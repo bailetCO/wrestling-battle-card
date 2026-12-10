@@ -29,7 +29,8 @@
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
 //   HALL=1 node outils/apercu-jeu/essai.mjs            le Hall d'accueil (guichets, compteur des joueurs qui ont testé, annonces, passeport, embarquement, piste, retour) : 1 à 2 min
-//   SKINS=1 node outils/apercu-jeu/essai.mjs           les skins du joueur au casier « Mes tenues » (rangée, skin mis, personnage 3D changé, repris au retour, enlevé) : 10 s
+//   SKINS=1 node outils/apercu-jeu/essai.mjs           les skins du joueur au casier « Mes tenues » (rangée, skin mis, personnage 3D changé, repris au retour, enlevé) et sur la fiche d'une carte : 20 s
+//   node outils/apercu-jeu/essai-haut.mjs               le haut de l'écran du monde (bulles qui se chevauchent, objectif coupé) : fichier à part
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
 //   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire, le relevé des deux, sa garde pour rire ; puis sur Malik et sur Tengiz : leur combat) : 3 min
 //   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets dont 2 du coffre-fort, échange) : 1 min
@@ -2343,6 +2344,28 @@ if (process.env.SKINS) {
     await p.tap('.monde-carte .mc-choix button[data-action="tenues"]'); await pause(700);
   };
   const skins = () => p.$$eval('.mc-tenues .mc-skins button', (l) => l.map((b) => `${b.dataset.skin}:${b.querySelector('small').textContent}`));
+  // Sur la fiche d'une carte de la personne (ici Malik, par le tapis « Mon équipe ») : volet « Style et cadre ».
+  await allerScene('equipe-monde-tapis');
+  for (let i = 0; i < 8 && (await p.$('.scene-dialogue [data-suite]')); i++) { await p.tap('.scene-dialogue [data-suite]'); await pause(400); }
+  await p.tap('.monde-carte .mc-choix button[data-action="equipe"]'); await pause(700);
+  await p.evaluate(() => document.querySelector('[data-ecran-equipe-monde] [data-em-tournois]')?.scrollIntoView({ block: 'center' })); await pause(200);
+  await p.tap('[data-ecran-equipe-monde] [data-em-tournois]'); await pause(900);
+  await p.tap('[data-me-carte="classique-malik"]'); await pause(400);
+  await p.tap('[data-me-fiche]'); await pause(900);
+  await p.tap('[data-fi-volet="style"]'); await pause(500);
+  const puces = () => p.$$eval('.fi-volet [data-skin-monde]', (l) => l.map((b) => `${b.dataset.skinMonde}:${b.getAttribute('aria-pressed') ?? ''}`));
+  verifier((await puces()).join(' ') === 'malik:false', `Skins : la fiche de Malik devrait proposer son skin (${(await puces()).join(' ')})`);
+  await p.tap('.fi-volet [data-skin-monde="malik"]'); await pause(500);
+  verifier((await puces()).join(' ') === 'malik:true aucun:', `Skins : sur la fiche, Malik devrait être porté (${(await puces()).join(' ')})`);
+  verifier((await sauve()) === 'malik', 'Skins : le skin mis sur la fiche n\'est pas sauvegardé');
+  await attendreJoueur('malik');
+  // Le skin ne change que le corps : la tête reste celle du joueur (Corentin, 10/12/2026).
+  verifier((await p.evaluate(() => window.__monde.etatAction().modeles.tete)) === 'cocoach', 'Skins : avec le skin de Malik, la tête devrait rester celle du joueur');
+  await controle('Skins, fiche de la carte'); await photo('skins-fiche');
+  await p.tap('.fi-volet [data-skin-monde="aucun"]'); await pause(500);
+  verifier((await sauve()) === null && (await puces()).join(' ') === 'malik:false', 'Skins : « Reprendre mon personnage » ne marche pas sur la fiche');
+  await attendreJoueur('cocoach');
+  // Au casier « Mes tenues » du Vestiaire.
   await allerScene('skins');
   await attendreJoueur('cocoach');
   await ouvrirCasier();
@@ -2358,7 +2381,7 @@ if (process.env.SKINS) {
   // Retour dans le jeu : le skin est toujours là, sans repasser par le modèle habituel.
   await p.evaluate(() => { location.hash = '#monde'; }); await p.reload(); await attendreMonde(60000); await pause(1000);
   await attendreJoueur('tony');
-  verifier(!(await p.evaluate(() => window.__monde.etatAction().modeles.lus.includes('cocoach'))), 'Skins : le modèle habituel a été lu pour rien au retour');
+  verifier((await p.evaluate(() => window.__monde.etatAction().modeles.tete)) === 'cocoach', 'Skins : au retour, la tête devrait rester celle du joueur'); // le modèle habituel est lu pour sa tête
   await ouvrirCasier();
   await p.tap('.mc-tenues .mc-skins button[data-skin="aucun"]'); await pause(500);
   verifier((await sauve()) === null, 'Skins : « Mon personnage » n\'enlève pas le skin');

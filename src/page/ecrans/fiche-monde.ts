@@ -13,6 +13,7 @@ import { NOM_EMPLACEMENT, effetObjet, nbObjets, nomObjet, poserObjet, retirerObj
 import { carteJoueur, niveauDe } from './accueil';
 import { blocBuffs, blocCadres, blocIllustrations, blocStyleSerie, blocStyles, brancherReglagesCarte, fenetreDeck, ouObtenir } from './collection';
 import { S, echap } from './commun';
+import { blocSkinsCarte, brancherSkinsCarte } from './skins';
 import { icone } from './icones';
 import { VERROU, VERROU_COACH, equipeVerrouillee } from './mon-equipe';
 import { iconeObjet } from './objets';
@@ -48,7 +49,7 @@ function contenuVolet(def: DefLutteur, v: VoletFiche): string {
   const c = S.collection;
   if (v === 'aide') return volet('La fiche de la carte', '<p class="note">Autour de la carte : ses 4 emplacements d’objets. Touche un rond pour poser, changer ou retirer un objet. Les objets comptent partout, en ligne aussi.</p><p class="note">Sous la carte : son buff, sa progression vers la prochaine fusion, puis ses réglages et sa place dans ton équipe.</p>');
   if (v === 'detail') return volet('Fiche détaillée', detail(def));
-  if (v === 'style') return volet('Style et cadre', `${blocIllustrations(def)}${blocStyleSerie(def)}${blocStyles(def)}${blocCadres(def)}` || '<p class="note">Pas encore de style ni de cadre pour cette carte. Ils se gagnent avec les fusions, les saisons et les événements.</p>');
+  if (v === 'style') return volet('Style et cadre', `${blocIllustrations(def)}${blocStyleSerie(def)}${blocStyles(def)}${blocCadres(def)}${blocSkinsCarte(def)}` || '<p class="note">Pas encore de style ni de cadre pour cette carte. Ils se gagnent avec les fusions, les saisons et les événements.</p>');
   if (v === 'buff') return volet('Buffs', blocBuffs(def) || `<p class="note">Aucun buff pour l’instant. Ils s’achètent à la Boutique et se posent ici : jusqu’à +${virgule(REGLES.buffs.plafond)} % par carte.</p>`);
   if (v === 'equipe') {
     const eq = equipeDe(c), libre = eq.length < placesEquipe(c), coach = coachDe(c);
@@ -125,4 +126,5 @@ export function brancherFiche(boite: HTMLElement, def: DefLutteur, v: VoletFiche
   // Les réglages repris de l'ancienne fiche (buffs, styles, cadres, illustrations) : mêmes boutons, mêmes règles.
   const reglages = boite.querySelector<HTMLElement>('.fi-volet');
   if (reglages && (v === 'style' || v === 'buff')) brancherReglagesCarte(reglages, def, () => undefined, () => o.aller(v));
+  if (reglages && v === 'style') brancherSkinsCarte(reglages, () => o.aller(v));
 }

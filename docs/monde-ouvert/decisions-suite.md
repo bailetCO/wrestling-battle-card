@@ -71,7 +71,7 @@ Il garde, en version courte, les décisions de Corentin qui s'appliquent encore 
 
 ### Combats du monde, cerveau et niveaux
 - Refonte du combat codée (liste de `combat-changements-2026-12-09.md`) ; Tricotage et Fuite stratégique pour tous ; règle ambiguë = choix le plus logique noté dans `combat-a-confirmer.md` ; équilibrage ajusté par Claude avec avant/après (09-10/12).
-- Combat 3D : le joueur se déplace sur le tapis, touches d'actions avec recharge ; premier adversaire d'essai Malik ; poses à la main, 3D par défaut (09/12). Tapis d'essai réservé aux essais, qui deviendra un entraînement libre (10/12).
+- Combat 3D (projet, pas encore jouable : le combat de Malik s’ouvre sur l’écran de cartes, voir `combat-3d-etat.md`) : le joueur se déplace sur le tapis, touches d'actions avec recharge ; premier adversaire d'essai Malik ; poses à la main, 3D par défaut (09/12). Tapis d'essai réservé aux essais, qui deviendra un entraînement libre (10/12).
 - Scènes de combat 3D : 82 validées, 7 corrigées ; référence `scenes-combat-validees.md` (10/12).
 - Action de lutte dans le monde (double jambe) : sur un personnage qui propose un combat, le combat se lance ; sinon il fait semblant de vouloir lutter ; sur Malik le combat part tout de suite avec Mon lutteur ; relevés plus courts, phrase pendant le relevé, le joueur reste là où il s'est relevé (10/12).
 - Prendre le dos après une esquive aux jambes : bouton de 1,5 s, +2 points, seulement dans le monde et si l'esquive a donné la Vision de jeu ; l'ordinateur le fait selon son niveau (facile jamais, normal 1/3, fort 2/3) ; écart de 10 points = période arrêtée tout de suite (10/12).
@@ -264,3 +264,36 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - **Reste** : pas d'illustration propre aux six lutteurs (ils ont le personnage standard du monde) ; la chambre de l'étage 100
   n'est qu'une prime, pas une pièce à visiter.
 
+## Skins : bouton sur la fiche de la carte (discussion secondaire, 10/12/2026)
+- Codé : bloc « Skin du monde » dans le volet « Style et cadre » de la fiche du monde (et sur l'ancienne fiche quand
+  le monde est lancé) : `src/page/ecrans/skins.ts`. Vu à l'écran avec Malik ; ajouté au robot `SKINS=1`.
+- **Deux sens du mot « skin »** : la ligne « Skin porté = pastille irisée + hologramme sur la grande carte » parle du
+  *skin de combattant* d'une carte (un style posé sur la carte, déjà fait par la discussion principale dans
+  `mon-lutteur.ts`), pas du skin 3D du joueur. Rien de plus à coder de ce côté pour les skins du joueur.
+
+
+## Caméra dans les pentes et haut de l'écran (discussion secondaire, 10/12/2026 soir)
+
+- **Signalé par Corentin sur iPhone** (photo non reçue) : caméra sous le sol dans les pentes de l'île principale, deux
+  bulles superposées en haut à gauche, texte de Darius coupé.
+- **Caméra** : elle n'était jamais sous le sol, mais son regard traversait une butte dans 5 % des vues de l'île
+  principale (jusqu'à 6,7 m de terre devant le joueur). Réparé dans `camera-suivi.ts` (`cameraDegagee`,
+  `hauteurSansTraverser`, `leveeSuivante`) : elle se rapproche d'abord, monte ensuite, vise le joueur. Un premier essai
+  « monter seulement » levait la caméra de 25 m (joueur minuscule) : abandonné après photo. Test : balayage de toutes
+  les îles dans `tests/camera-suivi.test.ts`.
+- **Haut de l'écran** : l'annonce du ciel (« Le jour se lève ») passait sous la mini-carte et touchait la pastille des
+  pièces (petit écran ou beaucoup de pièces) : elle s'affiche maintenant sous la mini-carte. Deux objectifs longs étaient
+  coupés par « … » : l'objectif passe sur deux lignes. Contrôle : `node outils/apercu-jeu/essai-haut.mjs` (et `L=320`).
+- **À confirmer par Corentin** : sans la photo, ce sont les défauts mesurés ; s'il en voyait d'autres, la renvoyer.
+- **Vu au passage, non réparé** : l'étiquette d'alerte d'un personnage peut passer sous le bouton Montre.
+
+## Skins : corps du skin, tête du joueur ; photo iPhone reçue (discussion secondaire, 10/12/2026 soir)
+
+- **Décision de Corentin** : un skin ne change que le corps ; le joueur garde sa tête (`REGLES.skins.tete = 'joueur'`,
+  `grefferTete` dans `src/monde/modeles.ts`). Vu à l'écran avec Tony, Malik et Eric (modèles 6 pièces). À revoir sur un
+  vrai modèle 15 pièces à la livraison (le nom de la pièce « Head » est le même).
+- **Photo iPhone reçue après coup** : les « deux bulles superposées » étaient deux icônes d'interaction « … » de deux
+  personnages proches : elles s'écartent maintenant de côté (`ecarterIcones`, test dans `tests/monde.test.ts`). Le « texte
+  de Darius coupé » est l'aperçu du message de la montre (`apercuMax`, 58 lettres, « … ») : c'est voulu aujourd'hui ;
+  question posée à Corentin (phrase entière / message complet / laisser) : **« Laisser comme ça »**, rien de changé.
+- Les réparations du haut de l'écran faites avant la photo (annonce du ciel, objectif sur deux lignes) restent : défauts réels.

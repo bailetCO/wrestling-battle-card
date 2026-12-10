@@ -432,6 +432,19 @@ export function etiquettesSerrees(boites: BoiteEtiquette[]): boolean[] {
   return boites.map((a, i) => boites.some((b, j) => j !== i && Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < h));
 }
 
+/** Les icônes d'interaction (qui remplacent deux noms serrés) ne se recouvrent pas : celles qui se touchent sont écartées
+ *  de côté, autour de leur milieu, dans l'ordre où elles sont à l'écran. Rend le `x` de chacune (Corentin, iPhone, 10/12/2026). */
+export function ecarterIcones(points: { x: number; y: number }[], pas: number = REGLES.monde.etiquette.icone): number[] {
+  const x = points.map((p) => p.x), ordre = points.map((_, i) => i).sort((a, b) => points[a].x - points[b].x || a - b);
+  for (let tour = 0; tour < 6; tour++) {
+    for (let i = 0; i < ordre.length; i++) for (let j = i + 1; j < ordre.length; j++) {
+      const a = ordre[i], b = ordre[j], manque = pas - (x[b] - x[a]);
+      if (Math.abs(points[a].y - points[b].y) < pas && manque > 0) { x[a] -= manque / 2; x[b] += manque / 2; }
+    }
+  }
+  return x;
+}
+
 // Un nom ne passe jamais sous les boutons du haut de l'écran (Menus, objectif, Carte, Sac, pièces ; Corentin,
 // 08/12/2026) : là, il est caché, et revient dès que son élément redescend à l'écran. `x` : le centre du nom ;
 // `y` : son bas ; `w` : sa largeur. `zone` : la place des boutons (mesurée à l'écran, sinon REGLES.monde.etiquette.bandeau).

@@ -8,14 +8,14 @@
 // Dans le jeu, ce fichier est construit à part (monde.js) : un joueur qui n'ouvre pas le monde ne le télécharge pas.
 
 import * as THREE from 'three';
-import { aUnModele, chargerModele, chargerModeleNomme, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
+import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
 import { avanceesAction, cadrageAction, cibleAction, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
 import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, placeDebout, planReleve, positionsA, type EtapeReleve, type PlanReleve, type PoseReleve } from '../moteur/releve';
 import { POSES_RELEVE } from './poses-releve';
 import { instantSemblant } from '../moteur/suite-action';
 import { poseSemblant } from './poses-semblant';
-import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
+import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, cameraDegagee, lacetSuivant, leveeSuivante, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, souffle, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -24,7 +24,7 @@ import { creerCiel } from './ciel';
 import { bancsDePoissons, bulle as bulleDeMer, poissonDuBanc, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, plateforme, rayonTerrain, resterSurTerrain, sentiersDuTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
-import { avancerSurIle, batimentProche, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
+import { avancerSurIle, batimentProche, ecarterIcones, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { creerHasard } from '../moteur/hasard';
 import { etiquettePont, verbePont } from '../moteur/destination-pont';
 import { arriverZone, avancerZone, jaugeZone, zoneMontree, zoneVide } from '../moteur/entree-zone';
@@ -55,7 +55,7 @@ export interface MondeLance { arreter: () => void; placer: (x: number, z: number
 /** Où en est l'action de lutte : le personnage visé (bouton affiché), l'action en cours et son moment, le nombre d'actions finies, le modèle du joueur chargé. */
 export interface EtatAction { cible: string | null; enCours: string | null; phase: string | null; jouees: number; modeleJoueur: boolean; replique: string | null; semblant: string | null;
   /** Les modèles 3D : `lus`, les fichiers déjà lus depuis le début ; `poses`, les personnages et objets du lieu dessinés avec leur modèle ; `marche`, ceux qui balancent bras et jambes. */
-  modeles: { lus: string[]; poses: string[]; marche: string[]; joueur: string | null };
+  modeles: { lus: string[]; poses: string[]; marche: string[]; joueur: string | null; tete: string | null };
   /** Le relevé : le temps en cours de chacun (null : pas commencé ou fini), `main` : le joueur a la main, `debout` : chacun est debout, droit, à sa place. */
   releve: { attaquant: string | null; defenseur: string | null }; main: boolean; debout: { joueur: boolean; pnj: boolean } }
 export interface OptionsMonde {
@@ -875,7 +875,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // Le modèle 3D du joueur (Corentin, 10/12/2026 : celui de Cocoach). S'il ne charge pas, la capsule reste.
   // Avec un skin (src/moteur/skins.ts), c'est le modèle de la personne ; `habiller` le change sans quitter le monde.
   let modeleJoueur: THREE.Object3D | null = null, pantinJoueur: Pantin | null = null, yModele = 0, pasJoueur = 0;
-  let nomModeleJoueur: string | null = null, modeleVoulu = '';
+  let nomModeleJoueur: string | null = null, teteModeleJoueur: string | null = null, modeleVoulu = '';
   const poserModeleJoueur = (g: THREE.Group, nom: string) => {
     const boite = new THREE.Box3().setFromObject(g);
     g.scale.setScalar(HAUTEUR_PERSONNAGE / (boite.max.y - boite.min.y) / E);
@@ -892,8 +892,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (nom === modeleVoulu) return;
     modeleVoulu = nom;
     chargerModeleNomme(nom)
-      .then((g) => ({ g, pose: nom }), () => chargerModele(MODELE_JOUEUR).then((g) => ({ g, pose: modeleHabituel })))
-      .then((r) => { if (modeleVoulu === nom) poserModeleJoueur(r.g, r.pose); }) // un autre skin a été choisi entre-temps : on laisse
+      // Un skin ne change que le corps : le joueur garde sa tête (REGLES.skins.tete).
+      .then((g) => (nom !== modeleHabituel && REGLES.skins.tete === 'joueur'
+        ? chargerModele(MODELE_JOUEUR).then((moi) => ({ g, pose: nom, tete: grefferTete(g, moi) ? modeleHabituel : nom }), () => ({ g, pose: nom, tete: nom }))
+        : { g, pose: nom, tete: nom }), () => chargerModele(MODELE_JOUEUR).then((g) => ({ g, pose: modeleHabituel, tete: modeleHabituel })))
+      .then((r) => { if (modeleVoulu === nom) { poserModeleJoueur(r.g, r.pose); teteModeleJoueur = r.tete; } }) // un autre skin a été choisi entre-temps : on laisse
       .catch(() => { /* le dessin provisoire reste */ });
   };
   habiller(options.modeleJoueur?.(NOMS_MODELES) ?? modeleHabituel);
@@ -941,6 +944,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let perso: Personnage = nouveauPersonnage();
   const vise = new THREE.Vector3();
   let solVu = 0; // la hauteur du sol sous le joueur, suivie en douceur par la caméra
+  let approcheCamera = 0; // de combien (0 à 1) la caméra de suivi s'est rapprochée du joueur pour le voir par-dessus une butte
+  let leveeCamera = 0; // de combien la caméra de suivi est montée pour que son regard passe au-dessus du terrain
   // La caméra de suivi (règles : src/moteur/camera-suivi.ts). Le robot de test garde la vue de haut et le monde plat
   // (le plus léger), sauf quand il vient essayer cette caméra (window.__robotCamera, posé par essai.mjs : CAMERA=1).
   const S3 = R.camera.suivi3e;
@@ -1277,9 +1282,22 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         c.y = hauteurVue(Math.hypot(c.x - vu.x, c.z - vu.z), c.y, reculVille);
         c.x = vu.x + (c.x - vu.x) * reculVille; c.z = vu.z + (c.z - vu.z) * reculVille;
         c.vise.x = vu.x + (c.vise.x - vu.x) * reculVille; c.vise.z = vu.z + (c.vise.z - vu.z) * reculVille; // elle vise plus près du joueur
-      } else reculVille = 1;
-      camera.position.set(c.x, Math.max(SOL + solVu + c.y, SOL + marche(c.x, c.z) + S3.garde), c.z);
-      vise.set(c.vise.x, SOL + solVu + c.vise.y, c.vise.z);
+        camera.position.set(c.x, Math.max(SOL + solVu + c.y, SOL + marche(c.x, c.z) + S3.garde), c.z);
+        vise.set(c.vise.x, SOL + solVu + c.vise.y, c.vise.z);
+      } else {
+        reculVille = 1;
+        const prevue = (x: number, z: number) => Math.max(SOL + solVu + c.y, SOL + marche(x, z) + S3.garde);
+        // Ni son regard : si une butte la sépare du joueur, elle se rapproche, puis monte au-dessus (très vite), et revient en douceur.
+        const tete = { x: vu.x, y: SOL + Math.max(solVu, marche(vu.x, vu.z)) + S3.regard.tete, z: vu.z };
+        const degagee = cameraDegagee(vu, c, prevue, tete, (x, z) => SOL + marche(x, z));
+        approcheCamera = leveeSuivante(approcheCamera, 1 - degagee.recul, dt);
+        leveeCamera = leveeSuivante(leveeCamera, degagee.levee, dt);
+        const cx = vu.x + (c.x - vu.x) * (1 - approcheCamera), cz = vu.z + (c.z - vu.z) * (1 - approcheCamera);
+        camera.position.set(cx, prevue(cx, cz) + leveeCamera, cz);
+        // Rapprochée, elle vise le joueur lui-même (sinon il glisse sous la barre des menus).
+        const v = Math.min(1, approcheCamera * S3.regard.viseJoueur);
+        vise.set(c.vise.x + (vu.x - c.vise.x) * v, SOL + solVu + c.vise.y + (tete.y - SOL - solVu - c.vise.y) * v, c.vise.z + (vu.z - c.vise.z) * v);
+      }
     }
     camera.lookAt(vise);
     // Le monde en boule suit le joueur ; sa courbure change en douceur d'un lieu à l'autre.
@@ -1310,6 +1328,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const vues = etiquettes.filter((t) => !t.e.hidden);
     const serrees = etiquettesSerrees(vues.map((t) => ({ x: t.x, y: t.y, w: largeurEtiquette(t.e.textContent ?? '', alertes.has(t.b.id)) })));
     vues.forEach((t, k) => t.e.classList.toggle('serree', serrees[k]));
+    // Deux icônes ne se recouvrent pas : elles s'écartent de côté.
+    const icones = vues.filter((_, k) => serrees[k]), xIcones = ecarterIcones(icones);
+    icones.forEach((t, k) => { if (xIcones[k] !== t.x) t.e.style.transform = `translate(${xIcones[k]}px, ${t.y}px) translate(-50%, -100%)`; });
     // Les personnages se tournent vers le joueur quand il approche, puis reprennent leur place.
     for (const t of tetes) {
       const pres = Math.hypot(perso.x - t.x, perso.z - t.z) < R.distanceRegard;
@@ -1544,7 +1565,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const a = actionJouee, quand = a ? a.instant ?? (performance.now() - a.debut) / 1000 : 0, r = a?.releve;
       const temps = (e: EtapeReleve[]) => (r && e.length ? instantReleve(e, quand - r.debut, r.attaquant.depart, POSES_RELEVE).etape : null);
       return { cible: viseeAction, enCours: a?.action ?? null, phase: a ? phaseAction(a.action, quand) : null, jouees: actionsJouees, modeleJoueur: !!modeleJoueur, replique: repliqueDe ? replique.textContent : null, semblant: semblantDe?.tete.id ?? null,
-        modeles: { lus: modelesLus(), poses: [...tetes.filter((t) => t.corps && t.pantin).map((t) => t.id), ...modelesObjets.keys()], marche: tetes.filter((t) => t.balance).map((t) => t.id), joueur: nomModeleJoueur },
+        modeles: { lus: modelesLus(), poses: [...tetes.filter((t) => t.corps && t.pantin).map((t) => t.id), ...modelesObjets.keys()], marche: tetes.filter((t) => t.balance).map((t) => t.id), joueur: nomModeleJoueur, tete: teteModeleJoueur },
         releve: { attaquant: r && !a?.libre ? temps(r.plan.attaquant) : null, defenseur: r ? temps(r.plan.defenseur) : null }, main: !tenu() && !fige, debout: { joueur: droit(corps, pantinJoueur) && Math.hypot(corps.position.x - (r && !a?.libre ? r.place : perso).x, corps.position.z - (r && !a?.libre ? r.place : perso).z) < 0.01, pnj: !dernierPnj || (droit(dernierPnj.corps, dernierPnj.pantin) && Math.hypot((dernierPnj.corps?.position.x ?? 0) - dernierPnj.x, (dernierPnj.corps?.position.z ?? 0) - dernierPnj.z) < 0.01) } };
     },
     dire(pnj: string, texte: string, ms: number) {

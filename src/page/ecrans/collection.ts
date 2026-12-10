@@ -32,6 +32,7 @@ import { DEV } from '../dev';
 import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, app, echap, enTete, portrait, vignette } from './commun';
+import { blocSkinsCarte, brancherSkinsCarte } from './skins';
 import { boutonAide, pastilles } from './aide-ecran';
 import { revelerPaquet } from './fin';
 import { route } from './navigation';
@@ -883,6 +884,7 @@ export function fenetreCarteCollection(def: DefLutteur, monde?: FicheMonde) {
     ${blocStyleSerie(def)}
     ${blocStyles(def)}
     ${blocCadres(def)}
+    ${blocSkinsCarte(def)}
     ${blocBuffs(def)}
     ${blocObjets(def)}
     ${blocEquipeCarte(def)}
@@ -897,6 +899,7 @@ export function fenetreCarteCollection(def: DefLutteur, monde?: FicheMonde) {
   brancherObjets(f2, def, () => { refaire(); fenetreCarteCollection(def, monde); });
   brancherEquipeCarte(f2, () => { refaire(); fenetreCarteCollection(def, monde); }, monde?.changer ?? commencerEchange, monde?.utiliser ?? commencerUtilisation);
   brancherReglagesCarte(f2, def, refaire, () => fenetreCarteCollection(def, monde));
+  brancherSkinsCarte(f2, () => fenetreCarteCollection(def, monde));
 }
 
 /** Les réglages d'une carte (style de série, buffs, cadre, illustration, style de Champion) : leurs boutons.

@@ -4,7 +4,7 @@
 // fichier à part, publié à côté de monde.js (vite.config.ts) ; dans l'aperçu, tout est dans la page, rien n'est
 // téléchargé. Les fichiers sont allégés (docs/monde-ouvert/modeles-3d-etat.md) : positions quantifiées
 // (KHR_mesh_quantization) et écusson en WebP (EXT_texture_webp), deux extensions que le chargeur de Three.js connaît.
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { hauteurModele, modeleDe, MODELE_JOUEUR } from '../moteur/modeles-monde';
 
@@ -53,6 +53,28 @@ export function chargerModeleNomme(nom: string): Promise<THREE.Group> {
     lampes.forEach((l) => l.removeFromParent());
     ok(g.scene);
   }, raté)));
+}
+
+/** Le skin ne change que le corps (REGLES.skins.tete) : la tête de `donneur` (le modèle habituel du joueur) remplace celle
+ *  de `corps`, posée sur son cou et mise à la taille de ce corps. Rend faux (rien n'est changé) si l'un des deux n'a pas
+ *  de pièce « tête ». */
+export function grefferTete(corps: THREE.Object3D, donneur: THREE.Object3D): boolean {
+  const NOEUD = PIECES.tete.noeud, ancienne = corps.getObjectByName(NOEUD), tete = donneur.getObjectByName(NOEUD);
+  if (!ancienne || !tete || !ancienne.parent) return false;
+  corps.updateMatrixWorld(true); donneur.updateMatrixWorld(true);
+  const taille = (o: THREE.Object3D) => { const b = new THREE.Box3().setFromObject(o); return b.max.y - b.min.y; };
+  const pied = (o: THREE.Object3D) => { const b = new THREE.Box3().setFromObject(o); return new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2); };
+  const k = taille(corps) / taille(donneur), cou = pied(ancienne), base = pied(tete);
+  // Où la tête doit être dans le monde du corps : le bas de la tête du joueur sur le bas de l'ancienne tête.
+  const voulue = new THREE.Matrix4().makeTranslation(cou.x, cou.y, cou.z)
+    .multiply(new THREE.Matrix4().makeScale(k, k, k))
+    .multiply(new THREE.Matrix4().makeTranslation(-base.x, -base.y, -base.z))
+    .multiply(tete.matrixWorld);
+  const parent = ancienne.parent;
+  new THREE.Matrix4().copy(parent.matrixWorld).invert().multiply(voulue).decompose(tete.position, tete.quaternion, tete.scale);
+  ancienne.removeFromParent();
+  parent.add(tete);
+  return true;
 }
 
 // ---------- Le pantin : les pièces d'un modèle qu'on fait tourner (action de lutte, marche) ----------

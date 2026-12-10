@@ -724,3 +724,17 @@ test('mini-carte : la mini-flèche montre où le personnage regarde (nord en hau
   pres(directionMiniCarte(Math.PI / 2), 1, 0); // vers l'est : à droite
   pres(directionMiniCarte(Math.PI), 0, -1); // vers le nord : en haut
 });
+
+// ---------- Les icônes d'interaction ne se recouvrent pas (Corentin, iPhone, 10/12/2026 : deux bulles superposées) ----------
+test('Icônes d’interaction : deux icônes qui se touchent s’écartent de côté, les autres ne bougent pas', async () => {
+  const { ecarterIcones } = await import('../src/moteur/monde');
+  const pas = REGLES.monde.etiquette.icone;
+  assert.deepEqual(ecarterIcones([{ x: 100, y: 200 }, { x: 300, y: 200 }]), [100, 300], 'loin : rien ne bouge');
+  assert.deepEqual(ecarterIcones([{ x: 100, y: 200 }, { x: 104, y: 200 + pas }]), [100, 104], 'l’une sous l’autre, sans se toucher : rien ne bouge');
+  const [a, b] = ecarterIcones([{ x: 110, y: 240 }, { x: 118, y: 255 }]); // la photo : deux personnages côte à côte
+  assert.ok(b - a >= pas - 1e-9, `écartées d'au moins ${pas} px (${b - a})`);
+  assert.ok(Math.abs((a + b) / 2 - 114) < 1e-9, 'autour de leur milieu');
+  const trois = ecarterIcones([{ x: 100, y: 200 }, { x: 102, y: 205 }, { x: 104, y: 210 }]);
+  assert.ok(trois[1] - trois[0] >= pas - 0.5 && trois[2] - trois[1] >= pas - 0.5, `trois icônes : aucune ne recouvre sa voisine (${trois})`);
+  assert.deepEqual(ecarterIcones([]), []);
+});

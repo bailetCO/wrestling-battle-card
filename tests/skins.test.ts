@@ -116,3 +116,7 @@ test('skins : chaque skin qui a une carte a son image à l’écran', async () =
   const { imageSkin } = await import('../src/moteur');
   for (const s of S.liste.filter((x) => !['yalouz', 'yanis'].includes(x.personne))) assert.ok(existsSync(new URL(`../public/${imageSkin(s)}`, import.meta.url)), imageSkin(s));
 });
+
+test('Skins : le skin ne change que le corps, le joueur garde sa tête (Corentin, 10/12/2026)', () => {
+  assert.equal(REGLES.skins.tete, 'joueur');
+});

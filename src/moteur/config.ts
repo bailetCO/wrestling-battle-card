@@ -1428,6 +1428,9 @@ export const REGLES = {
   // équipe (« TEAM NEMEA », comme Team Warrior), aucun skin. Carte → les personnes que son nom désigne.
   // Le buste des bulles de dialogue ne change pas : il reste celui du lutteur ou de la lutteuse.
   skins: {
+    // `tete` (Corentin, 10/12/2026) : 'joueur' = le skin ne change que le corps, le joueur garde sa propre tête ;
+    // 'skin' = le personnage entier de la personne.
+    tete: 'joueur' as 'joueur' | 'skin',
     liste: [
       { id: 'cocoach', personne: 'cocoach', modele: 'cocoach', sexe: 'lutteur', nom: 'Cocoach' },
       { id: 'coachdavilutte', personne: 'coachdavilutte', modele: 'coachdavilutte', sexe: 'lutteur', nom: 'Coach David' },
@@ -1460,7 +1463,8 @@ export const REGLES = {
     // L'image du skin à l'écran (dossier public) : le visage de la carte Classique de la personne, sauf exception.
     image: 'createurs/{personne}/classique/visage.webp',
     images: { stickiflo: 'createurs/stickiflo/noel/visage.webp', marwan: 'createurs/marwan/noel/visage.webp', johnny: 'createurs/johnny/noel/visage.webp' } as Record<string, string>,
-    textes: { titre: 'Skins', aide: 'Tu possèdes la carte : le skin est à toi.', mettre: 'Mettre', porte: 'Porté', aucun: 'Mon personnage' },
+    textes: { titre: 'Skins', aide: 'Tu possèdes la carte : le skin est à toi.', mettre: 'Mettre', porte: 'Porté', aucun: 'Mon personnage',
+      fiche: 'Skin du monde · tu as cette carte : ton personnage peut prendre son apparence dans le monde.', porter: 'Porter le skin', enlever: 'Reprendre mon personnage' },
     cartesAPlusieurs: { 'noel-jo-prozis': ['jo'], 'noel-cocoach-wbc': ['cocoach'], 'noel-jo-nemea': [] } as Record<string, string[]>,
   },
   // « Mon lutteur » dans le monde ouvert (Corentin, 10/12/2026 ; règles dans src/moteur/mon-lutteur.ts). Dans le monde,
@@ -2122,7 +2126,17 @@ export const REGLES = {
     // `garde` : elle reste au moins à cette hauteur au-dessus du sol (relief).
     camera: { recul: 15, hauteur: 19.6, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5,
       suivi3e: { defaut: 'dos' as 'haut' | 'dos', distance: 17, hauteur: 3, monte: 1.2, tangage: 0.42, tangageMin: 0.08, tangageMax: 1.1, piedsEcran: 0.435,
-        rotation: 1.2, retour: 4, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, garde: 1.5 },
+        rotation: 1.2, retour: 4, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, garde: 1.5,
+        // Le regard ne traverse jamais le terrain (signalé par Corentin sur iPhone, 10/12/2026) : si une butte se trouve
+        // entre la caméra et le joueur, la caméra monte juste assez pour passer au-dessus. `points` : nombre de points
+        // contrôlés le long du regard ; `depuis` : on contrôle à partir de cette part du trajet joueur → caméra (tout
+        // près du joueur, c'est le sol sous ses pieds) ; `marge` : mètres gardés au-dessus du terrain à la caméra (elle
+        // diminue vers le joueur) ; `tete` : hauteur visée sur le joueur ; `montee`, `descente` : vitesses de la levée (elle
+        // monte très vite, en un cinquième de seconde, sans saut d'image ; elle redescend en douceur).
+        // Avant de monter, la caméra se rapproche du joueur (sinon, levée de 25 m, il devient minuscule) : par crans de
+        // `pas`, jusqu'à `reculMin` de sa distance ; elle s'arrête au premier cran où `leveeMax` mètres de levée suffisent.
+        // `viseJoueur` : rapprochée, elle vise le joueur lui-même (1.4 : en plein dès 70 % de rapprochement).
+        regard: { points: 32, depuis: 0.12, marge: 1.2, tete: 1.5, montee: 14, descente: 2.5, reculMin: 0.3, pas: 0.05, leveeMax: 2.5, viseJoueur: 1.4 } },
     // Les noms des réglages, dans la fenêtre de la caméra posée dans la Maison de Corentin.
     noms: { haut: 'Vue de haut', dos: 'Dans mon dos (un 2ᵉ doigt la fait tourner)' } },
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
@@ -2527,7 +2541,9 @@ export const REGLES = {
     // `bandeau` : la place des boutons du haut de l'écran (px), où un nom ne s'affiche pas : toute la largeur jusqu'à
     // `haut` (Menus, titre, objectif), puis jusqu'à `bas` à gauche de `droite` (Carte, Sac, pièces). L'affichage mesure
     // les vrais boutons quand ils sont là ; ces chiffres servent sinon. `marge` : l'écart gardé autour d'eux.
-    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 } },
+    // `icone` : largeur d'une icône d'interaction (deux noms serrés) plus l'écart gardé entre deux icônes : elles ne se
+    // recouvrent plus (Corentin, iPhone, 10/12/2026).
+    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, icone: 38, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 } },
     fleche: 105,
     distanceRegard: 6,
     // Étape B1 : une récompense prise dans le monde. `ouvertureMs` : le temps que met le coffre ou la boîte aux

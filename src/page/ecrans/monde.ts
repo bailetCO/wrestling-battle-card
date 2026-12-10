@@ -70,7 +70,8 @@ import { versionApercu } from '../canal';
 import { partager, type Moment } from '../partage';
 import { NOM_RARETE } from '../carte';
 import { gradeDe, nbExemplaires, niveauCompte } from '../collection';
-import { imageSkin, modeleDuJoueur, porterSkin, skinPorte, skinsProposes, type ContexteSkins, CARTES_SPECIALES, CARTES_NOEL, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_BEACH } from '../../moteur';
+import { imageSkin, skinPorte, skinsProposes } from '../../moteur';
+import { contexteSkins, mettreSkin, modeleJoueurAuDepart, noterSceneSkins } from './skins';
 import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
@@ -271,7 +272,7 @@ export function arreterMonde() {
   noterPosition();
   if (enCours) memo = enCours.etat();
   oterHolo(); enCours?.arreter();
-  enCours = null;
+  enCours = null; noterSceneSkins(null);
   clearTimeout(minuteur);
   petite = null;
   signature = '';
@@ -1035,15 +1036,6 @@ function busteJoueur(img: HTMLImageElement, tenue = tenuePortee(S.collection.ten
   img.src = `${IMG}${imageJoueur(avatar, tenue)}`;
 }
 
-// Les skins du joueur (règles : src/moteur/skins.ts) : son personnage, les cartes qu'il possède (toutes en mode test)
-// et les modèles 3D rangés dans le jeu (connus une fois le monde lancé).
-const CARTES_DE_PERSONNES = [...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_GRAND_CHAMPION, ...CARTES_MARQUES, ...CARTES_BEACH].map((l) => l.id);
-const contexteSkins = (fichiers: readonly string[] = enCours?.modelesRanges() ?? []): ContexteSkins => ({
-  avatar: S.collection.avatar,
-  cartes: S.collection.toutDebloque ? CARTES_DE_PERSONNES : CARTES_DE_PERSONNES.filter((id) => nbExemplaires(S.collection, id) > 0),
-  fichiers,
-});
-
 // Le casier « Mes tenues » du Vestiaire : les tenues gagnées se mettent d'un appui, les autres disent comment les gagner.
 // En dessous, les skins : l'apparence 3D des personnes dont le joueur possède une carte (rien si aucun n'est proposé).
 function fenetreTenues() {
@@ -1091,14 +1083,7 @@ function fenetreTenues() {
       t.textContent = nomSkin;
       d.textContent = porte === id ? TS.porte : TS.mettre;
       b.append(img, t, d);
-      b.addEventListener('click', () => {
-        const r = porterSkin(S.collection.skin, id, ctx);
-        if (!r.mis) return;
-        if (r.skin) S.collection.skin = r.skin; else delete S.collection.skin;
-        sauver(S.collection); jouer('pop');
-        enCours?.habiller(modeleDuJoueur(S.collection.skin, ctx));
-        fenetreTenues();
-      });
+      b.addEventListener('click', () => { if (mettreSkin(id)) fenetreTenues(); });
       rangee.append(b);
     };
     bouton(null, TS.aucun, (img) => busteJoueur(img, e.portee));
@@ -2286,8 +2271,9 @@ function assurerMonde() {
         action: surAction,
         caches: aCacher(),
         reglages: S.collection.vueMonde ?? reglagesMondeDefaut(),
-        modeleJoueur: (ranges) => modeleDuJoueur(S.collection.skin, contexteSkins(ranges)),
+        modeleJoueur: modeleJoueurAuDepart,
       });
+      noterSceneSkins(enCours);
       if (rep?.quai) enCours.voyager(rep.lieu, rep.quai);
       if (!veillePosition) veillePosition = window.setInterval(() => noterPosition(true), REGLES.monde.position.toutesLes * 1000);
       if (!veilleMystere) veilleMystere = window.setInterval(verifierEloignement, 1000); // personnages perdus de vue
