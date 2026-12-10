@@ -60,9 +60,15 @@ function panneau(id: string, nom: string, x: number, z: number, texte: string): 
   return { ...maison(id, nom, null, x, z, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: nom, texte } };
 }
 
+// On arrive près de la porte, à 4 m du mur du sud (salles agrandies, Corentin 10/12/2026 : avant, à 1 m du centre).
 function salle(id: string, nom: string, l: number, p: number, objets: Batiment[]): Lieu {
-  return { id, nom, limite: { l, p }, objets: [...objets, sortie(p)], depart: { x: 0, z: 1 }, dehors: { lieu: 'ile', objet: id } };
+  return { id, nom, limite: { l, p }, objets: [...objets, sortie(p)], depart: { x: 0, z: p / 2 - 4 }, dehors: { lieu: 'ile', objet: id } };
 }
+// Un marchand derrière son comptoir : on lui parle de l'autre côté du meuble, à `pas` mètres de lui.
+const derriere = (b: Batiment, pas: number): Batiment => {
+  const dx = b.porte.x - b.x, dz = b.porte.z - b.z, d = Math.hypot(dx, dz) || 1;
+  return { ...b, porte: { x: b.x + (dx / d) * pas, z: b.z + (dz / d) * pas } };
+};
 
 // Ce que propose le stand d'événement (ses deux forains proposent la même chose).
 const STAND_EVENEMENT: NonNullable<Batiment['choix']> = [
@@ -237,88 +243,91 @@ export const LIEUX: Record<string, Lieu> = {
     { ...maison('montagne-panneau', 'Panneau de l’île', null, 9.8, 27.8, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île Montagne ! L’Entraînement, le Pôle Espoir et les dojos des coachs ouvriront bientôt ici.' } },
   ] },
   ile: { id: 'ile', nom: 'Île principale', limite: null, terrain: TERRAINS.ile, chemins: courbes(CHEMINS), objets: BATIMENTS, depart: DEPART },
-  club: salle('club', 'Maison du club · le dojo', 16, 12, [
-    maison('club-bureau', 'Bureau du club', null, -5, -4.6, 3, 1.2, 1.1, 'sud', { choix: [{ nom: 'Gérer mon club', action: 'club' }] }),
+  // Salles agrandies et meublées (Corentin, 10/12/2026) : les meubles de décor sont dans src/monde/deco.ts.
+  club: salle('club', 'Maison du club · le dojo', 28, 22, [
+    maison('club-bureau', 'Bureau du club', null, -10.5, -8.2, 3.2, 1.3, 1.3, 'sud', { choix: [{ nom: 'Gérer mon club', action: 'club' }] }),
     // Le Tapis n'ouvre que « Mon équipe » ; la Collection entière est aux Casiers du Vestiaire (Corentin, 07/12/2026).
-    maison('club-tapis', 'Tapis de l’équipe', null, 4.5, -2.5, 4.4, 4.4, 0.05, 'sud', { rond: true, plat: true, choix: [{ nom: 'Voir mon équipe', action: 'equipe' }] }),
-    maison('club-tableau', 'Tableau du club', null, -7.6, 1, 0.4, 3, 2, 'est', { choix: [{ nom: 'Voir les paliers du club', action: 'club', arg: 'paliers' }] }),
+    maison('club-tapis', 'Tapis de l’équipe', null, 2.5, -3.5, 9, 9, 0.05, 'sud', { rond: true, plat: true, choix: [{ nom: 'Voir mon équipe', action: 'equipe' }] }),
+    maison('club-tableau', 'Tableau du club', null, -13.8, 0, 0.4, 4, 3.2, 'est', { choix: [{ nom: 'Voir les paliers du club', action: 'club', arg: 'paliers' }] }),
     // Malik, l'adversaire d'entraînement (règles : src/moteur/malik.ts) ; son texte est écrit par l'écran du monde.
-    perso('club-malik', 'Malik, l’entraînement', 1.2, 0.8, 'est', 'Moi, c’est Malik. Monte sur le tapis quand tu veux, Coach.', [{ nom: 'Affronter Malik avec mon coach', action: 'malik' }, { nom: 'Faire intervenir mon équipe', action: 'malikEquipe' }]),
+    perso('club-malik', 'Malik, l’entraînement', 3.8, -4.4, 'est', 'Moi, c’est Malik. Monte sur le tapis quand tu veux, Coach.', [{ nom: 'Affronter Malik avec mon coach', action: 'malik' }, { nom: 'Faire intervenir mon équipe', action: 'malikEquipe' }]),
     // L'arbitre de l'entraînement apprend le règlement de la lutte (sujets : src/moteur/reglement-lutte.ts).
-    perso('club-arbitre', 'L’arbitre du club', -4, 2.6, 'est', 'Je suis l’arbitre du club. Quel point du règlement de la lutte veux-tu apprendre ?'),
+    perso('club-arbitre', 'L’arbitre du club', -3.4, -3, 'est', 'Je suis l’arbitre du club. Quel point du règlement de la lutte veux-tu apprendre ?'),
     // Toto (src/moteur/toto.ts) : il n'est là que pour son duel de la semaine, quand le joueur a retrouvé l'affaire de Coco.
-    perso('toto-dojo', 'Toto', 3.8, 3.9, 'ouest', 'Te voilà !'),
-    perso('club-darius', 'Darius', 0, -4.8, 'sud', 'Bienvenue au dojo. C’est ici que ton équipe s’entraîne. Et tends l’oreille en voyage : on raconte qu’un vieux sage tient une salle miteuse, quelque part dans l’archipel…'),
+    perso('toto-dojo', 'Toto', 8.5, 5.5, 'ouest', 'Te voilà !'),
+    perso('club-darius', 'Darius', -5, -8.6, 'sud', 'Bienvenue au dojo. C’est ici que ton équipe s’entraîne. Et tends l’oreille en voyage : on raconte qu’un vieux sage tient une salle miteuse, quelque part dans l’archipel…'),
   ]),
-  lutteur: salle('lutteur', 'Maison du lutteur', 12, 10, [
-    maison('moi-miroir', 'Miroir', '#personnage', -4, -4.6, 2, 0.4, 2.2, 'sud', { verbe: 'Me regarder' }),
+  lutteur: salle('lutteur', 'Maison du lutteur', 20, 16, [
+    maison('moi-miroir', 'Miroir', '#personnage', -6.5, -7.75, 2.6, 0.5, 3.4, 'sud', { verbe: 'Me regarder' }),
     // Deux choix au plus par élément (Corentin, 08/12/2026) : le Bureau (profil, compte) et le Tiroir (réglages).
-    maison('moi-bureau', 'Bureau', null, 2.5, -4.3, 3, 1.2, 1, 'sud', { choix: [
+    maison('moi-bureau', 'Bureau', null, 1.8, -7.35, 3.2, 1.3, 1.3, 'sud', { choix: [
       { nom: 'Ouvrir mon profil', ecran: '#profil' }, { nom: 'Mon compte et ma sauvegarde', action: 'compte' }] }),
-    maison('moi-tiroir', 'Tiroir des réglages', null, -0.8, -4.5, 1.2, 0.6, 0.9, 'sud', { choix: [
+    maison('moi-tiroir', 'Tiroir des réglages', null, -2.9, -7.55, 1.8, 0.9, 1.5, 'sud', { choix: [
       { nom: 'Son et vibrations', action: 'son' }, { nom: 'Notifications', action: 'notifications' }] }),
-    maison('moi-carnet', 'Carnet de route', '#histoire', 5.5, 0, 0.6, 2.4, 1.6, 'ouest', { verbe: 'Lire' }),
-    maison('moi-photo', 'Appareil photo', '#photo', -5.5, 0, 0.6, 0.6, 1.4, 'est', { verbe: 'Prendre ma photo' }),
-    maison('moi-journal', 'Journal', null, 4.6, 3, 0.8, 0.8, 0.8, 'ouest', { choix: [{ nom: 'Lire les nouveautés', action: 'nouveautes' }, { nom: 'Mentions légales', ecran: '#legal' }] }),
+    maison('moi-carnet', 'Carnet de route', '#histoire', 9.55, 0, 0.9, 3, 2.2, 'ouest', { verbe: 'Lire' }),
+    maison('moi-photo', 'Appareil photo', '#photo', -9.3, -2, 0.9, 0.9, 2.3, 'est', { verbe: 'Prendre ma photo' }),
+    maison('moi-journal', 'Journal', null, 7, 4.6, 1.2, 1.2, 1.1, 'ouest', { choix: [{ nom: 'Lire les nouveautés', action: 'nouveautes' }, { nom: 'Mentions légales', ecran: '#legal' }] }),
     // Le coffre-fort (Corentin, 10/12/2026) : les objets à collectionner ; le Sac s'y vide (src/moteur/objets-collection.ts).
-    maison('moi-coffre', 'Coffre-fort', null, -4.6, 3, 1.2, 1.2, 1.1, 'est', { choix: [{ nom: 'Ouvrir mon coffre-fort', action: 'presentoir', arg: 'coffre-fort' }] }),
+    maison('moi-coffre', 'Coffre-fort', null, -9.2, 4.2, 1.4, 1.6, 1.3, 'est', { choix: [{ nom: 'Ouvrir mon coffre-fort', action: 'presentoir', arg: 'coffre-fort' }] }),
   ]),
   // Étape B3 : quatre marchands, chacun son rayon de la Boutique, et le marchand d'événement.
-  boutique: salle('boutique', 'Boutique', 12, 10, [
-    perso('boutique-boosters', 'Boosters', -4.5, -3.8, 'sud', 'Des sachets tout frais, Coach ! Classiques, rares, épiques.', [
-      { nom: 'Boosters', action: 'presentoir', arg: 'boosters' }, { nom: 'Légendaires en Champion', action: 'presentoir', arg: 'champions' }]),
-    perso('boutique-objets', 'Jo · Objets et buffs', -1.5, -3.8, 'sud', 'Moi, c’est Jo. Objets de lutteur et buffs : de quoi faire la différence sur le tapis.', [
-      { nom: 'Objets', action: 'presentoir', arg: 'objets' }, { nom: 'Buffs', action: 'presentoir', arg: 'buffs' }]),
-    perso('boutique-pieces', 'Offres et pièces', 1.5, -3.8, 'sud', 'L’offre change chaque jour à minuit. Passe me voir souvent !', [
-      { nom: 'Offre du jour', action: 'presentoir', arg: 'offre-jour' }, { nom: 'Pièces', action: 'presentoir', arg: 'pieces' }]),
+  boutique: salle('boutique', 'Boutique', 24, 16, [
+    // Chaque marchand est derrière son comptoir (deco.ts) : on lui parle par-dessus (`derriere`).
+    derriere(perso('boutique-boosters', 'Boosters', -5.2, -6.3, 'sud', 'Des sachets tout frais, Coach ! Classiques, rares, épiques.', [
+      { nom: 'Boosters', action: 'presentoir', arg: 'boosters' }, { nom: 'Légendaires en Champion', action: 'presentoir', arg: 'champions' }]), 3),
+    derriere(perso('boutique-objets', 'Jo · Objets et buffs', -10.3, -0.5, 'est', 'Moi, c’est Jo. Objets de lutteur et buffs : de quoi faire la différence sur le tapis.', [
+      { nom: 'Objets', action: 'presentoir', arg: 'objets' }, { nom: 'Buffs', action: 'presentoir', arg: 'buffs' }]), 3),
+    derriere(perso('boutique-pieces', 'Offres et pièces', 4.8, -6.3, 'sud', 'L’offre change chaque jour à minuit. Passe me voir souvent !', [
+      { nom: 'Offre du jour', action: 'presentoir', arg: 'offre-jour' }, { nom: 'Pièces', action: 'presentoir', arg: 'pieces' }]), 3),
     // Le Mercato saisonnier (Corentin, 08/12/2026) : un double de Noël contre une carte Classique (src/moteur/mercato.ts).
-    perso('boutique-transferts', 'Mercato saisonnier', 4.5, -3.8, 'sud', 'Bienvenue au Mercato ! Un double de Noël qui traîne ? Je l’échange contre la carte Classique de ton choix.', [
-      { nom: 'Voir le Mercato', action: 'presentoir', arg: 'mercato' }]),
+    derriere(perso('boutique-transferts', 'Mercato saisonnier', 10.3, 0.5, 'ouest', 'Bienvenue au Mercato ! Un double de Noël qui traîne ? Je l’échange contre la carte Classique de ton choix.', [
+      { nom: 'Voir le Mercato', action: 'presentoir', arg: 'mercato' }]), 3),
     // Le stand d'événement est tenu par deux forains, côte à côte : Marwan et Johnny (Noël, Nemea). Yalouz et Yanis les
     // remplaceront pendant l'événement Yalouz. La quête mystère du stand est confiée par le premier.
-    perso('boutique-evenement', 'Marwan, le forain', -5, 1.5, 'est', 'Marwan et Johnny, les forains ! On n’ouvre le stand que pendant les événements. Reviens nous voir à ce moment-là !', STAND_EVENEMENT),
-    perso('boutique-evenement-2', 'Johnny, le forain', -5, 3.2, 'est', 'Marwan et Johnny, les forains ! On n’ouvre le stand que pendant les événements. Reviens nous voir à ce moment-là !', STAND_EVENEMENT),
+    perso('boutique-evenement', 'Marwan, le forain', -8, 4, 'est', 'Marwan et Johnny, les forains ! On n’ouvre le stand que pendant les événements. Reviens nous voir à ce moment-là !', STAND_EVENEMENT),
+    perso('boutique-evenement-2', 'Johnny, le forain', -8, 6, 'est', 'Marwan et Johnny, les forains ! On n’ouvre le stand que pendant les événements. Reviens nous voir à ce moment-là !', STAND_EVENEMENT),
   ]),
-  vestiaire: salle('vestiaire', 'Vestiaire', 12, 10, [
-    maison('vestiaire-casiers', 'Casiers', null, 0, -4.5, 8, 0.8, 2.2, 'sud', { choix: [{ nom: 'Ouvrir ma collection', action: 'presentoir', arg: 'collection' }] }),
+  vestiaire: salle('vestiaire', 'Vestiaire', 22, 16, [
+    maison('vestiaire-casiers', 'Casiers', null, 0, -7.5, 11.2, 0.9, 3.3, 'sud', { choix: [{ nom: 'Ouvrir ma collection', action: 'presentoir', arg: 'collection' }] }),
     // Les récompenses gagnées ailleurs (combats, quêtes) attendent ici ; elles s'ouvrent à la suite, par-dessus le monde.
     // Le Casier des îles (Corentin, 10/12/2026) : les outils rangés sur une île pas encore ouverte (l'Île Sociale : code
     // créateur, cartes des amis), en attendant. Il disparaît quand l'île est ouverte (monde.ts, aCacher).
-    maison('vestiaire-casier-iles', 'Casier des îles', null, -5, 3.4, 1.2, 1.2, 2, 'est', { choix: [{ nom: 'Entrer un code créateur', action: 'codeCreateur' }, { nom: 'Cartes de mes amis', action: 'presentoir', arg: 'cartes-amis' }] }),
-    maison('vestiaire-coffre', 'Coffre des récompenses', null, 5, 0, 1.2, 1.2, 0.9, 'ouest', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    maison('vestiaire-casier-iles', 'Casier des îles', null, -10.2, 3.8, 1.4, 1.6, 3.2, 'est', { choix: [{ nom: 'Entrer un code créateur', action: 'codeCreateur' }, { nom: 'Cartes de mes amis', action: 'presentoir', arg: 'cartes-amis' }] }),
+    maison('vestiaire-coffre', 'Coffre des récompenses', null, 9.4, -2.5, 1.4, 1.6, 1.2, 'ouest', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     // Le casier du joueur : ses tenues (règles : src/moteur/tenues.ts).
-    maison('vestiaire-tenues', 'Mes tenues', null, 5, 3, 1.2, 1.2, 2, 'ouest', { choix: [{ nom: 'Changer de tenue', action: 'tenues' }] }),
-    perso('vestiaire-gardien', 'Eric, le gardien', -5, 0, 'est', 'Ici Eric. Cette salle, je la tiens propre et belle : tout est rangé, Coach. Ton équipe est prête ?', [
+    maison('vestiaire-tenues', 'Mes tenues', null, 10.2, 3.5, 1.4, 2.2, 3.3, 'ouest', { choix: [{ nom: 'Changer de tenue', action: 'tenues' }] }),
+    perso('vestiaire-gardien', 'Eric, le gardien', -6.5, -2, 'est', 'Ici Eric. Cette salle, je la tiens propre et belle : tout est rangé, Coach. Ton équipe est prête ?', [
       { nom: 'Mon équipe', action: 'equipe' }, { nom: 'Ma collection', action: 'presentoir', arg: 'collection' }]),
   ]),
   // L'École des lutteurs (Corentin, 08/12/2026) : quatre professeurs ouvrent les règles et les tutoriels du jeu. Eric,
   // Tony et Resul ont déjà un poste ailleurs dans le village : ici ils enseignent « incognito », avec un autre look
   // (à venir avec leurs modèles) et un discours pour rire.
-  ecole: salle('ecole', 'École des lutteurs', 12, 10, [
-    perso('ecole-eric', 'Professeur E., les règles', -4.5, -3.8, 'sud', 'Chut ! Tu ne m’as pas vu ici, Coach. Le gardien du Vestiaire ? Connais pas. Moi, je suis le professeur E., incognito. Vite, les règles, avant qu’on me reconnaisse !', [
+  ecole: salle('ecole', 'École des lutteurs', 22, 18, [
+    perso('ecole-eric', 'Professeur E., les règles', -5, -7.2, 'sud', 'Chut ! Tu ne m’as pas vu ici, Coach. Le gardien du Vestiaire ? Connais pas. Moi, je suis le professeur E., incognito. Vite, les règles, avant qu’on me reconnaisse !', [
       { nom: 'Lire les règles', ecran: '#regles' }]),
-    perso('ecole-tony', 'Professeur T., les bases', -1.5, -3.8, 'sud', 'Un forgeron ? Où ça ? Ces bras-là, c’est… la craie, Coach. Je suis le professeur T., strictement incognito. Dépêchons-nous : le combat de base, pas à pas !', [
+    perso('ecole-tony', 'Professeur T., les bases', 0.6, -6.4, 'sud', 'Un forgeron ? Où ça ? Ces bras-là, c’est… la craie, Coach. Je suis le professeur T., strictement incognito. Dépêchons-nous : le combat de base, pas à pas !', [
       { nom: 'Tutoriel de base', ecran: '#tutoriel' }]),
-    perso('ecole-david', 'David, les combos', 1.5, -3.8, 'sud', 'Moi, c’est David, et je ne me cache pas, moi ! Un combo, c’est deux actions qui s’enchaînent pour faire plus mal. Je te montre ?', [
+    perso('ecole-david', 'David, les combos', 5.8, -1.2, 'ouest', 'Moi, c’est David, et je ne me cache pas, moi ! Un combo, c’est deux actions qui s’enchaînent pour faire plus mal. Je te montre ?', [
       { nom: 'Apprendre les combos', action: 'tuto', tuto: 'combos' }]),
-    perso('ecole-resul', 'Professeur R., niveau avancé', 4.5, -3.8, 'sud', 'Le facteur ? Jamais entendu parler. La sacoche, c’est pour mes copies, Coach. Professeur R., incognito total. Vite, un cours avant ma tournée… euh, ma récré !', [
+    perso('ecole-resul', 'Professeur R., niveau avancé', -7.5, 3.6, 'est', 'Le facteur ? Jamais entendu parler. La sacoche, c’est pour mes copies, Coach. Professeur R., incognito total. Vite, un cours avant ma tournée… euh, ma récré !', [
       { nom: 'Format Enchaînement', action: 'tuto', tuto: 'enchainement' }, { nom: 'Durée infinie', action: 'tuto', tuto: 'infini' }]),
   ]),
   // La maison de Corentin et le bunker caché (src/moteur/corentin.ts). Leurs textes sont choisis par la page.
-  corentin: salle('corentin', 'Maison de Corentin', 9, 10, [
-    perso('corentin-createur', 'Corentin, le créateur', 2.2, -2.2, 'ouest', 'Bienvenue chez moi, Coach !', [{ nom: 'Une anecdote', action: 'anecdote' }]),
-    perso('papa-maison', 'Papa de Coco', 0, -3.6, 'sud', 'Attends, je filme !'),
+  corentin: salle('corentin', 'Maison de Corentin', 16, 16, [
+    perso('corentin-createur', 'Corentin, le créateur', 2.6, -3.8, 'ouest', 'Bienvenue chez moi, Coach !', [{ nom: 'Une anecdote', action: 'anecdote' }]),
+    perso('papa-maison', 'Papa de Coco', -2.4, -6.2, 'sud', 'Attends, je filme !'),
     // La caméra de Corentin (10/12/2026) : le réglage de la vue du monde (src/moteur/camera-suivi.ts).
-    maison('corentin-camera', 'Caméra de Corentin', null, -3.8, 3.4, 0.7, 0.7, 1.5, 'est', { choix: [{ nom: 'Régler la caméra', action: 'vue', arg: 'camera' }, { nom: 'Changer la forme du monde', action: 'vue', arg: 'forme' }] }),
+    maison('corentin-camera', 'Caméra de Corentin', null, -6.6, 4.6, 0.9, 0.9, 2.3, 'est', { choix: [{ nom: 'Régler la caméra', action: 'vue', arg: 'camera' }, { nom: 'Changer la forme du monde', action: 'vue', arg: 'forme' }] }),
   ]),
   bunker: { ...salle('bunker', 'Bunker', 10, 10, [
     perso('bunker-coco', 'Coco', 2.4, -2, 'ouest', 'C’est en cours de construction !'),
   ]), dehors: { lieu: 'ile', objet: 'bunker' } },
-  forge: salle('forge', 'Forge', 12, 10, [
-    maison('forge-enclume', 'Enclume', null, -1.5, -3.2, 1.6, 1, 1, 'sud', { choix: [{ nom: 'Fusionner mes cartes', action: 'presentoir', arg: 'fusion' }, { nom: 'Fragments de légende', action: 'presentoir', arg: 'fragments' }] }),
+  forge: salle('forge', 'Forge', 22, 16, [
+    // L'enclume se prend par le côté : vu d'en haut, le joueur ne la cache pas.
+    maison('forge-enclume', 'Enclume', null, 0, -2.4, 1.3, 2.2, 1.5, 'ouest', { choix: [{ nom: 'Fusionner mes cartes', action: 'presentoir', arg: 'fusion' }, { nom: 'Fragments de légende', action: 'presentoir', arg: 'fragments' }] }),
     // Le Râtelier des objets (Corentin, 10/12/2026) : l'inventaire des objets de lutteur, à poser sur une carte.
-    maison('forge-ratelier', 'Râtelier des objets', null, -4.6, -3.9, 1.8, 0.6, 2, 'sud', { choix: [{ nom: 'Mes objets', action: 'presentoir', arg: 'ratelier' }] }),
-    perso('forge-forgeron', 'Tony, le forgeron', 4, -3, 'ouest', 'Moi, c’est Tony. Avec ces bras-là, j’assemble n’importe quoi. Apporte-moi tes doubles : cinq communes font une rare. Plus la carte est rare, moins il en faut. Et trois objets identiques, je t’en fais un meilleur.', [{ nom: 'Fusionner des objets', action: 'fusionObjets' }]),
+    maison('forge-ratelier', 'Râtelier des objets', null, -6.5, -7.6, 3, 0.8, 3.2, 'sud', { choix: [{ nom: 'Mes objets', action: 'presentoir', arg: 'ratelier' }] }),
+    perso('forge-forgeron', 'Tony, le forgeron', 3.4, -3.8, 'ouest', 'Moi, c’est Tony. Avec ces bras-là, j’assemble n’importe quoi. Apporte-moi tes doubles : cinq communes font une rare. Plus la carte est rare, moins il en faut. Et trois objets identiques, je t’en fais un meilleur.', [{ nom: 'Fusionner des objets', action: 'fusionObjets' }]),
   ]),
 };
 

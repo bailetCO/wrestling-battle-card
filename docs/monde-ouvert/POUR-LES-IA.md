@@ -47,6 +47,8 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   (avec un mode classeur 3 × 3), la Forge, le Râtelier des objets. Quand il ne s'y prête pas, un écran dessiné
   pour la section, choisi par Corentin sur maquette : le **tapis** de l'équipe, le **mur des places** et le
   **chemin des paliers** du Club, le **tableau d'affiches** des quêtes, le **chemin du Pass**.
+- **Intérieurs** (10/12/2026) : sept salles agrandies et meublées (59 meubles en formes simples, posés par des données),
+  personnages répartis près de leur meuble. Les formes seront remplacées par des modèles 3D.
 - **À venir** : Profil, Classement, Café des lutteurs (maquettes choisies), d'autres personnages façon jeu d'aventure,
   le Papa de Coco, les types de carte, une Île Casino.
 
@@ -66,6 +68,7 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 | Tous les chiffres (un seul fichier) | `src/moteur/config.ts` (objet `REGLES`, partie `monde`) |
 | Lieux en données (bâtiments, personnages, choix) | `src/monde/ile-principale.ts`, `src/monde/lieux.ts`, `src/monde/terrains.ts` |
 | La scène 3D (Three.js) | `src/monde/scene.ts`, `src/monde/modeles.ts` |
+| Les salles : décoration en données, dessin des meubles | `src/monde/deco.ts`, `src/monde/meubles.ts` |
 | L'écran du monde (fenêtres, gestes, sections) | `src/page/ecrans/monde.ts` |
 | Les présentoirs (contenu de chaque section) | `src/page/ecrans/presentoirs.ts` |
 | Écrans dessinés | `tapis-equipe.ts`, `fiche-monde.ts`, `club-monde.ts`, `quetes-monde.ts`, `pass-monde.ts` (dans `src/page/ecrans/`) |

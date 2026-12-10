@@ -1906,6 +1906,29 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   le monde au même endroit. Bouton « ↩ Monde » sur tous les écrans du jeu (hors combat) et bouton « ☰ Menus » dans le
   monde ; conseil de Darius après 5 s sans toucher l'écran. Aperçu d'essai avec le vrai jeu et une partie fictive,
   coupé du serveur : `outils/apercu-jeu/`.
+- **Intérieurs vivants** (Corentin, 10/12/2026 : « le bâtiment est petit à l'intérieur, il n'y a pas de déco, les
+  personnages sont rangés en ligne, ce n'est pas vivant »). Les sept salles sont agrandies (× 1,6 à × 1,8 en largeur
+  et en profondeur) : Maison du club 28 × 22 m (avant 16 × 12), École des lutteurs 22 × 18, Forge 22 × 16, Vestiaire
+  22 × 16, Boutique 24 × 16, Maison du lutteur 20 × 16 (toutes les cinq : avant 12 × 10), Maison de Corentin 16 × 16
+  (avant 9 × 10). Le bunker garde sa taille. Murs de 5 m (les personnages mesurent 3,20 m), un soubassement de couleur
+  propre à chaque salle, parquet ou dalles. On arrive près de la porte (à 4 m du mur du sud).
+  - **Décoration** : une bibliothèque de 59 meubles en formes simples (`src/monde/meubles.ts`), posés par des données
+    (`src/monde/deco.ts` : le modèle, la place, le côté où il regarde, la couleur). Chaque salle a son décor : le dojo
+    (grand tapis de 9 m, vitrine à trophées, podium, sacs de frappe, espalier, cordes, haltères, bancs), l'école (tableau
+    noir, quatre pupitres, tapis d'exercice, mannequin, bibliothèque), la forge (foyer rougeoyant, enclume, établi,
+    panneau d'outils, meule, tonneau de trempe), le vestiaire (mur de casiers, bancs, lavabo, patères), la boutique (un
+    comptoir et une étagère par marchand, table des nouveautés, stand rayé des forains), la maison du lutteur (lit,
+    canapé, bibliothèque, haltères), la maison de Corentin (bureau à deux écrans, chevalet, maquette de l'île).
+    Fenêtres avec leur tache de lumière, cadres, plantes, tapis. Les meubles qu'on utilise (bureau, miroir, coffre,
+    casiers, enclume…) ont leur dessin et un **liseré doré au sol**. Des modèles 3D (GLB) remplaceront ces formes : même
+    identifiant, mêmes dimensions.
+  - **Personnages** : plus personne en ligne. Chacun est près du meuble de son rôle (les marchands derrière leur
+    comptoir : on leur parle par-dessus ; le professeur des règles au tableau noir ; David sur le tapis ; Tony entre le
+    foyer et l'enclume) et respire doucement (`REGLES.monde.souffle`).
+  - **Praticable** : les meubles arrêtent le joueur (mêmes collisions que les maisons) ; on atteint à pied chaque
+    personnage, chaque meuble utile, chaque objet à ramasser et la sortie (`tests/deco-salles.test.ts`). La sortie : un
+    grand paillasson vert fléché, deux montants dorés à lanterne verte, deux plantes. Pas de linteau : vu d'en haut, il
+    cacherait le joueur. L'enclume se prend par le côté, pour la même raison. Dans une salle, la vue reste celle de haut.
 - **Refonte « tout dans le monde », étape A : la fenêtre d'interaction** (07/12/2026) : le joueur ne quitte plus le
   monde. Toucher la bulle d'un meuble, d'un panneau ou d'un personnage ouvre une petite fenêtre par-dessus le monde :
   son nom, l'illustration existante de sa section (les personnages sans image n'en ont pas encore ; Darius a son

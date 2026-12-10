@@ -1064,3 +1064,30 @@ catégories Exploration, Combats, Quêtes des personnages, Événements ; le Sac
 - Objets rares : proposition non codée de l'agent, à faire choisir : bonus « Sac varié » chez Ludo (A : +50 pièces ; B : choisir un des quatre objets de niveau III ; C : rien).
 - **Hall d'accueil, QCM du 10/12** (maquettes : https://claude.ai/artifact/YSrCtFqiNjUW6LDH6FeEGv) : maquette **3, la scène à toucher + le passeport** (Corentin : « on garde la 1 et la 2 pour plus tard si le jeu fait un carton ») ; au retour dans le jeu, le joueur reprend **là où il était** (premier lancement : dans le hall ; le hall reste accessible) ; du hall à l'Île principale : **un avion sur une piste** (à ajouter sur l'île) ; passeport de coach et tampons : **tout de suite, dans le Sac**.
 - Logos d'action peints (planches générées par Corentin) : découpés par `outils/importer_actions.py` en `public/ui/icones/action-<id>.webp` (23 actions, étoile, spéciale, 4 familles, 4 stats) ; posés sur l'écran « Étoile » de la Forge ; pas encore sur les cartes (à juger : lisibilité en tout petit).
+
+## Intérieurs vivants (Corentin, 10/12/2026)
+- Demande de Corentin, devant l'École des lutteurs sur son iPhone : « Je trouve le bâtiment petit à l'intérieur et il n'y a pas de
+  déco, les personnages sont rangés en ligne, ce n'est pas vivant, il faudra corriger et améliorer. » Fait pour toutes les salles.
+- Fait : salles agrandies (Club 28 × 22, École 22 × 18, Forge / Vestiaire 22 × 16, Boutique 24 × 16, Maison du lutteur 20 × 16,
+  Maison de Corentin 16 × 16), murs de 5 m à soubassement de couleur, 59 meubles en formes simples (`src/monde/meubles.ts`) posés
+  par des données (`src/monde/deco.ts`), personnages répartis près de leur meuble, respiration légère, sortie plus visible.
+- Choix de Claude, à confirmer par Corentin :
+  - **Les meubles sont à la taille des personnages** (3,20 m dans le monde) : le catalogue est écrit « à taille humaine » puis grossi
+    de 1,6 (`GRAND`). Sans cela un comptoir arrivait aux genoux. Les futurs modèles 3D se commandent donc à taille humaine.
+  - **Les objets perdus de Coco n'ont pas bougé**, sauf les écouteurs de la Maison du lutteur (de 2 / 2,8 à 5,6 / −5,6, au pied du
+    lit) : à leur ancienne place, on les ramassait en entrant. Les salles ont grandi autour d'eux et les meubles les évitent.
+  - **Les marchands sont derrière leur comptoir** : leur point de parole est de l'autre côté du meuble (`derriere`, dans lieux.ts).
+  - **L'enclume se prend par l'ouest** et **la sortie n'a pas de linteau** : vu d'en haut, le joueur cachait l'enclume et le linteau
+    cachait le joueur.
+  - **Le bunker** garde sa taille (un autre chantier y travaille) : quelques caisses et lampes, posées par rapport à ses murs.
+  - **Dans une salle, la caméra reste la vue de haut** (règle déjà en place : `cameraDuLieu`) : rien n'a changé là.
+  - Une salle est dessinée en peu de morceaux (tous les meubles d'une même couleur fondus en un volume) pour rester à 60 images
+    par seconde sur iPhone. La vraie mesure reste à faire sur le téléphone.
+- À venir : remplacer les formes par des modèles 3D (un prompt par meuble, d'après la liste de `deco.ts`).
+
+## Ludo : ce qu'il échange (QCM de Corentin, 10/12/2026, nuit)
+- Corentin : « Ludo ne récupère pas les catégories d'objets liées à d'autres personnages ou événements. »
+- Ludo n'accepte que les objets rares d'**Exploration** et de **Combats**. L'échange se fait contre **8 objets** : le joueur en **choisit lui-même 4 d'Exploration et 4 de Combats**.
+- Les objets de **Quêtes des personnages** et d'**Événements** sont rangés **à part** (ils ne prennent pas de place dans le Sac et ne partent jamais) : une **collection souvenir**, sans autre rôle pour l'instant.
+- Le bonus « Sac varié » proposé par l'agent n'a donc plus d'objet.
+- Bêta 2.0 : demande de fusion n° 247 fusionnée sur main à la demande de Corentin (« Oui fusionne la bêta 2.0 »).
