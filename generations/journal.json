@@ -595,5 +595,6 @@
   {"id": "usa-hotesse", "niveau": "hotesse-tour", "fichier": "generations/usa-new-york/hotesse-tour.png", "date": "2026-12-10T12:30"},
   {"id": "usa-icones", "niveau": "icones-usa", "fichier": "generations/usa-new-york/icones-usa.png", "date": "2026-12-10T12:30"},
   {"id": "monde-eric-blackout", "niveau": "eric-blackout", "fichier": "generations/monde-createurs/eric-blackout.png", "date": "2026-12-10T15:09"},
-  {"id": "gestes-planche-1", "niveau": "planche-1", "fichier": "generations/gestes-boutons/planche-1.png", "date": "2026-12-10T15:35"}
+  {"id": "gestes-planche-1", "niveau": "planche-1", "fichier": "generations/gestes-boutons/planche-1.png", "date": "2026-12-10T15:35"},
+  {"id": "expressions-2-arbitre-tournois", "niveau": "arbitre-tournois-expressions-2", "fichier": "generations/monde-expressions/arbitre-tournois-expressions-2.png", "date": "2026-12-10T15:46"}
 ]
