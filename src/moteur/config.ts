@@ -1460,7 +1460,8 @@ export const REGLES = {
     // L'image du skin à l'écran (dossier public) : le visage de la carte Classique de la personne, sauf exception.
     image: 'createurs/{personne}/classique/visage.webp',
     images: { stickiflo: 'createurs/stickiflo/noel/visage.webp', marwan: 'createurs/marwan/noel/visage.webp', johnny: 'createurs/johnny/noel/visage.webp' } as Record<string, string>,
-    textes: { titre: 'Skins', aide: 'Tu possèdes la carte : le skin est à toi.', mettre: 'Mettre', porte: 'Porté', aucun: 'Mon personnage' },
+    textes: { titre: 'Skins', aide: 'Tu possèdes la carte : le skin est à toi.', mettre: 'Mettre', porte: 'Porté', aucun: 'Mon personnage',
+      fiche: 'Skin du monde · tu as cette carte : ton personnage peut prendre son apparence dans le monde.', porter: 'Porter le skin', enlever: 'Reprendre mon personnage' },
     cartesAPlusieurs: { 'noel-jo-prozis': ['jo'], 'noel-cocoach-wbc': ['cocoach'], 'noel-jo-nemea': [] } as Record<string, string[]>,
   },
   // « Mon lutteur » dans le monde ouvert (Corentin, 10/12/2026 ; règles dans src/moteur/mon-lutteur.ts). Dans le monde,

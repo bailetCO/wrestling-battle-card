@@ -228,3 +228,10 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - « TEAM NEMEA » (Jo, Améline, Johnny, Marwan dessinés) : **aucun skin** (QCM), comme Team Warrior.
 - Remplace le point « à confirmer » plus haut. Codé : `REGLES.skins.cartesAPlusieurs`, `carteDeLaPersonne`, un test.
 
+## Skins : bouton sur la fiche de la carte (discussion secondaire, 10/12/2026)
+- Codé : bloc « Skin du monde » dans le volet « Style et cadre » de la fiche du monde (et sur l'ancienne fiche quand
+  le monde est lancé) : `src/page/ecrans/skins.ts`. Vu à l'écran avec Malik ; ajouté au robot `SKINS=1`.
+- **Deux sens du mot « skin »** : la ligne « Skin porté = pastille irisée + hologramme sur la grande carte » parle du
+  *skin de combattant* d'une carte (un style posé sur la carte, déjà fait par la discussion principale dans
+  `mon-lutteur.ts`), pas du skin 3D du joueur. Rien de plus à coder de ce côté pour les skins du joueur.
+
