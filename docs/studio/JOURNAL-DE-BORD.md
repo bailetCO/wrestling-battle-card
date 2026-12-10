@@ -27,6 +27,12 @@ la méthode, les leçons, l'identité.
 - quand Corentin fixe un principe de création ou une règle de travail ;
 - quand un point « non vérifié » est enfin vérifié (partie 7).
 
+**Qui écrit** (Corentin, 10/12/2026) : la conversation qui apprend quelque chose ou qui se trompe, et celle qui
+termine une grosse étape importante. JARVIS relit.
+
+**Séance iPhone** (Corentin, 10/12/2026) : à la fin de chaque gros lot, Claude prépare une liste courte de points à
+toucher du doigt sur un vrai iPhone (10 minutes) ; ce qui est vérifié sort de la partie 7.
+
 **Les règles d'écriture** :
 - Une entrée **datée** par ajout (JJ/MM/AAAA), avec sa **source** (fichier, commit, ou « dit par Corentin »).
 - **On n'efface pas.** Si une entrée est fausse ou dépassée, on ajoute une ligne « Corrigé le … : … ».
@@ -42,8 +48,8 @@ la méthode, les leçons, l'identité.
 - **Constaté** : le jeu s'ouvre sur un écran « **STUDIO COCOACH** » (logo animé de Corentin, depuis le 02/12/2026).
   Sources : `src/page/studio.ts`, `index.html` (image `public/ui/studio-cocoach-hd.webp`), `REGLES.chargement.studioMs`.
 - **Constaté aussi** : le README parle des « illustrations officielles **WBC Studio** » (les 120 lutteurs, version 0.36.0).
-- **À vérifier avec Corentin** : le nom officiel du studio (question en fin de rapport). Tant qu'il n'a pas
-  tranché, ce journal dit « le studio ».
+- **Décidé par Corentin (10/12/2026)** : les deux noms. **Studio Cocoach** = le studio ; **WBC Studio** = son atelier
+  d'illustrations.
 
 ### Ce qu'on fabrique
 - **Wrestling Battle Card (WBC)** : un jeu de cartes à collectionner sur la **lutte olympique**, jouable dans le
@@ -357,3 +363,4 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 |---|---|---|
 | 10/12/2026 | Claude (conversation « monde ouvert »), à la demande de Corentin | Création du journal : identité, équipe, routines, 21 compétences, 24 erreurs et réparations, points fragiles, propositions, idées. Sources : `CLAUDE.md`, `README.md`, `IDEES.md`, `A_FAIRE.md`, cahier des charges, `docs/monde-ouvert/`, `.claude/skills/`, historique git depuis le 05/12/2026, journal de la conversation du 07 au 10/12/2026. À vérifier par Corentin : le nom du studio, et les lignes marquées « à vérifier ». |
 | 10/12/2026 | Claude (conversation « monde ouvert ») | Diaporama tiré du journal (12 diapositives) : https://claude.ai/artifact/HweTrog2Ei3boK4rdyDKUj. Le journal est pour l'instant sur la branche `monde-ouvert` seulement ; sa mise sur `main` (avec une ligne dans `CLAUDE.md`) attend l'accord de Corentin. |
+| 10/12/2026 | Claude (conversation « monde ouvert »), réponses de Corentin en QCM | Nom : Studio Cocoach (le studio) et WBC Studio (l'atelier d'illustrations). Qui écrit : celle qui apprend ou se trompe, et celle qui termine une grosse étape. Séance iPhone à la fin de chaque gros lot. Le journal va aussi sur `main`, cité dans `CLAUDE.md`. |
