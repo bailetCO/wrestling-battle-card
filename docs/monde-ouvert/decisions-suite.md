@@ -71,7 +71,7 @@ Il garde, en version courte, les décisions de Corentin qui s'appliquent encore 
 
 ### Combats du monde, cerveau et niveaux
 - Refonte du combat codée (liste de `combat-changements-2026-12-09.md`) ; Tricotage et Fuite stratégique pour tous ; règle ambiguë = choix le plus logique noté dans `combat-a-confirmer.md` ; équilibrage ajusté par Claude avec avant/après (09-10/12).
-- Combat 3D : le joueur se déplace sur le tapis, touches d'actions avec recharge ; premier adversaire d'essai Malik ; poses à la main, 3D par défaut (09/12). Tapis d'essai réservé aux essais, qui deviendra un entraînement libre (10/12).
+- Combat 3D (projet, pas encore jouable : le combat de Malik s’ouvre sur l’écran de cartes, voir `combat-3d-etat.md`) : le joueur se déplace sur le tapis, touches d'actions avec recharge ; premier adversaire d'essai Malik ; poses à la main, 3D par défaut (09/12). Tapis d'essai réservé aux essais, qui deviendra un entraînement libre (10/12).
 - Scènes de combat 3D : 82 validées, 7 corrigées ; référence `scenes-combat-validees.md` (10/12).
 - Action de lutte dans le monde (double jambe) : sur un personnage qui propose un combat, le combat se lance ; sinon il fait semblant de vouloir lutter ; sur Malik le combat part tout de suite avec Mon lutteur ; relevés plus courts, phrase pendant le relevé, le joueur reste là où il s'est relevé (10/12).
 - Prendre le dos après une esquive aux jambes : bouton de 1,5 s, +2 points, seulement dans le monde et si l'esquive a donné la Vision de jeu ; l'ordinateur le fait selon son niveau (facile jamais, normal 1/3, fort 2/3) ; écart de 10 points = période arrêtée tout de suite (10/12).
