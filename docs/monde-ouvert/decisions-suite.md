@@ -1875,3 +1875,10 @@ par le jeu ».
 - Le parcours Mercato du robot échoue aussi sur la version d'avant le compteur (comparé sur `334821a4`) : il agit
   pendant qu'un écran de chargement est encore là. Le Mercato lui-même marche (photos : échange fait, « rouvre demain »).
 - Le robot attend maintenant la fin du chargement après son rechargement ; cela ne suffit pas. À reprendre.
+
+### Nuit du 10/12/2026 : ce qui est parti
+- Demande de fusion n° 250 fusionnée sur main (0.125.0 : compteur des testeurs sur l'accueil, fenêtre avant d'entrer) ;
+  accord de Corentin : « Dès qu'on est bon je te laisse publier et fusionner ». Le serveur (règle `betaTesteurs`,
+  total `testeursBeta`) ne part qu'avec la publication du soir : à contrôler ensuite.
+- Page des 60 questions ouvertes : https://claude.ai/artifact/M1cGYY6sXgfwKizGGUKVVa (réponses dans `reponses/corentin`).
+- Aperçu en ligne mis à jour (montre, lutteur dirigé par le jeu, compteur du Hall, équipe de départ).
