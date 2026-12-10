@@ -14,6 +14,7 @@ const DESSINS: Record<string, string> = {
   avion: '<path d="M2 14.500l19-3.500q2-.2 1.500 1.200-.5 1.300-2.500 1.800l-5 1.300-3.500 5.200h-2.200l1.700-4.300-4.500 1-1.500 2H3.300l.7-3z" fill="currentColor"/><path d="M9 12.500L6.500 6h2.300l5 5.400z" fill="currentColor"/>',
   passeport: '<rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.500 17h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   fleche: '<path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  joueurs: '<circle cx="8.5" cy="8" r="3.6" fill="currentColor"/><path d="M1.500 20.500q0-7 7-7t7 7z" fill="currentColor"/><circle cx="17" cy="9" r="2.8" fill="currentColor" opacity=".7"/><path d="M16 13.600q6.500-.6 6.500 6.900h-5.300q-.1-4-1.200-6.900z" fill="currentColor" opacity=".7"/>',
   menus: '<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/>',
   annonces: '<rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.500 10h7M8.500 14h7M8.500 18h4" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/><rect x="9" y="2" width="6" height="4" rx="1" fill="currentColor"/>',
 };

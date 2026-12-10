@@ -93,6 +93,9 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   peut retourner au hall). Le hall montre aussi les annonces officielles et les mises à jour, et remet un **passeport
   de coach** (un tampon par aventure, visible dans le Sac). Nouvelle partie : on commence au hall ; ensuite on reprend
   là où on était.
+- **Compteur et équipe de départ** (10/12/2026) : en haut à droite du hall, le nombre de joueurs qui ont testé la bêta
+  (compté par le vrai jeu, transmis dans l'adresse ; la démo n'appelle aucun serveur). Une partie neuve de la bêta
+  commence avec une équipe prête de la série Classique (`REGLES.departBeta`).
 
 ## 5. Le code : où regarder
 

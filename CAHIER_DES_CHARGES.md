@@ -2173,6 +2173,26 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   sauvegarde plus ancienne se lit sans erreur ; un tampon d'une aventure inconnue (version plus récente) est gardé.
 - **Image du hall.** Le décor est dessiné en code. Une illustration déposée dans `public/ui/hall/hall.webp` le remplace
   toute seule ; le jeu continue d'écrire lui-même les enseignes, les cadenas et le panneau des départs.
+- **Le compteur « joueurs qui ont testé »** (Corentin, 10/12/2026). Un petit afficheur d'aéroport en haut à droite du
+  hall (noir et or, comme le panneau des départs) : on voit juste le chiffre, qui **grimpe de 0 à sa valeur** à
+  l'arrivée (1,2 s, une fois par ouverture ; il attend la fin de l'écran de chargement ; pas d'animation si l'appareil
+  demande moins de mouvements). Au toucher : une bulle « **Nombre de joueurs qui ont testé !** », qui se referme au
+  toucher suivant, en touchant ailleurs, ou seule après 3,5 s. **D'où vient le chiffre** : le vrai jeu compte les
+  joueurs et le glisse dans l'adresse de la démo (`…/beta/?testeurs=128`) ; le hall le lit (un entier de 1 à
+  9 999 999, tout le reste est ignoré), le **garde sur l'appareil** pour les visites suivantes, puis le retire de
+  l'adresse. **La démo n'appelle aucun serveur.** Sans chiffre connu (aperçu claude.ai, première visite sans passer
+  par le vrai jeu) : **pas de compteur**, jamais de zéro. Réglages et textes : `REGLES.hall.compteur` ; règles :
+  `src/moteur/hall.ts` (`compteurHall`, `sansCompteur`, `compteurQuiGrimpe`).
+- **L'équipe de départ de la bêta** (Corentin, 10/12/2026 : « au lancement de la bêta 2.0 le joueur recommence le jeu
+  avec une équipe déjà prête et jouable de la série Classique »). Une **partie neuve** de la démo reçoit six cartes
+  de la série Classique (niveau Épique, une de chaque), déjà rangées : **Coach David** au bord du tapis, et cinq
+  Lutteurs : **Cocoach, Quentin, Malik, Christophe, Ameline**. Six nations, les quatre familles d'action spéciale
+  (contre, défense, attaque, feinte), deux lutteurs puissants et trois plus techniques ; +9 % de Force (bonus
+  d'équipe : même série). « Mon équipe » et l'équipe du monde sont rangées pareil ; les cartes de départ ordinaires
+  sont gardées. À la première visite du hall, une ligne sous le passeport : « Ton équipe de la série Classique est
+  prête : un Coach et cinq Lutteurs t'attendent. » **Une partie de bêta déjà commencée n'est jamais touchée**, ni la
+  vraie partie du joueur (la démo range tout à part, `outils/apercu-jeu/rangement.ts`). Liste : `REGLES.departBeta` ;
+  règles : `src/moteur/depart-beta.ts`, `src/page/depart-beta.ts` ; tests : `tests/depart-beta.test.ts`.
 
 ### Maman de Coco et objets à collectionner (monde ouvert, Corentin, 10/12/2026)
 - **La Maman de Coco** se tient près de la Maison de Corentin, sur l'île principale. Chaque jour, elle demande de

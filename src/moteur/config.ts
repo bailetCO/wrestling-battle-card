@@ -2333,6 +2333,17 @@ export const REGLES = {
     bonusEnchainementFeinte: 4,
   },
 
+  // L'équipe de départ de la bêta 2.0 (Corentin, 10/12/2026 : « au lancement de la bêta 2.0 le joueur recommence le
+  // jeu avec une équipe déjà prête et jouable de la série Classique » ; règles : src/moteur/depart-beta.ts). Une
+  // partie NEUVE de la démo reçoit ces six cartes classiques (une de chaque), rangées dans « Mon équipe » et dans
+  // l'équipe du monde : 1 Coach + 5 Lutteurs. Choix : six nations et les quatre familles d'action spéciale
+  // (contre, défense, attaque, feinte), deux lutteurs puissants (Malik, Christophe) et trois plus techniques ; des
+  // personnes que le joueur croise dans le monde. `message` : la ligne du Hall, à la première visite.
+  departBeta: {
+    coach: 'classique-coachdavilutte',
+    lutteurs: ['classique-cocoach', 'classique-quentin', 'classique-malik', 'classique-christophe', 'classique-ameline'],
+    message: 'Ton équipe de la série Classique est prête\u00a0: un Coach et cinq Lutteurs t’attendent.',
+  },
   // Le Hall d'accueil, l'aéroport WBC (Corentin, 10/12/2026 ; règles : src/moteur/hall.ts ; écran :
   // src/page/ecrans/hall.ts). Le point d'accueil du jeu : annonces officielles, mises à jour et modes de jeu.
   // Un guichet = une aventure = un mode de jeu. `couleur` / `fonce` : l'enseigne du guichet et de sa fiche ;
@@ -2367,6 +2378,12 @@ export const REGLES = {
     // L'embarquement : `seuil` : jusqu'où glisser la carte (part de la course) ; `tamponMs` : le temps de voir le tampon
     // se poser ; `departMs` : le fondu vers l'île.
     embarquement: { seuil: 0.8, tamponMs: 1100, departMs: 500 },
+    // Le compteur « joueurs qui ont testé » (Corentin, 10/12/2026), en haut à droite du hall. Le chiffre vient du
+    // vrai jeu, dans l'adresse (…/beta/?testeurs=123 ; `parametre` : le même nom que REGLES.betaTesteurs du vrai jeu) :
+    // la démo ne le demande à aucun serveur. `max` : au-delà, le chiffre est ignoré ; `cle` : où il est gardé sur
+    // l'appareil pour les visites sans chiffre dans l'adresse ; `monteeMs` : le temps que met le chiffre à grimper de
+    // 0 à sa valeur ; `bulleMs` : la bulle se referme seule ; `bulle`, `aria` : ses textes ({n} : le chiffre).
+    compteur: { parametre: 'testeurs', max: 9_999_999, cle: 'wbc-hall-testeurs', monteeMs: 1200, bulleMs: 3500, bulle: 'Nombre de joueurs qui ont testé !', aria: 'Joueurs qui ont testé : {n}' },
     // La piste de l'Île principale (clin d'œil à l'aéroport de Saint-Barth : une piste courte qui finit au bord de
     // l'eau, entre la rade du Port et la baie du nord). `de` → `a` : l'axe de la piste (m), `large` : sa largeur ;
     // `avion` : le petit avion posé en début de piste ; `borne` : le petit terminal « Hall WBC » ; `arrivee` : où le

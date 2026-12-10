@@ -1690,3 +1690,35 @@ Page https://claude.ai/artifact/HMrLpvi2fBsTzXoiWCBMXN, réponses lues dans `rep
 - **Départ de la bêta** : le joueur recommence avec une équipe déjà prête et jouable de la série Classique.
 - **Autorisation** : « Dès qu'on est bon je te laisse publier et fusionner. » Vaut pour ce qui précède (compteur,
   fenêtre d'explication, départ de la bêta), une fois vérifié.
+
+## Compteur dans le Hall de la démo, et équipe de départ de la bêta (Corentin, 10/12/2026)
+
+- **Nouvelles consignes de Corentin le même jour** : plus aucune exception (son compte et les comptes d'essai de Claude
+  comptent comme les autres) ; le compteur s'affiche **aussi dans le vrai jeu**, près de l'entrée de la bêta ; une
+  fenêtre explique au joueur, avant d'entrer, que sa collection et son niveau sont sauvegardés et lui seront
+  réattribués en cadeau le 25 (branche `compteur-beta-jeu`, partie de main) ; et la bêta démarre avec une équipe prête
+  de la série Classique.
+- **Dans le Hall** (branche `compteur-beta-hall`) : un petit afficheur noir et or en haut à droite, de la famille du
+  panneau des départs. Le chiffre grimpe de 0 à sa valeur (1,2 s), après l'écran de chargement. Au toucher, la bulle
+  « Nombre de joueurs qui ont testé ! » ; elle se referme au toucher suivant, ailleurs, ou seule (3,5 s). Zone à
+  toucher : 64 × 44 px, sous l'encoche (zones de sécurité).
+- **Le chiffre** : lu dans l'adresse (`?testeurs=128`, écrit par le vrai jeu), validé (entier de 1 à 9 999 999), gardé
+  sur l'appareil (`wbc-hall-testeurs`, rangé à part dans la bêta comme le reste), retiré de l'adresse. **Aucun appel
+  réseau.** Rien de connu : pas de compteur (c'est le cas de l'aperçu claude.ai, sauf valeur d'essai du robot).
+- **Le nom `testeurs` est écrit à deux endroits** tant que main n'est pas refusionné ici : `REGLES.hall.compteur`
+  (démo) et `REGLES.betaTesteurs` (vrai jeu). Les changer ensemble.
+- **Équipe de départ** : Coach David (Coach) + Cocoach, Quentin, Malik, Christophe, Ameline. Pourquoi : six nations
+  différentes, les quatre familles d'action spéciale, des forces variées (145 à 240), et des personnes que le joueur
+  croise dans le monde. Donnée **seulement à une partie neuve** (dans `apercu.ts`, là où la partie fictive est créée) ;
+  elle vaut aussi pour l'aperçu claude.ai (même partie d'essai). Le mot du hall (« Ton équipe… est prête ») n'apparaît
+  qu'à la première visite, tant que l'équipe de départ est en place. Pas de scène d'arrivée sur la piste (la « montre
+  connectée » est faite ailleurs).
+- **Robot** : `HALL=1` vérifie l'équipe de départ, la ligne du hall, l'absence de compteur sans chiffre, puis avec
+  `?testeurs=128` : la montée (de 0 à 128, pas derrière l'écran de chargement), l'adresse nettoyée, la bulle (ouverte,
+  refermée de trois façons), le chiffre gardé à la visite suivante, une adresse abîmée sans effet, aucune sortie réseau,
+  et la partie commencée non réécrite. `NATIONS`, `MALIK`, `SAC`, `LUTTEURS`, `PONT` passent avec la nouvelle équipe.
+  `MERCATO=1` échoue : après son rechargement de page, le robot agit sous l'écran de chargement (à revoir ; pas
+  comparé à la branche d'avant).
+- **Non vérifié** : un vrai iPhone (Safari) ; le passage réel du vrai jeu à la démo en ligne (le lien avec le chiffre
+  n'a été essayé qu'en local, chaque côté séparément).
+

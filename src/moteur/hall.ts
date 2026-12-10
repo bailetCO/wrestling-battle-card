@@ -113,6 +113,39 @@ export function carteEmbarquement(a: Aventure, coach: string): { vol: string; de
   return { vol: V.numero, depart: V.depart, nomDepart: V.nomDepart, arrivee: a.code, nomArrivee: V.nomArrivee, coach: coach || 'Coach', porte: V.porte, siege: V.siege, mode: V.mode, talon: `${a.code} · ${V.numero.replace(/\D/g, '')}` };
 }
 
+// ---------- Le compteur « joueurs qui ont testé » (Corentin, 10/12/2026) ----------
+// Le vrai jeu compte les joueurs qui ont testé la bêta et glisse le chiffre dans l'adresse de la démo
+// (…/beta/?testeurs=123). Ici, aucun serveur : on lit ce chiffre, on le garde sur l'appareil, on l'affiche.
+
+/** Un chiffre acceptable : un entier écrit en chiffres, de 1 à `max`. Sinon null (jamais de zéro, jamais d'invention). */
+export function chiffreCompteur(v: unknown): number | null {
+  const t = typeof v === 'number' ? String(v) : typeof v === 'string' ? v.trim() : '';
+  if (!/^\d{1,9}$/.test(t)) return null;
+  const n = Number(t);
+  return n >= 1 && n <= H.compteur.max ? n : null;
+}
+/**
+ * Le chiffre à montrer : celui de l'adresse s'il est valable (il vient d'arriver du vrai jeu), sinon celui gardé
+ * sur l'appareil à une visite précédente, sinon rien (le compteur n'est pas affiché).
+ */
+export const compteurHall = (dansAdresse: unknown, garde: unknown): number | null => chiffreCompteur(dansAdresse) ?? chiffreCompteur(garde);
+/**
+ * L'adresse (ce qui suit le « ? ») sans le chiffre du compteur : les autres réglages sont gardés. `chiffre` : ce
+ * qui était écrit (null : rien).
+ */
+export function sansCompteur(recherche: string): { chiffre: string | null; recherche: string } {
+  const p = new URLSearchParams(recherche);
+  const chiffre = p.get(H.compteur.parametre);
+  p.delete(H.compteur.parametre);
+  const reste = p.toString();
+  return { chiffre, recherche: reste ? `?${reste}` : '' };
+}
+/** Le chiffre pendant sa montée : de 0 à `cible`, vite puis en ralentissant. `avancement` : de 0 (début) à 1 (fin). */
+export function compteurQuiGrimpe(cible: number, avancement: number): number {
+  const t = Math.min(1, Math.max(0, avancement));
+  return Math.round(cible * (1 - (1 - t) ** 3));
+}
+
 // ---------- Les annonces du hall ----------
 // Le hall ne réécrit rien : il montre les annonces officielles de JARVIS (celles du chat général,
 // src/page/annonces-chat.ts) et les mises à jour (src/page/nouveautes.ts).

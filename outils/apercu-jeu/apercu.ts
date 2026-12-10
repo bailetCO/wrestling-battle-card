@@ -9,6 +9,7 @@ import { demarrerPaquets } from './paquets';
 import { nouvelleCollection, ouvrirBooster, possede, type Collection } from '../../src/page/collection';
 import { equipeDe, placesEquipe } from '../../src/page/mon-equipe';
 import { equipeMonde } from '../../src/page/equipe-monde';
+import { donnerEquipeDepart } from '../../src/page/depart-beta';
 import { creerHasard } from '../../src/moteur/hasard';
 import { TUILES, deblocagesOuverts } from '../../src/page/menu';
 import { CARTES_NOEL, REGLES } from '../../src/moteur';
@@ -35,6 +36,9 @@ if (!lire(CLE)) {
   c.dollars = 5000;
   c.carrieres = Math.max(1, c.carrieres); // une carrière finie : le Papa de Coco vient tout de suite (src/moteur/papa-coco.ts)
   c.medailles = 500;
+  // Une équipe prête de la série Classique (Corentin, 10/12/2026), seulement pour une partie neuve : une partie de
+  // bêta déjà commencée n'est jamais touchée (on est dans « pas de sauvegarde »).
+  donnerEquipeDepart(c);
   ecrire(CLE, JSON.stringify(c));
 }
 // Deux récompenses fictives au Coffre du Vestiaire, une seule fois, pour essayer leur ouverture par-dessus le monde.

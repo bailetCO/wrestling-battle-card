@@ -25,7 +25,7 @@
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
-//   HALL=1 node outils/apercu-jeu/essai.mjs            le Hall d'accueil (guichets, annonces, passeport, embarquement, piste, retour) : 1 à 2 min
+//   HALL=1 node outils/apercu-jeu/essai.mjs            le Hall d'accueil (guichets, compteur des joueurs qui ont testé, annonces, passeport, embarquement, piste, retour) : 1 à 2 min
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
 //   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire, puis le relevé des deux) : 1 min
 //   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets dont 2 du coffre-fort, échange) : 1 min
@@ -1856,7 +1856,17 @@ if (process.env.HALL) {
   verifier(!(await p.$('.monde')), 'Hall : le monde en 3D tourne derrière le hall');
   verifier((await p.$$('.hall-fen .hp-tp')).length === 6 && (await p.$$('.hall-fen .hp-tp.fait')).length === 0, 'Hall : le passeport remis n\'a pas six cases vides');
   verifier(/Bienvenue au Hall WBC/.test(await p.$eval('.hall-fen', (e) => e.textContent).catch(() => '')), 'Hall : JARVIS ne souhaite pas la bienvenue');
-  await controleHall('Hall, bienvenue'); await photo('hall-bienvenue');
+  // L'équipe de départ de la bêta (10/12/2026) : la partie neuve a un Coach et cinq Lutteurs de la série Classique,
+  // possédés, rangés pareil dans « Mon équipe » et dans l'équipe du monde ; le hall le dit en une ligne.
+  {
+    const c0 = await lire(), DEPART = { coach: 'classique-coachdavilutte', lutteurs: ['classique-cocoach', 'classique-quentin', 'classique-malik', 'classique-christophe', 'classique-ameline'] };
+    const six = [DEPART.coach, ...DEPART.lutteurs];
+    verifier(six.every((id) => (c0.exemplaires?.[id] ?? 0) >= 1), `Départ de la bêta : cartes classiques manquantes (${six.filter((id) => !c0.exemplaires?.[id]).join(', ')})`);
+    verifier(c0.equipeMonde?.coach === DEPART.coach && JSON.stringify(c0.equipeMonde?.lutteurs) === JSON.stringify(DEPART.lutteurs), `Départ de la bêta : équipe du monde inattendue (${JSON.stringify(c0.equipeMonde)?.slice(0, 200)})`);
+    verifier(c0.equipe?.coach === DEPART.coach && JSON.stringify(c0.equipe?.lutteurs) === JSON.stringify(DEPART.lutteurs), `Départ de la bêta : « Mon équipe » inattendue (${JSON.stringify(c0.equipe)?.slice(0, 200)})`);
+    verifier(/Ton équipe de la série Classique est prête/.test(await p.$eval('.hall-fen .hall-equipe', (e) => e.textContent).catch(() => '')), 'Départ de la bêta : le hall ne dit pas « ton équipe est prête »');
+  }
+  await controleHall('Hall, bienvenue'); await cliche('hall-bienvenue-equipe');
   await p.tap('.hall-fen [data-suite]'); await pause(400);
   verifier((await lire()).hall?.vu === true, 'Hall : la première visite n\'est pas retenue');
   // 2. La scène : six guichets, le panneau, la borne, la barre du bas ; tout se touche (44 px au moins), dans l'écran.
@@ -1871,6 +1881,58 @@ if (process.env.HALL) {
   verifier(tableau.lignes.length === 6 && !tableau.coupe, `Hall : le panneau des départs ne montre pas ses six lignes en entier (${tableau.lignes.length}, coupé : ${tableau.coupe})`);
   verifier(/pour partir/.test(await p.$eval('.hall-conseil', (e) => e.textContent)), 'Hall : Darius ne dit pas d\'aller au guichet');
   await photo('hall');
+  // 2 bis. Le compteur « joueurs qui ont testé » (10/12/2026). Sans chiffre connu : rien d'affiché. Avec le chiffre
+  // glissé dans l'adresse par le vrai jeu (ici une valeur d'essai) : un petit afficheur en haut à droite, le chiffre
+  // grimpe de 0 à sa valeur, l'adresse est nettoyée ; au toucher, la bulle s'ouvre, puis se referme (au toucher
+  // suivant, ailleurs, ou seule) ; à la visite suivante sans chiffre, il est toujours là. Aucun appel à un serveur.
+  {
+    const ESSAI = 128, sortiesAvant = sorties.length;
+    const partieAvant = JSON.stringify((await lire()).equipeMonde) + (await lire()).idCoach;
+    verifier(!(await p.$('.hall-compteur')), 'Compteur du hall : affiché alors qu\'aucun chiffre n\'est connu');
+    // Tout ce que le chiffre affiche pendant sa montée est noté dès l'ouverture de la page.
+    await p.addInitScript(() => {
+      window.__compteurVu = [];
+      new MutationObserver(() => { const t = document.querySelector('.hall-compteur b')?.textContent; if (t != null && window.__compteurVu.at(-1) !== t) window.__compteurVu.push(t); }).observe(document, { childList: true, subtree: true, characterData: true });
+    });
+    await p.goto(`${ADRESSE}?testeurs=${ESSAI}#hall`);
+    await p.waitForSelector('.hall .hall-compteur', { timeout: 60000 }).catch(() => note('Compteur du hall : pas d\'afficheur avec un chiffre dans l\'adresse'));
+    await p.waitForSelector('#chargement', { state: 'detached', timeout: 30000 }).catch(() => note('Compteur du hall : l\'écran de chargement ne part pas'));
+    const pendant = await p.$eval('.hall-compteur b', (e) => Number(e.textContent)).catch(() => -1);
+    verifier(pendant >= 0 && pendant < ESSAI, `Compteur du hall : la montée s'est jouée derrière l'écran de chargement (${pendant} dès qu'il part)`);
+    await p.waitForTimeout(1800); // la montée dure 1,2 s (vraie durée, pas raccourcie)
+    const c = await p.evaluate(() => { const b = document.querySelector('.hall-compteur'); const r = b?.getBoundingClientRect(); const a = b?.querySelector('.hc-afficheur')?.getBoundingClientRect(); return { texte: b?.querySelector('b')?.textContent, aria: b?.getAttribute('aria-label'), balise: b?.tagName, l: r?.width, h: r?.height, x: r?.left, d: r?.right, y: r?.top, bas: r?.bottom, recherche: location.search, hash: location.hash, garde: localStorage.getItem('wbc-hall-testeurs'), vus: window.__compteurVu.map(Number), dessus: a ? !!document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2)?.closest('.hall-compteur') : false, tableau: document.querySelector('.hall-tableau')?.getBoundingClientRect().top, aBas: a?.bottom }; });
+    verifier(c.texte === String(ESSAI) && c.balise === 'BUTTON' && /128/.test(c.aria ?? ''), `Compteur du hall : n'affiche pas ${ESSAI} dans un bouton nommé (${JSON.stringify(c).slice(0, 200)})`);
+    verifier(c.vus[0] === 0 && c.vus.at(-1) === ESSAI && c.vus.length >= 4 && c.vus.every((v, i) => i === 0 || v >= c.vus[i - 1]), `Compteur du hall : le chiffre ne grimpe pas de 0 à ${ESSAI} (${c.vus.join(' ')})`);
+    verifier(c.recherche === '' && c.hash === '#hall', `Compteur du hall : le chiffre reste dans l'adresse (${c.recherche}${c.hash})`);
+    verifier(c.garde === String(ESSAI), `Compteur du hall : le chiffre n'est pas gardé sur l'appareil (${c.garde})`);
+    verifier(c.l >= 43.5 && c.h >= 43.5 && c.x >= -1 && c.d <= L + 1 && c.y >= -1 && c.bas <= H + 1, `Compteur du hall : zone à toucher trop petite ou hors de l'écran (${Math.round(c.l)}×${Math.round(c.h)} en ${Math.round(c.x)},${Math.round(c.y)})`);
+    verifier(c.dessus, 'Compteur du hall : l\'afficheur est recouvert par autre chose');
+    verifier(c.aBas <= c.tableau + 1, `Compteur du hall : l'afficheur mord sur le panneau des départs (${Math.round(c.aBas)} > ${Math.round(c.tableau)})`);
+    await cliche('hall-compteur');
+    await p.tap('.hall-compteur'); await p.waitForTimeout(350);
+    const bulle = await p.evaluate(() => { const e = document.querySelector('.hall-bulle'); const r = e?.getBoundingClientRect(); return e ? { texte: e.textContent, x: r.left, d: r.right, y: r.top, ouvert: document.querySelector('.hall-compteur')?.getAttribute('aria-expanded'), fen: !!document.querySelector('.hall-fen') } : null; });
+    verifier(bulle?.texte === 'Nombre de joueurs qui ont testé !' && bulle.ouvert === 'true', `Compteur du hall : la bulle ne s'ouvre pas au toucher (${JSON.stringify(bulle)})`);
+    verifier(bulle && bulle.x >= -1 && bulle.d <= L + 1 && bulle.y >= 0 && !bulle.fen, `Compteur du hall : la bulle sort de l'écran ou une fenêtre s'est ouverte (${JSON.stringify(bulle)})`);
+    await cliche('hall-compteur-bulle');
+    await p.tap('.hall-compteur'); await p.waitForTimeout(250);
+    verifier(!(await p.$('.hall-bulle')), 'Compteur du hall : la bulle ne se referme pas au toucher suivant');
+    await p.tap('.hall-compteur'); await p.waitForTimeout(250);
+    await p.tap('.hall-titre', { force: true }).catch(() => p.mouse.click(20, 20)); await p.waitForTimeout(250);
+    verifier(!(await p.$('.hall-bulle')), 'Compteur du hall : un toucher ailleurs ne referme pas la bulle');
+    await p.tap('.hall-compteur'); await p.waitForTimeout(4200);
+    verifier(!(await p.$('.hall-bulle')), 'Compteur du hall : la bulle ne se referme pas toute seule');
+    // Visite suivante, sans chiffre dans l'adresse : le compteur est gardé.
+    await p.goto(`${ADRESSE}#hall`); await p.reload();
+    await p.waitForSelector('.hall', { timeout: 60000 }); await p.waitForSelector('#chargement', { state: 'detached', timeout: 30000 }).catch(() => {});
+    verifier((await p.$eval('.hall-compteur', (e) => e.getAttribute('aria-label')).catch(() => '') ?? '').includes(String(ESSAI)), 'Compteur du hall : oublié à la visite suivante');
+    // Une adresse abîmée ne casse rien et n'efface pas le chiffre connu.
+    await p.goto(`${ADRESSE}?testeurs=%3Cb%3E#hall`);
+    await p.waitForSelector('.hall', { timeout: 60000 }); await p.waitForSelector('#chargement', { state: 'detached', timeout: 30000 }).catch(() => {}); await p.waitForTimeout(300);
+    verifier((await p.evaluate(() => localStorage.getItem('wbc-hall-testeurs'))) === String(ESSAI) && (await p.evaluate(() => location.search)) === '', 'Compteur du hall : une adresse abîmée change le chiffre ou reste dans l\'adresse');
+    verifier(JSON.stringify((await lire()).equipeMonde) + (await lire()).idCoach === partieAvant, 'Départ de la bêta : une partie déjà commencée est réécrite quand la page se rouvre');
+    verifier(sorties.length === sortiesAvant, `Compteur du hall : ${sorties.length - sortiesAvant} sortie(s) réseau`);
+    verifier(!(await p.$('.hall-voile')), 'Compteur du hall : une fenêtre du hall est ouverte après l\'essai');
+  }
   // 3. Les cinq guichets fermés : la fiche, « Bientôt », JARVIS, le passeport ; « D'accord » referme.
   for (const z of fermes) {
     await p.tap(`.hall [data-guichet="${z.quoi}"]`); await pause(400);

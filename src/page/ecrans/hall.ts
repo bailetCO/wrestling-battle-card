@@ -11,12 +11,13 @@
 // (voir docs/monde-ouvert/decisions-suite.md) ; le jeu continue d'écrire lui-même les enseignes et le panneau.
 import {
   AVENTURES, REGLES, aEmbarque, annoncesDuHall, annoncesNonLues, aventure, aventureOuverte, bienvenueHall, carteEmbarquement, conseilHall,
-  embarquer, etatGuichet, hallVu, lignePasseport, lireAnnonces, nonLusHall, texteGuichetFerme, type Aventure,
+  compteurHall, compteurQuiGrimpe, embarquer, etatGuichet, hallVu, lignePasseport, lireAnnonces, nonLusHall, sansCompteur, texteGuichetFerme, type Aventure,
 } from '../../moteur';
 import { ANNONCES_BOUTON, ANNONCES_DATEES, imageAnnonce, type AnnonceChat } from '../annonces-chat';
 import { NOUVEAUTES, VERSION } from '../nouveautes';
 import { versionApercu } from '../canal';
 import { jourDe } from '../club';
+import { motEquipeDepart } from '../depart-beta';
 import { sauver } from '../collection';
 import { maintenant } from '../heure';
 import { jouer } from '../son';
@@ -36,6 +37,66 @@ const JARVIS = `${IMG}personnages/jarvis/visage-sourire.webp`;
 let couche: HTMLElement | null = null;
 // L'illustration du hall (public/ui/hall/hall.webp) : absente tant qu'elle n'est pas déposée, on ne la redemande pas.
 let imageAbsente = false;
+
+// ---------- Le compteur « joueurs qui ont testé » ----------
+// Lu une seule fois, à l'ouverture de la page, où que le joueur arrive (hall ou monde) : le chiffre glissé dans
+// l'adresse par le vrai jeu est gardé sur l'appareil, puis retiré de l'adresse. Aucun appel à un serveur.
+function lireCompteur(): number | null {
+  const C = H.compteur;
+  try {
+    const { chiffre, recherche } = sansCompteur(location.search);
+    let garde: string | null = null;
+    try { garde = localStorage.getItem(C.cle); } catch { /* navigation privée */ }
+    const n = compteurHall(chiffre, garde);
+    if (n !== null && String(n) !== garde) { try { localStorage.setItem(C.cle, String(n)); } catch { /* navigation privée */ } }
+    if (chiffre !== null) history.replaceState(history.state, '', location.pathname + recherche + location.hash);
+    return n;
+  } catch { return null; }
+}
+const testeurs = typeof location !== 'undefined' ? lireCompteur() : null;
+let compteurGrimpe = false; // la montée ne se joue qu'une fois par ouverture de la page
+let minuteurBulle = 0;
+const nombre = (n: number) => n.toLocaleString('fr-FR');
+
+/** Le petit afficheur en haut à droite du hall : rien tant qu'aucun chiffre n'est connu. */
+function htmlCompteur(): string {
+  if (testeurs === null) return '';
+  return `<button type="button" class="hall-compteur" data-hall-compteur aria-expanded="false" aria-label="${echap(H.compteur.aria.replace('{n}', nombre(testeurs)))}"><span class="hc-afficheur">${picto('joueurs')}<b>${nombre(testeurs)}</b></span></button>`;
+}
+function fermerBulleCompteur(): void {
+  window.clearTimeout(minuteurBulle);
+  couche?.querySelector('.hall-bulle')?.remove();
+  couche?.querySelector('[data-hall-compteur]')?.setAttribute('aria-expanded', 'false');
+}
+function brancherCompteur(): void {
+  const b = couche?.querySelector<HTMLElement>('[data-hall-compteur]'), chiffre = b?.querySelector<HTMLElement>('b');
+  if (!b || !chiffre || testeurs === null) return;
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    jouer('clic');
+    if (b.getAttribute('aria-expanded') === 'true') return fermerBulleCompteur();
+    fermerBulleCompteur();
+    b.insertAdjacentHTML('beforeend', `<span class="hall-bulle" role="status">${echap(H.compteur.bulle)}</span>`);
+    b.setAttribute('aria-expanded', 'true');
+    minuteurBulle = window.setTimeout(fermerBulleCompteur, H.compteur.bulleMs);
+  });
+  // Le chiffre grimpe de 0 à sa valeur, une fois (pas si l'appareil demande moins d'animations).
+  if (compteurGrimpe || matchMedia('(prefers-reduced-motion: reduce)').matches) { compteurGrimpe = true; return; }
+  compteurGrimpe = true;
+  let debut = 0;
+  const pas = (t: number) => {
+    const ici = couche?.querySelector<HTMLElement>('[data-hall-compteur] b'); // le hall peut s'être redessiné entre-temps
+    if (!ici) return;
+    // Tant que l'écran de chargement couvre le hall, le chiffre attend à 0 : la montée doit être vue.
+    if (document.getElementById('chargement')) { ici.textContent = '0'; requestAnimationFrame(pas); return; }
+    debut ||= t;
+    const a = (t - debut) / H.compteur.monteeMs;
+    ici.textContent = nombre(compteurQuiGrimpe(testeurs, a));
+    if (a < 1) requestAnimationFrame(pas);
+  };
+  chiffre.textContent = '0';
+  requestAnimationFrame(pas);
+}
 
 // ---------- Le décor (300 × 600, comme la maquette) ----------
 // Les murs de côté fuient vers la baie vitrée du fond : `haut` et `bas` donnent le plafond et le sol d'un mur à la
@@ -158,6 +219,7 @@ function htmlScene(): string {
       <span class="hall-touche" style="${point(204, 325)}"></span>
     </div>
     <p class="hall-titre">${echap(H.nom)}</p>
+    ${htmlCompteur()}
     <p class="hall-conseil"><img src="${IMG}personnages/darius/visage.webp" alt=""><span><b>Darius&nbsp;:</b> ${echap(conseilHall(hall))}</span></p>
     <nav class="monde-dock" aria-label="Boutons du hall">
       <img class="md-fond" src="${IMG}ui/monde/barre-bas.webp" alt="">
@@ -180,6 +242,8 @@ function dessiner(): void {
     image.addEventListener('error', () => { imageAbsente = true; image.remove(); });
     if (image.complete) prete();
   }
+  brancherCompteur();
+  couche.onclick = () => { if (couche?.querySelector('.hall-bulle')) fermerBulleCompteur(); }; // un toucher ailleurs referme la bulle
   couche.querySelector<HTMLImageElement>('.md-fond')?.addEventListener('error', (e) => { (e.target as HTMLElement).remove(); couche?.querySelector('.monde-dock')?.classList.add('md-sans-fond'); });
   couche.querySelectorAll<HTMLElement>('[data-hall]').forEach((b) => b.addEventListener('click', () => {
     jouer('clic');
@@ -207,7 +271,7 @@ export function ecranHall(): void {
   dessiner();
   // Première visite : JARVIS remet le passeport.
   if (!S.collection.hall?.vu && !couche.querySelector('.hall-voile')) {
-    fenetrePasseport(bienvenueHall());
+    fenetrePasseport(bienvenueHall(), motEquipeDepart(S.collection)); // et, dans la bêta, « ton équipe est prête »
     S.collection.hall = hallVu(S.collection.hall);
     sauver(S.collection);
   }
@@ -317,9 +381,10 @@ function partir(a: Aventure, f: HTMLElement): void {
 }
 
 /** Le passeport, seul ou remis par JARVIS (première visite). */
-function fenetrePasseport(mot = ''): void {
+function fenetrePasseport(mot = '', equipe = ''): void {
   const f = ouvrir('Passeport de coach', `${mot ? dit(mot) : ''}
     <div style="margin-top:${mot ? 12 : 0}px">${htmlPasseport(S.collection.hall, S.collection.coach)}</div>
+    ${equipe ? `<p class="hall-equipe">${picto('joueurs')}<span>${echap(equipe)}</span></p>` : ''}
     <div class="hall-choix"><button type="button" data-suite>${mot ? 'C’est parti' : 'Fermer'}</button></div>`, { sous: mot ? H.nom : 'Un tampon par aventure' });
   f.querySelector('[data-suite]')!.addEventListener('click', fermer);
 }

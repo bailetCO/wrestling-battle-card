@@ -271,3 +271,57 @@ test('Piste : un bout de chemin relie la borne au chemin du Port, et la carte la
   assert.ok(Math.hypot(axe[1][0] - P.a.x, axe[1][1] - P.a.z) < 0.2);
   assert.ok(Math.hypot(axe[0][0] - avion.x, axe[0][1] - avion.z) > avion.l / 2 + 0.9);
 });
+
+// ---------- Le compteur « joueurs qui ont testé » (Corentin, 10/12/2026) ----------
+import { chiffreCompteur, compteurHall, compteurQuiGrimpe, sansCompteur } from '../src/moteur';
+import { readFileSync } from 'node:fs';
+
+test('Compteur du hall : un chiffre valable est un entier de 1 au plafond ; tout le reste est refusé', () => {
+  assert.equal(chiffreCompteur('128'), 128);
+  assert.equal(chiffreCompteur(' 7 '), 7);
+  assert.equal(chiffreCompteur(128), 128);
+  assert.equal(chiffreCompteur(String(H.compteur.max)), H.compteur.max);
+  for (const v of ['0', '', '-3', '1.5', '1e3', '12a', '<b>', '99999999999', String(H.compteur.max + 1), null, undefined, NaN, 0, 1.5, {}]) assert.equal(chiffreCompteur(v), null, String(v));
+});
+
+test('Compteur du hall : le chiffre de l’adresse d’abord, sinon celui gardé sur l’appareil, sinon rien (pas de zéro trompeur)', () => {
+  assert.equal(compteurHall('128', null), 128); // il arrive du vrai jeu
+  assert.equal(compteurHall('130', '128'), 130); // le plus récent remplace l'ancien
+  assert.equal(compteurHall(null, '128'), 128); // visite suivante, sans chiffre dans l'adresse
+  assert.equal(compteurHall('abc', '128'), 128); // adresse abîmée : on garde ce qu'on savait
+  assert.equal(compteurHall(null, null), null); // rien de connu : pas de compteur
+  assert.equal(compteurHall('0', null), null);
+  assert.equal(compteurHall(null, 'n’importe quoi'), null);
+});
+
+test('Compteur du hall : le chiffre est retiré de l’adresse après lecture, le reste est gardé', () => {
+  assert.equal(H.compteur.parametre, 'testeurs'); // le même nom que dans le vrai jeu
+  assert.deepEqual(sansCompteur('?testeurs=128'), { chiffre: '128', recherche: '' });
+  assert.deepEqual(sansCompteur('?a=1&testeurs=128&b=2'), { chiffre: '128', recherche: '?a=1&b=2' });
+  assert.deepEqual(sansCompteur(''), { chiffre: null, recherche: '' });
+  assert.deepEqual(sansCompteur('?a=1'), { chiffre: null, recherche: '?a=1' });
+});
+
+test('Compteur du hall : le chiffre grimpe de 0 à sa valeur, sans la dépasser ni redescendre ; animation courte', () => {
+  assert.equal(compteurQuiGrimpe(128, 0), 0);
+  assert.equal(compteurQuiGrimpe(128, 1), 128);
+  assert.equal(compteurQuiGrimpe(128, 3), 128);
+  assert.equal(compteurQuiGrimpe(128, -1), 0);
+  let avant = 0;
+  for (let i = 0; i <= 30; i++) { const n = compteurQuiGrimpe(128, i / 30); assert.ok(n >= avant && n <= 128); avant = n; }
+  assert.ok(H.compteur.monteeMs >= 400 && H.compteur.monteeMs <= 2000);
+  assert.equal(H.compteur.bulle, 'Nombre de joueurs qui ont testé !');
+});
+
+test('Compteur du hall : aucun appel à un serveur, un vrai bouton, et pas d’animation si l’appareil en demande moins', () => {
+  const ecran = readFileSync(new URL('../src/page/ecrans/hall.ts', import.meta.url), 'utf8');
+  const bloc = ecran.slice(ecran.indexOf('// ---------- Le compteur'), ecran.indexOf('// ---------- Le décor'));
+  assert.doesNotMatch(bloc, /fetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource/);
+  assert.match(bloc, /<button type="button" class="hall-compteur"[^>]*aria-label=/);
+  assert.match(bloc, /prefers-reduced-motion: reduce/);
+  assert.match(bloc, /history\.replaceState/); // le chiffre ne reste pas dans l'adresse
+  assert.match(bloc, /if \(testeurs === null\) return '';/); // rien de connu : rien d'affiché
+  const css = readFileSync(new URL('../src/page/hall.css', import.meta.url), 'utf8');
+  assert.match(css, /\.hall-compteur \{[^}]*min-width: 44px; min-height: 44px;/);
+  assert.match(css, /\.hall-compteur \{[^}]*env\(safe-area-inset-top\)[^}]*env\(safe-area-inset-right\)/);
+});
