@@ -1528,12 +1528,68 @@ export const REGLES = {
   // personnes, comptées à part en attendant la décision. `lutteurs` : les places de Lutteurs de l'équipe du monde.
   // `darius` : sans carte Coach, Darius tient la place (`id` : la clé de son niveau ; `carte` : son illustration
   // actuelle, en attendant l'image « tenue de coach WBC »).
+  // La Tour des Champions universitaires (Corentin, 10/12/2026 ; règles : src/moteur/tour.ts). À New York, à Midtown.
+  // Inspirée des championnats universitaires américains : on y enchaîne les combats et l'on grimpe d'étage en étage.
+  // Trois épreuves, à choisir dans le hall de la tour :
+  //  - « tableau » : un tableau de 5 combats d'affilée, comme un tournoi (une défaite : éliminé) ;
+  //  - « etages » : 30 étages, un combat par étage, un champion (boss) tous les 5 étages ; une défaite fait
+  //    redescendre au dernier palier atteint ;
+  //  - « sansFilet » : la montée d'une traite, l'Endurance ne revient qu'en partie entre deux combats ; une défaite
+  //    renvoie au rez-de-chaussée, et le jeu garde le record.
+  // Chaque combat est un combat du monde : il donne l'expérience au lutteur et à son équipe (REGLES.cartesNiveaux).
+  // CHIFFRES À CONFIRMER PAR CORENTIN (premier réglage par simulation : scripts/simuler-tour.ts).
+  tour: {
+    nom: 'Tour des Champions universitaires', court: 'Tour des Champions',
+    lieu: 'tour', batiment: 'usa-tour',
+    // Sa place à New York (Midtown, à côté de l'arène ronde) : le centre, la taille, la porte, la place gardée.
+    place: { x: -31.5, z: 45, l: 10, p: 8, h: 34, cote: 'sud', libre: [15, 12] },
+    // Son hall : la salle, et ses trois épreuves (un élément chacune ; `mode` : l'épreuve).
+    hall: { l: 24, p: 20, epreuves: [
+      { id: 'tour-tableau', mode: 'tableau', nom: 'Le tableau des champions', x: -7.5, z: -5 },
+      { id: 'tour-etages', mode: 'etages', nom: 'L’ascenseur des 30 étages', x: 0, z: -7.5 },
+      { id: 'tour-filet', mode: 'sansFilet', nom: 'L’escalier sans filet', x: 7.5, z: -5 },
+    ], accueil: { id: 'tour-accueil', nom: 'L’hôtesse de la tour', x: 4, z: 4.5 } },
+    etages: 30, palier: 5,
+    // La force des adversaires, par tranche de 5 étages : la force de l'ordinateur, le niveau de fusion de la carte
+    // et sa rareté. `boss` : le champion du dernier étage de la tranche, un lutteur des États-Unis.
+    tranches: [
+      { niveau: 'facile', grade: 1, rarete: 'commune', boss: { niveau: 'facile', grade: 1, rarete: 'rare' } },
+      { niveau: 'facile', grade: 1, rarete: 'rare', boss: { niveau: 'normal', grade: 1, rarete: 'rare' } },
+      { niveau: 'normal', grade: 1, rarete: 'rare', boss: { niveau: 'normal', grade: 2, rarete: 'epique' } },
+      { niveau: 'normal', grade: 2, rarete: 'rare', boss: { niveau: 'fort', grade: 2, rarete: 'epique' } },
+      { niveau: 'fort', grade: 2, rarete: 'epique', boss: { niveau: 'fort', grade: 3, rarete: 'epique' } },
+      { niveau: 'fort', grade: 3, rarete: 'epique', boss: { niveau: 'fort', grade: 5, rarete: 'legendaire' } },
+    ],
+    nationBoss: 'usa',
+    pieces: { etage: 10, boss: 60, sommet: 300 },
+    // Le tableau : ses 5 tours, la force de chacun (comme l'étage donné de la tour), ses pièces.
+    tableau: { tours: ['Premier tour', 'Deuxième tour', 'Quart de finale', 'Demi-finale', 'Finale'], etages: [2, 7, 12, 17, 22], pieces: { combat: 15, titre: 150 } },
+    // Sans filet : la part d'Endurance qui revient après chaque victoire, et celle qu'on a toujours au départ d'un combat.
+    sansFilet: { recuperation: 0.5, enduranceMin: 0.5, pieces: { etage: 15 } },
+    textes: {
+      accueil: 'Bienvenue à la Tour des Champions universitaires. Ici, on enchaîne les combats et l’on grimpe d’étage en étage. Choisis ton épreuve.',
+      tableau: 'Le tableau : 5 combats d’affilée, comme un tournoi. Une défaite et tu es éliminé : il faut repartir du premier tour.',
+      etages: 'Les 30 étages : un combat par étage, un champion tous les 5 étages. Une défaite te fait redescendre au dernier palier.',
+      sansFilet: 'Sans filet : tu montes d’une traite, et ton Endurance ne revient qu’en partie entre deux combats. Une défaite, et c’est le rez-de-chaussée.',
+      etage: 'Étage {n} sur {total}', boss: 'Champion de l’étage {n}', sommetAtteint: 'Tu as atteint le sommet de la tour !',
+      prochain: 'Prochain combat : {tour} contre {nom}.', record: 'Ton record sans filet : étage {n}.', pasDeRecord: 'Pas encore de record sans filet.',
+      titres: 'Tableaux gagnés : {n}.', enduranceDepart: 'Tu repars avec {p} % de ton Endurance.',
+      combattre: 'Combattre', equipe: 'Faire intervenir mon équipe', abandonner: 'Redescendre (abandonner la montée)',
+      monte: 'Étage {n} gagné : tu montes. +{pieces} pièces.', bossBattu: 'Champion de l’étage {n} battu : palier atteint ! +{pieces} pièces.',
+      sommet: 'Tu es au sommet de la Tour des Champions universitaires ! +{pieces} pièces.',
+      chute: 'Battu à l’étage {n} : tu redescends à l’étage {palier}.',
+      tourGagne: '{tour} gagné. +{pieces} pièces. Le tour suivant t’attend.', titre: 'Tableau gagné : tu es champion de la tour ! +{pieces} pièces.',
+      elimine: 'Éliminé au {tour} : le tableau repart du premier tour.',
+      filetMonte: 'Étage {n} gagné, sans filet. +{pieces} pièces.', filetChute: 'Battu à l’étage {n} : retour au rez-de-chaussée.',
+      filetRecord: 'Nouveau record sans filet : étage {n} !', filetSommet: 'Tu as monté toute la tour sans filet ! +{pieces} pièces.',
+    },
+  },
   cartesNiveaux: {
     plafonds: { commune: 10, rare: 15, epique: 20, legendaire: 25, champion: 30 },
     partage: { lutte: 1, equipe: 0.5, monLutteurAuBord: 0.5 },
     // Les combats du monde : ceux où l'on lutte avec les niveaux du monde et qui donnent l'expérience (même gain pour
     // tous : REGLES.monLutteur.experience). L'avis de recherche en fait partie (Corentin, 10/12/2026).
-    combats: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis'],
+    combats: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis', 'tour'],
     gains: { forceParNiveau: 1, recuperation: { tousLes: 10, gain: 0.01 }, endurance: { tousLes: 20, gain: 1 } },
     coach: { tousLes: 10, bonus: 1, max: 3 },
     coachs: ['coachdavilutte', 'tony', 'micka', 'eric', 'aldric', 'pedro'],
@@ -1933,12 +1989,16 @@ export const REGLES = {
       // `libre` mètres de son axe n'est pas construit (les petites places triangulaires de Broadway).
       broadway: { nom: 'Broadway', trace: [[0, 99], [-21, -36], [-42, -126]] as [number, number][], libre: 3.3 },
       barriere: { z: -234, epaisseur: 1.5 },
+      // La caméra en ville : elle ne recule jamais dans un immeuble. `marge` : la distance gardée devant un mur ;
+      // `min` : la part du recul qu'elle garde toujours (collé à un mur, elle regarde presque d'en haut).
+      // Quand elle ne peut pas reculer, elle monte d'autant et regarde le joueur d'en haut (hauteurVue).
+      camera: { marge: 0.7, min: 0.14 },
       // La barrière de chantier d'un pont ou d'un tunnel, en travers de la rue : à `pont` mètres de la rive devant
       // un pont, à `tunnel` mètres devant un tunnel (la place de son entrée de béton). On ne passe pas derrière.
       barrage: { pont: 0.9, tunnel: 2.6, epaisseur: 0.5 },
       ponts: [{ nom: 'Pont de Brooklyn', z: 198 }, { nom: 'Pont de Williamsburg', z: 126 }, { nom: 'Pont de Queensboro', z: -36 }],
       tunnels: [{ nom: 'Lincoln Tunnel', z: 0 }, { nom: 'Holland Tunnel', z: 162 }],
-      depart: { x: 21, z: 239.5 },
+      depart: { x: 18.5, z: 238.5 },
       // Les lieux utiles (Corentin, 10/12/2026) : les mêmes éléments que sur l'archipel, avec les mêmes interactions,
       // posés à des endroits réels de New York. `id` : l'élément repris ; `de` : son lieu d'origine dans l'archipel ;
       // `x`, `z` : sa place ; `cote` : le côté de sa porte ; `libre` : la place qu'on lui garde (largeur, profondeur),
@@ -2776,7 +2836,7 @@ export const REGLES = {
     // Où l'on arrive, par aventure : le lieu du monde et l'endroit ; ce qui change sur sa carte d'embarquement.
     arrivees: {
       sbh: { lieu: 'ile', x: -37.2, z: -8.4 },
-      usa: { lieu: 'newyork', x: 21, z: 239.5, vol: { numero: 'WBC 002', porte: 'B2', nomArrivee: 'New York, l’héliport de Manhattan' } },
+      usa: { lieu: 'newyork', x: 18.5, z: 238.5, vol: { numero: 'WBC 002', porte: 'B2', nomArrivee: 'New York, l’héliport de Manhattan' } },
     } as Record<string, { lieu: string; x: number; z: number; vol?: { numero?: string; porte?: string; siege?: string; nomArrivee?: string; mode?: string } }>,
     // La carte d'embarquement du guichet ouvert : le vol, la porte, le siège, d'où l'on part et où l'on arrive.
     vol: { numero: 'WBC 001', porte: 'A1', siege: '1A', depart: 'WBC', nomDepart: 'Hall d’accueil', nomArrivee: 'Île principale, la piste', mode: 'Monde ouvert' },

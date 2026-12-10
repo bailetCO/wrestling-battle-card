@@ -37,6 +37,8 @@ import { aMonLutteur, annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, pr
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
 import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis } from '../../moteur';
+import { MODES_TOUR, abandonnerTour, defiTour, resumeTour, tourNeuve, type ModeTour } from '../../moteur';
+const modeTour = (x: string | undefined): ModeTour | null => MODES_TOUR.find((m) => m === x) ?? null;
 import { semaineDe } from '../../moteur';
 import { echangeablesDuSac, progressionEchange, texteLudo, tuyauBrocanteur } from '../../moteur';
 import { fenetreChoixLudo } from './ludo-choix';
@@ -95,7 +97,7 @@ import { carteGrande } from './carte-monde';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, styleCombatMonde } from './combat';
+import { lancerTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, styleCombatMonde } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
 import { coureurPresent, coureursACacher, defiCoureur, estCoureur, ilesCoureur } from '../../moteur/coureur';
@@ -559,6 +561,10 @@ function agir(c: Choix, titre: string) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
     case 'defi': oterPetite(); return lancerDefiJour();
     case 'malik': oterPetite(); return lancerMalik();
+    // La Tour des Champions universitaires (New York) : `arg` est l'épreuve (tableau, etages, sansFilet).
+    case 'tourCombat': { const m = modeTour(c.arg); oterPetite(); if (m) lancerTour(m); return; }
+    case 'tourEquipe': { const m = modeTour(c.arg); oterPetite(); if (m) fenetreChoixLutteur('Choisis ton lutteur', 'Qui monte sur le tapis de la tour ? Touche une carte de ton équipe.', (l) => lancerTour(m, l || undefined)); return; }
+    case 'tourAbandon': { const m = modeTour(c.arg); oterPetite(); if (m) { S.collection.tour = abandonnerTour(S.collection.tour ?? tourNeuve(), m); sauver(S.collection); } return; }
     case 'ileLutteurs': { const i = defiIle; oterPetite(); if (i !== null) lancerFantomeIle(i); return; }
     case 'ileLutteursEquipe': {
       const i = defiIle;
@@ -1953,6 +1959,18 @@ function fenetreDe(b: Batiment) {
     const s = serieArbitre(e, jour), r = recompenseArbitre(s + 1);
     return ouvrirPetite({ nom: b.nom, texte: `Question du jour${s ? ` (${s} bonne${s > 1 ? 's' : ''} réponse${s > 1 ? 's' : ''} d’affilée)` : ''}. Bonne réponse : ${r.pieces} pièces${r.objetNiveau ? ' et un objet' : ''}. ${q.question}`,
       choix: reponsesDuJour(jour).map((x, i) => ({ nom: x.texte, action: 'arbitreReponse' as const, arg: String(i) })) });
+  }
+  const epreuve = REGLES.tour.hall.epreuves.find((x) => x.id === b.id);
+  if (epreuve) { // une épreuve de la tour : où en est le joueur, son prochain adversaire, sa force
+    const X = REGLES.tour.textes, mode = epreuve.mode as ModeTour, t = S.collection.tour ?? tourNeuve(), d = defiTour(t, mode);
+    const enCoursT = mode === 'tableau' ? !!t.tableau : mode === 'sansFilet' ? !!t.filet : false;
+    const connu = mode === 'etages' || enCoursT; // tableau et sans filet : l'adversaire est tiré au départ
+    const force = `${d.niveau === 'facile' ? 'tranquille' : d.niveau === 'normal' ? 'sérieux' : 'à fond'}${d.grade > 1 ? `, carte de niveau ${d.grade}` : ''}`;
+    const point = (x: string) => (/[.!?]$/.test(x) ? x : `${x}.`);
+    const texte = [X[mode], mode === 'etages' && !t.sommet ? '' : point(resumeTour(t, mode)),
+      connu ? `${X.prochain.replace('{tour}', d.tour.replace(/^./, (x) => x.toLowerCase())).replace('{nom}', trouverLutteur(d.carte).nom)} Force : ${force}.` : `Premier combat : ${d.tour.replace(/^./, (x) => x.toLowerCase())}.`,
+      mode === 'sansFilet' && enCoursT && d.endurance < 1 ? X.enduranceDepart.replace('{p}', String(Math.round(d.endurance * 100))) : ''].filter(Boolean).join(' ');
+    return ouvrirPetite({ nom: b.nom, texte, choix: [...choix, ...(enCoursT ? [{ nom: X.abandonner, action: 'tourAbandon' as const, arg: mode }] : [])] });
   }
   if (b.id === REGLES.malik.perso) { // Malik annonce l'affrontement du jour : ce qu'il rapporte, et sa force
     const M = REGLES.malik, n = M.parJour - restantsMalik(S.collection.malik, jourDe()), p = palierMalik(S.collection.malik, jourDe());

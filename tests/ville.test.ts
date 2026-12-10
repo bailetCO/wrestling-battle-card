@@ -6,7 +6,7 @@ import { TERRAINS } from '../src/monde/terrains';
 import { LIEUX } from '../src/monde/lieux';
 import { VILLE_NEW_YORK as NY } from '../src/monde/new-york';
 const NEW_YORK = LIEUX.newyork;
-import { aireContour, construireVille, decorVille, largeurTerre, ruesDe, solVille, solidesVille } from '../src/moteur/ville';
+import { aireContour, construireVille, decorVille, largeurTerre, ruesDe, solVille, solidesVille, vueDegagee, hauteurVue } from '../src/moteur/ville';
 import { collisionner, decorDuLieu, bordDe } from '../src/moteur/monde';
 import { distanceRivage, hauteurMarche, surTerre } from '../src/moteur/relief';
 
@@ -34,7 +34,7 @@ const atteints = (() => {
 const atteint = (x: number, z: number) => atteints.has(`${Math.round(x / PAS)},${Math.round(z / PAS)}`);
 
 test('New York est un lieu du monde : une ville, pas une île', () => {
-  assert.equal(Object.keys(LIEUX).at(-1), 'newyork', 'ajoutée après l’archipel');
+  assert.deepEqual(Object.keys(LIEUX).slice(-2), ['newyork', 'tour'], 'ajoutés après l’archipel');
   assert.equal(NEW_YORK.decor, 'ville');
   assert.ok(NEW_YORK.ville && NEW_YORK.terrain);
   assert.equal(NEW_YORK.terrain!.quai, V.bordQuai, 'la côte est un quai');
@@ -195,4 +195,39 @@ test('la ville est toujours la même (rien n’est tiré au sort), et son décor
   assert.equal(d.filter((o) => o.type === 'lac').length, V.parc.lacs.length);
   assert.ok(d.filter((o) => o.essence === 'feuillu').length === NY.arbres.length);
   assert.ok(d.every((o) => o.essence !== 'cocotier' && o.essence !== 'palmier'), 'pas de palmier à New York');
+});
+
+test('Tour des Champions universitaires : un bâtiment de Midtown qui ouvre sur son hall, d’où l’on ressort à New York', () => {
+  const T = REGLES.tour, b = NEW_YORK.objets.find((o) => o.id === T.batiment)!;
+  assert.equal(b.interieur, T.lieu);
+  assert.ok(b.z > -36 && b.z < 99, 'à Midtown, entre Central Park et Union Square');
+  assert.ok(!NY.immeubles.some((i) => Math.abs(i.x - b.x) < (i.l + b.l) / 2 && Math.abs(i.z - b.z) < (i.p + b.p) / 2), 'aucun immeuble à sa place');
+  assert.notEqual(solVille(NY, b.porte.x, b.porte.z), 'eau');
+  const hall = LIEUX[T.lieu];
+  assert.deepEqual(hall.dehors, { lieu: 'newyork', objet: T.batiment });
+  // Trois épreuves, chacune avec « Combattre » et « Faire intervenir mon équipe ».
+  assert.deepEqual(T.hall.epreuves.map((e) => e.mode), ['tableau', 'etages', 'sansFilet']);
+  for (const e of T.hall.epreuves) {
+    const o = hall.objets.find((x) => x.id === e.id)!;
+    assert.deepEqual(o.choix!.map((c) => [c.action, c.arg]), [['tourCombat', e.mode], ['tourEquipe', e.mode]]);
+    assert.ok(Math.abs(o.porte.x) < hall.limite!.l / 2 && Math.abs(o.porte.z) < hall.limite!.p / 2, 'on peut s’en approcher');
+  }
+  assert.ok(hall.objets.some((o) => o.sortie));
+});
+
+test('caméra en ville : elle ne recule jamais dans un immeuble, et garde toujours un peu de recul', () => {
+  const mur = [{ x: 0, z: 10, l: 8, p: 6 }]; // un immeuble au sud du joueur, de z = 7 à z = 13
+  assert.equal(vueDegagee({ x: 0, z: 0 }, { x: 0, z: 5 }, mur), 1, 'rien ne gêne');
+  const t = vueDegagee({ x: 0, z: 0 }, { x: 0, z: 10 }, mur, 0.7, 0.2);
+  assert.ok(Math.abs(t - (0.67 - 0.07)) < 1e-9, 'arrêtée 0,7 m avant le mur (élargi de 0,3 m)');
+  assert.ok(vueDegagee({ x: 4, z: 0 }, { x: 4, z: 10 }, mur) < 1, 'pile dans l’alignement d’un angle : le mur gêne quand même');
+  assert.equal(vueDegagee({ x: 0, z: 6.5 }, { x: 0, z: 16 }, mur, 0.7, 0.2), 0.2, 'collé au mur : la part minimale');
+  // Empêchée de reculer, elle monte d'autant : elle reste à la même distance du joueur.
+  assert.equal(hauteurVue(12, 5, 1), 5);
+  for (const k of [0.8, 0.4, 0.14]) assert.ok(Math.abs(Math.hypot(12 * k, hauteurVue(12, 5, k)) - 13) < 1e-9);
+  assert.equal(vueDegagee({ x: 20, z: 0 }, { x: 20, z: 12 }, mur), 1, 'un immeuble à côté ne gêne pas');
+  // Dans une vraie rue de New York : aucun point du recul n'est dans un immeuble.
+  const murs = solidesVille(NY), i = NY.immeubles[40], de = { x: i.x, z: i.z - i.p / 2 - 2 }, vers = { x: i.x, z: i.z }, k = vueDegagee(de, vers, murs);
+  const cam = { x: de.x + (vers.x - de.x) * k, z: de.z + (vers.z - de.z) * k };
+  assert.ok(k < 1 && !murs.some((m) => Math.abs(cam.x - m.x) < m.l / 2 && Math.abs(cam.z - m.z) < m.p / 2));
 });

@@ -18,6 +18,7 @@ export interface Scene {
   detail: string;
   lieu?: string; // le lieu où arriver (rien : le départ habituel)
   objet?: string; // l'élément devant lequel arriver (rien : l'entrée du lieu)
+  depuis?: string; // la grande carte d'où le joueur est entré dans ce lieu (New York)
   ou?: { x: number; z: number }; // un point précis du lieu où arriver (une grande carte sans élément à cet endroit)
   regler?: (c: Collection) => void; // le réglage de la partie fictive
   apres?: 'booster'; // une fois dans le monde : ouvrir un booster d'essai
@@ -94,7 +95,12 @@ export const SCENES: Scene[] = [
   { id: 'arbitre-lecons', nom: 'Devant l’arbitre de l’entraînement', detail: 'Les leçons du règlement.', lieu: 'club', objet: 'club-arbitre' },
   { id: 'arbitre-question', nom: 'Devant l’arbitre des tournois', detail: 'La question du jour (pas encore répondue).', lieu: 'competition', objet: 'competition-arbitre',
     regler: (c) => { ouvrir(c, 'pont-competition'); delete c.arbitre; } },
-  { id: 'newyork', nom: 'New York · Battery Park (carte USA, étape 1 : le terrain)', detail: 'Manhattan en volumes simples : les rues, les immeubles, Central Park au nord, les bords fermés. Pas encore de bâtiment utile.', lieu: 'newyork' },
+  { id: 'newyork', nom: 'New York · l’héliport de Battery Park (carte USA)', detail: 'L’arrivée : l’hélicoptère et la borne du Hall WBC. Manhattan en volumes simples, Broadway, la trottinette (bouton en bas à droite).', lieu: 'newyork' },
+  { id: 'newyork-tour', nom: 'New York · devant la Tour des Champions universitaires', detail: 'À Midtown, devant le porche rouge : on entre dans le hall de la tour.', lieu: 'newyork', ou: { x: -31.5, z: 52.5 } },
+  { id: 'tour', nom: 'Tour des Champions · le hall (partie neuve)', detail: 'Les trois épreuves : le tableau, les 30 étages, sans filet. On ressort à New York.', lieu: 'tour', depuis: 'newyork',
+    regler: (c) => { delete c.tour; } },
+  { id: 'tour-avance', nom: 'Tour des Champions · étage 9, tableau en demi-finale, sans filet en cours', detail: 'Étage 9 (un champion à l’étage 10), tableau au 4e tour, montée sans filet à l’étage 4 avec 60 % d’Endurance, record 6.', lieu: 'tour', depuis: 'newyork',
+    regler: (c) => { c.tour = { etage: 9, sommet: false, tableau: { rang: 3, graine: 42 }, titres: 1, filet: { etage: 4, endurance: 0.6, graine: 7 }, record: 6 }; } },
   { id: 'newyork-parc', nom: 'New York · Central Park', detail: 'À l’entrée sud du parc : les allées, les lacs, les buttes.', lieu: 'newyork', ou: { x: 0, z: -33 } },
   { id: 'tenues', nom: 'Vestiaire · Mes tenues', detail: 'Tenue de sport gagnée (à annoncer), tenue Beach encore fermée.', lieu: 'vestiaire', objet: 'vestiaire-tenues',
     regler: (c) => { c.tenues = { debloquees: ['aventure', 'sport'], portee: 'aventure', aAnnoncer: [] }; } },
@@ -168,7 +174,7 @@ export function appliquerScene(s: Scene, c: Collection): void {
   if (!lieu) { delete c.position; return; }
   const o = s.objet ? lieu.objets.find((b) => b.id === s.objet) : null;
   const ou = o ? o.porte : s.ou ?? lieu.depart;
-  c.position = { lieu: lieu.id, x: Math.round(ou.x * 10) / 10, z: Math.round(ou.z * 10) / 10 };
+  c.position = { lieu: lieu.id, x: Math.round(ou.x * 10) / 10, z: Math.round(ou.z * 10) / 10, ...(s.depuis ? { depuis: s.depuis } : {}) };
 }
 
 /** La liste des scènes, par-dessus le jeu : un bouton par scène. */

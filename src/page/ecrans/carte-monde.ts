@@ -58,6 +58,14 @@ function vueIle(o: CarteGrande, fermer: () => void): HTMLElement {
   plan.style.aspectRatio = `${k.l} / ${k.p}`;
   const s = el('svg', { viewBox: `${k.x} ${k.z} ${k.l} ${k.p}`, class: 'cg-dessin', 'aria-hidden': 'true' });
   if (cote.length) { el('polygon', { points: points(cote), class: 'cg-plage' }, s); el('polygon', { points: points(cote), class: 'cg-terre' }, s); }
+  if (lieu?.ville) { // une ville (New York) : les pâtés de maisons sur l'asphalte, le grand parc, ses lacs, la diagonale
+    const v = lieu.ville, rect = (r: { x1: number; x2: number; z1: number; z2: number }, fill: string) => el('rect', { x: r.x1, y: r.z1, width: r.x2 - r.x1, height: r.z2 - r.z1, fill, rx: 0.8 }, s);
+    el('polygon', { points: points(cote), fill: '#59606d' }, s);
+    for (const p of v.pates) rect(p, p.square ? '#5f9a63' : '#cfc4b0');
+    rect(v.parc, '#4f8a5b');
+    for (const l of v.lacs) el('circle', { cx: l.x, cy: l.z, r: l.r, fill: '#3d8fb8' }, s);
+    el('polyline', { points: points(v.diagonale as Pts), fill: 'none', stroke: '#e9dfc8', 'stroke-width': 3, 'stroke-linecap': 'round' }, s);
+  }
   for (const chemin of lieu?.chemins ?? []) el('polyline', { points: points(chemin), class: 'cg-chemin' }, s);
   plan.append(s);
   const vus = (lieu?.objets ?? []).filter((b) => !b.trouvaille && !o.caches.has(b.id));
@@ -85,7 +93,7 @@ function vueIle(o: CarteGrande, fermer: () => void): HTMLElement {
   boite.append(plan);
   // La liste « À faire » : la plus urgente d'abord, avec son bouton « Y aller ».
   const liste = div('cg-liste');
-  if (!o.aFaire.length) liste.append(div('cg-rien', 'Rien d’urgent sur cette île : tout est à jour, Coach !'));
+  if (!o.aFaire.length) liste.append(div('cg-rien', lieu?.ville ? 'Rien d’urgent en ville : tout est à jour, Coach !' : 'Rien d’urgent sur cette île : tout est à jour, Coach !'));
   o.aFaire.slice(0, C.aFaire).forEach((a, i) => {
     const ligne = div(`cg-ligne${i === 0 ? ' cg-urgente' : ''}`), texte = div('cg-quoi'), nom = document.createElement('b'), raison = document.createElement('small');
     nom.textContent = a.nom; raison.textContent = i === 0 ? `Le plus urgent · ${a.raison}` : a.raison;
@@ -162,6 +170,7 @@ export function carteGrande(o: CarteGrande): HTMLElement {
   const dessiner = () => {
     carte.className = `cg cg-${style}`;
     changer.textContent = `Style : ${C.nomsStyles[style]}`;
+    bascule.hidden = !!o.lieux[o.ile]?.ville; // une ville n'est pas dans l'archipel : pas de vue d'ensemble
     titre.textContent = vue === 'ile' ? (o.lieux[o.ile]?.nom ?? 'Carte') : 'L’archipel';
     mot.textContent = '';
     corps.replaceChildren(vue === 'ile' ? vueIle(o, fermer) : vueArchipel(o, fermer, (t) => { mot.textContent = t; }));

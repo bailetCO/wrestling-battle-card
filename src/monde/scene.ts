@@ -31,7 +31,7 @@ import { arriverZone, avancerZone, jaugeZone, zoneMontree, zoneVide } from '../m
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
-import { solidesVille } from '../moteur/ville';
+import { hauteurVue, solidesVille, vueDegagee } from '../moteur/ville';
 import { peutRouler } from '../moteur/trottinette';
 import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
@@ -449,6 +449,48 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (T && b.id.includes('-belvedere-')) { belvedere(b, T); continue; }
       if (estDeLaPiste(b.id)) { dessinerPiste(b, { sol: SOL, haut, ajouter: (o) => decor.add(o), mat }); continue; } // la piste du Hall WBC (src/monde/piste.ts)
       if (b.vers) { arche(b); continue; }
+      if (b.id === REGLES.monde.newYork.heliport.helico.id) { // l'hélicoptère du Hall WBC, posé sur son héliport
+        const x = b.x, z = b.z, y = SOL, bleu = 0x1d3f7a, clair = 0xbfe3ff;
+        bloc(b.l + 2.2, 0.08, b.p + 2.2, 0x4a4f5a, x, y + 0.04, z, false); // la dalle
+        for (const k of [-1, 1]) bloc(0.3, 0.02, 1.9, C.blanc, x + k * 0.7, y + 0.09, z + 2.1, false); // le « H »
+        bloc(1.4, 0.02, 0.3, C.blanc, x, y + 0.09, z + 2.1, false);
+        for (const k of [-1, 1]) bloc(0.12, 0.12, 2.4, 0x2a2e38, x + k * 0.6, y + 0.14, z); // les patins
+        bloc(1.3, 1.1, 2.1, bleu, x, y + 0.9, z); // la cabine
+        bloc(1.1, 0.6, 0.7, clair, x, y + 1.05, z + 1.15, false); // la bulle vitrée
+        bloc(0.3, 0.3, 2.2, bleu, x, y + 1.1, z - 2); // la poutre de queue
+        bloc(0.1, 0.8, 0.5, 0xf2a93b, x, y + 1.45, z - 2.9, false); // la dérive
+        bloc(0.2, 0.35, 0.2, 0x2a2e38, x, y + 1.6, z); // le mât
+        bloc(4.4, 0.05, 0.28, 0x2a2e38, x, y + 1.8, z, false); // le rotor
+        bloc(0.28, 0.05, 4.4, 0x2a2e38, x, y + 1.8, z, false);
+        continue;
+      }
+      if (b.id === REGLES.tour.batiment) { // la Tour des Champions universitaires : trois volumes en retrait, couronne dorée
+        const x = b.x, z = b.z, pierre = 0xd9d2c3, verre = 0x27406e, or = 0xf2a93b;
+        const h1 = b.h * 0.5, h2 = b.h * 0.3, h3 = b.h * 0.2;
+        bloc(b.l, h1, b.p, pierre, x, SOL + h1 / 2, z);
+        bloc(b.l * 0.72, h2, b.p * 0.72, pierre, x, SOL + h1 + h2 / 2, z);
+        bloc(b.l * 0.46, h3, b.p * 0.46, pierre, x, SOL + h1 + h2 + h3 / 2, z);
+        for (let k = 0; k < 5; k++) { // les bandes vitrées de la façade, sur les quatre côtés
+          const dx = (k - 2) * b.l * 0.18, dz = (k - 2) * b.p * 0.18;
+          bloc(b.l * 0.09, h1 * 0.86, 0.1, verre, x + dx, SOL + h1 * 0.52, z + b.p / 2 + 0.03, false);
+          bloc(b.l * 0.09, h1 * 0.86, 0.1, verre, x + dx, SOL + h1 * 0.52, z - b.p / 2 - 0.03, false);
+          bloc(0.1, h1 * 0.86, b.p * 0.09, verre, x + b.l / 2 + 0.03, SOL + h1 * 0.52, z + dz, false);
+          bloc(0.1, h1 * 0.86, b.p * 0.09, verre, x - b.l / 2 - 0.03, SOL + h1 * 0.52, z + dz, false);
+        }
+        bloc(b.l + 0.5, 0.5, b.p + 0.5, or, x, SOL + h1 + 0.25, z, false); // les corniches dorées
+        bloc(b.l * 0.72 + 0.4, 0.4, b.p * 0.72 + 0.4, or, x, SOL + h1 + h2 + 0.2, z, false);
+        bloc(b.l * 0.46 + 0.4, 0.5, b.p * 0.46 + 0.4, or, x, SOL + b.h + 0.25, z, false);
+        bloc(0.35, 5, 0.35, or, x, SOL + b.h + 3, z, false); // la flèche
+        bloc(b.l * 0.5, 3.2, 0.5, 0x8c1d2b, x, SOL + 1.6, z + b.p / 2 + 0.2); // le porche rouge de l'entrée, côté rue
+        bloc(b.l * 0.56, 0.5, 1.6, or, x, SOL + 3.4, z + b.p / 2 + 0.6, false); // sa marquise dorée
+        continue;
+      }
+      if (b.id === REGLES.monde.newYork.heliport.borne.id) { // la borne du Hall WBC : un guichet bleu à bandeau doré
+        bloc(b.l, b.h, b.p, 0x1d3f7a, b.x, SOL + b.h / 2, b.z);
+        bloc(b.l + 0.2, 0.35, b.p + 0.2, 0xf2a93b, b.x, SOL + b.h + 0.17, b.z);
+        bloc(b.l * 0.7, b.h * 0.4, 0.06, 0xbfe3ff, b.x, SOL + b.h * 0.6, b.z - b.p / 2 - 0.03, false);
+        continue;
+      }
       if (b.id.startsWith('evenement-stand-')) { // un stand de foire : comptoir, quatre poteaux, auvent rayé à ses couleurs
         bloc(b.l, 1, b.p * 0.6, C.bois, b.x, SOL + 0.5, b.z);
         for (const kx of [-1, 1]) for (const kz of [-1, 1]) bloc(0.18, b.h + 0.4, 0.18, C.tronc, b.x + kx * (b.l / 2 - 0.1), SOL + (b.h + 0.4) / 2, b.z + kz * (b.p / 2 - 0.1));
@@ -987,6 +1029,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     vise.set(x, SOL + solVu, z);
     courbe.centre.value.set(x, z);
   }
+  let reculVille = 1; // la part du recul de la caméra en ville (src/moteur/ville.ts, vueDegagee)
   let origine: string | null = null; // la grande carte d'où le joueur est entré (src/moteur/position.ts)
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
@@ -1228,6 +1271,13 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     } else {
       // Derrière le joueur, jamais sous le relief.
       const c = placeCameraSuivi(vu, lacet, tangage, zoom);
+      if (lieu.ville) { // en ville, la caméra ne recule pas dans un immeuble : elle se rapproche vite, s'éloigne en douceur
+        const libre = vueDegagee(vu, c, mursDe(lieu));
+        reculVille = libre < reculVille ? libre : rapprocher(reculVille, libre, dt);
+        c.y = hauteurVue(Math.hypot(c.x - vu.x, c.z - vu.z), c.y, reculVille);
+        c.x = vu.x + (c.x - vu.x) * reculVille; c.z = vu.z + (c.z - vu.z) * reculVille;
+        c.vise.x = vu.x + (c.vise.x - vu.x) * reculVille; c.vise.z = vu.z + (c.vise.z - vu.z) * reculVille; // elle vise plus près du joueur
+      } else reculVille = 1;
       camera.position.set(c.x, Math.max(SOL + solVu + c.y, SOL + marche(c.x, c.z) + S3.garde), c.z);
       vise.set(c.vise.x, SOL + solVu + c.vise.y, c.vise.z);
     }

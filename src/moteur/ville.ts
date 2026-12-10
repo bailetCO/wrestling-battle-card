@@ -91,6 +91,7 @@ export function construireVille(V: Reglages = REGLES.monde.newYork): Ville {
   const reserves: Rect[] = [
     ...V.lieux.filter((e) => e.libre).map((e) => garde(e.centre?.[0] ?? e.x, e.centre?.[1] ?? e.z, e.libre!)),
     garde(V.heliport.helico.x, V.heliport.helico.z, V.heliport.libre),
+    garde(REGLES.tour.place.x, REGLES.tour.place.z, REGLES.tour.place.libre as [number, number]),
   ];
   const reserve = (r: Rect) => reserves.some((g) => r.x1 < g.x2 - 0.2 && r.x2 > g.x1 + 0.2 && r.z1 < g.z2 - 0.2 && r.z2 > g.z1 + 0.2);
   rues.slice(1).forEach((rue, j) => {
@@ -181,4 +182,34 @@ export function decorVille(v: Ville): Decor[] {
     ...v.lacs.map((l): Decor => ({ type: 'lac', nom: l.nom, x: l.x, z: l.z, r: l.r, taille: l.r, haut: 0 })),
     ...v.arbres.map((a, i): Decor => ({ type: 'arbre', essence: 'feuillu', x: a.x, z: a.z, r: D.rayonArbre * 0.6, taille: 1.1 + varie(i, 5) * 0.6, haut: 3.4 + varie(i, 6) * 1.4 })),
   ];
+}
+
+/**
+ * La caméra en ville : la part du recul (de 0 à 1) qu'elle peut prendre derrière le joueur sans entrer dans un mur.
+ * `de` : le joueur ; `vers` : là où la caméra voudrait être ; `murs` : les immeubles (rectangles droits).
+ * 1 : rien ne gêne. Un mur sur le trajet : elle s'arrête `marge` mètres avant, jamais sous la part `min`.
+ */
+export function vueDegagee(de: Position, vers: Position, murs: readonly { x: number; z: number; l: number; p: number }[], marge: number = REGLES.monde.newYork.camera.marge, min: number = REGLES.monde.newYork.camera.min): number {
+  const dx = vers.x - de.x, dz = vers.z - de.z, d = Math.hypot(dx, dz);
+  if (d < 1e-6) return 1;
+  let t = 1;
+  for (const m of murs) {
+    const g = 0.3, x1 = m.x - m.l / 2 - g, x2 = m.x + m.l / 2 + g, z1 = m.z - m.p / 2 - g, z2 = m.z + m.p / 2 + g; // un peu plus large : la caméra ne rase pas un angle
+    if (de.x > x1 && de.x < x2 && de.z > z1 && de.z < z2) continue; // le joueur est dedans (jamais en jeu) : on l'ignore
+    // Entrée du segment dans le rectangle (méthode des tranches).
+    let a = 0, b = 1;
+    if (Math.abs(dx) < 1e-9) { if (de.x <= x1 || de.x >= x2) continue; } else { const u = (x1 - de.x) / dx, w = (x2 - de.x) / dx; a = Math.max(a, Math.min(u, w)); b = Math.min(b, Math.max(u, w)); }
+    if (Math.abs(dz) < 1e-9) { if (de.z <= z1 || de.z >= z2) continue; } else { const u = (z1 - de.z) / dz, w = (z2 - de.z) / dz; a = Math.max(a, Math.min(u, w)); b = Math.min(b, Math.max(u, w)); }
+    if (a <= b && a < t) t = a;
+  }
+  return t >= 1 ? 1 : Math.max(min, t - marge / d);
+}
+/**
+ * La hauteur de la caméra en ville : quand un immeuble l'empêche de reculer, elle monte d'autant, pour rester à la
+ * même distance du joueur (elle le regarde alors d'en haut, entre les façades). `recul`, `hauteur` : sa place
+ * habituelle ; `part` : la part du recul qu'elle peut prendre (vueDegagee).
+ */
+export function hauteurVue(recul: number, hauteur: number, part: number): number {
+  const k = Math.min(1, Math.max(0, part));
+  return Math.sqrt(recul * recul * (1 - k * k) + hauteur * hauteur);
 }
