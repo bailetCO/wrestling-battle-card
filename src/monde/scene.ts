@@ -280,7 +280,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         g.scale.setScalar(HAUTEUR_PERSONNAGE / (boite.max.y - boite.min.y));
         g.position.set(x, SOL - boite.min.y * g.scale.y, z); g.rotation.y = tete.angle;
         tete.yCorps = g.position.y; g.position.y += haut(tete.x, tete.z);
-        g.traverse((o) => { o.castShadow = !o.userData.contour; }); // le trait de contour ne porte pas d'ombre
+        g.traverse((o) => { o.castShadow = true; });
         g.position.x = tete.x; g.position.z = tete.z;
         ici.add(g); tete.corps = g;
       }).catch(() => { if (ici === decor) { tetes = tetes.filter((t) => t !== tete); bonhomme(x, z, couleur, holo, face); } });
