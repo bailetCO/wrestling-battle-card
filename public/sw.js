@@ -10,6 +10,7 @@ self.addEventListener('fetch', (ev) => {
   const req = ev.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return; // Firebase, relais : jamais en copie
+  if (url.pathname.includes('/beta/')) return; // bêta du monde ouvert : jamais en copie (trop lourde, et à part du jeu)
   if (url.pathname.endsWith('/version.json')) return; // numéro de la version en ligne : toujours demandé au serveur
   // La page est toujours revérifiée auprès du serveur (pas de vieille copie du navigateur après une mise à jour).
   const demande = req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : req;

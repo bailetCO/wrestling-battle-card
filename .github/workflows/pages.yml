@@ -5,6 +5,8 @@
 #     celle des joueurs (https://bailetco.github.io/wrestling-battle-card/), et le serveur suit ;
 #   - lancement à la main (ou « Publier maintenant » du tableau de bord) : pareil, tout de suite.
 # Le choix de la version des joueurs est fait par scripts/decider-publication.sh.
+# Bêta 2.0 du monde ouvert (10/12/2026) : à chaque publication, la branche monde-ouvert est aussi construite en
+# version d'essai coupée du serveur, dans …/wrestling-battle-card/beta/ (partie d'essai rangée à part du vrai jeu).
 # Pour une demande de fusion (pull request) vers main : vérifie seulement (types, tests, construction
 # des deux versions), sans rien publier. La coche verte dit qu'on peut fusionner sans risque.
 name: Publier le jeu
@@ -104,6 +106,17 @@ jobs:
           (cd "$RUNNER_TEMP/normal" && npm ci && GITHUB_SHA="$NORMAL" npm run build)
           mv "$RUNNER_TEMP/normal/dist" site
           mv dist-test site/test
+      # Bêta 2.0 du monde ouvert (Corentin, 10/12/2026) : la branche monde-ouvert, en version d'essai coupée du
+      # serveur, dans …/beta/. Si sa construction échoue, le jeu est publié quand même, sans la bêta.
+      - name: Construction de la bêta du monde ouvert (branche monde-ouvert)
+        continue-on-error: true
+        run: |
+          git fetch origin monde-ouvert
+          git worktree add "$RUNNER_TEMP/beta" FETCH_HEAD
+          python3 -m pip install --quiet pillow
+          (cd "$RUNNER_TEMP/beta" && npm ci && BETA=1 node outils/apercu-jeu/construire.mjs)
+          test -f "$RUNNER_TEMP/beta/outils/apercu-jeu/dist/index.html"
+          mv "$RUNNER_TEMP/beta/outils/apercu-jeu/dist" site/beta
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
