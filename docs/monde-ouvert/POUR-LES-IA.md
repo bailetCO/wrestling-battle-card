@@ -155,3 +155,8 @@ combat se rejoue à l'identique). Lancer : `npm install`, puis `npm run test:mon
 3. **Code** : simplifications, risques (performances de la 3D sur téléphone, sauvegarde), tests manquants.
 
 Merci d'indiquer pour chaque idée : ce qu'on voit aujourd'hui, ce que vous proposez, pourquoi, et l'effort estimé.
+
+## Journal de bord du studio (10/12/2026)
+- `docs/studio/JOURNAL-DE-BORD.md` : identité du studio, façons de travailler, compétences, erreurs et réparations,
+  points fragiles, voies d'amélioration, idées. À lire en arrivant, à compléter (entrée datée, on n'efface pas) quand on
+  apprend quelque chose ou qu'une erreur est réparée.
