@@ -1842,3 +1842,10 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   Sur l'événement, les **produits Yalouz sont au cœur de l'image** ; sur les autres cartes, un simple rappel de la marque
   (petit logo YZ). **Aucun logo France Lutte** tant que la fédération n'a pas donné son accord. Prompts : lot
   `outils/pieces-a-joindre/lots/yalouz.json`.
+
+## Bannière de la bêta 2.0 sur l'accueil (0.124.2, Corentin, 10/12/2026)
+- Une bannière « Nouveau · Bêta 2.0 — Le monde ouvert » (bouton « Tester → ») s'affiche **pour tous les joueurs**, en
+  **première** place des bannières de l'accueil (avant les cadeaux et tournois, qu'on voit en glissant). Elle mène à la démo
+  (…/beta/), une partie d'essai à part : la vraie partie n'est pas touchée. Image : le fond « avenir ».
+- Se retire en mettant `BETA_MONDE_OUVERT.banniereAccueil` à `false` (config.ts). Le bloc « Nouveauté » du profil reste
+  réservé à l'administrateur (lien à partager).

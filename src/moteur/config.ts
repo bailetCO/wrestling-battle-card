@@ -1960,3 +1960,7 @@ export const REACTIONS = {
     { id: 'jarvis-hmm', qui: 'jarvis', visage: 'personnages/jarvis/visage-reflechit.webp', phrase: 'Hmm… intéressant.', gain: { badge: 'fidele' } },
   ] as DefReaction[],
 };
+
+// Bêta 2.0 du monde ouvert (Corentin, 10/12/2026) : bannière « Nouveau · Bêta 2.0 » sur l'accueil, pour tous les
+// joueurs, qui mène à la démo (…/beta/). Mettre à false pour la retirer.
+export const BETA_MONDE_OUVERT = { banniereAccueil: true };
