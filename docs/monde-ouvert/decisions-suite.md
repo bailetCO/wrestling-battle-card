@@ -371,3 +371,10 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   veut un bouton directement à l'écran.
 - **Attention fusion** : `src/monde/scene.ts` est aussi modifié par la discussion « monde ouvert ».
 - **Reste** : étapes 2 à 5 (de préférence dans une discussion neuve : celle-ci est très longue).
+- **Étape 2 faite (archipel entier)** : les maisons gardent ce qui les fait reconnaître (on ne cache que le mur, le toit et
+  la porte du style simple : l'auvent de la Boutique, la forge, les fenêtres du Club, le ponton du Port restent) ; kiosques
+  ronds (toit conique, fanions) ; rochers arrondis ; mer vivante et bois peint sur les ponts ; silhouette du joueur derrière
+  un décor (`silhouetter`, nouveau style, dehors). Les mêmes règles valent en ville (bâtiments utiles de New York).
+  Mesuré : Île principale ≈ 74 000 triangles de décor refait, Île des Lutteurs ≈ 105 000. Photo :
+  `photos/style-essai/archipel-etape2.jpg`. Non refaits : stands de foire, panneaux, boîtes aux lettres, sommets,
+  entrées de pont, personnages sans modèle.

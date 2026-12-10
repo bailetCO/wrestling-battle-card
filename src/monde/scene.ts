@@ -15,7 +15,7 @@ import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, p
 import { POSES_RELEVE } from './poses-releve';
 import { instantSemblant } from '../moteur/suite-action';
 import { poseSemblant } from './poses-semblant';
-import { animerStyle, oterStyle, poserStyle } from './style';
+import { animerStyle, oterStyle, poserStyle, silhouetter } from './style';
 import { styleDessine, LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, cameraDegagee, lacetSuivant, leveeSuivante, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, souffle, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
@@ -895,6 +895,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     pantinJoueur = pantinDe(g); modeleJoueur = g; nomModeleJoueur = nom;
     capsule.visible = false; nez.visible = false;
     corps.add(g);
+    silhouetter(g); // nouveau style : le joueur reste visible derrière un décor (src/monde/style.ts)
   };
   const modeleHabituel = REGLES.monde.modeles.joueur;
   /** Le joueur prend ce modèle. S'il ne charge pas : son modèle habituel ; sinon le dessin en place reste. */

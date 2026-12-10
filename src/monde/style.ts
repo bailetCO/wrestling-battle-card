@@ -145,7 +145,7 @@ function cactus(L: Lot, haut: number) {
 }
 
 /** Une maison des îles, à partir de sa place : murs peints, toit à quatre pentes qui déborde, porte, volets, auvent, jardinières. */
-function maisonDesIles(L: Lot, l: number, p: number, h: number, murs: number, toiture: number, g: number) {
+function maisonDesIles(L: Lot, l: number, p: number, h: number, murs: number, toiture: number, g: number, sobre = false) {
   const hm = Math.max(2.6, h * 0.62), ht = Math.max(1.4, h - hm + 0.6);
   L.mettre(boite(l, hm, p, 0.16), 0, hm / 2, 0, nuance(murs, 1.05, 0.5), { ombre: 1.8 });
   L.mettre(boite(l + 0.14, 0.5, p + 0.14, 0.08), 0, 0.25, 0, [0x8a8478, 0xbdb6a6]); // le soubassement de pierre
@@ -158,8 +158,8 @@ function maisonDesIles(L: Lot, l: number, p: number, h: number, murs: number, to
   L.mettre(boule(0.07, 0), 0.42, 1.05, p / 2 + 0.1, [0xc99a2e, 0xffe08a]);
   L.mettre(boite(1.9, 0.16, 0.9, 0.05), 0, 0.08, p / 2 + 0.5, [0x9a9386, 0xcfc8b8]);
   const rayures = AUVENTS[Math.floor(hasard(g) * AUVENTS.length)];
-  for (let i = 0; i < 5; i++) L.mettre(dur(0.44, 0.08, 1.25), (i - 2) * 0.44, 2.62, p / 2 + 0.6, i % 2 ? 0xf6efe0 : rayures, { rx: 0.32 });
-  for (const k of [-1, 1]) L.mettre(cyl(0.05, 0.05, 2.4, 6), k * 1.05, 1.2, p / 2 + 1.1, [0x4b3020, 0x8a5a36]);
+  if (!sobre) for (let i = 0; i < 5; i++) L.mettre(dur(0.44, 0.08, 1.25), (i - 2) * 0.44, 2.62, p / 2 + 0.6, i % 2 ? 0xf6efe0 : rayures, { rx: 0.32 });
+  if (!sobre) for (const k of [-1, 1]) L.mettre(cyl(0.05, 0.05, 2.4, 6), k * 1.05, 1.2, p / 2 + 1.1, [0x4b3020, 0x8a5a36]);
   // Les fenêtres à volets, de chaque côté de la porte quand la façade est assez large, et sur les côtés.
   const fenetre = (x: number, z: number, enZ: boolean, s: number) => {
     const t: Teinte = [0xffc46b, 0xffe9b0];
@@ -168,10 +168,50 @@ function maisonDesIles(L: Lot, l: number, p: number, h: number, murs: number, to
     L.mettre(enZ ? boite(1.2, 0.28, 0.36, 0.06) : boite(0.36, 0.28, 1.2, 0.06), x + (enZ ? 0 : s * 0.2), hm * 0.56 - 0.72, z + (enZ ? s * 0.2 : 0), [0x7a4a2c, 0xb5774a]);
     for (let i = -1; i <= 1; i++) L.mettre(boule(0.17, 1), x + (enZ ? i * 0.34 : s * 0.2), hm * 0.56 - 0.5, z + (enZ ? s * 0.2 : i * 0.34), i ? [0x2f7a3c, 0x8fd36a] : [0xe0457b, 0xffa7c6]);
   };
-  if (l > 5) for (const k of [-1, 1]) fenetre(k * (l / 2 - 1.3), p / 2 + 0.03, true, 1);
-  if (p > 3.5) for (const k of [-1, 1]) fenetre(k * (l / 2 + 0.03), 0, false, k);
+  if (l > 5 && !sobre) for (const k of [-1, 1]) fenetre(k * (l / 2 - 1.3), p / 2 + 0.03, true, 1);
+  if (p > 3.5 && !sobre) for (const k of [-1, 1]) fenetre(k * (l / 2 + 0.03), 0, false, k);
   if (l > 4) fenetre(0, -p / 2 - 0.03, true, -1);
   L.mettre(boite(0.5, 1.1, 0.5, 0.05), -l * 0.26, hm + ht * 0.62, -p * 0.12, [0x8a8478, 0xc9c2b2]); // la cheminée
+}
+
+/** Un kiosque rond : mur peint, toit conique qui déborde, porte, fanions. */
+function kiosque(L: Lot, r: number, h: number, murs: number, toiture: number, g: number) {
+  L.mettre(cyl(r, r * 1.03, h, 20), 0, h / 2, 0, nuance(murs, 0.95, 0.45), { ombre: 1.6 });
+  L.mettre(cyl(r * 1.06, r * 1.08, 0.45, 20), 0, 0.22, 0, [0x8a8478, 0xbdb6a6]);
+  L.mettre(cyl(r * 1.22, r * 1.3, 0.16, 20), 0, h + 0.02, 0, [0x5a3d27, 0x8a6442]);
+  L.mettre(new THREE.ConeGeometry(r * 1.28, 1.9, 20), 0, h + 1.03, 0, nuance(toiture, 0.8, 0.3));
+  L.mettre(boule(0.2, 1), 0, h + 2.05, 0, [0xc99a2e, 0xffe08a]);
+  L.mettre(dur(1.25, 2.1, 0.12), 0, 1.05, r - 0.02, [0x4b3020, 0x8a5a36]);
+  L.mettre(dur(1.5, 0.14, 0.16), 0, 2.18, r, 0xf3ead6);
+  for (let i = 0; i < 8; i++) { // les fanions, tout autour sous le toit
+    const a = (i + 0.5) / 8 * Math.PI * 2, c = AUVENTS[(i + Math.floor(hasard(g) * 4)) % AUVENTS.length];
+    L.mettre(new THREE.ConeGeometry(0.2, 0.42, 3), Math.sin(a) * r * 1.2, h - 0.25, Math.cos(a) * r * 1.2, c, { rx: Math.PI, ry: a });
+  }
+}
+
+/** Un rocher : deux ou trois blocs arrondis, plus sombres au pied, une touffe d'herbe. */
+function rocher(L: Lot, taille: number, haut: number, g: number) {
+  const gris: [number, number][] = [[0x55595f, 0xa9adb3], [0x5e5a52, 0xb3ad9f], [0x4f565c, 0x9aa4ab]];
+  const [bas, clair] = gris[Math.floor(hasard(g) * 3)];
+  feuillage(L, 0, haut * 0.32, 0, taille * 0.95, g, bas, clair, 0.72);
+  feuillage(L, taille * 0.7, haut * 0.16, taille * 0.25, taille * 0.5, g + 1, bas, clair, 0.7);
+  if (hasard(g + 2) > 0.4) feuillage(L, -taille * 0.6, haut * 0.14, -taille * 0.35, taille * 0.42, g + 3, bas, clair, 0.75);
+  for (let i = 0; i < 3; i++) L.mettre(new THREE.ConeGeometry(0.1, 0.5, 4), taille * (0.9 + i * 0.12), 0.25, -taille * 0.3 + i * 0.16, [0x2f7a3c, 0x8fd36a], { rz: (i - 1) * 0.3 });
+}
+
+// ---------- La silhouette du joueur caché par un décor ----------
+const CACHE = new THREE.MeshBasicMaterial({ color: 0x17396f, depthFunc: THREE.GreaterDepth, depthWrite: false, visible: false });
+/** Le joueur reste visible derrière un arbre ou une maison : son modèle est redessiné d'une couleur unie là où un décor le cache (nouveau style seulement). */
+export function silhouetter(g: THREE.Object3D) {
+  const pieces: THREE.Mesh[] = [];
+  g.traverse((o) => { if ((o as THREE.Mesh).isMesh) pieces.push(o as THREE.Mesh); });
+  for (const m of pieces) {
+    const sk = (m as THREE.SkinnedMesh).isSkinnedMesh ? (m as unknown as THREE.SkinnedMesh) : null;
+    const ombre = sk ? new THREE.SkinnedMesh(m.geometry, CACHE) : new THREE.Mesh(m.geometry, CACHE);
+    if (sk) (ombre as unknown as THREE.SkinnedMesh).bind(sk.skeleton, sk.bindMatrix);
+    ombre.renderOrder = 1; m.renderOrder = 2; ombre.castShadow = false; ombre.receiveShadow = false;
+    m.add(ombre);
+  }
 }
 
 // ---------- Ce que le monde appelle ----------
@@ -179,7 +219,7 @@ function maisonDesIles(L: Lot, l: number, p: number, h: number, murs: number, to
 export const animerStyle = (s: number) => { temps.value = s; };
 /** Le style simple : l'image d'avant (les sols peints s'éteignent, les ombres reprennent leur finesse). */
 export function oterStyle(rendu: THREE.WebGLRenderer, soleil: THREE.DirectionalLight) {
-  force.value = 0;
+  force.value = 0; CACHE.visible = false;
   rendu.toneMapping = THREE.NoToneMapping; rendu.toneMappingExposure = 1;
   ombres(soleil, REGLAGES.ombresSimple, 1);
 }
@@ -190,10 +230,10 @@ function ombres(soleil: THREE.DirectionalLight, finesse: number, rayon: number) 
 /** Le nouveau style, sur le lieu que le monde vient de dessiner. */
 export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, haut }: PourStyle) {
     // L'ambiance : couleurs chaudes et contrastées, ombres plus fines et plus douces.
-    force.value = REGLAGES.peinture;
+    force.value = REGLAGES.peinture; CACHE.visible = !lieu.limite; // dans une salle (vue de haut), pas de silhouette
     rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = REGLAGES.exposition;
     ombres(soleil, REGLAGES.ombres, 3);
-    if (lieu.limite || lieu.decor === 'pont') return; // une salle, un pont : l'ambiance seule
+    if (lieu.limite) return; // une salle : l'ambiance seule
     TACHES ??= taches();
     decor.updateMatrixWorld(true);
     const pieces = [...decor.children].filter((o): o is THREE.Mesh => (o as THREE.Mesh).isMesh);
@@ -254,17 +294,38 @@ export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, 
         else if (o.essence === 'tamarin') feuillu(L, o.haut * 1.25, o.taille, g);
         else palmier(L, o.haut, g, o.essence === 'cocotier');
       }
-      // Les maisons où l'on entre : mêmes place, taille et couleurs (murs : sa plus grosse pièce ; toit : sa plus haute).
-      for (const b of lieu.objets) {
-        const v = volumes.get(b.id)?.filter((m) => !Array.isArray(m.material) && (m.material as THREE.MeshStandardMaterial).color);
-        if (!b.interieur || b.rond || b.plat || b.h < 2.5 || b.l < 3 || b.p < 3 || !v?.length) continue;
-        const volume = (m: THREE.Mesh) => { m.geometry.computeBoundingBox(); const s = m.geometry.boundingBox!.getSize(S); return s.x * s.y * s.z; };
-        const gros = v.reduce((a, m) => (volume(m) > volume(a) ? m : a)), haute = v.filter((m) => volume(m) > 1).reduce((a, m) => (m.position.y > a.position.y ? m : a), gros);
-        const couleur = (m: THREE.Mesh) => (m.material as THREE.MeshStandardMaterial).color.getHex();
-        const dx = b.porte.x - b.x, dz = b.porte.z - b.z, tour = Math.abs(dz) >= Math.abs(dx) ? (dz >= 0 ? 0 : 2) : dx >= 0 ? -1 : 1, couche = tour % 2 !== 0;
-        volumes.get(b.id)!.forEach((m) => { m.visible = false; });
-        maisonDesIles(lot(b.x, b.z).placer(b.x, b.z, tour, sol + haut(b.x, b.z)), couche ? b.p : b.l, couche ? b.l : b.p, b.h, couleur(gros), haute === gros ? 0xb5523a : couleur(haute), b.x * 7 + b.z * 13);
+    }
+    // Les maisons, sur les îles comme en ville : on cache le mur, le toit et la porte du style simple, et on pose la
+    // maison modelée à la même place, avec les mêmes couleurs. Tout le reste (auvent de la Boutique, forge, fenêtres du
+    // Club, ponton du Port…) reste : c'est ce qui fait reconnaître chaque maison.
+    const boite3 = (m: THREE.Mesh) => (m.geometry.type === 'BoxGeometry' ? (m.geometry as THREE.BoxGeometry).parameters : null);
+    const couleur = (m: THREE.Mesh) => (m.material as THREE.MeshStandardMaterial).color.getHex();
+    const pres = (a: number, b: number) => Math.abs(a - b) < 0.02;
+    for (const b of lieu.objets) {
+      const v = volumes.get(b.id) ?? [];
+      if (b.plat || b.dialogue || b.vers || b.h < 2.2 || !v.length) continue;
+      const estPorte = (m: THREE.Mesh) => { const q = boite3(m); return !!q && pres(q.height, 2) && ((pres(q.width, 0.1) && pres(q.depth, 1.3)) || (pres(q.width, 1.3) && pres(q.depth, 0.1))); };
+      const porte = v.find(estPorte);
+      const dx = b.porte.x - b.x, dz = b.porte.z - b.z, tour = Math.abs(dz) >= Math.abs(dx) ? (dz >= 0 ? 0 : 2) : dx >= 0 ? -1 : 1, couche = tour % 2 !== 0;
+      const L = () => lot(b.x, b.z).placer(b.x, b.z, tour, sol + haut(b.x, b.z)), g = b.x * 7 + b.z * 13;
+      if (b.rond) {
+        const mur = v.find((m) => m.geometry.type === 'CylinderGeometry'), cone = v.find((m) => m.geometry.type === 'ConeGeometry');
+        if (!mur || !cone) continue;
+        kiosque(L(), b.l / 2, b.h, couleur(mur), couleur(cone), g);
+        for (const m of [mur, cone, porte]) if (m) m.visible = false;
+        continue;
       }
+      const mur = v.find((m) => { const q = boite3(m); return !!q && pres(q.width, b.l) && pres(q.height, b.h) && pres(q.depth, b.p); });
+      const pyramide = v.find((m) => m.geometry.type === 'CylinderGeometry' && (m.geometry as THREE.CylinderGeometry).parameters.radialSegments === 4);
+      if (!mur || !pyramide || b.l < 3 || b.p < 3) continue; // ni mur ni toit du style simple : un bâtiment à part (la tour, un stand…), on n'y touche pas
+      maisonDesIles(L(), couche ? b.p : b.l, couche ? b.l : b.p, b.h, couleur(mur), couleur(pyramide), g, v.length > 3);
+      for (const m of [mur, pyramide, porte]) if (m) m.visible = false;
+    }
+    // Les rochers : des blocs arrondis à la place des cônes.
+    for (const o of decorDuLieu(lieu)) {
+      if (o.type !== 'rocher') continue;
+      for (const m of pieces) if (m.geometry.type === 'ConeGeometry' && pres(m.position.x, o.x) && pres(m.position.z, o.z) && !deBatiment.has(m)) m.visible = false;
+      rocher(lot(o.x, o.z).placer(o.x, o.z, 0, sol + haut(o.x, o.z)), o.taille, o.haut, o.x * 3.3 + o.z * 1.7);
     }
     let triangles = 0;
     for (const L of lots.values()) { const { decor: d, lueur, triangles: t } = L.finir(); triangles += t; if (d) decor.add(d); if (lueur) decor.add(lueur); }
