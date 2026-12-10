@@ -1,3 +1,4 @@
+import { lireReglagesMonde, type ReglagesMonde } from '../moteur/camera-suivi';
 import { createurValide, enregistrerCreateur, type Createur } from './createurs';
 import { lireAvatar, lireRencontres, lireStyleBulles, type Avatar, type StyleBulles } from '../moteur/monde';
 import { lireStyleCarte, type StyleCarte } from '../moteur/carte-monde';
@@ -88,6 +89,7 @@ export interface Collection {
   arbitre?: EtatArbitre; // l'arbitre des tournois du monde ouvert (src/moteur/arbitre.ts) : dernier jour répondu, série
   tenues?: EtatTenues; // les tenues du personnage du joueur dans le monde (src/moteur/tenues.ts) : débloquées, portée
   objetsCollection?: EtatObjetsCollection; // les objets à collectionner (src/moteur/objets-collection.ts) : le Sac (5 au plus) et le coffre-fort
+  vueMonde?: ReglagesMonde; // la caméra et la forme du monde choisies (src/moteur/camera-suivi.ts)
   toto?: EtatToto; // Toto (src/moteur/toto.ts) : l'île de la semaine, combien de fois trouvé, duel joué
   papaCoco?: EtatPapa; // le Papa de Coco (src/moteur/papa-coco.ts) : accomplissements fêtés, où il attend, anecdotes, cadeaux
   mamanCoco?: EtatMaman; // la quête du jour de la Maman de Coco (src/moteur/maman-coco.ts)
@@ -961,6 +963,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (b.mamanCoco) c.mamanCoco = lireMaman(b.mamanCoco);
   if (b.papaCoco) c.papaCoco = lirePapa(b.papaCoco);
   if (b.toto) c.toto = lireToto(b.toto);
+  if (b.vueMonde) c.vueMonde = lireReglagesMonde(b.vueMonde);
   if (b.corentin) c.corentin = lireCorentin(b.corentin);
   if (b.tenues) c.tenues = lireTenues(b.tenues);
   if (lireDerniereVictoire(b.derniereVictoire)) c.derniereVictoire = lireDerniereVictoire(b.derniereVictoire)!;

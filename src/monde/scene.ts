@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
+import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonGlobe, reglagesMondeDefaut, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -25,13 +26,14 @@ export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void }
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; regler: (r: ReglagesMonde) => void }
 export interface OptionsMonde {
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
   devant?: (b: Batiment | null) => void;
   depart?: EtatMonde | null; // reprendre là où le joueur était
   surLieu?: (nom: string, id: string) => void; // le lieu a changé
+  reglages?: ReglagesMonde; // la caméra (haut, dos, libre) et la forme du monde (plat… planète) choisies par le joueur
   caches?: string[]; // les éléments à ne pas montrer dès le départ (un fantôme battu ne réapparaît pas au retour dans le jeu)
 }
 
@@ -183,6 +185,36 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let presents: Batiment[] = [];
   const visibles = (): Batiment[] => lieu.objets.filter((b) => !caches.has(b.id));
   scene.add(decor);
+  // ---------- Le monde en boule (règles : src/moteur/camera-suivi.ts) ----------
+  // Seul le dessin est courbé : chaque point descend d'autant plus qu'il est loin du joueur (`centre`), comme sur
+  // une boule de rayon 1 / `inv` (0 : monde plat). Toutes les matières de la scène reçoivent ce réglage.
+  const courbe = { centre: { value: new THREE.Vector2() }, inv: { value: 0 } };
+  const courber = (m: THREE.Material) => {
+    if (m.userData.courbe) return;
+    m.userData.courbe = true;
+    m.onBeforeCompile = (prog) => {
+      if (!prog.vertexShader.includes('#include <project_vertex>')) return;
+      prog.uniforms.uCentre = courbe.centre; prog.uniforms.uInv = courbe.inv;
+      prog.vertexShader = 'uniform vec2 uCentre;\nuniform float uInv;\n' + prog.vertexShader.replace('#include <project_vertex>', [
+        'vec4 mvPosition = vec4( transformed, 1.0 );',
+        '#ifdef USE_BATCHING', 'mvPosition = batchingMatrix * mvPosition;', '#endif',
+        '#ifdef USE_INSTANCING', 'mvPosition = instanceMatrix * mvPosition;', '#endif',
+        'vec4 pMonde = modelMatrix * mvPosition;',
+        'vec2 ecartCentre = pMonde.xz - uCentre;',
+        'pMonde.y -= dot( ecartCentre, ecartCentre ) * 0.5 * uInv;',
+        'mvPosition = viewMatrix * pMonde;',
+        'gl_Position = projectionMatrix * mvPosition;'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'courbe';
+    m.needsUpdate = true;
+  };
+  const courberTout = () => scene.traverse((o) => { const m = (o as THREE.Mesh).material; (Array.isArray(m) ? m : m ? [m] : []).forEach(courber); });
+  // De combien un point du monde est dessiné plus bas (pour poser un nom ou une flèche au bon endroit de l'écran).
+  const chute = (x: number, z: number) => (courbe.inv.value ? chuteGlobe(Math.hypot(x - courbe.centre.value.x, z - courbe.centre.value.y), 1 / courbe.inv.value) : 0);
+  // Un disque et un ruban découpés en petits morceaux : une grande surface plate ne peut pas se courber.
+  const disque = (r: number) => new THREE.RingGeometry(0, r, 48, Math.max(2, Math.ceil(r / 2)));
+  const rubanPlat = (l: number, long: number) => new THREE.PlaneGeometry(l, long, 1, Math.max(1, Math.ceil(long / 2)));
+
   const mats = new Map<string, THREE.MeshStandardMaterial>();
   const mat = (color: number, rugosite = 0.9, lueur = 0) => {
     const cle = `${color}-${rugosite}-${lueur}`;
@@ -214,7 +246,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     return poser(m, x, y, z, false);
   };
   const tapisLutte = (x: number, z: number, r: number, y: number) => {
-    aplat(new THREE.CircleGeometry(r, 48), C.tapis, y, x, z);
+    aplat(disque(r), C.tapis, y, x, z);
     aplat(new THREE.RingGeometry(r * 0.72, r * 0.84, 48), C.passivite, y + 0.01, x, z);
     aplat(new THREE.RingGeometry(r * 0.09, r * 0.12, 32), C.blanc, y + 0.01, x, z);
   };
@@ -280,8 +312,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     scene.fog = new THREE.Fog(C.ciel, 60, 140);
     const T = lieu.terrain;
     leve = 0;
-    aplat(new THREE.CircleGeometry(260, 48), C.mer, 0);
-    aplat(new THREE.RingGeometry((T ? rayonTerrain(T) : R.rayonIle) + 14, 260, 48), C.merProfonde, 0.01);
+    aplat(disque(260), C.mer, 0);
+    aplat(new THREE.RingGeometry((T ? rayonTerrain(T) : R.rayonIle) + 14, 260, 48, 40), C.merProfonde, 0.01);
     const roche = lieu.decor === 'montagne', plage = lieu.decor === 'sable';
     if (T) solEnRelief(T, roche ? 0x7fa56c : plage ? 0xf0dca4 : C.herbe); // une île volcanique : un vert plus sourd
     if (T) construireMer(T);
@@ -305,16 +337,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     leve = 0;
     if (T && lieu.id === 'ile') { // la place du village, sur le plateau ; ses chemins suivent le relief
       leve = haut(PLACE.x, PLACE.z);
-      aplat(new THREE.CircleGeometry(PLACE.rayon, 48), C.pave, SOL + 0.03, PLACE.x, PLACE.z);
+      aplat(disque(PLACE.rayon), C.pave, SOL + 0.03, PLACE.x, PLACE.z);
       tapisLutte(PLACE.x, PLACE.z, PLACE.tapis, SOL + 0.04);
       leve = 0;
     } else if (T && lieu.place) { // une place pavée et son tapis (l'îlet d'événement)
       leve = haut(lieu.place.x, lieu.place.z);
-      aplat(new THREE.CircleGeometry(lieu.place.rayon, 48), C.pave, SOL + 0.03, lieu.place.x, lieu.place.z);
+      aplat(disque(lieu.place.rayon), C.pave, SOL + 0.03, lieu.place.x, lieu.place.z);
       tapisLutte(lieu.place.x, lieu.place.z, lieu.place.tapis, SOL + 0.04);
       leve = 0;
     } else if (!roche && !T) {
-      aplat(new THREE.CircleGeometry(7.5, 48), C.pave, SOL);
+      aplat(disque(7.5), C.pave, SOL);
       tapisLutte(0, 0, 5, SOL + 0.01);
     }
     for (const c of lieu.chemins ?? []) for (let i = 1; i < c.length; i++) ruban(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1], 1.7); // chemins pavés qui suivent le relief
@@ -322,7 +354,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const long = Math.hypot(b.porte.x, b.porte.z) - 7;
       if (long <= 0) continue;
       const ang = Math.atan2(b.porte.x, b.porte.z), milieu = 7 + long / 2;
-      const chemin = aplat(new THREE.PlaneGeometry(2.2, long + 1), C.pave, SOL + 0.005, Math.sin(ang) * milieu, Math.cos(ang) * milieu);
+      const chemin = aplat(rubanPlat(2.2, long + 1), C.pave, SOL + 0.005, Math.sin(ang) * milieu, Math.cos(ang) * milieu);
       chemin.rotation.z = ang;
     }
     for (const b of visibles()) { // un élément caché (rival parti, bateau absent…) n'est pas dessiné
@@ -579,7 +611,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     dehors = true;
     scene.background = new THREE.Color(C.ciel);
     scene.fog = new THREE.Fog(C.ciel, 60, 140);
-    aplat(new THREE.CircleGeometry(220, 48), C.mer, 0);
+    aplat(disque(220), C.mer, 0);
     bloc(l + 0.6, 0.3, p + 8, C.bois, 0, SOL - 0.15, 0);
     for (let z = -p / 2; z <= p / 2; z += 2) aplat(new THREE.PlaneGeometry(l + 0.6, 0.12), C.tronc, SOL + 0.005, 0, z);
     for (const k of [-1, 1]) {
@@ -638,6 +670,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let perso: Personnage = nouveauPersonnage();
   const vise = new THREE.Vector3();
   let solVu = 0; // la hauteur du sol sous le joueur, suivie en douceur par la caméra
+  // La caméra de suivi (règles : src/moteur/camera-suivi.ts). Le robot de test garde la vue de haut et le monde plat
+  // (le plus léger), sauf quand il vient essayer cette caméra (window.__robotCamera, posé par essai.mjs : CAMERA=1).
+  const S3 = R.camera.suivi3e;
+  let reglages: ReglagesMonde = leger && !(window as unknown as { __robotCamera?: boolean }).__robotCamera ? { camera: 'haut', forme: 'plat' } : options.reglages ?? reglagesMondeDefaut();
+  let lacet = LACET_NORD, tangage: number = S3.tangage;
+  const regard = { actif: false, id: -1, x: 0, y: 0 }; // le doigt qui tient la caméra (mode libre)
 
   // ---------- Lieu actuel, noms flottants, bulle d'interaction, boîte de dialogue ----------
   let lieu: Lieu = LIEUX.ile;
@@ -711,6 +749,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     solVu = marche(x, z);
     camera.position.y += solVu;
     vise.set(x, SOL + solVu, z);
+    courbe.centre.value.set(x, z);
   }
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
@@ -761,6 +800,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     devant = null; bulle.hidden = true;
     marquer();
     perso = { ...nouveauPersonnage(), angle: Math.PI };
+    lacet = LACET_NORD; regard.actif = false;
+    courberTout();
     placer((ou ?? lieu.depart).x, (ou ?? lieu.depart).z);
     options.surLieu?.(lieu.nom, lieu.id);
   }
@@ -796,16 +837,24 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const tDebut = (e: TouchEvent) => {
     if (surBouton(e.target)) return;
     e.preventDefault();
-    if (doigt.actif) return;
-    const t = e.changedTouches[0];
-    commencer(t.identifier, t.clientX, t.clientY);
+    // Mode libre, hors d'une salle : un doigt posé à droite tient la caméra ; les autres font marcher.
+    for (const t of Array.from(e.changedTouches)) {
+      if (!fige && !regard.actif && doigtCamera(cameraDuLieu(reglages.camera, !!lieu.limite), t.clientX, largeur)) Object.assign(regard, { actif: true, id: t.identifier, x: t.clientX, y: t.clientY });
+      else if (!doigt.actif) commencer(t.identifier, t.clientX, t.clientY);
+    }
   };
   const tBouge = (e: TouchEvent) => {
-    if (!doigt.actif) return;
+    if (!doigt.actif && !regard.actif) return;
     e.preventDefault();
-    for (const t of Array.from(e.changedTouches)) if (t.identifier === doigt.id) { doigt.x = t.clientX; doigt.y = t.clientY; }
+    for (const t of Array.from(e.changedTouches)) {
+      if (doigt.actif && t.identifier === doigt.id) { doigt.x = t.clientX; doigt.y = t.clientY; }
+      else if (regard.actif && t.identifier === regard.id) {
+        ({ lacet, tangage } = tournerCamera(lacet, tangage, t.clientX - regard.x, t.clientY - regard.y));
+        regard.x = t.clientX; regard.y = t.clientY;
+      }
+    }
   };
-  const tFin = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) if (t.identifier === doigt.id) finir(); };
+  const tFin = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) { if (t.identifier === doigt.id) finir(); if (t.identifier === regard.id) regard.actif = false; } };
   const appui = (e: PointerEvent) => {
     if (e.pointerType === 'touch' && tactile) return;
     if (doigt.actif || surBouton(e.target)) return;
@@ -862,7 +911,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const dt = (maintenant - avant) / 1000;
     avant = maintenant;
     const libre = doigt.actif && !fige;
-    perso = avancerSurIle(perso, libre ? doigt.x - doigt.x0 : 0, libre ? doigt.y - doigt.y0 : 0, dt, presents, bordDe(lieu), obstacles);
+    // Caméra de suivi : « vers le haut de l'écran » veut dire « droit devant la caméra ».
+    const vue = cameraDuLieu(reglages.camera, !!lieu.limite);
+    const geste = libre ? gesteSurCarte(doigt.x - doigt.x0, doigt.y - doigt.y0, vue === 'haut' ? LACET_NORD : lacet) : { dx: 0, dy: 0 };
+    perso = avancerSurIle(perso, geste.dx, geste.dy, dt, presents, bordDe(lieu), obstacles);
+    lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif);
     const solJoueur = marche(perso.x, perso.z);
     solVu = rapprocher(solVu, solJoueur, dt);
     corps.position.set(perso.x, SOL + solJoueur, perso.z);
@@ -871,19 +924,30 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       + (maintenant < fete ? Math.abs(Math.sin((fete - maintenant) / 150)) * 0.55 : 0);
     // Le zoom suit ce que fait le joueur : rapproché devant une fenêtre, plus large loin de tout.
     zoom = rapprocherZoom(zoom, zoomVoulu(perso, presents, fige || (!!devant && ouvreFenetre(devant)), !!lieu.limite), dt);
-    const c = placeCamera(perso, zoom), nord = decalageVue(zoom);
-    camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z - nord, dt));
-    vise.set(rapprocher(vise.x, perso.x, dt), SOL + solVu, rapprocher(vise.z, perso.z - nord, dt));
+    if (vue === 'haut') {
+      const c = placeCamera(perso, zoom), nord = decalageVue(zoom);
+      camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z - nord, dt));
+      vise.set(rapprocher(vise.x, perso.x, dt), SOL + solVu, rapprocher(vise.z, perso.z - nord, dt));
+    } else {
+      // Derrière le joueur, jamais sous le relief.
+      const c = placeCameraSuivi(perso, lacet, tangage, zoom);
+      camera.position.set(c.x, Math.max(SOL + solVu + c.y, SOL + marche(c.x, c.z) + S3.garde), c.z);
+      vise.set(c.vise.x, SOL + solVu + c.vise.y, c.vise.z);
+    }
     camera.lookAt(vise);
+    // Le monde en boule suit le joueur ; sa courbure change en douceur d'un lieu à l'autre.
+    const rayon = rayonGlobe(reglages, !!lieu.limite, lieu.decor === 'pont');
+    courbe.centre.value.set(perso.x, perso.z);
+    courbe.inv.value = rapprocher(courbe.inv.value, rayon ? 1 / rayon : 0, dt);
     if (maintenant - cielVu > 500) { cielVu = maintenant; reglerCiel(); }
     animerMer(maintenant / 1000, perso.x, perso.z);
     soleil.position.set(perso.x + versAstre.x * 45, versAstre.y * 45, perso.z + versAstre.z * 45);
     soleil.target.position.set(perso.x, 0, perso.z);
     camera.updateMatrixWorld();
-    if (performance.now() - zoneVue > 1000) { zoneVue = performance.now(); mesurerZone(); }
+    if (performance.now() - zoneVue > 1000) { zoneVue = performance.now(); mesurerZone(); courberTout(); }
     for (const t of etiquettes) {
       const loin = Math.hypot(perso.x - t.b.x, perso.z - t.b.z) > R.distanceEtiquette;
-      ecran.copy(t.pos).project(camera);
+      ecran.copy(t.pos); ecran.y -= chute(t.pos.x, t.pos.z); ecran.project(camera);
       const visible = !loin && ecran.z < 1 && Math.abs(ecran.x) < 1.1 && Math.abs(ecran.y) < 1.1;
       t.e.hidden = !visible;
       if (!visible) continue;
@@ -933,7 +997,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (cible) {
       ecran.set(perso.x, SOL + 1 + solJoueur, perso.z).project(camera);
       const px = ((ecran.x + 1) / 2) * largeur, py = ((1 - ecran.y) / 2) * hauteur;
-      ecran.set(cible.porte.x, SOL + 1, cible.porte.z).project(camera);
+      ecran.set(cible.porte.x, SOL + 1 - chute(cible.porte.x, cible.porte.z), cible.porte.z).project(camera);
+      if (ecran.z > 1) ecran.multiplyScalar(-1); // la cible est derrière la caméra : la flèche pointe quand même vers elle
       const a = Math.atan2(((1 - ecran.y) / 2) * hauteur - py, ((ecran.x + 1) / 2) * largeur - px);
       fleche.style.transform = `translate(${px + Math.cos(a) * R.fleche}px, ${py + Math.sin(a) * R.fleche}px) translate(-50%, -50%) rotate(${a}rad)`;
     }
@@ -968,6 +1033,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Les éléments à ne plus montrer (un fantôme battu) : le lieu est redessiné s'il en contient un, sans déplacer le joueur.
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
     heure(date: Date | null) { heureForcee = date; reglerCiel(); },
+    // La caméra et la forme du monde choisies par le joueur (réglage dans la Maison de Coco).
+    regler(r: ReglagesMonde) { reglages = r; if (r.camera === 'haut') lacet = LACET_NORD; regard.actif = false; },
     cacher(ids: string[]) {
       const avant = [...caches].sort().join(), apres = [...ids].sort().join();
       if (avant === apres) return;

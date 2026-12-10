@@ -1444,7 +1444,23 @@ export const REGLES = {
     margeBord: 1,
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
     // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.
-    camera: { recul: 15, hauteur: 19.6, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5 },
+    // La caméra « suivi du dos » (Corentin, 10/12/2026 ; règles : src/moteur/camera-suivi.ts). `defaut` : haut (vue
+    // d'origine), dos (elle reste derrière le joueur) ou libre (pareil, et un doigt à droite la fait tourner).
+    // `distance` derrière lui, `hauteur` de son regard, `monte` : de combien elle s'élève quand elle s'incline
+    // (`tangage`, en radians, entre `tangageMin` et `tangageMax`), `devant` : elle vise ce point devant lui.
+    // `rotation` / `rotationLibre` : vitesse à laquelle elle revient dans son dos ; `poidsDevant` : part gardée quand
+    // il marche presque droit devant. `sensibilite` : radians par pixel de doigt ; `zoneDoigt` : part droite de
+    // l'écran où le doigt tient la caméra. `garde` : elle reste au moins à cette hauteur au-dessus du sol (relief).
+    camera: { recul: 15, hauteur: 19.6, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5,
+      suivi3e: { defaut: 'libre' as 'haut' | 'dos' | 'libre', distance: 17, hauteur: 3, monte: 1.2, tangage: 0.42, tangageMin: 0.08, tangageMax: 1.1, devant: 9,
+        rotation: 2.2, rotationLibre: 1.2, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, zoneDoigt: 0.5, garde: 1.5 },
+    // Les noms des réglages, dans la fenêtre de la caméra posée dans la Maison de Corentin.
+    noms: { haut: 'Vue de haut', dos: 'Suivi du dos', libre: 'Suivi du dos, et je tourne au doigt' } },
+    // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
+    // boule pour chaque forme (0 = plat) ; `defaut` : la forme proposée d'abord ; `pont` : la forme la plus ronde
+    // permise sur un pont (une boule très marquée n'y montre que du ciel).
+    globe: { defaut: 'planete' as 'plat' | 'leger' | 'globe' | 'planete', pont: 'leger' as 'plat' | 'leger' | 'globe' | 'planete', rayons: { plat: 0, leger: 320, globe: 110, planete: 42 },
+    noms: { plat: 'Monde plat', leger: 'Légèrement bombé', globe: 'Globe', planete: 'Petite planète' } },
     personnage: { hauteur: 3.2 },
     // Le personnage du joueur (Corentin, 09/12/2026) : choisi au début de l'aventure, « Lutteur » ou « Lutteuse »
     // (l'aventurier ou l'aventurière). Il peut le changer dans son profil. D'autres tenues viendront plus tard.
