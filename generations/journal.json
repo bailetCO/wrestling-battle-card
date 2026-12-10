@@ -570,5 +570,6 @@
   {"id": "bunker-ouvert", "niveau": "bunker-ouvert", "fichier": "generations/monde-carte/bunker-ouvert.png", "date": "2026-12-09T20:15"},
   {"id": "monde-boutons-icones", "niveau": "boutons-icones", "fichier": "generations/monde-carte/boutons-icones.png", "date": "2026-12-09T20:15"},
   {"id": "monde-cadre-mini-carte", "niveau": "cadre-mini-carte", "fichier": "generations/monde-carte/cadre-mini-carte.png", "date": "2026-12-09T20:12"},
-  {"id": "monde-habillage-barres", "niveau": "habillage-barres", "fichier": "generations/monde-carte/habillage-barres.png", "date": "2026-12-09T20:13"}
+  {"id": "monde-habillage-barres", "niveau": "habillage-barres", "fichier": "generations/monde-carte/habillage-barres.png", "date": "2026-12-09T20:13"},
+  {"id": "objet-chaussures-coco", "niveau": "chaussures-coco-speciale", "fichier": "generations/monde-objets/chaussures-coco-speciale.png", "date": "2026-12-09T21:05"}
 ]
