@@ -68,6 +68,10 @@ exactement « Prompts 3D — <nom du lot> », dont l'index.html contient sur une
 Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
 - Lot « Créateurs du monde » (08/12/2026) : 16 créateurs en GLB (Yalouz et Yanis compris ; Resul, Tony, Eric en -v2 avec leur fiche 4 vues), sur le modèle du gardien du Vestiaire, page
   https://claude.ai/artifact/DJCW842HGsrGe1PvPD7Vs3.
+- Lot « Île principale, premier essai » (`3d-ile-essai.json`, 10/12/2026) : 8 GLB pour commencer à voir le monde en vrai
+  volume : l'aventurier (joueur garçon, d'après sa fiche 4 vues), la Maison du club, cocotier, palmier, tamarinier,
+  cactus, rocher, rocher au cocotier (bunker fermé). Page construite par `construire-3d.py`,
+  https://claude.ai/artifact/B1aTv8eCoL4YGcwGkG3xoi.
 - `beach-summer.json` (07/12/2026) : série **Beach Wrestling Summer** de janvier. D'abord les 5 cadres (Commune, puis les 4 autres qui
   joignent le cadre Commune généré, centre vert #00FF00 à détourer) et le badge, puis 24 personnes × 5 cartes (Commune, Rare, Épique,
   Légendaire, Champion du Monde), une image par fiche. Visages : leurs cartes déjà dans le jeu. Photos de pose `@page/pose-NN.png`

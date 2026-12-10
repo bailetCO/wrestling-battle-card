@@ -1,0 +1,76 @@
+{
+ "titre": "Prompts 3D — Île principale, premier essai",
+ "intro": "Premier essai de modèles 3D (GLB) pour l'île principale du monde ouvert de Wrestling Battle Card : le joueur garçon (l'aventurier), un bâtiment (la Maison du club), les arbres et deux décors. Lot destiné à la session locale Higgsfield. Demande de Corentin, 10 décembre.",
+ "fiches": [
+  {
+   "id": "3d-ile-essai-aventurier",
+   "outil": "auto",
+   "prompt": "Build a stylised low-poly 3D character for a mobile game: the Adventurer, the default avatar of the player (a boy, an INVENTED character who must not look like any real person). The attached image is the validated character sheet (4 full-body views: front, three-quarter, side, back): follow it exactly for the face, hair, outfit, its design, colours, accessories and proportions. Style: clean low-poly, flat colours, slightly stylised proportions (head about 1/6 of the height), simple readable silhouette. Logos and lettering of the sheet: do NOT model them in geometry; replace each one by a plain gold crest shape of the same size, with no lettering. Never invent or misspell lettering. Technical constraints (same as the locker-room keeper model already delivered): ONE character only, standing in a neutral A-pose (legs slightly apart, arms slightly away from the body, open EMPTY hands; accessories worn on the body stay, nothing held in the hands); about 3,000 triangles (5,000 maximum); flat-colour materials, no image texture; six named parts 'Body', 'Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg', with the head and limbs parented to 'Body', the head pivot at the neck, the arm pivots at the shoulders and the leg pivots at the hips (the game swings them to make him walk and run); 1.70 units tall, feet at the origin, facing +Z once exported as GLB (Y-up). Export a GLB containing only the character: no light, no sun, no camera, no ground, no background. Correct anatomy: 1 head, 2 arms, 2 legs, 5 fingers per hand.",
+   "pieces": [
+    "origin/generations-chrome:generations/monde-avatars/aventurier.png"
+   ],
+   "sortie": "aventurier.glb",
+   "attendu": "Un fichier GLB du personnage seul (l'aventurier, avatar garçon du joueur), en pied, pose en A, mains vides, fidèle à la fiche 4 vues ; pièces nommées Body, Head, LeftArm, RightArm, LeftLeg, RightLeg (pivots au cou, aux épaules, aux hanches) ; couleurs unies ; environ 3 000 triangles ; 1,70 de haut, pieds à l'origine, face vers +Z ; ni lumière, ni caméra, ni sol. Interdit : lettrage inventé, membre en trop, objet tenu en main. Si le GLB est impossible : le dire dans le manifeste (statut impossible) et livrer 4 images en pied sur fond uni gris clair."
+  },
+  {
+   "id": "3d-ile-essai-maison-club",
+   "outil": "auto",
+   "prompt": "Build a stylised low-poly 3D building for a mobile game: the CLUB HOUSE of a wrestling club on a small Caribbean island, the main building of the village square. The attached image is a painted illustration of the game: use it ONLY for the mood and the colour palette (night blue, gold, warm orange), do not copy its content. The building: a wide single-storey tropical sports hall, footprint 10 units wide (X) by 6 units deep (Z), 5.5 units tall at the ridge. Walls in deep night blue (#24365F) on a low pale stone base, large hipped roof in GOLD (#E8B64C) with generous overhanging eaves, warm wooden beams and posts (#8A6A4A). On the FRONT face (+Z): a wide double door in dark wood exactly in the middle, 2 units wide and 2.6 units high, under a small porch roof held by two wooden posts, three low steps, and a blank gold shield-shaped plaque above the door (no lettering). Two tall windows with wooden shutters on each side of the door, small round windows on the side walls, a short flagpole on the roof with a plain orange pennant (#F2A33A). The other three faces stay simple. About 1,500 triangles (2,500 maximum). Two named parts: 'Body' (the whole building) and 'Door' (the double door, a separate flat part). Centred on the origin, standing on the ground (Y=0), front door facing +Z. Style: clean stylised low-poly for a mobile game seen from above on a phone, simple readable shapes, flat-colour materials only (NO image texture, no lettering, no logo, no flag). Export a GLB (Y-up) containing only this object: no light, no sun, no camera, no ground plane, no background, no character.",
+   "pieces": [
+    "public/ui/fonds/club.webp"
+   ],
+   "sortie": "maison-club.glb",
+   "attendu": "Un fichier GLB de la Maison du club seule : 10 de large, 6 de profondeur, 5,5 de haut, murs bleu nuit, grand toit doré, porte double au milieu de la façade tournée vers +Z ; pièces nommées Body et Door ; environ 1 500 triangles ; centrée sur l'origine, posée au sol ; couleurs unies, sans texture ni texte ; ni lumière, ni caméra, ni sol. Si le GLB est impossible : le dire dans le manifeste (statut impossible)."
+  },
+  {
+   "id": "3d-ile-essai-cocotier",
+   "outil": "auto",
+   "prompt": "Build a stylised low-poly 3D tree for a mobile game: a COCONUT PALM of a Caribbean beach. A slender trunk that leans and curves gently to one side (light brown #9B7A55, a few ring segments), 4.2 units tall, topped by a crown of 7 long drooping fronds (green #3F9A4F, each frond a simple bent blade about 2.5 units long) and a cluster of 3 brown coconuts under the crown. About 300 triangles (600 maximum). Two named parts: 'Trunk' and 'Leaves' (fronds and coconuts). Base of the trunk at the origin, growing along +Y. Style: clean stylised low-poly for a mobile game seen from above on a phone, simple readable shapes, flat-colour materials only (NO image texture, no lettering, no logo, no flag). Export a GLB (Y-up) containing only this object: no light, no sun, no camera, no ground plane, no background, no character.",
+   "pieces": [],
+   "sortie": "cocotier.glb",
+   "attendu": "Un fichier GLB d'un cocotier seul : tronc fin et penché de 4,2 de haut, 7 longues palmes tombantes, 3 noix de coco ; pièces Trunk et Leaves ; environ 300 triangles ; pied du tronc à l'origine ; couleurs unies, sans texture ni texte ; ni lumière, ni caméra, ni sol. Si le GLB est impossible : le dire dans le manifeste (statut impossible)."
+  },
+  {
+   "id": "3d-ile-essai-palmier",
+   "outil": "auto",
+   "prompt": "Build a stylised low-poly 3D tree for a mobile game: a short, stocky FAN PALM of a Caribbean island. A thick straight trunk with a rough pineapple-like texture made of geometry (brown #8A6A4A), 2.4 units tall, topped by a dense double crown: 8 wide fronds spreading almost horizontally (green #4FAA55, about 1.9 units long) and 5 shorter fronds pointing upwards (lighter green #5FBB60). Total height about 3.4 units. About 300 triangles (600 maximum). Two named parts: 'Trunk' and 'Leaves'. Base of the trunk at the origin, growing along +Y. Style: clean stylised low-poly for a mobile game seen from above on a phone, simple readable shapes, flat-colour materials only (NO image texture, no lettering, no logo, no flag). Export a GLB (Y-up) containing only this object: no light, no sun, no camera, no ground plane, no background, no character.",
+   "pieces": [],
+   "sortie": "palmier.glb",
+   "attendu": "Un fichier GLB d'un palmier trapu seul : gros tronc droit de 2,4 de haut, double couronne de palmes (8 à plat, 5 dressées), environ 3,4 de haut en tout ; pièces Trunk et Leaves ; environ 300 triangles ; pied du tronc à l'origine ; couleurs unies, sans texture ni texte ; ni lumière, ni caméra, ni sol. Si le GLB est impossible : le dire dans le manifeste (statut impossible)."
+  },
+  {
+   "id": "3d-ile-essai-tamarinier",
+   "outil": "auto",
+   "prompt": "Build a stylised low-poly 3D tree for a mobile game: a TAMARIND TREE, the big shade tree of a Caribbean village. A short, thick, gnarled trunk (dark brown #7A4F2E) 2.2 units tall that splits into 3 big branches, carrying a very wide, flattened, cloud-like canopy made of 3 or 4 faceted rounded masses (greens #3D7F45 and #4C9550), about 5 units across. Total height about 4.5 units. About 400 triangles (800 maximum). Two named parts: 'Trunk' (trunk and branches) and 'Leaves' (canopy). Base of the trunk at the origin, growing along +Y. Style: clean stylised low-poly for a mobile game seen from above on a phone, simple readable shapes, flat-colour materials only (NO image texture, no lettering, no logo, no flag). Export a GLB (Y-up) containing only this object: no light, no sun, no camera, no ground plane, no background, no character.",
+   "pieces": [],
+   "sortie": "tamarinier.glb",
+   "attendu": "Un fichier GLB d'un tamarinier seul : tronc court et noueux, grande ramure aplatie d'environ 5 de large, environ 4,5 de haut ; pièces Trunk et Leaves ; environ 400 triangles ; pied du tronc à l'origine ; couleurs unies, sans texture ni texte ; ni lumière, ni caméra, ni sol. Si le GLB est impossible : le dire dans le manifeste (statut impossible)."
+  },
+  {
+   "id": "3d-ile-essai-cactus",
+   "outil": "auto",
+   "prompt": "Build a stylised low-poly 3D plant for a mobile game: a tall CANDLE CACTUS of the dry slopes of a Caribbean island. One ribbed column with a rounded top (green #4F8F55), 2.6 units tall, with two arms that leave the column at different heights and turn straight up, and 2 or 3 small pink flowers on top. About 250 triangles (500 maximum). One named part: 'Body'. Base at the origin, growing along +Y. Style: clean stylised low-poly for a mobile game seen from above on a phone, simple readable shapes, flat-colour materials only (NO image texture, no lettering, no logo, no flag). Export a GLB (Y-up) containing only this object: no light, no sun, no camera, no ground plane, no background, no character.",
+   "pieces": [],
+   "sortie": "cactus.glb",
+   "attendu": "Un fichier GLB d'un cactus cierge seul : une colonne de 2,6 de haut, deux bras dressés à des hauteurs différentes, quelques petites fleurs roses ; une pièce Body ; environ 250 triangles ; pied à l'origine ; couleurs unies, sans texture ni texte ; ni lumière, ni caméra, ni sol. Si le GLB est impossible : le dire dans le manifeste (statut impossible)."
+  },
+  {
+   "id": "3d-ile-essai-rocher",
+   "outil": "auto",
+   "prompt": "Build a stylised low-poly 3D prop for a mobile game: a ROCK of a Caribbean shore. One big faceted boulder with two smaller stones against it (greys #6B7280 and a lighter grey), slightly flattened, 2 units wide and 1.4 units tall, with a little patch of moss on top (green #4F8A5B). About 150 triangles (300 maximum). One named part: 'Body'. Resting on the ground, centred on the origin. Style: clean stylised low-poly for a mobile game seen from above on a phone, simple readable shapes, flat-colour materials only (NO image texture, no lettering, no logo, no flag). Export a GLB (Y-up) containing only this object: no light, no sun, no camera, no ground plane, no background, no character.",
+   "pieces": [],
+   "sortie": "rocher.glb",
+   "attendu": "Un fichier GLB d'un rocher seul : un gros bloc à facettes et deux pierres plus petites, 2 de large, 1,4 de haut, un peu de mousse ; une pièce Body ; environ 150 triangles ; posé à l'origine ; couleurs unies, sans texture ni texte ; ni lumière, ni caméra, ni sol. Si le GLB est impossible : le dire dans le manifeste (statut impossible)."
+  },
+  {
+   "id": "3d-ile-essai-rocher-cocotier",
+   "outil": "auto",
+   "prompt": "Build a stylised low-poly 3D prop for a mobile game: the big ROCK WITH A COCONUT PALM planted on it, shown on the attached sheet (two views of the same object: front, and three-quarter from above). Follow the sheet for the shape and the colours; leave out the little disc of sand and grass under it. A big rounded grey boulder about 2.4 units wide and 1.6 units tall, with a coconut palm growing from its top (total height about 5.5 units). About 500 triangles (900 maximum). Two named parts: 'Rock' and 'Palm' (trunk, fronds and coconuts, pivot at the foot of the trunk so the game can make the palm fall). Resting on the ground, centred on the origin. Style: clean stylised low-poly for a mobile game seen from above on a phone, simple readable shapes, flat-colour materials only (NO image texture, no lettering, no logo, no flag). Export a GLB (Y-up) containing only this object: no light, no sun, no camera, no ground plane, no background, no character.",
+   "pieces": [
+    "origin/generations-chrome:generations/monde-carte/bunker-ferme.png"
+   ],
+   "sortie": "rocher-cocotier.glb",
+   "attendu": "Un fichier GLB du rocher au cocotier seul, fidèle à la fiche : gros rocher gris de 2,4 de large, cocotier planté dessus, environ 5,5 de haut en tout ; pièces Rock et Palm (pivot au pied du tronc) ; environ 500 triangles ; posé à l'origine ; couleurs unies, sans texture ni texte ; ni lumière, ni caméra, ni sol. Si le GLB est impossible : le dire dans le manifeste (statut impossible)."
+  }
+ ]
+}
