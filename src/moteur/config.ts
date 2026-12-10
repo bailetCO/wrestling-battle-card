@@ -2045,25 +2045,28 @@ export const REGLES = {
             { id: 'renversement', fin: 1.46, attaquant: 'sur-adversaire', defenseur: 'dos' }, { id: 'sol', fin: 1.65, attaquant: 'sur-adversaire', defenseur: 'dos' }],
           poses: [
             { t: 0, ecart: null, recul: 0, attaquant: { haut: 0, penche: 0, pieces: {} }, defenseur: { haut: 0, penche: 0, pieces: {} } },
-            // Les poses clés suivent la vidéo modèle « Correct Double Leg » (Corentin, 10/12/2026), image par image.
+            // Les poses clés suivent la vidéo modèle « Correct Double Leg » (Corentin, 10/12/2026), image par image, puis les
+            // corrections de Corentin plan par plan (outils/plans-action/donnees.py : mains du défenseur sur les épaules à
+            // l'impact, jambe arrière qui passe devant à la poussée, bras qui tape le sol à la fin). Coudes et genoux pliés :
+            // à faire avec les pantins à 15 pièces.
             // Rappel : `penche` fait tourner tout le corps autour des pieds ; l'angle d'un bras ou d'une jambe se compte
             // depuis le tronc (angle vu de côté = angle de la pièce − penche).
             // 1. La garde basse : dos à 45°, hanches en arrière, mains basses devant les genoux, tête levée vers les
             //    hanches de l'autre. Le défenseur : debout, à peine penché, les deux bras tendus devant lui à hauteur d'épaule.
             { t: 0.45, ecart: 0.98, recul: 0, attaquant: { haut: -0.07, penche: 0.6, pieces: { tete: -0.55, brasGauche: 0.95, brasDroit: 0.8, jambeGauche: 1.15, jambeDroite: 0.1 } },
-              defenseur: { haut: -0.01, penche: 0.14, pieces: { brasGauche: 1.55, brasDroit: 1.45, jambeGauche: 0.36, jambeDroite: -0.06 } } },
+              defenseur: { haut: -0.03, penche: 0.22, pieces: { brasGauche: 1.55, brasDroit: 1.45, jambeGauche: 0.44, jambeDroite: 0.02 } } },
             // 2. Le pas de pénétration : le pied avant part loin entre les pieds de l'autre, le niveau baisse, les bras
             //    partent vers les genoux, la jambe arrière reste tendue derrière.
             { t: 0.66, ecart: 0.72, recul: 0, attaquant: { haut: -0.17, penche: 0.72, pieces: { tete: -0.65, brasGauche: 1.75, brasDroit: 1.65, jambeGauche: 1.72, jambeDroite: -0.1 } },
-              defenseur: { haut: -0.01, penche: 0.14, pieces: { brasGauche: 1.55, brasDroit: 1.45, jambeGauche: 0.36, jambeDroite: -0.06 } } },
+              defenseur: { haut: -0.04, penche: 0.3, pieces: { tete: 0.2, brasGauche: 1.25, brasDroit: 1.15, jambeGauche: 0.52, jambeDroite: 0.1 } } },
             // 3. Le genou au sol : hanches très basses, genou avant posé entre les pieds de l'autre, jambe arrière allongée
             //    loin derrière, dos redressé, tête levée contre sa hanche, épaule dans ses cuisses, bras autour des genoux.
-            { t: 0.85, ecart: 0.42, recul: 0.02, attaquant: { haut: -0.36, penche: 0.42, pieces: { tete: -0.5, brasGauche: 1.55, brasDroit: 1.55, jambeGauche: 1.72, jambeDroite: -0.9 } },
-              defenseur: { haut: 0, penche: 0.18, pieces: { brasGauche: 1.6, brasDroit: 1.5, jambeGauche: 0.3, jambeDroite: 0.05 } } },
+            { t: 0.85, ecart: 0.42, recul: 0, attaquant: { haut: -0.33, penche: 0.42, pieces: { tete: -0.5, brasGauche: 1.55, brasDroit: 1.55, jambeGauche: 1.72, jambeDroite: -0.75 } },
+              defenseur: { haut: -0.05, penche: 0.34, pieces: { tete: 0.25, brasGauche: 1.0, brasDroit: 0.9, jambeGauche: 0.5, jambeDroite: 0.2 } } },
             // 4. La poussée : il remonte sur ses jambes, le dos droit, et tire les genoux à lui ; le défenseur se plie en
             //    deux par-dessus son épaule, bras et tête pendus en avant, les pieds quittent le sol.
-            { t: 1.0, ecart: 0.64, recul: 0.12, attaquant: { haut: -0.2, penche: 0.5, pieces: { tete: -0.5, brasGauche: 2.05, brasDroit: 2.05, jambeGauche: 1.15, jambeDroite: -0.15 } },
-              defenseur: { haut: 0.08, penche: 0.55, pieces: { tete: 0.35, brasGauche: 1.6, brasDroit: 1.45, jambeGauche: 1.3, jambeDroite: 1.1 } } },
+            { t: 1.0, ecart: 0.64, recul: 0.12, attaquant: { haut: -0.28, penche: 0.5, pieces: { tete: -0.5, brasGauche: 2.05, brasDroit: 2.05, jambeGauche: 1.15, jambeDroite: 0.95 } },
+              defenseur: { haut: 0.08, penche: 0.55, pieces: { tete: 0.35, brasGauche: 1.15, brasDroit: 1.9, jambeGauche: 1.3, jambeDroite: 1.1 } } },
             // 4 bis. La bascule : ses jambes sont tirées, ses hanches tombent en arrière, le dos part vers le sol ;
             //    l'attaquant le suit, la poitrine sur lui.
             { t: 1.21, ecart: 0.5, recul: 0.18, attaquant: { haut: -0.12, penche: 0.9, pieces: { tete: -0.6, brasGauche: 2.3, brasDroit: 2.3, jambeGauche: 0.5, jambeDroite: -0.1 } },
@@ -2072,12 +2075,12 @@ export const REGLES = {
             { t: 1.46, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.7, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },
               defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.3, brasGauche: 2.3, brasDroit: 2.6, jambeGauche: 0.85, jambeDroite: 0.6 } } },
             // Au sol : il le tient un instant, les jambes du gardien retombent sur son dos.
-            { t: 1.65, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.6, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },
-              defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35 } } },
+            { t: 1.65, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.9, brasGauche: 2.1, brasDroit: 2.1, jambeGauche: -0.1, jambeDroite: -0.1 } },
+              defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.2, brasGauche: 1.6, brasDroit: 3.0, jambeGauche: 0.25, jambeDroite: 0.15 } } },
           ],
         },
         // Les gestes d'ambiance (Corentin, 10/12/2026) : de petites actions face à un personnage, hors combat (ni points, ni
-        // vainqueur), réglées d'après deux vidéos modèles. `ambiance` : le personnage ne propose jamais de combat ensuite.
+        // vainqueur), réglées d'après deux vidéos modèles. La suite ne change pas : sa phrase, puis son combat s'il en propose un.
         // `tourne` : l'attaquant pivote sur lui-même (radians ; π = dos à l'autre). Un `penche` au-delà d'un demi-tour est
         // une roulade ou un passage par-dessus : 3π/2 = sur le dos, après un tour en avant.
         // Arraché de tête : tête contre tête, il tire vers le bas en reculant, l'autre plie mains au sol, roule en avant,

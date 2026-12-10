@@ -326,3 +326,9 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - **Question posée à la session locale** (fil n° 244) : ce que le compte Higgsfield permet (modèles plus réalistes,
   squelette, animation, vidéo vers mouvement). Pas de réponse à cette heure.
 
+
+## Double jambe réglée d'après les descriptions de Corentin (10/12/2026)
+
+- Corentin décrit lui-même les plans des scènes d'action (page « Plans des scènes d'action », `outils/plans-action/`). Son texte fait référence.
+- Double jambe : rendu dès maintenant avec les modèles à 6 pièces : mains du défenseur sur les épaules puis sur le dos, jambe arrière de l'attaquant qui passe devant, bras du défenseur qui tape le sol, mains de l'attaquant sur les hanches.
+- En attente des modèles à 15 pièces (aucun livré au 10/12) : coudes et genoux pliés, jambe à 90°, genou posé au sol, dos recourbé.
