@@ -74,7 +74,7 @@ import { LIEUX } from '../src/monde/lieux';
 import { themeFenetre, MATIERES_FENETRE, EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar, nomEtRole, duoDe, lireRencontres, dejaRencontre } from '../src/moteur/monde';
 import { existsSync, readdirSync } from 'node:fs';
 import { verbeDe, bordDe } from '../src/moteur/monde';
-import { dansSommet, distanceRivage, surTerre } from '../src/moteur/relief';
+import { dansSommet, distanceRivage, sentiersDuTerrain, surTerre } from '../src/moteur/relief';
 
 const bloc: Batiment = { id: 'b', nom: 'Bloc', ecran: '#x', x: 0, z: 0, l: 4, p: 2, h: 3, porte: { x: 0, z: 2.1 } };
 const rond: Batiment = { id: 'r', nom: 'Rond', ecran: '#y', x: 10, z: 0, l: 4, p: 4, h: 3, rond: true, porte: { x: 10, z: 3 } };
@@ -479,8 +479,9 @@ test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le
     for (const b of lieu.objets) assert.deepEqual(heurter(b.porte, lieu.objets, bordDe(lieu), decor), heurter(b.porte, lieu.objets, bordDe(lieu)), `${id} : le décor bouche ${b.id}`);
   }
   assert.ok(LIEUX.montagne.terrain!.reliefs.some((b) => b.type === 'sommet'), 'le volcan de l’Île Montagne est un sommet du relief');
-  // L'Île du Sable : des cocotiers, et des cactus au pied du Rocher ; rien d'autre.
-  assert.ok(decorDuLieu(LIEUX.sable).length > 5 && decorDuLieu(LIEUX.sable).every((o) => o.essence === 'cocotier' || o.essence === 'cactus'));
+  // L'Île du Sable : des cocotiers, et des cactus au pied du Rocher ; rien d'autre (à part la balise du sentier du
+  // Rocher, depuis qu'il se gravit : Corentin, 10/12/2026).
+  assert.ok(decorDuLieu(LIEUX.sable).length > 5 && decorDuLieu(LIEUX.sable).every((o) => o.type === 'balise' || o.essence === 'cocotier' || o.essence === 'cactus'));
   assert.deepEqual(decorDuLieu(LIEUX.club), [], 'pas de décor planté dans une salle');
   // En marchant droit sur un arbre, on est arrêté puis on glisse autour.
   const arbre = decorDuLieu(LIEUX.ile)[0];
@@ -652,9 +653,11 @@ test('Îles en relief, chemins : chaque chemin reste sur la terre, hors des mais
         for (const o of decor) assert.ok(Math.hypot(o.x - p.x, o.z - p.z) > o.r + 0.9, `${id} : un arbre sur le chemin en (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`);
       }
     }
-    // Chaque lieu où l'on entre, le pont et la navette ont leur chemin.
+    // Chaque lieu où l'on entre, le pont et la navette ont leur chemin. Le point de vue d'un sommet a le sien : son
+    // sentier (Corentin, 10/12/2026 ; tests/sentiers.test.ts vérifie qu'on le monte à pied).
+    const sentiers = sentiersDuTerrain(l.terrain!).map((s) => s.points);
     if (id !== 'montagne') for (const b of l.objets.filter((o) => o.vers || o.ecran || o.id.endsWith('-navette') || (o.objet && o.dialogue))) {
-      assert.ok(l.chemins!.some((c) => c.some(([x, z]) => Math.hypot(x - b.porte.x, z - b.porte.z) < 0.6)), `${b.id} n'a pas de chemin`);
+      assert.ok([...l.chemins!, ...sentiers].some((c) => c.some(([x, z]) => Math.hypot(x - b.porte.x, z - b.porte.z) < 0.6)), `${b.id} n'a pas de chemin`);
     }
   }
 });

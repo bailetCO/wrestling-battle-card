@@ -1459,7 +1459,11 @@ export const REGLES = {
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
     // boule pour chaque forme (0 = plat) ; `defaut` : la forme proposée d'abord ; `pont` : la forme la plus ronde
     // permise sur un pont (une boule très marquée n'y montre que du ciel).
+    // `altitude` (Corentin, 10/12/2026 : les points de vue des sommets) : plus le joueur est haut, plus on voit loin.
+    // Au-dessus de `des` mètres (plus haut qu'une colline), la boule s'aplatit : son rayon grandit d'une fois sa
+    // taille tous les `par` mètres. Sans cela, du haut d'un sommet, toute l'île passerait sous l'horizon.
     globe: { defaut: 'planete' as 'plat' | 'leger' | 'globe' | 'planete', pont: 'leger' as 'plat' | 'leger' | 'globe' | 'planete', rayons: { plat: 0, leger: 320, globe: 110, planete: 42 },
+      altitude: { des: 2, par: 4 },
     noms: { plat: 'Monde plat', leger: 'Légèrement bombé', globe: 'Globe', planete: 'Petite planète' } },
     personnage: { hauteur: 3.2 },
     // Le personnage du joueur (Corentin, 09/12/2026) : choisi au début de l'aventure, « Lutteur » ou « Lutteuse »
@@ -1552,10 +1556,20 @@ export const REGLES = {
     // linteau d'une entrée de pont, au-dessus de la tête des personnages.
     decor: { rayonArbre: 0.9, rayonSommet: 9.5, passage: 1.3 },
     // Relief des îles (Corentin, 09/12/2026 ; règles : src/moteur/relief.ts). `colline` : la hauteur d'une colline,
-    // où l'on marche ; `sommet` : celle d'un sommet, qu'on contourne ; `coeurSommet` : la part du sommet où l'on ne
-    // passe pas (0,75 = on peut monter sur le bas de ses pentes). `platColline` : la part plate du dessus d'une
+    // où l'on marche ; `sommet` : celle d'un sommet (sauf hauteur propre, `haut`, src/monde/terrains.ts) ;
+    // `coeurSommet` : la part du sommet où l'on ne passe pas hors de son sentier (0,75 = on peut monter sur le bas
+    // de ses pentes). `platColline` : la part plate du dessus d'une
     // colline. `sommetLarge` : la demi-largeur à partir de laquelle un sommet atteint toute sa hauteur. `retraitCircuit`, `pointsCircuit` : le tour de l'île du personnage d'événement.
     relief: { colline: 1.8, sommet: 9, sommetLarge: 6, coeurSommet: 0.75, platColline: 0.35, retraitCircuit: 3.5, pointsCircuit: 56,
+      // Les sentiers des sommets (Corentin, 10/12/2026 ; règles : src/moteur/relief.ts). Chaque sommet se gravit par
+      // un sentier (deux quand sa plus petite demi-largeur atteint `deuxDes` mètres) ; hors du sentier, son cœur
+      // reste infranchissable. `largeur` : le couloir où l'on marche, autour du sentier (m) ; `plateforme` : le rayon
+      // du replat du haut, où l'on tient debout (m), sans dépasser `partPlateforme` de la plus petite demi-largeur
+      // du sommet (un petit rocher garde une pente) ; `pied` : où commence le sentier (1 = le bord du sommet) ;
+      // `virage` : de combien il tourne autour du sommet en montant (degrés) ; `pas` : l'écart entre deux points du
+      // tracé (m) ; `ruban` : la largeur du sentier dessiné (m) ; `balise` : le poteau planté au pied, à cet écart
+      // du sentier (m), et son rond infranchissable (`rayonBalise`).
+      sentier: { deuxDes: 10, largeur: 2.6, plateforme: 2.6, partPlateforme: 0.32, pied: 1.1, virage: 110, pas: 1, ruban: 1.5, balise: 1.9, rayonBalise: 0.2 },
       // Les arbres des Caraïbes (decorDuLieu) : un essai tous les `pasArbres` mètres ; cocotiers au bord de l'eau,
       // cactus sur les pentes des sommets, palmiers et tamariniers ailleurs. Rien à moins de `libreArbres` d'une
       // maison, d'une porte ou du tour de l'île, ni à moins de `libreChemin` d'un chemin pavé.

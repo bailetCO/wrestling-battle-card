@@ -34,6 +34,13 @@ export function rayonGlobe(r: ReglagesMonde, salle: boolean, pont: boolean): num
   const forme = pont && FORMES.indexOf(r.forme) > FORMES.indexOf(G.pont) ? G.pont : r.forme;
   return G.rayons[forme];
 }
+/**
+ * Le rayon de la boule quand le joueur est en hauteur (`hauteur` : le sol sous ses pieds, en mètres). Plus il est
+ * haut, plus on voit loin : au-dessus de `des` mètres, la boule s'aplatit. Sur le plat et les collines, rien ne change.
+ */
+export function rayonEnHauteur(rayon: number, hauteur: number): number {
+  return rayon > 0 ? rayon * (1 + Math.max(0, hauteur - G.altitude.des) / G.altitude.par) : 0;
+}
 /** De combien un point à la distance `d` du joueur descend sous l'horizon, pour une boule de rayon `rayon`. */
 export const chuteGlobe = (d: number, rayon: number): number => (rayon > 0 ? (d * d) / (2 * rayon) : 0);
 

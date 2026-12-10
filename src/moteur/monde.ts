@@ -4,7 +4,7 @@
 // Tous les chiffres viennent de REGLES.monde (config.ts).
 
 import { REGLES } from './config';
-import { circuitTerrain, dansSommet, decalerContour, distanceRivage, rayonTerrain, surTerre, tenirSurTerrain, type Terrain } from './relief';
+import { circuitTerrain, dansSommet, decalerContour, distanceRivage, rayonTerrain, sentiersDuTerrain, surSentier, surTerre, tenirSurTerrain, type Terrain } from './relief';
 
 export interface Position { x: number; z: number }
 export interface Personnage { x: number; z: number; angle: number; vitesse: number }
@@ -145,7 +145,8 @@ export function verbeDe(b: Batiment): string {
 // `r` : le rond infranchissable ; `taille` et `haut` : pour le dessin.
 // `essence` : l'arbre des Caraïbes à dessiner (Corentin, 09/12/2026 : palmier, cocotier, cactus, tamarinier).
 export type Essence = 'cocotier' | 'palmier' | 'cactus' | 'tamarin';
-export interface Decor { type: 'arbre' | 'rocher' | 'sommet'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence }
+// `balise` : le poteau planté au pied d'un sentier de sommet (Corentin, 10/12/2026) ; `nom` : le sommet qu'il indique.
+export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string }
 export function decorDuLieu(lieu: Lieu): Decor[] {
   if (lieu.limite) return []; // une salle, un pont : pas de décor planté
   const D = REGLES.monde.decor, out: Decor[] = [];
@@ -192,6 +193,7 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
     const x = gx + (((k * 37) % 17) / 8 - 1) * 2, z = gz + (((k * 53) % 19) / 9 - 1) * 2;
     const rive = distanceRivage(t, x, z);
     if (rive < 2.6 || dansSommet(t, x, z, 2)) continue; // la place de passer entre l'arbre et l'eau, ou le pied d'un sommet
+    if (surSentier(t, x, z, F.libreChemin)) continue; // un sentier de sommet et sa plate-forme restent dégagés
     const libre = F.libreArbres;
     if (Math.hypot(x - lieu.depart.x, z - lieu.depart.z) < libre + 2) continue;
     if (lieu.place && Math.hypot(x - lieu.place.x, z - lieu.place.z) < lieu.place.rayon + libre) continue;
@@ -214,10 +216,17 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
       rang++;
       const x = ax + ((bx - ax) * reste) / l, z = az + ((bz - az) * reste) / l;
       if (rang % P.trou === 0 || surTerre(t, x, z) || -distanceRivage(t, x, z) < P.dehors * 0.7) continue;
+      if (surSentier(t, x, z, F.libreChemin)) continue; // le pied d'un sentier de sommet reste dégagé
       if (lieu.objets.some((b) => Math.hypot(x - b.x, z - b.z) < P.libre + Math.max(b.l, b.p) / 2)) continue;
       out.push({ type: 'arbre', essence: 'cocotier', x, z, r: D.rayonArbre, taille: 1.6, haut: 4.6 });
     }
     reste -= l;
+  }
+  // Les balises des sentiers : un poteau au pied de chaque sentier de sommet, sur son côté (on passe à côté).
+  const S = F.sentier;
+  for (const s of sentiersDuTerrain(t)) {
+    const [ax, az] = s.points[0], [bx, bz] = s.points[1], l = Math.hypot(bx - ax, bz - az) || 1;
+    out.push({ type: 'balise', nom: s.sommet.nom, x: ax - ((bz - az) / l) * S.balise, z: az + ((bx - ax) / l) * S.balise, r: S.rayonBalise, taille: 0.9, haut: 2.2 });
   }
   return out;
 }

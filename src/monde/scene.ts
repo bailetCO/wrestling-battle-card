@@ -9,13 +9,13 @@
 
 import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
-import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonGlobe, reglagesMondeDefaut, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
+import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cielDe, NOMS_CRENEAUX, type Creneau } from '../moteur/ciel';
 import { bancsDePoissons, bulle as bulleDeMer, poissonDuBanc, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
-import { decalerContour, hauteurMarche, hauteurSol, limitePlage, rayonTerrain, resterSurTerrain, type Terrain } from '../moteur/relief';
+import { decalerContour, hauteurMarche, hauteurSol, limitePlage, plateforme, rayonTerrain, resterSurTerrain, sentiersDuTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
 import { avancerSurIle, batimentProche, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { creerHasard } from '../moteur/hasard';
@@ -329,7 +329,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 7), mat(0x6b7280)), o.x, SOL + o.haut / 2, o.z);
         poser(new THREE.Mesh(new THREE.ConeGeometry(4.5, 5, 7), mat(C.blanc)), o.x, SOL + 18.4, o.z, false);
       } else if (o.type === 'rocher') poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 6), mat(0x6b7280)), o.x, SOL + 1.2, o.z);
-      else {
+      else if (o.type === 'balise') { // le poteau au pied d'un sentier de sommet : une planche fléchée, une marque jaune
+        bloc(0.14, o.haut, 0.14, C.tronc, o.x, SOL + o.haut / 2, o.z);
+        bloc(o.taille, 0.3, 0.07, C.bois, o.x, SOL + o.haut - 0.35, o.z + 0.1, false);
+        bloc(0.22, 0.22, 0.08, C.or, o.x + o.taille / 2 - 0.2, SOL + o.haut - 0.35, o.z + 0.12, false);
+        bloc(0.16, 0.12, 0.16, C.or, o.x, SOL + o.haut + 0.06, o.z, false);
+      } else {
         poser(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.2, 8), mat(C.tronc)), o.x, SOL + 1.1, o.z);
         poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 10), mat(C.feuillage)), o.x, SOL + 3.4, o.z);
       }
@@ -350,6 +355,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       tapisLutte(0, 0, 5, SOL + 0.01);
     }
     for (const c of lieu.chemins ?? []) for (let i = 1; i < c.length; i++) ruban(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1], 1.7); // chemins pavés qui suivent le relief
+    // Les sentiers des sommets (règles : src/moteur/relief.ts) : un ruban de terre battue qui suit la pente, du pied
+    // jusqu'au bord de la plate-forme (dallée par le point de vue).
+    if (T) for (const s of sentiersDuTerrain(T)) {
+      const pf = plateforme(s.sommet);
+      sentier(s.points.filter(([x, z]) => !pf || Math.hypot(x - pf.x, z - pf.z) >= pf.r - 0.4), R.relief.sentier.ruban);
+    }
     for (const b of roche || T ? [] : lieu.objets) { // chemins pavés : de la place à chaque porte
       const long = Math.hypot(b.porte.x, b.porte.z) - 7;
       if (long <= 0) continue;
@@ -470,7 +481,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     const teinte = new THREE.Color();
     for (const b of t.reliefs) {
-      const anneaux = 12, tours = 44, pos: number[] = [], coul: number[] = [], idx: number[] = [];
+      // Un sommet est haut et raide : un maillage plus fin, pour que son sentier colle à la pente.
+      const anneaux = b.type === 'sommet' ? 26 : 12, tours = b.type === 'sommet' ? 64 : 44, pos: number[] = [], coul: number[] = [], idx: number[] = [];
       const point = (d: number, a: number) => {
         // Un point qui déborderait dans l'eau est ramené sur la côte.
         const p = resterSurTerrain(t, { x: b.x + Math.cos(a) * b.rx * d, z: b.z + Math.sin(a) * b.rz * d }, 0.5), h = hauteurSol(t, p.x, p.z);
@@ -497,6 +509,33 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
   }
 
+  // Un sentier de terre battue : un seul ruban qui suit tout son tracé et la pente du sommet, découpé en petits
+  // morceaux (un tous les 60 cm : il épouse la pente et se courbe avec le monde en boule). Posé un peu plus haut
+  // qu'un chemin pavé : la pente d'un sommet est raide.
+  function sentier(pts: readonly (readonly [number, number])[], large: number) {
+    const fin: [number, number][] = [], pos: number[] = [], idx: number[] = [];
+    pts.forEach(([x, z], i) => {
+      if (!i) { fin.push([x, z]); return; }
+      const [ax, az] = pts[i - 1], n = Math.max(1, Math.ceil(Math.hypot(x - ax, z - az) / 0.6));
+      for (let k = 1; k <= n; k++) fin.push([ax + ((x - ax) * k) / n, az + ((z - az) * k) / n]);
+    });
+    if (fin.length < 2) return;
+    fin.forEach(([x, z], i) => {
+      // Le travers du ruban : perpendiculaire à la direction du sentier en ce point (entre le point d'avant et celui d'après).
+      const [ax, az] = fin[Math.max(0, i - 1)], [bx, bz] = fin[Math.min(fin.length - 1, i + 1)], l = Math.hypot(bx - ax, bz - az) || 1;
+      const nx = (-(bz - az) / l) * large / 2, nz = ((bx - ax) / l) * large / 2;
+      pos.push(x - nx, SOL + 0.1 + haut(x - nx, z - nz), z - nz, x + nx, SOL + 0.1 + haut(x + nx, z + nz), z + nz);
+      if (i < fin.length - 1) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xc9a66b, roughness: 0.95, side: THREE.DoubleSide }));
+    m.receiveShadow = true;
+    decor.add(m);
+  }
+
   // Un chemin pavé qui suit le relief, d'un point à un autre.
   function ruban(x1: number, z1: number, x2: number, z2: number, large: number) {
     const long = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.ceil(long / 0.7));
@@ -513,6 +552,28 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: C.pave, roughness: 0.8, side: THREE.DoubleSide }));
     m.receiveShadow = true;
     decor.add(m);
+  }
+
+  // Le point de vue d'un sommet (provisoire, en formes simples) : la plate-forme dallée, une rose des vents dorée au
+  // sol (on marche dessus), des bornes de pierre tout autour sauf à l'arrivée des sentiers, et un mât à fanion pour
+  // repérer le sommet de loin. `leve` est déjà à la hauteur de la plate-forme.
+  function belvedere(b: Batiment, t: Terrain) {
+    const bosse = t.reliefs.find((r) => r.x === b.x && r.z === b.z), pf = bosse ? plateforme(bosse) : null;
+    if (!pf) return;
+    aplat(disque(pf.r), 0xb9b2a3, SOL + 0.06, b.x, b.z);
+    aplat(new THREE.RingGeometry(0.62, 0.8, 32), C.or, SOL + 0.08, b.x, b.z);
+    for (const a of [0, Math.PI / 2]) bloc(1.9, 0.03, 0.12, C.or, b.x, SOL + 0.085, b.z, false).rotation.y = a;
+    for (const a of [Math.PI / 4, -Math.PI / 4]) bloc(1.1, 0.03, 0.08, C.blanc, b.x, SOL + 0.083, b.z, false).rotation.y = a;
+    const arrivees = sentiersDuTerrain(t).filter((s) => s.sommet === bosse).flatMap((s) => s.points);
+    const n = Math.max(8, Math.round(pf.r * 5));
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2, x = b.x + Math.sin(a) * (pf.r + 0.2), z = b.z - Math.cos(a) * (pf.r + 0.2);
+      if (arrivees.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < R.relief.sentier.largeur / 2 + 0.35)) continue; // l'arrivée d'un sentier reste ouverte
+      if (k === 0) { // au nord : le mât et son fanion
+        bloc(0.1, 3.2, 0.1, C.tronc, x, SOL + 1.6, z);
+        bloc(0.9, 0.5, 0.04, C.rougeCoin, x + 0.5, SOL + 2.9, z, false);
+      } else bloc(0.34, 0.55, 0.34, 0x9a9488, x, SOL + 0.275, z).rotation.y = -a;
+    }
   }
 
   // Les arbres des Caraïbes (Corentin, 09/12/2026) : cocotier penché au bord de l'eau, palmier, cactus cierge sur
@@ -936,7 +997,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     camera.lookAt(vise);
     // Le monde en boule suit le joueur ; sa courbure change en douceur d'un lieu à l'autre.
-    const rayon = rayonGlobe(reglages, !!lieu.limite, lieu.decor === 'pont');
+    const rayon = rayonEnHauteur(rayonGlobe(reglages, !!lieu.limite, lieu.decor === 'pont'), solVu); // en haut d'un sommet, on voit plus loin
     courbe.centre.value.set(perso.x, perso.z);
     courbe.inv.value = rapprocher(courbe.inv.value, rayon ? 1 / rayon : 0, dt);
     if (maintenant - cielVu > 500) { cielVu = maintenant; reglerCiel(); }

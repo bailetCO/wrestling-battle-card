@@ -1,13 +1,19 @@
 // Le relief des îles (Corentin, 09/12/2026) : chaque île a une forme (son contour, inspiré d'une île des Caraïbes),
-// des collines où l'on marche (le sol monte et redescend) et des sommets à contourner (on monte sur leurs pentes,
-// mais leur cœur est infranchissable). Aucune image ici : seulement les règles. Chiffres : REGLES.monde.relief.
+// des collines où l'on marche (le sol monte et redescend) et des sommets (on monte sur le bas de leurs pentes, mais
+// leur cœur est infranchissable). Depuis le 10/12/2026, un sommet se gravit par son sentier (un ou deux), jusqu'à
+// une petite plate-forme tout en haut ; hors du sentier, le cœur reste infranchissable.
+// Aucune image ici : seulement les règles. Chiffres : REGLES.monde.relief.
 import { REGLES } from './config';
 import type { Position } from './monde';
 
 // Une bosse : une ellipse centrée en (x, z), de demi-largeurs rx (est-ouest) et rz (nord-sud).
 // `plat` : la part du dessus qui est plate (un plateau où poser des maisons) ; sinon celle des collines (REGLES).
 // `haut` : une hauteur propre à cette bosse (un volcan plus haut que les autres sommets).
-export interface Bosse { type: 'colline' | 'sommet'; nom: string; x: number; z: number; rx: number; rz: number; plat?: number; haut?: number }
+// `sentiers` (un sommet) : le cap du pied de chacun de ses sentiers, en degrés (0 = au nord du sommet, 90 = à l'est,
+// 180 = au sud, 270 = à l'ouest). Sans sentier, le sommet ne se gravit pas.
+export interface Bosse { type: 'colline' | 'sommet'; nom: string; x: number; z: number; rx: number; rz: number; plat?: number; haut?: number; sentiers?: readonly number[] }
+// Un sentier : la suite de ses points, du pied (sur la terre ferme, au bord du sommet) jusqu'en haut (le centre).
+export interface Sentier { sommet: Bosse; points: [number, number][] }
 // Le terrain d'une île : son contour (une suite de points, x vers l'est, z vers le sud) et ses bosses.
 // `trace` : les points de la maquette, avant que les angles du contour soient arrondis (arrondirContour).
 export interface Terrain { contour: readonly (readonly [number, number])[]; reliefs: readonly Bosse[]; trace?: readonly (readonly [number, number])[] }
@@ -45,8 +51,9 @@ export function hauteurSol(t: Terrain | null | undefined, x: number, z: number):
   for (const b of t.reliefs) {
     const d = ecart(b, x, z);
     if (d >= 1) continue;
-    // Une colline a le dessus plat (on y pose des maisons), puis descend ; un sommet monte jusqu'à sa pointe.
-    const plat = b.type === 'sommet' ? 0 : b.plat ?? R.platColline;
+    // Une colline a le dessus plat (on y pose des maisons), puis descend ; un sommet monte jusqu'à sa pointe, ou
+    // jusqu'à sa petite plate-forme quand un sentier y mène.
+    const plat = b.type === 'sommet' ? (plateforme(b)?.r ?? 0) / Math.min(b.rx, b.rz) : b.plat ?? R.platColline;
     const u = d <= plat ? 0 : (d - plat) / (1 - plat);
     const pente = (1 - u * u) ** 2; // 1 en haut, 0 au bord, sans cassure
     // Un petit sommet est moins haut qu'un grand (sinon ce serait une aiguille).
@@ -142,8 +149,85 @@ export function resterSurTerrain(t: Terrain, p: Position, marge: number = REGLES
   return c;
 }
 
-// Les sommets se contournent : leur cœur (une part `coeurSommet` de l'ellipse) repousse le personnage (un disque
-// de rayon r), qui glisse le long. Les collines, elles, se traversent.
+// ---------- Les sentiers des sommets (Corentin, 10/12/2026) ----------
+
+// Combien de sentiers pour ce sommet : un seul pour un petit, deux pour un grand (sa plus petite demi-largeur
+// atteint REGLES.monde.relief.sentier.deuxDes).
+export function nombreSentiers(b: Bosse): number {
+  return Math.min(b.rx, b.rz) >= REGLES.monde.relief.sentier.deuxDes ? 2 : 1;
+}
+
+// Le tracé d'un sentier : il part du pied (au cap donné, juste au bord du sommet) et monte jusqu'au centre en
+// tournant autour du sommet (`virage` degrés en tout) : la pente est plus douce que tout droit.
+export function tracerSentier(b: Bosse, cap: number): [number, number][] {
+  const S = REGLES.monde.relief.sentier, n = Math.max(4, Math.ceil((S.pied * Math.max(b.rx, b.rz) * 1.3) / S.pas)), out: [number, number][] = [];
+  for (let i = 0; i <= n; i++) {
+    const s = i / n, d = S.pied * (1 - s), a = ((cap + S.virage * s) * Math.PI) / 180;
+    out.push([Math.round((b.x + Math.sin(a) * b.rx * d) * 100) / 100 + 0, Math.round((b.z - Math.cos(a) * b.rz * d) * 100) / 100 + 0]); // + 0 : jamais « -0 »
+  }
+  return out;
+}
+
+// Tous les sentiers d'une île (calculés une fois par terrain).
+const SENTIERS = new WeakMap<Terrain, Sentier[]>();
+export function sentiersDuTerrain(t: Terrain): Sentier[] {
+  let s = SENTIERS.get(t);
+  if (!s) {
+    s = t.reliefs.flatMap((b) => (b.type === 'sommet' ? (b.sentiers ?? []).map((cap) => ({ sommet: b, points: tracerSentier(b, cap) })) : []));
+    SENTIERS.set(t, s);
+  }
+  return s;
+}
+
+// La plate-forme d'un sommet qui se gravit : un rond tout en haut, où l'on tient debout (null : pas de sentier).
+// Sur un petit sommet, elle est plus petite (il garde une pente).
+export function plateforme(b: Bosse): { x: number; z: number; r: number } | null {
+  const S = REGLES.monde.relief.sentier;
+  return b.type === 'sommet' && b.sentiers?.length ? { x: b.x, z: b.z, r: Math.min(S.plateforme, S.partPlateforme * Math.min(b.rx, b.rz)) } : null;
+}
+
+// Le point du tracé le plus proche d'un point, et sa distance.
+function procheDuTrace(pts: readonly (readonly [number, number])[], x: number, z: number): { x: number; z: number; d: number } {
+  let m = { x: pts[0][0], z: pts[0][1], d: Infinity };
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1], [bx, bz] = pts[i], ux = bx - ax, uz = bz - az, l2 = ux * ux + uz * uz;
+    const k = l2 === 0 ? 0 : Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / l2));
+    const px = ax + ux * k, pz = az + uz * k, d = Math.hypot(x - px, z - pz);
+    if (d < m.d) m = { x: px, z: pz, d };
+  }
+  return m;
+}
+
+// Là où l'on marche sur un sommet : le couloir de ses sentiers et sa plate-forme. Rend le point de cette zone le
+// plus proche de (x, z), et de combien il en est éloigné (0 : il y est déjà).
+function versSentier(t: Terrain, b: Bosse, x: number, z: number): { x: number; z: number; d: number } | null {
+  const pf = plateforme(b);
+  if (!pf) return null;
+  const demi = REGLES.monde.relief.sentier.largeur / 2;
+  let m = { x, z, d: Infinity };
+  const garder = (cx: number, cz: number, rayon: number) => {
+    const e = Math.hypot(x - cx, z - cz);
+    if (e - rayon >= m.d) return;
+    m = e <= rayon + 1e-9 ? { x, z, d: 0 } : { x: cx + ((x - cx) / e) * rayon, z: cz + ((z - cz) / e) * rayon, d: e - rayon };
+  };
+  garder(pf.x, pf.z, pf.r);
+  for (const s of sentiersDuTerrain(t)) {
+    if (s.sommet !== b || m.d === 0) continue;
+    const q = procheDuTrace(s.points, x, z);
+    garder(q.x, q.z, demi);
+  }
+  return m;
+}
+
+// Le point est-il sur un sentier (dans son couloir) ou sur la plate-forme d'un sommet ? `marge` élargit la zone.
+export function surSentier(t: Terrain, x: number, z: number, marge = 0): boolean {
+  return t.reliefs.some((b) => { const v = versSentier(t, b, x, z); return !!v && v.d <= marge + 1e-9; });
+}
+
+// Les sommets : leur cœur (une part `coeurSommet` de l'ellipse) repousse le personnage (un disque de rayon r), qui
+// glisse le long. Sur un sentier ou sur la plate-forme, il passe ; s'il en sort alors qu'il est dans le cœur, il est
+// ramené au bord du sentier (il le longe) : il ne saute jamais d'un coup au pied du sommet. Les collines, elles, se
+// traversent.
 export function contournerSommets(t: Terrain, p: Position, r: number = REGLES.monde.rayonPerso): Position {
   const k = REGLES.monde.relief.coeurSommet;
   let { x, z } = p;
@@ -152,19 +236,24 @@ export function contournerSommets(t: Terrain, p: Position, r: number = REGLES.mo
     const rx = b.rx * k + r, rz = b.rz * k + r;
     const dx = (x - b.x) / rx, dz = (z - b.z) / rz, d = Math.hypot(dx, dz);
     if (d >= 1) continue;
-    if (d === 0) { z = b.z + rz; continue; }
-    x = b.x + (dx / d) * rx; z = b.z + (dz / d) * rz;
+    const v = versSentier(t, b, x, z);
+    if (v && v.d === 0) continue; // sur le sentier ou la plate-forme
+    // Hors du sentier : le plus court des deux, revenir au bord du sentier ou sortir du cœur.
+    const ox = d === 0 ? b.x : b.x + (dx / d) * rx, oz = d === 0 ? b.z + rz : b.z + (dz / d) * rz;
+    if (v && v.d <= Math.hypot(ox - x, oz - z)) { x = v.x; z = v.z; } else { x = ox; z = oz; }
   }
   return { x, z };
 }
 
-// Un point est-il dans le cœur d'un sommet (là où rien ne se pose et où personne ne marche) ?
+// Un point est-il dans le cœur d'un sommet (là où rien ne se pose et où personne ne marche) ? Un sentier et une
+// plate-forme n'en font pas partie : on y marche.
 export function dansSommet(t: Terrain, x: number, z: number, marge = 0): boolean {
   const k = REGLES.monde.relief.coeurSommet;
-  return t.reliefs.some((b) => b.type === 'sommet' && Math.hypot((x - b.x) / (b.rx * k + marge), (z - b.z) / (b.rz * k + marge)) < 1);
+  return t.reliefs.some((b) => b.type === 'sommet' && Math.hypot((x - b.x) / (b.rx * k + marge), (z - b.z) / (b.rz * k + marge)) < 1 && !versSentierOk(t, b, x, z));
 }
+const versSentierOk = (t: Terrain, b: Bosse, x: number, z: number): boolean => versSentier(t, b, x, z)?.d === 0;
 
-// Tout ensemble : le personnage contourne les sommets, puis reste sur l'île : la terre, le sable de la plage et le
+// Tout ensemble : le personnage contourne les sommets (ou suit leur sentier), puis reste sur l'île : la terre, le sable de la plage et le
 // bord de l'eau (il y met les pieds, pas plus).
 export function tenirSurTerrain(t: Terrain, p: Position): Position {
   return resterSurTerrain(t, contournerSommets(t, p), limitePlage());
