@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CARTES_BEACH, CARTES_CLASSIQUE, CARTES_NOEL, LUTTEURS, REGLES, avecGrade, avecNiveau, bonusCoach, carteDuMonde, equipeMondeNeuve, estCarteCoach, experienceAuPlafond,
+  CARTES_BEACH, CARTES_CLASSIQUE, CARTES_NOEL, LUTTEURS, REGLES, avecGrade, avecNiveau, bonusCoach, carteDuMonde, equipeMondeNeuve, estCarteCoach, estCombatDuMonde, experienceAuPlafond,
   experiencePourAtteindre, gainsDuNiveau, gradeMaxDe, lireEquipeMonde, niveauCarte, niveauCarteMonde, partagerExperience, personneDe, plafondNiveau, poserCarte,
   progressionCarte, progressionCoach, rangerEquipe, refusPlace, retirerCarte, texteRangement, trouverLutteur, type EtatEquipeMonde, type NiveauCarte,
 } from '../src/moteur';
@@ -222,6 +222,24 @@ test('partage : la carte qui lutte 100 %, les autres lutteurs de l’équipe et 
   assert.equal(d.monLutteur, 4);
   assert.equal(v.etat.xp[EPIQUE.id], undefined, 'une carte restée au Club ne gagne rien');
   assert.deepEqual(e.xp, {}, 'l’état de départ n’est pas modifié');
+});
+
+test('l’avis de recherche est un combat du monde comme les autres : niveaux du monde et même expérience', () => {
+  assert.deepEqual([...N.combats], ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis']);
+  for (const combat of N.combats) assert.ok(estCombatDuMonde(combat), combat);
+  for (const autre of ['carriere', 'classe', 'amis', 'tournoi', 'defiJour', '', null, undefined]) assert.equal(estCombatDuMonde(autre), false, String(autre));
+  // Pas de chiffre à lui : l'avis de recherche donne l'expérience de tout combat du monde (REGLES.monLutteur.experience).
+  assert.equal('experience' in REGLES.avisRecherche, false);
+  const v = partagerExperience(equipe(COACH, [COMMUNE.id, RARE.id]), true, COMMUNE.id, rareteDeBase);
+  assert.deepEqual([v.gains.map((g) => g.gain), v.monLutteur], [[M.experience.victoire, M.experience.victoire / 2, M.experience.victoire / 2], M.experience.victoire / 2]);
+  // Le lutteur de l'avis de recherche affronte la carte du monde du joueur : ses chiffres suivent son niveau.
+  const c = nouvelleCollection();
+  c.exemplaires[COMMUNE.id] = 1;
+  c.equipeMonde = { coach: null, lutteurs: [COMMUNE.id], xp: {} };
+  const niveau1 = defCombattantMonde(c, COMMUNE.id, undefined, false)!;
+  c.equipeMonde = { coach: null, lutteurs: [COMMUNE.id], xp: { [personneDe(COMMUNE.id)]: experiencePourAtteindre(10) } };
+  const niveau10 = defCombattantMonde(c, COMMUNE.id, undefined, false)!;
+  assert.ok(niveau10.force > niveau1.force, 'une carte de niveau 10 est plus forte qu’au niveau 1');
 });
 
 test('partage : quand Mon lutteur lutte, il reçoit tout et l’équipe la moitié', () => {

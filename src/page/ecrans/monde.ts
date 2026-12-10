@@ -32,6 +32,7 @@ import { ajouterEquipe } from '../mon-equipe';
 import { joindreObjets, ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { rangementAAnnoncer, rangementVu } from '../equipe-monde';
+import { fenetreEquipeMondeTapis } from './equipe-monde';
 import { aMonLutteur, annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
@@ -736,7 +737,8 @@ function agir(c: Choix, titre: string) {
       return rafraichirApresGain();
     }
     case 'tenues': return fenetreTenues();
-    case 'equipe': return fenetreEquipe();
+    case 'equipe': return fenetreEquipeMondeTapis(() => fenetreEquipe()); // le tapis « Mon équipe » : l'équipe DU MONDE (Corentin, 10/12/2026)
+    case 'equipeTournois': return fenetreEquipe(); // l'équipe des tournois (le tapis à cinq places), depuis l'équipe du monde
     case 'club': return c.arg === 'paliers' ? fenetreClub('paliers') : fenetreClub();
     case 'quetes': return fenetreQuetes();
     case 'pass': return c.arg === 'acheter' ? acheterPass() : fenetrePass();
@@ -1185,6 +1187,8 @@ function fenetreClasseur(o: PresentoirOuvert) {
 }
 
 // ---------- Le tapis de l'équipe (étape C, Corentin 10/12/2026) : « Mon équipe » sur le monde ----------
+// Depuis le 10/12/2026, le choix « Mon équipe » du monde ouvre l'équipe DU MONDE (ecrans/equipe-monde.ts) ; ce tapis,
+// l'équipe des tournois, s'ouvre par son bouton « Mon équipe des tournois ».
 // Le dessin est dans tapis-equipe.ts. Toucher un lutteur montre « Fiche » et « Changer » ; « Changer », une place vide
 // ou le coach vide ouvrent le présentoir du choix (presentoirs.ts, « equipe-choix »), dont la croix ramène ici.
 function fenetreEquipe(choisi: string | null = null, aideOuverte = false) {
@@ -1204,7 +1208,7 @@ function fenetreEquipe(choisi: string | null = null, aideOuverte = false) {
   boite.querySelectorAll<HTMLElement>('[data-me-aide]').forEach((b) => b.addEventListener('click', () => fenetreEquipe(choisi, !aideOuverte)));
   boite.querySelectorAll<HTMLElement>('[data-me-onglet]').forEach((b) => b.addEventListener('click', () => {
     const i = Number(b.dataset.meOnglet), err = changerEquipeActive(S.collection, i);
-    if (err) return ouvrirPetite({ nom: `Équipe ${i + 1}`, texte: `${err} Ton niveau de compte monte avec les médailles gagnées en combat.`, choix: [{ nom: 'Retour', action: 'equipe' }], modale: true });
+    if (err) return ouvrirPetite({ nom: `Équipe ${i + 1}`, texte: `${err} Ton niveau de compte monte avec les médailles gagnées en combat.`, choix: [{ nom: 'Retour', action: 'equipeTournois' }], modale: true });
     sauver(S.collection); jouer('pop'); fenetreEquipe();
   }));
   boite.querySelectorAll<HTMLElement>('[data-me-carte]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); fenetreEquipe(b.dataset.meCarte === choisi ? null : b.dataset.meCarte!); }));

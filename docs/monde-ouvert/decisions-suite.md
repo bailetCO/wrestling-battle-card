@@ -2056,3 +2056,37 @@ Détail des règles : cahier des charges, « Le lutteur dirigé par le jeu ».
 3. Les six phrases d'explication des styles : à valider ou à réécrire.
 4. « Le dernier gardien » : bien Levan (Île de Sable) ?
 
+
+
+
+## Avis de recherche avec niveaux et expérience ; le tapis ouvre l'équipe du monde (agent, 10/12/2026)
+
+Réponses 8 et 9 de Corentin aux 60 questions ouvertes.
+
+- **Avis de recherche** : son combat est un combat du monde comme les autres. Le joueur y lutte avec les niveaux du
+  monde (Mon lutteur à son niveau avec « Le galon », ou un Lutteur de l'équipe du monde à son niveau de carte ; bonus
+  d'équipe du monde et du Coach) et le combat donne l'expérience, partagée comme ailleurs (celui qui lutte 100 %, les
+  autres Lutteurs, le Coach et Mon lutteur au bord du tapis 50 %). **Aucun chiffre nouveau** : l'expérience d'un combat
+  du monde est la même pour tous (+20 victoire, +8 défaite, `REGLES.monLutteur.experience`), il n'y avait donc pas de
+  chiffre manquant. La liste des combats du monde est maintenant dans `REGLES.cartesNiveaux.combats`
+  (`estCombatDuMonde`, `src/moteur/cartes-niveaux.ts`) ; l'adversaire, ses pièces (60), sa carte : inchangés.
+- **Tapis « Mon équipe »** : « Voir mon équipe » (tapis de la Maison du club) et « Mon équipe » (Eric, au Vestiaire)
+  ouvrent l'écran de l'équipe du monde (`fenetreEquipeMondeTapis`, `src/page/ecrans/equipe-monde.ts`) : Mon lutteur, le
+  Coach ou Darius, les Lutteurs, leurs niveaux, « Comment ça marche ? ». Même présentation que le sac à dos.
+- **Choix prudent de l'agent, à confirmer** : l'équipe des tournois (le tapis à cinq places choisi sur maquette, ses
+  onglets 1 à 5, la fiche « carte équipée ») n'est pas retirée du monde ; elle s'ouvre par le bouton « Mon équipe des
+  tournois », en bas de l'écran de l'équipe du monde. Sans ce bouton, elle n'était plus réglable depuis le monde.
+- **Petite correction en passant** (`choisir`, `src/page/ecrans/combat.ts`) : un appui sur une action pendant que la
+  dernière action est rejouée, après la fin du combat, déclenchait une erreur sans effet visible (« Le combat est
+  terminé », levée par le lutteur dirigé par le jeu). Cet appui est maintenant sans effet. Trouvé par le robot, qui
+  appuie plus vite qu'un joueur ; non vérifié : qu'un joueur puisse la déclencher à la main.
+- **Robot** : `AVIS=1` (nouveau) : le tapis ouvre l'équipe du monde, puis l'équipe des tournois par son bouton ; le
+  combat de l'avis de recherche est joué (galon de Mon lutteur, bloc « Expérience de l'équipe », expérience notée dans
+  la sauvegarde, pièces). Le parcours des lieux (`LIEU=club`, `LIEU=vestiaire`) attend l'équipe du monde derrière
+  « Mon équipe », puis le tapis des tournois. Scènes d'essai : `equipe-monde-tapis`, `avis-recherche`.
+- **Vu en passant, pas touché** : `MALIK=1 COMBATS=1` note un défaut quand le combat est gagné (« pas 25 pièces de
+  plus », 5000 → 5035 : 10 pièces viennent d'ailleurs) ; ce contrôle du robot est trop strict.
+  `LIEU=club` et `LIEU=vestiaire` notent « la carte de la fiche est absente ou recouvre ses emplacements » (fiche
+  ouverte depuis le tapis des tournois) : déjà là avant ce travail (vérifié sur `3f99742f`), la fiche a l'air juste à l'œil.
+- **Pas fait** : « Passer (victoire) » de l'aperçu ne donne pas d'expérience (comme pour les autres combats du
+  monde) ; l'écran de l'équipe du monde n'a pas de dessin de tapis à lui (il reprend celui du sac).

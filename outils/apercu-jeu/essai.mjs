@@ -21,6 +21,7 @@
 //   EDITION=1 node outils/apercu-jeu/essai.mjs         le stand « édition limitée » Nemea (un achat) : 1 min
 //   LUTTEURS=1 node outils/apercu-jeu/essai.mjs        l'Île des Lutteurs (les cinq fantômes, un combat joué) : 3 à 6 min
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
+//   AVIS=1 node outils/apercu-jeu/essai.mjs            l'avis de recherche (un combat joué : niveaux du monde, expérience de l'équipe) et le tapis « Mon équipe » qui ouvre l'équipe du monde : 1 à 3 min
 //   MONTRE=1 node outils/apercu-jeu/essai.mjs          la montre connectée (scène d'arrivée, remise, message reçu, écran de la montre, « Y aller », scène passée, joueur déjà avancé) : 1 min
 //   YALOUZ=1 node outils/apercu-jeu/essai.mjs          le stand Yalouz chez le forain de la Boutique (un achat) : 1 min
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
@@ -602,9 +603,22 @@ async function essayerLieu(lieu) {
         vus.choix++; vus.club = (vus.club ?? 0) + 1;
         continue;
       }
-      if (action === 'equipe') { // le tapis de l'équipe (étape C) : « Mon équipe » sur le monde
+      if (action === 'equipe') { // « Mon équipe » sur le monde : l'équipe DU MONDE (10/12/2026), puis l'équipe des tournois (le tapis, étape C) par son bouton
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
-        verifier(await p.$('.me-tapis'), `${ou} → ${boutons[i]} : le tapis de l'équipe ne s'ouvre pas`);
+        verifier(await p.$('[data-ecran-equipe-monde]') && !(await p.$('.me-tapis')), `${ou} → ${boutons[i]} : l'équipe du monde ne s'ouvre pas (ou le tapis des tournois s'ouvre à sa place)`);
+        const placesMonde = await p.$$eval('[data-ecran-equipe-monde] [data-em-place]', (l) => l.map((b) => b.dataset.emPlace));
+        verifier(placesMonde[0] === 'coach' && placesMonde.length >= 2, `${ou} → ${boutons[i]} : l'équipe du monde n'a pas sa place de Coach puis ses Lutteurs (${placesMonde.join(' | ')})`);
+        verifier(await p.evaluate(() => { const f = document.querySelector('[data-ecran-equipe-monde] .fenetre')?.getBoundingClientRect(); return !!f && f.left >= -1 && f.right <= innerWidth + 1 && f.top >= -1 && f.bottom <= innerHeight + 1; }), `${ou} → ${boutons[i]} : l'équipe du monde déborde de l'écran`);
+        await photo(`${lieu.id}-${o.id}-equipe-monde`);
+        const equipesAvant = await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return JSON.stringify([c.equipe ?? null, c.equipeMonde ?? null]); });
+        await p.tap('[data-ecran-equipe-monde] [data-em-place="coach"]'); await pause(600);
+        verifier(await p.$('[data-fenetre-equipe-monde]'), `${ou} → ${boutons[i]} : toucher la place de Coach n'ouvre pas le choix`);
+        await p.tap('[data-em-retour]'); await pause(500);
+        verifier(await p.$('[data-ecran-equipe-monde]'), `${ou} → ${boutons[i]} : « Retour » ne ramène pas à l'équipe du monde`);
+        verifier((await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return JSON.stringify([c.equipe ?? null, c.equipeMonde ?? null]); })) === equipesAvant, `${ou} → ${boutons[i]} : une équipe a changé sans choix`);
+        await p.evaluate(() => document.querySelector('[data-ecran-equipe-monde] [data-em-tournois]')?.scrollIntoView({ block: 'center' })); await pause(200);
+        await p.tap('[data-ecran-equipe-monde] [data-em-tournois]'); await pause(900);
+        verifier(await p.$('.me-tapis') && !(await p.$('[data-ecran-equipe-monde]')), `${ou} → ${boutons[i]} : « Mon équipe des tournois » n'ouvre pas le tapis de l'équipe`);
         verifier(!(await fenetreOuverte()), `${ou} → ${boutons[i]} : l'ancienne page s'ouvre encore`);
         const tient = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
         verifier(await tient(), `${ou} → ${boutons[i]} : le tapis déborde de l'écran`);
@@ -639,7 +653,7 @@ async function essayerLieu(lieu) {
         verifier(!(await p.$('.monde-presentoir')) && await p.evaluate(() => location.hash === '#monde'), `${ou} → ${boutons[i]} : la croix ne ramène pas au monde`);
         verifier(apresE && avant && apresE.lieu === avant.lieu && Math.abs(apresE.x - avant.x) < 0.01 && Math.abs(apresE.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
         await va(loin); await va(o.porte); await pause(300);
-        vus.choix++; vus.tapis = (vus.tapis ?? 0) + 1;
+        vus.choix++; vus.tapis = (vus.tapis ?? 0) + 1; vus.equipeMonde = (vus.equipeMonde ?? 0) + 1;
         continue;
       }
       if (action === 'bunkerRecompense') continue; // les récompenses de Coco, une seule fois : règles testées dans tests/corentin
@@ -2694,6 +2708,75 @@ if (process.env.MONTRE) {
   await bilan();
 }
 
+// AVIS=1 : l'avis de recherche est un combat du monde comme les autres (Corentin, 10/12/2026) : il se joue avec les
+// niveaux du monde (Mon lutteur porte « Le galon ») et donne l'expérience (celui qui lutte : tout ; l'équipe : la moitié).
+// Avant : le tapis « Mon équipe » de la Maison du club ouvre l'équipe du monde, d'où l'on atteint l'équipe des tournois.
+if (process.env.AVIS) {
+  const lire = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  await allerScene('equipe-monde-tapis');
+  await ecarterMystere('avis, tapis'); await passerCartes();
+  const tapis = lieux.find((l) => l.id === 'club').objets.find((x) => x.id === 'club-tapis');
+  await va({ x: 0, z: 3 }); await va(tapis.porte); await pause(600);
+  verifier(await p.$('.monde-carte .mc-choix button[data-action="equipe"]'), 'Tapis : pas de choix « Voir mon équipe »');
+  await cliche('tapis-fenetre');
+  await p.tap('.monde-carte .mc-choix button[data-action="equipe"]'); await pause(900);
+  verifier(await p.$('[data-ecran-equipe-monde]') && !(await p.$('.me-tapis')), 'Tapis : il n\'ouvre pas l\'équipe du monde');
+  verifier(/Sensei Tony/.test((await p.textContent('[data-ecran-equipe-monde] .em-coach-texte', { timeout: 1500 }).catch(() => '')) ?? ''), 'Tapis : le Coach du monde n\'est pas affiché');
+  verifier((await p.$$('[data-ecran-equipe-monde] .em-niv')).length >= 2, 'Tapis : les niveaux des cartes ne sont pas affichés');
+  await cliche('tapis-equipe-du-monde');
+  await p.evaluate(() => document.querySelector('[data-ecran-equipe-monde] .fenetre')?.scrollTo(0, 99999)); await pause(300);
+  await cliche('tapis-equipe-du-monde-bas');
+  await p.tap('[data-ecran-equipe-monde] [data-em-tournois]'); await pause(900);
+  verifier(await p.$('.me-tapis'), 'Tapis : « Mon équipe des tournois » n\'ouvre pas l\'équipe des tournois');
+  await cliche('tapis-equipe-des-tournois');
+  await p.tap('.me-tapis [data-mp-fermer]'); await pause(500);
+  verifier(!(await p.$('.monde-presentoir')) && !(await p.$('[data-ecran-equipe-monde]')), 'Tapis : la croix de l\'équipe des tournois ne ramène pas au monde');
+
+  await allerScene('avis-recherche');
+  await ecarterMystere('avis'); await passerCartes();
+  const recherche = ile.objets.find((x) => x.id === 'avis-ile');
+  await va(recherche.porte); await pause(700);
+  const bouton = () => p.$('.monde-carte .mc-choix button[data-action="avis"]');
+  verifier(await bouton(), 'Avis : le lutteur recherché ne propose pas le combat');
+  await controle('Avis, défi'); await cliche('avis-fenetre');
+  const avant = await lire();
+  await (await bouton())?.tap(); await pause(2500);
+  await p.waitForSelector('[data-quitter]', { timeout: 60000 }).catch(() => note('Avis : le combat ne démarre pas'));
+  const galon = await p.waitForSelector('#app [data-galon]', { timeout: 20000 }).then(() => true, () => false); // après l'écran de chargement
+  verifier(galon, 'Avis : Mon lutteur ne porte pas « Le galon » (le combat ne se joue pas avec les niveaux du monde)');
+  await cliche('avis-combat');
+  let fin = null;
+  for (let i = 0; i < 800 && !fin; i++) {
+    fin = await p.evaluate(() => {
+      if (!document.querySelector('[data-quitter]') && (document.querySelector('[data-em-gains]') || /Avis de recherche classé/.test(document.querySelector('#app')?.textContent ?? ''))) return 'fini';
+      const vis = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled);
+      // Le panneau « PAUSE » de fin de période d'abord : un joueur ne peut pas toucher les actions cachées dessous.
+      const b = vis.find((x) => x.matches('[data-reprendre-pause]')) ?? vis.find((x) => x.matches('.choix-spe-boite [data-non]')) ?? vis.find((x) => x.matches('.choix-spe-boite [data-oui]')) ?? vis.find((x) => x.matches('[data-valider-seq]')) ?? vis.find((x) => x.matches('.action.lutte')) ?? vis.find((x) => x.matches('.action'))
+        ?? vis.find((x) => /continuer|suite|passer|ok|fermer|valider|jouer/i.test(x.textContent) && !x.matches('[data-quitter]'));
+      if (b) b.click();
+      return null;
+    });
+    await pause(350);
+  }
+  await pause(1500);
+  verifier(fin, 'Avis : le combat ne se termine pas (le robot n\'a pas su le jouer)');
+  const apres = await lire(), gagne = apres.avis?.battu === true;
+  const bloc = (await p.textContent('[data-em-gains]', { timeout: 1500 }).catch(() => '')) ?? '';
+  verifier(/Expérience de l’équipe/.test(bloc), 'Avis : la fin du combat ne montre pas « Expérience de l’équipe »');
+  await cliche('avis-fin-haut');
+  await p.evaluate(() => document.querySelector('[data-em-gains]')?.scrollIntoView({ block: 'center' })); await pause(400);
+  await cliche('avis-fin-experience');
+  const attendu = gagne ? 20 : 8, gainLutteur = (apres.monLutteur?.xp ?? 0) - (avant.monLutteur?.xp ?? 0);
+  // Une quête du jour finie par ce combat ajoute 50 d'expérience à Mon lutteur (et ses pièces) : on l'accepte en plus.
+  verifier(gainLutteur === attendu || gainLutteur === attendu + 50, `Avis : Mon lutteur a lutté et ne reçoit pas +${attendu} d'expérience (${gainLutteur})`);
+  verifier(new RegExp(`Ton lutteur : \\+${attendu} d’expérience`).test((await p.textContent('#app').catch(() => '')) ?? ''), `Avis : la fin du combat ne dit pas « Ton lutteur : +${attendu} d’expérience »`);
+  const gains = Object.keys(apres.equipeMonde?.xp ?? {}).map((k) => (apres.equipeMonde.xp[k] ?? 0) - (avant.equipeMonde?.xp?.[k] ?? 0));
+  verifier(gains.length >= 2 && gains.every((g) => g === attendu / 2 || g === 0) && gains.some((g) => g === attendu / 2), `Avis : l'équipe du monde ne reçoit pas la moitié (+${attendu / 2}) : ${gains.join(' | ')}`);
+  // Les pièces : 60 pour une victoire ; d'autres pièces peuvent s'ajouter (médailles, quêtes), jamais les 60 après une défaite.
+  verifier(apres.avis?.joue && (gagne ? apres.dollars >= avant.dollars + 60 : apres.dollars < avant.dollars + 60), `Avis : le combat du jour ou ses pièces ne sont pas notés (${JSON.stringify(apres.avis)}, pièces ${avant.dollars} → ${apres.dollars})`);
+  console.log(`Avis : combat ${gagne ? 'gagné' : 'perdu'} ; Mon lutteur +${gainLutteur} ; équipe du monde ${gains.map((g) => `+${g}`).join(' ')} ; pièces ${avant.dollars} → ${apres.dollars} ; galon : ${galon}`);
+  await bilan();
+}
 if (process.env.MALIK) {
   const club = ile.objets.find((x) => x.interieur === 'club');
   const salle = lieux.find((l) => l.id === 'club');

@@ -50,7 +50,7 @@ import { finRival } from '../../moteur/rival';
 import { finCoureur } from '../../moteur/coureur';
 import { finToto } from '../../moteur/toto';
 import { LIEUX } from '../../monde/lieux';
-import { CARTES_SPECIALES, debloquerTenues, carteMystereIle, estWeekend, fantomesDeLaSemaine, finGardien, finIle, finMalik, gardienDe, lundiDe, rattrapagesRestants, restantsMalik } from '../../moteur';
+import { CARTES_SPECIALES, estCombatDuMonde, debloquerTenues, carteMystereIle, estWeekend, fantomesDeLaSemaine, finGardien, finIle, finMalik, gardienDe, lundiDe, rattrapagesRestants, restantsMalik } from '../../moteur';
 import { boosterNoel } from '../noel';
 import { icone } from './icones';
 import { ordreRevelation, progresDechirure, sachetDechire } from '../ouverture-booster';
@@ -639,7 +639,9 @@ export function ecranFin() {
     }
     // Mon lutteur (monde ouvert, 10/12/2026) : un combat du monde qu'il a lutté lui-même lui donne de l'expérience,
     // gagné ou perdu ; un pont libéré compte comme une île finie. La fenêtre du monde le redit au retour.
-    if (S.malik || S.gardien || S.rivalMonde || S.coureur || S.toto || S.fantomeIle !== null) {
+    // L'avis de recherche aussi (Corentin, 10/12/2026). La liste des combats du monde : REGLES.cartesNiveaux.combats.
+    const combatMonde = S.malik ? 'malik' : S.gardien ? 'gardien' : S.rivalMonde ? 'rivalMonde' : S.coureur ? 'coureur' : S.toto ? 'toto' : S.fantomeIle !== null ? 'ileLutteurs' : S.avis ? 'avis' : null;
+    if (estCombatDuMonde(combatMonde)) {
       // Cartes à niveaux (10/12/2026) : l'expérience est partagée dans l'équipe du monde (src/page/equipe-monde.ts).
       // Mon lutteur : sa phrase, comme avant ; l'équipe : un bloc sous le résultat (`blocGainsMonde`).
       gainsMonde = finCombatEquipeMonde(S.collection, lutteurAvant, gagne, idHumain);

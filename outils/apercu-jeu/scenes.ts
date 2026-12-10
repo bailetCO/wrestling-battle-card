@@ -4,7 +4,7 @@
 // - Une adresse par scène : « #scene=<id> » (le robot d'essai et la liste ci-dessous s'en servent).
 // - La liste : « #scenes », ou Menus → « Scènes d'essai ».
 // Ajouter une scène : une ligne dans SCENES (un lieu, l'élément devant lequel arriver, et le réglage de la partie).
-import { REGLES, aventureOuverte, commentateurVide, embarquer, estCarteCoach, experiencePourAtteindre, personneDe, fantomeDuJour, gardiensDuPont, ileVide, lundiDe } from '../../src/moteur';
+import { REGLES, carteAvis, semaineDe, aventureOuverte, commentateurVide, embarquer, estCarteCoach, experiencePourAtteindre, personneDe, fantomeDuJour, gardiensDuPont, ileVide, lundiDe } from '../../src/moteur';
 import { ID_PERSONNAGE, actionsAuto, communesIllustrees, etatPersonnage } from '../../src/page/personnage';
 import { habillageClassique, serieDe } from '../../src/page/series';
 import { jourDe } from '../../src/page/club';
@@ -67,6 +67,10 @@ export const SCENES: Scene[] = [
     regler: (c) => { monLutteur(c, 12, 140, [8, 6, 6], 12, true); delete c.equipeMonde; } },
   { id: 'equipe-monde-gardien', nom: 'Équipe du monde · devant Tengiz', detail: 'Choisis un Lutteur de l’équipe : à la fin du combat, l’expérience de chacun s’affiche.', lieu: 'pont-montagne', objet: 'fantome-tengiz',
     regler: (c) => { equipeDuMonde(c, true); fermer(c, 'pont-montagne'); } },
+  { id: 'equipe-monde-tapis', nom: 'Équipe du monde · le tapis « Mon équipe »', detail: 'Maison du club, devant le tapis : « Voir mon équipe » ouvre l’équipe du monde.', lieu: 'club', objet: 'club-tapis',
+    regler: (c) => equipeDuMonde(c, true) },
+  { id: 'avis-recherche', nom: 'Avis de recherche · devant le lutteur recherché', detail: 'Il se cache sur l’Île principale : le combat se joue avec les niveaux du monde et donne l’expérience.', lieu: 'ile', objet: 'avis-ile',
+    regler: (c) => { equipeDuMonde(c, true); const semaine = semaineDe(jourDe()); c.avis = { semaine, carte: carteAvis(semaine), ile: 'ile', informateurs: [], indices: [], trouve: true, joue: '', battu: false }; } },
   { id: 'mon-lutteur', nom: 'Mon lutteur · niveau 12, 2 points à placer', detail: 'Ouvre le Sac : le bloc Mon lutteur, la pastille de skin, la fenêtre des points.',
     regler: (c) => monLutteur(c, 12, 140, [8, 6, 6], 12, false) },
   { id: 'mon-lutteur-niveau', nom: 'Mon lutteur · niveau 13 à annoncer', detail: 'En arrivant : la fenêtre « Niveau 13 ! » et ses 2 points à placer.',
