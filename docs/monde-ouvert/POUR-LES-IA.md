@@ -57,6 +57,12 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   contre quatre objets de lutteur de niveau III.
   Chaque objet rare a une **catégorie**, l'activité qui le donne (Exploration, Combats, Quêtes des personnages,
   Événements) : le Sac les range par catégorie et dit où en trouver ; Ludo donne un tuyau (`src/moteur/objets-rares.ts`).
+- **Hall d'accueil** (l'aéroport WBC, adresse `#hall`) : le point d'accueil du jeu, une scène à toucher (pas de 3D).
+  Six guichets, un par aventure ; un seul est ouvert, SBH Adventure (ce monde ouvert). Le joueur y glisse sa carte
+  d'embarquement et arrive sur l'Île principale à côté d'un petit avion (une piste courte au bord de l'eau, d'où l'on
+  peut retourner au hall). Le hall montre aussi les annonces officielles et les mises à jour, et remet un **passeport
+  de coach** (un tampon par aventure, visible dans le Sac). Nouvelle partie : on commence au hall ; ensuite on reprend
+  là où on était.
 
 ## 5. Le code : où regarder
 
@@ -70,6 +76,7 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 | Les présentoirs (contenu de chaque section) | `src/page/ecrans/presentoirs.ts` |
 | Écrans dessinés | `tapis-equipe.ts`, `fiche-monde.ts`, `club-monde.ts`, `quetes-monde.ts`, `pass-monde.ts` (dans `src/page/ecrans/`) |
 | Styles | `src/page/style.css` (préfixes `monde-`, `mp-` présentoir, `cm-` club, `qm-` quêtes, `pa-` pass, `fi-` fiche) |
+| Hall d'accueil (aéroport WBC) | `src/moteur/hall.ts` (règles), `src/page/ecrans/hall.ts`, `hall-pictos.ts`, `sac-passeport.ts`, `src/page/hall.css`, `src/monde/piste.ts` |
 | Aperçu d'essai et robot | `outils/apercu-jeu/` (`construire.mjs`, `scenes.ts`, `essai.mjs`, `garde-reseau.ts`) |
 | Tests | `tests/*.test.ts` (`npm run test:monde` : ceux du monde ouvert ; `npm test` : tous) |
 
