@@ -25,7 +25,7 @@ import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
 import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, EMPLACEMENT_DE, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
+  lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lirePonts, type EtatPonts, lireMonLutteur, ilesFinies, type EtatMonLutteur, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
 } from '../moteur';
 
 export interface Collection {
@@ -95,6 +95,7 @@ export interface Collection {
   mamanCoco?: EtatMaman; // la quête du jour de la Maman de Coco (src/moteur/maman-coco.ts)
   coureur?: EtatCoureur; // le personnage d'événement qui court d'île en île (src/moteur/coureur.ts) : son événement, les îles où il est battu
   corentin?: EtatCorentin; // la maison de Corentin et le bunker caché (src/moteur/corentin.ts) : anecdotes entendues, récompenses du bunker reçues
+  monLutteur?: EtatMonLutteur; // « Mon lutteur » dans le monde ouvert (src/moteur/mon-lutteur.ts) : expérience, points placés, dernier niveau annoncé
   rivalMonde?: EtatRival; // le Rival du monde ouvert (src/moteur/rival.ts) : nouveautés connues, où il attend, battu ou non
   commentateur?: EtatCommentateur; // le commentateur du monde ouvert (src/moteur/commentateur.ts) : première discussion, avis, partage du jour
   derniereVictoire?: DerniereVictoire; // la dernière victoire contre l'ordinateur (moment fort à partager chez le commentateur)
@@ -976,6 +977,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (b.tenues) c.tenues = lireTenues(b.tenues);
   if (lireDerniereVictoire(b.derniereVictoire)) c.derniereVictoire = lireDerniereVictoire(b.derniereVictoire)!;
   if (b.ponts) c.ponts = lirePonts(b.ponts);
+  if (b.monLutteur) c.monLutteur = lireMonLutteur(b.monLutteur, ilesFinies(c.ponts)); // après les ponts : l'expérience des îles en dépend
   if (b.position) c.position = lirePosition(b.position);
   if (b.routeNations) c.routeNations = lireRouteNations(b.routeNations);
   if (b.mercato) c.mercato = lireMercato(b.mercato);

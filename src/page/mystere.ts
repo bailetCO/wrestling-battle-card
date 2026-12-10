@@ -7,6 +7,7 @@ import {
 } from '../moteur';
 import { gradeDe, nbEtoiles, nbExemplaires, ouvrirBooster, type Booster, type Collection } from './collection';
 import { carteDarius, histoireFinie, legendaireOfferte } from './histoire';
+import { gagnerXp } from './mon-lutteur';
 
 export const mystereDe = (c: Collection): EtatMystere => (c.mystere ??= mystereVide());
 
@@ -90,6 +91,7 @@ function carteMystere(c: Collection, q: QueteMystere, hasard: Hasard): Booster {
 export function recevoirRecompenseMystere(c: Collection, hasard: Hasard, element: string): { quete: QueteMystere; boosters: Booster[] } | null {
   const q = terminerQuete(mystereDe(c), element);
   if (!q) return null;
+  gagnerXp(c, 'quetePersonnage'); // Mon lutteur (monde ouvert) : la quête d'un personnage lui donne de l'expérience
   return { quete: q, boosters: [ouvrirBooster(c, hasard, REGLES.mystere.boosterQuete), carteMystere(c, q, hasard)] };
 }
 
