@@ -1152,11 +1152,11 @@ export const REGLES = {
   },
   // Toto, le meilleur ami de Coco (Corentin, 10/12/2026 ; règles : src/moteur/toto.ts). Chaque semaine il se cache sur
   // une des `iles` (ouverte au joueur, à tour de rôle) avec une affaire empruntée à Coco : un objet de lutteur Nemea
-  // de niveau `objetNiveau`, pris dans `objets` à tour de rôle (les chaussures d'abord). `cachettes` par île : on le
+  // de niveau `objetNiveau` (`objetNiveauRare` une semaine sur `rareToutesLes`), pris dans `objets` à tour de rôle (les chaussures d'abord). `cachettes` par île : on le
   // trouve autant de fois ; la dernière fois il défie (`duel` : carte modèle, niveau de jeu, grade). Battu : l'objet
   // est gagné. Vainqueur : `pieces` de consolation. `{affaire}` dans les textes : le nom de l'affaire de la semaine.
   toto: {
-    nom: 'Toto', pieces: 30, cachettes: 3, objetNiveau: 3,
+    nom: 'Toto', pieces: 30, cachettes: 3, objetNiveau: 2, objetNiveauRare: 3, rareToutesLes: 4,
     iles: ['ile', 'montagne', 'competition', 'sociale', 'sable'] as readonly string[],
     objets: ['chaussures', 'corde', 'casque', 'ecouteurs', 'serviette', 'poids'] as const,
     noms: {

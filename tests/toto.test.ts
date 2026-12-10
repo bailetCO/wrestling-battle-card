@@ -5,7 +5,7 @@ import { REGLES } from '../src/moteur/config';
 import { LIEUX } from '../src/monde/lieux';
 import { lireObjet } from '../src/moteur';
 import { bordDe, collisionner, decorDuLieu } from '../src/moteur/monde';
-import { finToto, fuiteToto, idToto, ileToto, lireToto, majToto, nomAffaireToto, objetToto, persosToto, texteToto, totoACacher, totoDefie, totoPresent } from '../src/moteur/toto';
+import { finToto, fuiteToto, idToto, ileToto, lireToto, majToto, nomAffaireToto, niveauObjetToto, objetToto, persosToto, texteToto, totoACacher, totoDefie, totoPresent } from '../src/moteur/toto';
 
 // Petites vérifications lisibles, au-dessus de node:assert.
 const expect = (v: any, message?: string) => ({
@@ -60,14 +60,17 @@ test('Toto : il battu, laisse l’affaire de Coco ; vainqueur, donne un lot de c
   for (const r of [gagne, perdu]) { assert.equal(r.etat!.fini, true); assert.equal(totoPresent(r.etat), null); assert.equal(finToto(r.etat, true).objet, null); }
   assert.equal(finToto(majToto(undefined, '2026-12-09', tout), true).objet, null); // pas de duel avant la troisième rencontre
 });
-test('Toto : il emprunte une affaire différente chaque semaine, toujours du même niveau', () => {
+test('Toto : il emprunte une affaire différente chaque semaine, de niveau II, et de niveau III une semaine sur quatre', () => {
   const objets = lundis.map(objetToto);
   objets.forEach((o, k) => {
-    expect(lireObjet(o)).toMatchObject({ niveau: T.objetNiveau, marque: 'nemea' });
+    expect(lireObjet(o)).toMatchObject({ niveau: niveauObjetToto(lundis[k]), marque: 'nemea' });
     if (k) assert.notEqual(o, objets[k - 1]);
     expect(nomAffaireToto(lundis[k])).toContain('Coco');
   });
-  assert.equal(new Set(objets).size, T.objets.length);
+  assert.equal(new Set(objets.map((o) => o.split('-')[1])).size, T.objets.length);
+  const niveaux = lundis.map(niveauObjetToto);
+  assert.equal(niveaux.filter((n) => n === T.objetNiveauRare).length, lundis.length / T.rareToutesLes);
+  assert.equal(niveaux.filter((n) => n === T.objetNiveau).length, lundis.length - lundis.length / T.rareToutesLes);
   assert.equal(T.objets[0], 'chaussures');
 });
 test('Toto : il a trois cachettes par île, sur la terre ferme et loin les unes des autres', () => {
