@@ -307,3 +307,23 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - **Choix de Claude, à confirmer** : le contenu de la chambre, les dix habitants et leurs phrases.
 - **Reste** : le Kit communication WBC (à l'ouverture du guichet USA aux joueurs).
 
+
+## Essai de style « Tokyo » (Corentin, 10/12/2026, branche `claude/monde-ouvert-usa-map-3xvjmq`) — carte USA en pause
+- **Demande** : juger jusqu'où monter en qualité visuelle (esprit dessin animé peint, belle eau, ombres douces, ciel soigné,
+  lumière chaude ; on s'inspire d'un niveau de qualité, on ne copie rien), sur un petit quartier fidèle au vrai Tokyo, et
+  essayer le format paysage. Sans quêtes ni bâtiments utiles. À part : rien ne change dans l'archipel ni à New York.
+- **Réponses (QCM)** : Asakusa ; décors 3D à faire générer : porte et temple, boutiques, mobilier de rue, arbres ; comparaison :
+  le même quartier dans les deux styles, avec un bouton.
+- **Fait** : page à part `outils/essai-tokyo/` (plan `quartier.ts` + 7 tests `tests/essai-tokyo.test.ts`, formes `formes.ts`,
+  rendu `monde.ts`, page `main.ts`/`index.html`, construction `node outils/essai-tokyo/construire.mjs` → un seul fichier de
+  767 Ko). Bouton STYLE, panneau ESSAI (couches une à une : décors, sols, eau, ciel, ombres, pétales ; caméra du jeu ou basse ;
+  finesse ; « Mesurer la fluidité »), format paysage. Lot de 18 prompts 3D `outils/pieces-a-joindre/lots/3d-tokyo-essai.json`
+  (plafond 4,4 Mo au total) ; un modèle reçu déposé dans `outils/essai-tokyo/modeles/tokyo-<nom>.glb` remplace seul la forme
+  provisoire. Photos : `docs/monde-ouvert/photos/essai-tokyo/`.
+- **Mesures (ordinateur sans carte graphique, donc seulement relatives)** : nouveau style sans ombres ≈ même coût que le style
+  actuel ; les ombres douces multiplient le temps par image par 2,5 environ ; eau, ciel, sols peints et pétales coûtent peu.
+  La vraie fluidité se mesure sur l'iPhone avec le bouton de la page.
+- **Constat** : la caméra du jeu (haute, plongeante) ne montre jamais le ciel en portrait ; une caméra plus basse change plus
+  l'image que tout le reste. Décision à prendre par Corentin.
+- **Pour retirer l'essai** : supprimer `outils/essai-tokyo/`, `tests/essai-tokyo.test.ts`, le lot `3d-tokyo-essai.json` (et sa
+  ligne dans `lots/LISEZ-MOI.md`), `docs/monde-ouvert/photos/essai-tokyo/`. Rien d'autre n'en dépend.
