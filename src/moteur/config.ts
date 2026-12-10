@@ -353,9 +353,16 @@ export const REGLES = {
   esquive: { chanceInitiative: 1 / 2 }, // l'Esquive ne fait pas récupérer, mais peut donner l'initiative
   // Prendre le dos (Corentin, 10/12/2026) : dans les combats du MONDE OUVERT seulement (`actif` : la règle y est en
   // service ; ailleurs elle n'existe pas). Quand une attaque aux jambes (`attaques`) est esquivée, celui qui a esquivé
-  // a `dureeMs` millisecondes pour prendre le dos (un bouton éphémère) : `points` points. `chanceOrdi` : la chance que
-  // l'adversaire dirigé par l'ordinateur prenne le dos quand c'est lui qui esquive (0 : jamais, choix prudent).
-  priseDeDos: { actif: true, points: 2, dureeMs: 1500, attaques: ['simple_jambe', 'double_jambe', 'grande_projection'] as IdAction[], chanceOrdi: 0 },
+  // a `dureeMs` millisecondes pour prendre le dos (un bouton éphémère) : `points` points.
+  // `condition` (réponse de Corentin, 10/12/2026) : « vision » : seulement si cette esquive lui a donné la Vision de
+  // jeu (le tirage 1 fois sur 2 de `esquive.chanceInitiative`, sans second tirage) ; « toujours » : à chaque fois.
+  // `chanceOrdi` : la chance que l'adversaire dirigé par l'ordinateur prenne le dos quand c'est lui qui a l'occasion,
+  // selon son niveau (facile : jamais).
+  priseDeDos: {
+    actif: true, points: 2, dureeMs: 1500, attaques: ['simple_jambe', 'double_jambe', 'grande_projection'] as IdAction[],
+    condition: 'vision' as 'vision' | 'toujours',
+    chanceOrdi: { facile: 0, normal: 1 / 3, fort: 2 / 3 } as Record<'facile' | 'normal' | 'fort', number>,
+  },
   relance: { pointsSurDefense: 2, partRenvoyee: 1 / 2, pointsSpecialeSansRenvoi: 3 }, // la Relance marque face à une défense, renvoie moitié face à une attaque
   sprawlSurDoubleJambe: 2, // points en plus quand le Sprawl stoppe une Double jambe
   brasTire: { reductionCout: 2 }, // Bras tiré réussi : l'attaque du tour suivant coûte 2 de moins

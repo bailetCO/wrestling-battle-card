@@ -1457,3 +1457,34 @@ Trois réponses de Corentin au QCM du rapport précédent.
 - **Vu à l'écran** (aperçu local, 390 × 844, réseau bloqué, combat contre le Rival avec une carte qui a l'Esquive) :
   le bouton apparaît, disparaît seul après le délai sans rien changer au score ; touché, le score passe de 0 à 2 et le
   récit ajoute « marque 2 points · il passe dans le dos après son esquive ».
+
+## Prendre le dos : les réponses de Corentin au QCM (10/12/2026)
+
+- **« Si Bleu bien positionné »** : le bouton n'apparaît que si l'esquive a donné la **Vision de jeu** à celui qui
+  esquive. C'est le tirage 1 fois sur 2 qui existait déjà : il n'y a pas de second tirage. Réglage
+  `REGLES.priseDeDos.condition` (« vision » ; « toujours » rend l'ancien comportement). La condition vaut aussi pour
+  l'ordinateur.
+- **L'ordinateur qui esquive** prend le dos selon son niveau : facile jamais, normal 1 fois sur 3, fort 2 fois sur 3
+  (`REGLES.priseDeDos.chanceOrdi`, par la fonction unique du hasard ; aucun tirage au niveau facile ni sans occasion).
+  Le joueur le voit : ligne du récit, +2 au score adverse, image du passage arrière en bleu. La prise de dos de
+  l'ordinateur est notée dans le rapport du combat : il se rejoue à l'identique (testé sur 400 combats par niveau).
+- **Durée** : 1,5 s, inchangée.
+- **Écart de 10 points** : si les 2 points font 10 d'écart, la période s'arrête **tout de suite** (joueur comme
+  ordinateur). La règle de fin de période par écart n'est pas recopiée : elle est sortie dans une seule fonction
+  (`finParEcart`, `src/moteur/combat.ts`) qui sert à la fin de chaque tour (combat classique et combat rapide) et à
+  la prise de dos ; les autres combats se déroulent exactement comme avant (mêmes lignes de récit). À l'écran, la
+  pause de fin de période habituelle s'affiche après l'appui.
+- **Correction d'un constat du rapport précédent** : Malik a bien une Double jambe, mais seulement quand sa carte
+  est Légendaire ou Champion du Monde (affrontements 4 et 5 du jour). Aux affrontements 1 à 3 (carte Épique : German
+  suplex, Défense, Matraquage, Contre), il n'a aucune attaque aux jambes.
+- **Qui peut prendre le dos du joueur aujourd'hui** (adversaires du monde qui ont l'Esquive) : Jasur (pont de l'Île
+  Sociale) et Almaz (pont de l'Île du Sable), niveau normal ; leurs habillages sur l'Île des Lutteurs ; et le lutteur
+  de l'avis de recherche quand sa carte a l'Esquive.
+- **Tests** : `tests/prise-de-dos.test.ts`, 36 tests.
+- **Vu à l'écran** (aperçu local, 390 × 844, réseau bloqué) : contre Almaz, niveau normal, l'ordinateur esquive une
+  Simple jambe et prend le dos (6 - 6 devient 6 - 8, « Almaz Terekov marque 2 points · il passe dans le dos après son
+  esquive », image du passage arrière en bleu). L'arrêt de la période sur l'écart de 10 points n'a pas été vu à
+  l'écran (situation trop rare à provoquer sans tricher) : il est couvert par les tests.
+- **Inventaire demandé par Corentin** (rapport seul, aucune carte modifiée) : les cartes et adversaires qui n'ont pas
+  les quatre familles d'action (attaque, défense, contre, feinte), avec une proposition pour chacun. Remis au
+  coordinateur ; rien n'est décidé.

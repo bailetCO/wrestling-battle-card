@@ -993,7 +993,7 @@ Chaque action a son caractère :
 - Simple jambe : le Matraquage ne baisse pas sa précision.
 - Grosse attaque (5 points) bloquée par une défense : l'attaquant perd 3 d'endurance de plus.
 - Parade : bloque l'attaque et fait perdre 3 d'endurance à l'attaquant.
-- Esquive : ne fait pas récupérer d'endurance ; une attaque esquivée donne la Vision de jeu 1 fois sur 2. Dans les combats du monde ouvert seulement, une attaque aux jambes esquivée donne en plus l'occasion de « Prendre le dos » (voir la partie Monde ouvert).
+- Esquive : ne fait pas récupérer d'endurance ; une attaque esquivée donne la Vision de jeu 1 fois sur 2. Dans les combats du monde ouvert seulement, une attaque aux jambes esquivée qui donne la Vision de jeu donne en plus l'occasion de « Prendre le dos » (voir la partie Monde ouvert).
 - Sprawl : 2 points, 4 sur une Double jambe.
 - Relance : face à une défense, 2 points ; face à une attaque, ne renvoie que la moitié des points (arrondie au-dessus). La Relance spéciale renvoie tout.
 - Défense : inchangée (bloque et fait récupérer).
@@ -2331,23 +2331,29 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   ligne, tournois, championnat, combat rapide, tutoriels : **rien ne change**, la règle n'y existe pas.
 - **Quand** : une attaque aux jambes (**Simple jambe**, **Double jambe**, **1 jambe 2 jambe**, en version normale ou
   spéciale) est **esquivée** (l'action Esquive l'évite ; une attaque qui rate toute seule ne compte pas, ni une
-  attaque arrêtée par une Parade, une Défense ou un Sprawl). L'occasion existe à chaque fois (choix le plus simple,
-  question posée à Corentin).
+  attaque arrêtée par une Parade, une Défense ou un Sprawl), **et cette esquive a donné la Vision de jeu** à celui
+  qui esquive (le tirage 1 fois sur 2 de l'Esquive, qui existe déjà : aucun second tirage ; réponse de Corentin du
+  10/12/2026). Sans la Vision de jeu : pas d'occasion. Réglage `condition` (« vision » ; « toujours » : à chaque fois).
 - **Quoi** : celui qui a esquivé voit un petit bouton « Prendre le dos +2 » dans la case du tour, pendant
   **1,5 seconde** ; un liseré se vide pendant ce temps, puis le bouton disparaît seul. Touché à temps : **+2 points**
   tout de suite (ligne du récit « … passe dans le dos de … après son esquive », score mis à jour, image du passage
   arrière). Pas touché, ou l'action suivante choisie avant : rien.
 - **Ce qui ne change pas** : les effets de l'Esquive (Vision de jeu 1 fois sur 2, l'attaquant ne peut ni parer ni
   défendre au tour suivant, pas de récupération) et tout le reste du tour.
-- **L'ordinateur** qui esquive ne prend pas le dos (chance à 0, réglable ; question posée à Corentin).
-- **Cas limites** : pas d'occasion quand le tour a fini la période ou le combat ; les 2 points comptent tout de
-  suite, mais l'écart de 10 points (supériorité technique) n'est constaté qu'à la fin du tour suivant ; pas de
-  bouton dans un combat joué en automatique.
+- **L'ordinateur** qui esquive a la même occasion, à la même condition (la Vision de jeu). Il la saisit selon son
+  niveau : **facile jamais, normal 1 fois sur 3, fort 2 fois sur 3** (réponse de Corentin du 10/12/2026). Le joueur
+  le voit : ligne du récit, +2 au score adverse, image du passage arrière en bleu.
+- **Écart de 10 points** (réponse de Corentin du 10/12/2026) : si ces 2 points font 10 d'écart, la période s'arrête
+  **tout de suite** par supériorité technique (le combat, si c'était la période décisive), pour le joueur comme pour
+  l'ordinateur, par la même règle qu'en fin de tour ; la pause de fin de période s'affiche comme d'habitude.
+- **Cas limites** : pas d'occasion quand le tour a déjà fini la période ou le combat ; pas de bouton dans un combat
+  joué en automatique.
 - **Combat rejoué** : la prise de dos est notée dans le rapport du combat (après quel tour, par qui, au bout de
   combien de millisecondes) ; le combat se rejoue à l'identique. Un combat hors du monde a exactement le même
   rapport et le même déroulé qu'avant.
-- Chiffres : `REGLES.priseDeDos` (`actif`, `points` 2, `dureeMs` 1500, `attaques`, `chanceOrdi` 0). Règle :
-  `src/moteur/combat.ts` (`occasionDos`, `prendreLeDos`, `ordiPrendLeDos`) ; l'option `monde` du combat est éteinte
+- Chiffres : `REGLES.priseDeDos` (`actif`, `points` 2, `dureeMs` 1500, `attaques`, `condition` « vision »,
+  `chanceOrdi` facile 0, normal 1/3, fort 2/3). Règle :
+  `src/moteur/combat.ts` (`occasionDos`, `prendreLeDos`, `ordiPrendLeDos`, `finParEcart`) ; l'option `monde` du combat est éteinte
   par défaut et posée par les lanceurs du monde (`src/page/ecrans/combat.ts`). Tests : `tests/prise-de-dos.test.ts`.
 
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)

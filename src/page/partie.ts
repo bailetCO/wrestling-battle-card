@@ -126,8 +126,8 @@ export class Partie {
     return lignes;
   }
   prendreLeDos(ms: number): string[] | null { return this.dos(HUMAIN, ms); }
-  // L'ordinateur décide tout de suite (REGLES.priseDeDos.chanceOrdi ; à 0, il ne le prend jamais et rien n'est tiré).
-  dosOrdi(): string[] | null { return ordiPrendLeDos(this.etat, ORDI, this.hasard.fn) ? this.dos(ORDI, 0) : null; }
+  // L'ordinateur décide tout de suite, selon son niveau (REGLES.priseDeDos.chanceOrdi ; facile : jamais, rien n'est tiré).
+  dosOrdi(): string[] | null { return ordiPrendLeDos(this.etat, ORDI, this.hasard.fn, this.niveau) ? this.dos(ORDI, 0) : null; }
 
   // Le tour en cours suit-il le script ?
   get scripte(): boolean {
