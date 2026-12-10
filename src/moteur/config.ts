@@ -1720,7 +1720,69 @@ export const REGLES = {
     globe: { defaut: 'planete' as 'plat' | 'leger' | 'globe' | 'planete', pont: 'leger' as 'plat' | 'leger' | 'globe' | 'planete', rayons: { plat: 0, leger: 320, globe: 110, planete: 42 },
       altitude: { des: 2, par: 4 },
     noms: { plat: 'Monde plat', leger: 'Légèrement bombé', globe: 'Globe', planete: 'Petite planète' } },
-    personnage: { hauteur: 3.2 },
+    personnage: { hauteur: 3.2,
+      // Le modèle 3D du joueur balance bras et jambes en marchant : amplitudes en radians, `cadence` : radians par mètre parcouru.
+      marche: { jambes: 0.5, bras: 0.4, cadence: 2.2 } },
+    // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).
+    // Près d'un personnage qui a un modèle 3D, un bouton lance l'action du joueur (aujourd'hui une seule : la double
+    // jambe). L'animation est une suite de poses clés, jouées en pantin : aucune pièce ne plie, chaque pièce tourne
+    // autour de son attache. `distance` : à moins de tant de mètres du personnage, le bouton apparaît.
+    // `pieces` : les noms génériques des pièces d'un pantin (un modèle à 15 pièces en ajoutera : avant-bras, tibias…).
+    // Les longueurs des poses sont en « tailles » (1 = la hauteur d'un personnage), pour ne pas dépendre du modèle.
+    // Une pose : `t` (secondes depuis le début) ; `ecart` : la distance entre les pieds des deux lutteurs (null :
+    // celle qu'ils avaient au départ) ; `recul` : le recul du défenseur ; puis pour l'attaquant et le défenseur :
+    //   `haut`   : montée du corps (négatif : il s'abaisse) ;
+    //   `penche` : inclinaison du corps entier autour des pieds, en radians (positif : vers l'avant ; -1,57 : couché sur le dos) ;
+    //   `pieces` : l'angle de chaque pièce par rapport au corps, en radians (positif : vers l'avant). Pièce absente : 0.
+    // `phases` : le nom de chaque moment et l'instant où il finit (le dernier donne la durée totale).
+    // `cadrage` : pendant l'action, la vue se décale du joueur vers le personnage (1 = jusqu'à lui), puis un peu
+    // derrière lui (`derriere`, en tailles), là où il tombe.
+    // `styles` : le style de chaque personnage (sinon `styleDefaut`) ; `reactions` : ce qu'il dit après l'action, selon
+    // son style (les phrases tournent) ; `repliqueMs` : combien de temps sa phrase reste affichée.
+    // `combats` : les personnages pour qui l'action lancera le combat qu'ils proposent, au lieu d'une phrase (prévu,
+    // pas encore branché : voir docs/monde-ouvert/decisions-suite.md).
+    action: {
+      distance: 3.4,
+      choisie: 'double-jambe',
+      pieces: ['tete', 'brasGauche', 'brasDroit', 'jambeGauche', 'jambeDroite'],
+      cadrage: { vers: 1, derriere: 0.25 },
+      repliqueMs: 3500,
+      styleDefaut: 'surpris',
+      styles: { 'vestiaire-gardien': 'maitre' } as Record<string, string>,
+      combats: [] as string[],
+      reactions: {
+        maitre: ['Belle double jambe, Coach ! Tu as bien baissé ton centre de gravité. Mais préviens-moi la prochaine fois : je viens de laver le sol.',
+          'Pas mal ! À mon époque, je l’aurais vue venir… Garde la tête haute quand tu entres aux jambes.',
+          'Encore ? Tu vas finir par user le sol du Vestiaire, Coach. Belle attaque quand même.'],
+        surpris: ['Hé ! Je ne m’y attendais pas… Belle attaque, Coach.'],
+      } as Record<string, string[]>,
+      actions: {
+        'double-jambe': {
+          nom: 'Double jambe',
+          phases: [{ id: 'approche', fin: 0.45 }, { id: 'plongeon', fin: 0.85 }, { id: 'renversement', fin: 1.25 }, { id: 'sol', fin: 1.65 }, { id: 'releve', fin: 2.5 }],
+          poses: [
+            { t: 0, ecart: null, recul: 0, attaquant: { haut: 0, penche: 0, pieces: {} }, defenseur: { haut: 0, penche: 0, pieces: {} } },
+            // La garde : il prend sa distance, fléchi, une jambe devant, les mains en avant ; le gardien lève les mains.
+            { t: 0.45, ecart: 0.85, recul: 0, attaquant: { haut: -0.04, penche: 0.35, pieces: { tete: -0.3, brasGauche: 1.15, brasDroit: 1.15, jambeGauche: 0.86, jambeDroite: -0.16 } },
+              defenseur: { haut: 0, penche: 0.08, pieces: { brasGauche: 0.7, brasDroit: 0.7 } } },
+            // Le plongeon : il entre aux jambes, l'épaule contre les cuisses, les bras autour des genoux.
+            { t: 0.85, ecart: 0.6, recul: 0.02, attaquant: { haut: -0.05, penche: 0.9, pieces: { tete: -0.7, brasGauche: 2.1, brasDroit: 2.1, jambeGauche: 1.9, jambeDroite: -0.1 } },
+              defenseur: { haut: 0, penche: -0.12, pieces: { brasGauche: 1, brasDroit: 1 } } },
+            // Le renversement : le gardien bascule sur le dos, les jambes en l'air ; l'attaquant le suit au sol.
+            { t: 1.25, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.7, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },
+              defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.3, brasGauche: 2.3, brasDroit: 2.6, jambeGauche: 0.85, jambeDroite: 0.6 } } },
+            // Au sol : il le tient un instant, les jambes du gardien retombent sur son dos.
+            { t: 1.65, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.6, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },
+              defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35 } } },
+            // À moitié relevés.
+            { t: 2.1, ecart: 0.7, recul: 0.1, attaquant: { haut: -0.02, penche: 0.3, pieces: { tete: -0.2, brasGauche: 0.6, brasDroit: 0.6, jambeGauche: 0.6, jambeDroite: -0.1 } },
+              defenseur: { haut: 0.05, penche: -0.5, pieces: { tete: 0.4, brasGauche: 0.9, brasDroit: 0.9, jambeGauche: 0.5, jambeDroite: 0.5 } } },
+            // Debout, chacun à sa place.
+            { t: 2.5, ecart: null, recul: 0, attaquant: { haut: 0, penche: 0, pieces: {} }, defenseur: { haut: 0, penche: 0, pieces: {} } },
+          ],
+        },
+      } as Record<string, { nom: string; phases: { id: string; fin: number }[]; poses: { t: number; ecart: number | null; recul: number; attaquant: { haut: number; penche: number; pieces: Record<string, number> }; defenseur: { haut: number; penche: number; pieces: Record<string, number> } }[] }>,
+    },
     // Le personnage du joueur (Corentin, 09/12/2026) : choisi au début de l'aventure, « Lutteur » ou « Lutteuse »
     // (l'aventurier ou l'aventurière). Il peut le changer dans son profil. D'autres tenues viendront plus tard.
     // Les personnages se promènent (Corentin, 09/12/2026 ; règles : src/moteur/pnj.ts). Distances en mètres, vitesse

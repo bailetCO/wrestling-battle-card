@@ -8,7 +8,8 @@
 // Dans le jeu, ce fichier est construit à part (monde.js) : un joueur qui n'ouvre pas le monde ne le télécharge pas.
 
 import * as THREE from 'three';
-import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
+import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, pantinDe, poserPantin, type Pantin } from './modeles';
+import { actionFinie, avanceesAction, cadrageAction, cibleAction, phaseAction, poseAction } from '../moteur/action-monde';
 import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, souffle, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
@@ -33,9 +34,15 @@ export interface EtatMonde { lieu: string; x: number; z: number; angle?: number 
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
 export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; regler: (r: ReglagesMonde) => void;
+  /** L'action de lutte du joueur (règles : src/moteur/action-monde.ts). `jouerAction` : la joue sur ce personnage, commandes figées ; rend vrai à la fin
+   * (faux : impossible). Avec `instant` (essais et photos) : les deux restent posés à cet instant, jusqu'à `lacherAction`. `dire` : la phrase du personnage, au-dessus de lui. */
+  jouerAction: (action: string, pnj: string, instant?: number) => Promise<boolean>; lacherAction: () => void; etatAction: () => EtatAction; dire: (pnj: string, texte: string, ms: number) => void;
   /** L'hologramme de JARVIS (src/page/ecrans/holo-jarvis.ts) : la scène le tient à côté de l'élément `pres` (sinon du joueur) ; null : elle l'oublie. */
   holo: (e: HTMLElement | null, pres?: string | null) => void }
+/** Où en est l'action de lutte : le personnage visé (bouton affiché), l'action en cours et son moment, le nombre d'actions finies, le modèle du joueur chargé. */
+export interface EtatAction { cible: string | null; enCours: string | null; phase: string | null; jouees: number; modeleJoueur: boolean; replique: string | null }
 export interface OptionsMonde {
+  action?: (pnj: string | null) => void; // un personnage est à portée de l'action de lutte du joueur (ou plus aucun)
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
   devant?: (b: Batiment | null) => void;
@@ -268,7 +275,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // `groupe` : le corps du bonhomme provisoire, qu'on déplace d'un bloc. Promenade (src/moteur/pnj.ts) : `b` son
   // élément, `zone` sa zone, `etat` où il en est, `porte` l'écart entre lui et son point d'interaction.
   let tetes: { id: string; x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D; groupe?: THREE.Group;
-    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number }[] = [];
+    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number; pantin?: Pantin }[] = [];
   // Le point d'apparition de chaque personnage : il y revient à chaque arrivée dans le lieu.
   const apparitions = new Map<Batiment, { x: number; z: number; px: number; pz: number }>();
   // Le hasard de la promenade (la fonction unique du jeu, src/moteur/hasard.ts).
@@ -293,7 +300,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         tete.yCorps = g.position.y; g.position.y += haut(tete.x, tete.z);
         g.traverse((o) => { o.castShadow = true; });
         g.position.x = tete.x; g.position.z = tete.z;
-        ici.add(g); tete.corps = g;
+        g.rotation.order = 'YXZ'; // il se tourne, puis se penche (action de lutte)
+        ici.add(g); tete.corps = g; tete.pantin = pantinDe(g);
       }).catch(() => { if (ici === decor) { tetes = tetes.filter((t) => t !== tete); bonhomme(x, z, couleur, holo, face); } });
       return;
     }
@@ -754,7 +762,42 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   corps.add(capsule, nez);
   corps.scale.setScalar(E);
   corps.position.y = SOL;
+  corps.rotation.order = 'YXZ'; // il se tourne, puis se penche (action de lutte)
   scene.add(corps);
+  // Le modèle 3D du joueur (Corentin, 10/12/2026 : celui de Cocoach). S'il ne charge pas, la capsule reste.
+  let modeleJoueur: THREE.Object3D | null = null, pantinJoueur: Pantin | null = null, yModele = 0, pasJoueur = 0;
+  chargerModele(MODELE_JOUEUR).then((g) => {
+    const boite = new THREE.Box3().setFromObject(g);
+    g.scale.setScalar(HAUTEUR_PERSONNAGE / (boite.max.y - boite.min.y) / E);
+    yModele = -boite.min.y * g.scale.y; g.position.y = yModele;
+    g.traverse((o) => { o.castShadow = true; });
+    pantinJoueur = pantinDe(g); modeleJoueur = g;
+    capsule.visible = false; nez.visible = false;
+    corps.add(g);
+  }).catch(() => { /* le dessin provisoire reste */ });
+  // L'action de lutte en cours (règles : src/moteur/action-monde.ts). `ecart`, `angle` : la distance et la direction
+  // du joueur vers le personnage au départ ; `instant` : posée à cet instant (essais), sinon elle suit l'horloge.
+  let actionJouee: { action: string; tete: (typeof tetes)[number]; debut: number; ecart: number; angle: number; instant?: number; fin: (ok: boolean) => void } | null = null;
+  let viseeAction: string | null = null, actionsJouees = 0;
+  const decalVue = { x: 0, z: 0 }; // pendant l'action, la vue glisse du joueur vers le personnage qui tombe
+  const finirAction = (ok: boolean) => {
+    const a = actionJouee;
+    if (!a) return;
+    actionJouee = null;
+    corps.rotation.x = 0;
+    if (pantinJoueur) poserPantin(pantinJoueur);
+    if (a.tete.corps) a.tete.corps.rotation.x = 0;
+    if (a.tete.pantin) poserPantin(a.tete.pantin);
+    if (ok) actionsJouees++;
+    a.fin(ok);
+  };
+  // La phrase d'un personnage, dans une bulle au-dessus de lui.
+  const replique = document.createElement('div');
+  replique.className = 'monde-replique';
+  replique.hidden = true;
+  replique.setAttribute('role', 'status');
+  conteneur.append(replique);
+  let repliqueDe: { tete: (typeof tetes)[number]; fin: number } | null = null;
   let perso: Personnage = nouveauPersonnage();
   const vise = new THREE.Vector3();
   let solVu = 0; // la hauteur du sol sous le joueur, suivie en douceur par la caméra
@@ -859,6 +902,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     decor = new THREE.Group();
     scene.add(decor);
     refermer();
+    finirAction(false); repliqueDe = null; replique.hidden = true;
     volumes.clear();
     tetes = [];
     mer = null;
@@ -1037,7 +1081,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const image = (maintenant: number) => {
     const dt = (maintenant - avant) / 1000;
     avant = maintenant;
-    const libre = doigt.actif && !fige;
+    const libre = doigt.actif && !fige && !actionJouee;
     // Caméra de suivi : « vers le haut de l'écran » veut dire « droit devant la caméra ».
     const vue = cameraDuLieu(reglages.camera, !!lieu.limite);
     const geste = libre ? gesteSurCarte(doigt.x - doigt.x0, doigt.y - doigt.y0, vue === 'haut' ? LACET_NORD : lacet) : { dx: 0, dy: 0 };
@@ -1049,17 +1093,32 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     solVu = rapprocher(solVu, solJoueur, dt);
     corps.position.set(perso.x, SOL + solJoueur, perso.z);
     corps.rotation.y = perso.angle;
-    capsule.position.y = 0.9 + (perso.vitesse ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0)
+    const saut = (perso.vitesse ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0)
       + (maintenant < fete ? Math.abs(Math.sin((fete - maintenant) / 150)) * 0.55 : 0);
+    capsule.position.y = 0.9 + saut;
+    if (modeleJoueur) modeleJoueur.position.y = yModele + saut;
+    // Le modèle du joueur balance bras et jambes en marchant.
+    if (pantinJoueur && !actionJouee) {
+      const M = R.personnage.marche, s = Math.sin(pasJoueur = perso.vitesse ? pasJoueur + perso.vitesse * dt * M.cadence : 0);
+      poserPantin(pantinJoueur, perso.vitesse ? { jambeGauche: s * M.jambes, jambeDroite: -s * M.jambes, brasGauche: -s * M.bras, brasDroit: s * M.bras } : {});
+    }
     // Le zoom suit ce que fait le joueur : rapproché devant une fenêtre, plus large loin de tout.
     zoom = rapprocherZoom(zoom, zoomVoulu(perso, presents, fige || (!!devant && ouvreFenetre(devant)), !!lieu.limite), dt);
+    // Pendant l'action de lutte, la vue suit les deux lutteurs (elle glisse vers le personnage, puis revient).
+    {
+      const cad = cadrageAction(!!actionJouee), a = actionJouee, vite = Math.min(1, dt * 5);
+      const vx = a ? (a.tete.x - perso.x) * cad.vers + Math.sin(a.angle) * cad.derriere * HAUTEUR_PERSONNAGE : 0, vz = a ? (a.tete.z - perso.z) * cad.vers + Math.cos(a.angle) * cad.derriere * HAUTEUR_PERSONNAGE : 0;
+      decalVue.x += (vx - decalVue.x) * vite; decalVue.z += (vz - decalVue.z) * vite;
+      if (!a && Math.hypot(decalVue.x, decalVue.z) < 0.01) decalVue.x = decalVue.z = 0;
+    }
+    const vu = decalVue.x || decalVue.z ? { ...perso, x: perso.x + decalVue.x, z: perso.z + decalVue.z } : perso;
     if (vue === 'haut') {
-      const c = placeCamera(perso, zoom), nord = decalageVue(zoom);
+      const c = placeCamera(vu, zoom), nord = decalageVue(zoom);
       camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z - nord, dt));
-      vise.set(rapprocher(vise.x, perso.x, dt), SOL + solVu, rapprocher(vise.z, perso.z - nord, dt));
+      vise.set(rapprocher(vise.x, vu.x, dt), SOL + solVu, rapprocher(vise.z, vu.z - nord, dt));
     } else {
       // Derrière le joueur, jamais sous le relief.
-      const c = placeCameraSuivi(perso, lacet, tangage, zoom);
+      const c = placeCameraSuivi(vu, lacet, tangage, zoom);
       camera.position.set(c.x, Math.max(SOL + solVu + c.y, SOL + marche(c.x, c.z) + S3.garde), c.z);
       vise.set(c.vise.x, SOL + solVu + c.vise.y, c.vise.z);
     }
@@ -1124,6 +1183,41 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       t.nez.rotation.y = t.angle;
       if (t.corps) t.corps.rotation.y = t.angle;
     }
+    // L'action de lutte : les deux modèles sont posés d'après la pose de l'instant (après la boucle des personnages,
+    // qui les a tournés et fait respirer). À la fin, chacun est debout à sa place et le joueur reprend la main.
+    if (actionJouee) {
+      const a = actionJouee, quand = a.instant ?? (maintenant - a.debut) / 1000, T = HAUTEUR_PERSONNAGE, pose = poseAction(a.action, quand, a.ecart / T);
+      if (!pose || !a.tete.corps || !tetes.includes(a.tete)) finirAction(false);
+      else {
+        const av = avanceesAction(pose, a.ecart / T), sx = Math.sin(a.angle), sz = Math.cos(a.angle), c = a.tete.corps;
+        corps.position.set(perso.x + sx * av.attaquant * T, SOL + solJoueur + pose.attaquant.haut * T, perso.z + sz * av.attaquant * T);
+        corps.rotation.set(pose.attaquant.penche, a.angle, 0);
+        if (pantinJoueur) poserPantin(pantinJoueur, pose.attaquant.pieces);
+        c.position.set(a.tete.x - sx * av.defenseur * T, (a.tete.yCorps ?? 0) + haut(a.tete.x, a.tete.z) + pose.defenseur.haut * T, a.tete.z - sz * av.defenseur * T);
+        c.rotation.set(pose.defenseur.penche, a.angle + Math.PI, 0);
+        c.scale.y = c.scale.x;
+        a.tete.angle = a.angle + Math.PI;
+        if (a.tete.pantin) poserPantin(a.tete.pantin, pose.defenseur.pieces);
+        if (a.instant === undefined && actionFinie(a.action, quand)) {
+          c.position.set(a.tete.x, (a.tete.yCorps ?? 0) + haut(a.tete.x, a.tete.z), a.tete.z);
+          finirAction(true);
+        }
+      }
+    }
+    // Le personnage à portée de l'action de lutte du joueur : l'écran montre ou cache son bouton.
+    const visee = cibleAction(perso, tetes.map((t) => ({ id: t.id, x: t.x, z: t.z, modele: !!t.corps && !!t.pantin })), !!actionJouee, fige);
+    if (visee !== viseeAction) { viseeAction = visee; options.action?.(visee); }
+    // La phrase d'un personnage : au-dessus de sa tête, entière à l'écran.
+    if (repliqueDe) {
+      if (maintenant > repliqueDe.fin || !tetes.includes(repliqueDe.tete)) { repliqueDe = null; replique.hidden = true; }
+      else {
+        const t = repliqueDe.tete;
+        ecran.set(t.x, SOL + haut(t.x, t.z) + HAUTEUR_PERSONNAGE * 1.12 - chute(t.x, t.z), t.z).project(camera);
+        const demi = Math.min(replique.offsetWidth / 2 + 6, largeur / 2);
+        const x = Math.min(Math.max(((ecran.x + 1) / 2) * largeur, demi), largeur - demi), y = Math.max(((1 - ecran.y) / 2) * hauteur, replique.offsetHeight + zoneBoutons.bas + 8);
+        replique.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+      }
+    }
     // La flèche d'aide : posée autour du personnage, tournée vers l'élément en alerte le plus proche.
     let guidee = guide ? lieu.objets.find((o) => o.id === guide) ?? null : null;
     if (guide && (!guidee || Math.hypot(guidee.porte.x - perso.x, guidee.porte.z - perso.z) <= REGLES.monde.distancePorte)) { guide = null; guidee = null; }
@@ -1137,7 +1231,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const a = Math.atan2(((1 - ecran.y) / 2) * hauteur - py, ((ecran.x + 1) / 2) * largeur - px);
       fleche.style.transform = `translate(${px + Math.cos(a) * R.fleche}px, ${py + Math.sin(a) * R.fleche}px) translate(-50%, -50%) rotate(${a}rad)`;
     }
-    const proche = fige ? null : batimentProche(perso, presents);
+    const proche = fige ? null : actionJouee ? devant : batimentProche(perso, presents); // pendant l'action, rien ne change devant lui
     if (proche !== devant) {
       devant = proche;
       const fenetre = !!proche && ouvreFenetre(proche);
@@ -1187,6 +1281,26 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       holoSuivi = e ? { e, pres } : null;
       if (e) { e.style.transform = 'translate(-999px, -999px)'; conteneur.append(e); }
     },
+    jouerAction(action: string, pnj: string, instant?: number) {
+      const tete = tetes.find((t) => t.id === pnj && t.corps && t.pantin);
+      if (instant !== undefined && actionJouee?.instant !== undefined && actionJouee.tete === tete && tete) { actionJouee.instant = instant; actionJouee.action = action; return Promise.resolve(true); }
+      if (!tete || actionJouee || !poseAction(action, 0) || cibleAction(perso, [{ id: pnj, x: tete.x, z: tete.z, modele: true }], false, fige && instant === undefined) !== pnj) return Promise.resolve(false);
+      finir();
+      const angle = Math.atan2(tete.x - perso.x, tete.z - perso.z);
+      perso = { ...perso, angle, vitesse: 0 }; // il fait face au personnage, et le reste après l'action
+      return new Promise<boolean>((fin) => {
+        actionJouee = { action, tete, debut: performance.now(), ecart: Math.hypot(tete.x - perso.x, tete.z - perso.z), angle, instant, fin };
+        if (instant !== undefined) fin(true);
+      });
+    },
+    lacherAction() { if (actionJouee?.instant !== undefined) finirAction(false); },
+    etatAction: () => ({ cible: viseeAction, enCours: actionJouee?.action ?? null, phase: actionJouee ? phaseAction(actionJouee.action, actionJouee.instant ?? (performance.now() - actionJouee.debut) / 1000) : null, jouees: actionsJouees, modeleJoueur: !!modeleJoueur, replique: repliqueDe ? replique.textContent : null }),
+    dire(pnj: string, texte: string, ms: number) {
+      const tete = tetes.find((t) => t.id === pnj);
+      if (!tete) return;
+      replique.textContent = texte; replique.hidden = false; replique.style.transform = 'translate(-999px, -999px)';
+      repliqueDe = { tete, fin: performance.now() + ms };
+    },
     regler(r: ReglagesMonde) { reglages = r; if (r.camera === 'haut') lacet = LACET_NORD; regard.actif = false; },
     cacher(ids: string[]) {
       const avant = [...caches].sort().join(), apres = [...ids].sort().join();
@@ -1221,7 +1335,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       scene.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
       mats.forEach((m) => m.dispose());
       rendu.dispose();
-      toile.remove(); repere.remove(); ips.remove(); signeCiel.remove(); bulle.remove(); fleche.remove();
+      finirAction(false);
+      toile.remove(); repere.remove(); ips.remove(); signeCiel.remove(); bulle.remove(); fleche.remove(); replique.remove();
       etiquettes.forEach((t) => t.e.remove());
     },
   };

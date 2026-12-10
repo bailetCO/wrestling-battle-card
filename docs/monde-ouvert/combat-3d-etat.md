@@ -12,12 +12,17 @@ l'adversaire a un court instant pour répondre ; chaque couple d'actions a sa ci
 - **Les dessins de référence** (branche `generations-chrome`, `generations/combat-3d/`) : le tapis vu de dessus,
   le lutteur rouge et le lutteur bleu (fiches 4 vues), 20 planches de techniques en 3 étapes.
 - **La scène 3D** du monde (Three.js, caméra, lumière, ombres) et le chargement d'un modèle GLB (`src/monde/modeles.ts`).
+- **Un premier pantin animé par le code** (10/12/2026) : dans le monde, le joueur (modèle de Cocoach) fait une double jambe sur
+  Eric, le gardien du Vestiaire. Sept poses clés en données (`REGLES.monde.action`), interpolées par `src/moteur/action-monde.ts`,
+  appliquées aux six pièces rigides par `src/monde/modeles.ts` (`pantinDe`, `poserPantin`). Les noms de pièces sont génériques :
+  c'est la base des cinématiques « trois poses par technique » de l'ordre conseillé ci-dessous. Essai : `ACTION=1` du robot.
 - **Le lot Higgsfield « Combat 3D, essais »** (`outils/pieces-a-joindre/lots/3d-combat.json`, 3 fiches), prêt à envoyer.
 
 ## Ce qui manque
 
 1. **Un lutteur qui plie.** Les modèles livrés ont six pièces rigides (bras et jambes d'un seul bloc) : assez pour
-   marcher, pas pour une garde ni une prise. Il faut des coudes, des genoux, une taille.
+   marcher, pas pour une garde ni une prise. Il faut des coudes, des genoux, une taille. L'essai de double jambe du
+   10/12 le montre : la garde est un grand écart, les corps se traversent au sol.
 2. **Savoir ce que l'outil sait faire.** Aucun modèle livré n'a de squelette ni d'animation. Une recherche sur le
    web dit que Higgsfield propose le squelette et l'animation de personnage dans son extension Blender ; **je n'ai pas
    pu le vérifier** (site inaccessible d'ici) et rien ne dit qu'il sait animer deux corps en contact. D'où l'essai en

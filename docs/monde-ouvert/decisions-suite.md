@@ -1310,3 +1310,47 @@ Règles complètes : CAHIER_DES_CHARGES.md, « Le Hall d'accueil, l'aéroport WB
   - Plus tard : un modèle 3D du petit avion et du terminal (ils sont faits de blocs).
 - **À vérifier sur un vrai téléphone** : le geste « glisser » au doigt, et la piste en vue de suivi (monde en boule) : sur les
   photos du robot, le sol proche du rivage y paraît turquoise, au Port comme à la piste.
+
+## Action de lutte dans le monde : la double jambe sur le gardien (agent, 10/12/2026)
+Demande de Corentin : « Mon personnage a une action de lutte choisie, réalisable n'importe où sur les îles ou dans les lieux, sur
+les PNJ. Chaque PNJ réagit selon son style ; si le PNJ proposait un combat, l'action lance directement le moteur de combat. »
+Premier pas, volontairement petit : un seul modèle de joueur, une seule action, un seul personnage.
+- **Fait.** Le joueur est affiché avec le modèle 3D de Cocoach (`src/monde/modeles/cocoach.glb`, 209 Ko ; la capsule reste si le
+  modèle ne charge pas ; le rendu des modèles n'est pas touché). Près d'Eric, le gardien du Vestiaire (le seul personnage qui a un
+  modèle), le bouton « Double jambe » apparaît ; l'action dure 2,5 s, commandes figées ; Eric dit ensuite une phrase.
+- **Règles et chiffres.** `src/moteur/action-monde.ts` (aucun affichage, 18 tests) et `REGLES.monde.action`. L'animation est une
+  suite de 7 poses clés écrites en données ; le jeu passe de l'une à l'autre en douceur.
+- **Choix de Claude, faits seul (à confirmer par Corentin) :**
+  - *Pantin à noms génériques.* Les poses parlent de `tete`, `brasGauche`, `brasDroit`, `jambeGauche`, `jambeDroite` ; le lien
+    avec les pièces du fichier (Head, LeftArm…) est dans `src/monde/modeles.ts` (`PIECES`). Un modèle à 15 pièces (fiche
+    `lutteur-pieces`) ajoutera ses lignes et ses angles dans les poses, sans toucher au reste. Les deux modèles livrés ont leurs
+    pièces déjà attachées aux articulations (épaule, hanche, cou) : aucune correction de pivot n'a été nécessaire.
+  - *Longueurs en « tailles ».* Les distances des poses sont en hauteurs de personnage (1 = 3,2 m dans le monde), pour ne pas
+    dépendre du modèle ni de sa taille à l'écran.
+  - *Il prend sa distance d'abord.* Devant Eric, le joueur est à 1,5 m, trop près pour plonger avec un corps de 3,2 m : la pose
+    de garde le place à 0,85 taille (il recule d'un pas si besoin), puis il entre. À la fin, chacun revient exactement à sa place.
+  - *La vue suit l'action.* Le gardien tombe en arrière, hors de l'écran si la vue reste sur le joueur : pendant l'action, la vue
+    glisse vers lui (`cadrage`), puis revient.
+  - *Le bouton.* Rouge, en bas à gauche, au-dessus de la barre du bas (52 px de haut ; plus haut que « Position sauvegardée » et
+    que la bulle « Entrer », pour ne jamais les couvrir), à part des fenêtres. La fenêtre d'Eric
+    s'écarte quand on lance l'action et revient quand on s'éloigne puis revient (comme avec sa croix).
+  - *La réaction.* Une bulle au-dessus de la tête du personnage (3,5 s), pas une fenêtre : rien à fermer. Deux styles pour montrer
+    le principe : « maître » (Eric, 3 phrases qui tournent) et « surpris » (tous les autres, par défaut).
+  - *Rien n'est gagné ni sauvegardé.* L'action est gratuite, sans récompense, et le compteur qui fait tourner les phrases repart de
+    zéro à chaque ouverture du jeu : la sauvegarde n'est pas touchée.
+  - *La marche.* Le modèle du joueur balance bras et jambes en marchant (pantin, `REGLES.monde.personnage.marche`). Non demandé :
+    sans cela il glissait raide sur le sol. À retirer si Corentin préfère.
+- **Prévu, pas branché : « le PNJ proposait un combat → l'action lance le combat ».** La règle existe et est testée
+  (`suiteAction`, liste `REGLES.monde.action.combats`, vide). Elle n'est pas reliée à l'écran : aucun personnage qui propose un
+  combat (Malik, gardiens des ponts, lutteurs de l'île) n'a de modèle 3D, donc rien ne permettait de l'essayer. Pour la brancher :
+  mettre le personnage dans `combats`, et dans `lancerAction` (`src/page/ecrans/monde.ts`) déclencher le choix de combat de sa
+  fenêtre à la fin de l'animation.
+- **Défauts connus (franchement).** Les pièces ne plient pas : la garde est un grand écart, le relevé du gardien est une planche
+  qui se redresse ; au plongeon et au sol, les corps se traversent (bras et jambes passent les uns dans les autres) ; les bras
+  d'Eric restent écartés. Dans une salle étroite, le gardien peut tomber dans un meuble ou un mur : rien ne l'en empêche.
+  La fluidité n'est pas mesurable ici (rendu sans carte graphique).
+- **Idée d'avenir, à ne pas coder maintenant (Corentin).** Le joueur choisira son action de lutte ; elle sera utilisable sur
+  tous les personnages, chacun réagissant selon son style. Ce qu'il faudra : un modèle par personnage, d'autres actions en poses
+  clés, un style par personnage dans `REGLES.monde.action.styles`, et l'endroit où le joueur choisit son action.
+- **Robot.** `ACTION=1 node outils/apercu-jeu/essai.mjs` : bouton absent de loin, présent de près (taille, place, rien dessous),
+  animation jouée jusqu'au bout, doigt sans effet pendant, phrase du gardien, le joueur repart, deuxième phrase différente.

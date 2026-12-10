@@ -56,6 +56,9 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   dessiné en « petite planète », ciel vivant (soleil, lune, nuages, étoiles, mouettes : `src/monde/ciel.ts`), zone d'entrée qui se
   remplit devant les portes, ponts qui disent où ils mènent, et JARVIS en hologramme devant les endroits fermés (`src/moteur/ferme.ts`).
 
+- **Action de lutte dans le monde** (10/12/2026, premier essai) : le joueur a le modèle 3D de Cocoach ; près d'Eric, le gardien du
+  Vestiaire, le bouton « Double jambe » joue l'action en pantin (2,5 s), puis Eric réagit (`src/moteur/action-monde.ts`).
+
 - **Maman de Coco** (près de la Maison de Corentin) : chaque jour, un objet perdu par son fils à retrouver sur la carte
   (7 objets, 4 cachettes chacun), à ramasser puis à lui rendre contre 40 pièces et l'objet en souvenir.
 - **Objets à collectionner** : sans effet en combat ; 10 places dans le Sac, le surplus va au coffre-fort de la Maison du lutteur.
