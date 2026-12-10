@@ -3,6 +3,7 @@
 // - Un skin n'est proposé que si le joueur possède une carte de la personne (n'importe laquelle). Il est gratuit.
 // - Les skins sont filtrés par le personnage choisi au début (« lutteur » ou « lutteuse »).
 // - Un skin dont le modèle 3D n'est pas encore rangé dans le jeu n'est pas proposé.
+// - Carte à plusieurs personnes : le skin de celle(s) que le nom de la carte désigne ; une carte d'équipe n'en donne pas.
 // - Team Warrior (une équipe) n'a pas de skin. Eric en a deux (tenue officielle, tenue Blackout).
 // - Le skin ne change que le personnage en 3D : le buste des bulles de dialogue reste celui du joueur.
 // - Si le skin porté n'est plus permis (carte perdue, fichier absent), le joueur retrouve son personnage.
@@ -19,9 +20,12 @@ export interface ContexteSkins { avatar: Avatar | undefined; cartes: readonly st
 
 export const trouverSkin = (id: unknown): Skin | undefined => S.liste.find((s) => s.id === id);
 
-/** Cette carte est-elle une carte de la personne ? (ses cartes Créateur, Classique, Noël, Summer… et ses cartes à plusieurs) */
+/**
+ * Cette carte donne-t-elle le skin de la personne ? Ses cartes Créateur, Classique, Noël, Summer… Pour une carte dont
+ * l'illustration montre plusieurs personnes : seulement celles que le nom de la carte désigne (`cartesAPlusieurs`).
+ */
 export const carteDeLaPersonne = (idCarte: string, personne: string): boolean =>
-  personneDe(idCarte) === personne || (S.cartesEnPlus[personne] ?? []).includes(idCarte);
+  S.cartesAPlusieurs[idCarte] ? S.cartesAPlusieurs[idCarte].includes(personne) : personneDe(idCarte) === personne;
 
 /** Les skins d'une carte (pour sa fiche) : ceux de sa personne. Aucun pour un lutteur inventé ou une équipe. */
 export const skinsDeLaCarte = (idCarte: string): Skin[] => S.liste.filter((s) => carteDeLaPersonne(idCarte, s.personne));

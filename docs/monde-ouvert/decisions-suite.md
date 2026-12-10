@@ -221,3 +221,10 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   `LIEU=vestiaire` → « vestiaire/vestiaire-gardien → Mon équipe : la carte de la fiche est absente ou recouvre ses
   emplacements ». Non étudié ici (écran de la discussion principale) : à regarder par elle.
 
+## Skins : cartes à plusieurs personnes (Corentin, 10/12/2026)
+- Mots de Corentin : « Si une carte a une illustration avec deux personnes dessus, en priorité donner le skin dont le
+  nom fait référence à la personne ; si le nom fait référence aux deux, alors le joueur gagne les deux skins. »
+- Application : « JO & PROZIS » → Jo seule ; « Cocoach » (stand WBC) → Cocoach ; « StickiFlo » → StickiFlo.
+- « TEAM NEMEA » (Jo, Améline, Johnny, Marwan dessinés) : **aucun skin** (QCM), comme Team Warrior.
+- Remplace le point « à confirmer » plus haut. Codé : `REGLES.skins.cartesAPlusieurs`, `carteDeLaPersonne`, un test.
+
