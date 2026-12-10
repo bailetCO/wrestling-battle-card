@@ -5,6 +5,7 @@ import { annoncer } from './ecrans/progression';
 
 import './style.css';
 import './collection-monde.css';
+import './montre.css';
 import { S } from './ecrans/commun';
 import { route } from './ecrans/navigation';
 import { chargerTournoi } from './ecrans/tournois';

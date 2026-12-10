@@ -1691,6 +1691,154 @@ Page https://claude.ai/artifact/HMrLpvi2fBsTzXoiWCBMXN, réponses lues dans `rep
 - **Autorisation** : « Dès qu'on est bon je te laisse publier et fusionner. » Vaut pour ce qui précède (compteur,
   fenêtre d'explication, départ de la bêta), une fois vérifié.
 
+## La double jambe lance le combat, ou fait rire ; Marwan, Johnny, Yalouz et Yanis branchés (agent, 10/12/2026)
+
+Deux décisions de Corentin (section précédente), codées ensemble.
+
+**1. La suite de la double jambe** (`src/moteur/suite-action.ts`, `REGLES.monde.action` : `suite`, `combats`, `semblant`).
+- **Personnage qui propose un combat, combat disponible** : la double jambe, les relevés, une phrase à lui (1,5 s), puis
+  **sa fenêtre s'ouvre, comme quand on lui parle** : mêmes conditions, mêmes choix. Deux choix (« avec mon lutteur » /
+  « mon équipe ») : le joueur choisit. Un seul choix, et c'est le combat : lancé tout de suite. Si le personnage a autre
+  chose à dire d'abord (un cadeau, une quête mystère), c'est cette fenêtre qui s'ouvre : rien n'est sauté.
+- **Liste exacte, tirée du code** : Malik ; les gardiens des ponts (Tengiz, Pedro, Bakary, Jasur, Almaz, Kian, Levan,
+  Cocoach de la Route des Nations) ; le Rival ; Toto ; le Coureur ; les cinq fantômes de l'Île des Lutteurs ; le lutteur
+  de l'avis de recherche. Non couverts : le personnage du Défi du jour et les lutteurs du Club (« S'entraîner ») : ils
+  n'ont pas de modèle 3D, et leurs conditions sont côté écran, pas dans les règles.
+- **Combat pas disponible** : rien n'est lancé, aucune récompense, aucun compteur. Il fait semblant de vouloir lutter
+  et sa première phrase dit pourquoi : Malik (journée finie), gardien (déjà battu ; pas encore son tour), Toto (pas
+  encore la troisième rencontre), fantôme de l'île (déjà battu ; pas son jour ; combat du jour joué ; rattrapages
+  finis), avis de recherche (combat du jour joué). Les autres cas : une phrase commune.
+- **Ce qu'on voit vraiment aujourd'hui** : le bouton n'apparaît que près d'un personnage qui a son modèle 3D. Parmi
+  ceux qui combattent, seuls Malik, Tengiz, Pedro et Cocoach en ont un. Et le défi d'un gardien de pont s'impose à
+  3,6 m de lui, avant que la double jambe (3,4 m) soit à portée ; refusé, il renvoie au début du pont. **En pratique,
+  Malik est le seul sur qui la double jambe lance un combat.** Question posée à Corentin pour les gardiens.
+- **Personnage sans combat** : une garde pour rire de 2,4 s (bras levés, sautillements, changement de jambe avant ;
+  `src/monde/poses-semblant.ts`) et une phrase à lui : 2 ou 3 par personne (Eric, Tony, Resul, David, Jo, Quentin,
+  Christophe, Cocoach, Marwan, Johnny, Yalouz, Yanis), écrites sur leur rôle dans le jeu, sans rien inventer sur les
+  vraies personnes. Ensuite deux « encore toi ? », puis il est lassé (phrase courte, plus de garde). Le compte repart
+  quand on change de lieu. Le joueur a la main pendant toute la garde.
+- **Sécurités** : le combat ne se lance pas si le joueur est à plus de 7 m, a changé de lieu ou d'écran, ou a une
+  fenêtre importante ouverte ; pas de deuxième double jambe pendant la phrase d'avant combat ; la fenêtre ouverte par
+  la double jambe se referme si le joueur s'en va.
+- **Remplacé** : les « styles » de réaction (`styles`, `reactions`, « vieux maître », « surpris ») et la liste vide
+  `combats: []`. Les phrases d'Eric sont réécrites pour la garde pour rire.
+- **Tests** : `tests/suite-action.test.ts` (14 tests, un par règle). **Robot** `ACTION=1` : Eric fait semblant
+  (garde vue, phrase à l'écran, le joueur a la main), six doubles jambes de suite (ses trois phrases, deux « encore »,
+  lassé sans la garde) ; Malik : sa phrase, puis sa fenêtre 1,5 à 1,8 s après, avec ses deux choix, pièces et compteur
+  inchangés ; Malik journée finie : il fait semblant, aucune fenêtre. Sans défaut, sans sortie réseau.
+
+**2. Marwan, Johnny, Yalouz, Yanis** : branchés tels quels (`REGLES.monde.modeles`), là où ils apparaissent.
+- Marwan et Johnny : la Boutique (`boutique-evenement`, `boutique-evenement-2`) et le stand Nemea de l'Île d'événement.
+  Yalouz et Yanis : l'Île de la Montagne et le stand Yalouz de l'Île d'événement.
+- **Exception explicite** de Corentin à la règle « pas de logo de tiers » : l'emblème Nemea (Marwan, Johnny) et le
+  monogramme « YZ » (Yalouz, Yanis), **pour ces quatre fichiers seulement** (`ecussonsPartenaires`, gardé par un test).
+- 16 modèles dans le dépôt, 1,52 Mo. Micka reste dehors (aucune place dans le monde).
+
+**Non vérifié** : la double jambe sur un gardien de pont, le Rival, Toto, le Coureur, un fantôme de l'île ou le lutteur
+recherché n'a pas pu être jouée à l'écran (pas de modèle 3D, ou défi qui s'impose avant) : leurs règles sont testées,
+pas leur affichage. Le rendu sur un vrai iPhone (Safari). Photos : dossier de travail de l'agent (`agent-action2/photos/`).
+
+
+## La montre connectée : ce qui est construit (10/12/2026)
+
+- **Règles sans affichage** : `src/moteur/montre.ts` (boîte de messages, lu / non lu, historique borné, déclencheurs
+  « une seule fois », but du moment et sa cible, chemin de « Y aller », remise). **Chiffres** : `REGLES.montre`.
+  **Tous les textes** : `src/moteur/montre-textes.ts`. **Tests** : `tests/montre.test.ts` (31), un par règle.
+- **Remise** : à la première entrée dans le monde (personnage choisi), la scène d'arrivée se joue toute seule, en
+  bulles (Darius et Cocoach, 7 répliques, « Suite » / « Passer »). C'est la seule scène qui s'impose : tout le reste
+  arrive comme un **message** (le rond bouge un instant, le téléphone vibre s'il sait le faire et si le joueur a gardé
+  les vibrations, un petit mot dit qui écrit) et se lit quand le joueur ouvre sa montre.
+- **Premier but** : gagner un combat contre Malik, à la Maison du club (le voisin de la piste ; ses combats
+  comptent pour la montre même s'ils ne comptent pas dans les victoires du jeu). Tant que ce n'est pas fait, personne
+  d'autre n'écrit.
+- **Le rond « Montre »** remplace le médaillon de Darius sous la mini-carte : toujours visible une fois la montre
+  reçue, il montre le visage de celui qui a écrit et une pastille de non-lus. Joueur inactif : JARVIS vient à sa
+  gauche, la flèche se pose, l'œuf de la quête mystère tourne autour de la montre (comme avant autour de Darius).
+  La ligne d'objectif en haut de l'écran ouvre aussi la montre.
+- **L'écran de la montre** (fenêtre sur le monde, fond « histoire », une des 17 illustrations) : le but du moment
+  et « Y aller », les conversations par personnage (visage, non-lus, dernière phrase), l'historique d'une
+  conversation, « Relire ». **« Y aller » n'ouvre aucune fenêtre** : il referme la montre et pose la flèche vers le
+  lieu (porte du bâtiment, navette ou pont si la cible est ailleurs).
+- **Qui écrit, et quand** : Darius et Cocoach (première victoire, sachet à ouvrir, équipe, fusion, boutique, club,
+  premier pont, Route des Nations, quête mystère, et chaque scène de l'histoire, réécrite pour le monde) ; Malik (une
+  fois par jour s'il reste un entraînement) ; le Rival (quand il se pose quelque part) ; Toto et la Maman de Coco
+  (une fois par semaine) ; le Papa de Coco (quand il apparaît) ; Corentin (une fois) ; Resul le facteur (le colis du
+  jour) ; le gardien du prochain pont ; JARVIS (premier endroit fermé rencontré, nouveautés du Hall une fois par
+  semaine). Un message à la fois, espacés de `ecartMs` (15 s).
+- **Joueur qui avait déjà avancé** (une position enregistrée dans le monde et au moins une victoire) : pas de scène
+  d'arrivée, un accueil court ; ce qui est déjà vrai pour lui est noté sans message (rien n'est rejoué). À confirmer.
+- **Sauvegarde** : champ `montre` (facultatif). Un correspondant ou un texte inconnu (version plus récente) est gardé.
+- **Scènes réécrites** : les 54 scènes de `src/page/dialogues.ts` (151 répliques) ont leur version « monde » dans
+  `SCENES_MONTRE` (mêmes clés, mêmes anecdotes, lieux à pied au lieu d'onglets) ; `dialogues.ts` n'est pas touché :
+  l'ancienne version du jeu garde ses textes. Les 33 guides d'étape de l'histoire (`GUIDES_MONTRE`) et les buts du
+  moment (`OBJECTIFS_MONTRE`) nomment un lieu, plus un onglet.
+- **Robot** : `MONTRE=1 node outils/apercu-jeu/essai.mjs`. Dans les autres parcours, le robot passe la scène
+  d'arrivée dès qu'elle s'affiche.
+- **Images à faire générer** (rien n'a été créé ; dessins provisoires) : l'icône de la montre (rond sous la
+  mini-carte) ; les visages de la Maman de Coco, du Papa de Coco et de Toto (leur initiale en attendant).
+- **À vérifier avec Corentin** : la règle « joueur qui avait déjà avancé » ; le premier but (Malik) ; le rythme des
+  messages ; les lieux où se valide chaque étape de l'histoire (`REGLES.montre.histoire`).
+
+## Le lutteur dirigé par le jeu : ce qui est fait et mesuré (10/12/2026)
+
+Demande de Corentin (ci-dessus) : un seul cerveau, 3 niveaux, erreurs de débutant qui ont du sens, 80 % / 60 % / 45 %,
+un style par personnage, dans le monde ouvert d'abord. Détail des règles : cahier des charges, « Le lutteur dirigé
+par le jeu ».
+
+- **Fait** : `src/moteur/cerveau.ts` (le cerveau), `src/moteur/styles.ts`, chiffres dans `REGLES.cerveau`. Branché
+  seulement sur les combats lancés avec l'option `monde`. Hors du monde : 600 combats à graines fixes (classique,
+  rapide, enchaînement, infini, automatique × 3 niveaux) donnent exactement le même déroulé qu'avant.
+- **Taux de victoire du joueur simulé** (2 000 combats du monde par case, cartes au hasard, graines fixes ;
+  ancien ordinateur → cerveau) :
+
+| Adversaire | Joueur au hasard | Joueur à habitudes | Joueur expérimenté | Cible |
+|---|---|---|---|---|
+| Facile | 60,7 % → 54,1 % | 52,1 % → 52,7 % | 79,8 % → **80,3 %** | 80 % |
+| Normal | 49,7 % → 38,7 % | 44,3 % → 35,6 % | 68,8 % → **60,0 %** | 60 % |
+| Fort | 32,6 % → 28,4 % | 26,6 % → 22,4 % | 53,8 % → **46,0 %** | 45 % |
+
+- **À savoir** : le joueur « au hasard » (un débutant complet) gagne un peu moins qu'avant contre le facile (54 % au
+  lieu de 61 %) : le nouveau facile se trompe comme un débutant, mais ne joue plus « l'action la moins bonne ».
+- **Le fort est retenu** : à pleine puissance, le joueur expérimenté ne gagne que 28 % des combats. Pour tenir la
+  cible de 45 %, le fort hésite entre deux choix qui se valent presque (`hesitation` 0,33).
+- **La Fuite** : laissée éteinte. Mesuré sur 600 combats : si le cerveau fort a le droit de fuir, le joueur
+  expérimenté tombe de 46 % à 30 % de victoires. La Fuite au bon moment est donc très forte ; à décider par Corentin.
+- **Lire deux tours devant** : pas de gain mesuré (150 combats), 15 à 30 fois plus lent. Laissé éteint.
+- **Temps d'une décision** (ordinateur de mesure) : fort 2,8 ms en moyenne, pire cas 17 ms ; normal 1,2 ms ; facile
+  0,4 ms. Non mesuré sur un vrai iPhone (compter 3 à 5 fois plus : toujours instantané).
+- **Force de chaque style** (joueur expérimenté, 600 combats par case) :
+
+| Style | Ce qu'il fait | Facile | Normal | Fort |
+|---|---|---|---|---|
+| Équilibré | aucun penchant | 77,8 % | 62,2 % | 47,5 % |
+| Attaquant | attaque plus, défend moins, tient moins à son endurance | 78,2 % | 62,7 % | 50,7 % |
+| Contreur | contre plus, défend un peu plus, attaque moins | 77,0 % | 59,7 % | 48,7 % |
+| Endurant | défend un peu plus, garde sa barre d'endurance | 77,2 % | 61,8 % | 46,3 % |
+| Rusé | feinte plus | 77,0 % | 61,2 % | 46,2 % |
+| Technicien | cherche ses combos, sort un peu plus son action spéciale | 78,2 % | 63,5 % | 47,0 % |
+| Finisseur | sort son action spéciale, attaque un peu plus | 78,5 % | 61,3 % | 47,3 % |
+
+- **Chaque personnage** (600 combats par ligne, sa carte contre une carte au hasard) :
+
+| Adversaire | Style | Niveau | Avec son style | Sans style |
+|---|---|---|---|---|
+| Malik | Attaquant | facile / normal / fort | 69,2 % / 44,0 % / 29,2 % | 68,7 % / 44,2 % / 25,8 % |
+| Enzo Varga, le Rival (grade 1) | Technicien | facile / normal | 92,2 % / 72,8 % | 92,7 % / 74,5 % |
+| Enzo Varga, le Rival (grade 2) | Technicien | normal / fort | 72,8 % / 45,3 % | 70,7 % / 45,8 % |
+| Toto | Contreur | fort | 21,2 % | 19,8 % |
+| Le Coureur | Endurant | normal | 58,2 % | 56,8 % |
+| Tengiz (gardien) | Attaquant | facile | 79,7 % | 79,5 % |
+| Pedro (gardien) | Rusé | normal | 62,3 % | 63,0 % |
+| Bakary (gardien) | Finisseur | normal | 73,0 % | 75,2 % |
+| Jasur (gardien) | Rusé | normal | 58,0 % | 57,8 % |
+| Almaz (gardien) | Contreur | normal | 49,5 % | 53,8 % |
+| Kian (gardien) | Endurant | normal | 50,0 % | 48,0 % |
+| Levan (gardien) | Finisseur | fort | 24,7 % | 24,8 % |
+| Cocoach | Technicien | facile | 76,2 % | 76,5 % |
+
+- **Questions ouvertes pour Corentin** : autoriser la Fuite au cerveau ; garder un facile qui s'entête (75 %) ; un
+  niveau « expert » à pleine puissance pour quelques boss ; montrer le style au joueur ; valider la liste des styles.
+
 ## Compteur dans le Hall de la démo, et équipe de départ de la bêta (Corentin, 10/12/2026)
 
 - **Nouvelles consignes de Corentin le même jour** : plus aucune exception (son compte et les comptes d'essai de Claude

@@ -13,6 +13,8 @@ const PAR_ADRESSE: Record<string, string> = {
   '#personnage': 'carriere', '#photo': 'carriere',
   // La collection dans le monde ouvert (Corentin, 10/12/2026) : des fenêtres posées sur le monde, pas des adresses.
   '@carnet': 'carriere', '@trophee': 'arene', '@album': 'histoire', '@avis': 'recompenses',
+  // La montre connectée (Corentin, 10/12/2026) : les messages de Darius, de Cocoach et des gens de l'archipel.
+  '@montre': 'histoire',
   // Fond léger commun : écrans remplis de cartes et de listes.
   '#collection': 'leger', '#galerie': 'leger', '#fusion': 'leger', '#collection-noel': 'leger', '#profil': 'leger',
   '#tableau': 'leger', '#support': 'leger', '#social': 'leger', '#boutique': 'leger', '#regles': 'leger', '#tutoriel': 'leger',

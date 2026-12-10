@@ -1,7 +1,7 @@
 // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026). Règles sans affichage.
 // Le joueur a une action de lutte choisie (aujourd'hui une seule : la double jambe). Près d'un personnage qui a un
-// modèle 3D, il peut la faire sur lui : les deux modèles jouent l'action en pantin, puis le personnage réagit selon
-// son style. Plus tard : si le personnage proposait un combat, l'action lancera ce combat (voir `suiteAction`).
+// modèle 3D, il peut la faire sur lui : les deux modèles jouent l'action en pantin, puis se relèvent (releve.ts).
+// Ce qui suit (son combat se lance, ou il fait semblant de vouloir lutter) : src/moteur/suite-action.ts.
 //
 // L'animation est décrite en données (REGLES.monde.action.actions) : une suite de poses clés. Les pièces ont des
 // noms génériques (tete, brasGauche…) : la scène fait le lien avec les pièces du modèle (src/monde/modeles.ts).
@@ -85,24 +85,4 @@ export function avanceesAction(pose: PoseAction, ecartDepart: number): { attaqua
  */
 export function cadrageAction(enCours: boolean): { vers: number; derriere: number } {
   return enCours ? { vers: A.cadrage.vers, derriere: A.cadrage.derriere } : { vers: 0, derriere: 0 };
-}
-
-/** Le style d'un personnage (sa façon de réagir). */
-export const styleDe = (pnj: string): string => A.styles[pnj] ?? A.styleDefaut;
-
-/** Ce que dit le personnage après l'action, selon son style. `fois` : combien de fois il l'a déjà subie (les phrases tournent). */
-export function reactionDe(pnj: string, fois = 0): string {
-  const phrases = A.reactions[styleDe(pnj)] ?? A.reactions[A.styleDefaut];
-  return phrases[Math.max(0, Math.floor(fois)) % phrases.length];
-}
-
-/**
- * Ce qui suit l'action. `proposeCombat` : la fenêtre du personnage proposait un combat à ce moment-là.
- * « combat » : l'action lance directement ce combat ; « reaction » : le personnage dit sa phrase.
- * Prévu, pas encore branché à l'écran : aucun personnage qui propose un combat n'a encore de modèle 3D, et
- * `REGLES.monde.action.combats` est vide. Pour le brancher : lister le personnage dans `combats`, et faire
- * lancer par l'écran (src/page/ecrans/monde.ts, `lancerAction`) le choix de combat de sa fenêtre.
- */
-export function suiteAction(pnj: string, proposeCombat: boolean): 'combat' | 'reaction' {
-  return proposeCombat && A.combats.includes(pnj) ? 'combat' : 'reaction';
 }

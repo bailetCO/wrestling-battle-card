@@ -2,7 +2,7 @@
 // - Actif pendant les REGLES.coupDePouce.joursNouveau premiers jours du joueur, puis selon son choix dans le Profil.
 // - Le conseil : une seule phrase, sur ce qui compte le plus pour lui à ce moment (cadeau du jour, récompenses à
 //   ouvrir, événement où il est inscrit, mode histoire, quête du jour), avec le bouton qui y mène.
-import { REGLES } from '../moteur';
+import { REGLES, objectifMontre, type ObjectifMontre } from '../moteur';
 
 export type ReglageCoupDePouce = 'auto' | 'oui' | 'non';
 export const CLE_COUP_DE_POUCE = 'wbc-coup-de-pouce';
@@ -23,7 +23,7 @@ export interface EtatJoueur {
   aOuvrir: number; // récompenses fermées
   tournoiNoel: 'inscription' | 'combat' | 'recompense' | null; // ce qu'il reste à faire au Tournoi de Noël
   championnat: number; // duels du Championnat par équipe à jouer cette semaine (0 : rien, ou pas inscrit)
-  histoire: { titre: string; objectif: string; lien: string; bouton: string } | null; // quête en cours (null : finie)
+  histoire: { id?: string; titre: string; objectif: string; lien: string; bouton: string } | null; // quête en cours (null : finie) ; id : son identifiant (histoire.ts)
   quete: { texte: string; reste: number } | null; // première quête du jour pas encore réussie
 }
 export interface Conseil { texte: string; lien: string; bouton: string }
@@ -49,18 +49,13 @@ export function conseilDarius(e: EtatJoueur): Conseil {
   return ici(c.lien) === ici(e.ecran) ? { texte, lien: '', bouton: 'Compris' } : { ...c, texte };
 }
 
-// Monde ouvert (07/12/2026) : l'objectif court affiché en haut du monde, et ce que Darius en dit. Même ordre de
-// priorité que son conseil ; dans le monde, le cadeau du jour est à la Boîte aux lettres et les récompenses au Coffre
-// du Vestiaire (plus d'accueil). `lien` vide : rien à ouvrir, il faut y aller à pied.
-export interface ObjectifMonde { court: string; texte: string; lien: string; bouton: string }
-export function objectifMonde(e: EtatJoueur): ObjectifMonde {
-  if (e.cadeau) return { court: 'Cadeau du jour : Boîte aux lettres', texte: 'Ton cadeau du jour t\'attend, Coach ! Il est dans la Boîte aux lettres, sur la place.', lien: '', bouton: '' };
-  if (e.aOuvrir > 0) return { court: `${pluriel(e.aOuvrir, 'récompense')} au Vestiaire`, texte: `Tu as ${pluriel(e.aOuvrir, 'récompense')} à ouvrir, Coach ! Elles t'attendent au Coffre du Vestiaire.`, lien: '', bouton: '' };
-  const c = conseilDarius({ ...e, ecran: '#monde' });
-  const court =
-    e.tournoiNoel ? 'Tournoi de Noël' :
-    e.championnat > 0 ? `Championnat : ${pluriel(e.championnat, 'duel')} à jouer` :
-    e.histoire ? `Histoire : ${e.histoire.titre}` :
-    e.quete ? 'Quête du jour en cours' : 'Carrière : ton prochain combat';
-  return { court, texte: c.texte, lien: c.lien, bouton: c.bouton };
+// Monde ouvert : le but du moment, affiché en haut du monde et dans la montre connectée (Corentin, 10/12/2026).
+// Même ordre de priorité que le conseil de Darius, mais ici on ne parle plus d'onglets ni de menus : chaque but nomme
+// un lieu du monde, où l'on va à pied, et donne sa cible (« Y aller » pose la flèche de la mini-carte). La règle et
+// les phrases sont avec la montre : src/moteur/montre.ts (objectifMontre) et src/moteur/montre-textes.ts.
+// `victoires` : les combats gagnés (aucun : le premier but est le premier combat, chez Malik).
+export type ObjectifMonde = ObjectifMontre;
+export function objectifMonde(e: EtatJoueur, victoires = 1): ObjectifMonde {
+  return objectifMontre({ victoires, cadeau: e.cadeau, recompenses: e.aOuvrir, tournoiNoel: e.tournoiNoel, championnat: e.championnat,
+    histoire: e.histoire ? { id: e.histoire.id ?? '', titre: e.histoire.titre, objectif: e.histoire.objectif } : null, quete: e.quete });
 }

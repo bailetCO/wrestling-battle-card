@@ -25,6 +25,13 @@ l'adversaire a un court instant pour répondre ; chaque couple d'actions a sa ci
   `positions` (ses temps à elle, puis l'endroit où elle rejoint la chaîne) et, s'il le faut, une pose de plus. Le corps est posé
   sur le sol par le calcul (`plusBas`) : une pose ne règle que ses angles. Une action suivie d'un enchaînement au sol se déclare
   dans `enchainements` : pas de relevé, l'attaquant garde son animation.
+- **La suite d'une action, selon le personnage** (10/12/2026) : `src/moteur/suite-action.ts`. Un personnage qui propose un
+  combat (Malik, gardiens, Rival, Toto, Coureur, fantômes, avis de recherche) dit sa phrase puis lance ce combat par le chemin
+  de son dialogue, s'il est disponible (`refusCombat` reprend les conditions de chaque combat) ; les autres font semblant de
+  vouloir lutter : une **garde pour rire** (`instantSemblant` pour le déroulé, `src/monde/poses-semblant.ts` pour les angles),
+  réutilisable comme pose d'attente d'un lutteur dans une scène de combat (bras levés, sautillements, changement de jambe).
+  **Pour le combat 3D** : c'est le point d'entrée « monde → combat ». Aujourd'hui le combat s'ouvre sur l'écran de cartes ;
+  quand la scène 3D existera, c'est `combatApresAction` (`src/page/ecrans/monde.ts`) qui la lancera sur place.
 - **Le lot Higgsfield « Combat 3D, essais »** (`outils/pieces-a-joindre/lots/3d-combat.json`, 3 fiches), prêt à envoyer.
 
 ## Ce qui manque

@@ -21,13 +21,14 @@
 //   EDITION=1 node outils/apercu-jeu/essai.mjs         le stand « édition limitée » Nemea (un achat) : 1 min
 //   LUTTEURS=1 node outils/apercu-jeu/essai.mjs        l'Île des Lutteurs (les cinq fantômes, un combat joué) : 3 à 6 min
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
+//   MONTRE=1 node outils/apercu-jeu/essai.mjs          la montre connectée (scène d'arrivée, remise, message reçu, écran de la montre, « Y aller », scène passée) : 1 min
 //   YALOUZ=1 node outils/apercu-jeu/essai.mjs          le stand Yalouz chez le forain de la Boutique (un achat) : 1 min
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
 //   HALL=1 node outils/apercu-jeu/essai.mjs            le Hall d'accueil (guichets, compteur des joueurs qui ont testé, annonces, passeport, embarquement, piste, retour) : 1 à 2 min
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
-//   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire, puis le relevé des deux) : 1 min
+//   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire, le relevé des deux, sa garde pour rire ; puis sur Malik et sur Tengiz : leur combat) : 3 min
 //   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets dont 2 du coffre-fort, échange) : 1 min
 //   VOYAGE=1 node outils/apercu-jeu/essai.mjs          le voyage rapide (carte, navette, calendrier des bateaux) : 1 min
 //   ARBITRE=1 node outils/apercu-jeu/essai.mjs         les deux arbitres (leçons au dojo, question du jour) : 1 min
@@ -74,7 +75,10 @@ await ctx.route('**/*', (r) => {
 });
 // CAMERA=1 : le robot essaie la caméra de suivi et le monde en boule (sinon vue de haut, monde plat : le plus rapide).
 if (process.env.CAMERA) await ctx.addInitScript(() => { window.__robotCamera = true; });
-await ctx.addInitScript(() => { window.__robot = true; }); // l'aperçu ne réécrit pas la sauvegarde quand le robot recharge la page
+await ctx.addInitScript(() => { window.__robot = true; });
+// La montre connectée (Corentin, 10/12/2026) : à la première entrée dans le monde, Darius et Cocoach jouent la scène
+// d'arrivée. Le robot la passe (« Passer ») dès qu'elle s'affiche, comme un joueur pressé ; MONTRE=1 la lit en entier.
+if (!process.env.MONTRE) await ctx.addInitScript(() => { setInterval(() => document.querySelector('body > .scene-montre [data-passer]:not([hidden])')?.click(), 250); }); // l'aperçu ne réécrit pas la sauvegarde quand le robot recharge la page
 const p = await ctx.newPage();
 p.on('pageerror', (e) => { erreurs.push(String(e).slice(0, 200)); if (process.env.PILE) console.error('PILE :', e.stack); });
 p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) erreurs.push('console: ' + m.text().slice(0, 200)); });
@@ -186,6 +190,21 @@ const lieux = await p.evaluate(() => window.__lieux);
 const ile = lieux.find((l) => l.id === 'ile');
 const vus = { fenetres: 0, choix: 0, batiments: 0 };
 
+// La fenêtre de la montre : rien ne déborde, pas d'image cassée, des boutons d'au moins 44 px.
+const controleMontre = async (ou) => {
+  const d = await p.evaluate(([l, h]) => {
+    const f = document.querySelector('.mt-montre, body > .scene-montre .scene-cadre');
+    if (!f) return { absente: true };
+    const r = f.getBoundingClientRect();
+    const petits = [...f.querySelectorAll('button')].filter((b) => !b.hidden && b.offsetParent !== null && getComputedStyle(b).visibility !== 'hidden').map((b) => ({ b: (b.className || b.textContent).slice(0, 30), r: b.getBoundingClientRect() })).filter((x) => x.r.width < 43.5 || x.r.height < 43.5).map((x) => `${x.b} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`);
+    const dehors = [...f.querySelectorAll('button, h2, h3, p')].filter((e) => e.offsetParent !== null).map((e) => ({ e: e.className || e.tagName, r: e.getBoundingClientRect() })).filter((x) => x.r.width && (x.r.left < -1 || x.r.right > l + 1)).map((x) => x.e);
+    return { hors: r.left < -1 || r.right > l + 1 || r.top < -1 || r.bottom > h + 1, large: f.scrollWidth > f.clientWidth + 2, petits, dehors, casse: [...f.querySelectorAll('img')].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('src')?.slice(0, 60)) };
+  }, [L, H]);
+  if (d.absente) return note(`${ou} : la fenêtre de la montre n'est pas là`);
+  verifier(!d.hors && !d.large && !d.dehors.length, `${ou} : la montre déborde de l'écran (${JSON.stringify(d.dehors)})`);
+  verifier(!d.petits.length, `${ou} : boutons de la montre trop petits (${d.petits.join(', ')})`);
+  verifier(!d.casse.length, `${ou} : image cassée dans la montre (${d.casse.join(', ')})`);
+};
 const carte = () => p.$('.monde-carte');
 const LOIN = { ile: { x: 0, z: 20 }, club: { x: 7, z: 5 } }; // au Club, le point de départ est à la limite de la zone de Malik : // un endroit sans rien autour (dans une salle : son point de départ)
 const alertes = () => p.evaluate(() => [...document.querySelectorAll('.monde-etiquette.alerte')].map((e) => e.textContent));
@@ -629,6 +648,16 @@ async function essayerLieu(lieu) {
       if (['ileLutteurs', 'ileLutteursEquipe'].includes(action)) continue; // les fantômes de l'Île des Lutteurs : essai LUTTEURS=1
       if (['rivalMonde', 'rivalMondeEquipe', 'toto'].includes(action)) continue; // le Rival et Toto lancent un vrai combat (règles testées dans tests/rival et tests/toto)
       if (['arbitreLecon', 'arbitreReponse', 'arbitreSujets'].includes(action)) continue; // les arbitres : essai ARBITRE=1
+      if (action === 'montre') { // « Ouvrir ma montre » (Darius) : l'écran de la montre, puis sa croix
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(600);
+        verifier(await p.$('.mt-montre .mt-but'), `${ou} → ${boutons[i]} : la montre ne s'ouvre pas`);
+        await controleMontre(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-montre`);
+        await p.tap('.mt-montre [data-mp-fermer]').catch(() => {}); await pause(400);
+        verifier(!(await p.$('.mt-montre')) && (await p.evaluate(() => location.hash)) === '#monde', `${ou} → ${boutons[i]} : la montre ne se ferme pas`);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++;
+        continue;
+      }
       if (['son', 'compte', 'notifications', 'parrainage', 'nouveautes', 'tuto'].includes(action)) { // une petite fenêtre du jeu, par-dessus le monde
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
         verifier(await p.$('body > .voile'), `${ou} → ${boutons[i]} : la fenêtre du jeu ne s'ouvre pas`);
@@ -801,15 +830,16 @@ if (process.env.MYSTERE) {
   verifier(await p.$('#app .bloc-mystere'), 'Tableau des quêtes : la quête mystère n\'y est pas');
   await photo('mystere-tableau');
   await p.evaluate(() => { location.hash = '#monde'; }); await pause(1500);
-  // 4. L'œuf : il gravite avec le rond de Darius, puis JARVIS le range.
+  // 4. L'œuf : il gravite autour de la montre (elle a remplacé le rond de Darius), puis JARVIS le range.
   await va(loin);
   await p.tap('.monde-scene', { position: { x: 195, y: 420 } }); // un appui relance le délai d'inactivité
-  await p.waitForSelector('.monde-darius:not([hidden])', { timeout: 20000 }).catch(() => note('le rond de Darius n\'apparaît pas'));
+  await p.waitForSelector('body.monde-conseil .monde-montre:not([hidden])', { timeout: 20000 }).catch(() => note('JARVIS ne vient pas à côté de la montre'));
   await pause(400);
-  verifier(await p.$('.monde-oeuf:not([hidden])'), 'Œuf : pas visible autour du rond de Darius');
-  const ecart = await p.evaluate(() => { const c = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }; const o = c(document.querySelector('.monde-oeuf')), j = c(document.querySelector('.bouton-bug')), d = c(document.querySelector('.monde-darius')); return { oj: Math.hypot(o.x - j.x, o.y - j.y), od: Math.hypot(o.x - d.x, o.y - d.y), jd: Math.hypot(j.x - d.x, j.y - d.y) }; });
+  verifier(await p.$('.monde-oeuf:not([hidden])'), 'Œuf : pas visible autour de la montre');
+  const ecart = await p.evaluate(() => { const c = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }; const o = c(document.querySelector('.monde-oeuf')), j = c(document.querySelector('.bouton-bug')), d = c(document.querySelector('.monde-montre')); return { oj: Math.hypot(o.x - j.x, o.y - j.y), od: Math.hypot(o.x - d.x, o.y - d.y), jd: Math.hypot(j.x - d.x, j.y - d.y) }; });
   console.log('œuf :', ecart);
-  verifier(ecart.oj > 80 && Math.abs(ecart.od - ecart.jd) < 12, 'Œuf : pas à l\'opposé de JARVIS autour de Darius');
+  // JARVIS ne gravite plus (10/12/2026 : il se pose à gauche du rond) : on vérifie seulement que l'œuf tourne autour de la montre.
+  verifier(ecart.od > 24 && ecart.od < 48, `Œuf : il ne tourne pas autour de la montre (${JSON.stringify(ecart)})`);
   await photo('mystere-oeuf');
   await p.waitForFunction(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).mystere?.enCours?.range === true, null, { timeout: 25000 }).catch(() => note('Œuf : JARVIS ne le range pas'));
   await pause(1600); // l'œuf met 600 ms à disparaître : il faut plus, même avec les pauses raccourcies du robot rapide
@@ -1571,8 +1601,11 @@ if (process.env.SAC) {
 // de lui, le bouton « Double jambe » (au-dessus de la barre du bas, au moins 44 px, sur rien d'autre) ; on le touche :
 // l'animation passe par ses moments, les commandes sont figées ; puis le relevé (Corentin, 10/12/2026) : le joueur,
 // appuyé sur le gardien, se relève le premier et reprend la main ; le gardien roule sur le côté, passe à plat ventre,
-// à quatre pattes, à genoux, un genou et un pied, debout, et revient à sa place. Les deux finissent debout, le
-// gardien dit sa phrase et le joueur peut repartir.
+// à quatre pattes, à genoux, un genou et un pied, debout, et revient à sa place. Les deux finissent debout.
+// La suite (Corentin, 10/12/2026) : Eric n'a pas de combat : il fait semblant de vouloir lutter (une garde pour rire
+// et sa phrase), le joueur garde la main ; à force, « encore toi ? », puis il est lassé (plus de garde). Malik propose
+// un combat : il dit sa phrase, puis sa fenêtre de combat s'ouvre (coach ou équipe) ; journée finie : il fait semblant.
+// Tengiz, gardien de pont : sa phrase, puis son défi.
 if (process.env.ACTION) {
   const GARDIEN = 'vestiaire-gardien', DUREE = 1.65, MAIN_AU_PLUS = 5, TOUT_AU_PLUS = 8; // secondes : l'action, puis le joueur a la main, puis tout est fini
   const action = () => p.evaluate(() => window.__monde.etatAction());
@@ -1601,7 +1634,7 @@ if (process.env.ACTION) {
     verifier(b.texte === 'Double jambe' && /Eric/.test(b.label ?? ''), `Action : mauvais bouton (« ${b.texte} », « ${b.label} »)`);
     verifier(b.l >= 44 && b.h >= 44, `Action : bouton de moins de 44 px (${Math.round(b.l)}×${Math.round(b.h)})`);
     verifier(b.x >= 0 && b.droite <= L && b.y >= 0 && b.bas <= H, 'Action : le bouton sort de l\'écran');
-    const dessus = await p.evaluate(() => { const r = document.querySelector('.monde-action').getBoundingClientRect(); return [...document.querySelectorAll('.monde-dock, .monde-carte, .monde-bulle, .monde-objectif, .monde-plan, .monde-gain, .monde-sauve, .monde-darius, .monde-aide')].filter((e) => !e.hidden && e.offsetParent !== null).filter((e) => { const q = e.getBoundingClientRect(); return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; }).map((e) => e.className); });
+    const dessus = await p.evaluate(() => { const r = document.querySelector('.monde-action').getBoundingClientRect(); return [...document.querySelectorAll('.monde-dock, .monde-carte, .monde-bulle, .monde-objectif, .monde-plan, .monde-gain, .monde-sauve, .monde-montre, .monde-aide')].filter((e) => !e.hidden && e.offsetParent !== null).filter((e) => { const q = e.getBoundingClientRect(); return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; }).map((e) => e.className); });
     verifier(!dessus.length, `Action : le bouton chevauche ${dessus.join(', ')}`);
     verifier(await p.evaluate(() => { const r = document.querySelector('.monde-action').getBoundingClientRect(), d = document.querySelector('.monde-dock').getBoundingClientRect(); return r.bottom <= d.top; }), 'Action : le bouton n\'est pas au-dessus de la barre du bas');
     verifier((await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.length)) <= 2, 'Action : la fenêtre du gardien a plus de deux choix');
@@ -1635,6 +1668,18 @@ if (process.env.ACTION) {
       await p.waitForTimeout(40);
     }
     await geste;
+    // Eric n'a pas de combat : il fait semblant de vouloir lutter. La garde commence dès qu'il est debout, sa phrase
+    // au-dessus de lui ; le joueur a la main pendant ce temps.
+    const lireReplique = () => p.evaluate(() => { const e = document.querySelector('.monde-replique'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { texte: e.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
+    const garde = await action();
+    verifier(garde.semblant === GARDIEN, `Semblant : Eric ne fait pas semblant de vouloir lutter (${JSON.stringify(garde.semblant)})`);
+    verifier(garde.main, 'Semblant : le joueur n\'a pas la main pendant la garde d\'Eric');
+    await p.waitForTimeout(700);
+    const dit = await lireReplique(), enGarde = await action();
+    verifier(enGarde.semblant === GARDIEN && !enGarde.debout.pnj, `Semblant : Eric reste au repos (${JSON.stringify(enGarde.debout)})`);
+    await cliche('action-semblant');
+    await p.waitForFunction(() => !window.__monde.etatAction().semblant, null, { timeout: 8000 }).catch(() => note('Semblant : la garde d\'Eric ne se termine pas'));
+    await p.waitForTimeout(150);
     const apres = await action();
     if (placeMain) { const parti = await etat(); verifier(Math.hypot(parti.x - placeMain.x, parti.z - placeMain.z) > 0.05, `Relevé : le joueur a la main mais ne peut pas bouger (${JSON.stringify(parti)})`); }
     console.log('Action : moments vus', [...phases].join(' → '), '· joueur :', tempsJoueur.join(' → '), '· gardien :', tempsGardien.join(' → '));
@@ -1655,12 +1700,10 @@ if (process.env.ACTION) {
     // Les deux sont debout, droits, à leur place ; le joueur a la main.
     verifier(apres.debout.joueur && apres.debout.pnj, `Relevé : à la fin, quelqu'un n'est pas debout à sa place (${JSON.stringify(apres.debout)})`);
     verifier(apres.main && !apres.releve.attaquant && !apres.releve.defenseur, `Relevé : à la fin, le joueur n'a pas la main (${JSON.stringify(apres)})`);
-    // Le gardien réagit : sa phrase, dans une bulle entière à l'écran.
-    await pause(500);
-    const dit = await p.evaluate(() => { const e = document.querySelector('.monde-replique'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { texte: e.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
-    verifier(dit && /double jambe/i.test(dit.texte), `Action : le gardien ne dit pas sa phrase (${JSON.stringify(dit)})`);
-    verifier(dit?.dedans, 'Action : la phrase du gardien sort de l\'écran');
-    await cliche('action-reaction');
+    // Sa phrase à lui, dans une bulle entière à l'écran (lue pendant la garde).
+    verifier(dit && /laver le sol/i.test(dit.texte), `Semblant : Eric ne dit pas sa phrase (${JSON.stringify(dit)})`);
+    verifier(dit?.dedans, 'Semblant : la phrase d\'Eric sort de l\'écran');
+    console.log('Semblant : Eric dit «', dit?.texte, '»');
     // Le joueur repart : le doigt le déplace de nouveau.
     const fin = await etat();
     await glisser(195, 600, 300, 600); await p.waitForTimeout(400);
@@ -1685,10 +1728,120 @@ if (process.env.ACTION) {
       const dit2 = await p.evaluate(() => document.querySelector('.monde-replique:not([hidden])')?.textContent ?? null);
       verifier(dit2 && dit2 !== dit?.texte, `Action : la phrase ne change pas la deuxième fois (« ${dit2} »)`);
     } else note('Action : pas de bouton pour recommencer');
+    // Encore, et encore : sa troisième phrase, deux fois « encore toi ? » (il prend toujours la garde), puis il est
+    // lassé : une phrase courte, sans la garde. Le joueur garde la main à chaque fois.
+    const suites = [];
+    for (let k = 3; k <= 6; k++) {
+      await p.waitForFunction(() => !window.__monde.etatAction().semblant, null, { timeout: 8000 }).catch(() => {});
+      await va(porte); await pause(300);
+      if (!(await bouton())) { note(`Semblant : pas de bouton pour la ${k}e double jambe`); break; }
+      await p.tap('.monde-action');
+      await p.waitForFunction((n) => window.__monde.etatAction().jouees === n, k, { timeout: 15000 }).catch(() => note(`Semblant : la ${k}e double jambe ne se termine pas`));
+      await p.waitForTimeout(300);
+      const a = await action();
+      suites.push({ texte: a.replique, garde: a.semblant === GARDIEN, main: a.main });
+    }
+    console.log('Semblant : à force,', suites.map((x) => `« ${x.texte} »${x.garde ? '' : ' (sans la garde)'}`).join(' · '));
+    verifier(suites.length === 4 && suites.every((x) => x.texte && x.main), `Semblant : une phrase manque, ou le joueur n'a pas la main (${JSON.stringify(suites)})`);
+    verifier(suites[0]?.garde && !/encore/i.test(suites[0]?.texte ?? ''), 'Semblant : la troisième fois, Eric n\'a pas sa troisième phrase');
+    verifier(/encore/i.test(suites[1]?.texte ?? '') && /encore/i.test(suites[2]?.texte ?? '') && suites[1]?.garde && suites[2]?.garde, 'Semblant : pas de « encore toi ? » après ses phrases');
+    verifier(suites[3] && !suites[3].garde && /Stop|Pouce/.test(suites[3].texte ?? ''), `Semblant : Eric ne se lasse pas (${JSON.stringify(suites[3])})`);
+    if (suites[3] && !suites[3].garde) await cliche('action-lasse');
     // Loin de lui : plus de bouton.
     await va({ x: 4, z: 3 }); await pause(600);
     verifier(!(await bouton()), 'Action : le bouton reste affiché loin du gardien');
     vus.actions = (await action()).jouees;
+  }
+  // ----- Un personnage qui propose un combat : Malik. La double jambe, sa phrase (environ 1,5 s), puis sa fenêtre de
+  // combat, la même que quand on lui parle (« avec mon coach » ou « mon équipe »). Rien n'est gagné ni compté.
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const attaquer = async (qui, nom) => { // touche le bouton, attend la fin de l'action et du relevé ; rend l'état à ce moment-là
+    await p.waitForFunction((id) => window.__monde.etatAction().cible === id, qui, { timeout: 15000 }).catch(() => note(`Action : ${nom} n'est pas à portée (son modèle 3D est-il chargé ?)`));
+    const bt = await bouton();
+    verifier(bt && new RegExp(nom).test(bt.label ?? ''), `Action : pas de bouton « Double jambe sur ${nom} » (${JSON.stringify(bt)})`);
+    if (!bt) return null;
+    const n = (await action()).jouees;
+    await p.tap('.monde-action');
+    await p.waitForFunction((k) => window.__monde.etatAction().jouees === k + 1, n, { timeout: 15000 }).catch(() => note(`Action : la double jambe sur ${nom} ne se termine pas`));
+    return { t: Date.now(), ...(await action()) };
+  };
+  const ecrireMalik = async (victoires) => {
+    await p.evaluate((v) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); const j = (() => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; })(); c.malik = { jour: j, victoires: v }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, victoires);
+    await p.reload(); await attendreMonde(60000); await pause(1500);
+  };
+  await allerScene('malik');
+  await p.waitForFunction(() => window.__monde.etatAction().modeleJoueur, null, { timeout: 15000 }).catch(() => {});
+  await ecarterMystere('action, Malik'); await passerCartes();
+  const avantMalik = await sauve();
+  const m = await attaquer('club-malik', 'Malik');
+  if (m) {
+    verifier(m.replique && /tapis|à mon tour/i.test(m.replique) && !m.semblant, `Combat : Malik ne dit pas sa phrase d'avant combat (${JSON.stringify(m.replique)}, garde : ${m.semblant})`);
+    verifier(!(await p.$('.monde-carte .mc-choix button[data-action="malik"]')), 'Combat : la fenêtre de Malik s\'ouvre avant sa phrase');
+    await cliche('action-malik-phrase');
+    await p.waitForSelector('.monde-carte .mc-choix button[data-action="malik"]', { timeout: 5000 }).catch(() => note('Combat : après la double jambe et sa phrase, la fenêtre de combat de Malik ne s\'ouvre pas'));
+    const delai = Date.now() - m.t;
+    const choix = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer):not(.mc-refuser)', (l) => l.map((b) => b.dataset.action));
+    console.log(`Combat : Malik dit « ${m.replique} », sa fenêtre s'ouvre ${(delai / 1000).toFixed(2)} s après · choix : ${choix.join(', ')}`);
+    verifier(delai >= 1200 && delai <= 4000, `Combat : la fenêtre de Malik s'ouvre ${delai} ms après sa phrase (attendu : environ 1,5 s)`);
+    verifier(choix.includes('malik') && choix.includes('malikEquipe'), `Combat : la fenêtre de Malik ne garde pas le choix « coach ou équipe » (${choix.join(', ')})`);
+    verifier(!(await p.$('[data-quitter]')), 'Combat : le combat de Malik est lancé sans laisser le choix au joueur');
+    verifier((await action()).main, 'Combat : le joueur n\'a pas la main devant la fenêtre de Malik');
+    await controle('action, fenêtre de Malik'); await cliche('action-malik-fenetre');
+    const apresMalik = await sauve();
+    verifier(apresMalik.dollars === avantMalik.dollars && JSON.stringify(apresMalik.malik) === JSON.stringify(avantMalik.malik), 'Combat : la double jambe sur Malik change les pièces ou son compteur du jour');
+    // La croix : le combat n'est pas lancé, le joueur repart.
+    await p.evaluate(() => [...document.querySelectorAll('.monde-carte .mc-refuser, .monde-carte .monde-croix')].find((b) => !b.hidden && b.offsetParent !== null)?.click()); await pause(400);
+    verifier(!(await p.$('.monde-carte .mc-choix button[data-action="malik"]')), 'Combat : la croix ne referme pas la fenêtre de Malik');
+    const ici = await etat();
+    await glisser(195, 600, 300, 600); await p.waitForTimeout(400);
+    const la = await etat();
+    verifier(Math.hypot(la.x - ici.x, la.z - ici.z) > 0.05, 'Combat : après la fenêtre de Malik, le joueur ne peut pas repartir');
+  }
+  // Sa journée est finie (cinq victoires) : plus de combat. Il fait semblant de vouloir lutter et dit pourquoi ; aucune fenêtre ne s'ouvre.
+  await ecrireMalik(5);
+  await ecarterMystere('action, Malik rincé'); await passerCartes();
+  const rince = await attaquer('club-malik', 'Malik');
+  if (rince) {
+    verifier(rince.semblant === 'club-malik' && /rincé/i.test(rince.replique ?? ''), `Combat : journée finie, Malik ne fait pas semblant en disant pourquoi (${JSON.stringify(rince.replique)}, garde : ${rince.semblant})`);
+    console.log(`Combat : journée finie, Malik dit « ${rince.replique} »`);
+    await p.waitForTimeout(700); await cliche('action-malik-rince');
+    await p.waitForTimeout(2600);
+    verifier(!(await p.$('.monde-carte .mc-choix button[data-action="malik"]')) && !(await p.$('[data-quitter]')), 'Combat : journée finie, le combat de Malik se lance quand même');
+    verifier((await sauve()).malik?.victoires === 5, 'Combat : journée finie, le compteur de Malik a changé');
+    verifier((await action()).main, 'Combat : journée finie, le joueur n\'a pas la main après la garde de Malik');
+  }
+  // ----- Un gardien de pont : Tengiz. Son défi s'impose quand on arrive devant lui ; on le refuse (petite croix : retour au
+  // début du pont), on revient vers lui pas à pas : dès qu'il est à portée, la double jambe. Sa phrase, puis son défi.
+  await allerScene('equipe-monde-gardien');
+  await ecarterMystere('action, Tengiz'); await passerCartes();
+  const refuser = async () => { const r = await p.$('.monde-carte .mc-refuser'); if (r) { await r.tap(); await pause(500); } };
+  const tengiz = lieux.find((l) => l.id === 'pont-montagne').objets.find((o) => o.id === 'fantome-tengiz');
+  await p.waitForSelector('.monde-carte .mc-choix button[data-action="gardien"]', { timeout: 5000 }).catch(() => {});
+  await refuser();
+  let portee = false;
+  const depart = await etat();
+  for (let k = 0; k <= 40 && !portee; k++) { // du début du pont vers Tengiz, par petits pas
+    const part = k / 40;
+    await p.evaluate(([x, z]) => window.__monde.placer(x, z), [depart.x + (tengiz.porte.x - depart.x) * part, depart.z + (tengiz.porte.z - depart.z) * part]);
+    await p.waitForTimeout(160);
+    if (await p.$('.monde-carte .mc-choix button[data-action="gardien"]')) break; // son défi s'impose avant
+    portee = (await action()).cible === 'fantome-tengiz' && !!(await bouton());
+  }
+  if (!portee) console.log('Combat : Tengiz lance son défi avant que la double jambe soit à portée (son défi s\'impose de plus loin) : pas essayé ici.');
+  else {
+    const avantPont = await sauve();
+    const g = await attaquer('fantome-tengiz', 'Tengiz');
+    if (g) {
+      verifier(g.replique && /gardien|garde/i.test(g.replique) && !g.semblant, `Combat : Tengiz ne dit pas sa phrase d'avant combat (${JSON.stringify(g.replique)})`);
+      await cliche('action-tengiz-phrase');
+      const suite = await p.waitForFunction(() => !!document.querySelector('.monde-carte .mc-choix button[data-action="gardien"], .monde-presentoir, [data-quitter]'), null, { timeout: 6000 }).then(() => true, () => false);
+      const quoi = await p.evaluate(() => (document.querySelector('[data-quitter]') ? 'combat lancé' : document.querySelector('.monde-carte .mc-choix button[data-action="gardien"]') ? `fenêtre du défi (${[...document.querySelectorAll('.monde-carte .mc-choix button:not(.mc-passer):not(.mc-refuser)')].map((b) => b.textContent).join(' / ')})` : document.querySelector('.monde-presentoir') ? 'choix du lutteur' : 'rien'));
+      console.log(`Combat : Tengiz dit « ${g.replique} », puis : ${quoi}`);
+      verifier(suite, 'Combat : après la double jambe et sa phrase, le défi de Tengiz ne se lance pas');
+      await p.waitForTimeout(600); await cliche('action-tengiz-suite');
+      const apresPont = await sauve();
+      verifier(apresPont.dollars === avantPont.dollars && JSON.stringify(apresPont.ponts) === JSON.stringify(avantPont.ponts), 'Combat : la double jambe sur Tengiz change les pièces ou ouvre le pont');
+    }
   }
   await bilan();
 }
@@ -2340,6 +2493,122 @@ if (process.env.LUTTEURS) {
   await bilan();
 }
 
+// ---------- MONTRE=1 : la montre connectée (Corentin, 10/12/2026) ----------
+// La scène d'arrivée (Darius et Cocoach), la remise, un message reçu après le premier combat, l'écran de la montre,
+// une conversation, « Y aller », puis la scène d'arrivée passée d'un seul appui.
+if (process.env.MONTRE) {
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const rond = () => p.evaluate(() => { const r = document.querySelector('.monde-montre'); if (!r || r.hidden || getComputedStyle(r).visibility === 'hidden') return null; const q = r.getBoundingClientRect(), n = r.querySelector('.mm-pastille'); return { l: Math.round(q.width), h: Math.round(q.height), dans: q.left >= 0 && q.right <= innerWidth && q.top >= 0, nonLus: n.hidden ? 0 : Number(n.textContent), nom: r.getAttribute('aria-label') }; });
+  const scene = () => p.evaluate(() => { const s = document.querySelector('body > .scene-montre'); return s ? { bulles: s.querySelectorAll('.replique').length, qui: [...s.querySelectorAll('.replique-bulle b')].map((b) => b.textContent), suite: s.querySelector('[data-suite]')?.textContent, passer: s.querySelector('[data-passer]')?.hidden ? null : s.querySelector('[data-passer]')?.textContent } : null; });
+  // 1. L'arrivée : pas de montre avant la scène ; la scène joue toute seule, en bulles.
+  await p.waitForSelector('body > .scene-montre', { timeout: 15000 }).catch(() => note('Arrivée : la scène de Darius et Cocoach ne se lance pas'));
+  await pause(500);
+  let s = await scene();
+  console.log('arrivée :', JSON.stringify(s));
+  verifier(s?.bulles === 1 && s.qui[0] === 'Darius' && s.passer === 'Passer' && s.suite === 'Suite', `Arrivée : la scène ne commence pas par une bulle de Darius avec « Suite » et « Passer » (${JSON.stringify(s)})`);
+  verifier(await p.evaluate(() => { const i = document.querySelector('.scene-montre .replique-portrait :is(img, .portrait-img, [style*="background"])'); return !!i; }), 'Arrivée : Darius n\'a pas de portrait');
+  verifier(!(await rond()), 'Arrivée : le rond de la montre se voit déjà pendant la scène (elle n\'est pas encore remise)');
+  await controleMontre('Arrivée'); await cliche('montre-arrivee-1');
+  let tours = 0;
+  while ((s = await scene()) && s.suite === 'Suite' && tours++ < 12) { await p.tap('.scene-montre [data-suite]'); await pause(250); if (tours === 3) await cliche('montre-arrivee-2'); }
+  s = await scene();
+  verifier(s && s.bulles >= 4 && s.qui.includes('Cocoach') && !s.passer, `Arrivée : la fin de la scène n'est pas celle attendue (${JSON.stringify(s)})`);
+  await controleMontre('Arrivée (fin)'); await cliche('montre-arrivee-fin');
+  await p.tap('.scene-montre [data-suite]'); await pause(600);
+  verifier(!(await scene()), 'Arrivée : la scène ne se ferme pas');
+  // 2. La remise : le rond est là, sous la mini-carte, sans non-lu ; le but du moment parle du premier combat.
+  let r = await rond();
+  console.log('rond :', JSON.stringify(r));
+  verifier(r && r.l >= 44 && r.h >= 44 && r.dans && r.nonLus === 0, `Remise : le rond de la montre n'est pas bon (${JSON.stringify(r)})`);
+  verifier((await sauve()).montre?.recue, 'Remise : la montre n\'est pas notée dans la sauvegarde');
+  const but = await p.evaluate(() => document.querySelector('.monde-objectif span')?.textContent ?? '');
+  verifier(/Malik/.test(but), `Remise : le premier but n'est pas le premier combat chez Malik (${but})`);
+  await cliche('montre-remise');
+  // 3. « Y aller » depuis la montre : la fenêtre se ferme, la flèche part vers la Maison du club.
+  await p.tap('.monde-montre'); await pause(500);
+  verifier(await p.$('.mt-montre .mt-but [data-mt-aller]'), 'Montre : pas de but du moment avec « Y aller »');
+  verifier((await p.$$('.mt-montre .mt-conv')).length === 1, 'Montre : la conversation de Darius n\'est pas dans la liste');
+  await controleMontre('Montre (remise)'); await cliche('montre-ecran-remise');
+  await p.tap('.mt-montre .mt-but [data-mt-aller]'); await pause(600);
+  verifier(!(await p.$('.mt-montre')), '« Y aller » : la montre ne se referme pas');
+  const guide = await p.evaluate(() => ({ cible: window.__montre.cible(), guide: window.__montre.guide(), note: document.querySelector('.monde-note')?.hidden === false ? document.querySelector('.monde-note').textContent : null }));
+  console.log('y aller :', JSON.stringify(guide));
+  verifier(guide.cible === 'club-malik' && guide.guide, `« Y aller » : la flèche ne part pas vers Malik (${JSON.stringify(guide)})`);
+  await pause(900); await cliche('montre-y-aller');
+  // 4. Le premier combat gagné (passé) : Cocoach écrit. Le rond vibre, sa pastille compte, son visage s'affiche.
+  await allerScene('club');
+  const malik = lieux.find((l) => l.id === 'club').objets.find((x) => x.id === 'club-malik');
+  await va({ x: 0, z: 3 }); await va(malik.porte); await pause(500);
+  verifier(await p.$('.monde-carte .mc-choix button[data-action="malik"]'), 'Montre : Malik ne propose pas le combat');
+  await p.tap('.monde-carte .mc-passer').catch(() => note('Montre : pas de bouton « Passer (victoire) » chez Malik'));
+  await p.waitForFunction(() => /Combat passé/.test(document.querySelector('.monde-carte')?.getAttribute('aria-label') ?? ''), null, { timeout: 8000 }).catch(() => note('Montre : le combat passé n\'est pas annoncé'));
+  await fermerCarte().catch(() => {}); await pause(600); await passerTrophee();
+  verifier((await p.evaluate(() => window.__montre.faits().victoires)) >= 1, 'Montre : la victoire contre Malik n\'est pas comptée par la montre');
+  await va(LOIN.club);
+  for (let i = 0; i < 6 && (await carte()); i++) { await fermerCarte().catch(() => {}); await pause(300); }
+  await p.waitForFunction(() => { const n = document.querySelector('.monde-montre .mm-pastille'); return !!n && !n.hidden; }, null, { timeout: 40000 }).catch(() => note('Message : rien n\'arrive sur la montre après la première victoire'));
+  const arrive = await p.evaluate(() => ({ secoue: !!document.querySelector('.monde-montre')?.classList.contains('mm-secoue'), mot: document.querySelector('.monde-montre-note')?.hidden === false ? document.querySelector('.monde-montre-note').textContent : null, visage: !!document.querySelector('.monde-montre .mm-cadran.mm-parle') }));
+  r = await rond();
+  console.log('message :', JSON.stringify({ r, arrive }));
+  verifier(r?.nonLus >= 1 && arrive.visage, `Message : pas de pastille ou pas de visage sur le rond (${JSON.stringify(r)})`);
+  verifier(arrive.secoue || arrive.mot, 'Message : le rond ne bouge pas et aucun mot ne s\'affiche');
+  await cliche('montre-message-recu');
+  // 5. L'écran de la montre : la conversation non lue en tête, puis la conversation, puis la lecture en bulles.
+  await p.tap('.monde-montre'); await pause(500);
+  const liste = await p.evaluate(() => [...document.querySelectorAll('.mt-montre .mt-conv')].map((c) => ({ nom: c.querySelector('b').textContent, neuf: c.classList.contains('mt-neuf') })));
+  console.log('conversations :', JSON.stringify(liste));
+  verifier(liste.length >= 1 && liste[0].neuf, `Montre : la conversation non lue n'est pas en tête (${JSON.stringify(liste)})`);
+  await controleMontre('Montre'); await cliche('montre-ecran');
+  await p.tap('.mt-montre .mt-conv.mt-neuf'); await pause(500);
+  verifier(await p.$('.mt-montre .mt-fil .mt-message.mt-neuf [data-mt-lire]'), 'Conversation : pas de message non lu à lire');
+  await controleMontre('Conversation'); await cliche('montre-conversation');
+  await p.tap('.mt-montre .mt-message.mt-neuf [data-mt-lire]'); await pause(500);
+  s = await scene();
+  verifier(s?.bulles === 1, `Lecture : le message ne s'ouvre pas en bulles (${JSON.stringify(s)})`);
+  await controleMontre('Lecture'); await cliche('montre-lecture');
+  tours = 0;
+  while ((s = await scene()) && s.suite === 'Suite' && tours++ < 12) { await p.tap('.scene-montre [data-suite]'); await pause(250); }
+  s = await scene();
+  verifier(s?.suite === 'Y aller' && s.passer, `Lecture : la dernière bulle ne propose pas « Y aller » (${JSON.stringify(s)})`);
+  await cliche('montre-lecture-fin');
+  await p.tap('.scene-montre [data-passer]'); await pause(500);
+  verifier(await p.$('.mt-montre .mt-fil'), 'Lecture : « Fermer » ne ramène pas à la conversation');
+  verifier(!(await p.$('.mt-montre .mt-message.mt-neuf')), 'Lecture : le message reste « non lu »');
+  await cliche('montre-conversation-lue');
+  await p.tap('.mt-montre [data-mt-retour]'); await pause(400);
+  verifier(await p.$('.mt-montre .mt-but'), 'Conversation : la flèche de retour ne ramène pas à la montre');
+  await p.tap('.mt-montre [data-mp-fermer]'); await pause(400);
+  verifier(!/Malik/.test(await p.evaluate(() => document.querySelector('.monde-objectif span')?.textContent ?? '')), 'But du moment : il reste sur le premier combat après la victoire');
+  r = await rond();
+  verifier(r && r.nonLus === 0, `Montre : la pastille ne s'efface pas une fois le message lu (${JSON.stringify(r)})`);
+  // 6. Après une recharge : rien n'est rejoué, la montre et ses messages sont toujours là.
+  await p.reload(); await attendreMonde(60000); await pause(2500);
+  verifier(!(await scene()), 'Recharge : la scène d\'arrivée est rejouée');
+  const m0 = (await sauve()).montre;
+  verifier((await rond()) && m0.messages.length >= 2, 'Recharge : la montre ou ses messages ont disparu');
+  // 7. Une partie neuve qui passe la scène : un appui sur « Passer », la montre est remise quand même.
+  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); delete c.montre; delete c.malik; c.victoires = 0; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); });
+  await p.reload(); await attendreMonde(60000);
+  await p.waitForSelector('body > .scene-montre [data-passer]', { timeout: 15000 }).catch(() => note('Scène passée : la scène d\'arrivée ne revient pas pour une partie sans montre'));
+  if (await p.$('body > .scene-montre [data-passer]')) { await p.tap('.scene-montre [data-passer]'); await pause(500); }
+  verifier(!(await scene()), 'Scène passée : « Passer » ne ferme pas la scène');
+  r = await rond();
+  verifier(r && r.nonLus === 0 && (await sauve()).montre?.recue, `Scène passée : la montre n'est pas remise (${JSON.stringify(r)})`);
+  verifier(await p.evaluate(() => /Malik/.test(document.querySelector('.monde-objectif span')?.textContent ?? '')), 'Scène passée : le premier but n\'est pas affiché');
+  await cliche('montre-scene-passee');
+  // 8. Un joueur qui avait déjà avancé : pas de scène, un accueil court sur la montre.
+  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); delete c.montre; c.victoires = 3; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); });
+  await p.reload(); await attendreMonde(60000);
+  await p.waitForFunction(() => window.__montre?.recue(), null, { timeout: 15000 }).catch(() => note('Ancien joueur : la montre n\'est pas remise'));
+  await pause(500);
+  verifier(!(await scene()), 'Ancien joueur : une scène lui barre l\'écran');
+  const anc = (await sauve()).montre;
+  console.log('ancien :', JSON.stringify({ messages: anc?.messages.map((m) => m.cle), partis: Object.keys(anc?.partis ?? {}) }));
+  verifier(anc?.messages[0]?.cle === 'retrouvailles' && !anc.messages[0].lu, `Ancien joueur : pas d'accueil court (${JSON.stringify(anc?.messages)})`);
+  await cliche('montre-ancien-joueur');
+  await bilan();
+}
+
 if (process.env.MALIK) {
   const club = ile.objets.find((x) => x.interieur === 'club');
   const salle = lieux.find((l) => l.id === 'club');
@@ -2422,22 +2691,23 @@ await photo('ile');
 // Au départ : l'objectif en haut, l'alerte du cadeau du jour, le bouton JARVIS, tous assez grands pour le doigt.
 verifier((await p.textContent('.monde-objectif span'))?.length > 3, 'Objectif : vide');
 verifier((await alertes()).some((x) => x.includes('Boîte aux lettres')), 'Alerte : pas de signe sur la Boîte aux lettres alors que le cadeau du jour attend');
-// Le bouton JARVIS ne se montre qu'avec le rond de Darius (joueur inactif) : on touche l'écran, tout doit disparaître.
+// La montre reste visible ; le bouton JARVIS et la flèche ne se montrent que joueur inactif : on touche l'écran, ils disparaissent.
 await p.tap('.monde-scene', { position: { x: 195, y: 420 } }); await pause(300);
-verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); const r = document.querySelector('.monde-darius'); return (!r || r.hidden) && (!b || getComputedStyle(b).visibility === 'hidden') && (document.querySelector('.monde-fleche')?.hidden ?? true); }), 'Bouton JARVIS, rond de Darius ou flèche : encore visibles juste après avoir touché l\'écran');
+verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); return (!b || getComputedStyle(b).visibility === 'hidden') && (document.querySelector('.monde-fleche')?.hidden ?? true); }), 'Bouton JARVIS ou flèche : encore visibles juste après avoir touché l\'écran');
+verifier(await p.evaluate(() => { const r = document.querySelector('.monde-montre'); if (!r || r.hidden) return false; const q = r.getBoundingClientRect(); return q.width >= 44 && q.height >= 44 && q.right <= innerWidth; }), 'Montre : son rond n\'est pas là (ou trop petit) alors qu\'elle a été remise');
 await controle('Monde');
 });
 await etape('île principale', () => essayerLieu(ile));
 for (const b of ile.objets.filter((x) => x.interieur)) await etape(`bâtiment ${b.interieur}`, () => entrerEtEssayer(b));
 await etape('objectif, menus, doigt et conseil de Darius', async () => {
 
-// L'objectif en haut : un appui ouvre le conseil de Darius ; toucher à côté le referme.
+// L'objectif en haut : un appui ouvre la montre (le but du moment et « Y aller ») ; sa croix la referme.
 await va(LOIN.ile);
 await p.tap('.monde-objectif'); await pause(500);
-verifier(await p.$('.monde-carte .mc-portrait'), 'Objectif : le conseil de Darius ne s\'ouvre pas');
-await controle('Objectif'); await photo('objectif-conseil');
-await p.touchscreen.tap(195, 300); await pause(300);
-verifier(!(await carte()), 'Conseil : toucher à côté ne le ferme pas');
+verifier(await p.$('.mt-montre .mt-but'), 'Objectif : la montre ne s\'ouvre pas sur le but du moment');
+await controleMontre('Objectif'); await photo('objectif-montre');
+await p.tap('.mt-montre [data-mp-fermer]'); await pause(300);
+verifier(!(await p.$('.mt-montre')), 'Montre : sa croix ne la ferme pas');
 
 // Le bouton Menus : les menus du jeu dans la fenêtre, puis une rubrique, puis la croix.
 await p.tap('.monde-menus'); await pause(1800);
@@ -2487,33 +2757,37 @@ const g1 = await etat();
 verifier(Math.abs(g1.x - g0.x) < 0.01 && Math.abs(g1.z - g0.z) < 0.01, 'Doigt : le personnage bouge alors qu\'une section est ouverte');
 await croixSection('Menus');
 
-// Le conseil de Darius (rond qui apparaît après un moment sans toucher l'écran).
+// Le coup de pouce (après un moment sans toucher l'écran) : JARVIS vient à côté de la montre, la flèche se pose.
 await va({ x: 0, z: 4 });
-await p.waitForSelector('.monde-darius:not([hidden])', { timeout: 20000 }).catch(() => note('Darius : son rond n\'apparaît pas'));
-if (await p.$('.monde-darius:not([hidden])')) {
-  await pause(600); await photo('darius-rond');
-  // Avec le rond : le bouton JARVIS (assez grand, dans l'écran) et la flèche vers ce qui attend le joueur.
-  verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); if (!b || getComputedStyle(b).visibility === 'hidden') return false; const r = b.getBoundingClientRect(); return r.width >= 44 && r.left >= 0 && r.right <= innerWidth && r.top > 0 && r.bottom <= innerHeight; }), 'Bouton JARVIS : pas visible (ou hors écran) autour du rond de Darius');
+const aide = () => p.waitForSelector('body.monde-conseil .monde-montre:not([hidden])', { timeout: 20000 });
+await aide().catch(() => note('Coup de pouce : JARVIS ne vient pas à côté de la montre'));
+if (await p.$('body.monde-conseil .monde-montre:not([hidden])')) {
+  await pause(600); await photo('montre-rond');
+  // Avec la montre : le bouton JARVIS (assez grand, dans l'écran) et la flèche vers ce qui attend le joueur.
+  verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); if (!b || getComputedStyle(b).visibility === 'hidden') return false; const r = b.getBoundingClientRect(); return r.width >= 44 && r.left >= 0 && r.right <= innerWidth && r.top > 0 && r.bottom <= innerHeight; }), 'Bouton JARVIS : pas visible (ou hors écran) à côté de la montre');
+  verifier(await p.evaluate(() => { const a = document.querySelector('.bouton-bug').getBoundingClientRect(), b = document.querySelector('.monde-montre').getBoundingClientRect(); return a.right <= b.left + 2 || a.left >= b.right - 2 || a.bottom <= b.top + 2 || a.top >= b.bottom - 2; }), 'Bouton JARVIS : il chevauche la montre');
   console.log('flèche :', await p.evaluate(() => { const f = document.querySelector('.monde-fleche'); return f ? { cachee: f.hidden, alertes: [...document.querySelectorAll('.monde-etiquette.alerte')].length } : null; }));
-  // Toucher le bouton JARVIS ouvre sa fenêtre : le bouton, le rond et la flèche doivent alors disparaître (bug du 08/12/2026).
+  // Toucher le bouton JARVIS ouvre sa fenêtre : le bouton, la montre et la flèche doivent alors disparaître (bug du 08/12/2026).
   await p.evaluate(() => document.querySelector('.bouton-bug')?.click()); await pause(1500);
   verifier(await p.$('body > .voile'), 'Bouton JARVIS : sa fenêtre ne s\'ouvre pas');
-  verifier(await p.evaluate(() => { const b = document.querySelector('.bouton-bug'); const r = document.querySelector('.monde-darius'); return !document.body.classList.contains('monde-conseil') && (!r || r.hidden) && (!b || getComputedStyle(b).visibility === 'hidden'); }), 'Bouton JARVIS : il tourne encore par-dessus sa propre fenêtre');
+  const cache = () => p.evaluate(() => { const b = document.querySelector('.bouton-bug'), r = document.querySelector('.monde-montre'); const vu = (e) => !!e && !e.hidden && getComputedStyle(e).visibility !== 'hidden'; return !document.body.classList.contains('monde-conseil') && !vu(r) && !vu(b); });
+  verifier(await cache(), 'Bouton JARVIS : il tourne encore (ou la montre reste) par-dessus sa propre fenêtre');
   await pause(6000); // même après le délai d'inactivité, rien ne revient tant que sa fenêtre est ouverte
-  verifier(await p.evaluate(() => !document.body.classList.contains('monde-conseil') && (document.querySelector('.monde-darius')?.hidden ?? true)), 'Bouton JARVIS : le rond de Darius revient par-dessus la fenêtre de JARVIS');
+  verifier(await cache(), 'Bouton JARVIS : la montre ou JARVIS reviennent par-dessus la fenêtre de JARVIS');
   await photo('jarvis-fenetre');
   await p.evaluate(() => (document.querySelector('body > .voile [data-fermer]') ?? document.querySelector('body > .voile .fermer, body > .voile .croix'))?.click()); await pause(600);
   verifier(!(await p.$('body > .voile')), 'Bouton JARVIS : sa fenêtre ne se ferme pas');
-  await p.waitForSelector('.monde-darius:not([hidden])', { timeout: 20000 }).catch(() => note('Darius : son rond ne revient pas après la fenêtre de JARVIS'));
-  await p.tap('.monde-darius'); await pause(500);
-  verifier(await p.$('.monde-carte .mc-portrait'), 'Darius : pas de portrait dans sa fenêtre');
-  await controle('Darius'); await photo('darius-conseil');
-  if (await p.$('.monde-carte .mc-choix button:not(.mc-passer)')) { // son conseil mène à une section
-    await p.tap('.monde-carte .mc-choix button:not(.mc-passer)'); await pause(1800);
-    verifier(await fenetreOuverte(), 'Darius : son choix n\'ouvre pas la fenêtre');
-    await photo('darius-choix');
-    await croixSection('Darius');
-  } else { await fermerCarte(); await pause(300); }
+  verifier(await p.evaluate(() => { const r = document.querySelector('.monde-montre'); return !!r && !r.hidden && getComputedStyle(r).visibility !== 'hidden'; }), 'Montre : son rond ne revient pas après la fenêtre de JARVIS');
+  // La montre : le but du moment, puis « Y aller » referme tout et pose la flèche.
+  await p.tap('.monde-montre'); await pause(500);
+  verifier(await p.$('.mt-montre .mt-but [data-mt-aller]'), 'Montre : pas de but du moment avec « Y aller »');
+  await controleMontre('Montre'); await photo('montre-ecran');
+  if (await p.$('.mt-montre .mt-but [data-mt-aller]')) {
+    await p.tap('.mt-montre .mt-but [data-mt-aller]'); await pause(500);
+    verifier(!(await p.$('.mt-montre')), 'Montre : « Y aller » ne referme pas la montre');
+    verifier(await p.evaluate(() => !!window.__montre.cible() || !document.querySelector('.monde-note')?.hidden), 'Montre : « Y aller » ne pose ni flèche ni mot');
+    await photo('montre-y-aller');
+  }
 }
 });
 

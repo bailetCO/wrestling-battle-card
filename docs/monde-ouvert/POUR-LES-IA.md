@@ -56,12 +56,13 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   dessiné en « petite planète », ciel vivant (soleil, lune, nuages, étoiles, mouettes : `src/monde/ciel.ts`), zone d'entrée qui se
   remplit devant les portes, ponts qui disent où ils mènent, et JARVIS en hologramme devant les endroits fermés (`src/moteur/ferme.ts`).
 
-- **Créateurs en 3D** (10/12/2026) : Eric, Tony, Resul, David, Jo, Quentin, Malik, Christophe, Tengiz, Pedro et Cocoach ont leur modèle 3D
+- **Créateurs en 3D** (10/12/2026) : Eric, Tony, Resul, David, Jo, Quentin, Malik, Christophe, Tengiz, Pedro, Cocoach, Marwan, Johnny, Yalouz et Yanis ont leur modèle 3D
   (six pièces rigides) là où ils apparaissent, et le Casier n° 13 le sien ; chaque modèle n'est lu que dans les lieux qui en ont besoin
   (`src/moteur/modeles-monde.ts`, `REGLES.monde.modeles`, état : [`modeles-3d-etat.md`](modeles-3d-etat.md)).
 - **Action de lutte dans le monde** (10/12/2026, premier essai) : le joueur a le modèle 3D de Cocoach ; près d'un personnage qui a son modèle (d'abord Eric, le gardien du
   Vestiaire), le bouton « Double jambe » joue l'action en pantin (1,65 s, elle finit au sol), puis les deux se relèvent par une chaîne de temps
-  (`src/moteur/releve.ts`, poses : `src/monde/poses-releve.ts`) et Eric réagit (`src/moteur/action-monde.ts`).
+  (`src/moteur/releve.ts`, poses : `src/monde/poses-releve.ts`). Ensuite (`src/moteur/suite-action.ts`) : un personnage qui propose un combat (Malik) dit sa phrase
+  et ouvre sa fenêtre de combat ; les autres font semblant de vouloir lutter (une garde pour rire et une phrase à eux, puis « encore toi ? », puis ils se lassent).
 
 - **Prendre le dos** (10/12/2026) : dans les combats du monde seulement, une attaque aux jambes esquivée qui donne la Vision de jeu
   fait apparaître 1,5 s un bouton « Prendre le dos +2 » (l'ordinateur le prend aussi, selon son niveau) (`REGLES.priseDeDos`, `src/moteur/combat.ts`, `tests/prise-de-dos.test.ts`).
@@ -87,6 +88,13 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   5 Lutteurs. Le Coach ne lutte pas et donne de la Force à l'équipe. À chaque combat du monde, celui qui lutte reçoit
   toute l'expérience, les autres la moitié. Une personne, plusieurs skins : un seul niveau
   (`src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`).
+- **Le lutteur dirigé par le jeu** (10/12/2026) : dans les combats du monde, l'adversaire est dirigé par un « cerveau »
+  unique (`src/moteur/cerveau.ts`) qui joue chaque tour à blanc avec les vraies règles avant de choisir. Trois niveaux
+  tirés du même cerveau : le fort ne fait pas d'erreur de débutant, le normal en fait parfois, le facile souvent
+  (s'entêter, attaquer fatigué, oublier un combo, laisser filer une avance, gaspiller ou oublier l'action spéciale, mal
+  lire la Vision de jeu). Il ne triche pas et ne fuit jamais. Réglé par simulation pour qu'un joueur expérimenté gagne
+  80 % / 60 % / 45 % des combats. Chaque personnage du monde a un style de lutte (attaquant, contreur, endurant, rusé,
+  technicien, finisseur, équilibré), non montré au joueur. Hors du monde, l'ancien ordinateur reste en place.
 - **Hall d'accueil** (l'aéroport WBC, adresse `#hall`) : le point d'accueil du jeu, une scène à toucher (pas de 3D).
   Six guichets, un par aventure ; un seul est ouvert, SBH Adventure (ce monde ouvert). Le joueur y glisse sa carte
   d'embarquement et arrive sur l'Île principale à côté d'un petit avion (une piste courte au bord de l'eau, d'où l'on
@@ -96,6 +104,13 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 - **Compteur et équipe de départ** (10/12/2026) : en haut à droite du hall, le nombre de joueurs qui ont testé la bêta
   (compté par le vrai jeu, transmis dans l'adresse ; la démo n'appelle aucun serveur). Une partie neuve de la bêta
   commence avec une équipe prête de la série Classique (`REGLES.departBeta`).
+- **Montre connectée** (10/12/2026) : le guide du joueur. À sa première entrée dans le monde, Darius et Cocoach
+  l'accueillent (scène en bulles, « Suite » / « Passer »), lui remettent une montre et son premier but (un combat
+  contre Malik). La montre est un rond sous la mini-carte (à la place du médaillon de Darius) : visage de celui qui
+  écrit, pastille de non-lus, petite secousse à l'arrivée d'un message. Son écran : le but du moment et « Y aller »
+  (une flèche mène au lieu, aucune fenêtre ne s'ouvre), les conversations par personnage (Darius, Cocoach, JARVIS,
+  Malik, le Rival, Toto, les parents de Coco, Corentin, le facteur, les gardiens des ponts) et leur historique. Les
+  scènes de l'histoire, réécrites pour le monde, arrivent sur la montre.
 
 ## 5. Le code : où regarder
 
@@ -111,7 +126,9 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 | Écrans dessinés | `tapis-equipe.ts`, `fiche-monde.ts`, `club-monde.ts`, `quetes-monde.ts`, `pass-monde.ts` (dans `src/page/ecrans/`) |
 | Mon lutteur (niveau, points, carte « Le galon ») | `src/moteur/mon-lutteur.ts`, `src/page/mon-lutteur.ts`, `src/page/carte-galon.ts`, `src/page/ecrans/mon-lutteur.ts` |
 | Cartes à niveaux, équipe du monde | `src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`, `src/page/ecrans/equipe-monde.ts`, `scripts/simuler-cartes-niveaux.ts` |
+| Le lutteur dirigé par le jeu (cerveau, styles de lutte) | `src/moteur/cerveau.ts`, `src/moteur/styles.ts`, `REGLES.cerveau`, `scripts/niveaux.ts`, `scripts/styles.ts`, `scripts/temps-cerveau.ts` |
 | Styles | `src/page/style.css` (préfixes `monde-`, `mp-` présentoir, `cm-` club, `qm-` quêtes, `pa-` pass, `fi-` fiche) |
+| Montre connectée (règles, textes, écran) | `src/moteur/montre.ts`, `src/moteur/montre-textes.ts`, `src/page/ecrans/montre.ts`, `src/page/montre.css`, `tests/montre.test.ts` ; robot : `MONTRE=1` |
 | Hall d'accueil (aéroport WBC) | `src/moteur/hall.ts` (règles), `src/page/ecrans/hall.ts`, `hall-pictos.ts`, `sac-passeport.ts`, `src/page/hall.css`, `src/monde/piste.ts` |
 | Aperçu d'essai et robot | `outils/apercu-jeu/` (`construire.mjs`, `scenes.ts`, `essai.mjs`, `garde-reseau.ts`) |
 | Tests | `tests/*.test.ts` (`npm run test:monde` : ceux du monde ouvert ; `npm test` : tous) |

@@ -404,10 +404,13 @@ export function ecranQuetes(message = '') {
 export const defPersonnage = (qui: Personnage): DefLutteur => ({ ...trouverLutteur('europe'), id: `perso-${qui}`, nom: PERSONNAGES[qui].nom });
 
 // Montre les scènes de l'avancement en cours que le joueur n'a pas encore vues.
+// Les scènes de l'avancement en cours (histoire et saison), vues ou non. La montre connectée du monde ouvert s'en
+// sert aussi (monde.ts) : la scène arrive en message quand son étape devient l'étape en cours.
+export const scenesDuMoment = (): string[] =>
+  scenesEnCours(S.collection.histoire.etape, NB_ETAPES, S.collection.saison.palier, saisonFinie(S.collection), saisonOlympique(S.collection.saison.numero), S.collection.saison.numero === 1, saisonOuverte(S.collection), nbExemplaires(S.collection, ID_COCOACH) > 0);
 export function scenesAuto(): boolean {
   if (document.querySelector('.voile, .scene-dialogue, .revelation')) return false;
-  const cles = scenesEnCours(S.collection.histoire.etape, NB_ETAPES, S.collection.saison.palier, saisonFinie(S.collection), saisonOlympique(S.collection.saison.numero), S.collection.saison.numero === 1, saisonOuverte(S.collection), nbExemplaires(S.collection, ID_COCOACH) > 0)
-    .filter((k) => !S.collection.scenesVues.includes(k));
+  const cles = scenesDuMoment().filter((k) => !S.collection.scenesVues.includes(k));
   if (cles.length) montrerScene(cles);
   return cles.length > 0;
 }

@@ -4,6 +4,7 @@
 import { PRODUITS } from '../../functions/src/regles';
 import type { DefAction, DefLutteur, DefNation, Famille, IdAction, Nation, NiveauCarte, NiveauPropre, Rarete } from './types';
 import type { Niveau } from './ia';
+import type { StyleLutte } from './styles';
 
 // Coût de base en endurance de chaque action (avant fusion et étoiles).
 // Depuis le 25/11/2026 (2e version) : le coût suit la puissance. Attaque à 1 point : 3 ; à 2 points : 4 ;
@@ -1002,6 +1003,48 @@ export const REGLES = {
   // un petit rond de Darius clignote (une fois par écran) ; il ouvre un court conseil sur ce que le joueur a à faire.
   // Actif pour tous les joueurs pendant leurs `joursNouveau` premiers jours, puis à réactiver dans le Profil.
   coupDePouce: { inactiviteMs: 5000, joursNouveau: 10 },
+  // La montre connectée (Corentin, 10/12/2026 ; règles : montre.ts, textes : montre-textes.ts). Darius la remet à
+  // l'arrivée sur la piste ; elle reçoit les messages des personnages et garde le but du moment.
+  // - historiqueMax : messages gardés (les plus anciens s'effacent) ; partisMax : déclencheurs retenus.
+  // - bulleMax / repliquesMax : longueur d'une bulle (caractères) et d'une scène (bulles), vérifiées par les tests.
+  // - premierDelaiMs : attente avant le premier message après l'entrée dans le monde ; ecartMs : au moins ce temps
+  //   entre deux arrivées (jamais deux messages d'un coup) ; veilleMs : rythme de la vérification.
+  // - vibration : le motif de navigator.vibrate (ms) ; secousseMs : durée de la secousse du rond ; bandeauMs : durée
+  //   du petit bandeau « Nouveau message ».
+  // - seuils : victoires avant que les gardiens, Cocoach (la Route) et les proches n'écrivent ; pièces pour le
+  //   message de la Boutique ; cartes pour celui de l'équipe.
+  // - cibles : l'endroit du monde où mène « Y aller » pour chaque message et chaque but (identifiants de lieux.ts) ;
+  //   histoire : par quête de l'histoire (src/page/histoire.ts).
+  montre: {
+    historiqueMax: 60,
+    partisMax: 240,
+    bulleMax: 120,
+    repliquesMax: 7,
+    apercuMax: 58,
+    premierDelaiMs: 2500,
+    ecartMs: 15000,
+    veilleMs: 1000,
+    vibration: [70, 50, 70],
+    secousseMs: 900,
+    bandeauMs: 4500,
+    seuils: { pont: 1, route: 2, proches: 2, corentin: 3, piecesBoutique: 15, cartesEquipe: 2 },
+    cibles: {
+      accueil: 'club-malik', premierCombat: 'club-malik', premiereVictoire: 'nations-entree', recompense: 'vestiaire-coffre', cadeau: 'lettres', colis: 'lettres',
+      equipe: 'club-tapis', fusion: 'forge-enclume', boutique: 'boutique-boosters', club: 'club-bureau', premierPont: 'port-navette',
+      route: 'nations-entree', malik: 'club-malik', maman: 'maman-coco', corentin: 'corentin-createur', nouveautes: 'piste-hall',
+      quete: 'quetes', noel: 'evenement-tournoi-panneau', championnat: 'competition-championnat', carriere: 'nations-entree',
+    } as Record<string, string>,
+    histoire: {
+      carriere: 'nations-entree', deck: 'vestiaire-casiers', entrainement: 'club-malik', 'quete-jour': 'quetes', club: 'club-bureau',
+      'nations-1': 'nations-entree', recrutement: 'club-bureau', podium: 'competition-tournois', achat: 'boutique-boosters',
+      argent: 'competition-classement', invitation: 'facteur', fusion: 'forge-enclume', combos: 'ecole-david', 'nations-3': 'nations-entree',
+      auto: 'nations-entree', tournoi: 'competition-tournois', enchainement: 'ecole-resul', equipe: 'competition-tournois',
+      fragment: 'forge-enclume', rival: 'ecole-resul', fort: 'nations-entree', 'nations-6': 'nations-entree', epique: 'forge-enclume',
+      'club-10': 'club-tableau', 'en-ligne': 'sociale-amis', or: 'competition-classement', champion: 'forge-enclume',
+      'nations-9': 'nations-entree', invaincu: 'competition-tournois', 'nations-12': 'nations-entree', etoile: 'forge-enclume',
+      'rival-legendaire': 'ecole-resul', 'rival-champion': 'ecole-resul',
+    } as Record<string, string>,
+  },
   // Monde ouvert, étape 1 « socle » (Corentin, 07/12/2026) : une île plate, un personnage qui marche quand on
   // glisse le doigt, une caméra qui le suit. Distances en mètres, vitesses en mètres par seconde.
   // - vitesseMarche / vitesseCourse : petit glissement = marche, glissement de `glisserCourse` pixels ou plus = course ;
@@ -1785,8 +1828,10 @@ export const REGLES = {
     // leur tenue. `objets` : un objet du décor → son modèle et sa hauteur (mètres du monde) ; `ouverture` : l'angle
     // de sa porte ouverte (radians). `pasPnj` : la cadence du balancement d'un personnage qui se promène (radians
     // par seconde ; il marche lentement). `poidsMax` : le poids d'un fichier, en octets (un test le garde).
-    // `sansModele` : modèles livrés mais non rangés dans le jeu : leur tenue porte le logo d'une marque partenaire
-    // (Nemea, Yalouz) ; Micka n'a pas encore de personnage dans le monde.
+    // Marwan et Johnny (écusson : l'emblème Nemea), Yalouz et Yanis (monogramme « YZ ») sont branchés tels quels :
+    // exception décidée par Corentin le 10/12/2026 à la règle « pas de logo de tiers », pour ces quatre fichiers
+    // seulement (`ecussonsPartenaires` ; un test refuse tout autre modèle absent de `personnages`).
+    // `sansModele` : modèles livrés mais non rangés dans le jeu : Micka n'a pas encore de personnage dans le monde.
     modeles: {
       joueur: 'cocoach',
       personnages: {
@@ -1798,11 +1843,17 @@ export const REGLES = {
         quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
         'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
         'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
+        // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
+        'boutique-evenement': 'marwan', 'evenement-marwan': 'marwan',
+        'boutique-evenement-2': 'johnny', 'evenement-johnny': 'johnny',
+        'montagne-yalouz': 'yalouz', 'evenement-yalouz': 'yalouz',
+        'montagne-yanis': 'yanis', 'evenement-yanis': 'yanis',
       } as Record<string, string>,
       objets: { 'casier-13': { modele: 'casier-13', hauteur: 2.6, ouverture: 1.9 } } as Record<string, { modele: string; hauteur: number; ouverture: number }>,
       pasPnj: 7,
       poidsMax: 150_000,
-      sansModele: ['marwan', 'johnny', 'yalouz', 'yanis', 'micka'],
+      ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
+      sansModele: ['micka'],
     },
     // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).
     // Près d'un personnage qui a un modèle 3D, un bouton lance l'action du joueur (aujourd'hui une seule : la double
@@ -1820,25 +1871,68 @@ export const REGLES = {
     // L'action finit au sol : le relevé (plus bas, `releve`) prend la suite.
     // `cadrage` : pendant l'action, la vue se décale du joueur vers le personnage (1 = jusqu'à lui), puis un peu
     // derrière lui (`derriere`, en tailles), là où il tombe.
-    // `styles` : le style de chaque personnage (sinon `styleDefaut`) ; `reactions` : ce qu'il dit après l'action, selon
-    // son style (les phrases tournent) ; `repliqueMs` : combien de temps sa phrase reste affichée.
-    // `combats` : les personnages pour qui l'action lancera le combat qu'ils proposent, au lieu d'une phrase (prévu,
-    // pas encore branché : voir docs/monde-ouvert/decisions-suite.md).
+    // `repliqueMs` : combien de temps la phrase d'un personnage reste affichée au-dessus de lui.
+    // La suite de l'action (Corentin, 10/12/2026 ; règles : src/moteur/suite-action.ts). Les deux se relèvent, puis :
+    //   - le personnage PROPOSE un combat et il est disponible : il dit une phrase à lui (`suite.phraseMs`), puis son
+    //     combat se lance par le même chemin que son dialogue (sa fenêtre, avec ses choix ; un seul choix : lancé
+    //     tout de suite, `suite.choixDirects`). Seulement si le joueur est resté à moins de `suite.portee` mètres.
+    //   - sinon (pas de combat, ou combat pas disponible) : il FAIT SEMBLANT de vouloir lutter (`semblant`).
+    // `combats.genres` : par sorte de combat, ses phrases d'avant combat et, par raison de refus, la phrase qui dit
+    // pourquoi il ne combat pas ; `combats.phrases` : les phrases d'avant combat propres à un personnage ;
+    // `combats.refusDefaut` : la phrase d'un refus sans phrase à lui.
+    // `semblant` : la garde pour rire. `duree` (secondes), `entree` et `sortie` (le temps de lever et de baisser les
+    // bras), `sauts` (nombre de sautillements), `hauteur` (du sautillement, en tailles), `fentes` (changements de
+    // jambe avant). `phrases` : par modèle (la personne, où qu'elle soit), ses phrases, dans l'ordre ; `defaut` : pour
+    // un personnage sans phrase à lui. Ensuite `encore` fois la variante « encore toi ? » (`encoreToi`), puis il est
+    // lassé (`lasse`) : une phrase courte, sans la pose. Le compte repart quand le joueur change de lieu.
     action: {
       distance: 3.4,
       choisie: 'double-jambe',
       pieces: ['tete', 'brasGauche', 'brasDroit', 'jambeGauche', 'jambeDroite'],
       cadrage: { vers: 1, derriere: 0.25 },
       repliqueMs: 3500,
-      styleDefaut: 'surpris',
-      styles: { 'vestiaire-gardien': 'maitre' } as Record<string, string>,
-      combats: [] as string[],
-      reactions: {
-        maitre: ['Belle double jambe, Coach ! Tu as bien baissé ton centre de gravité. Mais préviens-moi la prochaine fois : je viens de laver le sol.',
-          'Pas mal ! À mon époque, je l’aurais vue venir… Garde la tête haute quand tu entres aux jambes.',
-          'Encore ? Tu vas finir par user le sol du Vestiaire, Coach. Belle attaque quand même.'],
-        surpris: ['Hé ! Je ne m’y attendais pas… Belle attaque, Coach.'],
-      } as Record<string, string[]>,
+      suite: { phraseMs: 1500, portee: 7, choixDirects: ['malik', 'gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis'] as string[] },
+      combats: {
+        genres: {
+          malik: { phrases: ['Ah, tu veux jouer à ça ? Sur le tapis, Coach !', 'Bien tenté ! Maintenant, à mon tour.'],
+            refus: { fini: 'Je suis rincé pour aujourd’hui, Coach… Bon, juste pour rire, alors !' } },
+          gardien: { phrases: ['On ne passe pas comme ça. En garde, Coach !'],
+            refus: { battu: 'Tu es déjà passé, Coach. Celle-là, c’est pour le plaisir !', pasSonTour: 'Chacun son tour, Coach : bats d’abord celui de devant !' } },
+          rival: { phrases: ['Tu oses ? Très bien : réglons ça tout de suite !'], refus: {} },
+          toto: { phrases: ['Hé ! Tu vas voir, sur le tapis !'], refus: { pasEncore: 'Hé, doucement ! Retrouve d’abord ce que j’ai perdu.' } },
+          coureur: { phrases: ['Tu m’as eu ! D’accord, on lutte !'], refus: {} },
+          ile: { phrases: ['Bien vu, Coach : c’est moi aujourd’hui. En garde !'],
+            refus: { battu: 'Tu m’as déjà battu cette semaine ! Bon, pour rire, alors.', pasAujourdhui: 'Pas mon jour, Coach ! Mais regarde ma garde…',
+              dejaJoue: 'Tu as eu ton combat du jour. Reviens demain !', rattrapageFini: 'Tes rattrapages sont joués. À lundi, Coach !' } },
+          avis: { phrases: ['Tu m’as trouvé… Alors on règle ça au tapis !'], refus: { dejaJoue: 'Un combat par jour, Coach. Reviens demain !' } },
+        } as Record<string, { phrases: string[]; refus: Record<string, string> }>,
+        phrases: {
+          'fantome-tengiz': ['Tu attaques un gardien ? En garde, Coach !'],
+          'fantome-pedro': ['Olá ! Tu veux aller au sol ? Allons-y !'],
+          'route-cocoach': ['Belle entrée ! Montre-moi le reste, Coach.'],
+        } as Record<string, string[]>,
+        refusDefaut: 'Pas de combat maintenant, Coach. Mais un petit échauffement, je ne dis pas non !',
+      },
+      semblant: {
+        duree: 2.4, entree: 0.25, sortie: 0.3, sauts: 6, hauteur: 0.035, fentes: 3, encore: 2,
+        phrases: {
+          eric: ['Hé ! Je viens de laver le sol ! Allez, en garde, Coach… doucement, hein.', 'Tu veux lutter ? Attends, je pose mon balai… Voilà. Viens !', 'Garde haute, pieds légers… et on ne salit rien !'],
+          tony: ['Avec ces bras-là, tu es sûr de toi ? Allez, viens !', 'Attention, Coach : je tape sur l’enclume toute la journée !', 'En garde ! … Tu me rends mon marteau, après ?'],
+          resul: ['Hé, ma sacoche ! Tu veux lutter ? Je finis ma tournée après !', 'En garde, Coach ! Le facteur sonne toujours deux fois.', 'Attention : courrier recommandé… dans les jambes !'],
+          coachdavilutte: ['Un combo ? Regarde : gauche, droite… et j’ai oublié la suite !', 'Tu veux un cours particulier ? En garde, Coach !'],
+          jo: ['Hé, pas dans le magasin ! … Bon, juste un échange, alors.', 'Attention, Coach : j’ai tous les buffs sous le comptoir !'],
+          quentin: ['On attaque le champion de la place ? Allez, viens voir !', 'Pas mal ! À mon tour… Je plaisante. Quoique.', 'En garde, Coach ! Devant tout le village, en plus.'],
+          christophe: ['La visite guidée commence par… une garde ! Viens, Coach.', 'Sur le sable, on tombe en douceur. Allez, en garde !'],
+          cocoach: ['Belle entrée aux jambes ! Garde le dos droit… et viens voir !', 'Tu attaques ton coach ? Je note. En garde !'],
+          marwan: ['Approchez, approchez ! Un tour de lutte gratuit, Coach !', 'Hé ! On ne bouscule pas le forain… ou alors on assume !'],
+          johnny: ['Fidèle au poste… et en garde ! Viens voir, Coach.', 'Hé, pas devant le stand ! Bon, allez, une seule.'],
+          yalouz: ['Tu testes la solidité de la tenue ? Elle tient. À moi !', 'En garde, Coach ! C’est du solide, tu vas voir.'],
+          yanis: ['Doucement, Coach, c’est tout neuf ! Allez, en garde.', 'Un bon équipement, c’est déjà un point de gagné… Viens voir !'],
+        } as Record<string, string[]>,
+        defaut: ['Hé ! Tu veux lutter ? Attention, je me défends !', 'Oh ! En garde, Coach… enfin, je crois que c’est comme ça.'] as string[],
+        encoreToi: ['Encore toi ? Bon… en garde, une dernière fois !', 'Encore ? Tu ne te fatigues jamais, Coach !'] as string[],
+        lasse: ['Stop, Coach, je n’en peux plus ! On reprend plus tard.', 'Pouce ! Va plutôt essayer ça sur le tapis.'] as string[],
+      },
       actions: {
         'double-jambe': {
           nom: 'Double jambe',
@@ -2241,6 +2335,100 @@ export const REGLES = {
       valeurRecuperation: 0.6, // valeur de l'endurance récupérée par une défense réussie
       // Prix d'un point d'endurance dépensé, selon l'endurance restante.
       endurance: { seuilHaut: 60, seuilBas: 30, poidsHaut: 0.3, poidsMoyen: 0.5, poidsBas: 0.7, passerSous50: 0.8, tomberAZero: 3 },
+    },
+  },
+
+  // Le cerveau du lutteur dirigé par le jeu (Corentin, 10/12/2026 ; règles : src/moteur/cerveau.ts, styles :
+  // src/moteur/styles.ts). Dans le MONDE OUVERT seulement : partout ailleurs, l'ancien ordinateur ci-dessus.
+  // Un seul cerveau pour les trois niveaux : il joue chaque tour à blanc avec le vrai moteur, puis note la situation.
+  // Aucun niveau n'a de bonus de chiffres ni ne voit l'action du joueur.
+  cerveau: {
+    // La Fuite stratégique : éteinte, il ne fuit jamais (comportement d'avant, gardé tant que Corentin n'a pas répondu).
+    fuite: false,
+    toursEquilibreSuite: 24, // la même recherche, plus courte, quand il lit un tour plus loin (`profondeur` 2)
+    toursEquilibre: 60, // tours « à blanc » pour trouver le meilleur mélange de choix quand l'adversaire joue bien aussi
+    margeChangement: 0.02, // avec la Vision de jeu, il ne change d'action que si la nouvelle est nettement meilleure
+    partAdversaireQuiVoit: 0.5, // quand le joueur a la Vision de jeu : part des fois où le cerveau suppose qu'il répond au mieux
+    chanceDosJoueur: 0.7, // chance estimée que le joueur saisisse le bouton « Prendre le dos » (pour noter la situation)
+    // Noter une situation. L'écart de points (plus les avantages en réserve et l'endurance, comptés en points) donne
+    // la chance de gagner la période : `ecartParTour` règle combien un point pèse selon les tours restants.
+    ecartParTour: 2.2, toursMin: 0.35,
+    dernierMarqueur: 0.5, // à égalité, avoir marqué le dernier vaut un demi-point
+    avenirParPoint: 0.04, // chance de gagner une période suivante : par point d'endurance d'avance après la pause
+    // Sans le savoir « contexte » (erreur « laisser filer une avance ») : un point vaut toujours pareil.
+    sansContexte: { parPoint: 0.03, parPeriode: 0.25 },
+    // L'endurance comptée en points : chaque point de barre, et le prix de quitter la zone verte.
+    forme: { parPoint: 0.18, zoneOrange: 0.8, zoneRouge: 2, aZero: 4 },
+    // Les avantages en réserve pour le tour suivant, comptés en points.
+    reserve: {
+      bonusFeinte: 0.5, bonusEnchainement: 1, visionDeJeu: 0.6, attaqueIncontrable: 0.3, demiCout: 0.2, rabaisAttaque: 0.1,
+      actionBloquee: 0.25, attaqueRatee: 0.4, malusPrecision: 0.1, menacePassivite: 0.25, lutteDAffilee: 0.25,
+      comboTroisActions: 0.4, comboPret: 0.4,
+    },
+    // Ce que l'adversaire peut jouer : une action spéciale ou le second souffle pèsent moins qu'une action normale.
+    adversaire: { speciale: 0.5, souffle: 0.3, souffleAZero: 2 },
+    // Les trois niveaux, réglés par simulation pour qu'un joueur qui sait jouer gagne 80 % / 60 % / 45 % de ses combats
+    // (`npm run niveaux`). `echantillons` : nombre de fois où chaque tour est joué à blanc ; `lectureHabitudes` : poids
+    // des familles que le joueur répète ; `partEquilibre` : part de « l'adversaire joue bien » dans ses prévisions ;
+    // `saitEtreVu` : il tient compte de la Vision de jeu du joueur ; `hesitation` : plus elle est grande, plus il
+    // s'écarte du meilleur choix (jamais vers un choix nettement mauvais) ; `profondeur` 2 : il lit un tour plus loin.
+    // `erreurs` : la fréquence de chaque erreur de débutant, quand la situation s'y prête :
+    // - attaquerFatigue : hors de la zone verte, il ne regarde pas sa barre et attaque quand même ;
+    // - oublierCombo : il ne joue pas l'action qui terminerait son combo ;
+    // - laisserFilerAvance : en tête, il continue d'attaquer au lieu de gérer ;
+    // - gaspillerSpeciale : il joue son action spéciale dès qu'il peut ; oublierSpeciale : il n'y pense pas ;
+    // - seRepeter : il refait la même action qu'au tour d'avant (un joueur attentif le lit et le punit).
+    // `vision` : avec la Vision de jeu, chance de ne pas regarder, puis de croire que la 1re action montrée est la vraie.
+    niveaux: {
+      facile: {
+        echantillons: 1, lectureHabitudes: 0, partEquilibre: 0, saitEtreVu: false, hesitation: 0.5,
+        erreurs: { attaquerFatigue: 0.7, oublierCombo: 0.7, laisserFilerAvance: 0.7, gaspillerSpeciale: 0.2, oublierSpeciale: 0.8, seRepeter: 0.75 },
+        vision: { ignorer: 0.4, croireLaPremiere: 0.6 },
+      },
+      normal: {
+        echantillons: 2, lectureHabitudes: 0.25, partEquilibre: 0.3, saitEtreVu: false, hesitation: 0.3,
+        erreurs: { attaquerFatigue: 0.2, oublierCombo: 0.25, laisserFilerAvance: 0.2, gaspillerSpeciale: 0.1, oublierSpeciale: 0.3, seRepeter: 0.38 },
+        vision: { ignorer: 0.1, croireLaPremiere: 0.25 },
+      },
+      fort: {
+        echantillons: 3, lectureHabitudes: 0.5, partEquilibre: 0.5, saitEtreVu: true, hesitation: 0.33,
+        erreurs: { attaquerFatigue: 0, oublierCombo: 0, laisserFilerAvance: 0, gaspillerSpeciale: 0, oublierSpeciale: 0, seRepeter: 0 },
+        vision: { ignorer: 0, croireLaPremiere: 0 },
+      },
+    } as Record<Niveau, {
+      profondeur?: number; // 2 : il lit un tour plus loin (plus lent)
+      echantillons: number; lectureHabitudes: number; partEquilibre: number; saitEtreVu: boolean; hesitation: number;
+      erreurs: { attaquerFatigue: number; oublierCombo: number; laisserFilerAvance: number; gaspillerSpeciale: number; oublierSpeciale: number; seRepeter: number };
+      vision: { ignorer: number; croireLaPremiere: number };
+    }>,
+    // Les styles de lutte. Un style pèse sur les choix sans changer ce que le cerveau sait : `familles` : un plus ou
+    // un moins par famille d'action ; `speciale`, `combo` : pour une action spéciale, une action qui termine un combo ;
+    // `endurance` : combien il tient à sa barre (1 = normal). `uniteStyle` : la taille d'un « plus » (sur la cote du choix).
+    uniteStyle: 0.08,
+    styles: {
+      equilibre: { nom: 'Équilibré', familles: {} },
+      attaquant: { nom: 'Attaquant', familles: { attaque: 1, defense: -0.5 }, endurance: 0.85 },
+      contreur: { nom: 'Contreur', familles: { contre: 1, defense: 0.5, attaque: -0.5 } },
+      endurant: { nom: 'Endurant', familles: { defense: 0.5 }, endurance: 1.4 },
+      ruse: { nom: 'Rusé', familles: { feinte: 1 } },
+      technicien: { nom: 'Technicien', familles: {}, combo: 1.5, speciale: 0.5 },
+      finisseur: { nom: 'Finisseur', familles: { attaque: 0.5 }, speciale: 1.5, endurance: 0.9 },
+    } as Record<StyleLutte, { nom: string; familles: Partial<Record<Famille, number>>; speciale?: number; combo?: number; endurance?: number }>,
+    // Le style de chaque adversaire du monde ouvert. `personnages` : par personnage (Malik, le Rival, Toto, le
+    // Coureur, puis les gardiens des ponts par leur identifiant) ; pour les autres (Île des Lutteurs, avis de
+    // recherche), le style est déduit de la carte : un mot de son style écrit (`parMot`, le premier trouvé), sinon
+    // la famille de son action spéciale (`parFamilleSpeciale`).
+    stylesMonde: {
+      personnages: {
+        malik: 'attaquant', rival: 'technicien', toto: 'contreur', coureur: 'endurant',
+        'fantome-tengiz': 'attaquant', 'fantome-pedro': 'ruse', 'fantome-afrique': 'finisseur', 'fantome-ouzbekistan': 'ruse',
+        'fantome-kirghizistan': 'contreur', 'fantome-iran': 'endurant', 'fantome-georgie': 'finisseur', 'route-cocoach': 'technicien',
+      } as Record<string, StyleLutte>,
+      parMot: [
+        { mot: 'technicien', style: 'technicien' }, { mot: 'suplex', style: 'finisseur' }, { mot: 'contre', style: 'contreur' },
+        { mot: 'feinte', style: 'ruse' }, { mot: 'endur', style: 'endurant' }, { mot: 'pression', style: 'attaquant' },
+      ] as { mot: string; style: StyleLutte }[],
+      parFamilleSpeciale: { attaque: 'attaquant', defense: 'endurant', contre: 'contreur', feinte: 'ruse' } as Record<Famille, StyleLutte>,
     },
   },
 

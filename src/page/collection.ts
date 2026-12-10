@@ -25,7 +25,7 @@ import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
 import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, EMPLACEMENT_DE, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  lireHall, type EtatHall, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
+  lireHall, type EtatHall, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireMontre, type EtatMontre, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
 } from '../moteur';
 
 export interface Collection {
@@ -108,6 +108,7 @@ export interface Collection {
   bulles?: StyleBulles; // le style des bulles de dialogue choisi dans le profil (rien : le style par défaut)
   carteStyle?: StyleCarte; // l'habillage de la Carte en grand (rien : la maquette)
   ileLutteurs?: EtatIleLutteurs; // l'Île des Lutteurs (src/moteur/ile-lutteurs.ts) : les fantômes battus cette semaine
+  montre?: EtatMontre; // la montre connectée du monde ouvert (src/moteur/montre.ts) : remise, messages reçus et lus, déclencheurs déjà partis
   malik?: EtatMalik; // Malik, l'adversaire d'entraînement du monde ouvert (src/moteur/malik.ts) : victoires du jour
   mystere?: EtatMystere; // félicitations de Darius et quête mystère (monde ouvert, src/moteur/quete-mystere.ts)
   defiJour?: EtatDefiJour; // défi du jour (0.96.0, src/page/defi-jour-regles.ts) : jour, essais commencés, réussi
@@ -963,6 +964,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (b.stats && typeof b.stats === 'object') c.stats = lireStats(b.stats);
   if (b.mystere) c.mystere = lireMystere(b.mystere);
   if (b.malik) c.malik = lireMalik(b.malik);
+  if (b.montre) { const m = lireMontre(b.montre); if (m) c.montre = m; }
   if (b.ileLutteurs) c.ileLutteurs = lireIleLutteurs(b.ileLutteurs);
   if (Array.isArray(b.rencontres)) c.rencontres = lireRencontres(b.rencontres);
   if (lireAvatar(b.avatar)) c.avatar = lireAvatar(b.avatar);
