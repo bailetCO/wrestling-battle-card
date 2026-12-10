@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Économiser les jetons — rapport à valider</title>
+<style>
+  :root { --nuit: #061127; --tapis: #0e2a5a; --tapis2: #17396f; --or: #e8b64c; --orange: #f2a33a; --rouge: #e5394a; --texte: #eef2f8; --doux: #b9c6e0; --vert: #4cd38a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px 14px calc(120px + env(safe-area-inset-bottom)); background: var(--nuit); color: var(--texte); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 24px; line-height: 1.2; margin: 4px 0 6px; color: var(--or); text-wrap: balance; }
+  h2 { font-size: 19px; margin: 30px 0 4px; color: var(--orange); }
+  p { margin: 8px 0; }
+  .chapo { color: var(--doux); }
+  .encart { background: var(--tapis); border: 1px solid rgba(232, 182, 76, .5); border-radius: 14px; padding: 12px 14px; margin: 14px 0; }
+  .encart b { color: var(--or); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid rgba(185, 198, 224, .2); vertical-align: top; }
+  th { color: var(--doux); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .defile { overflow-x: auto; }
+  .prop { display: block; background: var(--tapis); border: 2px solid transparent; border-radius: 14px; padding: 12px 12px 12px 50px; margin: 10px 0; position: relative; cursor: pointer; }
+  .prop:has(input:checked) { border-color: var(--or); background: var(--tapis2); }
+  .prop input { position: absolute; left: 12px; top: 13px; width: 26px; height: 26px; accent-color: var(--or); margin: 0; }
+  .prop .t { font-weight: 700; display: block; }
+  .prop .d { display: block; color: var(--doux); font-size: 15px; margin-top: 3px; }
+  .prop .g { display: block; font-size: 14px; margin-top: 6px; color: var(--vert); }
+  .prop .r { display: block; font-size: 14px; margin-top: 2px; color: #ffb3ba; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 8px; background: var(--or); color: var(--nuit); margin-left: 6px; vertical-align: 2px; }
+  .groupe { border-left: 3px solid rgba(232, 182, 76, .5); padding-left: 10px; margin: 14px 0; }
+  .groupe > .q { font-weight: 700; margin: 0 0 2px; }
+  textarea { width: 100%; min-height: 84px; border-radius: 12px; border: 1px solid rgba(185, 198, 224, .4); background: #0a1c40; color: var(--texte); font: inherit; padding: 10px; }
+  .barre { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(6, 17, 39, .94); border-top: 1px solid rgba(232, 182, 76, .5); }
+  .barre div { max-width: 720px; margin: 0 auto; }
+  button { width: 100%; min-height: 54px; border: 0; border-radius: 16px; background: var(--or); color: var(--nuit); font: 800 17px/1.2 system-ui, sans-serif; cursor: pointer; }
+  button:disabled { opacity: .55; }
+  button.second { background: none; color: var(--or); border: 2px solid var(--or); margin-top: 8px; min-height: 46px; font-size: 15px; }
+  #etat { font-size: 14px; color: var(--doux); margin: 0 0 6px; text-align: center; }
+  #secours { display: none; margin-top: 16px; }
+  small { color: var(--doux); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Économiser les jetons : ce que je propose</h1>
+  <p class="chapo">Rapport du 10 décembre 2026. Cochez ce que vous validez, puis touchez le bouton en bas : vos choix arrivent dans la discussion « Monde ouvert ». Rien n'est modifié avant votre envoi.</p>
+
+  <div class="encart">
+    <p><b>Ce que j'ai trouvé.</b> Deux choses consomment votre compte :</p>
+    <p>1. <b>Les tâches planifiées</b> : 9 tâches se répètent, soit environ <b>48 passages par jour</b>. Aucune n'utilise Claude Fable : 6 tournent sur Opus, 1 sur Sonnet, 2 sur le modèle par défaut. Elles pèsent sur l'utilisation générale du compte.</p>
+    <p>2. <b>Cette discussion</b> : c'est elle qui consomme Claude Fable. Elle dure depuis le 7 décembre, elle est très longue, et j'y ai lancé jusqu'à 5 agents en parallèle, tous sur Fable.</p>
+    <p><small>Limite de ce rapport : je ne peux pas lire la consommation réelle de chaque tâche. Je compare les tâches par leur nombre de passages, leur durée et leur modèle.</small></p>
+  </div>
+
+  <h2>Les tâches qui se répètent aujourd'hui</h2>
+  <div class="defile">
+  <table>
+    <tr><th>Tâche</th><th>Modèle</th><th class="n">Par jour</th><th class="n">Durée</th></tr>
+    <tr><td>Relève des signalements (2 tâches, jour et nuit)</td><td>par défaut</td><td class="n">24</td><td class="n">16 s</td></tr>
+    <tr><td>JARVIS – Relais</td><td>Sonnet</td><td class="n">18</td><td class="n">20 s</td></tr>
+    <tr><td>JARVIS – Atelier de nuit</td><td>Opus</td><td class="n">1</td><td class="n">15 min</td></tr>
+    <tr><td>JARVIS – Kit et Reels du jour</td><td>Opus</td><td class="n">1</td><td class="n">5 min</td></tr>
+    <tr><td>JARVIS – Récap du soir</td><td>Opus</td><td class="n">1</td><td class="n">3 min</td></tr>
+    <tr><td>JARVIS – Publication Avent de 3 h (jusqu'au 24)</td><td>Opus</td><td class="n">1</td><td class="n">2 min</td></tr>
+    <tr><td>JARVIS – Brief du matin</td><td>Opus</td><td class="n">1</td><td class="n">1 min</td></tr>
+    <tr><td>JARVIS – Sentinelle de 7 h</td><td>Opus</td><td class="n">1</td><td class="n">45 s</td></tr>
+    <tr><td>JARVIS – Bilan chiffré du dimanche</td><td>Opus</td><td class="n">1 / sem.</td><td class="n">—</td></tr>
+  </table>
+  </div>
+  <p><small>Durées relevées sur le dernier passage de chaque tâche. S'y ajoutent 2 rappels uniques (25 et 26 décembre) et 2 anciennes tâches de signalement désactivées.</small></p>
+
+  <h2>A. Tâches planifiées</h2>
+
+  <div class="groupe">
+    <p class="q">A1. Relève des signalements : 24 passages par jour</p>
+    <label class="prop"><input type="radio" name="A1" value="4 passages par jour (8 h, 13 h, 18 h, 22 h, heure de Paris)" checked><span class="t">4 passages par jour<span class="tag">Recommandé</span></span><span class="d">À 8 h, 13 h, 18 h et 22 h, heure de Paris.</span><span class="g">20 passages de moins par jour.</span><span class="r">Un signalement peut attendre jusqu'à 10 heures la nuit.</span></label>
+    <label class="prop"><input type="radio" name="A1" value="8 passages par jour (toutes les 3 heures)"><span class="t">8 passages par jour</span><span class="d">Toutes les 3 heures.</span><span class="g">16 passages de moins par jour.</span></label>
+    <label class="prop"><input type="radio" name="A1" value="ne rien changer (24 par jour)"><span class="t">Ne rien changer</span></label>
+  </div>
+
+  <div class="groupe">
+    <p class="q">A2. JARVIS – Relais : 18 passages par jour</p>
+    <label class="prop"><input type="radio" name="A2" value="4 passages par jour (7 h, 12 h, 17 h, 21 h, heure de Saint-Barth)" checked><span class="t">4 passages par jour<span class="tag">Recommandé</span></span><span class="d">À 7 h, 12 h, 17 h et 21 h, heure de Saint-Barth. Le tableau de l'app JARVIS se met à jour à ces heures-là.</span><span class="g">14 passages de moins par jour.</span><span class="r">Une réponse « Je lance » dans l'app attend le passage suivant (5 heures au plus en journée).</span></label>
+    <label class="prop"><input type="radio" name="A2" value="8 passages par jour (toutes les 2 heures, de 7 h à 21 h)"><span class="t">8 passages par jour</span><span class="d">Toutes les 2 heures, de 7 h à 21 h.</span><span class="g">10 passages de moins par jour.</span></label>
+    <label class="prop"><input type="radio" name="A2" value="ne rien changer (18 par jour)"><span class="t">Ne rien changer</span></label>
+  </div>
+
+  <label class="prop"><input type="checkbox" data-id="A3" data-t="Fusionner la Sentinelle de 7 h dans le Brief du matin" checked><span class="t">A3. Fusionner la Sentinelle dans le Brief du matin<span class="tag">Recommandé</span></span><span class="d">Les deux passent à 40 minutes d'écart et vérifient en partie la même chose (publications du jour, Avent). Le Brief ferait aussi les contrôles de la Sentinelle : tâches de la nuit, crédits vidIQ, tableau de planning.</span><span class="g">1 passage Opus de moins par jour.</span><span class="r">Le Brief devient un peu plus long.</span></label>
+
+  <div class="groupe">
+    <p class="q">A4. Atelier de nuit : la tâche la plus longue (15 minutes sur Opus, chaque nuit)</p>
+    <label class="prop"><input type="radio" name="A4" value="seulement les nuits où la « Mission de nuit » du Journal est remplie" checked><span class="t">Seulement quand une mission est écrite<span class="tag">Recommandé</span></span><span class="d">Si la section « Mission de nuit » du Journal est vide ou terminée, JARVIS s'arrête en une ligne au lieu de choisir lui-même un projet.</span><span class="g">Les nuits sans mission ne coûtent presque plus rien.</span><span class="r">Sans mission écrite, plus de travail de nuit spontané.</span></label>
+    <label class="prop"><input type="radio" name="A4" value="3 nuits par semaine (lundi, mercredi, vendredi)"><span class="t">3 nuits par semaine</span><span class="d">Lundi, mercredi et vendredi.</span><span class="g">4 longs passages de moins par semaine.</span></label>
+    <label class="prop"><input type="radio" name="A4" value="ne rien changer (chaque nuit)"><span class="t">Ne rien changer</span></label>
+  </div>
+
+  <label class="prop"><input type="checkbox" data-id="A5" data-t="Passer le Brief du matin et la Sentinelle sur Sonnet (au lieu d'Opus)" checked><span class="t">A5. Brief du matin et Sentinelle sur Sonnet<span class="tag">Recommandé</span></span><span class="d">Ce sont des lectures et des résumés (agenda, e-mails, états). Sonnet suffit et consomme moins qu'Opus.</span><span class="g">2 passages par jour sur un modèle plus léger.</span><span class="r">L'analyse des signalements dans le Brief peut être un peu moins fine.</span></label>
+
+  <label class="prop"><input type="checkbox" data-id="A6" data-t="Passer le Récap du soir sur Sonnet (au lieu d'Opus)"><span class="t">A6. Récap du soir sur Sonnet</span><span class="d">Le Récap prépare aussi les publications du lendemain et met à jour le Carnet de versions : c'est un travail plus délicat.</span><span class="g">1 passage par jour sur un modèle plus léger.</span><span class="r">Risque de visuels ou de slides moins soignés. Je ne le recommande pas en premier.</span></label>
+
+  <label class="prop"><input type="checkbox" data-id="A7" data-t="Fusionner la Publication Avent de 3 h dans « Kit et Reels du jour » (1 h)"><span class="t">A7. Fusionner la Publication Avent dans « Kit et Reels »</span><span class="d">Les deux téléchargent le jeu et vérifient les mêmes images à 1 h 30 d'écart. La tâche de 1 h programmerait aussi le carrousel de 3 h.</span><span class="g">1 passage Opus de moins par jour, jusqu'au 24 décembre.</span><span class="r">Tâche sensible (elle publie) et elle s'arrête seule dans 14 jours : le gain est faible.</span></label>
+
+  <label class="prop"><input type="checkbox" data-id="A8" data-t="Supprimer les 2 anciennes tâches /signalement désactivées" checked><span class="t">A8. Supprimer les 2 anciennes tâches désactivées<span class="tag">Recommandé</span></span><span class="d">« /signalement — jour » et « /signalement — soir et nuit » (anciennes versions, remplacées le 8 décembre).</span><span class="g">Simple rangement : elles ne consomment déjà plus rien.</span></label>
+
+  <h2>B. Cette discussion (Claude Fable)</h2>
+
+  <label class="prop"><input type="checkbox" data-id="B1" data-t="Une nouvelle discussion par gros lot (elle lit le journal de bord en arrivant)" checked><span class="t">B1. Une nouvelle discussion par gros lot<span class="tag">Recommandé</span></span><span class="d">Cette discussion a 3 jours : chaque message y transporte un contexte très lourd. Le journal de bord du studio existe justement pour qu'une discussion neuve reprenne le fil. Je vous préviens à la fin d'un lot et je vous donne la phrase de départ de la suivante.</span><span class="g">Le gain le plus important sur Claude Fable.</span><span class="r">Une discussion neuve relit quelques documents au départ.</span></label>
+
+  <label class="prop"><input type="checkbox" data-id="B2" data-t="Agents : 2 à la fois au plus, et sur Sonnet pour le travail mécanique" checked><span class="t">B2. Moins d'agents, et plus légers<span class="tag">Recommandé</span></span><span class="d">Aujourd'hui j'ai lancé jusqu'à 5 agents en même temps, tous sur Fable. Je passerais à 2 à la fois au plus, sur Sonnet pour le travail mécanique (documents, textes, tests) ; Fable reste pour les règles du jeu et la 3D.</span><span class="g">Forte baisse les jours de gros chantier.</span><span class="r">Un gros lot prend plus de temps d'horloge.</span></label>
+
+  <label class="prop"><input type="checkbox" data-id="B3" data-t="Vérifications ciblées pendant le travail, passage complet du robot une seule fois en fin de lot" checked><span class="t">B3. Vérifications ciblées<span class="tag">Recommandé</span></span><span class="d">Après un petit changement : seulement le parcours concerné. Tous les parcours du robot et la reconstruction de l'aperçu : une fois, à la fin du lot.</span><span class="g">Moins de longues sorties à relire.</span><span class="r">Un défaut croisé se voit à la fin du lot plutôt qu'en cours de route.</span></label>
+
+  <label class="prop"><input type="checkbox" data-id="B4" data-t="Pages de prompts et travaux simples dans une discussion sur Sonnet"><span class="t">B4. Les travaux simples sur un autre modèle</span><span class="d">Les pages « Pièces à joindre », les textes et les rangements n'ont pas besoin de Fable. Vous les demandez dans une discussion réglée sur Sonnet.</span><span class="g">Fable est gardé pour le jeu lui-même.</span><span class="r">Une discussion de plus à suivre de votre côté.</span></label>
+
+  <label class="prop"><input type="checkbox" data-id="B5" data-t="Réponses plus courtes : un bilan seulement en fin de lot"><span class="t">B5. Réponses encore plus courtes</span><span class="d">Pendant le travail : deux ou trois lignes. Le bilan détaillé seulement à la fin d'un lot.</span><span class="g">Gain modeste.</span></label>
+
+  <h2>C. Documents du dépôt</h2>
+
+  <label class="prop"><input type="checkbox" data-id="C1" data-t="Alléger decisions-suite.md : un résumé court + une archive" checked><span class="t">C1. Alléger le document des décisions<span class="tag">Recommandé</span></span><span class="d">Il pèse 218 Ko, l'équivalent d'un petit livre : chaque discussion qui le lit en entier consomme beaucoup. Je garderais un résumé court des décisions en vigueur et je rangerais l'historique dans une archive. Rien n'est effacé.</span><span class="g">Chaque nouvelle discussion et chaque agent démarrent plus léger.</span><span class="r">Une demi-heure de rangement, à faire une fois.</span></label>
+
+  <label class="prop"><input type="checkbox" data-id="C2" data-t="Consigne dans CLAUDE.md : lire d'abord les résumés, n'ouvrir les gros documents que par recherche" checked><span class="t">C2. Consigne de lecture dans CLAUDE.md<span class="tag">Recommandé</span></span><span class="d">Une ligne pour toutes les discussions : lire le journal de bord et le résumé, puis chercher un mot dans le cahier des charges (554 Ko) au lieu de l'ouvrir en entier.</span><span class="g">S'applique à toutes les discussions du projet.</span><span class="r">Cette ligne doit aller sur main : je vous demanderai l'accord au moment de la fusion.</span></label>
+
+  <h2>D. Autres discussions</h2>
+
+  <label class="prop"><input type="checkbox" data-id="D1" data-t="Archiver les 5 discussions terminées ou en attente depuis plusieurs jours"><span class="t">D1. Archiver les discussions terminées</span><span class="d">« Skill relais pour questions en attente », « Illustration de carte joueur », « Refonte visuelle étapes 2-7 », « J.A.R.V.I.S. », « Combat en ligne ». Je garde « Intégration mondiale WBC » et « Wrestling game card project » : des rappels y sont attachés.</span><span class="g">Rangement : une discussion à l'arrêt ne consomme rien, mais la rouvrir coûte cher.</span><span class="r">Une discussion archivée peut être rouverte plus tard.</span></label>
+
+  <h2>Un mot pour moi (facultatif)</h2>
+  <textarea id="note" maxlength="600" placeholder="Une précision, une autre idée…"></textarea>
+
+  <div id="secours">
+    <p><b>L'envoi direct n'est pas disponible ici.</b> Copiez ce texte et collez-le dans la discussion « Monde ouvert » :</p>
+    <textarea id="texte" readonly style="min-height: 220px"></textarea>
+    <button class="second" id="copier" type="button">Copier le texte</button>
+  </div>
+</main>
+
+<div class="barre"><div>
+  <p id="etat">Cochez vos choix, puis envoyez.</p>
+  <button id="envoyer" type="button">Envoyer mes choix à Claude</button>
+</div></div>
+
+<script>
+(function () {
+  var CLE = 'wbc-rapport-jetons-v1';
+  var etat = document.getElementById('etat'), bouton = document.getElementById('envoyer');
+  var cases = Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox][data-id]'));
+  var radios = Array.prototype.slice.call(document.querySelectorAll('input[type=radio]'));
+  var note = document.getElementById('note');
+
+  function lire() { try { return JSON.parse(localStorage.getItem(CLE) || 'null'); } catch (e) { return null; } }
+  function garder() {
+    var s = { c: {}, r: {}, n: note.value };
+    cases.forEach(function (c) { s.c[c.dataset.id] = c.checked; });
+    radios.forEach(function (r) { if (r.checked) s.r[r.name] = r.value; });
+    try { localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {}
+  }
+  var s = lire();
+  if (s) {
+    cases.forEach(function (c) { if (c.dataset.id in s.c) c.checked = s.c[c.dataset.id]; });
+    radios.forEach(function (r) { if (s.r[r.name] !== undefined) r.checked = s.r[r.name] === r.value; });
+    note.value = s.n || '';
+  }
+  document.addEventListener('change', garder); note.addEventListener('input', garder);
+
+  function texte() {
+    var oui = [], non = [], noms = { A1: 'Signalements', A2: 'Relais', A4: 'Atelier de nuit' };
+    radios.forEach(function (r) { if (r.checked) oui.push(r.name + ' ' + noms[r.name] + ' : ' + r.value); });
+    cases.forEach(function (c) { (c.checked ? oui : non).push(c.dataset.id + ' ' + c.dataset.t); });
+    oui.sort(); non.sort();
+    var t = 'Mes choix pour le rapport « Économiser les jetons » (10/12/2026).\n\nJE VALIDE :\n- ' + oui.join('\n- ');
+    if (non.length) t += '\n\nJE NE VALIDE PAS :\n- ' + non.join('\n- ');
+    if (note.value.trim()) t += '\n\nMon mot : ' + note.value.trim();
+    return t;
+  }
+  function secours(message) {
+    etat.textContent = message;
+    document.getElementById('texte').value = texte();
+    var bloc = document.getElementById('secours'); bloc.style.display = 'block'; bloc.scrollIntoView({ behavior: 'smooth' });
+  }
+  document.getElementById('copier').addEventListener('click', function () {
+    var zone = document.getElementById('texte'); zone.select();
+    var fait = function () { etat.textContent = 'Texte copié : collez-le dans la discussion.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(zone.value).then(fait, function () { document.execCommand('copy'); fait(); });
+    else { document.execCommand('copy'); fait(); }
+  });
+
+  bouton.addEventListener('click', function () {
+    garder(); bouton.disabled = true; etat.textContent = 'Envoi en cours…';
+    var fini = function () { bouton.disabled = false; };
+    var attente = new Promise(function (r) { setTimeout(function () { r(null); }, 8000); });
+    var acces = (window.claude && window.claude.use) ? window.claude.use('comments') : Promise.resolve(null);
+    Promise.race([acces, attente]).then(function (com) {
+      if (!com || !com.sendToClaude) { secours('Envoi direct indisponible : copiez le texte ci-dessus.'); return fini(); }
+      return com.canSendToClaude().then(function (ok) {
+        if (ok !== 'available') { secours('Envoi direct indisponible pour le moment : copiez le texte ci-dessus.'); return fini(); }
+        return com.anchorFor(document.querySelector('h1')).then(function (ancre) {
+          return com.sendToClaude({ anchor: ancre, text: texte() });
+        }).then(function () {
+          etat.textContent = 'Envoyé. Claude vous répond dans la discussion « Monde ouvert ».'; bouton.textContent = 'Renvoyer mes choix'; fini();
+        });
+      });
+    }).catch(function (e) {
+      var code = e && e.code;
+      secours(code === 'consent_required' ? 'Envoi non autorisé : copiez le texte ci-dessus.' : 'L\'envoi n\'a pas abouti : copiez le texte ci-dessus.'); fini();
+    });
+  });
+})();
+</script>
+</body>
+</html>

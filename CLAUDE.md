@@ -71,3 +71,11 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
   trompe, et celle qui termine une grosse étape importante. JARVIS relit.
 - À la fin de chaque gros lot : préparer pour Corentin une « séance iPhone » de 10 minutes (liste courte de points à
   toucher du doigt sur un vrai téléphone).
+
+## Économie de jetons (Corentin, 10/12/2026)
+- Une nouvelle discussion par gros lot. En arrivant : ce fichier, puis `docs/studio/JOURNAL-DE-BORD.md`. Les gros
+  documents (`CAHIER_DES_CHARGES.md`, `docs/monde-ouvert/archives/`) ne s'ouvrent pas en entier : on y cherche un mot.
+- Agents : 2 à la fois au plus, sur Sonnet pour le travail mécanique (documents, textes, tests).
+- Vérifications ciblées pendant le travail ; le passage complet (tous les tests, robot, aperçu) une fois, en fin de lot.
+- Réponses courtes ; un bilan détaillé seulement en fin de lot.
+- Contrôle hebdomadaire du compte : skill `/optimisation`.
