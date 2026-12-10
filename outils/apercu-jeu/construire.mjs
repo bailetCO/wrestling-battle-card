@@ -12,7 +12,7 @@ await build({
   publicDir: false,
   assetsInclude: ['**/*.glb'],
   logLevel: 'warn',
-  define: { __BUILD__: JSON.stringify(`apercu-${Date.now()}`), __CANAL__: '"apercu"' },
+  define: { __BUILD__: JSON.stringify(`apercu-${Date.now()}`), __CANAL__: '"apercu"', __BETA__: JSON.stringify(!!process.env.BETA) }, // BETA=1 : la bêta publiée à côté du vrai jeu (rangement.ts)
   plugins: [viteSingleFile()],
   build: { outDir: 'dist', emptyOutDir: true, chunkSizeWarningLimit: 10000 },
 });

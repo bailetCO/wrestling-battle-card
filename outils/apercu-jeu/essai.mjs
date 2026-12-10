@@ -266,6 +266,27 @@ async function essayerLieu(lieu) {
         vus.choix++; vus.tenues = (vus.tenues ?? 0) + 1;
         continue;
       }
+      if (action === 'vue') { // la Caméra de Corentin : la liste des réglages, dans une petite fenêtre du monde
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
+        const reglages = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((e) => e.textContent ?? ''));
+        verifier(reglages.length >= 3 && reglages.filter((t) => t.includes('✅')).length === 1 && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : les réglages de la vue ne s'affichent pas (${reglages.join(' | ')})`);
+        await photo(`${lieu.id}-${o.id}-vue${i + 1}`);
+        await fermerCarte(); await pause(400);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++; vus.vue = (vus.vue ?? 0) + 1;
+        continue;
+      }
+      if (action === 'anecdote') { // Corentin, chez lui : une autre anecdote, dans la même petite fenêtre
+        const texteAvant = await p.textContent('.monde-carte');
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
+        const texteApres = (await carte()) ? await p.textContent('.monde-carte') : null;
+        verifier(texteApres && texteApres !== texteAvant && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : pas de nouvelle anecdote`);
+        await photo(`${lieu.id}-${o.id}-anecdote`);
+        await fermerCarte(); await pause(400);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++;
+        continue;
+      }
       if (action === 'compte') { // aperçu coupé du serveur : un simple message, jamais la fenêtre de connexion
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
         verifier(!(await p.$('body > .voile')) && /aperçu/.test((await p.textContent('.monde-carte')) ?? ''), `${ou} → ${boutons[i]} : le compte s'ouvre dans l'aperçu`);

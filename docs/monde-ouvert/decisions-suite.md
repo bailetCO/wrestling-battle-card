@@ -959,3 +959,16 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - À regarder à l'écran : chaque île (le rendu n'a pas été vu, seulement les tests) ; la pente du Sommet de l'Île
   Montagne, plus douce (même hauteur, base plus large) ; le tour du Coureur, 1,5 fois plus long à la même vitesse.
 
+
+## Bêta 2.0 ouverte depuis le profil (Corentin, 10/12/2026)
+- Décision de Corentin (QCM) : il lève la règle d'or **pour ce seul point**. Un onglet « Nouveauté » du profil mène à la bêta du monde
+  ouvert. Version choisie : « version d'essai séparée » (la même que l'aperçu : partie d'essai, coupée du serveur, achats coupés).
+  Qui la voit : l'administrateur seul pour l'instant, qui partage le lien (« un lien secret »). Pas de liste sur le serveur.
+- Côté jeu en ligne (branche `claude/blissful-ride-na3loe`, demande de fusion vers main validée par Corentin) : le bloc du profil,
+  et `.github/workflows/pages.yml` qui construit `monde-ouvert` avec `BETA=1 node outils/apercu-jeu/construire.mjs` dans `…/beta/`
+  à chaque publication du site. Une bêta qui ne se construit pas ne bloque jamais la publication du jeu.
+- Côté monde ouvert : `outils/apercu-jeu/rangement.ts`. La bêta est sur le même site que le vrai jeu, donc le même rangement du
+  navigateur : avec `BETA=1`, tout ce qu'elle range reçoit le préfixe `beta2:` ; si ce rangement à part ne peut pas être installé,
+  elle ne démarre pas. Test : `tests/rangement-beta.test.ts`. Le garde réseau reste en place (aucun autre site joignable).
+- La bêta se met à jour quand le site est republié (fusion sur main, ou publication du soir), avec le dernier état de `monde-ouvert`.
+- Le reste de la règle d'or ne change pas : pas d'autre modification de main, pas de /publier, rien sur le serveur.

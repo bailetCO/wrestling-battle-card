@@ -3,7 +3,8 @@
 // sa sauvegarde vit dans le navigateur de l'aperçu, jamais dans le vrai jeu. Rien n'atteint les joueurs ni le serveur.
 // Construction : node outils/apercu-jeu/construire.mjs
 
-import './garde-reseau'; // en premier : aucun autre site joignable
+import './rangement'; // en tout premier : la bêta range ses affaires à part du vrai jeu (même site)
+import './garde-reseau'; // ensuite : aucun autre site joignable
 import { demarrerPaquets } from './paquets';
 import { nouvelleCollection, ouvrirBooster, possede, type Collection } from '../../src/page/collection';
 import { equipeDe, placesEquipe } from '../../src/page/mon-equipe';
