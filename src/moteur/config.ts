@@ -4,6 +4,7 @@
 import { PRODUITS } from '../../functions/src/regles';
 import type { DefAction, DefLutteur, DefNation, Famille, IdAction, Nation, NiveauCarte, NiveauPropre, Rarete } from './types';
 import type { Niveau } from './ia';
+import type { StyleLutte } from './styles';
 
 // Coût de base en endurance de chaque action (avant fusion et étoiles).
 // Depuis le 25/11/2026 (2e version) : le coût suit la puissance. Attaque à 1 point : 3 ; à 2 points : 4 ;
@@ -2334,6 +2335,100 @@ export const REGLES = {
       valeurRecuperation: 0.6, // valeur de l'endurance récupérée par une défense réussie
       // Prix d'un point d'endurance dépensé, selon l'endurance restante.
       endurance: { seuilHaut: 60, seuilBas: 30, poidsHaut: 0.3, poidsMoyen: 0.5, poidsBas: 0.7, passerSous50: 0.8, tomberAZero: 3 },
+    },
+  },
+
+  // Le cerveau du lutteur dirigé par le jeu (Corentin, 10/12/2026 ; règles : src/moteur/cerveau.ts, styles :
+  // src/moteur/styles.ts). Dans le MONDE OUVERT seulement : partout ailleurs, l'ancien ordinateur ci-dessus.
+  // Un seul cerveau pour les trois niveaux : il joue chaque tour à blanc avec le vrai moteur, puis note la situation.
+  // Aucun niveau n'a de bonus de chiffres ni ne voit l'action du joueur.
+  cerveau: {
+    // La Fuite stratégique : éteinte, il ne fuit jamais (comportement d'avant, gardé tant que Corentin n'a pas répondu).
+    fuite: false,
+    toursEquilibreSuite: 24, // la même recherche, plus courte, quand il lit un tour plus loin (`profondeur` 2)
+    toursEquilibre: 60, // tours « à blanc » pour trouver le meilleur mélange de choix quand l'adversaire joue bien aussi
+    margeChangement: 0.02, // avec la Vision de jeu, il ne change d'action que si la nouvelle est nettement meilleure
+    partAdversaireQuiVoit: 0.5, // quand le joueur a la Vision de jeu : part des fois où le cerveau suppose qu'il répond au mieux
+    chanceDosJoueur: 0.7, // chance estimée que le joueur saisisse le bouton « Prendre le dos » (pour noter la situation)
+    // Noter une situation. L'écart de points (plus les avantages en réserve et l'endurance, comptés en points) donne
+    // la chance de gagner la période : `ecartParTour` règle combien un point pèse selon les tours restants.
+    ecartParTour: 2.2, toursMin: 0.35,
+    dernierMarqueur: 0.5, // à égalité, avoir marqué le dernier vaut un demi-point
+    avenirParPoint: 0.04, // chance de gagner une période suivante : par point d'endurance d'avance après la pause
+    // Sans le savoir « contexte » (erreur « laisser filer une avance ») : un point vaut toujours pareil.
+    sansContexte: { parPoint: 0.03, parPeriode: 0.25 },
+    // L'endurance comptée en points : chaque point de barre, et le prix de quitter la zone verte.
+    forme: { parPoint: 0.18, zoneOrange: 0.8, zoneRouge: 2, aZero: 4 },
+    // Les avantages en réserve pour le tour suivant, comptés en points.
+    reserve: {
+      bonusFeinte: 0.5, bonusEnchainement: 1, visionDeJeu: 0.6, attaqueIncontrable: 0.3, demiCout: 0.2, rabaisAttaque: 0.1,
+      actionBloquee: 0.25, attaqueRatee: 0.4, malusPrecision: 0.1, menacePassivite: 0.25, lutteDAffilee: 0.25,
+      comboTroisActions: 0.4, comboPret: 0.4,
+    },
+    // Ce que l'adversaire peut jouer : une action spéciale ou le second souffle pèsent moins qu'une action normale.
+    adversaire: { speciale: 0.5, souffle: 0.3, souffleAZero: 2 },
+    // Les trois niveaux, réglés par simulation pour qu'un joueur qui sait jouer gagne 80 % / 60 % / 45 % de ses combats
+    // (`npm run niveaux`). `echantillons` : nombre de fois où chaque tour est joué à blanc ; `lectureHabitudes` : poids
+    // des familles que le joueur répète ; `partEquilibre` : part de « l'adversaire joue bien » dans ses prévisions ;
+    // `saitEtreVu` : il tient compte de la Vision de jeu du joueur ; `hesitation` : plus elle est grande, plus il
+    // s'écarte du meilleur choix (jamais vers un choix nettement mauvais) ; `profondeur` 2 : il lit un tour plus loin.
+    // `erreurs` : la fréquence de chaque erreur de débutant, quand la situation s'y prête :
+    // - attaquerFatigue : hors de la zone verte, il ne regarde pas sa barre et attaque quand même ;
+    // - oublierCombo : il ne joue pas l'action qui terminerait son combo ;
+    // - laisserFilerAvance : en tête, il continue d'attaquer au lieu de gérer ;
+    // - gaspillerSpeciale : il joue son action spéciale dès qu'il peut ; oublierSpeciale : il n'y pense pas ;
+    // - seRepeter : il refait la même action qu'au tour d'avant (un joueur attentif le lit et le punit).
+    // `vision` : avec la Vision de jeu, chance de ne pas regarder, puis de croire que la 1re action montrée est la vraie.
+    niveaux: {
+      facile: {
+        echantillons: 1, lectureHabitudes: 0, partEquilibre: 0, saitEtreVu: false, hesitation: 0.5,
+        erreurs: { attaquerFatigue: 0.7, oublierCombo: 0.7, laisserFilerAvance: 0.7, gaspillerSpeciale: 0.2, oublierSpeciale: 0.8, seRepeter: 0.75 },
+        vision: { ignorer: 0.4, croireLaPremiere: 0.6 },
+      },
+      normal: {
+        echantillons: 2, lectureHabitudes: 0.25, partEquilibre: 0.3, saitEtreVu: false, hesitation: 0.3,
+        erreurs: { attaquerFatigue: 0.2, oublierCombo: 0.25, laisserFilerAvance: 0.2, gaspillerSpeciale: 0.1, oublierSpeciale: 0.3, seRepeter: 0.38 },
+        vision: { ignorer: 0.1, croireLaPremiere: 0.25 },
+      },
+      fort: {
+        echantillons: 3, lectureHabitudes: 0.5, partEquilibre: 0.5, saitEtreVu: true, hesitation: 0.33,
+        erreurs: { attaquerFatigue: 0, oublierCombo: 0, laisserFilerAvance: 0, gaspillerSpeciale: 0, oublierSpeciale: 0, seRepeter: 0 },
+        vision: { ignorer: 0, croireLaPremiere: 0 },
+      },
+    } as Record<Niveau, {
+      profondeur?: number; // 2 : il lit un tour plus loin (plus lent)
+      echantillons: number; lectureHabitudes: number; partEquilibre: number; saitEtreVu: boolean; hesitation: number;
+      erreurs: { attaquerFatigue: number; oublierCombo: number; laisserFilerAvance: number; gaspillerSpeciale: number; oublierSpeciale: number; seRepeter: number };
+      vision: { ignorer: number; croireLaPremiere: number };
+    }>,
+    // Les styles de lutte. Un style pèse sur les choix sans changer ce que le cerveau sait : `familles` : un plus ou
+    // un moins par famille d'action ; `speciale`, `combo` : pour une action spéciale, une action qui termine un combo ;
+    // `endurance` : combien il tient à sa barre (1 = normal). `uniteStyle` : la taille d'un « plus » (sur la cote du choix).
+    uniteStyle: 0.08,
+    styles: {
+      equilibre: { nom: 'Équilibré', familles: {} },
+      attaquant: { nom: 'Attaquant', familles: { attaque: 1, defense: -0.5 }, endurance: 0.85 },
+      contreur: { nom: 'Contreur', familles: { contre: 1, defense: 0.5, attaque: -0.5 } },
+      endurant: { nom: 'Endurant', familles: { defense: 0.5 }, endurance: 1.4 },
+      ruse: { nom: 'Rusé', familles: { feinte: 1 } },
+      technicien: { nom: 'Technicien', familles: {}, combo: 1.5, speciale: 0.5 },
+      finisseur: { nom: 'Finisseur', familles: { attaque: 0.5 }, speciale: 1.5, endurance: 0.9 },
+    } as Record<StyleLutte, { nom: string; familles: Partial<Record<Famille, number>>; speciale?: number; combo?: number; endurance?: number }>,
+    // Le style de chaque adversaire du monde ouvert. `personnages` : par personnage (Malik, le Rival, Toto, le
+    // Coureur, puis les gardiens des ponts par leur identifiant) ; pour les autres (Île des Lutteurs, avis de
+    // recherche), le style est déduit de la carte : un mot de son style écrit (`parMot`, le premier trouvé), sinon
+    // la famille de son action spéciale (`parFamilleSpeciale`).
+    stylesMonde: {
+      personnages: {
+        malik: 'attaquant', rival: 'technicien', toto: 'contreur', coureur: 'endurant',
+        'fantome-tengiz': 'attaquant', 'fantome-pedro': 'ruse', 'fantome-afrique': 'finisseur', 'fantome-ouzbekistan': 'ruse',
+        'fantome-kirghizistan': 'contreur', 'fantome-iran': 'endurant', 'fantome-georgie': 'finisseur', 'route-cocoach': 'technicien',
+      } as Record<string, StyleLutte>,
+      parMot: [
+        { mot: 'technicien', style: 'technicien' }, { mot: 'suplex', style: 'finisseur' }, { mot: 'contre', style: 'contreur' },
+        { mot: 'feinte', style: 'ruse' }, { mot: 'endur', style: 'endurant' }, { mot: 'pression', style: 'attaquant' },
+      ] as { mot: string; style: StyleLutte }[],
+      parFamilleSpeciale: { attaque: 'attaquant', defense: 'endurant', contre: 'contreur', feinte: 'ruse' } as Record<Famille, StyleLutte>,
     },
   },
 

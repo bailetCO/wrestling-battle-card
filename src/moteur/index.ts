@@ -45,3 +45,5 @@ export * from './edition-limitee';
 export * from './fusion-objets';
 export * from './mon-lutteur';
 export * from './cartes-niveaux';
+export * from './cerveau';
+export * from './styles';
