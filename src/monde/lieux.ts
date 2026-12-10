@@ -138,6 +138,7 @@ export const LIEUX: Record<string, Lieu> = {
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('competition-navette', 'Navette', null, 2.5, 31.5, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
+    perso('papa-competition', 'Papa de Coco', 8, 27, 'sud', 'Attends, je filme !'),
     perso('rival-competition', 'Enzo Varga, le rival', 5, 27, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-competition', 'Le Coureur', 16, 12, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
@@ -158,6 +159,7 @@ export const LIEUX: Record<string, Lieu> = {
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('sociale-navette', 'Navette', null, 10, 21.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
+    perso('papa-sociale', 'Papa de Coco', -0.5, 17.5, 'sud', 'Attends, je filme !'),
     perso('rival-sociale', 'Enzo Varga, le rival', -3.5, 17.5, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-sociale', 'Le Coureur', 22, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
@@ -177,6 +179,7 @@ export const LIEUX: Record<string, Lieu> = {
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('sable-navette', 'Navette', null, -24, 11, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
+    perso('papa-sable', 'Papa de Coco', -19, 5, 'sud', 'Attends, je filme !'),
     perso('rival-sable', 'Enzo Varga, le rival', -19, 2, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-sable', 'Le Coureur', 12, -7, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
@@ -206,6 +209,7 @@ export const LIEUX: Record<string, Lieu> = {
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
     maison('montagne-navette', 'Navette', null, 10.5, 24, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
+    perso('papa-montagne', 'Papa de Coco', -0.5, 20.5, 'sud', 'Attends, je filme !'),
     perso('rival-montagne', 'Enzo Varga, le rival', -3.5, 20.5, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-montagne', 'Le Coureur', 24, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
@@ -284,6 +288,7 @@ export const LIEUX: Record<string, Lieu> = {
   // La maison de Corentin et le bunker caché (src/moteur/corentin.ts). Leurs textes sont choisis par la page.
   corentin: salle('corentin', 'Maison de Corentin', 9, 10, [
     perso('corentin-createur', 'Corentin, le créateur', 2.2, -2.2, 'ouest', 'Bienvenue chez moi, Coach !', [{ nom: 'Une anecdote', action: 'anecdote' }]),
+    perso('papa-maison', 'Papa de Coco', 0, -3.6, 'sud', 'Attends, je filme !'),
   ]),
   bunker: { ...salle('bunker', 'Bunker', 10, 10, [
     perso('bunker-coco', 'Coco', 2.4, -2, 'ouest', 'C’est en cours de construction !'),

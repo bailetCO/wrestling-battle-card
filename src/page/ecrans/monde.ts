@@ -32,6 +32,7 @@ import { trouverLutteur } from '../../moteur';
 import { semaineDe } from '../../moteur';
 import { cachesACacher, echanger, estEtal, estObjetCache, etalDeLaSemaine, etalsACacher, idEtal, manqueAuSac, ramasserCache, texteBrocanteur } from '../../moteur';
 import { objetGagneObjet } from '../objets';
+import { anecdotePapa, cadeauPapa, ecouterPapa, majPapa, papaACacher, papaDemande, papaPresent, persosPapa } from '../../moteur';
 import { cachettesACacher, iconeObjetCollection, nomObjetCollection, nouveauxObjetsCollection, queteMaman, ramasser, rendre, texteMaman, toutesLesCachettes } from '../../moteur';
 import { revelerPaquet } from './fin';
 import { dessinChemin, dessinClub } from './club-monde';
@@ -188,7 +189,10 @@ function aCacher(): string[] {
   // Le Rival : du nouveau (île ouverte, événement qui démarre) ? Il se déplace devant la dernière nouveauté.
   const rival = majRival(S.collection.rivalMonde, nouveautes(S.collection.ponts, ouverts.filter((e) => e !== 'nemea-edition'))); // l'édition limitée n'est pas un événement qui démarre
   if (rival !== S.collection.rivalMonde) { S.collection.rivalMonde = rival; sauver(S.collection); }
-  return [...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+  // Le Papa de Coco : une carrière ou une saison de plus ? Il vient attendre sur l'île où se trouve le joueur.
+  const papa = majPapa(S.collection.papaCoco, S.collection.carrieres, S.collection.saison.terminees, LIEUX[idLieu]?.dehors?.lieu ?? idLieu);
+  if (papa !== S.collection.papaCoco) { S.collection.papaCoco = papa; sauver(S.collection); }
+  return [...papaACacher(S.collection.papaCoco), ...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
     ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
 }
 
@@ -503,6 +507,22 @@ function agir(c: Choix, titre: string) {
       sauver(S.collection);
       const T = REGLES.mamanCoco.textes;
       return void recompenseSurPlace('paquet', { titre: r.booster ? T.semaine : T.merci, boosters: joindreObjets(boosters, [{ icone: iconeObjetCollection(r.souvenir), titre: nomObjetCollection(r.souvenir), texte: r.versCoffre.length ? 'Objet rare (ton Sac est plein : un objet est parti au coffre-fort)' : 'Objet rare, dans ton Sac' }], r.pieces, 'Merci de la Maman de Coco') });
+    }
+    // Le Papa de Coco : on l'écoute sur l'île (rendez-vous à la Maison de Coco), puis il y offre son cadeau.
+    case 'papaEcoute': {
+      const r = ecouterPapa(S.collection.papaCoco, c.arg === undefined ? undefined : Number(c.arg));
+      if (!r) return oterPetite();
+      S.collection.papaCoco = r.etat; sauver(S.collection); rafraichirMonde();
+      return ouvrirPetite({ nom: REGLES.papaCoco.nom, texte: r.suite, choix: [], modale: true });
+    }
+    case 'papaCadeau': {
+      const r = cadeauPapa(S.collection.papaCoco, Math.random);
+      if (!r) return oterPetite();
+      S.collection.papaCoco = r.etat;
+      const booster = ouvrirBooster(S.collection, Math.random, r.booster);
+      if (r.objet) gagnerObjet(S.collection, r.objet);
+      sauver(S.collection); rafraichirMonde();
+      return void recompenseSurPlace('paquet', { titre: REGLES.papaCoco.textes.merci, boosters: joindreObjets([booster], r.objet ? [objetGagneObjet(r.objet)] : []) });
     }
     case 'anecdote': S.collection.corentin = anecdoteSuivante(S.collection.corentin); sauver(S.collection); return devantMoi ? fenetreDe(devantMoi) : undefined;
     case 'bunkerRecompense': {
@@ -1368,7 +1388,7 @@ const aFaire = () => {
     malik: restantsMalik(S.collection.malik, jour), arbitre: !arbitreRepondu(S.collection.arbitre, jour),
     persos: [...persosEnAttente(mystereDe(S.collection), S.collection.histoire.etape, evenementsActifs()),
       ...(avisProposable(S.collection.commentateur, jour) || S.collection.commentateur?.avis === 'valide' ? REGLES.commentateur.persos : []),
-      ...[rivalPresent(S.collection.rivalMonde), coureurPresent(S.collection.coureur)].filter((x): x is string => !!x),
+      ...[rivalPresent(S.collection.rivalMonde), coureurPresent(S.collection.coureur), papaPresent(S.collection.papaCoco)].filter((x): x is string => !!x),
       ...(mamanDuJour().etat !== 'rendu' ? [REGLES.mamanCoco.perso] : []),
       ...(manqueAuSac(sacCollection()) ? [] : [idEtal(etalDeLaSemaine(jourDe(), lieuOuvert()))])] }; // le brocanteur attend un Sac plein ; // la Maman de Coco attend son objet du jour // le Rival attend : un signe sur lui
 };
@@ -1480,6 +1500,14 @@ function fenetreDe(b: Batiment) {
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'content', texte: du ? `${B.texte} ${B.texteDon}` : B.texteApres, choix: du ? [{ nom: 'Recevoir mes récompenses', action: 'bunkerRecompense' }] : [] });
   }
   // La Maman de Coco : l'objet du jour à retrouver ; trouvé, on le lui rend. Une affaire de Coco : on la ramasse.
+  // Le Papa de Coco : sur une île, son anecdote (et sa question, une fois) ; à la Maison de Coco, son cadeau.
+  if (persosPapa().includes(b.id)) {
+    const e = S.collection.papaCoco, T = REGLES.papaCoco.textes;
+    if (papaPresent(e) !== b.id) return oterPetite();
+    if (b.id === REGLES.papaCoco.maison) return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'content', texte: T.maison, choix: [{ nom: T.cadeau, action: 'papaCadeau' }] });
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: `${T.accueil} ${anecdotePapa(e)}`,
+      choix: papaDemande(e) ? REGLES.papaCoco.connu.choix.map((nom, i) => ({ nom, action: 'papaEcoute' as const, arg: String(i) })) : [{ nom: T.ecoute, action: 'papaEcoute' }] });
+  }
   if (b.id === REGLES.mamanCoco.perso) {
     const m = mamanDuJour();
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: `${texteMaman(m)}${m.rendus.length ? ` (Cette semaine : ${m.rendus.length} / ${REGLES.mamanCoco.ordre.length} affaires retrouvées.)` : ''}`,

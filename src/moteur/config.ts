@@ -1121,6 +1121,35 @@ export const REGLES = {
       merci: 'Affaire conclue ! Ton Sac est vide : il ne te reste plus qu’à le remplir.',
     },
   },
+  // Le Papa de Coco (Corentin, 09/12/2026 ; règles : src/moteur/papa-coco.ts). Toujours une caméra sur lui. Il vient
+  // après une carrière ou une saison terminée, sur l'île où se trouve le joueur (`emplacements` : un par île ;
+  // `ileParDefaut` sinon), raconte une de ses `anecdotes` (dans l'ordre), puis donne rendez-vous à la Maison de Coco
+  // (`maison`) : `booster` et un objet de niveau `objetNiveau`. `cadeaux` : le nombre de cadeaux en tout (un par
+  // anecdote) ; ensuite il raconte sans cadeau. `connu` : sa question, posée une fois avec l'anecdote n° `apres`.
+  papaCoco: {
+    nom: 'Papa de Coco', maison: 'papa-maison', ileParDefaut: 'ile', cadeaux: 5, objetNiveau: 1,
+    booster: 'rare' as 'classique' | 'rare' | 'epique',
+    emplacements: { ile: 'papa-ile', montagne: 'papa-montagne', competition: 'papa-competition', sociale: 'papa-sociale', sable: 'papa-sable' },
+    anecdotes: [
+      'Je n’ai pas raté une compétition de mon fils depuis ses 5 ans jusqu’à ses 21 ans ! Et j’ai tout filmé.',
+      'Je suis son premier fan… mais ne lui dis pas, c’est un secret.',
+      'Le sport c’est bien, mais les études aussi : il faut trouver le bon équilibre pour performer dans les deux.',
+      'Si tu te donnes à fond et que tu vis ton projet, alors tu es sur le bon chemin.',
+      'Dis-moi, Coach… comment tu as connu Coco ?',
+    ],
+    connu: {
+      apres: 4, choix: ['Sur les réseaux', 'Avec l’app WBC', 'Dans la vraie vie'],
+      reponses: ['Ah, les réseaux ! Il y passe des heures, à tout expliquer.', 'Le jeu ! Il y a mis tout son cœur, tu sais.', 'En vrai ? Alors tu sais déjà qu’il ne tient pas en place !'],
+    },
+    textes: {
+      accueil: 'Attends, ne bouge pas, je filme ! Bravo, Coach, quel parcours ! Moi, c’est le papa de Coco.',
+      ecoute: 'Merci, Papa de Coco !',
+      rendezvous: 'Passe me voir à la Maison de Coco : j’ai quelque chose pour toi.',
+      aurevoir: 'Allez, je range la caméra. Continue comme ça, Coach : je reviendrai filmer ton prochain exploit !',
+      maison: 'Te voilà, Coach ! Souris, ça tourne… Tiens, c’est pour toi : tu l’as bien mérité.',
+      cadeau: 'Recevoir son cadeau', merci: 'Cadeau du Papa de Coco',
+    },
+  },
   // La Maman de Coco (Corentin, 10/12/2026 ; règles : src/moteur/maman-coco.ts). Elle se tient près de la Maison de
   // Corentin, toute la semaine, chaque semaine. Chaque jour, elle cherche un des 7 objets perdus de son fils (un objet
   // différent chaque jour de la semaine) ; il est caché dans une de ses 4 cachettes (tirée au hasard du jour parmi

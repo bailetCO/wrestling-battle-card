@@ -883,3 +883,15 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - À faire pour chaque nouvel élément lié au temps (bateau des événements, Île Casino, Papa de Coco…) : prévoir ses deux
   versions dès sa création.
 
+## Le Papa de Coco est dans le jeu (Corentin, 10/12/2026)
+
+- QCM : il apparaît après **une carrière terminée ou une saison terminée** (pas après le mode histoire) ; cadeau
+  « à chaque accomplissement, 5 anecdotes max, après anecdote tout court » : un cadeau par anecdote, 5 au plus.
+- Plan validé par Corentin. Choix de Claude, à confirmer : l'objet offert est un objet de lutteur de niveau I tiré au
+  hasard ; les accomplissements d'avant la mise à jour comptent (un joueur qui a déjà fini une carrière le voit venir).
+- Code : règles `src/moteur/papa-coco.ts` (tests `tests/papa-coco.test.ts`), chiffres et textes `REGLES.papaCoco`,
+  six emplacements (`papa-ile`, `papa-montagne`, `papa-competition`, `papa-sociale`, `papa-sable`, `papa-maison`), la
+  page n'en montre qu'un. Sauvegarde : `papaCoco`.
+- Sans image pour l'instant (petit visage rond). À décider : son visage (inventé, ou celui du papa de Corentin avec
+  son accord et ses photos), puis une fiche sur la page « La famille de Coco ».
+
