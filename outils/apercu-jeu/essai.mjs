@@ -26,7 +26,7 @@
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
-//   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets, échange) : 1 min
+//   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets dont 2 du coffre-fort, échange) : 1 min
 //   VOYAGE=1 node outils/apercu-jeu/essai.mjs          le voyage rapide (carte, navette, calendrier des bateaux) : 1 min
 //   ARBITRE=1 node outils/apercu-jeu/essai.mjs         les deux arbitres (leçons au dojo, question du jour) : 1 min
 //   ILES=1 node outils/apercu-jeu/essai.mjs            les ponts et les îles Compétition, Sociale et du Sable : 4 à 6 min
@@ -1525,8 +1525,8 @@ if (process.env.SAC) {
 // moi », confirmation, fenêtre de récompense ; seuls les 8 objets choisis quittent le Sac.
 if (process.env.LUDO) {
   const lire = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
-  const regler = async (sac) => {
-    await p.evaluate((s) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.objetsCollection = { sac: s, coffre: { 'coco-casque': 1 } }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, sac);
+  const regler = async (sac, coffre = { 'coco-casque': 1 }) => {
+    await p.evaluate(([s, k]) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.objetsCollection = { sac: s, coffre: k }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, [sac, coffre]);
     await p.evaluate(() => { location.hash = '#monde'; }); await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1500);
   };
   const SOUVENIRS = ['coco-corde', 'evenement-plan', 'coco-chapeau', 'coco-corde'];
@@ -1573,10 +1573,18 @@ if (process.env.LUDO) {
   await controle('Ludo, tuyau'); await cliche('ludo-tuyau');
   await fermerCarte(); await pause(300);
 
-  // 2. De quoi échanger, Sac plein : 5 d'Exploration (un double), 5 de Combats (deux doubles), les mêmes souvenirs.
+  // 2. De quoi échanger, Sac plein : 5 d'Exploration (un double), 5 de Combats (deux doubles), les mêmes souvenirs ;
+  // au coffre-fort : une gourde (Exploration), un sablier (Combats) et un souvenir. Ludo puise aussi dans le coffre.
   const sacPret = ['cache-sifflet', SOUVENIRS[0], 'cache-photo', 'cache-sifflet', 'combat-jeton', SOUVENIRS[1], 'cache-carnet', 'combat-coupe', 'cache-lettre', 'perdu:casque', 'combat-sablier', SOUVENIRS[2], 'combat-jeton', SOUVENIRS[3], 'combat-coupe'];
-  await regler(sacPret);
+  const COFFRE = { 'coco-casque': 1, 'cache-gourde': 1, 'combat-sablier': 1 };
+  await regler(sacPret, COFFRE);
   const avant = await lire();
+  await p.tap('.monde-sac'); await pause(700);
+  const noteCoffre = (await p.textContent('[data-sac-coffre]', { timeout: 1500 }).catch(() => '')) ?? '';
+  verifier(/coffre-fort : 2 de ces objets/.test(noteCoffre), `Ludo, Sac : les objets à échanger du coffre ne sont pas annoncés (${noteCoffre})`);
+  verifier(((await p.textContent('[data-sac-progression]', { timeout: 1500 }).catch(() => '')) ?? '') === 'Exploration 4 / 4 · Combats 4 / 4', 'Ludo, Sac : progression inattendue quand tout est réuni');
+  await p.$eval('[data-sac-ludo]', (e) => e.scrollIntoView({ block: 'start' })); await pause(300); await cliche('ludo-sac-avec-coffre');
+  await p.tap('[data-sac-fermer]'); await pause(400);
   await allerVoirLudo();
   verifier((await boutonsCarte()).join() === 'brocanteurEchanger,brocanteurTuyau', `Ludo, prêt : choix inattendus (${(await boutonsCarte()).join()})`);
   verifier((await p.textContent('.monde-sac .md-pastille', { timeout: 1500 }).catch(() => '')) === '10/10', 'Ludo : la pastille du Sac ne compte pas que les objets à échanger');
@@ -1587,7 +1595,9 @@ if (process.env.LUDO) {
   const comptes = () => p.$$eval('[data-ludo-compte]', (l) => l.map((b) => b.textContent).join(' | '));
   const actif = () => p.$eval('[data-ludo-echanger]', (b) => !b.disabled);
   const rangees = await p.$$eval('[data-ludo-rang]', (l) => l.map((r) => `${r.dataset.ludoRang}:${r.querySelectorAll('[data-ludo-objet]').length}`).join());
-  verifier(rangees === 'exploration:5,combats:5', `Ludo, choix : rangées inattendues (${rangees}) ; un souvenir ou l'objet de quête ne doit pas y être`);
+  verifier(rangees === 'exploration:6,combats:6', `Ludo, choix : rangées inattendues (${rangees}) ; les objets du coffre doivent y être, pas un souvenir ni l'objet de quête`);
+  const duCoffre = await p.$$eval('[data-ludo-objet][data-ludo-du="coffre"]', (l) => l.map((b) => b.textContent).join(' | '));
+  verifier(/Gourde cabossée\s*coffre \| Sablier de combat\s*coffre/.test(duCoffre), `Ludo, choix : les objets du coffre ne portent pas la marque « coffre » (${duCoffre})`);
   verifier((await comptes()) === '0 / 4 | 0 / 4' && !(await actif()), `Ludo, choix : départ inattendu (${await comptes()})`);
   const toucher = async (cat, k) => { await (await p.$$(`[data-ludo-rang="${cat}"] [data-ludo-objet]`))[k].tap(); await pause(250); };
   await toucher('exploration', 0); await toucher('exploration', 2); await toucher('combats', 1);
@@ -1602,11 +1612,13 @@ if (process.env.LUDO) {
   await p.tap('[data-ludo-auto]'); await pause(400);
   const coches = await p.$$eval('[data-ludo-objet][aria-pressed="true"]', (l) => l.map((b) => Number(b.dataset.ludoObjet)).sort((a, b) => a - b));
   verifier((await comptes()) === '4 / 4 | 4 / 4' && (await actif()), `Ludo, « Choisir pour moi » : choix incomplet (${await comptes()})`);
-  // Les doubles d'abord (sifflet 0 ; jeton 4, coupe 7), puis les plus anciens (photo 2, sifflet 3, carnet 6 ; sablier 10, jeton 12).
-  verifier(coches.join() === '0,2,3,4,6,7,10,12', `Ludo, « Choisir pour moi » : pas les doubles puis les plus anciens (${coches.join()})`);
+  // Places : les 10 objets à échanger du Sac (0 à 9, dans l'ordre du Sac), puis le coffre (gourde 10, sablier 11).
+  // Le coffre d'abord (10 ; 11), puis les doubles (sifflet 0 ; jeton 3, coupe 5), puis les plus anciens (photo 1, sifflet 2 ; sablier 7).
+  verifier(coches.join() === '0,1,2,3,5,7,10,11', `Ludo, « Choisir pour moi » : pas le coffre, puis les doubles, puis les plus anciens (${coches.join()})`);
   await cliche('ludo-choix-complet');
   await p.tap('[data-ludo-echanger]'); await pause(500);
   verifier(await p.$('[data-fenetre-ludo-confirme]') && (await p.$$('.lc-donnes li')).length === 8, 'Ludo : pas de confirmation avec les 8 objets');
+  verifier((await p.$$('.lc-donnes li[data-ludo-du="coffre"]')).length === 2, 'Ludo, confirmation : les 2 objets du coffre ne sont pas marqués');
   verifier(!(await fenetreTient()), `Ludo, confirmation : ${await fenetreTient()}`);
   verifier(JSON.stringify((await lire()).objetsCollection.sac) === JSON.stringify(sacPret), 'Ludo : le Sac a changé avant la confirmation');
   await cliche('ludo-confirmation');
@@ -1622,13 +1634,17 @@ if (process.env.LUDO) {
   await ouvrirSachet('ludo-recompense', true);
   await cliche('ludo-apres');
   const apres = await lire();
-  const reste = sacPret.filter((_, k) => !coches.includes(k));
+  // Les objets cochés dans le Sac le quittent ; ceux cochés au coffre quittent le coffre.
+  const aEchanger = sacPret.map((id, k) => (/^(cache|combat)-/.test(id) ? k : -1)).filter((k) => k >= 0);
+  const partis = coches.filter((k) => k < aEchanger.length).map((k) => aEchanger[k]);
+  const reste = sacPret.filter((_, k) => !partis.includes(k));
   verifier(JSON.stringify(apres.objetsCollection.sac) === JSON.stringify(reste), `Ludo : le Sac après l'échange n'est pas « tout sauf les 8 choisis » (${apres.objetsCollection.sac.join(' | ')})`);
   verifier(SOUVENIRS.every((x) => apres.objetsCollection.sac.includes(x)) && apres.objetsCollection.sac.includes('perdu:casque'), 'Ludo : un souvenir ou l\'objet de quête est parti');
-  verifier(JSON.stringify(apres.objetsCollection.coffre) === JSON.stringify(avant.objetsCollection.coffre), 'Ludo : le coffre-fort a bougé');
+  verifier(partis.length === 6 && reste.length === sacPret.length - 6, `Ludo : ${partis.length} objets pris dans le Sac au lieu de 6`);
+  verifier(JSON.stringify(apres.objetsCollection.coffre) === JSON.stringify({ 'coco-casque': 1 }), `Ludo : le coffre-fort devait perdre sa gourde et son sablier, et garder son souvenir (${JSON.stringify(apres.objetsCollection.coffre)})`);
   const nb = (c) => Object.values(c.objets ?? {}).reduce((t, x) => t + x, 0);
   verifier(nb(apres) - nb(avant) === 4, `Ludo : ${nb(apres) - nb(avant)} objet(s) utilisable(s) gagné(s) au lieu de 4`);
-  console.log('  Ludo : étal', etal.id, '(', etal.lieu, ') · donnés :', coches.map((k) => sacPret[k]).join(' | '), '· reste :', reste.join(' | '));
+  console.log('  Ludo : étal', etal.id, '(', etal.lieu, ') · donnés :', partis.map((k) => sacPret[k]).join(' | '), '+ 2 du coffre · reste :', reste.join(' | '));
   await bilan();
 }
 

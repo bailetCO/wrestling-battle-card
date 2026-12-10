@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  EMPLACEMENTS, EMPLACEMENT_DE, REGLES, ajouterAuSac, cachesACacher, choisirPourMoi, choixValide, compteEchange, creerHasard, echanger, estEchangeable, estEtal,
+  EMPLACEMENTS, EMPLACEMENT_DE, REGLES, ajouterAuSac, cachesACacher, lotsEchange, provenanceChoix, type ChoixEchange, choisirPourMoi, choixValide, compteEchange, creerHasard, echanger, estEchangeable, estEtal,
   estObjetCache, estSouvenir, etalDeLaSemaine, etalsACacher, idEtal, lireObjet, lireObjetsCollection, manqueAuSac, manqueEnMots, nouveauxObjetsCollection, objetsCaches,
   progressionEchange, ramasserCache, sacPlein, texteBrocanteur, texteLudo, totalEchange, tousLesEtals, tuyauBrocanteur, type EtatObjetsCollection,
 } from '../src/moteur';
@@ -32,7 +32,7 @@ test('Brocanteur : il faut 4 objets d’Exploration ET 4 de Combats ; il dit com
   assert.equal(manqueAuSac(vide), 2 * N);
   assert.equal(typeof echanger(vide, CHOIX, creerHasard(1)), 'string');
   assert.match(texteBrocanteur(vide), /Il te manque encore 4 objets d’Exploration et 4 de Combats\./);
-  assert.match(texteBrocanteur(vide), /Exploration et de Combats : 4 de chaque/, 'il dit ce qu’il prend');
+  assert.match(texteBrocanteur(vide), /Exploration et de Combats, du Sac comme du coffre-fort : 4 de chaque/, 'il dit ce qu’il prend, et où');
   // Trois d'Exploration, un de Combats.
   const e = avec('cache-sifflet', 'cache-photo', 'cache-sifflet', 'combat-jeton');
   assert.deepEqual(compteEchange(e).map((c) => [c.id, c.objets.length, c.faut, c.manque]), [['exploration', 3, 4, 1], ['combats', 1, 4, 3]]);
@@ -101,20 +101,82 @@ test('Brocanteur : l’échange donne quatre objets de niveau III, un par emplac
   assert.ok(typeof rd !== 'string' && rd.etat.sac.join() === 'cache-sifflet');
 });
 
-test('Brocanteur : « Choisir pour moi » prend d’abord les doubles, puis les plus anciens, 4 par catégorie', () => {
+test('Brocanteur : « Choisir pour moi », sans coffre : d’abord les doubles, puis les plus anciens, 4 par catégorie', () => {
+  // Les places sont celles de lotsEchange (les objets que Ludo peut prendre ; le souvenir et l'objet de quête n'y sont pas).
   // Exploration : sifflet (0), photo (1), sifflet (2), carnet (3), lettre (4), photo (5) → doubles : 0 et 1 ; puis 2 et 3.
-  // Combats : jeton (7), coupe (8), sablier (9), jeton (10), jeton (11) → doubles : 7 et 10 ; puis 8 et 9.
+  // Combats : jeton (6), coupe (7), sablier (8), jeton (9), jeton (10) → doubles : 6 et 9 ; puis 7 et 8.
   // (Sac écrit à la main : 11 objets échangeables, comme une sauvegarde venue d'ailleurs ; le choix doit rester juste.)
   const e2: EtatObjetsCollection = { coffre: {}, sac: ['cache-sifflet', 'cache-photo', 'cache-sifflet', 'cache-carnet', 'cache-lettre', 'cache-photo', 'coco-corde', 'combat-jeton', 'combat-coupe', 'combat-sablier', 'combat-jeton', 'combat-jeton'] };
   const places = choisirPourMoi(e2);
-  assert.deepEqual(places, [0, 1, 2, 3, 7, 8, 9, 10]);
-  assert.ok(choixValide(e2, places.map((k) => e2.sac[k])), 'sa proposition est un choix valable');
+  assert.deepEqual(places, [0, 1, 2, 3, 6, 7, 8, 9]);
+  assert.ok(lotsEchange(e2).every((x) => x.du === 'sac' && x.id !== 'coco-corde'));
+  assert.ok(choixValide(e2, places.map((k) => lotsEchange(e2)[k].id)), 'sa proposition est un choix valable');
   // Sans double : les quatre plus anciens de chaque catégorie.
   assert.deepEqual(choisirPourMoi(pret()), [0, 1, 2, 3, 5, 6, 7, 8]);
   // Pas assez d'objets : il propose ce qu'il y a, jamais un souvenir ni l'objet de quête.
   const peu = avec('coco-corde', 'cache-sifflet', 'perdu:casque', 'combat-jeton', 'evenement-plan');
-  assert.deepEqual(choisirPourMoi(peu), [1, 3]);
+  assert.deepEqual(choisirPourMoi(peu).map((k) => lotsEchange(peu)[k].id), ['cache-sifflet', 'combat-jeton']);
   assert.deepEqual(choisirPourMoi(nouveauxObjetsCollection()), []);
+});
+
+test('Coffre-fort : Ludo compte les objets échangeables du Sac ET du coffre-fort (dialogue, progression, manque)', () => {
+  // Sac : 2 d'Exploration, 1 de Combats. Coffre : 1 d'Exploration, 2 de Combats, et des souvenirs qui ne comptent pas.
+  const e: EtatObjetsCollection = { ...avec('cache-sifflet', 'cache-photo', 'combat-jeton', 'coco-corde'), coffre: { 'cache-gourde': 1, 'combat-coupe': 2, 'coco-casque': 5, 'evenement-plan': 3 } };
+  assert.deepEqual(compteEchange(e).map((c) => [c.id, c.objets.length, c.auCoffre, c.manque]), [['exploration', 3, 1, 1], ['combats', 3, 2, 1]]);
+  assert.equal(progressionEchange(e), 'Exploration 3 / 4 · Combats 3 / 4');
+  assert.equal(manqueAuSac(e), 2);
+  assert.match(texteBrocanteur(e), /Il te manque encore 1 objet d’Exploration et 1 de Combats\./);
+  // Tout au coffre, Sac vide : Ludo est prêt, le joueur n'a rien à reprendre.
+  const toutAuCoffre: EtatObjetsCollection = { sac: [], coffre: { 'cache-sifflet': 3, 'cache-photo': 1, 'combat-jeton': 4 } };
+  assert.equal(manqueAuSac(toutAuCoffre), 0);
+  assert.equal(texteBrocanteur(toutAuCoffre), texteLudo('pret'));
+  // Les souvenirs du coffre ne comptent jamais.
+  assert.equal(manqueAuSac({ sac: [], coffre: { 'coco-casque': 9, 'evenement-plan': 9 } }), 2 * N);
+});
+
+test('Coffre-fort : l’écran de choix propose les objets du Sac puis ceux du coffre (au plus 4 par sorte), jamais un souvenir', () => {
+  const e: EtatObjetsCollection = { sac: ['coco-corde', 'cache-sifflet', 'perdu:casque', 'combat-jeton'], coffre: { 'cache-gourde': 2, 'combat-coupe': 9, 'coco-casque': 5 } };
+  const lots = lotsEchange(e);
+  assert.deepEqual(lots.slice(0, 2), [{ id: 'cache-sifflet', du: 'sac', k: 1 }, { id: 'combat-jeton', du: 'sac', k: 3 }]);
+  assert.deepEqual(lots.slice(2).map((x) => `${x.id}@${x.du}`), ['cache-gourde@coffre', 'cache-gourde@coffre', 'combat-coupe@coffre', 'combat-coupe@coffre', 'combat-coupe@coffre', 'combat-coupe@coffre']);
+  assert.ok(lots.every((x) => estEchangeable(x.id)));
+});
+
+test('Coffre-fort : « Choisir pour moi » prend d’abord dans le coffre, puis les doubles du Sac, puis les plus anciens', () => {
+  // Lots : Sac → sifflet (0), photo (1), sifflet (2), carnet (3), jeton (4), coupe (5), jeton (6), sablier (7) ; coffre → gourde (8), gourde (9), coupe (10).
+  const e: EtatObjetsCollection = { sac: ['cache-sifflet', 'cache-photo', 'cache-sifflet', 'cache-carnet', 'combat-jeton', 'combat-coupe', 'combat-jeton', 'combat-sablier'], coffre: { 'cache-gourde': 2, 'combat-coupe': 1 } };
+  // Exploration : coffre 8 et 9, puis le double 0, puis le plus ancien 1. Combats : coffre 10, puis le double 4, puis 5 et 6.
+  const places = choisirPourMoi(e);
+  assert.deepEqual(places, [0, 1, 4, 5, 6, 8, 9, 10]);
+  const lots = lotsEchange(e), choix = places.map((k) => ({ id: lots[k].id, du: lots[k].du }));
+  assert.ok(choixValide(e, choix));
+  assert.equal(choix.filter((x) => x.du === 'coffre').length, 3);
+});
+
+test('Coffre-fort : l’échange retire l’objet du Sac s’il y est choisi, sinon du coffre ; les souvenirs ne bougent pas', () => {
+  const e: EtatObjetsCollection = { sac: ['coco-corde', 'cache-sifflet', 'cache-photo', 'combat-jeton', 'perdu:casque', 'combat-coupe', 'cache-sifflet'], coffre: { 'cache-sifflet': 2, 'cache-gourde': 1, 'combat-sablier': 3, 'coco-casque': 2 } };
+  assert.equal(manqueAuSac(e), 0);
+  // Choix écrit avec l'endroit : 2 d'Exploration du Sac + 2 du coffre ; 1 de Combats du Sac + 3 du coffre.
+  const choix: ChoixEchange[] = [{ id: 'cache-sifflet', du: 'sac' }, { id: 'cache-photo', du: 'sac' }, { id: 'cache-sifflet', du: 'coffre' }, { id: 'cache-gourde', du: 'coffre' },
+    { id: 'combat-jeton', du: 'sac' }, { id: 'combat-sablier', du: 'coffre' }, { id: 'combat-sablier', du: 'coffre' }, { id: 'combat-sablier', du: 'coffre' }];
+  const r = echanger(e, choix, creerHasard(4));
+  assert.ok(typeof r !== 'string');
+  if (typeof r === 'string') return;
+  assert.equal(r.objets.length, 4);
+  assert.deepEqual(r.etat.sac, ['coco-corde', 'perdu:casque', 'combat-coupe', 'cache-sifflet'], 'le Sac perd ses 3 objets choisis ; le 2e sifflet du Sac reste');
+  assert.deepEqual(r.etat.coffre, { 'cache-sifflet': 1, 'coco-casque': 2 }, 'le coffre perd ses 5 objets choisis ; les souvenirs y restent');
+  assert.deepEqual(e.coffre, { 'cache-sifflet': 2, 'cache-gourde': 1, 'combat-sablier': 3, 'coco-casque': 2 }, 'l’état de départ n’est pas modifié');
+  // Un simple nom de code : pris dans le Sac s'il y est, sinon dans le coffre.
+  assert.deepEqual(provenanceChoix(e, ['cache-sifflet', 'cache-sifflet', 'cache-sifflet', 'cache-gourde'])?.map((x) => x.du), ['sac', 'sac', 'coffre', 'coffre']);
+  const simple = echanger(e, ['cache-sifflet', 'cache-photo', 'cache-sifflet', 'cache-gourde', 'combat-jeton', 'combat-coupe', 'combat-sablier', 'combat-sablier'], creerHasard(4));
+  assert.ok(typeof simple !== 'string' && simple.etat.sac.join() === 'coco-corde,perdu:casque');
+  assert.ok(typeof simple !== 'string' && JSON.stringify(simple.etat.coffre) === JSON.stringify({ 'cache-sifflet': 2, 'combat-sablier': 1, 'coco-casque': 2 }));
+  // Refusés : plus d'exemplaires que le coffre n'en a, un objet demandé au mauvais endroit, un souvenir du coffre.
+  assert.ok(!choixValide(e, [...choix.slice(0, 3), { id: 'cache-gourde', du: 'coffre' }, { id: 'combat-jeton', du: 'sac' }, { id: 'combat-jeton', du: 'coffre' }, ...choix.slice(6)]), 'pas de jeton au coffre');
+  assert.ok(!choixValide(e, [{ id: 'cache-gourde', du: 'coffre' }, { id: 'cache-gourde', du: 'coffre' }, ...choix.slice(0, 2), ...choix.slice(4)]), 'une seule gourde au coffre');
+  assert.ok(!choixValide(e, [{ id: 'cache-gourde', du: 'sac' }, ...choix.slice(0, 3), ...choix.slice(4)]), 'la gourde n’est pas dans le Sac');
+  assert.ok(!choixValide(e, [{ id: 'coco-casque', du: 'coffre' }, ...choix.slice(1)]), 'un souvenir du coffre ne se donne pas');
+  assert.equal(provenanceChoix(e, ['coco-casque']), null);
 });
 
 test('Brocanteur : son tuyau dit ce qu’il ne prend pas et pourquoi, puis où chercher la catégorie la plus en retard', () => {

@@ -33,7 +33,7 @@ const section = (c: RangCategorie, compte: string) => `<section class="sr-cat sr
 export function htmlObjetsRares(e: EtatObjetsCollection): string {
   const max = REGLES.collectionObjets.sac, manque = manqueAuSac(e), quete = e.sac.filter(estObjetQuete);
   const rangs = sacParCategorie(e), compte = compteEchange(e), accepte = (id: string) => compte.some((c) => c.id === id);
-  const souvenirs = souvenirsDuSac(e).length;
+  const souvenirs = souvenirsDuSac(e).length, auCoffre = compte.reduce((t, c) => t + c.auCoffre, 0);
   return `
     <h3 class="sac-titre">Objets rares</h3>
     ${quete.length ? `<ul class="sac-trouvailles">${quete.map((x) => `<li class="quete">${icone(iconeObjetCollection(x), 'obj-ico')}<span><b>${echap(nomObjetCollection(x))}</b><small>À rapporter à la Maman de Coco</small></span></li>`).join('')}</ul>` : ''}
@@ -42,6 +42,7 @@ export function htmlObjetsRares(e: EtatObjetsCollection): string {
       <p class="sr-prog" data-sac-progression>${echap(progressionEchange(e))}</p>
       <div class="sr-jauges">${compte.map((c) => { const n = Math.min(c.objets.length, c.faut); return `<div class="sr-jauge sr-${c.id}" role="img" aria-label="${echap(c.nom)} : ${n} sur ${c.faut}">${Array.from({ length: c.faut }, (_, i) => `<i${i < n ? ' class="plein"' : ''}></i>`).join('')}</div>`; }).join('')}</div>
       <small>${echap(manque ? texteLudo('sacRegle') : texteLudo('sacPret'))}</small>
+      ${auCoffre ? `<small data-sac-coffre>${echap(auCoffre === 1 ? texteLudo('sacCoffreUn') : texteLudo('sacCoffre', { coffre: auCoffre }))}</small>` : ''}
       <small data-sac-places>${echap(texteLudo('sacPlaces', { a: echangeablesDuSac(e).length, max }))}</small>
       ${rangs.filter((c) => accepte(c.id)).map((c) => section(c, `${c.objets.length}`)).join('')}
     </div>

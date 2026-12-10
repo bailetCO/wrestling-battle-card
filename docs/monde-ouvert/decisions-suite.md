@@ -1251,3 +1251,23 @@ dans le monde ouvert seulement ; skin en pastille irisée + hologramme sur la gr
 - Fichiers : `src/moteur/mon-lutteur.ts`, `src/page/mon-lutteur.ts`, `src/page/carte-galon.ts`,
   `src/page/ecrans/mon-lutteur.ts`, `tests/mon-lutteur.test.ts` (24 tests), scènes d'aperçu `mon-lutteur`,
   `mon-lutteur-niveau`, `mon-lutteur-gardien`, `mon-lutteur-max`.
+
+## Ludo : il puise dans le coffre-fort ; 4 objets de Combats par semaine (QCM de Corentin, 10/12/2026)
+Deux réponses de Corentin aux points laissés ouverts ci-dessus.
+- « **Ludo puise aussi dans le coffre-fort** » : pour l'échange, Ludo compte les objets d'Exploration et de Combats du
+  Sac ET du coffre-fort. Le joueur n'a plus à reprendre ses objets au coffre (le « point d'attention » ci-dessus est
+  réglé). Les compteurs (dialogue, Sac, écran de choix) valent Sac + coffre ; le Sac dit combien de ces objets sont au
+  coffre. L'écran de choix montre les objets du coffre avec une petite marque « coffre ». « Choisir pour moi » prend
+  d'abord dans le coffre, puis les doubles du Sac, puis les plus anciens. L'échange retire l'objet du Sac s'il y a été
+  choisi, sinon du coffre. Les souvenirs ne bougent toujours pas, dans le Sac comme au coffre.
+- « **4 par semaine** » : `REGLES.collectionObjets.gains.combats.parSemaine` passe de 3 à 4. Rythme : **un échange par
+  semaine**, en quatre jours de victoire (au lieu de 3 échanges en 4 semaines).
+
+Choix faits par l'agent :
+- Pour une même sorte d'objet, l'écran de choix montre **au plus 4 exemplaires du coffre** (Ludo n'en prend jamais plus
+  de 4 par catégorie) : un coffre très garni ne noie pas l'écran.
+- « Choisir pour moi » commence par le coffre parce que ces objets-là ne servent à rien d'autre ; le Sac garde ainsi
+  ses objets, et ses places, le plus longtemps possible. Conséquence : les 10 places du Sac ne sont plus un frein à
+  l'échange, seulement la limite de ce qu'on porte sur soi.
+- La pastille du bouton Sac continue de compter les places prises du Sac (pas le coffre).
+- Le dialogue de Ludo a été un peu raccourci pour dire « du Sac comme du coffre-fort » sans déborder.

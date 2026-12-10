@@ -384,7 +384,7 @@ function coffreFort(): Presentoir {
       }),
     ],
     pastilles: pastille('Sortes trouvées', `${sortes.length} / ${total}`) + pastille('Objets', String(totalCollection(e))),
-    aide: `<h3>Mon coffre-fort</h3><p class="note">Les objets rares n’ont aucun effet en combat : on les garde. Ton Sac porte ${REGLES.collectionObjets.sac} objets à échanger au plus (Exploration, Combats) ; un de plus, et le plus ancien vient ici tout seul. Les souvenirs des personnages et des événements n’ont pas de limite. Tu peux vider ton Sac d’un coup, ou toucher un objet du coffre pour le reprendre. ${texteLudo('sacRegle')} Il change d’île chaque semaine.</p>`,
+    aide: `<h3>Mon coffre-fort</h3><p class="note">Les objets rares n’ont aucun effet en combat : on les garde. Ton Sac porte ${REGLES.collectionObjets.sac} objets à échanger au plus (Exploration, Combats) ; un de plus, et le plus ancien vient ici tout seul. Les souvenirs des personnages et des événements n’ont pas de limite. Tu peux vider ton Sac d’un coup, ou toucher un objet du coffre pour le reprendre. ${texteLudo('sacRegle')} Il puise aussi dans ce coffre-fort : inutile d’y reprendre tes objets pour lui. Il change d’île chaque semaine.</p>`,
   };
 }
 

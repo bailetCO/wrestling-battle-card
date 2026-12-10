@@ -4933,6 +4933,8 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .fenetre .lc-objet[aria-pressed="true"] { border-color: var(--sr); background: #22355f; }
 .lc-objet[aria-pressed="true"]::after { content: "✓"; position: absolute; top: -7px; right: -5px; width: 22px; height: 22px; border-radius: 50%; background: var(--sr); color: #0b1530; font-size: 0.85rem; font-weight: 900; line-height: 22px; text-align: center; }
 .lc-rang.complet .lc-objet[aria-pressed="false"] { opacity: 0.45; }
+.fenetre .lc-objet.du-coffre { border-style: dashed; }
+.lc-objet em, .lc-donnes em { display: inline-block; margin-top: 1px; padding: 0 6px; border-radius: 8px; background: #e8b64c; color: #0b1530; font-size: 0.62rem; font-style: normal; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; }
 .fenetre .lc-aide { margin: 0 0 8px; font-size: 0.8rem; }
 .lc-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 4px; }
 .fenetre .lc-boutons button { margin: 0; min-height: 48px; padding-left: 6px; padding-right: 6px; }
