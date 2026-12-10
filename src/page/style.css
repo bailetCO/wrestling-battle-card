@@ -4250,3 +4250,8 @@ body.chrono-urgent .combat .choisis-vite {
 [class*="s-beach-"] .sachet-logo, [class*="s-beach-"] .sachet-type, [class*="s-beach-"] .sachet-nb { left: 7% !important; right: 7% !important; }
 [class*="s-beach-"] .sachet-logo { top: 13.6%; }
 [class*="s-beach-"] .sachet-type { white-space: nowrap; font-size: 9.6cqw; letter-spacing: .2cqw; bottom: 11.5%; }
+
+/* Bêta 2.0 au centre de l'accueil (Corentin, 10/12/2026) : l'illustration « avenir » au format d'une carte. */
+.lb-carte-beta { display: block; flex: none; border-radius: 10px; overflow: hidden; border: 3px solid #f2c14e; box-shadow: 0 0 0 2px rgba(11, 20, 48, .8), 0 0 24px rgba(242, 193, 78, .55), 0 10px 24px rgba(0, 0, 0, .5); }
+.lb-carte-beta img { width: 100%; height: auto; aspect-ratio: 5 / 7; object-fit: cover; object-position: 62% 30%; display: block; }
+.lb-beta-tag { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); background: #d7263d; color: #fff; font-size: 12px; font-weight: 900; letter-spacing: 1px; border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
