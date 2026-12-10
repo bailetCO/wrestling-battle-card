@@ -1459,7 +1459,7 @@ export const REGLES = {
     // `garde` : elle reste au moins à cette hauteur au-dessus du sol (relief).
     camera: { recul: 15, hauteur: 19.6, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5,
       suivi3e: { defaut: 'dos' as 'haut' | 'dos', distance: 17, hauteur: 3, monte: 1.2, tangage: 0.42, tangageMin: 0.08, tangageMax: 1.1, piedsEcran: 0.435,
-        rotation: 2.2, retour: 4, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, garde: 1.5 },
+        rotation: 1.2, retour: 4, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, garde: 1.5 },
     // Les noms des réglages, dans la fenêtre de la caméra posée dans la Maison de Corentin.
     noms: { haut: 'Vue de haut', dos: 'Dans mon dos (un 2ᵉ doigt la fait tourner)' } },
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
