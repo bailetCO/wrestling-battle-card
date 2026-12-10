@@ -259,5 +259,5 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - **Photo iPhone reçue après coup** : les « deux bulles superposées » étaient deux icônes d'interaction « … » de deux
   personnages proches : elles s'écartent maintenant de côté (`ecarterIcones`, test dans `tests/monde.test.ts`). Le « texte
   de Darius coupé » est l'aperçu du message de la montre (`apercuMax`, 58 lettres, « … ») : c'est voulu aujourd'hui ;
-  question posée à Corentin (phrase entière / message complet / laisser), **pas encore tranchée, rien de changé**.
+  question posée à Corentin (phrase entière / message complet / laisser) : **« Laisser comme ça »**, rien de changé.
 - Les réparations du haut de l'écran faites avant la photo (annonce du ciel, objectif sur deux lignes) restent : défauts réels.
