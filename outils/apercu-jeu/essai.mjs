@@ -173,7 +173,7 @@ const alertes = () => p.evaluate(() => [...document.querySelectorAll('.monde-eti
 // Tous les éléments d'un lieu qui ont une petite fenêtre.
 // Le sachet d'une récompense remise par un personnage : on touche l'écran jusqu'à la fin de la révélation.
 // Une carte nouvelle est proposée à l'équipe ou au Club (essai SAC=1) : le robot répond « Plus tard » et continue.
-const passerCartes = async () => { for (let i = 0; i < 6; i++) { const b = await p.$('.monde-carte .mc-choix button[data-action="clubPlusTard"]'); if (!b) break; await b.tap(); await pause(700); } };
+const passerCartes = async () => { for (let i = 0; i < 6; i++) { const b = await p.$('.monde-carte .mc-choix button[data-action$="PlusTard"][data-action^="c"]'); if (!b) break; await b.tap(); await pause(700); } };
 const ouvrirSachet = async (quoi, garder = false) => { // touche l'écran jusqu'à la fin de la révélation
   await p.waitForSelector('body > .revelation', { timeout: 8000 }).catch(() => note(`${quoi} : pas de sachet à ouvrir`));
   await photo(`mystere-${quoi}-sachet`);
@@ -219,7 +219,7 @@ async function essayerLieu(lieu) {
     const ecarterNouvelles = async () => {
       for (let k = 0; k < 8; k++) {
         await pause(600);
-        if (!(await p.$('.monde-carte .mc-choix button[data-action="clubPlusTard"]'))) break;
+        if (!(await p.$('.monde-carte .mc-choix button[data-action$="PlusTard"][data-action^="c"]'))) break;
         await passerCartes(); await va(loin); await passerCartes(); await va(o.porte); await pause(300);
       }
     };
@@ -248,12 +248,12 @@ async function essayerLieu(lieu) {
     verifier(boutons.length >= o.choix.filter((c) => c.ecran && !c.evenement).length, `${ou} : il manque des choix`); // un stand d'événement peut être fermé
     for (let i = 0; i < boutons.length; i++) {
       // Une carte achetée juste avant peut être proposée à l'équipe ou au Club : « Plus tard », puis on revient devant l'élément.
-      if (await p.$('.monde-carte .mc-choix button[data-action="clubPlusTard"]')) { await passerCartes(); await va(loin); await va(o.porte); await pause(300); }
+      if (await p.$('.monde-carte .mc-choix button[data-action$="PlusTard"][data-action^="c"]')) { await passerCartes(); await va(loin); await va(o.porte); await pause(300); }
       const avant = await etat();
       verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
       const action = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (b, k) => b[k]?.dataset.action ?? '', i);
       const cadeau = action === 'cadeau' || action === 'recompenses'; // la récompense s'ouvre par-dessus le monde
-      if (['felicitation', 'mystere', 'mystereRecompense', 'mysterePlusTard', 'oeuf', 'cadeauPerso', 'clubPlusTard', 'clubMettre', 'equipeMettre'].includes(action)) { vus.mystere = boutons[i]; continue; } // félicitations et quête mystère : essayées à part (MYSTERE=1)
+      if (['felicitation', 'mystere', 'mystereRecompense', 'mysterePlusTard', 'oeuf', 'cadeauPerso', 'clubPlusTard', 'clubMettre', 'equipeMettre', 'cartesRanger', 'cartesPlusTard'].includes(action)) { vus.mystere = boutons[i]; continue; } // félicitations et quête mystère : essayées à part (MYSTERE=1)
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
       if (action === 'malik') { vus.malik = boutons[i]; continue; } // il lance un combat : essayé à part (MALIK=1)
       if (action === 'fusionObjets') { vus.fusionObjets = boutons[i]; continue; } // fenêtre de fusion : essayée à part (FUSION=1)
@@ -601,7 +601,7 @@ async function essayerLieu(lieu) {
         verifier(figeApres && Math.abs(figeApres.x - figeAvant.x) < 0.01 && Math.abs(figeApres.z - figeAvant.z) < 0.01, `${ou} : le personnage a bougé pendant la récompense`);
         await pause(800);
         // Une carte nouvelle sortie de la récompense est proposée (essai SAC=1) : « Plus tard », puis la fenêtre de l'élément doit revenir.
-        const carteGagnee = !!(await p.$('.monde-carte .mc-choix button[data-action="clubPlusTard"]'));
+        const carteGagnee = !!(await p.$('.monde-carte .mc-choix button[data-action$="PlusTard"][data-action^="c"]'));
         if (carteGagnee) { await passerCartes(); await pause(500); }
         verifier((await p.evaluate(() => location.hash)) === '#monde' && !!(await etat()), `${ou} : pas revenu au monde après le cadeau`);
         verifier(await carte(), `${ou} : la petite fenêtre ne revient pas après le cadeau`);
