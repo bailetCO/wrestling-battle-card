@@ -15,7 +15,8 @@ import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, p
 import { POSES_RELEVE } from './poses-releve';
 import { instantSemblant } from '../moteur/suite-action';
 import { poseSemblant } from './poses-semblant';
-import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, cameraDegagee, lacetSuivant, leveeSuivante, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
+import { animerStyle, oterStyle, poserStyle } from './style';
+import { styleDessine, LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, cameraDegagee, lacetSuivant, leveeSuivante, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, souffle, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -74,13 +75,6 @@ export interface OptionsMonde {
 // Couleurs de la direction artistique WBC (fiche de style).
 const C = { mer: 0x1f9fb4, merProfonde: 0x0b3b6b, sable: 0xe8d39b, herbe: 0x4f8a5b, tapis: 0x17396f, passivite: 0xf2a33a, blanc: 0xeef2f8, bleuCoin: 0x5fb0ff, rougeCoin: 0xe5394a, ciel: 0x9fd6f0, tronc: 0x7a4f2e, feuillage: 0x2f6b3d, pave: 0xcdb991, toit: 0x5a3b2a, bois: 0x8a6a4a, or: 0xe8b64c, porte: 0x2a1a12, parquet: 0xb08a5a, mur: 0x24365f, nuit: 0x061127, peau: 0xc98f62, vert: 0x4cd38a };
 const SOL = 0.88; // hauteur du sol où marche le personnage
-
-/** L'essai de style de l'aperçu (window.__styleEssai, posé par outils/apercu-jeu/apercu.ts) ; absent du vrai jeu. */
-export interface StyleEssai {
-  poser: (c: { scene: THREE.Scene; rendu: THREE.WebGLRenderer; soleil: THREE.DirectionalLight; dome: THREE.HemisphereLight; decor: THREE.Group; lieu: Lieu; volumes: Map<string, THREE.Mesh[]>; courber: (m: THREE.Material) => void; sol: number; haut: (x: number, z: number) => number }) => void;
-  animer: (s: number) => void;
-}
-const styleEssai = () => (window as unknown as { __styleEssai?: StyleEssai }).__styleEssai;
 
 export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}): MondeLance {
   const R = REGLES.monde;
@@ -965,7 +959,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // La caméra de suivi (règles : src/moteur/camera-suivi.ts). Le robot de test garde la vue de haut et le monde plat
   // (le plus léger), sauf quand il vient essayer cette caméra (window.__robotCamera, posé par essai.mjs : CAMERA=1).
   const S3 = R.camera.suivi3e;
-  let reglages: ReglagesMonde = leger && !(window as unknown as { __robotCamera?: boolean }).__robotCamera ? { camera: 'haut', forme: 'plat' } : options.reglages ?? reglagesMondeDefaut();
+  let reglages: ReglagesMonde = leger && !(window as unknown as { __robotCamera?: boolean }).__robotCamera ? { camera: 'haut', forme: 'plat', style: 'simple' } : options.reglages ?? reglagesMondeDefaut();
   let lacet = LACET_NORD, tangage: number = S3.tangage;
   // Le deuxième doigt, qui tient la caméra. `retour` : il vient d'être lâché, la caméra revient dans le dos du joueur.
   const regard = { actif: false, id: -1, x: 0, y: 0, retour: false };
@@ -1077,8 +1071,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     tetes = [];
     mer = null;
     if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
-    // Essai de style (aperçu d'essai seulement, outils/apercu-jeu/style-essai.ts) : rien n'est posé dans le vrai jeu.
-    styleEssai()?.poser({ scene, rendu, soleil, dome, decor, lieu, volumes, courber, sol: SOL, haut });
+    // Le style du monde (réglage du joueur ; src/monde/style.ts) : posé par-dessus le lieu qu'on vient de dessiner.
+    if (styleDessine(reglages, leger) === 'nouveau') poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol: SOL, haut });
+    else oterStyle(rendu, soleil);
     courant = null;
     etiquettes.forEach((t) => t.e.remove());
     etiquettes = visibles().filter((b) => !b.sortie && !(b.vers && b.plat)).map((b) => {
@@ -1535,7 +1530,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
     animerOuverture(maintenant);
-    styleEssai()?.animer(performance.now() / 1000);
+    animerStyle(performance.now() / 1000);
     rendu.render(scene, camera);
     images++;
     if (maintenant - depuis >= 1000) { ips.textContent = `${Math.round(images * 1000 / (maintenant - depuis))} i/s`; images = 0; depuis = maintenant; }
@@ -1599,7 +1594,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       semblantDe = { tete, debut: performance.now(), instant };
       return true;
     },
-    regler(r: ReglagesMonde) { reglages = r; if (r.camera === 'haut') lacet = LACET_NORD; regard.actif = false; },
+    regler(r: ReglagesMonde) {
+      const styleChange = r.style !== reglages.style;
+      reglages = r; if (r.camera === 'haut') lacet = LACET_NORD; regard.actif = false;
+      if (styleChange) charger(lieu.id, { x: perso.x, z: perso.z }); // le lieu est redessiné dans l'autre style, le joueur ne bouge pas
+    },
     cacher(ids: string[]) {
       const avant = [...caches].sort().join(), apres = [...ids].sort().join();
       if (avant === apres) return;

@@ -15,17 +15,20 @@ export const CAMERAS = ['haut', 'dos'] as const;
 export type ModeCamera = typeof CAMERAS[number];
 export const FORMES = ['plat', 'leger', 'globe', 'planete'] as const;
 export type FormeMonde = typeof FORMES[number];
-export interface ReglagesMonde { camera: ModeCamera; forme: FormeMonde }
+export const STYLES = ['nouveau', 'simple'] as const;
+export type StyleMonde = typeof STYLES[number];
+/** `style` : absent d'une ancienne sauvegarde, il prend le réglage par défaut. */
+export interface ReglagesMonde { camera: ModeCamera; forme: FormeMonde; style: StyleMonde }
 
 const S = REGLES.monde.camera.suivi3e, G = REGLES.monde.globe;
 export const LACET_NORD = Math.PI;
 
 /** Les réglages par défaut (choix de Corentin : caméra dans le dos, planète). */
-export const reglagesMondeDefaut = (): ReglagesMonde => ({ camera: S.defaut, forme: G.defaut });
+export const reglagesMondeDefaut = (): ReglagesMonde => ({ camera: S.defaut, forme: G.defaut, style: REGLES.monde.style.defaut });
 /** Lecture d'une sauvegarde : une valeur inconnue reprend le réglage par défaut ; l'ancien « libre » devient « dos ». */
 export function lireReglagesMonde(x: unknown): ReglagesMonde {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>, d = reglagesMondeDefaut();
-  return { camera: o.camera === 'libre' ? 'dos' : (CAMERAS as readonly unknown[]).includes(o.camera) ? (o.camera as ModeCamera) : d.camera, forme: (FORMES as readonly unknown[]).includes(o.forme) ? (o.forme as FormeMonde) : d.forme };
+  return { camera: o.camera === 'libre' ? 'dos' : (CAMERAS as readonly unknown[]).includes(o.camera) ? (o.camera as ModeCamera) : d.camera, forme: (FORMES as readonly unknown[]).includes(o.forme) ? (o.forme as FormeMonde) : d.forme, style: (STYLES as readonly unknown[]).includes(o.style) ? (o.style as StyleMonde) : d.style };
 }
 
 /** La caméra vraiment utilisée ici : dans une salle, toujours la vue de haut. */
@@ -144,3 +147,8 @@ export function cameraDegagee(joueur: { x: number; z: number }, cam: { x: number
   }
   return mieux;
 }
+
+/** Le style vraiment dessiné : le robot de test (image légère) garde toujours le style simple. */
+export const styleDessine = (r: ReglagesMonde, leger: boolean): StyleMonde => (leger ? 'simple' : r.style);
+/** À New York : ce point est-il assez près d'un point d'arrivée pour que son décor soit refait ? */
+export const decorRefait = (x: number, z: number, centres: readonly { x: number; z: number }[], rayon = REGLES.monde.style.rayonVille): boolean => centres.some((c) => Math.hypot(c.x - x, c.z - z) < rayon);

@@ -1,27 +1,20 @@
-// Aperçu du NOUVEAU STYLE sur les cartes du jeu (Corentin, 10/12/2026) : l'archipel et New York.
-// Dans l'aperçu d'essai seulement (bouton « STYLE ») : rien de ce fichier n'est dans le vrai jeu. Le monde appelle
-// window.__styleEssai (src/monde/scene.ts) après avoir dessiné un lieu ; ici on pose par-dessus :
-//  - l'ambiance : couleurs chaudes, ombres plus fines, eau vivante, sols peints ;
-//  - un coin refait : immeubles et arbres de New York (autour des points d'arrivée), maisons et arbres des îles,
-//    modelés et peints avec les outils de l'essai Tokyo (outils/essai-tokyo/formes.ts).
-// Pour retirer l'essai : supprimer ce fichier, ses trois lignes dans apercu.ts et le crochet `styleEssai` de scene.ts.
+// Le NOUVEAU STYLE du monde ouvert (Corentin, 10/12/2026 ; chiffres : REGLES.monde.style ; choix du joueur :
+// ReglagesMonde.style, src/moteur/camera-suivi.ts). Posé par-dessus un lieu que le monde vient de dessiner :
+//  - l'ambiance : couleurs chaudes, ombres plus fines, mer vivante, sols peints ;
+//  - les décors refaits : immeubles et arbres de New York (près des points d'arrivée), maisons et arbres des îles,
+//    modelés et peints (src/monde/peint.ts). On relit ce que le monde a posé (place, taille, couleur), on le cache
+//    et on pose la version modelée au même endroit : le code qui dessine le style simple ne change pas.
 import * as THREE from 'three';
-import { Lot, boite, boule, cyl, dur, feuillage, hasard, toit, tronc, type Teinte } from '../essai-tokyo/formes';
-import { decorDuLieu } from '../../src/moteur/monde';
-import type { StyleEssai } from '../../src/monde/scene';
+import { Lot, boite, boule, cyl, dur, feuillage, hasard, toit, tronc, type Teinte } from './peint';
+import { REGLES } from '../moteur/config';
+import { decorRefait } from '../moteur/camera-suivi';
+import { decorDuLieu, type Lieu } from '../moteur/monde';
 
-const CLE = 'style-essai';
-/** Le style choisi dans cet onglet (bouton STYLE de l'aperçu). */
-export const styleNouveau = (): boolean => { try { return sessionStorage.getItem(CLE) === 'nouveau'; } catch { return false; } };
-export const choisirStyle = (nouveau: boolean) => { try { sessionStorage.setItem(CLE, nouveau ? 'nouveau' : 'actuel'); } catch { /* navigation privée */ } location.reload(); };
+const REGLAGES = REGLES.monde.style;
+/** Ce que le monde prête au style pour un lieu. */
+export interface PourStyle { rendu: THREE.WebGLRenderer; soleil: THREE.DirectionalLight; decor: THREE.Group; lieu: Lieu; volumes: Map<string, THREE.Mesh[]>; courber: (m: THREE.Material) => void; sol: number; haut: (x: number, z: number) => number }
 
-const REGLAGES = {
-  exposition: 1.5, ombres: 2048,
-  /** New York : on refait ce qui est à moins de `rayon` mètres d'un point d'arrivée (l'héliport, l'entrée sud du parc, la tour). */
-  ville: { rayon: 62, centres: [{ x: 0, z: -33 }, { x: -31.5, z: 52.5 }] },
-  maille: 40, // le décor refait est rangé par carrés de 40 m : seuls ceux qu'on voit sont dessinés
-};
-
+const force = { value: 0 }; // la peinture des sols : 0 dans le style simple (les matières du jeu sont partagées)
 const temps = { value: 0 };
 const C1 = new THREE.Color(), C2 = new THREE.Color();
 const nuance = (c: number, sombre: number, clair: number): Teinte => [C1.set(c).multiplyScalar(sombre).getHex(), C2.set(c).lerp(new THREE.Color(0xfff4dc), clair).getHex()];
@@ -61,7 +54,7 @@ function taches(): THREE.Texture {
 }
 let TACHES: THREE.Texture | null = null;
 
-const SOL_PEINT = 'float pt = texture2D( uTaches, vPeint * 0.045 ).r * 0.65 + texture2D( uTaches, vPeint.yx * 0.17 + 0.37 ).r * 0.35;\ndiffuseColor.rgb *= 1.0 + ( pt - 0.5 ) * 1.15;\ndiffuseColor.rgb += vec3( 0.05, 0.035, 0.0 ) * smoothstep( 0.5, 0.75, pt );';
+const SOL_PEINT = 'float pt = texture2D( uTaches, vPeint * 0.045 ).r * 0.65 + texture2D( uTaches, vPeint.yx * 0.17 + 0.37 ).r * 0.35;\ndiffuseColor.rgb *= 1.0 + ( pt - 0.5 ) * uForce;\ndiffuseColor.rgb += vec3( 0.05, 0.035, 0.0 ) * smoothstep( 0.5, 0.75, pt ) * step( 0.01, uForce );';
 const EAU_ENTETE = 'uniform float uT;\nfloat vagueP( vec2 p ) { return sin( p.x * 0.9 + uT * 1.1 ) * 0.5 + sin( p.y * 1.3 - uT * 0.9 ) * 0.5 + sin( ( p.x + p.y ) * 2.1 + uT * 1.7 ) * 0.25 + sin( ( p.x * 1.7 - p.y * 2.3 ) + uT * 2.3 ) * 0.18; }\n';
 const EAU_PEINTE = [
   'vec2 pe = vPeint * 0.42; float ee = 0.14;',
@@ -182,12 +175,24 @@ function maisonDesIles(L: Lot, l: number, p: number, h: number, murs: number, to
 }
 
 // ---------- Ce que le monde appelle ----------
-export const STYLE_ESSAI: StyleEssai = {
-  animer(s) { temps.value = s; },
-  poser({ rendu, soleil, decor, lieu, volumes, courber, sol, haut }) {
+/** À chaque image : l'heure, pour les vagues. */
+export const animerStyle = (s: number) => { temps.value = s; };
+/** Le style simple : l'image d'avant (les sols peints s'éteignent, les ombres reprennent leur finesse). */
+export function oterStyle(rendu: THREE.WebGLRenderer, soleil: THREE.DirectionalLight) {
+  force.value = 0;
+  rendu.toneMapping = THREE.NoToneMapping; rendu.toneMappingExposure = 1;
+  ombres(soleil, REGLAGES.ombresSimple, 1);
+}
+function ombres(soleil: THREE.DirectionalLight, finesse: number, rayon: number) {
+  if (soleil.shadow.mapSize.x === finesse) return;
+  soleil.shadow.mapSize.set(finesse, finesse); soleil.shadow.map?.dispose(); soleil.shadow.map = null; soleil.shadow.radius = rayon;
+}
+/** Le nouveau style, sur le lieu que le monde vient de dessiner. */
+export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, haut }: PourStyle) {
     // L'ambiance : couleurs chaudes et contrastées, ombres plus fines et plus douces.
+    force.value = REGLAGES.peinture;
     rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = REGLAGES.exposition;
-    if (soleil.shadow.mapSize.x !== REGLAGES.ombres) { soleil.shadow.mapSize.set(REGLAGES.ombres, REGLAGES.ombres); soleil.shadow.map?.dispose(); soleil.shadow.map = null; soleil.shadow.radius = 3; }
+    ombres(soleil, REGLAGES.ombres, 3);
     if (lieu.limite || lieu.decor === 'pont') return; // une salle, un pont : l'ambiance seule
     TACHES ??= taches();
     decor.updateMatrixWorld(true);
@@ -204,7 +209,7 @@ export const STYLE_ESSAI: StyleEssai = {
         const eau = new THREE.MeshStandardMaterial({ color: mat.color.getHex() === 0x1f9fb4 ? 0x27a9bd : 0x12508a, roughness: 0.35 });
         peindre(eau, courber, 'eau', EAU_ENTETE, EAU_PEINTE, { uT: temps });
         m.material = eau;
-      } else if (large > 24 && !(m as THREE.InstancedMesh).isInstancedMesh && !deBatiment.has(m)) peindre(mat, courber, 'sol', 'uniform sampler2D uTaches;\n', SOL_PEINT, { uTaches: { value: TACHES } });
+      } else if (large > 24 && !(m as THREE.InstancedMesh).isInstancedMesh && !deBatiment.has(m)) peindre(mat, courber, 'sol', 'uniform sampler2D uTaches;\nuniform float uForce;\n', SOL_PEINT, { uTaches: { value: TACHES }, uForce: force });
     }
 
     // Le décor refait, rangé par carrés.
@@ -213,7 +218,7 @@ export const STYLE_ESSAI: StyleEssai = {
     const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), MX = new THREE.Matrix4(), VIDE = new THREE.Matrix4().makeScale(0, 0, 0), teinte = new THREE.Color();
 
     if (lieu.ville) {
-      const centres = [lieu.depart, ...REGLAGES.ville.centres], dedans = (x: number, z: number) => centres.some((c) => Math.hypot(c.x - x, c.z - z) < REGLAGES.ville.rayon);
+      const centres = [lieu.depart, ...REGLAGES.centresVille], dedans = (x: number, z: number) => decorRefait(x, z, centres);
       const series = pieces.filter((m): m is THREE.InstancedMesh => (m as THREE.InstancedMesh).isInstancedMesh);
       for (const s of series) { // les immeubles : les séries qui portent le carreau de fenêtres
         if (s.geometry.type !== 'BoxGeometry' || !(s.material as THREE.MeshStandardMaterial).map) continue;
@@ -263,6 +268,5 @@ export const STYLE_ESSAI: StyleEssai = {
     }
     let triangles = 0;
     for (const L of lots.values()) { const { decor: d, lueur, triangles: t } = L.finir(); triangles += t; if (d) decor.add(d); if (lueur) decor.add(lueur); }
-    (window as unknown as { __styleBilan?: unknown }).__styleBilan = { lieu: lieu.id, carres: lots.size, triangles: Math.round(triangles) };
-  },
-};
+    (window as unknown as { __styleBilan?: unknown }).__styleBilan = { lieu: lieu.id, carres: lots.size, triangles: Math.round(triangles) }; // pour les mesures (robot, aperçu)
+}

@@ -2183,6 +2183,14 @@ export const REGLES = {
     // `altitude` (Corentin, 10/12/2026 : les points de vue des sommets) : plus le joueur est haut, plus on voit loin.
     // Au-dessus de `des` mètres (plus haut qu'une colline), la boule s'aplatit : son rayon grandit d'une fois sa
     // taille tous les `par` mètres. Sans cela, du haut d'un sommet, toute l'île passerait sous l'horizon.
+    // Le style du monde ouvert (Corentin, 10/12/2026 ; règles : src/moteur/camera-suivi.ts ; dessin : src/monde/style.ts).
+    // « nouveau » : couleurs chaudes, ombres fines, mer vivante, sols peints, décors modelés et peints. « simple » :
+    // les volumes simples d'avant (pour un téléphone qui peine). `exposition` : la clarté de l'image ; `ombres` : la
+    // finesse des ombres (points de côté) ; `rayonVille` : à New York, les immeubles et les arbres sont refaits à moins
+    // de tant de mètres d'un point d'arrivée (`centresVille`, plus le départ du lieu) ; `maille` : le décor refait est
+    // rangé par carrés de tant de mètres ; `peinture` : la force des taches de peinture des sols.
+    style: { defaut: 'nouveau' as 'nouveau' | 'simple', noms: { nouveau: 'Nouveau style (peint)', simple: 'Style simple (téléphone lent)' },
+      exposition: 1.5, ombres: 2048, ombresSimple: 1024, rayonVille: 62, centresVille: [{ x: 0, z: -33 }, { x: -31.5, z: 52.5 }], maille: 40, peinture: 1.15 },
     globe: { defaut: 'planete' as 'plat' | 'leger' | 'globe' | 'planete', pont: 'leger' as 'plat' | 'leger' | 'globe' | 'planete', rayons: { plat: 0, leger: 320, globe: 110, planete: 42 },
       altitude: { des: 2, par: 4 },
     noms: { plat: 'Monde plat', leger: 'Légèrement bombé', globe: 'Globe', planete: 'Petite planète' } },

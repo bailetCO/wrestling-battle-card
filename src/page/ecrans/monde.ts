@@ -14,7 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
-import { CAMERAS, FORMES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
+import { CAMERAS, FORMES, STYLES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
 import { REGLES, STANDS, victoiresMalik, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { actionChoisie, nomAction } from '../../moteur/action-monde';
 import { attentePhrase, choixDirect, combatLance, departDirect, dureeSemblant, suiteAction, type Suite } from '../../moteur/suite-action';
@@ -778,16 +778,17 @@ function agir(c: Choix, titre: string) {
     case 'vue': {
       const [quoi, valeur] = (c.arg ?? 'camera').split(':');
       const vue = S.collection.vueMonde ?? reglagesMondeDefaut();
-      const camera = quoi === 'camera';
+      const cle = (quoi === 'forme' || quoi === 'style' ? quoi : 'camera') as keyof ReglagesMonde;
       if (valeur) {
-        const suite: ReglagesMonde = camera ? { ...vue, camera: valeur as ReglagesMonde['camera'] } : { ...vue, forme: valeur as ReglagesMonde['forme'] };
+        const suite = { ...vue, [cle]: valeur } as ReglagesMonde;
         S.collection.vueMonde = suite; sauver(S.collection); enCours?.regler(suite); jouer('pop');
       }
       const choisi = S.collection.vueMonde ?? vue;
-      const noms: Record<string, string> = camera ? REGLES.monde.camera.noms : REGLES.monde.globe.noms;
-      const liste: readonly string[] = camera ? CAMERAS : FORMES;
-      return ouvrirPetite({ nom: 'Caméra de Corentin', texte: camera ? 'Comment veux-tu voir ton lutteur ? Dans les maisons, la vue reste de haut.' : 'Quelle forme pour le monde ? Tu le verras dès que tu sortiras.',
-        choix: liste.map((v) => ({ nom: `${(camera ? choisi.camera : choisi.forme) === v ? '✅ ' : ''}${noms[v]}`, action: 'vue' as const, arg: `${quoi}:${v}` })), modale: true });
+      const noms: Record<string, string> = cle === 'camera' ? REGLES.monde.camera.noms : cle === 'forme' ? REGLES.monde.globe.noms : REGLES.monde.style.noms;
+      const liste: readonly string[] = cle === 'camera' ? CAMERAS : cle === 'forme' ? FORMES : STYLES;
+      const texte = cle === 'camera' ? 'Comment veux-tu voir ton lutteur ? Dans les maisons, la vue reste de haut.' : cle === 'forme' ? 'Quelle forme pour le monde ? Tu le verras dès que tu sortiras.' : 'Quel style pour le monde ? Le style simple est plus léger pour un téléphone qui peine.';
+      return ouvrirPetite({ nom: 'Caméra de Corentin', texte,
+        choix: liste.map((v) => ({ nom: `${choisi[cle] === v ? '✅ ' : ''}${noms[v]}`, action: 'vue' as const, arg: `${cle}:${v}` })), modale: true });
     }
     case 'son': return void fenetreReglagesSon();
     // Aperçu d'essai : coupé du serveur, donc pas de compte (sa fenêtre chargerait la connexion Google).

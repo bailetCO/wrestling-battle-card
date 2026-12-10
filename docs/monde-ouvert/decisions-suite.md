@@ -355,3 +355,19 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   lointains restent en volumes simples ; le ciel est celui du jeu.
 - **Pour retirer** : supprimer `outils/apercu-jeu/style-essai.ts`, son bloc dans `apercu.ts`, le crochet `styleEssai` de
   `scene.ts`. Photos : `docs/monde-ouvert/photos/style-essai/`.
+
+## Nouveau style appliqué au monde ouvert (Corentin, 10/12/2026 : « je valide le style, on peut l'appliquer au jeu complet du mode ouvert »)
+- **Réponses (QCM)** : nouveau style par défaut + un réglage pour revenir au style simple ; archipel et New York dans un
+  seul lot ; intérieurs compris, meubles compris ; le bouton VUE (caméra basse) avec ce lot.
+- **Plan en 5 étapes** : 1 le style dans le vrai jeu, avec son réglage ; 2 l'archipel entier (enseignes des maisons,
+  rochers, ponts) ; 3 New York entier (détail de près, simple de loin) ; 4 sécurité fluidité (le jeu allège tout seul) ;
+  5 intérieurs et meubles, puis fin de lot (robot sur tous les lieux, photos, séance iPhone, Kit communication).
+- **Étape 1 faite** : réglage `style` (« nouveau » par défaut, « simple ») dans `ReglagesMonde`, choisi sur la Caméra de
+  Corentin (« Changer le style du monde »), gardé dans la sauvegarde (une ancienne sauvegarde prend « nouveau »). Dessin :
+  `src/monde/style.ts` (ex-aperçu), outils communs `src/monde/peint.ts` (l'essai Tokyo s'en sert aussi). Le robot de test
+  garde le style simple (image légère). Le bouton STYLE de l'aperçu est retiré : le réglage du jeu le remplace.
+- **Constat pour le bouton VUE** : le jeu a déjà le choix de caméra (« dans le dos », basse, par défaut ; « vue de haut »)
+  sur la Caméra de Corentin. Il reste à ajouter la silhouette du joueur derrière les décors, et à voir avec Corentin s'il
+  veut un bouton directement à l'écran.
+- **Attention fusion** : `src/monde/scene.ts` est aussi modifié par la discussion « monde ouvert ».
+- **Reste** : étapes 2 à 5 (de préférence dans une discussion neuve : celle-ci est très longue).

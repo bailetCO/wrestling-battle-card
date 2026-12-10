@@ -19,18 +19,6 @@ ouvrirAventuresEssai(true);
 import { LIEUX } from '../../src/monde/lieux';
 import { choixDe, ouvreFenetre } from '../../src/moteur/monde';
 import { SCENES, appliquerScene, ouvrirScenes, sceneDe } from './scenes';
-import { STYLE_ESSAI, choisirStyle, styleNouveau } from './style-essai';
-
-// Aperçu du nouveau style (Corentin, 10/12/2026) : le bouton STYLE bascule et recharge ; rien dans le vrai jeu.
-if (styleNouveau()) (window as unknown as { __styleEssai?: unknown }).__styleEssai = STYLE_ESSAI;
-{
-  const b = document.createElement('button');
-  b.textContent = 'STYLE'; b.title = styleNouveau() ? 'Nouveau style : revenir au style actuel' : 'Style actuel : essayer le nouveau style';
-  b.style.cssText = `position:fixed;left:calc(10px + env(safe-area-inset-left));top:42%;z-index:9000;width:54px;height:54px;border-radius:50%;border:2.5px solid #e8b64c;font:800 11px system-ui,sans-serif;color:${styleNouveau() ? '#1c1205' : '#fff'};background:${styleNouveau() ? 'radial-gradient(circle at 35% 30%,#ffd36e,#c9862a)' : 'radial-gradient(circle at 35% 30%,#2a56a8,#0e2a5a)'};box-shadow:0 3px 8px rgba(0,0,0,.4)`;
-  b.onclick = () => choisirStyle(!styleNouveau());
-  document.body.append(b);
-}
-
 const CLE = 'wbc-collection-v1';
 const lire = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const ecrire = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* navigation privée */ } };

@@ -7,26 +7,27 @@ const S = REGLES.monde.camera.suivi3e, G = REGLES.monde.globe;
 const proche = (a: number, b: number, message?: string) => assert.ok(Math.abs(a - b) < 1e-9, message ?? `${a} ≠ ${b}`);
 
 test('Caméra de suivi : par défaut, dans le dos et planète ; une sauvegarde inconnue reprend ce réglage, l’ancien « libre » se lit « dos »', () => {
-  assert.deepEqual(reglagesMondeDefaut(), { camera: 'dos', forme: 'planete' });
+  assert.deepEqual(reglagesMondeDefaut(), { camera: 'dos', forme: 'planete', style: 'nouveau' });
   assert.deepEqual([...CAMERAS], ['haut', 'dos'], 'deux caméras : vue de haut, dans le dos');
-  assert.deepEqual(lireReglagesMonde({ camera: 'libre', forme: 'globe' }), { camera: 'dos', forme: 'globe' }, 'ancien réglage sauvegardé');
-  assert.deepEqual(lireReglagesMonde({ camera: 'dos', forme: 'leger' }), { camera: 'dos', forme: 'leger' });
+  assert.deepEqual(lireReglagesMonde({ camera: 'libre', forme: 'globe' }), { camera: 'dos', forme: 'globe', style: 'nouveau' }, 'ancien réglage sauvegardé : le style prend le réglage par défaut');
+  assert.deepEqual(lireReglagesMonde({ camera: 'dos', forme: 'leger', style: 'simple' }), { camera: 'dos', forme: 'leger', style: 'simple' });
+  assert.deepEqual(lireReglagesMonde({ camera: 'dos', forme: 'leger', style: 'inconnu' }).style, 'nouveau');
   assert.deepEqual(lireReglagesMonde(undefined), reglagesMondeDefaut());
-  assert.deepEqual(lireReglagesMonde({ camera: 'haut', forme: 'plat' }), { camera: 'haut', forme: 'plat' });
+  assert.deepEqual(lireReglagesMonde({ camera: 'haut', forme: 'plat' }), { camera: 'haut', forme: 'plat', style: 'nouveau' });
   assert.deepEqual(lireReglagesMonde({ camera: 'drone', forme: 7 }), reglagesMondeDefaut());
 });
 
 test('Caméra de suivi : dans une maison, la vue reste celle de haut et le monde reste plat', () => {
   assert.equal(cameraDuLieu('dos', true), 'haut');
   assert.equal(cameraDuLieu('dos', false), 'dos');
-  assert.equal(rayonGlobe({ camera: 'dos', forme: 'planete' }, true, false), 0);
-  assert.equal(rayonGlobe({ camera: 'haut', forme: 'planete' }, false, false), 0, 'vue de haut : monde plat');
+  assert.equal(rayonGlobe({ camera: 'dos', forme: 'planete', style: 'nouveau' }, true, false), 0);
+  assert.equal(rayonGlobe({ camera: 'haut', forme: 'planete', style: 'nouveau' }, false, false), 0, 'vue de haut : monde plat');
 });
 
 test('Globe : planète sur les îles, arrondi léger au plus sur les ponts ; plus la boule est petite, plus l’horizon tombe vite', () => {
-  assert.equal(rayonGlobe({ camera: 'dos', forme: 'planete' }, false, false), G.rayons.planete);
-  assert.equal(rayonGlobe({ camera: 'dos', forme: 'planete' }, false, true), G.rayons.leger);
-  assert.equal(rayonGlobe({ camera: 'dos', forme: 'plat' }, false, true), 0, 'un monde plat reste plat sur un pont');
+  assert.equal(rayonGlobe({ camera: 'dos', forme: 'planete', style: 'nouveau' }, false, false), G.rayons.planete);
+  assert.equal(rayonGlobe({ camera: 'dos', forme: 'planete', style: 'nouveau' }, false, true), G.rayons.leger);
+  assert.equal(rayonGlobe({ camera: 'dos', forme: 'plat', style: 'nouveau' }, false, true), 0, 'un monde plat reste plat sur un pont');
   assert.ok(G.rayons.planete < G.rayons.globe && G.rayons.globe < G.rayons.leger);
   assert.equal(chuteGlobe(30, 0), 0);
   assert.ok(chuteGlobe(30, G.rayons.planete) > chuteGlobe(30, G.rayons.globe));
@@ -158,4 +159,15 @@ test('Caméra de suivi : partout sur les îles, dans toutes les directions, le r
     assert.ok(hautes <= vues / 200, `${lieu.id} : la caméra se rapproche au lieu de monter haut (${hautes} grandes levées sur ${vues} vues)`);
     if (lieu.id === 'ile') assert.ok(vues > 5000 && avant > 100, `île principale : le défaut existait bien avant la correction (${avant} vues sur ${vues})`);
   }
+});
+
+test('style du monde : le robot garde le style simple ; à New York, on refait près des points d\'arrivée', async () => {
+  const { styleDessine, decorRefait } = await import('../src/moteur/camera-suivi');
+  assert.equal(styleDessine(reglagesMondeDefaut(), false), 'nouveau');
+  assert.equal(styleDessine(reglagesMondeDefaut(), true), 'simple');
+  assert.equal(styleDessine({ ...reglagesMondeDefaut(), style: 'simple' }, false), 'simple');
+  const centres = [{ x: 0, z: 0 }, { x: 200, z: 0 }];
+  assert.equal(decorRefait(10, 10, centres, 62), true);
+  assert.equal(decorRefait(100, 0, centres, 62), false);
+  assert.equal(decorRefait(190, 30, centres, 62), true);
 });
