@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { actionChoisie, actionFinie, avanceesAction, cadrageAction, cibleAction, dureeAction, nomAction, phaseAction, poseAction, reactionDe, styleDe, suiteAction } from '../src/moteur/action-monde';
+import { actionChoisie, actionFinie, avanceesAction, cadrageAction, cibleAction, dureeAction, nomAction, phaseAction, poseAction } from '../src/moteur/action-monde';
 
 const A = REGLES.monde.action, DJ = 'double-jambe';
 const proche = (a: number, b: number, message?: string) => assert.ok(Math.abs(a - b) < 1e-9, message ?? `${a} ≠ ${b}`);
@@ -146,30 +146,4 @@ test('Cadrage : pendant l’action, la vue va du joueur vers le personnage ; sin
   assert.ok(c.vers > 0 && c.vers <= 1 && c.derriere >= 0 && c.derriere < 1);
 });
 
-test('Réaction : chaque personnage réagit selon son style ; Eric, le gardien, en vieux maître', () => {
-  assert.equal(styleDe('vestiaire-gardien'), 'maitre');
-  assert.equal(styleDe('un-inconnu'), A.styleDefaut);
-  assert.equal(reactionDe('vestiaire-gardien'), A.reactions.maitre[0]);
-  assert.equal(reactionDe('un-inconnu'), A.reactions[A.styleDefaut][0]);
-  for (const [style, phrases] of Object.entries(A.reactions)) { assert.ok(phrases.length > 0, style); phrases.forEach((p) => assert.ok(p.length > 10 && p.length <= 160, `phrase trop longue ou vide : ${p}`)); }
-  for (const style of Object.values(A.styles)) assert.ok(A.reactions[style], `style sans phrase : ${style}`);
-  assert.ok(A.reactions[A.styleDefaut]);
-});
-
-test('Réaction : les phrases tournent quand on recommence', () => {
-  const n = A.reactions.maitre.length;
-  assert.ok(n >= 2);
-  assert.notEqual(reactionDe('vestiaire-gardien', 0), reactionDe('vestiaire-gardien', 1));
-  assert.equal(reactionDe('vestiaire-gardien', n), reactionDe('vestiaire-gardien', 0));
-});
-
-test('Suite de l’action : un combat seulement si le personnage en proposait un et qu’il est dans la liste (vide aujourd’hui)', () => {
-  assert.equal(A.combats.length, 0, 'aucun personnage branché pour l’instant');
-  assert.equal(suiteAction('vestiaire-gardien', false), 'reaction');
-  assert.equal(suiteAction('vestiaire-gardien', true), 'reaction', 'pas dans la liste');
-  A.combats.push('club-malik');
-  try {
-    assert.equal(suiteAction('club-malik', true), 'combat');
-    assert.equal(suiteAction('club-malik', false), 'reaction', 'il ne proposait pas de combat à ce moment-là');
-  } finally { A.combats.pop(); }
-});
+// Ce qui suit l'action (le combat du personnage, ou sa garde pour rire) : tests/suite-action.test.ts.

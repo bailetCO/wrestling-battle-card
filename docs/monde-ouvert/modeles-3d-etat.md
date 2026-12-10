@@ -57,19 +57,27 @@ marche (écart moyen de 0,01 sur 255, quelques pixels de bord). Extensions exig�
 | `pedro` | 192 Ko | 98 Ko | écu rouge et or | Pedro, le gardien (Pont de l'Île Compétition) |
 | `cocoach` | 209 Ko | 97 Ko | écu aux deux lutteurs | le joueur ; Cocoach (Route des Nations, avant et après son combat) |
 | `casier-13` | 274 Ko | 59 Ko | plaque « 13 », logo WBC | le Casier n° 13 (derrière le Vestiaire, Île principale) |
-| `marwan`, `johnny` | 187, 225 Ko | 93, 100 Ko | **emblème Nemea** | **non branchés** (logo d'une marque : question posée à Corentin) |
-| `yalouz`, `yanis` | 178, 165 Ko | 93, 90 Ko | **monogramme YZ** | **non branchés** (logo d'une marque : question posée à Corentin) |
+| `marwan` | 187 Ko | 93 Ko | **emblème Nemea** | Marwan, le forain (Boutique ; stand Nemea de l'Île d'événement) |
+| `johnny` | 225 Ko | 100 Ko | **emblème Nemea** | Johnny, le forain (Boutique ; stand Nemea de l'Île d'événement) |
+| `yalouz` | 178 Ko | 93 Ko | **monogramme YZ** | Yalouz (Île de la Montagne ; stand Yalouz de l'Île d'événement) |
+| `yanis` | 165 Ko | 90 Ko | **monogramme YZ** | Yanis (Île de la Montagne ; stand Yalouz de l'Île d'événement) |
 | `micka` | 288 Ko | 101 Ko | écu doré sans texte | **non branché** : Micka n'a pas de personnage dans le monde |
 
-- **Dans le dépôt** : les 12 fichiers branchés, 1,19 Mo en tout (`src/monde/modeles/`). Les cinq autres n'y sont pas.
+- **Dans le dépôt** : les 16 fichiers branchés, 1,52 Mo en tout (`src/monde/modeles/`). Micka n'y est pas.
+- **Marwan, Johnny, Yalouz, Yanis** (branchés le 10/12/2026, deuxième passe) : Corentin a choisi « les brancher tels
+  quels », en connaissance de cause. Exception explicite à la règle « pas de logo de tiers », pour ces quatre fichiers
+  seulement (`REGLES.monde.modeles.ecussonsPartenaires`, gardée par un test). Fichiers allégés le matin, revérifiés
+  avant de les ranger (`mesurer-glb.mjs` : six pièces, 1 900 à 2 000 triangles, écusson WebP de 6 à 16 Ko ; test des
+  pivots). Vus à l'écran dans leurs quatre lieux (Boutique, Île de la Montagne, deux stands de l'Île d'événement).
   `gardien.glb` (le premier essai, 126 Ko) est retiré : Eric porte maintenant son modèle livré, au Vestiaire comme à l'École.
 - **Chargement** : un modèle n'est lu que la première fois qu'un lieu en a besoin (`src/monde/modeles.ts`). Dans le
   jeu en ligne, chaque modèle est un fichier à part (`monde-<nom>-….js`, 81 à 169 Ko) publié à côté de `monde.js`, qui
   lui-même maigrit (les deux anciens modèles n'y sont plus). Dans l'aperçu, tout est dans la page (+1,17 Mo).
 - **Qui a quel modèle** : `REGLES.monde.modeles` (`src/moteur/config.ts`), règles dans `src/moteur/modeles-monde.ts`,
-  tests dans `tests/modeles-monde.test.ts` (13 tests). Un personnage dont le fichier manque garde sa silhouette.
+  tests dans `tests/modeles-monde.test.ts` (14 tests). Un personnage dont le fichier manque garde sa silhouette.
 - **Marche et réactions** : tous balancent bras et jambes en se promenant, se tournent vers le joueur, et subissent la
-  double jambe comme Eric (bouton, chute, relevé, phrase « surpris » par défaut).
+  double jambe comme Eric (bouton, chute, relevé). Ensuite : son combat se lance s'il en propose un (Malik), sinon il
+  fait semblant de vouloir lutter, avec ses phrases à lui (`src/moteur/suite-action.ts`).
 - **En attendant leur tenue** : les professeurs « incognito » de l'École et Jo au Marché de Noël portent leur modèle
   habituel (les modèles incognito et la tenue de Noël ne sont pas livrés).
 - **Casier n° 13** : 2,6 m de haut (un personnage : 3,2), façade tournée vers l'endroit d'où on lui parle ; quand il
@@ -86,7 +94,7 @@ la session locale ; livré ; branché = visible dans le jeu.
 |---|---|---|---|---|---|
 | Gardien du Vestiaire (premier essai) | oui | oui | oui | oui | retiré le 10/12 (remplacé par le modèle livré d'Eric) |
 | 11 créateurs : Christophe, David, Cocoach, Eric, Jo, Malik, Pedro, Quentin, Resul, Tengiz, Tony | oui (`generations/monde-createurs/<nom>-v2.png`) | oui (« Créateurs du monde ») | oui | **oui** (08/12) | **oui** (10/12, `src/monde/modeles/<nom>.glb`) |
-| 4 créateurs : Johnny, Marwan (tenue Nemea), Yalouz, Yanis (tenue Yalouz) | oui | oui | oui | **oui** (08/12) | non : logo d'une marque sur la tenue, à décider par Corentin |
+| 4 créateurs : Johnny, Marwan (tenue Nemea), Yalouz, Yanis (tenue Yalouz) | oui | oui | oui | **oui** (08/12) | **oui** (10/12, tels quels : exception de Corentin pour leurs écussons) |
 | Micka | oui | oui | oui | **oui** (08/12) | non : pas de personnage dans le monde |
 | Casier n° 13 | oui | oui | oui | oui | **oui** (10/12) |
 | Aventurier (joueur garçon) | oui (`monde-avatars/aventurier.png`) | oui (`3d-ile-essai`) | non | non | non |
