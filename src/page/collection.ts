@@ -88,7 +88,7 @@ export interface Collection {
   position?: EtatPosition; // où est le joueur dans le monde ouvert (src/moteur/position.ts), pour l'y remettre à son retour
   arbitre?: EtatArbitre; // l'arbitre des tournois du monde ouvert (src/moteur/arbitre.ts) : dernier jour répondu, série
   tenues?: EtatTenues; // les tenues du personnage du joueur dans le monde (src/moteur/tenues.ts) : débloquées, portée
-  objetsCollection?: EtatObjetsCollection; // les objets à collectionner (src/moteur/objets-collection.ts) : le Sac (10 au plus), le coffre-fort, le compte des objets rares gagnés en combat
+  objetsCollection?: EtatObjetsCollection; // les objets à collectionner (src/moteur/objets-collection.ts) : le Sac (10 places pour les objets à échanger ; souvenirs à part, dans la même liste), le coffre-fort, le compte des objets rares gagnés en combat
   vueMonde?: ReglagesMonde; // la caméra et la forme du monde choisies (src/moteur/camera-suivi.ts)
   toto?: EtatToto; // Toto (src/moteur/toto.ts) : l'île de la semaine, combien de fois trouvé, duel joué
   papaCoco?: EtatPapa; // le Papa de Coco (src/moteur/papa-coco.ts) : accomplissements fêtés, où il attend, anecdotes, cadeaux

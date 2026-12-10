@@ -3,9 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  REGLES, ajouterAuSac, categorieObjetRare, categoriesManquantes, categoriesObjetsRares, combatsRaresRestants, creerHasard, echanger, gagnerObjetRareCombat,
-  gagnerObjetRareEvenement, iconeObjetCollection, lireObjetsCollection, manqueAuSac, nomObjetCollection, nouveauxObjetsCollection, objetsCaches, sacParCategorie,
-  texteBrocanteur, tuyauBrocanteur, type EtatObjetsCollection,
+  REGLES, ajouterAuSac, categorieObjetRare, categoriesManquantes, categoriesObjetsRares, choisirPourMoi, collectionDuSac, combatsRaresRestants, compteEchange, creerHasard,
+  echangeablesDuSac, echanger, estEchangeable, estSouvenir, gagnerObjetRareCombat, gagnerObjetRareEvenement, iconeObjetCollection, lireObjetsCollection, manqueAuSac,
+  nomObjetCollection, nouveauxObjetsCollection, objetsCaches, reprendreDuCoffre, sacParCategorie, sacPlein, souvenirsDuSac, toutDeposer, type EtatObjetsCollection,
 } from '../src/moteur';
 import { chargerDepuis, nouvelleCollection } from '../src/page/collection';
 import { objetRareCombat, objetRareEvenement } from '../src/page/objets-rares';
@@ -52,30 +52,70 @@ test('Sac par catégorie : toutes les catégories dans l’ordre, le compte de c
   const rangs = sacParCategorie(e);
   assert.deepEqual(rangs.map((c) => [c.id, c.objets.length]), [['exploration', 3], ['combats', 1], ['quetes', 1], ['evenements', 0]]);
   assert.deepEqual(rangs[0].objets, ['cache-sifflet', 'cache-photo', 'cache-sifflet']);
-  assert.equal(rangs.reduce((t, c) => t + c.objets.length, 0), R.sac - manqueAuSac(e), 'la somme des catégories = la progression vers l’échange');
+  assert.equal(rangs.reduce((t, c) => t + c.objets.length, 0), collectionDuSac(e).length, 'la somme des catégories = tous les objets rares du Sac');
+  assert.equal(rangs[0].objets.length + rangs[1].objets.length, echangeablesDuSac(e).length, 'Exploration + Combats = les places prises');
   assert.deepEqual(categoriesManquantes(e).map((c) => c.id), ['evenements']);
   assert.deepEqual(sacParCategorie(nouveauxObjetsCollection()).map((c) => c.objets.length), [0, 0, 0, 0]);
 });
 
-test('Ludo : son dialogue ne change pas ; son tuyau nomme les catégories absentes et dit où chercher', () => {
-  const vide = nouveauxObjetsCollection();
-  assert.equal(texteBrocanteur(vide), `${B.textes.bonjour} ${B.textes.manque.replace('{n}', String(R.sac))}`);
-  const t = tuyauBrocanteur(avec('cache-sifflet', 'coco-corde'));
-  assert.match(t, /Combats, Événements/);
-  assert.ok(!/Exploration|Quêtes/.test(t.split('Mon tuyau')[0]), 'les catégories présentes ne sont pas citées');
-  assert.ok(t.endsWith(R.categories[1].ou), 'le tuyau porte sur la première catégorie absente');
-  assert.ok(!/\{/.test(t));
-  // Sac varié : il félicite et conseille la catégorie la moins fournie.
-  const varie = tuyauBrocanteur(avec('cache-sifflet', 'cache-photo', 'combat-jeton', 'combat-coupe', 'coco-corde', 'coco-casque', 'evenement-plan'));
-  assert.ok(varie.startsWith(B.textes.tuyauVarie.split('{ou}')[0]) && varie.endsWith(R.categories[3].ou));
-  for (const c of R.categories) assert.ok(B.textes.tuyauManque.replace('{categories}', R.categories.map((x) => x.nom).join(', ')).replace('{ou}', c.ou).length <= 330, `tuyau trop long (${c.id})`);
+test('Deux familles : les objets échangeables (Exploration, Combats) et la collection souvenir (Quêtes des personnages, Événements)', () => {
+  const e = avec('cache-sifflet', 'coco-corde', 'combat-jeton', 'perdu:casque', 'evenement-plan', 'cache-photo', 'coco-corde');
+  assert.deepEqual(echangeablesDuSac(e), ['cache-sifflet', 'combat-jeton', 'cache-photo']);
+  assert.deepEqual(souvenirsDuSac(e), ['coco-corde', 'evenement-plan', 'coco-corde']);
+  assert.equal(echangeablesDuSac(e).length + souvenirsDuSac(e).length, collectionDuSac(e).length, 'tout objet rare est dans une famille, et une seule');
+  // Chaque objet nommé est dans une seule des deux familles, selon sa catégorie.
+  for (const id of Object.keys(R.noms)) {
+    assert.notEqual(estEchangeable(id), estSouvenir(id), id);
+    assert.equal(estEchangeable(id), B.accepte.includes(categorieObjetRare(id)), id);
+  }
+  assert.ok(estEchangeable('objet-d-une-version-future'), 'objet inconnu : rangé en Exploration, donc avec les échangeables');
 });
 
-test('Ludo : la catégorie ne change rien à l’échange (dix objets rares, quels qu’ils soient)', () => {
+test('Places du Sac : seuls les objets échangeables les occupent ; les souvenirs n’en prennent aucune', () => {
+  let e = nouveauxObjetsCollection();
+  for (let i = 0; i < 25; i++) { const r = ajouterAuSac(e, i % 2 ? 'coco-corde' : 'evenement-plan'); assert.deepEqual(r.versCoffre, [], 'un souvenir ne pousse rien au coffre'); e = r.etat; }
+  assert.equal(souvenirsDuSac(e).length, 25, 'pas de limite pour la collection souvenir');
+  assert.ok(!sacPlein(e), '25 souvenirs : le Sac a encore toutes ses places');
+  for (let i = 0; i < R.sac; i++) { const r = ajouterAuSac(e, i % 2 ? 'cache-sifflet' : 'combat-jeton'); assert.deepEqual(r.versCoffre, []); e = r.etat; }
+  assert.ok(sacPlein(e));
+  assert.equal(echangeablesDuSac(e).length, R.sac);
+});
+
+test('Sac plein : un objet échangeable de plus envoie au coffre le plus ancien objet ÉCHANGEABLE, jamais un souvenir', () => {
+  let e = avec('coco-corde', 'evenement-plan'); // les deux plus anciens objets du Sac sont des souvenirs
+  for (let i = 0; i < R.sac; i++) e = ajouterAuSac(e, i ? 'cache-photo' : 'cache-sifflet').etat;
+  const r = ajouterAuSac(e, 'combat-coupe');
+  assert.deepEqual(r.versCoffre, ['cache-sifflet']);
+  assert.deepEqual(r.etat.coffre, { 'cache-sifflet': 1 });
+  assert.deepEqual(souvenirsDuSac(r.etat), ['coco-corde', 'evenement-plan'], 'les souvenirs restent dans la vitrine');
+  assert.equal(echangeablesDuSac(r.etat).length, R.sac);
+  // Un souvenir de plus dans un Sac plein : rien ne bouge.
+  const s = ajouterAuSac(r.etat, 'coco-casque');
+  assert.deepEqual(s.versCoffre, []);
+  assert.deepEqual(s.etat.coffre, { 'cache-sifflet': 1 });
+});
+
+test('Coffre-fort : un souvenir se reprend toujours ; un objet échangeable seulement s’il reste une place', () => {
+  let e = nouveauxObjetsCollection();
+  for (let i = 0; i < R.sac; i++) e = ajouterAuSac(e, 'cache-photo').etat;
+  e = { ...e, coffre: { 'coco-corde': 1, 'cache-sifflet': 1 } };
+  assert.equal(reprendreDuCoffre(e, 'cache-sifflet'), null, 'Sac plein : l’objet échangeable reste au coffre');
+  const r = reprendreDuCoffre(e, 'coco-corde');
+  assert.ok(r && r.sac.includes('coco-corde') && r.coffre['coco-corde'] === undefined, 'le souvenir revient dans la vitrine');
+  // « Tout déposer » range au coffre les deux familles ; l'objet de quête reste.
+  const d = toutDeposer(avec('cache-sifflet', 'coco-corde', 'perdu:casque', 'evenement-plan'));
+  assert.deepEqual(d.sac, ['perdu:casque']);
+  assert.deepEqual(d.coffre, { 'cache-sifflet': 1, 'coco-corde': 1, 'evenement-plan': 1 });
+});
+
+test('Ludo : dix objets rares d’une seule catégorie ne suffisent plus (il en faut 4 d’Exploration et 4 de Combats)', () => {
   let e = nouveauxObjetsCollection();
   for (let i = 0; i < R.sac; i++) e = ajouterAuSac(e, 'combat-jeton').etat;
-  const r = echanger(e, creerHasard(3));
+  assert.equal(typeof echanger(e, Array.from({ length: 8 }, () => 'combat-jeton'), creerHasard(3)), 'string');
+  for (const id of ['cache-sifflet', 'cache-photo', 'cache-carnet', 'cache-lettre']) e = { ...e, sac: [...e.sac.slice(1), id] };
+  const r = echanger(e, ['cache-sifflet', 'cache-photo', 'cache-carnet', 'cache-lettre', 'combat-jeton', 'combat-jeton', 'combat-jeton', 'combat-jeton'], creerHasard(3));
   assert.ok(typeof r !== 'string' && r.objets.length === 4);
+  assert.ok(typeof r !== 'string' && r.etat.sac.join() === 'combat-jeton,combat-jeton');
 });
 
 test('Combats : une victoire dans le monde donne un objet rare de la catégorie Combats, une fois par jour', () => {
@@ -112,14 +152,18 @@ test('Événements : le duel de Toto, le Coureur battu partout et le bunker donn
   assert.equal(e.combats, undefined, 'les événements ne touchent pas à la limite des combats');
 });
 
-test('Objets rares gagnés : Sac plein, le plus ancien part au coffre-fort, comme pour les autres', () => {
+test('Objets rares gagnés : Sac plein, un objet de Combats pousse le plus ancien au coffre-fort ; un objet d’Événement ne pousse rien', () => {
   let e = nouveauxObjetsCollection();
   for (let i = 0; i < R.sac; i++) e = ajouterAuSac(e, 'cache-sifflet').etat;
   const r = gagnerObjetRareCombat(e, LUNDI, creerHasard(1))!;
   assert.deepEqual(r.versCoffre, ['cache-sifflet']);
   assert.equal(r.etat.coffre['cache-sifflet'], 1);
-  assert.equal(manqueAuSac(r.etat), 0);
-  assert.deepEqual(gagnerObjetRareEvenement(e, 'toto').versCoffre, ['cache-sifflet']);
+  assert.ok(sacPlein(r.etat));
+  assert.equal(manqueAuSac(r.etat), B.parCategorie - 1, 'neuf objets d’Exploration et un de Combats : il manque trois objets de Combats');
+  const ev = gagnerObjetRareEvenement(e, 'toto');
+  assert.deepEqual(ev.versCoffre, [], 'un souvenir ne prend pas de place');
+  assert.equal(echangeablesDuSac(ev.etat).length, R.sac);
+  assert.deepEqual(souvenirsDuSac(ev.etat), [G.evenements.toto]);
 });
 
 test('Côté page : l’objet rare gagné va dans le Sac du joueur, avec une phrase ; rien quand la limite est atteinte', () => {
@@ -129,7 +173,7 @@ test('Côté page : l’objet rare gagné va dans le Sac du joueur, avec une phr
   assert.equal(c.objetsCollection?.sac.length, 1);
   assert.equal(objetRareCombat(c, LUNDI, creerHasard(1)), '');
   assert.equal(c.objetsCollection?.sac.length, 1);
-  assert.match(objetRareEvenement(c, 'toto'), /Plan griffonné de Toto/);
+  assert.match(objetRareEvenement(c, 'toto'), /Plan griffonné de Toto », rangé dans ta Collection souvenir/);
   assert.deepEqual(sacParCategorie(c.objetsCollection!).map((x) => x.objets.length), [0, 1, 0, 1]);
 });
 
@@ -146,6 +190,31 @@ test('Sauvegarde : une vieille sauvegarde (sans catégories ni compte des combat
   assert.equal(lireObjetsCollection({ sac: [], coffre: {}, combats: 'n’importe quoi' }).combats, undefined);
   assert.equal(lireObjetsCollection({ sac: [], coffre: {}, combats: { semaine: 12 } }).combats, undefined);
   assert.deepEqual(lireObjetsCollection({ sac: [], coffre: {}, combats: { semaine: LUNDI, n: -4, jour: 'hier', duJour: 2.7 } }).combats, { semaine: LUNDI, n: 0, jour: '', duJour: 2 });
+});
+
+test('Sauvegarde : un vieux Sac plein d’objets de toutes catégories est réparti sans rien perdre (échangeables d’un côté, souvenirs de l’autre)', () => {
+  // Un Sac de l'ancienne règle : 10 objets, quels qu'ils soient, plus l'objet de quête ; un coffre déjà garni.
+  const sac = ['coco-corde', 'cache-sifflet', 'evenement-plan', 'combat-jeton', 'coco-casque', 'cache-photo', 'combat-coupe', 'evenement-dossard', 'coco-corde', 'cache-sifflet', 'perdu:maillot'];
+  const vieille = { sac, coffre: { 'coco-lunettes': 2, 'cache-gourde': 1 }, champInconnu: 1 };
+  const e = lireObjetsCollection(JSON.parse(JSON.stringify(vieille)));
+  assert.deepEqual(e.sac, sac, 'la liste du Sac est gardée telle quelle, dans son ordre');
+  assert.deepEqual(e.coffre, vieille.coffre);
+  assert.deepEqual(echangeablesDuSac(e), ['cache-sifflet', 'combat-jeton', 'cache-photo', 'combat-coupe', 'cache-sifflet']);
+  assert.deepEqual(souvenirsDuSac(e), ['coco-corde', 'evenement-plan', 'coco-casque', 'evenement-dossard', 'coco-corde']);
+  assert.equal(echangeablesDuSac(e).length + souvenirsDuSac(e).length + 1, sac.length, 'rien n’est perdu');
+  assert.ok(!sacPlein(e), 'l’ancien Sac « plein » retrouve cinq places : ses souvenirs n’en prennent plus');
+  assert.deepEqual(compteEchange(e).map((c) => [c.id, c.objets.length, c.manque]), [['exploration', 3, 1], ['combats', 2, 2]]);
+  assert.equal(typeof echanger(e, sac.slice(0, 8), creerHasard(1)), 'string', 'l’ancien échange « dix objets quels qu’ils soient » n’a plus cours');
+  // Le prochain objet ramassé ne chasse rien : il reste des places.
+  assert.deepEqual(ajouterAuSac(e, 'cache-lettre').versCoffre, []);
+  assert.deepEqual(choisirPourMoi(e).map((k) => e.sac[k]), ['cache-sifflet', 'combat-jeton', 'cache-photo', 'combat-coupe', 'cache-sifflet'], 'aucun souvenir proposé à Ludo');
+  // Dans la collection entière : l'aller-retour ne change rien au Sac, et les champs inconnus restent.
+  const c = nouvelleCollection();
+  const brut = JSON.parse(JSON.stringify(c));
+  brut.objetsCollection = { sac, coffre: vieille.coffre }; brut.champDuFutur = 'gardé';
+  const relue = chargerDepuis(JSON.stringify(brut), () => {});
+  assert.deepEqual(relue.objetsCollection, { sac, coffre: vieille.coffre });
+  assert.equal((relue as unknown as Record<string, unknown>).champDuFutur, 'gardé');
 });
 
 test('Sauvegarde : la collection entière garde les objets rares, leur compte, et les champs qu’elle ne connaît pas', () => {

@@ -1080,6 +1080,8 @@ export const REGLES = {
   // ils se collectionnent. Le Sac en garde `sac` au plus ; au-delà, le plus ancien part tout seul au coffre-fort de la
   // Maison du lutteur (un objet de quête, lui, reste dans le Sac). `noms` : le nom de chaque objet.
   collectionObjets: {
+    // `sac` : les places du Sac. Elles ne comptent que les objets échangeables chez Ludo (REGLES.brocanteur.accepte) ;
+    // un de plus, et le plus ancien part au coffre-fort. Les souvenirs (autres catégories) n'ont pas de limite.
     sac: 10,
     noms: {
       'coco-corde': 'Corde à sauter de Coco', 'coco-casque': 'Casque de Coco', 'coco-ecouteurs': 'Écouteurs de Coco',
@@ -1153,25 +1155,48 @@ export const REGLES = {
     ] as { lieu: string; sommet: string; endroit: 'sommet' | 'replat' | 'derriere'; x: number; z: number }[],
   },
   // Le brocanteur (Corentin, 09/12/2026 ; règles : src/moteur/brocanteur.ts). Il change d'étal chaque semaine (un des
-  // `etals`, dans un lieu ouvert au joueur). Sac plein d'objets de collection : il les échange tous contre quatre
-  // objets de lutteur de niveau `niveau`, un par emplacement. Le coffre-fort ne bouge pas.
+  // `etals`, dans un lieu ouvert au joueur). L'échange (Corentin, QCM du 10/12/2026) : il ne prend que les objets
+  // rares des catégories `accepte` (Exploration, Combats), `parCategorie` de chaque, choisis par le joueur dans son
+  // Sac ; seuls ces objets partent, contre quatre objets de lutteur de niveau `niveau`, un par emplacement. Les
+  // autres catégories (Quêtes des personnages, Événements) forment la « collection souvenir » : rangées à part,
+  // hors des places du Sac, jamais échangées. Le coffre-fort ne bouge pas.
   brocanteur: {
     nom: 'Ludo, le brocanteur', perso: 'brocanteur', niveau: 3,
+    accepte: ['exploration', 'combats'] as string[], parCategorie: 4,
     etals: [
       { lieu: 'ile', x: 18, z: -9 }, { lieu: 'montagne', x: -4.5, z: 18 }, { lieu: 'competition', x: -15, z: -15 },
       { lieu: 'sociale', x: -7.5, z: -9 }, { lieu: 'sable', x: -1.5, z: -6 }, { lieu: 'lutteurs', x: -3, z: -6 },
     ],
+    // `{n}` : le nombre d'objets par catégorie (`parCategorie`) ; `{total}` : le nombre d'objets de l'échange ;
+    // `{manque}` : ce qu'il manque, par catégorie (« 1 d’Exploration et 3 de Combats ») ; `{ou}` : la phrase « où en
+    // trouver » de la catégorie la plus en retard ; `{a}` et `{max}` : les places prises du Sac, sur combien.
     textes: {
-      bonjour: 'Approche, Coach ! Moi, c’est Ludo, le frère de Coco. Lui, il perd ses affaires ; moi, je récupère celles des autres. Chaque semaine, je pose mon sac sur une île différente.',
-      manque: 'Reviens avec un Sac plein d’objets rares : il t’en manque {n}. Je te les échange contre quatre objets utilisables de niveau III.',
-      manqueUn: 'Ton Sac est presque plein : il te manque un seul objet rare. Après, on fait affaire : quatre objets de niveau III.',
-      pret: 'Oh, un Sac bien rempli ! Je prends tout, et je te donne quatre objets de niveau III : un maillot, un pour la tête, un outil et des chaussures. Marché conclu ?',
-      merci: 'Affaire conclue ! Ton Sac est vide : il ne te reste plus qu’à le remplir.',
-      // Son tuyau (Corentin, 10/12/2026 ; src/moteur/objets-rares.ts) : les catégories absentes du Sac, et où chercher.
-      // `{categories}` : leurs noms ; `{ou}` : la phrase « où en trouver » de la catégorie conseillée.
+      bonjour: 'Approche, Coach ! Moi, c’est Ludo, le frère de Coco. Lui, il perd ses affaires ; moi, je récupère celles des autres.',
+      regle: 'Je prends les objets rares d’Exploration et de Combats : {n} de chaque, c’est toi qui les choisis. En échange, quatre objets utilisables de niveau III.',
+      manque: 'Il te manque encore {manque}.',
+      pret: 'Tu as ce qu’il me faut, Coach ! Choisis {n} objets d’Exploration et {n} de Combats : je te donne quatre objets de niveau III, un maillot, un pour la tête, un outil et des chaussures.',
+      merci: 'Affaire conclue ! Tes autres objets rares sont restés dans ton Sac.',
+      choisir: 'Choisir mes {total} objets',
+      // Son tuyau (src/moteur/brocanteur.ts) : ce qu'il ne prend pas et pourquoi, puis où chercher ce qu'il manque.
       tuyau: 'Un tuyau, Ludo ?',
-      tuyauManque: 'Dans ton Sac, je ne vois rien pour : {categories}. Mon tuyau : {ou}',
-      tuyauVarie: 'Ton Sac a déjà un peu de tout, bien joué ! Mon tuyau pour le finir : {ou}',
+      tuyauRefus: 'Les souvenirs des personnages et des événements, je n’y touche pas : on te les a donnés à toi, garde-les dans ta vitrine.',
+      tuyauManque: 'Il te manque {manque}. Mon tuyau : {ou}',
+      tuyauPret: 'Tu as déjà de quoi faire affaire : choisis tes {total} objets !',
+      // L'écran de choix (src/page/ecrans/ludo-choix.ts).
+      choixTitre: 'L’échange de Ludo',
+      choixNote: 'Touche les objets que tu donnes à Ludo : {n} d’Exploration et {n} de Combats.',
+      choixPourMoi: 'Choisir pour moi', choixEchanger: 'Échanger', choixAnnuler: 'Plus tard',
+      choixAide: '« Choisir pour moi » prend d’abord tes doubles, puis tes objets les plus anciens.',
+      confirmeTitre: 'Marché conclu ?',
+      confirme: 'Tu donnes ces {total} objets à Ludo. Tu reçois quatre objets utilisables de niveau III : un maillot, un pour la tête, un outil et des chaussures.',
+      confirmeOui: 'Oui, échanger', confirmeNon: 'Changer mon choix',
+      refus: 'Ce choix ne va pas : il me faut {n} objets d’Exploration et {n} de Combats, pris dans ton Sac.',
+      // Le Sac (src/page/ecrans/sac-rares.ts).
+      sacEchange: 'À échanger chez Ludo', sacPret: 'Tu as de quoi faire affaire : va voir Ludo, le brocanteur !',
+      sacRegle: 'Ludo, le brocanteur, prend {n} objets d’Exploration et {n} de Combats, que tu choisis, contre quatre objets utilisables de niveau III.',
+      sacPlaces: 'Places du Sac : {a} / {max}. Quand elles sont toutes prises, le plus ancien objet part au coffre-fort de ta maison.',
+      souvenirs: 'Collection souvenir',
+      souvenirsNote: 'Les objets des personnages et des événements se gardent : Ludo ne les prend pas, et ils n’occupent aucune place du Sac. Ils ne servent pas en combat.',
     },
   },
   // Le Papa de Coco (Corentin, 09/12/2026 ; règles : src/moteur/papa-coco.ts). Toujours une caméra sur lui. Il vient

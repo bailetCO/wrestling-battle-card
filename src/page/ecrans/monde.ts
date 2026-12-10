@@ -31,7 +31,8 @@ import { joindreObjets, ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { trouverLutteur } from '../../moteur';
 import { semaineDe } from '../../moteur';
-import { tuyauBrocanteur } from '../../moteur';
+import { echangeablesDuSac, progressionEchange, texteLudo, tuyauBrocanteur } from '../../moteur';
+import { fenetreChoixLudo } from './ludo-choix';
 import { objetRareEvenement } from '../objets-rares';
 import { cachesACacher, echanger, estEtal, estObjetCache, etalDeLaSemaine, etalsACacher, idEtal, manqueAuSac, ramasserCache, texteBrocanteur } from '../../moteur';
 import { objetGagneObjet } from '../objets';
@@ -514,7 +515,7 @@ function agir(c: Choix, titre: string) {
         S.collection.objetsCollection = r.etat;
         sauver(S.collection); jouer('pop'); majAffichageMonde();
         const reste = manqueAuSac(r.etat);
-        return ouvrirPetite({ nom: 'Trouvé !', texte: `Tu ranges « ${nomObjetCollection(idCache)} » dans ton Sac.${r.versCoffre.length ? ` Ton Sac était plein : « ${r.versCoffre.map(nomObjetCollection).join(' », « ')} » part au coffre-fort de ta maison.` : ''} ${reste ? `Encore ${reste} pour un Sac plein : le brocanteur l’échange contre quatre objets de niveau III.` : 'Ton Sac est plein : va voir le brocanteur !'}`, choix: [], modale: true });
+        return ouvrirPetite({ nom: 'Trouvé !', texte: `Tu ranges « ${nomObjetCollection(idCache)} » dans ton Sac.${r.versCoffre.length ? ` Ton Sac était plein : « ${r.versCoffre.map(nomObjetCollection).join(' », « ')} » part au coffre-fort de ta maison.` : ''} ${reste ? `Pour l’échange de Ludo, le brocanteur : ${progressionEchange(r.etat)}.` : texteLudo('sacPret')}`, choix: [], modale: true });
       }
       const r = devantMoi ? ramasser(mamanDuJour(), S.collection.objetsCollection ?? nouveauxObjetsCollection(), devantMoi.id) : 'Il n’y a rien à ramasser ici.';
       if (typeof r === 'string') return ouvrirPetite({ nom: 'Mon sac à dos', texte: r, choix: [], modale: true });
@@ -523,16 +524,22 @@ function agir(c: Choix, titre: string) {
       const nom = nomObjetCollection(`coco-${r.maman.objet}`);
       return ouvrirPetite({ nom: 'Trouvé !', texte: `Tu ranges « ${nom} » dans ton Sac. Sa maman attend, près de la Maison de Corentin.${r.versCoffre.length ? ` Ton Sac était plein : « ${r.versCoffre.map(nomObjetCollection).join(' », « ')} » part au coffre-fort de ta maison.` : ''}`, choix: [], modale: true });
     }
-    // Le brocanteur : le Sac plein d'objets de collection contre quatre objets de niveau III (un par emplacement).
+    // Le brocanteur : le joueur choisit 4 objets d'Exploration et 4 de Combats (écran de choix, puis confirmation) ;
+    // seuls ces objets partent, contre quatre objets de niveau III (un par emplacement).
     case 'brocanteurEchanger': {
-      const r = echanger(sacCollection(), Math.random);
-      if (typeof r === 'string') return ouvrirPetite({ nom: REGLES.brocanteur.nom, texte: r, choix: [], modale: true });
-      S.collection.objetsCollection = r.etat;
-      for (const id of r.objets) gagnerObjet(S.collection, id);
-      sauver(S.collection);
-      return void recompenseSurPlace('paquet', { titre: REGLES.brocanteur.textes.merci, boosters: joindreObjets([], r.objets.map(objetGagneObjet)) });
+      const e = sacCollection();
+      if (manqueAuSac(e)) return ouvrirPetite({ nom: REGLES.brocanteur.nom, visage: visageDe(REGLES.brocanteur.perso), texte: texteBrocanteur(e), choix: [{ nom: REGLES.brocanteur.textes.tuyau, action: 'brocanteurTuyau' }], modale: true });
+      oterPetite();
+      return fenetreChoixLudo(e, (choix) => {
+        const r = echanger(sacCollection(), choix, Math.random);
+        if (typeof r === 'string') return ouvrirPetite({ nom: REGLES.brocanteur.nom, visage: visageDe(REGLES.brocanteur.perso), texte: r, choix: [], modale: true });
+        S.collection.objetsCollection = r.etat;
+        for (const id of r.objets) gagnerObjet(S.collection, id);
+        sauver(S.collection); majAffichageMonde();
+        void recompenseSurPlace('paquet', { titre: REGLES.brocanteur.textes.merci, boosters: joindreObjets([], r.objets.map(objetGagneObjet)) });
+      });
     }
-    // Le tuyau de Ludo : les catégories d'objets rares absentes du Sac, et où chercher.
+    // Le tuyau de Ludo : ce qu'il ne prend pas et pourquoi, puis où chercher la catégorie la plus en retard.
     case 'brocanteurTuyau': return ouvrirPetite({ nom: REGLES.brocanteur.nom, visage: visageDe(REGLES.brocanteur.perso), texte: tuyauBrocanteur(sacCollection()), choix: [], modale: true });
     case 'mamanRendre': {
       const r = rendre(mamanDuJour(), S.collection.objetsCollection ?? nouveauxObjetsCollection());
@@ -1448,7 +1455,7 @@ const aFaire = () => {
       ...(avisProposable(S.collection.commentateur, jour) || S.collection.commentateur?.avis === 'valide' ? REGLES.commentateur.persos : []),
       ...[rivalPresent(S.collection.rivalMonde), coureurPresent(S.collection.coureur), papaPresent(S.collection.papaCoco)].filter((x): x is string => !!x),
       ...(mamanDuJour().etat !== 'rendu' ? [REGLES.mamanCoco.perso] : []),
-      ...(manqueAuSac(sacCollection()) ? [] : [idEtal(etalDeLaSemaine(jourDe(), lieuOuvert()))])] }; // le brocanteur attend un Sac plein ; // la Maman de Coco attend son objet du jour // le Rival attend : un signe sur lui
+      ...(manqueAuSac(sacCollection()) ? [] : [idEtal(etalDeLaSemaine(jourDe(), lieuOuvert()))])] }; // le brocanteur attend de quoi échanger (4 objets d'Exploration et 4 de Combats) ; // la Maman de Coco attend son objet du jour // le Rival attend : un signe sur lui
 };
 
 // Le conseil de Darius dans le monde : ce qu'il dit, et le choix qui y mène quand une section s'ouvre d'ici.
@@ -1581,7 +1588,7 @@ function fenetreDe(b: Batiment) {
   }
   if (estEtal(b.id)) {
     const e = sacCollection();
-    return ouvrirPetite({ nom: b.nom, visage: visageDe(REGLES.brocanteur.perso), texte: texteBrocanteur(e), choix: manqueAuSac(e) ? [{ nom: REGLES.brocanteur.textes.tuyau, action: 'brocanteurTuyau' }] : choixDe(b) });
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(REGLES.brocanteur.perso), texte: texteBrocanteur(e), choix: manqueAuSac(e) ? [{ nom: REGLES.brocanteur.textes.tuyau, action: 'brocanteurTuyau' }] : [...choixDe(b), { nom: REGLES.brocanteur.textes.tuyau, action: 'brocanteurTuyau' }] });
   }
   if (estObjetCache(b.id)) return ouvrirPetite({ nom: b.nom, texte: 'Tiens, un petit trésor oublié… Personne ne le réclame : c’est un objet rare, pour ton Sac. Il y en a d’autres, et ils reviennent chaque lundi.', choix: choixDe(b) });
   if (CACHETTES.has(b.id)) return ouvrirPetite({ nom: b.nom, texte: 'Tiens, tiens… Ça traîne par terre. Sa maman doit chercher ça partout !', choix: choixDe(b) });
@@ -1711,8 +1718,8 @@ function rafraichirMonde() {
   const caches = aCacher();
   enCours?.cacher(caches);
   miniCaches = new Set(caches);
-  // La pastille du Sac : les objets rares qu'il porte, sur sa capacité.
-  const pastille = couche.querySelector<HTMLElement>('.monde-sac .md-pastille'), rares = sacCollection().sac.length;
+  // La pastille du Sac : les objets échangeables qu'il porte, sur ses places (les souvenirs sont à part).
+  const pastille = couche.querySelector<HTMLElement>('.monde-sac .md-pastille'), rares = echangeablesDuSac(sacCollection()).length;
   if (pastille) { pastille.hidden = !rares; pastille.textContent = `${rares}/${REGLES.collectionObjets.sac}`; }
   const o = couche.querySelector<HTMLElement>('.monde-objectif span');
   if (o) o.textContent = objectifMonde(etatJoueur()).court;
