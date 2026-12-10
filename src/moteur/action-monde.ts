@@ -11,7 +11,7 @@ import { REGLES } from './config';
 const A = REGLES.monde.action;
 
 /** La pose d'un pantin : voir REGLES.monde.action (haut, penche, angle de chaque pièce). */
-export interface PosePantin { haut: number; penche: number; pieces: Record<string, number> }
+export interface PosePantin { haut: number; penche: number; tourne?: number; pieces: Record<string, number> }
 /** Les deux lutteurs à un instant de l'action. `ecart` : la distance entre leurs pieds ; `recul` : celui du défenseur (en tailles). */
 export interface PoseAction { ecart: number; recul: number; attaquant: PosePantin; defenseur: PosePantin }
 /** Un personnage près duquel on peut agir : `modele` : il a un modèle 3D chargé. */
@@ -53,7 +53,7 @@ const entre = (a: number, b: number, k: number) => a + (b - a) * k;
 function melanger(a: PosePantin, b: PosePantin, k: number): PosePantin {
   const pieces: Record<string, number> = {};
   for (const nom of new Set([...Object.keys(a.pieces), ...Object.keys(b.pieces)])) pieces[nom] = entre(a.pieces[nom] ?? 0, b.pieces[nom] ?? 0, k);
-  return { haut: entre(a.haut, b.haut, k), penche: entre(a.penche, b.penche, k), pieces };
+  return { haut: entre(a.haut, b.haut, k), penche: entre(a.penche, b.penche, k), tourne: entre(a.tourne ?? 0, b.tourne ?? 0, k), pieces };
 }
 
 /**

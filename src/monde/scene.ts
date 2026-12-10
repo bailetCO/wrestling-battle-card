@@ -38,7 +38,7 @@ export interface EtatMonde { lieu: string; x: number; z: number; angle?: number 
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; regler: (r: ReglagesMonde) => void;
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; regler: (r: ReglagesMonde) => void;
   /** L'action de lutte du joueur (règles : src/moteur/action-monde.ts), puis le relevé des deux (src/moteur/releve.ts). `jouerAction` : la joue sur ce
    * personnage, commandes figées jusqu'à ce que le joueur soit relevé ; rend vrai quand le personnage est relevé lui aussi (faux : impossible). Avec `instant`
    * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `parle` : appelée une fois, quand le personnage commence à se relever (sa phrase). `dire` : la phrase du personnage, au-dessus de lui.
@@ -872,6 +872,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let perso: Personnage = nouveauPersonnage();
   const vise = new THREE.Vector3();
   let solVu = 0; // la hauteur du sol sous le joueur, suivie en douceur par la caméra
+  let zoomEssai: number | null = null; // essais : la distance de la caméra de suivi, forcée (photos de poses)
   let approcheCamera = 0; // de combien (0 à 1) la caméra de suivi s'est rapprochée du joueur pour le voir par-dessus une butte
   let leveeCamera = 0; // de combien la caméra de suivi est montée pour que son regard passe au-dessus du terrain
   // La caméra de suivi (règles : src/moteur/camera-suivi.ts). Le robot de test garde la vue de haut et le monde plat
@@ -1196,7 +1197,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       vise.set(rapprocher(vise.x, vu.x, dt), SOL + solVu, rapprocher(vise.z, vu.z - nord, dt));
     } else {
       // Derrière le joueur, jamais sous le relief.
-      const c = placeCameraSuivi(vu, lacet, tangage, zoom);
+      const c = placeCameraSuivi(vu, lacet, tangage, zoomEssai ?? zoom);
       const prevue = (x: number, z: number) => Math.max(SOL + solVu + c.y, SOL + marche(x, z) + S3.garde);
       // Ni son regard : si une butte la sépare du joueur, elle se rapproche, puis monte au-dessus (très vite), et revient en douceur.
       const tete = { x: vu.x, y: SOL + Math.max(solVu, marche(vu.x, vu.z)) + S3.regard.tete, z: vu.z };
@@ -1333,7 +1334,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
               }
             } else {
               corps.position.set(jx, SOL + solJoueur + pose.attaquant.haut * T, jz);
-              orienter(corps, a.angle, pose.attaquant.penche);
+              orienter(corps, a.angle + (pose.attaquant.tourne ?? 0), pose.attaquant.penche);
               if (pantinJoueur) poserPantin(pantinJoueur, pose.attaquant.pieces);
             }
           }
@@ -1440,7 +1441,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z, angle: perso.angle }),
     figer(oui: boolean) { fige = oui; if (oui) finir(); },
     // Essais : la caméra de suivi se place à cet angle autour du joueur (0 = dans son dos), à cette inclinaison, et y reste.
-    tourner(autour: number, incline: number = S3.tangage) { lacet = perso.angle + autour; tangage = incline; regard.actif = false; regard.retour = false; },
+    tourner(autour: number, incline: number = S3.tangage, pres: number | null = null) { lacet = perso.angle + autour; tangage = incline; zoomEssai = pres; regard.actif = false; regard.retour = false; },
     ouvrir,
     refermer,
     nommer(id: string, nom: string) { noms.set(id, nom); const t = etiquettes.find((x) => x.b.id === id); if (t) t.e.textContent = nom; },

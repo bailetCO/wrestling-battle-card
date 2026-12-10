@@ -1990,6 +1990,9 @@ export const REGLES = {
     action: {
       distance: 3.4,
       choisie: 'double-jambe',
+      // Ce que le bouton d'action propose près d'un personnage (Corentin, 10/12/2026) : les gestes d'ambiance, dans cet ordre.
+      // La double jambe reste réservée aux scènes de combat.
+      proposees: ['arrache-tete', 'hanche', 'bras-volee'] as string[],
       pieces: ['tete', 'brasGauche', 'brasDroit', 'jambeGauche', 'jambeDroite'],
       cadrage: { vers: 1, derriere: 0.25 },
       repliqueMs: 3500,
@@ -2073,7 +2076,55 @@ export const REGLES = {
               defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35 } } },
           ],
         },
-      } as Record<string, { nom: string; phases: { id: string; fin: number; attaquant: string; defenseur: string }[]; poses: { t: number; ecart: number | null; recul: number; attaquant: { haut: number; penche: number; pieces: Record<string, number> }; defenseur: { haut: number; penche: number; pieces: Record<string, number> } }[] }>,
+        // Les gestes d'ambiance (Corentin, 10/12/2026) : de petites actions face à un personnage, hors combat (ni points, ni
+        // vainqueur), réglées d'après deux vidéos modèles. `ambiance` : le personnage ne propose jamais de combat ensuite.
+        // `tourne` : l'attaquant pivote sur lui-même (radians ; π = dos à l'autre). Un `penche` au-delà d'un demi-tour est
+        // une roulade ou un passage par-dessus : 3π/2 = sur le dos, après un tour en avant.
+        // Arraché de tête : tête contre tête, il tire vers le bas en reculant, l'autre plie mains au sol, roule en avant,
+        // finit sur le dos ; l'attaquant se redresse, poing levé. Hanché : prise tête et bras, il pivote et entre la hanche,
+        // charge, l'autre passe par-dessus jambes en l'air, lui finit un genou au sol. Bras à la volée : garde mains hautes,
+        // un bras sous l'aisselle, il enroule, pivote, charge, puis même fin.
+        'arrache-tete': {
+          nom: 'Arraché de tête', ambiance: true,
+          phases: [{id: 'prise', fin: 0.4, attaquant: 'debout', defenseur: 'debout'}, {id: 'tire', fin: 0.95, attaquant: 'debout', defenseur: 'debout'}, {id: 'roulade', fin: 1.5, attaquant: 'debout', defenseur: 'dos'}, {id: 'fin', fin: 1.9, attaquant: 'debout', defenseur: 'dos'}],
+          poses: [
+            {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},
+            {t: 0.4, ecart: 0.55, recul: 0, attaquant: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}, defenseur: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}},
+            {t: 0.7, ecart: 0.984, recul: 0.184, attaquant: {haut: -0.04, penche: 0.55, pieces: {tete: -0.2, brasGauche: 1.3, brasDroit: 1.3, jambeGauche: 0.2, jambeDroite: 1.0}}, defenseur: {haut: 0.161, penche: 1.0, pieces: {tete: 0.2, brasGauche: 1.7, brasDroit: 1.7, jambeGauche: 1.25, jambeDroite: 0.85}}},
+            {t: 0.95, ecart: 1.122, recul: 0.172, attaquant: {haut: -0.02, penche: 0.35, pieces: {tete: 0.2, brasGauche: 0.9, brasDroit: 0.9, jambeGauche: 0.1, jambeDroite: 0.6}}, defenseur: {haut: 0.526, penche: 1.75, pieces: {tete: 0.5, brasGauche: 2.1, brasDroit: 2.1, jambeGauche: 1.75, jambeDroite: 1.6}}},
+            {t: 1.2, ecart: 0.524, recul: -0.526, attaquant: {haut: 0, penche: 0.15, pieces: {tete: 0.3, brasGauche: 0.5, brasDroit: 0.5, jambeGauche: 0.15, jambeDroite: 0.15}}, defenseur: {haut: 0.894, penche: 3.3, pieces: {tete: 0.6, brasGauche: 2.6, brasDroit: 2.6, jambeGauche: 0.7, jambeDroite: 0.4}}},
+            {t: 1.5, ecart: 0.17, recul: -1.03, attaquant: {haut: 0, penche: 0.05, pieces: {tete: 0.2, brasGauche: 0.3, brasDroit: 1.2}}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+            {t: 1.9, ecart: 0.17, recul: -1.03, attaquant: {haut: 0, penche: 0, pieces: {tete: -0.2, brasGauche: 0.4, brasDroit: 3.0}}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+          ],
+        },
+        'hanche': {
+          nom: 'Hanché', ambiance: true,
+          phases: [{id: 'prise', fin: 0.4, attaquant: 'debout', defenseur: 'debout'}, {id: 'entree', fin: 0.9, attaquant: 'debout', defenseur: 'debout'}, {id: 'projection', fin: 1.4, attaquant: 'genou-pied', defenseur: 'dos'}, {id: 'fin', fin: 1.8, attaquant: 'genou-pied', defenseur: 'dos'}],
+          poses: [
+            {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},
+            {t: 0.4, ecart: 0.55, recul: 0, attaquant: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}, defenseur: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}},
+            {t: 0.65, ecart: 0.34, recul: 0, attaquant: {haut: -0.05, penche: 0.3, pieces: {tete: -0.1, brasGauche: 2.2, brasDroit: 1.9, jambeGauche: 0.7, jambeDroite: 0.0}, tourne: 1.728}, defenseur: {haut: -0.02, penche: 0.5, pieces: {tete: 0.1, brasGauche: 1.7, brasDroit: 1.9, jambeGauche: 0.7, jambeDroite: 0.3}}},
+            {t: 0.9, ecart: 0.276, recul: 0.076, attaquant: {haut: -0.1, penche: 0.75, pieces: {tete: 0.2, brasGauche: 2.5, brasDroit: 2.3, jambeGauche: 1.2, jambeDroite: 0.3}, tourne: 3.142}, defenseur: {haut: 0.322, penche: 0.9, pieces: {tete: 0.3, brasGauche: 1.4, brasDroit: 2.2, jambeGauche: 0.5, jambeDroite: 0.7}}},
+            {t: 1.12, ecart: -0.215, recul: -0.435, attaquant: {haut: -0.16, penche: 1.05, pieces: {tete: 0.3, brasGauche: 2.2, brasDroit: 1.9, jambeGauche: 1.5, jambeDroite: 0.6}, tourne: 3.142}, defenseur: {haut: 1.186, penche: 2.9, pieces: {tete: 0.4, brasGauche: 2.4, brasDroit: 2.4, jambeGauche: 0.8, jambeDroite: 0.3}}},
+            {t: 1.4, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.4, pieces: {tete: 0.35, brasGauche: 1.3, brasDroit: 1.0, jambeGauche: 1.75, jambeDroite: -0.75}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+            {t: 1.8, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.3, pieces: {tete: 0.3, brasGauche: 0.9, brasDroit: 0.6, jambeGauche: 1.65, jambeDroite: -0.85}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+          ],
+        },
+        'bras-volee': {
+          nom: 'Bras à la volée', ambiance: true,
+          phases: [{id: 'prise', fin: 0.35, attaquant: 'debout', defenseur: 'debout'}, {id: 'entree', fin: 0.9, attaquant: 'debout', defenseur: 'debout'}, {id: 'projection', fin: 1.4, attaquant: 'genou-pied', defenseur: 'dos'}, {id: 'fin', fin: 1.8, attaquant: 'genou-pied', defenseur: 'dos'}],
+          poses: [
+            {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},
+            {t: 0.35, ecart: 0.75, recul: 0, attaquant: {haut: -0.02, penche: 0.2, pieces: {tete: -0.1, brasGauche: 2.3, brasDroit: 2.3, jambeGauche: 0.55, jambeDroite: -0.1}}, defenseur: {haut: -0.02, penche: 0.2, pieces: {brasGauche: 2.2, brasDroit: 2.2, jambeGauche: 0.5, jambeDroite: -0.05}}},
+            {t: 0.55, ecart: 0.45, recul: 0, attaquant: {haut: -0.08, penche: 0.4, pieces: {tete: -0.2, brasGauche: 1.2, brasDroit: 2.5, jambeGauche: 1.0, jambeDroite: 0.0}, tourne: 0.471}, defenseur: {haut: -0.02, penche: 0.3, pieces: {tete: 0.1, brasGauche: 2.3, brasDroit: 1.6, jambeGauche: 0.55, jambeDroite: 0.1}}},
+            {t: 0.72, ecart: 0.3, recul: -0.0, attaquant: {haut: -0.12, penche: 0.45, pieces: {tete: 0.0, brasGauche: 2.6, brasDroit: 2.6, jambeGauche: 1.0, jambeDroite: 0.1}, tourne: 1.885}, defenseur: {haut: 0.0, penche: 0.6, pieces: {tete: 0.3, brasGauche: 2.0, brasDroit: 1.2, jambeGauche: 0.75, jambeDroite: 0.45}}},
+            {t: 0.9, ecart: 0.276, recul: 0.076, attaquant: {haut: -0.1, penche: 0.75, pieces: {tete: 0.2, brasGauche: 2.5, brasDroit: 2.3, jambeGauche: 1.2, jambeDroite: 0.3}, tourne: 3.142}, defenseur: {haut: 0.322, penche: 0.9, pieces: {tete: 0.3, brasGauche: 1.4, brasDroit: 2.2, jambeGauche: 0.5, jambeDroite: 0.7}}},
+            {t: 1.12, ecart: -0.215, recul: -0.435, attaquant: {haut: -0.16, penche: 1.05, pieces: {tete: 0.3, brasGauche: 2.2, brasDroit: 1.9, jambeGauche: 1.5, jambeDroite: 0.6}, tourne: 3.142}, defenseur: {haut: 1.186, penche: 2.9, pieces: {tete: 0.4, brasGauche: 2.4, brasDroit: 2.4, jambeGauche: 0.8, jambeDroite: 0.3}}},
+            {t: 1.4, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.4, pieces: {tete: 0.35, brasGauche: 1.3, brasDroit: 1.0, jambeGauche: 1.75, jambeDroite: -0.75}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+            {t: 1.8, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.3, pieces: {tete: 0.3, brasGauche: 0.9, brasDroit: 0.6, jambeGauche: 1.65, jambeDroite: -0.85}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+          ],
+        },
+      } as Record<string, { nom: string; ambiance?: boolean; phases: { id: string; fin: number; attaquant: string; defenseur: string }[]; poses: { t: number; ecart: number | null; recul: number; attaquant: { haut: number; penche: number; tourne?: number; pieces: Record<string, number> }; defenseur: { haut: number; penche: number; tourne?: number; pieces: Record<string, number> } }[] }>,
     },
     // Se relever après une action de lutte (Corentin, 10/12/2026 ; règles : src/moteur/releve.ts ; les angles des poses :
     // src/monde/poses-releve.ts). UNE chaîne de poses, la même pour tous : `chaine`, du dos jusqu'à debout. Chaque
