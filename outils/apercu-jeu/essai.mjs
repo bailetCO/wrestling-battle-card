@@ -110,6 +110,7 @@ const passerCombat = async (ou) => {
   await b.tap();
   await p.waitForFunction(() => /Combat passé/.test(document.querySelector('.monde-carte')?.getAttribute('aria-label') ?? ''), null, { timeout: 8000 }).catch(() => note(`${ou} : le combat passé n'est pas annoncé`));
   await fermerCarte().catch(() => {}); await pause(600);
+  await passerTrophee(); // une première victoire sur un lutteur du monde : sa carte (ou ses fragments) est montrée
   return 'gagne';
 };
 // Fermer la petite fenêtre : sa croix, ou la petite croix « Refuser » quand elle propose un combat.
@@ -173,7 +174,16 @@ const alertes = () => p.evaluate(() => [...document.querySelectorAll('.monde-eti
 // Tous les éléments d'un lieu qui ont une petite fenêtre.
 // Le sachet d'une récompense remise par un personnage : on touche l'écran jusqu'à la fin de la révélation.
 // Une carte nouvelle est proposée à l'équipe ou au Club (essai SAC=1) : le robot répond « Plus tard » et continue.
-const passerCartes = async () => { for (let i = 0; i < 6; i++) { const b = await p.$('.monde-carte .mc-choix button[data-action$="PlusTard"][data-action^="c"]'); if (!b) break; await b.tap(); await pause(700); } };
+const passerTrophee = async () => {
+  const b = await p.$('.cn-victoire [data-cn-continuer]');
+  if (!b) return;
+  verifier(await p.evaluate(() => { const x = document.querySelector('.cn-victoire'), c = x.querySelector('.cn-porte .mini-carte')?.getBoundingClientRect(), k = x.querySelector('[data-cn-continuer]').getBoundingClientRect(); return !!c && c.left >= 0 && c.right <= innerWidth && c.top >= 0 && k.bottom <= innerHeight + 1 && c.bottom <= k.top; }), 'Carte gagnée : la fenêtre déborde de l’écran, ou la carte manque');
+  await controle('carte gagnée'); await photo('carte-gagnee-tapis');
+  await b.tap(); await pause(700);
+  verifier(!(await p.$('.cn-victoire')), 'Carte gagnée : « Continuer » ne ferme pas la fenêtre');
+  vus.trophees = (vus.trophees ?? 0) + 1;
+};
+const passerCartes = async () => { await passerTrophee(); for (let i = 0; i < 6; i++) { const b = await p.$('.monde-carte .mc-choix button[data-action$="PlusTard"][data-action^="c"]'); if (!b) break; await b.tap(); await pause(700); } };
 const ouvrirSachet = async (quoi, garder = false) => { // touche l'écran jusqu'à la fin de la révélation
   await p.waitForSelector('body > .revelation', { timeout: 8000 }).catch(() => note(`${quoi} : pas de sachet à ouvrir`));
   await photo(`mystere-${quoi}-sachet`);
@@ -206,12 +216,15 @@ const ecarterMystere = async (ou) => {
   }
 };
 
+const allerA = va;
 async function essayerLieu(lieu) {
   const loin = LOIN[lieu.id] ?? { x: 0, z: 1 };
   for (const o of lieu.objets.filter((x) => x.fenetre)) {
     const ou = `${lieu.id}/${o.id}`;
     if ((await p.evaluate(() => window.__caches?.() ?? [])).includes(o.id)) { console.log(`${ou} : caché en ce moment, sauté`); continue; }
     await passerCartes();
+    // Les personnages se promènent : on va là où est leur point d'interaction en ce moment, pas là où il était au départ.
+    const va = async (pt) => allerA(pt === o.porte ? (await p.evaluate((id) => window.__porte?.(id) ?? null, o.id)) ?? pt : pt);
     await va(o.porte); await pause(300);
     // La proposition « Nouvelle carte » peut arriver ici : « Plus tard », puis on revient devant l'élément.
     // (Plusieurs cartes peuvent être proposées l'une après l'autre : on répond « Plus tard » à chacune.)
@@ -232,7 +245,7 @@ async function essayerLieu(lieu) {
     verifier(!(await bulle()), `${ou} : la bulle est encore là en plus de la fenêtre`);
     { const h2 = await p.evaluate(() => document.querySelector('.monde-carte h2')?.textContent ?? ''); // lu tout de suite : pas d'attente de 30 s quand la fenêtre n'a pas de titre
       // les forains parlent à deux ; en bulle, le rôle (« Malik, … ») est séparé du nom
-      verifier(h2 === (o.id.startsWith('boutique-evenement') ? 'Marwan et Johnny' : o.nom) || o.nom.startsWith(`${h2}, `), `${ou} : mauvais nom (« ${h2} »)`); }
+      verifier(h2 === (o.id.startsWith('boutique-evenement') ? 'Marwan et Johnny' : o.nom) || o.nom.startsWith(`${h2}, `) || /^(club-lutteur-|avis-)/.test(o.id), `${ou} : mauvais nom (« ${h2} »)`); }
     await pause(300); await controle(ou); await photo(`${lieu.id}-${o.id}`);
     vus.fenetres++;
     // La croix l'écarte ; elle revient quand on s'éloigne puis revient.
@@ -368,6 +381,39 @@ async function essayerLieu(lieu) {
         verifier(apresP && avant && apresP.lieu === avant.lieu && Math.abs(apresP.x - avant.x) < 0.01 && Math.abs(apresP.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
         await va(loin); await va(o.porte); await pause(300);
         vus.choix++; vus.presentoir = (vus.presentoir ?? 0) + 1;
+        continue;
+      }
+      // La collection dans le monde ouvert (10/12/2026) : le Carnet des lutteurs, l'avis de recherche, les lutteurs du Club.
+      if (['avis', 'avisEquipe', 'clubEntrainer'].includes(action)) continue; // ils lancent un vrai combat (règles : tests/avis-recherche, tests/club-vivant)
+      if (['carnet', 'album', 'avisVoir', 'clubFiche'].includes(action)) {
+        const classe = action === 'carnet' ? '.cn-carnet' : action === 'album' ? '.al-album' : action === 'avisVoir' ? '.av-avis' : '.fi-fiche';
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(900);
+        const tientC = () => p.evaluate(() => { const b = document.querySelector('.monde-presentoir'); return !!b && b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= innerWidth; });
+        verifier(await p.$(classe) && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : la fenêtre ne s'ouvre pas sur le monde`);
+        verifier(await tientC(), `${ou} → ${boutons[i]} : la fenêtre déborde de l'écran`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-${action}`);
+        if (action === 'carnet') {
+          verifier((await p.$$('.cn-grille .cn-f')).length >= 4 && (await p.$$('.cn-cpt div')).length === 4, `${ou} → ${boutons[i]} : le Carnet n'a pas ses fiches et ses quatre compteurs`);
+          await p.tap('.cn-grille .cn-f'); await pause(600);
+          verifier(await p.$('.cn-fiche .cn-etapes') && await tientC(), `${ou} → ${boutons[i]} : la fiche d'un lutteur ne s'ouvre pas, ou déborde`);
+          await controle(`${ou} → ${boutons[i]} (fiche)`);
+          await p.tap('[data-cn-retour]'); await pause(500);
+          verifier(await p.$('.cn-grille'), `${ou} → ${boutons[i]} : « Retour au carnet » ne ramène pas au Carnet`);
+          await p.tap('[data-cn-album]'); await pause(600);
+          verifier(await p.$('.al-album .al-feuille') && await tientC(), `${ou} → ${boutons[i]} : l'Album ne s'ouvre pas, ou déborde`);
+          await controle(`${ou} → ${boutons[i]} (album)`); await photo(`${lieu.id}-${o.id}-album`);
+          await p.tap('.al-pages button:last-child'); await pause(500);
+          verifier(/page 2 sur/.test((await p.textContent('.al-feuille h2 small')) ?? ''), `${ou} → ${boutons[i]} : la flèche de l'Album ne tourne pas la page`);
+          vus.carnet = (vus.carnet ?? 0) + 1;
+        }
+        if (action === 'album') { verifier((await p.$$('.al-points i')).length === 7 && await p.$('.al-recomp'), `${ou} → ${boutons[i]} : l'Album n'a pas ses 7 pages et sa récompense`); vus.album = (vus.album ?? 0) + 1; }
+        if (action === 'avisVoir') { verifier(await p.$('.av-affiche h2'), `${ou} → ${boutons[i]} : l'affiche de l'avis de recherche manque`); vus.avis = (vus.avis ?? 0) + 1; }
+        await p.tap('.monde-presentoir [data-mp-fermer]'); await pause(500);
+        const apresC = await etat();
+        verifier(!(await p.$('.monde-presentoir')) && await p.evaluate(() => location.hash === '#monde'), `${ou} → ${boutons[i]} : la croix ne ramène pas au monde`);
+        verifier(apresC && avant && apresC.lieu === avant.lieu && Math.abs(apresC.x - avant.x) < 0.01 && Math.abs(apresC.z - avant.z) < 0.01, `${ou} → ${boutons[i]} : le joueur n'est plus au même endroit`);
+        await va(loin); await va(o.porte); await pause(300);
+        vus.choix++;
         continue;
       }
       if (action === 'quetes') { // les Quêtes du jour sur le monde (étape C) : le tableau d'affiches
@@ -1084,6 +1130,7 @@ if (process.env.PONT) {
   if (fin === 'gagne') {
     verifier(apres?.lieu === 'pont-montagne' && Math.abs(apres.z - avant.z) < 0.01, `Pont : pas revenu au même endroit après la victoire (${JSON.stringify(apres)})`);
     verifier(!(await noms()).some((n) => /Tengiz/.test(n)), 'Pont : Tengiz est encore là après sa défaite');
+    await passerCartes(); // la carte de Tengiz, gagnée sur le tapis : sa fenêtre, puis « Nouvelle carte » (« Plus tard »)
     verifier(!(await p.$('.monde-carte')), 'Pont : une fenêtre s\'ouvre encore là où était Tengiz');
   } else {
     verifier(apres?.lieu === 'pont-montagne' && apres.z > tengiz.porte.z + 3, `Pont : pas ramené au début du pont après la défaite (${JSON.stringify(apres)})`);
