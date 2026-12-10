@@ -41,12 +41,14 @@ export function ecartAngle(de: number, vers: number): number {
 
 // Fait avancer le personnage pendant `dt` secondes, selon le doigt (dx, dy) ; sans doigt, il s'arrête.
 // Il se tourne vers où il va, vite mais pas instantanément (rotationMax radians par seconde).
-export function avancer(p: Personnage, dx: number, dy: number, dt: number): Personnage {
+// `disque` : le garder sur le disque de l'île sans relief (rayonIle). Un lieu qui a son propre bord (la côte d'une
+// île en relief, les murs d'une salle) s'en charge lui-même : une île en relief est bien plus grande que ce disque.
+export function avancer(p: Personnage, dx: number, dy: number, dt: number, disque = true): Personnage {
   const R = REGLES.monde;
   const t = Math.min(Math.max(dt, 0), R.pasMax);
   const v = intention(dx, dy);
   if (!v.vitesse) return { ...p, vitesse: 0 };
-  const pos = resterSurIle({ x: p.x + v.dirX * v.vitesse * t, z: p.z + v.dirZ * v.vitesse * t });
+  const pas0 = { x: p.x + v.dirX * v.vitesse * t, z: p.z + v.dirZ * v.vitesse * t }, pos = disque ? resterSurIle(pas0) : pas0;
   const cible = Math.atan2(v.dirX, v.dirZ); // 0 = face au sud (vers la caméra), comme un modèle 3D posé par défaut
   const e = ecartAngle(p.angle, cible);
   const pas = R.rotationMax * t;
@@ -269,7 +271,7 @@ export function batimentProche(pos: Position, batiments: readonly Batiment[]): B
 
 // Avancer en tenant compte des maisons.
 export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Bord = null, decor: readonly { x: number; z: number; r: number }[] = []): Personnage {
-  const q = avancer(p, dx, dy, dt);
+  const q = avancer(p, dx, dy, dt, !limite); // le bord du lieu (côte, murs) est tenu par collisionner
   const pos = collisionner(q, batiments, limite, decor);
   return { ...q, x: pos.x, z: pos.z };
 }

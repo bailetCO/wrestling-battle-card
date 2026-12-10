@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EVENEMENT_NEMEA, EVENEMENT_NOEL, REGLES } from '../src/moteur/config';
-import { avancer, ecartAngle, intention, nouveauPersonnage, placeCamera, rapprocher, rapprocherZoom, resterSurIle, zoomVoulu, decalageVue, decorDuLieu, collisionner as heurter, avancerSurIle as marcher } from '../src/moteur/monde';
+import { avancer, ecartAngle, intention, nouveauPersonnage, placeCamera, rapprocher, rapprocherZoom, resterSurIle, zoomVoulu, decalageVue, decorDuLieu, collisionner as heurter, avancerSurIle as marcher, bordDe as bordDuLieu } from '../src/moteur/monde';
 
 const R = REGLES.monde;
 const proche = (a: number, b: number, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} ≠ ${b}`);
@@ -704,4 +704,12 @@ test('mini-carte : le joueur est au centre, un point proche est à l’échelle,
   assert.equal(pres.x, 75); assert.equal(pres.y, 50); assert.equal(pres.bord, false);
   const loin = pointMiniCarte(j, { x: 5, z: 97 }, 18, 100); // 100 m au sud : sur le bord, en bas
   assert.equal(loin.bord, true); assert.equal(Math.round(loin.x), 50); assert.equal(Math.round(loin.y), 100);
+});
+
+test('île en relief : on marche jusqu’au bout de l’île, bien au-delà du disque des îles sans relief', () => {
+  // L'Île principale va jusqu'à 66 m de son centre : le joueur doit pouvoir marcher du départ jusqu'au bunker.
+  const l = LIEUX.ile;
+  let p = { x: 50, z: 14, angle: 0, vitesse: 0 };
+  for (let i = 0; i < 30; i++) p = marcher(p, 100, 0, 1 / 30, [], bordDuLieu(l));
+  assert.ok(p.x > 55 && Math.hypot(p.x, p.z) > R.rayonIle, `arrêté à ${Math.hypot(p.x, p.z).toFixed(1)} m du centre`);
 });
