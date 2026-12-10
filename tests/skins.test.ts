@@ -23,7 +23,19 @@ test('skins : une seule carte de la personne suffit, n’importe laquelle', () =
   assert.deepEqual(ids(ctx('lutteur', ['noel-stickiflo'])), ['stickiflo'], 'StickiFlo : sa carte de Noël');
   assert.deepEqual(ids(ctx('lutteur', ['grand-champion-axel'])), ['axel']);
   assert.deepEqual(ids(ctx('lutteur', ['marque-nemea-marwan'])), ['marwan']);
-  assert.deepEqual(ids(ctx('lutteuse', ['noel-jo-prozis'])), ['jo'], 'une carte de Jo à plusieurs compte pour Jo');
+  assert.ok(!carteDeLaPersonne('noel-johnny', 'jo'), 'Johnny n’est pas Jo');
+});
+
+test('skins : carte à plusieurs personnes : le skin de celle que le nom désigne ; une carte d’équipe n’en donne pas', () => {
+  assert.deepEqual(ids(ctx('lutteuse', ['noel-jo-prozis'])), ['jo'], '« JO & PROZIS » : Jo seule (Améline est dessinée, pas nommée)');
+  assert.deepEqual(ids(ctx('lutteur', ['noel-cocoach-wbc'])), ['cocoach']);
+  assert.deepEqual(ids(ctx('lutteur', ['noel-stickiflo'])), ['stickiflo'], '« StickiFlo » : lui seul');
+  for (const avatar of ['lutteur', 'lutteuse'] as const) assert.deepEqual(ids(ctx(avatar, ['noel-jo-nemea'])), [], '« TEAM NEMEA » : une équipe, aucun skin');
+  assert.deepEqual(skinsDeLaCarte('noel-jo-nemea'), []);
+  // Une carte dont le nom désignerait deux personnes donnerait les deux skins.
+  const S2 = REGLES.skins.cartesAPlusieurs;
+  S2['carte-essai'] = ['tony', 'rifat'];
+  try { assert.deepEqual(ids(ctx('lutteur', ['carte-essai'])), ['tony', 'rifat']); } finally { delete S2['carte-essai']; }
   assert.ok(!carteDeLaPersonne('noel-johnny', 'jo'), 'Johnny n’est pas Jo');
 });
 
@@ -76,7 +88,7 @@ test('skins : la liste est cohérente (un identifiant unique, une vraie carte po
   const cartes = [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_GRAND_CHAMPION, ...CARTES_MARQUES, ...CARTES_BEACH].map((l) => l.id);
   const sansCarte = [...new Set(S.liste.filter((s) => !cartes.some((id) => carteDeLaPersonne(id, s.personne))).map((s) => s.personne))];
   assert.deepEqual(sansCarte, ['yalouz', 'yanis'], 'Yalouz et Yanis n’ont pas encore de carte : leur skin attend');
-  for (const [personne, enPlus] of Object.entries(S.cartesEnPlus)) for (const id of enPlus) assert.ok(cartes.includes(id), `${personne} : ${id}`);
+  for (const [id, personnes] of Object.entries(S.cartesAPlusieurs)) { assert.ok(cartes.includes(id), id); for (const p of personnes) assert.ok(S.liste.some((s) => s.personne === p), `${id} : ${p}`); }
 });
 
 test('skins : avec les modèles rangés dans le jeu aujourd’hui, et toutes les cartes', () => {

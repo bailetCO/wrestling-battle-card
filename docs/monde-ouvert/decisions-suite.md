@@ -221,6 +221,14 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   `LIEU=vestiaire` → « vestiaire/vestiaire-gardien → Mon équipe : la carte de la fiche est absente ou recouvre ses
   emplacements ». Non étudié ici (écran de la discussion principale) : à regarder par elle.
 
+## Skins : cartes à plusieurs personnes (Corentin, 10/12/2026)
+- Mots de Corentin : « Si une carte a une illustration avec deux personnes dessus, en priorité donner le skin dont le
+  nom fait référence à la personne ; si le nom fait référence aux deux, alors le joueur gagne les deux skins. »
+- Application : « JO & PROZIS » → Jo seule ; « Cocoach » (stand WBC) → Cocoach ; « StickiFlo » → StickiFlo.
+- « TEAM NEMEA » (Jo, Améline, Johnny, Marwan dessinés) : **aucun skin** (QCM), comme Team Warrior.
+- Remplace le point « à confirmer » plus haut. Codé : `REGLES.skins.cartesAPlusieurs`, `carteDeLaPersonne`, un test.
+
+
 
 ## Carte « USA » du hall : New York (Corentin, 10/12/2026, discussion à part, branche `claude/monde-ouvert-usa-map-3xvjmq`)
 - **Demande** : pas une île, une grande carte de la taille de tout l'archipel ; New York, un grand parc au centre de Manhattan, des immeubles autour ; tous les bâtiments utiles de l'archipel avec les mêmes interactions (la base commune des futures cartes) ; une tour de combat inspirée des championnats universitaires américains ; bords fermés par des barrières naturelles ou une autoroute barrée ; codes du monde ouvert, fidélité aux lieux réels.

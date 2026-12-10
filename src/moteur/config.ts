@@ -1423,7 +1423,9 @@ export const REGLES = {
   // n'est pas encore livré n'est pas proposé) ; `sexe` : le personnage du joueur qui peut le porter.
   // Un skin n'est proposé que si le joueur possède une carte de la personne, n'importe laquelle ; il est gratuit.
   // Toutes les personnes réelles, sponsors compris ; Team Warrior (une équipe) n'a pas de skin. Eric a deux skins.
-  // `cartesEnPlus` : les cartes à plusieurs personnes qui comptent aussi pour la personne (à confirmer).
+  // `cartesAPlusieurs` : les cartes dont l'illustration montre plusieurs personnes (Corentin, 10/12/2026) : le skin va
+  // à la personne que le NOM de la carte désigne ; si le nom désigne les deux, les deux skins ; si le nom désigne une
+  // équipe (« TEAM NEMEA », comme Team Warrior), aucun skin. Carte → les personnes que son nom désigne.
   // Le buste des bulles de dialogue ne change pas : il reste celui du lutteur ou de la lutteuse.
   skins: {
     liste: [
@@ -1459,7 +1461,7 @@ export const REGLES = {
     image: 'createurs/{personne}/classique/visage.webp',
     images: { stickiflo: 'createurs/stickiflo/noel/visage.webp', marwan: 'createurs/marwan/noel/visage.webp', johnny: 'createurs/johnny/noel/visage.webp' } as Record<string, string>,
     textes: { titre: 'Skins', aide: 'Tu possèdes la carte : le skin est à toi.', mettre: 'Mettre', porte: 'Porté', aucun: 'Mon personnage' },
-    cartesEnPlus: { jo: ['noel-jo-nemea', 'noel-jo-prozis'], cocoach: ['noel-cocoach-wbc'] } as Record<string, string[]>,
+    cartesAPlusieurs: { 'noel-jo-prozis': ['jo'], 'noel-cocoach-wbc': ['cocoach'], 'noel-jo-nemea': [] } as Record<string, string[]>,
   },
   // « Mon lutteur » dans le monde ouvert (Corentin, 10/12/2026 ; règles dans src/moteur/mon-lutteur.ts). Dans le monde,
   // le personnage du joueur n'a pas de rareté : c'est son NIVEAU qui fait sa puissance. Hors du monde (Carrière,
