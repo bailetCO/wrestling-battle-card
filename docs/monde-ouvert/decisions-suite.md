@@ -246,3 +246,10 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - Robot `ACTION=1` (10/12 au soir) : double jambe, relevé, départ direct du combat de Malik et journée finie marchent ;
   « le bouton reste affiché pendant l'animation » vu deux fois (la photo ne montre pas le bouton : robot à vérifier) ;
   « le joueur ne reste pas à un pas du gardien » (0,82 m) vu une fois sur deux.
+- **Premier modèle à 15 pièces reçu (essai, 10/12 au soir)** : `aldric-4000.glb`, page https://claude.ai/artifact/LQspaFKNpY9roLsRuqqdAQ
+  (transmis par la session de synchronisation à la demande de Corentin). Mesuré avec `mesurer-glb.mjs` : md5 conforme, 340 Ko,
+  4 040 triangles, les 15 nœuds du gabarit, ni squelette ni animation (comme prévu : le jeu anime les pièces). **Pliage essayé
+  hors du jeu** (photo `photos/aldric-4000-garde.png` : garde de lutte, genoux à 85°, coudes à 110°) : aucun vide aux coudes,
+  aux genoux ni aux épaules ; le short dépasse un peu derrière la hanche quand la cuisse monte. Sens des rotations sur X local :
+  cuisse vers l'avant = négatif, genou qui plie = positif, torse penché en avant = positif, coude qui plie = négatif.
+  Pas encore essayé : dans le jeu, sur téléphone, et à deux corps en contact.
