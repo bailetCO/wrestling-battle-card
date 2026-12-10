@@ -189,3 +189,42 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - Pas encore codé. À faire quand les modèles arrivent : le choix du skin (règle dans `src/moteur`, un test par règle),
   son écran, et la sauvegarde du skin porté. StickiFlo : seule référence, une carte de Noël à plusieurs personnes ; une
   photo de lui seul donnerait une meilleure fiche.
+
+## Skins : où on en est (discussion secondaire, 10/12/2026, après-midi)
+- Les 9 fiches 4 vues (`generations/monde-createurs/<nom>-sport.png`, branche `generations-chrome`) sont arrivées et
+  vérifiées à l'œil : tenue de la discipline, logo WBC seul, 4 vues nettes. Rien à refaire.
+- Demande 3D envoyée : page « Prompts 3D — Créateurs, suite » (https://claude.ai/artifact/AmeRUcG6iH4L9wgMf9iyyA), 9 fiches
+  au gabarit à 15 pièces articulées, annoncée sur le fil n° 244. Modèles attendus : `aldric.glb`, `ameline.glb`…
+- Eric Blackout : sa fiche 4 vues n'est pas encore générée (le lot n'avait pas été annoncé à la session locale ; c'est
+  fait, même message). Le lot 3D `3d-eric-blackout.json` est passé au gabarit à 15 pièces ; il part quand Corentin a
+  validé la fiche.
+- Code des skins : plan proposé à Corentin, en attente de son accord (rien de codé).
+
+## Skins : réponses de Corentin et premier code (discussion secondaire, 10/12/2026, QCM)
+- **Qui** : toutes les personnes réelles, sponsors compris (25 personnes ; Team Warrior toujours exclue), chacune dans
+  la tenue de son modèle actuel. Eric a deux skins : sa tenue officielle et la tenue Blackout.
+- **Quelle carte** : n'importe quelle carte de la personne suffit.
+- **Dialogues** : le buste reste celui du joueur ; le skin ne change que le personnage en 3D.
+- **Codé** (sans attendre les modèles, accord de Corentin) : règles `src/moteur/skins.ts`, liste `REGLES.skins`,
+  sauvegarde du skin porté (`skin`), 11 tests (`tests/skins.test.ts`) ; la rangée « Skins » du casier « Mes tenues » ;
+  le personnage 3D du joueur qui change tout de suite (`habiller`, src/monde/scene.ts) et qui est repris au retour.
+  Vu à l'écran avec Tony (robot `SKINS=1`, scène d'essai « skins »). **Pas encore** : le bouton sur la fiche de la
+  carte, la pastille irisée et l'hologramme sur la grande carte.
+- **À faire à l'arrivée des 9 modèles** : les alléger (`alleger-glb.mjs`), les ranger dans `src/monde/modeles/` ; le
+  test de `modeles-monde` qui refuse un fichier sans personnage devra accepter les modèles des skins ; le pantin à
+  15 pièces (`PIECES`, src/monde/modeles.ts).
+- **À confirmer** : les cartes à plusieurs de Jo (stands Nemea et Prozis) et de Cocoach (stand WBC) comptent pour leur
+  skin. **À savoir** : Yalouz et Yanis n'ont pas de carte dans le jeu, leur skin ne peut pas encore se débloquer ; le
+  skin Cocoach est aujourd'hui le même modèle que le personnage du joueur ; le modèle de Micka est livré mais pas rangé
+  dans le jeu (son skin attend).
+- **Défaut du robot déjà là avant les skins** (constaté le 10/12, deux passages, avec et sans ce travail) :
+  `LIEU=vestiaire` → « vestiaire/vestiaire-gardien → Mon équipe : la carte de la fiche est absente ou recouvre ses
+  emplacements ». Non étudié ici (écran de la discussion principale) : à regarder par elle.
+
+## Skins : cartes à plusieurs personnes (Corentin, 10/12/2026)
+- Mots de Corentin : « Si une carte a une illustration avec deux personnes dessus, en priorité donner le skin dont le
+  nom fait référence à la personne ; si le nom fait référence aux deux, alors le joueur gagne les deux skins. »
+- Application : « JO & PROZIS » → Jo seule ; « Cocoach » (stand WBC) → Cocoach ; « StickiFlo » → StickiFlo.
+- « TEAM NEMEA » (Jo, Améline, Johnny, Marwan dessinés) : **aucun skin** (QCM), comme Team Warrior.
+- Remplace le point « à confirmer » plus haut. Codé : `REGLES.skins.cartesAPlusieurs`, `carteDeLaPersonne`, un test.
+

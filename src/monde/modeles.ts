@@ -12,6 +12,8 @@ export { MODELE_JOUEUR };
 // Nom du modèle → de quoi lire son fichier (texte en base 64), seulement quand on le demande.
 const FICHIERS = import.meta.glob<string>('./modeles/*.glb', { query: '?inline', import: 'default' });
 const NOMS = Object.keys(FICHIERS).map((f) => f.slice('./modeles/'.length, -'.glb'.length));
+/** Les modèles rangés dans le jeu (un skin dont le fichier manque n'est pas proposé : src/moteur/skins.ts). */
+export const NOMS_MODELES: readonly string[] = NOMS;
 export const HAUTEUR_PERSONNAGE = hauteurModele(MODELE_JOUEUR);
 
 export const aUnModele = (id: string) => modeleDe(id, NOMS) !== null;
@@ -39,6 +41,11 @@ function octetsDe(nom: string): Promise<ArrayBuffer> {
 export function chargerModele(id: string): Promise<THREE.Group> {
   const nom = modeleDe(id, NOMS);
   if (!nom) return Promise.reject(new Error(`pas de modèle : ${id}`));
+  return chargerModeleNomme(nom);
+}
+/** Un modèle par son nom de fichier (le skin du joueur). Refusé s'il n'est pas rangé dans le jeu ou s'il est illisible. */
+export function chargerModeleNomme(nom: string): Promise<THREE.Group> {
+  if (!NOMS.includes(nom)) return Promise.reject(new Error(`pas de modèle : ${nom}`));
   return octetsDe(nom).then((octets) => new Promise<THREE.Group>((ok, raté) => new GLTFLoader().parse(octets.slice(0), '', (g) => {
     // L'outil 3D laisse parfois son soleil dans le fichier : on ne garde que le personnage.
     const lampes: THREE.Object3D[] = [];

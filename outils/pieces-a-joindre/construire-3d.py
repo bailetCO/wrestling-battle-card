@@ -89,7 +89,7 @@ def construire(lot, sortie):
         fiches.append({**f, 'pieces': pieces})
     t = html.escape(lot['titre'])
     page = (f'<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f'<title>{t}</title>\n<style>{STYLE}</style></head>\n<body><h1>{t}</h1><p>{html.escape(lot.get("intro", ""))}</p><div id="liste"></div>\n'
+            f'<title>{t}</title>\n<meta name="claude:search" content="Liste de fiches de prompts pour fabriquer des modèles 3D du jeu Wrestling Battle Card : un prompt, ses images à joindre et le fichier attendu par fiche. Page lue par une session qui génère les modèles.">\n<style>{STYLE}</style></head>\n<body><h1>{t}</h1><p>{html.escape(lot.get("intro", ""))}</p><div id="liste"></div>\n'
             f'<script>\nconst FICHES={json.dumps(fiches, ensure_ascii=False)};\n{SCRIPT}\n</script></body></html>\n')
     open(f'{sortie}/index.html', 'w', encoding='utf-8').write(page)
     return len(fiches)

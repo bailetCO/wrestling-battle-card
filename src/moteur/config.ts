@@ -1417,6 +1417,52 @@ export const REGLES = {
     noms: { aventure: 'Tenue d’aventure', sport: 'Tenue de sport', beach: 'Tenue Beach Wrestling' },
     conditions: { aventure: '', sport: 'Gagne un combat après le tutoriel.', beach: 'Bats un gardien du pont du Sable, ou gagne un combat sur l’Île du Sable.' },
   },
+  // Les skins du joueur (Corentin, 10/12/2026 ; règles dans src/moteur/skins.ts) : dans le monde, le joueur peut
+  // prendre l'apparence 3D d'une personne réelle du jeu. `liste` : dans l'ordre de l'écran ; `personne` : son code
+  // dans les cartes (`personneDe`) ; `modele` : le fichier src/monde/modeles/<modele>.glb (un skin dont le fichier
+  // n'est pas encore livré n'est pas proposé) ; `sexe` : le personnage du joueur qui peut le porter.
+  // Un skin n'est proposé que si le joueur possède une carte de la personne, n'importe laquelle ; il est gratuit.
+  // Toutes les personnes réelles, sponsors compris ; Team Warrior (une équipe) n'a pas de skin. Eric a deux skins.
+  // `cartesAPlusieurs` : les cartes dont l'illustration montre plusieurs personnes (Corentin, 10/12/2026) : le skin va
+  // à la personne que le NOM de la carte désigne ; si le nom désigne les deux, les deux skins ; si le nom désigne une
+  // équipe (« TEAM NEMEA », comme Team Warrior), aucun skin. Carte → les personnes que son nom désigne.
+  // Le buste des bulles de dialogue ne change pas : il reste celui du lutteur ou de la lutteuse.
+  skins: {
+    liste: [
+      { id: 'cocoach', personne: 'cocoach', modele: 'cocoach', sexe: 'lutteur', nom: 'Cocoach' },
+      { id: 'coachdavilutte', personne: 'coachdavilutte', modele: 'coachdavilutte', sexe: 'lutteur', nom: 'Coach David' },
+      { id: 'quentin', personne: 'quentin', modele: 'quentin', sexe: 'lutteur', nom: 'Quentin' },
+      { id: 'malik', personne: 'malik', modele: 'malik', sexe: 'lutteur', nom: 'Malik' },
+      { id: 'christophe', personne: 'christophe', modele: 'christophe', sexe: 'lutteur', nom: 'Christophe' },
+      { id: 'resul', personne: 'resul', modele: 'resul', sexe: 'lutteur', nom: 'Resul' },
+      { id: 'tengiz', personne: 'tengiz', modele: 'tengiz', sexe: 'lutteur', nom: 'Tengiz' },
+      { id: 'tony', personne: 'tony', modele: 'tony', sexe: 'lutteur', nom: 'Tony' },
+      { id: 'eric', personne: 'eric', modele: 'eric', sexe: 'lutteur', nom: 'Eric' },
+      { id: 'eric-blackout', personne: 'eric', modele: 'eric-blackout', sexe: 'lutteur', nom: 'Eric, tenue Blackout' },
+      { id: 'pedro', personne: 'pedro', modele: 'pedro', sexe: 'lutteur', nom: 'Pedro' },
+      { id: 'micka', personne: 'micka', modele: 'micka', sexe: 'lutteur', nom: 'Micka' },
+      { id: 'jo', personne: 'jo', modele: 'jo', sexe: 'lutteuse', nom: 'Jo' },
+      { id: 'ameline', personne: 'ameline', modele: 'ameline', sexe: 'lutteuse', nom: 'Améline' },
+      { id: 'manon', personne: 'manon', modele: 'manon', sexe: 'lutteuse', nom: 'Manon' },
+      { id: 'aldric', personne: 'aldric', modele: 'aldric', sexe: 'lutteur', nom: 'Aldric' },
+      { id: 'axel', personne: 'axel', modele: 'axel', sexe: 'lutteur', nom: 'Axel' },
+      { id: 'virgil', personne: 'virgil', modele: 'virgil', sexe: 'lutteur', nom: 'Virgil' },
+      { id: 'rifat', personne: 'rifat', modele: 'rifat', sexe: 'lutteur', nom: 'Rifat' },
+      { id: 'sofiane', personne: 'sofiane', modele: 'sofiane', sexe: 'lutteur', nom: 'Sofiane' },
+      { id: 'stephan', personne: 'stephan', modele: 'stephan', sexe: 'lutteur', nom: 'Stephan' },
+      { id: 'stickiflo', personne: 'stickiflo', modele: 'stickiflo', sexe: 'lutteur', nom: 'StickiFlo' },
+      { id: 'marwan', personne: 'marwan', modele: 'marwan', sexe: 'lutteur', nom: 'Marwan' },
+      { id: 'johnny', personne: 'johnny', modele: 'johnny', sexe: 'lutteur', nom: 'Johnny' },
+      { id: 'yalouz', personne: 'yalouz', modele: 'yalouz', sexe: 'lutteur', nom: 'Yalouz' },
+      { id: 'yanis', personne: 'yanis', modele: 'yanis', sexe: 'lutteur', nom: 'Yanis' },
+    ] as { id: string; personne: string; modele: string; sexe: 'lutteur' | 'lutteuse'; nom: string }[],
+    sansSkin: ['teamwarrior'],
+    // L'image du skin à l'écran (dossier public) : le visage de la carte Classique de la personne, sauf exception.
+    image: 'createurs/{personne}/classique/visage.webp',
+    images: { stickiflo: 'createurs/stickiflo/noel/visage.webp', marwan: 'createurs/marwan/noel/visage.webp', johnny: 'createurs/johnny/noel/visage.webp' } as Record<string, string>,
+    textes: { titre: 'Skins', aide: 'Tu possèdes la carte : le skin est à toi.', mettre: 'Mettre', porte: 'Porté', aucun: 'Mon personnage' },
+    cartesAPlusieurs: { 'noel-jo-prozis': ['jo'], 'noel-cocoach-wbc': ['cocoach'], 'noel-jo-nemea': [] } as Record<string, string[]>,
+  },
   // « Mon lutteur » dans le monde ouvert (Corentin, 10/12/2026 ; règles dans src/moteur/mon-lutteur.ts). Dans le monde,
   // le personnage du joueur n'a pas de rareté : c'est son NIVEAU qui fait sa puissance. Hors du monde (Carrière,
   // combats classés, collection, serveur), rien ne change : la carte Personnage garde `REGLES.personnage`.

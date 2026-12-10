@@ -16,6 +16,7 @@ export * from './ile-lutteurs';
 export * from './arbitre';
 export * from './commentateur';
 export * from './tenues';
+export * from './skins';
 export * from './pnj';
 export * from './rival';
 export * from './coureur';

@@ -4703,6 +4703,14 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .mc-tenues .mc-avatars button:disabled img { filter: grayscale(1) brightness(.6); }
 .monde-carte.mc-tenues .mc-choix.mc-avatars { grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .monde-carte.mc-tenues .mc-choix.mc-avatars button { font-size: 14px; padding: 8px 4px 10px; }
+/* Les skins du joueur, sous les tenues : une rangée qui défile de côté (une personne par carte possédée). */
+.mc-tenues .mc-skins-titre { margin: 14px 0 0; font-size: 17px; color: #ffcf3f; text-transform: uppercase; letter-spacing: .04em; }
+.mc-tenues .mc-skins-aide { margin: 2px 0 8px; font-size: 13px; opacity: .85; }
+.mc-tenues .mc-skins { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.mc-tenues .mc-skins button { flex: 0 0 96px; min-height: 44px; display: grid; justify-items: center; gap: 4px; padding: 8px 4px 10px; background: #17407f; color: #fff; border: 2px solid #e8b64c; border-radius: 12px; font-size: 14px; font-weight: 700; scroll-snap-align: start; }
+.mc-tenues .mc-skins button img { width: 72px; height: 72px; object-fit: cover; border-radius: 50%; background: #0b2350; }
+.mc-tenues .mc-skins button small { display: block; font-size: 12px; opacity: .85; font-weight: 500; }
+.mc-tenues .mc-skins button.on { outline: 3px solid #ffcf3f; }
 
 /* ---------- Monde : fenêtres d'interaction au thème de l'élément (Corentin, 09/12/2026) ----------
    Objets : leur matière (bois, lettre par avion, ticket de bateau, coffre, casier). Bâtiments : une enseigne à leur couleur. */

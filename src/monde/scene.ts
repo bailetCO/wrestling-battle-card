@@ -8,7 +8,7 @@
 // Dans le jeu, ce fichier est construit à part (monde.js) : un joueur qui n'ouvre pas le monde ne le télécharge pas.
 
 import * as THREE from 'three';
-import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, pantinDe, poserPantin, type Pantin } from './modeles';
+import { aUnModele, chargerModele, chargerModeleNomme, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
 import { avanceesAction, cadrageAction, cibleAction, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
 import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, placeDebout, planReleve, positionsA, type EtapeReleve, type PlanReleve, type PoseReleve } from '../moteur/releve';
@@ -44,12 +44,14 @@ export interface MondeLance { arreter: () => void; placer: (x: number, z: number
    * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `parle` : appelée une fois, quand le personnage commence à se relever (sa phrase). `dire` : la phrase du personnage, au-dessus de lui.
    * `faireSemblant` : le personnage prend sa garde pour rire, face au joueur (règles : src/moteur/suite-action.ts ; `instant` : posée à cet instant, pour les photos). */
   jouerAction: (action: string, pnj: string, instant?: number, parle?: () => void) => Promise<boolean>; lacherAction: () => void; etatAction: () => EtatAction; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string, instant?: number) => boolean;
+  /** Le skin du joueur (règles : src/moteur/skins.ts). `habiller` : le joueur prend ce modèle 3D (son nom de fichier) ; `modelesRanges` : les modèles rangés dans le jeu. */
+  habiller: (modele: string) => void; modelesRanges: () => readonly string[];
   /** L'hologramme de JARVIS (src/page/ecrans/holo-jarvis.ts) : la scène le tient à côté de l'élément `pres` (sinon du joueur) ; null : elle l'oublie. */
   holo: (e: HTMLElement | null, pres?: string | null) => void }
 /** Où en est l'action de lutte : le personnage visé (bouton affiché), l'action en cours et son moment, le nombre d'actions finies, le modèle du joueur chargé. */
 export interface EtatAction { cible: string | null; enCours: string | null; phase: string | null; jouees: number; modeleJoueur: boolean; replique: string | null; semblant: string | null;
   /** Les modèles 3D : `lus`, les fichiers déjà lus depuis le début ; `poses`, les personnages et objets du lieu dessinés avec leur modèle ; `marche`, ceux qui balancent bras et jambes. */
-  modeles: { lus: string[]; poses: string[]; marche: string[] };
+  modeles: { lus: string[]; poses: string[]; marche: string[]; joueur: string | null };
   /** Le relevé : le temps en cours de chacun (null : pas commencé ou fini), `main` : le joueur a la main, `debout` : chacun est debout, droit, à sa place. */
   releve: { attaquant: string | null; defenseur: string | null }; main: boolean; debout: { joueur: boolean; pnj: boolean } }
 export interface OptionsMonde {
@@ -60,6 +62,8 @@ export interface OptionsMonde {
   depart?: EtatMonde | null; // reprendre là où le joueur était
   surLieu?: (nom: string, id: string) => void; // le lieu a changé
   reglages?: ReglagesMonde; // la caméra (haut, dos) et la forme du monde (plat… planète) choisies par le joueur
+  // Le modèle 3D du joueur au départ (son skin), choisi parmi les modèles rangés dans le jeu ; rien : son modèle habituel.
+  modeleJoueur?: (ranges: readonly string[]) => string;
   caches?: string[]; // les éléments à ne pas montrer dès le départ (un fantôme battu ne réapparaît pas au retour dans le jeu)
 }
 
@@ -797,16 +801,30 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   corps.rotation.order = 'YXZ'; // il se tourne, puis se penche (action de lutte)
   scene.add(corps);
   // Le modèle 3D du joueur (Corentin, 10/12/2026 : celui de Cocoach). S'il ne charge pas, la capsule reste.
+  // Avec un skin (src/moteur/skins.ts), c'est le modèle de la personne ; `habiller` le change sans quitter le monde.
   let modeleJoueur: THREE.Object3D | null = null, pantinJoueur: Pantin | null = null, yModele = 0, pasJoueur = 0;
-  chargerModele(MODELE_JOUEUR).then((g) => {
+  let nomModeleJoueur: string | null = null, modeleVoulu = '';
+  const poserModeleJoueur = (g: THREE.Group, nom: string) => {
     const boite = new THREE.Box3().setFromObject(g);
     g.scale.setScalar(HAUTEUR_PERSONNAGE / (boite.max.y - boite.min.y) / E);
     yModele = -boite.min.y * g.scale.y; g.position.y = yModele;
     g.traverse((o) => { o.castShadow = true; });
-    pantinJoueur = pantinDe(g); modeleJoueur = g;
+    if (modeleJoueur) corps.remove(modeleJoueur);
+    pantinJoueur = pantinDe(g); modeleJoueur = g; nomModeleJoueur = nom;
     capsule.visible = false; nez.visible = false;
     corps.add(g);
-  }).catch(() => { /* le dessin provisoire reste */ });
+  };
+  const modeleHabituel = REGLES.monde.modeles.joueur;
+  /** Le joueur prend ce modèle. S'il ne charge pas : son modèle habituel ; sinon le dessin en place reste. */
+  const habiller = (nom: string) => {
+    if (nom === modeleVoulu) return;
+    modeleVoulu = nom;
+    chargerModeleNomme(nom)
+      .then((g) => ({ g, pose: nom }), () => chargerModele(MODELE_JOUEUR).then((g) => ({ g, pose: modeleHabituel })))
+      .then((r) => { if (modeleVoulu === nom) poserModeleJoueur(r.g, r.pose); }) // un autre skin a été choisi entre-temps : on laisse
+      .catch(() => { /* le dessin provisoire reste */ });
+  };
+  habiller(options.modeleJoueur?.(NOMS_MODELES) ?? modeleHabituel);
   // L'action de lutte en cours (règles : src/moteur/action-monde.ts). `ecart`, `angle` : la distance et la direction
   // du joueur vers le personnage au départ ; `instant` : posée à cet instant (essais), sinon elle suit l'horloge.
   // `x`, `z` : la place du joueur au départ. Le relevé (`releve`, posé à la fin de l'action) : le plan des deux, la
@@ -1401,6 +1419,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   return {
     placer,
+    habiller, modelesRanges: () => NOMS_MODELES,
     etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z, angle: perso.angle }),
     figer(oui: boolean) { fige = oui; if (oui) finir(); },
     ouvrir,
@@ -1438,7 +1457,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const a = actionJouee, quand = a ? a.instant ?? (performance.now() - a.debut) / 1000 : 0, r = a?.releve;
       const temps = (e: EtapeReleve[]) => (r && e.length ? instantReleve(e, quand - r.debut, r.attaquant.depart, POSES_RELEVE).etape : null);
       return { cible: viseeAction, enCours: a?.action ?? null, phase: a ? phaseAction(a.action, quand) : null, jouees: actionsJouees, modeleJoueur: !!modeleJoueur, replique: repliqueDe ? replique.textContent : null, semblant: semblantDe?.tete.id ?? null,
-        modeles: { lus: modelesLus(), poses: [...tetes.filter((t) => t.corps && t.pantin).map((t) => t.id), ...modelesObjets.keys()], marche: tetes.filter((t) => t.balance).map((t) => t.id) },
+        modeles: { lus: modelesLus(), poses: [...tetes.filter((t) => t.corps && t.pantin).map((t) => t.id), ...modelesObjets.keys()], marche: tetes.filter((t) => t.balance).map((t) => t.id), joueur: nomModeleJoueur },
         releve: { attaquant: r && !a?.libre ? temps(r.plan.attaquant) : null, defenseur: r ? temps(r.plan.defenseur) : null }, main: !tenu() && !fige, debout: { joueur: droit(corps, pantinJoueur) && Math.hypot(corps.position.x - (r && !a?.libre ? r.place : perso).x, corps.position.z - (r && !a?.libre ? r.place : perso).z) < 0.01, pnj: !dernierPnj || (droit(dernierPnj.corps, dernierPnj.pantin) && Math.hypot((dernierPnj.corps?.position.x ?? 0) - dernierPnj.x, (dernierPnj.corps?.position.z ?? 0) - dernierPnj.z) < 0.01) } };
     },
     dire(pnj: string, texte: string, ms: number) {

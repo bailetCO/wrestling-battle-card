@@ -95,6 +95,9 @@ export const SCENES: Scene[] = [
     regler: (c) => { ouvrir(c, 'pont-competition'); delete c.arbitre; } },
   { id: 'tenues', nom: 'Vestiaire · Mes tenues', detail: 'Tenue de sport gagnée (à annoncer), tenue Beach encore fermée.', lieu: 'vestiaire', objet: 'vestiaire-tenues',
     regler: (c) => { c.tenues = { debloquees: ['aventure', 'sport'], portee: 'aventure', aAnnoncer: [] }; } },
+  { id: 'skins', nom: 'Vestiaire · Mes tenues, avec des skins', detail: 'Cartes de Tony, Eric, StickiFlo et Jo : Tony et Eric proposés (modèle rangé, lutteur) ; StickiFlo attend son modèle, Jo est pour la lutteuse.', lieu: 'vestiaire', objet: 'vestiaire-tenues',
+    regler: (c) => { c.avatar = 'lutteur'; c.toutDebloque = false; delete c.skin; for (const id of ['classique-tony', 'beach-eric-rare', 'noel-stickiflo', 'classique-jo']) c.exemplaires[id] = Math.max(1, c.exemplaires[id] ?? 0);
+      for (const id of Object.keys(c.exemplaires)) if (/^(classique|noel|beach|grand-champion|marque-nemea)-/.test(id) && !['classique-tony', 'beach-eric-rare', 'noel-stickiflo', 'classique-jo'].includes(id)) delete c.exemplaires[id]; } },
   { id: 'commentateur', nom: 'Devant le commentateur · première fois', detail: 'Il se présente et donne l’astuce du jour.', lieu: 'competition', objet: 'competition-commentateur',
     regler: (c) => { ouvrir(c, 'pont-competition'); delete c.commentateur; } },
   { id: 'commentateur-avis', nom: 'Devant le commentateur · l’avis', detail: 'Déjà rencontré hier : il demande ton avis (étoiles et message).', lieu: 'competition', objet: 'competition-commentateur',

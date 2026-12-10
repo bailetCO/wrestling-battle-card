@@ -195,3 +195,7 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   Sorties : `generations/monde-createurs/<nom>-sport.png`. Team Warrior (une équipe) n'a pas de modèle.
   Ensuite seulement : lot 3D `3d-createurs-3.json` (9 fiches, sorties `<nom>.glb`), à publier en
   « Prompts 3D — Créateurs, suite » avec `construire-3d.py` quand les fiches 4 vues sont sur `generations-chrome`.
+  **Envoyé le 10/12/2026** (discussion secondaire) : les 9 fiches sont arrivées et vérifiées ; page
+  « Prompts 3D — Créateurs, suite » https://claude.ai/artifact/AmeRUcG6iH4L9wgMf9iyyA, **au gabarit à 15 pièces
+  articulées** (écrit dans chaque fiche, comme `3d-eric-blackout.json`), annoncée sur le fil n° 244. Le lot d'images
+  `monde-eric-blackout.json` a été annoncé dans le même message (il ne l'avait jamais été).
