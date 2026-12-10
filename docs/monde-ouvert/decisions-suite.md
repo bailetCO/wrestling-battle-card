@@ -993,3 +993,30 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Collection de cartes dans le monde ouvert : 5 idées en maquettes (https://claude.ai/artifact/XByRrXK9Cbdgyyq6Me8KD9) : Carnet des
   lutteurs (croisé, affronté, battu, carte), la carte se gagne sur le tapis, le club prend vie, l'Album de l'archipel, les avis de
   recherche. Corentin : « je valide toutes les idées et j'en apporte d'autres dans mon prochain message ». Rien n'est codé : attendre son message.
+
+## Objets rares par activité (Corentin, 10/12/2026)
+Demande de Corentin : « Le joueur doit pouvoir collectionner des objets rares permettant d'être échangés avec le brocanteur
+(chaque objet rare a sa catégorie à laquelle il est rattaché, c'est sa quête ou tâche). » Choix dans le QCM : par activité,
+catégories Exploration, Combats, Quêtes des personnages, Événements ; le Sac les range et dit où en trouver.
+- **La catégorie se lit sur le nom de code de l'objet** (`cache-…`, `combat-…`, `coco-…`, `evenement-…`), pas dans la
+  sauvegarde. Pourquoi : une vieille sauvegarde n'a rien à convertir, et on ne peut pas se tromper de catégorie en donnant un objet.
+  Un objet de la liste des cachettes est toujours rangé dans Exploration, quel que soit son nom : une cachette ajoutée en
+  montagne par un autre chantier n'a besoin d'aucun réglage. Un objet inconnu (version plus récente) va aussi dans Exploration.
+- **Deux catégories n'avaient aucune source : Combats et Événements.** Sources ajoutées, les plus simples possibles :
+  - Combats : la première victoire du jour contre un lutteur du monde (gardien de pont, Malik, Enzo Varga, Île des Lutteurs),
+    3 par semaine au plus. Trois objets : Sablier de combat, Jeton de face-à-face, Petite coupe de vainqueur.
+  - Événements : le duel de Toto joué (1 par semaine, gagné ou perdu : c'est d'avoir aidé Toto qui compte), le Coureur battu
+    sur toutes ses îles (1 par événement), le bunker de Coco (une fois). Trois objets : Plan griffonné de Toto, Dossard du
+    Coureur, Cadenas du bunker. Aucune limite à régler : ces événements ne se terminent qu'une fois.
+  - Le Défi du jour n'a pas été retenu : il n'est pas (encore) un combat du monde ouvert.
+- **Économie.** Avant : 10 cachettes + 7 souvenirs = 17 objets rares par semaine au plus, soit 1,7 échange (≈ 7 objets de
+  niveau III). Après : + 3 (combats) + 1 (Toto) = 21 par semaine au plus, soit 2,1 échanges (≈ 8 objets de niveau III),
+  pour un joueur qui fait tout, tous les jours. Hausse voulue petite ; les deux chiffres sont dans `REGLES.collectionObjets.gains.combats`.
+- **Ludo : un bouton « Un tuyau, Ludo ? »** plutôt qu'une phrase de plus dans son dialogue, déjà long sur un téléphone.
+  Son dialogue ne change pas d'un mot.
+- **Pas de bonus pour un Sac varié** : c'est une nouvelle règle, à choisir par Corentin (proposition dans le rapport de l'agent).
+  L'échange reste : dix objets rares, quels qu'ils soient.
+- **Images** : pictogrammes de catégorie dessinés en code (boussole, tapis, bulle, étoile) ; les six nouveaux objets
+  empruntent des icônes existantes (sablier, VS, coupe, carte, éclair, cadenas) en attendant leurs illustrations.
+- Fichiers : `src/moteur/objets-rares.ts` (règles), `src/page/objets-rares.ts` (don au joueur), `src/page/ecrans/sac-rares.ts`
+  (le Sac), `tests/objets-rares.test.ts` (13 tests).

@@ -24,6 +24,7 @@ export * from './papa-coco';
 export * from './toto';
 export * from './camera-suivi';
 export * from './brocanteur';
+export * from './objets-rares';
 export * from './corentin';
 export * from './voyage';
 export * from './position';

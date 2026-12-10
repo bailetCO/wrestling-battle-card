@@ -4,6 +4,7 @@
 import { S } from './commun';
 import { nbExemplaires, sauver } from '../collection';
 import { gagnerObjet, nomObjet } from '../objets';
+import { objetRareCombat, objetRareEvenement } from '../objets-rares';
 import { finRival } from '../../moteur/rival';
 import { finCoureur } from '../../moteur/coureur';
 import { finToto } from '../../moteur/toto';
@@ -28,11 +29,13 @@ export function passerCombatGagne(combat: CombatMonde, ref: { gardien: string | 
     const r = finCoureur(c.coureur, true);
     c.coureur = r.etat; c.dollars += r.pieces;
     texte = `${REGLES.coureur.nom} est battu : +${r.pieces} pièces.`;
+    if (r.quete) texte += objetRareEvenement(c, 'coureur');
   } else if (combat === 'toto') {
     const r = finToto(c.toto, true);
     c.toto = r.etat;
     if (r.objet) gagnerObjet(c, r.objet);
     texte = `${REGLES.toto.nom} : « ${r.texte} »${r.objet ? ` Objet gagné : ${nomObjet(r.objet)}, l’édition spéciale de Coco !` : ''}`;
+    if (r.texte) texte += objetRareEvenement(c, 'toto');
   } else if (combat === 'rivalMonde') {
     const r = finRival(c.rivalMonde, true, Math.random);
     c.rivalMonde = r.etat; c.dollars += r.pieces;
@@ -54,6 +57,8 @@ export function passerCombatGagne(combat: CombatMonde, ref: { gardien: string | 
     c.malik = r.etat; c.dollars += r.pieces;
     texte = `Victoire contre Malik : +${r.pieces} pièces !`;
   }
+  // Objet rare de la catégorie Combats (les duels de Toto et du Coureur sont des Événements : voir plus haut).
+  if (texte && combat !== 'coureur' && combat !== 'toto') texte += objetRareCombat(c, jourDe(), Math.random);
   if (texte) sauver(c);
   return texte;
 }

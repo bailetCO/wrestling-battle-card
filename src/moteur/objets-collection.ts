@@ -7,7 +7,8 @@ import { REGLES } from './config';
 const R = REGLES.collectionObjets;
 /** `sac` : les objets portés, du plus ancien au plus récent ; `coffre` : combien de chaque objet au coffre-fort. */
 /** `trouves` : les petits objets cachés déjà ramassés pendant la semaine `semaine` (son lundi) ; ils reviennent le lundi suivant. */
-export interface EtatObjetsCollection { sac: string[]; coffre: Record<string, number>; trouves?: string[]; semaine?: string }
+/** `combats` : les objets rares gagnés en combat (src/moteur/objets-rares.ts) : la semaine (son lundi) et combien, le dernier jour et combien ce jour-là. */
+export interface EtatObjetsCollection { sac: string[]; coffre: Record<string, number>; trouves?: string[]; semaine?: string; combats?: { semaine: string; n: number; jour: string; duJour: number } }
 
 export const nouveauxObjetsCollection = (): EtatObjetsCollection => ({ sac: [], coffre: {} });
 export const estObjetQuete = (id: string): boolean => id.startsWith('perdu:');
@@ -22,6 +23,8 @@ export function lireObjetsCollection(x: unknown): EtatObjetsCollection {
     for (const [k, v] of Object.entries(o.coffre as Record<string, unknown>)) if (typeof v === 'number' && Number.isFinite(v) && v >= 1) e.coffre[k] = Math.floor(v);
   }
   if (Array.isArray(o.trouves)) { const t = [...new Set(o.trouves.filter((v): v is string => typeof v === 'string' && R.caches.some((c) => c.id === v)))]; if (t.length) { e.trouves = t; if (typeof o.semaine === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.semaine)) e.semaine = o.semaine; } }
+  const g = o.combats as Record<string, unknown> | undefined, date = /^\d{4}-\d{2}-\d{2}$/, nb = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  if (g && typeof g === 'object' && typeof g.semaine === 'string' && date.test(g.semaine)) e.combats = { semaine: g.semaine, n: nb(g.n), jour: typeof g.jour === 'string' && date.test(g.jour) ? g.jour : '', duJour: nb(g.duJour) };
   return e;
 }
 

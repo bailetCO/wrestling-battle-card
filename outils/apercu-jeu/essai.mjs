@@ -417,6 +417,16 @@ async function essayerLieu(lieu) {
         vus.choix++;
         break;
       }
+      if (action === 'brocanteurTuyau') { // Ludo, le brocanteur : son tuyau (catégories d'objets rares absentes du Sac) ; pas de section
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(600);
+        const tuyau = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
+        verifier(/Mon tuyau/.test(tuyau) && !/\{/.test(tuyau), `${ou} → ${boutons[i]} : Ludo ne donne pas son tuyau (${tuyau.slice(0, 80)})`);
+        verifier((await p.$$('.monde-carte .mc-choix button:not(.mc-passer)')).length === 0, `${ou} : Ludo propose encore un choix après son tuyau`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-tuyau`);
+        await fermerCarte();
+        vus.choix++;
+        break;
+      }
       if (action === 'papaCadeau') { // le Papa de Coco, à la Maison de Coco : son cadeau s'ouvre sur place (sachet)
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap();
         await p.waitForSelector('body > .revelation', { timeout: 15000 }).catch(() => note(`${ou} → ${boutons[i]} : le cadeau ne s'ouvre pas`));

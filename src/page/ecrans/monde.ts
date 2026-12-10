@@ -31,6 +31,8 @@ import { joindreObjets, ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { trouverLutteur } from '../../moteur';
 import { semaineDe } from '../../moteur';
+import { tuyauBrocanteur } from '../../moteur';
+import { objetRareEvenement } from '../objets-rares';
 import { cachesACacher, echanger, estEtal, estObjetCache, etalDeLaSemaine, etalsACacher, idEtal, manqueAuSac, ramasserCache, texteBrocanteur } from '../../moteur';
 import { objetGagneObjet } from '../objets';
 import { anecdotePapa, cadeauPapa, ecouterPapa, majPapa, papaACacher, papaDemande, papaPresent, persosPapa } from '../../moteur';
@@ -511,6 +513,8 @@ function agir(c: Choix, titre: string) {
       sauver(S.collection);
       return void recompenseSurPlace('paquet', { titre: REGLES.brocanteur.textes.merci, boosters: joindreObjets([], r.objets.map(objetGagneObjet)) });
     }
+    // Le tuyau de Ludo : les catégories d'objets rares absentes du Sac, et où chercher.
+    case 'brocanteurTuyau': return ouvrirPetite({ nom: REGLES.brocanteur.nom, visage: visageDe(REGLES.brocanteur.perso), texte: tuyauBrocanteur(sacCollection()), choix: [], modale: true });
     case 'mamanRendre': {
       const r = rendre(mamanDuJour(), S.collection.objetsCollection ?? nouveauxObjetsCollection());
       if (typeof r === 'string') return ouvrirPetite({ nom: REGLES.mamanCoco.nom, texte: r, choix: [], modale: true });
@@ -540,8 +544,9 @@ function agir(c: Choix, titre: string) {
     case 'bunkerRecompense': {
       const b = recevoirRecompenseBunker(S.collection, Math.random);
       if (!b) return;
+      const rare = objetRareEvenement(S.collection, 'bunker'), idRare = REGLES.collectionObjets.gains.evenements.bunker; // objet rare, catégorie Événements
       sauver(S.collection);
-      return void recompenseSurPlace('paquet', { titre: 'Le cadeau de Coco', boosters: b });
+      return void recompenseSurPlace('paquet', { titre: 'Le cadeau de Coco', boosters: rare ? joindreObjets(b, [{ icone: iconeObjetCollection(idRare), titre: nomObjetCollection(idRare), texte: 'Objet rare, dans ton Sac' }]) : b });
     }
     // Toto : trouvé, il file se cacher ailleurs sur l'île ; la troisième fois, le duel.
     case 'totoSuite': { // le joueur part chercher l'affaire, ou accepte le rendez-vous au dojo
@@ -1557,7 +1562,7 @@ function fenetreDe(b: Batiment) {
   }
   if (estEtal(b.id)) {
     const e = sacCollection();
-    return ouvrirPetite({ nom: b.nom, visage: visageDe(REGLES.brocanteur.perso), texte: texteBrocanteur(e), choix: manqueAuSac(e) ? [] : choixDe(b) });
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(REGLES.brocanteur.perso), texte: texteBrocanteur(e), choix: manqueAuSac(e) ? [{ nom: REGLES.brocanteur.textes.tuyau, action: 'brocanteurTuyau' }] : choixDe(b) });
   }
   if (estObjetCache(b.id)) return ouvrirPetite({ nom: b.nom, texte: 'Tiens, un petit trésor oublié… Personne ne le réclame : c’est un objet rare, pour ton Sac. Il y en a d’autres, et ils reviennent chaque lundi.', choix: choixDe(b) });
   if (CACHETTES.has(b.id)) return ouvrirPetite({ nom: b.nom, texte: 'Tiens, tiens… Ça traîne par terre. Sa maman doit chercher ça partout !', choix: choixDe(b) });

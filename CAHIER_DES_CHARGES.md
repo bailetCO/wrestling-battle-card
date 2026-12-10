@@ -2107,6 +2107,24 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   Coco ; ils s'échangent chez le brocanteur) et **objets utilisables** (objets de lutteur à 3 niveaux, posés sur une
   carte). Le Sac montre les deux listes, séparées. Règles : `src/moteur/brocanteur.ts`, chiffres et textes : `REGLES.brocanteur`,
   tests : `tests/brocanteur.test.ts`.
+- **Catégories des objets rares** (10/12/2026) : chaque objet rare a une catégorie, **l'activité qui permet de le
+  gagner**. Quatre catégories :
+  - **Exploration** : les petits objets cachés sur les îles et dans les montagnes (toute nouvelle cachette s'y range toute seule) ;
+  - **Combats** : une victoire contre un lutteur du monde (gardien de pont, Malik, Enzo Varga, un lutteur de l'Île des
+    Lutteurs) donne un objet rare (Sablier de combat, Jeton de face-à-face ou Petite coupe de vainqueur, au hasard) :
+    **1 par jour** (la première victoire du jour), **3 par semaine au plus** ;
+  - **Quêtes des personnages** : les souvenirs de la Maman de Coco (1 par jour) ;
+  - **Événements** : le duel de Toto joué, gagné ou perdu (Plan griffonné de Toto, 1 par semaine), le Coureur des
+    événements battu sur toutes ses îles (Dossard du Coureur, 1 par événement), le bunker de Coco (Cadenas du bunker, une seule fois).
+- La catégorie se lit sur le nom de code de l'objet : rien de plus dans la sauvegarde, les objets déjà possédés
+  retrouvent leur catégorie. Le Sac ne note en plus que le compte des objets rares gagnés en combat (jour et semaine).
+- **Le Sac range les objets rares par catégorie** : pour chacune, combien il en porte et une phrase « où en trouver » ;
+  en tête, la progression vers l'échange avec Ludo (ex. 6 / 10, dix cases colorées par catégorie).
+- **Ludo** garde son dialogue. Tant que le Sac n'est pas plein, un bouton « Un tuyau, Ludo ? » : il nomme les catégories
+  absentes du Sac et dit où chercher la première ; Sac déjà varié : il conseille la catégorie la moins fournie.
+  **La catégorie ne change rien à l'échange** : dix objets rares, quels qu'ils soient.
+- Chiffres, noms et phrases : `REGLES.collectionObjets.categories` et `.gains`, `REGLES.brocanteur.textes`. Règles :
+  `src/moteur/objets-rares.ts`. Tests : `tests/objets-rares.test.ts`.
 
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)
 - **Marché de Noël WBC (groupe « maillot WBC », 15 décembre)** : on garde Johnny, Marwan et JO & PROZIS (toujours cachée
