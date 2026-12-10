@@ -1354,3 +1354,8 @@ Premier pas, volontairement petit : un seul modèle de joueur, une seule action,
   clés, un style par personnage dans `REGLES.monde.action.styles`, et l'endroit où le joueur choisit son action.
 - **Robot.** `ACTION=1 node outils/apercu-jeu/essai.mjs` : bouton absent de loin, présent de près (taille, place, rien dessous),
   animation jouée jusqu'au bout, doigt sans effet pendant, phrase du gardien, le joueur repart, deuxième phrase différente.
+
+## Darius et JARVIS sous la mini-carte (Corentin, 10/12/2026)
+- Demande de Corentin : « Redesigner le bouton Darius et JARVIS pour qu'ils apparaissent sous la mini-carte, de façon cohérente avec le thème. »
+- Fait : deux médaillons au liseré doré de la mini-carte, chacun avec son étiquette dorée (« Jarvis », « Darius »), posés sous la mini-carte. Ils apparaissent toujours ensemble, après 5 s sans toucher l'écran. JARVIS ne gravite plus autour de Darius ; l'œuf de la quête mystère tourne autour du médaillon de Darius. Le compteur d'images (essais) est descendu dessous.
+- Cartes à niveaux (QCM du 10/12) : la rareté fixe le plafond de niveau ; dans le monde ouvert d'abord ; toute l'équipe gagne de l'expérience à chaque combat ; maquette avant tout code (https://claude.ai/artifact/TgfrkGBH2aaaBTogATeEhD). Scènes de combat 3D à valider : https://claude.ai/artifact/Ej3jcLBXWFbhphDAicg3fQ.
