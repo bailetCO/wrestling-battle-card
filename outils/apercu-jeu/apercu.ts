@@ -31,6 +31,7 @@ if (!lire(CLE)) {
   c.menusVus = [...TUILES];
   c.deblocagesVus = deblocagesOuverts(c);
   c.dollars = 5000;
+  c.carrieres = Math.max(1, c.carrieres); // une carrière finie : le Papa de Coco vient tout de suite (src/moteur/papa-coco.ts)
   c.medailles = 500;
   ecrire(CLE, JSON.stringify(c));
 }
