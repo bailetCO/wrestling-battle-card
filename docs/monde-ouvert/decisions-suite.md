@@ -189,3 +189,14 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - Pas encore codé. À faire quand les modèles arrivent : le choix du skin (règle dans `src/moteur`, un test par règle),
   son écran, et la sauvegarde du skin porté. StickiFlo : seule référence, une carte de Noël à plusieurs personnes ; une
   photo de lui seul donnerait une meilleure fiche.
+
+## Skins : où on en est (discussion secondaire, 10/12/2026, après-midi)
+- Les 9 fiches 4 vues (`generations/monde-createurs/<nom>-sport.png`, branche `generations-chrome`) sont arrivées et
+  vérifiées à l'œil : tenue de la discipline, logo WBC seul, 4 vues nettes. Rien à refaire.
+- Demande 3D envoyée : page « Prompts 3D — Créateurs, suite » (https://claude.ai/artifact/AmeRUcG6iH4L9wgMf9iyyA), 9 fiches
+  au gabarit à 15 pièces articulées, annoncée sur le fil n° 244. Modèles attendus : `aldric.glb`, `ameline.glb`…
+- Eric Blackout : sa fiche 4 vues n'est pas encore générée (le lot n'avait pas été annoncé à la session locale ; c'est
+  fait, même message). Le lot 3D `3d-eric-blackout.json` est passé au gabarit à 15 pièces ; il part quand Corentin a
+  validé la fiche.
+- Code des skins : plan proposé à Corentin, en attente de son accord (rien de codé).
+
