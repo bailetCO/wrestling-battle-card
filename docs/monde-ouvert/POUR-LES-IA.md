@@ -103,9 +103,9 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   tirés du même cerveau : le fort ne fait pas d'erreur de débutant, le normal en fait parfois, le facile souvent
   (s'entêter, attaquer fatigué, oublier un combo, laisser filer une avance, gaspiller ou oublier l'action spéciale, mal
   lire la Vision de jeu). Il ne triche pas et ne fuit jamais. Réglé par simulation pour qu'un joueur expérimenté gagne
-  80 % / 60 % / 45 % des combats (mesuré le 10/12/2026 : 80,3 / 60,4 / 45,6 % ; le joueur simulé, lui, fuit au dernier
+  80 % / 60 % / 45 % des combats (mesuré le 10/12/2026, cartes aux quatre familles : 76,4 / 60,2 / 45,4 % ; le facile est sous sa cible, question posée à Corentin ; le joueur simulé, lui, fuit au dernier
   tour d'une période quand il mène). Un quatrième niveau, **expert**, est le cerveau à pleine puissance (ni retenue, ni
-  erreur) : réservé à Toto et au dernier gardien de pont (Levan) ; le joueur expérimenté n'y gagne que 21,6 % des
+  erreur) : réservé à Toto et au dernier gardien de pont (Levan) ; le joueur expérimenté n'y gagne que 19,3 % des
   combats. Chaque personnage du monde a un style de lutte (attaquant, contreur, endurant, rusé, technicien, finisseur),
   **montré au joueur** sur la fenêtre qui propose le combat : un mot et une courte phrase (`ficheStyle`,
   `REGLES.cerveau.styles`). Hors du monde, l'ancien ordinateur reste en place.
