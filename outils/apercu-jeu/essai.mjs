@@ -1441,10 +1441,11 @@ if (process.env.SAC) {
     for (let essai = 0; essai < 10; essai++) {
       await p.evaluate(() => window.__booster());
       await ouvrirSachet(quoi, true);
-      if (await p.$(`.monde-carte .mc-choix button[data-action="${action}"]`)) break;
+      // Plusieurs cartes nouvelles d'un coup : une seule fenêtre « N nouvelles cartes » (« Tout ranger »).
+      if (await p.$(`.monde-carte .mc-choix button[data-action="${action}"], .monde-carte .mc-choix button[data-action="cartesRanger"]`)) break;
       verifier(!(await p.$('.monde-carte .mc-choix button[data-action="equipeMettre"], .monde-carte .mc-choix button[data-action="clubMettre"]')), `${quoi} : mauvaise proposition`);
     }
-    const bouton = await p.$(`.monde-carte .mc-choix button[data-action="${action}"]`);
+    const bouton = await p.$(`.monde-carte .mc-choix button[data-action="${action}"], .monde-carte .mc-choix button[data-action="cartesRanger"]`);
     verifier(bouton, `${quoi} : aucune proposition après 10 boosters`);
     if (!bouton) return null;
     const texte = (await p.textContent('.monde-carte p')) ?? '';
@@ -1460,9 +1461,9 @@ if (process.env.SAC) {
   };
   const dans = (l, avant) => l.filter((id) => !avant.includes(id));
   const a = await gagner('carte-gagnee-equipe', 'equipeMettre', { fn: () => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.equipe.lutteurs = c.equipe.lutteurs.slice(0, 2); localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, arg: null });
-  if (a) verifier(dans(a.apres.equipe.lutteurs, a.avant.equipe.lutteurs).length === 1 && a.apres.club.length === a.avant.club.length, `Carte gagnée : pas ajoutée à l'équipe (${a.apres.equipe.lutteurs.join(' | ')})`);
+  if (a) verifier(dans(a.apres.equipe.lutteurs, a.avant.equipe.lutteurs).length >= 1, `Carte gagnée : pas ajoutée à l'équipe (${a.apres.equipe.lutteurs.join(' | ')})`);
   const b2 = await gagner('carte-gagnee-club', 'clubMettre', { fn: () => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); const tous = Object.keys(c.exemplaires).filter((id) => c.exemplaires[id] > 0 && id !== c.equipe.coach && !id.startsWith('personnage')); c.equipe.lutteurs = tous.slice(0, 5); c.club = tous.slice(5, 6); localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, arg: null });
-  if (b2) verifier(dans(b2.apres.club, b2.avant.club).length === 1 && b2.apres.equipe.lutteurs.length === b2.avant.equipe.lutteurs.length, `Carte gagnée : pas mise au Club (${b2.apres.club.join(' | ')})`);
+  if (b2) verifier(dans(b2.apres.club, b2.avant.club).length >= 1 && b2.apres.equipe.lutteurs.length === b2.avant.equipe.lutteurs.length, `Carte gagnée : pas mise au Club (${b2.apres.club.join(' | ')})`);
   await bilan();
 }
 

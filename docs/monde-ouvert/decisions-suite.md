@@ -1057,3 +1057,8 @@ catégories Exploration, Combats, Quêtes des personnages, Événements ; le Sac
   empruntent des icônes existantes (sablier, VS, coupe, carte, éclair, cadenas) en attendant leurs illustrations.
 - Fichiers : `src/moteur/objets-rares.ts` (règles), `src/page/objets-rares.ts` (don au joueur), `src/page/ecrans/sac-rares.ts`
   (le Sac), `tests/objets-rares.test.ts` (13 tests).
+
+## Mon lutteur et Hall d'accueil (Corentin, 10/12/2026, soir)
+- **Mon lutteur, QCM sur la maquette** (https://claude.ai/artifact/VqUmH2Ff7geVnRYv1akUxx) : carte « Le galon » ; progression « Expérience + points » (2 points à répartir par niveau, bonus par île finie) ; le niveau remplace la rareté **seulement dans le monde ouvert** (hors du monde, rien ne change) ; skin = pastille irisée sur la petite carte, silhouette 3D sur la carte en grand ; sac à dos « la fiche en tête » (scène 3D plus tard). Construction confiée à un agent.
+- **Hall d'accueil** (demande de Corentin) : une nouvelle carte, un grand hall d'aéroport style WBC, plat (sans planète), qui regroupe annonces officielles, mises à jour et modes de jeu. 6 guichets : SBH Adventure (monde ouvert, archipel de Saint-Barth, le seul ouvert), JJB do Brazil Adventure (grappling et JJB), Sénégal Adventure (gréco et beach wrestling), Japan Adventure (lutte féminine et sumo), Russian Adventure (MMA), USA Adventure (lutte libre et folk wrestling). Trois maquettes demandées avant tout code ; Corentin en validera une.
+- Objets rares : proposition non codée de l'agent, à faire choisir : bonus « Sac varié » chez Ludo (A : +50 pièces ; B : choisir un des quatre objets de niveau III ; C : rien).
