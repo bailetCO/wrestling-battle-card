@@ -156,6 +156,7 @@ combat se rejoue à l'identique). Lancer : `npm install`, puis `npm run test:mon
 - [`decisions.md`](decisions.md) et [`decisions-suite.md`](decisions-suite.md) : tout ce que Corentin a choisi,
   daté. [`CARTE.md`](CARTE.md) : chaque section → sa place dans le monde. [`etape-c-inventaire.md`](etape-c-inventaire.md) :
   l'avancement des sections. [`PASSATION.md`](PASSATION.md) : l'histoire technique du chantier.
+- L'historique complet des décisions est dans `docs/monde-ouvert/archives/` : on y cherche par mot (`grep`), sans l'ouvrir en entier.
 - Téléphone d'abord (390 × 844 et 390 × 667) ; zones à toucher d'au moins 44 px ; rien ne doit déborder de l'écran.
 - Les explications longues vont derrière un « ? » ; le monde reste visible derrière les fenêtres.
 - Aucun logo de tiers, pas de photo de vraie personne ; pas de mention de la fédération sans son accord.
