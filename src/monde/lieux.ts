@@ -34,10 +34,10 @@ const CHEMINS_SOCIALE: [number, number][][] = [
   [[6, 1.5], [10.5, 10.5], [19.5, 16.5], [25.5, 14.8]], // le point de vue
 ];
 const CHEMINS_SABLE: [number, number][][] = [
-  [[-15, 5.7], [-15, 3.4], [-8, 5], [-1, 3.6], [2, 1.4]], // du pont au panneau, en passant au sud du Rocher
-  [[2, 1.4], [9, 0.8], [16, -3.5], [24, -6.2]], // le chantier de l'arène
-  [[24, -6.2], [31, -8], [38, -9.2]], // la pointe
-  [[-15, 3.4], [-20, 7.5], [-24, 9.3]], // la navette
+  [[-22.5, 9.4], [-22.5, 5.1], [-12, 7.5], [-1.5, 5.4], [3, 1.4]], // du pont au panneau, en passant au sud du Rocher
+  [[3, 1.4], [13.5, 1.2], [24, -5.2], [36, -9.8]], // le chantier de l'arène
+  [[36, -9.8], [46.5, -12], [57, -14.5]], // la pointe
+  [[-22.5, 5.1], [-30, 11.2], [-36, 14.8]], // la navette
 ];
 // L'Île d'événement : du bateau au tapis du tournoi, puis un bout de chemin vers chaque stand.
 const CHEMINS_EVENEMENT: [number, number][][] = [
@@ -182,23 +182,23 @@ export const LIEUX: Record<string, Lieu> = {
   ] },
   // L'Île du Sable (Anguilla) : « Arrive bientôt ». Christophe, le guide de l'île, l'annonce. Une île longue et fine :
   // on arrive au milieu de la côte sud, le chantier de l'arène est à l'est, la pointe tout au bout.
-  sable: { id: 'sable', nom: 'Île du Sable', decor: 'sable', limite: null, terrain: TERRAINS.sable, chemins: courbes(CHEMINS_SABLE), depart: { x: -15, z: 3.4 }, objets: [
-    maison('sable-pont', 'Pont du village', null, -15, 7.4, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sable', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
+  sable: { id: 'sable', nom: 'Île du Sable', decor: 'sable', limite: null, terrain: TERRAINS.sable, chemins: courbes(CHEMINS_SABLE), depart: { x: -22.5, z: 5.1 }, objets: [
+    maison('sable-pont', 'Pont du village', null, -22.5, 11.1, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sable', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
-    maison('sable-navette', 'Navette', null, -24, 11, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    maison('sable-navette', 'Navette', null, -36, 16.5, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
-    perso('papa-sable', 'Papa de Coco', -19, 5, 'sud', 'Attends, je filme !'),
+    perso('papa-sable', 'Papa de Coco', -28.5, 7.5, 'sud', 'Attends, je filme !'),
     // Toto (src/moteur/toto.ts) : ses trois cachettes ; la page n'en montre qu'une, la semaine où il est sur cette île.
-    perso('toto-sable-0', 'Toto', -28, 5, 'sud', 'Chuuut !'),
-    perso('toto-sable-1', 'Toto', 6.5, -5.5, 'sud', 'Chuuut !'),
-    perso('toto-sable-2', 'Toto', 30.5, -9.5, 'sud', 'Chuuut !'),
-    perso('rival-sable', 'Enzo Varga, le rival', -19, 2, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    perso('toto-sable-0', 'Toto', -42, 7.5, 'sud', 'Chuuut !'),
+    perso('toto-sable-1', 'Toto', 9.8, -8.2, 'sud', 'Chuuut !'),
+    perso('toto-sable-2', 'Toto', 45.8, -14.2, 'sud', 'Chuuut !'),
+    perso('rival-sable', 'Enzo Varga, le rival', -28.5, 3, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
-    { ...perso('coureur-sable', 'Le Coureur', 12, -7, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
-    { ...maison('sable-panneau', 'Lutte sur sable', null, 2, 0, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Lutte sur sable', texte: 'Arrive bientôt ! La lutte sur sable se prépare sur cette île.' } },
-    perso('sable-christophe', 'Christophe, le guide', 6, -1.5, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois gardiens du pont : chapeau. Ici, on préparera bientôt la lutte sur sable. Reviens me voir, je te ferai visiter.'),
-    panneau('sable-chantier-panneau', 'Chantier de l’arène', 24, -7.5, 'Chantier de l’arène. Ici, face à la mer, on montera bientôt l’arène de lutte sur sable.'),
-    panneau('sable-pointe-panneau', 'La pointe de l’île', 38, -10.5, 'La pointe de l’île. On raconte qu’au lever du soleil, les anciens venaient s’y entraîner, pieds nus dans le sable.'),
+    { ...perso('coureur-sable', 'Le Coureur', 18, -10.5, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
+    { ...maison('sable-panneau', 'Lutte sur sable', null, 3, 0, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Lutte sur sable', texte: 'Arrive bientôt ! La lutte sur sable se prépare sur cette île.' } },
+    perso('sable-christophe', 'Christophe, le guide', 9, -2.2, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois gardiens du pont : chapeau. Ici, on préparera bientôt la lutte sur sable. Reviens me voir, je te ferai visiter.'),
+    panneau('sable-chantier-panneau', 'Chantier de l’arène', 36, -11.2, 'Chantier de l’arène. Ici, face à la mer, on montera bientôt l’arène de lutte sur sable.'),
+    panneau('sable-pointe-panneau', 'La pointe de l’île', 57, -15.8, 'La pointe de l’île. On raconte qu’au lever du soleil, les anciens venaient s’y entraîner, pieds nus dans le sable.'),
   ] },
   // L'Île des Lutteurs, la ville vivante (Corentin, 08/12/2026) : on y vient par la navette, une fois les quatre ponts
   // ouverts. Chaque lundi, cinq fantômes de lutteurs s'y installent pour la semaine (règles : src/moteur/ile-lutteurs.ts).

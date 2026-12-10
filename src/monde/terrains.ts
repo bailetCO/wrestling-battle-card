@@ -53,11 +53,11 @@ const TRACES: Record<string, Terrain> = {
   },
   // L'Île du Sable : la forme d'Anguilla, longue, fine et plate. Des dunes basses, un seul rocher à contourner.
   sable: {
-    contour: [[-44, 8], [-36, 2], [-24, -2], [-10, -6], [4, -10], [18, -12], [32, -14], [44, -12], [40, -6], [28, -2], [16, 2], [6, 4], [-4, 8], [-14, 8], [-22, 12], [-34, 14], [-42, 13]],
+    contour: [[-66, 12], [-54, 3], [-36, -3], [-15, -9], [6, -15], [27, -18], [48, -21], [66, -18], [60, -9], [42, -3], [24, 3], [9, 6], [-6, 12], [-21, 12], [-33, 18], [-51, 21], [-63, 19.5]],
     reliefs: [
-      { type: 'sommet', nom: 'Le Rocher', x: -6, z: -1, rx: 4, rz: 3 },
-      { type: 'colline', nom: "Dunes de l'ouest", x: -30, z: 7, rx: 7, rz: 3 },
-      { type: 'colline', nom: "Dunes de l'est", x: 26, z: -8, rx: 8, rz: 3 },
+      { type: 'sommet', nom: 'Le Rocher', x: -9, z: -1.5, rx: 6, rz: 4.5 },
+      { type: 'colline', nom: "Dunes de l'ouest", x: -45, z: 10.5, rx: 10.5, rz: 4.5 },
+      { type: 'colline', nom: "Dunes de l'est", x: 39, z: -12, rx: 12, rz: 4.5 },
     ],
   },
   // L'Île des Lutteurs : la forme de la Guadeloupe, le papillon. L'aile ouest est montagneuse (un volcan, comme la

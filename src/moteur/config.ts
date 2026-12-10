@@ -1101,7 +1101,7 @@ export const REGLES = {
       { id: 'cache-photo', lieu: 'montagne', x: -34.5, z: 4.5 }, { id: 'cache-gourde', lieu: 'montagne', x: 31.5, z: 19.5 },
       { id: 'cache-ceinture', lieu: 'competition', x: 15, z: 28.5 }, { id: 'cache-micro', lieu: 'competition', x: 7.5, z: -16.5 },
       { id: 'cache-lettre', lieu: 'sociale', x: -24, z: 25.5 }, { id: 'cache-bourse', lieu: 'sociale', x: 13.5, z: 19.5 },
-      { id: 'cache-strap', lieu: 'sable', x: -12, z: -2 }, { id: 'cache-carnet', lieu: 'lutteurs', x: -10, z: 12 },
+      { id: 'cache-strap', lieu: 'sable', x: -18, z: -3 }, { id: 'cache-carnet', lieu: 'lutteurs', x: -10, z: 12 },
     ],
   },
   // Le brocanteur (Corentin, 09/12/2026 ; règles : src/moteur/brocanteur.ts). Il change d'étal chaque semaine (un des
@@ -1111,7 +1111,7 @@ export const REGLES = {
     nom: 'Ludo, le brocanteur', perso: 'brocanteur', niveau: 3,
     etals: [
       { lieu: 'ile', x: 18, z: -9 }, { lieu: 'montagne', x: -4.5, z: 18 }, { lieu: 'competition', x: -15, z: -15 },
-      { lieu: 'sociale', x: -7.5, z: -9 }, { lieu: 'sable', x: -1, z: -4 }, { lieu: 'lutteurs', x: -2, z: -4 },
+      { lieu: 'sociale', x: -7.5, z: -9 }, { lieu: 'sable', x: -1.5, z: -6 }, { lieu: 'lutteurs', x: -2, z: -4 },
     ],
     textes: {
       bonjour: 'Approche, Coach ! Moi, c’est Ludo, le frère de Coco. Lui, il perd ses affaires ; moi, je récupère celles des autres. Chaque semaine, je pose mon sac sur une île différente.',
@@ -1195,7 +1195,7 @@ export const REGLES = {
         demande: 'Son casque de lutte ! Les oreilles, Coach, les oreilles ! Je lui dis toujours de le mettre. Il doit être près d’un vestiaire ou d’un tapis.',
       },
       ecouteurs: {
-        nom: 'ses écouteurs', cachettes: [{ lieu: 'sociale', x: 12, z: 7.8 }, { lieu: 'ile', x: -35.2, z: -0.8 }, { lieu: 'sable', x: -6, z: 3 }, { lieu: 'lutteur', x: 2, z: 2.8 }],
+        nom: 'ses écouteurs', cachettes: [{ lieu: 'sociale', x: 12, z: 7.8 }, { lieu: 'ile', x: -35.2, z: -0.8 }, { lieu: 'sable', x: -9, z: 4.5 }, { lieu: 'lutteur', x: 2, z: 2.8 }],
         demande: 'Ses écouteurs… Il écoute sa musique « de motivation » à fond, et après il ne m’entend plus l’appeler pour manger. Cherche là où l’on se pose : un café, le port, un coin tranquille.',
       },
       chaussures: {
@@ -1203,7 +1203,7 @@ export const REGLES = {
         demande: 'Ses chaussures de lutte ! Une seule paire, et il les sème à chaque entraînement. Regarde près des tapis : il les enlève toujours au bord.',
       },
       chapeau: {
-        nom: 'son chapeau de paille', cachettes: [{ lieu: 'ile', x: -8.2, z: 20.9 }, { lieu: 'sable', x: -8, z: 5.6 }, { lieu: 'sociale', x: -10.5, z: 30.8 }, { lieu: 'evenement', x: 5, z: 12.5 }],
+        nom: 'son chapeau de paille', cachettes: [{ lieu: 'ile', x: -8.2, z: 20.9 }, { lieu: 'sable', x: -12, z: 8.4 }, { lieu: 'sociale', x: -10.5, z: 30.8 }, { lieu: 'evenement', x: 5, z: 12.5 }],
         demande: 'Son chapeau de paille ! Il l’a acheté « pour l’image », et il le pose sur le sable dès qu’il voit la mer. Fais le tour des plages, Coach.',
       },
       maillot: {
