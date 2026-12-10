@@ -2063,7 +2063,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   sur la **Caméra de Corentin**, posée dans sa maison (« Régler la caméra », « Changer la forme du monde ») ; il est gardé dans la
   sauvegarde (`vueMonde`).
 - **Style du monde (Corentin, 10/12/2026)** : le monde ouvert a deux styles, au choix du joueur sur la Caméra de Corentin
-  (« Changer le style du monde ») : le **nouveau style** (par défaut : couleurs chaudes, ombres fines, mer vivante, sols
+  (« Régler le monde », puis « Changer le style du monde ») : le **nouveau style** (par défaut : couleurs chaudes, ombres fines, mer vivante, sols
   peints, décors modelés et peints) et le **style simple** (les volumes d'avant, plus léger pour un téléphone qui peine).
   Le choix est gardé dans la sauvegarde ; le lieu se redessine tout de suite, le joueur ne bouge pas. Chiffres :
   `REGLES.monde.style` ; règles : `src/moteur/camera-suivi.ts` ; dessin : `src/monde/style.ts`, `src/monde/peint.ts`.

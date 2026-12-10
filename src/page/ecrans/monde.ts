@@ -778,6 +778,8 @@ function agir(c: Choix, titre: string) {
     case 'vue': {
       const [quoi, valeur] = (c.arg ?? 'camera').split(':');
       const vue = S.collection.vueMonde ?? reglagesMondeDefaut();
+      // « Régler le monde » : deux réglages (jamais plus de `choixMax` choix dans une petite fenêtre), sa forme ou son style.
+      if (quoi === 'monde') return ouvrirPetite({ nom: 'Caméra de Corentin', texte: 'Que veux-tu régler ?', choix: [{ nom: 'Changer la forme du monde', action: 'vue' as const, arg: 'forme' }, { nom: 'Changer le style du monde', action: 'vue' as const, arg: 'style' }], modale: true });
       const cle = (quoi === 'forme' || quoi === 'style' ? quoi : 'camera') as keyof ReglagesMonde;
       if (valeur) {
         const suite = { ...vue, [cle]: valeur } as ReglagesMonde;
