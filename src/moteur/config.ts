@@ -532,6 +532,33 @@ export const REGLES = {
   // Fenêtre « Communauté » à l'ouverture (Corentin, 02/12/2026) : nombre de joueurs ayant joué et en ligne,
   // recalculé par le serveur toutes les majMin minutes ; Darius et Cocoach plus contents à chaque palier franchi.
   communaute: { majMin: 10, paliers: [0, 100, 250, 500, 1000, 2500, 5000, 10000] },
+  // Compteur « joueurs qui ont testé la bêta 2.0 » (Corentin, 10/12/2026 ; règles : src/moteur/beta-testeurs.ts).
+  // Toute personne qui touche l'entrée de la bêta est comptée une seule fois (fiche betaTesteurs/<identifiant>) :
+  // Corentin et les comptes d'essai comptent comme les autres. Le serveur recompte avec la Communauté (toutes les
+  // communaute.majMin minutes) ; le jeu montre le chiffre près de l'entrée de la bêta et le transmet à la démo dans
+  // le lien (…/beta/?testeurs=123).
+  // - parametre : nom dans l'adresse (le même que dans la démo, REGLES.hall.compteur) ; max : au-delà, chiffre ignoré ;
+  // - sansCompte : true = le serveur compte aussi les joueurs sans compte (un par appareil) ; false = seulement les
+  //   vrais comptes (Google ou e-mail), plus difficiles à fabriquer en série ;
+  // - monteeMs : durée de la montée du chiffre de 0 à sa valeur ; bulleMs : la bulle se referme seule ;
+  // - bulle, rappel, aria : les textes du petit compteur de l'accueil ;
+  // - fenetre : la fenêtre montrée au premier appui sur l'entrée de la bêta (ensuite : la ligne « rappel » dans la bulle).
+  //   La date (« le 25 décembre ») est à confirmer par Corentin, qui a écrit « le 25 ».
+  betaTesteurs: {
+    parametre: 'testeurs', max: 9_999_999, sansCompte: true, monteeMs: 1200, bulleMs: 3500,
+    bulle: 'Nombre de joueurs qui ont testé !',
+    rappel: 'Ta collection et ton niveau sont sauvegardés.',
+    aria: 'Joueurs qui ont testé la bêta : {n}',
+    fenetre: {
+      titre: 'Avant d\'entrer dans la bêta 2.0',
+      lignes: [
+        'Tes données de joueur (ta collection et ton niveau) sont sauvegardées.',
+        'Elles te seront réattribuées en cadeau le 25 décembre, après le lancement de la version officielle.',
+      ],
+      entrer: 'Entrer dans la bêta',
+      rester: 'Rester ici',
+    },
+  },
 
   // combatsSansChrono (0.69.7, choix de Corentin) : pas de chrono d'action pendant les 3 premiers combats contre l'ordinateur.
   // action : 10 s jusqu'au 06/12/2026, 15 s depuis (Corentin).

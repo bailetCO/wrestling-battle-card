@@ -74,6 +74,21 @@ service cloud.firestore {
         && (!('nemea' in request.resource.data) || request.resource.data.nemea is string
           && (request.resource.data.nemea == '' || request.resource.data.nemea.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
     }
+    // Compteur « joueurs qui ont testé la bêta 2.0 » (10/12/2026) : betaTesteurs/<identifiant> = { cree, compte },
+    // une fiche par identifiant, déposée par le jeu au premier appui sur l'entrée de la bêta (src/page/beta-testeurs.ts).
+    // Seulement la sienne ; rien d'autre que l'heure du serveur et « vrai compte » oui ou non, tel que le serveur le
+    // voit (aucun nom). Jamais modifiée : un joueur compte pour 1, quoi qu'il fasse ; il peut seulement retirer la sienne.
+    // Le total est compté par le serveur (fonction « compterJoueurs ») dans reglages/communaute, que lui seul écrit.
+    match /betaTesteurs/{joueur} {
+      allow get: if connecte() && request.auth.uid == joueur;
+      allow list: if false;
+      allow create: if connecte() && request.auth.uid == joueur
+        && request.resource.data.keys().hasOnly(['cree', 'compte']) && request.resource.data.keys().hasAll(['cree', 'compte'])
+        && request.resource.data.cree == request.time
+        && request.resource.data.compte == (request.auth.token.firebase.sign_in_provider != 'anonymous');
+      allow update: if false;
+      allow delete: if connecte() && request.auth.uid == joueur;
+    }
     match /presences/{appareil} {
       allow read: if admin();
       allow create, update: if connecte() && appareil.matches('^[a-z0-9]{20}$')
