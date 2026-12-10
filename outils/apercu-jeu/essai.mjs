@@ -1807,6 +1807,7 @@ if (process.env.ACTION) {
     verifier(bt && new RegExp(nom).test(bt.label ?? ''), `Action : pas de bouton « Double jambe sur ${nom} » (${JSON.stringify(bt)})`);
     if (!bt) return null;
     const n = (await action()).jouees;
+    await cliche(`action-avant-${qui}`);
     await p.tap('.monde-action');
     await p.waitForFunction((k) => window.__monde.etatAction().jouees === k + 1, n, { timeout: 15000 }).catch(() => note(`Action : la double jambe sur ${nom} ne se termine pas`));
     return { t: Date.now(), ...(await action()) };

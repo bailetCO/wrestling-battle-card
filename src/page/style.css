@@ -4388,6 +4388,9 @@ body.dans-monde .coup-de-pouce { display: none; }
 .monde-action { position: absolute; z-index: 4; left: 14px; bottom: calc(212px + env(safe-area-inset-bottom)); min-width: 52px; min-height: 52px; padding: 10px 20px; border: 2px solid #e8b64c; border-radius: 26px; background: #c8102e; color: #fff; font: 800 16px/1.1 var(--police), system-ui, sans-serif; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .08s, scale .08s; }
 .monde-action:active { filter: brightness(.85); scale: .96; }
 .monde-action[hidden] { display: none; }
+/* Devant un personnage, sa petite fenêtre descend jusqu'au milieu de l'écran (encart « Style de lutte », 10/12/2026) :
+   le bouton d'action passe dessous, juste au-dessus de la barre du bas, pour ne jamais être recouvert. */
+.monde:has(> .monde-voile.libre) > .monde-action { bottom: calc(100px + env(safe-area-inset-bottom)); }
 /* « Prendre le dos » (combats du monde ouvert, 10/12/2026) : petit bouton éphémère dans la case du tour, au-dessus
    des actions, même esprit que le bouton « Double jambe » du monde. Le liseré se vide pendant le délai. */
 .combat .prendre-dos { position: absolute; z-index: 6; left: 50%; bottom: 10px; translate: -50% 0; display: flex; align-items: center; gap: 10px; min-height: 52px; max-width: calc(100% - 20px); padding: 8px 14px 8px 20px; border: 2px solid #e8b64c; border-radius: 26px; background: #c8102e; color: #fff; font: 800 16px/1.1 var(--police), system-ui, sans-serif; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent; touch-action: manipulation; animation: prendre-dos-arrive .18s ease-out; }
