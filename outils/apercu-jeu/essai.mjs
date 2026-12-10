@@ -25,6 +25,7 @@
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
+//   HALL=1 node outils/apercu-jeu/essai.mjs            le Hall d'accueil (guichets, annonces, passeport, embarquement, piste, retour) : 1 à 2 min
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
 //   VOYAGE=1 node outils/apercu-jeu/essai.mjs          le voyage rapide (carte, navette, calendrier des bateaux) : 1 min
 //   ARBITRE=1 node outils/apercu-jeu/essai.mjs         les deux arbitres (leçons au dojo, question du jour) : 1 min
@@ -84,8 +85,22 @@ if (process.env.PROFIL) for (const m of ['tap', 'click', 'waitForSelector', 'wai
   const origine = p[m].bind(p);
   p[m] = async (...a) => { const t = Date.now(); try { return await origine(...a); } finally { const d = Date.now() - t; (profil[m] ??= { n: 0, ms: 0, longs: [] }); profil[m].n++; profil[m].ms += d; if (d > 3000 && m !== 'waitForTimeout') profil[m].longs.push(`${d} ms ${String(a[0]).slice(0, 70)}`); } };
 }
+// Le Hall d'accueil (Corentin, 10/12/2026) : une partie neuve y arrive avant le monde. Le robot le traverse comme un
+// joueur : il referme le mot de JARVIS, touche le guichet ouvert, glisse la carte d'embarquement. (HALL=1 l'essaie en détail.)
+const traverserHall = async () => {
+  if (await p.$('.hall-fen [data-suite]')) { await p.tap('.hall-fen [data-suite]'); await p.waitForTimeout(300); }
+  if (!(await p.$('.hall [data-glisse]'))) { await p.tap('.hall [data-guichet][aria-label$=" : ouvert"]'); await p.waitForSelector('.hall [data-glisse]', { timeout: 5000 }); await p.waitForTimeout(300); }
+  const g = await p.$eval('.hall [data-glisse]', (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top + r.height / 2, l: r.width }; });
+  await p.mouse.move(g.x + 26, g.y); await p.mouse.down(); await p.mouse.move(g.x + g.l - 10, g.y, { steps: 6 }); await p.mouse.up();
+};
+// Le monde est prêt (page tout juste chargée) ; si c'est le hall qui s'affiche, on le traverse d'abord.
+const attendreMonde = async (delai = 60000) => {
+  await p.waitForFunction(() => !!window.__monde || !!document.querySelector('.hall'), null, { timeout: delai });
+  if (await p.$('.hall')) await traverserHall();
+  await p.waitForFunction(() => !!window.__monde, null, { timeout: delai });
+};
 await p.goto(ADRESSE);
-await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 });
+await attendreMonde(30000);
 await p.waitForTimeout(1500);
 // Première entrée dans le monde : la fenêtre « Qui es-tu, Coach ? » bloque tout tant qu'on n'a pas choisi.
 if (await p.$('.monde-carte [data-avatar]')) { await p.tap('.monde-carte [data-avatar]'); await p.waitForTimeout(500); }
@@ -118,7 +133,7 @@ const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-
 // window.__monde (aperçu seulement) : placer(x, z) pose le personnage, etat() donne le lieu et la position.
 // Aller tout droit à une scène d'essai (outils/apercu-jeu/scenes.ts) au lieu de refaire le chemin à pied. L'essai
 // général et les essais des ponts gardent la marche : c'est le trajet lui-même qu'ils vérifient.
-const allerScene = async (id) => { await p.evaluate((h) => { location.hash = h; }, `#scene=${id}`); await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 60000 }); await pause(1500); };
+const allerScene = async (id) => { await p.evaluate((h) => { location.hash = h; }, `#scene=${id}`); await p.reload(); await attendreMonde(60000); await pause(1500); };
 const va = async (pt) => { await p.evaluate(([a, b]) => window.__monde.placer(a, b), [pt.x, pt.z]); await pause(500); };
 const etat = () => p.evaluate(() => window.__monde ? window.__monde.etat() : null);
 const note = (quoi) => { defauts.push(quoi); console.error('DÉFAUT : ' + quoi); if (!TOUTES_PHOTOS) cliche('defaut'); };
@@ -255,6 +270,7 @@ async function essayerLieu(lieu) {
       const cadeau = action === 'cadeau' || action === 'recompenses'; // la récompense s'ouvre par-dessus le monde
       if (['felicitation', 'mystere', 'mystereRecompense', 'mysterePlusTard', 'oeuf', 'cadeauPerso', 'clubPlusTard', 'clubMettre', 'equipeMettre', 'cartesRanger', 'cartesPlusTard'].includes(action)) { vus.mystere = boutons[i]; continue; } // félicitations et quête mystère : essayées à part (MYSTERE=1)
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
+      if (action === 'hall') { vus.hall = boutons[i]; continue; } // il quitte le monde pour le Hall d'accueil : essayé à part (HALL=1)
       if (action === 'malik') { vus.malik = boutons[i]; continue; } // il lance un combat : essayé à part (MALIK=1)
       if (action === 'fusionObjets') { vus.fusionObjets = boutons[i]; continue; } // fenêtre de fusion : essayée à part (FUSION=1)
       if (action === 'tenues') { // le casier « Mes tenues » : une petite fenêtre du monde, pas une section
@@ -1464,6 +1480,150 @@ if (process.env.SAC) {
   if (a) verifier(dans(a.apres.equipe.lutteurs, a.avant.equipe.lutteurs).length >= 1, `Carte gagnée : pas ajoutée à l'équipe (${a.apres.equipe.lutteurs.join(' | ')})`);
   const b2 = await gagner('carte-gagnee-club', 'clubMettre', { fn: () => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); const tous = Object.keys(c.exemplaires).filter((id) => c.exemplaires[id] > 0 && id !== c.equipe.coach && !id.startsWith('personnage')); c.equipe.lutteurs = tous.slice(0, 5); c.club = tous.slice(5, 6); localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, arg: null });
   if (b2) verifier(dans(b2.apres.club, b2.avant.club).length >= 1 && b2.apres.equipe.lutteurs.length === b2.avant.equipe.lutteurs.length, `Carte gagnée : pas mise au Club (${b2.apres.club.join(' | ')})`);
+  await bilan();
+}
+
+// HALL=1 : le Hall d'accueil (Corentin, 10/12/2026). Une partie neuve arrive au hall : JARVIS remet le passeport ; les
+// six guichets (cinq fermés, leur fiche), les annonces et les mises à jour, le passeport, les menus ; le guichet
+// ouvert, la carte à glisser, le tampon ; l'arrivée à côté de l'avion ; le passeport dans le Sac ; le retour au hall
+// par la borne de la piste, puis sur l'île ; à la relance, le joueur reprend là où il était ; un joueur d'avant le
+// hall n'y est pas renvoyé et reçoit son tampon.
+if (process.env.HALL) {
+  const lire = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const hash = () => p.evaluate(() => location.hash);
+  const pastille = () => p.evaluate(() => { const e = document.querySelector('.hall .md-pastille'); return e && !e.hidden ? Number(e.textContent) : 0; });
+  // Une fenêtre du hall : dans l'écran, rien ne dépasse, boutons d'au moins 44 px, pas d'image cassée.
+  const controleHall = async (ou) => {
+    const d = await p.evaluate(([l, h]) => {
+      const f = document.querySelector('.hall-fen');
+      if (!f) return null;
+      const r = f.getBoundingClientRect();
+      const hors = [...f.querySelectorAll('*')].filter((e) => { const x = e.getBoundingClientRect(); return x.width > 0 && (x.left < -1 || x.right > l + 1); }).map((e) => e.className || e.tagName).slice(0, 4);
+      const petits = [...f.querySelectorAll('button, [role=button]')].filter((b) => !b.matches('.lire')).map((b) => ({ b: b.textContent.trim().slice(0, 20) || b.className, r: b.getBoundingClientRect() })).filter((x) => x.r.width < 43.5 || x.r.height < 43.5).map((x) => `${x.b} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`);
+      const casse = [...f.querySelectorAll('img')].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('src')?.slice(0, 60));
+      return { dehors: r.left < -1 || r.right > l + 1 || r.top < -1 || r.bottom > h + 1, hors, petits, casse };
+    }, [L, H]);
+    if (!d) return note(`${ou} : la fenêtre du hall ne s'ouvre pas`);
+    if (d.dehors) note(`${ou} : la fenêtre sort de l'écran`);
+    if (d.hors.length) note(`${ou} : déborde ${d.hors.join(', ')}`);
+    if (d.petits.length) note(`${ou} : zone à toucher de moins de 44 px : ${d.petits.join(', ')}`);
+    if (d.casse.length) note(`${ou} : image(s) non affichée(s) ${d.casse.join(', ')}`);
+  };
+  const fermerHall = async () => { await p.tap('.hall-croix'); await pause(300); };
+  // 1. Une partie neuve : le hall, pas le monde ; JARVIS remet le passeport, une seule fois.
+  await p.evaluate(() => { location.hash = '#scene=neuf'; }); await p.reload();
+  await p.waitForSelector('.hall .hall-voile', { timeout: 60000 }).catch(() => note('Hall : une partie neuve n\'arrive pas au hall, avec le mot de JARVIS'));
+  await pause(1500);
+  verifier((await hash()) === '#hall', `Hall : l'adresse est ${await hash()}`);
+  verifier(!(await p.$('.monde')), 'Hall : le monde en 3D tourne derrière le hall');
+  verifier((await p.$$('.hall-fen .hp-tp')).length === 6 && (await p.$$('.hall-fen .hp-tp.fait')).length === 0, 'Hall : le passeport remis n\'a pas six cases vides');
+  verifier(/Bienvenue au Hall WBC/.test(await p.$eval('.hall-fen', (e) => e.textContent).catch(() => '')), 'Hall : JARVIS ne souhaite pas la bienvenue');
+  await controleHall('Hall, bienvenue'); await photo('hall-bienvenue');
+  await p.tap('.hall-fen [data-suite]'); await pause(400);
+  verifier((await lire()).hall?.vu === true, 'Hall : la première visite n\'est pas retenue');
+  // 2. La scène : six guichets, le panneau, la borne, la barre du bas ; tout se touche (44 px au moins), dans l'écran.
+  const zones = await p.$$eval('.hall [data-hall]', (l) => l.map((b) => { const r = b.getBoundingClientRect(); return { quoi: b.dataset.guichet ?? b.dataset.hall, nom: b.getAttribute('aria-label') ?? '', l: r.width, h: r.height, x: r.left, d: r.right, y: r.top, b: r.bottom }; }));
+  const guichets = zones.filter((z) => /^Guichet /.test(z.nom));
+  verifier(guichets.length === 6, `Hall : ${guichets.length} guichets au lieu de 6`);
+  const ouverts = guichets.filter((z) => / : ouvert$/.test(z.nom)), fermes = guichets.filter((z) => / : bientôt$/.test(z.nom));
+  verifier(ouverts.length === 1 && /SBH Adventure/.test(ouverts[0]?.nom ?? ''), `Hall : le guichet ouvert n'est pas SBH Adventure (${ouverts.map((z) => z.nom).join(' | ')})`);
+  verifier(fermes.length === 5, `Hall : ${fermes.length} guichets fermés au lieu de 5`);
+  for (const z of zones) verifier(z.l >= 43.5 && z.h >= 43.5 && z.x >= -1 && z.d <= L + 1 && z.y >= -1 && z.b <= H + 1, `Hall : zone « ${z.nom} » trop petite ou hors de l'écran (${Math.round(z.l)}×${Math.round(z.h)} en ${Math.round(z.x)},${Math.round(z.y)})`);
+  const tableau = await p.$eval('.hall-tableau', (e) => ({ lignes: [...e.querySelectorAll('span')].map((s) => s.textContent), coupe: e.scrollHeight > e.clientHeight + 1 }));
+  verifier(tableau.lignes.length === 6 && !tableau.coupe, `Hall : le panneau des départs ne montre pas ses six lignes en entier (${tableau.lignes.length}, coupé : ${tableau.coupe})`);
+  verifier(/pour partir/.test(await p.$eval('.hall-conseil', (e) => e.textContent)), 'Hall : Darius ne dit pas d\'aller au guichet');
+  await photo('hall');
+  // 3. Les cinq guichets fermés : la fiche, « Bientôt », JARVIS, le passeport ; « D'accord » referme.
+  for (const z of fermes) {
+    await p.tap(`.hall [data-guichet="${z.quoi}"]`); await pause(400);
+    const f = await p.evaluate(() => { const e = document.querySelector('.hall-fen'); return e ? { titre: e.querySelector('.hall-ens')?.textContent ?? '', etat: e.querySelector('.hall-etat')?.textContent ?? '', texte: e.textContent, glisse: !!e.querySelector('[data-glisse]') } : null; });
+    verifier(f && z.nom.includes(f.titre.trim()) && f.etat === 'Bientôt' && /Rideau baissé/.test(f.texte) && /tampon sur 6/.test(f.texte) && !f.glisse, `Hall, guichet ${z.quoi} : fiche inattendue (${JSON.stringify(f)?.slice(0, 160)})`);
+    await controleHall(`Hall, guichet ${z.quoi}`); await photo(`hall-ferme-${z.quoi}`);
+    await p.tap('.hall-fen .sec'); await pause(300);
+    verifier(!(await p.$('.hall-fen')), `Hall, guichet ${z.quoi} : « D'accord » ne referme pas`);
+  }
+  verifier(Object.keys((await lire()).hall?.tampons ?? {}).length === 0, 'Hall : un guichet fermé a posé un tampon');
+  // 4. Les annonces : la pastille, les annonces à la une, les mises à jour, « Tout lire ».
+  const aLire = await pastille();
+  verifier(aLire > 0, 'Hall : pas de pastille « à lire » sur les annonces');
+  await p.tap('.hall-tableau'); await pause(400);
+  const unes = (await p.$$('.hall-une')).length, majs = (await p.$$('.hall-maj')).length;
+  verifier(unes >= 1 && majs === 3, `Hall, annonces : ${unes} annonce(s) et ${majs} mise(s) à jour`);
+  await controleHall('Hall, annonces'); await photo('hall-annonces');
+  verifier((await lire()).hall?.annoncesLues?.length === unes, 'Hall : les annonces montrées ne sont pas notées comme lues');
+  await p.tap('.hall-fen [data-tout]'); await pause(600);
+  verifier(await p.$('.nv-fenetre'), 'Hall : « Tout lire » n\'ouvre pas les nouveautés');
+  await p.tap('.nv-merci'); await pause(400);
+  verifier((await pastille()) === 0, `Hall : la pastille reste à ${await pastille()} après lecture`);
+  // La borne des mises à jour ouvre les mêmes annonces.
+  await p.tap('.hall [data-hall="majs"]'); await pause(400);
+  verifier(await p.$('.hall-fen .hall-maj'), 'Hall : la borne n\'ouvre pas les mises à jour'); await fermerHall();
+  // 5. Le passeport et les menus, avant d'avoir embarqué.
+  await p.tap('.hall .monde-dock [data-hall="passeport"]'); await pause(400);
+  verifier((await p.$$('.hall-fen .hp-tp')).length === 6, 'Hall : le bouton « Passeport » ne montre pas les six cases');
+  await controleHall('Hall, passeport'); await fermerHall();
+  await p.tap('.hall .monde-dock [data-hall="menus"]'); await pause(400);
+  verifier(!(await p.$('.hall-fen [data-menu="ile"]')), 'Hall : « Retourner sur l\'île » est proposé avant le premier embarquement');
+  await controleHall('Hall, menus'); await fermerHall();
+  // 6. Le guichet ouvert : la carte d'embarquement. Glissée à moitié, elle revient ; jusqu'au bout : tampon, puis l'île.
+  await p.tap(`.hall [data-guichet="${ouverts[0]?.quoi ?? 'sbh'}"]`); await pause(400);
+  verifier(/Carte d’embarquement/.test(await p.$eval('.hall-fen', (e) => e.textContent).catch(() => '')), 'Hall : le guichet ouvert ne montre pas la carte d\'embarquement');
+  await controleHall('Hall, guichet ouvert'); await photo('hall-embarquement');
+  const g = await p.$eval('[data-glisse]', (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top + r.height / 2, l: r.width }; });
+  await p.mouse.move(g.x + 26, g.y); await p.mouse.down(); await p.mouse.move(g.x + g.l * 0.45, g.y, { steps: 5 }); await p.mouse.up(); await pause(500);
+  verifier((await hash()) === '#hall' && !(await lire()).hall?.tampons?.sbh, 'Hall : une carte glissée à moitié fait embarquer');
+  await p.mouse.move(g.x + 26, g.y); await p.mouse.down(); await p.mouse.move(g.x + g.l - 10, g.y, { steps: 6 }); await p.mouse.up(); await pause(500);
+  const tampon = await p.$eval('.hall-fen .hp-tp.fait', (e) => e.textContent.trim()).catch(() => null);
+  verifier(/^SBH · \d{1,2} \S+$/.test(tampon ?? ''), `Hall : le tampon SBH daté n'est pas posé (${tampon})`);
+  await photo('hall-tampon');
+  await p.waitForFunction(() => !!window.__monde && location.hash === '#monde', null, { timeout: 60000 }).catch(() => note('Hall : après la carte glissée, le monde ne s\'ouvre pas'));
+  await pause(1500);
+  if (await p.$('.monde-carte [data-avatar]')) { await p.tap('.monde-carte [data-avatar]'); await pause(600); }
+  const avion = lieux.find((l) => l.id === 'ile')?.objets.find((o) => o.id === 'piste-avion'), borne = lieux.find((l) => l.id === 'ile')?.objets.find((o) => o.id === 'piste-hall');
+  verifier(avion && borne, 'Hall : l\'avion ou la borne de la piste manque sur l\'Île principale');
+  const ici = await etat();
+  verifier(ici?.lieu === 'ile' && avion && Math.hypot(ici.x - avion.porte.x, ici.z - avion.porte.z) < 6, `Hall : le joueur n'arrive pas à côté de l'avion (${JSON.stringify(ici)})`);
+  verifier(!(await p.$('.hall')), 'Hall : le hall reste affiché par-dessus le monde');
+  verifier(/^\d{4}-\d{2}-\d{2}$/.test((await lire()).hall?.tampons?.sbh ?? ''), 'Hall : le tampon n\'est pas dans la sauvegarde');
+  await photo('hall-arrivee');
+  // 7. Le Sac : le passeport, avec son tampon.
+  await p.tap('.monde-sac'); await pause(600);
+  verifier((await p.$$('[data-fenetre-sac] .hp-tp')).length === 6 && (await p.$$('[data-fenetre-sac] .hp-tp.fait')).length === 1, 'Hall : le Sac ne montre pas le passeport avec un tampon');
+  await p.evaluate(() => document.querySelector('.hp-sac')?.scrollIntoView({ block: 'center' })); await pause(200); await photo('hall-sac-passeport');
+  await p.tap('[data-sac-fermer]'); await pause(500);
+  // 8. La piste : l'avion et la borne proposent « Retourner au Hall » ; le hall revient, le monde s'arrête.
+  if (avion && borne) {
+    await va(avion.porte); await pause(900);
+    verifier((await p.$$eval('.monde-carte .mc-choix button', (l) => l.map((b) => b.textContent.trim()))).includes('Retourner au Hall'), 'Hall : l\'avion ne propose pas « Retourner au Hall »');
+    await controle('Hall, avion'); await photo('hall-avion');
+    await va({ x: borne.porte.x + 5, z: borne.porte.z + 5 }); await pause(600);
+    await va(borne.porte); await pause(900);
+    await controle('Hall, borne'); await photo('hall-borne');
+    await p.tap('.monde-carte .mc-choix button[data-action="hall"]').catch(() => note('Hall : la borne ne propose pas « Retourner au Hall »'));
+    await p.waitForSelector('.hall', { timeout: 8000 }).catch(() => note('Hall : la borne ne ramène pas au hall'));
+    await pause(700);
+    verifier((await hash()) === '#hall' && !(await p.$('.monde')) && !(await p.$('.hall-voile')), 'Hall : retour au hall inattendu (adresse, monde encore là, ou mot de bienvenue redonné)');
+    verifier(/repartir/.test(await p.$eval('.hall-conseil', (e) => e.textContent).catch(() => '')), 'Hall : au retour, Darius ne parle pas de repartir');
+    await photo('hall-retour');
+    // « Retourner sur l'île » : là où il était (devant la borne), sans repasser par le guichet.
+    await p.tap('.hall .monde-dock [data-hall="menus"]'); await pause(400);
+    await p.tap('.hall-fen [data-menu="ile"]').catch(() => note('Hall : pas de « Retourner sur l\'île » après le premier embarquement'));
+    await p.waitForFunction(() => location.hash === '#monde' && !!document.querySelector('.monde') && !document.querySelector('.hall'), null, { timeout: 20000 }).catch(() => note('Hall : « Retourner sur l\'île » ne ramène pas au monde'));
+    await pause(2500);
+    const la = await etat();
+    verifier(la?.lieu === 'ile' && Math.hypot(la.x - borne.porte.x, la.z - borne.porte.z) < 2, `Hall : le joueur ne revient pas là où il était (${JSON.stringify(la)})`);
+  }
+  // 9. Relance du jeu : il reprend là où il était, pas au hall.
+  await p.evaluate(() => { location.hash = '#monde'; });
+  await p.reload(); await p.waitForFunction(() => !!window.__monde || !!document.querySelector('.hall'), null, { timeout: 60000 }); await pause(1200);
+  verifier((await hash()) === '#monde' && !(await p.$('.hall')), 'Hall : à la relance, le joueur est renvoyé au hall');
+  // 10. Un joueur d'avant le hall (il a une place dans le monde, pas de passeport) : pas de hall, et son tampon.
+  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); delete c.hall; c.position = { lieu: 'ile', x: 0, z: 3 }; c.champInconnu = { garde: true }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); location.hash = '#monde'; });
+  await p.reload(); await p.waitForFunction(() => !!window.__monde || !!document.querySelector('.hall'), null, { timeout: 60000 }); await pause(1200);
+  const ancien = await lire();
+  verifier((await hash()) === '#monde' && !(await p.$('.hall')), 'Hall : un joueur d\'avant le hall y est renvoyé');
+  verifier(/^\d{4}-\d{2}-\d{2}$/.test(ancien.hall?.tampons?.sbh ?? ''), 'Hall : un joueur d\'avant le hall ne reçoit pas son tampon');
+  verifier(ancien.champInconnu?.garde === true, 'Hall : la sauvegarde a effacé un champ qu\'elle ne connaît pas');
   await bilan();
 }
 
