@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
-import { avanceesAction, cadrageAction, cibleAction, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
+import { avanceesAction, cadrageAction, cibleAction, departReleve, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
 import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, placeDebout, planReleve, positionsA, type EtapeReleve, type PlanReleve, type PoseReleve } from '../moteur/releve';
 import { POSES_RELEVE } from './poses-releve';
 import { instantSemblant } from '../moteur/suite-action';
@@ -835,7 +835,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // il s'est relevé ; Corentin, 10/12/2026). `libre` : le joueur est relevé, il a repris la main ; le personnage finit
   // de se relever tout seul. `seul` : le personnage n'est plus là. `parle` : appelée une fois, quand le personnage
   // commence à se relever (il dit sa phrase pendant qu'il se relève) ; `dit` : c'est fait.
-  let actionJouee: { action: string; tete: (typeof tetes)[number]; debut: number; ecart: number; angle: number; x: number; z: number; instant?: number; fin: (ok: boolean) => void; libre?: boolean; seul?: boolean; parle?: () => void; dit?: boolean;
+  let actionJouee: { action: string; tete: (typeof tetes)[number]; debut: number; ecart: number; angle: number; face?: number; x: number; z: number; instant?: number; fin: (ok: boolean) => void; libre?: boolean; seul?: boolean; parle?: () => void; dit?: boolean;
     releve?: { debut: number; plan: PlanReleve; place: { x: number; z: number }; attaquant: { depart: PoseReleve; x: number; z: number }; defenseur: { depart: PoseReleve; x: number; z: number } } } | null = null;
   /** Le joueur n'a pas la main : l'action se joue, ou il se relève. */
   const tenu = () => !!actionJouee && !actionJouee.libre;
@@ -1299,7 +1299,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
           const debut = Math.min(quand, duree), pos = positionsA(a.action, debut);
           // L'endroit où chacun sera debout : ses pieds, décalés de ce que dit sa position (`avance`, vers son avant).
           const dA = POSES_RELEVE[pos.attaquant]?.avance ?? 0, dD = POSES_RELEVE[pos.defenseur]?.avance ?? 0;
-          const attaquant = { depart: pose.attaquant, x: jx - sx * dA * T, z: jz - sz * dA * T }, defenseur = { depart: pose.defenseur, x: px + sx * dD * T, z: pz + sz * dD * T };
+          // L'attaquant peut finir tourné (hanché : dos à son point de départ) : il se relève dans ce sens-là et le garde.
+          const fa = a.angle + (pose.attaquant.tourne ?? 0);
+          a.face = fa;
+          const attaquant = { depart: departReleve(pose.attaquant), x: jx - Math.sin(fa) * dA * T, z: jz - Math.cos(fa) * dA * T }, defenseur = { depart: departReleve(pose.defenseur), x: px + sx * dD * T, z: pz + sz * dD * T };
           // Le joueur reste là où il s'est relevé : juste le pas qu'il faut pour ne pas être sur la place du personnage
           // (qui y revient), dans un mur ou dans un meuble.
           const place = collisionner(placeDebout(attaquant, a, parti ? null : a.tete, (a.tete.b?.l ?? 0) / 2 + R.rayonPerso), durs.filter((o) => o !== a.tete.b), bordDe(lieu), obstacles);
@@ -1324,12 +1327,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
           // Le joueur (l'attaquant), tant qu'il n'a pas repris la main.
           if (!a.libre) {
             if (r && tr >= 0) {
-              const i = relever(corps, pantinJoueur, r.plan.attaquant, r.attaquant, a.angle, SOL + solJoueur, r.place);
+              const i = relever(corps, pantinJoueur, r.plan.attaquant, r.attaquant, a.face ?? a.angle, SOL + solJoueur, r.place);
               if (i.fini && a.instant === undefined) {
                 a.libre = true;
                 // Il reste là où il s'est relevé ; la vue, qui suivait les deux lutteurs, glisse vers lui sans à-coup.
                 decalVue.x += perso.x - r.place.x; decalVue.z += perso.z - r.place.z;
-                perso = { ...perso, x: r.place.x, z: r.place.z };
+                perso = { ...perso, x: r.place.x, z: r.place.z, angle: a.face ?? perso.angle };
                 corps.position.set(perso.x, SOL + haut(perso.x, perso.z), perso.z); corps.rotation.set(0, perso.angle, 0); if (pantinJoueur) poserPantin(pantinJoueur);
               }
             } else {

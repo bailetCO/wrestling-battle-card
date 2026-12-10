@@ -280,3 +280,26 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - **Les vidéos ne sont pas dans le dépôt** (contenu d'autres créateurs) : elles ont servi de modèle hors dépôt.
 - **Crochet d'essai** : `window.__monde.tourner(angle, inclinaison)` place la caméra de côté (aperçu seulement), pour les
   photos de poses.
+
+## Bouton d'action à trois gestes (discussion secondaire, 10/12/2026 soir)
+
+- **Avis de Corentin sur les planches** : « pas mal pour un début, mais il faut attendre les pantins articulés pour
+  vraiment juger ». Il propose d'écrire lui-même le détail de chaque image des vidéos pour mieux régler les poses.
+- **Choix de Corentin (QCM)** : le bouton propose **les 3 gestes seulement** (Arraché de tête, Hanché, Bras à la volée ;
+  noms validés) ; la Double jambe quitte le bouton du monde et reste pour les scènes de combat ; après un geste sur
+  Malik, un gardien, le Rival… : **« Combat comme avant »** (sa phrase, puis son combat) ; images des boutons :
+  **dessin simple tout de suite, illustration ensuite**.
+- **Fait** : `REGLES.monde.action.proposees` et `actionsProposees()` ; trois boutons ronds à pictogramme
+  (`src/page/pictos-geste.ts`, `.monde-actions` dans `src/page/ecrans/monde.ts` et `style.css`), un toucher lance le
+  geste ; les poses des trois gestes (`actions['arrache-tete' | 'hanche' | 'bras-volee']`), la rotation du corps
+  (`tourne`) ; relevé : le joueur garde le sens où il a fini (`face`), la roulade repart de « sur le dos »
+  (`departReleve`). Tests : `tests/action-monde.test.ts` (3 nouveaux), `tests/pictos-geste.test.ts`.
+- **Robot `ACTION=1`** : adapté (premier bouton = arraché de tête : le joueur finit debout, à quelques pas ; il revient
+  devant Malik avant de recommencer). Les poses figées du relevé s'essaient toujours avec la double jambe.
+- **Illustrations des boutons** : lot `outils/pieces-a-joindre/lots/gestes-boutons.json` (une planche 2 × 2, même style
+  que les logos d'action : joueur blanc crème, autre doré, plus un « geste surprise »), page
+  https://claude.ai/artifact/1NkbbP9BNxx9uuVWXyAhtZ. Sortie : `generations/gestes-boutons/planche-1.png`. À l'arrivée :
+  découper (comme `outils/importer_actions.py`) en `public/ui/icones/geste-<id>.webp` et les poser dans les boutons.
+- **À reprendre avec les pantins à 15 pièces** : prises serrées (coudes), genou au sol, passage au-dessus de la hanche ;
+  l'arraché de tête fait reculer le joueur de plus de 2 m (à resserrer).
+

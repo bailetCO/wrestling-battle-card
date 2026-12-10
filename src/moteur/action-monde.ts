@@ -1,6 +1,6 @@
 // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026). Règles sans affichage.
-// Le joueur a une action de lutte choisie (aujourd'hui une seule : la double jambe). Près d'un personnage qui a un
-// modèle 3D, il peut la faire sur lui : les deux modèles jouent l'action en pantin, puis se relèvent (releve.ts).
+// Près d'un personnage qui a un modèle 3D, le joueur choisit un geste parmi ceux du bouton d'action (`proposees` :
+// arraché de tête, hanché, bras à la volée ; la double jambe, `choisie`, reste pour les scènes de combat) et le fait sur lui : les deux modèles jouent l'action en pantin, puis se relèvent (releve.ts).
 // Ce qui suit (son combat se lance, ou il fait semblant de vouloir lutter) : src/moteur/suite-action.ts.
 //
 // L'animation est décrite en données (REGLES.monde.action.actions) : une suite de poses clés. Les pièces ont des
@@ -19,7 +19,9 @@ export interface PnjAction { id: string; x: number; z: number; modele: boolean }
 
 /** L'action de lutte du joueur (une seule pour l'instant ; il la choisira plus tard). */
 export const actionChoisie = (): string => A.choisie;
-/** Le nom d'une action, écrit sur son bouton. */
+/** Ce que le bouton d'action propose près d'un personnage : les gestes de `proposees` qui existent, dans l'ordre. */
+export const actionsProposees = (): string[] => A.proposees.filter((a) => !!A.actions[a]);
+/** Le nom d'une action (lu par le bouton, qui ne montre que son pictogramme). */
 export const nomAction = (action: string): string => A.actions[action]?.nom ?? '';
 /** La durée totale d'une action, en secondes (la fin de sa dernière phase). */
 export const dureeAction = (action: string): number => A.actions[action]?.phases.at(-1)?.fin ?? 0;
@@ -85,4 +87,13 @@ export function avanceesAction(pose: PoseAction, ecartDepart: number): { attaqua
  */
 export function cadrageAction(enCours: boolean): { vers: number; derriere: number } {
   return enCours ? { vers: A.cadrage.vers, derriere: A.cadrage.derriere } : { vers: 0, derriere: 0 };
+}
+
+/**
+ * La pose d'où part le relevé : celle de la fin de l'action, avec l'inclinaison ramenée entre -π et π (après une
+ * roulade avant, « un tour et demi » et « sur le dos » sont la même pose : il ne refait pas le tour pour se relever).
+ */
+export function departReleve(p: PosePantin): PosePantin {
+  const tour = 2 * Math.PI, penche = p.penche - tour * Math.round(p.penche / tour);
+  return { ...p, penche };
 }

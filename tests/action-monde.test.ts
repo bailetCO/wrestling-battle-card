@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { actionChoisie, actionFinie, avanceesAction, cadrageAction, cibleAction, dureeAction, nomAction, phaseAction, poseAction } from '../src/moteur/action-monde';
+import { actionChoisie, actionFinie, actionsProposees, departReleve, avanceesAction, cadrageAction, cibleAction, dureeAction, nomAction, phaseAction, poseAction } from '../src/moteur/action-monde';
 
 const A = REGLES.monde.action, DJ = 'double-jambe';
 const proche = (a: number, b: number, message?: string) => assert.ok(Math.abs(a - b) < 1e-9, message ?? `${a} ≠ ${b}`);
@@ -158,3 +158,28 @@ test('Cadrage : pendant l’action, la vue va du joueur vers le personnage ; sin
 });
 
 // Ce qui suit l'action (le combat du personnage, ou sa garde pour rire) : tests/suite-action.test.ts.
+
+test('Gestes du monde : le bouton d’action propose trois gestes, dans l’ordre, et la double jambe n’en fait pas partie', () => {
+  assert.deepEqual(actionsProposees(), ['arrache-tete', 'hanche', 'bras-volee']);
+  assert.deepEqual(actionsProposees().map(nomAction), ['Arraché de tête', 'Hanché', 'Bras à la volée']);
+  assert.ok(A.actions[DJ], 'la double jambe reste définie, pour les scènes de combat');
+});
+
+test('Gestes du monde : chaque geste a ses moments, finit dans une position d’où l’on se relève, et aucun ne dure plus de 2 secondes', () => {
+  for (const g of actionsProposees()) {
+    const a = A.actions[g], fin = a.phases.at(-1)!;
+    assert.ok(dureeAction(g) > 1 && dureeAction(g) <= 2, `${g} : ${dureeAction(g)} s`);
+    assert.ok(a.phases.every((p, i) => !i || p.fin > a.phases[i - 1].fin), `${g} : moments dans l'ordre`);
+    assert.ok(a.poses.every((p, i) => !i || p.t > a.poses[i - 1].t), `${g} : poses dans l'ordre`);
+    proche(a.poses.at(-1)!.t, fin.fin);
+    for (const qui of [fin.attaquant, fin.defenseur]) assert.ok(REGLES.monde.releve.positions[qui as keyof typeof REGLES.monde.releve.positions], `${g} : position de fin inconnue (${qui})`);
+  }
+});
+
+test('Gestes du monde : après une roulade avant, le relevé part de la pose « sur le dos », sans refaire le tour', () => {
+  const fin = poseAction('arrache-tete', dureeAction('arrache-tete'), 1)!.defenseur;
+  assert.ok(fin.penche > Math.PI, 'la roulade finit au-delà du demi-tour');
+  assert.ok(Math.abs(departReleve(fin).penche + Math.PI / 2) < 0.01, 'sur le dos');
+  proche(departReleve({ haut: 0, penche: 0.3, pieces: {} }).penche, 0.3);
+  assert.equal(departReleve({ haut: 0.2, penche: 0, tourne: 1, pieces: { tete: 1 } }).tourne, 1);
+});
