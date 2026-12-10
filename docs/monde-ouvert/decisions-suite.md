@@ -2188,3 +2188,17 @@ Malik attaque aux jambes dans le monde). Les niveaux du cerveau s'en sont trouv�
     Eric en tenue Blackout apparaît aussi comme personnage sur une autre île, avec un simple message d'information ;
     le gardien du Vestiaire garde sa tenue bleu nuit. Île et message à proposer quand le modèle sera livré.
   - Rien n'est codé tant que le modèle 3D n'est pas livré.
+
+## Skins des personnes réelles pour le joueur (Corentin, 10/12/2026)
+- Demande : générer le modèle 3D de toutes les personnes réelles du jeu ; le joueur, après avoir choisi son sexe de
+  départ, pourra choisir un skin parmi elles.
+- État : 16 ont déjà leur modèle (Christophe, David, Cocoach, Eric, Jo, Malik, Pedro, Quentin, Resul, Tengiz, Tony,
+  Marwan, Johnny, Yalouz, Yanis, Micka). 9 à faire : Aldric, Améline, Axel, Manon, Rifat, Sofiane, Stephan, Virgil,
+  StickiFlo. Lot d'images `monde-createurs-3.json` (page https://claude.ai/artifact/Yad4E3WCpQy3dVCWhbVKxr), lot 3D
+  prêt `3d-createurs-3.json`, à envoyer quand les fiches 4 vues existent.
+- Réponses de Corentin (QCM) : tenue de sport de leur discipline ; un skin n'est proposé que si le joueur **possède la
+  carte** de la personne (gratuit) ; les skins sont **filtrés par le sexe choisi** (femmes : Jo, Améline, Manon) ;
+  StickiFlo oui, **Team Warrior non** (une équipe reste en carte).
+- Pas encore codé. À faire quand les modèles arrivent : le choix du skin (règle dans `src/moteur`, un test par règle),
+  son écran, et la sauvegarde du skin porté. StickiFlo : seule référence, une carte de Noël à plusieurs personnes ; une
+  photo de lui seul donnerait une meilleure fiche.

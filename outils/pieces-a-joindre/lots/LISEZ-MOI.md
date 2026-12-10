@@ -188,3 +188,10 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   Sortie : `generations/monde-createurs/eric-blackout.png`.
   Ensuite seulement : lot 3D `3d-eric-blackout.json` (une fiche, sortie `eric-blackout.glb`), à publier en
   « Prompts 3D — Eric Blackout » avec `construire-3d.py` quand la fiche 4 vues est validée par Corentin.
+- `monde-createurs-3.json` (10/12/2026, branche `monde-ouvert`) : les 9 personnes réelles du jeu sans modèle 3D (Aldric,
+  Améline, Axel, Manon, Rifat, Sofiane, Stephan, Virgil, StickiFlo), chacune dans la tenue de sa discipline (lutte :
+  maillot rouge et or ; MMA : short de combat ; boxe : short de boxe ; logo WBC seul), fiche 4 vues d'après leurs
+  cartes déjà dans le jeu (aucune photo), page https://claude.ai/artifact/Yad4E3WCpQy3dVCWhbVKxr.
+  Sorties : `generations/monde-createurs/<nom>-sport.png`. Team Warrior (une équipe) n'a pas de modèle.
+  Ensuite seulement : lot 3D `3d-createurs-3.json` (9 fiches, sorties `<nom>.glb`), à publier en
+  « Prompts 3D — Créateurs, suite » avec `construire-3d.py` quand les fiches 4 vues sont sur `generations-chrome`.

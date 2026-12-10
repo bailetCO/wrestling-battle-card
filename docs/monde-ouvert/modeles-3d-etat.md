@@ -103,6 +103,8 @@ la session locale ; livré ; branché = visible dans le jeu.
 | Eric, Tony, Resul incognito | oui | **oui, nouveau** (`3d-persos-2`) | annoncés le 08/12, jamais livrés | non | non |
 | Jo en tenue de Noël, arbitre des tournois, Maman de Coco v2, Ludo le brocanteur | **non** (fiche 4 vues absente de `generations-chrome`) | non | non | non | non |
 | Papa de Coco, Toto, Darius, le Coureur, Corentin, Coco, Bakary, Jasur, Almaz, Kian, Levan, JARVIS | **non** (pas de fiche 4 vues) | non | non | non | non |
+| Eric en tenue Blackout (skin de sa carte) | **en cours** (`monde-eric-blackout`, d'après ses photos) | oui, prêt (`3d-eric-blackout`) | non | non | non |
+| 9 créateurs en tenue de sport : Aldric, Améline, Axel, Manon, Rifat, Sofiane, Stephan, Virgil, StickiFlo (skins du joueur) | **en cours** (`monde-createurs-3`) | oui, prêt (`3d-createurs-3`) | non | non | non |
 | Lutteur d'essai rouge / bleu (combat) | oui (`combat-3d/lutteur-*.png`) | **oui, nouveau** (`3d-combat`, un seul modèle teint) | non | non | non |
 | « Mon lutteur » (lutteurs du sac à dos) | non (à décider : le lutteur d'essai teint aux couleurs de la carte ?) | non | non | non | non |
 
