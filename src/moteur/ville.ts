@@ -1,0 +1,151 @@
+// Une ville du monde ouvert (Corentin, 10/12/2026) : la carte « USA » du hall, New York. Règles sans affichage ;
+// tous les chiffres sont dans REGLES.monde.newYork.
+// Une ville n'est pas une île : c'est une grande carte quadrillée d'avenues (nord-sud) et de rues (est-ouest).
+// - Entre les rues : des pâtés de maisons. Le joueur marche sur la chaussée et sur les trottoirs ; les immeubles
+//   l'arrêtent. Un « square » est un pâté de maisons sans immeuble (un petit parc).
+// - Le grand parc n'a ni rue ni immeuble : des arbres, des lacs (on en fait le tour), des buttes, des allées.
+// - Les bords sont fermés : l'eau tout autour (un quai, on ne descend pas dans l'eau), et au nord une autoroute
+//   barrée d'un bord à l'autre. Les ponts et les tunnels sont barrés eux aussi : on ne quitte pas la ville.
+import { REGLES } from './config';
+import { arrondir, distanceRivage, surTerre, type Terrain } from './relief';
+import { distanceSegment, type Batiment, type Decor, type Position } from './monde';
+
+export interface Rect { x1: number; x2: number; z1: number; z2: number }
+/** Un pâté de maisons, trottoirs compris. `square` : le nom du petit parc qu'il porte (alors sans immeuble). */
+export interface Pate extends Rect { square?: string }
+/** Un immeuble : son centre, sa largeur (x), sa profondeur (z), sa hauteur. `teinte` : le rang de sa couleur. */
+export interface Immeuble { x: number; z: number; l: number; p: number; h: number; teinte: number; nom?: string; fleche?: number }
+export interface Lac { nom: string; x: number; z: number; r: number }
+/** Un pont (côté est) ou un tunnel (côté ouest) barré : là où il quitte la rive, et de quel côté il part (1 : est). */
+export interface Sortie { nom: string; x: number; z: number; cote: 1 | -1 }
+export interface Ville {
+  nom: string; terrain: Terrain; pates: Pate[]; immeubles: Immeuble[];
+  parc: Rect & { nom: string }; lacs: Lac[]; arbres: Position[]; allees: readonly (readonly [number, number][])[];
+  /** L'autoroute barrée du nord : un mur d'un bord à l'autre de la carte. */
+  barriere: { x: number; z: number; l: number; p: number };
+  ponts: Sortie[]; tunnels: Sortie[]; depart: Position;
+  /** Ce qui ferme chaque pont et chaque tunnel : un mur de la rive jusqu'à sa barrière de chantier (`face` : où elle est dessinée), en travers de la rue. */
+  barrages: { x: number; z: number; l: number; p: number; face: number }[];
+}
+type Reglages = typeof REGLES.monde.newYork;
+
+// Un nombre entre 0 et 1, toujours le même pour les mêmes rangs (la variété des immeubles et des arbres : ce n'est
+// pas le hasard du jeu, rien ne se tire au sort).
+const varie = (a: number, b: number, c = 0): number => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); };
+const dans = (r: Rect, x: number, z: number, marge = 0): boolean => x >= r.x1 - marge && x <= r.x2 + marge && z >= r.z1 - marge && z <= r.z2 + marge;
+
+/** La terre à la hauteur `z` : de quel x à quel x (null : que de l'eau). */
+export function largeurTerre(contour: Terrain['contour'], z: number): [number, number] | null {
+  const xs: number[] = [];
+  for (let i = 0, j = contour.length - 1; i < contour.length; j = i++) {
+    const [ax, az] = contour[j], [bx, bz] = contour[i];
+    if ((az > z) !== (bz > z)) xs.push(ax + ((z - az) / (bz - az)) * (bx - ax));
+  }
+  return xs.length < 2 ? null : [Math.min(...xs), Math.max(...xs)];
+}
+
+/** La surface d'un contour, en m² (pour comparer la taille de la ville à celle de l'archipel). */
+export function aireContour(contour: Terrain['contour']): number {
+  let a = 0;
+  for (let i = 0, j = contour.length - 1; i < contour.length; j = i++) a += contour[j][0] * contour[i][1] - contour[i][0] * contour[j][1];
+  return Math.abs(a) / 2;
+}
+
+/** Les rues (z) de la ville, du nord au sud. */
+export const ruesDe = (V: Reglages = REGLES.monde.newYork): number[] => Array.from({ length: Math.round((V.rues.a - V.rues.de) / V.rues.pas) + 1 }, (_, i) => V.rues.de + i * V.rues.pas);
+
+/** La ville construite d'après ses réglages : toujours la même. */
+export function construireVille(V: Reglages = REGLES.monde.newYork): Ville {
+  const P = V.parc, demi = V.largeurRue / 2;
+  const terrain: Terrain = {
+    contour: arrondir(V.contour), trace: V.contour, quai: V.bordQuai,
+    reliefs: P.buttes.map((b) => ({ type: 'colline' as const, nom: b.nom, x: b.x, z: b.z, rx: b.rx, rz: b.rz })),
+  };
+  const parc = { nom: P.nom, x1: P.x1 + demi, x2: P.x2 - demi, z1: P.z1 + demi, z2: P.z2 - demi };
+  // Les colonnes entre deux avenues, plus une de chaque côté jusqu'à l'eau ; les rangées entre deux rues.
+  const av = [...V.avenues].sort((a, b) => a - b), rues = ruesDe(V);
+  const colonnes: [number, number][] = [[-Infinity, av[0] - demi], ...av.slice(1).map((a, i): [number, number] => [av[i] + demi, a - demi]), [av[av.length - 1] + demi, Infinity]];
+  const pates: Pate[] = [], immeubles: Immeuble[] = [];
+  rues.slice(1).forEach((rue, j) => {
+    const z1 = rues[j] + demi, z2 = rue - demi;
+    // La terre disponible le long de la rangée, à `quai` de l'eau.
+    const bords = [z1, (z1 + z2) / 2, z2].map((z) => largeurTerre(terrain.contour, z));
+    if (bords.some((b) => !b)) return;
+    const gauche = Math.max(...bords.map((b) => b![0])) + V.quai, droite = Math.min(...bords.map((b) => b![1])) - V.quai;
+    colonnes.forEach(([c1, c2], i) => {
+      const x1 = Math.max(c1, gauche), x2 = Math.min(c2, droite);
+      if (x2 - x1 < V.largeurMin) return;
+      if (x1 >= P.x1 && x2 <= P.x2 && z1 >= P.z1 && z2 <= P.z2) return; // le grand parc : ni rue ni immeuble
+      const pate: Pate = { x1, x2, z1, z2 };
+      const square = V.squares.find((s) => dans(pate, s.x, s.z));
+      if (square) { pates.push({ ...pate, square: square.nom }); return; }
+      pates.push(pate);
+      // Ses immeubles, côte à côte, derrière le trottoir.
+      const l = x2 - x1 - 2 * V.trottoir, p = z2 - z1 - 2 * V.trottoir, n = Math.max(1, Math.round(l / V.lot));
+      const q = V.quartiers.find((k) => (z1 + z2) / 2 < k.jusqua) ?? V.quartiers[V.quartiers.length - 1];
+      for (let k = 0; k < n; k++) {
+        const x = x1 + V.trottoir + (k + 0.5) * (l / n), z = (z1 + z2) / 2;
+        const tour = V.gratteCiels.find((g) => Math.abs(g.x - x) <= l / n / 2 && g.z >= z1 && g.z <= z2);
+        immeubles.push({
+          x, z, l: l / n, p, h: tour ? tour.h : Math.round((q.min + (q.max - q.min) * varie(i, j, k)) * 2) / 2, teinte: Math.floor(varie(j, i, k + 7) * 6),
+          ...(tour ? { nom: tour.nom, fleche: tour.fleche } : {}),
+        });
+      }
+    });
+  });
+  // Les arbres : ceux du grand parc (ni dans un lac, ni sur une allée), et quatre par square.
+  const arbres: Position[] = [];
+  let k = 0;
+  for (let gx = parc.x1 + 2; gx <= parc.x2 - 2; gx += P.pasArbres) for (let gz = parc.z1 + 2; gz <= parc.z2 - 2; gz += P.pasArbres) {
+    k++;
+    const x = Math.min(parc.x2 - 1.5, Math.max(parc.x1 + 1.5, gx + (varie(k, 1) - 0.5) * 3)), z = Math.min(parc.z2 - 1.5, Math.max(parc.z1 + 1.5, gz + (varie(k, 2) - 0.5) * 3));
+    if (P.lacs.some((l) => Math.hypot(x - l.x, z - l.z) < l.r + 2)) continue;
+    if (P.allees.some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < P.libreAllee))) continue;
+    if (varie(k, 3) < 0.15) continue; // des clairières
+    arbres.push({ x, z });
+  }
+  for (const s of pates.filter((q) => q.square)) for (const kx of [0.25, 0.75]) for (const kz of [0.25, 0.75]) arbres.push({ x: s.x1 + (s.x2 - s.x1) * kx, z: s.z1 + (s.z2 - s.z1) * kz });
+  const rive = (z: number, cote: 1 | -1) => { const t = largeurTerre(terrain.contour, z)!; return cote === 1 ? t[1] : t[0]; };
+  const xs = terrain.contour.map(([x]) => x), milieu = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const ponts = V.ponts.map((p) => ({ nom: p.nom, z: p.z, x: rive(p.z, 1), cote: 1 as const })), tunnels = V.tunnels.map((p) => ({ nom: p.nom, z: p.z, x: rive(p.z, -1), cote: -1 as const }));
+  return {
+    nom: V.nom, terrain, pates, immeubles, parc, lacs: P.lacs.map((l) => ({ ...l })), arbres, allees: P.allees,
+    barriere: { x: milieu, z: V.barriere.z, l: Math.max(...xs) - Math.min(...xs) + 20, p: V.barriere.epaisseur },
+    ponts, tunnels,
+    barrages: [...ponts, ...tunnels].map((p) => {
+      const recul = p.cote === 1 ? V.barrage.pont : V.barrage.tunnel, l = recul + V.barrage.epaisseur / 2;
+      return { x: p.x - p.cote * l / 2, z: p.z, l, p: V.largeurRue + 2 * V.trottoir, face: p.x - p.cote * recul };
+    }),
+    depart: { ...V.depart },
+  };
+}
+
+/** Sur quoi on marche en un point : l'eau, le quai (au bord de l'eau), le parc, un trottoir ou la chaussée. */
+export function solVille(v: Ville, x: number, z: number, V: Reglages = REGLES.monde.newYork): 'eau' | 'quai' | 'parc' | 'trottoir' | 'chaussee' {
+  if (!surTerre(v.terrain, x, z)) return 'eau';
+  if (dans(v.parc, x, z)) return 'parc';
+  const pate = v.pates.find((p) => dans(p, x, z));
+  if (pate) return pate.square ? 'parc' : 'trottoir';
+  return distanceRivage(v.terrain, x, z) < V.quai - 0.5 ? 'quai' : 'chaussee';
+}
+
+// Ce qui arrête le joueur, sous la forme que connaissent les collisions du monde (collisionner) : un mur par pâté de
+// maisons (ses immeubles se touchent), et l'autoroute barrée. Ces murs ne proposent aucune interaction.
+const mur = (id: string, x: number, z: number, l: number, p: number): Batiment => ({ id, nom: '', ecran: null, x, z, l, p, h: 1, porte: { x: 1e6, z: 1e6 } });
+export function solidesVille(v: Ville, V: Reglages = REGLES.monde.newYork): Batiment[] {
+  const t = V.trottoir;
+  return [
+    ...v.pates.filter((p) => !p.square).map((p, i) => mur(`ville-pate-${i}`, (p.x1 + p.x2) / 2, (p.z1 + p.z2) / 2, p.x2 - p.x1 - 2 * t, p.z2 - p.z1 - 2 * t)),
+    mur('ville-barriere', v.barriere.x, v.barriere.z, v.barriere.l, v.barriere.p),
+    ...v.barrages.map((b, i) => mur(`ville-barrage-${i}`, b.x, b.z, b.l, b.p)),
+  ];
+}
+
+/** Le décor planté d'une ville : ses arbres (feuillus) et ses lacs, que le joueur contourne. */
+export function decorVille(v: Ville): Decor[] {
+  const D = REGLES.monde.decor;
+  return [
+    ...v.lacs.map((l): Decor => ({ type: 'lac', nom: l.nom, x: l.x, z: l.z, r: l.r, taille: l.r, haut: 0 })),
+    ...v.arbres.map((a, i): Decor => ({ type: 'arbre', essence: 'feuillu', x: a.x, z: a.z, r: D.rayonArbre * 0.6, taille: 1.1 + varie(i, 5) * 0.6, haut: 3.4 + varie(i, 6) * 1.4 })),
+  ];
+}

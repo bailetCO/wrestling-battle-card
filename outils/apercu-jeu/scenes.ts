@@ -18,6 +18,7 @@ export interface Scene {
   detail: string;
   lieu?: string; // le lieu où arriver (rien : le départ habituel)
   objet?: string; // l'élément devant lequel arriver (rien : l'entrée du lieu)
+  ou?: { x: number; z: number }; // un point précis du lieu où arriver (une grande carte sans élément à cet endroit)
   regler?: (c: Collection) => void; // le réglage de la partie fictive
   apres?: 'booster'; // une fois dans le monde : ouvrir un booster d'essai
   neuf?: boolean; // repartir d'une partie fictive toute neuve
@@ -93,6 +94,8 @@ export const SCENES: Scene[] = [
   { id: 'arbitre-lecons', nom: 'Devant l’arbitre de l’entraînement', detail: 'Les leçons du règlement.', lieu: 'club', objet: 'club-arbitre' },
   { id: 'arbitre-question', nom: 'Devant l’arbitre des tournois', detail: 'La question du jour (pas encore répondue).', lieu: 'competition', objet: 'competition-arbitre',
     regler: (c) => { ouvrir(c, 'pont-competition'); delete c.arbitre; } },
+  { id: 'newyork', nom: 'New York · Battery Park (carte USA, étape 1 : le terrain)', detail: 'Manhattan en volumes simples : les rues, les immeubles, Central Park au nord, les bords fermés. Pas encore de bâtiment utile.', lieu: 'newyork' },
+  { id: 'newyork-parc', nom: 'New York · Central Park', detail: 'À l’entrée sud du parc : les allées, les lacs, les buttes.', lieu: 'newyork', ou: { x: 0, z: -33 } },
   { id: 'tenues', nom: 'Vestiaire · Mes tenues', detail: 'Tenue de sport gagnée (à annoncer), tenue Beach encore fermée.', lieu: 'vestiaire', objet: 'vestiaire-tenues',
     regler: (c) => { c.tenues = { debloquees: ['aventure', 'sport'], portee: 'aventure', aAnnoncer: [] }; } },
   { id: 'skins', nom: 'Vestiaire · Mes tenues, avec des skins', detail: 'Cartes de Tony, Eric, StickiFlo et Jo : Tony et Eric proposés (modèle rangé, lutteur) ; StickiFlo attend son modèle, Jo est pour la lutteuse.', lieu: 'vestiaire', objet: 'vestiaire-tenues',
@@ -164,7 +167,7 @@ export function appliquerScene(s: Scene, c: Collection): void {
   const lieu = s.lieu ? LIEUX[s.lieu] : null;
   if (!lieu) { delete c.position; return; }
   const o = s.objet ? lieu.objets.find((b) => b.id === s.objet) : null;
-  const ou = o ? o.porte : lieu.depart;
+  const ou = o ? o.porte : s.ou ?? lieu.depart;
   c.position = { lieu: lieu.id, x: Math.round(ou.x * 10) / 10, z: Math.round(ou.z * 10) / 10 };
 }
 

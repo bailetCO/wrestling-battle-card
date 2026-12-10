@@ -1,0 +1,154 @@
+// La carte « USA » du hall : New York (src/moteur/ville.ts, chiffres : REGLES.monde.newYork). Étape 1 : le terrain.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { REGLES } from '../src/moteur/config';
+import { TERRAINS } from '../src/monde/terrains';
+import { LIEUX } from '../src/monde/lieux';
+import { VILLE_NEW_YORK as NY, NEW_YORK } from '../src/monde/new-york';
+import { aireContour, construireVille, decorVille, largeurTerre, ruesDe, solVille, solidesVille } from '../src/moteur/ville';
+import { collisionner, decorDuLieu, bordDe } from '../src/moteur/monde';
+import { distanceRivage, hauteurMarche, surTerre } from '../src/moteur/relief';
+
+const V = REGLES.monde.newYork, r = REGLES.monde.rayonPerso;
+const solides = solidesVille(NY), decor = decorDuLieu(NEW_YORK);
+// Le joueur peut-il se tenir là ? (aucune collision ne le déplace)
+const libre = (x: number, z: number) => { const p = collisionner({ x, z }, solides, bordDe(NEW_YORK), decor); return Math.hypot(p.x - x, p.z - z) < 1e-6; };
+
+// Tous les endroits que le joueur peut atteindre à pied depuis l'arrivée (un pas de 1 m, dans les quatre directions).
+const PAS = 1;
+const atteints = (() => {
+  const cle = (i: number, j: number) => `${i},${j}`, vus = new Set<string>(), file: [number, number][] = [];
+  const d = NY.depart, i0 = Math.round(d.x / PAS), j0 = Math.round(d.z / PAS);
+  vus.add(cle(i0, j0)); file.push([i0, j0]);
+  while (file.length) {
+    const [i, j] = file.pop()!;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const k = cle(i + di, j + dj);
+      if (vus.has(k) || !libre((i + di) * PAS, (j + dj) * PAS)) continue;
+      vus.add(k); file.push([i + di, j + dj]);
+    }
+  }
+  return vus;
+})();
+const atteint = (x: number, z: number) => atteints.has(`${Math.round(x / PAS)},${Math.round(z / PAS)}`);
+
+test('New York est un lieu du monde : une ville, pas une île', () => {
+  assert.equal(LIEUX.newyork, NEW_YORK);
+  assert.equal(NEW_YORK.decor, 'ville');
+  assert.ok(NEW_YORK.ville && NEW_YORK.terrain);
+  assert.equal(NEW_YORK.terrain!.quai, V.bordQuai, 'la côte est un quai');
+});
+
+test('taille : la carte est au moins aussi grande que tout l’archipel réuni (toutes les îles)', () => {
+  const archipel = Object.values(TERRAINS).reduce((s, t) => s + aireContour(t.contour), 0);
+  const ville = aireContour(NY.terrain.contour);
+  assert.ok(ville >= archipel, `New York ${Math.round(ville)} m², archipel ${Math.round(archipel)} m²`);
+  assert.ok(ville <= archipel * 3.5, 'mais pas démesurée : on la traverse à pied');
+  const zs = NY.terrain.contour.map(([, z]) => z), long = Math.max(...zs) - Math.min(...zs);
+  assert.ok(long / REGLES.monde.vitesseCourse < 90, 'on la traverse en courant en moins d’une minute et demie');
+});
+
+test('forme : Manhattan, tout en longueur du nord au sud, et la pointe au sud (Battery Park)', () => {
+  const xs = NY.terrain.contour.map(([x]) => x), zs = NY.terrain.contour.map(([, z]) => z);
+  const large = Math.max(...xs) - Math.min(...xs), long = Math.max(...zs) - Math.min(...zs);
+  assert.ok(long > large * 2.5, 'bien plus longue que large');
+  const [g, d] = largeurTerre(NY.terrain.contour, Math.max(...zs) - 12)!;
+  assert.ok(d - g < large / 3, 'elle se termine en pointe au sud');
+});
+
+test('Central Park : un grand parc au milieu de la largeur, sans rue ni immeuble, entouré d’immeubles', () => {
+  const P = NY.parc, xs = NY.terrain.contour.map(([x]) => x);
+  assert.ok(Math.abs((P.x1 + P.x2) / 2 - (Math.min(...xs) + Math.max(...xs)) / 2) < 15, 'au milieu, entre l’Hudson et l’East River');
+  assert.ok((P.z2 - P.z1) > (P.x2 - P.x1) * 3, 'un long rectangle, comme le vrai');
+  assert.ok((P.x2 - P.x1) * (P.z2 - P.z1) > aireContour(NY.terrain.contour) * 0.05, 'un grand parc');
+  for (const b of NY.immeubles) assert.ok(b.x + b.l / 2 <= P.x1 || b.x - b.l / 2 >= P.x2 || b.z + b.p / 2 <= P.z1 || b.z - b.p / 2 >= P.z2, 'aucun immeuble dans le parc');
+  // Des immeubles sur ses quatre côtés.
+  const mz = (P.z1 + P.z2) / 2, mx = (P.x1 + P.x2) / 2;
+  assert.ok(NY.immeubles.some((b) => b.x < P.x1 && Math.abs(b.z - mz) < 12), 'à l’ouest');
+  assert.ok(NY.immeubles.some((b) => b.x > P.x2 && Math.abs(b.z - mz) < 12), 'à l’est');
+  assert.ok(NY.immeubles.some((b) => b.z < P.z1 && Math.abs(b.x - mx) < 15), 'au nord');
+  assert.ok(NY.immeubles.some((b) => b.z > P.z2 && Math.abs(b.x - mx) < 15), 'au sud');
+  assert.equal(solVille(NY, mx, mz + 30), 'parc');
+  assert.ok(NY.arbres.filter((a) => a.x > P.x1 && a.x < P.x2 && a.z > P.z1 && a.z < P.z2).length >= 80, 'de la verdure');
+});
+
+test('lieux réels : le parc est au nord de Midtown, les gratte-ciels à leur place, les squares sans immeuble', () => {
+  const tour = (nom: string) => NY.immeubles.find((b) => b.nom === nom)!;
+  for (const g of V.gratteCiels) assert.ok(tour(g.nom), `${g.nom} est construit`);
+  assert.ok(tour('Empire State Building').z > NY.parc.z2, 'l’Empire State est au sud du parc (Midtown)');
+  assert.ok(tour('One World Trade Center').z > tour('Empire State Building').z + 100, 'le One World Trade Center est à la pointe sud');
+  assert.ok(tour('One World Trade Center').x < 0 && tour('Chrysler Building').x > 0, 'côté ouest, côté est');
+  const plusHaut = Math.max(...NY.immeubles.filter((b) => !b.nom).map((b) => b.h));
+  assert.ok(tour('Empire State Building').h > plusHaut && tour('One World Trade Center').h > plusHaut, 'ils dominent la ville');
+  for (const s of V.squares) assert.equal(solVille(NY, s.x, s.z), 'parc', `${s.nom} est un parc`);
+  assert.ok(V.ponts.every((p) => ruesDe().includes(p.z)) && V.tunnels.every((p) => ruesDe().includes(p.z)), 'chaque pont, chaque tunnel est au bout d’une rue');
+  assert.ok(NY.ponts.every((p) => p.x > 60) && NY.tunnels.every((p) => p.x < -60), 'les ponts à l’est, les tunnels à l’ouest');
+});
+
+test('immeubles : tous sur la terre, à distance de l’eau, et jamais sur une rue ni sur une avenue', () => {
+  assert.ok(NY.immeubles.length > 150, `${NY.immeubles.length} immeubles`);
+  const demi = V.largeurRue / 2;
+  for (const b of NY.immeubles) {
+    for (const kx of [-1, 1]) for (const kz of [-1, 1]) {
+      const x = b.x + kx * b.l / 2, z = b.z + kz * b.p / 2;
+      assert.ok(surTerre(NY.terrain, x, z) && distanceRivage(NY.terrain, x, z) > V.bordQuai + 2 * r + 1, `immeuble (${b.x.toFixed(0)}, ${b.z.toFixed(0)}) trop près de l’eau`);
+    }
+    for (const a of V.avenues) assert.ok(b.x - b.l / 2 >= a + demi - 1e-6 || b.x + b.l / 2 <= a - demi + 1e-6 || (a >= V.parc.x1 && a <= V.parc.x2 && false), `immeuble sur l’avenue ${a}`);
+    for (const z of ruesDe()) assert.ok(b.z - b.p / 2 >= z + demi - 1e-6 || b.z + b.p / 2 <= z - demi + 1e-6, `immeuble sur la rue ${z}`);
+    assert.ok(b.h >= 4 && b.l >= 3 && b.p >= 3);
+  }
+});
+
+test('quartiers : Midtown et la pointe sud sont plus hauts que Harlem et le Village', () => {
+  const moyenne = (z1: number, z2: number) => { const l = NY.immeubles.filter((b) => !b.nom && b.z > z1 && b.z < z2); return l.reduce((s, b) => s + b.h, 0) / l.length; };
+  assert.ok(moyenne(-36, 54) > moyenne(54, 180) + 5, 'Midtown domine le Village');
+  assert.ok(moyenne(180, 300) > moyenne(54, 180) + 5, 'le Financial District aussi');
+  assert.ok(moyenne(-36, 54) > moyenne(-300, -180) + 5, 'Harlem est bas');
+});
+
+test('on marche partout : l’arrivée est libre, toutes les rues se rejoignent, le parc et les squares aussi', () => {
+  assert.ok(libre(NY.depart.x, NY.depart.z), 'l’arrivée n’est pas dans un mur');
+  const rues = ruesDe().filter((z) => z > V.barriere.z + 3);
+  for (const z of rues) for (const a of V.avenues) {
+    const t = largeurTerre(NY.terrain.contour, z);
+    if (!t || a < t[0] + 3 || a > t[1] - 3) continue; // ce carrefour serait dans l'eau
+    if (a > V.parc.x1 && a < V.parc.x2 && z > V.parc.z1 && z < V.parc.z2) continue; // dans le parc : pas de carrefour
+    assert.ok(atteint(a, z), `carrefour (${a}, ${z}) coupé du reste`);
+  }
+  assert.ok(atteint(-14, -90) && atteint(13, -90) && atteint(0, -48), 'on entre dans Central Park, par ses allées');
+  for (const l of NY.lacs) assert.ok(!atteint(l.x, l.z), `${l.nom} : on en fait le tour`);
+  for (const s of V.squares) assert.ok(atteint(s.x, s.z) || atteint(s.x + 1, s.z + 1), `${s.nom} : on y entre`);
+});
+
+test('bords fermés : ni dans l’eau, ni au nord de l’autoroute barrée, ni par un pont ou un tunnel', () => {
+  for (const k of atteints) {
+    const [x, z] = k.split(',').map((n) => Number(n) * PAS);
+    assert.ok(surTerre(NY.terrain, x, z) && distanceRivage(NY.terrain, x, z) >= V.bordQuai - 1e-6, `(${x}, ${z}) : dans l’eau`);
+    assert.ok(z > V.barriere.z, `(${x}, ${z}) : derrière l’autoroute barrée`);
+  }
+  // Le joueur poussé vers le large, de n'importe où sur la côte, reste sur le quai.
+  for (const p of [...NY.ponts, ...NY.tunnels]) {
+    const q = collisionner({ x: p.x + p.cote * 6, z: p.z }, solides, bordDe(NEW_YORK), decor);
+    assert.ok(surTerre(NY.terrain, q.x, q.z), `${p.nom} : on ne s’y engage pas`);
+    // Sa barrière de chantier arrête le joueur avant la rive, sur toute la largeur de la rue.
+    for (const dz of [-V.largeurRue / 2, 0, V.largeurRue / 2]) assert.ok(!atteint(p.x - p.cote * 1, p.z + dz), `${p.nom} : on ne passe pas sa barrière`);
+  }
+  // Derrière l'autoroute, la ville continue (des immeubles au loin), mais on n'y va pas.
+  assert.ok(NY.immeubles.some((b) => b.z < V.barriere.z - 10), 'des immeubles au nord de la barrière');
+  assert.ok(NY.barriere.l >= Math.max(...NY.terrain.contour.map(([x]) => x)) - Math.min(...NY.terrain.contour.map(([x]) => x)), 'la barrière va d’un bord à l’autre');
+});
+
+test('un quai, pas une plage : le sol ne descend pas vers l’eau', () => {
+  const [g] = largeurTerre(NY.terrain.contour, 0)!;
+  assert.equal(hauteurMarche(NY.terrain, g - 1, 0), 0);
+  const p = collisionner({ x: g - 5, z: 0 }, [], bordDe(NEW_YORK));
+  assert.ok(distanceRivage(NY.terrain, p.x, p.z) >= V.bordQuai - 1e-6, 'le joueur reste au sec');
+});
+
+test('la ville est toujours la même (rien n’est tiré au sort), et son décor arrête le joueur', () => {
+  assert.deepEqual(construireVille(), NY);
+  const d = decorVille(NY);
+  assert.equal(d.filter((o) => o.type === 'lac').length, V.parc.lacs.length);
+  assert.ok(d.filter((o) => o.essence === 'feuillu').length === NY.arbres.length);
+  assert.ok(d.every((o) => o.essence !== 'cocotier' && o.essence !== 'palmier'), 'pas de palmier à New York');
+});

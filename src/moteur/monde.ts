@@ -4,6 +4,7 @@
 // Tous les chiffres viennent de REGLES.monde (config.ts).
 
 import { REGLES } from './config';
+import { decorVille, type Ville } from './ville';
 import { circuitTerrain, dansSommet, decalerContour, distanceRivage, rayonTerrain, sentiersDuTerrain, surSentier, surTerre, tenirSurTerrain, type Terrain } from './relief';
 
 export interface Position { x: number; z: number }
@@ -127,7 +128,7 @@ export interface Limite { l: number; p: number }
 // « montagne » : une île de roche).
 // `terrain` : la forme et le relief d'une île (src/moteur/relief.ts) ; sans lui, l'île est un disque plat.
 // `chemins` : ses chemins pavés (des suites de points) ; les arbres leur laissent la place.
-export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable'; terrain?: Terrain; chemins?: readonly (readonly [number, number][])[]; /** une place pavée avec son tapis de lutte (l'îlet d'événement) */ place?: { x: number; z: number; rayon: number; tapis: number } }
+export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable' | 'ville'; /** une ville (New York) : ses pâtés de maisons, son parc, ses bords fermés (src/moteur/ville.ts) */ ville?: Ville; terrain?: Terrain; chemins?: readonly (readonly [number, number][])[]; /** une place pavée avec son tapis de lutte (l'îlet d'événement) */ place?: { x: number; z: number; rayon: number; tapis: number } }
 // Le bord d'un lieu, pour les déplacements : les murs d'une salle, la côte d'une île en relief, sinon rien (le disque).
 export type Bord = Limite | Terrain | null;
 export const bordDe = (lieu: Pick<Lieu, 'limite' | 'terrain'>): Bord => lieu.limite ?? lieu.terrain ?? null;
@@ -146,12 +147,13 @@ export function verbeDe(b: Batiment): string {
 // dessiner (scene.ts) et à arrêter le joueur : tout élément de décor ajouté ici est infranchissable d'office.
 // `r` : le rond infranchissable ; `taille` et `haut` : pour le dessin.
 // `essence` : l'arbre des Caraïbes à dessiner (Corentin, 09/12/2026 : palmier, cocotier, cactus, tamarinier).
-export type Essence = 'cocotier' | 'palmier' | 'cactus' | 'tamarin';
+export type Essence = 'cocotier' | 'palmier' | 'cactus' | 'tamarin' | 'feuillu'; // feuillu : l'arbre des parcs d'une ville
 // `balise` : le poteau planté au pied d'un sentier de sommet (Corentin, 10/12/2026) ; `nom` : le sommet qu'il indique.
-export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string }
+export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise' | 'lac'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string }
 export function decorDuLieu(lieu: Lieu): Decor[] {
   if (lieu.limite) return []; // une salle, un pont : pas de décor planté
   const D = REGLES.monde.decor, out: Decor[] = [];
+  if (lieu.ville) return decorVille(lieu.ville); // une ville : les arbres et les lacs de ses parcs
   if (lieu.terrain) return arbresDuTerrain(lieu, lieu.terrain);
   if (lieu.decor === 'montagne') { // une île de roche : un grand sommet au nord, des rochers en couronne
     out.push({ type: 'sommet', x: 0, z: -12, r: D.rayonSommet, taille: 11, haut: 20 });

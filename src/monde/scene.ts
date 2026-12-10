@@ -31,6 +31,8 @@ import { arriverZone, avancerZone, jaugeZone, zoneMontree, zoneVide } from '../m
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
+import { solidesVille } from '../moteur/ville';
+import { dessinerVille } from './ville3d';
 import { dessinerSalle } from './meubles';
 import { dessinerPiste, estDeLaPiste } from './piste';
 
@@ -217,6 +219,13 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let presents: Batiment[] = [];
   let durs: Batiment[] = []; // ce qui arrête le joueur : les éléments présents et, dans une salle, les meubles (deco.ts)
   const visibles = (): Batiment[] => lieu.objets.filter((b) => !caches.has(b.id));
+  // Les murs du lieu : les meubles d'une salle (deco.ts), les pâtés de maisons d'une ville (ville.ts, calculés une fois).
+  const mursVille = new Map<string, Batiment[]>();
+  const mursDe = (l: Lieu): Batiment[] => {
+    if (!l.ville) return solidesDe(l);
+    if (!mursVille.has(l.id)) mursVille.set(l.id, solidesVille(l.ville));
+    return [...solidesDe(l), ...mursVille.get(l.id)!];
+  };
   scene.add(decor);
   // ---------- Le monde en boule (règles : src/moteur/camera-suivi.ts) ----------
   // Seul le dessin est courbé : chaque point descend d'autant plus qu'il est loin du joueur (`centre`), comme sur
@@ -362,17 +371,22 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     scene.fog = new THREE.Fog(C.ciel, 60, 140);
     const T = lieu.terrain;
     leve = 0;
-    aplat(disque(260), C.mer, 0);
-    aplat(new THREE.RingGeometry((T ? rayonTerrain(T) : R.rayonIle) + 14, 260, 48, 40), C.merProfonde, 0.01);
+    // La mer va au moins à 260 m ; autour d'une ville, plus grande qu'une île, elle va plus loin.
+    const large = Math.max(260, (T ? rayonTerrain(T) : 0) + 130);
+    aplat(disque(large), C.mer, 0);
+    aplat(new THREE.RingGeometry((T ? rayonTerrain(T) : R.rayonIle) + 14, large, 48, 40), C.merProfonde, 0.01);
     const roche = lieu.decor === 'montagne', plage = lieu.decor === 'sable';
-    if (T) solEnRelief(T, roche ? 0x7fa56c : plage ? 0xf0dca4 : C.herbe); // une île volcanique : un vert plus sourd
-    if (T) construireMer(T);
+    // Une ville (New York, src/monde/ville3d.ts) : son sol quadrillé, ses immeubles, ses parcs, ses bords fermés ; un quai, pas de plage.
+    if (T && lieu.ville) dessinerVille(lieu.ville, { sol: SOL, haut, ajouter: (o) => decor.add(o), decor: obstacles });
+    else if (T) solEnRelief(T, roche ? 0x7fa56c : plage ? 0xf0dca4 : C.herbe); // une île volcanique : un vert plus sourd
+    if (T && !lieu.ville) construireMer(T);
     else {
       poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle + 2, R.rayonIle + 4, 0.6, 64), mat(C.sable)), 0, 0.3, 0, false);
       poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe)), 0, 0.72, 0, false);
     }
     // Le décor planté (sommet, rochers, arbres) : la liste du moteur (decorDuLieu), qui sert aussi aux collisions.
     for (const o of decorDuLieu(lieu)) {
+      if (o.type === 'lac' || o.essence === 'feuillu') continue; // dessinés avec la ville, en série
       leve = marche(o.x, o.z);
       if (o.essence) arbreCaraibe(o);
       else if (o.type === 'sommet') {
@@ -966,7 +980,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       else if (zonePnj(b, lieu) || b.coureur) apparitions.set(b, { x: b.x, z: b.z, px: b.porte.x, pz: b.porte.z });
     }
     presents = visibles();
-    durs = [...presents, ...solidesDe(lieu)];
+    durs = [...presents, ...mursDe(lieu)];
     obstacles = decorDuLieu(lieu);
     // Les matières d'un modèle 3D lui sont propres : on les libère avec lui.
     [...tetes.map((t) => t.corps), ...[...modelesObjets.values()].map((m) => m.o)].forEach((c) => c?.traverse((o) => { const m = (o as THREE.Mesh).material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => x.dispose()); }));
@@ -1478,7 +1492,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (avant === apres) return;
       const touche = lieu.objets.some((b) => caches.has(b.id) !== ids.includes(b.id));
       caches = new Set(ids);
-      if (touche) charger(lieu.id, { x: perso.x, z: perso.z }); else { presents = visibles(); durs = [...presents, ...solidesDe(lieu)]; }
+      if (touche) charger(lieu.id, { x: perso.x, z: perso.z }); else { presents = visibles(); durs = [...presents, ...mursDe(lieu)]; }
     },
     // Voyage rapide : le joueur arrive devant le quai `objet` du lieu `id`, assez loin pour que la fenêtre du quai
     // ne s'ouvre pas toute seule (plus loin que `distancePorte`).

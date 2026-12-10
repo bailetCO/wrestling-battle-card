@@ -16,7 +16,8 @@ export interface Bosse { type: 'colline' | 'sommet'; nom: string; x: number; z: 
 export interface Sentier { sommet: Bosse; points: [number, number][] }
 // Le terrain d'une île : son contour (une suite de points, x vers l'est, z vers le sud) et ses bosses.
 // `trace` : les points de la maquette, avant que les angles du contour soient arrondis (arrondirContour).
-export interface Terrain { contour: readonly (readonly [number, number])[]; reliefs: readonly Bosse[]; trace?: readonly (readonly [number, number])[] }
+// `quai` : la côte est un quai (une ville) : pas de plage, le joueur s'arrête à `quai` mètres de l'eau.
+export interface Terrain { contour: readonly (readonly [number, number])[]; reliefs: readonly Bosse[]; trace?: readonly (readonly [number, number])[]; quai?: number }
 
 // Arrondit les angles d'un tracé (Corentin, 10/12/2026) : à chaque passe, chaque coin est coupé — on garde deux
 // points sur chaque côté, à `part` de ses bouts. La côte devient une courbe douce qui reste tout près du tracé.
@@ -66,6 +67,7 @@ export function hauteurSol(t: Terrain | null | undefined, x: number, z: number):
 // La plage (Corentin, 10/12/2026) : passé le bord de la terre, le sol descend en pente douce jusqu'à la mer, puis
 // un peu sous l'eau (on y met les pieds). 0 sur la terre ; `descente` au bord de l'eau ; `descente + fond` au bout.
 export function pentePlage(t: Terrain, x: number, z: number): number {
+  if (t.quai !== undefined) return 0; // un quai : pas de plage
   const d = distanceRivage(t, x, z);
   if (d >= 0) return 0;
   const P = REGLES.monde.relief.plage;
@@ -256,7 +258,7 @@ const versSentierOk = (t: Terrain, b: Bosse, x: number, z: number): boolean => v
 // Tout ensemble : le personnage contourne les sommets (ou suit leur sentier), puis reste sur l'île : la terre, le sable de la plage et le
 // bord de l'eau (il y met les pieds, pas plus).
 export function tenirSurTerrain(t: Terrain, p: Position): Position {
-  return resterSurTerrain(t, contournerSommets(t, p), limitePlage());
+  return resterSurTerrain(t, contournerSommets(t, p), t.quai ?? limitePlage());
 }
 
 // Le contour décalé de `d` (vers le large si d > 0, vers l'intérieur si d < 0) : pour dessiner la plage et l'herbe.

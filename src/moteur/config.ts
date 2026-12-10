@@ -1874,6 +1874,65 @@ export const REGLES = {
         { lieu: 'lutteurs', x: 0.6, y: 0.72, taille: 0.3, lien: 'navette' },
       ] as { lieu: string; x: number; y: number; taille: number; lien: 'pont' | 'bateau' | 'navette' | null }[],
     },
+    // La carte « USA » du hall : New York (Corentin, 10/12/2026). Pas une île : une grande carte, Manhattan entier en
+    // version stylisée, du sud (Battery Park) au nord de Central Park. Règles : src/moteur/ville.ts. Repères : x vers
+    // l'est, z vers le sud ; les avenues vont du nord au sud, les rues d'est en ouest (le quadrillage de Manhattan).
+    // - `contour` : la côte (l'Hudson à l'ouest, l'East River à l'est, la baie au sud) ; au nord, la ville continue
+    //   derrière l'autoroute barrée (`barriere`), mais on n'y va pas.
+    // - `avenues` : la place (x) de chaque avenue ; `rues` : une rue tous les `pas` mètres, de `de` à `a` (z).
+    //   `largeurRue` : la chaussée ; `trottoir` : entre la chaussée et les murs ; `quai` : la place laissée libre
+    //   entre un pâté de maisons et l'eau ; `bordQuai` : jusqu'où le joueur s'approche de l'eau ; `largeurMin` : un
+    //   pâté de maisons plus étroit (au bord de l'eau) n'est pas construit ; `lot` : la largeur visée d'un immeuble.
+    // - `parc` : Central Park, sans immeubles, avec ses lacs (ronds), ses buttes, ses allées et un arbre tous les
+    //   `pasArbres` mètres. `squares` : les petits parcs (un pâté de maisons sans immeuble).
+    // - `quartiers` : du nord au sud, chacun jusqu'à la rue `jusqua` ; ses immeubles font de `min` à `max` mètres.
+    // - `gratteCiels` : les tours connues, à leur vraie place ; `fleche` : la hauteur de la pointe.
+    // - `ponts` (côté est) et `tunnels` (côté ouest) : barrés, on ne quitte pas la ville. `depart` : l'arrivée.
+    newYork: {
+      nom: 'New York',
+      contour: [[-80, -300], [80, -300], [84, -200], [88, -120], [90, -45], [88, 10], [93, 55], [108, 95], [112, 130], [98, 165], [76, 195], [52, 222], [28, 246], [4, 262],
+        [-16, 252], [-38, 222], [-60, 180], [-76, 135], [-84, 75], [-88, 0], [-87, -90], [-84, -200]] as [number, number][],
+      avenues: [-63, -42, -21, 0, 21, 42, 63, 84, 105],
+      rues: { de: -288, a: 252, pas: 18 },
+      largeurRue: 6, trottoir: 1.5, quai: 4.5, bordQuai: 0.8, largeurMin: 7.5, lot: 7.5, maille: 3,
+      parc: {
+        nom: 'Central Park', x1: -21, x2: 21, z1: -180, z2: -36, pasArbres: 3.8, libreAllee: 3,
+        lacs: [{ nom: 'Le Réservoir', x: 1, z: -128, r: 11 }, { nom: 'Le Lac', x: -5, z: -74, r: 6.5 }, { nom: 'Harlem Meer', x: 7, z: -168, r: 4.5 }],
+        buttes: [{ nom: 'Great Hill', x: -9, z: -154, rx: 7, rz: 8 }, { nom: 'Butte du Belvédère', x: 4, z: -98, rx: 7, rz: 6 }],
+        allees: [
+          [[-12, -39], [-13, -60], [-14, -90], [-14.5, -128], [-13, -150], [-3, -160], [-3, -177]], // l'allée de l'ouest
+          [[12, -39], [9, -60], [13, -90], [14.5, -128], [13, -150], [4, -158], [-3, -160]], // l'allée de l'est
+          [[-18, -54], [-13, -60], [0, -56], [9, -60], [18, -54]], // la traversée du sud
+          [[-18, -108], [-14, -108], [-4, -110], [4, -108], [13.5, -110], [18, -108]], // la traversée du milieu (la Grande Pelouse au sud du Réservoir)
+          [[0, -39], [0, -56]], // l'entrée du sud
+        ] as [number, number][][],
+      },
+      squares: [
+        { nom: 'Battery Park', x: 8, z: 240 }, { nom: 'Battery Park', x: -8, z: 240 }, { nom: 'Washington Square', x: -10, z: 117 },
+        { nom: 'Union Square', x: 10, z: 99 }, { nom: 'Madison Square', x: 10, z: 63 }, { nom: 'Bryant Park', x: -10, z: -9 },
+      ],
+      quartiers: [
+        { nom: 'Harlem', jusqua: -180, min: 5, max: 9 },
+        { nom: 'Upper West Side et Upper East Side', jusqua: -36, min: 8, max: 15 },
+        { nom: 'Midtown', jusqua: 54, min: 13, max: 26 },
+        { nom: 'Chelsea, Greenwich Village et Lower East Side', jusqua: 180, min: 5, max: 10 },
+        { nom: 'Financial District', jusqua: 999, min: 12, max: 24 },
+      ],
+      gratteCiels: [
+        { nom: 'Empire State Building', x: 10, z: 27, h: 44, fleche: 9 },
+        { nom: 'Chrysler Building', x: 31, z: -9, h: 36, fleche: 8 },
+        { nom: 'Rockefeller Center', x: -10, z: -27, h: 32, fleche: 0 },
+        { nom: 'One World Trade Center', x: -31, z: 207, h: 48, fleche: 10 },
+        { nom: 'Flatiron Building', x: -10, z: 63, h: 20, fleche: 0 },
+      ],
+      barriere: { z: -234, epaisseur: 1.5 },
+      // La barrière de chantier d'un pont ou d'un tunnel, en travers de la rue : à `pont` mètres de la rive devant
+      // un pont, à `tunnel` mètres devant un tunnel (la place de son entrée de béton). On ne passe pas derrière.
+      barrage: { pont: 0.9, tunnel: 2.6, epaisseur: 0.5 },
+      ponts: [{ nom: 'Pont de Brooklyn', z: 198 }, { nom: 'Pont de Williamsburg', z: 126 }, { nom: 'Pont de Queensboro', z: -36 }],
+      tunnels: [{ nom: 'Lincoln Tunnel', z: 0 }, { nom: 'Holland Tunnel', z: 162 }],
+      depart: { x: 0, z: 240 },
+    },
     margeBord: 1,
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
     // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.

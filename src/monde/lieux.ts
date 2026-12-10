@@ -11,6 +11,7 @@ import type { Batiment, Lieu } from '../moteur/monde';
 import { REGLES } from '../moteur/config';
 import { gardiensDuPont } from '../moteur/ponts';
 import { BATIMENTS, CHEMINS, DEPART, maison, perso } from './ile-principale';
+import { NEW_YORK } from './new-york';
 
 const sortie = (p: number): Batiment => maison('sortie', 'Sortie', null, 0, p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true });
 // L'Île Montagne : un chemin en anneau fait le tour du volcan, à mi-chemin de la côte, et un bout de chemin y mène
@@ -122,6 +123,8 @@ const standsIle = (): Batiment[] => I.flatMap((s) => {
 const courbes = (chemins: readonly (readonly (readonly number[])[])[]) => chemins.map((c) => arrondir(c as readonly [number, number][], false));
 
 export const LIEUX: Record<string, Lieu> = {
+  // La carte « USA » du hall : New York (src/monde/new-york.ts). Étape 1 : le terrain seul, par la scène d'essai.
+  newyork: NEW_YORK,
   evenement: { id: 'evenement', nom: 'Île d’événement', limite: null, terrain: TERRAINS.evenement, chemins: courbes(CHEMINS_EVENEMENT), place: { x: 0, z: 1.5, rayon: 4.2, tapis: 2.8 }, depart: { x: 0, z: 15.8 }, objets: [
     maison('evenement-bateau', 'Bateau du retour', null, 0, 22.8, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'ile', objet: 'port-bateau' }, verbe: 'Embarquer · Île principale' }),
     maison('evenement-lettres', 'Boîte aux lettres', null, 9.8, 15, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
