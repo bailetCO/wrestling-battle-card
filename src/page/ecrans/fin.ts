@@ -46,6 +46,7 @@ import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { gagnerObjet, nomObjet } from '../objets';
 import { finRival } from '../../moteur/rival';
 import { finCoureur } from '../../moteur/coureur';
+import { finToto } from '../../moteur/toto';
 import { LIEUX } from '../../monde/lieux';
 import { CARTES_SPECIALES, debloquerTenues, carteMystereIle, estWeekend, fantomesDeLaSemaine, finGardien, finIle, finMalik, gardienDe, lundiDe, rattrapagesRestants, restantsMalik } from '../../moteur';
 import { boosterNoel } from '../noel';
@@ -419,7 +420,7 @@ export function ecranFin() {
     S.collection.combatsOrdi++; // débutant : les premiers combats sont sans chrono (0.69.7)
     const fe = S.partie.etat; // Mes stats du profil (0.93.0) : série, tombés, carte préférée
     if (fe.vainqueur !== null) noterResultat(S.collection, { gagne: fe.vainqueur === S.HUMAIN, carte: fe.joueurs[S.HUMAIN].def.id, tombe: fe.finPar === 'tombe', jour: jourParisStats(maintenantStats()) });
-    if (fe.vainqueur === S.HUMAIN && !S.defiJour && !S.malik && !S.gardien && !S.rivalMonde && !S.coureur && S.fantomeIle === null) annoncerJetons(noterVictoireJetons(S.collection, fe.joueurs[S.HUMAIN].def, jourParisStats(maintenantStats())));
+    if (fe.vainqueur === S.HUMAIN && !S.defiJour && !S.malik && !S.gardien && !S.rivalMonde && !S.coureur && !S.toto && S.fantomeIle === null) annoncerJetons(noterVictoireJetons(S.collection, fe.joueurs[S.HUMAIN].def, jourParisStats(maintenantStats())));
   }
   if (!S.tuto && !S.essaiSolo) {
     const mode = S.enTournoi !== null ? 'tournoi' : S.interclubEnCours ? 'interclub' : S.areneCtx ? 'carriere' : 'entrainement';
@@ -432,7 +433,7 @@ export function ecranFin() {
   const o = e.joueurs[S.ORDI];
   const vainqueur = gagne ? h : o;
   // Les tenues du personnage (monde ouvert) : sport à la première victoire hors tutoriel, Beach sur l'Île du Sable.
-  S.collection.tenues = debloquerTenues(S.collection.tenues, { gagne, tutoriel: !!S.tuto || !!S.essaiSolo, lieu: S.malik || S.gardien || S.rivalMonde || S.coureur || S.fantomeIle !== null ? S.lieuMonde : null }).etat;
+  S.collection.tenues = debloquerTenues(S.collection.tenues, { gagne, tutoriel: !!S.tuto || !!S.essaiSolo, lieu: S.malik || S.gardien || S.rivalMonde || S.coureur || S.toto || S.fantomeIle !== null ? S.lieuMonde : null }).etat;
   // La dernière victoire : un moment fort à partager chez le commentateur du monde ouvert.
   if (gagne) S.collection.derniereVictoire = { lutteur: h.def.id, adversaire: o.def.nom, moi: e.rapide ? h.score : h.periodesGagnees, lui: e.rapide ? o.score : o.periodesGagnees, tombe: e.finPar === 'tombe' };
   sonFin(`solo-${S.partie.debut}`, gagne, e.finPar === 'tombe');
@@ -478,6 +479,13 @@ export function ecranFin() {
       S.messageSolo = !gagne ? `${R.nom} : « ${R.textes.perdu} »`
         : r.quete ? `${R.nom} : « ${R.textes.fini} » +${r.pieces} pièces !`
         : `${R.nom} : « ${R.textes.gagne} » +${r.pieces} pièces. Il court maintenant ici : ${LIEUX[r.suivante ?? '']?.nom ?? 'une autre île'}.`;
+    } else if (S.toto) {
+      // Toto : battu, il laisse tomber l'affaire de Coco ; vainqueur, il la rend (lot de consolation). Un duel par semaine.
+      const r = finToto(S.collection.toto, gagne), R = REGLES.toto;
+      S.collection.toto = r.etat;
+      S.collection.dollars += r.pieces;
+      if (r.objet) gagnerObjet(S.collection, r.objet);
+      S.messageSolo = `${R.nom} : « ${r.texte} »${r.objet ? ` Objet gagné : ${nomObjet(r.objet)}, l’édition spéciale de Coco !` : r.pieces ? ` +${r.pieces} pièces.` : ''}`;
     } else if (S.rivalMonde) {
       // Le Rival du monde ouvert : battu, il s'en va (pièces et objet) ; sinon il reste devant la nouveauté.
       const r = finRival(S.collection.rivalMonde, gagne, Math.random), R = REGLES.rivalMonde;
@@ -607,7 +615,7 @@ export function ecranFin() {
         S.messageSolo = `${darius(texteConseilRecompenses(S.collection.aOuvrir.length), 'malin')}<p class="fin-conseil"><a class="principal lien-bouton" href="#recompenses">Ouvrir mes récompenses</a></p>`;
       }
     }
-    queteCombat(e, e.rapide || S.defiCreateur || S.defiJour || S.malik || S.gardien || S.rivalMonde || S.coureur || S.fantomeIle !== null || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
+    queteCombat(e, e.rapide || S.defiCreateur || S.defiJour || S.malik || S.gardien || S.rivalMonde || S.coureur || S.toto || S.fantomeIle !== null || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
     sauver(S.collection);
   }
   // Partie d'essai d'un tutoriel court gagnée : un booster classique, une seule fois par tutoriel.
@@ -649,6 +657,7 @@ export function ecranFin() {
           : S.ordiEnLigne ? '' // « Relancer ? » est sous le résultat (03/12/2026)
           : S.gardien ? (gagne || gardienDe(S.gardien)?.gardien.laissePasser ? '' : '<button class="principal" data-revanche>Retenter le combat</button>')
           : S.rivalMonde || S.coureur ? (gagne ? '' : '<button class="principal" data-revanche>Retenter le combat</button>')
+          : S.toto ? '' // un seul duel par semaine : pas de revanche
           : S.fantomeIle !== null ? '' // un seul combat par jour : pas de revanche
           : S.malik ? (restantsMalik(S.collection.malik, jourDe()) ? '<button class="principal" data-revanche>Affronter Malik à nouveau</button>' : '')
           : S.defiJour ? (S.paquetSolo ? '<a class="principal lien-bouton" href="#combat">Retour au Combat</a>' : '<button class="principal" data-revanche>Retenter le défi</button>')

@@ -1150,6 +1150,31 @@ export const REGLES = {
       cadeau: 'Recevoir son cadeau', merci: 'Cadeau du Papa de Coco',
     },
   },
+  // Toto, le meilleur ami de Coco (Corentin, 10/12/2026 ; règles : src/moteur/toto.ts). Chaque semaine il se cache sur
+  // une des `iles` (ouverte au joueur, à tour de rôle) avec une affaire empruntée à Coco : un objet de lutteur Nemea
+  // de niveau `objetNiveau`, pris dans `objets` à tour de rôle (les chaussures d'abord). `cachettes` par île : on le
+  // trouve autant de fois ; la dernière fois il défie (`duel` : carte modèle, niveau de jeu, grade). Battu : l'objet
+  // est gagné. Vainqueur : `pieces` de consolation. `{affaire}` dans les textes : le nom de l'affaire de la semaine.
+  toto: {
+    nom: 'Toto', pieces: 30, cachettes: 3, objetNiveau: 3,
+    iles: ['ile', 'montagne', 'competition', 'sociale', 'sable'] as readonly string[],
+    objets: ['chaussures', 'corde', 'casque', 'ecouteurs', 'serviette', 'poids'] as const,
+    noms: {
+      chaussures: 'les chaussures de Coco', corde: 'la corde à sauter de Coco', casque: 'le casque de Coco',
+      ecouteurs: 'les écouteurs de Coco', serviette: 'la serviette de Coco', poids: 'les haltères de Coco',
+    } as Record<string, string>,
+    duel: { carte: 'classique-stephan', niveau: 'fort' as 'facile' | 'normal' | 'fort', grade: 2 },
+    textes: {
+      rencontres: [
+        'Chuuut ! Ne dis rien à Coco… Je lui ai emprunté {affaire}. Son trésor, en édition spéciale ! Juste pour essayer, promis. Oups, on vient… Je file !',
+        'Encore toi ?! Ça sent le roussi : Coco est furax. Il a été réveillé en pleine sieste et il ne retrouve plus {affaire}. C’est la fin des haricots ! Faut que je trouve une meilleure cachette !',
+      ],
+      fuite: 'Hé, reviens !',
+      defi: 'Bon… Stop. Je reprends mes esprits. Tu m’as trouvé trois fois : tu es fort, Coach. On règle ça sur le tapis ! Si je gagne, je rapporte {affaire} à la maison. Si tu gagnes… on verra bien !',
+      gagne: 'Aïe aïe aïe… Tu es trop fort ! Je file ! (Dans sa course, Toto a laissé tomber {affaire} : tu ramasses le tout.)',
+      perdu: 'Ha ha ! Gagné ! Bon, promis, je vais rendre {affaire} à Coco. Tiens, pour la peine.',
+    },
+  },
   // La Maman de Coco (Corentin, 10/12/2026 ; règles : src/moteur/maman-coco.ts). Elle se tient près de la Maison de
   // Corentin, toute la semaine, chaque semaine. Chaque jour, elle cherche un des 7 objets perdus de son fils (un objet
   // différent chaque jour de la semaine) ; il est caché dans une de ses 4 cachettes (tirée au hasard du jour parmi

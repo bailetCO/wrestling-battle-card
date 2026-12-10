@@ -376,6 +376,14 @@ async function essayerLieu(lieu) {
         vus.choix++;
         continue;
       }
+      if (action === 'totoFuite') { // Toto : trouvé, il file se cacher ailleurs sur l'île ; pas de section
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
+        verifier(!(await p.$('.monde-carte')), `${ou} → ${boutons[i]} : la fenêtre de Toto reste ouverte`);
+        verifier((await p.evaluate(() => window.__caches())).includes(o.id), `${ou} → ${boutons[i]} : Toto est resté dans sa cachette`);
+        await controle(`${ou} → ${boutons[i]}`);
+        vus.choix++;
+        break;
+      }
       if (action === 'papaEcoute') { // le Papa de Coco, sur une île : on l'écoute, il donne rendez-vous (ou s'en va) ; pas de section
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(600);
         const suite = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';

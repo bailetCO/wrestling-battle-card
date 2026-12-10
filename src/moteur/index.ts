@@ -21,6 +21,7 @@ export * from './objets-collection';
 export * from './carte-monde';
 export * from './maman-coco';
 export * from './papa-coco';
+export * from './toto';
 export * from './brocanteur';
 export * from './corentin';
 export * from './voyage';

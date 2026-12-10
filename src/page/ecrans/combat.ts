@@ -1,3 +1,4 @@
+import { defiToto, totoDefie } from '../../moteur/toto';
 import { noterFin } from '../combats-classes';
 import { enPriseEnMain } from '../prise-en-main';
 import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
@@ -1409,6 +1410,16 @@ export function lancerRivalMonde(lutteur?: string) {
   S.rivalMonde = true;
   S.bonusCeCombat = false;
 }
+// Toto (règles dans src/moteur/toto.ts) : le duel de la troisième rencontre, contre sa carte, à son nom.
+export function lancerToto(lutteur?: string) {
+  const moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
+  if (!moi || !totoDefie(S.collection.toto)) return;
+  const d = defiToto();
+  ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.toto.nom };
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.toto = true;
+  S.bonusCeCombat = false;
+}
 // Le personnage d'événement qui court d'île en île (règles dans src/moteur/coureur.ts).
 export function lancerCoureur(lutteur?: string) {
   const moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection), d = defiCoureur(S.collection.coureur);
@@ -1463,6 +1474,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.gardien = null;
   S.rivalMonde = false;
   S.coureur = false;
+  S.toto = false;
   S.fantomeIle = null;
   S.ordiEnLigne = false;
   S.HUMAIN = 0;

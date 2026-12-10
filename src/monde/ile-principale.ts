@@ -34,6 +34,7 @@ export const COULEURS: Record<string, number> = {
   boutique: 0xe5394a, vestiaire: 0x5fb0ff, forge: 0x3a3f4a, kiosque: 0xf2a33a, port: 0x8a6a4a,
   // Personnages (provisoire : une couleur chacun, en attendant leurs modèles).
   'coureur-ile': 0x1fa37a, 'coureur-montagne': 0x1fa37a, 'coureur-competition': 0x1fa37a, 'coureur-sociale': 0x1fa37a, 'coureur-sable': 0x1fa37a,
+  ...Object.fromEntries(R0.toto.iles.flatMap((i) => [0, 1, 2].map((k) => [`toto-${i}-${k}`, 0x4cd38a]))), // Toto : vert menthe
   'papa-ile': 0x2f6f4f, 'papa-montagne': 0x2f6f4f, 'papa-competition': 0x2f6f4f, 'papa-sociale': 0x2f6f4f, 'papa-sable': 0x2f6f4f, 'papa-maison': 0x2f6f4f,
   'rival-montagne': 0x5b2a86, 'rival-competition': 0x5b2a86, 'rival-sociale': 0x5b2a86, 'rival-sable': 0x5b2a86, 'rival-evenement': 0x5b2a86,
   defi: 0xf2a33a, jarvis: 0x40e0ff, facteur: 0x2f6fd0, quentin: 0xe8b64c, 'club-malik': 0xe5394a, 'club-arbitre': 0x20242c, 'competition-arbitre': 0x20242c, 'competition-commentateur': 0x7a2bd6, 'lutteurs-commentateur': 0x7a2bd6, 'club-darius': 0x17396f,
@@ -85,6 +86,10 @@ export const BATIMENTS: Batiment[] = [
   // cherche chaque jour une de ses affaires perdues.
   // Le Papa de Coco (src/moteur/papa-coco.ts) : il vient après un grand accomplissement (la page le cache sinon).
   perso('papa-ile', 'Papa de Coco', 23.1, 18, 'sud', 'Attends, je filme !'),
+  // Toto (src/moteur/toto.ts) : ses trois cachettes ; la page n'en montre qu'une, la semaine où il est sur cette île.
+  perso('toto-ile-0', 'Toto', -44.5, -8.5, 'sud', 'Chuuut !'),
+  perso('toto-ile-1', 'Toto', 9.5, 3.5, 'sud', 'Chuuut !'),
+  perso('toto-ile-2', 'Toto', 54.5, -4, 'sud', 'Chuuut !'),
   perso('maman-coco', 'Maman de Coco', 27.6, 16.5, 'sud', 'Bonjour, Coach !', [{ nom: 'Lui rendre l’objet', action: 'mamanRendre' }]),
   maison('corentin', 'Maison de Corentin', null, 33, 11.4, 4.6, 4, 3.2, 'sud', { interieur: 'corentin' }),
   // Le bunker caché, derrière le Morne de l'est : un rocher à cocotier, puis son entrée une fois l'histoire finie

@@ -908,3 +908,17 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Robot : son endroit « loin de tout » de l'île est passé à (0, 20) ; il connaît les deux choix du Papa de Coco.
 - Reste : les six autres îles, après validation de Corentin sur l'île principale.
 
+## Toto est dans le jeu (Corentin, 10/12/2026)
+
+- Demande de Corentin : son meilleur ami Toto se cache de Coco, dont il a emprunté les chaussures préférées. Trois rencontres sur la même
+  île (emprunt, « fin des haricots », duel), une île par semaine, à tour de rôle.
+- Réponses de Corentin au QCM : tout se joue sur une île la même semaine ; l'objet à gagner change chaque semaine, du même niveau ; si Toto
+  gagne, un petit lot de consolation (30 pièces). Toto est d'accord pour son image (photos sur la page de son lot, jamais dans le dépôt).
+- Règles : `src/moteur/toto.ts`, chiffres et textes `REGLES.toto`, sauvegarde `collection.toto`, test `tests/toto.test.ts` (8 règles).
+- Cachettes : 3 par île (`toto-<île>-0…2`), à plus de 20 pas les unes des autres, hors du tour du Coureur. La page n'en montre qu'une.
+- Pas de signe sur lui (il se cache) : il n'est pas dans les alertes de la mini-carte.
+- Simplification : l'objet « tombé au sol » est donné directement à la fin du duel (pas d'objet à ramasser par terre).
+- En attente des images (lot `monde-toto.json`) : son visage dans les dialogues, sa fiche 3D, sa carte de lutteur (le duel prend pour
+  l'instant la carte modèle `classique-stephan`, à son nom), l'icône des Chaussures de Coco.
+- Aperçu : le bouton « Passer (victoire) » marche aussi pour Toto. Robot : il sait le faire fuir (`totoFuite`).
+

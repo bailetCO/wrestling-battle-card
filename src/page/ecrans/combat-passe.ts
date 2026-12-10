@@ -6,6 +6,7 @@ import { nbExemplaires, sauver } from '../collection';
 import { gagnerObjet, nomObjet } from '../objets';
 import { finRival } from '../../moteur/rival';
 import { finCoureur } from '../../moteur/coureur';
+import { finToto } from '../../moteur/toto';
 import { carteMystereIle, fantomesDeLaSemaine, finGardien, finIle, finMalik, gardienDe, lundiDe } from '../../moteur';
 import { boosterNoel } from '../noel';
 import { jourDe } from '../club';
@@ -27,6 +28,11 @@ export function passerCombatGagne(combat: CombatMonde, ref: { gardien: string | 
     const r = finCoureur(c.coureur, true);
     c.coureur = r.etat; c.dollars += r.pieces;
     texte = `${REGLES.coureur.nom} est battu : +${r.pieces} pièces.`;
+  } else if (combat === 'toto') {
+    const r = finToto(c.toto, true);
+    c.toto = r.etat;
+    if (r.objet) gagnerObjet(c, r.objet);
+    texte = `${REGLES.toto.nom} : « ${r.texte} »${r.objet ? ` Objet gagné : ${nomObjet(r.objet)}, l’édition spéciale de Coco !` : ''}`;
   } else if (combat === 'rivalMonde') {
     const r = finRival(c.rivalMonde, true, Math.random);
     c.rivalMonde = r.etat; c.dollars += r.pieces;

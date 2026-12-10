@@ -139,6 +139,10 @@ export const LIEUX: Record<string, Lieu> = {
     maison('competition-navette', 'Navette', null, 2.5, 31.5, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
     perso('papa-competition', 'Papa de Coco', 8, 27, 'sud', 'Attends, je filme !'),
+    // Toto (src/moteur/toto.ts) : ses trois cachettes ; la page n'en montre qu'une, la semaine où il est sur cette île.
+    perso('toto-competition-0', 'Toto', -8.5, -25, 'sud', 'Chuuut !'),
+    perso('toto-competition-1', 'Toto', 0.5, 20, 'sud', 'Chuuut !'),
+    perso('toto-competition-2', 'Toto', 6.5, -5.5, 'sud', 'Chuuut !'),
     perso('rival-competition', 'Enzo Varga, le rival', 5, 27, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-competition', 'Le Coureur', 16, 12, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
@@ -160,6 +164,10 @@ export const LIEUX: Record<string, Lieu> = {
     maison('sociale-navette', 'Navette', null, 10, 21.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
     perso('papa-sociale', 'Papa de Coco', -0.5, 17.5, 'sud', 'Attends, je filme !'),
+    // Toto (src/moteur/toto.ts) : ses trois cachettes ; la page n'en montre qu'une, la semaine où il est sur cette île.
+    perso('toto-sociale-0', 'Toto', -11.5, 12.5, 'sud', 'Chuuut !'),
+    perso('toto-sociale-1', 'Toto', -8.5, -13, 'sud', 'Chuuut !'),
+    perso('toto-sociale-2', 'Toto', 17, -4, 'sud', 'Chuuut !'),
     perso('rival-sociale', 'Enzo Varga, le rival', -3.5, 17.5, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-sociale', 'Le Coureur', 22, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
@@ -180,6 +188,10 @@ export const LIEUX: Record<string, Lieu> = {
     maison('sable-navette', 'Navette', null, -24, 11, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
     perso('papa-sable', 'Papa de Coco', -19, 5, 'sud', 'Attends, je filme !'),
+    // Toto (src/moteur/toto.ts) : ses trois cachettes ; la page n'en montre qu'une, la semaine où il est sur cette île.
+    perso('toto-sable-0', 'Toto', -28, 5, 'sud', 'Chuuut !'),
+    perso('toto-sable-1', 'Toto', 6.5, -5.5, 'sud', 'Chuuut !'),
+    perso('toto-sable-2', 'Toto', 30.5, -9.5, 'sud', 'Chuuut !'),
     perso('rival-sable', 'Enzo Varga, le rival', -19, 2, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-sable', 'Le Coureur', 12, -7, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
@@ -210,6 +222,10 @@ export const LIEUX: Record<string, Lieu> = {
     maison('montagne-navette', 'Navette', null, 10.5, 24, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
     perso('papa-montagne', 'Papa de Coco', -0.5, 20.5, 'sud', 'Attends, je filme !'),
+    // Toto (src/moteur/toto.ts) : ses trois cachettes ; la page n'en montre qu'une, la semaine où il est sur cette île.
+    perso('toto-montagne-0', 'Toto', -14.5, 2, 'sud', 'Chuuut !'),
+    perso('toto-montagne-1', 'Toto', 0.5, -16, 'sud', 'Chuuut !'),
+    perso('toto-montagne-2', 'Toto', 11, 9.5, 'sud', 'Chuuut !'),
     perso('rival-montagne', 'Enzo Varga, le rival', -3.5, 20.5, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-montagne', 'Le Coureur', 24, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
