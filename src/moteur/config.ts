@@ -2039,17 +2039,34 @@ export const REGLES = {
         'double-jambe': {
           nom: 'Double jambe',
           phases: [{ id: 'approche', fin: 0.45, attaquant: 'debout', defenseur: 'debout' }, { id: 'plongeon', fin: 0.85, attaquant: 'genou-pied', defenseur: 'debout' },
-            { id: 'renversement', fin: 1.25, attaquant: 'sur-adversaire', defenseur: 'dos' }, { id: 'sol', fin: 1.65, attaquant: 'sur-adversaire', defenseur: 'dos' }],
+            { id: 'renversement', fin: 1.46, attaquant: 'sur-adversaire', defenseur: 'dos' }, { id: 'sol', fin: 1.65, attaquant: 'sur-adversaire', defenseur: 'dos' }],
           poses: [
             { t: 0, ecart: null, recul: 0, attaquant: { haut: 0, penche: 0, pieces: {} }, defenseur: { haut: 0, penche: 0, pieces: {} } },
-            // La garde : il prend sa distance, fléchi, une jambe devant, les mains en avant ; le gardien lève les mains.
-            { t: 0.45, ecart: 0.85, recul: 0, attaquant: { haut: -0.04, penche: 0.35, pieces: { tete: -0.3, brasGauche: 1.15, brasDroit: 1.15, jambeGauche: 0.86, jambeDroite: -0.16 } },
-              defenseur: { haut: 0, penche: 0.08, pieces: { brasGauche: 0.7, brasDroit: 0.7 } } },
-            // Le plongeon : il entre aux jambes, l'épaule contre les cuisses, les bras autour des genoux.
-            { t: 0.85, ecart: 0.6, recul: 0.02, attaquant: { haut: -0.05, penche: 0.9, pieces: { tete: -0.7, brasGauche: 2.1, brasDroit: 2.1, jambeGauche: 1.9, jambeDroite: -0.1 } },
-              defenseur: { haut: 0, penche: -0.12, pieces: { brasGauche: 1, brasDroit: 1 } } },
-            // Le renversement : le gardien bascule sur le dos, les jambes en l'air ; l'attaquant le suit au sol.
-            { t: 1.25, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.7, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },
+            // Les poses clés suivent la vidéo modèle « Correct Double Leg » (Corentin, 10/12/2026), image par image.
+            // Rappel : `penche` fait tourner tout le corps autour des pieds ; l'angle d'un bras ou d'une jambe se compte
+            // depuis le tronc (angle vu de côté = angle de la pièce − penche).
+            // 1. La garde basse : dos à 45°, hanches en arrière, mains basses devant les genoux, tête levée vers les
+            //    hanches de l'autre. Le défenseur : debout, à peine penché, les deux bras tendus devant lui à hauteur d'épaule.
+            { t: 0.45, ecart: 0.98, recul: 0, attaquant: { haut: -0.07, penche: 0.6, pieces: { tete: -0.55, brasGauche: 0.95, brasDroit: 0.8, jambeGauche: 1.15, jambeDroite: 0.1 } },
+              defenseur: { haut: -0.01, penche: 0.14, pieces: { brasGauche: 1.55, brasDroit: 1.45, jambeGauche: 0.36, jambeDroite: -0.06 } } },
+            // 2. Le pas de pénétration : le pied avant part loin entre les pieds de l'autre, le niveau baisse, les bras
+            //    partent vers les genoux, la jambe arrière reste tendue derrière.
+            { t: 0.66, ecart: 0.72, recul: 0, attaquant: { haut: -0.17, penche: 0.72, pieces: { tete: -0.65, brasGauche: 1.75, brasDroit: 1.65, jambeGauche: 1.72, jambeDroite: -0.1 } },
+              defenseur: { haut: -0.01, penche: 0.14, pieces: { brasGauche: 1.55, brasDroit: 1.45, jambeGauche: 0.36, jambeDroite: -0.06 } } },
+            // 3. Le genou au sol : hanches très basses, genou avant posé entre les pieds de l'autre, jambe arrière allongée
+            //    loin derrière, dos redressé, tête levée contre sa hanche, épaule dans ses cuisses, bras autour des genoux.
+            { t: 0.85, ecart: 0.42, recul: 0.02, attaquant: { haut: -0.36, penche: 0.42, pieces: { tete: -0.5, brasGauche: 1.55, brasDroit: 1.55, jambeGauche: 1.72, jambeDroite: -0.9 } },
+              defenseur: { haut: 0, penche: 0.18, pieces: { brasGauche: 1.6, brasDroit: 1.5, jambeGauche: 0.3, jambeDroite: 0.05 } } },
+            // 4. La poussée : il remonte sur ses jambes, le dos droit, et tire les genoux à lui ; le défenseur se plie en
+            //    deux par-dessus son épaule, bras et tête pendus en avant, les pieds quittent le sol.
+            { t: 1.0, ecart: 0.64, recul: 0.12, attaquant: { haut: -0.2, penche: 0.5, pieces: { tete: -0.5, brasGauche: 2.05, brasDroit: 2.05, jambeGauche: 1.15, jambeDroite: -0.15 } },
+              defenseur: { haut: 0.08, penche: 0.55, pieces: { tete: 0.35, brasGauche: 1.6, brasDroit: 1.45, jambeGauche: 1.3, jambeDroite: 1.1 } } },
+            // 4 bis. La bascule : ses jambes sont tirées, ses hanches tombent en arrière, le dos part vers le sol ;
+            //    l'attaquant le suit, la poitrine sur lui.
+            { t: 1.21, ecart: 0.5, recul: 0.18, attaquant: { haut: -0.12, penche: 0.9, pieces: { tete: -0.6, brasGauche: 2.3, brasDroit: 2.3, jambeGauche: 0.5, jambeDroite: -0.1 } },
+              defenseur: { haut: -0.2, penche: -0.4, pieces: { tete: 0.3, brasGauche: 1.6, brasDroit: 1.8, jambeGauche: 1.1, jambeDroite: 0.9 } } },
+            // 5. Le renversement : le gardien bascule sur le dos, les jambes en l'air ; l'attaquant le suit au sol.
+            { t: 1.46, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.7, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },
               defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.3, brasGauche: 2.3, brasDroit: 2.6, jambeGauche: 0.85, jambeDroite: 0.6 } } },
             // Au sol : il le tient un instant, les jambes du gardien retombent sur son dos.
             { t: 1.65, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.6, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },

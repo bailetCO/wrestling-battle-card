@@ -261,3 +261,22 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   de Darius coupé » est l'aperçu du message de la montre (`apercuMax`, 58 lettres, « … ») : c'est voulu aujourd'hui ;
   question posée à Corentin (phrase entière / message complet / laisser) : **« Laisser comme ça »**, rien de changé.
 - Les réparations du haut de l'écran faites avant la photo (annonce du ciel, objectif sur deux lignes) restent : défauts réels.
+
+## Poses réglées d'après des vidéos modèles (discussion secondaire, 10/12/2026 soir)
+
+- **Demande de Corentin** : trois vidéos de techniques servent de modèles. Vidéo 1 (« Correct Double Leg ») : la double
+  jambe. Vidéos 2 et 3 : de petites actions d'ambiance du monde ouvert, face à un personnage, **hors combat** (ni points,
+  ni vainqueur). Méthode : découpe ffmpeg serrée (10 à 12,5 images par seconde sur le geste), poses clés décrites, nos
+  poses réglées, planche « image de la vidéo / notre pose » montrée avant d'aller plus loin.
+- **Fait : la double jambe** (`REGLES.monde.action.actions['double-jambe']`) : 7 poses clés au lieu de 5 (garde basse, pas
+  de pénétration, genou au sol, poussée, bascule, au sol). Durée inchangée (1,65 s) ; le moment « renversement » finit à
+  1,46 s. Tests de `tests/action-monde.test.ts` mis à jour (nouvelles règles de pose). Robot `ACTION=1` : aucun défaut.
+- **Limite connue** : les modèles actuels ont 6 pièces (ni genou ni coude). Le « genou au sol » est donc un grand écart,
+  les bras restent tendus. À reprendre avec les modèles à 15 pièces.
+- **Vidéos 2 et 3 : poses clés relevées, rien de codé.** Vidéo 2 : prise tête contre tête, il tire vers le bas, l'autre
+  plie les mains au sol, roulade avant, sur le dos, l'attaquant se relève poing levé. Vidéo 3 : deux hanchés (prise tête
+  et bras, puis bras sous l'aisselle) : il entre la hanche, charge, l'autre passe jambes en l'air, lui finit un genou au
+  sol. Attend l'avis de Corentin sur la planche de la double jambe, et ses choix (noms, bouton) avant de coder.
+- **Les vidéos ne sont pas dans le dépôt** (contenu d'autres créateurs) : elles ont servi de modèle hors dépôt.
+- **Crochet d'essai** : `window.__monde.tourner(angle, inclinaison)` place la caméra de côté (aperçu seulement), pour les
+  photos de poses.

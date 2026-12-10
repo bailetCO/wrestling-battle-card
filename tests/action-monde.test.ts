@@ -91,17 +91,28 @@ test('Double jambe : en garde, l’attaquant prend sa distance, quel que soit l�
   assert.ok(avanceesAction(poseAction(DJ, garde.t, 1)!, 1).attaquant > 0, 'parti de loin, il avance');
 });
 
-test('Double jambe : au plongeon, l’attaquant entre aux jambes, penché en avant, abaissé, les bras tendus', () => {
-  const garde = poseAction(DJ, 0.45)!, p = poseAction(DJ, 0.85)!;
-  assert.ok(p.ecart < garde.ecart, 'il se rapproche');
-  assert.ok(p.attaquant.penche > 0.6, 'penché en avant');
+test('Double jambe : au plongeon, l’attaquant entre aux jambes : pas de pénétration penché, puis genou au sol, dos redressé (vidéo modèle, 10/12/2026)', () => {
+  const garde = poseAction(DJ, 0.45)!, pas = poseAction(DJ, 0.66)!, p = poseAction(DJ, 0.85)!;
+  assert.ok(pas.ecart < garde.ecart && p.ecart < pas.ecart, 'il se rapproche');
+  assert.ok(pas.attaquant.penche > 0.6, 'au pas de pénétration : penché en avant');
+  assert.ok(pas.attaquant.pieces.jambeGauche - pas.attaquant.penche > 0.8, 'le pied avant part loin devant');
   assert.ok(p.attaquant.pieces.brasGauche > 1 && p.attaquant.pieces.brasDroit > 1, 'bras vers l’avant');
-  assert.ok(p.attaquant.haut < 0, 'il s’abaisse');
+  assert.ok(p.attaquant.haut < pas.attaquant.haut && pas.attaquant.haut < garde.attaquant.haut && p.attaquant.haut < -0.3, 'il s’abaisse de plus en plus, jusqu’au genou au sol');
+  assert.ok(p.attaquant.penche < pas.attaquant.penche && p.attaquant.penche > 0.2, 'genou au sol : le dos se redresse');
+  assert.ok(p.attaquant.pieces.jambeDroite - p.attaquant.penche < -1, 'la jambe arrière est allongée loin derrière');
   assert.ok(p.defenseur.penche > -0.5, 'le gardien est encore debout');
 });
 
+test('Double jambe : à la poussée, le gardien se plie en avant par-dessus l’épaule de l’attaquant, puis bascule en arrière (vidéo modèle, 10/12/2026)', () => {
+  const pousse = poseAction(DJ, 1.0)!, bascule = poseAction(DJ, 1.21)!, sol = poseAction(DJ, 1.46)!;
+  assert.ok(pousse.defenseur.penche > 0.5 && pousse.defenseur.haut > 0, 'plié en avant, soulevé');
+  assert.ok(pousse.attaquant.haut > poseAction(DJ, 0.85)!.attaquant.haut, 'l’attaquant remonte sur ses jambes');
+  assert.ok(bascule.defenseur.penche < 0 && bascule.defenseur.penche > sol.defenseur.penche, 'il part en arrière, pas encore à plat');
+  assert.ok(bascule.defenseur.haut < 0, 'ses hanches tombent d’abord');
+});
+
 test('Double jambe : au sol, le gardien est sur le dos, il a reculé, et l’attaquant est allongé sur lui', () => {
-  for (const t of [1.25, 1.45, 1.65]) {
+  for (const t of [A.actions[DJ].phases[2].fin, 1.55, 1.65]) { // dès la fin du renversement (plus long depuis la vidéo modèle : poussée, puis bascule)
     const p = poseAction(DJ, t)!;
     assert.ok(p.defenseur.penche <= -1.5, `gardien sur le dos à ${t} s`);
     assert.ok(p.defenseur.haut > 0, 'son dos est posé sur le sol, pas dedans');
@@ -112,7 +123,7 @@ test('Double jambe : au sol, le gardien est sur le dos, il a reculé, et l’att
 });
 
 test('Double jambe : entre deux poses clés, le mouvement est continu et sans à-coup', () => {
-  const p0 = poseAction(DJ, 0.45)!, p1 = poseAction(DJ, 0.85)!, milieu = poseAction(DJ, 0.65)!;
+  const p0 = poseAction(DJ, 0.45)!, p1 = poseAction(DJ, 0.66)!, milieu = poseAction(DJ, 0.555)!; // entre la garde et le pas de pénétration
   proche(milieu.ecart, (p0.ecart + p1.ecart) / 2);
   proche(milieu.attaquant.pieces.brasGauche, (p0.attaquant.pieces.brasGauche + p1.attaquant.pieces.brasGauche) / 2);
   // Une pièce absente d'une pose vaut 0 : elle rejoint sa place en douceur.
@@ -121,7 +132,7 @@ test('Double jambe : entre deux poses clés, le mouvement est continu et sans à
   // Aucun saut d'une image à l'autre (60 images par seconde).
   for (let t = 0; t < dureeAction(DJ); t += 1 / 60) {
     const a = poseAction(DJ, t, 0.5)!, b = poseAction(DJ, t + 1 / 60, 0.5)!;
-    assert.ok(Math.abs(a.defenseur.penche - b.defenseur.penche) < 0.12 && Math.abs(a.ecart - b.ecart) < 0.03 && Math.abs(a.attaquant.penche - b.attaquant.penche) < 0.08, `saut à ${t.toFixed(2)} s`);
+    assert.ok(Math.abs(a.defenseur.penche - b.defenseur.penche) < 0.12 && Math.abs(a.ecart - b.ecart) < 0.05 /* la pénétration est vive : 0,6 taille en 0,3 s dans la vidéo modèle */ && Math.abs(a.attaquant.penche - b.attaquant.penche) < 0.08, `saut à ${t.toFixed(2)} s`);
   }
   assert.equal(poseAction('inconnue', 1), null);
 });
