@@ -575,5 +575,6 @@
   {"id": "actions-planche-1", "niveau": "planche-1", "fichier": "generations/actions-icones/planche-1.png", "date": "2026-12-09T23:30"},
   {"id": "actions-planche-2", "niveau": "planche-2", "fichier": "generations/actions-icones/planche-2.png", "date": "2026-12-09T23:31"},
   {"id": "expressions-brocanteur", "niveau": "brocanteur-expressions", "fichier": "generations/monde-expressions/brocanteur-expressions.png", "date": "2026-12-10T02:53"},
-  {"id": "expressions-maman-coco-v2", "niveau": "maman-coco-v2-expressions", "fichier": "generations/monde-expressions/maman-coco-v2-expressions.png", "date": "2026-12-10T02:53"}
+  {"id": "expressions-maman-coco-v2", "niveau": "maman-coco-v2-expressions", "fichier": "generations/monde-expressions/maman-coco-v2-expressions.png", "date": "2026-12-10T02:53"},
+  {"id": "expressions-toto", "niveau": "toto-expressions", "fichier": "generations/monde-expressions/toto-expressions.png", "date": "2026-12-10T02:55"}
 ]
