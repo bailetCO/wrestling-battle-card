@@ -72,11 +72,11 @@ const TRACES: Record<string, Terrain> = {
   },
   // L'Île d'événement : un îlet de fête, comme l'îlet Pinel. La plage du bateau au sud, deux buttes au nord.
   evenement: {
-    contour: [[0, -18], [9, -17], [16, -10], [18, 0], [14, 10], [6, 16], [-5, 17], [-13, 12], [-18, 3], [-17, -8], [-10, -16]],
+    contour: [[0, -27], [13.5, -25.5], [24, -15], [27, 0], [21, 15], [9, 24], [-7.5, 25.5], [-19.5, 18], [-27, 4.5], [-25.5, -12], [-15, -24]],
     reliefs: [
-      { type: 'sommet', nom: 'Le Rocher', x: -13, z: 3, rx: 3, rz: 3 },
-      { type: 'colline', nom: 'Butte ouest', x: -8, z: -11, rx: 5, rz: 4 },
-      { type: 'colline', nom: 'Butte est', x: 9, z: -10, rx: 5, rz: 4 },
+      { type: 'sommet', nom: 'Le Rocher', x: -19.5, z: 4.5, rx: 4.5, rz: 4.5 },
+      { type: 'colline', nom: 'Butte ouest', x: -12, z: -16.5, rx: 7.5, rz: 6 },
+      { type: 'colline', nom: 'Butte est', x: 13.5, z: -15, rx: 7.5, rz: 6 },
     ],
   },
 };

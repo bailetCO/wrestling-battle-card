@@ -1215,7 +1215,7 @@ if (process.env.ILE_EVENEMENT) {
   await p.tap('.monde-bulle'); await pause(1400);
   verifier((await etat()).lieu === 'evenement', 'Île d\'événement : le bateau n\'y mène pas');
   await photo('evenement-arrivee');
-  await va({ x: 0, z: 4 }); await pause(500); await photo('evenement-vue');
+  await va({ x: 0, z: 6 }); await pause(500); await photo('evenement-vue');
   const presents = await noms();
   console.log('Île d\'événement, étiquettes :', presents.join(' | '));
   for (const id of ['evenement-lettres', 'evenement-tournoi-panneau']) {
@@ -1238,7 +1238,7 @@ if (process.env.ILE_EVENEMENT) {
     const forains = (QUI[s.id] ?? []).map(obj).filter(Boolean);
     verifier(forains.length === (QUI[s.id] ?? []).length && forains.length, `Île d'événement : les forains de ${s.id} manquent`);
     for (const f of forains) {
-      await va({ x: 0, z: 2 }); await pause(200);
+      await va({ x: 0, z: 3 }); await pause(200);
       await va(f.porte); await pause(600);
       const texte = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
       const choix = await p.$$('.monde-carte .mc-choix button:not(.mc-passer)');
@@ -1254,7 +1254,7 @@ if (process.env.ILE_EVENEMENT) {
   // Un stand ouvert : son premier choix ouvre bien la Boutique, sur le rayon des objets.
   const premier = fete.objets.find((x) => /evenement-(jo|marwan|yalouz)$/.test(x.id) && presents.includes(x.nom));
   if (premier) {
-    await va({ x: 0, z: 2 }); await va(premier.porte); await pause(600);
+    await va({ x: 0, z: 3 }); await va(premier.porte); await pause(600);
     const b = await p.$('.monde-carte .mc-choix button:not(.mc-passer)');
     if (b) { await b.tap(); await pause(1500); verifier(await p.$('[data-boutique-objets]'), `Île d'événement : ${premier.id} n'ouvre pas le rayon des objets`); await controle(`Île d'événement, rayon de ${premier.id}`); await photo('evenement-rayon'); }
     await p.evaluate(() => (document.querySelector('.monde-section .monde-croix') ?? document.querySelector('[data-fermer-section]') ?? document.querySelector('.monde-croix'))?.click()); await pause(800);

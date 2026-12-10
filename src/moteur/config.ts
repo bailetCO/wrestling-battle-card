@@ -1203,11 +1203,11 @@ export const REGLES = {
         demande: 'Ses chaussures de lutte ! Une seule paire, et il les sème à chaque entraînement. Regarde près des tapis : il les enlève toujours au bord.',
       },
       chapeau: {
-        nom: 'son chapeau de paille', cachettes: [{ lieu: 'ile', x: -8.2, z: 20.9 }, { lieu: 'sable', x: -12, z: 8.4 }, { lieu: 'sociale', x: -10.5, z: 30.8 }, { lieu: 'evenement', x: 5, z: 12.5 }],
+        nom: 'son chapeau de paille', cachettes: [{ lieu: 'ile', x: -8.2, z: 20.9 }, { lieu: 'sable', x: -12, z: 8.4 }, { lieu: 'sociale', x: -10.5, z: 30.8 }, { lieu: 'evenement', x: 7.5, z: 18.8 }],
         demande: 'Son chapeau de paille ! Il l’a acheté « pour l’image », et il le pose sur le sable dès qu’il voit la mer. Fais le tour des plages, Coach.',
       },
       maillot: {
-        nom: 'son maillot de la salle', cachettes: [{ lieu: 'club', x: -2, z: 3.8 }, { lieu: 'ile', x: 3.3, z: 9.3 }, { lieu: 'evenement', x: -3.6, z: 4.4 }, { lieu: 'ile', x: 4.8, z: 22.6 }],
+        nom: 'son maillot de la salle', cachettes: [{ lieu: 'club', x: -2, z: 3.8 }, { lieu: 'ile', x: 3.3, z: 9.3 }, { lieu: 'evenement', x: -5.4, z: 6.6 }, { lieu: 'ile', x: 4.8, z: 22.6 }],
         demande: 'Son maillot de la salle… Il dit qu’il porte bonheur, alors il ne le lave jamais. Suis l’odeur, Coach : près d’un coin d’entraînement, d’un tapis de combat ou de la plage.',
       },
       lunettes: {
