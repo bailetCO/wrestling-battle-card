@@ -8,15 +8,15 @@ const TRACES: Record<string, Terrain> = {
   // L'Île principale : la forme de Saint-Barthélemy. Le port est dans la rade de l'ouest (comme Gustavia), le
   // village sur le plateau du centre ; deux mornes à contourner (l'est, comme le Vitet ; le sud, comme Lurin).
   ile: {
-    contour: [[-45, -16], [-38, -19], [-33, -12], [-26, -16], [-18, -12], [-12, -4], [-4, -6], [2, -12], [10, -17], [18, -20], [28, -24], [36, -18], [42, -10], [44, 0],
-      [38, 10], [28, 14], [18, 18], [10, 12], [2, 18], [-6, 14], [-14, 21], [-22, 13], [-24, 4], [-32, 8], [-35, 0], [-40, -6]],
+    contour: [[-67.5, -24], [-57, -28.5], [-49.5, -18], [-39, -24], [-27, -18], [-18, -6], [-6, -9], [3, -18], [15, -25.5], [27, -30], [42, -36], [54, -27], [63, -15], [66, 0],
+      [57, 15], [42, 21], [27, 27], [15, 18], [3, 27], [-9, 21], [-21, 31.5], [-33, 19.5], [-36, 6], [-48, 12], [-52.5, 0], [-60, -9]],
     reliefs: [
-      { type: 'sommet', nom: "Morne de l'est", x: 30, z: -7, rx: 7, rz: 6 },
-      { type: 'sommet', nom: 'Morne du sud', x: -13, z: 14, rx: 4, rz: 3 },
-      { type: 'colline', nom: 'Plateau du club', x: 0, z: 6, rx: 13, rz: 10, plat: 0.7 },
-      { type: 'colline', nom: 'Colline de la pointe', x: -36, z: -12, rx: 6, rz: 4 },
-      { type: 'colline', nom: 'Grand Fond', x: 22, z: 8, rx: 8, rz: 5 },
-      { type: 'colline', nom: "Colline de l'ouest", x: -30, z: 0, rx: 4, rz: 4 },
+      { type: 'sommet', nom: "Morne de l'est", x: 45, z: -10.5, rx: 10.5, rz: 9 },
+      { type: 'sommet', nom: 'Morne du sud', x: -19.5, z: 21, rx: 6, rz: 4.5 },
+      { type: 'colline', nom: 'Plateau du club', x: 0, z: 9, rx: 19.5, rz: 15, plat: 0.7 },
+      { type: 'colline', nom: 'Colline de la pointe', x: -54, z: -18, rx: 9, rz: 6 },
+      { type: 'colline', nom: 'Grand Fond', x: 33, z: 12, rx: 12, rz: 7.5 },
+      { type: 'colline', nom: "Colline de l'ouest", x: -45, z: 0, rx: 6, rz: 6 },
     ],
   },
   // L'Île Montagne : la forme de Saba, un volcan posé dans la mer. Un grand sommet au centre, qu'on ne gravit pas ;

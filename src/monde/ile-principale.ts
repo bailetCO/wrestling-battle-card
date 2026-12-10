@@ -47,82 +47,84 @@ export const COULEURS: Record<string, number> = {
 };
 
 export const BATIMENTS: Batiment[] = [
-  maison('club', 'Maison du club', null, 1, 0, 10, 6, 5.5, 'sud', { interieur: 'club' }),
-  maison('lutteur', 'Maison du lutteur', null, 5, -7, 5, 5, 4, 'est', { interieur: 'lutteur' }),
-  maison('quetes', 'Tableau des quêtes', null, -8, 3.5, 3.2, 0.5, 2.4, 'sud', { choix: [{ nom: 'Lire mes quêtes', action: 'quetes' }] }),
+  maison('club', 'Maison du club', null, 1.5, 0, 10, 6, 5.5, 'sud', { interieur: 'club' }),
+  maison('lutteur', 'Maison du lutteur', null, 7.5, -10.5, 5, 5, 4, 'est', { interieur: 'lutteur' }),
+  maison('quetes', 'Tableau des quêtes', null, -12, 5.2, 3.2, 0.5, 2.4, 'sud', { choix: [{ nom: 'Lire mes quêtes', action: 'quetes' }] }),
   // Le cadeau du jour (Corentin, 07/12/2026) ; les récompenses à ouvrir sont au Coffre du Vestiaire.
-  maison('lettres', 'Boîte aux lettres', null, -5.6, 3.8, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Prendre mon cadeau du jour', action: 'cadeau' }] }),
-  maison('boutique', 'Boutique', null, -16.5, 7.5, 6, 5, 4, 'est', { interieur: 'boutique' }),
-  maison('vestiaire', 'Vestiaire', null, -12, 0, 5, 4, 3.5, 'est', { interieur: 'vestiaire' }),
-  maison('forge', 'Forge', null, 14, 4, 5, 5, 4, 'ouest', { interieur: 'forge' }),
+  maison('lettres', 'Boîte aux lettres', null, -8.4, 5.7, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Prendre mon cadeau du jour', action: 'cadeau' }] }),
+  maison('boutique', 'Boutique', null, -24.8, 11.2, 6, 5, 4, 'est', { interieur: 'boutique' }),
+  maison('vestiaire', 'Vestiaire', null, -18, 0, 5, 4, 3.5, 'est', { interieur: 'vestiaire' }),
+  maison('forge', 'Forge', null, 21, 6, 5, 5, 4, 'ouest', { interieur: 'forge' }),
   // Easter egg (Corentin, 08/12/2026) : un casier cadenassé caché derrière le Vestiaire. Il ne s'ouvre que pour la
   // récompense de la quête mystère du gardien (src/moteur/quete-mystere.ts, `remise`).
-  { ...maison('casier-13', 'Casier n° 13', null, -15.6, 0, 0.9, 0.9, 1.9, 'ouest', {}), objet: true, dialogue: { qui: 'Casier n° 13', texte: 'Un vieux casier cadenassé, oublié derrière le Vestiaire. Le cadenas ne bouge pas.' } },
-  maison('kiosque', 'Kiosque du Pass', null, -8.5, 8.6, 3.6, 3.6, 3, 'est', { rond: true, choix: [{ nom: 'Voir le Pass Lutteur', action: 'pass' }] }),
+  { ...maison('casier-13', 'Casier n° 13', null, -23.4, 0, 0.9, 0.9, 1.9, 'ouest', {}), objet: true, dialogue: { qui: 'Casier n° 13', texte: 'Un vieux casier cadenassé, oublié derrière le Vestiaire. Le cadenas ne bouge pas.' } },
+  maison('kiosque', 'Kiosque du Pass', null, -12.8, 12.9, 3.6, 3.6, 3, 'est', { rond: true, choix: [{ nom: 'Voir le Pass Lutteur', action: 'pass' }] }),
   // Le Port : la Carte de l'archipel (voyage rapide) et le Calendrier des bateaux (src/moteur/voyage.ts). Il est au
   // fond de la rade de l'ouest : la Navette à sa gauche, le bateau des événements à sa droite, le ponton entre les deux.
-  maison('port', 'Port', null, -28, 1.4, 4, 3, 2.2, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }, { nom: 'Calendrier des bateaux', action: 'calendrier' }] }),
-  maison('port-navette', 'Navette', null, -25.1, 4, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+  maison('port', 'Port', null, -42, 2.1, 4, 3, 2.2, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }, { nom: 'Calendrier des bateaux', action: 'calendrier' }] }),
+  maison('port-navette', 'Navette', null, -37.7, 6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
   // L'École des lutteurs (08/12/2026), au nord-est, près du futur chemin de la Route des Nations (à l'est).
-  maison('ecole', 'École des lutteurs', null, 17, -12, 5, 4, 3.5, 'sud', { interieur: 'ecole' }),
+  maison('ecole', 'École des lutteurs', null, 25.5, -18, 5, 4, 3.5, 'sud', { interieur: 'ecole' }),
   // Le pont de l'Île Montagne : à la pointe de l'ouest.
-  maison('pont-montagne', 'Pont de l’Île Montagne', null, -43, -15, 1.2, 3.4, 3, 'est', { vers: { lieu: 'pont-montagne', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île Montagne' }),
+  maison('pont-montagne', 'Pont de l’Île Montagne', null, -64.5, -22.5, 1.2, 3.4, 3, 'est', { vers: { lieu: 'pont-montagne', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île Montagne' }),
   // Le chemin de la Route des Nations : à la pointe de l'est.
-  maison('pont-nations', 'Route des Nations', null, 43, 0, 1.2, 3.4, 3, 'ouest', { vers: { lieu: 'pont-nations', objet: 'pont-vers-village' }, verbe: 'Prendre · Route des Nations' }),
+  maison('pont-nations', 'Route des Nations', null, 64.5, 0, 1.2, 3.4, 3, 'ouest', { vers: { lieu: 'pont-nations', objet: 'pont-vers-village' }, verbe: 'Prendre · Route des Nations' }),
   // Les ponts des trois autres îles : Compétition au nord, Sociale à la pointe du nord-est, Sable à la pointe du sud.
-  maison('pont-competition', 'Pont de l’Île Compétition', null, 10.5, -17, 3.4, 1.2, 3, 'sud', { vers: { lieu: 'pont-competition', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île Compétition' }),
-  maison('pont-sociale', 'Pont de l’Île Sociale', null, 28.5, -23, 3.4, 1.2, 3, 'sud', { vers: { lieu: 'pont-sociale', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île Sociale' }),
-  maison('pont-sable', 'Pont de l’Île du Sable', null, -14, 20, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sable', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île du Sable' }),
+  maison('pont-competition', 'Pont de l’Île Compétition', null, 15.8, -25.5, 3.4, 1.2, 3, 'sud', { vers: { lieu: 'pont-competition', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île Compétition' }),
+  maison('pont-sociale', 'Pont de l’Île Sociale', null, 42.8, -34.5, 3.4, 1.2, 3, 'sud', { vers: { lieu: 'pont-sociale', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île Sociale' }),
+  maison('pont-sable', 'Pont de l’Île du Sable', null, -21, 29.5, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sable', objet: 'pont-vers-village' }, verbe: 'Traverser · Pont de l’Île du Sable' }),
   // Le petit bateau de l'Île d'événement (08/12/2026), au ponton du Port : il n'est là que pendant un événement
   // (src/moteur/ile-evenement.ts ; la page le cache le reste du temps).
-  maison('port-bateau', 'Bateau des événements', null, -30.4, 6.4, 2.4, 1.2, 1.4, 'nord', { vers: { lieu: 'evenement', objet: 'evenement-bateau' }, verbe: 'Embarquer · Île d’événement' }),
+  maison('port-bateau', 'Bateau des événements', null, -45.6, 9.6, 2.4, 1.2, 1.4, 'nord', { vers: { lieu: 'evenement', objet: 'evenement-bateau' }, verbe: 'Embarquer · Île d’événement' }),
   // Le Rival (src/moteur/rival.ts), près du bateau quand un événement démarre.
-  perso('rival-evenement', 'Enzo Varga, le rival', -32, 2.4, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+  perso('rival-evenement', 'Enzo Varga, le rival', -48, 3.6, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
   // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
-  { ...perso('coureur-ile', 'Le Coureur', 40, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
+  { ...perso('coureur-ile', 'Le Coureur', 60, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
   // La maison de Corentin, à Grand Fond (Corentin, 09/12/2026 ; src/moteur/corentin.ts) : un clin d'œil aux joueurs.
   // La Maman de Coco (Corentin, 10/12/2026 ; règles : src/moteur/maman-coco.ts) : devant la maison de son fils, elle
   // cherche chaque jour une de ses affaires perdues.
   // Le Papa de Coco (src/moteur/papa-coco.ts) : il vient après un grand accomplissement (la page le cache sinon).
-  perso('papa-ile', 'Papa de Coco', 15.4, 12, 'sud', 'Attends, je filme !'),
-  perso('maman-coco', 'Maman de Coco', 18.4, 11, 'sud', 'Bonjour, Coach !', [{ nom: 'Lui rendre l’objet', action: 'mamanRendre' }]),
-  maison('corentin', 'Maison de Corentin', null, 22, 7.6, 4.6, 4, 3.2, 'sud', { interieur: 'corentin' }),
+  perso('papa-ile', 'Papa de Coco', 23.1, 18, 'sud', 'Attends, je filme !'),
+  perso('maman-coco', 'Maman de Coco', 27.6, 16.5, 'sud', 'Bonjour, Coach !', [{ nom: 'Lui rendre l’objet', action: 'mamanRendre' }]),
+  maison('corentin', 'Maison de Corentin', null, 33, 11.4, 4.6, 4, 3.2, 'sud', { interieur: 'corentin' }),
   // Le bunker caché, derrière le Morne de l'est : un rocher à cocotier, puis son entrée une fois l'histoire finie
   // (la page cache l'un ou l'autre).
-  { ...maison('bunker-rocher', 'Rocher au cocotier', null, 37, -12.5, 2.4, 2.4, 2, 'sud', { rond: true }), objet: true, dialogue: { qui: 'Rocher au cocotier', texte: 'Un gros rocher, un cocotier planté dessus.' } },
-  maison('bunker', 'Bunker', null, 37, -12.5, 2.4, 2.4, 0.6, 'sud', { rond: true, interieur: 'bunker' }),
+  { ...maison('bunker-rocher', 'Rocher au cocotier', null, 55.5, -18.8, 2.4, 2.4, 2, 'sud', { rond: true }), objet: true, dialogue: { qui: 'Rocher au cocotier', texte: 'Un gros rocher, un cocotier planté dessus.' } },
+  maison('bunker', 'Bunker', null, 55.5, -18.8, 2.4, 2.4, 0.6, 'sud', { rond: true, interieur: 'bunker' }),
   // Étape B2 : les personnages de la place.
   // Le Défi du jour : son personnage change chaque jour (l'adversaire du défi) ; alerte tant qu'il n'est pas tenté.
-  perso('defi', 'Défi du jour', 4.8, 6.6, 'ouest', 'Un nouveau défi chaque jour, Coach.', [{ nom: 'Relever le défi', action: 'defi' }]),
-  perso('jarvis', 'JARVIS', 6, 5.2, 'ouest', 'Bonjour Coach. Un problème, une question, une idée ? Je transmets tout à l’équipe.', [
+  perso('defi', 'Défi du jour', 7.2, 9.9, 'ouest', 'Un nouveau défi chaque jour, Coach.', [{ nom: 'Relever le défi', action: 'defi' }]),
+  perso('jarvis', 'JARVIS', 9, 7.8, 'ouest', 'Bonjour Coach. Un problème, une question, une idée ? Je transmets tout à l’équipe.', [
     { nom: 'Signaler un problème', action: 'probleme' }, { nom: 'Aide et support', ecran: '#support' }]),
   // Le champion de la place : le premier personnage devant le joueur à son arrivée ; il annonce l'Île Compétition.
-  perso('quentin', 'Quentin, le champion', 3.1, 9.6, 'ouest', 'Te voilà, Coach ! Moi, c’est Quentin, le champion de la place. Tu vois le port, dans la rade de l’ouest ? La navette relie les îles dont tu as ouvert le pont : bats leurs gardiens une fois, et tu voyageras d’un toucher. Prépare ton équipe !'),
-  perso('facteur', 'Resul, le facteur', -3.5, 9.8, 'est', 'Salut Coach, c’est Resul ! Lutteur le matin, facteur toute la journée, et toujours en maillot. Tu veux inviter un ami à jouer ? Je lui porte ton invitation.', [{ nom: 'Inviter un ami', action: 'parrainage' }]),
+  perso('quentin', 'Quentin, le champion', 4.7, 14.4, 'ouest', 'Te voilà, Coach ! Moi, c’est Quentin, le champion de la place. Tu vois le port, dans la rade de l’ouest ? La navette relie les îles dont tu as ouvert le pont : bats leurs gardiens une fois, et tu voyageras d’un toucher. Prépare ton équipe !'),
+  perso('facteur', 'Resul, le facteur', -5.2, 14.7, 'est', 'Salut Coach, c’est Resul ! Lutteur le matin, facteur toute la journée, et toujours en maillot. Tu veux inviter un ami à jouer ? Je lui porte ton invitation.', [{ nom: 'Inviter un ami', action: 'parrainage' }]),
 ];
 
 // Ce que la bulle « Entrer » annonce pour une maison sans écran (le port ouvrira les bateaux à l'étape 4).
 export const SANS_ECRAN: Record<string, string> = {};
 
 // La place du village (pavés et tapis de lutte), sur le plateau, devant la Maison du club.
-export const PLACE = { x: 0, z: 9, rayon: 4.2, tapis: 2.5 };
+export const PLACE = { x: 0, z: 13.5, rayon: 4.2, tapis: 2.5 };
 // Départ du personnage : au sud de la place, face au tapis.
-export const DEPART: Position = { x: 0, z: 13.4 };
+export const DEPART: Position = { x: 0, z: 20.1 };
 
 // Les chemins pavés de l'île : ils partent de la place et mènent au port, aux ponts et aux maisons, en suivant le
 // relief (dessinés par la scène ; les arbres leur laissent la place). Chaque chemin est une suite de points.
 export const CHEMINS: [number, number][][] = [
   // Vers l'ouest : le Vestiaire, la Boutique, le Port, puis le pont de l'Île Montagne à la pointe.
-  [[0, 9], [-4.5, 6.2], [-10.5, 4.4], [-14.5, 3.5], [-21, 1.6], [-24.5, -1], [-28, -1.2]],
-  [[-10.5, 4.4], [-8.4, 0]], [[-10.5, 4.4], [-12.4, 7.5]], [[-4.5, 6.2], [-8, 4.85]], [[-4.5, 6.2], [-6.7, 8.6]],
-  [[-24.5, -1], [-27, -6], [-33, -9.5], [-38, -13.6], [-41.3, -15]],
+  [[0, 13.5], [-6.8, 9.3], [-15.8, 6.6], [-21.8, 5.2], [-31.5, 2.4], [-36.8, -1.5], [-42, -0.5]],
+  [[-15.8, 6.6], [-14.4, 0]], [[-15.8, 6.6], [-20.7, 11.2]], [[-6.8, 9.3], [-12, 7.3]], [[-6.8, 9.3], [-10.1, 12.9]],
+  [[-36.8, -1.5], [-40.5, -9], [-49.5, -14.2], [-57, -20.4], [-62.8, -22.5]],
   // Vers le sud : le pont de l'Île du Sable, entre le Morne du sud et la mer.
-  [[0, 9], [-3.5, 12.4], [-8.4, 14.4], [-11.6, 17.6], [-14, 18.3]],
+  [[0, 13.5], [-5.2, 18.6], [-12.6, 21.6], [-17.4, 26.4], [-21, 27.8]],
   // Vers le nord : entre la Maison du club et la Forge, la Maison du lutteur, puis le pont de l'Île Compétition.
-  [[0, 9], [5.5, 10], [8.6, 7.6], [8.8, -2.5], [9.8, -9.5], [10.5, -15.3]],
-  [[8.7, 4], [10.4, 4]], [[9.3, -7], [8.6, -7]], [[0, 9], [1, 4.1]],
+  [[0, 13.5], [8.2, 15], [12.9, 11.4], [13.2, -3.8], [14.7, -14.2], [15.8, -23.8]],
+  [[13, 6], [17.4, 6]], [[14, -10.5], [11.1, -10.5]], [[0, 13.5], [1.5, 4.1]],
   // Vers le nord-est : l'École des lutteurs, puis le pont de l'Île Sociale.
-  [[8.8, -2.5], [14.5, -7.2], [17, -8.9], [21, -9.6], [22.5, -14.5], [26, -19], [28.5, -21.3]],
+  [[13.2, -3.8], [21.8, -10.8], [25.5, -13.4], [31.5, -14.4], [33.8, -21.8], [39, -28.5], [42.8, -32.8]],
   // Vers l'est : Grand Fond et la maison de Corentin, puis la Route des Nations à la pointe.
-  [[5.5, 10], [12, 9.6], [18, 11.6], [22, 10.9], [28.5, 11], [35, 7], [40, 2.2], [41.3, 0]],
+  [[8.2, 15], [18, 14.4], [27, 17.4], [33, 16.4], [42.8, 16.5], [52.5, 10.5], [60, 3.3], [62.8, 0]],
+  // Les petites allées jusqu'aux portes de l'École et de la Maison de Corentin (île agrandie, 10/12/2026).
+  [[25.5, -13.4], [25.5, -14.9]], [[33, 16.4], [33, 14.5]],
 ];

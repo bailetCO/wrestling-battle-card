@@ -895,3 +895,16 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Sans image pour l'instant (petit visage rond). À décider : son visage (inventé, ou celui du papa de Corentin avec
   son accord et ses photos), puis une fiche sur la page « La famille de Coco ».
 
+## Île principale agrandie en 1,5 (Corentin, 10/12/2026)
+
+- Demande : « augmenter la taille des îles de 1,5 et replacer les bâtiments pour qu'ils soient un peu plus espacés,
+  pareil pour les personnages ». Avis de Claude donné avant, accord de Corentin : l'île principale d'abord.
+- Fait avec `outils/agrandir-ile.py ile 1.5` (à lancer une seule fois par île) : côte, reliefs, bâtiments,
+  personnages, place, départ, chemins, cachettes de la Maman de Coco, objets cachés, maquette. À la main ensuite :
+  chaque chemin raccordé à sa porte (deux petites allées ajoutées : École, Maison de Corentin), le pont du Sable
+  rapproché de la côte, le tracé du tour du Coureur agrandi (`REGLES.monde.pnj.tour.circuits.ile`).
+- Vitesses : marche 3 → 3,6 m/s, course 7,5 → 9,4 m/s (toutes les îles ; les autres îles paraissent donc un peu plus
+  rapides en attendant leur agrandissement).
+- Robot : son endroit « loin de tout » de l'île est passé à (0, 20) ; il connaît les deux choix du Papa de Coco.
+- Reste : les six autres îles, après validation de Corentin sur l'île principale.
+

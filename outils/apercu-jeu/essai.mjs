@@ -165,7 +165,7 @@ const ile = lieux.find((l) => l.id === 'ile');
 const vus = { fenetres: 0, choix: 0, batiments: 0 };
 
 const carte = () => p.$('.monde-carte');
-const LOIN = { ile: { x: 0, z: 14 }, club: { x: 7, z: 5 } }; // au Club, le point de départ est à la limite de la zone de Malik : // un endroit sans rien autour (dans une salle : son point de départ)
+const LOIN = { ile: { x: 0, z: 20 }, club: { x: 7, z: 5 } }; // au Club, le point de départ est à la limite de la zone de Malik : // un endroit sans rien autour (dans une salle : son point de départ)
 const alertes = () => p.evaluate(() => [...document.querySelectorAll('.monde-etiquette.alerte')].map((e) => e.textContent));
 
 // Tous les éléments d'un lieu qui ont une petite fenêtre.
@@ -375,6 +375,23 @@ async function essayerLieu(lieu) {
         await fermerCarte(); await pause(600);
         vus.choix++;
         continue;
+      }
+      if (action === 'papaEcoute') { // le Papa de Coco, sur une île : on l'écoute, il donne rendez-vous (ou s'en va) ; pas de section
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(600);
+        const suite = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
+        verifier(/Maison de Coco|prochain exploit/.test(suite), `${ou} → ${boutons[i]} : le Papa de Coco ne répond pas (${suite.slice(0, 80)})`);
+        verifier((await p.$$('.monde-carte .mc-choix button:not(.mc-passer)')).length === 0, `${ou} : le Papa de Coco propose encore un choix après l'anecdote`);
+        await controle(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-suite`);
+        await fermerCarte();
+        vus.choix++;
+        break;
+      }
+      if (action === 'papaCadeau') { // le Papa de Coco, à la Maison de Coco : son cadeau s'ouvre sur place (sachet)
+        await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap();
+        await p.waitForSelector('body > .revelation', { timeout: 15000 }).catch(() => note(`${ou} → ${boutons[i]} : le cadeau ne s'ouvre pas`));
+        await ouvrirSachet(`${lieu.id}-${o.id}-cadeau`, true);
+        vus.choix++;
+        break;
       }
       if (action === 'mamanRendre') { // la Maman de Coco : la récompense s'ouvre sur place (sachet), comme un cadeau
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap();
@@ -1456,7 +1473,7 @@ if (process.env.VOYAGE) {
   // Le quai de l'île : la navette ouvre la même carte.
   const quai = lieux.find((l) => l.id === 'competition').objets.find((x) => x.id === 'competition-navette');
   verifier(quai, 'Voyage : pas de quai sur l\'Île Compétition');
-  await va({ x: 0, z: 14 }); await va(quai.porte); await pause(600);
+  await va(LOIN.ile); await va(quai.porte); await pause(600);
   verifier((await boutons()).join() === 'Carte de l’archipel', `Voyage : le quai ne propose pas la carte (${(await boutons()).join(' | ')})`);
   await controle('Voyage, quai'); await photo('voyage-quai');
   await choisir('Carte de l’archipel');
@@ -1473,7 +1490,7 @@ if (process.env.VOYAGE) {
   await pause(500); await photo('voyage-port');
   // Le Port : carte et calendrier.
   const port = ile.objets.find((x) => x.id === 'port');
-  await va({ x: 0, z: 16 }); await va(port.porte); await pause(600);
+  await va(LOIN.ile); await va(port.porte); await pause(600);
   b = await boutons();
   verifier(b.join(' | ') === 'Carte de l’archipel | Calendrier des bateaux', `Voyage : choix du Port inattendus (${b.join(' | ')})`);
   await controle('Voyage, Port'); await photo('voyage-port-choix');
@@ -1811,7 +1828,7 @@ for (const b of ile.objets.filter((x) => x.interieur)) await etape(`bâtiment ${
 await etape('objectif, menus, doigt et conseil de Darius', async () => {
 
 // L'objectif en haut : un appui ouvre le conseil de Darius ; toucher à côté le referme.
-await va({ x: 0, z: 14 });
+await va(LOIN.ile);
 await p.tap('.monde-objectif'); await pause(500);
 verifier(await p.$('.monde-carte .mc-portrait'), 'Objectif : le conseil de Darius ne s\'ouvre pas');
 await controle('Objectif'); await photo('objectif-conseil');
@@ -1856,7 +1873,7 @@ const f0 = await etat();
 await glisser(195, 300, 195, 400);
 const f1 = await etat();
 verifier(f1.z > f0.z + 0.5, 'Doigt : la petite fenêtre empêche de repartir');
-await va({ x: 0, z: 14 });
+await va(LOIN.ile);
 verifier(!(await carte()), 'Doigt : la petite fenêtre reste après être parti');
 // Section ouverte : le personnage ne bouge pas, même en glissant sur la bande de monde du haut.
 await p.tap('.monde-menus'); await pause(1500); await fermerAnnonces('Menus');
