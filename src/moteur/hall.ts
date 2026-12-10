@@ -90,7 +90,9 @@ export function dateTampon(jour: string): string {
   return `${Number(m[3])} ${MOIS[Number(m[2]) - 1]}`;
 }
 
-const remplir = (texte: string, a?: Aventure) => texte.replace('{ouverte}', aventureOuverte().nom).replace('{nom}', a?.nom ?? '').replace('{disciplines}', (a?.disciplines ?? '').toLowerCase());
+// Au milieu d'une phrase : la majuscule du début tombe, sauf pour un sigle (MMA, JJB).
+const enPhrase = (t: string) => (/^[A-ZÀ-Ý]{2,}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
+const remplir = (texte: string, a?: Aventure) => texte.replace('{ouverte}', aventureOuverte().nom).replace('{nom}', a?.nom ?? '').replace('{disciplines}', enPhrase(a?.disciplines ?? ''));
 /** Ce que dit JARVIS devant un guichet fermé. */
 export const texteGuichetFerme = (a: Aventure): string => remplir(H.textes.ferme, a);
 /** L'état écrit sur un guichet : « Ouvert » ou « Bientôt ». */

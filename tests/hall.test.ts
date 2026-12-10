@@ -106,12 +106,15 @@ test('Guichet fermé : JARVIS nomme l’aventure, ce qu’on y pratiquera, le ta
   for (const a of AVENTURES.filter((x) => !x.ouverte)) {
     const t = texteGuichetFerme(a);
     assert.ok(t.includes(a.nom), a.id);
-    assert.ok(t.includes(a.disciplines.toLowerCase()), a.id);
+    assert.ok(t.toLowerCase().includes(a.disciplines.toLowerCase()), a.id);
     assert.match(t, /tampon/);
     assert.ok(t.endsWith('SBH Adventure.'), 'il renvoie vers le guichet ouvert');
     assert.ok(!/[{}]/.test(t), 'aucun trou dans la phrase');
   }
-  assert.match(texteGuichetFerme(aventure('rus')!), /^Rideau baissé, Coach\. Russian Adventure se prépare : mma\./);
+  // Dans la phrase, un sigle garde ses majuscules (MMA) ; les autres disciplines perdent celle du début.
+  assert.match(texteGuichetFerme(aventure('rus')!), /^Rideau baissé, Coach\. Russian Adventure se prépare : MMA\./);
+  assert.match(texteGuichetFerme(aventure('jap')!), /Japan Adventure se prépare : lutte féminine et sumo\./);
+  assert.match(texteGuichetFerme(aventure('bra')!), /se prépare : grappling et JJB\./);
 });
 
 test('Hall : le conseil de Darius change une fois le premier embarquement fait ; JARVIS accueille à la première visite', () => {

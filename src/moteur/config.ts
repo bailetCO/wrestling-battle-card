@@ -1946,6 +1946,9 @@ export const REGLES = {
     // les `datees` dernières annonces datées déjà sorties ; `majs` mises à jour résumées ; `luesMax` : ce que la
     // sauvegarde retient des annonces déjà lues.
     annonces: { aLaUne: 2, datees: 1, majs: 3, luesMax: 60 },
+    // L'embarquement : `seuil` : jusqu'où glisser la carte (part de la course) ; `tamponMs` : le temps de voir le tampon
+    // se poser ; `departMs` : le fondu vers l'île.
+    embarquement: { seuil: 0.8, tamponMs: 1100, departMs: 500 },
     // La piste de l'Île principale (clin d'œil à l'aéroport de Saint-Barth : une piste courte qui finit au bord de
     // l'eau, entre la rade du Port et la baie du nord). `de` → `a` : l'axe de la piste (m), `large` : sa largeur ;
     // `avion` : le petit avion posé en début de piste ; `borne` : le petit terminal « Hall WBC » ; `arrivee` : où le
