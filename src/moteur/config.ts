@@ -1621,6 +1621,27 @@ export const REGLES = {
     rayonPerso: 0.45,
     distancePorte: 2.2,
     distanceEtiquette: 16,
+    // La zone d'entrée devant une porte (Corentin, 10/12/2026 ; règles : src/moteur/entree-zone.ts). Tout près de la
+    // porte d'un bâtiment (ou de la sortie d'une salle), un rond de `rayon` mètres apparaît au sol et se remplit en
+    // `duree` secondes : au bout, le joueur passe la porte, comme avec le bouton. Hors du rond, la jauge retombe
+    // (`retombe` fois plus vite). La porte par laquelle on vient d'arriver ne se réarme que quand le joueur s'en est
+    // éloigné de plus de `rayon` + `margeRearme`.
+    zoneEntree: { rayon: 1.3, duree: 1, retombe: 3, margeRearme: 0.6 },
+    // Le nom d'une entrée de pont dit où il mène (Corentin, 10/12/2026 ; règles : src/moteur/destination-pont.ts).
+    pontVers: { etiquette: 'Pont → {ou}', verbe: 'Traverser · {pont}' },
+    // Les endroits fermés (Corentin, 10/12/2026 ; règles : src/moteur/ferme.ts). Un petit hologramme de JARVIS apparaît
+    // à côté de l'obstacle et dit POURQUOI c'est fermé et QUOI faire pour l'ouvrir. Sa bulle se referme d'un toucher,
+    // ou seule après `dureeMs`. `pose` : son image (public/personnages/jarvis/pose-<pose>.webp).
+    // Mots remplacés : {gardien}, {ou} (la destination), {reste}, {pont}, {ponts}, {fait}, {total}.
+    fermes: { dureeMs: 10000, pose: 'presente' as const,
+      textes: {
+        pont: { pourquoi: 'Ce pont est gardé : {gardien} barre le passage vers {ou}.', quoi: 'Avance jusqu’à lui et gagne le combat pour passer ({reste}). Si tu perds, tu peux réessayer tout de suite.' },
+        route: { pourquoi: '{gardien} t’attend au milieu de ce chemin : il veut te voir lutter une fois.', quoi: 'Avance jusqu’à lui et fais le combat : gagné ou perdu, il s’écartera et le chemin sera ouvert pour de bon.' },
+        bunker: { pourquoi: 'Ce rocher ne bouge pas : ce qu’il cache reste fermé tant que ton histoire n’est pas terminée.', quoi: 'Réussis toutes les quêtes du mode histoire (tu en es à {fait} sur {total}), puis reviens ici.' },
+        ile: { pourquoi: '{ou} n’est pas encore ouverte : son pont est gardé.', quoi: 'Va au {pont}, sur l’Île principale, et bats {gardien} ({reste} à battre). Ensuite, la navette t’y emmènera aussi.' },
+        ileLutteurs: { pourquoi: 'La navette ne va pas encore à {ou} : il faut d’abord avoir ouvert les quatre ponts.', quoi: 'Bats les gardiens des ponts encore fermés ({reste} : {ponts}).' },
+        bateau: { pourquoi: 'Le bateau des événements n’est pas au port : aucun événement n’est en cours.', quoi: 'Reviens pendant un événement : le Calendrier du Port donne les dates.' },
+      } },
     // Refonte, étape A : la fenêtre d'une section, par-dessus le monde. `haut` : la bande de monde qui reste visible
     // au-dessus d'elle ; `marge` : l'écart avec les bords de l'écran ; `entete` : la hauteur de sa barre (nom et croix).
     // En pixels.

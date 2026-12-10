@@ -20,6 +20,8 @@ import { decalerContour, hauteurMarche, hauteurSol, limitePlage, rayonTerrain, r
 import { PLACE } from './ile-principale';
 import { avancerSurIle, batimentProche, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { creerHasard } from '../moteur/hasard';
+import { etiquettePont, verbePont } from '../moteur/destination-pont';
+import { arriverZone, avancerZone, jaugeZone, zoneMontree, zoneVide } from '../moteur/entree-zone';
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 
@@ -807,6 +809,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     lacet = LACET_NORD; tangage = S3.tangage; regard.actif = false; regard.retour = false;
     courberTout();
     placer((ou ?? lieu.depart).x, (ou ?? lieu.depart).z);
+    zoneE = arriverZone(perso, presents); // la porte par laquelle on arrive ne se réarme que si l'on s'en éloigne
     options.surLieu?.(lieu.nom, lieu.id);
   }
   const agir = () => {
@@ -821,6 +824,41 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
   };
   bulle.addEventListener('click', agir);
+
+  // ---------- La zone d'entrée devant une porte (Corentin, 10/12/2026 ; règles : src/moteur/entree-zone.ts) ----------
+  // Un rond au sol devant la porte, qui se remplit comme une jauge : plein, le joueur passe la porte (comme le bouton).
+  // Le robot de test garde le bouton seul (il se pose sur les portes pour le lire), sauf window.__robotZone.
+  const ZE = R.zoneEntree, QUARTIERS = 48;
+  const sansZone = leger && !(window as unknown as { __robotZone?: boolean }).__robotZone;
+  let zoneE = zoneVide();
+  const rondZone = new THREE.Group();
+  {
+    const plat = (g: THREE.BufferGeometry, couleur: number, opacite: number, y: number) => {
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: opacite, depthWrite: false, side: THREE.DoubleSide }));
+      m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = 2;
+      rondZone.add(m);
+      return m;
+    };
+    plat(new THREE.CircleGeometry(ZE.rayon, QUARTIERS), 0x0a1c3a, 0.28, 0);
+    plat(new THREE.RingGeometry(0, ZE.rayon - 0.14, QUARTIERS, 1, Math.PI / 2, -Math.PI * 2), C.vert, 0.75, 0.01).name = 'jauge';
+    plat(new THREE.RingGeometry(ZE.rayon - 0.1, ZE.rayon, QUARTIERS), C.or, 0.95, 0.02);
+  }
+  rondZone.visible = false;
+  scene.add(rondZone);
+  const jaugeRond = rondZone.getObjectByName('jauge') as THREE.Mesh;
+  function animerZone(dt: number, maintenant: number) {
+    const z = avancerZone(zoneE, perso, presents, Math.min(dt, 0.25), fige || sansZone);
+    zoneE = z.etat;
+    const montree = sansZone ? null : zoneMontree(zoneE, devant), b = montree ? presents.find((o) => o.id === montree) : null;
+    rondZone.visible = !!b;
+    if (b) {
+      rondZone.position.set(b.porte.x, SOL + marche(b.porte.x, b.porte.z) + 0.07, b.porte.z);
+      rondZone.scale.setScalar(1 + 0.03 * Math.sin(maintenant / 300));
+      jaugeRond.geometry.setDrawRange(0, Math.round(jaugeZone(zoneE) * QUARTIERS) * 6);
+    }
+    const porte = z.entrer ? presents.find((o) => o.id === z.entrer) : null;
+    if (porte) { devant = porte; agir(); }
+  }
 
   // ---------- Doigt ----------
   const doigt = { actif: false, x0: 0, y0: 0, x: 0, y: 0, id: -1 };
@@ -1014,9 +1052,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       devant = proche;
       const fenetre = !!proche && ouvreFenetre(proche);
       bulle.hidden = !proche || fenetre;
-      if (proche && !fenetre) bulle.textContent = verbeDe(proche);
+      if (proche && !fenetre) bulle.textContent = verbePont(proche, LIEUX) ?? verbeDe(proche);
       options.devant?.(fenetre ? proche : null);
     }
+    animerZone(dt, maintenant);
     animerOuverture(maintenant);
     rendu.render(scene, camera);
     images++;
