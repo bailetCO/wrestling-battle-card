@@ -1103,6 +1103,27 @@ export const REGLES = {
       { id: 'cache-lettre', lieu: 'sociale', x: -24, z: 25.5 }, { id: 'cache-bourse', lieu: 'sociale', x: 13.5, z: 19.5 },
       { id: 'cache-strap', lieu: 'sable', x: -18, z: -3 }, { id: 'cache-carnet', lieu: 'lutteurs', x: -15, z: 18 },
     ],
+    // Les cachettes de montagne, réservées aux objets rares (Corentin, 10/12/2026) : des endroits stratégiques sur
+    // les sommets, à découvrir en grimpant. `endroit` : « sommet » (sur la plate-forme du haut, à côté du point de
+    // vue), « replat » (à mi-pente, sur le deuxième sentier d'un grand sommet), « derriere » (au pied du sommet, du
+    // côté opposé aux sentiers). Pour l'instant ce ne sont que des emplacements (aucun objet n'y est posé) : un test
+    // vérifie que chacun est libre et qu'on y arrive à pied. Les objets rares et leur tirage restent à brancher.
+    // (`lieu`, `x`, `z` d'abord : outils/agrandir-ile.py sait ainsi les déplacer avec leur île.)
+    cachettesRares: [
+      { lieu: 'ile', x: 43, z: -11.1, sommet: 'Morne de l\'est', endroit: 'sommet' }, { lieu: 'ile', x: 51.1, z: -8.7, sommet: 'Morne de l\'est', endroit: 'replat' },
+      { lieu: 'ile', x: 37.2, z: 1.2, sommet: 'Morne de l\'est', endroit: 'derriere' },
+      { lieu: 'ile', x: -19.5, z: 17.2, sommet: 'Morne du sud', endroit: 'sommet' }, { lieu: 'ile', x: -26.8, z: 19, sommet: 'Morne du sud', endroit: 'derriere' },
+      { lieu: 'montagne', x: 1.5, z: -8.1, sommet: 'Le Sommet', endroit: 'sommet' }, { lieu: 'montagne', x: 13.4, z: -2.1, sommet: 'Le Sommet', endroit: 'replat' },
+      { lieu: 'montagne', x: -19.1, z: -6, sommet: 'Le Sommet', endroit: 'derriere' },
+      { lieu: 'competition', x: -2.5, z: -49.6, sommet: 'Le Volcan', endroit: 'sommet' }, { lieu: 'competition', x: 2.2, z: -43.4, sommet: 'Le Volcan', endroit: 'replat' },
+      { lieu: 'competition', x: 2.5, z: -56.8, sommet: 'Le Volcan', endroit: 'derriere' },
+      { lieu: 'competition', x: -8.5, z: -26.1, sommet: 'Les Pitons', endroit: 'sommet' }, { lieu: 'competition', x: -2.8, z: -30.8, sommet: 'Les Pitons', endroit: 'derriere' },
+      { lieu: 'sociale', x: 0, z: -35.4, sommet: 'Falaise du nord', endroit: 'sommet' }, { lieu: 'sociale', x: 18, z: -32, sommet: 'Falaise du nord', endroit: 'derriere' },
+      { lieu: 'sable', x: -9, z: -2.3, sommet: 'Le Rocher', endroit: 'sommet' }, { lieu: 'sable', x: -14.2, z: -4.8, sommet: 'Le Rocher', endroit: 'derriere' },
+      { lieu: 'lutteurs', x: -32, z: 19.9, sommet: 'Le Volcan', endroit: 'sommet' }, { lieu: 'lutteurs', x: -36.3, z: 26.9, sommet: 'Le Volcan', endroit: 'replat' },
+      { lieu: 'lutteurs', x: -30.1, z: 9.9, sommet: 'Le Volcan', endroit: 'derriere' },
+      { lieu: 'evenement', x: -18.5, z: 3.2, sommet: 'Le Rocher', endroit: 'sommet' }, { lieu: 'evenement', x: -19, z: -0.9, sommet: 'Le Rocher', endroit: 'derriere' },
+    ] as { lieu: string; sommet: string; endroit: 'sommet' | 'replat' | 'derriere'; x: number; z: number }[],
   },
   // Le brocanteur (Corentin, 09/12/2026 ; règles : src/moteur/brocanteur.ts). Il change d'étal chaque semaine (un des
   // `etals`, dans un lieu ouvert au joueur). Sac plein d'objets de collection : il les échange tous contre quatre

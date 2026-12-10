@@ -82,6 +82,11 @@ export function ramasserCache(e: EtatObjetsCollection, id: string, semaine: stri
   return { etat: { ...r.etat, trouves: [...deja, id], semaine }, versCoffre: r.versCoffre };
 }
 
+// Les cachettes de montagne réservées aux objets rares (Corentin, 10/12/2026 ; REGLES.collectionObjets.cachettesRares) :
+// sur les sommets, à mi-pente de leurs sentiers, ou derrière eux. Pour l'instant, seulement des emplacements.
+export const cachettesRares = (lieu?: string): readonly { lieu: string; sommet: string; endroit: 'sommet' | 'replat' | 'derriere'; x: number; z: number }[] =>
+  (lieu ? R.cachettesRares.filter((c) => c.lieu === lieu) : R.cachettesRares);
+
 /** Le nom d'un objet de collection (ou d'un objet de quête : « perdu:corde » → le nom de l'objet de Coco). */
 export function nomObjetCollection(id: string): string {
   const base = estObjetQuete(id) ? `coco-${id.slice(6)}` : id;
