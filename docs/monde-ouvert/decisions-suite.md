@@ -1870,3 +1870,8 @@ par le jeu ».
 - **Non vérifié** : un vrai iPhone (Safari) ; le passage réel du vrai jeu à la démo en ligne (le lien avec le chiffre
   n'a été essayé qu'en local, chaque côté séparément).
 
+
+### Robot « MERCATO=1 » : défaut connu, sans lien avec le compteur (10/12/2026)
+- Le parcours Mercato du robot échoue aussi sur la version d'avant le compteur (comparé sur `334821a4`) : il agit
+  pendant qu'un écran de chargement est encore là. Le Mercato lui-même marche (photos : échange fait, « rouvre demain »).
+- Le robot attend maintenant la fin du chargement après son rechargement ; cela ne suffit pas. À reprendre.

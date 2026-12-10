@@ -1026,7 +1026,7 @@ if (process.env.MERCATO) {
   const marchand = lieux.find((l) => l.id === 'boutique').objets.find((x) => x.id === 'boutique-transferts');
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
   await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.mystere = { ...(c.mystere ?? {}), rencontres: [...new Set([...(c.mystere?.rencontres ?? []), 'boutique-transferts'])] }; delete c.mercato; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); });
-  await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 }); await pause(1500);
+  await p.reload(); await p.waitForFunction(() => !!window.__monde, null, { timeout: 30000 }); await p.waitForSelector('#chargement', { state: 'detached', timeout: 30000 }).catch(() => {}); await pause(1500);
   await allerScene('boutique'); await va(marchand.porte); await pause(500);
   const choix = await p.$('.monde-carte .mc-choix button:has-text("Mercato")');
   verifier(choix, 'Mercato : le marchand ne le propose pas');
