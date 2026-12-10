@@ -26,6 +26,7 @@ import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
 import { dessinerSalle } from './meubles';
+import { dessinerPiste, estDeLaPiste } from './piste';
 
 export interface EtatMonde { lieu: string; x: number; z: number; angle?: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
@@ -391,6 +392,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (b.id.endsWith('-bateau') || b.id.endsWith('-navette')) { bateau(b); continue; }
       if (b.id === REGLES.corentin.bunker.rocher || b.id === REGLES.corentin.bunker.entree) { bunker(b, b.id === REGLES.corentin.bunker.entree); continue; }
       if (T && b.id.includes('-belvedere-')) { belvedere(b, T); continue; }
+      if (estDeLaPiste(b.id)) { dessinerPiste(b, { sol: SOL, haut, ajouter: (o) => decor.add(o), mat }); continue; } // la piste du Hall WBC (src/monde/piste.ts)
       if (b.vers) { arche(b); continue; }
       if (b.id.startsWith('evenement-stand-')) { // un stand de foire : comptoir, quatre poteaux, auvent rayé à ses couleurs
         bloc(b.l, 1, b.p * 0.6, C.bois, b.x, SOL + 0.5, b.z);

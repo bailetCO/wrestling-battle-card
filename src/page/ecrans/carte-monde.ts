@@ -69,6 +69,12 @@ function vueIle(o: CarteGrande, fermer: () => void): HTMLElement {
       ico.addEventListener('error', () => ico.remove());
       nom.textContent = b.nom.replace(/^Maison (du|de) /, '').replace(/ des lutteurs$/, '').replace(/^./, (x) => x.toUpperCase());
       p.append(ico, nom);
+    } else if (b.id === REGLES.hall.piste.borne.id) { // la piste : le petit terminal du Hall d'accueil
+      const p = punaise(plan, k, b, 'cg-maison'), ico = document.createElement('img'), nom = document.createElement('span');
+      ico.src = `${IMG}ui/icones/monde-navette.webp`; ico.alt = '';
+      ico.addEventListener('error', () => ico.remove());
+      nom.textContent = b.nom;
+      p.append(ico, nom);
     } else if ((b as { vers?: string }).vers) punaise(plan, k, b, 'cg-passage'); // un pont, un quai : la sortie de l'île
     else if (urgents.has(b.id)) punaise(plan, k, b.porte, 'cg-point cg-a-faire');
     else if (b.dialogue && !b.objet) punaise(plan, k, b, 'cg-perso');

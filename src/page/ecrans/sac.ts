@@ -6,6 +6,7 @@
 import { REGLES, lireObjet, nouveauxObjetsCollection, trouverLutteur } from '../../moteur';
 import { blocMonLutteur, fenetreMonLutteur, fenetreSkin, miniMonde, pastilleSkin } from './mon-lutteur';
 import { htmlObjetsRares } from './sac-rares';
+import { htmlPasseportSac } from './sac-passeport';
 import { iconeObjet } from './objets';
 import { nomObjet } from '../objets';
 import { niveauClub, sauver } from '../collection';
@@ -38,6 +39,7 @@ export function fenetreSac(message = ''): void {
     <p class="note sac-note">Ils se posent sur un lutteur (3 niveaux) et comptent en combat. Pour les poser : le Râtelier de la Forge.</p>
     ${utilisables.length ? `<ul class="sac-trouvailles utilisables">${utilisables.map(([id, n]) => `<li>${iconeObjet(id)}<span><b>${echap(nomObjet(id))}</b><small>×${n} · objet utilisable</small></span></li>`).join('')}</ul>` : '<p class="note">Aucun pour l’instant.</p>'}
     <button class="secondaire sac-carnet" data-sac-carnet>Carnet des lutteurs</button>
+    ${htmlPasseportSac(S.collection.hall, S.collection.coach)}
     <button class="lien" data-sac-fermer>Fermer</button>`, true);
   f.dataset.fenetreSac = '';
   f.querySelector('[data-sac-carnet]')!.addEventListener('click', () => { fermerFenetre(); ouvrirCarnet(); });

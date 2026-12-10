@@ -70,6 +70,12 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   (1 à 30). Expérience : combats du monde qu'il lutte lui-même, quêtes, îles finies. 2 points par niveau à placer en
   Force, Récupération ou Endurance, sans pouvoir tout monter. Hors du monde, rien ne change. Carte « Le galon », bloc
   en tête du sac à dos, pastille irisée et hologramme pour un lutteur qui porte un skin (`src/moteur/mon-lutteur.ts`).
+- **Hall d'accueil** (l'aéroport WBC, adresse `#hall`) : le point d'accueil du jeu, une scène à toucher (pas de 3D).
+  Six guichets, un par aventure ; un seul est ouvert, SBH Adventure (ce monde ouvert). Le joueur y glisse sa carte
+  d'embarquement et arrive sur l'Île principale à côté d'un petit avion (une piste courte au bord de l'eau, d'où l'on
+  peut retourner au hall). Le hall montre aussi les annonces officielles et les mises à jour, et remet un **passeport
+  de coach** (un tampon par aventure, visible dans le Sac). Nouvelle partie : on commence au hall ; ensuite on reprend
+  là où on était.
 
 ## 5. Le code : où regarder
 
@@ -85,6 +91,7 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 | Écrans dessinés | `tapis-equipe.ts`, `fiche-monde.ts`, `club-monde.ts`, `quetes-monde.ts`, `pass-monde.ts` (dans `src/page/ecrans/`) |
 | Mon lutteur (niveau, points, carte « Le galon ») | `src/moteur/mon-lutteur.ts`, `src/page/mon-lutteur.ts`, `src/page/carte-galon.ts`, `src/page/ecrans/mon-lutteur.ts` |
 | Styles | `src/page/style.css` (préfixes `monde-`, `mp-` présentoir, `cm-` club, `qm-` quêtes, `pa-` pass, `fi-` fiche) |
+| Hall d'accueil (aéroport WBC) | `src/moteur/hall.ts` (règles), `src/page/ecrans/hall.ts`, `hall-pictos.ts`, `sac-passeport.ts`, `src/page/hall.css`, `src/monde/piste.ts` |
 | Aperçu d'essai et robot | `outils/apercu-jeu/` (`construire.mjs`, `scenes.ts`, `essai.mjs`, `garde-reseau.ts`) |
 | Tests | `tests/*.test.ts` (`npm run test:monde` : ceux du monde ouvert ; `npm test` : tous) |
 

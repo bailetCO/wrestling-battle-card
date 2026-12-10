@@ -4,7 +4,7 @@
 // - Une adresse par scène : « #scene=<id> » (le robot d'essai et la liste ci-dessous s'en servent).
 // - La liste : « #scenes », ou Menus → « Scènes d'essai ».
 // Ajouter une scène : une ligne dans SCENES (un lieu, l'élément devant lequel arriver, et le réglage de la partie).
-import { REGLES, commentateurVide, experiencePourAtteindre, fantomeDuJour, gardiensDuPont, ileVide, lundiDe } from '../../src/moteur';
+import { REGLES, aventureOuverte, commentateurVide, embarquer, experiencePourAtteindre, fantomeDuJour, gardiensDuPont, ileVide, lundiDe } from '../../src/moteur';
 import { ID_PERSONNAGE, actionsAuto, communesIllustrees, etatPersonnage } from '../../src/page/personnage';
 import { habillageClassique, serieDe } from '../../src/page/series';
 import { jourDe } from '../../src/page/club';
@@ -129,6 +129,8 @@ export const sceneDe = (id: string | undefined): Scene | null => SCENES.find((s)
 /** Règle la partie fictive pour la scène, et note la position d'arrivée. */
 export function appliquerScene(s: Scene, c: Collection): void {
   if (!s.neuf) c.avatar ??= 'lutteur'; // les scènes arrivent après le choix du personnage (sauf la scène « avatar »)
+  // Elles arrivent aussi après le Hall d'accueil : le passeport porte déjà le tampon de l'aventure ouverte.
+  if (!s.neuf) c.hall = embarquer(c.hall, aventureOuverte().id, jourDe()).hall;
   s.regler?.(c);
   const lieu = s.lieu ? LIEUX[s.lieu] : null;
   if (!lieu) { delete c.position; return; }

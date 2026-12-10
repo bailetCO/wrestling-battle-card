@@ -1271,3 +1271,42 @@ Choix faits par l'agent :
   l'échange, seulement la limite de ce qu'on porte sur soi.
 - La pastille du bouton Sac continue de compter les places prises du Sac (pas le coffre).
 - Le dialogue de Ludo a été un peu raccourci pour dire « du Sac comme du coffre-fort » sans déborder.
+
+## Hall d'accueil : ce qui est construit (agent, 10/12/2026)
+Règles complètes : CAHIER_DES_CHARGES.md, « Le Hall d'accueil, l'aéroport WBC ». Ici : les choix faits en construisant, et ce qui reste.
+- **Le hall est un écran plein, pas un lieu en 3D** : adresse `#hall`. Quand il s'affiche, le monde en 3D s'arrête (mémoire du
+  téléphone libérée), comme pour un combat. Il vient avec le monde ouvert (administrateur et aperçu d'essai).
+- **« Joueur d'avant le hall » = sa sauvegarde garde une place dans le monde ouvert** (`position`). Il n'est pas renvoyé au
+  hall et reçoit le tampon SBH daté du jour de la mise à jour (la vraie date de son premier jour n'est pas connue).
+- **Deux façons de quitter le hall** : glisser la carte au guichet (on arrive à côté de l'avion), ou Menus → « Retourner sur
+  l'île » (on revient là où on était), proposé seulement après un premier embarquement.
+- **Les Menus du hall sont courts** (retour sur l'île, son, notifications, compte) : les modes de jeu de SBH Adventure
+  restent sur l'île. Les boutons 🐞 et « coup de pouce » sont cachés dans le hall, comme dans le monde.
+- **Annonces montrées** : les 2 premières annonces du Kit communication et la dernière annonce datée sortie
+  (`REGLES.hall.annonces`). Le bouton d'une annonce (« Voir la collection »…) n'apparaît qu'après un premier embarquement :
+  avant, le joueur n'a pas encore choisi son personnage. Les mises à jour ne sont marquées « vues » qu'avec « Tout lire ».
+- **Guichets élargis par rapport à la maquette** : trois guichets de même largeur par mur, pour que chacun fasse au moins
+  44 px à toucher sur un iPhone de 390 px (dans la maquette, les deux du fond faisaient 31 et 25 px).
+- **La piste** : dans la plaine du nord-ouest, entre la rade du Port et la baie du nord (centre −30,5 ; −10, tournée de 30°).
+  Les palmiers sont tenus à l'écart parce que l'axe et les deux bords de la piste sont déclarés comme des chemins.
+  Tests de position : `tests/hall.test.ts` (sur la terre, à plat, près de l'eau, rien de recouvert, aucun arbre dessus).
+- **Fichiers** : `src/moteur/hall.ts` (règles), `src/page/ecrans/hall.ts` (écran), `hall-pictos.ts` (pictogrammes),
+  `sac-passeport.ts` (passeport du Sac), `src/page/hall.css` (styles, préfixes `hall-` et `hp-`), `src/monde/piste.ts` (3D),
+  `tests/hall.test.ts` (22 tests). Robot : `HALL=1 node outils/apercu-jeu/essai.mjs`.
+- **Images à générer (ChatGPT), en attendant tout est dessiné en code** :
+  - `public/ui/hall/hall.webp`, 1080 × 2160 (1 de large pour 2 de haut). Le hall vu de face, en perspective : trois guichets
+    sur le mur de gauche et trois sur le mur de droite, une grande baie vitrée au fond (mer turquoise, un îlot, un petit
+    avion à hélice), verrière et poutres au plafond, sol brillant avec une allée dorée au centre. Le guichet le plus proche à
+    gauche est ouvert et éclairé (un agent derrière le comptoir) ; les cinq autres ont le rideau baissé. **À laisser vides**
+    (surface unie et sombre) : les six panneaux d'enseigne au-dessus des guichets, et un grand panneau suspendu en haut au
+    centre : le jeu y écrit lui-même les enseignes, les cadenas et les départs. Le tiers bas de l'image : seulement du sol
+    (la barre du bas et le conseil de Darius passent dessus). Ni texte, ni logo, ni drapeau, ni personne réelle.
+    Repères, en % de l'image (largeur ; hauteur) : mur de gauche de 0 à 36 %, baie du fond de 36 à 64 % et de 28 à 45 % de la
+    hauteur, mur de droite de 64 à 100 % ; panneau suspendu de 22 à 78 % et de 7 à 22 % ; borne des mises à jour vers 68 % ; 54 %.
+  - Six tampons du passeport, 512 × 512, fond transparent, un par aventure (`public/ui/hall/tampon-sbh.webp`, `-bra`, `-sen`,
+    `-jap`, `-rus`, `-usa`) : tampon rond à l'encre, à la couleur de l'aventure, avec son pictogramme. Pas encore branchés.
+  - `public/ui/icones/monde-avion.webp`, 256 × 256 : petit avion à hélice blanc et or, style des icônes du monde. En attendant,
+    la fenêtre de la piste et sa pastille sur la Carte empruntent l'icône de la navette (un bateau).
+  - Plus tard : un modèle 3D du petit avion et du terminal (ils sont faits de blocs).
+- **À vérifier sur un vrai téléphone** : le geste « glisser » au doigt, et la piste en vue de suivi (monde en boule) : sur les
+  photos du robot, le sol proche du rivage y paraît turquoise, au Port comme à la piste.

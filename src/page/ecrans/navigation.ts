@@ -29,7 +29,8 @@ import { fondDe, poserFond } from '../fonds';
 import { retenirSortie } from './quitter-combat';
 import { ecranTournoiNoel } from './tournoi-noel';
 import { ecranChampionnat } from './championnat';
-import { ecranMonde, majAffichageMonde, quitterMondeSiBesoin, retourVersMonde } from './monde';
+import { ecranMonde, majAffichageMonde, mondeOuvert, quitterMondeSiBesoin, retourVersMonde } from './monde';
+import { ecranHall, quitterHall } from './hall';
 
 // ---------- Navigation ----------
 
@@ -45,6 +46,8 @@ export function route() {
   if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant
   if (!invitationOk()) return ecranInvitation(); // bêta fermée
   if (!S.collection.coach || h === '#pseudo') return ecranAccueil();
+  if (h !== '#hall') quitterHall(); // le Hall d'accueil s'efface dès qu'on demande une autre adresse
+  if (h === '#hall' && mondeOuvert()) return ecranHall(); // Hall d'accueil (10/12/2026), avec le monde ouvert
   if (h === '#monde') return ecranMonde(); // monde ouvert, en construction (administrateur et aperçu d'essai)
   if (retourVersMonde(h)) return; // entré dans le monde : l'accueil du jeu ramène au monde
   // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).

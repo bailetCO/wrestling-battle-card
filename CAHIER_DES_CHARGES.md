@@ -2124,6 +2124,53 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
     herbes ; boosters du monde limités aux lutteurs de la série de base déjà battus.
   - Guidage façon Pokémon (objectif, signes au-dessus des personnages, flèche, carte) et easter eggs cachés dans les
     dialogues (objets, cartes, duels spéciaux).
+### Le Hall d'accueil, l'aéroport WBC (monde ouvert, Corentin, 10/12/2026)
+- **Ce que c'est.** Le point d'accueil du jeu : un grand hall d'aéroport aux couleurs de WBC, qui regroupe les **annonces
+  officielles**, les **mises à jour** et les **modes de jeu**. Ce n'est pas un lieu en 3D : c'est une **scène à toucher**
+  (maquette 3 choisie par Corentin), vue en perspective, sans personnage à déplacer. Adresse `#hall` ; il vient avec le
+  monde ouvert (administrateur et aperçu d'essai, comme `#monde`). Règles : `src/moteur/hall.ts`, chiffres et textes :
+  `REGLES.hall`, écran : `src/page/ecrans/hall.ts`, tests : `tests/hall.test.ts`.
+- **Six guichets, un par aventure** (trois de chaque côté du hall). Un seul est ouvert :
+  | Guichet | Code | Ce qu'on y pratique | État |
+  |---|---|---|---|
+  | SBH Adventure | SBH | Le monde ouvert : l'archipel de Saint-Barth | Ouvert |
+  | JJB do Brazil Adventure | JJB | Grappling et JJB | Bientôt |
+  | Sénégal Adventure | SEN | Lutte gréco-romaine et beach wrestling | Bientôt |
+  | Japan Adventure | JPN | Lutte féminine et sumo | Bientôt |
+  | Russian Adventure | RUS | MMA | Bientôt |
+  | USA Adventure | USA | Lutte libre et folk wrestling | Bientôt |
+  Chaque guichet a sa couleur et son pictogramme (ni drapeau ni logo : une île, une ceinture nouée, un soleil sur le
+  sable, un portique, un octogone, un casque de lutte). Ouvrir une aventure plus tard : passer `ouverte` à vrai dans
+  `REGLES.hall.aventures`.
+- **Le guichet ouvert.** Il montre le passeport et la **carte d'embarquement** (vol WBC 001, du Hall d'accueil à l'Île
+  principale, porte A1, siège 1A, le nom du coach). Le joueur **glisse** la carte (un simple toucher ne suffit pas ;
+  glissée à moins de 80 %, elle revient) : le tampon se pose, le talon se déchire, et il arrive sur l'Île principale
+  **à côté de l'avion**, sur la piste.
+- **Un guichet fermé.** Sa fiche prend la couleur de son enseigne, dit « Bientôt » et ce qu'on y pratiquera ; JARVIS
+  explique (« Rideau baissé, Coach… ») et renvoie vers le guichet ouvert. Rien n'est gagné ni perdu.
+- **Le passeport de coach.** Six cases, une par aventure. Le **tampon** d'une aventure est posé au **premier
+  embarquement**, avec sa date (« SBH · 10 déc. ») ; il garde ensuite cette première date. JARVIS remet le passeport à
+  la première visite du hall. On le retrouve dans le hall (bouton « Passeport ») et dans le **Sac**.
+- **Les annonces du hall** (le panneau des départs, la borne, le bouton « Annonces »). Le hall ne réécrit rien : il
+  montre les annonces de JARVIS du chat général (`src/page/annonces-chat.ts` : les 2 premières du Kit communication
+  et la dernière annonce datée déjà sortie) et les 3 dernières mises à jour (`src/page/nouveautes.ts`), résumées en une
+  ligne ; « Tout lire » ouvre la fenêtre des nouveautés du jeu. Une **pastille** compte ce qui reste à lire : annonces
+  pas encore ouvertes au hall (retenues dans la sauvegarde) et mises à jour pas encore vues.
+- **Où arrive le joueur au lancement.** **Nouvelle partie : le hall**, puis l'embarquement, l'arrivée sur l'île et la
+  suite habituelle (choix du personnage, accueil de Darius…). **Ensuite, il reprend là où il était.** Un joueur
+  **d'avant le hall** (sa sauvegarde garde une place dans le monde ouvert) n'est pas renvoyé au hall : il reprend là où
+  il était et reçoit le tampon SBH, daté du jour où le jeu le lui donne.
+- **Revenir au hall.** Par la **piste de l'Île principale** (l'avion ou le petit terminal « Hall WBC » : « Retourner au
+  Hall »), ou par Menus (« Tous les modes » → Hall WBC). Du hall, « Menus » → « Retourner sur l'île » ramène là où il
+  était ; glisser sa carte au guichet fait arriver par la piste.
+- **La piste de l'Île principale.** Un clin d'œil à l'aéroport de Saint-Barth : une piste courte qui finit au bord de
+  l'eau, entre la rade du Port et la baie du nord, avec un petit avion posé et un petit terminal, reliés au chemin du
+  Port. Rien n'a été déplacé ; elle apparaît sur la Carte et la mini-carte. Positions : `REGLES.hall.piste`.
+- **Sauvegarde.** Un champ de plus, facultatif : `hall` (hall déjà vu, tampons et leur date, annonces lues). Une
+  sauvegarde plus ancienne se lit sans erreur ; un tampon d'une aventure inconnue (version plus récente) est gardé.
+- **Image du hall.** Le décor est dessiné en code. Une illustration déposée dans `public/ui/hall/hall.webp` le remplace
+  toute seule ; le jeu continue d'écrire lui-même les enseignes, les cadenas et le panneau des départs.
+
 ### Maman de Coco et objets à collectionner (monde ouvert, Corentin, 10/12/2026)
 - **La Maman de Coco** se tient près de la Maison de Corentin, sur l'île principale. Chaque jour, elle demande de
   retrouver une affaire que son fils a perdue. Il y en a 7, une par jour de la semaine : corde à sauter, casque,

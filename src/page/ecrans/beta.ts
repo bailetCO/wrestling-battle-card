@@ -212,6 +212,10 @@ const insecables = (t: string) => t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(
 // la dernière version s'affichent ; le reste (ses autres points, les versions d'avant) se déplie sur
 // demande, et la liste défile entre le titre et le bouton.
 export const POINTS_VISIBLES = 3;
+// Le Hall d'accueil (10/12/2026) : les mises à jour pas encore vues, et « vues » quand le joueur les lit au hall.
+export const majsNonVues = (): Nouveautes[] => nouveautesAMontrer(lire(CLE_VERSION) ?? '0.0.0');
+export const noterMajsVues = (): void => ecrire(CLE_VERSION, VERSION);
+
 export function fenetreNouveautes(liste: Nouveautes[], titre: string, message = '') {
   const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const points = (lignes: string[]) => `<ul class="nv-liste">${lignes.map((l) => `<li>${insecables(echap(l))}</li>`).join('')}</ul>`;

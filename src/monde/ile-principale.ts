@@ -30,6 +30,7 @@ export const COULEURS: Record<string, number> = {
   ...Object.fromEntries(toutesLesCachettes().map((x) => [x.id, 0xf0c85a])), // les objets perdus de Coco : dorés
   ...Object.fromEntries(R0.collectionObjets.caches.map((x) => [x.id, 0x9ad0ff])), // les petits objets cachés : bleu clair
   ...Object.fromEntries(R0.brocanteur.etals.map((_, k) => [`${R0.brocanteur.perso}-${k}`, 0x2f6b4a])), // le brocanteur : vert bouteille
+  'piste-avion': 0xf4f6fb, 'piste-hall': 0x17396f,
   club: 0x17396f, corentin: 0xf4e3c1, 'corentin-createur': 0xc8102e, 'bunker-coco': 0xc8102e, lutteur: 0xc98f62, quetes: 0x7a4f2e, lettres: 0xe8b64c,
   boutique: 0xe5394a, vestiaire: 0x5fb0ff, forge: 0x3a3f4a, kiosque: 0xf2a33a, port: 0x8a6a4a,
   // Personnages (provisoire : une couleur chacun, en attendant leurs modèles).
@@ -105,6 +106,10 @@ export const BATIMENTS: Batiment[] = [
   // finie : le bunker OUVERT, on entre. Deux éléments au même endroit : la page cache l'un ou l'autre.
   { ...maison(R0.corentin.bunker.rocher, R0.corentin.bunker.nomFerme, null, 55.5, -18.8, 2.4, 2.4, 2.2, 'sud', { rond: true }), objet: true, dialogue: { qui: R0.corentin.bunker.nomFerme, texte: R0.corentin.bunker.indice } },
   maison(R0.corentin.bunker.entree, 'Bunker', null, 55.5, -18.8, 2.4, 2.4, 2.2, 'sud', { rond: true, interieur: 'bunker' }),
+  // La piste du Hall WBC (Corentin, 10/12/2026 ; src/moteur/hall.ts, chiffres : REGLES.hall.piste) : une piste courte
+  // qui finit au bord de l'eau, un petit avion posé et la borne « Hall WBC ». On s'en approche : « Retourner au Hall ».
+  maison(R0.hall.piste.avion.id, R0.hall.piste.avion.nom, null, R0.hall.piste.avion.x, R0.hall.piste.avion.z, R0.hall.piste.avion.taille, R0.hall.piste.avion.taille, 1.6, 'sud', { rond: true, choix: [{ nom: R0.hall.textes.borne, action: 'hall' }] }),
+  maison(R0.hall.piste.borne.id, R0.hall.piste.borne.nom, null, R0.hall.piste.borne.x, R0.hall.piste.borne.z, R0.hall.piste.borne.l, R0.hall.piste.borne.p, R0.hall.piste.borne.h, 'sud', { choix: [{ nom: R0.hall.textes.borne, action: 'hall' }] }),
   // Étape B2 : les personnages de la place.
   // Le Défi du jour : son personnage change chaque jour (l'adversaire du défi) ; alerte tant qu'il n'est pas tenté.
   perso('defi', 'Défi du jour', 7.2, 9.9, 'ouest', 'Un nouveau défi chaque jour, Coach.', [{ nom: 'Relever le défi', action: 'defi' }]),
@@ -122,6 +127,15 @@ export const SANS_ECRAN: Record<string, string> = {};
 export const PLACE = { x: 0, z: 13.5, rayon: 4.2, tapis: 2.5 };
 // Départ du personnage : au sud de la place, face au tapis.
 export const DEPART: Position = { x: 0, z: 20.1 };
+
+// La piste en trois traits : son axe, du nez de l'avion jusqu'au bout côté mer (l'avion est posé au début de la
+// piste), et ses deux bords sur toute la longueur (aucun arbre ne pousse donc sur la piste).
+const TRAITS_PISTE: [number, number][][] = (() => {
+  const P = R0.hall.piste, long = Math.hypot(P.a.x - P.de.x, P.a.z - P.de.z), ux = (P.a.x - P.de.x) / long, uz = (P.a.z - P.de.z) / long;
+  const nez = (P.avion.x - P.de.x) * ux + (P.avion.z - P.de.z) * uz + P.avion.taille / 2 + 1.2, bord = P.large / 2 - 0.4;
+  const pt = (d: number, t = 0): [number, number] => [Math.round((P.de.x + ux * d - uz * t) * 10) / 10, Math.round((P.de.z + uz * d + ux * t) * 10) / 10];
+  return [[pt(nez), pt(long)], [pt(0, -bord), pt(long, -bord)], [pt(0, bord), pt(long, bord)]];
+})();
 
 // Les chemins pavés de l'île : ils partent de la place et mènent au port, aux ponts et aux maisons, en suivant le
 // relief (dessinés par la scène ; les arbres leur laissent la place). Chaque chemin est une suite de points.
@@ -141,4 +155,7 @@ export const CHEMINS: [number, number][][] = [
   [[8.2, 15], [18, 14.4], [27, 17.4], [33, 16.4], [42.8, 16.5], [52.5, 10.5], [60, 3.3], [62.8, 0]],
   // Les petites allées jusqu'aux portes de l'École et de la Maison de Corentin (île agrandie, 10/12/2026).
   [[25.5, -13.4], [25.5, -14.9]], [[33, 16.4], [33, 14.5]],
+  // La piste du Hall WBC : le bout de chemin jusqu'à la borne, puis les trois traits de la piste (les arbres lui
+  // laissent la place ; l'enrobé est dessiné par src/monde/piste.ts).
+  R0.hall.piste.acces, ...TRAITS_PISTE,
 ];

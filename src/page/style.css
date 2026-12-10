@@ -1,3 +1,4 @@
+@import './hall.css'; /* Le Hall d'accueil (10/12/2026) : sa feuille à part. */
 /* Police des titres intégrée au jeu (Roboto Condensed, licence libre OFL : voir polices/).
    Seulement l'alphabet latin et ses accents (français, turc, etc.), en une police variable
    (toutes les graisses). Le jeu ne télécharge plus rien chez Google. */

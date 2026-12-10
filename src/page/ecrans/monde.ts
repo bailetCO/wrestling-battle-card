@@ -32,6 +32,7 @@ import { fenetreSac } from './sac';
 import { annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
+import { arriveeAuLancement, hallAJour } from '../../moteur';
 import { semaineDe } from '../../moteur';
 import { echangeablesDuSac, progressionEchange, texteLudo, tuyauBrocanteur } from '../../moteur';
 import { fenetreChoixLudo } from './ludo-choix';
@@ -326,6 +327,26 @@ function ouvrirSection(titre: string, ecran: string, partie: string | null = nul
   titreSection = titre;
   oterPetite();
   location.hash = ecran;
+}
+// Le Hall d'accueil (Corentin, 10/12/2026 ; écran : hall.ts, règles : src/moteur/hall.ts).
+// Le joueur embarque au guichet : il apparaît sur l'Île principale, à côté de l'avion (la piste).
+export function arriverParLaPiste(): void {
+  const p = REGLES.hall.piste.arrivee;
+  memo = { lieu: 'ile', x: p.x, z: p.z };
+  dedans = true;
+  location.hash = '#monde';
+}
+// Depuis une annonce du hall : la section du jeu s'ouvre en fenêtre par-dessus le monde.
+export function ouvrirDepuisHall(titre: string, ecran: string): void { dedans = true; ouvrirSection(titre, ecran); }
+// Au lancement : le joueur d'avant le hall reçoit son tampon et reprend là où il était ; une nouvelle partie commence
+// au hall (rend vrai : l'adresse #hall est demandée).
+function passerParLeHall(): boolean {
+  const aDejaJoue = !!S.collection.position;
+  const hall = hallAJour(S.collection.hall, aDejaJoue, jourDe());
+  if (hall !== S.collection.hall) { S.collection.hall = hall; sauver(S.collection); }
+  if (arriveeAuLancement(S.collection.hall, aDejaJoue) !== 'hall') return false;
+  location.replace('#hall');
+  return true;
 }
 
 // Un choix fait sur place. Le cadeau du jour : l'animation de la récompense, puis le monde se met à jour.
@@ -686,6 +707,7 @@ function agir(c: Choix, titre: string) {
     case 'arbitreLecon': vueArbitre = { page: 0, lecon: Number(c.arg) || 0 }; return fenetreLecons(titre);
     // Voyage rapide (Corentin, 08/12/2026 ; règles : src/moteur/voyage.ts).
     case 'carte': return ouvrirCarte('archipel');
+    case 'hall': oterPetite(); location.hash = '#hall'; return; // la piste de l'Île principale : retour au Hall d'accueil
     case 'calendrier': return ouvrirPetite({ theme: { matiere: 'ticket', couleur: null, icone: null }, nom: 'Calendrier des bateaux', texte: texteCalendrier(jourDe(), S.collection.ponts), choix: [{ nom: 'Carte de l’archipel', action: 'carte' }], modale: true });
     case 'voyage': {
       const e = peutVoyager(idLieu, c.arg ?? '', S.collection.ponts, bateauLa());
@@ -2120,6 +2142,7 @@ export function ecranMonde() {
       <a class="principal lien-bouton" href="#">Retour</a></main>`;
     return;
   }
+  if (passerParLeHall()) return; // nouvelle partie : d'abord le Hall d'accueil
   dedans = true;
   app.innerHTML = ''; // la section affichée dans la fenêtre s'efface, le monde reste
   majAffichageMonde();

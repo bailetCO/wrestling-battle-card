@@ -50,6 +50,7 @@ import { buffDe, fusionPrete, sauvegardeAbimee, sauvegardeReprise, cartesATrouve
 import { saisonOuverte } from '../saison';
 import { DEV, estAdmin } from '../dev';
 import { marquesVisibles } from '../marques';
+import { nonLusDuHall } from './hall';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
 import { compteActuel } from '../compte';
 import { tuileVisible } from '../menu';
@@ -285,6 +286,8 @@ function boutonModes(): string {
 interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string; pastille?: number }
 // Photos en attente (administrateur) : le même nombre sur le rond « Modes » et sur la tuile « Tableau de bord ».
 let photosEnAttente = 0;
+// Le Hall d'accueil (10/12/2026) : annonces, mises à jour, aventures. La pastille : ce qui reste à lire.
+const entreeHall = (): EntreeMode => ({ href: '#hall', nom: R_.hall.nom, ico: 'monde-navette', detail: 'Annonces et aventures', pastille: nonLusDuHall() || undefined });
 function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
   const c = S.collection;
   const e = etapeArene(c);
@@ -311,8 +314,8 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
       { href: '#social', nom: 'Social', ico: 'social', detail: 'Amis, pôles, parrainage', verrou: verrou('social') },
     ] },
   ];
-  if (versionApercu) cat.unshift({ titre: 'Monde ouvert', entrees: [{ href: '#monde', nom: 'Monde ouvert', ico: 'carriere', detail: 'Aperçu d’essai' }, { href: '#scenes', nom: 'Scènes d’essai', ico: 'reglages', detail: 'Aller droit à un lieu ou une situation' }] });
-  if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: photosEnAttente ? `${photosEnAttente} photo${photosEnAttente > 1 ? 's' : ''} à vérifier` : 'Photos à vérifier, joueurs', pastille: photosEnAttente }, { href: '#monde', nom: 'Monde ouvert', ico: 'carriere', detail: 'En construction (étape 1)' }] });
+  if (versionApercu) cat.unshift({ titre: 'Monde ouvert', entrees: [{ href: '#monde', nom: 'Monde ouvert', ico: 'carriere', detail: 'Aperçu d’essai' }, entreeHall(), { href: '#scenes', nom: 'Scènes d’essai', ico: 'reglages', detail: 'Aller droit à un lieu ou une situation' }] });
+  if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: photosEnAttente ? `${photosEnAttente} photo${photosEnAttente > 1 ? 's' : ''} à vérifier` : 'Photos à vérifier, joueurs', pastille: photosEnAttente }, { href: '#monde', nom: 'Monde ouvert', ico: 'carriere', detail: 'En construction (étape 1)' }, ...(versionApercu ? [] : [entreeHall()])] });
   return cat;
 }
 function fenetreModes() {
