@@ -1345,10 +1345,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (maintenant > repliqueDe.fin || !tetes.includes(repliqueDe.tete)) { repliqueDe = null; replique.hidden = true; }
       else {
         const t = repliqueDe.tete, ou = actionJouee?.tete === t && t.corps ? t.corps.position : t; // pendant qu'il se relève : au-dessus de là où il est
-        ecran.set(ou.x, SOL + haut(ou.x, ou.z) + HAUTEUR_PERSONNAGE * 1.12 - chute(ou.x, ou.z), ou.z).project(camera);
+        // La bulle vise la TÊTE de celui qui parle (Corentin, 10/12/2026) : couché ou à genoux pendant un relevé, sa
+        // tête n'est plus au-dessus de ses pieds. Sans pièce « tête » : au-dessus de là où il est, comme avant.
+        const sommet = t.pantin?.pieces.tete?.o;
+        if (sommet) { sommet.getWorldPosition(ecran); ecran.y += HAUTEUR_PERSONNAGE * 0.3; ecran.project(camera); }
+        else ecran.set(ou.x, SOL + haut(ou.x, ou.z) + HAUTEUR_PERSONNAGE * 1.12 - chute(ou.x, ou.z), ou.z).project(camera);
         const demi = Math.min(replique.offsetWidth / 2 + 6, largeur / 2);
-        const x = Math.min(Math.max(((ecran.x + 1) / 2) * largeur, demi), largeur - demi), y = Math.max(((1 - ecran.y) / 2) * hauteur, replique.offsetHeight + zoneBoutons.bas + 8);
+        const vrai = ((ecran.x + 1) / 2) * largeur; // où est sa tête à l'écran : la pointe de la bulle la vise, même si la bulle est retenue au bord
+        const x = Math.min(Math.max(vrai, demi), largeur - demi), y = Math.max(((1 - ecran.y) / 2) * hauteur, replique.offsetHeight + zoneBoutons.bas + 8);
         replique.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+        replique.style.setProperty('--pointe', `${Math.round(vrai - x)}px`);
       }
     }
     // La flèche d'aide : posée autour du personnage, tournée vers l'élément en alerte le plus proche.
