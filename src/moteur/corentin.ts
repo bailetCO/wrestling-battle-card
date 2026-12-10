@@ -1,8 +1,9 @@
 // Deux clins d'œil de l'Île principale (Corentin, 09/12/2026). Aucune image ici : seulement les règles.
 // - La maison de Grand Fond : Corentin, le créateur du jeu (sous les traits de Cocoach), y raconte une anecdote de
 //   sa carrière, une différente à chaque fois qu'on lui en demande une autre, puis il recommence au début.
-// - Le bunker caché : sous un rocher surmonté d'un cocotier, derrière le Morne de l'est. Tant que le mode histoire
-//   n'est pas fini, on ne voit que le rocher. Histoire finie, le cocotier tombe et l'entrée apparaît. À l'intérieur,
+// - Le bunker caché : derrière le Morne de l'est, à moitié sous un rocher surmonté d'un cocotier. Tant que le mode
+//   histoire n'est pas fini, on voit le bunker FERMÉ (on se place devant, la porte reste close). Histoire finie,
+//   le rocher roule, le cocotier tombe et le bunker est OUVERT : on y entre. À l'intérieur,
 //   Coco félicite le joueur et lui remet ses récompenses, une seule fois.
 // Textes et chiffres : REGLES.corentin.
 import { REGLES } from './config';
@@ -32,7 +33,7 @@ export function bunkerOuvert(etapeHistoire: number): boolean {
   return etapeHistoire >= REGLES.histoire.nbEtapes;
 }
 
-// Ce qu'il faut cacher sur l'île : l'entrée tant que l'histoire n'est pas finie, le rocher debout ensuite.
+// Ce qu'il faut cacher sur l'île : le bunker ouvert tant que l'histoire n'est pas finie, le bunker fermé ensuite.
 export function bunkerACacher(etapeHistoire: number): string[] {
   return [bunkerOuvert(etapeHistoire) ? REGLES.corentin.bunker.rocher : REGLES.corentin.bunker.entree];
 }

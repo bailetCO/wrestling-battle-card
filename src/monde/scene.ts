@@ -379,7 +379,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }
       if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis', Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
       if (b.id.endsWith('-bateau') || b.id.endsWith('-navette')) { bateau(b); continue; }
-      if (b.id === REGLES.corentin.bunker.rocher || b.id === REGLES.corentin.bunker.entree) { rocherBunker(b, b.id === REGLES.corentin.bunker.entree); continue; }
+      if (b.id === REGLES.corentin.bunker.rocher || b.id === REGLES.corentin.bunker.entree) { bunker(b, b.id === REGLES.corentin.bunker.entree); continue; }
+      if (T && b.id.includes('-belvedere-')) { belvedere(b, T); continue; }
       if (b.vers) { arche(b); continue; }
       if (b.id.startsWith('evenement-stand-')) { // un stand de foire : comptoir, quatre poteaux, auvent rayé à ses couleurs
         bloc(b.l, 1, b.p * 0.6, C.bois, b.x, SOL + 0.5, b.z);
@@ -620,31 +621,43 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
   }
 
-  // Le bunker caché (src/moteur/corentin.ts). Avant la fin de l'histoire : un gros rocher, un cocotier planté
-  // dessus. Après (`tombe`) : le rocher a roulé, le cocotier est couché au sol, et la trappe du bunker est ouverte.
-  function rocherBunker(b: Batiment, tombe: boolean) {
-    const sol = leve, gris = 0x7d838c;
-    const rocher = poser(new THREE.Mesh(new THREE.DodecahedronGeometry(1.25, 0), mat(gris)), b.x + (tombe ? 2.3 : 0), SOL + 0.75, b.z - (tombe ? 0.9 : 0));
-    rocher.scale.set(1, 0.78, 1); rocher.rotation.set(tombe ? 0.5 : 0.1, 0.6, tombe ? 0.9 : 0);
-    if (!tombe) {
-      leve = sol + 1.45;
-      arbreCaraibe({ type: 'arbre', essence: 'cocotier', x: b.x, z: b.z, r: 0, taille: 1.6, haut: 4.2 });
+  // Le bunker (src/moteur/corentin.ts ; provisoire, en formes simples). Un abri de béton rond, sa dalle de toit,
+  // sa porte blindée côté sud (là où le joueur se place). Fermé (avant la fin du mode histoire) : la porte close,
+  // un voyant rouge, et sur le toit le gros rocher et son cocotier. `ouvert` (histoire finie) : le rocher a roulé,
+  // le cocotier est couché au sol, la porte est grande ouverte sur une lumière chaude, le voyant est vert.
+  function bunker(b: Batiment, ouvert: boolean) {
+    const sol = leve, beton = 0x8b9098, sombre = 0x6f747c, acier = 0x3a4150, face = b.z + b.l / 2;
+    poser(new THREE.Mesh(new THREE.CylinderGeometry(b.l / 2, b.l / 2 + 0.1, 1.9, 20), mat(beton)), b.x, SOL + 0.95, b.z);
+    poser(new THREE.Mesh(new THREE.CylinderGeometry(b.l / 2 + 0.22, b.l / 2 + 0.22, 0.22, 20), mat(sombre)), b.x, SOL + 2.01, b.z);
+    bloc(1.35, 1.75, 0.34, sombre, b.x, SOL + 0.875, face - 0.1); // l'encadrement de la porte
+    const voyant = ouvert ? C.vert : C.rougeCoin;
+    poser(new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(voyant, 0.4, 1.4)), b.x + 0.5, SOL + 1.62, face + 0.1, false);
+    if (!ouvert) {
+      bloc(0.95, 1.5, 0.12, acier, b.x, SOL + 0.75, face + 0.1, false); // la porte blindée, close
+      poser(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 8, 20), mat(C.or, 0.4)), b.x, SOL + 0.9, face + 0.19, false); // son volant
+      for (const k of [-1, 1]) bloc(0.95, 0.06, 0.14, sombre, b.x, SOL + 0.75 + k * 0.5, face + 0.11, false);
+      const rocher = poser(new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), mat(0x7d838c)), b.x - 0.15, SOL + 2.6, b.z - 0.2);
+      rocher.scale.set(1, 0.7, 1); rocher.rotation.set(0.1, 0.6, 0);
+      leve = sol + 3.1;
+      arbreCaraibe({ type: 'arbre', essence: 'cocotier', x: b.x - 0.15, z: b.z - 0.2, r: 0, taille: 1.6, haut: 4 });
       leve = sol;
       return;
     }
-    // Le cocotier couché : son tronc au sol, ses palmes en éventail au bout.
-    const tronc = poser(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.24, 4.2, 7), mat(0x9b7a55)), b.x - 2.6, SOL + 0.24, b.z - 1.5);
-    tronc.rotation.z = Math.PI / 2; tronc.rotation.y = 0.35;
+    // Ouvert : l'ouverture sombre, une lumière chaude au fond, le battant rabattu sur le côté.
+    bloc(0.95, 1.5, 0.1, 0x0c0e12, b.x, SOL + 0.75, face + 0.08, false);
+    poser(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.04), mat(0xffd27a, 0.6, 1.1)), b.x, SOL + 0.7, face + 0.135, false);
+    const battant = bloc(0.95, 1.5, 0.1, acier, b.x - 0.475 - 0.16, SOL + 0.75, face + 0.1 + 0.45, false);
+    battant.rotation.y = -1.92;
+    // Le rocher a roulé à côté ; le cocotier est couché derrière le bunker (pas en travers du sentier, qui part de
+    // l'ouest) : son tronc au sol, ses palmes en éventail au bout.
+    const rocher = poser(new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), mat(0x7d838c)), b.x + 2.4, SOL + 0.6, b.z + 0.3);
+    rocher.scale.set(1, 0.7, 1); rocher.rotation.set(0.5, 0.6, 0.9);
+    const tronc = poser(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.24, 4.2, 7), mat(0x9b7a55)), b.x + 0.6, SOL + 0.24, b.z - 3);
+    tronc.rotation.z = -Math.PI / 2; tronc.rotation.y = -0.2;
     for (let i = 0; i < 6; i++) {
-      const palme = bloc(0.5, 0.05, 2.2, 0x3f9a4f, b.x - 5.1, SOL + 0.12 + (i % 2) * 0.06, b.z - 2.3, false);
-      palme.rotation.y = -1.2 + i * 0.45;
+      const palme = bloc(0.5, 0.05, 2.2, 0x3f9a4f, b.x + 3, SOL + 0.12 + (i % 2) * 0.06, b.z - 2.5, false);
+      palme.rotation.y = 1.9 - i * 0.45;
     }
-    // La trappe : un socle de métal, un liseré doré, le couvercle relevé.
-    poser(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 0.3, 24), mat(0x2a2f38, 0.5)), b.x, SOL + 0.15, b.z);
-    poser(new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.32, 24), mat(0x0c0e12, 0.6)), b.x, SOL + 0.16, b.z, false);
-    poser(new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.07, 8, 28), mat(C.or, 0.4)), b.x, SOL + 0.31, b.z, false).rotation.x = Math.PI / 2;
-    const couvercle = poser(new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.14, 24), mat(0x3a4150, 0.5)), b.x, SOL + 0.95, b.z - 1.05);
-    couvercle.rotation.x = -1.15;
   }
 
   // Un petit bateau au bord de l'île (l'Île d'événement) : une passerelle, une coque, un mât et sa voile.

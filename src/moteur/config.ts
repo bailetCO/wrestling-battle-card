@@ -788,7 +788,10 @@ export const REGLES = {
     ],
     bunker: {
       rocher: 'bunker-rocher', entree: 'bunker', coco: 'bunker-coco',
-      indice: 'Un gros rocher, un cocotier planté dessus. Bizarre… on dirait que ça sonne creux. Rien ne bouge. Pour l’instant.',
+      // Avant la fin du mode histoire (Corentin, 10/12/2026) : on voit le bunker, fermé, sous son rocher et son
+      // cocotier ; on peut se placer devant sa porte, sa fenêtre dit qu'il est fermé (un indice, rien de plus).
+      nomFerme: 'Bunker fermé',
+      indice: 'Un bunker, à moitié caché sous un gros rocher et son cocotier. La porte blindée est fermée, impossible de l’ouvrir. On dirait qu’elle attend quelque chose… Rien ne bouge. Pour l’instant.',
       texte: 'C’est en cours de construction ! Bravo et félicitations pour ton parcours, merci de faire partie de la team.',
       texteDon: 'Tiens, c’est pour toi : tu l’as bien mérité.',
       texteApres: 'C’est en cours de construction ! Bravo et félicitations pour ton parcours, merci de faire partie de la team. Reviens me voir : ça avance.',
