@@ -18,14 +18,14 @@ export function empreinte(texte: string): string {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
-export interface OptionsRejeu { rapide?: boolean; enchainement?: boolean; infini?: boolean; monde?: boolean; style?: StyleLutte }
+export interface OptionsRejeu { rapide?: boolean; enchainement?: boolean; infini?: boolean; monde?: boolean; style?: StyleLutte; expert?: boolean }
 
 // Un combat complet contre l'ordinateur. Le joueur simulé a son propre hasard (tiré de la graine) : il ne dérange pas
 // celui du combat. `partie` est rendue pour les tests qui veulent son rapport.
 export function combatContreOrdi(graine: number, niveau: Niveau, o: OptionsRejeu = {}): { partie: Partie; empreinte: string } {
   const t = creerHasard(graine ^ 0x9e3779b9);
   const a = LUTTEURS[Math.floor(t() * LUTTEURS.length)], b = LUTTEURS[Math.floor(t() * LUTTEURS.length)];
-  const p = new Partie(a.id, b.id, graine, niveau, a, [], !!o.rapide, b, !!o.enchainement, !!o.infini, undefined, !!o.monde, o.style ?? null);
+  const p = new Partie(a.id, b.id, graine, niveau, a, [], !!o.rapide, b, !!o.enchainement, !!o.infini, undefined, !!o.monde, o.style ?? null, !!o.expert);
   let garde = 0;
   while (!p.etat.termine && garde++ < 400) {
     if (o.enchainement) {

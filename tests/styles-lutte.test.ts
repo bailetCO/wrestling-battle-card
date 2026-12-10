@@ -7,7 +7,7 @@ import { ACTIONS, LUTTEURS, REGLES, trouverLutteur } from '../src/moteur/config'
 import { reflechir } from '../src/moteur/cerveau';
 import { creerHasard } from '../src/moteur/hasard';
 import { habillagesIle } from '../src/moteur/ile-lutteurs';
-import { STYLES_LUTTE, nomStyle, styleAdversaireMonde, styleDeLaCarte, type StyleLutte } from '../src/moteur/styles';
+import { STYLES_LUTTE, ficheStyle, nomStyle, styleAdversaireMonde, styleDeLaCarte, type StyleLutte } from '../src/moteur/styles';
 import type { Choix, DefLutteur, Famille } from '../src/moteur/types';
 import { combatTest } from './outils';
 
@@ -24,6 +24,36 @@ test('styles : chaque adversaire nommé du monde ouvert a un style dans la confi
   // Aucune ligne orpheline : chaque personnage de la liste existe.
   const connus = new Set(['malik', 'rival', 'toto', 'coureur', ...Object.values(REGLES.ponts).flatMap((p) => p.gardiens.map((g) => g.perso))]);
   for (const qui of Object.keys(P)) assert.ok(connus.has(qui), qui);
+});
+
+// ---------- Le style montré au joueur sur la fiche de l'adversaire (Corentin, 10/12/2026) ----------
+
+test('fiche de l\'adversaire : chaque style a un mot simple et une courte phrase d\'explication', () => {
+  const mots = STYLES_LUTTE.filter((s) => s !== 'equilibre').map((s) => ficheStyle(s).mot);
+  assert.deepEqual(mots, ['Attaquant', 'Contreur', 'Endurant', 'Rusé', 'Technicien', 'Finisseur']);
+  for (const s of STYLES_LUTTE) {
+    const f = ficheStyle(s);
+    assert.equal(f.mot, nomStyle(s));
+    assert.ok(!f.mot.includes(' '), f.mot); // un seul mot
+    // Une phrase courte : elle tient sur deux lignes d'un téléphone de 390 px.
+    assert.ok(f.phrase.length >= 15 && f.phrase.length <= 60 && f.phrase.endsWith('.'), f.phrase);
+  }
+  assert.equal(new Set(STYLES_LUTTE.map((s) => ficheStyle(s).phrase)).size, STYLES_LUTTE.length); // une phrase par style
+});
+
+test('fiche de l\'adversaire : tout adversaire du monde montre l\'un des six mots (jamais « Équilibré »)', () => {
+  const six = ['Attaquant', 'Contreur', 'Endurant', 'Rusé', 'Technicien', 'Finisseur'];
+  for (const style of Object.values(REGLES.cerveau.stylesMonde.personnages)) assert.ok(six.includes(ficheStyle(style).mot), style);
+  // Île des Lutteurs, avis de recherche : le style vient de la carte.
+  for (const l of [...LUTTEURS, ...habillagesIle().map(trouverLutteur)]) assert.ok(six.includes(ficheStyle(styleAdversaireMonde(null, l)).mot), l.id);
+});
+
+test('fiche de l\'adversaire : le mot montré est celui du style que le cerveau joue (Malik attaquant, Toto contreur…)', () => {
+  const carte = trouverLutteur('classique-micka');
+  assert.equal(ficheStyle(styleAdversaireMonde('malik', carte)).mot, 'Attaquant');
+  assert.equal(ficheStyle(styleAdversaireMonde('toto', carte)).mot, 'Contreur');
+  assert.equal(ficheStyle(styleAdversaireMonde('rival', carte)).mot, 'Technicien');
+  assert.equal(ficheStyle(styleAdversaireMonde('coureur', carte)).mot, 'Endurant');
 });
 
 test('styles : un personnage connu garde son style quelle que soit sa carte ; les autres prennent celui de leur carte', () => {

@@ -95,8 +95,12 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   tirés du même cerveau : le fort ne fait pas d'erreur de débutant, le normal en fait parfois, le facile souvent
   (s'entêter, attaquer fatigué, oublier un combo, laisser filer une avance, gaspiller ou oublier l'action spéciale, mal
   lire la Vision de jeu). Il ne triche pas et ne fuit jamais. Réglé par simulation pour qu'un joueur expérimenté gagne
-  80 % / 60 % / 45 % des combats. Chaque personnage du monde a un style de lutte (attaquant, contreur, endurant, rusé,
-  technicien, finisseur, équilibré), non montré au joueur. Hors du monde, l'ancien ordinateur reste en place.
+  80 % / 60 % / 45 % des combats (mesuré le 10/12/2026 : 80,3 / 60,4 / 45,6 % ; le joueur simulé, lui, fuit au dernier
+  tour d'une période quand il mène). Un quatrième niveau, **expert**, est le cerveau à pleine puissance (ni retenue, ni
+  erreur) : réservé à Toto et au dernier gardien de pont (Levan) ; le joueur expérimenté n'y gagne que 21,6 % des
+  combats. Chaque personnage du monde a un style de lutte (attaquant, contreur, endurant, rusé, technicien, finisseur),
+  **montré au joueur** sur la fenêtre qui propose le combat : un mot et une courte phrase (`ficheStyle`,
+  `REGLES.cerveau.styles`). Hors du monde, l'ancien ordinateur reste en place.
 - **Hall d'accueil** (l'aéroport WBC, adresse `#hall`) : le point d'accueil du jeu, une scène à toucher (pas de 3D).
   Six guichets, un par aventure ; un seul est ouvert, SBH Adventure (ce monde ouvert). Le joueur y glisse sa carte
   d'embarquement et arrive sur l'Île principale à côté d'un petit avion (une piste courte au bord de l'eau, d'où l'on
@@ -128,7 +132,7 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 | Écrans dessinés | `tapis-equipe.ts`, `fiche-monde.ts`, `club-monde.ts`, `quetes-monde.ts`, `pass-monde.ts` (dans `src/page/ecrans/`) |
 | Mon lutteur (niveau, points, carte « Le galon ») | `src/moteur/mon-lutteur.ts`, `src/page/mon-lutteur.ts`, `src/page/carte-galon.ts`, `src/page/ecrans/mon-lutteur.ts` |
 | Cartes à niveaux, équipe du monde | `src/moteur/cartes-niveaux.ts`, `src/page/equipe-monde.ts`, `src/page/ecrans/equipe-monde.ts`, `scripts/simuler-cartes-niveaux.ts` |
-| Le lutteur dirigé par le jeu (cerveau, styles de lutte) | `src/moteur/cerveau.ts`, `src/moteur/styles.ts`, `REGLES.cerveau`, `scripts/niveaux.ts`, `scripts/styles.ts`, `scripts/temps-cerveau.ts` |
+| Le lutteur dirigé par le jeu (cerveau, niveau expert, styles de lutte) | `src/moteur/cerveau.ts`, `src/moteur/styles.ts`, `REGLES.cerveau` (`niveaux`, `niveauExpert`, `styles`), `scripts/niveaux.ts`, `scripts/styles.ts`, `scripts/temps-cerveau.ts`, `scripts/outils-mesure.ts` (joueurs simulés) ; tests : `cerveau.test.ts`, `cerveau-expert.test.ts`, `joueur-simule.test.ts`, `styles-lutte.test.ts` ; style montré : `styleCombatMonde` (`src/page/ecrans/combat.ts`), encart `.mc-style` (`src/page/ecrans/monde.ts`) |
 | Styles | `src/page/style.css` (préfixes `monde-`, `mp-` présentoir, `cm-` club, `qm-` quêtes, `pa-` pass, `fi-` fiche) |
 | Montre connectée (règles, textes, écran) | `src/moteur/montre.ts`, `src/moteur/montre-textes.ts`, `src/page/ecrans/montre.ts`, `src/page/montre.css`, `tests/montre.test.ts` ; robot : `MONTRE=1` |
 | Hall d'accueil (aéroport WBC) | `src/moteur/hall.ts` (règles), `src/page/ecrans/hall.ts`, `hall-pictos.ts`, `sac-passeport.ts`, `src/page/hall.css`, `src/monde/piste.ts` |

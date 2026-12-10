@@ -4,6 +4,7 @@
 import { PRODUITS } from '../../functions/src/regles';
 import type { DefAction, DefLutteur, DefNation, Famille, IdAction, Nation, NiveauCarte, NiveauPropre, Rarete } from './types';
 import type { Niveau } from './ia';
+import type { NiveauCerveau } from './cerveau';
 import type { StyleLutte } from './styles';
 
 // Coût de base en endurance de chaque action (avant fusion et étoiles).
@@ -2404,7 +2405,9 @@ export const REGLES = {
     // Ce que l'adversaire peut jouer : une action spéciale ou le second souffle pèsent moins qu'une action normale.
     adversaire: { speciale: 0.5, souffle: 0.3, souffleAZero: 2 },
     // Les trois niveaux, réglés par simulation pour qu'un joueur qui sait jouer gagne 80 % / 60 % / 45 % de ses combats
-    // (`npm run niveaux`). `echantillons` : nombre de fois où chaque tour est joué à blanc ; `lectureHabitudes` : poids
+    // (`npm run niveaux`). Reréglés le 10/12/2026 : le joueur simulé fuit désormais au dernier tour d'une période quand
+    // il mène (facile : hésitation 0,5 → 0,38 ; normal : 0,3 → 0,26 et s'entêter 0,38 → 0,37 ; fort : 0,33 → 0,28).
+    // L'entêtement du facile (0,75) n'a pas bougé. `echantillons` : nombre de fois où chaque tour est joué à blanc ; `lectureHabitudes` : poids
     // des familles que le joueur répète ; `partEquilibre` : part de « l'adversaire joue bien » dans ses prévisions ;
     // `saitEtreVu` : il tient compte de la Vision de jeu du joueur ; `hesitation` : plus elle est grande, plus il
     // s'écarte du meilleur choix (jamais vers un choix nettement mauvais) ; `profondeur` 2 : il lit un tour plus loin.
@@ -2417,39 +2420,52 @@ export const REGLES = {
     // `vision` : avec la Vision de jeu, chance de ne pas regarder, puis de croire que la 1re action montrée est la vraie.
     niveaux: {
       facile: {
-        echantillons: 1, lectureHabitudes: 0, partEquilibre: 0, saitEtreVu: false, hesitation: 0.5,
+        echantillons: 1, lectureHabitudes: 0, partEquilibre: 0, saitEtreVu: false, hesitation: 0.38,
         erreurs: { attaquerFatigue: 0.7, oublierCombo: 0.7, laisserFilerAvance: 0.7, gaspillerSpeciale: 0.2, oublierSpeciale: 0.8, seRepeter: 0.75 },
         vision: { ignorer: 0.4, croireLaPremiere: 0.6 },
       },
       normal: {
-        echantillons: 2, lectureHabitudes: 0.25, partEquilibre: 0.3, saitEtreVu: false, hesitation: 0.3,
-        erreurs: { attaquerFatigue: 0.2, oublierCombo: 0.25, laisserFilerAvance: 0.2, gaspillerSpeciale: 0.1, oublierSpeciale: 0.3, seRepeter: 0.38 },
+        echantillons: 2, lectureHabitudes: 0.25, partEquilibre: 0.3, saitEtreVu: false, hesitation: 0.26,
+        erreurs: { attaquerFatigue: 0.2, oublierCombo: 0.25, laisserFilerAvance: 0.2, gaspillerSpeciale: 0.1, oublierSpeciale: 0.3, seRepeter: 0.37 },
         vision: { ignorer: 0.1, croireLaPremiere: 0.25 },
       },
       fort: {
-        echantillons: 3, lectureHabitudes: 0.5, partEquilibre: 0.5, saitEtreVu: true, hesitation: 0.33,
+        echantillons: 3, lectureHabitudes: 0.5, partEquilibre: 0.5, saitEtreVu: true, hesitation: 0.28,
         erreurs: { attaquerFatigue: 0, oublierCombo: 0, laisserFilerAvance: 0, gaspillerSpeciale: 0, oublierSpeciale: 0, seRepeter: 0 },
         vision: { ignorer: 0, croireLaPremiere: 0 },
       },
-    } as Record<Niveau, {
+      // L'expert (Corentin, 10/12/2026) : le cerveau à pleine puissance. Tout ce que sait le fort, sans aucune
+      // retenue (`hesitation` à 0 : toujours son meilleur choix) et sans aucune erreur. Réservé à quelques
+      // adversaires du monde ouvert (`niveauExpert`, ci-dessous) ; il n'existe pas hors du monde.
+      expert: {
+        echantillons: 3, lectureHabitudes: 0.5, partEquilibre: 0.5, saitEtreVu: true, hesitation: 0,
+        erreurs: { attaquerFatigue: 0, oublierCombo: 0, laisserFilerAvance: 0, gaspillerSpeciale: 0, oublierSpeciale: 0, seRepeter: 0 },
+        vision: { ignorer: 0, croireLaPremiere: 0 },
+      },
+    } as Record<NiveauCerveau, {
       profondeur?: number; // 2 : il lit un tour plus loin (plus lent)
       echantillons: number; lectureHabitudes: number; partEquilibre: number; saitEtreVu: boolean; hesitation: number;
       erreurs: { attaquerFatigue: number; oublierCombo: number; laisserFilerAvance: number; gaspillerSpeciale: number; oublierSpeciale: number; seRepeter: number };
       vision: { ignorer: number; croireLaPremiere: number };
     }>,
+    // Qui lutte au niveau expert : Toto, et le dernier gardien de pont (Levan, le dernier des trois gardiens du pont
+    // de l'Île de Sable). `personnages` : les mêmes noms que `stylesMonde.personnages`. `chanceDos` : sa chance de
+    // saisir « Prendre le dos » (celle du fort, REGLES.priseDeDos.chanceOrdi : pas de réponse de Corentin sur ce point).
+    niveauExpert: { personnages: ['toto', 'fantome-georgie'] as string[], chanceDos: 2 / 3 },
     // Les styles de lutte. Un style pèse sur les choix sans changer ce que le cerveau sait : `familles` : un plus ou
     // un moins par famille d'action ; `speciale`, `combo` : pour une action spéciale, une action qui termine un combo ;
+    // `nom`, `phrase` : le mot et la courte explication montrés au joueur sur la fiche de l'adversaire, avant le combat ;
     // `endurance` : combien il tient à sa barre (1 = normal). `uniteStyle` : la taille d'un « plus » (sur la cote du choix).
     uniteStyle: 0.08,
     styles: {
-      equilibre: { nom: 'Équilibré', familles: {} },
-      attaquant: { nom: 'Attaquant', familles: { attaque: 1, defense: -0.5 }, endurance: 0.85 },
-      contreur: { nom: 'Contreur', familles: { contre: 1, defense: 0.5, attaque: -0.5 } },
-      endurant: { nom: 'Endurant', familles: { defense: 0.5 }, endurance: 1.4 },
-      ruse: { nom: 'Rusé', familles: { feinte: 1 } },
-      technicien: { nom: 'Technicien', familles: {}, combo: 1.5, speciale: 0.5 },
-      finisseur: { nom: 'Finisseur', familles: { attaque: 0.5 }, speciale: 1.5, endurance: 0.9 },
-    } as Record<StyleLutte, { nom: string; familles: Partial<Record<Famille, number>>; speciale?: number; combo?: number; endurance?: number }>,
+      equilibre: { nom: 'Équilibré', phrase: 'Il fait un peu de tout, sans point faible marqué.', familles: {} },
+      attaquant: { nom: 'Attaquant', phrase: 'Il attaque sans arrêt et défend peu.', familles: { attaque: 1, defense: -0.5 }, endurance: 0.85 },
+      contreur: { nom: 'Contreur', phrase: 'Il attend ton attaque pour la contrer.', familles: { contre: 1, defense: 0.5, attaque: -0.5 } },
+      endurant: { nom: 'Endurant', phrase: 'Il ménage son endurance et tient jusqu’au bout.', familles: { defense: 0.5 }, endurance: 1.4 },
+      ruse: { nom: 'Rusé', phrase: 'Il feinte souvent pour te tromper.', familles: { feinte: 1 } },
+      technicien: { nom: 'Technicien', phrase: 'Il enchaîne ses actions pour placer ses combos.', familles: {}, combo: 1.5, speciale: 0.5 },
+      finisseur: { nom: 'Finisseur', phrase: 'Il cherche à placer son action spéciale.', familles: { attaque: 0.5 }, speciale: 1.5, endurance: 0.9 },
+    } as Record<StyleLutte, { nom: string; phrase: string; familles: Partial<Record<Famille, number>>; speciale?: number; combo?: number; endurance?: number }>,
     // Le style de chaque adversaire du monde ouvert. `personnages` : par personnage (Malik, le Rival, Toto, le
     // Coureur, puis les gardiens des ponts par leur identifiant) ; pour les autres (Île des Lutteurs, avis de
     // recherche), le style est déduit de la carte : un mot de son style écrit (`parMot`, le premier trouvé), sinon

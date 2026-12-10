@@ -6,13 +6,14 @@
 // - « habitudes » : il a une famille d'actions préférée qu'il joue 1 fois sur 2 ;
 // - « expérimenté » : un joueur qui sait jouer. Il note chaque action comme l'ancien ordinateur fort (points,
 //   endurance, combos, habitudes de l'adversaire), il se sert honnêtement de la Vision de jeu (il voit 2 actions sans
-//   savoir laquelle est la vraie), il sait finir une période (il défend une avance au dernier tour, il tente gros
-//   quand il est mené) et il saisit presque toujours le bouton « Prendre le dos ».
-// Aucun joueur simulé ne connaît l'action de l'ordinateur.
+//   savoir laquelle est la vraie), il sait finir une période (au dernier tour, en tête, il prend la Fuite stratégique
+//   quand elle ne lui coûte rien, sinon il défend ; mené, il tente gros) et il saisit presque toujours le bouton
+//   « Prendre le dos ».
+// Aucun joueur simulé ne connaît l'action de l'ordinateur. L'adversaire, lui, ne fuit jamais.
 
 import { ACTIONS, LUTTEURS, REGLES } from '../src/moteur/config';
 import { actionsHorsFuite, actionsJouables, apercuInitiative, creerCombat, jouerTour, occasionDos, ordiPrendLeDos, peutJouerSpeciale, prendreLeDos, souffleDispo, toursPeriode } from '../src/moteur/combat';
-import { choixCerveau, reactionCerveau } from '../src/moteur/cerveau';
+import { choixCerveau, reactionCerveau, type NiveauCerveau } from '../src/moteur/cerveau';
 import { choixAleatoire, choixFort, choixOrdinateur, reactionOrdinateur, reagirInitiative, valeurAction, type Niveau } from '../src/moteur/ia';
 import { creerHasard, choisirParmi, type Hasard } from '../src/moteur/hasard';
 import type { StyleLutte } from '../src/moteur/styles';
@@ -24,9 +25,22 @@ export const NOM_PROFIL: Record<Profil, string> = { hasard: 'au hasard', habitud
 
 // Chance que le joueur simulé appuie à temps sur « Prendre le dos » (1,5 seconde).
 const CHANCE_DOS: Record<Profil, number> = { hasard: 0.4, habitudes: 0.5, experimente: 0.85 };
-// Le joueur expérimenté : avance qu'il défend au dernier tour, retard qui le fait tenter gros.
-const FIN_PERIODE = { fuir: false };
+// Le joueur expérimenté fuit au dernier tour d'une période quand il mène (Corentin, 10/12/2026). `fuir: false` :
+// l'ancien joueur simulé, qui défendait seulement (pour comparer : `npm run niveaux -- 2000 --sans-fuite`).
+const FIN_PERIODE = { fuir: true };
 export const reglerProfil = (r: Partial<typeof FIN_PERIODE>) => Object.assign(FIN_PERIODE, r);
+
+// La Fuite stratégique du joueur expérimenté : au dernier tour d'une période, quand il mène et que la règle de la
+// Fuite le permet sans rien lui coûter. C'est-à-dire : la Fuite est jouable ; c'est sa première de la période (la 2e
+// retire 1 point, la 3e vaut un avertissement, la 4e perd la période) ; et, s'il est menacé de passivité (ce tour
+// sans attaque donnerait un point à l'adversaire), son avance reste entière après ce point.
+export function fuitEnTete(e: EtatCombat, j: Joueur): boolean {
+  if (!FIN_PERIODE.fuir || e.rapide || e.tour < toursPeriode(e)) return false;
+  const l = e.joueurs[j], adv = e.joueurs[j === 0 ? 1 : 0], ecart = l.score - adv.score;
+  if (ecart <= 0 || (l.fuitesPeriode ?? 0) > 0 || !actionsJouables(e, j).includes('fuite')) return false;
+  const passivite = l.toursSansAttaque >= REGLES.pression.tours - 1;
+  return !passivite || ecart > REGLES.pression.points;
+}
 
 type Candidat = { action: IdAction; speciale: boolean };
 const candidats = (e: EtatCombat, j: Joueur): Candidat[] => {
@@ -45,6 +59,8 @@ function meilleure(e: EtatCombat, j: Joueur, adverses: Candidat[], filtre: (c: C
 // Le choix secret du joueur simulé.
 export function choixJoueur(e: EtatCombat, j: Joueur, h: Hasard, profil: Profil, prefere: Famille): Choix {
   const l = e.joueurs[j], adv = e.joueurs[j === 0 ? 1 : 0];
+  // Expérimenté, dernier tour d'une période, en tête : la Fuite stratégique évite tout (avant même de penser à souffler).
+  if (profil === 'experimente' && fuitEnTete(e, j)) return { action: 'fuite' };
   if (souffleDispo(e, j) && l.endurance < REGLES.ia.seuilSouffle) return { action: 'souffle' };
   if (profil === 'hasard') return choixAleatoire(e, j, h);
   if (profil === 'habitudes') {
@@ -57,8 +73,7 @@ export function choixJoueur(e: EtatCombat, j: Joueur, h: Hasard, profil: Profil,
     const ecart = l.score - adv.score;
     const adverses = candidats(e, j === 0 ? 1 : 0);
     if (ecart > 0) {
-      // Il mène : la Fuite stratégique évite tout (si le profil fuit et que c'est sa première de la période), sinon une défense.
-      if (FIN_PERIODE.fuir && !(l.fuitesPeriode ?? 0) && l.toursSansAttaque < REGLES.pression.tours - 1 && actionsJouables(e, j).includes('fuite')) return { action: 'fuite' };
+      // Il mène et la Fuite lui coûterait quelque chose (ci-dessus) : une défense.
       const d = meilleure(e, j, adverses, (c) => ACTIONS[c.action].famille === 'defense' && !c.speciale);
       if (d) return d;
     } else if (ecart < 0) {
@@ -79,7 +94,8 @@ export function reactionJoueur(e: EtatCombat, j: Joueur, choix: Choix, vues: (Id
 }
 
 // Qui dirige l'adversaire : l'ancien ordinateur (src/moteur/ia.ts) ou le cerveau (src/moteur/cerveau.ts).
-export interface Ordi { cerveau: boolean; niveau: Niveau; style?: StyleLutte | null }
+// (Le niveau « expert » n'existe que pour le cerveau : l'ancien ordinateur le joue comme son fort.)
+export interface Ordi { cerveau: boolean; niveau: NiveauCerveau; style?: StyleLutte | null }
 
 export interface ResultatCombat { vainqueur: Joueur | null; tours: number; tombe: boolean; etat: EtatCombat; msDecisions: number[] }
 
@@ -90,11 +106,12 @@ export function combatMonde(graine: number, profil: Profil, ordi: Ordi, cartes?:
   const a = cartes?.[0] ?? choisirParmi(hj, LUTTEURS), b = cartes?.[1] ?? choisirParmi(hj, LUTTEURS);
   const prefere = choisirParmi(hj, ['attaque', 'defense', 'contre', 'feinte'] as Famille[]);
   let e = creerCombat(a, b, { monde: true });
+  const ancien: Niveau = ordi.niveau === 'expert' ? 'fort' : ordi.niveau;
   const ms: number[] = [];
   let garde = 0;
   while (!e.termine && garde++ < 400) {
     const t0 = chrono ? performance.now() : 0;
-    let lui = ordi.cerveau ? choixCerveau(e, 1, h, ordi.niveau, ordi.style ?? null) : choixOrdinateur(e, 1, h, ordi.niveau);
+    let lui = ordi.cerveau ? choixCerveau(e, 1, h, ordi.niveau, ordi.style ?? null) : choixOrdinateur(e, 1, h, ancien);
     if (chrono) ms.push(performance.now() - t0);
     let moi = choixJoueur(e, 0, hj, profil, prefere);
     const vuesJoueur = apercuInitiative(e, 0, lui.action, h);
@@ -102,7 +119,7 @@ export function combatMonde(graine: number, profil: Profil, ordi: Ordi, cartes?:
     if (e.joueurs[1].initiative && moi.action !== 'fuite') {
       const vues = apercuInitiative(e, 1, moi.action, h)!;
       const t1 = chrono ? performance.now() : 0;
-      lui = ordi.cerveau ? reactionCerveau(e, 1, lui, vues, h, ordi.niveau, ordi.style ?? null) : reactionOrdinateur(e, 1, lui, moi, h, ordi.niveau);
+      lui = ordi.cerveau ? reactionCerveau(e, 1, lui, vues, h, ordi.niveau, ordi.style ?? null) : reactionOrdinateur(e, 1, lui, moi, h, ancien);
       if (chrono) ms.push(performance.now() - t1);
     }
     e = jouerTour(e, moi, lui, h);

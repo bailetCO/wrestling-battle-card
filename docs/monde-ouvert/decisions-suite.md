@@ -1975,3 +1975,84 @@ ancien accueil court).
 
 **Non vérifié** : le rendu en mouvement (le robot ne voit que des images fixes : la fluidité des relevés raccourcis est
 à regarder par Corentin sur son téléphone) ; un vrai iPhone ; la double jambe sur un personnage collé à un mur.
+
+## Le lutteur dirigé par le jeu : niveau expert, style montré, joueur simulé qui fuit (agent, 10/12/2026)
+
+Trois décisions de Corentin (réponses aux 60 questions, points 2, 3 et 4 ci-dessus). Tout se passe dans les combats du
+monde ouvert ; hors du monde rien ne change (`tests/cerveau-hors-monde.test.ts` : mêmes empreintes, non modifiées).
+Détail des règles : cahier des charges, « Le lutteur dirigé par le jeu ».
+
+### 1. Le niveau « expert »
+- Le cerveau à pleine puissance : tout ce que sait le fort, **sans retenue** (`hesitation` 0 : toujours son meilleur
+  choix) et **sans aucune erreur**. Il ne triche pas et ne fuit pas. Chiffres : `REGLES.cerveau.niveaux.expert`.
+- **Réservé à Toto et au dernier gardien de pont** : `REGLES.cerveau.niveauExpert.personnages` (`toto`,
+  `fantome-georgie`). « Le dernier gardien » a été lu comme **Levan**, le dernier des trois gardiens du pont de l'Île
+  de Sable (le dernier pont gardé). Cocoach, sur la Route des Nations, est écrit après lui dans la liste des ponts,
+  mais il laisse passer même quand on perd : il reste « facile ».
+- Pour tout le reste du jeu, ces deux combats restent des combats « fort » (récompenses, rapport du combat) : la
+  Partie garde `niveau: 'fort'` et porte un drapeau `expert`, noté dans le rapport pour rejouer le combat à l'identique.
+- **Choix prudent, à confirmer** : prendre le dos, l'expert le fait comme le fort, 2 fois sur 3
+  (`REGLES.cerveau.niveauExpert.chanceDos`) : Corentin n'a rien dit là-dessus.
+- **Mesuré** (2 000 combats, cartes au hasard) : contre l'expert, le joueur expérimenté gagne **21,6 %** des combats,
+  le joueur à habitudes 13,2 %, le débutant 13,5 %. Contre les deux boss, avec leur carte et leur style (600 combats) :
+  **Toto 17,5 %** (au niveau fort, avant : 21,2 %), **Levan 16,5 %** (avant : 24,7 %).
+- **À savoir** : en expert, le style de lutte coûte de la force au boss. Sans style, Toto ne laisserait que 9,8 % de
+  victoires et Levan 11,3 %. L'expert n'hésite jamais : il suit donc toujours son penchant (contrer, placer son action
+  spéciale), et un joueur qui a lu son style sur la fiche peut en profiter. Laissé ainsi : le style est validé par
+  Corentin et il est maintenant montré.
+- Temps d'une décision : comme le fort (3,9 ms contre 4,0 ms, mesurés côte à côte). Non mesuré sur un vrai iPhone.
+
+### 2. Le style de lutte montré au joueur
+- **Où** : sur la fenêtre qui propose le combat dans le monde (la fiche de l'adversaire : sa phrase, la carte « en
+  jeu », les boutons « Combattre »). Aucun nouvel écran. Un encart « Style de lutte » : un mot et une phrase. Ce n'est
+  pas un bouton (rien à toucher). Vaut pour Malik, le Rival, Toto, le Coureur, les gardiens, l'Île des Lutteurs et
+  l'avis de recherche ; pas pour le Défi du jour (ce n'est pas un combat du monde).
+- **Les mots et les phrases** (`REGLES.cerveau.styles`, `nom` et `phrase`) : Attaquant « Il attaque sans arrêt et
+  défend peu. » ; Contreur « Il attend ton attaque pour la contrer. » ; Endurant « Il ménage son endurance et tient
+  jusqu'au bout. » ; Rusé « Il feinte souvent pour te tromper. » ; Technicien « Il enchaîne ses actions pour placer ses
+  combos. » ; Finisseur « Il cherche à placer son action spéciale. ». **Les phrases sont de l'agent : à relire par
+  Corentin.**
+- Le mot montré est celui du style que le cerveau joue vraiment (même calcul : `styleCombatMonde`).
+- Robot : `MALIK=1` vérifie le mot (« Attaquant »), la phrase, que l'encart tient dans l'écran de 390 px, visible en
+  entier, texte de 14 px, non touchable.
+
+### 3. Le joueur simulé « expérimenté » fuit, et les niveaux sont reréglés
+- Au dernier tour d'une période, quand il mène, il prend la Fuite stratégique **si la règle le permet sans rien lui
+  coûter** : la Fuite est jouable, c'est sa première de la période (la 2e retire 1 point), et, s'il est menacé de
+  passivité (ce tour sans attaque donnerait 1 point à l'adversaire), son avance tient malgré ce point. Sinon il
+  défend, comme avant. **Lecture prudente de « si la règle de la Fuite le permet » : à confirmer.** Il fuit 0,3 fois par
+  combat en moyenne (beaucoup de périodes finissent avant leur dernier tour : tombé, écart de 10 points).
+- L'adversaire ne fuit toujours jamais (`REGLES.cerveau.fuite` éteint ; test sur des combats entiers aux 4 niveaux).
+- **Avant / après** (joueur expérimenté contre le cerveau, `npm run niveaux -- 2000`, 2 000 combats par case) :
+
+| Adversaire | Anciens réglages, joueur sans fuite | Anciens réglages, joueur qui fuit | Nouveaux réglages, joueur qui fuit | Cible |
+|---|---|---|---|---|
+| Facile | 80,3 % | 81,4 % | **80,3 %** | 80 % |
+| Normal | 60,0 % | 61,9 % | **60,4 %** | 60 % |
+| Fort | 46,0 % | 47,0 % | **45,6 %** | 45 % |
+| Expert | — | — | **21,6 %** | aucune |
+
+- La Fuite du joueur rapporte donc peu (1 à 2 points) : au dernier tour, défendre son avance marchait déjà presque
+  aussi bien.
+- **Ce qui a bougé** (`REGLES.cerveau.niveaux`) : hésitation du facile 0,5 → 0,38 ; du normal 0,3 → 0,26 ; du fort
+  0,33 → 0,28 ; s'entêter du normal 38 % → 37 %. **L'entêtement du facile (75 %) n'a pas bougé** (sans réponse).
+- **Le tableau complet après reréglage** (ancien ordinateur → cerveau) :
+
+| Adversaire | Joueur au hasard | Joueur à habitudes | Joueur expérimenté | Cible |
+|---|---|---|---|---|
+| Facile | 60,7 % → 53,0 % | 52,1 % → 51,9 % | 80,6 % → **80,3 %** | 80 % |
+| Normal | 49,7 % → 36,1 % | 44,3 % → 33,7 % | 69,9 % → **60,4 %** | 60 % |
+| Fort | 32,6 % → 26,9 % | 26,6 % → 23,2 % | 54,4 % → **45,6 %** | 45 % |
+| Expert | — → 13,5 % | — → 13,2 % | — → **21,6 %** | aucune |
+
+- **À savoir** : le débutant complet (« au hasard ») gagne 53,0 % contre le facile, au lieu des 54,1 % que Corentin
+  avait acceptés : les niveaux sont un peu plus forts pour compenser la Fuite, que le débutant ne joue pas.
+- Les tableaux par style et par personnage du cahier des charges ont été remesurés (`npm run styles -- 600`).
+
+### Questions pour Corentin
+1. L'expert doit-il prendre le dos à tous les coups, ou 2 fois sur 3 comme le fort (en place) ?
+2. Toto et Levan gardent-ils leur style en expert (en place : 17,5 % et 16,5 % de victoires pour le joueur
+   expérimenté), ou le perdent-ils pour être vraiment à pleine puissance (9,8 % et 11,3 %) ?
+3. Les six phrases d'explication des styles : à valider ou à réécrire.
+4. « Le dernier gardien » : bien Levan (Île de Sable) ?
+

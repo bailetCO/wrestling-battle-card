@@ -92,7 +92,7 @@ import { carteGrande } from './carte-monde';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto } from './combat';
+import { lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, styleCombatMonde } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
 import { coureurPresent, coureursACacher, defiCoureur, estCoureur, ilesCoureur } from '../../moteur/coureur';
@@ -922,6 +922,17 @@ function ouvrirPetite(f0: Petite) {
   }
   corps.append(nom);
   if (f.texte) { const t = document.createElement('p'); t.textContent = f.texte; corps.append(t); }
+  // Avant un combat du monde : le style de lutte de l'adversaire, un mot simple et une courte phrase (Corentin, 10/12/2026).
+  const styleAdv = combat ? styleCombatMonde(combat, { gardien: defiGardien, ile: defiIle }) : null;
+  if (styleAdv) {
+    const bloc = document.createElement('div'), etiquette = document.createElement('span'), mot = document.createElement('b'), phrase = document.createElement('span');
+    bloc.className = 'mc-style'; bloc.dataset.style = styleAdv.mot;
+    etiquette.className = 'mc-style-titre'; etiquette.textContent = 'Style de lutte';
+    mot.textContent = styleAdv.mot;
+    phrase.className = 'mc-style-phrase'; phrase.textContent = styleAdv.phrase;
+    bloc.append(etiquette, mot, phrase);
+    corps.append(bloc);
+  }
   // Avant un combat contre un lutteur du monde : sa carte est montrée « en jeu » (si la victoire la donne).
   const enjeu = f.enjeu ? blocEnjeu(f.enjeu.carte, f.enjeu.source) : null;
   if (enjeu) corps.append(enjeu);

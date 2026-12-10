@@ -12,6 +12,10 @@ export const STYLES_LUTTE: StyleLutte[] = ['equilibre', 'attaquant', 'contreur',
 // Le nom d'un style, en clair.
 export const nomStyle = (s: StyleLutte): string => REGLES.cerveau.styles[s].nom;
 
+// Ce que le joueur lit sur la fiche de l'adversaire avant un combat du monde (Corentin, 10/12/2026) : un mot simple
+// et une courte phrase qui dit comment il lutte.
+export const ficheStyle = (s: StyleLutte): { mot: string; phrase: string } => ({ mot: REGLES.cerveau.styles[s].nom, phrase: REGLES.cerveau.styles[s].phrase });
+
 // Le style déduit d'une carte : un mot de son style écrit, sinon la famille de son action spéciale.
 export function styleDeLaCarte(def: Pick<DefLutteur, 'style' | 'familleSpeciale'>): StyleLutte {
   const M = REGLES.cerveau.stylesMonde;

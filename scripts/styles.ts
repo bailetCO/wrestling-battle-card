@@ -13,26 +13,28 @@ import { cpus } from 'node:os';
 import { REGLES, avecGrade, trouverLutteur } from '../src/moteur/config';
 import { creerHasard, choisirParmi } from '../src/moteur/hasard';
 import { LUTTEURS } from '../src/moteur/config';
+import { NIVEAUX_CERVEAU, niveauCerveauMonde, type NiveauCerveau } from '../src/moteur/cerveau';
 import type { Niveau } from '../src/moteur/ia';
 import { STYLES_LUTTE, nomStyle, styleAdversaireMonde, type StyleLutte } from '../src/moteur/styles';
 import { combatMonde } from './outils-mesure';
 
 const args = process.argv.slice(2);
 const n = Number(args.find((x) => /^\d+$/.test(x)) ?? 1000);
-const NIVEAUX: Niveau[] = ['facile', 'normal', 'fort'];
+const NIVEAUX: NiveauCerveau[] = NIVEAUX_CERVEAU; // facile, normal, fort, et l'expert (Toto, le dernier gardien)
 const pct = (x: number) => `${(x * 100).toFixed(1)} %`;
 
-// Les adversaires du monde ouvert : qui, sa carte, son niveau, le grade de sa carte.
-interface Adversaire { nom: string; qui: string | null; carte: string; niveau: Niveau; grade: number }
+// Les adversaires du monde ouvert : qui, sa carte, son niveau, le grade de sa carte. Ceux de
+// REGLES.cerveau.niveauExpert luttent en expert, quel que soit le niveau écrit sur leur ligne.
+interface Adversaire { nom: string; qui: string | null; carte: string; niveau: NiveauCerveau; grade: number }
 function adversaires(): Adversaire[] {
   const R = REGLES;
   const liste: Adversaire[] = [];
-  for (const niveau of NIVEAUX) liste.push({ nom: `Malik (${niveau})`, qui: 'malik', carte: R.malik.carte, niveau, grade: 1 });
+  for (const niveau of ['facile', 'normal', 'fort'] as Niveau[]) liste.push({ nom: `Malik (${niveau})`, qui: 'malik', carte: R.malik.carte, niveau, grade: 1 });
   for (const p of R.rivalMonde.paliers) liste.push({ nom: `${R.rivalMonde.nom}, le Rival (${p.niveau}, grade ${p.grade})`, qui: 'rival', carte: p.carte, niveau: p.niveau as Niveau, grade: p.grade });
   liste.push({ nom: R.toto.nom, qui: 'toto', carte: R.toto.duel.carte, niveau: R.toto.duel.niveau, grade: R.toto.duel.grade });
   for (const ev of Object.values(R.coureur.evenements)) liste.push({ nom: R.coureur.nom, qui: 'coureur', carte: ev.carte, niveau: ev.niveau as Niveau, grade: ev.grade });
   for (const pont of Object.values(R.ponts)) for (const g of pont.gardiens) liste.push({ nom: g.nom, qui: g.perso, carte: g.carte, niveau: g.niveau as Niveau, grade: g.grade });
-  return liste;
+  return liste.map((a) => ({ ...a, niveau: niveauCerveauMonde(a.qui, a.niveau as Niveau) }));
 }
 
 // ---------- Une case (processus à part) ----------
@@ -42,13 +44,13 @@ if (args[0] === '--case') {
   let gagnes = 0;
   for (let i = 0; i < Number(combats); i++) {
     const cartes = def ? ([choisirParmi(creerHasard(77000 + i), LUTTEURS), def] as [typeof def, typeof def]) : undefined;
-    if (combatMonde(1000 + i, 'experimente', { cerveau: true, niveau: niveau as Niveau, style: style as StyleLutte }, cartes).vainqueur === 0) gagnes++;
+    if (combatMonde(1000 + i, 'experimente', { cerveau: true, niveau: niveau as NiveauCerveau, style: style as StyleLutte }, cartes).vainqueur === 0) gagnes++;
   }
   console.log(JSON.stringify(gagnes / Number(combats)));
   process.exit(0);
 }
 
-function mesurer(niveau: Niveau, style: StyleLutte, carte = '-', grade = 1): Promise<number> {
+function mesurer(niveau: NiveauCerveau, style: StyleLutte, carte = '-', grade = 1): Promise<number> {
   return new Promise((ok, ko) => {
     const p = spawn(process.execPath, [...process.execArgv, process.argv[1], '--case', niveau, style, carte, String(grade), String(n)]);
     let sortie = '';
@@ -68,7 +70,7 @@ async function enParallele<T>(taches: (() => Promise<T>)[]): Promise<T[]> {
 const parStyle = await enParallele(STYLES_LUTTE.flatMap((s) => NIVEAUX.map((niv) => () => mesurer(niv, s))));
 console.log(`\nForce de chaque style : taux de victoire du joueur expérimenté (${n} combats par case, cartes au hasard)\n`);
 console.log(`${'Style'.padEnd(12)} | ${NIVEAUX.map((x) => x.padEnd(8)).join(' | ')}`);
-STYLES_LUTTE.forEach((s, i) => console.log(`${nomStyle(s).padEnd(12)} | ${NIVEAUX.map((_, k) => pct(parStyle[i * 3 + k]).padEnd(8)).join(' | ')}`));
+STYLES_LUTTE.forEach((s, i) => console.log(`${nomStyle(s).padEnd(12)} | ${NIVEAUX.map((_, k) => pct(parStyle[i * NIVEAUX.length + k]).padEnd(8)).join(' | ')}`));
 
 const liste = adversaires();
 const parPerso = await enParallele(liste.flatMap((a) => {

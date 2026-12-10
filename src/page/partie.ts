@@ -4,7 +4,7 @@
 import {
   apercuInitiative, choixCerveau, choixOrdinateur, creerCombat, creerHasard, jouerSequence, jouerTour, occasionDos, ordiPrendLeDos, prendreLeDos, reactionCerveau, reactionOrdinateur, reactionSequence,
   sequenceOrdinateur, trouverLutteur,
-  type Choix, type DefLutteur, type EtatCombat, type Face, type Hasard, type IdAction, type Niveau, type OptionsTour, type ResultatSequence, type Sequence, type StyleLutte,
+  type Choix, type DefLutteur, type EtatCombat, type Face, type Hasard, type IdAction, type Niveau, type NiveauCerveau, type OptionsTour, type ResultatSequence, type Sequence, type StyleLutte,
 } from '../moteur';
 
 export const HUMAIN = 0;
@@ -57,7 +57,8 @@ export interface RapportCombat {
   // `monde` : combat du monde ouvert (règle « Prendre le dos »). `dos` : après ce tour, ce joueur (0 : le joueur,
   // 1 : l'ordinateur) a pris le dos, `ms` millisecondes après l'apparition du bouton.
   // `style` : le style de lutte de l'adversaire du monde (pour information : le rejeu reprend les choix notés).
-  options: { rapide: boolean; enchainement: boolean; infini: boolean; epuisement?: number; debutant?: boolean; monde?: boolean; style?: StyleLutte };
+  // `expert` : l'adversaire du monde lutte au niveau expert (Toto, le dernier gardien) ; `niveau` reste alors « fort ».
+  options: { rapide: boolean; enchainement: boolean; infini: boolean; epuisement?: number; debutant?: boolean; monde?: boolean; style?: StyleLutte; expert?: boolean };
   tours: { m: number; h: Choix; o: Choix; f?: Face; dos?: { j: 0 | 1; ms: number } }[];
   sequences: { m: number; h: Sequence; o: Sequence; f: Face[] }[];
 }
@@ -84,12 +85,14 @@ export class Partie {
     monde = false, // combat lancé depuis le monde ouvert (règle « Prendre le dos ») ; éteint partout ailleurs
     // Monde ouvert : le style de lutte de l'adversaire (src/moteur/styles.ts). Sans style : un cerveau équilibré.
     readonly style: StyleLutte | null = null,
+    // Monde ouvert : l'adversaire lutte au niveau expert, le cerveau à pleine puissance (REGLES.cerveau.niveauExpert).
+    readonly expert = false,
   ) {
     this.etat = creerCombat(defHumain ?? trouverLutteur(idHumain), defOrdi ?? idOrdi, { rapide, enchainement, infini, epuisement, monde });
     this.hasard = new HasardRejouable(graine);
     this.depart = {
       v: 1, idHumain, idOrdi, graine, niveau, defHumain: this.etat.joueurs[HUMAIN].def, defOrdi: this.etat.joueurs[ORDI].def,
-      options: { rapide, enchainement, infini, ...(epuisement !== undefined ? { epuisement } : {}), ...(monde ? { monde: true } : {}), ...(monde && style ? { style } : {}) },
+      options: { rapide, enchainement, infini, ...(epuisement !== undefined ? { epuisement } : {}), ...(monde ? { monde: true } : {}), ...(monde && style ? { style } : {}), ...(monde && expert ? { expert: true } : {}) },
     };
   }
 
@@ -101,7 +104,7 @@ export class Partie {
   // Rejoue un combat à partir de son rapport et rend l'état final.
   static rejouer(r: RapportCombat): EtatCombat {
     const o = r.options;
-    const p = new Partie(r.idHumain, r.idOrdi, r.graine, r.niveau, r.defHumain, [], o.rapide, r.defOrdi, o.enchainement, o.infini, o.epuisement, !!o.monde, o.style ?? null);
+    const p = new Partie(r.idHumain, r.idOrdi, r.graine, r.niveau, r.defHumain, [], o.rapide, r.defOrdi, o.enchainement, o.infini, o.epuisement, !!o.monde, o.style ?? null, !!o.expert);
     if (o.debutant) p.rendreDebutant();
     for (const t of r.tours) {
       p.hasard.revenirA(t.m);
@@ -130,7 +133,7 @@ export class Partie {
   }
   prendreLeDos(ms: number): string[] | null { return this.dos(HUMAIN, ms); }
   // L'ordinateur décide tout de suite, selon son niveau (REGLES.priseDeDos.chanceOrdi ; facile : jamais, rien n'est tiré).
-  dosOrdi(): string[] | null { return ordiPrendLeDos(this.etat, ORDI, this.hasard.fn, this.niveau) ? this.dos(ORDI, 0) : null; }
+  dosOrdi(): string[] | null { return ordiPrendLeDos(this.etat, ORDI, this.hasard.fn, this.niveauCerveau) ? this.dos(ORDI, 0) : null; }
 
   // Le tour en cours suit-il le script ?
   get scripte(): boolean {
@@ -140,11 +143,14 @@ export class Partie {
   // Monde ouvert (10/12/2026) : l'adversaire est dirigé par le cerveau (src/moteur/cerveau.ts), à son niveau et avec
   // son style. Partout ailleurs (et en format Enchaînement) : l'ancien ordinateur, inchangé.
   private get cerveau(): boolean { return !!this.etat.monde && !this.etat.enchainement; }
+  // Le niveau du cerveau : celui du combat, ou l'expert pour les quelques adversaires du monde qui y ont droit.
+  // Hors du monde, il n'y a pas d'expert : le niveau du combat, toujours.
+  get niveauCerveau(): NiveauCerveau { return this.expert && !!this.etat.monde ? 'expert' : this.niveau; }
 
   // L'ordinateur choisit en secret.
   choixOrdi(): Choix {
     if (this.scripte) return this.script[this.toursJoues];
-    if (this.cerveau) return choixCerveau(this.etat, ORDI, this.hasard.fn, this.niveau, this.style);
+    if (this.cerveau) return choixCerveau(this.etat, ORDI, this.hasard.fn, this.niveauCerveau, this.style);
     return choixOrdinateur(this.etat, ORDI, this.hasard.fn, this.niveau);
   }
 
@@ -159,7 +165,7 @@ export class Partie {
     const vues = apercuInitiative(this.etat, ORDI, choixHumain.action as IdAction | 'lutte' | 'souffle', this.hasard.fn);
     // Le cerveau ne reçoit que ce que la Vision de jeu montre : 2 actions, dont la vraie, sans savoir laquelle.
     // (Une Fuite stratégique du joueur ne se montre pas : il garde son action.)
-    if (this.cerveau) return vues && choixHumain.action !== 'fuite' ? reactionCerveau(this.etat, ORDI, choixOrdi, vues, this.hasard.fn, this.niveau, this.style) : choixOrdi;
+    if (this.cerveau) return vues && choixHumain.action !== 'fuite' ? reactionCerveau(this.etat, ORDI, choixOrdi, vues, this.hasard.fn, this.niveauCerveau, this.style) : choixOrdi;
     return reactionOrdinateur(this.etat, ORDI, choixOrdi, choixHumain, this.hasard.fn, this.niveau);
   }
 

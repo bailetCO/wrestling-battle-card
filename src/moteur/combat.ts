@@ -616,10 +616,14 @@ export function prendreLeDos(etat: EtatCombat, j: Joueur, delaiMs: number): Etat
   return e;
 }
 
+// Sa chance de la saisir, selon son niveau (l'expert, monde ouvert : REGLES.cerveau.niveauExpert.chanceDos).
+export const chanceDosOrdi = (niveau: 'facile' | 'normal' | 'fort' | 'expert'): number =>
+  (niveau === 'expert' ? REGLES.cerveau.niveauExpert.chanceDos : REGLES.priseDeDos.chanceOrdi[niveau]) ?? 0;
+
 // L'adversaire dirigé par l'ordinateur saisit-il l'occasion ? Selon son niveau (REGLES.priseDeDos.chanceOrdi) ;
 // aucun tirage quand il n'a pas l'occasion ou que sa chance est à 0 (niveau facile).
-export function ordiPrendLeDos(e: EtatCombat, j: Joueur, hasard: Hasard, niveau: 'facile' | 'normal' | 'fort'): boolean {
-  const chance = REGLES.priseDeDos.chanceOrdi[niveau] ?? 0;
+export function ordiPrendLeDos(e: EtatCombat, j: Joueur, hasard: Hasard, niveau: 'facile' | 'normal' | 'fort' | 'expert'): boolean {
+  const chance = chanceDosOrdi(niveau);
   return occasionDos(e) === j && chance > 0 && reussit(hasard, chance);
 }
 

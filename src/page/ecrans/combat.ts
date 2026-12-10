@@ -1,5 +1,7 @@
 import { defiToto, totoDefie } from '../../moteur/toto';
-import { styleAdversaireMonde } from '../../moteur/styles';
+import { ficheStyle, styleAdversaireMonde } from '../../moteur/styles';
+import { niveauCerveauMonde } from '../../moteur/cerveau';
+import type { CombatMonde } from '../../moteur/monde';
 import { noterFin } from '../combats-classes';
 import { enPriseEnMain } from '../prise-en-main';
 import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
@@ -1427,6 +1429,26 @@ let combatMondePret = false;
 // Qui est l'adversaire de ce combat du monde, pour son style de lutte (REGLES.cerveau.stylesMonde) : « malik », « rival »,
 // « toto », « coureur » ou l'identifiant d'un gardien ; null : le style est déduit de sa carte (Île des Lutteurs, avis).
 let quiMondePret: string | null = null;
+// Le style de lutte de l'adversaire d'un combat du monde, montré sur sa fiche avant le combat (Corentin, 10/12/2026) :
+// le même que celui que `lancer` donnera au cerveau. `gardien` : l'identifiant du gardien devant le joueur ; `ile` :
+// le rang du fantôme de l'Île des Lutteurs. null : pas d'adversaire connu (le Défi du jour n'est pas un combat du monde).
+export function styleCombatMonde(combat: CombatMonde, ou: { gardien?: string | null; ile?: number | null } = {}): { mot: string; phrase: string } | null {
+  const c = S.collection;
+  const adversaire = (): [string | null, string | undefined] => {
+    switch (combat) {
+      case 'malik': return ['malik', REGLES.malik.carte];
+      case 'gardien': return [ou.gardien ?? null, ou.gardien ? gardienDe(ou.gardien)?.gardien.carte : undefined];
+      case 'rivalMonde': return ['rival', rivalPresent(c.rivalMonde) ? defiRival(c.rivalMonde).carte : undefined];
+      case 'toto': return ['toto', c.toto && totoDefie(c.toto) ? defiToto(c.toto).carte : undefined];
+      case 'coureur': return ['coureur', defiCoureur(c.coureur)?.carte];
+      case 'ileLutteurs': return [null, ou.ile !== null && ou.ile !== undefined ? fantomesDeLaSemaine(lundiDe(jourDe()))[ou.ile]?.carte : undefined];
+      case 'avis': return [null, c.avis ? defiAvis(c.avis).carte : undefined];
+      default: return [null, undefined];
+    }
+  };
+  const [qui, carte] = adversaire();
+  return carte ? ficheStyle(styleAdversaireMonde(qui, trouverLutteur(carte))) : null;
+}
 // Un combat du monde (Corentin, 10/12/2026) : Mon lutteur y a les chiffres de son NIVEAU (src/page/mon-lutteur.ts), un
 // Lutteur de l'équipe du monde ceux de son niveau de carte (cartes à niveaux, src/page/equipe-monde.ts). `bonus` : le
 // bonus d'équipe du monde et celui du coach. Une carte hors de l'équipe du monde : rien ne change (undefined).
@@ -1597,7 +1619,8 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   // Bonus d'équipe (étape 3, 04/12/2026) : le coach joue avec le bonus de son équipe (force), partout.
   const bonusCoach = !essai && idHumain === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0;
   S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf, undefined, combatMondePret && !essai,
-    combatMondePret && !essai ? styleAdversaireMonde(quiMondePret, defOrdi ?? trouverLutteur(idOrdi)) : null);
+    combatMondePret && !essai ? styleAdversaireMonde(quiMondePret, defOrdi ?? trouverLutteur(idOrdi)) : null,
+    combatMondePret && !essai && niveauCerveauMonde(quiMondePret, niveau) === 'expert');
   combatMondePret = false; quiMondePret = null;
   sansBuff = false;
   humainImpose = undefined;
