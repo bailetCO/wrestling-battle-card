@@ -1,0 +1,135 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { REGLES } from '../src/moteur/config';
+import { LIEUX } from '../src/monde/lieux';
+import { balancement, estObjetModele, hauteurModele, modeleDe, modelePrevu, modelesDuLieu, modelesUtiles, MODELE_JOUEUR, PIECES_OBJET, PIECES_PERSONNAGE } from '../src/moteur/modeles-monde';
+
+const M = REGLES.monde.modeles, DOSSIER = 'src/monde/modeles';
+const FICHIERS = readdirSync(DOSSIER).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4)).sort();
+/** Le contenu d'un fichier GLB (sa partie texte) : nœuds, images, extensions. */
+function lire(nom: string) {
+  const b = readFileSync(`${DOSSIER}/${nom}.glb`);
+  assert.equal(b.subarray(0, 4).toString(), 'glTF', `${nom} : un vrai fichier GLB`);
+  const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')) as {
+    nodes: { name?: string; translation?: number[]; rotation?: number[]; scale?: number[]; mesh?: number; children?: number[] }[];
+    images?: { mimeType: string }[]; extensionsRequired?: string[]; skins?: unknown[]; animations?: unknown[] };
+  return { octets: b.length, j };
+}
+
+test('Modèles 3D : chaque créateur branché a son modèle, là où il apparaît', () => {
+  const attendus: Record<string, string> = {
+    'vestiaire-gardien': 'eric', 'forge-forgeron': 'tony', facteur: 'resul', 'ecole-david': 'coachdavilutte', 'boutique-objets': 'jo',
+    quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe', 'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
+    'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
+  };
+  for (const [id, nom] of Object.entries(attendus)) assert.equal(modeleDe(id, FICHIERS), nom, id);
+  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'cocoach', 'le joueur a le modèle de Cocoach');
+});
+
+test('Modèles 3D : les professeurs incognito et Jo au Marché de Noël portent leur modèle habituel en attendant leur tenue', () => {
+  assert.equal(modeleDe('ecole-eric', FICHIERS), 'eric');
+  assert.equal(modeleDe('ecole-tony', FICHIERS), 'tony');
+  assert.equal(modeleDe('ecole-resul', FICHIERS), 'resul');
+  assert.equal(modeleDe('evenement-jo', FICHIERS), 'jo');
+});
+
+test('Modèles 3D : un personnage sans modèle garde sa silhouette', () => {
+  for (const id of ['club-darius', 'jarvis', 'maman-coco', 'rival-montagne', 'inconnu']) {
+    assert.equal(modelePrevu(id), null, id);
+    assert.equal(modeleDe(id, FICHIERS), null, id);
+  }
+});
+
+test('Modèles 3D : si le fichier du modèle manque, repli sur la silhouette (ou le meuble en formes simples)', () => {
+  assert.equal(modelePrevu('forge-forgeron'), 'tony');
+  assert.equal(modeleDe('forge-forgeron', FICHIERS.filter((f) => f !== 'tony')), null);
+  assert.equal(modeleDe('forge-forgeron', []), null);
+  assert.equal(modeleDe('casier-13', []), null);
+  assert.equal(modeleDe(MODELE_JOUEUR, []), null, 'le joueur garde sa capsule');
+});
+
+test('Modèles 3D : chaque personnage de la liste existe dans un lieu du monde', () => {
+  const partout = new Set(Object.values(LIEUX).flatMap((l) => l.objets.map((o) => o.id)));
+  for (const id of [...Object.keys(M.personnages), ...Object.keys(M.objets)]) assert.ok(partout.has(id), `${id} n’est dans aucun lieu`);
+});
+
+test('Modèles 3D : un fichier par modèle utile, ni plus ni moins, et aucun trop lourd', () => {
+  assert.deepEqual(FICHIERS, modelesUtiles());
+  for (const nom of FICHIERS) assert.ok(lire(nom).octets <= M.poidsMax, `${nom} : ${lire(nom).octets} octets`);
+});
+
+test('Modèles 3D : les modèles dont la tenue porte le logo d’une marque partenaire ne sont pas rangés dans le jeu', () => {
+  for (const nom of M.sansModele) {
+    assert.ok(!FICHIERS.includes(nom), `${nom} ne doit pas être dans ${DOSSIER}`);
+    assert.ok(!Object.values(M.personnages).includes(nom), `${nom} ne doit être branché nulle part`);
+  }
+  for (const id of ['boutique-evenement', 'boutique-evenement-2', 'evenement-marwan', 'evenement-johnny', 'montagne-yalouz', 'montagne-yanis', 'evenement-yalouz', 'evenement-yanis']) assert.equal(modeleDe(id, FICHIERS), null, id);
+});
+
+test('Modèles 3D : un personnage a ses six pièces, chacune attachée à son articulation (pivot gardé après l’allègement)', () => {
+  for (const nom of new Set([M.joueur, ...Object.values(M.personnages)])) {
+    const { j } = lire(nom), noeud = (n: string) => j.nodes.find((x) => x.name === n);
+    for (const piece of PIECES_PERSONNAGE) assert.ok(noeud(piece), `${nom} : pièce ${piece}`);
+    const corps = noeud('Body')!;
+    for (const piece of PIECES_PERSONNAGE.filter((p) => p !== 'Body')) {
+      const n = noeud(piece)!;
+      assert.ok((corps.children ?? []).includes(j.nodes.indexOf(n)), `${nom} : ${piece} est attaché au corps`);
+      assert.ok(!n.scale && !n.rotation && n.mesh === undefined, `${nom} : ${piece} garde son articulation intacte (ni échelle, ni rotation, maillage dans un nœud enfant)`);
+      assert.ok(n.translation, `${nom} : ${piece} a un pivot`);
+    }
+    // Les pivots : le cou au milieu et plus haut que les épaules, elles-mêmes plus hautes que les hanches ; gauche et droite en miroir.
+    const [tete, bg, bd, jg, jd] = ['Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'].map((p) => noeud(p)!.translation!);
+    assert.ok(Math.abs(tete[0]) < 1e-6 && tete[1] > bg[1] && bg[1] > jg[1] && jg[1] > 0.5, `${nom} : hauteurs des pivots`);
+    assert.ok(Math.abs(bg[0] + bd[0]) < 1e-6 && Math.abs(jg[0] + jd[0]) < 1e-6 && bg[0] > jg[0] && jg[0] > 0, `${nom} : pivots en miroir`);
+    assert.ok(!j.skins?.length && !j.animations?.length, `${nom} : ni squelette ni animation`);
+  }
+});
+
+test('Modèles 3D : le casier n° 13 a son corps et sa porte, sur sa charnière', () => {
+  assert.ok(estObjetModele('casier-13'));
+  assert.ok(!estObjetModele('vestiaire-gardien'));
+  const { j } = lire(M.objets['casier-13'].modele);
+  for (const piece of PIECES_OBJET) assert.ok(j.nodes.some((n) => n.name === piece), piece);
+  const porte = j.nodes.find((n) => n.name === 'Door')!;
+  assert.ok(porte.translation && porte.translation[0] > 0.2 && !porte.scale && porte.mesh === undefined, 'la charnière est sur l’arête droite');
+  assert.ok(M.objets['casier-13'].ouverture > 1 && M.objets['casier-13'].ouverture < Math.PI);
+});
+
+test('Modèles 3D : seules des extensions que le chargeur du jeu sait lire sont exigées', () => {
+  const lisibles = ['KHR_mesh_quantization', 'EXT_texture_webp'];
+  for (const nom of FICHIERS) {
+    const { j } = lire(nom);
+    for (const e of j.extensionsRequired ?? []) assert.ok(lisibles.includes(e), `${nom} : extension ${e}`);
+    for (const i of j.images ?? []) assert.equal(i.mimeType, 'image/webp', `${nom} : écusson en WebP`);
+  }
+});
+
+test('Modèles 3D : la hauteur à l’écran est celle des personnages, ou celle réglée pour l’objet', () => {
+  assert.equal(hauteurModele('quentin'), REGLES.monde.personnage.hauteur);
+  assert.equal(hauteurModele(MODELE_JOUEUR), REGLES.monde.personnage.hauteur);
+  assert.equal(hauteurModele('casier-13'), M.objets['casier-13'].hauteur);
+  assert.ok(M.objets['casier-13'].hauteur < REGLES.monde.personnage.hauteur, 'le casier ne dépasse pas un personnage');
+});
+
+test('Modèles 3D : un lieu ne charge que les modèles de ses personnages', () => {
+  const de = (lieu: string) => modelesDuLieu(LIEUX[lieu].objets.map((o) => o.id), FICHIERS);
+  assert.deepEqual(de('vestiaire'), ['eric']);
+  assert.deepEqual(de('forge'), ['tony']);
+  assert.deepEqual(de('club'), ['malik']);
+  assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric', 'resul', 'tony']);
+  assert.deepEqual(de('ile'), ['casier-13', 'quentin', 'resul']);
+  assert.deepEqual(modelesDuLieu(['club-darius', 'jarvis'], FICHIERS), []);
+  assert.deepEqual(modelesDuLieu(['facteur', 'ecole-resul'], FICHIERS), ['resul'], 'pas de doublon');
+});
+
+test('Modèles 3D : en marchant, bras et jambes se balancent en opposition ; à l’arrêt, tout revient au repos', () => {
+  const A = REGLES.monde.personnage.marche;
+  assert.deepEqual(balancement(1, false), {});
+  const b = balancement(Math.PI / 2, true);
+  assert.ok(Math.abs(b.jambeGauche - A.jambes) < 1e-9 && Math.abs(b.jambeDroite + A.jambes) < 1e-9);
+  assert.ok(Math.abs(b.brasGauche + A.bras) < 1e-9 && Math.abs(b.brasDroit - A.bras) < 1e-9, 'le bras part à l’opposé de la jambe du même côté');
+  const zero = balancement(0, true);
+  for (const v of Object.values(zero)) assert.ok(Math.abs(v) < 1e-9);
+  assert.ok(REGLES.monde.modeles.pasPnj > 0);
+});

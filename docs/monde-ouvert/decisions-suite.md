@@ -1516,3 +1516,42 @@ non traitées existent leur trouver une logique de mouvement) ».
   antérieures à la refonte du 09/12.
 - Page de décision (14 questions, réponses dans `reponses/corentin`) : https://claude.ai/artifact/HMrLpvi2fBsTzXoiWCBMXN
   (slug 847b807f-7414-47e8-a5b2-e1f3a3c0b951). Rien n'est codé tant que Corentin n'a pas répondu.
+
+## Les créateurs en 3D dans le monde, et le casier n° 13 (Corentin, 10/12/2026)
+
+- Demande de Corentin : brancher les créateurs livrés le 8 décembre (16 personnages en six pièces rigides, et le casier
+  n° 13) à la place de leur silhouette, avec la même marche et les mêmes réactions que les modèles déjà branchés.
+- **Branchés** (11 créateurs, 15 emplacements) : Eric (Vestiaire, École), Tony (Forge, École), Resul (facteur, École),
+  David (École), Jo (Boutique, Marché de Noël), Quentin, Malik, Christophe (Île du Sable), Tengiz et Pedro (ponts),
+  Cocoach (Route des Nations, avant et après son combat ; c'est aussi le modèle du joueur). Le **casier n° 13** remplace
+  son meuble derrière le Vestiaire.
+- **Eric** : le « gardien » du premier essai (`gardien.glb`) est retiré ; Eric porte son modèle livré partout.
+- **Pas branchés, et pourquoi** :
+  - **Marwan, Johnny** : l'écusson de leur modèle est l'emblème **Nemea** ; **Yalouz, Yanis** : le monogramme **YZ**.
+    La consigne de la mission interdit de ranger dans le dépôt un modèle qui porte le logo d'un tiers. Ce sont des
+    marques partenaires déjà présentes dans le jeu (cartes, stands) : la décision revient à Corentin. Les fichiers
+    allégés sont prêts hors du dépôt ; les brancher = copier le fichier et ajouter une ligne dans `REGLES.monde.modeles`.
+  - **Micka** : aucun personnage du monde ne le représente aujourd'hui.
+- **En attendant leur tenue** : les professeurs « incognito » (E., T., R.) et Jo au Marché de Noël portent leur modèle
+  habituel. Leurs modèles à part (incognito, tenue de Noël) ne sont pas livrés. À confirmer par Corentin.
+- **Allègement** : 4,1 Mo livrés → 1,6 Mo (17 fichiers) ; 1,19 Mo dans le dépôt (12 fichiers). Le réglage essayé le
+  matin (`gltf-transform optimize --compress quantize`) cassait les articulations (le pivot de chaque pièce partait au
+  milieu de la pièce) : remplacé par `outils/pieces-a-joindre/alleger-glb.mjs`. Vérifié fichier par fichier : pivots
+  identiques, image identique (repos et pose de marche, quatre angles).
+- **Chargement à la demande** : un modèle n'est lu que la première fois qu'un lieu en a besoin. En ligne, chaque modèle
+  devient un fichier à part (`monde-<nom>-….js`) à côté de `monde.js` (extension `moduleMonde` de `vite.config.ts`).
+  Mesuré dans l'aperçu : à l'arrivée sur l'Île principale, 4 modèles lus (Cocoach, Quentin, Resul, le casier) ; les
+  autres au fil des lieux.
+- **Marche** : un personnage qui a son modèle balance bras et jambes en se promenant (même règle que le joueur,
+  `balancement` dans `src/moteur/modeles-monde.ts`).
+- **Double jambe** : le bouton apparaît maintenant près de tous ces personnages (y compris Malik et les gardiens de
+  pont, qui proposent un combat). Ils répondent par la phrase « surpris » ; lancer leur combat à la place reste prévu,
+  pas branché (`REGLES.monde.action.combats`).
+- **Casier n° 13** : 2,6 m (réglable, `REGLES.monde.modeles.objets`), sa porte tourne quand il s'ouvre.
+- **Non vérifié** : le rendu sur un vrai iPhone (Safari) ; l'écusson est en WebP, format que le jeu utilise déjà
+  partout, mais l'essai n'a été fait que dans Chrome. Cocoach après son combat (même modèle, même code) n'a pas été vu
+  à l'écran. L'ouverture de la porte du casier (récompense de la quête mystère) n'a pas été jouée par le robot.
+- **Robot** (aperçu final, réseau bloqué) : `LIEU=ile`, `LIEU=club`, `LIEU=ecole`, `LIEU=vestiaire`, `ACTION=1` et
+  `MALIK=1` passent, sans défaut, sans sortie réseau, sans erreur. La double jambe sur Eric (son nouveau modèle) se
+  joue jusqu'au bout : main rendue à 4,26 s, tout fini à 6,46 s.
+- **Tests** : `tests/modeles-monde.test.ts` (13 tests). Photos : dossier de travail de l'agent (`agent-createurs/photos/`).

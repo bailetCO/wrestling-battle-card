@@ -30,6 +30,51 @@ tête illustrée). On lance la génération.
 - Essais de rendu faits puis écartés par Corentin (photos dans le dossier de travail de l'agent) : aplats à paliers,
   contour sombre, tête grossie, tête illustrée. Le code a été retiré (commit annulé).
 
+## Branchement des créateurs (10/12/2026)
+
+Les 17 fichiers livrés ont été récupérés (page « Modèles 3D — Créateurs du monde »), leur empreinte md5 vérifiée
+contre le manifeste, puis allégés et branchés là où le personnage apparaît.
+
+**Le réglage d'allègement a changé.** La commande essayée plus haut (`optimize --compress quantize …`) donne la même
+image au repos mais **casse les articulations** : la quantification déplace le nœud « Head », « LeftArm »… au milieu
+de sa pièce, et le bras tourne autour de son coude. Le bon réglage est dans `outils/pieces-a-joindre/alleger-glb.mjs`
+(chaque maillage descend d'abord dans un nœud enfant ; le nœud nommé garde son pivot). Vérifié pour chaque fichier :
+pivots identiques à l'origine au millimètre, et image comparée à l'origine sous quatre angles, au repos et en pose de
+marche (écart moyen de 0,01 sur 255, quelques pixels de bord). Extensions exigées : `KHR_mesh_quantization` et
+`EXT_texture_webp`, lues par le chargeur de Three.js sans décodeur à ajouter (le jeu utilise déjà le WebP partout).
+
+| Modèle | Avant | Après | Écusson (vu à l'œil) | Branché sur |
+|---|---|---|---|---|
+| `eric` | 436 Ko | 120 Ko | écusson WBC | Eric, le gardien (Vestiaire) ; Professeur E. (École) |
+| `tony` | 396 Ko | 123 Ko | écusson WBC | Tony, le forgeron (Forge) ; Professeur T. (École) |
+| `resul` | 349 Ko | 109 Ko | écusson WBC | Resul, le facteur (Île principale) ; Professeur R. (École) |
+| `coachdavilutte` | 175 Ko | 89 Ko | écu doré sans texte | David (École) |
+| `jo` | 247 Ko | 100 Ko | écu doré sans texte | Jo (Boutique) ; Jo au Marché de Noël (Île d'événement) |
+| `quentin` | 200 Ko | 95 Ko | écusson WBC | Quentin (Île principale) |
+| `malik` | 282 Ko | 100 Ko | écusson WBC | Malik (Maison du club) |
+| `christophe` | 191 Ko | 97 Ko | écu doré sans texte | Christophe, le guide (Île du Sable) |
+| `tengiz` | 195 Ko | 92 Ko | broche dorée | Tengiz, le gardien (Pont de l'Île Montagne) |
+| `pedro` | 192 Ko | 98 Ko | écu rouge et or | Pedro, le gardien (Pont de l'Île Compétition) |
+| `cocoach` | 209 Ko | 97 Ko | écu aux deux lutteurs | le joueur ; Cocoach (Route des Nations, avant et après son combat) |
+| `casier-13` | 274 Ko | 59 Ko | plaque « 13 », logo WBC | le Casier n° 13 (derrière le Vestiaire, Île principale) |
+| `marwan`, `johnny` | 187, 225 Ko | 93, 100 Ko | **emblème Nemea** | **non branchés** (logo d'une marque : question posée à Corentin) |
+| `yalouz`, `yanis` | 178, 165 Ko | 93, 90 Ko | **monogramme YZ** | **non branchés** (logo d'une marque : question posée à Corentin) |
+| `micka` | 288 Ko | 101 Ko | écu doré sans texte | **non branché** : Micka n'a pas de personnage dans le monde |
+
+- **Dans le dépôt** : les 12 fichiers branchés, 1,19 Mo en tout (`src/monde/modeles/`). Les cinq autres n'y sont pas.
+  `gardien.glb` (le premier essai, 126 Ko) est retiré : Eric porte maintenant son modèle livré, au Vestiaire comme à l'École.
+- **Chargement** : un modèle n'est lu que la première fois qu'un lieu en a besoin (`src/monde/modeles.ts`). Dans le
+  jeu en ligne, chaque modèle est un fichier à part (`monde-<nom>-….js`, 81 à 169 Ko) publié à côté de `monde.js`, qui
+  lui-même maigrit (les deux anciens modèles n'y sont plus). Dans l'aperçu, tout est dans la page (+1,17 Mo).
+- **Qui a quel modèle** : `REGLES.monde.modeles` (`src/moteur/config.ts`), règles dans `src/moteur/modeles-monde.ts`,
+  tests dans `tests/modeles-monde.test.ts` (13 tests). Un personnage dont le fichier manque garde sa silhouette.
+- **Marche et réactions** : tous balancent bras et jambes en se promenant, se tournent vers le joueur, et subissent la
+  double jambe comme Eric (bouton, chute, relevé, phrase « surpris » par défaut).
+- **En attendant leur tenue** : les professeurs « incognito » de l'École et Jo au Marché de Noël portent leur modèle
+  habituel (les modèles incognito et la tenue de Noël ne sont pas livrés).
+- **Casier n° 13** : 2,6 m de haut (un personnage : 3,2), façade tournée vers l'endroit d'où on lui parle ; quand il
+  s'ouvre (récompense de la quête mystère), c'est sa porte qui tourne sur sa charnière.
+
 ## Inventaire
 
 Légende : fiche image = le dessin de référence existe ; fiche 3D = le prompt Higgsfield est écrit ; envoyé = annoncé à
@@ -39,9 +84,11 @@ la session locale ; livré ; branché = visible dans le jeu.
 
 | Élément | Fiche image | Fiche 3D | Envoyé | Livré | Branché |
 |---|---|---|---|---|---|
-| Gardien du Vestiaire (premier essai) | oui | oui | oui | oui | **oui** (`src/monde/modeles/gardien.glb`) |
-| 16 créateurs (Christophe, David, Cocoach, Eric, Jo, Johnny, Malik, Marwan, Micka, Pedro, Quentin, Resul, Tengiz, Tony, Yalouz, Yanis) | oui (`generations/monde-createurs/<nom>-v2.png`) | oui (« Créateurs du monde ») | oui | **oui** (08/12) | non |
-| Casier n° 13 | oui | oui | oui | oui | non |
+| Gardien du Vestiaire (premier essai) | oui | oui | oui | oui | retiré le 10/12 (remplacé par le modèle livré d'Eric) |
+| 11 créateurs : Christophe, David, Cocoach, Eric, Jo, Malik, Pedro, Quentin, Resul, Tengiz, Tony | oui (`generations/monde-createurs/<nom>-v2.png`) | oui (« Créateurs du monde ») | oui | **oui** (08/12) | **oui** (10/12, `src/monde/modeles/<nom>.glb`) |
+| 4 créateurs : Johnny, Marwan (tenue Nemea), Yalouz, Yanis (tenue Yalouz) | oui | oui | oui | **oui** (08/12) | non : logo d'une marque sur la tenue, à décider par Corentin |
+| Micka | oui | oui | oui | **oui** (08/12) | non : pas de personnage dans le monde |
+| Casier n° 13 | oui | oui | oui | oui | **oui** (10/12) |
 | Aventurier (joueur garçon) | oui (`monde-avatars/aventurier.png`) | oui (`3d-ile-essai`) | non | non | non |
 | Aventurière, tenues sport et beach (4) | oui (`monde-avatars/`) | **oui, nouveau** (`3d-persos-2`) | non | non | non |
 | Rival (Enzo Varga), commentateur, arbitre du club | oui | **oui, nouveau** (`3d-persos-2`) | non | non | non |
