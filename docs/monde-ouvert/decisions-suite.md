@@ -1412,3 +1412,7 @@ Trois réponses de Corentin au QCM du rapport précédent.
   11. Équipes déjà formées : le jeu range en douceur, une seule fois, et l'explique ; rien n'est retiré.
   12. Une personne, plusieurs skins : chaque skin garde ses chiffres (changer de skin change le style de lutte).
 - Rien de tout cela n'est encore codé.
+- Réponses au QCM qui a suivi (10/12/2026) : le bouton éphémère « prendre le dos, 2 points » après une esquive aux
+  jambes est retenu **dans le monde ouvert seulement** ; **Darius coach monte en niveau comme un Coach** (expérience
+  et +1 % de Force tous les 10 niveaux, 3 % au plus) ; accord pour coder les cartes à niveaux en trois étapes
+  (règles et tests, simulation « Mon lutteur reste le plus fort », écrans de l'équipe et rangement doux).
