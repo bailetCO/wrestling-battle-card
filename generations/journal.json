@@ -592,5 +592,6 @@
   {"id": "monde-stickiflo-sport", "niveau": "stickiflo-sport", "fichier": "generations/monde-createurs/stickiflo-sport.png", "date": "2026-12-10T09:33"},
   {"id": "monde-virgil-sport", "niveau": "virgil-sport", "fichier": "generations/monde-createurs/virgil-sport.png", "date": "2026-12-10T09:29"},
   {"id": "usa-annonce", "niveau": "annonce-usa-new-york", "fichier": "generations/usa-new-york/annonce-usa-new-york.png", "date": "2026-12-10T12:30"},
-  {"id": "usa-hotesse", "niveau": "hotesse-tour", "fichier": "generations/usa-new-york/hotesse-tour.png", "date": "2026-12-10T12:30"}
+  {"id": "usa-hotesse", "niveau": "hotesse-tour", "fichier": "generations/usa-new-york/hotesse-tour.png", "date": "2026-12-10T12:30"},
+  {"id": "usa-icones", "niveau": "icones-usa", "fichier": "generations/usa-new-york/icones-usa.png", "date": "2026-12-10T12:30"}
 ]
