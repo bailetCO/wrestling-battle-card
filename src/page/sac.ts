@@ -5,8 +5,8 @@
 // Collection reste libre (à revoir plus tard, décision de Corentin).
 // Carte gagnée : s'il reste une place dans l'équipe, le monde propose de l'y ajouter ; sinon, s'il reste une place au
 // Club, de l'y mettre ; sinon elle reste simplement dans la Collection.
-import { niveauClub, placesClub, possede, type Collection } from './collection';
-import { assurerEquipe, coachDe, equipeDe, placesEquipe, utiliserCarte } from './mon-equipe';
+import { niveauClub, placesClub, possede, recruter, type Collection } from './collection';
+import { ajouterEquipe, assurerEquipe, coachDe, equipeDe, placesEquipe, utiliserCarte } from './mon-equipe';
 import { ID_PERSONNAGE } from './personnage';
 
 const possedees = (c: Collection): string[] => Object.keys(c.exemplaires).filter((id) => c.exemplaires[id] > 0);
@@ -71,3 +71,29 @@ export function aProposer(c: Collection, connues: ReadonlySet<string>): { id: st
 
 /** Les cartes possédées à cet instant (pour repérer ensuite celles qui viennent d'être gagnées). */
 export const cartesConnues = (c: Collection): Set<string> => new Set(possedees(c));
+
+/**
+ * Plusieurs cartes gagnées d'un coup (Corentin, 10/12/2026) : une seule fenêtre les résume. Chaque carte va, dans
+ * l'ordre, dans l'équipe tant qu'il y reste une place, puis au Club tant qu'il y en reste, sinon elle reste dans la
+ * Collection. Ne modifie rien : c'est le plan que la fenêtre montre.
+ */
+export function rangementNouvelles(c: Collection, connues: ReadonlySet<string>): { id: string; ou: 'equipe' | 'club' | 'collection' }[] {
+  const equipe = equipeDe(c), pris = new Set([...c.club, ...equipe, coachDe(c) ?? '', ID_PERSONNAGE]);
+  let placesE = Math.max(0, placesEquipe(c) - equipe.length);
+  let placesC = niveauClub(c) === 0 ? 0 : Math.max(0, placesClub(c) - c.club.length);
+  return possedees(c).filter((id) => !connues.has(id) && !pris.has(id)).map((id) => {
+    if (placesE > 0) { placesE--; return { id, ou: 'equipe' as const }; }
+    if (placesC > 0) { placesC--; return { id, ou: 'club' as const }; }
+    return { id, ou: 'collection' as const };
+  });
+}
+
+/** Applique le plan de `rangementNouvelles` d'un seul geste. Rend le nombre de cartes placées (équipe ou Club). */
+export function rangerNouvelles(c: Collection, connues: ReadonlySet<string>): number {
+  let n = 0;
+  for (const p of rangementNouvelles(c, connues)) {
+    if (p.ou === 'collection') continue;
+    if (!(p.ou === 'equipe' ? ajouterEquipe(c, p.id) : recruter(c, p.id))) n++;
+  }
+  return n;
+}

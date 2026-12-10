@@ -22,7 +22,7 @@ export function dessinQuetes(choisie: number | null, aideOuverte: boolean, messa
   const rang = c.quotidien.rang, dispo = recompenseDisponible(c, jour), jours = REGLES.quotidien.calendrier;
   const semaine = jours.map((_, k) => {
     const fait = k < rang || (k === rang && !dispo);
-    return `<span class="${fait ? 'qm-fait' : k === rang ? 'qm-jour' : ''}${k === jours.length - 1 ? ' qm-fin' : ''}">J${k + 1}${fait ? ' ✓' : k === jours.length - 1 ? ' ★' : ''}</span>`;
+    return `<span class="${fait ? 'qm-fait' : k === rang ? 'qm-jour' : ''}${k === rang ? ' qm-auj' : ''}${k === jours.length - 1 ? ' qm-fin' : ''}"${k === rang ? ' aria-current="date"' : ''}>J${k + 1}${fait ? ' ✓' : k === jours.length - 1 ? ' ★' : ''}</span>`;
   }).join('');
   const affiches = liste.map((q, i) => {
     const d = queteDe(q.id);

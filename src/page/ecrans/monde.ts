@@ -24,7 +24,7 @@ import { NOUVEAUTES } from '../nouveautes';
 import { accepterQueteMystere, majMystere, mystereDe, recevoirCadeau, recevoirFelicitation, recevoirRecompenseBunker, recevoirRecompenseMystere } from '../mystere';
 import { sauver, type Booster } from '../collection';
 import { gagnerObjet, nomObjet } from '../objets';
-import { aProposer, cartesConnues } from '../sac';
+import { aProposer, cartesConnues, rangementNouvelles, rangerNouvelles } from '../sac';
 import { recruter } from '../collection';
 import { ajouterEquipe, equipeDe } from '../mon-equipe';
 import { joindreObjets, ouvrirBooster } from '../collection';
@@ -279,6 +279,7 @@ function oterPetite() {
 function fermerPetite() {
   if (!petite) return;
   if (carteProposee) { connues.add(carteProposee); carteProposee = null; } // la croix sur « Nouvelle carte » vaut « Plus tard »
+  if (cartesProposees.length) { for (const id of cartesProposees) connues.add(id); cartesProposees = []; }
   const modale = petiteModale;
   if (!modale && devantMoi) ecartee = devantMoi.id;
   oterPetite();
@@ -394,8 +395,19 @@ function fondDuChoix(c: Choix): string | null {
 // Les cartes que le joueur avait en entrant dans le monde : une carte gagnée depuis est proposée au Club.
 let connues = new Set<string>();
 let carteProposee: string | null = null; // la carte de la fenêtre « Nouvelle carte » ouverte
+let cartesProposees: string[] = []; // celles de la fenêtre « N nouvelles cartes »
 function proposerAuClub() {
   if (petite || location.hash !== '#monde' || document.querySelector('.voile, .revelation')) return;
+  const plan = rangementNouvelles(S.collection, connues);
+  // Plusieurs cartes d'un coup (Corentin, 10/12/2026) : une seule fenêtre qui résume où elles vont.
+  if (plan.length > 1 && plan.some((x) => x.ou !== 'collection')) {
+    const noms = (ou: string) => plan.filter((x) => x.ou === ou).map((x) => trouverLutteur(x.id).nom);
+    const liste = (l: string[]) => l.length > 3 ? `${l.slice(0, 3).join(', ')} et ${l.length - 3} de plus` : l.join(', ');
+    const lignes = [[noms('equipe'), 'Dans ton équipe'], [noms('club'), 'Dans ton Club'], [noms('collection'), 'Dans ta Collection (plus de place ailleurs)']] as const;
+    cartesProposees = plan.map((x) => x.id);
+    return ouvrirPetite({ nom: `${plan.length} nouvelles cartes`, texte: `${lignes.filter(([l]) => l.length).map(([l, t]) => `${t} : ${liste(l)}.`).join('\n')}\nJe range tout pour toi ?`,
+      choix: [{ nom: 'Tout ranger', action: 'cartesRanger' }, { nom: 'Plus tard', action: 'cartesPlusTard' }], modale: true });
+  }
   const p = aProposer(S.collection, connues);
   if (!p) { connues = cartesConnues(S.collection); return; } // rien à proposer : les cartes gagnées restent dans la Collection
   const nom = trouverLutteur(p.id).nom;
@@ -471,6 +483,13 @@ function agir(c: Choix, titre: string) {
       const refus = !c.arg ? 'Carte inconnue.' : c.action === 'equipeMettre' ? ajouterEquipe(S.collection, c.arg) : recruter(S.collection, c.arg);
       if (c.arg) connues.add(c.arg);
       if (!refus) { sauver(S.collection); jouer('pop'); }
+      oterPetite(); enCours?.figer(false);
+      return rafraichirMonde();
+    }
+    case 'cartesRanger': case 'cartesPlusTard': {
+      if (c.action === 'cartesRanger' && rangerNouvelles(S.collection, connues)) { sauver(S.collection); jouer('pop'); }
+      for (const id of cartesProposees) connues.add(id);
+      cartesProposees = [];
       oterPetite(); enCours?.figer(false);
       return rafraichirMonde();
     }

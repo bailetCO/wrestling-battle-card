@@ -7,7 +7,7 @@ import { LIEUX } from '../src/monde/lieux';
 import { medaillesPourNiveau } from '../functions/src/puissance-clan';
 import { niveauClub, niveauDeLaPlaceClub, nouvelleCollection, placesAuNiveauClub, placesClub, type Collection } from '../src/page/collection';
 import { coachDe, equipeDe, niveauClubProchainePlace, placesEquipe, queteProchainePlace } from '../src/page/mon-equipe';
-import { aProposer, aProposerAuClub, cartesConnues, contenuSac, echangerSac, reserveSac } from '../src/page/sac';
+import { aProposer, aProposerAuClub, cartesConnues, contenuSac, echangerSac, rangementNouvelles, rangerNouvelles, reserveSac } from '../src/page/sac';
 
 const K = REGLES.club, E = REGLES.equipe;
 const IDS = LUTTEURS.slice(0, 12).map((l) => l.id);
@@ -130,6 +130,18 @@ test('Carte gagnée : d’abord l’équipe s’il reste une place, sinon le Clu
   const avant = cartesConnues(ferme);
   ferme.exemplaires['nouvelle-carte'] = 1;
   assert.equal(aProposer(ferme, avant), null, 'équipe complète et Club fermé');
+});
+
+test('Plusieurs cartes gagnées d’un coup : l’équipe d’abord, puis le Club, le reste dans la Collection, en un seul geste', () => {
+  const c = partie(2, [IDS[4]], [IDS[1], IDS[2]], IDS[0]); // 1 place d'équipe, 1 place au Club
+  const connues = cartesConnues(c);
+  assert.deepEqual(rangementNouvelles(c, connues), [], 'rien de nouveau');
+  for (const id of ['n1', 'n2', 'n3', 'n4']) c.exemplaires[id] = 1;
+  assert.deepEqual(rangementNouvelles(c, connues), [{ id: 'n1', ou: 'equipe' }, { id: 'n2', ou: 'club' }, { id: 'n3', ou: 'collection' }, { id: 'n4', ou: 'collection' }]);
+  assert.equal(rangerNouvelles(c, connues), 2);
+  assert.deepEqual(equipeDe(c), [IDS[1], IDS[2], 'n1']);
+  assert.deepEqual(c.club, [IDS[4], 'n2']);
+  assert.deepEqual(rangementNouvelles(c, connues).map((p) => p.ou), ['collection', 'collection'], 'plus aucune place');
 });
 
 test('Combats du monde : Malik se joue avec le coach ou avec un membre de l’équipe', () => {
