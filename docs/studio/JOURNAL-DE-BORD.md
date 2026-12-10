@@ -15,6 +15,7 @@ toutes les conversations Claude gardent la même identité.
 2. Ce journal : parties 2 (identité), 4 (façons de travailler), 6 (erreurs) et 7 (points fragiles).
 3. Selon le chantier : `CAHIER_DES_CHARGES.md` (les règles du jeu, la référence) ; pour le monde ouvert,
    `docs/monde-ouvert/POUR-LES-IA.md` puis `PASSATION.md`, `decisions.md` et `decisions-suite.md`.
+   L'historique complet des décisions est dans `docs/monde-ouvert/archives/` : on y cherche par mot, sans l'ouvrir en entier.
 4. `IDEES.md` et `A_FAIRE.md` (ce qui attend).
 
 **Ce journal ne remplace pas** le cahier des charges (règles du jeu), ni `decisions-suite.md` (décisions de
