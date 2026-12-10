@@ -2,6 +2,7 @@
 // joueur ; un appui sur une carte (ou une place vide) montre l'effectif du Club, un appui sur un lutteur fait l'échange.
 import { lireObjet, nouveauxObjetsCollection, trouverLutteur } from '../../moteur';
 import { htmlObjetsRares } from './sac-rares';
+import { htmlPasseportSac } from './sac-passeport';
 import { iconeObjet } from './objets';
 import { nomObjet } from '../objets';
 import { NOM_RARETE } from '../carte';
@@ -30,6 +31,7 @@ export function fenetreSac(message = ''): void {
     <h3 class="sac-titre">Objets utilisables ${utilisables.reduce((t, [, n]) => t + n, 0)}</h3>
     <p class="note sac-note">Ils se posent sur un lutteur (3 niveaux) et comptent en combat. Pour les poser : le Râtelier de la Forge.</p>
     ${utilisables.length ? `<ul class="sac-trouvailles utilisables">${utilisables.map(([id, n]) => `<li>${iconeObjet(id)}<span><b>${echap(nomObjet(id))}</b><small>×${n} · objet utilisable</small></span></li>`).join('')}</ul>` : '<p class="note">Aucun pour l’instant.</p>'}
+    ${htmlPasseportSac(S.collection.hall, S.collection.coach)}
     <button class="lien" data-sac-fermer>Fermer</button>`, true);
   f.dataset.fenetreSac = '';
   f.querySelector('[data-sac-fermer]')!.addEventListener('click', fermerFenetre);
