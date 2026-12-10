@@ -13,16 +13,26 @@ l'adversaire a un court instant pour répondre ; chaque couple d'actions a sa ci
   le lutteur rouge et le lutteur bleu (fiches 4 vues), 20 planches de techniques en 3 étapes.
 - **La scène 3D** du monde (Three.js, caméra, lumière, ombres) et le chargement d'un modèle GLB (`src/monde/modeles.ts`).
 - **Un premier pantin animé par le code** (10/12/2026) : dans le monde, le joueur (modèle de Cocoach) fait une double jambe sur
-  Eric, le gardien du Vestiaire. Sept poses clés en données (`REGLES.monde.action`), interpolées par `src/moteur/action-monde.ts`,
+  Eric, le gardien du Vestiaire. Cinq poses clés en données (`REGLES.monde.action`), interpolées par `src/moteur/action-monde.ts`,
   appliquées aux six pièces rigides par `src/monde/modeles.ts` (`pantinDe`, `poserPantin`). Les noms de pièces sont génériques :
   c'est la base des cinématiques « trois poses par technique » de l'ordre conseillé ci-dessous. Essai : `ACTION=1` du robot.
+- **Le relevé, en une chaîne réutilisable** (10/12/2026) : après l'action, chacun se relève par une suite de temps (sur le dos →
+  côté → à plat ventre → à quatre pattes → à genoux → un genou et un pied → debout ; l'attaquant : appui sur l'adversaire →
+  haut du corps → debout). Règles, durées et ordre : `src/moteur/releve.ts` et `REGLES.monde.releve` ; angles des poses :
+  `src/monde/poses-releve.ts`. **Pour une scène de combat** (`scenes-combat-validees.md`) : donner à chaque phase de l'action la
+  position de chacun (`attaquant`, `defenseur` dans `REGLES.monde.action.actions`), puis `planReleve` (deux lutteurs) ou
+  `etapesReleve(position)` (un seul) et `instantReleve` à chaque image ; une nouvelle position de fin = une ligne dans
+  `positions` (ses temps à elle, puis l'endroit où elle rejoint la chaîne) et, s'il le faut, une pose de plus. Le corps est posé
+  sur le sol par le calcul (`plusBas`) : une pose ne règle que ses angles. Une action suivie d'un enchaînement au sol se déclare
+  dans `enchainements` : pas de relevé, l'attaquant garde son animation.
 - **Le lot Higgsfield « Combat 3D, essais »** (`outils/pieces-a-joindre/lots/3d-combat.json`, 3 fiches), prêt à envoyer.
 
 ## Ce qui manque
 
 1. **Un lutteur qui plie.** Les modèles livrés ont six pièces rigides (bras et jambes d'un seul bloc) : assez pour
    marcher, pas pour une garde ni une prise. Il faut des coudes, des genoux, une taille. L'essai de double jambe du
-   10/12 le montre : la garde est un grand écart, les corps se traversent au sol.
+   10/12 le montre : la garde est un grand écart, les corps se traversent au sol ; au relevé, « à genoux » et « un genou au
+   sol » se font jambes droites, et le corps remonte un peu trop quand une jambe passe sous lui.
 2. **Savoir ce que l'outil sait faire.** Aucun modèle livré n'a de squelette ni d'animation. Une recherche sur le
    web dit que Higgsfield propose le squelette et l'animation de personnage dans son extension Blender ; **je n'ai pas
    pu le vérifier** (site inaccessible d'ici) et rien ne dit qu'il sait animer deux corps en contact. D'où l'essai en

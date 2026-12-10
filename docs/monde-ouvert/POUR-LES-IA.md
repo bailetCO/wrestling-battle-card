@@ -57,7 +57,8 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   remplit devant les portes, ponts qui disent où ils mènent, et JARVIS en hologramme devant les endroits fermés (`src/moteur/ferme.ts`).
 
 - **Action de lutte dans le monde** (10/12/2026, premier essai) : le joueur a le modèle 3D de Cocoach ; près d'Eric, le gardien du
-  Vestiaire, le bouton « Double jambe » joue l'action en pantin (2,5 s), puis Eric réagit (`src/moteur/action-monde.ts`).
+  Vestiaire, le bouton « Double jambe » joue l'action en pantin (1,65 s, elle finit au sol), puis les deux se relèvent par une chaîne de temps
+  (`src/moteur/releve.ts`, poses : `src/monde/poses-releve.ts`) et Eric réagit (`src/moteur/action-monde.ts`).
 
 - **Prendre le dos** (10/12/2026) : dans les combats du monde seulement, une attaque aux jambes esquivée fait apparaître 1,5 s un
   bouton « Prendre le dos +2 » (`REGLES.priseDeDos`, `src/moteur/combat.ts`, `tests/prise-de-dos.test.ts`).

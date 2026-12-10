@@ -37,25 +37,24 @@ test('Action du monde : pas d’action pendant qu’une autre se joue, ni quand 
   assert.equal(cibleAction({ x: 1, z: 0 }, [gardien], false, true), null, 'une fenêtre fige le joueur');
 });
 
-test('Double jambe : environ 2,5 secondes, en cinq moments qui se suivent', () => {
-  proche(dureeAction(DJ), 2.5);
+test('Double jambe : 1,65 seconde, en quatre moments qui se suivent, et elle finit au sol (le relevé prend la suite)', () => {
+  proche(dureeAction(DJ), 1.65);
   const phases = A.actions[DJ].phases;
-  assert.deepEqual(phases.map((p) => p.id), ['approche', 'plongeon', 'renversement', 'sol', 'releve']);
+  assert.deepEqual(phases.map((p) => p.id), ['approche', 'plongeon', 'renversement', 'sol']);
   phases.forEach((p, k) => assert.ok(p.fin > (phases[k - 1]?.fin ?? 0), `la phase ${p.id} finit après la précédente`));
   assert.equal(phaseAction(DJ, 0), 'approche');
   assert.equal(phaseAction(DJ, 0.6), 'plongeon');
   assert.equal(phaseAction(DJ, 1), 'renversement');
   assert.equal(phaseAction(DJ, 1.5), 'sol');
-  assert.equal(phaseAction(DJ, 2.2), 'releve');
   assert.equal(phaseAction(DJ, -0.1), null);
-  assert.equal(phaseAction(DJ, 2.5), null, 'finie');
+  assert.equal(phaseAction(DJ, 1.65), null, 'finie');
   assert.equal(dureeAction('inconnue'), 0);
 });
 
-test('Double jambe : les commandes sont rendues à la fin, pas avant', () => {
+test('Double jambe : elle n’est finie qu’au bout de sa durée', () => {
   assert.equal(actionFinie(DJ, 0), false);
-  assert.equal(actionFinie(DJ, 2.49), false);
-  assert.equal(actionFinie(DJ, 2.5), true);
+  assert.equal(actionFinie(DJ, 1.64), false);
+  assert.equal(actionFinie(DJ, 1.65), true);
   assert.equal(actionFinie(DJ, 9), true);
 });
 
@@ -67,8 +66,8 @@ test('Double jambe : les poses clés sont dans l’ordre, de 0 à la fin, et n�
   for (const p of poses) for (const qui of [p.attaquant, p.defenseur]) for (const nom of Object.keys(qui.pieces)) assert.ok((A.pieces as readonly string[]).includes(nom), `pièce inconnue : ${nom}`);
 });
 
-test('Double jambe : au début et à la fin, les deux sont debout à leur place (le joueur repart d’où il était)', () => {
-  for (const t of [0, dureeAction(DJ), dureeAction(DJ) + 5, -1]) {
+test('Double jambe : au début, les deux sont debout à leur place', () => {
+  for (const t of [0, -1]) {
     const p = poseAction(DJ, t, 0.7)!;
     proche(p.ecart, 0.7, 'l’écart du départ');
     assert.equal(p.recul, 0);
@@ -120,7 +119,7 @@ test('Double jambe : entre deux poses clés, le mouvement est continu et sans à
   const debut = poseAction(DJ, 0.225)!;
   proche(debut.attaquant.pieces.brasGauche, A.actions[DJ].poses[1].attaquant.pieces.brasGauche / 2);
   // Aucun saut d'une image à l'autre (60 images par seconde).
-  for (let t = 0; t < 2.5; t += 1 / 60) {
+  for (let t = 0; t < dureeAction(DJ); t += 1 / 60) {
     const a = poseAction(DJ, t, 0.5)!, b = poseAction(DJ, t + 1 / 60, 0.5)!;
     assert.ok(Math.abs(a.defenseur.penche - b.defenseur.penche) < 0.12 && Math.abs(a.ecart - b.ecart) < 0.03 && Math.abs(a.attaquant.penche - b.attaquant.penche) < 0.08, `saut à ${t.toFixed(2)} s`);
   }
@@ -132,6 +131,13 @@ test('Double jambe : le gardien ne fait que reculer, et l’attaquant le suit', 
   proche(av.defenseur, -sol.recul);
   assert.ok(av.defenseur < 0, 'le gardien recule');
   proche(0.5 - av.attaquant - av.defenseur, sol.ecart, 'l’écart de la pose est tenu malgré le recul');
+});
+
+test('Double jambe : à la fin, le gardien est sur le dos et l’attaquant allongé sur lui (ils ne se relèvent pas dans l’action)', () => {
+  for (const t of [dureeAction(DJ), dureeAction(DJ) + 5]) {
+    const p = poseAction(DJ, t, 0.7)!;
+    assert.ok(p.defenseur.penche <= -1.5 && p.attaquant.penche >= 1.1 && p.ecart < 0.6 && p.recul > 0);
+  }
 });
 
 test('Cadrage : pendant l’action, la vue va du joueur vers le personnage ; sinon elle reste sur le joueur', () => {
