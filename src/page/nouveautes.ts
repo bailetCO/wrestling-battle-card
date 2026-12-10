@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.124.3';
+export const VERSION = '0.125.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.125.0',
+    date: '2026-12-10',
+    lignes: [
+      'Bêta 2.0 : un petit compteur, à côté de la carte de l\'accueil, montre combien de joueurs ont déjà testé le monde ouvert.',
+      'Avant d\'entrer, une fenêtre te rassure : ta collection et ton niveau sont sauvegardés, et te seront réattribués en cadeau le 25 décembre.',
+      'Dans la bêta, tu démarres avec une équipe prête de la série Classique : un Coach et cinq Lutteurs.',
+    ],
+  },
   {
     version: '0.124.3',
     date: '2026-12-10',
