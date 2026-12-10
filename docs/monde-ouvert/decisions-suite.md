@@ -206,10 +206,18 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - **Quelle carte** : n'importe quelle carte de la personne suffit.
 - **Dialogues** : le buste reste celui du joueur ; le skin ne change que le personnage en 3D.
 - **Codé** (sans attendre les modèles, accord de Corentin) : règles `src/moteur/skins.ts`, liste `REGLES.skins`,
-  sauvegarde du skin porté (`skin`), 10 tests (`tests/skins.test.ts`). **Pas encore** : l'écran (rangée « Skins » du
-  casier « Mes tenues », bouton sur la fiche de la carte, pastille irisée) et le branchement du modèle 3D du joueur.
+  sauvegarde du skin porté (`skin`), 11 tests (`tests/skins.test.ts`) ; la rangée « Skins » du casier « Mes tenues » ;
+  le personnage 3D du joueur qui change tout de suite (`habiller`, src/monde/scene.ts) et qui est repris au retour.
+  Vu à l'écran avec Tony (robot `SKINS=1`, scène d'essai « skins »). **Pas encore** : le bouton sur la fiche de la
+  carte, la pastille irisée et l'hologramme sur la grande carte.
+- **À faire à l'arrivée des 9 modèles** : les alléger (`alleger-glb.mjs`), les ranger dans `src/monde/modeles/` ; le
+  test de `modeles-monde` qui refuse un fichier sans personnage devra accepter les modèles des skins ; le pantin à
+  15 pièces (`PIECES`, src/monde/modeles.ts).
 - **À confirmer** : les cartes à plusieurs de Jo (stands Nemea et Prozis) et de Cocoach (stand WBC) comptent pour leur
   skin. **À savoir** : Yalouz et Yanis n'ont pas de carte dans le jeu, leur skin ne peut pas encore se débloquer ; le
   skin Cocoach est aujourd'hui le même modèle que le personnage du joueur ; le modèle de Micka est livré mais pas rangé
   dans le jeu (son skin attend).
+- **Défaut du robot déjà là avant les skins** (constaté le 10/12, deux passages, avec et sans ce travail) :
+  `LIEU=vestiaire` → « vestiaire/vestiaire-gardien → Mon équipe : la carte de la fiche est absente ou recouvre ses
+  emplacements ». Non étudié ici (écran de la discussion principale) : à regarder par elle.
 

@@ -98,3 +98,9 @@ test('skins : la sauvegarde garde le skin porté, et n’efface pas un skin qu�
   assert.equal(skinPorte(futur.skin, ctx('lutteur', ['classique-tony'])), null, 'mais pas porté');
   assert.equal(modeleDuJoueur(futur.skin, ctx('lutteur', ['classique-tony'])), REGLES.monde.modeles.joueur);
 });
+
+test('skins : chaque skin qui a une carte a son image à l’écran', async () => {
+  const { existsSync } = await import('node:fs');
+  const { imageSkin } = await import('../src/moteur');
+  for (const s of S.liste.filter((x) => !['yalouz', 'yanis'].includes(x.personne))) assert.ok(existsSync(new URL(`../public/${imageSkin(s)}`, import.meta.url)), imageSkin(s));
+});

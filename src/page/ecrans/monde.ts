@@ -68,6 +68,7 @@ import { versionApercu } from '../canal';
 import { partager, type Moment } from '../partage';
 import { NOM_RARETE } from '../carte';
 import { gradeDe, nbExemplaires, niveauCompte } from '../collection';
+import { imageSkin, modeleDuJoueur, porterSkin, skinPorte, skinsProposes, type ContexteSkins, CARTES_SPECIALES, CARTES_NOEL, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_BEACH } from '../../moteur';
 import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
@@ -118,8 +119,8 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
-interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde }) => Lance }
+interface Lance { habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
+interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 const DARIUS = `${IMG}personnages/darius/visage.webp`;
@@ -1024,7 +1025,17 @@ function busteJoueur(img: HTMLImageElement, tenue = tenuePortee(S.collection.ten
   img.src = `${IMG}${imageJoueur(avatar, tenue)}`;
 }
 
+// Les skins du joueur (règles : src/moteur/skins.ts) : son personnage, les cartes qu'il possède (toutes en mode test)
+// et les modèles 3D rangés dans le jeu (connus une fois le monde lancé).
+const CARTES_DE_PERSONNES = [...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_GRAND_CHAMPION, ...CARTES_MARQUES, ...CARTES_BEACH].map((l) => l.id);
+const contexteSkins = (fichiers: readonly string[] = enCours?.modelesRanges() ?? []): ContexteSkins => ({
+  avatar: S.collection.avatar,
+  cartes: S.collection.toutDebloque ? CARTES_DE_PERSONNES : CARTES_DE_PERSONNES.filter((id) => nbExemplaires(S.collection, id) > 0),
+  fichiers,
+});
+
 // Le casier « Mes tenues » du Vestiaire : les tenues gagnées se mettent d'un appui, les autres disent comment les gagner.
+// En dessous, les skins : l'apparence 3D des personnes dont le joueur possède une carte (rien si aucun n'est proposé).
 function fenetreTenues() {
   if (!couche) return;
   oterPetite();
@@ -1055,6 +1066,35 @@ function fenetreTenues() {
     liste.append(b);
   }
   carte.append(croix, nom, liste);
+  const ctx = contexteSkins(), skins = skinsProposes(ctx), TS = REGLES.skins.textes;
+  if (skins.length) {
+    const titre = document.createElement('h3'), aide = document.createElement('p'), rangee = document.createElement('div');
+    const porte = skinPorte(S.collection.skin, ctx)?.id ?? null;
+    titre.className = 'mc-skins-titre'; titre.textContent = TS.titre;
+    aide.className = 'mc-skins-aide'; aide.textContent = TS.aide;
+    rangee.className = 'mc-skins';
+    const bouton = (id: string | null, nomSkin: string, image: (img: HTMLImageElement) => void) => {
+      const b = document.createElement('button'), img = document.createElement('img'), t = document.createElement('span'), d = document.createElement('small');
+      b.type = 'button'; b.dataset.skin = id ?? 'aucun';
+      b.classList.toggle('on', porte === id);
+      img.alt = ''; image(img);
+      t.textContent = nomSkin;
+      d.textContent = porte === id ? TS.porte : TS.mettre;
+      b.append(img, t, d);
+      b.addEventListener('click', () => {
+        const r = porterSkin(S.collection.skin, id, ctx);
+        if (!r.mis) return;
+        if (r.skin) S.collection.skin = r.skin; else delete S.collection.skin;
+        sauver(S.collection); jouer('pop');
+        enCours?.habiller(modeleDuJoueur(S.collection.skin, ctx));
+        fenetreTenues();
+      });
+      rangee.append(b);
+    };
+    bouton(null, TS.aucun, (img) => busteJoueur(img, e.portee));
+    for (const s of skins) bouton(s.id, s.nom, (img) => { img.src = `${IMG}${imageSkin(s)}`; });
+    carte.append(titre, aide, rangee);
+  }
   voile.append(carte);
   couche.append(voile);
   petite = voile;
@@ -2214,6 +2254,7 @@ function assurerMonde() {
         action: surAction,
         caches: aCacher(),
         reglages: S.collection.vueMonde ?? reglagesMondeDefaut(),
+        modeleJoueur: (ranges) => modeleDuJoueur(S.collection.skin, contexteSkins(ranges)),
       });
       if (rep?.quai) enCours.voyager(rep.lieu, rep.quai);
       if (!veillePosition) veillePosition = window.setInterval(() => noterPosition(true), REGLES.monde.position.toutesLes * 1000);

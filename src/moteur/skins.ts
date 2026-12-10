@@ -55,3 +55,6 @@ export function porterSkin(sauve: string | undefined, id: string | null, c: Cont
 
 /** Le modèle 3D du joueur : celui de son skin, sinon son modèle habituel. */
 export const modeleDuJoueur = (sauve: string | undefined, c: ContexteSkins): string => skinPorte(sauve, c)?.modele ?? REGLES.monde.modeles.joueur;
+
+/** L'image du skin à l'écran (dossier public) : le visage peint de la personne. */
+export const imageSkin = (s: Skin): string => S.images[s.personne] ?? S.image.replace('{personne}', s.personne);

@@ -28,6 +28,7 @@
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
 //   HALL=1 node outils/apercu-jeu/essai.mjs            le Hall d'accueil (guichets, compteur des joueurs qui ont testé, annonces, passeport, embarquement, piste, retour) : 1 à 2 min
+//   SKINS=1 node outils/apercu-jeu/essai.mjs           les skins du joueur au casier « Mes tenues » (rangée, skin mis, personnage 3D changé, repris au retour, enlevé) : 10 s
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
 //   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire, le relevé des deux, sa garde pour rire ; puis sur Malik et sur Tengiz : leur combat) : 3 min
 //   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets dont 2 du coffre-fort, échange) : 1 min
@@ -2324,6 +2325,42 @@ if (process.env.VOYAGE) {
   verifier(/Navettes disponibles : Île Montagne et Île Compétition\./.test(cal) && /Bientôt disponibles : Île Sociale et Île du Sable\./.test(cal) && /Bateau des événements/.test(cal), `Voyage : calendrier inattendu (${cal})`);
   console.log('  calendrier :', cal);
   await controle('Voyage, calendrier'); await photo('voyage-calendrier');
+  await bilan();
+}
+
+// SKINS=1 : les skins du joueur (règles : src/moteur/skins.ts). Au casier « Mes tenues » : la rangée « Skins » ne propose
+// que les personnes dont le joueur a une carte, du bon personnage, et dont le modèle est rangé ; un appui change le
+// personnage 3D sans quitter le monde ; le skin est gardé au retour dans le jeu ; « Mon personnage » l'enlève.
+if (process.env.SKINS) {
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).skin ?? null);
+  const joueur = () => p.evaluate(() => window.__monde.etatAction().modeles.joueur);
+  const attendreJoueur = (nom) => p.waitForFunction((n) => window.__monde.etatAction().modeles.joueur === n, nom, { timeout: 15000 }).catch(async () => note(`Skins : le joueur devrait porter le modèle « ${nom} », il porte « ${await joueur()} »`));
+  const ouvrirCasier = async () => {
+    await p.waitForSelector('.monde-carte .mc-choix button[data-action="tenues"]', { timeout: 8000 }).catch(() => note('Skins : pas de bouton « Changer de tenue » devant le casier'));
+    await p.tap('.monde-carte .mc-choix button[data-action="tenues"]'); await pause(700);
+  };
+  const skins = () => p.$$eval('.mc-tenues .mc-skins button', (l) => l.map((b) => `${b.dataset.skin}:${b.querySelector('small').textContent}`));
+  await allerScene('skins');
+  await attendreJoueur('cocoach');
+  await ouvrirCasier();
+  verifier((await skins()).join(' ') === 'aucun:Porté tony:Mettre eric:Mettre', `Skins : rangée inattendue (${(await skins()).join(' ')})`);
+  await controle('Skins, casier'); await photo('skins-casier');
+  await p.tap('.mc-tenues .mc-skins button[data-skin="tony"]'); await pause(500);
+  verifier((await skins()).join(' ') === 'aucun:Mettre tony:Porté eric:Mettre', `Skins : Tony devrait être porté (${(await skins()).join(' ')})`);
+  verifier((await sauve()) === 'tony', 'Skins : le skin porté n\'est pas sauvegardé');
+  await attendreJoueur('tony');
+  await controle('Skins, Tony porté'); await photo('skins-tony-porte');
+  await fermerCarte(); await pause(600);
+  await photo('skins-tony-monde');
+  // Retour dans le jeu : le skin est toujours là, sans repasser par le modèle habituel.
+  await p.evaluate(() => { location.hash = '#monde'; }); await p.reload(); await attendreMonde(60000); await pause(1000);
+  await attendreJoueur('tony');
+  verifier(!(await p.evaluate(() => window.__monde.etatAction().modeles.lus.includes('cocoach'))), 'Skins : le modèle habituel a été lu pour rien au retour');
+  await ouvrirCasier();
+  await p.tap('.mc-tenues .mc-skins button[data-skin="aucun"]'); await pause(500);
+  verifier((await sauve()) === null, 'Skins : « Mon personnage » n\'enlève pas le skin');
+  await attendreJoueur('cocoach');
+  await photo('skins-retire');
   await bilan();
 }
 
