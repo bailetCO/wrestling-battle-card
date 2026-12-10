@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
 import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonGlobe, reglagesMondeDefaut, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
-import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
+import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, souffle, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cielDe, NOMS_CRENEAUX, type Creneau } from '../moteur/ciel';
 import { bancsDePoissons, bulle as bulleDeMer, poissonDuBanc, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
@@ -21,6 +21,8 @@ import { avancerSurIle, batimentProche, bordDe, collisionner, nouveauPersonnage,
 import { creerHasard } from '../moteur/hasard';
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
+import { solidesDe } from './deco';
+import { dessinerSalle } from './meubles';
 
 export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
@@ -183,6 +185,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let decor = new THREE.Group();
   let caches = new Set<string>(options.caches ?? []); // éléments à ne pas montrer (fantômes battus)
   let presents: Batiment[] = [];
+  let durs: Batiment[] = []; // ce qui arrête le joueur : les éléments présents et, dans une salle, les meubles (deco.ts)
   const visibles = (): Batiment[] => lieu.objets.filter((b) => !caches.has(b.id));
   scene.add(decor);
   // ---------- Le monde en boule (règles : src/moteur/camera-suivi.ts) ----------
@@ -630,31 +633,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   // ---------- L'intérieur d'un bâtiment : parquet, trois murs (le quatrième est ouvert vers la caméra), éléments ----------
   function construireSalle(lieu: Lieu) {
-    const { l, p } = lieu.limite!;
     dehors = false;
     scene.background = new THREE.Color(C.nuit);
     scene.fog = null;
-    aplat(new THREE.PlaneGeometry(l, p), C.parquet, SOL).receiveShadow = true;
-    const teinte = COULEURS[lieu.id] ?? C.mur;
-    bloc(l + 0.6, 3.4, 0.3, teinte, 0, SOL + 1.7, -p / 2 - 0.15);
-    bloc(0.3, 3.4, p, C.mur, -l / 2 - 0.15, SOL + 1.7, 0);
-    bloc(0.3, 3.4, p, C.mur, l / 2 + 0.15, SOL + 1.7, 0);
-    bloc(l + 0.6, 0.25, 0.3, C.mur, 0, SOL + 0.12, p / 2 + 0.15, false); // seuil, côté caméra
-    for (const b of lieu.objets) {
-      courant = b.id;
-      if (b.sortie) { // paillasson vert et montants de porte
-        aplat(new THREE.PlaneGeometry(b.l, 1), C.vert, SOL + 0.01, b.x, b.z - 0.3);
-        bloc(0.2, 2.2, 0.3, C.or, b.x - b.l / 2 - 0.1, SOL + 1.1, p / 2 + 0.15, false);
-        bloc(0.2, 2.2, 0.3, C.or, b.x + b.l / 2 + 0.1, SOL + 1.1, p / 2 + 0.15, false);
-      } else if (b.plat) tapisLutte(b.x, b.z, b.l / 2, SOL + 0.01);
-      else if (b.dialogue && !b.objet) bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, false, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id);
-      else {
-        bloc(b.l, b.h, b.p, C.bois, b.x, SOL + b.h / 2, b.z);
-        bloc(b.l + 0.1, 0.08, b.p + 0.1, C.or, b.x, SOL + b.h + 0.04, b.z, false); // liseré doré : « on peut l'utiliser »
-        if (b.id === 'moi-miroir') bloc(b.l - 0.3, b.h - 0.4, 0.05, C.bleuCoin, b.x, SOL + b.h / 2, b.z + b.p / 2 + 0.03, false);
-        if (b.id === 'forge-enclume') poser(new THREE.Mesh(new THREE.BoxGeometry(1, 0.3, 0.6), mat(0xffa040, 0.9, 1.4)), b.x, SOL + b.h + 0.25, b.z, false);
-      }
-    }
+    // Le sol, les murs, la sortie, les meubles et les personnages : src/monde/meubles.ts (données : src/monde/deco.ts).
+    dessinerSalle(lieu, visibles(), {
+      sol: SOL, mat, poser, element: (id) => { courant = id; }, tapis: tapisLutte,
+      bonhomme: (b) => bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, false, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id),
+    });
   }
 
   // ---------- Personnage (provisoire : une capsule, et un petit repère qui montre où il regarde) ----------
@@ -760,6 +746,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       else if (zonePnj(b, lieu) || b.coureur) apparitions.set(b, { x: b.x, z: b.z, px: b.porte.x, pz: b.porte.z });
     }
     presents = visibles();
+    durs = [...presents, ...solidesDe(lieu)];
     obstacles = decorDuLieu(lieu);
     // Les matières d'un modèle 3D lui sont propres : on les libère avec lui.
     tetes.forEach((t) => t.corps?.traverse((o) => { const m = (o as THREE.Mesh).material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => x.dispose()); }));
@@ -914,7 +901,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Caméra de suivi : « vers le haut de l'écran » veut dire « droit devant la caméra ».
     const vue = cameraDuLieu(reglages.camera, !!lieu.limite);
     const geste = libre ? gesteSurCarte(doigt.x - doigt.x0, doigt.y - doigt.y0, vue === 'haut' ? LACET_NORD : lacet) : { dx: 0, dy: 0 };
-    perso = avancerSurIle(perso, geste.dx, geste.dy, dt, presents, bordDe(lieu), obstacles);
+    perso = avancerSurIle(perso, geste.dx, geste.dy, dt, durs, bordDe(lieu), obstacles);
     lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif);
     const solJoueur = marche(perso.x, perso.z);
     solVu = rapprocher(solVu, solJoueur, dt);
@@ -968,7 +955,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       // La promenade : il marche dans sa zone, et s'arrête quand le joueur est près de lui ou lui parle.
       if (t.b && ((t.zone && t.etat) || (t.tour && t.circuit))) {
         const b = t.b, gardien = !!b.gardien, arrete = pres || fige || devant === b, pasDeTemps = Math.min(dt, 0.1);
-        const corriger = (p: { x: number; z: number }) => collisionner(p, presents.filter((o) => o !== b), bordDe(lieu), obstacles);
+        const corriger = (p: { x: number; z: number }) => collisionner(p, durs.filter((o) => o !== b), bordDe(lieu), obstacles);
         let e: { x: number; z: number; angle: number; marche: boolean };
         if (t.tour && t.circuit) e = t.tour = avancerTour(t.tour, t.circuit, pasDeTemps, arrete, hasardPnj, corriger);
         else e = t.etat = avancerPnj(t.etat!, t.zone!, pasDeTemps, arrete, hasardPnj, gardien ? undefined : corriger);
@@ -982,6 +969,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         const ici = haut(t.x, t.z);
         if (t.groupe) t.groupe.position.set(t.x, SOL + ici + saut, t.z);
         if (t.corps && t.yCorps !== undefined) t.corps.position.set(t.x, t.yCorps + ici + saut, t.z);
+      }
+      // Dans une salle, chacun respire et se balance un peu (src/moteur/pnj.ts, souffle).
+      if (lieu.limite && lieu.decor !== 'pont') {
+        const v = souffle(maintenant / 1000, t.id.length * 7 + t.id.charCodeAt(t.id.length - 1)), c = t.groupe ?? t.corps;
+        if (c) { c.scale.y = c.scale.x * v.taille; c.rotation.z = v.penche; }
       }
       const vers = pres ? Math.atan2(perso.x - t.x, perso.z - t.z) : t.face;
       t.angle += Math.atan2(Math.sin(vers - t.angle), Math.cos(vers - t.angle)) * Math.min(1, dt * 6);
@@ -1040,7 +1032,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (avant === apres) return;
       const touche = lieu.objets.some((b) => caches.has(b.id) !== ids.includes(b.id));
       caches = new Set(ids);
-      if (touche) charger(lieu.id, { x: perso.x, z: perso.z }); else presents = visibles();
+      if (touche) charger(lieu.id, { x: perso.x, z: perso.z }); else { presents = visibles(); durs = [...presents, ...solidesDe(lieu)]; }
     },
     // Voyage rapide : le joueur arrive devant le quai `objet` du lieu `id`, assez loin pour que la fenêtre du quai
     // ne s'ouvre pas toute seule (plus loin que `distancePorte`).

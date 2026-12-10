@@ -993,3 +993,24 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Collection de cartes dans le monde ouvert : 5 idées en maquettes (https://claude.ai/artifact/XByRrXK9Cbdgyyq6Me8KD9) : Carnet des
   lutteurs (croisé, affronté, battu, carte), la carte se gagne sur le tapis, le club prend vie, l'Album de l'archipel, les avis de
   recherche. Corentin : « je valide toutes les idées et j'en apporte d'autres dans mon prochain message ». Rien n'est codé : attendre son message.
+
+
+## Intérieurs vivants (Corentin, 10/12/2026)
+- Demande de Corentin, devant l'École des lutteurs sur son iPhone : « Je trouve le bâtiment petit à l'intérieur et il n'y a pas de
+  déco, les personnages sont rangés en ligne, ce n'est pas vivant, il faudra corriger et améliorer. » Fait pour toutes les salles.
+- Fait : salles agrandies (Club 28 × 22, École 22 × 18, Forge / Vestiaire 22 × 16, Boutique 24 × 16, Maison du lutteur 20 × 16,
+  Maison de Corentin 16 × 16), murs de 5 m à soubassement de couleur, 59 meubles en formes simples (`src/monde/meubles.ts`) posés
+  par des données (`src/monde/deco.ts`), personnages répartis près de leur meuble, respiration légère, sortie plus visible.
+- Choix de Claude, à confirmer par Corentin :
+  - **Les meubles sont à la taille des personnages** (3,20 m dans le monde) : le catalogue est écrit « à taille humaine » puis grossi
+    de 1,6 (`GRAND`). Sans cela un comptoir arrivait aux genoux. Les futurs modèles 3D se commandent donc à taille humaine.
+  - **Les objets perdus de Coco n'ont pas bougé**, sauf les écouteurs de la Maison du lutteur (de 2 / 2,8 à 5,6 / −5,6, au pied du
+    lit) : à leur ancienne place, on les ramassait en entrant. Les salles ont grandi autour d'eux et les meubles les évitent.
+  - **Les marchands sont derrière leur comptoir** : leur point de parole est de l'autre côté du meuble (`derriere`, dans lieux.ts).
+  - **L'enclume se prend par l'ouest** et **la sortie n'a pas de linteau** : vu d'en haut, le joueur cachait l'enclume et le linteau
+    cachait le joueur.
+  - **Le bunker** garde sa taille (un autre chantier y travaille) : quelques caisses et lampes, posées par rapport à ses murs.
+  - **Dans une salle, la caméra reste la vue de haut** (règle déjà en place : `cameraDuLieu`) : rien n'a changé là.
+  - Une salle est dessinée en peu de morceaux (tous les meubles d'une même couleur fondus en un volume) pour rester à 60 images
+    par seconde sur iPhone. La vraie mesure reste à faire sur le téléphone.
+- À venir : remplacer les formes par des modèles 3D (un prompt par meuble, d'après la liste de `deco.ts`).

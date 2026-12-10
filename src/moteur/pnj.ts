@@ -127,3 +127,12 @@ export function avancerTour(e: EtatTour, circuit: readonly Position[], dt: numbe
   if (!mieux) return demiTour(); // coincé
   return { ...e, x: mieux.x, z: mieux.z, marche: true, angle: Math.atan2(mieux.x - e.x, mieux.z - e.z) };
 }
+
+/**
+ * La respiration d'un personnage dans une salle, à l'instant `s` (secondes) : de combien il grandit (`taille`, autour
+ * de 1) et de combien il penche (`penche`, radians). `rang` décale chaque personnage : ils ne respirent pas ensemble.
+ */
+export function souffle(s: number, rang: number): { taille: number; penche: number } {
+  const S = REGLES.monde.souffle, a = (s / S.periode) * Math.PI * 2 + rang * 1.7;
+  return { taille: 1 + S.ampli * Math.sin(a), penche: S.penche * Math.sin(a * 0.5 + rang) };
+}

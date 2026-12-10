@@ -1198,7 +1198,7 @@ export const REGLES = {
         demande: 'Son casque de lutte ! Les oreilles, Coach, les oreilles ! Je lui dis toujours de le mettre. Il doit être près d’un vestiaire ou d’un tapis.',
       },
       ecouteurs: {
-        nom: 'ses écouteurs', cachettes: [{ lieu: 'sociale', x: 12, z: 7.8 }, { lieu: 'ile', x: -35.2, z: -0.8 }, { lieu: 'sable', x: -9, z: 4.5 }, { lieu: 'lutteur', x: 2, z: 2.8 }],
+        nom: 'ses écouteurs', cachettes: [{ lieu: 'sociale', x: 12, z: 7.8 }, { lieu: 'ile', x: -35.2, z: -0.8 }, { lieu: 'sable', x: -9, z: 4.5 }, { lieu: 'lutteur', x: 5.6, z: -5.6 }],
         demande: 'Ses écouteurs… Il écoute sa musique « de motivation » à fond, et après il ne m’entend plus l’appeler pour manger. Cherche là où l’on se pose : un café, le port, un coin tranquille.',
       },
       chaussures: {
@@ -1475,6 +1475,9 @@ export const REGLES = {
     // `tour` : le personnage d'événement, qui court en faisant le tour de l'île. `rayon` : son cercle (en `points`
     // étapes) ; `circuits` : un tracé à la main pour une île trop construite (x, z). `reposTous` / `demiTourTous` :
     // en moyenne, toutes les combien de secondes il se repose (`repos` secondes) ou change de sens.
+    // `souffle` : dans une salle, un personnage respire (sa taille change de `ampli`, toutes les `periode` secondes) et se
+    // balance un peu (`penche`, en radians) : la salle a l'air vivante (Corentin, 10/12/2026).
+    souffle: { ampli: 0.018, periode: 3.4, penche: 0.022 },
     pnj: { vitesse: 1.1, pause: [2, 6], dehors: 2, dedans: 1, ile: 4, tapis: { 'club-malik': 1.8 }, margePont: 0.7, profondeurPont: 0.3, fixes: ['jarvis'],
       tour: { vitesse: 4.5, rayon: 22, points: 32, repos: [2, 5], reposTous: 14, demiTourTous: 25,
         circuits: {
