@@ -1,6 +1,6 @@
 {
  "titre": "Prompts 3D — Île principale, premier essai",
- "intro": "Premier essai de modèles 3D (GLB) pour l'île principale du monde ouvert de Wrestling Battle Card : le joueur garçon (l'aventurier), un bâtiment (la Maison du club), les arbres et deux décors. Lot destiné à la session locale Higgsfield. Demande de Corentin, 10 décembre.",
+ "intro": "Premier essai de modèles 3D (GLB) pour l'île principale du monde ouvert de Wrestling Battle Card : le joueur garçon (l'aventurier), un bâtiment (la Maison du club), les arbres et deux décors. Lot destiné à la session locale Higgsfield. Demande de Corentin, 10 décembre. Mis à jour le 10 décembre : le rocher au cocotier est parti dans le lot « Île principale, suite » (bunker fermé).",
  "fiches": [
   {
    "id": "3d-ile-essai-aventurier",
@@ -61,16 +61,6 @@
    "pieces": [],
    "sortie": "rocher.glb",
    "attendu": "Un fichier GLB d'un rocher seul : un gros bloc à facettes et deux pierres plus petites, 2 de large, 1,4 de haut, un peu de mousse ; une pièce Body ; environ 150 triangles ; posé à l'origine ; couleurs unies, sans texture ni texte ; ni lumière, ni caméra, ni sol. Si le GLB est impossible : le dire dans le manifeste (statut impossible)."
-  },
-  {
-   "id": "3d-ile-essai-rocher-cocotier",
-   "outil": "auto",
-   "prompt": "Build a stylised low-poly 3D prop for a mobile game: the big ROCK WITH A COCONUT PALM planted on it, shown on the attached sheet (two views of the same object: front, and three-quarter from above). Follow the sheet for the shape and the colours; leave out the little disc of sand and grass under it. A big rounded grey boulder about 2.4 units wide and 1.6 units tall, with a coconut palm growing from its top (total height about 5.5 units). About 500 triangles (900 maximum). Two named parts: 'Rock' and 'Palm' (trunk, fronds and coconuts, pivot at the foot of the trunk so the game can make the palm fall). Resting on the ground, centred on the origin. Style: clean stylised low-poly for a mobile game seen from above on a phone, simple readable shapes, flat-colour materials only (NO image texture, no lettering, no logo, no flag). Export a GLB (Y-up) containing only this object: no light, no sun, no camera, no ground plane, no background, no character.",
-   "pieces": [
-    "origin/generations-chrome:generations/monde-carte/bunker-ferme.png"
-   ],
-   "sortie": "rocher-cocotier.glb",
-   "attendu": "Un fichier GLB du rocher au cocotier seul, fidèle à la fiche : gros rocher gris de 2,4 de large, cocotier planté dessus, environ 5,5 de haut en tout ; pièces Rock et Palm (pivot au pied du tronc) ; environ 500 triangles ; posé à l'origine ; couleurs unies, sans texture ni texte ; ni lumière, ni caméra, ni sol. Si le GLB est impossible : le dire dans le manifeste (statut impossible)."
   }
  ]
 }

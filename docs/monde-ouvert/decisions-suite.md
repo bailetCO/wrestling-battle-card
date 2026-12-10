@@ -1120,3 +1120,17 @@ quelque chose, c'est elle qui a gagné. Les choix faits sans lui, à valider (le
   (`src/page/fonds.ts`). À confirmer par Corentin.
 - **Sauvegarde** : deux champs nouveaux et facultatifs (`carnet`, `avis`). Une ancienne sauvegarde se lit sans eux ;
   les champs inconnus sont toujours gardés (testé).
+
+## Modèles 3D : état, lots à envoyer, rendu gardé (10/12/2026)
+- **Constat** : seuls les 16 créateurs et le casier n° 13 avaient été envoyés et livrés (08/12). Le lot de l'île, publié le
+  10/12, n'avait jamais été annoncé sur le fil n° 244. Inventaire complet : `docs/monde-ouvert/modeles-3d-etat.md`.
+- **Qualité** : les modèles livrés sont des volumes de couleur unie assemblés par programme (1 900 triangles, aucun
+  squelette), parce que nos prompts l'exigeaient. Essais côté jeu (aplats, contour, grosse tête, tête illustrée)
+  montrés à Corentin : **il préfère le rendu de base**, validé tel quel. Le code d'essai a été retiré.
+- **Décision de Corentin** : lancer la génération. Lots écrits : `3d-ile-essai.json` (7 fiches, le rocher au cocotier
+  en sort), `3d-ile-2.json` (20), `3d-combat.json` (3 essais), `3d-persos-2.json` (11). Bâtiments à 3 000 triangles.
+- **Choix faits sans lui** : un seul lutteur de combat, que le jeu teint en rouge ou en bleu ; le tapis et la piste
+  sont dessinés par le jeu ; le belvédère est livré en trois petits objets (sa plate-forme change de taille à chaque
+  sommet) ; `construire-3d.py` sait découper une vue d'une planche (« #k/n »).
+- **Pas fait** : compression des GLB (mesurée : 357 Ko → 108 Ko sur un modèle, à brancher avec les 16 créateurs) ;
+  lots des autres îles et des meubles ; aucun code de combat 3D (plan : `docs/monde-ouvert/combat-3d-etat.md`).
