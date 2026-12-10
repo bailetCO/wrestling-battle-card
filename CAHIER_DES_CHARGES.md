@@ -2146,7 +2146,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   principale, Montagne, Compétition, Sociale, Sable, Lutteurs ; toujours dans un lieu ouvert au joueur).
   Il échange **8 objets rares choisis par le joueur** (4 d'Exploration et 4 de Combats, voir « Ludo : ce qu'il échange »
   plus bas) contre **quatre objets de lutteur de niveau III**, un par emplacement (maillot, tête, outil, chaussures),
-  tirés au hasard parmi les objets classiques. Le coffre-fort ne bouge pas.
+  tirés au hasard parmi les objets classiques.
   (Jusqu'au 10/12/2026 : un Sac plein de 10 objets, quels qu'ils soient, tous repris.)
   À l'écran, deux mots distincts : **objets rares** (objets de collection : objets cachés, objets des combats, souvenirs)
   et **objets utilisables** (objets de lutteur à 3 niveaux, posés sur une carte). Le Sac montre les deux listes, séparées. Règles : `src/moteur/brocanteur.ts`, chiffres et textes : `REGLES.brocanteur`,
@@ -2156,7 +2156,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   - **Exploration** : les petits objets cachés sur les îles et dans les montagnes (toute nouvelle cachette s'y range toute seule) ;
   - **Combats** : une victoire contre un lutteur du monde (gardien de pont, Malik, Enzo Varga, un lutteur de l'Île des
     Lutteurs) donne un objet rare (Sablier de combat, Jeton de face-à-face ou Petite coupe de vainqueur, au hasard) :
-    **1 par jour** (la première victoire du jour), **3 par semaine au plus** ;
+    **1 par jour** (la première victoire du jour), **4 par semaine au plus** (3 jusqu'au 10/12/2026) ;
   - **Quêtes des personnages** : les souvenirs de la Maman de Coco (1 par jour) ;
   - **Événements** : le duel de Toto joué, gagné ou perdu (Plan griffonné de Toto, 1 par semaine), le Coureur des
     événements battu sur toutes ses îles (Dossard du Coureur, 1 par événement), le bunker de Coco (Cadenas du bunker, une seule fois).
@@ -2176,15 +2176,21 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
     et 3 de Combats »). « Un tuyau, Ludo ? » : il dit ce qu'il ne prend pas et pourquoi (les souvenirs), puis où
     chercher la catégorie la plus en retard. Quand rien ne manque : « Choisir mes 8 objets » ouvre l'**écran de choix** :
     deux rangées (Exploration, Combats), on touche les objets pour en cocher 4 de chaque (compteurs « 2 / 4 »),
-    « Échanger » ne s'allume qu'une fois le choix complet, « Choisir pour moi » coche d'abord les doubles puis les plus
-    anciens ; une confirmation montre les 8 objets, puis la fenêtre de récompense s'ouvre.
+    « Échanger » ne s'allume qu'une fois le choix complet, « Choisir pour moi » coche le coffre, puis les doubles, puis
+    les plus anciens ; une confirmation montre les 8 objets, puis la fenêtre de récompense s'ouvre.
   - **Dans le Sac** : un bloc « À échanger chez Ludo » (progression « Exploration 3 / 4 · Combats 1 / 4 », places
     prises, puis les deux catégories) et, à part, un bloc « Collection souvenir » (personnages, événements).
+  - **Ludo puise aussi dans le coffre-fort** (QCM de Corentin, 10/12/2026) : pour l'échange, il compte les objets
+    d'Exploration et de Combats du **Sac ET du coffre-fort** ; le joueur n'a plus à reprendre ses objets au coffre.
+    Les compteurs (dialogue, Sac, écran de choix) valent Sac + coffre. L'écran de choix montre aussi les objets du
+    coffre, avec une petite marque « coffre » (au plus 4 par sorte). « Choisir pour moi » prend d'abord dans le
+    coffre, puis les doubles du Sac, puis les plus anciens. L'échange retire l'objet du Sac s'il y a été choisi, sinon
+    du coffre. Les souvenirs, dans le Sac comme au coffre, ne bougent jamais.
   - **Sauvegarde** : rien de nouveau n'y est écrit. Le Sac reste une seule liste ; la famille d'un objet se lit sur sa
     catégorie. Un ancien Sac qui mélange tout est donc réparti tout seul, sans rien perdre.
-  - **Rythme** : les objets de Combats (1 par jour, 3 par semaine) fixent le rythme : **3 échanges toutes les 4 semaines**
-    au mieux (avant : jusqu'à 2 par semaine pour un joueur qui fait tout). Réglage proposé, pas encore décidé : voir
-    `docs/monde-ouvert/decisions-suite.md`.
+  - **Rythme** : les objets de Combats (1 par jour, **4 par semaine**, décidé par Corentin le 10/12/2026) fixent le
+    rythme : **un échange par semaine**, en quatre jours de victoire (avant le 10/12 : jusqu'à 2 par semaine pour un
+    joueur qui faisait tout).
 - Chiffres, noms et phrases : `REGLES.collectionObjets.categories` et `.gains`, `REGLES.brocanteur` (`accepte`,
   `parCategorie`, `textes`). Règles : `src/moteur/objets-rares.ts`, `objets-collection.ts`, `brocanteur.ts`. Écrans :
   `src/page/ecrans/sac-rares.ts`, `ludo-choix.ts`. Tests : `tests/objets-rares.test.ts`, `tests/brocanteur.test.ts`.

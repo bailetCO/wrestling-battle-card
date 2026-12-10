@@ -1100,7 +1100,7 @@ export const REGLES = {
     // `ou` : la phrase « où en trouver » du Sac (Ludo la reprend pour ses tuyaux).
     categories: [
       { id: 'exploration', nom: 'Exploration', prefixe: 'cache-', ou: 'Fouille les îles et les montagnes : de petits objets y sont cachés. Ils reviennent chaque lundi.' },
-      { id: 'combats', nom: 'Combats', prefixe: 'combat-', ou: 'Gagne un combat dans le monde : gardien de pont, Malik, Enzo Varga ou un lutteur de l’Île des Lutteurs. Un objet à ta première victoire du jour, trois par semaine au plus.' },
+      { id: 'combats', nom: 'Combats', prefixe: 'combat-', ou: 'Gagne un combat dans le monde : gardien de pont, Malik, Enzo Varga ou un lutteur de l’Île des Lutteurs. Un objet à ta première victoire du jour, quatre par semaine au plus.' },
       { id: 'quetes', nom: 'Quêtes des personnages', prefixe: 'coco-', ou: 'Retrouve l’affaire que la Maman de Coco cherche chaque jour, et rends-la-lui : elle t’en laisse un souvenir.' },
       { id: 'evenements', nom: 'Événements', prefixe: 'evenement-', ou: 'Aide Toto, qui passe chaque semaine sur une île, bats le Coureur des événements sur toutes ses îles, et trouve le bunker de Coco.' },
     ] as { id: string; nom: string; prefixe: string; ou: string }[],
@@ -1110,7 +1110,7 @@ export const REGLES = {
     // `parJour` par jour et `parSemaine` par semaine au plus. `evenements` : l'objet donné une fois par semaine par
     // Toto (son duel joué, gagné ou perdu), par le Coureur (battu sur toutes ses îles) et, une seule fois, au bunker.
     gains: {
-      combats: { parJour: 1, parSemaine: 3, objets: ['combat-sablier', 'combat-jeton', 'combat-coupe'] },
+      combats: { parJour: 1, parSemaine: 4, objets: ['combat-sablier', 'combat-jeton', 'combat-coupe'] },
       evenements: { toto: 'evenement-plan', coureur: 'evenement-dossard', bunker: 'evenement-cadenas' },
     },
     // Icône de chaque objet (public/ui/icones). Chapeau et lunettes : provisoires, en attendant leurs illustrations.
@@ -1157,9 +1157,9 @@ export const REGLES = {
   // Le brocanteur (Corentin, 09/12/2026 ; règles : src/moteur/brocanteur.ts). Il change d'étal chaque semaine (un des
   // `etals`, dans un lieu ouvert au joueur). L'échange (Corentin, QCM du 10/12/2026) : il ne prend que les objets
   // rares des catégories `accepte` (Exploration, Combats), `parCategorie` de chaque, choisis par le joueur dans son
-  // Sac ; seuls ces objets partent, contre quatre objets de lutteur de niveau `niveau`, un par emplacement. Les
+  // Sac ou dans son coffre-fort (Ludo puise aussi dans le coffre) ; seuls ces objets partent, contre quatre objets de lutteur de niveau `niveau`, un par emplacement. Les
   // autres catégories (Quêtes des personnages, Événements) forment la « collection souvenir » : rangées à part,
-  // hors des places du Sac, jamais échangées. Le coffre-fort ne bouge pas.
+  // hors des places du Sac, jamais échangées.
   brocanteur: {
     nom: 'Ludo, le brocanteur', perso: 'brocanteur', niveau: 3,
     accepte: ['exploration', 'combats'] as string[], parCategorie: 4,
@@ -1172,10 +1172,10 @@ export const REGLES = {
     // trouver » de la catégorie la plus en retard ; `{a}` et `{max}` : les places prises du Sac, sur combien.
     textes: {
       bonjour: 'Approche, Coach ! Moi, c’est Ludo, le frère de Coco. Lui, il perd ses affaires ; moi, je récupère celles des autres.',
-      regle: 'Je prends les objets rares d’Exploration et de Combats : {n} de chaque, c’est toi qui les choisis. En échange, quatre objets utilisables de niveau III.',
+      regle: 'Je prends les objets rares d’Exploration et de Combats, du Sac comme du coffre-fort : {n} de chaque, à toi de choisir. En échange : quatre objets de niveau III.',
       manque: 'Il te manque encore {manque}.',
       pret: 'Tu as ce qu’il me faut, Coach ! Choisis {n} objets d’Exploration et {n} de Combats : je te donne quatre objets de niveau III, un maillot, un pour la tête, un outil et des chaussures.',
-      merci: 'Affaire conclue ! Tes autres objets rares sont restés dans ton Sac.',
+      merci: 'Affaire conclue ! Tes autres objets rares n’ont pas bougé.',
       choisir: 'Choisir mes {total} objets',
       // Son tuyau (src/moteur/brocanteur.ts) : ce qu'il ne prend pas et pourquoi, puis où chercher ce qu'il manque.
       tuyau: 'Un tuyau, Ludo ?',
@@ -1184,16 +1184,19 @@ export const REGLES = {
       tuyauPret: 'Tu as déjà de quoi faire affaire : choisis tes {total} objets !',
       // L'écran de choix (src/page/ecrans/ludo-choix.ts).
       choixTitre: 'L’échange de Ludo',
-      choixNote: 'Touche les objets que tu donnes à Ludo : {n} d’Exploration et {n} de Combats.',
+      choixNote: 'Touche les objets que tu donnes à Ludo : {n} d’Exploration et {n} de Combats. Ceux marqués « coffre » sont dans ton coffre-fort.',
+      choixCoffre: 'coffre',
       choixPourMoi: 'Choisir pour moi', choixEchanger: 'Échanger', choixAnnuler: 'Plus tard',
-      choixAide: '« Choisir pour moi » prend d’abord tes doubles, puis tes objets les plus anciens.',
+      choixAide: '« Choisir pour moi » prend d’abord dans ton coffre-fort, puis tes doubles, puis tes objets les plus anciens.',
       confirmeTitre: 'Marché conclu ?',
       confirme: 'Tu donnes ces {total} objets à Ludo. Tu reçois quatre objets utilisables de niveau III : un maillot, un pour la tête, un outil et des chaussures.',
       confirmeOui: 'Oui, échanger', confirmeNon: 'Changer mon choix',
-      refus: 'Ce choix ne va pas : il me faut {n} objets d’Exploration et {n} de Combats, pris dans ton Sac.',
+      refus: 'Ce choix ne va pas : il me faut {n} objets d’Exploration et {n} de Combats, pris dans ton Sac ou dans ton coffre-fort.',
       // Le Sac (src/page/ecrans/sac-rares.ts).
       sacEchange: 'À échanger chez Ludo', sacPret: 'Tu as de quoi faire affaire : va voir Ludo, le brocanteur !',
       sacRegle: 'Ludo, le brocanteur, prend {n} objets d’Exploration et {n} de Combats, que tu choisis, contre quatre objets utilisables de niveau III.',
+      // `{coffre}` : combien d'objets à échanger attendent au coffre-fort (comptés dans la progression).
+      sacCoffre: 'Ludo compte aussi ton coffre-fort : {coffre} de ces objets y sont rangés.', sacCoffreUn: 'Ludo compte aussi ton coffre-fort : un de ces objets y est rangé.',
       sacPlaces: 'Places du Sac : {a} / {max}. Quand elles sont toutes prises, le plus ancien objet part au coffre-fort de ta maison.',
       souvenirs: 'Collection souvenir',
       souvenirsNote: 'Les objets des personnages et des événements se gardent : Ludo ne les prend pas, et ils n’occupent aucune place du Sac. Ils ne servent pas en combat.',

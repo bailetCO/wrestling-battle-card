@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  REGLES, ajouterAuSac, categorieObjetRare, categoriesManquantes, categoriesObjetsRares, choisirPourMoi, collectionDuSac, combatsRaresRestants, compteEchange, creerHasard,
+  REGLES, ajouterAuSac, lotsEchange, categorieObjetRare, categoriesManquantes, categoriesObjetsRares, choisirPourMoi, collectionDuSac, combatsRaresRestants, compteEchange, creerHasard,
   echangeablesDuSac, echanger, estEchangeable, estSouvenir, gagnerObjetRareCombat, gagnerObjetRareEvenement, iconeObjetCollection, lireObjetsCollection, manqueAuSac,
   nomObjetCollection, nouveauxObjetsCollection, objetsCaches, reprendreDuCoffre, sacParCategorie, sacPlein, souvenirsDuSac, toutDeposer, type EtatObjetsCollection,
 } from '../src/moteur';
@@ -13,7 +13,7 @@ import { existsSync } from 'node:fs';
 
 const R = REGLES.collectionObjets, G = R.gains, B = REGLES.brocanteur;
 const avec = (...ids: string[]): EtatObjetsCollection => ids.reduce((e, id) => ajouterAuSac(e, id).etat, nouveauxObjetsCollection());
-const LUNDI = '2026-12-07', MARDI = '2026-12-08', MERCREDI = '2026-12-09', JEUDI = '2026-12-10', LUNDI_SUIVANT = '2026-12-14';
+const LUNDI = '2026-12-07', MARDI = '2026-12-08', MERCREDI = '2026-12-09', JEUDI = '2026-12-10', VENDREDI = '2026-12-11', LUNDI_SUIVANT = '2026-12-14';
 
 test('Catégories : quatre activités (Exploration, Combats, Quêtes des personnages, Événements), chacune avec son nom et sa phrase « où en trouver »', () => {
   assert.deepEqual(categoriesObjetsRares().map((c) => c.id), ['exploration', 'combats', 'quetes', 'evenements']);
@@ -119,7 +119,7 @@ test('Ludo : dix objets rares d’une seule catégorie ne suffisent plus (il en 
 });
 
 test('Combats : une victoire dans le monde donne un objet rare de la catégorie Combats, une fois par jour', () => {
-  assert.equal(G.combats.parJour, 1); assert.equal(G.combats.parSemaine, 3);
+  assert.equal(G.combats.parJour, 1); assert.equal(G.combats.parSemaine, 4);
   const e0 = nouveauxObjetsCollection();
   assert.equal(combatsRaresRestants(e0, LUNDI), 1);
   const r = gagnerObjetRareCombat(e0, LUNDI, creerHasard(1));
@@ -134,12 +134,13 @@ test('Combats : une victoire dans le monde donne un objet rare de la catégorie 
   assert.equal(vus.size, G.combats.objets.length);
 });
 
-test('Combats : trois objets rares par semaine au plus ; le compte repart le lundi', () => {
+test('Combats : quatre objets rares par semaine au plus (de quoi faire un échange chez Ludo) ; le compte repart le lundi', () => {
   let e = nouveauxObjetsCollection();
-  for (const jour of [LUNDI, MARDI, MERCREDI]) { const r = gagnerObjetRareCombat(e, jour, creerHasard(5)); assert.ok(r, jour); e = r!.etat; }
-  assert.equal(e.sac.length, 3);
-  assert.equal(combatsRaresRestants(e, JEUDI), 0);
-  assert.equal(gagnerObjetRareCombat(e, JEUDI, creerHasard(5)), null, 'limite de la semaine');
+  for (const jour of [LUNDI, MARDI, MERCREDI, JEUDI]) { const r = gagnerObjetRareCombat(e, jour, creerHasard(5)); assert.ok(r, jour); e = r!.etat; }
+  assert.equal(e.sac.length, 4);
+  assert.equal(e.sac.length, B.parCategorie, 'une semaine de victoires = les objets de Combats d’un échange');
+  assert.equal(combatsRaresRestants(e, VENDREDI), 0);
+  assert.equal(gagnerObjetRareCombat(e, VENDREDI, creerHasard(5)), null, 'limite de la semaine');
   assert.equal(combatsRaresRestants(e, LUNDI_SUIVANT), 1);
   const r = gagnerObjetRareCombat(e, LUNDI_SUIVANT, creerHasard(5));
   assert.deepEqual(r?.etat.combats, { semaine: LUNDI_SUIVANT, n: 1, jour: LUNDI_SUIVANT, duJour: 1 });
@@ -203,11 +204,11 @@ test('Sauvegarde : un vieux Sac plein d’objets de toutes catégories est répa
   assert.deepEqual(souvenirsDuSac(e), ['coco-corde', 'evenement-plan', 'coco-casque', 'evenement-dossard', 'coco-corde']);
   assert.equal(echangeablesDuSac(e).length + souvenirsDuSac(e).length + 1, sac.length, 'rien n’est perdu');
   assert.ok(!sacPlein(e), 'l’ancien Sac « plein » retrouve cinq places : ses souvenirs n’en prennent plus');
-  assert.deepEqual(compteEchange(e).map((c) => [c.id, c.objets.length, c.manque]), [['exploration', 3, 1], ['combats', 2, 2]]);
+  assert.deepEqual(compteEchange(e).map((c) => [c.id, c.objets.length, c.auCoffre, c.manque]), [['exploration', 4, 1, 0], ['combats', 2, 0, 2]], 'la gourde du coffre compte pour Ludo ; les lunettes (souvenir) non');
   assert.equal(typeof echanger(e, sac.slice(0, 8), creerHasard(1)), 'string', 'l’ancien échange « dix objets quels qu’ils soient » n’a plus cours');
   // Le prochain objet ramassé ne chasse rien : il reste des places.
   assert.deepEqual(ajouterAuSac(e, 'cache-lettre').versCoffre, []);
-  assert.deepEqual(choisirPourMoi(e).map((k) => e.sac[k]), ['cache-sifflet', 'combat-jeton', 'cache-photo', 'combat-coupe', 'cache-sifflet'], 'aucun souvenir proposé à Ludo');
+  assert.deepEqual(choisirPourMoi(e).map((k) => lotsEchange(e)[k].id), ['cache-sifflet', 'combat-jeton', 'cache-photo', 'combat-coupe', 'cache-sifflet', 'cache-gourde'], 'aucun souvenir proposé à Ludo');
   // Dans la collection entière : l'aller-retour ne change rien au Sac, et les champs inconnus restent.
   const c = nouvelleCollection();
   const brut = JSON.parse(JSON.stringify(c));
