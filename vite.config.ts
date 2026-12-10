@@ -53,18 +53,22 @@ function moduleMonde(): Plugin {
         configFile: false,
         logLevel: 'warn',
         define: { __BUILD__: JSON.stringify(BUILD), __CANAL__: JSON.stringify(CANAL) },
+        assetsInclude: ['**/*.glb'],
         build: {
           write: false,
           emptyOutDir: false,
           minify: true,
           lib: { entry: 'src/monde/scene.ts', formats: ['es'], fileName: () => 'monde.js' },
+          // Les modèles 3D (src/monde/modeles.ts) : un petit fichier par modèle (monde-<nom>-….js), publié à côté de
+          // monde.js et téléchargé seulement quand un lieu en a besoin (10/12/2026).
+          rollupOptions: { output: { chunkFileNames: 'monde-[name]-[hash].js' } },
         },
       });
       const resultats = Array.isArray(sortie) ? sortie : [sortie];
       for (const r of resultats) {
         if (!('output' in r)) continue;
         for (const f of r.output) {
-          if (f.type === 'chunk') this.emitFile({ type: 'asset', fileName: 'monde.js', source: f.code.replaceAll('�', '\\ufffd') });
+          if (f.type === 'chunk') this.emitFile({ type: 'asset', fileName: f.isEntry ? 'monde.js' : f.fileName, source: f.code.replaceAll('�', '\\ufffd') });
         }
       }
     },

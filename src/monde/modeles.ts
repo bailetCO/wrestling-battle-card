@@ -1,31 +1,51 @@
-// Les modèles 3D des personnages du monde (fichiers GLB). Ils sont rangés dans le jeu lui-même : rien n'est
-// téléchargé. Un personnage sans modèle garde le bonhomme provisoire (voir scene.ts).
+// Les modèles 3D des personnages et des objets du monde (fichiers GLB, src/monde/modeles/). Qui a quel modèle :
+// src/moteur/modeles-monde.ts (REGLES.monde.modeles). Un personnage sans modèle garde le bonhomme provisoire.
+// Un modèle n'est lu que la première fois qu'un lieu en a besoin : dans le jeu en ligne, chaque modèle est un petit
+// fichier à part, publié à côté de monde.js (vite.config.ts) ; dans l'aperçu, tout est dans la page, rien n'est
+// téléchargé. Les fichiers sont allégés (docs/monde-ouvert/modeles-3d-etat.md) : positions quantifiées
+// (KHR_mesh_quantization) et écusson en WebP (EXT_texture_webp), deux extensions que le chargeur de Three.js connaît.
 import type * as THREE from 'three';
-import { REGLES } from '../moteur/config';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import gardien from './modeles/gardien.glb?inline';
-import cocoach from './modeles/cocoach.glb?inline';
+import { hauteurModele, modeleDe, MODELE_JOUEUR } from '../moteur/modeles-monde';
 
-// Identifiant du personnage → son modèle (texte en base 64). Hauteur visée : un peu plus que le bonhomme provisoire (2,15), pour rester lisible sur téléphone.
-/** Le modèle du joueur (Corentin, 10/12/2026) : celui de Cocoach. Ce n'est pas un personnage du lieu. */
-export const MODELE_JOUEUR = '@joueur';
-const MODELES: Record<string, string> = { 'vestiaire-gardien': gardien, [MODELE_JOUEUR]: cocoach };
-export const HAUTEUR_PERSONNAGE = REGLES.monde.personnage.hauteur;
+export { MODELE_JOUEUR };
+// Nom du modèle → de quoi lire son fichier (texte en base 64), seulement quand on le demande.
+const FICHIERS = import.meta.glob<string>('./modeles/*.glb', { query: '?inline', import: 'default' });
+const NOMS = Object.keys(FICHIERS).map((f) => f.slice('./modeles/'.length, -'.glb'.length));
+export const HAUTEUR_PERSONNAGE = hauteurModele(MODELE_JOUEUR);
 
-export const aUnModele = (id: string) => id in MODELES;
+export const aUnModele = (id: string) => modeleDe(id, NOMS) !== null;
 
-/** Le modèle d'un personnage, pieds au sol, mis à la taille des autres personnages. */
+// Les octets de chaque modèle déjà lu (un personnage présent dans deux lieux ne relit pas son fichier).
+const lus = new Map<string, Promise<ArrayBuffer>>();
+/** Les modèles déjà lus (pour les essais : rien n'est lu avant d'entrer dans un lieu qui en a besoin). */
+export const modelesLus = () => [...lus.keys()].sort();
+function octetsDe(nom: string): Promise<ArrayBuffer> {
+  let p = lus.get(nom);
+  if (!p) {
+    p = FICHIERS[`./modeles/${nom}.glb`]().then((donnees) => {
+      const texte = atob(donnees.slice(donnees.indexOf(',') + 1));
+      const octets = new Uint8Array(texte.length);
+      for (let k = 0; k < texte.length; k++) octets[k] = texte.charCodeAt(k);
+      return octets.buffer;
+    });
+    lus.set(nom, p);
+    p.catch(() => lus.delete(nom)); // fichier illisible : on réessaiera à la prochaine visite
+  }
+  return p;
+}
+
+/** Le modèle d'un personnage ou d'un objet (une copie neuve à chaque appel). Refusé s'il n'en a pas ou s'il est illisible. */
 export function chargerModele(id: string): Promise<THREE.Group> {
-  const texte = atob(MODELES[id].slice(MODELES[id].indexOf(',') + 1));
-  const octets = new Uint8Array(texte.length);
-  for (let k = 0; k < texte.length; k++) octets[k] = texte.charCodeAt(k);
-  return new Promise((ok, raté) => new GLTFLoader().parse(octets.buffer, '', (g) => {
+  const nom = modeleDe(id, NOMS);
+  if (!nom) return Promise.reject(new Error(`pas de modèle : ${id}`));
+  return octetsDe(nom).then((octets) => new Promise<THREE.Group>((ok, raté) => new GLTFLoader().parse(octets.slice(0), '', (g) => {
     // L'outil 3D laisse parfois son soleil dans le fichier : on ne garde que le personnage.
     const lampes: THREE.Object3D[] = [];
     g.scene.traverse((o) => { if ((o as THREE.Light).isLight) lampes.push(o); });
     lampes.forEach((l) => l.removeFromParent());
     ok(g.scene);
-  }, raté));
+  }, raté)));
 }
 
 // ---------- Le pantin : les pièces d'un modèle qu'on fait tourner (action de lutte, marche) ----------

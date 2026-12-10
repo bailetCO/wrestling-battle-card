@@ -8,7 +8,8 @@
 // Dans le jeu, ce fichier est construit à part (monde.js) : un joueur qui n'ouvre pas le monde ne le télécharge pas.
 
 import * as THREE from 'three';
-import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, pantinDe, poserPantin, type Pantin } from './modeles';
+import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, pantinDe, poserPantin, type Pantin } from './modeles';
+import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
 import { avanceesAction, cadrageAction, cibleAction, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
 import { enchaineAuSol, etapesReleve, finReleve, instantReleve, planReleve, positionsA, type EtapeReleve, type PlanReleve, type PoseReleve } from '../moteur/releve';
 import { POSES_RELEVE } from './poses-releve';
@@ -44,6 +45,8 @@ export interface MondeLance { arreter: () => void; placer: (x: number, z: number
   holo: (e: HTMLElement | null, pres?: string | null) => void }
 /** Où en est l'action de lutte : le personnage visé (bouton affiché), l'action en cours et son moment, le nombre d'actions finies, le modèle du joueur chargé. */
 export interface EtatAction { cible: string | null; enCours: string | null; phase: string | null; jouees: number; modeleJoueur: boolean; replique: string | null;
+  /** Les modèles 3D : `lus`, les fichiers déjà lus depuis le début ; `poses`, les personnages et objets du lieu dessinés avec leur modèle ; `marche`, ceux qui balancent bras et jambes. */
+  modeles: { lus: string[]; poses: string[]; marche: string[] };
   /** Le relevé : le temps en cours de chacun (null : pas commencé ou fini), `main` : le joueur a la main, `debout` : chacun est debout, droit, à sa place. */
   releve: { attaquant: string | null; defenseur: string | null }; main: boolean; debout: { joueur: boolean; pnj: boolean } }
 export interface OptionsMonde {
@@ -280,7 +283,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // `groupe` : le corps du bonhomme provisoire, qu'on déplace d'un bloc. Promenade (src/moteur/pnj.ts) : `b` son
   // élément, `zone` sa zone, `etat` où il en est, `porte` l'écart entre lui et son point d'interaction.
   let tetes: { id: string; x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D; groupe?: THREE.Group;
-    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number; pantin?: Pantin }[] = [];
+    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number; pantin?: Pantin; pas?: number; balance?: boolean }[] = [];
   // Le point d'apparition de chaque personnage : il y revient à chaque arrivée dans le lieu.
   const apparitions = new Map<Batiment, { x: number; z: number; px: number; pz: number }>();
   // Le hasard de la promenade (la fonction unique du jeu, src/moteur/hasard.ts).
@@ -290,6 +293,22 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // La hauteur libre sous le linteau d'une entrée de pont : au-dessus de la tête des personnages.
   const PASSAGE = R.personnage.hauteur + R.decor.passage;
   let obstacles: Decor[] = [];
+  // Un objet du décor qui a son modèle 3D (le casier n° 13) : posé au sol, à la hauteur réglée, sa façade tournée
+  // vers l'endroit d'où on lui parle. `secours` : le meuble en formes simples, si le modèle est illisible.
+  const modelesObjets = new Map<string, { o: THREE.Object3D; porte?: THREE.Object3D; h: number }>();
+  const objetModele = (b: Batiment, sol: number, secours: () => void) => {
+    const ici = decor, h = hauteurModele(b.id);
+    chargerModele(b.id).then((g) => {
+      if (ici !== decor) return;
+      const boite = new THREE.Box3().setFromObject(g);
+      g.scale.setScalar(h / (boite.max.y - boite.min.y));
+      g.position.set(b.x, SOL + sol - boite.min.y * g.scale.y, b.z);
+      g.rotation.y = Math.atan2(b.porte.x - b.x, b.porte.z - b.z);
+      g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
+      ici.add(g);
+      modelesObjets.set(b.id, { o: g, porte: g.getObjectByName('Door') ?? undefined, h });
+    }).catch(() => { if (ici === decor) secours(); });
+  };
   const bonhomme = (x: number, z: number, couleur: number, holo = false, face = 0, id = '') => {
     const y = SOL + (holo ? 2 : 1.85) * E, sol = haut(x, z);
     leve = 0; // le personnage suit le sol à chaque image (boucle), pas la levée du dessin
@@ -423,6 +442,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (b.id === 'lettres' || b.id.endsWith('-lettres')) { // boîte aux lettres dorée sur un poteau
         bloc(0.18, 1.1, 0.18, C.tronc, b.x, SOL + 0.55, b.z);
         bloc(b.l, 0.7, b.p, couleur, b.x, SOL + 1.35, b.z);
+        continue;
+      }
+      if (estObjetModele(b.id) && aUnModele(b.id)) { // un objet qui a son modèle 3D (le casier n° 13)
+        const sol = leve;
+        objetModele(b, sol, () => { const avant = [leve, courant] as const; leve = sol; courant = b.id; bloc(b.l, b.h, b.p, couleur, b.x, SOL + b.h / 2, b.z); [leve, courant] = avant; });
         continue;
       }
       if (b.rond) { // kiosque rond, toit conique
@@ -855,12 +879,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   // ---------- Un élément qui s'ouvre (coffre, boîte aux lettres) : il sursaute, son dessus se soulève, une lueur dorée
   // en sort. Il reste ouvert jusqu'à `refermer`. Renvoie l'endroit de l'écran d'où la récompense jaillit.
-  let ouvert: { debut: number; tous: THREE.Mesh[]; dessus: THREE.Mesh; y0: number; lueur: THREE.Mesh } | null = null;
+  // Un objet qui a son modèle 3D (le casier n° 13) : c'est sa porte qui tourne sur sa charnière (`porte`).
+  let ouvert: { debut: number; tous: THREE.Mesh[]; dessus: THREE.Mesh; y0: number; lueur: THREE.Mesh; porte?: THREE.Object3D; angle?: number } | null = null;
   function refermer() {
     if (!ouvert) return;
     ouvert.tous.forEach((m) => m.scale.setScalar(1));
     ouvert.dessus.position.y = ouvert.y0;
     ouvert.dessus.rotation.z = 0;
+    if (ouvert.porte) ouvert.porte.rotation.y = 0;
     scene.remove(ouvert.lueur);
     ouvert.lueur.geometry.dispose();
     (ouvert.lueur.material as THREE.Material).dispose();
@@ -868,13 +894,15 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
   function ouvrir(id: string): Promise<{ x: number; y: number } | null> {
     refermer();
-    const tous = volumes.get(id) ?? [];
-    if (!tous.length) return Promise.resolve(null);
-    const dessus = tous.reduce((a, m) => (m.position.y > a.position.y ? m : a));
+    const modele = modelesObjets.get(id), tous = modele ? [] : volumes.get(id) ?? [];
+    if (!tous.length && !modele) return Promise.resolve(null);
+    // Avec un modèle : rien ne se soulève (`dessus` n'est qu'un repère, jamais dessiné, au milieu de l'objet).
+    const dessus = modele ? new THREE.Mesh() : tous.reduce((a, m) => (m.position.y > a.position.y ? m : a));
+    if (modele) dessus.position.set(modele.o.position.x, modele.o.position.y + modele.h * 0.5, modele.o.position.z);
     const lueur = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.9, depthWrite: false }));
     lueur.position.set(dessus.position.x, dessus.position.y + 0.2, dessus.position.z);
     scene.add(lueur);
-    ouvert = { debut: performance.now(), tous, dessus, y0: dessus.position.y, lueur };
+    ouvert = { debut: performance.now(), tous, dessus, y0: dessus.position.y, lueur, porte: modele?.porte, angle: R.modeles.objets[id]?.ouverture };
     return new Promise((fini) => setTimeout(() => {
       if (!ouvert) return fini(null);
       const p = ouvert.lueur.position.clone().project(camera);
@@ -889,6 +917,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     ouvert.tous.forEach((m) => m.scale.setScalar(m === ouvert!.dessus ? 1 : saut));
     ouvert.dessus.position.y = ouvert.y0 + 0.55 * doux;
     ouvert.dessus.rotation.z = 0.45 * doux;
+    if (ouvert.porte) ouvert.porte.rotation.y = (ouvert.angle ?? 0) * doux;
     ouvert.lueur.scale.setScalar(0.3 + 1.5 * doux + (t >= 1 ? 0.12 * Math.sin(maintenant / 260) : 0));
     (ouvert.lueur.material as THREE.MeshBasicMaterial).opacity = 0.9 - 0.45 * doux;
   }
@@ -915,14 +944,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     durs = [...presents, ...solidesDe(lieu)];
     obstacles = decorDuLieu(lieu);
     // Les matières d'un modèle 3D lui sont propres : on les libère avec lui.
-    tetes.forEach((t) => t.corps?.traverse((o) => { const m = (o as THREE.Mesh).material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => x.dispose()); }));
+    [...tetes.map((t) => t.corps), ...[...modelesObjets.values()].map((m) => m.o)].forEach((c) => c?.traverse((o) => { const m = (o as THREE.Mesh).material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => x.dispose()); }));
     decor.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
     scene.remove(decor);
     decor = new THREE.Group();
     scene.add(decor);
     refermer();
     finirAction(false); dernierPnj = null; repliqueDe = null; replique.hidden = true;
-    volumes.clear();
+    volumes.clear(); modelesObjets.clear();
     tetes = [];
     mer = null;
     if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
@@ -1118,8 +1147,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (modeleJoueur) modeleJoueur.position.y = yModele + saut;
     // Le modèle du joueur balance bras et jambes en marchant.
     if (pantinJoueur && !tenu()) {
-      const M = R.personnage.marche, s = Math.sin(pasJoueur = perso.vitesse ? pasJoueur + perso.vitesse * dt * M.cadence : 0);
-      poserPantin(pantinJoueur, perso.vitesse ? { jambeGauche: s * M.jambes, jambeDroite: -s * M.jambes, brasGauche: -s * M.bras, brasDroit: s * M.bras } : {});
+      pasJoueur = perso.vitesse ? pasJoueur + perso.vitesse * dt * R.personnage.marche.cadence : 0;
+      poserPantin(pantinJoueur, balancement(pasJoueur, !!perso.vitesse));
     }
     // Le zoom suit ce que fait le joueur : rapproché devant une fenêtre, plus large loin de tout.
     zoom = rapprocherZoom(zoom, zoomVoulu(perso, presents, fige || (!!devant && ouvreFenetre(devant)), !!lieu.limite), dt);
@@ -1190,6 +1219,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         const ici = haut(t.x, t.z);
         if (t.groupe) t.groupe.position.set(t.x, SOL + ici + saut, t.z);
         if (t.corps && t.yCorps !== undefined) t.corps.position.set(t.x, t.yCorps + ici + saut, t.z);
+        // Un personnage qui a son modèle balance bras et jambes en se promenant, comme le joueur (sauf pendant une action de lutte).
+        if (t.pantin && actionJouee?.tete !== t && (e.marche || t.balance)) {
+          t.pas = e.marche ? (t.pas ?? 0) + pasDeTemps * R.modeles.pasPnj : 0;
+          poserPantin(t.pantin, balancement(t.pas, e.marche));
+          t.balance = e.marche;
+        }
       }
       // Dans une salle, chacun respire et se balance un peu (src/moteur/pnj.ts, souffle).
       if (lieu.limite && lieu.decor !== 'pont') {
@@ -1364,6 +1399,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const a = actionJouee, quand = a ? a.instant ?? (performance.now() - a.debut) / 1000 : 0, r = a?.releve;
       const temps = (e: EtapeReleve[]) => (r && e.length ? instantReleve(e, quand - r.debut, r.attaquant.depart, POSES_RELEVE).etape : null);
       return { cible: viseeAction, enCours: a?.action ?? null, phase: a ? phaseAction(a.action, quand) : null, jouees: actionsJouees, modeleJoueur: !!modeleJoueur, replique: repliqueDe ? replique.textContent : null,
+        modeles: { lus: modelesLus(), poses: [...tetes.filter((t) => t.corps && t.pantin).map((t) => t.id), ...modelesObjets.keys()], marche: tetes.filter((t) => t.balance).map((t) => t.id) },
         releve: { attaquant: r && !a?.libre ? temps(r.plan.attaquant) : null, defenseur: r ? temps(r.plan.defenseur) : null }, main: !tenu() && !fige, debout: { joueur: droit(corps, pantinJoueur) && Math.hypot(corps.position.x - perso.x, corps.position.z - perso.z) < 0.01, pnj: !dernierPnj || (droit(dernierPnj.corps, dernierPnj.pantin) && Math.hypot((dernierPnj.corps?.position.x ?? 0) - dernierPnj.x, (dernierPnj.corps?.position.z ?? 0) - dernierPnj.z) < 0.01) } };
     },
     dire(pnj: string, texte: string, ms: number) {

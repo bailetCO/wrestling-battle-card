@@ -1778,6 +1778,32 @@ export const REGLES = {
     personnage: { hauteur: 3.2,
       // Le modèle 3D du joueur balance bras et jambes en marchant : amplitudes en radians, `cadence` : radians par mètre parcouru.
       marche: { jambes: 0.5, bras: 0.4, cadence: 2.2 } },
+    // Les modèles 3D des créateurs (Corentin, 10/12/2026 ; règles : src/moteur/modeles-monde.ts ; fichiers :
+    // src/monde/modeles/<nom>.glb, six pièces rigides). `joueur` : le modèle du joueur. `personnages` : identifiant
+    // du personnage dans un lieu → son modèle ; un personnage absent de la liste garde sa silhouette provisoire.
+    // Les professeurs « incognito » de l'École et Jo au Marché de Noël portent leur modèle habituel en attendant
+    // leur tenue. `objets` : un objet du décor → son modèle et sa hauteur (mètres du monde) ; `ouverture` : l'angle
+    // de sa porte ouverte (radians). `pasPnj` : la cadence du balancement d'un personnage qui se promène (radians
+    // par seconde ; il marche lentement). `poidsMax` : le poids d'un fichier, en octets (un test le garde).
+    // `sansModele` : modèles livrés mais non rangés dans le jeu : leur tenue porte le logo d'une marque partenaire
+    // (Nemea, Yalouz) ; Micka n'a pas encore de personnage dans le monde.
+    modeles: {
+      joueur: 'cocoach',
+      personnages: {
+        'vestiaire-gardien': 'eric', 'ecole-eric': 'eric',
+        'forge-forgeron': 'tony', 'ecole-tony': 'tony',
+        facteur: 'resul', 'ecole-resul': 'resul',
+        'ecole-david': 'coachdavilutte',
+        'boutique-objets': 'jo', 'evenement-jo': 'jo',
+        quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
+        'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
+        'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
+      } as Record<string, string>,
+      objets: { 'casier-13': { modele: 'casier-13', hauteur: 2.6, ouverture: 1.9 } } as Record<string, { modele: string; hauteur: number; ouverture: number }>,
+      pasPnj: 7,
+      poidsMax: 150_000,
+      sansModele: ['marwan', 'johnny', 'yalouz', 'yanis', 'micka'],
+    },
     // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).
     // Près d'un personnage qui a un modèle 3D, un bouton lance l'action du joueur (aujourd'hui une seule : la double
     // jambe). L'animation est une suite de poses clés, jouées en pantin : aucune pièce ne plie, chaque pièce tourne
