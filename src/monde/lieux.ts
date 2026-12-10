@@ -27,11 +27,11 @@ const CHEMINS_COMPETITION: [number, number][][] = [
 
 // Les autres îles : un chemin part de l'arrivée et mène à chaque lieu et à chaque curiosité.
 const CHEMINS_SOCIALE: [number, number][][] = [
-  [[0, 22.9], [0, 12], [0, 1], [0, -7.4]], // du pont à la Scène des Créateurs
-  [[-7.9, 1], [7.9, 1]], // du Tapis des amis au Café
-  [[0, 20], [10, 19.9]], // la navette
-  [[-4, 1], [-8, -5.5], [-18, -7.7]], // l'arbre à palabres
-  [[4, 1], [7, 7], [13, 11], [17, 10.3]], // le point de vue
+  [[0, 35.2], [0, 18], [0, 1.5], [0, -12.9]], // du pont à la Scène des Créateurs
+  [[-13.9, 1.5], [13.9, 1.5]], // du Tapis des amis au Café
+  [[0, 30], [15, 30.7]], // la navette
+  [[-6, 1.5], [-12, -8.2], [-27, -12.2]], // l'arbre à palabres
+  [[6, 1.5], [10.5, 10.5], [19.5, 16.5], [25.5, 14.8]], // le point de vue
 ];
 const CHEMINS_SABLE: [number, number][][] = [
   [[-15, 5.7], [-15, 3.4], [-8, 5], [-1, 3.6], [2, 1.4]], // du pont au panneau, en passant au sud du Rocher
@@ -158,27 +158,27 @@ export const LIEUX: Record<string, Lieu> = {
   ] },
   // L'Île Sociale (Marie-Galante) : on arrive par le sud ; le Tapis des amis et le Café se font face au centre, la
   // Scène des Créateurs est sur le plateau du nord. Deux curiosités à trouver : l'arbre à palabres et le point de vue.
-  sociale: { id: 'sociale', nom: 'Île Sociale', limite: null, terrain: TERRAINS.sociale, chemins: courbes(CHEMINS_SOCIALE), depart: { x: 0, z: 20 }, objets: [
-    maison('sociale-pont', 'Pont du village', null, 0, 24.6, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sociale', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
+  sociale: { id: 'sociale', nom: 'Île Sociale', limite: null, terrain: TERRAINS.sociale, chemins: courbes(CHEMINS_SOCIALE), depart: { x: 0, z: 30 }, objets: [
+    maison('sociale-pont', 'Pont du village', null, 0, 36.9, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-sociale', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
-    maison('sociale-navette', 'Navette', null, 10, 21.6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    maison('sociale-navette', 'Navette', null, 15, 32.4, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
-    perso('papa-sociale', 'Papa de Coco', -0.5, 17.5, 'sud', 'Attends, je filme !'),
+    perso('papa-sociale', 'Papa de Coco', -0.8, 26.2, 'sud', 'Attends, je filme !'),
     // Toto (src/moteur/toto.ts) : ses trois cachettes ; la page n'en montre qu'une, la semaine où il est sur cette île.
-    perso('toto-sociale-0', 'Toto', -11.5, 12.5, 'sud', 'Chuuut !'),
-    perso('toto-sociale-1', 'Toto', -8.5, -13, 'sud', 'Chuuut !'),
-    perso('toto-sociale-2', 'Toto', 17, -4, 'sud', 'Chuuut !'),
-    perso('rival-sociale', 'Enzo Varga, le rival', -3.5, 17.5, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    perso('toto-sociale-0', 'Toto', -17.2, 18.8, 'sud', 'Chuuut !'),
+    perso('toto-sociale-1', 'Toto', -12.8, -19.5, 'sud', 'Chuuut !'),
+    perso('toto-sociale-2', 'Toto', 25.5, -6, 'sud', 'Chuuut !'),
+    perso('rival-sociale', 'Enzo Varga, le rival', -5.2, 26.2, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
-    { ...perso('coureur-sociale', 'Le Coureur', 22, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
-    maison('sociale-lettres', 'Boîte aux lettres', null, -6, 17, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
-    maison('sociale-amis', 'Tapis des amis', '#amis', -12, 1, 6, 5, 4, 'est', { verbe: 'Combattre un ami' }),
+    { ...perso('coureur-sociale', 'Le Coureur', 33, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
+    maison('sociale-lettres', 'Boîte aux lettres', null, -9, 25.5, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    maison('sociale-amis', 'Tapis des amis', '#amis', -18, 1.5, 6, 5, 4, 'est', { verbe: 'Combattre un ami' }),
     // Le mur des cartes des amis (Corentin, 10/12/2026) : leurs cartes Personnage, à regarder, à côté du Tapis.
-    maison('sociale-mur-amis', 'Mur des amis', null, -12, 7, 3.2, 0.5, 2.4, 'sud', { choix: [{ nom: 'Cartes de mes amis', action: 'presentoir', arg: 'cartes-amis' }] }),
-    maison('sociale-chat', 'Café des lutteurs', '#social', 12, 1, 6, 5, 4, 'ouest', { verbe: 'Discuter' }),
-    maison('sociale-createurs', 'Scène des Créateurs', '#challenges', 0, -11, 6, 5, 4.5, 'sud', { verbe: 'Défier un Créateur' }),
-    panneau('sociale-palabres-panneau', 'L’arbre à palabres', -18, -9, 'L’arbre à palabres. Après l’entraînement, les lutteurs s’y retrouvent pour refaire le match… et chacun l’a gagné, bien sûr.'),
-    panneau('sociale-vue-panneau', 'Point de vue', 17, 9, 'D’ici, on voit toute l’île : le Tapis des amis à l’ouest, le Café juste en bas, et la Scène des Créateurs là-haut, sur le plateau.'),
+    maison('sociale-mur-amis', 'Mur des amis', null, -18, 10.5, 3.2, 0.5, 2.4, 'sud', { choix: [{ nom: 'Cartes de mes amis', action: 'presentoir', arg: 'cartes-amis' }] }),
+    maison('sociale-chat', 'Café des lutteurs', '#social', 18, 1.5, 6, 5, 4, 'ouest', { verbe: 'Discuter' }),
+    maison('sociale-createurs', 'Scène des Créateurs', '#challenges', 0, -16.5, 6, 5, 4.5, 'sud', { verbe: 'Défier un Créateur' }),
+    panneau('sociale-palabres-panneau', 'L’arbre à palabres', -27, -13.5, 'L’arbre à palabres. Après l’entraînement, les lutteurs s’y retrouvent pour refaire le match… et chacun l’a gagné, bien sûr.'),
+    panneau('sociale-vue-panneau', 'Point de vue', 25.5, 13.5, 'D’ici, on voit toute l’île : le Tapis des amis à l’ouest, le Café juste en bas, et la Scène des Créateurs là-haut, sur le plateau.'),
   ] },
   // L'Île du Sable (Anguilla) : « Arrive bientôt ». Christophe, le guide de l'île, l'annonce. Une île longue et fine :
   // on arrive au milieu de la côte sud, le chantier de l'arène est à l'est, la pointe tout au bout.

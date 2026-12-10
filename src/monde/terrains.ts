@@ -44,11 +44,11 @@ const TRACES: Record<string, Terrain> = {
   // L'Île Sociale : la forme de Marie-Galante, la « grande galette », ronde et douce. Une falaise ferme la côte nord ;
   // la Scène des Créateurs est sur le plateau.
   sociale: {
-    contour: [[0, -27], [11, -25], [21, -17], [26, -6], [26, 6], [21, 17], [11, 24], [0, 26], [-11, 24], [-21, 17], [-26, 6], [-26, -6], [-21, -17], [-11, -25]],
+    contour: [[0, -40.5], [16.5, -37.5], [31.5, -25.5], [39, -9], [39, 9], [31.5, 25.5], [16.5, 36], [0, 39], [-16.5, 36], [-31.5, 25.5], [-39, 9], [-39, -9], [-31.5, -25.5], [-16.5, -37.5]],
     reliefs: [
-      { type: 'sommet', nom: 'Falaise du nord', x: 0, z: -23, rx: 13, rz: 3 },
-      { type: 'colline', nom: 'Le Plateau', x: 0, z: -11, rx: 16, rz: 7 },
-      { type: 'colline', nom: "Butte de l'est", x: 17, z: 9, rx: 5, rz: 4 },
+      { type: 'sommet', nom: 'Falaise du nord', x: 0, z: -34.5, rx: 19.5, rz: 4.5 },
+      { type: 'colline', nom: 'Le Plateau', x: 0, z: -16.5, rx: 24, rz: 10.5 },
+      { type: 'colline', nom: "Butte de l'est", x: 25.5, z: 13.5, rx: 7.5, rz: 6 },
     ],
   },
   // L'Île du Sable : la forme d'Anguilla, longue, fine et plate. Des dunes basses, un seul rocher à contourner.

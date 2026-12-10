@@ -1100,7 +1100,7 @@ export const REGLES = {
       { id: 'cache-sifflet', lieu: 'ile', x: -39, z: -18 }, { id: 'cache-medaille', lieu: 'ile', x: 51, z: 12 },
       { id: 'cache-photo', lieu: 'montagne', x: -34.5, z: 4.5 }, { id: 'cache-gourde', lieu: 'montagne', x: 31.5, z: 19.5 },
       { id: 'cache-ceinture', lieu: 'competition', x: 15, z: 28.5 }, { id: 'cache-micro', lieu: 'competition', x: 7.5, z: -16.5 },
-      { id: 'cache-lettre', lieu: 'sociale', x: -16, z: 17 }, { id: 'cache-bourse', lieu: 'sociale', x: 9, z: 13 },
+      { id: 'cache-lettre', lieu: 'sociale', x: -24, z: 25.5 }, { id: 'cache-bourse', lieu: 'sociale', x: 13.5, z: 19.5 },
       { id: 'cache-strap', lieu: 'sable', x: -12, z: -2 }, { id: 'cache-carnet', lieu: 'lutteurs', x: -10, z: 12 },
     ],
   },
@@ -1111,7 +1111,7 @@ export const REGLES = {
     nom: 'Ludo, le brocanteur', perso: 'brocanteur', niveau: 3,
     etals: [
       { lieu: 'ile', x: 18, z: -9 }, { lieu: 'montagne', x: -4.5, z: 18 }, { lieu: 'competition', x: -15, z: -15 },
-      { lieu: 'sociale', x: -5, z: -6 }, { lieu: 'sable', x: -1, z: -4 }, { lieu: 'lutteurs', x: -2, z: -4 },
+      { lieu: 'sociale', x: -7.5, z: -9 }, { lieu: 'sable', x: -1, z: -4 }, { lieu: 'lutteurs', x: -2, z: -4 },
     ],
     textes: {
       bonjour: 'Approche, Coach ! Moi, c’est Ludo, le frère de Coco. Lui, il perd ses affaires ; moi, je récupère celles des autres. Chaque semaine, je pose mon sac sur une île différente.',
@@ -1191,11 +1191,11 @@ export const REGLES = {
         demande: 'Sa corde à sauter ! Il saute à la corde tous les matins « pour le cardio », qu’il dit… et il la laisse traîner partout. Va voir du côté des salles d’entraînement, Coach.',
       },
       casque: {
-        nom: 'son casque', cachettes: [{ lieu: 'vestiaire', x: 2.6, z: 2.6 }, { lieu: 'ile', x: -19.5, z: 5.7 }, { lieu: 'sociale', x: -8, z: 5 }, { lieu: 'competition', x: 17.7, z: -28.5 }],
+        nom: 'son casque', cachettes: [{ lieu: 'vestiaire', x: 2.6, z: 2.6 }, { lieu: 'ile', x: -19.5, z: 5.7 }, { lieu: 'sociale', x: -12, z: 7.5 }, { lieu: 'competition', x: 17.7, z: -28.5 }],
         demande: 'Son casque de lutte ! Les oreilles, Coach, les oreilles ! Je lui dis toujours de le mettre. Il doit être près d’un vestiaire ou d’un tapis.',
       },
       ecouteurs: {
-        nom: 'ses écouteurs', cachettes: [{ lieu: 'sociale', x: 8, z: 5.2 }, { lieu: 'ile', x: -35.2, z: -0.8 }, { lieu: 'sable', x: -6, z: 3 }, { lieu: 'lutteur', x: 2, z: 2.8 }],
+        nom: 'ses écouteurs', cachettes: [{ lieu: 'sociale', x: 12, z: 7.8 }, { lieu: 'ile', x: -35.2, z: -0.8 }, { lieu: 'sable', x: -6, z: 3 }, { lieu: 'lutteur', x: 2, z: 2.8 }],
         demande: 'Ses écouteurs… Il écoute sa musique « de motivation » à fond, et après il ne m’entend plus l’appeler pour manger. Cherche là où l’on se pose : un café, le port, un coin tranquille.',
       },
       chaussures: {
@@ -1203,7 +1203,7 @@ export const REGLES = {
         demande: 'Ses chaussures de lutte ! Une seule paire, et il les sème à chaque entraînement. Regarde près des tapis : il les enlève toujours au bord.',
       },
       chapeau: {
-        nom: 'son chapeau de paille', cachettes: [{ lieu: 'ile', x: -8.2, z: 20.9 }, { lieu: 'sable', x: -8, z: 5.6 }, { lieu: 'sociale', x: -7, z: 20.5 }, { lieu: 'evenement', x: 5, z: 12.5 }],
+        nom: 'son chapeau de paille', cachettes: [{ lieu: 'ile', x: -8.2, z: 20.9 }, { lieu: 'sable', x: -8, z: 5.6 }, { lieu: 'sociale', x: -10.5, z: 30.8 }, { lieu: 'evenement', x: 5, z: 12.5 }],
         demande: 'Son chapeau de paille ! Il l’a acheté « pour l’image », et il le pose sur le sable dès qu’il voit la mer. Fais le tour des plages, Coach.',
       },
       maillot: {
@@ -1211,7 +1211,7 @@ export const REGLES = {
         demande: 'Son maillot de la salle… Il dit qu’il porte bonheur, alors il ne le lave jamais. Suis l’odeur, Coach : près d’un coin d’entraînement, d’un tapis de combat ou de la plage.',
       },
       lunettes: {
-        nom: 'ses lunettes connectées', cachettes: [{ lieu: 'sociale', x: 14, z: 6.6 }, { lieu: 'montagne', x: 6.6, z: 24.9 }, { lieu: 'corentin', x: -2.6, z: -2 }, { lieu: 'lutteurs', x: -19.5, z: -4.2 }],
+        nom: 'ses lunettes connectées', cachettes: [{ lieu: 'sociale', x: 21, z: 9.9 }, { lieu: 'montagne', x: 6.6, z: 24.9 }, { lieu: 'corentin', x: -2.6, z: -2 }, { lieu: 'lutteurs', x: -19.5, z: -4.2 }],
         demande: 'Ses lunettes connectées, celles qui filment ses séances ! Il les a sûrement posées là où la vue est belle, pour « faire un plan ». Ou chez lui, sous un coussin.',
       },
     },
@@ -1469,7 +1469,7 @@ export const REGLES = {
           // et passe entre le Village de la Saison et la côte.
           competition: [[-9.9, -57.4], [-5.2, -58.8], [0.2, -59.7], [5.1, -60.2], [9.4, -56.8], [13.4, -53.7], [14.2, -48.9], [15.5, -43.2], [18.5, -37.3], [20.7, -32.2], [21.3, -27], [20.4, -21.9], [20.9, -17.4], [21.5, -12.5], [21.9, -7.6], [23.4, -3.2], [24.9, 1.5], [26.7, 6.4], [27.3, 11.1], [26.4, 16.2], [25.7, 21.6], [24.5, 26.5], [21.9, 31.3], [19.5, 36.3], [17, 41.4], [14.1, 46.2], [11.2, 51.2], [6.9, 47.4], [2.8, 43.3], [-1.2, 39.5], [-5.7, 36.3], [-10.5, 33.9], [-11.9, 32.2], [-10.8, 26.7], [-10.4, 24.6], [-6.4, 22.6], [2.5, 14.7], [3.6, 10.5], [4.9, 4.8], [2.8, -1.4], [-3, -2], [-9, -2], [-14.1, -5.4], [-16.2, -11.2], [-15.6, -13.6], [-17.5, -18.1], [-19.4, -23.5], [-21, -28.8], [-21.1, -33.5], [-20.2, -39], [-19.4, -44.4], [-16.8, -48.6], [-14.1, -53.2]],
           // L'Île Sociale : le tour calculé ; au nord, il passe sur le plateau, derrière la falaise (elle ferme la côte).
-          sociale: [[14.1, -18.1], [16.1, -16.4], [18.1, -14.8], [19.2, -12.5], [20.3, -10.1], [21.3, -7.8], [22.4, -5.4], [22.5, -2.9], [22.5, -0.3], [22.5, 2.3], [22.5, 4.9], [21.6, 7.3], [20.5, 9.6], [19.4, 12.0], [18.4, 14.3], [16.4, 15.9], [14.3, 17.4], [12.2, 18.9], [10.1, 20.4], [7.6, 21.1], [5.1, 21.5], [2.5, 22.0], [0.0, 22.4], [-2.5, 22.0], [-5.1, 21.5], [-7.6, 21.1], [-10.1, 20.4], [-12.2, 18.9], [-14.3, 17.4], [-16.4, 15.9], [-18.4, 14.3], [-19.4, 12.0], [-20.5, 9.6], [-21.6, 7.3], [-22.5, 4.9], [-22.5, 2.3], [-22.5, -0.3], [-22.5, -2.9], [-22.4, -5.4], [-21.3, -7.8], [-20.3, -10.1], [-19.2, -12.5], [-18.1, -14.8], [-16.1, -16.4], [-14.1, -18.1], [-10, -18.8], [-5, -18.8], [0, -18.8], [5, -18.8], [10, -18.8]], } as Record<string, number[][]> } },
+          sociale: [[21.1, -27.2], [24.2, -24.6], [27.2, -22.2], [28.8, -18.8], [30.5, -15.1], [32, -11.7], [33.6, -8.1], [33.8, -4.3], [33.8, -0.4], [33.8, 3.4], [33.8, 7.4], [32.4, 10.9], [30.8, 14.4], [29.1, 18], [27.6, 21.5], [24.6, 23.9], [21.5, 26.1], [18.3, 28.3], [15.1, 30.6], [11.4, 31.7], [7.6, 32.2], [3.8, 33], [0, 33.6], [-3.8, 33], [-7.6, 32.2], [-11.4, 31.7], [-15.1, 30.6], [-18.3, 28.3], [-21.5, 26.1], [-24.6, 23.9], [-27.6, 21.5], [-29.1, 18], [-30.8, 14.4], [-32.4, 10.9], [-33.8, 7.4], [-33.8, 3.4], [-33.8, -0.4], [-33.8, -4.3], [-33.6, -8.1], [-32, -11.7], [-30.5, -15.1], [-28.8, -18.8], [-27.2, -22.2], [-24.2, -24.6], [-21.1, -27.2], [-15, -28.2], [-7.5, -28.2], [0, -28.2], [7.5, -28.2], [15, -28.2]], } as Record<string, number[][]> } },
     // Fenêtres d'interaction (hors dialogues) au thème de l'élément (Corentin, 09/12/2026 ; règle : themeFenetre,
     // src/moteur/monde.ts). Les objets prennent leur matière (panneau en bois, lettre par avion, ticket de bateau,
     // coffre, casier en métal) ; les bâtiments une enseigne à leur couleur. `icones` : l'icône du jeu
