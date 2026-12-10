@@ -586,5 +586,6 @@
   {"id": "monde-ameline-sport", "niveau": "ameline-sport", "fichier": "generations/monde-createurs/ameline-sport.png", "date": "2026-12-10T09:26"},
   {"id": "monde-axel-sport", "niveau": "axel-sport", "fichier": "generations/monde-createurs/axel-sport.png", "date": "2026-12-10T09:23"},
   {"id": "monde-manon-sport", "niveau": "manon-sport", "fichier": "generations/monde-createurs/manon-sport.png", "date": "2026-12-10T09:26"},
-  {"id": "monde-rifat-sport", "niveau": "rifat-sport", "fichier": "generations/monde-createurs/rifat-sport.png", "date": "2026-12-10T09:31"}
+  {"id": "monde-rifat-sport", "niveau": "rifat-sport", "fichier": "generations/monde-createurs/rifat-sport.png", "date": "2026-12-10T09:31"},
+  {"id": "monde-sofiane-sport", "niveau": "sofiane-sport", "fichier": "generations/monde-createurs/sofiane-sport.png", "date": "2026-12-10T09:31"}
 ]
