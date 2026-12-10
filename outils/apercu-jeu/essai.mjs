@@ -1472,35 +1472,63 @@ if (process.env.SAC) {
   await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1500);
   verifier(await p.$('.monde-sac'), 'Sac : pas de bouton « Sac »');
   await photo('sac-bouton');
+  // Cartes à niveaux (10/12/2026) : le sac montre l'ÉQUIPE DU MONDE (le Coach, ou Darius, puis les Lutteurs, chacun avec
+  // son niveau). La changer ne touche ni « Mon équipe » ni le Club.
   await p.tap('.monde-sac'); await pause(600);
-  const cases = await p.$$eval('[data-sac]', (l) => l.map((b) => b.dataset.sac));
+  const cases = await p.$$eval('[data-em-place]', (l) => l.map((b) => b.dataset.emPlace));
   verifier(cases[0] === 'coach' && cases.length >= 2, `Sac : contenu inattendu (${cases.join(' | ')})`);
+  const niveaux = await p.$$eval('.fenetre .em-niv', (l) => l.length);
+  const barres = await p.$$eval('.fenetre .em-barre', (l) => l.length);
+  verifier(niveaux >= cases.filter(Boolean).length && barres >= cases.filter(Boolean).length, `Sac : niveau ou barre d'expérience absents (${niveaux} niveaux, ${barres} barres pour ${cases.length} places)`);
   console.log('  sac :', cases.join(' | '), '· club :', club0.join(' | '));
   await controle('Sac, contenu'); await photo('sac-contenu');
-  const sortie = cases[1];
-  await p.tap(`[data-sac="${sortie}"]`); await pause(600);
-  const reserve = await p.$$eval('[data-reserve]', (l) => l.map((b) => b.dataset.reserve));
-  verifier(reserve.join() === club0.join(), `Sac : la réserve n'est pas l'effectif du Club (${reserve.join(' | ')})`);
+  const sortie = cases.find((x) => x && x !== 'coach');
+  verifier(sortie, 'Sac : aucun Lutteur dans l\'équipe du monde');
+  await p.tap(`[data-em-place="${sortie}"]`); await pause(600);
+  const reserve = await p.$$eval('[data-em-choix]', (l) => l.map((b) => b.dataset.emChoix));
+  verifier(club0.every((id) => reserve.includes(id)), `Sac : la réserve ne propose pas l'effectif du Club (${reserve.join(' | ')})`);
   await controle('Sac, effectif du Club'); await photo('sac-club');
-  await p.tap(`[data-reserve="${club0[0]}"]`); await pause(700);
+  const avantEchange = await lire();
+  await p.tap(`[data-em-choix="${club0[0]}"]`); await pause(700);
   const apres = await lire();
-  verifier(apres.equipe.lutteurs.includes(club0[0]) && !apres.equipe.lutteurs.includes(sortie), `Sac : l'équipe n'a pas changé (${apres.equipe.lutteurs.join(' | ')})`);
-  verifier(apres.club.includes(sortie) && !apres.club.includes(club0[0]), `Sac : la carte sortie n'est pas retournée au Club (${apres.club.join(' | ')})`);
-  verifier(/Échange fait/.test((await p.textContent('.note', { timeout: 1500 }).catch(() => '')) ?? ''), 'Sac : pas de message après l\'échange');
+  verifier(apres.equipeMonde.lutteurs.includes(club0[0]) && !apres.equipeMonde.lutteurs.includes(sortie), `Sac : l'équipe du monde n'a pas changé (${apres.equipeMonde.lutteurs.join(' | ')})`);
+  verifier(JSON.stringify(apres.equipe) === JSON.stringify(avantEchange.equipe) && JSON.stringify(apres.club) === JSON.stringify(avantEchange.club), 'Sac : « Mon équipe » ou le Club ont changé (ils ne doivent pas)');
+  verifier(/Équipe du monde changée/.test((await p.textContent('.note', { timeout: 1500 }).catch(() => '')) ?? ''), 'Sac : pas de message après l\'échange');
   await controle('Sac, après échange'); await photo('sac-apres');
+  // La place de Coach : sans carte Coach, Darius la tient ; la fenêtre du choix le dit.
+  await p.tap('[data-em-place="coach"]'); await pause(600);
+  verifier(await p.$('[data-fenetre-equipe-monde]'), 'Sac : le choix du coach ne s\'ouvre pas');
+  await controle('Sac, choix du coach'); await photo('sac-coach');
+  await p.tap('[data-em-retour]'); await pause(500);
   await p.tap('[data-sac-fermer]'); await pause(400);
-  verifier(!(await p.$('[data-sac]')), 'Sac : la fenêtre ne se ferme pas');
-  // Devant un fantôme : le coach, ou un membre de l'équipe.
+  verifier(!(await p.$('[data-em-place]')), 'Sac : la fenêtre ne se ferme pas');
+  // Devant un fantôme : Mon lutteur (ou le premier Lutteur), ou un membre de l'équipe du monde. Le Coach ne lutte pas.
   await allerScene('fantome-pedro');
   const fantome = lieux.find((l) => l.id === 'pont-competition').objets.find((x) => x.id.startsWith('fantome-'));
   await va(fantome.porte); await pause(700);
   const choix = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((b) => b.textContent));
-  verifier(choix.join(' | ') === 'Commencer avec mon coach | Faire intervenir mon équipe', `Sac : choix du fantôme inattendus (${choix.join(' | ')})`);
+  verifier(choix.join(' | ') === 'Commencer avec mon lutteur | Faire intervenir mon équipe', `Sac : choix du fantôme inattendus (${choix.join(' | ')})`);
   await controle('Sac, défi du fantôme'); await photo('sac-fantome');
   await p.tap('.monde-carte .mc-choix button[data-action="gardienEquipe"]'); await pause(700);
   const cartes = await p.$$eval('button[data-choix-lutteur]', (l) => l.map((b) => b.dataset.choixLutteur));
-  verifier(cartes.length === apres.equipe.lutteurs.length && cartes.includes(club0[0]), `Sac : le choix du lutteur ne montre pas l'équipe (${cartes.join(' | ')})`);
+  const monde = (await lire()).equipeMonde;
+  verifier(monde.lutteurs.every((id) => cartes.includes(id)) && cartes.includes(club0[0]) && !cartes.includes(monde.coach ?? 'coach'), `Sac : le choix du lutteur ne montre pas l'équipe du monde (${cartes.join(' | ')})`);
   await controle('Sac, choix du lutteur'); await photo('sac-choix-lutteur');
+  // Le rangement doux : expliqué une seule fois, en arrivant.
+  await allerScene('equipe-monde-rangement');
+  const rangement = (await p.textContent('.monde-carte p', { timeout: 3000 }).catch(() => '')) ?? '';
+  verifier(/Rien n’est retiré/.test(rangement) && /Coach|Darius/.test(rangement), `Rangement doux : la fenêtre ne s'affiche pas (${rangement.slice(0, 80)})`);
+  await controle('Rangement doux'); await photo('rangement-doux');
+  await p.tap('.monde-carte .mc-choix button[data-action="rangementVu"]'); await pause(600);
+  verifier((await lire()).equipeMonde?.vu === true, 'Rangement doux : pas noté comme lu');
+  await p.reload(); await attendreMonde(60000); await pause(1500);
+  verifier(!/Rien n’est retiré/.test((await p.textContent('.monde-carte p', { timeout: 1200 }).catch(() => '')) ?? ''), 'Rangement doux : la fenêtre revient une deuxième fois');
+  // Le sac avec un Coach et des niveaux variés (scène d'essai).
+  await allerScene('equipe-monde');
+  await p.tap('.monde-sac'); await pause(600);
+  verifier(/Sensei Tony/.test((await p.textContent('.em-coach-texte').catch(() => '')) ?? ''), 'Équipe du monde : le Coach de la scène n\'est pas affiché');
+  await controle('Équipe du monde, Coach'); await photo('equipe-monde-coach');
+  await p.tap('[data-sac-fermer]'); await pause(400);
   // Carte gagnée : le robot se donne des boosters (window.__booster, aperçu seulement) jusqu'à recevoir une carte
   // nouvelle. Une place libre dans l'équipe : « Ajouter à mon équipe ». Équipe complète, place au Club : « Mettre au Club ».
   const gagner = async (quoi, action, regler) => {

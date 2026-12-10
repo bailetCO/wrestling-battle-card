@@ -1,22 +1,20 @@
 // Choisir un lutteur de son équipe avant un combat du monde ouvert (Cocoach devant la Route des Nations, 08/12/2026).
-// Une fenêtre par-dessus le monde : les cartes de « Mon équipe », un appui lance le combat. Pas de bouton pour
+// Une fenêtre par-dessus le monde : Mon lutteur et les Lutteurs de l'équipe du monde, un appui lance le combat. Pas de bouton pour
 // refuser : le combat d'un gardien ne se refuse pas.
 import { trouverLutteur } from '../../moteur';
-import { aMonLutteur } from '../mon-lutteur';
-import { ID_PERSONNAGE } from '../personnage';
-import { coachDe, equipeDe } from '../mon-equipe';
+import { lutteursDuMonde } from '../equipe-monde';
+import { coachDe } from '../mon-equipe';
 import { miniMonde, pastilleSkin } from './mon-lutteur';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
 
 /**
- * Les lutteurs proposés : Mon lutteur d'abord (Corentin, 10/12/2026 : dans le monde, le joueur peut toujours faire
- * combattre son personnage, avec les chiffres de son niveau), puis ceux de l'équipe ; équipe vide, le coach du joueur.
+ * Les lutteurs proposés (cartes à niveaux, Corentin, 10/12/2026) : Mon lutteur en tête, puis les Lutteurs de l'équipe
+ * du monde ; le Coach ne lutte pas. Sans lutteur ni équipe du monde : le coach de « Mon équipe », comme avant.
  */
 export function lutteursAuChoix(): string[] {
-  const equipe = equipeDe(S.collection), coach = coachDe(S.collection);
-  const base = equipe.length ? equipe : coach ? [coach] : [];
-  return aMonLutteur(S.collection) && !base.includes(ID_PERSONNAGE) ? [ID_PERSONNAGE, ...base] : base;
+  const ids = lutteursDuMonde(S.collection), coach = coachDe(S.collection);
+  return ids.length ? ids : coach ? [coach] : [];
 }
 
 export function fenetreChoixLutteur(titre: string, texte: string, choisir: (id: string) => void): void {

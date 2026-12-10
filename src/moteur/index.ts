@@ -42,3 +42,4 @@ export * from './stands';
 export * from './edition-limitee';
 export * from './fusion-objets';
 export * from './mon-lutteur';
+export * from './cartes-niveaux';

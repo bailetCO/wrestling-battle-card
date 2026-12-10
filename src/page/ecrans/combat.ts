@@ -5,7 +5,7 @@ import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
 import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
 import { ID_PERSONNAGE, enregistrerFiche } from '../personnage';
-import { defMonLutteurMonde } from '../mon-lutteur';
+import { defCombattantMonde, lutteurParDefaut } from '../equipe-monde';
 import { galonCombat, noterCombatGalon } from './mon-lutteur';
 import { monUid, personnagesDuJour, piocheOrdi, tirer } from '../adversaires-ordi';
 import { appliquerPhoto } from '../photos-cartes';
@@ -1419,20 +1419,28 @@ export function lancerAvecCarte(def: DefLutteur, idOrdi: string, graine: number,
   humainImpose = def;
   lancer(def.id, idOrdi, graine, false, niveau);
 }
-// Mon lutteur dans un combat du monde (Corentin, 10/12/2026) : ses chiffres sont ceux de son NIVEAU, pas ceux de sa
-// rareté (src/page/mon-lutteur.ts). Une autre carte : rien ne change. `bonus` : le bonus d'équipe du coach, comme partout.
 // Combat du monde ouvert (10/12/2026) : chaque lanceur du monde (Malik, fantômes, avis de recherche, gardiens, Rival,
 // Toto, Coureur) lève ce drapeau juste avant `lancer`, qui le passe à la Partie puis le baisse. Tous les autres
 // combats restent sans : la règle « Prendre le dos » (REGLES.priseDeDos) n'existe que dans le monde.
 let combatMondePret = false;
+// Un combat du monde (Corentin, 10/12/2026) : Mon lutteur y a les chiffres de son NIVEAU (src/page/mon-lutteur.ts), un
+// Lutteur de l'équipe du monde ceux de son niveau de carte (cartes à niveaux, src/page/equipe-monde.ts). `bonus` : le
+// bonus d'équipe du monde et celui du coach. Une carte hors de l'équipe du monde : rien ne change (undefined).
 let galonPret = false; // le prochain combat lancé est un combat du monde avec Mon lutteur : sa carte montre « Le galon »
-const mondeAvec = (moi: string, objetPrete?: string, bonus = true): DefLutteur | undefined =>
-  (moi === ID_PERSONNAGE && (galonPret = true) ? avecBonusEquipe(defMonLutteurMonde(S.collection, objetPrete), bonus && moi === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0) : undefined);
+function mondeAvec(moi: string, objetPrete?: string, bonus = true): DefLutteur | undefined {
+  const def = defCombattantMonde(S.collection, moi, objetPrete, bonus);
+  if (def && moi === ID_PERSONNAGE) galonPret = true;
+  return def;
+}
+// Qui lutte dans un combat du monde : la carte choisie par le joueur, sinon Mon lutteur (le coach du monde ne lutte
+// pas), sinon le premier Lutteur de l'équipe du monde ; sans rien de tout cela, le coach de « Mon équipe », comme avant.
+const moiMonde = (lutteur?: string): string | null =>
+  (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? lutteurParDefaut(S.collection) ?? coachDe(S.collection);
 // Malik, l'adversaire d'entraînement du monde ouvert : le coach du joueur contre la carte de Malik, à la force du
 // prochain affrontement du jour (src/moteur/malik.ts). Sans effet quand la journée est finie.
 // `lutteur` : la carte de son équipe que le joueur fait intervenir à la place de son coach (Corentin, 08/12/2026).
 export function lancerMalik(lutteur?: string) {
-  const p = palierMalik(S.collection.malik, jourDe()), moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
+  const p = palierMalik(S.collection.malik, jourDe()), moi = moiMonde(lutteur);
   if (!p || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(REGLES.malik.carte), p.grade);
   humainImpose = mondeAvec(moi);
@@ -1444,7 +1452,7 @@ export function lancerMalik(lutteur?: string) {
 // Un fantôme de l'Île des Lutteurs (règles : src/moteur/ile-lutteurs.ts) : le coach du joueur (ou une carte de son
 // équipe) contre l'habillage du fantôme, à la force de la semaine. Sans effet si le fantôme refuse le combat aujourd'hui.
 export function lancerFantomeIle(i: number, lutteur?: string) {
-  const jour = jourDe(), f = fantomesDeLaSemaine(lundiDe(jour))[i], moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
+  const jour = jourDe(), f = fantomesDeLaSemaine(lundiDe(jour))[i], moi = moiMonde(lutteur);
   if (!f || !moi || refusIle(S.collection.ileLutteurs, jour, i)) return;
   const p = palierIle(S.collection.ileLutteurs, jour);
   ordiImpose = avecGrade(trouverLutteur(f.carte), p.grade);
@@ -1457,7 +1465,7 @@ export function lancerFantomeIle(i: number, lutteur?: string) {
 // Le lutteur de l'avis de recherche (monde ouvert ; règles : src/moteur/avis-recherche.ts) : le coach du joueur (ou une
 // carte de son équipe) contre sa carte. Sans effet s'il refuse le combat (déjà joué aujourd'hui, déjà battu).
 export function lancerAvis(lutteur?: string) {
-  const a = S.collection.avis, moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
+  const a = S.collection.avis, moi = moiMonde(lutteur);
   if (!a || !moi || refusAvisRecherche(a, jourDe())) return;
   const d = defiAvis(a);
   ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
@@ -1469,7 +1477,7 @@ export function lancerAvis(lutteur?: string) {
 // Un fantôme de pont (monde ouvert ; règles dans src/moteur/ponts.ts) : le coach du joueur contre la carte du fantôme.
 // `lutteur` : la carte choisie par le joueur dans son équipe, pour un gardien qui le demande (Cocoach).
 export function lancerGardien(perso: string, lutteur?: string) {
-  const g = gardienDe(perso), moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
+  const g = gardienDe(perso), moi = moiMonde(lutteur);
   if (!g || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(g.gardien.carte), g.gardien.grade);
   humainImpose = mondeAvec(moi);
@@ -1481,7 +1489,7 @@ export function lancerGardien(perso: string, lutteur?: string) {
 // Le Rival du monde ouvert (règles dans src/moteur/rival.ts) : le coach du joueur (ou une carte de son équipe) contre
 // la carte du palier du Rival, à son nom.
 export function lancerRivalMonde(lutteur?: string) {
-  const moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
+  const moi = moiMonde(lutteur);
   if (!moi || !rivalPresent(S.collection.rivalMonde)) return;
   const d = defiRival(S.collection.rivalMonde);
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.rivalMonde.nom };
@@ -1493,8 +1501,8 @@ export function lancerRivalMonde(lutteur?: string) {
 }
 // Toto (règles dans src/moteur/toto.ts) : le duel de la troisième rencontre, contre sa carte, à son nom.
 export function lancerToto() {
-  // Le joueur combat avec son coach, équipé pour ce combat de l'affaire de Coco qu'il a retrouvée.
-  const moi = coachDe(S.collection), e = S.collection.toto;
+  // Le joueur combat avec son lutteur, équipé pour ce combat de l'affaire de Coco qu'il a retrouvée.
+  const moi = moiMonde(), e = S.collection.toto;
   if (!moi || !e || !totoDefie(e)) return;
   const d = defiToto(e);
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.toto.nom };
@@ -1506,7 +1514,7 @@ export function lancerToto() {
 }
 // Le personnage d'événement qui court d'île en île (règles dans src/moteur/coureur.ts).
 export function lancerCoureur(lutteur?: string) {
-  const moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection), d = defiCoureur(S.collection.coureur);
+  const moi = moiMonde(lutteur), d = defiCoureur(S.collection.coureur);
   if (!moi || !d) return;
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.coureur.nom };
   humainImpose = mondeAvec(moi);

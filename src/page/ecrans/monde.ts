@@ -27,9 +27,10 @@ import { sauver, type Booster } from '../collection';
 import { gagnerObjet, nomObjet } from '../objets';
 import { aProposer, cartesConnues, rangementNouvelles, rangerNouvelles } from '../sac';
 import { recruter } from '../collection';
-import { ajouterEquipe, equipeDe } from '../mon-equipe';
+import { ajouterEquipe } from '../mon-equipe';
 import { joindreObjets, ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
+import { rangementAAnnoncer, rangementVu } from '../equipe-monde';
 import { annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
@@ -89,7 +90,9 @@ import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunk
 import { coureurPresent, coureursACacher, defiCoureur, estCoureur, ilesCoureur } from '../../moteur/coureur';
 import { defiRival, estRival, majRival, nouveautes, rivalACacher, rivalPresent, texteRival } from '../../moteur/rival';
 import { ouvrirTuto } from './tutos-courts';
-import { fenetreChoixLutteur } from './choix-lutteur';
+import { fenetreChoixLutteur, lutteursAuChoix } from './choix-lutteur';
+// Le joueur a-t-il le choix de son lutteur avant un combat du monde (Mon lutteur et l'équipe du monde) ?
+const aLEquipe = (): boolean => lutteursAuChoix().length > 1;
 import { nationsBattues } from '../histoire';
 import type { IdTuto } from '../tutos';
 import { fenetreFusionObjets } from './fusion-objets';
@@ -460,6 +463,18 @@ function proposerAuClub() {
     choix: [p.ou === 'equipe' ? { nom: 'Ajouter à mon équipe', action: 'equipeMettre', arg: p.id } : { nom: 'Mettre au Club', action: 'clubMettre', arg: p.id }, { nom: 'Plus tard', action: 'clubPlusTard', arg: p.id }], modale: true });
 }
 
+// Cartes à niveaux (Corentin, 10/12/2026) : l'équipe du monde est rangée en douceur, une seule fois, à partir de
+// « Mon équipe » (qui ne change pas). Darius l'explique dans une fenêtre, une seule fois.
+function annoncerRangement(): boolean {
+  if (petite || location.hash !== '#monde' || document.querySelector('.voile, .revelation')) return false;
+  const lignes = rangementAAnnoncer(S.collection);
+  if (!lignes) return false;
+  const T = REGLES.cartesNiveaux.textes;
+  ouvrirPetite({ nom: T.rangementTitre, visage: visageDe('club-darius'), texte: `${T.rangementDebut}\n${lignes.map((l) => `• ${l}`).join('\n')}\n${T.rangementFin}`,
+    choix: [{ nom: 'Voir mon équipe', action: 'rangementSac' }, { nom: 'Compris', action: 'rangementVu' }], modale: true });
+  return true;
+}
+
 // Mon lutteur (Corentin, 10/12/2026) : au retour dans le monde, une petite fenêtre dit l'expérience gagnée au dernier
 // combat ; un niveau gagné (combat, quête, île finie) est annoncé une fois, avec ses points à placer.
 function annoncerLutteur(): boolean {
@@ -559,6 +574,13 @@ function agir(c: Choix, titre: string) {
     }
     case 'clubPlusTard': if (c.arg) connues.add(c.arg); carteProposee = null; oterPetite(); enCours?.figer(false); return rafraichirMonde();
     // Mon lutteur : la fenêtre du gain ou du niveau est lue (un niveau annoncé ne revient pas) ; « Placer mes points » ouvre sa fenêtre.
+    // Le rangement doux de l'équipe du monde est lu : il ne revient pas ; « Voir mon équipe » ouvre le sac à dos.
+    case 'rangementVu': case 'rangementSac': {
+      rangementVu(S.collection); sauver(S.collection);
+      oterPetite(); enCours?.figer(false);
+      if (c.action === 'rangementSac') return fenetreSac();
+      return rafraichirMonde();
+    }
     case 'lutteurPoints': case 'lutteurPlusTard': {
       if (niveauNouveau(S.collection)) { annonceFaite(S.collection); sauver(S.collection); }
       oterPetite(); enCours?.figer(false);
@@ -1614,7 +1636,7 @@ function fenetreFantomeIle(i: number) {
     : estWeekend(jour) ? `Rattrapage du week-end, Coach ! Il te reste ${reste} combat${reste > 1 ? 's' : ''}. Me battre : ${I.pieces} pièces.`
     : `Bien vu, Coach : aujourd’hui, c’est moi qui combats ! Un seul combat par jour. Me battre : ${I.pieces} pièces.`;
   defiIle = i;
-  const choix: Choix[] = refus ? [] : [{ nom: equipeDe(S.collection).length ? 'Commencer avec mon coach' : 'Combattre', action: 'ileLutteurs' }, ...(equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'ileLutteursEquipe' as const }] : [])];
+  const choix: Choix[] = refus ? [] : [{ nom: aLEquipe() ? 'Commencer avec mon lutteur' : 'Combattre', action: 'ileLutteurs' }, ...(aLEquipe() ? [{ nom: 'Faire intervenir mon équipe', action: 'ileLutteursEquipe' as const }] : [])];
   return ouvrirPetite({ nom: f.pseudo, texte, choix, enjeu: refus ? undefined : { carte: f.carte, source: 'ileLutteurs' } });
 }
 function textePanneauIle(): string {
@@ -1671,9 +1693,9 @@ function fenetreCollection(b: Batiment): boolean {
     const a = c.avis, T = REGLES.avisRecherche.textes;
     if (!a || avisPresent(a) !== b.id) { oterPetite(); return true; }
     const refus = refusAvisRecherche(a, jour), nom = trouverLutteur(a.carte).nom;
-    const equipe: Choix[] = equipeDe(c).length ? [{ nom: 'Faire intervenir mon équipe', action: 'avisEquipe' }] : [];
+    const equipe: Choix[] = aLEquipe() ? [{ nom: 'Faire intervenir mon équipe', action: 'avisEquipe' }] : [];
     ouvrirPetite({ nom, humeur: 'defi', texte: refus ? T.dejaJoue : T.rencontre.replace('{nom}', nom), enjeu: refus ? undefined : { carte: a.carte, source: 'avis' },
-      choix: refus ? [] : [{ nom: equipe.length ? 'Commencer avec mon coach' : 'Combattre', action: 'avis' }, ...equipe] });
+      choix: refus ? [] : [{ nom: equipe.length ? 'Commencer avec mon lutteur' : 'Combattre', action: 'avis' }, ...equipe] });
     return true;
   }
   if (visite.indice) {
@@ -1692,9 +1714,9 @@ function fenetreDe(b: Batiment) {
   if (estCoureur(b.id)) {
     const d = defiCoureur(S.collection.coureur), e = S.collection.coureur;
     if (!d || !e || coureurPresent(e) !== b.id) return oterPetite();
-    const equipe: Choix[] = equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'coureurEquipe' }] : [];
+    const equipe: Choix[] = aLEquipe() ? [{ nom: 'Faire intervenir mon équipe', action: 'coureurEquipe' }] : [];
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${REGLES.coureur.textes.defi} (Île ${e.battus + 1} sur ${ilesCoureur(e).length}. À gagner : ${d.pieces} pièces.)`,
-      choix: [{ nom: equipe.length ? 'Commencer avec mon coach' : 'Combattre', action: 'coureur' }, ...equipe] });
+      choix: [{ nom: equipe.length ? 'Commencer avec mon lutteur' : 'Combattre', action: 'coureur' }, ...equipe] });
   }
   // Corentin, chez lui : l'accueil à la première visite, puis ses anecdotes, une par demande.
   if (b.id === REGLES.corentin.perso) {
@@ -1746,9 +1768,9 @@ function fenetreDe(b: Batiment) {
   if (estRival(b.id)) {
     if (rivalPresent(S.collection.rivalMonde) !== b.id) return oterPetite();
     const d = defiRival(S.collection.rivalMonde);
-    const equipe: Choix[] = equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'rivalMondeEquipe' }] : [];
+    const equipe: Choix[] = aLEquipe() ? [{ nom: 'Faire intervenir mon équipe', action: 'rivalMondeEquipe' }] : [];
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${texteRival(S.collection.rivalMonde)} (À gagner : ${d.pieces} pièces et un objet.)`,
-      choix: [{ nom: equipe.length ? 'Commencer avec mon coach' : 'Combattre', action: 'rivalMonde' }, ...equipe] });
+      choix: [{ nom: equipe.length ? 'Commencer avec mon lutteur' : 'Combattre', action: 'rivalMonde' }, ...equipe] });
   }
   // Un fantôme de pont : son dialogue, puis le combat, impossible à refuser (Corentin, 08/12/2026).
   if (b.gardien) {
@@ -1757,8 +1779,8 @@ function fenetreDe(b: Batiment) {
     defiGardien = b.id; // la fenêtre fige le joueur : la scène ne dit plus devant qui il est
     const gain = `${g.gardien.pieces} pièces${g.gardien.objetNiveau ? ' et un objet' : ''}${g.gardien.laissePasser ? ' si tu gagnes' : ''}`;
     // Par défaut : commencer avec son coach, ou faire intervenir un membre de l'équipe (Cocoach garde son choix d'équipe).
-    const equipe: Choix[] = !g.gardien.equipe && equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'gardienEquipe' }] : [];
-    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: [...choixDe(b).map((x) => (equipe.length ? { ...x, nom: 'Commencer avec mon coach' } : x)), ...equipe], modale: true, forcee: true, enjeu: { carte: g.gardien.carte, source: 'gardien' } });
+    const equipe: Choix[] = !g.gardien.equipe && aLEquipe() ? [{ nom: 'Faire intervenir mon équipe', action: 'gardienEquipe' }] : [];
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: [...choixDe(b).map((x) => (equipe.length ? { ...x, nom: 'Commencer avec mon lutteur' } : x)), ...equipe], modale: true, forcee: true, enjeu: { carte: g.gardien.carte, source: 'gardien' } });
   }
   // Cocoach, près de l'entrée de la Route des Nations : il félicite à chaque nouvelle nation battue.
   if (b.id === REGLES.routeNations.perso) {
@@ -1812,7 +1834,7 @@ function fenetreDe(b: Batiment) {
   if (b.id === REGLES.malik.perso) { // Malik annonce l'affrontement du jour : ce qu'il rapporte, et sa force
     const M = REGLES.malik, n = M.parJour - restantsMalik(S.collection.malik, jourDe()), p = palierMalik(S.collection.malik, jourDe());
     const force = p ? `${p.niveau === 'facile' ? 'tranquille' : p.niveau === 'normal' ? 'sérieux' : 'à fond'}${p.grade > 1 ? `, carte ${p.grade === 2 ? 'Légendaire' : 'Champion du Monde'}` : ''}` : '';
-    const texte = p ? `Moi, c’est Malik, ton adversaire d’entraînement. Chaque victoire : ${M.pieces} pièces, ${M.parJour} fois par jour, et je monte en puissance à chaque fois. Affrontement ${n + 1} sur ${M.parJour} : je suis ${force}. Tu joues avec ton coach.`
+    const texte = p ? `Moi, c’est Malik, ton adversaire d’entraînement. Chaque victoire : ${M.pieces} pièces, ${M.parJour} fois par jour, et je monte en puissance à chaque fois. Affrontement ${n + 1} sur ${M.parJour} : je suis ${force}. Tu joues avec ton lutteur.`
       : `Cinq sur cinq, bravo Coach ! Je suis rincé pour aujourd’hui. Reviens demain, on repart de zéro.`;
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte, choix: choix.map((c) => ({ ...c, nom: `${c.nom} · ${n + 1}/${M.parJour}` })) });
   }
@@ -1906,7 +1928,7 @@ function rafraichirMonde() {
   miniAFaire = new Set(alertes);
   // Une carte gagnée sur le tapis se montre d'abord ; « Continuer » relance ce rafraîchissement, et la carte est proposée.
   if (!petite && location.hash === '#monde' && !document.querySelector('.voile, .revelation')) montrerCarteGagnee();
-  if (!annoncerLutteur()) proposerAuClub();
+  if (!annoncerRangement() && !annoncerLutteur()) proposerAuClub();
   // Cocoach n'attend près de l'entrée de la Route qu'une fois le passage ouvert.
   // Île d'événement : le bateau du Port n'est là que pendant un événement (toujours dans l'aperçu d'essai) ; les
   // forains d'un stand fermé ne sont pas sur l'île.

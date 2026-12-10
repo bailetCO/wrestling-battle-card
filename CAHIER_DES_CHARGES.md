@@ -2284,24 +2284,28 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
 - **Dans le monde ouvert seulement**, la carte Personnage du joueur (« Mon lutteur ») n'a plus de rareté : c'est son
   **niveau** (1 à 30) qui fait sa force. **Hors du monde** (Carrière, combats classés, en ligne, tournois, Collection
   classique, serveur), rien ne change : sa rareté, ses fusions et ses buffs comptent comme avant (`REGLES.personnage`).
-- **Expérience** : victoire dans un combat du monde **+20**, défaite **+8** (seulement quand Mon lutteur lutte
-  lui-même ; un combat abandonné ne donne rien) ; quête du jour finie **+50** ; quête d'un personnage du monde
+- **Expérience** : victoire dans un combat du monde **+20**, défaite **+8** quand Mon lutteur lutte lui-même ;
+  **la moitié (+10 / +4) quand une autre carte de l'équipe du monde lutte et qu'il regarde du bord du tapis**
+  (cartes à niveaux, 10/12/2026 ; avant : rien) ; un combat abandonné ne donne rien ; quête du jour finie **+50** ; quête d'un personnage du monde
   (Maman de Coco, félicitations, quête mystère) **+50** ; île finie (son pont libéré : Montagne, Compétition, Sociale,
   Sable) **+200**, quel que soit le lutteur qui a battu le gardien. Niveau 2 : 100 d'expérience, puis 10 de plus à
   chaque niveau (niveau 30 : 6 960 en tout).
 - **Points** : **2 points par niveau gagné** (58 au niveau 30), à placer soi-même. **Force** : 1 point = +5, de 150
-  à 230. **Récupération** : 2 points = +1 %, de 45 % à 57 %. **Endurance** : 6 points = +1, de 54 à 59. Il faudrait
-  70 points pour tout monter : le joueur choisit son style. Une île finie ne donne pas de point (seulement de
+  à 230. **Récupération** : 2 points = +1 %, de 45 % à 58 %. **Endurance** : 4 points = +1, de 54 à 60 (3e réglage,
+  10/12/2026 ; avant : 57 %, 6 points = +1, 59). Il faudrait
+  66 points pour tout monter : le joueur choisit son style. Une île finie ne donne pas de point (seulement de
   l'expérience). **Points reprenables** (Corentin, 10/12/2026) : le bouton « Reprendre mes points » remet tous les
   points placés dans la réserve, gratuitement, quand on veut, après une confirmation ; le joueur les replace ensuite.
 - **En combat dans le monde** (gardiens, Malik, rival, Coureur, lutteurs de l'île, Toto), quand le joueur joue son
   lutteur : ses chiffres sont ceux de son niveau (ni fusion ni buff) ; ses actions, son deck et ses objets restent les
-  siens ; le bonus d'équipe du coach s'ajoute comme pour les autres cartes (sauf chez Toto, comme avant).
+  siens ; le bonus d'équipe du monde et le bonus du coach s'ajoutent (sauf chez Toto, comme avant ; voir « Cartes à
+  niveaux »).
 - **Équilibre mesuré** (`npx tsx scripts/simuler-mon-lutteur.ts`, même méthode que la puissance des cartes) : niveau 1
-  = 41 % de victoires (une commune faible : 39 % ; moyenne des communes : 46 %) ; niveau 30 = de 65 % à 70 % selon la
-  répartition, 66,5 % en répartition équilibrée (Épique 56 %, Légendaire 62 %) : **au niveau maximum, Mon lutteur est
-  au-dessus d'une Légendaire**, c'est la récompense d'avoir tout fait (Corentin, 10/12/2026 ; le premier réglage
-  s'arrêtait entre 55 % et 61 %). Les chiffres d'exemple de la maquette (150 / 36 % / 46, plafonds
+  = 41 % de victoires (une commune faible : 39 % ; moyenne des communes : 46 %) ; niveau 30 = de 69,4 % à 71,8 % selon
+  la répartition, 70,1 % en répartition équilibrée : **au niveau maximum, Mon lutteur est au-dessus d'une Légendaire à
+  son plafond** (niveau 25 : 66,2 % ; fusionnée en Champion du Monde, niveau 30 : 68,5 % ; mesure
+  `npx tsx scripts/simuler-cartes-niveaux.ts`), c'est la récompense d'avoir tout fait (Corentin, 10/12/2026 ; le
+  premier réglage s'arrêtait entre 55 % et 61 %, le deuxième entre 65 % et 70 %). Les chiffres d'exemple de la maquette (150 / 36 % / 46, plafonds
   240 / 60 % / 66) donnaient 11 % au niveau 1 et près de 80 % au niveau 30 : ils ont été remplacés.
 - **Carte « Le galon »** (dans le monde : sac à dos, choix du lutteur) : illustration sur toute la carte, cadre orange
   avec un galon de plus dans les coins tous les 10 niveaux, écusson « NIV. » à la place du médaillon de puissance,
@@ -2310,7 +2314,7 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   de l'écran de victoire montrent ce cadre et son niveau, à la place de « Commune » et du médaillon de puissance.
   Hors du monde, sa carte habituelle.
 - **Sac à dos, « la fiche en tête »** : le bloc Mon lutteur en haut (niveau, expérience, trois chiffres, pastille
-  « N points à placer »), puis Mon coach, Mon équipe avec le badge « Jouables en 3D », puis les objets. Le bloc ouvre
+  « N points à placer »), puis le Coach et l'équipe du monde avec leurs niveaux (voir « Cartes à niveaux »), puis les objets. Le bloc ouvre
   l'écran des points (un « + » par chiffre, « Remettre à zéro » avant de valider, « Valider », confirmation, et
   « Reprendre mes points » quand des points sont déjà placés) et la carte en grand. Sans carte Personnage : un bouton « Créer mon lutteur ».
 - **Annonces** : l'écran de fin d'un combat du monde dit l'expérience gagnée ; au retour dans le monde, une petite
@@ -2356,6 +2360,54 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   `chanceOrdi` facile 0, normal 1/3, fort 2/3). Règle :
   `src/moteur/combat.ts` (`occasionDos`, `prendreLeDos`, `ordiPrendLeDos`, `finParEcart`) ; l'option `monde` du combat est éteinte
   par défaut et posée par les lanceurs du monde (`src/page/ecrans/combat.ts`). Tests : `tests/prise-de-dos.test.ts`.
+
+### Cartes à niveaux et équipe du monde (Corentin, 10/12/2026)
+Les 12 choix de Corentin sur la maquette. **Tout ceci vaut dans le monde ouvert seulement** : combats classés, entre
+amis, tournois, championnat, guerre de clan, Carrière, puissance des cartes et serveur ne changent pas.
+- **Chaque carte a un niveau dans le monde.** La rareté du moment (fusion comprise) fixe le niveau le plus haut :
+  Commune **10**, Rare **15**, Épique **20**, Légendaire **25**, Champion du Monde **30**. Même courbe d'expérience que
+  Mon lutteur (100 pour le niveau 2, puis 10 de plus à chaque niveau ; 1 260 au niveau 10, 6 960 au niveau 30). Au
+  plafond, l'expérience en trop n'est pas gardée.
+- **Gain par niveau, automatique** : **+1 Force** par niveau, **+1 % de Récupération** tous les 10 niveaux,
+  **+1 Endurance** tous les 20 niveaux (rien à placer).
+- **Fusion dans le monde** : elle relève le plafond (la carte change de rareté) et débloque ses actions ; **son bonus
+  en % ne s'ajoute pas** aux chiffres dans le monde. Étoiles, fragments, doubles et boosters : inchangés. Les buffs
+  posés sur une carte comptent dans le monde comme ailleurs (non tranché par Corentin : comportement d'avant gardé).
+- **Équipe du monde** : **Mon lutteur** (une place à lui, en tête) + **1 Coach** + **5 Lutteurs**. Elle est **à part
+  de « Mon équipe »** (qui reste l'équipe des tournois, du championnat vérifié par le serveur et des combats en
+  ligne) : la changer ne touche ni « Mon équipe » ni le Club. Les places de Lutteurs s'ouvrent comme celles de
+  « Mon équipe » (mode histoire, Club). Les Lutteurs se choisissent dans l'effectif du Club et les cartes de
+  « Mon équipe » (toute la Collection tant que le Club est fermé).
+- **Coachs et Lutteurs** : sont Coachs seulement les cartes des six personnes qui portent la mention « Coach » :
+  **Coach David, Sensei Tony, Micka, Eric, Aldric, Pedro** (toutes leurs cartes : Créateur, Classique, Noël, Summer).
+  Toutes les autres cartes sont des Lutteurs. Une carte Coach ne se pose qu'à la place de Coach ; un Lutteur ne s'y
+  pose pas.
+- **Le Coach** reste au bord du tapis : il **ne lutte pas**, il compte pour le bonus d'équipe du monde, il prend sa
+  part d'expérience, et il donne **+1 % de Force à l'équipe tous les 10 niveaux** (3 % au plus). Ce bonus et le bonus
+  d'équipe du monde (calculé sur le Coach et les Lutteurs, mêmes paliers que partout) s'appliquent à celui qui lutte.
+- **Sans carte Coach : Darius tient la place**, offert par défaut (aucune carte n'est donnée). Il monte en niveau
+  comme un Coach (même expérience, même bonus de Force, jusqu'au niveau 30) ; il ne compte pas pour le bonus d'équipe.
+  Son image « tenue de coach WBC » n'existe pas encore : l'illustration actuelle de Darius est utilisée.
+- **Partage de l'expérience** à chaque combat du monde (gardiens, Malik, rival, Coureur, lutteurs de l'île, Toto) :
+  la carte qui lutte **100 %** (+20 victoire, +8 défaite) ; les autres Lutteurs de l'équipe du monde, le Coach, et
+  Mon lutteur s'il ne lutte pas : **50 %** (+10 / +4). Les cartes restées au Club : rien.
+- **Qui lutte** : devant un adversaire du monde, « Commencer avec mon lutteur » envoie Mon lutteur (sinon le premier
+  Lutteur de l'équipe du monde) ; « Faire intervenir mon équipe » propose Mon lutteur puis les Lutteurs, jamais le Coach.
+- **Une personne, plusieurs skins** : les cartes d'une même personne (Créateur, Classique, Noël, Summer, Grand
+  Champion, Marques) partagent **un seul niveau** ; chaque skin garde ses chiffres, ses actions et son plafond ; une
+  personne n'a **qu'une place** dans l'équipe du monde. Les cartes à plusieurs personnes (TEAM NEMEA, JO & PROZIS,
+  Cocoach WBC Game) comptent à part en attendant la décision.
+- **Rangement doux** : la première fois, l'équipe du monde est faite à partir de « Mon équipe » (carte Personnage à
+  la place de Mon lutteur, première carte Coach à la place de Coach, les autres en Lutteurs, une carte par personne).
+  Darius l'explique dans une fenêtre, **une seule fois** (« Voir mon équipe » / « Compris »). Rien n'est retiré.
+- **Écrans** : dans le sac à dos, le Coach (niveau, bonus de Force, prochain palier) et les Lutteurs, chacun avec une
+  pastille « niv. » et une barre d'expérience (bleue au plafond), un « Comment ça marche ? » dépliable ; à la fin d'un
+  combat du monde, le bloc « Expérience de l'équipe » (un nom, un rôle, un niveau, une barre et un gain par ligne).
+- **Sauvegarde** : champ facultatif `equipeMonde` (Coach, Lutteurs, expérience par personne, rangement, « vu »).
+  Valeurs vérifiées à la lecture ; ce que la version ne connaît pas dans ce champ est gardé.
+- Chiffres et textes : `REGLES.cartesNiveaux`. Règles : `src/moteur/cartes-niveaux.ts` ; lien avec la sauvegarde :
+  `src/page/equipe-monde.ts` ; écrans : `src/page/ecrans/equipe-monde.ts`, `sac.ts`, `fin.ts` ; mesure :
+  `scripts/simuler-cartes-niveaux.ts` ; tests : `tests/cartes-niveaux.test.ts`.
 
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)
 - **Marché de Noël WBC (groupe « maillot WBC », 15 décembre)** : on garde Johnny, Marwan et JO & PROZIS (toujours cachée

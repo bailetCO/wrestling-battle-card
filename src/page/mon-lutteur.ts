@@ -7,7 +7,7 @@
 // - `porteSkin` : un lutteur « porte un skin de combattant » quand un style est posé et affiché sur sa carte
 //   (style de série, comme Noël, ou style de carte de Champion du Monde). Rien de nouveau à obtenir.
 import {
-  EMPLACEMENT_DE, REGLES, avecDeck, avecObjets, gagnerExperience, ilesFinies, lireObjet, niveauAAnnoncer, noterAnnonce, placerPoints, pointsAPlacer, reprendrePoints,
+  EMPLACEMENT_DE, REGLES, ajouterExperience, avecDeck, avecObjets, gagnerExperience, ilesFinies, lireObjet, niveauAAnnoncer, noterAnnonce, placerPoints, pointsAPlacer, reprendrePoints,
   progression, statsMonLutteur, type DefLutteur, type EtatMonLutteur, type PointsLutteur, type SourceExperience,
 } from '../moteur';
 import { deckDe, defPossede, objetsDe, possede, styleDe, type Collection } from './collection';
@@ -39,23 +39,30 @@ export function gagnerXp(c: Collection, source: SourceExperience): number {
  * `luiMeme` : c'est lui qui a lutté. S'il a lutté, il gagne l'expérience d'une victoire ou d'une défaite ; un pont
  * libéré par ce combat compte comme une île finie, quel que soit le lutteur. Le gain est gardé pour être montré au
  * retour dans le monde (`prendreDernierGain`). Rend null s'il n'y a rien à dire.
+ * `auBord` (cartes à niveaux, 10/12/2026) : l'expérience qu'il reçoit quand une autre carte de l'équipe du monde a
+ * lutté et qu'il a regardé du bord du tapis (sa part vient de REGLES.cartesNiveaux.partage ; 0 : rien, l'ancienne règle).
  */
-export interface GainLutteur { gagne: boolean; combat: number; iles: number; avant: number; apres: number }
+export interface GainLutteur { gagne: boolean; combat: number; iles: number; avant: number; apres: number; auBord?: boolean }
 export const reperesLutteur = (c: Collection) => ({ niveau: ficheMonLutteur(c).niveau, iles: ilesDe(c) });
 let dernierGain: GainLutteur | null = null;
 export function prendreDernierGain(): GainLutteur | null { const g = dernierGain; dernierGain = null; return g; }
-export function finCombatMonde(c: Collection, avant: { niveau: number; iles: number }, gagne: boolean, luiMeme: boolean): GainLutteur | null {
+export function finCombatMonde(c: Collection, avant: { niveau: number; iles: number }, gagne: boolean, luiMeme: boolean, auBord = 0): GainLutteur | null {
   if (!aMonLutteur(c)) return null;
-  const combat = luiMeme ? gagnerXp(c, gagne ? 'victoire' : 'defaite') : 0;
+  let combat = luiMeme ? gagnerXp(c, gagne ? 'victoire' : 'defaite') : 0;
+  if (!luiMeme && auBord > 0) {
+    const r = ajouterExperience(c.monLutteur, auBord, ilesDe(c));
+    c.monLutteur = r.etat;
+    combat = r.gain;
+  }
   const iles = Math.max(0, ilesDe(c) - avant.iles) * REGLES.monLutteur.experience.ileFinie;
   const apres = ficheMonLutteur(c).niveau;
   if (!combat && !iles && apres === avant.niveau) return null;
-  return (dernierGain = { gagne, combat, iles, avant: avant.niveau, apres });
+  return (dernierGain = { gagne, combat, iles, avant: avant.niveau, apres, ...(!luiMeme && combat ? { auBord: true } : {}) });
 }
 /** La phrase du gain (écran de fin de combat, fenêtre du monde). */
 export function texteGain(g: GainLutteur | null): string {
   if (!g) return '';
-  const parts = [g.combat ? `+${g.combat} d’expérience (${g.gagne ? 'victoire' : 'défaite'})` : '', g.iles ? `+${g.iles} d’expérience (île finie)` : ''].filter(Boolean);
+  const parts = [g.combat ? `+${g.combat} d’expérience (${g.auBord ? 'au bord du tapis' : g.gagne ? 'victoire' : 'défaite'})` : '', g.iles ? `+${g.iles} d’expérience (île finie)` : ''].filter(Boolean);
   return `${parts.length ? `Ton lutteur : ${parts.join(', ')}.` : ''}${g.apres > g.avant ? ` Il passe niveau ${g.apres} !` : ''}`.trim();
 }
 

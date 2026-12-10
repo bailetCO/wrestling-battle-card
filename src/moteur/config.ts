@@ -1347,7 +1347,7 @@ export const REGLES = {
   // - `pas` : pour chaque chiffre, il faut `points` points placés pour gagner `gain`. Les trois chiffres ne pèsent pas
   //   pareil en combat (1 d'Endurance vaut à peu près 3 % de Récupération ou 50 de Force) : les pas sont réglés pour
   //   qu'un point vaille à peu près autant partout. `pointsParNiveau` : points reçus à chaque niveau gagné.
-  //   29 niveaux × 2 = 58 points ; il en faudrait 70 pour tout mettre au plafond. `pointsParIle` : points en plus par
+  //   29 niveaux × 2 = 58 points ; il en faudrait 66 pour tout mettre au plafond. `pointsParIle` : points en plus par
   //   île finie (0 : une île finie donne de l'expérience, pas de points).
   //   Chiffres de la maquette (150 / 36 % / 46, plafonds 240 / 60 % / 66, +3 / +1 % / +1 par point) abandonnés après
   //   simulation : 11 % de victoires au niveau 1 et 75 à 80 % au niveau 30 (tout en Endurance), bien au-dessus d'une
@@ -1355,6 +1355,10 @@ export const REGLES = {
   //   = +1) : 41 % au niveau 1, 55 à 61 % au niveau 30. Corentin (10/12/2026, 2e réglage) veut le niveau 30 AU-DESSUS
   //   d'une Légendaire (62 %) : avec les chiffres ci-dessous, 41 % au niveau 1, 65 à 70 % au niveau 30 selon la
   //   répartition (équilibrée : 66,5 %).
+  //   3e réglage (cartes à niveaux, 10/12/2026) : une Légendaire à son plafond (niveau 25) fait 66,2 %, et fusionnée
+  //   en Champion du Monde au niveau 30, 68,5 % : Mon lutteur (65 à 70 %) n'était plus devant. Plafonds 230 / 57 % / 59
+  //   -> 230 / 58 % / 60, Endurance 6 points = +1 -> 4 points = +1 : 69,4 à 71,8 % au niveau 30 (équilibrée 70,1 %),
+  //   toujours 41 % au niveau 1. Mesure : `npx tsx scripts/simuler-cartes-niveaux.ts`.
   // - `experience` : ce que rapporte chaque source. `courbe` : il faut `premier` d'expérience pour le niveau 2, puis
   //   `pas` de plus à chaque niveau (niveau 30 : 6 960 en tout).
   // - `iles` : une île est « finie » quand son pont est libre (tous ses gardiens battus).
@@ -1364,8 +1368,8 @@ export const REGLES = {
   monLutteur: {
     niveauMax: 30,
     depart: { force: 150, recuperation: 0.45, endurance: 54 },
-    plafonds: { force: 230, recuperation: 0.57, endurance: 59 },
-    pas: { force: { points: 1, gain: 5 }, recuperation: { points: 2, gain: 0.01 }, endurance: { points: 6, gain: 1 } },
+    plafonds: { force: 230, recuperation: 0.58, endurance: 60 },
+    pas: { force: { points: 1, gain: 5 }, recuperation: { points: 2, gain: 0.01 }, endurance: { points: 4, gain: 1 } },
     pointsParNiveau: 2,
     pointsParIle: 0,
     experience: { victoire: 20, defaite: 8, queteJour: 50, quetePersonnage: 50, ileFinie: 200 },
@@ -1386,6 +1390,39 @@ export const REGLES = {
       aide: 'Dans le monde, ton lutteur n’a pas de rareté : c’est son niveau qui fait sa force. Il gagne de l’expérience à chaque combat du monde qu’il lutte lui-même, à chaque quête et à chaque île finie. À chaque niveau, tu reçois des points à placer toi-même ; tu peux les reprendre et les replacer quand tu veux. Hors du monde (Carrière, combats classés), ta carte Personnage garde sa rareté.',
       skin: 'Le rond irisé : ce lutteur porte un skin de combattant (un style posé sur sa carte).',
       jouables: 'ton lutteur, ton coach et ton équipe monteront sur le tapis en 3D. Le rond irisé = il porte un skin.',
+    },
+  },
+  // Les cartes à niveaux du monde ouvert (Corentin, 10/12/2026 ; règles : src/moteur/cartes-niveaux.ts). Dans le monde
+  // seulement : chaque carte a un NIVEAU, sur la même courbe d'expérience que Mon lutteur (`monLutteur.courbe`).
+  // `plafonds` : le niveau le plus haut selon la rareté du moment (fusion comprise). `partage` : la part de l'expérience
+  // d'un combat du monde (`monLutteur.experience.victoire` / `defaite`) : `lutte` pour la carte (ou Mon lutteur) qui
+  // lutte, `equipe` pour les autres lutteurs de l'équipe et le coach, `monLutteurAuBord` pour Mon lutteur s'il ne lutte pas.
+  // `gains` : ce qu'un niveau apporte tout seul (+`forceParNiveau` de Force par niveau ; +`gain` de Récupération tous
+  // les `tousLes` niveaux ; +`gain` d'Endurance tous les `tousLes` niveaux). `coach` : +`bonus` % de Force pour l'équipe
+  // tous les `tousLes` niveaux du coach, `max` % au plus. `coachs` : les six personnes dont les cartes portent la mention
+  // « Coach » ; toutes les autres cartes sont des Lutteurs. `prefixes` : ce qui précède le nom de la personne dans
+  // l'identifiant d'une carte (une personne, plusieurs skins, un seul niveau) ; `personnesAPart` : cartes à plusieurs
+  // personnes, comptées à part en attendant la décision. `lutteurs` : les places de Lutteurs de l'équipe du monde.
+  // `darius` : sans carte Coach, Darius tient la place (`id` : la clé de son niveau ; `carte` : son illustration
+  // actuelle, en attendant l'image « tenue de coach WBC »).
+  cartesNiveaux: {
+    plafonds: { commune: 10, rare: 15, epique: 20, legendaire: 25, champion: 30 },
+    partage: { lutte: 1, equipe: 0.5, monLutteurAuBord: 0.5 },
+    gains: { forceParNiveau: 1, recuperation: { tousLes: 10, gain: 0.01 }, endurance: { tousLes: 20, gain: 1 } },
+    coach: { tousLes: 10, bonus: 1, max: 3 },
+    coachs: ['coachdavilutte', 'tony', 'micka', 'eric', 'aldric', 'pedro'],
+    prefixes: ['createur-', 'classique-', 'noel-', 'grand-champion-', 'marque-nemea-'],
+    personnesAPart: ['noel-cocoach-wbc', 'noel-jo-nemea', 'noel-jo-prozis'],
+    lutteurs: 5,
+    darius: { id: 'darius-coach', carte: 'darius', nom: 'Darius', plafond: 30 },
+    textes: {
+      titre: 'Mon équipe du monde',
+      aide: 'Dans le monde, chaque carte a un niveau. Elle gagne de l’expérience à chaque combat du monde : tout pour celle qui lutte, la moitié pour les autres lutteurs de l’équipe, pour le coach et pour ton lutteur s’il regarde. Les cartes restées au Club ne gagnent rien. Chaque niveau donne de la Force, puis de la Récupération et de l’Endurance. La rareté fixe le niveau le plus haut : fusionner une carte le relève. Hors du monde (combats classés, tournois, championnat), rien ne change.',
+      coach: 'Le coach reste au bord du tapis : il ne lutte pas, mais il compte pour le bonus d’équipe et donne de la Force à toute l’équipe quand il monte en niveau.',
+      darius: 'Tu n’as pas encore de carte Coach : Darius tient la place.',
+      rangementTitre: 'Ton équipe du monde est prête',
+      rangementDebut: 'Dans le monde, ton équipe a maintenant une place pour ton lutteur, une place de Coach et cinq places de Lutteurs. J’ai rangé tes cartes pour toi, une seule fois :',
+      rangementFin: 'Rien n’est retiré : ton équipe des tournois et des combats en ligne n’a pas bougé, et toutes tes cartes sont toujours à toi.',
     },
   },
   // Le commentateur du monde ouvert (Corentin, 09/12/2026 ; règles dans src/moteur/commentateur.ts). `persos` : ses

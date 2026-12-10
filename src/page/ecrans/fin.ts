@@ -56,9 +56,10 @@ import { icone } from './icones';
 import { ordreRevelation, progresDechirure, sachetDechire } from '../ouverture-booster';
 import { avantCombat, jaugesFin, type AvantCombat } from '../progres-fin';
 import { jourDe } from '../club';
-import { finCombatMonde, reperesLutteur, texteGain } from '../mon-lutteur';
+import { reperesLutteur, texteGain } from '../mon-lutteur';
+import { finCombatEquipeMonde, type GainEquipeMonde } from '../equipe-monde';
+import { blocGainsMonde } from './equipe-monde';
 import { galonCombat } from './mon-lutteur';
-import { ID_PERSONNAGE } from '../personnage';
 
 // ---------- Écran 3 : fin du combat ----------
 
@@ -367,6 +368,8 @@ function momentFin(): Moment | null {
 // Division en ligne (28/11/2026, 2e version) : la barre bouge après chaque combat en ligne.
 // Fanfare si la division monte ; la ligne sous le verdict montre le changement.
 let divisionFin: { gain: number; monte: string | null } | null = null;
+// Cartes à niveaux (10/12/2026) : l'expérience que le combat du monde qui vient de finir a donnée à l'équipe du monde.
+let gainsMonde: GainEquipeMonde | null = null;
 // `abandon` (01/12/2026) : abandonner coûte 3 points de plus qu'une défaite (−7 contre un joueur, −10
 // contre l'ordinateur quand personne n'est trouvé).
 // `moitieVictoire` (01/12/2026) : le jeu a joué à la place du joueur parti pendant le combat ; s'il gagne,
@@ -455,6 +458,7 @@ export function ecranFin() {
     if (!S.tuto && !S.essaiSolo) compterCombatPriseEnMain(S.collection); // gagné ou perdu (06/12/2026)
     if (gagne) histoire({ type: 'victoire', nation: o.def.nation, niveau: S.partie.niveau, auto: S.combatEnAuto, carriere: enArene && !S.tuto && !S.essaiSolo });
     const niveauAvant = niveauCompte(S.collection);
+    gainsMonde = null;
     const lutteurAvant = reperesLutteur(S.collection); // Mon lutteur (monde ouvert) : son niveau et ses îles avant le résultat
     S.pointsFin = null;
     divisionFin = null;
@@ -636,7 +640,10 @@ export function ecranFin() {
     // Mon lutteur (monde ouvert, 10/12/2026) : un combat du monde qu'il a lutté lui-même lui donne de l'expérience,
     // gagné ou perdu ; un pont libéré compte comme une île finie. La fenêtre du monde le redit au retour.
     if (S.malik || S.gardien || S.rivalMonde || S.coureur || S.toto || S.fantomeIle !== null) {
-      const g = texteGain(finCombatMonde(S.collection, lutteurAvant, gagne, idHumain === ID_PERSONNAGE));
+      // Cartes à niveaux (10/12/2026) : l'expérience est partagée dans l'équipe du monde (src/page/equipe-monde.ts).
+      // Mon lutteur : sa phrase, comme avant ; l'équipe : un bloc sous le résultat (`blocGainsMonde`).
+      gainsMonde = finCombatEquipeMonde(S.collection, lutteurAvant, gagne, idHumain);
+      const g = texteGain(gainsMonde.monLutteur);
       if (g) S.messageSolo += ` ${g}`;
     }
     queteCombat(e, e.rapide || S.defiCreateur || S.defiJour || S.malik || S.avis || S.gardien || S.rivalMonde || S.coureur || S.toto || S.fantomeIle !== null || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
@@ -672,6 +679,7 @@ export function ecranFin() {
       </section>
       ${S.tuto || S.essaiSolo ? '' : blocProgres()}
       ${booster}
+      ${blocGainsMonde(gainsMonde)}
       ${S.tuto || S.essaiSolo ? '' : blocObjectif()}
       <div class="fin-boutons">
         ${momentFin() ? boutonPartage('Partager ce moment') : ''}

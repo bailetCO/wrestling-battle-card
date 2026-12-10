@@ -4,7 +4,7 @@
 // - Une adresse par scène : « #scene=<id> » (le robot d'essai et la liste ci-dessous s'en servent).
 // - La liste : « #scenes », ou Menus → « Scènes d'essai ».
 // Ajouter une scène : une ligne dans SCENES (un lieu, l'élément devant lequel arriver, et le réglage de la partie).
-import { REGLES, aventureOuverte, commentateurVide, embarquer, experiencePourAtteindre, fantomeDuJour, gardiensDuPont, ileVide, lundiDe } from '../../src/moteur';
+import { REGLES, aventureOuverte, commentateurVide, embarquer, estCarteCoach, experiencePourAtteindre, personneDe, fantomeDuJour, gardiensDuPont, ileVide, lundiDe } from '../../src/moteur';
 import { ID_PERSONNAGE, actionsAuto, communesIllustrees, etatPersonnage } from '../../src/page/personnage';
 import { habillageClassique, serieDe } from '../../src/page/series';
 import { jourDe } from '../../src/page/club';
@@ -46,7 +46,27 @@ function monLutteur(c: Collection, niveau: number, xp: number, points: [number, 
   if (skin) c.stylesSerie = { ...c.stylesSerie, poses: { ...c.stylesSerie.poses, [skin]: 'noel' } };
 }
 
+// L'équipe du monde (cartes à niveaux, 10/12/2026) : Mon lutteur, un Coach (une carte Coach donnée à la partie
+// fictive, ou Darius) et des Lutteurs à des niveaux variés, dont un à son plafond.
+function equipeDuMonde(c: Collection, coach: boolean) {
+  monLutteur(c, 12, 140, [8, 6, 6], 12, true);
+  const CARTE_COACH = 'classique-tony';
+  if (coach) c.exemplaires[CARTE_COACH] = Math.max(1, c.exemplaires[CARTE_COACH] ?? 0);
+  const lutteurs = cartes(c).filter((id) => !estCarteCoach(id)).slice(0, placesEquipe(c));
+  const niveaux = [10, 7, 4, 2, 1];
+  c.equipeMonde = { coach: coach ? CARTE_COACH : null, lutteurs, vu: true,
+    xp: { ...Object.fromEntries(lutteurs.map((id, i) => [personneDe(id), experiencePourAtteindre(niveaux[i] ?? 1) + 35 * i])), [coach ? personneDe(CARTE_COACH) : REGLES.cartesNiveaux.darius.id]: experiencePourAtteindre(coach ? 12 : 10) + 60 } };
+}
+
 export const SCENES: Scene[] = [
+  { id: 'equipe-monde', nom: 'Équipe du monde · un Coach et des niveaux', detail: 'Ouvre le Sac : Sensei Tony au bord du tapis, les Lutteurs avec leur niveau et leur barre d’expérience.',
+    regler: (c) => equipeDuMonde(c, true) },
+  { id: 'equipe-monde-darius', nom: 'Équipe du monde · Darius tient la place', detail: 'Ouvre le Sac : sans carte Coach, Darius est le coach (niveau 10, +1 % de Force).',
+    regler: (c) => equipeDuMonde(c, false) },
+  { id: 'equipe-monde-rangement', nom: 'Équipe du monde · le rangement doux', detail: 'En arrivant : la fenêtre qui explique comment l’équipe a été rangée, une seule fois.',
+    regler: (c) => { monLutteur(c, 12, 140, [8, 6, 6], 12, true); delete c.equipeMonde; } },
+  { id: 'equipe-monde-gardien', nom: 'Équipe du monde · devant Tengiz', detail: 'Choisis un Lutteur de l’équipe : à la fin du combat, l’expérience de chacun s’affiche.', lieu: 'pont-montagne', objet: 'fantome-tengiz',
+    regler: (c) => { equipeDuMonde(c, true); fermer(c, 'pont-montagne'); } },
   { id: 'mon-lutteur', nom: 'Mon lutteur · niveau 12, 2 points à placer', detail: 'Ouvre le Sac : le bloc Mon lutteur, la pastille de skin, la fenêtre des points.',
     regler: (c) => monLutteur(c, 12, 140, [8, 6, 6], 12, false) },
   { id: 'mon-lutteur-niveau', nom: 'Mon lutteur · niveau 13 à annoncer', detail: 'En arrivant : la fenêtre « Niveau 13 ! » et ses 2 points à placer.',

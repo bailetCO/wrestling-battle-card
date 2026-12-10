@@ -1547,3 +1547,42 @@ non traitées existent leur trouver une logique de mouvement) ».
 - **Inventaire demandé par Corentin** (rapport seul, aucune carte modifiée) : les cartes et adversaires qui n'ont pas
   les quatre familles d'action (attaque, défense, contre, feinte), avec une proposition pour chacun. Remis au
   coordinateur ; rien n'est décidé.
+
+## Cartes à niveaux : les trois étapes sont codées (agent, 10/12/2026)
+
+Dans le monde ouvert seulement. Chiffres : `REGLES.cartesNiveaux` ; règles : `src/moteur/cartes-niveaux.ts` ; lien avec
+la sauvegarde : `src/page/equipe-monde.ts` ; écrans : `src/page/ecrans/equipe-monde.ts` (sac à dos, fin de combat).
+
+- **Étape 1, règles et tests** (26 tests, `tests/cartes-niveaux.test.ts`) : plafonds 10 / 15 / 20 / 25 / 30, courbe de
+  Mon lutteur, gains automatiques, fusion sans son bonus en %, Coachs (six personnes) et Lutteurs, équipe du monde à
+  part (`equipeMonde` dans la sauvegarde), partage 100 % / 50 %, Darius coach, rangement doux, une personne = un niveau.
+- **Étape 2, mesure** (`npx tsx scripts/simuler-cartes-niveaux.ts 160 60 8`) : Mon lutteur n'était plus devant.
+
+  | | Avant | Après |
+  |---|---|---|
+  | Chiffres de Mon lutteur (plafonds Force / Récup. / Endurance) | 230 / 57 % / 59 | 230 / 58 % / 60 |
+  | Prix de l'Endurance | 6 points = +1 | 4 points = +1 |
+  | Points pour tout monter (58 au niveau 30) | 70 | 66 |
+  | Mon lutteur niveau 30, la moins bonne répartition | 65,1 % | 69,4 % |
+  | Mon lutteur niveau 30, répartition équilibrée | 66,5 % | 70,1 % |
+  | Mon lutteur niveau 30, la meilleure répartition | 69,6 % | 71,8 % |
+  | Légendaire au plafond (niveau 25) | 66,2 % | 66,2 % |
+  | Légendaire fusionnée Champion du Monde (niveau 30) | 68,5 % | 68,5 % |
+
+  Niveaux 1, 5, 10, 15, 20, 25, 30 en répartition équilibrée : avant 41,0 / 43,7 / 49,5 / 53,2 / 55,1 / 63,0 / 66,5 % ;
+  après 41,0 / 43,7 / 50,1 / 53,1 / 61,6 / 66,4 / 70,1 %. Repères des cartes dans le monde (niveau 1 puis plafond) :
+  Communes 45,8 → 47,8 % ; Rares 50,4 → 51,9 % ; Épiques 56,1 → 62,0 % ; Légendaires 61,9 → 66,2 %. Le niveau 1 et le
+  prix de la Force et de la Récupération ne changent pas. Non mesuré : un Champion du Monde de naissance au niveau 30.
+- **Étape 3, écrans** : le sac à dos montre l'équipe du monde (Coach ou Darius, Lutteurs, niveaux, barres) ; la fin
+  d'un combat du monde montre « Expérience de l'équipe » ; Darius explique le rangement une seule fois.
+- **Choix prudents faits par l'agent, à confirmer** (QCM dans le rapport) : Mon lutteur au bord du tapis reçoit 50 %
+  (décision 2 ; avant : rien, `partage.monLutteurAuBord`) ; les buffs comptent dans le monde comme avant ; les places
+  de Lutteurs s'ouvrent comme celles de « Mon équipe » ; Darius coach ne compte pas pour le bonus d'équipe et a son
+  propre niveau (clé `darius-coach`), même si le joueur a aussi la carte Darius ; les cartes à plusieurs personnes
+  comptent à part ; l'avis de recherche ne donne toujours pas d'expérience (comme avant) ; le tapis « Mon équipe » du
+  monde règle toujours l'équipe des tournois, pas celle du monde.
+- **Image manquante** : Darius « tenue de coach WBC, short de sport, débardeur, carnet de notes » (l'illustration
+  actuelle de Darius est utilisée, en rond, dans le sac).
+- **Pas fait** : regrouper les skins d'une personne dans la Collection (choix du skin affiché, objets rendus) ; une
+  carte gagnée est toujours proposée à « Mon équipe », pas à l'équipe du monde ; niveau visible sur la fiche d'une carte.
+

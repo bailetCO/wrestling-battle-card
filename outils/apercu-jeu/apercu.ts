@@ -8,6 +8,7 @@ import './garde-reseau'; // ensuite : aucun autre site joignable
 import { demarrerPaquets } from './paquets';
 import { nouvelleCollection, ouvrirBooster, possede, type Collection } from '../../src/page/collection';
 import { equipeDe, placesEquipe } from '../../src/page/mon-equipe';
+import { equipeMonde } from '../../src/page/equipe-monde';
 import { creerHasard } from '../../src/moteur/hasard';
 import { TUILES, deblocagesOuverts } from '../../src/page/menu';
 import { CARTES_NOEL, REGLES } from '../../src/moteur';
@@ -84,6 +85,17 @@ if (!lire(CLE_EQUIPE)) {
     }
     ecrire(CLE, JSON.stringify(c));
     ecrire(CLE_EQUIPE, '1');
+  } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
+}
+// L'équipe du monde (cartes à niveaux, 10/12/2026) : la partie fictive est rangée d'avance, une seule fois, et la
+// fenêtre qui l'explique est déjà lue (elle se revoit avec la scène « equipe-monde-rangement »).
+const CLE_EQUIPE_MONDE = 'apercu-equipe-monde-v1';
+if (!lire(CLE_EQUIPE_MONDE)) {
+  try {
+    const c = JSON.parse(lire(CLE) ?? '') as Collection;
+    c.equipeMonde = { ...equipeMonde(c), vu: true };
+    ecrire(CLE, JSON.stringify(c));
+    ecrire(CLE_EQUIPE_MONDE, '1');
   } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
 }
 // La scène d'essai : la partie fictive est réglée, puis le monde s'ouvre à l'endroit voulu.
