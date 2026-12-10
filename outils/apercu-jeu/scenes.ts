@@ -84,6 +84,8 @@ export const SCENES: Scene[] = [
   { id: 'ecole', nom: 'École des lutteurs', detail: 'À l’intérieur : les quatre professeurs.', lieu: 'ecole' },
   { id: 'lutteur', nom: 'Maison du lutteur', detail: 'À l’intérieur : miroir, bureau, carnet, journal.', lieu: 'lutteur' },
   { id: 'malik', nom: 'Devant Malik (entraînement)', detail: 'Coach ou équipe avant le combat.', lieu: 'club', objet: 'club-malik' },
+  { id: 'malik-lutteur', nom: 'Devant Malik, avec Mon lutteur', detail: 'Le joueur a créé son lutteur : la double jambe sur Malik lance le combat tout de suite.', lieu: 'club', objet: 'club-malik',
+    regler: (c) => monLutteur(c, 3, 0, [2, 1, 1], 3, false) },
   { id: 'arbitre-lecons', nom: 'Devant l’arbitre de l’entraînement', detail: 'Les leçons du règlement.', lieu: 'club', objet: 'club-arbitre' },
   { id: 'arbitre-question', nom: 'Devant l’arbitre des tournois', detail: 'La question du jour (pas encore répondue).', lieu: 'competition', objet: 'competition-arbitre',
     regler: (c) => { ouvrir(c, 'pont-competition'); delete c.arbitre; } },

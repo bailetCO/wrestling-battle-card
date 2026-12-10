@@ -4,10 +4,12 @@
 // à quatre pattes → à genoux → un genou au sol et un pied d'appui → debout. Chaque position de fin dit où elle entre
 // dans la chaîne (à plat ventre : on reprend à « à plat ventre »), après ses temps à elle (celui qui est sur
 // l'adversaire : il s'appuie sur lui pour déplier ses jambes, redresse le haut du corps, debout). Une fois debout,
-// chacun revient à sa place en marchant (`retour`).
+// le personnage revient à sa place en marchant (`retour`) ; le joueur, lui, reste là où il s'est relevé
+// (`placeDebout` ; Corentin, 10/12/2026).
 //
 // L'ordre : l'attaquant se relève d'abord ; celui du dessous ne bouge pas tant que l'autre pèse sur lui. Le joueur
-// reprend la main dès que SON relevé est fini, sans attendre l'autre.
+// reprend la main dès que SON relevé est fini, sans attendre l'autre. Le personnage dit sa phrase PENDANT qu'il se
+// relève, au moment où il commence à rouler (`instantPhrase`).
 //
 // Les angles des poses sont côté affichage (src/monde/poses-releve.ts) : cette fiche ne connaît que leurs noms. Une
 // future scène de combat s'en sert ainsi : `etapesReleve(position)` pour un lutteur, ou `planReleve` pour deux, puis
@@ -84,6 +86,23 @@ export function planReleve(positions: { attaquant: string; defenseur: string }, 
   const attaquant = etapesReleve(positions.attaquant, { distance: distances.attaquant });
   const defenseur = etapesReleve(positions.defenseur, { distance: distances.defenseur, attente: finAppui(attaquant) });
   return { attaquant, defenseur, main: finReleve(attaquant), fin: Math.max(finReleve(attaquant), finReleve(defenseur)) };
+}
+
+/** L'instant du relevé où celui du dessous commence à se relever (il ne porte plus l'autre) : c'est là qu'il dit sa
+ *  phrase, pendant qu'il se relève, et non une fois debout (Corentin, 10/12/2026). */
+export const instantPhrase = (plan: PlanReleve): number => (plan.defenseur[1] ?? plan.defenseur[0])?.debut ?? 0;
+
+/**
+ * Où le joueur reste debout après son relevé : là où il s'est relevé (`leve`), il ne recule plus jusqu'à son point de
+ * départ. Seule exception : il ne reste pas sur la place du personnage, qui y revient. S'il est à moins de `ecart`
+ * mètres de cette place (`perso` ; null : le personnage n'est plus là), il fait juste le pas qu'il faut, vers son
+ * point de départ (`depart`), sans jamais le dépasser.
+ */
+export function placeDebout(leve: { x: number; z: number }, depart: { x: number; z: number }, perso: { x: number; z: number } | null, ecart: number): { x: number; z: number } {
+  if (!perso || Math.hypot(leve.x - perso.x, leve.z - perso.z) >= ecart) return { x: leve.x, z: leve.z };
+  const dx = depart.x - perso.x, dz = depart.z - perso.z, d = Math.hypot(dx, dz);
+  if (d <= ecart) return { x: depart.x, z: depart.z };
+  return { x: perso.x + (dx / d) * ecart, z: perso.z + (dz / d) * ecart };
 }
 
 /** La position de chacun à l'instant `t` d'une action (celle d'où il se relève si l'action s'arrête là) ; après la fin : sa dernière. */

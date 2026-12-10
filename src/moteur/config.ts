@@ -1899,10 +1899,13 @@ export const REGLES = {
     // `cadrage` : pendant l'action, la vue se décale du joueur vers le personnage (1 = jusqu'à lui), puis un peu
     // derrière lui (`derriere`, en tailles), là où il tombe.
     // `repliqueMs` : combien de temps la phrase d'un personnage reste affichée au-dessus de lui.
-    // La suite de l'action (Corentin, 10/12/2026 ; règles : src/moteur/suite-action.ts). Les deux se relèvent, puis :
-    //   - le personnage PROPOSE un combat et il est disponible : il dit une phrase à lui (`suite.phraseMs`), puis son
-    //     combat se lance par le même chemin que son dialogue (sa fenêtre, avec ses choix ; un seul choix : lancé
-    //     tout de suite, `suite.choixDirects`). Seulement si le joueur est resté à moins de `suite.portee` mètres.
+    // La suite de l'action (Corentin, 10/12/2026 ; règles : src/moteur/suite-action.ts). Le personnage dit sa phrase
+    // PENDANT qu'il se relève (au moment où il commence à rouler), puis, une fois debout :
+    //   - le personnage PROPOSE un combat et il est disponible : sa phrase reste au moins `suite.phraseMs` à l'écran,
+    //     puis son combat se lance par le même chemin que son dialogue (sa fenêtre, avec ses choix ; un seul choix :
+    //     lancé tout de suite, `suite.choixDirects`). `suite.avecMonLutteur` : les combats qui partent tout de suite
+    //     avec « Mon lutteur », sans la fenêtre de choix « mon lutteur / mon équipe » (Malik), si le joueur a créé
+    //     son lutteur ; sinon la fenêtre reste. Seulement si le joueur est resté à moins de `suite.portee` mètres.
     //   - sinon (pas de combat, ou combat pas disponible) : il FAIT SEMBLANT de vouloir lutter (`semblant`).
     // `combats.genres` : par sorte de combat, ses phrases d'avant combat et, par raison de refus, la phrase qui dit
     // pourquoi il ne combat pas ; `combats.phrases` : les phrases d'avant combat propres à un personnage ;
@@ -1918,7 +1921,7 @@ export const REGLES = {
       pieces: ['tete', 'brasGauche', 'brasDroit', 'jambeGauche', 'jambeDroite'],
       cadrage: { vers: 1, derriere: 0.25 },
       repliqueMs: 3500,
-      suite: { phraseMs: 1500, portee: 7, choixDirects: ['malik', 'gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis'] as string[] },
+      suite: { phraseMs: 1500, portee: 7, choixDirects: ['malik', 'gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis'] as string[], avecMonLutteur: ['malik'] as string[] },
       combats: {
         genres: {
           malik: { phrases: ['Ah, tu veux jouer à ça ? Sur le tapis, Coach !', 'Bien tenté ! Maintenant, à mon tour.'],
@@ -1992,8 +1995,13 @@ export const REGLES = {
     // `temps` : la durée de chaque temps, en secondes (le temps qu'il faut pour y arriver). `appuis` : les temps où
     // il pèse sur l'adversaire : celui du dessous ne bouge pas avant leur fin. `pivot` : le temps où celui qui était
     // sur le dos passe face au sol (il se relève donc dos à l'autre, puis se retourne en revenant).
-    // `retour` : une fois debout, chacun revient à sa place en marchant (`vitesse` en mètres par seconde, jamais moins
-    // de `min` seconde ; `jambes` : le balancement des jambes, `pas` : le nombre de pas).
+    // `retour` : une fois debout, le PERSONNAGE revient à sa place en marchant (`vitesse` en mètres par seconde, jamais
+    // moins de `min` seconde ; `jambes` : le balancement des jambes, `pas` : le nombre de pas). Le JOUEUR, lui, reste
+    // là où il s'est relevé (Corentin, 10/12/2026) : il ne fait que le pas qu'il faut pour ne pas rester debout sur
+    // la place du personnage, dans un mur ou dans un meuble (`placeDebout`, src/moteur/releve.ts).
+    // Temps raccourcis le 10/12/2026 (avant : 0,45 à 0,6 s par temps, retour à 2,2 m/s ; les grands gestes, rouler et
+    // se redresser à genoux, gardent 0,35 à 0,4 s pour ne pas devenir saccadés) : le joueur reprend la main
+    // 3,0 s après le bouton (avant 4,2 s), tout est fini à 4,6 s (avant 6,4 s).
     // `enchainements` : les actions suivies d'un enchaînement au sol : l'attaquant ne se relève pas, il garde son
     // animation de base (aucune aujourd'hui).
     // `gabarit` : les proportions d'un pantin, en tailles (hauteur de la hanche et de l'épaule, longueur de la jambe et
@@ -2012,10 +2020,10 @@ export const REGLES = {
         assis: { avant: ['assis'], rejoint: 'genou-pied' },
         'sur-adversaire': { avant: ['sur-adversaire', 'appui', 'redresse'], rejoint: 'debout', sansAdversaire: 'ventre' },
       } as Record<string, { avant: string[]; rejoint: string; sansAdversaire?: string }>,
-      temps: { dos: 0.4, cote: 0.45, ventre: 0.45, 'quatre-pattes': 0.5, genoux: 0.5, 'genou-pied': 0.5, debout: 0.5, assis: 0.4, 'sur-adversaire': 0.15, appui: 0.6, redresse: 0.45 } as Record<string, number>,
+      temps: { dos: 0.4, cote: 0.35, ventre: 0.35, 'quatre-pattes': 0.25, genoux: 0.4, 'genou-pied': 0.35, debout: 0.25, assis: 0.3, 'sur-adversaire': 0.1, appui: 0.4, redresse: 0.35 } as Record<string, number>,
       appuis: ['sur-adversaire', 'appui'] as string[],
       pivot: 'cote' as string,
-      retour: { id: 'retour', vitesse: 2.2, min: 0.4, jambes: 0.45, pas: 2 },
+      retour: { id: 'retour', vitesse: 4, min: 0.25, jambes: 0.45, pas: 2 },
       enchainements: [] as string[],
       gabarit: { hanche: 0.53, epaule: 0.78, jambe: 0.49, bras: 0.37, demiHanche: 0.05, demiEpaule: 0.13,
         epaisseur: { pied: 0.04, main: 0.03, hanche: 0.09, epaule: 0.09, tete: 0.07 } },
@@ -2198,12 +2206,13 @@ export const REGLES = {
     // Les endroits fermés (Corentin, 10/12/2026 ; règles : src/moteur/ferme.ts). Un petit hologramme de JARVIS apparaît
     // à côté de l'obstacle et dit POURQUOI c'est fermé et QUOI faire pour l'ouvrir. Sa bulle se referme d'un toucher,
     // ou seule après `dureeMs`. `pose` : son image (public/personnages/jarvis/pose-<pose>.webp).
-    // Mots remplacés : {gardien}, {ou} (la destination), {reste}, {pont}, {ponts}, {fait}, {total}.
+    // Mots remplacés : {gardien}, {ou} (la destination), {reste}, {pont}, {ponts}.
     fermes: { dureeMs: 10000, pose: 'presente' as const,
       textes: {
         pont: { pourquoi: 'Ce pont est gardé : {gardien} barre le passage. Au bout : {ou}.', quoi: 'Avance jusqu’à lui et gagne le combat pour passer ({reste}). Si tu perds, tu peux réessayer tout de suite.' },
         route: { pourquoi: '{gardien} t’attend au milieu de ce chemin : il veut te voir lutter une fois.', quoi: 'Avance jusqu’à lui et fais le combat : gagné ou perdu, il s’écartera et le chemin sera ouvert pour de bon.' },
-        bunker: { pourquoi: 'Ce rocher ne bouge pas : ce qu’il cache reste fermé tant que ton histoire n’est pas terminée.', quoi: 'Réussis toutes les quêtes du mode histoire (tu en es à {fait} sur {total}), puis reviens ici.' },
+        // Le rocher du bunker garde son mystère (Corentin, 10/12/2026) : JARVIS dit que « ça sonne creux », pas comment l'ouvrir.
+        bunker: { pourquoi: 'Un gros rocher, un cocotier planté dessus. Bizarre… on dirait que ça sonne creux.', quoi: 'Rien ne bouge. Pour l’instant.' },
         ile: { pourquoi: '{ou} n’est pas encore ouverte : son pont est gardé.', quoi: 'Va au {pont}, sur l’Île principale, et bats {gardien} ({reste} à battre). Ensuite, la navette t’y emmènera aussi.' },
         ileLutteurs: { pourquoi: '{ou} : la navette n’y va pas encore. Il faut d’abord avoir ouvert les quatre ponts.', quoi: 'Bats les gardiens des ponts encore fermés ({reste} : {ponts}).' },
         bateau: { pourquoi: 'Le bateau des événements n’est pas au port : aucun événement n’est en cours.', quoi: 'Reviens pendant un événement : le Calendrier du Port donne les dates.' },

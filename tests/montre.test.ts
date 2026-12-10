@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {
   CORRESPONDANTS, DECLENCHEURS_MONTRE, GUIDES_MONTRE, HORS_FAITS_MONTRE, MESSAGES_MONTRE, MOTS_MONTRE, OBJECTIFS_MONTRE, REGLES, SCENES_MONTRE,
   apercuMessage, conversationsMontre, dernierNonLu, faitsMontreVides, lireMessage, lireMontre, messagesDus, montreRecue, montreVide, nonLusMontre, objectifMontre,
-  recevoirMessage, remettreMontre, remplirTexte, sceneMessage, signalerMontre, versCible, type EtatMontre, type FaitsMontre,
+  rattraperAccueil, recevoirMessage, remettreMontre, remplirTexte, sceneMessage, signalerMontre, versCible, type EtatMontre, type FaitsMontre,
 } from '../src/moteur';
 import { LIEUX } from '../src/monde/lieux';
 import { SCENES } from '../src/page/dialogues';
@@ -47,12 +47,14 @@ test('Remise à un nouveau joueur : la première scène de l’histoire n’arri
   assert.ok(cles(e).includes('premiereVictoire'));
 });
 
-test('Remise à un joueur qui avait déjà avancé : accueil court, rien de passé n’est rejoué', () => {
+test('Remise à un joueur qui avait déjà avancé : la même scène d’arrivée que tout le monde, et rien de passé n’est rejoué', () => {
   const f = faits({ victoires: 40, pieces: 900, medailles: 60, cartes: 30, equipe: 2, fusion: true, ponts: 2, recompenses: 1, scenes: ['h12'],
     gardien: { perso: 'fantome-afrique', nom: 'Bakary', ile: 'l’Île Sociale' }, rival: { perso: 'rival-montagne', lieu: 'sur l’Île Montagne' } });
   const e = remettreMontre(undefined, f, true, ['h0', 'h1', 'h12']);
-  assert.deepEqual(cles(e), ['retrouvailles']);
-  assert.equal(sceneMessage(e.messages[0]).length <= 3, true, 'un accueil court');
+  assert.deepEqual(cles(e), ['accueil'], 'la scène d’arrivée, pas un accueil court');
+  assert.deepEqual(sceneMessage(e.messages[0]), sceneMessage(neuve().messages[0]), 'la même scène que pour un nouveau joueur');
+  assert.equal(e.messages[0].lu, false);
+  assert.equal(e.partis.retrouvailles, undefined, 'l’accueil court n’est plus envoyé');
   assert.deepEqual(messagesDus(e, f), [], 'aucune scène passée ne revient');
   // Sa scène en cours, s'il ne l'a pas encore vue, reste son but : elle arrive.
   const e2 = remettreMontre(undefined, f, true, ['h0', 'h1']);
@@ -65,6 +67,39 @@ test('Remise à un joueur qui avait déjà avancé : les messages du jour resten
   const f = faits({ victoires: 40, cadeau: true, malik: 3 });
   const e = remettreMontre(undefined, f, true);
   assert.deepEqual(messagesDus(e, f).map((a) => a.message.texte), ['colis', 'malik']);
+});
+
+test('Scène d’arrivée : celui qui avait reçu la montre avec l’ancien accueil court la voit une fois, à son retour', () => {
+  // Sa montre d'avant : l'accueil court, des messages, des déclencheurs, et des choses qu'une version plus récente y a mises.
+  const avant = { recue: '2026-12-09', messages: [{ cle: 'retrouvailles', texte: 'retrouvailles', version: 0, de: 'darius', jour: '2026-12-09', lu: true }, { cle: 'futur', texte: 'texte-inconnu', version: 3, de: 'inconnu', jour: '2026-12-09', lu: false, plus: 1 }],
+    partis: { retrouvailles: '2026-12-09', premiereVictoire: '2026-12-09', 'futur@x': '2026-12-09' }, champFutur: { a: 1 } } as unknown as EtatMontre;
+  const apres = rattraperAccueil(avant, J)!;
+  assert.deepEqual(cles(apres), ['retrouvailles', 'futur', 'accueil']);
+  const scene = apres.messages.at(-1)!;
+  assert.equal(scene.lu, false);
+  assert.equal(scene.cible, M.cibles.accueil);
+  assert.deepEqual(sceneMessage(scene), sceneMessage(neuve().messages[0]), 'la scène d’arrivée de tout le monde');
+  assert.equal(apres.partis.accueil, J);
+  // Rien n'est effacé : ni ses messages, ni ses déclencheurs, ni ce que cette version ne connaît pas.
+  assert.deepEqual(apres.messages.slice(0, 2), avant.messages);
+  assert.deepEqual({ ...apres.partis, accueil: undefined }, { ...avant.partis, accueil: undefined });
+  assert.deepEqual((apres as unknown as { champFutur: unknown }).champFutur, { a: 1 });
+  assert.equal(apres.recue, '2026-12-09', 'la montre n’est pas remise une deuxième fois');
+  assert.deepEqual(messagesDus(apres, faits({ victoires: 3 })).map((a) => a.message.cle).filter((c) => c === 'premiereVictoire'), [], 'rien de passé n’est rejoué');
+  // Une seule fois.
+  assert.equal(rattraperAccueil(apres, '2026-12-11'), null);
+});
+
+test('Scène d’arrivée : rien à rattraper sans montre, ni pour celui qui l’a déjà vue ; sa marque ne s’efface jamais', () => {
+  assert.equal(rattraperAccueil(undefined, J), null);
+  assert.equal(rattraperAccueil(montreVide(), J), null, 'pas encore de montre : c’est la remise qui joue la scène');
+  assert.equal(rattraperAccueil(neuve(), J), null);
+  assert.equal(rattraperAccueil(remettreMontre(undefined, faits({ victoires: 9 }), true), J), null);
+  // Beaucoup de déclencheurs partis ensuite : la marque de la scène reste (sinon elle serait rejouée).
+  let e = neuve();
+  for (let k = 0; k < M.partisMax + 20; k++) e = recevoirMessage(e, { message: { cle: `essai@${k}`, texte: 'ferme', version: 0, de: 'jarvis', jour: J }, parti: [`essai@${k}`, J] });
+  assert.equal(e.partis.accueil, J);
+  assert.equal(rattraperAccueil(e, J), null);
 });
 
 // ---------- La boîte de messages ----------

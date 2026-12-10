@@ -41,12 +41,16 @@ test('Endroits fermés : sur la Route des Nations, Cocoach laisse passer après 
   assert.equal(fermePont('pont-nations', { 'pont-nations': 1 }, 'Route des Nations'), null);
 });
 
-test('Endroits fermés : le rocher du bunker dit où en est l’histoire ; ouvert, il ne dit plus rien', () => {
+test('Endroits fermés : le rocher du bunker garde son mystère (« ça sonne creux », sans dire comment l’ouvrir) ; ouvert, il ne dit plus rien', () => {
   const B = REGLES.corentin.bunker, total = REGLES.histoire.nbEtapes;
   const f = fermeElement({ id: B.rocher }, 3)!;
   assert.equal(f.cas, 'bunker'); assert.equal(f.pres, B.rocher);
-  assert.ok(f.quoi.includes(`3 sur ${total}`), f.quoi);
-  propre(texteFerme(f));
+  const dit = texteFerme(f);
+  assert.equal(dit, 'Un gros rocher, un cocotier planté dessus. Bizarre… on dirait que ça sonne creux. Rien ne bouge. Pour l’instant.', 'le texte d’avant, mot pour mot');
+  // Le mystère (Corentin, 10/12/2026) : ni l'histoire, ni les quêtes, ni un compte, ni le mot « bunker ».
+  assert.ok(!/histoire|quête|bunker|\d/i.test(dit), dit);
+  assert.equal(texteFerme(fermeElement({ id: B.rocher }, 0)!), dit, 'le même texte, où qu’en soit le joueur');
+  propre(dit);
   assert.equal(fermeElement({ id: B.rocher }, total), null, 'histoire finie : le bunker est ouvert');
   assert.equal(fermeElement({ id: 'forge' }, 0), null, 'une maison ordinaire n’est pas fermée');
 });

@@ -1912,3 +1912,66 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 8. Avis de recherche : niveaux du monde et expérience, comme les autres combats du monde.
 9. Le tapis « Mon équipe » du monde ouvre l'équipe du monde.
 10. Rocher du bunker : on garde le mystère (« ça sonne creux »), JARVIS ne dit plus comment l'ouvrir.
+
+## Relevés plus courts, phrase pendant le relevé, départ direct chez Malik, scène d'arrivée pour tous, mystère du rocher (agent, 10/12/2026)
+
+Quatre des réponses de Corentin aux 60 questions (points 1, 6, 7 et 10 de la liste ci-dessus), codées ensemble.
+
+**1. Double jambe sur Malik : le combat part tout de suite avec « Mon lutteur »** (`departDirect`,
+`src/moteur/suite-action.ts` ; `REGLES.monde.action.suite.avecMonLutteur`).
+- Malik se relève en disant sa phrase ; dès qu'il est debout, le combat part, sans la fenêtre « mon lutteur / mon
+  équipe ». Mesuré par le robot : 0,2 s après qu'il est debout.
+- **Choix prudent, à confirmer** : si le joueur n'a **pas encore créé son lutteur**, la fenêtre de choix reste comme
+  avant (elle s'ouvre dès que Malik est debout). Et si Malik a autre chose à dire d'abord (un cadeau, une quête),
+  c'est cette fenêtre qui reste : rien n'est sauté.
+- Les autres personnages à combat (gardiens, Rival, Toto, Coureur, fantômes, avis de recherche) gardent leur fenêtre.
+
+**2. Relevés** (`REGLES.monde.releve`, `src/moteur/releve.ts`).
+
+| | Avant | Maintenant |
+|---|---|---|
+| Le joueur reprend la main | 4,2 s après le bouton | **3,0 s** (calcul ; le robot, sur une machine chargée, lit 3,3 à 3,6 s) |
+| Tout est fini | 6,4 s | **4,6 s** (calcul ; robot : 4,9 à 5,2 s) |
+| Le personnage dit sa phrase | une fois debout (6,4 s) | **pendant qu'il se relève**, à 2,15 s, quand il commence à rouler |
+| Temps du joueur : appui, haut du corps, debout | 0,6 / 0,45 / 0,5 s | 0,4 / 0,35 / 0,25 s |
+| Temps du personnage : côté, ventre, quatre pattes, genoux, genou et pied, debout | 0,45 / 0,45 / 0,5 / 0,5 / 0,5 / 0,5 s | 0,35 / 0,35 / 0,25 / 0,4 / 0,35 / 0,25 s |
+| Attente sous le joueur | 0,75 s | 0,5 s |
+| Retour à sa place en marchant | 2,2 m/s, 0,4 s au moins | 4 m/s, 0,25 s au moins |
+
+- **Pas saccadé** : les grands gestes (rouler sur le côté, passer à plat ventre, se redresser à genoux) gardent 0,35 à
+  0,4 s. Le test « le mouvement est continu, sans à-coup » (image par image, à 60 images par seconde) a fixé ces
+  planchers : plus court, il échoue. La double jambe elle-même (1,65 s) n'est pas touchée.
+- **Le joueur reste là où il s'est relevé** (`placeDebout`). Constat : la double jambe le fait se relever
+  **exactement sur la place du personnage**, et le personnage y revient. Il fait donc le pas qu'il faut pour ne pas
+  rester dessus : **0,9 m** (leurs deux rayons), vers son point de départ ; il ne retourne plus à son point de départ
+  (robot : parti à 1,55 m d'Eric, il reste à 0,90 m de sa place). Il ne reste jamais dans un mur ou un meuble. La vue
+  glisse vers lui sans à-coup. **Le personnage, lui, revient toujours à sa place** (son nom, sa fenêtre et sa zone de
+  promenade y sont attachés) : à confirmer.
+- **Pas codé, à préciser avec Corentin** : « sauf s'il a réussi à sortir l'adversaire durant son action, ce qui lui
+  rajoute un point et les lutteurs sont ramenés au centre » (quelle zone ? quel point, pour quoi ?).
+- La phrase est écrite au-dessus de là où le personnage se trouve pendant qu'il se relève ; pour une garde pour rire,
+  elle reste le temps de la garde.
+
+**3. Montre : tout le monde voit la scène d'arrivée, une fois** (`remettreMontre`, `rattraperAccueil`,
+`src/moteur/montre.ts`).
+- Un joueur qui avait déjà avancé voit la même scène que les autres (Darius remet la montre) ; ce qu'il a déjà fait
+  n'est pas rejoué ensuite (inchangé). L'accueil court n'est plus envoyé ; son texte reste pour les montres qui l'ont
+  dans leur historique.
+- **Celui qui avait déjà reçu la montre avec l'accueil court** voit la scène à son retour, une fois : elle s'ajoute à
+  sa boîte, rien n'est effacé (messages, déclencheurs, y compris ceux que cette version ne connaît pas). La marque
+  « scène vue » n'est jamais effacée par la borne des déclencheurs.
+- Limite : la scène dit « Ton premier but : gagner un combat, Malik t'attend » ; pour un joueur avancé, le but affiché
+  en haut reste le sien (par exemple « Colis du jour »). Question posée à Corentin.
+
+**4. Rocher du bunker caché : le mystère revient** (`REGLES.monde.fermes.textes.bunker`). JARVIS dit le texte
+d'avant, retrouvé dans l'historique (commit `719f6533`) : « Un gros rocher, un cocotier planté dessus. Bizarre… on
+dirait que ça sonne creux. Rien ne bouge. Pour l'instant. » Il ne parle plus du mode histoire ni du nombre de quêtes.
+Le dessin (bunker fermé sous son rocher) et son nom à l'écran (« Bunker fermé ») ne sont pas touchés : question posée.
+
+**Tests** : `tests/releve.test.ts` (19), `tests/suite-action.test.ts` (17), `tests/montre.test.ts` (33),
+`tests/ferme.test.ts` (6). **Robot** : `ACTION=1` (phrase vue pendant le relevé, place du joueur, fenêtre de Malik sans
+lutteur créé, départ direct avec Mon lutteur : nouvelle partie d'essai `malik-lutteur`) et `MONTRE=1` (joueur avancé,
+ancien accueil court).
+
+**Non vérifié** : le rendu en mouvement (le robot ne voit que des images fixes : la fluidité des relevés raccourcis est
+à regarder par Corentin sur son téléphone) ; un vrai iPhone ; la double jambe sur un personnage collé à un mur.

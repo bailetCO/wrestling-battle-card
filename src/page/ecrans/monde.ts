@@ -17,7 +17,7 @@
 import { CAMERAS, FORMES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
 import { REGLES, STANDS, victoiresMalik, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { actionChoisie, nomAction } from '../../moteur/action-monde';
-import { choixDirect, combatLance, suiteAction } from '../../moteur/suite-action';
+import { attentePhrase, choixDirect, combatLance, departDirect, dureeSemblant, suiteAction, type Suite } from '../../moteur/suite-action';
 import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { adminConnu } from '../admin';
@@ -32,7 +32,7 @@ import { ajouterEquipe } from '../mon-equipe';
 import { joindreObjets, ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { rangementAAnnoncer, rangementVu } from '../equipe-monde';
-import { annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
+import { aMonLutteur, annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
 import { arriveeAuLancement, hallAJour } from '../../moteur';
@@ -117,7 +117,7 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
+interface Lance { holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -1955,31 +1955,43 @@ function surAction(pnj: string | null) {
   b.setAttribute('aria-label', qui ? `${nom} sur ${qui}` : nom);
 }
 // Le joueur touche le bouton : l'action se joue (la scène fige les commandes), les deux se relèvent, puis la suite
-// (règles : src/moteur/suite-action.ts). Le personnage propose un combat et il est disponible : il dit sa phrase, puis
-// son combat se lance par le même chemin que son dialogue. Sinon il fait semblant de vouloir lutter.
+// (règles : src/moteur/suite-action.ts). Le personnage dit sa phrase PENDANT qu'il se relève (Corentin, 10/12/2026).
+// Une fois debout : il propose un combat et il est disponible : son combat se lance par le même chemin que son
+// dialogue. Sinon il fait semblant de vouloir lutter.
 function lancerAction() {
   const pnj = cibleAction, action = actionChoisie();
   if (!pnj || !enCours || combatAttendu || (petite && petiteModale)) return;
   if (devantMoi) ecartee = devantMoi.id; // sa fenêtre s'écarte : elle revient quand on s'éloigne puis revient
   oterPetite();
   jouer('pop');
-  const monde = enCours, lieu = idLieu;
-  void monde.jouerAction(action, pnj).then((ok) => {
-    if (!ok || enCours !== monde || idLieu !== lieu) return;
-    const fois = actionsSubies.get(pnj) ?? 0, c = S.collection, A = REGLES.monde.action;
+  const monde = enCours, lieu = idLieu, A = REGLES.monde.action;
+  let suite: Suite | null = null, dite = 0;
+  // Sa phrase, dite une seule fois : pendant qu'il se relève (la scène prévient), sinon à la fin.
+  const parler = (): Suite | null => {
+    if (suite || enCours !== monde || idLieu !== lieu) return suite;
+    const fois = actionsSubies.get(pnj) ?? 0, c = S.collection;
     actionsSubies.set(pnj, fois + 1);
-    const s = suiteAction(pnj, { jour: jourDe(), malik: c.malik, ponts: c.ponts, rivalMonde: c.rivalMonde, toto: c.toto, coureur: c.coureur, ileLutteurs: c.ileLutteurs, avis: c.avis }, fois);
-    if (s.suite === 'semblant') {
-      if (s.pose) monde.faireSemblant(pnj);
-      return monde.dire(pnj, s.phrase, A.repliqueMs);
-    }
-    monde.dire(pnj, s.phrase, A.suite.phraseMs);
-    combatAttendu = setTimeout(() => { combatAttendu = null; combatApresAction(monde, lieu, pnj); }, A.suite.phraseMs);
+    suite = suiteAction(pnj, { jour: jourDe(), malik: c.malik, ponts: c.ponts, rivalMonde: c.rivalMonde, toto: c.toto, coureur: c.coureur, ileLutteurs: c.ileLutteurs, avis: c.avis }, fois);
+    dite = Date.now();
+    monde.dire(pnj, suite.phrase, A.repliqueMs);
+    return suite;
+  };
+  void monde.jouerAction(action, pnj, undefined, parler).then((ok) => {
+    if (!ok || enCours !== monde || idLieu !== lieu) return;
+    const s = parler();
+    if (!s) return;
+    // Il fait semblant de vouloir lutter : sa phrase, commencée pendant le relevé, reste le temps de sa garde.
+    if (s.suite === 'semblant') { if (s.pose) { monde.faireSemblant(pnj); monde.dire(pnj, s.phrase, dureeSemblant() * 1000); } return; }
+    // Il est debout et sa phrase est dite : son combat part tout de suite (elle reste au moins `phraseMs` à l'écran).
+    combatAttendu = setTimeout(() => { combatAttendu = null; combatApresAction(monde, lieu, pnj); }, attentePhrase(Date.now() - dite));
   });
 }
 // Sa phrase est dite : la fenêtre du personnage s'ouvre, comme quand on lui parle (mêmes conditions, mêmes choix :
 // « Commencer avec mon lutteur » / « Faire intervenir mon équipe »). Un seul choix, et c'est le combat : il est lancé
-// tout de suite. Rien ne se lance si le joueur est parti (autre lieu, autre écran, trop loin) ou occupé ailleurs.
+// tout de suite. Malik (Corentin, 10/12/2026) : son combat part tout de suite avec « Mon lutteur », sans la fenêtre de
+// choix, si le joueur a créé son lutteur (sinon la fenêtre reste). S'il a autre chose à dire d'abord (un cadeau, une
+// quête), c'est cette fenêtre qui reste : rien n'est sauté.
+// Rien ne se lance si le joueur est parti (autre lieu, autre écran, trop loin) ou occupé ailleurs.
 function combatApresAction(monde: Lance, lieu: string, pnj: string) {
   const b = LIEUX[lieu]?.objets.find((o) => o.id === pnj);
   if (enCours !== monde || idLieu !== lieu || location.hash !== '#monde' || !b || (petite && petiteModale) || monde.etatAction().enCours) return;
@@ -1989,6 +2001,8 @@ function combatApresAction(monde: Lance, lieu: string, pnj: string) {
   fenetreDe(b);
   const boutons = [...(petite?.querySelectorAll<HTMLButtonElement>('.mc-choix button:not(.mc-passer):not(.mc-refuser)') ?? [])];
   if (choixDirect(boutons.map((x) => x.dataset.action))) return boutons[0].click();
+  const direct = departDirect(boutons.map((x) => x.dataset.action), aMonLutteur(S.collection));
+  if (direct) return boutons.find((x) => x.dataset.action === direct)?.click();
   // Sa fenêtre accompagne le joueur sans le bloquer : s'il s'en va sans choisir, elle se referme.
   const ouverte = petite, veille = setInterval(() => {
     if (petite !== ouverte || !ouverte || petiteModale || enCours !== monde) return clearInterval(veille);

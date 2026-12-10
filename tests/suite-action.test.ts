@@ -13,7 +13,7 @@ import { modelePrevu, modelesUtiles } from '../src/moteur/modeles-monde';
 import { combatDuChoix } from '../src/moteur/monde';
 import { persosRival } from '../src/moteur/rival';
 import { ETAPE_DUEL_TOTO } from '../src/moteur/toto';
-import { choixDirect, combatLance, dureeSemblant, genreCombat, instantSemblant, phraseCombat, phraseRefus, phrasesSemblant, reactionSemblant, refusCombat, suiteAction, type EtatSuite } from '../src/moteur/suite-action';
+import { attentePhrase, choixDirect, combatLance, departDirect, dureeSemblant, genreCombat, instantSemblant, phraseCombat, phraseRefus, phrasesSemblant, reactionSemblant, refusCombat, suiteAction, type EtatSuite } from '../src/moteur/suite-action';
 
 const A = REGLES.monde.action, C = A.combats, F = A.semblant, M = REGLES.malik;
 const JOUR = '2026-12-09', SAMEDI = '2026-12-12'; // un mercredi, un samedi
@@ -199,4 +199,30 @@ test('Semblant : la pose (six pièces rigides) : bras levés, une jambe devant ;
   for (const [nom, angle] of Object.entries(repos.pieces)) assert.equal(Math.abs(angle), 0, nom);
   for (const nom of Object.keys(garde.pieces)) assert.ok((A.pieces as readonly string[]).includes(nom), `pièce inconnue : ${nom}`);
   assert.ok(GARDE_SEMBLANT.bras + GARDE_SEMBLANT.poing < Math.PI / 2 + 0.2, 'les bras ne passent pas derrière la tête');
+});
+
+test('Suite : la double jambe sur Malik lance le combat tout de suite avec « Mon lutteur », sans la fenêtre de choix (Corentin, 10/12/2026)', () => {
+  const fenetre = LIEUX.club.objets.find((o) => o.id === M.perso)!.choix!.map((c) => c.action);
+  assert.deepEqual(fenetre, ['malik', 'malikEquipe'], 'sa fenêtre a les deux choix');
+  assert.equal(choixDirect(fenetre), null, 'deux choix : sans cette règle, la fenêtre resterait');
+  assert.equal(departDirect(fenetre, true), 'malik', 'le combat « avec mon lutteur » part tout de suite');
+  assert.deepEqual(A.suite.avecMonLutteur, ['malik'], 'Malik seulement');
+});
+
+test('Suite : sans lutteur créé, la fenêtre de choix de Malik reste ; et rien n’est sauté s’il a autre chose à dire', () => {
+  assert.equal(departDirect(['malik', 'malikEquipe'], false), null, 'pas encore de lutteur à lui : la fenêtre');
+  assert.equal(departDirect(['cadeauPerso'], true), null, 'un cadeau d’abord : sa fenêtre');
+  assert.equal(departDirect(['mystere', 'mysterePlusTard'], true), null, 'une quête d’abord : sa fenêtre');
+  assert.equal(departDirect([], true), null);
+  // Les autres combats gardent leur fenêtre de choix.
+  for (const a of ['gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis']) assert.equal(departDirect([a, `${a}Equipe`], true), null, a);
+});
+
+test('Suite : la phrase est dite pendant le relevé ; une fois debout, le combat part dès qu’elle a été vue assez longtemps', () => {
+  assert.equal(attentePhrase(0), A.suite.phraseMs);
+  assert.equal(attentePhrase(A.suite.phraseMs - 400), 400);
+  assert.equal(attentePhrase(A.suite.phraseMs), 0, 'dite depuis assez longtemps : tout de suite');
+  assert.equal(attentePhrase(60000), 0);
+  assert.equal(attentePhrase(-50), A.suite.phraseMs);
+  assert.ok(A.repliqueMs >= A.suite.phraseMs, 'la phrase reste à l’écran au moins ce temps-là');
 });

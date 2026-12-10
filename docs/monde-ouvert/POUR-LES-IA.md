@@ -54,15 +54,17 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 
 - **Monde 3D vivant** (10/12/2026) : caméra dans le dos du lutteur (un deuxième doigt la fait tourner, elle revient seule), monde
   dessiné en « petite planète », ciel vivant (soleil, lune, nuages, étoiles, mouettes : `src/monde/ciel.ts`), zone d'entrée qui se
-  remplit devant les portes, ponts qui disent où ils mènent, et JARVIS en hologramme devant les endroits fermés (`src/moteur/ferme.ts`).
+  remplit devant les portes, ponts qui disent où ils mènent, et JARVIS en hologramme devant les endroits fermés (`src/moteur/ferme.ts`) ;
+  devant le rocher du bunker caché, il garde le mystère (« ça sonne creux »), sans dire comment l'ouvrir.
 
 - **Créateurs en 3D** (10/12/2026) : Eric, Tony, Resul, David, Jo, Quentin, Malik, Christophe, Tengiz, Pedro, Cocoach, Marwan, Johnny, Yalouz et Yanis ont leur modèle 3D
   (six pièces rigides) là où ils apparaissent, et le Casier n° 13 le sien ; chaque modèle n'est lu que dans les lieux qui en ont besoin
   (`src/moteur/modeles-monde.ts`, `REGLES.monde.modeles`, état : [`modeles-3d-etat.md`](modeles-3d-etat.md)).
 - **Action de lutte dans le monde** (10/12/2026, premier essai) : le joueur a le modèle 3D de Cocoach ; près d'un personnage qui a son modèle (d'abord Eric, le gardien du
   Vestiaire), le bouton « Double jambe » joue l'action en pantin (1,65 s, elle finit au sol), puis les deux se relèvent par une chaîne de temps
-  (`src/moteur/releve.ts`, poses : `src/monde/poses-releve.ts`). Ensuite (`src/moteur/suite-action.ts`) : un personnage qui propose un combat (Malik) dit sa phrase
-  et ouvre sa fenêtre de combat ; les autres font semblant de vouloir lutter (une garde pour rire et une phrase à eux, puis « encore toi ? », puis ils se lassent).
+  (`src/moteur/releve.ts`, poses : `src/monde/poses-releve.ts`) : le joueur a la main à 3,0 s et reste là où il s'est relevé, tout est fini à 4,6 s, et le
+  personnage dit sa phrase pendant qu'il se relève. Ensuite (`src/moteur/suite-action.ts`) : Malik lance son combat tout de suite avec « Mon lutteur », sans
+  fenêtre de choix (la fenêtre reste si le joueur n'a pas créé son lutteur) ; les autres font semblant de vouloir lutter (une garde pour rire et une phrase à eux, puis « encore toi ? », puis ils se lassent).
 
 - **Prendre le dos** (10/12/2026) : dans les combats du monde seulement, une attaque aux jambes esquivée qui donne la Vision de jeu
   fait apparaître 1,5 s un bouton « Prendre le dos +2 » (l'ordinateur le prend aussi, selon son niveau) (`REGLES.priseDeDos`, `src/moteur/combat.ts`, `tests/prise-de-dos.test.ts`).
@@ -106,7 +108,7 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   commence avec une équipe prête de la série Classique (`REGLES.departBeta`).
 - **Montre connectée** (10/12/2026) : le guide du joueur. À sa première entrée dans le monde, Darius et Cocoach
   l'accueillent (scène en bulles, « Suite » / « Passer »), lui remettent une montre et son premier but (un combat
-  contre Malik). La montre est un rond sous la mini-carte (à la place du médaillon de Darius) : visage de celui qui
+  contre Malik). Tout le monde voit cette scène d'arrivée une fois, même un joueur qui avait déjà avancé. La montre est un rond sous la mini-carte (à la place du médaillon de Darius) : visage de celui qui
   écrit, pastille de non-lus, petite secousse à l'arrivée d'un message. Son écran : le but du moment et « Y aller »
   (une flèche mène au lieu, aucune fenêtre ne s'ouvre), les conversations par personnage (Darius, Cocoach, JARVIS,
   Malik, le Rival, Toto, les parents de Coco, Corentin, le facteur, les gardiens des ponts) et leur historique. Les

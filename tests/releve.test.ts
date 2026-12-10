@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { dureeAction, poseAction } from '../src/moteur/action-monde';
-import { chaineReleve, dureeRetour, enchaineAuSol, etapesReleve, finAppui, finReleve, instantReleve, mainRendue, planReleve, plusBas, positionsA, positionsDeFin, retourner } from '../src/moteur/releve';
+import { chaineReleve, dureeRetour, enchaineAuSol, etapesReleve, finAppui, finReleve, instantPhrase, instantReleve, mainRendue, placeDebout, planReleve, plusBas, positionsA, positionsDeFin, retourner } from '../src/moteur/releve';
 import { POSES_RELEVE } from '../src/monde/poses-releve';
 
 const V = REGLES.monde.releve, A = REGLES.monde.action, DJ = 'double-jambe';
@@ -66,9 +66,54 @@ test('Relevé : une fois debout, il revient à sa place en marchant ; s’il y e
   proche(dureeRetour(V.retour.vitesse * 2), 2);
   assert.equal(dureeRetour(0.1), V.retour.min, 'jamais moins que le minimum');
   assert.equal(etapesReleve('ventre').at(-1)!.id, 'debout');
-  const e = etapesReleve('ventre', { distance: 2.2 });
+  const e = etapesReleve('ventre', { distance: V.retour.vitesse });
   assert.deepEqual(e.slice(-2).map((x) => x.id), ['debout', 'retour']);
   proche(e.at(-1)!.fin - e.at(-1)!.debut, 1);
+});
+
+// Les mètres du monde, pour la double jambe : la taille d'un personnage, l'écart entre le joueur debout et la place du
+// personnage (leurs deux rayons), et le chemin du personnage pour revenir à sa place (son recul, puis l'avancée de sa pose).
+const T = REGLES.monde.personnage.hauteur, ECART = 0.45 + REGLES.monde.rayonPerso;
+const RECUL = (A.actions[DJ].poses.at(-1)!.recul + (POSES_RELEVE.dos.avance ?? 0)) * T;
+
+test('Relevé raccourci (Corentin, 10/12/2026) : le joueur reprend la main environ 3 s après le bouton, tout est fini vers 4,5 s', () => {
+  // Le joueur reste là où il s'est relevé : il ne fait que le pas qui l'écarte de la place du personnage.
+  const plan = planReleve({ attaquant: 'sur-adversaire', defenseur: 'dos' }, { attaquant: ECART, defenseur: RECUL });
+  const main = dureeAction(DJ) + plan.main, fin = dureeAction(DJ) + plan.fin;
+  assert.ok(main >= 2.8 && main <= 3.2, `le joueur reprend la main à ${main.toFixed(2)} s`);
+  assert.ok(fin >= 4.3 && fin <= 4.7, `tout est fini à ${fin.toFixed(2)} s`);
+  // Sans devenir saccadé : aucun temps de la chaîne ne dure moins d'un quart de seconde (le premier appui excepté).
+  for (const id of [...V.chaine.slice(1), 'appui', 'redresse', 'assis']) assert.ok(V.temps[id] >= 0.25, `${id} : ${V.temps[id]} s`);
+});
+
+test('Relevé : le personnage dit sa phrase pendant qu’il se relève (quand il commence à rouler), pas une fois debout', () => {
+  const plan = planReleve({ attaquant: 'sur-adversaire', defenseur: 'dos' }, { attaquant: ECART, defenseur: RECUL });
+  const quand = instantPhrase(plan);
+  proche(quand, finAppui(plan.attaquant)); // l'autre ne pèse plus sur lui : il commence à rouler, et il parle
+  proche(quand, plan.defenseur[1].debut);
+  assert.equal(plan.defenseur[1].id, 'cote');
+  assert.ok(quand < plan.defenseur.find((x) => x.id === 'debout')!.fin && quand < plan.fin, 'bien avant d’être debout');
+  assert.ok(plan.fin - quand >= 1.5, 'il a le temps de la dire en se relevant');
+  // Personne ne se relève (enchaînement au sol) : pas d'instant.
+  assert.equal(instantPhrase(planReleve({ attaquant: 'sur-adversaire', defenseur: 'dos' }, undefined, true)), 0);
+});
+
+test('Relevé : le joueur reste là où il s’est relevé, il ne recule plus jusqu’à son point de départ', () => {
+  const depart = { x: 0, z: 0 }, perso = { x: 3, z: 0 };
+  // Loin de la place du personnage : il ne bouge pas.
+  assert.deepEqual(placeDebout({ x: 1.5, z: 0.2 }, depart, perso, 0.9), { x: 1.5, z: 0.2 });
+  // Le personnage n'est plus là : il reste où il est, même sur sa place.
+  assert.deepEqual(placeDebout({ x: 3, z: 0 }, depart, null, 0.9), { x: 3, z: 0 });
+  // Relevé sur la place du personnage (le cas de la double jambe) : juste le pas qu'il faut, vers son point de départ.
+  const p = placeDebout({ x: 3, z: 0 }, depart, perso, 0.9);
+  proche(p.x, 2.1); proche(p.z, 0);
+  proche(Math.hypot(p.x - perso.x, p.z - perso.z), 0.9);
+  assert.ok(Math.hypot(p.x - depart.x, p.z - depart.z) > 2, 'il n’est pas revenu à son point de départ');
+  // De biais : toujours sur la ligne entre le personnage et son point de départ.
+  const q = placeDebout({ x: 2, z: 2 }, { x: 0, z: 0 }, { x: 2, z: 2 }, 1);
+  proche(Math.hypot(q.x - 2, q.z - 2), 1); proche(q.x, q.z);
+  // Parti de tout près : il ne dépasse jamais son point de départ.
+  assert.deepEqual(placeDebout({ x: 3, z: 0 }, { x: 2.5, z: 0 }, perso, 0.9), { x: 2.5, z: 0 });
 });
 
 test('Relevé : l’attaquant d’abord ; celui du dessous attend que l’autre ne pèse plus sur lui', () => {
@@ -87,7 +132,7 @@ test('Relevé : l’attaquant d’abord ; celui du dessous attend que l’autre 
   proche(seuls.defenseur[1].debut, seuls.defenseur[0].fin);
 });
 
-test('Relevé : le joueur reprend la main dès qu’il est relevé, sans attendre l’autre, et en moins de 5 secondes', () => {
+test('Relevé : le joueur reprend la main dès qu’il est relevé, sans attendre l’autre, et en moins de 4 secondes', () => {
   // De près comme du plus loin possible (la distance du bouton).
   for (const metres of [1, A.distance]) {
     const plan = planReleve({ attaquant: 'sur-adversaire', defenseur: 'dos' }, { attaquant: metres, defenseur: 1.5 });
@@ -95,8 +140,8 @@ test('Relevé : le joueur reprend la main dès qu’il est relevé, sans attendr
     proche(plan.fin, finReleve(plan.defenseur));
     assert.ok(plan.main < plan.fin);
     const total = dureeAction(DJ) + plan.main;
-    assert.ok(total <= 5, `le joueur attend ${total.toFixed(2)} s`);
-    assert.ok(dureeAction(DJ) + plan.fin <= 8, `tout dure ${(dureeAction(DJ) + plan.fin).toFixed(2)} s`);
+    assert.ok(total <= 4, `le joueur attend ${total.toFixed(2)} s`);
+    assert.ok(dureeAction(DJ) + plan.fin <= 5, `tout dure ${(dureeAction(DJ) + plan.fin).toFixed(2)} s`);
     assert.equal(mainRendue(DJ, total - 0.01, plan), false);
     assert.equal(mainRendue(DJ, total, plan), true);
     assert.equal(mainRendue(DJ, 0, plan), false);
