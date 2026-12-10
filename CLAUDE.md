@@ -62,3 +62,12 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
   du serveur ne marche dans la version de test qu'après la publication du soir. Le signaler à Corentin.
 - La sauvegarde ne doit jamais effacer ce qu'elle ne connaît pas (champs ajoutés par une version plus
   récente) : garder ce comportement (collection.ts, garderInconnus, et son test).
+
+## Journal de bord du studio (Corentin, 10/12/2026)
+- `docs/studio/JOURNAL-DE-BORD.md` : l'identité du studio (Studio Cocoach ; WBC Studio pour les illustrations), nos façons
+  de travailler, les compétences acquises, les erreurs et leurs réparations, les points fragiles, les voies d'amélioration
+  et les idées. À lire en arrivant dans une discussion, après ce fichier.
+- Y ajoute une entrée datée (on n'efface pas, on corrige en ajoutant) la discussion qui apprend quelque chose ou se
+  trompe, et celle qui termine une grosse étape importante. JARVIS relit.
+- À la fin de chaque gros lot : préparer pour Corentin une « séance iPhone » de 10 minutes (liste courte de points à
+  toucher du doigt sur un vrai téléphone).
