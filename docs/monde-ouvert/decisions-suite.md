@@ -267,3 +267,10 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   réponse tombe à 1 s.
 - **Sortie de zone en marchant ou poussé** : un pied hors du cercle = 1 point pour l'autre, retour au centre.
 - Conséquence : l'équilibrage du combat de cartes (10 tours) ne vaut plus pour le combat 3D ; simulation à refaire.
+- **Ce que voit celui qui répond** : selon le niveau de l'adversaire. Facile : le nom de la technique s'affiche ; normal : le
+  début du geste seulement ; fort et expert : un simple signal « il attaque ».
+- **Victoire** : comme en cartes, 2 périodes gagnées sur 3 ; 10 points d'écart arrêtent la période.
+- **Récupération d'endurance** : en continu, plus vite hors de portée de l'adversaire ; chiffres à régler par simulation.
+- **Recharge par zone, confirmée** : 0,5 s par point en zone verte, 0,75 s en orange, 1 s en rouge.
+- Pas encore tranché : que fait l'ordinateur sur le tapis (déplacement, moment où il attaque) ; contre qui joue un
+  adversaire « expert » ; rayon du cercle.
