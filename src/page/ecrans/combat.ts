@@ -5,6 +5,7 @@ import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
 import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
 import { ID_PERSONNAGE, enregistrerFiche } from '../personnage';
+import { defMonLutteurMonde } from '../mon-lutteur';
 import { monUid, personnagesDuJour, piocheOrdi, tirer } from '../adversaires-ordi';
 import { appliquerPhoto } from '../photos-cartes';
 import { NOM_MATCH, type CleMatch } from '../tournoi';
@@ -1368,6 +1369,10 @@ export function lancerAvecCarte(def: DefLutteur, idOrdi: string, graine: number,
   humainImpose = def;
   lancer(def.id, idOrdi, graine, false, niveau);
 }
+// Mon lutteur dans un combat du monde (Corentin, 10/12/2026) : ses chiffres sont ceux de son NIVEAU, pas ceux de sa
+// rareté (src/page/mon-lutteur.ts). Une autre carte : rien ne change. `bonus` : le bonus d'équipe du coach, comme partout.
+const mondeAvec = (moi: string, objetPrete?: string, bonus = true): DefLutteur | undefined =>
+  (moi === ID_PERSONNAGE ? avecBonusEquipe(defMonLutteurMonde(S.collection, objetPrete), bonus && moi === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0) : undefined);
 // Malik, l'adversaire d'entraînement du monde ouvert : le coach du joueur contre la carte de Malik, à la force du
 // prochain affrontement du jour (src/moteur/malik.ts). Sans effet quand la journée est finie.
 // `lutteur` : la carte de son équipe que le joueur fait intervenir à la place de son coach (Corentin, 08/12/2026).
@@ -1375,6 +1380,7 @@ export function lancerMalik(lutteur?: string) {
   const p = palierMalik(S.collection.malik, jourDe()), moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
   if (!p || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(REGLES.malik.carte), p.grade);
+  humainImpose = mondeAvec(moi);
   lancer(moi, REGLES.malik.carte, nouvelleGraine(), false, p.niveau);
   S.malik = true;
   S.bonusCeCombat = false; // le bonus du tutoriel reste pour la Carrière
@@ -1386,6 +1392,7 @@ export function lancerFantomeIle(i: number, lutteur?: string) {
   if (!f || !moi || refusIle(S.collection.ileLutteurs, jour, i)) return;
   const p = palierIle(S.collection.ileLutteurs, jour);
   ordiImpose = avecGrade(trouverLutteur(f.carte), p.grade);
+  humainImpose = mondeAvec(moi);
   lancer(moi, f.carte, nouvelleGraine(), false, p.niveau);
   S.fantomeIle = i;
   S.bonusCeCombat = false;
@@ -1407,6 +1414,7 @@ export function lancerGardien(perso: string, lutteur?: string) {
   const g = gardienDe(perso), moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
   if (!g || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(g.gardien.carte), g.gardien.grade);
+  humainImpose = mondeAvec(moi);
   lancer(moi, g.gardien.carte, nouvelleGraine(), false, g.gardien.niveau);
   S.gardien = perso;
   S.bonusCeCombat = false;
@@ -1418,6 +1426,7 @@ export function lancerRivalMonde(lutteur?: string) {
   if (!moi || !rivalPresent(S.collection.rivalMonde)) return;
   const d = defiRival(S.collection.rivalMonde);
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.rivalMonde.nom };
+  humainImpose = mondeAvec(moi);
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.rivalMonde = true;
   S.bonusCeCombat = false;
@@ -1429,7 +1438,7 @@ export function lancerToto() {
   if (!moi || !e || !totoDefie(e)) return;
   const d = defiToto(e);
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.toto.nom };
-  humainImpose = defJoueeAvec(S.collection, moi, d.objet);
+  humainImpose = mondeAvec(moi, d.objet, false) ?? defJoueeAvec(S.collection, moi, d.objet);
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.toto = true;
   S.bonusCeCombat = false;
@@ -1439,6 +1448,7 @@ export function lancerCoureur(lutteur?: string) {
   const moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection), d = defiCoureur(S.collection.coureur);
   if (!moi || !d) return;
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.coureur.nom };
+  humainImpose = mondeAvec(moi);
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.coureur = true;
   S.bonusCeCombat = false;

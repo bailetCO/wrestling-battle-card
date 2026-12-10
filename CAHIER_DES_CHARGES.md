@@ -2225,6 +2225,46 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   `src/page/carnet-monde.ts` (champs `carnet` et `avis`, lus avec tolérance). Écrans : `src/page/ecrans/collection-monde.ts`.
   Tests : `tests/carnet.test.ts`, `album.test.ts`, `avis-recherche.test.ts`, `club-vivant.test.ts`, `carnet-monde.test.ts`.
 
+### Mon lutteur dans le monde ouvert : niveau, expérience, points (Corentin, 10/12/2026)
+- **Dans le monde ouvert seulement**, la carte Personnage du joueur (« Mon lutteur ») n'a plus de rareté : c'est son
+  **niveau** (1 à 30) qui fait sa force. **Hors du monde** (Carrière, combats classés, en ligne, tournois, Collection
+  classique, serveur), rien ne change : sa rareté, ses fusions et ses buffs comptent comme avant (`REGLES.personnage`).
+- **Expérience** : victoire dans un combat du monde **+20**, défaite **+8** (seulement quand Mon lutteur lutte
+  lui-même ; un combat abandonné ne donne rien) ; quête du jour finie **+50** ; quête d'un personnage du monde
+  (Maman de Coco, félicitations, quête mystère) **+50** ; île finie (son pont libéré : Montagne, Compétition, Sociale,
+  Sable) **+200**, quel que soit le lutteur qui a battu le gardien. Niveau 2 : 100 d'expérience, puis 10 de plus à
+  chaque niveau (niveau 30 : 6 960 en tout).
+- **Points** : **2 points par niveau gagné** (58 au niveau 30), à placer soi-même. **Force** : 1 point = +5, de 150
+  à 230. **Récupération** : 3 points = +1 %, de 45 % à 55 %. **Endurance** : 10 points = +1, de 54 à 57. Il faudrait
+  76 points pour tout monter : le joueur choisit son style. Une île finie ne donne pas de point (seulement de
+  l'expérience). Les points validés restent placés pour de bon (une confirmation est demandée).
+- **En combat dans le monde** (gardiens, Malik, rival, Coureur, lutteurs de l'île, Toto), quand le joueur joue son
+  lutteur : ses chiffres sont ceux de son niveau (ni fusion ni buff) ; ses actions, son deck et ses objets restent les
+  siens ; le bonus d'équipe du coach s'ajoute comme pour les autres cartes (sauf chez Toto, comme avant).
+- **Équilibre mesuré** (`npx tsx scripts/simuler-mon-lutteur.ts`, même méthode que la puissance des cartes) : niveau 1
+  = 41 % de victoires (une commune faible : 39 % ; moyenne des communes : 46 %) ; niveau 30 = de 55 % à 61 % selon la
+  répartition (Épique 56 %, Légendaire 62 %). Les chiffres d'exemple de la maquette (150 / 36 % / 46, plafonds
+  240 / 60 % / 66) donnaient 11 % au niveau 1 et près de 80 % au niveau 30 : ils ont été remplacés.
+- **Carte « Le galon »** (dans le monde : sac à dos, choix du lutteur) : illustration sur toute la carte, cadre orange
+  avec un galon de plus dans les coins tous les 10 niveaux, écusson « NIV. » à la place du médaillon de puissance,
+  barre d'expérience, pas de rareté. Cadre, écusson et barre sont dessinés en code en attendant les illustrations.
+- **Sac à dos, « la fiche en tête »** : le bloc Mon lutteur en haut (niveau, expérience, trois chiffres, pastille
+  « N points à placer »), puis Mon coach, Mon équipe avec le badge « Jouables en 3D », puis les objets. Le bloc ouvre
+  l'écran des points (un « + » par chiffre, « Remettre à zéro » avant de valider, « Valider », confirmation) et la
+  carte en grand. Sans carte Personnage : un bouton « Créer mon lutteur ».
+- **Annonces** : l'écran de fin d'un combat du monde dit l'expérience gagnée ; au retour dans le monde, une petite
+  fenêtre la rappelle, et un niveau gagné propose « Placer mes points » ou « Plus tard » (annoncé une seule fois).
+- **Skin de combattant en hologramme** : un lutteur du sac ou du choix qui porte un style posé sur sa carte (style de
+  série affiché, ou style d'une carte Champion) montre une **pastille irisée** « Skin » ; la toucher ouvre sa carte
+  en grand avec une silhouette bleutée translucide qui tourne (animation légère, figée si le téléphone demande moins
+  d'animations). Aucun nouveau moyen d'obtenir un skin.
+- **Sauvegarde** : champ facultatif `monLutteur` (expérience, points placés, dernier niveau annoncé). Une ancienne
+  sauvegarde se lit sans erreur (niveau 1, 0 point) ; l'expérience des îles se déduit des ponts ouverts (jamais comptée
+  deux fois) ; les champs inconnus sont gardés.
+- Chiffres et textes : `REGLES.monLutteur`. Règles : `src/moteur/mon-lutteur.ts` ; lien avec la sauvegarde :
+  `src/page/mon-lutteur.ts` ; carte : `src/page/carte-galon.ts` ; écrans : `src/page/ecrans/mon-lutteur.ts` ;
+  tests : `tests/mon-lutteur.test.ts`.
+
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)
 - **Marché de Noël WBC (groupe « maillot WBC », 15 décembre)** : on garde Johnny, Marwan et JO & PROZIS (toujours cachée
   tant que Prozis n'a pas donné son accord). **Cocoach WBC Game et TEAM NEMEA** sont retirées de la série et gardées pour un

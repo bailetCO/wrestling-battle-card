@@ -29,6 +29,8 @@ import { recruter } from '../collection';
 import { ajouterEquipe, equipeDe } from '../mon-equipe';
 import { joindreObjets, ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
+import { annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
+import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
 import { semaineDe } from '../../moteur';
 import { echangeablesDuSac, progressionEchange, texteLudo, tuyauBrocanteur } from '../../moteur';
@@ -431,6 +433,24 @@ function proposerAuClub() {
     choix: [p.ou === 'equipe' ? { nom: 'Ajouter à mon équipe', action: 'equipeMettre', arg: p.id } : { nom: 'Mettre au Club', action: 'clubMettre', arg: p.id }, { nom: 'Plus tard', action: 'clubPlusTard', arg: p.id }], modale: true });
 }
 
+// Mon lutteur (Corentin, 10/12/2026) : au retour dans le monde, une petite fenêtre dit l'expérience gagnée au dernier
+// combat ; un niveau gagné (combat, quête, île finie) est annoncé une fois, avec ses points à placer.
+function annoncerLutteur(): boolean {
+  if (petite || location.hash !== '#monde' || document.querySelector('.voile, .revelation')) return false;
+  const niveau = niveauNouveau(S.collection);
+  const g = prendreDernierGain();
+  if (!g && !niveau) return false;
+  const f = ficheMonLutteur(S.collection);
+  if (niveau) {
+    const points = f.points ? `Tu as ${f.points} point${f.points > 1 ? 's' : ''} à placer : choisis ce que tu veux renforcer.` : 'Tous tes points sont déjà placés.';
+    ouvrirPetite({ nom: `Niveau ${niveau} !`, texte: `${texteGain(g) || `Ton lutteur passe niveau ${niveau} !`}\n${points}`,
+      choix: f.points ? [{ nom: 'Placer mes points', action: 'lutteurPoints' }, { nom: 'Plus tard', action: 'lutteurPlusTard' }] : [{ nom: 'Continuer', action: 'lutteurPlusTard' }], modale: true });
+  } else {
+    ouvrirPetite({ nom: 'Mon lutteur', texte: `${texteGain(g)}\n${f.max ? 'Il est au niveau maximum.' : `Niveau ${f.niveau} · expérience ${f.fait} / ${f.aFaire}.`}`, choix: [{ nom: 'Continuer', action: 'lutteurPlusTard' }], modale: true });
+  }
+  return true;
+}
+
 // Voyage rapide : le bateau des événements est-il là (toujours dans l'aperçu d'essai) ?
 const bateauLa = () => bateauPresent(standsOuverts()) || versionApercu;
 // La Carte de l'archipel : un bouton par île que la navette dessert ; les autres sont annoncées dans le texte.
@@ -511,6 +531,13 @@ function agir(c: Choix, titre: string) {
       return rafraichirMonde();
     }
     case 'clubPlusTard': if (c.arg) connues.add(c.arg); carteProposee = null; oterPetite(); enCours?.figer(false); return rafraichirMonde();
+    // Mon lutteur : la fenêtre du gain ou du niveau est lue (un niveau annoncé ne revient pas) ; « Placer mes points » ouvre sa fenêtre.
+    case 'lutteurPoints': case 'lutteurPlusTard': {
+      if (niveauNouveau(S.collection)) { annonceFaite(S.collection); sauver(S.collection); }
+      oterPetite(); enCours?.figer(false);
+      if (c.action === 'lutteurPoints') return fenetreMonLutteur();
+      return rafraichirMonde();
+    }
     case 'coureur': oterPetite(); return lancerCoureur();
     // La collection dans le monde ouvert : le Carnet, l'Album, l'avis de recherche, les lutteurs du Club.
     case 'carnet': return ouvrirCarnet();
@@ -571,6 +598,7 @@ function agir(c: Choix, titre: string) {
       const r = rendre(mamanDuJour(), S.collection.objetsCollection ?? nouveauxObjetsCollection());
       if (typeof r === 'string') return ouvrirPetite({ nom: REGLES.mamanCoco.nom, texte: r, choix: [], modale: true });
       S.collection.mamanCoco = r.maman; S.collection.objetsCollection = r.sac; S.collection.dollars += r.pieces;
+      gagnerXp(S.collection, 'quetePersonnage'); // Mon lutteur : la quête du jour de la Maman de Coco lui donne de l'expérience
       const boosters = r.booster ? [ouvrirBooster(S.collection, Math.random, r.booster)] : [];
       sauver(S.collection);
       const T = REGLES.mamanCoco.textes;
@@ -1822,7 +1850,7 @@ function rafraichirMonde() {
   miniAFaire = new Set(alertes);
   // Une carte gagnée sur le tapis se montre d'abord ; « Continuer » relance ce rafraîchissement, et la carte est proposée.
   if (!petite && location.hash === '#monde' && !document.querySelector('.voile, .revelation')) montrerCarteGagnee();
-  proposerAuClub();
+  if (!annoncerLutteur()) proposerAuClub();
   // Cocoach n'attend près de l'entrée de la Route qu'une fois le passage ouvert.
   // Île d'événement : le bateau du Port n'est là que pendant un événement (toujours dans l'aperçu d'essai) ; les
   // forains d'un stand fermé ne sont pas sur l'île.

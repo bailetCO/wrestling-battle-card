@@ -4,7 +4,9 @@
 // - Une adresse par scène : « #scene=<id> » (le robot d'essai et la liste ci-dessous s'en servent).
 // - La liste : « #scenes », ou Menus → « Scènes d'essai ».
 // Ajouter une scène : une ligne dans SCENES (un lieu, l'élément devant lequel arriver, et le réglage de la partie).
-import { REGLES, commentateurVide, fantomeDuJour, gardiensDuPont, ileVide, lundiDe } from '../../src/moteur';
+import { REGLES, commentateurVide, experiencePourAtteindre, fantomeDuJour, gardiensDuPont, ileVide, lundiDe } from '../../src/moteur';
+import { ID_PERSONNAGE, actionsAuto, communesIllustrees, etatPersonnage } from '../../src/page/personnage';
+import { habillageClassique, serieDe } from '../../src/page/series';
 import { jourDe } from '../../src/page/club';
 import { LIEUX } from '../../src/monde/lieux';
 import { possede, type Collection } from '../../src/page/collection';
@@ -27,7 +29,32 @@ const cartes = (c: Collection) => Object.keys(c.exemplaires).filter((id) => poss
 const ile = (id: string, nom: string, pont: string): Scene => ({ id, nom, detail: 'Le pont est ouvert, on arrive à l’entrée de l’île.', lieu: id, regler: (c) => ouvrir(c, pont) });
 const fantome = (pont: string, perso: string, nom: string): Scene => ({ id: perso, nom: `Devant ${nom}`, detail: 'Le gardien n’est pas encore battu : son défi s’affiche.', lieu: pont, objet: perso, regler: (c) => fermer(c, pont) });
 
+// Mon lutteur (10/12/2026) : la partie fictive reçoit sa carte Personnage, au niveau voulu. `points` : placés sur
+// Force, Récupération, Endurance. `annonce` : le dernier niveau déjà annoncé. `coach` : c'est lui le coach du sac
+// (sinon une autre carte, comme sur la maquette). Un lutteur de l'équipe porte un skin (le style Noël posé).
+function monLutteur(c: Collection, niveau: number, xp: number, points: [number, number, number], annonce: number, coach: boolean) {
+  const source = communesIllustrees()[0];
+  c.coach ||= 'Testeur';
+  c.personnage ??= etatPersonnage(source.id, source.nation, actionsAuto(source.id));
+  c.exemplaires[ID_PERSONNAGE] = Math.max(1, c.exemplaires[ID_PERSONNAGE] ?? 0);
+  c.ponts = {}; // aucune île finie : le niveau ne vient que de l'expérience réglée ici
+  c.monLutteur = { xp: experiencePourAtteindre(niveau) + xp, points: { force: points[0], recuperation: points[1], endurance: points[2] }, annonce };
+  const equipe = (c.equipe?.lutteurs ?? []).filter((id) => id !== ID_PERSONNAGE);
+  const autre = cartes(c).find((id) => !equipe.includes(id)) ?? null;
+  c.equipe = { lutteurs: equipe, coach: coach ? ID_PERSONNAGE : autre };
+  const skin = equipe.find((id) => serieDe(id) !== 'noel' && !habillageClassique(id) && serieDe(id) !== 'marques' && serieDe(id) !== 'beach');
+  if (skin) c.stylesSerie = { ...c.stylesSerie, poses: { ...c.stylesSerie.poses, [skin]: 'noel' } };
+}
+
 export const SCENES: Scene[] = [
+  { id: 'mon-lutteur', nom: 'Mon lutteur · niveau 12, 2 points à placer', detail: 'Ouvre le Sac : le bloc Mon lutteur, la pastille de skin, la fenêtre des points.',
+    regler: (c) => monLutteur(c, 12, 140, [8, 6, 6], 12, false) },
+  { id: 'mon-lutteur-niveau', nom: 'Mon lutteur · niveau 13 à annoncer', detail: 'En arrivant : la fenêtre « Niveau 13 ! » et ses 2 points à placer.',
+    regler: (c) => monLutteur(c, 13, 0, [8, 8, 6], 12, false) },
+  { id: 'mon-lutteur-gardien', nom: 'Mon lutteur · devant Tengiz', detail: 'Mon lutteur est le coach du sac : il combat le gardien avec les chiffres de son niveau, et gagne de l’expérience.', lieu: 'pont-montagne', objet: 'fantome-tengiz',
+    regler: (c) => monLutteur(c, 12, 195, [8, 8, 6], 12, true) },
+  { id: 'mon-lutteur-max', nom: 'Mon lutteur · niveau maximum', detail: 'Niveau 30, tous les points placés.',
+    regler: (c) => monLutteur(c, REGLES.monLutteur.niveauMax, 0, [16, 30, 12], REGLES.monLutteur.niveauMax, false) },
   { id: 'depart', nom: 'Île principale · le départ', detail: 'Le point de départ habituel.' },
   { id: 'port', nom: 'Île principale · le Port', detail: 'Devant le quai de la navette (Carte et Calendrier).', lieu: 'ile', objet: 'port-navette' },
   { id: 'club', nom: 'Maison du club · le dojo', detail: 'À l’intérieur du club.', lieu: 'club' },

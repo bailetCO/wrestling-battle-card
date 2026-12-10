@@ -56,6 +56,8 @@ import { icone } from './icones';
 import { ordreRevelation, progresDechirure, sachetDechire } from '../ouverture-booster';
 import { avantCombat, jaugesFin, type AvantCombat } from '../progres-fin';
 import { jourDe } from '../club';
+import { finCombatMonde, reperesLutteur, texteGain } from '../mon-lutteur';
+import { ID_PERSONNAGE } from '../personnage';
 
 // ---------- Écran 3 : fin du combat ----------
 
@@ -452,6 +454,7 @@ export function ecranFin() {
     if (!S.tuto && !S.essaiSolo) compterCombatPriseEnMain(S.collection); // gagné ou perdu (06/12/2026)
     if (gagne) histoire({ type: 'victoire', nation: o.def.nation, niveau: S.partie.niveau, auto: S.combatEnAuto, carriere: enArene && !S.tuto && !S.essaiSolo });
     const niveauAvant = niveauCompte(S.collection);
+    const lutteurAvant = reperesLutteur(S.collection); // Mon lutteur (monde ouvert) : son niveau et ses îles avant le résultat
     S.pointsFin = null;
     divisionFin = null;
     // Classement « Ordinateur fort » (à vie) : victoire contre l'ordinateur fort, à la main.
@@ -628,6 +631,12 @@ export function ecranFin() {
     if (!S.tuto && !S.essaiSolo && !S.defiCreateur && !S.ordiEnLigne) {
       const plus = carnetFinCombat(idOrdi, gagne, enArene && S.areneCtx?.type !== 'perso');
       if (plus) S.messageSolo = S.messageSolo ? `${S.messageSolo} ${plus}` : plus;
+    }
+    // Mon lutteur (monde ouvert, 10/12/2026) : un combat du monde qu'il a lutté lui-même lui donne de l'expérience,
+    // gagné ou perdu ; un pont libéré compte comme une île finie. La fenêtre du monde le redit au retour.
+    if (S.malik || S.gardien || S.rivalMonde || S.coureur || S.toto || S.fantomeIle !== null) {
+      const g = texteGain(finCombatMonde(S.collection, lutteurAvant, gagne, idHumain === ID_PERSONNAGE));
+      if (g) S.messageSolo += ` ${g}`;
     }
     queteCombat(e, e.rapide || S.defiCreateur || S.defiJour || S.malik || S.avis || S.gardien || S.rivalMonde || S.coureur || S.toto || S.fantomeIle !== null || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
     sauver(S.collection);
