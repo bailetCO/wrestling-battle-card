@@ -8,7 +8,7 @@ import {
   statsAvec, statsMonLutteur, versProchainGain, type EtatMonLutteur, type PointsLutteur,
 } from '../src/moteur';
 import { defJouee, depuisSauvegarde, nouvelleCollection, type Collection } from '../src/page/collection';
-import { aMonLutteur, annonceFaite, defMonLutteurMonde, ficheMonLutteur, finCombatMonde, gagnerXp, niveauNouveau, porteSkin, prendreDernierGain, reperesLutteur, texteGain, validerPoints } from '../src/page/mon-lutteur';
+import { aMonLutteur, annonceFaite, defMonLutteurMonde, ficheMonLutteur, finCombatMonde, gagnerXp, galonEnCombat, niveauNouveau, porteSkin, prendreDernierGain, reperesLutteur, reprendreMesPoints, texteGain, validerPoints } from '../src/page/mon-lutteur';
 import { mystereDe, recevoirFelicitation, recevoirRecompenseMystere } from '../src/page/mystere';
 import { noterQuete, quetesDuJour, type EvenementQuete } from '../src/page/quetes';
 import { ID_PERSONNAGE, creerPersonnage } from '../src/page/personnage';
@@ -104,23 +104,23 @@ test('mon lutteur : 2 points par niveau gagné', () => {
 });
 
 test('mon lutteur : un point placé fait monter le chiffre selon son pas, jusqu’au plafond', () => {
-  assert.deepEqual(M.pas, { force: { points: 1, gain: 5 }, recuperation: { points: 3, gain: 0.01 }, endurance: { points: 10, gain: 1 } });
+  assert.deepEqual(M.pas, { force: { points: 1, gain: 5 }, recuperation: { points: 2, gain: 0.01 }, endurance: { points: 6, gain: 1 } });
   assert.equal(statsAvec(pts(1)).force, M.depart.force + 5);
-  assert.equal(statsAvec(pts(0, 2)).recuperation, M.depart.recuperation, 'deux points sur trois : pas encore de gain');
-  assert.equal(statsAvec(pts(0, 3)).recuperation, 0.46);
-  assert.equal(statsAvec(pts(0, 0, 9)).endurance, M.depart.endurance);
-  assert.equal(statsAvec(pts(0, 0, 10)).endurance, M.depart.endurance + 1);
-  assert.deepEqual(versProchainGain('endurance', 13), { faits: 3, sur: 10 });
+  assert.equal(statsAvec(pts(0, 1)).recuperation, M.depart.recuperation, 'un point sur deux : pas encore de gain');
+  assert.equal(statsAvec(pts(0, 2)).recuperation, 0.46);
+  assert.equal(statsAvec(pts(0, 0, 5)).endurance, M.depart.endurance);
+  assert.equal(statsAvec(pts(0, 0, 6)).endurance, M.depart.endurance + 1);
+  assert.deepEqual(versProchainGain('endurance', 13), { faits: 1, sur: 6 });
   // Tout au plafond, et jamais au-dessus.
-  assert.deepEqual([pointsMaxSur('force'), pointsMaxSur('recuperation'), pointsMaxSur('endurance')], [16, 30, 30]);
-  assert.deepEqual(statsAvec(pts(16, 30, 30)), { force: M.plafonds.force, recuperation: M.plafonds.recuperation, endurance: M.plafonds.endurance });
-  assert.deepEqual(statsAvec(pts(999, 999, 999)), { force: 230, recuperation: 0.55, endurance: 57 });
+  assert.deepEqual([pointsMaxSur('force'), pointsMaxSur('recuperation'), pointsMaxSur('endurance')], [16, 24, 30]);
+  assert.deepEqual(statsAvec(pts(16, 24, 30)), { force: M.plafonds.force, recuperation: M.plafonds.recuperation, endurance: M.plafonds.endurance });
+  assert.deepEqual(statsAvec(pts(999, 999, 999)), { force: 230, recuperation: 0.57, endurance: 59 });
 });
 
 test('mon lutteur : il n’y a pas assez de points pour tout mettre au plafond', () => {
   const pourTout = STATS_LUTTEUR.reduce((t, s) => t + pointsMaxSur(s), 0);
   const max = pointsGagnes(auNiveau(M.niveauMax), M.iles.length);
-  assert.equal(pourTout, 76);
+  assert.equal(pourTout, 70);
   assert.ok(max < pourTout, `${max} points au mieux, il en faudrait ${pourTout}`);
 });
 
@@ -142,16 +142,42 @@ test('mon lutteur : placer des points (refus : pas assez de points, plafond, rie
   assert.equal(refusPoints(fort, 0, pts(0, 1)), null);
 });
 
-test('mon lutteur : les points validés restent placés (pas de reprise)', () => {
-  assert.equal(M.reprise, false);
-  const e = { ...auNiveau(3), points: pts(4) };
+test('mon lutteur : les points placés se reprennent gratuitement, quand on veut (Corentin, 10/12/2026)', () => {
+  assert.equal(M.reprise, true);
+  const e = { ...auNiveau(3), points: pts(2, 1, 1) };
+  assert.equal(pointsAPlacer(e), 0);
   const r = reprendrePoints(e);
-  assert.match(r.refus!, /restent placés/);
-  assert.equal(r.etat, e);
-  // Le jour où Corentin le permet : tout est repris.
-  const s = reprendrePoints(e, { ...M, reprise: true } as unknown as typeof M);
-  assert.equal(s.refus, null);
-  assert.deepEqual(s.etat.points, pts());
+  assert.equal(r.refus, null);
+  assert.deepEqual(r.etat.points, pts());
+  // Rien n'est perdu : l'expérience, le niveau et tous les points reviennent dans la réserve, à replacer autrement.
+  assert.equal(r.etat.xp, e.xp);
+  assert.equal(niveauLutteur(r.etat), 3);
+  assert.equal(pointsAPlacer(r.etat), 4);
+  assert.deepEqual(statsAvec(r.etat.points), { force: M.depart.force, recuperation: M.depart.recuperation, endurance: M.depart.endurance });
+  assert.equal(placerPoints(r.etat, 0, pts(0, 0, 4)).refus, null);
+  // Si la règle est fermée un jour : refus, rien ne bouge.
+  const s = reprendrePoints(e, { ...M, reprise: false } as unknown as typeof M);
+  assert.match(s.refus!, /restent placés/);
+  assert.equal(s.etat, e);
+});
+
+test('mon lutteur : le cadre « Le galon » en combat, seulement dans le monde et seulement pour lui', () => {
+  const c = joueur();
+  assert.equal(galonEnCombat(c, ID_PERSONNAGE, true), true);
+  assert.equal(galonEnCombat(c, ID_PERSONNAGE, false), false, 'hors du monde : sa carte habituelle, avec sa rareté');
+  assert.equal(galonEnCombat(c, 'usa-explosif', true), false, 'une autre carte garde son cadre');
+  assert.equal(galonEnCombat(nouvelleCollection(), ID_PERSONNAGE, true), false, 'sans carte Personnage : rien');
+});
+
+test('mon lutteur : reprendre ses points dans la sauvegarde, puis les replacer', () => {
+  const c = joueur();
+  c.monLutteur = { ...auNiveau(4), points: pts(6) };
+  assert.equal(ficheMonLutteur(c).points, 0);
+  assert.equal(reprendreMesPoints(c), null);
+  assert.equal(ficheMonLutteur(c).points, 6);
+  assert.deepEqual(ficheMonLutteur(c).places, pts());
+  assert.equal(validerPoints(c, pts(0, 6)), null);
+  assert.equal(ficheMonLutteur(c).stats.recuperation, 0.48);
 });
 
 test('mon lutteur : un niveau gagné est annoncé une seule fois', () => {
@@ -233,7 +259,7 @@ test('mon lutteur : dans le monde, ses chiffres sont ceux de son niveau ; hors d
   // Ses points placés comptent.
   c.monLutteur = { ...auNiveau(M.niveauMax), points: pts(16, 12, 30) };
   const fort = defMonLutteurMonde(c);
-  assert.deepEqual([fort.force, fort.recuperation, fort.enduranceMax], [230, 0.49, 57]);
+  assert.deepEqual([fort.force, fort.recuperation, fort.enduranceMax], [230, 0.51, 59]);
   // Hors du monde, la carte Personnage n'a pas bougé.
   assert.deepEqual(defJouee(c, ID_PERSONNAGE), champion);
 });

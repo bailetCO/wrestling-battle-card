@@ -54,7 +54,7 @@ export const SCENES: Scene[] = [
   { id: 'mon-lutteur-gardien', nom: 'Mon lutteur · devant Tengiz', detail: 'Mon lutteur est le coach du sac : il combat le gardien avec les chiffres de son niveau, et gagne de l’expérience.', lieu: 'pont-montagne', objet: 'fantome-tengiz',
     regler: (c) => monLutteur(c, 12, 195, [8, 8, 6], 12, true) },
   { id: 'mon-lutteur-max', nom: 'Mon lutteur · niveau maximum', detail: 'Niveau 30, tous les points placés.',
-    regler: (c) => monLutteur(c, REGLES.monLutteur.niveauMax, 0, [16, 30, 12], REGLES.monLutteur.niveauMax, false) },
+    regler: (c) => monLutteur(c, REGLES.monLutteur.niveauMax, 0, [16, 24, 18], REGLES.monLutteur.niveauMax, false) },
   { id: 'depart', nom: 'Île principale · le départ', detail: 'Le point de départ habituel.' },
   { id: 'port', nom: 'Île principale · le Port', detail: 'Devant le quai de la navette (Carte et Calendrier).', lieu: 'ile', objet: 'port-navette' },
   { id: 'club', nom: 'Maison du club · le dojo', detail: 'À l’intérieur du club.', lieu: 'club' },

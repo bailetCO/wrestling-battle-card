@@ -5,7 +5,7 @@
 // - L'expérience donne des niveaux (1 à `niveauMax`) : il en faut un peu plus à chaque niveau.
 // - Chaque niveau gagné donne des points, chaque île finie aussi ; le joueur les place lui-même sur la Force, la
 //   Récupération ou l'Endurance, sans dépasser le plafond de chaque chiffre. Il n'y a pas assez de points pour tout
-//   mettre au plafond : il choisit son style. Les points validés restent placés (`reprise`).
+//   mettre au plafond : il choisit son style. Il peut reprendre tous ses points et les replacer quand il veut (`reprise`).
 // - Ses chiffres dans le monde : ceux du niveau 1 + les gains de ses points (`pas` : tant de points pour tel gain). Ils ne dépendent ni de sa rareté ni de ses fusions.
 // Hors du monde, rien ne change (carte Personnage, src/page/personnage.ts).
 // L'expérience des îles n'est pas stockée : elle se déduit des ponts ouverts (une vieille sauvegarde en profite, et

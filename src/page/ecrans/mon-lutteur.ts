@@ -10,7 +10,7 @@ import { REGLES, STATS_LUTTEUR, pointsMaxSur, statsAvec, trouverLutteur, versPro
 import { NOM_RARETE } from '../carte';
 import { barreExperience, carteGalon, ecussonNiveau, miniGalon } from '../carte-galon';
 import { sauver } from '../collection';
-import { aMonLutteur, defMonLutteurMonde, ficheMonLutteur, porteSkin, validerPoints } from '../mon-lutteur';
+import { aMonLutteur, defMonLutteurMonde, ficheMonLutteur, galonEnCombat, porteSkin, reprendreMesPoints, validerPoints } from '../mon-lutteur';
 import { ID_PERSONNAGE } from '../personnage';
 import { jouer } from '../son';
 import { carteJoueur, niveauDe } from './accueil';
@@ -54,6 +54,19 @@ export function fenetreSkin(id: string, retour: () => void): void {
 /** Mon lutteur tel qu'il combat dans le monde. */
 export const defMonde = (): DefLutteur => defMonLutteurMonde(S.collection);
 
+// Le combat en cours est-il un combat du monde où Mon lutteur joue avec les chiffres de son niveau ? Noté par
+// l'écran de combat au lancement (les repères S.gardien, S.malik… ne sont posés qu'après le premier affichage).
+let combatGalon = false;
+export function noterCombatGalon(oui: boolean) { combatGalon = oui; }
+/**
+ * La carte de Mon lutteur pendant un combat du monde : le cadre « Le galon » et son niveau, à la place de la rareté et
+ * du médaillon de puissance. null : ce n'est pas lui, ou pas un combat du monde (la carte habituelle est gardée).
+ */
+export function galonCombat(def: DefLutteur): string | null {
+  if (!galonEnCombat(S.collection, def.id, combatGalon && S.mode !== 'ligne')) return null;
+  return `<span class="gl-combat">${miniGalon(def, ficheMonLutteur(S.collection))}</span>`;
+}
+
 /** La petite carte d'un lutteur dans le monde : « Le galon » pour Mon lutteur, sinon sa carte habituelle. */
 export function miniMonde(id: string): string {
   if (id === ID_PERSONNAGE && aMonLutteur(S.collection)) {
@@ -96,7 +109,7 @@ export function blocMonLutteur(): string {
  */
 export function fenetreMonLutteur(retour?: () => void): void {
   if (!aMonLutteur(S.collection)) return;
-  let ajout = zero(), confirme = false, message = '';
+  let ajout = zero(), confirme = false, reprise = false, message = '';
   const dessiner = () => {
     const f = ficheMonLutteur(S.collection), def = defMonde();
     const pris = STATS_LUTTEUR.reduce((t, k) => t + ajout[k], 0), reste = f.points - pris;
@@ -112,14 +125,17 @@ export function fenetreMonLutteur(retour?: () => void): void {
         <div class="ml-stat-tete"><span>${M.noms[k]}</span><b>${valeur(k, apres[k])}${plus > 1e-9 ? `<em>${k === 'recuperation' ? `+${Math.round(plus * 100)} %` : `+${plus}`}</em>` : ''}</b></div>
         <span class="ml-jauge" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, part))}%"></i></span>
         <small>${plein ? `Plafond atteint : ${valeur(k, M.plafonds[k])}` : regle}${ajout[k] ? ` · ${pluriel(ajout[k], 'point')} posé${ajout[k] > 1 ? 's' : ''}` : ''}</small>${crans}
-        ${f.points ? `<button type="button" class="ml-plus" data-ml-plus="${k}" aria-label="Ajouter un point en ${M.noms[k]}"${reste <= 0 || plein || confirme ? ' disabled' : ''}>+</button>` : ''}
+        ${f.points ? `<button type="button" class="ml-plus" data-ml-plus="${k}" aria-label="Ajouter un point en ${M.noms[k]}"${reste <= 0 || plein || confirme || reprise ? ' disabled' : ''}>+</button>` : ''}
       </div>`;
     };
     const X = M.experience;
-    const bas = confirme
+    const aRepris = M.reprise && STATS_LUTTEUR.some((k) => f.places[k] > 0);
+    const bas = reprise
+      ? `<p class="ml-confirme" role="alert">${echap(M.textes.confirmationReprise)}</p><div class="ml-boutons"><button class="secondaire" data-ml-annuler>Non, je les garde</button><button class="principal" data-ml-reprendre-oui>Oui, reprendre</button></div>`
+      : confirme
       ? `<p class="ml-confirme" role="alert">${echap(M.textes.confirmation)}</p><div class="ml-boutons"><button class="secondaire" data-ml-annuler>Non, je réfléchis</button><button class="principal" data-ml-confirmer>Oui, valider</button></div>`
       : pris ? `<div class="ml-boutons"><button class="secondaire" data-ml-zero>Remettre à zéro</button><button class="principal" data-ml-valider>Valider</button></div>`
-      : `<div class="ml-boutons"><button class="secondaire" data-ml-carte>Voir ma carte</button><button class="principal" data-ml-retour>${retour ? 'Retour au sac' : 'Fermer'}</button></div>`;
+      : `<div class="ml-boutons"><button class="secondaire" data-ml-carte>Voir ma carte</button><button class="principal" data-ml-retour>${retour ? 'Retour au sac' : 'Fermer'}</button></div>${aRepris ? `<button type="button" class="ml-reprendre" data-ml-reprendre>${echap(M.textes.reprendre)}</button>` : ''}`;
     const fen = ouvrirFenetre(`
       <div class="ml-fenetre">
         <div class="ml-entete">${ecussonNiveau(f.niveau)}<div><h2>Mon lutteur</h2><p class="ml-nom">${echap(def.nom)}</p>${barreExperience(f)}<p class="ml-xp">${f.max ? `Niveau maximum (${M.niveauMax})` : `Expérience ${f.fait} / ${f.aFaire} avant le niveau ${f.niveau + 1}`}</p></div></div>
@@ -127,14 +143,14 @@ export function fenetreMonLutteur(retour?: () => void): void {
         ${STATS_LUTTEUR.map(ligne).join('')}
         ${f.points ? `<p class="ml-reste">Il te reste <b>${reste}</b> ${reste > 1 ? 'points' : 'point'}</p><p class="ml-conseil"><i>${echap(M.textes.conseil)}</i><small>Darius, ton coach</small></p>`
           : `<p class="ml-conseil"><i>${f.max ? 'Niveau maximum atteint : bravo, Coach !' : 'Pas de point à placer pour l’instant. Chaque niveau gagné t’en donne ' + M.pointsParNiveau + '.'}</i><small>Darius, ton coach</small></p>`}
-        ${confirme ? '' : `<p class="ml-sources-titre">Ce qui donne de l’expérience</p>
+        ${confirme || reprise ? '' : `<p class="ml-sources-titre">Ce qui donne de l’expérience</p>
         <p class="ml-sources"><span>Victoire <b>+${X.victoire}</b></span><span>Défaite <b>+${X.defaite}</b></span><span>Quête <b>+${X.queteJour}</b></span><span>Île finie <b>+${X.ileFinie}</b></span></p>
         <details class="ml-aide"><summary>Comment ça marche ?</summary><p>${echap(M.textes.aide)}</p></details>`}
         ${bas}
       </div>`, true);
     fen.dataset.fenetreMonLutteur = '';
     // Petit écran : la question et ses deux boutons sont amenés sous les yeux.
-    if (confirme) fen.querySelector('[data-ml-confirmer]')?.scrollIntoView({ block: 'end' });
+    if (confirme || reprise) fen.querySelector('[data-ml-confirmer], [data-ml-reprendre-oui]')?.scrollIntoView({ block: 'end' });
     const sur = (sel: string, f2: () => void) => fen.querySelector(sel)?.addEventListener('click', (ev) => { ev.stopPropagation(); f2(); });
     fen.querySelectorAll<HTMLButtonElement>('[data-ml-plus]').forEach((b) => b.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -142,11 +158,19 @@ export function fenetreMonLutteur(retour?: () => void): void {
     }));
     sur('[data-ml-zero]', () => { ajout = zero(); dessiner(); });
     sur('[data-ml-valider]', () => { confirme = true; dessiner(); });
-    sur('[data-ml-annuler]', () => { confirme = false; dessiner(); });
+    sur('[data-ml-annuler]', () => { confirme = false; reprise = false; dessiner(); });
+    // Reprendre ses points (Corentin, 10/12/2026) : gratuit, quand on veut, avec une confirmation.
+    sur('[data-ml-reprendre]', () => { reprise = true; message = ''; dessiner(); });
+    sur('[data-ml-reprendre-oui]', () => {
+      const refus = reprendreMesPoints(S.collection);
+      if (!refus) { sauver(S.collection); jouer('pop'); }
+      message = refus ?? M.textes.repris;
+      ajout = zero(); reprise = false; dessiner();
+    });
     sur('[data-ml-confirmer]', () => {
       const refus = validerPoints(S.collection, ajout);
       if (!refus) { sauver(S.collection); jouer('niveau', 1.1); }
-      message = refus ?? 'Points placés : ton lutteur est plus fort !';
+      message = refus ?? M.textes.places;
       ajout = zero(); confirme = false; dessiner();
     });
     sur('[data-ml-carte]', () => fenetreCarteMonLutteur(() => fenetreMonLutteur(retour)));
