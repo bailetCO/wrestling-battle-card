@@ -1089,13 +1089,37 @@ export const REGLES = {
       'cache-carnet': 'Carnet d’entraînement oublié', 'cache-lettre': 'Lettre d’un supporter', 'cache-micro': 'Micro du speaker',
       'cache-bourse': 'Porte-monnaie porte-bonheur', 'cache-ceinture': 'Mini ceinture de champion', 'cache-gourde': 'Gourde cabossée',
       'cache-strap': 'Rouleau de strap',
+      'combat-sablier': 'Sablier de combat', 'combat-jeton': 'Jeton de face-à-face', 'combat-coupe': 'Petite coupe de vainqueur',
+      'evenement-plan': 'Plan griffonné de Toto', 'evenement-dossard': 'Dossard du Coureur', 'evenement-cadenas': 'Cadenas du bunker',
     } as Record<string, string>,
+    // Les catégories des objets rares (Corentin, 10/12/2026 ; règles : src/moteur/objets-rares.ts). La catégorie d'un
+    // objet, c'est l'activité qui permet de le gagner. Elle se lit sur son nom de code : un objet de `caches` est
+    // toujours de la catégorie `categorieCaches` ; sinon son `prefixe` décide ; sinon `categorieCaches` aussi.
+    // `ou` : la phrase « où en trouver » du Sac (Ludo la reprend pour ses tuyaux).
+    categories: [
+      { id: 'exploration', nom: 'Exploration', prefixe: 'cache-', ou: 'Fouille les îles et les montagnes : de petits objets y sont cachés. Ils reviennent chaque lundi.' },
+      { id: 'combats', nom: 'Combats', prefixe: 'combat-', ou: 'Gagne un combat dans le monde : gardien de pont, Malik, Enzo Varga ou un lutteur de l’Île des Lutteurs. Un objet à ta première victoire du jour, trois par semaine au plus.' },
+      { id: 'quetes', nom: 'Quêtes des personnages', prefixe: 'coco-', ou: 'Retrouve l’affaire que la Maman de Coco cherche chaque jour, et rends-la-lui : elle t’en laisse un souvenir.' },
+      { id: 'evenements', nom: 'Événements', prefixe: 'evenement-', ou: 'Aide Toto, qui passe chaque semaine sur une île, bats le Coureur des événements sur toutes ses îles, et trouve le bunker de Coco.' },
+    ] as { id: string; nom: string; prefixe: string; ou: string }[],
+    categorieCaches: 'exploration',
+    // Les objets rares gagnés ailleurs que dans une cachette. `combats` : une victoire contre un lutteur du monde
+    // (gardien de pont, Malik, le Rival, un lutteur de l'Île des Lutteurs) donne un des `objets`, au hasard :
+    // `parJour` par jour et `parSemaine` par semaine au plus. `evenements` : l'objet donné une fois par semaine par
+    // Toto (son duel joué, gagné ou perdu), par le Coureur (battu sur toutes ses îles) et, une seule fois, au bunker.
+    gains: {
+      combats: { parJour: 1, parSemaine: 3, objets: ['combat-sablier', 'combat-jeton', 'combat-coupe'] },
+      evenements: { toto: 'evenement-plan', coureur: 'evenement-dossard', bunker: 'evenement-cadenas' },
+    },
     // Icône de chaque objet (public/ui/icones). Chapeau et lunettes : provisoires, en attendant leurs illustrations.
     icones: {
       'coco-corde': 'objet-corde', 'coco-casque': 'objet-casque', 'coco-ecouteurs': 'objet-ecouteurs', 'coco-chaussures': 'objet-chaussures',
       'coco-chapeau': 'objet-chapeau-coco', 'coco-maillot': 'objet-maillot-attaque', 'coco-lunettes': 'objet-lunettes-coco',
       'cache-sifflet': 'monde-sifflet', 'cache-medaille': 'medaille', 'cache-photo': 'monde-photo', 'cache-carnet': 'monde-carnet',
       'cache-lettre': 'monde-lettres', 'cache-micro': 'monde-micro', 'cache-bourse': 'bourse', 'cache-ceinture': 'ceinture',
+      // Objets rares des combats et des événements : icônes provisoires, en attendant leurs illustrations.
+      'combat-sablier': 'temps', 'combat-jeton': 'combat', 'combat-coupe': 'tournois',
+      'evenement-plan': 'monde-carte', 'evenement-dossard': 'badge-challenger', 'evenement-cadenas': 'cadenas',
     } as Record<string, string>,
     // Les petits objets cachés sur la carte (Corentin, 09/12/2026) : un par endroit ; ils reviennent tous chaque lundi.
     // Ils rejoignent la collection (le Sac, puis le coffre-fort). Positions vérifiées par un test (sur la terre, libres).
@@ -1143,6 +1167,11 @@ export const REGLES = {
       manqueUn: 'Ton Sac est presque plein : il te manque un seul objet rare. Après, on fait affaire : quatre objets de niveau III.',
       pret: 'Oh, un Sac bien rempli ! Je prends tout, et je te donne quatre objets de niveau III : un maillot, un pour la tête, un outil et des chaussures. Marché conclu ?',
       merci: 'Affaire conclue ! Ton Sac est vide : il ne te reste plus qu’à le remplir.',
+      // Son tuyau (Corentin, 10/12/2026 ; src/moteur/objets-rares.ts) : les catégories absentes du Sac, et où chercher.
+      // `{categories}` : leurs noms ; `{ou}` : la phrase « où en trouver » de la catégorie conseillée.
+      tuyau: 'Un tuyau, Ludo ?',
+      tuyauManque: 'Dans ton Sac, je ne vois rien pour : {categories}. Mon tuyau : {ou}',
+      tuyauVarie: 'Ton Sac a déjà un peu de tout, bien joué ! Mon tuyau pour le finir : {ou}',
     },
   },
   // Le Papa de Coco (Corentin, 09/12/2026 ; règles : src/moteur/papa-coco.ts). Toujours une caméra sur lui. Il vient

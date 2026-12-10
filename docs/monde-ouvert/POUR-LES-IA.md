@@ -55,6 +55,8 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 - **Objets à collectionner** : sans effet en combat ; Sac de 10 au plus, le surplus va au coffre-fort de la Maison du lutteur.
   Dix petits objets sont cachés sur les îles. **Ludo le brocanteur** change d'île chaque semaine : il échange un Sac plein
   contre quatre objets de lutteur de niveau III.
+  Chaque objet rare a une **catégorie**, l'activité qui le donne (Exploration, Combats, Quêtes des personnages,
+  Événements) : le Sac les range par catégorie et dit où en trouver ; Ludo donne un tuyau (`src/moteur/objets-rares.ts`).
 
 ## 5. Le code : où regarder
 

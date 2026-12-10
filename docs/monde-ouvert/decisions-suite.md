@@ -973,7 +973,6 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - La bêta se met à jour quand le site est republié (fusion sur main, ou publication du soir), avec le dernier état de `monde-ouvert`.
 - Le reste de la règle d'or ne change pas : pas d'autre modification de main, pas de /publier, rien sur le serveur.
 
-<<<<<<< HEAD
 ## Toto, nouveau scénario : l'affaire perdue (Corentin, 10/12/2026)
 - Demande de Corentin : Toto a emprunté les chaussures de Coco et les a perdues ; le joueur les cherche sur l'île (posées et visibles
   seulement pendant l'événement), les ramasse, retrouve Toto qui cherche ailleurs, puis le rejoint pour un duel où il joue son
@@ -994,7 +993,7 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Collection de cartes dans le monde ouvert : 5 idées en maquettes (https://claude.ai/artifact/XByRrXK9Cbdgyyq6Me8KD9) : Carnet des
   lutteurs (croisé, affronté, battu, carte), la carte se gagne sur le tapis, le club prend vie, l'Album de l'archipel, les avis de
   recherche. Corentin : « je valide toutes les idées et j'en apporte d'autres dans mon prochain message ». Rien n'est codé : attendre son message.
-=======
+
 
 ## Sentiers des sommets, points de vue et bunker fermé (Corentin, 10/12/2026)
 - Demande de Corentin : monter sur les montagnes pour voir de plus haut, par un petit chemin ; agrandir les montagnes et
@@ -1024,10 +1023,37 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
   sentier du Morne de l'est, toujours libre et atteignable).
 - **À regarder à l'écran** : les sommets des îles Compétition, Sociale, Lutteurs et événement ; les fenêtres du point
   de vue et du bunker fermé dans le vrai jeu ; la fluidité sur téléphone.
->>>>>>> worktree-agent-ae0d064631bd362a9
 
 ## Retours de Corentin sur iPhone, 13 points (10/12/2026)
 - **Fait par Claude** : (4) la croix d'un dialogue est posée dans le coin et le texte la contourne ; (9) le jour d'aujourd'hui ressort dans la semaine des Quêtes (liseré doré, case plus haute), récompense prise ou non ; (10) plusieurs cartes gagnées d'un coup = une seule fenêtre « N nouvelles cartes » qui dit où va chacune (équipe d'abord, puis Club, sinon Collection) avec « Tout ranger » / « Plus tard » (`rangementNouvelles`, `rangerNouvelles` dans `src/page/sac.ts`) ; une seule carte : la fenêtre d'avant ; (1) barre du bas habillée avec les images générées (`outils/importer_boutons_monde.py` → `public/ui/monde/*.webp`, `public/ui/icones/bouton-*.webp`) ; (2) prompts des logos d'action : lot `outils/pieces-a-joindre/lots/actions-icones.json`, page https://claude.ai/artifact/QEJG23ySHEW4gPsXgUAC6H (2 planches de 16).
 - **Confié à des agents (branches à part, relues puis fusionnées ici)** : (3) zone d'entrée sous les pieds, (8) hologramme de JARVIS devant ce qui est fermé, (11) destination des ponts, (12) caméra au deuxième doigt seulement et personnage remonté, (13) ciel vivant ; (6) intérieurs plus grands et décorés ; (7) objets rares par activité (QCM : « Par activité ») ; la collection dans le monde ouvert, les cinq idées d'un coup (QCM).
 - **(5) Mon lutteur** (niveau au lieu de rareté, skin en hologramme) : QCM « Maquette d'abord ». Maquette : https://claude.ai/artifact/VqUmH2Ff7geVnRYv1akUxx. À trancher par Corentin (5 questions en bas de page). Attention : la carte Personnage a déjà une rareté qui monte avec la Carrière (cahier des charges) : la question 3 de la maquette règle ce point.
 - Images posées mais pas encore branchées : `cartouche`, `bouton`, `bulle` (public/ui/monde) et les icônes `bouton-plan/fermer/passer/courir/soleil/lune/pieces/coffre/etal/gourde/strap/parler/alerte`.
+
+
+## Objets rares par activité (Corentin, 10/12/2026)
+Demande de Corentin : « Le joueur doit pouvoir collectionner des objets rares permettant d'être échangés avec le brocanteur
+(chaque objet rare a sa catégorie à laquelle il est rattaché, c'est sa quête ou tâche). » Choix dans le QCM : par activité,
+catégories Exploration, Combats, Quêtes des personnages, Événements ; le Sac les range et dit où en trouver.
+- **La catégorie se lit sur le nom de code de l'objet** (`cache-…`, `combat-…`, `coco-…`, `evenement-…`), pas dans la
+  sauvegarde. Pourquoi : une vieille sauvegarde n'a rien à convertir, et on ne peut pas se tromper de catégorie en donnant un objet.
+  Un objet de la liste des cachettes est toujours rangé dans Exploration, quel que soit son nom : une cachette ajoutée en
+  montagne par un autre chantier n'a besoin d'aucun réglage. Un objet inconnu (version plus récente) va aussi dans Exploration.
+- **Deux catégories n'avaient aucune source : Combats et Événements.** Sources ajoutées, les plus simples possibles :
+  - Combats : la première victoire du jour contre un lutteur du monde (gardien de pont, Malik, Enzo Varga, Île des Lutteurs),
+    3 par semaine au plus. Trois objets : Sablier de combat, Jeton de face-à-face, Petite coupe de vainqueur.
+  - Événements : le duel de Toto joué (1 par semaine, gagné ou perdu : c'est d'avoir aidé Toto qui compte), le Coureur battu
+    sur toutes ses îles (1 par événement), le bunker de Coco (une fois). Trois objets : Plan griffonné de Toto, Dossard du
+    Coureur, Cadenas du bunker. Aucune limite à régler : ces événements ne se terminent qu'une fois.
+  - Le Défi du jour n'a pas été retenu : il n'est pas (encore) un combat du monde ouvert.
+- **Économie.** Avant : 10 cachettes + 7 souvenirs = 17 objets rares par semaine au plus, soit 1,7 échange (≈ 7 objets de
+  niveau III). Après : + 3 (combats) + 1 (Toto) = 21 par semaine au plus, soit 2,1 échanges (≈ 8 objets de niveau III),
+  pour un joueur qui fait tout, tous les jours. Hausse voulue petite ; les deux chiffres sont dans `REGLES.collectionObjets.gains.combats`.
+- **Ludo : un bouton « Un tuyau, Ludo ? »** plutôt qu'une phrase de plus dans son dialogue, déjà long sur un téléphone.
+  Son dialogue ne change pas d'un mot.
+- **Pas de bonus pour un Sac varié** : c'est une nouvelle règle, à choisir par Corentin (proposition dans le rapport de l'agent).
+  L'échange reste : dix objets rares, quels qu'ils soient.
+- **Images** : pictogrammes de catégorie dessinés en code (boussole, tapis, bulle, étoile) ; les six nouveaux objets
+  empruntent des icônes existantes (sablier, VS, coupe, carte, éclair, cadenas) en attendant leurs illustrations.
+- Fichiers : `src/moteur/objets-rares.ts` (règles), `src/page/objets-rares.ts` (don au joueur), `src/page/ecrans/sac-rares.ts`
+  (le Sac), `tests/objets-rares.test.ts` (13 tests).

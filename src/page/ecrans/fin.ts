@@ -44,6 +44,7 @@ import { noterFinCombat } from './avis';
 import { noterParcours, noterStatsCombat } from './stats';
 import { boutonPartage, brancherPartage, type Moment } from '../partage';
 import { gagnerObjet, nomObjet } from '../objets';
+import { objetRareCombat, objetRareEvenement } from '../objets-rares';
 import { finRival } from '../../moteur/rival';
 import { finCoureur } from '../../moteur/coureur';
 import { finToto } from '../../moteur/toto';
@@ -471,6 +472,7 @@ export function ecranFin() {
         : gagne
         ? `${nom} est battu : +${r.pieces} pièces${r.objet ? `, et un objet : ${nomObjet(r.objet)}` : ''} ! Le passage est libre.`
         : `${nom} a gagné cette fois. Tu repars du début du pont : retente ta chance !`;
+      if (gagne) S.messageSolo += objetRareCombat(S.collection, jourDe(), Math.random); // objet rare, catégorie Combats
     } else if (S.coureur) {
       // Le personnage d'événement : battu, il file sur l'île suivante ; battu partout, la quête cachée est gagnée.
       const r = finCoureur(S.collection.coureur, gagne), R = REGLES.coureur;
@@ -479,6 +481,7 @@ export function ecranFin() {
       S.messageSolo = !gagne ? `${R.nom} : « ${R.textes.perdu} »`
         : r.quete ? `${R.nom} : « ${R.textes.fini} » +${r.pieces} pièces !`
         : `${R.nom} : « ${R.textes.gagne} » +${r.pieces} pièces. Il court maintenant ici : ${LIEUX[r.suivante ?? '']?.nom ?? 'une autre île'}.`;
+      if (r.quete) S.messageSolo += objetRareEvenement(S.collection, 'coureur'); // objet rare, catégorie Événements
     } else if (S.toto) {
       // Toto : battu, il laisse tomber l'affaire de Coco ; vainqueur, il la rend (lot de consolation). Un duel par semaine.
       const r = finToto(S.collection.toto, gagne), R = REGLES.toto;
@@ -486,6 +489,7 @@ export function ecranFin() {
       S.collection.dollars += r.pieces;
       if (r.objet) gagnerObjet(S.collection, r.objet);
       S.messageSolo = `${R.nom} : « ${r.texte} »${r.objet ? ` Objet gagné : ${nomObjet(r.objet)}, l’édition spéciale de Coco !` : r.pieces ? ` +${r.pieces} pièces.` : ''}`;
+      if (r.texte) S.messageSolo += objetRareEvenement(S.collection, 'toto'); // le duel de la semaine est joué : objet rare, catégorie Événements
     } else if (S.rivalMonde) {
       // Le Rival du monde ouvert : battu, il s'en va (pièces et objet) ; sinon il reste devant la nouveauté.
       const r = finRival(S.collection.rivalMonde, gagne, Math.random), R = REGLES.rivalMonde;
@@ -495,6 +499,7 @@ export function ecranFin() {
       S.messageSolo = gagne
         ? `${R.nom} : « ${R.conseil.gagne} » +${r.pieces} pièces${r.objet ? `, et un objet : ${nomObjet(r.objet)}` : ''} !`
         : `${R.nom} : « ${R.conseil.perdu} »`;
+      if (gagne) S.messageSolo += objetRareCombat(S.collection, jourDe(), Math.random);
     } else if (S.fantomeIle !== null) {
       // Un fantôme de l'Île des Lutteurs : le combat du jour (ou un rattrapage du week-end) est joué, gagné ou perdu.
       const jour = jourDe(), r = finIle(S.collection.ileLutteurs, jour, S.fantomeIle, gagne);
@@ -514,6 +519,7 @@ export function ecranFin() {
       S.messageSolo = !gagne ? `${nom} a gagné cette fois. ${suite}`
         : r.cadeau ? `${nom} est battu : +${r.pieces} pièces ! Les cinq lutteurs de la semaine sont battus : une carte mystère et un booster d’événement t’attendent à la boîte aux lettres de l’île. Nouveaux lutteurs lundi.`
         : `${nom} est battu : +${r.pieces} pièces ! ${n} riva${n > 1 ? 'ux' : 'l'} sur 5 cette semaine. ${suite}`;
+      if (gagne) S.messageSolo += objetRareCombat(S.collection, jour, Math.random);
     } else if (S.malik) {
       // Malik, l'adversaire d'entraînement du monde ouvert : des pièces par victoire, tant qu'il en reste aujourd'hui.
       const r = finMalik(S.collection.malik, jourDe(), gagne);
@@ -523,6 +529,7 @@ export function ecranFin() {
       S.messageSolo = gagne
         ? `Victoire contre Malik : +${r.pieces} pièces ! ${reste ? `Encore ${reste} affrontement${reste > 1 ? 's' : ''} aujourd'hui, et il sera plus fort.` : 'C\'était le dernier d\'aujourd\'hui : reviens demain.'}`
         : 'Malik a gagné cette fois. Une défaite ne compte pas : retente ta chance !';
+      if (gagne) S.messageSolo += objetRareCombat(S.collection, jourDe(), Math.random);
     } else if (S.defiJour) {
       // Défi du jour (0.96.0) : seulement sa récompense, si la condition est remplie.
       const r = finDefiJour(S.defiJour, e, S.HUMAIN as 0 | 1);
