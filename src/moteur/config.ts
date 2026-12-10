@@ -1582,7 +1582,24 @@ export const REGLES = {
     // `soir` avant le coucher et dure `crepuscule` après. `penombre` : le jour s'éteint entre +6° et −6° de hauteur
     // du soleil. `dore` : la lumière est dorée sous 2°, plus du tout au-dessus de 22°. `hauteurMin` : les ombres ne
     // s'allongent plus sous 14°. `lune` : la force de la lune par rapport au soleil.
-    ciel: { dureeJourHeures: 4, latitude: 17.9, creneaux: { aube: 0.5, matin: 2.5, soir: 2.5, crepuscule: 0.5 }, penombre: 6, dore: [2, 22], hauteurMin: 14, lune: 0.3 },
+    ciel: { dureeJourHeures: 4, latitude: 17.9, creneaux: { aube: 0.5, matin: 2.5, soir: 2.5, crepuscule: 0.5 }, penombre: 6, dore: [2, 22], hauteurMin: 14, lune: 0.3,
+      // Le ciel vivant (Corentin, 10/12/2026), src/moteur/ciel-vivant.ts : soleil, lune, nuages, étoiles, mouettes,
+      // rangés dans la « bande » de ciel qu'on voit au-dessus de l'horizon du monde en boule (0 = sur l'horizon,
+      // 1 = en haut de la bande). `bandeMin` : sa hauteur minimale (radians) ; `partBande` : part du ciel visible
+      // qu'elle occupe. `astre` : la place du soleil ou de la lune, de `bas` (à l'horizon) à `haut` (à midi), et sa
+      // `taille` (demi-angle, radians). `nuages` : leur `nombre`, leur `vitesse` de dérive (radians par seconde :
+      // un tour du monde en 20 minutes environ), leur place et leur `taille` (largeur, radians), `formes` différentes.
+      // `mouettes` : leur `nombre`, le centre de leur ronde (`azimut`, qui dérive de `derive` rad/s), son `rayon`,
+      // un tour en `periode` secondes, `battement` d'ailes par seconde ; elles dorment sous `jourMin` de lumière.
+      // `etoiles` : leur `nombre`, par `groupes` qui scintillent en `periode` secondes ; visibles sous `jusqua` de lumière.
+      // `couleurs` : le haut du ciel (`zenith`), la lueur de l'horizon (`clair`) et les nuages, la nuit, le jour et
+      // au soleil doré (`partDore` : la part de doré au plus).
+      vivant: { bandeMin: 0.13, partBande: 0.95, partDore: 0.85,
+        astre: { bas: 0.14, haut: 0.74, taille: 0.03 },
+        nuages: { nombre: 14, vitesse: 0.005, bas: 0.22, haut: 0.9, taille: [0.1, 0.19], formes: 3 },
+        mouettes: { nombre: 5, azimut: 3.3, derive: 0.004, rayon: 0.09, aplati: 1.6, place: 0.42, periode: 16, battement: 1.1, jourMin: 0.3 },
+        etoiles: { nombre: 320, groupes: 3, periode: 3.5, eclatMin: 0.45, jusqua: 0.55 },
+        couleurs: { zenith: { nuit: 0x030817, jour: 0x3f97df, dore: 0x5a5fae }, clair: { nuit: 0x24386e, jour: 0xe6f6ff, dore: 0xffd9a8 }, nuage: { nuit: 0x46557f, jour: 0xffffff, dore: 0xffc7a2 } } } },
     // La mer vivante (Corentin, 10/12/2026), src/moteur/mer.ts. `bancs` de `poissons` poissons qui tournent en rond
     // (rayon `rayonBanc`, `vitesse` en m/s) entre `largeBancs` mètres du bord de la terre ; un poisson saute toutes
     // les `saut.toutes` secondes. `bulles` sources de bulles entre `largeBulles` mètres, une bulle dure `dureeBulle` s.

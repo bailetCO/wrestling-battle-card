@@ -14,6 +14,7 @@ import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cielDe, NOMS_CRENEAUX, type Creneau } from '../moteur/ciel';
+import { creerCiel } from './ciel';
 import { bancsDePoissons, bulle as bulleDeMer, poissonDuBanc, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, rayonTerrain, resterSurTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
@@ -65,6 +66,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const ombre = soleil.shadow.camera;
   ombre.left = -24; ombre.right = 24; ombre.top = 24; ombre.bottom = -24; ombre.near = 1; ombre.far = 100;
   scene.add(soleil, soleil.target);
+  const cielVivant = creerCiel(scene); // soleil, lune, nuages, étoiles, mouettes (src/monde/ciel.ts)
 
   // ---------- Le ciel (Corentin, 10/12/2026) : le soleil suit la date et l'heure du téléphone (src/moteur/ciel.ts).
   // Dehors, la lumière, les ombres et les couleurs du ciel changent avec lui ; dans une salle, l'éclairage est fixe.
@@ -105,6 +107,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     soleil.color.copy(c.astre === 'lune' ? N.astre : J.astre.clone().lerp(D.astre, d));
     soleil.intensity = c.astre === 'lune' ? 2.2 * c.force : 2.2 * c.force * (1 - 0.25 * d);
     versAstre.set(c.vers.x, c.vers.y, c.vers.z);
+    cielVivant.regler(c, ciel);
     clarteMer = 0.35 + 0.65 * k; // l'écume et les bulles ne brillent pas dans la nuit
   }
 
@@ -944,6 +947,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     courbe.inv.value = rapprocher(courbe.inv.value, rayon ? 1 / rayon : 0, dt);
     if (maintenant - cielVu > 500) { cielVu = maintenant; reglerCiel(); }
     animerMer(maintenant / 1000, perso.x, perso.z);
+    cielVivant.animer(maintenant / 1000, camera, dehors && vue !== 'haut', versAstre, Math.hypot(camera.position.x - perso.x, camera.position.z - perso.z), courbe.inv.value);
     soleil.position.set(perso.x + versAstre.x * 45, versAstre.y * 45, perso.z + versAstre.z * 45);
     soleil.target.position.set(perso.x, 0, perso.z);
     camera.updateMatrixWorld();
@@ -1055,6 +1059,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     },
     arreter() {
       refermer();
+      cielVivant.liberer();
       cancelAnimationFrame(boucle);
       observateur.disconnect();
       zone.removeEventListener('touchstart', tDebut);
