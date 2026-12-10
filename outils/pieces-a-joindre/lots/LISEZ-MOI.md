@@ -88,6 +88,7 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
 - Lot « Personnages, suite » (`3d-persos-2.json`, 10/12/2026) : 11 personnages qui ont une fiche 4 vues et pas de modèle
   (joueuse, 4 tenues du joueur, rival, commentateur, arbitre du club, 3 professeurs incognito), même prompt que le lot
   « Créateurs du monde » (rendu validé par Corentin le 10/12).
+- Lot « Tokyo, essai de style » (`3d-tokyo-essai.json`, 10/12/2026) : 18 GLB pour l'essai de nouveau style visuel (quartier d'Asakusa) : porte à lanterne, temple, pagode, torii, trois boutiques, immeuble d'angle, mobilier de rue, bateau, trois arbres. Nouveauté : décors de dessin animé peints (couleurs par sommets ou une texture de 512 px au plus), poids maximum par fiche (4,4 Mo au total). Page : https://claude.ai/artifact/Xq7UZTHRBf4QzB2BufYphw.
 - Une pièce peut finir par « #k/n » (la k-ième des n vues d'une planche, découpée par `construire-3d.py`). Mesurer un
   GLB reçu (triangles, textures, squelette, animations) : `node outils/pieces-a-joindre/mesurer-glb.mjs fichier.glb`.
   État de tout ce qui doit exister en 3D : `docs/monde-ouvert/modeles-3d-etat.md`.
