@@ -15,7 +15,7 @@
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
 import { CAMERAS, FORMES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
-import { REGLES, STANDS, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
+import { REGLES, STANDS, victoiresMalik, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { actionChoisie, nomAction } from '../../moteur/action-monde';
 import { choixDirect, combatLance, suiteAction } from '../../moteur/suite-action';
 import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
@@ -69,6 +69,13 @@ import { NOM_RARETE } from '../carte';
 import { gradeDe, nbExemplaires, niveauCompte } from '../collection';
 import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
+import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
+import { brancherMontre, entrerMontre, majRondMontre, ouvrirMontre, poserRondMontre, signalerFermeMontre, veillerMontre } from './montre';
+import { scenesDuMoment } from './progression';
+import { varianteScene } from '../dialogues';
+import { nonLusDuHall } from './hall';
+import { cartesPossedees, fusionPrete } from '../collection';
+import { contenuEquipeMonde, placesMonde } from '../equipe-monde';
 import { fondDe } from '../fonds';
 import { ECRANS_DU_COMBAT } from '../retour-accueil';
 import { jouer, vibrer } from '../son';
@@ -172,7 +179,11 @@ let petite: HTMLElement | null = null; // la petite fenêtre d'interaction (nom,
 let entete: HTMLElement | null = null; // la barre de la fenêtre d'une section (nom et croix)
 let titreSection = 'Menus';
 let relancerConseil: () => void = () => {};
-let veilleMystere = 0;
+let veilleMystere = 0, veilleMontre = 0;
+// La montre connectée : le lieu où mène « Y aller » (la flèche est reposée à chaque changement de lieu, jusqu'à l'arrivée).
+let cibleMontre: string | null = null;
+// Le joueur avait-il déjà une place dans le monde avant de recevoir la montre ? (null : pas encore regardé)
+let ancienMontre: boolean | null = null;
 
 export const mondeOuvert = () => versionApercu || adminConnu();
 
@@ -798,6 +809,7 @@ function agir(c: Choix, titre: string) {
       sauver(S.collection);
       return void recompenseSurPlace('paquet', { titre: `Quête mystère réussie : ${r.quete.titre}`, boosters: r.boosters });
     }
+    case 'montre': return ouvrirMontre();
     case 'oeuf': {
       const m = mystereDe(S.collection), q = queteEnCours(m);
       if (!q || !m.enCours) return;
@@ -1571,14 +1583,65 @@ const aFaire = () => {
 };
 
 // Le conseil de Darius dans le monde : ce qu'il dit, et le choix qui y mène quand une section s'ouvre d'ici.
+// Dans le monde on ne renvoie plus vers un onglet : Darius nomme le lieu, et la montre y mène (« Y aller »).
+// Les combats gagnés, vus par la montre : ceux du jeu, plus ceux de Malik (un entraînement ne compte pas dans les
+// victoires du jeu, mais c'est bien le premier combat du joueur). Le premier but une fois atteint, il le reste.
+const victoiresMontre = (): number => Math.max(S.collection.victoires + victoiresMalik(S.collection.malik, jourDe()), S.collection.montre?.partis.premiereVictoire ? 1 : 0);
+const objectifDuMoment = () => objectifMonde(etatJoueur(), victoiresMontre());
 function conseilMonde(): { texte: string; choix: Choix[] } {
-  const o = objectifMonde(etatJoueur());
-  const lien = o.lien && affichageMonde(o.lien, false) === 'fenetre' ? o.lien : '';
-  return { texte: o.texte, choix: lien ? [{ nom: o.bouton, ecran: lien }] : [] };
+  const o = objectifDuMoment();
+  return { texte: o.texte, choix: montreRecue(S.collection.montre) ? [{ nom: 'Ouvrir ma montre', action: 'montre' }] : [] };
 }
-function ouvrirConseil() {
-  const c = conseilMonde();
-  ouvrirPetite({ nom: 'Darius', image: DARIUS, portrait: true, texte: c.texte, choix: c.choix, modale: true });
+
+// ---------- La montre connectée (Corentin, 10/12/2026 ; règles : src/moteur/montre.ts, écran : montre.ts) ----------
+// Où est un personnage, en mots (« sur l'Île Montagne », « au dojo de la Maison du club »).
+function ouEst(perso: string): string {
+  const l = Object.values(LIEUX).find((x) => x.objets.some((o) => o.id === perso));
+  if (!l) return 'dans l’archipel';
+  if (l.id === 'club') return 'au dojo de la Maison du club';
+  if (l.dehors) return `à la ${l.nom.split(' · ')[0]}`;
+  return `sur l’${l.nom.replace(/^L’/, '')}`;
+}
+// La photo du jeu que la montre regarde pour décider quel message arrive.
+function faitsMontre(): FaitsMontre {
+  const c = S.collection, jour = jourDe(), e = etatJoueur(), m = mystereDe(c), ev = evenementsActifs();
+  const present = (perso: string | null) => (perso ? { perso, lieu: ouEst(perso) } : null);
+  const ponts = REGLES.voyage.escales.flatMap((x) => ('pont' in x && x.pont ? [{ pont: x.pont, ile: x.nom }] : []));
+  // Le prochain pont à tenter : le premier encore gardé, dans l'ordre des îles ; son gardien écrit.
+  const ferme = ponts.find((x) => !pontLibre(c.ponts, x.pont)), g = ferme ? gardienSuivant(c.ponts, ferme.pont) : null;
+  const q = queteEnCours(m), propose = m.enCours ? null : persosEnAttente(m, c.histoire.etape, ev).map((p) => ({ p, q: queteProposee(m, p, ev) })).find((x) => x.q) ?? null;
+  const ami = c.scenesVues.includes('hcocoach');
+  const toto = totoPresent(c.toto);
+  return {
+    jour, semaine: lundiDe(jour), victoires: victoiresMontre(), pieces: c.dollars, medailles: c.medailles, cartes: cartesPossedees(c),
+    cadeau: e.cadeau, recompenses: e.aOuvrir, equipe: contenuEquipeMonde(c).lutteurs.length, placesEquipe: placesMonde(c), fusion: LUTTEURS.some((l) => fusionPrete(c, l.id)),
+    ponts: ponts.filter((x) => pontLibre(c.ponts, x.pont)).length,
+    gardien: g && ferme && gardiensDuPont(ferme.pont).length ? { perso: g.perso, nom: g.nom.split(',')[0].trim(), ile: `l’${ferme.ile.replace(/^L’/, '')}` } : null,
+    malik: restantsMalik(c.malik, jour), rival: present(rivalPresent(c.rivalMonde)), toto: present(toto), papa: present(papaPresent(c.papaCoco)),
+    maman: mamanDuJour().etat !== 'rendu',
+    mystere: q && m.enCours && queteReussie(m) ? { etat: 'reussie', perso: lieuRemise(q), id: q.id, titre: q.titre } : propose?.q ? { etat: 'proposee', perso: propose.p, id: propose.q.id, titre: propose.q.titre } : null,
+    nouveautes: nonLusDuHall(), scenes: scenesDuMoment().filter((k) => !c.scenesVues.includes(k)).map((k) => varianteScene(k, ami)),
+    tournoiNoel: e.tournoiNoel, championnat: e.championnat, histoire: e.histoire ? { id: e.histoire.id ?? '', titre: e.histoire.titre, objectif: e.histoire.objectif } : null, quete: e.quete,
+  };
+}
+// « Y aller » : la flèche de la mini-carte vers la cible (la porte, le pont ou la sortie qui y mène, depuis ici).
+function guiderVersCible(): 'parti' | 'ici' | 'rien' {
+  if (!cibleMontre || !enCours) return 'rien';
+  const v = versCible(cibleMontre, LIEUX, idLieu);
+  if (!v || miniCaches.has(v)) { cibleMontre = null; return 'rien'; }
+  if (v === cibleMontre && devantMoi?.id === v) { cibleMontre = null; return 'ici'; }
+  enCours.guider(v);
+  if (v === cibleMontre) cibleMontre = null; // la cible est dans ce lieu : la flèche s'efface seule à l'arrivée
+  return 'parti';
+}
+let minuteurNoteMontre = 0;
+function noteMonde(texte: string) {
+  const note = couche?.querySelector<HTMLElement>('.monde-note');
+  if (!note) return;
+  note.textContent = texte;
+  note.hidden = false;
+  clearTimeout(minuteurNoteMontre);
+  minuteurNoteMontre = window.setTimeout(() => { note.hidden = true; }, REGLES.montre.bandeauMs);
 }
 
 // La fenêtre d'un élément du monde. Illustration : celle de la section de son premier choix (src/page/fonds.ts) ;
@@ -1870,6 +1933,7 @@ function fenetreDe(b: Batiment) {
 function holoFerme(f: Ferme | null, surCarte = false) {
   if (!f || !couche) return;
   jouer('pop');
+  signalerFermeMontre(jourDe()); // la première fois, JARVIS l'explique aussi sur la montre
   montrerHolo(f, IMG, (e, pres) => enCours?.holo(e, pres), surCarte ? couche : null);
 }
 // En arrivant sur un pont encore gardé : qui le garde, où il mène, combien de gardiens restent.
@@ -1967,7 +2031,8 @@ function rafraichirMonde() {
   const pastille = couche.querySelector<HTMLElement>('.monde-sac .md-pastille'), rares = echangeablesDuSac(sacCollection()).length;
   if (pastille) { pastille.hidden = !rares; pastille.textContent = `${rares}/${REGLES.collectionObjets.sac}`; }
   const o = couche.querySelector<HTMLElement>('.monde-objectif span');
-  if (o) o.textContent = objectifMonde(etatJoueur()).court;
+  if (o) o.textContent = objectifDuMoment().court;
+  majRondMontre();
   const pieces = couche.querySelector('.monde-gain b');
   if (pieces && !enVol) pieces.textContent = String(S.collection.dollars);
   // L'affaire de Coco perdue par Toto porte son nom de la semaine (« Les chaussures de Coco »).
@@ -1988,13 +2053,11 @@ function rafraichirMonde() {
 // Coup de pouce de Darius dans le monde : après REGLES.coupDePouce.inactiviteMs sans toucher l'écran, son rond apparaît ;
 // un appui ouvre son conseil dans la petite fenêtre, avec le choix qui y mène.
 function brancherCoupDePouce(zone: HTMLElement) {
-  const rond = document.createElement('button');
-  rond.type = 'button';
-  rond.className = 'monde-darius';
-  rond.hidden = true;
-  rond.setAttribute('aria-label', 'Un conseil de Darius');
-  rond.innerHTML = `<img src="${DARIUS}" alt="">`;
-  zone.parentElement!.append(rond);
+  // La montre connectée remplace le médaillon de Darius (Corentin, 10/12/2026) : son rond reste visible une fois la
+  // montre reçue. Après un moment sans toucher l'écran, JARVIS vient à côté d'elle, la flèche montre où quelque
+  // chose attend, et l'œuf de la quête mystère tourne autour de la montre.
+  const rond = poserRondMontre(zone.parentElement!);
+  const conseil = () => document.body.classList.contains('monde-conseil');
   // Avec le rond de Darius (Corentin, 08/12/2026) : le bouton JARVIS, qui gravite autour de lui, et la flèche qui
   // montre où quelque chose attend. Tout disparaît dès que le joueur touche l'écran.
   // L'œuf de la quête mystère gravite à l'opposé de JARVIS. Joueur toujours inactif : l'œuf s'essouffle, JARVIS le
@@ -2018,7 +2081,7 @@ function brancherCoupDePouce(zone: HTMLElement) {
     minuteurOeuf = window.setTimeout(() => { oeuf.hidden = true; document.querySelector('.bouton-bug')?.classList.remove('avale'); }, 600);
   };
   const poursuivre = () => {
-    if (rond.hidden || !oeufVisible(mystereDe(S.collection))) return;
+    if (rond.hidden || !conseil() || !oeufVisible(mystereDe(S.collection))) return;
     oeuf.classList.add('fatigue');
     const debut = Date.now();
     poursuite = window.setInterval(() => {
@@ -2027,8 +2090,8 @@ function brancherCoupDePouce(zone: HTMLElement) {
       if (pres || Date.now() - debut > REGLES.mystere.oeufRattrapageMs) absorber();
     }, 100);
   };
-  const aide = (oui: boolean) => {
-    rond.hidden = !oui;
+  const aide = (oui0: boolean) => {
+    const oui = oui0 && !rond.hidden; // pas de montre (elle n'est pas encore remise) : ni JARVIS, ni flèche, ni œuf
     document.body.classList.toggle('monde-conseil', oui);
     enCours?.fleche(oui);
     clearTimeout(minuteurOeuf); clearInterval(poursuite);
@@ -2058,7 +2121,7 @@ function brancherCoupDePouce(zone: HTMLElement) {
   // Marcher longtemps sans lever le doigt, c'est toucher l'écran : le rond n'apparaît pas pendant la marche.
   zone.addEventListener('touchmove', relancerConseil, { passive: true });
   zone.addEventListener('pointermove', (e) => { if (e.buttons) relancerConseil(); });
-  rond.addEventListener('click', () => { aide(false); ouvrirConseil(); });
+  rond.addEventListener('click', () => aide(false)); // la montre s'ouvre (montre.ts) ; JARVIS, la flèche et l'œuf s'effacent
   relancerConseil();
 }
 
@@ -2083,7 +2146,7 @@ function assurerMonde() {
     </nav>
     <button type="button" class="monde-action" data-action-monde hidden></button>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
-    <button type="button" class="monde-objectif" aria-label="Objectif : voir le conseil de Darius"><span></span></button>
+    <button type="button" class="monde-objectif" aria-label="But du moment : ouvrir ma montre"><span></span></button>
     <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
     <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b></div>
     ${memo || S.collection.position ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Approchez une porte pour entrer.</p>'}
@@ -2104,7 +2167,10 @@ function assurerMonde() {
     if (ou && lieu && !document.body.classList.contains('monde-fenetre')) dessinerMiniCarte(toile, lieu, ou, miniAFaire, miniCaches, c.querySelector<HTMLElement>('.monde-ciel')?.dataset.creneau === 'nuit');
   }, REGLES.monde.miniCarte.periodeMs);
   connues = cartesConnues(S.collection);
-  c.querySelector('.monde-objectif')!.addEventListener('click', ouvrirConseil);
+  // Le but du moment : un appui ouvre la montre (avant la remise : Darius le dit lui-même).
+  c.querySelector('.monde-objectif')!.addEventListener('click', () => (montreRecue(S.collection.montre) ? ouvrirMontre() : ouvrirPetite({ nom: 'Darius', image: DARIUS, portrait: true, texte: conseilMonde().texte, choix: [], modale: true })));
+  // Avant la montre : avait-il déjà une place dans le monde et gagné un combat ? (regardé une fois, avant que la position ne soit notée)
+  if (ancienMontre === null) ancienMontre = !montreRecue(S.collection.montre) && !!S.collection.position && S.collection.victoires > 0;
   const scene = c.querySelector<HTMLElement>('#monde-scene')!;
   chargerModule()
     .then((m) => {
@@ -2114,7 +2180,7 @@ function assurerMonde() {
       const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l]);
       enCours = m.lancerMonde(scene, {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z } : null,
-        surLieu: (nom, id) => { oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
+        surLieu: (nom, id) => { oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         action: surAction,
         caches: aCacher(),
@@ -2123,6 +2189,10 @@ function assurerMonde() {
       if (rep?.quai) enCours.voyager(rep.lieu, rep.quai);
       if (!veillePosition) veillePosition = window.setInterval(() => noterPosition(true), REGLES.monde.position.toutesLes * 1000);
       if (!veilleMystere) veilleMystere = window.setInterval(verifierEloignement, 1000); // personnages perdus de vue
+      if (!veilleMontre) veilleMontre = window.setInterval(veillerMontre, REGLES.montre.veilleMs); // la montre : remise, puis messages
+      entrerMontre();
+      // Aperçu seulement : l'état de la montre et son ouverture, pour les essais automatiques.
+      if (versionApercu) (window as unknown as { __montre?: unknown }).__montre = { recue: () => montreRecue(S.collection.montre), etat: () => S.collection.montre, faits: faitsMontre, ouvrir: () => ouvrirMontre(), veiller: veillerMontre, cible: () => cibleMontre, guide: () => enCours?.guide() ?? null };
       if (versionApercu) (window as unknown as { __monde?: Lance }).__monde = enCours; // essais automatiques de l'aperçu
       // Aperçu seulement : les éléments cachés en ce moment (le robot ne les cherche pas).
       if (versionApercu) (window as unknown as { __caches?: () => string[] }).__caches = aCacher;
@@ -2220,6 +2290,13 @@ export function majAffichageMonde() {
   adresseVue = location.hash;
 }
 
+brancherMontre({
+  poser: poserFenetre, fermer: fermerPetite, visage: visageDe, faits: faitsMontre, objectif: objectifDuMoment, note: noteMonde, rafraichir: rafraichirMonde,
+  // Le monde est à l'écran, le joueur a choisi son personnage, et rien ne le couvre.
+  libre: () => !!couche && !!enCours && location.hash === '#monde' && !petite && !fenetreDuJeu() && !recompenseEnCours() && !enCombat() && !!lireAvatar(S.collection.avatar),
+  ancien: () => ancienMontre === true,
+  aller: (cible) => { cibleMontre = cible; return guiderVersCible(); },
+});
 brancherCollectionMonde({ poser: poserFenetre, fermer: fermerPetite, ficheCarte: (id) => fenetreFiche(id, 'carnet'), carte: () => ouvrirCarte('archipel'), visage: visageDe, ouvert: (lieu) => lieuOuvert()(lieu), rafraichir: rafraichirMonde });
 
 export function ecranMonde() {

@@ -10,6 +10,8 @@ export * from './equipe';
 export * from './objets';
 export * from './quete-mystere';
 export * from './malik';
+export * from './montre';
+export * from './montre-textes';
 export * from './ile-lutteurs';
 export * from './arbitre';
 export * from './commentateur';

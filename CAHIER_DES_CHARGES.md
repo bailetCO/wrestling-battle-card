@@ -1987,20 +1987,33 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   (`REGLES.monde.choixMax` ; au-delà, un autre élément : le Tiroir des réglages à côté du Bureau) ; avec deux choix,
   chacun s'affiche comme une **bannière** (l'illustration de ce qu'il ouvre). Deux **noms qui se chevauchent** à
   l'écran deviennent chacun une icône d'interaction (`etiquettesSerrees`), sinon le nom s'affiche. Les personnages
-  **se tournent vers le joueur** à moins de `distanceRegard`. Le **bouton JARVIS** n'apparaît dans le monde qu'avec
-  le rond de Darius (joueur inactif) et gravite autour de lui ; en même temps, une **flèche** autour du personnage
+  **se tournent vers le joueur** à moins de `distanceRegard`. Le **bouton JARVIS** n'apparaît dans le monde que
+  joueur inactif, à gauche du rond de la montre (qui a remplacé celui de Darius, 10/12/2026) ; en même temps, une **flèche** autour du personnage
   montre l'élément en alerte le plus proche (`cibleAlerte` ; pas de flèche sans alerte, ni devant l'élément). Tout
   disparaît dès que le joueur touche l'écran. Le quatrième marchand s'appelle le **Mercato saisonnier** (sa règle
   d'échange entre saisons reste à écrire). Dans l'aperçu d'essai, « Mon compte » n'ouvre qu'un message (coupé du
   serveur).
+- **Montre connectée** (Corentin, 10/12/2026 ; `REGLES.montre`, règles dans `src/moteur/montre.ts`, textes dans
+  `src/moteur/montre-textes.ts`) : à sa première entrée dans le monde, le joueur voit la **scène d'arrivée** (Darius
+  et Cocoach, en bulles, « Suite » / « Passer ») : Darius lui remet une montre et son premier but, gagner un combat
+  contre Malik à la Maison du club. La montre est un **rond sous la mini-carte** (à la place du médaillon de Darius),
+  toujours visible : visage de celui qui a écrit, pastille des messages non lus ; un message qui arrive le fait
+  bouger un instant et vibrer le téléphone (si le joueur a gardé les vibrations). Son écran montre le **but du
+  moment** avec « Y aller » (la montre se referme et une flèche mène au lieu, à pied : aucune fenêtre ne s'ouvre),
+  puis les **conversations** par personnage et leur historique (`historiqueMax` 60 messages gardés). Écrivent :
+  Darius, Cocoach, JARVIS (premier endroit fermé, nouveautés), Malik (une fois par jour), le Rival, Toto et la Maman
+  de Coco (une fois par semaine), le Papa de Coco, Corentin, le facteur (colis du jour), le gardien du prochain pont.
+  Chaque message « une seule fois » ne revient jamais ; un seul message à la fois, espacés de `ecartMs` (15 s) ;
+  rien n'arrive pendant un combat, une récompense ou une fenêtre. Les scènes de l'histoire sont réécrites pour le
+  monde (des lieux, plus d'onglets) et se lisent sur la montre. Un joueur qui avait déjà avancé dans le monde reçoit
+  la montre avec un accueil court, sans rejouer ce qu'il a déjà fait.
 - **Félicitations de Darius et quête mystère** (Corentin, 08/12/2026 ; `REGLES.mystere`, règles dans
   `src/moteur/quete-mystere.ts`) : toutes les `felicitationToutesLes` (5) quêtes d'histoire réussies, Darius de la
   Maison du club est en alerte et donne un booster rare (un seul, même si plusieurs paliers ont été franchis).
   Lui reparler ensuite lance sa **quête mystère** : une seule à la fois dans tout le jeu, 2 à 5 paliers, rappelée en
   haut du Tableau des quêtes. Première quête, easter egg n° 1 : « Le premier adversaire », réussir 3 quêtes
   d'histoire avec un lutteur de rareté épique ou plus dans Mon équipe (histoire finie : un palier de saison sportive
-  franchi compte). Tant qu'elle est en cours, un **œuf scintillant** gravite autour du rond de Darius, à l'opposé
-  du bouton JARVIS ; après `oeufInactiviteMs` (10 s) sans toucher l'écran, JARVIS le rattrape et le range : l'œuf
+  franchi compte). Tant qu'elle est en cours, un **œuf scintillant** gravite autour du rond de la montre ; après `oeufInactiviteMs` (10 s) sans toucher l'écran, JARVIS le rattrape et le range : l'œuf
   devient un de ses deux choix (à la place de « Aide et support ») et JARVIS prévient le joueur à sa reprise.
   Quête réussie : le personnage est en alerte et remet un booster épique et sa carte mystère (Darius : sa carte ;
   déjà possédée : une carte légendaire). 5 easter eggs au plus dans le jeu (`easterEggsMax`) ; les quatre autres

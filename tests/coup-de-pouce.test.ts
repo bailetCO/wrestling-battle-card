@@ -46,23 +46,37 @@ describe('Coup de pouce de Darius : le conseil', () => {
 import { objectifMonde } from '../src/page/coup-de-pouce';
 
 describe('Monde ouvert : l\'objectif court en haut de l\'écran', () => {
-  const histoire = { titre: 'Ton style', objectif: 'Régler les actions d\'un de tes lutteurs', lien: '#collection', bouton: 'Ouvrir' };
+  const histoire = { id: 'deck', titre: 'Ton style', objectif: 'Régler les actions d\'un de tes lutteurs', lien: '#collection', bouton: 'Ouvrir' };
   it('le cadeau du jour d\'abord : il envoie à la Boîte aux lettres, à pied, sans parler de l\'accueil', () => {
     const o = objectifMonde({ ...vide, cadeau: true, aOuvrir: 2, histoire });
     assert.ok(o.court.includes('Boîte aux lettres') && o.texte.includes('Boîte aux lettres'));
     assert.ok(!o.texte.includes('accueil'));
-    assert.equal(o.lien, '');
+    assert.equal(o.cible, 'lettres');
   });
-  it('puis les récompenses à ouvrir (Vestiaire), puis l\'histoire, la quête du jour, et la Carrière par défaut', () => {
+  it('puis les récompenses à ouvrir (Vestiaire), puis l\'histoire, la quête du jour, et la Carrière par défaut : chaque but a son lieu', () => {
     assert.ok(objectifMonde({ ...vide, aOuvrir: 2, histoire }).court.includes('2 récompenses'));
-    assert.equal(objectifMonde({ ...vide, aOuvrir: 2 }).lien, ''); // à pied, au Coffre du Vestiaire
+    assert.equal(objectifMonde({ ...vide, aOuvrir: 2 }).cible, 'vestiaire-coffre'); // à pied, au Coffre du Vestiaire
     assert.ok(objectifMonde({ ...vide, aOuvrir: 2 }).texte.includes('Coffre du Vestiaire'));
     assert.equal(objectifMonde({ ...vide, histoire }).court, 'Histoire : Ton style');
-    assert.equal(objectifMonde({ ...vide, histoire }).lien, '#collection');
-    assert.equal(objectifMonde({ ...vide, quete: { texte: 'Gagner', reste: 1 } }).lien, '#quetes');
-    assert.equal(objectifMonde(vide).lien, '#arene');
+    assert.equal(objectifMonde({ ...vide, histoire }).cible, 'vestiaire-casiers');
+    assert.ok(objectifMonde({ ...vide, histoire }).texte.includes('Casiers du Vestiaire'));
+    assert.equal(objectifMonde({ ...vide, quete: { texte: 'Gagner', reste: 1 } }).cible, 'quetes');
+    assert.equal(objectifMonde(vide).cible, 'nations-entree');
+  });
+  it('aucun combat gagné : le premier but est le premier combat, chez Malik', () => {
+    const o = objectifMonde({ ...vide, cadeau: true, histoire }, 0);
+    assert.equal(o.cible, 'club-malik');
+    assert.ok(o.texte.includes('Malik'));
+  });
+  it('on ne parle plus d\'onglet ni de menu : on nomme un lieu', () => {
+    for (const e of [{ ...vide, cadeau: true }, { ...vide, aOuvrir: 1 }, { ...vide, tournoiNoel: 'combat' as const }, { ...vide, championnat: 2 }, { ...vide, histoire }, { ...vide, quete: { texte: 'Gagner', reste: 2 } }, vide]) {
+      const o = objectifMonde(e);
+      assert.doesNotMatch(`${o.court} ${o.texte}`, /onglet|\bmenus?\b|accueil/i);
+      assert.ok(o.cible, o.court);
+    }
   });
   it('reste court : il tient sur une ligne de téléphone', () => {
-    for (const e of [{ ...vide, cadeau: true }, { ...vide, aOuvrir: 12 }, { ...vide, championnat: 3 }, vide]) assert.ok(objectifMonde(e).court.length <= 34, objectifMonde(e).court);
+    for (const e of [{ ...vide, cadeau: true }, { ...vide, aOuvrir: 12 }, { ...vide, championnat: 3 }, { ...vide, tournoiNoel: 'inscription' as const }, vide]) assert.ok(objectifMonde(e).court.length <= 34, objectifMonde(e).court);
+    assert.ok(objectifMonde(vide, 0).court.length <= 34);
   });
 });

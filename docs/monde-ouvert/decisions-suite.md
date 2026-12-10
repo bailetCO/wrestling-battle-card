@@ -1737,3 +1737,44 @@ Deux décisions de Corentin (section précédente), codées ensemble.
 **Non vérifié** : la double jambe sur un gardien de pont, le Rival, Toto, le Coureur, un fantôme de l'île ou le lutteur
 recherché n'a pas pu être jouée à l'écran (pas de modèle 3D, ou défi qui s'impose avant) : leurs règles sont testées,
 pas leur affichage. Le rendu sur un vrai iPhone (Safari). Photos : dossier de travail de l'agent (`agent-action2/photos/`).
+
+
+## La montre connectée : ce qui est construit (10/12/2026)
+
+- **Règles sans affichage** : `src/moteur/montre.ts` (boîte de messages, lu / non lu, historique borné, déclencheurs
+  « une seule fois », but du moment et sa cible, chemin de « Y aller », remise). **Chiffres** : `REGLES.montre`.
+  **Tous les textes** : `src/moteur/montre-textes.ts`. **Tests** : `tests/montre.test.ts` (31), un par règle.
+- **Remise** : à la première entrée dans le monde (personnage choisi), la scène d'arrivée se joue toute seule, en
+  bulles (Darius et Cocoach, 7 répliques, « Suite » / « Passer »). C'est la seule scène qui s'impose : tout le reste
+  arrive comme un **message** (le rond bouge un instant, le téléphone vibre s'il sait le faire et si le joueur a gardé
+  les vibrations, un petit mot dit qui écrit) et se lit quand le joueur ouvre sa montre.
+- **Premier but** : gagner un combat contre Malik, à la Maison du club (le voisin de la piste ; ses combats
+  comptent pour la montre même s'ils ne comptent pas dans les victoires du jeu). Tant que ce n'est pas fait, personne
+  d'autre n'écrit.
+- **Le rond « Montre »** remplace le médaillon de Darius sous la mini-carte : toujours visible une fois la montre
+  reçue, il montre le visage de celui qui a écrit et une pastille de non-lus. Joueur inactif : JARVIS vient à sa
+  gauche, la flèche se pose, l'œuf de la quête mystère tourne autour de la montre (comme avant autour de Darius).
+  La ligne d'objectif en haut de l'écran ouvre aussi la montre.
+- **L'écran de la montre** (fenêtre sur le monde, fond « histoire », une des 17 illustrations) : le but du moment
+  et « Y aller », les conversations par personnage (visage, non-lus, dernière phrase), l'historique d'une
+  conversation, « Relire ». **« Y aller » n'ouvre aucune fenêtre** : il referme la montre et pose la flèche vers le
+  lieu (porte du bâtiment, navette ou pont si la cible est ailleurs).
+- **Qui écrit, et quand** : Darius et Cocoach (première victoire, sachet à ouvrir, équipe, fusion, boutique, club,
+  premier pont, Route des Nations, quête mystère, et chaque scène de l'histoire, réécrite pour le monde) ; Malik (une
+  fois par jour s'il reste un entraînement) ; le Rival (quand il se pose quelque part) ; Toto et la Maman de Coco
+  (une fois par semaine) ; le Papa de Coco (quand il apparaît) ; Corentin (une fois) ; Resul le facteur (le colis du
+  jour) ; le gardien du prochain pont ; JARVIS (premier endroit fermé rencontré, nouveautés du Hall une fois par
+  semaine). Un message à la fois, espacés de `ecartMs` (15 s).
+- **Joueur qui avait déjà avancé** (une position enregistrée dans le monde et au moins une victoire) : pas de scène
+  d'arrivée, un accueil court ; ce qui est déjà vrai pour lui est noté sans message (rien n'est rejoué). À confirmer.
+- **Sauvegarde** : champ `montre` (facultatif). Un correspondant ou un texte inconnu (version plus récente) est gardé.
+- **Scènes réécrites** : les 54 scènes de `src/page/dialogues.ts` (151 répliques) ont leur version « monde » dans
+  `SCENES_MONTRE` (mêmes clés, mêmes anecdotes, lieux à pied au lieu d'onglets) ; `dialogues.ts` n'est pas touché :
+  l'ancienne version du jeu garde ses textes. Les 33 guides d'étape de l'histoire (`GUIDES_MONTRE`) et les buts du
+  moment (`OBJECTIFS_MONTRE`) nomment un lieu, plus un onglet.
+- **Robot** : `MONTRE=1 node outils/apercu-jeu/essai.mjs`. Dans les autres parcours, le robot passe la scène
+  d'arrivée dès qu'elle s'affiche.
+- **Images à faire générer** (rien n'a été créé ; dessins provisoires) : l'icône de la montre (rond sous la
+  mini-carte) ; les visages de la Maman de Coco, du Papa de Coco et de Toto (leur initiale en attendant).
+- **À vérifier avec Corentin** : la règle « joueur qui avait déjà avancé » ; le premier but (Malik) ; le rythme des
+  messages ; les lieux où se valide chaque étape de l'histoire (`REGLES.montre.histoire`).

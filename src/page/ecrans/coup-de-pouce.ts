@@ -55,7 +55,7 @@ export function etatJoueur(): EtatJoueur {
     aOuvrir: c.aOuvrir.length,
     tournoiNoel: noel,
     championnat: champ,
-    histoire: etape ? { titre: etape.titre, objectif: etape.objectif, lien: etape.lien, bouton: etape.bouton } : null,
+    histoire: etape ? { id: etape.id, titre: etape.titre, objectif: etape.objectif, lien: etape.lien, bouton: etape.bouton } : null,
     quete: q && def ? { texte: def.texte(q.param), reste: Math.max(1, def.but - q.progres) } : null,
   };
 }

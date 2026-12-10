@@ -1,0 +1,93 @@
+/* La montre connectée (Corentin, 10/12/2026). Écran : src/page/ecrans/montre.ts ; règles : src/moteur/montre.ts.
+   Le rond sous la mini-carte (mm-), l'écran de la montre (mt-), la scène en bulles (scene-montre).
+   Pensé pour un iPhone tenu droit (390 × 844) : zones de sécurité, cibles d'au moins 44 px. */
+
+/* ---------- Le rond « Montre », à la place du médaillon de Darius : même liseré doré, même étiquette ---------- */
+.monde-montre { position: absolute; right: 14px; top: calc(140px + env(safe-area-inset-top)); z-index: 4; width: 48px; height: 48px; padding: 0; border: 3px solid #e8b64c; border-radius: 50%; background: #12305a; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.monde-montre[hidden] { display: none; }
+.monde-montre::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; } /* la zone à toucher : 54 px */
+.monde-montre::after { content: 'Montre'; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); padding: 2px 6px; border-radius: 7px; background: #e8b64c; color: #061127; font: 900 8px/1 system-ui, -apple-system, sans-serif; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.monde-montre:active { filter: brightness(.82); scale: .96; }
+.mm-cadran { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; overflow: hidden; }
+.mm-cadran .mm-icone { width: 34px; height: 34px; display: block; }
+.mm-cadran img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.mm-pastille { display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #e5394a; border: 2px solid #fff; color: #fff; font: 900 11px/1 system-ui, -apple-system, sans-serif; font-style: normal; font-variant-numeric: tabular-nums; }
+.mm-pastille[hidden] { display: none; }
+.monde-montre .mm-pastille { position: absolute; top: -7px; right: -7px; z-index: 1; }
+/* Un message arrive : le rond se secoue un instant (pas d'animation si le joueur l'a demandé au téléphone). */
+@keyframes mm-secousse { 0%, 100% { transform: none; } 15% { transform: rotate(-14deg) scale(1.12); } 30% { transform: rotate(12deg) scale(1.12); } 45% { transform: rotate(-9deg) scale(1.08); } 60% { transform: rotate(7deg) scale(1.05); } 80% { transform: rotate(-3deg); } }
+.monde-montre.mm-secoue { animation: mm-secousse .9s ease-in-out; box-shadow: 0 4px 14px rgba(0, 0, 0, .5), 0 0 0 5px rgba(255, 224, 138, .55); }
+@media (prefers-reduced-motion: reduce) { .monde-montre.mm-secoue { animation: none; } }
+/* Le petit bandeau « qui écrit », sous le rond : il ne se touche pas (le rond est juste au-dessus). */
+.monde-montre-note { position: absolute; z-index: 4; right: 10px; top: calc(206px + env(safe-area-inset-top)); max-width: min(250px, calc(100% - 24px)); margin: 0; padding: 7px 11px; border-radius: 12px 4px 12px 12px; background: rgba(6, 17, 39, .93); border: 1px solid #e8b64c; color: #eef2f8; font: 500 12.5px/1.3 system-ui, -apple-system, sans-serif; pointer-events: none; animation: mm-note .3s ease-out; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.monde-montre-note[hidden] { display: none; }
+.monde-montre-note b { color: #ffe08a; font-weight: 800; margin-right: 3px; }
+@keyframes mm-note { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .monde-montre-note { animation: none; } }
+/* Une fenêtre couvre le monde, une récompense s'ouvre : le rond et son bandeau s'effacent, comme les autres boutons. */
+body.dans-monde:has(.mp-voile) :is(.monde-montre, .monde-montre-note), body.dans-monde:has(.revelation) :is(.monde-montre, .monde-montre-note),
+body.monde-fenetre :is(.monde-montre, .monde-montre-note), body.dans-monde:has(> .scene-dialogue) .monde-montre-note { visibility: hidden; }
+body.dans-monde:has(.mp-voile, .revelation, > .voile, > .scene-dialogue) :is(.monde-montre, .monde-montre-note) { visibility: hidden; }
+
+/* ---------- Les visages (liste, historique) : l'initiale dessous, l'image dessus quand elle existe ---------- */
+.mt-visage { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; border: 2px solid #e8b64c; background: #12305a; }
+.mt-visage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mt-initiale { display: grid; place-items: center; width: 100%; height: 100%; color: #ffe08a; font: 900 20px/1 var(--police, system-ui); }
+.mm-cadran .mt-initiale { font-size: 22px; }
+.mt-de-jarvis { border-color: #4fb3ff; }
+.mt-de-rival, .mt-de-gardien { border-color: #e5394a; }
+
+/* ---------- L'écran de la montre : un panneau bleu bordé d'or, sur l'illustration de sa section ---------- */
+.monde-presentoir.mt-montre {
+  flex: 1 1 auto; width: auto; min-width: 0; min-height: 0; box-sizing: border-box;
+  margin: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); padding: 12px;
+  border-radius: 18px; border: 2px solid #e8b64c; box-shadow: 0 10px 24px rgba(0, 0, 0, .55);
+  background: linear-gradient(180deg, rgba(18, 52, 104, .9), rgba(11, 34, 80, .96)), var(--mt-fond, none) center / cover no-repeat, #0b2250;
+}
+.mt-montre .mp-haut h2 { font-size: 23px; color: #fff; text-shadow: 0 2px 0 #061127; }
+.mt-montre .mt-retour { font-size: 26px; line-height: 1; padding-bottom: 3px; }
+.mt-sous { margin: 2px 0 8px; font-size: 13px; color: #b3c3dc; }
+.mt-etiquette { margin: 0; font: 800 11px/1.2 system-ui, -apple-system, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #e8b64c; }
+.mt-but { margin-top: 10px; padding: 12px; border-radius: 14px; background: rgba(3, 8, 22, .62); border: 1px solid rgba(232, 182, 76, .55); }
+.mt-but h3 { margin: 4px 0 4px; font-size: 18px; line-height: 1.2; color: #fff; }
+.mt-but .mt-texte { margin: 0; font-size: 14.5px; line-height: 1.4; color: #dbe6f7; }
+.mt-but .principal { width: 100%; min-height: 46px; margin-top: 10px; }
+.mt-titre-liste { margin: 14px 2px 6px; }
+.mt-liste { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 7px; align-content: start; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.mt-conv { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 62px; padding: 7px 10px; border-radius: 14px; border: 1px solid rgba(179, 195, 220, .25); background: rgba(3, 8, 22, .55); color: #eef2f8; text-align: left; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+.mt-conv:active { filter: brightness(.85); }
+.mt-conv.mt-neuf { border-color: #e8b64c; background: rgba(40, 30, 6, .6); }
+.mt-conv-texte { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.mt-conv-texte b { font-size: 15px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-conv-texte span { font-size: 13px; line-height: 1.25; color: #b3c3dc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-conv.mt-neuf .mt-conv-texte span { color: #f3e6bd; font-weight: 700; }
+.mt-conv-fin { flex: none; display: grid; justify-items: end; gap: 4px; }
+.mt-conv-fin small { font-size: 11px; color: #8fa3c4; }
+
+/* Une conversation : l'historique, du plus ancien au plus récent */
+.mt-fil { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 12px; align-content: start; padding: 2px 2px 6px; -webkit-overflow-scrolling: touch; }
+.mt-message { display: grid; gap: 6px; padding: 9px; border-radius: 14px; background: rgba(3, 8, 22, .5); border: 1px solid rgba(179, 195, 220, .2); }
+.mt-message.mt-neuf { border-color: #e8b64c; }
+.mt-date { margin: 0; text-align: center; font-size: 11.5px; color: #8fa3c4; }
+.mt-date b { color: #ffe08a; }
+.mt-bulle { display: flex; align-items: flex-end; gap: 8px; }
+.mt-bulle .mt-visage { width: 36px; height: 36px; }
+.mt-bulle .mt-initiale { font-size: 16px; }
+.mt-bulle p { margin: 0; padding: 7px 10px; border-radius: 14px 14px 14px 4px; background: #fffdf6; color: #10203c; font-size: 14.5px; line-height: 1.35; }
+.mt-bulle p b { display: block; font-size: 12px; color: #b5531a; }
+.mt-bulle.mt-droite { flex-direction: row-reverse; }
+.mt-bulle.mt-droite p { border-radius: 14px 14px 4px 14px; background: #ffeceb; }
+.mt-bulle.mt-droite p b { color: #c62f3d; }
+.mt-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.mt-actions button { min-height: 44px; padding: 0 16px; flex: 0 1 auto; }
+
+/* ---------- La scène en bulles (l'affichage des scènes du jeu), par-dessus le monde ---------- */
+.scene-dialogue.scene-montre { z-index: 960; padding-top: calc(12px + env(safe-area-inset-top)); }
+.scene-montre .scene-cadre { max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.scene-montre .scene-boutons button { min-height: 46px; }
+.scene-montre .scene-boutons .lien { min-width: 76px; padding: 0 10px; color: #fff; }
+.scene-montre .scene-boutons .lien[hidden] { display: block; visibility: hidden; }
+.scene-montre .r-autre .replique-portrait { position: relative; border-color: #e8b64c; background: #12305a; }
+.scene-montre .r-autre .replique-portrait img { position: absolute; inset: 0; object-fit: cover; }
+.scene-montre .r-autre .replique-bulle b { color: #123a7a; }
+@media (prefers-reduced-motion: reduce) { .scene-montre .replique.nouvelle { animation: none; } }
