@@ -200,3 +200,16 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   validé la fiche.
 - Code des skins : plan proposé à Corentin, en attente de son accord (rien de codé).
 
+## Skins : réponses de Corentin et premier code (discussion secondaire, 10/12/2026, QCM)
+- **Qui** : toutes les personnes réelles, sponsors compris (25 personnes ; Team Warrior toujours exclue), chacune dans
+  la tenue de son modèle actuel. Eric a deux skins : sa tenue officielle et la tenue Blackout.
+- **Quelle carte** : n'importe quelle carte de la personne suffit.
+- **Dialogues** : le buste reste celui du joueur ; le skin ne change que le personnage en 3D.
+- **Codé** (sans attendre les modèles, accord de Corentin) : règles `src/moteur/skins.ts`, liste `REGLES.skins`,
+  sauvegarde du skin porté (`skin`), 10 tests (`tests/skins.test.ts`). **Pas encore** : l'écran (rangée « Skins » du
+  casier « Mes tenues », bouton sur la fiche de la carte, pastille irisée) et le branchement du modèle 3D du joueur.
+- **À confirmer** : les cartes à plusieurs de Jo (stands Nemea et Prozis) et de Cocoach (stand WBC) comptent pour leur
+  skin. **À savoir** : Yalouz et Yanis n'ont pas de carte dans le jeu, leur skin ne peut pas encore se débloquer ; le
+  skin Cocoach est aujourd'hui le même modèle que le personnage du joueur ; le modèle de Micka est livré mais pas rangé
+  dans le jeu (son skin attend).
+

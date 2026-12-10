@@ -1,0 +1,57 @@
+// Les skins du joueur dans le monde ouvert (Corentin, 10/12/2026). Règles sans affichage.
+// Un skin = l'apparence 3D d'une personne réelle du jeu, que le joueur porte à la place de son personnage.
+// - Un skin n'est proposé que si le joueur possède une carte de la personne (n'importe laquelle). Il est gratuit.
+// - Les skins sont filtrés par le personnage choisi au début (« lutteur » ou « lutteuse »).
+// - Un skin dont le modèle 3D n'est pas encore rangé dans le jeu n'est pas proposé.
+// - Team Warrior (une équipe) n'a pas de skin. Eric en a deux (tenue officielle, tenue Blackout).
+// - Le skin ne change que le personnage en 3D : le buste des bulles de dialogue reste celui du joueur.
+// - Si le skin porté n'est plus permis (carte perdue, fichier absent), le joueur retrouve son personnage.
+// La liste et les exceptions : REGLES.skins (config.ts).
+import { REGLES } from './config';
+import { personneDe } from './cartes-niveaux';
+import type { Avatar } from './monde';
+
+const S = REGLES.skins;
+export type Skin = (typeof S.liste)[number];
+
+/** Ce qu'il faut savoir du joueur : son personnage, les cartes qu'il possède, les modèles 3D rangés dans le jeu. */
+export interface ContexteSkins { avatar: Avatar | undefined; cartes: readonly string[]; fichiers: readonly string[] }
+
+export const trouverSkin = (id: unknown): Skin | undefined => S.liste.find((s) => s.id === id);
+
+/** Cette carte est-elle une carte de la personne ? (ses cartes Créateur, Classique, Noël, Summer… et ses cartes à plusieurs) */
+export const carteDeLaPersonne = (idCarte: string, personne: string): boolean =>
+  personneDe(idCarte) === personne || (S.cartesEnPlus[personne] ?? []).includes(idCarte);
+
+/** Les skins d'une carte (pour sa fiche) : ceux de sa personne. Aucun pour un lutteur inventé ou une équipe. */
+export const skinsDeLaCarte = (idCarte: string): Skin[] => S.liste.filter((s) => carteDeLaPersonne(idCarte, s.personne));
+
+/** Pourquoi ce skin n'est pas proposé (null : il l'est). */
+export function refusSkin(s: Skin, c: ContexteSkins): 'personnage' | 'carte' | 'modele' | null {
+  if (c.avatar !== s.sexe) return 'personnage';
+  if (!c.cartes.some((id) => carteDeLaPersonne(id, s.personne))) return 'carte';
+  if (!c.fichiers.includes(s.modele)) return 'modele';
+  return null;
+}
+
+/** Les skins proposés au joueur, dans l'ordre de l'écran. */
+export const skinsProposes = (c: ContexteSkins): Skin[] => S.liste.filter((s) => refusSkin(s, c) === null);
+
+/** Lecture d'une sauvegarde : un skin connu, ou rien. */
+export const lireSkin = (x: unknown): string | undefined => trouverSkin(x)?.id;
+
+/** Le skin vraiment porté : celui de la sauvegarde s'il est encore permis, sinon aucun (null). */
+export function skinPorte(sauve: string | undefined, c: ContexteSkins): Skin | null {
+  const s = trouverSkin(sauve);
+  return s && refusSkin(s, c) === null ? s : null;
+}
+
+/** Le joueur met un skin (ou l'enlève avec null). Gratuit ; refusé si le skin n'est pas proposé. */
+export function porterSkin(sauve: string | undefined, id: string | null, c: ContexteSkins): { skin: string | undefined; mis: boolean } {
+  if (id === null) return { skin: undefined, mis: true };
+  const s = trouverSkin(id);
+  return s && refusSkin(s, c) === null ? { skin: s.id, mis: true } : { skin: sauve, mis: false };
+}
+
+/** Le modèle 3D du joueur : celui de son skin, sinon son modèle habituel. */
+export const modeleDuJoueur = (sauve: string | undefined, c: ContexteSkins): string => skinPorte(sauve, c)?.modele ?? REGLES.monde.modeles.joueur;
