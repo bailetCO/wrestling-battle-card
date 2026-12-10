@@ -29,6 +29,7 @@
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
 //   HALL=1 node outils/apercu-jeu/essai.mjs            le Hall d'accueil (guichets, compteur des joueurs qui ont testé, annonces, passeport, embarquement, piste, retour) : 1 à 2 min
 //   SKINS=1 node outils/apercu-jeu/essai.mjs           les skins du joueur au casier « Mes tenues » (rangée, skin mis, personnage 3D changé, repris au retour, enlevé) et sur la fiche d'une carte : 20 s
+//   node outils/apercu-jeu/essai-haut.mjs               le haut de l'écran du monde (bulles qui se chevauchent, objectif coupé) : fichier à part
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
 //   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire, le relevé des deux, sa garde pour rire ; puis sur Malik et sur Tengiz : leur combat) : 3 min
 //   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets dont 2 du coffre-fort, échange) : 1 min

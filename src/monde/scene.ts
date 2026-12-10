@@ -15,7 +15,7 @@ import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, p
 import { POSES_RELEVE } from './poses-releve';
 import { instantSemblant } from '../moteur/suite-action';
 import { poseSemblant } from './poses-semblant';
-import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
+import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, cameraDegagee, lacetSuivant, leveeSuivante, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, souffle, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -869,6 +869,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let perso: Personnage = nouveauPersonnage();
   const vise = new THREE.Vector3();
   let solVu = 0; // la hauteur du sol sous le joueur, suivie en douceur par la caméra
+  let approcheCamera = 0; // de combien (0 à 1) la caméra de suivi s'est rapprochée du joueur pour le voir par-dessus une butte
+  let leveeCamera = 0; // de combien la caméra de suivi est montée pour que son regard passe au-dessus du terrain
   // La caméra de suivi (règles : src/moteur/camera-suivi.ts). Le robot de test garde la vue de haut et le monde plat
   // (le plus léger), sauf quand il vient essayer cette caméra (window.__robotCamera, posé par essai.mjs : CAMERA=1).
   const S3 = R.camera.suivi3e;
@@ -1192,8 +1194,17 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     } else {
       // Derrière le joueur, jamais sous le relief.
       const c = placeCameraSuivi(vu, lacet, tangage, zoom);
-      camera.position.set(c.x, Math.max(SOL + solVu + c.y, SOL + marche(c.x, c.z) + S3.garde), c.z);
-      vise.set(c.vise.x, SOL + solVu + c.vise.y, c.vise.z);
+      const prevue = (x: number, z: number) => Math.max(SOL + solVu + c.y, SOL + marche(x, z) + S3.garde);
+      // Ni son regard : si une butte la sépare du joueur, elle se rapproche, puis monte au-dessus (très vite), et revient en douceur.
+      const tete = { x: vu.x, y: SOL + Math.max(solVu, marche(vu.x, vu.z)) + S3.regard.tete, z: vu.z };
+      const degagee = cameraDegagee(vu, c, prevue, tete, (x, z) => SOL + marche(x, z));
+      approcheCamera = leveeSuivante(approcheCamera, 1 - degagee.recul, dt);
+      leveeCamera = leveeSuivante(leveeCamera, degagee.levee, dt);
+      const cx = vu.x + (c.x - vu.x) * (1 - approcheCamera), cz = vu.z + (c.z - vu.z) * (1 - approcheCamera);
+      camera.position.set(cx, prevue(cx, cz) + leveeCamera, cz);
+      // Rapprochée, elle vise le joueur lui-même (sinon il glisse sous la barre des menus).
+      const v = Math.min(1, approcheCamera * S3.regard.viseJoueur);
+      vise.set(c.vise.x + (vu.x - c.vise.x) * v, SOL + solVu + c.vise.y + (tete.y - SOL - solVu - c.vise.y) * v, c.vise.z + (vu.z - c.vise.z) * v);
     }
     camera.lookAt(vise);
     // Le monde en boule suit le joueur ; sa courbure change en douceur d'un lieu à l'autre.

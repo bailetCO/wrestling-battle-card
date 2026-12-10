@@ -2057,7 +2057,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   premier doigt posé, où qu'il soit, fait marcher ; seul un deuxième doigt posé en même temps fait tourner et monter la caméra** ;
   dès qu'il est lâché, elle revient dans le dos du lutteur (même à l'arrêt) et reprend son inclinaison. Un ancien réglage « je
   tourne au doigt » gardé dans une sauvegarde se lit « Dans mon dos ». **Cadrage** : les pieds du lutteur sont à 43,5 % de la
-  hauteur de l'écran en partant du bas (`piedsEcran`, entre 42 et 45 %), au-dessus des 2/5 : le pouce ne le cache plus. Quatre formes du monde : plat, légèrement
+  hauteur de l'écran en partant du bas (`piedsEcran`, entre 42 et 45 %), au-dessus des 2/5 : le pouce ne le cache plus. **La caméra ne traverse jamais le terrain, ni son regard** (Corentin, iPhone, 10/12/2026 ; `suivi3e.regard`) : si une butte la sépare du lutteur, elle se rapproche de lui (jusqu'à 30 % de sa distance), puis monte juste assez pour passer au-dessus ; elle le vise alors lui-même, et revient en douceur. Quatre formes du monde : plat, légèrement
   bombé, globe, petite planète (par défaut). Seul le dessin est courbé : les règles, les distances et la carte restent celles d'un
   monde plat. Dans les maisons : toujours vue de haut et sol plat. Sur les ponts : au plus « légèrement bombé ». Le réglage se fait
   sur la **Caméra de Corentin**, posée dans sa maison (« Régler la caméra », « Changer la forme du monde ») ; il est gardé dans la

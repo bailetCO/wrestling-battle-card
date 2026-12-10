@@ -235,3 +235,18 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   *skin de combattant* d'une carte (un style posé sur la carte, déjà fait par la discussion principale dans
   `mon-lutteur.ts`), pas du skin 3D du joueur. Rien de plus à coder de ce côté pour les skins du joueur.
 
+
+## Caméra dans les pentes et haut de l'écran (discussion secondaire, 10/12/2026 soir)
+
+- **Signalé par Corentin sur iPhone** (photo non reçue) : caméra sous le sol dans les pentes de l'île principale, deux
+  bulles superposées en haut à gauche, texte de Darius coupé.
+- **Caméra** : elle n'était jamais sous le sol, mais son regard traversait une butte dans 5 % des vues de l'île
+  principale (jusqu'à 6,7 m de terre devant le joueur). Réparé dans `camera-suivi.ts` (`cameraDegagee`,
+  `hauteurSansTraverser`, `leveeSuivante`) : elle se rapproche d'abord, monte ensuite, vise le joueur. Un premier essai
+  « monter seulement » levait la caméra de 25 m (joueur minuscule) : abandonné après photo. Test : balayage de toutes
+  les îles dans `tests/camera-suivi.test.ts`.
+- **Haut de l'écran** : l'annonce du ciel (« Le jour se lève ») passait sous la mini-carte et touchait la pastille des
+  pièces (petit écran ou beaucoup de pièces) : elle s'affiche maintenant sous la mini-carte. Deux objectifs longs étaient
+  coupés par « … » : l'objectif passe sur deux lignes. Contrôle : `node outils/apercu-jeu/essai-haut.mjs` (et `L=320`).
+- **À confirmer par Corentin** : sans la photo, ce sont les défauts mesurés ; s'il en voyait d'autres, la renvoyer.
+- **Vu au passage, non réparé** : l'étiquette d'alerte d'un personnage peut passer sous le bouton Montre.

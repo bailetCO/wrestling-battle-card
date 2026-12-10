@@ -1892,7 +1892,17 @@ export const REGLES = {
     // `garde` : elle reste au moins à cette hauteur au-dessus du sol (relief).
     camera: { recul: 15, hauteur: 19.6, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5,
       suivi3e: { defaut: 'dos' as 'haut' | 'dos', distance: 17, hauteur: 3, monte: 1.2, tangage: 0.42, tangageMin: 0.08, tangageMax: 1.1, piedsEcran: 0.435,
-        rotation: 1.2, retour: 4, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, garde: 1.5 },
+        rotation: 1.2, retour: 4, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, garde: 1.5,
+        // Le regard ne traverse jamais le terrain (signalé par Corentin sur iPhone, 10/12/2026) : si une butte se trouve
+        // entre la caméra et le joueur, la caméra monte juste assez pour passer au-dessus. `points` : nombre de points
+        // contrôlés le long du regard ; `depuis` : on contrôle à partir de cette part du trajet joueur → caméra (tout
+        // près du joueur, c'est le sol sous ses pieds) ; `marge` : mètres gardés au-dessus du terrain à la caméra (elle
+        // diminue vers le joueur) ; `tete` : hauteur visée sur le joueur ; `montee`, `descente` : vitesses de la levée (elle
+        // monte très vite, en un cinquième de seconde, sans saut d'image ; elle redescend en douceur).
+        // Avant de monter, la caméra se rapproche du joueur (sinon, levée de 25 m, il devient minuscule) : par crans de
+        // `pas`, jusqu'à `reculMin` de sa distance ; elle s'arrête au premier cran où `leveeMax` mètres de levée suffisent.
+        // `viseJoueur` : rapprochée, elle vise le joueur lui-même (1.4 : en plein dès 70 % de rapprochement).
+        regard: { points: 32, depuis: 0.12, marge: 1.2, tete: 1.5, montee: 14, descente: 2.5, reculMin: 0.3, pas: 0.05, leveeMax: 2.5, viseJoueur: 1.4 } },
     // Les noms des réglages, dans la fenêtre de la caméra posée dans la Maison de Corentin.
     noms: { haut: 'Vue de haut', dos: 'Dans mon dos (un 2ᵉ doigt la fait tourner)' } },
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la

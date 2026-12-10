@@ -109,3 +109,38 @@ export function hauteurEcran(cam: { x: number; y: number; z: number }, vise: { x
   const axe = (a: { x: number; y: number; z: number }) => Math.atan2(a.y - cam.y, Math.hypot(a.x - cam.x, a.z - cam.z));
   return 0.5 + Math.tan(axe(point) - axe(vise)) / (2 * Math.tan((champ * Math.PI) / 360));
 }
+
+/**
+ * La hauteur de la caméra pour que son regard vers le joueur ne traverse pas le terrain (Corentin, 10/12/2026 : dans
+ * les pentes, la caméra passait sous le sol). `cam` : la caméra prévue ; `tete` : le point du joueur qu'on doit voir ;
+ * `sol(x, z)` : la hauteur du terrain dessiné, dans le même repère. On contrôle des points le long du regard : si le
+ * terrain (plus une marge, pleine à la caméra, nulle au joueur) dépasse la ligne, la caméra monte. Jamais plus bas
+ * que la hauteur prévue.
+ */
+export function hauteurSansTraverser(cam: { x: number; y: number; z: number }, tete: { x: number; y: number; z: number }, sol: (x: number, z: number) => number, G: typeof S.regard = S.regard): number {
+  let y = cam.y;
+  for (let i = 0; i <= G.points; i++) {
+    const f = G.depuis + ((1 - G.depuis) * i) / G.points; // 0 = le joueur, 1 = la caméra
+    const besoin = sol(tete.x + (cam.x - tete.x) * f, tete.z + (cam.z - tete.z) * f) + G.marge * f;
+    y = Math.max(y, tete.y + (besoin - tete.y) / f); // la hauteur de caméra qui fait passer la ligne par ce point
+  }
+  return y;
+}
+/** La levée de la caméra d'une image à l'autre : elle monte très vite (sans saut), elle redescend en douceur. */
+export const leveeSuivante = (levee: number, voulue: number, dt: number, G: typeof S.regard = S.regard): number =>
+  levee + (voulue - levee) * Math.min(1, Math.max(dt, 0) * (voulue >= levee ? G.montee : G.descente));
+
+/** Où poser la caméra pour voir le joueur sans que le regard traverse le terrain : elle se rapproche d'abord du joueur
+ *  (`recul` : 1 = à sa place prévue, jusqu'à `reculMin`), et ne monte (`levee`, en mètres) que de `leveeMax` au plus tant
+ *  qu'un rapprochement suffit. `prevue(x, z)` : la hauteur prévue de la caméra à cet endroit. */
+export function cameraDegagee(joueur: { x: number; z: number }, cam: { x: number; z: number }, prevue: (x: number, z: number) => number,
+  tete: { x: number; y: number; z: number }, sol: (x: number, z: number) => number, G: typeof S.regard = S.regard): { recul: number; levee: number } {
+  let mieux = { recul: 1, levee: Infinity };
+  for (let recul = 1; recul > G.reculMin - 1e-9; recul -= G.pas) {
+    const x = joueur.x + (cam.x - joueur.x) * recul, z = joueur.z + (cam.z - joueur.z) * recul, y = prevue(x, z);
+    const levee = hauteurSansTraverser({ x, y, z }, tete, sol, G) - y;
+    if (levee <= G.leveeMax) return { recul, levee };
+    if (levee < mieux.levee) mieux = { recul, levee };
+  }
+  return mieux;
+}
