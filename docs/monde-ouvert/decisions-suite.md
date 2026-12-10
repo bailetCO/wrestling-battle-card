@@ -253,3 +253,17 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   aux genoux ni aux épaules ; le short dépasse un peu derrière la hanche quand la cuisse monte. Sens des rotations sur X local :
   cuisse vers l'avant = négatif, genou qui plie = positif, torse penché en avant = positif, coude qui plie = négatif.
   Pas encore essayé : dans le jeu, sur téléphone, et à deux corps en contact.
+
+## Combat 3D : les chiffres (Corentin, discussion « combat 3D », 10/12/2026 au soir, QCM)
+- Rendu d'Aldric à 15 pièces (4 000 triangles) : **validé**. Correction de Corentin (coach) sur ma pose d'essai : **la garde de
+  lutte, c'est une jambe devant et une derrière, les deux légèrement fléchies** (pas pieds côte à côte, pas accroupi). La photo
+  `photos/aldric-4000-garde.png` ne montre donc que le pliage des articulations, pas une garde juste.
+- **Déroulé : au chrono**, plus de tours. 3 périodes de 45 secondes réelles ; le joueur voit un chrono de 3 minutes qui défile
+  en accéléré (× 4) ; **le chrono tourne tout le temps**, aussi pendant la fenêtre de réponse et la cinématique.
+- **Recharge d'une touche** : 0,5 s par point de coût, et plus lente selon la zone d'endurance (proposé : verte 0,5 s,
+  orange 0,75 s, rouge 1 s par point ; chiffres orange et rouge à confirmer).
+- **Fenêtre de réponse** : 1,5 s. **Sans réponse** : comme contre une action ratée ou une feinte, sans coût d'endurance.
+- **Distance** : attaque possible seulement à portée (environ 1,5 m) ; lancée de très près (moins de 1 m), la fenêtre de
+  réponse tombe à 1 s.
+- **Sortie de zone en marchant ou poussé** : un pied hors du cercle = 1 point pour l'autre, retour au centre.
+- Conséquence : l'équilibrage du combat de cartes (10 tours) ne vaut plus pour le combat 3D ; simulation à refaire.
