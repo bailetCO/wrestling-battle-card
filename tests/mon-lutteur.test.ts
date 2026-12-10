@@ -104,23 +104,23 @@ test('mon lutteur : 2 points par niveau gagné', () => {
 });
 
 test('mon lutteur : un point placé fait monter le chiffre selon son pas, jusqu’au plafond', () => {
-  assert.deepEqual(M.pas, { force: { points: 1, gain: 5 }, recuperation: { points: 2, gain: 0.01 }, endurance: { points: 6, gain: 1 } });
+  assert.deepEqual(M.pas, { force: { points: 1, gain: 5 }, recuperation: { points: 2, gain: 0.01 }, endurance: { points: 4, gain: 1 } });
   assert.equal(statsAvec(pts(1)).force, M.depart.force + 5);
   assert.equal(statsAvec(pts(0, 1)).recuperation, M.depart.recuperation, 'un point sur deux : pas encore de gain');
   assert.equal(statsAvec(pts(0, 2)).recuperation, 0.46);
-  assert.equal(statsAvec(pts(0, 0, 5)).endurance, M.depart.endurance);
-  assert.equal(statsAvec(pts(0, 0, 6)).endurance, M.depart.endurance + 1);
-  assert.deepEqual(versProchainGain('endurance', 13), { faits: 1, sur: 6 });
+  assert.equal(statsAvec(pts(0, 0, 3)).endurance, M.depart.endurance);
+  assert.equal(statsAvec(pts(0, 0, 4)).endurance, M.depart.endurance + 1);
+  assert.deepEqual(versProchainGain('endurance', 13), { faits: 1, sur: 4 });
   // Tout au plafond, et jamais au-dessus.
-  assert.deepEqual([pointsMaxSur('force'), pointsMaxSur('recuperation'), pointsMaxSur('endurance')], [16, 24, 30]);
-  assert.deepEqual(statsAvec(pts(16, 24, 30)), { force: M.plafonds.force, recuperation: M.plafonds.recuperation, endurance: M.plafonds.endurance });
-  assert.deepEqual(statsAvec(pts(999, 999, 999)), { force: 230, recuperation: 0.57, endurance: 59 });
+  assert.deepEqual([pointsMaxSur('force'), pointsMaxSur('recuperation'), pointsMaxSur('endurance')], [16, 26, 24]);
+  assert.deepEqual(statsAvec(pts(16, 26, 24)), { force: M.plafonds.force, recuperation: M.plafonds.recuperation, endurance: M.plafonds.endurance });
+  assert.deepEqual(statsAvec(pts(999, 999, 999)), { force: 230, recuperation: 0.58, endurance: 60 });
 });
 
 test('mon lutteur : il n’y a pas assez de points pour tout mettre au plafond', () => {
   const pourTout = STATS_LUTTEUR.reduce((t, s) => t + pointsMaxSur(s), 0);
   const max = pointsGagnes(auNiveau(M.niveauMax), M.iles.length);
-  assert.equal(pourTout, 70);
+  assert.equal(pourTout, 66);
   assert.ok(max < pourTout, `${max} points au mieux, il en faudrait ${pourTout}`);
 });
 
@@ -257,9 +257,9 @@ test('mon lutteur : dans le monde, ses chiffres sont ceux de son niveau ; hors d
   const monde5 = defMonLutteurMonde(c);
   assert.deepEqual([monde5.force, monde5.recuperation, monde5.enduranceMax], [M.depart.force, M.depart.recuperation, M.depart.endurance]);
   // Ses points placés comptent.
-  c.monLutteur = { ...auNiveau(M.niveauMax), points: pts(16, 12, 30) };
+  c.monLutteur = { ...auNiveau(M.niveauMax), points: pts(16, 12, 24) };
   const fort = defMonLutteurMonde(c);
-  assert.deepEqual([fort.force, fort.recuperation, fort.enduranceMax], [230, 0.51, 59]);
+  assert.deepEqual([fort.force, fort.recuperation, fort.enduranceMax], [230, 0.51, 60]);
   // Hors du monde, la carte Personnage n'a pas bougé.
   assert.deepEqual(defJouee(c, ID_PERSONNAGE), champion);
 });

@@ -127,6 +127,18 @@ export function gagnerExperience(e: EtatMonLutteur | undefined, source: SourceEx
   return { etat, gain, avant, apres: niveauLutteur(etat, iles, R) };
 }
 
+/**
+ * Il gagne une quantité d'expérience donnée (cartes à niveaux, 10/12/2026 : sa part d'un combat du monde, qu'il ait
+ * lutté ou regardé du bord du tapis). Rien au niveau maximum.
+ */
+export function ajouterExperience(e: EtatMonLutteur | undefined, quantite: number, iles = 0, R: ReglesMonLutteur = M): { etat: EtatMonLutteur; gain: number; avant: number; apres: number } {
+  const s = e ?? monLutteurNeuf();
+  const avant = niveauLutteur(s, iles, R);
+  const gain = avant >= R.niveauMax ? 0 : Math.max(0, Math.floor(quantite));
+  const etat = gain ? { ...s, xp: s.xp + gain } : s;
+  return { etat, gain, avant, apres: niveauLutteur(etat, iles, R) };
+}
+
 /** Un niveau (ou plusieurs) reste-t-il à annoncer ? Rend ce niveau, sinon null. */
 export const niveauAAnnoncer = (e: EtatMonLutteur | undefined, iles = 0, R: ReglesMonLutteur = M): number | null => {
   const n = niveauLutteur(e, iles, R);
