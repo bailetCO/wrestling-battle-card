@@ -563,5 +563,6 @@
   {"id": "carte-fond-hologramme", "niveau": "fond-hologramme", "fichier": "generations/monde-carte/fond-hologramme.png", "date": "2026-12-09T19:54"},
   {"id": "carte-fond-maquette", "niveau": "fond-maquette", "fichier": "generations/monde-carte/fond-maquette.png", "date": "2026-12-09T19:54"},
   {"id": "carte-fond-parchemin", "niveau": "fond-parchemin", "fichier": "generations/monde-carte/fond-parchemin.png", "date": "2026-12-09T19:54"},
-  {"id": "carte-iles-maquette", "niveau": "iles-maquette", "fichier": "generations/monde-carte/iles-maquette.png", "date": "2026-12-09T19:57"}
+  {"id": "carte-iles-maquette", "niveau": "iles-maquette", "fichier": "generations/monde-carte/iles-maquette.png", "date": "2026-12-09T19:57"},
+  {"id": "carte-iles-parchemin", "niveau": "iles-parchemin", "fichier": "generations/monde-carte/iles-parchemin.png", "date": "2026-12-09T19:57"}
 ]
