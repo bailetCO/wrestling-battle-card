@@ -14,8 +14,8 @@ import { BATIMENTS, CHEMINS, DEPART, maison, perso } from './ile-principale';
 const sortie = (p: number): Batiment => maison('sortie', 'Sortie', null, 0, p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true });
 // L'Île Montagne : un chemin en anneau fait le tour du volcan, à mi-chemin de la côte, et un bout de chemin y mène
 // depuis le pont.
-const anneau = circuitTerrain(TERRAINS.montagne, 44, 5).map((p): [number, number] => [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10]);
-const CHEMINS_MONTAGNE: [number, number][][] = [[...anneau, anneau[0]], [[2, 24.3], [2, 22]]];
+const anneau = circuitTerrain(TERRAINS.montagne, 44, 7.5).map((p): [number, number] => [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10]);
+const CHEMINS_MONTAGNE: [number, number][][] = [[...anneau, anneau[0]], [[3, 37.3], [3, 33]]];
 
 // L'Île Compétition : un chemin remonte toute l'île depuis le pont, avec un bout vers chaque lieu.
 const CHEMINS_COMPETITION: [number, number][][] = [
@@ -216,24 +216,24 @@ export const LIEUX: Record<string, Lieu> = {
   ] },
   // L'Île Montagne (08/12/2026) : pour l'instant le sol, sa boîte aux lettres et un panneau ; ses lieux (Entraînement,
   // Pôle Espoir, dojos des coachs) arrivent ensuite.
-  montagne: { id: 'montagne', nom: 'Île Montagne', decor: 'montagne', limite: null, terrain: TERRAINS.montagne, chemins: courbes(CHEMINS_MONTAGNE), depart: { x: 2, z: 22 }, objets: [
-    maison('pont-village', 'Pont du village', null, 2, 26, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-montagne', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
+  montagne: { id: 'montagne', nom: 'Île Montagne', decor: 'montagne', limite: null, terrain: TERRAINS.montagne, chemins: courbes(CHEMINS_MONTAGNE), depart: { x: 3, z: 33 }, objets: [
+    maison('pont-village', 'Pont du village', null, 3, 39, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-montagne', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
-    maison('montagne-navette', 'Navette', null, 10.5, 24, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    maison('montagne-navette', 'Navette', null, 15.8, 36, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
-    perso('papa-montagne', 'Papa de Coco', -0.5, 20.5, 'sud', 'Attends, je filme !'),
+    perso('papa-montagne', 'Papa de Coco', -0.8, 30.8, 'sud', 'Attends, je filme !'),
     // Toto (src/moteur/toto.ts) : ses trois cachettes ; la page n'en montre qu'une, la semaine où il est sur cette île.
-    perso('toto-montagne-0', 'Toto', -14.5, 2, 'sud', 'Chuuut !'),
-    perso('toto-montagne-1', 'Toto', 0.5, -16, 'sud', 'Chuuut !'),
-    perso('toto-montagne-2', 'Toto', 11, 9.5, 'sud', 'Chuuut !'),
-    perso('rival-montagne', 'Enzo Varga, le rival', -3.5, 20.5, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    perso('toto-montagne-0', 'Toto', -21.8, 3, 'sud', 'Chuuut !'),
+    perso('toto-montagne-1', 'Toto', 0.8, -24, 'sud', 'Chuuut !'),
+    perso('toto-montagne-2', 'Toto', 16.5, 14.2, 'sud', 'Chuuut !'),
+    perso('rival-montagne', 'Enzo Varga, le rival', -5.2, 30.8, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
-    { ...perso('coureur-montagne', 'Le Coureur', 24, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
-    maison('montagne-lettres', 'Boîte aux lettres', null, -4.5, 17, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    { ...perso('coureur-montagne', 'Le Coureur', 36, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
+    maison('montagne-lettres', 'Boîte aux lettres', null, -6.8, 25.5, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
     // Yalouz et Yanis, les équipementiers, donnent des conseils au joueur (Corentin, 08/12/2026).
-    perso('montagne-yalouz', 'Yalouz', -10, 13, 'est', 'Un conseil d’équipementier, Coach : regarde ce que tu poses sur tes cartes. Un objet au bon endroit vaut mieux que trois objets au hasard. Et deux objets de la même marque sur une carte, ça donne un bonus de série.'),
-    perso('montagne-yanis', 'Yanis', 8, 14, 'ouest', 'Yanis, de chez Yalouz ! Mon conseil : entraîne-toi ici avant chaque gros combat. L’endurance, c’est la clé : dans le vert, ton action réussit toujours. Dans le rouge, tu joues à pile ou face.'),
-    { ...maison('montagne-panneau', 'Panneau de l’île', null, 6.5, 18.5, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île Montagne ! L’Entraînement, le Pôle Espoir et les dojos des coachs ouvriront bientôt ici.' } },
+    perso('montagne-yalouz', 'Yalouz', -15, 19.5, 'est', 'Un conseil d’équipementier, Coach : regarde ce que tu poses sur tes cartes. Un objet au bon endroit vaut mieux que trois objets au hasard. Et deux objets de la même marque sur une carte, ça donne un bonus de série.'),
+    perso('montagne-yanis', 'Yanis', 12, 21, 'ouest', 'Yanis, de chez Yalouz ! Mon conseil : entraîne-toi ici avant chaque gros combat. L’endurance, c’est la clé : dans le vert, ton action réussit toujours. Dans le rouge, tu joues à pile ou face.'),
+    { ...maison('montagne-panneau', 'Panneau de l’île', null, 9.8, 27.8, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Panneau de l’île', texte: 'Bienvenue sur l’Île Montagne ! L’Entraînement, le Pôle Espoir et les dojos des coachs ouvriront bientôt ici.' } },
   ] },
   ile: { id: 'ile', nom: 'Île principale', limite: null, terrain: TERRAINS.ile, chemins: courbes(CHEMINS), objets: BATIMENTS, depart: DEPART },
   club: salle('club', 'Maison du club · le dojo', 16, 12, [

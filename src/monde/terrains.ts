@@ -22,12 +22,12 @@ const TRACES: Record<string, Terrain> = {
   // L'Île Montagne : la forme de Saba, un volcan posé dans la mer. Un grand sommet au centre, qu'on ne gravit pas ;
   // on tourne autour par un chemin en anneau.
   montagne: {
-    contour: [[0, -28], [12, -26], [22, -20], [27, -8], [28, 4], [24, 16], [14, 24], [2, 27], [-10, 25], [-20, 19], [-26, 8], [-27, -4], [-23, -16], [-13, -25]],
+    contour: [[0, -42], [18, -39], [33, -30], [40.5, -12], [42, 6], [36, 24], [21, 36], [3, 40.5], [-15, 37.5], [-30, 28.5], [-39, 12], [-40.5, -6], [-34.5, -24], [-19.5, -37.5]],
     reliefs: [
-      { type: 'sommet', nom: 'Le Sommet', x: 1, z: -4, rx: 11, rz: 10, haut: 16 },
-      { type: 'colline', nom: 'Épaule est', x: 17, z: 6, rx: 5, rz: 6 },
-      { type: 'colline', nom: 'Épaule ouest', x: -17, z: -4, rx: 5, rz: 6 },
-      { type: 'colline', nom: 'Creux du village', x: -10, z: 14, rx: 6, rz: 4 },
+      { type: 'sommet', nom: 'Le Sommet', x: 1.5, z: -6, rx: 16.5, rz: 15, haut: 16 },
+      { type: 'colline', nom: 'Épaule est', x: 25.5, z: 9, rx: 7.5, rz: 9 },
+      { type: 'colline', nom: 'Épaule ouest', x: -25.5, z: -6, rx: 7.5, rz: 9 },
+      { type: 'colline', nom: 'Creux du village', x: -15, z: 21, rx: 9, rz: 6 },
     ],
   },
   // L'Île Compétition : la forme de la Martinique, tout en longueur. Au nord, le volcan (comme la Pelée) et un massif

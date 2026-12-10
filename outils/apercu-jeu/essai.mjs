@@ -1079,7 +1079,7 @@ if (process.env.PONT) {
   await p.tap('.monde-bulle'); await pause(1200);
   verifier((await etat()).lieu === 'montagne', 'Pont : on n\'arrive pas sur l\'Île Montagne');
   await pause(600); await photo('montagne-arrivee');
-  await va({ x: 0, z: 10 }); await pause(500); await photo('montagne-vue');
+  await va({ x: 0, z: 15 }); await pause(500); await photo('montagne-vue');
   for (const id of ['montagne-lettres', 'montagne-panneau']) {
     await va(obj(montagne, id).porte); await pause(500);
     verifier(await p.$('.monde-carte'), `Île Montagne : ${id} n'ouvre pas sa fenêtre`);
@@ -1642,7 +1642,7 @@ if (process.env.ILES) {
   if ((await etat()).lieu === 'ile') {
     await allerScene('montagne');
     for (const id of ['montagne-yalouz', 'montagne-yanis']) {
-      await va({ x: 0, z: 14 }); await va(montagne.objets.find((x) => x.id === id).porte); await pause(600);
+      await va({ x: 0, z: 21 }); await va(montagne.objets.find((x) => x.id === id).porte); await pause(600);
       const t = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
       verifier(/conseil/i.test(t), `Île Montagne : ${id} ne donne pas de conseil (${t.slice(0, 60)})`);
       await controle(`Île Montagne, ${id}`); await photo(id); await fermer();
