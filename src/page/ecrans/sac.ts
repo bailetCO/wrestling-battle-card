@@ -12,6 +12,7 @@ import { niveauDe } from './accueil';
 import { miniCarteLutteur } from './club';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
+import { ouvrirCarnet } from './collection-monde';
 
 const mini = (id: string) => { const l = trouverLutteur(id); return miniCarteLutteur(l, `${echap(l.origine)} · ${NOM_RARETE[niveauDe(id)]}`, '', niveauDe(id)); };
 
@@ -30,8 +31,10 @@ export function fenetreSac(message = ''): void {
     <h3 class="sac-titre">Objets utilisables ${utilisables.reduce((t, [, n]) => t + n, 0)}</h3>
     <p class="note sac-note">Ils se posent sur un lutteur (3 niveaux) et comptent en combat. Pour les poser : le Râtelier de la Forge.</p>
     ${utilisables.length ? `<ul class="sac-trouvailles utilisables">${utilisables.map(([id, n]) => `<li>${iconeObjet(id)}<span><b>${echap(nomObjet(id))}</b><small>×${n} · objet utilisable</small></span></li>`).join('')}</ul>` : '<p class="note">Aucun pour l’instant.</p>'}
+    <button class="secondaire sac-carnet" data-sac-carnet>Carnet des lutteurs</button>
     <button class="lien" data-sac-fermer>Fermer</button>`, true);
   f.dataset.fenetreSac = '';
+  f.querySelector('[data-sac-carnet]')!.addEventListener('click', () => { fermerFenetre(); ouvrirCarnet(); });
   f.querySelector('[data-sac-fermer]')!.addEventListener('click', fermerFenetre);
   f.querySelectorAll<HTMLButtonElement>('[data-sac]').forEach((b) => b.addEventListener('click', () => fenetreReserve(b.dataset.sac === 'coach' ? 'coach' : b.dataset.sac || null)));
 }

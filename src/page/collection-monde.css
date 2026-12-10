@@ -1,0 +1,175 @@
+/* La collection dans le monde ouvert (Corentin, 10/12/2026 ; maquette « 5 idées ») : le Carnet des lutteurs (cn-),
+   la carte gagnée sur le tapis (cn-victoire, cn-enjeu), l'Album de l'archipel (al-), l'avis de recherche (av-).
+   Écrans : src/page/ecrans/collection-monde.ts. Pensé pour un iPhone tenu droit (390 × 844). */
+
+/* ---------- Le cadre commun : un panneau bleu bordé d'or, sur l'illustration de la section ---------- */
+.monde-presentoir.cn-carnet, .monde-presentoir.cn-victoire, .monde-presentoir.al-album, .monde-presentoir.av-avis {
+  flex: 1 1 auto; width: auto; min-width: 0; box-sizing: border-box;
+  margin: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); padding: 12px;
+  border-radius: 18px; border: 2px solid #e8b64c; box-shadow: 0 10px 24px rgba(0, 0, 0, .55);
+  background: linear-gradient(180deg, rgba(18, 52, 104, .93), rgba(11, 34, 80, .97)), var(--cn-fond, none) center / cover no-repeat, #0b2250;
+}
+.cn-carnet .mp-haut h2 { font-size: 23px; color: #fff; text-align: center; padding-left: 44px; text-shadow: 0 2px 0 #061127; }
+.cn-fiche .mp-haut h2 { padding-left: 44px; }
+.cn-sous { margin: 0; text-align: center; font-size: 13px; color: #b3c3dc; }
+
+/* Les quatre temps d'une fiche : parlé, affronté, battu, carte */
+.cn-ligne { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
+.cn-ligne i { display: block; width: 15px; height: 15px; color: #33466f; }
+.cn-ligne i.on { color: #e8b64c; }
+.cn-ligne i.cn-v.on { color: #5fd08a; }
+.cn-ligne svg, .cn-cpt svg, .cn-etapes svg, .cn-gains svg, .mp-aide .note svg { display: inline-block; width: 100%; height: 100%; }
+.mp-aide .note svg { width: 13px; height: 13px; vertical-align: -2px; color: #e8b64c; }
+
+/* Les compteurs */
+.cn-cpt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.cn-cpt div { padding: 5px 2px 4px; border-radius: 10px; background: rgba(3, 8, 22, .6); text-align: center; }
+.cn-cpt b { display: block; font: 900 22px/1 var(--police); color: #e8b64c; }
+.cn-cpt span { display: block; font-size: 11px; line-height: 1.2; color: #b3c3dc; white-space: nowrap; }
+.cn-cpt svg { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; }
+
+/* Les pages (une par nation), en puces qui défilent */
+.cn-puces { display: flex; gap: 6px; margin: 10px -12px 0; padding: 0 12px 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.cn-puces::-webkit-scrollbar { display: none; }
+.cn-puces button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(3, 8, 22, .6); color: #dfe6f5; font: 800 15px var(--police); white-space: nowrap; }
+.cn-puces button.on { background: #e8b64c; color: #2a1800; }
+
+/* La grille des fiches */
+.cn-grille { flex: 1 1 0; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; align-content: start; margin-top: 8px; padding: 2px 2px 6px; }
+.cn-f { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; color: #b3c3dc; min-width: 0; }
+.cn-f small { font: 800 11px var(--police); letter-spacing: .4px; }
+.cn-f .cn-carte, .cn-f .cn-ombre { width: min(100%, 104px); }
+.cn-carte { display: block; position: relative; }
+.cn-carte .mini-carte { display: grid; width: 100%; box-sizing: border-box; box-shadow: 0 3px 7px rgba(0, 0, 0, .55); pointer-events: none; }
+.cn-carte .mc-bas { display: none; }
+.cn-carte.cn-grise { filter: grayscale(1) brightness(.72); }
+.cn-ombre { position: relative; display: block; aspect-ratio: 5 / 7; border-radius: 10px; overflow: hidden; background: radial-gradient(circle at 50% 30%, rgba(80, 110, 170, .35), transparent 60%), linear-gradient(160deg, #16294f, #0a1630); box-shadow: inset 0 0 0 2px #33466f, 0 3px 7px rgba(0, 0, 0, .55); }
+.cn-ombre svg { position: absolute; left: 8%; width: 84%; bottom: 14%; height: 70%; fill: #050c1d; }
+.cn-ombre b { position: absolute; left: 0; right: 0; bottom: 5%; text-align: center; font: 800 12px var(--police); color: #7f8fb0; letter-spacing: 1px; }
+
+/* Le bas : l'avancement de la page */
+.cn-pied { margin-top: auto; padding-top: 8px; display: grid; gap: 8px; }
+.cn-barre-txt { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #b3c3dc; }
+.cn-barre-txt b { color: #fff; font-weight: 800; }
+.cn-barre { display: block; height: 9px; border-radius: 999px; background: rgba(3, 8, 22, .7); overflow: hidden; }
+.cn-barre i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f6b52c, #ffd76a); }
+.cn-pri, .cn-sec { min-height: 46px; }
+.cn-choix { display: grid; gap: 8px; }
+.cn-choix.cn-deux { grid-template-columns: 1fr 1fr; }
+
+/* ---------- La fiche d'un lutteur ---------- */
+.cn-fiche-haut { display: grid; grid-template-columns: 40% 1fr; gap: 12px; align-items: start; margin-top: 12px; }
+.cn-fiche-haut h3 { margin: 0; font: 900 24px/1.05 var(--police); color: #fff; }
+.cn-fiche-haut p { margin: 5px 0 0; font-size: 14px; line-height: 1.35; color: #b3c3dc; }
+.cn-fiche-haut .cn-etat { color: #e8b64c; font-weight: 800; }
+.cn-pastille { display: inline-block; padding: 2px 9px; border-radius: 999px; background: #7d8796; color: #101a33; font: 900 12px var(--police); letter-spacing: .5px; text-transform: uppercase; }
+.cn-pastille[data-rarete="rare"] { background: #9ec4ff; } .cn-pastille[data-rarete="epique"] { background: #d79bff; }
+.cn-pastille[data-rarete="legendaire"] { background: #f6b52c; } .cn-pastille[data-rarete="champion"] { background: #ff6b6b; }
+.cn-etapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+.cn-etapes div { display: grid; justify-items: center; gap: 2px; padding: 7px 2px 6px; border-radius: 10px; border: 2px solid #33466f; color: #7f8fb0; font: 800 13px var(--police); }
+.cn-etapes div.ok { border-color: #e8b64c; color: #fff; }
+.cn-etapes svg { width: 18px; height: 18px; }
+.cn-etapes div.ok svg { color: #e8b64c; }
+.cn-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; text-align: center; font-size: 12px; color: #b3c3dc; }
+.cn-stats b { display: block; font: 900 24px/1 var(--police); color: #fff; }
+.cn-bulle { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(3, 8, 22, .6); font-size: 15px; line-height: 1.4; font-style: italic; color: #eef2f8; }
+.cn-bulle small { display: block; margin-top: 4px; font-size: 12px; font-style: normal; font-weight: 700; color: #b3c3dc; }
+.cn-ou { display: flex; gap: 9px; align-items: flex-start; margin-top: 10px; font-size: 14px; line-height: 1.35; color: #b3c3dc; }
+.cn-ou i { flex: none; width: 14px; height: 14px; margin-top: 2px; border-radius: 50%; background: #e5394a; border: 2px solid #fff; }
+
+/* ---------- « En jeu : sa carte », dans la bulle du lutteur qui défie ---------- */
+.cn-enjeu { clear: both; display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: center; margin-top: 10px; padding: 8px; border-radius: 12px; background: rgba(3, 8, 22, .82); border: 2px solid #e8b64c; }
+.cn-enjeu p { margin: 0; font-size: 13px; line-height: 1.3; color: #dfe6f5; }
+.cn-enjeu p b { display: block; color: #e8b64c; font: 800 14px var(--police); }
+.cn-enjeu p strong { display: block; color: #fff; font: 900 16px/1.15 var(--police); }
+
+/* ---------- La carte gagnée ---------- */
+.monde-presentoir.cn-victoire { align-items: center; text-align: center; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, rgba(30, 80, 150, .92), rgba(6, 17, 39, .97) 72%), var(--cn-fond, none) center / cover no-repeat, #061127; }
+.cn-rayons { position: absolute; left: 50%; top: 40%; width: 180vmax; height: 180vmax; margin: -90vmax; z-index: 0; background: repeating-conic-gradient(rgba(255, 215, 106, .12) 0 9deg, transparent 9deg 18deg); animation: cn-tourne 40s linear infinite; pointer-events: none; }
+@keyframes cn-tourne { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cn-rayons { animation: none; } }
+.cn-victoire > :not(.cn-rayons) { position: relative; z-index: 1; }
+.cn-victoire h2 { margin: 18px 0 0; font: 900 52px/1 var(--police); color: #f6b52c; letter-spacing: 1px; text-shadow: 0 3px 0 #7a4a04, 0 6px 12px rgba(0, 0, 0, .6); }
+.cn-score { margin: 6px 0 0; font: 800 17px var(--police); color: #fff; }
+.cn-ruban { margin-top: 10px; padding: 4px 22px; background: #d2283a; color: #fff; font: 900 19px var(--police); letter-spacing: 1px; clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%); }
+.cn-porte { position: relative; width: min(54%, 30dvh); margin-top: 16px; }
+.cn-nouv { position: absolute; top: -10px; left: -14px; z-index: 2; padding: 2px 12px; border-radius: 999px; background: #e5394a; color: #fff; font: 900 15px var(--police); transform: rotate(-8deg); box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
+.cn-texte { margin: 14px 6px 0; font-size: 16px; line-height: 1.4; color: #eef2f8; }
+.cn-texte b { color: #f6b52c; }
+.cn-gains { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.cn-gains span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(3, 8, 22, .75); font: 800 15px var(--police); color: #fff; }
+.cn-gains svg { width: 15px; height: 15px; color: #f6b52c; }
+.cn-gains .mg-ico { width: 18px; height: 18px; }
+.cn-victoire .cn-choix { width: 100%; margin-top: auto; padding-top: 12px; }
+
+/* ---------- L'Album de l'archipel : une page de parchemin par île ---------- */
+.monde-presentoir.al-album { padding: 6px; border-color: #5a3a1c; background: linear-gradient(rgba(58, 36, 16, .82), rgba(40, 24, 10, .92)), var(--cn-fond, none) center / cover no-repeat, #3a2410; }
+.al-feuille { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 12px 12px 10px; border-radius: 12px; color: #3a2410; background: linear-gradient(180deg, #f3e2b8, #e6cf9b); box-shadow: inset 0 0 0 2px #c9a870, inset 0 0 40px rgba(120, 80, 30, .25); overflow: hidden; }
+.al-feuille > .monde-croix { position: absolute; top: 8px; right: 8px; z-index: 2; background: #5a3a1c; border-color: #3a2410; color: #f3e2b8; }
+.al-feuille > .mp-aide-bouton { position: absolute; top: 8px; left: 8px; z-index: 2; background: #c9a870; border-color: #5a3a1c; color: #3a2410; }
+.al-feuille h2 { margin: 0 52px; text-align: center; font: 900 27px/1.05 var(--police); color: #3a2410; text-shadow: none; }
+.al-feuille h2 small { display: block; font: 800 12px var(--police); letter-spacing: 2px; text-transform: uppercase; color: #7a5a30; }
+.al-tampon { align-self: center; margin-top: 6px; padding: 2px 12px; border: 2px solid #c0392b; border-radius: 6px; color: #c0392b; font: 900 14px var(--police); letter-spacing: 2px; transform: rotate(-4deg); opacity: .9; }
+.al-tampon.al-dore, .al-tampon.al-aPrendre { border-color: #a8780c; color: #7a5600; background: linear-gradient(180deg, #ffe08a, #f6b52c); }
+.al-tampon.al-ferme { border-color: #6b5a44; color: #6b5a44; }
+.al-corps { flex: 1 1 0; min-height: 0; overflow-y: auto; margin-top: 6px; }
+.al-feuille h3 { display: flex; justify-content: space-between; margin: 10px 0 8px; padding-bottom: 4px; border-bottom: 2px dashed #c9a870; font: 900 17px var(--police); color: #4a2e12; }
+.al-feuille h3 b { color: #a04a12; }
+.al-note { margin: 6px 0 0; font-size: 14px; line-height: 1.35; color: #5a3a1c; }
+.al-rang { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.al-lut { display: block; padding: 0; border: 0; background: none; min-width: 0; }
+.al-lut.al-vide, .al-obj.non { display: grid; place-items: center; border: 2px dashed #b89a66; border-radius: 10px; color: #a08350; font: 900 24px var(--police); background: rgba(255, 255, 255, .15); }
+.al-lut.al-vide { aspect-ratio: 5 / 7; }
+.al-ronds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 4px; }
+.al-rond { display: grid; justify-items: center; gap: 3px; font: 800 11px/1.15 var(--police); text-align: center; color: #4a2e12; min-width: 0; overflow-wrap: anywhere; }
+.al-rond span { display: grid; place-items: center; width: 100%; max-width: 54px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 2px solid #5a3a1c; background: #2f6fd6; color: #fff; font: 900 22px var(--police); }
+.al-rond span img { width: 100%; height: 100%; object-fit: cover; }
+.al-rond.non span { border: 2px dashed #b89a66; background: rgba(255, 255, 255, .15); color: #a08350; }
+.al-rond.non { color: #8a6f44; }
+.al-objets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.al-obj { display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; border: 2px solid #5a3a1c; background: #fff8e6; }
+.al-obj .obj-ico { width: 70%; height: 70%; }
+.al-pied { display: grid; gap: 7px; padding-top: 8px; }
+.al-pied .cn-barre-txt { color: #5a3a1c; } .al-pied .cn-barre-txt b { color: #3a2410; }
+.al-pied .cn-barre { background: #c9a870; } .al-pied .cn-barre i { background: linear-gradient(90deg, #c0392b, #f2a33a); }
+.al-recomp { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(120, 80, 30, .14); font-size: 14px; line-height: 1.3; color: #3a2410; }
+.al-recomp > span:nth-child(2) { flex: 1; }
+.al-recomp .cn-pri { width: auto; min-width: 96px; padding: 0 12px; }
+.al-sachet { flex: none; display: grid; place-items: center; width: 30px; height: 38px; border-radius: 6px; background: linear-gradient(160deg, #b98bff, #6a3fc4); color: #ffe08a; font-size: 18px; box-shadow: 0 2px 4px rgba(0, 0, 0, .35); }
+.al-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.al-pages button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #5a3a1c; background: #c9a870; color: #3a2410; font: 900 24px/1 var(--police); }
+.al-points { display: flex; gap: 7px; }
+.al-points i { width: 9px; height: 9px; border-radius: 50%; background: #c9a870; }
+.al-points i.on { background: #c0392b; }
+.al-feuille .mp-aide { top: 60px; }
+.al-feuille .mp-aide h3 { display: block; margin: 0 44px 8px 0; padding: 0; border: 0; font-size: 19px; color: #f0c85a; }
+
+/* ---------- L'avis de recherche : une affiche punaisée ---------- */
+.monde-presentoir.av-avis { border-color: #5a3a1c; background: linear-gradient(rgba(6, 17, 39, .80), rgba(6, 17, 39, .94)), var(--cn-fond, none) center / cover no-repeat, #061127; }
+.av-affiche { position: relative; flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 14px 8px 0; padding: 16px 14px 12px; color: #3a2410; background: linear-gradient(180deg, #f3e2b8, #e2c98f); box-shadow: 0 0 0 3px #8a6a3a, 0 10px 20px rgba(0, 0, 0, .55); transform: rotate(-1.2deg); }
+.av-punaise { position: absolute; top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9aa6, #d2283a 60%, #7a0f1c); box-shadow: 0 2px 3px rgba(0, 0, 0, .5); }
+.av-affiche h2 { margin: 0; text-align: center; font: 900 34px/1 var(--police); letter-spacing: 1px; color: #8a1f14; text-shadow: none; text-transform: uppercase; }
+.av-affiche h2 small { display: block; margin-top: 5px; font: 700 14px var(--police); letter-spacing: 0; text-transform: none; color: #4a2e12; }
+.av-carte { position: relative; width: min(38%, 20dvh); margin: 10px auto 0; }
+.av-classe { position: absolute; left: -22%; right: -22%; top: 40%; padding: 2px 0; text-align: center; border: 3px solid #1f7a3c; color: #1f7a3c; background: rgba(243, 226, 184, .9); font: 900 20px var(--police); letter-spacing: 3px; transform: rotate(-10deg); }
+.av-nom { margin: 6px 0 0; text-align: center; font: 900 17px var(--police); color: #3a2410; }
+.av-indices { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.av-indices li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; padding: 7px 9px; border-radius: 8px; background: rgba(120, 80, 30, .14); font-size: 14px; line-height: 1.3; }
+.av-indices li > span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #3a2410; color: #f3e2b8; font: 900 13px var(--police); }
+.av-indices small { display: block; font-size: 12px; font-weight: 700; color: #7a5a30; }
+.av-indices li.non { font-style: italic; color: #7a5a30; }
+.av-indices li.non > span { background: none; border: 2px solid #a08350; color: #a08350; }
+.av-delai { margin: 10px 0 0; text-align: center; font: 900 15px/1.3 var(--police); color: #8a1f14; }
+.av-bas { margin-top: auto; padding-top: 14px; display: grid; gap: 8px; }
+.av-avis .mp-aide { top: 90px; }
+
+/* ---------- Sur la Carte de l'archipel : le pourcentage de chaque île, et le résumé de l'Album ---------- */
+.cg-pct { position: absolute; left: 50%; top: 80%; transform: translate(-50%, -50%); padding: 1px 7px; border-radius: 999px; background: rgba(3, 8, 22, .78); color: #ffe08a; font: 900 13px/1.3 var(--police); white-space: nowrap; pointer-events: none; }
+.cg-pct.cg-pct-fini { background: #e8b64c; color: #2a1800; }
+.cg-album { display: grid; gap: 8px; margin-top: 8px; padding: 10px; border-radius: 14px; border: 2px solid var(--cg-accent, #e8b64c); background: var(--cg-carte, #0e2a5a); }
+.cg-album p { margin: 0; display: grid; gap: 4px; font-size: 13px; color: var(--cg-doux, #b3c3dc); }
+.cg-album p b { font: 900 16px var(--police); color: var(--cg-texte, #fff); }
+.cg-album-ouvrir { min-height: 46px; border: 0; border-radius: 14px; font: 900 18px var(--police); color: #fff; background: linear-gradient(180deg, #ffd76a 0%, #f6b52c 55%, #e99a12 100%); box-shadow: inset 0 -5px 0 #b86d06, inset 0 2px 0 rgba(255, 255, 255, .6); text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 1px 1px 0 #3a2200, -1px -1px 0 #3a2200, 1px -1px 0 #3a2200, -1px 1px 0 #3a2200; }
+
+/* Le Sac : le bouton du Carnet */
+.sac-carnet { margin-top: 12px; }

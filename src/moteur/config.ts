@@ -1325,6 +1325,132 @@ export const REGLES = {
   // Mercato saisonnier (Corentin, 08/12/2026 ; règles dans src/moteur/mercato.ts) : un double de la collection la plus
   // récente contre une carte Classique au même niveau, `parJour` échange(s) par jour.
   mercato: { parJour: 1 },
+  // ---------- La collection dans le monde ouvert (Corentin, 10/12/2026 : les 5 idées de la maquette, toutes validées) ----------
+  // 1. Le Carnet des lutteurs (règles : src/moteur/carnet.ts). Chaque lutteur a sa fiche : ombre noire tant qu'on ne l'a
+  // pas rencontré, puis croisé (on lui a parlé), affronté, battu, carte. Une page par nation (les 120 lutteurs), et une
+  // page `pageMonde` pour les lutteurs du monde dont la carte n'est pas dans les 120 (gardiens, Malik).
+  // 2. La carte se gagne sur le tapis : la PREMIÈRE victoire contre un lutteur du monde (`sources` : gardien d'un pont,
+  // adversaire de la Carrière, fantôme de l'Île des Lutteurs) donne sa carte, une seule fois dans tout le jeu, et
+  // seulement s'il la manque au joueur (`seulementSiManquante`). Garde-fou de la maquette : un Légendaire battu donne
+  // `fragmentsLegendaire` fragments de sa carte (il en faut REGLES.collection.fragmentsPourLegendaire), pas la carte.
+  carnet: {
+    pageMonde: { id: 'monde', nom: 'Archipel' },
+    carteGagnee: { sources: ['gardien', 'carriere', 'ileLutteurs'], seulementSiManquante: true, fragmentsLegendaire: 5 },
+    // Où le joueur a vu le lutteur pour la première fois (la suite de « Vu pour la première fois… »).
+    lieux: {
+      'pont-montagne': 'au Pont de l’Île Montagne, où il garde le passage',
+      'pont-competition': 'au Pont de l’Île Compétition, où il garde le passage',
+      'pont-sociale': 'au Pont de l’Île Sociale, où il garde le passage',
+      'pont-sable': 'au Pont de l’Île du Sable, où il garde le passage',
+      'pont-nations': 'à l’entrée de la Route des Nations',
+      carriere: 'sur la Route des Nations, en Carrière',
+      lutteurs: 'sur l’Île des Lutteurs, en fantôme',
+      club: 'à la Maison du club, sur le Tapis de l’équipe',
+      malik: 'à la Maison du club, à l’entraînement',
+      avis: 'dans l’archipel, grâce à un avis de recherche',
+    } as Record<string, string>,
+    // Ce que dit un lutteur (sa fiche du Carnet, et dans le Club) : des phrases par style de lutte, en attendant une
+    // phrase par lutteur. La phrase d'un lutteur est toujours la même (elle dépend de son identifiant).
+    phrases: {
+      attaque: ['Coach, on répète le bras roulé ?', 'Moi, j’avance. Toujours. On y retourne, Coach ?', 'Une attaque franche vaut mieux que dix hésitations.'],
+      defense: ['Qu’ils attaquent : je ne bouge pas d’un centimètre.', 'Coach, on travaille la garde ? C’est elle qui gagne les combats.', 'La patience, Coach. L’autre finit toujours par se fatiguer.'],
+      contre: ['J’attends la faute, et je punis. C’est tout mon métier.', 'Coach, lance-moi une attaque : je te montre mon contre.', 'Plus il pousse fort, plus il tombe loin.'],
+      feinte: ['Regarde mes épaules, Coach… Raté, c’était les jambes !', 'Une bonne feinte, c’est la moitié du point.', 'Coach, on répète les enchaînements ? J’ai une nouvelle idée.'],
+    } as Record<string, string[]>,
+    textes: {
+      croise: 'Tu lui as parlé. Défie-le pour en savoir plus.',
+      affronte: 'Il t’a battu. Prends ta revanche pour gagner sa carte.',
+      affronteSansCarte: 'Il t’a battu. Prends ta revanche !',
+      battu: 'Tu l’as battu.',
+      carte: 'Sa carte est à toi.',
+      inconnu: 'Tu ne l’as pas encore rencontré. Explore l’archipel : il t’attend quelque part.',
+      aide: 'Ton carnet se remplit tout seul. Une fiche s’ouvre quand tu parles à un lutteur ou que tu l’affrontes. Ombre noire : jamais rencontré. Carte grise : croisé ou affronté. Carte en couleur : battu, ou carte dans ta collection.',
+      enjeuCarte: 'Bats-le, elle rejoint ta collection.',
+      enjeuFragments: 'Un Légendaire ne se donne pas en un combat : bats-le, tu gagnes {n} fragments de sa carte (il en faut {total}).',
+      gagneCarte: '{nom} rejoint ta collection.',
+      gagneFragments: '+{n} fragments de {nom} ({a} / {total}). Les fragments se changent en carte à la Forge.',
+    },
+  },
+  // 3. Ton club prend vie (règles : src/moteur/club-vivant.ts). Les lutteurs de l'équipe du joueur, puis ceux de
+  // l'effectif de son Club, s'échauffent dans la Maison du club : `places` au plus (fluidité sur téléphone). Leurs
+  // places sont les personnages `perso` + rang (src/monde/lieux.ts). Un lutteur à qui on n'a jamais parlé salue.
+  clubVivant: {
+    places: 5, perso: 'club-lutteur-',
+    textes: {
+      salut: 'Salut, Coach ! Content de porter les couleurs du club. Dis-moi quand on s’y met.',
+      equipe: 'dans ton équipe', effectif: 'dans ton Club',
+      entrainer: 'S’entraîner avec lui', carte: 'Voir sa carte', monEquipe: 'Mon équipe',
+      malikFini: 'Malik est rincé pour aujourd’hui : l’entraînement reprend demain, Coach.',
+    },
+  },
+  // 4. L'Album de l'archipel (règles : src/moteur/album.ts). Une page par île : les lutteurs à battre (les gardiens du
+  // pont qui y mène, Malik sur l'Île principale), les personnages à rencontrer (ceux qui y vivent, et Toto quand il s'y
+  // cache), les trouvailles (les objets cachés de l'île, REGLES.collectionObjets.caches). Une page complète : un booster
+  // `recompense` (une seule fois par page) et le tampon doré. `persos` : un personnage peut avoir plusieurs places (ids).
+  album: {
+    recompense: 'epique',
+    pages: [
+      { lieu: 'ile', ponts: [], lutteurs: ['classique-malik'], persos: [
+        { nom: 'Darius', ids: ['club-darius'] }, { nom: 'Quentin', ids: ['quentin'] }, { nom: 'Resul', ids: ['facteur'] },
+        { nom: 'Eric', ids: ['vestiaire-gardien'] }, { nom: 'Tony', ids: ['forge-forgeron'] }, { nom: 'Maman de Coco', ids: ['maman-coco'] },
+        { nom: 'Corentin', ids: ['corentin-createur'] }, { nom: 'Toto', ids: ['toto-ile-0', 'toto-ile-1', 'toto-ile-2'] }] },
+      { lieu: 'montagne', ponts: ['pont-montagne'], lutteurs: [], persos: [
+        { nom: 'Yalouz', ids: ['montagne-yalouz'] }, { nom: 'Yanis', ids: ['montagne-yanis'] }, { nom: 'Toto', ids: ['toto-montagne-0', 'toto-montagne-1', 'toto-montagne-2'] }] },
+      { lieu: 'competition', ponts: ['pont-competition'], lutteurs: [], persos: [
+        { nom: 'J.M.', ids: ['competition-commentateur'] }, { nom: 'L’arbitre', ids: ['competition-arbitre'] }, { nom: 'Toto', ids: ['toto-competition-0', 'toto-competition-1', 'toto-competition-2'] }] },
+      { lieu: 'sociale', ponts: ['pont-sociale'], lutteurs: [], persos: [
+        { nom: 'Toto', ids: ['toto-sociale-0', 'toto-sociale-1', 'toto-sociale-2'] }] },
+      { lieu: 'sable', ponts: ['pont-sable'], lutteurs: [], persos: [
+        { nom: 'Christophe', ids: ['sable-christophe'] }, { nom: 'Toto', ids: ['toto-sable-0', 'toto-sable-1', 'toto-sable-2'] }] },
+      { lieu: 'lutteurs', ponts: [], lutteurs: [], persos: [
+        { nom: 'J.M.', ids: ['lutteurs-commentateur'] },
+        { nom: 'Un lutteur', ids: ['lutteurs-fantome-1', 'lutteurs-fantome-2', 'lutteurs-fantome-3', 'lutteurs-fantome-4', 'lutteurs-fantome-5'] }] },
+      { lieu: 'evenement', ponts: [], lutteurs: [], persos: [
+        { nom: 'Jo', ids: ['evenement-jo'] }, { nom: 'Marwan', ids: ['evenement-marwan'] }, { nom: 'Johnny', ids: ['evenement-johnny'] },
+        { nom: 'Yalouz', ids: ['evenement-yalouz'] }, { nom: 'Yanis', ids: ['evenement-yanis'] }] },
+    ],
+    textes: {
+      aide: 'Chaque île a sa page : les lutteurs à battre, les personnages à rencontrer, les objets cachés à trouver. Une page complète : un booster épique (une seule fois) et le tampon doré de l’île. Glisse pour tourner les pages.',
+      complet: 'Page complète ! Un booster épique t’attend : ouvre-le tout de suite.',
+      recu: 'Page complète : booster reçu, tampon doré posé.',
+      enCours: 'Page complète : un booster épique et le tampon doré de l’île.',
+      fermee: 'Tu n’as pas encore ouvert cette île. Sa page se remplira quand tu y seras.',
+    },
+  },
+  // 5. Les avis de recherche (règles : src/moteur/avis-recherche.ts). Chaque semaine (du lundi au dimanche), un lutteur
+  // rare est de passage sur une des `iles` ouvertes au joueur ; il faut au moins `pontsMin` ponts ouverts. Son avis est
+  // au Tableau des quêtes, en ombre noire. `indices` habitants (tirés parmi les `informateurs` des îles ouvertes) donnent
+  // chacun un indice la première fois qu'on leur parle : son île, sa nation, son style. Trouvé, il accepte un combat par
+  // jour (`niveau`, `grade`). Battu : `pieces`, et sa carte s'il est Épique ; un Légendaire (une semaine sur
+  // `legendaireToutesLes`) donne `fragmentsLegendaire` fragments (même garde-fou que la carte gagnée sur le tapis).
+  avisRecherche: {
+    iles: ['ile', 'montagne', 'competition', 'sociale', 'sable'], pontsMin: 1, perso: 'avis-',
+    legendaireToutesLes: 4, niveau: 'normal', grade: 1, pieces: 60, fragmentsLegendaire: 10, indices: 3,
+    informateurs: [
+      { perso: 'quentin', nom: 'Quentin, le champion', ile: 'ile' }, { perso: 'facteur', nom: 'Resul, le facteur', ile: 'ile' },
+      { perso: 'vestiaire-gardien', nom: 'Eric, le gardien', ile: 'ile' }, { perso: 'forge-forgeron', nom: 'Tony, le forgeron', ile: 'ile' },
+      { perso: 'montagne-yalouz', nom: 'Yalouz', ile: 'montagne' }, { perso: 'montagne-yanis', nom: 'Yanis', ile: 'montagne' },
+      { perso: 'competition-commentateur', nom: 'J.M., le commentateur', ile: 'competition' }, { perso: 'sable-christophe', nom: 'Christophe, le guide', ile: 'sable' },
+    ],
+    nomsIles: { ile: 'l’Île principale', montagne: 'l’Île Montagne', competition: 'l’Île Compétition', sociale: 'l’Île Sociale', sable: 'l’Île du Sable' } as Record<string, string>,
+    textes: {
+      titre: 'AVIS DE RECHERCHE', inconnu: '? ? ?',
+      sousTitre: { epique: 'Un lutteur épique est de passage', legendaire: 'Un lutteur légendaire est de passage' } as Record<string, string>,
+      // Les trois indices, dans l'ordre : l'île, la nation, le style.
+      indices: ['Je l’ai aperçu cette semaine sur {ile}. Il ne tient pas en place !', 'Un nouveau dans l’archipel ? Oui : il vient de loin. {origine}, si j’ai bien entendu.', 'Je l’ai vu s’échauffer. Son style ? {style}. Méfie-toi, Coach.'],
+      aTrouver: 'Indice à trouver : va parler à {nom}.',
+      recompenseCarte: 'Récompense : sa carte', recompenseFragments: 'Récompense : {n} fragments de sa carte',
+      delai: 'Il repart dans {n} jours', delaiUn: 'Il repart demain', delaiZero: 'Il repart ce soir',
+      rencontre: 'Tu m’as trouvé, Coach. {nom}. On m’avait dit que tu fouinais partout… Tu veux ma carte ? Viens la chercher sur le tapis.',
+      dejaJoue: 'Un combat par jour, Coach. Reviens demain : je ne bouge pas d’ici avant la fin de la semaine.',
+      perdu: 'Pas cette fois, Coach. Reviens demain : je suis encore là jusqu’à dimanche.',
+      gagne: 'Bien joué, Coach. Tu l’as méritée. On se reverra peut-être sur un autre tapis.',
+      battu: 'Avis classé : tu l’as trouvé et battu. Un nouvel avis sera affiché lundi.',
+      ferme: 'Aucun avis pour l’instant. Ouvre un premier pont : les lutteurs de passage viendront avec les voyageurs.',
+      aide: 'Chaque lundi, un lutteur rare arrive dans l’archipel. Parle aux habitants : trois d’entre eux ont un indice (son île, sa nation, son style). Trouve-le, puis bats-le : un combat par jour. Épique : tu gagnes sa carte. Légendaire : des fragments de sa carte.',
+      voirCarte: 'Voir les indices sur la Carte',
+    },
+  },
   // Les ponts entre les îles et leurs gardiens fantômes (Corentin, 08/12/2026 ; règles dans src/moteur/ponts.ts).
   // Par pont, les fantômes dans l'ordre où on les rencontre. `carte` : le lutteur qu'ils jouent ; `niveau` : la force
   // de l'ordinateur ; `grade` : le niveau de leur carte (1 Épique, 2 Légendaire, 3 Champion du Monde) ; `pieces` :

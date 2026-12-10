@@ -13,6 +13,7 @@ import { boosterNoel } from '../noel';
 import { jourDe } from '../club';
 import { REGLES } from '../../moteur/config';
 import type { CombatMonde } from '../../moteur/monde';
+import { avisFinCombat, carnetCombatPasse } from './collection-monde';
 
 // Applique la victoire et rend la phrase à montrer (null : rien à passer).
 export function passerCombatGagne(combat: CombatMonde, ref: { gardien: string | null; ile: number | null }): string | null {
@@ -57,8 +58,11 @@ export function passerCombatGagne(combat: CombatMonde, ref: { gardien: string | 
     c.malik = r.etat; c.dollars += r.pieces;
     texte = `Victoire contre Malik : +${r.pieces} pièces !`;
   }
+  else if (combat === 'avis') texte = avisFinCombat(true) || null;
   // Objet rare de la catégorie Combats (les duels de Toto et du Coureur sont des Événements : voir plus haut).
   if (texte && combat !== 'coureur' && combat !== 'toto') texte += objetRareCombat(c, jourDe(), Math.random);
+  // Le Carnet des lutteurs : mêmes notes et même carte gagnée qu'après un vrai combat.
+  if (texte) { const plus = carnetCombatPasse(combat, ref); if (plus) texte = `${texte} ${plus}`; }
   if (texte) sauver(c);
   return texte;
 }

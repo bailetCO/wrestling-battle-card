@@ -36,6 +36,7 @@ import { ICONE_MEDAILLE, compteur } from './accueil';
 import { ecranArene } from './carriere';
 import { miniCarteLutteur } from './club';
 import { boutonAuto, htmlTourAncien, lancer, lancerArene, lancerDefi, lancerGardien, lancerMalik, lancerRivalMonde, lancerCoureur, lancerRejeuPerso, texteAuto } from './combat';
+import { avisFinCombat, carnetFinCombat } from './collection-monde';
 import { S, app, echap, moiNom, nouvelleGraine } from './commun';
 import { route } from './navigation';
 import { annoncer, blocObjectif, histoire, lancerInterclub, mettreEnBoite, quete, queteCombat, saison } from './progression';
@@ -421,7 +422,7 @@ export function ecranFin() {
     S.collection.combatsOrdi++; // débutant : les premiers combats sont sans chrono (0.69.7)
     const fe = S.partie.etat; // Mes stats du profil (0.93.0) : série, tombés, carte préférée
     if (fe.vainqueur !== null) noterResultat(S.collection, { gagne: fe.vainqueur === S.HUMAIN, carte: fe.joueurs[S.HUMAIN].def.id, tombe: fe.finPar === 'tombe', jour: jourParisStats(maintenantStats()) });
-    if (fe.vainqueur === S.HUMAIN && !S.defiJour && !S.malik && !S.gardien && !S.rivalMonde && !S.coureur && !S.toto && S.fantomeIle === null) annoncerJetons(noterVictoireJetons(S.collection, fe.joueurs[S.HUMAIN].def, jourParisStats(maintenantStats())));
+    if (fe.vainqueur === S.HUMAIN && !S.defiJour && !S.malik && !S.avis && !S.gardien && !S.rivalMonde && !S.coureur && !S.toto && S.fantomeIle === null) annoncerJetons(noterVictoireJetons(S.collection, fe.joueurs[S.HUMAIN].def, jourParisStats(maintenantStats())));
   }
   if (!S.tuto && !S.essaiSolo) {
     const mode = S.enTournoi !== null ? 'tournoi' : S.interclubEnCours ? 'interclub' : S.areneCtx ? 'carriere' : 'entrainement';
@@ -434,7 +435,7 @@ export function ecranFin() {
   const o = e.joueurs[S.ORDI];
   const vainqueur = gagne ? h : o;
   // Les tenues du personnage (monde ouvert) : sport à la première victoire hors tutoriel, Beach sur l'Île du Sable.
-  S.collection.tenues = debloquerTenues(S.collection.tenues, { gagne, tutoriel: !!S.tuto || !!S.essaiSolo, lieu: S.malik || S.gardien || S.rivalMonde || S.coureur || S.toto || S.fantomeIle !== null ? S.lieuMonde : null }).etat;
+  S.collection.tenues = debloquerTenues(S.collection.tenues, { gagne, tutoriel: !!S.tuto || !!S.essaiSolo, lieu: S.malik || S.avis || S.gardien || S.rivalMonde || S.coureur || S.toto || S.fantomeIle !== null ? S.lieuMonde : null }).etat;
   // La dernière victoire : un moment fort à partager chez le commentateur du monde ouvert.
   if (gagne) S.collection.derniereVictoire = { lutteur: h.def.id, adversaire: o.def.nom, moi: e.rapide ? h.score : h.periodesGagnees, lui: e.rapide ? o.score : o.periodesGagnees, tombe: e.finPar === 'tombe' };
   sonFin(`solo-${S.partie.debut}`, gagne, e.finPar === 'tombe');
@@ -459,7 +460,8 @@ export function ecranFin() {
     let championBattu = gagne && S.areneCtx?.type === 'boss'; // champion d'une nation battu en Carrière
     // Carrière : suivi du combat auto et renforcement de l'adversaire (28/11/2026).
     if (enArene && !S.tuto && !S.essaiSolo && !S.defiCreateur) noterCombatAuto(S.collection, 'carriere', idOrdi, gagne, S.combatEnAuto);
-    if (S.gardien) {
+    if (S.avis) S.messageSolo = avisFinCombat(gagne); // l'avis de recherche : ses pièces, et sa carte à la première victoire
+    else if (S.gardien) {
       // Un fantôme de pont : battu, il laisse passer pour de bon et donne ses pièces (et son objet).
       const g = gardienDe(S.gardien), r = finGardien(S.collection.ponts, S.gardien, gagne, Math.random);
       S.collection.ponts = r.etat;
@@ -622,7 +624,12 @@ export function ecranFin() {
         S.messageSolo = `${darius(texteConseilRecompenses(S.collection.aOuvrir.length), 'malin')}<p class="fin-conseil"><a class="principal lien-bouton" href="#recompenses">Ouvrir mes récompenses</a></p>`;
       }
     }
-    queteCombat(e, e.rapide || S.defiCreateur || S.defiJour || S.malik || S.gardien || S.rivalMonde || S.coureur || S.toto || S.fantomeIle !== null || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
+    // Le Carnet des lutteurs (10/12/2026) : le combat est noté ; une première victoire sur un lutteur du monde donne sa carte.
+    if (!S.tuto && !S.essaiSolo && !S.defiCreateur && !S.ordiEnLigne) {
+      const plus = carnetFinCombat(idOrdi, gagne, enArene && S.areneCtx?.type !== 'perso');
+      if (plus) S.messageSolo = S.messageSolo ? `${S.messageSolo} ${plus}` : plus;
+    }
+    queteCombat(e, e.rapide || S.defiCreateur || S.defiJour || S.malik || S.avis || S.gardien || S.rivalMonde || S.coureur || S.toto || S.fantomeIle !== null || S.ordiEnLigne ? 'rapide' : 'arene', S.partie.niveau, championBattu);
     sauver(S.collection);
   }
   // Partie d'essai d'un tutoriel court gagnée : un booster classique, une seule fois par tutoriel.
@@ -664,7 +671,7 @@ export function ecranFin() {
           : S.ordiEnLigne ? '' // « Relancer ? » est sous le résultat (03/12/2026)
           : S.gardien ? (gagne || gardienDe(S.gardien)?.gardien.laissePasser ? '' : '<button class="principal" data-revanche>Retenter le combat</button>')
           : S.rivalMonde || S.coureur ? (gagne ? '' : '<button class="principal" data-revanche>Retenter le combat</button>')
-          : S.toto ? '' // un seul duel par semaine : pas de revanche
+          : S.toto || S.avis ? '' // un seul duel par semaine (Toto), un seul combat par jour (avis de recherche) : pas de revanche
           : S.fantomeIle !== null ? '' // un seul combat par jour : pas de revanche
           : S.malik ? (restantsMalik(S.collection.malik, jourDe()) ? '<button class="principal" data-revanche>Affronter Malik à nouveau</button>' : '')
           : S.defiJour ? (S.paquetSolo ? '<a class="principal lien-bouton" href="#combat">Retour au Combat</a>' : '<button class="principal" data-revanche>Retenter le défi</button>')

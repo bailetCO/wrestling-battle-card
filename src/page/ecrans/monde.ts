@@ -69,12 +69,16 @@ import { fenetreNouveautes } from './beta';
 import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
 import { S, app, echap } from './commun';
 import { passerCombatGagne } from './combat-passe';
+// La collection dans le monde ouvert (10/12/2026) : Carnet des lutteurs, Album, avis de recherche, lutteurs du Club.
+import { albumPourCarte, blocEnjeu, brancherCollectionMonde, montrerCarteGagnee, ouvrirAlbum, ouvrirAvis, ouvrirCarnet, ouvrirFicheCarnet, tropheeEnAttente } from './collection-monde';
+import { lutteursDuClubVivant, noterObjetTrouve, noterParole } from '../carnet-monde';
+import { avisACacher, avisPresent, clubVivantACacher, estAvis, indiceAvis, majAvis, nomAvis, persosClubVivant, phraseAuClub, rangClubVivant, refusAvisRecherche, type SourceCombat } from '../../moteur';
 import { dessinerMiniCarte } from './mini-carte';
 import { carteGrande } from './carte-monde';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto } from './combat';
+import { lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
 import { coureurPresent, coureursACacher, defiCoureur, estCoureur, ilesCoureur } from '../../moteur/coureur';
@@ -199,7 +203,10 @@ function aCacher(): string[] {
   // Toto : une nouvelle semaine ? Il se cache sur l'île de la semaine (une île ouverte au joueur).
   const toto = majToto(S.collection.toto, jourDe(), lieuOuvert());
   if (toto !== S.collection.toto) { S.collection.toto = toto; sauver(S.collection); }
-  return [...totoACacher(S.collection.toto), ...papaACacher(S.collection.papaCoco), ...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+  // L'avis de recherche : une nouvelle semaine ? Un autre lutteur se cache sur une île ouverte au joueur.
+  const avis = majAvis(S.collection.avis, jourDe(), lieuOuvert(), REGLES.voyage.escales.filter((e) => 'pont' in e && !!e.pont && pontLibre(S.collection.ponts, e.pont)).length);
+  if (avis !== S.collection.avis) { S.collection.avis = avis; sauver(S.collection); }
+  return [...avisACacher(S.collection.avis), ...clubVivantACacher(lutteursDuClubVivant(S.collection).length), ...totoACacher(S.collection.toto), ...papaACacher(S.collection.papaCoco), ...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
     ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
 }
 
@@ -267,7 +274,7 @@ function chargerModule(): Promise<ModuleMonde> {
 // en touchant à côté. Sinon elle accompagne le joueur devant un élément, sans rien bloquer.
 // `forcee` : une fenêtre qu'on ne peut pas fermer (le défi d'un fantôme de pont) : ni croix, ni appui à côté.
 // `humeur` : l'expression du portrait, quand elle ne se déduit pas de la phrase (humeurDuTexte).
-interface Petite { theme?: ThemeFenetre | null; nom: string; image?: string | null; portrait?: boolean; visage?: string | null; visage2?: string | null; noms?: [string, string]; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean }
+interface Petite { theme?: ThemeFenetre | null; nom: string; image?: string | null; portrait?: boolean; visage?: string | null; visage2?: string | null; noms?: [string, string]; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean; enjeu?: { carte: string; source: SourceCombat } }
 let petiteModale = false;
 
 // Le personnage dont le rôle est présenté en ce moment : sa bulle garde l'onglet tant qu'on ne parle pas à un autre.
@@ -286,6 +293,7 @@ function fermerPetite() {
   if (!modale && devantMoi) ecartee = devantMoi.id;
   oterPetite();
   if (modale && location.hash === '#monde') { enCours?.figer(false); relancerConseil(); }
+  if (tropheeEnAttente() && location.hash === '#monde') montrerCarteGagnee(); // la carte gagnée se montre après « Combat passé »
 }
 
 // La petite croix d'une fenêtre qui propose un combat (Corentin, 09/12/2026) : le combat n'est pas lancé. Devant un
@@ -388,10 +396,10 @@ function finRecompense() {
 }
 
 // L'illustration d'un choix (sa bannière, quand la fenêtre en propose deux) : celle de sa section.
-const FOND_ACTION: Record<string, string> = { cadeau: 'recompenses', recompenses: 'recompenses', defi: 'entrainement', son: '#profil', notifications: '#profil', compte: '#profil', nouveautes: '#legal', probleme: '#support', question: '#support', parrainage: '#social' };
+const FOND_ACTION: Record<string, string> = { carnet: '@carnet', album: '@album', cadeau: 'recompenses', recompenses: 'recompenses', defi: 'entrainement', son: '#profil', notifications: '#profil', compte: '#profil', nouveautes: '#legal', probleme: '#support', question: '#support', parrainage: '#social' };
 function fondDuChoix(c: Choix): string | null {
   const f = c.ecran ? fondDe(c.ecran) : c.action ? FOND_ACTION[c.action] ?? null : null;
-  return f?.startsWith('#') ? fondDe(f) : f ?? null;
+  return f?.startsWith('#') || f?.startsWith('@') ? fondDe(f) : f ?? null;
 }
 
 // Les cartes que le joueur avait en entrant dans le monde : une carte gagnée depuis est proposée au Club.
@@ -435,6 +443,7 @@ function ouvrirCarte(vue: 'ile' | 'archipel' = 'ile') {
     aFaire: ici.lieu === ou.lieu ? aFaireCarte(aFaire(), LIEUX, ici.lieu, miniCaches) : [], caches: miniCaches, guide: enCours?.guide() ?? null,
     iles: ilesArchipel(escales(S.collection.ponts, bateauLa()), ici.lieu),
     style: lireStyleCarte(S.collection.carteStyle), vue,
+    album: albumPourCarte(), surAlbum: (lieu?: string) => ouvrirAlbum(lieu ?? ici.lieu),
     surStyle: () => { S.collection.carteStyle = styleCarteSuivant(S.collection.carteStyle); sauver(S.collection); return S.collection.carteStyle; },
     surAller: (id) => { enCours?.guider(id); jouer('pop'); },
     surVoyage: (lieu) => { const e = peutVoyager(idLieu, lieu, S.collection.ponts, bateauLa()); if (!e) return; fermerPetite(); enCours?.figer(false); jouer('pop'); enCours?.voyager(e.lieu, e.quai); },
@@ -497,6 +506,17 @@ function agir(c: Choix, titre: string) {
     }
     case 'clubPlusTard': if (c.arg) connues.add(c.arg); carteProposee = null; oterPetite(); enCours?.figer(false); return rafraichirMonde();
     case 'coureur': oterPetite(); return lancerCoureur();
+    // La collection dans le monde ouvert : le Carnet, l'Album, l'avis de recherche, les lutteurs du Club.
+    case 'carnet': return ouvrirCarnet();
+    case 'album': return ouvrirAlbum(c.arg);
+    case 'avisVoir': return ouvrirAvis();
+    case 'avis': oterPetite(); return lancerAvis();
+    case 'avisEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', 'Qui affrontera le lutteur recherché ? Touche une carte de ton équipe.', (l) => lancerAvis(l || undefined));
+    case 'clubEntrainer': {
+      if (!restantsMalik(S.collection.malik, jourDe())) return ouvrirPetite({ nom: titre, texte: REGLES.clubVivant.textes.malikFini, choix: [], modale: true });
+      oterPetite(); return lancerMalik(c.arg);
+    }
+    case 'clubFiche': return c.arg ? fenetreFiche(c.arg, '@fermer') : undefined;
     case 'coureurEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${REGLES.coureur.nom} ? Touche une carte de ton équipe.`, (l) => lancerCoureur(l || undefined));
     // La maison de Corentin : une autre anecdote. Le bunker : les récompenses de Coco, une seule fois.
     // Une affaire de Coco : on la ramasse (elle va dans le Sac), puis on la rend à sa maman (pièces + souvenir).
@@ -512,6 +532,7 @@ function agir(c: Choix, titre: string) {
         const idCache = devantMoi.id, r = ramasserCache(sacCollection(), idCache, semaineDe(jourDe()));
         if (typeof r === 'string') return ouvrirPetite({ nom: 'Mon sac à dos', texte: r, choix: [], modale: true });
         S.collection.objetsCollection = r.etat;
+        noterObjetTrouve(S.collection, idCache); // l'Album de l'archipel s'en souvient
         sauver(S.collection); jouer('pop'); majAffichageMonde();
         const reste = manqueAuSac(r.etat);
         return ouvrirPetite({ nom: 'Trouvé !', texte: `Tu ranges « ${nomObjetCollection(idCache)} » dans ton Sac.${r.versCoffre.length ? ` Ton Sac était plein : « ${r.versCoffre.map(nomObjetCollection).join(' », « ')} » part au coffre-fort de ta maison.` : ''} ${reste ? `Encore ${reste} pour un Sac plein : le brocanteur l’échange contre quatre objets de niveau III.` : 'Ton Sac est plein : va voir le brocanteur !'}`, choix: [], modale: true });
@@ -796,6 +817,9 @@ function ouvrirPetite(f0: Petite) {
   }
   corps.append(nom);
   if (f.texte) { const t = document.createElement('p'); t.textContent = f.texte; corps.append(t); }
+  // Avant un combat contre un lutteur du monde : sa carte est montrée « en jeu » (si la victoire la donne).
+  const enjeu = f.enjeu ? blocEnjeu(f.enjeu.carte, f.enjeu.source) : null;
+  if (enjeu) corps.append(enjeu);
   if (f.choix.length) {
     const liste = document.createElement('div');
     liste.className = 'mc-choix';
@@ -1262,6 +1286,8 @@ let ouiPresentoir: (() => void) | null = null; // ce que fait le « oui » de la
 function ouvrirPresentoir(cle: string, rang?: number) {
   if (cle === '@oui') { const f = ouiPresentoir; ouiPresentoir = null; return f?.(); }
   ouiPresentoir = null;
+  if (cle === '@fermer') return fermerPetite(); // la fiche d'un lutteur du Club : sa croix rend la main au monde
+  if (cle === 'carnet') return ouvrirCarnet(); // la carte d'un lutteur, ouverte depuis sa fiche du Carnet
   if (cle === 'equipe') return fenetreEquipe(); // le tapis de l'équipe : après le choix d'un lutteur, ou par sa croix
   if (cle === 'club') return fenetreClub(); // le mur des places : après un recrutement, ou par la croix d'une fiche
   if (cle === 'pass') return fenetrePass(); // le chemin du pass : par la croix d'un palier ouvert en grand
@@ -1521,7 +1547,7 @@ function fenetreFantomeIle(i: number) {
     : `Bien vu, Coach : aujourd’hui, c’est moi qui combats ! Un seul combat par jour. Me battre : ${I.pieces} pièces.`;
   defiIle = i;
   const choix: Choix[] = refus ? [] : [{ nom: equipeDe(S.collection).length ? 'Commencer avec mon coach' : 'Combattre', action: 'ileLutteurs' }, ...(equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'ileLutteursEquipe' as const }] : [])];
-  return ouvrirPetite({ nom: f.pseudo, texte, choix });
+  return ouvrirPetite({ nom: f.pseudo, texte, choix, enjeu: refus ? undefined : { carte: f.carte, source: 'ileLutteurs' } });
 }
 function textePanneauIle(): string {
   const I = REGLES.ileLutteurs, jour = jourDe(), s = semaineIle(S.collection.ileLutteurs, jour), n = s.battus.length, reste = rattrapagesRestants(s, jour);
@@ -1531,7 +1557,66 @@ function textePanneauIle(): string {
   return `Bienvenue sur l’Île des Lutteurs ! Cinq lutteurs sont ici pour la semaine. Du lundi au vendredi, un seul accepte le combat chaque jour, et tu n’as qu’un combat par jour. Le week-end : ${I.rattrapages} combats de rattrapage. Chaque lutteur battu : ${I.pieces} pièces. Les cinq dans la semaine : une carte mystère et un booster d’événement. Cette semaine : ${n} sur ${I.persos.length}. ${ou}`;
 }
 
+// Une fenêtre plein écran posée sur le monde (Carnet, Album, avis de recherche, carte gagnée) : même voile que les
+// autres sections ; son contenu est dessiné par collection-monde.ts.
+function poserFenetre(cle: string, classe: string, label: string): HTMLElement | null {
+  if (!couche) return null;
+  oterPetite();
+  signature = cle;
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const voile = document.createElement('div'), boite = document.createElement('div');
+  voile.className = 'monde-voile mp-voile';
+  boite.className = `monde-presentoir ${classe}`;
+  boite.setAttribute('role', 'dialog');
+  boite.setAttribute('aria-label', label);
+  voile.append(boite);
+  couche.append(voile);
+  petite = voile;
+  return boite;
+}
+// Le joueur arrive devant un personnage : le Carnet note la discussion (une fois par visite), puis les fenêtres de la
+// collection (un lutteur de son Club, le lutteur de l'avis de recherche, un habitant qui a un indice). Rend vrai si
+// la fenêtre est ouverte ici.
+let visite: { id: string; phrase: string; indice: string | null } | null = null;
+function fenetreCollection(b: Batiment): boolean {
+  const c = S.collection, jour = jourDe(), rang = rangClubVivant(b.id);
+  if (visite?.id !== b.id) {
+    const moi = rang >= 0 ? lutteursDuClubVivant(c)[rang] : null;
+    const phrase = moi ? phraseAuClub(trouverLutteur(moi.carte), c.carnet) : ''; // avant la note : la première fois, il salue
+    const indice = indiceAvis(c.avis, b.id);
+    if (indice) c.avis = indice.etat;
+    if (noterParole(c, b.id, jour) || indice) sauver(c);
+    visite = { id: b.id, phrase, indice: indice?.texte ?? null };
+    if (estAvis(b.id) && c.avis) enCours?.nommer(b.id, nomAvis(c.avis));
+  }
+  if (rang >= 0) {
+    const moi = lutteursDuClubVivant(c)[rang];
+    if (!moi) { oterPetite(); return true; }
+    const l = trouverLutteur(moi.carte), T = REGLES.clubVivant.textes;
+    // Trois choix, comme sur la maquette validée (l'exception à la règle des deux choix est notée dans les décisions).
+    ouvrirPetite({ nom: l.nom, texte: `${NOM_RARETE[niveauCarte(l, gradeDe(c, l.id))]} · ${moi.equipe ? T.equipe : T.effectif}. ${visite.phrase}`,
+      choix: [{ nom: T.entrainer, action: 'clubEntrainer', arg: l.id }, { nom: T.carte, action: 'clubFiche', arg: l.id }, { nom: T.monEquipe, action: 'equipe' }] });
+    return true;
+  }
+  if (estAvis(b.id)) {
+    const a = c.avis, T = REGLES.avisRecherche.textes;
+    if (!a || avisPresent(a) !== b.id) { oterPetite(); return true; }
+    const refus = refusAvisRecherche(a, jour), nom = trouverLutteur(a.carte).nom;
+    const equipe: Choix[] = equipeDe(c).length ? [{ nom: 'Faire intervenir mon équipe', action: 'avisEquipe' }] : [];
+    ouvrirPetite({ nom, humeur: 'defi', texte: refus ? T.dejaJoue : T.rencontre.replace('{nom}', nom), enjeu: refus ? undefined : { carte: a.carte, source: 'avis' },
+      choix: refus ? [] : [{ nom: equipe.length ? 'Commencer avec mon coach' : 'Combattre', action: 'avis' }, ...equipe] });
+    return true;
+  }
+  if (visite.indice) {
+    ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: visite.indice, choix: [{ nom: 'Voir l’avis de recherche', action: 'avisVoir' }] });
+    return true;
+  }
+  return false;
+}
+
 function fenetreDe(b: Batiment) {
+  if (fenetreCollection(b)) return;
   const rangIle = (REGLES.ileLutteurs.persos as readonly string[]).indexOf(b.id);
   if (rangIle >= 0) return fenetreFantomeIle(rangIle);
   if (b.id === 'lutteurs-panneau') return ouvrirPetite({ theme: themeFenetre(b), nom: b.nom, texte: textePanneauIle(), choix: [] });
@@ -1601,7 +1686,7 @@ function fenetreDe(b: Batiment) {
     const gain = `${g.gardien.pieces} pièces${g.gardien.objetNiveau ? ' et un objet' : ''}${g.gardien.laissePasser ? ' si tu gagnes' : ''}`;
     // Par défaut : commencer avec son coach, ou faire intervenir un membre de l'équipe (Cocoach garde son choix d'équipe).
     const equipe: Choix[] = !g.gardien.equipe && equipeDe(S.collection).length ? [{ nom: 'Faire intervenir mon équipe', action: 'gardienEquipe' }] : [];
-    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: [...choixDe(b).map((x) => (equipe.length ? { ...x, nom: 'Commencer avec mon coach' } : x)), ...equipe], modale: true, forcee: true });
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: [...choixDe(b).map((x) => (equipe.length ? { ...x, nom: 'Commencer avec mon coach' } : x)), ...equipe], modale: true, forcee: true, enjeu: { carte: g.gardien.carte, source: 'gardien' } });
   }
   // Cocoach, près de l'entrée de la Route des Nations : il félicite à chaque nouvelle nation battue.
   if (b.id === REGLES.routeNations.perso) {
@@ -1684,7 +1769,7 @@ function fenetreDe(b: Batiment) {
 
 // La scène prévient : le joueur arrive devant un élément, ou s'en éloigne.
 function surDevant(b: Batiment | null) {
-  if (b?.id !== devantMoi?.id) { ecartee = null; vueArbitre = { page: 0 }; }
+  if (b?.id !== devantMoi?.id) { ecartee = null; vueArbitre = { page: 0 }; visite = null; }
   devantMoi = b;
   if (petite && petiteModale) return;
   if (b && ecartee !== b.id) fenetreDe(b); else oterPetite();
@@ -1704,6 +1789,8 @@ function rafraichirMonde() {
   const alertes = alertesMonde(aFaire(), LIEUX, idLieu);
   enCours?.alertes(alertes);
   miniAFaire = new Set(alertes);
+  // Une carte gagnée sur le tapis se montre d'abord ; « Continuer » relance ce rafraîchissement, et la carte est proposée.
+  if (!petite && location.hash === '#monde' && !document.querySelector('.voile, .revelation')) montrerCarteGagnee();
   proposerAuClub();
   // Cocoach n'attend près de l'entrée de la Route qu'une fois le passage ouvert.
   // Île d'événement : le bateau du Port n'est là que pendant un événement (toujours dans l'aperçu d'essai) ; les
@@ -1723,6 +1810,9 @@ function rafraichirMonde() {
   if (perdue && S.collection.toto) { const n = nomAffaireToto(S.collection.toto.semaine); enCours?.nommer(perdue, n.charAt(0).toUpperCase() + n.slice(1)); }
   // Les fantômes de l'Île des Lutteurs portent leur pseudo de la semaine.
   for (const f of fantomesDeLaSemaine(lundiDe(jourDe()))) enCours?.nommer(f.perso, f.pseudo);
+  // Le lutteur de l'avis de recherche : « ? ? ? » tant qu'on ne lui a pas parlé. Les lutteurs du Club portent leur nom.
+  if (S.collection.avis) { const p = avisPresent(S.collection.avis); if (p) enCours?.nommer(p, nomAvis(S.collection.avis)); }
+  lutteursDuClubVivant(S.collection).forEach((x, i) => enCours?.nommer(persosClubVivant()[i], trouverLutteur(x.carte).nom));
   // Le personnage du Défi du jour porte le nom de l'adversaire du jour.
   const d = resumeDefiJour();
   enCours?.nommer('defi', d.etat === 'ferme' ? 'Défi du jour' : `Défi : ${d.adversaire}`);
@@ -1870,6 +1960,8 @@ function assurerMonde() {
       if (versionApercu) (window as unknown as { __caches?: () => string[] }).__caches = aCacher;
       // Aperçu seulement : se donner un booster (essais automatiques de la carte gagnée, Corentin, 08/12/2026).
       if (versionApercu) (window as unknown as { __booster?: () => void }).__booster = () => { const b = ouvrirBooster(S.collection, Math.random, 'classique'); sauver(S.collection); void recompenseSurPlace('paquet', { titre: 'Booster d’essai', boosters: [b] }); };
+      // Aperçu seulement : ouvrir les fenêtres de la collection du monde (Carnet, fiche, Album, avis), pour les essais.
+      if (versionApercu) (window as unknown as { __collection?: unknown }).__collection = { carnet: ouvrirCarnet, fiche: ouvrirFicheCarnet, album: ouvrirAlbum, avis: ouvrirAvis, carte: () => ouvrirCarte('archipel'), etat: () => ({ carnet: S.collection.carnet, avis: S.collection.avis }) };
       // Aperçu seulement : faire avancer la quête mystère sans jouer les quêtes d'histoire (essais automatiques).
       if (versionApercu) (window as unknown as { __mystere?: (n: number) => unknown }).__mystere = (n) => { noterMystere(mystereDe(S.collection), 'histoireEpique', n); sauver(S.collection); rafraichirMonde(); return S.collection.mystere; };
       const oterAide = () => c.querySelector('#monde-aide')?.remove();
@@ -1959,6 +2051,8 @@ export function majAffichageMonde() {
   }
   adresseVue = location.hash;
 }
+
+brancherCollectionMonde({ poser: poserFenetre, fermer: fermerPetite, ficheCarte: (id) => fenetreFiche(id, 'carnet'), carte: () => ouvrirCarte('archipel'), visage: visageDe, ouvert: (lieu) => lieuOuvert()(lieu), rafraichir: rafraichirMonde });
 
 export function ecranMonde() {
   if (!mondeOuvert()) {

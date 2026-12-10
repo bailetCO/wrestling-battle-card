@@ -11,6 +11,8 @@ const PAR_ADRESSE: Record<string, string> = {
   '#recompenses': 'recompenses', '#quetes': 'recompenses', '#classement': 'classement',
   // Mon lutteur et sa création (Corentin, 30/11/2026) : le lutteur seul sous les drapeaux des 12 nations.
   '#personnage': 'carriere', '#photo': 'carriere',
+  // La collection dans le monde ouvert (Corentin, 10/12/2026) : des fenêtres posées sur le monde, pas des adresses.
+  '@carnet': 'carriere', '@trophee': 'arene', '@album': 'histoire', '@avis': 'recompenses',
   // Fond léger commun : écrans remplis de cartes et de listes.
   '#collection': 'leger', '#galerie': 'leger', '#fusion': 'leger', '#collection-noel': 'leger', '#profil': 'leger',
   '#tableau': 'leger', '#support': 'leger', '#social': 'leger', '#boutique': 'leger', '#regles': 'leger', '#tutoriel': 'leger',

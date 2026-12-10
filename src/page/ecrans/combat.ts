@@ -36,6 +36,7 @@ import { defRival, etoilesRival, niveauOrdiRival } from '../rival';
 import { type IdTuto } from '../tutos';
 import { ecranFinLigne, majStatutLigne } from './amis';
 import { ecranArene } from './carriere';
+import { defiAvis, refusAvisRecherche } from '../../moteur';
 import { ActionJouee, S, adv, app, echap, etatEnCours, famille, fmt, legendeFamille, libelleAction, moiNom, niveauOrdi, nouvelleGraine, pastilleNiveau, pct, vignette } from './commun';
 import { combatEnLigneClassement, ecranFin } from './fin';
 import { arreterChrono, chrono } from './chrono';
@@ -1389,6 +1390,17 @@ export function lancerFantomeIle(i: number, lutteur?: string) {
   S.fantomeIle = i;
   S.bonusCeCombat = false;
 }
+// Le lutteur de l'avis de recherche (monde ouvert ; règles : src/moteur/avis-recherche.ts) : le coach du joueur (ou une
+// carte de son équipe) contre sa carte. Sans effet s'il refuse le combat (déjà joué aujourd'hui, déjà battu).
+export function lancerAvis(lutteur?: string) {
+  const a = S.collection.avis, moi = (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? coachDe(S.collection);
+  if (!a || !moi || refusAvisRecherche(a, jourDe())) return;
+  const d = defiAvis(a);
+  ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.avis = true;
+  S.bonusCeCombat = false;
+}
 // Un fantôme de pont (monde ouvert ; règles dans src/moteur/ponts.ts) : le coach du joueur contre la carte du fantôme.
 // `lutteur` : la carte choisie par le joueur dans son équipe, pour un gardien qui le demande (Cocoach).
 export function lancerGardien(perso: string, lutteur?: string) {
@@ -1473,6 +1485,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.defiCreateur = null;
   S.defiJour = null;
   S.malik = false;
+  S.avis = false;
   S.gardien = null;
   S.rivalMonde = false;
   S.coureur = false;

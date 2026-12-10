@@ -222,7 +222,7 @@ export const MEUBLE_DE: Record<string, { m: IdMeuble; teinte?: number }> = {
   'club-bureau': { m: 'bureau' }, 'club-tableau': { m: 'tableau-affichage' },
   'moi-miroir': { m: 'miroir' }, 'moi-bureau': { m: 'bureau' }, 'moi-tiroir': { m: 'commode' }, 'moi-carnet': { m: 'lutrin' },
   'moi-photo': { m: 'trepied-photo' }, 'moi-journal': { m: 'table-journal' }, 'moi-coffre': { m: 'coffre-fort' },
-  'vestiaire-casiers': { m: 'casiers' }, 'vestiaire-casier-iles': { m: 'casiers', teinte: 0x2f6fb5 }, 'vestiaire-coffre': { m: 'coffre' }, 'vestiaire-tenues': { m: 'penderie' },
+  'vestiaire-casiers': { m: 'casiers' }, 'vestiaire-casier-iles': { m: 'casiers', teinte: 0x2f6fb5 }, 'vestiaire-coffre': { m: 'coffre' }, 'vestiaire-tenues': { m: 'penderie' }, 'vestiaire-carnet': { m: 'lutrin' },
   'forge-enclume': { m: 'enclume' }, 'forge-ratelier': { m: 'ratelier' },
   'corentin-camera': { m: 'trepied-photo', teinte: 0xc8102e },
 };
