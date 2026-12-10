@@ -142,6 +142,12 @@ const SALLES: Record<string, (l: number, p: number) => DecoSalle> = {
     pose('plante', 10.3, 8.3), pose('plante', -10.3, 8.3), ...entree(p),
     M.ouest('cadre', -6, { teinte: T.vert }), M.ouest('cadre', -2, { teinte: T.orange }), M.est('affiche', 0.6, { teinte: T.vert }),
   ] }; },
+  // Le hall de la Tour des Champions universitaires : le tapis au centre, les trois épreuves au fond, les bancs du public.
+  tour: (l, p) => { const M = murs(l, p); return { mur: 0xf1ead9, bas: 0x8c1d2b, sol: 0xc8b48a, motif: 0xb9a57c, poses: [
+    pose('tapis-lutte', 0, -1), M.nord('banderole', 0, { teinte: T.rouge }), M.nord('fenetre', -8.5), M.nord('fenetre', 8.5), M.nord('horloge', -4.2),
+    M.ouest('banc', 2), M.ouest('banc', 6), M.est('banc', 0), M.ouest('cadre', -2.5, { teinte: T.or }), M.est('affiche', -4.5, { teinte: T.bleu }), M.est('cadre', 6.5, { teinte: T.rouge }),
+    pose('plante', -11, -9), pose('plante', 11, -9), pose('plante', -11, 9), pose('plante', 11, 9), ...entree(p),
+  ] }; },
   // La forge : le foyer rougeoyant au fond, l'enclume au centre, l'établi et ses outils à gauche, les réserves à droite.
   forge: (l, p) => { const M = murs(l, p); return { mur: 0x5a524c, bas: 0x35302e, sol: 0x7a7067, motif: 0x6d645c, poses: [
     M.nord('foyer', 4.6), pose('charbon', 0.9, -7.1), pose('tonneau', -3.4, -5, 'sud', { teinte: T.bleuClair }),
@@ -225,4 +231,6 @@ export const MEUBLE_DE: Record<string, { m: IdMeuble; teinte?: number }> = {
   'vestiaire-casiers': { m: 'casiers' }, 'vestiaire-casier-iles': { m: 'casiers', teinte: 0x2f6fb5 }, 'vestiaire-coffre': { m: 'coffre' }, 'vestiaire-tenues': { m: 'penderie' }, 'vestiaire-carnet': { m: 'lutrin' },
   'forge-enclume': { m: 'enclume' }, 'forge-ratelier': { m: 'ratelier' },
   'corentin-camera': { m: 'trepied-photo', teinte: 0xc8102e },
+  // Le hall de la Tour des Champions universitaires : une épreuve par meuble.
+  'tour-tableau': { m: 'tableau-affichage' }, 'tour-etages': { m: 'vitrine-trophees', teinte: 0xf2a93b }, 'tour-filet': { m: 'podium', teinte: 0x8c1d2b },
 };

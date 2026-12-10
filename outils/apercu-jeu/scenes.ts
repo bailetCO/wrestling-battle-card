@@ -60,6 +60,9 @@ function equipeDuMonde(c: Collection, coach: boolean) {
     xp: { ...Object.fromEntries(lutteurs.map((id, i) => [personneDe(id), experiencePourAtteindre(niveaux[i] ?? 1) + 35 * i])), [coach ? personneDe(CARTE_COACH) : REGLES.cartesNiveaux.darius.id]: experiencePourAtteindre(coach ? 12 : 10) + 60 } };
 }
 
+// New York : le joueur y arrive après l'archipel, sa montre déjà reçue et la scène d'arrivée de Darius déjà vue.
+const montreDejaRecue = (c: Collection): void => { const jour = jourDe(); c.montre = { recue: jour, messages: [], partis: { accueil: jour } }; };
+
 export const SCENES: Scene[] = [
   { id: 'equipe-monde', nom: 'Équipe du monde · un Coach et des niveaux', detail: 'Ouvre le Sac : Sensei Tony au bord du tapis, les Lutteurs avec leur niveau et leur barre d’expérience.',
     regler: (c) => equipeDuMonde(c, true) },
@@ -95,13 +98,13 @@ export const SCENES: Scene[] = [
   { id: 'arbitre-lecons', nom: 'Devant l’arbitre de l’entraînement', detail: 'Les leçons du règlement.', lieu: 'club', objet: 'club-arbitre' },
   { id: 'arbitre-question', nom: 'Devant l’arbitre des tournois', detail: 'La question du jour (pas encore répondue).', lieu: 'competition', objet: 'competition-arbitre',
     regler: (c) => { ouvrir(c, 'pont-competition'); delete c.arbitre; } },
-  { id: 'newyork', nom: 'New York · l’héliport de Battery Park (carte USA)', detail: 'L’arrivée : l’hélicoptère et la borne du Hall WBC. Manhattan en volumes simples, Broadway, la trottinette (bouton en bas à droite).', lieu: 'newyork' },
-  { id: 'newyork-tour', nom: 'New York · devant la Tour des Champions universitaires', detail: 'À Midtown, devant le porche rouge : on entre dans le hall de la tour.', lieu: 'newyork', ou: { x: -31.5, z: 52.5 } },
+  { id: 'newyork', nom: 'New York · l’héliport de Battery Park (carte USA)', detail: 'L’arrivée : l’hélicoptère et la borne du Hall WBC. Manhattan en volumes simples, Broadway, la trottinette (bouton en bas à droite).', lieu: 'newyork', regler: montreDejaRecue },
+  { id: 'newyork-tour', nom: 'New York · devant la Tour des Champions universitaires', detail: 'À Midtown, devant le porche rouge : on entre dans le hall de la tour.', lieu: 'newyork', ou: { x: -31.5, z: 52.5 }, regler: montreDejaRecue },
   { id: 'tour', nom: 'Tour des Champions · le hall (partie neuve)', detail: 'Les trois épreuves : le tableau, les 30 étages, sans filet. On ressort à New York.', lieu: 'tour', depuis: 'newyork',
-    regler: (c) => { delete c.tour; } },
+    regler: (c) => { montreDejaRecue(c); delete c.tour; } },
   { id: 'tour-avance', nom: 'Tour des Champions · étage 9, tableau en demi-finale, sans filet en cours', detail: 'Étage 9 (un champion à l’étage 10), tableau au 4e tour, montée sans filet à l’étage 4 avec 60 % d’Endurance, record 6.', lieu: 'tour', depuis: 'newyork',
-    regler: (c) => { c.tour = { etage: 9, sommet: false, tableau: { rang: 3, graine: 42 }, titres: 1, filet: { etage: 4, endurance: 0.6, graine: 7 }, record: 6 }; } },
-  { id: 'newyork-parc', nom: 'New York · Central Park', detail: 'À l’entrée sud du parc : les allées, les lacs, les buttes.', lieu: 'newyork', ou: { x: 0, z: -33 } },
+    regler: (c) => { montreDejaRecue(c); c.tour = { etage: 9, sommet: false, tableau: { rang: 3, graine: 42 }, titres: 1, filet: { etage: 4, endurance: 0.6, graine: 7 }, record: 6 }; } },
+  { id: 'newyork-parc', nom: 'New York · Central Park', detail: 'À l’entrée sud du parc : les allées, les lacs, les buttes.', lieu: 'newyork', ou: { x: 0, z: -33 }, regler: montreDejaRecue },
   { id: 'tenues', nom: 'Vestiaire · Mes tenues', detail: 'Tenue de sport gagnée (à annoncer), tenue Beach encore fermée.', lieu: 'vestiaire', objet: 'vestiaire-tenues',
     regler: (c) => { c.tenues = { debloquees: ['aventure', 'sport'], portee: 'aventure', aAnnoncer: [] }; } },
   { id: 'skins', nom: 'Vestiaire · Mes tenues, avec des skins', detail: 'Cartes de Tony, Eric, StickiFlo et Jo : Tony et Eric proposés (modèle rangé, lutteur) ; StickiFlo attend son modèle, Jo est pour la lutteuse.', lieu: 'vestiaire', objet: 'vestiaire-tenues',

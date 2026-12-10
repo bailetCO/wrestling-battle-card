@@ -26,7 +26,7 @@ export function construireHallTour(): Lieu {
     id: TOUR.lieu, nom: TOUR.court, limite: { l: H.l, p: H.p }, depart: { x: 0, z: H.p / 2 - 4 }, dehors: { lieu: 'newyork', objet: TOUR.batiment },
     objets: [
       perso(H.accueil.id, H.accueil.nom, H.accueil.x, H.accueil.z, 'sud', X.accueil),
-      ...H.epreuves.map((e) => maison(e.id, e.nom, null, e.x, e.z, 3.2, 1.2, 3, 'sud', { dialogue: { qui: e.nom, texte: X[e.mode as 'tableau' | 'etages' | 'sansFilet'] }, objet: true, choix: choix(e.mode) })),
+      ...H.epreuves.map((e) => maison(e.id, e.nom, null, e.x, e.z, e.l, e.p, e.h, 'sud', { dialogue: { qui: e.nom, texte: X[e.mode as 'tableau' | 'etages' | 'sansFilet'] }, objet: true, choix: choix(e.mode) })),
       maison('sortie', 'Sortie', null, 0, H.p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true }),
     ],
   };

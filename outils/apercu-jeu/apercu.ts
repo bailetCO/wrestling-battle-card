@@ -123,7 +123,9 @@ window.addEventListener('hashchange', () => { if (location.hash === '#scenes') o
 }));
 
 // Les personnages se promènent : la place d'un élément en ce moment (la liste ci-dessus garde celle du départ).
-(window as unknown as { __porte?: unknown }).__porte = (id: string) => { for (const l of Object.values(LIEUX)) { const b = l.objets.find((o) => o.id === id); if (b) return { x: b.porte.x, z: b.porte.z }; } return null; };
+(window as unknown as { __porte?: unknown }).__porte = (id: string) => { // d'abord dans le lieu où est le joueur : New York reprend les identifiants de l'archipel
+  const ici = (window as unknown as { __monde?: { etat: () => { lieu: string } } }).__monde?.etat().lieu;
+  for (const l of [...(ici && LIEUX[ici] ? [LIEUX[ici]] : []), ...Object.values(LIEUX)]) { const b = l.objets.find((o) => o.id === id); if (b) return { x: b.porte.x, z: b.porte.z }; } return null; };
 // La place d'un élément en ce moment (où il est, pas l'endroit d'où on lui parle).
 (window as unknown as { __place?: unknown }).__place = (id: string) => { for (const l of Object.values(LIEUX)) { const b = l.objets.find((o) => o.id === id); if (b) return { x: b.x, z: b.z }; } return null; };
 

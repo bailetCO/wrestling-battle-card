@@ -199,3 +199,6 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   « Prompts 3D — Créateurs, suite » https://claude.ai/artifact/AmeRUcG6iH4L9wgMf9iyyA, **au gabarit à 15 pièces
   articulées** (écrit dans chaque fiche, comme `3d-eric-blackout.json`), annoncée sur le fil n° 244. Le lot d'images
   `monde-eric-blackout.json` a été annoncé dans le même message (il ne l'avait jamais été).
+- `usa-new-york.json` : carte USA, New York (10/12/2026) : l'hôtesse de la Tour des Champions universitaires (fiche pour son
+  modèle 3D), une planche de 4 icônes (tour, trottinette, hélicoptère, route barrée), l'illustration d'annonce
+  « USA Adventure », page https://claude.ai/artifact/RAgmLqqDxX54rr6saFDHTQ.

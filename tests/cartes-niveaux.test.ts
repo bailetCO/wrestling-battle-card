@@ -225,7 +225,7 @@ test('partage : la carte qui lutte 100 %, les autres lutteurs de l’équipe et 
 });
 
 test('l’avis de recherche est un combat du monde comme les autres : niveaux du monde et même expérience', () => {
-  assert.deepEqual([...N.combats], ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis']);
+  assert.deepEqual([...N.combats], ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis', 'tour']);
   for (const combat of N.combats) assert.ok(estCombatDuMonde(combat), combat);
   for (const autre of ['carriere', 'classe', 'amis', 'tournoi', 'defiJour', '', null, undefined]) assert.equal(estCombatDuMonde(autre), false, String(autre));
   // Pas de chiffre à lui : l'avis de recherche donne l'expérience de tout combat du monde (REGLES.monLutteur.experience).

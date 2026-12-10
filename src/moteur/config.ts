@@ -1545,9 +1545,9 @@ export const REGLES = {
     place: { x: -31.5, z: 45, l: 10, p: 8, h: 34, cote: 'sud', libre: [15, 12] },
     // Son hall : la salle, et ses trois épreuves (un élément chacune ; `mode` : l'épreuve).
     hall: { l: 24, p: 20, epreuves: [
-      { id: 'tour-tableau', mode: 'tableau', nom: 'Le tableau des champions', x: -7.5, z: -5 },
-      { id: 'tour-etages', mode: 'etages', nom: 'L’ascenseur des 30 étages', x: 0, z: -7.5 },
-      { id: 'tour-filet', mode: 'sansFilet', nom: 'L’escalier sans filet', x: 7.5, z: -5 },
+      { id: 'tour-tableau', mode: 'tableau', nom: 'Le tableau des champions', x: -7.5, z: -5, l: 2.5, p: 0.25, h: 2 },
+      { id: 'tour-etages', mode: 'etages', nom: 'L’ascenseur des 30 étages', x: 0, z: -7.5, l: 1.9, p: 0.5, h: 1.9 },
+      { id: 'tour-filet', mode: 'sansFilet', nom: 'L’escalier sans filet', x: 7.5, z: -5, l: 1.8, p: 0.7, h: 0.6 },
     ], accueil: { id: 'tour-accueil', nom: 'L’hôtesse de la tour', x: 4, z: 4.5 } },
     etages: 30, palier: 5,
     // La force des adversaires, par tranche de 5 étages : la force de l'ordinateur, le niveau de fusion de la carte
@@ -2014,7 +2014,8 @@ export const REGLES = {
         // Times Square, de part et d'autre de Broadway : la place du village.
         { id: 'quetes', de: 'ile', x: -6.5, z: 5, cote: 'sud', libre: [15, 12], ou: 'Times Square', centre: [-10.5, 9] },
         { id: 'kiosque', de: 'ile', x: -6.3, z: 11.2, cote: 'ouest', ou: 'Times Square' },
-        { id: 'lettres', de: 'ile', x: -3.9, z: 7.6, cote: 'ouest', ou: 'Times Square' },
+        // Trois boîtes aux lettres sur la même carte : chacune porte le nom de son quartier.
+        { id: 'lettres', de: 'ile', x: -3.9, z: 7.6, cote: 'ouest', ou: 'Times Square', nom: 'Boîte aux lettres de Times Square' },
         { id: 'defi', de: 'ile', x: -28, z: 6, cote: 'est', libre: [15, 12], ou: 'Times Square', centre: [-31.5, 9] },
         { id: 'jarvis', de: 'ile', x: -28, z: 12, cote: 'est', ou: 'Times Square' },
         { id: 'facteur', de: 'ile', x: -34, z: 9, cote: 'est', ou: 'Times Square' },
@@ -2025,7 +2026,7 @@ export const REGLES = {
         { id: 'competition-commentateur', de: 'competition', x: -26, z: 31.5, cote: 'est', ou: 'la grande salle de Midtown' },
         { id: 'competition-arbitre', de: 'competition', x: -26, z: 22.5, cote: 'est', ou: 'la grande salle de Midtown' },
         { id: 'competition-tournois', de: 'competition', x: -73, z: 9, cote: 'est', libre: [15, 12], ou: 'le centre de congrès de l’Hudson' },
-        { id: 'competition-lettres', de: 'competition', x: -67.5, z: 13.2, cote: 'est', ou: 'le centre de congrès de l’Hudson' },
+        { id: 'competition-lettres', de: 'competition', x: -67.5, z: 13.2, cote: 'est', ou: 'le centre de congrès de l’Hudson', nom: 'Boîte aux lettres des tournois' },
         { id: 'competition-classement', de: 'competition', x: 7.5, z: 27, cote: 'ouest', libre: [6, 12], ou: 'le pied de l’Empire State Building' },
         { id: 'competition-saison', de: 'competition', x: 10.5, z: 99, cote: 'sud', libre: [15, 12], ou: 'Union Square' },
         // Le social : Washington Square, un café du Village, un théâtre de Broadway.
@@ -2033,7 +2034,7 @@ export const REGLES = {
         { id: 'sociale-mur-amis', de: 'sociale', x: -15.2, z: 121.6, cote: 'sud', ou: 'Washington Square' },
         { id: 'sociale-chat', de: 'sociale', x: 10.5, z: 135, cote: 'ouest', libre: [15, 12], ou: 'un café du Village' },
         { id: 'sociale-createurs', de: 'sociale', x: -31.5, z: -9, cote: 'est', libre: [15, 12], ou: 'le quartier des théâtres, sur Broadway' },
-        { id: 'sociale-lettres', de: 'sociale', x: -25.6, z: -13, cote: 'est', ou: 'le quartier des théâtres, sur Broadway' },
+        { id: 'sociale-lettres', de: 'sociale', x: -25.6, z: -13, cote: 'est', ou: 'le quartier des théâtres, sur Broadway', nom: 'Boîte aux lettres des théâtres' },
       ] as { id: string; de: string; x: number; z: number; cote: 'nord' | 'sud' | 'est' | 'ouest'; libre?: [number, number]; centre?: [number, number]; ou: string; nom?: string }[],
       // L'arrivée (Corentin, 10/12/2026) : l'héliport de la pointe sud, à côté de Battery Park (il existe vraiment).
       // L'hélicoptère et la borne « Hall WBC » ramènent au Hall d'accueil, comme l'avion et la borne de la piste.
