@@ -179,3 +179,12 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   Complété le même jour par le groupe « Boutons du monde » : 16 icônes (dont la gourde et le strap), le cadre de la
   mini-carte, l'habillage des barres et cartouches. Puis le bunker en deux versions (`bunker-ferme` à faire avant
   `bunker-ouvert`, qui la joint). 11 images en tout.
+
+- `monde-eric-blackout.json` (10/12/2026, branche `monde-ouvert`) : Eric d'après ses vraies photos (accord donné), en tenue
+  Blackout Academy (T-shirt de compression noir à manches gris clair, short de combat noir, pieds nus, bras tatoués) :
+  une fiche 4 vues pour un NOUVEAU modèle 3D (un skin d'Eric). La marque de l'équipementier visible sur les photos
+  n'est pas reproduite : seul l'écusson Blackout. Photos `@page/photo-eric-1.jpg` à `-5.jpg` et `@page/boa-logo.jpg` :
+  sur la page https://claude.ai/artifact/LBK8uu7Re7YHnXqTBmjUxM, jamais dans le dépôt.
+  Sortie : `generations/monde-createurs/eric-blackout.png`.
+  Ensuite seulement : lot 3D `3d-eric-blackout.json` (une fiche, sortie `eric-blackout.glb`), à publier en
+  « Prompts 3D — Eric Blackout » avec `construire-3d.py` quand la fiche 4 vues est validée par Corentin.

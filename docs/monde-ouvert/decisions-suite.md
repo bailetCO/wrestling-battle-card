@@ -2170,3 +2170,12 @@ Malik attaque aux jambes dans le monde). Les niveaux du cerveau s'en sont trouv�
 - **Rival et Bakary** : on les laisse plus durs, tels que les nouvelles cartes les ont rendus (Rival facile 73 %, Bakary 49 %).
 - **Sortie de zone** (un point, retour au centre) : seulement en combat de cartes. Rien à faire dans le monde : après son action, le joueur reste là où il s'est relevé.
 - **Équipes** : libres. Les quatre familles servent à classer les actions, elles ne sont pas obligatoires dans une équipe.
+
+## Eric, nouveau modèle en tenue Blackout (Corentin, 10/12/2026)
+- Corentin a envoyé 5 photos d'Eric (face, profils, garde). Demande : un nouveau modèle 3D d'après son vrai physique et
+  son équipement (T-shirt, short) avec le logo de la Blackout Academy. D'abord l'image ChatGPT (fiche 4 vues), puis la
+  demande de modèle 3D.
+- Lot `monde-eric-blackout.json`, page https://claude.ai/artifact/LBK8uu7Re7YHnXqTBmjUxM. Lot 3D prêt, pas encore
+  envoyé : `3d-eric-blackout.json` (il attend la fiche 4 vues).
+- Règle demandée : « Si le joueur possède la carte ainsi que l'avatar d'Eric, il pourra changer gratuitement le skin. »
+  À préciser avec Corentin (quel skin, où il se change) avant de coder. Pas encore dans le jeu.
