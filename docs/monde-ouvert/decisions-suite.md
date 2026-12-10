@@ -922,3 +922,26 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
   l'instant la carte modèle `classique-stephan`, à son nom), l'icône des Chaussures de Coco.
 - Aperçu : le bouton « Passer (victoire) » marche aussi pour Toto. Robot : il sait le faire fuir (`totoFuite`).
 
+## Les six autres îles agrandies en 1,5 (Corentin, 10/12/2026)
+
+- Îles : Montagne, Compétition, Sociale, Sable, Île des Lutteurs, Île d'événement (toutes celles où l'on marche
+  dehors). Les ponts et les salles ne changent pas.
+- Fait avec `outils/agrandir-ile.py <île> 1.5`, étendu pour ces îles (une seule fois par île) : côte, reliefs,
+  chemins, bâtiments, personnages (Toto, Papa de Coco, Rival, Coureur compris), panneaux, départ, cachettes de la
+  Maman de Coco, objets cachés, étals du brocanteur, tours du Coureur tracés à la main (Compétition, Sociale),
+  maquette (`iles.json`, sans changer sa mise en forme). Les tailles (bâtiments, tapis, hauteur des sommets) restent.
+- À la main ensuite, île par île : les bouts de chemins recalés sur les portes (une porte reste à la même distance
+  de son bâtiment, alors que le chemin, lui, s'est allongé).
+  - Montagne : le bout de chemin du pont ; le chemin en anneau passe de 5 à 7,5 m de la côte (même place sur la carte).
+  - Compétition : pont, navette, Salle des tournois, Stade, Tour du Classement, Village de la Saison.
+  - Sociale : pont, navette, Tapis des amis, Café, Scène des Créateurs, arbre à palabres, point de vue.
+  - Sable : pont, navette, panneau « Lutte sur sable », chantier de l'arène, pointe.
+  - Lutteurs : navette, panneau de l'île, boîte aux lettres, point de vue du col, source chaude.
+  - Événement : le tapis du tournoi garde sa taille ; les cinq chemins repartent du bord du tapis jusqu'aux portes.
+    Les forains restent collés à leur comptoir.
+- Robot de l'aperçu : ses repères « loin de tout » de chaque île multipliés aussi (pas relancé dans cette étape).
+- Les arbres se replantent tout seuls (plus nombreux, l'île est plus grande). Aucun pont ni quai n'a eu besoin
+  d'être rapproché de la côte.
+- À regarder à l'écran : chaque île (le rendu n'a pas été vu, seulement les tests) ; la pente du Sommet de l'Île
+  Montagne, plus douce (même hauteur, base plus large) ; le tour du Coureur, 1,5 fois plus long à la même vitesse.
+
