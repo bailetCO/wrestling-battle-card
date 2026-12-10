@@ -57,6 +57,11 @@ Lots :
   couleurs du jeu avec logos (WBC pour tous, Nemea et Yalouz pour les sponsors, Blackout Academy pour Eric). Les
   fiches de la version 1 (resul, tony, eric déjà générées) sont abandonnées. Pièces `@page/` (logo Blackout Academy,
   illustrations de Yalouz et Yanis) : sur la page. Sorties : `generations/monde-createurs/<nom>-v2.png`.
+- `monde-toto.json` (10/12/2026, branche `monde-ouvert`) : Toto, le meilleur ami de Coco (accord d'image donné) : fiche
+  personnage 4 vues, 6 expressions, carte de lutteur Champion du Monde + présentation (duel), et les Chaussures de Coco
+  édition spéciale Nemea. Photos `@page/photo-toto-N.jpg` (recadrées sur lui seul, jamais dans le dépôt) sur la page
+  https://claude.ai/artifact/HvZA2pnF3tXHp7mLEB41ca. Sorties : `generations/monde-createurs/toto.png`,
+  `generations/monde-expressions/toto-expressions.png`, `generations/lutteur-toto/`, `generations/monde-objets/`.
 
 ## Circuit 3D (Corentin, 08/12/2026)
 
