@@ -1740,7 +1740,9 @@ export const REGLES = {
     //   `haut`   : montée du corps (négatif : il s'abaisse) ;
     //   `penche` : inclinaison du corps entier autour des pieds, en radians (positif : vers l'avant ; -1,57 : couché sur le dos) ;
     //   `pieces` : l'angle de chaque pièce par rapport au corps, en radians (positif : vers l'avant). Pièce absente : 0.
-    // `phases` : le nom de chaque moment et l'instant où il finit (le dernier donne la durée totale).
+    // `phases` : le nom de chaque moment et l'instant où il finit (le dernier donne la durée totale), et la position de
+    // chacun à ce moment-là (une position de `releve.positions`) : celle d'où il se relève si l'action s'arrête là.
+    // L'action finit au sol : le relevé (plus bas, `releve`) prend la suite.
     // `cadrage` : pendant l'action, la vue se décale du joueur vers le personnage (1 = jusqu'à lui), puis un peu
     // derrière lui (`derriere`, en tailles), là où il tombe.
     // `styles` : le style de chaque personnage (sinon `styleDefaut`) ; `reactions` : ce qu'il dit après l'action, selon
@@ -1765,7 +1767,8 @@ export const REGLES = {
       actions: {
         'double-jambe': {
           nom: 'Double jambe',
-          phases: [{ id: 'approche', fin: 0.45 }, { id: 'plongeon', fin: 0.85 }, { id: 'renversement', fin: 1.25 }, { id: 'sol', fin: 1.65 }, { id: 'releve', fin: 2.5 }],
+          phases: [{ id: 'approche', fin: 0.45, attaquant: 'debout', defenseur: 'debout' }, { id: 'plongeon', fin: 0.85, attaquant: 'genou-pied', defenseur: 'debout' },
+            { id: 'renversement', fin: 1.25, attaquant: 'sur-adversaire', defenseur: 'dos' }, { id: 'sol', fin: 1.65, attaquant: 'sur-adversaire', defenseur: 'dos' }],
           poses: [
             { t: 0, ecart: null, recul: 0, attaquant: { haut: 0, penche: 0, pieces: {} }, defenseur: { haut: 0, penche: 0, pieces: {} } },
             // La garde : il prend sa distance, fléchi, une jambe devant, les mains en avant ; le gardien lève les mains.
@@ -1780,14 +1783,46 @@ export const REGLES = {
             // Au sol : il le tient un instant, les jambes du gardien retombent sur son dos.
             { t: 1.65, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.6, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },
               defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35 } } },
-            // À moitié relevés.
-            { t: 2.1, ecart: 0.7, recul: 0.1, attaquant: { haut: -0.02, penche: 0.3, pieces: { tete: -0.2, brasGauche: 0.6, brasDroit: 0.6, jambeGauche: 0.6, jambeDroite: -0.1 } },
-              defenseur: { haut: 0.05, penche: -0.5, pieces: { tete: 0.4, brasGauche: 0.9, brasDroit: 0.9, jambeGauche: 0.5, jambeDroite: 0.5 } } },
-            // Debout, chacun à sa place.
-            { t: 2.5, ecart: null, recul: 0, attaquant: { haut: 0, penche: 0, pieces: {} }, defenseur: { haut: 0, penche: 0, pieces: {} } },
           ],
         },
-      } as Record<string, { nom: string; phases: { id: string; fin: number }[]; poses: { t: number; ecart: number | null; recul: number; attaquant: { haut: number; penche: number; pieces: Record<string, number> }; defenseur: { haut: number; penche: number; pieces: Record<string, number> } }[] }>,
+      } as Record<string, { nom: string; phases: { id: string; fin: number; attaquant: string; defenseur: string }[]; poses: { t: number; ecart: number | null; recul: number; attaquant: { haut: number; penche: number; pieces: Record<string, number> }; defenseur: { haut: number; penche: number; pieces: Record<string, number> } }[] }>,
+    },
+    // Se relever après une action de lutte (Corentin, 10/12/2026 ; règles : src/moteur/releve.ts ; les angles des poses :
+    // src/monde/poses-releve.ts). UNE chaîne de poses, la même pour tous : `chaine`, du dos jusqu'à debout. Chaque
+    // position de fin (`positions`) dit où elle entre dans la chaîne (`rejoint`), après ses temps à elle (`avant`).
+    //   - sur le dos : il roule sur le côté, à plat ventre, à quatre pattes, à genoux, un genou et un pied, debout ;
+    //   - sur l'adversaire : il s'appuie sur lui pour déplier ses jambes (`appui`), redresse le haut du corps
+    //     (`redresse`), debout. Sans adversaire sous lui (`sansAdversaire`), il se relève comme à plat ventre.
+    // `temps` : la durée de chaque temps, en secondes (le temps qu'il faut pour y arriver). `appuis` : les temps où
+    // il pèse sur l'adversaire : celui du dessous ne bouge pas avant leur fin. `pivot` : le temps où celui qui était
+    // sur le dos passe face au sol (il se relève donc dos à l'autre, puis se retourne en revenant).
+    // `retour` : une fois debout, chacun revient à sa place en marchant (`vitesse` en mètres par seconde, jamais moins
+    // de `min` seconde ; `jambes` : le balancement des jambes, `pas` : le nombre de pas).
+    // `enchainements` : les actions suivies d'un enchaînement au sol : l'attaquant ne se relève pas, il garde son
+    // animation de base (aucune aujourd'hui).
+    // `gabarit` : les proportions d'un pantin, en tailles (hauteur de la hanche et de l'épaule, longueur de la jambe et
+    // du bras, demi-largeurs, et l'épaisseur de chaque partie) : elles servent à poser le corps sur le sol à chaque
+    // instant, sans qu'un pied ou une main passe dessous.
+    releve: {
+      chaine: ['dos', 'cote', 'ventre', 'quatre-pattes', 'genoux', 'genou-pied', 'debout'] as string[],
+      positions: {
+        dos: { avant: [], rejoint: 'dos' },
+        cote: { avant: [], rejoint: 'cote' },
+        ventre: { avant: [], rejoint: 'ventre' },
+        'quatre-pattes': { avant: [], rejoint: 'quatre-pattes' },
+        genoux: { avant: [], rejoint: 'genoux' },
+        'genou-pied': { avant: [], rejoint: 'genou-pied' },
+        debout: { avant: [], rejoint: 'debout' },
+        assis: { avant: ['assis'], rejoint: 'genou-pied' },
+        'sur-adversaire': { avant: ['sur-adversaire', 'appui', 'redresse'], rejoint: 'debout', sansAdversaire: 'ventre' },
+      } as Record<string, { avant: string[]; rejoint: string; sansAdversaire?: string }>,
+      temps: { dos: 0.4, cote: 0.45, ventre: 0.45, 'quatre-pattes': 0.5, genoux: 0.5, 'genou-pied': 0.5, debout: 0.5, assis: 0.4, 'sur-adversaire': 0.15, appui: 0.6, redresse: 0.45 } as Record<string, number>,
+      appuis: ['sur-adversaire', 'appui'] as string[],
+      pivot: 'cote' as string,
+      retour: { id: 'retour', vitesse: 2.2, min: 0.4, jambes: 0.45, pas: 2 },
+      enchainements: [] as string[],
+      gabarit: { hanche: 0.53, epaule: 0.78, jambe: 0.49, bras: 0.37, demiHanche: 0.05, demiEpaule: 0.13,
+        epaisseur: { pied: 0.04, main: 0.03, hanche: 0.09, epaule: 0.09, tete: 0.07 } },
     },
     // Le personnage du joueur (Corentin, 09/12/2026) : choisi au début de l'aventure, « Lutteur » ou « Lutteuse »
     // (l'aventurier ou l'aventurière). Il peut le changer dans son profil. D'autres tenues viendront plus tard.

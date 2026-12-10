@@ -27,7 +27,7 @@
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
 //   HALL=1 node outils/apercu-jeu/essai.mjs            le Hall d'accueil (guichets, annonces, passeport, embarquement, piste, retour) : 1 à 2 min
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
-//   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire) : 1 min
+//   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire, puis le relevé des deux) : 1 min
 //   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets dont 2 du coffre-fort, échange) : 1 min
 //   VOYAGE=1 node outils/apercu-jeu/essai.mjs          le voyage rapide (carte, navette, calendrier des bateaux) : 1 min
 //   ARBITRE=1 node outils/apercu-jeu/essai.mjs         les deux arbitres (leçons au dojo, question du jour) : 1 min
@@ -1541,10 +1541,12 @@ if (process.env.SAC) {
 
 // ACTION=1 : l'action de lutte du joueur (Corentin, 10/12/2026). Au Vestiaire : loin du gardien, pas de bouton ; près
 // de lui, le bouton « Double jambe » (au-dessus de la barre du bas, au moins 44 px, sur rien d'autre) ; on le touche :
-// l'animation passe par ses moments, les commandes sont figées, puis elle finit, le gardien dit sa phrase et le
-// joueur peut repartir.
+// l'animation passe par ses moments, les commandes sont figées ; puis le relevé (Corentin, 10/12/2026) : le joueur,
+// appuyé sur le gardien, se relève le premier et reprend la main ; le gardien roule sur le côté, passe à plat ventre,
+// à quatre pattes, à genoux, un genou et un pied, debout, et revient à sa place. Les deux finissent debout, le
+// gardien dit sa phrase et le joueur peut repartir.
 if (process.env.ACTION) {
-  const GARDIEN = 'vestiaire-gardien', DUREE = 2.5;
+  const GARDIEN = 'vestiaire-gardien', DUREE = 1.65, MAIN_AU_PLUS = 5, TOUT_AU_PLUS = 8; // secondes : l'action, puis le joueur a la main, puis tout est fini
   const action = () => p.evaluate(() => window.__monde.etatAction());
   const bouton = () => p.evaluate(() => { const b = document.querySelector('.monde-action'); if (!b || b.hidden || b.offsetParent === null) return null; const r = b.getBoundingClientRect(); return { texte: b.textContent, label: b.getAttribute('aria-label'), x: r.left, y: r.top, l: r.width, h: r.height, bas: r.bottom, droite: r.right }; });
   const cdp = await ctx.newCDPSession(p);
@@ -1585,31 +1587,72 @@ if (process.env.ACTION) {
     await glisser(195, 600, 265, 520);
     const pendant = await etat();
     verifier(Math.abs(pendant.x - avant.x) < 0.01 && Math.abs(pendant.z - avant.z) < 0.01, `Action : le joueur se déplace pendant l'animation (${JSON.stringify(pendant)})`);
-    const phases = new Set();
-    for (let i = 0; i < 80; i++) { const a = await action(); if (!a.enCours) break; if (a.phase) phases.add(a.phase); await p.waitForTimeout(60); }
-    const duree = (Date.now() - t0) / 1000, apres = await action();
-    console.log('Action : moments vus', [...phases].join(' → '), '· durée', duree.toFixed(2), 's · état', JSON.stringify(apres));
-    verifier(!apres.enCours && apres.jouees === 1, `Action : l'animation ne se termine pas (${JSON.stringify(apres)})`);
-    verifier(phases.has('sol') && phases.has('releve') && phases.size >= 3, `Action : l'animation ne passe pas par ses moments (${[...phases].join(', ')})`);
-    verifier(duree >= DUREE - 0.1 && duree <= DUREE + 1.5, `Action : durée de ${duree.toFixed(2)} s au lieu d'environ ${DUREE} s`);
+    // On suit l'action puis le relevé, image par image : les moments de l'action, les temps de chacun, l'instant où
+    // le joueur reprend la main, et celui où tout est fini.
+    const phases = new Set(), tempsJoueur = [], tempsGardien = [];
+    let mainA = null, finA = null, placeMain = null, geste = null;
+    for (let i = 0; i < 400; i++) {
+      const a = await action(), t = (Date.now() - t0) / 1000;
+      if (!a.enCours) { finA = t; break; }
+      if (a.phase) phases.add(a.phase);
+      if (a.releve.attaquant && tempsJoueur.at(-1) !== a.releve.attaquant) tempsJoueur.push(a.releve.attaquant);
+      if (a.releve.defenseur && tempsGardien.at(-1) !== a.releve.defenseur) tempsGardien.push(a.releve.defenseur);
+      if (mainA === null && a.main) {
+        mainA = t; placeMain = await etat();
+        verifier(a.debout.joueur, 'Relevé : le joueur a la main sans être debout');
+        // Le joueur a repris la main pendant que le gardien finit de se relever : le doigt le déplace (on continue de suivre le gardien).
+        geste = glisser(195, 600, 300, 600);
+        verifier(!(await bouton()), 'Relevé : le bouton d\'action revient alors que le gardien se relève encore');
+      }
+      await p.waitForTimeout(40);
+    }
+    await geste;
+    const apres = await action();
+    if (placeMain) { const parti = await etat(); verifier(Math.hypot(parti.x - placeMain.x, parti.z - placeMain.z) > 0.05, `Relevé : le joueur a la main mais ne peut pas bouger (${JSON.stringify(parti)})`); }
+    console.log('Action : moments vus', [...phases].join(' → '), '· joueur :', tempsJoueur.join(' → '), '· gardien :', tempsGardien.join(' → '));
+    console.log(`Action : le joueur a la main à ${mainA?.toFixed(2)} s, tout est fini à ${finA?.toFixed(2)} s · état`, JSON.stringify(apres));
+    verifier(finA !== null && !apres.enCours && apres.jouees === 1, `Action : l'animation ne se termine pas (${JSON.stringify(apres)})`);
+    verifier(phases.has('sol') && phases.size >= 2, `Action : l'animation ne passe pas par ses moments (${[...phases].join(', ')})`);
+    // Le relevé : chacun passe par ses temps, dans l'ordre (le robot peut manquer un temps court : au moins les principaux).
+    const dansLOrdre = (vus, voulus) => { let k = -1; return voulus.every((v) => { const i = vus.indexOf(v, k + 1); if (i < 0) return false; k = i; return true; }); };
+    verifier(dansLOrdre(tempsJoueur, ['appui', 'debout']) && tempsJoueur.filter((x) => ['appui', 'redresse', 'debout', 'retour'].includes(x)).length >= 3, `Relevé : le joueur ne passe pas par appui → redresse → debout (${tempsJoueur.join(', ')})`);
+    verifier(dansLOrdre(tempsGardien, ['dos', 'ventre', 'genoux', 'debout']) && tempsGardien.filter((x) => ['cote', 'ventre', 'quatre-pattes', 'genoux', 'genou-pied', 'debout'].includes(x)).length >= 5, `Relevé : le gardien ne passe pas par côté → ventre → quatre pattes → genoux → genou et pied → debout (${tempsGardien.join(', ')})`);
+    verifier(mainA !== null, 'Relevé : le joueur ne reprend jamais la main avant la fin');
+    if (mainA !== null && finA !== null) {
+      verifier(mainA >= DUREE && mainA <= MAIN_AU_PLUS + 1, `Relevé : le joueur reprend la main à ${mainA.toFixed(2)} s (attendu : entre ${DUREE} et ${MAIN_AU_PLUS} s)`);
+      verifier(mainA < finA, 'Relevé : le joueur attend le gardien pour reprendre la main');
+      verifier(finA <= TOUT_AU_PLUS + 2, `Relevé : tout dure ${finA.toFixed(2)} s (attendu : ${TOUT_AU_PLUS} s au plus)`);
+      verifier(Math.abs(placeMain.x - avant.x) < 0.01 && Math.abs(placeMain.z - avant.z) < 0.01, `Relevé : le joueur n'est pas revenu à sa place (${JSON.stringify(placeMain)})`);
+    }
+    // Les deux sont debout, droits, à leur place ; le joueur a la main.
+    verifier(apres.debout.joueur && apres.debout.pnj, `Relevé : à la fin, quelqu'un n'est pas debout à sa place (${JSON.stringify(apres.debout)})`);
+    verifier(apres.main && !apres.releve.attaquant && !apres.releve.defenseur, `Relevé : à la fin, le joueur n'a pas la main (${JSON.stringify(apres)})`);
     // Le gardien réagit : sa phrase, dans une bulle entière à l'écran.
     await pause(500);
     const dit = await p.evaluate(() => { const e = document.querySelector('.monde-replique'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { texte: e.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
     verifier(dit && /double jambe/i.test(dit.texte), `Action : le gardien ne dit pas sa phrase (${JSON.stringify(dit)})`);
     verifier(dit?.dedans, 'Action : la phrase du gardien sort de l\'écran');
     await cliche('action-reaction');
-    const fin = await etat();
-    verifier(Math.abs(fin.x - avant.x) < 0.01 && Math.abs(fin.z - avant.z) < 0.01, `Action : le joueur n'est pas revenu à sa place (${JSON.stringify(fin)})`);
-    verifier(await bouton(), 'Action : le bouton ne revient pas après l\'animation');
     // Le joueur repart : le doigt le déplace de nouveau.
+    const fin = await etat();
     await glisser(195, 600, 300, 600); await p.waitForTimeout(400);
     const reparti = await etat();
     verifier(Math.hypot(reparti.x - fin.x, reparti.z - fin.z) > 0.05, `Action : le joueur ne peut pas repartir (${JSON.stringify(reparti)})`);
+    // Chaque temps du relevé, posé à son instant : personne ne reste couché, et à la fin les deux sont debout.
+    await va(porte); await pause(400);
+    for (const [t, joueurDebout, gardienDebout] of [[1.65, false, false], [2.4, false, false], [3.4, true, false], [4.3, true, false], [30, true, true]]) {
+      await p.evaluate(([g, x]) => window.__monde.jouerAction('double-jambe', g, x), [GARDIEN, t]); await p.waitForTimeout(250);
+      const e = await action();
+      verifier(e.debout.pnj === gardienDebout && ((t > 3 && t < 30) || e.debout.joueur === joueurDebout), `Relevé : à ${t} s, debout = ${JSON.stringify(e.debout)} (attendu : joueur ${joueurDebout}, gardien ${gardienDebout})`);
+      if (TOUTES_PHOTOS) await cliche(`action-releve-${t}`);
+    }
+    await p.evaluate(() => window.__monde.lacherAction()); await pause(300);
+    verifier((await action()).main, 'Relevé : après les poses d\'essai, le joueur n\'a pas la main');
     // Une deuxième fois : une autre phrase.
     await va(porte); await pause(400);
     if (await bouton()) {
       await p.tap('.monde-action');
-      await p.waitForFunction(() => window.__monde.etatAction().jouees === 2, null, { timeout: 8000 }).catch(() => note('Action : la deuxième double jambe ne se termine pas'));
+      await p.waitForFunction(() => window.__monde.etatAction().jouees === 2, null, { timeout: 15000 }).catch(() => note('Action : la deuxième double jambe ne se termine pas'));
       await pause(400);
       const dit2 = await p.evaluate(() => document.querySelector('.monde-replique:not([hidden])')?.textContent ?? null);
       verifier(dit2 && dit2 !== dit?.texte, `Action : la phrase ne change pas la deuxième fois (« ${dit2} »)`);

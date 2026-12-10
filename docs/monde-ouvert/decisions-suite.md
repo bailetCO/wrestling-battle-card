@@ -1416,3 +1416,47 @@ Trois réponses de Corentin au QCM du rapport précédent.
   jambes est retenu **dans le monde ouvert seulement** ; **Darius coach monte en niveau comme un Coach** (expérience
   et +1 % de Force tous les 10 niveaux, 3 % au plus) ; accord pour coder les cartes à niveaux en trois étapes
   (règles et tests, simulation « Mon lutteur reste le plus fort », écrans de l'équipe et rangement doux).
+
+## Se relever après une action de lutte (Corentin, 10/12/2026 ; fait par un agent)
+
+Demande de Corentin, après avoir essayé la double jambe (« très bien ! ») : « Il faut simuler aussi la manière dont les personnages
+se relèvent (sur le dos : il roule sur le côté puis à plat ventre puis à 4 pattes puis à genoux puis un genou au sol un pied
+d'appui puis se redresse debout ; sur l'adversaire qui est à plat ventre (s'il enchaîne au sol garder son animation de base)
+s'appuie sur l'adversaire pour déplier ses jambes puis redresse le haut de son corps jusqu'à être debout ; si d'autres situations
+non traitées existent leur trouver une logique de mouvement) ».
+
+- **Fait.** Une seule chaîne de temps (`REGLES.monde.releve.chaine`) : dos → côté → à plat ventre → à quatre pattes → à genoux →
+  un genou et un pied → debout. La double jambe s'arrête maintenant au sol (1,65 s) ; le relevé prend la suite.
+- **Positions de fin recensées, et leur relevé** (`REGLES.monde.releve.positions`) :
+
+  | Position | Quand, aujourd'hui | Relevé |
+  |---|---|---|
+  | sur le dos | celui qui subit la double jambe (renversement, au sol) | les six temps |
+  | sur l'adversaire | l'attaquant à la fin de la double jambe | appui sur lui (jambes dépliées) → haut du corps → debout |
+  | sur l'adversaire, sans adversaire | le personnage n'est plus là | comme à plat ventre |
+  | un genou et un pied | l'attaquant arrêté pendant son plongeon | il pousse sur sa jambe → debout |
+  | debout | action arrêtée pendant l'approche | il se redresse |
+  | sur le côté, à plat ventre, à quatre pattes, à genoux | aucune action n'y finit encore (prêtes pour les scènes de combat) | la chaîne, à partir de ce temps |
+  | assis | aucune action n'y finit encore | il ramène un pied sous lui → un genou et un pied → debout |
+  | changement de lieu pendant l'action ou le relevé | le décor est reconstruit | tout le monde debout tout de suite (le personnage n'est plus affiché) |
+
+- **Ordre et durées.** L'attaquant d'abord ; celui du dessous s'installe sur le dos et attend que l'autre ne pèse plus sur lui
+  (fin du temps « appui », 0,75 s), puis roule. Une fois debout, chacun revient à sa place en marchant. Le joueur reprend la main
+  dès qu'il est relevé : mesuré par le robot, **4,2 s** après le bouton (avant : 2,5 s) ; tout est fini à **6,4 s**, et Eric dit
+  alors sa phrase.
+- **Choix de Claude, faits seul (à confirmer par Corentin) :**
+  - *Le joueur n'attend pas Eric.* Il reprend la main dès qu'il est debout à sa place ; Eric finit de se relever seul. Le bouton
+    « Double jambe » ne revient que lorsqu'Eric est debout.
+  - *Chacun revient à sa place.* L'attaquant se relève au-dessus d'Eric, puis recule jusqu'à l'endroit d'où il est parti ; Eric se
+    relève là où il est tombé (au milieu de son corps), dos au joueur puisqu'il a roulé, puis se retourne en revenant.
+  - *Le corps est posé sur le sol par le calcul.* À chaque instant, le point le plus bas (pied, main, hanche, épaule ou tête, d'après
+    des proportions réglées dans `gabarit`) touche le sol : ni pied dessous, ni personne en l'air. Un test le vérifie pour toutes
+    les positions.
+  - *Assis rejoint « un genou et un pied »*, et non « à quatre pattes » : c'est le geste le plus court.
+- **Limites connues (franchement).** Les pièces ne plient pas : « à quatre pattes » ressemble à une planche haute, « à genoux » a
+  les jambes droites tirées en arrière, « un genou au sol » est une fente ; quand une jambe passe sous le corps, il remonte d'une
+  vingtaine de centimètres puis redescend. Les corps se traversent encore (la jambe d'Eric dans le joueur quand il roule). Dans
+  une salle, Eric peut tomber et se relever dans un meuble. Les pieds glissent un peu d'un temps à l'autre.
+- **Robot.** `ACTION=1 node outils/apercu-jeu/essai.mjs` suit maintenant le relevé : les temps de chacun dans l'ordre, l'instant où
+  le joueur reprend la main (et qu'il peut bouger pendant qu'Eric se relève), les deux debout à leur place à la fin.
+- **Tests.** `tests/releve.test.ts` (16 tests), `tests/action-monde.test.ts` mis à jour.
