@@ -9,7 +9,7 @@
 
 import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
-import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonGlobe, reglagesMondeDefaut, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
+import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -33,7 +33,7 @@ export interface OptionsMonde {
   devant?: (b: Batiment | null) => void;
   depart?: EtatMonde | null; // reprendre là où le joueur était
   surLieu?: (nom: string, id: string) => void; // le lieu a changé
-  reglages?: ReglagesMonde; // la caméra (haut, dos, libre) et la forme du monde (plat… planète) choisies par le joueur
+  reglages?: ReglagesMonde; // la caméra (haut, dos) et la forme du monde (plat… planète) choisies par le joueur
   caches?: string[]; // les éléments à ne pas montrer dès le départ (un fantôme battu ne réapparaît pas au retour dans le jeu)
 }
 
@@ -675,7 +675,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const S3 = R.camera.suivi3e;
   let reglages: ReglagesMonde = leger && !(window as unknown as { __robotCamera?: boolean }).__robotCamera ? { camera: 'haut', forme: 'plat' } : options.reglages ?? reglagesMondeDefaut();
   let lacet = LACET_NORD, tangage: number = S3.tangage;
-  const regard = { actif: false, id: -1, x: 0, y: 0 }; // le doigt qui tient la caméra (mode libre)
+  // Le deuxième doigt, qui tient la caméra. `retour` : il vient d'être lâché, la caméra revient dans le dos du joueur.
+  const regard = { actif: false, id: -1, x: 0, y: 0, retour: false };
 
   // ---------- Lieu actuel, noms flottants, bulle d'interaction, boîte de dialogue ----------
   let lieu: Lieu = LIEUX.ile;
@@ -800,7 +801,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     devant = null; bulle.hidden = true;
     marquer();
     perso = { ...nouveauPersonnage(), angle: Math.PI };
-    lacet = LACET_NORD; regard.actif = false;
+    lacet = LACET_NORD; tangage = S3.tangage; regard.actif = false; regard.retour = false;
     courberTout();
     placer((ou ?? lieu.depart).x, (ou ?? lieu.depart).z);
     options.surLieu?.(lieu.nom, lieu.id);
@@ -837,10 +838,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const tDebut = (e: TouchEvent) => {
     if (surBouton(e.target)) return;
     e.preventDefault();
-    // Mode libre, hors d'une salle : un doigt posé à droite tient la caméra ; les autres font marcher.
+    // Le premier doigt, où qu'il soit, fait marcher ; hors d'une salle, un deuxième doigt tient la caméra.
     for (const t of Array.from(e.changedTouches)) {
-      if (!fige && !regard.actif && doigtCamera(cameraDuLieu(reglages.camera, !!lieu.limite), t.clientX, largeur)) Object.assign(regard, { actif: true, id: t.identifier, x: t.clientX, y: t.clientY });
-      else if (!doigt.actif) commencer(t.identifier, t.clientX, t.clientY);
+      if (!doigt.actif) commencer(t.identifier, t.clientX, t.clientY);
+      else if (!fige && !regard.actif && doigtCamera(cameraDuLieu(reglages.camera, !!lieu.limite), doigt.actif)) Object.assign(regard, { actif: true, id: t.identifier, x: t.clientX, y: t.clientY, retour: false });
     }
   };
   const tBouge = (e: TouchEvent) => {
@@ -854,7 +855,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }
     }
   };
-  const tFin = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) { if (t.identifier === doigt.id) finir(); if (t.identifier === regard.id) regard.actif = false; } };
+  const tFin = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) { if (t.identifier === doigt.id) finir(); if (regard.actif && t.identifier === regard.id) { regard.actif = false; regard.retour = true; } } };
   const appui = (e: PointerEvent) => {
     if (e.pointerType === 'touch' && tactile) return;
     if (doigt.actif || surBouton(e.target)) return;
@@ -915,7 +916,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const vue = cameraDuLieu(reglages.camera, !!lieu.limite);
     const geste = libre ? gesteSurCarte(doigt.x - doigt.x0, doigt.y - doigt.y0, vue === 'haut' ? LACET_NORD : lacet) : { dx: 0, dy: 0 };
     perso = avancerSurIle(perso, geste.dx, geste.dy, dt, presents, bordDe(lieu), obstacles);
-    lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif);
+    lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif, regard.retour);
+    tangage = tangageSuivant(tangage, dt, regard.retour && !regard.actif);
+    if (regard.retour && retourFini(lacet, perso.angle, tangage)) regard.retour = false;
     const solJoueur = marche(perso.x, perso.z);
     solVu = rapprocher(solVu, solJoueur, dt);
     corps.position.set(perso.x, SOL + solJoueur, perso.z);

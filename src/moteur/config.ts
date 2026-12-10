@@ -1448,17 +1448,20 @@ export const REGLES = {
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
     // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.
     // La caméra « suivi du dos » (Corentin, 10/12/2026 ; règles : src/moteur/camera-suivi.ts). `defaut` : haut (vue
-    // d'origine), dos (elle reste derrière le joueur) ou libre (pareil, et un doigt à droite la fait tourner).
+    // d'origine) ou dos (elle reste derrière le joueur ; un DEUXIÈME doigt posé sur l'écran la fait tourner, le
+    // premier doigt, où qu'il soit, fait marcher ; l'ancien réglage « libre » se lit comme « dos »).
     // `distance` derrière lui, `hauteur` de son regard, `monte` : de combien elle s'élève quand elle s'incline
-    // (`tangage`, en radians, entre `tangageMin` et `tangageMax`), `devant` : elle vise ce point devant lui.
-    // `rotation` / `rotationLibre` : vitesse à laquelle elle revient dans son dos ; `poidsDevant` : part gardée quand
-    // il marche presque droit devant. `sensibilite` : radians par pixel de doigt ; `zoneDoigt` : part droite de
-    // l'écran où le doigt tient la caméra. `garde` : elle reste au moins à cette hauteur au-dessus du sol (relief).
+    // (`tangage`, en radians, entre `tangageMin` et `tangageMax`). `piedsEcran` : la hauteur des pieds du joueur à
+    // l'écran, en part de la hauteur depuis le bas (0,435 : au-dessus des 2/5, son pouce ne le cache plus).
+    // `rotation` : vitesse à laquelle elle revient dans son dos quand il marche ; `retour` : quand il lâche le
+    // deuxième doigt (même à l'arrêt, et son inclinaison revient aussi) ; `poidsDevant` : part gardée quand
+    // il marche presque droit devant. `sensibilite` : radians par pixel de doigt.
+    // `garde` : elle reste au moins à cette hauteur au-dessus du sol (relief).
     camera: { recul: 15, hauteur: 19.6, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5,
-      suivi3e: { defaut: 'libre' as 'haut' | 'dos' | 'libre', distance: 17, hauteur: 3, monte: 1.2, tangage: 0.42, tangageMin: 0.08, tangageMax: 1.1, devant: 9,
-        rotation: 2.2, rotationLibre: 1.2, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, zoneDoigt: 0.5, garde: 1.5 },
+      suivi3e: { defaut: 'dos' as 'haut' | 'dos', distance: 17, hauteur: 3, monte: 1.2, tangage: 0.42, tangageMin: 0.08, tangageMax: 1.1, piedsEcran: 0.435,
+        rotation: 2.2, retour: 4, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, garde: 1.5 },
     // Les noms des réglages, dans la fenêtre de la caméra posée dans la Maison de Corentin.
-    noms: { haut: 'Vue de haut', dos: 'Suivi du dos', libre: 'Suivi du dos, et je tourne au doigt' } },
+    noms: { haut: 'Vue de haut', dos: 'Dans mon dos (un 2ᵉ doigt la fait tourner)' } },
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
     // boule pour chaque forme (0 = plat) ; `defaut` : la forme proposée d'abord ; `pont` : la forme la plus ronde
     // permise sur un pont (une boule très marquée n'y montre que du ciel).
