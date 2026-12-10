@@ -2124,6 +2124,42 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   carte). Le Sac montre les deux listes, séparées. Règles : `src/moteur/brocanteur.ts`, chiffres et textes : `REGLES.brocanteur`,
   tests : `tests/brocanteur.test.ts`.
 
+### La collection dans le monde ouvert (Corentin, 10/12/2026 ; maquette validée « 5 idées »)
+La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne change pas. Cinq nouveautés s'y ajoutent.
+- **Le Carnet des lutteurs.** Une fiche par lutteur : les 120 lutteurs (une page par nation) et une page « Archipel »
+  pour les lutteurs du monde hors des 120 (Tengiz, Pedro, Cocoach, Malik), soit 124 fiches. Une fiche a **quatre temps** :
+  croisé (on lui a parlé), affronté, battu, carte (elle est dans la collection). Tant qu'on ne l'a ni croisé ni affronté
+  et qu'on n'a pas sa carte : une ombre « ? ? ? ». Carte grise : croisé ou affronté. Carte en couleur : battu, ou carte
+  possédée. La fiche montre le nombre de discussions, de combats, de victoires et de défaites, la phrase du lutteur, et
+  où on l'a vu la première fois. Le Carnet suit : les gardiens des ponts, Malik, les fantômes de l'Île des Lutteurs
+  (le lutteur de leur carte), les adversaires de la Carrière, le lutteur de l'avis de recherche, les lutteurs du Club.
+  Il ne suit pas Enzo Varga, Toto, le Coureur ni le Défi du jour (ils jouent une carte sous leur propre nom).
+- **La carte se gagne sur le tapis.** La **première victoire** contre un lutteur du monde (gardien d'un pont, adversaire
+  de la Carrière, fantôme de l'Île des Lutteurs) donne **sa carte, si le joueur ne l'a pas** (une seule fois par
+  lutteur). Un **Légendaire** donne **5 fragments** de sa carte à la place (il en faut 20). Un Champion du Monde : rien.
+  Malik ne donne pas sa carte. Avant le combat, la carte est montrée « En jeu » dans la fenêtre du lutteur ; après, la
+  fenêtre « Victoire · Carte gagnée » la montre, puis la fenêtre « Nouvelle carte » habituelle propose de la ranger.
+  Les boosters ne changent pas.
+- **Ton club prend vie.** Les lutteurs dont le joueur a la carte sont dans la Maison du club, autour du Tapis de
+  l'équipe : son équipe d'abord, puis l'effectif du Club, **5 au plus**. Leur parler : « S'entraîner avec lui »
+  (un affrontement contre Malik, joué avec ce lutteur), « Voir sa carte », « Mon équipe ».
+- **L'Album de l'archipel.** Une page par île (7 pages) : les lutteurs à battre (gardiens du pont qui y mène ; Malik
+  sur l'Île principale), les personnages rencontrés (les habitants, et Toto quand il s'y cache), les trouvailles (les
+  petits objets cachés de l'île). Un lutteur compte quand il est battu, un personnage quand on lui a parlé, une
+  trouvaille quand on l'a ramassée (elle reste comptée même après l'échange chez le brocanteur). **Page complète : un
+  booster Épique**, une seule fois par page, envoyé au Coffre des récompenses, et le tampon doré de l'île. La Carte de
+  l'archipel montre le pourcentage de chaque île ouverte et le total de l'album.
+- **Les avis de recherche.** Dès qu'un premier pont est ouvert : chaque lundi, un lutteur **Épique** se cache sur une île
+  ouverte au joueur (une semaine sur quatre : un **Légendaire**). Trois habitants des îles ouvertes ont chacun un
+  indice (son île, sa nation, son style). Le trouver, puis le battre : **un combat par jour**, force « normal ».
+  Victoire : **60 pièces et sa carte** (Légendaire : **10 fragments**). Il repart le dimanche soir.
+- **Où les trouver.** Le Carnet et l'Album : au Vestiaire (élément « Carnet des lutteurs »), dans le Sac (bouton), et
+  l'Album depuis la Carte de l'archipel. L'avis de recherche : l'affiche à côté du Tableau des quêtes, sur l'Île principale.
+- Chiffres et textes : `REGLES.carnet`, `REGLES.clubVivant`, `REGLES.album`, `REGLES.avisRecherche` (config.ts). Règles :
+  `src/moteur/carnet.ts`, `club-vivant.ts`, `album.ts`, `avis-recherche.ts`. Lien avec la sauvegarde :
+  `src/page/carnet-monde.ts` (champs `carnet` et `avis`, lus avec tolérance). Écrans : `src/page/ecrans/collection-monde.ts`.
+  Tests : `tests/carnet.test.ts`, `album.test.ts`, `avis-recherche.test.ts`, `club-vivant.test.ts`, `carnet-monde.test.ts`.
+
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)
 - **Marché de Noël WBC (groupe « maillot WBC », 15 décembre)** : on garde Johnny, Marwan et JO & PROZIS (toujours cachée
   tant que Prozis n'a pas donné son accord). **Cocoach WBC Game et TEAM NEMEA** sont retirées de la série et gardées pour un

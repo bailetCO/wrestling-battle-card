@@ -1025,3 +1025,32 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - **À regarder à l'écran** : les sommets des îles Compétition, Sociale, Lutteurs et événement ; les fenêtres du point
   de vue et du bunker fermé dans le vrai jeu ; la fluidité sur téléphone.
 >>>>>>> worktree-agent-ae0d064631bd362a9
+
+## La collection dans le monde ouvert : les 5 idées sont codées (Corentin, 10/12/2026)
+Corentin a validé les 5 idées de la maquette et demandé de tout construire d'un coup. Quand la maquette montrait déjà
+quelque chose, c'est elle qui a gagné. Les choix faits sans lui, à valider (les règles sont dans le cahier des charges) :
+- **Le Carnet compte 124 fiches** : les 120 lutteurs, plus une page « Archipel » pour Tengiz, Pedro, Cocoach et Malik
+  (question 3 de la maquette, restée sans réponse). Enzo Varga, Toto et le Coureur n'ont pas de fiche : ils jouent la
+  carte d'un autre lutteur sous leur propre nom.
+- **Un Légendaire battu donne 5 fragments** (sur 20), pas sa carte (question 2 de la maquette, sans réponse ; c'est la
+  piste prudente écrite sur la maquette). Conséquence : sur la maquette, Jasur donnait sa carte ; dans le jeu, Jasur
+  et Bakary sont Légendaires, ils donnent des fragments. Tengiz et Pedro (Épiques) donnent leur carte.
+- **La carte n'est donnée que si elle manque**, à la première victoire, une seule fois par lutteur. En Carrière, cela
+  peut donner une à une les cartes Communes, Rares et Épiques qui manquent : à surveiller pour l'équilibre des boosters.
+- **Malik ne donne pas sa carte** (on l'affronte 5 fois par jour) ; un Champion du Monde non plus.
+- **Club vivant** : 5 lutteurs au plus (l'équipe, puis l'effectif). Leur fenêtre a **trois choix**, comme sur la
+  maquette : c'est une exception à la règle « deux choix au plus par élément ». « S'entraîner avec lui » lance un
+  affrontement contre Malik joué avec ce lutteur (mêmes 5 affrontements par jour). Pas encore fait : les couleurs de
+  nation des lutteurs en 3D, leur portrait rond dans la fenêtre, le bandeau « Mon club : N cartes ».
+- **Album** : 7 pages. Les personnages comptés sont ceux qu'on peut toujours rencontrer (habitants) et Toto ; Enzo, le
+  Papa de Coco et le Coureur ne comptent pas (ils ne sont pas toujours là). Récompense : un booster Épique par page
+  (7 en tout dans le jeu), une seule fois. La page de l'Île d'événement ne se remplit que pendant un événement.
+- **Avis de recherche** : une semaine sur quatre le lutteur est Légendaire (10 fragments) ; sinon Épique (sa carte,
+  même si le joueur l'a déjà : c'est alors un double). 60 pièces par victoire. Un combat par jour.
+- **Accès** : pour ne pas dépasser deux choix par élément ni changer les Casiers et le Tableau des quêtes, deux
+  éléments nouveaux : « Carnet des lutteurs » au Vestiaire (Carnet, Album) et l'affiche « Avis de recherche » à côté du
+  Tableau des quêtes. Ils sont dessinés comme de simples blocs en attendant leurs modèles 3D.
+- **Fonds** : Carnet = illustration Carrière, Album = Histoire, avis = Récompenses, carte gagnée = Arène
+  (`src/page/fonds.ts`). À confirmer par Corentin.
+- **Sauvegarde** : deux champs nouveaux et facultatifs (`carnet`, `avis`). Une ancienne sauvegarde se lit sans eux ;
+  les champs inconnus sont toujours gardés (testé).
