@@ -35,18 +35,22 @@ let dejaGrimpe = false; // la montée ne se joue qu'une fois par ouverture du je
 
 // Fait grimper le chiffre de 0 à sa valeur (sauf si le joueur a demandé moins d'animations).
 function grimper(bouton: HTMLElement) {
-  const cible = Number(bouton.dataset.betaCompteur), b = bouton.querySelector<HTMLElement>('[data-beta-chiffre]');
-  if (!b || !(cible > 0) || dejaGrimpe) return;
+  const cible = Number(bouton.dataset.betaCompteur);
+  if (!(cible > 0) || dejaGrimpe) return;
   dejaGrimpe = true;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const debut = performance.now();
+  let debut = 0;
   const pas = (t: number) => {
-    if (!b.isConnected) return;
+    // L'accueil se redessine souvent : on écrit dans le compteur affiché à cet instant.
+    const b = document.querySelector<HTMLElement>(`[data-beta-compteur="${cible}"] [data-beta-chiffre]`);
+    if (!b) { dejaGrimpe = false; return; } // le joueur a changé d'écran : la montée se jouera à son retour
+    // Tant que l'écran de chargement couvre l'accueil, le chiffre attend à 0 : la montée doit être vue.
+    if (document.getElementById('chargement')) { b.textContent = '0'; requestAnimationFrame(pas); return; }
+    debut ||= t;
     const a = (t - debut) / R.monteeMs;
     b.textContent = nombre(chiffreQuiGrimpe(cible, a));
     if (a < 1) requestAnimationFrame(pas);
   };
-  b.textContent = '0';
   requestAnimationFrame(pas);
 }
 
