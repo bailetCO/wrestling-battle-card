@@ -16,6 +16,8 @@ import { S, echap } from './commun';
 import { icone } from './icones';
 import { VERROU, VERROU_COACH, equipeVerrouillee } from './mon-equipe';
 import { iconeObjet } from './objets';
+import { porteSkin } from '../mon-lutteur';
+import { hologramme } from './mon-lutteur';
 
 /** Le volet ouvert par-dessus la fiche (aucun : la fiche seule). */
 export type VoletFiche = null | 'aide' | 'detail' | 'style' | 'buff' | 'equipe' | `objet:${Emplacement}` | `case:${string}`;
@@ -89,7 +91,7 @@ export function dessinFiche(def: DefLutteur, v: VoletFiche, message = ''): strin
     <div class="mp-haut"><h2>${echap(def.nom)}</h2>
       <button type="button" class="mp-aide-bouton" data-fi-volet="aide" aria-label="Explications">?</button>
       <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
-    <div class="fi-scene${a ? '' : ' fi-verrou'}">${emplacements}<div class="fi-carte" role="button" tabindex="0" data-fi-volet="detail" aria-label="Voir la fiche détaillée">${carteJoueur(def)}</div>
+    <div class="fi-scene${a ? '' : ' fi-verrou'}">${emplacements}<div class="fi-carte" role="button" tabindex="0" data-fi-volet="detail" aria-label="Voir la fiche détaillée">${carteJoueur(def)}${porteSkin(c, def.id) ? hologramme() : ''}</div>
       ${!a ? `<span class="fi-cadenas" aria-hidden="true">${icone('cadenas')}</span>` : ''}
       ${a && (pose || stock()) ? `<button type="button" class="mp-pastille ch-legendaire fi-buff" data-fi-volet="buff">Buff<b>${pose ? `+${virgule(pose)} %` : buffsPosables(c, def.id).length ? 'à poser' : '—'}</b></button>` : ''}</div>
     <div class="mp-bas">${progres}${message ? `<p class="fi-message" role="alert">${echap(message)}</p>` : ''}</div>
