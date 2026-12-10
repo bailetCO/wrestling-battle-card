@@ -716,3 +716,11 @@ test('île en relief : on marche jusqu’au bout de l’île, bien au-delà du d
   for (let i = 0; i < 30; i++) p = marcher(p, 100, 0, 1 / 30, [], bordDuLieu(l));
   assert.ok(p.x > 55 && Math.hypot(p.x, p.z) > R.rayonIle, `arrêté à ${Math.hypot(p.x, p.z).toFixed(1)} m du centre`);
 });
+
+import { directionMiniCarte } from '../src/moteur/monde';
+test('mini-carte : la mini-flèche montre où le personnage regarde (nord en haut)', () => {
+  const pres = (a: { x: number; y: number }, x: number, y: number) => assert.ok(Math.abs(a.x - x) < 1e-9 && Math.abs(a.y - y) < 1e-9);
+  pres(directionMiniCarte(0), 0, 1); // il regarde vers le sud : la flèche pointe vers le bas
+  pres(directionMiniCarte(Math.PI / 2), 1, 0); // vers l'est : à droite
+  pres(directionMiniCarte(Math.PI), 0, -1); // vers le nord : en haut
+});

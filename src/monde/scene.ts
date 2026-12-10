@@ -27,7 +27,7 @@ import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
 import { dessinerSalle } from './meubles';
 
-export interface EtatMonde { lieu: string; x: number; z: number }
+export interface EtatMonde { lieu: string; x: number; z: number; angle?: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
@@ -1166,7 +1166,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   return {
     placer,
-    etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z }),
+    etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z, angle: perso.angle }),
     figer(oui: boolean) { fige = oui; if (oui) finir(); },
     ouvrir,
     refermer,

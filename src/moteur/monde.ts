@@ -466,3 +466,7 @@ export function pointMiniCarte(joueur: Position, cible: Position, rayonMonde: nu
   const bord = d > max, f = bord ? max / d : 1;
   return { x: taille / 2 + dx * f, y: taille / 2 + dy * f, bord };
 }
+
+// La mini-flèche de la mini-carte (Corentin, 10/12/2026) : elle part du point du joueur et montre où son personnage
+// regarde. La mini-carte a le nord en haut : un angle de 0 regarde vers le bas (z qui grandit), un quart de tour vers la droite.
+export const directionMiniCarte = (angle: number): { x: number; y: number } => ({ x: Math.sin(angle), y: Math.cos(angle) });

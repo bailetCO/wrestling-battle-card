@@ -1,9 +1,9 @@
 // La mini-carte ronde du monde (Corentin, 09/12/2026) : un dessin simple du lieu autour du joueur. La mer, le sol,
 // les chemins, les bâtiments, et en orange les endroits « à faire ». Règle du placement : pointMiniCarte (moteur).
 import { REGLES } from '../../moteur/config';
-import { pointMiniCarte, type Lieu, type Position } from '../../moteur/monde';
+import { directionMiniCarte, pointMiniCarte, type Lieu, type Position } from '../../moteur/monde';
 
-export function dessinerMiniCarte(toile: HTMLCanvasElement, lieu: Lieu, joueur: Position, aFaire: ReadonlySet<string>, caches: ReadonlySet<string>, nuit: boolean) {
+export function dessinerMiniCarte(toile: HTMLCanvasElement, lieu: Lieu, joueur: Position & { angle?: number }, aFaire: ReadonlySet<string>, caches: ReadonlySet<string>, nuit: boolean) {
   const g = toile.getContext('2d');
   if (!g) return;
   const M = REGLES.monde.miniCarte, T = toile.width, k = T / 2 / M.rayon;
@@ -43,7 +43,15 @@ export function dessinerMiniCarte(toile: HTMLCanvasElement, lieu: Lieu, joueur: 
     g.fillStyle = '#f2a33a'; g.strokeStyle = '#fff'; g.lineWidth = T * 0.012;
     g.beginPath(); g.arc(T / 2 + (q.x - T / 2) * f, T / 2 + (q.y - T / 2) * f, r, 0, Math.PI * 2); g.fill(); g.stroke();
   }
-  // Le joueur, au centre.
-  g.fillStyle = '#fff'; g.strokeStyle = '#061127'; g.lineWidth = T * 0.015;
+  // Le joueur, au centre, avec la mini-flèche qui montre où son personnage regarde.
+  g.fillStyle = '#fff'; g.strokeStyle = '#061127'; g.lineWidth = T * 0.015; g.lineJoin = 'round';
+  if (joueur.angle !== undefined) {
+    const d = directionMiniCarte(joueur.angle), c = T / 2, pointe = T * 0.15, base = T * 0.045, large = T * 0.06;
+    g.fillStyle = '#f2a33a';
+    g.beginPath(); g.moveTo(c + d.x * pointe, c + d.y * pointe);
+    g.lineTo(c + d.x * base - d.y * large, c + d.y * base + d.x * large); g.lineTo(c + d.x * base + d.y * large, c + d.y * base - d.x * large);
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#fff';
+  }
   g.beginPath(); g.arc(T / 2, T / 2, T * 0.05, 0, Math.PI * 2); g.fill(); g.stroke();
 }
