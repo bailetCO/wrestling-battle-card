@@ -984,3 +984,12 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Choix de Claude à confirmer : le duel se joue toujours avec le coach (plus de « faire intervenir mon équipe ») ; l'affaire ramassée
   n'entre dans la collection qu'en cas de victoire (avant, le joueur la « porte », sans la voir dans son Sac).
 
+
+## Annonce de la bêta 2.0 et collection dans le monde ouvert (Corentin, 10/12/2026)
+- Brouillon de l'annonce préparé par un sous-agent : `docs/monde-ouvert/annonce-beta2/annonce.md` (angle, 8 slides, description,
+  script du Reel de 26 s) et les deux scripts qui refont les captures et les slides. Rien n'est publié.
+- Réponses de Corentin : publier **quand les vrais modèles 3D sont intégrés** ; dire **« combats 3D à venir »** ; pour le Reel,
+  **Corentin filme son écran**. À refaire avant publication : la slide 4 (nouveau scénario de Toto) et toutes les captures.
+- Collection de cartes dans le monde ouvert : 5 idées en maquettes (https://claude.ai/artifact/XByRrXK9Cbdgyyq6Me8KD9) : Carnet des
+  lutteurs (croisé, affronté, battu, carte), la carte se gagne sur le tapis, le club prend vie, l'Album de l'archipel, les avis de
+  recherche. Corentin : « je valide toutes les idées et j'en apporte d'autres dans mon prochain message ». Rien n'est codé : attendre son message.
