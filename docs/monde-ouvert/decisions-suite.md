@@ -1597,3 +1597,23 @@ la sauvegarde : `src/page/equipe-monde.ts` ; écrans : `src/page/ecrans/equipe-m
   (JARVIS garde le sien) ; les scènes sont **réécrites pour le monde, sans relecture préalable** (« je te fais
   confiance, inspire-toi des scénarios de jeu qui marchent et que les joueurs aiment, en gardant le ton WBC, les
   anecdotes et les infos ») ; peuvent écrire : **JARVIS, les adversaires, les proches, les gardiens des ponts**.
+
+## Combats 3D et lutteur autonome : les 14 réponses de Corentin (10/12/2026)
+
+Page https://claude.ai/artifact/HMrLpvi2fBsTzXoiWCBMXN, réponses lues dans `reponses/corentin`.
+
+- **Squelette** : « Oui on refait les personnages sur ce gabarit, préviens au plus vite la session locale. » Fait :
+  gabarit à 15 pièces rigides articulées (Hips ; Body, Head ; LeftArm, LeftForeArm, LeftHand et le côté droit ;
+  LeftLeg, LeftShin, LeftFoot et le côté droit), pivots sur les articulations, longueurs communes à tous, sans
+  squelette skinné. Message posté sur le fil n° 244 (commentaire 7578342710) ; il remplace la consigne « six pièces »
+  des fiches de personnages. Ordre demandé : gardien et Cocoach, puis les 14 créateurs, puis le reste.
+- **Filière** : **poses à la main** pour les scènes de combat. Note : « On pourra acheter des mouvements de catch et
+  des danses / emotes que le personnage pourra faire quand il faut dans le jeu » (plus tard, licence à vérifier).
+- **Tournage** : oui mais plus tard ; adultes seulement ; 2 ou 3 téléphones posés. Les vidéos serviront de modèle.
+- **Budget** : environ 50 $ pour l'essai, puis on décide ; prix exacts à donner avant tout achat.
+- **Où se jouent les scènes** : sur le tapis d'essai d'abord, puis dans les combats du monde ouvert.
+- **Passer l'animation** : un réglage « normal ou rapide », modifiable quand le joueur veut.
+- **Lutteur dirigé par le jeu** : un seul cerveau qui connaît toutes les règles, en 3 niveaux ; le facile fait des
+  erreurs de débutant qui ont du sens ; cibles pour un joueur qui sait jouer : **80 % / 60 % / 45 %** de victoires
+  contre facile / normal / fort ; un style de lutte pour chaque personnage du monde ; dans le monde ouvert d'abord.
+- **Ordre** : les deux chantiers en même temps.
