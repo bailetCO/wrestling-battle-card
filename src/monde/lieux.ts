@@ -367,7 +367,7 @@ for (const c of objetsCaches()) {
 }
 // Les étals du brocanteur (règles : src/moteur/brocanteur.ts) : un seul est montré, celui de la semaine.
 for (const { id, e } of tousLesEtals()) {
-  LIEUX[e.lieu].objets.push({ ...maison(id, REGLES.brocanteur.nom, null, e.x, e.z, 0.9, 0.9, 1.8, 'sud', { rond: true, choix: [{ nom: 'Échanger mon Sac', action: 'brocanteurEchanger' }] }), trouvaille: true });
+  LIEUX[e.lieu].objets.push({ ...maison(id, REGLES.brocanteur.nom, null, e.x, e.z, 0.9, 0.9, 1.8, 'sud', { rond: true, choix: [{ nom: REGLES.brocanteur.textes.choisir.replace('{total}', String(REGLES.brocanteur.accepte.length * REGLES.brocanteur.parCategorie)), action: 'brocanteurEchanger' }] }), trouvaille: true });
 }
 
 // Les points de vue des sommets (Corentin, 10/12/2026 ; règles : src/moteur/relief.ts). En haut de chaque sommet,

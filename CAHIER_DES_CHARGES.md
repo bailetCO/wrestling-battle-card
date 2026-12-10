@@ -2124,8 +2124,10 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   principale et ses maisons, îles dont le pont est libre). Seule la cachette du jour est visible.
 - On ramasse l'objet (il va dans le Sac), puis on le rapporte à la Maman : **40 pièces + l'objet en souvenir** (objet de
   collection). Les 7 affaires rendues dans la même semaine : un booster Épique en plus.
-- **Objets à collectionner** : aucun effet en combat. Le Sac en porte **10 au plus** (5 jusqu'au 09/12) ; un de plus, et le plus ancien part
-  tout seul au **coffre-fort de la Maison du lutteur**. L'objet de quête du jour ne part jamais au coffre.
+- **Objets à collectionner** : aucun effet en combat. Deux familles (10/12/2026, voir « Ludo : ce qu'il échange » plus bas) :
+  les **objets à échanger** (Exploration, Combats) occupent les places du Sac, **10 au plus** (5 jusqu'au 09/12) ; un de
+  plus, et le plus ancien d'entre eux part tout seul au **coffre-fort de la Maison du lutteur**. La **collection souvenir**
+  (Quêtes des personnages, Événements) est rangée à part : aucune place, pas de limite. L'objet de quête du jour ne part jamais au coffre.
 - Le coffre-fort s'ouvre en présentoir : chaque sorte trouvée, combien au coffre, combien dans le Sac, et « Vider mon Sac ».
 - Chiffres et textes : `REGLES.mamanCoco` et `REGLES.collectionObjets` (config.ts). Règles : `src/moteur/maman-coco.ts`,
   `src/moteur/objets-collection.ts`. Tests : `tests/maman-coco.test.ts`.
@@ -2134,12 +2136,12 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   à ramasser **une fois par semaine chacun** (ils reviennent tous le lundi) ; ils rejoignent la collection. Liste et positions : `REGLES.collectionObjets.caches`.
 - **Le brocanteur** (09/12/2026) : Ludo, le frère de Coco. Il **change de lieu chaque semaine** (6 étals : île
   principale, Montagne, Compétition, Sociale, Sable, Lutteurs ; toujours dans un lieu ouvert au joueur).
-  Quand le **Sac est plein** (10 objets de collection), il les échange tous contre **quatre objets de lutteur de
-  niveau III**, un par emplacement (maillot, tête, outil, chaussures), tirés au hasard parmi les objets classiques.
-  **Seuls les objets de collection du Sac repartent à zéro** : le coffre-fort ne bouge pas.
-  À l'écran, deux mots distincts : **objets rares** (objets de collection : objets cachés, souvenirs de la Maman de
-  Coco ; ils s'échangent chez le brocanteur) et **objets utilisables** (objets de lutteur à 3 niveaux, posés sur une
-  carte). Le Sac montre les deux listes, séparées. Règles : `src/moteur/brocanteur.ts`, chiffres et textes : `REGLES.brocanteur`,
+  Il échange **8 objets rares choisis par le joueur** (4 d'Exploration et 4 de Combats, voir « Ludo : ce qu'il échange »
+  plus bas) contre **quatre objets de lutteur de niveau III**, un par emplacement (maillot, tête, outil, chaussures),
+  tirés au hasard parmi les objets classiques. Le coffre-fort ne bouge pas.
+  (Jusqu'au 10/12/2026 : un Sac plein de 10 objets, quels qu'ils soient, tous repris.)
+  À l'écran, deux mots distincts : **objets rares** (objets de collection : objets cachés, objets des combats, souvenirs)
+  et **objets utilisables** (objets de lutteur à 3 niveaux, posés sur une carte). Le Sac montre les deux listes, séparées. Règles : `src/moteur/brocanteur.ts`, chiffres et textes : `REGLES.brocanteur`,
   tests : `tests/brocanteur.test.ts`.
 - **Catégories des objets rares** (10/12/2026) : chaque objet rare a une catégorie, **l'activité qui permet de le
   gagner**. Quatre catégories :
@@ -2152,13 +2154,32 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
     événements battu sur toutes ses îles (Dossard du Coureur, 1 par événement), le bunker de Coco (Cadenas du bunker, une seule fois).
 - La catégorie se lit sur le nom de code de l'objet : rien de plus dans la sauvegarde, les objets déjà possédés
   retrouvent leur catégorie. Le Sac ne note en plus que le compte des objets rares gagnés en combat (jour et semaine).
-- **Le Sac range les objets rares par catégorie** : pour chacune, combien il en porte et une phrase « où en trouver » ;
-  en tête, la progression vers l'échange avec Ludo (ex. 6 / 10, dix cases colorées par catégorie).
-- **Ludo** garde son dialogue. Tant que le Sac n'est pas plein, un bouton « Un tuyau, Ludo ? » : il nomme les catégories
-  absentes du Sac et dit où chercher la première ; Sac déjà varié : il conseille la catégorie la moins fournie.
-  **La catégorie ne change rien à l'échange** : dix objets rares, quels qu'ils soient.
-- Chiffres, noms et phrases : `REGLES.collectionObjets.categories` et `.gains`, `REGLES.brocanteur.textes`. Règles :
-  `src/moteur/objets-rares.ts`. Tests : `tests/objets-rares.test.ts`.
+- **Le Sac range les objets rares par catégorie** : pour chacune, combien il en porte et une phrase « où en trouver ».
+- **Ludo : ce qu'il échange** (QCM de Corentin, 10/12/2026) :
+  - Ludo **n'accepte que les objets rares d'Exploration et de Combats** (`REGLES.brocanteur.accepte`). L'échange demande
+    **4 objets d'Exploration ET 4 de Combats** (`parCategorie`), **choisis par le joueur** parmi ceux de son Sac.
+    **Seuls les 8 objets choisis partent** ; la récompense ne change pas (quatre objets de niveau III, un par emplacement).
+  - Les objets de **Quêtes des personnages** et d'**Événements** forment la **Collection souvenir** : ils se
+    collectionnent seulement (vitrine du Sac, coffre-fort), ne partent jamais chez Ludo, et auront un rôle plus tard.
+  - **Places du Sac** : les 10 places ne comptent que les objets à échanger. Un objet à échanger de plus : le plus
+    ancien objet à échanger part au coffre-fort. La Collection souvenir n'a **pas de limite** et rien n'en part tout
+    seul (« Vider mon Sac », au coffre-fort, range les deux familles ; un souvenir se reprend toujours du coffre).
+  - **Chez Ludo** : il dit ce qu'il prend et ce qu'il manque par catégorie (« Il te manque encore 1 objet d'Exploration
+    et 3 de Combats »). « Un tuyau, Ludo ? » : il dit ce qu'il ne prend pas et pourquoi (les souvenirs), puis où
+    chercher la catégorie la plus en retard. Quand rien ne manque : « Choisir mes 8 objets » ouvre l'**écran de choix** :
+    deux rangées (Exploration, Combats), on touche les objets pour en cocher 4 de chaque (compteurs « 2 / 4 »),
+    « Échanger » ne s'allume qu'une fois le choix complet, « Choisir pour moi » coche d'abord les doubles puis les plus
+    anciens ; une confirmation montre les 8 objets, puis la fenêtre de récompense s'ouvre.
+  - **Dans le Sac** : un bloc « À échanger chez Ludo » (progression « Exploration 3 / 4 · Combats 1 / 4 », places
+    prises, puis les deux catégories) et, à part, un bloc « Collection souvenir » (personnages, événements).
+  - **Sauvegarde** : rien de nouveau n'y est écrit. Le Sac reste une seule liste ; la famille d'un objet se lit sur sa
+    catégorie. Un ancien Sac qui mélange tout est donc réparti tout seul, sans rien perdre.
+  - **Rythme** : les objets de Combats (1 par jour, 3 par semaine) fixent le rythme : **3 échanges toutes les 4 semaines**
+    au mieux (avant : jusqu'à 2 par semaine pour un joueur qui fait tout). Réglage proposé, pas encore décidé : voir
+    `docs/monde-ouvert/decisions-suite.md`.
+- Chiffres, noms et phrases : `REGLES.collectionObjets.categories` et `.gains`, `REGLES.brocanteur` (`accepte`,
+  `parCategorie`, `textes`). Règles : `src/moteur/objets-rares.ts`, `objets-collection.ts`, `brocanteur.ts`. Écrans :
+  `src/page/ecrans/sac-rares.ts`, `ludo-choix.ts`. Tests : `tests/objets-rares.test.ts`, `tests/brocanteur.test.ts`.
 
 ### La collection dans le monde ouvert (Corentin, 10/12/2026 ; maquette validée « 5 idées »)
 La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne change pas. Cinq nouveautés s'y ajoutent.

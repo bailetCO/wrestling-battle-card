@@ -26,6 +26,7 @@
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
+//   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets, échange) : 1 min
 //   VOYAGE=1 node outils/apercu-jeu/essai.mjs          le voyage rapide (carte, navette, calendrier des bateaux) : 1 min
 //   ARBITRE=1 node outils/apercu-jeu/essai.mjs         les deux arbitres (leçons au dojo, question du jour) : 1 min
 //   ILES=1 node outils/apercu-jeu/essai.mjs            les ponts et les îles Compétition, Sociale et du Sable : 4 à 6 min
@@ -463,6 +464,7 @@ async function essayerLieu(lieu) {
         vus.choix++;
         break;
       }
+      if (action === 'brocanteurEchanger') continue; // l'écran de choix de Ludo (4 objets d'Exploration, 4 de Combats) : essai LUDO=1
       if (action === 'brocanteurTuyau') { // Ludo, le brocanteur : son tuyau (catégories d'objets rares absentes du Sac) ; pas de section
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(600);
         const tuyau = (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
@@ -1511,6 +1513,118 @@ if (process.env.SAC) {
   if (a) verifier(dans(a.apres.equipe.lutteurs, a.avant.equipe.lutteurs).length >= 1, `Carte gagnée : pas ajoutée à l'équipe (${a.apres.equipe.lutteurs.join(' | ')})`);
   const b2 = await gagner('carte-gagnee-club', 'clubMettre', { fn: () => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); const tous = Object.keys(c.exemplaires).filter((id) => c.exemplaires[id] > 0 && id !== c.equipe.coach && !id.startsWith('personnage')); c.equipe.lutteurs = tous.slice(0, 5); c.club = tous.slice(5, 6); localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, arg: null });
   if (b2) verifier(dans(b2.apres.club, b2.avant.club).length >= 1 && b2.apres.equipe.lutteurs.length === b2.avant.equipe.lutteurs.length, `Carte gagnée : pas mise au Club (${b2.apres.club.join(' | ')})`);
+  await bilan();
+}
+
+// LUDO=1 : Ludo, le brocanteur. Le Sac (objets à échanger d'un côté, collection souvenir de l'autre), son dialogue
+// avec trop peu d'objets et son tuyau, puis l'échange : écran de choix (4 d'Exploration, 4 de Combats), « Choisir pour
+// moi », confirmation, fenêtre de récompense ; seuls les 8 objets choisis quittent le Sac.
+if (process.env.LUDO) {
+  const lire = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const regler = async (sac) => {
+    await p.evaluate((s) => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); c.objetsCollection = { sac: s, coffre: { 'coco-casque': 1 } }; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); }, sac);
+    await p.evaluate(() => { location.hash = '#monde'; }); await p.reload(); await p.waitForFunction(() => window.__monde, null, { timeout: 60000 }); await pause(1500);
+  };
+  const SOUVENIRS = ['coco-corde', 'evenement-plan', 'coco-chapeau', 'coco-corde'];
+  // L'étal de la semaine : le seul que le monde ne cache pas.
+  const caches = await p.evaluate(() => window.__caches());
+  const etals = lieux.flatMap((l) => l.objets.filter((o) => /^brocanteur-\d+$/.test(o.id)).map((o) => ({ lieu: l.id, ...o })));
+  const etal = etals.find((o) => !caches.includes(o.id));
+  verifier(etals.length >= 4 && etal, `Ludo : pas d'étal visible cette semaine (${etals.length} étals)`);
+  const allerVoirLudo = async () => {
+    if ((await etat()).lieu !== etal.lieu) { await p.evaluate(([l, o]) => window.__monde.voyager(l, o), [etal.lieu, etal.id]); await pause(1500); }
+    await passerCartes(); await va({ x: etal.porte.x + 6, z: etal.porte.z + 6 }); await va(etal.porte); await pause(700);
+    await ecarterMystere('Ludo');
+  };
+  const texteCarte = async () => (await p.textContent('.monde-carte', { timeout: 1500 }).catch(() => '')) ?? '';
+  const boutonsCarte = () => p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((b) => b.dataset.action ?? ''));
+  const fenetreTient = () => p.evaluate(() => { const f = document.querySelector('body > .voile .fenetre'); if (!f) return 'pas de fenêtre'; const r = f.getBoundingClientRect();
+    if (r.left < -1 || r.right > innerWidth + 1 || f.scrollWidth > f.clientWidth + 2) return 'déborde en largeur';
+    const petits = [...f.querySelectorAll('button')].filter((b) => b.offsetParent !== null).map((b) => b.getBoundingClientRect()).filter((b) => b.width < 44 || b.height < 44).length;
+    return petits ? `${petits} bouton(s) de moins de 44 px` : ''; });
+
+  // 1. Trop peu d'objets : 3 d'Exploration, 1 de Combats, des souvenirs, l'objet de quête.
+  await regler(['cache-sifflet', ...SOUVENIRS.slice(0, 2), 'cache-photo', 'combat-jeton', 'perdu:casque', ...SOUVENIRS.slice(2), 'cache-carnet']);
+  await p.tap('.monde-sac'); await pause(700);
+  const prog = (await p.textContent('[data-sac-progression]', { timeout: 1500 }).catch(() => '')) ?? '';
+  verifier(prog === 'Exploration 3 / 4 · Combats 1 / 4', `Ludo, Sac : progression inattendue (${prog})`);
+  const rangement = await p.evaluate(() => ({
+    echange: [...document.querySelectorAll('[data-sac-ludo] [data-sac-categorie]')].map((e) => e.dataset.sacCategorie).join(),
+    souvenirs: [...document.querySelectorAll('[data-sac-souvenirs] [data-sac-categorie]')].map((e) => e.dataset.sacCategorie).join(),
+    places: document.querySelector('[data-sac-places]')?.textContent ?? '' }));
+  verifier(rangement.echange === 'exploration,combats' && rangement.souvenirs === 'quetes,evenements', `Ludo, Sac : les deux parties ne sont pas à part (${JSON.stringify(rangement)})`);
+  verifier(/4 \/ 10/.test(rangement.places), `Ludo, Sac : les places ne comptent pas que les objets à échanger (${rangement.places})`);
+  verifier(!(await fenetreTient()), `Ludo, Sac : ${await fenetreTient()}`);
+  await p.$eval('[data-sac-ludo]', (e) => e.scrollIntoView({ block: 'start' })); await pause(300); await cliche('ludo-sac-a-echanger');
+  await p.$eval('[data-sac-souvenirs]', (e) => e.scrollIntoView({ block: 'start' })); await pause(300); await cliche('ludo-sac-souvenirs');
+  await p.tap('[data-sac-fermer]'); await pause(400);
+  await allerVoirLudo();
+  const dit = await texteCarte();
+  verifier(/Il te manque encore 1 objet d’Exploration et 3 de Combats\./.test(dit) && !/[{}]/.test(dit), `Ludo : il ne dit pas ce qu'il manque (${dit.slice(0, 200)})`);
+  verifier((await boutonsCarte()).join() === 'brocanteurTuyau', `Ludo, trop peu d'objets : choix inattendus (${(await boutonsCarte()).join()})`);
+  await controle('Ludo, trop peu d\'objets'); await cliche('ludo-dialogue-manque');
+  await p.tap('.monde-carte .mc-choix button[data-action="brocanteurTuyau"]'); await pause(600);
+  const tuyau = await texteCarte();
+  verifier(/je n’y touche pas/.test(tuyau) && /Il te manque 3 objets de Combats\. Mon tuyau : /.test(tuyau), `Ludo : tuyau inattendu (${tuyau.slice(0, 200)})`);
+  await controle('Ludo, tuyau'); await cliche('ludo-tuyau');
+  await fermerCarte(); await pause(300);
+
+  // 2. De quoi échanger, Sac plein : 5 d'Exploration (un double), 5 de Combats (deux doubles), les mêmes souvenirs.
+  const sacPret = ['cache-sifflet', SOUVENIRS[0], 'cache-photo', 'cache-sifflet', 'combat-jeton', SOUVENIRS[1], 'cache-carnet', 'combat-coupe', 'cache-lettre', 'perdu:casque', 'combat-sablier', SOUVENIRS[2], 'combat-jeton', SOUVENIRS[3], 'combat-coupe'];
+  await regler(sacPret);
+  const avant = await lire();
+  await allerVoirLudo();
+  verifier((await boutonsCarte()).join() === 'brocanteurEchanger,brocanteurTuyau', `Ludo, prêt : choix inattendus (${(await boutonsCarte()).join()})`);
+  verifier((await p.textContent('.monde-sac .md-pastille', { timeout: 1500 }).catch(() => '')) === '10/10', 'Ludo : la pastille du Sac ne compte pas que les objets à échanger');
+  await p.waitForFunction(() => !document.querySelector('.chargement, .ecran-chargement, #chargement'), null, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
+  await controle('Ludo, prêt'); await cliche('ludo-dialogue-pret');
+  await p.tap('.monde-carte .mc-choix button[data-action="brocanteurEchanger"]'); await pause(700);
+  verifier(await p.$('[data-fenetre-ludo]'), 'Ludo : l\'écran de choix ne s\'ouvre pas');
+  const comptes = () => p.$$eval('[data-ludo-compte]', (l) => l.map((b) => b.textContent).join(' | '));
+  const actif = () => p.$eval('[data-ludo-echanger]', (b) => !b.disabled);
+  const rangees = await p.$$eval('[data-ludo-rang]', (l) => l.map((r) => `${r.dataset.ludoRang}:${r.querySelectorAll('[data-ludo-objet]').length}`).join());
+  verifier(rangees === 'exploration:5,combats:5', `Ludo, choix : rangées inattendues (${rangees}) ; un souvenir ou l'objet de quête ne doit pas y être`);
+  verifier((await comptes()) === '0 / 4 | 0 / 4' && !(await actif()), `Ludo, choix : départ inattendu (${await comptes()})`);
+  const toucher = async (cat, k) => { await (await p.$$(`[data-ludo-rang="${cat}"] [data-ludo-objet]`))[k].tap(); await pause(250); };
+  await toucher('exploration', 0); await toucher('exploration', 2); await toucher('combats', 1);
+  verifier((await comptes()) === '2 / 4 | 1 / 4' && !(await actif()), `Ludo, choix incomplet : compteurs ou bouton inattendus (${await comptes()}, Échanger ${await actif() ? 'actif' : 'éteint'})`);
+  verifier(!(await fenetreTient()), `Ludo, choix : ${await fenetreTient()}`);
+  await cliche('ludo-choix-incomplet');
+  // Une rangée complète n'en accepte pas un cinquième ; on peut décocher.
+  await toucher('exploration', 1); await toucher('exploration', 3); await toucher('exploration', 4);
+  verifier((await comptes()) === '4 / 4 | 1 / 4', `Ludo, choix : un cinquième objet a été coché (${await comptes()})`);
+  await toucher('exploration', 0);
+  verifier((await comptes()) === '3 / 4 | 1 / 4', `Ludo, choix : on ne peut pas décocher (${await comptes()})`);
+  await p.tap('[data-ludo-auto]'); await pause(400);
+  const coches = await p.$$eval('[data-ludo-objet][aria-pressed="true"]', (l) => l.map((b) => Number(b.dataset.ludoObjet)).sort((a, b) => a - b));
+  verifier((await comptes()) === '4 / 4 | 4 / 4' && (await actif()), `Ludo, « Choisir pour moi » : choix incomplet (${await comptes()})`);
+  // Les doubles d'abord (sifflet 0 ; jeton 4, coupe 7), puis les plus anciens (photo 2, sifflet 3, carnet 6 ; sablier 10, jeton 12).
+  verifier(coches.join() === '0,2,3,4,6,7,10,12', `Ludo, « Choisir pour moi » : pas les doubles puis les plus anciens (${coches.join()})`);
+  await cliche('ludo-choix-complet');
+  await p.tap('[data-ludo-echanger]'); await pause(500);
+  verifier(await p.$('[data-fenetre-ludo-confirme]') && (await p.$$('.lc-donnes li')).length === 8, 'Ludo : pas de confirmation avec les 8 objets');
+  verifier(!(await fenetreTient()), `Ludo, confirmation : ${await fenetreTient()}`);
+  verifier(JSON.stringify((await lire()).objetsCollection.sac) === JSON.stringify(sacPret), 'Ludo : le Sac a changé avant la confirmation');
+  await cliche('ludo-confirmation');
+  // « Changer mon choix » ramène au choix, toujours coché.
+  await p.tap('[data-ludo-retour]'); await pause(400);
+  verifier((await comptes()) === '4 / 4 | 4 / 4' && (await actif()), `Ludo : le retour au choix a perdu les coches (${await comptes()})`);
+  await p.tap('[data-ludo-echanger]'); await pause(400);
+  await p.tap('[data-ludo-oui]');
+  await p.waitForSelector('body > .revelation', { timeout: 15000 }).catch(() => note('Ludo : la fenêtre de récompense ne s\'ouvre pas'));
+  await pause(1200); await cliche('ludo-recompense');
+  for (let k = 0; k < 2; k++) { await p.tap('body > .revelation', { position: { x: 195, y: 420 } }).catch(() => {}); await p.waitForTimeout(1500); }
+  await cliche('ludo-recompense-objets');
+  await ouvrirSachet('ludo-recompense', true);
+  await cliche('ludo-apres');
+  const apres = await lire();
+  const reste = sacPret.filter((_, k) => !coches.includes(k));
+  verifier(JSON.stringify(apres.objetsCollection.sac) === JSON.stringify(reste), `Ludo : le Sac après l'échange n'est pas « tout sauf les 8 choisis » (${apres.objetsCollection.sac.join(' | ')})`);
+  verifier(SOUVENIRS.every((x) => apres.objetsCollection.sac.includes(x)) && apres.objetsCollection.sac.includes('perdu:casque'), 'Ludo : un souvenir ou l\'objet de quête est parti');
+  verifier(JSON.stringify(apres.objetsCollection.coffre) === JSON.stringify(avant.objetsCollection.coffre), 'Ludo : le coffre-fort a bougé');
+  const nb = (c) => Object.values(c.objets ?? {}).reduce((t, x) => t + x, 0);
+  verifier(nb(apres) - nb(avant) === 4, `Ludo : ${nb(apres) - nb(avant)} objet(s) utilisable(s) gagné(s) au lieu de 4`);
+  console.log('  Ludo : étal', etal.id, '(', etal.lieu, ') · donnés :', coches.map((k) => sacPret[k]).join(' | '), '· reste :', reste.join(' | '));
   await bilan();
 }
 

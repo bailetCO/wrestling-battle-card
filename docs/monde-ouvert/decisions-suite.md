@@ -1134,3 +1134,44 @@ quelque chose, c'est elle qui a gagné. Les choix faits sans lui, à valider (le
   sommet) ; `construire-3d.py` sait découper une vue d'une planche (« #k/n »).
 - **Pas fait** : compression des GLB (mesurée : 357 Ko → 108 Ko sur un modèle, à brancher avec les 16 créateurs) ;
   lots des autres îles et des meubles ; aucun code de combat 3D (plan : `docs/monde-ouvert/combat-3d-etat.md`).
+
+## Ludo : l'échange « 4 + 4 » est en place (agent, 10/12/2026)
+Ce qui est fait, d'après le QCM ci-dessus.
+- **Règles** (`src/moteur/brocanteur.ts`, `objets-collection.ts` ; chiffres dans `REGLES.brocanteur` : `accepte`,
+  `parCategorie: 4`) : Ludo ne prend que l'Exploration et les Combats ; le joueur choisit 4 objets de chaque ; seuls ces
+  8 objets partent ; la récompense ne change pas (quatre objets de niveau III, un par emplacement).
+- **Écrans** : chez Ludo, un écran de choix (deux rangées, compteurs « 2 / 4 », « Choisir pour moi », « Échanger » allumé
+  seulement quand c'est complet, confirmation, puis la fenêtre de récompense). Dans le Sac : « À échanger chez Ludo »
+  d'un côté, « Collection souvenir » de l'autre.
+
+Choix faits par l'agent (à valider ou à changer) :
+1. **Les places du Sac** (`sac: 10`) ne comptent plus que les objets à échanger. Au-delà de 10, c'est toujours **le plus
+   ancien objet à échanger** qui part au coffre-fort : même règle qu'avant, mais un souvenir n'est plus jamais poussé
+   dehors et ne pousse plus rien.
+2. **La Collection souvenir n'a pas de limite** dans le Sac et rien n'en part tout seul. Pourquoi : c'est une vitrine,
+   on veut la voir entière ; et un ancien Sac qui mélangeait tout garde ainsi tous ses objets au même endroit, sans
+   déplacement surprise. Les doubles s'affichent regroupés (« ×3 »), donc la vitrine fait 10 lignes au plus (7 affaires
+   de Coco + 3 objets d'événement). Autre réglage possible, non retenu : un seul exemplaire par souvenir dans la
+   vitrine, les doubles au coffre-fort.
+3. **La sauvegarde ne change pas** : une seule liste `sac`, la famille se lit sur la catégorie de l'objet. Rien à
+   convertir, rien à perdre, et une version plus ancienne du jeu relit la sauvegarde sans souci.
+4. **« Choisir pour moi »** : d'abord les doubles (on garde l'exemplaire le plus récent de chaque sorte), puis les plus
+   anciens.
+5. **Son tuyau** conseille la catégorie la plus en retard (à égalité : l'Exploration). Un objet inconnu (venu d'une
+   version plus récente) est rangé en Exploration, comme avant : il compte donc parmi les objets à échanger.
+6. « Vider mon Sac » (coffre-fort) continue de tout ranger, souvenirs compris ; un souvenir se reprend toujours du coffre.
+
+**Rythme de l'échange, avant / après** (gains actuels : Exploration 10 cachettes par semaine ; Combats 1 par jour, 3 par
+semaine ; Maman de Coco 1 par jour ; Toto 1 par semaine).
+- Avant (10 objets, quels qu'ils soient) : un joueur qui fait tout réunissait environ 21 objets par semaine, soit
+  **2 échanges par semaine** (8 objets de niveau III) ; un joueur qui ne fait que fouiller : 1 échange par semaine.
+- Après : l'Exploration ne freine pas (10 par semaine pour 4 demandés) ; ce sont les **Combats** qui fixent le rythme :
+  3 par semaine pour 4 demandés. Premier échange possible **le 8e jour** (lundi de la 2e semaine), puis **3 échanges
+  toutes les 4 semaines** (12 objets de niveau III en 4 semaines, contre 32 au mieux avant, ou 16 pour un fouilleur).
+- **Proposition (pas codée, à décider par Corentin)** : passer `gains.combats.parSemaine` de 3 à **4** : un échange par
+  semaine tout rond, en quatre jours de victoire. Plus généreux : 5 par semaine (un échange par semaine, avec un jour
+  de marge). L'échange resterait de toute façon plus rare qu'avant, ce qui va dans le sens de la décision.
+- **Point d'attention** : un joueur qui ramasse les 10 cachettes d'un coup remplit ses 10 places ; ses objets de Combats
+  les plus anciens peuvent alors partir au coffre-fort (il faut les y reprendre avant d'aller voir Ludo). Si c'est
+  gênant à l'usage, deux pistes : pousser d'abord au coffre la catégorie la plus fournie, ou laisser Ludo puiser aussi
+  dans le coffre-fort.

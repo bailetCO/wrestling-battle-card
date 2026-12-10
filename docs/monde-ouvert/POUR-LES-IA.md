@@ -54,11 +54,13 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 
 - **Maman de Coco** (près de la Maison de Corentin) : chaque jour, un objet perdu par son fils à retrouver sur la carte
   (7 objets, 4 cachettes chacun), à ramasser puis à lui rendre contre 40 pièces et l'objet en souvenir.
-- **Objets à collectionner** : sans effet en combat ; Sac de 10 au plus, le surplus va au coffre-fort de la Maison du lutteur.
-  Dix petits objets sont cachés sur les îles. **Ludo le brocanteur** change d'île chaque semaine : il échange un Sac plein
-  contre quatre objets de lutteur de niveau III.
+- **Objets à collectionner** : sans effet en combat ; 10 places dans le Sac, le surplus va au coffre-fort de la Maison du lutteur.
+  Dix petits objets sont cachés sur les îles. **Ludo le brocanteur** change d'île chaque semaine : il échange **8 objets
+  choisis par le joueur (4 d'Exploration, 4 de Combats)** contre quatre objets de lutteur de niveau III. Les objets des
+  personnages et des événements forment une **collection souvenir**, rangée à part (aucune place, jamais échangée).
   Chaque objet rare a une **catégorie**, l'activité qui le donne (Exploration, Combats, Quêtes des personnages,
-  Événements) : le Sac les range par catégorie et dit où en trouver ; Ludo donne un tuyau (`src/moteur/objets-rares.ts`).
+  Événements) : le Sac les range par catégorie et dit où en trouver ; Ludo donne un tuyau (`src/moteur/objets-rares.ts`,
+  `brocanteur.ts` ; écran de choix : `src/page/ecrans/ludo-choix.ts`).
 
 ## 5. Le code : où regarder
 

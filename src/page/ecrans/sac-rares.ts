@@ -1,7 +1,9 @@
-// Les objets rares du Sac, rangés par catégorie (Corentin, 10/12/2026 ; règles : src/moteur/objets-rares.ts).
-// Pour chaque catégorie (Exploration, Combats, Quêtes des personnages, Événements) : combien le Sac en porte, la
-// phrase « où en trouver », puis ses objets. En tête : la progression vers l'échange avec Ludo, le brocanteur.
-import { REGLES, collectionDuSac, estObjetQuete, iconeObjetCollection, manqueAuSac, nomObjetCollection, sacParCategorie, type EtatObjetsCollection } from '../../moteur';
+// Les objets rares du Sac (Corentin, 10/12/2026 ; règles : src/moteur/objets-rares.ts, objets-collection.ts).
+// Deux parties, clairement à part (QCM du 10/12/2026) : « À échanger chez Ludo » (Exploration, Combats : la
+// progression « Exploration 3 / 4 · Combats 1 / 4 », puis leurs objets), et la « Collection souvenir » (Quêtes des
+// personnages, Événements : Ludo ne les prend pas, ils n'occupent aucune place). Pour chaque catégorie : combien le
+// Sac en porte, la phrase « où en trouver », puis ses objets.
+import { REGLES, compteEchange, echangeablesDuSac, estObjetQuete, iconeObjetCollection, manqueAuSac, nomObjetCollection, progressionEchange, sacParCategorie, souvenirsDuSac, texteLudo, type EtatObjetsCollection, type RangCategorie } from '../../moteur';
 import { icone } from './icones';
 import { echap } from './commun';
 
@@ -12,7 +14,8 @@ const PICTOS: Record<string, string> = {
   quetes: '<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M12 8.5v3.5M12 14.2v.3"/>', // une bulle « ! »
   evenements: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>', // une étoile
 };
-const picto = (id: string) => `<svg class="sr-picto" viewBox="0 0 24 24" aria-hidden="true">${PICTOS[id] ?? PICTOS.exploration}</svg>`;
+/** Le pictogramme d'une catégorie (aussi pour l'écran de choix de Ludo). */
+export const pictoCategorie = (id: string) => `<svg class="sr-picto" viewBox="0 0 24 24" aria-hidden="true">${PICTOS[id] ?? PICTOS.exploration}</svg>`;
 
 // Les objets d'une catégorie, les doubles regroupés (« ×2 »).
 function lignes(objets: string[]): string {
@@ -20,21 +23,31 @@ function lignes(objets: string[]): string {
   return sortes.map((x) => { const n = objets.filter((y) => y === x).length; return `<li>${icone(iconeObjetCollection(x), 'obj-ico')}<span><b>${echap(nomObjetCollection(x))}</b>${n > 1 ? `<small>×${n}</small>` : ''}</span></li>`; }).join('');
 }
 
-/** La partie « Objets rares » de la fenêtre du Sac. */
-export function htmlObjetsRares(e: EtatObjetsCollection): string {
-  const max = REGLES.collectionObjets.sac, n = collectionDuSac(e).length, manque = manqueAuSac(e), quete = e.sac.filter(estObjetQuete);
-  const rangs = sacParCategorie(e), cases = rangs.flatMap((c) => c.objets.map(() => c.id));
-  return `
-    <h3 class="sac-titre">Objets rares</h3>
-    <div class="sr-ludo${manque ? '' : ' pret'}" data-sac-ludo>
-      <p><b>${n} / ${max}</b> ${manque ? `Encore ${manque} pour l’échange avec Ludo, le brocanteur.` : 'Ton Sac est plein : va voir Ludo, le brocanteur !'}</p>
-      <div class="sr-cases" role="img" aria-label="${n} objets rares sur ${max}">${Array.from({ length: max }, (_, i) => `<i${cases[i] ? ` class="sr-${cases[i]}"` : ''}></i>`).join('')}</div>
-      <small>Les objets rares ne servent pas en combat. Sac plein : Ludo les échange contre quatre objets utilisables de niveau III.</small>
-    </div>
-    ${quete.length ? `<ul class="sac-trouvailles">${quete.map((x) => `<li class="quete">${icone(iconeObjetCollection(x), 'obj-ico')}<span><b>${echap(nomObjetCollection(x))}</b><small>À rapporter à la Maman de Coco</small></span></li>`).join('')}</ul>` : ''}
-    ${rangs.map((c) => `<section class="sr-cat sr-${c.id}${c.objets.length ? '' : ' vide'}" data-sac-categorie="${c.id}">
-      <h4>${picto(c.id)}<span>${echap(c.nom)}</span><b aria-label="${c.objets.length} dans le Sac">${c.objets.length}</b></h4>
+const section = (c: RangCategorie, compte: string) => `<section class="sr-cat sr-${c.id}${c.objets.length ? '' : ' vide'}" data-sac-categorie="${c.id}">
+      <h4>${pictoCategorie(c.id)}<span>${echap(c.nom)}</span><b aria-label="${c.objets.length} dans le Sac">${compte}</b></h4>
       <p class="sr-ou">${echap(c.ou)}</p>
       ${c.objets.length ? `<ul class="sac-trouvailles">${lignes(c.objets)}</ul>` : ''}
-    </section>`).join('')}`;
+    </section>`;
+
+/** La partie « Objets rares » de la fenêtre du Sac. */
+export function htmlObjetsRares(e: EtatObjetsCollection): string {
+  const max = REGLES.collectionObjets.sac, manque = manqueAuSac(e), quete = e.sac.filter(estObjetQuete);
+  const rangs = sacParCategorie(e), compte = compteEchange(e), accepte = (id: string) => compte.some((c) => c.id === id);
+  const souvenirs = souvenirsDuSac(e).length;
+  return `
+    <h3 class="sac-titre">Objets rares</h3>
+    ${quete.length ? `<ul class="sac-trouvailles">${quete.map((x) => `<li class="quete">${icone(iconeObjetCollection(x), 'obj-ico')}<span><b>${echap(nomObjetCollection(x))}</b><small>À rapporter à la Maman de Coco</small></span></li>`).join('')}</ul>` : ''}
+    <div class="sr-bloc sr-echange${manque ? '' : ' pret'}" data-sac-ludo>
+      <h4 class="sr-bloc-titre">${echap(texteLudo('sacEchange'))}</h4>
+      <p class="sr-prog" data-sac-progression>${echap(progressionEchange(e))}</p>
+      <div class="sr-jauges">${compte.map((c) => { const n = Math.min(c.objets.length, c.faut); return `<div class="sr-jauge sr-${c.id}" role="img" aria-label="${echap(c.nom)} : ${n} sur ${c.faut}">${Array.from({ length: c.faut }, (_, i) => `<i${i < n ? ' class="plein"' : ''}></i>`).join('')}</div>`; }).join('')}</div>
+      <small>${echap(manque ? texteLudo('sacRegle') : texteLudo('sacPret'))}</small>
+      <small data-sac-places>${echap(texteLudo('sacPlaces', { a: echangeablesDuSac(e).length, max }))}</small>
+      ${rangs.filter((c) => accepte(c.id)).map((c) => section(c, `${c.objets.length}`)).join('')}
+    </div>
+    <div class="sr-bloc sr-souvenirs" data-sac-souvenirs>
+      <h4 class="sr-bloc-titre">${echap(texteLudo('souvenirs'))} <b>${souvenirs}</b></h4>
+      <small>${echap(texteLudo('souvenirsNote'))}</small>
+      ${rangs.filter((c) => !accepte(c.id)).map((c) => section(c, `${c.objets.length}`)).join('')}
+    </div>`;
 }

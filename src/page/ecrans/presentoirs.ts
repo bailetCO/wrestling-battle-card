@@ -34,7 +34,7 @@ import { NOM_RARETE } from '../carte';
 import { JETON } from './marche-noel';
 import { iconeObjet } from './objets';
 import { CARTES_AMIS } from '../cartes-joueurs';
-import { EMPLACEMENTS, EMPLACEMENT_DE, TOUS_LES_OBJETS, demandeCase, lireObjet, niveauCarte, estObjetQuete, iconeObjetCollection, nomObjetCollection, nouveauxObjetsCollection, reprendreDuCoffre, toutDeposer, totalCollection } from '../../moteur';
+import { EMPLACEMENTS, EMPLACEMENT_DE, TOUS_LES_OBJETS, demandeCase, lireObjet, niveauCarte, estObjetQuete, iconeObjetCollection, nomObjetCollection, nouveauxObjetsCollection, texteLudo, reprendreDuCoffre, toutDeposer, totalCollection } from '../../moteur';
 import { NOM_EMPLACEMENT, poserObjet } from '../objets';
 import { defJouee, objetsDe } from '../collection';
 import { S } from './commun';
@@ -364,11 +364,11 @@ function coffreFort(): Presentoir {
   const total = Object.keys(REGLES.collectionObjets.noms).length;
   return {
     titre: 'Mon coffre-fort', ruban: true, sansSolde: true,
-    vide: 'Ton coffre-fort est vide. Les objets que tu trouves vont dans ton Sac (' + REGLES.collectionObjets.sac + ' au plus), puis ici. La Maman de Coco, près de la Maison de Corentin, en cherche un chaque jour.',
+    vide: 'Ton coffre-fort est vide. Les objets que tu trouves vont dans ton Sac (' + REGLES.collectionObjets.sac + ' objets à échanger au plus), puis ici. La Maman de Coco, près de la Maison de Corentin, en cherche un chaque jour.',
     articles: [
       ...(aDeposer.length ? [{
         id: '@deposer', nom: 'Vider mon Sac', prix: 0, libre: true, etiquette: `Déposer ${aDeposer.length} objet${aDeposer.length > 1 ? 's' : ''}`,
-        sous: `Ton Sac porte ${aDeposer.length} objet${aDeposer.length > 1 ? 's' : ''} de collection (${REGLES.collectionObjets.sac} au plus)`,
+        sous: `Ton Sac porte ${aDeposer.length} objet${aDeposer.length > 1 ? 's' : ''} rare${aDeposer.length > 1 ? 's' : ''}, souvenirs compris`,
         mini: icone('sac-pieces', 'obj-ico mini'), visuel: `<span class="mp-objet">${icone('sac-pieces', 'mp-ico')}</span>`,
         acheter: (): Achat => { S.collection.objetsCollection = toutDeposer(e); sauver(S.collection); return { suite: 'coffre-fort' }; },
       }] : []),
@@ -378,13 +378,13 @@ function coffreFort(): Presentoir {
           sous: [auCoffre ? `×${auCoffre} au coffre` : '', auSac ? `×${auSac} dans ton Sac` : ''].filter(Boolean).join(' · '),
           mini: icone(iconeObjetCollection(x), 'obj-ico mini'), visuel: visuelCollection(x), acheter: (): Achat => {
             const r = auCoffre ? reprendreDuCoffre(e, x) : null;
-            if (!r) return auCoffre ? 'Ton Sac est plein : va voir le brocanteur, il l’échange contre quatre objets de niveau III.' : 'Cet objet est déjà dans ton Sac.';
+            if (!r) return auCoffre ? 'Ton Sac est plein : ' + texteLudo('sacRegle') : 'Cet objet est déjà dans ton Sac.';
             S.collection.objetsCollection = r; sauver(S.collection); return { suite: 'coffre-fort' };
           } };
       }),
     ],
     pastilles: pastille('Sortes trouvées', `${sortes.length} / ${total}`) + pastille('Objets', String(totalCollection(e))),
-    aide: `<h3>Mon coffre-fort</h3><p class="note">Les objets rares n’ont aucun effet en combat : on les garde. Ton Sac en porte ${REGLES.collectionObjets.sac} au plus ; un de plus, et le plus ancien vient ici tout seul. Tu peux vider ton Sac d’un coup, ou toucher un objet du coffre pour le reprendre. Sac plein : le brocanteur (il change d’île chaque semaine) l’échange contre quatre objets de niveau III.</p>`,
+    aide: `<h3>Mon coffre-fort</h3><p class="note">Les objets rares n’ont aucun effet en combat : on les garde. Ton Sac porte ${REGLES.collectionObjets.sac} objets à échanger au plus (Exploration, Combats) ; un de plus, et le plus ancien vient ici tout seul. Les souvenirs des personnages et des événements n’ont pas de limite. Tu peux vider ton Sac d’un coup, ou toucher un objet du coffre pour le reprendre. ${texteLudo('sacRegle')} Il change d’île chaque semaine.</p>`,
   };
 }
 

@@ -1,7 +1,13 @@
 // Les objets à collectionner (Corentin, 10/12/2026). Règles sans affichage. Ils n'ont aucun effet en jeu : ils se
-// collectionnent. Le Sac en garde REGLES.collectionObjets.sac au plus ; un objet de plus envoie le plus ancien au
-// coffre-fort (Maison du lutteur), tout seul. Un objet de quête (« perdu:… », à rapporter à quelqu'un) reste
-// toujours dans le Sac : il ne part jamais au coffre.
+// collectionnent. Deux familles (Corentin, QCM du 10/12/2026), selon la catégorie de l'objet :
+// - les objets ÉCHANGEABLES chez Ludo (catégories REGLES.brocanteur.accepte : Exploration, Combats) occupent les
+//   places du Sac (REGLES.collectionObjets.sac au plus) ; un de plus envoie le plus ancien d'entre eux au coffre-fort
+//   (Maison du lutteur), tout seul ;
+// - les SOUVENIRS (les autres catégories : Quêtes des personnages, Événements) sont rangés à part, dans la vitrine du
+//   Sac : ils ne prennent aucune place, n'ont pas de limite, ne partent jamais tout seuls au coffre ni chez Ludo.
+// Les deux familles vivent dans la même liste `sac` de la sauvegarde (rien n'y est écrit de plus) : la catégorie se
+// lit sur le nom de l'objet, donc une vieille sauvegarde est répartie toute seule, sans rien perdre.
+// Un objet de quête (« perdu:… », à rapporter à quelqu'un) reste toujours dans le Sac : il ne part jamais au coffre.
 import { REGLES } from './config';
 
 const R = REGLES.collectionObjets;
@@ -28,21 +34,37 @@ export function lireObjetsCollection(x: unknown): EtatObjetsCollection {
   return e;
 }
 
-/** Les objets de collection portés dans le Sac (l'objet de quête à part : il ne prend pas de place). */
+/** La catégorie d'un objet rare : une cachette → Exploration ; sinon le début de son nom de code ; sinon Exploration. */
+export function categorieObjetRare(id: string): string {
+  if (R.caches.some((c) => c.id === id)) return R.categorieCaches;
+  return R.categories.find((c) => id.startsWith(c.prefixe))?.id ?? R.categorieCaches;
+}
+/** Un objet que Ludo accepte (Exploration, Combats) : il occupe une place du Sac. */
+export const estEchangeable = (id: string): boolean => !estObjetQuete(id) && REGLES.brocanteur.accepte.includes(categorieObjetRare(id));
+/** Un souvenir (Quêtes des personnages, Événements) : rangé à part, sans place, jamais échangé. */
+export const estSouvenir = (id: string): boolean => !estObjetQuete(id) && !estEchangeable(id);
+
+/** Tous les objets de collection portés dans le Sac, échangeables et souvenirs (l'objet de quête à part). */
 export const collectionDuSac = (e: EtatObjetsCollection): string[] => e.sac.filter((id) => !estObjetQuete(id));
+/** Les objets échangeables du Sac, du plus ancien au plus récent : eux seuls occupent ses places. */
+export const echangeablesDuSac = (e: EtatObjetsCollection): string[] => e.sac.filter(estEchangeable);
+/** La collection souvenir portée dans le Sac (sa vitrine), du plus ancien au plus récent. */
+export const souvenirsDuSac = (e: EtatObjetsCollection): string[] => e.sac.filter(estSouvenir);
 
 /** Combien d'objets de collection en tout (Sac + coffre), objets de quête à part. */
 export const totalCollection = (e: EtatObjetsCollection): number => e.sac.filter((id) => !estObjetQuete(id)).length + Object.values(e.coffre).reduce((t, n) => t + n, 0);
-export const sacPlein = (e: EtatObjetsCollection, max: number = R.sac): boolean => collectionDuSac(e).length >= max;
+/** Le Sac est plein quand ses places (objets échangeables seulement) sont toutes prises. */
+export const sacPlein = (e: EtatObjetsCollection, max: number = R.sac): boolean => echangeablesDuSac(e).length >= max;
 
 /**
- * Met un objet dans le Sac. Plein (`max` objets de collection) : le plus ancien part au coffre (`versCoffre`). Un
- * objet de quête ne prend pas de place et ne va jamais au coffre.
+ * Met un objet dans le Sac. Un objet échangeable dans un Sac plein (`max` objets échangeables) : le plus ancien objet
+ * échangeable part au coffre (`versCoffre`). Un souvenir ou un objet de quête ne prend pas de place, ne pousse rien
+ * et ne va jamais tout seul au coffre.
  */
 export function ajouterAuSac(e: EtatObjetsCollection, id: string, max: number = R.sac): { etat: EtatObjetsCollection; versCoffre: string[] } {
   const sac = [...e.sac], coffre = { ...e.coffre }, versCoffre: string[] = [];
-  if (!estObjetQuete(id)) while (sac.filter((x) => !estObjetQuete(x)).length >= max) {
-    const x = sac.splice(sac.findIndex((y) => !estObjetQuete(y)), 1)[0];
+  if (estEchangeable(id)) while (sac.filter(estEchangeable).length >= max) {
+    const x = sac.splice(sac.findIndex(estEchangeable), 1)[0];
     coffre[x] = (coffre[x] ?? 0) + 1; versCoffre.push(x);
   }
   sac.push(id);
@@ -62,9 +84,9 @@ export function toutDeposer(e: EtatObjetsCollection): EtatObjetsCollection {
   return { ...e, sac: e.sac.filter(estObjetQuete), coffre };
 }
 
-/** Reprend un objet du coffre-fort dans le Sac ; rien si le Sac est plein ou si l'objet n'y est pas. */
+/** Reprend un objet du coffre-fort dans le Sac ; rien s'il n'y est pas, ou (objet échangeable) si le Sac est plein. Un souvenir se reprend toujours. */
 export function reprendreDuCoffre(e: EtatObjetsCollection, id: string, max: number = R.sac): EtatObjetsCollection | null {
-  if (!(e.coffre[id] > 0) || sacPlein(e, max)) return null;
+  if (!(e.coffre[id] > 0) || (estEchangeable(id) && sacPlein(e, max))) return null;
   const coffre = { ...e.coffre };
   if (--coffre[id] <= 0) delete coffre[id];
   return { ...e, sac: [...e.sac, id], coffre };
