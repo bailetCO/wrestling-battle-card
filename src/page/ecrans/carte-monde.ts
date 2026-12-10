@@ -23,6 +23,9 @@ export interface CarteGrande {
   surAller: (id: string) => void; // « Y aller » : la flèche guide le joueur
   surVoyage: (lieu: string) => void; // une île ouverte de l'archipel
   surFermer: () => void;
+  /** L'Album de l'archipel (10/12/2026) : le pourcentage de chaque île (null : île fermée) et le total, sur la vue de l'archipel. */
+  album?: { pourcent: Record<string, number | null>; fait: number; total: number; pagesFinies: number; pages: number };
+  surAlbum?: (lieu?: string) => void;
 }
 
 const el = (nom: string, attrs: Record<string, string | number>, parent?: Element) => {
@@ -111,12 +114,23 @@ function vueArchipel(o: CarteGrande, fermer: () => void, dire: (t: string) => vo
     if (cote.length) { el('polygon', { points: points(cote), class: 'cg-plage', 'vector-effect': 'non-scaling-stroke' }, s); el('polygon', { points: points(cote), class: 'cg-terre', 'vector-effect': 'non-scaling-stroke' }, s); }
     const nom = document.createElement('span'); nom.textContent = i.nom.replace(/^L’/, '');
     b.append(s, nom);
+    const pct = o.album?.pourcent[i.lieu];
+    if (pct !== null && pct !== undefined && i.etat !== 'fermee') b.append(div(`cg-pct${pct >= 100 ? ' cg-pct-fini' : ''}`, `${pct} %`));
     if (i.etat === 'fermee') b.append(div('cg-cadenas'));
     if (i.etat === 'ici') b.append(div('cg-moi'));
     b.addEventListener('click', () => { if (i.etat === 'ouverte') { o.surVoyage(i.lieu); fermer(); } else dire(`${i.nom} : ${i.pourquoi}`); });
     mer.append(b);
   }
   boite.append(mer);
+  // L'Album de l'archipel : où en est le joueur, et le bouton pour l'ouvrir.
+  if (o.album && o.surAlbum) {
+    const a = o.album, bloc = div('cg-album'), ouvrir = bouton('cg-album-ouvrir', 'Ouvrir l’album');
+    bloc.innerHTML = `<p><b>Album de l’archipel</b><span>${a.pagesFinies} page${a.pagesFinies > 1 ? 's' : ''} finie${a.pagesFinies > 1 ? 's' : ''} sur ${a.pages} · ${a.fait} vignette${a.fait > 1 ? 's' : ''} sur ${a.total}</span><span class="cn-barre"><i style="width:${Math.round((a.fait / Math.max(1, a.total)) * 100)}%"></i></span></p>`;
+    ouvrir.dataset.album = '';
+    ouvrir.addEventListener('click', () => o.surAlbum?.());
+    bloc.append(ouvrir);
+    boite.append(bloc);
+  }
   return boite;
 }
 
