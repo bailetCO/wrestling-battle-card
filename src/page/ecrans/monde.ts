@@ -1816,9 +1816,10 @@ function assurerMonde() {
   c.innerHTML = `<div class="monde-scene" id="monde-scene"></div>
     <button type="button" class="monde-plan" data-plan aria-label="Carte de l’archipel : voyage rapide"><canvas width="${REGLES.monde.miniCarte.taille * 2}" height="${REGLES.monde.miniCarte.taille * 2}"></canvas><span>Carte</span></button>
     <nav class="monde-dock" aria-label="Boutons du monde">
-      <button type="button" class="monde-menus" data-menus aria-label="Ouvrir les menus du jeu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menus</button>
-      <button type="button" class="monde-sac" data-sac-bouton aria-label="Mon sac à dos : mon coach et mon équipe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2"/><rect x="4.5" y="8" width="15" height="13" rx="3.5"/><path d="M9 14h6v3H9z"/></svg>Sac<i class="md-pastille" hidden></i></button>
-      <button type="button" class="monde-quetes" data-quetes-bouton aria-label="Mes quêtes">${icone('quetes', 'md-ico')}Quêtes</button>
+      <img class="md-fond" src="${IMG}ui/monde/barre-bas.webp" alt="">
+      <button type="button" class="monde-menus" data-menus aria-label="Ouvrir les menus du jeu"><img class="md-ico" src="${IMG}ui/icones/bouton-menus.webp" alt="">Menus</button>
+      <button type="button" class="monde-sac" data-sac-bouton aria-label="Mon sac à dos : mon coach et mon équipe"><img class="md-ico" src="${IMG}ui/icones/bouton-sac.webp" alt="">Sac<i class="md-pastille" hidden></i></button>
+      <button type="button" class="monde-quetes" data-quetes-bouton aria-label="Mes quêtes"><img class="md-ico" src="${IMG}ui/icones/bouton-quetes.webp" alt="">Quêtes</button>
     </nav>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
     <button type="button" class="monde-objectif" aria-label="Objectif : voir le conseil de Darius"><span></span></button>
@@ -1826,6 +1827,7 @@ function assurerMonde() {
     <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b></div>
     ${memo || S.collection.position ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Approchez une porte pour entrer.</p>'}
     <p class="monde-charge" id="monde-charge">Chargement du monde…</p>`;
+  c.querySelector<HTMLImageElement>('.md-fond')?.addEventListener('error', (e) => { (e.target as HTMLElement).remove(); c.querySelector('.monde-dock')?.classList.add('md-sans-fond'); });
   document.body.append(c);
   couche = c;
   c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));

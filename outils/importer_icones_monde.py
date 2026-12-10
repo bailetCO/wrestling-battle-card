@@ -60,10 +60,10 @@ def detourer(case):
     return out
 
 
-def importer(chemin):
+def importer(chemin, noms=NOMS, prefixe='monde-'):
     planche = Image.open(chemin).convert('RGB')
     cw, ch = planche.width // 4, planche.height // 4
-    for i, nom in enumerate(NOMS):
+    for i, nom in enumerate(noms):
         c, l = i % 4, i // 4
         ico = detourer(planche.crop((c * cw, l * ch, (c + 1) * cw, (l + 1) * ch)))
         boite = ico.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()
@@ -73,7 +73,7 @@ def importer(chemin):
         ico = ico.resize((max(1, round(ico.width * k)), max(1, round(ico.height * k))), Image.LANCZOS)
         fin = Image.new('RGBA', (TAILLE, TAILLE), (0, 0, 0, 0))
         fin.paste(ico, ((TAILLE - ico.width) // 2, (TAILLE - ico.height) // 2), ico)
-        fin.save(f'public/ui/icones/monde-{nom}.webp', quality=92)
+        fin.save(f'public/ui/icones/{prefixe}{nom}.webp', quality=92)
         print('ok', nom, boite)
 
 
