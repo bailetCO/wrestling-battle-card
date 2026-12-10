@@ -606,7 +606,7 @@ function fusionEtoile(): Presentoir {
       const fam = ACTIONS[a].famille, cout = coutAction(def, a), apres = Math.max(R.fusion.coutMinimum, cout - 1), nom = nomLocal(def.nation, a);
       return {
         id: a, nom, prix, etiquette: `Poser l’étoile · ${prix} ${piece()}`, sous: `Coût ${cout} → ${apres} · ${'★'.repeat(et[a] ?? 0)}${'☆'.repeat(M - (et[a] ?? 0))}`,
-        visuel: `<span class="mp-action"><span class="ico f-${fam}">${ICONE[fam]}</span><b>${cout} → ${apres}</b></span>`,
+        visuel: `<span class="mp-action"><span class="ico f-${fam}">${ICONE[fam]}<img class="mp-action-img img-secours" src="${import.meta.env?.BASE_URL ?? './'}ui/icones/action-${a}.webp" alt=""></span><b>${cout} → ${apres}</b></span>`,
         acheter: () => ({
           bouton: 'Poser l’étoile', confirmer: `Une étoile sur ${nom} : son coût passe de ${cout} à ${apres}. ${f.doublesNecessaires} doubles et ${prix} pièces.`,
           oui: () => {
@@ -666,3 +666,7 @@ export const PRESENTOIRS: Record<string, () => Presentoir | Promise<Presentoir>>
   boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection, fusion, 'fusion-etoile': fusionEtoile, fragments, 'club-choix': clubChoix, 'pass-palier': passPalier, ratelier, 'ratelier-carte': ratelierCarte, 'ratelier-case': ratelierCase, 'cartes-amis': cartesAmis, 'coffre-fort': coffreFort,
   'stand-nemea': standNemea, 'stand-nemea-edition': editionNemea, 'stand-yalouz': standYalouz, 'stand-noel': marcheNoel,
 };
+
+// Le logo peint d'une action (public/ui/icones/action-<id>.webp) recouvre le pictogramme de sa famille ; s'il manque, il
+// s'efface et le pictogramme reste.
+if (typeof document !== 'undefined') document.addEventListener('error', (e) => { const t = e.target; if (t instanceof HTMLImageElement && t.classList.contains('img-secours')) t.remove(); }, true);

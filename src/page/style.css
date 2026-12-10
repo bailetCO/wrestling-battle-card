@@ -4757,6 +4757,10 @@ body.dans-monde:has(.revelation) .monde-fleche { visibility: hidden; }
 .mp-action { display: grid; justify-items: center; gap: 12px; padding: 26px 0; }
 .mp-action .ico { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; font-size: 60px; border: 3px solid #e8b64c; background: rgba(6, 17, 39, 0.8); }
 .mp-action .ico svg { width: 64px; height: 64px; }
+.mp-action .ico { position: relative; }
+.mp-action .ico:has(.mp-action-img) { width: 150px; height: 150px; background: radial-gradient(circle at 50% 35%, #17396f, #061127 75%); }
+.mp-action .ico:has(.mp-action-img) svg { visibility: hidden; }
+.mp-action-img { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); }
 .mp-action b { font: 800 30px var(--police); color: #f0c85a; text-shadow: 0 2px 6px #000; }
 
 /* Mon Club sur le monde : le mur des places, et le chemin des paliers. */
