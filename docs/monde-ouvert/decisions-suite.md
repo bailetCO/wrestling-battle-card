@@ -1387,3 +1387,28 @@ Trois réponses de Corentin au QCM du rapport précédent.
   de l'aperçu disparaît du même coup (la carte « Le galon » sait trouver l'illustration du personnage).
 - **Confirmé sans changement** : l'expérience d'un combat ne va à Mon lutteur que s'il lutte lui-même.
 - Tests : `tests/mon-lutteur.test.ts`, 26 tests.
+
+## Réponses transmises par les pages (Corentin, 10/12/2026)
+
+- **Scènes de combat 3D** : 82 scènes validées, 7 corrigées (1 jambe 2 jambe, Attaque, Bras roulé, Ceinture arrière,
+  Tirade de bras, Tour de hanche, Esquive aux jambes). Le texte validé des 89 scènes est dans
+  `docs/monde-ouvert/scenes-combat-validees.md` : c'est la référence des animations. Proposition en attente de
+  confirmation : après une esquive aux jambes, un bouton éphémère pour prendre le dos et marquer 2 points.
+- **Cartes à niveaux** (maquette https://claude.ai/artifact/TgfrkGBH2aaaBTogATeEhD), les 12 choix :
+  1. Plafond de niveau par rareté : 10 / 15 / 20 / 25 / 30.
+  2. Partage de l'expérience : celui qui lutte 100 %, les autres lutteurs de l'équipe, le coach et Mon lutteur s'il
+     ne lutte pas 50 %. Cartes restées au Club : rien.
+  3. Gain par niveau automatique : +1 Force par niveau, +1 % Récup. tous les 10 niveaux, +1 Endurance tous les 20.
+  4. Fusion dans le monde : elle relève le plafond et débloque ses actions ; son bonus en % ne s'ajoute pas au niveau.
+  5. Mon lutteur : une place à lui, en tête (Mon lutteur + 1 Coach + 5 Lutteurs).
+  6. Mon lutteur niveau 30 reste plus fort qu'une Légendaire au plafond (à mesurer par simulation avant de coder).
+  7. Coach : au bord du tapis, compte pour le bonus d'équipe, prend sa part d'expérience, et donne +1 % de Force à
+     l'équipe tous les 10 niveaux du coach (3 % au plus). Il ne lutte pas.
+  8. Sont Coachs seulement les six cartes qui portent la mention « Coach » : Coach David, Sensei Tony, Micka, Eric,
+     Aldric, Pedro. Note de Corentin : « Darius est offert par défaut dans un skin tenue de coach WBC, short de sport
+     et débardeur, avec un carnet de notes » (image à faire).
+  9. Sans carte Coach : Darius tient la place.
+  10. La règle Coach / Lutteur vaut dans le monde ouvert seulement.
+  11. Équipes déjà formées : le jeu range en douceur, une seule fois, et l'explique ; rien n'est retiré.
+  12. Une personne, plusieurs skins : chaque skin garde ses chiffres (changer de skin change le style de lutte).
+- Rien de tout cela n'est encore codé.
