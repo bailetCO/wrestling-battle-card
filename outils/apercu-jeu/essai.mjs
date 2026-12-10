@@ -1546,7 +1546,7 @@ if (process.env.ARBITRE) {
   verifier((await etat()).lieu === 'competition', `Arbitre : pas arrivé sur l'Île Compétition (${(await etat()).lieu})`);
   await pause(600); await photo('arbitre-ile-alerte');
   const arb = lieux.find((l) => l.id === 'competition').objets.find((x) => x.id === 'competition-arbitre');
-  await va({ x: 0, z: 6 }); await va(arb.porte); await pause(600);
+  await va({ x: 0, z: 9 }); await va(arb.porte); await pause(600);
   const question = await texteCarte();
   b = await boutons();
   verifier(/Question du jour/.test(question) && /20 pièces/.test(question) && b.length === 3, `Arbitre des tournois : question inattendue (${question.slice(0, 80)} · ${b.length} réponses)`);
@@ -1561,7 +1561,7 @@ if (process.env.ARBITRE) {
   console.log('  verdict :', verdict);
   await controle('Arbitre des tournois, verdict'); await photo('arbitre-verdict');
   await p.evaluate(() => document.querySelector('.monde-croix')?.click()); await pause(400);
-  await va({ x: 0, z: 6 }); await va(arb.porte); await pause(600);
+  await va({ x: 0, z: 9 }); await va(arb.porte); await pause(600);
   const apres = await texteCarte();
   verifier(/La question était/.test(apres) && /Reviens demain/.test(apres) && !(await boutons()).length, `Arbitre des tournois : il ne réexplique pas la règle (${apres.slice(0, 80)})`);
   await controle('Arbitre des tournois, explication'); await photo('arbitre-explication');
@@ -1611,9 +1611,9 @@ if (process.env.ILES) {
     await p.tap('.monde-bulle'); await pause(1400);
     verifier((await etat()).lieu === idIle, `Îles : on n'arrive pas sur ${idIle}`);
     await photo(`${idIle}-arrivee`);
-    await va({ x: 0, z: 6 }); await pause(500); await photo(`${idIle}-vue`);
+    await va({ x: 0, z: 9 }); await pause(500); await photo(`${idIle}-vue`);
     for (const b of terre.objets.filter((x) => !x.id.endsWith('-pont'))) {
-      await va({ x: 0, z: 6 }); await va(b.porte); await pause(600);
+      await va({ x: 0, z: 9 }); await va(b.porte); await pause(600);
       const fenetre = await p.$('.monde-carte');
       verifier(fenetre, `Îles : ${b.id} n'ouvre pas sa fenêtre`);
       const choix = await p.$('.monde-carte .mc-choix button:not(.mc-passer)');
@@ -1626,7 +1626,7 @@ if (process.env.ILES) {
       } else { await controle(`Îles, ${b.id}`); await photo(b.id); await fermer(); }
     }
     if ((await etat()).lieu === idIle) {
-      await va({ x: 0, z: 18 }); await va(terre.objets.find((x) => x.id.endsWith('-pont')).porte); await pause(400);
+      await va({ x: 0, z: 27 }); await va(terre.objets.find((x) => x.id.endsWith('-pont')).porte); await pause(400);
       verifier(/Traverser/.test((await bulle()) ?? ''), `Îles : pas de pont de retour sur ${idIle}`);
       await p.tap('.monde-bulle'); await pause(1300);
       verifier((await etat()).lieu === idPont, `Îles : le retour de ${idIle} n'arrive pas sur son pont`);

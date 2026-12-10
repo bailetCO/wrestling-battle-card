@@ -19,10 +19,10 @@ const CHEMINS_MONTAGNE: [number, number][][] = [[...anneau, anneau[0]], [[3, 37.
 
 // L'Île Compétition : un chemin remonte toute l'île depuis le pont, avec un bout vers chaque lieu.
 const CHEMINS_COMPETITION: [number, number][][] = [
-  [[8, 35.8], [8, 31], [8.5, 24], [8.5, 14], [5, 9], [4.8, 3], [5.9, 0], [4.6, -5], [4.5, -14], [7, -19.4]], // du pont au Stade, par la Salle des tournois
-  [[8, 31], [2.5, 29.8]], // la navette
-  [[4.6, -5], [-0.9, -5]], // le Village de la Saison
-  [[7, -19.4], [12, -19.6], [16.4, -22]], // la Tour du Classement, sur la presqu'île
+  [[12, 54.5], [12, 46.5], [12.8, 36], [12.8, 21], [7.5, 13.5], [7.2, 4.5], [11.6, 0], [6.9, -7.5], [6.8, -21], [10.5, -30.9]], // du pont au Stade, par la Salle des tournois
+  [[12, 46.5], [3.8, 45.5]], // la navette
+  [[6.9, -7.5], [-3.2, -7.5]], // le Village de la Saison
+  [[10.5, -30.9], [18, -29.4], [26.1, -33]], // la Tour du Classement, sur la presqu'île
 ];
 
 // Les autres îles : un chemin part de l'arrivée et mène à chaque lieu et à chaque curiosité.
@@ -133,28 +133,28 @@ export const LIEUX: Record<string, Lieu> = {
   'pont-competition': pont('pont-competition', 'Pont de l’Île Compétition', { lieu: 'ile', objet: 'pont-competition', nom: 'Île principale' }, { lieu: 'competition', objet: 'competition-pont', nom: 'Île Compétition' }, [0]),
   'pont-sociale': pont('pont-sociale', 'Pont de l’Île Sociale', { lieu: 'ile', objet: 'pont-sociale', nom: 'Île principale' }, { lieu: 'sociale', objet: 'sociale-pont', nom: 'Île Sociale' }, [5, -6]),
   'pont-sable': pont('pont-sable', 'Pont de l’Île du Sable', { lieu: 'ile', objet: 'pont-sable', nom: 'Île principale' }, { lieu: 'sable', objet: 'sable-pont', nom: 'Île du Sable' }, [8, 0, -8]),
-  competition: { id: 'competition', nom: 'Île Compétition', limite: null, terrain: TERRAINS.competition, chemins: courbes(CHEMINS_COMPETITION), depart: { x: 8, z: 32 }, objets: [
-    maison('competition-pont', 'Pont du village', null, 8, 37.5, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-competition', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
+  competition: { id: 'competition', nom: 'Île Compétition', limite: null, terrain: TERRAINS.competition, chemins: courbes(CHEMINS_COMPETITION), depart: { x: 12, z: 48 }, objets: [
+    maison('competition-pont', 'Pont du village', null, 12, 56.2, 3.4, 1.2, 3, 'nord', { vers: { lieu: 'pont-competition', objet: 'pont-vers-arrivee' }, verbe: 'Traverser · Pont du village' }),
     // Le quai de la navette (voyage rapide, src/moteur/voyage.ts).
-    maison('competition-navette', 'Navette', null, 2.5, 31.5, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+    maison('competition-navette', 'Navette', null, 3.8, 47.2, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
     // Le Rival (src/moteur/rival.ts) : il n'est là que quand cette île est la dernière nouveauté du joueur.
-    perso('papa-competition', 'Papa de Coco', 8, 27, 'sud', 'Attends, je filme !'),
+    perso('papa-competition', 'Papa de Coco', 12, 40.5, 'sud', 'Attends, je filme !'),
     // Toto (src/moteur/toto.ts) : ses trois cachettes ; la page n'en montre qu'une, la semaine où il est sur cette île.
-    perso('toto-competition-0', 'Toto', -8.5, -25, 'sud', 'Chuuut !'),
-    perso('toto-competition-1', 'Toto', 0.5, 20, 'sud', 'Chuuut !'),
-    perso('toto-competition-2', 'Toto', 6.5, -5.5, 'sud', 'Chuuut !'),
-    perso('rival-competition', 'Enzo Varga, le rival', 5, 27, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
+    perso('toto-competition-0', 'Toto', -12.8, -37.5, 'sud', 'Chuuut !'),
+    perso('toto-competition-1', 'Toto', 0.8, 30, 'sud', 'Chuuut !'),
+    perso('toto-competition-2', 'Toto', 9.8, -8.2, 'sud', 'Chuuut !'),
+    perso('rival-competition', 'Enzo Varga, le rival', 7.5, 40.5, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
-    { ...perso('coureur-competition', 'Le Coureur', 16, 12, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
-    maison('competition-lettres', 'Boîte aux lettres', null, 11, 29, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
-    maison('competition-tournois', 'Salle des tournois', '#tournois', 10, 0, 6, 5, 4, 'ouest', { verbe: 'Voir les tournois' }),
+    { ...perso('coureur-competition', 'Le Coureur', 24, 18, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
+    maison('competition-lettres', 'Boîte aux lettres', null, 16.5, 43.5, 1, 1, 1.6, 'sud', { choix: [{ nom: 'Ouvrir mes récompenses', action: 'recompenses' }] }),
+    maison('competition-tournois', 'Salle des tournois', '#tournois', 15, 0, 6, 5, 4, 'ouest', { verbe: 'Voir les tournois' }),
     // L'arbitre des tournois : une question par jour sur le vrai règlement (règles : src/moteur/arbitre.ts).
     // Le commentateur : une astuce de combat par jour, l'avis sur le jeu, les moments forts à partager (règles : src/moteur/commentateur.ts).
-    perso('competition-commentateur', 'J.M., le commentateur', 2.4, 5.5, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
-    perso('competition-arbitre', 'L’arbitre des tournois', 7.6, 6.4, 'sud', 'Je suis l’arbitre des tournois. Chaque jour, une question sur le règlement de la lutte.'),
-    maison('competition-championnat', 'Stade du Championnat', '#championnat', 7, -23, 6, 5, 4, 'sud', { verbe: 'Voir le Championnat' }),
-    maison('competition-classement', 'Tour du Classement', '#classement', 19.5, -22, 4, 4, 5.5, 'ouest', { verbe: 'Voir le Classement' }),
-    maison('competition-saison', 'Village de la Saison sportive', '#saison', -4.5, -5, 5, 4, 3.5, 'est', { verbe: 'Voir la Saison' }),
+    perso('competition-commentateur', 'J.M., le commentateur', 3.6, 8.2, 'sud', 'Quel plaisir de te voir, Coach ! Ici, je commente tous les combats.'),
+    perso('competition-arbitre', 'L’arbitre des tournois', 11.4, 9.6, 'sud', 'Je suis l’arbitre des tournois. Chaque jour, une question sur le règlement de la lutte.'),
+    maison('competition-championnat', 'Stade du Championnat', '#championnat', 10.5, -34.5, 6, 5, 4, 'sud', { verbe: 'Voir le Championnat' }),
+    maison('competition-classement', 'Tour du Classement', '#classement', 29.2, -33, 4, 4, 5.5, 'ouest', { verbe: 'Voir le Classement' }),
+    maison('competition-saison', 'Village de la Saison sportive', '#saison', -6.8, -7.5, 5, 4, 3.5, 'est', { verbe: 'Voir la Saison' }),
   ] },
   // L'Île Sociale (Marie-Galante) : on arrive par le sud ; le Tapis des amis et le Café se font face au centre, la
   // Scène des Créateurs est sur le plateau du nord. Deux curiosités à trouver : l'arbre à palabres et le point de vue.

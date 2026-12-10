@@ -1099,7 +1099,7 @@ export const REGLES = {
     caches: [
       { id: 'cache-sifflet', lieu: 'ile', x: -39, z: -18 }, { id: 'cache-medaille', lieu: 'ile', x: 51, z: 12 },
       { id: 'cache-photo', lieu: 'montagne', x: -34.5, z: 4.5 }, { id: 'cache-gourde', lieu: 'montagne', x: 31.5, z: 19.5 },
-      { id: 'cache-ceinture', lieu: 'competition', x: 10, z: 19 }, { id: 'cache-micro', lieu: 'competition', x: 5, z: -11 },
+      { id: 'cache-ceinture', lieu: 'competition', x: 15, z: 28.5 }, { id: 'cache-micro', lieu: 'competition', x: 7.5, z: -16.5 },
       { id: 'cache-lettre', lieu: 'sociale', x: -16, z: 17 }, { id: 'cache-bourse', lieu: 'sociale', x: 9, z: 13 },
       { id: 'cache-strap', lieu: 'sable', x: -12, z: -2 }, { id: 'cache-carnet', lieu: 'lutteurs', x: -10, z: 12 },
     ],
@@ -1110,7 +1110,7 @@ export const REGLES = {
   brocanteur: {
     nom: 'Ludo, le brocanteur', perso: 'brocanteur', niveau: 3,
     etals: [
-      { lieu: 'ile', x: 18, z: -9 }, { lieu: 'montagne', x: -4.5, z: 18 }, { lieu: 'competition', x: -10, z: -10 },
+      { lieu: 'ile', x: 18, z: -9 }, { lieu: 'montagne', x: -4.5, z: 18 }, { lieu: 'competition', x: -15, z: -15 },
       { lieu: 'sociale', x: -5, z: -6 }, { lieu: 'sable', x: -1, z: -4 }, { lieu: 'lutteurs', x: -2, z: -4 },
     ],
     textes: {
@@ -1187,11 +1187,11 @@ export const REGLES = {
     ordre: ['corde', 'casque', 'ecouteurs', 'chaussures', 'chapeau', 'maillot', 'lunettes'] as const,
     objets: {
       corde: {
-        nom: 'sa corde à sauter', cachettes: [{ lieu: 'club', x: -6, z: 3.6 }, { lieu: 'ecole', x: 4.6, z: 2.6 }, { lieu: 'montagne', x: 2.4, z: 24.6 }, { lieu: 'competition', x: 14.5, z: 4 }],
+        nom: 'sa corde à sauter', cachettes: [{ lieu: 'club', x: -6, z: 3.6 }, { lieu: 'ecole', x: 4.6, z: 2.6 }, { lieu: 'montagne', x: 2.4, z: 24.6 }, { lieu: 'competition', x: 21.8, z: 6 }],
         demande: 'Sa corde à sauter ! Il saute à la corde tous les matins « pour le cardio », qu’il dit… et il la laisse traîner partout. Va voir du côté des salles d’entraînement, Coach.',
       },
       casque: {
-        nom: 'son casque', cachettes: [{ lieu: 'vestiaire', x: 2.6, z: 2.6 }, { lieu: 'ile', x: -19.5, z: 5.7 }, { lieu: 'sociale', x: -8, z: 5 }, { lieu: 'competition', x: 11.8, z: -19 }],
+        nom: 'son casque', cachettes: [{ lieu: 'vestiaire', x: 2.6, z: 2.6 }, { lieu: 'ile', x: -19.5, z: 5.7 }, { lieu: 'sociale', x: -8, z: 5 }, { lieu: 'competition', x: 17.7, z: -28.5 }],
         demande: 'Son casque de lutte ! Les oreilles, Coach, les oreilles ! Je lui dis toujours de le mettre. Il doit être près d’un vestiaire ou d’un tapis.',
       },
       ecouteurs: {
@@ -1467,7 +1467,7 @@ export const REGLES = {
             [-20.7, 26.8], [-24.5, 25.3], [-26.2, 19.0], [-29.8, 14.4], [-30.0, 8.9], [-30.9, 4.8], [-36.8, -2.4], [-42.0, -3.9], [-47.4, -2.4], [-51.6, -7.2], [-55.7, -12.0], [-58.3, -17.4]],
           // L'Île Compétition : le tour calculé, corrigé à la main : il ne s'engage pas sur la presqu'île (trop étroite)
           // et passe entre le Village de la Saison et la côte.
-          competition: [[-6.6, -38.3], [-3.5, -39.2], [0.1, -39.8], [3.4, -40.1], [6.3, -37.9], [8.9, -35.8], [9.5, -32.6], [10.3, -28.8], [12.3, -24.9], [13.8, -21.5], [14.2, -18], [13.6, -14.6], [13.9, -11.6], [14.3, -8.3], [14.6, -5.1], [15.6, -2.1], [16.6, 1.0], [17.8, 4.3], [18.2, 7.4], [17.6, 10.8], [17.1, 14.4], [16.3, 17.7], [14.6, 20.9], [13.0, 24.2], [11.3, 27.6], [9.4, 30.8], [7.5, 34.1], [4.6, 31.6], [1.9, 28.9], [-0.8, 26.3], [-3.8, 24.2], [-7.0, 22.6], [-7.9, 21.5], [-7.2, 17.8], [-6.9, 16.4], [-4.3, 15.1], [1.7, 9.8], [2.4, 7.0], [3.3, 3.2], [1.9, -0.9], [-2, -1.3], [-6, -1.3], [-9.4, -3.6], [-10.8, -7.5], [-10.4, -9.1], [-11.7, -12.1], [-12.9, -15.7], [-14.0, -19.2], [-14.1, -22.3], [-13.5, -26.0], [-12.9, -29.6], [-11.2, -32.4], [-9.4, -35.5]],
+          competition: [[-9.9, -57.4], [-5.2, -58.8], [0.2, -59.7], [5.1, -60.2], [9.4, -56.8], [13.4, -53.7], [14.2, -48.9], [15.5, -43.2], [18.5, -37.3], [20.7, -32.2], [21.3, -27], [20.4, -21.9], [20.9, -17.4], [21.5, -12.5], [21.9, -7.6], [23.4, -3.2], [24.9, 1.5], [26.7, 6.4], [27.3, 11.1], [26.4, 16.2], [25.7, 21.6], [24.5, 26.5], [21.9, 31.3], [19.5, 36.3], [17, 41.4], [14.1, 46.2], [11.2, 51.2], [6.9, 47.4], [2.8, 43.3], [-1.2, 39.5], [-5.7, 36.3], [-10.5, 33.9], [-11.9, 32.2], [-10.8, 26.7], [-10.4, 24.6], [-6.4, 22.6], [2.5, 14.7], [3.6, 10.5], [4.9, 4.8], [2.8, -1.4], [-3, -2], [-9, -2], [-14.1, -5.4], [-16.2, -11.2], [-15.6, -13.6], [-17.5, -18.1], [-19.4, -23.5], [-21, -28.8], [-21.1, -33.5], [-20.2, -39], [-19.4, -44.4], [-16.8, -48.6], [-14.1, -53.2]],
           // L'Île Sociale : le tour calculé ; au nord, il passe sur le plateau, derrière la falaise (elle ferme la côte).
           sociale: [[14.1, -18.1], [16.1, -16.4], [18.1, -14.8], [19.2, -12.5], [20.3, -10.1], [21.3, -7.8], [22.4, -5.4], [22.5, -2.9], [22.5, -0.3], [22.5, 2.3], [22.5, 4.9], [21.6, 7.3], [20.5, 9.6], [19.4, 12.0], [18.4, 14.3], [16.4, 15.9], [14.3, 17.4], [12.2, 18.9], [10.1, 20.4], [7.6, 21.1], [5.1, 21.5], [2.5, 22.0], [0.0, 22.4], [-2.5, 22.0], [-5.1, 21.5], [-7.6, 21.1], [-10.1, 20.4], [-12.2, 18.9], [-14.3, 17.4], [-16.4, 15.9], [-18.4, 14.3], [-19.4, 12.0], [-20.5, 9.6], [-21.6, 7.3], [-22.5, 4.9], [-22.5, 2.3], [-22.5, -0.3], [-22.5, -2.9], [-22.4, -5.4], [-21.3, -7.8], [-20.3, -10.1], [-19.2, -12.5], [-18.1, -14.8], [-16.1, -16.4], [-14.1, -18.1], [-10, -18.8], [-5, -18.8], [0, -18.8], [5, -18.8], [10, -18.8]], } as Record<string, number[][]> } },
     // Fenêtres d'interaction (hors dialogues) au thème de l'élément (Corentin, 09/12/2026 ; règle : themeFenetre,

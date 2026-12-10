@@ -33,12 +33,12 @@ const TRACES: Record<string, Terrain> = {
   // L'Île Compétition : la forme de la Martinique, tout en longueur. Au nord, le volcan (comme la Pelée) et un massif
   // plus bas (comme les Pitons) : on passe entre les deux. À l'est, la presqu'île (comme la Caravelle).
   competition: {
-    contour: [[-8, -42], [4, -44], [12, -38], [14, -28], [24, -23], [17, -16], [18, -6], [22, 6], [20, 18], [14, 30], [8, 40], [2, 34], [-4, 28], [-12, 24], [-10, 14], [-2, 10], [0, 2], [-8, 0], [-14, -8], [-18, -20], [-16, -32]],
+    contour: [[-12, -63], [6, -66], [18, -57], [21, -42], [36, -34.5], [25.5, -24], [27, -9], [33, 9], [30, 27], [21, 45], [12, 60], [3, 51], [-6, 42], [-18, 36], [-15, 21], [-3, 15], [0, 3], [-12, 0], [-21, -12], [-27, -30], [-24, -48]],
     reliefs: [
-      { type: 'sommet', nom: 'Le Volcan', x: -3, z: -33, rx: 7, rz: 6 },
-      { type: 'sommet', nom: 'Les Pitons', x: -7, z: -15, rx: 5, rz: 5 },
-      { type: 'colline', nom: 'Morne du sud-est', x: 13, z: 12, rx: 6, rz: 6 },
-      { type: 'colline', nom: 'Colline du sud', x: -5, z: 22, rx: 4, rz: 3 },
+      { type: 'sommet', nom: 'Le Volcan', x: -4.5, z: -49.5, rx: 10.5, rz: 9 },
+      { type: 'sommet', nom: 'Les Pitons', x: -10.5, z: -22.5, rx: 7.5, rz: 7.5 },
+      { type: 'colline', nom: 'Morne du sud-est', x: 19.5, z: 18, rx: 9, rz: 9 },
+      { type: 'colline', nom: 'Colline du sud', x: -7.5, z: 33, rx: 6, rz: 4.5 },
     ],
   },
   // L'Île Sociale : la forme de Marie-Galante, la « grande galette », ronde et douce. Une falaise ferme la côte nord ;
