@@ -16,10 +16,19 @@ const DESSINS: Record<string, string> = {
     + tete(34, 28, O) + trait('M33 24 L30 12 M30 12 L39 5 M30 12 L23 5 M32 22 L27 23', O),
 };
 
-/** Le pictogramme d'un geste (image SVG) ; un rond plein pour un geste sans dessin. */
+/** Le dessin en traits d'un geste (image SVG), en secours de son illustration ; un rond plein pour un geste sans dessin. */
 export function pictoGeste(action: string): string {
   const dessin = DESSINS[action] ?? `<circle cx="24" cy="24" r="8" fill="${B}" stroke="none"/>`;
   return `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${dessin}</svg>`;
 }
-/** Les gestes qui ont leur dessin (contrôlé par un test : aucun bouton sans pictogramme). */
+/** Les gestes qui ont leur dessin en traits (contrôlé par un test : aucun bouton sans dessin de secours). */
 export const gestesDessines = (): string[] => Object.keys(DESSINS);
+
+// Les illustrations des boutons (planche du lot gestes-boutons, découpée par outils/importer_gestes.py) :
+// public/ui/icones/geste-<id>.webp. Un geste qui n'a pas encore la sienne montre « surprise » (un point d'interrogation).
+const ILLUSTRES = ['arrache-tete', 'hanche', 'bras-volee'];
+/** Le fichier de l'illustration d'un geste, depuis la racine des images du jeu. */
+export const imageGeste = (action: string): string => `ui/icones/geste-${ILLUSTRES.includes(action) ? action : 'surprise'}.webp`;
+/** Ce que montre le bouton d'un geste : son illustration (`base` : la racine des images). Si elle ne se charge pas,
+ *  l'écran met le dessin en traits à sa place (`pictoGeste`). */
+export const illustrationGeste = (action: string, base: string): string => `<img src="${base}${imageGeste(action)}" alt="" draggable="false">`;

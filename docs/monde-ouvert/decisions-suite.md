@@ -302,4 +302,9 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   découper (comme `outils/importer_actions.py`) en `public/ui/icones/geste-<id>.webp` et les poser dans les boutons.
 - **À reprendre avec les pantins à 15 pièces** : prises serrées (coudes), genou au sol, passage au-dessus de la hanche ;
   l'arraché de tête fait reculer le joueur de plus de 2 m (à resserrer).
+- **Illustrations posées (même soir)** : la planche `generations/gestes-boutons/planche-1.png` est arrivée, bonne ;
+  découpée par `outils/importer_gestes.py` (grille 2 × 2 : `importer(..., cote=2)`) en
+  `public/ui/icones/geste-<id>.webp` (arrache-tete, hanche, bras-volee, surprise). Les boutons montrent l'illustration
+  (`illustrationGeste`) ; le dessin en traits reste en secours si l'image ne se charge pas ; un futur geste sans
+  illustration montre « surprise ». Fusion dans `monde-ouvert` des trois gestes faite avec l'accord de Corentin.
 

@@ -206,4 +206,4 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
 - `3d-eric-blackout.json` : **envoyé le 10/12/2026 au soir** (discussion secondaire). La fiche 4 vues
   `generations/monde-createurs/eric-blackout.png` est arrivée et Corentin l'a validée ; page « Prompts 3D — Eric
   Blackout » https://claude.ai/artifact/Qz9yVwsjaSVkN2FKC5wzsg (gabarit à 15 pièces), annoncée sur le fil n° 244.
-
+  **Reçue et posée le 10/12/2026** : `public/ui/icones/geste-*.webp` (`outils/importer_gestes.py`).

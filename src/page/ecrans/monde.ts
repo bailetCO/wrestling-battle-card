@@ -17,7 +17,7 @@
 import { CAMERAS, FORMES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
 import { REGLES, STANDS, victoiresMalik, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { actionsProposees, nomAction } from '../../moteur/action-monde';
-import { pictoGeste } from '../pictos-geste';
+import { illustrationGeste, pictoGeste } from '../pictos-geste';
 import { attentePhrase, choixDirect, combatLance, departDirect, dureeSemblant, suiteAction, type Suite } from '../../moteur/suite-action';
 import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
@@ -2205,7 +2205,7 @@ function assurerMonde() {
       <button type="button" class="monde-sac" data-sac-bouton aria-label="Mon sac à dos : mon coach et mon équipe"><img class="md-ico" src="${IMG}ui/icones/bouton-sac.webp" alt="">Sac<i class="md-pastille" hidden></i></button>
       <button type="button" class="monde-quetes" data-quetes-bouton aria-label="Mes quêtes"><img class="md-ico" src="${IMG}ui/icones/bouton-quetes.webp" alt="">Quêtes</button>
     </nav>
-    <div class="monde-actions" data-actions-monde role="group" aria-label="Gestes de lutte" hidden>${actionsProposees().map((a) => `<button type="button" class="monde-action" data-action-monde="${a}" title="${nomAction(a)}" aria-label="${nomAction(a)}">${pictoGeste(a)}</button>`).join('')}</div>
+    <div class="monde-actions" data-actions-monde role="group" aria-label="Gestes de lutte" hidden>${actionsProposees().map((a) => `<button type="button" class="monde-action" data-action-monde="${a}" title="${nomAction(a)}" aria-label="${nomAction(a)}">${illustrationGeste(a, IMG)}</button>`).join('')}</div>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
     <button type="button" class="monde-objectif" aria-label="But du moment : ouvrir ma montre"><span></span></button>
     <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
@@ -2219,7 +2219,10 @@ function assurerMonde() {
   c.querySelector('[data-plan]')!.addEventListener('click', () => ouvrirCarte());
   c.querySelector('[data-sac-bouton]')!.addEventListener('click', () => fenetreSac());
   c.querySelector('[data-quetes-bouton]')!.addEventListener('click', () => fenetreQuetes());
-  for (const b of c.querySelectorAll<HTMLButtonElement>('[data-action-monde]')) b.addEventListener('click', () => lancerAction(b.dataset.actionMonde ?? ''));
+  for (const b of c.querySelectorAll<HTMLButtonElement>('[data-action-monde]')) {
+    b.addEventListener('click', () => lancerAction(b.dataset.actionMonde ?? ''));
+    b.querySelector('img')?.addEventListener('error', () => { b.innerHTML = pictoGeste(b.dataset.actionMonde ?? ''); }); // illustration illisible : le dessin en traits
+  }
   // La mini-carte : redessinée de temps en temps autour du joueur, tant que ce monde est à l'écran.
   const toile = c.querySelector<HTMLCanvasElement>('[data-plan] canvas')!;
   const horloge = setInterval(() => {

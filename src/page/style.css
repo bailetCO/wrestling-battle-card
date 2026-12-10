@@ -4391,6 +4391,7 @@ body.dans-monde .coup-de-pouce { display: none; }
 .monde-actions[hidden] { display: none; }
 .monde-action { display: grid; place-items: center; width: 58px; height: 58px; padding: 0; border: 2px solid #e8b64c; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #e63a52, #c8102e 60%, #8f0a20); color: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .4), inset 0 -3px 0 rgba(0, 0, 0, .22); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: filter .08s, scale .08s; }
 .monde-action svg { width: 44px; height: 44px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
+.monde-action img { width: 50px; height: 50px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
 .monde-action:active { filter: brightness(.85); scale: .94; }
 /* Devant un personnage, sa petite fenêtre descend jusqu'au milieu de l'écran (encart « Style de lutte », 10/12/2026) :
    le bouton d'action passe dessous, juste au-dessus de la barre du bas, pour ne jamais être recouvert. */
