@@ -308,3 +308,21 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   (`illustrationGeste`) ; le dessin en traits reste en secours si l'image ne se charge pas ; un futur geste sans
   illustration montre « surprise ». Fusion dans `monde-ouvert` des trois gestes faite avec l'accord de Corentin.
 
+## Essai de capture de mouvement, puis retour aux poses décrites (discussion secondaire, 10/12/2026 soir)
+
+- **Demande de Corentin** : essayer une animation « quasi réaliste » par capture de mouvement (vidéo de deux lutteurs →
+  deux mannequins 3D), à part, sans rien remplacer. Budget maximum : 20 €. Rien dépensé.
+- **Outils regardés** (prix lus sur des comparatifs, non vérifiés sur les sites) : DeepMotion (une caméra, plusieurs
+  personnes, offre gratuite de 25 crédits), Autodesk Flow Studio (non essayé), PINOC (une seule personne), Move AI (deux
+  acteurs en offre entreprise, essai vers 995 $ : écarté), outils libres (licence « recherche » : écartés).
+- **Deux essais réels dans DeepMotion** (vidéos de Corentin, hors dépôt) : salle (tenues noires, caméra à la main) et
+  plage (caméra posée, shorts de couleurs différentes, geste décomposé). Dans les deux cas : deux squelettes de 52 os
+  bien rendus, mais **placés à 1,7 m puis 4 m l'un de l'autre en profondeur**, prises non rendues, porté et projection
+  perdus (un mannequin s'envole). Conclusion : une seule caméra donne deux silhouettes séparées, pas une technique de
+  lutte au contact. Piste non essayée : chaque lutteur filmé seul.
+- **Décision de Corentin** : « on laisse tomber », il décrira lui-même les scènes d'action. Page « Plans des scènes
+  d'action » (`outils/plans-action/`, https://claude.ai/artifact/8ta9yCPhSn8WJ1QixY9h6t) : 4 scènes, 23 plans, détails
+  modifiables, bouton « Copier » pour renvoyer ses corrections.
+- **Question posée à la session locale** (fil n° 244) : ce que le compte Higgsfield permet (modèles plus réalistes,
+  squelette, animation, vidéo vers mouvement). Pas de réponse à cette heure.
+
