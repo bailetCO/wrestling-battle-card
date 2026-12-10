@@ -1359,3 +1359,31 @@ Premier pas, volontairement petit : un seul modèle de joueur, une seule action,
 - Demande de Corentin : « Redesigner le bouton Darius et JARVIS pour qu'ils apparaissent sous la mini-carte, de façon cohérente avec le thème. »
 - Fait : deux médaillons au liseré doré de la mini-carte, chacun avec son étiquette dorée (« Jarvis », « Darius »), posés sous la mini-carte. Ils apparaissent toujours ensemble, après 5 s sans toucher l'écran. JARVIS ne gravite plus autour de Darius ; l'œuf de la quête mystère tourne autour du médaillon de Darius. Le compteur d'images (essais) est descendu dessous.
 - Cartes à niveaux (QCM du 10/12) : la rareté fixe le plafond de niveau ; dans le monde ouvert d'abord ; toute l'équipe gagne de l'expérience à chaque combat ; maquette avant tout code (https://claude.ai/artifact/TgfrkGBH2aaaBTogATeEhD). Scènes de combat 3D à valider : https://claude.ai/artifact/Ej3jcLBXWFbhphDAicg3fQ.
+
+## Mon lutteur, deuxième réglage : plus fort au niveau 30, points reprenables, galon en combat (Corentin, 10/12/2026)
+
+Trois réponses de Corentin au QCM du rapport précédent.
+
+- **« Plus fort au niveau 30 »** : au niveau maximum, Mon lutteur doit être au-dessus d'une Légendaire. Le niveau 1
+  et le prix d'un point de Force ne changent pas ; la Récupération et l'Endurance montent plus haut et coûtent moins.
+  Avant : plafonds 230 / 55 % / 57, Récup. 3 points = +1 %, Endurance 10 points = +1, 76 points pour tout monter.
+  Après : plafonds 230 / 57 % / 59, Récup. 2 points = +1 %, Endurance 6 points = +1, 70 points pour tout monter
+  (toujours 58 points au niveau 30). Mesure (`npx tsx scripts/simuler-mon-lutteur.ts 160 60 8`, répartition équilibrée) :
+
+  | Niveau | 1 | 5 | 10 | 15 | 20 | 25 | 30 |
+  |---|---|---|---|---|---|---|---|
+  | Avant | 41,0 % | 43,7 % | 45,8 % | 50,1 % | 49,8 % | 51,8 % | 56,9 % |
+  | Après | 41,0 % | 43,7 % | 49,5 % | 53,2 % | 55,1 % | 63,0 % | 66,5 % |
+
+  Niveau 30 selon la répartition : avant 55,3 % à 61,1 % ; après 65,1 % (Force puis Récupération) à 69,6 %
+  (Récupération puis Endurance). Repères inchangés : commune faible 38,6 %, communes 45,8 %, Épique 56,1 %,
+  Légendaire 61,9 %. Aucune répartition ne dépasse 70 %, et la moins bonne reste au-dessus d'une Légendaire.
+- **« Points reprenables gratuitement »** : `REGLES.monLutteur.reprise` passe à vrai. Bouton « Reprendre mes points »
+  sous les boutons de l'écran des points (visible quand des points sont placés et qu'aucun point n'est en cours de
+  pose), confirmation « Non, je les garde » / « Oui, reprendre ». Tous les points reviennent d'un coup dans la
+  réserve ; on ne reprend pas un seul chiffre. Tant qu'ils ne sont pas replacés, le lutteur a ses chiffres de départ.
+- **« Cadre Le galon en combat »** : la carte du face-à-face (début de période) et celle de l'écran de victoire. Les
+  toutes petites cartes du récit des tours et le portrait du bandeau du haut ne changent pas. L'illustration vide
+  de l'aperçu disparaît du même coup (la carte « Le galon » sait trouver l'illustration du personnage).
+- **Confirmé sans changement** : l'expérience d'un combat ne va à Mon lutteur que s'il lutte lui-même.
+- Tests : `tests/mon-lutteur.test.ts`, 26 tests.

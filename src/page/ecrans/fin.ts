@@ -57,6 +57,7 @@ import { ordreRevelation, progresDechirure, sachetDechire } from '../ouverture-b
 import { avantCombat, jaugesFin, type AvantCombat } from '../progres-fin';
 import { jourDe } from '../club';
 import { finCombatMonde, reperesLutteur, texteGain } from '../mon-lutteur';
+import { galonCombat } from './mon-lutteur';
 import { ID_PERSONNAGE } from '../personnage';
 
 // ---------- Écran 3 : fin du combat ----------
@@ -656,7 +657,7 @@ export function ecranFin() {
         <div class="rayons" aria-hidden="true"></div>
         <h1 class="ruban fin-ruban ${gagne ? 'or' : ''}">${gagne ? (e.finPar === 'tombe' ? 'VICTOIRE PAR TOMBÉ' : 'VICTOIRE AUX POINTS') : 'DÉFAITE'}</h1>
         <div class="verdict-scene">
-          <div class="verdict-carte ${gagne ? 'rouge' : 'bleu'}">${faceCarte(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete, { mini: true, puissance: puissanceDe(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete) })}</div>
+          <div class="verdict-carte ${gagne ? 'rouge' : 'bleu'}">${(gagne ? galonCombat(vainqueur.def) : null) ?? faceCarte(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete, { mini: true, puissance: puissanceDe(vainqueur.def, vainqueur.def.niveau ?? vainqueur.def.rarete) })}</div>
           ${imageArbitre(gagne ? 'rouge' : 'bleu', 'verdict-arbitre')}
         </div>
         ${bandeauScore(h.def.nom, o.def.nom, e.rapide ? h.score : h.periodesGagnees, e.rapide ? o.score : o.periodesGagnees, `${e.rapide ? 'Points' : 'Périodes'}${e.finPar === 'tombe' ? ' · fin par tombé' : e.mortSubite ? ' · mort subite' : ''}`)}

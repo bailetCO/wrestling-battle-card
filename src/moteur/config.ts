@@ -1335,37 +1335,43 @@ export const REGLES = {
   // - `pas` : pour chaque chiffre, il faut `points` points placés pour gagner `gain`. Les trois chiffres ne pèsent pas
   //   pareil en combat (1 d'Endurance vaut à peu près 3 % de Récupération ou 50 de Force) : les pas sont réglés pour
   //   qu'un point vaille à peu près autant partout. `pointsParNiveau` : points reçus à chaque niveau gagné.
-  //   29 niveaux × 2 = 58 points ; il en faudrait 76 pour tout mettre au plafond. `pointsParIle` : points en plus par
-  //   île finie (0 : une île finie donne de l'expérience, pas de points ; avec 1 point par île, le niveau 30 dépasse
-  //   une Légendaire : 64 %).
+  //   29 niveaux × 2 = 58 points ; il en faudrait 70 pour tout mettre au plafond. `pointsParIle` : points en plus par
+  //   île finie (0 : une île finie donne de l'expérience, pas de points).
   //   Chiffres de la maquette (150 / 36 % / 46, plafonds 240 / 60 % / 66, +3 / +1 % / +1 par point) abandonnés après
   //   simulation : 11 % de victoires au niveau 1 et 75 à 80 % au niveau 30 (tout en Endurance), bien au-dessus d'une
-  //   Légendaire. Avec les chiffres ci-dessous : 41 % au niveau 1, 55 à 62 % au niveau 30 selon la répartition.
+  //   Légendaire. Premiers chiffres retenus (plafonds 230 / 55 % / 57, Récup. 3 points = +1 %, Endurance 10 points
+  //   = +1) : 41 % au niveau 1, 55 à 61 % au niveau 30. Corentin (10/12/2026, 2e réglage) veut le niveau 30 AU-DESSUS
+  //   d'une Légendaire (62 %) : avec les chiffres ci-dessous, 41 % au niveau 1, 65 à 70 % au niveau 30 selon la
+  //   répartition (équilibrée : 66,5 %).
   // - `experience` : ce que rapporte chaque source. `courbe` : il faut `premier` d'expérience pour le niveau 2, puis
   //   `pas` de plus à chaque niveau (niveau 30 : 6 960 en tout).
   // - `iles` : une île est « finie » quand son pont est libre (tous ses gardiens battus).
-  // - `reprise` : peut-on reprendre ses points une fois validés ? (non : choix prudent, à décider par Corentin.)
+  // - `reprise` : peut-on reprendre ses points une fois validés ? Oui, gratuitement, quand on veut (Corentin, 10/12/2026).
   // - `galonTousLes` : un galon de plus sur le cadre de sa carte tous les N niveaux.
   // Équilibre mesuré par `npx tsx scripts/simuler-mon-lutteur.ts` (résultats : docs/monde-ouvert/decisions-suite.md).
   monLutteur: {
     niveauMax: 30,
     depart: { force: 150, recuperation: 0.45, endurance: 54 },
-    plafonds: { force: 230, recuperation: 0.55, endurance: 57 },
-    pas: { force: { points: 1, gain: 5 }, recuperation: { points: 3, gain: 0.01 }, endurance: { points: 10, gain: 1 } },
+    plafonds: { force: 230, recuperation: 0.57, endurance: 59 },
+    pas: { force: { points: 1, gain: 5 }, recuperation: { points: 2, gain: 0.01 }, endurance: { points: 6, gain: 1 } },
     pointsParNiveau: 2,
     pointsParIle: 0,
     experience: { victoire: 20, defaite: 8, queteJour: 50, quetePersonnage: 50, ileFinie: 200 },
     courbe: { premier: 100, pas: 10 },
     iles: ['pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable'],
-    reprise: false,
+    reprise: true,
     galonTousLes: 10,
     noms: { force: 'Force', recuperation: 'Récupération', endurance: 'Endurance' },
     courts: { force: 'Force', recuperation: 'Récup.', endurance: 'Endur.' },
     sources: { victoire: 'Victoire', defaite: 'Défaite', queteJour: 'Quête du jour', quetePersonnage: 'Quête d’un personnage', ileFinie: 'Île finie' },
     textes: {
       conseil: 'Tu ne pourras pas tout monter au maximum. Choisis ton style de lutte.',
-      confirmation: 'Une fois validés, tes points restent placés pour de bon. Tu confirmes ?',
-      aide: 'Dans le monde, ton lutteur n’a pas de rareté : c’est son niveau qui fait sa force. Il gagne de l’expérience à chaque combat du monde qu’il lutte lui-même, à chaque quête et à chaque île finie. À chaque niveau, tu reçois des points à placer toi-même. Hors du monde (Carrière, combats classés), ta carte Personnage garde sa rareté.',
+      confirmation: 'Tu valides ces points ? Tu pourras les reprendre quand tu veux.',
+      reprendre: 'Reprendre mes points',
+      confirmationReprise: 'Tous tes points placés reviennent dans ta réserve et ton lutteur retrouve ses chiffres de départ, le temps que tu les replaces. Tu confirmes ?',
+      repris: 'Points repris : à toi de les replacer.',
+      places: 'Points placés : ton lutteur est plus fort !',
+      aide: 'Dans le monde, ton lutteur n’a pas de rareté : c’est son niveau qui fait sa force. Il gagne de l’expérience à chaque combat du monde qu’il lutte lui-même, à chaque quête et à chaque île finie. À chaque niveau, tu reçois des points à placer toi-même ; tu peux les reprendre et les replacer quand tu veux. Hors du monde (Carrière, combats classés), ta carte Personnage garde sa rareté.',
       skin: 'Le rond irisé : ce lutteur porte un skin de combattant (un style posé sur sa carte).',
       jouables: 'ton lutteur, ton coach et ton équipe monteront sur le tapis en 3D. Le rond irisé = il porte un skin.',
     },

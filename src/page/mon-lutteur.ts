@@ -7,7 +7,7 @@
 // - `porteSkin` : un lutteur « porte un skin de combattant » quand un style est posé et affiché sur sa carte
 //   (style de série, comme Noël, ou style de carte de Champion du Monde). Rien de nouveau à obtenir.
 import {
-  EMPLACEMENT_DE, REGLES, avecDeck, avecObjets, gagnerExperience, ilesFinies, lireObjet, niveauAAnnoncer, noterAnnonce, placerPoints, pointsAPlacer,
+  EMPLACEMENT_DE, REGLES, avecDeck, avecObjets, gagnerExperience, ilesFinies, lireObjet, niveauAAnnoncer, noterAnnonce, placerPoints, pointsAPlacer, reprendrePoints,
   progression, statsMonLutteur, type DefLutteur, type EtatMonLutteur, type PointsLutteur, type SourceExperience,
 } from '../moteur';
 import { deckDe, defPossede, objetsDe, possede, styleDe, type Collection } from './collection';
@@ -66,6 +66,20 @@ export function annonceFaite(c: Collection) { c.monLutteur = noterAnnonce(c.monL
 /** Valide des points placés. null si c'est fait, sinon la raison. */
 export function validerPoints(c: Collection, ajout: PointsLutteur): string | null {
   const r = placerPoints(c.monLutteur, ilesDe(c), ajout);
+  if (!r.refus) c.monLutteur = r.etat;
+  return r.refus;
+}
+
+/**
+ * En combat, sa carte montre-t-elle le cadre « Le galon » et son niveau (Corentin, 10/12/2026) ? Seulement dans un
+ * combat du monde où Mon lutteur est sur le tapis. Hors du monde : sa carte habituelle, avec sa rareté.
+ */
+export const galonEnCombat = (c: Collection, idHumain: string, combatDuMonde: boolean): boolean =>
+  combatDuMonde && idHumain === ID_PERSONNAGE && aMonLutteur(c);
+
+/** Reprend tous ses points placés (ils retournent dans la réserve). null si c'est fait, sinon la raison. */
+export function reprendreMesPoints(c: Collection): string | null {
+  const r = reprendrePoints(c.monLutteur);
   if (!r.refus) c.monLutteur = r.etat;
   return r.refus;
 }

@@ -6,6 +6,7 @@ import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
 import { ID_PERSONNAGE, enregistrerFiche } from '../personnage';
 import { defMonLutteurMonde } from '../mon-lutteur';
+import { galonCombat, noterCombatGalon } from './mon-lutteur';
 import { monUid, personnagesDuJour, piocheOrdi, tirer } from '../adversaires-ordi';
 import { appliquerPhoto } from '../photos-cartes';
 import { NOM_MATCH, type CleMatch } from '../tournoi';
@@ -737,7 +738,7 @@ export function caseDernierTour(e: EtatCombat): string {
   if (!t) {
     return `
       <section class="case face-a-face cartes-vs">
-        <div class="vs-carte rouge">${faceCarte(h.def, h.def.niveau ?? h.def.rarete, { mini: true, puissance: puissanceDe(h.def, h.def.niveau ?? h.def.rarete) })}<span>Toi</span></div>
+        <div class="vs-carte rouge">${galonCombat(h.def) ?? faceCarte(h.def, h.def.niveau ?? h.def.rarete, { mini: true, puissance: puissanceDe(h.def, h.def.niveau ?? h.def.rarete) })}<span>Toi</span></div>
         ${icone('combat', 'vs-ico')}
         <div class="vs-carte bleu">${faceCarte(o.def, o.def.niveau ?? o.def.rarete, { mini: true, puissance: puissanceDe(o.def, o.def.niveau ?? o.def.rarete) })}<span>${adv()}</span></div>
         <p class="case-aide">${e.enchainement
@@ -1371,8 +1372,9 @@ export function lancerAvecCarte(def: DefLutteur, idOrdi: string, graine: number,
 }
 // Mon lutteur dans un combat du monde (Corentin, 10/12/2026) : ses chiffres sont ceux de son NIVEAU, pas ceux de sa
 // rareté (src/page/mon-lutteur.ts). Une autre carte : rien ne change. `bonus` : le bonus d'équipe du coach, comme partout.
+let galonPret = false; // le prochain combat lancé est un combat du monde avec Mon lutteur : sa carte montre « Le galon »
 const mondeAvec = (moi: string, objetPrete?: string, bonus = true): DefLutteur | undefined =>
-  (moi === ID_PERSONNAGE ? avecBonusEquipe(defMonLutteurMonde(S.collection, objetPrete), bonus && moi === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0) : undefined);
+  (moi === ID_PERSONNAGE && (galonPret = true) ? avecBonusEquipe(defMonLutteurMonde(S.collection, objetPrete), bonus && moi === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0) : undefined);
 // Malik, l'adversaire d'entraînement du monde ouvert : le coach du joueur contre la carte de Malik, à la force du
 // prochain affrontement du jour (src/moteur/malik.ts). Sans effet quand la journée est finie.
 // `lutteur` : la carte de son équipe que le joueur fait intervenir à la place de son coach (Corentin, 08/12/2026).
@@ -1525,6 +1527,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf);
   sansBuff = false;
   humainImpose = undefined;
+  noterCombatGalon(galonPret); galonPret = false;
   // Premier combat de Carrière (quête 1 pas encore faite) : victoire garantie (0.69.7, choix de Corentin).
   if (premierCombatCarriere(S.collection, !!ctx, rapide, !!essai)) S.partie.rendreDebutant();
   if (essai?.scriptSeq) S.partie.scriptSequences = essai.scriptSeq;

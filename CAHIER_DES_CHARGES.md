@@ -2289,23 +2289,29 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   Sable) **+200**, quel que soit le lutteur qui a battu le gardien. Niveau 2 : 100 d'expérience, puis 10 de plus à
   chaque niveau (niveau 30 : 6 960 en tout).
 - **Points** : **2 points par niveau gagné** (58 au niveau 30), à placer soi-même. **Force** : 1 point = +5, de 150
-  à 230. **Récupération** : 3 points = +1 %, de 45 % à 55 %. **Endurance** : 10 points = +1, de 54 à 57. Il faudrait
-  76 points pour tout monter : le joueur choisit son style. Une île finie ne donne pas de point (seulement de
-  l'expérience). Les points validés restent placés pour de bon (une confirmation est demandée).
+  à 230. **Récupération** : 2 points = +1 %, de 45 % à 57 %. **Endurance** : 6 points = +1, de 54 à 59. Il faudrait
+  70 points pour tout monter : le joueur choisit son style. Une île finie ne donne pas de point (seulement de
+  l'expérience). **Points reprenables** (Corentin, 10/12/2026) : le bouton « Reprendre mes points » remet tous les
+  points placés dans la réserve, gratuitement, quand on veut, après une confirmation ; le joueur les replace ensuite.
 - **En combat dans le monde** (gardiens, Malik, rival, Coureur, lutteurs de l'île, Toto), quand le joueur joue son
   lutteur : ses chiffres sont ceux de son niveau (ni fusion ni buff) ; ses actions, son deck et ses objets restent les
   siens ; le bonus d'équipe du coach s'ajoute comme pour les autres cartes (sauf chez Toto, comme avant).
 - **Équilibre mesuré** (`npx tsx scripts/simuler-mon-lutteur.ts`, même méthode que la puissance des cartes) : niveau 1
-  = 41 % de victoires (une commune faible : 39 % ; moyenne des communes : 46 %) ; niveau 30 = de 55 % à 61 % selon la
-  répartition (Épique 56 %, Légendaire 62 %). Les chiffres d'exemple de la maquette (150 / 36 % / 46, plafonds
+  = 41 % de victoires (une commune faible : 39 % ; moyenne des communes : 46 %) ; niveau 30 = de 65 % à 70 % selon la
+  répartition, 66,5 % en répartition équilibrée (Épique 56 %, Légendaire 62 %) : **au niveau maximum, Mon lutteur est
+  au-dessus d'une Légendaire**, c'est la récompense d'avoir tout fait (Corentin, 10/12/2026 ; le premier réglage
+  s'arrêtait entre 55 % et 61 %). Les chiffres d'exemple de la maquette (150 / 36 % / 46, plafonds
   240 / 60 % / 66) donnaient 11 % au niveau 1 et près de 80 % au niveau 30 : ils ont été remplacés.
 - **Carte « Le galon »** (dans le monde : sac à dos, choix du lutteur) : illustration sur toute la carte, cadre orange
   avec un galon de plus dans les coins tous les 10 niveaux, écusson « NIV. » à la place du médaillon de puissance,
   barre d'expérience, pas de rareté. Cadre, écusson et barre sont dessinés en code en attendant les illustrations.
+  **En combat du monde** (Corentin, 10/12/2026) : quand Mon lutteur est sur le tapis, sa carte du face-à-face et celle
+  de l'écran de victoire montrent ce cadre et son niveau, à la place de « Commune » et du médaillon de puissance.
+  Hors du monde, sa carte habituelle.
 - **Sac à dos, « la fiche en tête »** : le bloc Mon lutteur en haut (niveau, expérience, trois chiffres, pastille
   « N points à placer »), puis Mon coach, Mon équipe avec le badge « Jouables en 3D », puis les objets. Le bloc ouvre
-  l'écran des points (un « + » par chiffre, « Remettre à zéro » avant de valider, « Valider », confirmation) et la
-  carte en grand. Sans carte Personnage : un bouton « Créer mon lutteur ».
+  l'écran des points (un « + » par chiffre, « Remettre à zéro » avant de valider, « Valider », confirmation, et
+  « Reprendre mes points » quand des points sont déjà placés) et la carte en grand. Sans carte Personnage : un bouton « Créer mon lutteur ».
 - **Annonces** : l'écran de fin d'un combat du monde dit l'expérience gagnée ; au retour dans le monde, une petite
   fenêtre la rappelle, et un niveau gagné propose « Placer mes points » ou « Plus tard » (annoncé une seule fois).
 - **Skin de combattant en hologramme** : un lutteur du sac ou du choix qui porte un style posé sur sa carte (style de
