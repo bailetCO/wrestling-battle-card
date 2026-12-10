@@ -1499,7 +1499,7 @@ if (process.env.HALL) {
       if (!f) return null;
       const r = f.getBoundingClientRect();
       const hors = [...f.querySelectorAll('*')].filter((e) => { const x = e.getBoundingClientRect(); return x.width > 0 && (x.left < -1 || x.right > l + 1); }).map((e) => e.className || e.tagName).slice(0, 4);
-      const petits = [...f.querySelectorAll('button, [role=button]')].filter((b) => !b.matches('.lire')).map((b) => ({ b: b.textContent.trim().slice(0, 20) || b.className, r: b.getBoundingClientRect() })).filter((x) => x.r.width < 43.5 || x.r.height < 43.5).map((x) => `${x.b} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`);
+      const petits = [...f.querySelectorAll('button, [role=button]')].map((b) => ({ b: b.textContent.trim().slice(0, 20) || b.className, r: b.getBoundingClientRect() })).filter((x) => x.r.width < 43.5 || x.r.height < 43.5).map((x) => `${x.b} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`);
       const casse = [...f.querySelectorAll('img')].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('src')?.slice(0, 60));
       return { dehors: r.left < -1 || r.right > l + 1 || r.top < -1 || r.bottom > h + 1, hors, petits, casse };
     }, [L, H]);

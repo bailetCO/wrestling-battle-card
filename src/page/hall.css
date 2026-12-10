@@ -118,8 +118,11 @@ body.dans-hall .barre-onglets, body.dans-hall .barre-ressources { display: none 
 .hall-une b i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--rouge); vertical-align: 1px; }
 .hall-une span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 2px; color: #cfe0f5; font: 500 13px/1.35 var(--police-texte); }
 .hall-une.ouverte span { display: block; }
-.hall-une div > a, .hall-une div > button { display: inline-block; min-height: 30px; margin-top: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--or); color: #2a1800; font: 900 13px/30px var(--police); text-decoration: none; cursor: pointer; }
-.hall-une div > button.lire { background: none; color: #a9d6f5; padding: 0; text-decoration: underline; }
+.hall-une div > button { display: inline-block; min-height: 44px; margin: 4px 8px 0 0; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: #2a1800; font: 900 14px/44px var(--police); cursor: pointer; }
+/* Le bouton fait 44 px à toucher ; sa pastille dorée, dessinée dedans, reste fine. */
+.hall-une div > button:not(.lire) { position: relative; isolation: isolate; }
+.hall-une div > button:not(.lire)::before { content: ""; position: absolute; z-index: -1; inset: 6px 0; border-radius: 999px; background: var(--or); }
+.hall-une div > button.lire { color: #a9d6f5; padding: 0; text-decoration: underline; }
 .hall-rub { display: flex; justify-content: space-between; margin: 12px 0 6px; color: #a9d6f5; font: 900 12.5px var(--police); letter-spacing: .12em; text-transform: uppercase; }
 .hall-maj { margin: 0 0 5px !important; padding: 6px 9px; border-radius: 9px; background: rgba(3, 8, 22, .4); color: #dfe8f7; font: 500 13px/1.35 var(--police-texte) !important; }
 .hall-maj span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

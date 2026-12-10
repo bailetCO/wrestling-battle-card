@@ -19,7 +19,7 @@ import { versionApercu } from '../canal';
 import { jourDe } from '../club';
 import { sauver } from '../collection';
 import { maintenant } from '../heure';
-import { jouer, vibrer } from '../son';
+import { jouer } from '../son';
 import { fenetreNouveautes, majsNonVues, noterMajsVues } from './beta';
 import { S, app, echap } from './commun';
 import { fenetreCompte } from './compte';
@@ -305,8 +305,7 @@ function partir(a: Aventure, f: HTMLElement): void {
     const boite = f.querySelector('[data-passeport-boite]');
     if (boite) boite.innerHTML = htmlPasseport(r.hall, S.collection.coach, a.id);
     f.scrollTop = 0;
-    jouer('marque');
-    vibrer('marque');
+    jouer('marque'); // le bruit sec du tampon
   } else jouer('pop');
   f.querySelector('.hall-ticket')?.classList.add('dechire');
   const ici = couche;
