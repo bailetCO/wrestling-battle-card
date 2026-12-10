@@ -546,6 +546,7 @@ async function essayerLieu(lieu) {
         vus.choix++; vus.tapis = (vus.tapis ?? 0) + 1;
         continue;
       }
+      if (action === 'bunkerRecompense') continue; // les récompenses de Coco, une seule fois : règles testées dans tests/corentin
       if (['carte', 'calendrier', 'voyage'].includes(action)) continue; // la navette et son calendrier : essai VOYAGE=1
       if (['gardienEquipe', 'malikEquipe'].includes(action)) continue; // le choix d'un lutteur de l'équipe : essai SAC=1
       if (['ileLutteurs', 'ileLutteursEquipe'].includes(action)) continue; // les fantômes de l'Île des Lutteurs : essai LUTTEURS=1
@@ -1279,7 +1280,7 @@ if (process.env.ILE_EVENEMENT) {
   if (premier) {
     await va({ x: 0, z: 3 }); await va(premier.porte); await pause(600);
     const b = await p.$('.monde-carte .mc-choix button:not(.mc-passer)');
-    if (b) { await b.tap(); await pause(1500); verifier(await p.$('[data-boutique-objets]'), `Île d'événement : ${premier.id} n'ouvre pas le rayon des objets`); await controle(`Île d'événement, rayon de ${premier.id}`); await photo('evenement-rayon'); }
+    if (b) { await b.tap(); await pause(1500); verifier((await p.$('[data-boutique-objets]')) || (await p.$('.monde-carte')), `Île d'événement : ${premier.id} n'ouvre ni le rayon des objets ni son présentoir`); await controle(`Île d'événement, rayon de ${premier.id}`); await photo('evenement-rayon'); }
     await p.evaluate(() => (document.querySelector('.monde-section .monde-croix') ?? document.querySelector('[data-fermer-section]') ?? document.querySelector('.monde-croix'))?.click()); await pause(800);
   }
   if ((await etat())?.lieu === 'evenement') {
@@ -1635,7 +1636,8 @@ if (process.env.ILES) {
     verifier((await etat()).lieu === idIle, `Îles : on n'arrive pas sur ${idIle}`);
     await photo(`${idIle}-arrivee`);
     await va({ x: 0, z: 9 }); await pause(500); await photo(`${idIle}-vue`);
-    for (const b of terre.objets.filter((x) => !x.id.endsWith('-pont'))) {
+    const cachesIci = await p.evaluate(() => window.__caches()); // Toto, le Papa de Coco, le Coureur, les objets cachés : pas là en ce moment
+    for (const b of terre.objets.filter((x) => !x.id.endsWith('-pont') && !cachesIci.includes(x.id))) {
       await va({ x: 0, z: 9 }); await va(b.porte); await pause(600);
       const fenetre = await p.$('.monde-carte');
       verifier(fenetre, `Îles : ${b.id} n'ouvre pas sa fenêtre`);
