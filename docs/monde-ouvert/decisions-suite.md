@@ -993,3 +993,30 @@ Ludo, objets cachés), puis ces trois chantiers. Un plan court avant chacun.
 - Collection de cartes dans le monde ouvert : 5 idées en maquettes (https://claude.ai/artifact/XByRrXK9Cbdgyyq6Me8KD9) : Carnet des
   lutteurs (croisé, affronté, battu, carte), la carte se gagne sur le tapis, le club prend vie, l'Album de l'archipel, les avis de
   recherche. Corentin : « je valide toutes les idées et j'en apporte d'autres dans mon prochain message ». Rien n'est codé : attendre son message.
+
+## Monde 3D vivant : caméra à deux doigts, ciel, zone d'entrée, ponts, endroits fermés (Corentin, 10/12/2026)
+Demandes de Corentin après l'essai sur iPhone (ses numéros 12, 13, 3, 11, 8). Faites par un sous-agent, un commit par point.
+- **12, caméra.** On ne tourne plus la caméra avec le pouce droit : le premier doigt, où qu'il soit, fait marcher ; seul un
+  deuxième doigt fait tourner. Lâché, la caméra revient dans le dos (même à l'arrêt) et reprend son inclinaison. Deux réglages
+  restent : « Vue de haut » et « Dans mon dos » ; l'ancien « libre » d'une sauvegarde se lit « dos » (`lireReglagesMonde`).
+  Cadrage : les pieds à 43,5 % de la hauteur de l'écran depuis le bas (`piedsEcran`). Choix de Claude : la caméra ne bouge pas, c'est
+  son regard qui descend ; le point visé est calculé à partir de `piedsEcran`, donc le cadrage tient à tous les zooms et inclinaisons.
+- **13, ciel.** Le monde étant dessiné en boule, la caméra regarde vers le bas : un soleil à sa vraie hauteur serait toujours hors
+  de l'écran. Choix de Claude : le ciel n'est pas courbé, il est rangé dans la « bande » de ciel visible au-dessus de l'horizon de la
+  boule (`src/moteur/ciel-vivant.ts`). L'azimut du soleil et de la lune est le vrai (celui de la lumière : les ombres partent à
+  l'opposé) ; seule leur hauteur est ramenée dans la bande (bas le matin et le soir, haut à midi). Tout est dessiné par le code :
+  dégradé (une boule et un petit programme de couleur), 14 nuages en facettes, 320 étoiles en 3 groupes, 5 mouettes de deux
+  triangles. Environ 1 500 triangles, pas de traitement d'image. Caché en vue de haut et dans les salles.
+  À voir sur le téléphone : la fluidité (non mesurable ici, rendu sans carte graphique).
+- **3, zone d'entrée.** Rond de 1,3 m devant la porte, jauge d'1 s, retombée 3 fois plus rapide, réarmement à plus de 1,9 m.
+  Choix de Claude : la zone vaut pour les portes des bâtiments et les sorties des salles, pas pour les ponts ni les bateaux (ils
+  gardent leur bouton seul) ; le rond n'est montré que quand la porte est armée ; le robot de test garde le bouton seul
+  (`window.__robotZone` pour essayer la zone), sinon ses essais, qui se posent sur les portes, entreraient tout seuls.
+- **11, ponts.** Le nom vient des données (`destinationPont` suit le pont jusqu'à son autre bout) : aucun nom recopié à la main,
+  un pont ajouté plus tard est couvert par le test. La Route des Nations garde son nom et son bouton « Prendre ».
+- **8, endroits fermés.** Recensement dans `src/moteur/ferme.ts`. Choix de Claude : JARVIS utilise son image existante
+  (`public/personnages/jarvis/pose-presente.webp`, déjà un hologramme bleu), avec un clignotement et des lignes de balayage en CSS ;
+  pour un pont gardé il apparaît à l'arrivée sur le pont (le gardien lui-même ouvre toujours sa fenêtre de défi quand on le
+  touche) ; devant le rocher du bunker il remplace la petite fenêtre d'indice (le texte dit maintenant quoi faire : finir le mode
+  histoire) ; sur la Carte de l'archipel il s'ajoute au petit mot déjà affiché. À confirmer par Corentin : le rocher du bunker
+  perd un peu de son mystère (avant : « on dirait que ça sonne creux »), puisque JARVIS dit clairement comment l'ouvrir.

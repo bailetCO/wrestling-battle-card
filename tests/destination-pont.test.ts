@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { destinationPont, etiquettePont, verbePont } from '../src/moteur/destination-pont';
+import { arriveePont, destinationPont, etiquettePont, verbePont } from '../src/moteur/destination-pont';
 import { LIEUX } from '../src/monde/lieux';
 
 test('Ponts : le nom d’une entrée de pont dit où il mène', () => {
@@ -54,4 +54,10 @@ test('Ponts : tous les ponts de toutes les îles, par les deux bouts, annoncent 
       assert.equal(destinationPont(b.o, LIEUX), a.lieu.nom, `${pont.id} : depuis ${b.lieu.nom}, on va vers ${a.lieu.nom}`);
     }
   }
+});
+
+test('Ponts : sur un pont, on sait vers où l’on va (le bout opposé au village)', () => {
+  assert.equal(arriveePont(LIEUX['pont-sable'], LIEUX), 'Île du Sable');
+  assert.equal(arriveePont(LIEUX['pont-montagne'], LIEUX), 'Île Montagne');
+  assert.equal(arriveePont(LIEUX['pont-nations'], LIEUX), 'Route des Nations');
 });

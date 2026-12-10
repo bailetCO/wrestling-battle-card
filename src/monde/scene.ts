@@ -29,7 +29,9 @@ export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; regler: (r: ReglagesMonde) => void }
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; regler: (r: ReglagesMonde) => void;
+  /** L'hologramme de JARVIS (src/page/ecrans/holo-jarvis.ts) : la scène le tient à côté de l'élément `pres` (sinon du joueur) ; null : elle l'oublie. */
+  holo: (e: HTMLElement | null, pres?: string | null) => void }
 export interface OptionsMonde {
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
@@ -724,6 +726,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let alertes = new Set<string>();
   const noms = new Map<string, string>(); // un nom qui change (le personnage du Défi du jour)
   let fete = 0; // le personnage saute de joie jusqu'à cet instant
+  let holoSuivi: { e: HTMLElement; pres: string | null } | null = null; // l'hologramme de JARVIS devant un endroit fermé
   const marquer = () => etiquettes.forEach((t) => t.e.classList.toggle('alerte', alertes.has(t.b.id)));
 
   // ---------- Un élément qui s'ouvre (coffre, boîte aux lettres) : il sursaute, son dessus se soulève, une lueur dorée
@@ -1075,6 +1078,18 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       options.devant?.(fenetre ? proche : null);
     }
     animerZone(dt, maintenant);
+    if (holoSuivi) { // JARVIS reste à côté de l'obstacle (s'il est à l'écran), sinon à côté du joueur
+      const b = holoSuivi.pres ? presents.find((o) => o.id === holoSuivi!.pres) : null;
+      let vu = false;
+      if (b) { ecran.set(b.x, SOL + haut(b.x, b.z) - chute(b.x, b.z), b.z).project(camera); vu = ecran.z < 1 && Math.abs(ecran.x) < 0.85 && ecran.y > -0.55 && ecran.y < 0.3; }
+      if (!vu) ecran.set(perso.x, SOL + solJoueur, perso.z).project(camera);
+      // Du côté où il y a de la place ; toujours entier à l'écran, sous les boutons du haut et au-dessus de la barre du bas.
+      const px = ((ecran.x + 1) / 2) * largeur, py = ((1 - ecran.y) / 2) * hauteur, gauche = px > largeur / 2, e = holoSuivi.e;
+      const l = e.offsetWidth || 300, h = e.offsetHeight || 150;
+      const x = Math.min(Math.max(gauche ? px - 44 - l + 54 : px + 44, 6), largeur - l - 6), y = Math.min(Math.max(py - h + 6, zoneBoutons.bas + 8), hauteur - h - 112);
+      e.classList.toggle('gauche', gauche);
+      e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
     animerOuverture(maintenant);
     rendu.render(scene, camera);
     images++;
@@ -1099,6 +1114,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
     heure(date: Date | null) { heureForcee = date; reglerCiel(); },
     // La caméra et la forme du monde choisies par le joueur (réglage dans la Maison de Coco).
+    holo(e: HTMLElement | null, pres: string | null = null) {
+      if (holoSuivi && holoSuivi.e !== e) holoSuivi.e.remove();
+      holoSuivi = e ? { e, pres } : null;
+      if (e) { e.style.transform = 'translate(-999px, -999px)'; conteneur.append(e); }
+    },
     regler(r: ReglagesMonde) { reglages = r; if (r.camera === 'haut') lacet = LACET_NORD; regard.actif = false; },
     cacher(ids: string[]) {
       const avant = [...caches].sort().join(), apres = [...ids].sort().join();
@@ -1118,6 +1138,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     arreter() {
       refermer();
       cielVivant.liberer();
+      holoSuivi?.e.remove();
       cancelAnimationFrame(boucle);
       observateur.disconnect();
       zone.removeEventListener('touchstart', tDebut);

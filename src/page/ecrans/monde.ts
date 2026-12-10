@@ -85,6 +85,9 @@ import { fenetreFusionObjets } from './fusion-objets';
 import { fenetreNotifications } from './notifications';
 import { fenetreInvitation } from './parrainage';
 import { fenetreReglagesSon } from './reglages-son';
+import { montrerHolo, oterHolo } from './holo-jarvis';
+import { fermeElement, fermeEscale, fermePont, type Ferme } from '../../moteur/ferme';
+import { arriveePont } from '../../moteur/destination-pont';
 import { ouvrirSupport } from './support';
 import { etatJoueur } from './coup-de-pouce';
 import { icone } from './icones';
@@ -92,7 +95,7 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number }
-interface Lance { regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
+interface Lance { holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -424,7 +427,9 @@ function ouvrirCarte(vue: 'ile' | 'archipel' = 'ile') {
     surStyle: () => { S.collection.carteStyle = styleCarteSuivant(S.collection.carteStyle); sauver(S.collection); return S.collection.carteStyle; },
     surAller: (id) => { enCours?.guider(id); jouer('pop'); },
     surVoyage: (lieu) => { const e = peutVoyager(idLieu, lieu, S.collection.ponts, bateauLa()); if (!e) return; fermerPetite(); enCours?.figer(false); jouer('pop'); enCours?.voyager(e.lieu, e.quai); },
-    surFermer: fermerPetite,
+    surFermer: () => { oterHolo(); fermerPetite(); },
+    // Une île fermée, touchée : JARVIS dit pourquoi et quoi faire (posé en bas de la Carte).
+    surFermee: (lieu) => { const x = escales(S.collection.ponts, bateauLa()).find((q) => q.escale.lieu === lieu); if (x) holoFerme(fermeEscale(x.escale, x.etat, S.collection.ponts, LIEUX), true); },
   });
   couche.append(voile);
   petite = voile;
@@ -1528,7 +1533,11 @@ function fenetreDe(b: Batiment) {
   const indice = indiceBunker(S.collection.corentin, S.collection.histoire.etape, b.id);
   if (indice) return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'content', texte: indice, choix: [] });
   // Le rocher du bunker : un indice, rien de plus. Coco, dans le bunker : ses félicitations et, une fois, ses cadeaux.
-  if (b.id === REGLES.corentin.bunker.rocher) return ouvrirPetite({ theme: themeFenetre(b), nom: b.nom, texte: REGLES.corentin.bunker.indice, choix: [] });
+  if (b.id === REGLES.corentin.bunker.rocher) { // fermé : JARVIS, en hologramme à côté du rocher, dit pourquoi et quoi faire
+    const f = fermeElement(b, S.collection.histoire.etape);
+    if (f) { oterPetite(); return holoFerme(f); }
+    return ouvrirPetite({ theme: themeFenetre(b), nom: b.nom, texte: REGLES.corentin.bunker.indice, choix: [] });
+  }
   if (b.id === REGLES.corentin.bunker.coco) {
     const du = recompenseBunkerDue(S.collection.corentin, S.collection.histoire.etape), B = REGLES.corentin.bunker;
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'content', texte: du ? `${B.texte} ${B.texteDon}` : B.texteApres, choix: du ? [{ nom: 'Recevoir mes récompenses', action: 'bunkerRecompense' }] : [] });
@@ -1659,7 +1668,22 @@ function fenetreDe(b: Batiment) {
 }
 
 // La scène prévient : le joueur arrive devant un élément, ou s'en éloigne.
+// Un endroit fermé (règles : src/moteur/ferme.ts) : le petit hologramme de JARVIS dit pourquoi et quoi faire.
+// `surCarte` : par-dessus une fenêtre qui couvre le monde (la Carte) ; sinon la scène le tient à côté de l'obstacle.
+function holoFerme(f: Ferme | null, surCarte = false) {
+  if (!f || !couche) return;
+  jouer('pop');
+  montrerHolo(f, IMG, (e, pres) => enCours?.holo(e, pres), surCarte ? couche : null);
+}
+// En arrivant sur un pont encore gardé : qui le garde, où il mène, combien de gardiens restent.
+function annoncerPont(id: string) {
+  const pont = LIEUX[id];
+  if (pont?.decor !== 'pont') return;
+  holoFerme(fermePont(id, S.collection.ponts, arriveePont(pont, LIEUX)));
+}
+
 function surDevant(b: Batiment | null) {
+  if (b?.id !== devantMoi?.id) oterHolo(); // il s'approche d'autre chose, ou s'éloigne : JARVIS s'efface
   if (b?.id !== devantMoi?.id) { ecartee = null; vueArbitre = { page: 0 }; }
   devantMoi = b;
   if (petite && petiteModale) return;
@@ -1831,7 +1855,7 @@ function assurerMonde() {
       const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l]);
       enCours = m.lancerMonde(scene, {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z } : null,
-        surLieu: (nom, id) => { nomLieu = nom; idLieu = id; S.lieuMonde = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); },
+        surLieu: (nom, id) => { oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; plusTard.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         caches: aCacher(),
         reglages: S.collection.vueMonde ?? reglagesMondeDefaut(),

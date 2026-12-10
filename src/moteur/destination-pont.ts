@@ -17,6 +17,12 @@ export function destinationPont(b: Pick<Batiment, 'vers'>, lieux: Record<string,
   return autre?.vers ? lieux[autre.vers.lieu]?.nom ?? null : null;
 }
 
+/** Le joueur est SUR le pont `pont` : le nom du lieu qui est au bout (là où il va, à l'opposé du village). */
+export function arriveePont(pont: Lieu, lieux: Record<string, Lieu>): string {
+  const bout = pont.objets.find((o) => o.id !== 'pont-vers-village' && (o.vers || (o.plat && !o.dialogue && !o.gardien)));
+  return (bout?.vers ? lieux[bout.vers.lieu]?.nom : bout?.nom) ?? pont.nom;
+}
+
 /** Le nom affiché au-dessus d'une entrée de pont (« Pont → Île du Sable »), ou null si ce n'en est pas une. */
 export function etiquettePont(b: Pick<Batiment, 'vers'>, lieux: Record<string, Lieu>): string | null {
   const ou = destinationPont(b, lieux);

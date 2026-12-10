@@ -22,6 +22,7 @@ export interface CarteGrande {
   surStyle: () => StyleCarte; // le petit bouton : passe au style suivant, et le rend
   surAller: (id: string) => void; // « Y aller » : la flèche guide le joueur
   surVoyage: (lieu: string) => void; // une île ouverte de l'archipel
+  surFermee?: (lieu: string) => void; // une île fermée de l'archipel, touchée : JARVIS dit pourquoi et quoi faire
   surFermer: () => void;
 }
 
@@ -113,7 +114,7 @@ function vueArchipel(o: CarteGrande, fermer: () => void, dire: (t: string) => vo
     b.append(s, nom);
     if (i.etat === 'fermee') b.append(div('cg-cadenas'));
     if (i.etat === 'ici') b.append(div('cg-moi'));
-    b.addEventListener('click', () => { if (i.etat === 'ouverte') { o.surVoyage(i.lieu); fermer(); } else dire(`${i.nom} : ${i.pourquoi}`); });
+    b.addEventListener('click', () => { if (i.etat === 'ouverte') { o.surVoyage(i.lieu); fermer(); } else { dire(`${i.nom} : ${i.pourquoi}`); if (i.etat === 'fermee') o.surFermee?.(i.lieu); } });
     mer.append(b);
   }
   boite.append(mer);

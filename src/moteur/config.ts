@@ -1635,11 +1635,11 @@ export const REGLES = {
     // Mots remplacés : {gardien}, {ou} (la destination), {reste}, {pont}, {ponts}, {fait}, {total}.
     fermes: { dureeMs: 10000, pose: 'presente' as const,
       textes: {
-        pont: { pourquoi: 'Ce pont est gardé : {gardien} barre le passage vers {ou}.', quoi: 'Avance jusqu’à lui et gagne le combat pour passer ({reste}). Si tu perds, tu peux réessayer tout de suite.' },
+        pont: { pourquoi: 'Ce pont est gardé : {gardien} barre le passage. Au bout : {ou}.', quoi: 'Avance jusqu’à lui et gagne le combat pour passer ({reste}). Si tu perds, tu peux réessayer tout de suite.' },
         route: { pourquoi: '{gardien} t’attend au milieu de ce chemin : il veut te voir lutter une fois.', quoi: 'Avance jusqu’à lui et fais le combat : gagné ou perdu, il s’écartera et le chemin sera ouvert pour de bon.' },
         bunker: { pourquoi: 'Ce rocher ne bouge pas : ce qu’il cache reste fermé tant que ton histoire n’est pas terminée.', quoi: 'Réussis toutes les quêtes du mode histoire (tu en es à {fait} sur {total}), puis reviens ici.' },
         ile: { pourquoi: '{ou} n’est pas encore ouverte : son pont est gardé.', quoi: 'Va au {pont}, sur l’Île principale, et bats {gardien} ({reste} à battre). Ensuite, la navette t’y emmènera aussi.' },
-        ileLutteurs: { pourquoi: 'La navette ne va pas encore à {ou} : il faut d’abord avoir ouvert les quatre ponts.', quoi: 'Bats les gardiens des ponts encore fermés ({reste} : {ponts}).' },
+        ileLutteurs: { pourquoi: '{ou} : la navette n’y va pas encore. Il faut d’abord avoir ouvert les quatre ponts.', quoi: 'Bats les gardiens des ponts encore fermés ({reste} : {ponts}).' },
         bateau: { pourquoi: 'Le bateau des événements n’est pas au port : aucun événement n’est en cours.', quoi: 'Reviens pendant un événement : le Calendrier du Port donne les dates.' },
       } },
     // Refonte, étape A : la fenêtre d'une section, par-dessus le monde. `haut` : la bande de monde qui reste visible
