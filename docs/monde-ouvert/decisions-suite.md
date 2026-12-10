@@ -2164,3 +2164,9 @@ Malik attaque aux jambes dans le monde). Les niveaux du cerveau s'en sont trouv�
 ### Question pour Corentin
 - Le facile : ☐ on monte son entêtement à 82 % pour retrouver 80 % ; ☐ on le laisse à 75 % et on accepte 76 %.
 
+
+## Quatre réponses de Corentin après le bilan (10/12/2026, QCM)
+- **Facile** : on le laisse à 76 % (entêtement inchangé à 75 %). La cible de 80 % n'est plus à poursuivre.
+- **Rival et Bakary** : on les laisse plus durs, tels que les nouvelles cartes les ont rendus (Rival facile 73 %, Bakary 49 %).
+- **Sortie de zone** (un point, retour au centre) : seulement en combat de cartes. Rien à faire dans le monde : après son action, le joueur reste là où il s'est relevé.
+- **Équipes** : libres. Les quatre familles servent à classer les actions, elles ne sont pas obligatoires dans une équipe.
