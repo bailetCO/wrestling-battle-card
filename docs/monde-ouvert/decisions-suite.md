@@ -1416,3 +1416,14 @@ Trois réponses de Corentin au QCM du rapport précédent.
   jambes est retenu **dans le monde ouvert seulement** ; **Darius coach monte en niveau comme un Coach** (expérience
   et +1 % de Force tous les 10 niveaux, 3 % au plus) ; accord pour coder les cartes à niveaux en trois étapes
   (règles et tests, simulation « Mon lutteur reste le plus fort », écrans de l'équipe et rangement doux).
+
+## Tapis d'essai des scènes de combat (Corentin, 10/12/2026)
+
+- Demande : tester les actions avec Cocoach face au gardien, qui attend sur un tapis et réagit selon la technique
+  choisie (« si je simule un sprawl réussi de sa part, il le fait »).
+- Réponses au QCM : **un lieu à part, réservé aux essais** ; premier lot = **une scène de chaque famille** (attaque,
+  défense, contre, feinte, combo, tombé…) ; l'outil deviendra **plus tard un « entraînement libre » pour les joueurs**
+  (pour l'instant, aperçu seulement).
+- Principe : un panneau « ma technique » + « sa réponse », bouton « Jouer », la scène validée se joue en quatre temps
+  (`scenes-combat-validees.md`), puis les deux se relèvent. Aucun point, endurance ni récompense.
+- À lancer après la fusion des relevés (mêmes fichiers).
