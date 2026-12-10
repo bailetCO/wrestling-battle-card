@@ -52,6 +52,10 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 - **À venir** : Profil, Classement, Café des lutteurs (maquettes choisies), d'autres personnages façon jeu d'aventure,
   le Papa de Coco, les types de carte, une Île Casino.
 
+- **Monde 3D vivant** (10/12/2026) : caméra dans le dos du lutteur (un deuxième doigt la fait tourner, elle revient seule), monde
+  dessiné en « petite planète », ciel vivant (soleil, lune, nuages, étoiles, mouettes : `src/monde/ciel.ts`), zone d'entrée qui se
+  remplit devant les portes, ponts qui disent où ils mènent, et JARVIS en hologramme devant les endroits fermés (`src/moteur/ferme.ts`).
+
 - **Maman de Coco** (près de la Maison de Corentin) : chaque jour, un objet perdu par son fils à retrouver sur la carte
   (7 objets, 4 cachettes chacun), à ramasser puis à lui rendre contre 40 pièces et l'objet en souvenir.
 - **Objets à collectionner** : sans effet en combat ; 10 places dans le Sac, le surplus va au coffre-fort de la Maison du lutteur.

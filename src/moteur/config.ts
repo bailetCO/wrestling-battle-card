@@ -1652,17 +1652,20 @@ export const REGLES = {
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
     // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.
     // La caméra « suivi du dos » (Corentin, 10/12/2026 ; règles : src/moteur/camera-suivi.ts). `defaut` : haut (vue
-    // d'origine), dos (elle reste derrière le joueur) ou libre (pareil, et un doigt à droite la fait tourner).
+    // d'origine) ou dos (elle reste derrière le joueur ; un DEUXIÈME doigt posé sur l'écran la fait tourner, le
+    // premier doigt, où qu'il soit, fait marcher ; l'ancien réglage « libre » se lit comme « dos »).
     // `distance` derrière lui, `hauteur` de son regard, `monte` : de combien elle s'élève quand elle s'incline
-    // (`tangage`, en radians, entre `tangageMin` et `tangageMax`), `devant` : elle vise ce point devant lui.
-    // `rotation` / `rotationLibre` : vitesse à laquelle elle revient dans son dos ; `poidsDevant` : part gardée quand
-    // il marche presque droit devant. `sensibilite` : radians par pixel de doigt ; `zoneDoigt` : part droite de
-    // l'écran où le doigt tient la caméra. `garde` : elle reste au moins à cette hauteur au-dessus du sol (relief).
+    // (`tangage`, en radians, entre `tangageMin` et `tangageMax`). `piedsEcran` : la hauteur des pieds du joueur à
+    // l'écran, en part de la hauteur depuis le bas (0,435 : au-dessus des 2/5, son pouce ne le cache plus).
+    // `rotation` : vitesse à laquelle elle revient dans son dos quand il marche ; `retour` : quand il lâche le
+    // deuxième doigt (même à l'arrêt, et son inclinaison revient aussi) ; `poidsDevant` : part gardée quand
+    // il marche presque droit devant. `sensibilite` : radians par pixel de doigt.
+    // `garde` : elle reste au moins à cette hauteur au-dessus du sol (relief).
     camera: { recul: 15, hauteur: 19.6, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5,
-      suivi3e: { defaut: 'libre' as 'haut' | 'dos' | 'libre', distance: 17, hauteur: 3, monte: 1.2, tangage: 0.42, tangageMin: 0.08, tangageMax: 1.1, devant: 9,
-        rotation: 2.2, rotationLibre: 1.2, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, zoneDoigt: 0.5, garde: 1.5 },
+      suivi3e: { defaut: 'dos' as 'haut' | 'dos', distance: 17, hauteur: 3, monte: 1.2, tangage: 0.42, tangageMin: 0.08, tangageMax: 1.1, piedsEcran: 0.435,
+        rotation: 1.2, retour: 4, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, garde: 1.5 },
     // Les noms des réglages, dans la fenêtre de la caméra posée dans la Maison de Corentin.
-    noms: { haut: 'Vue de haut', dos: 'Suivi du dos', libre: 'Suivi du dos, et je tourne au doigt' } },
+    noms: { haut: 'Vue de haut', dos: 'Dans mon dos (un 2ᵉ doigt la fait tourner)' } },
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
     // boule pour chaque forme (0 = plat) ; `defaut` : la forme proposée d'abord ; `pont` : la forme la plus ronde
     // permise sur un pont (une boule très marquée n'y montre que du ciel).
@@ -1800,7 +1803,24 @@ export const REGLES = {
     // `soir` avant le coucher et dure `crepuscule` après. `penombre` : le jour s'éteint entre +6° et −6° de hauteur
     // du soleil. `dore` : la lumière est dorée sous 2°, plus du tout au-dessus de 22°. `hauteurMin` : les ombres ne
     // s'allongent plus sous 14°. `lune` : la force de la lune par rapport au soleil.
-    ciel: { dureeJourHeures: 4, latitude: 17.9, creneaux: { aube: 0.5, matin: 2.5, soir: 2.5, crepuscule: 0.5 }, penombre: 6, dore: [2, 22], hauteurMin: 14, lune: 0.3 },
+    ciel: { dureeJourHeures: 4, latitude: 17.9, creneaux: { aube: 0.5, matin: 2.5, soir: 2.5, crepuscule: 0.5 }, penombre: 6, dore: [2, 22], hauteurMin: 14, lune: 0.3,
+      // Le ciel vivant (Corentin, 10/12/2026), src/moteur/ciel-vivant.ts : soleil, lune, nuages, étoiles, mouettes,
+      // rangés dans la « bande » de ciel qu'on voit au-dessus de l'horizon du monde en boule (0 = sur l'horizon,
+      // 1 = en haut de la bande). `bandeMin` : sa hauteur minimale (radians) ; `partBande` : part du ciel visible
+      // qu'elle occupe. `astre` : la place du soleil ou de la lune, de `bas` (à l'horizon) à `haut` (à midi), et sa
+      // `taille` (demi-angle, radians). `nuages` : leur `nombre`, leur `vitesse` de dérive (radians par seconde :
+      // un tour du monde en 20 minutes environ), leur place et leur `taille` (largeur, radians), `formes` différentes.
+      // `mouettes` : leur `nombre`, le centre de leur ronde (`azimut`, qui dérive de `derive` rad/s), son `rayon`,
+      // un tour en `periode` secondes, `battement` d'ailes par seconde ; elles dorment sous `jourMin` de lumière.
+      // `etoiles` : leur `nombre`, par `groupes` qui scintillent en `periode` secondes ; visibles sous `jusqua` de lumière.
+      // `couleurs` : le haut du ciel (`zenith`), la lueur de l'horizon (`clair`) et les nuages, la nuit, le jour et
+      // au soleil doré (`partDore` : la part de doré au plus).
+      vivant: { bandeMin: 0.13, partBande: 0.95, partDore: 0.85,
+        astre: { bas: 0.14, haut: 0.74, taille: 0.03 },
+        nuages: { nombre: 14, vitesse: 0.005, bas: 0.22, haut: 0.9, taille: [0.1, 0.19], formes: 3 },
+        mouettes: { nombre: 5, azimut: 3.3, derive: 0.004, rayon: 0.09, aplati: 1.6, place: 0.42, periode: 16, battement: 1.1, jourMin: 0.3 },
+        etoiles: { nombre: 320, groupes: 3, periode: 3.5, eclatMin: 0.45, jusqua: 0.55 },
+        couleurs: { zenith: { nuit: 0x030817, jour: 0x3f97df, dore: 0x5a5fae }, clair: { nuit: 0x24386e, jour: 0xe6f6ff, dore: 0xffd9a8 }, nuage: { nuit: 0x46557f, jour: 0xffffff, dore: 0xffc7a2 } } } },
     // La mer vivante (Corentin, 10/12/2026), src/moteur/mer.ts. `bancs` de `poissons` poissons qui tournent en rond
     // (rayon `rayonBanc`, `vitesse` en m/s) entre `largeBancs` mètres du bord de la terre ; un poisson saute toutes
     // les `saut.toutes` secondes. `bulles` sources de bulles entre `largeBulles` mètres, une bulle dure `dureeBulle` s.
@@ -1822,6 +1842,27 @@ export const REGLES = {
     rayonPerso: 0.45,
     distancePorte: 2.2,
     distanceEtiquette: 16,
+    // La zone d'entrée devant une porte (Corentin, 10/12/2026 ; règles : src/moteur/entree-zone.ts). Tout près de la
+    // porte d'un bâtiment (ou de la sortie d'une salle), un rond de `rayon` mètres apparaît au sol et se remplit en
+    // `duree` secondes : au bout, le joueur passe la porte, comme avec le bouton. Hors du rond, la jauge retombe
+    // (`retombe` fois plus vite). La porte par laquelle on vient d'arriver ne se réarme que quand le joueur s'en est
+    // éloigné de plus de `rayon` + `margeRearme`.
+    zoneEntree: { rayon: 1.3, duree: 1, retombe: 3, margeRearme: 0.6 },
+    // Le nom d'une entrée de pont dit où il mène (Corentin, 10/12/2026 ; règles : src/moteur/destination-pont.ts).
+    pontVers: { etiquette: 'Pont → {ou}', verbe: 'Traverser · {pont}' },
+    // Les endroits fermés (Corentin, 10/12/2026 ; règles : src/moteur/ferme.ts). Un petit hologramme de JARVIS apparaît
+    // à côté de l'obstacle et dit POURQUOI c'est fermé et QUOI faire pour l'ouvrir. Sa bulle se referme d'un toucher,
+    // ou seule après `dureeMs`. `pose` : son image (public/personnages/jarvis/pose-<pose>.webp).
+    // Mots remplacés : {gardien}, {ou} (la destination), {reste}, {pont}, {ponts}, {fait}, {total}.
+    fermes: { dureeMs: 10000, pose: 'presente' as const,
+      textes: {
+        pont: { pourquoi: 'Ce pont est gardé : {gardien} barre le passage. Au bout : {ou}.', quoi: 'Avance jusqu’à lui et gagne le combat pour passer ({reste}). Si tu perds, tu peux réessayer tout de suite.' },
+        route: { pourquoi: '{gardien} t’attend au milieu de ce chemin : il veut te voir lutter une fois.', quoi: 'Avance jusqu’à lui et fais le combat : gagné ou perdu, il s’écartera et le chemin sera ouvert pour de bon.' },
+        bunker: { pourquoi: 'Ce rocher ne bouge pas : ce qu’il cache reste fermé tant que ton histoire n’est pas terminée.', quoi: 'Réussis toutes les quêtes du mode histoire (tu en es à {fait} sur {total}), puis reviens ici.' },
+        ile: { pourquoi: '{ou} n’est pas encore ouverte : son pont est gardé.', quoi: 'Va au {pont}, sur l’Île principale, et bats {gardien} ({reste} à battre). Ensuite, la navette t’y emmènera aussi.' },
+        ileLutteurs: { pourquoi: '{ou} : la navette n’y va pas encore. Il faut d’abord avoir ouvert les quatre ponts.', quoi: 'Bats les gardiens des ponts encore fermés ({reste} : {ponts}).' },
+        bateau: { pourquoi: 'Le bateau des événements n’est pas au port : aucun événement n’est en cours.', quoi: 'Reviens pendant un événement : le Calendrier du Port donne les dates.' },
+      } },
     // Refonte, étape A : la fenêtre d'une section, par-dessus le monde. `haut` : la bande de monde qui reste visible
     // au-dessus d'elle ; `marge` : l'écart avec les bords de l'écran ; `entete` : la hauteur de sa barre (nom et croix).
     // En pixels.

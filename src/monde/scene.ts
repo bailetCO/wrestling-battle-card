@@ -9,16 +9,19 @@
 
 import * as THREE from 'three';
 import { aUnModele, chargerModele, HAUTEUR_PERSONNAGE } from './modeles';
-import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
+import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, lacetSuivant, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, souffle, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cielDe, NOMS_CRENEAUX, type Creneau } from '../moteur/ciel';
+import { creerCiel } from './ciel';
 import { bancsDePoissons, bulle as bulleDeMer, poissonDuBanc, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, plateforme, rayonTerrain, resterSurTerrain, sentiersDuTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
 import { avancerSurIle, batimentProche, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { creerHasard } from '../moteur/hasard';
+import { etiquettePont, verbePont } from '../moteur/destination-pont';
+import { arriverZone, avancerZone, jaugeZone, zoneMontree, zoneVide } from '../moteur/entree-zone';
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
@@ -28,14 +31,16 @@ export interface EtatMonde { lieu: string; x: number; z: number }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; regler: (r: ReglagesMonde) => void }
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; regler: (r: ReglagesMonde) => void;
+  /** L'hologramme de JARVIS (src/page/ecrans/holo-jarvis.ts) : la scène le tient à côté de l'élément `pres` (sinon du joueur) ; null : elle l'oublie. */
+  holo: (e: HTMLElement | null, pres?: string | null) => void }
 export interface OptionsMonde {
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
   devant?: (b: Batiment | null) => void;
   depart?: EtatMonde | null; // reprendre là où le joueur était
   surLieu?: (nom: string, id: string) => void; // le lieu a changé
-  reglages?: ReglagesMonde; // la caméra (haut, dos, libre) et la forme du monde (plat… planète) choisies par le joueur
+  reglages?: ReglagesMonde; // la caméra (haut, dos) et la forme du monde (plat… planète) choisies par le joueur
   caches?: string[]; // les éléments à ne pas montrer dès le départ (un fantôme battu ne réapparaît pas au retour dans le jeu)
 }
 
@@ -67,6 +72,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const ombre = soleil.shadow.camera;
   ombre.left = -24; ombre.right = 24; ombre.top = 24; ombre.bottom = -24; ombre.near = 1; ombre.far = 100;
   scene.add(soleil, soleil.target);
+  const cielVivant = creerCiel(scene); // soleil, lune, nuages, étoiles, mouettes (src/monde/ciel.ts)
 
   // ---------- Le ciel (Corentin, 10/12/2026) : le soleil suit la date et l'heure du téléphone (src/moteur/ciel.ts).
   // Dehors, la lumière, les ombres et les couleurs du ciel changent avec lui ; dans une salle, l'éclairage est fixe.
@@ -107,6 +113,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     soleil.color.copy(c.astre === 'lune' ? N.astre : J.astre.clone().lerp(D.astre, d));
     soleil.intensity = c.astre === 'lune' ? 2.2 * c.force : 2.2 * c.force * (1 - 0.25 * d);
     versAstre.set(c.vers.x, c.vers.y, c.vers.z);
+    cielVivant.regler(c, ciel);
     clarteMer = 0.35 + 0.65 * k; // l'écume et les bulles ne brillent pas dans la nuit
   }
 
@@ -680,6 +687,25 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     for (const k of [-1, 1]) bloc(0.4, PASSAGE, 0.4, C.tronc, b.x + (versX ? 0 : k * large / 2), SOL + PASSAGE / 2, b.z + (versZ ? 0 : k * large / 2));
     bloc(versX ? 0.5 : large + 0.6, 0.4, versZ ? 0.5 : large + 0.6, C.or, b.x, SOL + PASSAGE + 0.1, b.z, false);
     bloc(versX ? 12 : large - 0.6, 0.2, versZ ? 12 : large - 0.6, C.bois, b.x + versX * 6, SOL - 0.1, b.z + versZ * 6, false);
+    if (etiquettePont(b, LIEUX)) panneauPont(b.x - versX * 1.3 + (versX ? 0 : large / 2 + 1), b.z - versZ * 1.3 + (versZ ? 0 : large / 2 + 1), versX, versZ);
+  }
+
+  // Le panneau de bois à l'entrée d'un pont (Corentin, 10/12/2026) : un poteau et une planche taillée en flèche, qui
+  // pointe vers le pont (son nom, « Pont → Île du Sable », flotte au-dessus de l'entrée).
+  function panneauPont(x: number, z: number, versX: number, versZ: number) {
+    bloc(0.2, 2.3, 0.2, C.tronc, x, SOL + 1.15, z);
+    const fleche = new THREE.Shape();
+    [[-0.95, -0.3], [0.45, -0.3], [0.45, -0.52], [1.15, 0], [0.45, 0.52], [0.45, 0.3], [-0.95, 0.3]].forEach(([a, b], i) => (i ? fleche.lineTo(a, b) : fleche.moveTo(a, b)));
+    const planche = new THREE.ExtrudeGeometry(fleche, { depth: 0.12, bevelEnabled: false });
+    planche.translate(0, 0, -0.06);
+    // Tournée vers le pont, et un peu de biais pour qu'on voie sa face en arrivant.
+    const sens = Math.atan2(-versZ, versX);
+    poser(new THREE.Mesh(planche, mat(0xd9b27c, 0.8)), x, SOL + 2, z).rotation.y = sens + 0.5;
+    const lisere = new THREE.ExtrudeGeometry(fleche, { depth: 0.02, bevelEnabled: false });
+    lisere.scale(0.78, 0.6, 1); lisere.translate(0.02, 0, 0.065);
+    poser(new THREE.Mesh(lisere, mat(C.or, 0.6)), x, SOL + 2, z, false).rotation.y = sens + 0.5;
+    const dos = lisere.clone(); dos.translate(0, 0, -0.15);
+    poser(new THREE.Mesh(dos, mat(C.or, 0.6)), x, SOL + 2, z, false).rotation.y = sens + 0.5;
   }
 
   // ---------- Un pont : des planches au-dessus de la mer, deux rambardes, ses gardiens fantômes ----------
@@ -735,7 +761,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const S3 = R.camera.suivi3e;
   let reglages: ReglagesMonde = leger && !(window as unknown as { __robotCamera?: boolean }).__robotCamera ? { camera: 'haut', forme: 'plat' } : options.reglages ?? reglagesMondeDefaut();
   let lacet = LACET_NORD, tangage: number = S3.tangage;
-  const regard = { actif: false, id: -1, x: 0, y: 0 }; // le doigt qui tient la caméra (mode libre)
+  // Le deuxième doigt, qui tient la caméra. `retour` : il vient d'être lâché, la caméra revient dans le dos du joueur.
+  const regard = { actif: false, id: -1, x: 0, y: 0, retour: false };
 
   // ---------- Lieu actuel, noms flottants, bulle d'interaction, boîte de dialogue ----------
   let lieu: Lieu = LIEUX.ile;
@@ -759,6 +786,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let alertes = new Set<string>();
   const noms = new Map<string, string>(); // un nom qui change (le personnage du Défi du jour)
   let fete = 0; // le personnage saute de joie jusqu'à cet instant
+  let holoSuivi: { e: HTMLElement; pres: string | null } | null = null; // l'hologramme de JARVIS devant un endroit fermé
   const marquer = () => etiquettes.forEach((t) => t.e.classList.toggle('alerte', alertes.has(t.b.id)));
 
   // ---------- Un élément qui s'ouvre (coffre, boîte aux lettres) : il sursaute, son dessus se soulève, une lueur dorée
@@ -838,7 +866,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     etiquettes = visibles().filter((b) => !b.sortie && !(b.vers && b.plat)).map((b) => {
       const e = document.createElement('div');
       e.className = 'monde-etiquette';
-      e.textContent = noms.get(b.id) ?? b.nom;
+      e.textContent = noms.get(b.id) ?? etiquettePont(b, LIEUX) ?? b.nom;
       if (b.dialogue && !b.objet) e.classList.add('parle');
       e.hidden = true;
       conteneur.append(e);
@@ -861,9 +889,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     devant = null; bulle.hidden = true;
     marquer();
     perso = { ...nouveauPersonnage(), angle: Math.PI };
-    lacet = LACET_NORD; regard.actif = false;
+    lacet = LACET_NORD; tangage = S3.tangage; regard.actif = false; regard.retour = false;
     courberTout();
     placer((ou ?? lieu.depart).x, (ou ?? lieu.depart).z);
+    zoneE = arriverZone(perso, presents); // la porte par laquelle on arrive ne se réarme que si l'on s'en éloigne
     options.surLieu?.(lieu.nom, lieu.id);
   }
   const agir = () => {
@@ -878,6 +907,41 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
   };
   bulle.addEventListener('click', agir);
+
+  // ---------- La zone d'entrée devant une porte (Corentin, 10/12/2026 ; règles : src/moteur/entree-zone.ts) ----------
+  // Un rond au sol devant la porte, qui se remplit comme une jauge : plein, le joueur passe la porte (comme le bouton).
+  // Le robot de test garde le bouton seul (il se pose sur les portes pour le lire), sauf window.__robotZone.
+  const ZE = R.zoneEntree, QUARTIERS = 48;
+  const sansZone = leger && !(window as unknown as { __robotZone?: boolean }).__robotZone;
+  let zoneE = zoneVide();
+  const rondZone = new THREE.Group();
+  {
+    const plat = (g: THREE.BufferGeometry, couleur: number, opacite: number, y: number) => {
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: opacite, depthWrite: false, side: THREE.DoubleSide }));
+      m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = 2;
+      rondZone.add(m);
+      return m;
+    };
+    plat(new THREE.CircleGeometry(ZE.rayon, QUARTIERS), 0x0a1c3a, 0.28, 0);
+    plat(new THREE.RingGeometry(0, ZE.rayon - 0.14, QUARTIERS, 1, Math.PI / 2, -Math.PI * 2), C.vert, 0.75, 0.01).name = 'jauge';
+    plat(new THREE.RingGeometry(ZE.rayon - 0.1, ZE.rayon, QUARTIERS), C.or, 0.95, 0.02);
+  }
+  rondZone.visible = false;
+  scene.add(rondZone);
+  const jaugeRond = rondZone.getObjectByName('jauge') as THREE.Mesh;
+  function animerZone(dt: number, maintenant: number) {
+    const z = avancerZone(zoneE, perso, presents, Math.min(dt, 0.25), fige || sansZone);
+    zoneE = z.etat;
+    const montree = sansZone ? null : zoneMontree(zoneE, devant), b = montree ? presents.find((o) => o.id === montree) : null;
+    rondZone.visible = !!b;
+    if (b) {
+      rondZone.position.set(b.porte.x, SOL + marche(b.porte.x, b.porte.z) + 0.07, b.porte.z);
+      rondZone.scale.setScalar(1 + 0.03 * Math.sin(maintenant / 300));
+      jaugeRond.geometry.setDrawRange(0, Math.round(jaugeZone(zoneE) * QUARTIERS) * 6);
+    }
+    const porte = z.entrer ? presents.find((o) => o.id === z.entrer) : null;
+    if (porte) { devant = porte; agir(); }
+  }
 
   // ---------- Doigt ----------
   const doigt = { actif: false, x0: 0, y0: 0, x: 0, y: 0, id: -1 };
@@ -898,10 +962,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const tDebut = (e: TouchEvent) => {
     if (surBouton(e.target)) return;
     e.preventDefault();
-    // Mode libre, hors d'une salle : un doigt posé à droite tient la caméra ; les autres font marcher.
+    // Le premier doigt, où qu'il soit, fait marcher ; hors d'une salle, un deuxième doigt tient la caméra.
     for (const t of Array.from(e.changedTouches)) {
-      if (!fige && !regard.actif && doigtCamera(cameraDuLieu(reglages.camera, !!lieu.limite), t.clientX, largeur)) Object.assign(regard, { actif: true, id: t.identifier, x: t.clientX, y: t.clientY });
-      else if (!doigt.actif) commencer(t.identifier, t.clientX, t.clientY);
+      if (!doigt.actif) commencer(t.identifier, t.clientX, t.clientY);
+      else if (!fige && !regard.actif && doigtCamera(cameraDuLieu(reglages.camera, !!lieu.limite), doigt.actif)) Object.assign(regard, { actif: true, id: t.identifier, x: t.clientX, y: t.clientY, retour: false });
     }
   };
   const tBouge = (e: TouchEvent) => {
@@ -915,7 +979,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }
     }
   };
-  const tFin = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) { if (t.identifier === doigt.id) finir(); if (t.identifier === regard.id) regard.actif = false; } };
+  const tFin = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) { if (t.identifier === doigt.id) finir(); if (regard.actif && t.identifier === regard.id) { regard.actif = false; regard.retour = true; } } };
   const appui = (e: PointerEvent) => {
     if (e.pointerType === 'touch' && tactile) return;
     if (doigt.actif || surBouton(e.target)) return;
@@ -976,7 +1040,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const vue = cameraDuLieu(reglages.camera, !!lieu.limite);
     const geste = libre ? gesteSurCarte(doigt.x - doigt.x0, doigt.y - doigt.y0, vue === 'haut' ? LACET_NORD : lacet) : { dx: 0, dy: 0 };
     perso = avancerSurIle(perso, geste.dx, geste.dy, dt, durs, bordDe(lieu), obstacles);
-    lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif);
+    lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif, regard.retour);
+    tangage = tangageSuivant(tangage, dt, regard.retour && !regard.actif);
+    if (regard.retour && retourFini(lacet, perso.angle, tangage)) regard.retour = false;
     const solJoueur = marche(perso.x, perso.z);
     solVu = rapprocher(solVu, solJoueur, dt);
     corps.position.set(perso.x, SOL + solJoueur, perso.z);
@@ -1002,6 +1068,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     courbe.inv.value = rapprocher(courbe.inv.value, rayon ? 1 / rayon : 0, dt);
     if (maintenant - cielVu > 500) { cielVu = maintenant; reglerCiel(); }
     animerMer(maintenant / 1000, perso.x, perso.z);
+    cielVivant.animer(maintenant / 1000, camera, dehors && vue !== 'haut', versAstre, Math.hypot(camera.position.x - perso.x, camera.position.z - perso.z), courbe.inv.value);
     soleil.position.set(perso.x + versAstre.x * 45, versAstre.y * 45, perso.z + versAstre.z * 45);
     soleil.target.position.set(perso.x, 0, perso.z);
     camera.updateMatrixWorld();
@@ -1073,8 +1140,21 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       devant = proche;
       const fenetre = !!proche && ouvreFenetre(proche);
       bulle.hidden = !proche || fenetre;
-      if (proche && !fenetre) bulle.textContent = verbeDe(proche);
+      if (proche && !fenetre) bulle.textContent = verbePont(proche, LIEUX) ?? verbeDe(proche);
       options.devant?.(fenetre ? proche : null);
+    }
+    animerZone(dt, maintenant);
+    if (holoSuivi) { // JARVIS reste à côté de l'obstacle (s'il est à l'écran), sinon à côté du joueur
+      const b = holoSuivi.pres ? presents.find((o) => o.id === holoSuivi!.pres) : null;
+      let vu = false;
+      if (b) { ecran.set(b.x, SOL + haut(b.x, b.z) - chute(b.x, b.z), b.z).project(camera); vu = ecran.z < 1 && Math.abs(ecran.x) < 0.85 && ecran.y > -0.55 && ecran.y < 0.3; }
+      if (!vu) ecran.set(perso.x, SOL + solJoueur, perso.z).project(camera);
+      // Du côté où il y a de la place ; toujours entier à l'écran, sous les boutons du haut et au-dessus de la barre du bas.
+      const px = ((ecran.x + 1) / 2) * largeur, py = ((1 - ecran.y) / 2) * hauteur, gauche = px > largeur / 2, e = holoSuivi.e;
+      const l = e.offsetWidth || 300, h = e.offsetHeight || 150;
+      const x = Math.min(Math.max(gauche ? px - 44 - l + 54 : px + 44, 6), largeur - l - 6), y = Math.min(Math.max(py - h + 6, zoneBoutons.bas + 8), hauteur - h - 112);
+      e.classList.toggle('gauche', gauche);
+      e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
     animerOuverture(maintenant);
     rendu.render(scene, camera);
@@ -1100,6 +1180,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
     heure(date: Date | null) { heureForcee = date; reglerCiel(); },
     // La caméra et la forme du monde choisies par le joueur (réglage dans la Maison de Coco).
+    holo(e: HTMLElement | null, pres: string | null = null) {
+      if (holoSuivi && holoSuivi.e !== e) holoSuivi.e.remove();
+      holoSuivi = e ? { e, pres } : null;
+      if (e) { e.style.transform = 'translate(-999px, -999px)'; conteneur.append(e); }
+    },
     regler(r: ReglagesMonde) { reglages = r; if (r.camera === 'haut') lacet = LACET_NORD; regard.actif = false; },
     cacher(ids: string[]) {
       const avant = [...caches].sort().join(), apres = [...ids].sort().join();
@@ -1118,6 +1203,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     },
     arreter() {
       refermer();
+      cielVivant.liberer();
+      holoSuivi?.e.remove();
       cancelAnimationFrame(boucle);
       observateur.disconnect();
       zone.removeEventListener('touchstart', tDebut);

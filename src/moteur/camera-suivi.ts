@@ -1,15 +1,17 @@
 // La caméra « suivi du dos » du monde ouvert (Corentin, 10/12/2026). Règles sans affichage ; chiffres :
 // REGLES.monde.camera.suivi3e et REGLES.monde.globe.
-// Trois caméras : « haut » (la vue d'origine, de haut, toujours tournée vers le nord), « dos » (la caméra se place
-// derrière le joueur et tourne toute seule pour y rester), « libre » (pareil, et un doigt sur la droite de l'écran
-// la fait tourner). Dans une salle (intérieur d'une maison), la vue reste celle de haut.
+// Deux caméras : « haut » (la vue d'origine, de haut, toujours tournée vers le nord) et « dos » (la caméra se place
+// derrière le joueur et tourne toute seule pour y rester). Dans une salle (intérieur d'une maison), la vue reste
+// celle de haut. Corentin, 10/12/2026 (essai sur iPhone) : on ne tourne la caméra qu'avec un DEUXIÈME doigt posé sur
+// l'écran (le premier, où qu'il soit, fait marcher) ; quand on le lâche, elle revient dans le dos du joueur.
+// L'ancien réglage « libre » (un doigt à droite de l'écran) n'existe plus : une sauvegarde qui le porte se lit « dos ».
 // Quatre formes de monde : « plat », « leger », « globe », « planete » : seul le DESSIN est courbé autour du joueur
 // (rayon de la boule) ; les règles (chemins, collisions, cachettes, mini-carte) restent sur un monde plat.
 // Angles : comme pour le personnage, 0 = vers le sud (+z). La vue de haut regarde vers le nord : lacet = π.
 import { REGLES } from './config';
 import { ecartAngle } from './monde';
 
-export const CAMERAS = ['haut', 'dos', 'libre'] as const;
+export const CAMERAS = ['haut', 'dos'] as const;
 export type ModeCamera = typeof CAMERAS[number];
 export const FORMES = ['plat', 'leger', 'globe', 'planete'] as const;
 export type FormeMonde = typeof FORMES[number];
@@ -18,12 +20,12 @@ export interface ReglagesMonde { camera: ModeCamera; forme: FormeMonde }
 const S = REGLES.monde.camera.suivi3e, G = REGLES.monde.globe;
 export const LACET_NORD = Math.PI;
 
-/** Les réglages par défaut (choix de Corentin : suivi du dos avec le doigt, planète). */
+/** Les réglages par défaut (choix de Corentin : caméra dans le dos, planète). */
 export const reglagesMondeDefaut = (): ReglagesMonde => ({ camera: S.defaut, forme: G.defaut });
-/** Lecture d'une sauvegarde : une valeur inconnue reprend le réglage par défaut. */
+/** Lecture d'une sauvegarde : une valeur inconnue reprend le réglage par défaut ; l'ancien « libre » devient « dos ». */
 export function lireReglagesMonde(x: unknown): ReglagesMonde {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>, d = reglagesMondeDefaut();
-  return { camera: (CAMERAS as readonly unknown[]).includes(o.camera) ? (o.camera as ModeCamera) : d.camera, forme: (FORMES as readonly unknown[]).includes(o.forme) ? (o.forme as FormeMonde) : d.forme };
+  return { camera: o.camera === 'libre' ? 'dos' : (CAMERAS as readonly unknown[]).includes(o.camera) ? (o.camera as ModeCamera) : d.camera, forme: (FORMES as readonly unknown[]).includes(o.forme) ? (o.forme as FormeMonde) : d.forme };
 }
 
 /** La caméra vraiment utilisée ici : dans une salle, toujours la vue de haut. */
@@ -56,29 +58,54 @@ export function gesteSurCarte(dx: number, dy: number, lacet: number): { dx: numb
 /**
  * La caméra revient derrière le joueur qui marche (`angle` : là où il va). Elle tourne d'autant plus vite qu'il
  * part de côté, et pas du tout s'il vient droit vers elle (sinon elle ferait demi-tour sans fin).
- * `tenue` : un doigt la tient (mode libre) : elle ne bouge pas toute seule.
+ * `tenue` : le deuxième doigt la tient : elle ne bouge pas toute seule. `retour` : il vient de la lâcher : elle
+ * revient dans le dos du joueur, même s'il est à l'arrêt.
  */
-export function lacetSuivant(lacet: number, angle: number, enMarche: boolean, dt: number, mode: ModeCamera, tenue = false): number {
+export function lacetSuivant(lacet: number, angle: number, enMarche: boolean, dt: number, mode: ModeCamera, tenue = false, retour = false): number {
   if (mode === 'haut') return LACET_NORD;
-  if (!enMarche || tenue) return lacet;
-  const e = ecartAngle(lacet, angle), cote = Math.abs(Math.sin(e));
+  if (tenue) return lacet;
+  const e = ecartAngle(lacet, angle), t = Math.max(dt, 0);
+  if (!enMarche) return retour ? lacet + e * Math.min(1, t * S.retour) : lacet;
+  const cote = Math.abs(Math.sin(e));
   const poids = Math.abs(e) < Math.PI / 2 ? Math.max(cote, S.poidsDevant) : cote;
-  const pas = Math.min(1, Math.max(dt, 0) * (mode === 'dos' ? S.rotation : S.rotationLibre) * poids);
-  return lacet + e * pas;
+  return lacet + e * Math.min(1, t * S.rotation * poids);
 }
+/** Après le deuxième doigt : l'inclinaison de la caméra revient elle aussi à celle de départ. */
+export const tangageSuivant = (tangage: number, dt: number, retour: boolean): number => (retour ? tangage + (S.tangage - tangage) * Math.min(1, Math.max(dt, 0) * S.retour) : tangage);
+/** Le retour dans le dos est-il fini ? (la caméra est derrière le joueur, à son inclinaison de départ) */
+export const retourFini = (lacet: number, angle: number, tangage: number): boolean => Math.abs(ecartAngle(lacet, angle)) < 0.02 && Math.abs(tangage - S.tangage) < 0.01;
 
-/** Le doigt de droite fait tourner la caméra (mode libre) : `dx`, `dy` en pixels depuis la dernière image. */
+/** Le deuxième doigt fait tourner la caméra : `dx`, `dy` en pixels depuis la dernière image. */
 export function tournerCamera(lacet: number, tangage: number, dx: number, dy: number): { lacet: number; tangage: number } {
   return { lacet: lacet - dx * S.sensibilite, tangage: Math.min(S.tangageMax, Math.max(S.tangageMin, tangage + dy * S.sensibiliteTangage)) };
 }
-/** Ce doigt, posé à `x` sur un écran large de `largeur`, tient-il la caméra (et non la marche) ? */
-export const doigtCamera = (mode: ModeCamera, x: number, largeur: number): boolean => mode === 'libre' && x > largeur * (1 - S.zoneDoigt);
+/**
+ * Ce doigt qui se pose tient-il la caméra (et non la marche) ? Seulement s'il est le DEUXIÈME : un premier doigt
+ * (`doigtDeMarche`) est déjà posé, où que ce soit. Jamais en vue de haut.
+ */
+export const doigtCamera = (mode: ModeCamera, doigtDeMarche: boolean): boolean => mode !== 'haut' && doigtDeMarche;
 
-/** Où se place la caméra de suivi (derrière le joueur, un peu en hauteur) et le point qu'elle regarde (devant lui). */
+/**
+ * Où se place la caméra de suivi (derrière le joueur, un peu en hauteur) et le point qu'elle regarde. Elle vise de
+ * façon que les pieds du joueur soient à `piedsEcran` de la hauteur de l'écran (depuis le bas), quels que soient
+ * le zoom et l'inclinaison.
+ */
 export function placeCameraSuivi(p: { x: number; z: number }, lacet: number, tangage: number, zoom = 1): { x: number; y: number; z: number; vise: { x: number; y: number; z: number } } {
   const d = S.distance / zoom, sx = Math.sin(lacet), sz = Math.cos(lacet);
+  const recul = d * Math.cos(tangage), y = S.hauteur + d * Math.sin(tangage) * S.monte;
+  // L'angle sous lequel la caméra voit les pieds, puis l'axe du regard : un peu au-dessus, de quoi les cadrer.
+  const pente = Math.atan2(-y, recul) + Math.atan((1 - 2 * S.piedsEcran) * Math.tan((REGLES.monde.camera.champ * Math.PI) / 360));
+  const loin = 2 * d;
   return {
-    x: p.x - sx * d * Math.cos(tangage), y: S.hauteur + d * Math.sin(tangage) * S.monte, z: p.z - sz * d * Math.cos(tangage),
-    vise: { x: p.x + sx * S.devant / zoom, y: S.hauteur, z: p.z + sz * S.devant / zoom },
+    x: p.x - sx * recul, y, z: p.z - sz * recul,
+    vise: { x: p.x + sx * (loin * Math.cos(pente) - recul), y: y + loin * Math.sin(pente), z: p.z + sz * (loin * Math.cos(pente) - recul) },
   };
+}
+/**
+ * À quelle hauteur de l'écran (0 = en bas, 1 = en haut) tombe un point, pour une caméra placée en `cam` qui regarde
+ * `vise` avec un champ vertical de `champ` degrés. Sert à vérifier le cadrage du joueur.
+ */
+export function hauteurEcran(cam: { x: number; y: number; z: number }, vise: { x: number; y: number; z: number }, point: { x: number; y: number; z: number }, champ: number = REGLES.monde.camera.champ): number {
+  const axe = (a: { x: number; y: number; z: number }) => Math.atan2(a.y - cam.y, Math.hypot(a.x - cam.x, a.z - cam.z));
+  return 0.5 + Math.tan(axe(point) - axe(vise)) / (2 * Math.tan((champ * Math.PI) / 360));
 }
