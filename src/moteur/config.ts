@@ -1404,7 +1404,7 @@ export const REGLES = {
     textes: {
       salut: 'Salut, Coach ! Content de porter les couleurs du club. Dis-moi quand on s’y met.',
       equipe: 'dans ton équipe', effectif: 'dans ton Club',
-      entrainer: 'S’entraîner avec lui', carte: 'Voir sa carte', monEquipe: 'Mon équipe',
+      entrainer: 'S’entraîner avec lui', carte: 'Voir sa carte',
       malikFini: 'Malik est rincé pour aujourd’hui : l’entraînement reprend demain, Coach.',
     },
   },

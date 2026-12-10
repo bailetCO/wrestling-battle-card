@@ -1606,9 +1606,9 @@ function fenetreCollection(b: Batiment): boolean {
     const moi = lutteursDuClubVivant(c)[rang];
     if (!moi) { oterPetite(); return true; }
     const l = trouverLutteur(moi.carte), T = REGLES.clubVivant.textes;
-    // Trois choix, comme sur la maquette validée (l'exception à la règle des deux choix est notée dans les décisions).
+    // Deux choix et la croix, comme partout (Corentin, 10/12/2026) : « Mon équipe » reste au Tapis de l'équipe.
     ouvrirPetite({ nom: l.nom, texte: `${NOM_RARETE[niveauCarte(l, gradeDe(c, l.id))]} · ${moi.equipe ? T.equipe : T.effectif}. ${visite.phrase}`,
-      choix: [{ nom: T.entrainer, action: 'clubEntrainer', arg: l.id }, { nom: T.carte, action: 'clubFiche', arg: l.id }, { nom: T.monEquipe, action: 'equipe' }] });
+      choix: [{ nom: T.entrainer, action: 'clubEntrainer', arg: l.id }, { nom: T.carte, action: 'clubFiche', arg: l.id }] });
     return true;
   }
   if (estAvis(b.id)) {

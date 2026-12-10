@@ -1202,3 +1202,11 @@ Demandes de Corentin après l'essai sur iPhone (ses numéros 12, 13, 3, 11, 8). 
   touche) ; devant le rocher du bunker il remplace la petite fenêtre d'indice (le texte dit maintenant quoi faire : finir le mode
   histoire) ; sur la Carte de l'archipel il s'ajoute au petit mot déjà affiché. À confirmer par Corentin : le rocher du bunker
   perd un peu de son mystère (avant : « on dirait que ça sonne creux »), puisque JARVIS dit clairement comment l'ouvrir.
+
+## Réponses de Corentin aux choix des agents (QCM, 10/12/2026)
+- Lutteur légendaire du monde battu : **5 fragments** (pas la carte entière).
+- Objets de Combats : **4 par semaine** (au lieu de 3), pour un échange chez Ludo par semaine.
+- **Ludo puise aussi dans le coffre-fort** : le joueur n'a pas à reprendre ses objets.
+- Lutteurs du club dans le dojo : **2 choix + la croix** (« S'entraîner avec lui », « Voir sa carte ») ; « Mon équipe » reste au Tapis.
+- Qualité 3D : Corentin garde le **rendu de base** des modèles (ni contour, ni tête illustrée) ; génération lancée (fil n° 244).
+- Premier essai du chantier combat : l'action **double jambe**, mon personnage avec le modèle de **Cocoach**, sur le gardien du Vestiaire.
