@@ -1666,3 +1666,14 @@ Page https://claude.ai/artifact/HMrLpvi2fBsTzXoiWCBMXN, réponses lues dans `rep
   relève, dit une phrase, puis **son combat se lance**. Sur un personnage sans combat : il réagit de façon drôle et
   **fait semblant de vouloir lutter**.
 - **Joueur et Cocoach jumeaux** : on laisse en attendant l'aventurier.
+
+## Compteur « joueurs qui ont testé la bêta » (Corentin, 10/12/2026)
+
+- Demande : un petit compteur où l'on voit le chiffre grimper ; au toucher, une bulle « nombre de joueurs qui ont
+  testé ! » ; compter les visites de la démo, sans le compte de Corentin ni les comptes testeurs de Claude.
+- Contrainte : la démo (…/beta/) est coupée du serveur et ne connaît aucun compte.
+- Réponses au QCM : on compte **dans le vrai jeu, au clic sur la bannière « Bêta 2.0 »** (exception explicite à la
+  règle « rien ne touche le serveur ni main », pour ce compteur seulement : une règle serveur et une fusion sur main
+  seront nécessaires) ; on compte **les joueurs différents** ; le compteur s'affiche **dans le Hall de la démo**.
+- Principe retenu : le vrai jeu compte et transmet le chiffre à la démo dans le lien de la bannière ; la démo reste
+  coupée du serveur.
