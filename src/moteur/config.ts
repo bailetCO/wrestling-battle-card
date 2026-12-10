@@ -2418,7 +2418,10 @@ export const REGLES = {
     // Les trois niveaux, réglés par simulation pour qu'un joueur qui sait jouer gagne 80 % / 60 % / 45 % de ses combats
     // (`npm run niveaux`). Reréglés le 10/12/2026 : le joueur simulé fuit désormais au dernier tour d'une période quand
     // il mène (facile : hésitation 0,5 → 0,38 ; normal : 0,3 → 0,26 et s'entêter 0,38 → 0,37 ; fort : 0,33 → 0,28).
-    // L'entêtement du facile (0,75) n'a pas bougé. `echantillons` : nombre de fois où chaque tour est joué à blanc ; `lectureHabitudes` : poids
+    // L'entêtement du facile (0,75) n'a pas bougé.
+    // Reréglés une 2e fois le 10/12/2026, après le passage des cartes aux quatre familles d'actions (facile : hésitation
+    // 0,38 → 0,6 ; normal : 0,26 → 0,36 et s'entêter 0,37 → 0,42 ; fort inchangé). Le facile reste à 76,4 % pour une
+    // cible de 80 % : sans toucher à son entêtement (0,75), on ne peut pas faire mieux (proposé à Corentin : 0,82). `echantillons` : nombre de fois où chaque tour est joué à blanc ; `lectureHabitudes` : poids
     // des familles que le joueur répète ; `partEquilibre` : part de « l'adversaire joue bien » dans ses prévisions ;
     // `saitEtreVu` : il tient compte de la Vision de jeu du joueur ; `hesitation` : plus elle est grande, plus il
     // s'écarte du meilleur choix (jamais vers un choix nettement mauvais) ; `profondeur` 2 : il lit un tour plus loin.
@@ -2431,13 +2434,13 @@ export const REGLES = {
     // `vision` : avec la Vision de jeu, chance de ne pas regarder, puis de croire que la 1re action montrée est la vraie.
     niveaux: {
       facile: {
-        echantillons: 1, lectureHabitudes: 0, partEquilibre: 0, saitEtreVu: false, hesitation: 0.38,
+        echantillons: 1, lectureHabitudes: 0, partEquilibre: 0, saitEtreVu: false, hesitation: 0.6,
         erreurs: { attaquerFatigue: 0.7, oublierCombo: 0.7, laisserFilerAvance: 0.7, gaspillerSpeciale: 0.2, oublierSpeciale: 0.8, seRepeter: 0.75 },
         vision: { ignorer: 0.4, croireLaPremiere: 0.6 },
       },
       normal: {
-        echantillons: 2, lectureHabitudes: 0.25, partEquilibre: 0.3, saitEtreVu: false, hesitation: 0.26,
-        erreurs: { attaquerFatigue: 0.2, oublierCombo: 0.25, laisserFilerAvance: 0.2, gaspillerSpeciale: 0.1, oublierSpeciale: 0.3, seRepeter: 0.37 },
+        echantillons: 2, lectureHabitudes: 0.25, partEquilibre: 0.3, saitEtreVu: false, hesitation: 0.36,
+        erreurs: { attaquerFatigue: 0.2, oublierCombo: 0.25, laisserFilerAvance: 0.2, gaspillerSpeciale: 0.1, oublierSpeciale: 0.3, seRepeter: 0.42 },
         vision: { ignorer: 0.1, croireLaPremiere: 0.25 },
       },
       fort: {

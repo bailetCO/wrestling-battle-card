@@ -2122,3 +2122,45 @@ puce « Quatre familles ».
   - le style « Explosif, feintes et bras roulés » n'a plus le Bras roulé dans ses actions de base (il se débloque) :
     nom du style à garder ou à changer, au choix de Corentin ;
   - rien n'est publié : branche locale, à fusionner dans `monde-ouvert` après relecture.
+
+## Le lutteur dirigé par le jeu : deuxième reréglage, après les quatre familles d'actions (agent, 10/12/2026)
+
+Les cartes ont changé (34 lutteurs : une attaque, une défense, un contre, une feinte chacun ; endurances reréglées ;
+Malik attaque aux jambes dans le monde). Les niveaux du cerveau s'en sont trouvés décalés. Seuls des chiffres de
+`REGLES.cerveau.niveaux` ont bougé : aucune carte, aucun chiffre de lutteur, rien hors du monde.
+
+- **Avant / après** (joueur expérimenté, qui fuit quand cela ne lui coûte rien ; `npm run niveaux -- 2000`) :
+
+| Adversaire | Nouvelles cartes, avant reréglage | Après reréglage | Cible |
+|---|---|---|---|
+| Facile | 74,8 % | **76,4 %** | 80 % (non tenue) |
+| Normal | 55,6 % | **60,2 %** | 60 % |
+| Fort | 45,4 % | **45,4 %** (inchangé) | 45 % |
+| Expert | 19,3 % | **19,3 %** (inchangé) | aucune |
+
+- **Réglages changés** : hésitation du facile 0,38 → 0,6 ; hésitation du normal 0,26 → 0,36 ; entêtement du normal
+  37 % → 42 %. Fort et expert : rien. L'adversaire ne fuit toujours jamais.
+- **Le facile reste à 76,4 %, à 3,6 points de sa cible.** Sans toucher à son entêtement (75 %), on ne peut pas
+  l'atteindre : hésitation 0,9 → 76,4 % ; hésitation 5 (il jouerait presque au hasard) → 77,9 % ; ses autres erreurs
+  de débutant montées à 85 % → 75,7 % ; Vision de jeu encore plus mal lue → 74,2 %.
+- **Proposition, non appliquée** (le moins possible) : entêtement du facile 75 % → **82 %**, avec l'hésitation 0,6 :
+  79,2 %. Autre façon : 84 % en remettant l'hésitation à 0,38 : 79,6 %. (80 % avec l'hésitation 0,6 : 78,0 %, trop
+  juste ; 87 % : 82,0 %, trop.)
+- **Tableau complet** (ancien ordinateur → cerveau, 2 000 combats par case) :
+
+| Adversaire | Joueur au hasard | Joueur à habitudes | Joueur expérimenté |
+|---|---|---|---|
+| Facile | 57,3 % → 55,8 % | 49,2 % → 53,8 % | 77,3 % → **76,4 %** |
+| Normal | 49,3 % → 41,8 % | 44,4 % → 37,8 % | 69,6 % → **60,2 %** |
+| Fort | 31,4 % → 26,7 % | 27,8 % → 22,1 % | 55,5 % → **45,4 %** |
+| Expert | — → 15,6 % | — → 13,3 % | — → **19,3 %** |
+
+- **Toto et Levan** (expert, leur carte, 600 combats) : Toto 18,0 % avec son style (9,3 % sans) ; Levan 16,2 %
+  (8,7 % sans).
+- **À savoir, vu en remesurant chaque personnage** : avec les nouvelles cartes, le Rival est bien plus dur (grade 1
+  facile : 93 % → 73 % ; normal : 72 % → 47 % ; grade 2 fort : 39 % → 21 %), Bakary aussi (73 % → 49 %). Cela vient
+  de leurs cartes, pas du cerveau : non corrigé ici (consigne : ne pas toucher aux cartes).
+
+### Question pour Corentin
+- Le facile : ☐ on monte son entêtement à 82 % pour retrouver 80 % ; ☐ on le laisse à 75 % et on accepte 76 %.
+
