@@ -1961,6 +1961,7 @@ export const REACTIONS = {
   ] as DefReaction[],
 };
 
-// Bêta 2.0 du monde ouvert (Corentin, 10/12/2026) : bannière « Nouveau · Bêta 2.0 » sur l'accueil, pour tous les
-// joueurs, qui mène à la démo (…/beta/). Mettre à false pour la retirer.
-export const BETA_MONDE_OUVERT = { banniereAccueil: true };
+// Bêta 2.0 du monde ouvert (Corentin, 10/12/2026), pour tous les joueurs, vers la démo (…/beta/) :
+// - carteAccueil : au centre de l'accueil, l'illustration de la bêta remplace la carte (Mon lutteur / carte vedette) ;
+// - banniereAccueil : la bannière « Nouveau · Bêta 2.0 » (essayée puis retirée le même jour, Corentin : « pas fan »).
+export const BETA_MONDE_OUVERT = { carteAccueil: true, banniereAccueil: false };

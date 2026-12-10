@@ -30,7 +30,7 @@ import { DIVISIONS, majPeriode, programmerPublication, texteCadre } from '../cla
 import { ICONE_DIVISION, pastilleMonBadge } from './classement';
 // Écran d'accueil (pseudo) et menu principal.
 
-import { LUTTEURS, CHAMPIONS, CARTES_NOEL, CARTES_CLASSIQUE, CARTES_MARQUES, CARTES_BEACH, trouverLutteur, niveauCarte, REGLES as R_, type DefLutteur } from '../../moteur';
+import { LUTTEURS, CHAMPIONS, CARTES_NOEL, CARTES_CLASSIQUE, CARTES_MARQUES, CARTES_BEACH, trouverLutteur, niveauCarte, REGLES as R_, type DefLutteur, BETA_MONDE_OUVERT } from '../../moteur';
 import { carteHTML, faceCarte } from '../carte';
 import { etapeArene, PAR_NATION } from '../arene';
 import { recompenseDisponible } from '../quotidien';
@@ -55,6 +55,7 @@ import { tuileVisible } from '../menu';
 import { abandonSessionClassee, connecter, oublierSession, sessionLigne } from './amis';
 import { abandonEnQuittant, pertesClassement } from '../engagement';
 import { fenetreInstaller, fenetreNouveautes, jeuInstalle, montrerNouveautes } from './beta';
+import { adresseBeta } from '../canal';
 import { montrerCommunaute } from './communaute';
 import { publierMonPersonnage } from '../adversaires-ordi';
 import { majMaCarte } from '../cartes-joueurs';
@@ -426,7 +427,10 @@ export function heroLobby(): string {
       </div>
       <div class="lb-vedette">
         <div class="lb-halo" aria-hidden="true"></div>
-        ${perso ? `<a class="lb-carte" href="#personnage" aria-label="Mon lutteur : ${echap(perso.nom)}">${pivot(faceCarte(avecIllustration(perso), niveauDe(perso.id), { mini: true, puissance: puissanceDe(perso, niveauDe(perso.id)) }), perso.id)}${rappelPerso ? '<span class="lb-pastille">!</span>' : ''}</a>
+        ${BETA_MONDE_OUVERT.carteAccueil // Bêta 2.0 (Corentin, 10/12/2026) : l'illustration à la place de la carte, elle ouvre le monde ouvert
+          ? `<a class="lb-carte lb-carte-beta" href="${adresseBeta()}" aria-label="Nouveau : tester la bêta 2.0, le monde ouvert"><img src="${IMG}ui/fonds/avenir.webp" alt="" decoding="async"><span class="lb-beta-tag wbc-o">BÊTA 2.0</span></a>
+        <span class="lb-vedette-titre wbc-o">LE MONDE OUVERT</span>`
+          : perso ? `<a class="lb-carte" href="#personnage" aria-label="Mon lutteur : ${echap(perso.nom)}">${pivot(faceCarte(avecIllustration(perso), niveauDe(perso.id), { mini: true, puissance: puissanceDe(perso, niveauDe(perso.id)) }), perso.id)}${rappelPerso ? '<span class="lb-pastille">!</span>' : ''}</a>
         <span class="lb-vedette-titre wbc-o">MON LUTTEUR</span>`
         : vedette ? `<a class="lb-carte" href="#collection" aria-label="Ta carte vedette : ${echap(vedette.def.nom)}">${pivot(faceCarte(avecIllustration(vedette.def), vedette.niveau, { mini: true, puissance: puissanceDe(vedette.def, vedette.niveau) }), vedette.def.id)}</a>
         <span class="lb-vedette-titre wbc-o">TA CARTE VEDETTE</span>` : ''}
