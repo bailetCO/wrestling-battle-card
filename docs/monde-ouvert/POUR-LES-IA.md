@@ -58,6 +58,11 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
   Chaque objet rare a une **catégorie**, l'activité qui le donne (Exploration, Combats, Quêtes des personnages,
   Événements) : le Sac les range par catégorie et dit où en trouver ; Ludo donne un tuyau (`src/moteur/objets-rares.ts`).
 
+- **Mon lutteur** (10/12/2026) : dans le monde, la carte Personnage du joueur n'a pas de rareté mais un **niveau**
+  (1 à 30). Expérience : combats du monde qu'il lutte lui-même, quêtes, îles finies. 2 points par niveau à placer en
+  Force, Récupération ou Endurance, sans pouvoir tout monter. Hors du monde, rien ne change. Carte « Le galon », bloc
+  en tête du sac à dos, pastille irisée et hologramme pour un lutteur qui porte un skin (`src/moteur/mon-lutteur.ts`).
+
 ## 5. Le code : où regarder
 
 | Sujet | Fichiers |
@@ -69,6 +74,7 @@ section du jeu (boutique, collection, équipe, club, quêtes, pass…) s'ouvre *
 | L'écran du monde (fenêtres, gestes, sections) | `src/page/ecrans/monde.ts` |
 | Les présentoirs (contenu de chaque section) | `src/page/ecrans/presentoirs.ts` |
 | Écrans dessinés | `tapis-equipe.ts`, `fiche-monde.ts`, `club-monde.ts`, `quetes-monde.ts`, `pass-monde.ts` (dans `src/page/ecrans/`) |
+| Mon lutteur (niveau, points, carte « Le galon ») | `src/moteur/mon-lutteur.ts`, `src/page/mon-lutteur.ts`, `src/page/carte-galon.ts`, `src/page/ecrans/mon-lutteur.ts` |
 | Styles | `src/page/style.css` (préfixes `monde-`, `mp-` présentoir, `cm-` club, `qm-` quêtes, `pa-` pass, `fi-` fiche) |
 | Aperçu d'essai et robot | `outils/apercu-jeu/` (`construire.mjs`, `scenes.ts`, `essai.mjs`, `garde-reseau.ts`) |
 | Tests | `tests/*.test.ts` (`npm run test:monde` : ceux du monde ouvert ; `npm test` : tous) |

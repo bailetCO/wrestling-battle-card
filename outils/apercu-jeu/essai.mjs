@@ -745,7 +745,7 @@ if (process.env.MYSTERE) {
   verifier(ecart.oj > 80 && Math.abs(ecart.od - ecart.jd) < 12, 'Œuf : pas à l\'opposé de JARVIS autour de Darius');
   await photo('mystere-oeuf');
   await p.waitForFunction(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).mystere?.enCours?.range === true, null, { timeout: 25000 }).catch(() => note('Œuf : JARVIS ne le range pas'));
-  await pause(900);
+  await pause(1600); // l'œuf met 600 ms à disparaître : il faut plus, même avec les pauses raccourcies du robot rapide
   verifier(!(await p.$('.monde-oeuf:not([hidden])')), 'Œuf : encore visible après avoir été rangé');
   await photo('mystere-oeuf-range');
   // 5. À la reprise : JARVIS prévient, une fois.
@@ -1443,6 +1443,10 @@ if (process.env.SAC) {
       await ouvrirSachet(quoi, true);
       if (await p.$(`.monde-carte .mc-choix button[data-action="${action}"]`)) break;
       verifier(!(await p.$('.monde-carte .mc-choix button[data-action="equipeMettre"], .monde-carte .mc-choix button[data-action="clubMettre"]')), `${quoi} : mauvaise proposition`);
+      // Plusieurs cartes nouvelles d'un coup : la fenêtre « N nouvelles cartes » s'ouvre à la place. « Plus tard », puis
+      // un autre booster (sinon elle reste ouverte et cache toutes les propositions suivantes).
+      const plusTard = await p.$('.monde-carte .mc-choix button[data-action="cartesPlusTard"]');
+      if (plusTard) { await plusTard.tap(); await pause(500); }
     }
     const bouton = await p.$(`.monde-carte .mc-choix button[data-action="${action}"]`);
     verifier(bouton, `${quoi} : aucune proposition après 10 boosters`);

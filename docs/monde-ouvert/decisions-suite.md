@@ -1057,3 +1057,44 @@ catégories Exploration, Combats, Quêtes des personnages, Événements ; le Sac
   empruntent des icônes existantes (sablier, VS, coupe, carte, éclair, cadenas) en attendant leurs illustrations.
 - Fichiers : `src/moteur/objets-rares.ts` (règles), `src/page/objets-rares.ts` (don au joueur), `src/page/ecrans/sac-rares.ts`
   (le Sac), `tests/objets-rares.test.ts` (13 tests).
+
+## Mon lutteur : niveau, expérience, hologramme, sac à dos (Corentin, 10/12/2026)
+
+Réponses de Corentin au QCM : carte « Le galon » ; progression « Expérience + points » ; le niveau remplace la rareté
+dans le monde ouvert seulement ; skin en pastille irisée + hologramme sur la grande carte ; sac « la fiche en tête ».
+
+- **Les chiffres de la maquette ont été changés**, après simulation (`scripts/simuler-mon-lutteur.ts`, 160 combats
+  contre l'ordinateur au hasard + 60 contre l'ordinateur fort, par carte de départ, contre les 120 lutteurs).
+  Maquette (150 / 36 % / 46, plafonds 240 / 60 % / 66, +3 / +1 % / +1 par point) : 11 % de victoires au niveau 1,
+  75 à 80 % au niveau 30. Cause : la Force pèse très peu (150 → 240 ≈ +4 points de victoire), la Récupération
+  ≈ +1 point par 1 %, l'Endurance ≈ +3 points par point.
+- **Chiffres retenus** (`REGLES.monLutteur`) : départ Force 150, Récup. 45 %, Endurance 54 ; plafonds 230, 55 %, 57 ;
+  Force 1 point = +5, Récup. 3 points = +1 %, Endurance 10 points = +1 ; 2 points par niveau, 30 niveaux, 58 points
+  pour 76 à placer. Mesuré : niveau 1 = 41,0 % (commune faible 38,6 %, communes 45,8 %) ; niveau 30 = 55,3 % à 61,1 %
+  selon la répartition (Épique 56,1 %, Légendaire 61,9 %). Niveaux 5, 10, 15, 20, 25 en répartition équilibrée :
+  43,7 %, 45,8 %, 50,1 %, 49,8 %, 51,8 %.
+- **Île finie : de l'expérience (+200), pas de point.** Avec 1 point par île (62 points), la meilleure répartition
+  montait à 63,8 %, au-dessus d'une Légendaire. `pointsParIle` reste dans REGLES (0) pour le rouvrir.
+- **« Île finie » = son pont libéré** (Montagne, Compétition, Sociale, Sable). L'expérience des îles se déduit des
+  ponts ouverts : rien à stocker, rien compté deux fois, et un joueur qui a déjà ouvert des ponts les retrouve.
+- **L'expérience d'un combat ne va qu'au lutteur qui lutte** : si le joueur envoie une autre carte, Mon lutteur ne
+  gagne rien (sauf l'île finie). Un combat abandonné ne donne rien.
+- **Quêtes** : +50 pour une quête du jour finie (où qu'elle soit finie) et +50 pour une quête d'un personnage du monde.
+- **Dans le monde, ni fusion ni buff** sur Mon lutteur ; ses actions, son deck, ses objets et le bonus d'équipe restent.
+- **Points validés = définitifs** (choix le plus prudent ; `REGLES.monLutteur.reprise`, les règles savent déjà les
+  reprendre si Corentin préfère).
+- **Mon lutteur est proposé en premier** dans « Choisis ton lutteur », même s'il n'est ni le coach ni dans l'équipe.
+- **Porter un skin** = un style de série posé et affiché, ou un style de carte Champion. L'hologramme est aussi sur la
+  fiche d'une carte du monde.
+- **Pas fait, à décider** : l'écran de combat montre encore le cadre classique (« Commune », médaillon de puissance)
+  pour Mon lutteur ; ses chiffres, eux, sont bien ceux du niveau.
+- **Images dessinées en code en attendant** (liste de la maquette, à générer) : 1 cadre « Le galon » 1024 × 1536
+  transparent ; 2 écusson de niveau 256 × 256 (4 paliers) ; 3 barre d'expérience 480 × 48 (vide, pleine) ; 4 icônes
+  Force, Récupération, Endurance, Point 192 × 192 ; 5 badge Mon lutteur 256 × 256 ; 6 écran « Niveau gagné »
+  1024 × 1024 ; 7 pastille holographique 256 × 256 transparent ; 8 socle et faisceau d'hologramme 512 × 768 fond noir ;
+  9 texture irisée 512 × 512 répétable ; 10 fiche de chaque skin 1024 × 1536 ; 11 badge « Jouable en 3D » 192 × 192 ;
+  12 fond de scène 3D (peut-être rien) ; 13 bouton « + » et jeton de point 192 × 192 ; 14 modèle 3D Lutteur / Lutteuse
+  en tenue de combat (fiche 4 vues, × 2).
+- Fichiers : `src/moteur/mon-lutteur.ts`, `src/page/mon-lutteur.ts`, `src/page/carte-galon.ts`,
+  `src/page/ecrans/mon-lutteur.ts`, `tests/mon-lutteur.test.ts` (24 tests), scènes d'aperçu `mon-lutteur`,
+  `mon-lutteur-niveau`, `mon-lutteur-gardien`, `mon-lutteur-max`.
