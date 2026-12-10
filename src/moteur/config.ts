@@ -2436,6 +2436,31 @@ export const REGLES = {
   // src/moteur/styles.ts). Dans le MONDE OUVERT seulement : partout ailleurs, l'ancien ordinateur ci-dessus.
   // Un seul cerveau pour les trois niveaux : il joue chaque tour à blanc avec le vrai moteur, puis note la situation.
   // Aucun niveau n'a de bonus de chiffres ni ne voit l'action du joueur.
+  // Combat au chrono sur le tapis 3D (Corentin, 10/12/2026, QCM ; règles : src/moteur/combat-chrono.ts, décisions :
+  // docs/monde-ouvert/decisions-suite.md, « Combat 3D : les chiffres »). Le combat de cartes ne s'en sert pas.
+  combatChrono: {
+    periodeS: 45, // durée réelle d'une période, en secondes ; le chrono tourne tout le temps
+    chronoAfficheS: 180, // ce que le joueur voit : un chrono de 3 minutes qui défile en accéléré
+    // Recharge d'une touche : secondes par point de coût, selon la zone d'endurance du lutteur au moment où il joue.
+    rechargeParPoint: { verte: 0.5, orange: 0.75, rouge: 1 },
+    fenetreS: 1.5, // temps pour répondre à une technique qui part
+    fenetrePresS: 1, // … quand elle part de très près
+    portee: 1.5, // mètres : on ne lance une technique qu'à cette distance au plus
+    pres: 1, // mètres : en dessous, c'est « de très près »
+    cinematiqueS: 2.5, // durée d'une action jouée à l'écran (personne n'agit ; le chrono tourne)
+    // Les familles qu'on peut LANCER (l'autre répond avec ce qu'il veut). À confirmer par Corentin.
+    lanceurs: ['attaque', 'feinte'] as readonly string[],
+    tapis: { rayon: 4.5, ecartDepart: 2 }, // cercle de 9 m ; les lutteurs repartent du centre, à 2 m l'un de l'autre
+    vitesse: 2.5, // mètres par seconde, au plus
+    recul: 0.5, // mètres : une attaque qui marque fait reculer l'adversaire d'autant (il peut sortir du cercle)
+    sortieAPied: { points: 1 }, // un pied hors du cercle, seul ou poussé : points pour l'autre, retour au centre
+    // Récupération en continu : part de (récupération × endurance max) rendue par seconde, selon la distance.
+    // Départ : le rythme des cartes (10 % tous les 2 tours, soit 5 fois par période de 45 s). À régler par simulation.
+    recuperation: { parSeconde: 0.011, aPortee: 0.75, loin: 1.5 },
+    // Ce que voit celui qui doit répondre, selon le niveau de l'adversaire qui attaque.
+    vue: { facile: 'nom', normal: 'geste', fort: 'signal', expert: 'signal' } as const,
+  },
+
   cerveau: {
     // La Fuite stratégique : éteinte, il ne fuit jamais (comportement d'avant, gardé tant que Corentin n'a pas répondu).
     fuite: false,

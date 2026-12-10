@@ -155,4 +155,7 @@ export interface OptionsTour {
   // Premier combat d'un débutant (0.69.7, choix de Corentin) : ce joueur (l'ordinateur) rate toutes ses
   // actions, ses luttes et ses tombés ; sa première victoire est garantie au joueur.
   rateTout?: Joueur;
+  // Combat au chrono (tapis 3D, 10/12/2026) : ce joueur n'a pas répondu dans la fenêtre de réponse. Son action ne
+  // coûte rien et échoue : l'attaque adverse passe comme contre une action ratée.
+  sansReponse?: Joueur;
 }

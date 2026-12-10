@@ -2419,6 +2419,31 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   `src/moteur/combat.ts` (`occasionDos`, `prendreLeDos`, `ordiPrendLeDos`, `finParEcart`) ; l'option `monde` du combat est éteinte
   par défaut et posée par les lanceurs du monde (`src/page/ecrans/combat.ts`). Tests : `tests/prise-de-dos.test.ts`.
 
+### Combat au chrono sur le tapis 3D (monde ouvert, Corentin, 10/12/2026)
+
+Règles choisies par Corentin en QCM le 10/12/2026. **Codées sans affichage** (`src/moteur/combat-chrono.ts`, chiffres dans
+`REGLES.combatChrono`, tests `tests/combat-chrono.test.ts`) : le tapis, les touches et les animations ne sont pas encore
+faits. Le combat de cartes ne change pas.
+
+- **Le temps** : plus de tours. 3 périodes de 45 secondes réelles ; le joueur voit un chrono de 3 minutes qui défile
+  4 fois plus vite. Le chrono tourne tout le temps, aussi pendant la fenêtre de réponse et pendant l'action. Une
+  technique partie avant la fin du temps va au bout (à confirmer).
+- **Victoire** : comme en cartes. 2 périodes gagnées sur 3 ; 10 points d'écart arrêtent la période ; à égalité au
+  temps écoulé, le départage des cartes.
+- **Lancer** : les lutteurs se déplacent sur un tapis rond (9 m, à confirmer). On lance une technique seulement à
+  portée (1,5 m). On lance une attaque ou une feinte ; défenses et contres servent à répondre (à confirmer).
+- **Répondre** : l'autre a 1,5 s (1 s si la technique part de moins de 1 m). L'échange est alors jugé comme un tour de
+  cartes. Sans réponse à temps : l'attaque passe comme contre une action ratée, sans coût d'endurance pour lui.
+- **Ce que voit celui qui répond** : contre un adversaire facile, le nom de la technique ; normal, le début du geste ;
+  fort et expert, un simple signal.
+- **Recharge d'une touche** : son coût × 0,5 s en zone verte, 0,75 s en orange, 1 s en rouge (zone du lutteur au
+  moment où il joue). Les autres touches restent prêtes.
+- **Endurance** : elle revient en continu, plus vite hors de portée de l'adversaire (chiffres à régler par simulation).
+- **Sortie de zone** : un pied hors du cercle, en marchant ou poussé (une attaque qui marque fait reculer l'adversaire
+  de 0,5 m) : 1 point pour l'autre, retour des deux au centre. L'action « Sortie de zone » reste (son point, puis
+  retour au centre).
+- Pas encore fait : l'ordinateur sur le tapis, la simulation (l'équilibrage des cartes ne vaut pas ici), l'affichage.
+
 ### Le lutteur dirigé par le jeu : le cerveau et les styles (monde ouvert, Corentin, 10/12/2026)
 
 - **Où** : seulement dans les combats du monde ouvert (option `monde` du combat ; pas le combat en enchaînement). Tous les autres modes gardent l'ancien ordinateur, exactement (test sur 600 combats à graines fixes : même déroulé qu'avant).
