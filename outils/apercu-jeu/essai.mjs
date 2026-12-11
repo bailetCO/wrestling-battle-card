@@ -2341,6 +2341,7 @@ if (process.env.VOYAGE) {
 if (process.env.SKINS) {
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).skin ?? null);
   const joueur = () => p.evaluate(() => window.__monde.etatAction().modeles.joueur);
+  const MOI = 'mannequin-bleu'; // le modèle habituel du joueur (provisoire : mannequin à 15 pièces)
   const attendreJoueur = (nom) => p.waitForFunction((n) => window.__monde.etatAction().modeles.joueur === n, nom, { timeout: 15000 }).catch(async () => note(`Skins : le joueur devrait porter le modèle « ${nom} », il porte « ${await joueur()} »`));
   const ouvrirCasier = async () => {
     await p.waitForSelector('.monde-carte .mc-choix button[data-action="tenues"]', { timeout: 8000 }).catch(() => note('Skins : pas de bouton « Changer de tenue » devant le casier'));
@@ -2363,14 +2364,14 @@ if (process.env.SKINS) {
   verifier((await sauve()) === 'malik', 'Skins : le skin mis sur la fiche n\'est pas sauvegardé');
   await attendreJoueur('malik');
   // Le skin ne change que le corps : la tête reste celle du joueur (Corentin, 10/12/2026).
-  verifier((await p.evaluate(() => window.__monde.etatAction().modeles.tete)) === 'cocoach', 'Skins : avec le skin de Malik, la tête devrait rester celle du joueur');
+  verifier((await p.evaluate(() => window.__monde.etatAction().modeles.tete)) === MOI, 'Skins : avec le skin de Malik, la tête devrait rester celle du joueur');
   await controle('Skins, fiche de la carte'); await photo('skins-fiche');
   await p.tap('.fi-volet [data-skin-monde="aucun"]'); await pause(500);
   verifier((await sauve()) === null && (await puces()).join(' ') === 'malik:false', 'Skins : « Reprendre mon personnage » ne marche pas sur la fiche');
-  await attendreJoueur('cocoach');
+  await attendreJoueur(MOI);
   // Au casier « Mes tenues » du Vestiaire.
   await allerScene('skins');
-  await attendreJoueur('cocoach');
+  await attendreJoueur(MOI);
   await ouvrirCasier();
   verifier((await skins()).join(' ') === 'aucun:Porté tony:Mettre eric:Mettre', `Skins : rangée inattendue (${(await skins()).join(' ')})`);
   await controle('Skins, casier'); await photo('skins-casier');
@@ -2384,11 +2385,11 @@ if (process.env.SKINS) {
   // Retour dans le jeu : le skin est toujours là, sans repasser par le modèle habituel.
   await p.evaluate(() => { location.hash = '#monde'; }); await p.reload(); await attendreMonde(60000); await pause(1000);
   await attendreJoueur('tony');
-  verifier((await p.evaluate(() => window.__monde.etatAction().modeles.tete)) === 'cocoach', 'Skins : au retour, la tête devrait rester celle du joueur'); // le modèle habituel est lu pour sa tête
+  verifier((await p.evaluate(() => window.__monde.etatAction().modeles.tete)) === MOI, 'Skins : au retour, la tête devrait rester celle du joueur'); // le modèle habituel est lu pour sa tête
   await ouvrirCasier();
   await p.tap('.mc-tenues .mc-skins button[data-skin="aucun"]'); await pause(500);
   verifier((await sauve()) === null, 'Skins : « Mon personnage » n\'enlève pas le skin');
-  await attendreJoueur('cocoach');
+  await attendreJoueur(MOI);
   await photo('skins-retire');
   await bilan();
 }

@@ -332,3 +332,12 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - Corentin décrit lui-même les plans des scènes d'action (page « Plans des scènes d'action », `outils/plans-action/`). Son texte fait référence.
 - Double jambe : rendu dès maintenant avec les modèles à 6 pièces : mains du défenseur sur les épaules puis sur le dos, jambe arrière de l'attaquant qui passe devant, bras du défenseur qui tape le sol, mains de l'attaquant sur les hanches.
 - En attente des modèles à 15 pièces (aucun livré au 10/12) : coudes et genoux pliés, jambe à 90°, genou posé au sol, dos recourbé.
+
+## Mannequin provisoire à 15 pièces pour le joueur et Malik (Corentin, 11/12/2026)
+
+- En attendant les modèles articulés de la discussion locale, le joueur (`mannequin-bleu`) et Malik (`mannequin-rouge`) portent un
+  mannequin neutre au gabarit à 15 pièces, fabriqué par `outils/mannequin-15/construire.py`. Le modèle de Malik reste rangé
+  (`REGLES.monde.modeles.enReserve`). Retour des vrais skins : remettre `joueur: 'cocoach'` et `'club-malik': 'malik'`.
+- Nouvelles pièces des poses : `buste`, `avantBras…`, `tibia…`, `main…`, `pied…` ; sans effet sur un modèle à six pièces.
+- Double jambe : premier passage avec coudes, genoux et taille. Les corps ne se bloquent pas entre eux (aucune collision
+  simulée : chaque pose est réglée à la main) ; les traversées se corrigent pose par pose. Réglage fin à poursuivre.

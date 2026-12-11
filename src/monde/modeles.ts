@@ -81,11 +81,18 @@ export function grefferTete(corps: THREE.Object3D, donneur: THREE.Object3D): boo
 // Les modèles livrés n'ont pas de squelette : six pièces rigides, chacune attachée à son articulation (épaule,
 // hanche, cou). Nom générique d'une pièce (REGLES.monde.action.pieces) → nom de la pièce dans le fichier, et son
 // sens : une pièce qui pend (bras, jambe) part vers l'avant quand on la tourne à l'envers d'une pièce posée (tête).
-// Un modèle à 15 pièces ajoutera ici ses lignes (avant-bras, tibias…) : rien d'autre ne change.
-const PIECES: Record<string, { noeud: string; sens: number }> = {
+// Le gabarit à 15 pièces ajoute ses lignes : le buste (qui plie à la taille, seulement quand le modèle a un bassin
+// « Hips » : sur un modèle à six pièces, « Body » est le personnage entier), les avant-bras (positif : le coude plie,
+// la main monte vers l'avant), les tibias (positif : le genou plie, le pied part en arrière), les mains et les pieds.
+const PIECES: Record<string, { noeud: string; sens: number; avec?: string }> = {
   tete: { noeud: 'Head', sens: 1 },
   brasGauche: { noeud: 'LeftArm', sens: -1 }, brasDroit: { noeud: 'RightArm', sens: -1 },
   jambeGauche: { noeud: 'LeftLeg', sens: -1 }, jambeDroite: { noeud: 'RightLeg', sens: -1 },
+  buste: { noeud: 'Body', sens: 1, avec: 'Hips' },
+  avantBrasGauche: { noeud: 'LeftForeArm', sens: -1 }, avantBrasDroit: { noeud: 'RightForeArm', sens: -1 },
+  tibiaGauche: { noeud: 'LeftShin', sens: 1 }, tibiaDroit: { noeud: 'RightShin', sens: 1 },
+  mainGauche: { noeud: 'LeftHand', sens: -1 }, mainDroite: { noeud: 'RightHand', sens: -1 },
+  piedGauche: { noeud: 'LeftFoot', sens: -1 }, piedDroit: { noeud: 'RightFoot', sens: -1 },
 };
 export interface Pantin { pieces: Record<string, { o: THREE.Object3D; repos: number; sens: number }> }
 
@@ -93,7 +100,7 @@ export interface Pantin { pieces: Record<string, { o: THREE.Object3D; repos: num
 export function pantinDe(modele: THREE.Object3D): Pantin {
   const pieces: Pantin['pieces'] = {};
   for (const [nom, p] of Object.entries(PIECES)) {
-    const o = modele.getObjectByName(p.noeud);
+    const o = p.avec && !modele.getObjectByName(p.avec) ? undefined : modele.getObjectByName(p.noeud);
     if (o) pieces[nom] = { o, repos: o.rotation.x, sens: p.sens };
   }
   return { pieces };

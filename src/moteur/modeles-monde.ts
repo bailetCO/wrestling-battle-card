@@ -10,6 +10,12 @@ export const MODELE_JOUEUR = '@joueur';
 
 /** Les noms génériques des pièces d'un personnage → le nom du nœud dans le fichier (six pièces rigides). */
 export const PIECES_PERSONNAGE = ['Body', 'Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'] as const;
+/** Le gabarit à 15 pièces (annoncé le 10/12/2026) : chaque pièce et celle qui la porte. */
+export const PIECES_ARTICULEES: Record<string, string | null> = {
+  Hips: null, Body: 'Hips', Head: 'Body',
+  LeftArm: 'Body', LeftForeArm: 'LeftArm', LeftHand: 'LeftForeArm', RightArm: 'Body', RightForeArm: 'RightArm', RightHand: 'RightForeArm',
+  LeftLeg: 'Hips', LeftShin: 'LeftLeg', LeftFoot: 'LeftShin', RightLeg: 'Hips', RightShin: 'RightLeg', RightFoot: 'RightShin',
+};
 /** Les pièces d'un meuble qui s'ouvre (le casier n° 13). */
 export const PIECES_OBJET = ['Body', 'Door'] as const;
 
@@ -36,7 +42,7 @@ export const hauteurModele = (id: string): number => M.objets[id]?.hauteur ?? RE
 
 /** Tous les modèles dont le jeu a besoin (sans doublon) : un fichier chacun, ni plus ni moins. */
 export function modelesUtiles(): string[] {
-  return [...new Set([M.joueur, ...Object.values(M.personnages), ...Object.values(M.objets).map((o) => o.modele)])].sort();
+  return [...new Set([M.joueur, ...Object.values(M.personnages), ...Object.values(M.objets).map((o) => o.modele), ...M.enReserve])].sort();
 }
 
 /**
