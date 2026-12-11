@@ -17,7 +17,7 @@ import { passActif } from '../pass';
 import { STAND_YALOUZ, acheterObjetYalouz, objetsYalouz, prixObjetYalouz } from '../stand-yalouz';
 import { fenetreAchat, paiementsFermes, prixTexte } from './achat';
 import { modeNemea } from './boutique-objets';
-import { NIVEAUX, CARTES_BEACH, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, type DefLutteur, type NiveauCarte } from '../../moteur';
+import { NIVEAUX, CARTES_NY, CARTES_BEACH, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_NOEL, type DefLutteur, type NiveauCarte } from '../../moteur';
 import { libererPlace, recruter } from '../collection';
 import { palierDe, passDuMois, reclamer, recompenseGratuite, recompensePremium, texteRecompensePass } from '../pass';
 import { etatRecompense, visuelPass } from './pass-monde';
@@ -275,7 +275,7 @@ export const preparerChoixEquipe = (pour: PourEquipe) => { pourEquipe = pour; };
 const SERIES_ORDRE: IdSerie[] = ['base', 'classique', 'createurs', 'noel', 'personnage', 'marques', 'beach', 'grandchampion'];
 export const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'Mon lutteur', createurs: 'Créateurs', noel: 'Noël', classique: 'Classique', marques: 'Marques', beach: 'Beach', grandchampion: 'Grand Champion' };
 /** Toutes les cartes du jeu, toutes collections confondues, une fois chacune. */
-export const toutesLesCartes = (): DefLutteur[] => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES, ...CARTES_BEACH, ...CARTES_GRAND_CHAMPION].map((l) => [l.id, l])).values()];
+export const toutesLesCartes = (): DefLutteur[] => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES, ...CARTES_BEACH, ...CARTES_NY, ...CARTES_GRAND_CHAMPION].map((l) => [l.id, l])).values()];
 const miniDe = (l: DefLutteur) => `<span class="vignette">${vignette(l, niveauDe(l.id))}</span>`;
 function equipeChoix(): Presentoir {
   const pour = pourEquipe, eq = equipeDe(S.collection), coach = coachDe(S.collection);

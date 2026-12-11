@@ -31,7 +31,14 @@ export interface EtatTourChampions {
   montee?: EtatMontee;
   /** Les lutteurs de la tour croisés dans les maisons : la semaine (son lundi) du dernier combat contre chacun. */
   duels?: Record<string, string>;
+  /** Les arènes de quartier de New York (absent tant qu'aucun champion n'est battu). */
+  arenes?: EtatArenes;
 }
+/**
+ * Les arènes : `battus` : les champions battus, dans l'ordre des premières victoires ; `revanches` : ceux qui ont
+ * aussi perdu leur revanche ; `legendaires` : ceux qui ont remis leur carte Légendaire, à leur étage de la tour.
+ */
+export interface EtatArenes { battus: string[]; revanches: string[]; legendaires: string[] }
 /**
  * La grande montée : `etage` : où est le joueur ; `classe` : son combat de classement est gagné ; `v`, `d` : ses
  * victoires et ses défaites à l'étage 200 ; `maitre` : l'étage dont il est le maître (0 : aucun) ; `chambre` : il a
@@ -55,11 +62,15 @@ export function lireTour(x: unknown): EtatTourChampions {
   } : null;
   const connus = new Set<string>(H.liste.map((h) => h.id));
   const duels = o.duels && typeof o.duels === 'object' ? Object.fromEntries(Object.entries(o.duels as Record<string, unknown>).filter((x): x is [string, string] => connus.has(x[0]) && typeof x[1] === 'string' && JOUR.test(x[1]))) : null;
+  const ar = o.arenes as Record<string, unknown> | undefined, ids = new Set<string>(T.arenes.champions.map((c) => c.id));
+  const liste = (x: unknown): string[] => (Array.isArray(x) ? [...new Set(x.filter((i): i is string => typeof i === 'string' && ids.has(i)))] : []);
+  const battus = ar && typeof ar === 'object' ? liste(ar.battus) : [];
+  const arenes: EtatArenes | null = battus.length ? { battus, revanches: liste(ar!.revanches).filter((i) => battus.includes(i)), legendaires: liste(ar!.legendaires).filter((i) => battus.includes(i)) } : null;
   return {
     etage: entier(o.etage, 1, T.etages) ?? 1, sommet: o.sommet === true,
     tableau: rang !== null && graineT !== null ? { rang, graine: graineT } : null, titres: entier(o.titres, 0, 1e6) ?? 0,
     filet: etF !== null && graineF !== null ? { etage: etF, endurance: endu, graine: graineF } : null, record: entier(o.record, 0, T.etages) ?? 0,
-    ...(montee ? { montee } : {}), ...(duels && Object.keys(duels).length ? { duels } : {}),
+    ...(montee ? { montee } : {}), ...(duels && Object.keys(duels).length ? { duels } : {}), ...(arenes ? { arenes } : {}),
   };
 }
 
@@ -117,7 +128,7 @@ export function abandonnerTour(e: EtatTourChampions, mode: ModeTour): EtatTourCh
   return e;
 }
 
-export interface FinTour { etat: EtatTourChampions; pieces: number; texte: string; fini: boolean; objet?: string | null }
+export interface FinTour { etat: EtatTourChampions; pieces: number; texte: string; fini: boolean; objet?: string | null; carte?: string | null }
 const dire = (t: string, v: Record<string, string | number>) => Object.entries(v).reduce((s, [k, x]) => s.replace(`{${k}}`, String(x)), t);
 /**
  * La fin d'un combat de la tour. `reste` : la part d'Endurance qu'il reste au lutteur du joueur (de 0 à 1), utile
@@ -181,6 +192,8 @@ export function forceMontee(etage: number): { niveau: Niveau; grade: number; rar
 export function maitreEtage(etage: number): string {
   const l = LUTTEURS.filter((x) => x.rarete === M.maitres.rarete), usa = l.find((x) => x.nation === T.nationBoss);
   if (etage >= M.maitres.a && usa) return usa.id;
+  const champion = championEtage(etage);
+  if (champion) return carteChampion(champion.id, 'legendaire');
   const autres = l.filter((x) => x !== usa);
   return (autres.length ? autres : l)[(Math.max(M.maitres.de, etage) - M.maitres.de) % (autres.length || l.length)].id;
 }
@@ -233,7 +246,10 @@ export function finMontee(e: EtatTourChampions, gagne: boolean, ecart: number, j
       const pieces = avant.maitre >= M.maitres.a ? 0 : M.pieces.sommet; // la prime du champion : une seule fois
       return rendre({ ...m, etage: cible, maitre: cible }, pieces, pieces ? dire(X.champion, { pieces }) : dire(X.maitreBattu, { n: cible }), true, objet);
     }
-    return rendre({ ...m, etage: cible, maitre: cible, v: 0, d: 0 }, 0, dire(X.maitreBattu, { n: cible }), false, objet);
+    // Un champion de quartier, à son étage : il remet sa carte Légendaire, une seule fois.
+    const champion = championEtage(cible), ar = arenesDe(e), don = !!champion && !ar.legendaires.includes(champion.id);
+    const fin = rendre({ ...m, etage: cible, maitre: cible, v: 0, d: 0 }, 0, dire(X.maitreBattu, { n: cible }) + (don ? dire(A.textes.legendaire, { nom: champion!.nom }) : ''), false, objet);
+    return don ? { ...fin, etat: { ...fin.etat, arenes: { ...ar, legendaires: [...ar.legendaires, champion!.id] } }, carte: carteChampion(champion!.id, 'legendaire') } : fin;
   }
   // L'étage 200 : la gloire.
   if (m.etage >= M.gloire) {
@@ -311,3 +327,57 @@ export function carnetChambre(e: EtatTourChampions | undefined): string {
   return dire(X.carnet, { montee: resumeMontee(t), n: monteeDe(t).n, titres: dire(X.tableau, { n: t.titres }), record: t.record ? dire(X.recordOui, { n: t.record }) : X.recordNon });
 }
 
+
+// ---------- Les cinq arènes de quartier de New York (Corentin, 11/12/2026) ----------
+
+const A = T.arenes;
+export type ChampionArene = (typeof A.champions)[number];
+export const CHAMPIONS_ARENES: readonly ChampionArene[] = A.champions;
+/** Le champion d'une arène (par l'identifiant de l'arène ou par le sien). */
+export const championArene = (id: string | null | undefined): ChampionArene | null => A.champions.find((c) => c.arene === id || c.id === id) ?? null;
+/** Sa carte de la série « NY » : l'Épique (gagnée dans l'arène) ou la Légendaire (gagnée dans la tour). */
+export const carteChampion = (id: string, rarete: 'epique' | 'legendaire'): string => `ny-${id}-${rarete}`;
+/** L'étage de la grande montée où il attend, une fois sa revanche jouée : un champion par étage, sous le sommet. */
+export const etageChampion = (id: string): number => A.etage + Math.max(0, A.champions.findIndex((c) => c.id === id));
+/** Le champion de quartier qui garde cet étage de la grande montée (null : un autre maître). */
+export function championEtage(etage: number): ChampionArene | null { const i = etage - A.etage; return i >= 0 && i < A.champions.length ? A.champions[i] : null; }
+export const arenesDe = (e: EtatTourChampions | undefined): EtatArenes => e?.arenes ?? { battus: [], revanches: [], legendaires: [] };
+/** Les cinq champions sont-ils battus ? C'est ce qui ouvre le registre de la grande montée. */
+export const arenesFinies = (e: EtatTourChampions | undefined): boolean => arenesDe(e).battus.length >= A.champions.length;
+export const monteeOuverte = arenesFinies;
+/** La phrase du registre fermé (où en est le joueur). */
+export const texteMonteeFermee = (e: EtatTourChampions | undefined): string => dire(A.textes.monteeFermee, { n: arenesDe(e).battus.length, total: A.champions.length });
+/** Où en est le joueur avec ce champion : le premier combat (`defi`), sa seule revanche, ou rendez-vous dans la tour. */
+export function situationArene(e: EtatTourChampions | undefined, id: string): 'defi' | 'revanche' | 'tour' | null {
+  const c = championArene(id), a = arenesDe(e);
+  if (!c) return null;
+  return !a.battus.includes(c.id) ? 'defi' : !a.revanches.includes(c.id) ? 'revanche' : 'tour';
+}
+/** Le combat dans l'arène : sa carte Épique, à une force qui monte avec les champions déjà battus (null : il est parti dans la tour). */
+export function defiArene(e: EtatTourChampions | undefined, id: string): { champion: string; carte: string; niveau: Niveau; grade: number; rang: number } | null {
+  const c = championArene(id), ou = situationArene(e, id);
+  if (!c || !ou || ou === 'tour') return null;
+  const rang = Math.min(A.forces.length - 1, arenesDe(e).battus.length), f = A.forces[rang];
+  return { champion: c.id, carte: carteChampion(c.id, 'epique'), niveau: f.niveau as Niveau, grade: f.grade, rang };
+}
+/** Ce que dit le champion devant son arène. */
+export function texteArene(e: EtatTourChampions | undefined, id: string): string {
+  const c = championArene(id), ou = situationArene(e, id);
+  if (!c || !ou) return '';
+  return dire(A.textes[ou], { mot: c.mot, n: etageChampion(c.id) });
+}
+/**
+ * La fin d'un combat d'arène. Première victoire : des pièces et sa carte Épique ; la cinquième arène ajoute la prime
+ * et ouvre la grande montée. Revanche gagnée : des pièces, et il part dans la tour. Perdu : rien ne change.
+ */
+export function finArene(e: EtatTourChampions | undefined, id: string, gagne: boolean): { etat: EtatTourChampions; pieces: number; carte: string | null; toutes: boolean; texte: string } {
+  const etat = e ?? tourNeuve(), c = championArene(id), ou = situationArene(etat, id), a = arenesDe(etat), X = A.textes;
+  if (!c || !ou || ou === 'tour') return { etat, pieces: 0, carte: null, toutes: false, texte: '' };
+  if (!gagne) return { etat, pieces: 0, carte: null, toutes: false, texte: dire(X.perdu, { nom: c.nom }) };
+  if (ou === 'revanche') return { etat: { ...etat, arenes: { ...a, revanches: [...a.revanches, c.id] } }, pieces: A.pieces.revanche, carte: null, toutes: false, texte: dire(X.revancheGagnee, { nom: c.nom, n: etageChampion(c.id), pieces: A.pieces.revanche }) };
+  const battus = [...a.battus, c.id], toutes = battus.length >= A.champions.length, carte = carteChampion(c.id, 'epique');
+  return {
+    etat: { ...etat, arenes: { ...a, battus } }, pieces: A.pieces.arene + (toutes ? A.pieces.toutes : 0), carte, toutes,
+    texte: dire(X.gagne, { nom: c.nom, pieces: A.pieces.arene, carte: `${c.nom} (Épique)` }) + (toutes ? dire(X.toutes, { pieces: A.pieces.toutes }) : ''),
+  };
+}

@@ -3,7 +3,7 @@ import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
-import { CARTES_BEACH, EVENEMENT_BEACH, RARETES_BEACH, BONUS_GRAND_CHAMPION, CARTES_GRAND_CHAMPION, CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
+import { CARTES_NY, CARTES_BEACH, EVENEMENT_BEACH, RARETES_BEACH, BONUS_GRAND_CHAMPION, CARTES_GRAND_CHAMPION, CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
@@ -999,7 +999,7 @@ export function sectionFragments(): string {
 export function ecranFusion(message = '') {
   const E = R_.fusion.exemplairesParNiveau;
   S.partie = null;
-  const miens = [...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_BEACH].filter((l) => nbExemplaires(S.collection, l.id) > 0) // série Noël aussi (02/12/2026)
+  const miens = [...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_BEACH, ...CARTES_NY].filter((l) => nbExemplaires(S.collection, l.id) > 0) // série Noël aussi (02/12/2026)
     .sort((a, b) => {
       return Number(fusionPrete(S.collection, b.id)) - Number(fusionPrete(S.collection, a.id))
         || nbExemplaires(S.collection, b.id) - nbExemplaires(S.collection, a.id);

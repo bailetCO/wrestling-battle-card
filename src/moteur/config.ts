@@ -1594,6 +1594,44 @@ export const REGLES = {
     // Les lutteurs de la tour qu'on croise dans les maisons (Corentin, 10/12/2026) : un par maison. Chacun dit à quel
     // étage de la grande montée on le trouve et raconte une anecdote. Une fois par semaine, il accepte un combat :
     // des pièces, et parfois un objet. Ils ne se montrent que si la carte USA est ouverte.
+    // Les cinq arènes de quartier de New York (Corentin, 11/12/2026). Un champion par arène (`arene` : l'identifiant de
+    // REGLES.monde.newYork.quartiers[].arene). Ordre libre ; la force monte avec les victoires (`forces` : du 1er champion
+    // battu au 5e, comme les paliers de la tour). Première victoire : `pieces.arene` et sa carte Épique (série « NY ») ;
+    // les cinq : `pieces.toutes`, et la grande montée s'ouvre. Une seule revanche dans l'arène (`pieces.revanche`), puis
+    // le champion attend à son étage de la grande montée (`etage` : celui du premier, un par étage), où il est maître
+    // d'étage ; l'y battre donne sa carte Légendaire. `style` : son style de lutte (REGLES.cerveau.styles) ;
+    // `styleCarte` : la mention de sa carte ; `epique`, `legendaire` : le lutteur dont la carte reprend les chiffres.
+    arenes: {
+      forces: [
+        { niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'normal', grade: 2 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 },
+      ],
+      pieces: { arene: 100, toutes: 500, revanche: 80 },
+      etage: 245,
+      champions: [
+        { id: 'tyrell-banks', nom: 'Tyrell Banks', arene: 'arene-harlem', quartier: 'Harlem', style: 'attaquant', styleCarte: 'Attaquant, il frappe le premier', epique: 'usa-7', legendaire: 'usa',
+          mot: 'À Harlem, on attaque d’abord. On discute après.' },
+        { id: 'grace-whitman', nom: 'Grace Whitman', arene: 'arene-upper', quartier: 'l’Upper East Side', style: 'technicien', styleCarte: 'Technicienne, la prise parfaite', epique: 'japon-8', legendaire: 'japon-5',
+          mot: 'Une prise propre vaut mieux que dix prises fortes.' },
+        { id: 'jake-morrow', nom: 'Jake Morrow', arene: 'arene-midtown', quartier: 'Midtown', style: 'equilibre', styleCarte: 'Équilibré, solide partout', epique: 'kirghizistan-5', legendaire: 'kirghizistan-1',
+          mot: 'Je n’ai pas de point faible. Cherche, tu verras.' },
+        { id: 'lena-santoro', nom: 'Lena Santoro', arene: 'arene-village', quartier: 'Greenwich Village', style: 'ruse', styleCarte: 'Rusée, feintes et contre-pieds', epique: 'ouzbekistan-6', legendaire: 'ouzbekistan-3',
+          mot: 'Tu regardais ma main gauche ? Dommage.' },
+        { id: 'victor-stern', nom: 'Victor Stern', arene: 'arene-wall-street', quartier: 'Wall Street', style: 'finisseur', styleCarte: 'Finisseur, il termine les combats', epique: 'iran-10', legendaire: 'georgie-2',
+          mot: 'Je ne commence pas les combats. Je les termine.' },
+      ],
+      textes: {
+        defi: '« {mot} » Bats-moi ici, dans mon arène, et ma carte est à toi.',
+        revanche: 'Tu m’as battu une fois. Je t’offre une revanche, une seule, ici même.',
+        tour: 'Deux fois, ça suffit pour cette arène. Je t’attends à l’étage {n} de la Tour des Champions.',
+        defier: 'Le défier', equipe: 'Faire intervenir mon équipe',
+        gagne: '{nom} : « Bien lutté. » +{pieces} pièces. Tu gagnes sa carte : {carte} !',
+        toutes: ' Les cinq arènes sont à toi : +{pieces} pièces, et le registre de la grande montée t’est ouvert !',
+        revancheGagnee: '{nom} : « Encore toi... On se revoit à l’étage {n} de la tour. » +{pieces} pièces.',
+        perdu: '{nom} : « Reviens quand tu seras prêt. Mon arène ne bouge pas. »',
+        monteeFermee: 'Le registre est fermé : bats d’abord les champions des cinq arènes de New York ({n} sur {total}).',
+        legendaire: ' {nom} te remet sa carte Légendaire !',
+      },
+    },
     habitants: {
       pieces: 80, objet: { chance: 0.25, niveau: 1 },
       liste: [
@@ -2853,6 +2891,7 @@ export const REGLES = {
     stylesMonde: {
       personnages: {
         malik: 'attaquant', rival: 'technicien', toto: 'contreur', coureur: 'endurant',
+        'tyrell-banks': 'attaquant', 'grace-whitman': 'technicien', 'jake-morrow': 'equilibre', 'lena-santoro': 'ruse', 'victor-stern': 'finisseur',
         'fantome-tengiz': 'attaquant', 'fantome-pedro': 'ruse', 'fantome-afrique': 'finisseur', 'fantome-ouzbekistan': 'ruse',
         'fantome-kirghizistan': 'contreur', 'fantome-iran': 'endurant', 'fantome-georgie': 'finisseur', 'route-cocoach': 'technicien',
       } as Record<string, StyleLutte>,
@@ -3733,6 +3772,15 @@ export const CARTES_BEACH: DefLutteur[] = SERIE_BEACH.flatMap((e) => {
     return { ...m, ...propre(m.id), id: idBeach(e.nom, r), nom, origine, rarete: r, depart: false, rareteFixe: true, style: cl?.style ?? m.style };
   });
 });
+// Série « NY » (Corentin, 11/12/2026) : les cinq champions de quartier de New York, deux cartes chacun. L'Épique se
+// gagne dans son arène (première victoire), la Légendaire à son étage de la grande montée. Chiffres et actions : ceux
+// d'un vrai lutteur de cette rareté (REGLES.tour.arenes.champions : `epique`, `legendaire`). Pas de bonus de chiffres.
+export const RARETES_NY: NiveauCarte[] = ['epique', 'legendaire'];
+export const idNY = (champion: string, r: NiveauCarte) => `ny-${champion}-${r}`;
+export const CARTES_NY: DefLutteur[] = REGLES.tour.arenes.champions.flatMap((c) => RARETES_NY.map((r): DefLutteur => {
+  const m = LUTTEURS.find((x) => x.id === (r === 'epique' ? c.epique : c.legendaire))!;
+  return { ...m, ...propre(m.id), id: idNY(c.id, r), nom: c.nom, origine: `Champion de ${c.quartier}`, nation: 'usa', rarete: r, depart: false, rareteFixe: true, style: c.styleCarte };
+}));
 // Événement de janvier (jours de Paris). Début le 1er janvier 2027 ; PAS de date de fin fixe : l'administrateur
 // termine l'événement depuis le tableau de bord (Firestore reglages/beach, src/page/beach-en-ligne.ts). Avant le
 // début : seulement l'administrateur voit la série (aperçu). Les cartes gagnées restent ensuite.
@@ -3779,7 +3827,7 @@ export const EVENEMENT_BEACH = {
 
 export function trouverLutteur(id: string): DefLutteur {
   if (id === ID_RIVAL) return COCOACH_RIVAL;
-  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_GRAND_CHAMPION.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_BEACH.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
+  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NY.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_GRAND_CHAMPION.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_BEACH.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
   if (!lutteur) throw new Error(`Lutteur inconnu : ${id}`);
   return lutteur;
 }

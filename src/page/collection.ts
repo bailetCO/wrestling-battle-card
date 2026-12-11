@@ -23,7 +23,7 @@ import { autoVide, lireAuto, type EtatAuto } from './auto';
 import { lireSemaine, semaineVide, type EtatSemaine } from './semaine';
 import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
-import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
+import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, CARTES_NY, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, EMPLACEMENT_DE, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
   lireHall, type EtatHall, lireTour, type EtatTourChampions, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireMontre, type EtatMontre, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lireSkin, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
 } from '../moteur';
@@ -235,7 +235,7 @@ export function joindreObjets(boosters: Booster[], objets: ObjetGagne[], dollars
 // Les 20 cartes de départ : tirées au hasard parmi celles débloquées dès le départ
 // (4 communes et 1 rare par nation).
 // Carte connue du jeu : un des 120 lutteurs ou une des 12 cartes Champion du Monde.
-export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id) || CARTES_CLASSIQUE.some((l) => l.id === id) || CARTES_GRAND_CHAMPION.some((l) => l.id === id) || CARTES_MARQUES.some((l) => l.id === id) || CARTES_BEACH.some((l) => l.id === id);
+export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id) || CARTES_CLASSIQUE.some((l) => l.id === id) || CARTES_GRAND_CHAMPION.some((l) => l.id === id) || CARTES_MARQUES.some((l) => l.id === id) || CARTES_BEACH.some((l) => l.id === id) || CARTES_NY.some((l) => l.id === id);
 
 export const POOL_DEPART = () => LUTTEURS.filter((l) => l.depart).map((l) => l.id);
 export function cartesDeDepart(hasard: Hasard = Math.random, deja: string[] = []): string[] {
