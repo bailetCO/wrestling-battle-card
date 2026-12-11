@@ -42,6 +42,8 @@ import { arbreDe, balisesDePiste, decorDe, rocherDe, zoneDecor } from '../moteur
 import { NOMS_DECORS, chargerDecor, chargerPiece, piecesDecor } from './decors3d';
 import { estStation, stationsMetro } from '../moteur/metro';
 import { dessinerPiste, estDeLaPiste } from './piste';
+import { dessinerSol } from './sol3d';
+import { aDesDetails, detailsDuSol, zoneSol } from '../moteur/sol-monde';
 
 export interface EtatMonde { lieu: string; x: number; z: number; angle?: number; depuis?: string }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
@@ -426,7 +428,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     // Le décor planté (sommet, rochers, arbres) : la liste du moteur (decorDuLieu), qui sert aussi aux collisions.
     for (const o of decorDuLieu(lieu)) {
-      if (o.type === 'lac' || o.essence === 'feuillu') continue; // dessinés avec la ville, en série
+      if (o.type === 'lac' || o.essence === 'feuillu' || o.type === 'buisson') continue; // dessinés en série (la ville ; les buissons avec le sol)
       leve = marche(o.x, o.z);
       const modeleArbre = arbreDe(o.essence, o.haut, NOMS_DECORS);
       if (modeleArbre) { // un arbre qui a son modèle : noté, dessiné en série à la fin
@@ -467,7 +469,15 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       aplat(disque(7.5), C.pave, SOL);
       tapisLutte(0, 0, 5, SOL + 0.01);
     }
+    const fondu = REGLES.monde.relief.sol[lieu.id]?.fondu ?? 0;
+    if (fondu) { // la bande entre l'herbe et la terre, sous tous les chemins : un seul objet à dessiner
+      const bandes: THREE.BufferGeometry[] = [];
+      for (const c of lieu.chemins ?? []) for (let i = 1; i < c.length; i++) bandes.push(ruban(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1], 1.7 + 2 * fondu, 0x8fa06c, 0.03, true));
+      if (bandes.length) { const m = new THREE.Mesh(mergeGeometries(bandes), new THREE.MeshStandardMaterial({ color: 0x8fa06c, roughness: 0.9, side: THREE.DoubleSide })); m.receiveShadow = true; decor.add(m); }
+    }
     for (const c of lieu.chemins ?? []) for (let i = 1; i < c.length; i++) ruban(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1], 1.7); // chemins pavés qui suivent le relief
+    if (aDesDetails(lieu)) dessinerSol([...detailsDuSol(lieu), ...decorDuLieu(lieu).filter((o) => o.type === 'buisson').map((o, i) => ({ type: 'buisson' as const, variante: i % 3, x: o.x, z: o.z, angle: i * 1.3, echelle: o.taille }))],
+      { y: (x, z) => SOL + marche(x, z), ajouter: (o) => decor.add(o), mat, zone: (x, z) => zoneSol(lieu, x, z) }); // herbes, fleurs, coquillages, palmes, buissons
     // Les sentiers des sommets (règles : src/moteur/relief.ts) : un ruban de terre battue qui suit la pente, du pied
     // jusqu'au bord de la plate-forme (dallée par le point de vue).
     if (T) for (const s of sentiersDuTerrain(T)) {
@@ -734,21 +744,23 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
 
   // Un chemin pavé qui suit le relief, d'un point à un autre.
-  function ruban(x1: number, z1: number, x2: number, z2: number, large: number) {
+  function ruban(x1: number, z1: number, x2: number, z2: number, large: number, couleur: number = C.pave, leveRuban = 0.045, sansPoser = false): THREE.BufferGeometry {
     const long = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.ceil(long / 0.7));
     const nx = (-(z2 - z1) / (long || 1)) * large / 2, nz = ((x2 - x1) / (long || 1)) * large / 2, pos: number[] = [], idx: number[] = [];
     for (let i = 0; i <= n; i++) {
       const x = x1 + ((x2 - x1) * i) / n, z = z1 + ((z2 - z1) * i) / n;
-      pos.push(x - nx, SOL + 0.045 + haut(x - nx, z - nz), z - nz, x + nx, SOL + 0.045 + haut(x + nx, z + nz), z + nz);
+      pos.push(x - nx, SOL + leveRuban + haut(x - nx, z - nz), z - nz, x + nx, SOL + leveRuban + haut(x + nx, z + nz), z + nz);
       if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setIndex(idx);
     g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: C.pave, roughness: 0.8, side: THREE.DoubleSide }));
+    if (sansPoser) return g;
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.8, side: THREE.DoubleSide }));
     m.receiveShadow = true;
     decor.add(m);
+    return g;
   }
 
   // Le point de vue d'un sommet (provisoire, en formes simples) : la plate-forme dallée, une rose des vents dorée au

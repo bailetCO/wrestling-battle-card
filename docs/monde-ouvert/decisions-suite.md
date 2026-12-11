@@ -544,3 +544,17 @@ dans l'arène, Légendaire dans la tour.
 - L'île n'a pas eu besoin d'être agrandie. Les autres îles ne changent pas tant que celle-ci n'est pas validée.
 - Reste vrai : un arbre peut encore passer entre la caméra et le joueur (il apparaît alors en silhouette bleue, comme avant).
 - Photos : `docs/monde-ouvert/photos/ile-decor-fourni/` (avant : `ile-26-decors/`).
+
+## Île principale : les détails du sol (Corentin, 11/12/2026)
+
+- Demande : coquillages, palmes de palmier, meilleure fusion entre les chemins de terre et l'herbe, herbes et petits buissons.
+  « Seuls les buissons, on doit les contourner ; le reste, on marche dessus, avec un léger relief. »
+- Fait (formes simples provisoires, dessinées en séries) : 606 touffes d'herbe, 107 fleurs, 87 coquillages et étoiles de mer,
+  14 bois flottés, 127 groupes de galets, 24 palmes tombées, 8 noix de coco, 17 buissons (les seuls qu'on contourne).
+  Le long des chemins : 282 touffes d'herbe rase qui débordent, 63 plaques de terre, et une bande de couleur intermédiaire.
+- Règles : `src/moteur/sol-monde.ts` (détails) et buissons dans le décor planté ; chiffres `REGLES.monde.relief.sol` et
+  `fourni.ile.buissons` ; dessin `src/monde/sol3d.ts`. Tests : `tests/sol-monde.test.ts`.
+- Modèles 3D demandés à la discussion locale (lot « Détails du sol », 7 fichiers : coquillages, palme-tombee, herbes, fleurs,
+  buissons, galets, bordure-chemin). À brancher à la place des formes provisoires quand ils arrivent.
+- Mesure (aperçu, 6 vues, par rapport à avant le sol) : environ +20 % d'appels de dessin et +40 % de triangles. À vérifier sur iPhone.
+- Photos : `docs/monde-ouvert/photos/ile-sol/`.

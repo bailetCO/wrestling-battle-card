@@ -151,7 +151,7 @@ export function verbeDe(b: Batiment): string {
 export type Essence = 'cocotier' | 'palmier' | 'cactus' | 'tamarin' | 'feuillu'; // feuillu : l'arbre des parcs d'une ville
 // `balise` : le poteau planté au pied d'un sentier de sommet (Corentin, 10/12/2026) ; `nom` : le sommet qu'il indique.
 // `mer` : un rocher posé dans l'eau, au large de la plage (on ne l'atteint pas).
-export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise' | 'lac'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string; mer?: boolean }
+export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise' | 'lac' | 'buisson'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string; mer?: boolean }
 /** Vrai si le point (x, z) est dans la vue dégagée d'un élément du lieu : devant lui, côté porte ou côté caméra (le sud),
  *  sur `profondeur` mètres et sur sa largeur plus `marge`. Rien de haut ne s'y plante (Corentin, 11/12/2026). */
 export function dansVueDegagee(objets: readonly Batiment[], x: number, z: number, vue: { marge: number; profondeur: number }): boolean {
@@ -247,6 +247,25 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
       out.push({ type: 'arbre', essence: 'cocotier', x, z, r: D.rayonArbre, taille: 1.6, haut: 4.6 });
     }
     reste -= l;
+  }
+  // Les buissons (décor fourni) : les seuls détails du sol qu'on contourne. Un semis lâche, décalé de celui des arbres,
+  // qui laisse libres les mêmes endroits (maisons, portes, chemins, tour de l'île, vue dégagée, cachettes).
+  if (G) {
+    const B = G.buissons, libre = F.libreArbres;
+    let n = 0;
+    for (let gx = -R + B.pas / 2; gx <= R; gx += B.pas) for (let gz = -R + B.pas / 2; gz <= R; gz += B.pas) {
+      n++;
+      const x = gx + (((n * 31) % 13) / 6 - 1) * 1.4, z = gz + (((n * 47) % 11) / 5 - 1) * 1.4;
+      if (distanceRivage(t, x, z) < 3.2 || dansSommet(t, x, z, 2) || surSentier(t, x, z, F.libreChemin)) continue;
+      if (Math.hypot(x - lieu.depart.x, z - lieu.depart.z) < libre + 2) continue;
+      if (lieu.place && Math.hypot(x - lieu.place.x, z - lieu.place.z) < lieu.place.rayon + libre) continue;
+      if (lieu.objets.some((b) => (Math.abs(x - b.x) < b.l / 2 + libre && Math.abs(z - b.z) < b.p / 2 + libre) || Math.hypot(x - b.porte.x, z - b.porte.z) < libre + 1)) continue;
+      if (dansVueDegagee(lieu.objets, x, z, G.vue) || cachettes.some((c) => Math.hypot(x - c.x, z - c.z) < libre)) continue;
+      if (circuit.some((p) => Math.hypot(x - p.x, z - p.z) < libre)) continue;
+      if ((lieu.chemins ?? []).some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < F.libreChemin))) continue;
+      if (out.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + B.rayon + 2 * REGLES.monde.rayonPerso + 0.15)) continue; // on passe toujours entre deux
+      out.push({ type: 'buisson', x, z, r: B.rayon, taille: 1 + (n % 3) * 0.12, haut: 0.9 });
+    }
   }
   // Les rochers dans l'eau (décor fourni) : au large du sable, tout autour de l'île, loin des ponts et des quais.
   if (G) {

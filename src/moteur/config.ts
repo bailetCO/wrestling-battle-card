@@ -2619,7 +2619,19 @@ export const REGLES = {
       // `rochersMer` : des rochers dans l'eau, à `dehors` mètres après le bord de la terre (après le sable), un tous les
       // `pas` mètres (un sur `trou` manque), aucun à moins de `libre` mètres d'un élément (pont, quai, navette).
       fourni: { ile: { pas: 2.2, entre: 2.8, vue: { marge: 1.6, profondeur: 7 }, rocherTous: 6, rocherVue: 3, petit: 0.5,
-        rochersMer: { dehors: 5.2, pas: 3.6, trou: 4, libre: 9 } } } as Record<string, { pas: number; entre: number; vue: { marge: number; profondeur: number }; rocherTous: number; rocherVue: number; petit: number; rochersMer: { dehors: number; pas: number; trou: number; libre: number } }>,
+        rochersMer: { dehors: 5.2, pas: 3.6, trou: 4, libre: 9 },
+        // Les buissons (les seuls détails du sol qu'on contourne) : un essai tous les `pas` mètres, de rayon `rayon`.
+        buissons: { pas: 3.4, rayon: 0.5 } } } as Record<string, { pas: number; entre: number; vue: { marge: number; profondeur: number }; rocherTous: number; rocherVue: number; petit: number; rochersMer: { dehors: number; pas: number; trou: number; libre: number }; buissons: { pas: number; rayon: number } }>,
+      // Les détails du sol (Corentin, 11/12/2026 ; src/moteur/sol-monde.ts), île par île : on marche dessus, ils ne
+      // gênent jamais. `herbe` : une touffe tous les `pas` mètres sur l'herbe (une place sur `trou` reste nue), une sur
+      // `fleur` est une fleur ; rien à moins de `libre` d'un chemin. `bord` : le long des chemins, tous les `pas`
+      // mètres de chaque côté, à `ecart` du milieu : de l'herbe rase qui déborde, des galets, une plaque de terre (pour
+      // fondre le chemin dans l'herbe). `fondu` : la bande de couleur intermédiaire dessinée sous chaque chemin (m de
+      // plus de chaque côté). `plage` : coquillages, galets et bois flotté sur le sable, tous les `pas` mètres, entre
+      // `pres` et `loin` mètres après le bord de la terre. `palme` : une palme tombée au pied d'un palmier sur `tous`,
+      // à `ecart` mètres du tronc. `zone` : les détails sont dessinés par zones de tant de mètres.
+      sol: { ile: { herbe: { pas: 1.7, trou: 3, fleur: 7, libre: 1.25 }, bord: { pas: 1.5, ecart: 1.05 }, fondu: 0.45,
+        plage: { pas: 2.1, pres: 0.5, loin: 2.3 }, palme: { tous: 2, ecart: 1.5 }, zone: 60 } } as Record<string, { herbe: { pas: number; trou: number; fleur: number; libre: number }; bord: { pas: number; ecart: number }; fondu: number; plage: { pas: number; pres: number; loin: number }; palme: { tous: number; ecart: number }; zone: number }>,
       // La plage (Corentin, 10/12/2026) : on marche sur tout le sable et on met les pieds dans l'eau. `largeur` : le
       // sable après le bord de la terre (m) ; `eau` : jusqu'où on avance dans l'eau (m) ; `descente` : la hauteur du
       // sol au-dessus de la mer (le sable descend d'autant) ; `fond` : la profondeur au bout (jusqu'aux chevilles).

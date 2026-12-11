@@ -2735,3 +2735,11 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
 - Un bâtiment n'est jamais caché par le décor : devant lui, côté porte et côté caméra, aucun arbre sur 7 mètres (au plus un
   petit rocher bas). Le joueur passe toujours entre deux arbres, et les cachettes d'objets rares restent libres.
 - Réglages dans `REGLES.monde.relief.fourni`, île par île. Les autres îles suivront après validation de Corentin.
+
+### Les détails du sol (Île principale, Corentin, 11/12/2026)
+
+- Le sol porte des petits détails : touffes d'herbe et fleurs sur la zone verte, coquillages, étoiles de mer, galets et bois
+  flotté sur le sable, palmes tombées et noix de coco au pied des palmiers.
+- Le bord des chemins est adouci : l'herbe déborde, avec quelques galets et plaques de terre, sur une bande de couleur intermédiaire.
+- Le joueur marche sur tous ces détails. Seuls les buissons se contournent ; ils ne cachent aucun bâtiment et laissent toujours passer.
+- Réglages dans `REGLES.monde.relief.sol`, île par île (les autres îles après validation).

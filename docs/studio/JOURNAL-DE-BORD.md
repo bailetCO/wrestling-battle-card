@@ -392,3 +392,6 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Suite (même jour) : décor fourni de l'Île principale (68 → 125 éléments) et règle « vue dégagée » devant les bâtiments.
   Leçon : resserrer un semis casse deux garanties (passer entre deux troncs, cachettes rares libres) ; les tests du monde
   l'ont vu tout de suite. Les rochers dans l'eau n'ont pas de collision (on ne les atteint pas).
+- Suite (même jour) : détails du sol de l'Île principale. Erreur évitée de justesse : première version à +100 % d'appels de
+  dessin (une série par forme). Réparation : fondre toutes les formes d'un détail en une seule (couleurs dans les sommets),
+  formes à très peu de triangles, la bande des chemins en un seul objet. Leçon : mesurer appels et triangles avant de montrer.
