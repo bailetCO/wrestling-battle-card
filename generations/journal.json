@@ -608,5 +608,6 @@
   {"id": "serie-ny", "niveau": "jake-morrow", "fichier": "generations/serie-ny/jake-morrow.png", "date": "2026-12-10T21:27"},
   {"id": "serie-ny", "niveau": "lena-santoro", "fichier": "generations/serie-ny/lena-santoro.png", "date": "2026-12-10T21:32"},
   {"id": "serie-ny", "niveau": "tyrell-banks", "fichier": "generations/serie-ny/tyrell-banks.png", "date": "2026-12-10T21:09"},
-  {"id": "serie-ny", "niveau": "victor-stern", "fichier": "generations/serie-ny/victor-stern.png", "date": "2026-12-10T21:36"}
+  {"id": "serie-ny", "niveau": "victor-stern", "fichier": "generations/serie-ny/victor-stern.png", "date": "2026-12-10T21:36"},
+  {"id": "ny", "niveau": "badge", "fichier": "generations/ny/badge.png", "date": "2026-12-11T08:34"}
 ]
