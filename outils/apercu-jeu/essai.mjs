@@ -1808,7 +1808,7 @@ if (process.env.ACTION) {
   // (« avec mon coach » ou « mon équipe »). Rien n'est gagné ni compté. Plus bas : AVEC « Mon lutteur », le combat part.
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
   const attaquer = async (qui, nom) => { // touche le bouton, attend la fin de l'action et du relevé ; rend l'état à ce moment-là
-    // Après un arraché de tête, le joueur a reculé de deux pas : s'il n'est plus à portée, il revient devant le personnage.
+    // S'il n'est plus à portée (il a marché entre-temps), il revient devant le personnage.
     if ((await action()).cible !== qui) { const pt = await p.evaluate((id) => window.__porte?.(id) ?? null, qui); if (pt) { await va(pt); await pause(500); } }
     await p.waitForFunction((id) => window.__monde.etatAction().cible === id, qui, { timeout: 15000 }).catch(() => note(`Action : ${nom} n'est pas à portée (son modèle 3D est-il chargé ?)`));
     const bt = await bouton();
@@ -1848,9 +1848,13 @@ if (process.env.ACTION) {
     await p.evaluate(() => [...document.querySelectorAll('.monde-carte .mc-refuser, .monde-carte .monde-croix')].find((b) => !b.hidden && b.offsetParent !== null)?.click()); await pause(400);
     verifier(!(await p.$('.monde-carte .mc-choix button[data-action="malik"]')), 'Combat : la croix ne referme pas la fenêtre de Malik');
     const ici = await etat();
-    await glisser(195, 600, 300, 600); await p.waitForTimeout(400);
-    const la = await etat();
-    verifier(Math.hypot(la.x - ici.x, la.z - ici.z) > 0.05, 'Combat : après la fenêtre de Malik, le joueur ne peut pas repartir');
+    // Le glissé part au-dessus des boutons de gestes : depuis que l'arraché de tête ne fait plus reculer le joueur, il
+    // reste à portée de Malik et ces boutons sont affichés (à 600 de haut, le doigt tombait sur l'un d'eux).
+    await glisser(195, 420, 300, 420); await p.waitForTimeout(400);
+    let la = await etat();
+    // Contre un mur, il ne peut pas avancer de ce côté-là : on essaie aussi l'autre sens (il doit pouvoir repartir quelque part).
+    if (Math.hypot(la.x - ici.x, la.z - ici.z) <= 0.05) { await glisser(195, 420, 90, 420); await p.waitForTimeout(400); la = await etat(); }
+    verifier(Math.hypot(la.x - ici.x, la.z - ici.z) > 0.05, `Combat : après la fenêtre de Malik, le joueur ne peut pas repartir (${JSON.stringify(ici)} → ${JSON.stringify(la)} ; ${JSON.stringify(await action())})`);
   }
   // AVEC « Mon lutteur » (Corentin, 10/12/2026) : après son relevé et sa phrase, le combat part tout de suite, sans la
   // fenêtre de choix « mon lutteur / mon équipe ». Rien n'est gagné ni compté tant que le combat n'est pas fini.
