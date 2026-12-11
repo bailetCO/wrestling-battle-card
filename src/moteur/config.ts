@@ -1933,9 +1933,9 @@ export const REGLES = {
     // seulement (`ecussonsPartenaires` ; un test refuse tout autre modèle absent de `personnages`).
     // `sansModele` : modèles livrés mais non rangés dans le jeu : Micka n'a pas encore de personnage dans le monde.
     modeles: {
-      // Provisoire (Corentin, 11/12/2026) : le joueur porte le Cocoach « équilibré » à squelette (version provisoire de la
-      // discussion locale, à remplacer par sa version corrigée : même nom de fichier) ; Malik porte le mannequin neutre à
-      // 15 pièces (outils/mannequin-15/) en attendant son modèle. Retour de Malik : 'club-malik' 'malik', le retirer de `enReserve`.
+      // Personnages 3D Meshy à squelette (Corentin, 11/12/2026), passés par outils/squelette-meshy/ : le joueur porte le
+      // Cocoach corrigé (fichier « cocoach-equilibre », qui sert aussi de référence au traducteur), Malik et le Rival ont
+      // leur modèle. Le mannequin neutre à 15 pièces (outils/mannequin-15/) reste rangé pour les essais.
       joueur: 'cocoach-equilibre',
       personnages: {
         'vestiaire-gardien': 'eric', 'ecole-eric': 'eric',
@@ -1943,7 +1943,8 @@ export const REGLES = {
         facteur: 'resul', 'ecole-resul': 'resul',
         'ecole-david': 'coachdavilutte',
         'boutique-objets': 'jo', 'evenement-jo': 'jo',
-        quentin: 'quentin', 'club-malik': 'mannequin-rouge', 'sable-christophe': 'christophe',
+        quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
+        'rival-montagne': 'rival', 'rival-competition': 'rival', 'rival-sociale': 'rival', 'rival-sable': 'rival', 'rival-evenement': 'rival',
         'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
         'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
         // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
@@ -1959,10 +1960,10 @@ export const REGLES = {
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['eric'] as string[],
+      detailles: ['eric', 'cocoach-equilibre', 'malik', 'rival'] as string[], // le joueur, les coachs, Malik et les rivaux
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
       sansModele: ['micka'],
-      enReserve: ['malik', 'mannequin-bleu'], // fichiers gardés dans le jeu sans personnage du monde (skin de Malik et retour de son modèle ; mannequin d'essai)
+      enReserve: ['mannequin-bleu', 'mannequin-rouge'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai)
     },
     // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).
     // Près d'un personnage qui a un modèle 3D, un bouton lance l'action du joueur (aujourd'hui une seule : la double
@@ -2116,9 +2117,11 @@ export const REGLES = {
             {t: 0.4, ecart: 0.55, recul: 0, attaquant: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}, defenseur: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}},
             {t: 0.7, ecart: 0.984, recul: 0.184, attaquant: {haut: -0.04, penche: 0.55, pieces: {tete: -0.2, brasGauche: 1.3, brasDroit: 1.3, jambeGauche: 0.2, jambeDroite: 1.0}}, defenseur: {haut: 0.161, penche: 1.0, pieces: {tete: 0.2, brasGauche: 1.7, brasDroit: 1.7, jambeGauche: 1.25, jambeDroite: 0.85}}},
             {t: 0.95, ecart: 1.122, recul: 0.172, attaquant: {haut: -0.02, penche: 0.35, pieces: {tete: 0.2, brasGauche: 0.9, brasDroit: 0.9, jambeGauche: 0.1, jambeDroite: 0.6}}, defenseur: {haut: 0.526, penche: 1.75, pieces: {tete: 0.5, brasGauche: 2.1, brasDroit: 2.1, jambeGauche: 1.75, jambeDroite: 1.6}}},
-            {t: 1.2, ecart: 0.524, recul: -0.526, attaquant: {haut: 0, penche: 0.15, pieces: {tete: 0.3, brasGauche: 0.5, brasDroit: 0.5, jambeGauche: 0.15, jambeDroite: 0.15}}, defenseur: {haut: 0.894, penche: 3.3, pieces: {tete: 0.6, brasGauche: 2.6, brasDroit: 2.6, jambeGauche: 0.7, jambeDroite: 0.4}}},
-            {t: 1.5, ecart: 0.17, recul: -1.03, attaquant: {haut: 0, penche: 0.05, pieces: {tete: 0.2, brasGauche: 0.3, brasDroit: 1.2}}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
-            {t: 1.9, ecart: 0.17, recul: -1.03, attaquant: {haut: 0, penche: 0, pieces: {tete: -0.2, brasGauche: 0.4, brasDroit: 3.0}}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+            // L'attaquant s'efface d'un pas sur le côté au lieu de reculer (Corentin, 11/12/2026 : il reculait de plus de 2 m) :
+            // le défenseur roule le long de lui et finit sur le dos à ses pieds, l'attaquant tourné vers lui.
+            {t: 1.2, ecart: 0.3, recul: -0.526, attaquant: {haut: 0, penche: 0.15, cote: 0.26, tourne: -0.5, pieces: {tete: 0.3, brasGauche: 0.5, brasDroit: 0.5, jambeGauche: 0.15, jambeDroite: 0.15}}, defenseur: {haut: 0.894, penche: 3.3, pieces: {tete: 0.6, brasGauche: 2.6, brasDroit: 2.6, jambeGauche: 0.7, jambeDroite: 0.4}}},
+            {t: 1.5, ecart: -0.55, recul: -1.03, attaquant: {haut: 0, penche: 0.05, cote: 0.34, tourne: -1.2, pieces: {tete: 0.2, brasGauche: 0.3, brasDroit: 1.2}}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+            {t: 1.9, ecart: -0.55, recul: -1.03, attaquant: {haut: 0, penche: 0, cote: 0.34, tourne: -1.2, pieces: {tete: -0.2, brasGauche: 0.4, brasDroit: 3.0}}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
           ],
         },
         'hanche': {

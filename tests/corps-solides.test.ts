@@ -189,7 +189,7 @@ test('Corps solides : les trois gestes du bouton sont solides aussi (arraché de
       // Deux lutteurs debout qui se rentrent dedans reculent : l'attaquant ne décolle que couché sur l'autre.
       const allonge = (q: PosePantin) => Math.abs(Math.sin(q.penche)) > Math.sin(S.couche);
       if (!allonge(brute.attaquant) && !(allonge(brute.defenseur) && brute.defenseur.haut < S.auSol)) assert.ok(s.monte < 1e-9, `${id}, t = ${t.toFixed(2)} : l'attaquant debout décolle de ${s.monte.toFixed(2)}`);
-      assert.ok(Math.abs(s.recule) <= 0.5 && s.monte <= 0.2 && s.leve <= 0.3 && Math.abs(s.cote - (brute.attaquant.cote ?? 0)) <= 0.3, `${id}, t = ${t.toFixed(2)} : déplacé trop loin (${s.recule.toFixed(2)}, ${s.monte.toFixed(2)}, ${s.leve.toFixed(2)})`);
+      assert.ok(Math.abs(s.recule) <= 0.5 && s.monte <= 0.2 && s.leve <= 0.3 && Math.abs(s.cote) <= 0.3, `${id}, t = ${t.toFixed(2)} : déplacé trop loin (${s.recule.toFixed(2)}, ${s.monte.toFixed(2)}, ${s.leve.toFixed(2)})`);
     }
     assert.ok(sans > 0.08, `${id} : sans corps solides les corps se traversaient (${sans.toFixed(3)})`);
   }

@@ -658,3 +658,20 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   8. Les touches du bas : assez grandes pour le pouce ? Le bouton JARVIS gêne-t-il ?
   9. La fin : l'arbitre, l'écran de fin, les 25 pièces, le retour devant Malik.
   10. La taille du cercle et la place vide entre le tapis et les touches : à resserrer ?
+
+## Trois défauts notés, réglés (11/12/2026, discussion secondaire)
+- « Mon équipe » au Vestiaire et au club (robot) : ce n'était pas le jeu. Le robot cherchait la carte au patron classique
+  (`.cf-face`) alors que la fiche montre aussi des cartes au patron des séries (`.cs-face`). Contrôle corrigé.
+- Étiquette sous le bouton Montre : `ZoneBoutons.blocDroit` (bord gauche et bas du bouton, mesurés à l'écran).
+- Arraché de tête : fin réécrite (pas de côté, `cote` 0,34 et `tourne` −1,2) ; le joueur finit à 0,1 m de son départ au lieu de −2,2 m.
+
+## Lot des 24 personnages 3D : qui garde toute sa forme (Corentin, QCM du 11/12/2026)
+- « Importants » (jusqu'à 650 Ko) : le joueur (Cocoach), les coachs, Malik et les rivaux. Tous les autres : 300 Ko.
+
+## Lot des 24 personnages 3D : les trois premiers branchés (11/12/2026, discussion secondaire)
+- C'est cette discussion qui intègre les 24 personnages (Corentin, 11/12/2026) ; la discussion de pilotage ne touche à rien.
+- Cocoach corrigé (joueur, fichier `cocoach-equilibre.glb`, 595 Ko), Malik (`malik.glb`, 552 Ko, au club : fin du mannequin
+  rouge) et le Rival (`rival.glb`, 554 Ko, ses cinq apparitions `rival-…`). Tous trois « détaillés », sans simplification.
+- Les deux mannequins restent rangés (`enReserve`) pour les essais. L'île charge maintenant aussi le modèle du Rival.
+- Vu sur les photos : debout et double jambe corrects pour les trois. À surveiller : pieds légèrement pointés vers le bas
+  au repos ; Cocoach mesure 1,75 (les autres 1,70). Les 21 autres attendent l'accord de Corentin sur ces photos.

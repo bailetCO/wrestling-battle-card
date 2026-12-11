@@ -140,8 +140,8 @@ test('Suite : un seul choix de combat dans la fenêtre : lancé tout de suite ; 
 
 test('Semblant : chaque créateur qui a son modèle a ses phrases à lui (2 ou 3), courtes ; les autres ont les phrases communes', () => {
   const personnes = modelesUtiles().filter((m) => !(m in REGLES.monde.modeles.objets) && Object.values(REGLES.monde.modeles.personnages).includes(m));
-  // Ceux qui ne font semblant qu'une fois leur combat indisponible (Malik, Tengiz, Pedro) n'ont pas besoin de phrases à eux.
-  const toujoursCombat = new Set(['malik', 'mannequin-rouge', 'tengiz', 'pedro']); // mannequin-rouge : Malik, provisoirement
+  // Ceux qui ne font semblant qu'une fois leur combat indisponible (Malik, le Rival, Tengiz, Pedro) n'ont pas besoin de phrases à eux.
+  const toujoursCombat = new Set(['malik', 'rival', 'tengiz', 'pedro']);
   for (const m of personnes) if (!toujoursCombat.has(m)) assert.ok(F.phrases[m]?.length >= 2 && F.phrases[m].length <= 3, `phrases de ${m}`);
   for (const m of Object.keys(F.phrases)) assert.ok(personnes.includes(m), `${m} n’est le modèle de personne`);
   const toutes = [...Object.values(F.phrases).flat(), ...F.defaut, ...F.encoreToi, ...F.lasse, C.refusDefaut, ...Object.values(C.phrases).flat(), ...Object.values(C.genres).flatMap((g) => [...g.phrases, ...Object.values(g.refus)])];

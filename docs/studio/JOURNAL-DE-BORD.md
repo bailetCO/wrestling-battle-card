@@ -416,3 +416,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   !important }` pour tout l'écran. Leçon : toujours une photo du robot avant d'annoncer un écran.
 - Erreur : après une fusion, j'ai envoyé un commit avec des marques de conflit dans `decisions-suite.md` (corrigé au
   commit suivant). Leçon : chercher `<<<<<<<` dans tout le dépôt avant chaque commit de fusion.
+
+### 11/12/2026 — Deux fois le robot avait tort, pas le jeu (discussion secondaire du monde ouvert)
+- « Mon équipe » au Vestiaire : le robot cherchait l'ancien patron de carte. « Le joueur ne peut pas repartir » : son
+  doigt tombait sur un bouton de geste, affiché parce que l'arraché de tête ne fait plus reculer le joueur.
+- Façon de faire : devant un défaut du robot, regarder sa photo et ce qu'il y a sous son doigt avant de toucher au jeu ;
+  pour trouver quelle modification le déclenche, remettre l'ancienne version d'un fichier à la fois.
