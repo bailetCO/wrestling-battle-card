@@ -2453,7 +2453,7 @@ faits. Le combat de cartes ne change pas.
   - Il se déplace selon son style et son niveau : l'Attaquant et le Finisseur viennent au contact ; l'Équilibré se place
     juste à portée ; le Contreur et l'Endurant tiennent le centre et laissent venir (5 s, puis ils y vont) ; le Rusé et le
     Technicien entrent puis ressortent après chaque échange. Le facile va à 60 % de la vitesse, le normal à 80 %.
-  - À portée, il hésite avant de lancer : facile 2 à 3 s, normal 1 à 2 s, fort 0,5 à 1 s, expert presque tout de suite.
+  - À portée, il hésite avant de lancer : facile 2 à 3 s, normal 1 à 2 s, fort et expert 0,5 à 1 s (l'expert lançait presque tout de suite jusqu'au 11/12/2026 : celui qui lance le premier se découvre, cela le rendait plus facile à battre).
     Quand une technique arrive, son temps de réaction dépend de son niveau : facile 0,8 à 1,4 s (de très près, où la
     fenêtre ne dure que 1 s, il lui arrive donc de ne pas répondre à temps), normal 0,5 à 1 s, fort 0,3 à 0,6 s, expert
     0,2 à 0,4 s.
@@ -2466,7 +2466,7 @@ faits. Le combat de cartes ne change pas.
 - **La reprise** : après un échange et son action à l'écran, personne ne peut lancer pendant 1 s ; on se replace.
 - **Mesure** (`npm run tapis`, 11/12/2026, 1 000 combats par niveau, joueur simulé qui sait jouer, cartes au hasard) :
   75,5 % de victoires contre le facile (cible 80 %), 62,1 % contre le normal (60 %), 47,0 % contre le fort (45 %),
-  47,2 % contre l'expert. Un combat dure environ 1 minute, 8 à 9 échanges par période ; une période sur trois va au
+  38,9 % contre l'expert. Un combat dure environ 1 minute, 8 à 9 échanges par période ; une période sur trois va au
   bout de ses 45 s, les autres s'arrêtent à 10 points d'écart ou par un tombé, comme en combat de cartes.
 - Pas encore fait : l'affichage, le Second souffle et la Lutte sur le tapis, les salles en ligne à deux joueurs.
 

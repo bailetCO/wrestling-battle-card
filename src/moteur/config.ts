@@ -2473,7 +2473,7 @@ export const REGLES = {
     // reste celui du cerveau (cerveau.ts) ; ici : où il va et quand il lance.
     ordi: {
       // Une fois à portée, il attend entre `min` et `max` secondes avant de lancer, selon son niveau.
-      attente: { facile: [2, 3], normal: [1, 2], fort: [0.5, 1], expert: [0, 0.2] } as Record<string, readonly [number, number]>,
+      attente: { facile: [2, 3], normal: [1, 2], fort: [0.5, 1], expert: [0.5, 1] } as Record<string, readonly [number, number]>,
       vitesse: { facile: 0.6, normal: 0.8, fort: 1, expert: 1 } as Record<string, number>, // part de la vitesse maximale
       // Son temps de réaction quand une technique arrive, entre `min` et `max` secondes (Corentin, 11/12/2026). S'il
       // dépasse la fenêtre (1 s de très près), il ne répond pas à temps : cela arrive au facile.

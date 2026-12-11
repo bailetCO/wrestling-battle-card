@@ -365,3 +365,13 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   tapis ; ensuite : une salle à code comme le combat entre amis existant (`src/page/enligne.ts`), en temps réel cette fois
   (positions et touches envoyées en continu). Attention : le serveur suit la version des joueurs, donc l'essai en version
   de test ne marchera qu'après une publication du soir, ou sans nouvelle règle serveur.
+
+## Combat 3D, après l'étape 3 : réponses de Corentin (11/12/2026, QCM)
+- **Durée** : on garde ainsi (combats d'environ 1 minute, mêmes règles qu'en cartes). À juger sur un vrai téléphone.
+- **Facile** : on le laisse à 75 %, comme en cartes.
+- **Expert** : le rendre plus dur. **Fait** : il n'attaque plus « presque tout de suite » mais après 0,5 à 1 s, comme le fort
+  (celui qui lance le premier se découvre : l'autre répond en connaissant la situation). Joueur simulé : 47,2 % → **38,9 %**
+  (1 000 combats). Attendre plus longtemps (1 à 2 s) ne change plus rien (37,8 %). Annoncé à Corentin : « environ 30 % » ;
+  les chiffres seuls n'y mènent pas. Pour aller plus bas, il faudrait un expert qui choisit sa réponse en fonction de la
+  technique qu'il voit arriver : une nouvelle règle du cerveau, à lui proposer.
+- **Suite** : on attend tous les modèles articulés avant tout affichage. Les salles en ligne viendront après l'affichage.
