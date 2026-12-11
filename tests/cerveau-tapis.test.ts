@@ -164,6 +164,7 @@ describe('Ordinateur sur le tapis : souffler', () => {
   const rouge = (): EtatChrono => {
     const e = en(P(-0.6), P(0.6));
     e.combat.joueurs[1].endurance = 20;
+    e.combat.joueurs[1].souffleUtilise = true; // Second souffle déjà pris : il ne lui reste que le recul
     return e;
   };
   it('dans le rouge, normal, fort et expert reculent hors de portée sans lancer', () => {
@@ -321,5 +322,61 @@ describe('Ordinateur sur le tapis : un combat entier', () => {
     const a = jouer(7, COTES), b = jouer(7, COTES);
     assert.deepEqual(a.etat, b.etat);
     assert.equal(a.t, b.t);
+  });
+});
+
+describe('Ordinateur sur le tapis : Second souffle et Lutte (Corentin, 11/12/2026)', () => {
+  const fatigue = (d: number): EtatChrono => {
+    const e = en(P(-d / 2), P(d / 2));
+    e.combat.joueurs[1].endurance = 20;
+    return e;
+  };
+  const pret = { ...memoireTapis(), attente: 0 };
+
+  it('normal, fort et expert s\'écartent d\'abord, puis prennent leur Second souffle hors de portée', () => {
+    for (const niveau of ['normal', 'fort', 'expert'] as const) {
+      const pres = decide(fatigue(1.2), niveau, 'attaquant', pret);
+      assert.equal(pres.souffler, false, niveau);
+      assert.equal(pres.lancer, null);
+      assert.ok(pres.vitesse.x > 0, `${niveau} s'écarte`);
+      const loin = decide(fatigue(O.souffle.distance), niveau, 'attaquant', pret);
+      assert.equal(loin.souffler, true, niveau);
+      assert.deepEqual(loin.vitesse, { x: 0, z: 0 });
+    }
+  });
+
+  it('le facile ne s\'écarte pas pour le prendre', () => {
+    const d = decide(fatigue(1.2), 'facile', 'attaquant', pret);
+    assert.ok(d.souffler || d.lancer, 'il le prend sur place ou il lance, selon son cerveau');
+    assert.ok(!(d.vitesse.x > 0.01), 'il ne recule pas');
+  });
+
+  it('pendant qu\'il souffle, il ne fait rien', () => {
+    const e = fatigue(3);
+    e.souffle = [0, 1];
+    const d = decide(e, 'fort', 'attaquant', pret);
+    assert.deepEqual([d.vitesse, d.lancer, d.repondre, d.souffler], [{ x: 0, z: 0 }, null, null, false]);
+  });
+
+  it('l\'adversaire souffle : normal, fort et expert foncent et attaquent tout de suite ; le facile non', () => {
+    const loin = en(P(-1.5), P(1.5));
+    loin.souffle = [1.5, 0];
+    assert.ok(decide(loin, 'fort', 'contreur').vitesse.x < -1, 'même un contreur y va');
+    const pres = en(P(-0.5), P(0.5));
+    pres.souffle = [1.5, 0];
+    for (const niveau of O.souffle.punit as NiveauCerveau[]) {
+      const d = decide(pres, niveau, 'contreur');
+      assert.ok(d.lancer && d.lancer.action !== 'lutte' && d.lancer.action !== 'souffle' && ACTIONS[d.lancer.action].famille === 'attaque', niveau);
+    }
+    assert.ok(!O.souffle.punit.includes('facile'));
+    assert.equal(decide(pres, 'facile', 'contreur').lancer, null, 'le facile hésite comme d\'habitude');
+  });
+
+  it('plus rien de payable : il lance la Lutte', () => {
+    const e = en(P(-0.6), P(0.6));
+    e.combat.joueurs[1].endurance = 0;
+    e.combat.joueurs[1].souffleUtilise = true;
+    const d = decide(e, 'facile', 'attaquant', pret);
+    assert.deepEqual(d.lancer, { action: 'lutte' });
   });
 });

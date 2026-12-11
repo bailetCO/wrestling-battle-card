@@ -27,6 +27,8 @@ if (args[0] === '--case') {
     echangesParPeriode: moy((x) => x.echanges) / moy((x) => x.periodes), auTemps: moy((x) => x.auTemps) / moy((x) => x.periodes),
     tombes: moy((x) => +x.tombe), sortiesJ: moy((x) => x.sorties[0]), sortiesO: moy((x) => x.sorties[1]),
     passJ: moy((x) => x.passivites[0]), passO: moy((x) => x.passivites[1]), ratesJ: moy((x) => x.sansReponse[0]), ratesO: moy((x) => x.sansReponse[1]),
+    souJ: moy((x) => x.souffles[0]), souO: moy((x) => x.souffles[1]), puniJ: moy((x) => x.soufflesPunis[0]), puniO: moy((x) => x.soufflesPunis[1]),
+    lutJ: moy((x) => x.luttes[0]), lutO: moy((x) => x.luttes[1]),
   }));
   process.exit(0);
 }
@@ -49,3 +51,7 @@ console.log('\nPar combat : points gagnés grâce à une sortie de zone de l\'au
 console.log('| Niveau | Sorties (pour le joueur / pour l\'ordi) | Passivités (pour le joueur / pour l\'ordi) | Réponses manquées (joueur / ordi) |');
 console.log('|---|---|---|---|');
 for (const r of res) console.log(`| ${r.niveau} | ${f(r.sortiesJ, 2)} / ${f(r.sortiesO, 2)} | ${f(r.passJ, 2)} / ${f(r.passO, 2)} | ${f(r.ratesJ, 2)} / ${f(r.ratesO, 2)} |`);
+console.log('\nPar combat : Seconds souffles pris (dont attaqués pendant le souffle) et Luttes jouées\n');
+console.log('| Niveau | Second souffle du joueur (dont puni) | Second souffle de l\'ordi (dont puni) | Luttes (joueur / ordi) |');
+console.log('|---|---|---|---|');
+for (const r of res) console.log(`| ${r.niveau} | ${f(r.souJ, 2)} (${f(r.puniJ, 2)}) | ${f(r.souO, 2)} (${f(r.puniO, 2)}) | ${f(r.lutJ, 2)} / ${f(r.lutO, 2)} |`);

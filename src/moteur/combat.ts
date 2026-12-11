@@ -198,6 +198,17 @@ export function comboPossible(etat: EtatCombat, j: Joueur, id: IdAction): string
   return null;
 }
 
+// Second souffle pris hors d'un tour (combat au chrono : le lutteur a soufflé sans être dérangé).
+export function soufflerHorsTour(etat: EtatCombat, j: Joueur): EtatCombat {
+  const e = structuredClone(etat);
+  const l = e.joueurs[j];
+  if (l.souffleUtilise) return e;
+  l.endurance = Math.min(l.def.enduranceMax, l.endurance + REGLES.souffle.gain);
+  l.souffleUtilise = true;
+  e.journal.push(`${l.def.nom} reprend son souffle : +${REGLES.souffle.gain} d'endurance.`);
+  return e;
+}
+
 // Second souffle : une fois par combat, sous le seuil d'endurance.
 export function souffleDispo(etat: EtatCombat, j: Joueur): boolean {
   const l = etat.joueurs[j];

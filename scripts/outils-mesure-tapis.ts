@@ -7,13 +7,13 @@
 // deux), ou un simple signal (il ne sait rien). C'est une approximation : à confirmer au doigt, tapis affiché.
 
 import { ACTIONS, LUTTEURS, REGLES } from '../src/moteur/config';
-import { occasionDos, ordiPrendLeDos, zoneEndurance } from '../src/moteur/combat';
+import { occasionDos, ordiPrendLeDos, souffleDispo, zoneEndurance } from '../src/moteur/combat';
 import type { NiveauCerveau } from '../src/moteur/cerveau';
 import { choixFort } from '../src/moteur/ia';
 import { creerHasard, choisirParmi, type Hasard } from '../src/moteur/hasard';
 import {
   avancer, creerCombatChrono, distanceLutteurs, lancer, phaseChrono, prendreLeDosChrono, refusLancer, refusRepondre,
-  repondre, vueDeLAttaque, type EtatChrono, type Point,
+  refusSouffler, repondre, souffler, vueDeLAttaque, type EtatChrono, type Point,
 } from '../src/moteur/combat-chrono';
 import { deciderTapis, memoireTapis } from '../src/moteur/cerveau-tapis';
 import { styleDeLaCarte, type StyleLutte } from '../src/moteur/styles';
@@ -34,7 +34,8 @@ const estAttaque = (c: Choix) => c.action !== 'lutte' && c.action !== 'souffle' 
 
 function decisionJoueur(e: EtatChrono, m: MemoireJoueur, dt: number, h: Hasard, niveauAdverse: NiveauCerveau) {
   const rien = { x: 0, z: 0 };
-  const sortie = { vitesse: rien as Point, lancer: null as Choix | null, repondre: null as Choix | null };
+  const sortie = { vitesse: rien as Point, lancer: null as Choix | null, repondre: null as Choix | null, souffler: false };
+  if (e.souffle[0] > 0) return sortie;
   m.repos = Math.max(0, m.repos - dt);
   const phase = phaseChrono(e);
   if (phase === 'fenetre') {
@@ -44,11 +45,12 @@ function decisionJoueur(e: EtatChrono, m: MemoireJoueur, dt: number, h: Hasard, 
     m.reaction -= dt;
     if (m.reaction > 0) return sortie;
     const vue = vueDeLAttaque(niveauAdverse);
-    const sait = vue === 'nom' || (vue === 'geste' && h() < JOUEUR.reconnaitGeste);
+    const sait = e.echange!.choix.action !== 'lutte' && (vue === 'nom' || (vue === 'geste' && h() < JOUEUR.reconnaitGeste));
     const pret = (c: Candidat) => refusRepondre(e, 0, c) === null;
     const venue = e.echange!.choix as Candidat;
     let rep = sait ? meilleure(e.combat, 0, [{ action: venue.action, speciale: !!venue.speciale }], pret) : choixFort(e.combat, 0, h);
     if (!rep || refusRepondre(e, 0, rep) !== null) rep = meilleure(e.combat, 0, [{ action: 'attaque_base', speciale: false }], pret);
+    if (!rep && refusRepondre(e, 0, { action: 'lutte' }) === null) rep = { action: 'lutte' };
     sortie.repondre = rep;
     return sortie;
   }
@@ -56,12 +58,17 @@ function decisionJoueur(e: EtatChrono, m: MemoireJoueur, dt: number, h: Hasard, 
   if (phase === 'cinematique') return sortie;
 
   const l = e.combat.joueurs[0], adv = e.combat.joueurs[1], moi = e.pos[0], lui = e.pos[1], d = distanceLutteurs(e);
-  const menace = e.sansAttaque[0] >= C.passivite.secondes - JOUEUR.margePassivite;
+  // Il fonce aussi sur l'ordinateur qui prend son Second souffle, pour l'attaquer.
+  const menace = e.sansAttaque[0] >= C.passivite.secondes - JOUEUR.margePassivite || e.souffle[1] > 0;
+  const secondSouffle = !menace && phase === 'libre' && souffleDispo(e.combat, 0);
   if (!menace && m.souffle <= 0 && m.repos <= 0 && zoneEndurance(l.endurance, l.def.enduranceMax, l.def) === 'rouge') { m.souffle = JOUEUR.souffle; m.repos = JOUEUR.souffle + JOUEUR.repos; }
   const gereLaFin = !menace && l.score > adv.score && e.reste <= JOUEUR.finPeriode;
   let distance = JOUEUR.distance, lance = true;
   if (menace) m.souffle = 0;
-  if (m.souffle > 0 || gereLaFin) { m.souffle = Math.max(0, m.souffle - dt); distance = 2.5; lance = false; }
+  if (secondSouffle) {
+    distance = 2.5; lance = false;
+    if (d >= 2.3 && refusSouffler(e, 0) === null) { sortie.souffler = true; return sortie; }
+  } else if (m.souffle > 0 || gereLaFin) { m.souffle = Math.max(0, m.souffle - dt); distance = 2.5; lance = false; }
   const dir = { x: moi.x - lui.x, z: moi.z - lui.z }, n = norme(dir) || 1;
   const but = { x: lui.x + (dir.x / n) * distance, z: lui.z + (dir.z / n) * distance };
   const ecart = norme({ x: but.x - moi.x, z: but.z - moi.z });
@@ -80,6 +87,7 @@ function decisionJoueur(e: EtatChrono, m: MemoireJoueur, dt: number, h: Hasard, 
   const pret = (c: Candidat) => refusLancer(e, 0, c) === null && (!menace || estAttaque(c));
   let choix: Choix | null = choixFort(e.combat, 0, h);
   if (!pret(choix as Candidat)) choix = meilleure(e.combat, 0, [{ action: 'defense', speciale: false }, { action: 'attaque_base', speciale: false }, { action: 'contre', speciale: false }], pret);
+  if (!choix && refusLancer(e, 0, { action: 'lutte' }) === null) choix = { action: 'lutte' };
   if (choix) m.attente = null;
   sortie.lancer = choix;
   return sortie;
@@ -88,6 +96,7 @@ function decisionJoueur(e: EtatChrono, m: MemoireJoueur, dt: number, h: Hasard, 
 export interface ResultatTapis {
   gagne: boolean; duree: number; echanges: number; periodes: number; auTemps: number; aLEcart: number; tombe: boolean;
   sorties: [number, number]; passivites: [number, number]; sansReponse: [number, number];
+  souffles: [number, number]; soufflesPunis: [number, number]; luttes: [number, number]; // pris par ce lutteur
 }
 
 // Un combat entier : le joueur simulé (0) contre l'ordinateur (1). `pas` : secondes par image.
@@ -103,8 +112,12 @@ export function combatTapis(graine: number, niveau: NiveauCerveau, cartes?: [Def
     const avant = e.combat.tourGlobal;
     if (dj.repondre && refusRepondre(e, 0, dj.repondre) === null) e = repondre(e, 0, dj.repondre, h);
     else if (dord.repondre && refusRepondre(e, 1, dord.repondre) === null) e = repondre(e, 1, dord.repondre, h);
-    else if (dj.lancer && refusLancer(e, 0, dj.lancer) === null) e = lancer(e, 0, dj.lancer);
-    else if (dord.lancer && refusLancer(e, 1, dord.lancer) === null) e = lancer(e, 1, dord.lancer);
+    else {
+      if (dj.souffler && refusSouffler(e, 0) === null) e = souffler(e, 0);
+      if (dord.souffler && refusSouffler(e, 1) === null) e = souffler(e, 1);
+      if (dj.lancer && refusLancer(e, 0, dj.lancer) === null) e = lancer(e, 0, dj.lancer);
+      else if (dord.lancer && refusLancer(e, 1, dord.lancer) === null) e = lancer(e, 1, dord.lancer);
+    }
     e = avancer(e, pas, [dj.vitesse, dord.vitesse], h);
     if (e.combat.tourGlobal !== avant) {
       const dos = occasionDos(e.combat);
@@ -127,5 +140,8 @@ export function combatTapis(graine: number, niveau: NiveauCerveau, cartes?: [Def
     sorties: [compte(/marque .*\(sortie de zone\)/, 0), compte(/marque .*\(sortie de zone\)/, 1)],
     passivites: [compte(/marque .*\(passivité adverse\)/, 0), compte(/marque .*\(passivité adverse\)/, 1)],
     sansReponse: [compte(/ne répond pas à temps/, 0), compte(/ne répond pas à temps/, 1)],
+    souffles: [compte(/reprend son souffle/, 0), compte(/reprend son souffle/, 1)],
+    soufflesPunis: [0, 1].map((j) => J.filter((l) => l.includes(`(${noms[j]} souffle pendant l'attaque)`)).length) as [number, number],
+    luttes: [0, 1].map((j) => J.filter((l) => /^Période/.test(l) && l.includes(`${noms[j]} (Lutte)`)).length) as [number, number],
   };
 }

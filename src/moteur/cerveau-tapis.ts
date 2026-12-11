@@ -2,14 +2,15 @@
 //
 // QUELLE action jouer : c'est toujours le cerveau des combats du monde (cerveau.ts, niveaux et styles). Ici, on décide
 // seulement OÙ il va (selon son style et son niveau), QUAND il lance (il hésite plus ou moins selon son niveau), quand
-// il recule pour souffler (zone rouge, pas le niveau facile) et ce qu'il fait du bord du cercle (selon son niveau).
+// il recule pour souffler (zone rouge, pas le niveau facile), quand il prend son Second souffle, et ce qu'il fait du
+// bord du cercle (selon son niveau). La Lutte : son secours quand il ne peut plus rien payer, comme en cartes.
 // Tous les chiffres : REGLES.combatChrono.ordi.
 
 import { ACTIONS, REGLES } from './config';
 import { choixCerveau, choixPossibles, coutChoix, type NiveauCerveau } from './cerveau';
-import { zoneEndurance } from './combat';
+import { souffleDispo, zoneEndurance } from './combat';
 import {
-  avancer, distanceLutteurs, lancer, phaseChrono, refusLancer, refusRepondre, repondre,
+  avancer, distanceLutteurs, lancer, phaseChrono, refusLancer, refusRepondre, refusSouffler, repondre, souffler,
   type EtatChrono, type OptionsChrono, type Point,
 } from './combat-chrono';
 import type { Hasard } from './hasard';
@@ -32,7 +33,8 @@ export interface MemoireTapis {
 }
 export const memoireTapis = (): MemoireTapis => ({ attente: null, souffle: 0, repos: 0, sansEchange: 0, ressort: 0, reaction: null, oubliPassivite: null });
 
-export interface DecisionTapis { vitesse: Point; lancer: Choix | null; repondre: Choix | null; memoire: MemoireTapis }
+// `souffler` : il prend son Second souffle maintenant (il reste immobile, REGLES.combatChrono.souffle).
+export interface DecisionTapis { vitesse: Point; lancer: Choix | null; repondre: Choix | null; souffler: boolean; memoire: MemoireTapis }
 
 const norme = (p: Point): number => Math.hypot(p.x, p.z);
 const vers = (de: Point, a: Point, vitesse: number): Point => {
@@ -64,14 +66,14 @@ export function deciderTapis(
   const rien = { x: 0, z: 0 };
   const phase = phaseChrono(e);
   m.repos = Math.max(0, m.repos - dt);
-  if (e.combat.termine) return { vitesse: rien, lancer: null, repondre: null, memoire: m };
+  if (e.combat.termine || e.souffle[j] > 0) return { vitesse: rien, lancer: null, repondre: null, souffler: false, memoire: m };
 
   // Une technique arrive : il répond tout de suite, avec le choix du cerveau.
   if (phase === 'fenetre') {
     m.sansEchange = 0;
     m.attente = null;
     m.ressort = O.ressort;
-    if (e.echange!.attaquant === j) return { vitesse: rien, lancer: null, repondre: null, memoire: m };
+    if (e.echange!.attaquant === j) return { vitesse: rien, lancer: null, repondre: null, souffler: false, memoire: m };
     // Son temps de réaction, selon son niveau ; plus long que la fenêtre : il ne répond pas à temps.
     if (m.reaction === null) {
       const [min, max] = O.reponse[niveau];
@@ -79,10 +81,10 @@ export function deciderTapis(
     }
     m.reaction -= dt;
     const rep = m.reaction <= 0 ? choisir(e, j, niveau, style, hasard, (c) => refusRepondre(e, j, c)) : null;
-    return { vitesse: rien, lancer: null, repondre: rep, memoire: m };
+    return { vitesse: rien, lancer: null, repondre: rep, souffler: false, memoire: m };
   }
   m.reaction = null;
-  if (phase === 'cinematique') return { vitesse: rien, lancer: null, repondre: null, memoire: m };
+  if (phase === 'cinematique') return { vitesse: rien, lancer: null, repondre: null, souffler: false, memoire: m };
 
   m.sansEchange += dt;
   const l = e.combat.joueurs[j];
@@ -101,12 +103,21 @@ export function deciderTapis(
   const menace = e.sansAttaque[j] >= C.passivite.secondes - O.passivite.marge || l.toursSansAttaque >= REGLES.pression.tours - 1;
   if (!menace) m.oubliPassivite = null;
   else if (m.oubliPassivite === null) m.oubliPassivite = hasard() < (O.passivite.oubli[niveau] ?? 0);
-  const presse = menace && m.oubliPassivite === false;
+  // L'adversaire prend son Second souffle : les niveaux qui le savent foncent et attaquent (1 point de plus).
+  const proie = e.souffle[autre(j)] > 0 && O.souffle.punit.includes(niveau);
+  const presse = (menace && m.oubliPassivite === false) || proie;
+  // Son propre Second souffle : ces niveaux s'écartent d'abord, puis le prennent hors de portée.
+  const secondSouffle = !presse && phase === 'libre' && souffleDispo(e.combat, j);
+  let souffle = false;
   let but: Point;
   let lance = true;
   if (presse) {
     m.souffle = 0;
     but = place(e, j, niveau, O.distance.presse);
+  } else if (secondSouffle && O.souffle.niveaux.includes(niveau)) {
+    but = place(e, j, 'normal', O.souffle.distance);
+    lance = false;
+    souffle = d >= O.souffle.distance - O.souffle.marge && refusSouffler(e, j) === null;
   } else if (m.souffle > 0) {
     m.souffle = Math.max(0, m.souffle - dt);
     but = place(e, j, 'normal', O.souffle.distance); // il s'écarte de son côté, sans chercher à pousser
@@ -153,12 +164,15 @@ export function deciderTapis(
       const pretes = choixPossibles(e.combat, j).filter((c) => attaque(c) === null).sort((a, b) => coutChoix(e.combat, j, a) - coutChoix(e.combat, j, b));
       const voulu = choixCerveau(e.combat, j, hasard, niveau, style);
       choix = attaque(voulu) === null ? voulu : pretes[0] ?? null;
+    } else if (m.attente <= 0 && secondSouffle && choixCerveau(e.combat, j, hasard, niveau, style).action === 'souffle' && refusSouffler(e, j) === null) {
+      souffle = true; // le facile le prend là où il est, quand son cerveau le choisit : à portée, c'est risqué
+      m.attente = null;
     } else if (m.attente <= 0) {
       choix = choisir(e, j, niveau, style, hasard, (c) => refusLancer(e, j, c));
       if (choix) m.attente = null; // sinon : ses touches rechargent, il réessaie à l'image suivante
     }
   }
-  return { vitesse: v, lancer: choix, repondre: null, memoire: m };
+  return { vitesse: souffle ? rien : v, lancer: souffle ? null : choix, repondre: null, souffler: souffle, memoire: m };
 }
 
 export interface CoteTapis { niveau: NiveauCerveau; style: StyleLutte | null }
@@ -171,6 +185,7 @@ export function pasOrdiContreOrdi(
   const d = ([0, 1] as Joueur[]).map((j) => deciderTapis(e, j, cotes[j].niveau, cotes[j].style, memoires[j], dt, hasard)) as [DecisionTapis, DecisionTapis];
   for (const j of [0, 1] as Joueur[]) {
     if (d[j].repondre && refusRepondre(e, j, d[j].repondre!) === null) e = repondre(e, j, d[j].repondre!, hasard, options);
+    else if (d[j].souffler && refusSouffler(e, j) === null) e = souffler(e, j);
     else if (d[j].lancer && refusLancer(e, j, d[j].lancer!) === null) e = lancer(e, j, d[j].lancer!);
   }
   e = avancer(e, dt, [d[0].vitesse, d[1].vitesse], hasard, options);

@@ -581,3 +581,19 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - Relevé : `releveSolide` (src/moteur/corps-solides.ts) ; l'attaquant cède, le défenseur garde son mouvement écrit.
   Mesure : sans, les bustes se traversaient de 0,125 taille quand le rouge s'assoit ; avec, contact simple.
 - Pas fait : les trois gestes du bouton (toujours sans corps solides) ; la différence de hauteur du sol entre les deux n'est pas comptée.
+
+## Combat 3D, étape 4 : Second souffle et Lutte codés et mesurés, sans affichage (11/12/2026)
+- Codé dans `combat-chrono.ts` (`refusSouffler`, `souffler`, `lutteDispo`, état `souffle`), `combat.ts` (`soufflerHorsTour`),
+  `cerveau-tapis.ts` (décision `souffler`, il s'écarte avant, il fonce sur celui qui souffle), joueur simulé et rapport
+  `npm run tapis` (nouveau tableau : Seconds souffles, punis, Luttes). 1 968 tests verts, 80 pour le tapis.
+- **Choix de Claude, à confirmer** : attaqué pendant son souffle, le lutteur reçoit quand même ses 15 d'endurance (règle des
+  cartes reprise telle quelle) ; pas de récupération continue pendant les 2 s ; la Lutte ne recharge pas ; une Lutte lancée
+  bloque la récupération de son lanceur jusqu'au jugement (elle doit rester sa seule action possible) ; l'ordinateur
+  facile ne fonce pas sur un joueur qui souffle ; les 2 s comptent dans la passivité.
+- **Mesure (1 000 combats par niveau), avant → après** : facile 73,7 → **78,6 %** (cible 80) ; normal 62,8 → **65,0 %** (60) ;
+  fort 48,3 → **48,1 %** (45) ; expert 39,6 → **32,7 %**. Durée et échanges inchangés (environ 1 minute, 8 à 10 par période).
+- Par combat : Second souffle du joueur 0,31 à 0,56 fois (puni 0,22 à 0,26 fois contre normal, fort, expert ; jamais contre
+  le facile) ; de l'ordinateur 0,53 à 0,59 fois (puni 0,30 à 0,33), **jamais pour le facile** : il hésite 2 à 3 s, le joueur
+  lance avant lui, et le Second souffle ne sert pas de réponse. Luttes : 0,02 à 0,05 pour le joueur, 0,12 à 0,21 pour l'ordi.
+- **À dire à Corentin** : l'expert devient nettement plus dur (il punit le souffle et prend bien le sien) ; le normal
+  (65 %) et le fort (48 %) sont au-dessus de leurs cibles de 5 et 3 points : réglage à proposer, pas fait.

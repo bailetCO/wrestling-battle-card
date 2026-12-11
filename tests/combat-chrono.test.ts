@@ -3,10 +3,11 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGLES } from '../src/moteur/config';
+import { ACTIONS, REGLES } from '../src/moteur/config';
 import {
   avancer, chronoAffiche, creerCombatChrono, distanceLutteurs, dureeAction, dureeRecharge, lancer, phaseChrono, rechargeRestante,
   refusLancer, refusRepondre, repondre, vueDeLAttaque, type EtatChrono, type Point,
+  lutteDispo, refusSouffler, souffler,
 } from '../src/moteur/combat-chrono';
 import { creerCombat, jouerTour } from '../src/moteur/combat';
 import { c, testeur, toujours } from './outils';
@@ -129,7 +130,8 @@ describe('Combat au chrono : lancer une technique', () => {
   it('toutes les actions peuvent être lancées : attaque, feinte, défense, contre', () => {
     const e = face();
     for (const a of ['attaque_base', 'feinte', 'sprawl', 'contre'] as const) assert.equal(refusLancer(e, 0, c(a)), null, a);
-    assert.match(refusLancer(e, 0, c('lutte')) ?? '', /ne se lance pas/);
+    assert.match(refusLancer(e, 0, c('lutte')) ?? '', /impossible/, 'la Lutte : seulement en secours');
+    assert.match(refusLancer(e, 0, { action: 'souffle' }) ?? '', /ne se lance pas/);
   });
 
   it('pas pendant une fenêtre de réponse ni pendant une action', () => {
@@ -410,5 +412,88 @@ describe('Combat au chrono : le combat de cartes ne change pas', () => {
     assert.equal(e.joueurs[0].score, 2);
     assert.equal(e.joueurs[1].endurance, 100 - 3 - 1);
     assert.equal(e.tour, 2);
+  });
+});
+
+describe('Combat au chrono : le Second souffle (Corentin, 11/12/2026)', () => {
+  const fatigue = (j: 0 | 1, d = 1.2): EtatChrono => {
+    const e = face(d);
+    e.combat.joueurs[j].endurance = 20;
+    return e;
+  };
+
+  it('seulement sous le seuil d\'endurance, une fois par combat', () => {
+    assert.match(refusSouffler(face(), 0) ?? '', /indisponible/);
+    let e = souffler(fatigue(0), 0);
+    assert.equal(e.souffle[0], C.souffle.dureeS);
+    assert.match(refusSouffler(e, 0) ?? '', /déjà/);
+    e = passer(e, C.souffle.dureeS);
+    assert.match(refusSouffler(e, 0) ?? '', /indisponible/);
+  });
+
+  it('il reste immobile, ne lance pas, ne récupère rien, puis reçoit son endurance d\'un coup', () => {
+    let e = souffler(fatigue(0), 0);
+    const x = e.pos[0].x;
+    e = avancer(e, 1, [{ x: -2, z: 0 }, { x: 0, z: 0 }], H, SAUVE);
+    assert.equal(e.pos[0].x, x);
+    assert.equal(e.combat.joueurs[0].endurance, 20);
+    assert.match(refusLancer(e, 0, c('attaque_base')) ?? '', /souffle/);
+    e = passer(e, C.souffle.dureeS - 1);
+    assert.equal(e.combat.joueurs[0].endurance, 20 + REGLES.souffle.gain);
+    assert.equal(e.combat.joueurs[0].souffleUtilise, true);
+    assert.equal(e.souffle[0], 0);
+  });
+
+  it('attaqué pendant qu\'il souffle : pas de réponse possible, l\'attaque est jugée tout de suite et rapporte 1 point de plus', () => {
+    let e = souffler(fatigue(1), 1);
+    e = lancer(e, 0, c('attaque_base'));
+    assert.equal(e.echange!.duree, 0);
+    assert.match(refusRepondre(e, 1, c('defense')) ?? '', /souffle/);
+    e = passer(e, 0.1);
+    assert.equal(e.echange, null);
+    assert.equal(e.souffle[1], 0);
+    assert.equal(e.combat.joueurs[1].souffleUtilise, true);
+    assert.ok(e.combat.journal.some((l) => /souffle pendant l'attaque/.test(l)));
+    assert.ok(e.combat.joueurs[0].score >= ACTIONS.attaque_base.points + REGLES.souffle.penalite, 'l\'attaque passe, plus le point de pénalité');
+  });
+
+  it('une période qui finit pendant le souffle ne le dépense pas', () => {
+    let e = souffler(fatigue(0, 3), 0);
+    e.reste = 0.5;
+    e = passer(e, 1);
+    assert.equal(e.combat.periode, 2);
+    assert.deepEqual(e.souffle, [0, 0]);
+    assert.equal(e.combat.joueurs[0].souffleUtilise, false);
+  });
+});
+
+describe('Combat au chrono : la Lutte, action de secours (Corentin, 11/12/2026)', () => {
+  const vide = (j: 0 | 1): EtatChrono => {
+    const e = face();
+    e.combat.joueurs[j].endurance = 0;
+    return e;
+  };
+
+  it('seulement quand plus aucune action n\'est payable', () => {
+    assert.equal(lutteDispo(face(), 0), false);
+    assert.equal(lutteDispo(vide(0), 0), true);
+    assert.equal(refusLancer(vide(0), 0, { action: 'lutte' }), null);
+  });
+
+  it('elle se lance, sans recharge, et l\'échange est jugé comme en cartes', () => {
+    let e = lancer(vide(0), 0, { action: 'lutte' });
+    assert.equal(rechargeRestante(e, 0, { action: 'lutte' }), 0);
+    e = passer(e, 0.5); // elle reste sa seule action jusqu'au jugement : pas de récupération entre-temps
+    assert.equal(e.combat.joueurs[0].endurance, 0);
+    e = repondre(e, 1, c('defense'), H, SAUVE);
+    assert.equal(e.combat.tourGlobal, 2);
+    assert.ok(e.combat.journal.some((l) => /Lutte/.test(l)));
+  });
+
+  it('elle sert aussi à répondre', () => {
+    let e = lancer(vide(1), 0, c('attaque_base'));
+    assert.equal(refusRepondre(e, 1, { action: 'lutte' }), null);
+    e = repondre(e, 1, { action: 'lutte' }, H, SAUVE);
+    assert.equal(e.combat.tourGlobal, 2);
   });
 });

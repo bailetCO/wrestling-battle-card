@@ -2573,7 +2573,10 @@ export const REGLES = {
     lanceurs: ['attaque', 'defense', 'contre', 'feinte'] as readonly string[],
     tapis: { rayon: 4.5, ecartDepart: 2 }, // cercle de 9 m ; les lutteurs repartent du centre, à 2 m l'un de l'autre
     vitesse: 2, // mètres par seconde, au plus
-    reculParPoint: 0.4, // (0,25 → 0,4 : Corentin, 11/12/2026) mètres par point marqué : celui qui encaisse recule d'autant (il peut sortir du cercle)
+    reculParPoint: 0.4,
+    // Second souffle sur le tapis (Corentin, 11/12/2026) : le lutteur reste `dureeS` secondes sans bouger ni répondre, puis
+    // reçoit le gain du Second souffle (REGLES.souffle). Attaqué pendant ce temps : jugé comme en cartes (1 point de plus).
+    souffle: { dureeS: 2 }, // (0,25 → 0,4 : Corentin, 11/12/2026) mètres par point marqué : celui qui encaisse recule d'autant (il peut sortir du cercle)
     // Passivité au temps (en plus de celle des cartes, 3 échanges sans attaquer) : tant de secondes sans jouer
     // d'attaque donnent des points à l'autre.
     passivite: { secondes: 15, points: 1 },
@@ -2604,7 +2607,9 @@ export const REGLES = {
       patience: 5, // `attend` : secondes sans échange avant d'aller lui-même au contact
       ressort: 1.2, // `entreSort` : secondes passées hors de portée après un échange
       // Souffler : en zone rouge, ces niveaux reculent hors de portée `duree` secondes, puis pas avant `repos` secondes.
-      souffle: { niveaux: ['normal', 'fort', 'expert'] as readonly string[], duree: 3, repos: 6, distance: 2.5 },
+      souffle: { niveaux: ['normal', 'fort', 'expert'] as readonly string[], duree: 3, repos: 6, distance: 2.5,
+        // Second souffle : ces niveaux s'écartent d'abord (il le prend à `distance` − `marge`) et foncent sur un adversaire qui souffle.
+        marge: 0.2, punit: ['normal', 'fort', 'expert'] as readonly string[] },
       // Le bord : à moins de `marge` mètres du bord, ces niveaux reviennent vers le centre ; `pousse` : ces niveaux se
       // placent entre le centre et l'adversaire, pour le faire reculer vers le bord.
       bord: { marge: 1, evite: ['normal', 'fort', 'expert'] as readonly string[], pousse: ['fort', 'expert'] as readonly string[] },

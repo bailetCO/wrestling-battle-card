@@ -2472,7 +2472,21 @@ faits. Le combat de cartes ne change pas.
   73,7 % de victoires contre le facile (cible 80 %), 62,8 % contre le normal (60 %), 48,3 % contre le fort (45 %),
   39,6 % contre l'expert (mesure refaite à 2 m par seconde). Un combat dure environ 1 minute, 8 à 9 échanges par période ; une période sur trois va au
   bout de ses 45 s, les autres s'arrêtent à 10 points d'écart ou par un tombé, comme en combat de cartes.
-- Pas encore fait : l'affichage, le Second souffle et la Lutte sur le tapis, les salles en ligne à deux joueurs.
+- **Second souffle sur le tapis** (Corentin, 11/12/2026 ; `REGLES.combatChrono.souffle`) : une touche, une fois par combat, sous
+  25 d'endurance comme en cartes, hors d'un échange. Le lutteur reste 2 s sans bouger, sans lancer, sans répondre et sans
+  récupération continue, puis reçoit ses 15 d'endurance d'un coup. Si l'adversaire lance une technique pendant ce temps,
+  il n'y a pas de fenêtre de réponse : l'échange est jugé tout de suite comme en cartes (il reçoit quand même son
+  endurance, et une attaque rapporte 1 point de plus à l'adversaire). Une période qui finit pendant le souffle ne le dépense pas.
+- **Lutte sur le tapis** : l'action de secours, comme en cartes. La touche n'existe que si plus aucune action n'est payable ;
+  elle sert à lancer ou à répondre, ne recharge pas, et l'échange est jugé comme en cartes (3 chances sur 10 de marquer 1
+  ou 2 points). Elle ne se joue pas à l'écran comme une action réussie.
+- **L'ordinateur** joue les deux. Normal, fort et expert s'écartent à 2,5 m avant de prendre leur Second souffle, et foncent
+  attaquer un adversaire qui souffle ; le facile le prend sur place quand son cerveau le choisit et ne punit pas. Tous
+  lancent la Lutte quand ils ne peuvent plus rien payer.
+- **Mesure après ces ajouts** (`npm run tapis -- 1000`) : facile 78,6 %, normal 65,0 %, fort 48,1 %, expert 32,7 %. Par
+  combat, chacun prend son Second souffle environ une fois sur deux et se fait attaquer pendant une fois sur quatre ;
+  la Lutte reste rare (moins de 0,2 par combat).
+- Pas encore fait : l'affichage, les salles en ligne à deux joueurs.
 
 ### Le lutteur dirigé par le jeu : le cerveau et les styles (monde ouvert, Corentin, 10/12/2026)
 

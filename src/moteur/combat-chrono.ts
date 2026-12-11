@@ -9,7 +9,7 @@
 import { ACTIONS, REGLES } from './config';
 import {
   actionsHorsFuite, actionsJouables, coutDuTour, coutSpeciale, creerCombat, finirPeriodeAuTemps, jouerTour,
-  peutJouerSpeciale, pointHorsTour, prendreLeDos, zoneEndurance,
+  peutJouerSpeciale, pointHorsTour, prendreLeDos, souffleDispo, soufflerHorsTour, zoneEndurance,
 } from './combat';
 import type { Hasard } from './hasard';
 import type { NiveauCerveau } from './cerveau';
@@ -34,12 +34,13 @@ export interface EtatChrono {
   joue: { gagnant: Joueur; choix: Choix; duree: number } | null;
   sansAttaque: [number, number]; // secondes depuis la dernière attaque jouée par chacun (passivité au temps)
   reprise: number; // secondes avant de pouvoir lancer de nouveau, après un échange (on se replace)
+  souffle: [number, number]; // Second souffle en cours : secondes qui restent à souffler, immobile (0 : il ne souffle pas)
 }
 
 const depart = (): [Point, Point] => [{ x: -C.tapis.ecartDepart / 2, z: 0 }, { x: C.tapis.ecartDepart / 2, z: 0 }];
 
 export function creerCombatChrono(a: string | DefLutteur, b: string | DefLutteur): EtatChrono {
-  return { combat: creerCombat(a, b, { monde: true }), reste: C.periodeS, pos: depart(), recharges: [{}, {}], echange: null, cinematique: 0, joue: null, sansAttaque: [0, 0], reprise: 0 };
+  return { combat: creerCombat(a, b, { monde: true }), reste: C.periodeS, pos: depart(), recharges: [{}, {}], echange: null, cinematique: 0, joue: null, sansAttaque: [0, 0], reprise: 0, souffle: [0, 0] };
 }
 
 export const distanceLutteurs = (e: EtatChrono): number => Math.hypot(e.pos[0].x - e.pos[1].x, e.pos[0].z - e.pos[1].z);
@@ -64,13 +65,17 @@ export const rechargeRestante = (e: EtatChrono, j: Joueur, c: Choix): number => 
 // Durée de recharge d'une touche si elle est jouée maintenant : son coût × les secondes par point de la zone d'endurance.
 export function dureeRecharge(e: EtatChrono, j: Joueur, c: Choix): number {
   const l = e.combat.joueurs[j];
-  const id = c.action as IdAction;
+  if (!estAction(c.action)) return 0; // la Lutte est gratuite : elle ne recharge pas
+  const id = c.action;
   const cout = c.speciale ? coutSpeciale(e.combat, j, id) : coutDuTour(e.combat, j, id);
   return cout * C.rechargeParPoint[zoneEndurance(l.endurance, l.def.enduranceMax, l.def)];
 }
 
 const estAction = (a: Choix['action']): a is IdAction => a !== 'lutte' && a !== 'souffle';
+// La Lutte : l'action de secours, seulement quand plus aucune action n'est payable (comme en cartes).
+export const lutteDispo = (e: EtatChrono, j: Joueur): boolean => actionsHorsFuite(e.combat, j).length === 0;
 const jouable = (e: EtatChrono, j: Joueur, c: Choix, avecFuite: boolean): boolean => {
+  if (c.action === 'lutte') return lutteDispo(e, j);
   if (!estAction(c.action)) return false;
   if (c.speciale) return peutJouerSpeciale(e.combat, j, c.action);
   return (avecFuite ? actionsJouables(e.combat, j) : actionsHorsFuite(e.combat, j)).includes(c.action);
@@ -81,7 +86,8 @@ export function refusLancer(e: EtatChrono, j: Joueur, c: Choix): string | null {
   if (e.combat.termine) return 'Le combat est terminé.';
   if (phaseChrono(e) !== 'libre') return 'Une action est déjà en cours.';
   if (e.reprise > 0) return 'Les lutteurs se replacent.';
-  if (!estAction(c.action) || !C.lanceurs.includes(ACTIONS[c.action].famille)) return 'Cette action ne se lance pas.';
+  if (e.souffle[j] > 0) return 'Il reprend son souffle.';
+  if (c.action === 'souffle' || (estAction(c.action) && !C.lanceurs.includes(ACTIONS[c.action].famille))) return 'Cette action ne se lance pas.';
   if (distanceLutteurs(e) > C.portee) return 'Trop loin de l\'adversaire.';
   if (rechargeRestante(e, j, c) > 0) return 'Cette touche recharge encore.';
   if (!jouable(e, j, c, false)) return 'Action impossible maintenant.';
@@ -93,7 +99,8 @@ export function lancer(etat: EtatChrono, j: Joueur, c: Choix): EtatChrono {
   const refus = refusLancer(etat, j, c);
   if (refus) throw new Error(refus);
   const e = structuredClone(etat);
-  const duree = distanceLutteurs(e) < C.pres ? C.fenetrePresS : C.fenetreS;
+  // L'adversaire souffle : il ne peut pas répondre, l'échange est jugé à l'image suivante.
+  const duree = e.souffle[autre(j)] > 0 ? 0 : distanceLutteurs(e) < C.pres ? C.fenetrePresS : C.fenetreS;
   jouee(e, j, c);
   e.echange = { attaquant: j, choix: c, reste: duree, duree };
   return e;
@@ -101,14 +108,33 @@ export function lancer(etat: EtatChrono, j: Joueur, c: Choix): EtatChrono {
 
 export function refusRepondre(e: EtatChrono, j: Joueur, c: Choix): string | null {
   if (!e.echange || e.echange.attaquant === j) return 'Rien à quoi répondre.';
+  if (e.souffle[j] > 0) return 'Il reprend son souffle.';
   if (rechargeRestante(e, j, c) > 0) return 'Cette touche recharge encore.';
   if (!jouable(e, j, c, true)) return 'Action impossible maintenant.';
   return null;
 }
 
+// Second souffle : une fois par combat, sous le seuil d'endurance, hors d'un échange (null : il peut).
+export function refusSouffler(e: EtatChrono, j: Joueur): string | null {
+  if (e.combat.termine) return 'Le combat est terminé.';
+  if (phaseChrono(e) !== 'libre') return 'Une action est déjà en cours.';
+  if (e.souffle[j] > 0) return 'Il reprend déjà son souffle.';
+  if (!souffleDispo(e.combat, j)) return 'Second souffle indisponible.';
+  return null;
+}
+
+// Il s'arrête pour souffler : immobile et sans réponse pendant REGLES.combatChrono.souffle.dureeS secondes.
+export function souffler(etat: EtatChrono, j: Joueur): EtatChrono {
+  const refus = refusSouffler(etat, j);
+  if (refus) throw new Error(refus);
+  const e = structuredClone(etat);
+  e.souffle[j] = C.souffle.dureeS;
+  return e;
+}
+
 // Une touche vient d'être jouée : elle recharge ; une attaque remet à zéro le compteur de passivité.
 function jouee(e: EtatChrono, j: Joueur, c: Choix) {
-  e.recharges[j][cle(c)] = dureeRecharge(e, j, c);
+  if (estAction(c.action)) e.recharges[j][cle(c)] = dureeRecharge(e, j, c);
   if (estAction(c.action) && ACTIONS[c.action].famille === 'attaque') e.sansAttaque[j] = 0;
 }
 
@@ -141,6 +167,7 @@ function apresChangement(e: EtatChrono, periodeAvant: number) {
     e.echange = null;
     e.sansAttaque = [0, 0];
     e.reprise = 0;
+    e.souffle = [0, 0]; // un souffle coupé par la fin de la période n'est pas dépensé
   }
   if (!e.combat.termine) e.combat.tour = 1; // plus de tours comptés : la période ne finit qu'au temps ou à l'écart
 }
@@ -165,6 +192,10 @@ function juger(e: EtatChrono, reponse: Choix | null, hasard: Hasard, options: Op
   const etatAvantPeriodes = [e.combat.joueurs[0].periodesGagnees, e.combat.joueurs[1].periodesGagnees];
   const scoreAvant = [e.combat.joueurs[0].score, e.combat.joueurs[1].score];
   // Sans réponse : une action de remplacement qui ne coûte rien et échoue (de préférence une défense).
+  // Il soufflait : son Second souffle est joué comme en cartes (gain, et 1 point pour l'autre si c'est une attaque).
+  const soufflait = !reponse && e.souffle[def] > 0 && souffleDispo(e.combat, def);
+  if (soufflait) reponse = { action: 'souffle' };
+  e.souffle[def] = 0;
   const possibles = actionsHorsFuite(e.combat, def);
   const rep: Choix = reponse ?? { action: possibles.find((a) => ACTIONS[a].famille === 'defense') ?? possibles[0] ?? 'lutte' };
   const choisis: [Choix, Choix] = attaquant === 0 ? [choix, rep] : [rep, choix];
@@ -211,6 +242,7 @@ export function avancer(etat: EtatChrono, dt: number, vitesses: [Point, Point], 
   const phase = phaseChrono(e);
   if (phase === 'libre') {
     for (const j of LES_DEUX) {
+      if (e.souffle[j] > 0) continue; // il souffle : il ne bouge pas
       const v = vitesses[j], n = Math.hypot(v.x, v.z), k = n > C.vitesse ? C.vitesse / n : 1;
       e.pos[j] = { x: e.pos[j].x + v.x * k * dt, z: e.pos[j].z + v.z * k * dt };
     }
@@ -219,11 +251,20 @@ export function avancer(etat: EtatChrono, dt: number, vitesses: [Point, Point], 
   const facteur = distanceLutteurs(etat) > C.portee ? C.recuperation.loin : C.recuperation.aPortee;
   for (const j of LES_DEUX) {
     const l = e.combat.joueurs[j];
-    l.endurance = Math.min(l.def.enduranceMax, l.endurance + C.recuperation.parSeconde * facteur * l.def.recuperation * l.def.enduranceMax * dt);
+    // (Pendant un Second souffle, pas de récupération continue : il reçoit son gain d'un coup, à la fin.)
+    // (Ni pour celui dont la Lutte est partie : elle doit rester sa seule action possible jusqu'au jugement.)
+    const lutteEnCours = e.echange?.attaquant === j && e.echange.choix.action === 'lutte';
+    if (e.souffle[j] <= 0 && !lutteEnCours) l.endurance = Math.min(l.def.enduranceMax, l.endurance + C.recuperation.parSeconde * facteur * l.def.recuperation * l.def.enduranceMax * dt);
     for (const k of Object.keys(e.recharges[j])) {
       const r = e.recharges[j][k] - dt;
       if (r > 0) e.recharges[j][k] = r; else delete e.recharges[j][k];
     }
+  }
+  // Second souffle : au bout de son temps, sans avoir été dérangé, il reçoit son endurance.
+  if (!e.echange) for (const j of LES_DEUX) {
+    if (e.souffle[j] <= 0) continue;
+    e.souffle[j] = Math.max(0, e.souffle[j] - dt);
+    if (e.souffle[j] <= 0) e.combat = soufflerHorsTour(e.combat, j);
   }
   if (e.cinematique <= 0 && !e.echange) e.reprise = Math.max(0, e.reprise - dt);
   e.cinematique = Math.max(0, e.cinematique - dt);
