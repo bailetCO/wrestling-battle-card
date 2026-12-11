@@ -2520,6 +2520,17 @@ faits. Le combat de cartes ne change pas.
   - **La fin** : le résultat est rangé comme celui d'un combat de cartes ; l'arbitre puis l'écran de fin habituel
     (pièces de Malik, retour au monde). La croix en haut à droite abandonne le combat (perdu, rien n'est compté).
   - Essai automatique : `TAPIS=1 node outils/apercu-jeu/essai.mjs`.
+- **Accélération (Corentin, 11/12/2026).** Les lutteurs vont à 2 m/s ; après 1 seconde de déplacement sans s'arrêter,
+  celui qui court à fond passe à 3 m/s. Il s'arrête (ou une technique part) : il repart à 2 m/s.
+- **Poussée au contact (Corentin, 11/12/2026).** Les lutteurs ne se traversent pas : à 0,6 m, ils se touchent. Celui qui
+  avance sur l'autre le fait reculer s'il pousse plus fort. La poussée vaut la force de la carte × la part d'endurance
+  qui reste × l'élan (celui qui ne recule pas résiste au moins à 60 %). Le recul va jusqu'à 1,5 m/s, selon l'écart des
+  deux poussées. Pousser coûte 1 point d'endurance par seconde. Poussé hors du cercle : sortie de zone (1 point, retour
+  au centre). L'ordinateur pousse dès le niveau normal, quand il domine d'au moins 15 % et qu'il est en zone verte.
+- **Les touches (Corentin, 11/12/2026).** On touche une famille : ses actions s'ouvrent juste au-dessus, en ronds à
+  icône (le logo de l'action, son nom, ses points, les secondes de recharge). L'action touchée part et la famille se
+  referme. Quand une technique adverse part : un « ! » saute au-dessus de la tête de l'adversaire et les familles qui
+  peuvent répondre brillent fort. À portée, sans rien en cours, les familles prêtes brillent doucement.
 - **À deux, en ligne (étape 6).** Le téléphone qui crée la salle
   arbitre : lui seul fait tourner les règles et tire le hasard. L'invité envoie où il va et ses actions (15 fois par
   seconde), et reçoit l'état complet du combat (10 fois par seconde). Une action de l'invité est numérotée et répétée

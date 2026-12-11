@@ -497,3 +497,79 @@ describe('Combat au chrono : la Lutte, action de secours (Corentin, 11/12/2026)'
     assert.equal(e.combat.tourGlobal, 2);
   });
 });
+
+describe('Combat au chrono : accélération et poussée au contact (Corentin, QCM du 11/12/2026)', () => {
+  const P = C.poussee;
+  const DROITE: Point = { x: C.vitesse, z: 0 }, GAUCHE: Point = { x: -C.vitesse, z: 0 }, RIEN: Point = { x: 0, z: 0 };
+  // Deux lutteurs loin l'un de l'autre, sur une ligne en travers (ils ne se gênent pas).
+  const loin = (): EtatChrono => { const e = neuf(); e.pos = [{ x: -3, z: -3 }, { x: 3, z: 3 }]; return e; };
+  const marcher = (e: EtatChrono, s: number, v: [Point, Point]): EtatChrono => { for (let t = 0; t < s - 1e-9; t += 0.05) e = avancer(e, 0.05, v, H, SAUVE); return e; };
+
+  it('les chiffres sont dans REGLES.combatChrono', () => {
+    assert.deepEqual([C.course.apresS, C.course.vitesse], [1, 3]);
+    assert.equal(P.enduranceParS, 1);
+  });
+  it('après 1 seconde de course, le lutteur passe de 2 à 3 m/s', () => {
+    const a = marcher(loin(), 1, [DROITE, RIEN]);
+    assert.ok(Math.abs(a.pos[0].x - (-3 + 2)) < 1e-6, '2 m en 1 s');
+    const b = marcher(a, 1, [DROITE, RIEN]);
+    assert.ok(Math.abs(b.pos[0].x - (-1 + 3)) < 1e-6, 'puis 3 m en 1 s');
+  });
+  it('il s\'arrête : il repart à 2 m/s', () => {
+    let e = marcher(loin(), 1.5, [DROITE, RIEN]);
+    e = avancer(e, 0.05, [RIEN, RIEN], H, SAUVE);
+    assert.equal(e.course[0], 0);
+    const x = e.pos[0].x;
+    e = marcher(e, 0.5, [GAUCHE, RIEN]);
+    assert.ok(Math.abs(e.pos[0].x - (x - 1)) < 1e-6);
+  });
+  it('un déplacement lent (petits ajustements) n\'accélère pas', () => {
+    const lent: Point = { x: C.vitesse * 0.5, z: 0 };
+    const e = marcher(loin(), 3, [lent, RIEN]);
+    assert.ok(Math.abs(e.pos[0].x - (-3 + 3)) < 1e-6);
+  });
+  it('les lutteurs ne se traversent pas', () => {
+    const e = marcher(face(1.2), 2, [DROITE, GAUCHE]);
+    assert.ok(distanceLutteurs(e) >= P.contact - 1e-6);
+    assert.ok(e.pos[0].x < e.pos[1].x);
+  });
+  it('à forces égales, personne ne recule', () => {
+    const e = marcher(face(P.contact), 2, [DROITE, GAUCHE]);
+    assert.ok(Math.abs(e.pos[0].x + P.contact / 2) < 0.05 && Math.abs(e.pos[1].x - P.contact / 2) < 0.05);
+  });
+  const duel = (forceA: number, forceB: number, d = P.contact): EtatChrono => {
+    const e = creerCombatChrono(testeur({ nom: 'A', force: forceA }), testeur({ nom: 'B', force: forceB }));
+    e.pos = [{ x: -d / 2, z: 0 }, { x: d / 2, z: 0 }];
+    return e;
+  };
+  it('le plus fort qui avance fait reculer l\'autre, et se fatigue', () => {
+    const e0 = duel(80, 40);
+    e0.combat.joueurs[0].endurance = 60; // loin du plein : la récupération ne cache pas le coût
+    const e = marcher(e0, 1, [DROITE, RIEN]);
+    assert.ok(e.pos[1].x > e0.pos[1].x + 0.3, `il a reculé (${e.pos[1].x})`);
+    assert.ok(Math.abs(distanceLutteurs(e) - P.contact) < 1e-6, 'le contact est gardé');
+    // Recul attendu : vitesse × (80 − 40 × résistance) ÷ 80, pendant 1 s.
+    const moi = 80 * 0.6, lui = 40 * P.resistance; // sa poussée (endurance à 60 %), la résistance de l'autre
+    assert.ok(Math.abs((e.pos[1].x - e0.pos[1].x) - P.vitesse * (moi - lui) / moi) < 0.06);
+    const sans = marcher(e0, 1, [RIEN, RIEN]);
+    assert.ok(Math.abs((sans.combat.joueurs[0].endurance - e.combat.joueurs[0].endurance) - P.enduranceParS) < 0.2, 'pousser coûte de l\'endurance');
+  });
+  it('le plus faible qui avance est arrêté ; le plus fort immobile ne bouge pas', () => {
+    const e0 = duel(40, 80), e = marcher(e0, 1, [DROITE, RIEN]);
+    assert.ok(Math.abs(e.pos[1].x - e0.pos[1].x) < 1e-6);
+    assert.ok(Math.abs(e.pos[0].x - e0.pos[0].x) < 1e-6);
+  });
+  it('un lutteur fort mais épuisé pousse moins qu\'un plus faible en forme', () => {
+    const e0 = duel(80, 60);
+    e0.combat.joueurs[0].endurance = e0.combat.joueurs[0].def.enduranceMax * 0.2;
+    const e = marcher(e0, 0.5, [DROITE, GAUCHE]);
+    assert.ok(e.pos[0].x < e0.pos[0].x, 'c\'est lui qui recule');
+  });
+  it('poussé hors du cercle : sortie de zone, 1 point pour celui qui pousse', () => {
+    const e0 = duel(90, 30);
+    e0.pos = [{ x: C.tapis.rayon - 0.2 - P.contact, z: 0 }, { x: C.tapis.rayon - 0.2, z: 0 }];
+    const e = marcher(e0, 1, [DROITE, RIEN]);
+    assert.equal(e.combat.joueurs[0].score, C.sortieAPied.points);
+    assert.ok(Math.abs(e.pos[0].x) < 1.5, 'retour au centre');
+  });
+});

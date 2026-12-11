@@ -142,7 +142,7 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
       <button class="tapis-dos" hidden><b>Prendre le dos</b><span>+${REGLES.priseDeDos.points}</span></button>
       <footer class="tapis-bas">
         <div class="tapis-jauge" hidden><i></i><span></span></div>
-        <div class="tapis-actions"></div>
+        <div class="tapis-actions" hidden></div>
         <div class="tapis-familles"></div>
       </footer>
     </main>`;
@@ -209,23 +209,37 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
       return `<button class="t-famille fam-${g}${ouverte === g ? ' ouverte' : ''}${prets ? ' prete' : ''}" data-famille="${g}"><span class="ico">${ICONE[g === 'secours' ? 'souffle' : g]}</span><b>${NOM_GROUPE[g]}</b></button>`;
     }).join('');
     const act = ouverte ? parGroupe.get(ouverte)!.map((c) => {
-      const r = refus(c), reste = rechargeRestante(e, moi, c);
+      const fam = groupeDe(c), image = c.action === 'souffle' ? 'endurance' : c.action === 'lutte' ? 'force' : c.action;
       const nom = libelleAction(nation, c.action).local;
       const points = c.action !== 'lutte' && c.action !== 'souffle' && ACTIONS[c.action].points ? `<i>${ACTIONS[c.action].points} pt${ACTIONS[c.action].points > 1 ? 's' : ''}</i>` : '';
-      return `<button class="t-action fam-${groupeDe(c)}${c.speciale ? ' speciale' : ''}"${r ? ' disabled' : ''} data-choix="${cle(c)}"><b>${c.speciale ? '★ ' : ''}${echap(nom)}</b>${points}${reste > 0 ? `<em>${reste.toFixed(1).replace('.', ',')} s</em>` : ''}</button>`;
+      // Un rond par action : son logo peint (le pictogramme de la famille s'il manque), son nom dessous, ses points.
+      return `<button class="t-action fam-${fam}${c.speciale ? ' speciale' : ''}" data-choix="${cle(c)}"><span class="t-rond"><span class="ico">${ICONE[fam === 'secours' ? 'souffle' : fam]}</span><img class="img-secours" src="${import.meta.env?.BASE_URL ?? './'}ui/icones/action-${image}.webp" alt="">${points}<em hidden></em></span><b>${c.speciale ? '★ ' : ''}${echap(nom)}</b></button>`;
     }).join('') : '';
     const html = fam + '|' + act;
-    if (html === dessin) return;
-    dessin = html;
-    elFamilles.innerHTML = fam;
-    elActions.innerHTML = act;
+    if (html !== dessin) {
+      dessin = html;
+      elFamilles.innerHTML = fam;
+      elActions.innerHTML = act;
+      // Les actions s'empilent juste au-dessus de la famille touchée.
+      const ordre = GROUPES.filter((g) => parGroupe.has(g)), i = ouverte ? ordre.indexOf(ouverte) : -1;
+      elActions.hidden = i < 0;
+      if (i >= 0) elActions.style.left = `${((i + 0.5) / ordre.length) * 100}%`;
+    }
+    // Ce qui change sans cesse (touche permise ou non, secondes de recharge) se met à jour sans tout redessiner.
+    if (ouverte) for (const b of elActions.querySelectorAll<HTMLButtonElement>('[data-choix]')) {
+      const c = parGroupe.get(ouverte)!.find((x) => cle(x) === b.dataset.choix);
+      if (!c) continue;
+      const reste = rechargeRestante(e, moi, c), em = b.querySelector('em')!, texte = reste > 0 ? `${reste.toFixed(1).replace('.', ',')}` : '';
+      b.disabled = refus(c) !== null;
+      if (em.textContent !== texte) { em.textContent = texte; em.hidden = !texte; }
+    }
   };
   const appui = (ev: Event) => {
     const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-famille],[data-choix]');
     if (!b) return;
     ev.preventDefault();
     if (b.dataset.famille) ouverte = ouverte === b.dataset.famille ? null : (b.dataset.famille as Groupe);
-    else if (!b.hasAttribute('disabled')) voulu = b.dataset.choix!;
+    else if (!b.hasAttribute('disabled')) { voulu = b.dataset.choix!; ouverte = null; } // l'action part : la famille se referme
   };
   q('.tapis-bas').addEventListener('pointerdown', appui);
 
@@ -295,12 +309,17 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
     elEtiquette.hidden = !etiquette || !tapis;
     if (etiquette && tapis) {
       const p = tapis.tete(adv);
-      elEtiquette.textContent = etiquette;
+      // Sa technique part : un « ! » qui saute au-dessus de sa tête (et ce qu'on en sait, selon le niveau).
+      const alerte = phase === 'fenetre', texte = etiquette === '!' ? '' : etiquette;
+      const html = `${alerte ? '<i class="t-bang">!</i>' : ''}${texte ? `<span>${echap(texte)}</span>` : ''}`;
+      if (elEtiquette.dataset.vu !== html) { elEtiquette.dataset.vu = html; elEtiquette.innerHTML = html; }
+      elEtiquette.classList.toggle('alerte', alerte);
       elEtiquette.style.left = `${p.x}px`; elEtiquette.style.top = `${p.y}px`;
     }
     racine.classList.toggle('je-souffle', e.souffle[moi] > 0);
     racine.classList.toggle('reponse', jeReponds());
     racine.classList.toggle('loin', distanceLutteurs(e) > C.portee);
+    racine.classList.toggle('a-portee', parti && phase === 'libre' && e.reprise <= 0 && distanceLutteurs(e) <= C.portee && e.souffle[moi] <= 0);
     dessinerTouches();
   };
   const elNomAdverse = q('[data-nom-adverse]');

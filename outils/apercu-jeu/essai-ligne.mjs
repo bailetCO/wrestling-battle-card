@@ -80,10 +80,13 @@ const jouer = (p) => p.evaluate(() => {
   const e = t.etat();
   return { termine: e.combat.termine, periode: e.combat.periode, x: e.pos.map((q) => Math.round(q.x * 10) / 10), scores: e.combat.joueurs.map((j) => j.score) };
 });
-let vu = null, photoCombat = false;
+let vu = null, photoCombat = false, photoAlerte = false;
 const debut = Date.now();
 for (;;) {
-  const [a, b] = [await jouer(hote), await jouer(invite)];
+  const a = await jouer(hote);
+  // La technique de l'hôte part : photo du « ! » chez l'invité, avant qu'il réponde.
+  if (!photoAlerte && (await invite.evaluate(() => { const e = window.__tapis?.()?.etat(); return !!e?.echange && e.echange.attaquant === 0 && !!document.querySelector('.tapis-etiquette .t-bang'); }))) { photoAlerte = true; await photo(invite, 'ligne-3b-invite-alerte'); }
+  const b = await jouer(invite);
   if (a && b) vu = { hote: a, invite: b };
   if (a && b && !photoCombat && Date.now() - debut > 6000) { photoCombat = true; await photo(hote, 'ligne-3-hote-combat'); await photo(invite, 'ligne-3-invite-combat'); }
   if (process.env.QUITTE && Date.now() - debut > 8000 && (await invite.$('.tapis-quitter'))) { await invite.tap('.tapis-quitter'); break; }
@@ -91,6 +94,7 @@ for (;;) {
   if (Date.now() - debut > 400000) { defauts.push('le combat ne finit pas'); break; }
   await hote.waitForTimeout(120);
 }
+if (!photoAlerte && !process.env.QUITTE) defauts.push('le « ! » au-dessus de l\'adversaire n\'a jamais été vu chez l\'invité');
 for (const [p, nom] of [[hote, 'hôte'], [invite, 'invité']]) {
   try { await p.waitForSelector('main.amis h1', { timeout: 30000 }); } catch { defauts.push(`${nom} : pas d'écran de fin`); }
 }

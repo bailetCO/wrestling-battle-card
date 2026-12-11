@@ -34,13 +34,14 @@ export interface EtatChrono {
   joue: { gagnant: Joueur; choix: Choix; duree: number } | null;
   sansAttaque: [number, number]; // secondes depuis la dernière attaque jouée par chacun (passivité au temps)
   reprise: number; // secondes avant de pouvoir lancer de nouveau, après un échange (on se replace)
+  course: [number, number]; // secondes de déplacement sans s'arrêter (accélération : REGLES.combatChrono.course)
   souffle: [number, number]; // Second souffle en cours : secondes qui restent à souffler, immobile (0 : il ne souffle pas)
 }
 
 const depart = (): [Point, Point] => [{ x: -C.tapis.ecartDepart / 2, z: 0 }, { x: C.tapis.ecartDepart / 2, z: 0 }];
 
 export function creerCombatChrono(a: string | DefLutteur, b: string | DefLutteur): EtatChrono {
-  return { combat: creerCombat(a, b, { monde: true }), reste: C.periodeS, pos: depart(), recharges: [{}, {}], echange: null, cinematique: 0, joue: null, sansAttaque: [0, 0], reprise: 0, souffle: [0, 0] };
+  return { combat: creerCombat(a, b, { monde: true }), reste: C.periodeS, pos: depart(), recharges: [{}, {}], echange: null, cinematique: 0, joue: null, sansAttaque: [0, 0], reprise: 0, course: [0, 0], souffle: [0, 0] };
 }
 
 export const distanceLutteurs = (e: EtatChrono): number => Math.hypot(e.pos[0].x - e.pos[1].x, e.pos[0].z - e.pos[1].z);
@@ -234,6 +235,39 @@ export function prendreLeDosChrono(etat: EtatChrono, j: Joueur, delaiMs: number)
   return e;
 }
 
+/** Ce que vaut la poussée d'un lutteur au contact : la force de sa carte × la part d'endurance qui lui reste. */
+export function puissancePoussee(e: EtatChrono, j: Joueur): number {
+  const l = e.combat.joueurs[j];
+  return l.def.force * Math.max(0, l.endurance) / l.def.enduranceMax;
+}
+
+// Les lutteurs se touchent : ils ne se traversent pas, et celui qui avance en poussant plus fort fait reculer l'autre.
+function contact(e: EtatChrono, faits: [Point, Point], dt: number) {
+  const P = C.poussee;
+  let dx = e.pos[1].x - e.pos[0].x, dz = e.pos[1].z - e.pos[0].z, d = Math.hypot(dx, dz);
+  if (d >= P.contact) return;
+  if (d < 1e-6) { dx = 1; dz = 0; d = 1; }
+  const u = { x: dx / d, z: dz / d }; // du joueur 0 vers le joueur 1
+  const vmax = (j: Joueur) => (e.course[j] >= C.course.apresS ? C.course.vitesse : C.vitesse);
+  // L'élan de chacun vers l'autre : 1 s'il avance droit sur lui à fond, négatif s'il recule.
+  const elan: [number, number] = [(faits[0].x * u.x + faits[0].z * u.z) / vmax(0), -(faits[1].x * u.x + faits[1].z * u.z) / vmax(1)];
+  const poussee = LES_DEUX.map((j) => (elan[j] < 0 ? 0 : puissancePoussee(e, j) * Math.max(elan[j], P.resistance))) as [number, number];
+  const manque = P.contact - d;
+  const bouger = (j: Joueur, m: number) => { const s = j === 0 ? -1 : 1; e.pos[j] = { x: e.pos[j].x + u.x * m * s, z: e.pos[j].z + u.z * m * s }; };
+  // D'abord, chacun est repoussé de ce qu'il a avancé (à parts égales si aucun n'avançait) : ils se touchent, sans plus.
+  const a0 = Math.max(0, elan[0]), a1 = Math.max(0, elan[1]), somme = a0 + a1;
+  bouger(0, manque * (somme > 0 ? a0 / somme : 0.5));
+  bouger(1, manque * (somme > 0 ? a1 / somme : 0.5));
+  // Puis celui qui avance en poussant plus fort gagne du terrain : l'autre recule, lui suit et se fatigue.
+  const fort: Joueur = poussee[0] >= poussee[1] ? 0 : 1, faible = autre(fort);
+  if (!(elan[fort] > 0 && poussee[fort] > poussee[faible])) return;
+  const recul = P.vitesse * ((poussee[fort] - poussee[faible]) / poussee[fort]) * Math.min(1, elan[fort]) * dt;
+  bouger(faible, recul);
+  bouger(fort, -recul);
+  const l = e.combat.joueurs[fort];
+  l.endurance = Math.max(0, l.endurance - P.enduranceParS * dt);
+}
+
 // Le temps passe de `dt` secondes. `vitesses` : où chaque lutteur veut aller (mètres par seconde ; limité à
 // REGLES.combatChrono.vitesse). On ne se déplace pas pendant une fenêtre de réponse ni pendant une action.
 export function avancer(etat: EtatChrono, dt: number, vitesses: [Point, Point], hasard: Hasard, options: OptionsChrono = {}): EtatChrono {
@@ -241,12 +275,20 @@ export function avancer(etat: EtatChrono, dt: number, vitesses: [Point, Point], 
   const e = structuredClone(etat);
   const phase = phaseChrono(e);
   if (phase === 'libre') {
+    const faits: [Point, Point] = [{ x: 0, z: 0 }, { x: 0, z: 0 }]; // la vitesse réelle de chacun
     for (const j of LES_DEUX) {
-      if (e.souffle[j] > 0) continue; // il souffle : il ne bouge pas
-      const v = vitesses[j], n = Math.hypot(v.x, v.z), k = n > C.vitesse ? C.vitesse / n : 1;
-      e.pos[j] = { x: e.pos[j].x + v.x * k * dt, z: e.pos[j].z + v.z * k * dt };
+      if (e.souffle[j] > 0) { e.course[j] = 0; continue; } // il souffle : il ne bouge pas
+      const v = vitesses[j], n = Math.hypot(v.x, v.z);
+      if (n < C.vitesse * C.course.bouge) { e.course[j] = 0; continue; }
+      // Il court depuis assez longtemps, à fond : il accélère.
+      const lance = e.course[j] >= C.course.apresS && n >= C.vitesse * C.course.pleine;
+      const k = (n > C.vitesse ? C.vitesse / n : 1) * (lance ? C.course.vitesse / C.vitesse : 1);
+      e.course[j] += dt;
+      faits[j] = { x: v.x * k, z: v.z * k };
+      e.pos[j] = { x: e.pos[j].x + faits[j].x * dt, z: e.pos[j].z + faits[j].z * dt };
     }
-  }
+    contact(e, faits, dt);
+  } else e.course = [0, 0];
   // Récupération en continu, plus vite hors de portée (mesurée avant de bouger : la distance du début du pas).
   const facteur = distanceLutteurs(etat) > C.portee ? C.recuperation.loin : C.recuperation.aPortee;
   for (const j of LES_DEUX) {

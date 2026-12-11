@@ -9,7 +9,7 @@
 import { ACTIONS, REGLES } from './config';
 import { choixCerveau, choixPossibles, coutChoix, type NiveauCerveau } from './cerveau';
 import { souffleDispo, zoneEndurance } from './combat';
-import {
+import { puissancePoussee,
   avancer, distanceLutteurs, lancer, phaseChrono, refusLancer, refusRepondre, refusSouffler, repondre, souffler,
   type EtatChrono, type OptionsChrono, type Point,
 } from './combat-chrono';
@@ -128,6 +128,9 @@ export function deciderTapis(
     lance = false;
   } else if (maniere === 'attend' && m.sansEchange < O.patience && d > C.portee) {
     but = { x: 0, z: 0 }; // il tient le centre et laisse venir
+  } else if (d <= C.portee && O.pousse.niveaux.includes(niveau) && zoneEndurance(l.endurance, l.def.enduranceMax, l.def) === 'verte'
+    && puissancePoussee(e, j) >= puissancePoussee(e, autre(j)) * O.pousse.marge) {
+    but = lui; // il domine au contact : il avance sur lui pour le faire reculer (et le sortir du cercle)
   } else {
     but = place(e, j, niveau, O.distance[maniere]);
   }

@@ -1085,3 +1085,14 @@ dans l'arène, Légendaire dans la tour.
   gardés : décisions, journal, LISEZ-MOI des lots, scene.ts — `tourner` + `rouler`, caméra de ville + `zoomEssai`), puis
   versée dans monde-ouvert. 2 095 tests réussis. Robot, tour complet : les deux défauts « Mon équipe » ont disparu ; le
   troisième (« Régler le monde ») venait du robot, en retard sur le menu regroupé (forme / style) : contrôle mis à jour.
+
+## Combat 3D : retours de Corentin après l'essai contre Malik (11/12/2026, QCM) — codé
+
+- Accélération : 3 m/s après 1 s de course (QCM : « 3 m/s, net »). `REGLES.combatChrono.course`.
+- Poussée au contact : force × endurance du moment ; pousser coûte un peu d'endurance (1 point par seconde, chiffre
+  choisi par Claude) ; l'ordinateur pousse dès le niveau normal. `REGLES.combatChrono.poussee`, `ordi.pousse`.
+  Chiffres choisis par Claude, à sentir au doigt : contact 0,6 m, recul 1,5 m/s au plus, résistance 60 %, marge 15 %.
+- Touches : actions en ronds à icône au-dessus de la famille ; « ! » au-dessus de l'adversaire ; familles en surbrillance.
+- Mesure après ces règles (`npm run tapis -- 1000`) : facile 79,1 %, normal 63,7 %, fort 44,5 %, expert 32,1 % (avant :
+  78,6 / 65,0 / 48,1 / 32,7). Sorties de zone gagnées par l'ordinateur fort : 0,64 par combat.
+- Limite : le joueur simulé ne pousse pas et n'esquive pas la poussée ; l'effet réel sur un humain reste à sentir.

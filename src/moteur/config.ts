@@ -3010,6 +3010,15 @@ export const REGLES = {
     lanceurs: ['attaque', 'defense', 'contre', 'feinte'] as readonly string[],
     tapis: { rayon: 4.5, ecartDepart: 2 }, // cercle de 9 m ; les lutteurs repartent du centre, à 2 m l'un de l'autre
     vitesse: 2, // mètres par seconde, au plus
+    // Accélération (Corentin, 11/12/2026, QCM) : après `apresS` secondes de déplacement sans s'arrêter, celui qui court
+    // à fond (au moins `pleine` de la vitesse) passe à `vitesse`. Il s'arrête, lance ou répond : il repart de zéro.
+    course: { apresS: 1, vitesse: 3, pleine: 0.95, bouge: 0.1 },
+    // Poussée au contact (Corentin, 11/12/2026, QCM). Les lutteurs ne se traversent pas : à moins de `contact` mètres, ils
+    // se touchent. Celui qui avance sur l'autre le fait reculer s'il pousse plus fort. Sa poussée : force de la carte ×
+    // part d'endurance qui lui reste × son élan (1 : il avance droit sur lui ; celui qui ne recule pas résiste au moins à
+    // `resistance`). Recul : `vitesse` m/s × (écart des poussées ÷ la plus forte) × son élan. Pousser coûte
+    // `enduranceParS` points d'endurance par seconde. Poussé hors du cercle : sortie de zone (sortieAPied).
+    poussee: { contact: 0.6, vitesse: 1.5, resistance: 0.6, enduranceParS: 1 },
     reculParPoint: 0.4,
     // Second souffle sur le tapis (Corentin, 11/12/2026) : le lutteur reste `dureeS` secondes sans bouger ni répondre, puis
     // reçoit le gain du Second souffle (REGLES.souffle). Attaqué pendant ce temps : jugé comme en cartes (1 point de plus).
@@ -3093,6 +3102,9 @@ export const REGLES = {
         marge: 0.2, punit: ['normal', 'fort', 'expert'] as readonly string[] },
       // Le bord : à moins de `marge` mètres du bord, ces niveaux reviennent vers le centre ; `pousse` : ces niveaux se
       // placent entre le centre et l'adversaire, pour le faire reculer vers le bord.
+      // Pousser (Corentin, 11/12/2026, QCM) : ces niveaux, à portée, avancent sur un adversaire qu'ils dominent (poussée
+      // au moins `marge` fois la sienne), tant qu'ils sont en zone verte d'endurance.
+      pousse: { niveaux: ['normal', 'fort', 'expert'] as readonly string[], marge: 1.15 },
       bord: { marge: 1, evite: ['normal', 'fort', 'expert'] as readonly string[], pousse: ['fort', 'expert'] as readonly string[] },
     },
   },
