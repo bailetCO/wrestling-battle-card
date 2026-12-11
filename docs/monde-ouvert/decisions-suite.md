@@ -393,3 +393,13 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - Remplacement par la version corrigée : même nom de fichier, même allègement ; le test « modèle à squelette » dit s'il convient.
 - `REGLES.monde.modeles.poidsMaxSquelette` (300 Ko) ; `REGLES.skins.tete` = `'skin'` ; `mannequin-bleu` gardé en réserve.
 - Défauts connus du provisoire (silhouette mince, pas d'yeux, cheveux et barbe déchirés, couleurs pâles) : attendus, non retouchés ici.
+
+## Eric en 3D branché, traducteur de squelette (11/12/2026, discussion secondaire)
+- Décisions de Corentin (QCM) : faire le traducteur maintenant ; poids = détail selon le rôle (650 Ko pour les personnages
+  importants, 300 Ko pour les autres).
+- `outils/squelette-meshy/convertir.py` : renomme les os (LeftUpLeg → LeftLeg, LeftLeg → LeftShin, Spine02 → Body), met le
+  personnage dans la pose de repos du Cocoach, réécrit tous les os sans rotation. Le jeu n'a pas changé d'une ligne.
+- `src/monde/modeles/eric.glb` : 3,4 Mo reçus → 614 Ko (peau en 1024, forme intacte, 65 os). Il remplace l'ancien Eric à
+  pièces (gardien du Vestiaire, skin). Le fichier reçu reste hors du dépôt (page privée de la discussion locale).
+- Lot 41 : même outil pour chaque personnage ; dire pour chacun s'il est « détaillé » (`REGLES.monde.modeles.detailles`).
+- Pas encore mesuré : le temps de chargement sur un vrai téléphone avec plusieurs personnages détaillés.

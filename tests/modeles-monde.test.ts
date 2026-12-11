@@ -56,7 +56,7 @@ test('Modèles 3D : chaque personnage de la liste existe dans un lieu du monde',
 
 test('Modèles 3D : un fichier par modèle utile, ni plus ni moins, et aucun trop lourd', () => {
   assert.deepEqual(FICHIERS, modelesUtiles());
-  for (const nom of FICHIERS) assert.ok(lire(nom).octets <= (lire(nom).j.skins?.length ? M.poidsMaxSquelette : M.poidsMax), `${nom} : ${lire(nom).octets} octets`);
+  for (const nom of FICHIERS) assert.ok(lire(nom).octets <= limiteDe(nom), `${nom} : ${lire(nom).octets} octets`);
 });
 
 test('Modèles 3D : Marwan, Johnny, Yalouz et Yanis sont branchés tels quels, là où ils apparaissent (exception de Corentin, ces quatre fichiers seulement)', () => {
@@ -115,20 +115,32 @@ test('Modèles 3D : le mannequin provisoire a les 15 pièces du gabarit, chacune
   }
 });
 
-test('Modèles 3D : le modèle à squelette du joueur a les 15 os du gabarit, sans rotation au repos, et reste sous sa limite de poids', () => {
+/** La limite de poids d'un fichier : modèle à pièces, modèle à squelette, ou personnage important (détail selon le rôle). */
+function limiteDe(nom: string): number {
+  if (!(lire(nom).j as { skins?: unknown[] }).skins?.length) return M.poidsMax;
+  return M.detailles.includes(nom) ? M.poidsMaxDetaille : M.poidsMaxSquelette;
+}
+
+test('Modèles 3D : un modèle à squelette a les 15 os du gabarit, sans rotation au repos, et reste sous la limite de son rôle', () => {
   assert.equal(M.joueur, 'cocoach-equilibre');
-  const { j, octets } = lire(M.joueur) as ReturnType<typeof lire> & { j: { skins?: { joints: number[] }[] } };
-  assert.ok(j.skins?.length, 'il a une peau');
-  assert.ok(octets > M.poidsMax && octets <= M.poidsMaxSquelette, `${octets} octets`);
-  const os = new Set((j.skins as { joints: number[] }[]).flatMap((s) => s.joints));
-  for (const [piece, parent] of Object.entries(PIECES_ARTICULEES)) {
-    const k = j.nodes.findIndex((x, n) => x.name === piece && os.has(n));
-    assert.ok(k >= 0, `os ${piece}`);
-    assert.ok(!j.nodes[k].rotation && !j.nodes[k].scale, `${piece} : ni rotation ni échelle au repos (plier = tourner autour de X)`);
-    // Porté par la bonne pièce, directement ou par un os intermédiaire (Spine, Neck, épaule).
-    if (parent) { let p = k, vu = false; for (let n = 0; n < 4 && !vu; n++) { p = j.nodes.findIndex((x) => (x.children ?? []).includes(p)); vu = p >= 0 && j.nodes[p].name === parent; } assert.ok(vu, `${piece} est porté par ${parent}`); }
+  const squelettes = FICHIERS.filter((nom) => (lire(nom).j as { skins?: unknown[] }).skins?.length);
+  assert.ok(squelettes.includes(M.joueur) && squelettes.includes('eric'), `modèles à squelette : ${squelettes.join(', ')}`);
+  for (const nom of M.detailles) assert.ok(squelettes.includes(nom), `${nom} est dit « détaillé » sans être un modèle à squelette`);
+  assert.ok(M.poidsMax < M.poidsMaxSquelette && M.poidsMaxSquelette < M.poidsMaxDetaille);
+  for (const nom of squelettes) {
+    const { j, octets } = lire(nom) as ReturnType<typeof lire> & { j: { skins?: { joints: number[] }[] } };
+    assert.ok(octets <= limiteDe(nom), `${nom} : ${octets} octets`);
+    const os = new Set((j.skins as { joints: number[] }[]).flatMap((s) => s.joints));
+    // Aucun os n'est tourné au repos, pas seulement les 15 : un os intermédiaire tourné fausserait ceux qu'il porte.
+    for (const k of os) assert.ok(!j.nodes[k].rotation && !j.nodes[k].scale, `${nom}, os ${j.nodes[k].name} : ni rotation ni échelle au repos`);
+    for (const [piece, parent] of Object.entries(PIECES_ARTICULEES)) {
+      const k = j.nodes.findIndex((x, n) => x.name === piece && os.has(n));
+      assert.ok(k >= 0, `${nom} : os ${piece}`);
+      // Porté par la bonne pièce, directement ou par des os intermédiaires (dos, cou, épaule).
+      if (parent) { let p = k, vu = false; for (let n = 0; n < 5 && !vu; n++) { p = j.nodes.findIndex((x) => (x.children ?? []).includes(p)); vu = p >= 0 && j.nodes[p].name === parent; } assert.ok(vu, `${nom} : ${piece} est porté par ${parent}`); }
+    }
+    assert.ok(!j.animations?.length, `${nom} : aucune animation`);
   }
-  assert.ok(!j.animations?.length, 'aucune animation');
 });
 
 test('Modèles 3D : le casier n° 13 a son corps et sa porte, sur sa charnière', () => {

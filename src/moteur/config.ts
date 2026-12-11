@@ -1956,6 +1956,10 @@ export const REGLES = {
       pasPnj: 7,
       poidsMax: 150_000,
       poidsMaxSquelette: 300_000, // un modèle à squelette (peau et os), plus détaillé (Corentin, 11/12/2026)
+      // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
+      // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
+      poidsMaxDetaille: 650_000,
+      detailles: ['eric'] as string[],
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
       sansModele: ['micka'],
       enReserve: ['malik', 'mannequin-bleu'], // fichiers gardés dans le jeu sans personnage du monde (skin de Malik et retour de son modèle ; mannequin d'essai)

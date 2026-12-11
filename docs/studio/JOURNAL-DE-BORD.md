@@ -390,3 +390,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   rien changer. Trois précautions : préférer l'os quand un maillage porte le même nom (`noeudDe`), ne jamais cacher le
   modèle d'après sa boîte de repos (`frustumCulled`), alléger sans simplifier ni fusionner (sinon le squelette casse).
 - Conséquence : la greffe de tête des skins n'a plus de sens avec une seule peau → un skin est le personnage entier.
+
+### 11/12/2026 — Traducteur de squelette (discussion secondaire du monde ouvert)
+- Appris : plutôt que d'apprendre au jeu un deuxième squelette, on convertit le fichier une fois, à la fabrication
+  (`outils/squelette-meshy/`) : nouvelle pose de repos calculée sur la peau, os réécrits sans rotation. Le jeu et ses poses
+  ne changent pas, et le même test contrôle tous les modèles à squelette.
+- Point fragile : 600 Ko par personnage détaillé ; à surveiller sur téléphone quand le lot 41 arrive.
