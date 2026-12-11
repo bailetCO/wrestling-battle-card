@@ -1137,3 +1137,19 @@ dans l'arène, Légendaire dans la tour.
 - Ce qui se fait ailleurs (résumé) : choix au chrono des jeux d'histoire (Telltale, As Dusk Falls, qui permet de couper
   les chronos) ; Sorcery! (combat rejouable) ; Yomi (choix secrets révélés ensemble ; penser à donner des indices sur
   l'adversaire pour que le choix ne soit pas du hasard).
+
+## Combat du monde ouvert : « BD à glisser, ton WBC » validé et bloqué (Corentin, 11/12/2026)
+
+- **Décision** : le combat par défaut du monde ouvert devient le format « BD à glisser », design « ton WBC »
+  (onglet « BD à glisser D · Ton WBC » de la page de maquettes, https://claude.ai/artifact/UazhphjwY1A6y9q47yQtkW).
+- Les cinq planches : 1 le choix (on glisse la case : haut attaque, bas défense, gauche feinte, droite contre) ;
+  2 l'action (les actions de la famille en petites cases à toucher) ; 3 la scène dessinée de la technique (« BAM ! ») ;
+  4 l'attente en ligne (même case chez les deux, choix cachés, mèche ; pas de glissé = action ratée) ; 5 la planche
+  du combat (les cases jouées, à garder).
+- Habillage : fond bleu nuit du jeu, or et orange, Roboto Condensed, cases claires à contour sombre et ombre dorée,
+  bandeaux de récit dorés, icônes d'action du jeu.
+- **À prévoir dès le départ** : l'habillage doit se décliner selon le lieu du monde (USA, Japon…) et selon le cadre
+  (arène, combat dehors, autre style de combat). Donc un « thème de combat » choisi par lieu, pas un style en dur.
+- **Gardés en réserve pour plus tard** (mêmes maquettes, un onglet chacun) : 1 ronds d'action, 2 bande dessinée,
+  3 cartes en main, 4 retransmission TV, 5 glisser, 6 BD à glisser d'origine, et les designs A manga, B comics pop,
+  C ligne claire. Le combat 3D au chrono (tapis, en ligne compris) reste sur la branche `claude/combat-3d-review-u1noi9`.
