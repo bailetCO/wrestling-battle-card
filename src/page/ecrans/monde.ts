@@ -37,8 +37,7 @@ import { aMonLutteur, annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, pr
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
 import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis } from '../../moteur';
-import { estStation, fenetreStation, stationsMetro, visiterStation } from '../../moteur/metro';
-import { VILLE_NEW_YORK } from '../../monde/new-york';
+import { guichetMetro, stationDeGare, texteTrajet, trajetPermis, visiterStation } from '../../moteur/metro';
 import { MODES_TOUR, championArene, defiArene, monteeOuverte, texteArene, texteMonteeFermee, carnetChambre, chambreACacher, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
 const modeTour = (x: string | undefined): ModeTour | null => MODES_TOUR.find((m) => m === x) ?? null;
 import { semaineDe } from '../../moteur';
@@ -317,6 +316,70 @@ let petiteModale = false;
 
 // Le personnage dont le rôle est présenté en ce moment : sa bulle garde l'onglet tant qu'on ne parle pas à un autre.
 let rolePresente: string | null = null;
+// Le métro de New York (règles : src/moteur/metro.ts). En descendant dans une gare, sa station entre au plan du joueur.
+let metroNouvelle: string | null = null; // la station qui vient d'entrer au plan : la contrôleuse le dit une fois
+function entrerGare(lieu: string) {
+  const id = stationDeGare(lieu);
+  if (!id) return;
+  const r = visiterStation(S.collection.metro, id);
+  if (r.nouvelle) { S.collection.metro = r.etat; sauver(S.collection); metroNouvelle = id; }
+}
+/** La contrôleuse : sa phrase, la roulette des stations (on la fait tourner du doigt) et un seul bouton, « Y aller ». */
+function guichetDuMetro(nom: string) {
+  const ici = stationDeGare(idLieu), X = REGLES.monde.newYork.metro.textes;
+  if (!ici) return;
+  const g = guichetMetro(S.collection.metro, ici, metroNouvelle === ici);
+  metroNouvelle = null;
+  const aller: Choix = { nom: X.aller, action: 'metro', arg: g.choisie ?? undefined };
+  ouvrirPetite({ nom, texte: g.texte, choix: g.choisie ? [aller] : [] });
+  const liste = petite?.querySelector<HTMLElement>('.mc-choix'), bouton = liste?.querySelector('button');
+  if (!g.choisie || !liste || !bouton || petite?.querySelector('.metro-roulette')) return;
+  const roue = document.createElement('div');
+  roue.className = 'metro-roulette';
+  roue.setAttribute('role', 'listbox'); roue.setAttribute('aria-label', 'Choisir la station');
+  for (const c of g.roulette) {
+    const cran = document.createElement('div');
+    cran.className = `metro-cran${c.ouverte && !c.ici ? '' : ' ferme'}`;
+    cran.dataset.station = c.id;
+    const n = document.createElement('b'); n.textContent = String(c.numero);
+    const t = document.createElement('span'); t.textContent = c.nom.replace(/^Station /, '');
+    const note = document.createElement('i'); note.textContent = c.ici ? X.ici : c.ouverte ? '' : `🔒 ${X.fermee}`;
+    cran.append(n, t, note);
+    cran.addEventListener('click', () => cran.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    roue.append(cran);
+  }
+  liste.before(roue);
+  // Le cran du milieu est la station choisie : le bouton la nomme ; une station fermée (ou celle où l'on est) le grise.
+  const choisir = () => {
+    const m = roue.getBoundingClientRect(), milieu = m.top + m.height / 2;
+    const crans = [...roue.querySelectorAll<HTMLElement>('.metro-cran')];
+    const pres = crans.reduce((a, c) => { const r = c.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - milieu) < Math.abs(a.getBoundingClientRect().top + a.getBoundingClientRect().height / 2 - milieu) ? c : a; }, crans[0]);
+    for (const c of crans) c.classList.toggle('choisi', c === pres);
+    const cran = g.roulette.find((c) => c.id === pres.dataset.station);
+    const ok = !!cran && cran.ouverte && !cran.ici;
+    aller.arg = ok ? cran.id : undefined;
+    bouton.disabled = !ok;
+    bouton.textContent = ok ? `${X.aller} · ${cran.nom.replace(/^Station /, '')}` : cran?.ici ? X.ici : X.fermee;
+  };
+  roue.addEventListener('scroll', choisir, { passive: true });
+  const depart = roue.querySelector<HTMLElement>(`[data-station="${g.choisie}"]`);
+  const caler = () => { if (depart) roue.scrollTop = depart.offsetTop - (roue.clientHeight - depart.offsetHeight) / 2; choisir(); };
+  caler(); requestAnimationFrame(caler);
+}
+/** Le trajet : les commandes figées, un écran noir « Prochain arrêt », puis on ressort devant l'escalier de la station. */
+function trajetMetro(vers: string) {
+  if (!couche) return;
+  const ecran = document.createElement('div');
+  ecran.className = 'metro-trajet';
+  const ligne = document.createElement('small'); ligne.textContent = REGLES.monde.newYork.metro.enseigne;
+  const t = document.createElement('p'); t.textContent = texteTrajet(vers);
+  ecran.append(ligne, t);
+  couche.append(ecran);
+  enCours?.figer(true); jouer('pop');
+  setTimeout(() => { enCours?.figer(false); enCours?.voyager('newyork', vers); }, REGLES.monde.newYork.metro.trajet * 0.6);
+  setTimeout(() => ecran.remove(), REGLES.monde.newYork.metro.trajet);
+}
+
 function oterPetite() {
   petite?.remove();
   petite = null;
@@ -565,7 +628,7 @@ function agir(c: Choix, titre: string) {
     case 'defi': oterPetite(); return lancerDefiJour();
     case 'malik': oterPetite(); return lancerMalik();
     // La Tour des Champions universitaires (New York) : `arg` est l'épreuve (tableau, etages, sansFilet).
-    case 'metro': { const s = stationsMetro(VILLE_NEW_YORK).find((x) => x.id === c.arg); oterPetite(); if (s) { enCours?.placer(s.arrivee.x, s.arrivee.z); jouer('pop'); } return; }
+    case 'metro': { const de = stationDeGare(idLieu), vers = c.arg; oterPetite(); if (de && vers && trajetPermis(S.collection.metro, de, vers)) trajetMetro(vers); return; }
     case 'areneDefi': oterPetite(); if (c.arg) lancerAreneQuartier(c.arg); return;
     case 'areneEquipe': { const id = c.arg; oterPetite(); if (id) fenetreChoixLutteur('Choisis ton lutteur', 'Qui l’affronte ? Touche une carte de ton équipe.', (l) => lancerAreneQuartier(id, l || undefined)); return; }
     case 'tourDuel': oterPetite(); if (c.arg) lancerDuelTour(c.arg); return;
@@ -1956,12 +2019,7 @@ function fenetreDe(b: Batiment) {
       choix: reponsesDuJour(jour).map((x, i) => ({ nom: x.texte, action: 'arbitreReponse' as const, arg: String(i) })) });
   }
   if (b.id === REGLES.tour.chambre.carnet.id) return ouvrirPetite({ nom: b.nom, texte: carnetChambre(S.collection.tour), choix: [] }); // le carnet de la chambre : où en est le joueur
-  if (estStation(b.id)) { // une bouche de métro : la station entre au plan du joueur, puis au plus deux directions
-    const r = visiterStation(S.collection.metro, b.id);
-    if (r.nouvelle) { S.collection.metro = r.etat; sauver(S.collection); }
-    const f = fenetreStation(S.collection.metro, b.id, r.nouvelle);
-    return ouvrirPetite({ nom: b.nom, texte: f.texte, choix: f.choix.map((x) => ({ nom: x.nom, action: 'metro' as const, arg: x.vers })) });
-  }
+  if (b.id === REGLES.monde.newYork.metro.controleuse.id) return guichetDuMetro(b.nom); // la contrôleuse du métro : sa roulette de stations
   if (championArene(b.id)) { // un champion de quartier devant son arène : le défi, sa seule revanche, puis rendez-vous dans la tour
     const X = REGLES.tour.arenes.textes, d = defiArene(S.collection.tour, b.id);
     const force = d ? ` Force : ${d.niveau === 'facile' ? 'tranquille' : d.niveau === 'normal' ? 'sérieux' : 'à fond'}${d.grade > 1 ? `, carte de niveau ${d.grade}` : ''}.` : '';
@@ -2289,7 +2347,7 @@ function assurerMonde() {
       const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l] && lieuPermis(l));
       enCours = m.lancerMonde(scene, {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
-        surLieu: (nom, id) => { oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
+        surLieu: (nom, id) => { entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         action: surAction,
         caches: aCacher(),

@@ -2638,16 +2638,22 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
 
 ### Le métro de New York (Corentin, 11/12/2026)
 
-- Une seule ligne, « la ligne des Champions », **gratuite**, six stations du nord au sud : Harlem, Upper East Side,
-  Midtown, Tour des Champions, Village, Wall Street. Une bouche de métro (un petit kiosque vert) au coin sud-est du pâté
-  de chaque arène et de la tour.
-- **Une station s'ouvre quand le joueur y est passé à pied** (il touche la bouche de métro). Elle reste ouverte ensuite
-  (sauvegarde : `metro`).
-- D'une station, la fenêtre propose au plus deux trajets : la prochaine station ouverte en direction de Harlem (nord) et
-  la prochaine en direction de Wall Street (sud) ; les stations pas encore visitées sont sautées. Avec une seule
-  station ouverte, le texte dit d'aller à pied à une autre bouche.
-- On arrive dans la rue, au coin de la station choisie, et sa fenêtre s'ouvre (pour enchaîner un autre trajet).
-- Règles : `src/moteur/metro.ts` ; chiffres et textes : `REGLES.monde.newYork.metro` ; tests : `tests/metro.test.ts`.
+- Une seule ligne, « la ligne des Champions », **gratuite**, six stations numérotées du nord au sud : 1 Harlem,
+  2 Upper East Side, 3 Midtown, 4 Tour des Champions, 5 Village, 6 Wall Street.
+- **L'entrée, dans la rue** : au coin sud-est du pâté de chaque arène et de la tour, un escalier qui plonge dans le
+  sol, rambardes vertes, deux lampadaires à globe rouge, le panneau « METROPOLITAIN » et le numéro de la station. Le
+  joueur se présente devant l'escalier : bulle « Descendre · Station … ».
+- **La gare** : un quai, des barrières qui ferment l'accès aux voies, les rails, le mur de carreaux blancs, la plaque
+  au nom et au numéro de la station. Chaque gare a la couleur de son quartier (la tour : doré).
+- **La contrôleuse**, devant les barrières, demande où aller : une **roulette** montre les six stations ; on la fait
+  tourner du doigt et un seul bouton, « Y aller », valide (jamais plus d'un choix). Une station pas encore sur le plan
+  est grisée avec un cadenas : le bouton se grise aussi.
+- **Une station entre au plan du joueur quand il y est descendu une fois** (sauvegarde : `metro`). Avec une seule
+  station, la contrôleuse explique qu'il faut descendre à pied dans une autre.
+- **Le trajet** : écran noir « Prochain arrêt : … » (durée : `trajet`), puis le joueur ressort dans la rue, devant
+  l'escalier de la station choisie.
+- Règles : `src/moteur/metro.ts` ; chiffres et textes : `REGLES.monde.newYork.metro` ; dessin : `src/monde/metro3d.ts` ;
+  tests : `tests/metro.test.ts`. La contrôleuse est une silhouette provisoire (son image reste à faire).
 
 ### Les habitants et les panneaux de New York (Corentin, 10/12/2026)
 

@@ -136,7 +136,7 @@ export const bordDe = (lieu: Pick<Lieu, 'limite' | 'terrain'>): Bord => lieu.lim
 
 // Le mot de la bulle d'interaction d'un élément.
 export function verbeDe(b: Batiment): string {
-  if (b.interieur) return `Entrer · ${b.nom}`;
+  if (b.interieur) return b.verbe ?? `Entrer · ${b.nom}`;
   if (b.sortie) return 'Sortir';
   if (b.vers) return b.verbe ?? `Traverser · ${b.nom}`;
   if (b.dialogue) return `Parler · ${b.nom}`;

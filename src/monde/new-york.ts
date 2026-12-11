@@ -37,6 +37,18 @@ export function construireHallTour(): Lieu {
   };
 }
 
+/** Les six gares du métro : un quai, la contrôleuse devant les barrières (sa phrase et sa roulette : l'écran du monde). */
+export function construireGares(): Lieu[] {
+  const G = V.metro.gare, K = V.metro.controleuse;
+  return stationsMetro(VILLE_NEW_YORK).map((s) => ({
+    id: s.gare, nom: `${s.nom} · n° ${s.numero}`, limite: { l: G.l, p: G.p }, depart: { x: 0, z: G.p / 2 - 3.8 }, dehors: { lieu: 'newyork', objet: s.id },
+    objets: [
+      perso(K.id, K.nom, K.x, -G.p / 2 + K.recul, 'sud', '…'),
+      maison('sortie', 'Sortie', null, 0, G.p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true }),
+    ],
+  }));
+}
+
 /** La chambre de l'étage 100 (grande montée) : le lit, la fenêtre, le carnet. On en ressort dans le hall de la tour. */
 export function construireChambreTour(): Lieu {
   const C = TOUR.chambre, X = C.textes;
@@ -88,8 +100,8 @@ export function construireNewYork(sources: Record<string, Lieu>): Lieu {
       const a = VILLE_NEW_YORK.immeubles.find((b) => b.arene === c.arene);
       return a ? [perso(c.id, `${c.nom}, champion de ${c.quartier}`, a.x, a.z + a.p / 2 + V.arene.recul, 'sud', '…')] : [];
     }),
-    // Les bouches de métro (règles : src/moteur/metro.ts) : une par arène et une à la tour. Texte et choix : l'écran du monde.
-    ...stationsMetro(VILLE_NEW_YORK).map((s) => ({ ...maison(s.id, s.nom, null, s.x, s.z, V.metro.cote, V.metro.cote, V.metro.h, 'sud'), objet: true, dialogue: { qui: s.nom, texte: '…' } })),
+    // Les entrées de métro (règles : src/moteur/metro.ts) : une par arène et une à la tour. On y descend dans sa gare.
+    ...stationsMetro(VILLE_NEW_YORK).map((s) => maison(s.id, s.nom, null, s.x, s.z, V.metro.l, V.metro.p, V.metro.h, 'sud', { interieur: s.gare, verbe: `Descendre · ${s.nom}` })),
   ];
   return {
     id: 'newyork', nom: VILLE_NEW_YORK.nom, decor: 'ville', limite: null, terrain: VILLE_NEW_YORK.terrain, ville: VILLE_NEW_YORK,

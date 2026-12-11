@@ -8,6 +8,7 @@
 // clair et ses dimensions. Les tailles du catalogue sont « à taille humaine » (une personne d'1,90 m) ; dans le monde,
 // tout est grossi de GRAND (les personnages y mesurent 3,20 m).
 
+import { REGLES } from '../moteur/config';
 import type { Batiment, Lieu } from '../moteur/monde';
 
 /** De combien un meuble du catalogue est grossi dans le monde (les personnages mesurent 3,20 m au lieu d'1,90 m). */
@@ -213,6 +214,15 @@ const SALLES: Record<string, (l: number, p: number) => DecoSalle> = {
 const SALLE_NUE: DecoSalle = { mur: 0xe8dcc8, bas: 0x8a6a4a, sol: 0xb08a5a, poses: [] };
 
 /** La décoration d'une salle (ses couleurs, ses meubles). Un meuble qui dépasserait des murs est laissé de côté. */
+// Les six gares du métro de New York : quai de dalles claires, soubassement à la couleur de la station, deux bancs.
+{
+  const Q = REGLES.monde.newYork.quartiers, G = REGLES.monde.newYork.metro;
+  for (const g of G.stations) {
+    const couleur = Q.find((q) => q.arene.id === g.arene)?.toit ?? G.gare.couleurTour;
+    SALLES[g.gare] = (l, p) => { const W = murs(l, p); return { mur: 0xf4f1ea, bas: couleur, sol: 0xd6d1c4, motif: 0xc9c3b4, poses: [W.ouest('banc', -1.5), W.est('banc', -1.5), W.ouest('affiche', 1.2), W.est('affiche', 1.2), W.ouest('horloge', -3), W.est('lampe-murale', -3), W.ouest('plante', 3.4), W.est('plante', 3.4)] }; };
+  }
+}
+
 export function decoDe(lieu: Pick<Lieu, 'id' | 'limite'>): DecoSalle {
   if (!lieu.limite || !SALLES[lieu.id]) return SALLE_NUE;
   const { l, p } = lieu.limite, d = SALLES[lieu.id](l, p);

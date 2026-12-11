@@ -5267,3 +5267,18 @@ button.ml-bloc:active { filter: brightness(.9); }
 .beta-fenetre-boutons { border-bottom: 0; padding: 12px 0 0; }
 @keyframes beta-compteur-arrive { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .beta-compteur { animation: none; } }
+
+/* Le métro de New York (11/12/2026) : la roulette de la contrôleuse et l'écran du trajet. */
+.monde-carte .metro-roulette { clear: both; position: relative; height: 132px; margin-top: 10px; overflow-y: auto; scroll-snap-type: y mandatory; border-radius: 14px; background: #0b1c3d; box-shadow: inset 0 0 0 2px #2f8f5b; padding: 44px 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(#0000, #000 30%, #000 70%, #0000); mask-image: linear-gradient(#0000, #000 30%, #000 70%, #0000); }
+.monde-carte .metro-roulette::-webkit-scrollbar { display: none; }
+.monde-carte .metro-cran { scroll-snap-align: center; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; color: #f4f1ea; font: 700 16px/1.1 system-ui, -apple-system, sans-serif; opacity: .55; transition: opacity .15s, transform .15s; }
+.monde-carte .metro-cran b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #f1e3a0; color: #14532d; font-size: 15px; }
+.monde-carte .metro-cran span { flex: 1; text-align: left; }
+.monde-carte .metro-cran i { font: 600 12px/1 system-ui, -apple-system, sans-serif; color: #b9c4d8; }
+.monde-carte .metro-cran.choisi { opacity: 1; transform: scale(1.04); background: #17396f; border-radius: 10px; }
+.monde-carte .metro-cran.ferme span { color: #8d98ad; }
+.monde-carte .mc-choix button:disabled { background: #6b7385; color: #dfe4ee; }
+.metro-trajet { position: absolute; inset: 0; z-index: 60; display: grid; place-content: center; gap: 12px; text-align: center; background: #05070c; color: #f1e3a0; animation: metro-trajet 1.7s ease both; }
+.metro-trajet small { font: 800 14px/1 system-ui, -apple-system, sans-serif; letter-spacing: .28em; color: #45c878; }
+.metro-trajet p { margin: 0; padding: 0 24px; font: 800 24px/1.25 system-ui, -apple-system, sans-serif; }
+@keyframes metro-trajet { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }

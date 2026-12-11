@@ -37,6 +37,8 @@ import { peutRouler } from '../moteur/trottinette';
 import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle } from './meubles';
+import { dessinerBouche } from './metro3d';
+import { estStation, stationsMetro } from '../moteur/metro';
 import { dessinerPiste, estDeLaPiste } from './piste';
 
 export interface EtatMonde { lieu: string; x: number; z: number; angle?: number; depuis?: string }
@@ -445,6 +447,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         leve = bas; courant = b.id;
       }
       if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis', Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
+      if (lieu.ville && estStation(b.id)) { const s = stationsMetro(lieu.ville).find((x) => x.id === b.id); if (s) { dessinerBouche(b, s, { sol: SOL, bloc, poser, mat }); continue; } } // une entrée de métro
       if (b.id.endsWith('-bateau') || b.id.endsWith('-navette')) { bateau(b); continue; }
       if (b.id === REGLES.corentin.bunker.rocher || b.id === REGLES.corentin.bunker.entree) { bunker(b, b.id === REGLES.corentin.bunker.entree); continue; }
       if (T && b.id.includes('-belvedere-')) { belvedere(b, T); continue; }

@@ -9,6 +9,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Batiment, Lieu } from '../moteur/monde';
 import { estPersonnage } from '../moteur/pnj';
+import { REGLES } from '../moteur/config';
+import { dessinerVoies } from './metro3d';
 import { GRAND, MEUBLES, MEUBLE_DE, decoDe, type Face, type IdMeuble } from './deco';
 
 // Ce que la scène prête au dessin des salles (src/monde/scene.ts).
@@ -394,6 +396,7 @@ const faceDe = (b: Batiment): Face => { const dx = b.porte.x - b.x, dz = b.porte
 
 /** La hauteur des murs d'une salle (les personnages mesurent 3,20 m). */
 export const HAUT_MUR = 5;
+const M_STATIONS = REGLES.monde.newYork.metro.stations;
 
 /**
  * Dessine une salle : son sol, ses trois murs (le quatrième est ouvert vers la caméra), sa porte de sortie, sa
@@ -416,7 +419,11 @@ export function dessinerSalle(lieu: Lieu, objets: readonly Batiment[], A: Atelie
     o.b(couche ? 0.42 : large, 0.14, couche ? large : 0.42, filet, x, hb, z); o.b(couche ? 0.4 : large, 0.2, couche ? large : 0.4, sombre(D.bas, 0.3), x, 0.1, z);
     o.b(couche ? 0.42 : large, 0.16, couche ? large : 0.42, filet, x, HAUT_MUR, z);
   };
-  mur(l + 0.6, 0, -p / 2 - 0.15, false, 0); mur(p, -l / 2 - 0.15, 0, true, 1); mur(p, l / 2 + 0.15, 0, true, 1);
+  // Une gare du métro (src/monde/metro3d.ts) : pas de mur au fond, mais les barrières, les voies et le mur d'en face.
+  const station = M_STATIONS.findIndex((s) => s.gare === lieu.id);
+  if (station >= 0) dessinerVoies(l, p, D.bas, M_STATIONS[station].nom.replace(/^Station /, ''), station + 1, o, A);
+  else mur(l + 0.6, 0, -p / 2 - 0.15, false, 0);
+  mur(p, -l / 2 - 0.15, 0, true, 1); mur(p, l / 2 + 0.15, 0, true, 1);
   o.b(l + 0.6, 0.25, 0.3, sombre(D.bas, 0.3), 0, 0.125, p / 2 + 0.15); // le seuil, côté caméra
   // La sortie : un grand paillasson vert fléché (la flèche montre le sud), deux montants dorés à lanterne verte.
   const sortie = objets.find((b) => b.sortie);

@@ -34,7 +34,7 @@ const atteints = (() => {
 const atteint = (x: number, z: number) => atteints.has(`${Math.round(x / PAS)},${Math.round(z / PAS)}`);
 
 test('New York est un lieu du monde : une ville, pas une île', () => {
-  assert.deepEqual(Object.keys(LIEUX).slice(-3), ['newyork', 'tour', 'tour-chambre'], 'ajoutés après l’archipel');
+  assert.deepEqual(Object.keys(LIEUX).slice(-9, -6), ['newyork', 'tour', 'tour-chambre'], 'ajoutés après l’archipel');
   assert.equal(NEW_YORK.decor, 'ville');
   assert.ok(NEW_YORK.ville && NEW_YORK.terrain);
   assert.equal(NEW_YORK.terrain!.quai, V.bordQuai, 'la côte est un quai');

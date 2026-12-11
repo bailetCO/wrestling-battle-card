@@ -480,3 +480,17 @@ dans l'arène, Légendaire dans la tour.
 - Vérifié : tests du métro (7), essai dans l'aperçu (deux stations visitées, trajet, aucune erreur, aucune sortie
   vers le vrai serveur), robot sur New York.
 - Reste : un vrai modèle de bouche de métro ; les stations sur la grande carte ; à confirmer : 80 pièces la revanche.
+
+### Métro, deuxième version : escalier, gare, contrôleuse et roulette (Corentin, 11/12/2026)
+
+- Demande de Corentin (avec quatre photos du métro parisien) : la station est un bâtiment ; le joueur se présente
+  devant un escalier qui plonge dans le sol (panneau « Metropolitain » et numéro de la gare) ; dedans, une gare ; devant
+  les rails fermés par des protections, une contrôleuse demande où aller, avec une roulette (pas de choix multiples).
+- Ses réponses (QCM) : la roulette n'ouvre que les stations visitées (les autres grisées, cadenas) ; quai aux
+  couleurs du quartier ; contrôleuse en silhouette simple pour l'instant ; petit trajet animé.
+- Fait : la première version (kiosque vert, deux boutons de direction) est remplacée. Photo :
+  `photos/new-york-maquettes/metro-escalier-gare-roulette.jpg`.
+- Choix de Claude : une station entre au plan quand on y **descend** (et non plus en touchant un kiosque) ; l'escalier
+  est étroit (1,1 m) parce que le trottoir à côté de la tour ne laisse que 1,5 m ; entrée inspirée des photos, en
+  formes simples, sans copier une entrée existante.
+- Reste : l'image de la contrôleuse (fiche 4 vues), un vrai modèle 3D de l'entrée, les stations sur la grande carte.

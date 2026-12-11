@@ -2110,25 +2110,29 @@ export const REGLES = {
         { nom: 'Financial District', jusqua: 999, min: 12, max: 24, facades: [0x8a7aa8, 0x9a86b5, 0x7a6a98], toit: 0x66508a,
           arene: { id: 'arene-wall-street', nom: 'Arène de Wall Street', x: 10.5, z: 207 } },
       ],
-      // Le métro (Corentin, 11/12/2026) : une seule ligne, du nord au sud (l'ordre de `stations`), gratuite. Une bouche
-      // de métro au coin sud-est du pâté de chaque arène (`arene`) et de la Tour des Champions (`tour`), sur le trottoir :
-      // un carré de `cote` mètres, haut de `h`, à `retrait` du coin. Une station s'ouvre quand le joueur y est passé à
-      // pied (il la touche). D'une station, on va à la prochaine station ouverte vers le nord ou vers le sud.
+      // Le métro (Corentin, 11/12/2026) : une seule ligne, du nord au sud (l'ordre de `stations`, numérotées de 1 à 6),
+      // gratuite. Une entrée de métro au coin sud-est du pâté de chaque arène (`arene`) et de la Tour des Champions
+      // (`tour`) : un escalier qui plonge dans le sol (`l` × `p` mètres, `h` : la hauteur de son panneau), à `retrait` du
+      // coin. On y entre : dedans, la gare (`gare` : son quai, large de `l`, profond de `p`), et la contrôleuse devant
+      // les barrières, qui demande où aller : une roulette de stations et un seul bouton. Une station s'ouvre quand le
+      // joueur y est descendu une fois. `trajet` : la durée de l'écran du trajet, en millisecondes.
       metro: {
-        nom: 'la ligne des Champions', cote: 0.9, h: 2.3, retrait: 0.6, sortie: 0.9,
+        nom: 'la ligne des Champions', enseigne: 'METROPOLITAIN', l: 1.1, p: 3, h: 3.4, retrait: 0.05, trajet: 1700,
+        gare: { l: 18, p: 9, voies: 5, couleurTour: 0xc9972e },
+        controleuse: { id: 'metro-controleuse', nom: 'La contrôleuse', x: 0, recul: 1.3 },
         stations: [
-          { id: 'metro-harlem', nom: 'Station Harlem', arene: 'arene-harlem' },
-          { id: 'metro-upper', nom: 'Station Upper East Side', arene: 'arene-upper' },
-          { id: 'metro-midtown', nom: 'Station Midtown', arene: 'arene-midtown' },
-          { id: 'metro-tour', nom: 'Station Tour des Champions', tour: true },
-          { id: 'metro-village', nom: 'Station Village', arene: 'arene-village' },
-          { id: 'metro-wall-street', nom: 'Station Wall Street', arene: 'arene-wall-street' },
-        ] as { id: string; nom: string; arene?: string; tour?: boolean }[],
+          { id: 'metro-harlem', nom: 'Station Harlem', gare: 'gare-harlem', arene: 'arene-harlem' },
+          { id: 'metro-upper', nom: 'Station Upper East Side', gare: 'gare-upper', arene: 'arene-upper' },
+          { id: 'metro-midtown', nom: 'Station Midtown', gare: 'gare-midtown', arene: 'arene-midtown' },
+          { id: 'metro-tour', nom: 'Station Tour des Champions', gare: 'gare-tour', tour: true },
+          { id: 'metro-village', nom: 'Station Village', gare: 'gare-village', arene: 'arene-village' },
+          { id: 'metro-wall-street', nom: 'Station Wall Street', gare: 'gare-wall-street', arene: 'arene-wall-street' },
+        ] as { id: string; nom: string; gare: string; arene?: string; tour?: boolean }[],
         textes: {
-          station: 'Tu es sur {ligne}. Le métro est gratuit : il t’emmène aux stations où tu es déjà passé à pied ({n} sur {total}).',
-          nouvelle: ' Station ajoutée à ton plan !',
-          seule: ' Aucune autre station sur ton plan pour l’instant : passe à pied devant une autre bouche de métro.',
-          nord: 'Direction Harlem : {nom}', sud: 'Direction Wall Street : {nom}',
+          question: 'Bonjour ! Le métro est gratuit. Tourne la roulette pour choisir ta station ({n} sur {total} sur ton plan).',
+          nouvelle: ' Je note cette station sur ton plan !',
+          seule: 'Bonjour ! Le métro est gratuit, mais ton plan n’a que cette station. Descends une fois à pied dans une autre station : je t’y emmènerai ensuite.',
+          aller: 'Y aller', fermee: 'Pas encore sur ton plan', ici: 'Tu es ici', trajet: 'Prochain arrêt : {nom}',
         },
       },
       // Une arène : sa largeur, sa profondeur, sa hauteur (un bâtiment bas, reconnaissable, au milieu de son pâté).
