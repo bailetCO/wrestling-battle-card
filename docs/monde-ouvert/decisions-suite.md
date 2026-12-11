@@ -440,3 +440,9 @@ un joueur déjà engagé dans la grande montée, l'emplacement exact des arènes
   cartes très illustrées). Trois maquettes : https://claude.ai/artifact/Tj6kGgsyuTi87mKqrfrevn, copie dans
   `direction-artistique/serie-ny/` — 1 scène de quartier, 2 panorama en cinq cartes, 3 plaque de station.
   Choix et règles de ces cartes (comment on les gagne, leurs chiffres) : à décider.
+- Suite (QCM) : Corentin garde **l'idée du panorama** (les cinq cartes forment un seul dessin) et demande trois
+  nouvelles maquettes centrées sur les détails qui donnent envie de collectionner : 1 « du matin au soir » (l'heure,
+  le pigeon caché, le mot du champion, les repères de raccord), 2 « la ligne des champions » (la ligne de métro qui
+  continue, le ticket, le plan dans la collection), 3 « nuit de victoire » (le sceau daté de la victoire du joueur,
+  l'arène qui brille, les fenêtres qui scintillent). Même lien ; copies `direction-artistique/serie-ny/maquettes-2-panorama.*`.
+- **Obtention** (QCM) : la carte d'un champion se gagne **en le battant la première fois** dans son arène, une seule fois.
