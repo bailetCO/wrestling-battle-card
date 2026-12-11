@@ -2447,7 +2447,7 @@ export const REGLES = {
     fenetrePresS: 1, // … quand elle part de très près
     portee: 1.5, // mètres : on ne lance une technique qu'à cette distance au plus
     pres: 1, // mètres : en dessous, c'est « de très près »
-    cinematiqueS: 2.5, // durée d'une action jouée à l'écran (personne n'agit ; le chrono tourne)
+    cinematiqueS: 1.8, // durée d'une action jouée à l'écran (personne n'agit ; le chrono tourne). 2,5 → 1,8 : Corentin, 11/12/2026
     // Les familles qu'on peut LANCER (l'autre répond avec ce qu'il veut). À confirmer par Corentin.
     lanceurs: ['attaque', 'feinte'] as readonly string[],
     tapis: { rayon: 4.5, ecartDepart: 2 }, // cercle de 9 m ; les lutteurs repartent du centre, à 2 m l'un de l'autre

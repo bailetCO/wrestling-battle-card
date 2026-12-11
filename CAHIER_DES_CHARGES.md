@@ -2442,6 +2442,7 @@ faits. Le combat de cartes ne change pas.
 - **Sortie de zone** : un pied hors du cercle, en marchant ou poussé (une attaque qui marque fait reculer l'adversaire
   de 0,5 m) : 1 point pour l'autre, retour des deux au centre. L'action « Sortie de zone » reste (son point, puis
   retour au centre).
+- **Durée d'une action à l'écran** : 1,8 s pour toutes (Corentin, 11/12/2026 ; 2,5 s avant). Personne n'agit pendant ce temps.
 - Pas encore fait : l'ordinateur sur le tapis, la simulation (l'équilibrage des cartes ne vaut pas ici), l'affichage.
 
 ### Le lutteur dirigé par le jeu : le cerveau et les styles (monde ouvert, Corentin, 10/12/2026)

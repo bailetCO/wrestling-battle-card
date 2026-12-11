@@ -285,3 +285,5 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   2 m l'un de l'autre, déplacement à 2,5 m/s ; (4) « poussé » = une attaque qui marque fait reculer l'adversaire de 0,5 m ;
   (5) une action jouée à l'écran dure 2,5 s pour toutes ; (6) la passivité des cartes reste (3 échanges sans attaquer).
 - Pas fait : l'ordinateur sur le tapis (étape 2), la simulation (étape 3), tout l'affichage (attend les modèles).
+- **Durée d'une action à l'écran : 1,8 s au lieu de 2,5 s** (Corentin, 11/12/2026). Remplace le point (5) ci-dessus. Les
+  scènes de `scenes-combat-validees.md` portent encore « 2.5 s » chacune : leurs quatre temps devront tenir en 1,8 s.

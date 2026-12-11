@@ -34,6 +34,7 @@ describe('Combat au chrono : les chiffres choisis par Corentin', () => {
     assert.equal(C.portee, 1.5);
     assert.equal(C.pres, 1);
     assert.equal(C.sortieAPied.points, 1);
+    assert.equal(C.cinematiqueS, 1.8);
     assert.deepEqual(C.vue, { facile: 'nom', normal: 'geste', fort: 'signal', expert: 'signal' });
     assert.ok(C.recuperation.loin > C.recuperation.aPortee);
   });
@@ -169,7 +170,7 @@ describe('Combat au chrono : la recharge des touches', () => {
     e = repondre(e, 1, c('defense'), H, SAUVE);
     assert.equal(rechargeRestante(e, 0, c('attaque_base')), 2);
     assert.equal(rechargeRestante(e, 1, c('defense')), 1.5);
-    e = passer(e, C.cinematiqueS);
+    e = passer(e, 2); // les 2 s de recharge de l'Attaque (l'action à l'écran, plus courte, est finie aussi)
     assert.equal(rechargeRestante(e, 0, c('attaque_base')), 0);
     assert.equal(refusLancer(e, 0, c('attaque_base')), null);
     e = lancer(e, 0, c('attaque_base'));
