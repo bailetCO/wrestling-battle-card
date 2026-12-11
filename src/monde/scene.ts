@@ -38,8 +38,8 @@ import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle } from './meubles';
 import { dessinerBouche } from './metro3d';
-import { arbreDe, decorDe, zoneDecor } from '../moteur/decors-monde';
-import { NOMS_DECORS, chargerDecor, piecesDecor } from './decors3d';
+import { arbreDe, balisesDePiste, decorDe, rocherDe, zoneDecor } from '../moteur/decors-monde';
+import { NOMS_DECORS, chargerDecor, chargerPiece, piecesDecor } from './decors3d';
 import { estStation, stationsMetro } from '../moteur/metro';
 import { dessinerPiste, estDeLaPiste } from './piste';
 
@@ -335,9 +335,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // Un décor 3D de l'archipel (src/monde/decors3d.ts) : posé tel quel, à ses mesures, tourné de `angle`. Avec `id` : c'est
   // un élément du lieu (on peut l'ouvrir, sa porte s'appelle « Door »). `secours` : ses formes simples, si le fichier est illisible.
   const D3 = R.decors3d, aDecor = (nom: string) => NOMS_DECORS.includes(nom);
-  const poserDecor3d = (nom: string, x: number, y: number, z: number, angle: number, echelle = 1, id: string | null = null, secours?: () => void) => {
+  const poserDecor3d = (nom: string, x: number, y: number, z: number, angle: number, echelle = 1, id: string | null = null, secours?: () => void, piece?: string) => {
     const ici = decor;
-    chargerDecor(nom).then((g) => {
+    (piece ? chargerPiece(nom, piece) : chargerDecor(nom)).then((g) => {
       if (ici !== decor) return;
       g.position.set(x, y, z); g.rotation.y = angle; g.scale.setScalar(echelle);
       g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
@@ -437,6 +437,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       else if (o.type === 'sommet') {
         poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 7), mat(0x6b7280)), o.x, SOL + o.haut / 2, o.z);
         poser(new THREE.Mesh(new THREE.ConeGeometry(4.5, 5, 7), mat(C.blanc)), o.x, SOL + 18.4, o.z, false);
+      } else if (o.type === 'rocher' && rocherDe(o.taille, NOMS_DECORS)) { // un rocher qui a son modèle : en série, comme les arbres
+        const r = rocherDe(o.taille, NOMS_DECORS)!, cle = `${r.modele}|${zoneDecor(o.x, o.z)}`, tour = ((Math.round(o.x * 5 + o.z * 11) % 16) + 16) % 16;
+        arbres3d.set(cle, [...(arbres3d.get(cle) ?? []), { x: o.x, y: SOL + leve, z: o.z, a: (tour / 16) * Math.PI * 2, e: r.echelle }]);
       } else if (o.type === 'rocher') poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 6), mat(0x6b7280)), o.x, SOL + 1.2, o.z);
       else if (o.type === 'balise') { // le poteau au pied d'un sentier de sommet : une planche fléchée, une marque jaune
         bloc(0.14, o.haut, 0.14, C.tronc, o.x, SOL + o.haut / 2, o.z);
@@ -507,6 +510,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (b.id.endsWith('-bateau') || b.id.endsWith('-navette')) { bateau(b); continue; }
       if (b.id === REGLES.corentin.bunker.rocher || b.id === REGLES.corentin.bunker.entree) { bunker(b, b.id === REGLES.corentin.bunker.entree); continue; }
       if (T && b.id.includes('-belvedere-')) { belvedere(b, T); continue; }
+      if (estDeLaPiste(b.id) && aDecor(D3.piste.modele)) { // la cabane « Hall WBC », la manche à air, les balisages et les barrières : les pièces du modèle
+        const P = REGLES.hall.piste, long = Math.hypot(P.a.x - P.de.x, P.a.z - P.de.z), ux = (P.a.x - P.de.x) / long, uz = (P.a.z - P.de.z) / long, M = D3.piste.modele;
+        const sol = leve, secours = () => { const avant = leve; leve = sol; dessinerPiste(b, { sol: SOL, haut, ajouter: (o) => decor.add(o), mat }); leve = avant; };
+        poserDecor3d(M, b.x, SOL + sol, b.z, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), D3.piste.cabane, b.id, secours, 'Hut');
+        const cote = Math.sign(-(b.x - P.de.x) * uz + (b.z - P.de.z) * ux) || 1, d = long * D3.piste.manche, t = cote * (P.large / 2 + 1.4), mx = P.de.x + ux * d - uz * t, mz = P.de.z + uz * d + ux * t;
+        poserDecor3d(M, mx, SOL + haut(mx, mz), mz, Math.atan2(ux, uz) - Math.PI / 2, 1, null, undefined, 'Windsock');
+        for (const m of balisesDePiste(P.de, P.a, P.large)) poserDecor3d(M, m.x, SOL + haut(m.x, m.z), m.z, 0, 1, null, undefined, 'Marker');
+        for (let k = 0; k < D3.piste.barrieres; k++) { const dec = (k - (D3.piste.barrieres - 1) / 2) * 2.05, x = P.de.x - ux * 1.4 - uz * dec, z = P.de.z - uz * 1.4 + ux * dec; poserDecor3d(M, x, SOL + haut(x, z), z, Math.atan2(ux, uz) + Math.PI / 2, 1, null, undefined, 'Barrier'); }
+        continue;
+      }
       if (estDeLaPiste(b.id)) { dessinerPiste(b, { sol: SOL, haut, ajouter: (o) => decor.add(o), mat }); continue; } // la piste du Hall WBC (src/monde/piste.ts)
       if (b.vers) { arche(b); continue; }
       if (b.id === REGLES.monde.newYork.heliport.helico.id) { // l'hélicoptère du Hall WBC, posé sur son héliport

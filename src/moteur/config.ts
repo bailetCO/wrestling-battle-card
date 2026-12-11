@@ -2329,7 +2329,7 @@ export const REGLES = {
     // est réduit d'autant (ses ailes tiennent sur la piste). `pont` : le portique à
     // l'entrée d'un pont. `belvedere` : le mât, la table d'orientation et la borne d'un sommet. `navette` : à quelle
     // distance du quai flotte la navette. `zone` : les arbres sont dessinés par zones de tant de mètres.
-    // `poidsMax` : octets par fichier. `enAttente` : modèles reçus, pas encore posés dans le jeu.
+    // `poidsMax` : octets par fichier. `enAttente` : modèles reçus, pas encore posés dans le jeu (aucun pour l'instant).
     decors3d: {
       objets: {
         club: 'maison-club', lutteur: 'maison-lutteur', boutique: 'boutique', vestiaire: 'vestiaire', forge: 'forge', kiosque: 'kiosque', ecole: 'ecole',
@@ -2343,7 +2343,12 @@ export const REGLES = {
       navette: 2.2, avion: 0.65, zone: 40, poidsMax: 200_000,
       /** Les seuls décors de l'île repris dans une ville (New York) : là-bas, les maisons restent des immeubles. */
       enVille: ['boite-lettres', 'tableau-quetes'] as readonly string[],
-      enAttente: ['piste-elements', 'rocher'],
+      /** Le rocher des îles de roche : `large` = la largeur du modèle, pour le mettre à la taille de chaque rocher. */
+      rocher: { modele: 'rocher', large: 2 },
+      /** Les éléments de la piste (un seul fichier, quatre pièces) : la cabane « Hall WBC » (`cabane` = sa taille), la manche
+       *  à air, un balisage tous les `pasBalise` mètres de chaque côté, `barrieres` tronçons de barrière en début de piste. */
+      piste: { modele: 'piste-elements', cabane: 0.8, pasBalise: 4, barrieres: 2, manche: 0.45 }, // `manche` : où est la manche à air le long de la piste (0 = début, 1 = bout)
+      enAttente: [] as string[],
     },
     // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).
     // Près d'un personnage qui a un modèle 3D, un bouton lance l'action du joueur (aujourd'hui une seule : la double

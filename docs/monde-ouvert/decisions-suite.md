@@ -523,3 +523,11 @@ dans l'arène, Légendaire dans la tour.
 - Photos : `docs/monde-ouvert/photos/ile-26-decors/`.
 
 - Revanche à l'arène : 80 pièces, validé par Corentin (11/12/2026).
+
+### Décors de l'île : les deux derniers modèles (11/12/2026)
+
+- `piste-elements` est posé : la cabane « Hall WBC » (pièce Hut, taille 0,8), la manche à air (à 45 % de la piste, déplacée
+  car un palmier la cachait), un balisage tous les 4 m de chaque côté, deux tronçons de barrière derrière l'avion.
+- `rocher` est branché (dessiné en séries, comme les arbres), mais **aucun lieu du jeu n'a de rocher aujourd'hui** : on ne le
+  voit donc nulle part. Il servira dès qu'un lieu en plantera.
+- Photos : `docs/monde-ouvert/photos/ile-26-decors/piste-elements.jpg` et `piste-manche-cabane.jpg`.

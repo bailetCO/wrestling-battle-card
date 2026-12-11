@@ -2721,9 +2721,10 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
 
 ### Les décors 3D de l'île principale (monde ouvert, Corentin, 11/12/2026)
 
-- Les maisons et objets de l'île principale sont dessinés avec des modèles 3D (26 reçus, 24 posés) : chaque décor garde sa
+- Les maisons et objets de l'île principale sont dessinés avec des modèles 3D (26 reçus ; le rocher attend qu'un lieu en plante) : chaque décor garde sa
   place, sa porte et sa taille de passage ; seul son dessin change. Si un modèle manque, l'ancienne forme simple revient.
 - Les arbres (cocotier, palmier, cactus, tamarinier) sont dessinés en séries, par zones de 40 m.
 - Les boîtes aux lettres et les navettes des autres îles utilisent les mêmes modèles. À New York, les maisons restent des
   immeubles ; seuls la boîte aux lettres et le tableau des quêtes y sont repris.
+- La piste : cabane « Hall WBC », manche à air, balisages tous les 4 m de chaque côté, deux barrières derrière l'avion.
 - Tous les réglages (quel modèle pour quel élément, tailles, poids maximum d'un fichier) sont dans `REGLES.monde.decors3d`.

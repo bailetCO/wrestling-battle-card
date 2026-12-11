@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
 import { LIEUX } from '../src/monde/lieux';
-import { arbreDe, decorDe, decorPrevu, decorsUtiles, zoneDecor } from '../src/moteur/decors-monde';
+import { arbreDe, decorDe, decorPrevu, decorsUtiles, zoneDecor, balisesDePiste, rocherDe } from '../src/moteur/decors-monde';
 
 const D = REGLES.monde.decors3d, DOSSIER = 'src/monde/modeles/decors';
 const FICHIERS = readdirSync(DOSSIER).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4)).sort();
@@ -59,4 +59,18 @@ test('Décors 3D : les arbres sont rangés par zones', () => {
   assert.equal(zoneDecor(1, 1), zoneDecor(D.zone - 1, D.zone - 1));
   assert.notEqual(zoneDecor(1, 1), zoneDecor(D.zone + 1, 1));
   assert.notEqual(zoneDecor(1, 1), zoneDecor(-1, 1));
+});
+
+test('Décors 3D : la piste a ses quatre pièces, un balisage de chaque côté, et le rocher se met à la taille', () => {
+  const noms = lire(D.piste.modele).j.nodes.map((n) => n.name);
+  for (const piece of ['Windsock', 'Hut', 'Marker', 'Barrier']) assert.ok(noms.includes(piece), piece);
+  const P = REGLES.hall.piste, b = balisesDePiste(P.de, P.a, P.large);
+  assert.ok(b.length >= 6 && b.length % 2 === 0);
+  for (const m of b) { // aucun balisage sur l'enrobé : tous à plus d'une demi-largeur de l'axe
+    const long = Math.hypot(P.a.x - P.de.x, P.a.z - P.de.z), ecart = Math.abs(-(m.x - P.de.x) * (P.a.z - P.de.z) + (m.z - P.de.z) * (P.a.x - P.de.x)) / long;
+    assert.ok(ecart > P.large / 2, `balisage sur la piste : ${m.x}, ${m.z}`);
+  }
+  assert.equal(rocherDe(2, [D.rocher.modele])?.echelle, 4 / D.rocher.large);
+  assert.equal(rocherDe(2, []), null);
+  assert.deepEqual(D.enAttente, []);
 });

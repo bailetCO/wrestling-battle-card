@@ -35,3 +35,15 @@ export const chargerDecor = (nom: string): Promise<THREE.Group> => modele(nom).t
 /** Les pièces du décor (forme, matière, place dans le modèle), pour le dessiner en série (les arbres). */
 export const piecesDecor = (nom: string): Promise<{ geo: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[]; place: THREE.Matrix4 }[]> =>
   modele(nom).then((g) => { const p: { geo: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[]; place: THREE.Matrix4 }[] = []; g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) p.push({ geo: m.geometry, mat: m.material, place: m.matrixWorld.clone() }); }); return p; });
+
+/** Une seule pièce d'un décor à plusieurs objets (la piste : Windsock, Hut, Marker, Barrier), recentrée : posée au
+ *  sol, son milieu à l'origine. */
+export const chargerPiece = (nom: string, piece: string): Promise<THREE.Group> => modele(nom).then((g) => {
+  const o = g.getObjectByName(piece);
+  if (!o) throw new Error(`pas de pièce ${piece} dans ${nom}`);
+  const copie = o.clone(true), groupe = new THREE.Group();
+  groupe.add(copie); groupe.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(groupe);
+  copie.position.x -= (b.min.x + b.max.x) / 2; copie.position.y -= b.min.y; copie.position.z -= (b.min.z + b.max.z) / 2;
+  return groupe;
+});

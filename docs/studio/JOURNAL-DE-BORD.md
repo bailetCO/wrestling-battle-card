@@ -387,3 +387,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Choix : à New York, les maisons de l'île ne remplacent pas les immeubles (liste `enVille`).
 - Point fragile : plus d'appels de dessin qu'avant (+28 % en moyenne) ; à surveiller sur iPhone, piste : fusionner les pièces d'un même modèle.
 - Astuce d'essai : pour des photos de jour, `__monde.heure(new Date(Date.UTC(2026, 11, 11, 6, 0)))` juste avant la photo.
+- Suite (même jour) : éléments de piste posés (un fichier, quatre pièces : `chargerPiece` recentre chaque pièce). Le rocher
+  est branché mais aucun lieu n'en plante : dit clairement à Corentin plutôt que « 26 sur 26 posés ».
