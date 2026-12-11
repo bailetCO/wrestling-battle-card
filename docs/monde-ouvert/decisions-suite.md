@@ -698,3 +698,19 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   même résultat des deux côtés ; un message fait au plus 2 600 caractères environ.
 - Limite connue : l'hôte a l'avantage du temps de réaction (il voit tout sans retard). À sentir à l'essai à deux.
 - Reste : pièce 2 (écran dans « Amis », vue en miroir pour l'invité), pièce 3 (Maison du club, coupures, robot à deux).
+
+## Combat 3D, étape 6, pièce 2 : la salle chrono dans « Combat entre amis » (11/12/2026) — codé, essayé par robot
+
+- `src/page/ecrans/combat-tapis.ts` : l'écran ne sait plus qui mène le combat (`MeneurTapis`) ; contre Malik rien ne
+  change. `src/page/ecrans/tapis-ligne.ts` : la salle vue d'un téléphone, l'écran de fin. `src/page/tapis-fil.ts` : le
+  fil (relais publics, sujets `wbc/v1/tapis/<code>/h` et `/i`, rien de retenu ; fil local entre deux onglets ; fil du robot).
+- Choix faits seul, à confirmer par Corentin : code de 5 lettres pour reconnaître une salle chrono ; chacun joue son
+  lutteur du monde en version de base (pas d'écran de choix) ; on voit la famille de la technique adverse ; l'ami a le
+  modèle de Malik ; l'écran de fin est une page simple.
+- Essais : `essai-ligne.mjs` (deux navigateurs séparés, car le jeu refuse deux onglets du même compte) : combat entier,
+  même résultat des deux côtés ; avec 0,3 s de retard et 1 message sur 5 perdu : pareil (91 s) ; l'invité qui quitte :
+  l'hôte gagne. Le combat contre Malik (`TAPIS=1`) : sans défaut.
+- PAS essayé : les vrais relais publics (bloqués pour le robot) et deux vrais téléphones. Le débit (10 à 15 messages par
+  seconde, jusqu'à 2 600 caractères) peut être freiné par un relais public gratuit : à voir au premier essai réel.
+- L'ami joue sur la version des joueurs : il ne pourra rejoindre qu'après une publication du soir contenant ce lot.
+- Reste (pièce 3) : entrée à la Maison du club, reprise après coupure courte, revanche.

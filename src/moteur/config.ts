@@ -2595,6 +2595,9 @@ export const REGLES = {
       journalFin: 6, // dernières lignes du journal jointes à chaque état
       actesMax: 8, // actions en attente dans un message, au plus
       tailleMax: 6000, // caractères : un message plus long est ignoré
+      vue: 'geste' as 'nom' | 'geste' | 'signal', // ce qu'on voit de la technique de l'ami qui part : sa famille
+      lissage: 12, // l'invité voit les lutteurs glisser vers leur place reçue (par seconde) ; au-delà de `saut` mètres, d'un coup
+      saut: 1.5,
     },
     ecran: {
       adversaires: ['malik'] as readonly string[], // les combats du monde qui se jouent sur le tapis (les autres : en cartes)

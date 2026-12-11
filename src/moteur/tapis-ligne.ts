@@ -47,13 +47,13 @@ export function jouerTouche(e: EtatChrono, j: Joueur, cle: string, hasard: Hasar
 /** Une action de l'invité, numérotée : l'hôte ne la joue qu'une fois, même reçue dix fois. */
 export interface ActeTapis { id: number; cle: string }
 /** Invité → hôte : sa carte, où il va, et ses actions pas encore reçues par l'hôte. */
-export interface MessageInvite { t: 'i'; n: number; carte: string; v: Point; actes: ActeTapis[] }
+export interface MessageInvite { t: 'i'; n: number; carte: string; nom: string; v: Point; actes: ActeTapis[]; quitte: boolean }
 export type PhaseLigne = 'attente' | 'depart' | 'combat' | 'fin';
 /** Hôte → invité : l'état complet du combat (sans les fiches des cartes ni le journal entier, trop lourds). */
 export interface MessageHote {
   t: 'h'; n: number; ack: number; // `ack` : numéro de la dernière action de l'invité jouée
   phase: PhaseLigne; dans: number; // secondes avant le départ
-  cartes: [string, string]; e: EtatChrono; jn: number; jf: string[]; // `jn` lignes au journal, dont voici les dernières
+  cartes: [string, string]; noms: [string, string]; e: EtatChrono; jn: number; jf: string[]; // `jn` lignes au journal, dont voici les dernières
   refus: string | null; // pourquoi la dernière action de l'invité a été refusée
   abandon: Joueur | null; // ce joueur a quitté : l'autre gagne
 }
@@ -66,6 +66,8 @@ const point = (x: unknown): Point | null => {
   const p = x as Point | null;
   return p && nombre(p.x) && nombre(p.z) ? { x: p.x, z: p.z } : null;
 };
+/** Un nom de joueur venu du réseau : du texte court, sans plus (l'écran l'échappe avant de l'afficher). */
+export const nomPropre = (x: unknown): string => (typeof x === 'string' ? x.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 24) : '');
 const objet = (texte: string): Record<string, unknown> | null => {
   if (texte.length > L.tailleMax) return null;
   try { const o = JSON.parse(texte) as unknown; return o && typeof o === 'object' && !Array.isArray(o) ? (o as Record<string, unknown>) : null; } catch { return null; }
@@ -80,7 +82,7 @@ export function lireMessageInvite(texte: string): MessageInvite | null {
     if (!a || !nombre(a.id) || !Number.isInteger(a.id) || typeof a.cle !== 'string' || !choixDeCle(a.cle)) return null;
     actes.push({ id: a.id, cle: a.cle });
   }
-  return { t: 'i', n: o.n, carte: o.carte, v, actes };
+  return { t: 'i', n: o.n, carte: o.carte, nom: nomPropre(o.nom), v, actes, quitte: o.quitte === true };
 }
 
 /** Lit un état envoyé par l'hôte. L'invité ne fait que l'afficher : on vérifie sa forme, pas ses règles. */
@@ -89,6 +91,7 @@ export function lireMessageHote(texte: string): MessageHote | null {
   if (!o || o.t !== 'h' || !nombre(o.n) || !nombre(o.ack) || !nombre(o.dans) || !nombre(o.jn)) return null;
   if (!(['attente', 'depart', 'combat', 'fin'] as unknown[]).includes(o.phase)) return null;
   if (!Array.isArray(o.cartes) || o.cartes.length !== 2 || o.cartes.some((c) => typeof c !== 'string')) return null;
+  if (o.noms !== undefined && !Array.isArray(o.noms)) return null;
   if (!Array.isArray(o.jf) || o.jf.some((l) => typeof l !== 'string')) return null;
   if (o.abandon !== null && o.abandon !== 0 && o.abandon !== 1) return null;
   if (o.refus !== null && typeof o.refus !== 'string') return null;
@@ -98,7 +101,7 @@ export function lireMessageHote(texte: string): MessageHote | null {
   if (!point(e.pos[0]) || !point(e.pos[1]) || !e.sansAttaque.every(nombre) || !e.souffle.every(nombre)) return null;
   if (e.combat.joueurs.some((l) => !l || !nombre(l.score) || !nombre(l.endurance) || !nombre(l.periodesGagnees))) return null;
   if (!nombre(e.combat.periode) || typeof e.combat.termine !== 'boolean') return null;
-  return o as MessageHote;
+  return { ...(o as MessageHote), noms: [nomPropre(o.noms?.[0]), nomPropre(o.noms?.[1])] };
 }
 
 // Les fiches des deux cartes ne voyagent pas (chaque téléphone les connaît) : on les ôte à l'envoi, on les remet à l'arrivée.
@@ -119,6 +122,7 @@ export class HoteTapis {
   abandon: Joueur | null = null;
   refusLocal: string | null = null; // pourquoi la dernière touche de l'hôte a été refusée
   private carteInvite: string | null = null;
+  nomInvite = '';
   private vInvite: Point = { x: 0, z: 0 };
   private aJouer: ActeTapis[] = [];
   private ack = 0;
@@ -133,15 +137,17 @@ export class HoteTapis {
   private tourVu = 0;
 
   /** `carte` : la carte de l'hôte ; `accepte` : une carte que l'invité a le droit de jouer (les cartes de base). */
-  constructor(private readonly carte: string, private readonly hasard: Hasard, private readonly accepte: (carte: string) => boolean = () => true) {}
+  constructor(private readonly carte: string, private readonly hasard: Hasard, private readonly accepte: (carte: string) => boolean = () => true, private readonly nom = '') {}
 
   recevoir(m: MessageInvite, maintenant: number) {
     this.vuInvite = maintenant;
     if (m.n <= this.dernierN) return; // un vieux message arrivé en retard
     this.dernierN = m.n;
     this.vInvite = m.v;
+    if (m.quitte && this.phase !== 'fin' && this.etat) { this.abandon = 1; this.phase = 'fin'; return; }
     if (this.phase === 'attente' && this.accepte(m.carte)) {
       this.carteInvite = m.carte;
+      this.nomInvite = m.nom;
       this.etat = creerCombatChrono(trouverLutteur(this.carte), trouverLutteur(m.carte));
       this.tourVu = this.etat.combat.tourGlobal;
       this.phase = 'depart';
@@ -178,6 +184,9 @@ export class HoteTapis {
     if (this.etat.combat.termine) this.phase = 'fin';
   }
 
+  /** Secondes avant le départ (le compte à rebours). */
+  dans(maintenant: number): number { return this.phase === 'depart' ? Math.max(0, this.departA - maintenant) : 0; }
+
   /** L'hôte quitte le combat : l'invité gagne. */
   quitter() { if (this.phase !== 'fin') { this.abandon = 0; this.phase = 'fin'; } }
 
@@ -189,7 +198,7 @@ export class HoteTapis {
     const journal = this.etat.combat.journal;
     return {
       t: 'h', n: ++this.n, ack: this.ack, phase: this.phase, dans: Math.max(0, this.departA - maintenant),
-      cartes: [this.carte, this.carteInvite], e: sansFiches(this.etat), jn: journal.length, jf: journal.slice(-L.journalFin),
+      cartes: [this.carte, this.carteInvite], noms: [this.nom, this.nomInvite], e: sansFiches(this.etat), jn: journal.length, jf: journal.slice(-L.journalFin),
       refus: this.refusInvite, abandon: this.abandon,
     };
   }
@@ -209,6 +218,8 @@ export class InviteTapis {
   dans = 0;
   abandon: Joueur | null = null;
   refus: string | null = null;
+  noms: [string, string] = ['', ''];
+  private quitte = false;
   private recu: EtatChrono | null = null;
   private recuA = -1;
   private dernierN = -1;
@@ -219,13 +230,14 @@ export class InviteTapis {
   private n = 0;
   private envoiA = -1;
 
-  constructor(private readonly carte: string) {}
+  constructor(private readonly carte: string, private readonly nom = '') {}
 
   recevoir(m: MessageHote, maintenant: number) {
     if (m.n <= this.dernierN) return;
     this.dernierN = m.n;
     this.recuA = maintenant;
-    this.phase = m.phase; this.dans = m.dans; this.abandon = m.abandon; this.refus = m.refus;
+    if (this.quitte) return;
+    this.phase = m.phase; this.dans = m.dans; this.abandon = m.abandon; this.refus = m.refus; this.noms = m.noms;
     this.actes = this.actes.filter((a) => a.id > m.ack);
     if (!this.fiches) { try { this.fiches = [trouverLutteur(m.cartes[0]), trouverLutteur(m.cartes[1])]; } catch { return; } }
     // Le journal : les lignes manquantes sont reprises de la fin envoyée ; celles perdues en route restent vides.
@@ -244,8 +256,11 @@ export class InviteTapis {
   message(maintenant: number, vitesse: Point, force = false): MessageInvite | null {
     if (!force && this.envoiA >= 0 && maintenant - this.envoiA < 1 / L.envoiInviteHz) return null;
     this.envoiA = maintenant;
-    return { t: 'i', n: ++this.n, carte: this.carte, v: vitesse, actes: [...this.actes] };
+    return { t: 'i', n: ++this.n, carte: this.carte, nom: this.nom, v: vitesse, actes: [...this.actes], quitte: this.quitte };
   }
+
+  /** L'invité quitte le combat : ses prochains messages le disent à l'hôte, qui gagne. */
+  quitter() { this.quitte = true; if (this.phase !== 'fin') { this.abandon = 1; this.phase = 'fin'; } }
 
   /** L'hôte ne répond plus depuis trop longtemps. */
   hotePerdu(maintenant: number): boolean { return this.recuA >= 0 && maintenant - this.recuA > L.absenceS; }

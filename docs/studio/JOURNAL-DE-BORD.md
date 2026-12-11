@@ -422,3 +422,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   doigt tombait sur un bouton de geste, affiché parce que l'arraché de tête ne fait plus reculer le joueur.
 - Façon de faire : devant un défaut du robot, regarder sa photo et ce qu'il y a sous son doigt avant de toucher au jeu ;
   pour trouver quelle modification le déclenche, remettre l'ancienne version d'un fichier à la fois.
+
+### 11/12/2026 — Combat 3D, étape 6 : le combat au chrono à deux (discussion « combat 3D »)
+- Appris : pour essayer un jeu à deux avec le robot, deux onglets ne suffisent pas (le jeu refuse deux onglets du même
+  compte) ; il faut deux navigateurs séparés, et un fil d'essai porté par le robot (`essai-ligne.mjs`), qui permet en
+  plus d'ajouter du retard et des pertes.
+- Appris : un écran écrit pour « le joueur 0 contre l'ordinateur » se partage mieux en donnant à l'écran un « meneur »
+  (qui tient l'état, qui reçoit les gestes) qu'en retournant l'état des règles ; pour l'invité, seul l'affichage tourne.
+- Point fragile : les relais publics gratuits n'ont jamais été essayés à ce débit ; premier essai réel à surveiller.

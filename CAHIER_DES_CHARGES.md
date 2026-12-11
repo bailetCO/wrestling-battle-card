@@ -2511,15 +2511,26 @@ faits. Le combat de cartes ne change pas.
   - **La fin** : le résultat est rangé comme celui d'un combat de cartes ; l'arbitre puis l'écran de fin habituel
     (pièces de Malik, retour au monde). La croix en haut à droite abandonne le combat (perdu, rien n'est compté).
   - Essai automatique : `TAPIS=1 node outils/apercu-jeu/essai.mjs`.
-- **À deux, en ligne (étape 6, première pièce : le dialogue, sans écran encore).** Le téléphone qui crée la salle
+- **À deux, en ligne (étape 6).** Le téléphone qui crée la salle
   arbitre : lui seul fait tourner les règles et tire le hasard. L'invité envoie où il va et ses actions (15 fois par
   seconde), et reçoit l'état complet du combat (10 fois par seconde). Une action de l'invité est numérotée et répétée
   jusqu'à ce que l'hôte l'ait reçue ; elle n'est jouée qu'une fois. Compte à rebours de 3 secondes quand les deux
   joueurs sont là. Un invité muet depuis 3 secondes ne bouge plus ; depuis 10 secondes, il a quitté le combat et
   l'autre gagne (de même si l'hôte ne répond plus pendant 10 secondes, côté invité). Un message illisible, trop long
   ou trafiqué est ignoré. Chiffres : `REGLES.combatChrono.ligne` ; code : `src/moteur/tapis-ligne.ts`.
+  - **La salle (mode caché, essai).** Dans « Combat entre amis », l'administrateur (et lui seul) voit « Créer une salle
+    chrono » : le tapis s'ouvre avec un code de **5 lettres** (une salle de cartes en a 4). L'ami tape ce code dans
+    « Rejoindre ton ami » : 5 lettres ouvrent le tapis. Compte à rebours 3, 2, 1 quand les deux sont là.
+  - Cartes de base pour les deux : chacun lutte avec son lutteur du monde (sinon son coach, sinon une carte de base
+    qu'il possède), dans sa version de base, sans fusion ni objets. Aucune récompense, rien n'est compté.
+  - Chacun se voit à gauche de l'écran : pour l'invité, le tapis est montré d'un demi-tour. De la technique de l'ami
+    qui part, on voit la famille (« Attaque ! »). L'ami a pour l'instant le modèle 3D de Malik.
+  - La croix quitte le combat : l'autre gagne. Écran de fin simple : Victoire, Défaite ou Connexion perdue, périodes
+    et points, retour à « Combat entre amis ».
+  - Les messages passent par les relais publics du combat entre amis (pas de serveur du jeu).
+    Essai automatique à deux joueurs : `node outils/apercu-jeu/essai-ligne.mjs` (`QUITTE=1`, `RETARD=300`, `PERTE=0.2`).
 - Pas encore fait : le choix de la caméra dans un réglage, les vraies scènes d'action, les autres adversaires sur le tapis,
-  les salles en ligne à deux joueurs.
+  l'entrée des salles en ligne à la Maison du club, le choix de sa carte et le vrai modèle 3D de l'ami en ligne.
 
 ### Le lutteur dirigé par le jeu : le cerveau et les styles (monde ouvert, Corentin, 10/12/2026)
 

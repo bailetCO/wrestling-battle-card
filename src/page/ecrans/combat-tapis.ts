@@ -3,13 +3,15 @@
 // l'ordinateur : src/moteur/cerveau-tapis.ts ; les poses : src/moteur/poses-tapis.ts ; la 3D : src/monde/tapis.ts.
 // Le combat est préparé comme un combat du monde (S.partie) ; à la fin, son résultat y est rangé et l'écran de fin
 // habituel s'ouvre (récompenses, retour au monde).
+// L'écran ne sait pas qui mène le combat : un « meneur » lui donne l'état à montrer et reçoit les gestes du joueur.
+// Contre l'ordinateur, le meneur est ici (meneurOrdi) ; à deux en ligne, il est dans ecrans/tapis-ligne.ts.
 
 import '../tapis.css';
 import {
-  ACTIONS, REGLES, avancer, chronoAffiche, choixPossibles, creerCombatChrono, deciderTapis, distanceLutteurs, lancer,
+  ACTIONS, REGLES, avancer, chronoAffiche, choixPossibles, creerCombatChrono, deciderTapis, distanceLutteurs, jouerTouche, lancer,
   memoireTapis, niveauCerveauMonde, occasionDos, ordiPrendLeDos, phaseChrono, posesTapis, prendreLeDosChrono,
   rechargeRestante, refusLancer, refusRepondre, refusSouffler, repondre, souffler, vitesseDuDoigt, vueDeLAttaque, zoneEndurance,
-  type Choix, type EtatChrono, type MemoireTapis, type NiveauCerveau, type Point,
+  type Choix, type EtatChrono, type Joueur, type MemoireTapis, type NiveauCerveau, type Point, type PoseTapis,
 } from '../../moteur';
 import { modeleDe } from '../../moteur/modeles-monde';
 import type { TapisLance } from '../../monde/tapis';
@@ -38,6 +40,29 @@ function charger(): Promise<ModuleTapis> {
   return import(/* @vite-ignore */ new URL('./monde.js', document.baseURI).href) as Promise<ModuleTapis>;
 }
 
+/** Qui mène le combat montré par l'écran. Les joueurs gardent leur numéro des règles (0 ou 1) ; `moi` est à gauche. */
+export interface MeneurTapis {
+  moi: Joueur;
+  nomAdverse: () => string;
+  vue: 'nom' | 'geste' | 'signal'; // ce que je vois de la technique adverse qui part
+  modeles: (ranges: readonly string[]) => [string | null, string | null]; // les modèles 3D des joueurs 0 et 1
+  etat: () => EtatChrono;
+  /** À chaque image : `dt` secondes de combat (0 avant le départ), `v` : où va mon lutteur. */
+  avancer: (dt: number, v: Point) => void;
+  /** Je touche une touche (`dos` : prendre le dos). Rend la raison du refus, ou null. */
+  toucher: (cle: string) => string | null;
+  /** En ligne : le texte à montrer tant que le combat n'est pas lancé (null : il est lancé). Absent : « Prêts ? Luttez ! ». */
+  attente?: () => string | null;
+  /** Un mot à montrer une fois (un refus venu de l'autre téléphone). */
+  annonce?: () => string | null;
+  fini: () => boolean;
+  /** Appelée une fois, un instant après la fin : ranger le résultat, ouvrir l'écran suivant. */
+  terminer: () => void;
+  texteQuitter: string;
+  quitter: () => void; // le joueur abandonne (il a confirmé) ou quitte la page
+  arreter?: () => void;
+}
+
 /**
  * Ouvre le combat de S.partie sur le tapis. `qui` : l'adversaire du monde (son niveau de cerveau) ; `perso` : son
  * personnage dans le monde (son modèle 3D) ; `suite` : appelée quand le combat est fini et rangé dans S.partie.
@@ -51,7 +76,53 @@ export function ecranTapis(qui: string, perso: string, suite: () => void) {
   const h = partie.hasard.fn;
   const niveau: NiveauCerveau = niveauCerveauMonde(qui, partie.expert ? 'expert' : partie.niveau);
   let memoire: MemoireTapis = memoireTapis();
-  const nation = moi.def.nation;
+  let tourVu = e.combat.tourGlobal, dosDepuis = 0;
+  const pas = (dt: number, vj: Point) => {
+    const d = deciderTapis(e, 1, niveau, partie.style, memoire, dt, h);
+    memoire = d.memoire;
+    if (d.repondre && refusRepondre(e, 1, d.repondre) === null) e = repondre(e, 1, d.repondre, h);
+    else if (d.souffler && refusSouffler(e, 1) === null) e = souffler(e, 1);
+    else if (d.lancer && refusLancer(e, 1, d.lancer) === null) e = lancer(e, 1, d.lancer);
+    e = avancer(e, dt, [vj, d.vitesse], h);
+    if (e.combat.tourGlobal !== tourVu) {
+      tourVu = e.combat.tourGlobal;
+      const occasion = occasionDos(e.combat);
+      if (occasion === 0) dosDepuis = performance.now();
+      else if (occasion === 1 && ordiPrendLeDos(e.combat, 1, h, niveau)) e = prendreLeDosChrono(e, 1, 0);
+    }
+  };
+  ouvrirTapis({
+    moi: 0,
+    nomAdverse: () => lui.def.nom,
+    vue: vueDeLAttaque(niveau),
+    modeles: (ranges) => [modeleJoueurAuDepart(ranges), modeleDe(perso, ranges)],
+    etat: () => e,
+    // Des pas courts : les règles restent les mêmes quelle que soit la vitesse d'affichage du téléphone.
+    avancer: (dt, v) => { for (let reste = dt; reste > 1e-4 && !e.combat.termine;) { const d = Math.min(0.05, reste); pas(d, v); reste -= d; } },
+    toucher: (k) => { const r = jouerTouche(e, 0, k, h, performance.now() - dosDepuis); e = r.etat; return r.refus; },
+    fini: () => e.combat.termine,
+    terminer: () => {
+      if (S.partie !== partie) return;
+      partie.etat = e.combat;
+      for (const l of e.combat.journal) {
+        const m = l.match(/^Période \d gagnée par .* : (\d+) - (\d+)\.$/);
+        if (m) S.scoresPeriodes.push([Number(m[1]), Number(m[2])]);
+      }
+      arreterTapis();
+      suite();
+    },
+    texteQuitter: 'Abandonner le combat ? Il sera perdu (rien n\'est compté).',
+    quitter: () => { if (S.partie === partie) S.partie = null; arreterTapis(); },
+  }, '#monde');
+}
+
+/** Ouvre l'écran du tapis pour ce meneur. `retour` : la page où va le joueur qui abandonne. */
+export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
+  arreterTapis();
+  const moi = meneur.moi, adv: Joueur = moi === 0 ? 1 : 0;
+  const cotes = [moi, adv] as const; // à l'écran : moi à gauche, l'adversaire à droite
+  let e = meneur.etat();
+  const nation = e.combat.joueurs[moi].def.nation;
 
   app.innerHTML = `
     <main class="combat-tapis" style="--fond:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/entrainement.webp)">
@@ -59,7 +130,7 @@ export function ecranTapis(qui: string, perso: string, suite: () => void) {
       <header class="tapis-haut">
         <div class="tapis-cote rouge"><b class="t-nom">${echap(moiNom())}</b><span class="t-periodes" data-periodes="0"></span><b class="t-score" data-score="0">0</b></div>
         <div class="tapis-milieu"><b class="t-chrono">3:00</b><span class="t-periode">Période 1</span></div>
-        <div class="tapis-cote bleu"><b class="t-score" data-score="1">0</b><span class="t-periodes" data-periodes="1"></span><b class="t-nom">${echap(lui.def.nom)}</b></div>
+        <div class="tapis-cote bleu"><b class="t-score" data-score="1">0</b><span class="t-periodes" data-periodes="1"></span><b class="t-nom" data-nom-adverse>${echap(meneur.nomAdverse())}</b></div>
         <div class="t-barre rouge"><i data-endurance="0"></i></div>
         <div class="t-barre bleu"><i data-endurance="1"></i></div>
       </header>
@@ -83,7 +154,7 @@ export function ecranTapis(qui: string, perso: string, suite: () => void) {
   let tapis: TapisLance | null = null, fini = false, image = 0;
   void charger().then((m) => {
     if (fini) return;
-    tapis = m.lancerTapis(sceneEl, (ranges) => [modeleJoueurAuDepart(ranges), modeleDe(perso, ranges)]);
+    tapis = m.lancerTapis(sceneEl, meneur.modeles);
   });
 
   // ---------- La manette : le doigt posé sur le tapis (pas sur une touche), ou les flèches du clavier ----------
@@ -118,10 +189,10 @@ export function ecranTapis(qui: string, perso: string, suite: () => void) {
 
   // ---------- Les touches : les familles, puis les actions de la famille ouverte ----------
   let ouverte: Groupe | null = null, voulu: string | null = null, dessin = '';
-  const jeReponds = () => phaseChrono(e) === 'fenetre' && e.echange!.attaquant === 1;
-  const refus = (c: Choix): string | null => (c.action === 'souffle' ? refusSouffler(e, 0) : jeReponds() ? refusRepondre(e, 0, c) : refusLancer(e, 0, c));
+  const jeReponds = () => phaseChrono(e) === 'fenetre' && e.echange!.attaquant === adv;
+  const refus = (c: Choix): string | null => (c.action === 'souffle' ? refusSouffler(e, moi) : jeReponds() ? refusRepondre(e, moi, c) : refusLancer(e, moi, c));
   const mesChoix = (): Choix[] => {
-    const liste = choixPossibles(e.combat, 0, true);
+    const liste = choixPossibles(e.combat, moi, true);
     // Hors des choix du combat de cartes : les actions qui rechargent restent montrées (grisées) tant qu'elles sont payables.
     return liste;
   };
@@ -138,7 +209,7 @@ export function ecranTapis(qui: string, perso: string, suite: () => void) {
       return `<button class="t-famille fam-${g}${ouverte === g ? ' ouverte' : ''}${prets ? ' prete' : ''}" data-famille="${g}"><span class="ico">${ICONE[g === 'secours' ? 'souffle' : g]}</span><b>${NOM_GROUPE[g]}</b></button>`;
     }).join('');
     const act = ouverte ? parGroupe.get(ouverte)!.map((c) => {
-      const r = refus(c), reste = rechargeRestante(e, 0, c);
+      const r = refus(c), reste = rechargeRestante(e, moi, c);
       const nom = libelleAction(nation, c.action).local;
       const points = c.action !== 'lutte' && c.action !== 'souffle' && ACTIONS[c.action].points ? `<i>${ACTIONS[c.action].points} pt${ACTIONS[c.action].points > 1 ? 's' : ''}</i>` : '';
       return `<button class="t-action fam-${groupeDe(c)}${c.speciale ? ' speciale' : ''}"${r ? ' disabled' : ''} data-choix="${cle(c)}"><b>${c.speciale ? '★ ' : ''}${echap(nom)}</b>${points}${reste > 0 ? `<em>${reste.toFixed(1).replace('.', ',')} s</em>` : ''}</button>`;
@@ -165,47 +236,29 @@ export function ecranTapis(qui: string, perso: string, suite: () => void) {
     if (!c) return 'Action indisponible.';
     const r = refus(c);
     if (r) return r;
-    if (c.action === 'souffle') e = souffler(e, 0);
-    else if (jeReponds()) e = repondre(e, 0, c, h);
-    else e = lancer(e, 0, c);
-    return null;
+    const refuse = meneur.toucher(k);
+    e = meneur.etat();
+    return refuse;
   };
 
   // ---------- Prendre le dos (règle du monde) ----------
   let dosDepuis = 0;
-  elDos.addEventListener('pointerdown', () => { e = prendreLeDosChrono(e, 0, performance.now() - dosDepuis); elDos.hidden = true; });
+  elDos.addEventListener('pointerdown', () => { meneur.toucher('dos'); elDos.hidden = true; });
 
   // ---------- La boucle ----------
   let avant = performance.now(), tourVu = e.combat.tourGlobal, journalVu = e.combat.journal.length, finDemandee = false;
   const marche: [number, number] = [0, 0];
   const ouvert = performance.now();
   let parti = false, pretDepuis = 0;
-  const pas = (dt: number) => {
-    if (voulu) { const r = jouer(voulu); if (r) message(r, 1400); voulu = null; }
-    const d = deciderTapis(e, 1, niveau, partie.style, memoire, dt, h);
-    memoire = d.memoire;
-    if (d.repondre && refusRepondre(e, 1, d.repondre) === null) e = repondre(e, 1, d.repondre, h);
-    else if (d.souffler && refusSouffler(e, 1) === null) e = souffler(e, 1);
-    else if (d.lancer && refusLancer(e, 1, d.lancer) === null) e = lancer(e, 1, d.lancer);
-    const vj = vitesseJoueur(), posAvant = e.pos;
-    e = avancer(e, dt, [vj, d.vitesse], h);
-    const bougent = ([0, 1] as const).map((j) => Math.hypot(e.pos[j].x - posAvant[j].x, e.pos[j].z - posAvant[j].z) > 1e-4) as [boolean, boolean];
-    for (const j of [0, 1] as const) if (bougent[j]) marche[j] += dt * E.marche.cadence;
-    if (e.combat.tourGlobal !== tourVu) {
-      tourVu = e.combat.tourGlobal;
-      const occasion = occasionDos(e.combat);
-      if (occasion === 0) { dosDepuis = performance.now(); elDos.hidden = false; }
-      else if (occasion === 1 && ordiPrendLeDos(e.combat, 1, h, niveau)) e = prendreLeDosChrono(e, 1, 0);
-    }
-    if (!elDos.hidden && (occasionDos(e.combat) !== 0 || performance.now() - dosDepuis > E.dosMs)) elDos.hidden = true;
-    return bougent;
-  };
+  // L'invité voit le tapis de l'autre côté : tout tourne d'un demi-tour, pour qu'il soit lui aussi à gauche.
+  const tourner = (p: PoseTapis): PoseTapis => (moi === 0 ? p : { ...p, x: -p.x, z: -p.z, cap: p.cap + Math.PI });
   const afficher = (bougent: [boolean, boolean]) => {
     const maintenant = performance.now();
-    tapis?.montrer(posesTapis(e, marche, bougent));
+    const poses = posesTapis(e, marche, bougent);
+    tapis?.montrer([tourner(poses[0]), tourner(poses[1])]);
     const c = e.combat;
     for (const j of [0, 1] as const) {
-      const l = c.joueurs[j];
+      const l = c.joueurs[cotes[j]];
       q(`[data-score="${j}"]`).textContent = String(l.score);
       q(`[data-periodes="${j}"]`).textContent = '●'.repeat(l.periodesGagnees);
       const barre = q(`[data-endurance="${j}"]`);
@@ -222,7 +275,7 @@ export function ecranTapis(qui: string, perso: string, suite: () => void) {
     }
     if (maintenant > messageFin && elMessage.textContent) elMessage.textContent = '';
     // La passivité approche : il faut attaquer.
-    const resteP = C.passivite.secondes - e.sansAttaque[0];
+    const resteP = C.passivite.secondes - e.sansAttaque[moi];
     elAlerte.hidden = c.termine || resteP > E.alertePassiviteS;
     if (!elAlerte.hidden) elAlerte.textContent = `Attaque ! Passivité dans ${Math.max(0, Math.ceil(resteP))} s`;
     // La fenêtre de réponse : la jauge se vide ; au-dessus de l'adversaire, ce qu'on sait de sa technique.
@@ -231,63 +284,75 @@ export function ecranTapis(qui: string, perso: string, suite: () => void) {
     if (phase === 'fenetre') {
       const ech = e.echange!;
       (elJauge.firstElementChild as HTMLElement).style.width = `${Math.max(0, (ech.reste / Math.max(0.01, ech.duree)) * 100)}%`;
-      (elJauge.lastElementChild as HTMLElement).textContent = ech.attaquant === 1 ? 'Réponds !' : `${lui.def.nom} répond…`;
-      elJauge.classList.toggle('a-moi', ech.attaquant === 1);
+      (elJauge.lastElementChild as HTMLElement).textContent = ech.attaquant === adv ? 'Réponds !' : `${meneur.nomAdverse()} répond…`;
+      elJauge.classList.toggle('a-moi', ech.attaquant === adv);
     }
     let etiquette = '';
-    if (phase === 'fenetre' && e.echange!.attaquant === 1) {
-      const vue = vueDeLAttaque(niveau), a = e.echange!.choix.action;
-      etiquette = vue === 'nom' ? libelleAction(lui.def.nation, a).local : vue === 'geste' && a !== 'lutte' && a !== 'souffle' ? `${NOM_FAMILLE[ACTIONS[a].famille]} !` : '!';
-    } else if (e.souffle[1] > 0) etiquette = 'Il souffle';
+    if (phase === 'fenetre' && e.echange!.attaquant === adv) {
+      const vue = meneur.vue, a = e.echange!.choix.action;
+      etiquette = vue === 'nom' ? libelleAction(c.joueurs[adv].def.nation, a).local : vue === 'geste' && a !== 'lutte' && a !== 'souffle' ? `${NOM_FAMILLE[ACTIONS[a].famille]} !` : '!';
+    } else if (e.souffle[adv] > 0) etiquette = 'Il souffle';
     elEtiquette.hidden = !etiquette || !tapis;
     if (etiquette && tapis) {
-      const p = tapis.tete(1);
+      const p = tapis.tete(adv);
       elEtiquette.textContent = etiquette;
       elEtiquette.style.left = `${p.x}px`; elEtiquette.style.top = `${p.y}px`;
     }
-    racine.classList.toggle('je-souffle', e.souffle[0] > 0);
+    racine.classList.toggle('je-souffle', e.souffle[moi] > 0);
     racine.classList.toggle('reponse', jeReponds());
     racine.classList.toggle('loin', distanceLutteurs(e) > C.portee);
     dessinerTouches();
   };
+  const elNomAdverse = q('[data-nom-adverse]');
   const boucle = (maintenant: number) => {
     if (fini) return;
     image = requestAnimationFrame(boucle);
     let reste = Math.min(0.25, (maintenant - avant) / 1000);
+    const ecoule = reste;
     avant = maintenant;
-    let bougent: [boolean, boolean] = [false, false];
-    // Le départ : après l'écran de chargement, quand les deux modèles sont là (ou au bout d'un délai), « Prêts ? Luttez ! ».
-    if (!parti) {
-      const attendu = maintenant - ouvert, charge = !document.querySelector('.ch-barre');
+    const charge = !document.querySelector('.ch-barre'); // l'écran de chargement est parti
+    if (meneur.attente) {
+      // En ligne : l'autre téléphone doit être là, puis le compte à rebours.
+      const a = charge ? meneur.attente() : '';
+      if (a === null && !parti) message('Luttez !', 900);
+      parti = a === null;
+      if (a) message(a, 400);
+    } else if (!parti) {
+      // Le départ : quand les deux modèles sont là (ou au bout d'un délai), « Prêts ? Luttez ! ».
+      const attendu = maintenant - ouvert;
       if (charge && pretDepuis === 0 && ((tapis && tapis.modeles().every(Boolean)) || attendu > E.attenteModelesMs)) { pretDepuis = maintenant; message('Prêts ?', E.departMs); }
       if (pretDepuis && maintenant - pretDepuis >= E.departMs) { parti = true; message('Luttez !', 900); }
-      reste = 0;
     }
-    // Des pas courts : les règles restent les mêmes quelle que soit la vitesse d'affichage du téléphone.
-    while (reste > 1e-4 && !e.combat.termine) { const dt = Math.min(0.05, reste); bougent = pas(dt); reste -= dt; }
+    if (!parti) reste = 0;
+    if (voulu) { if (parti) { const r = jouer(voulu); if (r) message(r, 1400); } voulu = null; }
+    const v = vitesseJoueur(), posAvant = e.pos;
+    if (charge) meneur.avancer(reste, moi === 0 ? v : { x: -v.x, z: -v.z });
+    e = meneur.etat();
+    const annonce = meneur.annonce?.();
+    if (annonce) message(annonce, 1400);
+    if (elNomAdverse.textContent !== meneur.nomAdverse()) elNomAdverse.textContent = meneur.nomAdverse();
+    // Il marche s'il s'est déplacé depuis l'image d'avant (à plus de 0,1 m/s).
+    const bougent = ([0, 1] as const).map((j) => ecoule > 0 && Math.hypot(e.pos[j].x - posAvant[j].x, e.pos[j].z - posAvant[j].z) > 0.1 * ecoule) as [boolean, boolean];
+    for (const j of [0, 1] as const) if (bougent[j]) marche[j] += ecoule * E.marche.cadence;
+    // Prendre le dos : le bouton s'offre un court instant.
+    if (e.combat.tourGlobal !== tourVu) {
+      tourVu = e.combat.tourGlobal;
+      if (occasionDos(e.combat) === moi) { dosDepuis = maintenant; elDos.hidden = false; }
+    }
+    if (!elDos.hidden && (occasionDos(e.combat) !== moi || maintenant - dosDepuis > E.dosMs)) elDos.hidden = true;
     afficher(bougent);
-    if (e.combat.termine && !finDemandee) {
+    if (meneur.fini() && !finDemandee) {
       finDemandee = true;
-      setTimeout(() => {
-        if (fini || S.partie !== partie) return;
-        partie.etat = e.combat;
-        for (const l of e.combat.journal) {
-          const m = l.match(/^Période \d gagnée par .* : (\d+) - (\d+)\.$/);
-          if (m) S.scoresPeriodes.push([Number(m[1]), Number(m[2])]);
-        }
-        arreterTapis();
-        suite();
-      }, E.finMs);
+      setTimeout(() => { if (!fini) meneur.terminer(); }, E.finMs);
     }
   };
 
-  const partir = () => { if (location.hash && S.partie === partie && !e.combat.termine) { S.partie = null; arreterTapis(); } };
+  const partir = () => { if (location.hash && !meneur.fini() && !fini) meneur.quitter(); };
   window.addEventListener('hashchange', partir);
   q('.tapis-quitter').addEventListener('click', () => {
-    if (!confirm('Abandonner le combat ? Il sera perdu (rien n\'est compté).')) return;
-    S.partie = null;
-    arreterTapis();
-    location.hash = '#monde';
+    if (!confirm(meneur.texteQuitter)) return;
+    meneur.quitter();
+    if (retour) location.hash = retour;
   });
 
   enCours = {
@@ -295,6 +360,7 @@ export function ecranTapis(qui: string, perso: string, suite: () => void) {
       fini = true;
       cancelAnimationFrame(image);
       tapis?.arreter();
+      meneur.arreter?.();
       window.removeEventListener('pointermove', bouge);
       window.removeEventListener('pointerup', leve);
       window.removeEventListener('pointercancel', leve);

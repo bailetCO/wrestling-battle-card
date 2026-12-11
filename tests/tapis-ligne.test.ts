@@ -99,15 +99,15 @@ describe('Combat en ligne sur le tapis : les messages', () => {
     for (const x of ['', '{}', '{"t":"h","n":1}', '{"t":"h","n":1,"ack":0,"dans":0,"jn":0,"phase":"combat","cartes":["a","b"],"jf":[],"refus":null,"abandon":null,"e":{}}']) assert.equal(lireMessageHote(x), null, x);
   });
   it('un bon message fait l\'aller-retour', () => {
-    const m = { t: 'i' as const, n: 3, carte: B, v: { x: 0.123456, z: -1 }, actes: [{ id: 1, cle: 'souffle' }] };
+    const m = { t: 'i' as const, n: 3, carte: B, nom: '', quitte: false, v: { x: 0.123456, z: -1 }, actes: [{ id: 1, cle: 'souffle' }] };
     assert.deepEqual(lireMessageInvite(encoderMessage(m)), { ...m, v: { x: 0.123, z: -1 } });
   });
   it('une carte refusée par l\'hôte n\'ouvre pas le combat', () => {
     const hote = new HoteTapis(A, creerHasard(1), (carte) => carte === 'usa-explosif');
-    hote.recevoir({ t: 'i', n: 1, carte: 'carte-volee', v: IMMOBILE, actes: [] }, 0);
+    hote.recevoir({ t: 'i', n: 1, carte: 'carte-volee', nom: '', quitte: false, v: IMMOBILE, actes: [] }, 0);
     assert.equal(hote.phase, 'attente');
     assert.equal(hote.message(0), null);
-    hote.recevoir({ t: 'i', n: 2, carte: B, v: IMMOBILE, actes: [] }, 0.1);
+    hote.recevoir({ t: 'i', n: 2, carte: B, nom: '', quitte: false, v: IMMOBILE, actes: [] }, 0.1);
     assert.equal(hote.phase, 'depart');
   });
 });
@@ -117,7 +117,7 @@ describe('Combat en ligne sur le tapis : le combat', () => {
     const hote = new HoteTapis(A, creerHasard(1));
     hote.avancer(0, { vitesse: { x: 2, z: 0 }, touches: [] });
     assert.equal(hote.phase, 'attente');
-    hote.recevoir({ t: 'i', n: 1, carte: B, v: IMMOBILE, actes: [] }, 1);
+    hote.recevoir({ t: 'i', n: 1, carte: B, nom: '', quitte: false, v: IMMOBILE, actes: [] }, 1);
     const x0 = hote.etat!.pos[0].x;
     hote.avancer(1 + L.departS / 2, { vitesse: { x: 2, z: 0 }, touches: [] });
     assert.equal(hote.phase, 'depart');
@@ -158,18 +158,18 @@ describe('Combat en ligne sur le tapis : le combat', () => {
 
   it('une action reçue plusieurs fois n\'est jouée qu\'une fois', () => {
     const hote = new HoteTapis(A, creerHasard(1));
-    hote.recevoir({ t: 'i', n: 1, carte: B, v: IMMOBILE, actes: [] }, 0);
+    hote.recevoir({ t: 'i', n: 1, carte: B, nom: '', quitte: false, v: IMMOBILE, actes: [] }, 0);
     hote.avancer(L.departS, { vitesse: IMMOBILE, touches: [] });
     hote.etat!.pos = [{ x: -0.6, z: 0 }, { x: 0.6, z: 0 }];
     const acte = { id: 1, cle: 'simple_jambe' };
-    hote.recevoir({ t: 'i', n: 2, carte: B, v: IMMOBILE, actes: [acte] }, L.departS);
-    hote.recevoir({ t: 'i', n: 3, carte: B, v: IMMOBILE, actes: [acte] }, L.departS);
+    hote.recevoir({ t: 'i', n: 2, carte: B, nom: '', quitte: false, v: IMMOBILE, actes: [acte] }, L.departS);
+    hote.recevoir({ t: 'i', n: 3, carte: B, nom: '', quitte: false, v: IMMOBILE, actes: [acte] }, L.departS);
     hote.avancer(L.departS + 0.05, { vitesse: IMMOBILE, touches: [] });
     assert.equal(hote.etat!.echange?.attaquant, 1);
     const m = hote.message(L.departS + 0.05, true)!;
     assert.equal(m.ack, 1);
     assert.equal(m.refus, null);
-    hote.recevoir({ t: 'i', n: 4, carte: B, v: IMMOBILE, actes: [acte] }, L.departS + 0.1); // encore, en retard
+    hote.recevoir({ t: 'i', n: 4, carte: B, nom: '', quitte: false, v: IMMOBILE, actes: [acte] }, L.departS + 0.1); // encore, en retard
     hote.avancer(L.departS + 0.1, { vitesse: IMMOBILE, touches: [] });
     assert.equal(hote.message(L.departS + 0.1, true)!.refus, null); // rejouée, elle aurait été refusée
   });
@@ -209,12 +209,12 @@ describe('Combat en ligne sur le tapis : le combat', () => {
 
   it('un invité qui se tait ne bouge plus, puis perd par abandon', () => {
     const hote = new HoteTapis(A, creerHasard(1));
-    hote.recevoir({ t: 'i', n: 1, carte: B, v: IMMOBILE, actes: [] }, 0);
+    hote.recevoir({ t: 'i', n: 1, carte: B, nom: '', quitte: false, v: IMMOBILE, actes: [] }, 0);
     let t = 0;
     const jusqua = (fin: number) => { for (; t < fin; t += 0.1) hote.avancer(t, { vitesse: IMMOBILE, touches: [] }); };
     jusqua(L.departS);
     const d = t; // son dernier message : il recule
-    hote.recevoir({ t: 'i', n: 2, carte: B, v: { x: 1, z: 0 }, actes: [] }, d);
+    hote.recevoir({ t: 'i', n: 2, carte: B, nom: '', quitte: false, v: { x: 1, z: 0 }, actes: [] }, d);
     jusqua(d + 0.5);
     const x1 = hote.etat!.pos[1].x;
     jusqua(d + L.silenceS);
@@ -238,5 +238,21 @@ describe('Combat en ligne sur le tapis : le combat', () => {
     assert.equal(invite.vainqueur(), 1);
     assert.equal(invite.hotePerdu(1), false);
     assert.equal(invite.hotePerdu(0.1 + L.absenceS + 1), true);
+  });
+
+  it('l\'invité qui quitte donne la victoire à l\'hôte ; les noms voyagent, nettoyés', () => {
+    const hote = new HoteTapis(A, creerHasard(1), () => true, 'Coach A'), invite = new InviteTapis(B, 'Ami\n<b>' + 'x'.repeat(40));
+    hote.recevoir(lireMessageInvite(encoderMessage(invite.message(0, IMMOBILE)!))!, 0);
+    invite.recevoir(lireMessageHote(encoderMessage(hote.message(0, true)!))!, 0);
+    assert.equal(invite.noms[0], 'Coach A');
+    assert.equal(hote.nomInvite.length, 24);
+    assert.ok(!hote.nomInvite.includes('\n'));
+    invite.quitter();
+    assert.equal(invite.vainqueur(), 0);
+    hote.recevoir(invite.message(1, IMMOBILE, true)!, 1);
+    assert.equal(hote.phase, 'fin');
+    assert.equal(hote.vainqueur(), 0);
+    invite.recevoir(hote.message(1, true)!, 1.1);
+    assert.equal(invite.phase, 'fin');
   });
 });
