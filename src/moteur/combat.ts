@@ -198,6 +198,17 @@ export function comboPossible(etat: EtatCombat, j: Joueur, id: IdAction): string
   return null;
 }
 
+// Second souffle pris hors d'un tour (combat au chrono : le lutteur a soufflé sans être dérangé).
+export function soufflerHorsTour(etat: EtatCombat, j: Joueur): EtatCombat {
+  const e = structuredClone(etat);
+  const l = e.joueurs[j];
+  if (l.souffleUtilise) return e;
+  l.endurance = Math.min(l.def.enduranceMax, l.endurance + REGLES.souffle.gain);
+  l.souffleUtilise = true;
+  e.journal.push(`${l.def.nom} reprend son souffle : +${REGLES.souffle.gain} d'endurance.`);
+  return e;
+}
+
 // Second souffle : une fois par combat, sous le seuil d'endurance.
 export function souffleDispo(etat: EtatCombat, j: Joueur): boolean {
   const l = etat.joueurs[j];
@@ -627,6 +638,25 @@ export function ordiPrendLeDos(e: EtatCombat, j: Joueur, hasard: Hasard, niveau:
   return occasionDos(e) === j && chance > 0 && reussit(hasard, chance);
 }
 
+// ---------- Combat au chrono (tapis 3D, 10/12/2026) : ce qui se passe en dehors d'un tour ----------
+
+// Des points marqués hors d'un échange (sortie de zone à pied). Si ces points font 10 d'écart, la période s'arrête.
+export function pointHorsTour(etat: EtatCombat, j: Joueur, points: number, raison: string): EtatCombat {
+  if (etat.termine) return etat;
+  const e: EtatCombat = structuredClone(etat);
+  marquer(e, j, points, raison);
+  finParEcart(e);
+  return e;
+}
+
+// La période s'arrête parce que le temps est écoulé : même départage qu'en fin de période de cartes.
+export function finirPeriodeAuTemps(etat: EtatCombat, hasard: Hasard): EtatCombat {
+  if (etat.termine) return etat;
+  const e: EtatCombat = structuredClone(etat);
+  finirPeriode(e, gagnantPeriode(e, hasard), 'temps écoulé');
+  return e;
+}
+
 // ---------- Le tour ----------
 
 export function jouerTour(
@@ -658,7 +688,7 @@ export function jouerTour(
   // Habitudes : les familles d'actions jouées récemment.
   for (const j of LES_DEUX) {
     const f = fam[j];
-    if (!f) continue;
+    if (!f || options.sansReponse === j) continue;
     J[j].habitudes.push(f);
     if (J[j].habitudes.length > REGLES.ia.fort.memoireHabitudes) J[j].habitudes.shift();
   }
@@ -666,7 +696,7 @@ export function jouerTour(
   // 1. Paiement de l'endurance.
   for (const j of LES_DEUX) {
     const c = choix[j];
-    if (c.action === 'lutte' || c.action === 'souffle') continue;
+    if (c.action === 'lutte' || c.action === 'souffle' || options.sansReponse === j) continue;
     const cout = c.speciale ? coutSpeciale(e, j, c.action) : coutDuTour(e, j, c.action);
     if (c.speciale) J[j].dernierSpecialTour = e.tourGlobal;
     J[j].reductionSpeciale = false; // le demi-coût d'après une action spéciale réussie vient de servir
@@ -680,6 +710,10 @@ export function jouerTour(
     const id = choix[j].action;
     if (options.annulee === j) {
       log(e, `L'action de ${J[j].def.nom} est annulée : sa chaîne est brisée.`);
+      continue;
+    }
+    if (options.sansReponse === j) {
+      log(e, `${J[j].def.nom} ne répond pas à temps.`);
       continue;
     }
     if (sansFamille(id)) continue;

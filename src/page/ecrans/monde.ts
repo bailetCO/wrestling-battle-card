@@ -16,7 +16,8 @@
 
 import { CAMERAS, FORMES, STYLES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
 import { REGLES, STANDS, victoiresMalik, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
-import { actionChoisie, nomAction } from '../../moteur/action-monde';
+import { actionsProposees, nomAction } from '../../moteur/action-monde';
+import { illustrationGeste, pictoGeste } from '../pictos-geste';
 import { attentePhrase, choixDirect, combatLance, departDirect, dureeSemblant, suiteAction, type Suite } from '../../moteur/suite-action';
 import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
@@ -2095,27 +2096,33 @@ function annoncerPont(id: string) {
   holoFerme(fermePont(id, S.collection.ponts, arriveePont(pont, LIEUX)));
 }
 
-// La scène prévient : un personnage est à portée de l'action de lutte (ou plus aucun). Le bouton d'action du monde
-// n'est pas un choix de fenêtre : il est posé à part, au-dessus de la barre du bas.
+// La scène prévient : un personnage est à portée des gestes de lutte (ou plus aucun). Les boutons d'action du monde ne
+// sont pas des choix de fenêtre : ils sont posés à part, au-dessus de la barre du bas. Un bouton par geste proposé
+// (Corentin, 10/12/2026 : « le bouton d'action propose les trois actions, il suffit d'un toucher sur une »), avec son
+// pictogramme à la place du texte ; son nom reste lu par les lecteurs d'écran.
 function surAction(pnj: string | null) {
   cibleAction = pnj;
-  const b = couche?.querySelector<HTMLButtonElement>('[data-action-monde]');
-  if (!b) return;
-  const nom = nomAction(actionChoisie()), qui = pnj ? LIEUX[idLieu]?.objets.find((o) => o.id === pnj)?.nom : null;
-  b.hidden = !pnj || !nom;
-  b.textContent = nom;
-  b.setAttribute('aria-label', qui ? `${nom} sur ${qui}` : nom);
+  const rang = couche?.querySelector<HTMLElement>('[data-actions-monde]');
+  if (!rang) return;
+  const qui = pnj ? LIEUX[idLieu]?.objets.find((o) => o.id === pnj)?.nom : null;
+  rang.hidden = !pnj || !rang.children.length;
+  for (const b of rang.querySelectorAll<HTMLButtonElement>('[data-action-monde]')) {
+    const nom = nomAction(b.dataset.actionMonde ?? '');
+    b.setAttribute('aria-label', qui ? `${nom} sur ${qui}` : nom);
+  }
 }
 // Le joueur touche le bouton : l'action se joue (la scène fige les commandes), les deux se relèvent, puis la suite
 // (règles : src/moteur/suite-action.ts). Le personnage dit sa phrase PENDANT qu'il se relève (Corentin, 10/12/2026).
 // Une fois debout : il propose un combat et il est disponible : son combat se lance par le même chemin que son
 // dialogue. Sinon il fait semblant de vouloir lutter.
-function lancerAction() {
-  const pnj = cibleAction, action = actionChoisie();
-  if (!pnj || !enCours || combatAttendu || (petite && petiteModale)) return;
+function lancerAction(action: string) {
+  const pnj = cibleAction;
+  if (!pnj || !nomAction(action) || !enCours || combatAttendu || (petite && petiteModale)) return;
   if (devantMoi) ecartee = devantMoi.id; // sa fenêtre s'écarte : elle revient quand on s'éloigne puis revient
   oterPetite();
   jouer('pop');
+  const rang = couche?.querySelector<HTMLElement>('[data-actions-monde]');
+  if (rang) rang.hidden = true; // les boutons s'effacent dès le toucher (la scène les remontre quand tout est fini)
   const monde = enCours, lieu = idLieu, A = REGLES.monde.action;
   let suite: Suite | null = null, dite = 0;
   // Sa phrase, dite une seule fois : pendant qu'il se relève (la scène prévient), sinon à la fin.
@@ -2311,7 +2318,7 @@ function assurerMonde() {
       <button type="button" class="monde-sac" data-sac-bouton aria-label="Mon sac à dos : mon coach et mon équipe"><img class="md-ico" src="${IMG}ui/icones/bouton-sac.webp" alt="">Sac<i class="md-pastille" hidden></i></button>
       <button type="button" class="monde-quetes" data-quetes-bouton aria-label="Mes quêtes"><img class="md-ico" src="${IMG}ui/icones/bouton-quetes.webp" alt="">Quêtes</button>
     </nav>
-    <button type="button" class="monde-action" data-action-monde hidden></button>
+    <div class="monde-actions" data-actions-monde role="group" aria-label="Gestes de lutte" hidden>${actionsProposees().map((a) => `<button type="button" class="monde-action" data-action-monde="${a}" title="${nomAction(a)}" aria-label="${nomAction(a)}">${illustrationGeste(a, IMG)}</button>`).join('')}</div>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
     <button type="button" class="monde-objectif" aria-label="But du moment : ouvrir ma montre"><span></span></button>
     <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
@@ -2325,7 +2332,10 @@ function assurerMonde() {
   c.querySelector('[data-plan]')!.addEventListener('click', () => ouvrirCarte());
   c.querySelector('[data-sac-bouton]')!.addEventListener('click', () => fenetreSac());
   c.querySelector('[data-quetes-bouton]')!.addEventListener('click', () => fenetreQuetes());
-  c.querySelector('[data-action-monde]')!.addEventListener('click', lancerAction);
+  for (const b of c.querySelectorAll<HTMLButtonElement>('[data-action-monde]')) {
+    b.addEventListener('click', () => lancerAction(b.dataset.actionMonde ?? ''));
+    b.querySelector('img')?.addEventListener('error', () => { b.innerHTML = pictoGeste(b.dataset.actionMonde ?? ''); }); // illustration illisible : le dessin en traits
+  }
   // La mini-carte : redessinée de temps en temps autour du joueur, tant que ce monde est à l'écran.
   const toile = c.querySelector<HTMLCanvasElement>('[data-plan] canvas')!;
   const horloge = setInterval(() => {

@@ -1,0 +1,30 @@
+{
+ "titre": "Pièces à joindre — Boutons des gestes du monde",
+ "soustitre": "Les 3 gestes d'ambiance du monde ouvert (Arraché de tête, Hanché, Bras à la volée) ont un pictogramme provisoire en simples traits. 1 planche à générer pour leurs vraies illustrations.",
+ "cle": "wbc-pieces-gestes-boutons-v1",
+ "fiches": [
+  {
+   "id": "gestes-planche-1",
+   "nom": "Planche : les 3 gestes et le geste surprise",
+   "groupe": "Boutons des gestes",
+   "quoi": "4 icônes en grille 2 × 2, fond bleu nuit uni",
+   "sortie": "generations/gestes-boutons/planche-1.png",
+   "prompt": "Tu vas créer une PLANCHE de 4 ICÔNES DE GESTES DE LUTTE pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique.\nLes 3 images jointes sont des icônes d'actions déjà dans le jeu : reprends EXACTEMENT leur style (deux petits mannequins lisses en volume, sans visage, rendu brillant façon jeu mobile, épais contour sombre arrondi, reflets doux, léger éclairage par le haut).\n- Format CARRÉ 1024 × 1024, grille régulière de 2 colonnes × 2 lignes : 4 cases de 512 × 512, sans trait de séparation.\n- Fond UNI bleu nuit #041E4E sur toute l'image (aucun dégradé, aucune ombre portée sur le fond, aucun cadre).\n- Une seule icône par case, bien centrée, qui occupe environ 80 % de la case, sans toucher les cases voisines.\n- Dans les cases 1 à 3 : deux mannequins très simplifiés. Celui qui FAIT le geste est BLANC CRÈME (#FFF4DC) ; celui qui le subit est DORÉ (#FFD24A). Le geste doit se lire en tout petit (44 px) : silhouettes épaisses, pose exagérée, les deux corps bien détachés l'un de l'autre.\n- Les 4 icônes, dans cet ordre (de gauche à droite, puis ligne suivante) :\n  Case 1 : ARRACHÉ DE TÊTE : les deux lutteurs sont face à face. Le blanc, debout, jambes fléchies, tient à deux mains la NUQUE du doré et le tire vers le bas et vers lui. Le doré est plié en deux, tête en bas, les mains qui touchent presque le sol. Une petite flèche blanche courbe vers le bas.\n  Case 2 : HANCHÉ : le blanc tourne le dos au doré, genoux fléchis, et le charge sur sa HANCHE en le tenant par la tête et un bras. Le doré est à l'horizontale en travers du dos du blanc, les deux jambes en l'air.\n  Case 3 : BRAS À LA VOLÉE : le blanc, un genou au sol, tient à deux mains UN BRAS du doré serré contre son épaule, et le fait passer par-dessus lui. Le doré est en l'air, tête en bas, jambes vers le ciel, en arc de cercle. Une petite flèche blanche en arc de cercle au-dessus.\n  Case 4 : GESTE SURPRISE : un gros point d'interrogation doré en volume, brillant, dans un rond rouge bombé #C8102E (pas de lutteur).\n- Lutte olympique uniquement : aucun coup de poing, aucun coup de pied, aucune clé dangereuse, aucun sang.\n- Aucun texte, aucune lettre, aucun chiffre (sauf le point d'interrogation de la case 4), aucun logo, aucun drapeau de pays, aucun visage reconnaissable.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "note": "Joins les 3 icônes dans l'ordre, puis colle le prompt. Si un geste ne se lit pas, redemande seulement cette case.",
+   "pieces": [
+    [
+     "Icône du jeu : tour de hanche",
+     "public/ui/icones/action-tour_hanche.webp"
+    ],
+    [
+     "Icône du jeu : bras roulé",
+     "public/ui/icones/action-bras_roule.webp"
+    ],
+    [
+     "Icône du jeu : raffut",
+     "public/ui/icones/action-cravate.webp"
+    ]
+   ]
+  }
+ ]
+}

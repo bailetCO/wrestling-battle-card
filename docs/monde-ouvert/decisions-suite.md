@@ -264,6 +264,152 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - **Reste** : pas d'illustration propre aux six lutteurs (ils ont le personnage standard du monde) ; la chambre de l'étage 100
   n'est qu'une prime, pas une pièce à visiter.
 
+## Combat 3D : quatre réponses de Corentin (discussion « combat 3D », 10/12/2026, QCM)
+- **Animations** : on attend le retour de Higgsfield (essais `3d-combat-lutteur-squelette` et `3d-combat-essai-double-jambe`) ;
+  aucune animation de combat posée par le code d'ici là. Remplace « poses à la main » du 09/12.
+- **Apparence** : un modèle articulé (gabarit à 15 pièces) par personnage ; pas de mannequin rouge et bleu provisoire.
+- **Adversaires** : tous les combats du monde passent en 3D dès la première version, pas Malik seul.
+- **Sortie de zone en 3D** : les deux. L'action « Sortie de zone » reste, et sortir du cercle en marchant ou poussé donne
+  aussi 1 point, retour au centre. **Remplace, pour le tapis 3D,** « seulement en combat de cartes » du 10/12 (qui reste vrai
+  dans le monde hors tapis). Règle nouvelle : détails à préciser en QCM, simulation avant/après, l'ordinateur doit connaître le bord.
+- **Ordre choisi** : rien n'est codé tant que les modèles ne sont pas revenus.
+- État vérifié le 10/12 au soir : la page https://claude.ai/artifact/67GPJyFMqMfDpcFojS4hRk a été annoncée sur le fil n° 244
+  le 10/12 (4 h 36 UTC), puis le gabarit à 15 pièces (7 h 13 UTC : `gardien` et `cocoach` d'abord, puis les 14 créateurs dont
+  Malik). Aucune livraison « Modèles 3D » depuis le 08/12, aucune réponse sur le fil.
+- À vérifier au retour des modèles : quels adversaires du monde n'ont encore aucune demande au gabarit à 15 pièces (gardiens
+  de pont, Toto, Coureur, fantômes, avis de recherche).
+- Robot `ACTION=1` (10/12 au soir) : double jambe, relevé, départ direct du combat de Malik et journée finie marchent ;
+  « le bouton reste affiché pendant l'animation » vu deux fois (la photo ne montre pas le bouton : robot à vérifier) ;
+  « le joueur ne reste pas à un pas du gardien » (0,82 m) vu une fois sur deux.
+- **Premier modèle à 15 pièces reçu (essai, 10/12 au soir)** : `aldric-4000.glb`, page https://claude.ai/artifact/LQspaFKNpY9roLsRuqqdAQ
+  (transmis par la session de synchronisation à la demande de Corentin). Mesuré avec `mesurer-glb.mjs` : md5 conforme, 340 Ko,
+  4 040 triangles, les 15 nœuds du gabarit, ni squelette ni animation (comme prévu : le jeu anime les pièces). **Pliage essayé
+  hors du jeu** (photo `photos/aldric-4000-garde.png` : garde de lutte, genoux à 85°, coudes à 110°) : aucun vide aux coudes,
+  aux genoux ni aux épaules ; le short dépasse un peu derrière la hanche quand la cuisse monte. Sens des rotations sur X local :
+  cuisse vers l'avant = négatif, genou qui plie = positif, torse penché en avant = positif, coude qui plie = négatif.
+  Pas encore essayé : dans le jeu, sur téléphone, et à deux corps en contact.
+
+## Combat 3D : les chiffres (Corentin, discussion « combat 3D », 10/12/2026 au soir, QCM)
+- Rendu d'Aldric à 15 pièces (4 000 triangles) : **validé**. Correction de Corentin (coach) sur ma pose d'essai : **la garde de
+  lutte, c'est une jambe devant et une derrière, les deux légèrement fléchies** (pas pieds côte à côte, pas accroupi). La photo
+  `photos/aldric-4000-garde.png` ne montre donc que le pliage des articulations, pas une garde juste.
+- **Déroulé : au chrono**, plus de tours. 3 périodes de 45 secondes réelles ; le joueur voit un chrono de 3 minutes qui défile
+  en accéléré (× 4) ; **le chrono tourne tout le temps**, aussi pendant la fenêtre de réponse et la cinématique.
+- **Recharge d'une touche** : 0,5 s par point de coût, et plus lente selon la zone d'endurance (proposé : verte 0,5 s,
+  orange 0,75 s, rouge 1 s par point ; chiffres orange et rouge à confirmer).
+- **Fenêtre de réponse** : 1,5 s. **Sans réponse** : comme contre une action ratée ou une feinte, sans coût d'endurance.
+- **Distance** : attaque possible seulement à portée (environ 1,5 m) ; lancée de très près (moins de 1 m), la fenêtre de
+  réponse tombe à 1 s.
+- **Sortie de zone en marchant ou poussé** : un pied hors du cercle = 1 point pour l'autre, retour au centre.
+- Conséquence : l'équilibrage du combat de cartes (10 tours) ne vaut plus pour le combat 3D ; simulation à refaire.
+- **Ce que voit celui qui répond** : selon le niveau de l'adversaire. Facile : le nom de la technique s'affiche ; normal : le
+  début du geste seulement ; fort et expert : un simple signal « il attaque ».
+- **Victoire** : comme en cartes, 2 périodes gagnées sur 3 ; 10 points d'écart arrêtent la période.
+- **Récupération d'endurance** : en continu, plus vite hors de portée de l'adversaire ; chiffres à régler par simulation.
+- **Recharge par zone, confirmée** : 0,5 s par point en zone verte, 0,75 s en orange, 1 s en rouge.
+- Pas encore tranché : que fait l'ordinateur sur le tapis (déplacement, moment où il attaque) ; contre qui joue un
+  adversaire « expert » ; rayon du cercle.
+
+## Combat 3D, étape 1 : les règles du chrono sont codées, sans affichage (10/12/2026 au soir)
+- `src/moteur/combat-chrono.ts`, chiffres dans `REGLES.combatChrono`, 29 tests (`tests/combat-chrono.test.ts`), cahier des
+  charges complété. Un échange (technique lancée + réponse) est jugé par `jouerTour` du combat de cartes : toutes les règles
+  d'actions restent les mêmes. Trois ajouts au moteur de cartes, sans effet sur lui : option `sansReponse`, `pointHorsTour`,
+  `finirPeriodeAuTemps`.
+- **Choix pris par Claude, à confirmer par Corentin** : (1) on LANCE une attaque ou une feinte, défenses et contres ne
+  servent qu'à répondre ; (2) une technique partie avant la fin du temps va au bout ; (3) tapis de 9 m de diamètre, départ à
+  2 m l'un de l'autre, déplacement à 2,5 m/s ; (4) « poussé » = une attaque qui marque fait reculer l'adversaire de 0,5 m ;
+  (5) une action jouée à l'écran dure 2,5 s pour toutes ; (6) la passivité des cartes reste (3 échanges sans attaquer).
+- Pas fait : l'ordinateur sur le tapis (étape 2), la simulation (étape 3), tout l'affichage (attend les modèles).
+- **Durée d'une action à l'écran : 1,8 s au lieu de 2,5 s** (Corentin, 11/12/2026). Remplace le point (5) ci-dessus. Les
+  89 scènes de `scenes-combat-validees.md` ont chacune leur durée (4 à 1,5 s, 27 à 2 s, 37 à 2,5 s, 21 à 3 s) : à trancher
+  avec Corentin, 1,8 s pour toutes ou chaque scène raccourcie dans la même proportion (2,5 → 1,8).
+
+## Combat 3D, étape 2 : réponses de Corentin (11/12/2026, QCM) — pas encore codé
+**L'ordinateur sur le tapis**
+- **Déplacement** : selon son style de lutte ET son niveau (les deux comptent).
+- **Rythme** : une fois à portée, il attend selon son niveau (proposé : facile 2 à 3 s, normal 1 à 2 s, fort 0,5 à 1 s,
+  expert presque tout de suite).
+- **Souffler** : en zone rouge, normal, fort et expert reculent hors de portée quelques secondes puis reviennent ; le facile
+  jamais. Il ne joue toujours pas l'action « Fuite stratégique ».
+- **Le bord** : facile, il n'y fait pas attention et peut sortir seul ; normal, il évite de sortir ; fort et expert, ils
+  évitent le bord et cherchent à y pousser le joueur.
+
+**Corrections aux choix pris seul à l'étape 1**
+- **Durées à l'écran** : chaque scène validée est raccourcie dans la même proportion (× 0,72) : 1,5 → 1,1 s ; 2 → 1,45 s ;
+  2,5 → 1,8 s ; 3 → 2,15 s. Remplace « 1,8 s pour toutes ».
+- **Lancer** : **toutes les actions** peuvent être lancées (défenses et contres compris), et **seule l'action qui réussit se
+  joue** à l'écran. Remplace « attaques et feintes seulement ». Lecture de Claude, à vérifier à l'usage : la scène montrée
+  est celle de l'action gagnante de l'échange ; si aucune ne réussit, rien de spécial ne se joue.
+- **Poussé** : une attaque qui marque fait reculer l'adversaire de 0,25 m par point marqué. Remplace « 0,5 m pour toutes ».
+- **Passivité** : les deux. 15 s réelles sans lancer d'attaque (1 minute au chrono affiché), ou 3 échanges de suite sans
+  attaquer : 1 point pour l'autre.
+- Confirmés sans changement (aucune remarque de Corentin) : une technique partie avant la fin du temps va au bout ; tapis de
+  9 m, départ à 2 m, déplacement à 2,5 m/s. À lui redemander s'il veut y revenir.
+
+## Combat 3D, étape 2 : codée, sans affichage (11/12/2026)
+- Les quatre corrections (durées en proportion, toutes les actions se lancent, recul de 0,25 m par point, passivité au
+  temps) sont dans `src/moteur/combat-chrono.ts` ; l'ordinateur sur le tapis dans `src/moteur/cerveau-tapis.ts`, chiffres
+  dans `REGLES.combatChrono.ordi`. 60 tests pour le chrono et l'ordinateur ; 1 921 tests verts ; cahier des charges à jour.
+- **Défaut trouvé en mesurant, corrigé** : deux lutteurs qui visaient chacun leur distance se dépassaient et repartaient sans
+  fin ; aucun échange, seulement des passivités (2 affiches sur 3). Réparé (arrêt en place, ralentissement à l'arrivée) et
+  couvert par un test sur les 49 paires de styles.
+- **Première mesure, 60 combats ordinateur contre ordinateur par affiche, lutteurs identiques** (à reprendre à l'étape 3) :
+  normal Attaquant contre fort Contreur : 17 % de victoires, 54 s, 21 échanges ; facile contre fort (Équilibrés) : 2 %, 41 s,
+  17 échanges ; normal Rusé contre normal Endurant : 48 %, 82 s, 19 échanges, 5,6 passivités par combat.
+  **À régler** : (1) les périodes finissent le plus souvent par 10 points d'écart en 20 à 25 s, un combat dure 40 à 80 s au
+  lieu de 135 ; (2) aucune sortie de zone à pied entre ordinateurs ; (3) les styles qui attendent ou ressortent prennent
+  beaucoup de passivités ; (4) un échange toutes les 2,5 s environ, car l'ordinateur répond tout de suite.
+- **Choix pris par Claude, à confirmer** : la durée d'une action vient de la famille de l'action qui réussit (en attendant le
+  tableau scène par scène) ; l'ordinateur répond sans délai ; le Second souffle et la Lutte ne se jouent pas sur le tapis ;
+  le style « attend » patiente 5 s ; souffler dure 3 s.
+
+## Combat 3D, étape 3 : réponses de Corentin (11/12/2026, QCM) — pas encore codé
+- **Durée des combats** : ralentir le rythme. On garde les 10 points d'écart ; recharge, hésitation et délai de réponse de
+  l'ordinateur sont réglés pour qu'une période aille le plus souvent au bout de ses 45 s (visé : une dizaine d'échanges
+  par période, comme les 10 tours des cartes).
+- **Délai de réponse de l'ordinateur** : selon son niveau (proposé : facile 0,8 à 1,4 s, et il lui arrive de ne pas répondre
+  à temps ; normal 0,5 à 1 s ; fort 0,3 à 0,6 s ; expert 0,2 à 0,4 s). Remplace « il répond tout de suite ».
+- **Passivité des styles qui attendent ou ressortent** : la règle des 15 s ne change pas ; l'ordinateur surveille son
+  compteur et lance une attaque avant la pénalité (le facile l'oublie parfois). À l'affichage : un avertissement pour le
+  joueur quelques secondes avant.
+- **Le bord** : plus de recul, 0,4 m par point marqué au lieu de 0,25 m.
+
+## Combat 3D, étape 3 : codée et mesurée, sans affichage (11/12/2026)
+- Codé : recul de 0,4 m par point ; temps de réaction de l'ordinateur par niveau ; il évite les deux passivités (15 s, et
+  3 échanges sans attaquer) ; une **reprise de 1 s** après chaque échange (personne ne lance, on se replace). Joueur simulé
+  du tapis : `scripts/outils-mesure-tapis.ts` ; mesure : `npm run tapis -- 1000`. 1 929 tests verts, 68 pour le tapis.
+- **Résultat (1 000 combats par niveau, cartes au hasard)** : facile 75,5 % (cible 80), normal 62,1 % (60), fort 47,0 % (45),
+  expert 47,2 % (pas de cible). Combat d'environ 1 minute, 8 à 9 échanges par période, une période sur trois au bout du temps,
+  un combat sur trois fini par tombé.
+- **Malik sur le tapis** (300 combats par affrontement, carte du joueur au hasard) : 73 %, 65 %, 47 %, 33 %, 22 % de victoires
+  du 1er au 5e affrontement du jour.
+- **Ce que la mesure a appris, à dire à Corentin** : (1) ralentir le rythme ne fait PAS durer les périodes. En combat de
+  cartes aussi, avec les mêmes joueurs, une période dure 8 à 9 tours sur 10, plus de la moitié s'arrêtent à 10 points d'écart
+  et presque un combat sur deux finit par tombé : ce sont les règles des actions qui finissent les périodes, pas le temps.
+  Essais de reprise de 0 à 2,5 s : durée du combat de 59 à 67 s seulement, et moins d'échanges. Reprise gardée à 1 s.
+  Pour des combats plus longs, il faudrait toucher à l'écart de 10 points ou au tombé sur le tapis : à lui de décider.
+  (2) Avec un joueur aux réflexes d'humain, le rythme est d'un échange toutes les 4 à 5 s, pas 2,5 s. (3) Le facile reste à
+  75 % pour une cible de 80 %, comme en cartes (76 %). (4) Sur le tapis, l'expert n'est pas plus dur que le fort pour le
+  joueur simulé (en cartes : 18 % contre 44 %) : sa lecture du jeu sert moins quand l'un lance et l'autre répond. À revoir.
+  (5) Le joueur gagne encore 1 à 3 points par combat sur la passivité de l'ordinateur, et 1,6 sortie de zone par combat
+  contre le facile.
+- **Chiffres changés par Claude pendant le réglage** : reprise 0 → 1 s (nouveau réglage) ; oubli de la passivité : facile
+  0,5 → 0,9, normal 0,1 → 0. Rien d'autre.
+- **Demande de Corentin (11/12/2026) : des salles de combat en ligne pour essayer le combat 3D avec un ami.** Pas codé. Les
+  règles du chrono sont prêtes pour cela (même graine = même combat, état transmissible). Il faut d'abord l'affichage du
+  tapis ; ensuite : une salle à code comme le combat entre amis existant (`src/page/enligne.ts`), en temps réel cette fois
+  (positions et touches envoyées en continu). Attention : le serveur suit la version des joueurs, donc l'essai en version
+  de test ne marchera qu'après une publication du soir, ou sans nouvelle règle serveur.
+
+## Combat 3D, après l'étape 3 : réponses de Corentin (11/12/2026, QCM)
+- **Durée** : on garde ainsi (combats d'environ 1 minute, mêmes règles qu'en cartes). À juger sur un vrai téléphone.
+- **Facile** : on le laisse à 75 %, comme en cartes.
+- **Expert** : le rendre plus dur. **Fait** : il n'attaque plus « presque tout de suite » mais après 0,5 à 1 s, comme le fort
+  (celui qui lance le premier se découvre : l'autre répond en connaissant la situation). Joueur simulé : 47,2 % → **38,9 %**
+  (1 000 combats). Attendre plus longtemps (1 à 2 s) ne change plus rien (37,8 %). Annoncé à Corentin : « environ 30 % » ;
+  les chiffres seuls n'y mènent pas. Pour aller plus bas, il faudrait un expert qui choisit sa réponse en fonction de la
+  technique qu'il voit arriver : une nouvelle règle du cerveau, à lui proposer.
+- **Suite** : on attend tous les modèles articulés avant tout affichage. Les salles en ligne viendront après l'affichage.
 ## Skins : bouton sur la fiche de la carte (discussion secondaire, 10/12/2026)
 - Codé : bloc « Skin du monde » dans le volet « Style et cadre » de la fiche du monde (et sur l'ancienne fiche quand
   le monde est lancé) : `src/page/ecrans/skins.ts`. Vu à l'écran avec Malik ; ajouté au robot `SKINS=1`.
@@ -601,3 +747,283 @@ dans l'arène, Légendaire dans la tour.
   pas encore commentés. Photo : `docs/monde-ouvert/photos/cartes-ny/badge-et-dos.jpg`.
 - Corentin (11/12) : « Le badge et le dos me conviennent. » Validés. Il rassemble les discussions secondaires sur la
   branche monde-ouvert : cette discussion attend son accord avant de fusionner à son tour (ne rien fusionner d'ici là).
+## Poses réglées d'après des vidéos modèles (discussion secondaire, 10/12/2026 soir)
+
+- **Demande de Corentin** : trois vidéos de techniques servent de modèles. Vidéo 1 (« Correct Double Leg ») : la double
+  jambe. Vidéos 2 et 3 : de petites actions d'ambiance du monde ouvert, face à un personnage, **hors combat** (ni points,
+  ni vainqueur). Méthode : découpe ffmpeg serrée (10 à 12,5 images par seconde sur le geste), poses clés décrites, nos
+  poses réglées, planche « image de la vidéo / notre pose » montrée avant d'aller plus loin.
+- **Fait : la double jambe** (`REGLES.monde.action.actions['double-jambe']`) : 7 poses clés au lieu de 5 (garde basse, pas
+  de pénétration, genou au sol, poussée, bascule, au sol). Durée inchangée (1,65 s) ; le moment « renversement » finit à
+  1,46 s. Tests de `tests/action-monde.test.ts` mis à jour (nouvelles règles de pose). Robot `ACTION=1` : aucun défaut.
+- **Limite connue** : les modèles actuels ont 6 pièces (ni genou ni coude). Le « genou au sol » est donc un grand écart,
+  les bras restent tendus. À reprendre avec les modèles à 15 pièces.
+- **Vidéos 2 et 3 : poses clés relevées, rien de codé.** Vidéo 2 : prise tête contre tête, il tire vers le bas, l'autre
+  plie les mains au sol, roulade avant, sur le dos, l'attaquant se relève poing levé. Vidéo 3 : deux hanchés (prise tête
+  et bras, puis bras sous l'aisselle) : il entre la hanche, charge, l'autre passe jambes en l'air, lui finit un genou au
+  sol. Attend l'avis de Corentin sur la planche de la double jambe, et ses choix (noms, bouton) avant de coder.
+- **Les vidéos ne sont pas dans le dépôt** (contenu d'autres créateurs) : elles ont servi de modèle hors dépôt.
+- **Crochet d'essai** : `window.__monde.tourner(angle, inclinaison)` place la caméra de côté (aperçu seulement), pour les
+  photos de poses.
+
+## Bouton d'action à trois gestes (discussion secondaire, 10/12/2026 soir)
+
+- **Avis de Corentin sur les planches** : « pas mal pour un début, mais il faut attendre les pantins articulés pour
+  vraiment juger ». Il propose d'écrire lui-même le détail de chaque image des vidéos pour mieux régler les poses.
+- **Choix de Corentin (QCM)** : le bouton propose **les 3 gestes seulement** (Arraché de tête, Hanché, Bras à la volée ;
+  noms validés) ; la Double jambe quitte le bouton du monde et reste pour les scènes de combat ; après un geste sur
+  Malik, un gardien, le Rival… : **« Combat comme avant »** (sa phrase, puis son combat) ; images des boutons :
+  **dessin simple tout de suite, illustration ensuite**.
+- **Fait** : `REGLES.monde.action.proposees` et `actionsProposees()` ; trois boutons ronds à pictogramme
+  (`src/page/pictos-geste.ts`, `.monde-actions` dans `src/page/ecrans/monde.ts` et `style.css`), un toucher lance le
+  geste ; les poses des trois gestes (`actions['arrache-tete' | 'hanche' | 'bras-volee']`), la rotation du corps
+  (`tourne`) ; relevé : le joueur garde le sens où il a fini (`face`), la roulade repart de « sur le dos »
+  (`departReleve`). Tests : `tests/action-monde.test.ts` (3 nouveaux), `tests/pictos-geste.test.ts`.
+- **Robot `ACTION=1`** : adapté (premier bouton = arraché de tête : le joueur finit debout, à quelques pas ; il revient
+  devant Malik avant de recommencer). Les poses figées du relevé s'essaient toujours avec la double jambe.
+- **Illustrations des boutons** : lot `outils/pieces-a-joindre/lots/gestes-boutons.json` (une planche 2 × 2, même style
+  que les logos d'action : joueur blanc crème, autre doré, plus un « geste surprise »), page
+  https://claude.ai/artifact/1NkbbP9BNxx9uuVWXyAhtZ. Sortie : `generations/gestes-boutons/planche-1.png`. À l'arrivée :
+  découper (comme `outils/importer_actions.py`) en `public/ui/icones/geste-<id>.webp` et les poser dans les boutons.
+- **À reprendre avec les pantins à 15 pièces** : prises serrées (coudes), genou au sol, passage au-dessus de la hanche ;
+  l'arraché de tête fait reculer le joueur de plus de 2 m (à resserrer).
+- **Illustrations posées (même soir)** : la planche `generations/gestes-boutons/planche-1.png` est arrivée, bonne ;
+  découpée par `outils/importer_gestes.py` (grille 2 × 2 : `importer(..., cote=2)`) en
+  `public/ui/icones/geste-<id>.webp` (arrache-tete, hanche, bras-volee, surprise). Les boutons montrent l'illustration
+  (`illustrationGeste`) ; le dessin en traits reste en secours si l'image ne se charge pas ; un futur geste sans
+  illustration montre « surprise ». Fusion dans `monde-ouvert` des trois gestes faite avec l'accord de Corentin.
+
+## Essai de capture de mouvement, puis retour aux poses décrites (discussion secondaire, 10/12/2026 soir)
+
+- **Demande de Corentin** : essayer une animation « quasi réaliste » par capture de mouvement (vidéo de deux lutteurs →
+  deux mannequins 3D), à part, sans rien remplacer. Budget maximum : 20 €. Rien dépensé.
+- **Outils regardés** (prix lus sur des comparatifs, non vérifiés sur les sites) : DeepMotion (une caméra, plusieurs
+  personnes, offre gratuite de 25 crédits), Autodesk Flow Studio (non essayé), PINOC (une seule personne), Move AI (deux
+  acteurs en offre entreprise, essai vers 995 $ : écarté), outils libres (licence « recherche » : écartés).
+- **Deux essais réels dans DeepMotion** (vidéos de Corentin, hors dépôt) : salle (tenues noires, caméra à la main) et
+  plage (caméra posée, shorts de couleurs différentes, geste décomposé). Dans les deux cas : deux squelettes de 52 os
+  bien rendus, mais **placés à 1,7 m puis 4 m l'un de l'autre en profondeur**, prises non rendues, porté et projection
+  perdus (un mannequin s'envole). Conclusion : une seule caméra donne deux silhouettes séparées, pas une technique de
+  lutte au contact. Piste non essayée : chaque lutteur filmé seul.
+- **Décision de Corentin** : « on laisse tomber », il décrira lui-même les scènes d'action. Page « Plans des scènes
+  d'action » (`outils/plans-action/`, https://claude.ai/artifact/8ta9yCPhSn8WJ1QixY9h6t) : 4 scènes, 23 plans, détails
+  modifiables, bouton « Copier » pour renvoyer ses corrections.
+- **Question posée à la session locale** (fil n° 244) : ce que le compte Higgsfield permet (modèles plus réalistes,
+  squelette, animation, vidéo vers mouvement). Pas de réponse à cette heure.
+
+
+## Double jambe réglée d'après les descriptions de Corentin (10/12/2026)
+
+- Corentin décrit lui-même les plans des scènes d'action (page « Plans des scènes d'action », `outils/plans-action/`). Son texte fait référence.
+- Double jambe : rendu dès maintenant avec les modèles à 6 pièces : mains du défenseur sur les épaules puis sur le dos, jambe arrière de l'attaquant qui passe devant, bras du défenseur qui tape le sol, mains de l'attaquant sur les hanches.
+- En attente des modèles à 15 pièces (aucun livré au 10/12) : coudes et genoux pliés, jambe à 90°, genou posé au sol, dos recourbé.
+
+## Mannequin provisoire à 15 pièces pour le joueur et Malik (Corentin, 11/12/2026)
+
+- En attendant les modèles articulés de la discussion locale, le joueur (`mannequin-bleu`) et Malik (`mannequin-rouge`) portent un
+  mannequin neutre au gabarit à 15 pièces, fabriqué par `outils/mannequin-15/construire.py`. Le modèle de Malik reste rangé
+  (`REGLES.monde.modeles.enReserve`). Retour des vrais skins : remettre `joueur: 'cocoach'` et `'club-malik': 'malik'`.
+- Nouvelles pièces des poses : `buste`, `avantBras…`, `tibia…`, `main…`, `pied…` ; sans effet sur un modèle à six pièces.
+- Double jambe : premier passage avec coudes, genoux et taille. Les corps ne se bloquent pas entre eux (aucune collision
+  simulée : chaque pose est réglée à la main) ; les traversées se corrigent pose par pose. Réglage fin à poursuivre.
+
+## Corps solides : les lutteurs ne se traversent plus (Corentin, 11/12/2026)
+
+- Choix de Corentin (QCM) : « les deux, en deux temps » : d'abord les corps solides sur la double jambe (fait, sur le mannequin),
+  ensuite un essai de vraie physique pour la chute finale du défenseur, une fois le premier temps validé.
+- Règle : `src/moteur/corps-solides.ts`, chiffres dans `REGLES.monde.action.solide`, tests `tests/corps-solides.test.ts`.
+  Une action l'utilise si elle porte `solide: true`. Nouveau réglage de pose : `cote` (décalage sur le côté, tête à côté de la hanche).
+- Limites connues : pendant la bascule, un bras coincé entre les deux poitrines s'enfonce encore d'environ 7 % de la taille ;
+  les trois gestes d'ambiance ne sont pas encore solides ; les poses de la double jambe restent à régler finement.
+- Modèle de Cocoach « maximum de triangles et d'articulations » : annoncé prêt par Corentin, demandé à la discussion locale
+  sur le fil n° 244 (dépôt attendu : `generations/modeles-3d/cocoach.glb` sur `generations-chrome`). Il remplacera le mannequin.
+
+## Double jambe réglée plan par plan sur le pantin à 15 pièces (Corentin, 11/12/2026)
+
+- Les six plans de Corentin sont posés avec genoux, coudes, taille et pieds à plat : garde basse, impact (tête à côté de la
+  hanche), jambe avant à 90° et jambe arrière qui traîne, jambe arrière qui passe devant avec l'autre genou au sol, bascule,
+  puis l'attaquant à genoux sur lui, hanches basses. Outil de réglage : `outils/plans-action/croquis.ts` (croquis de profil).
+- Corrigé au passage : la règle des corps solides lisait mal la jambe droite (faute dans le nom de la pièce) ; un test le garde.
+- Le relevé compte maintenant les genoux et les coudes pliés pour poser le corps au sol (`plusBas`, src/moteur/releve.ts).
+- Reste à faire : mains du plan 4 vraiment derrière les genoux, mains du plan 6 sur les hanches, chute du défenseur (bascule).
+
+## Double jambe : corrections de Corentin sur la planche (11/12/2026)
+
+- Plans 2, 3 et 4 : une main sur chaque jambe par l'extérieur (nouveaux réglages `ecarteBras…` et `ecarteJambe…`, sur tous les modèles).
+- Plan 4 : la jambe avant continue de pousser et pose le genou (pied et genou au sol entre ses jambes) ; la jambe arrière vient en
+  appui sur le côté de l'adversaire, pied au sol, à peine fléchie.
+- Fin : le bleu se jette sur le rouge, poitrine contre poitrine, corps en croix ; le rouge le retient. Positions de fin
+  `en-travers` (attaquant) et `dessous` (défenseur). Relevé : celui du dessous d'abord (assis, un genou, debout) en s'appuyant sur
+  l'autre, qui roule sur le ventre, repasse à quatre pattes et se relève (`REGLES.monde.releve.dessousDabord`).
+- Conséquence : après une double jambe le joueur reprend la main environ 0,4 s plus tard qu'avant.
+- Limite connue : pendant la bascule un bras de l'attaquant s'enfonce encore dans l'autre (environ 9 % de la taille) ; au relevé
+  les corps ne sont pas solides (le rouge s'assoit à travers le bleu un court instant).
+
+- **La grande aventure** (11/12) : vision complète validée par Corentin, référence dans `vision-grande-aventure.md` : passeport et tampons puis Mondial ; mystère Cocoach à SBH (Cocoach champion de SBH, dans le bunker) ; destinations SBH, USA (lutte au sol), Japon (sumo, lutte féminine), Russie (MMA, coups en seconde mise à jour, ours en lutte seulement), Afrique (sable, eau, compagnon animal) ; ordre imposé, visite libre payante (500 pièces l'aller-retour, 300 le trajet simple) ; un véhicule par destination ; nouveaux modes directement en 3D et réservés à leur destination ; une scène de combat par zone, chute dans l'eau = un point (remplace « sortie de zone seulement en combat de cartes ») ; arbitres à trois niveaux ; destinations futures en lots reliés par un train.
+
+## Combat 3D : Cocoach équilibré reçu en version provisoire (11/12/2026)
+- Annoncé par la discussion « Synchronisation JARVIS » à la demande de Corentin : page privée
+  https://claude.ai/artifact/NEEyS5fqDRmekKEBe4bk8E, fichier `cocoach-equilibre-etape1.glb.base64.txt` (md5 du GLB
+  3fc3a02c066ef735c4ad85c8997c945c, 549 624 octets). Corentin renverra une version corrigée : prévoir le remplacement.
+- **Format différent d'Aldric** : pas 15 pièces rigides mais un corps d'un seul tenant avec squelette (32 os, 6 maillages à
+  poids, 8 966 triangles, 1,70 m, une texture, aucune animation). Les 15 noms du gabarit existent tous comme os : des gestes
+  écrits par code sur ces 15 noms marcheront donc pour les deux formats. Défauts connus : silhouette mince, pas d'yeux,
+  cheveux et barbe déchirés, couleurs pâles, chaussures mal formées.
+- Pas ouvert ni essayé dans le jeu par cette discussion : Corentin a choisi d'attendre tous les modèles avant l'affichage.
+## Cocoach « équilibré » en 3D, version provisoire : essai dans l'aperçu (11/12/2026)
+
+- Reçu de la discussion locale (page privée, fichier `cocoach-equilibre-etape1.glb`, empreinte vérifiée) : un modèle à squelette
+  (une peau, 32 os, 8 966 triangles, une texture), et non des pièces rigides. Les 15 noms du gabarit sont des os.
+- Essai (non gardé dans le dépôt) : branché à la place du joueur, il joue la double jambe sans changer une pose ; coudes, genoux
+  et taille plient. Seul changement de code : quand un maillage et un os portent le même nom (« Head »), le pantin prend l'os.
+- À décider avec Corentin avant de le brancher pour de bon : son poids (550 Ko, la limite est 150 Ko par modèle) et la greffe
+  de tête des skins, qui ne marche qu'avec des pièces rigides. Défauts connus du fichier : pas d'yeux, mains et visage sans
+  géométrie, cheveux et barbe déchirés ; une version corrigée est annoncée.
+
+## Cocoach « équilibré » provisoire branché pour le joueur (11/12/2026, discussion secondaire)
+- Décisions de Corentin (QCM) : le brancher tout de suite, l'alléger (limite 300 Ko), un skin = le personnage entier.
+- Fichier : `src/monde/modeles/cocoach-equilibre.glb`, 241 Ko (reçu 550 Ko ; allégé par `@gltf-transform/cli optimize`,
+  `--compress quantize --texture-compress webp`, sans simplifier ni fusionner : squelette de 32 os intact, 15 os du gabarit).
+- Remplacement par la version corrigée : même nom de fichier, même allègement ; le test « modèle à squelette » dit s'il convient.
+- `REGLES.monde.modeles.poidsMaxSquelette` (300 Ko) ; `REGLES.skins.tete` = `'skin'` ; `mannequin-bleu` gardé en réserve.
+- Défauts connus du provisoire (silhouette mince, pas d'yeux, cheveux et barbe déchirés, couleurs pâles) : attendus, non retouchés ici.
+
+## Combat 3D : quatre choix confirmés par Corentin (11/12/2026, QCM)
+- **Expert** : on le laisse à 39 % sur le tapis ; il ne lira pas la technique qui arrive.
+- **Reprise** de 1 s après chaque échange : gardée.
+- **Déplacement** : 2 m par seconde au lieu de 2,5. **Fait.** Mesure (1 000 combats par niveau) : facile 73,7 %, normal
+  62,8 %, fort 48,3 %, expert 39,6 % ; durée et nombre d'échanges inchangés. Le fort s'éloigne de sa cible (45 %) : à
+  reprendre au prochain réglage. Trois tests adaptés : ils exigeaient 4 échanges alors qu'un tombé peut finir un combat en
+  2 ; ils vérifient maintenant le rythme (au moins un échange toutes les 10 s).
+- **Second souffle et Lutte sur le tapis** : Corentin veut les deux. Pas encore codé : plan et questions à lui proposer.
+- **Eric le coach reçu** (validé par Corentin) : https://claude.ai/artifact/Kobe8AE9NQwwGwB2v84ppx, GLB de 3,4 Mo en 6
+  parties, md5 ac2c7f927e6ea56f9799c548d8f3a7e2. Un seul maillage à squelette, 15 000 triangles, 65 os aux **noms de Meshy**
+  (LeftUpLeg = cuisse, LeftLeg = tibia), rotations au repos non nulles (animer par rapport au repos), pas de rotation à
+  ajouter au cou. Les autres personnages (lot 41) arriveront dans ce format : c'est donc lui la référence, plus le gabarit
+  à 15 pièces. Pas ouvert ni essayé par cette discussion.
+## Eric en 3D branché, traducteur de squelette (11/12/2026, discussion secondaire)
+- Décisions de Corentin (QCM) : faire le traducteur maintenant ; poids = détail selon le rôle (650 Ko pour les personnages
+  importants, 300 Ko pour les autres).
+- `outils/squelette-meshy/convertir.py` : renomme les os (LeftUpLeg → LeftLeg, LeftLeg → LeftShin, Spine02 → Body), met le
+  personnage dans la pose de repos du Cocoach, réécrit tous les os sans rotation. Le jeu n'a pas changé d'une ligne.
+- `src/monde/modeles/eric.glb` : 3,4 Mo reçus → 614 Ko (peau en 1024, forme intacte, 65 os). Il remplace l'ancien Eric à
+  pièces (gardien du Vestiaire, skin). Le fichier reçu reste hors du dépôt (page privée de la discussion locale).
+- Lot 41 : même outil pour chaque personnage ; dire pour chacun s'il est « détaillé » (`REGLES.monde.modeles.detailles`).
+- Pas encore mesuré : le temps de chargement sur un vrai téléphone avec plusieurs personnages détaillés.
+
+## Relevé solide et bras dégagé pendant la bascule (11/12/2026, discussion secondaire)
+- Demande de Corentin : rendre le relevé solide et dégager le bras pendant la bascule.
+- Bras : l'épaule peut s'ouvrir sur le côté (troisième façon de bouger). Enfoncement pendant la bascule : de 0,09 taille à 0,02.
+- Anti-saut : `rendreSolide` et `releveSolide` reçoivent la mémoire de l'image d'avant (déplacement et bras limités en vitesse).
+  Figé à un instant (photos, robot) : image seule, sans mémoire.
+- Relevé : `releveSolide` (src/moteur/corps-solides.ts) ; l'attaquant cède, le défenseur garde son mouvement écrit.
+  Mesure : sans, les bustes se traversaient de 0,125 taille quand le rouge s'assoit ; avec, contact simple.
+- Pas fait : les trois gestes du bouton (toujours sans corps solides) ; la différence de hauteur du sol entre les deux n'est pas comptée.
+
+## Combat 3D, étape 4 : Second souffle et Lutte codés et mesurés, sans affichage (11/12/2026)
+- Codé dans `combat-chrono.ts` (`refusSouffler`, `souffler`, `lutteDispo`, état `souffle`), `combat.ts` (`soufflerHorsTour`),
+  `cerveau-tapis.ts` (décision `souffler`, il s'écarte avant, il fonce sur celui qui souffle), joueur simulé et rapport
+  `npm run tapis` (nouveau tableau : Seconds souffles, punis, Luttes). 1 967 tests verts, 80 pour le tapis.
+- **Choix de Claude, à confirmer** : attaqué pendant son souffle, le lutteur reçoit quand même ses 15 d'endurance (règle des
+  cartes reprise telle quelle) ; pas de récupération continue pendant les 2 s ; la Lutte ne recharge pas ; une Lutte lancée
+  bloque la récupération de son lanceur jusqu'au jugement (elle doit rester sa seule action possible) ; l'ordinateur
+  facile ne fonce pas sur un joueur qui souffle ; les 2 s comptent dans la passivité.
+- **Mesure (1 000 combats par niveau), avant → après** : facile 73,7 → **78,6 %** (cible 80) ; normal 62,8 → **65,0 %** (60) ;
+  fort 48,3 → **48,1 %** (45) ; expert 39,6 → **32,7 %**. Durée et échanges inchangés (environ 1 minute, 8 à 10 par période).
+- Par combat : Second souffle du joueur 0,31 à 0,56 fois (puni 0,22 à 0,26 fois contre normal, fort, expert ; jamais contre
+  le facile) ; de l'ordinateur 0,53 à 0,59 fois (puni 0,30 à 0,33), **jamais pour le facile** : il hésite 2 à 3 s, le joueur
+  lance avant lui, et le Second souffle ne sert pas de réponse. Luttes : 0,02 à 0,05 pour le joueur, 0,12 à 0,21 pour l'ordi.
+- **À dire à Corentin** : l'expert devient nettement plus dur (il punit le souffle et prend bien le sien) ; le normal
+  (65 %) et le fort (48 %) sont au-dessus de leurs cibles de 5 et 3 points : réglage à proposer, pas fait.
+
+## Combat 3D : les 24 personnages 3D sont livrés (11/12/2026, annonce de la discussion « Synchronisation JARVIS »)
+- Page privée https://claude.ai/artifact/6gHJcQmJiMBQFphZhpYf1P (manifeste, md5, parties). Même format qu'Eric (squelette
+  Meshy, 15 000 triangles, sans animation) ; Cocoach corrigé (1,75 m) remplace le provisoire. Malik, le rival et
+  l'arbitre de club en font partie. Certains n'ont pas tous les os de doigts : cibler les os par nom, tolérer un absent.
+- Pas livrés : resul-incognito, micka, yalouz, aventuriere-beach.
+- Cette discussion ne les a ni téléchargés ni convertis : la conversion au gabarit à 15 pièces
+  (`outils/squelette-meshy/convertir.py`) et leur entrée dans le jeu sont le travail de la discussion « suivi studio ».
+  L'attente posée par Corentin pour l'affichage du tapis (« attendre tous les modèles ») est donc presque levée : plan de
+  l'affichage à lui proposer.
+
+## Combat 3D, étape 5 (l'écran) : réponses de Corentin sur les commandes (11/12/2026, QCM) — pas encore codé
+- **Déplacement** : la manette du monde ouvert (en bas à gauche).
+- **Touches** : par famille, puis l'action (réponse dictée, lecture de Claude à confirmer) : quatre boutons de famille
+  (attaque, défense, contre, feinte) ; en toucher un ouvre ses actions. **Second souffle et Lutte forment une famille à part**,
+  visible seulement quand l'une des deux est disponible.
+- **Fenêtre de réponse** : une jauge qui se vide, les réponses possibles s'allument, et ce qu'on sait de l'attaque (nom,
+  geste ou signal selon le niveau) s'affiche au-dessus de l'adversaire.
+- **Caméra** : fixe pour commencer (de côté, les deux lutteurs à l'écran) ; plus tard, un réglage laissera le joueur choisir
+  sa caméra de combat.
+## Les trois gestes du bouton rendus solides (11/12/2026, discussion secondaire)
+- Accord de Corentin : rendre solides l'arraché de tête, le hanché et le bras à la volée (`solide: true`).
+- Trois règles ajoutées à `rendreSolide` : debout on recule sans décoller ; celui qui passe par-dessus est soulevé (`leve`) ;
+  on ne pousse jamais l'attaquant à travers l'autre (avant : seulement « jamais vers +z », faux quand il a fait demi-tour).
+- `vitesse` 1,2 → 2,4 tailles par seconde (l'entrée au contact des gestes est rapide).
+- Mesures image seule : plus aucun corps traversé (reste au plus 0,005 taille, tête coincée entre deux cuisses).
+  En mouvement : jusqu'à 0,10 taille un court instant à l'entrée au contact. À reprendre quand Corentin corrige ces scènes.
+- Vu sur les photos : à la fin du hanché et du bras à la volée, l'attaquant est maintenant à côté de l'autre, plus dessus ;
+  les bras du défenseur au sol pointent vers le haut (dégagés) : à régler avec les poses.
+
+## Combat 3D : choix de l'étape 4 confirmés par Corentin (11/12/2026) ; l'étape 5 (l'écran) se fait dans cette discussion
+- Confirmé : attaqué pendant son souffle, le lutteur reçoit quand même son endurance ; pas de récupération normale pendant
+  les 2 s ; la Lutte sans recharge. Lecture des touches « par famille, puis l'action » non contredite.
+
+## Combat 3D, étape 5 : l'écran du combat au chrono, première version jouable contre Malik (11/12/2026)
+- Fait : `src/monde/tapis.ts` (la 3D, publiée dans monde.js), `src/page/ecrans/combat-tapis.ts` (boucle, manette, touches,
+  jauge, chrono), `src/page/tapis.css`, `src/moteur/poses-tapis.ts` (poses par code, testées), `REGLES.combatChrono.ecran`.
+  Branchement : `lancerMalik` prépare le combat comme avant ; `demarrer` ouvre le tapis au lieu des cartes. Deux lignes
+  seulement dans les fichiers des autres discussions (`scene.ts` : un export ; `essai.mjs` : le mode `TAPIS=1`, et
+  `window.__cartes` pour que les anciens modes gardent le combat de cartes).
+- Contrôles : 1 980 tests ; `npm run build` ; `TAPIS=1` (combat joué jusqu'à l'écran de fin, aucun défaut) ; `MALIK=1` (cartes,
+  aucun défaut). Photos : `docs/monde-ouvert/photos/tapis/`.
+- **Choix de Claude, à confirmer par Corentin** : le fond est l'illustration « entraînement » ; le tour bleu du tapis est un
+  disque (un carré était coupé en bande sur un téléphone debout) ; la manette est « le doigt posé n'importe où sur le
+  tapis » (comme dans le monde) ; la Fuite stratégique est rangée dans « Secours » ; « Prêts ? Luttez ! » avant le départ ;
+  l'abandon par la croix demande une confirmation simple.
+- **Ce qui manque, connu** : les gestes des actions sont des gestes simples par famille (pas les vraies scènes) ; le Malik
+  du jeu est encore l'ancien modèle (le nouveau le remplacera sans rien changer) ; le pile ou face du tombé est tiré au
+  sort (pas de choix du joueur) ; pas de son ; le bouton JARVIS flottant peut recouvrir une touche ; l'écran de fin écrit
+  « N tours » pour les échanges ; les autres adversaires (rival, gardiens, fantômes…) restent en cartes.
+- **Séance iPhone (10 minutes)**, version de test, Maison du club, Malik :
+  1. Le combat s'ouvre sur le tapis après le chargement ; « Prêts ? Luttez ! » ; les deux lutteurs sont en garde.
+  2. Poser le doigt sur le tapis et glisser : le lutteur suit-il bien le doigt ? Le rond de la manette gêne-t-il ?
+  3. Toucher « Attaque » puis une action à portée : la jauge de Malik, puis le geste. Lisible ? Assez rapide ?
+  4. Laisser Malik attaquer : a-t-on le temps de toucher une famille puis une action en 1,5 s ?
+  5. Rester loin 15 s : l'avertissement de passivité s'affiche-t-il à temps ?
+  6. Sortir du cercle exprès : le point et le retour au centre se comprennent-ils ?
+  7. Se fatiguer sous 25 d'endurance : la famille « Secours » apparaît ; prendre le Second souffle de loin, puis de près.
+  8. Les touches du bas : assez grandes pour le pouce ? Le bouton JARVIS gêne-t-il ?
+  9. La fin : l'arbitre, l'écran de fin, les 25 pièces, le retour devant Malik.
+  10. La taille du cercle et la place vide entre le tapis et les touches : à resserrer ?
+
+## Trois défauts notés, réglés (11/12/2026, discussion secondaire)
+- « Mon équipe » au Vestiaire et au club (robot) : ce n'était pas le jeu. Le robot cherchait la carte au patron classique
+  (`.cf-face`) alors que la fiche montre aussi des cartes au patron des séries (`.cs-face`). Contrôle corrigé.
+- Étiquette sous le bouton Montre : `ZoneBoutons.blocDroit` (bord gauche et bas du bouton, mesurés à l'écran).
+- Arraché de tête : fin réécrite (pas de côté, `cote` 0,34 et `tourne` −1,2) ; le joueur finit à 0,1 m de son départ au lieu de −2,2 m.
+
+## Lot des 24 personnages 3D : qui garde toute sa forme (Corentin, QCM du 11/12/2026)
+- « Importants » (jusqu'à 650 Ko) : le joueur (Cocoach), les coachs, Malik et les rivaux. Tous les autres : 300 Ko.
+
+## Lot des 24 personnages 3D : les trois premiers branchés (11/12/2026, discussion secondaire)
+- C'est cette discussion qui intègre les 24 personnages (Corentin, 11/12/2026) ; la discussion de pilotage ne touche à rien.
+- Cocoach corrigé (joueur, fichier `cocoach-equilibre.glb`, 595 Ko), Malik (`malik.glb`, 552 Ko, au club : fin du mannequin
+  rouge) et le Rival (`rival.glb`, 554 Ko, ses cinq apparitions `rival-…`). Tous trois « détaillés », sans simplification.
+- Les deux mannequins restent rangés (`enReserve`) pour les essais. L'île charge maintenant aussi le modèle du Rival.
+- Vu sur les photos : debout et double jambe corrects pour les trois. À surveiller : pieds légèrement pointés vers le bas
+  au repos ; Cocoach mesure 1,75 (les autres 1,70). Les 21 autres attendent l'accord de Corentin sur ces photos.
+
+## Lot des 24 personnages 3D : 19 branchés (11/12/2026, discussion secondaire ; photos validées par Corentin)
+- Cocoach : un seul fichier `cocoach.glb` (joueur, Cocoach de la Route et des Nations, skin, référence du traducteur) ;
+  `cocoach-equilibre.glb` supprimé. Les pieds un peu pointés au repos sont gardés tels quels (Corentin).
+- Remplacés par leur modèle à squelette, même nom : christophe, coachdavilutte, jo, johnny, marwan, pedro, quentin,
+  resul, tengiz, tony, yanis. Nouveaux : `commentateur` (Compétition, Île des Lutteurs), `arbitre-club` (Compétition,
+  club), `eric-incognito` et `tony-incognito` (École ; `memePersonne` : mêmes phrases que la personne).
+- « Coachs » compris comme les professeurs de l'École : Eric, Tony, Resul, David (650 Ko, forme entière, texture 1024 ;
+  Tony : texture 832 pour passer). Les autres : 300 Ko = texture 512 et forme simplifiée à 40 % des triangles
+  (`--simplify-ratio 0.4 --simplify-error 0.003`) ; Jo (texture 384) et Tengiz (448) : `0.35` et `0.008`.
+- Phrases de garde écrites pour le commentateur et l'arbitre (2 chacun) : à relire par Corentin.
+- Pas branchés, en attente d'une décision : les 5 aventuriers (tenues du joueur ?) et `lutteur-pieces`.
+  Non livrés : resul-incognito, micka, yalouz (garde son modèle à pièces), aventuriere-beach.
+- Dossier des modèles : 8 Mo (un lieu ne charge que les siens).

@@ -740,3 +740,15 @@ test('Icônes d’interaction : deux icônes qui se touchent s’écartent de c�
   assert.ok(trois[1] - trois[0] >= pas - 0.5 && trois[2] - trois[1] >= pas - 0.5, `trois icônes : aucune ne recouvre sa voisine (${trois})`);
   assert.deepEqual(ecarterIcones([]), []);
 });
+
+test('Monde : un nom ne passe pas non plus sous le bouton Montre, à droite sous le rond Carte (Corentin, 11/12/2026)', () => {
+  const E = REGLES.monde.etiquette, Z = E.bandeau, w = 120, libre = E.hauteur + Z.marge;
+  // Le bouton Montre, mesuré à l'écran : son bord gauche et son bas (écran de 390 de large).
+  const zone = { ...Z, blocDroit: { gauche: 330, bas: 200 } };
+  const y = 190; // une étiquette dont le haut est à la hauteur du bouton
+  assert.ok(y - libre >= Z.bas, 'le cas regardé est bien sous l’ancienne zone');
+  assert.equal(etiquetteSousBoutons({ x: 330, y, w }, zone), true, 'elle touche le bouton : cachée');
+  assert.equal(etiquetteSousBoutons({ x: 330 - w / 2 - Z.marge - 1, y, w }, zone), false, 'à gauche du bouton : visible');
+  assert.equal(etiquetteSousBoutons({ x: 330, y: 200 + libre, w }, zone), false, 'sous le bouton : visible');
+  assert.equal(etiquetteSousBoutons({ x: 330, y, w }, Z), false, 'sans bouton Montre mesuré : rien ne change');
+});

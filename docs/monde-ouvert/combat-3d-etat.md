@@ -33,6 +33,9 @@ l'adversaire a un court instant pour répondre ; chaque couple d'actions a sa ci
   **Pour le combat 3D** : c'est le point d'entrée « monde → combat ». Aujourd'hui le combat s'ouvre sur l'écran de cartes ;
   quand la scène 3D existera, c'est `combatApresAction` (`src/page/ecrans/monde.ts`) qui la lancera sur place.
 - **Le lot Higgsfield « Combat 3D, essais »** (`outils/pieces-a-joindre/lots/3d-combat.json`, 3 fiches), prêt à envoyer.
+  Corrigé le 10/12/2026 au soir : ce lot a bien été publié et annoncé sur le fil n° 244 le 10/12 ; pas encore livré.
+  Les choix de Corentin pour la suite (attendre les modèles, tous les adversaires, sortie de zone) : `decisions-suite.md`,
+  « Combat 3D : quatre réponses de Corentin ».
 
 ## Ce qui manque
 

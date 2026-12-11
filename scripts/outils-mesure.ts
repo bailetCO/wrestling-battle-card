@@ -42,13 +42,13 @@ export function fuitEnTete(e: EtatCombat, j: Joueur): boolean {
   return !passivite || ecart > REGLES.pression.points;
 }
 
-type Candidat = { action: IdAction; speciale: boolean };
+export type Candidat = { action: IdAction; speciale: boolean };
 const candidats = (e: EtatCombat, j: Joueur): Candidat[] => {
   const jouables = actionsHorsFuite(e, j);
   return [...jouables.map((action) => ({ action, speciale: false })), ...jouables.filter((a) => peutJouerSpeciale(e, j, a)).map((action) => ({ action, speciale: true }))];
 };
 // La meilleure action du joueur expérimenté face à une liste d'actions adverses possibles (notes de l'ancien ordinateur fort).
-function meilleure(e: EtatCombat, j: Joueur, adverses: Candidat[], filtre: (c: Candidat) => boolean = () => true): Choix | null {
+export function meilleure(e: EtatCombat, j: Joueur, adverses: Candidat[], filtre: (c: Candidat) => boolean = () => true): Choix | null {
   const liste = candidats(e, j).filter(filtre);
   if (!liste.length || !adverses.length) return null;
   let best = liste[0], note = -Infinity;

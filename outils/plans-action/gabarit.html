@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plans des scènes d'action — WBC</title>
+<style>
+:root{--fond:#061127;--carte:#0e2a5a;--or:#e8b64c;--orange:#f2a33a;--texte:#eef2f8;--doux:#b9c4d8;--rouge:#c8102e;--champ:#081a3c}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 14px 150px;background:var(--fond);color:var(--texte);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:21px;color:var(--or);margin:0 0 4px;text-wrap:balance}
+.intro{color:var(--doux);font-size:14px;margin:0 0 12px}
+.scenes{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin:0 -14px;padding-left:14px;padding-right:14px}
+.scenes button{flex:none;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--or);background:transparent;color:var(--texte);font:600 15px/1.1 inherit;cursor:pointer}
+.scenes button[aria-pressed=true]{background:var(--or);color:#061127}
+.scenes button.plus{border-style:dashed;color:var(--or)}
+.entete{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.entete input{flex:1;min-width:0}
+.usage{color:var(--doux);font-size:13px;margin:-4px 0 10px}
+article{background:var(--carte);border:1px solid var(--or);border-radius:14px;padding:12px;margin:12px 0}
+article header{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+article header b{flex:none;color:var(--orange);font-size:15px}
+article header input{flex:1;min-width:0;font-weight:700}
+.outil{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid #3b5a94;background:var(--champ);color:var(--texte);font-size:16px;cursor:pointer}
+.outil:disabled{opacity:.3}
+.outil.danger{border-color:var(--rouge);color:#ff8f9f;width:auto;padding:0 10px;font-size:13px}
+figure{margin:0 0 10px;text-align:center}
+figure img{max-width:100%;width:260px;border-radius:10px;display:block;margin:0 auto}
+figcaption{color:var(--doux);font-size:12px;margin-top:4px}
+h3{font-size:14px;margin:12px 0 4px;color:var(--or);text-transform:uppercase;letter-spacing:.04em}
+label{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:start;margin:6px 0;font-size:14px;color:var(--doux)}
+label span{padding-top:9px}
+label.large{grid-template-columns:1fr}
+label.large span{padding-top:0}
+input[type=text],textarea{width:100%;background:var(--champ);color:var(--texte);border:1px solid #3b5a94;border-radius:10px;padding:8px 10px;font:inherit;font-size:16px}
+textarea{resize:none;overflow:hidden;min-height:40px;display:block}
+input:focus,textarea:focus{outline:2px solid var(--or);outline-offset:1px}
+.change{border-color:var(--orange)!important;box-shadow:inset 3px 0 0 var(--orange)}
+.ajout{width:100%;min-height:48px;border-radius:12px;border:1px dashed var(--or);background:transparent;color:var(--or);font:600 16px inherit;cursor:pointer;margin:6px 0}
+.lien{background:none;border:0;color:var(--doux);text-decoration:underline;font:inherit;font-size:14px;padding:10px 0;cursor:pointer}
+.barre{position:fixed;left:0;right:0;bottom:0;background:#04102aee;border-top:1px solid var(--or);padding:10px 14px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+.barre .ligne{display:flex;gap:8px}
+.barre button{flex:1;min-height:48px;border-radius:12px;border:0;background:var(--or);color:#061127;font:700 15px inherit;cursor:pointer}
+.barre button.second{background:transparent;color:var(--or);border:1px solid var(--or)}
+.barre p{margin:6px 0 0;font-size:12.5px;color:var(--doux);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.barre p label{display:flex;grid-template-columns:none;gap:6px;margin:0;align-items:center;font-size:12.5px}
+.barre p label span{padding:0}
+.barre input[type=checkbox]{width:18px;height:18px;accent-color:var(--or)}
+#secours{display:none;margin-top:8px}
+#secours textarea{height:120px;overflow:auto;font-size:13px}
+</style></head><body>
+<h1>Plans des scènes d'action</h1>
+<p class="intro">Chaque scène est découpée en plans. Pour chaque plan : la vidéo et notre pose, puis ma description détail par détail. Corrige ce qui est faux, ajoute ce qui manque, puis touche « Copier » et colle le texte dans la discussion avec Claude. Tout est gardé sur ce téléphone.</p>
+<div class="scenes" id="scenes" role="group" aria-label="Scènes"></div>
+<div id="scene"></div>
+<div class="barre">
+  <div class="ligne"><button id="copier-scene">Copier cette scène</button><button class="second" id="copier-tout">Copier tout</button></div>
+  <p><label><input type="checkbox" id="que-changes" checked><span>Seulement mes changements</span></label><span id="etat" role="status"></span></p>
+  <div id="secours"><textarea readonly aria-label="Texte à copier à la main"></textarea></div>
+</div>
+<script>
+const ORIGINE = /*DONNEES*/[];
+const CLE = 'wbc-plans-action-v1', DETAILS = ['Pieds', 'Hanches', 'Dos', 'Bras', 'Tête'];
+const copie = (x) => JSON.parse(JSON.stringify(x));
+const neuf = () => ORIGINE.map((s) => ({ ...copie(s), plans: s.plans.map((p, i) => ({ ...copie(p), cle: 'o' + i, note: '' })) }));
+let etat, courante = 0;
+try { etat = JSON.parse(localStorage.getItem(CLE) || 'null'); } catch (e) { etat = null; }
+if (!etat || !Array.isArray(etat.scenes)) etat = { scenes: neuf() };
+// Une scène ajoutée depuis à la page par Claude : elle rejoint celles du téléphone.
+for (const s of neuf()) if (!etat.scenes.some((x) => x.id === s.id)) etat.scenes.push(s);
+const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); dire('Enregistré'); } catch (e) { dire('Non enregistré'); } };
+let minuterie; const dire = (t) => { const e = document.getElementById('etat'); e.textContent = t; clearTimeout(minuterie); minuterie = setTimeout(() => { e.textContent = ''; }, 2500); };
+const origineDe = (s, p) => { const o = ORIGINE.find((x) => x.id === s.id); return o && p.cle[0] === 'o' ? o.plans[+p.cle.slice(1)] : null; };
+const el = (nom, attrs = {}, ...enfants) => { const e = document.createElement(nom); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); } e.append(...enfants); return e; };
+const grandir = (t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
+// Un champ : `lire` et `ecrire` sa valeur ; `avant` : le texte de Claude (null : champ ajouté par Corentin).
+function champ(etiquette, lire, ecrire, avant, large) {
+  const t = el('textarea', { rows: 1, 'aria-label': etiquette });
+  t.value = lire();
+  const marquer = () => t.classList.toggle('change', avant === null ? !!t.value.trim() : t.value.trim() !== avant.trim());
+  t.addEventListener('input', () => { ecrire(t.value); grandir(t); marquer(); garder(); });
+  marquer(); requestAnimationFrame(() => grandir(t));
+  return el('label', { class: large ? 'large' : '' }, el('span', {}, etiquette), t);
+}
+function bloc(titre, plan, qui, avant) {
+  const d = el('div', {}, el('h3', {}, titre));
+  DETAILS.forEach((nom, k) => d.append(champ(nom, () => plan[qui][k] || '', (v) => { plan[qui][k] = v; }, avant ? avant[qui][k] : null)));
+  return d;
+}
+function dessiner() {
+  const barre = document.getElementById('scenes'); barre.replaceChildren();
+  etat.scenes.forEach((s, i) => barre.append(el('button', { type: 'button', 'aria-pressed': String(i === courante), onclick: () => { courante = i; dessiner(); scrollTo(0, 0); } }, s.nom || 'Sans nom')));
+  barre.append(el('button', { type: 'button', class: 'plus', onclick: () => { etat.scenes.push({ id: 'n' + Date.now(), nom: 'Nouvelle scène', usage: '', plans: [planVide()] }); courante = etat.scenes.length - 1; garder(); dessiner(); } }, '＋ Scène'));
+  const s = etat.scenes[courante], zone = document.getElementById('scene'); zone.replaceChildren();
+  const ajoutee = !ORIGINE.some((x) => x.id === s.id);
+  const nom = el('input', { type: 'text', value: s.nom, 'aria-label': 'Nom de la scène' });
+  nom.addEventListener('input', () => { s.nom = nom.value; garder(); barre.children[courante].textContent = nom.value || 'Sans nom'; });
+  zone.append(el('div', { class: 'entete' }, nom), el('p', { class: 'usage' }, (s.usage ? s.usage + ' · ' : '') + s.plans.length + ' plans'));
+  s.plans.forEach((p, i) => {
+    const avant = origineDe(s, p), titre = el('input', { type: 'text', value: p.titre, 'aria-label': 'Titre du plan ' + (i + 1) });
+    titre.classList.toggle('change', avant ? p.titre.trim() !== avant.titre.trim() : false);
+    titre.addEventListener('input', () => { p.titre = titre.value; titre.classList.toggle('change', avant ? p.titre.trim() !== avant.titre.trim() : false); garder(); });
+    const bouger = (pas) => () => { const j = i + pas; [s.plans[i], s.plans[j]] = [s.plans[j], s.plans[i]]; garder(); dessiner(); };
+    const oter = el('button', { type: 'button', class: 'outil danger', 'aria-label': 'Supprimer le plan ' + (i + 1) }, 'Supprimer');
+    oter.addEventListener('click', () => { if (oter.dataset.sur) { s.plans.splice(i, 1); garder(); dessiner(); } else { oter.dataset.sur = '1'; oter.textContent = 'Sûr ?'; setTimeout(() => { delete oter.dataset.sur; oter.textContent = 'Supprimer'; }, 3000); } });
+    const a = el('article', {},
+      el('header', {}, el('b', {}, 'Plan ' + (i + 1)), titre,
+        el('button', { type: 'button', class: 'outil', 'aria-label': 'Monter le plan', disabled: i === 0, onclick: bouger(-1) }, '▲'),
+        el('button', { type: 'button', class: 'outil', 'aria-label': 'Descendre le plan', disabled: i === s.plans.length - 1, onclick: bouger(1) }, '▼')));
+    if (p.image) a.append(el('figure', {}, el('img', { src: p.image, alt: 'Plan ' + (i + 1) + ' : image de la vidéo et notre pose', loading: 'lazy' }), el('figcaption', {}, 'En haut : la vidéo · en bas : notre pose')));
+    a.append(bloc('Attaquant (celui qui fait le geste)', p, 'a', avant), bloc('Défenseur (celui qui subit)', p, 'd', avant),
+      el('h3', {}, 'Entre les deux'),
+      champ('Contact', () => p.contact || '', (v) => { p.contact = v; }, avant ? avant.contact : null, true),
+      champ('Ma remarque (rythme, erreur à éviter, ce qui compte le plus)', () => p.note || '', (v) => { p.note = v; }, null, true),
+      el('div', { style: 'text-align:right;margin-top:8px' }, oter));
+    zone.append(a);
+  });
+  zone.append(el('button', { type: 'button', class: 'ajout', onclick: () => { s.plans.push(planVide()); garder(); dessiner(); setTimeout(() => zone.querySelector('article:last-of-type')?.scrollIntoView({ behavior: 'smooth' }), 50); } }, '＋ Ajouter un plan'));
+  const retour = el('button', { type: 'button', class: 'lien' }, ajoutee ? 'Supprimer cette scène' : 'Revenir au texte de Claude pour cette scène');
+  retour.addEventListener('click', () => {
+    if (!retour.dataset.sur) { retour.dataset.sur = '1'; retour.textContent = 'Toucher encore pour confirmer (mes changements de cette scène seront perdus)'; setTimeout(() => { delete retour.dataset.sur; dessiner(); }, 4000); return; }
+    if (ajoutee) { etat.scenes.splice(courante, 1); courante = 0; } else etat.scenes[courante] = neuf().find((x) => x.id === s.id);
+    garder(); dessiner();
+  });
+  zone.append(retour);
+}
+const planVide = () => ({ cle: 'n' + Date.now() + Math.random().toString(36).slice(2, 6), titre: '', a: ['', '', '', '', ''], d: ['', '', '', '', ''], contact: '', note: '' });
+// Le texte à coller dans la discussion. `que` : seulement ce qui a changé par rapport au texte de Claude.
+function texteScene(s, que) {
+  const lignes = [], o = ORIGINE.find((x) => x.id === s.id);
+  const ordre = s.plans.map((p) => p.cle).join(), ordreAvant = o ? o.plans.map((_, i) => 'o' + i).join() : '';
+  s.plans.forEach((p, i) => {
+    const avant = origineDe(s, p), l = [];
+    const voir = (nom, v, av) => { v = (v || '').trim(); if (!que || avant === null ? v : v !== (av || '').trim()) l.push('  ' + nom + ' : ' + (v || '(vide)')); };
+    const titreChange = !avant || p.titre.trim() !== avant.titre.trim();
+    DETAILS.forEach((n, k) => voir('Attaquant, ' + n.toLowerCase(), p.a[k], avant && avant.a[k]));
+    DETAILS.forEach((n, k) => voir('Défenseur, ' + n.toLowerCase(), p.d[k], avant && avant.d[k]));
+    voir('Contact', p.contact, avant && avant.contact);
+    if ((p.note || '').trim()) l.push('  Remarque : ' + p.note.trim());
+    if (!que || l.length || titreChange) lignes.push('Plan ' + (i + 1) + ' — ' + (p.titre.trim() || 'sans titre') + (avant ? (titreChange ? ' (titre changé, avant : ' + avant.titre + ')' : '') : ' (NOUVEAU PLAN)'), ...l);
+  });
+  if (o) { const partis = o.plans.filter((_, i) => !s.plans.some((p) => p.cle === 'o' + i)); for (const p of partis) lignes.push('Plan supprimé : ' + p.titre); if (ordre !== ordreAvant && !partis.length && s.plans.every((p) => p.cle[0] === 'o')) lignes.push('(ordre des plans changé : ' + s.plans.map((p) => p.titre).join(' → ') + ')'); }
+  if (!lignes.length) return '';
+  return '=== ' + (s.nom || 'Sans nom') + (o ? (s.nom !== o.nom ? ' (avant : ' + o.nom + ')' : '') : ' (NOUVELLE SCÈNE)') + ' ===\n' + lignes.join('\n');
+}
+async function copier(scenes) {
+  const que = document.getElementById('que-changes').checked;
+  const corps = scenes.map((s) => texteScene(s, que)).filter(Boolean).join('\n\n');
+  if (!corps) return dire('Rien de changé à copier');
+  const texte = 'Descriptions des plans d’action (' + (que ? 'seulement mes changements' : 'texte complet') + ')\n\n' + corps;
+  try { await navigator.clipboard.writeText(texte); dire('Copié : colle-le dans la discussion'); }
+  catch (e) { const z = document.getElementById('secours'), t = z.querySelector('textarea'); z.style.display = 'block'; t.value = texte; t.focus(); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} dire(ok ? 'Copié : colle-le dans la discussion' : 'Sélectionne le texte et copie-le'); }
+}
+document.getElementById('copier-scene').addEventListener('click', () => copier([etat.scenes[courante]]));
+document.getElementById('copier-tout').addEventListener('click', () => copier(etat.scenes));
+dessiner();
+</script></body></html>

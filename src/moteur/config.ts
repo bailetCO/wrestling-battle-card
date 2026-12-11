@@ -1430,7 +1430,8 @@ export const REGLES = {
   skins: {
     // `tete` (Corentin, 10/12/2026) : 'joueur' = le skin ne change que le corps, le joueur garde sa propre tête ;
     // 'skin' = le personnage entier de la personne.
-    tete: 'joueur' as 'joueur' | 'skin',
+    // Depuis le 11/12/2026 : 'skin'. Les nouveaux modèles ont un squelette, leur tête n'est plus une pièce détachable.
+    tete: 'skin' as 'joueur' | 'skin',
     liste: [
       { id: 'cocoach', personne: 'cocoach', modele: 'cocoach', sexe: 'lutteur', nom: 'Cocoach' },
       { id: 'coachdavilutte', personne: 'coachdavilutte', modele: 'coachdavilutte', sexe: 'lutteur', nom: 'Coach David' },
@@ -2299,14 +2300,20 @@ export const REGLES = {
     // seulement (`ecussonsPartenaires` ; un test refuse tout autre modèle absent de `personnages`).
     // `sansModele` : modèles livrés mais non rangés dans le jeu : Micka n'a pas encore de personnage dans le monde.
     modeles: {
+      // Personnages 3D Meshy à squelette (Corentin, 11/12/2026), passés par outils/squelette-meshy/ : le joueur porte le
+      // Cocoach corrigé (fichier « cocoach », qui sert aussi de référence au traducteur) ; les 24 personnages livrés
+      // remplacent les modèles à pièces, sauf ceux qui attendent une décision (aventuriers, lutteur des pièces). Le mannequin neutre à 15 pièces (outils/mannequin-15/) reste rangé pour les essais.
       joueur: 'cocoach',
       personnages: {
-        'vestiaire-gardien': 'eric', 'ecole-eric': 'eric',
-        'forge-forgeron': 'tony', 'ecole-tony': 'tony',
+        'vestiaire-gardien': 'eric', 'ecole-eric': 'eric-incognito',
+        'forge-forgeron': 'tony', 'ecole-tony': 'tony-incognito',
         facteur: 'resul', 'ecole-resul': 'resul',
         'ecole-david': 'coachdavilutte',
         'boutique-objets': 'jo', 'evenement-jo': 'jo',
         quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
+        'competition-commentateur': 'commentateur', 'lutteurs-commentateur': 'commentateur',
+        'competition-arbitre': 'arbitre-club', 'club-arbitre': 'arbitre-club',
+        'rival-montagne': 'rival', 'rival-competition': 'rival', 'rival-sociale': 'rival', 'rival-sable': 'rival', 'rival-evenement': 'rival',
         'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
         'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
         // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
@@ -2318,8 +2325,16 @@ export const REGLES = {
       objets: { 'casier-13': { modele: 'casier-13', hauteur: 2.6, ouverture: 1.9 } } as Record<string, { modele: string; hauteur: number; ouverture: number }>,
       pasPnj: 7,
       poidsMax: 150_000,
+      poidsMaxSquelette: 300_000, // un modèle à squelette (peau et os), plus détaillé (Corentin, 11/12/2026)
+      // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
+      // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
+      poidsMaxDetaille: 650_000,
+      detailles: ['cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
+      memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
       sansModele: ['micka'],
+      enReserve: ['mannequin-bleu', 'mannequin-rouge'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai)
     },
     // Les décors 3D de l'archipel (Corentin, 11/12/2026 ; règles : src/moteur/decors-monde.ts ; fichiers :
     // src/monde/modeles/decors/). Un décor qui a son modèle le montre à la place des formes simples ; les modèles sont
@@ -2394,8 +2409,31 @@ export const REGLES = {
     action: {
       distance: 3.4,
       choisie: 'double-jambe',
-      pieces: ['tete', 'brasGauche', 'brasDroit', 'jambeGauche', 'jambeDroite'],
+      // Ce que le bouton d'action propose près d'un personnage (Corentin, 10/12/2026) : les gestes d'ambiance, dans cet ordre.
+      // La double jambe reste réservée aux scènes de combat.
+      proposees: ['arrache-tete', 'hanche', 'bras-volee'] as string[],
+      pieces: ['tete', 'brasGauche', 'brasDroit', 'jambeGauche', 'jambeDroite',
+        // en plus, sur un modèle à 15 pièces (sans effet sur un modèle à six pièces) :
+        'buste', 'avantBrasGauche', 'avantBrasDroit', 'tibiaGauche', 'tibiaDroit', 'mainGauche', 'mainDroite', 'piedGauche', 'piedDroit',
+        // écarter un bras ou une jambe sur le côté (positif : loin du corps), sur tous les modèles :
+        'ecarteBrasGauche', 'ecarteBrasDroit', 'ecarteJambeGauche', 'ecarteJambeDroite'],
       cadrage: { vers: 1, derriere: 0.25 },
+      // Corps solides (Corentin, 11/12/2026) : pendant une action marquée `solide`, les deux lutteurs ne se traversent
+      // plus (src/moteur/corps-solides.ts). Chaque pièce est un boudin (deux bouts et un rayon), mesuré sur le gabarit à
+      // 15 pièces et compté en tailles (1 = la hauteur du personnage, 1,70 dans le gabarit).
+      // `tolerance` : l'enfoncement accepté (un contact appuyé) ; `tours` : essais pour écarter les corps ;
+      // `pasBras` : les pas d'angle essayés pour dégager un bras ; `fidelite` : ce que coûte un bras éloigné de sa pose.
+      solide: {
+        tolerance: 0.012, tours: 24, pasBras: [0.6, 0.3, 0.15, 0.07], fidelite: 0.01,
+        // Rien ne saute d'une image à l'autre : le déplacement glisse à `vitesse` (tailles par seconde) au plus, un bras qui se
+        // dégage tourne à `vitesseBras` (radians par seconde) au plus. `portee` : au-delà (tailles), deux lutteurs ne se touchent pas.
+        vitesse: 2.4, vitesseBras: 12, portee: 1.6,
+        dessus: 0.7, couche: 0.9, auSol: 0.12, // `auSol` : couché plus bas que ça (tailles), le défenseur est par terre ; `couche` : penché de plus que ça (radians), l'attaquant est couché sur l'autre et peut être soulevé ; `dessus` : à partir de quand l'un est « sur » l'autre (part verticale du contact) : au-dessous, on se repousse à plat
+        ecarteBras: [-0.2, 1.7], // jusqu'où l'épaule s'ouvre sur le côté quand un bras se dégage (radians)
+        pivots: { bassin: 0.559, taille: 0.588, cou: 0.871, epaule: { x: 0.126, y: 0.835 }, coude: 0.165, poignet: 0.147, hanche: { x: 0.053, y: 0.529 }, genou: 0.247, cheville: 0.235 },
+        rayons: { bassin: 0.06, buste: 0.07, epaules: 0.036, tete: 0.058, bras: 0.03, avantBras: 0.025, cuisse: 0.044, tibia: 0.032, pied: 0.027 },
+        longueurs: { bassin: 0.04, buste: 0.19, tete: 0.035, main: 0.04, pied: 0.07 },
+      },
       repliqueMs: 3500,
       suite: { phraseMs: 1500, portee: 7, choixDirects: ['malik', 'gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis'] as string[], avecMonLutteur: ['malik'] as string[] },
       combats: {
@@ -2429,6 +2467,8 @@ export const REGLES = {
           jo: ['Hé, pas dans le magasin ! … Bon, juste un échange, alors.', 'Attention, Coach : j’ai tous les buffs sous le comptoir !'],
           quentin: ['On attaque le champion de la place ? Allez, viens voir !', 'Pas mal ! À mon tour… Je plaisante. Quoique.', 'En garde, Coach ! Devant tout le village, en plus.'],
           christophe: ['La visite guidée commence par… une garde ! Viens, Coach.', 'Sur le sable, on tombe en douceur. Allez, en garde !'],
+          commentateur: ['Oh ! Le Coach attaque le commentateur ! Du jamais vu, mesdames et messieurs !', 'En garde… et je commente en même temps, attention !'],
+          'arbitre-club': ['Attention, Coach : c’est moi qui siffle, ici ! Allez, en garde.', 'Passivité de ma part ? Jamais. Viens voir !'],
           cocoach: ['Belle entrée aux jambes ! Garde le dos droit… et viens voir !', 'Tu attaques ton coach ? Je note. En garde !'],
           marwan: ['Approchez, approchez ! Un tour de lutte gratuit, Coach !', 'Hé ! On ne bouscule pas le forain… ou alors on assume !'],
           johnny: ['Fidèle au poste… et en garde ! Viens voir, Coach.', 'Hé, pas devant le stand ! Bon, allez, une seule.'],
@@ -2441,26 +2481,87 @@ export const REGLES = {
       },
       actions: {
         'double-jambe': {
-          nom: 'Double jambe',
+          nom: 'Double jambe', solide: true,
           phases: [{ id: 'approche', fin: 0.45, attaquant: 'debout', defenseur: 'debout' }, { id: 'plongeon', fin: 0.85, attaquant: 'genou-pied', defenseur: 'debout' },
-            { id: 'renversement', fin: 1.25, attaquant: 'sur-adversaire', defenseur: 'dos' }, { id: 'sol', fin: 1.65, attaquant: 'sur-adversaire', defenseur: 'dos' }],
+            { id: 'renversement', fin: 1.46, attaquant: 'en-travers', defenseur: 'dessous' }, { id: 'sol', fin: 1.65, attaquant: 'en-travers', defenseur: 'dessous' }],
           poses: [
             { t: 0, ecart: null, recul: 0, attaquant: { haut: 0, penche: 0, pieces: {} }, defenseur: { haut: 0, penche: 0, pieces: {} } },
-            // La garde : il prend sa distance, fléchi, une jambe devant, les mains en avant ; le gardien lève les mains.
-            { t: 0.45, ecart: 0.85, recul: 0, attaquant: { haut: -0.04, penche: 0.35, pieces: { tete: -0.3, brasGauche: 1.15, brasDroit: 1.15, jambeGauche: 0.86, jambeDroite: -0.16 } },
-              defenseur: { haut: 0, penche: 0.08, pieces: { brasGauche: 0.7, brasDroit: 0.7 } } },
-            // Le plongeon : il entre aux jambes, l'épaule contre les cuisses, les bras autour des genoux.
-            { t: 0.85, ecart: 0.6, recul: 0.02, attaquant: { haut: -0.05, penche: 0.9, pieces: { tete: -0.7, brasGauche: 2.1, brasDroit: 2.1, jambeGauche: 1.9, jambeDroite: -0.1 } },
-              defenseur: { haut: 0, penche: -0.12, pieces: { brasGauche: 1, brasDroit: 1 } } },
-            // Le renversement : le gardien bascule sur le dos, les jambes en l'air ; l'attaquant le suit au sol.
-            { t: 1.25, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.7, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },
-              defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.3, brasGauche: 2.3, brasDroit: 2.6, jambeGauche: 0.85, jambeDroite: 0.6 } } },
-            // Au sol : il le tient un instant, les jambes du gardien retombent sur son dos.
-            { t: 1.65, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.6, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },
-              defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35 } } },
+            // Les plans décrits par Corentin (11/12/2026, outils/plans-action/donnees.py et ses corrections du même jour),
+            // réglés sur le pantin à 15 pièces : 0.45 garde basse ; 0.66 l'impact (pied avant entre ses pieds, tête à côté
+            // de la hanche, une main sur chaque jambe par l'extérieur, ses mains à lui sur les épaules) ; 0.85 jambe avant à
+            // 90°, jambe arrière qui traîne ; 1.0 la jambe avant continue de pousser et pose le genou (pied et genou au sol
+            // entre ses jambes), la jambe arrière vient se poser sur le côté de l'adversaire, en appui, à peine fléchie ;
+            // 1.21 la bascule ; 1.46 il se jette sur lui en tournant ; 1.65 poitrine contre poitrine, les deux corps en
+            // croix, celui du dessous le retient.
+            // Rappel : `penche` fait tourner tout le corps autour des pieds ; l'angle d'un bras ou d'une jambe se compte
+            // depuis le tronc. `cote` : décalé sur le côté ; `ecarte…` : bras ou jambe écarté. Outil : outils/plans-action/croquis.ts.
+            { t: 0.45, ecart: 1.25, recul: 0, attaquant: { haut: 0.04, penche: 0.7, pieces: { tete: -0.6, buste: 0.2, brasGauche: 1.2, avantBrasGauche: 0.8, brasDroit: 1.2, avantBrasDroit: 0.8, jambeGauche: 1.45, tibiaGauche: 1, piedGauche: 0.25, jambeDroite: 0.6, tibiaDroit: 0.71, piedDroit: 0.81 } },
+              defenseur: { haut: -0.04, penche: 0.2, pieces: { tete: -0.15, buste: 0.2, brasGauche: 1.3, avantBrasGauche: 0.4, brasDroit: 1.3, avantBrasDroit: 0.4, jambeGauche: 0.65, tibiaGauche: 0.65, piedGauche: 0.2, ecarteJambeGauche: 0.12, jambeDroite: 0.05, tibiaDroit: 0.32, piedDroit: 0.47, ecarteJambeDroite: 0.12 } } },
+            { t: 0.66, ecart: 1.05, recul: 0, attaquant: { haut: 0.04, penche: 0.9, cote: 0.1, pieces: { tete: -0.7, buste: 0.15, brasGauche: 2.05, avantBrasGauche: 0.2, ecarteBrasGauche: -0.1, brasDroit: 2.05, avantBrasDroit: 0.2, ecarteBrasDroit: 0.45, jambeGauche: 2.05, tibiaGauche: 1.1, piedGauche: -0.05, jambeDroite: 0.4, tibiaDroit: 0.54, piedDroit: 1.04 } },
+              defenseur: { haut: -0.03, penche: 0.25, pieces: { tete: -0.1, buste: 0.3, brasGauche: 0.95, avantBrasGauche: 0.9, brasDroit: 0.95, avantBrasDroit: 0.9, jambeGauche: 0.7, tibiaGauche: 0.65, piedGauche: 0.2, ecarteJambeGauche: 0.12, jambeDroite: 0.1, tibiaDroit: 0.32, piedDroit: 0.47, ecarteJambeDroite: 0.12 } } },
+            { t: 0.85, ecart: 0.88, recul: 0, attaquant: { haut: -0.14, penche: 0.6, cote: 0.1, pieces: { tete: -0.6, buste: 0.1, brasGauche: 1.6, avantBrasGauche: 0.5, ecarteBrasGauche: -0.1, brasDroit: 1.6, avantBrasDroit: 0.5, ecarteBrasDroit: 0.45, jambeGauche: 2.05, tibiaGauche: 1.55, piedGauche: 0.1, jambeDroite: -0.35, tibiaDroit: 0.09, piedDroit: 1.04 } },
+              defenseur: { haut: -0.02, penche: 0.3, pieces: { tete: 0.1, buste: 0.3, brasGauche: 0.8, avantBrasGauche: 0.3, brasDroit: 0.8, avantBrasDroit: 0.3, jambeGauche: 0.75, tibiaGauche: 0.65, piedGauche: 0.2, ecarteJambeGauche: 0.12, jambeDroite: 0.15, tibiaDroit: 0.32, piedDroit: 0.47, ecarteJambeDroite: 0.12 } } },
+            { t: 1, ecart: 0.82, recul: 0.05, attaquant: { haut: -0.13, penche: 0.55, cote: 0.1, pieces: { tete: -0.5, buste: 0.25, brasGauche: 1.7, avantBrasGauche: 0.45, ecarteBrasGauche: -0.1, brasDroit: 1.7, avantBrasDroit: 0.45, ecarteBrasDroit: 0.45, jambeGauche: 0.9, tibiaGauche: 1.8, piedGauche: -1.2, jambeDroite: 1.55, tibiaDroit: 0.4, piedDroit: -0.6, ecarteJambeDroite: 0.57 } },
+              defenseur: { haut: -0.01, penche: 0.35, pieces: { tete: 0.1, buste: 0.2, brasGauche: 1.05, avantBrasGauche: 0.5, brasDroit: 0.75, avantBrasDroit: 1, jambeGauche: 0.75, tibiaGauche: 0.4, piedGauche: 0, ecarteJambeGauche: 0.12, jambeDroite: 0.45, tibiaDroit: 0.49, piedDroit: 0.39, ecarteJambeDroite: 0.12 } } },
+            { t: 1.21, ecart: 0.47, recul: 0.15, attaquant: { haut: 0.09, penche: 1, cote: 0.1, pieces: { tete: -0.6, buste: 0.2, brasGauche: 2.3, avantBrasGauche: 0.5, brasDroit: 2.3, avantBrasDroit: 0.5, jambeGauche: 1.2, tibiaGauche: 1.5, piedGauche: -1.2, jambeDroite: 2.1, tibiaDroit: 1.3, piedDroit: 0.2 } },
+              defenseur: { haut: -0.03, penche: -0.55, pieces: { tete: 0.3, brasGauche: 0.95, avantBrasGauche: 0.3, brasDroit: 1.45, avantBrasDroit: 0.3, jambeGauche: 0.75, tibiaGauche: 0.4, piedGauche: -0.9, jambeDroite: 0.55, tibiaDroit: 0.4, piedDroit: -0.7 } } },
+            { t: 1.46, ecart: -0.25, recul: 0.2, attaquant: { haut: 0.13, penche: 1.25, tourne: 0.9, cote: -0.35, pieces: { tete: -0.4, brasGauche: 2.65, avantBrasGauche: 0.2, ecarteBrasGauche: 0.4, brasDroit: 2.65, avantBrasDroit: 0.2, ecarteBrasDroit: 0.4, jambeGauche: 0.25, tibiaGauche: 0.2, piedGauche: -1.2, jambeDroite: 0.25, tibiaDroit: 0.2, piedDroit: -1.2 } },
+              defenseur: { haut: 0.07, penche: -1.5708, pieces: { tete: 0.3, brasGauche: 2, brasDroit: 2.2, avantBrasGauche: 0.5, avantBrasDroit: 0.5, jambeGauche: 0.85, jambeDroite: 0.6, tibiaGauche: 0.9, tibiaDroit: 0.9 } } },
+            { t: 1.65, ecart: -0.72, recul: 0.2, attaquant: { haut: 0.05, penche: 1.5, tourne: 1.5708, cote: -0.72, pieces: { tete: -0.3, brasGauche: 2.6, avantBrasGauche: 0.3, ecarteBrasGauche: 0.6, brasDroit: 2.6, avantBrasDroit: 0.3, ecarteBrasDroit: 0.6, jambeGauche: 0, tibiaGauche: 0, piedGauche: -1.2, jambeDroite: 0, tibiaDroit: 0, piedDroit: -1.2 } },
+              defenseur: { haut: 0.07, penche: -1.5708, pieces: { tete: 0.2, brasGauche: 1.5, brasDroit: 1.5, avantBrasGauche: 1.3, avantBrasDroit: 1.3, ecarteBrasGauche: 0.2, ecarteBrasDroit: 0.2, jambeGauche: 0.5, jambeDroite: 0.4, tibiaGauche: 0.8, tibiaDroit: 0.7 } } },
           ],
         },
-      } as Record<string, { nom: string; phases: { id: string; fin: number; attaquant: string; defenseur: string }[]; poses: { t: number; ecart: number | null; recul: number; attaquant: { haut: number; penche: number; pieces: Record<string, number> }; defenseur: { haut: number; penche: number; pieces: Record<string, number> } }[] }>,
+        // Les gestes d'ambiance (Corentin, 10/12/2026) : de petites actions face à un personnage, hors combat (ni points, ni
+        // vainqueur), réglées d'après deux vidéos modèles. La suite ne change pas : sa phrase, puis son combat s'il en propose un.
+        // `tourne` : l'attaquant pivote sur lui-même (radians ; π = dos à l'autre). Un `penche` au-delà d'un demi-tour est
+        // une roulade ou un passage par-dessus : 3π/2 = sur le dos, après un tour en avant.
+        // Arraché de tête : tête contre tête, il tire vers le bas en reculant, l'autre plie mains au sol, roule en avant,
+        // finit sur le dos ; l'attaquant se redresse, poing levé. Hanché : prise tête et bras, il pivote et entre la hanche,
+        // charge, l'autre passe par-dessus jambes en l'air, lui finit un genou au sol. Bras à la volée : garde mains hautes,
+        // un bras sous l'aisselle, il enroule, pivote, charge, puis même fin.
+        'arrache-tete': {
+          nom: 'Arraché de tête', ambiance: true, solide: true,
+          phases: [{id: 'prise', fin: 0.4, attaquant: 'debout', defenseur: 'debout'}, {id: 'tire', fin: 0.95, attaquant: 'debout', defenseur: 'debout'}, {id: 'roulade', fin: 1.5, attaquant: 'debout', defenseur: 'dos'}, {id: 'fin', fin: 1.9, attaquant: 'debout', defenseur: 'dos'}],
+          poses: [
+            {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},
+            {t: 0.4, ecart: 0.55, recul: 0, attaquant: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}, defenseur: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}},
+            {t: 0.7, ecart: 0.984, recul: 0.184, attaquant: {haut: -0.04, penche: 0.55, pieces: {tete: -0.2, brasGauche: 1.3, brasDroit: 1.3, jambeGauche: 0.2, jambeDroite: 1.0}}, defenseur: {haut: 0.161, penche: 1.0, pieces: {tete: 0.2, brasGauche: 1.7, brasDroit: 1.7, jambeGauche: 1.25, jambeDroite: 0.85}}},
+            {t: 0.95, ecart: 1.122, recul: 0.172, attaquant: {haut: -0.02, penche: 0.35, pieces: {tete: 0.2, brasGauche: 0.9, brasDroit: 0.9, jambeGauche: 0.1, jambeDroite: 0.6}}, defenseur: {haut: 0.526, penche: 1.75, pieces: {tete: 0.5, brasGauche: 2.1, brasDroit: 2.1, jambeGauche: 1.75, jambeDroite: 1.6}}},
+            // L'attaquant s'efface d'un pas sur le côté au lieu de reculer (Corentin, 11/12/2026 : il reculait de plus de 2 m) :
+            // le défenseur roule le long de lui et finit sur le dos à ses pieds, l'attaquant tourné vers lui.
+            {t: 1.2, ecart: 0.3, recul: -0.526, attaquant: {haut: 0, penche: 0.15, cote: 0.26, tourne: -0.5, pieces: {tete: 0.3, brasGauche: 0.5, brasDroit: 0.5, jambeGauche: 0.15, jambeDroite: 0.15}}, defenseur: {haut: 0.894, penche: 3.3, pieces: {tete: 0.6, brasGauche: 2.6, brasDroit: 2.6, jambeGauche: 0.7, jambeDroite: 0.4}}},
+            {t: 1.5, ecart: -0.55, recul: -1.03, attaquant: {haut: 0, penche: 0.05, cote: 0.34, tourne: -1.2, pieces: {tete: 0.2, brasGauche: 0.3, brasDroit: 1.2}}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+            {t: 1.9, ecart: -0.55, recul: -1.03, attaquant: {haut: 0, penche: 0, cote: 0.34, tourne: -1.2, pieces: {tete: -0.2, brasGauche: 0.4, brasDroit: 3.0}}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+          ],
+        },
+        'hanche': {
+          nom: 'Hanché', ambiance: true, solide: true,
+          phases: [{id: 'prise', fin: 0.4, attaquant: 'debout', defenseur: 'debout'}, {id: 'entree', fin: 0.9, attaquant: 'debout', defenseur: 'debout'}, {id: 'projection', fin: 1.4, attaquant: 'genou-pied', defenseur: 'dos'}, {id: 'fin', fin: 1.8, attaquant: 'genou-pied', defenseur: 'dos'}],
+          poses: [
+            {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},
+            {t: 0.4, ecart: 0.55, recul: 0, attaquant: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}, defenseur: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}},
+            {t: 0.65, ecart: 0.34, recul: 0, attaquant: {haut: -0.05, penche: 0.3, pieces: {tete: -0.1, brasGauche: 2.2, brasDroit: 1.9, jambeGauche: 0.7, jambeDroite: 0.0}, tourne: 1.728}, defenseur: {haut: -0.02, penche: 0.5, pieces: {tete: 0.1, brasGauche: 1.7, brasDroit: 1.9, jambeGauche: 0.7, jambeDroite: 0.3}}},
+            {t: 0.9, ecart: 0.276, recul: 0.076, attaquant: {haut: -0.1, penche: 0.75, pieces: {tete: 0.2, brasGauche: 2.5, brasDroit: 2.3, jambeGauche: 1.2, jambeDroite: 0.3}, tourne: 3.142}, defenseur: {haut: 0.322, penche: 0.9, pieces: {tete: 0.3, brasGauche: 1.4, brasDroit: 2.2, jambeGauche: 0.5, jambeDroite: 0.7}}},
+            {t: 1.12, ecart: -0.215, recul: -0.435, attaquant: {haut: -0.16, penche: 1.05, pieces: {tete: 0.3, brasGauche: 2.2, brasDroit: 1.9, jambeGauche: 1.5, jambeDroite: 0.6}, tourne: 3.142}, defenseur: {haut: 1.186, penche: 2.9, pieces: {tete: 0.4, brasGauche: 2.4, brasDroit: 2.4, jambeGauche: 0.8, jambeDroite: 0.3}}},
+            {t: 1.4, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.4, pieces: {tete: 0.35, brasGauche: 1.3, brasDroit: 1.0, jambeGauche: 1.75, jambeDroite: -0.75}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+            {t: 1.8, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.3, pieces: {tete: 0.3, brasGauche: 0.9, brasDroit: 0.6, jambeGauche: 1.65, jambeDroite: -0.85}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+          ],
+        },
+        'bras-volee': {
+          nom: 'Bras à la volée', ambiance: true, solide: true,
+          phases: [{id: 'prise', fin: 0.35, attaquant: 'debout', defenseur: 'debout'}, {id: 'entree', fin: 0.9, attaquant: 'debout', defenseur: 'debout'}, {id: 'projection', fin: 1.4, attaquant: 'genou-pied', defenseur: 'dos'}, {id: 'fin', fin: 1.8, attaquant: 'genou-pied', defenseur: 'dos'}],
+          poses: [
+            {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},
+            {t: 0.35, ecart: 0.75, recul: 0, attaquant: {haut: -0.02, penche: 0.2, pieces: {tete: -0.1, brasGauche: 2.3, brasDroit: 2.3, jambeGauche: 0.55, jambeDroite: -0.1}}, defenseur: {haut: -0.02, penche: 0.2, pieces: {brasGauche: 2.2, brasDroit: 2.2, jambeGauche: 0.5, jambeDroite: -0.05}}},
+            {t: 0.55, ecart: 0.45, recul: 0, attaquant: {haut: -0.08, penche: 0.4, pieces: {tete: -0.2, brasGauche: 1.2, brasDroit: 2.5, jambeGauche: 1.0, jambeDroite: 0.0}, tourne: 0.471}, defenseur: {haut: -0.02, penche: 0.3, pieces: {tete: 0.1, brasGauche: 2.3, brasDroit: 1.6, jambeGauche: 0.55, jambeDroite: 0.1}}},
+            {t: 0.72, ecart: 0.3, recul: -0.0, attaquant: {haut: -0.12, penche: 0.45, pieces: {tete: 0.0, brasGauche: 2.6, brasDroit: 2.6, jambeGauche: 1.0, jambeDroite: 0.1}, tourne: 1.885}, defenseur: {haut: 0.0, penche: 0.6, pieces: {tete: 0.3, brasGauche: 2.0, brasDroit: 1.2, jambeGauche: 0.75, jambeDroite: 0.45}}},
+            {t: 0.9, ecart: 0.276, recul: 0.076, attaquant: {haut: -0.1, penche: 0.75, pieces: {tete: 0.2, brasGauche: 2.5, brasDroit: 2.3, jambeGauche: 1.2, jambeDroite: 0.3}, tourne: 3.142}, defenseur: {haut: 0.322, penche: 0.9, pieces: {tete: 0.3, brasGauche: 1.4, brasDroit: 2.2, jambeGauche: 0.5, jambeDroite: 0.7}}},
+            {t: 1.12, ecart: -0.215, recul: -0.435, attaquant: {haut: -0.16, penche: 1.05, pieces: {tete: 0.3, brasGauche: 2.2, brasDroit: 1.9, jambeGauche: 1.5, jambeDroite: 0.6}, tourne: 3.142}, defenseur: {haut: 1.186, penche: 2.9, pieces: {tete: 0.4, brasGauche: 2.4, brasDroit: 2.4, jambeGauche: 0.8, jambeDroite: 0.3}}},
+            {t: 1.4, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.4, pieces: {tete: 0.35, brasGauche: 1.3, brasDroit: 1.0, jambeGauche: 1.75, jambeDroite: -0.75}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+            {t: 1.8, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.3, pieces: {tete: 0.3, brasGauche: 0.9, brasDroit: 0.6, jambeGauche: 1.65, jambeDroite: -0.85}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+          ],
+        },
+      } as Record<string, { nom: string; ambiance?: boolean; solide?: boolean; phases: { id: string; fin: number; attaquant: string; defenseur: string }[]; poses: { t: number; ecart: number | null; recul: number; attaquant: { haut: number; penche: number; tourne?: number; cote?: number; pieces: Record<string, number> }; defenseur: { haut: number; penche: number; tourne?: number; cote?: number; pieces: Record<string, number> } }[] }>,
     },
     // Se relever après une action de lutte (Corentin, 10/12/2026 ; règles : src/moteur/releve.ts ; les angles des poses :
     // src/monde/poses-releve.ts). UNE chaîne de poses, la même pour tous : `chaine`, du dos jusqu'à debout. Chaque
@@ -2495,9 +2596,16 @@ export const REGLES = {
         debout: { avant: [], rejoint: 'debout' },
         assis: { avant: ['assis'], rejoint: 'genou-pied' },
         'sur-adversaire': { avant: ['sur-adversaire', 'appui', 'redresse'], rejoint: 'debout', sansAdversaire: 'ventre' },
+        // Fin de la double jambe (Corentin, 11/12/2026) : l'attaquant est couché en travers de l'autre, poitrine contre
+        // poitrine. Celui du dessous se relève d'abord, en s'appuyant sur lui (il s'assoit, puis un genou, puis debout) ;
+        // l'attaquant roule sur le ventre, revient à quatre pattes et se relève ensuite.
+        'en-travers': { avant: ['en-travers'], rejoint: 'ventre' },
+        dessous: { avant: ['dessous', 'assis'], rejoint: 'genou-pied' },
       } as Record<string, { avant: string[]; rejoint: string; sansAdversaire?: string }>,
-      temps: { dos: 0.4, cote: 0.35, ventre: 0.35, 'quatre-pattes': 0.25, genoux: 0.4, 'genou-pied': 0.35, debout: 0.25, assis: 0.3, 'sur-adversaire': 0.1, appui: 0.4, redresse: 0.35 } as Record<string, number>,
+      temps: { dos: 0.4, cote: 0.35, ventre: 0.35, 'quatre-pattes': 0.25, genoux: 0.4, 'genou-pied': 0.35, debout: 0.25, assis: 0.45, 'sur-adversaire': 0.1, appui: 0.4, redresse: 0.35, 'en-travers': 0.1, dessous: 0.1 } as Record<string, number>,
       appuis: ['sur-adversaire', 'appui'] as string[],
+      // Les positions d'où celui du dessous se relève le premier, en s'appuyant sur l'autre, qui roule alors sur le ventre.
+      dessousDabord: ['dessous'] as string[],
       pivot: 'cote' as string,
       retour: { id: 'retour', vitesse: 4, min: 0.25, jambes: 0.45, pas: 2 },
       enchainements: [] as string[],
@@ -2879,6 +2987,99 @@ export const REGLES = {
   // src/moteur/styles.ts). Dans le MONDE OUVERT seulement : partout ailleurs, l'ancien ordinateur ci-dessus.
   // Un seul cerveau pour les trois niveaux : il joue chaque tour à blanc avec le vrai moteur, puis note la situation.
   // Aucun niveau n'a de bonus de chiffres ni ne voit l'action du joueur.
+  // Combat au chrono sur le tapis 3D (Corentin, 10/12/2026, QCM ; règles : src/moteur/combat-chrono.ts, décisions :
+  // docs/monde-ouvert/decisions-suite.md, « Combat 3D : les chiffres »). Le combat de cartes ne s'en sert pas.
+  combatChrono: {
+    periodeS: 45, // durée réelle d'une période, en secondes ; le chrono tourne tout le temps
+    chronoAfficheS: 180, // ce que le joueur voit : un chrono de 3 minutes qui défile en accéléré
+    // Recharge d'une touche : secondes par point de coût, selon la zone d'endurance du lutteur au moment où il joue.
+    rechargeParPoint: { verte: 0.5, orange: 0.75, rouge: 1 },
+    fenetreS: 1.5, // temps pour répondre à une technique qui part
+    fenetrePresS: 1, // … quand elle part de très près
+    portee: 1.5, // mètres : on ne lance une technique qu'à cette distance au plus
+    pres: 1, // mètres : en dessous, c'est « de très près »
+    // Durée de l'action jouée à l'écran (personne n'agit ; le chrono tourne). Seule l'action qui réussit se joue ; si
+    // aucune ne réussit, rien ne se joue. Durées des scènes validées, toutes raccourcies dans la même proportion
+    // (`facteur` : 2,5 s → 1,8 s, Corentin, 11/12/2026). `base` : par famille de l'action qui réussit ; une attaque
+    // d'au moins `grosseDes` points est une « grosse attaque ». Approximation en attendant le tableau scène par scène.
+    cinematique: { facteur: 0.72, base: { grosseAttaque: 3, attaque: 2.5, defense: 2, contre: 2.5, feinte: 2 }, grosseDes: 4 },
+    // La reprise : après un échange (et son action à l'écran), secondes pendant lesquelles personne ne peut lancer ;
+    // on se replace. C'est le réglage du rythme (voir `npm run tapis`).
+    repriseS: 1 as number,
+    // Les familles qu'on peut LANCER : toutes (Corentin, 11/12/2026). L'autre répond avec ce qu'il veut.
+    lanceurs: ['attaque', 'defense', 'contre', 'feinte'] as readonly string[],
+    tapis: { rayon: 4.5, ecartDepart: 2 }, // cercle de 9 m ; les lutteurs repartent du centre, à 2 m l'un de l'autre
+    vitesse: 2, // mètres par seconde, au plus
+    reculParPoint: 0.4,
+    // Second souffle sur le tapis (Corentin, 11/12/2026) : le lutteur reste `dureeS` secondes sans bouger ni répondre, puis
+    // reçoit le gain du Second souffle (REGLES.souffle). Attaqué pendant ce temps : jugé comme en cartes (1 point de plus).
+    souffle: { dureeS: 2 },
+    // L'écran du combat au chrono (Corentin, 11/12/2026) : qui se combat sur le tapis 3D, la caméra fixe, la manette, et les
+    // poses jouées par code (angles en radians, positif : vers l'avant ; noms des pièces : REGLES.monde.action.pieces).
+    ecran: {
+      adversaires: ['malik'] as readonly string[], // les combats du monde qui se jouent sur le tapis (les autres : en cartes)
+      camera: { champ: 38, plongee: 0.62, marge: 1.04, viseY: 0.7, decalage: 0.07, tour: 0.7 }, // `tour` : largeur du tour bleu, en mètres ; // `decalage` : part de la hauteur de l'écran dont l'image remonte // degrés ; radians au-dessus de l'horizontale ; marge autour du cercle
+      manette: { rayonPx: 46, mortPx: 6 }, // course du doigt pour la vitesse maximale ; en dessous de `mortPx`, on ne bouge pas
+      marche: { cadence: 9, jambes: 0.22 }, // balancement des jambes autour de la garde, en déplacement
+      dosMs: 1500, // durée d'affichage du bouton « Prendre le dos »
+      finMs: 1800, // attente avant l'écran de fin
+      departMs: 1200, // « Prêts ? » : attente après le chargement, avant que le chrono parte
+      attenteModelesMs: 6000, // au plus, pour les modèles 3D ; ensuite le combat part avec les silhouettes
+      alertePassiviteS: 5, // l'avertissement de passivité s'affiche à ce nombre de secondes de la pénalité
+      // La garde de lutte (Corentin, 10/12/2026) : une jambe devant, une derrière, les deux légèrement fléchies.
+      garde: { haut: -0.07, penche: 0.12, pieces: { jambeGauche: 0.5, tibiaGauche: 0.55, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.32, tete: -0.25, brasGauche: 0.85, avantBrasGauche: 0.75, brasDroit: 0.65, avantBrasDroit: 0.95 } },
+      // Il reprend son souffle : mains sur les cuisses, penché.
+      souffle: { haut: -0.04, penche: 0.1, pieces: { buste: 0.7, tete: 0.2, brasGauche: 0.75, brasDroit: 0.75, jambeGauche: 0.15, jambeDroite: 0.15, tibiaGauche: 0.25, tibiaDroit: 0.25 } },
+      // Sa technique est partie (fenêtre de réponse) : le début du geste, bras tendus vers l'adversaire.
+      depart: { haut: -0.12, penche: 0.28, pieces: { jambeGauche: 0.75, tibiaGauche: 0.7, jambeDroite: -0.45, tibiaDroit: 0.4, buste: 0.45, tete: -0.3, brasGauche: 1.35, avantBrasGauche: 0.3, brasDroit: 1.25, avantBrasDroit: 0.4 } },
+      // L'action réussie, en attendant les vraies scènes : un geste par famille pour celui qui réussit, au plus fort du geste
+      // (`sommet` : part de la durée), et ce que subit l'autre (`chute` : il bascule en arrière, radians).
+      gestes: {
+        attaque: { sommet: 0.45, avance: 0.5, haut: -0.3, penche: 0.75, chute: 1.35, pieces: { jambeGauche: 1.0, tibiaGauche: 1.1, jambeDroite: -0.5, tibiaDroit: 0.9, buste: 0.5, brasGauche: 1.5, avantBrasGauche: 0.9, brasDroit: 1.5, avantBrasDroit: 0.9 } },
+        defense: { sommet: 0.4, avance: -0.25, haut: -0.35, penche: 0.6, chute: -0.5, pieces: { jambeGauche: -0.5, jambeDroite: -0.6, tibiaGauche: 0.2, tibiaDroit: 0.2, buste: 0.6, brasGauche: 1.2, brasDroit: 1.2, avantBrasGauche: 0.4, avantBrasDroit: 0.4 } },
+        contre: { sommet: 0.4, avance: 0.2, haut: -0.2, penche: 0.35, chute: 1.2, pieces: { jambeGauche: 0.6, tibiaGauche: 0.6, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.3, brasGauche: 1.1, avantBrasGauche: 1.3, brasDroit: 0.4, avantBrasDroit: 1.4 } },
+        feinte: { sommet: 0.35, avance: 0.3, haut: -0.25, penche: 0.45, chute: 0.45, pieces: { jambeGauche: 0.8, tibiaGauche: 0.9, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.4, brasGauche: 0.6, avantBrasGauche: 1.2, brasDroit: 1.3, avantBrasDroit: 0.3 } },
+      } as Record<string, { sommet: number; avance: number; haut: number; penche: number; chute: number; pieces: Record<string, number> }>,
+    }, // (0,25 → 0,4 : Corentin, 11/12/2026) mètres par point marqué : celui qui encaisse recule d'autant (il peut sortir du cercle)
+    // Passivité au temps (en plus de celle des cartes, 3 échanges sans attaquer) : tant de secondes sans jouer
+    // d'attaque donnent des points à l'autre.
+    passivite: { secondes: 15, points: 1 },
+    sortieAPied: { points: 1 }, // un pied hors du cercle, seul ou poussé : points pour l'autre, retour au centre
+    // Récupération en continu : part de (récupération × endurance max) rendue par seconde, selon la distance.
+    // Départ : le rythme des cartes (10 % tous les 2 tours, soit 5 fois par période de 45 s). À régler par simulation.
+    recuperation: { parSeconde: 0.011, aPortee: 0.75, loin: 1.5 },
+    // Ce que voit celui qui doit répondre, selon le niveau de l'adversaire qui attaque.
+    vue: { facile: 'nom', normal: 'geste', fort: 'signal', expert: 'signal' } as const,
+    // L'ordinateur sur le tapis (Corentin, 11/12/2026 ; règles : src/moteur/cerveau-tapis.ts). Le choix de l'action
+    // reste celui du cerveau (cerveau.ts) ; ici : où il va et quand il lance.
+    ordi: {
+      // Une fois à portée, il attend entre `min` et `max` secondes avant de lancer, selon son niveau.
+      attente: { facile: [2, 3], normal: [1, 2], fort: [0.5, 1], expert: [0.5, 1] } as Record<string, readonly [number, number]>,
+      vitesse: { facile: 0.6, normal: 0.8, fort: 1, expert: 1 } as Record<string, number>, // part de la vitesse maximale
+      // Son temps de réaction quand une technique arrive, entre `min` et `max` secondes (Corentin, 11/12/2026). S'il
+      // dépasse la fenêtre (1 s de très près), il ne répond pas à temps : cela arrive au facile.
+      reponse: { facile: [0.8, 1.4], normal: [0.5, 1], fort: [0.3, 0.6], expert: [0.2, 0.4] } as Record<string, readonly [number, number]>,
+      // Passivité : à `marge` secondes de la pénalité, il va au contact et lance une attaque. `oubli` : chance de ne pas
+      // y penser, par niveau (tirée une fois à chaque fois que la pénalité approche). Réglé par `npm run tapis` (11/12/2026).
+      passivite: { marge: 4, oubli: { facile: 0.9, normal: 0, fort: 0, expert: 0 } as Record<string, number> },
+      // Sa façon de bouger, selon son style de lutte. `presse` : il vient au contact et y reste ; `approche` : il se
+      // place juste à portée ; `attend` : il tient le centre et laisse venir (il finit par y aller) ; `entreSort` : il
+      // entre, puis ressort hors de portée après chaque échange.
+      styles: { equilibre: 'approche', attaquant: 'presse', finisseur: 'presse', contreur: 'attend', endurant: 'attend', ruse: 'entreSort', technicien: 'entreSort' } as Record<string, 'presse' | 'approche' | 'attend' | 'entreSort'>,
+      distance: { presse: 0.9, approche: 1.3, attend: 1.3, entreSort: 1.3 }, // mètres de l'adversaire où il veut se tenir
+      tolerance: 0.15, // mètres : à cette distance de la place qu'il vise, il ne bouge plus
+      patience: 5, // `attend` : secondes sans échange avant d'aller lui-même au contact
+      ressort: 1.2, // `entreSort` : secondes passées hors de portée après un échange
+      // Souffler : en zone rouge, ces niveaux reculent hors de portée `duree` secondes, puis pas avant `repos` secondes.
+      souffle: { niveaux: ['normal', 'fort', 'expert'] as readonly string[], duree: 3, repos: 6, distance: 2.5,
+        // Second souffle : ces niveaux s'écartent d'abord (il le prend à `distance` − `marge`) et foncent sur un adversaire qui souffle.
+        marge: 0.2, punit: ['normal', 'fort', 'expert'] as readonly string[] },
+      // Le bord : à moins de `marge` mètres du bord, ces niveaux reviennent vers le centre ; `pousse` : ces niveaux se
+      // placent entre le centre et l'adversaire, pour le faire reculer vers le bord.
+      bord: { marge: 1, evite: ['normal', 'fort', 'expert'] as readonly string[], pousse: ['fort', 'expert'] as readonly string[] },
+    },
+  },
+
   cerveau: {
     // La Fuite stratégique : éteinte, il ne fuit jamais (comportement d'avant, gardé tant que Corentin n'a pas répondu).
     fuite: false,

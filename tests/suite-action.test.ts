@@ -140,15 +140,17 @@ test('Suite : un seul choix de combat dans la fenêtre : lancé tout de suite ; 
 
 test('Semblant : chaque créateur qui a son modèle a ses phrases à lui (2 ou 3), courtes ; les autres ont les phrases communes', () => {
   const personnes = modelesUtiles().filter((m) => !(m in REGLES.monde.modeles.objets) && Object.values(REGLES.monde.modeles.personnages).includes(m));
-  // Ceux qui ne font semblant qu'une fois leur combat indisponible (Malik, Tengiz, Pedro) n'ont pas besoin de phrases à eux.
-  const toujoursCombat = new Set(['malik', 'tengiz', 'pedro']);
-  for (const m of personnes) if (!toujoursCombat.has(m)) assert.ok(F.phrases[m]?.length >= 2 && F.phrases[m].length <= 3, `phrases de ${m}`);
+  // Ceux qui ne font semblant qu'une fois leur combat indisponible (Malik, le Rival, Tengiz, Pedro) n'ont pas besoin de phrases à eux.
+  const toujoursCombat = new Set(['malik', 'rival', 'tengiz', 'pedro']);
+  const memes = REGLES.monde.modeles.memePersonne; // une autre tenue de la même personne : les phrases de la personne
+  for (const [tenue, personne] of Object.entries(memes)) assert.ok(personnes.includes(tenue) && F.phrases[personne], `${tenue} → ${personne}`);
+  for (const m of personnes) if (!toujoursCombat.has(m) && !(m in memes)) assert.ok(F.phrases[m]?.length >= 2 && F.phrases[m].length <= 3, `phrases de ${m}`);
   for (const m of Object.keys(F.phrases)) assert.ok(personnes.includes(m), `${m} n’est le modèle de personne`);
   const toutes = [...Object.values(F.phrases).flat(), ...F.defaut, ...F.encoreToi, ...F.lasse, C.refusDefaut, ...Object.values(C.phrases).flat(), ...Object.values(C.genres).flatMap((g) => [...g.phrases, ...Object.values(g.refus)])];
   for (const p of toutes) assert.ok(p.length >= 12 && p.length <= 90, `phrase trop longue ou vide : ${p}`);
   assert.equal(new Set(toutes).size, toutes.length, 'aucune phrase en double');
   assert.equal(phrasesSemblant('vestiaire-gardien'), F.phrases.eric);
-  assert.equal(phrasesSemblant('ecole-eric'), F.phrases.eric, 'la même personne, où qu’elle soit');
+  assert.equal(phrasesSemblant('ecole-eric'), F.phrases.eric, 'la même personne, où qu’elle soit (tenue incognito)');
   assert.equal(phrasesSemblant('club-darius'), F.defaut);
   assert.equal(modelePrevu('boutique-evenement'), 'marwan');
 });

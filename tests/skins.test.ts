@@ -117,6 +117,6 @@ test('skins : chaque skin qui a une carte a son image à l’écran', async () =
   for (const s of S.liste.filter((x) => !['yalouz', 'yanis'].includes(x.personne))) assert.ok(existsSync(new URL(`../public/${imageSkin(s)}`, import.meta.url)), imageSkin(s));
 });
 
-test('Skins : le skin ne change que le corps, le joueur garde sa tête (Corentin, 10/12/2026)', () => {
-  assert.equal(REGLES.skins.tete, 'joueur');
+test('Skins : un skin est le personnage entier, tête comprise (Corentin, 11/12/2026 : les modèles à squelette n’ont plus de tête détachable)', () => {
+  assert.equal(REGLES.skins.tete, 'skin');
 });

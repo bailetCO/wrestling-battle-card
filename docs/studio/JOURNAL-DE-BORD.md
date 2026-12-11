@@ -402,3 +402,63 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - 11/12/2026 (discussion « Carte USA du hall ») : thème New York des cartes posé (série `ny`, cadre et pastille en code).
   Astuce : pour photographier des cartes hors du jeu, une page d'essai temporaire servie par Vite suffit ; les miniatures
   y paraissent minuscules (elles ont besoin de leur conteneur du jeu), ne pas s'y fier.
+| 10/12/2026 | Claude (discussion secondaire du monde ouvert) | **Gestes d'après vidéos et bouton à trois gestes.** Appris : (1) une planche « image de la vidéo / notre pose » montrée avant de coder évite de régler dans le vide ; Corentin juge sur image, pas sur des chiffres. (2) Des contrôles du robot écrits pour UN geste (double jambe : « le joueur reste à un pas ») deviennent faux dès qu'on en ajoute un autre : les écrire par geste. (3) Avant d'écrire un prompt d'icônes, chercher dans `public/ui/icones/` : les logos d'action existaient déjà et ont servi de modèles de style. Limite dite à Corentin : sans coude ni genou, les prises sont « suggérées » ; à rejuger avec les pantins à 15 pièces. |
+| 10/12/2026 | Claude (discussion secondaire du monde ouvert) | **Capture de mouvement : essayée, écartée pour deux lutteurs au contact.** Appris : (1) avant d'acheter, un essai gratuit sur une vraie vidéo vaut mieux que dix comparatifs ; deux essais DeepMotion ont suffi. (2) Pour juger un fichier de mouvement, l'afficher de face ET de côté : de face il paraissait plausible, de côté les deux mannequins étaient à 4 m l'un de l'autre. (3) Les prix lus sur des comparatifs se contredisent : toujours le dire à Corentin. Suite : il décrit lui-même les plans (page « Plans des scènes d'action »). |
+| 10/12/2026 | Claude (discussion « combat 3D ») | **Lot Higgsfield dit « jamais envoyé » à tort.** J'ai écrit à Corentin que le lot d'essai du combat 3D n'était pas parti, d'après `combat-3d-etat.md` (« prêt à envoyer »). En réalité la page était publiée et annoncée sur le fil n° 244 depuis le matin, avec le gabarit à 15 pièces. Vu avant de republier (liste des pages, puis lecture du fil), dit à Corentin, documents corrigés. **Leçon** (la même que l'entrée « jouable à tort ») : pour savoir si une demande est partie, lire le fil n° 244 et la liste des pages, pas un document d'état. Par ailleurs : choix de Corentin pour le combat 3D notés dans `decisions-suite.md` ; rien de codé. |
+| 11/12/2026 | Claude (discussion « combat 3D ») | **Règles du combat au chrono et ordinateur sur le tapis codés sans affichage** (`combat-chrono.ts`, `cerveau-tapis.ts`, 60 tests), d'après trois QCM de Corentin. **Appris** : les 20 tests de l'ordinateur passaient tous, et pourtant 2 affiches sur 3 ne produisaient aucun échange (deux lutteurs qui se cherchent, se dépassent et repartent sans fin). C'est une mesure de 60 combats entiers qui l'a montré, pas les tests de comportement un par un. **Leçon** : pour tout ce qui met deux ordinateurs face à face, jouer des combats entiers et regarder les chiffres (échanges, durée, passivités) avant de dire « ça marche » ; puis en faire un test (ici : les 49 paires de styles). |
+| 11/12/2026 | Claude (discussion « combat 3D ») | **Simulation du combat au chrono** (`npm run tapis`) : 75,5 % / 62,1 % / 47,0 % contre facile / normal / fort (cibles 80 / 60 / 45). **Appris** : j'avais proposé à Corentin de « ralentir le rythme » pour que les périodes aillent au bout de leurs 45 s, et il l'a choisi ; la mesure montre que ce levier ne marche pas (59 à 67 s de combat quelle que soit la reprise). La référence qui manquait : en combat de cartes aussi, une période dure 8 à 9 tours et finit le plus souvent à 10 points d'écart ou par tombé. **Leçon** : avant de proposer un réglage dans un QCM, mesurer la référence (ici le combat de cartes) et vérifier que le levier proposé agit vraiment ; sinon on fait choisir une option qui ne peut pas tenir sa promesse. |
+
+### 11/12/2026 — Mannequin à 15 pièces (discussion secondaire du monde ouvert)
+- Appris : le nom du modèle d'un personnage sert aussi à choisir ses phrases (`phrasesSemblant`) ; changer un modèle peut donc
+  changer un dialogue. Vérifier `modelePrevu` avant de remplacer un modèle.
+- Appris : au club la caméra est fixe ; pour photographier une action de côté, la jouer sur l'île.
+
+### 11/12/2026 — Corps solides et double jambe (discussion secondaire du monde ouvert)
+- Erreur : dans `corps-solides.ts`, la jambe droite était lue sous le nom `jambeDroit` au lieu de `jambeDroite` ; le premier
+  commit des corps solides est parti avec. Réparation : nom corrigé et test « chaque pièce d'une pose fait bouger son boudin ».
+  Leçon : un test par nom de pièce dès qu'un module relit les poses.
+- Appris : régler une pose en reconstruisant l'aperçu à chaque essai est trop lent ; un croquis de profil dessiné depuis le
+  moteur (`outils/plans-action/croquis.ts`) donne le résultat en une seconde, et la photo dans le jeu sert de contrôle final.
+
+### 11/12/2026 — Premier modèle à squelette dans le monde (discussion secondaire du monde ouvert)
+- Appris : un modèle à squelette dont les os portent les 15 noms du gabarit, sans rotation au repos, joue nos poses sans
+  rien changer. Trois précautions : préférer l'os quand un maillage porte le même nom (`noeudDe`), ne jamais cacher le
+  modèle d'après sa boîte de repos (`frustumCulled`), alléger sans simplifier ni fusionner (sinon le squelette casse).
+- Conséquence : la greffe de tête des skins n'a plus de sens avec une seule peau → un skin est le personnage entier.
+
+### 11/12/2026 — Traducteur de squelette (discussion secondaire du monde ouvert)
+- Appris : plutôt que d'apprendre au jeu un deuxième squelette, on convertit le fichier une fois, à la fabrication
+  (`outils/squelette-meshy/`) : nouvelle pose de repos calculée sur la peau, os réécrits sans rotation. Le jeu et ses poses
+  ne changent pas, et le même test contrôle tous les modèles à squelette.
+- Point fragile : 600 Ko par personnage détaillé ; à surveiller sur téléphone quand le lot 41 arrive.
+
+### 11/12/2026 — Corps solides : un calcul image par image saute (discussion secondaire du monde ouvert)
+- Appris : une correction recalculée à chaque image sans mémoire peut changer de solution d'une image à l'autre (un bras
+  qui passe d'un côté puis de l'autre : 2 radians en une image). Mesurer les à-coups, pas seulement les enfoncements.
+- Réparation : la mémoire de l'image d'avant et une vitesse maximale ; test à 60 images par seconde.
+
+### 11/12/2026 — Combat au chrono à l'écran (discussion « combat 3D »)
+- Grosse étape terminée : le combat contre Malik se joue sur un tapis 3D (manette, touches par famille, jauge de réponse).
+  Détail et séance iPhone : `docs/monde-ouvert/decisions-suite.md`, « Combat 3D, étape 5 ».
+- Appris : un écran neuf se branche presque sans toucher aux gros fichiers partagés, en préparant le combat comme
+  d'habitude (`S.partie`) et en rangeant le résultat au même endroit à la fin : l'arbitre, l'écran de fin et les
+  récompenses marchent sans une ligne de plus.
+- Erreur : dans une feuille de style, `display: flex` sur un bouton annule l'attribut `hidden` ; « Prendre le dos » restait
+  affiché en permanence. Vu sur la première photo du robot, pas par les tests. Réparation : `[hidden] { display: none
+  !important }` pour tout l'écran. Leçon : toujours une photo du robot avant d'annoncer un écran.
+- Erreur : après une fusion, j'ai envoyé un commit avec des marques de conflit dans `decisions-suite.md` (corrigé au
+  commit suivant). Leçon : chercher `<<<<<<<` dans tout le dépôt avant chaque commit de fusion.
+
+### 11/12/2026 — Deux fois le robot avait tort, pas le jeu (discussion secondaire du monde ouvert)
+- « Mon équipe » au Vestiaire : le robot cherchait l'ancien patron de carte. « Le joueur ne peut pas repartir » : son
+  doigt tombait sur un bouton de geste, affiché parce que l'arraché de tête ne fait plus reculer le joueur.
+- Façon de faire : devant un défaut du robot, regarder sa photo et ce qu'il y a sous son doigt avant de toucher au jeu ;
+  pour trouver quelle modification le déclenche, remettre l'ancienne version d'un fichier à la fois.
+
+### 11/12/2026 — Les personnages 3D à squelette entrent en série (discussion secondaire du monde ouvert)
+- Compétence : 22 fichiers Meshy passés par `outils/squelette-meshy/convertir.py` sans retouche de l'outil. Recette du
+  personnage léger trouvée (40 % des triangles, texture 512 : sous 300 Ko, différence invisible à la taille du jeu).
+- Façon de faire qui a marché : 3 personnages d'abord, photos, accord de Corentin, puis le lot ; une planche photo hors
+  du jeu (tous les modèles côte à côte) pour contrôler l'aspect sans reconstruire le jeu à chaque personnage.
+- Point fragile : un modèle branché demande ses phrases de garde (test) ; une autre tenue de la même personne passe par
+  `memePersonne`. Les textes écrits par Claude sont à faire relire.

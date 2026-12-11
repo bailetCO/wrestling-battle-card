@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
 import { LIEUX } from '../src/monde/lieux';
-import { balancement, estObjetModele, hauteurModele, modeleDe, modelePrevu, modelesDuLieu, modelesUtiles, MODELE_JOUEUR, PIECES_OBJET, PIECES_PERSONNAGE } from '../src/moteur/modeles-monde';
+import { balancement, estObjetModele, hauteurModele, modeleDe, modelePrevu, modelesDuLieu, modelesUtiles, MODELE_JOUEUR, PIECES_ARTICULEES, PIECES_OBJET, PIECES_PERSONNAGE } from '../src/moteur/modeles-monde';
 
 const M = REGLES.monde.modeles, DOSSIER = 'src/monde/modeles';
 const FICHIERS = readdirSync(DOSSIER).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4)).sort();
@@ -20,22 +20,24 @@ function lire(nom: string) {
 test('Modèles 3D : chaque créateur branché a son modèle, là où il apparaît', () => {
   const attendus: Record<string, string> = {
     'vestiaire-gardien': 'eric', 'forge-forgeron': 'tony', facteur: 'resul', 'ecole-david': 'coachdavilutte', 'boutique-objets': 'jo',
-    quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe', 'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
+    quentin: 'quentin', 'club-malik': 'malik', 'rival-montagne': 'rival', 'rival-evenement': 'rival', 'sable-christophe': 'christophe', 'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
     'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
   };
   for (const [id, nom] of Object.entries(attendus)) assert.equal(modeleDe(id, FICHIERS), nom, id);
-  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'cocoach', 'le joueur a le modèle de Cocoach');
+  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'cocoach', 'le joueur porte le Cocoach à squelette');
 });
 
-test('Modèles 3D : les professeurs incognito et Jo au Marché de Noël portent leur modèle habituel en attendant leur tenue', () => {
-  assert.equal(modeleDe('ecole-eric', FICHIERS), 'eric');
-  assert.equal(modeleDe('ecole-tony', FICHIERS), 'tony');
+test('Modèles 3D : Eric et Tony portent leur tenue incognito à l’École ; Resul et Jo au Marché de Noël gardent leur modèle habituel en attendant la leur', () => {
+  assert.equal(modeleDe('ecole-eric', FICHIERS), 'eric-incognito');
+  assert.equal(modeleDe('ecole-tony', FICHIERS), 'tony-incognito');
   assert.equal(modeleDe('ecole-resul', FICHIERS), 'resul');
   assert.equal(modeleDe('evenement-jo', FICHIERS), 'jo');
+  assert.equal(modeleDe('competition-commentateur', FICHIERS), 'commentateur');
+  assert.equal(modeleDe('club-arbitre', FICHIERS), 'arbitre-club');
 });
 
 test('Modèles 3D : un personnage sans modèle garde sa silhouette', () => {
-  for (const id of ['club-darius', 'jarvis', 'maman-coco', 'rival-montagne', 'inconnu']) {
+  for (const id of ['club-darius', 'jarvis', 'maman-coco', 'inconnu']) {
     assert.equal(modelePrevu(id), null, id);
     assert.equal(modeleDe(id, FICHIERS), null, id);
   }
@@ -56,7 +58,7 @@ test('Modèles 3D : chaque personnage de la liste existe dans un lieu du monde',
 
 test('Modèles 3D : un fichier par modèle utile, ni plus ni moins, et aucun trop lourd', () => {
   assert.deepEqual(FICHIERS, modelesUtiles());
-  for (const nom of FICHIERS) assert.ok(lire(nom).octets <= M.poidsMax, `${nom} : ${lire(nom).octets} octets`);
+  for (const nom of FICHIERS) assert.ok(lire(nom).octets <= limiteDe(nom), `${nom} : ${lire(nom).octets} octets`);
 });
 
 test('Modèles 3D : Marwan, Johnny, Yalouz et Yanis sont branchés tels quels, là où ils apparaissent (exception de Corentin, ces quatre fichiers seulement)', () => {
@@ -77,6 +79,7 @@ test('Modèles 3D : Micka n’est pas rangé dans le jeu (aucun personnage du mo
 
 test('Modèles 3D : un personnage a ses six pièces, chacune attachée à son articulation (pivot gardé après l’allègement)', () => {
   for (const nom of new Set([M.joueur, ...Object.values(M.personnages)])) {
+    if (lire(nom).j.nodes.some((x) => x.name === 'Hips')) continue; // gabarit à 15 pièces ou squelette : tests suivants
     const { j } = lire(nom), noeud = (n: string) => j.nodes.find((x) => x.name === n);
     for (const piece of PIECES_PERSONNAGE) assert.ok(noeud(piece), `${nom} : pièce ${piece}`);
     const corps = noeud('Body')!;
@@ -91,6 +94,54 @@ test('Modèles 3D : un personnage a ses six pièces, chacune attachée à son ar
     assert.ok(Math.abs(tete[0]) < 1e-6 && tete[1] > bg[1] && bg[1] > jg[1] && jg[1] > 0.5, `${nom} : hauteurs des pivots`);
     assert.ok(Math.abs(bg[0] + bd[0]) < 1e-6 && Math.abs(jg[0] + jd[0]) < 1e-6 && bg[0] > jg[0] && jg[0] > 0, `${nom} : pivots en miroir`);
     assert.ok(!j.skins?.length && !j.animations?.length, `${nom} : ni squelette ni animation`);
+  }
+});
+
+test('Modèles 3D : le mannequin provisoire a les 15 pièces du gabarit, chacune portée par la bonne et sur son articulation', () => {
+  assert.equal(M.personnages['club-malik'], 'malik');
+  assert.ok(M.enReserve.includes('mannequin-rouge') && M.enReserve.includes('mannequin-bleu'), 'les mannequins restent rangés pour les essais');
+  for (const nom of ['mannequin-bleu', 'mannequin-rouge']) {
+    const { j } = lire(nom), noeud = (n: string) => j.nodes.find((x) => x.name === n);
+    assert.equal(Object.keys(PIECES_ARTICULEES).length, 15);
+    for (const [piece, parent] of Object.entries(PIECES_ARTICULEES)) {
+      const n = noeud(piece);
+      assert.ok(n, `${nom} : pièce ${piece}`);
+      assert.ok(!n.scale && !n.rotation && n.mesh === undefined && n.translation, `${nom} : ${piece} garde son articulation intacte`);
+      if (parent) assert.ok((noeud(parent)!.children ?? []).includes(j.nodes.indexOf(n)), `${nom} : ${piece} est porté par ${parent}`);
+    }
+    // Les mesures du gabarit : cuisse 0,42, tibia 0,40, bras 0,28, avant-bras 0,25 ; gauche et droite en miroir.
+    const y = (p: string) => noeud(p)!.translation![1], x = (p: string) => noeud(p)!.translation![0];
+    assert.ok(Math.abs(y('LeftShin') + 0.42) < 1e-4 && Math.abs(y('LeftFoot') + 0.40) < 1e-4 && Math.abs(y('LeftForeArm') + 0.28) < 1e-4 && Math.abs(y('LeftHand') + 0.25) < 1e-4, `${nom} : longueurs`);
+    for (const p of ['Arm', 'Leg']) assert.ok(Math.abs(x('Left' + p) + x('Right' + p)) < 1e-6 && x('Left' + p) > 0, `${nom} : ${p} en miroir`);
+    assert.ok(!j.skins?.length && !j.animations?.length, `${nom} : ni squelette ni animation`);
+  }
+});
+
+/** La limite de poids d'un fichier : modèle à pièces, modèle à squelette, ou personnage important (détail selon le rôle). */
+function limiteDe(nom: string): number {
+  if (!(lire(nom).j as { skins?: unknown[] }).skins?.length) return M.poidsMax;
+  return M.detailles.includes(nom) ? M.poidsMaxDetaille : M.poidsMaxSquelette;
+}
+
+test('Modèles 3D : un modèle à squelette a les 15 os du gabarit, sans rotation au repos, et reste sous la limite de son rôle', () => {
+  assert.equal(M.joueur, 'cocoach');
+  const squelettes = FICHIERS.filter((nom) => (lire(nom).j as { skins?: unknown[] }).skins?.length);
+  assert.ok(['eric', 'malik', 'rival', M.joueur].every((n) => squelettes.includes(n)), `modèles à squelette : ${squelettes.join(', ')}`);
+  for (const nom of M.detailles) assert.ok(squelettes.includes(nom), `${nom} est dit « détaillé » sans être un modèle à squelette`);
+  assert.ok(M.poidsMax < M.poidsMaxSquelette && M.poidsMaxSquelette < M.poidsMaxDetaille);
+  for (const nom of squelettes) {
+    const { j, octets } = lire(nom) as ReturnType<typeof lire> & { j: { skins?: { joints: number[] }[] } };
+    assert.ok(octets <= limiteDe(nom), `${nom} : ${octets} octets`);
+    const os = new Set((j.skins as { joints: number[] }[]).flatMap((s) => s.joints));
+    // Aucun os n'est tourné au repos, pas seulement les 15 : un os intermédiaire tourné fausserait ceux qu'il porte.
+    for (const k of os) assert.ok(!j.nodes[k].rotation && !j.nodes[k].scale, `${nom}, os ${j.nodes[k].name} : ni rotation ni échelle au repos`);
+    for (const [piece, parent] of Object.entries(PIECES_ARTICULEES)) {
+      const k = j.nodes.findIndex((x, n) => x.name === piece && os.has(n));
+      assert.ok(k >= 0, `${nom} : os ${piece}`);
+      // Porté par la bonne pièce, directement ou par des os intermédiaires (dos, cou, épaule).
+      if (parent) { let p = k, vu = false; for (let n = 0; n < 5 && !vu; n++) { p = j.nodes.findIndex((x) => (x.children ?? []).includes(p)); vu = p >= 0 && j.nodes[p].name === parent; } assert.ok(vu, `${nom} : ${piece} est porté par ${parent}`); }
+    }
+    assert.ok(!j.animations?.length, `${nom} : aucune animation`);
   }
 });
 
@@ -124,9 +175,9 @@ test('Modèles 3D : un lieu ne charge que les modèles de ses personnages', () =
   const de = (lieu: string) => modelesDuLieu(LIEUX[lieu].objets.map((o) => o.id), FICHIERS);
   assert.deepEqual(de('vestiaire'), ['eric']);
   assert.deepEqual(de('forge'), ['tony']);
-  assert.deepEqual(de('club'), ['malik']);
-  assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric', 'resul', 'tony']);
-  assert.deepEqual(de('ile'), ['casier-13', 'quentin', 'resul']);
+  assert.deepEqual(de('club'), ['arbitre-club', 'malik']);
+  assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric-incognito', 'resul', 'tony-incognito']);
+  assert.deepEqual(de('ile'), ['casier-13', 'quentin', 'resul', 'rival']);
   assert.deepEqual(modelesDuLieu(['club-darius', 'jarvis'], FICHIERS), []);
   assert.deepEqual(modelesDuLieu(['facteur', 'ecole-resul'], FICHIERS), ['resul'], 'pas de doublon');
 });

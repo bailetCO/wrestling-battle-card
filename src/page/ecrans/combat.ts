@@ -7,6 +7,7 @@ import { enPriseEnMain } from '../prise-en-main';
 import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
 import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
+import { ecranTapis } from './combat-tapis';
 import { ID_PERSONNAGE, enregistrerFiche } from '../personnage';
 import { defCombattantMonde, lutteurParDefaut } from '../equipe-monde';
 import { galonCombat, noterCombatGalon } from './mon-lutteur';
@@ -83,6 +84,8 @@ export function texteAuto(): string {
 // Lance l'écran de combat, ou joue tout le combat d'un coup et montre directement la fin.
 export function demarrer(auto: boolean) {
   noterDebutCombat(); // pour « Quitter le combat ? » (audit B5)
+  // Combat au chrono sur le tapis 3D (REGLES.combatChrono.ecran.adversaires) : même préparation, un autre écran.
+  if (tapisPret) { const t = tapisPret; tapisPret = null; return ecranTapis(t.qui, t.perso, () => ecranCombat()); }
   // Combat auto : Carrière et tournois seulement, aux conditions de boutonAuto.
   const mode = modeAutoEnCours();
   const moi = S.partie?.idHumain ?? '';
@@ -1454,6 +1457,10 @@ export function styleCombatMonde(combat: CombatMonde, ou: { gardien?: string | n
 // Un combat du monde (Corentin, 10/12/2026) : Mon lutteur y a les chiffres de son NIVEAU (src/page/mon-lutteur.ts), un
 // Lutteur de l'équipe du monde ceux de son niveau de carte (cartes à niveaux, src/page/equipe-monde.ts). `bonus` : le
 // bonus d'équipe du monde et celui du coach. Une carte hors de l'équipe du monde : rien ne change (undefined).
+// Le prochain combat lancé se joue sur le tapis 3D, au chrono (null : en cartes). Le robot d'essai peut garder les
+// cartes (window.__cartes), pour ses anciens contrôles du combat de Malik.
+let tapisPret: { qui: string; perso: string } | null = null;
+const cartesForcees = () => !!(window as unknown as { __cartes?: boolean }).__cartes;
 let galonPret = false; // le prochain combat lancé est un combat du monde avec Mon lutteur : sa carte montre « Le galon »
 function mondeAvec(moi: string, objetPrete?: string, bonus = true): DefLutteur | undefined {
   const def = defCombattantMonde(S.collection, moi, objetPrete, bonus);
@@ -1473,6 +1480,7 @@ export function lancerMalik(lutteur?: string) {
   ordiImpose = defMalik(p.grade); // sa carte, avec toujours une attaque aux jambes (src/moteur/malik.ts)
   humainImpose = mondeAvec(moi);
   combatMondePret = true; quiMondePret = 'malik';
+  if (REGLES.combatChrono.ecran.adversaires.includes('malik') && !cartesForcees()) tapisPret = { qui: 'malik', perso: REGLES.malik.perso };
   lancer(moi, REGLES.malik.carte, nouvelleGraine(), false, p.niveau);
   S.malik = true;
   S.bonusCeCombat = false; // le bonus du tutoriel reste pour la Carrière
