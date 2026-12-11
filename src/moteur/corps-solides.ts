@@ -54,7 +54,7 @@ export function boudins(pose: PosePantin, z: number, face: number): Boudin[] {
     const coude = plus(epaule, rotX([0, -P.coude, 0], a1)), main = plus(coude, rotX([0, -P.poignet - L.main, 0], a2));
     ajoute('bras' + cote, dansBuste(epaule), dansBuste(coude), R.bras);
     ajoute('avantBras' + cote, dansBuste(coude), dansBuste(main), R.avantBras);
-    const hanche: V = [sx * P.hanche.x, P.hanche.y, 0], j1 = -ang('jambe' + cote), j2 = j1 + ang('tibia' + cote);
+    const hanche: V = [sx * P.hanche.x, P.hanche.y, 0], j1 = -ang(cote === 'Droit' ? 'jambeDroite' : 'jambeGauche'), j2 = j1 + ang('tibia' + cote);
     const genou = plus(hanche, rotX([0, -P.genou, 0], j1)), cheville = plus(genou, rotX([0, -P.cheville, 0], j2));
     ajoute('cuisse' + cote, hanche, genou, R.cuisse);
     ajoute('tibia' + cote, genou, cheville, R.tibia);

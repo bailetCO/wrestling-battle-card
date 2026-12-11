@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { boudins } from '../src/moteur/corps-solides';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { actionChoisie, actionFinie, actionsProposees, departReleve, avanceesAction, cadrageAction, cibleAction, dureeAction, nomAction, phaseAction, poseAction } from '../src/moteur/action-monde';
@@ -88,27 +89,38 @@ test('Double jambe : en garde, l’attaquant prend sa distance, quel que soit l�
     proche(depart - av.attaquant - av.defenseur, garde.ecart!, 'la distance entre les deux est celle de la pose');
   }
   assert.ok(avanceesAction(poseAction(DJ, garde.t, 0.3)!, 0.3).attaquant < 0, 'parti de trop près, il recule d’abord');
-  assert.ok(avanceesAction(poseAction(DJ, garde.t, 1)!, 1).attaquant > 0, 'parti de loin, il avance');
+  assert.ok(avanceesAction(poseAction(DJ, garde.t, 1.6)!, 1.6).attaquant > 0, 'parti de loin, il avance');
 });
 
-test('Double jambe : au plongeon, l’attaquant entre aux jambes : pas de pénétration penché, puis genou au sol, dos redressé (vidéo modèle, 10/12/2026)', () => {
-  const garde = poseAction(DJ, 0.45)!, pas = poseAction(DJ, 0.66)!, p = poseAction(DJ, 0.85)!;
-  assert.ok(pas.ecart < garde.ecart && p.ecart < pas.ecart, 'il se rapproche');
-  assert.ok(pas.attaquant.penche > 0.6, 'au pas de pénétration : penché en avant');
-  assert.ok(pas.attaquant.pieces.jambeGauche - pas.attaquant.penche > 0.8, 'le pied avant part loin devant');
-  assert.ok(p.attaquant.pieces.brasGauche > 1 && p.attaquant.pieces.brasDroit > 1, 'bras vers l’avant');
-  assert.ok(p.attaquant.haut < pas.attaquant.haut && pas.attaquant.haut < garde.attaquant.haut && p.attaquant.haut < -0.3, 'il s’abaisse de plus en plus, jusqu’au genou au sol');
-  assert.ok(p.attaquant.penche < pas.attaquant.penche && p.attaquant.penche > 0.2, 'genou au sol : le dos se redresse');
-  assert.ok(p.attaquant.pieces.jambeDroite - p.attaquant.penche < -1, 'la jambe arrière est allongée loin derrière');
-  assert.ok(p.defenseur.penche > -0.5, 'le gardien est encore debout');
+// Les plans décrits par Corentin (11/12/2026), sur le pantin à 15 pièces. Angles vus de profil : pièce − penche.
+const genou = (q: { pieces: Record<string, number> }, cote: 'Gauche' | 'Droit') => q.pieces['tibia' + cote] ?? 0;
+const bas = (q: Parameters<typeof boudins>[0], nom: string) => { const x = boudins(q, 0, 0).find((k) => k.nom === nom)!; return Math.min(x.a[1], x.b[1]) - x.r; };
+
+test('Double jambe : de la garde à l’impact, puis jambe avant à 90° et jambe arrière qui traîne (plans 1 à 3 de Corentin)', () => {
+  const garde = poseAction(DJ, 0.45)!, impact = poseAction(DJ, 0.66)!, p = poseAction(DJ, 0.85)!;
+  assert.ok(impact.ecart < garde.ecart && p.ecart < impact.ecart, 'il se rapproche');
+  // Plan 1 : les deux sont fléchis, dos incliné ; l'attaquant a les coudes pliés, le défenseur les bras devant lui.
+  assert.ok(genou(garde.attaquant, 'Gauche') > 0.5 && genou(garde.defenseur, 'Gauche') > 0.3, 'genoux fléchis en garde');
+  assert.ok(garde.attaquant.pieces.avantBrasGauche > 0.5 && garde.attaquant.penche > garde.defenseur.penche, 'coudes pliés, plus penché que l’autre');
+  // Plan 2 : l'impact. Tête à côté de la hanche (décalé), mains du défenseur vers ses épaules, coudes repliés.
+  assert.ok(impact.attaquant.penche > 0.6 && (impact.attaquant.cote ?? 0) > 0.05, 'penché, la tête passe à côté de la hanche');
+  assert.ok(impact.attaquant.pieces.jambeGauche - impact.attaquant.penche > 0.8, 'le pied avant part loin devant');
+  assert.ok(impact.defenseur.pieces.avantBrasGauche > 0.6 && impact.defenseur.pieces.avantBrasDroit > 0.6, 'coudes du défenseur repliés');
+  // Plan 3 : jambe avant pliée à 90°, pied posé ; la jambe arrière traîne, légèrement fléchie ; le défenseur ne bouge pas encore.
+  assert.ok(Math.abs(genou(p.attaquant, 'Gauche') - Math.PI / 2) < 0.25, 'jambe avant à 90°');
+  assert.ok(p.attaquant.pieces.jambeDroite - p.attaquant.penche < -0.8 && genou(p.attaquant, 'Droit') < 0.6, 'la jambe arrière traîne, à peine fléchie');
+  assert.ok(p.attaquant.penche < impact.attaquant.penche, 'le dos se redresse');
+  assert.ok(Math.abs(p.defenseur.pieces.jambeGauche - p.defenseur.penche - (impact.defenseur.pieces.jambeGauche - impact.defenseur.penche)) < 0.05 && p.recul === 0, 'le défenseur ne bouge pas encore');
+  for (const q of [garde, impact, p]) for (const qui of [q.attaquant, q.defenseur]) assert.ok(bas(qui, 'piedGauche') > -0.02 && bas(qui, 'piedDroit') > -0.02, 'aucun pied dans le sol');
 });
 
-test('Double jambe : à la poussée, le gardien se plie en avant par-dessus l’épaule de l’attaquant, puis bascule en arrière (vidéo modèle, 10/12/2026)', () => {
+test('Double jambe : la jambe arrière passe devant, l’autre genou au sol, puis le défenseur bascule en arrière (plan 4 de Corentin)', () => {
   const pousse = poseAction(DJ, 1.0)!, bascule = poseAction(DJ, 1.21)!, sol = poseAction(DJ, 1.46)!;
-  assert.ok(pousse.defenseur.penche > 0.5 && pousse.defenseur.haut > 0, 'plié en avant, soulevé');
-  assert.ok(pousse.attaquant.haut > poseAction(DJ, 0.85)!.attaquant.haut, 'l’attaquant remonte sur ses jambes');
+  assert.ok(pousse.attaquant.pieces.jambeDroite - pousse.attaquant.penche > 1 && Math.abs(genou(pousse.attaquant, 'Droit') - Math.PI / 2) < 0.25, 'la jambe arrière est passée devant, pliée à 90°');
+  assert.ok(bas(pousse.attaquant, 'tibiaGauche') < 0.05 && genou(pousse.attaquant, 'Gauche') > 1.3, 'l’autre genou est posé au sol');
+  assert.ok(pousse.attaquant.pieces.avantBrasGauche > 0.3 && pousse.defenseur.pieces.avantBrasDroit > 0.6, 'coudes fléchis des deux');
   assert.ok(bascule.defenseur.penche < 0 && bascule.defenseur.penche > sol.defenseur.penche, 'il part en arrière, pas encore à plat');
-  assert.ok(bascule.defenseur.haut < 0, 'ses hanches tombent d’abord');
+  assert.ok(bascule.recul > pousse.recul, 'il recule en tombant');
 });
 
 test('Double jambe : au sol, le gardien est sur le dos, il a reculé, et l’attaquant est allongé sur lui', () => {
@@ -117,9 +129,13 @@ test('Double jambe : au sol, le gardien est sur le dos, il a reculé, et l’att
     assert.ok(p.defenseur.penche <= -1.5, `gardien sur le dos à ${t} s`);
     assert.ok(p.defenseur.haut > 0, 'son dos est posé sur le sol, pas dedans');
     assert.ok(p.recul > 0, 'il a reculé en tombant');
-    assert.ok(p.attaquant.penche >= 1.1, 'attaquant allongé');
+    assert.ok(p.attaquant.penche >= 0.85, 'attaquant penché sur lui');
     assert.ok(p.ecart < 0.6, 'attaquant sur lui');
   }
+  // Plan 6 : hanches basses, dos recourbé, bras vers les hanches de l'autre ; le défenseur tape le sol au-dessus de sa tête.
+  const fin = poseAction(DJ, 1.65)!;
+  assert.ok((fin.attaquant.pieces.buste ?? 0) > 0.2 && genou(fin.attaquant, 'Gauche') > 1.5, 'à genoux, dos recourbé');
+  assert.ok(fin.defenseur.pieces.brasDroit > 2.6 && genou(fin.defenseur, 'Gauche') < 0.5, 'il tape le sol, jambes à peine fléchies');
 });
 
 test('Double jambe : entre deux poses clés, le mouvement est continu et sans à-coup', () => {
@@ -147,7 +163,7 @@ test('Double jambe : le gardien ne fait que reculer, et l’attaquant le suit', 
 test('Double jambe : à la fin, le gardien est sur le dos et l’attaquant allongé sur lui (ils ne se relèvent pas dans l’action)', () => {
   for (const t of [dureeAction(DJ), dureeAction(DJ) + 5]) {
     const p = poseAction(DJ, t, 0.7)!;
-    assert.ok(p.defenseur.penche <= -1.5 && p.attaquant.penche >= 1.1 && p.ecart < 0.6 && p.recul > 0);
+    assert.ok(p.defenseur.penche <= -1.5 && p.attaquant.penche >= 0.85 && p.ecart < 0.6 && p.recul > 0);
   }
 });
 

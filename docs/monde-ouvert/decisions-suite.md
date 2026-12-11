@@ -352,3 +352,12 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   les trois gestes d'ambiance ne sont pas encore solides ; les poses de la double jambe restent à régler finement.
 - Modèle de Cocoach « maximum de triangles et d'articulations » : annoncé prêt par Corentin, demandé à la discussion locale
   sur le fil n° 244 (dépôt attendu : `generations/modeles-3d/cocoach.glb` sur `generations-chrome`). Il remplacera le mannequin.
+
+## Double jambe réglée plan par plan sur le pantin à 15 pièces (Corentin, 11/12/2026)
+
+- Les six plans de Corentin sont posés avec genoux, coudes, taille et pieds à plat : garde basse, impact (tête à côté de la
+  hanche), jambe avant à 90° et jambe arrière qui traîne, jambe arrière qui passe devant avec l'autre genou au sol, bascule,
+  puis l'attaquant à genoux sur lui, hanches basses. Outil de réglage : `outils/plans-action/croquis.ts` (croquis de profil).
+- Corrigé au passage : la règle des corps solides lisait mal la jambe droite (faute dans le nom de la pièce) ; un test le garde.
+- Le relevé compte maintenant les genoux et les coudes pliés pour poser le corps au sol (`plusBas`, src/moteur/releve.ts).
+- Reste à faire : mains du plan 4 vraiment derrière les genoux, mains du plan 6 sur les hanches, chute du défenseur (bascule).

@@ -34,7 +34,7 @@ export const POSES_RELEVE: Record<string, PoseReleve> = {
   // Assis par terre, les jambes devant lui, les mains en appui derrière.
   assis: { haut: 0, penche: -0.2, roule: 0, avance: -0.3, pieces: { tete: 0.2, brasGauche: -0.45, brasDroit: -0.45, jambeGauche: 1.35, jambeDroite: 1.35 } },
   // Allongé sur l'adversaire, les mains sur lui (la fin de la double jambe).
-  'sur-adversaire': { haut: 0, penche: 1.25, roule: 0, avance: -0.25, pieces: { tete: -0.6, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },
+  'sur-adversaire': { haut: 0, penche: 0.9, roule: 0, avance: -0.25, pieces: { tete: -0.6, buste: 0.4, jambeGauche: 1.5, tibiaGauche: 2.05, piedGauche: -1.2, jambeDroite: 1.5, tibiaDroit: 2.05, piedDroit: -1.2, brasGauche: 2.2, avantBrasGauche: 0.2, brasDroit: 2.2, avantBrasDroit: 0.2 } }, // la fin de la double jambe (REGLES.monde.action)
   // Il pousse sur l'adversaire, les mains sur lui, et déplie ses jambes : les hanches montent, la tête reste en bas.
   appui: { haut: 0, penche: 2.2, roule: 0, avance: -0.28, pieces: { tete: -0.9, brasGauche: 3.1, brasDroit: 3.1, jambeGauche: 1.95, jambeDroite: 1.95 } },
   // Il redresse le haut du corps, les jambes déjà droites, les mains quittent l'adversaire.

@@ -248,7 +248,7 @@ test('Relevé : les poses clés ressemblent à ce qu’elles disent', () => {
   // Appuyé sur l'adversaire : les jambes dépliées (droites sous les hanches), les hanches hautes, les mains plus basses que les épaules.
   const jambe = P.appui.pieces.jambeGauche - P.appui.penche;
   assert.ok(Math.abs(jambe) < 0.4, 'jambes presque droites sous lui');
-  assert.ok(hanche(P.appui) > hanche(P['sur-adversaire']) + 0.3, 'les hanches montent');
+  assert.ok(hanche(P.appui) > hanche(P['sur-adversaire']) + 0.1, 'les hanches montent'); // il part à genoux sur l'autre (plan 6 de Corentin), plus allongé
   assert.ok(P.appui.penche > quart, 'la tête reste en bas');
   assert.ok(P.redresse.penche < P.appui.penche && P.redresse.penche > 0, 'puis il redresse le haut du corps');
   // La fin de la double jambe est bien la position « sur l'adversaire ».

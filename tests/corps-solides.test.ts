@@ -20,6 +20,18 @@ test('Corps solides : un lutteur debout mesure une taille, pieds au sol, et a se
   assert.ok(Math.abs(bas) < 0.03, `pieds à ${bas}`);
 });
 
+test('Corps solides : chaque pièce d’une pose fait bouger son boudin (les noms des poses sont bien lus)', () => {
+  const repos = boudins(DEBOUT, 0, 0), lien: Record<string, string> = { tete: 'tete', buste: 'buste', brasGauche: 'brasGauche', brasDroit: 'brasDroit', avantBrasGauche: 'avantBrasGauche', avantBrasDroit: 'avantBrasDroit',
+    jambeGauche: 'cuisseGauche', jambeDroite: 'cuisseDroit', tibiaGauche: 'tibiaGauche', tibiaDroit: 'tibiaDroit', piedGauche: 'piedGauche', piedDroit: 'piedDroit' };
+  for (const [piece, boudin] of Object.entries(lien)) {
+    const b = boudins({ haut: 0, penche: 0, pieces: { [piece]: 0.8 } }, 0, 0).find((x) => x.nom === boudin)!, r = repos.find((x) => x.nom === boudin)!;
+    assert.ok(Math.hypot(b.b[1] - r.b[1], b.b[2] - r.b[2]) > 0.01, `${piece} ne fait pas bouger ${boudin}`);
+  }
+  // Une jambe levée vers l'avant : son genou part devant (+z).
+  const leve = boudins({ haut: 0, penche: 0, pieces: { jambeDroite: 1 } }, 0, 0).find((x) => x.nom === 'cuisseDroit')!;
+  assert.ok(leve.b[2] > 0.15);
+});
+
 test('Corps solides : deux boudins qui se croisent s’enfoncent, deux boudins éloignés non', () => {
   const x = { nom: 'x', a: [0, 0, 0] as [number, number, number], b: [0, 1, 0] as [number, number, number], r: 0.1 };
   assert.ok(Math.abs(enfoncement(x, { nom: 'y', a: [-1, 0.5, 0.15], b: [1, 0.5, 0.15], r: 0.1 }).de - 0.05) < 1e-9);

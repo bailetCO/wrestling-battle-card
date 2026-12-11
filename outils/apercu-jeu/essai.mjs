@@ -1756,7 +1756,7 @@ if (process.env.ACTION) {
     verifier(Math.hypot(reparti.x - fin.x, reparti.z - fin.z) > 0.05, `Action : le joueur ne peut pas repartir (${JSON.stringify(reparti)})`);
     // Chaque temps du relevé, posé à son instant : personne ne reste couché, et à la fin les deux sont debout.
     await va(porte); await pause(400);
-    for (const [t, joueurDebout, gardienDebout] of [[1.65, false, false], [2.2, false, false], [3.1, true, false], [4, true, false], [30, true, true]]) {
+    for (const [t, joueurDebout, gardienDebout] of [[1.65, false, false], [2.2, false, false], [3.3, true, false], [4, true, false], [30, true, true]]) {
       await p.evaluate(([g, x]) => window.__monde.jouerAction('double-jambe', g, x), [GARDIEN, t]); await p.waitForTimeout(250);
       const e = await action();
       verifier(e.debout.pnj === gardienDebout && e.debout.joueur === joueurDebout, `Relevé : à ${t} s, debout = ${JSON.stringify(e.debout)} (attendu : joueur ${joueurDebout}, gardien ${gardienDebout})`);

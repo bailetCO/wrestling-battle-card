@@ -377,3 +377,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Appris : le nom du modèle d'un personnage sert aussi à choisir ses phrases (`phrasesSemblant`) ; changer un modèle peut donc
   changer un dialogue. Vérifier `modelePrevu` avant de remplacer un modèle.
 - Appris : au club la caméra est fixe ; pour photographier une action de côté, la jouer sur l'île.
+
+### 11/12/2026 — Corps solides et double jambe (discussion secondaire du monde ouvert)
+- Erreur : dans `corps-solides.ts`, la jambe droite était lue sous le nom `jambeDroit` au lieu de `jambeDroite` ; le premier
+  commit des corps solides est parti avec. Réparation : nom corrigé et test « chaque pièce d'une pose fait bouger son boudin ».
+  Leçon : un test par nom de pièce dès qu'un module relit les poses.
+- Appris : régler une pose en reconstruisant l'aperçu à chaque essai est trop lent ; un croquis de profil dessiné depuis le
+  moteur (`outils/plans-action/croquis.ts`) donne le résultat en une seconde, et la photo dans le jeu sert de contrôle final.
