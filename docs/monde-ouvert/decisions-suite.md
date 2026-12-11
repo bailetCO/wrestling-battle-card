@@ -338,3 +338,30 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   compteur et lance une attaque avant la pénalité (le facile l'oublie parfois). À l'affichage : un avertissement pour le
   joueur quelques secondes avant.
 - **Le bord** : plus de recul, 0,4 m par point marqué au lieu de 0,25 m.
+
+## Combat 3D, étape 3 : codée et mesurée, sans affichage (11/12/2026)
+- Codé : recul de 0,4 m par point ; temps de réaction de l'ordinateur par niveau ; il évite les deux passivités (15 s, et
+  3 échanges sans attaquer) ; une **reprise de 1 s** après chaque échange (personne ne lance, on se replace). Joueur simulé
+  du tapis : `scripts/outils-mesure-tapis.ts` ; mesure : `npm run tapis -- 1000`. 1 929 tests verts, 68 pour le tapis.
+- **Résultat (1 000 combats par niveau, cartes au hasard)** : facile 75,5 % (cible 80), normal 62,1 % (60), fort 47,0 % (45),
+  expert 47,2 % (pas de cible). Combat d'environ 1 minute, 8 à 9 échanges par période, une période sur trois au bout du temps,
+  un combat sur trois fini par tombé.
+- **Malik sur le tapis** (300 combats par affrontement, carte du joueur au hasard) : 73 %, 65 %, 47 %, 33 %, 22 % de victoires
+  du 1er au 5e affrontement du jour.
+- **Ce que la mesure a appris, à dire à Corentin** : (1) ralentir le rythme ne fait PAS durer les périodes. En combat de
+  cartes aussi, avec les mêmes joueurs, une période dure 8 à 9 tours sur 10, plus de la moitié s'arrêtent à 10 points d'écart
+  et presque un combat sur deux finit par tombé : ce sont les règles des actions qui finissent les périodes, pas le temps.
+  Essais de reprise de 0 à 2,5 s : durée du combat de 59 à 67 s seulement, et moins d'échanges. Reprise gardée à 1 s.
+  Pour des combats plus longs, il faudrait toucher à l'écart de 10 points ou au tombé sur le tapis : à lui de décider.
+  (2) Avec un joueur aux réflexes d'humain, le rythme est d'un échange toutes les 4 à 5 s, pas 2,5 s. (3) Le facile reste à
+  75 % pour une cible de 80 %, comme en cartes (76 %). (4) Sur le tapis, l'expert n'est pas plus dur que le fort pour le
+  joueur simulé (en cartes : 18 % contre 44 %) : sa lecture du jeu sert moins quand l'un lance et l'autre répond. À revoir.
+  (5) Le joueur gagne encore 1 à 3 points par combat sur la passivité de l'ordinateur, et 1,6 sortie de zone par combat
+  contre le facile.
+- **Chiffres changés par Claude pendant le réglage** : reprise 0 → 1 s (nouveau réglage) ; oubli de la passivité : facile
+  0,5 → 0,9, normal 0,1 → 0. Rien d'autre.
+- **Demande de Corentin (11/12/2026) : des salles de combat en ligne pour essayer le combat 3D avec un ami.** Pas codé. Les
+  règles du chrono sont prêtes pour cela (même graine = même combat, état transmissible). Il faut d'abord l'affichage du
+  tapis ; ensuite : une salle à code comme le combat entre amis existant (`src/page/enligne.ts`), en temps réel cette fois
+  (positions et touches envoyées en continu). Attention : le serveur suit la version des joueurs, donc l'essai en version
+  de test ne marchera qu'après une publication du soir, ou sans nouvelle règle serveur.

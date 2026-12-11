@@ -33,12 +33,13 @@ export interface EtatChrono {
   // Le dernier échange jugé : l'action qui a réussi (la seule qui se joue à l'écran) et sa durée ; null : aucune.
   joue: { gagnant: Joueur; choix: Choix; duree: number } | null;
   sansAttaque: [number, number]; // secondes depuis la dernière attaque jouée par chacun (passivité au temps)
+  reprise: number; // secondes avant de pouvoir lancer de nouveau, après un échange (on se replace)
 }
 
 const depart = (): [Point, Point] => [{ x: -C.tapis.ecartDepart / 2, z: 0 }, { x: C.tapis.ecartDepart / 2, z: 0 }];
 
 export function creerCombatChrono(a: string | DefLutteur, b: string | DefLutteur): EtatChrono {
-  return { combat: creerCombat(a, b, { monde: true }), reste: C.periodeS, pos: depart(), recharges: [{}, {}], echange: null, cinematique: 0, joue: null, sansAttaque: [0, 0] };
+  return { combat: creerCombat(a, b, { monde: true }), reste: C.periodeS, pos: depart(), recharges: [{}, {}], echange: null, cinematique: 0, joue: null, sansAttaque: [0, 0], reprise: 0 };
 }
 
 export const distanceLutteurs = (e: EtatChrono): number => Math.hypot(e.pos[0].x - e.pos[1].x, e.pos[0].z - e.pos[1].z);
@@ -79,6 +80,7 @@ const jouable = (e: EtatChrono, j: Joueur, c: Choix, avecFuite: boolean): boolea
 export function refusLancer(e: EtatChrono, j: Joueur, c: Choix): string | null {
   if (e.combat.termine) return 'Le combat est terminé.';
   if (phaseChrono(e) !== 'libre') return 'Une action est déjà en cours.';
+  if (e.reprise > 0) return 'Les lutteurs se replacent.';
   if (!estAction(c.action) || !C.lanceurs.includes(ACTIONS[c.action].famille)) return 'Cette action ne se lance pas.';
   if (distanceLutteurs(e) > C.portee) return 'Trop loin de l\'adversaire.';
   if (rechargeRestante(e, j, c) > 0) return 'Cette touche recharge encore.';
@@ -138,6 +140,7 @@ function apresChangement(e: EtatChrono, periodeAvant: number) {
     e.recharges = [{}, {}];
     e.echange = null;
     e.sansAttaque = [0, 0];
+    e.reprise = 0;
   }
   if (!e.combat.termine) e.combat.tour = 1; // plus de tours comptés : la période ne finit qu'au temps ou à l'écart
 }
@@ -178,6 +181,7 @@ function juger(e: EtatChrono, reponse: Choix | null, hasard: Hasard, options: Op
   const gagnant = [attaquant, def].find((j) => reussi(j)) ?? null;
   e.joue = gagnant === null ? null : { gagnant, choix: choisis[gagnant], duree: dureeAction(choisis[gagnant]) };
   e.cinematique = e.joue?.duree ?? 0;
+  e.reprise = C.repriseS;
   apresChangement(e, periode);
   if (!memePeriode || gagnant === null) return;
   // L'action « Sortie de zone » qui marque : retour au centre. Sinon celui qui encaisse recule selon les points marqués.
@@ -221,6 +225,7 @@ export function avancer(etat: EtatChrono, dt: number, vitesses: [Point, Point], 
       if (r > 0) e.recharges[j][k] = r; else delete e.recharges[j][k];
     }
   }
+  if (e.cinematique <= 0 && !e.echange) e.reprise = Math.max(0, e.reprise - dt);
   e.cinematique = Math.max(0, e.cinematique - dt);
   e.reste = Math.max(0, e.reste - dt);
   // Passivité au temps : trop longtemps sans jouer d'attaque, des points pour l'autre.

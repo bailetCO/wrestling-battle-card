@@ -35,7 +35,8 @@ describe('Combat au chrono : les chiffres choisis par Corentin', () => {
     assert.equal(C.pres, 1);
     assert.equal(C.sortieAPied.points, 1);
     assert.equal(C.cinematique.facteur, 0.72);
-    assert.equal(C.reculParPoint, 0.25);
+    assert.equal(C.repriseS, 1);
+    assert.equal(C.reculParPoint, 0.4);
     assert.deepEqual(C.passivite, { secondes: 15, points: 1 });
     assert.deepEqual(C.lanceurs, ['attaque', 'defense', 'contre', 'feinte']);
     assert.deepEqual(C.vue, { facile: 'nom', normal: 'geste', fort: 'signal', expert: 'signal' });
@@ -107,6 +108,7 @@ describe('Combat au chrono : le temps', () => {
     for (let i = 0; i < 15; i++) {
       e.recharges = [{}, {}];
       e.cinematique = 0;
+      e.reprise = 0;
       e.pos = face().pos;
       for (const l of e.combat.joueurs) { l.endurance = l.def.enduranceMax; l.score = 0; }
       e = repondre(lancer(e, 0, c('feinte')), 1, c('feinte'), H, SAUVE);
@@ -172,14 +174,16 @@ describe('Combat au chrono : la recharge des touches', () => {
     e = repondre(e, 1, c('defense'), H, SAUVE);
     assert.equal(rechargeRestante(e, 0, c('attaque_base')), 2);
     assert.equal(rechargeRestante(e, 1, c('defense')), 1.5);
-    e = passer(e, 2); // les 2 s de recharge de l'Attaque (l'action à l'écran, plus courte, est finie aussi)
+    e = passer(passer(e, 2), 1.1); // les 2 s de recharge de l'Attaque ; l'action à l'écran puis la reprise sont finies aussi
     assert.equal(rechargeRestante(e, 0, c('attaque_base')), 0);
+    e.pos = face().pos; // l'échange les a écartés : on les remet à portée
     assert.equal(refusLancer(e, 0, c('attaque_base')), null);
     e = lancer(e, 0, c('attaque_base'));
     e = repondre(e, 1, c('esquive'), H, SAUVE);
     e = passer(e, 1);
-    assert.match(refusLancer({ ...e, cinematique: 0 }, 0, c('attaque_base')) ?? '', /recharge/);
-    assert.equal(refusLancer({ ...e, cinematique: 0 }, 0, c('simple_jambe')), null);
+    e.pos = face().pos;
+    assert.match(refusLancer({ ...e, cinematique: 0, reprise: 0 }, 0, c('attaque_base')) ?? '', /recharge/);
+    assert.equal(refusLancer({ ...e, cinematique: 0, reprise: 0 }, 0, c('simple_jambe')), null);
   });
 
   it('on ne répond pas avec une touche qui recharge', () => {
@@ -270,7 +274,7 @@ describe('Combat au chrono : la sortie de zone', () => {
     const centre = repondre(lancer(face(1.2), 0, c('attaque_base')), 1, c('feinte'), H, SAUVE);
     assert.equal(bord.combat.joueurs[0].score, centre.combat.joueurs[0].score + C.sortieAPied.points);
     assert.deepEqual(bord.pos, neuf().pos);
-    assert.ok(Math.abs(centre.pos[1].x - (0.6 + 2 * C.reculParPoint)) < 1e-9, 'au centre, il recule seulement (2 points : 0,5 m)');
+    assert.ok(Math.abs(centre.pos[1].x - (0.6 + 2 * C.reculParPoint)) < 1e-9, 'au centre, il recule seulement (2 points : 0,8 m)');
   });
 
   it('l\'action « Sortie de zone » reste : son point, puis retour au centre, sans point en plus', () => {
@@ -327,8 +331,27 @@ describe('Combat au chrono : l\'action qui se joue à l\'écran', () => {
   });
 });
 
+describe('Combat au chrono : la reprise après un échange', () => {
+  it('après l\'action à l\'écran, personne ne peut lancer pendant 1 s : on se replace, puis on relance', () => {
+    let e = repondre(lancer(face(), 0, c('attaque_base')), 1, c('feinte'), H, SAUVE);
+    e = passer(e, e.cinematique);
+    assert.equal(phaseChrono(e), 'libre');
+    assert.match(refusLancer(e, 1, c('simple_jambe')) ?? '', /replacent/);
+    const bouge = passer(e, 0.5, [{ x: -1, z: 0 }, { x: 0, z: 0 }]);
+    assert.ok(bouge.pos[0].x < e.pos[0].x, 'on peut se déplacer pendant la reprise');
+    e = passer(e, C.repriseS + 0.01);
+    assert.equal(refusLancer({ ...e, pos: face().pos }, 1, c('simple_jambe')), null);
+  });
+
+  it('la reprise ne commence qu\'après l\'action à l\'écran', () => {
+    let e = repondre(lancer(face(), 0, c('attaque_base')), 1, c('feinte'), H, SAUVE);
+    e = passer(e, 1);
+    assert.equal(e.reprise, C.repriseS);
+  });
+});
+
 describe('Combat au chrono : poussé, selon les points', () => {
-  it('0,25 m de recul par point marqué : une attaque à 4 points fait reculer de 1 m', () => {
+  it('0,4 m de recul par point marqué : une attaque à 4 points fait reculer de 1,6 m', () => {
     const e = repondre(lancer(face(1.2), 0, c('double_jambe')), 1, c('feinte'), H, SAUVE);
     const points = e.combat.joueurs[0].score;
     assert.ok(points >= 4);
@@ -373,6 +396,7 @@ describe('Combat au chrono : la passivité', () => {
     for (let i = 0; i < REGLES.pression.tours; i++) {
       e.recharges = [{}, {}];
       e.cinematique = 0;
+      e.reprise = 0;
       e.pos = face().pos;
       e = repondre(lancer(e, 0, c('defense')), 1, c('defense'), H, SAUVE);
     }

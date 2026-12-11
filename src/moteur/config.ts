@@ -2452,11 +2452,14 @@ export const REGLES = {
     // (`facteur` : 2,5 s → 1,8 s, Corentin, 11/12/2026). `base` : par famille de l'action qui réussit ; une attaque
     // d'au moins `grosseDes` points est une « grosse attaque ». Approximation en attendant le tableau scène par scène.
     cinematique: { facteur: 0.72, base: { grosseAttaque: 3, attaque: 2.5, defense: 2, contre: 2.5, feinte: 2 }, grosseDes: 4 },
+    // La reprise : après un échange (et son action à l'écran), secondes pendant lesquelles personne ne peut lancer ;
+    // on se replace. C'est le réglage du rythme (voir `npm run tapis`).
+    repriseS: 1 as number,
     // Les familles qu'on peut LANCER : toutes (Corentin, 11/12/2026). L'autre répond avec ce qu'il veut.
     lanceurs: ['attaque', 'defense', 'contre', 'feinte'] as readonly string[],
     tapis: { rayon: 4.5, ecartDepart: 2 }, // cercle de 9 m ; les lutteurs repartent du centre, à 2 m l'un de l'autre
     vitesse: 2.5, // mètres par seconde, au plus
-    reculParPoint: 0.25, // mètres par point marqué : celui qui encaisse recule d'autant (il peut sortir du cercle)
+    reculParPoint: 0.4, // (0,25 → 0,4 : Corentin, 11/12/2026) mètres par point marqué : celui qui encaisse recule d'autant (il peut sortir du cercle)
     // Passivité au temps (en plus de celle des cartes, 3 échanges sans attaquer) : tant de secondes sans jouer
     // d'attaque donnent des points à l'autre.
     passivite: { secondes: 15, points: 1 },
@@ -2472,6 +2475,12 @@ export const REGLES = {
       // Une fois à portée, il attend entre `min` et `max` secondes avant de lancer, selon son niveau.
       attente: { facile: [2, 3], normal: [1, 2], fort: [0.5, 1], expert: [0, 0.2] } as Record<string, readonly [number, number]>,
       vitesse: { facile: 0.6, normal: 0.8, fort: 1, expert: 1 } as Record<string, number>, // part de la vitesse maximale
+      // Son temps de réaction quand une technique arrive, entre `min` et `max` secondes (Corentin, 11/12/2026). S'il
+      // dépasse la fenêtre (1 s de très près), il ne répond pas à temps : cela arrive au facile.
+      reponse: { facile: [0.8, 1.4], normal: [0.5, 1], fort: [0.3, 0.6], expert: [0.2, 0.4] } as Record<string, readonly [number, number]>,
+      // Passivité : à `marge` secondes de la pénalité, il va au contact et lance une attaque. `oubli` : chance de ne pas
+      // y penser, par niveau (tirée une fois à chaque fois que la pénalité approche). Réglé par `npm run tapis` (11/12/2026).
+      passivite: { marge: 4, oubli: { facile: 0.9, normal: 0, fort: 0, expert: 0 } as Record<string, number> },
       // Sa façon de bouger, selon son style de lutte. `presse` : il vient au contact et y reste ; `approche` : il se
       // place juste à portée ; `attend` : il tient le centre et laisse venir (il finit par y aller) ; `entreSort` : il
       // entre, puis ressort hors de portée après chaque échange.

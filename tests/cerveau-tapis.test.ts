@@ -3,8 +3,8 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGLES } from '../src/moteur/config';
-import { creerCombatChrono, distanceLutteurs, lancer, refusLancer, refusRepondre, type EtatChrono, type Point } from '../src/moteur/combat-chrono';
+import { ACTIONS, REGLES } from '../src/moteur/config';
+import { avancer, creerCombatChrono, distanceLutteurs, lancer, refusLancer, refusRepondre, type EtatChrono, type Point } from '../src/moteur/combat-chrono';
 import { deciderTapis, memoireTapis, pasOrdiContreOrdi, type CoteTapis, type MemoireTapis } from '../src/moteur/cerveau-tapis';
 import type { NiveauCerveau } from '../src/moteur/cerveau';
 import type { StyleLutte } from '../src/moteur/styles';
@@ -124,14 +124,34 @@ describe('Ordinateur sur le tapis : lancer', () => {
 });
 
 describe('Ordinateur sur le tapis : répondre', () => {
-  it('quand une technique arrive, il répond tout de suite par une action permise', () => {
-    const e = lancer(en(P(-0.6), P(0.6)), 0, c('attaque_base'));
-    for (const niveau of ['facile', 'normal', 'fort', 'expert'] as const) {
-      const d = decide(e, niveau);
-      assert.ok(d.repondre, niveau);
-      assert.equal(refusRepondre(e, 1, d.repondre!), null);
-      assert.equal(d.lancer, null);
+  // Secondes avant sa réponse à une technique lancée à `d` mètres (Infinity : pas de réponse dans la fenêtre).
+  const reaction = (niveau: NiveauCerveau, graine: number, d = 1.2): number => {
+    let e = lancer(en(P(-d / 2), P(d / 2)), 0, c('attaque_base')), m = memoireTapis();
+    const h = creerHasard(graine);
+    for (let t = DT; e.echange; t += DT) {
+      const dec = deciderTapis(e, 1, niveau, null, m, DT, h);
+      if (dec.repondre) { assert.equal(refusRepondre(e, 1, dec.repondre), null); assert.equal(dec.lancer, null); return t; }
+      m = dec.memoire;
+      e = avancer(e, DT, [P(0), P(0)], h);
     }
+    return Infinity;
+  };
+
+  it('son temps de réaction dépend de son niveau : facile 0,8 à 1,4 s, normal 0,5 à 1 s, fort 0,3 à 0,6 s, expert 0,2 à 0,4 s', () => {
+    for (const niveau of ['facile', 'normal', 'fort', 'expert'] as const) {
+      const [min, max] = O.reponse[niveau];
+      for (let g = 1; g <= 10; g++) {
+        const t = reaction(niveau, g);
+        assert.ok(t >= min - 1e-9 && t <= max + DT + 1e-9, `${niveau} : ${t.toFixed(1)} s`);
+      }
+    }
+  });
+
+  it('de très près (fenêtre de 1 s), le facile ne répond pas toujours à temps ; le fort répond toujours', () => {
+    const graines = Array.from({ length: 30 }, (_, i) => i + 1);
+    const rates = graines.filter((g) => reaction('facile', g, 0.8) === Infinity).length;
+    assert.ok(rates > 0 && rates < 30, `${rates} réponses manquées sur 30`);
+    assert.ok(graines.every((g) => reaction('fort', g, 0.8) < Infinity));
   });
 
   it('celui qui a lancé ne se répond pas à lui-même', () => {
@@ -176,6 +196,51 @@ describe('Ordinateur sur le tapis : souffler', () => {
 
   it('hors du rouge, personne ne souffle', () => {
     assert.equal(decide(en(P(-0.6), P(0.6)), 'fort').memoire.souffle, 0);
+  });
+});
+
+describe('Ordinateur sur le tapis : éviter la passivité', () => {
+  const menace = (d: number): EtatChrono => ({ ...en(P(-d / 2), P(d / 2)), sansAttaque: [0, C.passivite.secondes - O.passivite.marge + 0.1] });
+  const estAttaque = (x: { action: string } | null) => !!x && ACTIONS[x.action as keyof typeof ACTIONS]?.famille === 'attaque';
+
+  it('quand la pénalité approche, un style qui attend va au contact', () => {
+    const calme = decide(en(P(-3), P(0)), 'fort', 'contreur');
+    const presse = decide(menace(3), 'fort', 'contreur');
+    assert.equal(Math.hypot(calme.vitesse.x, calme.vitesse.z), 0);
+    assert.ok(presse.vitesse.x < 0, 'il y va');
+  });
+
+  it('à portée, il lance une attaque sans attendre, même si le cerveau préférait autre chose', () => {
+    for (let g = 1; g <= 15; g++) {
+      const d = deciderTapis(menace(1.2), 1, 'fort', 'contreur', memoireTapis(), DT, creerHasard(g));
+      assert.ok(estAttaque(d.lancer), `graine ${g} : ${d.lancer?.action}`);
+      assert.equal(refusLancer(menace(1.2), 1, d.lancer!), null);
+    }
+  });
+
+  it('il ne recule pas pour souffler quand la pénalité approche', () => {
+    const e = menace(1.2);
+    e.combat.joueurs[1].endurance = 20;
+    const d = deciderTapis(e, 1, 'normal', 'attaquant', { ...memoireTapis(), oubliPassivite: false }, DT, creerHasard(1));
+    assert.equal(d.memoire.souffle, 0);
+    assert.ok(estAttaque(d.lancer));
+  });
+
+  it('le facile l\'oublie presque toujours, le normal et le fort jamais', () => {
+    const oublis = (niveau: NiveauCerveau) => Array.from({ length: 40 }, (_, g) => deciderTapis(menace(3), 1, niveau, 'contreur', memoireTapis(), DT, creerHasard(g + 1)).memoire.oubliPassivite).filter(Boolean).length;
+    const facile = oublis('facile');
+    assert.ok(facile >= 30 && facile < 40, `${facile} oublis sur 40`);
+    assert.equal(oublis('normal'), 0);
+    assert.equal(oublis('fort'), 0);
+  });
+});
+
+describe('Ordinateur sur le tapis : la passivité des 3 échanges', () => {
+  it('après 2 échanges sans attaquer, il lance une attaque avant le 3e', () => {
+    const e = en(P(-0.6), P(0.6));
+    e.combat.joueurs[1].toursSansAttaque = REGLES.pression.tours - 1;
+    const d = deciderTapis(e, 1, 'fort', 'contreur', memoireTapis(), DT, creerHasard(3));
+    assert.ok(d.lancer && ACTIONS[d.lancer.action as keyof typeof ACTIONS].famille === 'attaque');
   });
 });
 

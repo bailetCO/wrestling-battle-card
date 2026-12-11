@@ -16,6 +16,7 @@
     "verifier-types": "tsc --noEmit",
     "niveaux": "tsx scripts/niveaux.ts",
     "styles": "tsx scripts/styles.ts",
+    "tapis": "tsx scripts/tapis.ts",
     "captures": "node scripts/captures.mjs",
     "verifier-cahier": "tsx scripts/verifier-cahier.ts",
     "fusion": "tsx scripts/fusion.ts",

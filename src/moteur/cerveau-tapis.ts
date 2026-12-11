@@ -5,8 +5,8 @@
 // il recule pour souffler (zone rouge, pas le niveau facile) et ce qu'il fait du bord du cercle (selon son niveau).
 // Tous les chiffres : REGLES.combatChrono.ordi.
 
-import { REGLES } from './config';
-import { choixCerveau, choixPossibles, type NiveauCerveau } from './cerveau';
+import { ACTIONS, REGLES } from './config';
+import { choixCerveau, choixPossibles, coutChoix, type NiveauCerveau } from './cerveau';
 import { zoneEndurance } from './combat';
 import {
   avancer, distanceLutteurs, lancer, phaseChrono, refusLancer, refusRepondre, repondre,
@@ -27,8 +27,10 @@ export interface MemoireTapis {
   repos: number; // secondes avant de pouvoir souffler de nouveau
   sansEchange: number; // secondes depuis le dernier échange (patience du style « attend »)
   ressort: number; // secondes hors de portée qui restent après un échange (style « entreSort »)
+  reaction: number | null; // secondes avant de répondre à la technique qui arrive (null : rien n'arrive)
+  oubliPassivite: boolean | null; // la pénalité de passivité approche : y pense-t-il ? (null : pas encore tiré)
 }
-export const memoireTapis = (): MemoireTapis => ({ attente: null, souffle: 0, repos: 0, sansEchange: 0, ressort: 0 });
+export const memoireTapis = (): MemoireTapis => ({ attente: null, souffle: 0, repos: 0, sansEchange: 0, ressort: 0, reaction: null, oubliPassivite: null });
 
 export interface DecisionTapis { vitesse: Point; lancer: Choix | null; repondre: Choix | null; memoire: MemoireTapis }
 
@@ -69,9 +71,17 @@ export function deciderTapis(
     m.sansEchange = 0;
     m.attente = null;
     m.ressort = O.ressort;
-    const rep = e.echange!.attaquant === j ? null : choisir(e, j, niveau, style, hasard, (c) => refusRepondre(e, j, c));
+    if (e.echange!.attaquant === j) return { vitesse: rien, lancer: null, repondre: null, memoire: m };
+    // Son temps de réaction, selon son niveau ; plus long que la fenêtre : il ne répond pas à temps.
+    if (m.reaction === null) {
+      const [min, max] = O.reponse[niveau];
+      m.reaction = min + (max - min) * hasard();
+    }
+    m.reaction -= dt;
+    const rep = m.reaction <= 0 ? choisir(e, j, niveau, style, hasard, (c) => refusRepondre(e, j, c)) : null;
     return { vitesse: rien, lancer: null, repondre: rep, memoire: m };
   }
+  m.reaction = null;
   if (phase === 'cinematique') return { vitesse: rien, lancer: null, repondre: null, memoire: m };
 
   m.sansEchange += dt;
@@ -82,13 +92,22 @@ export function deciderTapis(
   const moi = e.pos[j], lui = e.pos[autre(j)];
 
   // Souffler : dans le rouge, il recule hors de portée quelques secondes (pas le niveau facile).
-  if (m.souffle <= 0 && m.repos <= 0 && O.souffle.niveaux.includes(niveau) && zoneEndurance(l.endurance, l.def.enduranceMax, l.def) === 'rouge') {
+  if (!(e.sansAttaque[j] >= C.passivite.secondes - O.passivite.marge) && m.souffle <= 0 && m.repos <= 0 && O.souffle.niveaux.includes(niveau) && zoneEndurance(l.endurance, l.def.enduranceMax, l.def) === 'rouge') {
     m.souffle = O.souffle.duree;
     m.repos = O.souffle.duree + O.souffle.repos;
   }
+  // Passivité : quand la pénalité approche, il va au contact et lance une attaque (s'il y pense).
+  // (Les deux passivités : 15 s sans attaque, ou encore un échange sans attaquer et ce serait le 3e de suite.)
+  const menace = e.sansAttaque[j] >= C.passivite.secondes - O.passivite.marge || l.toursSansAttaque >= REGLES.pression.tours - 1;
+  if (!menace) m.oubliPassivite = null;
+  else if (m.oubliPassivite === null) m.oubliPassivite = hasard() < (O.passivite.oubli[niveau] ?? 0);
+  const presse = menace && m.oubliPassivite === false;
   let but: Point;
   let lance = true;
-  if (m.souffle > 0) {
+  if (presse) {
+    m.souffle = 0;
+    but = place(e, j, niveau, O.distance.presse);
+  } else if (m.souffle > 0) {
     m.souffle = Math.max(0, m.souffle - dt);
     but = place(e, j, 'normal', O.souffle.distance); // il s'écarte de son côté, sans chercher à pousser
     lance = false;
@@ -128,7 +147,13 @@ export function deciderTapis(
       m.attente = min + (max - min) * hasard();
     }
     m.attente -= dt;
-    if (m.attente <= 0) {
+    if (presse) {
+      // Une attaque, tout de suite : celle du cerveau si c'en est une, sinon la moins chère de ses attaques prêtes.
+      const attaque = (c: Choix): string | null => (c.action !== 'lutte' && c.action !== 'souffle' && ACTIONS[c.action].famille === 'attaque' ? refusLancer(e, j, c) : 'pas une attaque');
+      const pretes = choixPossibles(e.combat, j).filter((c) => attaque(c) === null).sort((a, b) => coutChoix(e.combat, j, a) - coutChoix(e.combat, j, b));
+      const voulu = choixCerveau(e.combat, j, hasard, niveau, style);
+      choix = attaque(voulu) === null ? voulu : pretes[0] ?? null;
+    } else if (m.attente <= 0) {
       choix = choisir(e, j, niveau, style, hasard, (c) => refusLancer(e, j, c));
       if (choix) m.attente = null; // sinon : ses touches rechargent, il réessaie à l'image suivante
     }
