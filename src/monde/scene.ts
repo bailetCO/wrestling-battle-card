@@ -38,6 +38,8 @@ import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle } from './meubles';
 import { dessinerBouche } from './metro3d';
+import { arbreDe, decorDe, zoneDecor } from '../moteur/decors-monde';
+import { NOMS_DECORS, chargerDecor, piecesDecor } from './decors3d';
 import { estStation, stationsMetro } from '../moteur/metro';
 import { dessinerPiste, estDeLaPiste } from './piste';
 
@@ -330,6 +332,39 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       modelesObjets.set(b.id, { o: g, porte: g.getObjectByName('Door') ?? undefined, h });
     }).catch(() => { if (ici === decor) secours(); });
   };
+  // Un décor 3D de l'archipel (src/monde/decors3d.ts) : posé tel quel, à ses mesures, tourné de `angle`. Avec `id` : c'est
+  // un élément du lieu (on peut l'ouvrir, sa porte s'appelle « Door »). `secours` : ses formes simples, si le fichier est illisible.
+  const D3 = R.decors3d, aDecor = (nom: string) => NOMS_DECORS.includes(nom);
+  const poserDecor3d = (nom: string, x: number, y: number, z: number, angle: number, echelle = 1, id: string | null = null, secours?: () => void) => {
+    const ici = decor;
+    chargerDecor(nom).then((g) => {
+      if (ici !== decor) return;
+      g.position.set(x, y, z); g.rotation.y = angle; g.scale.setScalar(echelle);
+      g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
+      ici.add(g);
+      if (id) modelesObjets.set(id, { o: g, porte: g.getObjectByName('Door') ?? undefined, h: new THREE.Box3().setFromObject(g).max.y - y });
+    }).catch(() => { if (ici === decor) secours?.(); });
+  };
+  // Les arbres qui ont un modèle : notés pendant le dessin du lieu, puis dessinés en série (une série par pièce du
+  // modèle et par zone), pour que le téléphone ne dessine que les zones à l'écran.
+  let arbres3d = new Map<string, { x: number; y: number; z: number; a: number; e: number }[]>();
+  const planterArbres3d = () => {
+    const ici = decor, liste = arbres3d;
+    arbres3d = new Map();
+    const pose = new THREE.Matrix4(), q = new THREE.Quaternion(), HAUT = new THREE.Vector3(0, 1, 0);
+    for (const [cle, plants] of liste) {
+      piecesDecor(cle.split('|')[0]).then((pieces) => {
+        if (ici !== decor) return;
+        for (const p of pieces) {
+          const serie = new THREE.InstancedMesh(p.geo, p.mat, plants.length);
+          plants.forEach((t, i) => { pose.compose(new THREE.Vector3(t.x, t.y, t.z), q.setFromAxisAngle(HAUT, t.a), new THREE.Vector3(t.e, t.e, t.e)); serie.setMatrixAt(i, pose.clone().multiply(p.place)); });
+          serie.instanceMatrix.needsUpdate = true; serie.computeBoundingSphere();
+          serie.castShadow = true; serie.receiveShadow = true;
+          ici.add(serie);
+        }
+      }).catch(() => {});
+    }
+  };
   const bonhomme = (x: number, z: number, couleur: number, holo = false, face = 0, id = '') => {
     const y = SOL + (holo ? 2 : 1.85) * E, sol = haut(x, z);
     leve = 0; // le personnage suit le sol à chaque image (boucle), pas la levée du dessin
@@ -393,7 +428,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     for (const o of decorDuLieu(lieu)) {
       if (o.type === 'lac' || o.essence === 'feuillu') continue; // dessinés avec la ville, en série
       leve = marche(o.x, o.z);
-      if (o.essence) arbreCaraibe(o);
+      const modeleArbre = arbreDe(o.essence, o.haut, NOMS_DECORS);
+      if (modeleArbre) { // un arbre qui a son modèle : noté, dessiné en série à la fin
+        const cle = `${modeleArbre.modele}|${zoneDecor(o.x, o.z)}`, tour = ((Math.round(o.x * 7 + o.z * 13) % 16) + 16) % 16; // toujours le même pour un même arbre
+        arbres3d.set(cle, [...(arbres3d.get(cle) ?? []), { x: o.x, y: SOL + leve, z: o.z, a: (tour / 16) * Math.PI * 2, e: modeleArbre.echelle * (0.92 + (tour % 5) * 0.04) }]);
+      } else if (o.type === 'balise' && aDecor(D3.balise)) poserDecor3d(D3.balise, o.x, SOL + leve, o.z, 0, o.haut / 1.61);
+      else if (o.essence) arbreCaraibe(o);
       else if (o.type === 'sommet') {
         poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 7), mat(0x6b7280)), o.x, SOL + o.haut / 2, o.z);
         poser(new THREE.Mesh(new THREE.ConeGeometry(4.5, 5, 7), mat(C.blanc)), o.x, SOL + 18.4, o.z, false);
@@ -409,6 +449,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }
     }
     leve = 0;
+    planterArbres3d();
     if (T && lieu.id === 'ile') { // la place du village, sur le plateau ; ses chemins suivent le relief
       leve = haut(PLACE.x, PLACE.z);
       aplat(disque(PLACE.rayon), C.pave, SOL + 0.03, PLACE.x, PLACE.z);
@@ -448,6 +489,21 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }
       if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis', Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
       if (lieu.ville && estStation(b.id)) { const s = stationsMetro(lieu.ville).find((x) => x.id === b.id); if (s) { dessinerBouche(b, s, { sol: SOL, bloc, poser, mat }); continue; } } // une entrée de métro
+      const nomLu = decorDe(b.id, NOMS_DECORS), nomDecor = nomLu && lieu.ville && !D3.enVille.includes(nomLu) ? null : nomLu; // en ville, les maisons de l'île gardent leur forme d'immeuble
+      if (nomDecor) { // un élément qui a son décor 3D (maison, boîte aux lettres, navette, avion…)
+        const sol = leve, face = Math.atan2(b.porte.x - b.x, b.porte.z - b.z);
+        const secours = () => { const avant = [leve, courant] as const; leve = sol; courant = b.id; bloc(b.l, b.h, b.p, couleur, b.x, SOL + b.h / 2, b.z); [leve, courant] = avant; };
+        if (b.id.endsWith('-navette')) { // la navette flotte au bout de sa planche, la proue vers le large
+          const versZ = Math.sign(Math.round(b.z - b.porte.z)) || 1;
+          bloc(1.4, 0.2, 3, C.bois, b.x, SOL - 0.05, b.z + versZ * 1.2, false);
+          poserDecor3d(nomDecor, b.x, 0.02, b.z + versZ * (2.7 + D3.navette), versZ > 0 ? 0 : Math.PI, D3.navette, b.id, secours); // la mer est à la hauteur 0
+        } else if (estDeLaPiste(b.id)) { // l'avion du Hall WBC : l'enrobé reste dessiné, l'avion est le modèle, le nez vers le bout de piste
+          const P = REGLES.hall.piste;
+          dessinerPiste(b, { sol: SOL, haut, ajouter: (o) => decor.add(o), mat }, true);
+          poserDecor3d(nomDecor, b.x, SOL + sol + 0.07, b.z, Math.atan2(P.a.x - P.de.x, P.a.z - P.de.z), D3.avion, b.id, secours);
+        } else poserDecor3d(nomDecor, b.x, SOL + sol, b.z, face, 1, b.id, secours);
+        continue;
+      }
       if (b.id.endsWith('-bateau') || b.id.endsWith('-navette')) { bateau(b); continue; }
       if (b.id === REGLES.corentin.bunker.rocher || b.id === REGLES.corentin.bunker.entree) { bunker(b, b.id === REGLES.corentin.bunker.entree); continue; }
       if (T && b.id.includes('-belvedere-')) { belvedere(b, T); continue; }
@@ -698,9 +754,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const a = (k / n) * Math.PI * 2, x = b.x + Math.sin(a) * (pf.r + 0.2), z = b.z - Math.cos(a) * (pf.r + 0.2);
       if (arrivees.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < R.relief.sentier.largeur / 2 + 0.35)) continue; // l'arrivée d'un sentier reste ouverte
       if (k === 0) { // au nord : le mât et son fanion
-        bloc(0.1, 3.2, 0.1, C.tronc, x, SOL + 1.6, z);
-        bloc(0.9, 0.5, 0.04, C.rougeCoin, x + 0.5, SOL + 2.9, z, false);
-      } else bloc(0.34, 0.55, 0.34, 0x9a9488, x, SOL + 0.275, z).rotation.y = -a;
+        if (aDecor(D3.belvedere.mat)) poserDecor3d(D3.belvedere.mat, x, SOL + leve, z, 0);
+        else { bloc(0.1, 3.2, 0.1, C.tronc, x, SOL + 1.6, z); bloc(0.9, 0.5, 0.04, C.rougeCoin, x + 0.5, SOL + 2.9, z, false); }
+      } else if (k === 1 && aDecor(D3.belvedere.table)) poserDecor3d(D3.belvedere.table, x, SOL + leve, z, Math.PI - a); // la table d'orientation, à côté du mât
+      else if (aDecor(D3.belvedere.borne)) poserDecor3d(D3.belvedere.borne, x, SOL + leve, z, Math.PI - a);
+      else bloc(0.34, 0.55, 0.34, 0x9a9488, x, SOL + 0.275, z).rotation.y = -a;
     }
   }
 
@@ -801,8 +859,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function arche(b: Batiment) {
     const versX = Math.sign(Math.round(b.x - b.porte.x)), versZ = Math.sign(Math.round(b.z - b.porte.z)); // vers le large
     const large = Math.max(b.l, b.p);
-    for (const k of [-1, 1]) bloc(0.4, PASSAGE, 0.4, C.tronc, b.x + (versX ? 0 : k * large / 2), SOL + PASSAGE / 2, b.z + (versZ ? 0 : k * large / 2));
-    bloc(versX ? 0.5 : large + 0.6, 0.4, versZ ? 0.5 : large + 0.6, C.or, b.x, SOL + PASSAGE + 0.1, b.z, false);
+    if (aDecor(D3.pont)) poserDecor3d(D3.pont, b.x, SOL + leve, b.z, Math.atan2(versX, versZ)); // le portique, tourné vers le large
+    else {
+      for (const k of [-1, 1]) bloc(0.4, PASSAGE, 0.4, C.tronc, b.x + (versX ? 0 : k * large / 2), SOL + PASSAGE / 2, b.z + (versZ ? 0 : k * large / 2));
+      bloc(versX ? 0.5 : large + 0.6, 0.4, versZ ? 0.5 : large + 0.6, C.or, b.x, SOL + PASSAGE + 0.1, b.z, false);
+    }
     bloc(versX ? 12 : large - 0.6, 0.2, versZ ? 12 : large - 0.6, C.bois, b.x + versX * 6, SOL - 0.1, b.z + versZ * 6, false);
     if (etiquettePont(b, LIEUX)) panneauPont(b.x - versX * 1.3 + (versX ? 0 : large / 2 + 1), b.z - versZ * 1.3 + (versZ ? 0 : large / 2 + 1), versX, versZ);
   }

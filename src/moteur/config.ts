@@ -2321,6 +2321,30 @@ export const REGLES = {
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
       sansModele: ['micka'],
     },
+    // Les décors 3D de l'archipel (Corentin, 11/12/2026 ; règles : src/moteur/decors-monde.ts ; fichiers :
+    // src/monde/modeles/decors/). Un décor qui a son modèle le montre à la place des formes simples ; les modèles sont
+    // aux mesures du jeu (pas de mise à l'échelle), leur façade vers la porte. `objets` : l'élément → son modèle.
+    // `fins` : tout élément dont l'identifiant finit ainsi. `arbres` : l'essence → son modèle, et la hauteur d'arbre
+    // pour laquelle le modèle est dessiné tel quel (un arbre plus grand est agrandi d'autant). `avion` : l'avion du Hall WBC
+    // est réduit d'autant (ses ailes tiennent sur la piste). `pont` : le portique à
+    // l'entrée d'un pont. `belvedere` : le mât, la table d'orientation et la borne d'un sommet. `navette` : à quelle
+    // distance du quai flotte la navette. `zone` : les arbres sont dessinés par zones de tant de mètres.
+    // `poidsMax` : octets par fichier. `enAttente` : modèles reçus, pas encore posés dans le jeu.
+    decors3d: {
+      objets: {
+        club: 'maison-club', lutteur: 'maison-lutteur', boutique: 'boutique', vestiaire: 'vestiaire', forge: 'forge', kiosque: 'kiosque', ecole: 'ecole',
+        corentin: 'maison-corentin', port: 'port', quetes: 'tableau-quetes', lettres: 'boite-lettres', 'bunker-rocher': 'bunker-ferme', bunker: 'bunker-ouvert',
+        'piste-avion': 'avion',
+      } as Record<string, string>,
+      fins: { '-lettres': 'boite-lettres', '-navette': 'navette' } as Record<string, string>,
+      arbres: { cocotier: { modele: 'cocotier', haut: 4.6 }, palmier: { modele: 'palmier', haut: 3.4 }, cactus: { modele: 'cactus', haut: 2.6 }, tamarin: { modele: 'tamarinier', haut: 4.5 } } as Record<string, { modele: string; haut: number }>,
+      balise: 'balise-sentier', pont: 'portique-pont',
+      belvedere: { mat: 'belvedere-mat', table: 'belvedere-table', borne: 'belvedere-borne' },
+      navette: 2.2, avion: 0.65, zone: 40, poidsMax: 200_000,
+      /** Les seuls décors de l'île repris dans une ville (New York) : là-bas, les maisons restent des immeubles. */
+      enVille: ['boite-lettres', 'tableau-quetes'] as readonly string[],
+      enAttente: ['piste-elements', 'rocher'],
+    },
     // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).
     // Près d'un personnage qui a un modèle 3D, un bouton lance l'action du joueur (aujourd'hui une seule : la double
     // jambe). L'animation est une suite de poses clés, jouées en pantin : aucune pièce ne plie, chaque pièce tourne
