@@ -6,11 +6,12 @@
 import { idObjetToto, idToto } from '../moteur/toto';
 import { arrondir, circuitTerrain, plateforme } from '../moteur/relief';
 import { TERRAINS } from './terrains';
-import { nomObjetCollection, objetsCaches, toutesLesCachettes, tousLesEtals } from '../moteur';
+import { HABITANTS_TOUR, nomObjetCollection, objetsCaches, toutesLesCachettes, tousLesEtals, trouverLutteur } from '../moteur';
 import type { Batiment, Lieu } from '../moteur/monde';
 import { REGLES } from '../moteur/config';
 import { gardiensDuPont } from '../moteur/ponts';
 import { BATIMENTS, CHEMINS, DEPART, maison, perso } from './ile-principale';
+import { construireChambreTour, construireGares, construireHallTour, construireNewYork } from './new-york';
 
 const sortie = (p: number): Batiment => maison('sortie', 'Sortie', null, 0, p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true });
 // L'Île Montagne : un chemin en anneau fait le tour du volcan, à mi-chemin de la côte, et un bout de chemin y mène
@@ -335,7 +336,7 @@ export const LIEUX: Record<string, Lieu> = {
     perso('corentin-createur', 'Corentin, le créateur', 2.6, -3.8, 'ouest', 'Bienvenue chez moi, Coach !', [{ nom: 'Une anecdote', action: 'anecdote' }]),
     perso('papa-maison', 'Papa de Coco', -2.4, -6.2, 'sud', 'Attends, je filme !'),
     // La caméra de Corentin (10/12/2026) : le réglage de la vue du monde (src/moteur/camera-suivi.ts).
-    maison('corentin-camera', 'Caméra de Corentin', null, -6.6, 4.6, 0.9, 0.9, 2.3, 'est', { choix: [{ nom: 'Régler la caméra', action: 'vue', arg: 'camera' }, { nom: 'Changer la forme du monde', action: 'vue', arg: 'forme' }] }),
+    maison('corentin-camera', 'Caméra de Corentin', null, -6.6, 4.6, 0.9, 0.9, 2.3, 'est', { choix: [{ nom: 'Régler la caméra', action: 'vue', arg: 'camera' }, { nom: 'Régler le monde', action: 'vue', arg: 'monde' }] }),
   ]),
   bunker: { ...salle('bunker', 'Bunker', 10, 10, [
     perso('bunker-coco', 'Coco', 2.4, -2, 'ouest', 'C’est en cours de construction !'),
@@ -390,6 +391,12 @@ export const VUES_SOMMETS: Record<string, Record<string, string>> = {
   lutteurs: { 'Le Volcan': 'Le Volcan de l’Île des Lutteurs. À l’est, la plaine des cinq lutteurs de la semaine ; au sud, la vapeur de la source chaude.' },
   evenement: { 'Le Rocher': 'Le Rocher de l’îlet. Toute la fête est à tes pieds : le tapis du tournoi, les stands et le bateau du retour.' },
 };
+// La carte « USA » du hall : New York (src/monde/new-york.ts), avec les lieux utiles repris de l'archipel. Ajoutée en
+// dernier : un élément repris garde son identifiant, et l'archipel reste le premier trouvé.
+LIEUX.newyork = construireNewYork(LIEUX);
+LIEUX.tour = construireHallTour();
+LIEUX[REGLES.tour.chambre.lieu] = construireChambreTour();
+for (const g of construireGares()) LIEUX[g.id] = g; // les six gares du métro de New York
 for (const [id, t] of Object.entries(TERRAINS)) {
   let rang = 0;
   for (const b of t.reliefs) {
@@ -401,3 +408,7 @@ for (const [id, t] of Object.entries(TERRAINS)) {
       objet: true, dialogue: { qui: nom, texte: VUES_SOMMETS[id]?.[b.nom] ?? `${b.nom}. D’ici, on voit toute l’île.` } });
   }
 }
+
+// Les lutteurs de la Tour des Champions dans les maisons (Corentin, 10/12/2026 ; règles : src/moteur/tour.ts) : un par
+// maison, au nom de sa carte. Son texte et ses choix sont écrits par l'écran du monde ; cachés tant que la carte USA est fermée.
+for (const h of HABITANTS_TOUR) LIEUX[h.lieu]?.objets.push(perso(h.id, `${trouverLutteur(h.carte).nom}, lutteur de la tour`, h.x, h.z, 'sud', '…'));

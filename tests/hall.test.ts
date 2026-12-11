@@ -325,3 +325,24 @@ test('Compteur du hall : aucun appel à un serveur, un vrai bouton, et pas d’a
   assert.match(css, /\.hall-compteur \{[^}]*min-width: 44px; min-height: 44px;/);
   assert.match(css, /\.hall-compteur \{[^}]*env\(safe-area-inset-top\)[^}]*env\(safe-area-inset-right\)/);
 });
+
+test('USA Adventure : guichet fermé pour les joueurs, ouvert seulement dans l’aperçu d’essai', async () => {
+  const { ouvrirAventuresEssai, lieuPermis, arriveeAventure } = await import('../src/moteur');
+  const usa = aventure('usa')!;
+  assert.equal(usa.ouverte, false);
+  assert.equal(lieuPermis('newyork'), false, 'une sauvegarde de l’aperçu ouverte dans le vrai jeu : retour au point sûr');
+  ouvrirAventuresEssai(true);
+  try {
+    assert.equal(aventure('usa')!.ouverte, true);
+    assert.equal(lieuPermis('newyork'), true);
+    assert.equal(aventureOuverte().id, 'sbh', 'l’aventure mise en avant reste la première ouverte');
+  } finally { ouvrirAventuresEssai(false); }
+  assert.equal(aventure('usa')!.ouverte, false);
+  assert.equal(lieuPermis('ile'), true);
+  // On arrive à l'héliport de New York, sur un lieu qui existe ; sa carte d'embarquement a son vol à elle.
+  const ou = arriveeAventure('usa')!;
+  assert.equal(ou.lieu, 'newyork');
+  assert.deepEqual({ x: ou.x, z: ou.z }, LIEUX.newyork.depart);
+  assert.deepEqual(arriveeAventure('sbh'), { lieu: 'ile', ...REGLES.hall.piste.arrivee });
+  assert.notEqual(JSON.stringify(carteEmbarquement(usa, 'Coco')), JSON.stringify(carteEmbarquement(aventure('sbh')!, 'Coco')));
+});

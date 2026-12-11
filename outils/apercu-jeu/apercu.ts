@@ -12,11 +12,13 @@ import { equipeMonde } from '../../src/page/equipe-monde';
 import { donnerEquipeDepart } from '../../src/page/depart-beta';
 import { creerHasard } from '../../src/moteur/hasard';
 import { TUILES, deblocagesOuverts } from '../../src/page/menu';
-import { CARTES_NOEL, REGLES } from '../../src/moteur';
+import { CARTES_NOEL, REGLES, ouvrirAventuresEssai } from '../../src/moteur';
+
+// Aperçu d'essai : les guichets des aventures en construction (USA Adventure) y sont ouverts ; jamais dans le vrai jeu.
+ouvrirAventuresEssai(true);
 import { LIEUX } from '../../src/monde/lieux';
 import { choixDe, ouvreFenetre } from '../../src/moteur/monde';
 import { SCENES, appliquerScene, ouvrirScenes, sceneDe } from './scenes';
-
 const CLE = 'wbc-collection-v1';
 const lire = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const ecrire = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* navigation privée */ } };
@@ -120,7 +122,9 @@ window.addEventListener('hashchange', () => { if (location.hash === '#scenes') o
 }));
 
 // Les personnages se promènent : la place d'un élément en ce moment (la liste ci-dessus garde celle du départ).
-(window as unknown as { __porte?: unknown }).__porte = (id: string) => { for (const l of Object.values(LIEUX)) { const b = l.objets.find((o) => o.id === id); if (b) return { x: b.porte.x, z: b.porte.z }; } return null; };
+(window as unknown as { __porte?: unknown }).__porte = (id: string) => { // d'abord dans le lieu où est le joueur : New York reprend les identifiants de l'archipel
+  const ici = (window as unknown as { __monde?: { etat: () => { lieu: string } } }).__monde?.etat().lieu;
+  for (const l of [...(ici && LIEUX[ici] ? [LIEUX[ici]] : []), ...Object.values(LIEUX)]) { const b = l.objets.find((o) => o.id === id); if (b) return { x: b.porte.x, z: b.porte.z }; } return null; };
 // La place d'un élément en ce moment (où il est, pas l'endroit d'où on lui parle).
 (window as unknown as { __place?: unknown }).__place = (id: string) => { for (const l of Object.values(LIEUX)) { const b = l.objets.find((o) => o.id === id); if (b) return { x: b.x, z: b.z }; } return null; };
 

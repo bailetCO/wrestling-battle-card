@@ -17,7 +17,8 @@ import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, p
 import { POSES_RELEVE } from './poses-releve';
 import { instantSemblant } from '../moteur/suite-action';
 import { poseSemblant } from './poses-semblant';
-import { LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, cameraDegagee, lacetSuivant, leveeSuivante, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
+import { animerStyle, oterStyle, poserStyle, silhouetter } from './style';
+import { styleDessine, LACET_NORD, cameraDuLieu, chuteGlobe, doigtCamera, gesteSurCarte, cameraDegagee, lacetSuivant, leveeSuivante, placeCameraSuivi, rayonEnHauteur, rayonGlobe, reglagesMondeDefaut, retourFini, tangageSuivant, tournerCamera, type ReglagesMonde } from '../moteur/camera-suivi';
 import { REGLES } from '../moteur/config';
 import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, souffle, zonePnj, type EtatPnj, type EtatTour, type ZonePnj } from '../moteur/pnj';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -33,14 +34,24 @@ import { arriverZone, avancerZone, jaugeZone, zoneMontree, zoneVide } from '../m
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
+import { hauteurVue, solidesVille, vueDegagee } from '../moteur/ville';
+import { peutRouler } from '../moteur/trottinette';
+import { origineApres, sortieVers } from '../moteur/position';
+import { dessinerVille } from './ville3d';
 import { dessinerSalle } from './meubles';
+import { dessinerBouche } from './metro3d';
+import { arbreDe, balisesDePiste, decorDe, pieceDuSol, rocherDe, zoneDecor } from '../moteur/decors-monde';
+import { NOMS_DECORS, chargerDecor, chargerPiece, piecesDecor } from './decors3d';
+import { estStation, stationsMetro } from '../moteur/metro';
 import { dessinerPiste, estDeLaPiste } from './piste';
+import { dessinerSol } from './sol3d';
+import { aDesDetails, detailsDuSol, zoneSol } from '../moteur/sol-monde';
 
-export interface EtatMonde { lieu: string; x: number; z: number; angle?: number }
+export interface EtatMonde { lieu: string; x: number; z: number; angle?: number; depuis?: string }
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; regler: (r: ReglagesMonde) => void;
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; regler: (r: ReglagesMonde) => void;
   /** L'action de lutte du joueur (règles : src/moteur/action-monde.ts), puis le relevé des deux (src/moteur/releve.ts). `jouerAction` : la joue sur ce
    * personnage, commandes figées jusqu'à ce que le joueur soit relevé ; rend vrai quand le personnage est relevé lui aussi (faux : impossible). Avec `instant`
    * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `parle` : appelée une fois, quand le personnage commence à se relever (sa phrase). `dire` : la phrase du personnage, au-dessus de lui.
@@ -219,6 +230,13 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let presents: Batiment[] = [];
   let durs: Batiment[] = []; // ce qui arrête le joueur : les éléments présents et, dans une salle, les meubles (deco.ts)
   const visibles = (): Batiment[] => lieu.objets.filter((b) => !caches.has(b.id));
+  // Les murs du lieu : les meubles d'une salle (deco.ts), les pâtés de maisons d'une ville (ville.ts, calculés une fois).
+  const mursVille = new Map<string, Batiment[]>();
+  const mursDe = (l: Lieu): Batiment[] => {
+    if (!l.ville) return solidesDe(l);
+    if (!mursVille.has(l.id)) mursVille.set(l.id, solidesVille(l.ville));
+    return [...solidesDe(l), ...mursVille.get(l.id)!];
+  };
   scene.add(decor);
   // ---------- Le monde en boule (règles : src/moteur/camera-suivi.ts) ----------
   // Seul le dessin est courbé : chaque point descend d'autant plus qu'il est loin du joueur (`centre`), comme sur
@@ -318,6 +336,39 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       modelesObjets.set(b.id, { o: g, porte: g.getObjectByName('Door') ?? undefined, h });
     }).catch(() => { if (ici === decor) secours(); });
   };
+  // Un décor 3D de l'archipel (src/monde/decors3d.ts) : posé tel quel, à ses mesures, tourné de `angle`. Avec `id` : c'est
+  // un élément du lieu (on peut l'ouvrir, sa porte s'appelle « Door »). `secours` : ses formes simples, si le fichier est illisible.
+  const D3 = R.decors3d, aDecor = (nom: string) => NOMS_DECORS.includes(nom);
+  const poserDecor3d = (nom: string, x: number, y: number, z: number, angle: number, echelle = 1, id: string | null = null, secours?: () => void, piece?: string) => {
+    const ici = decor;
+    (piece ? chargerPiece(nom, piece) : chargerDecor(nom)).then((g) => {
+      if (ici !== decor) return;
+      g.position.set(x, y, z); g.rotation.y = angle; g.scale.setScalar(echelle);
+      g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
+      ici.add(g);
+      if (id) modelesObjets.set(id, { o: g, porte: g.getObjectByName('Door') ?? undefined, h: new THREE.Box3().setFromObject(g).max.y - y });
+    }).catch(() => { if (ici === decor) secours?.(); });
+  };
+  // Les arbres qui ont un modèle : notés pendant le dessin du lieu, puis dessinés en série (une série par pièce du
+  // modèle et par zone), pour que le téléphone ne dessine que les zones à l'écran.
+  let arbres3d = new Map<string, { x: number; y: number; z: number; a: number; e: number }[]>();
+  const planterArbres3d = () => {
+    const ici = decor, liste = arbres3d;
+    arbres3d = new Map();
+    const pose = new THREE.Matrix4(), q = new THREE.Quaternion(), HAUT = new THREE.Vector3(0, 1, 0);
+    for (const [cle, plants] of liste) {
+      piecesDecor(cle.split('|')[0]).then((pieces) => {
+        if (ici !== decor) return;
+        for (const p of pieces) {
+          const serie = new THREE.InstancedMesh(p.geo, p.mat, plants.length);
+          plants.forEach((t, i) => { pose.compose(new THREE.Vector3(t.x, t.y, t.z), q.setFromAxisAngle(HAUT, t.a), new THREE.Vector3(t.e, t.e, t.e)); serie.setMatrixAt(i, pose.clone().multiply(p.place)); });
+          serie.instanceMatrix.needsUpdate = true; serie.computeBoundingSphere();
+          serie.castShadow = true; serie.receiveShadow = true;
+          ici.add(serie);
+        }
+      }).catch(() => {});
+    }
+  };
   const bonhomme = (x: number, z: number, couleur: number, holo = false, face = 0, id = '') => {
     const y = SOL + (holo ? 2 : 1.85) * E, sol = haut(x, z);
     leve = 0; // le personnage suit le sol à chaque image (boucle), pas la levée du dessin
@@ -364,22 +415,35 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     scene.fog = new THREE.Fog(C.ciel, 60, 140);
     const T = lieu.terrain;
     leve = 0;
-    aplat(disque(260), C.mer, 0);
-    aplat(new THREE.RingGeometry((T ? rayonTerrain(T) : R.rayonIle) + 14, 260, 48, 40), C.merProfonde, 0.01);
+    // La mer va au moins à 260 m ; autour d'une ville, plus grande qu'une île, elle va plus loin.
+    const large = Math.max(260, (T ? rayonTerrain(T) : 0) + 130);
+    aplat(disque(large), C.mer, 0);
+    aplat(new THREE.RingGeometry((T ? rayonTerrain(T) : R.rayonIle) + 14, large, 48, 40), C.merProfonde, 0.01);
     const roche = lieu.decor === 'montagne', plage = lieu.decor === 'sable';
-    if (T) solEnRelief(T, roche ? 0x7fa56c : plage ? 0xf0dca4 : C.herbe); // une île volcanique : un vert plus sourd
-    if (T) construireMer(T);
+    // Une ville (New York, src/monde/ville3d.ts) : son sol quadrillé, ses immeubles, ses parcs, ses bords fermés ; un quai, pas de plage.
+    if (T && lieu.ville) dessinerVille(lieu.ville, { sol: SOL, haut, ajouter: (o) => decor.add(o), decor: obstacles });
+    else if (T) solEnRelief(T, roche ? 0x7fa56c : plage ? 0xf0dca4 : C.herbe); // une île volcanique : un vert plus sourd
+    if (T && !lieu.ville) construireMer(T);
     else {
       poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle + 2, R.rayonIle + 4, 0.6, 64), mat(C.sable)), 0, 0.3, 0, false);
       poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe)), 0, 0.72, 0, false);
     }
     // Le décor planté (sommet, rochers, arbres) : la liste du moteur (decorDuLieu), qui sert aussi aux collisions.
     for (const o of decorDuLieu(lieu)) {
+      if (o.type === 'lac' || o.essence === 'feuillu' || o.type === 'buisson') continue; // dessinés en série (la ville ; les buissons avec le sol)
       leve = marche(o.x, o.z);
-      if (o.essence) arbreCaraibe(o);
+      const modeleArbre = arbreDe(o.essence, o.haut, NOMS_DECORS);
+      if (modeleArbre) { // un arbre qui a son modèle : noté, dessiné en série à la fin
+        const cle = `${modeleArbre.modele}|${zoneDecor(o.x, o.z)}`, tour = ((Math.round(o.x * 7 + o.z * 13) % 16) + 16) % 16; // toujours le même pour un même arbre
+        arbres3d.set(cle, [...(arbres3d.get(cle) ?? []), { x: o.x, y: SOL + leve, z: o.z, a: (tour / 16) * Math.PI * 2, e: modeleArbre.echelle * (0.92 + (tour % 5) * 0.04) }]);
+      } else if (o.type === 'balise' && aDecor(D3.balise)) poserDecor3d(D3.balise, o.x, SOL + leve, o.z, 0, o.haut / 1.61);
+      else if (o.essence) arbreCaraibe(o);
       else if (o.type === 'sommet') {
         poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 7), mat(0x6b7280)), o.x, SOL + o.haut / 2, o.z);
         poser(new THREE.Mesh(new THREE.ConeGeometry(4.5, 5, 7), mat(C.blanc)), o.x, SOL + 18.4, o.z, false);
+      } else if (o.type === 'rocher' && rocherDe(o.taille, NOMS_DECORS)) { // un rocher qui a son modèle : en série, comme les arbres
+        const r = rocherDe(o.taille, NOMS_DECORS)!, cle = `${r.modele}|${zoneDecor(o.x, o.z)}`, tour = ((Math.round(o.x * 5 + o.z * 11) % 16) + 16) % 16;
+        arbres3d.set(cle, [...(arbres3d.get(cle) ?? []), { x: o.x, y: o.mer ? -0.12 : SOL + leve - 0.05, z: o.z, a: (tour / 16) * Math.PI * 2, e: r.echelle }]);
       } else if (o.type === 'rocher') poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 6), mat(0x6b7280)), o.x, SOL + 1.2, o.z);
       else if (o.type === 'balise') { // le poteau au pied d'un sentier de sommet : une planche fléchée, une marque jaune
         bloc(0.14, o.haut, 0.14, C.tronc, o.x, SOL + o.haut / 2, o.z);
@@ -392,6 +456,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }
     }
     leve = 0;
+    planterArbres3d();
     if (T && lieu.id === 'ile') { // la place du village, sur le plateau ; ses chemins suivent le relief
       leve = haut(PLACE.x, PLACE.z);
       aplat(disque(PLACE.rayon), C.pave, SOL + 0.03, PLACE.x, PLACE.z);
@@ -406,7 +471,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       aplat(disque(7.5), C.pave, SOL);
       tapisLutte(0, 0, 5, SOL + 0.01);
     }
+    const fondu = REGLES.monde.relief.sol[lieu.id]?.fondu ?? 0;
+    if (fondu) { // la bande entre l'herbe et la terre, sous tous les chemins : un seul objet à dessiner
+      const bandes: THREE.BufferGeometry[] = [];
+      for (const c of lieu.chemins ?? []) for (let i = 1; i < c.length; i++) bandes.push(ruban(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1], 1.7 + 2 * fondu, 0x8fa06c, 0.03, true));
+      if (bandes.length) { const m = new THREE.Mesh(mergeGeometries(bandes), new THREE.MeshStandardMaterial({ color: 0x8fa06c, roughness: 0.9, side: THREE.DoubleSide })); m.receiveShadow = true; decor.add(m); }
+    }
     for (const c of lieu.chemins ?? []) for (let i = 1; i < c.length; i++) ruban(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1], 1.7); // chemins pavés qui suivent le relief
+    if (aDesDetails(lieu)) dessinerSol([...detailsDuSol(lieu), ...decorDuLieu(lieu).filter((o) => o.type === 'buisson').map((o, i) => ({ type: 'buisson' as const, variante: i % 3, x: o.x, z: o.z, angle: i * 1.3, echelle: o.taille }))],
+      { y: (x, z) => SOL + marche(x, z), ajouter: (o) => decor.add(o), mat, zone: (x, z) => zoneSol(lieu, x, z), encore: ((ici) => () => ici === decor)(decor),
+        piece: (type, v) => { const p = pieceDuSol(type, v, NOMS_DECORS); return p ? chargerPiece(p.modele, p.piece) : null; } }); // herbes, fleurs, coquillages, palmes, buissons
     // Les sentiers des sommets (règles : src/moteur/relief.ts) : un ruban de terre battue qui suit la pente, du pied
     // jusqu'au bord de la plate-forme (dallée par le point de vue).
     if (T) for (const s of sentiersDuTerrain(T)) {
@@ -430,11 +504,88 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         leve = bas; courant = b.id;
       }
       if (b.dialogue && !b.objet) { bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, b.id === 'jarvis', Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); continue; }
+      if (lieu.ville && estStation(b.id)) { const s = stationsMetro(lieu.ville).find((x) => x.id === b.id); if (s) { dessinerBouche(b, s, { sol: SOL, bloc, poser, mat }); continue; } } // une entrée de métro
+      const nomLu = decorDe(b.id, NOMS_DECORS), nomDecor = nomLu && lieu.ville && !D3.enVille.includes(nomLu) ? null : nomLu; // en ville, les maisons de l'île gardent leur forme d'immeuble
+      if (nomDecor) { // un élément qui a son décor 3D (maison, boîte aux lettres, navette, avion…)
+        const sol = leve, face = Math.atan2(b.porte.x - b.x, b.porte.z - b.z);
+        const secours = () => { const avant = [leve, courant] as const; leve = sol; courant = b.id; bloc(b.l, b.h, b.p, couleur, b.x, SOL + b.h / 2, b.z); [leve, courant] = avant; };
+        if (b.id.endsWith('-navette')) { // la navette flotte au bout de sa planche, la proue vers le large
+          const versZ = Math.sign(Math.round(b.z - b.porte.z)) || 1;
+          bloc(1.4, 0.2, 3, C.bois, b.x, SOL - 0.05, b.z + versZ * 1.2, false);
+          poserDecor3d(nomDecor, b.x, 0.02, b.z + versZ * (2.7 + D3.navette), versZ > 0 ? 0 : Math.PI, D3.navette, b.id, secours); // la mer est à la hauteur 0
+        } else if (estDeLaPiste(b.id)) { // l'avion du Hall WBC : l'enrobé reste dessiné, l'avion est le modèle, le nez vers le bout de piste
+          const P = REGLES.hall.piste;
+          dessinerPiste(b, { sol: SOL, haut, ajouter: (o) => decor.add(o), mat }, true);
+          poserDecor3d(nomDecor, b.x, SOL + sol + 0.07, b.z, Math.atan2(P.a.x - P.de.x, P.a.z - P.de.z), D3.avion, b.id, secours);
+        } else poserDecor3d(nomDecor, b.x, SOL + sol, b.z, face, 1, b.id, secours);
+        continue;
+      }
       if (b.id.endsWith('-bateau') || b.id.endsWith('-navette')) { bateau(b); continue; }
       if (b.id === REGLES.corentin.bunker.rocher || b.id === REGLES.corentin.bunker.entree) { bunker(b, b.id === REGLES.corentin.bunker.entree); continue; }
       if (T && b.id.includes('-belvedere-')) { belvedere(b, T); continue; }
+      if (estDeLaPiste(b.id) && aDecor(D3.piste.modele)) { // la cabane « Hall WBC », la manche à air, les balisages et les barrières : les pièces du modèle
+        const P = REGLES.hall.piste, long = Math.hypot(P.a.x - P.de.x, P.a.z - P.de.z), ux = (P.a.x - P.de.x) / long, uz = (P.a.z - P.de.z) / long, M = D3.piste.modele;
+        const sol = leve, secours = () => { const avant = leve; leve = sol; dessinerPiste(b, { sol: SOL, haut, ajouter: (o) => decor.add(o), mat }); leve = avant; };
+        poserDecor3d(M, b.x, SOL + sol, b.z, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), D3.piste.cabane, b.id, secours, 'Hut');
+        const cote = Math.sign(-(b.x - P.de.x) * uz + (b.z - P.de.z) * ux) || 1, d = long * D3.piste.manche, t = cote * (P.large / 2 + 1.4), mx = P.de.x + ux * d - uz * t, mz = P.de.z + uz * d + ux * t;
+        poserDecor3d(M, mx, SOL + haut(mx, mz), mz, Math.atan2(ux, uz) - Math.PI / 2, 1, null, undefined, 'Windsock');
+        for (const m of balisesDePiste(P.de, P.a, P.large)) poserDecor3d(M, m.x, SOL + haut(m.x, m.z), m.z, 0, 1, null, undefined, 'Marker');
+        for (let k = 0; k < D3.piste.barrieres; k++) { const dec = (k - (D3.piste.barrieres - 1) / 2) * 2.05, x = P.de.x - ux * 1.4 - uz * dec, z = P.de.z - uz * 1.4 + ux * dec; poserDecor3d(M, x, SOL + haut(x, z), z, Math.atan2(ux, uz) + Math.PI / 2, 1, null, undefined, 'Barrier'); }
+        continue;
+      }
       if (estDeLaPiste(b.id)) { dessinerPiste(b, { sol: SOL, haut, ajouter: (o) => decor.add(o), mat }); continue; } // la piste du Hall WBC (src/monde/piste.ts)
       if (b.vers) { arche(b); continue; }
+      if (b.id === REGLES.monde.newYork.heliport.helico.id) { // l'hélicoptère du Hall WBC, posé sur son héliport
+        const x = b.x, z = b.z, y = SOL, bleu = 0x1d3f7a, clair = 0xbfe3ff;
+        bloc(b.l + 2.2, 0.08, b.p + 2.2, 0x4a4f5a, x, y + 0.04, z, false); // la dalle
+        for (const k of [-1, 1]) bloc(0.3, 0.02, 1.9, C.blanc, x + k * 0.7, y + 0.09, z + 2.1, false); // le « H »
+        bloc(1.4, 0.02, 0.3, C.blanc, x, y + 0.09, z + 2.1, false);
+        for (const k of [-1, 1]) bloc(0.12, 0.12, 2.4, 0x2a2e38, x + k * 0.6, y + 0.14, z); // les patins
+        bloc(1.3, 1.1, 2.1, bleu, x, y + 0.9, z); // la cabine
+        bloc(1.1, 0.6, 0.7, clair, x, y + 1.05, z + 1.15, false); // la bulle vitrée
+        bloc(0.3, 0.3, 2.2, bleu, x, y + 1.1, z - 2); // la poutre de queue
+        bloc(0.1, 0.8, 0.5, 0xf2a93b, x, y + 1.45, z - 2.9, false); // la dérive
+        bloc(0.2, 0.35, 0.2, 0x2a2e38, x, y + 1.6, z); // le mât
+        bloc(4.4, 0.05, 0.28, 0x2a2e38, x, y + 1.8, z, false); // le rotor
+        bloc(0.28, 0.05, 4.4, 0x2a2e38, x, y + 1.8, z, false);
+        continue;
+      }
+      if (b.id === REGLES.tour.batiment) { // la Tour des Champions universitaires : trois volumes en retrait, couronne dorée
+        const x = b.x, z = b.z, pierre = 0xd9d2c3, verre = 0x27406e, or = 0xf2a93b;
+        const h1 = b.h * 0.5, h2 = b.h * 0.3, h3 = b.h * 0.2;
+        bloc(b.l, h1, b.p, pierre, x, SOL + h1 / 2, z);
+        bloc(b.l * 0.72, h2, b.p * 0.72, pierre, x, SOL + h1 + h2 / 2, z);
+        bloc(b.l * 0.46, h3, b.p * 0.46, pierre, x, SOL + h1 + h2 + h3 / 2, z);
+        for (let k = 0; k < 5; k++) { // les bandes vitrées de la façade, sur les quatre côtés
+          const dx = (k - 2) * b.l * 0.18, dz = (k - 2) * b.p * 0.18;
+          bloc(b.l * 0.09, h1 * 0.86, 0.1, verre, x + dx, SOL + h1 * 0.52, z + b.p / 2 + 0.03, false);
+          bloc(b.l * 0.09, h1 * 0.86, 0.1, verre, x + dx, SOL + h1 * 0.52, z - b.p / 2 - 0.03, false);
+          bloc(0.1, h1 * 0.86, b.p * 0.09, verre, x + b.l / 2 + 0.03, SOL + h1 * 0.52, z + dz, false);
+          bloc(0.1, h1 * 0.86, b.p * 0.09, verre, x - b.l / 2 - 0.03, SOL + h1 * 0.52, z + dz, false);
+        }
+        bloc(b.l + 0.5, 0.5, b.p + 0.5, or, x, SOL + h1 + 0.25, z, false); // les corniches dorées
+        bloc(b.l * 0.72 + 0.4, 0.4, b.p * 0.72 + 0.4, or, x, SOL + h1 + h2 + 0.2, z, false);
+        bloc(b.l * 0.46 + 0.4, 0.5, b.p * 0.46 + 0.4, or, x, SOL + b.h + 0.25, z, false);
+        bloc(0.35, 5, 0.35, or, x, SOL + b.h + 3, z, false); // la flèche
+        bloc(b.l * 0.5, 3.2, 0.5, 0x8c1d2b, x, SOL + 1.6, z + b.p / 2 + 0.2); // le porche rouge de l'entrée, côté rue
+        bloc(b.l * 0.56, 0.5, 1.6, or, x, SOL + 3.4, z + b.p / 2 + 0.6, false); // sa marquise dorée
+        continue;
+      }
+      if (b.id.startsWith('ny-panneau-')) { // un panneau « route barrée » : un poteau, une planche rayée orange et blanc
+        const enX = b.l >= b.p, large = Math.max(b.l, b.p), fin = 0.08;
+        bloc(0.12, b.h, 0.12, 0x5b6470, b.x, SOL + b.h / 2, b.z);
+        for (let k = 0; k < 4; k++) {
+          const d = (k - 1.5) * large / 4;
+          bloc(enX ? large / 4 : fin, 0.55, enX ? fin : large / 4, k % 2 ? C.blanc : 0xf2793b, b.x + (enX ? d : 0), SOL + b.h - 0.3, b.z + (enX ? 0 : d), false);
+        }
+        continue;
+      }
+      if (b.id === REGLES.monde.newYork.heliport.borne.id) { // la borne du Hall WBC : un guichet bleu à bandeau doré
+        bloc(b.l, b.h, b.p, 0x1d3f7a, b.x, SOL + b.h / 2, b.z);
+        bloc(b.l + 0.2, 0.35, b.p + 0.2, 0xf2a93b, b.x, SOL + b.h + 0.17, b.z);
+        bloc(b.l * 0.7, b.h * 0.4, 0.06, 0xbfe3ff, b.x, SOL + b.h * 0.6, b.z - b.p / 2 - 0.03, false);
+        continue;
+      }
       if (b.id.startsWith('evenement-stand-')) { // un stand de foire : comptoir, quatre poteaux, auvent rayé à ses couleurs
         bloc(b.l, 1, b.p * 0.6, C.bois, b.x, SOL + 0.5, b.z);
         for (const kx of [-1, 1]) for (const kz of [-1, 1]) bloc(0.18, b.h + 0.4, 0.18, C.tronc, b.x + kx * (b.l / 2 - 0.1), SOL + (b.h + 0.4) / 2, b.z + kz * (b.p / 2 - 0.1));
@@ -596,21 +747,23 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
 
   // Un chemin pavé qui suit le relief, d'un point à un autre.
-  function ruban(x1: number, z1: number, x2: number, z2: number, large: number) {
+  function ruban(x1: number, z1: number, x2: number, z2: number, large: number, couleur: number = C.pave, leveRuban = 0.045, sansPoser = false): THREE.BufferGeometry {
     const long = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.ceil(long / 0.7));
     const nx = (-(z2 - z1) / (long || 1)) * large / 2, nz = ((x2 - x1) / (long || 1)) * large / 2, pos: number[] = [], idx: number[] = [];
     for (let i = 0; i <= n; i++) {
       const x = x1 + ((x2 - x1) * i) / n, z = z1 + ((z2 - z1) * i) / n;
-      pos.push(x - nx, SOL + 0.045 + haut(x - nx, z - nz), z - nz, x + nx, SOL + 0.045 + haut(x + nx, z + nz), z + nz);
+      pos.push(x - nx, SOL + leveRuban + haut(x - nx, z - nz), z - nz, x + nx, SOL + leveRuban + haut(x + nx, z + nz), z + nz);
       if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setIndex(idx);
     g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: C.pave, roughness: 0.8, side: THREE.DoubleSide }));
+    if (sansPoser) return g;
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.8, side: THREE.DoubleSide }));
     m.receiveShadow = true;
     decor.add(m);
+    return g;
   }
 
   // Le point de vue d'un sommet (provisoire, en formes simples) : la plate-forme dallée, une rose des vents dorée au
@@ -629,9 +782,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const a = (k / n) * Math.PI * 2, x = b.x + Math.sin(a) * (pf.r + 0.2), z = b.z - Math.cos(a) * (pf.r + 0.2);
       if (arrivees.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < R.relief.sentier.largeur / 2 + 0.35)) continue; // l'arrivée d'un sentier reste ouverte
       if (k === 0) { // au nord : le mât et son fanion
-        bloc(0.1, 3.2, 0.1, C.tronc, x, SOL + 1.6, z);
-        bloc(0.9, 0.5, 0.04, C.rougeCoin, x + 0.5, SOL + 2.9, z, false);
-      } else bloc(0.34, 0.55, 0.34, 0x9a9488, x, SOL + 0.275, z).rotation.y = -a;
+        if (aDecor(D3.belvedere.mat)) poserDecor3d(D3.belvedere.mat, x, SOL + leve, z, 0);
+        else { bloc(0.1, 3.2, 0.1, C.tronc, x, SOL + 1.6, z); bloc(0.9, 0.5, 0.04, C.rougeCoin, x + 0.5, SOL + 2.9, z, false); }
+      } else if (k === 1 && aDecor(D3.belvedere.table)) poserDecor3d(D3.belvedere.table, x, SOL + leve, z, Math.PI - a); // la table d'orientation, à côté du mât
+      else if (aDecor(D3.belvedere.borne)) poserDecor3d(D3.belvedere.borne, x, SOL + leve, z, Math.PI - a);
+      else bloc(0.34, 0.55, 0.34, 0x9a9488, x, SOL + 0.275, z).rotation.y = -a;
     }
   }
 
@@ -732,8 +887,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function arche(b: Batiment) {
     const versX = Math.sign(Math.round(b.x - b.porte.x)), versZ = Math.sign(Math.round(b.z - b.porte.z)); // vers le large
     const large = Math.max(b.l, b.p);
-    for (const k of [-1, 1]) bloc(0.4, PASSAGE, 0.4, C.tronc, b.x + (versX ? 0 : k * large / 2), SOL + PASSAGE / 2, b.z + (versZ ? 0 : k * large / 2));
-    bloc(versX ? 0.5 : large + 0.6, 0.4, versZ ? 0.5 : large + 0.6, C.or, b.x, SOL + PASSAGE + 0.1, b.z, false);
+    if (aDecor(D3.pont)) poserDecor3d(D3.pont, b.x, SOL + leve, b.z, Math.atan2(versX, versZ)); // le portique, tourné vers le large
+    else {
+      for (const k of [-1, 1]) bloc(0.4, PASSAGE, 0.4, C.tronc, b.x + (versX ? 0 : k * large / 2), SOL + PASSAGE / 2, b.z + (versZ ? 0 : k * large / 2));
+      bloc(versX ? 0.5 : large + 0.6, 0.4, versZ ? 0.5 : large + 0.6, C.or, b.x, SOL + PASSAGE + 0.1, b.z, false);
+    }
     bloc(versX ? 12 : large - 0.6, 0.2, versZ ? 12 : large - 0.6, C.bois, b.x + versX * 6, SOL - 0.1, b.z + versZ * 6, false);
     if (etiquettePont(b, LIEUX)) panneauPont(b.x - versX * 1.3 + (versX ? 0 : large / 2 + 1), b.z - versZ * 1.3 + (versZ ? 0 : large / 2 + 1), versX, versZ);
   }
@@ -798,6 +956,20 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const nez = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.18, 0.3), new THREE.MeshStandardMaterial({ color: C.blanc }));
   nez.position.set(0, 1.35, 0.36);
   corps.add(capsule, nez);
+  // La trottinette électrique du joueur (règles : src/moteur/trottinette.ts) : un plateau, deux roues, une colonne et
+  // son guidon. Provisoire, en formes simples. Cachée tant qu'il est à pied.
+  const trottinette = new THREE.Group();
+  {
+    const noir = new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: 0.6 }), vif = new THREE.MeshStandardMaterial({ color: C.or, roughness: 0.5 });
+    const piece = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; trottinette.add(o); return o; };
+    piece(new THREE.BoxGeometry(0.34, 0.07, 1.25), vif, 0, 0.2, 0);
+    for (const z of [-0.68, 0.68]) piece(new THREE.CylinderGeometry(0.17, 0.17, 0.1, 14), noir, 0, 0.17, z).rotation.z = Math.PI / 2;
+    piece(new THREE.CylinderGeometry(0.045, 0.045, 1.25, 8), noir, 0, 0.8, 0.6).rotation.x = -0.12;
+    piece(new THREE.BoxGeometry(0.8, 0.07, 0.07), noir, 0, 1.42, 0.53);
+  }
+  trottinette.visible = false;
+  corps.add(trottinette);
+  let roule = false; // le joueur est sur sa trottinette
   corps.scale.setScalar(E);
   corps.position.y = SOL;
   corps.rotation.order = 'YXZ'; // il se tourne, puis se penche (action de lutte)
@@ -815,6 +987,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     pantinJoueur = pantinDe(g); modeleJoueur = g; nomModeleJoueur = nom;
     capsule.visible = false; nez.visible = false;
     corps.add(g);
+    silhouetter(g); // nouveau style : le joueur reste visible derrière un décor (src/monde/style.ts)
   };
   const modeleHabituel = REGLES.monde.modeles.joueur;
   /** Le joueur prend ce modèle. S'il ne charge pas : son modèle habituel ; sinon le dessin en place reste. */
@@ -881,7 +1054,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // La caméra de suivi (règles : src/moteur/camera-suivi.ts). Le robot de test garde la vue de haut et le monde plat
   // (le plus léger), sauf quand il vient essayer cette caméra (window.__robotCamera, posé par essai.mjs : CAMERA=1).
   const S3 = R.camera.suivi3e;
-  let reglages: ReglagesMonde = leger && !(window as unknown as { __robotCamera?: boolean }).__robotCamera ? { camera: 'haut', forme: 'plat' } : options.reglages ?? reglagesMondeDefaut();
+  let reglages: ReglagesMonde = leger && !(window as unknown as { __robotCamera?: boolean }).__robotCamera ? { camera: 'haut', forme: 'plat', style: 'simple' } : options.reglages ?? reglagesMondeDefaut();
   let lacet = LACET_NORD, tangage: number = S3.tangage;
   // Le deuxième doigt, qui tient la caméra. `retour` : il vient d'être lâché, la caméra revient dans le dos du joueur.
   const regard = { actif: false, id: -1, x: 0, y: 0, retour: false };
@@ -966,8 +1139,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     vise.set(x, SOL + solVu, z);
     courbe.centre.value.set(x, z);
   }
+  let reculVille = 1; // la part du recul de la caméra en ville (src/moteur/ville.ts, vueDegagee)
+  let origine: string | null = null; // la grande carte d'où le joueur est entré (src/moteur/position.ts)
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
+    origine = origineApres(origine, lieu);
+    if (!peutRouler(lieu)) { roule = false; trottinette.visible = false; } // on range la trottinette en quittant la ville
     // Les personnages qui se sont promenés reviennent à leur point d'apparition.
     for (const b of lieu.objets) {
       const a = apparitions.get(b);
@@ -975,7 +1152,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       else if (zonePnj(b, lieu) || b.coureur) apparitions.set(b, { x: b.x, z: b.z, px: b.porte.x, pz: b.porte.z });
     }
     presents = visibles();
-    durs = [...presents, ...solidesDe(lieu)];
+    durs = [...presents, ...mursDe(lieu)];
     obstacles = decorDuLieu(lieu);
     // Les matières d'un modèle 3D lui sont propres : on les libère avec lui.
     [...tetes.map((t) => t.corps), ...[...modelesObjets.values()].map((m) => m.o)].forEach((c) => c?.traverse((o) => { const m = (o as THREE.Mesh).material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => x.dispose()); }));
@@ -989,6 +1166,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     tetes = [];
     mer = null;
     if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
+    // Le style du monde (réglage du joueur ; src/monde/style.ts) : posé par-dessus le lieu qu'on vient de dessiner.
+    if (styleDessine(reglages, leger) === 'nouveau') poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol: SOL, haut });
+    else oterStyle(rendu, soleil);
     courant = null;
     etiquettes.forEach((t) => t.e.remove());
     etiquettes = visibles().filter((b) => !b.sortie && !(b.vers && b.plat)).map((b) => {
@@ -1028,7 +1208,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (!b) return;
     if (b.interieur && LIEUX[b.interieur]) charger(b.interieur);
     else if (b.sortie || b.vers) { // dehors, un pas devant la porte du bâtiment ; ou de l'autre côté d'un passage
-      const cible = b.vers ?? lieu.dehors, dehors = cible && LIEUX[cible.lieu]?.objets.find((o) => o.id === cible.objet);
+      // Entré depuis une grande carte (New York) : on ressort sur elle, devant le même bâtiment.
+      const prevue = b.vers ?? lieu.dehors, cible = prevue && sortieVers(prevue, origine, (l, o) => !!LIEUX[l]?.objets.some((x) => x.id === o));
+      const dehors = cible && LIEUX[cible.lieu]?.objets.find((o) => o.id === cible.objet);
       if (!cible || !dehors) return charger('ile');
       const dx = dehors.porte.x - dehors.x, dz = dehors.porte.z - dehors.z, d = Math.hypot(dx, dz) || 1;
       charger(cible.lieu, { x: dehors.porte.x + (dx / d) * 1.2, z: dehors.porte.z + (dz / d) * 1.2 });
@@ -1158,6 +1340,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   // Départ : là où le joueur était, sinon sur l'île.
   const dep = options.depart && LIEUX[options.depart.lieu] ? options.depart : null;
+  origine = dep?.depuis && LIEUX[dep.depuis] ? dep.depuis : null;
   charger(dep?.lieu ?? 'ile', dep ? { x: dep.x, z: dep.z } : undefined);
 
   // ---------- Boucle ----------
@@ -1170,7 +1353,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Caméra de suivi : « vers le haut de l'écran » veut dire « droit devant la caméra ».
     const vue = cameraDuLieu(reglages.camera, !!lieu.limite);
     const geste = libre ? gesteSurCarte(doigt.x - doigt.x0, doigt.y - doigt.y0, vue === 'haut' ? LACET_NORD : lacet) : { dx: 0, dy: 0 };
-    perso = avancerSurIle(perso, geste.dx, geste.dy, dt, durs, bordDe(lieu), obstacles);
+    perso = avancerSurIle(perso, geste.dx, geste.dy, dt, durs, bordDe(lieu), obstacles, roule);
     lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif, regard.retour);
     tangage = tangageSuivant(tangage, dt, regard.retour && !regard.actif);
     if (regard.retour && retourFini(lacet, perso.angle, tangage)) regard.retour = false;
@@ -1178,14 +1361,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     solVu = rapprocher(solVu, solJoueur, dt);
     corps.position.set(perso.x, SOL + solJoueur, perso.z);
     corps.rotation.y = perso.angle;
-    const saut = (perso.vitesse ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0)
+    const saut = (perso.vitesse && !roule ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0) + (roule ? 0.24 : 0)
       + (maintenant < fete ? Math.abs(Math.sin((fete - maintenant) / 150)) * 0.55 : 0);
     capsule.position.y = 0.9 + saut;
     if (modeleJoueur) modeleJoueur.position.y = yModele + saut;
     // Le modèle du joueur balance bras et jambes en marchant.
     if (pantinJoueur && !tenu()) {
-      pasJoueur = perso.vitesse ? pasJoueur + perso.vitesse * dt * R.personnage.marche.cadence : 0;
-      poserPantin(pantinJoueur, balancement(pasJoueur, !!perso.vitesse));
+      pasJoueur = perso.vitesse && !roule ? pasJoueur + perso.vitesse * dt * R.personnage.marche.cadence : 0;
+      poserPantin(pantinJoueur, balancement(pasJoueur, !!perso.vitesse && !roule)); // sur la trottinette, il se tient droit
     }
     // Le zoom suit ce que fait le joueur : rapproché devant une fenêtre, plus large loin de tout.
     zoom = rapprocherZoom(zoom, zoomVoulu(perso, presents, fige || (!!devant && ouvreFenetre(devant)), !!lieu.limite), dt);
@@ -1204,17 +1387,28 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     } else {
       // Derrière le joueur, jamais sous le relief.
       const c = placeCameraSuivi(vu, lacet, tangage, zoomEssai ?? zoom);
-      const prevue = (x: number, z: number) => Math.max(SOL + solVu + c.y, SOL + marche(x, z) + S3.garde);
-      // Ni son regard : si une butte la sépare du joueur, elle se rapproche, puis monte au-dessus (très vite), et revient en douceur.
-      const tete = { x: vu.x, y: SOL + Math.max(solVu, marche(vu.x, vu.z)) + S3.regard.tete, z: vu.z };
-      const degagee = cameraDegagee(vu, c, prevue, tete, (x, z) => SOL + marche(x, z));
-      approcheCamera = leveeSuivante(approcheCamera, 1 - degagee.recul, dt);
-      leveeCamera = leveeSuivante(leveeCamera, degagee.levee, dt);
-      const cx = vu.x + (c.x - vu.x) * (1 - approcheCamera), cz = vu.z + (c.z - vu.z) * (1 - approcheCamera);
-      camera.position.set(cx, prevue(cx, cz) + leveeCamera, cz);
-      // Rapprochée, elle vise le joueur lui-même (sinon il glisse sous la barre des menus).
-      const v = Math.min(1, approcheCamera * S3.regard.viseJoueur);
-      vise.set(c.vise.x + (vu.x - c.vise.x) * v, SOL + solVu + c.vise.y + (tete.y - SOL - solVu - c.vise.y) * v, c.vise.z + (vu.z - c.vise.z) * v);
+      if (lieu.ville) { // en ville, la caméra ne recule pas dans un immeuble : elle se rapproche vite, s'éloigne en douceur
+        const libre = vueDegagee(vu, c, mursDe(lieu));
+        reculVille = libre < reculVille ? libre : rapprocher(reculVille, libre, dt);
+        c.y = hauteurVue(Math.hypot(c.x - vu.x, c.z - vu.z), c.y, reculVille);
+        c.x = vu.x + (c.x - vu.x) * reculVille; c.z = vu.z + (c.z - vu.z) * reculVille;
+        c.vise.x = vu.x + (c.vise.x - vu.x) * reculVille; c.vise.z = vu.z + (c.vise.z - vu.z) * reculVille; // elle vise plus près du joueur
+        camera.position.set(c.x, Math.max(SOL + solVu + c.y, SOL + marche(c.x, c.z) + S3.garde), c.z);
+        vise.set(c.vise.x, SOL + solVu + c.vise.y, c.vise.z);
+      } else {
+        reculVille = 1;
+        const prevue = (x: number, z: number) => Math.max(SOL + solVu + c.y, SOL + marche(x, z) + S3.garde);
+        // Ni son regard : si une butte la sépare du joueur, elle se rapproche, puis monte au-dessus (très vite), et revient en douceur.
+        const tete = { x: vu.x, y: SOL + Math.max(solVu, marche(vu.x, vu.z)) + S3.regard.tete, z: vu.z };
+        const degagee = cameraDegagee(vu, c, prevue, tete, (x, z) => SOL + marche(x, z));
+        approcheCamera = leveeSuivante(approcheCamera, 1 - degagee.recul, dt);
+        leveeCamera = leveeSuivante(leveeCamera, degagee.levee, dt);
+        const cx = vu.x + (c.x - vu.x) * (1 - approcheCamera), cz = vu.z + (c.z - vu.z) * (1 - approcheCamera);
+        camera.position.set(cx, prevue(cx, cz) + leveeCamera, cz);
+        // Rapprochée, elle vise le joueur lui-même (sinon il glisse sous la barre des menus).
+        const v = Math.min(1, approcheCamera * S3.regard.viseJoueur);
+        vise.set(c.vise.x + (vu.x - c.vise.x) * v, SOL + solVu + c.vise.y + (tete.y - SOL - solVu - c.vise.y) * v, c.vise.z + (vu.z - c.vise.z) * v);
+      }
     }
     camera.lookAt(vise);
     // Le monde en boule suit le joueur ; sa courbure change en douceur d'un lieu à l'autre.
@@ -1458,6 +1652,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
     animerOuverture(maintenant);
+    animerStyle(performance.now() / 1000, perso.x, perso.z);
     rendu.render(scene, camera);
     images++;
     if (maintenant - depuis >= 1000) { ips.textContent = `${Math.round(images * 1000 / (maintenant - depuis))} i/s`; images = 0; depuis = maintenant; }
@@ -1468,7 +1663,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   return {
     placer,
     habiller, modelesRanges: () => NOMS_MODELES,
-    etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z, angle: perso.angle }),
+    etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z, angle: perso.angle, ...(origine && origine !== lieu.id ? { depuis: origine } : {}) }),
     figer(oui: boolean) { fige = oui; if (oui) finir(); },
     // Essais : la caméra de suivi se place à cet angle autour du joueur (0 = dans son dos), à cette inclinaison, et y reste.
     tourner(autour: number, incline: number = S3.tangage, pres: number | null = null) { lacet = perso.angle + autour; tangage = incline; zoomEssai = pres; regard.actif = false; regard.retour = false; },
@@ -1483,6 +1678,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Les éléments à ne plus montrer (un fantôme battu) : le lieu est redessiné s'il en contient un, sans déplacer le joueur.
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
     heure(date: Date | null) { heureForcee = date; reglerCiel(); },
+    rouler(oui: boolean) { roule = oui && peutRouler(lieu); trottinette.visible = roule; return roule; },
     // La caméra et la forme du monde choisies par le joueur (réglage dans la Maison de Coco).
     holo(e: HTMLElement | null, pres: string | null = null) {
       if (holoSuivi && holoSuivi.e !== e) holoSuivi.e.remove();
@@ -1522,19 +1718,24 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       semblantDe = { tete, debut: performance.now(), instant };
       return true;
     },
-    regler(r: ReglagesMonde) { reglages = r; if (r.camera === 'haut') lacet = LACET_NORD; regard.actif = false; },
+    regler(r: ReglagesMonde) {
+      const styleChange = r.style !== reglages.style;
+      reglages = r; if (r.camera === 'haut') lacet = LACET_NORD; regard.actif = false;
+      if (styleChange) charger(lieu.id, { x: perso.x, z: perso.z }); // le lieu est redessiné dans l'autre style, le joueur ne bouge pas
+    },
     cacher(ids: string[]) {
       const avant = [...caches].sort().join(), apres = [...ids].sort().join();
       if (avant === apres) return;
       const touche = lieu.objets.some((b) => caches.has(b.id) !== ids.includes(b.id));
       caches = new Set(ids);
-      if (touche) charger(lieu.id, { x: perso.x, z: perso.z }); else { presents = visibles(); durs = [...presents, ...solidesDe(lieu)]; }
+      if (touche) charger(lieu.id, { x: perso.x, z: perso.z }); else { presents = visibles(); durs = [...presents, ...mursDe(lieu)]; }
     },
     // Voyage rapide : le joueur arrive devant le quai `objet` du lieu `id`, assez loin pour que la fenêtre du quai
     // ne s'ouvre pas toute seule (plus loin que `distancePorte`).
     voyager(id: string, objet: string) {
       const quai = LIEUX[id]?.objets.find((o) => o.id === objet);
       if (!quai) return;
+      origine = null;
       const dx = quai.porte.x - quai.x, dz = quai.porte.z - quai.z, d = Math.hypot(dx, dz) || 1, recul = REGLES.monde.distancePorte + 1;
       charger(id, { x: quai.porte.x + (dx / d) * recul, z: quai.porte.z + (dz / d) * recul });
     },

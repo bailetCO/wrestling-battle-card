@@ -1,0 +1,66 @@
+{
+ "titre": "Pièces à joindre — Carte USA : New York",
+ "soustitre": "3 images pour la nouvelle carte : l’hôtesse de la tour (fiche pour son modèle 3D), une planche de 4 icônes, l’illustration d’annonce.",
+ "cle": "wbc-pieces-usa-new-york-v1",
+ "fiches": [
+  {
+   "id": "usa-hotesse",
+   "nom": "L’hôtesse de la tour",
+   "groupe": "Personnage",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de l’hôtesse de la Tour des Champions universitaires, un personnage du monde de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Ce personnage est inventé (il ne ressemble à aucune personne réelle). Cette fiche servira à fabriquer son modèle 3D : il faut donc le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les deux images jointes « style ») : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Aucune marque, aucun logo, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : une femme d'environ 35 ans, élégante et sportive, sourire accueillant, cheveux châtains en chignon bas, peau claire. Blazer rouge bordeaux à boutons dorés sur un polo blanc, jupe-culotte bleu nuit, baskets blanches. Autour du cou, un sifflet doré au bout d'un cordon ; à la ceinture, une tablette bleu nuit glissée dans un étui, sans aucune inscription.\n\nCouleur dominante (elle doit se voir de loin) : rouge bordeaux #8C1D2B.",
+   "pieces": [
+    [
+     "style-1-darius.webp",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "style-2-jarvis.webp",
+     "public/personnages/jarvis/pose-accueil.webp"
+    ]
+   ],
+   "sortie": "public/monde/personnages/tour-accueil/fiche.webp"
+  },
+  {
+   "id": "usa-icones",
+   "nom": "Planche de 4 icônes de New York",
+   "groupe": "Icônes",
+   "quoi": "4 icônes en grille 2 × 2 : tour, trottinette, hélicoptère, route barrée",
+   "prompt": "Tu vas créer une PLANCHE de 4 ICÔNES pour la carte « New York » du monde ouvert de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique.\nLes 3 images jointes sont des icônes déjà dans le jeu : reprends EXACTEMENT leur style (objet seul en volume, rendu brillant façon jeu mobile, épais contour sombre arrondi, couleurs du jeu : bleu nuit, or, orange, rouge, reflets doux, léger éclairage par le haut).\n- Format CARRÉ 1024 × 1024, grille régulière de 2 colonnes × 2 lignes : 4 cases de 512 × 512, sans trait de séparation.\n- Fond UNI bleu nuit #041E4E sur toute l'image (aucun dégradé, aucune ombre portée sur le fond, aucun cadre).\n- Une seule icône par case, bien centrée, qui occupe environ 80 % de la case, sans toucher les cases voisines.\n- Les 4 icônes, dans cet ordre :\n  Case 1 (en haut à gauche) : une TOUR de gratte-ciel de style Art déco, en pierre claire, à trois volumes en retrait, corniches dorées, flèche dorée au sommet, porche rouge en bas.\n  Case 2 (en haut à droite) : une TROTTINETTE ÉLECTRIQUE vue de trois quarts (plateau bleu nuit, guidon doré, deux petites roues, un petit éclair orange sur le plateau).\n  Case 3 (en bas à gauche) : un petit HÉLICOPTÈRE bleu nuit à bulle vitrée bleu clair, dérive orange, rotor en mouvement.\n  Case 4 (en bas à droite) : une BARRIÈRE DE CHANTIER rayée orange et blanc avec un gyrophare orange (route barrée).\n- Aucune marque, aucun logo, aucun drapeau, aucun texte, aucun chiffre, aucune signature.",
+   "pieces": [
+    [
+     "Icône du jeu : cadeau",
+     "public/ui/icones/cadeau.webp"
+    ],
+    [
+     "Icône du jeu : malle",
+     "public/ui/icones/malle-pieces.webp"
+    ],
+    [
+     "Icône du jeu : quêtes",
+     "public/ui/icones/quetes.webp"
+    ]
+   ],
+   "sortie": "public/ui/icones/planche-usa.webp"
+  },
+  {
+   "id": "usa-annonce",
+   "nom": "Illustration d’annonce « USA Adventure »",
+   "groupe": "Annonce",
+   "quoi": "Illustration verticale 1024 × 1536 : l’avenue, la tour, le lutteur de dos",
+   "prompt": "Tu vas créer une ILLUSTRATION D'ANNONCE pour Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique : l'arrivée d'une nouvelle carte du monde ouvert, « USA Adventure : New York ».\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Format VERTICAL 1024 × 1536.\n- La scène : au crépuscule, une grande avenue de Manhattan vue du niveau de la rue, bordée de gratte-ciel en briques et en pierre, fenêtres éclairées ; au fond, un grand parc de verdure. Au centre, dominant l'avenue, une TOUR Art déco en pierre claire à trois volumes en retrait, corniches dorées, flèche dorée, porche rouge illuminé : la Tour des Champions universitaires. Devant la tour, de dos, un jeune lutteur en survêtement bleu nuit et rouge, sac de sport sur l'épaule, lève les yeux vers le sommet. Des faisceaux de projecteurs montent de la tour dans le ciel.\n- Garde le tiers haut de l'image assez calme (ciel) : un titre y sera ajouté plus tard.\n- Personnages inventés, aucune personne réelle. Aucune marque, aucun logo d'université ou de fédération, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune enseigne lisible, aucune signature.",
+   "note": "Servira aux annonces et au Kit communication, le jour où le guichet USA ouvrira aux joueurs.",
+   "pieces": [
+    [
+     "Style : Darius",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "Style : fond « tournois »",
+     "public/ui/fonds/tournois.webp"
+    ]
+   ],
+   "sortie": "public/ui/annonces/usa-new-york.webp"
+  }
+ ]
+}

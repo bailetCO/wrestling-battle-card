@@ -8,6 +8,7 @@
 // clair et ses dimensions. Les tailles du catalogue sont « à taille humaine » (une personne d'1,90 m) ; dans le monde,
 // tout est grossi de GRAND (les personnages y mesurent 3,20 m).
 
+import { REGLES } from '../moteur/config';
 import type { Batiment, Lieu } from '../moteur/monde';
 
 /** De combien un meuble du catalogue est grossi dans le monde (les personnages mesurent 3,20 m au lieu d'1,90 m). */
@@ -142,6 +143,12 @@ const SALLES: Record<string, (l: number, p: number) => DecoSalle> = {
     pose('plante', 10.3, 8.3), pose('plante', -10.3, 8.3), ...entree(p),
     M.ouest('cadre', -6, { teinte: T.vert }), M.ouest('cadre', -2, { teinte: T.orange }), M.est('affiche', 0.6, { teinte: T.vert }),
   ] }; },
+  // Le hall de la Tour des Champions universitaires : le tapis au centre, trois épreuves au fond, le registre de la grande montée près de l'entrée, les bancs du public.
+  tour: (l, p) => { const M = murs(l, p); return { mur: 0xf1ead9, bas: 0x8c1d2b, sol: 0xc8b48a, motif: 0xb9a57c, poses: [
+    pose('tapis-lutte', 0, -1), M.nord('banderole', 0, { teinte: T.rouge }), M.nord('fenetre', -8.5), M.nord('fenetre', 8.5), M.nord('horloge', -4.2),
+    M.ouest('banc', 2), M.ouest('banc', 6), M.est('banc', 0), M.ouest('cadre', -2.5, { teinte: T.or }), M.est('affiche', -4.5, { teinte: T.bleu }), M.est('cadre', 6.5, { teinte: T.rouge }),
+    pose('plante', -11, -9), pose('plante', 11, -9), pose('plante', -11, 9), pose('plante', 11, 9), ...entree(p),
+  ] }; },
   // La forge : le foyer rougeoyant au fond, l'enclume au centre, l'établi et ses outils à gauche, les réserves à droite.
   forge: (l, p) => { const M = murs(l, p); return { mur: 0x5a524c, bas: 0x35302e, sol: 0x7a7067, motif: 0x6d645c, poses: [
     M.nord('foyer', 4.6), pose('charbon', 0.9, -7.1), pose('tonneau', -3.4, -5, 'sud', { teinte: T.bleuClair }),
@@ -173,6 +180,13 @@ const SALLES: Record<string, (l: number, p: number) => DecoSalle> = {
     M.est('affiche', -4, { teinte: T.rouge }), M.ouest('affiche', -4.6, { teinte: T.or }), ...entree(p),
   ] }; },
   // La maison du lutteur : la chambre au fond à droite, le salon au centre, le coin sport près de l'entrée.
+  // La chambre de l'étage 100 de la tour : le lit à gauche, la grande fenêtre au fond, le carnet à droite, un coin salon.
+  'tour-chambre': (l, p) => { const M = murs(l, p); return { mur: 0xe8e2f0, bas: 0x4b3a78, sol: 0x9c7a55, poses: [
+    M.nord('fenetre', 0), M.nord('fenetre', -2.6), M.nord('fenetre', 2.6), M.nord('lampe-murale', -5.6), M.nord('cadre', 5.9, { teinte: T.or }),
+    pose('tapis-sol', 0, -1.2, 'sud', { teinte: T.violet }), pose('canape', 3.6, 1.4, 'ouest', { teinte: T.bleu }), pose('table-basse', 1.6, 1.4, 'est'),
+    pose('lampadaire', -6, -5), M.ouest('commode', 1.5), M.est('etagere-murale', -1.5, { alt: 1.9 }), M.ouest('cadre', -2, { teinte: T.rouge }),
+    pose('plante', 6, 4.8), pose('plante', -6, 4.8), ...entree(p),
+  ] }; },
   lutteur: (l, p) => { const M = murs(l, p); return { mur: 0xf1dcc0, bas: 0xc98f62, sol: 0xa9794d, poses: [
     pose('chaise', 4.2, -7.4), pose('lit', 8.9, -6.2), pose('tapis-sol', 6.3, -3.4, 'sud', { e: 0.6, teinte: T.rouge }),
     pose('tapis-sol', -1.6, 0.4, 'sud', { teinte: T.bleu }), pose('canape', -3.6, 0.4, 'est', { teinte: T.rouge }), pose('table-basse', -1.3, 0.4, 'est'),
@@ -200,6 +214,15 @@ const SALLES: Record<string, (l: number, p: number) => DecoSalle> = {
 const SALLE_NUE: DecoSalle = { mur: 0xe8dcc8, bas: 0x8a6a4a, sol: 0xb08a5a, poses: [] };
 
 /** La décoration d'une salle (ses couleurs, ses meubles). Un meuble qui dépasserait des murs est laissé de côté. */
+// Les six gares du métro de New York : quai de dalles claires, soubassement à la couleur de la station, deux bancs.
+{
+  const Q = REGLES.monde.newYork.quartiers, G = REGLES.monde.newYork.metro;
+  for (const g of G.stations) {
+    const couleur = Q.find((q) => q.arene.id === g.arene)?.toit ?? G.gare.couleurTour;
+    SALLES[g.gare] = (l, p) => { const W = murs(l, p); return { mur: 0xf4f1ea, bas: couleur, sol: 0xd6d1c4, motif: 0xc9c3b4, poses: [W.ouest('banc', -1.5), W.est('banc', -1.5), W.ouest('affiche', 1.2), W.est('affiche', 1.2), W.ouest('horloge', -3), W.est('lampe-murale', -3), W.ouest('plante', 3.4), W.est('plante', 3.4)] }; };
+  }
+}
+
 export function decoDe(lieu: Pick<Lieu, 'id' | 'limite'>): DecoSalle {
   if (!lieu.limite || !SALLES[lieu.id]) return SALLE_NUE;
   const { l, p } = lieu.limite, d = SALLES[lieu.id](l, p);
@@ -225,4 +248,6 @@ export const MEUBLE_DE: Record<string, { m: IdMeuble; teinte?: number }> = {
   'vestiaire-casiers': { m: 'casiers' }, 'vestiaire-casier-iles': { m: 'casiers', teinte: 0x2f6fb5 }, 'vestiaire-coffre': { m: 'coffre' }, 'vestiaire-tenues': { m: 'penderie' }, 'vestiaire-carnet': { m: 'lutrin' },
   'forge-enclume': { m: 'enclume' }, 'forge-ratelier': { m: 'ratelier' },
   'corentin-camera': { m: 'trepied-photo', teinte: 0xc8102e },
+  // Le hall de la Tour des Champions universitaires : une épreuve par meuble.
+  'tour-tableau': { m: 'tableau-affichage' }, 'tour-etages': { m: 'vitrine-trophees', teinte: 0xf2a93b }, 'tour-filet': { m: 'podium', teinte: 0x8c1d2b }, 'tour-montee': { m: 'lutrin' }, 'tour-chambre-lit': { m: 'lit', teinte: 0x4b3a78 }, 'tour-chambre-carnet': { m: 'lutrin' },
 };

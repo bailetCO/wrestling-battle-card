@@ -31,6 +31,7 @@ export const COULEURS: Record<string, number> = {
   ...Object.fromEntries(R0.collectionObjets.caches.map((x) => [x.id, 0x9ad0ff])), // les petits objets cachés : bleu clair
   ...Object.fromEntries(R0.brocanteur.etals.map((_, k) => [`${R0.brocanteur.perso}-${k}`, 0x2f6b4a])), // le brocanteur : vert bouteille
   'piste-avion': 0xf4f6fb, 'piste-hall': 0x17396f,
+  [R0.monde.newYork.metro.controleuse.id]: 0x1f5a8f, // la contrôleuse du métro : bleu uniforme
   club: 0x17396f, corentin: 0xf4e3c1, 'corentin-createur': 0xc8102e, 'bunker-coco': 0xc8102e, lutteur: 0xc98f62, quetes: 0x7a4f2e, lettres: 0xe8b64c,
   boutique: 0xe5394a, vestiaire: 0x5fb0ff, forge: 0x3a3f4a, kiosque: 0xf2a33a, port: 0x8a6a4a,
   // Personnages (provisoire : une couleur chacun, en attendant leurs modèles).

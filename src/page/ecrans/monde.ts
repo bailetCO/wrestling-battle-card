@@ -15,7 +15,7 @@
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
 import { estAdmin } from '../dev';
-import { CAMERAS, FORMES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
+import { CAMERAS, FORMES, STYLES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
 import { REGLES, STANDS, victoiresMalik, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { actionsProposees, nomAction } from '../../moteur/action-monde';
 import { illustrationGeste, pictoGeste } from '../pictos-geste';
@@ -38,7 +38,10 @@ import { fenetreEquipeMondeTapis } from './equipe-monde';
 import { aMonLutteur, annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
-import { arriveeAuLancement, hallAJour } from '../../moteur';
+import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis } from '../../moteur';
+import { guichetMetro, stationDeGare, texteTrajet, trajetPermis, visiterStation } from '../../moteur/metro';
+import { MODES_TOUR, championArene, defiArene, monteeOuverte, texteArene, texteMonteeFermee, carnetChambre, chambreACacher, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
+const modeTour = (x: string | undefined): ModeTour | null => MODES_TOUR.find((m) => m === x) ?? null;
 import { semaineDe } from '../../moteur';
 import { echangeablesDuSac, progressionEchange, texteLudo, tuyauBrocanteur } from '../../moteur';
 import { fenetreChoixLudo } from './ludo-choix';
@@ -75,6 +78,7 @@ import { contexteSkins, mettreSkin, modeleJoueurAuDepart, noterSceneSkins } from
 import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
+import { majBoutonTrottinette, poserBoutonTrottinette } from './trottinette';
 import { brancherMontre, entrerMontre, majRondMontre, ouvrirMontre, poserRondMontre, signalerFermeMontre, veillerMontre } from './montre';
 import { scenesDuMoment } from './progression';
 import { varianteScene } from '../dialogues';
@@ -97,7 +101,7 @@ import { carteGrande } from './carte-monde';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, styleCombatMonde } from './combat';
+import { lancerTour, lancerAreneQuartier, lancerDuelTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, styleCombatMonde } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
 import { coureurPresent, coureursACacher, defiCoureur, estCoureur, ilesCoureur } from '../../moteur/coureur';
@@ -121,8 +125,8 @@ import { icone } from './icones';
 import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
-interface Ou { lieu: string; x: number; z: number }
-interface Lance { habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
+interface Ou { lieu: string; x: number; z: number; depuis?: string }
+interface Lance { rouler: (oui: boolean) => boolean; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -207,7 +211,7 @@ function retourSurPont(ou: Ou | null): Ou | null {
   if (!ou || !lieu || lieu.decor !== 'pont') return ou;
   const g = gardienSuivant(S.collection.ponts, lieu.id), b = g && lieu.objets.find((o) => o.id === g.perso);
   const pres = !!b && Math.hypot(ou.x - b.porte.x, ou.z - b.porte.z) <= REGLES.monde.distancePorte + 1;
-  return pres ? { lieu: lieu.id, x: lieu.depart.x, z: lieu.depart.z } : ou;
+  return pres ? { lieu: lieu.id, x: lieu.depart.x, z: lieu.depart.z, depuis: ou.depuis } : ou;
 }
 
 // La Maman de Coco (règles : src/moteur/maman-coco.ts) : sa quête du jour, tirée une fois par jour parmi les cachettes
@@ -240,7 +244,7 @@ function aCacher(): string[] {
   // L'avis de recherche : une nouvelle semaine ? Un autre lutteur se cache sur une île ouverte au joueur.
   const avis = majAvis(S.collection.avis, jourDe(), lieuOuvert(), REGLES.voyage.escales.filter((e) => 'pont' in e && !!e.pont && pontLibre(S.collection.ponts, e.pont)).length);
   if (avis !== S.collection.avis) { S.collection.avis = avis; sauver(S.collection); }
-  return [...avisACacher(S.collection.avis), ...clubVivantACacher(lutteursDuClubVivant(S.collection).length), ...totoACacher(S.collection.toto), ...papaACacher(S.collection.papaCoco), ...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+  return [...habitantsTourACacher(lieuPermis('newyork')), ...chambreACacher(S.collection.tour), ...avisACacher(S.collection.avis), ...clubVivantACacher(lutteursDuClubVivant(S.collection).length), ...totoACacher(S.collection.toto), ...papaACacher(S.collection.papaCoco), ...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
     ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
 }
 
@@ -314,6 +318,70 @@ let petiteModale = false;
 
 // Le personnage dont le rôle est présenté en ce moment : sa bulle garde l'onglet tant qu'on ne parle pas à un autre.
 let rolePresente: string | null = null;
+// Le métro de New York (règles : src/moteur/metro.ts). En descendant dans une gare, sa station entre au plan du joueur.
+let metroNouvelle: string | null = null; // la station qui vient d'entrer au plan : la contrôleuse le dit une fois
+function entrerGare(lieu: string) {
+  const id = stationDeGare(lieu);
+  if (!id) return;
+  const r = visiterStation(S.collection.metro, id);
+  if (r.nouvelle) { S.collection.metro = r.etat; sauver(S.collection); metroNouvelle = id; }
+}
+/** La contrôleuse : sa phrase, la roulette des stations (on la fait tourner du doigt) et un seul bouton, « Y aller ». */
+function guichetDuMetro(nom: string) {
+  const ici = stationDeGare(idLieu), X = REGLES.monde.newYork.metro.textes;
+  if (!ici) return;
+  const g = guichetMetro(S.collection.metro, ici, metroNouvelle === ici);
+  metroNouvelle = null;
+  const aller: Choix = { nom: X.aller, action: 'metro', arg: g.choisie ?? undefined };
+  ouvrirPetite({ nom, texte: g.texte, choix: g.choisie ? [aller] : [] });
+  const liste = petite?.querySelector<HTMLElement>('.mc-choix'), bouton = liste?.querySelector('button');
+  if (!g.choisie || !liste || !bouton || petite?.querySelector('.metro-roulette')) return;
+  const roue = document.createElement('div');
+  roue.className = 'metro-roulette';
+  roue.setAttribute('role', 'listbox'); roue.setAttribute('aria-label', 'Choisir la station');
+  for (const c of g.roulette) {
+    const cran = document.createElement('div');
+    cran.className = `metro-cran${c.ouverte && !c.ici ? '' : ' ferme'}`;
+    cran.dataset.station = c.id;
+    const n = document.createElement('b'); n.textContent = String(c.numero);
+    const t = document.createElement('span'); t.textContent = c.nom.replace(/^Station /, '');
+    const note = document.createElement('i'); note.textContent = c.ici ? X.ici : c.ouverte ? '' : `🔒 ${X.fermee}`;
+    cran.append(n, t, note);
+    cran.addEventListener('click', () => cran.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    roue.append(cran);
+  }
+  liste.before(roue);
+  // Le cran du milieu est la station choisie : le bouton la nomme ; une station fermée (ou celle où l'on est) le grise.
+  const choisir = () => {
+    const m = roue.getBoundingClientRect(), milieu = m.top + m.height / 2;
+    const crans = [...roue.querySelectorAll<HTMLElement>('.metro-cran')];
+    const pres = crans.reduce((a, c) => { const r = c.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - milieu) < Math.abs(a.getBoundingClientRect().top + a.getBoundingClientRect().height / 2 - milieu) ? c : a; }, crans[0]);
+    for (const c of crans) c.classList.toggle('choisi', c === pres);
+    const cran = g.roulette.find((c) => c.id === pres.dataset.station);
+    const ok = !!cran && cran.ouverte && !cran.ici;
+    aller.arg = ok ? cran.id : undefined;
+    bouton.disabled = !ok;
+    bouton.textContent = ok ? `${X.aller} · ${cran.nom.replace(/^Station /, '')}` : cran?.ici ? X.ici : X.fermee;
+  };
+  roue.addEventListener('scroll', choisir, { passive: true });
+  const depart = roue.querySelector<HTMLElement>(`[data-station="${g.choisie}"]`);
+  const caler = () => { if (depart) roue.scrollTop = depart.offsetTop - (roue.clientHeight - depart.offsetHeight) / 2; choisir(); };
+  caler(); requestAnimationFrame(caler);
+}
+/** Le trajet : les commandes figées, un écran noir « Prochain arrêt », puis on ressort devant l'escalier de la station. */
+function trajetMetro(vers: string) {
+  if (!couche) return;
+  const ecran = document.createElement('div');
+  ecran.className = 'metro-trajet';
+  const ligne = document.createElement('small'); ligne.textContent = REGLES.monde.newYork.metro.enseigne;
+  const t = document.createElement('p'); t.textContent = texteTrajet(vers);
+  ecran.append(ligne, t);
+  couche.append(ecran);
+  enCours?.figer(true); jouer('pop');
+  setTimeout(() => { enCours?.figer(false); enCours?.voyager('newyork', vers); }, REGLES.monde.newYork.metro.trajet * 0.6);
+  setTimeout(() => ecran.remove(), REGLES.monde.newYork.metro.trajet);
+}
+
 function oterPetite() {
   petite?.remove();
   petite = null;
@@ -358,9 +426,10 @@ function ouvrirSection(titre: string, ecran: string, partie: string | null = nul
 }
 // Le Hall d'accueil (Corentin, 10/12/2026 ; écran : hall.ts, règles : src/moteur/hall.ts).
 // Le joueur embarque au guichet : il apparaît sur l'Île principale, à côté de l'avion (la piste).
-export function arriverParLaPiste(): void {
-  const p = REGLES.hall.piste.arrivee;
-  memo = { lieu: 'ile', x: p.x, z: p.z };
+// `aventure` : celle du guichet (USA Adventure : l'héliport de New York) ; sans elle, la piste de l'Île principale.
+export function arriverParLaPiste(aventure?: string): void {
+  const p = (aventure && arriveeAventure(aventure)) || { lieu: 'ile', ...REGLES.hall.piste.arrivee };
+  memo = { lieu: p.lieu, x: p.x, z: p.z };
   dedans = true;
   location.hash = '#monde';
 }
@@ -560,6 +629,15 @@ function agir(c: Choix, titre: string) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
     case 'defi': oterPetite(); return lancerDefiJour();
     case 'malik': oterPetite(); return lancerMalik();
+    // La Tour des Champions universitaires (New York) : `arg` est l'épreuve (tableau, etages, sansFilet).
+    case 'metro': { const de = stationDeGare(idLieu), vers = c.arg; oterPetite(); if (de && vers && trajetPermis(S.collection.metro, de, vers)) trajetMetro(vers); return; }
+    case 'areneDefi': oterPetite(); if (c.arg) lancerAreneQuartier(c.arg); return;
+    case 'areneEquipe': { const id = c.arg; oterPetite(); if (id) fenetreChoixLutteur('Choisis ton lutteur', 'Qui l’affronte ? Touche une carte de ton équipe.', (l) => lancerAreneQuartier(id, l || undefined)); return; }
+    case 'tourDuel': oterPetite(); if (c.arg) lancerDuelTour(c.arg); return;
+    case 'tourDuelEquipe': { const id = c.arg; oterPetite(); if (id) fenetreChoixLutteur('Choisis ton lutteur', 'Qui l’affronte ? Touche une carte de ton équipe.', (l) => lancerDuelTour(id, l || undefined)); return; }
+    case 'tourCombat': { const m = modeTour(c.arg); oterPetite(); if (m) lancerTour(m); return; }
+    case 'tourEquipe': { const m = modeTour(c.arg); oterPetite(); if (m) fenetreChoixLutteur('Choisis ton lutteur', 'Qui monte sur le tapis de la tour ? Touche une carte de ton équipe.', (l) => lancerTour(m, l || undefined)); return; }
+    case 'tourAbandon': { const m = modeTour(c.arg); oterPetite(); if (m) { S.collection.tour = abandonnerTour(S.collection.tour ?? tourNeuve(), m); sauver(S.collection); } return; }
     case 'ileLutteurs': { const i = defiIle; oterPetite(); if (i !== null) lancerFantomeIle(i); return; }
     case 'ileLutteursEquipe': {
       const i = defiIle;
@@ -770,16 +848,19 @@ function agir(c: Choix, titre: string) {
     case 'vue': {
       const [quoi, valeur] = (c.arg ?? 'camera').split(':');
       const vue = S.collection.vueMonde ?? reglagesMondeDefaut();
-      const camera = quoi === 'camera';
+      // « Régler le monde » : deux réglages (jamais plus de `choixMax` choix dans une petite fenêtre), sa forme ou son style.
+      if (quoi === 'monde') return ouvrirPetite({ nom: 'Caméra de Corentin', texte: 'Que veux-tu régler ?', choix: [{ nom: 'Changer la forme du monde', action: 'vue' as const, arg: 'forme' }, { nom: 'Changer le style du monde', action: 'vue' as const, arg: 'style' }], modale: true });
+      const cle = (quoi === 'forme' || quoi === 'style' ? quoi : 'camera') as keyof ReglagesMonde;
       if (valeur) {
-        const suite: ReglagesMonde = camera ? { ...vue, camera: valeur as ReglagesMonde['camera'] } : { ...vue, forme: valeur as ReglagesMonde['forme'] };
+        const suite = { ...vue, [cle]: valeur } as ReglagesMonde;
         S.collection.vueMonde = suite; sauver(S.collection); enCours?.regler(suite); jouer('pop');
       }
       const choisi = S.collection.vueMonde ?? vue;
-      const noms: Record<string, string> = camera ? REGLES.monde.camera.noms : REGLES.monde.globe.noms;
-      const liste: readonly string[] = camera ? CAMERAS : FORMES;
-      return ouvrirPetite({ nom: 'Caméra de Corentin', texte: camera ? 'Comment veux-tu voir ton lutteur ? Dans les maisons, la vue reste de haut.' : 'Quelle forme pour le monde ? Tu le verras dès que tu sortiras.',
-        choix: liste.map((v) => ({ nom: `${(camera ? choisi.camera : choisi.forme) === v ? '✅ ' : ''}${noms[v]}`, action: 'vue' as const, arg: `${quoi}:${v}` })), modale: true });
+      const noms: Record<string, string> = cle === 'camera' ? REGLES.monde.camera.noms : cle === 'forme' ? REGLES.monde.globe.noms : REGLES.monde.style.noms;
+      const liste: readonly string[] = cle === 'camera' ? CAMERAS : cle === 'forme' ? FORMES : STYLES;
+      const texte = cle === 'camera' ? 'Comment veux-tu voir ton lutteur ? Dans les maisons, la vue reste de haut.' : cle === 'forme' ? 'Quelle forme pour le monde ? Tu le verras dès que tu sortiras.' : 'Quel style pour le monde ? Le style simple est plus léger pour un téléphone qui peine.';
+      return ouvrirPetite({ nom: 'Caméra de Corentin', texte,
+        choix: liste.map((v) => ({ nom: `${choisi[cle] === v ? '✅ ' : ''}${noms[v]}`, action: 'vue' as const, arg: `${cle}:${v}` })), modale: true });
     }
     case 'son': return void fenetreReglagesSon();
     // Aperçu d'essai : coupé du serveur, donc pas de compte (sa fenêtre chargerait la connexion Google).
@@ -1939,6 +2020,37 @@ function fenetreDe(b: Batiment) {
     return ouvrirPetite({ nom: b.nom, texte: `Question du jour${s ? ` (${s} bonne${s > 1 ? 's' : ''} réponse${s > 1 ? 's' : ''} d’affilée)` : ''}. Bonne réponse : ${r.pieces} pièces${r.objetNiveau ? ' et un objet' : ''}. ${q.question}`,
       choix: reponsesDuJour(jour).map((x, i) => ({ nom: x.texte, action: 'arbitreReponse' as const, arg: String(i) })) });
   }
+  if (b.id === REGLES.tour.chambre.carnet.id) return ouvrirPetite({ nom: b.nom, texte: carnetChambre(S.collection.tour), choix: [] }); // le carnet de la chambre : où en est le joueur
+  if (b.id === REGLES.monde.newYork.metro.controleuse.id) return guichetDuMetro(b.nom); // la contrôleuse du métro : sa roulette de stations
+  if (championArene(b.id)) { // un champion de quartier devant son arène : le défi, sa seule revanche, puis rendez-vous dans la tour
+    const X = REGLES.tour.arenes.textes, d = defiArene(S.collection.tour, b.id);
+    const force = d ? ` Force : ${d.niveau === 'facile' ? 'tranquille' : d.niveau === 'normal' ? 'sérieux' : 'à fond'}${d.grade > 1 ? `, carte de niveau ${d.grade}` : ''}.` : '';
+    return ouvrirPetite({ nom: b.nom, texte: texteArene(S.collection.tour, b.id) + force,
+      choix: d ? [{ nom: X.defier, action: 'areneDefi' as const, arg: b.id }, { nom: X.equipe, action: 'areneEquipe' as const, arg: b.id }] : [] });
+  }
+  if (habitantTour(b.id)) { // un lutteur de la tour dans une maison : son étage, son anecdote, et un combat par semaine
+    const X = REGLES.tour.habitants.textes, dispo = duelTourDisponible(S.collection.tour, b.id, jourDe());
+    return ouvrirPetite({ nom: b.nom, texte: texteHabitantTour(S.collection.tour, b.id, jourDe()),
+      choix: dispo ? [{ nom: X.defier, action: 'tourDuel' as const, arg: b.id }, { nom: X.equipe, action: 'tourDuelEquipe' as const, arg: b.id }] : [] });
+  }
+  const epreuve = REGLES.tour.hall.epreuves.find((x) => x.id === b.id);
+  if (epreuve) { // une épreuve de la tour : où en est le joueur, son prochain adversaire, sa force
+    const X = REGLES.tour.textes, mode = epreuve.mode as ModeTour;
+    // La grande montée : son registre ne s'ouvre qu'une fois les cinq arènes de New York gagnées.
+    if (mode === 'montee' && !monteeOuverte(S.collection.tour)) return ouvrirPetite({ nom: b.nom, texte: `${X[mode]} ${texteMonteeFermee(S.collection.tour)}`, choix: [] });
+    // La grande montée : à l'étage 200, trop de jours sans lutter renvoient à l'étage 190 (la tour le dit ici).
+    const absence = mode === 'montee' ? absenceMontee(S.collection.tour ?? tourNeuve(), jourDe()) : null;
+    if (absence) { S.collection.tour = absence.etat; sauver(S.collection); }
+    const t = S.collection.tour ?? tourNeuve(), d = defiTour(t, mode);
+    const enCoursT = mode === 'tableau' ? !!t.tableau : mode === 'sansFilet' ? !!t.filet : false;
+    const connu = mode === 'etages' || mode === 'montee' || enCoursT; // tableau et sans filet : l'adversaire est tiré au départ
+    const force = `${d.niveau === 'facile' ? 'tranquille' : d.niveau === 'normal' ? 'sérieux' : 'à fond'}${d.grade > 1 ? `, carte de niveau ${d.grade}` : ''}`;
+    const point = (x: string) => (/[.!?]$/.test(x) ? x : `${x}.`);
+    const texte = [X[mode], absence?.texte ?? '', mode === 'etages' && !t.sommet ? '' : point(resumeTour(t, mode)),
+      connu ? `${X.prochain.replace('{tour}', d.tour.replace(/^./, (x) => x.toLowerCase())).replace('{nom}', trouverLutteur(d.carte).nom)} Force : ${force}.` : `Premier combat : ${d.tour.replace(/^./, (x) => x.toLowerCase())}.`,
+      mode === 'sansFilet' && enCoursT && d.endurance < 1 ? X.enduranceDepart.replace('{p}', String(Math.round(d.endurance * 100))) : ''].filter(Boolean).join(' ');
+    return ouvrirPetite({ nom: b.nom, texte, choix: [...choix, ...(enCoursT ? [{ nom: X.abandonner, action: 'tourAbandon' as const, arg: mode }] : [])] });
+  }
   if (b.id === REGLES.malik.perso) { // Malik annonce l'affrontement du jour : ce qu'il rapporte, et sa force
     const M = REGLES.malik, n = M.parJour - restantsMalik(S.collection.malik, jourDe()), p = palierMalik(S.collection.malik, jourDe());
     const force = p ? `${p.niveau === 'facile' ? 'tranquille' : p.niveau === 'normal' ? 'sérieux' : 'à fond'}${p.grade > 1 ? `, carte ${p.grade === 2 ? 'Légendaire' : 'Champion du Monde'}` : ''}` : '';
@@ -2119,6 +2231,7 @@ function brancherCoupDePouce(zone: HTMLElement) {
   // montre reçue. Après un moment sans toucher l'écran, JARVIS vient à côté d'elle, la flèche montre où quelque
   // chose attend, et l'œuf de la quête mystère tourne autour de la montre.
   const rond = poserRondMontre(zone.parentElement!);
+  poserBoutonTrottinette(zone.parentElement!, (oui) => enCours?.rouler(oui) ?? false); // la trottinette électrique (une ville, dehors)
   const conseil = () => document.body.classList.contains('monde-conseil');
   // Avec le rond de Darius (Corentin, 08/12/2026) : le bouton JARVIS, qui gravite autour de lui, et la flèche qui
   // montre où quelque chose attend. Tout disparaît dès que le joueur touche l'écran.
@@ -2242,10 +2355,10 @@ function assurerMonde() {
       if (couche !== c) return; // le joueur est déjà reparti (combat)
       c.querySelector('#monde-charge')?.remove();
       // Retour d'un combat : là où il était (memo). Retour dans le jeu : la position sauvegardée, ou le point sûr.
-      const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l]);
+      const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l] && lieuPermis(l));
       enCours = m.lancerMonde(scene, {
-        depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z } : null,
-        surLieu: (nom, id) => { oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
+        depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
+        surLieu: (nom, id) => { entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         action: surAction,
         caches: aCacher(),

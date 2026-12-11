@@ -18,8 +18,20 @@ export function dessinerMiniCarte(toile: HTMLCanvasElement, lieu: Lieu, joueur: 
   else {
     // L'île : sa vraie côte (une plage, puis l'herbe) ; sans relief connu, un disque.
     const cote = lieu.terrain?.contour, tracer = () => { g.beginPath(); cote!.forEach(([x, z], i) => { const X = centre.x + x * k, Y = centre.y + z * k; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.closePath(); };
-    g.fillStyle = nuit ? '#27543a' : '#4f8a5b';
-    if (cote?.length) { tracer(); g.strokeStyle = nuit ? '#8d8268' : '#e8d39b'; g.lineWidth = 2.5 * k; g.lineJoin = 'round'; g.stroke(); g.fill(); }
+    const v = lieu.ville;
+    g.fillStyle = v ? (nuit ? '#333945' : '#59606d') : nuit ? '#27543a' : '#4f8a5b';
+    if (v && cote?.length) { // une ville : l'asphalte, les pâtés de maisons, le grand parc, ses lacs, la diagonale
+      tracer(); g.fill();
+      const rect = (r: { x1: number; x2: number; z1: number; z2: number }, c: string) => { g.fillStyle = c; g.fillRect(centre.x + r.x1 * k, centre.y + r.z1 * k, (r.x2 - r.x1) * k, (r.z2 - r.z1) * k); };
+      const R = M.rayon + 20;
+      for (const p of v.pates) if (p.x2 > joueur.x - R && p.x1 < joueur.x + R && p.z2 > joueur.z - R && p.z1 < joueur.z + R) rect(p, p.arene ? (nuit ? '#a8842a' : '#e0b23a') : p.square ? (nuit ? '#2f5a3c' : '#5f9a63') : nuit ? '#6f6a60' : '#cfc4b0');
+      rect(v.parc, nuit ? '#27543a' : '#4f8a5b');
+      g.fillStyle = nuit ? '#0b2a52' : '#1f7fa6';
+      for (const l of v.lacs) { g.beginPath(); g.arc(centre.x + l.x * k, centre.y + l.z * k, l.r * k, 0, Math.PI * 2); g.fill(); }
+      g.strokeStyle = nuit ? '#8d8268' : '#e9dfc8'; g.lineWidth = Math.max(2, 3 * k); g.beginPath();
+      v.diagonale.forEach(([x, z], i) => { const X = centre.x + x * k, Y = centre.y + z * k; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); });
+      g.stroke();
+    } else if (cote?.length) { tracer(); g.strokeStyle = nuit ? '#8d8268' : '#e8d39b'; g.lineWidth = 2.5 * k; g.lineJoin = 'round'; g.stroke(); g.fill(); }
     else { g.beginPath(); g.arc(centre.x, centre.y, REGLES.monde.rayonIle * k, 0, Math.PI * 2); g.fill(); }
   }
   g.strokeStyle = nuit ? '#8d8268' : '#cdb991'; g.lineWidth = Math.max(2, 1.6 * k); g.lineCap = 'round'; g.lineJoin = 'round';

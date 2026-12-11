@@ -16,6 +16,7 @@
 // sa section dans la fenêtre (rien ne déborde, boutons d'au moins 44 px), la croix ramène au monde au même endroit.
 // Un élément ajouté dans lieux.ts est donc essayé sans rien changer ici.
 //
+//   LIEU=newyork (ou LIEU=tour) node outils/apercu-jeu/essai.mjs   la carte USA : New York et ses éléments, la trottinette ; le hall de la Tour des Champions
 // Trois façons de le lancer (la 3D est calculée sans carte graphique ici, d'où la lenteur) :
 //   FUSION=1 node outils/apercu-jeu/essai.mjs          la fusion d'objets chez Tony (une fusion) : 1 min
 //   EDITION=1 node outils/apercu-jeu/essai.mjs         le stand « édition limitée » Nemea (un achat) : 1 min
@@ -212,7 +213,7 @@ const controleMontre = async (ou) => {
   verifier(!d.casse.length, `${ou} : image cassée dans la montre (${d.casse.join(', ')})`);
 };
 const carte = () => p.$('.monde-carte');
-const LOIN = { ile: { x: 0, z: 20 }, club: { x: 7, z: 5 } }; // au Club, le point de départ est à la limite de la zone de Malik : // un endroit sans rien autour (dans une salle : son point de départ)
+const LOIN = { ile: { x: 0, z: 20 }, club: { x: 7, z: 5 }, newyork: { x: 21, z: 224 }, tour: { x: 0, z: 1 } }; // au Club, le point de départ est à la limite de la zone de Malik : // un endroit sans rien autour (dans une salle : son point de départ)
 const alertes = () => p.evaluate(() => [...document.querySelectorAll('.monde-etiquette.alerte')].map((e) => e.textContent));
 
 // Tous les éléments d'un lieu qui ont une petite fenêtre.
@@ -314,6 +315,7 @@ async function essayerLieu(lieu) {
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
       if (action === 'hall') { vus.hall = boutons[i]; continue; } // il quitte le monde pour le Hall d'accueil : essayé à part (HALL=1)
       if (action === 'malik') { vus.malik = boutons[i]; continue; } // il lance un combat : essayé à part (MALIK=1)
+      if (action === 'metro' || action === 'areneDefi' || action === 'areneEquipe' || action === 'tourDuel' || action === 'tourDuelEquipe' || action === 'tourCombat' || action === 'tourEquipe' || action === 'tourAbandon') { vus.tour = boutons[i]; continue; } // la Tour des Champions : un combat, ou l'abandon d'une montée
       if (action === 'fusionObjets') { vus.fusionObjets = boutons[i]; continue; } // fenêtre de fusion : essayée à part (FUSION=1)
       if (action === 'tenues') { // le casier « Mes tenues » : une petite fenêtre du monde, pas une section
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
@@ -326,7 +328,10 @@ async function essayerLieu(lieu) {
       }
       if (action === 'vue') { // la Caméra de Corentin : la liste des réglages, dans une petite fenêtre du monde
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
-        const reglages = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((e) => e.textContent ?? ''));
+        const lire = () => p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((e) => e.textContent ?? ''));
+        let reglages = await lire();
+        // « Régler le monde » regroupe la forme et le style : une fenêtre de plus avant la liste des réglages.
+        if (!reglages.some((t) => t.includes('✅')) && reglages.length) { await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[0].tap(); await pause(700); reglages = await lire(); }
         verifier(reglages.length >= 2 && reglages.filter((t) => t.includes('✅')).length === 1 && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : les réglages de la vue ne s'affichent pas (${reglages.join(' | ')})`);
         await photo(`${lieu.id}-${o.id}-vue${i + 1}`);
         await fermerCarte(); await pause(400);
@@ -2111,8 +2116,9 @@ if (process.env.HALL) {
   const guichets = zones.filter((z) => /^Guichet /.test(z.nom));
   verifier(guichets.length === 6, `Hall : ${guichets.length} guichets au lieu de 6`);
   const ouverts = guichets.filter((z) => / : ouvert$/.test(z.nom)), fermes = guichets.filter((z) => / : bientôt$/.test(z.nom));
-  verifier(ouverts.length === 1 && /SBH Adventure/.test(ouverts[0]?.nom ?? ''), `Hall : le guichet ouvert n'est pas SBH Adventure (${ouverts.map((z) => z.nom).join(' | ')})`);
-  verifier(fermes.length === 5, `Hall : ${fermes.length} guichets fermés au lieu de 5`);
+  // Dans l'aperçu d'essai, le guichet USA Adventure (en construction) est ouvert lui aussi ; jamais dans le vrai jeu (tests/hall.test.ts).
+  verifier(ouverts.length === 2 && /SBH Adventure/.test(ouverts[0]?.nom ?? '') && /USA Adventure/.test(ouverts[1]?.nom ?? ''), `Hall : les guichets ouverts ne sont pas SBH Adventure puis USA Adventure (${ouverts.map((z) => z.nom).join(' | ')})`);
+  verifier(fermes.length === 4, `Hall : ${fermes.length} guichets fermés au lieu de 4`);
   for (const z of zones) verifier(z.l >= 43.5 && z.h >= 43.5 && z.x >= -1 && z.d <= L + 1 && z.y >= -1 && z.b <= H + 1, `Hall : zone « ${z.nom} » trop petite ou hors de l'écran (${Math.round(z.l)}×${Math.round(z.h)} en ${Math.round(z.x)},${Math.round(z.y)})`);
   const tableau = await p.$eval('.hall-tableau', (e) => ({ lignes: [...e.querySelectorAll('span')].map((s) => s.textContent), coupe: e.scrollHeight > e.clientHeight + 1 }));
   verifier(tableau.lignes.length === 6 && !tableau.coupe, `Hall : le panneau des départs ne montre pas ses six lignes en entier (${tableau.lignes.length}, coupé : ${tableau.coupe})`);
@@ -3011,7 +3017,21 @@ if (SEUL) { // un seul lieu
   // La sauvegarde d'essai commence avant le choix du personnage : on le fait, sinon sa fenêtre cache les bulles.
   if (await p.$('.monde-carte [data-avatar]')) { await p.tap('.monde-carte [data-avatar]'); await pause(700); }
   if (SEUL === 'ile') await essayerLieu(ile);
-  else {
+  else if (SEUL === 'newyork' || SEUL === 'tour') {
+    // La carte USA (New York) et le hall de sa tour : on y arrive par leur scène d'essai, puis on essaie chaque élément.
+    await p.goto('about:blank'); await p.goto(`${ADRESSE}#scene=${SEUL}`);
+    await p.waitForFunction(() => !!window.__monde, null, { timeout: 90000 }); await pause(2500);
+    await passerCartes();
+    verifier((await p.evaluate(() => window.__monde.etat())).lieu === SEUL, `${SEUL} : la scène n'y mène pas`);
+    await essayerLieu(lieux.find((l) => l.id === SEUL));
+    if (SEUL === 'newyork') { // la trottinette : son bouton, assez grand pour le doigt ; on monte, on descend
+      const b = await p.$('.monde-trottinette');
+      verifier(!!b && await b.evaluate((e) => { const q = e.getBoundingClientRect(); return !e.hidden && q.width >= 44 && q.height >= 44 && q.right <= innerWidth; }), 'Trottinette : bouton absent ou trop petit');
+      verifier(await p.evaluate(() => window.__monde.rouler(true)) === true, 'Trottinette : on ne monte pas dessus en ville');
+      verifier(await p.evaluate(() => window.__monde.rouler(false)) === false, 'Trottinette : on n’en descend pas');
+      await photo('newyork-trottinette');
+    }
+  } else {
     const b = ile.objets.find((x) => x.interieur === SEUL);
     if (!b) { console.error(`Lieu inconnu : ${SEUL}`); process.exit(2); }
     await entrerEtEssayer(b);

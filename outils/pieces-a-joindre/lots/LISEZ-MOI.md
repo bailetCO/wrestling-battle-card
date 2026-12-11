@@ -88,6 +88,7 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
 - Lot « Personnages, suite » (`3d-persos-2.json`, 10/12/2026) : 11 personnages qui ont une fiche 4 vues et pas de modèle
   (joueuse, 4 tenues du joueur, rival, commentateur, arbitre du club, 3 professeurs incognito), même prompt que le lot
   « Créateurs du monde » (rendu validé par Corentin le 10/12).
+- Lot « Tokyo, essai de style » (`3d-tokyo-essai.json`, 10/12/2026) : 18 GLB pour l'essai de nouveau style visuel (quartier d'Asakusa) : porte à lanterne, temple, pagode, torii, trois boutiques, immeuble d'angle, mobilier de rue, bateau, trois arbres. Nouveauté : décors de dessin animé peints (couleurs par sommets ou une texture de 512 px au plus), poids maximum par fiche (4,4 Mo au total). Page : https://claude.ai/artifact/Xq7UZTHRBf4QzB2BufYphw.
 - Une pièce peut finir par « #k/n » (la k-ième des n vues d'une planche, découpée par `construire-3d.py`). Mesurer un
   GLB reçu (triangles, textures, squelette, animations) : `node outils/pieces-a-joindre/mesurer-glb.mjs fichier.glb`.
   État de tout ce qui doit exister en 3D : `docs/monde-ouvert/modeles-3d-etat.md`.
@@ -199,6 +200,11 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   « Prompts 3D — Créateurs, suite » https://claude.ai/artifact/AmeRUcG6iH4L9wgMf9iyyA, **au gabarit à 15 pièces
   articulées** (écrit dans chaque fiche, comme `3d-eric-blackout.json`), annoncée sur le fil n° 244. Le lot d'images
   `monde-eric-blackout.json` a été annoncé dans le même message (il ne l'avait jamais été).
+- `usa-new-york.json` : carte USA, New York (10/12/2026) : l'hôtesse de la Tour des Champions universitaires (fiche pour son
+  modèle 3D), une planche de 4 icônes (tour, trottinette, hélicoptère, route barrée), l'illustration d'annonce
+  « USA Adventure », page https://claude.ai/artifact/RAgmLqqDxX54rr6saFDHTQ.
+- `ny-badge-dos.json` : badge « New York Collection » et dos de carte de la série New York (11/12/2026), page
+  https://claude.ai/artifact/8oJe65fXqqbkK1fxgmdBbd (aucune photo). Sorties : `generations/ny/badge.png`, `generations/ny/dos.png`.
 - `gestes-boutons.json` (10/12/2026, discussion secondaire) : les illustrations des 3 boutons de gestes du monde ouvert
   (Arraché de tête, Hanché, Bras à la volée) et un « geste surprise », une planche 2 × 2 dans le style des logos
   d'action. Page https://claude.ai/artifact/1NkbbP9BNxx9uuVWXyAhtZ. Sortie : `generations/gestes-boutons/planche-1.png`.

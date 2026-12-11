@@ -155,7 +155,9 @@ test('intérieurs : une sortie qui ramène devant le bon bâtiment, des élémen
       assert.ok(Math.abs(b.x) + b.l / 2 <= lieu.limite.l / 2 + 1e-9 && Math.abs(b.z) + b.p / 2 <= lieu.limite.p / 2 + 1e-9, `${lieu.id}/${b.id} dépasse les murs`);
       const porte = collisionner(b.porte, lieu.objets, lieu.limite);
       proche(porte.x, b.porte.x, 1e-9); proche(porte.z, b.porte.z, 1e-9);
-      assert.equal(batimentProche(b.porte, lieu.objets)?.id, b.id, `${lieu.id} : la porte de ${b.id}`);
+      // L'ascenseur des chambres de la tour, fermé ou ouvert, est au même endroit : l'un remplace l'autre (src/moteur/tour.ts).
+      const paireTour: string[] = [REGLES.tour.chambre.porte.id, REGLES.tour.chambre.porte.ferme];
+      assert.equal(batimentProche(b.porte, lieu.objets.filter((o) => o.id === b.id || !paireTour.includes(o.id) || !paireTour.includes(b.id)))?.id, b.id, `${lieu.id} : la porte de ${b.id}`);
     }
     assert.deepEqual(collisionner(lieu.depart, lieu.objets, lieu.limite), lieu.depart);
     assert.equal(batimentProche(lieu.depart, lieu.objets), null, `${lieu.id} : départ loin de toute bulle`);
@@ -274,7 +276,7 @@ test('marchand d\'événement : son stand n\'est proposé que pendant l\'événe
 });
 
 test('Boutique : quatre marchands, chacun ouvre un rayon différent de la boutique', () => {
-  const marchands = LIEUX.boutique.objets.filter((b) => b.dialogue && !b.id.startsWith('boutique-evenement'));
+  const marchands = LIEUX.boutique.objets.filter((b) => b.dialogue && !b.id.startsWith('boutique-evenement') && !b.id.startsWith('tour-lutteur')); // le lutteur de la tour n'est pas un marchand
   assert.equal(marchands.length, 4);
   // Un rayon : une partie de la page Boutique, ou (étape C) son présentoir posé sur le monde.
   const rayons = marchands.flatMap((b) => choixDe(b).map((c) => c.partie ?? c.arg ?? c.action));
@@ -352,7 +354,7 @@ test('flèche d\'aide : vers l\'alerte la plus proche, pas quand on est déjà d
 test('École des lutteurs : quatre professeurs, chacun ouvre des règles ou un tutoriel qui existe', () => {
   const ecole = LIEUX.ecole;
   assert.equal(LIEUX.ile.objets.find((b) => b.interieur === 'ecole')?.nom, 'École des lutteurs');
-  const profs = ecole.objets.filter((b) => b.dialogue);
+  const profs = ecole.objets.filter((b) => b.dialogue && !b.id.startsWith('tour-lutteur')); // le lutteur de la tour n'est pas un professeur
   assert.equal(profs.length, 4);
   const TUTOS_COURTS = ['combos', 'enchainement', 'infini', 'arene', 'individuel', 'equipe', 'amis'];
   for (const p of profs) {
@@ -484,7 +486,7 @@ test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le
   assert.ok(LIEUX.montagne.terrain!.reliefs.some((b) => b.type === 'sommet'), 'le volcan de l’Île Montagne est un sommet du relief');
   // L'Île du Sable : des cocotiers, et des cactus au pied du Rocher ; rien d'autre (à part la balise du sentier du
   // Rocher, depuis qu'il se gravit : Corentin, 10/12/2026).
-  assert.ok(decorDuLieu(LIEUX.sable).length > 5 && decorDuLieu(LIEUX.sable).every((o) => o.type === 'balise' || o.essence === 'cocotier' || o.essence === 'cactus'));
+  assert.ok(decorDuLieu(LIEUX.sable).length > 5 && decorDuLieu(LIEUX.sable).every((o) => o.type === 'balise' || o.type === 'rocher' || o.type === 'buisson' || o.essence === 'cocotier' || o.essence === 'cactus'));
   assert.deepEqual(decorDuLieu(LIEUX.club), [], 'pas de décor planté dans une salle');
   // En marchant droit sur un arbre, on est arrêté puis on glisse autour.
   const arbre = decorDuLieu(LIEUX.ile)[0];

@@ -229,6 +229,41 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - Remplace le point « à confirmer » plus haut. Codé : `REGLES.skins.cartesAPlusieurs`, `carteDeLaPersonne`, un test.
 
 
+
+## Carte « USA » du hall : New York (Corentin, 10/12/2026, discussion à part, branche `claude/monde-ouvert-usa-map-3xvjmq`)
+- **Demande** : pas une île, une grande carte de la taille de tout l'archipel ; New York, un grand parc au centre de Manhattan, des immeubles autour ; tous les bâtiments utiles de l'archipel avec les mêmes interactions (la base commune des futures cartes) ; une tour de combat inspirée des championnats universitaires américains ; bords fermés par des barrières naturelles ou une autoroute barrée ; codes du monde ouvert, fidélité aux lieux réels.
+- **Réponses de Corentin (QCM)** : Manhattan entier, stylisé (Hudson à l'ouest, East River à l'est, baie au sud, ponts et tunnels barrés, autoroute barrée au nord) ; la tour s'appelle « Tour des Champions universitaires » (pas de nom ni de logo de marque), à Midtown ; **trois modes au choix dans le hall de la tour** (tableau de 5 combats, un combat par étage sur 30 étages, montée sans filet) ; tous les bâtiments de l'Île principale, de l'Île Compétition et de l'Île Sociale, même sauvegarde, sans ponts à gardiens.
+- **Plan en 5 étapes** : 1 le terrain ; 2 le guichet USA (aperçu d'essai) ; 3 les bâtiments utiles ; 4 la tour (chiffres par simulation) ; 5 fin de lot (cartes, montre, dialogues, prompts d'images, séance iPhone).
+- **Étape 1 codée (le terrain seul)** : règles `src/moteur/ville.ts`, chiffres `REGLES.monde.newYork`, lieu `src/monde/new-york.ts` (`LIEUX.newyork`), dessin `src/monde/ville3d.ts`, 11 tests (`tests/ville.test.ts`). 206 pâtés de maisons, 381 immeubles (5 quartiers de hauteurs différentes, 5 gratte-ciels à leur place), Central Park (3 lacs, 2 buttes, allées, 108 arbres), 6 squares, 3 ponts et 2 tunnels barrés, l'autoroute barrée du nord. Visible seulement par les scènes d'essai `#scene=newyork` et `#scene=newyork-parc`.
+- **À confirmer par Corentin** : la taille (89 000 m², soit 3 fois la surface de terre de toutes les îles réunies, 53 s de course du nord au sud ; un seul jeu de chiffres à changer pour la réduire) ; l'arrivée à Battery Park (pointe sud) ; Broadway en diagonale n'est pas tracé.
+- **Pas encore** : aucun bâtiment utile, pas de tour, guichet USA toujours fermé, mini-carte et Carte en grand non adaptées (rond vert), textes des panneaux « route barrée », aucun personnage. Non vérifié : un vrai iPhone (fluidité, caméra dans le dos entre les immeubles).
+- **Étapes 2 à 5 codées (10/12/2026)**, après la validation de Corentin (taille et arrivée à Battery Park validées ; Broadway tracée ; trottinette électrique demandée) :
+  - **Broadway** : avenue en diagonale d'Union Square à l'angle sud-ouest de Central Park puis au nord-ouest (`REGLES.monde.newYork.broadway`) ; aucun immeuble dessus.
+  - **Trottinette électrique** : bouton rond en bas à droite, en ville seulement (`src/moteur/trottinette.ts`, `REGLES.monde.trottinette` : 17 m/s au lieu de 8). On la range en entrant dans un bâtiment.
+  - **Guichet USA** : `essai: true` dans `REGLES.hall.aventures` ; fermé pour les joueurs, ouvert seulement dans l'aperçu d'essai (`ouvrirAventuresEssai`, appelé par `outils/apercu-jeu/apercu.ts`). Arrivée à l'héliport de Battery Park (`REGLES.hall.arrivees`), vol « WBC 002 ». L'hélicoptère et la borne ramènent au Hall. Une sauvegarde placée à New York et ouverte dans le vrai jeu ramène au point sûr (`lieuPermis`).
+  - **Bâtiments utiles** : 26 éléments repris de l'archipel avec les mêmes identifiants, fenêtres et intérieurs (`REGLES.monde.newYork.lieux`, `construireNewYork`), placés sur des lieux réels (club à Central Park South, boutique sur la 5e Avenue, quêtes et kiosque à Times Square, classement au pied de l'Empire State, Route des Nations au siège des Nations unies, etc.). **Retour sur la bonne carte** : le jeu retient la grande carte d'où le joueur est entré (`depuis` dans la position ; `origineApres`, `sortieVers` dans `src/moteur/position.ts`) et l'y fait ressortir.
+  - **Tour des Champions universitaires** (`src/moteur/tour.ts`, `REGLES.tour`, 15 tests) : bâtiment à Midtown, hall avec trois épreuves. Tableau : 5 combats d'affilée, une défaite élimine. Étages : 30 étages, champion des États-Unis tous les 5 étages, une défaite ramène au dernier palier. Sans filet : l'Endurance ne revient qu'en partie (+50 %, au moins 50 % au départ), une défaite renvoie au rez-de-chaussée, record gardé. Chaque combat est un combat du monde (`REGLES.cartesNiveaux.combats`) : expérience pour le lutteur et son équipe. **Chiffres à confirmer** ; simulation : `npx tsx scripts/simuler-tour.ts`.
+  - **Cartes** : la mini-carte et la Carte en grand dessinent la ville (pâtés de maisons, parc, lacs, Broadway) ; pas de vue « Archipel » en ville.
+  - **Caméra en ville** : elle ne recule jamais dans un immeuble ; empêchée de reculer, elle monte et regarde d'en haut (`vueDegagee`, `hauteurVue`).
+- **Reste ouvert** : chiffres de la tour ; images et modèles 3D (page « Pièces à joindre ») ; panneaux « route barrée » sans texte ; habitants et dialogues propres à New York ; la montre et « Y aller » non vérifiés en ville ; ouverture du guichet aux joueurs (décision de Corentin, après la séance iPhone).
+
+### Tour des Champions : la grande montée et les lutteurs des maisons (Corentin, 10/12/2026)
+
+- **Demande** : s'inspirer de la tour de combat d'un dessin animé (règles retrouvées : 251 étages, +10 / −10 étages jusqu'à
+  l'étage 190, prime qui grandit, chambre à l'étage 100, plus d'argent à partir de 200, 10 victoires avant 4 défaites pour
+  défier un maître d'étage, délai de 90 jours, 21 maîtres aux étages 230 à 250). Seule la partie « 10 victoires, 21 maîtres »
+  a été confirmée par une recherche ; le reste vient de la mémoire de Claude. Aucun nom ni personnage repris.
+- **Réponses (QCM)** : on garde les trois épreuves et on ajoute la montée en 4e ; 250 étages ; les lutteurs des maisons :
+  chacun une fois par semaine ; récompense : de l'or, et parfois un objet.
+- **Fait** : 4e épreuve « Le registre de la grande montée » dans le hall ; six lutteurs américains dans les maisons (les
+  mêmes maisons servent à l'archipel et à New York), cachés tant que la carte USA est fermée. Détail des règles : cahier des
+  charges, « La Tour des Champions universitaires ». 24 tests (`tests/tour-montee.test.ts`).
+- **Simulation** (`FORT=1 npx tsx scripts/simuler-montee.ts 200`) : l'étage 200 à la force « ordinateur fort » était presque
+  impossible (1 à 2 % de réussir 10 victoires avant 4 défaites, même pour un expert). Passé à « normal, carte de niveau 3 » :
+  environ 29 % par tentative pour un expert (Légendaire niv. 25), 11 % pour un confirmé, 1 % pour un débutant. **À confirmer.**
+- **Reste** : pas d'illustration propre aux six lutteurs (ils ont le personnage standard du monde) ; la chambre de l'étage 100
+  n'est qu'une prime, pas une pièce à visiter.
+
 ## Combat 3D : quatre réponses de Corentin (discussion « combat 3D », 10/12/2026, QCM)
 - **Animations** : on attend le retour de Higgsfield (essais `3d-combat-lutteur-squelette` et `3d-combat-essai-double-jambe`) ;
   aucune animation de combat posée par le code d'ici là. Remplace « poses à la main » du 09/12.
@@ -409,6 +444,309 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   question posée à Corentin (phrase entière / message complet / laisser) : **« Laisser comme ça »**, rien de changé.
 - Les réparations du haut de l'écran faites avant la photo (annonce du ciel, objectif sur deux lignes) restent : défauts réels.
 
+### Chambre de l'étage 100, habitants et panneaux de New York (Corentin, 10/12/2026)
+
+- **Demande** : « La chambre de l'étage 100 doit être une pièce à visiter en plus d'une prime » (lu ainsi : la dictée a écrit
+  « clim ») ; bilan précédent validé : dialogues des habitants, panneaux, Kit communication à l'ouverture du guichet.
+- **Fait** : la chambre (lieu `tour-chambre`, 14 × 12 m : lit, fenêtre, carnet), par « L'ascenseur des chambres » du hall,
+  fermé sans la clé ; 10 habitants et 9 panneaux « route barrée » à New York (textes : `REGLES.monde.newYork`).
+- **Choix de Claude, à confirmer** : le contenu de la chambre, les dix habitants et leurs phrases.
+- **Reste** : le Kit communication WBC (à l'ouverture du guichet USA aux joueurs).
+
+
+## Essai de style « Tokyo » (Corentin, 10/12/2026, branche `claude/monde-ouvert-usa-map-3xvjmq`) — carte USA en pause
+- **Demande** : juger jusqu'où monter en qualité visuelle (esprit dessin animé peint, belle eau, ombres douces, ciel soigné,
+  lumière chaude ; on s'inspire d'un niveau de qualité, on ne copie rien), sur un petit quartier fidèle au vrai Tokyo, et
+  essayer le format paysage. Sans quêtes ni bâtiments utiles. À part : rien ne change dans l'archipel ni à New York.
+- **Réponses (QCM)** : Asakusa ; décors 3D à faire générer : porte et temple, boutiques, mobilier de rue, arbres ; comparaison :
+  le même quartier dans les deux styles, avec un bouton.
+- **Fait** : page à part `outils/essai-tokyo/` (plan `quartier.ts` + 7 tests `tests/essai-tokyo.test.ts`, formes `formes.ts`,
+  rendu `monde.ts`, page `main.ts`/`index.html`, construction `node outils/essai-tokyo/construire.mjs` → un seul fichier de
+  767 Ko). Bouton STYLE, panneau ESSAI (couches une à une : décors, sols, eau, ciel, ombres, pétales ; caméra du jeu ou basse ;
+  finesse ; « Mesurer la fluidité »), format paysage. Lot de 18 prompts 3D `outils/pieces-a-joindre/lots/3d-tokyo-essai.json`
+  (plafond 4,4 Mo au total) ; un modèle reçu déposé dans `outils/essai-tokyo/modeles/tokyo-<nom>.glb` remplace seul la forme
+  provisoire. Photos : `docs/monde-ouvert/photos/essai-tokyo/`.
+- **Mesures (ordinateur sans carte graphique, donc seulement relatives)** : nouveau style sans ombres ≈ même coût que le style
+  actuel ; les ombres douces multiplient le temps par image par 2,5 environ ; eau, ciel, sols peints et pétales coûtent peu.
+  La vraie fluidité se mesure sur l'iPhone avec le bouton de la page.
+- **Constat** : la caméra du jeu (haute, plongeante) ne montre jamais le ciel en portrait ; une caméra plus basse change plus
+  l'image que tout le reste. Décision à prendre par Corentin.
+- **Pour retirer l'essai** : supprimer `outils/essai-tokyo/`, `tests/essai-tokyo.test.ts`, le lot `3d-tokyo-essai.json` (et sa
+  ligne dans `lots/LISEZ-MOI.md`), `docs/monde-ouvert/photos/essai-tokyo/`. Rien d'autre n'en dépend.
+- **Validé par Corentin (10/12/2026, après essai sur son iPhone)** : « Je valide le nouveau style ». Mesure réelle sur
+  l'iPhone : 59 à 60 images/s dans les deux styles, y compris devant le temple (160 495 triangles, ombres douces allumées).
+  Les ombres douces ne sont donc pas un frein sur son téléphone ; reste à mesurer sur un téléphone plus ancien.
+- **Défaut vu sur ses photos** : sur la rive, sous un cerisier, la caméra du jeu passe en vue droite du dessus et le joueur
+  devient minuscule (dans les deux styles). À corriger.
+- **Réponses de Corentin (QCM, 10/12/2026)** : suite = finir Tokyo d'abord (poser les 18 décors générés, corriger les défauts,
+  juger le résultat final avant d'aller plus loin) ; caméra = un bouton pour choisir (basse ou celle du jeu) ; format paysage
+  validé.
+- **Fait** : bouton rond « VUE » (caméra basse / caméra du jeu). Défaut de la plongée sous les arbres corrigé : un arbre ne
+  déplace plus la caméra (`BATIMENTS` seuls la font plonger, `ARBRES` à part) et le joueur caché par un décor reste visible en
+  silhouette bleue. Un test de plus (8). Photo : `photos/essai-tokyo/silhouette-arbre.jpg`.
+
+## Aperçu du nouveau style sur l'archipel et New York (Corentin, 10/12/2026, branche `claude/monde-ouvert-usa-map-3xvjmq`)
+- **Demande** : « un aperçu du nouveau style sur les USA et sur l'archipel ». **Réponses (QCM)** : ambiance + un coin refait ;
+  les deux cartes ensemble.
+- **Fait, dans l'aperçu d'essai seulement** (bouton rond « STYLE » à gauche, qui recharge la page ; rien dans le vrai jeu) :
+  `outils/apercu-jeu/style-essai.ts`. Ambiance : couleurs chaudes et contrastées, ombres plus fines, mer à vaguelettes et
+  reflets, grands sols peints (taches douces). Décors refaits avec les outils de l'essai Tokyo : à New York, immeubles
+  (boutiques, auvents, vitres, corniche, réservoir d'eau) et arbres à moins de 62 m de l'héliport, de l'entrée sud du parc et
+  de la tour ; sur les îles, tous les arbres (palmiers, cocotiers, cactus, tamariniers) et les maisons où l'on entre.
+- **Dans le code du jeu** : un seul crochet, `styleEssai()` dans `src/monde/scene.ts` (deux appels, sans effet quand
+  `window.__styleEssai` est absent, donc sans effet pour les joueurs).
+- **Mesures** : décor refait ≈ 280 000 triangles à New York (1,4 million au premier essai : rayon réduit, formes simplifiées),
+  ≈ 77 000 sur l'Île principale. Images par seconde à mesurer sur l'iPhone (compteur « i/s » en haut à droite).
+- **Limites connues** : les maisons refaites perdent leur enseigne ; les bâtiments utiles de New York et les gratte-ciels
+  lointains restent en volumes simples ; le ciel est celui du jeu.
+- **Pour retirer** : supprimer `outils/apercu-jeu/style-essai.ts`, son bloc dans `apercu.ts`, le crochet `styleEssai` de
+  `scene.ts`. Photos : `docs/monde-ouvert/photos/style-essai/`.
+
+## Nouveau style appliqué au monde ouvert (Corentin, 10/12/2026 : « je valide le style, on peut l'appliquer au jeu complet du mode ouvert »)
+- **Réponses (QCM)** : nouveau style par défaut + un réglage pour revenir au style simple ; archipel et New York dans un
+  seul lot ; intérieurs compris, meubles compris ; le bouton VUE (caméra basse) avec ce lot.
+- **Plan en 5 étapes** : 1 le style dans le vrai jeu, avec son réglage ; 2 l'archipel entier (enseignes des maisons,
+  rochers, ponts) ; 3 New York entier (détail de près, simple de loin) ; 4 sécurité fluidité (le jeu allège tout seul) ;
+  5 intérieurs et meubles, puis fin de lot (robot sur tous les lieux, photos, séance iPhone, Kit communication).
+- **Étape 1 faite** : réglage `style` (« nouveau » par défaut, « simple ») dans `ReglagesMonde`, choisi sur la Caméra de
+  Corentin (« Changer le style du monde »), gardé dans la sauvegarde (une ancienne sauvegarde prend « nouveau »). Dessin :
+  `src/monde/style.ts` (ex-aperçu), outils communs `src/monde/peint.ts` (l'essai Tokyo s'en sert aussi). Le robot de test
+  garde le style simple (image légère). Le bouton STYLE de l'aperçu est retiré : le réglage du jeu le remplace.
+- **Constat pour le bouton VUE** : le jeu a déjà le choix de caméra (« dans le dos », basse, par défaut ; « vue de haut »)
+  sur la Caméra de Corentin. Il reste à ajouter la silhouette du joueur derrière les décors, et à voir avec Corentin s'il
+  veut un bouton directement à l'écran.
+- **Attention fusion** : `src/monde/scene.ts` est aussi modifié par la discussion « monde ouvert ».
+- **Reste** : étapes 2 à 5 (de préférence dans une discussion neuve : celle-ci est très longue).
+- **Étape 2 faite (archipel entier)** : les maisons gardent ce qui les fait reconnaître (on ne cache que le mur, le toit et
+  la porte du style simple : l'auvent de la Boutique, la forge, les fenêtres du Club, le ponton du Port restent) ; kiosques
+  ronds (toit conique, fanions) ; rochers arrondis ; mer vivante et bois peint sur les ponts ; silhouette du joueur derrière
+  un décor (`silhouetter`, nouveau style, dehors). Les mêmes règles valent en ville (bâtiments utiles de New York).
+  Mesuré : Île principale ≈ 74 000 triangles de décor refait, Île des Lutteurs ≈ 105 000. Photo :
+  `photos/style-essai/archipel-etape2.jpg`. Non refaits : stands de foire, panneaux, boîtes aux lettres, sommets,
+  entrées de pont, personnages sans modèle.
+- **Étapes 3 et 4 faites (New York entier, sécurité fluidité)** : la ville est refaite autour du joueur, carré de 40 m par
+  carré (construit à moins de 100 m, rendu aux volumes simples au-delà de 125 m, un carré toutes les 0,12 s au plus) :
+  `majVille`, règle `carreVoulu`. Autour de la tour : 15 carrés, ≈ 225 000 triangles. Sécurité : `fluiditeSuivante`, quatre
+  niveaux (rayon 100/75/55/40 m, ombres 2048/1024/éteintes, finesse d'image 2/2/1,5/1) ; trois fenêtres de 2 s sous
+  40 images/s font descendre d'un niveau, jamais remonter. Mesuré ici (machine sans carte graphique) : de 3-4 à 20 images/s
+  en trois niveaux, 225 000 → 103 000 triangles. Pour les photos et mesures : `window.__styleFixe` fige le niveau ;
+  `__styleNiveau`, `__styleVille` donnent l'état. Les anciens `rayonVille` et `centresVille` sont retirés.
+- **Reste** : étape 5 (intérieurs et meubles), puis fin de lot ; ce qui n'est pas refait dehors (stands, panneaux, sommets,
+  entrées de pont, personnages sans modèle, bâtiments à part de New York comme la tour).
+
+## New York : trois maquettes, choix « B + C » (Corentin, 10/12/2026)
+
+Page des maquettes : https://claude.ai/artifact/FfbExjeUMJjBgk1FRhVNyS — plans dans `photos/new-york-maquettes/`
+(dessinés par le vrai moteur `construireVille` avec des réglages modifiés ; rien n'est encore changé dans le jeu).
+
+- **A, ajustée** (329 immeubles) : non retenue.
+- **B, moitié moins** (170 immeubles au lieu de 338) : **retenue**. Un immeuble par pâté (`lot` 10), rues de 8 m
+  (`largeurRue`), 13 petits parcs, un parvis pour chacun des 5 gratte-ciels célèbres, hauteurs réglées (hautes au milieu
+  de l'île et face au parc, basses vers les quais). Poids du décor : environ 52 % de l'actuel.
+- **C, la ville des cinq arènes** : **retenue, par-dessus B, en deuxième étape**. Cinq quartiers aux toits de couleur,
+  une arène et un champion par quartier, une ligne de métro de 6 stations.
+
+Règles de C décidées en QCM :
+- Champions : **5 nouveaux personnages** inventés, un par quartier (portraits à générer : page « Pièces à joindre »).
+- Ordre : **libre, mais la force monte** — le 1er champion battu est facile, le 5e difficile, quel que soit le quartier.
+- Récompense : **les arènes ouvrent la Tour** — la grande montée (250 étages) ne s'ouvre qu'après les cinq arènes.
+  Change une règle en place (cahier des charges, « La Tour des Champions universitaires ») : à écrire avec le code.
+- Métro : gratuit, **une station s'ouvre quand on y est passé à pied**.
+
+Reste à décider avant de coder C : les noms et styles des 5 champions, les pièces gagnées par arène, ce que devient
+un joueur déjà engagé dans la grande montée, l'emplacement exact des arènes et des stations.
+
+### Étape 1 faite : le plan B est dans le jeu (11/12/2026)
+
+- `REGLES.monde.newYork` : `largeurRue` 8, `lot` 10, 8 parcs de quartier en plus, `horizon`, `parvis` ; le moteur
+  (`src/moteur/ville.ts`) pose chaque gratte-ciel célèbre seul sur son pâté. 170 immeubles, 5 gratte-ciels nommés.
+- Ajustements : l'Empire State est plus étroit (4,5 m) pour laisser la place du lieu « classement » à son pied ; le parc
+  de Harlem Est est descendu d'une rangée (on n'y entrait pas tout au nord).
+- Vérifié : `tests/ville.test.ts` 18/18, hall / position / trottinette 43/43, robot `LIEU=newyork` sans défaut, sans
+  sortie, sans erreur ; photo `photos/new-york-maquettes/plan-b-dans-le-jeu.jpg`. Suite complète : en fin de lot.
+
+### Étape 2, décor : quartiers colorés et cinq arènes (11/12/2026)
+
+- `REGLES.monde.newYork.quartiers` : chaque quartier a ses `facades`, son `toit` et son `arene` (id, nom, place) ;
+  `REGLES.monde.newYork.arene` : la taille du bâtiment. Chaque immeuble connaît son `quartier` (`src/moteur/ville.ts`).
+- Les arènes : Harlem (10,5 ; −225), Upper East Side (31,5 ; −99, face au parc), Midtown (31,5 ; 45), Village
+  (31,5 ; 135 — le pâté de la maquette était pris par le café du Village), Wall Street (10,5 ; 207). Bâtiment bas en
+  pierre, bandeau aux couleurs du quartier, toit doré ; en or sur la carte et la mini-carte. Pour l'instant un décor :
+  ni porte ni combat (étape 3).
+- Vérifié : ville / hall / position / trottinette 62/62 ; photo `photos/new-york-maquettes/plan-c-quartiers-arenes.jpg`.
+
+### Étape 2, champions et série « NY » (11/12/2026)
+
+- **Les cinq champions** (QCM) : Harlem — Tyrell Banks (attaquant) ; Upper East Side — Grace Whitman (technicienne) ;
+  Midtown — Jake Morrow (équilibré) ; Village — Lena Santoro (rusée) ; Wall Street — Victor Stern (finisseur).
+  Personnages inventés.
+- **Fiches personnage 4 vues** : lot `outils/pieces-a-joindre/lots/monde-champions-ny.json`, page
+  https://claude.ai/artifact/YVnwv8b7uP4rdjxSyEwtMC ; sorties attendues dans `generations/monde-champions-ny/`.
+- **Cartes à collectionner, nouvelle série « NY »** (demande de Corentin : un design nouveau, avec des éléments des
+  cartes très illustrées). Trois maquettes : https://claude.ai/artifact/Tj6kGgsyuTi87mKqrfrevn, copie dans
+  `direction-artistique/serie-ny/` — 1 scène de quartier, 2 panorama en cinq cartes, 3 plaque de station.
+  Choix et règles de ces cartes (comment on les gagne, leurs chiffres) : à décider.
+- Suite (QCM) : Corentin garde **l'idée du panorama** (les cinq cartes forment un seul dessin) et demande trois
+  nouvelles maquettes centrées sur les détails qui donnent envie de collectionner : 1 « du matin au soir » (l'heure,
+  le pigeon caché, le mot du champion, les repères de raccord), 2 « la ligne des champions » (la ligne de métro qui
+  continue, le ticket, le plan dans la collection), 3 « nuit de victoire » (le sceau daté de la victoire du joueur,
+  l'arène qui brille, les fenêtres qui scintillent). Même lien ; copies `direction-artistique/serie-ny/maquettes-2-panorama.*`.
+- **Obtention** (QCM) : la carte d'un champion se gagne **en le battant la première fois** dans son arène, une seule fois.
+- **Patron retenu pour la série « NY »** (QCM, 11/12/2026) : « du matin au soir » — le panorama traverse une journée,
+  de l'aube à Harlem à minuit à Wall Street — avec **un rappel de l'arène** du champion dans le décor de sa carte,
+  **le pigeon caché**, **le mot du champion** et **le reflet brillant**. Non retenu : le sceau daté de la victoire.
+  Maquette : `direction-artistique/serie-ny/maquette-retenue.*`.
+- Reste à faire pour la série : les 5 illustrations raccordées (prompts à préparer une fois les fiches 4 vues
+  générées), le thème « ny » dans `src/page/carte-serie.ts`, les chiffres des cartes, l'écran panorama de la collection.
+
+### Étape 3 : les combats des arènes (11/12/2026)
+
+Décisions de Corentin (QCM) : force comme les paliers de la tour ; 100 pièces par arène + 500 pour les cinq ; une
+seule revanche dans l'arène, puis chaque champion attend sur l'une des dernières marches de la tour (étages 245 à 249,
+le 250 reste au Légendaire des États-Unis) ; tout le monde passe par les arènes pour la grande montée ; carte Épique
+dans l'arène, Légendaire dans la tour.
+
+- Fait : règles et tests (`src/moteur/tour.ts`, `tests/arenes.test.ts`), dix cartes `CARTES_NY`, les cinq champions
+  devant leur arène, le dialogue (défi, revanche, rendez-vous), le combat, les récompenses, le registre fermé.
+- Les fiches 4 vues des champions ont été générées par la session locale (branche `generations-chrome`, copiées dans
+  `generations/monde-champions-ny/`). Prompts des cinq illustrations du panorama : `outils/pieces-a-joindre/lots/serie-ny.json`,
+  page https://claude.ai/artifact/RpZXKUJbvBWV3RCQv9tCMv (demandées à la session locale).
+- Pas encore fait : le patron « NY » de la carte et l'onglet de la série dans la collection (attendent les
+  illustrations) ; le visage et le modèle 3D des champions (ils sont des bonshommes simples) ; la fiche de style avant
+  le combat ; l'écran de fin d'un combat d'arène n'a pas été vu de bout en bout (règle testée, écran non joué).
+- À confirmer par Corentin : les 80 pièces de la revanche.
+
+### Étape 4 : le métro (11/12/2026)
+
+- Décidé par Corentin : gratuit ; une station s'ouvre une fois visitée à pied ; six stations (les cinq arènes et la tour).
+- Choix de Claude (à cause de la règle « deux choix au plus par petite fenêtre ») : le métro est **une ligne**. D'une
+  station, on va à la prochaine station ouverte en direction de Harlem ou de Wall Street ; pour traverser la ville, on
+  enchaîne (la fenêtre de la station d'arrivée s'ouvre toute seule).
+- Bouches de métro : kiosques verts provisoires (pas de modèle 3D dédié), au coin sud-est des pâtés.
+- Vérifié : tests du métro (7), essai dans l'aperçu (deux stations visitées, trajet, aucune erreur, aucune sortie
+  vers le vrai serveur), robot sur New York.
+- Reste : un vrai modèle de bouche de métro ; les stations sur la grande carte ; à confirmer : 80 pièces la revanche.
+
+### Métro, deuxième version : escalier, gare, contrôleuse et roulette (Corentin, 11/12/2026)
+
+- Demande de Corentin (avec quatre photos du métro parisien) : la station est un bâtiment ; le joueur se présente
+  devant un escalier qui plonge dans le sol (panneau « Metropolitain » et numéro de la gare) ; dedans, une gare ; devant
+  les rails fermés par des protections, une contrôleuse demande où aller, avec une roulette (pas de choix multiples).
+- Ses réponses (QCM) : la roulette n'ouvre que les stations visitées (les autres grisées, cadenas) ; quai aux
+  couleurs du quartier ; contrôleuse en silhouette simple pour l'instant ; petit trajet animé.
+- Fait : la première version (kiosque vert, deux boutons de direction) est remplacée. Photo :
+  `photos/new-york-maquettes/metro-escalier-gare-roulette.jpg`.
+- Choix de Claude : une station entre au plan quand on y **descend** (et non plus en touchant un kiosque) ; l'escalier
+  est étroit (1,1 m) parce que le trottoir à côté de la tour ne laisse que 1,5 m ; entrée inspirée des photos, en
+  formes simples, sans copier une entrée existante.
+- Reste : l'image de la contrôleuse (fiche 4 vues), un vrai modèle 3D de l'entrée, les stations sur la grande carte.
+
+### Tokyo : les 18 décors 3D reçus sont dans l'essai de style (11/12/2026)
+
+- Reçus de la discussion « Synchronisation JARVIS » (page privée des 44 décors, paquets 6 à 8) : 18 fichiers GLB,
+  empreintes md5 vérifiées, 1,9 Mo en tout. Déposés dans `outils/essai-tokyo/modeles/` : ils remplacent les formes du code.
+- L'essai lit chaque modèle une seule fois et le dessine en série (une série par pièce et par zone de 30 m).
+- Contrôle (photos : `photos/tokyo-18-decors/`) : les 18 s'affichent, à la bonne taille à côté du joueur, bien posés
+  et tournés du bon côté ; aucune erreur. Mesure sur 13 vues : 35 à 58 % de triangles en moins qu'avec les formes du
+  code, 1 à 38 appels de dessin en plus. La page pèse 3,2 Mo (0,75 Mo avant).
+- Remarques : l'immeuble d'angle est plus sombre et plus gris que demandé (beige, fenêtres éclairées) ; les boutiques
+  ont les côtés et l'arrière nus (invisible dans la rangée, visible aux deux bouts) ; le sanctuaire, le koban, les
+  bancs et les maisons restent des formes du code (pas de modèle demandé).
+- Non vérifié ici : les images par seconde sur un vrai iPhone (l'ordinateur de contrôle n'a pas de carte graphique).
+- Les 26 décors de l'île principale (paquets 1 à 5) attendent l'accord de Corentin.
+
+## Les 26 décors 3D de l'île principale (11/12/2026)
+
+- Posés dans le jeu : Maison du club, Maison du lutteur, Boutique, Vestiaire, Forge, Kiosque, École, Maison de Corentin, Port,
+  tableau des quêtes, boîte aux lettres, bunker (fermé et ouvert), avion, navette, portique des ponts, belvédère (mât, table,
+  bornes), balise de sentier, et les quatre arbres (cocotier, palmier, cactus, tamarinier) dessinés en séries par zones de 40 m.
+- Réglages dans `REGLES.monde.decors3d` (config.ts) ; fichiers dans `src/monde/modeles/decors/` (allégés : 2,0 Mo au lieu de 3,0).
+- Les mêmes modèles servent aux boîtes aux lettres et aux navettes des autres îles. À New York, les maisons restent des
+  immeubles : seuls la boîte aux lettres et le tableau des quêtes y sont repris (`enVille`).
+- En attente (`enAttente`) : `piste-elements` (manche à air, cabane, bornes) et `rocher`, pas encore posés.
+- Mesure (aperçu, 15 vues) : autant de triangles qu'avant (de −19 % à +22 % selon la vue), mais plus d'appels de dessin
+  (+0 % à +60 %, +28 % en moyenne). Fluidité réelle sur iPhone à vérifier par Corentin.
+- Photos : `docs/monde-ouvert/photos/ile-26-decors/`.
+
+- Revanche à l'arène : 80 pièces, validé par Corentin (11/12/2026).
+
+### Décors de l'île : les deux derniers modèles (11/12/2026)
+
+- `piste-elements` est posé : la cabane « Hall WBC » (pièce Hut, taille 0,8), la manche à air (à 45 % de la piste, déplacée
+  car un palmier la cachait), un balisage tous les 4 m de chaque côté, deux tronçons de barrière derrière l'avion.
+- `rocher` est branché (dessiné en séries, comme les arbres), mais **aucun lieu du jeu n'a de rocher aujourd'hui** : on ne le
+  voit donc nulle part. Il servira dès qu'un lieu en plantera.
+- Photos : `docs/monde-ouvert/photos/ile-26-decors/piste-elements.jpg` et `piste-manche-cabane.jpg`.
+
+## Île principale : décor fourni et bâtiments jamais cachés (Corentin, 11/12/2026)
+
+- Demande : « une organisation plus fournie en décors », et « que les bâtiments ne soient pas cachés par un élément du décor ».
+  Réponses au QCM : Île principale d'abord ; agrandir seulement si besoin ; densité « fourni » ; directement dans le jeu.
+- Fait : 125 éléments de décor au lieu de 68 (64 arbres, 17 rochers à terre, 41 rochers dans l'eau au large du sable, 3 balises
+  de sentier — chiffres du moteur). Le nombre d'arbres ne monte pas (65 avant) : le semis est plus serré (un essai tous les
+  2,2 m, 2,8 m entre deux troncs), mais la vue dégagée en retire autant. Le « plus fourni » vient donc des 58 rochers.
+- Règle « vue dégagée » (`dansVueDegagee`, `REGLES.monde.relief.fourni`) : devant chaque élément, côté porte et côté caméra
+  (le sud), aucun arbre sur 7 m ; seulement, parfois, un petit rocher bas. Testée (`tests/decor-fourni.test.ts`).
+- L'île n'a pas eu besoin d'être agrandie. Les autres îles ne changent pas tant que celle-ci n'est pas validée.
+- Reste vrai : un arbre peut encore passer entre la caméra et le joueur (il apparaît alors en silhouette bleue, comme avant).
+- Photos : `docs/monde-ouvert/photos/ile-decor-fourni/` (avant : `ile-26-decors/`).
+
+## Île principale : les détails du sol (Corentin, 11/12/2026)
+
+- Demande : coquillages, palmes de palmier, meilleure fusion entre les chemins de terre et l'herbe, herbes et petits buissons.
+  « Seuls les buissons, on doit les contourner ; le reste, on marche dessus, avec un léger relief. »
+- Fait (formes simples provisoires, dessinées en séries) : 606 touffes d'herbe, 107 fleurs, 87 coquillages et étoiles de mer,
+  14 bois flottés, 127 groupes de galets, 24 palmes tombées, 8 noix de coco, 17 buissons (les seuls qu'on contourne).
+  Le long des chemins : 282 touffes d'herbe rase qui débordent, 63 plaques de terre, et une bande de couleur intermédiaire.
+- Règles : `src/moteur/sol-monde.ts` (détails) et buissons dans le décor planté ; chiffres `REGLES.monde.relief.sol` et
+  `fourni.ile.buissons` ; dessin `src/monde/sol3d.ts`. Tests : `tests/sol-monde.test.ts`.
+- Modèles 3D demandés à la discussion locale (lot « Détails du sol », 7 fichiers : coquillages, palme-tombee, herbes, fleurs,
+  buissons, galets, bordure-chemin). À brancher à la place des formes provisoires quand ils arrivent.
+- Mesure (aperçu, 6 vues, par rapport à avant le sol) : environ +20 % d'appels de dessin et +40 % de triangles. À vérifier sur iPhone.
+- Photos : `docs/monde-ouvert/photos/ile-sol/`.
+
+### Détails du sol : les modèles 3D reçus (lot 48, 11/12/2026)
+
+- Reçus de la discussion locale : 7 fichiers GLB (empreintes md5 vérifiées, sans texture, 13 à 41 Ko).
+- Branchés (6) : herbes, fleurs, coquillages, palme-tombee (palmes et noix de coco), galets (galets et bois flotté), buissons.
+  Réglage : `REGLES.monde.decors3d.sol` (une pièce par variante). Chaque pièce est fondue en une seule forme, dessinée en séries.
+- Non retenu (1) : bordure-chemin (barres vertes raides, plaque à angles vifs — la discussion locale l'avait signalé). Le bord
+  des chemins garde ma forme simple (herbe rase qui déborde). À redemander si Corentin veut mieux.
+- Mesure (6 vues) : mêmes appels de dessin qu'avec les formes provisoires, environ +15 % de triangles en plus.
+
+## Décor fourni et sol : validés et étendus aux autres îles (Corentin, 11/12/2026)
+
+- Corentin : « Le sol me plaît, je valide, et on garde les bordures de chemin comme ça. » Puis : étendre aux autres îles.
+- Étendu, avec les mêmes réglages, à : Compétition, Sociale, Sable, Lutteurs, Montagne, Événement. New York ne change pas.
+- Île du Sable : peu d'herbe et pas de fleurs (du sable partout).
+- Réparé au passage : avec le semis serré, un arbre pouvait se planter sur le tour de l'île du personnage d'événement (entre
+  deux points du tracé). Le tour est maintenant gardé libre sur tout son tracé (`surLeTour`).
+- Mesure (aperçu) : les autres îles affichent de 160 000 à 480 000 triangles selon la vue ; pas de mesure « avant » sur ces
+  îles. Fluidité à vérifier sur iPhone.
+- Photos : `docs/monde-ouvert/photos/iles-decor-sol/`.
+
+## Cartes New York : thème de la série (Corentin, 11/12/2026)
+- Mots de Corentin : « Je valide les 5 illustrations de New York. Tu peux lancer le thème New York des cartes. »
+- Fait : série `ny` (src/page/series.ts), illustrations `public/ny/`, cadre néon et pastille « NY » dessinés en code
+  (pas d'image de badge : choix de la discussion, à remplacer par un badge peint si Corentin en veut un), « New York
+  Collection », numéros 001/010 à 010/010, filtre « New York ». Test : `tests/serie-ny.test.ts`.
+- Écarts connus des illustrations, acceptés : personnages plus petits que demandé, second pigeon sur Grace, Lena sans
+  clin d'œil, Victor ne regarde pas par-dessus son épaule.
+- Pas encore fait : un onglet « New York » dans la Collection (les cartes gagnées apparaissent dans les listes et
+  l'équipe) ; un dos de carte New York. Photo : `docs/monde-ouvert/photos/cartes-ny/theme-new-york.jpg`.
+- Robot, tour complet du 11/12 : 3 défauts hors de ce travail (fiche « Mon équipe » au club et au vestiaire ; « Régler
+  le monde » de la Caméra de Corentin). La discussion principale annonce en avoir réglé (commit fd7670b6, sa branche).
+- Suite (même jour, mots de Corentin : « ajouter l'onglet dans la collection », « préparer un badge peint et un dos de
+  carte New York ») : onglet « New York » de la Collection (visible dès qu'une carte New York est gagnée, toujours pour
+  l'administrateur : choix de la discussion) ; « où l'obtenir » d'une carte New York. Badge et dos : lot
+  `outils/pieces-a-joindre/lots/ny-badge-dos.json`, page https://claude.ai/artifact/8oJe65fXqqbkK1fxgmdBbd, à générer par
+  la session locale. En attendant : pastille « NY » en code, dos habituel. Onglet non photographié (même gabarit que Beach).
+- Suite (même jour) : badge et dos générés par la session locale (branche generations-chrome, `generations/ny/`), posés
+  dans le jeu : `public/ui/ny/badge-ny.webp` (détouré, remplace la pastille « NY ») et `public/ui/ny/dos.webp` (ramené à
+  760 × 1064 comme les autres dos : le liseré du haut et du bas est rogné, choix de la discussion). Corentin ne les a
+  pas encore commentés. Photo : `docs/monde-ouvert/photos/cartes-ny/badge-et-dos.jpg`.
+- Corentin (11/12) : « Le badge et le dos me conviennent. » Validés. Il rassemble les discussions secondaires sur la
+  branche monde-ouvert : cette discussion attend son accord avant de fusionner à son tour (ne rien fusionner d'ici là).
 ## Poses réglées d'après des vidéos modèles (discussion secondaire, 10/12/2026 soir)
 
 - **Demande de Corentin** : trois vidéos de techniques servent de modèles. Vidéo 1 (« Correct Double Leg ») : la double
@@ -742,3 +1080,8 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   4. chacun se voit à gauche ; 5. le lutteur de l'ami glisse-t-il sans saccade ? ; 6. le « ! » au-dessus de l'ami quand
   il attaque, et la jauge pour répondre : a-t-on le temps ? ; 7. couper le wifi 3 secondes : « ne répond plus », puis
   reprise ; 8. la croix : l'autre voit « Victoire » ; 9. écran de fin et « Retour ».
+
+- Fusion (11/12, accord de Corentin) : origin/monde-ouvert fusionnée dans la branche carte USA (4 conflits, les deux côtés
+  gardés : décisions, journal, LISEZ-MOI des lots, scene.ts — `tourner` + `rouler`, caméra de ville + `zoomEssai`), puis
+  versée dans monde-ouvert. 2 095 tests réussis. Robot, tour complet : les deux défauts « Mon équipe » ont disparu ; le
+  troisième (« Régler le monde ») venait du robot, en retard sur le menu regroupé (forme / style) : contrôle mis à jour.

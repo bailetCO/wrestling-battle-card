@@ -113,7 +113,8 @@ function dessinerBorne(b: Batiment, o: OutilsPiste) {
 }
 
 /** Dessine l'élément de la piste `b` : l'avion (avec l'enrobé et ses marques) ou la borne (avec la manche à air). */
-export function dessinerPiste(b: Batiment, o: OutilsPiste): void {
-  if (b.id === P.avion.id) { dessinerEnrobe(o); dessinerAvion(b, o); }
+/** `sansAvion` : l'avion a son modèle 3D (src/monde/decors3d.ts), on ne dessine que l'enrobé. */
+export function dessinerPiste(b: Batiment, o: OutilsPiste, sansAvion = false): void {
+  if (b.id === P.avion.id) { dessinerEnrobe(o); if (!sansAvion) dessinerAvion(b, o); }
   else if (b.id === P.borne.id) dessinerBorne(b, o);
 }

@@ -1533,12 +1533,181 @@ export const REGLES = {
   // personnes, comptées à part en attendant la décision. `lutteurs` : les places de Lutteurs de l'équipe du monde.
   // `darius` : sans carte Coach, Darius tient la place (`id` : la clé de son niveau ; `carte` : son illustration
   // actuelle, en attendant l'image « tenue de coach WBC »).
+  // La Tour des Champions universitaires (Corentin, 10/12/2026 ; règles : src/moteur/tour.ts). À New York, à Midtown.
+  // Inspirée des championnats universitaires américains : on y enchaîne les combats et l'on grimpe d'étage en étage.
+  // Trois épreuves, à choisir dans le hall de la tour :
+  //  - « tableau » : un tableau de 5 combats d'affilée, comme un tournoi (une défaite : éliminé) ;
+  //  - « etages » : 30 étages, un combat par étage, un champion (boss) tous les 5 étages ; une défaite fait
+  //    redescendre au dernier palier atteint ;
+  //  - « sansFilet » : la montée d'une traite, l'Endurance ne revient qu'en partie entre deux combats ; une défaite
+  //    renvoie au rez-de-chaussée, et le jeu garde le record.
+  // Chaque combat est un combat du monde : il donne l'expérience au lutteur et à son équipe (REGLES.cartesNiveaux).
+  // CHIFFRES À CONFIRMER PAR CORENTIN (premier réglage par simulation : scripts/simuler-tour.ts).
+  tour: {
+    nom: 'Tour des Champions universitaires', court: 'Tour des Champions',
+    lieu: 'tour', batiment: 'usa-tour',
+    // Sa place à New York (Midtown, à côté de l'arène ronde) : le centre, la taille, la porte, la place gardée.
+    place: { x: -31.5, z: 45, l: 10, p: 8, h: 34, cote: 'sud', libre: [15, 12] },
+    // Son hall : la salle, et ses quatre épreuves (un élément chacune ; `mode` : l'épreuve).
+    hall: { l: 24, p: 20, epreuves: [
+      { id: 'tour-tableau', mode: 'tableau', nom: 'Le tableau des champions', x: -7.5, z: -5, l: 2.5, p: 0.25, h: 2 },
+      { id: 'tour-etages', mode: 'etages', nom: 'L’ascenseur des 30 étages', x: 0, z: -7.5, l: 1.9, p: 0.5, h: 1.9 },
+      { id: 'tour-filet', mode: 'sansFilet', nom: 'L’escalier sans filet', x: 7.5, z: -5, l: 1.8, p: 0.7, h: 0.6 },
+      { id: 'tour-montee', mode: 'montee', nom: 'Le registre de la grande montée', x: -5, z: 3.5, l: 1.9, p: 0.55, h: 1.4 },
+    ], accueil: { id: 'tour-accueil', nom: 'L’hôtesse de la tour', x: 4, z: 4.5 } },
+    etages: 30, palier: 5,
+    // La force des adversaires, par tranche de 5 étages : la force de l'ordinateur, le niveau de fusion de la carte
+    // et sa rareté. `boss` : le champion du dernier étage de la tranche, un lutteur des États-Unis.
+    tranches: [
+      { niveau: 'facile', grade: 1, rarete: 'commune', boss: { niveau: 'facile', grade: 1, rarete: 'rare' } },
+      { niveau: 'facile', grade: 1, rarete: 'rare', boss: { niveau: 'normal', grade: 1, rarete: 'rare' } },
+      { niveau: 'normal', grade: 1, rarete: 'rare', boss: { niveau: 'normal', grade: 2, rarete: 'epique' } },
+      { niveau: 'normal', grade: 2, rarete: 'rare', boss: { niveau: 'fort', grade: 2, rarete: 'epique' } },
+      { niveau: 'fort', grade: 2, rarete: 'epique', boss: { niveau: 'fort', grade: 3, rarete: 'epique' } },
+      { niveau: 'fort', grade: 3, rarete: 'epique', boss: { niveau: 'fort', grade: 5, rarete: 'legendaire' } },
+    ],
+    nationBoss: 'usa',
+    // La grande montée (Corentin, 10/12/2026) : 250 étages, sur le modèle des tours de combat des dessins animés.
+    //  - Le premier combat (étage 1) classe le joueur : selon l'écart de points, il est envoyé à un étage plus haut.
+    //  - Jusqu'à l'étage 190 : une victoire fait monter de 10 étages, une défaite en fait descendre de 10 (jamais sous
+    //    l'étage 10). Les pièces d'une victoire grandissent avec l'étage. À l'étage 100 : sa chambre dans la tour.
+    //  - À l'étage 200 : plus de pièces, la gloire (parfois un objet). Il faut `victoires` victoires avant `defaites`
+    //    défaites pour défier un maître d'étage ; sinon, retour à l'étage 190. Sans combat pendant `delaiJours` jours,
+    //    retour à l'étage 190 aussi.
+    //  - Les maîtres d'étage (étages 230 à 250) : des Légendaires. En battre un, c'est prendre son étage ; un maître
+    //    défie directement le maître de l'étage au-dessus. Le dernier étage : champion de la tour.
+    montee: {
+      etages: 250, pas: 10, plancher: 10, gloire: 200, retour: 190,
+      classement: [{ ecart: 8, etage: 50 }, { ecart: 4, etage: 30 }, { ecart: 0, etage: 10 }],
+      victoires: 10, defaites: 4, delaiJours: 90,
+      maitres: { de: 230, a: 250, niveau: 'fort', grade: 5, rarete: 'legendaire' },
+      chambre: { etage: 100, pieces: 200 },
+      pieces: { parEtage: 1, sommet: 1000 }, objet: { chance: 0.25, niveau: 1 },
+      // La force des adversaires : jusqu'à quel étage, la force de l'ordinateur, le niveau de fusion, la rareté.
+      forces: [
+        { jusqua: 40, niveau: 'facile', grade: 1, rarete: 'commune' },
+        { jusqua: 90, niveau: 'facile', grade: 1, rarete: 'rare' },
+        { jusqua: 140, niveau: 'normal', grade: 1, rarete: 'rare' },
+        { jusqua: 190, niveau: 'normal', grade: 2, rarete: 'epique' },
+        { jusqua: 229, niveau: 'normal', grade: 3, rarete: 'epique' },
+      ],
+    },
+    // Les lutteurs de la tour qu'on croise dans les maisons (Corentin, 10/12/2026) : un par maison. Chacun dit à quel
+    // étage de la grande montée on le trouve et raconte une anecdote. Une fois par semaine, il accepte un combat :
+    // des pièces, et parfois un objet. Ils ne se montrent que si la carte USA est ouverte.
+    // Les cinq arènes de quartier de New York (Corentin, 11/12/2026). Un champion par arène (`arene` : l'identifiant de
+    // REGLES.monde.newYork.quartiers[].arene). Ordre libre ; la force monte avec les victoires (`forces` : du 1er champion
+    // battu au 5e, comme les paliers de la tour). Première victoire : `pieces.arene` et sa carte Épique (série « NY ») ;
+    // les cinq : `pieces.toutes`, et la grande montée s'ouvre. Une seule revanche dans l'arène (`pieces.revanche`), puis
+    // le champion attend à son étage de la grande montée (`etage` : celui du premier, un par étage), où il est maître
+    // d'étage ; l'y battre donne sa carte Légendaire. `style` : son style de lutte (REGLES.cerveau.styles) ;
+    // `styleCarte` : la mention de sa carte ; `epique`, `legendaire` : le lutteur dont la carte reprend les chiffres.
+    arenes: {
+      forces: [
+        { niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'normal', grade: 2 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 },
+      ],
+      pieces: { arene: 100, toutes: 500, revanche: 80 },
+      etage: 245,
+      champions: [
+        { id: 'tyrell-banks', nom: 'Tyrell Banks', arene: 'arene-harlem', quartier: 'Harlem', style: 'attaquant', styleCarte: 'Attaquant, il frappe le premier', epique: 'usa-7', legendaire: 'usa',
+          mot: 'À Harlem, on attaque d’abord. On discute après.' },
+        { id: 'grace-whitman', nom: 'Grace Whitman', arene: 'arene-upper', quartier: 'l’Upper East Side', style: 'technicien', styleCarte: 'Technicienne, la prise parfaite', epique: 'japon-8', legendaire: 'japon-5',
+          mot: 'Une prise propre vaut mieux que dix prises fortes.' },
+        { id: 'jake-morrow', nom: 'Jake Morrow', arene: 'arene-midtown', quartier: 'Midtown', style: 'equilibre', styleCarte: 'Équilibré, solide partout', epique: 'kirghizistan-5', legendaire: 'kirghizistan-1',
+          mot: 'Je n’ai pas de point faible. Cherche, tu verras.' },
+        { id: 'lena-santoro', nom: 'Lena Santoro', arene: 'arene-village', quartier: 'Greenwich Village', style: 'ruse', styleCarte: 'Rusée, feintes et contre-pieds', epique: 'ouzbekistan-6', legendaire: 'ouzbekistan-3',
+          mot: 'Tu regardais ma main gauche ? Dommage.' },
+        { id: 'victor-stern', nom: 'Victor Stern', arene: 'arene-wall-street', quartier: 'Wall Street', style: 'finisseur', styleCarte: 'Finisseur, il termine les combats', epique: 'iran-10', legendaire: 'georgie-2',
+          mot: 'Je ne commence pas les combats. Je les termine.' },
+      ],
+      textes: {
+        defi: '« {mot} » Bats-moi ici, dans mon arène, et ma carte est à toi.',
+        revanche: 'Tu m’as battu une fois. Je t’offre une revanche, une seule, ici même.',
+        tour: 'Deux fois, ça suffit pour cette arène. Je t’attends à l’étage {n} de la Tour des Champions.',
+        defier: 'Le défier', equipe: 'Faire intervenir mon équipe',
+        gagne: '{nom} : « Bien lutté. » +{pieces} pièces. Tu gagnes sa carte : {carte} !',
+        toutes: ' Les cinq arènes sont à toi : +{pieces} pièces, et le registre de la grande montée t’est ouvert !',
+        revancheGagnee: '{nom} : « Encore toi... On se revoit à l’étage {n} de la tour. » +{pieces} pièces.',
+        perdu: '{nom} : « Reviens quand tu seras prêt. Mon arène ne bouge pas. »',
+        monteeFermee: 'Le registre est fermé : bats d’abord les champions des cinq arènes de New York ({n} sur {total}).',
+        legendaire: ' {nom} te remet sa carte Légendaire !',
+      },
+    },
+    habitants: {
+      pieces: 80, objet: { chance: 0.25, niveau: 1 },
+      liste: [
+        { id: 'tour-lutteur-club', lieu: 'club', carte: 'usa-5', etage: 60, x: 10.5, z: 7.5, anecdote: 'Mon premier jour, j’ai pris l’ascenseur jusqu’à l’étage 50 avec mon sac sur le dos. Je suis redescendu de dix étages le soir même.' },
+        { id: 'tour-lutteur-boutique', lieu: 'boutique', carte: 'usa-9', etage: 80, x: 6.5, z: 3.5, anecdote: 'À l’étage 80, le public lance des pièces sur le tapis quand le combat lui plaît. J’achète mes chaussures avec.' },
+        { id: 'tour-lutteur-lutteur', lieu: 'lutteur', carte: 'usa-4', etage: 110, x: -5, z: 1.5, anecdote: 'À l’étage 100, on reçoit la clé d’une chambre. La mienne donne sur Central Park : je n’ai jamais aussi mal dormi, à cause de la vue.' },
+        { id: 'tour-lutteur-vestiaire', lieu: 'vestiaire', carte: 'usa-6', etage: 150, x: 5.5, z: -3.5, anecdote: 'Entre les étages 100 et 190, tout le monde se connaît. On se serre la main dans l’ascenseur, on se plaque dix minutes plus tard.' },
+        { id: 'tour-lutteur-forge', lieu: 'forge', carte: 'usa-7', etage: 190, x: -5.5, z: 2.5, anecdote: 'J’ai touché l’étage 200 trois fois. Trois fois, quatre défaites m’ont renvoyé à l’étage 190. La quatrième sera la bonne.' },
+        { id: 'tour-lutteur-ecole', lieu: 'ecole', carte: 'usa', etage: 250, x: 6.5, z: -6, anecdote: 'Là-haut, plus personne ne te paie. Tu luttes pour garder ton étage, et pour le silence qu’il y a au-dessus des nuages.' },
+      ],
+      textes: {
+        etage: 'Tu me trouveras à l’étage {n} de la Tour des Champions.', maitre: 'Je suis maître d’étage : je garde l’étage {n} de la Tour des Champions.',
+        dispo: 'Cette semaine, je veux bien t’affronter ici.', attente: 'On a déjà lutté cette semaine. Reviens la semaine prochaine.',
+        defier: 'Le défier', equipe: 'Faire intervenir mon équipe',
+        gagne: '{nom} : « Bien lutté. On se revoit dans la tour. » +{pieces} pièces.', perdu: '{nom} : « Reviens la semaine prochaine, plus fort. »', objet: ' Objet gagné : {objet} !',
+      },
+    },
+    // La chambre de l'étage 100 (grande montée) : une pièce à visiter, en plus de la prime. On y monte par l'ascenseur
+    // des chambres du hall, fermé tant qu'on n'a pas la clé. `l`, `p` : la taille de la pièce.
+    chambre: {
+      lieu: 'tour-chambre', nom: 'Ma chambre · étage 100', l: 14, p: 12,
+      porte: { id: 'tour-chambre-porte', ferme: 'tour-chambre-fermee', nom: 'L’ascenseur des chambres', x: 10.4, z: 3.4, l: 1.6, p: 1.6 },
+      lit: { id: 'tour-chambre-lit', nom: 'Mon lit', x: -4.6, z: -3.6 },
+      vue: { id: 'tour-chambre-vue', nom: 'La fenêtre', x: 0, z: -4.4 },
+      carnet: { id: 'tour-chambre-carnet', nom: 'Mon carnet de la tour', x: 4.4, z: -4.6 },
+      textes: {
+        fermee: 'L’ascenseur des chambres. Il faut une clé : la tour en remet une aux lutteurs qui atteignent l’étage 100 de la grande montée.',
+        lit: 'Ton lit, à l’étage 100. Les draps sont tirés au carré. Ici, personne ne te plaque : repose-toi, la montée continue demain.',
+        vue: 'Par la fenêtre, tout New York. Central Park fait une tache verte, les taxis sont des points jaunes. Tout en haut, au-dessus des nuages : l’étage des maîtres.',
+        carnet: 'Ton carnet de la tour. Grande montée : {montee} Combats livrés dans la montée : {n}. Tableau : {titres}. Sans filet : {record}.',
+        tableau: '{n} titre(s)', recordOui: 'record à l’étage {n}', recordNon: 'pas encore de record',
+      },
+    },
+    pieces: { etage: 10, boss: 60, sommet: 300 },
+    // Le tableau : ses 5 tours, la force de chacun (comme l'étage donné de la tour), ses pièces.
+    tableau: { tours: ['Premier tour', 'Deuxième tour', 'Quart de finale', 'Demi-finale', 'Finale'], etages: [2, 7, 12, 17, 22], pieces: { combat: 15, titre: 150 } },
+    // Sans filet : la part d'Endurance qui revient après chaque victoire, et celle qu'on a toujours au départ d'un combat.
+    sansFilet: { recuperation: 0.5, enduranceMin: 0.5, pieces: { etage: 15 } },
+    textes: {
+      accueil: 'Bienvenue à la Tour des Champions universitaires. Ici, on enchaîne les combats et l’on grimpe d’étage en étage. Choisis ton épreuve.',
+      tableau: 'Le tableau : 5 combats d’affilée, comme un tournoi. Une défaite et tu es éliminé : il faut repartir du premier tour.',
+      etages: 'Les 30 étages : un combat par étage, un champion tous les 5 étages. Une défaite te fait redescendre au dernier palier.',
+      montee: 'La grande montée : 250 étages. Une victoire te fait monter de 10 étages, une défaite t’en fait descendre de 10. Plus tu es haut, plus une victoire rapporte. À l’étage 200, on ne lutte plus pour les pièces mais pour devenir maître d’étage.',
+      classementAFaire: 'Ton premier combat te classe : gagne largement, et tu commences plus haut.',
+      classe: 'Combat de classement gagné : tu es envoyé à l’étage {n}. +{pieces} pièces.', classePerdu: 'Combat de classement perdu : tu restes à l’étage 1. Retente ta chance.',
+      monteeGagne: 'Victoire à l’étage {de} : tu montes à l’étage {n}. +{pieces} pièces.', monteePerdu: 'Défaite à l’étage {de} : tu redescends à l’étage {n}.', monteePlancher: 'Défaite à l’étage {de} : tu restes à l’étage {n}.',
+      chambre: 'Étage 100 : la tour t’offre ta chambre, et {pieces} pièces de bienvenue.',
+      gloire: 'Te voilà à l’étage 200. Ici, plus de pièces : {v} victoires avant {d} défaites, et tu pourras défier un maître d’étage.',
+      gloireGagne: 'Victoire à l’étage 200 : {v} sur {total}.', gloirePerdu: 'Défaite à l’étage 200 : {d} sur {total}.',
+      defiPret: 'Dix victoires : tu peux défier le maître de l’étage {n}.', renvoye: 'Quatre défaites : tu es renvoyé à l’étage {n}. Remonte !',
+      absent: 'Tu n’as pas lutté depuis {jours} jours : la tour t’a renvoyé à l’étage {n}.',
+      maitreBattu: 'Le maître de l’étage {n} est battu : cet étage est à toi !', maitrePerdu: 'Le maître de l’étage {n} garde son étage.',
+      champion: 'Étage 250 : tu es le champion de la Tour des Champions universitaires ! +{pieces} pièces.',
+      etatMontee: 'Tu es à l’étage {n}.', etatGloire: 'Étage 200 : {v} victoires sur {vt}, {d} défaites sur {dt}.', etatMaitre: 'Tu es maître de l’étage {n}.', etatChampion: 'Tu es le champion de la tour, à l’étage 250.',
+      etiquetteClassement: 'Combat de classement', etiquetteMontee: 'Étage {n} sur 250', etiquetteMaitre: 'Maître de l’étage {n}',
+      sansFilet: 'Sans filet : tu montes d’une traite, et ton Endurance ne revient qu’en partie entre deux combats. Une défaite, et c’est le rez-de-chaussée.',
+      etage: 'Étage {n} sur {total}', boss: 'Champion de l’étage {n}', sommetAtteint: 'Tu as atteint le sommet de la tour !',
+      prochain: 'Prochain combat : {tour} contre {nom}.', record: 'Ton record sans filet : étage {n}.', pasDeRecord: 'Pas encore de record sans filet.',
+      titres: 'Tableaux gagnés : {n}.', enduranceDepart: 'Tu repars avec {p} % de ton Endurance.',
+      combattre: 'Combattre', equipe: 'Faire intervenir mon équipe', abandonner: 'Redescendre (abandonner la montée)',
+      monte: 'Étage {n} gagné : tu montes. +{pieces} pièces.', bossBattu: 'Champion de l’étage {n} battu : palier atteint ! +{pieces} pièces.',
+      sommet: 'Tu es au sommet de la Tour des Champions universitaires ! +{pieces} pièces.',
+      chute: 'Battu à l’étage {n} : tu redescends à l’étage {palier}.',
+      tourGagne: '{tour} gagné. +{pieces} pièces. Le tour suivant t’attend.', titre: 'Tableau gagné : tu es champion de la tour ! +{pieces} pièces.',
+      elimine: 'Éliminé au {tour} : le tableau repart du premier tour.',
+      filetMonte: 'Étage {n} gagné, sans filet. +{pieces} pièces.', filetChute: 'Battu à l’étage {n} : retour au rez-de-chaussée.',
+      filetRecord: 'Nouveau record sans filet : étage {n} !', filetSommet: 'Tu as monté toute la tour sans filet ! +{pieces} pièces.',
+    },
+  },
   cartesNiveaux: {
     plafonds: { commune: 10, rare: 15, epique: 20, legendaire: 25, champion: 30 },
     partage: { lutte: 1, equipe: 0.5, monLutteurAuBord: 0.5 },
     // Les combats du monde : ceux où l'on lutte avec les niveaux du monde et qui donnent l'expérience (même gain pour
     // tous : REGLES.monLutteur.experience). L'avis de recherche en fait partie (Corentin, 10/12/2026).
-    combats: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis'],
+    combats: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis', 'tour'],
     gains: { forceParNiveau: 1, recuperation: { tousLes: 10, gain: 0.01 }, endurance: { tousLes: 20, gain: 1 } },
     coach: { tousLes: 10, bonus: 1, max: 3 },
     coachs: ['coachdavilutte', 'tony', 'micka', 'eric', 'aldric', 'pedro'],
@@ -1881,6 +2050,188 @@ export const REGLES = {
         { lieu: 'lutteurs', x: 0.6, y: 0.72, taille: 0.3, lien: 'navette' },
       ] as { lieu: string; x: number; y: number; taille: number; lien: 'pont' | 'bateau' | 'navette' | null }[],
     },
+    // La carte « USA » du hall : New York (Corentin, 10/12/2026). Pas une île : une grande carte, Manhattan entier en
+    // version stylisée, du sud (Battery Park) au nord de Central Park. Règles : src/moteur/ville.ts. Repères : x vers
+    // l'est, z vers le sud ; les avenues vont du nord au sud, les rues d'est en ouest (le quadrillage de Manhattan).
+    // - `contour` : la côte (l'Hudson à l'ouest, l'East River à l'est, la baie au sud) ; au nord, la ville continue
+    //   derrière l'autoroute barrée (`barriere`), mais on n'y va pas.
+    // - `avenues` : la place (x) de chaque avenue ; `rues` : une rue tous les `pas` mètres, de `de` à `a` (z).
+    //   `largeurRue` : la chaussée ; `trottoir` : entre la chaussée et les murs ; `quai` : la place laissée libre
+    //   entre un pâté de maisons et l'eau ; `bordQuai` : jusqu'où le joueur s'approche de l'eau ; `largeurMin` : un
+    //   pâté de maisons plus étroit (au bord de l'eau) n'est pas construit ; `lot` : la largeur visée d'un immeuble.
+    // - `parc` : Central Park, sans immeubles, avec ses lacs (ronds), ses buttes, ses allées et un arbre tous les
+    //   `pasArbres` mètres. `squares` : les petits parcs (un pâté de maisons sans immeuble).
+    // - `quartiers` : du nord au sud, chacun jusqu'à la rue `jusqua` ; ses immeubles font de `min` à `max` mètres.
+    // - `gratteCiels` : les tours connues, à leur vraie place ; `fleche` : la hauteur de la pointe.
+    // - `ponts` (côté est) et `tunnels` (côté ouest) : barrés, on ne quitte pas la ville. `depart` : l'arrivée.
+    newYork: {
+      nom: 'New York',
+      contour: [[-80, -300], [80, -300], [84, -200], [88, -120], [90, -45], [88, 10], [93, 55], [108, 95], [112, 130], [98, 165], [76, 195], [52, 222], [28, 246], [4, 262],
+        [-16, 252], [-38, 222], [-60, 180], [-76, 135], [-84, 75], [-88, 0], [-87, -90], [-84, -200]] as [number, number][],
+      avenues: [-63, -42, -21, 0, 21, 42, 63, 84, 105],
+      rues: { de: -288, a: 252, pas: 18 },
+      // Plan « B » (Corentin, 10/12/2026) : moitié moins d'immeubles. Un seul immeuble par pâté (`lot`), des rues plus larges.
+      largeurRue: 8, trottoir: 1.5, quai: 4.5, bordQuai: 0.8, largeurMin: 7.5, lot: 10, maille: 3,
+      // La ligne d'horizon : les immeubles sont hauts au milieu de l'île (`milieu`, à `demi` mètres des quais) et face au
+      // parc (`parc`, jusqu'à `pres` mètres de son axe), bas vers les quais (`bord`) ; `hasard` : la part de variété.
+      horizon: { milieu: 10, demi: 75, bord: 0.9, parc: 0.35, pres: 36, hasard: 0.15 },
+      // Le parvis : un gratte-ciel célèbre est seul sur son pâté de maisons, large de `parvis` mètres (ou de son `cote`).
+      parvis: 7,
+      parc: {
+        nom: 'Central Park', x1: -21, x2: 21, z1: -180, z2: -36, pasArbres: 3.8, libreAllee: 3,
+        lacs: [{ nom: 'Le Réservoir', x: 1, z: -128, r: 11 }, { nom: 'Le Lac', x: -5, z: -74, r: 6.5 }, { nom: 'Harlem Meer', x: 7, z: -168, r: 4.5 }],
+        buttes: [{ nom: 'Great Hill', x: -9, z: -154, rx: 7, rz: 8 }, { nom: 'Butte du Belvédère', x: 4, z: -98, rx: 7, rz: 6 }],
+        allees: [
+          [[-12, -39], [-13, -60], [-14, -90], [-14.5, -128], [-13, -150], [-3, -160], [-3, -177]], // l'allée de l'ouest
+          [[12, -39], [9, -60], [13, -90], [14.5, -128], [13, -150], [4, -158], [-3, -160]], // l'allée de l'est
+          [[-18, -54], [-13, -60], [0, -56], [9, -60], [18, -54]], // la traversée du sud
+          [[-18, -108], [-14, -108], [-4, -110], [4, -108], [13.5, -110], [18, -108]], // la traversée du milieu (la Grande Pelouse au sud du Réservoir)
+          [[0, -39], [0, -56]], // l'entrée du sud
+        ] as [number, number][][],
+      },
+      squares: [
+        { nom: 'Battery Park', x: 8, z: 240 }, { nom: 'Battery Park', x: -8, z: 240 }, { nom: 'Washington Square', x: -10, z: 117 },
+        { nom: 'Union Square', x: 10, z: 99 }, { nom: 'Madison Square', x: 10, z: 63 }, { nom: 'Bryant Park', x: 10, z: 9 },
+        // Plan « B » : huit petits parcs de quartier en plus, du nord au sud.
+        { nom: 'Square de Harlem', x: -10, z: -225 }, { nom: 'Square de Harlem Est', x: 52, z: -207 }, { nom: 'Square de l’East Side', x: 52, z: -99 },
+        { nom: 'Square du West Side', x: -52, z: -117 }, { nom: 'Square de Chelsea', x: -52, z: 27 }, { nom: 'Square de Midtown Est', x: 73, z: 27 },
+        { nom: 'Square du Village', x: 31, z: 153 }, { nom: 'Square du Lower East Side', x: 73, z: 117 },
+      ],
+      // Plan « C » (Corentin, 11/12/2026) : cinq quartiers, chacun ses couleurs (`facades`, `toit`) et son arène de lutte
+      // (`arene` : seule sur son pâté de maisons). Les combats des arènes : étape suivante.
+      quartiers: [
+        { nom: 'Harlem', jusqua: -180, min: 5, max: 9, facades: [0xb5654a, 0xa45a44, 0xc47a5a], toit: 0x8a4a38,
+          arene: { id: 'arene-harlem', nom: 'Arène de Harlem', x: 10.5, z: -225 } },
+        { nom: 'Upper West Side et Upper East Side', jusqua: -36, min: 8, max: 15, facades: [0xd0b070, 0xc9a24a, 0xdcc79a], toit: 0xa9863a,
+          arene: { id: 'arene-upper', nom: 'Arène de l’Upper East Side', x: 31.5, z: -99 } },
+        { nom: 'Midtown', jusqua: 54, min: 13, max: 26, facades: [0x6f8fa8, 0x5b7fa8, 0x8fa6c2], toit: 0x3f6694,
+          arene: { id: 'arene-midtown', nom: 'Arène de Midtown', x: 31.5, z: 45 } },
+        { nom: 'Chelsea, Greenwich Village et Lower East Side', jusqua: 180, min: 5, max: 10, facades: [0x8a9a62, 0x7a9a52, 0xa3ad7c], toit: 0x5e7a3e,
+          arene: { id: 'arene-village', nom: 'Arène du Village', x: 31.5, z: 135 } },
+        { nom: 'Financial District', jusqua: 999, min: 12, max: 24, facades: [0x8a7aa8, 0x9a86b5, 0x7a6a98], toit: 0x66508a,
+          arene: { id: 'arene-wall-street', nom: 'Arène de Wall Street', x: 10.5, z: 207 } },
+      ],
+      // Le métro (Corentin, 11/12/2026) : une seule ligne, du nord au sud (l'ordre de `stations`, numérotées de 1 à 6),
+      // gratuite. Une entrée de métro au coin sud-est du pâté de chaque arène (`arene`) et de la Tour des Champions
+      // (`tour`) : un escalier qui plonge dans le sol (`l` × `p` mètres, `h` : la hauteur de son panneau), à `retrait` du
+      // coin. On y entre : dedans, la gare (`gare` : son quai, large de `l`, profond de `p`), et la contrôleuse devant
+      // les barrières, qui demande où aller : une roulette de stations et un seul bouton. Une station s'ouvre quand le
+      // joueur y est descendu une fois. `trajet` : la durée de l'écran du trajet, en millisecondes.
+      metro: {
+        nom: 'la ligne des Champions', enseigne: 'METROPOLITAIN', l: 1.1, p: 3, h: 3.4, retrait: 0.05, trajet: 1700,
+        gare: { l: 18, p: 9, voies: 5, couleurTour: 0xc9972e },
+        controleuse: { id: 'metro-controleuse', nom: 'La contrôleuse', x: 0, recul: 1.3 },
+        stations: [
+          { id: 'metro-harlem', nom: 'Station Harlem', gare: 'gare-harlem', arene: 'arene-harlem' },
+          { id: 'metro-upper', nom: 'Station Upper East Side', gare: 'gare-upper', arene: 'arene-upper' },
+          { id: 'metro-midtown', nom: 'Station Midtown', gare: 'gare-midtown', arene: 'arene-midtown' },
+          { id: 'metro-tour', nom: 'Station Tour des Champions', gare: 'gare-tour', tour: true },
+          { id: 'metro-village', nom: 'Station Village', gare: 'gare-village', arene: 'arene-village' },
+          { id: 'metro-wall-street', nom: 'Station Wall Street', gare: 'gare-wall-street', arene: 'arene-wall-street' },
+        ] as { id: string; nom: string; gare: string; arene?: string; tour?: boolean }[],
+        textes: {
+          question: 'Bonjour ! Le métro est gratuit. Tourne la roulette pour choisir ta station ({n} sur {total} sur ton plan).',
+          nouvelle: ' Je note cette station sur ton plan !',
+          seule: 'Bonjour ! Le métro est gratuit, mais ton plan n’a que cette station. Descends une fois à pied dans une autre station : je t’y emmènerai ensuite.',
+          aller: 'Y aller', fermee: 'Pas encore sur ton plan', ici: 'Tu es ici', trajet: 'Prochain arrêt : {nom}',
+        },
+      },
+      // Une arène : sa largeur, sa profondeur, sa hauteur (un bâtiment bas, reconnaissable, au milieu de son pâté).
+      arene: { l: 9, p: 6, h: 5, recul: 1.5 }, // `recul` : la distance entre l'arène et son champion, sur le trottoir
+      gratteCiels: [
+        { nom: 'Empire State Building', x: 13.5, z: 27, h: 44, fleche: 9, cote: 4.5 },
+        { nom: 'Chrysler Building', x: 31, z: 9, h: 36, fleche: 8 },
+        { nom: 'Rockefeller Center', x: -8, z: -9, h: 32, fleche: 0 },
+        { nom: 'One World Trade Center', x: -31, z: 207, h: 48, fleche: 10 },
+        { nom: 'Flatiron Building', x: -14, z: 63, h: 20, fleche: 0, cote: 5 },
+      ],
+      // Broadway (Corentin, 10/12/2026) : la seule avenue en diagonale. Au sud d'Union Square elle suit l'avenue du
+      // milieu ; puis elle coupe le quadrillage par Madison Square (le Flatiron), Times Square et Columbus Circle (le
+      // coin sud-ouest du parc), et rejoint une avenue de l'Upper West Side. `libre` : un immeuble à moins de
+      // `libre` mètres de son axe n'est pas construit (les petites places triangulaires de Broadway).
+      broadway: { nom: 'Broadway', trace: [[0, 99], [-21, -36], [-42, -126]] as [number, number][], libre: 3.3 },
+      barriere: { z: -234, epaisseur: 1.5 },
+      // La caméra en ville : elle ne recule jamais dans un immeuble. `marge` : la distance gardée devant un mur ;
+      // `min` : la part du recul qu'elle garde toujours (collé à un mur, elle regarde presque d'en haut).
+      // Quand elle ne peut pas reculer, elle monte d'autant et regarde le joueur d'en haut (hauteurVue).
+      camera: { marge: 0.7, min: 0.14 },
+      // La barrière de chantier d'un pont ou d'un tunnel, en travers de la rue : à `pont` mètres de la rive devant
+      // un pont, à `tunnel` mètres devant un tunnel (la place de son entrée de béton). On ne passe pas derrière.
+      barrage: { pont: 0.9, tunnel: 2.6, epaisseur: 0.5 },
+      ponts: [{ nom: 'Pont de Brooklyn', z: 198 }, { nom: 'Pont de Williamsburg', z: 126 }, { nom: 'Pont de Queensboro', z: -36 }],
+      tunnels: [{ nom: 'Lincoln Tunnel', z: 0 }, { nom: 'Holland Tunnel', z: 162 }],
+      // Les panneaux « route barrée » (Corentin, 10/12/2026) : un devant chaque pont, chaque tunnel, et trois devant
+      // l'autoroute du nord (`autoroute` : leurs avenues). `recul` : la distance entre le panneau et la barrière (`reculAutoroute` : devant l'autoroute).
+      panneaux: {
+        recul: 3, reculAutoroute: 5.5, cote: 2.2, autoroute: [-42, 0, 42], l: 0.9, p: 0.3, h: 1.5,
+        nom: 'Panneau · {nom}', nomAutoroute: 'Panneau · autoroute du nord',
+        pont: '{nom} : route barrée. Le pont est en travaux, personne ne traverse. Demi-tour, Coach : tout ce qu’il te faut est sur l’île.',
+        tunnel: '{nom} : route barrée. Le tunnel est fermé pour travaux. Demi-tour, Coach : tout ce qu’il te faut est sur l’île.',
+        autoroute_texte: 'Autoroute du nord : route barrée. Au-delà, ce n’est plus la carte. Demi-tour, Coach : la ville est derrière toi.',
+      },
+      // Les habitants de New York (Corentin, 10/12/2026) : ils parlent de leur quartier et donnent un repère au joueur.
+      habitants: [
+        { id: 'ny-pilote', nom: 'Le pilote de l’héliport', x: 14.5, z: 233, cote: 'sud', texte: 'Bienvenue à New York, Coach ! Ici, c’est la pointe sud. Remonte l’avenue vers le nord : les gratte-ciels de Midtown, puis Central Park. Pour rentrer au Hall, reviens me voir à l’hélicoptère.' },
+        { id: 'ny-courtier', nom: 'Un courtier pressé', x: 2.2, z: 207, cote: 'ouest', texte: 'Pas le temps, pas le temps ! Ici, c’est le quartier des affaires. Tu veux aller vite, toi aussi ? Allume ta trottinette électrique, le petit bouton en bas de l’écran.' },
+        { id: 'ny-ouvrier', nom: 'Un ouvrier du chantier', x: 64, z: 195.8, cote: 'ouest', texte: 'Le pont est fermé, et les autres aussi. Les tunnels ? Pareil. Tant que les travaux durent, on reste sur l’île. Remarque, il y a de quoi faire.' },
+        { id: 'ny-etudiante', nom: 'Une étudiante', x: -8, z: 110.5, cote: 'est', texte: 'Tu vois la grande avenue en biais ? C’est Broadway : la seule qui coupe le quadrillage. Elle monte jusqu’à Times Square, puis longe le parc.' },
+        { id: 'ny-supporter', nom: 'Un supporter de la tour', x: -25.5, z: 53.6, cote: 'nord', texte: 'La Tour des Champions universitaires, c’est ici ! 250 étages pour la grande montée. Mon cousin est bloqué à l’étage 190 depuis un an. Entre, l’hôtesse t’expliquera.' },
+        { id: 'ny-ouvreuse', nom: 'Une ouvreuse de théâtre', x: -7.6, z: 40, cote: 'ouest', texte: 'Ce soir, on joue « Le Dernier Plaquage », une comédie musicale sur un lutteur qui a le trac. Salle comble ! Les théâtres, c’est tout le long de Broadway.' },
+        { id: 'ny-vendeur', nom: 'Un vendeur de bretzels', x: -13.2, z: 3.2, cote: 'sud', texte: 'Bretzels chauds ! Tu es à Times Square, Coach : les écrans géants ne s’éteignent jamais. Le club est plus haut, juste avant le parc.' },
+        { id: 'ny-taxi', nom: 'Un chauffeur de taxi', x: 23.2, z: -63, cote: 'ouest', texte: 'Trente ans que je roule ici. Les avenues montent du sud au nord, les rues vont d’une rivière à l’autre : impossible de se perdre. Et si tu te perds, regarde ta montre.' },
+        { id: 'ny-joggeuse', nom: 'Une joggeuse', x: 1.4, z: -48, cote: 'ouest', texte: 'Je fais le tour du Réservoir tous les matins. Central Park a trois lacs et deux buttes : monte sur celle du Belvédère, la vue vaut le détour.' },
+        { id: 'ny-musicien', nom: 'Un musicien de Harlem', x: 2.2, z: -201, cote: 'ouest', texte: 'Ici, c’est Harlem, tout au nord. Plus loin, l’autoroute est barrée : la carte s’arrête là. Reste écouter un morceau, ça ne coûte rien.' },
+      ],
+      depart: { x: 18.5, z: 238.5 },
+      // Les lieux utiles (Corentin, 10/12/2026) : les mêmes éléments que sur l'archipel, avec les mêmes interactions,
+      // posés à des endroits réels de New York. `id` : l'élément repris ; `de` : son lieu d'origine dans l'archipel ;
+      // `x`, `z` : sa place ; `cote` : le côté de sa porte ; `libre` : la place qu'on lui garde (largeur, profondeur),
+      // sans immeuble ; `ou` : l'endroit réel (pour la carte et les documents). C'est la base commune des futures cartes.
+      lieux: [
+        // Central Park South : le club (un clin d'œil aux grands clubs de sport de la 59e rue), sa porte vers le parc.
+        { id: 'club', de: 'ile', x: -9.5, z: -27, cote: 'nord', libre: [13, 12], ou: 'Central Park South' },
+        { id: 'boutique', de: 'ile', x: 10.5, z: -9, cote: 'ouest', libre: [15, 12], ou: 'la 5e Avenue' },
+        { id: 'lutteur', de: 'ile', x: -31.5, z: 117, cote: 'est', libre: [15, 12], ou: 'Greenwich Village' },
+        { id: 'vestiaire', de: 'ile', x: -73, z: 63, cote: 'est', libre: [15, 12], ou: 'les quais de Chelsea' },
+        { id: 'forge', de: 'ile', x: -52.5, z: 99, cote: 'est', libre: [15, 12], ou: 'le Meatpacking District' },
+        { id: 'ecole', de: 'ile', x: -52.5, z: -207, cote: 'est', libre: [15, 12], ou: 'l’université, à Morningside Heights' },
+        // Times Square, de part et d'autre de Broadway : la place du village.
+        { id: 'quetes', de: 'ile', x: -6.5, z: 5, cote: 'sud', libre: [15, 12], ou: 'Times Square', centre: [-10.5, 9] },
+        { id: 'kiosque', de: 'ile', x: -6.3, z: 11.2, cote: 'ouest', ou: 'Times Square' },
+        // Trois boîtes aux lettres sur la même carte : chacune porte le nom de son quartier.
+        { id: 'lettres', de: 'ile', x: -3.9, z: 7.6, cote: 'ouest', ou: 'Times Square', nom: 'Boîte aux lettres de Times Square' },
+        { id: 'defi', de: 'ile', x: -28, z: 6, cote: 'est', libre: [15, 12], ou: 'Times Square', centre: [-31.5, 9] },
+        { id: 'jarvis', de: 'ile', x: -28, z: 12, cote: 'est', ou: 'Times Square' },
+        { id: 'facteur', de: 'ile', x: -34, z: 9, cote: 'est', ou: 'Times Square' },
+        // La Route des Nations part du siège des Nations unies, au bord de l'East River.
+        { id: 'pont-nations', de: 'ile', x: 73.5, z: 9, cote: 'ouest', libre: [15, 12], ou: 'le siège des Nations unies' },
+        // La compétition : la grande salle ronde de Midtown, le centre de congrès de l'Hudson, l'Empire State, Union Square.
+        { id: 'competition-championnat', de: 'competition', x: -31.5, z: 27, cote: 'est', libre: [15, 12], ou: 'la grande salle de Midtown' },
+        { id: 'competition-commentateur', de: 'competition', x: -26, z: 31.5, cote: 'est', ou: 'la grande salle de Midtown' },
+        { id: 'competition-arbitre', de: 'competition', x: -26, z: 22.5, cote: 'est', ou: 'la grande salle de Midtown' },
+        { id: 'competition-tournois', de: 'competition', x: -73, z: 9, cote: 'est', libre: [15, 12], ou: 'le centre de congrès de l’Hudson' },
+        { id: 'competition-lettres', de: 'competition', x: -67.5, z: 13.2, cote: 'est', ou: 'le centre de congrès de l’Hudson', nom: 'Boîte aux lettres des tournois' },
+        { id: 'competition-classement', de: 'competition', x: 7.5, z: 27, cote: 'ouest', libre: [6, 12], ou: 'le pied de l’Empire State Building' },
+        { id: 'competition-saison', de: 'competition', x: 10.5, z: 99, cote: 'sud', libre: [15, 12], ou: 'Union Square' },
+        // Le social : Washington Square, un café du Village, un théâtre de Broadway.
+        { id: 'sociale-amis', de: 'sociale', x: -10.5, z: 117, cote: 'sud', libre: [15, 12], ou: 'Washington Square' },
+        { id: 'sociale-mur-amis', de: 'sociale', x: -15.2, z: 121.6, cote: 'sud', ou: 'Washington Square' },
+        { id: 'sociale-chat', de: 'sociale', x: 10.5, z: 135, cote: 'ouest', libre: [15, 12], ou: 'un café du Village' },
+        { id: 'sociale-createurs', de: 'sociale', x: -31.5, z: -9, cote: 'est', libre: [15, 12], ou: 'le quartier des théâtres, sur Broadway' },
+        { id: 'sociale-lettres', de: 'sociale', x: -25.6, z: -13, cote: 'est', ou: 'le quartier des théâtres, sur Broadway', nom: 'Boîte aux lettres des théâtres' },
+      ] as { id: string; de: string; x: number; z: number; cote: 'nord' | 'sud' | 'est' | 'ouest'; libre?: [number, number]; centre?: [number, number]; ou: string; nom?: string }[],
+      // L'arrivée (Corentin, 10/12/2026) : l'héliport de la pointe sud, à côté de Battery Park (il existe vraiment).
+      // L'hélicoptère et la borne « Hall WBC » ramènent au Hall d'accueil, comme l'avion et la borne de la piste.
+      heliport: {
+        helico: { id: 'usa-helico', nom: 'Hélicoptère du Hall WBC', x: 24.3, z: 240.5, taille: 3 },
+        borne: { id: 'usa-hall', nom: 'Hall WBC', x: 20.6, z: 245.6, l: 2.4, p: 1.6, h: 2.6 },
+        libre: [14, 14] as [number, number],
+      },
+    },
+    // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
+    // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de
+    // la marche), `rapide` au grand glissement (à la place de la course).
+    trottinette: { lente: 8, rapide: 17, pas: 5, nom: 'Trottinette', monter: 'Monter sur la trottinette', descendre: 'Descendre de la trottinette' },
     margeBord: 1,
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
     // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.
@@ -1915,6 +2266,22 @@ export const REGLES = {
     // `altitude` (Corentin, 10/12/2026 : les points de vue des sommets) : plus le joueur est haut, plus on voit loin.
     // Au-dessus de `des` mètres (plus haut qu'une colline), la boule s'aplatit : son rayon grandit d'une fois sa
     // taille tous les `par` mètres. Sans cela, du haut d'un sommet, toute l'île passerait sous l'horizon.
+    // Le style du monde ouvert (Corentin, 10/12/2026 ; règles : src/moteur/camera-suivi.ts ; dessin : src/monde/style.ts).
+    // « nouveau » : couleurs chaudes, ombres fines, mer vivante, sols peints, décors modelés et peints. « simple » :
+    // les volumes simples d'avant (pour un téléphone qui peine). `exposition` : la clarté de l'image ; `ombresSimple` :
+    // la finesse des ombres du style simple (points de côté) ; `maille` : le décor refait est rangé par carrés de tant
+    // de mètres ; `peinture` : la force des taches de peinture des sols.
+    // En ville (New York), les immeubles et les arbres sont refaits autour du joueur, carré par carré : un carré est
+    // construit quand son centre est à moins de `rayon` mètres, rendu aux volumes simples au-delà de `rayon + marge`
+    // (le brouillard cache le reste), un carré tous les `cadence` secondes au plus.
+    // `fluidite` : la sécurité. Le jeu compte ses images par seconde par fenêtres de `fenetre` secondes ; `patience`
+    // fenêtres de suite sous `seuil` : il descend d'un niveau (jamais l'inverse pendant la partie). Chaque niveau :
+    // `rayon` de la ville refaite, finesse des `ombres` (0 : plus d'ombres), `pixels` : finesse de l'image (plafond).
+    // `attente` : secondes sans compter après l'arrivée dans un lieu (le téléphone prépare le décor).
+    style: { defaut: 'nouveau' as 'nouveau' | 'simple', noms: { nouveau: 'Nouveau style (peint)', simple: 'Style simple (téléphone lent)' },
+      exposition: 1.5, ombresSimple: 1024, maille: 40, peinture: 1.15, marge: 25, cadence: 0.12,
+      fluidite: { seuil: 40, fenetre: 2, patience: 3, attente: 6,
+        niveaux: [{ rayon: 100, ombres: 2048, pixels: 2 }, { rayon: 75, ombres: 1024, pixels: 2 }, { rayon: 55, ombres: 0, pixels: 1.5 }, { rayon: 40, ombres: 0, pixels: 1 }] } },
     globe: { defaut: 'planete' as 'plat' | 'leger' | 'globe' | 'planete', pont: 'leger' as 'plat' | 'leger' | 'globe' | 'planete', rayons: { plat: 0, leger: 320, globe: 110, planete: 42 },
       altitude: { des: 2, par: 4 },
     noms: { plat: 'Monde plat', leger: 'Légèrement bombé', globe: 'Globe', planete: 'Petite planète' } },
@@ -1968,6 +2335,43 @@ export const REGLES = {
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
       sansModele: ['micka'],
       enReserve: ['mannequin-bleu', 'mannequin-rouge'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai)
+    },
+    // Les décors 3D de l'archipel (Corentin, 11/12/2026 ; règles : src/moteur/decors-monde.ts ; fichiers :
+    // src/monde/modeles/decors/). Un décor qui a son modèle le montre à la place des formes simples ; les modèles sont
+    // aux mesures du jeu (pas de mise à l'échelle), leur façade vers la porte. `objets` : l'élément → son modèle.
+    // `fins` : tout élément dont l'identifiant finit ainsi. `arbres` : l'essence → son modèle, et la hauteur d'arbre
+    // pour laquelle le modèle est dessiné tel quel (un arbre plus grand est agrandi d'autant). `avion` : l'avion du Hall WBC
+    // est réduit d'autant (ses ailes tiennent sur la piste). `pont` : le portique à
+    // l'entrée d'un pont. `belvedere` : le mât, la table d'orientation et la borne d'un sommet. `navette` : à quelle
+    // distance du quai flotte la navette. `zone` : les arbres sont dessinés par zones de tant de mètres.
+    // `poidsMax` : octets par fichier. `enAttente` : modèles reçus, pas encore posés dans le jeu (aucun pour l'instant).
+    decors3d: {
+      objets: {
+        club: 'maison-club', lutteur: 'maison-lutteur', boutique: 'boutique', vestiaire: 'vestiaire', forge: 'forge', kiosque: 'kiosque', ecole: 'ecole',
+        corentin: 'maison-corentin', port: 'port', quetes: 'tableau-quetes', lettres: 'boite-lettres', 'bunker-rocher': 'bunker-ferme', bunker: 'bunker-ouvert',
+        'piste-avion': 'avion',
+      } as Record<string, string>,
+      fins: { '-lettres': 'boite-lettres', '-navette': 'navette' } as Record<string, string>,
+      arbres: { cocotier: { modele: 'cocotier', haut: 4.6 }, palmier: { modele: 'palmier', haut: 3.4 }, cactus: { modele: 'cactus', haut: 2.6 }, tamarin: { modele: 'tamarinier', haut: 4.5 } } as Record<string, { modele: string; haut: number }>,
+      balise: 'balise-sentier', pont: 'portique-pont',
+      belvedere: { mat: 'belvedere-mat', table: 'belvedere-table', borne: 'belvedere-borne' },
+      navette: 2.2, avion: 0.65, zone: 40, poidsMax: 200_000,
+      /** Les seuls décors de l'île repris dans une ville (New York) : là-bas, les maisons restent des immeubles. */
+      enVille: ['boite-lettres', 'tableau-quetes'] as readonly string[],
+      /** Le rocher des îles de roche : `large` = la largeur du modèle, pour le mettre à la taille de chaque rocher. */
+      rocher: { modele: 'rocher', large: 2 },
+      /** Les éléments de la piste (un seul fichier, quatre pièces) : la cabane « Hall WBC » (`cabane` = sa taille), la manche
+       *  à air, un balisage tous les `pasBalise` mètres de chaque côté, `barrieres` tronçons de barrière en début de piste. */
+      piste: { modele: 'piste-elements', cabane: 0.8, pasBalise: 4, barrieres: 2, manche: 0.45 }, // `manche` : où est la manche à air le long de la piste (0 = début, 1 = bout)
+      /** Les détails du sol (src/moteur/sol-monde.ts) : pour chaque sorte, son fichier et ses pièces (une par variante). */
+      sol: {
+        herbe: { modele: 'herbes', pieces: ['Tuft1', 'Tuft2', 'Tuft3'] }, fleur: { modele: 'fleurs', pieces: ['Flowers1', 'Flowers2', 'Flowers3'] },
+        coquillage: { modele: 'coquillages', pieces: ['Shell1', 'Shell2', 'Shell3', 'Starfish'] }, palme: { modele: 'palme-tombee', pieces: ['Frond1', 'Frond2'] },
+        coco: { modele: 'palme-tombee', pieces: ['Coconut'] }, galet: { modele: 'galets', pieces: ['Pebbles1', 'Pebbles2'] }, bois: { modele: 'galets', pieces: ['Driftwood'] },
+        // `bord` et `terre` (le bord des chemins) gardent leur forme simple : le modèle reçu (bordure-chemin) était raide, non retenu.
+        buisson: { modele: 'buissons', pieces: ['Bush1', 'Bush2', 'Bush3'] },
+      } as Record<string, { modele: string; pieces: string[] }>,
+      enAttente: [] as string[],
     },
     // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).
     // Près d'un personnage qui a un modèle 3D, un bouton lance l'action du joueur (aujourd'hui une seule : la double
@@ -2323,6 +2727,29 @@ export const REGLES = {
       // Les cocotiers de la plage : à `dehors` mètres après le bord de la terre, un tous les `pas` mètres (un sur
       // `trou` manque), aucun à moins de `libre` mètres d'un élément (pont, quai…). Le joueur passe entre eux.
       cocotiersPlage: { dehors: 1.3, pas: 6.5, trou: 4, libre: 4.5 },
+      // Le décor fourni (Corentin, 11/12/2026), île par île (ici l'Île principale d'abord). `pas`, `entre` : un semis
+      // d'arbres plus serré (à la place de pasArbres, entreArbres ; `entre` laisse toujours passer le joueur : deux troncs et lui). `vue` : devant chaque bâtiment, côté porte et côté
+      // caméra (le sud), rien de haut sur `profondeur` mètres, sur la largeur du bâtiment plus `marge` de chaque côté :
+      // un bâtiment n'est jamais caché par un arbre. `rocherTous` : un arbre du semis sur tant devient un rocher ;
+      // `rocherVue` : dans la vue dégagée, une place sur tant reçoit un petit rocher bas (`petit`, son rayon).
+      // `rochersMer` : des rochers dans l'eau, à `dehors` mètres après le bord de la terre (après le sable), un tous les
+      // `pas` mètres (un sur `trou` manque), aucun à moins de `libre` mètres d'un élément (pont, quai, navette).
+      // Les mêmes réglages sur toutes les îles en relief (validé par Corentin sur l'Île principale, 11/12/2026).
+      fourni: Object.fromEntries(['ile', 'competition', 'sociale', 'sable', 'lutteurs', 'montagne', 'evenement'].map((id) => [id, { pas: 2.2, entre: 2.8, vue: { marge: 1.6, profondeur: 7 }, rocherTous: 6, rocherVue: 3, petit: 0.5,
+        rochersMer: { dehors: 5.2, pas: 3.6, trou: 4, libre: 9 },
+        // Les buissons (les seuls détails du sol qu'on contourne) : un essai tous les `pas` mètres, de rayon `rayon`.
+        buissons: { pas: 3.4, rayon: 0.5 } }])) as Record<string, { pas: number; entre: number; vue: { marge: number; profondeur: number }; rocherTous: number; rocherVue: number; petit: number; rochersMer: { dehors: number; pas: number; trou: number; libre: number }; buissons: { pas: number; rayon: number } }>,
+      // Les détails du sol (Corentin, 11/12/2026 ; src/moteur/sol-monde.ts), île par île : on marche dessus, ils ne
+      // gênent jamais. `herbe` : une touffe tous les `pas` mètres sur l'herbe (une place sur `trou` reste nue), une sur
+      // `fleur` est une fleur ; rien à moins de `libre` d'un chemin. `bord` : le long des chemins, tous les `pas`
+      // mètres de chaque côté, à `ecart` du milieu : de l'herbe rase qui déborde, des galets, une plaque de terre (pour
+      // fondre le chemin dans l'herbe). `fondu` : la bande de couleur intermédiaire dessinée sous chaque chemin (m de
+      // plus de chaque côté). `plage` : coquillages, galets et bois flotté sur le sable, tous les `pas` mètres, entre
+      // `pres` et `loin` mètres après le bord de la terre. `palme` : une palme tombée au pied d'un palmier sur `tous`,
+      // à `ecart` mètres du tronc. `zone` : les détails sont dessinés par zones de tant de mètres.
+      // Les mêmes réglages sur toutes les îles en relief ; sur l'Île du Sable (du sable partout), peu d'herbe et pas de fleurs.
+      sol: Object.fromEntries(['ile', 'competition', 'sociale', 'sable', 'lutteurs', 'montagne', 'evenement'].map((id) => [id, { ...{ herbe: { pas: 1.7, trou: 3, fleur: 7, libre: 1.25 }, bord: { pas: 1.5, ecart: 1.05 }, fondu: 0.45,
+        plage: { pas: 2.1, pres: 0.5, loin: 2.3 }, palme: { tous: 2, ecart: 1.5 }, zone: 60 }, ...(id === 'sable' ? { herbe: { pas: 3.4, trou: 2, fleur: 9999, libre: 1.25 } } : {}) }])) as Record<string, { herbe: { pas: number; trou: number; fleur: number; libre: number }; bord: { pas: number; ecart: number }; fondu: number; plage: { pas: number; pres: number; loin: number }; palme: { tous: number; ecart: number }; zone: number }>,
       // La plage (Corentin, 10/12/2026) : on marche sur tout le sable et on met les pieds dans l'eau. `largeur` : le
       // sable après le bord de la terre (m) ; `eau` : jusqu'où on avance dans l'eau (m) ; `descente` : la hauteur du
       // sol au-dessus de la mer (le sable descend d'autant) ; `fond` : la profondeur au bout (jusqu'aux chevilles).
@@ -2767,6 +3194,7 @@ export const REGLES = {
     stylesMonde: {
       personnages: {
         malik: 'attaquant', rival: 'technicien', toto: 'contreur', coureur: 'endurant',
+        'tyrell-banks': 'attaquant', 'grace-whitman': 'technicien', 'jake-morrow': 'equilibre', 'lena-santoro': 'ruse', 'victor-stern': 'finisseur',
         'fantome-tengiz': 'attaquant', 'fantome-pedro': 'ruse', 'fantome-afrique': 'finisseur', 'fantome-ouzbekistan': 'ruse',
         'fantome-kirghizistan': 'contreur', 'fantome-iran': 'endurant', 'fantome-georgie': 'finisseur', 'route-cocoach': 'technicien',
       } as Record<string, StyleLutte>,
@@ -2892,8 +3320,15 @@ export const REGLES = {
       { id: 'sen', nom: 'Sénégal Adventure', court: 'Sénégal', code: 'SEN', couleur: '#f59a45', fonce: '#7a3a10', picto: 'soleil', disciplines: 'Lutte gréco-romaine et beach wrestling', description: 'De la lutte gréco-romaine et du beach wrestling.', ouverte: false },
       { id: 'jap', nom: 'Japan Adventure', court: 'Japan', code: 'JPN', couleur: '#ff86a0', fonce: '#7a1c38', picto: 'portique', disciplines: 'Lutte féminine et sumo', description: 'De la lutte féminine et du sumo.', ouverte: false },
       { id: 'rus', nom: 'Russian Adventure', court: 'Russian', code: 'RUS', couleur: '#b9a2ff', fonce: '#3d2a86', picto: 'octogone', disciplines: 'MMA', description: 'Du MMA.', ouverte: false },
-      { id: 'usa', nom: 'USA Adventure', court: 'USA', code: 'USA', couleur: '#6aaeff', fonce: '#173f86', picto: 'casque', disciplines: 'Lutte libre et folk wrestling', description: 'De la lutte libre et du folk wrestling.', ouverte: false },
-    ] as { id: string; nom: string; court: string; code: string; couleur: string; fonce: string; picto: string; disciplines: string; description: string; ouverte: boolean }[],
+      { id: 'usa', nom: 'USA Adventure', court: 'USA', code: 'USA', couleur: '#6aaeff', fonce: '#173f86', picto: 'casque', disciplines: 'Lutte libre et folk wrestling', description: 'New York : Manhattan, Central Park, et la Tour des Champions universitaires.', ouverte: false, essai: true },
+    ] as { id: string; nom: string; court: string; code: string; couleur: string; fonce: string; picto: string; disciplines: string; description: string; ouverte: boolean; essai?: boolean }[],
+    // `essai` (Corentin, 10/12/2026) : une aventure en cours de construction. Son guichet reste fermé pour les joueurs ;
+    // il n'ouvre que dans l'aperçu d'essai (ouvrirAventuresEssai, src/moteur/hall.ts).
+    // Où l'on arrive, par aventure : le lieu du monde et l'endroit ; ce qui change sur sa carte d'embarquement.
+    arrivees: {
+      sbh: { lieu: 'ile', x: -37.2, z: -8.4 },
+      usa: { lieu: 'newyork', x: 18.5, z: 238.5, vol: { numero: 'WBC 002', porte: 'B2', nomArrivee: 'New York, l’héliport de Manhattan' } },
+    } as Record<string, { lieu: string; x: number; z: number; vol?: { numero?: string; porte?: string; siege?: string; nomArrivee?: string; mode?: string } }>,
     // La carte d'embarquement du guichet ouvert : le vol, la porte, le siège, d'où l'on part et où l'on arrive.
     vol: { numero: 'WBC 001', porte: 'A1', siege: '1A', depart: 'WBC', nomDepart: 'Hall d’accueil', nomArrivee: 'Île principale, la piste', mode: 'Monde ouvert' },
     // Ce que disent Darius (le conseil du bas de l'écran) et JARVIS (devant un guichet fermé ; {nom} : l'aventure,
@@ -3640,6 +4075,15 @@ export const CARTES_BEACH: DefLutteur[] = SERIE_BEACH.flatMap((e) => {
     return { ...m, ...propre(m.id), id: idBeach(e.nom, r), nom, origine, rarete: r, depart: false, rareteFixe: true, style: cl?.style ?? m.style };
   });
 });
+// Série « NY » (Corentin, 11/12/2026) : les cinq champions de quartier de New York, deux cartes chacun. L'Épique se
+// gagne dans son arène (première victoire), la Légendaire à son étage de la grande montée. Chiffres et actions : ceux
+// d'un vrai lutteur de cette rareté (REGLES.tour.arenes.champions : `epique`, `legendaire`). Pas de bonus de chiffres.
+export const RARETES_NY: NiveauCarte[] = ['epique', 'legendaire'];
+export const idNY = (champion: string, r: NiveauCarte) => `ny-${champion}-${r}`;
+export const CARTES_NY: DefLutteur[] = REGLES.tour.arenes.champions.flatMap((c) => RARETES_NY.map((r): DefLutteur => {
+  const m = LUTTEURS.find((x) => x.id === (r === 'epique' ? c.epique : c.legendaire))!;
+  return { ...m, ...propre(m.id), id: idNY(c.id, r), nom: c.nom, origine: `Champion de ${c.quartier}`, nation: 'usa', rarete: r, depart: false, rareteFixe: true, style: c.styleCarte };
+}));
 // Événement de janvier (jours de Paris). Début le 1er janvier 2027 ; PAS de date de fin fixe : l'administrateur
 // termine l'événement depuis le tableau de bord (Firestore reglages/beach, src/page/beach-en-ligne.ts). Avant le
 // début : seulement l'administrateur voit la série (aperçu). Les cartes gagnées restent ensuite.
@@ -3686,7 +4130,7 @@ export const EVENEMENT_BEACH = {
 
 export function trouverLutteur(id: string): DefLutteur {
   if (id === ID_RIVAL) return COCOACH_RIVAL;
-  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_GRAND_CHAMPION.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_BEACH.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
+  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NY.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_GRAND_CHAMPION.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_BEACH.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
   if (!lutteur) throw new Error(`Lutteur inconnu : ${id}`);
   return lutteur;
 }

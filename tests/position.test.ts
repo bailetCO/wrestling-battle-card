@@ -1,7 +1,7 @@
 // La sauvegarde de la position dans le monde ouvert (src/moteur/position.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGLES, gardiensDuPont, lirePosition, positionANoter, positionNotee, reprise } from '../src/moteur';
+import { REGLES, gardiensDuPont, lirePosition, positionANoter, positionNotee, reprise, origineApres, sortieVers } from '../src/moteur';
 import { LIEUX } from '../src/monde/lieux';
 import { chargerDepuis, nouvelleCollection } from '../src/page/collection';
 
@@ -60,4 +60,27 @@ test('Position : elle est gardée dans la sauvegarde du joueur', () => {
   c.position = { lieu: 'ile', x: 3, z: -4 };
   const relue = chargerDepuis(JSON.stringify(c), () => {});
   assert.deepEqual(relue.position, { lieu: 'ile', x: 3, z: -4 });
+});
+
+test('Grande carte : entré dans une salle depuis New York, le joueur ressort à New York, devant le même bâtiment', () => {
+  const aLElement = (l: string, o: string) => l === 'newyork' && o === 'club';
+  assert.deepEqual(sortieVers({ lieu: 'ile', objet: 'club' }, 'newyork', aLElement), { lieu: 'newyork', objet: 'club' });
+  assert.deepEqual(sortieVers({ lieu: 'ile', objet: 'club' }, null, aLElement), { lieu: 'ile', objet: 'club' }, 'entré depuis l’archipel : sortie habituelle');
+  assert.deepEqual(sortieVers({ lieu: 'ile', objet: 'phare' }, 'newyork', aLElement), { lieu: 'ile', objet: 'phare' }, 'un élément que la ville n’a pas');
+});
+
+test('Grande carte : la ville devient la carte d’origine, une salle ou un pont la gardent, une île l’efface', () => {
+  assert.equal(origineApres(null, { id: 'newyork', ville: {} }), 'newyork');
+  assert.equal(origineApres('newyork', { id: 'club-salle', dehors: { lieu: 'ile', objet: 'club' } }), 'newyork');
+  assert.equal(origineApres('newyork', { id: 'pont-nations', decor: 'pont' }), 'newyork');
+  assert.equal(origineApres('newyork', { id: 'ile', decor: 'ile' }), null);
+});
+
+test('Grande carte : la carte d’origine est sauvegardée avec la position, et une carte inconnue ramène au point sûr', () => {
+  const p = lirePosition({ lieu: 'club-salle', x: 1, z: 2, depuis: 'newyork' });
+  assert.deepEqual(p, { lieu: 'club-salle', x: 1, z: 2, depuis: 'newyork' });
+  assert.deepEqual(positionNotee(p!), p);
+  assert.equal(positionANoter({ lieu: 'club-salle', x: 1, z: 2 }, p!), true, 'la carte d’origine a changé : on note');
+  assert.deepEqual(reprise(p, undefined, false, () => true), p);
+  assert.deepEqual(reprise(p, undefined, false, (l) => l !== 'newyork'), { lieu: P.repli.lieu, quai: P.repli.quai });
 });

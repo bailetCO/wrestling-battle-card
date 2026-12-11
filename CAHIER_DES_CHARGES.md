@@ -2062,6 +2062,15 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   monde plat. Dans les maisons : toujours vue de haut et sol plat. Sur les ponts : au plus « légèrement bombé ». Le réglage se fait
   sur la **Caméra de Corentin**, posée dans sa maison (« Régler la caméra », « Changer la forme du monde ») ; il est gardé dans la
   sauvegarde (`vueMonde`).
+- **Style du monde (Corentin, 10/12/2026)** : le monde ouvert a deux styles, au choix du joueur sur la Caméra de Corentin
+  (« Régler le monde », puis « Changer le style du monde ») : le **nouveau style** (par défaut : couleurs chaudes, ombres fines, mer vivante, sols
+  peints, décors modelés et peints) et le **style simple** (les volumes d'avant, plus léger pour un téléphone qui peine).
+  Le choix est gardé dans la sauvegarde ; le lieu se redessine tout de suite, le joueur ne bouge pas. En ville (New York), les
+  immeubles et les arbres sont refaits autour du joueur, carré par carré, et rendus aux volumes simples plus loin (le
+  brouillard cache le reste). **Sécurité fluidité** : si le jeu passe sous 40 images par seconde pendant 6 secondes, il
+  s'allège tout seul d'un niveau (ville refaite moins loin, ombres moins fines puis éteintes, image moins fine), sans
+  jamais remonter pendant la partie ; quatre niveaux (`REGLES.monde.style.fluidite`). Chiffres :
+  `REGLES.monde.style` ; règles : `src/moteur/camera-suivi.ts` ; dessin : `src/monde/style.ts`, `src/monde/peint.ts`.
 - **Endroits fermés : JARVIS explique** (Corentin, 10/12/2026 ; règles dans `src/moteur/ferme.ts`, textes dans `REGLES.monde.fermes`, affichage dans `src/page/ecrans/holo-jarvis.ts`). Quand le joueur bute sur un endroit fermé ou touche son bouton, un **petit hologramme de JARVIS** apparaît à côté de l'obstacle avec une bulle : **pourquoi** c'est fermé, et **quoi faire** pour l'ouvrir. La bulle se referme d'un toucher, ou seule après 10 secondes. Cas recensés : **pont gardé** (à l'arrivée sur le pont : qui le garde, combien de gardiens restent, où il mène) ; **Route des Nations** (Cocoach laisse passer après un combat, gagné ou perdu) ; **rocher du bunker** (il garde son mystère, Corentin, 10/12/2026 : « Un gros rocher, un cocotier planté dessus. Bizarre… on dirait que ça sonne creux. Rien ne bouge. Pour l'instant. » ; JARVIS ne dit pas comment l'ouvrir) ; **île pas encore reliée**, touchée sur la Carte de l'archipel (quel pont ouvrir, qui battre) ; **Île des Lutteurs** (les ponts qui restent à ouvrir) ; **Île d'événement sans bateau** (revenir pendant un événement). Les autres refus gardent leur réponse dite par un personnage (stand d'événement fermé, Défi du jour avant les premiers combats, fantôme de l'Île des Lutteurs qui ne combat pas aujourd'hui).
 - **Les ponts disent où ils mènent** (Corentin, 10/12/2026 ; règles dans `src/moteur/destination-pont.ts`, texte dans `REGLES.monde.pontVers`). Le nom qui flotte au-dessus d'une entrée de pont donne sa destination : « **Pont → Île du Sable** » sur l'Île principale, « **Pont → Île principale** » sur les îles ; le bouton dit « Traverser · Pont → Île du Sable ». À chaque entrée de pont, un **panneau de bois taillé en flèche** pointe vers le pont. Vrai pour les quatre ponts, par leurs deux bouts (un test le vérifie pour tout pont ajouté). La Route des Nations garde son nom, qui dit déjà où elle mène.
 - **Zone d'entrée devant une porte** (Corentin, 10/12/2026 ; règles dans `src/moteur/entree-zone.ts`, chiffres dans `REGLES.monde.zoneEntree`). Le bouton « Entrer · Forge » reste. En plus, quand le joueur est devant la porte, un **rond** apparaît au sol (1,3 m de rayon) ; s'il marche dessus, le rond **se remplit comme une jauge en 1 seconde**, puis le joueur est transporté dans le bâtiment (même effet que le bouton). S'il sort du rond, la jauge retombe (trois fois plus vite). Même chose sur le paillasson vert « Sortir » d'une salle. **On ne rentre pas aussitôt en ressortant** : la porte par laquelle on vient d'arriver ne se réarme que lorsque le joueur s'en est éloigné une fois (plus de 1,9 m). Une fenêtre ouverte arrête la jauge. Les ponts et les bateaux gardent leur bouton seul.
@@ -2674,6 +2683,113 @@ amis, tournois, championnat, guerre de clan, Carrière, puissance des cartes et 
   `src/page/equipe-monde.ts` ; écrans : `src/page/ecrans/equipe-monde.ts`, `sac.ts`, `fin.ts` ; mesure :
   `scripts/simuler-cartes-niveaux.ts` ; tests : `tests/cartes-niveaux.test.ts`.
 
+### La Tour des Champions universitaires (carte USA, New York ; Corentin, 10/12/2026)
+
+Un bâtiment de Midtown (aucun nom ni logo d'une vraie fédération). Son hall propose quatre épreuves. Le joueur y lutte avec
+son lutteur ou une carte de son équipe du monde ; chaque combat donne de l'expérience comme les autres combats du monde.
+Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour` ; tests : `tests/tour.test.ts`, `tests/tour-montee.test.ts`.
+Tous les chiffres ci-dessous sont **à confirmer** après essais (simulations : `scripts/simuler-tour.ts`, `scripts/simuler-montee.ts`).
+
+- **Le tableau des champions** : 5 combats d'affilée, une défaite élimine ; 15 pièces par combat gagné, 150 pour le titre.
+- **Les 30 étages** : un champion des États-Unis tous les 5 étages ; une défaite renvoie au début du palier ;
+  10 pièces par étage, 60 par champion, 300 au sommet.
+- **Sans filet** : on monte sans s'arrêter, l'Endurance ne revient qu'à moitié entre deux combats (jamais moins de la moitié
+  au départ) ; 15 pièces par étage ; le record est gardé.
+- **La grande montée (250 étages)**, inspirée des tours de combat des dessins animés (mécanique seulement, aucun nom repris) :
+  - Un **combat de classement** : gagné, il envoie à l'étage 10, 30 ou 50 selon l'écart de points (0, 4 ou 8 points d'avance).
+    Perdu, il est à refaire.
+  - **Étages 10 à 190** : une victoire fait monter de 10 étages, une défaite en fait descendre 10 (jamais sous l'étage 10).
+    Une victoire rapporte 1 pièce par étage (étage 150 : 150 pièces).
+  - **Étage 100** : la clé d'une chambre, 200 pièces, une seule fois. La chambre est une **pièce à visiter** : dans le hall,
+    « L'ascenseur des chambres » est fermé sans la clé (il dit comment l'obtenir) et y monte avec. On y trouve le lit, la
+    fenêtre sur New York et le carnet de la tour (où en est le joueur dans les quatre épreuves). La clé est gardée même si
+    l'on redescend sous l'étage 100.
+  - **Étage 200** : plus de pièces, on lutte pour la gloire. **10 victoires avant 4 défaites** donnent le droit de défier un
+    maître d'étage ; à la 4e défaite, retour à l'étage 190, compteurs remis à zéro. Plus de **90 jours** sans lutter : retour à
+    l'étage 190 aussi. Chaque victoire a 1 chance sur 4 de donner un objet classique de niveau 1.
+  - **21 maîtres d'étage**, des étages 230 à 250 (des cartes Légendaires, toujours les mêmes ; le dernier est le Légendaire
+    des États-Unis). Battre un maître, c'est prendre son étage ; un maître défie ensuite l'étage au-dessus et ne redescend plus.
+  - **Étage 250** : champion de la tour, 1 000 pièces, une seule fois.
+  - Force des adversaires : ordinateur facile jusqu'à l'étage 90, normal jusqu'à l'étage 229 (cartes de niveau 1 à 3),
+    fort pour les maîtres (cartes de niveau 5).
+- **Les lutteurs de la tour dans les maisons** : six lutteurs américains, un par maison (Club, Boutique, Maison du lutteur,
+  Vestiaire, Forge, École). Chacun dit à quel étage on le trouve et raconte une anecdote. **Une fois par semaine chacun**
+  (du lundi au dimanche, gagné ou perdu), on peut l'affronter, à la force de son étage : 80 pièces pour une victoire, et
+  1 chance sur 4 d'un objet classique de niveau 1. Ils ne sont visibles que si la carte USA est ouverte au joueur.
+
+### Le plan de New York, « plan B » (Corentin, 11/12/2026)
+
+Règles : `src/moteur/ville.ts` ; chiffres : `REGLES.monde.newYork` ; tests : `tests/ville.test.ts`.
+
+- **Moitié moins d'immeubles** : un seul immeuble par pâté de maisons (`lot`), soit 170 au lieu de 338. Les rues et les
+  avenues font 8 m de large (`largeurRue`).
+- **Treize petits parcs** (`squares`) : les cinq d'origine et huit parcs de quartier, du nord au sud. On entre dans chacun.
+- **Un parvis par gratte-ciel célèbre** : chacun des cinq est seul sur son pâté (`parvis`, ou son `cote`).
+- **La ligne d'horizon** (`horizon`) : les immeubles sont hauts au milieu de l'île et face à Central Park, bas vers les quais.
+- **Cinq quartiers, cinq couleurs** (« plan C ») : Harlem (brique), Upper West et East Side (ocre), Midtown (bleu),
+  Chelsea / Village / Lower East Side (vert), Financial District (mauve) — façades et toits (`quartiers`).
+- **Une arène de lutte par quartier** (`quartiers[].arene`, `arene`) : seule sur son pâté de maisons, en or sur la carte.
+  Pour l'instant un décor ; les combats des champions, l'ouverture de la grande montée et le métro sont à venir
+  (décisions : `docs/monde-ouvert/decisions-suite.md`).
+
+### Les cinq arènes de quartier et la série « NY » (Corentin, 11/12/2026)
+
+Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; cartes : `CARTES_NY` ; tests : `tests/arenes.test.ts`.
+
+- **Cinq champions, un par arène**, debout devant son arène : Tyrell Banks (Harlem, attaquant), Grace Whitman (Upper East
+  Side, technicienne), Jake Morrow (Midtown, équilibré), Lena Santoro (Greenwich Village, rusée), Victor Stern (Wall
+  Street, finisseur). Jake Morrow est le seul adversaire du monde ouvert à montrer « Équilibré » (exception voulue). Personnages inventés. Le joueur lutte avec son lutteur ou une carte de son équipe.
+- **Ordre libre, force qui monte** : le 1er champion battu est « facile », puis « normal », « normal, carte de niveau 2 »,
+  « fort, niveau 2 », et le 5e « fort, niveau 3 », quel que soit le quartier. Le champion lutte avec sa carte Épique.
+- **Première victoire** : 100 pièces et **sa carte Épique** (une seule fois). **Les cinq arènes** : 500 pièces de plus.
+  Une défaite ne coûte rien : on retente.
+- **Une seule revanche** dans l'arène (80 pièces, **à confirmer**), à la force du moment. Ensuite le champion donne
+  rendez-vous **à son étage de la grande montée** : 245 (Harlem), 246, 247, 248, 249 (Wall Street). Il y est maître
+  d'étage, avec sa carte **Légendaire** ; l'y battre donne cette carte, une seule fois. L'étage 250 reste au Légendaire
+  des États-Unis.
+- **La grande montée ne s'ouvre qu'après les cinq arènes**, pour tous les joueurs : le registre du hall dit où en est
+  le joueur (« 2 sur 5 »). La progression déjà faite dans la grande montée est gardée, mais le registre reste fermé
+  jusqu'aux cinq victoires. (Change la règle d'avant, où le registre était ouvert à tous.)
+- **Série « NY »** : dix cartes (cinq champions, Épique et Légendaire), à rareté fixe. Chiffres et actions : ceux d'un
+  lutteur des 120 de la même rareté, sans bonus (comme la série Beach). Patron de carte retenu : le panorama « du matin
+  au soir » (`direction-artistique/serie-ny/`) ; en attendant ses illustrations, les cartes s'affichent avec le patron ordinaire.
+- **Thème des cartes New York** (Corentin, 11/12/2026 : les 5 illustrations validées) : patron des séries, illustration
+  sur toute la carte (une par champion, la même pour l'Épique et la Légendaire, `public/ny/<champion>.webp`), cadre
+  néon dessiné en code (violet et bleu pour l'Épique, or et orange pour la Légendaire), pastille jaune « NY » au centre
+  des actions, mention « New York Collection », numéro de série de 001/010 à 010/010 (ordre de `CARTES_NY`). Filtre
+  « New York » dans les listes de cartes. Une carte New York garde toujours son habillage (pas de style Noël).
+  Collection : un onglet « New York » (Épiques puis Légendaires, cartes gagnées d'abord), visible dès qu'une carte
+  New York est gagnée. Badge peint (au centre des actions et sur la miniature, à la place de la pastille « NY ») et dos de carte
+  New York (`public/ui/ny/`) : posés le 11/12/2026.
+
+### Le métro de New York (Corentin, 11/12/2026)
+
+- Une seule ligne, « la ligne des Champions », **gratuite**, six stations numérotées du nord au sud : 1 Harlem,
+  2 Upper East Side, 3 Midtown, 4 Tour des Champions, 5 Village, 6 Wall Street.
+- **L'entrée, dans la rue** : au coin sud-est du pâté de chaque arène et de la tour, un escalier qui plonge dans le
+  sol, rambardes vertes, deux lampadaires à globe rouge, le panneau « METROPOLITAIN » et le numéro de la station. Le
+  joueur se présente devant l'escalier : bulle « Descendre · Station … ».
+- **La gare** : un quai, des barrières qui ferment l'accès aux voies, les rails, le mur de carreaux blancs, la plaque
+  au nom et au numéro de la station. Chaque gare a la couleur de son quartier (la tour : doré).
+- **La contrôleuse**, devant les barrières, demande où aller : une **roulette** montre les six stations ; on la fait
+  tourner du doigt et un seul bouton, « Y aller », valide (jamais plus d'un choix). Une station pas encore sur le plan
+  est grisée avec un cadenas : le bouton se grise aussi.
+- **Une station entre au plan du joueur quand il y est descendu une fois** (sauvegarde : `metro`). Avec une seule
+  station, la contrôleuse explique qu'il faut descendre à pied dans une autre.
+- **Le trajet** : écran noir « Prochain arrêt : … » (durée : `trajet`), puis le joueur ressort dans la rue, devant
+  l'escalier de la station choisie.
+- Règles : `src/moteur/metro.ts` ; chiffres et textes : `REGLES.monde.newYork.metro` ; dessin : `src/monde/metro3d.ts` ;
+  tests : `tests/metro.test.ts`. La contrôleuse est une silhouette provisoire (son image reste à faire).
+
+### Les habitants et les panneaux de New York (Corentin, 10/12/2026)
+
+- **Dix habitants** (`REGLES.monde.newYork.habitants`) : chacun parle de son quartier et donne un repère (le pilote de
+  l'héliport, un courtier, un ouvrier du chantier, une étudiante, un supporter de la tour, une ouvreuse de théâtre, un
+  vendeur de bretzels à Times Square, un chauffeur de taxi, une joggeuse de Central Park, un musicien de Harlem).
+  Ils ne proposent ni combat ni quête. Aucune marque ni personne réelle.
+- **Neuf panneaux « route barrée »** (`REGLES.monde.newYork.panneaux`) : un devant chacun des trois ponts et des deux
+  tunnels, trois devant l'autoroute du nord. Ils disent pourquoi on ne passe pas.
+
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)
 - **Marché de Noël WBC (groupe « maillot WBC », 15 décembre)** : on garde Johnny, Marwan et JO & PROZIS (toujours cachée
   tant que Prozis n'a pas donné son accord). **Cocoach WBC Game et TEAM NEMEA** sont retirées de la série et gardées pour un
@@ -2728,3 +2844,28 @@ amis, tournois, championnat, guerre de clan, Carrière, puissance des cartes et 
   `firebase/firestore.rules` (`betaTesteurs`) ; tests : `tests/beta-testeurs.test.ts`.
 - **Mise en ligne** : la règle et le programme du serveur partent avec la publication du soir (ou « Publier
   maintenant »). Avant, dans la version de test : pas de compteur, la fiche est refusée et attend.
+
+### Les décors 3D de l'île principale (monde ouvert, Corentin, 11/12/2026)
+
+- Les maisons et objets de l'île principale sont dessinés avec des modèles 3D (26 reçus ; le rocher attend qu'un lieu en plante) : chaque décor garde sa
+  place, sa porte et sa taille de passage ; seul son dessin change. Si un modèle manque, l'ancienne forme simple revient.
+- Les arbres (cocotier, palmier, cactus, tamarinier) sont dessinés en séries, par zones de 40 m.
+- Les boîtes aux lettres et les navettes des autres îles utilisent les mêmes modèles. À New York, les maisons restent des
+  immeubles ; seuls la boîte aux lettres et le tableau des quêtes y sont repris.
+- La piste : cabane « Hall WBC », manche à air, balisages tous les 4 m de chaque côté, deux barrières derrière l'avion.
+- Tous les réglages (quel modèle pour quel élément, tailles, poids maximum d'un fichier) sont dans `REGLES.monde.decors3d`.
+
+### Décor fourni et bâtiments jamais cachés (Île principale, Corentin, 11/12/2026)
+
+- L'Île principale est plus fournie : autant d'arbres, mieux répartis, des rochers parmi eux, et des rochers dans l'eau au large du sable.
+- Un bâtiment n'est jamais caché par le décor : devant lui, côté porte et côté caméra, aucun arbre sur 7 mètres (au plus un
+  petit rocher bas). Le joueur passe toujours entre deux arbres, et les cachettes d'objets rares restent libres.
+- Réglages dans `REGLES.monde.relief.fourni`. Validé par Corentin et étendu à toutes les îles en relief (pas New York).
+
+### Les détails du sol (Île principale, Corentin, 11/12/2026)
+
+- Le sol porte des petits détails : touffes d'herbe et fleurs sur la zone verte, coquillages, étoiles de mer, galets et bois
+  flotté sur le sable, palmes tombées et noix de coco au pied des palmiers.
+- Le bord des chemins est adouci : l'herbe déborde, avec quelques galets et plaques de terre, sur une bande de couleur intermédiaire.
+- Le joueur marche sur tous ces détails. Seuls les buissons se contournent ; ils ne cachent aucun bâtiment et laissent toujours passer.
+- Réglages dans `REGLES.monde.relief.sol`. Validé par Corentin et étendu à toutes les îles en relief ; sur l'Île du Sable, peu d'herbe et pas de fleurs.

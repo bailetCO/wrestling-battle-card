@@ -1,0 +1,55 @@
+{
+ "titre": "Pièces à joindre — Cartes New York : badge et dos",
+ "cle": "wbc-pieces-ny-badge-dos-v1",
+ "soustitre": "Série New York (les cinq champions de quartier) : le badge de la collection, puis le dos de carte. Une fiche par message ChatGPT : joins les images dans l'ordre, colle le prompt.",
+ "fiches": [
+  {
+   "id": "ny-badge",
+   "nom": "Badge New York Collection",
+   "groupe": "Série New York",
+   "quoi": "Badge rond (1024 × 1024), fond gris #808080",
+   "prompt": "Tu vas créer le BADGE de la série « New York » de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Il se pose au centre et dans le coin des cartes, comme le badge joint de la série classique. La dernière image jointe montre une carte de la série : reprends son STYLE et ses couleurs.\n- Un médaillon rond : la ligne des gratte-ciel de Manhattan en silhouette devant un soleil couchant orange et rose, deux silhouettes de lutteurs en corps à corps au premier plan sur un toit, un bandeau à damier jaune et noir (comme les taxis new-yorkais) qui fait le tour du médaillon, liseré or (#E8B64C).\n- Bâtiments INVENTÉS : aucun monument réel reconnaissable, aucune marque, aucune enseigne.\n- Rendu peint et brillant, contours encrés, lisible même tout petit (40 px).\n- Aucun mot, aucune lettre, aucun chiffre.\n- Format carré 1024 × 1024, le badge centré occupe 90 % de l'image, fond GRIS UNI #808080 autour (il sera détouré).",
+   "note": "",
+   "pieces": [
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Badge de la série classique (exemple)",
+     "public/ui/classique/badge-wbc.webp"
+    ],
+    [
+     "Carte New York (style et couleurs)",
+     "public/ny/jake-morrow.webp"
+    ]
+   ],
+   "joindreAussi": [],
+   "sortie": "generations/ny/badge.png"
+  },
+  {
+   "id": "ny-dos",
+   "nom": "Dos de carte New York",
+   "groupe": "Série New York",
+   "quoi": "Dos de carte vertical (1024 × 1536), jusqu'aux bords",
+   "prompt": "Tu vas créer le DOS DE CARTE de la série « New York » de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. La première image jointe est le dos de carte habituel du jeu : garde EXACTEMENT la même composition (cadre, médaillon central, symétrie haut/bas pour qu'on ne sache pas dans quel sens la carte est tenue), en changeant seulement le thème. Les images suivantes : le logo WBC, puis une carte de la série pour le style et les couleurs.\n- Thème New York de nuit : fond bleu nuit et violet, lignes de gratte-ciel inventés en silhouette qui montent du bas ET descendent du haut (symétrie), petites fenêtres allumées jaunes, reflets néon violet (#B07CFF) et bleu (#4FD6FF).\n- Cadre : un liseré or (#E8B64C) doublé d'une fine bande à damier jaune et noir, comme les taxis new-yorkais.\n- Au centre : le logo WBC joint, reproduit fidèlement, dans un médaillon rond cerclé d'or.\n- Bâtiments INVENTÉS : aucun monument réel reconnaissable, aucune marque, aucune enseigne. Aucun personnage.\n- Aucun autre mot, aucune lettre ni chiffre en dehors du logo.\n- Rendu peint et brillant, contours encrés, comme le dos habituel.\n- Format vertical 1024 × 1536, l'image va jusqu'aux bords (pas de marge, pas de coins arrondis, pas de fond autour).",
+   "note": "",
+   "pieces": [
+    [
+     "Dos de carte habituel (composition à garder)",
+     "public/ui/cadres/dos.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte New York (style et couleurs)",
+     "public/ny/jake-morrow.webp"
+    ]
+   ],
+   "joindreAussi": [],
+   "sortie": "generations/ny/dos.png"
+  }
+ ]
+}

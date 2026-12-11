@@ -84,7 +84,9 @@ test('salles : avec les meubles, on atteint à pied chaque personnage, chaque me
       const i = Math.round(b.porte.x / pas), j = Math.round(b.porte.z / pas);
       const atteint = [-1, 0, 1].some((di) => [-1, 0, 1].some((dj) => vu.has(`${i + di},${j + dj}`)));
       assert.ok(atteint, `${lieu.id}/${b.id} : on ne peut pas y aller à pied`);
-      assert.equal(batimentProche(b.porte, lieu.objets)?.id, b.id, `${lieu.id}/${b.id} : un autre élément répond à sa place`);
+      // L'ascenseur des chambres de la tour, fermé ou ouvert, est au même endroit : l'un remplace l'autre (src/moteur/tour.ts).
+      const paire: string[] = [REGLES.tour.chambre.porte.id, REGLES.tour.chambre.porte.ferme];
+      assert.equal(batimentProche(b.porte, lieu.objets.filter((o) => o.id === b.id || !paire.includes(o.id) || !paire.includes(b.id)))?.id, b.id, `${lieu.id}/${b.id} : un autre élément répond à sa place`);
       // On passe devant sans se coincer : 30 cm de marge de chaque côté de son point d'accès.
       if (!b.trouvaille) for (const [dx, dz] of [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) assert.ok(libre({ x: b.porte.x + dx, z: b.porte.z + dz }, murs.filter((o) => o !== b), lieu), `${lieu.id}/${b.id} : point d’accès trop serré`);
     }

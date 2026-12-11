@@ -4,6 +4,8 @@
 // Tous les chiffres viennent de REGLES.monde (config.ts).
 
 import { REGLES } from './config';
+import { decorVille, type Ville } from './ville';
+import { vitesseTrottinette } from './trottinette';
 import { circuitTerrain, dansSommet, decalerContour, distanceRivage, rayonTerrain, sentiersDuTerrain, surSentier, surTerre, tenirSurTerrain, type Terrain } from './relief';
 
 export interface Position { x: number; z: number }
@@ -13,12 +15,12 @@ export const nouveauPersonnage = (): Personnage => ({ x: 0, z: 0, angle: 0, vite
 
 // Doigt : écart en pixels écran (dx vers la droite, dy vers le bas). Renvoie la direction dans le monde (x vers
 // l'est, z vers le sud, comme Three.js) et la vitesse voulue, en mètres par seconde.
-export function intention(dx: number, dy: number): { dirX: number; dirZ: number; vitesse: number } {
+export function intention(dx: number, dy: number, trottinette = false): { dirX: number; dirZ: number; vitesse: number } {
   const R = REGLES.monde;
   const d = Math.hypot(dx, dy);
   if (d < R.glisserMin) return { dirX: 0, dirZ: 0, vitesse: 0 };
   const part = Math.min(1, (d - R.glisserMin) / (R.glisserCourse - R.glisserMin));
-  const vitesse = R.vitesseMarche + (R.vitesseCourse - R.vitesseMarche) * part;
+  const vitesse = trottinette ? vitesseTrottinette(part) : R.vitesseMarche + (R.vitesseCourse - R.vitesseMarche) * part;
   return { dirX: dx / d, dirZ: dy / d, vitesse };
 }
 
@@ -43,10 +45,10 @@ export function ecartAngle(de: number, vers: number): number {
 // Il se tourne vers où il va, vite mais pas instantanément (rotationMax radians par seconde).
 // `disque` : le garder sur le disque de l'île sans relief (rayonIle). Un lieu qui a son propre bord (la côte d'une
 // île en relief, les murs d'une salle) s'en charge lui-même : une île en relief est bien plus grande que ce disque.
-export function avancer(p: Personnage, dx: number, dy: number, dt: number, disque = true): Personnage {
+export function avancer(p: Personnage, dx: number, dy: number, dt: number, disque = true, trottinette = false): Personnage {
   const R = REGLES.monde;
   const t = Math.min(Math.max(dt, 0), R.pasMax);
-  const v = intention(dx, dy);
+  const v = intention(dx, dy, trottinette);
   if (!v.vitesse) return { ...p, vitesse: 0 };
   const pas0 = { x: p.x + v.dirX * v.vitesse * t, z: p.z + v.dirZ * v.vitesse * t }, pos = disque ? resterSurIle(pas0) : pas0;
   const cible = Math.atan2(v.dirX, v.dirZ); // 0 = face au sud (vers la caméra), comme un modèle 3D posé par défaut
@@ -114,7 +116,7 @@ export interface Batiment {
 // Étape B2-B3 : d'autres actions faites sur place (relever le Défi du jour, ouvrir une petite fenêtre du jeu : son,
 // compte, notifications, invitation, nouveautés ; écrire à JARVIS). `partie` : la partie de l'écran à montrer d'abord
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
-export type ActionMonde = 'hall' | 'montre' | 'lutteurPoints' | 'lutteurPlusTard' | 'rangementVu' | 'rangementSac' | 'presentoir' | 'equipe' | 'equipeTournois' | 'club' | 'quetes' | 'pass' | 'codeCreateur' | 'ramasser' | 'mamanRendre' | 'papaEcoute' | 'papaCadeau' | 'totoSuite' | 'toto' | 'vue' | 'brocanteurEchanger' | 'brocanteurTuyau' | 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'coureur' | 'coureurEquipe' | 'anecdote' | 'bunkerRecompense' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'cartesRanger' | 'cartesPlusTard' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment'
+export type ActionMonde = 'metro' | 'areneDefi' | 'areneEquipe' | 'tourDuel' | 'tourDuelEquipe' | 'tourCombat' | 'tourEquipe' | 'tourAbandon' | 'hall' | 'montre' | 'lutteurPoints' | 'lutteurPlusTard' | 'rangementVu' | 'rangementSac' | 'presentoir' | 'equipe' | 'equipeTournois' | 'club' | 'quetes' | 'pass' | 'codeCreateur' | 'ramasser' | 'mamanRendre' | 'papaEcoute' | 'papaCadeau' | 'totoSuite' | 'toto' | 'vue' | 'brocanteurEchanger' | 'brocanteurTuyau' | 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'coureur' | 'coureurEquipe' | 'anecdote' | 'bunkerRecompense' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'cartesRanger' | 'cartesPlusTard' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment'
   // La collection dans le monde ouvert (10/12/2026) : le Carnet des lutteurs, l'Album, l'avis de recherche, les lutteurs du Club.
   | 'carnet' | 'album' | 'avisVoir' | 'avis' | 'avisEquipe' | 'clubEntrainer' | 'clubFiche';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
@@ -127,14 +129,14 @@ export interface Limite { l: number; p: number }
 // « montagne » : une île de roche).
 // `terrain` : la forme et le relief d'une île (src/moteur/relief.ts) ; sans lui, l'île est un disque plat.
 // `chemins` : ses chemins pavés (des suites de points) ; les arbres leur laissent la place.
-export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable'; terrain?: Terrain; chemins?: readonly (readonly [number, number][])[]; /** une place pavée avec son tapis de lutte (l'îlet d'événement) */ place?: { x: number; z: number; rayon: number; tapis: number } }
+export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable' | 'ville'; /** une ville (New York) : ses pâtés de maisons, son parc, ses bords fermés (src/moteur/ville.ts) */ ville?: Ville; terrain?: Terrain; chemins?: readonly (readonly [number, number][])[]; /** une place pavée avec son tapis de lutte (l'îlet d'événement) */ place?: { x: number; z: number; rayon: number; tapis: number } }
 // Le bord d'un lieu, pour les déplacements : les murs d'une salle, la côte d'une île en relief, sinon rien (le disque).
 export type Bord = Limite | Terrain | null;
 export const bordDe = (lieu: Pick<Lieu, 'limite' | 'terrain'>): Bord => lieu.limite ?? lieu.terrain ?? null;
 
 // Le mot de la bulle d'interaction d'un élément.
 export function verbeDe(b: Batiment): string {
-  if (b.interieur) return `Entrer · ${b.nom}`;
+  if (b.interieur) return b.verbe ?? `Entrer · ${b.nom}`;
   if (b.sortie) return 'Sortir';
   if (b.vers) return b.verbe ?? `Traverser · ${b.nom}`;
   if (b.dialogue) return `Parler · ${b.nom}`;
@@ -146,12 +148,25 @@ export function verbeDe(b: Batiment): string {
 // dessiner (scene.ts) et à arrêter le joueur : tout élément de décor ajouté ici est infranchissable d'office.
 // `r` : le rond infranchissable ; `taille` et `haut` : pour le dessin.
 // `essence` : l'arbre des Caraïbes à dessiner (Corentin, 09/12/2026 : palmier, cocotier, cactus, tamarinier).
-export type Essence = 'cocotier' | 'palmier' | 'cactus' | 'tamarin';
+export type Essence = 'cocotier' | 'palmier' | 'cactus' | 'tamarin' | 'feuillu'; // feuillu : l'arbre des parcs d'une ville
 // `balise` : le poteau planté au pied d'un sentier de sommet (Corentin, 10/12/2026) ; `nom` : le sommet qu'il indique.
-export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string }
+// `mer` : un rocher posé dans l'eau, au large de la plage (on ne l'atteint pas).
+export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise' | 'lac' | 'buisson'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string; mer?: boolean }
+/** Vrai si le point (x, z) est dans la vue dégagée d'un élément du lieu : devant lui, côté porte ou côté caméra (le sud),
+ *  sur `profondeur` mètres et sur sa largeur plus `marge`. Rien de haut ne s'y plante (Corentin, 11/12/2026). */
+export function dansVueDegagee(objets: readonly Batiment[], x: number, z: number, vue: { marge: number; profondeur: number }): boolean {
+  return objets.some((b) => {
+    const dx = x - b.x, dz = z - b.z, l = b.l / 2 + vue.marge, p = b.p / 2 + vue.marge;
+    if (Math.abs(dx) < l && dz > 0 && dz < b.p / 2 + vue.profondeur) return true; // côté caméra (le sud)
+    const px = b.porte.x - b.x, pz = b.porte.z - b.z;
+    if (Math.abs(px) > Math.abs(pz)) return Math.abs(dz) < p && dx * Math.sign(px) > 0 && Math.abs(dx) < b.l / 2 + vue.profondeur; // porte à l'est ou à l'ouest
+    return Math.abs(dx) < l && dz * (Math.sign(pz) || 1) > 0 && Math.abs(dz) < b.p / 2 + vue.profondeur; // porte au nord ou au sud
+  });
+}
 export function decorDuLieu(lieu: Lieu): Decor[] {
   if (lieu.limite) return []; // une salle, un pont : pas de décor planté
   const D = REGLES.monde.decor, out: Decor[] = [];
+  if (lieu.ville) return decorVille(lieu.ville); // une ville : les arbres et les lacs de ses parcs
   if (lieu.terrain) return arbresDuTerrain(lieu, lieu.terrain);
   if (lieu.decor === 'montagne') { // une île de roche : un grand sommet au nord, des rochers en couronne
     out.push({ type: 'sommet', x: 0, z: -12, r: D.rayonSommet, taille: 11, haut: 20 });
@@ -186,10 +201,16 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
   const D = REGLES.monde.decor, F = REGLES.monde.relief, out: Decor[] = [];
   // Le tour de l'île à laisser libre : celui qui longe la côte, et le tracé à la main de l'île quand elle en a un.
   const trace: Position[] = ((REGLES.monde.pnj.tour.circuits as Record<string, number[][]>)[lieu.id] ?? []).map(([x, z]) => ({ x, z }));
-  const circuit = [...circuitTerrain(t, F.pointsCircuit, F.retraitCircuit), ...trace];
+  const cote = circuitTerrain(t, F.pointsCircuit, F.retraitCircuit), circuit = [...cote, ...trace];
+  // Avec le décor fourni (semis serré), on tient compte de tout le tracé du tour, pas seulement de ses points.
+  const surLeTour = (x: number, z: number, libre: number): boolean =>
+    cote.some((p, i) => distanceSegment(x, z, [p.x, p.z], [cote[(i + 1) % cote.length].x, cote[(i + 1) % cote.length].z]) < libre) ||
+    trace.some((p, i) => i > 0 && distanceSegment(x, z, [trace[i - 1].x, trace[i - 1].z], [p.x, p.z]) < libre);
   const R = Math.ceil(rayonTerrain(t));
-  let k = 0;
-  for (let gx = -R; gx <= R; gx += F.pasArbres) for (let gz = -R; gz <= R; gz += F.pasArbres) {
+  const G = F.fourni[lieu.id], pas = G?.pas ?? F.pasArbres, entre = G?.entre ?? F.entreArbres; // le décor fourni de cette île, si elle en a un
+  const cachettes = REGLES.collectionObjets.cachettesRares.filter((c) => c.lieu === lieu.id);
+  let k = 0, vus = 0;
+  for (let gx = -R; gx <= R; gx += pas) for (let gz = -R; gz <= R; gz += pas) {
     k++;
     // Décalage fixe, différent à chaque case (deux nombres entre -1 et 1 tirés du rang de la case).
     const x = gx + (((k * 37) % 17) / 8 - 1) * 2, z = gz + (((k * 53) % 19) / 9 - 1) * 2;
@@ -200,9 +221,15 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
     if (Math.hypot(x - lieu.depart.x, z - lieu.depart.z) < libre + 2) continue;
     if (lieu.place && Math.hypot(x - lieu.place.x, z - lieu.place.z) < lieu.place.rayon + libre) continue;
     if (lieu.objets.some((b) => (Math.abs(x - b.x) < b.l / 2 + libre && Math.abs(z - b.z) < b.p / 2 + libre) || Math.hypot(x - b.porte.x, z - b.porte.z) < libre + 1)) continue;
-    if (circuit.some((p) => Math.hypot(x - p.x, z - p.z) < libre)) continue;
+    if (circuit.some((p) => Math.hypot(x - p.x, z - p.z) < libre) || (F.fourni[lieu.id] && surLeTour(x, z, libre))) continue;
     if ((lieu.chemins ?? []).some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < F.libreChemin))) continue;
-    if (out.some((o) => Math.hypot(x - o.x, z - o.z) < F.entreArbres)) continue; // deux arbres laissent toujours passer le joueur
+    if (out.some((o) => Math.hypot(x - o.x, z - o.z) < entre)) continue; // deux arbres laissent toujours passer le joueur
+    if (G && cachettes.some((c) => Math.hypot(x - c.x, z - c.z) < libre)) continue; // une cachette d'objet rare reste libre
+    if (G && dansVueDegagee(lieu.objets, x, z, G.vue)) { // devant un bâtiment : rien de haut, parfois un petit rocher bas
+      if (++vus % G.rocherVue === 0) out.push({ type: 'rocher', x, z, r: G.petit * 0.8, taille: G.petit, haut: G.petit * 1.4 });
+      continue;
+    }
+    if (G && k % G.rocherTous === 0) { const taille = 0.7 + (k % 3) * 0.2; out.push({ type: 'rocher', x, z, r: taille * 0.8, taille, haut: taille * 1.4 }); continue; } // un rocher parmi les arbres
     const pente = t.reliefs.some((b) => b.type === 'sommet' && Math.hypot((x - b.x) / (b.rx * 1.25), (z - b.z) / (b.rz * 1.25)) < 1);
     // Sur une île de sable : que des cocotiers (et les cactus du rocher).
     const essence: Essence = pente ? 'cactus' : rive < 5 || lieu.decor === 'sable' ? 'cocotier' : k % 3 === 0 ? 'tamarin' : 'palmier';
@@ -220,9 +247,46 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
       if (rang % P.trou === 0 || surTerre(t, x, z) || -distanceRivage(t, x, z) < P.dehors * 0.7) continue;
       if (surSentier(t, x, z, F.libreChemin)) continue; // le pied d'un sentier de sommet reste dégagé
       if (lieu.objets.some((b) => Math.hypot(x - b.x, z - b.z) < P.libre + Math.max(b.l, b.p) / 2)) continue;
+      if (G && dansVueDegagee(lieu.objets, x, z, G.vue)) continue;
       out.push({ type: 'arbre', essence: 'cocotier', x, z, r: D.rayonArbre, taille: 1.6, haut: 4.6 });
     }
     reste -= l;
+  }
+  // Les buissons (décor fourni) : les seuls détails du sol qu'on contourne. Un semis lâche, décalé de celui des arbres,
+  // qui laisse libres les mêmes endroits (maisons, portes, chemins, tour de l'île, vue dégagée, cachettes).
+  if (G) {
+    const B = G.buissons, libre = F.libreArbres;
+    let n = 0;
+    for (let gx = -R + B.pas / 2; gx <= R; gx += B.pas) for (let gz = -R + B.pas / 2; gz <= R; gz += B.pas) {
+      n++;
+      const x = gx + (((n * 31) % 13) / 6 - 1) * 1.4, z = gz + (((n * 47) % 11) / 5 - 1) * 1.4;
+      if (distanceRivage(t, x, z) < 3.2 || dansSommet(t, x, z, 2) || surSentier(t, x, z, F.libreChemin)) continue;
+      if (Math.hypot(x - lieu.depart.x, z - lieu.depart.z) < libre + 2) continue;
+      if (lieu.place && Math.hypot(x - lieu.place.x, z - lieu.place.z) < lieu.place.rayon + libre) continue;
+      if (lieu.objets.some((b) => (Math.abs(x - b.x) < b.l / 2 + libre && Math.abs(z - b.z) < b.p / 2 + libre) || Math.hypot(x - b.porte.x, z - b.porte.z) < libre + 1)) continue;
+      if (dansVueDegagee(lieu.objets, x, z, G.vue) || cachettes.some((c) => Math.hypot(x - c.x, z - c.z) < libre)) continue;
+      if (surLeTour(x, z, libre)) continue;
+      if ((lieu.chemins ?? []).some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < F.libreChemin))) continue;
+      if (out.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + B.rayon + 2 * REGLES.monde.rayonPerso + 0.15)) continue; // on passe toujours entre deux
+      out.push({ type: 'buisson', x, z, r: B.rayon, taille: 1 + (n % 3) * 0.12, haut: 0.9 });
+    }
+  }
+  // Les rochers dans l'eau (décor fourni) : au large du sable, tout autour de l'île, loin des ponts et des quais.
+  if (G) {
+    const M = G.rochersMer, large = decalerContour(t.contour, M.dehors);
+    let r2 = M.pas / 2, n = 0;
+    for (let i = 0; i < large.length; i++) {
+      const [ax, az] = large[i], [bx, bz] = large[(i + 1) % large.length], l = Math.hypot(bx - ax, bz - az);
+      for (; r2 <= l; r2 += M.pas) {
+        n++;
+        const x = ax + ((bx - ax) * r2) / l + ((n * 29) % 7) / 7 - 0.5, z = az + ((bz - az) * r2) / l + ((n * 41) % 9) / 9 - 0.5;
+        if (n % M.trou === 0 || -distanceRivage(t, x, z) < M.dehors * 0.8) continue;
+        if (lieu.objets.some((b) => Math.hypot(x - b.x, z - b.z) < M.libre + Math.max(b.l, b.p) / 2)) continue;
+        const taille = 0.6 + (n % 4) * 0.25;
+        out.push({ type: 'rocher', mer: true, x, z, r: 0, taille, haut: taille * 1.4 });
+      }
+      r2 -= l;
+    }
   }
   // Les balises des sentiers : un poteau au pied de chaque sentier de sommet, sur son côté (on passe à côté).
   const S = F.sentier;
@@ -281,10 +345,17 @@ export function batimentProche(pos: Position, batiments: readonly Batiment[]): B
 }
 
 // Avancer en tenant compte des maisons.
-export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Bord = null, decor: readonly { x: number; z: number; r: number }[] = []): Personnage {
-  const q = avancer(p, dx, dy, dt, !limite); // le bord du lieu (côte, murs) est tenu par collisionner
-  const pos = collisionner(q, batiments, limite, decor);
-  return { ...q, x: pos.x, z: pos.z };
+// `trottinette` : le joueur roule (src/moteur/trottinette.ts) : il va plus vite, et s'arrête aux mêmes obstacles.
+export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Bord = null, decor: readonly { x: number; z: number; r: number }[] = [], trottinette = false): Personnage {
+  // À grande vitesse, le déplacement d'une image est fait en plusieurs petits pas : on ne saute pas par-dessus un mur.
+  const pas = trottinette ? REGLES.monde.trottinette.pas : 1, t = Math.min(Math.max(dt, 0), REGLES.monde.pasMax) / pas;
+  let q = p;
+  for (let i = 0; i < pas; i++) {
+    q = avancer(q, dx, dy, t, !limite, trottinette); // le bord du lieu (côte, murs) est tenu par collisionner
+    const pos = collisionner(q, batiments, limite, decor);
+    q = { ...q, x: pos.x, z: pos.z };
+  }
+  return q;
 }
 
 // ---------- Refonte « tout dans le monde », étape A : la fenêtre d'interaction ----------

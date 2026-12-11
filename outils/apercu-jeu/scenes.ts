@@ -18,6 +18,8 @@ export interface Scene {
   detail: string;
   lieu?: string; // le lieu où arriver (rien : le départ habituel)
   objet?: string; // l'élément devant lequel arriver (rien : l'entrée du lieu)
+  depuis?: string; // la grande carte d'où le joueur est entré dans ce lieu (New York)
+  ou?: { x: number; z: number }; // un point précis du lieu où arriver (une grande carte sans élément à cet endroit)
   regler?: (c: Collection) => void; // le réglage de la partie fictive
   apres?: 'booster'; // une fois dans le monde : ouvrir un booster d'essai
   neuf?: boolean; // repartir d'une partie fictive toute neuve
@@ -58,6 +60,9 @@ function equipeDuMonde(c: Collection, coach: boolean) {
     xp: { ...Object.fromEntries(lutteurs.map((id, i) => [personneDe(id), experiencePourAtteindre(niveaux[i] ?? 1) + 35 * i])), [coach ? personneDe(CARTE_COACH) : REGLES.cartesNiveaux.darius.id]: experiencePourAtteindre(coach ? 12 : 10) + 60 } };
 }
 
+// New York : le joueur y arrive après l'archipel, sa montre déjà reçue et la scène d'arrivée de Darius déjà vue.
+const montreDejaRecue = (c: Collection): void => { const jour = jourDe(); c.montre = { recue: jour, messages: [], partis: { accueil: jour } }; };
+
 export const SCENES: Scene[] = [
   { id: 'equipe-monde', nom: 'Équipe du monde · un Coach et des niveaux', detail: 'Ouvre le Sac : Sensei Tony au bord du tapis, les Lutteurs avec leur niveau et leur barre d’expérience.',
     regler: (c) => equipeDuMonde(c, true) },
@@ -93,6 +98,20 @@ export const SCENES: Scene[] = [
   { id: 'arbitre-lecons', nom: 'Devant l’arbitre de l’entraînement', detail: 'Les leçons du règlement.', lieu: 'club', objet: 'club-arbitre' },
   { id: 'arbitre-question', nom: 'Devant l’arbitre des tournois', detail: 'La question du jour (pas encore répondue).', lieu: 'competition', objet: 'competition-arbitre',
     regler: (c) => { ouvrir(c, 'pont-competition'); delete c.arbitre; } },
+  { id: 'newyork', nom: 'New York · l’héliport de Battery Park (carte USA)', detail: 'L’arrivée : l’hélicoptère et la borne du Hall WBC. Manhattan en volumes simples, Broadway, la trottinette (bouton en bas à droite).', lieu: 'newyork', regler: montreDejaRecue },
+  { id: 'newyork-tour', nom: 'New York · devant la Tour des Champions universitaires', detail: 'À Midtown, devant le porche rouge : on entre dans le hall de la tour.', lieu: 'newyork', ou: { x: -31.5, z: 52.5 }, regler: montreDejaRecue },
+  { id: 'tour', nom: 'Tour des Champions · le hall (partie neuve)', detail: 'Les quatre épreuves : le tableau, les 30 étages, sans filet, la grande montée (250 étages). On ressort à New York.', lieu: 'tour', depuis: 'newyork',
+    regler: (c) => { montreDejaRecue(c); delete c.tour; } },
+  { id: 'tour-avance', nom: 'Tour des Champions · étage 9, tableau en demi-finale, sans filet en cours', detail: 'Étage 9 (un champion à l’étage 10), tableau au 4e tour, montée sans filet à l’étage 4 avec 60 % d’Endurance, record 6.', lieu: 'tour', depuis: 'newyork',
+    regler: (c) => { montreDejaRecue(c); c.tour = { etage: 9, sommet: false, tableau: { rang: 3, graine: 42 }, titres: 1, filet: { etage: 4, endurance: 0.6, graine: 7 }, record: 6 }; } },
+  { id: 'tour-montee', nom: 'Tour des Champions · la grande montée, étage 200', detail: 'Devant le registre : étage 200, 9 victoires et 2 défaites (la 10e victoire ouvre le défi du maître de l’étage 230).', lieu: 'tour', depuis: 'newyork', objet: 'tour-montee',
+    regler: (c) => { montreDejaRecue(c); c.tour = { etage: 9, sommet: false, tableau: null, titres: 1, filet: null, record: 6, montee: { etage: 200, classe: true, v: 9, d: 2, maitre: 0, chambre: true, n: 31, vu: new Date().toISOString().slice(0, 10) } }; } },
+  { id: 'tour-chambre', nom: 'Tour des Champions · ma chambre de l’étage 100', detail: 'La pièce gagnée à l’étage 100 de la grande montée : le lit, la fenêtre, le carnet. On en ressort dans le hall.', lieu: 'tour-chambre',
+    regler: (c) => { montreDejaRecue(c); c.tour = { etage: 9, sommet: false, tableau: null, titres: 1, filet: null, record: 6, montee: { etage: 120, classe: true, v: 0, d: 0, maitre: 0, chambre: true, n: 14, vu: new Date().toISOString().slice(0, 10) } }; } },
+  { id: 'newyork-pont', nom: 'New York · un pont barré', detail: 'Devant le pont de Brooklyn : la barrière, le panneau « route barrée », un ouvrier du chantier.', lieu: 'newyork', ou: { x: 60, z: 198 }, regler: montreDejaRecue },
+  { id: 'tour-lutteur', nom: 'Maison du club · un lutteur de la tour', detail: 'Il dit son étage, son anecdote, et accepte un combat par semaine (pièces, parfois un objet).', lieu: 'club', objet: 'tour-lutteur-club',
+    regler: (c) => { montreDejaRecue(c); if (c.tour) delete c.tour.duels; } },
+  { id: 'newyork-parc', nom: 'New York · Central Park', detail: 'À l’entrée sud du parc : les allées, les lacs, les buttes.', lieu: 'newyork', ou: { x: 0, z: -33 }, regler: montreDejaRecue },
   { id: 'tenues', nom: 'Vestiaire · Mes tenues', detail: 'Tenue de sport gagnée (à annoncer), tenue Beach encore fermée.', lieu: 'vestiaire', objet: 'vestiaire-tenues',
     regler: (c) => { c.tenues = { debloquees: ['aventure', 'sport'], portee: 'aventure', aAnnoncer: [] }; } },
   { id: 'skins', nom: 'Vestiaire · Mes tenues, avec des skins', detail: 'Cartes de Tony, Eric, StickiFlo et Jo : Tony et Eric proposés (modèle rangé, lutteur) ; StickiFlo attend son modèle, Jo est pour la lutteuse.', lieu: 'vestiaire', objet: 'vestiaire-tenues',
@@ -164,8 +183,8 @@ export function appliquerScene(s: Scene, c: Collection): void {
   const lieu = s.lieu ? LIEUX[s.lieu] : null;
   if (!lieu) { delete c.position; return; }
   const o = s.objet ? lieu.objets.find((b) => b.id === s.objet) : null;
-  const ou = o ? o.porte : lieu.depart;
-  c.position = { lieu: lieu.id, x: Math.round(ou.x * 10) / 10, z: Math.round(ou.z * 10) / 10 };
+  const ou = o ? o.porte : s.ou ?? lieu.depart;
+  c.position = { lieu: lieu.id, x: Math.round(ou.x * 10) / 10, z: Math.round(ou.z * 10) / 10, ...(s.depuis ? { depuis: s.depuis } : {}) };
 }
 
 /** La liste des scènes, par-dessus le jeu : un bouton par scène. */

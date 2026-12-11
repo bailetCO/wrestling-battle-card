@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#0e2a5a" />
+<title>WBC — essai de style « Tokyo »</title>
+<meta name="claude:search" content="Essai d’un nouveau style visuel pour le monde ouvert de Wrestling Battle Card : un petit quartier de Tokyo (Asakusa) en 3D, à comparer avec le style actuel, en portrait et en paysage, avec un compteur d’images par seconde." />
+<style>
+  :root { --or: #e8b64c; --nuit: #0e2a5a; --encre: #061127; --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px); --g: env(safe-area-inset-left, 0px); --d: env(safe-area-inset-right, 0px); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--encre); color: #eef2f8; font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #toile { position: fixed; inset: 0; }
+  #toile canvas { display: block; width: 100%; height: 100%; }
+  .pastille { background: rgba(6, 17, 39, .82); border: 1.5px solid var(--or); border-radius: 999px; padding: 6px 12px; backdrop-filter: blur(6px); }
+  #titre { position: fixed; left: calc(10px + var(--g)); top: calc(8px + var(--haut)); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; pointer-events: none; }
+  #titre b { font-size: 17px; text-shadow: 0 1px 4px #000; }
+  #titre .pastille { font-size: 13px; color: var(--or); font-weight: 700; }
+  #carte { position: fixed; right: calc(10px + var(--d)); top: calc(8px + var(--haut)); width: 104px; height: 104px; border-radius: 50%; border: 3px solid var(--or); background: #1b2c4a; overflow: hidden; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+  #carte canvas { width: 100%; height: 100%; display: block; }
+  #cote { position: fixed; right: calc(10px + var(--d)); top: calc(124px + var(--haut)); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+  .rond { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2a56a8, var(--nuit)); border: 2.5px solid var(--or); font-size: 11px; font-weight: 800; line-height: 1.05; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); }
+  .rond.actif { background: radial-gradient(circle at 35% 30%, #ffd36e, #c9862a); color: #1c1205; }
+  #barre { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + var(--bas)); display: flex; background: linear-gradient(#17396f, #0b2147); border: 2.5px solid var(--or); border-radius: 26px; overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
+  #barre button { background: none; padding: 10px 22px; font-weight: 800; font-size: 12px; letter-spacing: .04em; border-right: 1.5px solid rgba(232, 182, 76, .5); }
+  #barre button:last-child { border-right: 0; }
+  #barre i { display: block; font-style: normal; font-size: 22px; line-height: 1.1; }
+  #parler { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + var(--bas)); background: linear-gradient(#ffc44d, #f29a2e); color: #1c1205; font-weight: 800; padding: 13px 26px; border-radius: 18px; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); display: none; }
+  #bulle { position: fixed; left: calc(10px + var(--g)); right: calc(10px + var(--d)); top: calc(64px + var(--haut)); background: rgba(14, 33, 71, .95); border: 2px solid var(--or); border-radius: 16px; padding: 12px 46px 12px 14px; display: none; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); }
+  #bulle b { color: var(--or); display: block; margin-bottom: 4px; }
+  #bulle button { position: absolute; right: 8px; top: 8px; width: 32px; height: 32px; border-radius: 50%; background: var(--nuit); border: 2px solid var(--or); font-weight: 800; }
+  #mesure { position: fixed; left: calc(10px + var(--g)); bottom: calc(86px + var(--bas)); font: 12px/1.35 ui-monospace, Menlo, monospace; background: rgba(6, 17, 39, .78); border-radius: 10px; padding: 6px 9px; pointer-events: none; white-space: pre; }
+  #panneau { position: fixed; inset: auto calc(8px + var(--d)) calc(8px + var(--bas)) calc(8px + var(--g)); max-height: 78dvh; overflow: auto; background: rgba(10, 26, 58, .97); border: 2px solid var(--or); border-radius: 18px; padding: 14px; display: none; touch-action: pan-y; z-index: 5; }
+  #panneau h2 { margin: 0 0 8px; font-size: 16px; color: var(--or); }
+  #panneau label { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  #panneau input { width: 22px; height: 22px; accent-color: var(--or); }
+  #panneau small { color: #b9c4d8; display: block; }
+  .choix { display: flex; gap: 8px; margin: 8px 0 10px; }
+  .choix button, .large { flex: 1; padding: 11px 8px; border-radius: 12px; background: #17396f; border: 2px solid rgba(232, 182, 76, .5); font-weight: 700; }
+  .choix button.actif { background: linear-gradient(#ffc44d, #f29a2e); color: #1c1205; border-color: #fff1c9; }
+  .large { width: 100%; margin-top: 10px; }
+  #manette { position: fixed; width: 110px; height: 110px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .08); display: none; pointer-events: none; transform: translate(-50%, -50%); }
+  #manette i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgba(255, 255, 255, .55); }
+  /* ----- Format paysage (téléphone à l'horizontale) : la barre passe en colonne à droite, la mini-carte rétrécit, le dialogue descend en bas ----- */
+  @media (orientation: landscape) {
+    #carte { width: 84px; height: 84px; }
+    #cote { top: auto; bottom: calc(10px + var(--bas)); right: calc(104px + var(--d)); flex-direction: row; }
+    #barre { left: auto; right: calc(10px + var(--d)); transform: none; top: calc(102px + var(--haut)); bottom: auto; flex-direction: column; border-radius: 20px; }
+    #barre button { border-right: 0; border-bottom: 1.5px solid rgba(232, 182, 76, .5); padding: 7px 12px; font-size: 10px; }
+    #barre button:last-child { border-bottom: 0; }
+    #barre i { font-size: 18px; }
+    #parler { bottom: calc(14px + var(--bas)); left: 42%; }
+    #bulle { top: auto; bottom: calc(10px + var(--bas)); left: 50%; right: auto; transform: translateX(-64%); width: min(58vw, 560px); }
+    #mesure { bottom: calc(10px + var(--bas)); }
+    #panneau { inset: calc(8px + var(--haut)) auto calc(8px + var(--bas)) calc(8px + var(--g)); width: min(52vw, 420px); max-height: none; }
+    body.dialogue #parler, body.dialogue #mesure { display: none !important; }
+  }
+  @media (orientation: portrait) { body.dialogue #cote { display: none; } }
+</style>
+</head>
+<body>
+<div id="toile"></div>
+<div id="manette"><i></i></div>
+<div id="titre"><b>Tokyo · Asakusa</b><span class="pastille" id="etiquette">Nouveau style</span></div>
+<div id="carte"><canvas width="208" height="208"></canvas></div>
+<div id="cote">
+  <button class="rond" id="bascule">STYLE</button>
+  <button class="rond" id="vue" aria-label="Changer de caméra">VUE</button>
+  <button class="rond" id="ouvrir">ESSAI</button>
+</div>
+<div id="mesure"></div>
+<button id="parler">Parler</button>
+<div id="bulle"><b></b><span></span><button aria-label="Fermer">✕</button></div>
+<div id="barre"><button><i>☰</i>MENUS</button><button><i>🎒</i>SAC</button><button><i>📜</i>QUÊTES</button></div>
+<div id="panneau">
+  <h2>Réglages de l’essai</h2>
+  <div class="choix" id="styles"><button data-style="actuel">Style actuel</button><button data-style="nouveau">Nouveau style</button></div>
+  <small>Chaque couche du nouveau style s’allume à part, pour voir ce qu’elle apporte et ce qu’elle coûte.</small>
+  <label><input type="checkbox" data-couche="decors">Décors modelés et peints</label>
+  <label><input type="checkbox" data-couche="sols">Sols peints</label>
+  <label><input type="checkbox" data-couche="eau">Eau animée</label>
+  <label><input type="checkbox" data-couche="ciel">Ciel, nuages et lumière chaude</label>
+  <label><input type="checkbox" data-couche="ombres">Ombres douces</label>
+  <label><input type="checkbox" data-couche="petales">Pétales dans le vent</label>
+  <h2 style="margin-top:12px">Caméra</h2>
+  <div class="choix"><button data-cam="jeu">Celle du jeu</button><button data-cam="basse">Basse (ciel visible)</button></div>
+  <h2 style="margin-top:12px">Finesse de l’image</h2>
+  <div class="choix" id="finesse"><button data-f="1">Légère</button><button data-f="1.5">Moyenne</button><button data-f="2">Fine</button></div>
+  <button class="large" id="mesurer">Mesurer la fluidité (10 secondes)</button>
+  <div id="resultat" style="margin-top:8px;font:13px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap"></div>
+  <button class="large" id="fermer">Fermer</button>
+</div>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
