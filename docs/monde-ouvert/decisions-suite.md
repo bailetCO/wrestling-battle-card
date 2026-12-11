@@ -228,7 +228,6 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - « TEAM NEMEA » (Jo, Améline, Johnny, Marwan dessinés) : **aucun skin** (QCM), comme Team Warrior.
 - Remplace le point « à confirmer » plus haut. Codé : `REGLES.skins.cartesAPlusieurs`, `carteDeLaPersonne`, un test.
 
-<<<<<<< HEAD
 
 ## Combat 3D : quatre réponses de Corentin (discussion « combat 3D », 10/12/2026, QCM)
 - **Animations** : on attend le retour de Higgsfield (essais `3d-combat-lutteur-squelette` et `3d-combat-essai-double-jambe`) ;
@@ -376,7 +375,6 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   les chiffres seuls n'y mènent pas. Pour aller plus bas, il faudrait un expert qui choisit sa réponse en fonction de la
   technique qu'il voit arriver : une nouvelle règle du cerveau, à lui proposer.
 - **Suite** : on attend tous les modèles articulés avant tout affichage. Les salles en ligne viendront après l'affichage.
-=======
 ## Skins : bouton sur la fiche de la carte (discussion secondaire, 10/12/2026)
 - Codé : bloc « Skin du monde » dans le volet « Style et cadre » de la fiche du monde (et sur l'ancienne fiche quand
   le monde est lancé) : `src/page/ecrans/skins.ts`. Vu à l'écran avec Malik ; ajouté au robot `SKINS=1`.
@@ -524,7 +522,6 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   les corps ne sont pas solides (le rouge s'assoit à travers le bleu un court instant).
 
 - **La grande aventure** (11/12) : vision complète validée par Corentin, référence dans `vision-grande-aventure.md` : passeport et tampons puis Mondial ; mystère Cocoach à SBH (Cocoach champion de SBH, dans le bunker) ; destinations SBH, USA (lutte au sol), Japon (sumo, lutte féminine), Russie (MMA, coups en seconde mise à jour, ours en lutte seulement), Afrique (sable, eau, compagnon animal) ; ordre imposé, visite libre payante (500 pièces l'aller-retour, 300 le trajet simple) ; un véhicule par destination ; nouveaux modes directement en 3D et réservés à leur destination ; une scène de combat par zone, chute dans l'eau = un point (remplace « sortie de zone seulement en combat de cartes ») ; arbitres à trois niveaux ; destinations futures en lots reliés par un train.
->>>>>>> fde3620cc9b6a88a8bd6a167488943be4f03c03c
 
 ## Combat 3D : Cocoach équilibré reçu en version provisoire (11/12/2026)
 - Annoncé par la discussion « Synchronisation JARVIS » à la demande de Corentin : page privée
