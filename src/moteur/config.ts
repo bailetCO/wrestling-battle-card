@@ -2111,7 +2111,7 @@ export const REGLES = {
           arene: { id: 'arene-wall-street', nom: 'Arène de Wall Street', x: 10.5, z: 207 } },
       ],
       // Une arène : sa largeur, sa profondeur, sa hauteur (un bâtiment bas, reconnaissable, au milieu de son pâté).
-      arene: { l: 9, p: 6.5, h: 5 },
+      arene: { l: 9, p: 6, h: 5, recul: 1.5 }, // `recul` : la distance entre l'arène et son champion, sur le trottoir
       gratteCiels: [
         { nom: 'Empire State Building', x: 13.5, z: 27, h: 44, fleche: 9, cote: 4.5 },
         { nom: 'Chrysler Building', x: 31, z: 9, h: 36, fleche: 8 },

@@ -6,6 +6,7 @@
 import { REGLES } from '../moteur/config';
 import { arrondir } from '../moteur/relief';
 import { construireVille } from '../moteur/ville';
+import { CHAMPIONS_ARENES } from '../moteur/tour';
 import type { Batiment, Lieu } from '../moteur/monde';
 import { maison, perso } from './ile-principale';
 
@@ -80,6 +81,12 @@ export function construireNewYork(sources: Record<string, Lieu>): Lieu {
     ...panneaux(),
     // Les habitants : ils parlent de leur quartier et donnent un repère.
     ...V.habitants.map((h) => perso(h.id, h.nom, h.x, h.z, h.cote as 'sud', h.texte)),
+    // Les champions de quartier (règles : src/moteur/tour.ts) : chacun devant son arène, sur le trottoir du sud. Son
+    // texte et ses choix sont écrits par l'écran du monde.
+    ...CHAMPIONS_ARENES.flatMap((c) => {
+      const a = VILLE_NEW_YORK.immeubles.find((b) => b.arene === c.arene);
+      return a ? [perso(c.id, `${c.nom}, champion de ${c.quartier}`, a.x, a.z + a.p / 2 + V.arene.recul, 'sud', '…')] : [];
+    }),
   ];
   return {
     id: 'newyork', nom: VILLE_NEW_YORK.nom, decor: 'ville', limite: null, terrain: VILLE_NEW_YORK.terrain, ville: VILLE_NEW_YORK,

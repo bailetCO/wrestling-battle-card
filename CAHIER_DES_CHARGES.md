@@ -2614,6 +2614,28 @@ Règles : `src/moteur/ville.ts` ; chiffres : `REGLES.monde.newYork` ; tests : `t
   Pour l'instant un décor ; les combats des champions, l'ouverture de la grande montée et le métro sont à venir
   (décisions : `docs/monde-ouvert/decisions-suite.md`).
 
+### Les cinq arènes de quartier et la série « NY » (Corentin, 11/12/2026)
+
+Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; cartes : `CARTES_NY` ; tests : `tests/arenes.test.ts`.
+
+- **Cinq champions, un par arène**, debout devant son arène : Tyrell Banks (Harlem, attaquant), Grace Whitman (Upper East
+  Side, technicienne), Jake Morrow (Midtown, équilibré), Lena Santoro (Greenwich Village, rusée), Victor Stern (Wall
+  Street, finisseur). Personnages inventés. Le joueur lutte avec son lutteur ou une carte de son équipe.
+- **Ordre libre, force qui monte** : le 1er champion battu est « facile », puis « normal », « normal, carte de niveau 2 »,
+  « fort, niveau 2 », et le 5e « fort, niveau 3 », quel que soit le quartier. Le champion lutte avec sa carte Épique.
+- **Première victoire** : 100 pièces et **sa carte Épique** (une seule fois). **Les cinq arènes** : 500 pièces de plus.
+  Une défaite ne coûte rien : on retente.
+- **Une seule revanche** dans l'arène (80 pièces, **à confirmer**), à la force du moment. Ensuite le champion donne
+  rendez-vous **à son étage de la grande montée** : 245 (Harlem), 246, 247, 248, 249 (Wall Street). Il y est maître
+  d'étage, avec sa carte **Légendaire** ; l'y battre donne cette carte, une seule fois. L'étage 250 reste au Légendaire
+  des États-Unis.
+- **La grande montée ne s'ouvre qu'après les cinq arènes**, pour tous les joueurs : le registre du hall dit où en est
+  le joueur (« 2 sur 5 »). La progression déjà faite dans la grande montée est gardée, mais le registre reste fermé
+  jusqu'aux cinq victoires. (Change la règle d'avant, où le registre était ouvert à tous.)
+- **Série « NY »** : dix cartes (cinq champions, Épique et Légendaire), à rareté fixe. Chiffres et actions : ceux d'un
+  lutteur des 120 de la même rareté, sans bonus (comme la série Beach). Patron de carte retenu : le panorama « du matin
+  au soir » (`direction-artistique/serie-ny/`) ; en attendant ses illustrations, les cartes s'affichent avec le patron ordinaire.
+
 ### Les habitants et les panneaux de New York (Corentin, 10/12/2026)
 
 - **Dix habitants** (`REGLES.monde.newYork.habitants`) : chacun parle de son quartier et donne un repère (le pilote de

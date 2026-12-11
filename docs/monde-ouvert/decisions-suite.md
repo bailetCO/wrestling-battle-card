@@ -452,3 +452,20 @@ un joueur déjà engagé dans la grande montée, l'emplacement exact des arènes
   Maquette : `direction-artistique/serie-ny/maquette-retenue.*`.
 - Reste à faire pour la série : les 5 illustrations raccordées (prompts à préparer une fois les fiches 4 vues
   générées), le thème « ny » dans `src/page/carte-serie.ts`, les chiffres des cartes, l'écran panorama de la collection.
+
+### Étape 3 : les combats des arènes (11/12/2026)
+
+Décisions de Corentin (QCM) : force comme les paliers de la tour ; 100 pièces par arène + 500 pour les cinq ; une
+seule revanche dans l'arène, puis chaque champion attend sur l'une des dernières marches de la tour (étages 245 à 249,
+le 250 reste au Légendaire des États-Unis) ; tout le monde passe par les arènes pour la grande montée ; carte Épique
+dans l'arène, Légendaire dans la tour.
+
+- Fait : règles et tests (`src/moteur/tour.ts`, `tests/arenes.test.ts`), dix cartes `CARTES_NY`, les cinq champions
+  devant leur arène, le dialogue (défi, revanche, rendez-vous), le combat, les récompenses, le registre fermé.
+- Les fiches 4 vues des champions ont été générées par la session locale (branche `generations-chrome`, copiées dans
+  `generations/monde-champions-ny/`). Prompts des cinq illustrations du panorama : `outils/pieces-a-joindre/lots/serie-ny.json`,
+  page https://claude.ai/artifact/RpZXKUJbvBWV3RCQv9tCMv (demandées à la session locale).
+- Pas encore fait : le patron « NY » de la carte et l'onglet de la série dans la collection (attendent les
+  illustrations) ; le visage et le modèle 3D des champions (ils sont des bonshommes simples) ; la fiche de style avant
+  le combat ; l'écran de fin d'un combat d'arène n'a pas été vu de bout en bout (règle testée, écran non joué).
+- À confirmer par Corentin : les 80 pièces de la revanche.

@@ -37,7 +37,7 @@ import { aMonLutteur, annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, pr
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
 import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis } from '../../moteur';
-import { MODES_TOUR, carnetChambre, chambreACacher, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
+import { MODES_TOUR, championArene, defiArene, monteeOuverte, texteArene, texteMonteeFermee, carnetChambre, chambreACacher, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
 const modeTour = (x: string | undefined): ModeTour | null => MODES_TOUR.find((m) => m === x) ?? null;
 import { semaineDe } from '../../moteur';
 import { echangeablesDuSac, progressionEchange, texteLudo, tuyauBrocanteur } from '../../moteur';
@@ -98,7 +98,7 @@ import { carteGrande } from './carte-monde';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { lancerTour, lancerDuelTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, styleCombatMonde } from './combat';
+import { lancerTour, lancerAreneQuartier, lancerDuelTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, styleCombatMonde } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
 import { coureurPresent, coureursACacher, defiCoureur, estCoureur, ilesCoureur } from '../../moteur/coureur';
@@ -563,6 +563,8 @@ function agir(c: Choix, titre: string) {
     case 'defi': oterPetite(); return lancerDefiJour();
     case 'malik': oterPetite(); return lancerMalik();
     // La Tour des Champions universitaires (New York) : `arg` est l'épreuve (tableau, etages, sansFilet).
+    case 'areneDefi': oterPetite(); if (c.arg) lancerAreneQuartier(c.arg); return;
+    case 'areneEquipe': { const id = c.arg; oterPetite(); if (id) fenetreChoixLutteur('Choisis ton lutteur', 'Qui l’affronte ? Touche une carte de ton équipe.', (l) => lancerAreneQuartier(id, l || undefined)); return; }
     case 'tourDuel': oterPetite(); if (c.arg) lancerDuelTour(c.arg); return;
     case 'tourDuelEquipe': { const id = c.arg; oterPetite(); if (id) fenetreChoixLutteur('Choisis ton lutteur', 'Qui l’affronte ? Touche une carte de ton équipe.', (l) => lancerDuelTour(id, l || undefined)); return; }
     case 'tourCombat': { const m = modeTour(c.arg); oterPetite(); if (m) lancerTour(m); return; }
@@ -1951,6 +1953,12 @@ function fenetreDe(b: Batiment) {
       choix: reponsesDuJour(jour).map((x, i) => ({ nom: x.texte, action: 'arbitreReponse' as const, arg: String(i) })) });
   }
   if (b.id === REGLES.tour.chambre.carnet.id) return ouvrirPetite({ nom: b.nom, texte: carnetChambre(S.collection.tour), choix: [] }); // le carnet de la chambre : où en est le joueur
+  if (championArene(b.id)) { // un champion de quartier devant son arène : le défi, sa seule revanche, puis rendez-vous dans la tour
+    const X = REGLES.tour.arenes.textes, d = defiArene(S.collection.tour, b.id);
+    const force = d ? ` Force : ${d.niveau === 'facile' ? 'tranquille' : d.niveau === 'normal' ? 'sérieux' : 'à fond'}${d.grade > 1 ? `, carte de niveau ${d.grade}` : ''}.` : '';
+    return ouvrirPetite({ nom: b.nom, texte: texteArene(S.collection.tour, b.id) + force,
+      choix: d ? [{ nom: X.defier, action: 'areneDefi' as const, arg: b.id }, { nom: X.equipe, action: 'areneEquipe' as const, arg: b.id }] : [] });
+  }
   if (habitantTour(b.id)) { // un lutteur de la tour dans une maison : son étage, son anecdote, et un combat par semaine
     const X = REGLES.tour.habitants.textes, dispo = duelTourDisponible(S.collection.tour, b.id, jourDe());
     return ouvrirPetite({ nom: b.nom, texte: texteHabitantTour(S.collection.tour, b.id, jourDe()),
@@ -1959,6 +1967,8 @@ function fenetreDe(b: Batiment) {
   const epreuve = REGLES.tour.hall.epreuves.find((x) => x.id === b.id);
   if (epreuve) { // une épreuve de la tour : où en est le joueur, son prochain adversaire, sa force
     const X = REGLES.tour.textes, mode = epreuve.mode as ModeTour;
+    // La grande montée : son registre ne s'ouvre qu'une fois les cinq arènes de New York gagnées.
+    if (mode === 'montee' && !monteeOuverte(S.collection.tour)) return ouvrirPetite({ nom: b.nom, texte: `${X[mode]} ${texteMonteeFermee(S.collection.tour)}`, choix: [] });
     // La grande montée : à l'étage 200, trop de jours sans lutter renvoient à l'étage 190 (la tour le dit ici).
     const absence = mode === 'montee' ? absenceMontee(S.collection.tour ?? tourNeuve(), jourDe()) : null;
     if (absence) { S.collection.tour = absence.etat; sauver(S.collection); }

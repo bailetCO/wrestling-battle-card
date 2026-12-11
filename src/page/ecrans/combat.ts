@@ -42,7 +42,7 @@ import { type IdTuto } from '../tutos';
 import { ecranFinLigne, majStatutLigne } from './amis';
 import { ecranArene } from './carriere';
 import { defiAvis, refusAvisRecherche } from '../../moteur';
-import { commencerTour, defiHabitantTour, defiTour, duelTourDisponible, enduranceDepart, tourNeuve, type ModeTour } from '../../moteur';
+import { commencerTour, defiArene, defiHabitantTour, defiTour, duelTourDisponible, enduranceDepart, tourNeuve, type ModeTour } from '../../moteur';
 import { ActionJouee, S, adv, app, echap, etatEnCours, famille, fmt, legendeFamille, libelleAction, moiNom, niveauOrdi, nouvelleGraine, pastilleNiveau, pct, vignette } from './commun';
 import { combatEnLigneClassement, ecranFin } from './fin';
 import { arreterChrono, chrono } from './chrono';
@@ -1531,6 +1531,18 @@ export function lancerDuelTour(id: string, lutteur?: string) {
   S.tourDuel = id;
   S.bonusCeCombat = false;
 }
+// Un champion de quartier dans son arène de New York (règles : src/moteur/tour.ts) : le lutteur du joueur (ou une
+// carte de son équipe) contre sa carte Épique, à une force qui monte avec les champions déjà battus.
+export function lancerAreneQuartier(id: string, lutteur?: string) {
+  const d = defiArene(S.collection.tour, id), moi = moiMonde(lutteur);
+  if (!d || !moi) return;
+  ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true; quiMondePret = d.champion;
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.areneNY = id;
+  S.bonusCeCombat = false;
+}
 // Un fantôme de pont (monde ouvert ; règles dans src/moteur/ponts.ts) : le coach du joueur contre la carte du fantôme.
 // `lutteur` : la carte choisie par le joueur dans son équipe, pour un gardien qui le demande (Cocoach).
 export function lancerGardien(perso: string, lutteur?: string) {
@@ -1625,6 +1637,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.avis = false;
   S.tour = null;
   S.tourDuel = null;
+  S.areneNY = null;
   S.gardien = null;
   S.rivalMonde = false;
   S.coureur = false;
