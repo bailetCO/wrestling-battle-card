@@ -428,3 +428,15 @@ un joueur déjà engagé dans la grande montée, l'emplacement exact des arènes
   pierre, bandeau aux couleurs du quartier, toit doré ; en or sur la carte et la mini-carte. Pour l'instant un décor :
   ni porte ni combat (étape 3).
 - Vérifié : ville / hall / position / trottinette 62/62 ; photo `photos/new-york-maquettes/plan-c-quartiers-arenes.jpg`.
+
+### Étape 2, champions et série « NY » (11/12/2026)
+
+- **Les cinq champions** (QCM) : Harlem — Tyrell Banks (attaquant) ; Upper East Side — Grace Whitman (technicienne) ;
+  Midtown — Jake Morrow (équilibré) ; Village — Lena Santoro (rusée) ; Wall Street — Victor Stern (finisseur).
+  Personnages inventés.
+- **Fiches personnage 4 vues** : lot `outils/pieces-a-joindre/lots/monde-champions-ny.json`, page
+  https://claude.ai/artifact/YVnwv8b7uP4rdjxSyEwtMC ; sorties attendues dans `generations/monde-champions-ny/`.
+- **Cartes à collectionner, nouvelle série « NY »** (demande de Corentin : un design nouveau, avec des éléments des
+  cartes très illustrées). Trois maquettes : https://claude.ai/artifact/Tj6kGgsyuTi87mKqrfrevn, copie dans
+  `direction-artistique/serie-ny/` — 1 scène de quartier, 2 panorama en cinq cartes, 3 plaque de station.
+  Choix et règles de ces cartes (comment on les gagne, leurs chiffres) : à décider.
