@@ -389,3 +389,6 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Astuce d'essai : pour des photos de jour, `__monde.heure(new Date(Date.UTC(2026, 11, 11, 6, 0)))` juste avant la photo.
 - Suite (même jour) : éléments de piste posés (un fichier, quatre pièces : `chargerPiece` recentre chaque pièce). Le rocher
   est branché mais aucun lieu n'en plante : dit clairement à Corentin plutôt que « 26 sur 26 posés ».
+- Suite (même jour) : décor fourni de l'Île principale (68 → 125 éléments) et règle « vue dégagée » devant les bâtiments.
+  Leçon : resserrer un semis casse deux garanties (passer entre deux troncs, cachettes rares libres) ; les tests du monde
+  l'ont vu tout de suite. Les rochers dans l'eau n'ont pas de collision (on ne les atteint pas).

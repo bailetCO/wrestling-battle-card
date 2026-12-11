@@ -150,7 +150,19 @@ export function verbeDe(b: Batiment): string {
 // `essence` : l'arbre des Caraïbes à dessiner (Corentin, 09/12/2026 : palmier, cocotier, cactus, tamarinier).
 export type Essence = 'cocotier' | 'palmier' | 'cactus' | 'tamarin' | 'feuillu'; // feuillu : l'arbre des parcs d'une ville
 // `balise` : le poteau planté au pied d'un sentier de sommet (Corentin, 10/12/2026) ; `nom` : le sommet qu'il indique.
-export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise' | 'lac'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string }
+// `mer` : un rocher posé dans l'eau, au large de la plage (on ne l'atteint pas).
+export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise' | 'lac'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string; mer?: boolean }
+/** Vrai si le point (x, z) est dans la vue dégagée d'un élément du lieu : devant lui, côté porte ou côté caméra (le sud),
+ *  sur `profondeur` mètres et sur sa largeur plus `marge`. Rien de haut ne s'y plante (Corentin, 11/12/2026). */
+export function dansVueDegagee(objets: readonly Batiment[], x: number, z: number, vue: { marge: number; profondeur: number }): boolean {
+  return objets.some((b) => {
+    const dx = x - b.x, dz = z - b.z, l = b.l / 2 + vue.marge, p = b.p / 2 + vue.marge;
+    if (Math.abs(dx) < l && dz > 0 && dz < b.p / 2 + vue.profondeur) return true; // côté caméra (le sud)
+    const px = b.porte.x - b.x, pz = b.porte.z - b.z;
+    if (Math.abs(px) > Math.abs(pz)) return Math.abs(dz) < p && dx * Math.sign(px) > 0 && Math.abs(dx) < b.l / 2 + vue.profondeur; // porte à l'est ou à l'ouest
+    return Math.abs(dx) < l && dz * (Math.sign(pz) || 1) > 0 && Math.abs(dz) < b.p / 2 + vue.profondeur; // porte au nord ou au sud
+  });
+}
 export function decorDuLieu(lieu: Lieu): Decor[] {
   if (lieu.limite) return []; // une salle, un pont : pas de décor planté
   const D = REGLES.monde.decor, out: Decor[] = [];
@@ -191,8 +203,10 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
   const trace: Position[] = ((REGLES.monde.pnj.tour.circuits as Record<string, number[][]>)[lieu.id] ?? []).map(([x, z]) => ({ x, z }));
   const circuit = [...circuitTerrain(t, F.pointsCircuit, F.retraitCircuit), ...trace];
   const R = Math.ceil(rayonTerrain(t));
-  let k = 0;
-  for (let gx = -R; gx <= R; gx += F.pasArbres) for (let gz = -R; gz <= R; gz += F.pasArbres) {
+  const G = F.fourni[lieu.id], pas = G?.pas ?? F.pasArbres, entre = G?.entre ?? F.entreArbres; // le décor fourni de cette île, si elle en a un
+  const cachettes = REGLES.collectionObjets.cachettesRares.filter((c) => c.lieu === lieu.id);
+  let k = 0, vus = 0;
+  for (let gx = -R; gx <= R; gx += pas) for (let gz = -R; gz <= R; gz += pas) {
     k++;
     // Décalage fixe, différent à chaque case (deux nombres entre -1 et 1 tirés du rang de la case).
     const x = gx + (((k * 37) % 17) / 8 - 1) * 2, z = gz + (((k * 53) % 19) / 9 - 1) * 2;
@@ -205,7 +219,13 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
     if (lieu.objets.some((b) => (Math.abs(x - b.x) < b.l / 2 + libre && Math.abs(z - b.z) < b.p / 2 + libre) || Math.hypot(x - b.porte.x, z - b.porte.z) < libre + 1)) continue;
     if (circuit.some((p) => Math.hypot(x - p.x, z - p.z) < libre)) continue;
     if ((lieu.chemins ?? []).some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < F.libreChemin))) continue;
-    if (out.some((o) => Math.hypot(x - o.x, z - o.z) < F.entreArbres)) continue; // deux arbres laissent toujours passer le joueur
+    if (out.some((o) => Math.hypot(x - o.x, z - o.z) < entre)) continue; // deux arbres laissent toujours passer le joueur
+    if (G && cachettes.some((c) => Math.hypot(x - c.x, z - c.z) < libre)) continue; // une cachette d'objet rare reste libre
+    if (G && dansVueDegagee(lieu.objets, x, z, G.vue)) { // devant un bâtiment : rien de haut, parfois un petit rocher bas
+      if (++vus % G.rocherVue === 0) out.push({ type: 'rocher', x, z, r: G.petit * 0.8, taille: G.petit, haut: G.petit * 1.4 });
+      continue;
+    }
+    if (G && k % G.rocherTous === 0) { const taille = 0.7 + (k % 3) * 0.2; out.push({ type: 'rocher', x, z, r: taille * 0.8, taille, haut: taille * 1.4 }); continue; } // un rocher parmi les arbres
     const pente = t.reliefs.some((b) => b.type === 'sommet' && Math.hypot((x - b.x) / (b.rx * 1.25), (z - b.z) / (b.rz * 1.25)) < 1);
     // Sur une île de sable : que des cocotiers (et les cactus du rocher).
     const essence: Essence = pente ? 'cactus' : rive < 5 || lieu.decor === 'sable' ? 'cocotier' : k % 3 === 0 ? 'tamarin' : 'palmier';
@@ -223,9 +243,27 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
       if (rang % P.trou === 0 || surTerre(t, x, z) || -distanceRivage(t, x, z) < P.dehors * 0.7) continue;
       if (surSentier(t, x, z, F.libreChemin)) continue; // le pied d'un sentier de sommet reste dégagé
       if (lieu.objets.some((b) => Math.hypot(x - b.x, z - b.z) < P.libre + Math.max(b.l, b.p) / 2)) continue;
+      if (G && dansVueDegagee(lieu.objets, x, z, G.vue)) continue;
       out.push({ type: 'arbre', essence: 'cocotier', x, z, r: D.rayonArbre, taille: 1.6, haut: 4.6 });
     }
     reste -= l;
+  }
+  // Les rochers dans l'eau (décor fourni) : au large du sable, tout autour de l'île, loin des ponts et des quais.
+  if (G) {
+    const M = G.rochersMer, large = decalerContour(t.contour, M.dehors);
+    let r2 = M.pas / 2, n = 0;
+    for (let i = 0; i < large.length; i++) {
+      const [ax, az] = large[i], [bx, bz] = large[(i + 1) % large.length], l = Math.hypot(bx - ax, bz - az);
+      for (; r2 <= l; r2 += M.pas) {
+        n++;
+        const x = ax + ((bx - ax) * r2) / l + ((n * 29) % 7) / 7 - 0.5, z = az + ((bz - az) * r2) / l + ((n * 41) % 9) / 9 - 0.5;
+        if (n % M.trou === 0 || -distanceRivage(t, x, z) < M.dehors * 0.8) continue;
+        if (lieu.objets.some((b) => Math.hypot(x - b.x, z - b.z) < M.libre + Math.max(b.l, b.p) / 2)) continue;
+        const taille = 0.6 + (n % 4) * 0.25;
+        out.push({ type: 'rocher', mer: true, x, z, r: 0, taille, haut: taille * 1.4 });
+      }
+      r2 -= l;
+    }
   }
   // Les balises des sentiers : un poteau au pied de chaque sentier de sommet, sur son côté (on passe à côté).
   const S = F.sentier;

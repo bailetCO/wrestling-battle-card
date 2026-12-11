@@ -439,7 +439,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         poser(new THREE.Mesh(new THREE.ConeGeometry(4.5, 5, 7), mat(C.blanc)), o.x, SOL + 18.4, o.z, false);
       } else if (o.type === 'rocher' && rocherDe(o.taille, NOMS_DECORS)) { // un rocher qui a son modèle : en série, comme les arbres
         const r = rocherDe(o.taille, NOMS_DECORS)!, cle = `${r.modele}|${zoneDecor(o.x, o.z)}`, tour = ((Math.round(o.x * 5 + o.z * 11) % 16) + 16) % 16;
-        arbres3d.set(cle, [...(arbres3d.get(cle) ?? []), { x: o.x, y: SOL + leve, z: o.z, a: (tour / 16) * Math.PI * 2, e: r.echelle }]);
+        arbres3d.set(cle, [...(arbres3d.get(cle) ?? []), { x: o.x, y: o.mer ? -0.12 : SOL + leve - 0.05, z: o.z, a: (tour / 16) * Math.PI * 2, e: r.echelle }]);
       } else if (o.type === 'rocher') poser(new THREE.Mesh(new THREE.ConeGeometry(o.taille, o.haut, 6), mat(0x6b7280)), o.x, SOL + 1.2, o.z);
       else if (o.type === 'balise') { // le poteau au pied d'un sentier de sommet : une planche fléchée, une marque jaune
         bloc(0.14, o.haut, 0.14, C.tronc, o.x, SOL + o.haut / 2, o.z);

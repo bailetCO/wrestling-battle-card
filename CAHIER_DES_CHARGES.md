@@ -2728,3 +2728,10 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
   immeubles ; seuls la boîte aux lettres et le tableau des quêtes y sont repris.
 - La piste : cabane « Hall WBC », manche à air, balisages tous les 4 m de chaque côté, deux barrières derrière l'avion.
 - Tous les réglages (quel modèle pour quel élément, tailles, poids maximum d'un fichier) sont dans `REGLES.monde.decors3d`.
+
+### Décor fourni et bâtiments jamais cachés (Île principale, Corentin, 11/12/2026)
+
+- L'Île principale est plus fournie : davantage d'arbres, des rochers parmi eux, et des rochers dans l'eau au large du sable.
+- Un bâtiment n'est jamais caché par le décor : devant lui, côté porte et côté caméra, aucun arbre sur 7 mètres (au plus un
+  petit rocher bas). Le joueur passe toujours entre deux arbres, et les cachettes d'objets rares restent libres.
+- Réglages dans `REGLES.monde.relief.fourni`, île par île. Les autres îles suivront après validation de Corentin.

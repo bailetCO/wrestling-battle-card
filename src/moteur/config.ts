@@ -2611,6 +2611,15 @@ export const REGLES = {
       // Les cocotiers de la plage : à `dehors` mètres après le bord de la terre, un tous les `pas` mètres (un sur
       // `trou` manque), aucun à moins de `libre` mètres d'un élément (pont, quai…). Le joueur passe entre eux.
       cocotiersPlage: { dehors: 1.3, pas: 6.5, trou: 4, libre: 4.5 },
+      // Le décor fourni (Corentin, 11/12/2026), île par île (ici l'Île principale d'abord). `pas`, `entre` : un semis
+      // d'arbres plus serré (à la place de pasArbres, entreArbres ; `entre` laisse toujours passer le joueur : deux troncs et lui). `vue` : devant chaque bâtiment, côté porte et côté
+      // caméra (le sud), rien de haut sur `profondeur` mètres, sur la largeur du bâtiment plus `marge` de chaque côté :
+      // un bâtiment n'est jamais caché par un arbre. `rocherTous` : un arbre du semis sur tant devient un rocher ;
+      // `rocherVue` : dans la vue dégagée, une place sur tant reçoit un petit rocher bas (`petit`, son rayon).
+      // `rochersMer` : des rochers dans l'eau, à `dehors` mètres après le bord de la terre (après le sable), un tous les
+      // `pas` mètres (un sur `trou` manque), aucun à moins de `libre` mètres d'un élément (pont, quai, navette).
+      fourni: { ile: { pas: 2.2, entre: 2.8, vue: { marge: 1.6, profondeur: 7 }, rocherTous: 6, rocherVue: 3, petit: 0.5,
+        rochersMer: { dehors: 5.2, pas: 3.6, trou: 4, libre: 9 } } } as Record<string, { pas: number; entre: number; vue: { marge: number; profondeur: number }; rocherTous: number; rocherVue: number; petit: number; rochersMer: { dehors: number; pas: number; trou: number; libre: number } }>,
       // La plage (Corentin, 10/12/2026) : on marche sur tout le sable et on met les pieds dans l'eau. `largeur` : le
       // sable après le bord de la terre (m) ; `eau` : jusqu'où on avance dans l'eau (m) ; `descente` : la hauteur du
       // sol au-dessus de la mer (le sable descend d'autant) ; `fond` : la profondeur au bout (jusqu'aux chevilles).

@@ -531,3 +531,15 @@ dans l'arène, Légendaire dans la tour.
 - `rocher` est branché (dessiné en séries, comme les arbres), mais **aucun lieu du jeu n'a de rocher aujourd'hui** : on ne le
   voit donc nulle part. Il servira dès qu'un lieu en plantera.
 - Photos : `docs/monde-ouvert/photos/ile-26-decors/piste-elements.jpg` et `piste-manche-cabane.jpg`.
+
+## Île principale : décor fourni et bâtiments jamais cachés (Corentin, 11/12/2026)
+
+- Demande : « une organisation plus fournie en décors », et « que les bâtiments ne soient pas cachés par un élément du décor ».
+  Réponses au QCM : Île principale d'abord ; agrandir seulement si besoin ; densité « fourni » ; directement dans le jeu.
+- Fait : 125 éléments de décor au lieu de 68 (73 arbres, 17 rochers à terre, 41 rochers dans l'eau au large du sable, 3 balises
+  de sentier — chiffres du moteur). Semis d'arbres plus serré (un essai tous les 2,2 m, 2,8 m entre deux troncs).
+- Règle « vue dégagée » (`dansVueDegagee`, `REGLES.monde.relief.fourni`) : devant chaque élément, côté porte et côté caméra
+  (le sud), aucun arbre sur 7 m ; seulement, parfois, un petit rocher bas. Testée (`tests/decor-fourni.test.ts`).
+- L'île n'a pas eu besoin d'être agrandie. Les autres îles ne changent pas tant que celle-ci n'est pas validée.
+- Reste vrai : un arbre peut encore passer entre la caméra et le joueur (il apparaît alors en silhouette bleue, comme avant).
+- Photos : `docs/monde-ouvert/photos/ile-decor-fourni/` (avant : `ile-26-decors/`).
