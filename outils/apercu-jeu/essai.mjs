@@ -2870,11 +2870,13 @@ if (process.env.TAPIS) {
   verifier(bouton, 'Tapis : Malik ne propose pas de l\'affronter');
   if (bouton) await bouton.tap();
   await p.waitForSelector('main.combat-tapis', { timeout: 60000 }).catch(() => note('Tapis : l\'écran du combat au chrono ne s\'ouvre pas'));
-  await p.waitForFunction(() => window.__tapis?.()?.pret(), null, { timeout: 60000 }).catch(() => note('Tapis : le combat ne démarre pas (modèles 3D ou écran de chargement)'));
+  // Les positions de départ sont notées à l'image même du départ : 0,6 s plus tard, Malik a parfois déjà avancé (11/12/2026).
+  await p.waitForFunction(() => { const t = window.__tapis?.(); if (!t?.pret()) return false; window.__departTapis ??= JSON.parse(JSON.stringify(t.etat().pos)); return true; }, null, { timeout: 60000 }).catch(() => note('Tapis : le combat ne démarre pas (modèles 3D ou écran de chargement)'));
   await pause(600); await cliche('tapis-1-depart');
   const lire = () => p.evaluate(() => { const t = window.__tapis?.(); if (!t) return null; const e = t.etat(); return { pos: e.pos, reste: e.reste, termine: e.combat.termine, scores: e.combat.joueurs.map((j) => j.score), periode: e.combat.periode, tour: e.combat.tourGlobal, echange: e.echange ? e.echange.attaquant : null, cine: e.cinematique }; });
   const d0 = await lire();
-  verifier(d0 && Math.abs(d0.pos[0].x + 1) < 0.2 && Math.abs(d0.pos[1].x - 1) < 0.6, 'Tapis : les lutteurs ne partent pas face à face au centre');
+  const depart = await p.evaluate(() => window.__departTapis ?? null);
+  verifier(depart && Math.abs(depart[0].x + 1) < 0.2 && Math.abs(depart[1].x - 1) < 0.6, 'Tapis : les lutteurs ne partent pas face à face au centre');
   verifier(await p.$$eval('.tapis-familles .t-famille', (b) => b.length) >= 4, 'Tapis : il manque des familles d\'actions');
   // La manette : un doigt qui glisse vers la gauche éloigne le joueur.
   await p.mouse.move(195, 420); await p.mouse.down(); await p.mouse.move(120, 420, { steps: 4 }); await pause(700);

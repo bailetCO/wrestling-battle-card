@@ -470,3 +470,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   du jeu (tous les modèles côte à côte) pour contrôler l'aspect sans reconstruire le jeu à chaque personnage.
 - Point fragile : un modèle branché demande ses phrases de garde (test) ; une autre tenue de la même personne passe par
   `memePersonne`. Les textes écrits par Claude sont à faire relire.
+- Erreur du robot réparée (même jour) : `TAPIS=1` notait une fois sur deux « les lutteurs ne partent pas face à face »
+  parce qu'il lisait les positions 0,6 s après le départ ; elles sont maintenant notées à l'image du départ.
