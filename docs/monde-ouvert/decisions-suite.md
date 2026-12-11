@@ -521,3 +521,5 @@ dans l'arène, Légendaire dans la tour.
 - Mesure (aperçu, 15 vues) : autant de triangles qu'avant (de −19 % à +22 % selon la vue), mais plus d'appels de dessin
   (+0 % à +60 %, +28 % en moyenne). Fluidité réelle sur iPhone à vérifier par Corentin.
 - Photos : `docs/monde-ouvert/photos/ile-26-decors/`.
+
+- Revanche à l'arène : 80 pièces, validé par Corentin (11/12/2026).
