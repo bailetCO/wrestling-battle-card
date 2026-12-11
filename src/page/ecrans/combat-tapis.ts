@@ -8,7 +8,7 @@
 
 import '../tapis.css';
 import {
-  ACTIONS, REGLES, dureeRecharge, familleJouee, partRecharge, toucherFamille, avancer, chronoAffiche, choixPossibles, creerCombatChrono, deciderTapis, distanceLutteurs, jouerTouche, lancer,
+  ACTIONS, REGLES, dureeRecharge, familleJouee, partRecharge, avancer, chronoAffiche, choixPossibles, creerCombatChrono, deciderTapis, distanceLutteurs, jouerTouche, lancer,
   memoireTapis, niveauCerveauMonde, occasionDos, ordiPrendLeDos, phaseChrono, posesTapis, prendreLeDosChrono,
   rechargeRestante, refusLancer, refusRepondre, refusSouffler, repondre, souffler, vitesseDuDoigt, vueDeLAttaque, zoneEndurance,
   type Choix, type EtatChrono, type Joueur, type MemoireTapis, type NiveauCerveau, type Point, type PoseTapis,
@@ -144,11 +144,12 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
       <footer class="tapis-bas">
         <div class="tapis-jauge" hidden><i></i><span></span></div>
         <div class="tapis-actions" hidden></div>
+        <div class="tapis-favoris"></div>
         <div class="tapis-familles"></div>
       </footer>
     </main>`;
   const q = <T extends HTMLElement>(s: string) => app.querySelector<T>(s)!;
-  const racine = q('.combat-tapis'), sceneEl = q('.tapis-scene'), elActions = q('.tapis-actions'), elFamilles = q('.tapis-familles');
+  const racine = q('.combat-tapis'), sceneEl = q('.tapis-scene'), elActions = q('.tapis-actions'), elFamilles = q('.tapis-familles'), elFavoris = q('.tapis-favoris');
   const elJauge = q('.tapis-jauge'), elMessage = q('.tapis-message'), elAlerte = q('.tapis-alerte'), elEtiquette = q('.tapis-etiquette');
   const elDos = q('.tapis-dos'), elManette = q('.tapis-manette'), elChrono = q('.t-chrono'), elPeriode = q('.t-periode');
 
@@ -206,71 +207,53 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
       parGroupe.set(groupeDe(c), [...(parGroupe.get(groupeDe(c)) ?? []), c]);
     }
     if (ouverte && !parGroupe.has(ouverte)) ouverte = null;
-    const fam = GROUPES.filter((g) => parGroupe.has(g)).map((g) => {
+    const ordre = GROUPES.filter((g) => parGroupe.has(g));
+    const fam = ordre.map((g) => {
       const prets = parGroupe.get(g)!.filter((c) => refus(c) === null).length;
-      // Sa favorite (la dernière action jouée de la famille) : son logo en petit, elle part d'un toucher court.
-      const f = favorites.get(g), fav = f && parGroupe.get(g)!.some((c) => cle(c) === f) ? f.replace('*', '') : null;
-      const logo = fav ? `<img class="t-fav img-secours" src="${import.meta.env?.BASE_URL ?? './'}ui/icones/action-${fav === 'souffle' ? 'endurance' : fav === 'lutte' ? 'force' : fav}.webp" alt="">` : '';
-      return `<button class="t-famille fam-${g}${ouverte === g ? ' ouverte' : ''}${prets ? ' prete' : ''}" data-famille="${g}"><span class="ico">${ICONE[g === 'secours' ? 'souffle' : g]}</span><b>${NOM_GROUPE[g]}</b>${logo}<u class="t-rech"></u></button>`;
+      return `<button class="t-famille fam-${g}${ouverte === g ? ' ouverte' : ''}${prets ? ' prete' : ''}" data-famille="${g}"><span class="ico">${ICONE[g === 'secours' ? 'souffle' : g]}</span><b>${NOM_GROUPE[g]}</b></button>`;
     }).join('');
-    const act = ouverte ? parGroupe.get(ouverte)!.map((c) => {
-      const fam = groupeDe(c), image = c.action === 'souffle' ? 'endurance' : c.action === 'lutte' ? 'force' : c.action;
+    // Un rond par action : son logo peint (le pictogramme de la famille s'il manque), son nom dessous, ses points.
+    const rond = (c: Choix): string => {
+      const f = groupeDe(c), image = c.action === 'souffle' ? 'endurance' : c.action === 'lutte' ? 'force' : c.action;
       const nom = libelleAction(nation, c.action).local;
       const points = c.action !== 'lutte' && c.action !== 'souffle' && ACTIONS[c.action].points ? `<i>${ACTIONS[c.action].points} pt${ACTIONS[c.action].points > 1 ? 's' : ''}</i>` : '';
-      // Un rond par action : son logo peint (le pictogramme de la famille s'il manque), son nom dessous, ses points.
-      return `<button class="t-action fam-${fam}${c.speciale ? ' speciale' : ''}" data-choix="${cle(c)}"><span class="t-rond"><span class="ico">${ICONE[fam === 'secours' ? 'souffle' : fam]}</span><img class="img-secours" src="${import.meta.env?.BASE_URL ?? './'}ui/icones/action-${image}.webp" alt="">${points}<em hidden></em></span><b>${c.speciale ? '★ ' : ''}${echap(nom)}</b></button>`;
-    }).join('') : '';
-    const html = fam + '|' + act;
+      return `<button class="t-action fam-${f}${c.speciale ? ' speciale' : ''}" data-choix="${cle(c)}"><span class="t-rond"><span class="ico">${ICONE[f === 'secours' ? 'souffle' : f]}</span><img class="img-secours" src="${import.meta.env?.BASE_URL ?? './'}ui/icones/action-${image}.webp" alt="">${points}<em hidden></em></span><b>${c.speciale ? '★ ' : ''}${echap(nom)}</b></button>`;
+    };
+    // Au-dessus de chaque famille : sa favorite (la dernière action jouée de la famille ; au début, sa première action).
+    const favorite = (g: Groupe): Choix => parGroupe.get(g)!.find((c) => cle(c) === favorites.get(g)) ?? parGroupe.get(g)![0];
+    const fav = ordre.map((g) => `<div class="t-case">${ouverte === g ? '' : rond(favorite(g))}</div>`).join('');
+    // La famille touchée : toutes ses actions, empilées au-dessus d'elle (la favorite en bas).
+    const act = ouverte ? [favorite(ouverte), ...parGroupe.get(ouverte)!.filter((c) => c !== favorite(ouverte!))].map(rond).join('') : '';
+    const html = fam + '|' + fav + '|' + act;
     if (html !== dessin) {
       dessin = html;
       elFamilles.innerHTML = fam;
+      elFavoris.innerHTML = fav;
       elActions.innerHTML = act;
-      // Les actions s'empilent juste au-dessus de la famille touchée.
-      const ordre = GROUPES.filter((g) => parGroupe.has(g)), i = ouverte ? ordre.indexOf(ouverte) : -1;
+      const i = ouverte ? ordre.indexOf(ouverte) : -1;
       elActions.hidden = i < 0;
       if (i >= 0) elActions.style.left = `${((i + 0.5) / ordre.length) * 100}%`;
     }
-    // Ce qui change sans cesse (touche permise ou non, secondes de recharge) se met à jour sans tout redessiner.
-    if (ouverte) for (const b of elActions.querySelectorAll<HTMLButtonElement>('[data-choix]')) {
-      const c = parGroupe.get(ouverte)!.find((x) => cle(x) === b.dataset.choix);
+    // Ce qui change sans cesse (touche permise ou non, recharge) se met à jour sans tout redessiner.
+    for (const b of q('.tapis-bas').querySelectorAll<HTMLButtonElement>('[data-choix]')) {
+      const c = liste.find((x) => cle(x) === b.dataset.choix);
       if (!c) continue;
       const part = partRecharge(rechargeRestante(e, moi, c), dureeRecharge(e, moi, c)), em = b.querySelector<HTMLElement>('em')!;
       b.disabled = refus(c) !== null;
       em.hidden = part <= 0;
       em.style.setProperty('--r', part.toFixed(3)); // le cercle de recharge se vide
     }
-    // Sur chaque famille : la recharge de sa favorite (sans favorite : celle de son action la plus proche d'être prête).
-    for (const b of elFamilles.querySelectorAll<HTMLElement>('[data-famille]')) {
-      const g = b.dataset.famille as Groupe, liste = parGroupe.get(g) ?? [], f = favorites.get(g);
-      const vues = liste.filter((c) => !f || cle(c) === f), parts = (vues.length ? vues : liste).map((c) => partRecharge(rechargeRestante(e, moi, c), dureeRecharge(e, moi, c)));
-      b.querySelector<HTMLElement>('.t-rech')!.style.setProperty('--r', (parts.length ? Math.min(...parts) : 0).toFixed(3));
-    }
   };
-  // Toucher court sur une famille : sa favorite part (sans favorite jouable : ses actions s'ouvrent). Appui long : ses
-  // actions s'ouvrent, pour en choisir une autre. Une action touchée devient la favorite de sa famille.
-  let presse: { g: Groupe; minuterie: number } | null = null;
-  const permisesDe = (g: Groupe): string[] => mesChoix().filter((c) => groupeDe(c) === g && refus(c) === null && (c.action !== 'fuite' || jeReponds())).map(cle);
+  // Toucher un rond : l'action part (et devient la favorite de sa famille). Toucher une famille : toutes ses actions
+  // s'ouvrent au-dessus d'elle ; la toucher de nouveau les referme.
   const appui = (ev: Event) => {
     const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-famille],[data-choix]');
     if (!b) return;
     ev.preventDefault();
-    if (b.dataset.famille) {
-      const g = b.dataset.famille as Groupe;
-      if (ouverte === g) { ouverte = null; return; }
-      if (presse) clearTimeout(presse.minuterie);
-      presse = { g, minuterie: window.setTimeout(() => { presse = null; ouverte = g; }, E.touches.appuiLongMs) };
-    } else if (!b.hasAttribute('disabled')) { voulu = b.dataset.choix!; ouverte = null; } // l'action part : la famille se referme
-  };
-  const relache = () => {
-    if (!presse) return;
-    clearTimeout(presse.minuterie);
-    const g = presse.g, k = toucherFamille(favorites.get(g) ?? null, permisesDe(g));
-    presse = null;
-    if (k) { voulu = k; ouverte = null; } else ouverte = g;
+    if (b.dataset.famille) ouverte = ouverte === b.dataset.famille ? null : (b.dataset.famille as Groupe);
+    else if (!b.hasAttribute('disabled')) { voulu = b.dataset.choix!; ouverte = null; } // l'action part : la famille se referme
   };
   q('.tapis-bas').addEventListener('pointerdown', appui);
-  window.addEventListener('pointerup', relache);
-  window.addEventListener('pointercancel', relache);
 
   const message = (texte: string, ms = 2600) => { elMessage.textContent = texte; messageFin = performance.now() + ms; };
   let messageFin = 0;
@@ -431,9 +414,6 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
       window.removeEventListener('pointermove', bouge);
       window.removeEventListener('pointerup', leve);
       window.removeEventListener('pointercancel', leve);
-      window.removeEventListener('pointerup', relache);
-      window.removeEventListener('pointercancel', relache);
-      if (presse) clearTimeout(presse.minuterie);
       window.removeEventListener('keydown', clavier);
       window.removeEventListener('keyup', clavier);
       window.removeEventListener('hashchange', partir);

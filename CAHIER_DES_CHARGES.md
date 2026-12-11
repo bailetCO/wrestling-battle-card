@@ -2445,7 +2445,7 @@ faits. Le combat de cartes ne change pas.
   temps écoulé, le départage des cartes.
 - **Lancer** : les lutteurs se déplacent sur un tapis rond (9 m, à confirmer). On lance une technique seulement à
   portée (1,5 m). **Toutes les actions peuvent être lancées**, défenses et contres compris (Corentin, 11/12/2026).
-- **Répondre** : l'autre a 1,5 s (1 s si la technique part de moins de 1 m). L'échange est alors jugé comme un tour de
+- **Répondre** : l'autre a 2,5 s (2 s si la technique part de moins de 1 m ; 1,5 s et 1 s jusqu'au 11/12/2026, trop court pour Corentin). L'échange est alors jugé comme un tour de
   cartes. Sans réponse à temps : l'attaque passe comme contre une action ratée, sans coût d'endurance pour lui.
 - **Ce que voit celui qui répond** : contre un adversaire facile, le nom de la technique ; normal, le début du geste ;
   fort et expert, un simple signal.
@@ -2467,8 +2467,8 @@ faits. Le combat de cartes ne change pas.
     juste à portée ; le Contreur et l'Endurant tiennent le centre et laissent venir (5 s, puis ils y vont) ; le Rusé et le
     Technicien entrent puis ressortent après chaque échange. Le facile va à 60 % de la vitesse, le normal à 80 %. La vitesse de déplacement est de 2 m par seconde au plus, pour tous (2,5 jusqu'au 11/12/2026 ; choix de Corentin : plus dur de fuir ou de contourner).
   - À portée, il hésite avant de lancer : facile 2 à 3 s, normal 1 à 2 s, fort et expert 0,5 à 1 s (l'expert lançait presque tout de suite jusqu'au 11/12/2026 : celui qui lance le premier se découvre, cela le rendait plus facile à battre).
-    Quand une technique arrive, son temps de réaction dépend de son niveau : facile 0,8 à 1,4 s (de très près, où la
-    fenêtre ne dure que 1 s, il lui arrive donc de ne pas répondre à temps), normal 0,5 à 1 s, fort 0,3 à 0,6 s, expert
+    Quand une technique arrive, son temps de réaction dépend de son niveau : facile 1,6 à 2,4 s (de très près, où la
+    fenêtre ne dure que 2 s, il lui arrive donc de ne pas répondre à temps), normal 0,5 à 1 s, fort 0,3 à 0,6 s, expert
     0,2 à 0,4 s.
   - Il évite la passivité : à 4 s de la pénalité des 15 s, ou après 2 échanges sans attaquer, il va au contact et
     lance une attaque. Le facile l'oublie presque toujours (9 fois sur 10) ; les autres jamais.
@@ -2532,11 +2532,12 @@ faits. Le combat de cartes ne change pas.
   referme. Quand une technique adverse part : un « ! » saute au-dessus de la tête de l'adversaire et les familles qui
   peuvent répondre brillent fort. À portée, sans rien en cours, les familles prêtes brillent doucement.
 - **Fluidité (Corentin, 11/12/2026, lot 1-2-3).**
-  - **Action favorite** : la dernière action jouée d'une famille devient sa favorite (son logo s'affiche en petit sur
-    la famille). Un toucher court sur la famille la lance ; un appui long (0,35 s) ouvre toutes ses actions. Sans
-    favorite, ou si elle n'est pas jouable à cet instant, le toucher court ouvre les actions.
-  - **Recharge** : un cercle sombre qui se vide sur le rond de l'action, un voile qui descend sur la famille (la
-    recharge de sa favorite). Plus de secondes écrites.
+  - **Action favorite** (revue par Corentin le 11/12/2026) : chaque famille a sa favorite, la dernière action jouée
+    de cette famille (au début, la première de la liste). Le rond de la favorite est **toujours affiché juste
+    au-dessus de sa famille** : on le touche, elle part. Toucher la famille ouvre **toutes** ses actions, empilées
+    au-dessus (la favorite en bas) ; retoucher la famille les referme. Plus d'appui long.
+  - **Recharge** : un cercle sombre qui se vide sur le rond de l'action, sur la favorite comme dans la
+    liste ouverte. Plus de secondes écrites.
   - **Impact** : au sommet du geste de l'action réussie, 0,1 s d'arrêt sur image (pas en ligne), un zoom, une secousse
     et un éclair (doré pour moi, rouge contre moi) ; un son quand je marque, quand je bloque, quand j'encaisse, quand
     je lance, et une alerte quand la technique adverse part.

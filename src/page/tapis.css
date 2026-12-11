@@ -25,8 +25,8 @@
 .combat-tapis .tapis-etiquette { position: absolute; transform: translate(-50%, -100%); padding: 4px 10px; border-radius: 12px; background: #fff; color: #10141f; font-weight: 900; font-size: 14px; white-space: nowrap; pointer-events: none; }
 .combat-tapis .tapis-manette { position: fixed; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .08); pointer-events: none; }
 .combat-tapis .tapis-manette i { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: rgba(255, 255, 255, .7); }
-.combat-tapis .tapis-message { position: absolute; left: 10px; right: 10px; bottom: calc(150px + env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: 13px; font-weight: 700; text-shadow: 0 1px 3px #000, 0 0 8px #000; pointer-events: none; }
-.combat-tapis .tapis-dos { position: absolute; right: 12px; bottom: calc(190px + env(safe-area-inset-bottom)); border: 0; border-radius: 14px; padding: 10px 14px; background: #f2a33a; color: #10141f; font-size: 15px; display: flex; gap: 8px; align-items: center; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
+.combat-tapis .tapis-message { position: absolute; left: 10px; right: 10px; bottom: calc(236px + env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: 13px; font-weight: 700; text-shadow: 0 1px 3px #000, 0 0 8px #000; pointer-events: none; }
+.combat-tapis .tapis-dos { position: absolute; right: 12px; bottom: calc(290px + env(safe-area-inset-bottom)); border: 0; border-radius: 14px; padding: 10px 14px; background: #f2a33a; color: #10141f; font-size: 15px; display: flex; gap: 8px; align-items: center; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
 .combat-tapis .tapis-bas { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(3, 8, 22, .92) 70%, rgba(3, 8, 22, 0)); display: grid; gap: 6px; }
 .combat-tapis .tapis-jauge { position: relative; height: 18px; border-radius: 9px; background: rgba(255, 255, 255, .2); overflow: hidden; }
 .combat-tapis .tapis-jauge i { position: absolute; inset: 0 auto 0 0; background: #6c7b96; }
@@ -48,7 +48,7 @@
 .combat-tapis.je-souffle .tapis-scene { filter: saturate(.7); }
 /* Les actions de la famille touchée : des ronds à icône, empilés juste au-dessus d'elle (Corentin, 11/12/2026). */
 .combat-tapis .tapis-bas { position: absolute; }
-.combat-tapis .tapis-actions { position: absolute; bottom: calc(100% - 4px); transform: translateX(-50%); display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; z-index: 2; animation: tapis-ouvre .14s ease-out; }
+.combat-tapis .tapis-actions { position: absolute; bottom: calc(68px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; z-index: 2; animation: tapis-ouvre .14s ease-out; }
 .combat-tapis .t-action { border: 0; padding: 0; background: none; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 84px; font-weight: 800; }
 .combat-tapis .t-rond { flex: 0 0 auto; position: relative; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .3), inset 0 2px 0 rgba(255, 255, 255, .3), 0 4px 10px rgba(0, 0, 0, .55); border: 2px solid rgba(255, 255, 255, .85); }
 .combat-tapis .t-rond .ico { width: 30px; height: 30px; display: block; }
@@ -72,10 +72,6 @@
 @keyframes tapis-bang { from { transform: translateY(0) scale(1); } to { transform: translateY(-9px) scale(1.14); } }
 @keyframes tapis-ouvre { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .combat-tapis .t-bang, .combat-tapis .t-famille.prete, .combat-tapis .tapis-actions { animation: none !important; } }
-/* La favorite d'une famille (son logo en petit) et sa recharge (un voile qui descend). */
-.combat-tapis .t-famille { position: relative; overflow: hidden; }
-.combat-tapis .t-fav { position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .9); object-fit: cover; }
-.combat-tapis .t-rech { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--r, 0) * 100%); background: rgba(3, 8, 22, .62); pointer-events: none; }
 /* L'impact d'une action réussie : zoom, secousse, éclair (doré : pour moi ; rouge : contre moi). */
 .combat-tapis.impact .tapis-scene { animation: tapis-impact .26s ease-out; }
 .combat-tapis .tapis-scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 42%, rgba(255, 226, 120, .55), rgba(255, 226, 120, 0) 60%); }
@@ -84,3 +80,7 @@
 @keyframes tapis-impact { 0% { transform: scale(1); } 18% { transform: scale(1.07) translate(5px, -3px); } 36% { transform: scale(1.07) translate(-5px, 3px); } 54% { transform: scale(1.05) translate(3px, 2px); } 100% { transform: scale(1); } }
 @keyframes tapis-eclair { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .combat-tapis.impact .tapis-scene, .combat-tapis.impact .tapis-scene::after { animation: none !important; } }
+/* Au-dessus de chaque famille, sa favorite (Corentin, 11/12/2026) : une case par famille, alignée sur elle. */
+.combat-tapis .tapis-favoris { display: flex; gap: 6px; min-height: 86px; align-items: flex-end; }
+.combat-tapis .t-case { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
+.combat-tapis .t-case .t-action { width: 100%; max-width: 84px; }

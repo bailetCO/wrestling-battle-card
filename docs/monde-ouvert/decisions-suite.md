@@ -1105,3 +1105,12 @@ dans l'arène, Légendaire dans la tour.
   7 corps à corps en phase (lutte en chaîne), 8 combat sans coupure dans le monde.
 - Chiffres choisis par Claude : appui long 0,35 s ; arrêt sur image 0,1 s ; effet 0,26 s (`ecran.touches`, `ecran.impact`).
 - Non vérifié : les sons et la sensation de l'arrêt sur image (le robot ne les juge pas) ; à sentir sur le téléphone.
+
+## Combat 3D : favorites toujours affichées, temps de réponse +1 s (11/12/2026) — codé
+
+- Demande de Corentin : la favorite de chaque famille est affichée en rond au-dessus de sa famille (un toucher la
+  lance) ; toucher la famille ouvre toutes ses actions. L'appui long est supprimé.
+- Temps de réponse : 2,5 s (2 s de très près), au lieu de 1,5 s et 1 s (`fenetreS`, `fenetrePresS`).
+- Choix de Claude, à confirmer : l'ordinateur facile réagit en 1,6 à 2,4 s (avant 0,8 à 1,4 s), pour qu'il continue de
+  rater parfois sa réponse de très près. Mesure sur 1 000 combats : facile 76,7 % (cible 80), normal 63,7 % (60),
+  fort 44,5 % (45), expert 32,1 %.

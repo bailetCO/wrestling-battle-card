@@ -2994,8 +2994,8 @@ export const REGLES = {
     chronoAfficheS: 180, // ce que le joueur voit : un chrono de 3 minutes qui défile en accéléré
     // Recharge d'une touche : secondes par point de coût, selon la zone d'endurance du lutteur au moment où il joue.
     rechargeParPoint: { verte: 0.5, orange: 0.75, rouge: 1 },
-    fenetreS: 1.5, // temps pour répondre à une technique qui part
-    fenetrePresS: 1, // … quand elle part de très près
+    fenetreS: 2.5, // temps pour répondre à une technique qui part (1,5 → 2,5 : Corentin, 11/12/2026, trop court au doigt)
+    fenetrePresS: 2, // … quand elle part de très près (1 → 2, même retour)
     portee: 1.5, // mètres : on ne lance une technique qu'à cette distance au plus
     pres: 1, // mètres : en dessous, c'est « de très près »
     // Durée de l'action jouée à l'écran (personne n'agit ; le chrono tourne). Seule l'action qui réussit se joue ; si
@@ -3045,8 +3045,6 @@ export const REGLES = {
     ecran: {
       adversaires: ['malik'] as readonly string[], // les combats du monde qui se jouent sur le tapis (les autres : en cartes)
       camera: { champ: 38, plongee: 0.62, marge: 1.04, viseY: 0.7, decalage: 0.07, tour: 0.7 }, // `tour` : largeur du tour bleu, en mètres ; // `decalage` : part de la hauteur de l'écran dont l'image remonte // degrés ; radians au-dessus de l'horizontale ; marge autour du cercle
-      // Les touches : un toucher court lance l'action favorite de la famille, un appui de `appuiLongMs` ouvre ses actions.
-      touches: { appuiLongMs: 350 },
       // L'impact d'une action réussie : `arretMs` d'arrêt sur image (pas en ligne), puis `effetMs` de zoom et de secousse.
       impact: { arretMs: 100, effetMs: 260 },
       manette: { rayonPx: 46, mortPx: 6 }, // course du doigt pour la vitesse maximale ; en dessous de `mortPx`, on ne bouge pas
@@ -3087,8 +3085,8 @@ export const REGLES = {
       attente: { facile: [2, 3], normal: [1, 2], fort: [0.5, 1], expert: [0.5, 1] } as Record<string, readonly [number, number]>,
       vitesse: { facile: 0.6, normal: 0.8, fort: 1, expert: 1 } as Record<string, number>, // part de la vitesse maximale
       // Son temps de réaction quand une technique arrive, entre `min` et `max` secondes (Corentin, 11/12/2026). S'il
-      // dépasse la fenêtre (1 s de très près), il ne répond pas à temps : cela arrive au facile.
-      reponse: { facile: [0.8, 1.4], normal: [0.5, 1], fort: [0.3, 0.6], expert: [0.2, 0.4] } as Record<string, readonly [number, number]>,
+      // dépasse la fenêtre (2 s de très près), il ne répond pas à temps : cela arrive au facile.
+      reponse: { facile: [1.6, 2.4], normal: [0.5, 1], fort: [0.3, 0.6], expert: [0.2, 0.4] } as Record<string, readonly [number, number]>,
       // Passivité : à `marge` secondes de la pénalité, il va au contact et lance une attaque. `oubli` : chance de ne pas
       // y penser, par niveau (tirée une fois à chaque fois que la pénalité approche). Réglé par `npm run tapis` (11/12/2026).
       passivite: { marge: 4, oubli: { facile: 0.9, normal: 0, fort: 0, expert: 0 } as Record<string, number> },

@@ -147,7 +147,7 @@ describe('Ordinateur sur le tapis : répondre', () => {
     }
   });
 
-  it('de très près (fenêtre de 1 s), le facile ne répond pas toujours à temps ; le fort répond toujours', () => {
+  it('de très près (fenêtre de 2 s), le facile ne répond pas toujours à temps ; le fort répond toujours', () => {
     const graines = Array.from({ length: 30 }, (_, i) => i + 1);
     const rates = graines.filter((g) => reaction('facile', g, 0.8) === Infinity).length;
     assert.ok(rates > 0 && rates < 30, `${rates} réponses manquées sur 30`);

@@ -30,8 +30,8 @@ describe('Combat au chrono : les chiffres choisis par Corentin', () => {
     assert.equal(C.periodeS, 45);
     assert.equal(C.chronoAfficheS, 180);
     assert.deepEqual(C.rechargeParPoint, { verte: 0.5, orange: 0.75, rouge: 1 });
-    assert.equal(C.fenetreS, 1.5);
-    assert.equal(C.fenetrePresS, 1);
+    assert.equal(C.fenetreS, 2.5);
+    assert.equal(C.fenetrePresS, 2);
     assert.equal(C.portee, 1.5);
     assert.equal(C.pres, 1);
     assert.equal(C.sortieAPied.points, 1);
@@ -85,7 +85,7 @@ describe('Combat au chrono : le temps', () => {
     e = lancer(e, 0, c('attaque_base'));
     e = passer(e, 0.6);
     assert.equal(e.combat.periode, 1, 'la fenêtre est encore ouverte');
-    e = passer(e, 1); // pas de réponse : l'attaque passe, puis temps écoulé
+    e = passer(e, C.fenetreS); // pas de réponse : l'attaque passe, puis temps écoulé
     assert.equal(e.combat.periode, 2);
     assert.equal(e.combat.joueurs[0].periodesGagnees, 1);
   });
@@ -198,9 +198,9 @@ describe('Combat au chrono : la recharge des touches', () => {
 });
 
 describe('Combat au chrono : la fenêtre de réponse', () => {
-  it('1,5 s à portée, 1 s de très près (moins de 1 m)', () => {
-    assert.equal(lancer(face(1.2), 0, c('attaque_base')).echange?.duree, 1.5);
-    assert.equal(lancer(face(0.8), 0, c('attaque_base')).echange?.duree, 1);
+  it('2,5 s à portée, 2 s de très près (moins de 1 m)', () => {
+    assert.equal(lancer(face(1.2), 0, c('attaque_base')).echange?.duree, 2.5);
+    assert.equal(lancer(face(0.8), 0, c('attaque_base')).echange?.duree, 2);
   });
 
   it('seul celui qui subit la technique peut répondre', () => {
@@ -219,7 +219,7 @@ describe('Combat au chrono : la fenêtre de réponse', () => {
   it('sans réponse à temps : l\'attaque passe comme contre une action ratée, sans coût pour celui qui n\'a pas répondu', () => {
     let e = lancer(face(), 0, c('attaque_base'));
     const avant = e.combat.joueurs[1].endurance;
-    e = passer(e, 1.4);
+    e = passer(e, C.fenetreS - 0.1);
     assert.equal(phaseChrono(e), 'fenetre');
     e = passer(e, 0.2);
     assert.equal(phaseChrono(e), 'cinematique');

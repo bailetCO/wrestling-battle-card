@@ -2887,6 +2887,13 @@ if (process.env.TAPIS) {
   await p.tap('.tapis-familles [data-famille="attaque"]'); await pause(250);
   verifier(await p.$$eval('.tapis-actions .t-action', (b) => b.length) >= 1, 'Tapis : toucher une famille n\'ouvre pas ses actions');
   await cliche('tapis-3-famille');
+  // La famille la plus fournie : toutes ses actions s'empilent au-dessus d'elle, la favorite en bas.
+  for (const g of ['defense', 'contre', 'feinte']) {
+    await p.tap(`.tapis-familles [data-famille="${g}"]`).catch(() => {}); await pause(200);
+    const n = await p.$$eval('.tapis-actions .t-action', (b) => b.length);
+    if (n >= 2) { console.log('Tapis, famille ouverte :', g, n, 'actions'); await cliche('tapis-3b-colonne'); break; }
+  }
+  await p.tap('.tapis-familles [data-famille="attaque"]').catch(() => {}); await pause(200);
   // Le combat joué : le robot va au contact, lance une attaque prête, répond dès qu'une technique arrive.
   let photos = { fenetre: false, action: false }, fin = null;
   for (let i = 0; i < 1200 && !fin; i++) {
