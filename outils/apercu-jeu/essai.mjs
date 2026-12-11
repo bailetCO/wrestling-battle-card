@@ -634,7 +634,7 @@ async function essayerLieu(lieu) {
         verifier(await p.$('.fi-fiche') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : « Fiche » n'ouvre pas la fiche sur le monde`);
         verifier(await tient(), `${ou} → ${boutons[i]} : la fiche déborde de l'écran`);
         verifier((await p.$$('.fi-scene .fi-emp')).length === 4, `${ou} → ${boutons[i]} : la fiche n'a pas ses 4 emplacements d'objets`);
-        verifier(await p.evaluate(() => { const c = document.querySelector('.fi-carte .cf-face')?.getBoundingClientRect(); return !!c && c.height > 150 && [...document.querySelectorAll('.fi-emp')].every((e) => { const r = e.getBoundingClientRect(); return r.right <= c.left + 2 || r.left >= c.right - 2; }); }), `${ou} → ${boutons[i]} : la carte de la fiche est absente ou recouvre ses emplacements`);
+        verifier(await p.evaluate(() => { const c = document.querySelector('.fi-carte .cf-face, .fi-carte .cs-face')?.getBoundingClientRect(); return !!c && c.height > 150 && [...document.querySelectorAll('.fi-emp')].every((e) => { const r = e.getBoundingClientRect(); return r.right <= c.left + 2 || r.left >= c.right - 2; }); }), `${ou} → ${boutons[i]} : la carte de la fiche est absente ou recouvre ses emplacements`);
         await controle(`${ou} → ${boutons[i]} (fiche)`); await photo(`${lieu.id}-${o.id}-fiche`);
         await p.tap('.fi-carte'); await pause(500);
         verifier(await p.$('.fi-volet'), `${ou} → ${boutons[i]} : toucher la carte n'ouvre pas sa fiche détaillée`);

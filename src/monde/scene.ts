@@ -1135,6 +1135,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const droite = Math.max(0, ...[...(page?.querySelectorAll<HTMLElement>('.monde-plan, .monde-gain') ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().right - o.left));
     const haut = bas('.monde-objectif, .monde-titre'), boutons = bas('.monde-plan, .monde-gain');
     zoneBoutons = haut || boutons ? { haut: haut || R.etiquette.bandeau.haut, bas: Math.max(boutons, haut), droite: droite || R.etiquette.bandeau.droite } : R.etiquette.bandeau;
+    // Le bouton Montre, à droite sous le rond Carte : les noms ne passent pas dessous non plus.
+    const montre = [...(page?.querySelectorAll<HTMLElement>('.monde-montre') ?? [])].find((e) => e.offsetParent)?.getBoundingClientRect();
+    if (montre) zoneBoutons = { ...zoneBoutons, blocDroit: { gauche: montre.left - o.left, bas: montre.bottom - o.top } };
   };
   const ajuster = () => {
     largeur = conteneur.clientWidth || window.innerWidth; hauteur = conteneur.clientHeight || window.innerHeight;

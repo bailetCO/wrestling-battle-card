@@ -422,3 +422,12 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   En mouvement : jusqu'à 0,10 taille un court instant à l'entrée au contact. À reprendre quand Corentin corrige ces scènes.
 - Vu sur les photos : à la fin du hanché et du bras à la volée, l'attaquant est maintenant à côté de l'autre, plus dessus ;
   les bras du défenseur au sol pointent vers le haut (dégagés) : à régler avec les poses.
+
+## Trois défauts notés, réglés (11/12/2026, discussion secondaire)
+- « Mon équipe » au Vestiaire et au club (robot) : ce n'était pas le jeu. Le robot cherchait la carte au patron classique
+  (`.cf-face`) alors que la fiche montre aussi des cartes au patron des séries (`.cs-face`). Contrôle corrigé.
+- Étiquette sous le bouton Montre : `ZoneBoutons.blocDroit` (bord gauche et bas du bouton, mesurés à l'écran).
+- Arraché de tête : fin réécrite (pas de côté, `cote` 0,34 et `tourne` −1,2) ; le joueur finit à 0,1 m de son départ au lieu de −2,2 m.
+
+## Lot des 24 personnages 3D : qui garde toute sa forme (Corentin, QCM du 11/12/2026)
+- « Importants » (jusqu'à 650 Ko) : le joueur (Cocoach), les coachs, Malik et les rivaux. Tous les autres : 300 Ko.
