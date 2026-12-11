@@ -494,3 +494,17 @@ dans l'arène, Légendaire dans la tour.
   est étroit (1,1 m) parce que le trottoir à côté de la tour ne laisse que 1,5 m ; entrée inspirée des photos, en
   formes simples, sans copier une entrée existante.
 - Reste : l'image de la contrôleuse (fiche 4 vues), un vrai modèle 3D de l'entrée, les stations sur la grande carte.
+
+### Tokyo : les 18 décors 3D reçus sont dans l'essai de style (11/12/2026)
+
+- Reçus de la discussion « Synchronisation JARVIS » (page privée des 44 décors, paquets 6 à 8) : 18 fichiers GLB,
+  empreintes md5 vérifiées, 1,9 Mo en tout. Déposés dans `outils/essai-tokyo/modeles/` : ils remplacent les formes du code.
+- L'essai lit chaque modèle une seule fois et le dessine en série (une série par pièce et par zone de 30 m).
+- Contrôle (photos : `photos/tokyo-18-decors/`) : les 18 s'affichent, à la bonne taille à côté du joueur, bien posés
+  et tournés du bon côté ; aucune erreur. Mesure sur 13 vues : 35 à 58 % de triangles en moins qu'avec les formes du
+  code, 1 à 38 appels de dessin en plus. La page pèse 3,2 Mo (0,75 Mo avant).
+- Remarques : l'immeuble d'angle est plus sombre et plus gris que demandé (beige, fenêtres éclairées) ; les boutiques
+  ont les côtés et l'arrière nus (invisible dans la rangée, visible aux deux bouts) ; le sanctuaire, le koban, les
+  bancs et les maisons restent des formes du code (pas de modèle demandé).
+- Non vérifié ici : les images par seconde sur un vrai iPhone (l'ordinateur de contrôle n'a pas de carte graphique).
+- Les 26 décors de l'île principale (paquets 1 à 5) attendent l'accord de Corentin.

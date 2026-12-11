@@ -166,6 +166,7 @@ function image() {
   const r = recul * proche + (T.camera.plongee.recul - recul * proche) * plongee, y = haut + (T.camera.plongee.hauteur - haut) * plongee;
   camera.position.set(pos.x, y, pos.z + r);
   vise.set(pos.x, basse ? 1.4 + (B.hautVise - 1.4) * (1 - plongee) : 1.4, pos.z - (basse ? B.devant : paysage ? 5 : 2) * (1 - plongee)); camera.lookAt(vise);
+  if (vueLibre) { camera.position.set(vueLibre[0], vueLibre[1], vueLibre[2]); camera.lookAt(vueLibre[3], vueLibre[4], vueLibre[5]); } // pour les photos de contrôle des décors
   monde.animer(horloge.elapsedTime, joueur.position);
   rendu.render(monde.scene, camera);
   parler.style.display = habitantProche(pos.x, pos.z) && !ouvert ? 'block' : 'none';
@@ -176,10 +177,12 @@ function image() {
   }
   requestAnimationFrame(image);
 }
+let vueLibre: number[] | null = null;
 rebatir(); majFinesse(); majCamera(); image();
 // Pour les photos et les mesures automatiques.
 (window as unknown as Record<string, unknown>).__essai = {
   placer: (x: number, z: number, a = Math.PI) => { pos.x = x; pos.z = z; angle = a; },
+  vue: (v: number[] | null) => { vueLibre = v; }, poses: () => poses(),
   style: (s: 'actuel' | 'nouveau', sans: string[] = []) => { couches = { ...(s === 'nouveau' ? TOUT : RIEN) }; for (const k of sans) (couches as unknown as Record<string, boolean>)[k] = false; rebatir(); },
   seule: (k: string) => { couches = { ...RIEN, [k]: true }; rebatir(); },
   mesurer, etat: () => ({ ...pos, couches, modeles: MODELES_RECUS, triangles: rendu.info.render.triangles, appels: rendu.info.render.calls }),

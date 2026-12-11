@@ -290,9 +290,29 @@ export function construire(couches: Couches, leger: boolean, ombresFines = true)
   if (couches.decors) {
     // Le décor est rangé par zones de 30 m : le téléphone ne dessine que les zones à l'écran (et dans l'ombre portée).
     const lots = new Map<string, Lot>(), lot = (x: number, z: number) => { const k = `${Math.floor(x / 30)},${Math.floor(z / 30)}`; let l = lots.get(k); if (!l) { l = new Lot(); lots.set(k, l); } return l; };
+    const recus = new Map<string, Pose[]>();
     for (const q of poses()) {
-      if (aModele(q.genre)) { attente.push(chargerModele(q.genre).then((m) => { m.position.set(q.x, 0, q.z); m.rotation.y = -(q.tour ?? 0) * Math.PI / 2; scene.add(m); })); continue; }
+      if (aModele(q.genre)) { const k = `${q.genre}|${Math.floor(q.x / 30)},${Math.floor(q.z / 30)}`; recus.set(k, [...(recus.get(k) ?? []), q]); continue; }
       dessiner(lot(q.x, q.z), q);
+    }
+    // Les modèles 3D reçus : chaque modèle est lu une seule fois, puis dessiné en série (un seul appel par pièce et par
+    // zone de 30 m, pour que le téléphone ne dessine que les zones à l'écran).
+    const lus = new Map<string, Promise<THREE.Object3D>>(), pose = new THREE.Matrix4(), quart = new THREE.Quaternion(), UN = new THREE.Vector3(1, 1, 1), HAUT = new THREE.Vector3(0, 1, 0);
+    for (const [k, liste] of recus) {
+      const genre = k.split('|')[0];
+      if (!lus.has(genre)) lus.set(genre, chargerModele(genre));
+      attente.push(lus.get(genre)!.then((m) => {
+        m.updateMatrixWorld(true);
+        m.traverse((o) => {
+          const piece = o as THREE.Mesh;
+          if (!piece.isMesh) return;
+          const serie = new THREE.InstancedMesh(piece.geometry, piece.material, liste.length);
+          liste.forEach((q, i) => { pose.compose(new THREE.Vector3(q.x, 0, q.z), quart.setFromAxisAngle(HAUT, -(q.tour ?? 0) * Math.PI / 2), UN); serie.setMatrixAt(i, pose.clone().multiply(piece.matrixWorld)); });
+          serie.instanceMatrix.needsUpdate = true; serie.computeBoundingSphere();
+          serie.castShadow = true; serie.receiveShadow = true;
+          scene.add(serie);
+        });
+      }));
     }
     const loin = new Lot(); fixe(loin); lots.set('fixe', loin);
     for (const l of lots.values()) {
