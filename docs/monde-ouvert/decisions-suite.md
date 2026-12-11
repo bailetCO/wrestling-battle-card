@@ -446,3 +446,9 @@ un joueur déjà engagé dans la grande montée, l'emplacement exact des arènes
   continue, le ticket, le plan dans la collection), 3 « nuit de victoire » (le sceau daté de la victoire du joueur,
   l'arène qui brille, les fenêtres qui scintillent). Même lien ; copies `direction-artistique/serie-ny/maquettes-2-panorama.*`.
 - **Obtention** (QCM) : la carte d'un champion se gagne **en le battant la première fois** dans son arène, une seule fois.
+- **Patron retenu pour la série « NY »** (QCM, 11/12/2026) : « du matin au soir » — le panorama traverse une journée,
+  de l'aube à Harlem à minuit à Wall Street — avec **un rappel de l'arène** du champion dans le décor de sa carte,
+  **le pigeon caché**, **le mot du champion** et **le reflet brillant**. Non retenu : le sceau daté de la victoire.
+  Maquette : `direction-artistique/serie-ny/maquette-retenue.*`.
+- Reste à faire pour la série : les 5 illustrations raccordées (prompts à préparer une fois les fiches 4 vues
+  générées), le thème « ny » dans `src/page/carte-serie.ts`, les chiffres des cartes, l'écran panorama de la collection.
