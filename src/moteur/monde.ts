@@ -201,7 +201,11 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
   const D = REGLES.monde.decor, F = REGLES.monde.relief, out: Decor[] = [];
   // Le tour de l'île à laisser libre : celui qui longe la côte, et le tracé à la main de l'île quand elle en a un.
   const trace: Position[] = ((REGLES.monde.pnj.tour.circuits as Record<string, number[][]>)[lieu.id] ?? []).map(([x, z]) => ({ x, z }));
-  const circuit = [...circuitTerrain(t, F.pointsCircuit, F.retraitCircuit), ...trace];
+  const cote = circuitTerrain(t, F.pointsCircuit, F.retraitCircuit), circuit = [...cote, ...trace];
+  // Avec le décor fourni (semis serré), on tient compte de tout le tracé du tour, pas seulement de ses points.
+  const surLeTour = (x: number, z: number, libre: number): boolean =>
+    cote.some((p, i) => distanceSegment(x, z, [p.x, p.z], [cote[(i + 1) % cote.length].x, cote[(i + 1) % cote.length].z]) < libre) ||
+    trace.some((p, i) => i > 0 && distanceSegment(x, z, [trace[i - 1].x, trace[i - 1].z], [p.x, p.z]) < libre);
   const R = Math.ceil(rayonTerrain(t));
   const G = F.fourni[lieu.id], pas = G?.pas ?? F.pasArbres, entre = G?.entre ?? F.entreArbres; // le décor fourni de cette île, si elle en a un
   const cachettes = REGLES.collectionObjets.cachettesRares.filter((c) => c.lieu === lieu.id);
@@ -217,7 +221,7 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
     if (Math.hypot(x - lieu.depart.x, z - lieu.depart.z) < libre + 2) continue;
     if (lieu.place && Math.hypot(x - lieu.place.x, z - lieu.place.z) < lieu.place.rayon + libre) continue;
     if (lieu.objets.some((b) => (Math.abs(x - b.x) < b.l / 2 + libre && Math.abs(z - b.z) < b.p / 2 + libre) || Math.hypot(x - b.porte.x, z - b.porte.z) < libre + 1)) continue;
-    if (circuit.some((p) => Math.hypot(x - p.x, z - p.z) < libre)) continue;
+    if (circuit.some((p) => Math.hypot(x - p.x, z - p.z) < libre) || (F.fourni[lieu.id] && surLeTour(x, z, libre))) continue;
     if ((lieu.chemins ?? []).some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < F.libreChemin))) continue;
     if (out.some((o) => Math.hypot(x - o.x, z - o.z) < entre)) continue; // deux arbres laissent toujours passer le joueur
     if (G && cachettes.some((c) => Math.hypot(x - c.x, z - c.z) < libre)) continue; // une cachette d'objet rare reste libre
@@ -261,7 +265,7 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
       if (lieu.place && Math.hypot(x - lieu.place.x, z - lieu.place.z) < lieu.place.rayon + libre) continue;
       if (lieu.objets.some((b) => (Math.abs(x - b.x) < b.l / 2 + libre && Math.abs(z - b.z) < b.p / 2 + libre) || Math.hypot(x - b.porte.x, z - b.porte.z) < libre + 1)) continue;
       if (dansVueDegagee(lieu.objets, x, z, G.vue) || cachettes.some((c) => Math.hypot(x - c.x, z - c.z) < libre)) continue;
-      if (circuit.some((p) => Math.hypot(x - p.x, z - p.z) < libre)) continue;
+      if (surLeTour(x, z, libre)) continue;
       if ((lieu.chemins ?? []).some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < F.libreChemin))) continue;
       if (out.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + B.rayon + 2 * REGLES.monde.rayonPerso + 0.15)) continue; // on passe toujours entre deux
       out.push({ type: 'buisson', x, z, r: B.rayon, taille: 1 + (n % 3) * 0.12, haut: 0.9 });

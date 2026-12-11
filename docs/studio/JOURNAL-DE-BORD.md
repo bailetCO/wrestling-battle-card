@@ -397,3 +397,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   formes à très peu de triangles, la bande des chemins en un seul objet. Leçon : mesurer appels et triangles avant de montrer.
 - Suite (même jour) : 6 des 7 modèles du sol branchés (le 7e, bordure-chemin, non retenu : dit à Corentin). Astuce : une pièce
   de modèle se dessine en série en la fondant en une seule forme, la couleur de chaque matière copiée dans les sommets.
+- Suite (même jour) : sol validé par Corentin, décor et sol étendus aux 6 autres îles. Leçon : « libre autour des points du
+  tracé » ne suffit plus quand on plante serré ; il faut tenir compte des segments entre les points (test du tour de l'île).

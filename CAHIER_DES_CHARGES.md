@@ -2734,7 +2734,7 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
 - L'Île principale est plus fournie : autant d'arbres, mieux répartis, des rochers parmi eux, et des rochers dans l'eau au large du sable.
 - Un bâtiment n'est jamais caché par le décor : devant lui, côté porte et côté caméra, aucun arbre sur 7 mètres (au plus un
   petit rocher bas). Le joueur passe toujours entre deux arbres, et les cachettes d'objets rares restent libres.
-- Réglages dans `REGLES.monde.relief.fourni`, île par île. Les autres îles suivront après validation de Corentin.
+- Réglages dans `REGLES.monde.relief.fourni`. Validé par Corentin et étendu à toutes les îles en relief (pas New York).
 
 ### Les détails du sol (Île principale, Corentin, 11/12/2026)
 
@@ -2742,4 +2742,4 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
   flotté sur le sable, palmes tombées et noix de coco au pied des palmiers.
 - Le bord des chemins est adouci : l'herbe déborde, avec quelques galets et plaques de terre, sur une bande de couleur intermédiaire.
 - Le joueur marche sur tous ces détails. Seuls les buissons se contournent ; ils ne cachent aucun bâtiment et laissent toujours passer.
-- Réglages dans `REGLES.monde.relief.sol`, île par île (les autres îles après validation).
+- Réglages dans `REGLES.monde.relief.sol`. Validé par Corentin et étendu à toutes les îles en relief ; sur l'Île du Sable, peu d'herbe et pas de fleurs.

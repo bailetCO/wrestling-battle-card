@@ -483,7 +483,7 @@ test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le
   assert.ok(LIEUX.montagne.terrain!.reliefs.some((b) => b.type === 'sommet'), 'le volcan de l’Île Montagne est un sommet du relief');
   // L'Île du Sable : des cocotiers, et des cactus au pied du Rocher ; rien d'autre (à part la balise du sentier du
   // Rocher, depuis qu'il se gravit : Corentin, 10/12/2026).
-  assert.ok(decorDuLieu(LIEUX.sable).length > 5 && decorDuLieu(LIEUX.sable).every((o) => o.type === 'balise' || o.essence === 'cocotier' || o.essence === 'cactus'));
+  assert.ok(decorDuLieu(LIEUX.sable).length > 5 && decorDuLieu(LIEUX.sable).every((o) => o.type === 'balise' || o.type === 'rocher' || o.type === 'buisson' || o.essence === 'cocotier' || o.essence === 'cactus'));
   assert.deepEqual(decorDuLieu(LIEUX.club), [], 'pas de décor planté dans une salle');
   // En marchant droit sur un arbre, on est arrêté puis on glisse autour.
   const arbre = decorDuLieu(LIEUX.ile)[0];

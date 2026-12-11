@@ -11,11 +11,17 @@ const ILE = LIEUX.ile, T = ILE.terrain!, G = REGLES.monde.relief.sol.ile, D = de
 const compte = (type: string) => D.filter((d) => d.type === type).length;
 const auChemin = (x: number, z: number) => Math.min(...(ILE.chemins ?? []).flatMap((c) => c.slice(1).map((a, i) => distanceSegment(x, z, c[i], a))));
 
-test('Sol : l’Île principale a de l’herbe, des fleurs, des coquillages, des palmes, des galets ; les autres lieux rien encore', () => {
+test('Sol : l’Île principale a de l’herbe, des fleurs, des coquillages, des palmes, des galets ; les autres îles aussi, pas les salles ni la ville', () => {
   assert.ok(compte('herbe') > 300 && compte('fleur') > 40 && compte('coquillage') > 40 && compte('palme') > 10 && compte('galet') > 40 && compte('bord') > 100);
   assert.deepEqual(detailsDuSol(ILE), D, 'toujours les mêmes détails aux mêmes endroits');
   assert.equal(aDesDetails(ILE), true);
-  for (const id of ['club', 'competition', 'newyork']) { assert.equal(aDesDetails(LIEUX[id]), false, id); assert.deepEqual(detailsDuSol(LIEUX[id]), []); }
+  for (const id of ['club', 'newyork', 'pont-nations']) { assert.equal(aDesDetails(LIEUX[id]), false, id); assert.deepEqual(detailsDuSol(LIEUX[id]), []); }
+  for (const id of ['competition', 'sociale', 'sable', 'lutteurs', 'montagne', 'evenement']) {
+    const d = detailsDuSol(LIEUX[id]), l = LIEUX[id];
+    assert.ok(d.length > 200, `${id} : ${d.length} détails seulement`);
+    for (const x of d) assert.ok(!l.objets.some((b) => Math.abs(x.x - b.x) < b.l / 2 && Math.abs(x.z - b.z) < b.p / 2), `${id} : un détail dans un élément`);
+  }
+  assert.equal(detailsDuSol(LIEUX.sable).some((d) => d.type === 'fleur'), false, 'pas de fleurs sur le sable');
   assert.equal(zoneSol(ILE, 1, 1), zoneSol(ILE, G.zone - 1, 1));
 });
 

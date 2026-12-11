@@ -567,3 +567,14 @@ dans l'arène, Légendaire dans la tour.
 - Non retenu (1) : bordure-chemin (barres vertes raides, plaque à angles vifs — la discussion locale l'avait signalé). Le bord
   des chemins garde ma forme simple (herbe rase qui déborde). À redemander si Corentin veut mieux.
 - Mesure (6 vues) : mêmes appels de dessin qu'avec les formes provisoires, environ +15 % de triangles en plus.
+
+## Décor fourni et sol : validés et étendus aux autres îles (Corentin, 11/12/2026)
+
+- Corentin : « Le sol me plaît, je valide, et on garde les bordures de chemin comme ça. » Puis : étendre aux autres îles.
+- Étendu, avec les mêmes réglages, à : Compétition, Sociale, Sable, Lutteurs, Montagne, Événement. New York ne change pas.
+- Île du Sable : peu d'herbe et pas de fleurs (du sable partout).
+- Réparé au passage : avec le semis serré, un arbre pouvait se planter sur le tour de l'île du personnage d'événement (entre
+  deux points du tracé). Le tour est maintenant gardé libre sur tout son tracé (`surLeTour`).
+- Mesure (aperçu) : les autres îles affichent de 160 000 à 480 000 triangles selon la vue ; pas de mesure « avant » sur ces
+  îles. Fluidité à vérifier sur iPhone.
+- Photos : `docs/monde-ouvert/photos/iles-decor-sol/`.

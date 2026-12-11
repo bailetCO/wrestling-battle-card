@@ -32,7 +32,16 @@ test('Décor fourni : l’Île principale est bien plus fournie, avec des rocher
     assert.ok(-distanceRivage(ILE.terrain!, o.x, o.z) > REGLES.monde.relief.plage.largeur + REGLES.monde.relief.plage.eau, 'un rocher sur la plage');
     assert.equal(o.r, 0);
   }
-  // Les autres îles ne changent pas tant que Corentin n'a pas validé l'Île principale.
-  assert.deepEqual(Object.keys(F), ['ile']);
-  for (const id of ['competition', 'sociale', 'sable', 'lutteurs']) assert.equal(decorDuLieu(LIEUX[id]).some((o) => o.type === 'rocher'), false, id);
+});
+
+test('Décor fourni : étendu aux autres îles en relief (validé par Corentin), avec la même règle de vue dégagée', () => {
+  const ILES = ['ile', 'competition', 'sociale', 'sable', 'lutteurs', 'montagne', 'evenement'];
+  assert.deepEqual(Object.keys(F), ILES);
+  for (const id of ILES) {
+    const l = LIEUX[id], d = decorDuLieu(l);
+    assert.ok(d.some((o) => o.type === 'rocher' && !o.mer) && d.some((o) => o.mer) && d.some((o) => o.type === 'buisson'), `${id} : il manque des rochers ou des buissons`);
+    for (const o of d.filter((x) => x.type === 'arbre' || x.type === 'buisson')) assert.equal(dansVueDegagee(l.objets, o.x, o.z, F[id].vue), false, `${id} : un ${o.essence ?? o.type} cache un élément, en (${o.x.toFixed(1)}, ${o.z.toFixed(1)})`);
+    for (const o of d.filter((x) => x.mer)) assert.equal(surTerre(l.terrain!, o.x, o.z), false, `${id} : un rocher de mer sur la terre`);
+  }
+  assert.equal(decorDuLieu(LIEUX.newyork).some((o) => o.type === 'rocher' || o.type === 'buisson'), false, 'New York ne change pas');
 });
