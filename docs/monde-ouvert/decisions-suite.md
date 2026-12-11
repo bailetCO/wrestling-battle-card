@@ -687,3 +687,14 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   de Firebase, avec un relais MQTT en secours ; rien n'est prévu pour 10 à 20 envois par seconde. Le relais MQTT convient au
   temps réel et ne demande aucun changement côté serveur. Plan : le téléphone qui crée la salle arbitre le combat (il fait
   tourner les règles), l'autre envoie ses gestes et reçoit l'état une dizaine de fois par seconde.
+
+## Combat 3D, étape 6, pièce 1 : le dialogue entre les deux téléphones (11/12/2026) — codé, sans écran
+
+- `src/moteur/tapis-ligne.ts` : `HoteTapis` (arbitre, joueur 0), `InviteTapis` (joueur 1), `jouerTouche` (une touche =
+  répondre si une technique arrive, sinon lancer), lecture stricte des messages. Aucun réseau dans ce fichier.
+- Choix faits seul (à confirmer si besoin) : l'hôte arbitre (pas de serveur) ; 10 états par seconde vers l'invité,
+  15 messages par seconde vers l'hôte ; départ après 3 s ; silence 3 s = l'invité s'arrête ; absence 10 s = abandon.
+- Mesuré par les tests (deux joueurs simulés) : le combat va au bout avec 0,3 s de retard et 1 message perdu sur 5,
+  même résultat des deux côtés ; un message fait au plus 2 600 caractères environ.
+- Limite connue : l'hôte a l'avantage du temps de réaction (il voit tout sans retard). À sentir à l'essai à deux.
+- Reste : pièce 2 (écran dans « Amis », vue en miroir pour l'invité), pièce 3 (Maison du club, coupures, robot à deux).

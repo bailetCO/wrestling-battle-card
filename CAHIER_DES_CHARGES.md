@@ -2511,6 +2511,13 @@ faits. Le combat de cartes ne change pas.
   - **La fin** : le résultat est rangé comme celui d'un combat de cartes ; l'arbitre puis l'écran de fin habituel
     (pièces de Malik, retour au monde). La croix en haut à droite abandonne le combat (perdu, rien n'est compté).
   - Essai automatique : `TAPIS=1 node outils/apercu-jeu/essai.mjs`.
+- **À deux, en ligne (étape 6, première pièce : le dialogue, sans écran encore).** Le téléphone qui crée la salle
+  arbitre : lui seul fait tourner les règles et tire le hasard. L'invité envoie où il va et ses actions (15 fois par
+  seconde), et reçoit l'état complet du combat (10 fois par seconde). Une action de l'invité est numérotée et répétée
+  jusqu'à ce que l'hôte l'ait reçue ; elle n'est jouée qu'une fois. Compte à rebours de 3 secondes quand les deux
+  joueurs sont là. Un invité muet depuis 3 secondes ne bouge plus ; depuis 10 secondes, il a quitté le combat et
+  l'autre gagne (de même si l'hôte ne répond plus pendant 10 secondes, côté invité). Un message illisible, trop long
+  ou trafiqué est ignoré. Chiffres : `REGLES.combatChrono.ligne` ; code : `src/moteur/tapis-ligne.ts`.
 - Pas encore fait : le choix de la caméra dans un réglage, les vraies scènes d'action, les autres adversaires sur le tapis,
   les salles en ligne à deux joueurs.
 

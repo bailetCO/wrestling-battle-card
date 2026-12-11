@@ -51,3 +51,4 @@ export * from './styles';
 export * from './combat-chrono';
 export * from './cerveau-tapis';
 export * from './poses-tapis';
+export * from './tapis-ligne';

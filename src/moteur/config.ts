@@ -2583,6 +2583,19 @@ export const REGLES = {
     souffle: { dureeS: 2 },
     // L'écran du combat au chrono (Corentin, 11/12/2026) : qui se combat sur le tapis 3D, la caméra fixe, la manette, et les
     // poses jouées par code (angles en radians, positif : vers l'avant ; noms des pièces : REGLES.monde.action.pieces).
+    // Le combat au chrono à deux, en ligne (src/moteur/tapis-ligne.ts). Le téléphone qui crée la salle arbitre.
+    ligne: {
+      envoiHoteHz: 10, // états du combat envoyés par seconde à l'invité
+      envoiInviteHz: 15, // messages de l'invité par seconde (où il va, ses actions)
+      pasS: 0.05, // le combat avance par pas de cette durée
+      retardMax: 0.5, // secondes : un téléphone qui a gelé ne rattrape pas plus que ça d'un coup
+      silenceS: 3, // sans nouvelles de l'invité depuis ce temps : son lutteur ne bouge plus
+      absenceS: 10, // … depuis ce temps : il a quitté le combat, l'autre gagne
+      departS: 3, // compte à rebours une fois les deux joueurs là
+      journalFin: 6, // dernières lignes du journal jointes à chaque état
+      actesMax: 8, // actions en attente dans un message, au plus
+      tailleMax: 6000, // caractères : un message plus long est ignoré
+    },
     ecran: {
       adversaires: ['malik'] as readonly string[], // les combats du monde qui se jouent sur le tapis (les autres : en cartes)
       camera: { champ: 38, plongee: 0.62, marge: 1.04, viseY: 0.7, decalage: 0.07, tour: 0.7 }, // `tour` : largeur du tour bleu, en mètres ; // `decalage` : part de la hauteur de l'écran dont l'image remonte // degrés ; radians au-dessus de l'horizontale ; marge autour du cercle
