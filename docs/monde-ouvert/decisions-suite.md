@@ -1153,3 +1153,17 @@ dans l'arène, Légendaire dans la tour.
 - **Gardés en réserve pour plus tard** (mêmes maquettes, un onglet chacun) : 1 ronds d'action, 2 bande dessinée,
   3 cartes en main, 4 retransmission TV, 5 glisser, 6 BD à glisser d'origine, et les designs A manga, B comics pop,
   C ligne claire. Le combat 3D au chrono (tapis, en ligne compris) reste sur la branche `claude/combat-3d-review-u1noi9`.
+
+## Combat BD : les scènes dessinées (Corentin, 11/12/2026) — décidé, production à lancer
+
+- Style : le manga semi-réaliste du jeu. Personnages : un rouge (le joueur) et un bleu (l'adversaire), **quatre types
+  de scène** : garçon/garçon, fille/garçon, garçon/fille, fille/fille ; quatre personnages de référence, chacun son
+  visage et son allure, même style.
+- Illustration (animée par le code) pour les actions ordinaires, **clip vidéo pour les gros moments** ; l'image
+  s'affiche d'abord, le clip se joue par-dessus quand il est chargé.
+- Outils : ChatGPT (images), Higgsfield (clips à partir des images), Claude (prompts, intégration).
+- Pilote : 3 scènes (double jambe réussie, double jambe bloquée par un sprawl, ceinture arrière réussie avec clip).
+- Prompts, noms de fichiers et dossier de dépôt : `docs/monde-ouvert/scenes-bd-prompts.md` (remise par document dans le
+  dépôt, choix de Corentin).
+- Écrit par Claude, à faire relire : la description des quatre personnages et des trois scènes.
+
