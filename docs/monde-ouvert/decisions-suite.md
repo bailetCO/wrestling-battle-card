@@ -286,4 +286,5 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   (5) une action jouée à l'écran dure 2,5 s pour toutes ; (6) la passivité des cartes reste (3 échanges sans attaquer).
 - Pas fait : l'ordinateur sur le tapis (étape 2), la simulation (étape 3), tout l'affichage (attend les modèles).
 - **Durée d'une action à l'écran : 1,8 s au lieu de 2,5 s** (Corentin, 11/12/2026). Remplace le point (5) ci-dessus. Les
-  scènes de `scenes-combat-validees.md` portent encore « 2.5 s » chacune : leurs quatre temps devront tenir en 1,8 s.
+  89 scènes de `scenes-combat-validees.md` ont chacune leur durée (4 à 1,5 s, 27 à 2 s, 37 à 2,5 s, 21 à 3 s) : à trancher
+  avec Corentin, 1,8 s pour toutes ou chaque scène raccourcie dans la même proportion (2,5 → 1,8).
