@@ -327,3 +327,14 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - **Choix pris par Claude, à confirmer** : la durée d'une action vient de la famille de l'action qui réussit (en attendant le
   tableau scène par scène) ; l'ordinateur répond sans délai ; le Second souffle et la Lutte ne se jouent pas sur le tapis ;
   le style « attend » patiente 5 s ; souffler dure 3 s.
+
+## Combat 3D, étape 3 : réponses de Corentin (11/12/2026, QCM) — pas encore codé
+- **Durée des combats** : ralentir le rythme. On garde les 10 points d'écart ; recharge, hésitation et délai de réponse de
+  l'ordinateur sont réglés pour qu'une période aille le plus souvent au bout de ses 45 s (visé : une dizaine d'échanges
+  par période, comme les 10 tours des cartes).
+- **Délai de réponse de l'ordinateur** : selon son niveau (proposé : facile 0,8 à 1,4 s, et il lui arrive de ne pas répondre
+  à temps ; normal 0,5 à 1 s ; fort 0,3 à 0,6 s ; expert 0,2 à 0,4 s). Remplace « il répond tout de suite ».
+- **Passivité des styles qui attendent ou ressortent** : la règle des 15 s ne change pas ; l'ordinateur surveille son
+  compteur et lance une attaque avant la pénalité (le facile l'oublie parfois). À l'affichage : un avertissement pour le
+  joueur quelques secondes avant.
+- **Le bord** : plus de recul, 0,4 m par point marqué au lieu de 0,25 m.
