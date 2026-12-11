@@ -2731,7 +2731,7 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
 
 ### Décor fourni et bâtiments jamais cachés (Île principale, Corentin, 11/12/2026)
 
-- L'Île principale est plus fournie : davantage d'arbres, des rochers parmi eux, et des rochers dans l'eau au large du sable.
+- L'Île principale est plus fournie : autant d'arbres, mieux répartis, des rochers parmi eux, et des rochers dans l'eau au large du sable.
 - Un bâtiment n'est jamais caché par le décor : devant lui, côté porte et côté caméra, aucun arbre sur 7 mètres (au plus un
   petit rocher bas). Le joueur passe toujours entre deux arbres, et les cachettes d'objets rares restent libres.
 - Réglages dans `REGLES.monde.relief.fourni`, île par île. Les autres îles suivront après validation de Corentin.

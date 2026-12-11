@@ -536,8 +536,9 @@ dans l'arène, Légendaire dans la tour.
 
 - Demande : « une organisation plus fournie en décors », et « que les bâtiments ne soient pas cachés par un élément du décor ».
   Réponses au QCM : Île principale d'abord ; agrandir seulement si besoin ; densité « fourni » ; directement dans le jeu.
-- Fait : 125 éléments de décor au lieu de 68 (73 arbres, 17 rochers à terre, 41 rochers dans l'eau au large du sable, 3 balises
-  de sentier — chiffres du moteur). Semis d'arbres plus serré (un essai tous les 2,2 m, 2,8 m entre deux troncs).
+- Fait : 125 éléments de décor au lieu de 68 (64 arbres, 17 rochers à terre, 41 rochers dans l'eau au large du sable, 3 balises
+  de sentier — chiffres du moteur). Le nombre d'arbres ne monte pas (65 avant) : le semis est plus serré (un essai tous les
+  2,2 m, 2,8 m entre deux troncs), mais la vue dégagée en retire autant. Le « plus fourni » vient donc des 58 rochers.
 - Règle « vue dégagée » (`dansVueDegagee`, `REGLES.monde.relief.fourni`) : devant chaque élément, côté porte et côté caméra
   (le sud), aucun arbre sur 7 m ; seulement, parfois, un petit rocher bas. Testée (`tests/decor-fourni.test.ts`).
 - L'île n'a pas eu besoin d'être agrandie. Les autres îles ne changent pas tant que celle-ci n'est pas validée.
