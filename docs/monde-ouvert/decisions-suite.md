@@ -558,3 +558,12 @@ dans l'arène, Légendaire dans la tour.
   buissons, galets, bordure-chemin). À brancher à la place des formes provisoires quand ils arrivent.
 - Mesure (aperçu, 6 vues, par rapport à avant le sol) : environ +20 % d'appels de dessin et +40 % de triangles. À vérifier sur iPhone.
 - Photos : `docs/monde-ouvert/photos/ile-sol/`.
+
+### Détails du sol : les modèles 3D reçus (lot 48, 11/12/2026)
+
+- Reçus de la discussion locale : 7 fichiers GLB (empreintes md5 vérifiées, sans texture, 13 à 41 Ko).
+- Branchés (6) : herbes, fleurs, coquillages, palme-tombee (palmes et noix de coco), galets (galets et bois flotté), buissons.
+  Réglage : `REGLES.monde.decors3d.sol` (une pièce par variante). Chaque pièce est fondue en une seule forme, dessinée en séries.
+- Non retenu (1) : bordure-chemin (barres vertes raides, plaque à angles vifs — la discussion locale l'avait signalé). Le bord
+  des chemins garde ma forme simple (herbe rase qui déborde). À redemander si Corentin veut mieux.
+- Mesure (6 vues) : mêmes appels de dessin qu'avec les formes provisoires, environ +15 % de triangles en plus.

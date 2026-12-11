@@ -12,7 +12,7 @@ const lire = (nom: string) => { const b = readFileSync(`${DOSSIER}/${nom}.glb`);
 
 test('Décors 3D : un fichier par décor attendu, ni plus ni moins, de vrais GLB, aucun trop lourd', () => {
   assert.deepEqual(FICHIERS, decorsUtiles());
-  assert.equal(FICHIERS.length, 26);
+  assert.equal(FICHIERS.length, 32); // 26 décors de l'île + 6 détails du sol
   for (const nom of FICHIERS) {
     const { b } = lire(nom);
     assert.equal(b.subarray(0, 4).toString(), 'glTF', nom);

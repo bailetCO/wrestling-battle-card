@@ -44,23 +44,54 @@ function formes(type: TypeSol | 'buisson', v: number): Forme[] {
   return f;
 }
 
-export interface OutilsSol { y: (x: number, z: number) => number; ajouter: (o: THREE.Object3D) => void; mat: (couleur: number, rugosite?: number) => THREE.Material; zone: (x: number, z: number) => string }
+export interface OutilsSol { y: (x: number, z: number) => number; ajouter: (o: THREE.Object3D) => void; mat: (couleur: number, rugosite?: number) => THREE.Material; zone: (x: number, z: number) => string;
+  /** Le modèle 3D d'un détail (sa pièce, recentrée), s'il existe ; sinon la forme simple est dessinée. */
+  piece?: (type: string, variante: number) => Promise<THREE.Object3D> | null;
+  /** Faux quand le lieu a changé pendant la lecture d'un modèle : on ne pose plus rien. */
+  encore?: () => boolean }
 /** Dessine les détails du sol (et les buissons du décor), en séries. */
 export function dessinerSol(details: readonly (Omit<DetailSol, 'type'> & { type: TypeSol | 'buisson' })[], o: OutilsSol): void {
   const groupes = new Map<string, typeof details[number][]>();
   for (const d of details) { const cle = `${d.type}|${d.variante}|${o.zone(d.x, d.z)}`; groupes.set(cle, [...(groupes.get(cle) ?? []), d]); }
-  const pose = new THREE.Matrix4(), q = new THREE.Quaternion(), HAUT = new THREE.Vector3(0, 1, 0), fondues = new Map<string, THREE.BufferGeometry>();
+  const HAUT = new THREE.Vector3(0, 1, 0), fondues = new Map<string, Promise<THREE.BufferGeometry>>();
   const matiere = (o.mat(0xffffff, 0.95) as THREE.MeshStandardMaterial).clone(); // une seule matière : la couleur est dans chaque forme
   matiere.vertexColors = true; matiere.side = THREE.DoubleSide; // les brins sont des cônes ouverts
   for (const [cle, liste] of groupes) {
     const [type, v] = cle.split('|'), id = `${type}|${v}`;
-    if (!fondues.has(id)) fondues.set(id, fondre(formes(type as TypeSol, Number(v))));
-    const serie = new THREE.InstancedMesh(fondues.get(id)!, matiere, liste.length);
-    liste.forEach((d, i) => { pose.compose(new THREE.Vector3(d.x, o.y(d.x, d.z), d.z), q.setFromAxisAngle(HAUT, d.angle), new THREE.Vector3(d.echelle, d.echelle, d.echelle)); serie.setMatrixAt(i, pose); });
-    serie.instanceMatrix.needsUpdate = true; serie.computeBoundingSphere();
-    serie.castShadow = type === 'buisson'; serie.receiveShadow = true;
-    o.ajouter(serie);
+    if (!fondues.has(id)) { // le modèle 3D s'il est là, sinon la forme simple
+      const simple = () => fondre(formes(type as TypeSol, Number(v))), lu = o.piece?.(type, Number(v));
+      fondues.set(id, lu ? lu.then(fondreModele).catch(simple) : Promise.resolve(simple()));
+    }
+    void fondues.get(id)!.then((geo) => {
+      if (o.encore && !o.encore()) return;
+      const serie = new THREE.InstancedMesh(geo, matiere, liste.length), pose = new THREE.Matrix4(), q = new THREE.Quaternion();
+      liste.forEach((d, i) => { pose.compose(new THREE.Vector3(d.x, o.y(d.x, d.z), d.z), q.setFromAxisAngle(HAUT, d.angle), new THREE.Vector3(d.echelle, d.echelle, d.echelle)); serie.setMatrixAt(i, pose); });
+      serie.instanceMatrix.needsUpdate = true; serie.computeBoundingSphere();
+      serie.castShadow = type === 'buisson'; serie.receiveShadow = true;
+      o.ajouter(serie);
+    });
   }
+}
+
+// Une pièce de modèle 3D fondue en une seule forme : chaque morceau garde la couleur de sa matière.
+function fondreModele(piece: THREE.Object3D): THREE.BufferGeometry {
+  piece.updateMatrixWorld(true);
+  const morceaux: THREE.BufferGeometry[] = [];
+  piece.traverse((x) => {
+    const m = x as THREE.Mesh;
+    if (!m.isMesh) return;
+    const brut = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(), g = new THREE.BufferGeometry();
+    g.setAttribute('position', brut.getAttribute('position').clone());
+    g.applyMatrix4(m.matrixWorld);
+    const c = ((Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial).color ?? new THREE.Color(0x888888), n = g.getAttribute('position').count, t = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { t[i * 3] = c.r; t[i * 3 + 1] = c.g; t[i * 3 + 2] = c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(t, 3));
+    morceaux.push(g);
+  });
+  if (!morceaux.length) throw new Error('pièce vide');
+  const tout = mergeGeometries(morceaux);
+  tout.computeVertexNormals();
+  return tout;
 }
 
 // Toutes les formes d'un détail fondues en une seule (chaque forme garde sa couleur) : une série par détail, pas par forme.

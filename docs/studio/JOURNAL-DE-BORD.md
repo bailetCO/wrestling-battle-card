@@ -395,3 +395,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Suite (même jour) : détails du sol de l'Île principale. Erreur évitée de justesse : première version à +100 % d'appels de
   dessin (une série par forme). Réparation : fondre toutes les formes d'un détail en une seule (couleurs dans les sommets),
   formes à très peu de triangles, la bande des chemins en un seul objet. Leçon : mesurer appels et triangles avant de montrer.
+- Suite (même jour) : 6 des 7 modèles du sol branchés (le 7e, bordure-chemin, non retenu : dit à Corentin). Astuce : une pièce
+  de modèle se dessine en série en la fondant en une seule forme, la couleur de chaque matière copiée dans les sommets.

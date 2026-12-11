@@ -2348,6 +2348,14 @@ export const REGLES = {
       /** Les éléments de la piste (un seul fichier, quatre pièces) : la cabane « Hall WBC » (`cabane` = sa taille), la manche
        *  à air, un balisage tous les `pasBalise` mètres de chaque côté, `barrieres` tronçons de barrière en début de piste. */
       piste: { modele: 'piste-elements', cabane: 0.8, pasBalise: 4, barrieres: 2, manche: 0.45 }, // `manche` : où est la manche à air le long de la piste (0 = début, 1 = bout)
+      /** Les détails du sol (src/moteur/sol-monde.ts) : pour chaque sorte, son fichier et ses pièces (une par variante). */
+      sol: {
+        herbe: { modele: 'herbes', pieces: ['Tuft1', 'Tuft2', 'Tuft3'] }, fleur: { modele: 'fleurs', pieces: ['Flowers1', 'Flowers2', 'Flowers3'] },
+        coquillage: { modele: 'coquillages', pieces: ['Shell1', 'Shell2', 'Shell3', 'Starfish'] }, palme: { modele: 'palme-tombee', pieces: ['Frond1', 'Frond2'] },
+        coco: { modele: 'palme-tombee', pieces: ['Coconut'] }, galet: { modele: 'galets', pieces: ['Pebbles1', 'Pebbles2'] }, bois: { modele: 'galets', pieces: ['Driftwood'] },
+        // `bord` et `terre` (le bord des chemins) gardent leur forme simple : le modèle reçu (bordure-chemin) était raide, non retenu.
+        buisson: { modele: 'buissons', pieces: ['Bush1', 'Bush2', 'Bush3'] },
+      } as Record<string, { modele: string; pieces: string[] }>,
       enAttente: [] as string[],
     },
     // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).

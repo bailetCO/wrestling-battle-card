@@ -38,7 +38,7 @@ import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle } from './meubles';
 import { dessinerBouche } from './metro3d';
-import { arbreDe, balisesDePiste, decorDe, rocherDe, zoneDecor } from '../moteur/decors-monde';
+import { arbreDe, balisesDePiste, decorDe, pieceDuSol, rocherDe, zoneDecor } from '../moteur/decors-monde';
 import { NOMS_DECORS, chargerDecor, chargerPiece, piecesDecor } from './decors3d';
 import { estStation, stationsMetro } from '../moteur/metro';
 import { dessinerPiste, estDeLaPiste } from './piste';
@@ -477,7 +477,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     for (const c of lieu.chemins ?? []) for (let i = 1; i < c.length; i++) ruban(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1], 1.7); // chemins pavés qui suivent le relief
     if (aDesDetails(lieu)) dessinerSol([...detailsDuSol(lieu), ...decorDuLieu(lieu).filter((o) => o.type === 'buisson').map((o, i) => ({ type: 'buisson' as const, variante: i % 3, x: o.x, z: o.z, angle: i * 1.3, echelle: o.taille }))],
-      { y: (x, z) => SOL + marche(x, z), ajouter: (o) => decor.add(o), mat, zone: (x, z) => zoneSol(lieu, x, z) }); // herbes, fleurs, coquillages, palmes, buissons
+      { y: (x, z) => SOL + marche(x, z), ajouter: (o) => decor.add(o), mat, zone: (x, z) => zoneSol(lieu, x, z), encore: ((ici) => () => ici === decor)(decor),
+        piece: (type, v) => { const p = pieceDuSol(type, v, NOMS_DECORS); return p ? chargerPiece(p.modele, p.piece) : null; } }); // herbes, fleurs, coquillages, palmes, buissons
     // Les sentiers des sommets (règles : src/moteur/relief.ts) : un ruban de terre battue qui suit la pente, du pied
     // jusqu'au bord de la plate-forme (dallée par le point de vue).
     if (T) for (const s of sentiersDuTerrain(T)) {

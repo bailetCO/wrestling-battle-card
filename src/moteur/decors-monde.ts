@@ -31,9 +31,14 @@ export function balisesDePiste(de: { x: number; z: number }, a: { x: number; z: 
   for (let d = 0; d <= long + 0.01; d += D.piste.pasBalise) for (const k of [-1, 1]) out.push({ x: de.x + ux * d - uz * k * (large / 2 + 0.5), z: de.z + uz * d + ux * k * (large / 2 + 0.5) });
   return out;
 }
+/** Le fichier et la pièce d'un détail du sol (`type`, `variante`), ou rien si le fichier manque. */
+export function pieceDuSol(type: string, variante: number, fichiers: readonly string[]): { modele: string; piece: string } | null {
+  const s = D.sol[type];
+  return s && fichiers.includes(s.modele) ? { modele: s.modele, piece: s.pieces[((variante % s.pieces.length) + s.pieces.length) % s.pieces.length] } : null;
+}
 /** Tous les modèles de décor attendus dans le dossier (posés ou en attente), sans doublon : un fichier chacun. */
 export function decorsUtiles(): string[] {
-  return [...new Set([...Object.values(D.objets), ...Object.values(D.fins), ...Object.values(D.arbres).map((a) => a.modele), D.balise, D.pont, ...Object.values(D.belvedere), D.rocher.modele, D.piste.modele, ...D.enAttente])].sort();
+  return [...new Set([...Object.values(D.objets), ...Object.values(D.fins), ...Object.values(D.arbres).map((a) => a.modele), D.balise, D.pont, ...Object.values(D.belvedere), D.rocher.modele, D.piste.modele, ...Object.values(D.sol).map((s) => s.modele), ...D.enAttente])].sort();
 }
 /** La zone d'un arbre (pour ne dessiner que les zones à l'écran). */
 export const zoneDecor = (x: number, z: number): string => `${Math.floor(x / D.zone)},${Math.floor(z / D.zone)}`;
