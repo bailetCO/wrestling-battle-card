@@ -599,3 +599,5 @@ dans l'arène, Légendaire dans la tour.
   dans le jeu : `public/ui/ny/badge-ny.webp` (détouré, remplace la pastille « NY ») et `public/ui/ny/dos.webp` (ramené à
   760 × 1064 comme les autres dos : le liseré du haut et du bas est rogné, choix de la discussion). Corentin ne les a
   pas encore commentés. Photo : `docs/monde-ouvert/photos/cartes-ny/badge-et-dos.jpg`.
+- Corentin (11/12) : « Le badge et le dos me conviennent. » Validés. Il rassemble les discussions secondaires sur la
+  branche monde-ouvert : cette discussion attend son accord avant de fusionner à son tour (ne rien fusionner d'ici là).
