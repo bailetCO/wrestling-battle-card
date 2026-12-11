@@ -272,8 +272,8 @@ let pourEquipe: PourEquipe = 'equipe';
 const FILTRE_EQ: { serie: IdSerie | 'toutes'; rarete: NiveauCarte | 'toutes' } = { serie: 'toutes', rarete: 'toutes' };
 /** À appeler avant d'ouvrir le présentoir « equipe-choix » : pour quoi on choisit. */
 export const preparerChoixEquipe = (pour: PourEquipe) => { pourEquipe = pour; };
-const SERIES_ORDRE: IdSerie[] = ['base', 'classique', 'createurs', 'noel', 'personnage', 'marques', 'beach', 'grandchampion'];
-export const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'Mon lutteur', createurs: 'Créateurs', noel: 'Noël', classique: 'Classique', marques: 'Marques', beach: 'Beach', grandchampion: 'Grand Champion' };
+const SERIES_ORDRE: IdSerie[] = ['base', 'classique', 'createurs', 'noel', 'personnage', 'marques', 'beach', 'ny', 'grandchampion'];
+export const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'Mon lutteur', createurs: 'Créateurs', noel: 'Noël', classique: 'Classique', marques: 'Marques', beach: 'Beach', ny: 'New York', grandchampion: 'Grand Champion' };
 /** Toutes les cartes du jeu, toutes collections confondues, une fois chacune. */
 export const toutesLesCartes = (): DefLutteur[] => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES, ...CARTES_BEACH, ...CARTES_NY, ...CARTES_GRAND_CHAMPION].map((l) => [l.id, l])).values()];
 const miniDe = (l: DefLutteur) => `<span class="vignette">${vignette(l, niveauDe(l.id))}</span>`;

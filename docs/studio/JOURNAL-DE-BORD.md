@@ -399,3 +399,6 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   de modèle se dessine en série en la fondant en une seule forme, la couleur de chaque matière copiée dans les sommets.
 - Suite (même jour) : sol validé par Corentin, décor et sol étendus aux 6 autres îles. Leçon : « libre autour des points du
   tracé » ne suffit plus quand on plante serré ; il faut tenir compte des segments entre les points (test du tour de l'île).
+- 11/12/2026 (discussion « Carte USA du hall ») : thème New York des cartes posé (série `ny`, cadre et pastille en code).
+  Astuce : pour photographier des cartes hors du jeu, une page d'essai temporaire servie par Vite suffit ; les miniatures
+  y paraissent minuscules (elles ont besoin de leur conteneur du jeu), ne pas s'y fier.

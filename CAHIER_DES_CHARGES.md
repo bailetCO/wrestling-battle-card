@@ -2635,6 +2635,11 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
 - **Série « NY »** : dix cartes (cinq champions, Épique et Légendaire), à rareté fixe. Chiffres et actions : ceux d'un
   lutteur des 120 de la même rareté, sans bonus (comme la série Beach). Patron de carte retenu : le panorama « du matin
   au soir » (`direction-artistique/serie-ny/`) ; en attendant ses illustrations, les cartes s'affichent avec le patron ordinaire.
+- **Thème des cartes New York** (Corentin, 11/12/2026 : les 5 illustrations validées) : patron des séries, illustration
+  sur toute la carte (une par champion, la même pour l'Épique et la Légendaire, `public/ny/<champion>.webp`), cadre
+  néon dessiné en code (violet et bleu pour l'Épique, or et orange pour la Légendaire), pastille jaune « NY » au centre
+  des actions, mention « New York Collection », numéro de série de 001/010 à 010/010 (ordre de `CARTES_NY`). Filtre
+  « New York » dans les listes de cartes. Une carte New York garde toujours son habillage (pas de style Noël).
 
 ### Le métro de New York (Corentin, 11/12/2026)
 

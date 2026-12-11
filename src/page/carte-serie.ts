@@ -46,6 +46,8 @@ export const badgeBeach = () => (BADGE_BEACH_PEINT ? `${BEACH}badge-beach.webp` 
 const cadreBeach = (niveau: NiveauCarte) => (CADRES_BEACH_PEINTS.includes(niveau)
   ? `<img class="cs-cadre-peint" src="${BEACH}cadre-${niveau}.webp" alt="" aria-hidden="true">`
   : `<div class="cs-cadre-beach" aria-hidden="true">${niveau === 'champion' ? '<i class="cb-reflet"></i>' : ''}</div><div class="cs-coins-beach" aria-hidden="true"></div>`);
+// Thème New York : un cadre dessiné en code (néon), posé par-dessus l'illustration.
+const CADRE_NY = '<div class="cs-cadre-ny" aria-hidden="true"></div>';
 export const BADGES_MARQUES: Record<string, string> = { Nemea: `${MARQUES}nemea-logo.webp` };
 const NOM_FAMILLE: Record<string, string> = { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' };
 const COULEUR: Record<string, string> = { attaque: '#f0643c', defense: '#4fcf7a', contre: '#b07cff', feinte: '#ffd24a' };
@@ -88,9 +90,10 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
   const serie = serieDe(def.id);
   const marque = serie === 'marques' ? SERIE_MARQUES.find((x) => x.id === def.id)?.marque ?? '' : null;
   const beach = serie === 'beach';
-  const plein = niveau === 'legendaire' || niveau === 'champion' || !!a.pleineCarte || marque !== null || serie === 'classique' || beach; // classique : pleine carte aussi en Épique (07/12/2026)
+  const ny = serie === 'ny'; // thème New York (11/12/2026) : cadre néon, pastille « NY », « New York Collection »
+  const plein = niveau === 'legendaire' || niveau === 'champion' || !!a.pleineCarte || marque !== null || serie === 'classique' || beach || ny; // classique : pleine carte aussi en Épique (07/12/2026)
   const classique = opts.theme === 'classique' || habillageClassique(def.id); // série de base habillée aussi (03/12/2026)
-  const noel = !classique && marque === null && !beach && (opts.style === 'noel' || serie === 'noel');
+  const noel = !classique && marque === null && !beach && !ny && (opts.style === 'noel' || serie === 'noel');
   const serieNoel = !classique && serie === 'noel';
   const joueur = !classique && serie === 'personnage' && !!a.pleineCarte;
   const grandChampion = serie === 'grandchampion';
@@ -115,22 +118,23 @@ export function faceSerie(def: DefLutteur, niveau: NiveauCarte, opts: { mini?: b
     // Badge de la collection en haut à gauche (Corentin, 07/12/2026), le même que sur la grande carte.
     const badge = noel ? `${IMG}badge-pere-noel.webp` : classique ? `${CLASSIQUE}badge-wbc.webp` : createur ? badgeCreateur : joueur ? BADGE_PERSONNAGE
       : marque !== null ? BADGES_MARQUES[marque] ?? null : beach ? badgeBeach() : null;
-    return `<div class="cs-face cs-mini cs-${cadre}${plein ? ' cs-plein' : ''}${grandChampion ? ' cs-grand-champion' : ''}${marque !== null ? ' cs-marques' : ''}${beach ? ' cs-beach' : ''}" data-rarete="${niveau}"><div class="cs-int">${fond}${beach ? cadreBeach(niveau) : ''}${neige}${tete}${badge ? `<img class="cs-badge-mini" src="${badge}" alt="">` : ''}${opts.recap === false ? '' : recapHTML(def)}<div class="cs-pied-mini">${sym}</div></div></div>`;
+    return `<div class="cs-face cs-mini cs-${cadre}${plein ? ' cs-plein' : ''}${grandChampion ? ' cs-grand-champion' : ''}${marque !== null ? ' cs-marques' : ''}${beach ? ' cs-beach' : ''}${ny ? ' cs-ny' : ''}" data-rarete="${niveau}"><div class="cs-int">${fond}${beach ? cadreBeach(niveau) : ''}${ny ? CADRE_NY : ''}${neige}${tete}${badge ? `<img class="cs-badge-mini" src="${badge}" alt="">` : ''}${ny ? '<b class="cs-badge-mini cs-pastille-ny">NY</b>' : ''}${opts.recap === false ? '' : recapHTML(def)}<div class="cs-pied-mini">${sym}</div></div></div>`;
   }
   const stat = (lab: string, v: number, aff: string, seuil: number) => `<span class="${v >= seuil ? 'cs-or' : ''}"><small>${lab}</small><b>${aff}</b></span>`;
   const actions = def.actions.map((x) => `<li><span><i style="background:${COULEUR[ACTIONS[x].famille] ?? '#b3c3dc'}"></i>${echap(nomLocal(def.nation, x))}</span><b>−${coutAction(def, x)}</b></li>`).join('');
   return `
-    <div class="cs-face cs-${cadre}${plein ? ' cs-plein' : ''}${noel ? ' cs-noel' : ''}${classique ? ' cs-classique' : ''}${createur ? ' cs-createur' : ''}${grandChampion ? ' cs-grand-champion' : ''}${marque !== null ? ' cs-marques' : ''}${beach ? ' cs-beach' : ''}" data-rarete="${niveau}">
+    <div class="cs-face cs-${cadre}${plein ? ' cs-plein' : ''}${noel ? ' cs-noel' : ''}${classique ? ' cs-classique' : ''}${createur ? ' cs-createur' : ''}${grandChampion ? ' cs-grand-champion' : ''}${marque !== null ? ' cs-marques' : ''}${beach ? ' cs-beach' : ''}${ny ? ' cs-ny' : ''}" data-rarete="${niveau}">
       <div class="cs-int">
         ${plein ? fond : ''}
         ${beach ? cadreBeach(niveau) : ''}
+        ${ny ? CADRE_NY : ''}
         ${neige}
         ${tete}
         <div class="cs-fenetre">${plein ? '' : fond}${kg ? `<span class="cs-poids">${kg} kg</span>` : ''}</div>
         ${serieNoel ? etiquetteFamille(def.familleNoel) : ''}
         <div class="cs-bande">${echap(def.origine)} · ${echap(def.style)}</div>
         <div class="cs-stats">${stat('FORCE', def.force, String(def.force), SEUILS_OR.force)}${stat('RÉCUP.', rec, `${rec} %`, SEUILS_OR.recup)}${stat('ENDURANCE', def.enduranceMax, String(Math.round(def.enduranceMax * 10) / 10).replace('.', ','), SEUILS_OR.endurance)}</div>
-        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}${serieNoel ? '<span class="cs-winter">Winter Collection</span>' : ''}${joueur && !noel ? `<img class="cs-badge-wbc" src="${BADGE_PERSONNAGE}" alt="">` : ''}${joueur ? '<span class="cs-collection">Player Collection</span>' : ''}${createur && !noel ? `<img class="cs-badge-wbc${grandChampion ? ' cs-badge-gc' : ''}" src="${badgeCreateur}" alt="${boxing ? 'Team Boxing Squad' : ''}">` : ''}${createur ? `<span class="cs-collection">${nomCollection}</span>` : ''}${classique ? `<img class="cs-badge-wbc" src="${CLASSIQUE}badge-wbc.webp" alt=""><span class="cs-collection">Classic Collection</span>` : ''}${marque !== null ? `${BADGES_MARQUES[marque] ? `<img class="cs-badge-wbc cs-badge-marque" src="${BADGES_MARQUES[marque]}" alt="${echap(marque)}">` : ''}<span class="cs-collection">Sponsor Collection</span>${estFondateur(def.id) ? `<span class="cs-fondateur">Fondateur ${echap(marque)}</span>` : ''}` : ''}${beach ? `<img class="cs-badge-wbc cs-badge-beach" src="${badgeBeach()}" alt="Beach Wrestling Summer"><span class="cs-collection">Summer Collection</span>` : ''}</ul>
+        <ul class="cs-actions">${actions}${noel ? `<img class="cs-pere-noel" src="${IMG}badge-pere-noel.webp" alt="">` : ''}${serieNoel ? '<span class="cs-winter">Winter Collection</span>' : ''}${joueur && !noel ? `<img class="cs-badge-wbc" src="${BADGE_PERSONNAGE}" alt="">` : ''}${joueur ? '<span class="cs-collection">Player Collection</span>' : ''}${createur && !noel ? `<img class="cs-badge-wbc${grandChampion ? ' cs-badge-gc' : ''}" src="${badgeCreateur}" alt="${boxing ? 'Team Boxing Squad' : ''}">` : ''}${createur ? `<span class="cs-collection">${nomCollection}</span>` : ''}${classique ? `<img class="cs-badge-wbc" src="${CLASSIQUE}badge-wbc.webp" alt=""><span class="cs-collection">Classic Collection</span>` : ''}${marque !== null ? `${BADGES_MARQUES[marque] ? `<img class="cs-badge-wbc cs-badge-marque" src="${BADGES_MARQUES[marque]}" alt="${echap(marque)}">` : ''}<span class="cs-collection">Sponsor Collection</span>${estFondateur(def.id) ? `<span class="cs-fondateur">Fondateur ${echap(marque)}</span>` : ''}` : ''}${beach ? `<img class="cs-badge-wbc cs-badge-beach" src="${badgeBeach()}" alt="Beach Wrestling Summer"><span class="cs-collection">Summer Collection</span>` : ''}${ny ? '<b class="cs-badge-wbc cs-pastille-ny" aria-label="New York">NY</b><span class="cs-collection">New York Collection</span>' : ''}</ul>
         <div class="cs-spe"><span>★ Spéciale <b>${NOM_FAMILLE[def.familleSpeciale] ?? ''}</b></span><span>dès le tour ${REGLES.speciale.premierTour}</span></div>
         <div class="cs-pied"><span>Illus. WBC Studio</span><span class="cs-num">${classique ? `<img src="${CLASSIQUE}serie-classique.webp" alt="Collection classique">` : ''}${num ? `${num.serie === 'noel' ? `<img src="${IMG}serie-noel.webp" alt="Série Noël">` : ''}${texteNumero(num)}` : ''}</span>${sym}</div>
       </div>

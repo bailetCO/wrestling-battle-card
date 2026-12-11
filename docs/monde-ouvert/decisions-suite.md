@@ -578,3 +578,15 @@ dans l'arène, Légendaire dans la tour.
 - Mesure (aperçu) : les autres îles affichent de 160 000 à 480 000 triangles selon la vue ; pas de mesure « avant » sur ces
   îles. Fluidité à vérifier sur iPhone.
 - Photos : `docs/monde-ouvert/photos/iles-decor-sol/`.
+
+## Cartes New York : thème de la série (Corentin, 11/12/2026)
+- Mots de Corentin : « Je valide les 5 illustrations de New York. Tu peux lancer le thème New York des cartes. »
+- Fait : série `ny` (src/page/series.ts), illustrations `public/ny/`, cadre néon et pastille « NY » dessinés en code
+  (pas d'image de badge : choix de la discussion, à remplacer par un badge peint si Corentin en veut un), « New York
+  Collection », numéros 001/010 à 010/010, filtre « New York ». Test : `tests/serie-ny.test.ts`.
+- Écarts connus des illustrations, acceptés : personnages plus petits que demandé, second pigeon sur Grace, Lena sans
+  clin d'œil, Victor ne regarde pas par-dessus son épaule.
+- Pas encore fait : un onglet « New York » dans la Collection (les cartes gagnées apparaissent dans les listes et
+  l'équipe) ; un dos de carte New York. Photo : `docs/monde-ouvert/photos/cartes-ny/theme-new-york.jpg`.
+- Robot, tour complet du 11/12 : 3 défauts hors de ce travail (fiche « Mon équipe » au club et au vestiaire ; « Régler
+  le monde » de la Caméra de Corentin). La discussion principale annonce en avoir réglé (commit fd7670b6, sa branche).

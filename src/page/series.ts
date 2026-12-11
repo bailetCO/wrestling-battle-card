@@ -9,10 +9,10 @@
 //   l'habille pour toujours. La carte reste dans sa série (affichée habillée) et apparaît aussi à la fin
 //   de la série du style. Une carte ne reçoit pas le style de sa propre série.
 
-import { CARTES_SPECIALES, CHAMPIONS, LUTTEURS, RARETES_BEACH, SERIE_BEACH, idBeach, SERIE_MARQUES, NATIONS, NIVEAUX, POIDS_LUTTEURS, SERIE_CLASSIQUE, SERIE_NOEL, STYLE_NOEL_PERSONNAGE, TAILLE_SERIE_NOEL, type NiveauCarte } from '../moteur';
+import { CARTES_NY, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, RARETES_BEACH, SERIE_BEACH, idBeach, SERIE_MARQUES, NATIONS, NIVEAUX, POIDS_LUTTEURS, SERIE_CLASSIQUE, SERIE_NOEL, STYLE_NOEL_PERSONNAGE, TAILLE_SERIE_NOEL, type NiveauCarte } from '../moteur';
 import { ID_ADVERSE, ID_PERSONNAGE } from './personnage';
 
-export type IdSerie = 'base' | 'personnage' | 'createurs' | 'noel' | 'classique' | 'marques' | 'grandchampion' | 'beach';
+export type IdSerie = 'base' | 'personnage' | 'createurs' | 'noel' | 'classique' | 'marques' | 'grandchampion' | 'beach' | 'ny';
 export type IdStyle = 'noel';
 export const STYLES: IdStyle[] = ['noel'];
 export const SERIE_DU_STYLE: Record<IdStyle, IdSerie> = { noel: 'noel' };
@@ -42,6 +42,7 @@ export function serieDe(id: string): IdSerie {
   if (id.startsWith('createur-')) return 'createurs';
   if (id.startsWith('grand-champion-')) return 'grandchampion'; // édition Grand Champion (07/12/2026)
   if (id.startsWith('beach-')) return 'beach'; // Beach Wrestling Summer (07/12/2026)
+  if (CARTES_NY.some((c) => c.id === id)) return 'ny'; // champions de quartier de New York (11/12/2026)
   return 'base';
 }
 
@@ -107,6 +108,11 @@ const NUMEROS_BEACH = (() => {
 })();
 export const TOTAL_BEACH = NUMEROS_BEACH.size;
 
+// Série New York (11/12/2026) : une carte = une illustration, dans l'ordre de CARTES_NY (champion, puis Épique,
+// Légendaire) : 001/010.
+const NUMEROS_NY = new Map(CARTES_NY.map((c, i) => [`${c.id}|${c.rarete}`, i + 1]));
+export const TOTAL_NY = NUMEROS_NY.size;
+
 // Numéro de l'illustration d'une carte à une rareté (null : pas de numéro, ex. carte Personnage ou créateur).
 export function numeroSerie(id: string, rarete: NiveauCarte): { serie: IdSerie; numero: number; total: number } | null {
   const serie = baseClassique(id) ? 'classique' : serieDe(id);
@@ -114,6 +120,7 @@ export function numeroSerie(id: string, rarete: NiveauCarte): { serie: IdSerie; 
   if (serie === 'noel') { const n = NUMEROS_NOEL.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_NOEL } : null; }
   if (serie === 'marques') { const n = NUMEROS_MARQUES.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_MARQUES } : null; }
   if (serie === 'beach') { const n = NUMEROS_BEACH.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_BEACH } : null; }
+  if (serie === 'ny') { const n = NUMEROS_NY.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_NY } : null; }
   if (serie === 'classique') { const n = NUMEROS_CLASSIQUE.get(`${id}|${rarete}`); return n ? { serie, numero: n, total: TOTAL_CLASSIQUE } : null; }
   return null;
 }
@@ -192,6 +199,7 @@ export function refusStyle(e: EtatStyles, style: IdStyle, carte: string, possede
   if (habillageClassique(carte)) return 'Les cartes classiques gardent toujours leur habillage.';
   if (serieDe(carte) === 'marques') return 'Les cartes Marques & Sponsors gardent toujours leur habillage.';
   if (serieDe(carte) === 'beach') return 'Les cartes Beach gardent toujours leur habillage.';
+  if (serieDe(carte) === 'ny') return 'Les cartes New York gardent toujours leur habillage.';
   if (e.poses[carte]) return 'Cette carte a déjà ce style.';
   return null;
 }
