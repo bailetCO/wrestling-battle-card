@@ -607,3 +607,13 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   (`outils/squelette-meshy/convertir.py`) et leur entrée dans le jeu sont le travail de la discussion « suivi studio ».
   L'attente posée par Corentin pour l'affichage du tapis (« attendre tous les modèles ») est donc presque levée : plan de
   l'affichage à lui proposer.
+
+## Combat 3D, étape 5 (l'écran) : réponses de Corentin sur les commandes (11/12/2026, QCM) — pas encore codé
+- **Déplacement** : la manette du monde ouvert (en bas à gauche).
+- **Touches** : par famille, puis l'action (réponse dictée, lecture de Claude à confirmer) : quatre boutons de famille
+  (attaque, défense, contre, feinte) ; en toucher un ouvre ses actions. **Second souffle et Lutte forment une famille à part**,
+  visible seulement quand l'une des deux est disponible.
+- **Fenêtre de réponse** : une jauge qui se vide, les réponses possibles s'allument, et ce qu'on sait de l'attaque (nom,
+  geste ou signal selon le niveau) s'affiche au-dessus de l'adversaire.
+- **Caméra** : fixe pour commencer (de côté, les deux lutteurs à l'écran) ; plus tard, un réglage laissera le joueur choisir
+  sa caméra de combat.
