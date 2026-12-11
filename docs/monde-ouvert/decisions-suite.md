@@ -563,3 +563,21 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   (LeftUpLeg = cuisse, LeftLeg = tibia), rotations au repos non nulles (animer par rapport au repos), pas de rotation à
   ajouter au cou. Les autres personnages (lot 41) arriveront dans ce format : c'est donc lui la référence, plus le gabarit
   à 15 pièces. Pas ouvert ni essayé par cette discussion.
+## Eric en 3D branché, traducteur de squelette (11/12/2026, discussion secondaire)
+- Décisions de Corentin (QCM) : faire le traducteur maintenant ; poids = détail selon le rôle (650 Ko pour les personnages
+  importants, 300 Ko pour les autres).
+- `outils/squelette-meshy/convertir.py` : renomme les os (LeftUpLeg → LeftLeg, LeftLeg → LeftShin, Spine02 → Body), met le
+  personnage dans la pose de repos du Cocoach, réécrit tous les os sans rotation. Le jeu n'a pas changé d'une ligne.
+- `src/monde/modeles/eric.glb` : 3,4 Mo reçus → 614 Ko (peau en 1024, forme intacte, 65 os). Il remplace l'ancien Eric à
+  pièces (gardien du Vestiaire, skin). Le fichier reçu reste hors du dépôt (page privée de la discussion locale).
+- Lot 41 : même outil pour chaque personnage ; dire pour chacun s'il est « détaillé » (`REGLES.monde.modeles.detailles`).
+- Pas encore mesuré : le temps de chargement sur un vrai téléphone avec plusieurs personnages détaillés.
+
+## Relevé solide et bras dégagé pendant la bascule (11/12/2026, discussion secondaire)
+- Demande de Corentin : rendre le relevé solide et dégager le bras pendant la bascule.
+- Bras : l'épaule peut s'ouvrir sur le côté (troisième façon de bouger). Enfoncement pendant la bascule : de 0,09 taille à 0,02.
+- Anti-saut : `rendreSolide` et `releveSolide` reçoivent la mémoire de l'image d'avant (déplacement et bras limités en vitesse).
+  Figé à un instant (photos, robot) : image seule, sans mémoire.
+- Relevé : `releveSolide` (src/moteur/corps-solides.ts) ; l'attaquant cède, le défenseur garde son mouvement écrit.
+  Mesure : sans, les bustes se traversaient de 0,125 taille quand le rouge s'assoit ; avec, contact simple.
+- Pas fait : les trois gestes du bouton (toujours sans corps solides) ; la différence de hauteur du sol entre les deux n'est pas comptée.
