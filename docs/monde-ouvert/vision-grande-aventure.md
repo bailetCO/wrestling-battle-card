@@ -96,8 +96,15 @@ Quêtes modifiées ou ajoutées :
   l'histoire.
 - Quêtes « nations » (6, 14, 22, 28, 30 : battre 1, 3, 6, 9 puis 12 nations en Carrière) : à décider (voir questions).
 
+## Réponses de Corentin du 11/12/2026 (après lecture des 33 quêtes)
+- **Carrière** : dans les autres destinations, les arènes remplacent la Carrière. À SBH, la Carrière est raccourcie
+  et devient une quête secondaire, qui ne prend pas beaucoup de temps au joueur. Proposition de Claude, à
+  confirmer : 3 nations au lieu de 12 ; les quêtes « nations » 6, 14, 22, 28 et 30 sortent de la ligne principale
+  et sont remplacées par des combats contre les élèves de Cocoach (gardiens des ponts, arène de SBH).
+- **Le Rival** : l'envoyé d'une autre nation (le Rival du monde ouvert), qui revient dans chaque destination.
+  **Cocoach réapparaît en Russie**, en prétextant qu'il est venu y perfectionner son style.
+- **Véhicules de l'Afrique** : le 4×4 de safari (principal) et la pirogue (véhicule secret, comme le skate aux USA).
+
 ## Questions ouvertes
-- Que devient la Carrière (12 nations en combat de cartes) face aux destinations ?
-- Qui est « le Rival » de la quête 20 ?
-- Véhicule de l'Afrique : 4×4 de safari ou pirogue.
-- Champion de la Russie.
+- Champion de la Russie (Cocoach y est présent : adversaire, allié ou champion ?).
+- Nombre de nations de la Carrière raccourcie de SBH (3 proposées).
