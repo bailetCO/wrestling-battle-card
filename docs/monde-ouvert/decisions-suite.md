@@ -375,3 +375,13 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   les corps ne sont pas solides (le rouge s'assoit à travers le bleu un court instant).
 
 - **La grande aventure** (11/12) : vision complète validée par Corentin, référence dans `vision-grande-aventure.md` : passeport et tampons puis Mondial ; mystère Cocoach à SBH (Cocoach champion de SBH, dans le bunker) ; destinations SBH, USA (lutte au sol), Japon (sumo, lutte féminine), Russie (MMA, coups en seconde mise à jour, ours en lutte seulement), Afrique (sable, eau, compagnon animal) ; ordre imposé, visite libre payante (500 pièces l'aller-retour, 300 le trajet simple) ; un véhicule par destination ; nouveaux modes directement en 3D et réservés à leur destination ; une scène de combat par zone, chute dans l'eau = un point (remplace « sortie de zone seulement en combat de cartes ») ; arbitres à trois niveaux ; destinations futures en lots reliés par un train.
+
+## Cocoach « équilibré » en 3D, version provisoire : essai dans l'aperçu (11/12/2026)
+
+- Reçu de la discussion locale (page privée, fichier `cocoach-equilibre-etape1.glb`, empreinte vérifiée) : un modèle à squelette
+  (une peau, 32 os, 8 966 triangles, une texture), et non des pièces rigides. Les 15 noms du gabarit sont des os.
+- Essai (non gardé dans le dépôt) : branché à la place du joueur, il joue la double jambe sans changer une pose ; coudes, genoux
+  et taille plient. Seul changement de code : quand un maillage et un os portent le même nom (« Head »), le pantin prend l'os.
+- À décider avec Corentin avant de le brancher pour de bon : son poids (550 Ko, la limite est 150 Ko par modèle) et la greffe
+  de tête des skins, qui ne marche qu'avec des pièces rigides. Défauts connus du fichier : pas d'yeux, mains et visage sans
+  géométrie, cheveux et barbe déchirés ; une version corrigée est annoncée.

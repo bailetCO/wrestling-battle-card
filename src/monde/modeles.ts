@@ -100,11 +100,19 @@ const PIECES: Record<string, { noeud: string; sens: number; avec?: string; axe?:
 };
 export interface Pantin { pieces: Record<string, { o: THREE.Object3D; repos: number; sens: number; axe: 'x' | 'z' }> }
 
+/** La pièce d'un modèle par son nom. Sur un modèle à squelette, un maillage peut porter le même nom qu'un os (« Head ») :
+ *  c'est l'os qui bouge, on le préfère. */
+function noeudDe(modele: THREE.Object3D, nom: string): THREE.Object3D | undefined {
+  let trouve: THREE.Object3D | undefined;
+  modele.traverse((o) => { if (o.name === nom && (!trouve || ((o as THREE.Bone).isBone && !(trouve as THREE.Bone).isBone))) trouve = o; });
+  return trouve;
+}
+
 /** Les pièces mobiles d'un modèle (celles qu'il a ; un modèle sans pièces nommées donne un pantin vide, qui bouge d'un bloc). */
 export function pantinDe(modele: THREE.Object3D): Pantin {
   const pieces: Pantin['pieces'] = {};
   for (const [nom, p] of Object.entries(PIECES)) {
-    const o = p.avec && !modele.getObjectByName(p.avec) ? undefined : modele.getObjectByName(p.noeud), axe = p.axe ?? 'x';
+    const o = p.avec && !noeudDe(modele, p.avec) ? undefined : noeudDe(modele, p.noeud), axe = p.axe ?? 'x';
     if (o) pieces[nom] = { o, repos: o.rotation[axe], sens: p.sens, axe };
   }
   return { pieces };
