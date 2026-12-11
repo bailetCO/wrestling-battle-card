@@ -409,3 +409,12 @@ Règles de C décidées en QCM :
 
 Reste à décider avant de coder C : les noms et styles des 5 champions, les pièces gagnées par arène, ce que devient
 un joueur déjà engagé dans la grande montée, l'emplacement exact des arènes et des stations.
+
+### Étape 1 faite : le plan B est dans le jeu (11/12/2026)
+
+- `REGLES.monde.newYork` : `largeurRue` 8, `lot` 10, 8 parcs de quartier en plus, `horizon`, `parvis` ; le moteur
+  (`src/moteur/ville.ts`) pose chaque gratte-ciel célèbre seul sur son pâté. 170 immeubles, 5 gratte-ciels nommés.
+- Ajustements : l'Empire State est plus étroit (4,5 m) pour laisser la place du lieu « classement » à son pied ; le parc
+  de Harlem Est est descendu d'une rangée (on n'y entrait pas tout au nord).
+- Vérifié : `tests/ville.test.ts` 18/18, hall / position / trottinette 43/43, robot `LIEU=newyork` sans défaut, sans
+  sortie, sans erreur ; photo `photos/new-york-maquettes/plan-b-dans-le-jeu.jpg`. Suite complète : en fin de lot.

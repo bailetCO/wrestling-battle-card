@@ -2031,7 +2031,13 @@ export const REGLES = {
         [-16, 252], [-38, 222], [-60, 180], [-76, 135], [-84, 75], [-88, 0], [-87, -90], [-84, -200]] as [number, number][],
       avenues: [-63, -42, -21, 0, 21, 42, 63, 84, 105],
       rues: { de: -288, a: 252, pas: 18 },
-      largeurRue: 6, trottoir: 1.5, quai: 4.5, bordQuai: 0.8, largeurMin: 7.5, lot: 7.5, maille: 3,
+      // Plan « B » (Corentin, 10/12/2026) : moitié moins d'immeubles. Un seul immeuble par pâté (`lot`), des rues plus larges.
+      largeurRue: 8, trottoir: 1.5, quai: 4.5, bordQuai: 0.8, largeurMin: 7.5, lot: 10, maille: 3,
+      // La ligne d'horizon : les immeubles sont hauts au milieu de l'île (`milieu`, à `demi` mètres des quais) et face au
+      // parc (`parc`, jusqu'à `pres` mètres de son axe), bas vers les quais (`bord`) ; `hasard` : la part de variété.
+      horizon: { milieu: 10, demi: 75, bord: 0.9, parc: 0.35, pres: 36, hasard: 0.15 },
+      // Le parvis : un gratte-ciel célèbre est seul sur son pâté de maisons, large de `parvis` mètres (ou de son `cote`).
+      parvis: 7,
       parc: {
         nom: 'Central Park', x1: -21, x2: 21, z1: -180, z2: -36, pasArbres: 3.8, libreAllee: 3,
         lacs: [{ nom: 'Le Réservoir', x: 1, z: -128, r: 11 }, { nom: 'Le Lac', x: -5, z: -74, r: 6.5 }, { nom: 'Harlem Meer', x: 7, z: -168, r: 4.5 }],
@@ -2047,6 +2053,10 @@ export const REGLES = {
       squares: [
         { nom: 'Battery Park', x: 8, z: 240 }, { nom: 'Battery Park', x: -8, z: 240 }, { nom: 'Washington Square', x: -10, z: 117 },
         { nom: 'Union Square', x: 10, z: 99 }, { nom: 'Madison Square', x: 10, z: 63 }, { nom: 'Bryant Park', x: 10, z: 9 },
+        // Plan « B » : huit petits parcs de quartier en plus, du nord au sud.
+        { nom: 'Square de Harlem', x: -10, z: -225 }, { nom: 'Square de Harlem Est', x: 52, z: -207 }, { nom: 'Square de l’East Side', x: 52, z: -99 },
+        { nom: 'Square du West Side', x: -52, z: -117 }, { nom: 'Square de Chelsea', x: -52, z: 27 }, { nom: 'Square de Midtown Est', x: 73, z: 27 },
+        { nom: 'Square du Village', x: 31, z: 153 }, { nom: 'Square du Lower East Side', x: 73, z: 117 },
       ],
       quartiers: [
         { nom: 'Harlem', jusqua: -180, min: 5, max: 9 },
@@ -2056,11 +2066,11 @@ export const REGLES = {
         { nom: 'Financial District', jusqua: 999, min: 12, max: 24 },
       ],
       gratteCiels: [
-        { nom: 'Empire State Building', x: 13.5, z: 27, h: 44, fleche: 9 },
+        { nom: 'Empire State Building', x: 13.5, z: 27, h: 44, fleche: 9, cote: 4.5 },
         { nom: 'Chrysler Building', x: 31, z: 9, h: 36, fleche: 8 },
         { nom: 'Rockefeller Center', x: -8, z: -9, h: 32, fleche: 0 },
         { nom: 'One World Trade Center', x: -31, z: 207, h: 48, fleche: 10 },
-        { nom: 'Flatiron Building', x: -14, z: 63, h: 20, fleche: 0 },
+        { nom: 'Flatiron Building', x: -14, z: 63, h: 20, fleche: 0, cote: 5 },
       ],
       // Broadway (Corentin, 10/12/2026) : la seule avenue en diagonale. Au sud d'Union Square elle suit l'avenue du
       // milieu ; puis elle coupe le quadrillage par Madison Square (le Flatiron), Times Square et Columbus Circle (le

@@ -2599,6 +2599,18 @@ Tous les chiffres ci-dessous sont **à confirmer** après essais (simulations : 
   (du lundi au dimanche, gagné ou perdu), on peut l'affronter, à la force de son étage : 80 pièces pour une victoire, et
   1 chance sur 4 d'un objet classique de niveau 1. Ils ne sont visibles que si la carte USA est ouverte au joueur.
 
+### Le plan de New York, « plan B » (Corentin, 11/12/2026)
+
+Règles : `src/moteur/ville.ts` ; chiffres : `REGLES.monde.newYork` ; tests : `tests/ville.test.ts`.
+
+- **Moitié moins d'immeubles** : un seul immeuble par pâté de maisons (`lot`), soit 170 au lieu de 338. Les rues et les
+  avenues font 8 m de large (`largeurRue`).
+- **Treize petits parcs** (`squares`) : les cinq d'origine et huit parcs de quartier, du nord au sud. On entre dans chacun.
+- **Un parvis par gratte-ciel célèbre** : chacun des cinq est seul sur son pâté (`parvis`, ou son `cote`).
+- **La ligne d'horizon** (`horizon`) : les immeubles sont hauts au milieu de l'île et face à Central Park, bas vers les quais.
+- Suite prévue (« plan C », pas encore dans le jeu) : cinq arènes de quartier et un métro, voir
+  `docs/monde-ouvert/decisions-suite.md`.
+
 ### Les habitants et les panneaux de New York (Corentin, 10/12/2026)
 
 - **Dix habitants** (`REGLES.monde.newYork.habitants`) : chacun parle de son quartier et donne un repère (le pilote de

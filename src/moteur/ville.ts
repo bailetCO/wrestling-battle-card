@@ -108,6 +108,14 @@ export function construireVille(V: Reglages = REGLES.monde.newYork): Ville {
       const square = V.squares.find((s) => dans(pate, s.x, s.z));
       if (square) { pates.push({ ...pate, square: square.nom }); return; }
       pates.push(pate);
+      // Un gratte-ciel célèbre : seul sur son pâté (son parvis), à sa place, derrière le trottoir.
+      const celebre = V.gratteCiels.find((g) => dans(pate, g.x, g.z));
+      if (celebre) {
+        const c = (celebre as { cote?: number }).cote ?? V.parvis, m = V.trottoir + c / 2;
+        const borne = (v: number, a: number, b: number) => (b - a < 2 * m ? (a + b) / 2 : Math.min(b - m, Math.max(a + m, v)));
+        immeubles.push({ x: borne(celebre.x, x1, x2), z: borne(celebre.z, z1, z2), l: c, p: c, h: celebre.h, teinte: 0, nom: celebre.nom, fleche: celebre.fleche });
+        return;
+      }
       // Ses immeubles, côte à côte, derrière le trottoir.
       const l = x2 - x1 - 2 * V.trottoir, p = z2 - z1 - 2 * V.trottoir, n = Math.max(1, Math.round(l / V.lot));
       const q = V.quartiers.find((k) => (z1 + z2) / 2 < k.jusqua) ?? V.quartiers[V.quartiers.length - 1];
@@ -116,11 +124,10 @@ export function construireVille(V: Reglages = REGLES.monde.newYork): Ville {
         // Broadway passe par ici : pas d'immeuble sur son tracé (il reste une petite place).
         const sol: Rect = { x1: x - l / n / 2, x2: x + l / n / 2, z1: z - p / 2, z2: z + p / 2 };
         if (distanceTraceRect(V.broadway.trace, sol) < V.broadway.libre || reserve(sol)) continue;
-        const tour = V.gratteCiels.find((g) => Math.abs(g.x - x) <= l / n / 2 && g.z >= z1 && g.z <= z2);
-        immeubles.push({
-          x, z, l: l / n, p, h: tour ? tour.h : Math.round((q.min + (q.max - q.min) * varie(i, j, k)) * 2) / 2, teinte: Math.floor(varie(j, i, k + 7) * 6),
-          ...(tour ? { nom: tour.nom, fleche: tour.fleche } : {}),
-        });
+        // La ligne d'horizon : haut au milieu de l'île et face au parc, bas vers les quais.
+        const H = V.horizon, facePark = z > P.z1 && z < P.z2 && Math.abs(x - (P.x1 + P.x2) / 2) < H.pres ? H.parc : 0;
+        const t = Math.max(0, Math.min(1, 1 - Math.min(1, Math.abs(x - H.milieu) / H.demi) * H.bord + facePark)) * (1 - H.hasard) + varie(i, j, k) * H.hasard;
+        immeubles.push({ x, z, l: l / n, p, h: Math.round((q.min + (q.max - q.min) * t) * 2) / 2, teinte: Math.floor(varie(j, i, k + 7) * 6) });
       }
     });
   });
