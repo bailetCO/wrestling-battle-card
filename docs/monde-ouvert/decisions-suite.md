@@ -288,3 +288,25 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - **Durée d'une action à l'écran : 1,8 s au lieu de 2,5 s** (Corentin, 11/12/2026). Remplace le point (5) ci-dessus. Les
   89 scènes de `scenes-combat-validees.md` ont chacune leur durée (4 à 1,5 s, 27 à 2 s, 37 à 2,5 s, 21 à 3 s) : à trancher
   avec Corentin, 1,8 s pour toutes ou chaque scène raccourcie dans la même proportion (2,5 → 1,8).
+
+## Combat 3D, étape 2 : réponses de Corentin (11/12/2026, QCM) — pas encore codé
+**L'ordinateur sur le tapis**
+- **Déplacement** : selon son style de lutte ET son niveau (les deux comptent).
+- **Rythme** : une fois à portée, il attend selon son niveau (proposé : facile 2 à 3 s, normal 1 à 2 s, fort 0,5 à 1 s,
+  expert presque tout de suite).
+- **Souffler** : en zone rouge, normal, fort et expert reculent hors de portée quelques secondes puis reviennent ; le facile
+  jamais. Il ne joue toujours pas l'action « Fuite stratégique ».
+- **Le bord** : facile, il n'y fait pas attention et peut sortir seul ; normal, il évite de sortir ; fort et expert, ils
+  évitent le bord et cherchent à y pousser le joueur.
+
+**Corrections aux choix pris seul à l'étape 1**
+- **Durées à l'écran** : chaque scène validée est raccourcie dans la même proportion (× 0,72) : 1,5 → 1,1 s ; 2 → 1,45 s ;
+  2,5 → 1,8 s ; 3 → 2,15 s. Remplace « 1,8 s pour toutes ».
+- **Lancer** : **toutes les actions** peuvent être lancées (défenses et contres compris), et **seule l'action qui réussit se
+  joue** à l'écran. Remplace « attaques et feintes seulement ». Lecture de Claude, à vérifier à l'usage : la scène montrée
+  est celle de l'action gagnante de l'échange ; si aucune ne réussit, rien de spécial ne se joue.
+- **Poussé** : une attaque qui marque fait reculer l'adversaire de 0,25 m par point marqué. Remplace « 0,5 m pour toutes ».
+- **Passivité** : les deux. 15 s réelles sans lancer d'attaque (1 minute au chrono affiché), ou 3 échanges de suite sans
+  attaquer : 1 point pour l'autre.
+- Confirmés sans changement (aucune remarque de Corentin) : une technique partie avant la fin du temps va au bout ; tapis de
+  9 m, départ à 2 m, déplacement à 2,5 m/s. À lui redemander s'il veut y revenir.
