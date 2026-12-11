@@ -30,12 +30,15 @@ export interface EtatChrono {
   // Une technique est partie : `attaquant` l'a lancée, l'autre a encore `reste` secondes pour répondre.
   echange: { attaquant: Joueur; choix: Choix; reste: number; duree: number } | null;
   cinematique: number; // secondes pendant lesquelles l'action se joue à l'écran : personne n'agit
+  // Le dernier échange jugé : l'action qui a réussi (la seule qui se joue à l'écran) et sa durée ; null : aucune.
+  joue: { gagnant: Joueur; choix: Choix; duree: number } | null;
+  sansAttaque: [number, number]; // secondes depuis la dernière attaque jouée par chacun (passivité au temps)
 }
 
 const depart = (): [Point, Point] => [{ x: -C.tapis.ecartDepart / 2, z: 0 }, { x: C.tapis.ecartDepart / 2, z: 0 }];
 
 export function creerCombatChrono(a: string | DefLutteur, b: string | DefLutteur): EtatChrono {
-  return { combat: creerCombat(a, b, { monde: true }), reste: C.periodeS, pos: depart(), recharges: [{}, {}], echange: null, cinematique: 0 };
+  return { combat: creerCombat(a, b, { monde: true }), reste: C.periodeS, pos: depart(), recharges: [{}, {}], echange: null, cinematique: 0, joue: null, sansAttaque: [0, 0] };
 }
 
 export const distanceLutteurs = (e: EtatChrono): number => Math.hypot(e.pos[0].x - e.pos[1].x, e.pos[0].z - e.pos[1].z);
@@ -76,7 +79,7 @@ const jouable = (e: EtatChrono, j: Joueur, c: Choix, avecFuite: boolean): boolea
 export function refusLancer(e: EtatChrono, j: Joueur, c: Choix): string | null {
   if (e.combat.termine) return 'Le combat est terminé.';
   if (phaseChrono(e) !== 'libre') return 'Une action est déjà en cours.';
-  if (!estAction(c.action) || !C.lanceurs.includes(ACTIONS[c.action].famille)) return 'Cette action ne se lance pas : elle sert à répondre.';
+  if (!estAction(c.action) || !C.lanceurs.includes(ACTIONS[c.action].famille)) return 'Cette action ne se lance pas.';
   if (distanceLutteurs(e) > C.portee) return 'Trop loin de l\'adversaire.';
   if (rechargeRestante(e, j, c) > 0) return 'Cette touche recharge encore.';
   if (!jouable(e, j, c, false)) return 'Action impossible maintenant.';
@@ -89,7 +92,7 @@ export function lancer(etat: EtatChrono, j: Joueur, c: Choix): EtatChrono {
   if (refus) throw new Error(refus);
   const e = structuredClone(etat);
   const duree = distanceLutteurs(e) < C.pres ? C.fenetrePresS : C.fenetreS;
-  e.recharges[j][cle(c)] = dureeRecharge(e, j, c);
+  jouee(e, j, c);
   e.echange = { attaquant: j, choix: c, reste: duree, duree };
   return e;
 }
@@ -101,6 +104,20 @@ export function refusRepondre(e: EtatChrono, j: Joueur, c: Choix): string | null
   return null;
 }
 
+// Une touche vient d'être jouée : elle recharge ; une attaque remet à zéro le compteur de passivité.
+function jouee(e: EtatChrono, j: Joueur, c: Choix) {
+  e.recharges[j][cle(c)] = dureeRecharge(e, j, c);
+  if (estAction(c.action) && ACTIONS[c.action].famille === 'attaque') e.sansAttaque[j] = 0;
+}
+
+// Durée à l'écran de l'action qui a réussi : la durée de sa scène validée, raccourcie (REGLES.combatChrono.cinematique).
+export function dureeAction(c: Choix): number {
+  if (!estAction(c.action)) return 0;
+  const K = C.cinematique, a = ACTIONS[c.action];
+  const base = a.famille === 'attaque' && a.points >= K.grosseDes ? K.base.grosseAttaque : K.base[a.famille];
+  return Math.round(base * K.facteur * 100) / 100;
+}
+
 export interface OptionsChrono { choisirFace?: (joueur: Joueur, etat: EtatCombat) => Face }
 
 // Répondre dans la fenêtre : l'échange est jugé tout de suite.
@@ -108,7 +125,7 @@ export function repondre(etat: EtatChrono, j: Joueur, c: Choix, hasard: Hasard, 
   const refus = refusRepondre(etat, j, c);
   if (refus) throw new Error(refus);
   const e = structuredClone(etat);
-  e.recharges[j][cle(c)] = dureeRecharge(e, j, c);
+  jouee(e, j, c);
   juger(e, c, hasard, options);
   return e;
 }
@@ -120,6 +137,7 @@ function apresChangement(e: EtatChrono, periodeAvant: number) {
     e.pos = depart();
     e.recharges = [{}, {}];
     e.echange = null;
+    e.sansAttaque = [0, 0];
   }
   if (!e.combat.termine) e.combat.tour = 1; // plus de tours comptés : la période ne finit qu'au temps ou à l'écart
 }
@@ -141,23 +159,33 @@ function juger(e: EtatChrono, reponse: Choix | null, hasard: Hasard, options: Op
   const def = autre(attaquant);
   e.echange = null;
   const periode = e.combat.periode;
-  const scoreAvant = e.combat.joueurs[attaquant].score;
+  const etatAvantPeriodes = [e.combat.joueurs[0].periodesGagnees, e.combat.joueurs[1].periodesGagnees];
+  const scoreAvant = [e.combat.joueurs[0].score, e.combat.joueurs[1].score];
   // Sans réponse : une action de remplacement qui ne coûte rien et échoue (de préférence une défense).
   const possibles = actionsHorsFuite(e.combat, def);
   const rep: Choix = reponse ?? { action: possibles.find((a) => ACTIONS[a].famille === 'defense') ?? possibles[0] ?? 'lutte' };
+  const choisis: [Choix, Choix] = attaquant === 0 ? [choix, rep] : [rep, choix];
   e.combat.tour = 1;
-  e.combat = jouerTour(e.combat, attaquant === 0 ? choix : rep, attaquant === 0 ? rep : choix, hasard,
+  e.combat = jouerTour(e.combat, choisis[0], choisis[1], hasard,
     { choisirFace: options.choisirFace, ...(reponse ? {} : { sansReponse: def }) });
-  e.cinematique = C.cinematiqueS;
   const memePeriode = !e.combat.termine && e.combat.periode === periode;
+  // Seule l'action qui a réussi se joue à l'écran (celle de l'attaquant d'abord, si les deux ont réussi).
+  // Période ou combat fini par cet échange : l'état du tour est remis à zéro, on retient celui qui a marqué le plus.
+  const gains = LES_DEUX.map((j) => (memePeriode ? e.combat.joueurs[j].score - scoreAvant[j] : 0));
+  const reussi = (j: Joueur): boolean => estAction(choisis[j].action) && (memePeriode
+    ? e.combat.joueurs[j].derniereReussie === choisis[j].action
+    : e.combat.joueurs[j].periodesGagnees > etatAvantPeriodes[j]);
+  const gagnant = [attaquant, def].find((j) => reussi(j)) ?? null;
+  e.joue = gagnant === null ? null : { gagnant, choix: choisis[gagnant], duree: dureeAction(choisis[gagnant]) };
+  e.cinematique = e.joue?.duree ?? 0;
   apresChangement(e, periode);
-  if (!memePeriode || e.combat.joueurs[attaquant].score <= scoreAvant) return;
-  // L'attaquant a marqué. Sortie de zone (l'action) : retour au centre. Autre attaque : l'adversaire recule.
-  if (choix.action === 'sortie_zone') { e.pos = depart(); return; }
-  if (estAction(choix.action) && ACTIONS[choix.action].famille === 'attaque') {
-    const a = e.pos[attaquant], d = e.pos[def];
-    const n = Math.hypot(d.x - a.x, d.z - a.z) || 1;
-    e.pos[def] = { x: d.x + ((d.x - a.x) / n) * C.recul, z: d.z + ((d.z - a.z) / n) * C.recul };
+  if (!memePeriode || gagnant === null) return;
+  // L'action « Sortie de zone » qui marque : retour au centre. Sinon celui qui encaisse recule selon les points marqués.
+  if (choisis[gagnant].action === 'sortie_zone' && gains[gagnant] > 0) { e.pos = depart(); return; }
+  if (gains[gagnant] > 0) {
+    const a = e.pos[gagnant], d = e.pos[autre(gagnant)];
+    const n = Math.hypot(d.x - a.x, d.z - a.z) || 1, recul = C.reculParPoint * gains[gagnant];
+    e.pos[autre(gagnant)] = { x: d.x + ((d.x - a.x) / n) * recul, z: d.z + ((d.z - a.z) / n) * recul };
     sortiesDeZone(e);
   }
 }
@@ -195,6 +223,15 @@ export function avancer(etat: EtatChrono, dt: number, vitesses: [Point, Point], 
   }
   e.cinematique = Math.max(0, e.cinematique - dt);
   e.reste = Math.max(0, e.reste - dt);
+  // Passivité au temps : trop longtemps sans jouer d'attaque, des points pour l'autre.
+  for (const j of LES_DEUX) {
+    e.sansAttaque[j] += dt;
+    if (e.combat.termine || e.echange || e.sansAttaque[j] < C.passivite.secondes) continue;
+    const periode = e.combat.periode;
+    e.sansAttaque[j] = 0;
+    e.combat = pointHorsTour(e.combat, autre(j), C.passivite.points, 'passivité adverse');
+    apresChangement(e, periode);
+  }
   if (e.echange) {
     e.echange.reste -= dt;
     if (e.echange.reste <= 0) juger(e, null, hasard, options); // pas de réponse à temps

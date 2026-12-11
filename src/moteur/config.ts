@@ -2447,12 +2447,19 @@ export const REGLES = {
     fenetrePresS: 1, // … quand elle part de très près
     portee: 1.5, // mètres : on ne lance une technique qu'à cette distance au plus
     pres: 1, // mètres : en dessous, c'est « de très près »
-    cinematiqueS: 1.8, // durée d'une action jouée à l'écran (personne n'agit ; le chrono tourne). 2,5 → 1,8 : Corentin, 11/12/2026
-    // Les familles qu'on peut LANCER (l'autre répond avec ce qu'il veut). À confirmer par Corentin.
-    lanceurs: ['attaque', 'feinte'] as readonly string[],
+    // Durée de l'action jouée à l'écran (personne n'agit ; le chrono tourne). Seule l'action qui réussit se joue ; si
+    // aucune ne réussit, rien ne se joue. Durées des scènes validées, toutes raccourcies dans la même proportion
+    // (`facteur` : 2,5 s → 1,8 s, Corentin, 11/12/2026). `base` : par famille de l'action qui réussit ; une attaque
+    // d'au moins `grosseDes` points est une « grosse attaque ». Approximation en attendant le tableau scène par scène.
+    cinematique: { facteur: 0.72, base: { grosseAttaque: 3, attaque: 2.5, defense: 2, contre: 2.5, feinte: 2 }, grosseDes: 4 },
+    // Les familles qu'on peut LANCER : toutes (Corentin, 11/12/2026). L'autre répond avec ce qu'il veut.
+    lanceurs: ['attaque', 'defense', 'contre', 'feinte'] as readonly string[],
     tapis: { rayon: 4.5, ecartDepart: 2 }, // cercle de 9 m ; les lutteurs repartent du centre, à 2 m l'un de l'autre
     vitesse: 2.5, // mètres par seconde, au plus
-    recul: 0.5, // mètres : une attaque qui marque fait reculer l'adversaire d'autant (il peut sortir du cercle)
+    reculParPoint: 0.25, // mètres par point marqué : celui qui encaisse recule d'autant (il peut sortir du cercle)
+    // Passivité au temps (en plus de celle des cartes, 3 échanges sans attaquer) : tant de secondes sans jouer
+    // d'attaque donnent des points à l'autre.
+    passivite: { secondes: 15, points: 1 },
     sortieAPied: { points: 1 }, // un pied hors du cercle, seul ou poussé : points pour l'autre, retour au centre
     // Récupération en continu : part de (récupération × endurance max) rendue par seconde, selon la distance.
     // Départ : le rythme des cartes (10 % tous les 2 tours, soit 5 fois par période de 45 s). À régler par simulation.

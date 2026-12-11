@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import {
-  avancer, chronoAffiche, creerCombatChrono, distanceLutteurs, dureeRecharge, lancer, phaseChrono, rechargeRestante,
+  avancer, chronoAffiche, creerCombatChrono, distanceLutteurs, dureeAction, dureeRecharge, lancer, phaseChrono, rechargeRestante,
   refusLancer, refusRepondre, repondre, vueDeLAttaque, type EtatChrono, type Point,
 } from '../src/moteur/combat-chrono';
 import { creerCombat, jouerTour } from '../src/moteur/combat';
@@ -34,7 +34,10 @@ describe('Combat au chrono : les chiffres choisis par Corentin', () => {
     assert.equal(C.portee, 1.5);
     assert.equal(C.pres, 1);
     assert.equal(C.sortieAPied.points, 1);
-    assert.equal(C.cinematiqueS, 1.8);
+    assert.equal(C.cinematique.facteur, 0.72);
+    assert.equal(C.reculParPoint, 0.25);
+    assert.deepEqual(C.passivite, { secondes: 15, points: 1 });
+    assert.deepEqual(C.lanceurs, ['attaque', 'defense', 'contre', 'feinte']);
     assert.deepEqual(C.vue, { facile: 'nom', normal: 'geste', fort: 'signal', expert: 'signal' });
     assert.ok(C.recuperation.loin > C.recuperation.aPortee);
   });
@@ -91,7 +94,7 @@ describe('Combat au chrono : le temps', () => {
     e = repondre(lancer(e, 0, c('attaque_base')), 1, c('feinte'), H, SAUVE);
     assert.equal(e.combat.periode, 2, 'écart de 10 : période arrêtée');
     assert.equal(e.reste, C.periodeS);
-    e = passer(e, C.cinematiqueS);
+    e = passer(e, 3);
     e.pos = face().pos;
     e.combat.joueurs[0].score = REGLES.ecartSuperiorite - 2;
     e = repondre(lancer(e, 0, c('attaque_base')), 1, c('feinte'), H, SAUVE);
@@ -121,12 +124,10 @@ describe('Combat au chrono : lancer une technique', () => {
     assert.equal(refusLancer(e, 0, c('attaque_base')), null);
   });
 
-  it('on lance une attaque ou une feinte ; une défense ou un contre servent à répondre', () => {
+  it('toutes les actions peuvent être lancées : attaque, feinte, défense, contre', () => {
     const e = face();
-    assert.equal(refusLancer(e, 0, c('attaque_base')), null);
-    assert.equal(refusLancer(e, 0, c('feinte')), null);
-    assert.match(refusLancer(e, 0, c('sprawl')) ?? '', /répondre/);
-    assert.match(refusLancer(e, 0, c('contre')) ?? '', /répondre/);
+    for (const a of ['attaque_base', 'feinte', 'sprawl', 'contre'] as const) assert.equal(refusLancer(e, 0, c(a)), null, a);
+    assert.match(refusLancer(e, 0, c('lutte')) ?? '', /ne se lance pas/);
   });
 
   it('pas pendant une fenêtre de réponse ni pendant une action', () => {
@@ -134,7 +135,8 @@ describe('Combat au chrono : lancer une technique', () => {
     assert.match(refusLancer(e, 1, c('attaque_base')) ?? '', /en cours/);
     e = repondre(e, 1, c('defense'), H, SAUVE);
     assert.match(refusLancer(e, 1, c('attaque_base')) ?? '', /en cours/);
-    e = passer(e, C.cinematiqueS);
+    assert.equal(phaseChrono(e), 'cinematique');
+    e = passer(e, 3);
     assert.equal(phaseChrono(e), 'libre');
   });
 
@@ -268,7 +270,7 @@ describe('Combat au chrono : la sortie de zone', () => {
     const centre = repondre(lancer(face(1.2), 0, c('attaque_base')), 1, c('feinte'), H, SAUVE);
     assert.equal(bord.combat.joueurs[0].score, centre.combat.joueurs[0].score + C.sortieAPied.points);
     assert.deepEqual(bord.pos, neuf().pos);
-    assert.ok(Math.abs(centre.pos[1].x - (0.6 + C.recul)) < 1e-9, 'au centre, il recule seulement');
+    assert.ok(Math.abs(centre.pos[1].x - (0.6 + 2 * C.reculParPoint)) < 1e-9, 'au centre, il recule seulement (2 points : 0,5 m)');
   });
 
   it('l\'action « Sortie de zone » reste : son point, puis retour au centre, sans point en plus', () => {
@@ -284,6 +286,97 @@ describe('Combat au chrono : la sortie de zone', () => {
     e = passer(e, 0.1, [{ x: -C.vitesse, z: 0 }, { x: 0, z: 0 }]);
     assert.equal(e.combat.periode, 2);
     assert.equal(e.combat.joueurs[1].periodesGagnees, 1);
+  });
+});
+
+describe('Combat au chrono : l\'action qui se joue à l\'écran', () => {
+  it('chaque durée validée est raccourcie dans la même proportion : 2 → 1,44 s ; 2,5 → 1,8 s ; 3 → 2,16 s', () => {
+    assert.equal(dureeAction(c('sprawl')), 1.44);
+    assert.equal(dureeAction(c('feinte')), 1.44);
+    assert.equal(dureeAction(c('attaque_base')), 1.8);
+    assert.equal(dureeAction(c('contre')), 1.8);
+    assert.equal(dureeAction(c('double_jambe')), 2.16); // grosse attaque (4 points)
+  });
+
+  it('seule l\'action qui réussit se joue : celle de l\'attaquant quand son attaque passe', () => {
+    const e = repondre(lancer(face(), 0, c('attaque_base')), 1, c('feinte'), H, SAUVE);
+    assert.deepEqual(e.joue, { gagnant: 0, choix: c('attaque_base'), duree: 1.8 });
+    assert.equal(e.cinematique, 1.8);
+  });
+
+  it('… celle du défenseur quand sa défense arrête l\'attaque', () => {
+    const e = repondre(lancer(face(), 0, c('double_jambe')), 1, c('sprawl'), H, SAUVE);
+    assert.equal(e.joue?.gagnant, 1);
+    assert.equal(e.joue?.choix.action, 'sprawl');
+    assert.equal(e.cinematique, 1.44);
+  });
+
+  it('si aucune action ne réussit, rien ne se joue : on peut relancer tout de suite', () => {
+    const fatigues = face();
+    for (const l of fatigues.combat.joueurs) l.endurance = 20; // zone rouge : une action peut rater
+    const e = repondre(lancer(fatigues, 0, c('attaque_base')), 1, c('feinte'), toujours(0.999), SAUVE); // tout rate
+    assert.equal(e.joue, null);
+    assert.equal(phaseChrono(e), 'libre');
+  });
+
+  it('une défense lancée « dans le vide » que l\'autre laisse passer ne marque rien', () => {
+    let e = lancer(face(), 0, c('sprawl'));
+    e = passer(e, C.fenetreS + 0.01);
+    assert.equal(e.combat.joueurs[0].score, 0);
+    assert.equal(e.combat.joueurs[1].score, 0);
+  });
+});
+
+describe('Combat au chrono : poussé, selon les points', () => {
+  it('0,25 m de recul par point marqué : une attaque à 4 points fait reculer de 1 m', () => {
+    const e = repondre(lancer(face(1.2), 0, c('double_jambe')), 1, c('feinte'), H, SAUVE);
+    const points = e.combat.joueurs[0].score;
+    assert.ok(points >= 4);
+    assert.ok(Math.abs(e.pos[1].x - (0.6 + points * C.reculParPoint)) < 1e-9);
+  });
+
+  it('le défenseur qui marque (sprawl) fait reculer l\'attaquant', () => {
+    const e = repondre(lancer(face(1.2), 0, c('double_jambe')), 1, c('sprawl'), H, SAUVE);
+    const points = e.combat.joueurs[1].score;
+    assert.ok(points > 0);
+    assert.ok(Math.abs(e.pos[0].x - (-0.6 - points * C.reculParPoint)) < 1e-9);
+  });
+});
+
+describe('Combat au chrono : la passivité', () => {
+  it('15 secondes sans jouer d\'attaque : 1 point pour l\'autre, et le compteur repart', () => {
+    let e = face(3);
+    e.sansAttaque = [0, -100]; // on ne regarde que A
+    e = passer(e, 14.9);
+    assert.equal(e.combat.joueurs[1].score, 0);
+    e = passer(e, 0.2);
+    assert.equal(e.combat.joueurs[1].score, C.passivite.points);
+    assert.ok(e.sansAttaque[0] < 1);
+  });
+
+  it('jouer une attaque (lancée ou en réponse) remet le compteur à zéro ; une défense, non', () => {
+    let e = face();
+    e.sansAttaque = [10, 10];
+    e = lancer(e, 0, c('attaque_base'));
+    assert.equal(e.sansAttaque[0], 0);
+    e = repondre(e, 1, c('defense'), H, SAUVE);
+    assert.equal(e.sansAttaque[1], 10);
+    let f = face();
+    f.sansAttaque = [10, 10];
+    f = repondre(lancer(f, 0, c('feinte')), 1, c('attaque_base'), H, SAUVE);
+    assert.equal(f.sansAttaque[1], 0);
+    assert.equal(f.sansAttaque[0], 10);
+  });
+
+  it('celle des cartes reste : 3 échanges de suite sans attaquer donnent 1 point à l\'autre', () => {
+    let e = face();
+    for (let i = 0; i < REGLES.pression.tours; i++) {
+      e.recharges = [{}, {}];
+      e.cinematique = 0;
+      e.pos = face().pos;
+      e = repondre(lancer(e, 0, c('defense')), 1, c('defense'), H, SAUVE);
+    }
+    assert.ok(e.combat.journal.some((l) => /passivité/i.test(l)));
   });
 });
 
