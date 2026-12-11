@@ -387,3 +387,25 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   `__styleNiveau`, `__styleVille` donnent l'état. Les anciens `rayonVille` et `centresVille` sont retirés.
 - **Reste** : étape 5 (intérieurs et meubles), puis fin de lot ; ce qui n'est pas refait dehors (stands, panneaux, sommets,
   entrées de pont, personnages sans modèle, bâtiments à part de New York comme la tour).
+
+## New York : trois maquettes, choix « B + C » (Corentin, 10/12/2026)
+
+Page des maquettes : https://claude.ai/artifact/FfbExjeUMJjBgk1FRhVNyS — plans dans `photos/new-york-maquettes/`
+(dessinés par le vrai moteur `construireVille` avec des réglages modifiés ; rien n'est encore changé dans le jeu).
+
+- **A, ajustée** (329 immeubles) : non retenue.
+- **B, moitié moins** (170 immeubles au lieu de 338) : **retenue**. Un immeuble par pâté (`lot` 10), rues de 8 m
+  (`largeurRue`), 13 petits parcs, un parvis pour chacun des 5 gratte-ciels célèbres, hauteurs réglées (hautes au milieu
+  de l'île et face au parc, basses vers les quais). Poids du décor : environ 52 % de l'actuel.
+- **C, la ville des cinq arènes** : **retenue, par-dessus B, en deuxième étape**. Cinq quartiers aux toits de couleur,
+  une arène et un champion par quartier, une ligne de métro de 6 stations.
+
+Règles de C décidées en QCM :
+- Champions : **5 nouveaux personnages** inventés, un par quartier (portraits à générer : page « Pièces à joindre »).
+- Ordre : **libre, mais la force monte** — le 1er champion battu est facile, le 5e difficile, quel que soit le quartier.
+- Récompense : **les arènes ouvrent la Tour** — la grande montée (250 étages) ne s'ouvre qu'après les cinq arènes.
+  Change une règle en place (cahier des charges, « La Tour des Champions universitaires ») : à écrire avec le code.
+- Métro : gratuit, **une station s'ouvre quand on y est passé à pied**.
+
+Reste à décider avant de coder C : les noms et styles des 5 champions, les pièces gagnées par arène, ce que devient
+un joueur déjà engagé dans la grande montée, l'emplacement exact des arènes et des stations.
