@@ -597,3 +597,13 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   lance avant lui, et le Second souffle ne sert pas de réponse. Luttes : 0,02 à 0,05 pour le joueur, 0,12 à 0,21 pour l'ordi.
 - **À dire à Corentin** : l'expert devient nettement plus dur (il punit le souffle et prend bien le sien) ; le normal
   (65 %) et le fort (48 %) sont au-dessus de leurs cibles de 5 et 3 points : réglage à proposer, pas fait.
+
+## Combat 3D : les 24 personnages 3D sont livrés (11/12/2026, annonce de la discussion « Synchronisation JARVIS »)
+- Page privée https://claude.ai/artifact/6gHJcQmJiMBQFphZhpYf1P (manifeste, md5, parties). Même format qu'Eric (squelette
+  Meshy, 15 000 triangles, sans animation) ; Cocoach corrigé (1,75 m) remplace le provisoire. Malik, le rival et
+  l'arbitre de club en font partie. Certains n'ont pas tous les os de doigts : cibler les os par nom, tolérer un absent.
+- Pas livrés : resul-incognito, micka, yalouz, aventuriere-beach.
+- Cette discussion ne les a ni téléchargés ni convertis : la conversion au gabarit à 15 pièces
+  (`outils/squelette-meshy/convertir.py`) et leur entrée dans le jeu sont le travail de la discussion « suivi studio ».
+  L'attente posée par Corentin pour l'affichage du tapis (« attendre tous les modèles ») est donc presque levée : plan de
+  l'affichage à lui proposer.
