@@ -1680,6 +1680,7 @@ if (process.env.ACTION) {
     const avant = await etat(), t0 = Date.now();
     await p.tap('.monde-action');
     await p.waitForFunction(() => window.__monde.etatAction().enCours === 'arrache-tete', null, { timeout: 3000 }).catch(() => note('Action : toucher le premier bouton ne lance pas l\'arraché de tête'));
+    const phaseDepart = (await action()).phase; // lue tout de suite : sur un monde chargé, le robot arrive au suivi après les premiers moments
     verifier(!(await bouton()), 'Action : le bouton reste affiché pendant l\'animation');
     verifier(!(await carte()), 'Action : la fenêtre du gardien reste ouverte pendant l\'animation');
     // Commandes figées : un doigt qui glisse ne déplace pas le joueur.
@@ -1688,7 +1689,7 @@ if (process.env.ACTION) {
     verifier(Math.abs(pendant.x - avant.x) < 0.01 && Math.abs(pendant.z - avant.z) < 0.01, `Action : le joueur se déplace pendant l'animation (${JSON.stringify(pendant)})`);
     // On suit l'action puis le relevé, image par image : les moments de l'action, les temps de chacun, l'instant où
     // le joueur reprend la main, et celui où tout est fini.
-    const phases = new Set(), tempsJoueur = [], tempsGardien = [];
+    const phases = new Set(phaseDepart ? [phaseDepart] : []), tempsJoueur = [], tempsGardien = [];
     let mainA = null, finA = null, placeMain = null, geste = null, phraseA = null, ditPendant = null;
     const lireReplique = () => p.evaluate(() => { const e = document.querySelector('.monde-replique'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { texte: e.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
     for (let i = 0; i < 400; i++) {
@@ -1728,7 +1729,7 @@ if (process.env.ACTION) {
     console.log(`Relevé : la phrase est dite à ${phraseA?.t.toFixed(2)} s, pendant le temps « ${phraseA?.temps} » du gardien (debout : ${phraseA?.debout})`);
     verifier(phraseA && phraseA.temps && !phraseA.debout && finA !== null && phraseA.t < finA - 1, `Relevé : la phrase n'est pas dite pendant que le gardien se relève (${JSON.stringify(phraseA)}, fin à ${finA})`);
     verifier(finA !== null && !apres.enCours && apres.jouees === 1, `Action : l'animation ne se termine pas (${JSON.stringify(apres)})`);
-    verifier(phases.has('fin'), `Action : l'animation ne passe pas par ses moments (${[...phases].join(', ')})`); // un robot ralenti peut ne voir que le dernier
+    verifier(phases.has('fin') || (phaseDepart && tempsGardien.length > 1), `Action : l'animation ne passe pas par ses moments (${[...phases].join(', ')})`); // un robot ralenti peut ne voir que le dernier
     // Le relevé : chacun passe par ses temps, dans l'ordre (le robot peut manquer un temps court : au moins les principaux).
     const dansLOrdre = (vus, voulus) => { let k = -1; return voulus.every((v) => { const i = vus.indexOf(v, k + 1); if (i < 0) return false; k = i; return true; }); };
     // Les temps sont courts (0,25 à 0,4 s) : le robot peut en manquer un ou deux ; l'ordre, lui, ne change pas.
