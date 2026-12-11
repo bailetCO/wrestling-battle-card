@@ -404,3 +404,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Appris : une correction recalculée à chaque image sans mémoire peut changer de solution d'une image à l'autre (un bras
   qui passe d'un côté puis de l'autre : 2 radians en une image). Mesurer les à-coups, pas seulement les enfoncements.
 - Réparation : la mémoire de l'image d'avant et une vitesse maximale ; test à 60 images par seconde.
+
+### 11/12/2026 — Combat au chrono à l'écran (discussion « combat 3D »)
+- Grosse étape terminée : le combat contre Malik se joue sur un tapis 3D (manette, touches par famille, jauge de réponse).
+  Détail et séance iPhone : `docs/monde-ouvert/decisions-suite.md`, « Combat 3D, étape 5 ».
+- Appris : un écran neuf se branche presque sans toucher aux gros fichiers partagés, en préparant le combat comme
+  d'habitude (`S.partie`) et en rangeant le résultat au même endroit à la fin : l'arbitre, l'écran de fin et les
+  récompenses marchent sans une ligne de plus.
+- Erreur : dans une feuille de style, `display: flex` sur un bouton annule l'attribut `hidden` ; « Prendre le dos » restait
+  affiché en permanence. Vu sur la première photo du robot, pas par les tests. Réparation : `[hidden] { display: none
+  !important }` pour tout l'écran. Leçon : toujours une photo du robot avant d'annoncer un écran.
+- Erreur : après une fusion, j'ai envoyé un commit avec des marques de conflit dans `decisions-suite.md` (corrigé au
+  commit suivant). Leçon : chercher `<<<<<<<` dans tout le dépôt avant chaque commit de fusion.

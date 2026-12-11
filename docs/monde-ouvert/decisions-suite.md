@@ -626,3 +626,35 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   En mouvement : jusqu'à 0,10 taille un court instant à l'entrée au contact. À reprendre quand Corentin corrige ces scènes.
 - Vu sur les photos : à la fin du hanché et du bras à la volée, l'attaquant est maintenant à côté de l'autre, plus dessus ;
   les bras du défenseur au sol pointent vers le haut (dégagés) : à régler avec les poses.
+
+## Combat 3D : choix de l'étape 4 confirmés par Corentin (11/12/2026) ; l'étape 5 (l'écran) se fait dans cette discussion
+- Confirmé : attaqué pendant son souffle, le lutteur reçoit quand même son endurance ; pas de récupération normale pendant
+  les 2 s ; la Lutte sans recharge. Lecture des touches « par famille, puis l'action » non contredite.
+
+## Combat 3D, étape 5 : l'écran du combat au chrono, première version jouable contre Malik (11/12/2026)
+- Fait : `src/monde/tapis.ts` (la 3D, publiée dans monde.js), `src/page/ecrans/combat-tapis.ts` (boucle, manette, touches,
+  jauge, chrono), `src/page/tapis.css`, `src/moteur/poses-tapis.ts` (poses par code, testées), `REGLES.combatChrono.ecran`.
+  Branchement : `lancerMalik` prépare le combat comme avant ; `demarrer` ouvre le tapis au lieu des cartes. Deux lignes
+  seulement dans les fichiers des autres discussions (`scene.ts` : un export ; `essai.mjs` : le mode `TAPIS=1`, et
+  `window.__cartes` pour que les anciens modes gardent le combat de cartes).
+- Contrôles : 1 980 tests ; `npm run build` ; `TAPIS=1` (combat joué jusqu'à l'écran de fin, aucun défaut) ; `MALIK=1` (cartes,
+  aucun défaut). Photos : `docs/monde-ouvert/photos/tapis/`.
+- **Choix de Claude, à confirmer par Corentin** : le fond est l'illustration « entraînement » ; le tour bleu du tapis est un
+  disque (un carré était coupé en bande sur un téléphone debout) ; la manette est « le doigt posé n'importe où sur le
+  tapis » (comme dans le monde) ; la Fuite stratégique est rangée dans « Secours » ; « Prêts ? Luttez ! » avant le départ ;
+  l'abandon par la croix demande une confirmation simple.
+- **Ce qui manque, connu** : les gestes des actions sont des gestes simples par famille (pas les vraies scènes) ; le Malik
+  du jeu est encore l'ancien modèle (le nouveau le remplacera sans rien changer) ; le pile ou face du tombé est tiré au
+  sort (pas de choix du joueur) ; pas de son ; le bouton JARVIS flottant peut recouvrir une touche ; l'écran de fin écrit
+  « N tours » pour les échanges ; les autres adversaires (rival, gardiens, fantômes…) restent en cartes.
+- **Séance iPhone (10 minutes)**, version de test, Maison du club, Malik :
+  1. Le combat s'ouvre sur le tapis après le chargement ; « Prêts ? Luttez ! » ; les deux lutteurs sont en garde.
+  2. Poser le doigt sur le tapis et glisser : le lutteur suit-il bien le doigt ? Le rond de la manette gêne-t-il ?
+  3. Toucher « Attaque » puis une action à portée : la jauge de Malik, puis le geste. Lisible ? Assez rapide ?
+  4. Laisser Malik attaquer : a-t-on le temps de toucher une famille puis une action en 1,5 s ?
+  5. Rester loin 15 s : l'avertissement de passivité s'affiche-t-il à temps ?
+  6. Sortir du cercle exprès : le point et le retour au centre se comprennent-ils ?
+  7. Se fatiguer sous 25 d'endurance : la famille « Secours » apparaît ; prendre le Second souffle de loin, puis de près.
+  8. Les touches du bas : assez grandes pour le pouce ? Le bouton JARVIS gêne-t-il ?
+  9. La fin : l'arbitre, l'écran de fin, les 25 pièces, le retour devant Malik.
+  10. La taille du cercle et la place vide entre le tapis et les touches : à resserrer ?

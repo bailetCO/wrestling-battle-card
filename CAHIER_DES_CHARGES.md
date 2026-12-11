@@ -2486,7 +2486,33 @@ faits. Le combat de cartes ne change pas.
 - **Mesure après ces ajouts** (`npm run tapis -- 1000`) : facile 78,6 %, normal 65,0 %, fort 48,1 %, expert 32,7 %. Par
   combat, chacun prend son Second souffle environ une fois sur deux et se fait attaquer pendant une fois sur quatre ;
   la Lutte reste rare (moins de 0,2 par combat).
-- Pas encore fait : l'affichage, les salles en ligne à deux joueurs.
+- **L'écran du combat au chrono** (Corentin, 11/12/2026 ; `REGLES.combatChrono.ecran`, `src/page/ecrans/combat-tapis.ts`,
+  `src/monde/tapis.ts`, poses dans `src/moteur/poses-tapis.ts`). Première version, contre Malik seulement
+  (`ecran.adversaires`) : son combat ne s'ouvre plus sur l'écran de cartes mais sur le tapis.
+  - **Le tapis** : un cercle de lutte (centre jaune, zone orange, tour bleu) posé sur l'illustration « entraînement »,
+    caméra fixe de côté, les deux lutteurs toujours à l'écran. Chaque lutteur a le modèle 3D que le jeu lui connaît (le
+    skin du joueur, le personnage de l'adversaire) ; sans modèle, une silhouette rouge ou bleue.
+  - **Le départ** : après l'écran de chargement, quand les deux modèles sont là (6 s au plus), « Prêts ? » puis « Luttez ! » :
+    le chrono ne tourne pas avant.
+  - **Déplacement** : le doigt posé sur le tapis fait manette (46 px de course pour la vitesse maximale) ; à droite de
+    l'écran = à droite du tapis, vers le bas = vers soi. Au clavier : les flèches.
+  - **Touches** : une rangée de familles (Attaque, Défense, Contre, Feinte, et « Secours » pour le Second souffle, la Lutte
+    et la Fuite stratégique, visible seulement quand l'une d'elles est disponible) ; toucher une famille ouvre ses
+    actions au-dessus (nom, points, temps de recharge restant ; l'action spéciale a son étoile). Une famille sans action
+    prête est estompée ; pendant une fenêtre de réponse, les familles prêtes clignotent.
+  - **Fenêtre de réponse** : une jauge qui se vide (« Réponds ! ») ; au-dessus de l'adversaire, ce qu'on sait de sa
+    technique selon son niveau : son nom, sa famille, ou « ! ».
+  - **En haut** : noms, scores, périodes gagnées, chrono de 3 minutes, endurance des deux (verte, orange, rouge). Sous le
+    score, « Attaque ! Passivité dans N s » à 5 s de la pénalité. Les dernières lignes du combat passent au-dessus des touches.
+  - **Les poses**, par code en attendant les vraies scènes : la garde de lutte (une jambe devant, une derrière, les deux
+    fléchies), le balancement des jambes en déplacement, les bras tendus quand une technique part, la pose du Second
+    souffle, et pour l'action réussie un geste par famille pendant que l'autre bascule.
+  - **Prendre le dos** : le bouton s'affiche 1,5 s après une esquive aux jambes, comme en cartes.
+  - **La fin** : le résultat est rangé comme celui d'un combat de cartes ; l'arbitre puis l'écran de fin habituel
+    (pièces de Malik, retour au monde). La croix en haut à droite abandonne le combat (perdu, rien n'est compté).
+  - Essai automatique : `TAPIS=1 node outils/apercu-jeu/essai.mjs`.
+- Pas encore fait : le choix de la caméra dans un réglage, les vraies scènes d'action, les autres adversaires sur le tapis,
+  les salles en ligne à deux joueurs.
 
 ### Le lutteur dirigé par le jeu : le cerveau et les styles (monde ouvert, Corentin, 10/12/2026)
 

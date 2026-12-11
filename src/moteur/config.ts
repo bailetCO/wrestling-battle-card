@@ -2577,7 +2577,34 @@ export const REGLES = {
     reculParPoint: 0.4,
     // Second souffle sur le tapis (Corentin, 11/12/2026) : le lutteur reste `dureeS` secondes sans bouger ni répondre, puis
     // reçoit le gain du Second souffle (REGLES.souffle). Attaqué pendant ce temps : jugé comme en cartes (1 point de plus).
-    souffle: { dureeS: 2 }, // (0,25 → 0,4 : Corentin, 11/12/2026) mètres par point marqué : celui qui encaisse recule d'autant (il peut sortir du cercle)
+    souffle: { dureeS: 2 },
+    // L'écran du combat au chrono (Corentin, 11/12/2026) : qui se combat sur le tapis 3D, la caméra fixe, la manette, et les
+    // poses jouées par code (angles en radians, positif : vers l'avant ; noms des pièces : REGLES.monde.action.pieces).
+    ecran: {
+      adversaires: ['malik'] as readonly string[], // les combats du monde qui se jouent sur le tapis (les autres : en cartes)
+      camera: { champ: 38, plongee: 0.62, marge: 1.04, viseY: 0.7, decalage: 0.07, tour: 0.7 }, // `tour` : largeur du tour bleu, en mètres ; // `decalage` : part de la hauteur de l'écran dont l'image remonte // degrés ; radians au-dessus de l'horizontale ; marge autour du cercle
+      manette: { rayonPx: 46, mortPx: 6 }, // course du doigt pour la vitesse maximale ; en dessous de `mortPx`, on ne bouge pas
+      marche: { cadence: 9, jambes: 0.22 }, // balancement des jambes autour de la garde, en déplacement
+      dosMs: 1500, // durée d'affichage du bouton « Prendre le dos »
+      finMs: 1800, // attente avant l'écran de fin
+      departMs: 1200, // « Prêts ? » : attente après le chargement, avant que le chrono parte
+      attenteModelesMs: 6000, // au plus, pour les modèles 3D ; ensuite le combat part avec les silhouettes
+      alertePassiviteS: 5, // l'avertissement de passivité s'affiche à ce nombre de secondes de la pénalité
+      // La garde de lutte (Corentin, 10/12/2026) : une jambe devant, une derrière, les deux légèrement fléchies.
+      garde: { haut: -0.07, penche: 0.12, pieces: { jambeGauche: 0.5, tibiaGauche: 0.55, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.32, tete: -0.25, brasGauche: 0.85, avantBrasGauche: 0.75, brasDroit: 0.65, avantBrasDroit: 0.95 } },
+      // Il reprend son souffle : mains sur les cuisses, penché.
+      souffle: { haut: -0.04, penche: 0.1, pieces: { buste: 0.7, tete: 0.2, brasGauche: 0.75, brasDroit: 0.75, jambeGauche: 0.15, jambeDroite: 0.15, tibiaGauche: 0.25, tibiaDroit: 0.25 } },
+      // Sa technique est partie (fenêtre de réponse) : le début du geste, bras tendus vers l'adversaire.
+      depart: { haut: -0.12, penche: 0.28, pieces: { jambeGauche: 0.75, tibiaGauche: 0.7, jambeDroite: -0.45, tibiaDroit: 0.4, buste: 0.45, tete: -0.3, brasGauche: 1.35, avantBrasGauche: 0.3, brasDroit: 1.25, avantBrasDroit: 0.4 } },
+      // L'action réussie, en attendant les vraies scènes : un geste par famille pour celui qui réussit, au plus fort du geste
+      // (`sommet` : part de la durée), et ce que subit l'autre (`chute` : il bascule en arrière, radians).
+      gestes: {
+        attaque: { sommet: 0.45, avance: 0.5, haut: -0.3, penche: 0.75, chute: 1.35, pieces: { jambeGauche: 1.0, tibiaGauche: 1.1, jambeDroite: -0.5, tibiaDroit: 0.9, buste: 0.5, brasGauche: 1.5, avantBrasGauche: 0.9, brasDroit: 1.5, avantBrasDroit: 0.9 } },
+        defense: { sommet: 0.4, avance: -0.25, haut: -0.35, penche: 0.6, chute: -0.5, pieces: { jambeGauche: -0.5, jambeDroite: -0.6, tibiaGauche: 0.2, tibiaDroit: 0.2, buste: 0.6, brasGauche: 1.2, brasDroit: 1.2, avantBrasGauche: 0.4, avantBrasDroit: 0.4 } },
+        contre: { sommet: 0.4, avance: 0.2, haut: -0.2, penche: 0.35, chute: 1.2, pieces: { jambeGauche: 0.6, tibiaGauche: 0.6, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.3, brasGauche: 1.1, avantBrasGauche: 1.3, brasDroit: 0.4, avantBrasDroit: 1.4 } },
+        feinte: { sommet: 0.35, avance: 0.3, haut: -0.25, penche: 0.45, chute: 0.45, pieces: { jambeGauche: 0.8, tibiaGauche: 0.9, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.4, brasGauche: 0.6, avantBrasGauche: 1.2, brasDroit: 1.3, avantBrasDroit: 0.3 } },
+      } as Record<string, { sommet: number; avance: number; haut: number; penche: number; chute: number; pieces: Record<string, number> }>,
+    }, // (0,25 → 0,4 : Corentin, 11/12/2026) mètres par point marqué : celui qui encaisse recule d'autant (il peut sortir du cercle)
     // Passivité au temps (en plus de celle des cartes, 3 échanges sans attaquer) : tant de secondes sans jouer
     // d'attaque donnent des points à l'autre.
     passivite: { secondes: 15, points: 1 },

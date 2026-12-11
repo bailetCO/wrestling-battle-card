@@ -79,6 +79,9 @@ await ctx.route('**/*', (r) => {
 // CAMERA=1 : le robot essaie la caméra de suivi et le monde en boule (sinon vue de haut, monde plat : le plus rapide).
 if (process.env.CAMERA) await ctx.addInitScript(() => { window.__robotCamera = true; });
 await ctx.addInitScript(() => { window.__robot = true; });
+// Le combat de Malik se joue sur le tapis 3D (combat au chrono). Les anciens contrôles gardent le combat de cartes ;
+// TAPIS=1 essaie le tapis.
+if (!process.env.TAPIS) await ctx.addInitScript(() => { window.__cartes = true; });
 // La montre connectée (Corentin, 10/12/2026) : à la première entrée dans le monde, Darius et Cocoach jouent la scène
 // d'arrivée. Le robot la passe (« Passer ») dès qu'elle s'affiche, comme un joueur pressé ; MONTRE=1 la lit en entier.
 if (!process.env.MONTRE) await ctx.addInitScript(() => { setInterval(() => document.querySelector('body > .scene-montre [data-passer]:not([hidden])')?.click(), 250); }); // l'aperçu ne réécrit pas la sauvegarde quand le robot recharge la page
@@ -2843,6 +2846,79 @@ if (process.env.AVIS) {
   // Les pièces : 60 pour une victoire ; d'autres pièces peuvent s'ajouter (médailles, quêtes), jamais les 60 après une défaite.
   verifier(apres.avis?.joue && (gagne ? apres.dollars >= avant.dollars + 60 : apres.dollars < avant.dollars + 60), `Avis : le combat du jour ou ses pièces ne sont pas notés (${JSON.stringify(apres.avis)}, pièces ${avant.dollars} → ${apres.dollars})`);
   console.log(`Avis : combat ${gagne ? 'gagné' : 'perdu'} ; Mon lutteur +${gainLutteur} ; équipe du monde ${gains.map((g) => `+${g}`).join(' ')} ; pièces ${avant.dollars} → ${apres.dollars} ; galon : ${galon}`);
+  await bilan();
+}
+// TAPIS=1 : le combat au chrono contre Malik, sur le tapis 3D (Corentin, 11/12/2026). L'écran s'ouvre, les deux modèles
+// se chargent, la manette déplace le joueur, les touches par famille lancent et répondent, le combat va au bout et
+// l'écran de fin habituel s'ouvre. Photos : tapis-*.
+if (process.env.TAPIS) {
+  const salle = lieux.find((l) => l.id === 'club');
+  const malik = salle.objets.find((x) => x.id === 'club-malik');
+  if ((await etat()).lieu !== 'club') await allerScene('club');
+  await va({ x: 0, z: 3 }); await va(malik.porte); await pause(500);
+  const bouton = await p.$('.monde-carte .mc-choix button[data-action="malik"]');
+  verifier(bouton, 'Tapis : Malik ne propose pas de l\'affronter');
+  if (bouton) await bouton.tap();
+  await p.waitForSelector('main.combat-tapis', { timeout: 60000 }).catch(() => note('Tapis : l\'écran du combat au chrono ne s\'ouvre pas'));
+  await p.waitForFunction(() => window.__tapis?.()?.pret(), null, { timeout: 60000 }).catch(() => note('Tapis : le combat ne démarre pas (modèles 3D ou écran de chargement)'));
+  await pause(600); await cliche('tapis-1-depart');
+  const lire = () => p.evaluate(() => { const t = window.__tapis?.(); if (!t) return null; const e = t.etat(); return { pos: e.pos, reste: e.reste, termine: e.combat.termine, scores: e.combat.joueurs.map((j) => j.score), periode: e.combat.periode, tour: e.combat.tourGlobal, echange: e.echange ? e.echange.attaquant : null, cine: e.cinematique }; });
+  const d0 = await lire();
+  verifier(d0 && Math.abs(d0.pos[0].x + 1) < 0.2 && Math.abs(d0.pos[1].x - 1) < 0.6, 'Tapis : les lutteurs ne partent pas face à face au centre');
+  verifier(await p.$$eval('.tapis-familles .t-famille', (b) => b.length) >= 4, 'Tapis : il manque des familles d\'actions');
+  // La manette : un doigt qui glisse vers la gauche éloigne le joueur.
+  await p.mouse.move(195, 420); await p.mouse.down(); await p.mouse.move(120, 420, { steps: 4 }); await pause(700);
+  await cliche('tapis-2-manette'); await p.mouse.up();
+  const d1 = await lire();
+  verifier(d1 && d1.pos[0].x < d0.pos[0].x - 0.3, `Tapis : la manette ne déplace pas le joueur (${d0?.pos[0].x.toFixed(2)} → ${d1?.pos[0].x.toFixed(2)})`);
+  // Une famille s'ouvre sur ses actions.
+  await p.tap('.tapis-familles [data-famille="attaque"]'); await pause(250);
+  verifier(await p.$$eval('.tapis-actions .t-action', (b) => b.length) >= 1, 'Tapis : toucher une famille n\'ouvre pas ses actions');
+  await cliche('tapis-3-famille');
+  // Le combat joué : le robot va au contact, lance une attaque prête, répond dès qu'une technique arrive.
+  let photos = { fenetre: false, action: false }, fin = null;
+  for (let i = 0; i < 1200 && !fin; i++) {
+    // Il laisse d'abord Malik lancer (il doit voir une fenêtre de réponse), puis attaque lui aussi.
+    const s = await p.evaluate((attaque) => {
+      const t = window.__tapis?.();
+      if (!t) return { parti: true };
+      const e = t.etat();
+      if (e.combat.termine) return { termine: true };
+      const dx = e.pos[1].x - e.pos[0].x, dz = e.pos[1].z - e.pos[0].z, d = Math.hypot(dx, dz);
+      t.aller(d > 1.2 ? { x: (dx / d) * 2, z: (dz / d) * 2 } : { x: 0, z: 0 });
+      const prets = t.choix().filter((c) => !c.refus && c.cle !== 'souffle');
+      const reponse = e.echange && e.echange.attaquant === 1;
+      let joue = null;
+      if (reponse && prets.length) joue = (prets.find((c) => c.groupe === 'defense') ?? prets[0]).cle;
+      else if (attaque && !e.echange && prets.length) joue = (prets.find((c) => c.groupe === 'attaque') ?? prets[0]).cle;
+      const avantJeu = { reponse, cine: e.cinematique > 0.3 };
+      if (joue) t.jouer(joue);
+      return avantJeu;
+    }, photos.fenetre || i > 100);
+    if (s.parti || s.termine) { fin = s.termine ? 'termine' : 'parti'; break; }
+    if (s.reponse && !photos.fenetre) { photos.fenetre = true; await cliche('tapis-4-reponse'); }
+    if (s.cine && !photos.action) { photos.action = true; await cliche('tapis-5-action'); }
+    await p.waitForTimeout(150);
+  }
+  verifier(fin, 'Tapis : le combat ne se termine pas');
+  verifier(photos.fenetre, 'Tapis : aucune fenêtre de réponse vue');
+  verifier(photos.action, 'Tapis : aucune action réussie vue à l\'écran');
+  await cliche('tapis-6-fin-tapis');
+  await p.waitForFunction(() => !document.querySelector('main.combat-tapis'), null, { timeout: 20000 }).catch(() => note('Tapis : l\'écran de fin ne remplace pas le tapis'));
+  for (let i = 0; i < 40; i++) {
+    const texte = await p.evaluate(() => {
+      const t = document.querySelector('#app')?.textContent ?? '';
+      if (/Victoire contre Malik|Malik a gagné cette fois/.test(t)) return t.includes('Victoire contre Malik') ? 'gagne' : 'perdu';
+      const b = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled).find((x) => /continuer|suite|passer|ok|fermer/i.test(x.textContent));
+      if (b) b.click();
+      return null;
+    });
+    if (texte) { fin = texte; break; }
+    await pause(400);
+  }
+  await pause(800); await cliche('tapis-7-fin');
+  console.log('Tapis, fin du combat :', fin, JSON.stringify((await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')))).malik ?? null));
+  verifier(fin === 'gagne' || fin === 'perdu', 'Tapis : l\'écran de fin de Malik (victoire ou défaite) ne s\'affiche pas');
   await bilan();
 }
 if (process.env.MALIK) {
