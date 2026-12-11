@@ -310,3 +310,20 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   attaquer : 1 point pour l'autre.
 - Confirmés sans changement (aucune remarque de Corentin) : une technique partie avant la fin du temps va au bout ; tapis de
   9 m, départ à 2 m, déplacement à 2,5 m/s. À lui redemander s'il veut y revenir.
+
+## Combat 3D, étape 2 : codée, sans affichage (11/12/2026)
+- Les quatre corrections (durées en proportion, toutes les actions se lancent, recul de 0,25 m par point, passivité au
+  temps) sont dans `src/moteur/combat-chrono.ts` ; l'ordinateur sur le tapis dans `src/moteur/cerveau-tapis.ts`, chiffres
+  dans `REGLES.combatChrono.ordi`. 60 tests pour le chrono et l'ordinateur ; 1 921 tests verts ; cahier des charges à jour.
+- **Défaut trouvé en mesurant, corrigé** : deux lutteurs qui visaient chacun leur distance se dépassaient et repartaient sans
+  fin ; aucun échange, seulement des passivités (2 affiches sur 3). Réparé (arrêt en place, ralentissement à l'arrivée) et
+  couvert par un test sur les 49 paires de styles.
+- **Première mesure, 60 combats ordinateur contre ordinateur par affiche, lutteurs identiques** (à reprendre à l'étape 3) :
+  normal Attaquant contre fort Contreur : 17 % de victoires, 54 s, 21 échanges ; facile contre fort (Équilibrés) : 2 %, 41 s,
+  17 échanges ; normal Rusé contre normal Endurant : 48 %, 82 s, 19 échanges, 5,6 passivités par combat.
+  **À régler** : (1) les périodes finissent le plus souvent par 10 points d'écart en 20 à 25 s, un combat dure 40 à 80 s au
+  lieu de 135 ; (2) aucune sortie de zone à pied entre ordinateurs ; (3) les styles qui attendent ou ressortent prennent
+  beaucoup de passivités ; (4) un échange toutes les 2,5 s environ, car l'ordinateur répond tout de suite.
+- **Choix pris par Claude, à confirmer** : la durée d'une action vient de la famille de l'action qui réussit (en attendant le
+  tableau scène par scène) ; l'ordinateur répond sans délai ; le Second souffle et la Lutte ne se jouent pas sur le tapis ;
+  le style « attend » patiente 5 s ; souffler dure 3 s.

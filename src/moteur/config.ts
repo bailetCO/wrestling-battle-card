@@ -2466,6 +2466,26 @@ export const REGLES = {
     recuperation: { parSeconde: 0.011, aPortee: 0.75, loin: 1.5 },
     // Ce que voit celui qui doit répondre, selon le niveau de l'adversaire qui attaque.
     vue: { facile: 'nom', normal: 'geste', fort: 'signal', expert: 'signal' } as const,
+    // L'ordinateur sur le tapis (Corentin, 11/12/2026 ; règles : src/moteur/cerveau-tapis.ts). Le choix de l'action
+    // reste celui du cerveau (cerveau.ts) ; ici : où il va et quand il lance.
+    ordi: {
+      // Une fois à portée, il attend entre `min` et `max` secondes avant de lancer, selon son niveau.
+      attente: { facile: [2, 3], normal: [1, 2], fort: [0.5, 1], expert: [0, 0.2] } as Record<string, readonly [number, number]>,
+      vitesse: { facile: 0.6, normal: 0.8, fort: 1, expert: 1 } as Record<string, number>, // part de la vitesse maximale
+      // Sa façon de bouger, selon son style de lutte. `presse` : il vient au contact et y reste ; `approche` : il se
+      // place juste à portée ; `attend` : il tient le centre et laisse venir (il finit par y aller) ; `entreSort` : il
+      // entre, puis ressort hors de portée après chaque échange.
+      styles: { equilibre: 'approche', attaquant: 'presse', finisseur: 'presse', contreur: 'attend', endurant: 'attend', ruse: 'entreSort', technicien: 'entreSort' } as Record<string, 'presse' | 'approche' | 'attend' | 'entreSort'>,
+      distance: { presse: 0.9, approche: 1.3, attend: 1.3, entreSort: 1.3 }, // mètres de l'adversaire où il veut se tenir
+      tolerance: 0.15, // mètres : à cette distance de la place qu'il vise, il ne bouge plus
+      patience: 5, // `attend` : secondes sans échange avant d'aller lui-même au contact
+      ressort: 1.2, // `entreSort` : secondes passées hors de portée après un échange
+      // Souffler : en zone rouge, ces niveaux reculent hors de portée `duree` secondes, puis pas avant `repos` secondes.
+      souffle: { niveaux: ['normal', 'fort', 'expert'] as readonly string[], duree: 3, repos: 6, distance: 2.5 },
+      // Le bord : à moins de `marge` mètres du bord, ces niveaux reviennent vers le centre ; `pousse` : ces niveaux se
+      // placent entre le centre et l'adversaire, pour le faire reculer vers le bord.
+      bord: { marge: 1, evite: ['normal', 'fort', 'expert'] as readonly string[], pousse: ['fort', 'expert'] as readonly string[] },
+    },
   },
 
   cerveau: {

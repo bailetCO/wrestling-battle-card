@@ -1,0 +1,258 @@
+// L'ordinateur sur le tapis du combat au chrono (Corentin, 11/12/2026, QCM). Un test par comportement ; aucun affichage.
+// Décisions : docs/monde-ouvert/decisions-suite.md, « Combat 3D, étape 2 ».
+
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { REGLES } from '../src/moteur/config';
+import { creerCombatChrono, distanceLutteurs, lancer, refusLancer, refusRepondre, type EtatChrono, type Point } from '../src/moteur/combat-chrono';
+import { deciderTapis, memoireTapis, pasOrdiContreOrdi, type CoteTapis, type MemoireTapis } from '../src/moteur/cerveau-tapis';
+import type { NiveauCerveau } from '../src/moteur/cerveau';
+import type { StyleLutte } from '../src/moteur/styles';
+import { creerHasard } from '../src/moteur/hasard';
+import { c, testeur } from './outils';
+
+const C = REGLES.combatChrono, O = C.ordi;
+const DT = 0.1;
+const neuf = (): EtatChrono => creerCombatChrono(testeur({ nom: 'A' }), testeur({ nom: 'B' }));
+const en = (a: Point, b: Point): EtatChrono => ({ ...neuf(), pos: [a, b] });
+const P = (x: number, z = 0): Point => ({ x, z });
+const norme = (p: Point) => Math.hypot(p.x, p.z);
+// L'ordinateur est le joueur 1 ; le joueur 0 ne bouge pas.
+const decide = (e: EtatChrono, niveau: NiveauCerveau, style: StyleLutte | null = null, m: MemoireTapis = memoireTapis(), graine = 1) =>
+  deciderTapis(e, 1, niveau, style, m, DT, creerHasard(graine));
+// Secondes avant que l'ordinateur lance, le joueur restant immobile à portée.
+function delaiAvantDeLancer(niveau: NiveauCerveau, graine: number): number {
+  const e = en(P(-0.6), P(0.6));
+  let m = memoireTapis();
+  const h = creerHasard(graine);
+  for (let t = 0; t < 10; t += DT) {
+    const d = deciderTapis(e, 1, niveau, 'attaquant', m, DT, h);
+    if (d.lancer) return t;
+    m = d.memoire;
+  }
+  return Infinity;
+}
+
+describe('Ordinateur sur le tapis : se déplacer', () => {
+  it('hors de portée, il vient vers le joueur', () => {
+    const d = decide(en(P(-1.5), P(2)), 'normal', 'attaquant');
+    assert.ok(d.vitesse.x < 0, 'il avance vers le joueur');
+    assert.equal(d.lancer, null);
+  });
+
+  it('sa vitesse dépend de son niveau : le facile est plus lent que le fort', () => {
+    const e = en(P(-1.5), P(2));
+    const facile = norme(decide(e, 'facile', 'attaquant').vitesse), fort = norme(decide(e, 'fort', 'attaquant').vitesse);
+    assert.ok(Math.abs(facile - C.vitesse * O.vitesse.facile) < 1e-9);
+    assert.ok(Math.abs(fort - C.vitesse * O.vitesse.fort) < 1e-9);
+    assert.ok(facile < fort);
+  });
+
+  it('selon son style : l\'attaquant vient plus près que l\'équilibré', () => {
+    const fin = (style: StyleLutte): number => {
+      let e = en(P(-1), P(2.5)), m = memoireTapis();
+      for (let i = 0; i < 40; i++) {
+        const d = deciderTapis(e, 1, 'normal', style, m, DT, creerHasard(3));
+        m = d.memoire;
+        e = { ...e, pos: [e.pos[0], P(e.pos[1].x + d.vitesse.x * DT, e.pos[1].z + d.vitesse.z * DT)] };
+      }
+      return distanceLutteurs(e);
+    };
+    assert.ok(Math.abs(fin('attaquant') - O.distance.presse) < 0.1);
+    assert.ok(Math.abs(fin('equilibre') - O.distance.approche) < 0.1);
+  });
+
+  it('le contreur tient le centre et laisse venir… puis finit par y aller', () => {
+    const e = en(P(-3), P(0.5));
+    const d = decide(e, 'normal', 'contreur');
+    assert.ok(d.vitesse.x < 0 && Math.abs(norme(P(0.5 + d.vitesse.x * DT))) < 0.5, 'il revient au centre');
+    const impatient = decide(e, 'normal', 'contreur', { ...memoireTapis(), sansEchange: O.patience + 1 });
+    assert.ok(impatient.vitesse.x < 0);
+    assert.ok(norme(impatient.vitesse) > 0);
+    const auCentre = decide(en(P(-3), P(0)), 'normal', 'contreur');
+    assert.equal(norme(auCentre.vitesse), 0, 'au centre, il attend');
+  });
+
+  it('le rusé ressort hors de portée après un échange', () => {
+    const e = en(P(-0.6), P(0.6));
+    const d = decide(e, 'normal', 'ruse', { ...memoireTapis(), ressort: O.ressort });
+    assert.ok(d.vitesse.x > 0, 'il s\'écarte');
+    assert.equal(d.lancer, null);
+  });
+});
+
+describe('Ordinateur sur le tapis : lancer', () => {
+  it('il ne lance jamais hors de portée', () => {
+    let m = memoireTapis();
+    const e = en(P(-2), P(2));
+    for (let i = 0; i < 50; i++) {
+      const d = deciderTapis(e, 1, 'expert', 'attaquant', m, DT, creerHasard(i));
+      assert.equal(d.lancer, null);
+      m = d.memoire;
+    }
+  });
+
+  it('il hésite selon son niveau : facile 2 à 3 s, normal 1 à 2 s, fort 0,5 à 1 s, expert presque tout de suite', () => {
+    for (const niveau of ['facile', 'normal', 'fort', 'expert'] as const) {
+      const [min, max] = O.attente[niveau];
+      for (let g = 1; g <= 8; g++) {
+        const t = delaiAvantDeLancer(niveau, g);
+        assert.ok(t >= min - DT - 1e-9 && t <= max + DT + 1e-9, `${niveau} : ${t.toFixed(1)} s`);
+      }
+    }
+  });
+
+  it('ce qu\'il lance est une action permise par les règles, jamais la Fuite', () => {
+    const e = en(P(-0.6), P(0.6));
+    for (let g = 1; g <= 20; g++) {
+      const d = deciderTapis(e, 1, 'fort', null, { ...memoireTapis(), attente: 0 }, DT, creerHasard(g));
+      assert.ok(d.lancer, 'il lance');
+      assert.equal(refusLancer(e, 1, d.lancer!), null);
+      assert.notEqual(d.lancer!.action, 'fuite');
+    }
+  });
+
+  it('il ne lance pas une touche qui recharge : il en prend une autre', () => {
+    const e = en(P(-0.6), P(0.6));
+    const d0 = deciderTapis(e, 1, 'expert', 'attaquant', { ...memoireTapis(), attente: 0 }, DT, creerHasard(5));
+    const bloque: EtatChrono = { ...e, recharges: [{}, { [d0.lancer!.action + (d0.lancer!.speciale ? '*' : '')]: 3 }] };
+    const d1 = deciderTapis(bloque, 1, 'expert', 'attaquant', { ...memoireTapis(), attente: 0 }, DT, creerHasard(5));
+    assert.ok(d1.lancer);
+    assert.notDeepEqual(d1.lancer, d0.lancer);
+    assert.equal(refusLancer(bloque, 1, d1.lancer!), null);
+  });
+});
+
+describe('Ordinateur sur le tapis : répondre', () => {
+  it('quand une technique arrive, il répond tout de suite par une action permise', () => {
+    const e = lancer(en(P(-0.6), P(0.6)), 0, c('attaque_base'));
+    for (const niveau of ['facile', 'normal', 'fort', 'expert'] as const) {
+      const d = decide(e, niveau);
+      assert.ok(d.repondre, niveau);
+      assert.equal(refusRepondre(e, 1, d.repondre!), null);
+      assert.equal(d.lancer, null);
+    }
+  });
+
+  it('celui qui a lancé ne se répond pas à lui-même', () => {
+    const e = lancer(en(P(-0.6), P(0.6)), 1, c('attaque_base'));
+    assert.equal(decide(e, 'fort').repondre, null);
+  });
+});
+
+describe('Ordinateur sur le tapis : souffler', () => {
+  const rouge = (): EtatChrono => {
+    const e = en(P(-0.6), P(0.6));
+    e.combat.joueurs[1].endurance = 20;
+    return e;
+  };
+  it('dans le rouge, normal, fort et expert reculent hors de portée sans lancer', () => {
+    for (const niveau of ['normal', 'fort', 'expert'] as const) {
+      const d = decide(rouge(), niveau, 'attaquant', { ...memoireTapis(), attente: 0 });
+      assert.ok(d.vitesse.x > 0, `${niveau} recule`);
+      assert.equal(d.lancer, null);
+      assert.ok(d.memoire.souffle > 0);
+    }
+  });
+
+  it('le facile ne recule jamais pour souffler', () => {
+    const d = decide(rouge(), 'facile', 'attaquant', { ...memoireTapis(), attente: 0 });
+    assert.equal(d.memoire.souffle, 0);
+    assert.ok(d.lancer, 'il continue d\'attaquer');
+  });
+
+  it('il ne souffle que quelques secondes, puis revient, et pas deux fois de suite', () => {
+    let m = memoireTapis();
+    const e = rouge();
+    let recule = 0;
+    for (let t = 0; t < O.souffle.duree + 2; t += DT) {
+      const d = deciderTapis(e, 1, 'normal', 'attaquant', m, DT, creerHasard(2));
+      if (d.memoire.souffle > 0) recule += DT;
+      m = d.memoire;
+    }
+    assert.ok(Math.abs(recule - O.souffle.duree) <= 2 * DT);
+    assert.ok(m.repos > 0, 'il doit attendre avant de souffler de nouveau');
+  });
+
+  it('hors du rouge, personne ne souffle', () => {
+    assert.equal(decide(en(P(-0.6), P(0.6)), 'fort').memoire.souffle, 0);
+  });
+});
+
+describe('Ordinateur sur le tapis : le bord', () => {
+  // L'ordinateur est près du bord, le joueur le presse depuis le centre ; il est dans le rouge : il veut reculer.
+  const accule = (): EtatChrono => {
+    const e = en(P(C.tapis.rayon - 1.6), P(C.tapis.rayon - 0.4));
+    e.combat.joueurs[1].endurance = 20;
+    return e;
+  };
+  const sort = (niveau: NiveauCerveau): boolean => {
+    let e = accule(), m = memoireTapis();
+    for (let i = 0; i < 30; i++) {
+      const d = deciderTapis(e, 1, niveau, 'attaquant', m, DT, creerHasard(4));
+      m = d.memoire;
+      e = { ...e, pos: [e.pos[0], P(e.pos[1].x + d.vitesse.x * DT, e.pos[1].z + d.vitesse.z * DT)] };
+      if (norme(e.pos[1]) > C.tapis.rayon) return true;
+    }
+    return false;
+  };
+  it('normal, fort et expert ne sortent pas tout seuls en reculant', () => {
+    for (const niveau of ['normal', 'fort', 'expert'] as const) assert.equal(sort(niveau), false, niveau);
+  });
+
+  it('le facile ne fait pas attention au bord : rien ne le retient', () => {
+    const e = en(P(C.tapis.rayon - 2.5), P(C.tapis.rayon - 0.05));
+    const d = decide(e, 'facile', 'equilibre', memoireTapis());
+    const prudent = decide(e, 'normal', 'equilibre', memoireTapis());
+    assert.ok(O.bord.evite.includes('normal') && !O.bord.evite.includes('facile'));
+    assert.ok(norme(P(e.pos[1].x + d.vitesse.x, 0)) <= norme(e.pos[1]), 'ici il revient vers le joueur, donc vers le centre');
+    assert.ok(prudent.vitesse.x <= 0);
+  });
+
+  it('fort et expert se placent entre le centre et le joueur, pour le pousser vers le bord ; le normal non', () => {
+    const e = en(P(2, 0), P(2, 2.5)); // le joueur est à droite du centre, l'ordinateur sur son côté
+    const fort = decide(e, 'fort', 'attaquant'), normal = decide(e, 'normal', 'attaquant');
+    assert.ok(fort.vitesse.x < -0.1, 'le fort va se mettre côté centre');
+    assert.ok(Math.abs(normal.vitesse.x) < 1e-6, 'le normal vient tout droit');
+  });
+});
+
+describe('Ordinateur sur le tapis : un combat entier', () => {
+  const jouer = (graine: number, cotes: [CoteTapis, CoteTapis]) => {
+    const h = creerHasard(graine);
+    let etat = neuf(), memoires: [MemoireTapis, MemoireTapis] = [memoireTapis(), memoireTapis()];
+    let t = 0, echanges = 0, avant = etat.combat.tourGlobal;
+    while (!etat.combat.termine && t < 600) {
+      ({ etat, memoires } = pasOrdiContreOrdi(etat, cotes, memoires, DT, h));
+      if (etat.combat.tourGlobal !== avant) { echanges++; avant = etat.combat.tourGlobal; }
+      t += DT;
+    }
+    return { etat, t, echanges };
+  };
+  const COTES: [CoteTapis, CoteTapis] = [{ niveau: 'normal', style: 'attaquant' }, { niveau: 'fort', style: 'contreur' }];
+
+  it('deux ordinateurs vont au bout : un vainqueur, en 3 périodes au plus (135 s)', () => {
+    for (let g = 1; g <= 5; g++) {
+      const { etat, t, echanges } = jouer(g, COTES);
+      assert.equal(etat.combat.termine, true, `graine ${g}`);
+      assert.ok(etat.combat.vainqueur !== null);
+      assert.ok(t <= 3 * C.periodeS + 1, `durée ${t.toFixed(0)} s`);
+      assert.ok(echanges >= 4, `${echanges} échanges`);
+    }
+  });
+
+  it('aucune affiche ne se bloque : tous les styles, deux à deux, échangent au moins 4 fois (défaut vu le 11/12 : deux lutteurs qui se cherchent sans fin)', () => {
+    const styles = Object.keys(O.styles) as StyleLutte[];
+    for (const a of styles) for (const b of styles) {
+      const { etat, echanges } = jouer(11, [{ niveau: 'facile', style: a }, { niveau: 'fort', style: b }]);
+      assert.equal(etat.combat.termine, true, `${a} / ${b}`);
+      assert.ok(echanges >= 4, `${a} / ${b} : ${echanges} échanges`);
+    }
+  });
+
+  it('le même combat se rejoue à l\'identique avec la même graine', () => {
+    const a = jouer(7, COTES), b = jouer(7, COTES);
+    assert.deepEqual(a.etat, b.etat);
+    assert.equal(a.t, b.t);
+  });
+});

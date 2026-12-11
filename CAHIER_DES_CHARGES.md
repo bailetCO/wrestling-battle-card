@@ -2431,7 +2431,7 @@ faits. Le combat de cartes ne change pas.
 - **Victoire** : comme en cartes. 2 périodes gagnées sur 3 ; 10 points d'écart arrêtent la période ; à égalité au
   temps écoulé, le départage des cartes.
 - **Lancer** : les lutteurs se déplacent sur un tapis rond (9 m, à confirmer). On lance une technique seulement à
-  portée (1,5 m). On lance une attaque ou une feinte ; défenses et contres servent à répondre (à confirmer).
+  portée (1,5 m). **Toutes les actions peuvent être lancées**, défenses et contres compris (Corentin, 11/12/2026).
 - **Répondre** : l'autre a 1,5 s (1 s si la technique part de moins de 1 m). L'échange est alors jugé comme un tour de
   cartes. Sans réponse à temps : l'attaque passe comme contre une action ratée, sans coût d'endurance pour lui.
 - **Ce que voit celui qui répond** : contre un adversaire facile, le nom de la technique ; normal, le début du geste ;
@@ -2439,11 +2439,28 @@ faits. Le combat de cartes ne change pas.
 - **Recharge d'une touche** : son coût × 0,5 s en zone verte, 0,75 s en orange, 1 s en rouge (zone du lutteur au
   moment où il joue). Les autres touches restent prêtes.
 - **Endurance** : elle revient en continu, plus vite hors de portée de l'adversaire (chiffres à régler par simulation).
-- **Sortie de zone** : un pied hors du cercle, en marchant ou poussé (une attaque qui marque fait reculer l'adversaire
-  de 0,5 m) : 1 point pour l'autre, retour des deux au centre. L'action « Sortie de zone » reste (son point, puis
+- **Sortie de zone** : un pied hors du cercle, en marchant ou poussé (celui qui encaisse recule de 0,25 m par point
+  marqué, Corentin, 11/12/2026) : 1 point pour l'autre, retour des deux au centre. L'action « Sortie de zone » reste (son point, puis
   retour au centre).
-- **Durée d'une action à l'écran** : 1,8 s pour toutes (Corentin, 11/12/2026 ; 2,5 s avant). Personne n'agit pendant ce temps.
-- Pas encore fait : l'ordinateur sur le tapis, la simulation (l'équilibrage des cartes ne vaut pas ici), l'affichage.
+- **L'action à l'écran** (Corentin, 11/12/2026) : seule l'action qui réussit se joue ; si aucune ne réussit, rien ne se
+  joue. Les durées des scènes validées sont toutes raccourcies dans la même proportion (2,5 s → 1,8 s) : 1,44 s pour une
+  défense ou une feinte, 1,8 s pour une attaque ou un contre, 2,16 s pour une grosse attaque (4 points et plus). Le
+  tableau scène par scène viendra avec l'affichage. Personne n'agit pendant ce temps ; le chrono tourne.
+- **Passivité** (Corentin, 11/12/2026) : 15 secondes sans jouer d'attaque (1 minute au chrono affiché) donnent 1 point
+  à l'autre ; celle des cartes reste aussi (3 échanges de suite sans attaquer).
+- **L'ordinateur sur le tapis** (Corentin, 11/12/2026 ; `src/moteur/cerveau-tapis.ts`, `REGLES.combatChrono.ordi`,
+  `tests/cerveau-tapis.test.ts`). Le choix de l'action reste celui du cerveau des combats du monde.
+  - Il se déplace selon son style et son niveau : l'Attaquant et le Finisseur viennent au contact ; l'Équilibré se place
+    juste à portée ; le Contreur et l'Endurant tiennent le centre et laissent venir (5 s, puis ils y vont) ; le Rusé et le
+    Technicien entrent puis ressortent après chaque échange. Le facile va à 60 % de la vitesse, le normal à 80 %.
+  - À portée, il hésite avant de lancer : facile 2 à 3 s, normal 1 à 2 s, fort 0,5 à 1 s, expert presque tout de suite.
+    Il répond tout de suite à une technique qui arrive.
+  - En zone rouge, normal, fort et expert reculent 3 s hors de portée pour souffler (pas plus d'une fois toutes les
+    9 s) ; le facile jamais. Il ne joue jamais la Fuite stratégique.
+  - Le bord : le facile n'y fait pas attention ; le normal évite de sortir ; le fort et l'expert évitent le bord et se
+    placent entre le centre et le joueur pour le pousser dehors.
+- Pas encore fait : la simulation (l'équilibrage des cartes ne vaut pas ici), l'affichage, le Second souffle et la Lutte
+  sur le tapis.
 
 ### Le lutteur dirigé par le jeu : le cerveau et les styles (monde ouvert, Corentin, 10/12/2026)
 

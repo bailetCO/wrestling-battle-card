@@ -1,0 +1,153 @@
+// L'ordinateur sur le tapis du combat au chrono (Corentin, 11/12/2026). Règles seulement : aucun affichage.
+//
+// QUELLE action jouer : c'est toujours le cerveau des combats du monde (cerveau.ts, niveaux et styles). Ici, on décide
+// seulement OÙ il va (selon son style et son niveau), QUAND il lance (il hésite plus ou moins selon son niveau), quand
+// il recule pour souffler (zone rouge, pas le niveau facile) et ce qu'il fait du bord du cercle (selon son niveau).
+// Tous les chiffres : REGLES.combatChrono.ordi.
+
+import { REGLES } from './config';
+import { choixCerveau, choixPossibles, type NiveauCerveau } from './cerveau';
+import { zoneEndurance } from './combat';
+import {
+  avancer, distanceLutteurs, lancer, phaseChrono, refusLancer, refusRepondre, repondre,
+  type EtatChrono, type OptionsChrono, type Point,
+} from './combat-chrono';
+import type { Hasard } from './hasard';
+import type { StyleLutte } from './styles';
+import type { Choix, Joueur } from './types';
+
+const C = REGLES.combatChrono;
+const O = C.ordi;
+const autre = (j: Joueur): Joueur => (j === 0 ? 1 : 0);
+
+// Ce dont il se souvient d'une image à la suivante.
+export interface MemoireTapis {
+  attente: number | null; // secondes d'hésitation qui restent avant de lancer (null : pas encore à portée)
+  souffle: number; // secondes de recul qui restent (il souffle)
+  repos: number; // secondes avant de pouvoir souffler de nouveau
+  sansEchange: number; // secondes depuis le dernier échange (patience du style « attend »)
+  ressort: number; // secondes hors de portée qui restent après un échange (style « entreSort »)
+}
+export const memoireTapis = (): MemoireTapis => ({ attente: null, souffle: 0, repos: 0, sansEchange: 0, ressort: 0 });
+
+export interface DecisionTapis { vitesse: Point; lancer: Choix | null; repondre: Choix | null; memoire: MemoireTapis }
+
+const norme = (p: Point): number => Math.hypot(p.x, p.z);
+const vers = (de: Point, a: Point, vitesse: number): Point => {
+  const d = { x: a.x - de.x, z: a.z - de.z }, n = norme(d);
+  return n < 1e-6 ? { x: 0, z: 0 } : { x: (d.x / n) * vitesse, z: (d.z / n) * vitesse };
+};
+
+// Le choix du cerveau, parmi les touches prêtes. Il ne fuit jamais ; Lutte et Second souffle ne se jouent pas ici.
+function choisir(e: EtatChrono, j: Joueur, niveau: NiveauCerveau, style: StyleLutte | null, hasard: Hasard, refus: (c: Choix) => string | null): Choix | null {
+  const voulu = choixCerveau(e.combat, j, hasard, niveau, style);
+  if (refus(voulu) === null) return voulu;
+  return choixPossibles(e.combat, j).find((c) => refus(c) === null) ?? null;
+}
+
+// Où il veut se tenir : à `distance` de l'adversaire. Les niveaux qui poussent se placent entre le centre et lui.
+function place(e: EtatChrono, j: Joueur, niveau: NiveauCerveau, distance: number): Point {
+  const moi = e.pos[j], lui = e.pos[autre(j)];
+  let dir = { x: moi.x - lui.x, z: moi.z - lui.z }; // de lui vers moi : je reste de mon côté
+  if (O.bord.pousse.includes(niveau) && norme(lui) > 0.3) dir = { x: -lui.x, z: -lui.z }; // de lui vers le centre
+  const n = norme(dir) || 1;
+  return { x: lui.x + (dir.x / n) * distance, z: lui.z + (dir.z / n) * distance };
+}
+
+// Ce que fait l'ordinateur pendant les `dt` prochaines secondes.
+export function deciderTapis(
+  e: EtatChrono, j: Joueur, niveau: NiveauCerveau, style: StyleLutte | null, memoire: MemoireTapis, dt: number, hasard: Hasard,
+): DecisionTapis {
+  const m: MemoireTapis = { ...memoire };
+  const rien = { x: 0, z: 0 };
+  const phase = phaseChrono(e);
+  m.repos = Math.max(0, m.repos - dt);
+  if (e.combat.termine) return { vitesse: rien, lancer: null, repondre: null, memoire: m };
+
+  // Une technique arrive : il répond tout de suite, avec le choix du cerveau.
+  if (phase === 'fenetre') {
+    m.sansEchange = 0;
+    m.attente = null;
+    m.ressort = O.ressort;
+    const rep = e.echange!.attaquant === j ? null : choisir(e, j, niveau, style, hasard, (c) => refusRepondre(e, j, c));
+    return { vitesse: rien, lancer: null, repondre: rep, memoire: m };
+  }
+  if (phase === 'cinematique') return { vitesse: rien, lancer: null, repondre: null, memoire: m };
+
+  m.sansEchange += dt;
+  const l = e.combat.joueurs[j];
+  const maniere = O.styles[style ?? 'equilibre'];
+  const vitesse = C.vitesse * O.vitesse[niveau];
+  const d = distanceLutteurs(e);
+  const moi = e.pos[j], lui = e.pos[autre(j)];
+
+  // Souffler : dans le rouge, il recule hors de portée quelques secondes (pas le niveau facile).
+  if (m.souffle <= 0 && m.repos <= 0 && O.souffle.niveaux.includes(niveau) && zoneEndurance(l.endurance, l.def.enduranceMax, l.def) === 'rouge') {
+    m.souffle = O.souffle.duree;
+    m.repos = O.souffle.duree + O.souffle.repos;
+  }
+  let but: Point;
+  let lance = true;
+  if (m.souffle > 0) {
+    m.souffle = Math.max(0, m.souffle - dt);
+    but = place(e, j, 'normal', O.souffle.distance); // il s'écarte de son côté, sans chercher à pousser
+    lance = false;
+  } else if (maniere === 'entreSort' && m.ressort > 0) {
+    m.ressort = Math.max(0, m.ressort - dt);
+    but = place(e, j, niveau, C.portee + 0.5);
+    lance = false;
+  } else if (maniere === 'attend' && m.sansEchange < O.patience && d > C.portee) {
+    but = { x: 0, z: 0 }; // il tient le centre et laisse venir
+  } else {
+    but = place(e, j, niveau, O.distance[maniere]);
+  }
+
+  // Le bord : près du bord, les niveaux qui y font attention reviennent d'abord vers le centre.
+  // Il s'arrête quand il est à peu près en place, et ralentit en arrivant : sans cela, deux lutteurs qui se cherchent
+  // se dépassent et repartent sans fin (vu en simulation : aucun échange, seulement des passivités).
+  const ecart = norme({ x: but.x - moi.x, z: but.z - moi.z });
+  let v = ecart < O.tolerance ? rien : vers(moi, but, Math.min(vitesse, (0.5 * ecart) / dt));
+  if (O.bord.evite.includes(niveau)) {
+    const apres = { x: moi.x + v.x * dt, z: moi.z + v.z * dt };
+    const limite = C.tapis.rayon - O.bord.marge;
+    if (norme(apres) > limite && norme(apres) >= norme(moi)) {
+      // Il glisse le long du bord, en s'éloignant de l'adversaire, plutôt que de sortir.
+      const tangente = { x: -moi.z, z: moi.x };
+      const sens = tangente.x * (moi.x - lui.x) + tangente.z * (moi.z - lui.z) >= 0 ? 1 : -1;
+      const dedans = vers(moi, { x: 0, z: 0 }, vitesse * 0.6), cote = vers({ x: 0, z: 0 }, tangente, vitesse * 0.8 * sens);
+      v = { x: dedans.x + cote.x, z: dedans.z + cote.z };
+    }
+  }
+
+  // Lancer : à portée, après son temps d'hésitation.
+  let choix: Choix | null = null;
+  if (!lance || d > C.portee) m.attente = null;
+  else {
+    if (m.attente === null) {
+      const [min, max] = O.attente[niveau];
+      m.attente = min + (max - min) * hasard();
+    }
+    m.attente -= dt;
+    if (m.attente <= 0) {
+      choix = choisir(e, j, niveau, style, hasard, (c) => refusLancer(e, j, c));
+      if (choix) m.attente = null; // sinon : ses touches rechargent, il réessaie à l'image suivante
+    }
+  }
+  return { vitesse: v, lancer: choix, repondre: null, memoire: m };
+}
+
+export interface CoteTapis { niveau: NiveauCerveau; style: StyleLutte | null }
+
+// Un pas de combat entre deux lutteurs dirigés par l'ordinateur (essais et simulation).
+export function pasOrdiContreOrdi(
+  etat: EtatChrono, cotes: [CoteTapis, CoteTapis], memoires: [MemoireTapis, MemoireTapis], dt: number, hasard: Hasard, options: OptionsChrono = {},
+): { etat: EtatChrono; memoires: [MemoireTapis, MemoireTapis] } {
+  let e = etat;
+  const d = ([0, 1] as Joueur[]).map((j) => deciderTapis(e, j, cotes[j].niveau, cotes[j].style, memoires[j], dt, hasard)) as [DecisionTapis, DecisionTapis];
+  for (const j of [0, 1] as Joueur[]) {
+    if (d[j].repondre && refusRepondre(e, j, d[j].repondre!) === null) e = repondre(e, j, d[j].repondre!, hasard, options);
+    else if (d[j].lancer && refusLancer(e, j, d[j].lancer!) === null) e = lancer(e, j, d[j].lancer!);
+  }
+  e = avancer(e, dt, [d[0].vitesse, d[1].vitesse], hasard, options);
+  return { etat: e, memoires: [d[0].memoire, d[1].memoire] };
+}
