@@ -2463,6 +2463,22 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   (`themeParLieu`, `themeParCadre`) ; pour l'instant un seul thème, « wbc ».
 - **Provisoire** : les grandes cases dessinées n'existent pas encore (illustration du lieu, portrait de l'adversaire et
   logos des actions à la place). « Prendre le dos » n'est pas encore proposé dans ce format.
+- **Règles propres au combat BD** (Corentin, QCM du 11/12/2026 ; chiffres dans `REGLES.combatBD.regles`). Le jeu de
+  cartes classique ne les applique pas.
+  - **Plus frais, en énergie perdue** : quand les deux jouent la même famille, on compare l'énergie perdue par chacun
+    en pourcentage de sa propre réserve. L'emporte celui qui en a perdu le moins, avec au moins **10 points d'écart**
+    (21 % perdu contre 31 % perdu). Moins de 10 points : personne ne marque.
+  - **Grosse attaque à préparer** : une attaque de coût 5 ou plus est verrouillée tant qu'il n'y a pas d'**ouverture**.
+    L'ouverture vient d'une feinte ou d'une défense réussie au tour d'avant et dure un tour. Les attaques de coût 4 ou
+    moins restent libres. Un combo ou une action spéciale se passent d'ouverture.
+  - **Défense ratée** : pas de feinte au tour suivant.
+  - **Contre réussi** : l'adversaire ne peut pas défendre au tour suivant. Ce verrou remplace, en combat BD, l'ancien
+    blocage du Contre (« ni contrer ni relancer »).
+  - **Un seul verrou à la fois** : ces deux verrous ne s'ajoutent pas à un blocage déjà posé par une action.
+  - **À l'écran** : cadenas sur la famille verrouillée ; les grosses attaques fermées restent visibles, grisées, avec
+    l'étiquette « À préparer » ; quand l'ouverture est là, elles portent l'étiquette turquoise « Ouverte » et la famille
+    Attaque a une pastille turquoise.
+  - **L'ordinateur** respecte ces règles mais ne prépare pas encore ses ouvertures exprès (à améliorer).
 - Le tapis 3D au chrono reste dans le code, en réserve (le robot l'essaie encore avec `TAPIS=1`).
 
 ### Combat au chrono sur le tapis 3D (monde ouvert, Corentin, 10/12/2026)

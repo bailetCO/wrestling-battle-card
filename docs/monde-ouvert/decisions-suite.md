@@ -1178,3 +1178,17 @@ dans l'arène, Légendaire dans la tour.
   Exception gardée : le personnage qui a un cadeau ou une quête à donner d'abord.
 - Non vérifié au robot : les autres combattants que Malik (gardiens, Rival, Toto…) ; la règle est la même et testée.
 
+## Combat BD : plus frais en % perdu, ouvertures et verrous (Corentin, 11/12/2026) — codé, combat BD seulement
+
+- **Demande** : comparer l'énergie perdue en pourcentage, et donner du rythme avec des actions qui se préparent ou se bloquent.
+- **Choix (QCM)** : 10 points d'écart d'énergie perdue ; grosse attaque (coût 5+) verrouillée sans ouverture, signalée
+  comme un combo ou une spéciale avec sa propre couleur (turquoise) ; combat BD seulement ; les 3 personnages 3D de
+  JARVIS restent en attente.
+- **Règles** : ouverture = feinte ou défense réussie, pour un tour ; défense ratée = pas de feinte ; contre réussi =
+  pas de défense en face (remplace « ni contrer ni relancer » en BD) ; un seul verrou à la fois ; combo et spéciale se
+  passent d'ouverture. Chiffres : `REGLES.combatBD.regles`.
+- **Mesure (300 combats ordinateur contre ordinateur, niveau normal)** : les grosses attaques passent de 16 % à 5 % des
+  actions, les combats de 14,6 à 17,3 tours, les tours « même famille sans point » de 3,5 % à 7,2 %. L'ordinateur ne
+  prépare pas ses ouvertures exprès : à revoir (lui apprendre, ou faire durer l'ouverture 2 tours) après l'essai sur téléphone.
+- **Pas changé** : les autres règles qui comparent l'endurance en points (bonus « deux fois plus d'endurance », tombé,
+  German suplex). À décider si on les passe aussi en pourcentage.

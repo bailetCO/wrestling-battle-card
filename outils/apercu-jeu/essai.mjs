@@ -2875,11 +2875,17 @@ if (process.env.BD) {
   verifier(await phase() === 'action' && await p.$('.bd-dir.fam-attaque.choisie'), 'BD : glisser la case vers le haut ne choisit pas l\'attaque');
   verifier(await p.$$eval('.bd-actions .bd-action', (b) => b.length) >= 1, 'BD : la famille choisie ne montre pas ses actions');
   await cliche('bd-3-action');
-  await p.tap('.bd-actions .bd-action'); await pause(400);
+  // Règle des ouvertures : au premier tour, une grosse attaque est cadenassée. Sans attaque jouable, on passe par la feinte.
+  if (!await p.$('.bd-actions .bd-action:not([disabled])')) {
+    verifier(await p.$('.bd-action.fermee .bd-rappel'), 'BD : aucune attaque jouable et pas d\'attaque « à préparer » affichée');
+    await cliche('bd-3c-a-preparer'); await p.evaluate(() => { window.__bdFermee = true; window.__bd().glisser('feinte'); }); await pause(300);
+  }
+  await p.tap('.bd-actions .bd-action:not([disabled])'); await pause(400);
   verifier(await phase() === 'scene' && await p.$('.bd-technique strong'), 'BD : toucher une action ne joue pas la case de la technique');
   await cliche('bd-4-scene');
   // Le reste du combat, par les mêmes fonctions que les gestes.
   let tours = 1;
+  const bdVu = { verrou: false, ouverte: false };
   for (let i = 0; i < 400; i++) {
     const ph = await p.evaluate((i) => {
       const b = window.__bd?.(); if (!b) return 'parti';
@@ -2890,6 +2896,10 @@ if (process.env.BD) {
         // Une fois : la famille qui tient une action spéciale est ouverte, pour la photo du rappel lumineux.
         const sp = c.find((x) => x.cle.endsWith('*'));
         if (sp && !window.__bdSpeciale) { window.__bdSpeciale = true; b.glisser(sp.famille); return 'photo'; }
+        // Une fois chacun : la grosse attaque « à préparer », le cadenas d'une famille, la grosse attaque « ouverte ».
+        if (ph === 'choix' && !window.__bdFermee) { window.__bdFermee = true; b.glisser('attaque'); return 'photo-fermee'; }
+        if (ph === 'choix' && !window.__bdVerrou && document.querySelector('.bd-dir.bd-ferme')) { window.__bdVerrou = true; return 'photo-verrou'; }
+        if (ph === 'choix' && !window.__bdOuverte && document.querySelector('.bd-dir.a-ouverte')) { window.__bdOuverte = true; b.glisser('attaque'); return 'photo-ouverte'; }
         const f = ordre[i % 4], pris = c.find((x) => x.famille === f) ?? c.find((x) => x.famille !== 'secours') ?? c[0];
         if (pris.famille !== 'secours') b.glisser(pris.famille);
         b.jouer(pris.cle);
@@ -2897,6 +2907,9 @@ if (process.env.BD) {
       return ph;
     }, i);
     if (ph === 'photo') { await pause(700); await cliche('bd-3b-speciale'); verifier(await p.$('.bd-action.a-speciale .bd-rappel'), 'BD : l\'action spéciale n\'a pas son rappel lumineux'); continue; }
+    if (ph === 'photo-fermee') { await pause(500); await cliche('bd-3c-a-preparer'); verifier(await p.$('.bd-action.fermee .bd-rappel'), 'BD : au premier tour, les grosses attaques ne sont pas montrées « à préparer »'); continue; }
+    if (ph === 'photo-verrou') { await pause(300); await cliche('bd-3d-verrou'); bdVu.verrou = true; continue; }
+    if (ph === 'photo-ouverte') { await pause(500); await cliche('bd-3e-ouverte'); verifier(await p.$('.bd-action.a-ouverte .bd-rappel'), 'BD : la grosse attaque ouverte n\'a pas son rappel'); bdVu.ouverte = true; continue; }
     if (ph === 'choix' || ph === 'action') tours++;
     if (ph === 'fin' || ph === 'planche' || ph === 'parti') break;
     await p.waitForTimeout(ph === 'scene' ? 350 : 60);

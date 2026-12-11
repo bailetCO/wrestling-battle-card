@@ -8,7 +8,7 @@
 import '../combat-bd.css';
 import {
   ACTIONS, REGLES, caseDuTour, choixCerveau, choixPossibles, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, niveauCerveauMonde,
-  onomatopeeBD, rappelBD, themeCombatBD, zoneEndurance,
+  onomatopeeBD, rappelBD, themeCombatBD, verrousBD, activerReglesBD, zoneEndurance,
   type CaseBD, type Choix, type EtatCombat, type FamilleBD, type HumeurBD, type NiveauCerveau,
 } from '../../moteur';
 import { versionApercu } from '../canal';
@@ -45,6 +45,8 @@ export function ecranBD(qui: string, suite: () => void) {
   arreterBD();
   const partie = S.partie;
   if (!partie) return;
+  // Les règles propres au combat BD (plus frais en % perdu, ouvertures, verrous) : posées au premier tour.
+  if (!partie.etat.bd && partie.etat.tourGlobal === 1) partie.etat = activerReglesBD(partie.etat);
   let e: EtatCombat = partie.etat;
   const h = partie.hasard.fn;
   const niveau: NiveauCerveau = niveauCerveauMonde(qui, partie.expert ? 'expert' : partie.niveau);
@@ -81,8 +83,9 @@ export function ecranBD(qui: string, suite: () => void) {
   const etiquette = (f: FamilleBD) => {
     const liste = deFamille(f), n = liste.length;
     // Le rappel lumineux se voit avant même de glisser : la famille qui cache un combo ou une spéciale brille.
-    const combo = liste.some((c) => rappel(c).combo), speciale = liste.some((c) => c.speciale);
-    return `<button class="bd-dir dir-${directionDeFamille(f)} fam-${f}${famille === f ? ' choisie' : ''}${n ? '' : ' vide'}${combo ? ' a-combo' : ''}${speciale ? ' a-speciale' : ''}" data-famille="${f}"><span class="bd-fleche"></span><b>${NOM_FAMILLE[f]}</b></button>`;
+    const combo = liste.some((c) => rappel(c).combo), speciale = liste.some((c) => c.speciale), ouverte = liste.some((c) => rappel(c).ouverte);
+    const verrou = verrousBD(e, 0).familles.includes(f);
+    return `<button class="bd-dir dir-${directionDeFamille(f)} fam-${f}${famille === f ? ' choisie' : ''}${n ? '' : ' vide'}${verrou ? ' bd-ferme' : ''}${combo ? ' a-combo' : ''}${speciale ? ' a-speciale' : ''}${ouverte ? ' a-ouverte' : ''}" data-famille="${f}"${verrou ? ` title="${B.rappels.verrou}"` : ''}><span class="bd-fleche"></span><b>${NOM_FAMILLE[f]}</b></button>`;
   };
   const recit = (): string => {
     const dernier = cases[cases.length - 1];
@@ -112,6 +115,8 @@ export function ecranBD(qui: string, suite: () => void) {
     if (phase === 'choix' || phase === 'action') {
       const actions = famille ? deFamille(famille) : [];
       const secours = mesChoix().filter(estSecours);
+      // Les grosses attaques qui attendent une ouverture restent visibles, cadenassées (on voit ce qu'on prépare).
+      const fermees = famille === 'attaque' ? verrousBD(e, 0).aPreparer.map((a) => `<button class="bd-action fam-attaque fermee" disabled><u class="bd-rappel fermee">${B.rappels.aPreparer}</u><img src="${logo({ action: a })}" alt=""><b>${echap(nomAction({ action: a }))}</b><i>${ACTIONS[a].points} pts</i></button>`).join('') : '';
       page.innerHTML = `${entete()}
         <p class="bd-recit">${recit()}</p>
         <div class="bd-croix${famille ? ' vers-' + directionDeFamille(famille) : ''}">
@@ -120,7 +125,7 @@ export function ecranBD(qui: string, suite: () => void) {
           ${etiquette('defense')}
         </div>
         <h1 class="bd-question">${famille ? T.quelle[famille] : T.question}</h1>
-        ${famille ? `<div class="bd-actions">${actions.length ? actions.map((c) => { const r = rappel(c); return `<button class="bd-action fam-${famille}${r.combo ? ' a-combo' : ''}${r.speciale ? ' a-speciale' : ''}" data-choix="${cle(c)}"${r.combo ? ` title="${echap(r.combo)}"` : ''}>${r.speciale ? `<u class="bd-rappel speciale">★ ${B.rappels.speciale}</u>` : r.combo ? `<u class="bd-rappel combo">${B.rappels.combo}</u>` : ''}<img src="${logo(c)}" alt=""><b>${echap(nomAction(c))}</b>${ACTIONS[c.action as keyof typeof ACTIONS].points ? `<i>${ACTIONS[c.action as keyof typeof ACTIONS].points} pts</i>` : '<i>&nbsp;</i>'}</button>`; }).join('') : `<p class="bd-vide">${T.vide}</p>`}</div><p class="bd-aide">${T.changer}</p>` : ''}
+        ${famille ? `<div class="bd-actions">${actions.length ? actions.map((c) => { const r = rappel(c); return `<button class="bd-action fam-${famille}${r.combo ? ' a-combo' : ''}${r.speciale ? ' a-speciale' : ''}${r.ouverte ? ' a-ouverte' : ''}" data-choix="${cle(c)}"${r.combo ? ` title="${echap(r.combo)}"` : ''}>${r.speciale ? `<u class="bd-rappel speciale">★ ${B.rappels.speciale}</u>` : r.combo ? `<u class="bd-rappel combo">${B.rappels.combo}</u>` : r.ouverte ? `<u class="bd-rappel ouverte">${B.rappels.ouverte}</u>` : ''}<img src="${logo(c)}" alt=""><b>${echap(nomAction(c))}</b>${ACTIONS[c.action as keyof typeof ACTIONS].points ? `<i>${ACTIONS[c.action as keyof typeof ACTIONS].points} pts</i>` : '<i>&nbsp;</i>'}</button>`; }).join('') + fermees : fermees || `<p class="bd-vide">${verrousBD(e, 0).familles.includes(famille) ? T.verrouillee : T.vide}</p>`}</div><p class="bd-aide">${T.changer}</p>` : ''}
         <div class="bd-secours">${secours.map((c) => `<button data-choix="${cle(c)}"><img src="${logo(c)}" alt=""><b>${echap(nomAction(c))}</b></button>`).join('')}</div>`;
       brancherGlisse();
       return;

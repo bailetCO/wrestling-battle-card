@@ -107,6 +107,7 @@ export interface EtatLutteur {
   attaqueIncontrable: boolean; // Changement de niveau réussi : l'attaque de ce tour ne peut pas être contrée
   souffleUtilise: boolean; // le second souffle a déjà servi dans ce combat
   // Refonte du combat (09/12/2026). Tous facultatifs : un combat commencé avant la mise à jour reste lisible.
+  ouverture?: boolean; // combat BD : feinte ou défense réussie au tour d'avant, ses grosses attaques sont jouables à ce tour
   interdit?: Interdit; // ce que le lutteur ne peut pas jouer à ce tour (posé par l'action adverse du tour d'avant)
   attaqueRatee?: boolean; // Raffut adverse : sa prochaine attaque échoue
   rabaisAttaque?: number; // combo Esquive et relance : l'attaque de ce tour coûte ça de moins
@@ -139,6 +140,7 @@ export interface EtatCombat {
   derniersChoix?: [Choix, Choix]; // les actions réellement jouées au dernier tour (Lutte si remplacée)
   // Monde ouvert (10/12/2026). Absents partout ailleurs : les autres combats gardent exactement le même état.
   monde?: boolean; // combat lancé depuis le monde ouvert (règle « Prendre le dos », REGLES.priseDeDos)
+  bd?: boolean; // combat « BD à glisser » : règles REGLES.combatBD.regles (plus frais en % perdu, ouvertures et verrous)
   occasionDos?: { joueur: Joueur; periode: number }; // ce joueur vient d'esquiver une attaque aux jambes : il peut prendre le dos
 }
 

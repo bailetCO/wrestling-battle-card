@@ -172,10 +172,23 @@ export function estInterdite(l: Pick<EtatLutteur, 'interdit'>, id: IdAction): bo
 // Les actions jouables sans compter la Fuite stratégique (l'ordinateur ne fuit jamais ; quand il ne reste qu'elle, on peut lutter).
 export const actionsHorsFuite = (etat: EtatCombat, j: Joueur): IdAction[] => actionsJouables(etat, j).filter((a) => a !== 'fuite');
 
+// Combat BD : une grosse attaque (coût de base REGLES.combatBD.regles.grosseAttaqueCout ou plus) demande une ouverture
+// (feinte ou défense réussie au tour d'avant). Un combo s'en passe ; l'action spéciale aussi (peutJouerSpeciale).
+export function estGrosseAttaque(id: IdAction): boolean {
+  return id !== 'fuite' && ACTIONS[id].famille === 'attaque' && ACTIONS[id].cout >= REGLES.combatBD.regles.grosseAttaqueCout;
+}
+export function aPreparer(etat: EtatCombat, j: Joueur, id: IdAction): boolean {
+  return !!etat.bd && estGrosseAttaque(id) && !etat.joueurs[j].ouverture && comboPossible(etat, j, id) === null;
+}
+// Combat BD : met un combat aux règles BD (à appeler sur un combat tout juste créé).
+export function activerReglesBD(etat: EtatCombat): EtatCombat {
+  return { ...etat, bd: true };
+}
+
 export function actionsJouables(etat: EtatCombat, j: Joueur): IdAction[] {
   const l = etat.joueurs[j];
   if (l.endurance <= 0) return [];
-  return actionsDe(l).filter((id) => !estInterdite(l, id) && coutDuTour(etat, j, id) <= l.endurance);
+  return actionsDe(l).filter((id) => !estInterdite(l, id) && !aPreparer(etat, j, id) && coutDuTour(etat, j, id) <= l.endurance);
 }
 
 // Nom du combo que déclencherait cette action ce tour-ci (si elle réussit), sinon null.
@@ -338,7 +351,9 @@ function valider(e: EtatCombat, j: Joueur, c: Choix, sequence = false): Choix {
   // Lutte : quand il ne reste rien à jouer, ou rien d'autre que la Fuite stratégique.
   if (jouables.length === 0 || (c.action !== 'fuite' && actionsHorsFuite(e, j).length === 0)) return { action: 'lutte' };
   if (c.action === 'lutte') throw new Error(`${l.def.nom} a encore des actions jouables : Lutte n'est pas autorisée.`);
-  if (!jouables.includes(c.action)) throw new Error(`${l.def.nom} ne peut pas jouer ${c.action}.`);
+  // Combat BD : une grosse attaque « à préparer » reste jouable en action spéciale (elle se passe d'ouverture).
+  const specialeSansOuverture = !!c.speciale && aPreparer(e, j, c.action) && peutJouerSpeciale(e, j, c.action);
+  if (!jouables.includes(c.action) && !specialeSansOuverture) throw new Error(`${l.def.nom} ne peut pas jouer ${c.action}.`);
   if (c.speciale && !peutJouerSpeciale(e, j, c.action)) {
     throw new Error(`${l.def.nom} ne peut pas jouer ${c.action} en action spéciale maintenant.`);
   }
@@ -391,6 +406,14 @@ function duel(
       if (F0 !== F1) return gagne(F0 > F1 ? 0 : 1, 'force');
     }
     // Le plus frais : au moins 10 % d'endurance de plus (09/12/2026 ; avant : 2 fois plus).
+    if (e.bd) {
+      // Combat BD : on compare l'énergie perdue par chacun, en % de sa propre réserve.
+      const perdu = (j: Joueur) => 1 - endDebut[j] / e.joueurs[j].def.enduranceMax;
+      const ecart = REGLES.combatBD.regles.ecartFraisPoints / 100 - 1e-9;
+      if (endDebut[0] > 0 && perdu(1) - perdu(0) >= ecart) return gagne(0, 'endurance');
+      if (endDebut[1] > 0 && perdu(0) - perdu(1) >= ecart) return gagne(1, 'endurance');
+      return { res: ['neutre', 'neutre'] };
+    }
     const frais = 1 + REGLES.memeFamille.ecartFrais;
     if (endDebut[0] > 0 && endDebut[0] >= frais * endDebut[1]) return gagne(0, 'endurance');
     if (endDebut[1] > 0 && endDebut[1] >= frais * endDebut[0]) return gagne(1, 'endurance');
@@ -434,6 +457,7 @@ function expliquerDuel(
     if (raison === 'precision') return `Priorité des deux côtés : ${nomG} a la meilleure chance de réussite, ${LIBELLE[f[g]]} l'emporte.`;
     if (raison === 'force') return `Priorité des deux côtés et même chance de réussite : ${nomG} est plus fort, ${LIBELLE[f[g]]} l'emporte.`;
     if (raison === 'matraquage') return `Le matraquage de ${nomG} l'emporte sur le tricotage de ${nomP}.`;
+    if (e.bd) return `${nomG} est plus frais (${REGLES.combatBD.regles.ecartFraisPoints} points d'énergie perdue en moins) : ${LIBELLE[f[g]]} l'emporte.`;
     return `${nomG} est plus frais (au moins 10 % d'endurance de plus) : ${LIBELLE[f[g]]} l'emporte.`;
   }
   if (f[g] === 'contre' && f[p] === 'attaque') return `Le contre de ${nomG} prend l'attaque de ${nomP} et la renvoie.`;
@@ -552,6 +576,7 @@ function finirPeriode(e: EtatCombat, g: Joueur, raison: string) {
     x.derniereReussie = null;
     x.attaqueIncontrable = false;
     x.interdit = undefined;
+    x.ouverture = false;
     x.attaqueRatee = false;
     x.rabaisAttaque = 0;
     x.luttesDAffilee = 0;
@@ -770,6 +795,7 @@ export function jouerTour(
     const d = duel(e, [fam[0]!, fam[1]!], endDebut, spe, opts);
     res = d.res;
     if (d.raison === 'defenses') log(e, 'Deux défenses : personne n\'attaque, personne ne marque.');
+    else if (res[0] === 'neutre' && e.bd) log(e, `Même famille et personne n'est plus frais (moins de ${REGLES.combatBD.regles.ecartFraisPoints} points d'écart d'énergie perdue) : personne ne marque.`);
     else if (res[0] === 'neutre') log(e, 'Même famille et personne n\'est plus frais (au moins 10 % d\'endurance de plus) : personne ne marque.');
     else log(e, expliquerDuel(e, [fam[0]!, fam[1]!], res, spe, opts, d.raison));
     // Sortie de zone : un contre normal ne la prend qu'une fois sur 2.
@@ -1042,7 +1068,8 @@ export function jouerTour(
         } else if (ench || bf) {
           marquer(e, j, ench + bf, `${a.nom} réussi :${extras.slice(2)}`);
         }
-        if (a.id === 'contre') {
+        // Combat BD : ce blocage est remplacé par le verrou « contre réussi = pas de défense en face » (un seul verrou à la fois).
+        if (a.id === 'contre' && !e.bd) {
           interdire(o, { actions: ['contre', 'relance'] });
           log(e, `${adv.def.nom} ne pourra ni contrer ni relancer au prochain tour.`);
         }
@@ -1167,6 +1194,30 @@ export function jouerTour(
     }
   }
 
+  // Combat BD : ouvertures et verrous du tour suivant (REGLES.combatBD.regles).
+  const ouvertureSuivante: [boolean, boolean] = [false, false];
+  if (e.bd) {
+    const B = REGLES.combatBD.regles;
+    for (const j of LES_DEUX) {
+      const f = fam[j];
+      if (!f) continue;
+      const o = autre(j);
+      if (res[j] === 'gagne' && B.ouvertureApres.includes(f)) {
+        ouvertureSuivante[j] = true;
+        if (actionsDe(J[j]).some(estGrosseAttaque)) log(e, `${J[j].def.nom} a trouvé l'ouverture : ses grosses attaques sont prêtes au prochain tour.`);
+      }
+      // Un seul verrou à la fois : celui du combat BD ne s'ajoute pas à un blocage déjà posé par une action.
+      if (res[j] === 'perd' && f === 'defense' && !interditSuivant[j]) {
+        interdire(j, { familles: [B.verrouDefenseRatee as Famille] });
+        log(e, `Défense ratée : ${J[j].def.nom} ne pourra pas jouer de ${B.verrouDefenseRatee} au prochain tour.`);
+      }
+      if (res[j] === 'gagne' && f === 'contre' && !interditSuivant[o]) {
+        interdire(o, { familles: [B.verrouContreReussi as Famille] });
+        log(e, `Contre réussi : ${J[o].def.nom} ne pourra pas jouer de ${B.verrouContreReussi === 'defense' ? 'défense' : B.verrouContreReussi} au prochain tour.`);
+      }
+    }
+  }
+
   // 9. Préparation du tour suivant.
   for (const j of LES_DEUX) {
     // Bonus de feinte : relancé pour 2 tours par une feinte réussie, retiré une fois servi, sinon un tour de moins.
@@ -1175,6 +1226,7 @@ export function jouerTour(
     J[j].initiative = initiativeSuivante[j];
     J[j].attaqueIncontrable = incontrableSuivant[j];
     J[j].interdit = interditSuivant[j];
+    if (e.bd) J[j].ouverture = ouvertureSuivante[j];
     J[j].rabaisAttaque = rabaisSuivant[j];
     const id = choix[j].action;
     const reussie = res[j] === 'gagne' && !sansFamille(id);

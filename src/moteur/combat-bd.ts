@@ -3,9 +3,9 @@
 // (glisser la case vers une famille), le thème d'habillage selon le lieu, et la « case » qui raconte un tour joué.
 // Les chiffres et les textes : REGLES.combatBD (src/moteur/config.ts).
 
-import { comboPossible, zoneEndurance } from './combat';
+import { aPreparer, actionsDe, comboPossible, estGrosseAttaque, estInterdite, zoneEndurance } from './combat';
 import { REGLES } from './config';
-import type { Choix, EtatCombat, Joueur } from './types';
+import type { Choix, EtatCombat, IdAction, Joueur } from './types';
 
 const B = REGLES.combatBD;
 export type FamilleBD = 'attaque' | 'defense' | 'feinte' | 'contre';
@@ -82,8 +82,19 @@ export function humeurBD(e: EtatCombat, j: Joueur, derniere: CaseBD | null): Hum
   return 'neutre';
 }
 
-/** Ce qu'il faut rappeler sur une action proposée à `j` : le combo qu'elle déclencherait, et si elle est jouée en spéciale. */
-export function rappelBD(e: EtatCombat, j: Joueur, c: Choix): { combo: string | null; speciale: boolean } {
-  const secours = c.action === 'lutte' || c.action === 'souffle';
-  return { combo: secours ? null : comboPossible(e, j, c.action as Parameters<typeof comboPossible>[2]), speciale: !!c.speciale };
+/** Ce qu'il faut rappeler sur une action proposée à `j` : le combo qu'elle déclencherait, si elle est jouée en
+ *  spéciale, et si c'est une grosse attaque rendue jouable par l'ouverture du tour d'avant. */
+export function rappelBD(e: EtatCombat, j: Joueur, c: Choix): { combo: string | null; speciale: boolean; ouverte: boolean } {
+  if (c.action === 'lutte' || c.action === 'souffle') return { combo: null, speciale: false, ouverte: false };
+  const combo = comboPossible(e, j, c.action);
+  const ouverte = !!e.bd && !c.speciale && !combo && !!e.joueurs[j].ouverture && estGrosseAttaque(c.action);
+  return { combo, speciale: !!c.speciale, ouverte };
+}
+
+/** Ce qui est fermé à `j` à ce tour : les familles verrouillées, et les grosses attaques qui attendent une ouverture. */
+export function verrousBD(e: EtatCombat, j: Joueur): { familles: FamilleBD[]; aPreparer: IdAction[] } {
+  const l = e.joueurs[j], i = l.interdit;
+  const familles = (['attaque', 'defense', 'contre', 'feinte'] as FamilleBD[])
+    .filter((f) => !!i && (!!i.familles?.includes(f) || (!!i.seulement && !i.seulement.includes(f))));
+  return { familles, aPreparer: actionsDe(l).filter((a) => !estInterdite(l, a) && aPreparer(e, j, a)) };
 }

@@ -18,7 +18,7 @@
 
 import { ACTIONS, REGLES } from './config';
 import {
-  actionsHorsFuite, actionsJouables, chanceDosOrdi, comboPossible, coutDuTour, coutSpeciale, jouerTour, occasionDos, peutJouerSpeciale, seuilPrecision, seuilRouge, souffleDispo,
+  aPreparer, actionsDe, actionsHorsFuite, actionsJouables, chanceDosOrdi, comboPossible, coutDuTour, coutSpeciale, jouerTour, occasionDos, peutJouerSpeciale, seuilPrecision, seuilRouge, souffleDispo,
   toursPeriode,
 } from './combat';
 import { creerHasard, reussit, type Hasard } from './hasard';
@@ -139,7 +139,9 @@ export function valeurEtat(e: EtatCombat, j: Joueur, s: Savoirs = TOUT_SAVOIR, n
 export function choixPossibles(e: EtatCombat, j: Joueur, fuite = false): Choix[] {
   const jouables = actionsHorsFuite(e, j);
   const liste: Choix[] = jouables.map((action) => ({ action, speciale: false }));
-  for (const action of jouables) if (peutJouerSpeciale(e, j, action)) liste.push({ action, speciale: true });
+  // Combat BD : l'action spéciale se passe d'ouverture, même pour une grosse attaque « à préparer ».
+  const aPreparerBD = e.bd && e.joueurs[j].endurance > 0 ? actionsDe(e.joueurs[j]).filter((a) => aPreparer(e, j, a)) : [];
+  for (const action of [...jouables, ...aPreparerBD]) if (peutJouerSpeciale(e, j, action)) liste.push({ action, speciale: true });
   if (liste.length === 0) liste.push({ action: 'lutte' });
   if (souffleDispo(e, j)) liste.push({ action: 'souffle' });
   if (fuite && actionsJouables(e, j).includes('fuite')) liste.push({ action: 'fuite' });

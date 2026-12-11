@@ -2996,6 +2996,18 @@ export const REGLES = {
     adversaires: ['malik'] as readonly string[], // les combats du monde qui se jouent en BD (les autres : en cartes, pour l'instant)
     directions: { attaque: 'haut', defense: 'bas', feinte: 'gauche', contre: 'droite' } as const,
     glisseMinPx: 40, // en dessous, le glissé ne compte pas
+    // Règles propres au combat BD (Corentin, 11/12/2026) ; le jeu de cartes classique ne les applique pas.
+    // - ecartFraisPoints : même famille des deux côtés, l'emporte celui qui a perdu le moins d'énergie en % de sa
+    //   réserve, avec au moins ce nombre de points d'écart (21 % perdu contre 31 % perdu = 10 points).
+    // - grosseAttaqueCout : une attaque de ce coût ou plus demande une « ouverture », donnée pour un tour par une
+    //   action réussie d'une des familles `ouvertureApres`. Un combo ou une action spéciale s'en passe.
+    // - verrouDefenseRatee : la famille que perd au tour suivant celui qui rate sa défense.
+    // - verrouContreReussi : la famille que perd au tour suivant l'adversaire d'un contre réussi.
+    //   Un seul verrou à la fois par lutteur ; Lutte et Souffler restent toujours jouables.
+    regles: {
+      ecartFraisPoints: 10, grosseAttaqueCout: 5, ouvertureApres: ['feinte', 'defense'] as string[],
+      verrouDefenseRatee: 'feinte', verrouContreReussi: 'defense',
+    },
     mecheOrdiS: 0, // contre l'ordinateur : pas de mèche, on prend son temps (0 = aucune)
     mecheLigneS: 10, // en ligne : 10 s pour choisir ; pas de réponse = action ratée
     hologrammeMs: 2600, // l'avatar du joueur en hologramme face à l'adversaire, au début et à la fin
@@ -3009,13 +3021,13 @@ export const REGLES = {
     // (énervé), il est en zone rouge (fatigué), il est mené d'au moins `ecartTriste` points (triste). Sinon : neutre.
     humeur: { ecartTriste: 4, noms: { neutre: 'concentré', joyeux: 'joyeux', enerve: 'énervé', fatigue: 'fatigué', triste: 'triste' } },
     // Les rappels lumineux : une action qui déclencherait un combo, une action jouable en spéciale.
-    rappels: { combo: 'Combo', speciale: 'Spéciale' },
+    rappels: { combo: 'Combo', speciale: 'Spéciale', ouverte: 'Ouverte', aPreparer: 'À préparer', verrou: 'Verrouillé' },
     textes: {
       marque: 'BAM !', encaisse: 'AÏE !', rien: 'PFF…',
       question: 'Glisse la case : que fais-tu ?', quelle: { attaque: 'Quelle attaque ?', defense: 'Quelle défense ?', feinte: 'Quelle feinte ?', contre: 'Quel contre ?' },
       changer: 'Glisse encore pour changer de famille.', page: 'Touche ou glisse pour tourner la page',
       debut: 'Le combat commence', victoire: 'Victoire', defaite: 'Défaite', planche: 'La planche du combat', continuer: 'Continuer',
-      vide: 'Rien à jouer dans cette famille',
+      vide: 'Rien à jouer dans cette famille', verrouillee: 'Famille verrouillée pour ce tour',
     },
   },
   combatChrono: {
