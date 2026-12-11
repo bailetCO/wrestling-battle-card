@@ -2531,6 +2531,15 @@ faits. Le combat de cartes ne change pas.
   icône (le logo de l'action, son nom, ses points, les secondes de recharge). L'action touchée part et la famille se
   referme. Quand une technique adverse part : un « ! » saute au-dessus de la tête de l'adversaire et les familles qui
   peuvent répondre brillent fort. À portée, sans rien en cours, les familles prêtes brillent doucement.
+- **Fluidité (Corentin, 11/12/2026, lot 1-2-3).**
+  - **Action favorite** : la dernière action jouée d'une famille devient sa favorite (son logo s'affiche en petit sur
+    la famille). Un toucher court sur la famille la lance ; un appui long (0,35 s) ouvre toutes ses actions. Sans
+    favorite, ou si elle n'est pas jouable à cet instant, le toucher court ouvre les actions.
+  - **Recharge** : un cercle sombre qui se vide sur le rond de l'action, un voile qui descend sur la famille (la
+    recharge de sa favorite). Plus de secondes écrites.
+  - **Impact** : au sommet du geste de l'action réussie, 0,1 s d'arrêt sur image (pas en ligne), un zoom, une secousse
+    et un éclair (doré pour moi, rouge contre moi) ; un son quand je marque, quand je bloque, quand j'encaisse, quand
+    je lance, et une alerte quand la technique adverse part.
 - **À deux, en ligne (étape 6).** Le téléphone qui crée la salle
   arbitre : lui seul fait tourner les règles et tire le hasard. L'invité envoie où il va et ses actions (15 fois par
   seconde), et reçoit l'état complet du combat (10 fois par seconde). Une action de l'invité est numérotée et répétée

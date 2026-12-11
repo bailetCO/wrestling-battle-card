@@ -8,7 +8,7 @@
 
 import '../tapis.css';
 import {
-  ACTIONS, REGLES, avancer, chronoAffiche, choixPossibles, creerCombatChrono, deciderTapis, distanceLutteurs, jouerTouche, lancer,
+  ACTIONS, REGLES, dureeRecharge, familleJouee, partRecharge, toucherFamille, avancer, chronoAffiche, choixPossibles, creerCombatChrono, deciderTapis, distanceLutteurs, jouerTouche, lancer,
   memoireTapis, niveauCerveauMonde, occasionDos, ordiPrendLeDos, phaseChrono, posesTapis, prendreLeDosChrono,
   rechargeRestante, refusLancer, refusRepondre, refusSouffler, repondre, souffler, vitesseDuDoigt, vueDeLAttaque, zoneEndurance,
   type Choix, type EtatChrono, type Joueur, type MemoireTapis, type NiveauCerveau, type Point, type PoseTapis,
@@ -16,6 +16,7 @@ import {
 import { modeleDe } from '../../moteur/modeles-monde';
 import type { TapisLance } from '../../monde/tapis';
 import { versionApercu } from '../canal';
+import { jouer as son } from '../son';
 import { ICONE, NOM_FAMILLE } from '../textes';
 import { S, app, echap, libelleAction, moiNom } from './commun';
 import { modeleJoueurAuDepart } from './skins';
@@ -189,6 +190,7 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
 
   // ---------- Les touches : les familles, puis les actions de la famille ouverte ----------
   let ouverte: Groupe | null = null, voulu: string | null = null, dessin = '';
+  const favorites = new Map<Groupe, string>(); // la dernière action jouée de chaque famille
   const jeReponds = () => phaseChrono(e) === 'fenetre' && e.echange!.attaquant === adv;
   const refus = (c: Choix): string | null => (c.action === 'souffle' ? refusSouffler(e, moi) : jeReponds() ? refusRepondre(e, moi, c) : refusLancer(e, moi, c));
   const mesChoix = (): Choix[] => {
@@ -206,7 +208,10 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
     if (ouverte && !parGroupe.has(ouverte)) ouverte = null;
     const fam = GROUPES.filter((g) => parGroupe.has(g)).map((g) => {
       const prets = parGroupe.get(g)!.filter((c) => refus(c) === null).length;
-      return `<button class="t-famille fam-${g}${ouverte === g ? ' ouverte' : ''}${prets ? ' prete' : ''}" data-famille="${g}"><span class="ico">${ICONE[g === 'secours' ? 'souffle' : g]}</span><b>${NOM_GROUPE[g]}</b></button>`;
+      // Sa favorite (la dernière action jouée de la famille) : son logo en petit, elle part d'un toucher court.
+      const f = favorites.get(g), fav = f && parGroupe.get(g)!.some((c) => cle(c) === f) ? f.replace('*', '') : null;
+      const logo = fav ? `<img class="t-fav img-secours" src="${import.meta.env?.BASE_URL ?? './'}ui/icones/action-${fav === 'souffle' ? 'endurance' : fav === 'lutte' ? 'force' : fav}.webp" alt="">` : '';
+      return `<button class="t-famille fam-${g}${ouverte === g ? ' ouverte' : ''}${prets ? ' prete' : ''}" data-famille="${g}"><span class="ico">${ICONE[g === 'secours' ? 'souffle' : g]}</span><b>${NOM_GROUPE[g]}</b>${logo}<u class="t-rech"></u></button>`;
     }).join('');
     const act = ouverte ? parGroupe.get(ouverte)!.map((c) => {
       const fam = groupeDe(c), image = c.action === 'souffle' ? 'endurance' : c.action === 'lutte' ? 'force' : c.action;
@@ -229,19 +234,43 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
     if (ouverte) for (const b of elActions.querySelectorAll<HTMLButtonElement>('[data-choix]')) {
       const c = parGroupe.get(ouverte)!.find((x) => cle(x) === b.dataset.choix);
       if (!c) continue;
-      const reste = rechargeRestante(e, moi, c), em = b.querySelector('em')!, texte = reste > 0 ? `${reste.toFixed(1).replace('.', ',')}` : '';
+      const part = partRecharge(rechargeRestante(e, moi, c), dureeRecharge(e, moi, c)), em = b.querySelector<HTMLElement>('em')!;
       b.disabled = refus(c) !== null;
-      if (em.textContent !== texte) { em.textContent = texte; em.hidden = !texte; }
+      em.hidden = part <= 0;
+      em.style.setProperty('--r', part.toFixed(3)); // le cercle de recharge se vide
+    }
+    // Sur chaque famille : la recharge de sa favorite (sans favorite : celle de son action la plus proche d'être prête).
+    for (const b of elFamilles.querySelectorAll<HTMLElement>('[data-famille]')) {
+      const g = b.dataset.famille as Groupe, liste = parGroupe.get(g) ?? [], f = favorites.get(g);
+      const vues = liste.filter((c) => !f || cle(c) === f), parts = (vues.length ? vues : liste).map((c) => partRecharge(rechargeRestante(e, moi, c), dureeRecharge(e, moi, c)));
+      b.querySelector<HTMLElement>('.t-rech')!.style.setProperty('--r', (parts.length ? Math.min(...parts) : 0).toFixed(3));
     }
   };
+  // Toucher court sur une famille : sa favorite part (sans favorite jouable : ses actions s'ouvrent). Appui long : ses
+  // actions s'ouvrent, pour en choisir une autre. Une action touchée devient la favorite de sa famille.
+  let presse: { g: Groupe; minuterie: number } | null = null;
+  const permisesDe = (g: Groupe): string[] => mesChoix().filter((c) => groupeDe(c) === g && refus(c) === null && (c.action !== 'fuite' || jeReponds())).map(cle);
   const appui = (ev: Event) => {
     const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-famille],[data-choix]');
     if (!b) return;
     ev.preventDefault();
-    if (b.dataset.famille) ouverte = ouverte === b.dataset.famille ? null : (b.dataset.famille as Groupe);
-    else if (!b.hasAttribute('disabled')) { voulu = b.dataset.choix!; ouverte = null; } // l'action part : la famille se referme
+    if (b.dataset.famille) {
+      const g = b.dataset.famille as Groupe;
+      if (ouverte === g) { ouverte = null; return; }
+      if (presse) clearTimeout(presse.minuterie);
+      presse = { g, minuterie: window.setTimeout(() => { presse = null; ouverte = g; }, E.touches.appuiLongMs) };
+    } else if (!b.hasAttribute('disabled')) { voulu = b.dataset.choix!; ouverte = null; } // l'action part : la famille se referme
+  };
+  const relache = () => {
+    if (!presse) return;
+    clearTimeout(presse.minuterie);
+    const g = presse.g, k = toucherFamille(favorites.get(g) ?? null, permisesDe(g));
+    presse = null;
+    if (k) { voulu = k; ouverte = null; } else ouverte = g;
   };
   q('.tapis-bas').addEventListener('pointerdown', appui);
+  window.addEventListener('pointerup', relache);
+  window.addEventListener('pointercancel', relache);
 
   const message = (texte: string, ms = 2600) => { elMessage.textContent = texte; messageFin = performance.now() + ms; };
   let messageFin = 0;
@@ -252,6 +281,7 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
     if (r) return r;
     const refuse = meneur.toucher(k);
     e = meneur.etat();
+    if (!refuse) { favorites.set(groupeDe(c), k); son('action'); }
     return refuse;
   };
 
@@ -323,6 +353,7 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
     dessinerTouches();
   };
   const elNomAdverse = q('[data-nom-adverse]');
+  let gel = 0, impactVu = e.combat.tourGlobal, alerteVue = false;
   const boucle = (maintenant: number) => {
     if (fini) return;
     image = requestAnimationFrame(boucle);
@@ -342,11 +373,28 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
       if (charge && pretDepuis === 0 && ((tapis && tapis.modeles().every(Boolean)) || attendu > E.attenteModelesMs)) { pretDepuis = maintenant; message('Prêts ?', E.departMs); }
       if (pretDepuis && maintenant - pretDepuis >= E.departMs) { parti = true; message('Luttez !', 900); }
     }
-    if (!parti) reste = 0;
+    if (!parti || maintenant < gel) reste = 0; // avant le départ, ou arrêt sur image de l'impact
     if (voulu) { if (parti) { const r = jouer(voulu); if (r) message(r, 1400); } voulu = null; }
     const v = vitesseJoueur(), posAvant = e.pos;
     if (charge) meneur.avancer(reste, moi === 0 ? v : { x: -v.x, z: -v.z });
     e = meneur.etat();
+    // L'impact : au sommet du geste de l'action réussie, un court arrêt sur image, un zoom, une secousse et un son.
+    if (e.joue && e.cinematique > 0 && e.joue.duree > 0 && impactVu !== e.combat.tourGlobal) {
+      const famille = familleJouee(e), sommet = famille ? E.gestes[famille].sommet : 0.4;
+      if (1 - e.cinematique / e.joue.duree >= sommet) {
+        impactVu = e.combat.tourGlobal;
+        if (!meneur.attente) gel = maintenant + E.impact.arretMs; // en ligne, le temps ne s'arrête pas pour un seul joueur
+        const a = e.joue.choix.action, marque = a !== 'lutte' && a !== 'souffle' && ACTIONS[a].points > 0;
+        son(e.joue.gagnant !== moi ? 'encaisse' : marque ? 'marque' : 'bloque');
+        racine.classList.remove('impact'); void racine.offsetWidth; racine.classList.add('impact');
+        racine.dataset.impact = e.joue.gagnant === moi ? 'moi' : 'lui';
+        setTimeout(() => racine.classList.remove('impact'), E.impact.effetMs);
+      }
+    }
+    // Sa technique part : un son d'alerte, une fois.
+    const arrive = !!e.echange && e.echange.attaquant === adv;
+    if (arrive && !alerteVue) son('alerte');
+    alerteVue = arrive;
     const annonce = meneur.annonce?.();
     if (annonce) message(annonce, 1400);
     if (elNomAdverse.textContent !== meneur.nomAdverse()) elNomAdverse.textContent = meneur.nomAdverse();
@@ -383,6 +431,9 @@ export function ouvrirTapis(meneur: MeneurTapis, retour: string) {
       window.removeEventListener('pointermove', bouge);
       window.removeEventListener('pointerup', leve);
       window.removeEventListener('pointercancel', leve);
+      window.removeEventListener('pointerup', relache);
+      window.removeEventListener('pointercancel', relache);
+      if (presse) clearTimeout(presse.minuterie);
       window.removeEventListener('keydown', clavier);
       window.removeEventListener('keyup', clavier);
       window.removeEventListener('hashchange', partir);

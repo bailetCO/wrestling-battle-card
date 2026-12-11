@@ -3045,6 +3045,10 @@ export const REGLES = {
     ecran: {
       adversaires: ['malik'] as readonly string[], // les combats du monde qui se jouent sur le tapis (les autres : en cartes)
       camera: { champ: 38, plongee: 0.62, marge: 1.04, viseY: 0.7, decalage: 0.07, tour: 0.7 }, // `tour` : largeur du tour bleu, en mètres ; // `decalage` : part de la hauteur de l'écran dont l'image remonte // degrés ; radians au-dessus de l'horizontale ; marge autour du cercle
+      // Les touches : un toucher court lance l'action favorite de la famille, un appui de `appuiLongMs` ouvre ses actions.
+      touches: { appuiLongMs: 350 },
+      // L'impact d'une action réussie : `arretMs` d'arrêt sur image (pas en ligne), puis `effetMs` de zoom et de secousse.
+      impact: { arretMs: 100, effetMs: 260 },
       manette: { rayonPx: 46, mortPx: 6 }, // course du doigt pour la vitesse maximale ; en dessous de `mortPx`, on ne bouge pas
       marche: { cadence: 9, jambes: 0.22 }, // balancement des jambes autour de la garde, en déplacement
       dosMs: 1500, // durée d'affichage du bouton « Prendre le dos »

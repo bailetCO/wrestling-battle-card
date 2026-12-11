@@ -1096,3 +1096,12 @@ dans l'arène, Légendaire dans la tour.
 - Mesure après ces règles (`npm run tapis -- 1000`) : facile 79,1 %, normal 63,7 %, fort 44,5 %, expert 32,1 % (avant :
   78,6 / 65,0 / 48,1 / 32,7). Sorties de zone gagnées par l'ordinateur fort : 0,64 par combat.
 - Limite : le joueur simulé ne pousse pas et n'esquive pas la poussée ; l'effet réel sur un humain reste à sentir.
+
+## Combat 3D : analyse des jeux du marché et lot « fluidité » 1-2-3 (11/12/2026) — codé
+
+- Analyse demandée par Corentin (mondes ouverts mobiles, jeux de lutte scénarisés) : 8 pistes proposées. Validées et
+  codées : 1 action favorite par famille, 2 impact (arrêt sur image, zoom, sons), 3 recharge en cercle.
+- En attente de décision : 4 pas d'élan automatique, 5 réponse parfaite (bonus), 6 coup décisif mis en scène,
+  7 corps à corps en phase (lutte en chaîne), 8 combat sans coupure dans le monde.
+- Chiffres choisis par Claude : appui long 0,35 s ; arrêt sur image 0,1 s ; effet 0,26 s (`ecran.touches`, `ecran.impact`).
+- Non vérifié : les sons et la sensation de l'arrêt sur image (le robot ne les juge pas) ; à sentir sur le téléphone.
