@@ -1114,3 +1114,26 @@ dans l'arène, Légendaire dans la tour.
 - Choix de Claude, à confirmer : l'ordinateur facile réagit en 1,6 à 2,4 s (avant 0,8 à 1,4 s), pour qu'il continue de
   rater parfois sa réponse de très près. Mesure sur 1 000 combats : facile 76,7 % (cible 80), normal 63,7 % (60),
   fort 44,5 % (45), expert 32,1 %.
+
+## Nouveau format de combat : le combat à choix, en scènes dessinées (11/12/2026) — idées gardées, rien de codé
+
+- Constat de Corentin : le combat 3D au chrono ne sera jamais au niveau visuel voulu avec nos outils. Il reste de côté
+  sur la branche `claude/combat-3d-review-u1noi9` (non versé dans `monde-ouvert`).
+- Idée : un combat « à choix », comme les jeux scénarisés. Une scène pose la situation, le joueur choisit, la scène
+  dessinée de la technique se joue. En ligne : la même scène de choix chez les deux joueurs, on attend les deux choix ;
+  pas de réponse à la fin du temps = action ratée.
+- Conseil de Claude, à trancher par Corentin : scènes dessinées à l'avance, mais résultat calculé par les règles
+  actuelles (points, endurance, précision) ; quelques combats d'histoire peuvent être entièrement scénarisés.
+- Maquettes (page claude.ai « WBC — combat à choix : 5 maquettes », https://claude.ai/artifact/UazhphjwY1A6y9q47yQtkW),
+  un style par onglet, cinq planches chacun (le choix, la révélation, la scène, l'attente en ligne, la fin) :
+  1. Ronds d'action (sombre et doré, on touche un rond) ;
+  2. Bande dessinée (papier, cases, « BAM ! », planche du combat à garder) ;
+  3. Cartes en main (on lève une carte, les deux cartes se retournent ensemble) ;
+  4. Retransmission TV (bandeau « Direct », commentateur, ralenti, temps forts) ;
+  5. Glisser (on glisse la scène vers une famille, puis on touche l'action) ;
+  6. BD + glisser (mélange demandé par Corentin).
+- **Idée de Corentin : un style de combat par lieu du monde** (USA, Japon, etc.). Chaque pays ou région aurait son
+  habillage et sa façon de jouer, piochés parmi ces styles. À répartir plus tard (quel style pour quel lieu).
+- Ce qui se fait ailleurs (résumé) : choix au chrono des jeux d'histoire (Telltale, As Dusk Falls, qui permet de couper
+  les chronos) ; Sorcery! (combat rejouable) ; Yomi (choix secrets révélés ensemble ; penser à donner des indices sur
+  l'adversaire pour que le choix ne soit pas du hasard).
