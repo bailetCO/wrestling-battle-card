@@ -2018,7 +2018,8 @@ export const REGLES = {
         tolerance: 0.012, tours: 24, pasBras: [0.6, 0.3, 0.15, 0.07], fidelite: 0.01,
         // Rien ne saute d'une image à l'autre : le déplacement glisse à `vitesse` (tailles par seconde) au plus, un bras qui se
         // dégage tourne à `vitesseBras` (radians par seconde) au plus. `portee` : au-delà (tailles), deux lutteurs ne se touchent pas.
-        vitesse: 1.2, vitesseBras: 12, portee: 1.6,
+        vitesse: 2.4, vitesseBras: 12, portee: 1.6,
+        dessus: 0.7, couche: 0.9, auSol: 0.12, // `auSol` : couché plus bas que ça (tailles), le défenseur est par terre ; `couche` : penché de plus que ça (radians), l'attaquant est couché sur l'autre et peut être soulevé ; `dessus` : à partir de quand l'un est « sur » l'autre (part verticale du contact) : au-dessous, on se repousse à plat
         ecarteBras: [-0.2, 1.7], // jusqu'où l'épaule s'ouvre sur le côté quand un bras se dégage (radians)
         pivots: { bassin: 0.559, taille: 0.588, cou: 0.871, epaule: { x: 0.126, y: 0.835 }, coude: 0.165, poignet: 0.147, hanche: { x: 0.053, y: 0.529 }, genou: 0.247, cheville: 0.235 },
         rayons: { bassin: 0.06, buste: 0.07, epaules: 0.036, tete: 0.058, bras: 0.03, avantBras: 0.025, cuisse: 0.044, tibia: 0.032, pied: 0.027 },
@@ -2108,7 +2109,7 @@ export const REGLES = {
         // charge, l'autre passe par-dessus jambes en l'air, lui finit un genou au sol. Bras à la volée : garde mains hautes,
         // un bras sous l'aisselle, il enroule, pivote, charge, puis même fin.
         'arrache-tete': {
-          nom: 'Arraché de tête', ambiance: true,
+          nom: 'Arraché de tête', ambiance: true, solide: true,
           phases: [{id: 'prise', fin: 0.4, attaquant: 'debout', defenseur: 'debout'}, {id: 'tire', fin: 0.95, attaquant: 'debout', defenseur: 'debout'}, {id: 'roulade', fin: 1.5, attaquant: 'debout', defenseur: 'dos'}, {id: 'fin', fin: 1.9, attaquant: 'debout', defenseur: 'dos'}],
           poses: [
             {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},
@@ -2121,7 +2122,7 @@ export const REGLES = {
           ],
         },
         'hanche': {
-          nom: 'Hanché', ambiance: true,
+          nom: 'Hanché', ambiance: true, solide: true,
           phases: [{id: 'prise', fin: 0.4, attaquant: 'debout', defenseur: 'debout'}, {id: 'entree', fin: 0.9, attaquant: 'debout', defenseur: 'debout'}, {id: 'projection', fin: 1.4, attaquant: 'genou-pied', defenseur: 'dos'}, {id: 'fin', fin: 1.8, attaquant: 'genou-pied', defenseur: 'dos'}],
           poses: [
             {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},
@@ -2134,7 +2135,7 @@ export const REGLES = {
           ],
         },
         'bras-volee': {
-          nom: 'Bras à la volée', ambiance: true,
+          nom: 'Bras à la volée', ambiance: true, solide: true,
           phases: [{id: 'prise', fin: 0.35, attaquant: 'debout', defenseur: 'debout'}, {id: 'entree', fin: 0.9, attaquant: 'debout', defenseur: 'debout'}, {id: 'projection', fin: 1.4, attaquant: 'genou-pied', defenseur: 'dos'}, {id: 'fin', fin: 1.8, attaquant: 'genou-pied', defenseur: 'dos'}],
           poses: [
             {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},

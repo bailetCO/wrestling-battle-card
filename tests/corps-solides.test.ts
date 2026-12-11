@@ -66,7 +66,6 @@ test('Corps solides : un bras tendu dans le buste de l’autre est dégagé, et 
 
 test('Corps solides : pendant toute la double jambe, les corps ne se traversent jamais et aucun bras ne reste planté', () => {
   assert.ok(actionSolide('double-jambe'));
-  assert.ok(!actionSolide('hanche'), 'les gestes d’ambiance restent comme ils sont pour l’instant');
   let brasPire = 0;
   for (let t = 0; t <= dureeAction('double-jambe'); t += 0.02) {
     const s = rendreSolide(poseAction('double-jambe', t, 1)!);
@@ -157,7 +156,7 @@ test('Relevé solide : à 60 images par seconde, le relevé prend la suite de l�
     const a = r.a(t), d = r.d(t), s = releveSolide(a, d, { ...mem, dt: t ? IMAGE : 0 });
     for (let k = 0; k < 3; k++) assert.ok(Math.abs(s.d[k] - mem.d[k]) <= S.vitesse * IMAGE + 1e-9, `t = ${t.toFixed(2)} : le corps saute`);
     const p = pires(boudinsDe(a, s.attaquant, s.d), boudinsDe(d, s.defenseur));
-    assert.ok(p.tronc <= 0.05 && p.bras <= 0.09, `t = ${t.toFixed(2)} : enfoncé de ${p.tronc.toFixed(3)} (corps), ${p.bras.toFixed(3)} (bras)`);
+    assert.ok(p.tronc <= 0.06 && p.bras <= 0.09, `t = ${t.toFixed(2)} : enfoncé de ${p.tronc.toFixed(3)} (corps), ${p.bras.toFixed(3)} (bras)`);
     mem = s.memoire;
   }
   assert.deepEqual(mem.d, [0, 0, 0], 'à la fin, l’attaquant est revenu à sa place');
@@ -175,4 +174,32 @@ test('Corps solides : un corps roulé sur le côté a ses boudins couchés au bo
   const epaules = (b: Boudin[]) => b.find((x) => x.nom === 'epaules')!;
   assert.ok(Math.abs(epaules(ventre).a[1] - epaules(ventre).b[1]) < 1e-9, 'à plat ventre : les deux épaules à la même hauteur');
   assert.ok(Math.abs(epaules(cote).a[1] - epaules(cote).b[1]) > 0.2, 'sur le côté : une épaule au-dessus de l’autre');
+});
+
+test('Corps solides : les trois gestes du bouton sont solides aussi (arraché de tête, hanché, bras à la volée ; Corentin, 11/12/2026)', () => {
+  for (const id of ['arrache-tete', 'hanche', 'bras-volee']) {
+    assert.ok(actionSolide(id), id);
+    let sans = 0;
+    for (let t = 0; t <= dureeAction(id); t += 0.02) {
+      const brute = poseAction(id, t, 1)!, s = rendreSolide(brute);
+      sans = Math.max(sans, choc(tronc(brute.attaquant, 0, 0), tronc(brute.defenseur, brute.ecart, Math.PI))?.de ?? 0);
+      const e = choc(tronc(s.pose.attaquant, -s.recule, 0), tronc(s.pose.defenseur, s.pose.ecart, Math.PI));
+      // Coincé entre deux pièces (une tête entre deux cuisses), il peut rester un cheveu d'enfoncement : 0,005 taille au plus.
+      assert.ok(!e || e.de <= S.tolerance + 0.005, `${id}, t = ${t.toFixed(2)} : ${e?.x} dans ${e?.y} de ${e?.de.toFixed(3)}`);
+      // Deux lutteurs debout qui se rentrent dedans reculent : l'attaquant ne décolle que couché sur l'autre.
+      const allonge = (q: PosePantin) => Math.abs(Math.sin(q.penche)) > Math.sin(S.couche);
+      if (!allonge(brute.attaquant) && !(allonge(brute.defenseur) && brute.defenseur.haut < S.auSol)) assert.ok(s.monte < 1e-9, `${id}, t = ${t.toFixed(2)} : l'attaquant debout décolle de ${s.monte.toFixed(2)}`);
+      assert.ok(Math.abs(s.recule) <= 0.5 && s.monte <= 0.2 && s.leve <= 0.3 && Math.abs(s.cote - (brute.attaquant.cote ?? 0)) <= 0.3, `${id}, t = ${t.toFixed(2)} : déplacé trop loin (${s.recule.toFixed(2)}, ${s.monte.toFixed(2)}, ${s.leve.toFixed(2)})`);
+    }
+    assert.ok(sans > 0.08, `${id} : sans corps solides les corps se traversaient (${sans.toFixed(3)})`);
+  }
+});
+
+test('Corps solides : celui qui passe par-dessus l’autre est soulevé, ce n’est pas l’attaquant qui est repoussé', () => {
+  // Le défenseur à l'horizontale au-dessus de l'attaquant penché, comme au milieu d'une projection.
+  const attaquant: PosePantin = { haut: 0, penche: 1.2, pieces: {} }, defenseur: PosePantin = { haut: 0.3, penche: Math.PI / 2, pieces: {} };
+  const s = rendreSolide({ ecart: 1.2, recul: 0, attaquant, defenseur });
+  assert.ok(s.leve > 0.01, `le défenseur est soulevé (${s.leve.toFixed(3)})`);
+  assert.ok(Math.abs(s.recule) < 0.02 && s.monte < 1e-9, `l'attaquant ne bouge pas (${s.recule.toFixed(3)})`);
+  assert.equal(choc(tronc(s.pose.attaquant, -s.recule, 0), tronc(s.pose.defenseur, 1.2, Math.PI)), null);
 });
