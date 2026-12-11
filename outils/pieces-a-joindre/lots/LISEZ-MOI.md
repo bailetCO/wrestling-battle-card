@@ -203,3 +203,5 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
 - `usa-new-york.json` : carte USA, New York (10/12/2026) : l'hôtesse de la Tour des Champions universitaires (fiche pour son
   modèle 3D), une planche de 4 icônes (tour, trottinette, hélicoptère, route barrée), l'illustration d'annonce
   « USA Adventure », page https://claude.ai/artifact/RAgmLqqDxX54rr6saFDHTQ.
+- `ny-badge-dos.json` : badge « New York Collection » et dos de carte de la série New York (11/12/2026), page
+  https://claude.ai/artifact/8oJe65fXqqbkK1fxgmdBbd (aucune photo). Sorties : `generations/ny/badge.png`, `generations/ny/dos.png`.

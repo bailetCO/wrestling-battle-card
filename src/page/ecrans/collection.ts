@@ -3,7 +3,7 @@ import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
-import { CARTES_NY, CARTES_BEACH, EVENEMENT_BEACH, RARETES_BEACH, BONUS_GRAND_CHAMPION, CARTES_GRAND_CHAMPION, CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
+import { CARTES_NY, RARETES_NY, CARTES_BEACH, EVENEMENT_BEACH, RARETES_BEACH, BONUS_GRAND_CHAMPION, CARTES_GRAND_CHAMPION, CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
 import { apparenceDe } from '../portrait';
@@ -16,7 +16,7 @@ import { jourDe } from '../club';
 import { evenementNemeaEnCours, marquesVisibles, quetesDeCarte } from '../marques';
 import { beachVisible, cartesBeachVisibles, evenementBeachEnCours, finBeach, quetesBeach } from '../beach';
 import { estAdmin } from '../dev';
-import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_BEACH, TOTAL_CLASSIQUE, TOTAL_MARQUES, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
+import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_BEACH, TOTAL_NY, TOTAL_CLASSIQUE, TOTAL_MARQUES, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
 import { jouer } from '../son';
 const IMAGES = import.meta.env?.BASE_URL ?? './';
 import { blocQuetesJetons } from './marche-noel';
@@ -223,11 +223,14 @@ export function compteCollections(): { id: IdSerie; nom: string; n: number; tota
     { id: 'base', nom: 'Série de base', n: illustrationsObtenues(ILLUS_BASE()), total: TOTAL_BASE },
     ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', n: illustrationsObtenues(CARTES_MARQUES), total: TOTAL_MARQUES }] : []),
     ...(beachOuverte() ? [{ id: 'beach' as IdSerie, nom: 'Beach Wrestling Summer', n: illustrationsObtenues(CARTES_BEACH), total: TOTAL_BEACH }] : []),
+    ...(nyOuverte() ? [{ id: 'ny' as IdSerie, nom: 'New York', n: illustrationsObtenues(CARTES_NY), total: TOTAL_NY }] : []),
   ];
 }
 // Série Beach Wrestling Summer (07/12/2026) : visible dès le début de l'événement (aperçu pour l'administrateur), et pour
 // toujours dès qu'une de ses cartes est gagnée.
 const beachOuverte = () => beachVisible(jourDe(), estAdmin()) || CARTES_BEACH.some((l) => possede(S.collection, l.id));
+// Série New York (11/12/2026) : l'onglet apparaît dès qu'une de ses cartes est gagnée (toujours pour l'administrateur).
+const nyOuverte = () => estAdmin() || CARTES_NY.some((l) => possede(S.collection, l.id));
 // Collection Marques & Sponsors (05/12/2026) : visible dès le début de l'événement Nemea (aperçu pour l'administrateur),
 // et pour toujours dès qu'une de ses cartes est gagnée.
 const marquesOuvertes = () => marquesVisibles(jourDe(), estAdmin()) || CARTES_MARQUES.some((l) => possede(S.collection, l.id));
@@ -240,6 +243,7 @@ function ongletsSeries(): string {
   const liste: { id: IdSerie | 'objets'; nom: string; info: string; ico?: string }[] = [
     // Édition Grand Champion (07/12/2026) : pour l'instant, seulement pour l'administrateur.
     ...(estAdmin() ? [{ id: 'grandchampion' as IdSerie, nom: 'Grand Champion', ico: 'createur', info: 'admin' }] : []),
+    ...(nyOuverte() ? [{ id: 'ny' as IdSerie, nom: 'New York', info: `${illustrationsObtenues(CARTES_NY)}/${String(TOTAL_NY).padStart(3, '0')}` }] : []),
     ...(beachOuverte() ? [{ id: 'beach' as IdSerie, nom: 'Beach', ico: 'beach', info: `${illustrationsObtenues(CARTES_BEACH)}/${String(TOTAL_BEACH).padStart(3, '0')}` }] : []),
     ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', ico: 'marques', info: `${illustrationsObtenues(CARTES_MARQUES)}/${String(TOTAL_MARQUES).padStart(3, '0')}` }] : []),
     ...(() => { const [cl, no] = compteCollections(); return [
@@ -374,6 +378,22 @@ function contenuMarques(): string {
 
 // Série Beach Wrestling Summer (07/12/2026) : les cartes rangées par rareté (une bande par rareté), les quêtes de
 // l'événement et les moyens de gagner les cartes.
+// Onglet New York : les cinq champions de quartier, l'Épique puis la Légendaire ; les cartes gagnées d'abord.
+function contenuNY(): string {
+  const n = CARTES_NY.filter((l) => possede(S.collection, l.id)).length;
+  const bandes = RARETES_NY.map((r) => {
+    const liste = CARTES_NY.filter((l) => l.rarete === r);
+    const triees = [...liste.filter((l) => possede(S.collection, l.id)), ...liste.filter((l) => !possede(S.collection, l.id))];
+    return `<h3 class="beach-rarete">${NOM_RARETE[r]} <small>${liste.filter((l) => possede(S.collection, l.id)).length}/${liste.length}</small></h3>
+      ${glissant(`col:ny:${r}`, triees.map((l) => miniCarteCollection(l)))}`;
+  }).join('');
+  return `
+    <section class="groupe serie-ny">
+      <h2>New York <small>${n}/${CARTES_NY.length} cartes</small></h2>
+      <p class="note">Les cinq champions de quartier de New York. L'Épique se gagne en battant le champion dans son arène, la Légendaire à son étage de la grande montée de la Tour des Champions.</p>
+      ${bandes}
+    </section>`;
+}
 function contenuBeach(): string {
   const jour = jourDe();
   const enCours = evenementBeachEnCours(jour);
@@ -588,7 +608,7 @@ function choixEchange(id: string, refus?: string) {
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
-  const groupes = ongletSerie === 'objets' ? contenuObjets() : ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : ongletSerie === 'beach' ? contenuBeach() : ongletSerie === 'grandchampion' ? contenuGrandChampion() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
+  const groupes = ongletSerie === 'objets' ? contenuObjets() : ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : ongletSerie === 'beach' ? contenuBeach() : ongletSerie === 'ny' ? contenuNY() : ongletSerie === 'grandchampion' ? contenuGrandChampion() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
     : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre)))
     // Série de base : sans ses épiques et légendaires, rangées dans l'onglet Classique (03/12/2026).
     .map((g) => (ongletSerie === 'base' ? { ...g, liste: g.liste.filter((l) => !baseClassique(l.id)) } : g)).filter((g) => g.liste.length).map(({ titre, liste }) => {
@@ -817,6 +837,7 @@ export function blocCadres(def: DefLutteur): string {
 // Où obtenir une carte qu'on n'a pas encore (28/11/2026).
 export function ouObtenir(def: DefLutteur): string {
   if (serieDe(def.id) === 'classique') return `Collection classique : toute l'année dans les boosters (classique ${Math.round(CHANCES_CLASSIQUE.classique * 100)} %, rare ${Math.round(CHANCES_CLASSIQUE.rare * 100)} %, épique ${Math.round(CHANCES_CLASSIQUE.epique * 100)} %).`;
+  if (serieDe(def.id) === 'ny') return 'Série New York : l\'Épique en battant le champion dans son arène de New York, la Légendaire à son étage de la grande montée de la Tour des Champions.';
   if (serieDe(def.id) === 'beach') return `Beach Wrestling Summer : pendant l'événement (dès le ${dateCourte(EVENEMENT_BEACH.debut)}), dans les boosters, avec les quêtes de l'événement et avec les boosters Beach de la Boutique.`;
   if (serieDe(def.id) === 'marques') return `Marques & Sponsors : quêtes de l'événement Nemea, du ${dateCourte(EVENEMENT_NEMEA.debut)} au ${dateCourte(EVENEMENT_NEMEA.fin)} (5 quêtes par carte).`;
   if (serieDe(def.id) === 'noel') return 'Série Noël : pendant l\'événement de Noël (cadeaux d\'événement, quêtes, boutique, booster du 24 décembre).';

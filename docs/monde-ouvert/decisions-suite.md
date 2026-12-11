@@ -590,3 +590,8 @@ dans l'arène, Légendaire dans la tour.
   l'équipe) ; un dos de carte New York. Photo : `docs/monde-ouvert/photos/cartes-ny/theme-new-york.jpg`.
 - Robot, tour complet du 11/12 : 3 défauts hors de ce travail (fiche « Mon équipe » au club et au vestiaire ; « Régler
   le monde » de la Caméra de Corentin). La discussion principale annonce en avoir réglé (commit fd7670b6, sa branche).
+- Suite (même jour, mots de Corentin : « ajouter l'onglet dans la collection », « préparer un badge peint et un dos de
+  carte New York ») : onglet « New York » de la Collection (visible dès qu'une carte New York est gagnée, toujours pour
+  l'administrateur : choix de la discussion) ; « où l'obtenir » d'une carte New York. Badge et dos : lot
+  `outils/pieces-a-joindre/lots/ny-badge-dos.json`, page https://claude.ai/artifact/8oJe65fXqqbkK1fxgmdBbd, à générer par
+  la session locale. En attendant : pastille « NY » en code, dos habituel. Onglet non photographié (même gabarit que Beach).
