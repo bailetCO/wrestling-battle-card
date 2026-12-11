@@ -508,3 +508,16 @@ dans l'arène, Légendaire dans la tour.
   bancs et les maisons restent des formes du code (pas de modèle demandé).
 - Non vérifié ici : les images par seconde sur un vrai iPhone (l'ordinateur de contrôle n'a pas de carte graphique).
 - Les 26 décors de l'île principale (paquets 1 à 5) attendent l'accord de Corentin.
+
+## Les 26 décors 3D de l'île principale (11/12/2026)
+
+- Posés dans le jeu : Maison du club, Maison du lutteur, Boutique, Vestiaire, Forge, Kiosque, École, Maison de Corentin, Port,
+  tableau des quêtes, boîte aux lettres, bunker (fermé et ouvert), avion, navette, portique des ponts, belvédère (mât, table,
+  bornes), balise de sentier, et les quatre arbres (cocotier, palmier, cactus, tamarinier) dessinés en séries par zones de 40 m.
+- Réglages dans `REGLES.monde.decors3d` (config.ts) ; fichiers dans `src/monde/modeles/decors/` (allégés : 2,0 Mo au lieu de 3,0).
+- Les mêmes modèles servent aux boîtes aux lettres et aux navettes des autres îles. À New York, les maisons restent des
+  immeubles : seuls la boîte aux lettres et le tableau des quêtes y sont repris (`enVille`).
+- En attente (`enAttente`) : `piste-elements` (manche à air, cabane, bornes) et `rocher`, pas encore posés.
+- Mesure (aperçu, 15 vues) : autant de triangles qu'avant (de −19 % à +22 % selon la vue), mais plus d'appels de dessin
+  (+0 % à +60 %, +28 % en moyenne). Fluidité réelle sur iPhone à vérifier par Corentin.
+- Photos : `docs/monde-ouvert/photos/ile-26-decors/`.
