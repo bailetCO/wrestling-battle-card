@@ -7,20 +7,28 @@
 
 import '../combat-bd.css';
 import {
-  ACTIONS, REGLES, caseDuTour, choixCerveau, choixPossibles, directionDeFamille, familleDuGlisse, jouerTour, niveauCerveauMonde,
-  onomatopeeBD, themeCombatBD, zoneEndurance,
-  type CaseBD, type Choix, type EtatCombat, type FamilleBD, type NiveauCerveau,
+  ACTIONS, REGLES, caseDuTour, choixCerveau, choixPossibles, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, niveauCerveauMonde,
+  onomatopeeBD, rappelBD, themeCombatBD, zoneEndurance,
+  type CaseBD, type Choix, type EtatCombat, type FamilleBD, type HumeurBD, type NiveauCerveau,
 } from '../../moteur';
 import { versionApercu } from '../canal';
 import { jouer as son } from '../son';
 import { NOM_FAMILLE } from '../textes';
-import { S, app, echap, libelleAction, moiNom, portrait } from './commun';
+import { S, app, echap, libelleAction, moiNom, portrait, vignette } from './commun';
 
 const B = REGLES.combatBD, T = B.textes;
 type Phase = 'debut' | 'choix' | 'action' | 'scene' | 'fin' | 'planche';
 const cle = (c: Choix): string => (c.speciale ? `${c.action}*` : c.action);
 const estSecours = (c: Choix) => c.action === 'lutte' || c.action === 'souffle' || c.action === 'fuite';
 const base = () => import.meta.env?.BASE_URL ?? './';
+// Le petit visage de l'humeur, dessiné au trait (pas d'image à charger) : les sourcils et la bouche changent.
+const VISAGE: Record<HumeurBD, string> = {
+  neutre: '<path d="M7 9h2M13 9h2M8 14.5h6"/>',
+  joyeux: '<path d="M7 9.5q1-1.5 2 0M13 9.5q1-1.5 2 0M7 13q4 4 8 0"/>',
+  enerve: '<path d="M6.5 7.5l3 1.5M15.5 7.5l-3 1.5M8 15q3-2.5 6 0"/>',
+  fatigue: '<path d="M7 9.5h2.5M12.5 9.5H15M9 14.5q2 1.5 4 0M16.5 11.5q1 2 0 3"/>',
+  triste: '<path d="M6.5 9l3-1M15.5 9l-3-1M8 15.5q3-3 6 0"/>',
+};
 const logo = (c: Choix) => `${base()}ui/icones/action-${c.action === 'souffle' ? 'endurance' : c.action === 'lutte' ? 'force' : c.action}.webp`;
 
 interface EnCours { arreter: () => void; phase: () => Phase; etat: () => EtatCombat; glisser: (f: FamilleBD) => void; jouer: (cle: string) => boolean; suite: () => void; choix: () => { cle: string; famille: string }[] }
@@ -56,16 +64,25 @@ export function ecranBD(qui: string, suite: () => void) {
     const l = e.joueurs[j];
     return `<div class="bd-jauge z-${zoneEndurance(l.endurance, l.def.enduranceMax, l.def)}"><i style="width:${Math.max(0, Math.round(100 * l.endurance / l.def.enduranceMax))}%"></i></div>`;
   };
+  // L'avatar hologramme de chaque joueur, dans son coin, à côté de son nom et de ses points : son humeur suit le combat.
+  const tete = (j: 0 | 1) => {
+    const h = humeurBD(e, j, cases[cases.length - 1] ?? null);
+    return `<span class="bd-tete h-${h}" role="img" aria-label="${j === 0 ? echap(moiNom()) : echap(nomLui)} : ${B.humeur.noms[h]}">${vignette(e.joueurs[j].def)}<svg class="bd-visage" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10"/>${VISAGE[h]}</svg></span>`;
+  };
   const entete = () => `
-    <header class="bd-score">
+    <header class="bd-haut"><div class="bd-temps">Période ${e.periode} · Tour ${e.tour}</div><button class="bd-quitter" aria-label="Abandonner le combat">×</button></header>
+    <div class="bd-score">
+      ${tete(0)}
       <div class="bd-camp moi"><b>${echap(moiNom())} <em>${e.joueurs[0].score}</em></b>${jauge(0)}</div>
-      <div class="bd-temps">Période ${e.periode}<small>Tour ${e.tour}</small></div>
       <div class="bd-camp lui"><b><em>${e.joueurs[1].score}</em> ${echap(nomLui)}</b>${jauge(1)}</div>
-      <button class="bd-quitter" aria-label="Abandonner le combat">×</button>
-    </header>`;
+      ${tete(1)}
+    </div>`;
+  const rappel = (c: Choix) => rappelBD(e, 0, c);
   const etiquette = (f: FamilleBD) => {
-    const n = deFamille(f).length;
-    return `<button class="bd-dir dir-${directionDeFamille(f)} fam-${f}${famille === f ? ' choisie' : ''}${n ? '' : ' vide'}" data-famille="${f}"><span class="bd-fleche"></span><b>${NOM_FAMILLE[f]}</b></button>`;
+    const liste = deFamille(f), n = liste.length;
+    // Le rappel lumineux se voit avant même de glisser : la famille qui cache un combo ou une spéciale brille.
+    const combo = liste.some((c) => rappel(c).combo), speciale = liste.some((c) => c.speciale);
+    return `<button class="bd-dir dir-${directionDeFamille(f)} fam-${f}${famille === f ? ' choisie' : ''}${n ? '' : ' vide'}${combo ? ' a-combo' : ''}${speciale ? ' a-speciale' : ''}" data-famille="${f}"><span class="bd-fleche"></span><b>${NOM_FAMILLE[f]}</b></button>`;
   };
   const recit = (): string => {
     const dernier = cases[cases.length - 1];
@@ -103,7 +120,7 @@ export function ecranBD(qui: string, suite: () => void) {
           ${etiquette('defense')}
         </div>
         <h1 class="bd-question">${famille ? T.quelle[famille] : T.question}</h1>
-        ${famille ? `<div class="bd-actions">${actions.length ? actions.map((c) => `<button class="bd-action fam-${famille}" data-choix="${cle(c)}"><img src="${logo(c)}" alt=""><b>${echap(nomAction(c))}</b>${ACTIONS[c.action as keyof typeof ACTIONS].points ? `<i>${ACTIONS[c.action as keyof typeof ACTIONS].points} pts</i>` : '<i>&nbsp;</i>'}</button>`).join('') : `<p class="bd-vide">${T.vide}</p>`}</div><p class="bd-aide">${T.changer}</p>` : ''}
+        ${famille ? `<div class="bd-actions">${actions.length ? actions.map((c) => { const r = rappel(c); return `<button class="bd-action fam-${famille}${r.combo ? ' a-combo' : ''}${r.speciale ? ' a-speciale' : ''}" data-choix="${cle(c)}"${r.combo ? ` title="${echap(r.combo)}"` : ''}>${r.speciale ? `<u class="bd-rappel speciale">★ ${B.rappels.speciale}</u>` : r.combo ? `<u class="bd-rappel combo">${B.rappels.combo}</u>` : ''}<img src="${logo(c)}" alt=""><b>${echap(nomAction(c))}</b>${ACTIONS[c.action as keyof typeof ACTIONS].points ? `<i>${ACTIONS[c.action as keyof typeof ACTIONS].points} pts</i>` : '<i>&nbsp;</i>'}</button>`; }).join('') : `<p class="bd-vide">${T.vide}</p>`}</div><p class="bd-aide">${T.changer}</p>` : ''}
         <div class="bd-secours">${secours.map((c) => `<button data-choix="${cle(c)}"><img src="${logo(c)}" alt=""><b>${echap(nomAction(c))}</b></button>`).join('')}</div>`;
       brancherGlisse();
       return;
@@ -112,7 +129,7 @@ export function ecranBD(qui: string, suite: () => void) {
       const c = cases[cases.length - 1], o = onomatopeeBD(c, 0);
       page.innerHTML = `${entete()}
         <div class="bd-duel"><span><img src="${logo(c.choix[0])}" alt=""><b>${echap(nomAction(c.choix[0]))}</b></span><i>contre</i><span><b>${echap(nomAction(c.choix[1]))}</b><img src="${logo(c.choix[1])}" alt=""></span></div>
-        <div class="bd-case bd-technique ton-${o.ton}"><img class="g" src="${logo(c.choix[0])}" alt=""><img class="d" src="${logo(c.choix[1])}" alt=""><strong>${echap(o.mot)}</strong></div>
+        <div class="bd-case bd-technique ton-${o.ton}"><img class="g" src="${logo(c.choix[0])}" alt=""><img class="d" src="${logo(c.choix[1])}" alt="">${c.textes.some((l) => /^Combo /.test(l)) ? `<u class="bd-rappel combo grand">${B.rappels.combo} !</u>` : c.choix[0].speciale || c.choix[1].speciale ? `<u class="bd-rappel speciale grand">★ ${B.rappels.speciale}</u>` : ''}<strong>${echap(o.mot)}</strong></div>
         <div class="bd-textes">${c.textes.slice(-4).map((l) => `<p>${echap(l)}</p>`).join('')}</div>
         <button class="bd-tourner">${T.page}</button>`;
       return;

@@ -9,8 +9,8 @@
 //     (journée de Malik finie, gardien déjà battu, pas le jour du fantôme…). Aucune récompense, aucun compteur n'est
 //     touché ici : le combat se lance ensuite par le chemin habituel (src/page/ecrans/combat.ts), qui les tient.
 //   - Ce qu'il fait et ce qu'il dit : `suiteAction`. Sa phrase est dite pendant qu'il se relève (src/moteur/releve.ts) ;
-//     le combat se lance une fois qu'il est debout (`attentePhrase`). Malik : tout de suite avec « Mon lutteur »,
-//     sans fenêtre de choix (`departDirect`).
+//     le combat se lance une fois qu'il est debout (`attentePhrase`), tout de suite et sans fenêtre de choix
+//     (`departDirect`, pour tous les combattants depuis le 11/12/2026).
 // Chiffres et textes : REGLES.monde.action (`suite`, `combats`, `semblant`). Les angles de la garde pour rire sont côté
 // affichage (src/monde/poses-semblant.ts) ; ici, seulement son déroulé (`instantSemblant`).
 import { REGLES } from './config';
@@ -120,13 +120,14 @@ export const choixDirect = (actions: readonly (string | null | undefined)[]): st
   actions.length === 1 && actions[0] && A.suite.choixDirects.includes(actions[0]) ? actions[0] : null;
 
 /**
- * Le combat qui part tout de suite avec « Mon lutteur », sans la fenêtre de choix « mon lutteur / mon équipe »
- * (Corentin, 10/12/2026 : la double jambe sur Malik). `actions` : les choix de sa fenêtre ; `monLutteur` : le joueur
- * a créé son lutteur. Rend l'action à lancer ; null : la fenêtre reste (pas encore de lutteur à lui, ou le personnage
- * a autre chose à dire d'abord : ce combat n'est pas dans ses choix).
+ * Le combat qui part tout de suite, sans la fenêtre de choix « mon lutteur / mon équipe » ni bouton « Commencer »
+ * (Corentin, 11/12/2026 : l'action de lutte sur Malik ou sur tout combattant lance son combat, comme si le joueur avait
+ * touché « Commencer le combat » ; avant : Malik seulement, et seulement avec un lutteur créé). `actions` : les choix
+ * de sa fenêtre. Rend l'action à lancer (le combat avec le lutteur par défaut du joueur) ; null : la fenêtre reste
+ * (le personnage a autre chose à dire d'abord, un cadeau, une quête : ce combat n'est pas dans ses choix).
  */
-export const departDirect = (actions: readonly (string | null | undefined)[], monLutteur: boolean): string | null =>
-  (monLutteur ? actions.find((a) => !!a && A.suite.avecMonLutteur.includes(a)) : null) ?? null;
+export const departDirect = (actions: readonly (string | null | undefined)[]): string | null =>
+  actions.find((a) => !!a && A.suite.avecMonLutteur.includes(a)) ?? null;
 
 /** Le temps qu'il reste à laisser sa phrase à l'écran avant de lancer son combat (ms) : elle a été dite il y a `depuis` ms. */
 export const attentePhrase = (depuis: number): number => Math.max(0, A.suite.phraseMs - Math.max(0, depuis));

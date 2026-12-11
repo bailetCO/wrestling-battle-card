@@ -1167,3 +1167,14 @@ dans l'arène, Légendaire dans la tour.
   dépôt, choix de Corentin).
 - Écrit par Claude, à faire relire : la description des quatre personnages et des trois scènes.
 
+## Combat BD : avatars à humeur, combos et spéciales visibles, geste qui lance le combat (Corentin, 11/12/2026) — codé
+
+- Avatar hologramme de chaque joueur dans son coin (nom, points, endurance), avec une humeur : joyeux, énervé, fatigué,
+  triste, concentré (`humeurBD`, `REGLES.combatBD.humeur`). Choix de Claude, à confirmer : l'ordre de priorité et
+  « mené de 4 points » pour triste. Les vraies expressions dessinées restent à produire.
+- Rappels lumineux : « Combo » orange qui pulse, « ★ Spéciale » or qui scintille, pastille sur la famille.
+- Défaut corrigé : l'action de lutte (double jambe…) sur Malik ou sur tout combattant lance son combat directement,
+  même sans lutteur créé. Avant : Malik seulement, et seulement avec un lutteur créé ; sinon la fenêtre restait.
+  Exception gardée : le personnage qui a un cadeau ou une quête à donner d'abord.
+- Non vérifié au robot : les autres combattants que Malik (gardiens, Rival, Toto…) ; la règle est la même et testée.
+

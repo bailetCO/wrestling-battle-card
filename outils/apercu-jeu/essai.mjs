@@ -1842,28 +1842,17 @@ if (process.env.ACTION) {
   if (m) {
     verifier(m.replique && /tapis|à mon tour/i.test(m.replique) && !m.semblant, `Combat : Malik ne dit pas sa phrase d'avant combat (${JSON.stringify(m.replique)}, garde : ${m.semblant})`);
     await cliche('action-malik-phrase');
-    await p.waitForSelector('.monde-carte .mc-choix button[data-action="malik"]', { timeout: 5000 }).catch(() => note('Combat : après la double jambe et sa phrase, la fenêtre de combat de Malik ne s\'ouvre pas'));
+    // Sans lutteur créé aussi, le combat part tout de suite (Corentin, 11/12/2026 : comme s'il avait touché « Commencer
+    // le combat » ; avant, la fenêtre de choix « coach ou équipe » restait). Rien n'est gagné ni compté avant la fin.
+    const parti = await p.waitForSelector('[data-quitter]', { timeout: 6000 }).then(() => true, () => false);
     const delai = Date.now() - m.t;
-    const choix = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer):not(.mc-refuser)', (l) => l.map((b) => b.dataset.action));
-    console.log(`Combat, sans lutteur créé : Malik dit « ${m.replique} », sa fenêtre s'ouvre ${(delai / 1000).toFixed(2)} s après qu'il est debout · choix : ${choix.join(', ')}`);
-    verifier(delai <= 1500, `Combat : la fenêtre de Malik s'ouvre ${delai} ms après qu'il est debout (attendu : tout de suite, sa phrase est déjà dite)`);
-    verifier(choix.includes('malik') && choix.includes('malikEquipe'), `Combat : la fenêtre de Malik ne garde pas le choix « coach ou équipe » (${choix.join(', ')})`);
-    verifier(!(await p.$('[data-quitter]')), 'Combat : le combat de Malik est lancé sans laisser le choix au joueur');
-    verifier((await action()).main, 'Combat : le joueur n\'a pas la main devant la fenêtre de Malik');
-    await controle('action, fenêtre de Malik'); await cliche('action-malik-fenetre');
+    console.log(`Combat, sans lutteur créé : Malik dit « ${m.replique} », le combat part ${(delai / 1000).toFixed(2)} s après qu'il est debout`);
+    verifier(parti, 'Combat : sans lutteur créé, le combat de Malik ne part pas après la double jambe');
+    verifier(delai <= 2500, `Combat : le combat de Malik part ${delai} ms après qu'il est debout (attendu : tout de suite, sa phrase est déjà dite)`);
+    verifier(!(await p.$('.monde-carte .mc-choix button[data-action="malikEquipe"]')), 'Combat : la fenêtre de choix « coach ou équipe » est restée');
+    await cliche('action-malik-combat');
     const apresMalik = await sauve();
     verifier(apresMalik.dollars === avantMalik.dollars && JSON.stringify(apresMalik.malik) === JSON.stringify(avantMalik.malik), 'Combat : la double jambe sur Malik change les pièces ou son compteur du jour');
-    // La croix : le combat n'est pas lancé, le joueur repart.
-    await p.evaluate(() => [...document.querySelectorAll('.monde-carte .mc-refuser, .monde-carte .monde-croix')].find((b) => !b.hidden && b.offsetParent !== null)?.click()); await pause(400);
-    verifier(!(await p.$('.monde-carte .mc-choix button[data-action="malik"]')), 'Combat : la croix ne referme pas la fenêtre de Malik');
-    const ici = await etat();
-    // Le glissé part au-dessus des boutons de gestes : depuis que l'arraché de tête ne fait plus reculer le joueur, il
-    // reste à portée de Malik et ces boutons sont affichés (à 600 de haut, le doigt tombait sur l'un d'eux).
-    await glisser(195, 420, 300, 420); await p.waitForTimeout(400);
-    let la = await etat();
-    // Contre un mur, il ne peut pas avancer de ce côté-là : on essaie aussi l'autre sens (il doit pouvoir repartir quelque part).
-    if (Math.hypot(la.x - ici.x, la.z - ici.z) <= 0.05) { await glisser(195, 420, 90, 420); await p.waitForTimeout(400); la = await etat(); }
-    verifier(Math.hypot(la.x - ici.x, la.z - ici.z) > 0.05, `Combat : après la fenêtre de Malik, le joueur ne peut pas repartir (${JSON.stringify(ici)} → ${JSON.stringify(la)} ; ${JSON.stringify(await action())})`);
   }
   // AVEC « Mon lutteur » (Corentin, 10/12/2026) : après son relevé et sa phrase, le combat part tout de suite, sans la
   // fenêtre de choix « mon lutteur / mon équipe ». Rien n'est gagné ni compté tant que le combat n'est pas fini.
@@ -2878,6 +2867,7 @@ if (process.env.BD) {
   await p.waitForFunction(() => window.__bd?.()?.phase() === 'choix', null, { timeout: 10000 }).catch(() => note('BD : le combat ne passe pas au choix après l\'hologramme'));
   await pause(300); await cliche('bd-2-choix');
   verifier(await p.$$eval('.bd-dir', (b) => b.length) === 4, 'BD : il manque des étiquettes de famille');
+  verifier(await p.$$eval('.bd-score .bd-tete', (b) => b.length) === 2, 'BD : il manque un avatar hologramme dans un coin');
   // Le vrai geste : un doigt glisse la case vers le haut (attaque).
   const boite = await (await p.$('.bd-lieu')).boundingBox();
   const cx = boite.x + boite.width / 2, cy = boite.y + boite.height / 2;
@@ -2897,12 +2887,16 @@ if (process.env.BD) {
       if (ph === 'scene' || ph === 'debut') b.suite();
       else if (ph === 'choix' || ph === 'action') {
         const c = b.choix(), ordre = ['attaque', 'contre', 'defense', 'feinte', 'secours'];
+        // Une fois : la famille qui tient une action spéciale est ouverte, pour la photo du rappel lumineux.
+        const sp = c.find((x) => x.cle.endsWith('*'));
+        if (sp && !window.__bdSpeciale) { window.__bdSpeciale = true; b.glisser(sp.famille); return 'photo'; }
         const f = ordre[i % 4], pris = c.find((x) => x.famille === f) ?? c.find((x) => x.famille !== 'secours') ?? c[0];
         if (pris.famille !== 'secours') b.glisser(pris.famille);
         b.jouer(pris.cle);
       }
       return ph;
     }, i);
+    if (ph === 'photo') { await pause(700); await cliche('bd-3b-speciale'); verifier(await p.$('.bd-action.a-speciale .bd-rappel'), 'BD : l\'action spéciale n\'a pas son rappel lumineux'); continue; }
     if (ph === 'choix' || ph === 'action') tours++;
     if (ph === 'fin' || ph === 'planche' || ph === 'parti') break;
     await p.waitForTimeout(ph === 'scene' ? 350 : 60);

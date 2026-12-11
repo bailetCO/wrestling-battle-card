@@ -35,7 +35,7 @@ import { joindreObjets, ouvrirBooster } from '../collection';
 import { fenetreSac } from './sac';
 import { rangementAAnnoncer, rangementVu } from '../equipe-monde';
 import { fenetreEquipeMondeTapis } from './equipe-monde';
-import { aMonLutteur, annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
+import { annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
 import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis } from '../../moteur';
@@ -2161,7 +2161,7 @@ function combatApresAction(monde: Lance, lieu: string, pnj: string) {
   fenetreDe(b);
   const boutons = [...(petite?.querySelectorAll<HTMLButtonElement>('.mc-choix button:not(.mc-passer):not(.mc-refuser)') ?? [])];
   if (choixDirect(boutons.map((x) => x.dataset.action))) return boutons[0].click();
-  const direct = departDirect(boutons.map((x) => x.dataset.action), aMonLutteur(S.collection));
+  const direct = departDirect(boutons.map((x) => x.dataset.action));
   if (direct) return boutons.find((x) => x.dataset.action === direct)?.click();
   // Sa fenêtre accompagne le joueur sans le bloquer : s'il s'en va sans choisir, elle se referme.
   const ouverte = petite, veille = setInterval(() => {

@@ -2435,7 +2435,7 @@ export const REGLES = {
         longueurs: { bassin: 0.04, buste: 0.19, tete: 0.035, main: 0.04, pied: 0.07 },
       },
       repliqueMs: 3500,
-      suite: { phraseMs: 1500, portee: 7, choixDirects: ['malik', 'gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis'] as string[], avecMonLutteur: ['malik'] as string[] },
+      suite: { phraseMs: 1500, portee: 7, choixDirects: ['malik', 'gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis'] as string[], avecMonLutteur: ['malik', 'gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis'] as string[] }, // tous (Corentin, 11/12/2026)
       combats: {
         genres: {
           malik: { phrases: ['Ah, tu veux jouer à ça ? Sur le tapis, Coach !', 'Bien tenté ! Maintenant, à mon tour.'],
@@ -3005,6 +3005,11 @@ export const REGLES = {
     themes: { wbc: { nom: 'Ton WBC', fond: 'entrainement' } } as Record<string, { nom: string; fond: string }>,
     themeParLieu: {} as Record<string, string>, // ex. { 'usa-…': 'comics', 'japon-…': 'manga' }
     themeParCadre: {} as Record<string, string>, // ex. { arene: 'arene', dehors: 'dehors' }
+    // L'humeur de l'avatar hologramme dans le coin de chaque joueur : il vient de marquer (joyeux), d'encaisser
+    // (énervé), il est en zone rouge (fatigué), il est mené d'au moins `ecartTriste` points (triste). Sinon : neutre.
+    humeur: { ecartTriste: 4, noms: { neutre: 'concentré', joyeux: 'joyeux', enerve: 'énervé', fatigue: 'fatigué', triste: 'triste' } },
+    // Les rappels lumineux : une action qui déclencherait un combo, une action jouable en spéciale.
+    rappels: { combo: 'Combo', speciale: 'Spéciale' },
     textes: {
       marque: 'BAM !', encaisse: 'AÏE !', rien: 'PFF…',
       question: 'Glisse la case : que fais-tu ?', quelle: { attaque: 'Quelle attaque ?', defense: 'Quelle défense ?', feinte: 'Quelle feinte ?', contre: 'Quel contre ?' },

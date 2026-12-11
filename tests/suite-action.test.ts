@@ -207,17 +207,16 @@ test('Suite : la double jambe sur Malik lance le combat tout de suite avec « Mo
   const fenetre = LIEUX.club.objets.find((o) => o.id === M.perso)!.choix!.map((c) => c.action);
   assert.deepEqual(fenetre, ['malik', 'malikEquipe'], 'sa fenêtre a les deux choix');
   assert.equal(choixDirect(fenetre), null, 'deux choix : sans cette règle, la fenêtre resterait');
-  assert.equal(departDirect(fenetre, true), 'malik', 'le combat « avec mon lutteur » part tout de suite');
-  assert.deepEqual(A.suite.avecMonLutteur, ['malik'], 'Malik seulement');
+  assert.equal(departDirect(fenetre), 'malik', 'le combat part tout de suite');
+  assert.deepEqual(A.suite.avecMonLutteur, A.suite.choixDirects, 'tous les combattants (Corentin, 11/12/2026)');
 });
 
-test('Suite : sans lutteur créé, la fenêtre de choix de Malik reste ; et rien n’est sauté s’il a autre chose à dire', () => {
-  assert.equal(departDirect(['malik', 'malikEquipe'], false), null, 'pas encore de lutteur à lui : la fenêtre');
-  assert.equal(departDirect(['cadeauPerso'], true), null, 'un cadeau d’abord : sa fenêtre');
-  assert.equal(departDirect(['mystere', 'mysterePlusTard'], true), null, 'une quête d’abord : sa fenêtre');
-  assert.equal(departDirect([], true), null);
-  // Les autres combats gardent leur fenêtre de choix.
-  for (const a of ['gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis']) assert.equal(departDirect([a, `${a}Equipe`], true), null, a);
+test('Suite : l’action lance le combat de tout combattant, même sans lutteur créé ; rien n’est sauté s’il a autre chose à dire', () => {
+  assert.equal(departDirect(['malik', 'malikEquipe']), 'malik', 'sans lutteur créé aussi : le combattant par défaut');
+  assert.equal(departDirect(['cadeauPerso']), null, 'un cadeau d’abord : sa fenêtre');
+  assert.equal(departDirect(['mystere', 'mysterePlusTard']), null, 'une quête d’abord : sa fenêtre');
+  assert.equal(departDirect([]), null);
+  for (const a of ['gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis']) assert.equal(departDirect([a, `${a}Equipe`]), a, a);
 });
 
 test('Suite : la phrase est dite pendant le relevé ; une fois debout, le combat part dès qu’elle a été vue assez longtemps', () => {

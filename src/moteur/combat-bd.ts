@@ -3,6 +3,7 @@
 // (glisser la case vers une famille), le thème d'habillage selon le lieu, et la « case » qui raconte un tour joué.
 // Les chiffres et les textes : REGLES.combatBD (src/moteur/config.ts).
 
+import { comboPossible, zoneEndurance } from './combat';
 import { REGLES } from './config';
 import type { Choix, EtatCombat, Joueur } from './types';
 
@@ -62,4 +63,27 @@ export function onomatopeeBD(c: CaseBD, moi: Joueur): { mot: string; ton: 'marqu
   if (c.points[moi] > 0 && c.points[moi] >= c.points[adv]) return { mot: `${B.textes.marque} +${c.points[moi]}`, ton: 'marque' };
   if (c.points[adv] > 0) return { mot: `${B.textes.encaisse} +${c.points[adv]}`, ton: 'encaisse' };
   return { mot: B.textes.rien, ton: 'rien' };
+}
+
+/** L'humeur de l'avatar hologramme d'un joueur. */
+export type HumeurBD = 'neutre' | 'joyeux' | 'enerve' | 'fatigue' | 'triste';
+/**
+ * L'humeur de l'avatar de `j` : `derniere` est la case du tour qui vient d'être joué (null : aucun tour encore).
+ * Combat fini : le vainqueur est joyeux, le perdant triste. Sinon, dans l'ordre : il vient de marquer (joyeux),
+ * d'encaisser (énervé), il est en zone rouge (fatigué), il est mené de `ecartTriste` points ou plus (triste).
+ */
+export function humeurBD(e: EtatCombat, j: Joueur, derniere: CaseBD | null): HumeurBD {
+  const adv: Joueur = j === 0 ? 1 : 0, l = e.joueurs[j];
+  if (e.termine) return e.vainqueur === j ? 'joyeux' : e.vainqueur === adv ? 'triste' : 'neutre';
+  if (derniere && derniere.points[j] > 0 && derniere.points[j] >= derniere.points[adv]) return 'joyeux';
+  if (derniere && derniere.points[adv] > 0) return 'enerve';
+  if (zoneEndurance(l.endurance, l.def.enduranceMax, l.def) === 'rouge') return 'fatigue';
+  if (e.joueurs[adv].score - l.score >= B.humeur.ecartTriste) return 'triste';
+  return 'neutre';
+}
+
+/** Ce qu'il faut rappeler sur une action proposée à `j` : le combo qu'elle déclencherait, et si elle est jouée en spéciale. */
+export function rappelBD(e: EtatCombat, j: Joueur, c: Choix): { combo: string | null; speciale: boolean } {
+  const secours = c.action === 'lutte' || c.action === 'souffle';
+  return { combo: secours ? null : comboPossible(e, j, c.action as Parameters<typeof comboPossible>[2]), speciale: !!c.speciale };
 }
