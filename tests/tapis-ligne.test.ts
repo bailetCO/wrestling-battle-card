@@ -237,6 +237,9 @@ describe('Combat en ligne sur le tapis : le combat', () => {
     assert.equal(invite.phase, 'fin');
     assert.equal(invite.vainqueur(), 1);
     assert.equal(invite.hotePerdu(1), false);
+    assert.ok(Math.abs(invite.silence(2.1) - 2) < 1e-9);
+    assert.equal(new InviteTapis(B).silence(50), 0); // rien reçu encore : pas d'alerte
+    assert.ok(Math.abs(hote.silence(4) - 4) < 1e-9);
     assert.equal(invite.hotePerdu(0.1 + L.absenceS + 1), true);
   });
 

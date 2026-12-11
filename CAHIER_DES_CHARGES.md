@@ -2523,14 +2523,19 @@ faits. Le combat de cartes ne change pas.
     « Rejoindre ton ami » : 5 lettres ouvrent le tapis. Compte à rebours 3, 2, 1 quand les deux sont là.
   - Cartes de base pour les deux : chacun lutte avec son lutteur du monde (sinon son coach, sinon une carte de base
     qu'il possède), dans sa version de base, sans fusion ni objets. Aucune récompense, rien n'est compté.
+    (Corentin, 11/12/2026 : gardé ainsi pour l'essai ; à revoir quand le mode s'ouvrira aux joueurs.)
   - Chacun se voit à gauche de l'écran : pour l'invité, le tapis est montré d'un demi-tour. De la technique de l'ami
-    qui part, on voit la famille (« Attaque ! »). L'ami a pour l'instant le modèle 3D de Malik.
+    qui part, on ne voit qu'un signal « ! » (Corentin, QCM du 11/12/2026). L'ami a pour l'instant le modèle 3D de Malik.
   - La croix quitte le combat : l'autre gagne. Écran de fin simple : Victoire, Défaite ou Connexion perdue, périodes
     et points, retour à « Combat entre amis ».
+  - **Maison du club** : pour l'administrateur, le Tapis de l'équipe propose aussi « Combat au chrono avec un ami
+    (essai) », qui ouvre « Combat entre amis ». Les joueurs ne voient que « Voir mon équipe ».
+  - **Coupure** : sans nouvelles de l'autre depuis 1,5 s, l'écran affiche « … ne répond plus… on attend » ; le combat
+    reprend tout seul si le lien revient avant 10 s. Une page rechargée quitte le combat.
   - Les messages passent par les relais publics du combat entre amis (pas de serveur du jeu).
     Essai automatique à deux joueurs : `node outils/apercu-jeu/essai-ligne.mjs` (`QUITTE=1`, `RETARD=300`, `PERTE=0.2`).
 - Pas encore fait : le choix de la caméra dans un réglage, les vraies scènes d'action, les autres adversaires sur le tapis,
-  l'entrée des salles en ligne à la Maison du club, le choix de sa carte et le vrai modèle 3D de l'ami en ligne.
+  en ligne : le choix de sa carte, le vrai modèle 3D de l'ami, la revanche, la reprise après une page rechargée.
 
 ### Le lutteur dirigé par le jeu : le cerveau et les styles (monde ouvert, Corentin, 10/12/2026)
 

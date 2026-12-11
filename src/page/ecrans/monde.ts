@@ -14,6 +14,7 @@
 // - Un combat prend tout l'écran (le monde s'arrête pour libérer la mémoire), puis on retrouve le monde.
 // Les règles (quels choix, fenêtre ou plein écran) sont dans src/moteur/monde.ts ; les tailles dans REGLES.monde.fenetre.
 
+import { estAdmin } from '../dev';
 import { CAMERAS, FORMES, reglagesMondeDefaut, type ReglagesMonde } from '../../moteur/camera-suivi';
 import { REGLES, STANDS, victoiresMalik, estWeekend, fantomesDeLaSemaine, lundiDe, rattrapagesRestants, refusIle, semaineIle, positionANoter, positionNotee, reprise, escales, peutVoyager, texteCalendrier, arbitreRepondu, lecon, pageLecons, questionDuJour, recompenseArbitre, repondreArbitre, reponsesDuJour, serieArbitre, bateauPresent, dialogueForain, forainsAbsents, panneauStand, standIleDe, feliciterNations, nationsAFeliciter, pontLibre, gardienBattu, gardienDe, gardienSuivant, gardiensPartis, palierMalik, restantsMalik, noterRencontre, cadeauDu, lieuRemise, noterEloignement, noterMystere, perduDeVue, progresMystere, felicitationDue, oeufAPrevenir, oeufRange, oeufVisible, persosEnAttente, queteEnCours, queteProposee, queteReussie, rangerOeuf } from '../../moteur';
 import { actionsProposees, nomAction } from '../../moteur/action-monde';
@@ -195,7 +196,7 @@ export const mondeOuvert = () => versionApercu || adminConnu();
 function enCombat(): boolean {
   const p = S.partie as { etat: { termine: unknown } } | null;
   const fini = !!p && !!p.etat.termine && !app.querySelector(ECRANS_DU_COMBAT);
-  return (!!p && !fini) || S.mode === 'ligne' || !!S.engage || !!S.tuto;
+  return (!!p && !fini) || S.mode === 'ligne' || !!S.engage || !!S.tuto || S.tapisLigne; // tapisLigne : salle chrono à deux (ecrans/tapis-ligne.ts)
 }
 const actif = () => dedans && mondeOuvert() && !!S.collection.coach;
 
@@ -1611,7 +1612,7 @@ async function partagerMoment(titre: string, quoi: MomentFort) {
 // les quêtes mystère des forains.
 const evenementsActifs = (): string[] => { const jour = jourDe(); return [...(ongletActif('noel', jour) ? ['noel'] : []), ...(modeNemea(jour) === 'stand' ? ['nemea'] : [])]; };
 // Les choix des stands : les événements en cours, plus l'édition limitée Nemea quand elle est ouverte.
-const standsOuverts = (): string[] => [...evenementsActifs(), ...(modeNemea(jourDe()) === 'edition' ? ['nemea-edition'] : []), ...(ongletActif('yalouz', jourDe()) ? ['yalouz'] : [])];
+const standsOuverts = (): string[] => [...evenementsActifs(), ...(modeNemea(jourDe()) === 'edition' ? ['nemea-edition'] : []), ...(ongletActif('yalouz', jourDe()) ? ['yalouz'] : []), ...(estAdmin() ? ['tapis-ami'] : [])];
 const aFaire = () => {
   const e = etatJoueur(), jour = jourDe();
   return { cadeau: e.cadeau, aOuvrir: e.aOuvrir, defi: resumeDefiJour().etat, evenements: standsOuverts(),

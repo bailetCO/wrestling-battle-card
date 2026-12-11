@@ -77,6 +77,7 @@ export const S = {
   rivalFin: (null) as (MonteeRival & { gradeAvant: number }) | null, // dernière progression de Cocoach (écran de fin)
   sequenceHumain: ([]) as Choix[],
   salleActive: (null) as Salle | null,
+  tapisLigne: false, // une salle chrono à deux est ouverte (du tapis jusqu'à la sortie de son écran de fin)
   signatureSalle: ('') as string,
   paquetLigne: (null) as { cle: string; paquet: Paquet } | null,
   minuteurAbsence: (undefined) as number | undefined,

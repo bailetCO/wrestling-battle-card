@@ -2595,13 +2595,14 @@ export const REGLES = {
       envoiInviteHz: 15, // messages de l'invité par seconde (où il va, ses actions)
       pasS: 0.05, // le combat avance par pas de cette durée
       retardMax: 0.5, // secondes : un téléphone qui a gelé ne rattrape pas plus que ça d'un coup
+      alerteS: 1.5, // sans nouvelles de l'autre depuis ce temps : l'écran le dit (« ne répond plus »)
       silenceS: 3, // sans nouvelles de l'invité depuis ce temps : son lutteur ne bouge plus
       absenceS: 10, // … depuis ce temps : il a quitté le combat, l'autre gagne
       departS: 3, // compte à rebours une fois les deux joueurs là
       journalFin: 6, // dernières lignes du journal jointes à chaque état
       actesMax: 8, // actions en attente dans un message, au plus
       tailleMax: 6000, // caractères : un message plus long est ignoré
-      vue: 'geste' as 'nom' | 'geste' | 'signal', // ce qu'on voit de la technique de l'ami qui part : sa famille
+      vue: 'signal' as 'nom' | 'geste' | 'signal', // ce qu'on voit de la technique de l'ami qui part : juste « ! » (Corentin, QCM du 11/12/2026)
       lissage: 12, // l'invité voit les lutteurs glisser vers leur place reçue (par seconde) ; au-delà de `saut` mètres, d'un coup
       saut: 1.5,
     },

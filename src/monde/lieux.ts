@@ -255,7 +255,9 @@ export const LIEUX: Record<string, Lieu> = {
   club: salle('club', 'Maison du club · le dojo', 28, 22, [
     maison('club-bureau', 'Bureau du club', null, -10.5, -8.2, 3.2, 1.3, 1.3, 'sud', { choix: [{ nom: 'Gérer mon club', action: 'club' }] }),
     // Le Tapis n'ouvre que « Mon équipe » ; la Collection entière est aux Casiers du Vestiaire (Corentin, 07/12/2026).
-    maison('club-tapis', 'Tapis de l’équipe', null, 2.5, -3.5, 9, 9, 0.05, 'sud', { rond: true, plat: true, choix: [{ nom: 'Voir mon équipe', action: 'equipe' }] }),
+    maison('club-tapis', 'Tapis de l’équipe', null, 2.5, -3.5, 9, 9, 0.05, 'sud', { rond: true, plat: true, choix: [{ nom: 'Voir mon équipe', action: 'equipe' },
+      // Combat au chrono à deux (essai, mode caché) : ce choix n'existe que pour l'administrateur (écran du monde, standsOuverts).
+      { nom: 'Combat au chrono avec un ami (essai)', ecran: '#amis', evenement: 'tapis-ami' }] }),
     maison('club-tableau', 'Tableau du club', null, -13.8, 0, 0.4, 4, 3.2, 'est', { choix: [{ nom: 'Voir les paliers du club', action: 'club', arg: 'paliers' }] }),
     // Malik, l'adversaire d'entraînement (règles : src/moteur/malik.ts) ; son texte est écrit par l'écran du monde.
     perso('club-malik', 'Malik, l’entraînement', 3.8, -4.4, 'est', 'Moi, c’est Malik. Monte sur le tapis quand tu veux, Coach.', [{ nom: 'Affronter Malik avec mon coach', action: 'malik' }, { nom: 'Faire intervenir mon équipe', action: 'malikEquipe' }]),

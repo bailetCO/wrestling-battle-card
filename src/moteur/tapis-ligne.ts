@@ -184,6 +184,9 @@ export class HoteTapis {
     if (this.etat.combat.termine) this.phase = 'fin';
   }
 
+  /** Secondes depuis le dernier message de l'invité (0 tant qu'il n'est pas venu). */
+  silence(maintenant: number): number { return this.vuInvite < 0 ? 0 : Math.max(0, maintenant - this.vuInvite); }
+
   /** Secondes avant le départ (le compte à rebours). */
   dans(maintenant: number): number { return this.phase === 'depart' ? Math.max(0, this.departA - maintenant) : 0; }
 
@@ -261,6 +264,9 @@ export class InviteTapis {
 
   /** L'invité quitte le combat : ses prochains messages le disent à l'hôte, qui gagne. */
   quitter() { this.quitte = true; if (this.phase !== 'fin') { this.abandon = 1; this.phase = 'fin'; } }
+
+  /** Secondes depuis le dernier état reçu de l'hôte (0 tant qu'on n'a rien reçu). */
+  silence(maintenant: number): number { return this.recuA < 0 ? 0 : Math.max(0, maintenant - this.recuA); }
 
   /** L'hôte ne répond plus depuis trop longtemps. */
   hotePerdu(maintenant: number): boolean { return this.recuA >= 0 && maintenant - this.recuA > L.absenceS; }

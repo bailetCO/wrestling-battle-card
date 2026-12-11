@@ -16,6 +16,7 @@ import { versionApercu } from '../canal';
 import { acces, ecranAmis, relaisPerso } from './amis';
 import { arreterTapis, ouvrirTapis, type MeneurTapis } from './combat-tapis';
 import { S, app, echap, moiNom, nouvelleGraine } from './commun';
+import { majAffichageMonde } from './monde';
 import { modeleJoueurAuDepart } from './skins';
 
 const L = REGLES.combatChrono.ligne;
@@ -37,6 +38,7 @@ export function ouvrirSalleTapis(code: string, role: Role) {
   if (a === 'ailleurs') return ecranAmis();
   const perso = relaisPerso();
   const fil: FilTapis = (versionApercu ? filRobot() : null) ?? (a === 'local' ? filLocal(code, role) : perso ? filRelais(code, role, [perso]) : filRelais(code, role));
+  S.tapisLigne = true; // le monde ouvert s'efface, comme pour un combat
   if (location.hash) history.replaceState(null, '', location.pathname);
   const carte = maCarteDeBase(), def = trouverLutteur(carte);
   const vide = creerCombatChrono(def, def); // ce qu'on montre tant que l'autre n'est pas là
@@ -100,7 +102,12 @@ export function ouvrirSalleTapis(code: string, role: Role) {
       if (invite!.phase === 'attente') return fil.connecte() ? `Recherche de la salle ${code.toUpperCase()}…` : 'Connexion…';
       return invite!.phase === 'depart' ? `${Math.ceil(invite!.dans) || 1}` : null;
     },
-    annonce: () => { const x = annonce; annonce = null; return x; },
+    annonce: () => {
+      // L'autre ne répond plus : on le dit tant que ça dure (le combat reprend tout seul si le lien revient).
+      const t = maintenant(), muet = hote ? hote.phase === 'combat' && hote.silence(t) > L.alerteS : invite!.phase !== 'fin' && invite!.silence(t) > L.alerteS;
+      if (muet) return `${nomAdverse()} ne répond plus… on attend`;
+      const x = annonce; annonce = null; return x;
+    },
     fini: () => (hote ? hote.phase === 'fin' : invite!.phase === 'fin' || invite!.hotePerdu(maintenant())),
     terminer: () => { const r = resultat(); arreterTapis(); ecranFinTapis(r); },
     texteQuitter: 'Quitter le combat ? Ton ami gagne.',
@@ -109,10 +116,12 @@ export function ouvrirSalleTapis(code: string, role: Role) {
       if (hote) { hote.quitter(); const m = hote.message(t, true); if (m) for (let i = 0; i < 3; i++) fil.envoyer(encoderMessage(m)); }
       else { invite!.quitter(); const m = encoderMessage(invite!.message(t, { x: 0, z: 0 }, true)!); for (let i = 0; i < 3; i++) fil.envoyer(m); }
       arreterTapis();
+      S.tapisLigne = false;
     },
     arreter: fermer,
   };
   ouvrirTapis(meneur, '#amis');
+  majAffichageMonde();
 }
 
 function ecranFinTapis(r: Resultat) {
@@ -131,7 +140,10 @@ function ecranFinTapis(r: Resultat) {
         <button class="principal" data-retour>Retour aux combats entre amis</button>
       </section>
     </main>`;
-  app.querySelector('[data-retour]')!.addEventListener('click', () => ecranAmis());
+  // Sortir de cet écran (le bouton, ou n'importe quelle autre page) : le monde ouvert peut revenir.
+  const sortir = () => { S.tapisLigne = false; window.removeEventListener('hashchange', sortir); };
+  window.addEventListener('hashchange', sortir);
+  app.querySelector('[data-retour]')!.addEventListener('click', () => { sortir(); if (location.hash === '#amis') ecranAmis(); else location.hash = '#amis'; });
   window.scrollTo(0, 0);
 }
 

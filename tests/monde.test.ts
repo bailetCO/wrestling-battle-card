@@ -307,7 +307,10 @@ test('Stand d\'événement : les deux forains parlent d\'une seule voix (une fen
 test('Maison du club : le Tapis n\'ouvre que Mon équipe ; la Collection entière est aux Casiers', () => {
   const tapis = LIEUX.club.objets.find((b) => b.id === 'club-tapis')!;
   // Étape C : « Mon équipe » s'ouvre sur le monde (le tapis de l'équipe), plus dans l'ancienne page.
-  assert.deepEqual(choixDe(tapis).map((c) => [c.action, c.ecran]), [['equipe', undefined]]);
+  // Le combat au chrono à deux (essai, 11/12/2026) : un second choix, réservé à l'administrateur (événement « tapis-ami »).
+  assert.deepEqual(choixDe(tapis).map((c) => [c.action, c.ecran, c.evenement]), [['equipe', undefined, undefined], [undefined, '#amis', 'tapis-ami']]);
+  assert.deepEqual(choixDisponibles(tapis, { cadeau: false, aOuvrir: 0 }).map((c) => c.action), ['equipe'], 'un joueur ne voit que Mon équipe');
+  assert.equal(choixDisponibles(tapis, { cadeau: false, aOuvrir: 0, evenements: ['tapis-ami'] }).length, 2);
   const casiers = LIEUX.vestiaire.objets.find((b) => b.id === 'vestiaire-casiers')!;
   assert.deepEqual(choixDe(casiers).map((c) => [c.action, c.arg, c.ecran]), [['presentoir', 'collection', undefined]]); // la collection s'affiche sur le monde (étape C)
 });

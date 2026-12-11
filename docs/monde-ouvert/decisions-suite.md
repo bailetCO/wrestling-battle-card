@@ -728,3 +728,17 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - Pas branchés, en attente d'une décision : les 5 aventuriers (tenues du joueur ?) et `lutteur-pieces`.
   Non livrés : resul-incognito, micka, yalouz (garde son modèle à pièces), aventuriere-beach.
 - Dossier des modèles : 8 Mo (un lieu ne charge que les siens).
+
+## Combat 3D, étape 6 : réponses de Corentin (QCM du 11/12/2026) et pièce 3 — codé
+
+- Réponses : fusion dans monde-ouvert à la fin de la pièce 3 ; carte de chacun « gardée ainsi pour l'instant, à modifier
+  quand on ouvrira le jeu aux joueurs » ; technique de l'ami : juste le signal « ! » ; pièce 3 : entrée Maison du club.
+- Pièce 3 faite : le Tapis de l'équipe (Maison du club) propose « Combat au chrono avec un ami (essai) » à
+  l'administrateur seulement (événement `tapis-ami`, écran du monde) ; alerte « ne répond plus » après 1,5 s de silence ;
+  le monde ouvert s'efface pendant la salle chrono (`S.tapisLigne`) et revient à la sortie de l'écran de fin.
+- Pas essayé par robot : le choix du Tapis de l'équipe (l'aperçu n'a pas de compte administrateur) ; sa règle a un test.
+- Séance iPhone (10 min, à deux, après publication) : 1. Maison du club, Tapis de l'équipe : le second choix est là ;
+  2. « Créer une salle chrono » : le code de 5 lettres s'affiche ; 3. l'ami tape le code : 3, 2, 1, Luttez ! ;
+  4. chacun se voit à gauche ; 5. le lutteur de l'ami glisse-t-il sans saccade ? ; 6. le « ! » au-dessus de l'ami quand
+  il attaque, et la jauge pour répondre : a-t-on le temps ? ; 7. couper le wifi 3 secondes : « ne répond plus », puis
+  reprise ; 8. la croix : l'autre voit « Victoire » ; 9. écran de fin et « Retour ».

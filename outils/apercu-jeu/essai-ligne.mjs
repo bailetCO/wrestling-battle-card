@@ -97,6 +97,13 @@ for (const [p, nom] of [[hote, 'hôte'], [invite, 'invité']]) {
 await photo(hote, 'ligne-4-hote-fin'); await photo(invite, 'ligne-4-invite-fin');
 const fin = async (p) => ({ titre: await p.$eval('main.amis h1', (e) => e.textContent).catch(() => null), texte: await p.$$eval('main.amis .bloc p', (l) => l.slice(0, 2).map((e) => e.textContent)).catch(() => []) });
 const fins = { hote: await fin(hote), invite: await fin(invite) };
+// « Retour » ramène à « Combat entre amis » (et le monde ouvert n'est plus mis de côté).
+if (!process.env.QUITTE) {
+  await hote.evaluate(() => document.querySelector('main.amis [data-retour]')?.click());
+  try { await hote.waitForSelector('main.amis form.rejoindre', { timeout: 15000 }); } catch { defauts.push('hôte : « Retour » ne ramène pas à Combat entre amis'); }
+  await hote.waitForTimeout(800);
+  await photo(hote, 'ligne-5-hote-retour');
+}
 const titres = [fins.hote.titre, fins.invite.titre].sort().join(' / ');
 // L'invité qui quitte revient à « Combat entre amis » ; sinon, un gagnant et un perdant.
 if (process.env.QUITTE ? fins.invite.titre !== 'Combat entre amis' : titres !== 'Défaite / Victoire !') defauts.push(`un gagnant et un perdant attendus, vu : ${titres}`);
