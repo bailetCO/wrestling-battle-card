@@ -469,3 +469,14 @@ dans l'arène, Légendaire dans la tour.
   illustrations) ; le visage et le modèle 3D des champions (ils sont des bonshommes simples) ; la fiche de style avant
   le combat ; l'écran de fin d'un combat d'arène n'a pas été vu de bout en bout (règle testée, écran non joué).
 - À confirmer par Corentin : les 80 pièces de la revanche.
+
+### Étape 4 : le métro (11/12/2026)
+
+- Décidé par Corentin : gratuit ; une station s'ouvre une fois visitée à pied ; six stations (les cinq arènes et la tour).
+- Choix de Claude (à cause de la règle « deux choix au plus par petite fenêtre ») : le métro est **une ligne**. D'une
+  station, on va à la prochaine station ouverte en direction de Harlem ou de Wall Street ; pour traverser la ville, on
+  enchaîne (la fenêtre de la station d'arrivée s'ouvre toute seule).
+- Bouches de métro : kiosques verts provisoires (pas de modèle 3D dédié), au coin sud-est des pâtés.
+- Vérifié : tests du métro (7), essai dans l'aperçu (deux stations visitées, trajet, aucune erreur, aucune sortie
+  vers le vrai serveur), robot sur New York.
+- Reste : un vrai modèle de bouche de métro ; les stations sur la grande carte ; à confirmer : 80 pièces la revanche.

@@ -41,6 +41,7 @@ export * from './hall';
 export * from './reglement-lutte';
 export * from './ponts';
 export * from './tour';
+export * from './metro';
 export * from './route-nations';
 export * from './ile-evenement';
 export * from './mercato';

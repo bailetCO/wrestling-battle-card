@@ -37,6 +37,8 @@ import { aMonLutteur, annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, pr
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
 import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis } from '../../moteur';
+import { estStation, fenetreStation, stationsMetro, visiterStation } from '../../moteur/metro';
+import { VILLE_NEW_YORK } from '../../monde/new-york';
 import { MODES_TOUR, championArene, defiArene, monteeOuverte, texteArene, texteMonteeFermee, carnetChambre, chambreACacher, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
 const modeTour = (x: string | undefined): ModeTour | null => MODES_TOUR.find((m) => m === x) ?? null;
 import { semaineDe } from '../../moteur';
@@ -563,6 +565,7 @@ function agir(c: Choix, titre: string) {
     case 'defi': oterPetite(); return lancerDefiJour();
     case 'malik': oterPetite(); return lancerMalik();
     // La Tour des Champions universitaires (New York) : `arg` est l'épreuve (tableau, etages, sansFilet).
+    case 'metro': { const s = stationsMetro(VILLE_NEW_YORK).find((x) => x.id === c.arg); oterPetite(); if (s) { enCours?.placer(s.arrivee.x, s.arrivee.z); jouer('pop'); } return; }
     case 'areneDefi': oterPetite(); if (c.arg) lancerAreneQuartier(c.arg); return;
     case 'areneEquipe': { const id = c.arg; oterPetite(); if (id) fenetreChoixLutteur('Choisis ton lutteur', 'Qui l’affronte ? Touche une carte de ton équipe.', (l) => lancerAreneQuartier(id, l || undefined)); return; }
     case 'tourDuel': oterPetite(); if (c.arg) lancerDuelTour(c.arg); return;
@@ -1953,6 +1956,12 @@ function fenetreDe(b: Batiment) {
       choix: reponsesDuJour(jour).map((x, i) => ({ nom: x.texte, action: 'arbitreReponse' as const, arg: String(i) })) });
   }
   if (b.id === REGLES.tour.chambre.carnet.id) return ouvrirPetite({ nom: b.nom, texte: carnetChambre(S.collection.tour), choix: [] }); // le carnet de la chambre : où en est le joueur
+  if (estStation(b.id)) { // une bouche de métro : la station entre au plan du joueur, puis au plus deux directions
+    const r = visiterStation(S.collection.metro, b.id);
+    if (r.nouvelle) { S.collection.metro = r.etat; sauver(S.collection); }
+    const f = fenetreStation(S.collection.metro, b.id, r.nouvelle);
+    return ouvrirPetite({ nom: b.nom, texte: f.texte, choix: f.choix.map((x) => ({ nom: x.nom, action: 'metro' as const, arg: x.vers })) });
+  }
   if (championArene(b.id)) { // un champion de quartier devant son arène : le défi, sa seule revanche, puis rendez-vous dans la tour
     const X = REGLES.tour.arenes.textes, d = defiArene(S.collection.tour, b.id);
     const force = d ? ` Force : ${d.niveau === 'facile' ? 'tranquille' : d.niveau === 'normal' ? 'sérieux' : 'à fond'}${d.grade > 1 ? `, carte de niveau ${d.grade}` : ''}.` : '';

@@ -7,6 +7,7 @@ import { REGLES } from '../moteur/config';
 import { arrondir } from '../moteur/relief';
 import { construireVille } from '../moteur/ville';
 import { CHAMPIONS_ARENES } from '../moteur/tour';
+import { stationsMetro } from '../moteur/metro';
 import type { Batiment, Lieu } from '../moteur/monde';
 import { maison, perso } from './ile-principale';
 
@@ -87,6 +88,8 @@ export function construireNewYork(sources: Record<string, Lieu>): Lieu {
       const a = VILLE_NEW_YORK.immeubles.find((b) => b.arene === c.arene);
       return a ? [perso(c.id, `${c.nom}, champion de ${c.quartier}`, a.x, a.z + a.p / 2 + V.arene.recul, 'sud', '…')] : [];
     }),
+    // Les bouches de métro (règles : src/moteur/metro.ts) : une par arène et une à la tour. Texte et choix : l'écran du monde.
+    ...stationsMetro(VILLE_NEW_YORK).map((s) => ({ ...maison(s.id, s.nom, null, s.x, s.z, V.metro.cote, V.metro.cote, V.metro.h, 'sud'), objet: true, dialogue: { qui: s.nom, texte: '…' } })),
   ];
   return {
     id: 'newyork', nom: VILLE_NEW_YORK.nom, decor: 'ville', limite: null, terrain: VILLE_NEW_YORK.terrain, ville: VILLE_NEW_YORK,

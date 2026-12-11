@@ -2636,6 +2636,19 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
   lutteur des 120 de la même rareté, sans bonus (comme la série Beach). Patron de carte retenu : le panorama « du matin
   au soir » (`direction-artistique/serie-ny/`) ; en attendant ses illustrations, les cartes s'affichent avec le patron ordinaire.
 
+### Le métro de New York (Corentin, 11/12/2026)
+
+- Une seule ligne, « la ligne des Champions », **gratuite**, six stations du nord au sud : Harlem, Upper East Side,
+  Midtown, Tour des Champions, Village, Wall Street. Une bouche de métro (un petit kiosque vert) au coin sud-est du pâté
+  de chaque arène et de la tour.
+- **Une station s'ouvre quand le joueur y est passé à pied** (il touche la bouche de métro). Elle reste ouverte ensuite
+  (sauvegarde : `metro`).
+- D'une station, la fenêtre propose au plus deux trajets : la prochaine station ouverte en direction de Harlem (nord) et
+  la prochaine en direction de Wall Street (sud) ; les stations pas encore visitées sont sautées. Avec une seule
+  station ouverte, le texte dit d'aller à pied à une autre bouche.
+- On arrive dans la rue, au coin de la station choisie, et sa fenêtre s'ouvre (pour enchaîner un autre trajet).
+- Règles : `src/moteur/metro.ts` ; chiffres et textes : `REGLES.monde.newYork.metro` ; tests : `tests/metro.test.ts`.
+
 ### Les habitants et les panneaux de New York (Corentin, 10/12/2026)
 
 - **Dix habitants** (`REGLES.monde.newYork.habitants`) : chacun parle de son quartier et donne un repère (le pilote de

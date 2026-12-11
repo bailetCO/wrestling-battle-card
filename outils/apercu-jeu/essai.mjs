@@ -312,7 +312,7 @@ async function essayerLieu(lieu) {
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
       if (action === 'hall') { vus.hall = boutons[i]; continue; } // il quitte le monde pour le Hall d'accueil : essayé à part (HALL=1)
       if (action === 'malik') { vus.malik = boutons[i]; continue; } // il lance un combat : essayé à part (MALIK=1)
-      if (action === 'areneDefi' || action === 'areneEquipe' || action === 'tourDuel' || action === 'tourDuelEquipe' || action === 'tourCombat' || action === 'tourEquipe' || action === 'tourAbandon') { vus.tour = boutons[i]; continue; } // la Tour des Champions : un combat, ou l'abandon d'une montée
+      if (action === 'metro' || action === 'areneDefi' || action === 'areneEquipe' || action === 'tourDuel' || action === 'tourDuelEquipe' || action === 'tourCombat' || action === 'tourEquipe' || action === 'tourAbandon') { vus.tour = boutons[i]; continue; } // la Tour des Champions : un combat, ou l'abandon d'une montée
       if (action === 'fusionObjets') { vus.fusionObjets = boutons[i]; continue; } // fenêtre de fusion : essayée à part (FUSION=1)
       if (action === 'tenues') { // le casier « Mes tenues » : une petite fenêtre du monde, pas une section
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
