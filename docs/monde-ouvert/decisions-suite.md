@@ -714,3 +714,17 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   seconde, jusqu'à 2 600 caractères) peut être freiné par un relais public gratuit : à voir au premier essai réel.
 - L'ami joue sur la version des joueurs : il ne pourra rejoindre qu'après une publication du soir contenant ce lot.
 - Reste (pièce 3) : entrée à la Maison du club, reprise après coupure courte, revanche.
+
+## Lot des 24 personnages 3D : 19 branchés (11/12/2026, discussion secondaire ; photos validées par Corentin)
+- Cocoach : un seul fichier `cocoach.glb` (joueur, Cocoach de la Route et des Nations, skin, référence du traducteur) ;
+  `cocoach-equilibre.glb` supprimé. Les pieds un peu pointés au repos sont gardés tels quels (Corentin).
+- Remplacés par leur modèle à squelette, même nom : christophe, coachdavilutte, jo, johnny, marwan, pedro, quentin,
+  resul, tengiz, tony, yanis. Nouveaux : `commentateur` (Compétition, Île des Lutteurs), `arbitre-club` (Compétition,
+  club), `eric-incognito` et `tony-incognito` (École ; `memePersonne` : mêmes phrases que la personne).
+- « Coachs » compris comme les professeurs de l'École : Eric, Tony, Resul, David (650 Ko, forme entière, texture 1024 ;
+  Tony : texture 832 pour passer). Les autres : 300 Ko = texture 512 et forme simplifiée à 40 % des triangles
+  (`--simplify-ratio 0.4 --simplify-error 0.003`) ; Jo (texture 384) et Tengiz (448) : `0.35` et `0.008`.
+- Phrases de garde écrites pour le commentateur et l'arbitre (2 chacun) : à relire par Corentin.
+- Pas branchés, en attente d'une décision : les 5 aventuriers (tenues du joueur ?) et `lutteur-pieces`.
+  Non livrés : resul-incognito, micka, yalouz (garde son modèle à pièces), aventuriere-beach.
+- Dossier des modèles : 8 Mo (un lieu ne charge que les siens).
