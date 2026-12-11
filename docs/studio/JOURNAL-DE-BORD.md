@@ -396,3 +396,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (`outils/squelette-meshy/`) : nouvelle pose de repos calculée sur la peau, os réécrits sans rotation. Le jeu et ses poses
   ne changent pas, et le même test contrôle tous les modèles à squelette.
 - Point fragile : 600 Ko par personnage détaillé ; à surveiller sur téléphone quand le lot 41 arrive.
+
+### 11/12/2026 — Corps solides : un calcul image par image saute (discussion secondaire du monde ouvert)
+- Appris : une correction recalculée à chaque image sans mémoire peut changer de solution d'une image à l'autre (un bras
+  qui passe d'un côté puis de l'autre : 2 radians en une image). Mesurer les à-coups, pas seulement les enfoncements.
+- Réparation : la mémoire de l'image d'avant et une vitesse maximale ; test à 60 images par seconde.

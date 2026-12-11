@@ -8,7 +8,7 @@
 // Dans le jeu, ce fichier est construit à part (monde.js) : un joueur qui n'ouvre pas le monde ne le télécharge pas.
 
 import * as THREE from 'three';
-import { actionSolide, rendreSolide } from '../moteur/corps-solides';
+import { actionSolide, releveSolide, rendreSolide, type MemoireSolide } from '../moteur/corps-solides';
 import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
 import { avanceesAction, cadrageAction, cibleAction, departReleve, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
@@ -837,6 +837,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // de se relever tout seul. `seul` : le personnage n'est plus là. `parle` : appelée une fois, quand le personnage
   // commence à se relever (il dit sa phrase pendant qu'il se relève) ; `dit` : c'est fait.
   let actionJouee: { action: string; tete: (typeof tetes)[number]; debut: number; ecart: number; angle: number; face?: number; x: number; z: number; instant?: number; fin: (ok: boolean) => void; libre?: boolean; seul?: boolean; parle?: () => void; dit?: boolean;
+    solide?: { memoire: MemoireSolide; quand: number };
     releve?: { debut: number; plan: PlanReleve; place: { x: number; z: number }; attaquant: { depart: PoseReleve; x: number; z: number }; defenseur: { depart: PoseReleve; x: number; z: number } } } | null = null;
   /** Le joueur n'a pas la main : l'action se joue, ou il se relève. */
   const tenu = () => !!actionJouee && !actionJouee.libre;
@@ -1289,7 +1290,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const a = actionJouee, quand = a.instant ?? (maintenant - a.debut) / 1000, T = HAUTEUR_PERSONNAGE, duree = dureeAction(a.action);
       const brute = poseAction(a.action, Math.min(quand, duree), a.ecart / T), c = a.tete.corps, sx = Math.sin(a.angle), sz = Math.cos(a.angle);
       // Corps solides : l'attaquant est arrêté au contact (repoussé, ou soulevé s'il est sur l'autre), les bras se posent au lieu de traverser.
-      const solide = brute && actionSolide(a.action) ? rendreSolide(brute) : null, pose = solide?.pose ?? brute;
+      // D'une image à l'autre rien ne saute (la mémoire de l'image d'avant) ; figé à un instant (essais, photos) : image seule.
+      const suite = (quand: number): MemoireSolide | undefined => (a.instant === undefined && a.solide && quand > a.solide.quand ? { ...a.solide.memoire, dt: Math.min(0.1, quand - a.solide.quand) } : undefined);
+      const solide = brute && actionSolide(a.action) && !a.releve ? rendreSolide(brute, suite(quand)) : null, pose = solide?.pose ?? brute;
+      if (solide) a.solide = { memoire: solide.memoire, quand };
       const parti = !c || !tetes.includes(a.tete);
       if (!pose) finirAction(false);
       else if (parti && a.libre) finirAction(false); // le personnage n'est plus là et le joueur est déjà debout
@@ -1308,7 +1312,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
           // L'attaquant peut finir tourné (hanché : dos à son point de départ) : il se relève dans ce sens-là et le garde.
           const fa = a.angle + (pose.attaquant.tourne ?? 0);
           a.face = fa;
-          const attaquant = { depart: departReleve(pose.attaquant), x: jx - Math.sin(fa) * dA * T, z: jz - Math.cos(fa) * dA * T }, defenseur = { depart: departReleve(pose.defenseur), x: px + sx * dD * T, z: pz + sz * dD * T };
+          // Corps solides : le relevé repart de la pose écrite ; ce que le contact y avait changé (soulevé, bras dégagés) continue sans saut.
+          if (solide && brute) a.solide = { memoire: { ...solide.memoire, d: [0, solide.monte, 0] }, quand };
+          const ecrit = solide && brute ? { attaquant: { ...brute.attaquant, cote: pose.attaquant.cote }, defenseur: brute.defenseur } : pose;
+          const attaquant = { depart: departReleve(ecrit.attaquant), x: jx - Math.sin(fa) * dA * T, z: jz - Math.cos(fa) * dA * T }, defenseur = { depart: departReleve(ecrit.defenseur), x: px + sx * dD * T, z: pz + sz * dD * T };
           // Le joueur reste là où il s'est relevé : juste le pas qu'il faut pour ne pas être sur la place du personnage
           // (qui y revient), dans un mur ou dans un meuble.
           const place = collisionner(placeDebout(attaquant, a, parti ? null : a.tete, (a.tete.b?.l ?? 0) / 2 + R.rayonPerso), durs.filter((o) => o !== a.tete.b), bordDe(lieu), obstacles);
@@ -1321,20 +1328,30 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         if (!r && quand >= duree) finirAction(true); // enchaînement au sol : pas de relevé ici, l'action suivante garde la main
         else {
           // Un corps à l'instant du relevé : là où il sera debout, plus l'avancée de sa pose ; puis le retour à sa place.
-          const relever = (o: THREE.Object3D, pantin: Pantin | null | undefined, etapes: EtapeReleve[], qui: { depart: PoseReleve; x: number; z: number }, face: number, sol: number, place: { x: number; z: number }) => {
+          type Qui = { depart: PoseReleve; x: number; z: number };
+          const instant = (etapes: EtapeReleve[], qui: Qui, face: number, place: { x: number; z: number }) => {
             const i = instantReleve(etapes, tr, qui.depart, POSES_RELEVE), vers = face + (i.demiTour ? Math.PI : 0), d = (i.pose.avance ?? 0) * T * (1 - i.retour);
-            const x = qui.x + (place.x - qui.x) * i.retour + Math.sin(vers) * d, z = qui.z + (place.z - qui.z) * i.retour + Math.cos(vers) * d;
-            o.position.set(x, sol + i.pose.haut * T, z);
-            orienter(o, i.demiTour ? vers + Math.PI * i.retour : vers, i.pose.penche, i.pose.roule);
-            if (pantin) poserPantin(pantin, i.pose.pieces);
-            return i;
+            return { i, x: qui.x + (place.x - qui.x) * i.retour + Math.sin(vers) * d, z: qui.z + (place.z - qui.z) * i.retour + Math.cos(vers) * d, angle: i.demiTour ? vers + Math.PI * i.retour : vers };
           };
+          type Instant = ReturnType<typeof instant>;
+          const poser = (o: THREE.Object3D, pantin: Pantin | null | undefined, k: Instant, sol: number, pieces = k.i.pose.pieces, d: [number, number, number] = [0, 0, 0]) => {
+            o.position.set(k.x + d[0] * T, sol + (k.i.pose.haut + d[1]) * T, k.z + d[2] * T);
+            orienter(o, k.angle, k.i.pose.penche, k.i.pose.roule);
+            if (pantin) poserPantin(pantin, pieces);
+          };
+          const enReleve = !!r && tr >= 0, pnjLa = !!c && !parti;
+          const kA = enReleve && !a.libre ? instant(r!.plan.attaquant, r!.attaquant, a.face ?? a.angle, r!.place) : null;
+          const kD = enReleve && pnjLa ? instant(r!.plan.defenseur, r!.defenseur, a.angle + Math.PI, a.tete) : null;
+          // Relevé solide (Corentin, 11/12/2026) : celui qui s'assoit ou se redresse pousse l'autre au lieu de le traverser.
+          const corpsDe = (k: Instant) => ({ pose: k.i.pose, x: k.x / T, z: k.z / T, face: k.angle });
+          const contact = kA && kD && actionSolide(a.action) ? releveSolide(corpsDe(kA), corpsDe(kD), suite(quand)) : null;
+          if (contact) a.solide = { memoire: contact.memoire, quand };
           const solPnj = (a.tete.yCorps ?? 0) + haut(a.tete.x, a.tete.z);
           // Le joueur (l'attaquant), tant qu'il n'a pas repris la main.
           if (!a.libre) {
-            if (r && tr >= 0) {
-              const i = relever(corps, pantinJoueur, r.plan.attaquant, r.attaquant, a.face ?? a.angle, SOL + solJoueur, r.place);
-              if (i.fini && a.instant === undefined) {
+            if (r && kA) {
+              poser(corps, pantinJoueur, kA, SOL + solJoueur, contact?.attaquant, contact?.d);
+              if (kA.i.fini && a.instant === undefined) {
                 a.libre = true;
                 // Il reste là où il s'est relevé ; la vue, qui suivait les deux lutteurs, glisse vers lui sans à-coup.
                 decalVue.x += perso.x - r.place.x; decalVue.z += perso.z - r.place.z;
@@ -1351,7 +1368,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
           if (c && !parti) {
             c.scale.y = c.scale.x;
             a.tete.angle = a.angle + Math.PI;
-            if (r && tr >= 0) relever(c, a.tete.pantin, r.plan.defenseur, r.defenseur, a.angle + Math.PI, solPnj, a.tete);
+            if (kD) poser(c, a.tete.pantin, kD, solPnj, contact?.defenseur);
             else {
               c.position.set(px, solPnj + pose.defenseur.haut * T, pz);
               orienter(c, a.angle + Math.PI, pose.defenseur.penche);

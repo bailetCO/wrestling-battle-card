@@ -2016,6 +2016,10 @@ export const REGLES = {
       // `pasBras` : les pas d'angle essayés pour dégager un bras ; `fidelite` : ce que coûte un bras éloigné de sa pose.
       solide: {
         tolerance: 0.012, tours: 24, pasBras: [0.6, 0.3, 0.15, 0.07], fidelite: 0.01,
+        // Rien ne saute d'une image à l'autre : le déplacement glisse à `vitesse` (tailles par seconde) au plus, un bras qui se
+        // dégage tourne à `vitesseBras` (radians par seconde) au plus. `portee` : au-delà (tailles), deux lutteurs ne se touchent pas.
+        vitesse: 1.2, vitesseBras: 12, portee: 1.6,
+        ecarteBras: [-0.2, 1.7], // jusqu'où l'épaule s'ouvre sur le côté quand un bras se dégage (radians)
         pivots: { bassin: 0.559, taille: 0.588, cou: 0.871, epaule: { x: 0.126, y: 0.835 }, coude: 0.165, poignet: 0.147, hanche: { x: 0.053, y: 0.529 }, genou: 0.247, cheville: 0.235 },
         rayons: { bassin: 0.06, buste: 0.07, epaules: 0.036, tete: 0.058, bras: 0.03, avantBras: 0.025, cuisse: 0.044, tibia: 0.032, pied: 0.027 },
         longueurs: { bassin: 0.04, buste: 0.19, tete: 0.035, main: 0.04, pied: 0.07 },

@@ -2,8 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { dureeAction, poseAction, type PosePantin } from '../src/moteur/action-monde';
-import { actionSolide, boudins, enfoncement, pireEnfoncement, rendreSolide, seCroisent, type Boudin } from '../src/moteur/corps-solides';
+import { avanceesAction, departReleve, dureeAction, poseAction, type PosePantin } from '../src/moteur/action-monde';
+import { actionSolide, boudins, enfoncement, pireEnfoncement, releveSolide, rendreSolide, seCroisent, type Boudin, type MemoireSolide } from '../src/moteur/corps-solides';
+import { instantReleve, planReleve, positionsA, type EtapeReleve, type PoseReleve } from '../src/moteur/releve';
+import { POSES_RELEVE } from '../src/monde/poses-releve';
 
 const S = REGLES.monde.action.solide;
 const DEBOUT: PosePantin = { haut: 0, penche: 0, pieces: {} };
@@ -76,6 +78,101 @@ test('Corps solides : pendant toute la double jambe, les corps ne se traversent 
     const sansJambes = (bs: Boudin[]) => bs.filter((b) => !/^(cuisse|tibia|pied)/.test(b.nom));
     for (const [xs, ys] of [[a, d], [d, a]]) brasPire = Math.max(brasPire, pireEnfoncement(xs.filter((b) => b.nom.includes('ras')), sansJambes(ys))?.de ?? 0);
   }
-  // Limite connue : pendant la bascule, le bras coincé entre les deux poitrines s'enfonce encore un peu (à régler avec les poses).
-  assert.ok(brasPire <= S.tolerance + 0.09, `un bras traverse encore de ${brasPire.toFixed(3)}`);
+  // Pendant la bascule, le bras coincé entre les deux poitrines sort par l'extérieur (l'épaule s'ouvre sur le côté).
+  assert.ok(brasPire <= S.tolerance + 0.01, `un bras traverse encore de ${brasPire.toFixed(3)}`);
+});
+
+const IMAGE = 1 / 60, membre = (n: string) => /^(cuisse|tibia|pied)/.test(n);
+/** Le pire enfoncement des troncs et des bras entre deux lutteurs (jambes contre jambes, et bras autour des jambes : permis). */
+function pires(a: Boudin[], d: Boudin[]): { tronc: number; bras: number } {
+  let tronc = 0, bras = 0;
+  for (const x of a) for (const y of d) {
+    if (seCroisent(x.nom, y.nom)) continue;
+    const e = enfoncement(x, y).de;
+    if (dur(x.nom) && dur(y.nom)) tronc = Math.max(tronc, e); else if (!membre(x.nom) && !membre(y.nom)) bras = Math.max(bras, e);
+  }
+  return { tronc, bras };
+}
+
+test('Corps solides : à 60 images par seconde, rien ne saute d’une image à l’autre pendant la double jambe (le déplacement et les bras glissent)', () => {
+  let mem: MemoireSolide | undefined, avant: { d: number[]; bras: Record<string, number> } | null = null, long = 0, suite = 0;
+  for (let t = 0; t <= dureeAction('double-jambe'); t += IMAGE) {
+    const s = rendreSolide(poseAction('double-jambe', t, 1)!, mem && { ...mem, dt: IMAGE });
+    mem = s.memoire;
+    const bras = { ...Object.fromEntries(Object.entries(mem.bras.attaquant).map(([k, v]) => ['a' + k, v])), ...Object.fromEntries(Object.entries(mem.bras.defenseur).map(([k, v]) => ['d' + k, v])) };
+    if (avant) {
+      for (let k = 0; k < 3; k++) assert.ok(Math.abs(mem.d[k] - avant.d[k]) <= S.vitesse * IMAGE + 1e-9, `t = ${t.toFixed(2)} : le corps saute de ${Math.abs(mem.d[k] - avant.d[k]).toFixed(3)}`);
+      for (const n of new Set([...Object.keys(bras), ...Object.keys(avant.bras)])) assert.ok(Math.abs((bras[n] ?? 0) - (avant.bras[n] ?? 0)) <= S.vitesseBras * IMAGE + 1e-9, `t = ${t.toFixed(2)} : ${n} saute`);
+    }
+    avant = { d: [...mem.d], bras };
+    // Le prix de la douceur : un bras ou un corps peut rester enfoncé un instant, jamais longtemps ni profondément.
+    const p = pires(boudins(s.pose.attaquant, -s.recule, 0), boudins(s.pose.defenseur, s.pose.ecart, Math.PI));
+    assert.ok(p.tronc <= 0.04 && p.bras <= 0.09, `t = ${t.toFixed(2)} : enfoncé de ${p.tronc.toFixed(3)} (corps), ${p.bras.toFixed(3)} (bras)`);
+    suite = p.bras > 0.035 ? suite + 1 : 0; long = Math.max(long, suite);
+  }
+  assert.ok(long <= 6, `un bras reste enfoncé ${long} images de suite`);
+});
+
+/** Le relevé après la double jambe, comme la scène le joue (src/monde/scene.ts), en tailles : le joueur part de l'origine vers +z. */
+function releveDoubleJambe(ecartDepart = 0.5) {
+  const duree = dureeAction('double-jambe'), brute = poseAction('double-jambe', duree, ecartDepart)!, s = rendreSolide(brute), av = avanceesAction(s.pose, ecartDepart);
+  const pos = positionsA('double-jambe', duree), dA = POSES_RELEVE[pos.attaquant].avance ?? 0, dD = POSES_RELEVE[pos.defenseur].avance ?? 0;
+  const face = s.pose.attaquant.tourne ?? 0, jx = s.pose.attaquant.cote ?? 0, jz = av.attaquant - s.recule, pz = ecartDepart - av.defenseur;
+  const A = { depart: departReleve({ ...brute.attaquant, cote: s.pose.attaquant.cote }) as PoseReleve, x: jx - Math.sin(face) * dA, z: jz - Math.cos(face) * dA };
+  const D = { depart: departReleve(brute.defenseur) as PoseReleve, x: 0, z: pz + dD };
+  const plan = planReleve(pos, { attaquant: 0, defenseur: Math.abs(D.z - ecartDepart) });
+  const instant = (etapes: EtapeReleve[], qui: typeof A, f: number, place: { x: number; z: number }, t: number) => {
+    const i = instantReleve(etapes, t, qui.depart, POSES_RELEVE), vers = f + (i.demiTour ? Math.PI : 0), d = (i.pose.avance ?? 0) * (1 - i.retour);
+    return { pose: i.pose, x: qui.x + (place.x - qui.x) * i.retour + Math.sin(vers) * d, z: qui.z + (place.z - qui.z) * i.retour + Math.cos(vers) * d, face: i.demiTour ? vers + Math.PI * i.retour : vers };
+  };
+  return { plan, depart: { ...s.memoire, d: [0, s.monte, 0] as [number, number, number] }, a: (t: number) => instant(plan.attaquant, A, face, A, t), d: (t: number) => instant(plan.defenseur, D, Math.PI, { x: 0, z: ecartDepart }, t) };
+}
+type Corps = ReturnType<ReturnType<typeof releveDoubleJambe>['a']>;
+const boudinsDe = (c: Corps, pieces = c.pose.pieces, d = [0, 0, 0]) => boudins({ ...c.pose, haut: c.pose.haut + d[1], pieces }, { x: c.x + d[0], z: c.z + d[2], face: c.face, roule: c.pose.roule });
+
+test('Relevé solide : après la double jambe, celui qui s’assoit ne traverse plus celui qui est en travers de lui (Corentin, 11/12/2026)', () => {
+  const r = releveDoubleJambe();
+  let sans = 0, pousse = 0;
+  for (let t = 0; t <= r.plan.fin + 0.2; t += 0.02) {
+    const a = r.a(t), d = r.d(t), s = releveSolide(a, d);
+    sans = Math.max(sans, pires(boudinsDe(a), boudinsDe(d)).tronc);
+    const p = pires(boudinsDe(a, s.attaquant, s.d), boudinsDe(d, s.defenseur));
+    assert.ok(p.tronc <= S.tolerance + 1e-3, `t = ${t.toFixed(2)} : les corps se traversent de ${p.tronc.toFixed(3)}`);
+    assert.ok(p.bras <= S.tolerance + 0.03, `t = ${t.toFixed(2)} : un bras traverse de ${p.bras.toFixed(3)}`);
+    assert.ok(s.d[1] >= 0, 'jamais enfoncé dans le sol');
+    assert.ok(Math.hypot(...s.d) <= 0.3, `t = ${t.toFixed(2)} : poussé trop loin (${Math.hypot(...s.d).toFixed(2)})`);
+    pousse = Math.max(pousse, Math.hypot(...s.d));
+  }
+  assert.ok(sans > 0.08, `sans corps solides ils se traversaient (${sans.toFixed(3)}) : le test regarde bien le bon moment`);
+  assert.ok(pousse > 0.05, 'l’attaquant est bien soulevé ou poussé par l’autre');
+  // Une fois séparés (les deux debout), plus rien n'est changé.
+  const fin = releveSolide(r.a(r.plan.fin + 1), r.d(r.plan.fin + 1));
+  assert.deepEqual(fin.d, [0, 0, 0]);
+});
+
+test('Relevé solide : à 60 images par seconde, le relevé prend la suite de l’action sans saut', () => {
+  const r = releveDoubleJambe();
+  let mem: MemoireSolide = { ...r.depart, dt: 0 };
+  for (let t = 0; t <= r.plan.fin + 0.2; t += IMAGE) {
+    const a = r.a(t), d = r.d(t), s = releveSolide(a, d, { ...mem, dt: t ? IMAGE : 0 });
+    for (let k = 0; k < 3; k++) assert.ok(Math.abs(s.d[k] - mem.d[k]) <= S.vitesse * IMAGE + 1e-9, `t = ${t.toFixed(2)} : le corps saute`);
+    const p = pires(boudinsDe(a, s.attaquant, s.d), boudinsDe(d, s.defenseur));
+    assert.ok(p.tronc <= 0.05 && p.bras <= 0.09, `t = ${t.toFixed(2)} : enfoncé de ${p.tronc.toFixed(3)} (corps), ${p.bras.toFixed(3)} (bras)`);
+    mem = s.memoire;
+  }
+  assert.deepEqual(mem.d, [0, 0, 0], 'à la fin, l’attaquant est revenu à sa place');
+});
+
+test('Relevé solide : deux lutteurs loin l’un de l’autre ne sont pas touchés', () => {
+  const debout = { pose: { haut: 0, penche: 0, pieces: {} }, x: 0, z: 0, face: 0 };
+  const s = releveSolide(debout, { ...debout, z: 2, face: Math.PI });
+  assert.deepEqual(s.d, [0, 0, 0]); assert.deepEqual(s.attaquant, {}); assert.deepEqual(s.defenseur, {});
+});
+
+test('Corps solides : un corps roulé sur le côté a ses boudins couchés au bon endroit (le relevé roule les corps)', () => {
+  const couche: PosePantin = { haut: 0.1, penche: Math.PI / 2, pieces: {} };
+  const ventre = boudins(couche, { z: 0, face: 0 }), cote = boudins(couche, { z: 0, face: 0, roule: Math.PI / 2 });
+  const epaules = (b: Boudin[]) => b.find((x) => x.nom === 'epaules')!;
+  assert.ok(Math.abs(epaules(ventre).a[1] - epaules(ventre).b[1]) < 1e-9, 'à plat ventre : les deux épaules à la même hauteur');
+  assert.ok(Math.abs(epaules(cote).a[1] - epaules(cote).b[1]) > 0.2, 'sur le côté : une épaule au-dessus de l’autre');
 });
