@@ -128,7 +128,7 @@ export const texteNumero = (n: { numero: number; total: number }) => `${String(n
 
 // Dos de carte de chaque série (Corentin, 02/12/2026) : une série sans dos à elle prend le dos habituel.
 // C'est la série de la carte qui compte (une carte habillée du style Noël garde le dos de sa série).
-const DOS_SERIE: Partial<Record<IdSerie, string>> = { noel: 'ui/noel/dos.webp' };
+const DOS_SERIE: Partial<Record<IdSerie, string>> = { noel: 'ui/noel/dos.webp', ny: 'ui/ny/dos.webp' };
 export const DOS_DEFAUT = 'ui/cadres/dos.webp';
 export const dosDe = (id: string): string => DOS_SERIE[serieDe(id)] ?? DOS_DEFAUT;
 

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { CARTES_NY, REGLES } from '../src/moteur/config';
-import { TOTAL_NY, gagnerStyle, numeroSerie, refusStyle, serieDe, stylesVides, texteNumero } from '../src/page/series';
+import { TOTAL_NY, dosDe, gagnerStyle, numeroSerie, refusStyle, serieDe, stylesVides, texteNumero } from '../src/page/series';
 import { apparenceDe } from '../src/page/portrait';
 
 test('série New York : dix cartes, rangées dans leur série et numérotées de 001/010 à 010/010', () => {
@@ -28,6 +28,12 @@ test('série New York : chaque champion a son illustration pleine carte, dépos�
       assert.ok(a.image?.endsWith(`ny/${ch.id}.webp`));
     }
   }
+});
+
+test('série New York : son badge peint et son dos de carte sont dans le jeu', () => {
+  assert.ok(existsSync('public/ui/ny/badge-ny.webp'));
+  assert.equal(dosDe(CARTES_NY[0].id), 'ui/ny/dos.webp');
+  assert.ok(existsSync(`public/${dosDe(CARTES_NY[0].id)}`));
 });
 
 test('série New York : on ne pose pas de style sur une carte New York', () => {

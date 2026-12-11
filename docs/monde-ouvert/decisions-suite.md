@@ -595,3 +595,7 @@ dans l'arène, Légendaire dans la tour.
   l'administrateur : choix de la discussion) ; « où l'obtenir » d'une carte New York. Badge et dos : lot
   `outils/pieces-a-joindre/lots/ny-badge-dos.json`, page https://claude.ai/artifact/8oJe65fXqqbkK1fxgmdBbd, à générer par
   la session locale. En attendant : pastille « NY » en code, dos habituel. Onglet non photographié (même gabarit que Beach).
+- Suite (même jour) : badge et dos générés par la session locale (branche generations-chrome, `generations/ny/`), posés
+  dans le jeu : `public/ui/ny/badge-ny.webp` (détouré, remplace la pastille « NY ») et `public/ui/ny/dos.webp` (ramené à
+  760 × 1064 comme les autres dos : le liseré du haut et du bas est rogné, choix de la discussion). Corentin ne les a
+  pas encore commentés. Photo : `docs/monde-ouvert/photos/cartes-ny/badge-et-dos.jpg`.

@@ -2641,7 +2641,8 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
   des actions, mention « New York Collection », numéro de série de 001/010 à 010/010 (ordre de `CARTES_NY`). Filtre
   « New York » dans les listes de cartes. Une carte New York garde toujours son habillage (pas de style Noël).
   Collection : un onglet « New York » (Épiques puis Légendaires, cartes gagnées d'abord), visible dès qu'une carte
-  New York est gagnée. Badge peint et dos de carte New York : en préparation (en attendant, pastille « NY » et dos habituel).
+  New York est gagnée. Badge peint (au centre des actions et sur la miniature, à la place de la pastille « NY ») et dos de carte
+  New York (`public/ui/ny/`) : posés le 11/12/2026.
 
 ### Le métro de New York (Corentin, 11/12/2026)
 
