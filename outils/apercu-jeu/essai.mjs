@@ -2345,7 +2345,7 @@ if (process.env.VOYAGE) {
 if (process.env.SKINS) {
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).skin ?? null);
   const joueur = () => p.evaluate(() => window.__monde.etatAction().modeles.joueur);
-  const MOI = 'cocoach-equilibre'; // le modèle habituel du joueur (Cocoach à squelette)
+  const MOI = 'cocoach'; // le modèle habituel du joueur (Cocoach à squelette)
   const attendreJoueur = (nom) => p.waitForFunction((n) => window.__monde.etatAction().modeles.joueur === n, nom, { timeout: 15000 }).catch(async () => note(`Skins : le joueur devrait porter le modèle « ${nom} », il porte « ${await joueur()} »`));
   const ouvrirCasier = async () => {
     await p.waitForSelector('.monde-carte .mc-choix button[data-action="tenues"]', { timeout: 8000 }).catch(() => note('Skins : pas de bouton « Changer de tenue » devant le casier'));

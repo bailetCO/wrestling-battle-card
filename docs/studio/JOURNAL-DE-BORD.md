@@ -407,3 +407,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   doigt tombait sur un bouton de geste, affiché parce que l'arraché de tête ne fait plus reculer le joueur.
 - Façon de faire : devant un défaut du robot, regarder sa photo et ce qu'il y a sous son doigt avant de toucher au jeu ;
   pour trouver quelle modification le déclenche, remettre l'ancienne version d'un fichier à la fois.
+
+### 11/12/2026 — Les personnages 3D à squelette entrent en série (discussion secondaire du monde ouvert)
+- Compétence : 22 fichiers Meshy passés par `outils/squelette-meshy/convertir.py` sans retouche de l'outil. Recette du
+  personnage léger trouvée (40 % des triangles, texture 512 : sous 300 Ko, différence invisible à la taille du jeu).
+- Façon de faire qui a marché : 3 personnages d'abord, photos, accord de Corentin, puis le lot ; une planche photo hors
+  du jeu (tous les modèles côte à côte) pour contrôler l'aspect sans reconstruire le jeu à chaque personnage.
+- Point fragile : un modèle branché demande ses phrases de garde (test) ; une autre tenue de la même personne passe par
+  `memePersonne`. Les textes écrits par Claude sont à faire relire.

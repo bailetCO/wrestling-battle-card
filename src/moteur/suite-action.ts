@@ -79,7 +79,10 @@ export function phraseCombat(pnj: string, genre: GenreCombat, fois = 0): string 
 export const phraseRefus = (genre: GenreCombat, raison: string): string => C.genres[genre].refus[raison] ?? C.refusDefaut;
 
 /** Les phrases de garde pour rire d'un personnage : celles de sa personne (son modèle), sinon les phrases communes. */
-export const phrasesSemblant = (pnj: string): readonly string[] => F.phrases[modelePrevu(pnj) ?? ''] ?? F.defaut;
+export const phrasesSemblant = (pnj: string): readonly string[] => {
+  const modele = modelePrevu(pnj) ?? '';
+  return F.phrases[REGLES.monde.modeles.memePersonne[modele] ?? modele] ?? F.defaut;
+};
 
 /**
  * Il fait semblant de vouloir lutter. `fois` : combien de fois il a déjà subi l'action depuis que le joueur est dans

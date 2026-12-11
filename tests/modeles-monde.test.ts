@@ -24,14 +24,16 @@ test('Modèles 3D : chaque créateur branché a son modèle, là où il apparaî
     'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
   };
   for (const [id, nom] of Object.entries(attendus)) assert.equal(modeleDe(id, FICHIERS), nom, id);
-  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'cocoach-equilibre', 'le joueur porte le Cocoach à squelette');
+  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'cocoach', 'le joueur porte le Cocoach à squelette');
 });
 
-test('Modèles 3D : les professeurs incognito et Jo au Marché de Noël portent leur modèle habituel en attendant leur tenue', () => {
-  assert.equal(modeleDe('ecole-eric', FICHIERS), 'eric');
-  assert.equal(modeleDe('ecole-tony', FICHIERS), 'tony');
+test('Modèles 3D : Eric et Tony portent leur tenue incognito à l’École ; Resul et Jo au Marché de Noël gardent leur modèle habituel en attendant la leur', () => {
+  assert.equal(modeleDe('ecole-eric', FICHIERS), 'eric-incognito');
+  assert.equal(modeleDe('ecole-tony', FICHIERS), 'tony-incognito');
   assert.equal(modeleDe('ecole-resul', FICHIERS), 'resul');
   assert.equal(modeleDe('evenement-jo', FICHIERS), 'jo');
+  assert.equal(modeleDe('competition-commentateur', FICHIERS), 'commentateur');
+  assert.equal(modeleDe('club-arbitre', FICHIERS), 'arbitre-club');
 });
 
 test('Modèles 3D : un personnage sans modèle garde sa silhouette', () => {
@@ -122,7 +124,7 @@ function limiteDe(nom: string): number {
 }
 
 test('Modèles 3D : un modèle à squelette a les 15 os du gabarit, sans rotation au repos, et reste sous la limite de son rôle', () => {
-  assert.equal(M.joueur, 'cocoach-equilibre');
+  assert.equal(M.joueur, 'cocoach');
   const squelettes = FICHIERS.filter((nom) => (lire(nom).j as { skins?: unknown[] }).skins?.length);
   assert.ok(['eric', 'malik', 'rival', M.joueur].every((n) => squelettes.includes(n)), `modèles à squelette : ${squelettes.join(', ')}`);
   for (const nom of M.detailles) assert.ok(squelettes.includes(nom), `${nom} est dit « détaillé » sans être un modèle à squelette`);
@@ -173,8 +175,8 @@ test('Modèles 3D : un lieu ne charge que les modèles de ses personnages', () =
   const de = (lieu: string) => modelesDuLieu(LIEUX[lieu].objets.map((o) => o.id), FICHIERS);
   assert.deepEqual(de('vestiaire'), ['eric']);
   assert.deepEqual(de('forge'), ['tony']);
-  assert.deepEqual(de('club'), ['malik']);
-  assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric', 'resul', 'tony']);
+  assert.deepEqual(de('club'), ['arbitre-club', 'malik']);
+  assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric-incognito', 'resul', 'tony-incognito']);
   assert.deepEqual(de('ile'), ['casier-13', 'quentin', 'resul', 'rival']);
   assert.deepEqual(modelesDuLieu(['club-darius', 'jarvis'], FICHIERS), []);
   assert.deepEqual(modelesDuLieu(['facteur', 'ecole-resul'], FICHIERS), ['resul'], 'pas de doublon');

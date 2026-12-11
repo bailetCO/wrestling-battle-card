@@ -1934,16 +1934,18 @@ export const REGLES = {
     // `sansModele` : modèles livrés mais non rangés dans le jeu : Micka n'a pas encore de personnage dans le monde.
     modeles: {
       // Personnages 3D Meshy à squelette (Corentin, 11/12/2026), passés par outils/squelette-meshy/ : le joueur porte le
-      // Cocoach corrigé (fichier « cocoach-equilibre », qui sert aussi de référence au traducteur), Malik et le Rival ont
-      // leur modèle. Le mannequin neutre à 15 pièces (outils/mannequin-15/) reste rangé pour les essais.
-      joueur: 'cocoach-equilibre',
+      // Cocoach corrigé (fichier « cocoach », qui sert aussi de référence au traducteur) ; les 24 personnages livrés
+      // remplacent les modèles à pièces, sauf ceux qui attendent une décision (aventuriers, lutteur des pièces). Le mannequin neutre à 15 pièces (outils/mannequin-15/) reste rangé pour les essais.
+      joueur: 'cocoach',
       personnages: {
-        'vestiaire-gardien': 'eric', 'ecole-eric': 'eric',
-        'forge-forgeron': 'tony', 'ecole-tony': 'tony',
+        'vestiaire-gardien': 'eric', 'ecole-eric': 'eric-incognito',
+        'forge-forgeron': 'tony', 'ecole-tony': 'tony-incognito',
         facteur: 'resul', 'ecole-resul': 'resul',
         'ecole-david': 'coachdavilutte',
         'boutique-objets': 'jo', 'evenement-jo': 'jo',
         quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
+        'competition-commentateur': 'commentateur', 'lutteurs-commentateur': 'commentateur',
+        'competition-arbitre': 'arbitre-club', 'club-arbitre': 'arbitre-club',
         'rival-montagne': 'rival', 'rival-competition': 'rival', 'rival-sociale': 'rival', 'rival-sable': 'rival', 'rival-evenement': 'rival',
         'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
         'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
@@ -1960,7 +1962,9 @@ export const REGLES = {
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['eric', 'cocoach-equilibre', 'malik', 'rival'] as string[], // le joueur, les coachs, Malik et les rivaux
+      detailles: ['cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
+      memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
       sansModele: ['micka'],
       enReserve: ['mannequin-bleu', 'mannequin-rouge'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai)
@@ -2059,6 +2063,8 @@ export const REGLES = {
           jo: ['Hé, pas dans le magasin ! … Bon, juste un échange, alors.', 'Attention, Coach : j’ai tous les buffs sous le comptoir !'],
           quentin: ['On attaque le champion de la place ? Allez, viens voir !', 'Pas mal ! À mon tour… Je plaisante. Quoique.', 'En garde, Coach ! Devant tout le village, en plus.'],
           christophe: ['La visite guidée commence par… une garde ! Viens, Coach.', 'Sur le sable, on tombe en douceur. Allez, en garde !'],
+          commentateur: ['Oh ! Le Coach attaque le commentateur ! Du jamais vu, mesdames et messieurs !', 'En garde… et je commente en même temps, attention !'],
+          'arbitre-club': ['Attention, Coach : c’est moi qui siffle, ici ! Allez, en garde.', 'Passivité de ma part ? Jamais. Viens voir !'],
           cocoach: ['Belle entrée aux jambes ! Garde le dos droit… et viens voir !', 'Tu attaques ton coach ? Je note. En garde !'],
           marwan: ['Approchez, approchez ! Un tour de lutte gratuit, Coach !', 'Hé ! On ne bouscule pas le forain… ou alors on assume !'],
           johnny: ['Fidèle au poste… et en garde ! Viens voir, Coach.', 'Hé, pas devant le stand ! Bon, allez, une seule.'],

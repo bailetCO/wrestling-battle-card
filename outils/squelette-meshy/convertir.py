@@ -9,11 +9,12 @@ Ce que fait l'outil (la forme du personnage ne change pas, seule sa pose de repo
 
 Mode d'emploi :
   python3 outils/squelette-meshy/convertir.py recu.glb sortie.glb [reference.glb]
-  (référence par défaut : src/monde/modeles/cocoach-equilibre.glb)
-puis alléger, sans simplifier ni fusionner (sinon le squelette casse) :
+  (référence par défaut : src/monde/modeles/cocoach.glb)
+puis alléger, sans fusionner (sinon le squelette casse). Personnage important (650 Ko), forme entière :
   npx --yes @gltf-transform/cli@4 optimize sortie.glb src/monde/modeles/<nom>.glb --compress quantize \
     --texture-compress webp --texture-size 1024 --join false --flatten false --palette false --simplify false --instance false
-  (personnage « léger » : ajouter avant  npx … simplify sortie.glb sortie.glb --ratio 0.5 --error 0.001  et --texture-size 512)
+  Personnage léger (300 Ko), vérifié sur les photos : --texture-size 512 --simplify true --simplify-ratio 0.4 --simplify-error 0.003
+  (s'il dépasse encore : ratio 0.35, erreur 0.008, texture 448 ou 384).
 Le fichier reçu ne va jamais dans le dépôt (trop lourd) : seul le fichier allégé y entre.
 """
 import json, struct, sys
@@ -171,4 +172,4 @@ def convertir(entree, sortie, reference):
 
 if __name__ == '__main__':
     if len(sys.argv) < 3: sys.exit(__doc__)
-    convertir(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'src/monde/modeles/cocoach-equilibre.glb')
+    convertir(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'src/monde/modeles/cocoach.glb')
