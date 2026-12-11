@@ -105,6 +105,8 @@ Quêtes modifiées ou ajoutées :
   **Cocoach réapparaît en Russie**, en prétextant qu'il est venu y perfectionner son style.
 - **Véhicules de l'Afrique** : le 4×4 de safari (principal) et la pirogue (véhicule secret, comme le skate aux USA).
 
+- **Carrière raccourcie de SBH** : 3 nations (confirmé par Corentin, 11/12).
+- **Cocoach en Russie** : un allié du joueur (confirmé, 11/12). Il n'est donc pas le champion de la Russie.
+
 ## Questions ouvertes
-- Champion de la Russie (Cocoach y est présent : adversaire, allié ou champion ?).
-- Nombre de nations de la Carrière raccourcie de SBH (3 proposées).
+- Champion de la Russie : à inventer (Cocoach est un allié).
