@@ -328,7 +328,10 @@ async function essayerLieu(lieu) {
       }
       if (action === 'vue') { // la Caméra de Corentin : la liste des réglages, dans une petite fenêtre du monde
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
-        const reglages = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((e) => e.textContent ?? ''));
+        const lire = () => p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.map((e) => e.textContent ?? ''));
+        let reglages = await lire();
+        // « Régler le monde » regroupe la forme et le style : une fenêtre de plus avant la liste des réglages.
+        if (!reglages.some((t) => t.includes('✅')) && reglages.length) { await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[0].tap(); await pause(700); reglages = await lire(); }
         verifier(reglages.length >= 2 && reglages.filter((t) => t.includes('✅')).length === 1 && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : les réglages de la vue ne s'affichent pas (${reglages.join(' | ')})`);
         await photo(`${lieu.id}-${o.id}-vue${i + 1}`);
         await fermerCarte(); await pause(400);

@@ -1027,3 +1027,7 @@ dans l'arène, Légendaire dans la tour.
 - Pas branchés, en attente d'une décision : les 5 aventuriers (tenues du joueur ?) et `lutteur-pieces`.
   Non livrés : resul-incognito, micka, yalouz (garde son modèle à pièces), aventuriere-beach.
 - Dossier des modèles : 8 Mo (un lieu ne charge que les siens).
+- Fusion (11/12, accord de Corentin) : origin/monde-ouvert fusionnée dans la branche carte USA (4 conflits, les deux côtés
+  gardés : décisions, journal, LISEZ-MOI des lots, scene.ts — `tourner` + `rouler`, caméra de ville + `zoomEssai`), puis
+  versée dans monde-ouvert. 2 095 tests réussis. Robot, tour complet : les deux défauts « Mon équipe » ont disparu ; le
+  troisième (« Régler le monde ») venait du robot, en retard sur le menu regroupé (forme / style) : contrôle mis à jour.
