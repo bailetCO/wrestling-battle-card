@@ -2423,6 +2423,97 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   `src/moteur/combat.ts` (`occasionDos`, `prendreLeDos`, `ordiPrendLeDos`, `finParEcart`) ; l'option `monde` du combat est éteinte
   par défaut et posée par les lanceurs du monde (`src/page/ecrans/combat.ts`). Tests : `tests/prise-de-dos.test.ts`.
 
+### Combat au chrono sur le tapis 3D (monde ouvert, Corentin, 10/12/2026)
+
+Règles choisies par Corentin en QCM le 10/12/2026. **Codées sans affichage** (`src/moteur/combat-chrono.ts`, chiffres dans
+`REGLES.combatChrono`, tests `tests/combat-chrono.test.ts`) : le tapis, les touches et les animations ne sont pas encore
+faits. Le combat de cartes ne change pas.
+
+- **Le temps** : plus de tours. 3 périodes de 45 secondes réelles ; le joueur voit un chrono de 3 minutes qui défile
+  4 fois plus vite. Le chrono tourne tout le temps, aussi pendant la fenêtre de réponse et pendant l'action. Une
+  technique partie avant la fin du temps va au bout (à confirmer).
+- **Victoire** : comme en cartes. 2 périodes gagnées sur 3 ; 10 points d'écart arrêtent la période ; à égalité au
+  temps écoulé, le départage des cartes.
+- **Lancer** : les lutteurs se déplacent sur un tapis rond (9 m, à confirmer). On lance une technique seulement à
+  portée (1,5 m). **Toutes les actions peuvent être lancées**, défenses et contres compris (Corentin, 11/12/2026).
+- **Répondre** : l'autre a 1,5 s (1 s si la technique part de moins de 1 m). L'échange est alors jugé comme un tour de
+  cartes. Sans réponse à temps : l'attaque passe comme contre une action ratée, sans coût d'endurance pour lui.
+- **Ce que voit celui qui répond** : contre un adversaire facile, le nom de la technique ; normal, le début du geste ;
+  fort et expert, un simple signal.
+- **Recharge d'une touche** : son coût × 0,5 s en zone verte, 0,75 s en orange, 1 s en rouge (zone du lutteur au
+  moment où il joue). Les autres touches restent prêtes.
+- **Endurance** : elle revient en continu, plus vite hors de portée de l'adversaire (chiffres à régler par simulation).
+- **Sortie de zone** : un pied hors du cercle, en marchant ou poussé (celui qui encaisse recule de 0,4 m par point
+  marqué ; 0,4 m depuis la simulation du 11/12/2026, choix de Corentin) : 1 point pour l'autre, retour des deux au centre. L'action « Sortie de zone » reste (son point, puis
+  retour au centre).
+- **L'action à l'écran** (Corentin, 11/12/2026) : seule l'action qui réussit se joue ; si aucune ne réussit, rien ne se
+  joue. Les durées des scènes validées sont toutes raccourcies dans la même proportion (2,5 s → 1,8 s) : 1,44 s pour une
+  défense ou une feinte, 1,8 s pour une attaque ou un contre, 2,16 s pour une grosse attaque (4 points et plus). Le
+  tableau scène par scène viendra avec l'affichage. Personne n'agit pendant ce temps ; le chrono tourne.
+- **Passivité** (Corentin, 11/12/2026) : 15 secondes sans jouer d'attaque (1 minute au chrono affiché) donnent 1 point
+  à l'autre ; celle des cartes reste aussi (3 échanges de suite sans attaquer).
+- **L'ordinateur sur le tapis** (Corentin, 11/12/2026 ; `src/moteur/cerveau-tapis.ts`, `REGLES.combatChrono.ordi`,
+  `tests/cerveau-tapis.test.ts`). Le choix de l'action reste celui du cerveau des combats du monde.
+  - Il se déplace selon son style et son niveau : l'Attaquant et le Finisseur viennent au contact ; l'Équilibré se place
+    juste à portée ; le Contreur et l'Endurant tiennent le centre et laissent venir (5 s, puis ils y vont) ; le Rusé et le
+    Technicien entrent puis ressortent après chaque échange. Le facile va à 60 % de la vitesse, le normal à 80 %. La vitesse de déplacement est de 2 m par seconde au plus, pour tous (2,5 jusqu'au 11/12/2026 ; choix de Corentin : plus dur de fuir ou de contourner).
+  - À portée, il hésite avant de lancer : facile 2 à 3 s, normal 1 à 2 s, fort et expert 0,5 à 1 s (l'expert lançait presque tout de suite jusqu'au 11/12/2026 : celui qui lance le premier se découvre, cela le rendait plus facile à battre).
+    Quand une technique arrive, son temps de réaction dépend de son niveau : facile 0,8 à 1,4 s (de très près, où la
+    fenêtre ne dure que 1 s, il lui arrive donc de ne pas répondre à temps), normal 0,5 à 1 s, fort 0,3 à 0,6 s, expert
+    0,2 à 0,4 s.
+  - Il évite la passivité : à 4 s de la pénalité des 15 s, ou après 2 échanges sans attaquer, il va au contact et
+    lance une attaque. Le facile l'oublie presque toujours (9 fois sur 10) ; les autres jamais.
+  - En zone rouge, normal, fort et expert reculent 3 s hors de portée pour souffler (pas plus d'une fois toutes les
+    9 s) ; le facile jamais. Il ne joue jamais la Fuite stratégique.
+  - Le bord : le facile n'y fait pas attention ; le normal évite de sortir ; le fort et l'expert évitent le bord et se
+    placent entre le centre et le joueur pour le pousser dehors.
+- **La reprise** : après un échange et son action à l'écran, personne ne peut lancer pendant 1 s ; on se replace.
+- **Mesure** (`npm run tapis`, 11/12/2026, 1 000 combats par niveau, joueur simulé qui sait jouer, cartes au hasard) :
+  73,7 % de victoires contre le facile (cible 80 %), 62,8 % contre le normal (60 %), 48,3 % contre le fort (45 %),
+  39,6 % contre l'expert (mesure refaite à 2 m par seconde). Un combat dure environ 1 minute, 8 à 9 échanges par période ; une période sur trois va au
+  bout de ses 45 s, les autres s'arrêtent à 10 points d'écart ou par un tombé, comme en combat de cartes.
+- **Second souffle sur le tapis** (Corentin, 11/12/2026 ; `REGLES.combatChrono.souffle`) : une touche, une fois par combat, sous
+  25 d'endurance comme en cartes, hors d'un échange. Le lutteur reste 2 s sans bouger, sans lancer, sans répondre et sans
+  récupération continue, puis reçoit ses 15 d'endurance d'un coup. Si l'adversaire lance une technique pendant ce temps,
+  il n'y a pas de fenêtre de réponse : l'échange est jugé tout de suite comme en cartes (il reçoit quand même son
+  endurance, et une attaque rapporte 1 point de plus à l'adversaire). Une période qui finit pendant le souffle ne le dépense pas.
+- **Lutte sur le tapis** : l'action de secours, comme en cartes. La touche n'existe que si plus aucune action n'est payable ;
+  elle sert à lancer ou à répondre, ne recharge pas, et l'échange est jugé comme en cartes (3 chances sur 10 de marquer 1
+  ou 2 points). Elle ne se joue pas à l'écran comme une action réussie.
+- **L'ordinateur** joue les deux. Normal, fort et expert s'écartent à 2,5 m avant de prendre leur Second souffle, et foncent
+  attaquer un adversaire qui souffle ; le facile le prend sur place quand son cerveau le choisit et ne punit pas. Tous
+  lancent la Lutte quand ils ne peuvent plus rien payer.
+- **Mesure après ces ajouts** (`npm run tapis -- 1000`) : facile 78,6 %, normal 65,0 %, fort 48,1 %, expert 32,7 %. Par
+  combat, chacun prend son Second souffle environ une fois sur deux et se fait attaquer pendant une fois sur quatre ;
+  la Lutte reste rare (moins de 0,2 par combat).
+- **L'écran du combat au chrono** (Corentin, 11/12/2026 ; `REGLES.combatChrono.ecran`, `src/page/ecrans/combat-tapis.ts`,
+  `src/monde/tapis.ts`, poses dans `src/moteur/poses-tapis.ts`). Première version, contre Malik seulement
+  (`ecran.adversaires`) : son combat ne s'ouvre plus sur l'écran de cartes mais sur le tapis.
+  - **Le tapis** : un cercle de lutte (centre jaune, zone orange, tour bleu) posé sur l'illustration « entraînement »,
+    caméra fixe de côté, les deux lutteurs toujours à l'écran. Chaque lutteur a le modèle 3D que le jeu lui connaît (le
+    skin du joueur, le personnage de l'adversaire) ; sans modèle, une silhouette rouge ou bleue.
+  - **Le départ** : après l'écran de chargement, quand les deux modèles sont là (6 s au plus), « Prêts ? » puis « Luttez ! » :
+    le chrono ne tourne pas avant.
+  - **Déplacement** : le doigt posé sur le tapis fait manette (46 px de course pour la vitesse maximale) ; à droite de
+    l'écran = à droite du tapis, vers le bas = vers soi. Au clavier : les flèches.
+  - **Touches** : une rangée de familles (Attaque, Défense, Contre, Feinte, et « Secours » pour le Second souffle, la Lutte
+    et la Fuite stratégique, visible seulement quand l'une d'elles est disponible) ; toucher une famille ouvre ses
+    actions au-dessus (nom, points, temps de recharge restant ; l'action spéciale a son étoile). Une famille sans action
+    prête est estompée ; pendant une fenêtre de réponse, les familles prêtes clignotent.
+  - **Fenêtre de réponse** : une jauge qui se vide (« Réponds ! ») ; au-dessus de l'adversaire, ce qu'on sait de sa
+    technique selon son niveau : son nom, sa famille, ou « ! ».
+  - **En haut** : noms, scores, périodes gagnées, chrono de 3 minutes, endurance des deux (verte, orange, rouge). Sous le
+    score, « Attaque ! Passivité dans N s » à 5 s de la pénalité. Les dernières lignes du combat passent au-dessus des touches.
+  - **Les poses**, par code en attendant les vraies scènes : la garde de lutte (une jambe devant, une derrière, les deux
+    fléchies), le balancement des jambes en déplacement, les bras tendus quand une technique part, la pose du Second
+    souffle, et pour l'action réussie un geste par famille pendant que l'autre bascule.
+  - **Prendre le dos** : le bouton s'affiche 1,5 s après une esquive aux jambes, comme en cartes.
+  - **La fin** : le résultat est rangé comme celui d'un combat de cartes ; l'arbitre puis l'écran de fin habituel
+    (pièces de Malik, retour au monde). La croix en haut à droite abandonne le combat (perdu, rien n'est compté).
+  - Essai automatique : `TAPIS=1 node outils/apercu-jeu/essai.mjs`.
+- Pas encore fait : le choix de la caméra dans un réglage, les vraies scènes d'action, les autres adversaires sur le tapis,
+  les salles en ligne à deux joueurs.
+
 ### Le lutteur dirigé par le jeu : le cerveau et les styles (monde ouvert, Corentin, 10/12/2026)
 
 - **Où** : seulement dans les combats du monde ouvert (option `monde` du combat ; pas le combat en enchaînement). Tous les autres modes gardent l'ancien ordinateur, exactement (test sur 600 combats à graines fixes : même déroulé qu'avant).

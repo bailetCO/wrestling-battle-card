@@ -2560,6 +2560,99 @@ export const REGLES = {
   // src/moteur/styles.ts). Dans le MONDE OUVERT seulement : partout ailleurs, l'ancien ordinateur ci-dessus.
   // Un seul cerveau pour les trois niveaux : il joue chaque tour à blanc avec le vrai moteur, puis note la situation.
   // Aucun niveau n'a de bonus de chiffres ni ne voit l'action du joueur.
+  // Combat au chrono sur le tapis 3D (Corentin, 10/12/2026, QCM ; règles : src/moteur/combat-chrono.ts, décisions :
+  // docs/monde-ouvert/decisions-suite.md, « Combat 3D : les chiffres »). Le combat de cartes ne s'en sert pas.
+  combatChrono: {
+    periodeS: 45, // durée réelle d'une période, en secondes ; le chrono tourne tout le temps
+    chronoAfficheS: 180, // ce que le joueur voit : un chrono de 3 minutes qui défile en accéléré
+    // Recharge d'une touche : secondes par point de coût, selon la zone d'endurance du lutteur au moment où il joue.
+    rechargeParPoint: { verte: 0.5, orange: 0.75, rouge: 1 },
+    fenetreS: 1.5, // temps pour répondre à une technique qui part
+    fenetrePresS: 1, // … quand elle part de très près
+    portee: 1.5, // mètres : on ne lance une technique qu'à cette distance au plus
+    pres: 1, // mètres : en dessous, c'est « de très près »
+    // Durée de l'action jouée à l'écran (personne n'agit ; le chrono tourne). Seule l'action qui réussit se joue ; si
+    // aucune ne réussit, rien ne se joue. Durées des scènes validées, toutes raccourcies dans la même proportion
+    // (`facteur` : 2,5 s → 1,8 s, Corentin, 11/12/2026). `base` : par famille de l'action qui réussit ; une attaque
+    // d'au moins `grosseDes` points est une « grosse attaque ». Approximation en attendant le tableau scène par scène.
+    cinematique: { facteur: 0.72, base: { grosseAttaque: 3, attaque: 2.5, defense: 2, contre: 2.5, feinte: 2 }, grosseDes: 4 },
+    // La reprise : après un échange (et son action à l'écran), secondes pendant lesquelles personne ne peut lancer ;
+    // on se replace. C'est le réglage du rythme (voir `npm run tapis`).
+    repriseS: 1 as number,
+    // Les familles qu'on peut LANCER : toutes (Corentin, 11/12/2026). L'autre répond avec ce qu'il veut.
+    lanceurs: ['attaque', 'defense', 'contre', 'feinte'] as readonly string[],
+    tapis: { rayon: 4.5, ecartDepart: 2 }, // cercle de 9 m ; les lutteurs repartent du centre, à 2 m l'un de l'autre
+    vitesse: 2, // mètres par seconde, au plus
+    reculParPoint: 0.4,
+    // Second souffle sur le tapis (Corentin, 11/12/2026) : le lutteur reste `dureeS` secondes sans bouger ni répondre, puis
+    // reçoit le gain du Second souffle (REGLES.souffle). Attaqué pendant ce temps : jugé comme en cartes (1 point de plus).
+    souffle: { dureeS: 2 },
+    // L'écran du combat au chrono (Corentin, 11/12/2026) : qui se combat sur le tapis 3D, la caméra fixe, la manette, et les
+    // poses jouées par code (angles en radians, positif : vers l'avant ; noms des pièces : REGLES.monde.action.pieces).
+    ecran: {
+      adversaires: ['malik'] as readonly string[], // les combats du monde qui se jouent sur le tapis (les autres : en cartes)
+      camera: { champ: 38, plongee: 0.62, marge: 1.04, viseY: 0.7, decalage: 0.07, tour: 0.7 }, // `tour` : largeur du tour bleu, en mètres ; // `decalage` : part de la hauteur de l'écran dont l'image remonte // degrés ; radians au-dessus de l'horizontale ; marge autour du cercle
+      manette: { rayonPx: 46, mortPx: 6 }, // course du doigt pour la vitesse maximale ; en dessous de `mortPx`, on ne bouge pas
+      marche: { cadence: 9, jambes: 0.22 }, // balancement des jambes autour de la garde, en déplacement
+      dosMs: 1500, // durée d'affichage du bouton « Prendre le dos »
+      finMs: 1800, // attente avant l'écran de fin
+      departMs: 1200, // « Prêts ? » : attente après le chargement, avant que le chrono parte
+      attenteModelesMs: 6000, // au plus, pour les modèles 3D ; ensuite le combat part avec les silhouettes
+      alertePassiviteS: 5, // l'avertissement de passivité s'affiche à ce nombre de secondes de la pénalité
+      // La garde de lutte (Corentin, 10/12/2026) : une jambe devant, une derrière, les deux légèrement fléchies.
+      garde: { haut: -0.07, penche: 0.12, pieces: { jambeGauche: 0.5, tibiaGauche: 0.55, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.32, tete: -0.25, brasGauche: 0.85, avantBrasGauche: 0.75, brasDroit: 0.65, avantBrasDroit: 0.95 } },
+      // Il reprend son souffle : mains sur les cuisses, penché.
+      souffle: { haut: -0.04, penche: 0.1, pieces: { buste: 0.7, tete: 0.2, brasGauche: 0.75, brasDroit: 0.75, jambeGauche: 0.15, jambeDroite: 0.15, tibiaGauche: 0.25, tibiaDroit: 0.25 } },
+      // Sa technique est partie (fenêtre de réponse) : le début du geste, bras tendus vers l'adversaire.
+      depart: { haut: -0.12, penche: 0.28, pieces: { jambeGauche: 0.75, tibiaGauche: 0.7, jambeDroite: -0.45, tibiaDroit: 0.4, buste: 0.45, tete: -0.3, brasGauche: 1.35, avantBrasGauche: 0.3, brasDroit: 1.25, avantBrasDroit: 0.4 } },
+      // L'action réussie, en attendant les vraies scènes : un geste par famille pour celui qui réussit, au plus fort du geste
+      // (`sommet` : part de la durée), et ce que subit l'autre (`chute` : il bascule en arrière, radians).
+      gestes: {
+        attaque: { sommet: 0.45, avance: 0.5, haut: -0.3, penche: 0.75, chute: 1.35, pieces: { jambeGauche: 1.0, tibiaGauche: 1.1, jambeDroite: -0.5, tibiaDroit: 0.9, buste: 0.5, brasGauche: 1.5, avantBrasGauche: 0.9, brasDroit: 1.5, avantBrasDroit: 0.9 } },
+        defense: { sommet: 0.4, avance: -0.25, haut: -0.35, penche: 0.6, chute: -0.5, pieces: { jambeGauche: -0.5, jambeDroite: -0.6, tibiaGauche: 0.2, tibiaDroit: 0.2, buste: 0.6, brasGauche: 1.2, brasDroit: 1.2, avantBrasGauche: 0.4, avantBrasDroit: 0.4 } },
+        contre: { sommet: 0.4, avance: 0.2, haut: -0.2, penche: 0.35, chute: 1.2, pieces: { jambeGauche: 0.6, tibiaGauche: 0.6, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.3, brasGauche: 1.1, avantBrasGauche: 1.3, brasDroit: 0.4, avantBrasDroit: 1.4 } },
+        feinte: { sommet: 0.35, avance: 0.3, haut: -0.25, penche: 0.45, chute: 0.45, pieces: { jambeGauche: 0.8, tibiaGauche: 0.9, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.4, brasGauche: 0.6, avantBrasGauche: 1.2, brasDroit: 1.3, avantBrasDroit: 0.3 } },
+      } as Record<string, { sommet: number; avance: number; haut: number; penche: number; chute: number; pieces: Record<string, number> }>,
+    }, // (0,25 → 0,4 : Corentin, 11/12/2026) mètres par point marqué : celui qui encaisse recule d'autant (il peut sortir du cercle)
+    // Passivité au temps (en plus de celle des cartes, 3 échanges sans attaquer) : tant de secondes sans jouer
+    // d'attaque donnent des points à l'autre.
+    passivite: { secondes: 15, points: 1 },
+    sortieAPied: { points: 1 }, // un pied hors du cercle, seul ou poussé : points pour l'autre, retour au centre
+    // Récupération en continu : part de (récupération × endurance max) rendue par seconde, selon la distance.
+    // Départ : le rythme des cartes (10 % tous les 2 tours, soit 5 fois par période de 45 s). À régler par simulation.
+    recuperation: { parSeconde: 0.011, aPortee: 0.75, loin: 1.5 },
+    // Ce que voit celui qui doit répondre, selon le niveau de l'adversaire qui attaque.
+    vue: { facile: 'nom', normal: 'geste', fort: 'signal', expert: 'signal' } as const,
+    // L'ordinateur sur le tapis (Corentin, 11/12/2026 ; règles : src/moteur/cerveau-tapis.ts). Le choix de l'action
+    // reste celui du cerveau (cerveau.ts) ; ici : où il va et quand il lance.
+    ordi: {
+      // Une fois à portée, il attend entre `min` et `max` secondes avant de lancer, selon son niveau.
+      attente: { facile: [2, 3], normal: [1, 2], fort: [0.5, 1], expert: [0.5, 1] } as Record<string, readonly [number, number]>,
+      vitesse: { facile: 0.6, normal: 0.8, fort: 1, expert: 1 } as Record<string, number>, // part de la vitesse maximale
+      // Son temps de réaction quand une technique arrive, entre `min` et `max` secondes (Corentin, 11/12/2026). S'il
+      // dépasse la fenêtre (1 s de très près), il ne répond pas à temps : cela arrive au facile.
+      reponse: { facile: [0.8, 1.4], normal: [0.5, 1], fort: [0.3, 0.6], expert: [0.2, 0.4] } as Record<string, readonly [number, number]>,
+      // Passivité : à `marge` secondes de la pénalité, il va au contact et lance une attaque. `oubli` : chance de ne pas
+      // y penser, par niveau (tirée une fois à chaque fois que la pénalité approche). Réglé par `npm run tapis` (11/12/2026).
+      passivite: { marge: 4, oubli: { facile: 0.9, normal: 0, fort: 0, expert: 0 } as Record<string, number> },
+      // Sa façon de bouger, selon son style de lutte. `presse` : il vient au contact et y reste ; `approche` : il se
+      // place juste à portée ; `attend` : il tient le centre et laisse venir (il finit par y aller) ; `entreSort` : il
+      // entre, puis ressort hors de portée après chaque échange.
+      styles: { equilibre: 'approche', attaquant: 'presse', finisseur: 'presse', contreur: 'attend', endurant: 'attend', ruse: 'entreSort', technicien: 'entreSort' } as Record<string, 'presse' | 'approche' | 'attend' | 'entreSort'>,
+      distance: { presse: 0.9, approche: 1.3, attend: 1.3, entreSort: 1.3 }, // mètres de l'adversaire où il veut se tenir
+      tolerance: 0.15, // mètres : à cette distance de la place qu'il vise, il ne bouge plus
+      patience: 5, // `attend` : secondes sans échange avant d'aller lui-même au contact
+      ressort: 1.2, // `entreSort` : secondes passées hors de portée après un échange
+      // Souffler : en zone rouge, ces niveaux reculent hors de portée `duree` secondes, puis pas avant `repos` secondes.
+      souffle: { niveaux: ['normal', 'fort', 'expert'] as readonly string[], duree: 3, repos: 6, distance: 2.5,
+        // Second souffle : ces niveaux s'écartent d'abord (il le prend à `distance` − `marge`) et foncent sur un adversaire qui souffle.
+        marge: 0.2, punit: ['normal', 'fort', 'expert'] as readonly string[] },
+      // Le bord : à moins de `marge` mètres du bord, ces niveaux reviennent vers le centre ; `pousse` : ces niveaux se
+      // placent entre le centre et l'adversaire, pour le faire reculer vers le bord.
+      bord: { marge: 1, evite: ['normal', 'fort', 'expert'] as readonly string[], pousse: ['fort', 'expert'] as readonly string[] },
+    },
+  },
+
   cerveau: {
     // La Fuite stratégique : éteinte, il ne fuit jamais (comportement d'avant, gardé tant que Corentin n'a pas répondu).
     fuite: false,

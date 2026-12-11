@@ -48,3 +48,6 @@ export * from './mon-lutteur';
 export * from './cartes-niveaux';
 export * from './cerveau';
 export * from './styles';
+export * from './combat-chrono';
+export * from './cerveau-tapis';
+export * from './poses-tapis';

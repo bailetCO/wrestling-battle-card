@@ -1,0 +1,56 @@
+/* L'écran du combat au chrono sur le tapis 3D (src/page/ecrans/combat-tapis.ts). */
+.combat-tapis [hidden] { display: none !important; }
+.combat-tapis { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(180deg, rgba(8, 12, 26, .55), rgba(8, 12, 26, .25) 45%, rgba(8, 12, 26, .7)), var(--fond) center / cover no-repeat #10141f; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; font-family: inherit; }
+.combat-tapis .tapis-scene { position: absolute; inset: 0; }
+.combat-tapis .tapis-toile { width: 100%; height: 100%; display: block; }
+.combat-tapis .tapis-haut { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px 8px; padding: calc(8px + env(safe-area-inset-top)) 44px 8px 10px; background: linear-gradient(180deg, rgba(3, 8, 22, .88), rgba(3, 8, 22, 0)); pointer-events: none; }
+.combat-tapis .tapis-cote { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.combat-tapis .tapis-cote.bleu { justify-content: flex-end; }
+.combat-tapis .t-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.combat-tapis .t-score { font-size: 26px; font-weight: 900; min-width: 30px; text-align: center; border-radius: 8px; padding: 0 6px; }
+.combat-tapis .rouge .t-score { background: #c8402f; }
+.combat-tapis .bleu .t-score { background: #2f62c8; }
+.combat-tapis .t-periodes { color: #f2a33a; font-size: 11px; letter-spacing: 1px; }
+.combat-tapis .tapis-milieu { text-align: center; line-height: 1.05; }
+.combat-tapis .t-chrono { display: block; font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.combat-tapis .t-periode { font-size: 11px; opacity: .85; }
+.combat-tapis .t-barre { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+.combat-tapis .t-barre.rouge { grid-column: 1; }
+.combat-tapis .t-barre.bleu { grid-column: 3; transform: scaleX(-1); }
+.combat-tapis .t-barre i { display: block; height: 100%; background: #3fa65a; }
+.combat-tapis .t-barre i[data-zone="orange"] { background: #f2a33a; }
+.combat-tapis .t-barre i[data-zone="rouge"] { background: #e04a3a; }
+.combat-tapis .tapis-quitter { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(3, 8, 22, .7); color: #fff; font-size: 15px; }
+.combat-tapis .tapis-alerte { position: absolute; top: calc(78px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); margin: 0; padding: 5px 12px; border-radius: 14px; background: #e04a3a; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.combat-tapis .tapis-etiquette { position: absolute; transform: translate(-50%, -100%); padding: 4px 10px; border-radius: 12px; background: #fff; color: #10141f; font-weight: 900; font-size: 14px; white-space: nowrap; pointer-events: none; }
+.combat-tapis .tapis-manette { position: fixed; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .08); pointer-events: none; }
+.combat-tapis .tapis-manette i { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: rgba(255, 255, 255, .7); }
+.combat-tapis .tapis-message { position: absolute; left: 10px; right: 10px; bottom: calc(150px + env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: 13px; font-weight: 700; text-shadow: 0 1px 3px #000, 0 0 8px #000; pointer-events: none; }
+.combat-tapis .tapis-dos { position: absolute; right: 12px; bottom: calc(190px + env(safe-area-inset-bottom)); border: 0; border-radius: 14px; padding: 10px 14px; background: #f2a33a; color: #10141f; font-size: 15px; display: flex; gap: 8px; align-items: center; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
+.combat-tapis .tapis-bas { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(3, 8, 22, .92) 70%, rgba(3, 8, 22, 0)); display: grid; gap: 6px; }
+.combat-tapis .tapis-jauge { position: relative; height: 18px; border-radius: 9px; background: rgba(255, 255, 255, .2); overflow: hidden; }
+.combat-tapis .tapis-jauge i { position: absolute; inset: 0 auto 0 0; background: #6c7b96; }
+.combat-tapis .tapis-jauge.a-moi i { background: #f2a33a; }
+.combat-tapis .tapis-jauge span { position: absolute; inset: 0; text-align: center; font-size: 12px; font-weight: 900; line-height: 18px; text-shadow: 0 1px 2px #000; }
+.combat-tapis .tapis-actions { display: flex; gap: 6px; overflow-x: auto; min-height: 50px; scrollbar-width: none; }
+.combat-tapis .tapis-familles { display: flex; gap: 6px; }
+.combat-tapis .t-famille, .combat-tapis .t-action { --fam: #6c7b96; flex: 1 1 0; min-width: 0; border: 0; border-radius: 12px; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--fam) 92%, #fff), color-mix(in srgb, var(--fam) 70%, #000)); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .3), inset 0 2px 0 rgba(255, 255, 255, .3); font-weight: 800; }
+.combat-tapis .fam-attaque { --fam: #e8683c; }
+.combat-tapis .fam-defense { --fam: #3fa65a; }
+.combat-tapis .fam-contre { --fam: #8e5fd6; }
+.combat-tapis .fam-feinte { --fam: #d9a521; }
+.combat-tapis .fam-secours { --fam: #2f8fb0; }
+.combat-tapis .t-famille { height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 11px; opacity: .55; }
+.combat-tapis .t-famille.prete { opacity: 1; }
+.combat-tapis .t-famille.ouverte { outline: 3px solid #fff; outline-offset: -3px; }
+.combat-tapis.reponse .t-famille.prete { animation: tapis-allume .5s ease-in-out infinite alternate; }
+.combat-tapis .t-famille .ico { width: 22px; height: 22px; display: block; }
+.combat-tapis .t-famille .ico svg { width: 100%; height: 100%; }
+.combat-tapis .t-action { flex: 0 0 auto; min-width: 96px; max-width: 150px; height: 50px; padding: 2px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; line-height: 1.1; position: relative; }
+.combat-tapis .t-action b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.combat-tapis .t-action i { font-style: normal; font-size: 10px; opacity: .9; }
+.combat-tapis .t-action em { position: absolute; inset: 0; border-radius: 12px; background: rgba(3, 8, 22, .72); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 13px; }
+.combat-tapis .t-action:disabled { filter: saturate(.45) brightness(.7); }
+.combat-tapis .t-action.speciale { outline: 2px solid #ffe08a; outline-offset: -2px; }
+.combat-tapis.je-souffle .tapis-scene { filter: saturate(.7); }
+@keyframes tapis-allume { from { filter: brightness(1); } to { filter: brightness(1.45); } }
