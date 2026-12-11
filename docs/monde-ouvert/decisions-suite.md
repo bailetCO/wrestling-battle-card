@@ -617,3 +617,12 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   geste ou signal selon le niveau) s'affiche au-dessus de l'adversaire.
 - **Caméra** : fixe pour commencer (de côté, les deux lutteurs à l'écran) ; plus tard, un réglage laissera le joueur choisir
   sa caméra de combat.
+## Les trois gestes du bouton rendus solides (11/12/2026, discussion secondaire)
+- Accord de Corentin : rendre solides l'arraché de tête, le hanché et le bras à la volée (`solide: true`).
+- Trois règles ajoutées à `rendreSolide` : debout on recule sans décoller ; celui qui passe par-dessus est soulevé (`leve`) ;
+  on ne pousse jamais l'attaquant à travers l'autre (avant : seulement « jamais vers +z », faux quand il a fait demi-tour).
+- `vitesse` 1,2 → 2,4 tailles par seconde (l'entrée au contact des gestes est rapide).
+- Mesures image seule : plus aucun corps traversé (reste au plus 0,005 taille, tête coincée entre deux cuisses).
+  En mouvement : jusqu'à 0,10 taille un court instant à l'entrée au contact. À reprendre quand Corentin corrige ces scènes.
+- Vu sur les photos : à la fin du hanché et du bras à la volée, l'attaquant est maintenant à côté de l'autre, plus dessus ;
+  les bras du défenseur au sol pointent vers le haut (dégagés) : à régler avec les poses.

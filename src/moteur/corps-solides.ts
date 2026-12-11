@@ -156,27 +156,35 @@ function degagerBras(moi: PosePantin, fabrique: (p: PosePantin) => Boudin[], aut
 
 /** Ce que les corps solides ont fait à l'image d'avant : pour que rien ne saute d'une image à l'autre. `dt` : le temps
  *  écoulé depuis (secondes). `d` : le déplacement de l'attaquant (côté, haut, avant). */
-export interface MemoireSolide { dt: number; d: V; bras: { attaquant: Record<string, number>; defenseur: Record<string, number> } }
+export interface MemoireSolide { dt: number; d: V; leve?: number; bras: { attaquant: Record<string, number>; defenseur: Record<string, number> } }
 const reprise = (m: MemoireSolide | undefined, qui: 'attaquant' | 'defenseur') => (m ? { ecarts: m.bras[qui], dt: m.dt } : undefined);
 const deplacer = (b: Boudin[], d: V): Boudin[] => b.map((x) => ({ ...x, a: plus(x.a, d), b: plus(x.b, d) }));
 
 /** Ce que les corps solides changent à une pose : l'attaquant repoussé (tailles), et les bras dégagés des deux. */
-export interface PoseSolide { pose: PoseAction; recule: number; monte: number; cote: number; memoire: MemoireSolide }
+export interface PoseSolide { pose: PoseAction; recule: number; monte: number; cote: number; leve: number; memoire: MemoireSolide }
 
 /**
  * La pose rendue solide. L'attaquant est à z = 0 et regarde le défenseur, posé à `pose.ecart`.
  * `recule` : de combien l'attaquant est repoussé loin de l'autre ; `monte` : de combien il est soulevé ; `cote` : de
- * combien il glisse sur le côté (déjà compté dans le `cote` de sa pose). `avant` : la mémoire de l'image d'avant (rien :
+ * combien il glisse sur le côté (déjà compté dans le `cote` de sa pose) ; `leve` : de combien le défenseur est soulevé
+ * quand il passe par-dessus (déjà compté dans son `haut`). `avant` : la mémoire de l'image d'avant (rien :
  * image seule, pour un essai ou une photo) : le déplacement et les bras glissent au lieu de sauter.
  */
 export function rendreSolide(pose: PoseAction, avant?: MemoireSolide): PoseSolide {
   const troncs = (b: Boudin[]) => b.filter((x) => dur(x.nom));
-  const def = boudins(pose.defenseur, pose.ecart, Math.PI), defTronc = troncs(def);
-  // Le déplacement de l'attaquant : par le plus court chemin (en arrière, sur le côté, ou vers le haut ; jamais dans le sol).
-  let dx = 0, dy = 0, dz = 0, coince = false;
+  // Le déplacement de l'attaquant : par le plus court chemin (en arrière, sur le côté, ou vers le haut s'il est sur l'autre ;
+  // jamais dans le sol). `leve` : quand c'est l'autre qui est au-dessus (il passe par-dessus pendant une projection),
+  // c'est lui qui est soulevé.
+  let dx = 0, dy = 0, dz = 0, leve = 0, coince = false;
   const place = (): PosePantin => ({ ...pose.attaquant, haut: pose.attaquant.haut + dy, cote: (pose.attaquant.cote ?? 0) + dx });
+  const pose2 = (): PosePantin => ({ ...pose.defenseur, haut: pose.defenseur.haut + leve });
+  const milieu = (bs: Boudin[]) => { const x = bs.find((y) => y.nom === 'bassin')!; return fois(plus(x.a, x.b), 0.5); };
+  // Un attaquant debout face à un adversaire debout ne décolle jamais : il n'est soulevé que s'il est couché sur
+  // l'autre, ou si l'autre est couché par terre sous lui (il s'agenouille dessus).
+  const allonge = (p: PosePantin) => Math.abs(Math.sin(p.penche)) > Math.sin(S.couche);
+  const couche = allonge(pose.attaquant) || (allonge(pose.defenseur) && pose.defenseur.haut < S.auSol);
   for (let k = 0; k < S.tours; k++) {
-    const att = troncs(boudins(place(), dz, 0));
+    const att = troncs(boudins(place(), dz, 0)), defTronc = troncs(boudins(pose2(), pose.ecart, Math.PI));
     // Jambes contre jambes : on laisse (en lutte les jambes s'emmêlent, et elles passent à côté les unes des autres).
     let pire: { de: number; vers: V } | null = null;
     for (const x of att) for (const y of defTronc) {
@@ -186,24 +194,30 @@ export function rendreSolide(pose: PoseAction, avant?: MemoireSolide): PoseSolid
     }
     if (!pire) break;
     const de = pire.de - S.tolerance + 1e-4;
-    // Jamais vers le sol, jamais à travers l'autre (vers l'avant) ; coincé entre deux pièces (poussé à gauche puis à
-    // droite), il ne glisse plus sur le côté : il recule.
-    const v: V = [pire.vers[0], Math.max(0, pire.vers[1]), Math.min(0, pire.vers[2])];
+    // L'autre est au-dessus : c'est lui qui est soulevé.
+    if (pire.vers[1] < -S.dessus) { leve += de; continue; }
+    // De quel côté est l'autre : on ne passe jamais à travers lui.
+    const cote = Math.sign(milieu(defTronc)[2] - milieu(att)[2]) || 1;
+    // Vers le haut seulement s'il est vraiment sur l'autre (deux lutteurs debout qui se penchent l'un vers l'autre
+    // reculent, ils ne décollent pas) ; jamais vers le sol ; coincé entre deux pièces (poussé à gauche puis à droite),
+    // il ne glisse plus sur le côté : il recule.
+    const v: V = [pire.vers[0], pire.vers[1] > S.dessus && couche ? pire.vers[1] : 0, cote > 0 ? Math.min(0, pire.vers[2]) : Math.max(0, pire.vers[2])];
     if (v[0] * dx < 0) { v[0] = 0; coince = true; }
     if (coince) v[0] = 0;
     const n = Math.hypot(v[0], v[1], v[2]);
-    if (n < 0.3) { dz -= de; continue; }
+    if (n < 0.3) { dz -= cote * de; continue; }
     dx += v[0] * de / n; dy += v[1] * de / n; dz += v[2] * de / n;
   }
-  if (avant) { const pas = S.vitesse * avant.dt; dx = sansSaut(avant.d[0], dx, pas); dy = Math.max(0, sansSaut(avant.d[1], dy, pas)); dz = sansSaut(avant.d[2], dz, pas); }
+  if (avant) { const pas = S.vitesse * avant.dt; dx = sansSaut(avant.d[0], dx, pas); dy = Math.max(0, sansSaut(avant.d[1], dy, pas)); dz = sansSaut(avant.d[2], dz, pas); leve = Math.max(0, sansSaut(avant.leve ?? 0, leve, pas)); }
   const recule = -dz, monte = dy, cote = dx;
   const attaquant: PosePantin = place();
+  const def = boudins(pose2(), pose.ecart, Math.PI);
   const brasA = degagerBras(attaquant, (p) => boudins(p, -recule, 0), def, reprise(avant, 'attaquant'));
   attaquant.pieces = brasA.pieces;
-  const defenseur: PosePantin = { ...pose.defenseur };
+  const defenseur: PosePantin = pose2();
   const brasD = degagerBras(defenseur, (p) => boudins(p, pose.ecart, Math.PI), boudins(attaquant, -recule, 0), reprise(avant, 'defenseur'));
   defenseur.pieces = brasD.pieces;
-  return { pose: { ...pose, attaquant, defenseur }, recule, monte, cote, memoire: { dt: 0, d: [dx, dy, dz], bras: { attaquant: brasA.ecarts, defenseur: brasD.ecarts } } };
+  return { pose: { ...pose, attaquant, defenseur }, recule, monte, cote, leve, memoire: { dt: 0, d: [dx, dy, dz], leve, bras: { attaquant: brasA.ecarts, defenseur: brasD.ecarts } } };
 }
 
 /** Un lutteur pendant le relevé : sa pose (avec `roule`), et où il est (tailles). */
