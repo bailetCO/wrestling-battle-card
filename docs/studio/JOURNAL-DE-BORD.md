@@ -387,3 +387,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   Leçon : un test par nom de pièce dès qu'un module relit les poses.
 - Appris : régler une pose en reconstruisant l'aperçu à chaque essai est trop lent ; un croquis de profil dessiné depuis le
   moteur (`outils/plans-action/croquis.ts`) donne le résultat en une seconde, et la photo dans le jeu sert de contrôle final.
+
+### 11/12/2026 — Premier modèle à squelette dans le monde (discussion secondaire du monde ouvert)
+- Appris : un modèle à squelette dont les os portent les 15 noms du gabarit, sans rotation au repos, joue nos poses sans
+  rien changer. Trois précautions : préférer l'os quand un maillage porte le même nom (`noeudDe`), ne jamais cacher le
+  modèle d'après sa boîte de repos (`frustumCulled`), alléger sans simplifier ni fusionner (sinon le squelette casse).
+- Conséquence : la greffe de tête des skins n'a plus de sens avec une seule peau → un skin est le personnage entier.

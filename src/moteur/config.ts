@@ -1430,7 +1430,8 @@ export const REGLES = {
   skins: {
     // `tete` (Corentin, 10/12/2026) : 'joueur' = le skin ne change que le corps, le joueur garde sa propre tête ;
     // 'skin' = le personnage entier de la personne.
-    tete: 'joueur' as 'joueur' | 'skin',
+    // Depuis le 11/12/2026 : 'skin'. Les nouveaux modèles ont un squelette, leur tête n'est plus une pièce détachable.
+    tete: 'skin' as 'joueur' | 'skin',
     liste: [
       { id: 'cocoach', personne: 'cocoach', modele: 'cocoach', sexe: 'lutteur', nom: 'Cocoach' },
       { id: 'coachdavilutte', personne: 'coachdavilutte', modele: 'coachdavilutte', sexe: 'lutteur', nom: 'Coach David' },
@@ -1932,10 +1933,10 @@ export const REGLES = {
     // seulement (`ecussonsPartenaires` ; un test refuse tout autre modèle absent de `personnages`).
     // `sansModele` : modèles livrés mais non rangés dans le jeu : Micka n'a pas encore de personnage dans le monde.
     modeles: {
-      // Provisoire (Corentin, 11/12/2026) : le joueur et Malik portent le mannequin neutre à 15 pièces
-      // (outils/mannequin-15/), pour régler les actions avec coudes et genoux. À la livraison des vrais modèles
-      // articulés : remettre joueur 'cocoach' et 'club-malik' 'malik', vider `enReserve`.
-      joueur: 'mannequin-bleu',
+      // Provisoire (Corentin, 11/12/2026) : le joueur porte le Cocoach « équilibré » à squelette (version provisoire de la
+      // discussion locale, à remplacer par sa version corrigée : même nom de fichier) ; Malik porte le mannequin neutre à
+      // 15 pièces (outils/mannequin-15/) en attendant son modèle. Retour de Malik : 'club-malik' 'malik', le retirer de `enReserve`.
+      joueur: 'cocoach-equilibre',
       personnages: {
         'vestiaire-gardien': 'eric', 'ecole-eric': 'eric',
         'forge-forgeron': 'tony', 'ecole-tony': 'tony',
@@ -1954,9 +1955,10 @@ export const REGLES = {
       objets: { 'casier-13': { modele: 'casier-13', hauteur: 2.6, ouverture: 1.9 } } as Record<string, { modele: string; hauteur: number; ouverture: number }>,
       pasPnj: 7,
       poidsMax: 150_000,
+      poidsMaxSquelette: 300_000, // un modèle à squelette (peau et os), plus détaillé (Corentin, 11/12/2026)
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
       sansModele: ['micka'],
-      enReserve: ['malik'], // fichiers gardés dans le jeu sans personnage du monde (skin de Malik, retour de son modèle)
+      enReserve: ['malik', 'mannequin-bleu'], // fichiers gardés dans le jeu sans personnage du monde (skin de Malik et retour de son modèle ; mannequin d'essai)
     },
     // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).
     // Près d'un personnage qui a un modèle 3D, un bouton lance l'action du joueur (aujourd'hui une seule : la double

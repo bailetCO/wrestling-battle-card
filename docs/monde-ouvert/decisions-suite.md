@@ -532,3 +532,34 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
   écrits par code sur ces 15 noms marcheront donc pour les deux formats. Défauts connus : silhouette mince, pas d'yeux,
   cheveux et barbe déchirés, couleurs pâles, chaussures mal formées.
 - Pas ouvert ni essayé dans le jeu par cette discussion : Corentin a choisi d'attendre tous les modèles avant l'affichage.
+## Cocoach « équilibré » en 3D, version provisoire : essai dans l'aperçu (11/12/2026)
+
+- Reçu de la discussion locale (page privée, fichier `cocoach-equilibre-etape1.glb`, empreinte vérifiée) : un modèle à squelette
+  (une peau, 32 os, 8 966 triangles, une texture), et non des pièces rigides. Les 15 noms du gabarit sont des os.
+- Essai (non gardé dans le dépôt) : branché à la place du joueur, il joue la double jambe sans changer une pose ; coudes, genoux
+  et taille plient. Seul changement de code : quand un maillage et un os portent le même nom (« Head »), le pantin prend l'os.
+- À décider avec Corentin avant de le brancher pour de bon : son poids (550 Ko, la limite est 150 Ko par modèle) et la greffe
+  de tête des skins, qui ne marche qu'avec des pièces rigides. Défauts connus du fichier : pas d'yeux, mains et visage sans
+  géométrie, cheveux et barbe déchirés ; une version corrigée est annoncée.
+
+## Cocoach « équilibré » provisoire branché pour le joueur (11/12/2026, discussion secondaire)
+- Décisions de Corentin (QCM) : le brancher tout de suite, l'alléger (limite 300 Ko), un skin = le personnage entier.
+- Fichier : `src/monde/modeles/cocoach-equilibre.glb`, 241 Ko (reçu 550 Ko ; allégé par `@gltf-transform/cli optimize`,
+  `--compress quantize --texture-compress webp`, sans simplifier ni fusionner : squelette de 32 os intact, 15 os du gabarit).
+- Remplacement par la version corrigée : même nom de fichier, même allègement ; le test « modèle à squelette » dit s'il convient.
+- `REGLES.monde.modeles.poidsMaxSquelette` (300 Ko) ; `REGLES.skins.tete` = `'skin'` ; `mannequin-bleu` gardé en réserve.
+- Défauts connus du provisoire (silhouette mince, pas d'yeux, cheveux et barbe déchirés, couleurs pâles) : attendus, non retouchés ici.
+
+## Combat 3D : quatre choix confirmés par Corentin (11/12/2026, QCM)
+- **Expert** : on le laisse à 39 % sur le tapis ; il ne lira pas la technique qui arrive.
+- **Reprise** de 1 s après chaque échange : gardée.
+- **Déplacement** : 2 m par seconde au lieu de 2,5. **Fait.** Mesure (1 000 combats par niveau) : facile 73,7 %, normal
+  62,8 %, fort 48,3 %, expert 39,6 % ; durée et nombre d'échanges inchangés. Le fort s'éloigne de sa cible (45 %) : à
+  reprendre au prochain réglage. Trois tests adaptés : ils exigeaient 4 échanges alors qu'un tombé peut finir un combat en
+  2 ; ils vérifient maintenant le rythme (au moins un échange toutes les 10 s).
+- **Second souffle et Lutte sur le tapis** : Corentin veut les deux. Pas encore codé : plan et questions à lui proposer.
+- **Eric le coach reçu** (validé par Corentin) : https://claude.ai/artifact/Kobe8AE9NQwwGwB2v84ppx, GLB de 3,4 Mo en 6
+  parties, md5 ac2c7f927e6ea56f9799c548d8f3a7e2. Un seul maillage à squelette, 15 000 triangles, 65 os aux **noms de Meshy**
+  (LeftUpLeg = cuisse, LeftLeg = tibia), rotations au repos non nulles (animer par rapport au repos), pas de rotation à
+  ajouter au cou. Les autres personnages (lot 41) arriveront dans ce format : c'est donc lui la référence, plus le gabarit
+  à 15 pièces. Pas ouvert ni essayé par cette discussion.

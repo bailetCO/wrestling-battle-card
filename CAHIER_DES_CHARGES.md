@@ -2113,7 +2113,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   - Île Sociale : Falaise du nord, 19,5 × 4,5 m et 6,75 m → 19,5 × 6 m et 9 m, 1 sentier (sud).
   - Île du Sable : Le Rocher, 6 × 4,5 m et 6,75 m → 7,5 × 5,5 m et 8,25 m, 1 sentier (sud-est).
   - Île des Lutteurs : Le Volcan, 9 × 10,5 m et 9 m → 11 × 12,5 m et 15 m, 2 sentiers (est et sud).
-  - Île de l'événement : Le Rocher, 4,5 × 4,5 m et 6,75 m → 5,5 × 5,5 m et 8,25 m, 1 sentier (est). **Le skin ne change que le corps : le joueur garde sa propre tête** (Corentin, 10/12/2026 ; `REGLES.skins.tete`), posée sur le cou du skin et mise à sa taille. Deux icônes d'interaction (noms serrés) ne se recouvrent jamais : elles s'écartent de côté (`REGLES.monde.etiquette.icone`).
+  - Île de l'événement : Le Rocher, 4,5 × 4,5 m et 6,75 m → 5,5 × 5,5 m et 8,25 m, 1 sentier (est). **Un skin est le personnage entier, tête comprise** (Corentin, 11/12/2026 ; `REGLES.skins.tete` = `'skin'`) : les nouveaux modèles ont un squelette (une seule peau), leur tête ne se détache plus. (Du 10 au 11/12/2026, le joueur gardait sa propre tête posée sur le cou du skin : réglage `'joueur'`, encore possible pour les modèles à pièces.) **Modèle du joueur, provisoire** : le Cocoach « équilibré » à squelette de la discussion locale (`cocoach-equilibre`, 15 os du gabarit, allégé à 241 Ko ; limite `REGLES.monde.modeles.poidsMaxSquelette` = 300 Ko pour un modèle à squelette, 150 Ko pour les autres), à remplacer par sa version corrigée sous le même nom. Deux icônes d'interaction (noms serrés) ne se recouvrent jamais : elles s'écartent de côté (`REGLES.monde.etiquette.icone`).
 
 **Corps solides (Corentin, 11/12/2026).** Pendant une action marquée « solide » (la double jambe pour l'instant), les deux lutteurs ne se traversent plus. Chaque pièce du corps a un volume. Si les corps se touchent, l'attaquant est arrêté au contact : il recule, glisse sur le côté ou monte sur l'autre, par le plus court chemin, jamais dans le sol ni à travers l'adversaire. Un bras qui traverse l'autre tourne à l'épaule et au coude jusqu'à se poser dessus. Les jambes ont le droit de se croiser, et les bras d'entourer les jambes (c'est la prise). Le défenseur ne bouge pas. Deuxième temps prévu : un essai de vraie physique pour la chute du défenseur. Un bras ou une jambe peut aussi s'écarter sur le côté : dans la double jambe, l'attaquant pose une main sur chaque jambe en passant par l'extérieur.
 
@@ -2456,7 +2456,7 @@ faits. Le combat de cartes ne change pas.
   `tests/cerveau-tapis.test.ts`). Le choix de l'action reste celui du cerveau des combats du monde.
   - Il se déplace selon son style et son niveau : l'Attaquant et le Finisseur viennent au contact ; l'Équilibré se place
     juste à portée ; le Contreur et l'Endurant tiennent le centre et laissent venir (5 s, puis ils y vont) ; le Rusé et le
-    Technicien entrent puis ressortent après chaque échange. Le facile va à 60 % de la vitesse, le normal à 80 %.
+    Technicien entrent puis ressortent après chaque échange. Le facile va à 60 % de la vitesse, le normal à 80 %. La vitesse de déplacement est de 2 m par seconde au plus, pour tous (2,5 jusqu'au 11/12/2026 ; choix de Corentin : plus dur de fuir ou de contourner).
   - À portée, il hésite avant de lancer : facile 2 à 3 s, normal 1 à 2 s, fort et expert 0,5 à 1 s (l'expert lançait presque tout de suite jusqu'au 11/12/2026 : celui qui lance le premier se découvre, cela le rendait plus facile à battre).
     Quand une technique arrive, son temps de réaction dépend de son niveau : facile 0,8 à 1,4 s (de très près, où la
     fenêtre ne dure que 1 s, il lui arrive donc de ne pas répondre à temps), normal 0,5 à 1 s, fort 0,3 à 0,6 s, expert
@@ -2469,8 +2469,8 @@ faits. Le combat de cartes ne change pas.
     placent entre le centre et le joueur pour le pousser dehors.
 - **La reprise** : après un échange et son action à l'écran, personne ne peut lancer pendant 1 s ; on se replace.
 - **Mesure** (`npm run tapis`, 11/12/2026, 1 000 combats par niveau, joueur simulé qui sait jouer, cartes au hasard) :
-  75,5 % de victoires contre le facile (cible 80 %), 62,1 % contre le normal (60 %), 47,0 % contre le fort (45 %),
-  38,9 % contre l'expert. Un combat dure environ 1 minute, 8 à 9 échanges par période ; une période sur trois va au
+  73,7 % de victoires contre le facile (cible 80 %), 62,8 % contre le normal (60 %), 48,3 % contre le fort (45 %),
+  39,6 % contre l'expert (mesure refaite à 2 m par seconde). Un combat dure environ 1 minute, 8 à 9 échanges par période ; une période sur trois va au
   bout de ses 45 s, les autres s'arrêtent à 10 points d'écart ou par un tombé, comme en combat de cartes.
 - Pas encore fait : l'affichage, le Second souffle et la Lutte sur le tapis, les salles en ligne à deux joueurs.
 
