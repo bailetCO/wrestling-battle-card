@@ -585,7 +585,7 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 ## Combat 3D, étape 4 : Second souffle et Lutte codés et mesurés, sans affichage (11/12/2026)
 - Codé dans `combat-chrono.ts` (`refusSouffler`, `souffler`, `lutteDispo`, état `souffle`), `combat.ts` (`soufflerHorsTour`),
   `cerveau-tapis.ts` (décision `souffler`, il s'écarte avant, il fonce sur celui qui souffle), joueur simulé et rapport
-  `npm run tapis` (nouveau tableau : Seconds souffles, punis, Luttes). 1 968 tests verts, 80 pour le tapis.
+  `npm run tapis` (nouveau tableau : Seconds souffles, punis, Luttes). 1 967 tests verts, 80 pour le tapis.
 - **Choix de Claude, à confirmer** : attaqué pendant son souffle, le lutteur reçoit quand même ses 15 d'endurance (règle des
   cartes reprise telle quelle) ; pas de récupération continue pendant les 2 s ; la Lutte ne recharge pas ; une Lutte lancée
   bloque la récupération de son lanceur jusqu'au jugement (elle doit rester sa seule action possible) ; l'ordinateur
