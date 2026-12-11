@@ -7,6 +7,7 @@ import { enPriseEnMain } from '../prise-en-main';
 import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
 import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
+import { ecranBD } from './combat-bd';
 import { ecranTapis } from './combat-tapis';
 import { ID_PERSONNAGE, enregistrerFiche } from '../personnage';
 import { defCombattantMonde, lutteurParDefaut } from '../equipe-monde';
@@ -85,6 +86,7 @@ export function texteAuto(): string {
 export function demarrer(auto: boolean) {
   noterDebutCombat(); // pour « Quitter le combat ? » (audit B5)
   // Combat au chrono sur le tapis 3D (REGLES.combatChrono.ecran.adversaires) : même préparation, un autre écran.
+  if (bdPret) { const q = bdPret; bdPret = null; tapisPret = null; return ecranBD(q, () => ecranCombat()); }
   if (tapisPret) { const t = tapisPret; tapisPret = null; return ecranTapis(t.qui, t.perso, () => ecranCombat()); }
   // Combat auto : Carrière et tournois seulement, aux conditions de boutonAuto.
   const mode = modeAutoEnCours();
@@ -1460,6 +1462,10 @@ export function styleCombatMonde(combat: CombatMonde, ou: { gardien?: string | n
 // Le prochain combat lancé se joue sur le tapis 3D, au chrono (null : en cartes). Le robot d'essai peut garder les
 // cartes (window.__cartes), pour ses anciens contrôles du combat de Malik.
 let tapisPret: { qui: string; perso: string } | null = null;
+// Le prochain combat lancé se joue en « BD à glisser » (Corentin, 11/12/2026) : le combat par défaut du monde ouvert,
+// pour les adversaires de REGLES.combatBD.adversaires. Le robot d'essai peut garder le tapis 3D (window.__tapis3d).
+let bdPret: string | null = null;
+const tapisForce = () => !!(window as unknown as { __tapis3d?: boolean }).__tapis3d;
 const cartesForcees = () => !!(window as unknown as { __cartes?: boolean }).__cartes;
 let galonPret = false; // le prochain combat lancé est un combat du monde avec Mon lutteur : sa carte montre « Le galon »
 function mondeAvec(moi: string, objetPrete?: string, bonus = true): DefLutteur | undefined {
@@ -1480,7 +1486,8 @@ export function lancerMalik(lutteur?: string) {
   ordiImpose = defMalik(p.grade); // sa carte, avec toujours une attaque aux jambes (src/moteur/malik.ts)
   humainImpose = mondeAvec(moi);
   combatMondePret = true; quiMondePret = 'malik';
-  if (REGLES.combatChrono.ecran.adversaires.includes('malik') && !cartesForcees()) tapisPret = { qui: 'malik', perso: REGLES.malik.perso };
+  if (REGLES.combatBD.adversaires.includes('malik') && !cartesForcees() && !tapisForce()) bdPret = 'malik';
+  else if (REGLES.combatChrono.ecran.adversaires.includes('malik') && !cartesForcees()) tapisPret = { qui: 'malik', perso: REGLES.malik.perso };
   lancer(moi, REGLES.malik.carte, nouvelleGraine(), false, p.niveau);
   S.malik = true;
   S.bonusCeCombat = false; // le bonus du tutoriel reste pour la Carrière

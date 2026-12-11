@@ -1,0 +1,201 @@
+// L'écran du combat « BD à glisser » (Corentin, 11/12/2026) : le combat par défaut du monde ouvert.
+// Les règles sont celles du combat de cartes (jouerTour) ; l'ordinateur est le cerveau des cartes (choixCerveau).
+// Ici : les planches. 1 le choix (on glisse la case vers une famille), 2 l'action (ses actions en petites cases),
+// 3 la case de la technique, puis la planche du combat. Au début et à la fin : l'avatar du joueur en hologramme.
+// Ce qui ne dépend pas de l'affichage (geste, thème, case) : src/moteur/combat-bd.ts. Chiffres : REGLES.combatBD.
+// Les grandes cases dessinées n'existent pas encore : cases provisoires (illustration du lieu, logos des actions).
+
+import '../combat-bd.css';
+import {
+  ACTIONS, REGLES, caseDuTour, choixCerveau, choixPossibles, directionDeFamille, familleDuGlisse, jouerTour, niveauCerveauMonde,
+  onomatopeeBD, themeCombatBD, zoneEndurance,
+  type CaseBD, type Choix, type EtatCombat, type FamilleBD, type NiveauCerveau,
+} from '../../moteur';
+import { versionApercu } from '../canal';
+import { jouer as son } from '../son';
+import { NOM_FAMILLE } from '../textes';
+import { S, app, echap, libelleAction, moiNom, portrait } from './commun';
+
+const B = REGLES.combatBD, T = B.textes;
+type Phase = 'debut' | 'choix' | 'action' | 'scene' | 'fin' | 'planche';
+const cle = (c: Choix): string => (c.speciale ? `${c.action}*` : c.action);
+const estSecours = (c: Choix) => c.action === 'lutte' || c.action === 'souffle' || c.action === 'fuite';
+const base = () => import.meta.env?.BASE_URL ?? './';
+const logo = (c: Choix) => `${base()}ui/icones/action-${c.action === 'souffle' ? 'endurance' : c.action === 'lutte' ? 'force' : c.action}.webp`;
+
+interface EnCours { arreter: () => void; phase: () => Phase; etat: () => EtatCombat; glisser: (f: FamilleBD) => void; jouer: (cle: string) => boolean; suite: () => void; choix: () => { cle: string; famille: string }[] }
+let enCours: EnCours | null = null;
+/** Pour le robot d'essai : le combat BD en cours (null : aucun). */
+export const bdEnCours = (): EnCours | null => enCours;
+export function arreterBD() { enCours?.arreter(); enCours = null; }
+
+/**
+ * Ouvre le combat de S.partie en BD à glisser. `qui` : l'adversaire du monde (son niveau de cerveau) ; `suite` :
+ * appelée quand le combat est fini et rangé dans S.partie.
+ */
+export function ecranBD(qui: string, suite: () => void) {
+  arreterBD();
+  const partie = S.partie;
+  if (!partie) return;
+  let e: EtatCombat = partie.etat;
+  const h = partie.hasard.fn;
+  const niveau: NiveauCerveau = niveauCerveauMonde(qui, partie.expert ? 'expert' : partie.niveau);
+  const theme = themeCombatBD(S.lieuMonde);
+  const nation = e.joueurs[0].def.nation;
+  const nomLui = e.joueurs[1].def.nom;
+  const cases: CaseBD[] = [];
+  let phase: Phase = 'debut', famille: FamilleBD | null = null, vivant = true, sceneDepuis = 0, minuteur = 0;
+  const nomAction = (c: Choix) => libelleAction(nation, c.action).local + (c.speciale ? ' ★' : '');
+
+  app.innerHTML = `<main class="combat-bd bd-${theme}" style="--fond:url(${base()}ui/fonds/${B.themes[theme].fond}.webp)"><div class="bd-page"></div></main>`;
+  const page = app.querySelector<HTMLElement>('.bd-page')!;
+
+  const mesChoix = () => choixPossibles(e, 0, true);
+  const deFamille = (f: FamilleBD) => mesChoix().filter((c) => !estSecours(c) && ACTIONS[c.action as keyof typeof ACTIONS].famille === f);
+  const jauge = (j: 0 | 1) => {
+    const l = e.joueurs[j];
+    return `<div class="bd-jauge z-${zoneEndurance(l.endurance, l.def.enduranceMax, l.def)}"><i style="width:${Math.max(0, Math.round(100 * l.endurance / l.def.enduranceMax))}%"></i></div>`;
+  };
+  const entete = () => `
+    <header class="bd-score">
+      <div class="bd-camp moi"><b>${echap(moiNom())} <em>${e.joueurs[0].score}</em></b>${jauge(0)}</div>
+      <div class="bd-temps">Période ${e.periode}<small>Tour ${e.tour}</small></div>
+      <div class="bd-camp lui"><b><em>${e.joueurs[1].score}</em> ${echap(nomLui)}</b>${jauge(1)}</div>
+      <button class="bd-quitter" aria-label="Abandonner le combat">×</button>
+    </header>`;
+  const etiquette = (f: FamilleBD) => {
+    const n = deFamille(f).length;
+    return `<button class="bd-dir dir-${directionDeFamille(f)} fam-${f}${famille === f ? ' choisie' : ''}${n ? '' : ' vide'}" data-famille="${f}"><span class="bd-fleche"></span><b>${NOM_FAMILLE[f]}</b></button>`;
+  };
+  const recit = (): string => {
+    const dernier = cases[cases.length - 1];
+    return echap(dernier?.textes[dernier.textes.length - 1] ?? `${nomLui} t'attend au centre du tapis.`);
+  };
+  const caseLieu = (classe = '') => `<div class="bd-case bd-lieu ${classe}"><div class="bd-adv">${portrait(e.joueurs[1].def)}</div></div>`;
+
+  function dessiner() {
+    if (!vivant) return;
+    if (phase === 'debut' || phase === 'fin') {
+      const gagne = e.vainqueur === 0;
+      page.innerHTML = `
+        <section class="bd-holo">
+          <h1>${phase === 'debut' ? T.debut : gagne ? T.victoire : T.defaite}</h1>
+          <div class="bd-face">
+            <div class="bd-avatar holo">${portrait(e.joueurs[0].def)}<span>${echap(moiNom())}</span></div>
+            <b class="bd-vs">VS</b>
+            <div class="bd-avatar">${portrait(e.joueurs[1].def)}<span>${echap(nomLui)}</span></div>
+          </div>
+        </section>`;
+      // L'hologramme se joue une fois l'écran « Le combat va commencer… » effacé (il recouvre le début du combat).
+      clearTimeout(minuteur);
+      const attendre = () => { minuteur = window.setTimeout(() => (document.querySelector('#chargement') ? attendre() : (minuteur = window.setTimeout(suivant, B.hologrammeMs))), 200); };
+      if (phase === 'debut') attendre(); else minuteur = window.setTimeout(suivant, B.hologrammeMs);
+      return;
+    }
+    if (phase === 'choix' || phase === 'action') {
+      const actions = famille ? deFamille(famille) : [];
+      const secours = mesChoix().filter(estSecours);
+      page.innerHTML = `${entete()}
+        <p class="bd-recit">${recit()}</p>
+        <div class="bd-croix${famille ? ' vers-' + directionDeFamille(famille) : ''}">
+          ${etiquette('attaque')}
+          <div class="bd-milieu">${etiquette('feinte')}${caseLieu('glissable')}${etiquette('contre')}</div>
+          ${etiquette('defense')}
+        </div>
+        <h1 class="bd-question">${famille ? T.quelle[famille] : T.question}</h1>
+        ${famille ? `<div class="bd-actions">${actions.length ? actions.map((c) => `<button class="bd-action fam-${famille}" data-choix="${cle(c)}"><img src="${logo(c)}" alt=""><b>${echap(nomAction(c))}</b>${ACTIONS[c.action as keyof typeof ACTIONS].points ? `<i>${ACTIONS[c.action as keyof typeof ACTIONS].points} pts</i>` : '<i>&nbsp;</i>'}</button>`).join('') : `<p class="bd-vide">${T.vide}</p>`}</div><p class="bd-aide">${T.changer}</p>` : ''}
+        <div class="bd-secours">${secours.map((c) => `<button data-choix="${cle(c)}"><img src="${logo(c)}" alt=""><b>${echap(nomAction(c))}</b></button>`).join('')}</div>`;
+      brancherGlisse();
+      return;
+    }
+    if (phase === 'scene') {
+      const c = cases[cases.length - 1], o = onomatopeeBD(c, 0);
+      page.innerHTML = `${entete()}
+        <div class="bd-duel"><span><img src="${logo(c.choix[0])}" alt=""><b>${echap(nomAction(c.choix[0]))}</b></span><i>contre</i><span><b>${echap(nomAction(c.choix[1]))}</b><img src="${logo(c.choix[1])}" alt=""></span></div>
+        <div class="bd-case bd-technique ton-${o.ton}"><img class="g" src="${logo(c.choix[0])}" alt=""><img class="d" src="${logo(c.choix[1])}" alt=""><strong>${echap(o.mot)}</strong></div>
+        <div class="bd-textes">${c.textes.slice(-4).map((l) => `<p>${echap(l)}</p>`).join('')}</div>
+        <button class="bd-tourner">${T.page}</button>`;
+      return;
+    }
+    // La planche du combat.
+    const gagne = e.vainqueur === 0;
+    page.innerHTML = `
+      <h1 class="bd-titre ${gagne ? 'gagne' : 'perdu'}">${gagne ? T.victoire : T.defaite}</h1>
+      <p class="bd-recit">${T.planche} : ${cases.length} cases.</p>
+      <div class="bd-planche">${cases.map((c, i) => `<div class="bd-mini ton-${onomatopeeBD(c, 0).ton}"><div><img src="${logo(c.choix[0])}" alt=""><img src="${logo(c.choix[1])}" alt=""></div><span>${i + 1} · ${c.score[0]} – ${c.score[1]}</span></div>`).join('')}</div>
+      <button class="bd-bouton" data-continuer>${T.continuer}</button>`;
+  }
+
+  // Le glissé : la case suit le doigt ; au lâcher, la direction choisit la famille.
+  function brancherGlisse() {
+    const c = page.querySelector<HTMLElement>('.glissable');
+    if (!c) return;
+    let depart: { x: number; y: number } | null = null;
+    c.addEventListener('pointerdown', (ev) => { depart = { x: ev.clientX, y: ev.clientY }; c.setPointerCapture(ev.pointerId); c.classList.add('tenue'); });
+    c.addEventListener('pointermove', (ev) => { if (depart) c.style.transform = `translate(${(ev.clientX - depart.x) * 0.6}px, ${(ev.clientY - depart.y) * 0.6}px) rotate(${(ev.clientX - depart.x) * 0.04}deg)`; });
+    const fin = (ev: PointerEvent) => {
+      if (!depart) return;
+      const f = familleDuGlisse(ev.clientX - depart.x, ev.clientY - depart.y);
+      depart = null; c.style.transform = ''; c.classList.remove('tenue');
+      if (f) glisser(f);
+    };
+    c.addEventListener('pointerup', fin);
+    c.addEventListener('pointercancel', () => { depart = null; c.style.transform = ''; c.classList.remove('tenue'); });
+  }
+  function glisser(f: FamilleBD) {
+    if (phase !== 'choix' && phase !== 'action') return;
+    famille = f; phase = 'action'; son('action'); dessiner();
+  }
+  function jouer(k: string): boolean {
+    if (phase !== 'choix' && phase !== 'action') return false;
+    const moi = mesChoix().find((c) => cle(c) === k);
+    if (!moi) return false;
+    const avant = e;
+    e = jouerTour(e, moi, choixCerveau(e, 1, h, niveau, partie!.style), h);
+    const c = caseDuTour(avant, e);
+    cases.push(c);
+    son(onomatopeeBD(c, 0).ton === 'marque' ? 'marque' : onomatopeeBD(c, 0).ton === 'encaisse' ? 'encaisse' : 'bloque');
+    famille = null; phase = 'scene'; sceneDepuis = performance.now(); dessiner();
+    return true;
+  }
+  function suivant() {
+    clearTimeout(minuteur);
+    if (phase === 'debut') phase = 'choix';
+    else if (phase === 'scene') { if (performance.now() - sceneDepuis < B.sceneMinMs) return; phase = e.termine ? 'fin' : 'choix'; }
+    else if (phase === 'fin') phase = 'planche';
+    else if (phase === 'planche') return terminer();
+    else return;
+    dessiner();
+  }
+  function terminer() {
+    if (S.partie !== partie) return;
+    partie!.etat = e;
+    for (const l of e.journal) {
+      const m = l.match(/^Période \d gagnée par .* : (\d+) - (\d+)\.$/);
+      if (m) S.scoresPeriodes.push([Number(m[1]), Number(m[2])]);
+    }
+    arreterBD();
+    suite();
+  }
+
+  const clic = (ev: Event) => {
+    const b = (ev.target as HTMLElement).closest<HTMLElement>('button');
+    if (b?.classList.contains('bd-quitter')) {
+      if (confirm('Abandonner le combat ? Il sera perdu (rien n\'est compté).')) { if (S.partie === partie) S.partie = null; arreterBD(); location.hash = '#monde'; }
+      return;
+    }
+    if (phase === 'debut' || phase === 'fin' || phase === 'scene') return suivant();
+    if (!b) return;
+    if (b.dataset.famille) return glisser(b.dataset.famille as FamilleBD);
+    if (b.dataset.choix) return void jouer(b.dataset.choix);
+    if (b.hasAttribute('data-continuer')) return suivant();
+  };
+  page.addEventListener('click', clic);
+  enCours = {
+    arreter: () => { vivant = false; clearTimeout(minuteur); page.removeEventListener('click', clic); },
+    phase: () => phase, etat: () => e, glisser, jouer, suite: suivant,
+    choix: () => mesChoix().map((c) => ({ cle: cle(c), famille: estSecours(c) ? 'secours' : ACTIONS[c.action as keyof typeof ACTIONS].famille })),
+  };
+  if (versionApercu) (window as unknown as { __bd?: () => EnCours | null }).__bd = bdEnCours; // essais automatiques de l'aperçu
+  dessiner();
+}

@@ -2989,6 +2989,30 @@ export const REGLES = {
   // Aucun niveau n'a de bonus de chiffres ni ne voit l'action du joueur.
   // Combat au chrono sur le tapis 3D (Corentin, 10/12/2026, QCM ; règles : src/moteur/combat-chrono.ts, décisions :
   // docs/monde-ouvert/decisions-suite.md, « Combat 3D : les chiffres »). Le combat de cartes ne s'en sert pas.
+  // Le combat « BD à glisser » (Corentin, 11/12/2026) : le combat par défaut du monde ouvert. Les règles sont celles du
+  // combat de cartes ; ici, l'écran : on glisse la case vers une famille, on touche l'action, la case de la technique
+  // se joue, et les cases forment la planche du combat. Maquette : docs/monde-ouvert/decisions-suite.md.
+  combatBD: {
+    adversaires: ['malik'] as readonly string[], // les combats du monde qui se jouent en BD (les autres : en cartes, pour l'instant)
+    directions: { attaque: 'haut', defense: 'bas', feinte: 'gauche', contre: 'droite' } as const,
+    glisseMinPx: 40, // en dessous, le glissé ne compte pas
+    mecheOrdiS: 0, // contre l'ordinateur : pas de mèche, on prend son temps (0 = aucune)
+    mecheLigneS: 10, // en ligne : 10 s pour choisir ; pas de réponse = action ratée
+    hologrammeMs: 2600, // l'avatar du joueur en hologramme face à l'adversaire, au début et à la fin
+    sceneMinMs: 900, // la case de la technique reste au moins ce temps avant qu'on puisse tourner la page
+    // L'habillage se décline par lieu du monde et par cadre (arène, dehors…). Pour l'instant un seul : celui du jeu.
+    themeDefaut: 'wbc',
+    themes: { wbc: { nom: 'Ton WBC', fond: 'entrainement' } } as Record<string, { nom: string; fond: string }>,
+    themeParLieu: {} as Record<string, string>, // ex. { 'usa-…': 'comics', 'japon-…': 'manga' }
+    themeParCadre: {} as Record<string, string>, // ex. { arene: 'arene', dehors: 'dehors' }
+    textes: {
+      marque: 'BAM !', encaisse: 'AÏE !', rien: 'PFF…',
+      question: 'Glisse la case : que fais-tu ?', quelle: { attaque: 'Quelle attaque ?', defense: 'Quelle défense ?', feinte: 'Quelle feinte ?', contre: 'Quel contre ?' },
+      changer: 'Glisse encore pour changer de famille.', page: 'Touche ou glisse pour tourner la page',
+      debut: 'Le combat commence', victoire: 'Victoire', defaite: 'Défaite', planche: 'La planche du combat', continuer: 'Continuer',
+      vide: 'Rien à jouer dans cette famille',
+    },
+  },
   combatChrono: {
     periodeS: 45, // durée réelle d'une période, en secondes ; le chrono tourne tout le temps
     chronoAfficheS: 180, // ce que le joueur voit : un chrono de 3 minutes qui défile en accéléré

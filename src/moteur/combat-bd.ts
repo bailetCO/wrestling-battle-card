@@ -1,0 +1,65 @@
+// Le combat « BD à glisser » du monde ouvert (Corentin, 11/12/2026) : ce qui ne dépend pas de l'affichage.
+// Les règles du combat restent celles du combat de cartes (src/moteur/combat.ts, jouerTour) : ici, seulement le geste
+// (glisser la case vers une famille), le thème d'habillage selon le lieu, et la « case » qui raconte un tour joué.
+// Les chiffres et les textes : REGLES.combatBD (src/moteur/config.ts).
+
+import { REGLES } from './config';
+import type { Choix, EtatCombat, Joueur } from './types';
+
+const B = REGLES.combatBD;
+export type FamilleBD = 'attaque' | 'defense' | 'feinte' | 'contre';
+export type DirectionBD = 'haut' | 'bas' | 'gauche' | 'droite';
+
+/** La direction qui choisit chaque famille (la même partout : le geste ne change pas d'un lieu à l'autre). */
+export const directionDeFamille = (f: FamilleBD): DirectionBD => B.directions[f];
+/** La famille choisie par un glissé de (dx, dy) pixels (y vers le bas). Trop court : null. */
+export function familleDuGlisse(dx: number, dy: number): FamilleBD | null {
+  if (Math.hypot(dx, dy) < B.glisseMinPx) return null;
+  const d: DirectionBD = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'droite' : 'gauche') : dy > 0 ? 'bas' : 'haut';
+  return (Object.keys(B.directions) as FamilleBD[]).find((f) => B.directions[f] === d) ?? null;
+}
+
+export type CadreBD = 'salle' | 'arene' | 'dehors';
+/** L'habillage du combat : celui du lieu s'il en a un, sinon celui du cadre (arène, dehors…), sinon celui du jeu. */
+export function themeCombatBD(lieu: string | null, cadre: CadreBD | null = null): string {
+  const parLieu = B.themeParLieu as Record<string, string>, parCadre = B.themeParCadre as Record<string, string>;
+  const t = (lieu && parLieu[lieu]) || (cadre && parCadre[cadre]) || B.themeDefaut;
+  return t in B.themes ? t : B.themeDefaut;
+}
+
+/** Combien de secondes pour choisir : 0 = pas de mèche (contre l'ordinateur, on prend son temps). */
+export const mecheBD = (enLigne: boolean): number => (enLigne ? B.mecheLigneS : B.mecheOrdiS);
+
+/** Une case de la planche : un tour joué, raconté. */
+export interface CaseBD {
+  periode: number;
+  tour: number;
+  choix: [Choix, Choix]; // ce que chacun a réellement joué
+  points: [number, number]; // les points marqués par chacun pendant ce tour
+  score: [number, number]; // le score de la période après le tour (avant sa remise à zéro si elle finit là)
+  textes: string[]; // les lignes du journal écrites pendant ce tour
+  finPeriode: boolean;
+}
+/** La case du tour qui vient d'être joué : `avant` et `apres` sont l'état du combat autour de jouerTour. */
+export function caseDuTour(avant: EtatCombat, apres: EtatCombat): CaseBD {
+  const textes = apres.journal.slice(avant.journal.length);
+  const finPeriode = apres.termine || apres.periode !== avant.periode;
+  // Les points du tour se lisent dans le journal quand la période finit (le score est remis à zéro) : « … : 4 - 2. »
+  let score: [number, number] = [apres.joueurs[0].score, apres.joueurs[1].score];
+  if (finPeriode) {
+    const m = textes.map((l) => l.match(/^Période \d gagnée par .* : (\d+) - (\d+)\.$/)).find(Boolean);
+    if (m) score = [Number(m[1]), Number(m[2])];
+  }
+  const gain = (j: Joueur) => Math.max(0, score[j] - avant.joueurs[j].score);
+  return {
+    periode: avant.periode, tour: avant.tour, choix: apres.derniersChoix ?? [{ action: 'lutte' }, { action: 'lutte' }],
+    points: [gain(0), gain(1)], score, textes, finPeriode,
+  };
+}
+/** Le grand mot de la case, vu par `moi` : j'ai marqué, j'ai encaissé, ou rien ne s'est passé. */
+export function onomatopeeBD(c: CaseBD, moi: Joueur): { mot: string; ton: 'marque' | 'encaisse' | 'rien' } {
+  const adv: Joueur = moi === 0 ? 1 : 0;
+  if (c.points[moi] > 0 && c.points[moi] >= c.points[adv]) return { mot: `${B.textes.marque} +${c.points[moi]}`, ton: 'marque' };
+  if (c.points[adv] > 0) return { mot: `${B.textes.encaisse} +${c.points[adv]}`, ton: 'encaisse' };
+  return { mot: B.textes.rien, ton: 'rien' };
+}

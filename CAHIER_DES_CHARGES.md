@@ -2432,6 +2432,30 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   `src/moteur/combat.ts` (`occasionDos`, `prendreLeDos`, `ordiPrendLeDos`, `finParEcart`) ; l'option `monde` du combat est éteinte
   par défaut et posée par les lanceurs du monde (`src/page/ecrans/combat.ts`). Tests : `tests/prise-de-dos.test.ts`.
 
+### Combat « BD à glisser » (monde ouvert, Corentin, 11/12/2026) — le combat par défaut du monde
+
+- **Décision** : le combat 3D au chrono n'atteindra pas le niveau visuel voulu avec nos outils. Le combat du monde
+  devient un combat à choix en cases de bande dessinée, habillage « ton WBC ». Pour l'instant : **Malik**
+  (`REGLES.combatBD.adversaires`) ; les autres combats du monde restent en cartes en attendant.
+- **Les règles ne changent pas** : ce sont celles du combat de cartes (les deux choisissent, `jouerTour` juge : points,
+  endurance, précision, périodes, tombé). L'ordinateur est celui des cartes, au niveau de l'adversaire du monde.
+  Plus tard : quelques combats d'histoire écrits à la main en plus (choix « un mélange »).
+- **Le geste** : on glisse la case centrale vers une famille (haut : attaque, bas : défense, gauche : feinte, droite :
+  contre ; glissé d'au moins 40 px), ou on touche l'étiquette. Les actions de la famille s'affichent en petites cases :
+  on en touche une. Lutte, Second souffle et Fuite stratégique restent en petits boutons sous la case.
+- **Le déroulé** : 1 l'avatar du joueur en hologramme face à l'adversaire (2,6 s, après l'écran « Le combat va
+  commencer… ») ; 2 le choix ; 3 la case de la technique (les deux actions, « BAM ! +n » si je marque, « AÏE ! +n » si
+  j'encaisse, « PFF… » sinon, et les lignes du journal du tour) ; on touche pour tourner la page ; à la fin, de nouveau
+  l'hologramme (Victoire / Défaite), puis **la planche du combat** (une case par tour : les deux actions et le score),
+  puis l'écran de fin habituel (récompenses, retour au monde).
+- **Pas de mèche contre l'ordinateur** (on prend son temps). En ligne (à faire) : 10 s, la même case chez les deux,
+  choix cachés ; pas de réponse = action ratée.
+- **Habillage par lieu** : un thème par lieu du monde ou par cadre (arène, dehors…), choisi par `themeCombatBD`
+  (`themeParLieu`, `themeParCadre`) ; pour l'instant un seul thème, « wbc ».
+- **Provisoire** : les grandes cases dessinées n'existent pas encore (illustration du lieu, portrait de l'adversaire et
+  logos des actions à la place). « Prendre le dos » n'est pas encore proposé dans ce format.
+- Le tapis 3D au chrono reste dans le code, en réserve (le robot l'essaie encore avec `TAPIS=1`).
+
 ### Combat au chrono sur le tapis 3D (monde ouvert, Corentin, 10/12/2026)
 
 Règles choisies par Corentin en QCM le 10/12/2026. **Codées sans affichage** (`src/moteur/combat-chrono.ts`, chiffres dans

@@ -472,3 +472,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   `memePersonne`. Les textes écrits par Claude sont à faire relire.
 - Erreur du robot réparée (même jour) : `TAPIS=1` notait une fois sur deux « les lutteurs ne partent pas face à face »
   parce qu'il lisait les positions 0,6 s après le départ ; elles sont maintenant notées à l'image du départ.
+
+### 11/12/2026 — Le combat du monde change de format : « BD à glisser » (discussion combat 3D)
+- Décision de Corentin : le combat 3D au chrono, trop loin du niveau visuel voulu, passe en réserve. Le combat par défaut
+  du monde devient un combat à choix en cases de BD (règles du combat de cartes inchangées). Première étape : Malik.
+- Façon de faire qui a marché : des maquettes avant tout code (six styles, puis quatre designs du style retenu, sur une
+  page claude.ai à onglets) ; Corentin a choisi en quelques messages. Tous les styles écartés sont notés
+  (`docs/monde-ouvert/decisions-suite.md`) pour resservir par lieu du monde.
+- Compétence : réutiliser le moteur existant (`jouerTour`, `choixCerveau`) sous un nouvel écran a pris une étape, là où
+  le temps réel 3D en avait pris six.
+- Erreur réparée : l'écran « Le combat va commencer… » recouvrait l'hologramme du début ; il attend maintenant que cet
+  écran s'efface. Le bouton JARVIS, déplaçable (style écrit sur l'élément), demande `!important` pour être rangé.
+- Point fragile : les noms dans le journal du combat sont ceux des cartes (« Cocoach »), pas le nom affiché du joueur.
+

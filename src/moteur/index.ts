@@ -57,3 +57,4 @@ export * from './cerveau-tapis';
 export * from './poses-tapis';
 export * from './tapis-ligne';
 export * from './touches-tapis';
+export * from './combat-bd';

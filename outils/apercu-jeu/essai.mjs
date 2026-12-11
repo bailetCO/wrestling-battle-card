@@ -82,7 +82,8 @@ if (process.env.CAMERA) await ctx.addInitScript(() => { window.__robotCamera = t
 await ctx.addInitScript(() => { window.__robot = true; });
 // Le combat de Malik se joue sur le tapis 3D (combat au chrono). Les anciens contrôles gardent le combat de cartes ;
 // TAPIS=1 essaie le tapis.
-if (!process.env.TAPIS) await ctx.addInitScript(() => { window.__cartes = true; });
+if (process.env.TAPIS) await ctx.addInitScript(() => { window.__tapis3d = true; }); // le tapis 3D reste essayable : le combat par défaut est la BD
+else if (!process.env.BD) await ctx.addInitScript(() => { window.__cartes = true; });
 // La montre connectée (Corentin, 10/12/2026) : à la première entrée dans le monde, Darius et Cocoach jouent la scène
 // d'arrivée. Le robot la passe (« Passer ») dès qu'elle s'affiche, comme un joueur pressé ; MONTRE=1 la lit en entier.
 if (!process.env.MONTRE) await ctx.addInitScript(() => { setInterval(() => document.querySelector('body > .scene-montre [data-passer]:not([hidden])')?.click(), 250); }); // l'aperçu ne réécrit pas la sauvegarde quand le robot recharge la page
@@ -2856,6 +2857,78 @@ if (process.env.AVIS) {
   // Les pièces : 60 pour une victoire ; d'autres pièces peuvent s'ajouter (médailles, quêtes), jamais les 60 après une défaite.
   verifier(apres.avis?.joue && (gagne ? apres.dollars >= avant.dollars + 60 : apres.dollars < avant.dollars + 60), `Avis : le combat du jour ou ses pièces ne sont pas notés (${JSON.stringify(apres.avis)}, pièces ${avant.dollars} → ${apres.dollars})`);
   console.log(`Avis : combat ${gagne ? 'gagné' : 'perdu'} ; Mon lutteur +${gainLutteur} ; équipe du monde ${gains.map((g) => `+${g}`).join(' ')} ; pièces ${avant.dollars} → ${apres.dollars} ; galon : ${galon}`);
+  await bilan();
+}
+// BD=1 : le combat « BD à glisser » contre Malik (Corentin, 11/12/2026), le combat par défaut du monde ouvert. L'hologramme
+// du début, la case glissée vers une famille, l'action touchée, la case de la technique, la planche, puis l'écran de fin
+// habituel. Photos : bd-*.
+if (process.env.BD) {
+  const salle = lieux.find((l) => l.id === 'club');
+  const malik = salle.objets.find((x) => x.id === 'club-malik');
+  if ((await etat()).lieu !== 'club') await allerScene('club');
+  await va({ x: 0, z: 3 }); await va(malik.porte); await pause(500);
+  const bouton = await p.$('.monde-carte .mc-choix button[data-action="malik"]');
+  verifier(bouton, 'BD : Malik ne propose pas de l\'affronter');
+  if (bouton) await bouton.tap();
+  await p.waitForSelector('main.combat-bd', { timeout: 60000 }).catch(() => note('BD : l\'écran du combat BD ne s\'ouvre pas'));
+  const phase = () => p.evaluate(() => window.__bd?.()?.phase() ?? null);
+  await p.waitForFunction(() => !document.querySelector('#chargement'), null, { timeout: 20000 }).catch(() => note('BD : l\'écran de chargement ne s\'efface pas'));
+  await pause(400); await cliche('bd-1-hologramme');
+  verifier(await phase() === 'debut' && await p.$('.bd-avatar.holo'), 'BD : pas d\'hologramme du joueur au début');
+  await p.waitForFunction(() => window.__bd?.()?.phase() === 'choix', null, { timeout: 10000 }).catch(() => note('BD : le combat ne passe pas au choix après l\'hologramme'));
+  await pause(300); await cliche('bd-2-choix');
+  verifier(await p.$$eval('.bd-dir', (b) => b.length) === 4, 'BD : il manque des étiquettes de famille');
+  // Le vrai geste : un doigt glisse la case vers le haut (attaque).
+  const boite = await (await p.$('.bd-lieu')).boundingBox();
+  const cx = boite.x + boite.width / 2, cy = boite.y + boite.height / 2;
+  await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx, cy - 90, { steps: 5 }); await p.mouse.up(); await pause(300);
+  verifier(await phase() === 'action' && await p.$('.bd-dir.fam-attaque.choisie'), 'BD : glisser la case vers le haut ne choisit pas l\'attaque');
+  verifier(await p.$$eval('.bd-actions .bd-action', (b) => b.length) >= 1, 'BD : la famille choisie ne montre pas ses actions');
+  await cliche('bd-3-action');
+  await p.tap('.bd-actions .bd-action'); await pause(400);
+  verifier(await phase() === 'scene' && await p.$('.bd-technique strong'), 'BD : toucher une action ne joue pas la case de la technique');
+  await cliche('bd-4-scene');
+  // Le reste du combat, par les mêmes fonctions que les gestes.
+  let tours = 1;
+  for (let i = 0; i < 400; i++) {
+    const ph = await p.evaluate((i) => {
+      const b = window.__bd?.(); if (!b) return 'parti';
+      const ph = b.phase();
+      if (ph === 'scene' || ph === 'debut') b.suite();
+      else if (ph === 'choix' || ph === 'action') {
+        const c = b.choix(), ordre = ['attaque', 'contre', 'defense', 'feinte', 'secours'];
+        const f = ordre[i % 4], pris = c.find((x) => x.famille === f) ?? c.find((x) => x.famille !== 'secours') ?? c[0];
+        if (pris.famille !== 'secours') b.glisser(pris.famille);
+        b.jouer(pris.cle);
+      }
+      return ph;
+    }, i);
+    if (ph === 'choix' || ph === 'action') tours++;
+    if (ph === 'fin' || ph === 'planche' || ph === 'parti') break;
+    await p.waitForTimeout(ph === 'scene' ? 350 : 60);
+  }
+  await p.waitForFunction(() => ['fin', 'planche'].includes(window.__bd?.()?.phase()), null, { timeout: 15000 }).catch(() => note('BD : le combat ne se termine pas'));
+  await pause(300); await cliche('bd-5-hologramme-fin');
+  await p.waitForFunction(() => window.__bd?.()?.phase() === 'planche', null, { timeout: 10000 }).catch(() => note('BD : la planche du combat ne s\'affiche pas'));
+  await pause(300); await cliche('bd-6-planche');
+  verifier(await p.$$eval('.bd-planche .bd-mini', (b) => b.length) === tours, `BD : la planche n'a pas une case par tour joué (${tours})`);
+  await p.tap('[data-continuer]');
+  await p.waitForFunction(() => !document.querySelector('main.combat-bd'), null, { timeout: 20000 }).catch(() => note('BD : l\'écran de fin ne remplace pas le combat BD'));
+  let fin = null;
+  for (let i = 0; i < 40; i++) {
+    const texte = await p.evaluate(() => {
+      const t = document.querySelector('#app')?.textContent ?? '';
+      if (/Victoire contre Malik|Malik a gagné cette fois/.test(t)) return t.includes('Victoire contre Malik') ? 'gagne' : 'perdu';
+      const b = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null && !x.disabled).find((x) => /continuer|suite|passer|ok|fermer/i.test(x.textContent));
+      if (b) b.click();
+      return null;
+    });
+    if (texte) { fin = texte; break; }
+    await pause(400);
+  }
+  await pause(800); await cliche('bd-7-fin');
+  console.log('BD, fin du combat :', fin, tours, 'tours');
+  verifier(fin === 'gagne' || fin === 'perdu', 'BD : l\'écran de fin de Malik (victoire ou défaite) ne s\'affiche pas');
   await bilan();
 }
 // TAPIS=1 : le combat au chrono contre Malik, sur le tapis 3D (Corentin, 11/12/2026). L'écran s'ouvre, les deux modèles
