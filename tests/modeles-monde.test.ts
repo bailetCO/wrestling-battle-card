@@ -20,11 +20,11 @@ function lire(nom: string) {
 test('Modèles 3D : chaque créateur branché a son modèle, là où il apparaît', () => {
   const attendus: Record<string, string> = {
     'vestiaire-gardien': 'eric', 'forge-forgeron': 'tony', facteur: 'resul', 'ecole-david': 'coachdavilutte', 'boutique-objets': 'jo',
-    quentin: 'quentin', 'club-malik': 'mannequin-rouge', 'sable-christophe': 'christophe', 'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
+    quentin: 'quentin', 'club-malik': 'malik', 'rival-montagne': 'rival', 'rival-evenement': 'rival', 'sable-christophe': 'christophe', 'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
     'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
   };
   for (const [id, nom] of Object.entries(attendus)) assert.equal(modeleDe(id, FICHIERS), nom, id);
-  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'cocoach-equilibre', 'provisoire : le joueur porte le Cocoach à squelette');
+  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'cocoach-equilibre', 'le joueur porte le Cocoach à squelette');
 });
 
 test('Modèles 3D : les professeurs incognito et Jo au Marché de Noël portent leur modèle habituel en attendant leur tenue', () => {
@@ -35,7 +35,7 @@ test('Modèles 3D : les professeurs incognito et Jo au Marché de Noël portent 
 });
 
 test('Modèles 3D : un personnage sans modèle garde sa silhouette', () => {
-  for (const id of ['club-darius', 'jarvis', 'maman-coco', 'rival-montagne', 'inconnu']) {
+  for (const id of ['club-darius', 'jarvis', 'maman-coco', 'inconnu']) {
     assert.equal(modelePrevu(id), null, id);
     assert.equal(modeleDe(id, FICHIERS), null, id);
   }
@@ -96,8 +96,8 @@ test('Modèles 3D : un personnage a ses six pièces, chacune attachée à son ar
 });
 
 test('Modèles 3D : le mannequin provisoire a les 15 pièces du gabarit, chacune portée par la bonne et sur son articulation', () => {
-  assert.equal(M.personnages['club-malik'], 'mannequin-rouge');
-  assert.ok(M.enReserve.includes('malik'), 'le modèle de Malik reste rangé pour son retour');
+  assert.equal(M.personnages['club-malik'], 'malik');
+  assert.ok(M.enReserve.includes('mannequin-rouge') && M.enReserve.includes('mannequin-bleu'), 'les mannequins restent rangés pour les essais');
   for (const nom of ['mannequin-bleu', 'mannequin-rouge']) {
     const { j } = lire(nom), noeud = (n: string) => j.nodes.find((x) => x.name === n);
     assert.equal(Object.keys(PIECES_ARTICULEES).length, 15);
@@ -124,7 +124,7 @@ function limiteDe(nom: string): number {
 test('Modèles 3D : un modèle à squelette a les 15 os du gabarit, sans rotation au repos, et reste sous la limite de son rôle', () => {
   assert.equal(M.joueur, 'cocoach-equilibre');
   const squelettes = FICHIERS.filter((nom) => (lire(nom).j as { skins?: unknown[] }).skins?.length);
-  assert.ok(squelettes.includes(M.joueur) && squelettes.includes('eric'), `modèles à squelette : ${squelettes.join(', ')}`);
+  assert.ok(['eric', 'malik', 'rival', M.joueur].every((n) => squelettes.includes(n)), `modèles à squelette : ${squelettes.join(', ')}`);
   for (const nom of M.detailles) assert.ok(squelettes.includes(nom), `${nom} est dit « détaillé » sans être un modèle à squelette`);
   assert.ok(M.poidsMax < M.poidsMaxSquelette && M.poidsMaxSquelette < M.poidsMaxDetaille);
   for (const nom of squelettes) {
@@ -173,9 +173,9 @@ test('Modèles 3D : un lieu ne charge que les modèles de ses personnages', () =
   const de = (lieu: string) => modelesDuLieu(LIEUX[lieu].objets.map((o) => o.id), FICHIERS);
   assert.deepEqual(de('vestiaire'), ['eric']);
   assert.deepEqual(de('forge'), ['tony']);
-  assert.deepEqual(de('club'), ['mannequin-rouge']);
+  assert.deepEqual(de('club'), ['malik']);
   assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric', 'resul', 'tony']);
-  assert.deepEqual(de('ile'), ['casier-13', 'quentin', 'resul']);
+  assert.deepEqual(de('ile'), ['casier-13', 'quentin', 'resul', 'rival']);
   assert.deepEqual(modelesDuLieu(['club-darius', 'jarvis'], FICHIERS), []);
   assert.deepEqual(modelesDuLieu(['facteur', 'ecole-resul'], FICHIERS), ['resul'], 'pas de doublon');
 });

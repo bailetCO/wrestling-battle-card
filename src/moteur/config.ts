@@ -1933,9 +1933,9 @@ export const REGLES = {
     // seulement (`ecussonsPartenaires` ; un test refuse tout autre modèle absent de `personnages`).
     // `sansModele` : modèles livrés mais non rangés dans le jeu : Micka n'a pas encore de personnage dans le monde.
     modeles: {
-      // Provisoire (Corentin, 11/12/2026) : le joueur porte le Cocoach « équilibré » à squelette (version provisoire de la
-      // discussion locale, à remplacer par sa version corrigée : même nom de fichier) ; Malik porte le mannequin neutre à
-      // 15 pièces (outils/mannequin-15/) en attendant son modèle. Retour de Malik : 'club-malik' 'malik', le retirer de `enReserve`.
+      // Personnages 3D Meshy à squelette (Corentin, 11/12/2026), passés par outils/squelette-meshy/ : le joueur porte le
+      // Cocoach corrigé (fichier « cocoach-equilibre », qui sert aussi de référence au traducteur), Malik et le Rival ont
+      // leur modèle. Le mannequin neutre à 15 pièces (outils/mannequin-15/) reste rangé pour les essais.
       joueur: 'cocoach-equilibre',
       personnages: {
         'vestiaire-gardien': 'eric', 'ecole-eric': 'eric',
@@ -1943,7 +1943,8 @@ export const REGLES = {
         facteur: 'resul', 'ecole-resul': 'resul',
         'ecole-david': 'coachdavilutte',
         'boutique-objets': 'jo', 'evenement-jo': 'jo',
-        quentin: 'quentin', 'club-malik': 'mannequin-rouge', 'sable-christophe': 'christophe',
+        quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
+        'rival-montagne': 'rival', 'rival-competition': 'rival', 'rival-sociale': 'rival', 'rival-sable': 'rival', 'rival-evenement': 'rival',
         'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
         'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
         // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
@@ -1959,10 +1960,10 @@ export const REGLES = {
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['eric'] as string[],
+      detailles: ['eric', 'cocoach-equilibre', 'malik', 'rival'] as string[], // le joueur, les coachs, Malik et les rivaux
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
       sansModele: ['micka'],
-      enReserve: ['malik', 'mannequin-bleu'], // fichiers gardés dans le jeu sans personnage du monde (skin de Malik et retour de son modèle ; mannequin d'essai)
+      enReserve: ['mannequin-bleu', 'mannequin-rouge'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai)
     },
     // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).
     // Près d'un personnage qui a un modèle 3D, un bouton lance l'action du joueur (aujourd'hui une seule : la double
