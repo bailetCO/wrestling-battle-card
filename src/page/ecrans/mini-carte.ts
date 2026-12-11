@@ -24,7 +24,7 @@ export function dessinerMiniCarte(toile: HTMLCanvasElement, lieu: Lieu, joueur: 
       tracer(); g.fill();
       const rect = (r: { x1: number; x2: number; z1: number; z2: number }, c: string) => { g.fillStyle = c; g.fillRect(centre.x + r.x1 * k, centre.y + r.z1 * k, (r.x2 - r.x1) * k, (r.z2 - r.z1) * k); };
       const R = M.rayon + 20;
-      for (const p of v.pates) if (p.x2 > joueur.x - R && p.x1 < joueur.x + R && p.z2 > joueur.z - R && p.z1 < joueur.z + R) rect(p, p.square ? (nuit ? '#2f5a3c' : '#5f9a63') : nuit ? '#6f6a60' : '#cfc4b0');
+      for (const p of v.pates) if (p.x2 > joueur.x - R && p.x1 < joueur.x + R && p.z2 > joueur.z - R && p.z1 < joueur.z + R) rect(p, p.arene ? (nuit ? '#a8842a' : '#e0b23a') : p.square ? (nuit ? '#2f5a3c' : '#5f9a63') : nuit ? '#6f6a60' : '#cfc4b0');
       rect(v.parc, nuit ? '#27543a' : '#4f8a5b');
       g.fillStyle = nuit ? '#0b2a52' : '#1f7fa6';
       for (const l of v.lacs) { g.beginPath(); g.arc(centre.x + l.x * k, centre.y + l.z * k, l.r * k, 0, Math.PI * 2); g.fill(); }

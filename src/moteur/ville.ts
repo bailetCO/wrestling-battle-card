@@ -12,9 +12,10 @@ import { distanceSegment, type Batiment, type Decor, type Position } from './mon
 
 export interface Rect { x1: number; x2: number; z1: number; z2: number }
 /** Un pâté de maisons, trottoirs compris. `square` : le nom du petit parc qu'il porte (alors sans immeuble). */
-export interface Pate extends Rect { square?: string }
+export interface Pate extends Rect { square?: string; arene?: string }
 /** Un immeuble : son centre, sa largeur (x), sa profondeur (z), sa hauteur. `teinte` : le rang de sa couleur. */
-export interface Immeuble { x: number; z: number; l: number; p: number; h: number; teinte: number; nom?: string; fleche?: number }
+/** `quartier` : le rang de son quartier (ses couleurs). `arene` : c'est l'arène de lutte du quartier (son identifiant). */
+export interface Immeuble { x: number; z: number; l: number; p: number; h: number; teinte: number; quartier: number; nom?: string; fleche?: number; arene?: string }
 export interface Lac { nom: string; x: number; z: number; r: number }
 /** Un pont (côté est) ou un tunnel (côté ouest) barré : là où il quitte la rive, et de quel côté il part (1 : est). */
 export interface Sortie { nom: string; x: number; z: number; cote: 1 | -1 }
@@ -107,13 +108,21 @@ export function construireVille(V: Reglages = REGLES.monde.newYork): Ville {
       const pate: Pate = { x1, x2, z1, z2 };
       const square = V.squares.find((s) => dans(pate, s.x, s.z));
       if (square) { pates.push({ ...pate, square: square.nom }); return; }
+      const rang = V.quartiers.findIndex((k) => (z1 + z2) / 2 < k.jusqua), quartier = rang < 0 ? V.quartiers.length - 1 : rang;
+      // L'arène du quartier : seule au milieu de son pâté de maisons.
+      const arene = V.quartiers.map((k) => k.arene).find((a) => dans(pate, a.x, a.z));
+      if (arene) {
+        pates.push({ ...pate, arene: arene.id });
+        immeubles.push({ x: (x1 + x2) / 2, z: (z1 + z2) / 2, l: Math.min(V.arene.l, x2 - x1 - 2 * V.trottoir), p: Math.min(V.arene.p, z2 - z1 - 2 * V.trottoir), h: V.arene.h, teinte: 0, quartier, nom: arene.nom, arene: arene.id });
+        return;
+      }
       pates.push(pate);
       // Un gratte-ciel célèbre : seul sur son pâté (son parvis), à sa place, derrière le trottoir.
       const celebre = V.gratteCiels.find((g) => dans(pate, g.x, g.z));
       if (celebre) {
         const c = (celebre as { cote?: number }).cote ?? V.parvis, m = V.trottoir + c / 2;
         const borne = (v: number, a: number, b: number) => (b - a < 2 * m ? (a + b) / 2 : Math.min(b - m, Math.max(a + m, v)));
-        immeubles.push({ x: borne(celebre.x, x1, x2), z: borne(celebre.z, z1, z2), l: c, p: c, h: celebre.h, teinte: 0, nom: celebre.nom, fleche: celebre.fleche });
+        immeubles.push({ x: borne(celebre.x, x1, x2), z: borne(celebre.z, z1, z2), l: c, p: c, h: celebre.h, teinte: 0, quartier, nom: celebre.nom, fleche: celebre.fleche });
         return;
       }
       // Ses immeubles, côte à côte, derrière le trottoir.
@@ -127,7 +136,7 @@ export function construireVille(V: Reglages = REGLES.monde.newYork): Ville {
         // La ligne d'horizon : haut au milieu de l'île et face au parc, bas vers les quais.
         const H = V.horizon, facePark = z > P.z1 && z < P.z2 && Math.abs(x - (P.x1 + P.x2) / 2) < H.pres ? H.parc : 0;
         const t = Math.max(0, Math.min(1, 1 - Math.min(1, Math.abs(x - H.milieu) / H.demi) * H.bord + facePark)) * (1 - H.hasard) + varie(i, j, k) * H.hasard;
-        immeubles.push({ x, z, l: l / n, p, h: Math.round((q.min + (q.max - q.min) * t) * 2) / 2, teinte: Math.floor(varie(j, i, k + 7) * 6) });
+        immeubles.push({ x, z, l: l / n, p, h: Math.round((q.min + (q.max - q.min) * t) * 2) / 2, teinte: Math.floor(varie(j, i, k + 7) * 6), quartier });
       }
     });
   });

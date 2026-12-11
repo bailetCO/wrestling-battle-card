@@ -2058,13 +2058,22 @@ export const REGLES = {
         { nom: 'Square du West Side', x: -52, z: -117 }, { nom: 'Square de Chelsea', x: -52, z: 27 }, { nom: 'Square de Midtown Est', x: 73, z: 27 },
         { nom: 'Square du Village', x: 31, z: 153 }, { nom: 'Square du Lower East Side', x: 73, z: 117 },
       ],
+      // Plan « C » (Corentin, 11/12/2026) : cinq quartiers, chacun ses couleurs (`facades`, `toit`) et son arène de lutte
+      // (`arene` : seule sur son pâté de maisons). Les combats des arènes : étape suivante.
       quartiers: [
-        { nom: 'Harlem', jusqua: -180, min: 5, max: 9 },
-        { nom: 'Upper West Side et Upper East Side', jusqua: -36, min: 8, max: 15 },
-        { nom: 'Midtown', jusqua: 54, min: 13, max: 26 },
-        { nom: 'Chelsea, Greenwich Village et Lower East Side', jusqua: 180, min: 5, max: 10 },
-        { nom: 'Financial District', jusqua: 999, min: 12, max: 24 },
+        { nom: 'Harlem', jusqua: -180, min: 5, max: 9, facades: [0xb5654a, 0xa45a44, 0xc47a5a], toit: 0x8a4a38,
+          arene: { id: 'arene-harlem', nom: 'Arène de Harlem', x: 10.5, z: -225 } },
+        { nom: 'Upper West Side et Upper East Side', jusqua: -36, min: 8, max: 15, facades: [0xd0b070, 0xc9a24a, 0xdcc79a], toit: 0xa9863a,
+          arene: { id: 'arene-upper', nom: 'Arène de l’Upper East Side', x: 31.5, z: -99 } },
+        { nom: 'Midtown', jusqua: 54, min: 13, max: 26, facades: [0x6f8fa8, 0x5b7fa8, 0x8fa6c2], toit: 0x3f6694,
+          arene: { id: 'arene-midtown', nom: 'Arène de Midtown', x: 31.5, z: 45 } },
+        { nom: 'Chelsea, Greenwich Village et Lower East Side', jusqua: 180, min: 5, max: 10, facades: [0x8a9a62, 0x7a9a52, 0xa3ad7c], toit: 0x5e7a3e,
+          arene: { id: 'arene-village', nom: 'Arène du Village', x: 31.5, z: 135 } },
+        { nom: 'Financial District', jusqua: 999, min: 12, max: 24, facades: [0x8a7aa8, 0x9a86b5, 0x7a6a98], toit: 0x66508a,
+          arene: { id: 'arene-wall-street', nom: 'Arène de Wall Street', x: 10.5, z: 207 } },
       ],
+      // Une arène : sa largeur, sa profondeur, sa hauteur (un bâtiment bas, reconnaissable, au milieu de son pâté).
+      arene: { l: 9, p: 6.5, h: 5 },
       gratteCiels: [
         { nom: 'Empire State Building', x: 13.5, z: 27, h: 44, fleche: 9, cote: 4.5 },
         { nom: 'Chrysler Building', x: 31, z: 9, h: 36, fleche: 8 },

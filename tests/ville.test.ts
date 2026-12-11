@@ -263,3 +263,21 @@ test('New York : un panneau « route barrée » devant chaque pont, chaque tunne
   for (const q of [...V.ponts, ...V.tunnels]) assert.ok(P.some((p) => p.nom.includes(q.nom) && Math.abs(p.z - q.z) < 4), q.nom);
   for (const p of P.filter((x) => x.id.includes('nord'))) assert.ok(p.z > V.barriere.z + 5 && p.z < V.barriere.z + 9, p.id);
 });
+
+test('plan C : chaque quartier a ses couleurs et son arène, seule sur son pâté de maisons, dans son quartier', () => {
+  const arenes = NY.immeubles.filter((b) => b.arene);
+  assert.equal(arenes.length, V.quartiers.length, 'une arène par quartier');
+  V.quartiers.forEach((q, i) => {
+    assert.ok(q.facades.length >= 2 && q.toit > 0, `${q.nom} : ses couleurs`);
+    const a = arenes.find((b) => b.arene === q.arene.id);
+    assert.ok(a, `${q.nom} : son arène est posée`);
+    assert.equal(a!.quartier, i, `${q.arene.nom} est dans son quartier`);
+    assert.equal(a!.nom, q.arene.nom);
+    const pate = NY.pates.find((p) => p.arene === q.arene.id)!;
+    assert.ok(pate && !pate.square, `${q.arene.nom} : son pâté`);
+    assert.equal(NY.immeubles.filter((b) => b.x > pate.x1 && b.x < pate.x2 && b.z > pate.z1 && b.z < pate.z2).length, 1, `${q.arene.nom} est seule sur son pâté`);
+    assert.ok(a!.x - a!.l / 2 >= pate.x1 + V.trottoir - 0.01 && a!.z + a!.p / 2 <= pate.z2 - V.trottoir + 0.01, `${q.arene.nom} laisse le trottoir libre`);
+  });
+  for (const b of NY.immeubles) assert.ok(b.quartier >= 0 && b.quartier < V.quartiers.length, 'chaque immeuble a son quartier');
+  assert.equal(new Set(V.quartiers.map((q) => q.arene.id)).size, V.quartiers.length, 'des identifiants différents');
+});

@@ -20,8 +20,6 @@ export interface OutilsVille {
 const COUL = {
   chaussee: 0x4d525a, trottoir: 0xb8b2a6, parc: 0x5f9e57, butte: 0x86c56a, quai: 0x8d8a84, mur: 0x6f7279, lac: 0x3f8fc4, rive: 0xd9cfa8,
   marque: 0xf2c94c, zebra: 0xe9edf2, orange: 0xf2812e, blanc: 0xf4f6fb, acier: 0x55606e, pierre: 0x9b8f7f, tronc: 0x6b4a2e, toit: 0x3d424b,
-  // Les façades : brique, grès, béton, verre (les couleurs des rues de Manhattan).
-  facades: [0xb5654a, 0x9a6b52, 0xc9b89c, 0x8f979f, 0x6f8fa8, 0xa89a8c],
   feuilles: [0x3d7f45, 0x4c9550, 0x5aa457],
 };
 
@@ -107,10 +105,18 @@ export function dessinerVille(v: Ville, o: OutilsVille) {
     boite(x, y, z, l, h, p, c, rangees[rang]);
   };
   for (const b of v.immeubles) {
-    const c = COUL.facades[b.teinte % COUL.facades.length];
+    const Q = V.quartiers[b.quartier], c = Q.facades[b.teinte % Q.facades.length];
+    if (b.arene) { // l'arène du quartier : un socle de pierre, un bandeau et un toit aux couleurs du quartier, une coupole dorée
+      boite(b.x, 0, b.z, b.l, b.h * 0.7, b.p, 0xe6dcc4);
+      boite(b.x, b.h * 0.7, b.z, b.l + 0.5, b.h * 0.18, b.p + 0.5, Q.toit);
+      boite(b.x, b.h * 0.88, b.z, b.l * 0.72, b.h * 0.3, b.p * 0.72, 0xe6dcc4);
+      boite(b.x, b.h * 1.18, b.z, b.l * 0.5, b.h * 0.16, b.p * 0.5, 0xe0b23a);
+      for (const sx of [-1, 1]) boite(b.x + sx * (b.l / 2 - 0.5), 0, b.z + b.p / 2 + 0.25, 0.6, b.h * 0.7, 0.5, Q.toit); // les deux piliers de l'entrée
+      continue;
+    }
     facade(b.x, 0, b.z, b.l, b.h, b.p, b.nom ? 0xd8d2c4 : c);
-    boite(b.x, b.h, b.z, b.l + 0.3, 0.35, b.p + 0.3, COUL.toit); // la corniche
-    if (b.h >= 16 || b.nom) { facade(b.x, b.h + 0.35, b.z, b.l * 0.62, b.h * 0.22, b.p * 0.62, b.nom ? 0xc9c2b2 : c); boite(b.x, b.h * 1.22 + 0.35, b.z, b.l * 0.62 + 0.2, 0.25, b.p * 0.62 + 0.2, COUL.toit); }
+    boite(b.x, b.h, b.z, b.l + 0.3, 0.35, b.p + 0.3, b.nom ? COUL.toit : Q.toit); // la corniche, aux couleurs du quartier
+    if (b.h >= 16 || b.nom) { facade(b.x, b.h + 0.35, b.z, b.l * 0.62, b.h * 0.22, b.p * 0.62, b.nom ? 0xc9c2b2 : c); boite(b.x, b.h * 1.22 + 0.35, b.z, b.l * 0.62 + 0.2, 0.25, b.p * 0.62 + 0.2, b.nom ? COUL.toit : Q.toit); }
     if (b.fleche) {
       boite(b.x, b.h * 1.22 + 0.35, b.z, b.l * 0.3, b.fleche * 0.45, b.l * 0.3, 0xc9c2b2);
       boite(b.x, b.h * 1.22 + 0.35 + b.fleche * 0.45, b.z, 0.35, b.fleche * 0.55, 0.35, COUL.acier);

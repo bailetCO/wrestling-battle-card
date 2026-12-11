@@ -418,3 +418,13 @@ un joueur déjà engagé dans la grande montée, l'emplacement exact des arènes
   de Harlem Est est descendu d'une rangée (on n'y entrait pas tout au nord).
 - Vérifié : `tests/ville.test.ts` 18/18, hall / position / trottinette 43/43, robot `LIEU=newyork` sans défaut, sans
   sortie, sans erreur ; photo `photos/new-york-maquettes/plan-b-dans-le-jeu.jpg`. Suite complète : en fin de lot.
+
+### Étape 2, décor : quartiers colorés et cinq arènes (11/12/2026)
+
+- `REGLES.monde.newYork.quartiers` : chaque quartier a ses `facades`, son `toit` et son `arene` (id, nom, place) ;
+  `REGLES.monde.newYork.arene` : la taille du bâtiment. Chaque immeuble connaît son `quartier` (`src/moteur/ville.ts`).
+- Les arènes : Harlem (10,5 ; −225), Upper East Side (31,5 ; −99, face au parc), Midtown (31,5 ; 45), Village
+  (31,5 ; 135 — le pâté de la maquette était pris par le café du Village), Wall Street (10,5 ; 207). Bâtiment bas en
+  pierre, bandeau aux couleurs du quartier, toit doré ; en or sur la carte et la mini-carte. Pour l'instant un décor :
+  ni porte ni combat (étape 3).
+- Vérifié : ville / hall / position / trottinette 62/62 ; photo `photos/new-york-maquettes/plan-c-quartiers-arenes.jpg`.

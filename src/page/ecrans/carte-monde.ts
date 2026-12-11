@@ -63,7 +63,7 @@ function vueIle(o: CarteGrande, fermer: () => void): HTMLElement {
   if (lieu?.ville) { // une ville (New York) : les pâtés de maisons sur l'asphalte, le grand parc, ses lacs, la diagonale
     const v = lieu.ville, rect = (r: { x1: number; x2: number; z1: number; z2: number }, fill: string) => el('rect', { x: r.x1, y: r.z1, width: r.x2 - r.x1, height: r.z2 - r.z1, fill, rx: 0.8 }, s);
     el('polygon', { points: points(cote), fill: '#59606d' }, s);
-    for (const p of v.pates) rect(p, p.square ? '#5f9a63' : '#cfc4b0');
+    for (const p of v.pates) rect(p, p.arene ? '#e0b23a' : p.square ? '#5f9a63' : '#cfc4b0');
     rect(v.parc, '#4f8a5b');
     for (const l of v.lacs) el('circle', { cx: l.x, cy: l.z, r: l.r, fill: '#3d8fb8' }, s);
     el('polyline', { points: points(v.diagonale as Pts), fill: 'none', stroke: '#e9dfc8', 'stroke-width': 3, 'stroke-linecap': 'round' }, s);

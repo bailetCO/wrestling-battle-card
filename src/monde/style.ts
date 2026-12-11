@@ -95,7 +95,7 @@ function immeuble(L: Lot, l: number, h: number, p: number, couleur: number, auSo
   }
   if (auSol) L.mettre(boite(l + 0.16, 3.4, p + 0.16, 0.08), 0, 1.7, 0, nuance(couleur, 0.5, 0.02));
   L.mettre(boite(l + 0.55, 0.55, p + 0.55, 0.12), 0, h - 0.15, 0, nuance(couleur, 0.95, 0.42)); // la corniche
-  L.mettre(boite(l - 0.5, 0.5, p - 0.5, 0.05), 0, h + 0.2, 0, [0x6c665c, 0x9a9386]);
+  L.mettre(boite(l - 0.5, 0.5, p - 0.5, 0.05), 0, h + 0.2, 0, nuance(couleur, 0.62, 0.12)); // le toit, aux couleurs du quartier
   if (l > 6 && p > 6 && hasard(g + 5) > 0.35) { // le réservoir d'eau en bois, sur ses pieds
     const x = l * 0.27 * (hasard(g + 6) > 0.5 ? 1 : -1), z = -p * 0.27;
     for (const [dx, dz] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) L.mettre(dur(0.1, 1.3, 0.1), x + dx, h + 1, z + dz, 0x3c3a38);

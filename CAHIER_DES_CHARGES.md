@@ -2608,8 +2608,11 @@ Règles : `src/moteur/ville.ts` ; chiffres : `REGLES.monde.newYork` ; tests : `t
 - **Treize petits parcs** (`squares`) : les cinq d'origine et huit parcs de quartier, du nord au sud. On entre dans chacun.
 - **Un parvis par gratte-ciel célèbre** : chacun des cinq est seul sur son pâté (`parvis`, ou son `cote`).
 - **La ligne d'horizon** (`horizon`) : les immeubles sont hauts au milieu de l'île et face à Central Park, bas vers les quais.
-- Suite prévue (« plan C », pas encore dans le jeu) : cinq arènes de quartier et un métro, voir
-  `docs/monde-ouvert/decisions-suite.md`.
+- **Cinq quartiers, cinq couleurs** (« plan C ») : Harlem (brique), Upper West et East Side (ocre), Midtown (bleu),
+  Chelsea / Village / Lower East Side (vert), Financial District (mauve) — façades et toits (`quartiers`).
+- **Une arène de lutte par quartier** (`quartiers[].arene`, `arene`) : seule sur son pâté de maisons, en or sur la carte.
+  Pour l'instant un décor ; les combats des champions, l'ouverture de la grande montée et le métro sont à venir
+  (décisions : `docs/monde-ouvert/decisions-suite.md`).
 
 ### Les habitants et les panneaux de New York (Corentin, 10/12/2026)
 
