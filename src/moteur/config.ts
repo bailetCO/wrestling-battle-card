@@ -2564,7 +2564,7 @@ export const REGLES = {
     // Les familles qu'on peut LANCER : toutes (Corentin, 11/12/2026). L'autre répond avec ce qu'il veut.
     lanceurs: ['attaque', 'defense', 'contre', 'feinte'] as readonly string[],
     tapis: { rayon: 4.5, ecartDepart: 2 }, // cercle de 9 m ; les lutteurs repartent du centre, à 2 m l'un de l'autre
-    vitesse: 2.5, // mètres par seconde, au plus
+    vitesse: 2, // mètres par seconde, au plus
     reculParPoint: 0.4, // (0,25 → 0,4 : Corentin, 11/12/2026) mètres par point marqué : celui qui encaisse recule d'autant (il peut sortir du cercle)
     // Passivité au temps (en plus de celle des cartes, 3 échanges sans attaquer) : tant de secondes sans jouer
     // d'attaque donnent des points à l'autre.

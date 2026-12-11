@@ -51,15 +51,15 @@ describe('Ordinateur sur le tapis : se déplacer', () => {
   it('selon son style : l\'attaquant vient plus près que l\'équilibré', () => {
     const fin = (style: StyleLutte): number => {
       let e = en(P(-1), P(2.5)), m = memoireTapis();
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 80; i++) {
         const d = deciderTapis(e, 1, 'normal', style, m, DT, creerHasard(3));
         m = d.memoire;
         e = { ...e, pos: [e.pos[0], P(e.pos[1].x + d.vitesse.x * DT, e.pos[1].z + d.vitesse.z * DT)] };
       }
       return distanceLutteurs(e);
     };
-    assert.ok(Math.abs(fin('attaquant') - O.distance.presse) < 0.1);
-    assert.ok(Math.abs(fin('equilibre') - O.distance.approche) < 0.1);
+    assert.ok(Math.abs(fin('attaquant') - O.distance.presse) <= O.tolerance + 1e-9); // il s'arrête dès qu'il est à peu près en place
+    assert.ok(Math.abs(fin('equilibre') - O.distance.approche) <= O.tolerance + 1e-9);
   });
 
   it('le contreur tient le centre et laisse venir… puis finit par y aller', () => {
@@ -294,6 +294,8 @@ describe('Ordinateur sur le tapis : un combat entier', () => {
     }
     return { etat, t, echanges };
   };
+  // Pas de blocage : au moins un échange toutes les 10 s, et 4 dès que le combat dure (un tombé peut le finir en 2 échanges).
+  const rythme = (t: number): number => Math.min(4, Math.floor(t / 10));
   const COTES: [CoteTapis, CoteTapis] = [{ niveau: 'normal', style: 'attaquant' }, { niveau: 'fort', style: 'contreur' }];
 
   it('deux ordinateurs vont au bout : un vainqueur, en 3 périodes au plus (135 s)', () => {
@@ -302,16 +304,16 @@ describe('Ordinateur sur le tapis : un combat entier', () => {
       assert.equal(etat.combat.termine, true, `graine ${g}`);
       assert.ok(etat.combat.vainqueur !== null);
       assert.ok(t <= 3 * C.periodeS + 1, `durée ${t.toFixed(0)} s`);
-      assert.ok(echanges >= 4, `${echanges} échanges`);
+      assert.ok(echanges >= rythme(t), `${echanges} échanges en ${t.toFixed(0)} s`);
     }
   });
 
-  it('aucune affiche ne se bloque : tous les styles, deux à deux, échangent au moins 4 fois (défaut vu le 11/12 : deux lutteurs qui se cherchent sans fin)', () => {
+  it('aucune affiche ne se bloque : tous les styles, deux à deux, échangent sans arrêt (défaut vu le 11/12 : deux lutteurs qui se cherchent sans fin)', () => {
     const styles = Object.keys(O.styles) as StyleLutte[];
     for (const a of styles) for (const b of styles) {
-      const { etat, echanges } = jouer(11, [{ niveau: 'facile', style: a }, { niveau: 'fort', style: b }]);
+      const { etat, t, echanges } = jouer(11, [{ niveau: 'facile', style: a }, { niveau: 'fort', style: b }]);
       assert.equal(etat.combat.termine, true, `${a} / ${b}`);
-      assert.ok(echanges >= 4, `${a} / ${b} : ${echanges} échanges`);
+      assert.ok(echanges >= rythme(t), `${a} / ${b} : ${echanges} échanges en ${t.toFixed(0)} s`);
     }
   });
 
