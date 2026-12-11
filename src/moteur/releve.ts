@@ -77,12 +77,19 @@ export const enchaineAuSol = (action: string): boolean => V.enchainements.includ
 
 /**
  * Le relevé des deux lutteurs. `positions` : celle de chacun à la fin de l'action ; `distances` : les mètres qui
- * séparent chacun de sa place une fois debout. L'attaquant se relève d'abord ; celui du dessous s'installe, attend
+ * séparent chacun de sa place une fois debout. En général l'attaquant se relève d'abord ; celui du dessous s'installe, attend
  * que l'autre ne pèse plus sur lui, puis se relève à son tour. `enchaine` : l'attaquant enchaîne au sol : il ne se
  * relève pas ici (ses temps sont vides), et celui du dessous non plus : l'action suivante prend la suite.
  */
 export function planReleve(positions: { attaquant: string; defenseur: string }, distances: { attaquant: number; defenseur: number } = { attaquant: 0, defenseur: 0 }, enchaine = false): PlanReleve {
   if (enchaine) return { attaquant: [], defenseur: [], main: 0, fin: 0 };
+  // Celui du dessous d'abord (fin de la double jambe) : il s'appuie sur l'attaquant pour s'asseoir ; l'attaquant roule
+  // sur le ventre dès que l'autre commence, puis repasse à quatre pattes.
+  if (V.dessousDabord.includes(positions.defenseur)) {
+    const dessous = etapesReleve(positions.defenseur, { distance: distances.defenseur });
+    const dessus = etapesReleve(positions.attaquant, { distance: distances.attaquant, attente: dessous[1]?.debut ?? 0 });
+    return { attaquant: dessus, defenseur: dessous, main: finReleve(dessus), fin: Math.max(finReleve(dessus), finReleve(dessous)) };
+  }
   const attaquant = etapesReleve(positions.attaquant, { distance: distances.attaquant });
   const defenseur = etapesReleve(positions.defenseur, { distance: distances.defenseur, attente: finAppui(attaquant) });
   return { attaquant, defenseur, main: finReleve(attaquant), fin: Math.max(finReleve(attaquant), finReleve(defenseur)) };

@@ -361,3 +361,15 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - Corrigé au passage : la règle des corps solides lisait mal la jambe droite (faute dans le nom de la pièce) ; un test le garde.
 - Le relevé compte maintenant les genoux et les coudes pliés pour poser le corps au sol (`plusBas`, src/moteur/releve.ts).
 - Reste à faire : mains du plan 4 vraiment derrière les genoux, mains du plan 6 sur les hanches, chute du défenseur (bascule).
+
+## Double jambe : corrections de Corentin sur la planche (11/12/2026)
+
+- Plans 2, 3 et 4 : une main sur chaque jambe par l'extérieur (nouveaux réglages `ecarteBras…` et `ecarteJambe…`, sur tous les modèles).
+- Plan 4 : la jambe avant continue de pousser et pose le genou (pied et genou au sol entre ses jambes) ; la jambe arrière vient en
+  appui sur le côté de l'adversaire, pied au sol, à peine fléchie.
+- Fin : le bleu se jette sur le rouge, poitrine contre poitrine, corps en croix ; le rouge le retient. Positions de fin
+  `en-travers` (attaquant) et `dessous` (défenseur). Relevé : celui du dessous d'abord (assis, un genou, debout) en s'appuyant sur
+  l'autre, qui roule sur le ventre, repasse à quatre pattes et se relève (`REGLES.monde.releve.dessousDabord`).
+- Conséquence : après une double jambe le joueur reprend la main environ 0,4 s plus tard qu'avant.
+- Limite connue : pendant la bascule un bras de l'attaquant s'enfonce encore dans l'autre (environ 9 % de la taille) ; au relevé
+  les corps ne sont pas solides (le rouge s'assoit à travers le bleu un court instant).

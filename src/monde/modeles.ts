@@ -84,29 +84,33 @@ export function grefferTete(corps: THREE.Object3D, donneur: THREE.Object3D): boo
 // Le gabarit à 15 pièces ajoute ses lignes : le buste (qui plie à la taille, seulement quand le modèle a un bassin
 // « Hips » : sur un modèle à six pièces, « Body » est le personnage entier), les avant-bras (positif : le coude plie,
 // la main monte vers l'avant), les tibias (positif : le genou plie, le pied part en arrière), les mains et les pieds.
-const PIECES: Record<string, { noeud: string; sens: number; avec?: string }> = {
+// `axe` 'z' : la pièce s'écarte sur le côté (positif : loin du corps) au lieu de partir vers l'avant ; le même bras a donc
+// deux réglages, `brasGauche` (vers l'avant) et `ecarteBrasGauche` (sur le côté), l'écart étant appliqué d'abord.
+const PIECES: Record<string, { noeud: string; sens: number; avec?: string; axe?: 'z' }> = {
   tete: { noeud: 'Head', sens: 1 },
   brasGauche: { noeud: 'LeftArm', sens: -1 }, brasDroit: { noeud: 'RightArm', sens: -1 },
   jambeGauche: { noeud: 'LeftLeg', sens: -1 }, jambeDroite: { noeud: 'RightLeg', sens: -1 },
+  ecarteBrasGauche: { noeud: 'LeftArm', sens: 1, axe: 'z' }, ecarteBrasDroit: { noeud: 'RightArm', sens: -1, axe: 'z' },
+  ecarteJambeGauche: { noeud: 'LeftLeg', sens: 1, axe: 'z' }, ecarteJambeDroite: { noeud: 'RightLeg', sens: -1, axe: 'z' },
   buste: { noeud: 'Body', sens: 1, avec: 'Hips' },
   avantBrasGauche: { noeud: 'LeftForeArm', sens: -1 }, avantBrasDroit: { noeud: 'RightForeArm', sens: -1 },
   tibiaGauche: { noeud: 'LeftShin', sens: 1 }, tibiaDroit: { noeud: 'RightShin', sens: 1 },
   mainGauche: { noeud: 'LeftHand', sens: -1 }, mainDroite: { noeud: 'RightHand', sens: -1 },
   piedGauche: { noeud: 'LeftFoot', sens: -1 }, piedDroit: { noeud: 'RightFoot', sens: -1 },
 };
-export interface Pantin { pieces: Record<string, { o: THREE.Object3D; repos: number; sens: number }> }
+export interface Pantin { pieces: Record<string, { o: THREE.Object3D; repos: number; sens: number; axe: 'x' | 'z' }> }
 
 /** Les pièces mobiles d'un modèle (celles qu'il a ; un modèle sans pièces nommées donne un pantin vide, qui bouge d'un bloc). */
 export function pantinDe(modele: THREE.Object3D): Pantin {
   const pieces: Pantin['pieces'] = {};
   for (const [nom, p] of Object.entries(PIECES)) {
-    const o = p.avec && !modele.getObjectByName(p.avec) ? undefined : modele.getObjectByName(p.noeud);
-    if (o) pieces[nom] = { o, repos: o.rotation.x, sens: p.sens };
+    const o = p.avec && !modele.getObjectByName(p.avec) ? undefined : modele.getObjectByName(p.noeud), axe = p.axe ?? 'x';
+    if (o) pieces[nom] = { o, repos: o.rotation[axe], sens: p.sens, axe };
   }
   return { pieces };
 }
 
 /** Met chaque pièce à son angle (radians, positif : vers l'avant) ; une pièce non citée revient au repos. */
 export function poserPantin(pantin: Pantin, angles: Record<string, number> = {}) {
-  for (const [nom, p] of Object.entries(pantin.pieces)) p.o.rotation.x = p.repos + p.sens * (angles[nom] ?? 0);
+  for (const [nom, p] of Object.entries(pantin.pieces)) p.o.rotation[p.axe] = p.repos + p.sens * (angles[nom] ?? 0);
 }

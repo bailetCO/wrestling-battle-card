@@ -847,7 +847,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (roule) o.quaternion.multiply(quart.setFromAxisAngle(AXE_Y, roule));
   };
   // Pour les essais : un corps est debout (droit, les pièces à peu près au repos).
-  const droit = (o: THREE.Object3D | undefined, pantin: Pantin | null | undefined) => !!o && quart.copy(o.quaternion) && AXE_Y.clone().applyQuaternion(quart).y > 0.995 && (!pantin || Object.values(pantin.pieces).every((p) => Math.abs(p.o.rotation.x - p.repos) < 0.6));
+  const droit = (o: THREE.Object3D | undefined, pantin: Pantin | null | undefined) => !!o && quart.copy(o.quaternion) && AXE_Y.clone().applyQuaternion(quart).y > 0.995 && (!pantin || Object.values(pantin.pieces).every((p) => Math.abs(p.o.rotation[p.axe] - p.repos) < 0.6));
   let dernierPnj: (typeof tetes)[number] | null = null;
   let viseeAction: string | null = null, actionsJouees = 0;
   const decalVue = { x: 0, z: 0 }; // pendant l'action, la vue glisse du joueur vers le personnage qui tombe

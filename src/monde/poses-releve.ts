@@ -33,8 +33,13 @@ export const POSES_RELEVE: Record<string, PoseReleve> = {
   debout: { haut: 0, penche: 0, roule: 0, avance: 0, pieces: {} },
   // Assis par terre, les jambes devant lui, les mains en appui derrière.
   assis: { haut: 0, penche: -0.2, roule: 0, avance: -0.3, pieces: { tete: 0.2, brasGauche: -0.45, brasDroit: -0.45, jambeGauche: 1.35, jambeDroite: 1.35 } },
-  // Allongé sur l'adversaire, les mains sur lui (la fin de la double jambe).
-  'sur-adversaire': { haut: 0, penche: 0.9, roule: 0, avance: -0.25, pieces: { tete: -0.6, buste: 0.4, jambeGauche: 1.5, tibiaGauche: 2.05, piedGauche: -1.2, jambeDroite: 1.5, tibiaDroit: 2.05, piedDroit: -1.2, brasGauche: 2.2, avantBrasGauche: 0.2, brasDroit: 2.2, avantBrasDroit: 0.2 } }, // la fin de la double jambe (REGLES.monde.action)
+  // La fin de la double jambe (REGLES.monde.action) : l'attaquant à plat ventre en travers de l'autre, poitrine contre
+  // poitrine ; il glisse en arrière en roulant sur le ventre (`avance` : il se relèvera près de ses pieds, à côté de l'autre).
+  'en-travers': { haut: 0, penche: 1.5, roule: 0, avance: -0.03, pieces: { tete: -0.3, brasGauche: 2.6, avantBrasGauche: 0.3, ecarteBrasGauche: 0.6, brasDroit: 2.6, avantBrasDroit: 0.3, ecarteBrasDroit: 0.6, jambeGauche: 0, tibiaGauche: 0, piedGauche: -1.2, jambeDroite: 0, tibiaDroit: 0, piedDroit: -1.2 } },
+  // Celui du dessous, sur le dos, qui le retient ; il s'assoit en s'appuyant sur lui.
+  dessous: { haut: 0, penche: -DEMI, roule: 0, avance: 0.2, pieces: { tete: 0.2, brasGauche: 1.5, brasDroit: 1.5, avantBrasGauche: 1.3, avantBrasDroit: 1.3, ecarteBrasGauche: 0.2, ecarteBrasDroit: 0.2, jambeGauche: 0.5, jambeDroite: 0.4, tibiaGauche: 0.8, tibiaDroit: 0.7 } },
+  // Allongé sur l'adversaire, les mains sur lui.
+  'sur-adversaire': { haut: 0, penche: 1.25, roule: 0, avance: -0.25, pieces: { tete: -0.6, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1 } },
   // Il pousse sur l'adversaire, les mains sur lui, et déplie ses jambes : les hanches montent, la tête reste en bas.
   appui: { haut: 0, penche: 2.2, roule: 0, avance: -0.28, pieces: { tete: -0.9, brasGauche: 3.1, brasDroit: 3.1, jambeGauche: 1.95, jambeDroite: 1.95 } },
   // Il redresse le haut du corps, les jambes déjà droites, les mains quittent l'adversaire.

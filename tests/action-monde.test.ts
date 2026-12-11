@@ -114,10 +114,15 @@ test('Double jambe : de la garde à l’impact, puis jambe avant à 90° et jamb
   for (const q of [garde, impact, p]) for (const qui of [q.attaquant, q.defenseur]) assert.ok(bas(qui, 'piedGauche') > -0.02 && bas(qui, 'piedDroit') > -0.02, 'aucun pied dans le sol');
 });
 
-test('Double jambe : la jambe arrière passe devant, l’autre genou au sol, puis le défenseur bascule en arrière (plan 4 de Corentin)', () => {
+test('Double jambe : le genou avant se pose, la jambe arrière vient en appui sur le côté, puis le défenseur bascule en arrière (plan 4 de Corentin)', () => {
   const pousse = poseAction(DJ, 1.0)!, bascule = poseAction(DJ, 1.21)!, sol = poseAction(DJ, 1.46)!;
-  assert.ok(pousse.attaquant.pieces.jambeDroite - pousse.attaquant.penche > 1 && Math.abs(genou(pousse.attaquant, 'Droit') - Math.PI / 2) < 0.25, 'la jambe arrière est passée devant, pliée à 90°');
-  assert.ok(bas(pousse.attaquant, 'tibiaGauche') < 0.05 && genou(pousse.attaquant, 'Gauche') > 1.3, 'l’autre genou est posé au sol');
+  // La jambe avant continue de pousser et pose le genou (pied et genou au sol, entre ses jambes) ; la jambe arrière vient
+  // se poser sur le côté de l'adversaire, en appui, à peine fléchie.
+  assert.ok(bas(pousse.attaquant, 'tibiaGauche') < 0.05 && genou(pousse.attaquant, 'Gauche') > 1.3, 'le genou avant est posé au sol');
+  assert.ok((pousse.attaquant.pieces.ecarteJambeDroite ?? 0) > 0.3 && pousse.attaquant.pieces.jambeDroite - pousse.attaquant.penche > 0.5, 'la jambe arrière est venue devant, sur le côté');
+  assert.ok(genou(pousse.attaquant, 'Droit') > 0.15 && genou(pousse.attaquant, 'Droit') < 0.8 && Math.abs(bas(pousse.attaquant, 'piedDroit')) < 0.03, 'en appui, pied au sol, à peine fléchie');
+  // Une main sur chaque jambe, par l'extérieur : le bras du côté de la tête reste près du corps, l'autre s'écarte pour faire le tour.
+  for (const t of [0.66, 0.85, 1.0]) assert.ok((poseAction(DJ, t)!.attaquant.pieces.ecarteBrasDroit ?? 0) > 0.3, `à ${t} s : le bras droit passe par l’extérieur`);
   assert.ok(pousse.attaquant.pieces.avantBrasGauche > 0.3 && pousse.defenseur.pieces.avantBrasDroit > 0.6, 'coudes fléchis des deux');
   assert.ok(bascule.defenseur.penche < 0 && bascule.defenseur.penche > sol.defenseur.penche, 'il part en arrière, pas encore à plat');
   assert.ok(bascule.recul > pousse.recul, 'il recule en tombant');
@@ -132,10 +137,13 @@ test('Double jambe : au sol, le gardien est sur le dos, il a reculé, et l’att
     assert.ok(p.attaquant.penche >= 0.85, 'attaquant penché sur lui');
     assert.ok(p.ecart < 0.6, 'attaquant sur lui');
   }
-  // Plan 6 : hanches basses, dos recourbé, bras vers les hanches de l'autre ; le défenseur tape le sol au-dessus de sa tête.
+  // La fin (Corentin, 11/12/2026) : il s'est jeté sur lui, poitrine contre poitrine, les deux corps en croix ; l'autre le retient.
   const fin = poseAction(DJ, 1.65)!;
-  assert.ok((fin.attaquant.pieces.buste ?? 0) > 0.2 && genou(fin.attaquant, 'Gauche') > 1.5, 'à genoux, dos recourbé');
-  assert.ok(fin.defenseur.pieces.brasDroit > 2.6 && genou(fin.defenseur, 'Gauche') < 0.5, 'il tape le sol, jambes à peine fléchies');
+  assert.ok(Math.abs((fin.attaquant.tourne ?? 0) - Math.PI / 2) < 0.05 && fin.attaquant.penche > 1.3, 'à plat ventre, en travers');
+  assert.ok(fin.defenseur.pieces.avantBrasGauche > 1 && fin.defenseur.pieces.avantBrasDroit > 1, 'celui du dessous referme les bras sur lui');
+  const poitrine = (q: ReturnType<typeof boudins>) => { const b = q.find((x) => x.nom === 'buste')!; return [(b.a[0] + b.b[0]) / 2, (b.a[2] + b.b[2]) / 2]; };
+  const pa = poitrine(boudins(fin.attaquant, 0, 0)), pd = poitrine(boudins(fin.defenseur, fin.ecart, Math.PI));
+  assert.ok(Math.hypot(pa[0] - pd[0], pa[1] - pd[1]) < 0.15, 'les deux poitrines sont l’une sur l’autre');
 });
 
 test('Double jambe : entre deux poses clés, le mouvement est continu et sans à-coup', () => {
@@ -148,7 +156,7 @@ test('Double jambe : entre deux poses clés, le mouvement est continu et sans à
   // Aucun saut d'une image à l'autre (60 images par seconde).
   for (let t = 0; t < dureeAction(DJ); t += 1 / 60) {
     const a = poseAction(DJ, t, 0.5)!, b = poseAction(DJ, t + 1 / 60, 0.5)!;
-    assert.ok(Math.abs(a.defenseur.penche - b.defenseur.penche) < 0.12 && Math.abs(a.ecart - b.ecart) < 0.05 /* la pénétration est vive : 0,6 taille en 0,3 s dans la vidéo modèle */ && Math.abs(a.attaquant.penche - b.attaquant.penche) < 0.08, `saut à ${t.toFixed(2)} s`);
+    assert.ok(Math.abs(a.defenseur.penche - b.defenseur.penche) < 0.12 && Math.abs(a.ecart - b.ecart) < 0.09 /* il se jette sur lui à la fin ; la pénétration est vive : 0,6 taille en 0,3 s dans la vidéo modèle */ && Math.abs(a.attaquant.penche - b.attaquant.penche) < 0.08, `saut à ${t.toFixed(2)} s`);
   }
   assert.equal(poseAction('inconnue', 1), null);
 });

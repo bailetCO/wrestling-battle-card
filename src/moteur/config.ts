@@ -1999,7 +1999,9 @@ export const REGLES = {
       proposees: ['arrache-tete', 'hanche', 'bras-volee'] as string[],
       pieces: ['tete', 'brasGauche', 'brasDroit', 'jambeGauche', 'jambeDroite',
         // en plus, sur un modèle à 15 pièces (sans effet sur un modèle à six pièces) :
-        'buste', 'avantBrasGauche', 'avantBrasDroit', 'tibiaGauche', 'tibiaDroit', 'mainGauche', 'mainDroite', 'piedGauche', 'piedDroit'],
+        'buste', 'avantBrasGauche', 'avantBrasDroit', 'tibiaGauche', 'tibiaDroit', 'mainGauche', 'mainDroite', 'piedGauche', 'piedDroit',
+        // écarter un bras ou une jambe sur le côté (positif : loin du corps), sur tous les modèles :
+        'ecarteBrasGauche', 'ecarteBrasDroit', 'ecarteJambeGauche', 'ecarteJambeDroite'],
       cadrage: { vers: 1, derriere: 0.25 },
       // Corps solides (Corentin, 11/12/2026) : pendant une action marquée `solide`, les deux lutteurs ne se traversent
       // plus (src/moteur/corps-solides.ts). Chaque pièce est un boudin (deux bouts et un rayon), mesuré sur le gabarit à
@@ -2059,30 +2061,32 @@ export const REGLES = {
         'double-jambe': {
           nom: 'Double jambe', solide: true,
           phases: [{ id: 'approche', fin: 0.45, attaquant: 'debout', defenseur: 'debout' }, { id: 'plongeon', fin: 0.85, attaquant: 'genou-pied', defenseur: 'debout' },
-            { id: 'renversement', fin: 1.46, attaquant: 'sur-adversaire', defenseur: 'dos' }, { id: 'sol', fin: 1.65, attaquant: 'sur-adversaire', defenseur: 'dos' }],
+            { id: 'renversement', fin: 1.46, attaquant: 'en-travers', defenseur: 'dessous' }, { id: 'sol', fin: 1.65, attaquant: 'en-travers', defenseur: 'dessous' }],
           poses: [
             { t: 0, ecart: null, recul: 0, attaquant: { haut: 0, penche: 0, pieces: {} }, defenseur: { haut: 0, penche: 0, pieces: {} } },
-            // Les six plans décrits par Corentin (11/12/2026, outils/plans-action/donnees.py), réglés sur le pantin à 15
-            // pièces : 0.45 garde basse ; 0.66 l'impact (pied avant entre ses pieds, tête à côté de la hanche, ses mains sur
-            // les épaules) ; 0.85 jambe avant à 90°, jambe arrière qui traîne, il appuie sur le dos ; 1.0 la jambe arrière
-            // passe devant, l'autre genou au sol, mains derrière les genoux ; 1.21 la bascule ; 1.46 il tombe sur lui ;
-            // 1.65 hanches basses, mains sur ses hanches, l'autre tape le sol.
+            // Les plans décrits par Corentin (11/12/2026, outils/plans-action/donnees.py et ses corrections du même jour),
+            // réglés sur le pantin à 15 pièces : 0.45 garde basse ; 0.66 l'impact (pied avant entre ses pieds, tête à côté
+            // de la hanche, une main sur chaque jambe par l'extérieur, ses mains à lui sur les épaules) ; 0.85 jambe avant à
+            // 90°, jambe arrière qui traîne ; 1.0 la jambe avant continue de pousser et pose le genou (pied et genou au sol
+            // entre ses jambes), la jambe arrière vient se poser sur le côté de l'adversaire, en appui, à peine fléchie ;
+            // 1.21 la bascule ; 1.46 il se jette sur lui en tournant ; 1.65 poitrine contre poitrine, les deux corps en
+            // croix, celui du dessous le retient.
             // Rappel : `penche` fait tourner tout le corps autour des pieds ; l'angle d'un bras ou d'une jambe se compte
-            // depuis le tronc. `cote` : décalé sur le côté. Les pieds (`pied…`) sont réglés pour rester à plat.
-            { t: 0.45, ecart: 1.25, recul: 0, attaquant: { haut: 0.04, penche: 0.7, pieces: { tete: -0.6, buste: 0.2, jambeGauche: 1.45, tibiaGauche: 1, piedGauche: 0.25, jambeDroite: 0.6, tibiaDroit: 0.71, piedDroit: 0.81, brasGauche: 1.2, avantBrasGauche: 0.8, brasDroit: 1.2, avantBrasDroit: 0.8 } },
-              defenseur: { haut: -0.03, penche: 0.2, pieces: { tete: -0.15, buste: 0.2, jambeGauche: 0.65, tibiaGauche: 0.65, piedGauche: 0.2, jambeDroite: 0.05, tibiaDroit: 0.33, piedDroit: 0.48, brasGauche: 1.3, avantBrasGauche: 0.4, brasDroit: 1.3, avantBrasDroit: 0.4 } } },
-            { t: 0.66, ecart: 1.05, recul: 0, attaquant: { haut: 0.04, penche: 0.9, cote: 0.1, pieces: { tete: -0.7, buste: 0.15, jambeGauche: 2.05, tibiaGauche: 1.1, piedGauche: -0.05, jambeDroite: 0.4, tibiaDroit: 0.54, piedDroit: 1.04, brasGauche: 2.05, avantBrasGauche: 0.2, brasDroit: 2.05, avantBrasDroit: 0.2 } },
-              defenseur: { haut: -0.03, penche: 0.25, pieces: { tete: -0.1, buste: 0.3, jambeGauche: 0.7, tibiaGauche: 0.65, piedGauche: 0.2, jambeDroite: 0.1, tibiaDroit: 0.33, piedDroit: 0.48, brasGauche: 0.95, avantBrasGauche: 0.9, brasDroit: 0.95, avantBrasDroit: 0.9 } } },
-            { t: 0.85, ecart: 0.88, recul: 0, attaquant: { haut: -0.14, penche: 0.6, cote: 0.1, pieces: { tete: -0.6, buste: 0.1, jambeGauche: 2.05, tibiaGauche: 1.55, piedGauche: 0.1, jambeDroite: -0.35, tibiaDroit: 0.09, piedDroit: 1.04, brasGauche: 1.6, avantBrasGauche: 0.5, brasDroit: 1.6, avantBrasDroit: 0.5 } },
-              defenseur: { haut: -0.02, penche: 0.3, pieces: { tete: 0.1, buste: 0.3, jambeGauche: 0.75, tibiaGauche: 0.65, piedGauche: 0.2, jambeDroite: 0.15, tibiaDroit: 0.33, piedDroit: 0.48, brasGauche: 0.8, avantBrasGauche: 0.3, brasDroit: 0.8, avantBrasDroit: 0.3 } } },
-            { t: 1, ecart: 0.82, recul: 0.05, attaquant: { haut: -0.12, penche: 0.55, cote: 0.1, pieces: { tete: -0.5, buste: 0.25, jambeGauche: 0.8, tibiaGauche: 1.7, piedGauche: -1.2, jambeDroite: 1.95, tibiaDroit: 1.45, piedDroit: 0.05, brasGauche: 1.7, avantBrasGauche: 0.45, brasDroit: 1.7, avantBrasDroit: 0.45 } },
-              defenseur: { haut: 0, penche: 0.35, pieces: { tete: 0.1, buste: 0.2, jambeGauche: 0.75, tibiaGauche: 0.4, piedGauche: 0, jambeDroite: 0.45, tibiaDroit: 0.5, piedDroit: 0.4, brasGauche: 1.05, avantBrasGauche: 0.5, brasDroit: 0.75, avantBrasDroit: 1 } } },
-            { t: 1.21, ecart: 0.47, recul: 0.15, attaquant: { haut: 0.09, penche: 1, cote: 0.1, pieces: { tete: -0.6, buste: 0.2, jambeGauche: 1.2, tibiaGauche: 1.5, piedGauche: -1.2, jambeDroite: 2.1, tibiaDroit: 1.3, piedDroit: 0.2, brasGauche: 2.3, avantBrasGauche: 0.5, brasDroit: 2.3, avantBrasDroit: 0.5 } },
-              defenseur: { haut: -0.03, penche: -0.55, pieces: { tete: 0.3, jambeGauche: 0.75, tibiaGauche: 0.4, piedGauche: -0.9, jambeDroite: 0.55, tibiaDroit: 0.4, piedDroit: -0.7, brasGauche: 0.95, avantBrasGauche: 0.3, brasDroit: 1.45, avantBrasDroit: 0.3 } } },
-            { t: 1.46, ecart: 0.16, recul: 0.2, attaquant: { haut: 0.2, penche: 1.2, cote: 0.07, pieces: { tete: -0.7, buste: 0.2, jambeGauche: 1.5, tibiaGauche: 1.5, piedGauche: -1.2, jambeDroite: 1.5, tibiaDroit: 1.5, piedDroit: -1.2, brasGauche: 2.6, avantBrasGauche: 0.3, brasDroit: 2.6, avantBrasDroit: 0.3 } },
-              defenseur: { haut: 0.07, penche: -1.5708, pieces: { tete: 0.3, brasGauche: 2.3, brasDroit: 2.6, jambeGauche: 0.85, jambeDroite: 0.6, tibiaGauche: 0.9, tibiaDroit: 0.9 } } },
-            { t: 1.65, ecart: 0.19, recul: 0.2, attaquant: { haut: -0.04, penche: 0.9, cote: 0.07, pieces: { tete: -0.6, buste: 0.4, jambeGauche: 1.5, tibiaGauche: 2.05, piedGauche: -1.2, jambeDroite: 1.5, tibiaDroit: 2.05, piedDroit: -1.2, brasGauche: 2.2, avantBrasGauche: 0.2, brasDroit: 2.2, avantBrasDroit: 0.2 } },
-              defenseur: { haut: 0.07, penche: -1.5708, pieces: { tete: 0.2, brasGauche: 1.6, brasDroit: 3, jambeGauche: 0.25, jambeDroite: 0.15, avantBrasDroit: 0.3, tibiaGauche: 0.3, tibiaDroit: 0.3 } } },
+            // depuis le tronc. `cote` : décalé sur le côté ; `ecarte…` : bras ou jambe écarté. Outil : outils/plans-action/croquis.ts.
+            { t: 0.45, ecart: 1.25, recul: 0, attaquant: { haut: 0.04, penche: 0.7, pieces: { tete: -0.6, buste: 0.2, brasGauche: 1.2, avantBrasGauche: 0.8, brasDroit: 1.2, avantBrasDroit: 0.8, jambeGauche: 1.45, tibiaGauche: 1, piedGauche: 0.25, jambeDroite: 0.6, tibiaDroit: 0.71, piedDroit: 0.81 } },
+              defenseur: { haut: -0.04, penche: 0.2, pieces: { tete: -0.15, buste: 0.2, brasGauche: 1.3, avantBrasGauche: 0.4, brasDroit: 1.3, avantBrasDroit: 0.4, jambeGauche: 0.65, tibiaGauche: 0.65, piedGauche: 0.2, ecarteJambeGauche: 0.12, jambeDroite: 0.05, tibiaDroit: 0.32, piedDroit: 0.47, ecarteJambeDroite: 0.12 } } },
+            { t: 0.66, ecart: 1.05, recul: 0, attaquant: { haut: 0.04, penche: 0.9, cote: 0.1, pieces: { tete: -0.7, buste: 0.15, brasGauche: 2.05, avantBrasGauche: 0.2, ecarteBrasGauche: -0.1, brasDroit: 2.05, avantBrasDroit: 0.2, ecarteBrasDroit: 0.45, jambeGauche: 2.05, tibiaGauche: 1.1, piedGauche: -0.05, jambeDroite: 0.4, tibiaDroit: 0.54, piedDroit: 1.04 } },
+              defenseur: { haut: -0.03, penche: 0.25, pieces: { tete: -0.1, buste: 0.3, brasGauche: 0.95, avantBrasGauche: 0.9, brasDroit: 0.95, avantBrasDroit: 0.9, jambeGauche: 0.7, tibiaGauche: 0.65, piedGauche: 0.2, ecarteJambeGauche: 0.12, jambeDroite: 0.1, tibiaDroit: 0.32, piedDroit: 0.47, ecarteJambeDroite: 0.12 } } },
+            { t: 0.85, ecart: 0.88, recul: 0, attaquant: { haut: -0.14, penche: 0.6, cote: 0.1, pieces: { tete: -0.6, buste: 0.1, brasGauche: 1.6, avantBrasGauche: 0.5, ecarteBrasGauche: -0.1, brasDroit: 1.6, avantBrasDroit: 0.5, ecarteBrasDroit: 0.45, jambeGauche: 2.05, tibiaGauche: 1.55, piedGauche: 0.1, jambeDroite: -0.35, tibiaDroit: 0.09, piedDroit: 1.04 } },
+              defenseur: { haut: -0.02, penche: 0.3, pieces: { tete: 0.1, buste: 0.3, brasGauche: 0.8, avantBrasGauche: 0.3, brasDroit: 0.8, avantBrasDroit: 0.3, jambeGauche: 0.75, tibiaGauche: 0.65, piedGauche: 0.2, ecarteJambeGauche: 0.12, jambeDroite: 0.15, tibiaDroit: 0.32, piedDroit: 0.47, ecarteJambeDroite: 0.12 } } },
+            { t: 1, ecart: 0.82, recul: 0.05, attaquant: { haut: -0.13, penche: 0.55, cote: 0.1, pieces: { tete: -0.5, buste: 0.25, brasGauche: 1.7, avantBrasGauche: 0.45, ecarteBrasGauche: -0.1, brasDroit: 1.7, avantBrasDroit: 0.45, ecarteBrasDroit: 0.45, jambeGauche: 0.9, tibiaGauche: 1.8, piedGauche: -1.2, jambeDroite: 1.55, tibiaDroit: 0.4, piedDroit: -0.6, ecarteJambeDroite: 0.57 } },
+              defenseur: { haut: -0.01, penche: 0.35, pieces: { tete: 0.1, buste: 0.2, brasGauche: 1.05, avantBrasGauche: 0.5, brasDroit: 0.75, avantBrasDroit: 1, jambeGauche: 0.75, tibiaGauche: 0.4, piedGauche: 0, ecarteJambeGauche: 0.12, jambeDroite: 0.45, tibiaDroit: 0.49, piedDroit: 0.39, ecarteJambeDroite: 0.12 } } },
+            { t: 1.21, ecart: 0.47, recul: 0.15, attaquant: { haut: 0.09, penche: 1, cote: 0.1, pieces: { tete: -0.6, buste: 0.2, brasGauche: 2.3, avantBrasGauche: 0.5, brasDroit: 2.3, avantBrasDroit: 0.5, jambeGauche: 1.2, tibiaGauche: 1.5, piedGauche: -1.2, jambeDroite: 2.1, tibiaDroit: 1.3, piedDroit: 0.2 } },
+              defenseur: { haut: -0.03, penche: -0.55, pieces: { tete: 0.3, brasGauche: 0.95, avantBrasGauche: 0.3, brasDroit: 1.45, avantBrasDroit: 0.3, jambeGauche: 0.75, tibiaGauche: 0.4, piedGauche: -0.9, jambeDroite: 0.55, tibiaDroit: 0.4, piedDroit: -0.7 } } },
+            { t: 1.46, ecart: -0.25, recul: 0.2, attaquant: { haut: 0.13, penche: 1.25, tourne: 0.9, cote: -0.35, pieces: { tete: -0.4, brasGauche: 2.65, avantBrasGauche: 0.2, ecarteBrasGauche: 0.4, brasDroit: 2.65, avantBrasDroit: 0.2, ecarteBrasDroit: 0.4, jambeGauche: 0.25, tibiaGauche: 0.2, piedGauche: -1.2, jambeDroite: 0.25, tibiaDroit: 0.2, piedDroit: -1.2 } },
+              defenseur: { haut: 0.07, penche: -1.5708, pieces: { tete: 0.3, brasGauche: 2, brasDroit: 2.2, avantBrasGauche: 0.5, avantBrasDroit: 0.5, jambeGauche: 0.85, jambeDroite: 0.6, tibiaGauche: 0.9, tibiaDroit: 0.9 } } },
+            { t: 1.65, ecart: -0.72, recul: 0.2, attaquant: { haut: 0.05, penche: 1.5, tourne: 1.5708, cote: -0.72, pieces: { tete: -0.3, brasGauche: 2.6, avantBrasGauche: 0.3, ecarteBrasGauche: 0.6, brasDroit: 2.6, avantBrasDroit: 0.3, ecarteBrasDroit: 0.6, jambeGauche: 0, tibiaGauche: 0, piedGauche: -1.2, jambeDroite: 0, tibiaDroit: 0, piedDroit: -1.2 } },
+              defenseur: { haut: 0.07, penche: -1.5708, pieces: { tete: 0.2, brasGauche: 1.5, brasDroit: 1.5, avantBrasGauche: 1.3, avantBrasDroit: 1.3, ecarteBrasGauche: 0.2, ecarteBrasDroit: 0.2, jambeGauche: 0.5, jambeDroite: 0.4, tibiaGauche: 0.8, tibiaDroit: 0.7 } } },
           ],
         },
         // Les gestes d'ambiance (Corentin, 10/12/2026) : de petites actions face à un personnage, hors combat (ni points, ni
@@ -2168,9 +2172,16 @@ export const REGLES = {
         debout: { avant: [], rejoint: 'debout' },
         assis: { avant: ['assis'], rejoint: 'genou-pied' },
         'sur-adversaire': { avant: ['sur-adversaire', 'appui', 'redresse'], rejoint: 'debout', sansAdversaire: 'ventre' },
+        // Fin de la double jambe (Corentin, 11/12/2026) : l'attaquant est couché en travers de l'autre, poitrine contre
+        // poitrine. Celui du dessous se relève d'abord, en s'appuyant sur lui (il s'assoit, puis un genou, puis debout) ;
+        // l'attaquant roule sur le ventre, revient à quatre pattes et se relève ensuite.
+        'en-travers': { avant: ['en-travers'], rejoint: 'ventre' },
+        dessous: { avant: ['dessous', 'assis'], rejoint: 'genou-pied' },
       } as Record<string, { avant: string[]; rejoint: string; sansAdversaire?: string }>,
-      temps: { dos: 0.4, cote: 0.35, ventre: 0.35, 'quatre-pattes': 0.25, genoux: 0.4, 'genou-pied': 0.35, debout: 0.25, assis: 0.3, 'sur-adversaire': 0.1, appui: 0.4, redresse: 0.35 } as Record<string, number>,
+      temps: { dos: 0.4, cote: 0.35, ventre: 0.35, 'quatre-pattes': 0.25, genoux: 0.4, 'genou-pied': 0.35, debout: 0.25, assis: 0.45, 'sur-adversaire': 0.1, appui: 0.4, redresse: 0.35, 'en-travers': 0.1, dessous: 0.1 } as Record<string, number>,
       appuis: ['sur-adversaire', 'appui'] as string[],
+      // Les positions d'où celui du dessous se relève le premier, en s'appuyant sur l'autre, qui roule alors sur le ventre.
+      dessousDabord: ['dessous'] as string[],
       pivot: 'cote' as string,
       retour: { id: 'retour', vitesse: 4, min: 0.25, jambes: 0.45, pas: 2 },
       enchainements: [] as string[],
