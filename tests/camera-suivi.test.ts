@@ -98,3 +98,64 @@ test('Caméra de suivi : les pieds du joueur sont au-dessus des 2/5 de l’écra
   const tete = hauteurEcran(c, c.vise, { x: 0, y: REGLES.monde.personnage.hauteur, z: 0 });
   assert.ok(tete > S.piedsEcran && tete < 0.75, `tête à ${tete}`);
 });
+
+// ---------- Le regard ne traverse pas le terrain (Corentin, 10/12/2026, iPhone : la caméra passait sous le sol dans les pentes) ----------
+import { cameraDegagee, hauteurSansTraverser, leveeSuivante } from '../src/moteur/camera-suivi';
+import { hauteurMarche, resterSurTerrain } from '../src/moteur/relief';
+import { LIEUX } from '../src/monde/lieux';
+
+/** De combien le regard (caméra → tête du joueur) passe au-dessus du terrain, au point le plus serré. */
+function degagement(cam: { x: number; y: number; z: number }, tete: { x: number; y: number; z: number }, sol: (x: number, z: number) => number): number {
+  let bas = Infinity;
+  for (let i = 0; i <= 40; i++) { const f = S.regard.depuis + ((1 - S.regard.depuis) * i) / 40; bas = Math.min(bas, tete.y + (cam.y - tete.y) * f - sol(tete.x + (cam.x - tete.x) * f, tete.z + (cam.z - tete.z) * f)); }
+  return bas;
+}
+
+test('Caméra de suivi : sur le plat, la hauteur prévue ne change pas ; une butte entre la caméra et le joueur la fait monter au-dessus', () => {
+  const cam = { x: 0, y: 11, z: -15 }, tete = { x: 0, y: 1.5, z: 0 };
+  assert.equal(hauteurSansTraverser(cam, tete, () => 0), 11, 'terrain plat : rien ne change');
+  const butte = (_x: number, z: number) => Math.max(0, 12 - 2 * Math.abs(z + 8)); // 12 m de haut, entre les deux
+  assert.ok(degagement(cam, tete, butte) < 0, 'sans correction, le regard traverse la butte');
+  const y = hauteurSansTraverser(cam, tete, butte);
+  assert.ok(y > 11 && degagement({ ...cam, y }, tete, butte) > 0, `la caméra monte (${y}) et voit le joueur`);
+  assert.ok(hauteurSansTraverser({ ...cam, y: 40 }, tete, butte) === 40, 'déjà assez haute : jamais plus bas que prévu');
+});
+
+test('Caméra de suivi : la levée monte très vite, sans saut, et redescend en douceur', () => {
+  const m = leveeSuivante(0, 4, 0.016), d = leveeSuivante(4, 0, 0.016);
+  assert.ok(m > 0.5 && m < 4, `montée rapide mais pas d'un coup (${m})`);
+  assert.ok(d < 4 && d > 3.5 && 4 - d < m, `descente plus douce que la montée (${d})`);
+  let l = 0; for (let i = 0; i < 20; i++) l = leveeSuivante(l, 4, 0.016); // un tiers de seconde
+  assert.ok(l > 3.9, `au-dessus en un tiers de seconde (${l})`);
+  assert.equal(leveeSuivante(0, 4, 10), 4); assert.equal(leveeSuivante(4, 0, 10), 0);
+});
+
+test('Caméra de suivi : partout sur les îles, dans toutes les directions, le regard ne traverse plus le terrain', () => {
+  const SOL = 0.88;
+  for (const lieu of Object.values(LIEUX)) {
+    const t = lieu.terrain;
+    if (!t || lieu.limite) continue; // les salles gardent la vue de haut
+    const marche = (x: number, z: number) => hauteurMarche(t, x, z), sol = (x: number, z: number) => SOL + marche(x, z); // le terrain dessiné : le relief, puis la pente de la plage
+    let vues = 0, avant = 0, hautes = 0;
+    for (const [tangage, zoom] of [[S.tangage, 1], [S.tangage, REGLES.monde.camera.zoomLoin], [S.tangageMin, 1], [S.tangageMin, REGLES.monde.camera.zoomLoin], [S.tangageMax, 1]]) {
+      for (let x = -90; x <= 90; x += 3) for (let z = -90; z <= 90; z += 3) {
+        const r = resterSurTerrain(t, { x, z });
+        if (Math.hypot(r.x - x, r.z - z) > 0.01) continue; // hors de l'île
+        for (let k = 0; k < 8; k++) {
+          const c = placeCameraSuivi({ x, z }, (k * Math.PI) / 4, tangage, zoom), ici = marche(x, z);
+          const prevue = Math.max(SOL + ici + c.y, SOL + marche(c.x, c.z) + S.garde), tete = { x, y: SOL + ici + S.regard.tete, z };
+          vues++;
+          if (degagement({ x: c.x, y: prevue, z: c.z }, tete, sol) < 0) avant++;
+          const h = (a: number, b: number) => Math.max(SOL + ici + c.y, SOL + marche(a, b) + S.garde);
+          const d = cameraDegagee({ x, z }, c, h, tete, sol), cx = x + (c.x - x) * d.recul, cz = z + (c.z - z) * d.recul;
+          assert.ok(d.recul >= S.regard.reculMin - 1e-9 && d.recul <= 1 && d.levee >= 0, 'rapprochement et levée dans leurs bornes');
+          if (hauteurSansTraverser({ x: c.x, y: prevue, z: c.z }, tete, sol) === prevue) assert.deepEqual(d, { recul: 1, levee: 0 }, 'vue dégagée : la caméra ne bouge pas');
+          if (d.levee > S.regard.leveeMax) hautes++;
+          assert.ok(degagement({ x: cx, y: h(cx, cz) + d.levee, z: cz }, tete, sol) >= 0, `${lieu.id} en ${x},${z}, direction ${k}, inclinaison ${tangage}, zoom ${zoom} : le regard traverse le terrain`);
+        }
+      }
+    }
+    assert.ok(hautes <= vues / 200, `${lieu.id} : la caméra se rapproche au lieu de monter haut (${hautes} grandes levées sur ${vues} vues)`);
+    if (lieu.id === 'ile') assert.ok(vues > 5000 && avant > 100, `île principale : le défaut existait bien avant la correction (${avant} vues sur ${vues})`);
+  }
+});

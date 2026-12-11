@@ -28,7 +28,8 @@
 //   NATIONS=1 node outils/apercu-jeu/essai.mjs         la Route des Nations : Cocoach, le choix du lutteur, un combat, les félicitations : 3 à 5 min
 //   ILE_EVENEMENT=1 node outils/apercu-jeu/essai.mjs   l'Île d'événement : le bateau, les stands, leurs forains : 1 à 2 min
 //   HALL=1 node outils/apercu-jeu/essai.mjs            le Hall d'accueil (guichets, compteur des joueurs qui ont testé, annonces, passeport, embarquement, piste, retour) : 1 à 2 min
-//   SKINS=1 node outils/apercu-jeu/essai.mjs           les skins du joueur au casier « Mes tenues » (rangée, skin mis, personnage 3D changé, repris au retour, enlevé) : 10 s
+//   SKINS=1 node outils/apercu-jeu/essai.mjs           les skins du joueur au casier « Mes tenues » (rangée, skin mis, personnage 3D changé, repris au retour, enlevé) et sur la fiche d'une carte : 20 s
+//   node outils/apercu-jeu/essai-haut.mjs               le haut de l'écran du monde (bulles qui se chevauchent, objectif coupé) : fichier à part
 //   SAC=1 node outils/apercu-jeu/essai.mjs             le sac à dos (échange avec le Club, coach ou équipe au combat) : 1 min
 //   ACTION=1 node outils/apercu-jeu/essai.mjs          l'action de lutte du joueur (double jambe sur le gardien du Vestiaire, le relevé des deux, sa garde pour rire ; puis sur Malik et sur Tengiz : leur combat) : 3 min
 //   LUDO=1 node outils/apercu-jeu/essai.mjs            Ludo, le brocanteur (Sac, dialogue, choix de 4 + 4 objets dont 2 du coffre-fort, échange) : 1 min
@@ -1634,9 +1635,10 @@ if (process.env.SAC) {
 // un combat : sans lutteur créé, sa phrase puis sa fenêtre de combat (coach ou équipe) ; avec « Mon lutteur », le combat
 // part tout de suite, sans fenêtre ; journée finie : il fait semblant. Tengiz, gardien de pont : sa phrase, puis son défi.
 if (process.env.ACTION) {
-  const GARDIEN = 'vestiaire-gardien', DUREE = 1.65, MAIN_AU_PLUS = 3.3, TOUT_AU_PLUS = 5; // secondes : l'action, puis le joueur a la main, puis tout est fini
+  const GARDIEN = 'vestiaire-gardien', GESTE = 'arrache-tete', DUREE = 1.9, MAIN_AU_PLUS = 3.3, TOUT_AU_PLUS = 5; // secondes : l'action, puis le joueur a la main, puis tout est fini
   const action = () => p.evaluate(() => window.__monde.etatAction());
-  const bouton = () => p.evaluate(() => { const b = document.querySelector('.monde-action'); if (!b || b.hidden || b.offsetParent === null) return null; const r = b.getBoundingClientRect(); return { texte: b.textContent, label: b.getAttribute('aria-label'), x: r.left, y: r.top, l: r.width, h: r.height, bas: r.bottom, droite: r.right }; });
+  // Le rang des gestes (un bouton rond à pictogramme par geste) : sa place, et ce que vaut chaque bouton.
+  const bouton = () => p.evaluate(() => { const g = document.querySelector('.monde-actions'), b = g?.querySelector('.monde-action'); if (!g || !b || g.hidden || b.offsetParent === null) return null; const r = g.getBoundingClientRect(), tous = [...g.querySelectorAll('.monde-action')].map((e) => { const q = e.getBoundingClientRect(); return { geste: e.dataset.actionMonde, label: e.getAttribute('aria-label'), texte: e.textContent.trim(), dessin: !!e.querySelector('svg, img'), l: q.width, h: q.height }; }); return { tous, label: b.getAttribute('aria-label'), x: r.left, y: r.top, l: Math.min(...tous.map((t) => t.l)), h: Math.min(...tous.map((t) => t.h)), bas: r.bottom, droite: r.right }; });
   const cdp = await ctx.newCDPSession(p);
   const glisser = async (x0, y0, x1, y1) => { // un doigt qui glisse (0,6 s), sans les pauses du robot
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
@@ -1658,17 +1660,18 @@ if (process.env.ACTION) {
   const b = await bouton();
   verifier(b, 'Action : pas de bouton « Double jambe » près du gardien');
   if (b) {
-    verifier(b.texte === 'Double jambe' && /Eric/.test(b.label ?? ''), `Action : mauvais bouton (« ${b.texte} », « ${b.label} »)`);
+    verifier(b.tous.map((t) => t.geste).join() === 'arrache-tete,hanche,bras-volee', `Action : les boutons ne proposent pas les trois gestes (${b.tous.map((t) => t.geste)})`);
+    verifier(b.tous.every((t) => t.dessin && !t.texte && /Eric/.test(t.label ?? '')) && /^Arraché de tête sur /.test(b.label ?? ''), `Action : un bouton sans pictogramme, avec du texte, ou mal nommé (${JSON.stringify(b.tous)})`);
     verifier(b.l >= 44 && b.h >= 44, `Action : bouton de moins de 44 px (${Math.round(b.l)}×${Math.round(b.h)})`);
     verifier(b.x >= 0 && b.droite <= L && b.y >= 0 && b.bas <= H, 'Action : le bouton sort de l\'écran');
-    const dessus = await p.evaluate(() => { const r = document.querySelector('.monde-action').getBoundingClientRect(); return [...document.querySelectorAll('.monde-dock, .monde-carte, .monde-bulle, .monde-objectif, .monde-plan, .monde-gain, .monde-sauve, .monde-montre, .monde-aide')].filter((e) => !e.hidden && e.offsetParent !== null).filter((e) => { const q = e.getBoundingClientRect(); return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; }).map((e) => e.className); });
+    const dessus = await p.evaluate(() => { const r = document.querySelector('.monde-actions').getBoundingClientRect(); return [...document.querySelectorAll('.monde-dock, .monde-carte, .monde-bulle, .monde-objectif, .monde-plan, .monde-gain, .monde-sauve, .monde-montre, .monde-aide')].filter((e) => !e.hidden && e.offsetParent !== null).filter((e) => { const q = e.getBoundingClientRect(); return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; }).map((e) => e.className); });
     verifier(!dessus.length, `Action : le bouton chevauche ${dessus.join(', ')}`);
-    verifier(await p.evaluate(() => { const r = document.querySelector('.monde-action').getBoundingClientRect(), d = document.querySelector('.monde-dock').getBoundingClientRect(); return r.bottom <= d.top; }), 'Action : le bouton n\'est pas au-dessus de la barre du bas');
+    verifier(await p.evaluate(() => { const r = document.querySelector('.monde-actions').getBoundingClientRect(), d = document.querySelector('.monde-dock').getBoundingClientRect(); return r.bottom <= d.top; }), 'Action : le bouton n\'est pas au-dessus de la barre du bas');
     verifier((await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (l) => l.length)) <= 2, 'Action : la fenêtre du gardien a plus de deux choix');
     await controle('action, bouton'); await cliche('action-bouton');
     const avant = await etat(), t0 = Date.now();
     await p.tap('.monde-action');
-    await p.waitForFunction(() => window.__monde.etatAction().enCours === 'double-jambe', null, { timeout: 3000 }).catch(() => note('Action : toucher le bouton ne lance pas la double jambe'));
+    await p.waitForFunction(() => window.__monde.etatAction().enCours === 'arrache-tete', null, { timeout: 3000 }).catch(() => note('Action : toucher le premier bouton ne lance pas l\'arraché de tête'));
     verifier(!(await bouton()), 'Action : le bouton reste affiché pendant l\'animation');
     verifier(!(await carte()), 'Action : la fenêtre du gardien reste ouverte pendant l\'animation');
     // Commandes figées : un doigt qui glisse ne déplace pas le joueur.
@@ -1717,13 +1720,14 @@ if (process.env.ACTION) {
     console.log(`Relevé : la phrase est dite à ${phraseA?.t.toFixed(2)} s, pendant le temps « ${phraseA?.temps} » du gardien (debout : ${phraseA?.debout})`);
     verifier(phraseA && phraseA.temps && !phraseA.debout && finA !== null && phraseA.t < finA - 1, `Relevé : la phrase n'est pas dite pendant que le gardien se relève (${JSON.stringify(phraseA)}, fin à ${finA})`);
     verifier(finA !== null && !apres.enCours && apres.jouees === 1, `Action : l'animation ne se termine pas (${JSON.stringify(apres)})`);
-    verifier(phases.has('sol'), `Action : l'animation ne passe pas par ses moments (${[...phases].join(', ')})`); // un robot ralenti peut ne voir que le dernier
+    verifier(phases.has('fin'), `Action : l'animation ne passe pas par ses moments (${[...phases].join(', ')})`); // un robot ralenti peut ne voir que le dernier
     // Le relevé : chacun passe par ses temps, dans l'ordre (le robot peut manquer un temps court : au moins les principaux).
     const dansLOrdre = (vus, voulus) => { let k = -1; return voulus.every((v) => { const i = vus.indexOf(v, k + 1); if (i < 0) return false; k = i; return true; }); };
     // Les temps sont courts (0,25 à 0,4 s) : le robot peut en manquer un ou deux ; l'ordre, lui, ne change pas.
-    const ORDRE_JOUEUR = ['sur-adversaire', 'appui', 'redresse', 'debout', 'retour'], ORDRE_GARDIEN = ['dos', 'cote', 'ventre', 'quatre-pattes', 'genoux', 'genou-pied', 'debout', 'retour'];
+    // L'arraché de tête : le joueur finit debout (c'est l'autre qui roule) ; il n'a qu'à reprendre sa place.
+    const ORDRE_JOUEUR = ['debout', 'retour'], ORDRE_GARDIEN = ['dos', 'cote', 'ventre', 'quatre-pattes', 'genoux', 'genou-pied', 'debout', 'retour'];
     const croissant = (vus, ordre) => vus.every((v, k) => ordre.includes(v) && (!k || ordre.indexOf(v) > ordre.indexOf(vus[k - 1])));
-    verifier(croissant(tempsJoueur, ORDRE_JOUEUR) && tempsJoueur.includes('appui') && tempsJoueur.filter((x) => ['appui', 'redresse', 'debout', 'retour'].includes(x)).length >= 2, `Relevé : le joueur ne passe pas par appui → redresse → debout (${tempsJoueur.join(', ')})`);
+    verifier(croissant(tempsJoueur, ORDRE_JOUEUR) && tempsJoueur[0] === 'debout', `Relevé : après l'arraché de tête, le joueur n'est pas debout (${tempsJoueur.join(', ')})`);
     verifier(croissant(tempsGardien, ORDRE_GARDIEN) && tempsGardien[0] === 'dos' && tempsGardien.filter((x) => ['cote', 'ventre', 'quatre-pattes', 'genoux', 'genou-pied', 'debout'].includes(x)).length >= 4, `Relevé : le gardien ne passe pas par côté → ventre → quatre pattes → genoux → genou et pied → debout (${tempsGardien.join(', ')})`);
     verifier(mainA !== null, 'Relevé : le joueur ne reprend jamais la main avant la fin');
     if (mainA !== null && finA !== null) {
@@ -1734,8 +1738,9 @@ if (process.env.ACTION) {
       const eric = (await p.evaluate((id) => window.__place?.(id) ?? null, GARDIEN)) ?? lieux.find((l) => l.id === 'vestiaire').objets.find((o) => o.id === GARDIEN);
       const dAvant = Math.hypot(avant.x - eric.x, avant.z - eric.z), dMain = Math.hypot(placeMain.x - eric.x, placeMain.z - eric.z), bouge = Math.hypot(placeMain.x - avant.x, placeMain.z - avant.z);
       console.log(`Relevé : le joueur part à ${dAvant.toFixed(2)} m du gardien, reste debout à ${dMain.toFixed(2)} m de sa place (${bouge.toFixed(2)} m de son point de départ)`);
-      verifier(dMain < dAvant - 0.2 && bouge > 0.2, `Relevé : le joueur est revenu à son point de départ (${JSON.stringify(placeMain)})`);
-      verifier(dMain >= 0.85 && dMain <= 1.2, `Relevé : le joueur ne reste pas à un pas de la place du gardien (${dMain.toFixed(2)} m)`);
+      // Arraché de tête : il a tiré l'autre en reculant ; il reste là où il a fini, à quelques pas (pas à son point de départ, pas sur la place du gardien).
+      verifier(bouge > 0.2, `Relevé : le joueur est revenu à son point de départ (${JSON.stringify(placeMain)})`);
+      verifier(dMain >= 0.85 && dMain <= 4.5, `Relevé : le joueur ne reste pas à quelques pas de la place du gardien (${dMain.toFixed(2)} m)`);
     }
     // Les deux sont debout, droits, à leur place ; le joueur a la main.
     verifier(apres.debout.joueur && apres.debout.pnj, `Relevé : à la fin, quelqu'un n'est pas debout à sa place (${JSON.stringify(apres.debout)})`);
@@ -1749,9 +1754,9 @@ if (process.env.ACTION) {
     await glisser(300, 600, 195, 600); await p.waitForTimeout(400); // dans l'autre sens : le premier geste a pu le mener contre un meuble
     const reparti = await etat();
     verifier(Math.hypot(reparti.x - fin.x, reparti.z - fin.z) > 0.05, `Action : le joueur ne peut pas repartir (${JSON.stringify(reparti)})`);
-    // Chaque temps du relevé, posé à son instant : personne ne reste couché, et à la fin les deux sont debout.
+    // Chaque temps du relevé, posé à son instant : après la double jambe, celui du dessous est debout le premier (Corentin, 11/12/2026), puis le joueur.
     await va(porte); await pause(400);
-    for (const [t, joueurDebout, gardienDebout] of [[1.65, false, false], [2.2, false, false], [3.1, true, false], [4, true, false], [30, true, true]]) {
+    for (const [t, joueurDebout, gardienDebout] of [[1.65, false, false], [2.2, false, false], [3.3, false, true], [4, true, true], [30, true, true]]) {
       await p.evaluate(([g, x]) => window.__monde.jouerAction('double-jambe', g, x), [GARDIEN, t]); await p.waitForTimeout(250);
       const e = await action();
       verifier(e.debout.pnj === gardienDebout && e.debout.joueur === joueurDebout, `Relevé : à ${t} s, debout = ${JSON.stringify(e.debout)} (attendu : joueur ${joueurDebout}, gardien ${gardienDebout})`);
@@ -1803,6 +1808,8 @@ if (process.env.ACTION) {
   // (« avec mon coach » ou « mon équipe »). Rien n'est gagné ni compté. Plus bas : AVEC « Mon lutteur », le combat part.
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
   const attaquer = async (qui, nom) => { // touche le bouton, attend la fin de l'action et du relevé ; rend l'état à ce moment-là
+    // Après un arraché de tête, le joueur a reculé de deux pas : s'il n'est plus à portée, il revient devant le personnage.
+    if ((await action()).cible !== qui) { const pt = await p.evaluate((id) => window.__porte?.(id) ?? null, qui); if (pt) { await va(pt); await pause(500); } }
     await p.waitForFunction((id) => window.__monde.etatAction().cible === id, qui, { timeout: 15000 }).catch(() => note(`Action : ${nom} n'est pas à portée (son modèle 3D est-il chargé ?)`));
     const bt = await bouton();
     verifier(bt && new RegExp(nom).test(bt.label ?? ''), `Action : pas de bouton « Double jambe sur ${nom} » (${JSON.stringify(bt)})`);
@@ -2334,14 +2341,37 @@ if (process.env.VOYAGE) {
 if (process.env.SKINS) {
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).skin ?? null);
   const joueur = () => p.evaluate(() => window.__monde.etatAction().modeles.joueur);
+  const MOI = 'mannequin-bleu'; // le modèle habituel du joueur (provisoire : mannequin à 15 pièces)
   const attendreJoueur = (nom) => p.waitForFunction((n) => window.__monde.etatAction().modeles.joueur === n, nom, { timeout: 15000 }).catch(async () => note(`Skins : le joueur devrait porter le modèle « ${nom} », il porte « ${await joueur()} »`));
   const ouvrirCasier = async () => {
     await p.waitForSelector('.monde-carte .mc-choix button[data-action="tenues"]', { timeout: 8000 }).catch(() => note('Skins : pas de bouton « Changer de tenue » devant le casier'));
     await p.tap('.monde-carte .mc-choix button[data-action="tenues"]'); await pause(700);
   };
   const skins = () => p.$$eval('.mc-tenues .mc-skins button', (l) => l.map((b) => `${b.dataset.skin}:${b.querySelector('small').textContent}`));
+  // Sur la fiche d'une carte de la personne (ici Malik, par le tapis « Mon équipe ») : volet « Style et cadre ».
+  await allerScene('equipe-monde-tapis');
+  for (let i = 0; i < 8 && (await p.$('.scene-dialogue [data-suite]')); i++) { await p.tap('.scene-dialogue [data-suite]'); await pause(400); }
+  await p.tap('.monde-carte .mc-choix button[data-action="equipe"]'); await pause(700);
+  await p.evaluate(() => document.querySelector('[data-ecran-equipe-monde] [data-em-tournois]')?.scrollIntoView({ block: 'center' })); await pause(200);
+  await p.tap('[data-ecran-equipe-monde] [data-em-tournois]'); await pause(900);
+  await p.tap('[data-me-carte="classique-malik"]'); await pause(400);
+  await p.tap('[data-me-fiche]'); await pause(900);
+  await p.tap('[data-fi-volet="style"]'); await pause(500);
+  const puces = () => p.$$eval('.fi-volet [data-skin-monde]', (l) => l.map((b) => `${b.dataset.skinMonde}:${b.getAttribute('aria-pressed') ?? ''}`));
+  verifier((await puces()).join(' ') === 'malik:false', `Skins : la fiche de Malik devrait proposer son skin (${(await puces()).join(' ')})`);
+  await p.tap('.fi-volet [data-skin-monde="malik"]'); await pause(500);
+  verifier((await puces()).join(' ') === 'malik:true aucun:', `Skins : sur la fiche, Malik devrait être porté (${(await puces()).join(' ')})`);
+  verifier((await sauve()) === 'malik', 'Skins : le skin mis sur la fiche n\'est pas sauvegardé');
+  await attendreJoueur('malik');
+  // Le skin ne change que le corps : la tête reste celle du joueur (Corentin, 10/12/2026).
+  verifier((await p.evaluate(() => window.__monde.etatAction().modeles.tete)) === MOI, 'Skins : avec le skin de Malik, la tête devrait rester celle du joueur');
+  await controle('Skins, fiche de la carte'); await photo('skins-fiche');
+  await p.tap('.fi-volet [data-skin-monde="aucun"]'); await pause(500);
+  verifier((await sauve()) === null && (await puces()).join(' ') === 'malik:false', 'Skins : « Reprendre mon personnage » ne marche pas sur la fiche');
+  await attendreJoueur(MOI);
+  // Au casier « Mes tenues » du Vestiaire.
   await allerScene('skins');
-  await attendreJoueur('cocoach');
+  await attendreJoueur(MOI);
   await ouvrirCasier();
   verifier((await skins()).join(' ') === 'aucun:Porté tony:Mettre eric:Mettre', `Skins : rangée inattendue (${(await skins()).join(' ')})`);
   await controle('Skins, casier'); await photo('skins-casier');
@@ -2355,11 +2385,11 @@ if (process.env.SKINS) {
   // Retour dans le jeu : le skin est toujours là, sans repasser par le modèle habituel.
   await p.evaluate(() => { location.hash = '#monde'; }); await p.reload(); await attendreMonde(60000); await pause(1000);
   await attendreJoueur('tony');
-  verifier(!(await p.evaluate(() => window.__monde.etatAction().modeles.lus.includes('cocoach'))), 'Skins : le modèle habituel a été lu pour rien au retour');
+  verifier((await p.evaluate(() => window.__monde.etatAction().modeles.tete)) === MOI, 'Skins : au retour, la tête devrait rester celle du joueur'); // le modèle habituel est lu pour sa tête
   await ouvrirCasier();
   await p.tap('.mc-tenues .mc-skins button[data-skin="aucun"]'); await pause(500);
   verifier((await sauve()) === null, 'Skins : « Mon personnage » n\'enlève pas le skin');
-  await attendreJoueur('cocoach');
+  await attendreJoueur(MOI);
   await photo('skins-retire');
   await bilan();
 }

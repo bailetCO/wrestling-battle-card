@@ -159,14 +159,14 @@ test('Relevé : enchaînement au sol : l’attaquant ne se relève pas (aucune a
 test('Relevé : la position de chacun selon le moment où l’action s’arrête', () => {
   assert.deepEqual(positionsA(DJ, 0.1), { attaquant: 'debout', defenseur: 'debout' });
   assert.deepEqual(positionsA(DJ, 0.6), { attaquant: 'genou-pied', defenseur: 'debout' });
-  assert.deepEqual(positionsA(DJ, 1), { attaquant: 'sur-adversaire', defenseur: 'dos' });
-  assert.deepEqual(positionsA(DJ, dureeAction(DJ)), { attaquant: 'sur-adversaire', defenseur: 'dos' }, 'à la fin');
+  assert.deepEqual(positionsA(DJ, 1), { attaquant: 'en-travers', defenseur: 'dessous' });
+  assert.deepEqual(positionsA(DJ, dureeAction(DJ)), { attaquant: 'en-travers', defenseur: 'dessous' }, 'à la fin');
   assert.deepEqual(positionsA('inconnue', 1), { attaquant: 'debout', defenseur: 'debout' });
 });
 
 test('Relevé : il part de la pose où il est, passe par chaque temps, et finit debout, droit', () => {
   const fin = poseAction(DJ, dureeAction(DJ))!;
-  for (const [position, depart] of [['dos', fin.defenseur], ['sur-adversaire', fin.attaquant]] as const) {
+  for (const [position, depart] of [['dessous', fin.defenseur], ['en-travers', fin.attaquant]] as const) {
     const e = etapesReleve(position, { distance: 1.5 });
     const d = instantReleve(e, 0, depart, POSES_RELEVE);
     proche(d.pose.penche, depart.penche); proche(d.pose.haut, depart.haut, `${position} : pas de saut au départ`);
@@ -204,7 +204,7 @@ test('Relevé : celui qui était sur le dos roule face au sol ; il se relève do
 
 test('Relevé : à chaque instant le point le plus bas du corps touche le sol : ni pied ni main dessous, personne en l’air', () => {
   const fin = poseAction(DJ, dureeAction(DJ))!;
-  const departs: Record<string, typeof DEBOUT> = { dos: fin.defenseur, 'sur-adversaire': fin.attaquant };
+  const departs: Record<string, typeof DEBOUT> = { dessous: fin.defenseur, 'en-travers': fin.attaquant };
   for (const position of positionsDeFin()) {
     const depart = departs[position] ?? posee(POSES_RELEVE[position]), e = etapesReleve(position, { distance: 1 }), debut1 = e[0].fin;
     for (let t = 0; t <= finReleve(e) + 0.1; t += 1 / 60) {
@@ -212,14 +212,15 @@ test('Relevé : à chaque instant le point le plus bas du corps touche le sol : 
       if (i.etape === 'retour') continue; // il marche : un pied se lève
       const bas = i.pose.haut + plusBas(i.pose);
       // Pendant le premier temps, l'écart de la pose de départ (posée par l'action) s'efface.
-      assert.ok(Math.abs(bas) < (t < debut1 ? 0.03 : 1e-9), `${position} à ${t.toFixed(2)} s (${i.etape}) : le plus bas est à ${bas.toFixed(3)} taille du sol`);
+      assert.ok(Math.abs(bas) < (t < debut1 ? 0.05 : 1e-9), // 0,05 : la pose de fin écarte les bras, ce que ce calcul ne compte pas
+        `${position} à ${t.toFixed(2)} s (${i.etape}) : le plus bas est à ${bas.toFixed(3)} taille du sol`);
     }
   }
 });
 
 test('Relevé : le mouvement est continu, sans à-coup, pour toutes les positions', () => {
   const fin = poseAction(DJ, dureeAction(DJ))!;
-  const departs: Record<string, typeof DEBOUT> = { dos: fin.defenseur, 'sur-adversaire': fin.attaquant };
+  const departs: Record<string, typeof DEBOUT> = { dessous: fin.defenseur, 'en-travers': fin.attaquant };
   for (const position of positionsDeFin()) {
     const depart = departs[position] ?? posee(POSES_RELEVE[position]), e = etapesReleve(position, { distance: 1.5, attente: 0.75 });
     for (let t = 0; t < finReleve(e); t += 1 / 60) {
@@ -251,7 +252,25 @@ test('Relevé : les poses clés ressemblent à ce qu’elles disent', () => {
   assert.ok(hanche(P.appui) > hanche(P['sur-adversaire']) + 0.3, 'les hanches montent');
   assert.ok(P.appui.penche > quart, 'la tête reste en bas');
   assert.ok(P.redresse.penche < P.appui.penche && P.redresse.penche > 0, 'puis il redresse le haut du corps');
-  // La fin de la double jambe est bien la position « sur l'adversaire ».
+  // La fin de la double jambe : l'attaquant « en travers », celui du dessous sur le dos.
   const fin = poseAction(DJ, dureeAction(DJ))!;
-  proche(fin.attaquant.penche, P['sur-adversaire'].penche);
+  proche(fin.attaquant.penche, P['en-travers'].penche);
+  assert.ok(Math.abs(fin.defenseur.penche - P.dessous.penche) < 1e-3);
+});
+
+test('Relevé : après la double jambe, celui du dessous se relève d’abord en s’appuyant sur l’autre, qui roule sur le ventre puis repasse à quatre pattes (Corentin, 11/12/2026)', () => {
+  assert.deepEqual(chaineReleve('dessous'), ['dessous', 'assis', 'genou-pied', 'debout']);
+  assert.deepEqual(chaineReleve('en-travers'), ['en-travers', 'ventre', 'quatre-pattes', 'genoux', 'genou-pied', 'debout']);
+  const plan = planReleve({ attaquant: 'en-travers', defenseur: 'dessous' }, { attaquant: 1, defenseur: 1 });
+  const quand = (e: typeof plan.attaquant, id: string) => e.find((x) => x.id === id)!;
+  assert.equal(plan.defenseur[0].debut, 0);
+  // L'attaquant commence à rouler quand l'autre commence à s'asseoir, pas avant.
+  proche(quand(plan.attaquant, 'ventre').debut, quand(plan.defenseur, 'assis').debut);
+  // Celui du dessous est debout le premier ; le joueur reprend la main quand il est debout à son tour.
+  assert.ok(quand(plan.defenseur, 'debout').fin < quand(plan.attaquant, 'debout').fin);
+  proche(plan.main, finReleve(plan.attaquant));
+  proche(instantPhrase(plan), quand(plan.defenseur, 'assis').debut);
+  // Les autres fins d'action ne changent pas : l'attaquant d'abord.
+  const autre = planReleve({ attaquant: 'sur-adversaire', defenseur: 'dos' }, { attaquant: 1, defenseur: 1 });
+  assert.ok(autre.attaquant[1].debut < autre.defenseur[1].debut);
 });

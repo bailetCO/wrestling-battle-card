@@ -60,11 +60,12 @@ def detourer(case):
     return out
 
 
-def importer(chemin, noms=NOMS, prefixe='monde-'):
+def importer(chemin, noms=NOMS, prefixe='monde-', cote=4):
+    """`cote` : le nombre de cases par ligne et par colonne de la planche (4 × 4 par défaut)."""
     planche = Image.open(chemin).convert('RGB')
-    cw, ch = planche.width // 4, planche.height // 4
+    cw, ch = planche.width // cote, planche.height // cote
     for i, nom in enumerate(noms):
-        c, l = i % 4, i // 4
+        c, l = i % cote, i // cote
         ico = detourer(planche.crop((c * cw, l * ch, (c + 1) * cw, (l + 1) * ch)))
         boite = ico.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()
         assert boite, f'case vide : {nom}'

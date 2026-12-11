@@ -77,12 +77,19 @@ export const enchaineAuSol = (action: string): boolean => V.enchainements.includ
 
 /**
  * Le relevé des deux lutteurs. `positions` : celle de chacun à la fin de l'action ; `distances` : les mètres qui
- * séparent chacun de sa place une fois debout. L'attaquant se relève d'abord ; celui du dessous s'installe, attend
+ * séparent chacun de sa place une fois debout. En général l'attaquant se relève d'abord ; celui du dessous s'installe, attend
  * que l'autre ne pèse plus sur lui, puis se relève à son tour. `enchaine` : l'attaquant enchaîne au sol : il ne se
  * relève pas ici (ses temps sont vides), et celui du dessous non plus : l'action suivante prend la suite.
  */
 export function planReleve(positions: { attaquant: string; defenseur: string }, distances: { attaquant: number; defenseur: number } = { attaquant: 0, defenseur: 0 }, enchaine = false): PlanReleve {
   if (enchaine) return { attaquant: [], defenseur: [], main: 0, fin: 0 };
+  // Celui du dessous d'abord (fin de la double jambe) : il s'appuie sur l'attaquant pour s'asseoir ; l'attaquant roule
+  // sur le ventre dès que l'autre commence, puis repasse à quatre pattes.
+  if (V.dessousDabord.includes(positions.defenseur)) {
+    const dessous = etapesReleve(positions.defenseur, { distance: distances.defenseur });
+    const dessus = etapesReleve(positions.attaquant, { distance: distances.attaquant, attente: dessous[1]?.debut ?? 0 });
+    return { attaquant: dessus, defenseur: dessous, main: finReleve(dessus), fin: Math.max(finReleve(dessus), finReleve(dessous)) };
+  }
   const attaquant = etapesReleve(positions.attaquant, { distance: distances.attaquant });
   const defenseur = etapesReleve(positions.defenseur, { distance: distances.defenseur, attente: finAppui(attaquant) });
   return { attaquant, defenseur, main: finReleve(attaquant), fin: Math.max(finReleve(attaquant), finReleve(defenseur)) };
@@ -132,11 +139,18 @@ export function plusBas(pose: PoseReleve, g: Gabarit = V.gabarit): number {
   const cp = Math.cos(pose.penche), sp = Math.sin(pose.penche), cr = Math.cos(pose.roule ?? 0), sr = Math.sin(pose.roule ?? 0);
   // Un point du corps (x : vers sa gauche, y : vers sa tête, z : vers l'avant) → sa hauteur une fois roulé puis penché.
   const hauteur = (x: number, y: number, z: number) => y * cp - (-x * sr + z * cr) * sp;
-  const membre = (x: number, y: number, longueur: number, angle: number) => hauteur(x, y - longueur * Math.cos(angle), longueur * Math.sin(angle));
   const a = (nom: string) => pose.pieces[nom] ?? 0, e = g.epaisseur;
+  // Un membre en deux morceaux (cuisse et tibia, bras et avant-bras), moitié-moitié : le plus bas de son articulation
+  // du milieu (genou, coude) et de son bout (pied, main). `plie` : l'angle du tibia ou de l'avant-bras par rapport au
+  // premier morceau, dans le sens du pantin (genou : le pied part en arrière ; coude : la main monte vers l'avant).
+  // Sans pli (modèle à six pièces), c'est le membre droit d'avant.
+  const membre = (x: number, y: number, longueur: number, angle: number, plie: number, bout: number) => {
+    const l = longueur / 2, my = y - l * Math.cos(angle), mz = l * Math.sin(angle);
+    return Math.min(plie ? hauteur(x, my, mz) - bout : Infinity, hauteur(x, my - l * Math.cos(angle + plie), mz + l * Math.sin(angle + plie)) - bout);
+  };
   return Math.min(
-    membre(g.demiHanche, g.hanche, g.jambe, a('jambeGauche')) - e.pied, membre(-g.demiHanche, g.hanche, g.jambe, a('jambeDroite')) - e.pied,
-    membre(g.demiEpaule, g.epaule, g.bras, a('brasGauche')) - e.main, membre(-g.demiEpaule, g.epaule, g.bras, a('brasDroit')) - e.main,
+    membre(g.demiHanche, g.hanche, g.jambe, a('jambeGauche'), -a('tibiaGauche'), e.pied), membre(-g.demiHanche, g.hanche, g.jambe, a('jambeDroite'), -a('tibiaDroit'), e.pied),
+    membre(g.demiEpaule, g.epaule, g.bras, a('brasGauche'), a('avantBrasGauche'), e.main), membre(-g.demiEpaule, g.epaule, g.bras, a('brasDroit'), a('avantBrasDroit'), e.main),
     hauteur(g.demiHanche, g.hanche, 0) - e.hanche, hauteur(-g.demiHanche, g.hanche, 0) - e.hanche,
     hauteur(g.demiEpaule, g.epaule, 0) - e.epaule, hauteur(-g.demiEpaule, g.epaule, 0) - e.epaule,
     hauteur(0, 1 - e.tete, 0) - e.tete);

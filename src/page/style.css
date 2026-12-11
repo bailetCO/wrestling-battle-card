@@ -4367,7 +4367,9 @@ body.dans-monde:has(.mp-voile) :is(.monde-objectif, .monde-menus, .monde-plan, .
 .monde-ciel { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: 98px; z-index: 4; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
 .monde-ciel .mc-signe { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; line-height: 1; background: rgba(6, 17, 39, 0.72); border: 2px solid #e8b64c; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
 .monde-ciel[data-creneau="nuit"] .mc-signe { border-color: #9db4ff; }
-.monde-ciel .mc-annonce { opacity: 0; padding: 5px 10px; border-radius: 14px; background: rgba(6, 17, 39, 0.82); color: #eef2f8; font-size: 13px; font-weight: 700; white-space: nowrap; }
+/* L'annonce (« Le jour se lève ») s'affiche sous la mini-carte, à gauche de la montre : à côté du signe, elle passait sous
+   la carte (coupée) et sur la pastille des pièces (Corentin, iPhone, 10/12/2026). */
+.monde-ciel .mc-annonce { position: absolute; top: 124px; right: -24px; opacity: 0; padding: 5px 10px; border-radius: 14px; background: rgba(6, 17, 39, 0.82); color: #eef2f8; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .monde-ciel.change .mc-signe { animation: ciel-tourne 1.2s ease-out; }
 .monde-ciel.change .mc-annonce { animation: ciel-annonce 4s ease-out; }
 @keyframes ciel-tourne { 0% { transform: rotate(-180deg) scale(0.3); opacity: 0; } 60% { transform: rotate(10deg) scale(1.25); opacity: 1; } 100% { transform: none; } }
@@ -4384,13 +4386,16 @@ body.dans-monde .coup-de-pouce { display: none; }
    en bas, sous le pouce, la barre des boutons (Menus, Sac, Quêtes). */
 /* La barre du bas (Corentin, 10/12/2026) : habillage peint (public/ui/monde/barre-bas.webp, trois cases), icônes en
    volume, et le bouton s'enfonce quand on le touche. Sans l'image, elle garde un fond uni (md-sans-fond). */
-/* L'action de lutte du joueur (Corentin, 10/12/2026) : un bouton d'action du monde, à part des fenêtres, au-dessus de la barre du bas (plus haut que « Position sauvegardée » et que la bulle « Entrer »). */
-.monde-action { position: absolute; z-index: 4; left: 14px; bottom: calc(212px + env(safe-area-inset-bottom)); min-width: 52px; min-height: 52px; padding: 10px 20px; border: 2px solid #e8b64c; border-radius: 26px; background: #c8102e; color: #fff; font: 800 16px/1.1 var(--police), system-ui, sans-serif; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .08s, scale .08s; }
-.monde-action:active { filter: brightness(.85); scale: .96; }
-.monde-action[hidden] { display: none; }
+/* Les gestes de lutte du joueur (Corentin, 10/12/2026) : un rang de boutons ronds à pictogramme (un par geste), à part des fenêtres, au-dessus de la barre du bas (plus haut que « Position sauvegardée » et que la bulle « Entrer »). */
+.monde-actions { position: absolute; z-index: 4; left: 14px; bottom: calc(212px + env(safe-area-inset-bottom)); display: flex; gap: 10px; }
+.monde-actions[hidden] { display: none; }
+.monde-action { display: grid; place-items: center; width: 58px; height: 58px; padding: 0; border: 2px solid #e8b64c; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #e63a52, #c8102e 60%, #8f0a20); color: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .4), inset 0 -3px 0 rgba(0, 0, 0, .22); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: filter .08s, scale .08s; }
+.monde-action svg { width: 44px; height: 44px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
+.monde-action img { width: 50px; height: 50px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
+.monde-action:active { filter: brightness(.85); scale: .94; }
 /* Devant un personnage, sa petite fenêtre descend jusqu'au milieu de l'écran (encart « Style de lutte », 10/12/2026) :
    le bouton d'action passe dessous, juste au-dessus de la barre du bas, pour ne jamais être recouvert. */
-.monde:has(> .monde-voile.libre) > .monde-action { bottom: calc(100px + env(safe-area-inset-bottom)); }
+.monde:has(> .monde-voile.libre) > .monde-actions { bottom: calc(100px + env(safe-area-inset-bottom)); }
 /* « Prendre le dos » (combats du monde ouvert, 10/12/2026) : petit bouton éphémère dans la case du tour, au-dessus
    des actions, même esprit que le bouton « Double jambe » du monde. Le liseré se vide pendant le délai. */
 .combat .prendre-dos { position: absolute; z-index: 6; left: 50%; bottom: 10px; translate: -50% 0; display: flex; align-items: center; gap: 10px; min-height: 52px; max-width: calc(100% - 20px); padding: 8px 14px 8px 20px; border: 2px solid #e8b64c; border-radius: 26px; background: #c8102e; color: #fff; font: 800 16px/1.1 var(--police), system-ui, sans-serif; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent; touch-action: manipulation; animation: prendre-dos-arrive .18s ease-out; }
@@ -4400,7 +4405,7 @@ body.dans-monde .coup-de-pouce { display: none; }
 @keyframes prendre-dos-arrive { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
 @keyframes prendre-dos-delai { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .combat .prendre-dos { animation: none; } }
-body.dans-monde:has(.mp-voile) .monde-action, body.monde-fenetre .monde-action { visibility: hidden; }
+body.dans-monde:has(.mp-voile) .monde-actions, body.monde-fenetre .monde-actions { visibility: hidden; }
 /* La phrase d'un personnage après l'action : une bulle au-dessus de sa tête. */
 .monde-replique { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; max-width: 250px; box-sizing: border-box; padding: 10px 14px; border-radius: 16px; background: #fff8e6; color: #061127; font: 700 15px/1.35 system-ui, -apple-system, sans-serif; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); pointer-events: none; will-change: transform; }
 .monde-replique[hidden] { display: none; }
@@ -4560,7 +4565,7 @@ body.monde-fenetre #app, .monde-entete { animation: monde-monte .18s ease-out; }
 .monde-carte .mc-choix button:active, .monde-croix:active, .monde-objectif:active, .monde-bulle:active { filter: brightness(.82); scale: .96; }
 /* Objectif court, en haut du monde (un appui : le conseil de Darius). Caché quand une section est ouverte. */
 .monde-objectif { position: absolute; top: calc(76px + env(safe-area-inset-top)); left: 12px; z-index: 3; min-height: 44px; max-width: calc(100% - 140px); padding: 0; border: 0; background: none; cursor: pointer; }
-.monde-objectif span { display: block; padding: 7px 14px 7px 30px; border-radius: 16px; border: 1px solid #e8b64c; background: rgba(6, 17, 39, .82) radial-gradient(circle at 15px 50%, #f2a33a 0 5px, transparent 6px); color: #eef2f8; font: 700 13px/1.25 system-ui, -apple-system, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.monde-objectif span { display: block; padding: 7px 14px 7px 30px; border-radius: 16px; border: 1px solid #e8b64c; background: rgba(6, 17, 39, .82) radial-gradient(circle at 15px 50%, #f2a33a 0 5px, transparent 6px); color: #eef2f8; font: 700 13px/1.25 system-ui, -apple-system, sans-serif; text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } /* un conseil long passe sur deux lignes au lieu d'être coupé (Corentin, iPhone, 10/12/2026) */
 .monde-objectif span:empty { display: none; }
 body.monde-fenetre .monde-objectif { display: none; }
 /* Alerte : quelque chose attend le joueur ici (cadeau du jour, récompenses à ouvrir). */

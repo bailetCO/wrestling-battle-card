@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
 import { LIEUX } from '../src/monde/lieux';
-import { balancement, estObjetModele, hauteurModele, modeleDe, modelePrevu, modelesDuLieu, modelesUtiles, MODELE_JOUEUR, PIECES_OBJET, PIECES_PERSONNAGE } from '../src/moteur/modeles-monde';
+import { balancement, estObjetModele, hauteurModele, modeleDe, modelePrevu, modelesDuLieu, modelesUtiles, MODELE_JOUEUR, PIECES_ARTICULEES, PIECES_OBJET, PIECES_PERSONNAGE } from '../src/moteur/modeles-monde';
 
 const M = REGLES.monde.modeles, DOSSIER = 'src/monde/modeles';
 const FICHIERS = readdirSync(DOSSIER).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4)).sort();
@@ -20,11 +20,11 @@ function lire(nom: string) {
 test('Modèles 3D : chaque créateur branché a son modèle, là où il apparaît', () => {
   const attendus: Record<string, string> = {
     'vestiaire-gardien': 'eric', 'forge-forgeron': 'tony', facteur: 'resul', 'ecole-david': 'coachdavilutte', 'boutique-objets': 'jo',
-    quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe', 'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
+    quentin: 'quentin', 'club-malik': 'mannequin-rouge', 'sable-christophe': 'christophe', 'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
     'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
   };
   for (const [id, nom] of Object.entries(attendus)) assert.equal(modeleDe(id, FICHIERS), nom, id);
-  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'cocoach', 'le joueur a le modèle de Cocoach');
+  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'mannequin-bleu', 'provisoire : le joueur porte le mannequin à 15 pièces');
 });
 
 test('Modèles 3D : les professeurs incognito et Jo au Marché de Noël portent leur modèle habituel en attendant leur tenue', () => {
@@ -77,6 +77,7 @@ test('Modèles 3D : Micka n’est pas rangé dans le jeu (aucun personnage du mo
 
 test('Modèles 3D : un personnage a ses six pièces, chacune attachée à son articulation (pivot gardé après l’allègement)', () => {
   for (const nom of new Set([M.joueur, ...Object.values(M.personnages)])) {
+    if (lire(nom).j.nodes.some((x) => x.name === 'Hips')) continue; // gabarit à 15 pièces : test suivant
     const { j } = lire(nom), noeud = (n: string) => j.nodes.find((x) => x.name === n);
     for (const piece of PIECES_PERSONNAGE) assert.ok(noeud(piece), `${nom} : pièce ${piece}`);
     const corps = noeud('Body')!;
@@ -90,6 +91,27 @@ test('Modèles 3D : un personnage a ses six pièces, chacune attachée à son ar
     const [tete, bg, bd, jg, jd] = ['Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'].map((p) => noeud(p)!.translation!);
     assert.ok(Math.abs(tete[0]) < 1e-6 && tete[1] > bg[1] && bg[1] > jg[1] && jg[1] > 0.5, `${nom} : hauteurs des pivots`);
     assert.ok(Math.abs(bg[0] + bd[0]) < 1e-6 && Math.abs(jg[0] + jd[0]) < 1e-6 && bg[0] > jg[0] && jg[0] > 0, `${nom} : pivots en miroir`);
+    assert.ok(!j.skins?.length && !j.animations?.length, `${nom} : ni squelette ni animation`);
+  }
+});
+
+test('Modèles 3D : le mannequin provisoire a les 15 pièces du gabarit, chacune portée par la bonne et sur son articulation', () => {
+  assert.equal(M.joueur, 'mannequin-bleu');
+  assert.equal(M.personnages['club-malik'], 'mannequin-rouge');
+  assert.deepEqual(M.enReserve, ['malik'], 'le modèle de Malik reste rangé pour son retour');
+  for (const nom of ['mannequin-bleu', 'mannequin-rouge']) {
+    const { j } = lire(nom), noeud = (n: string) => j.nodes.find((x) => x.name === n);
+    assert.equal(Object.keys(PIECES_ARTICULEES).length, 15);
+    for (const [piece, parent] of Object.entries(PIECES_ARTICULEES)) {
+      const n = noeud(piece);
+      assert.ok(n, `${nom} : pièce ${piece}`);
+      assert.ok(!n.scale && !n.rotation && n.mesh === undefined && n.translation, `${nom} : ${piece} garde son articulation intacte`);
+      if (parent) assert.ok((noeud(parent)!.children ?? []).includes(j.nodes.indexOf(n)), `${nom} : ${piece} est porté par ${parent}`);
+    }
+    // Les mesures du gabarit : cuisse 0,42, tibia 0,40, bras 0,28, avant-bras 0,25 ; gauche et droite en miroir.
+    const y = (p: string) => noeud(p)!.translation![1], x = (p: string) => noeud(p)!.translation![0];
+    assert.ok(Math.abs(y('LeftShin') + 0.42) < 1e-4 && Math.abs(y('LeftFoot') + 0.40) < 1e-4 && Math.abs(y('LeftForeArm') + 0.28) < 1e-4 && Math.abs(y('LeftHand') + 0.25) < 1e-4, `${nom} : longueurs`);
+    for (const p of ['Arm', 'Leg']) assert.ok(Math.abs(x('Left' + p) + x('Right' + p)) < 1e-6 && x('Left' + p) > 0, `${nom} : ${p} en miroir`);
     assert.ok(!j.skins?.length && !j.animations?.length, `${nom} : ni squelette ni animation`);
   }
 });
@@ -124,7 +146,7 @@ test('Modèles 3D : un lieu ne charge que les modèles de ses personnages', () =
   const de = (lieu: string) => modelesDuLieu(LIEUX[lieu].objets.map((o) => o.id), FICHIERS);
   assert.deepEqual(de('vestiaire'), ['eric']);
   assert.deepEqual(de('forge'), ['tony']);
-  assert.deepEqual(de('club'), ['malik']);
+  assert.deepEqual(de('club'), ['mannequin-rouge']);
   assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric', 'resul', 'tony']);
   assert.deepEqual(de('ile'), ['casier-13', 'quentin', 'resul']);
   assert.deepEqual(modelesDuLieu(['club-darius', 'jarvis'], FICHIERS), []);
