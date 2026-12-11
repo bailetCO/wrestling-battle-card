@@ -821,7 +821,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (nom === modeleVoulu) return;
     modeleVoulu = nom;
     chargerModeleNomme(nom)
-      // Un skin ne change que le corps : le joueur garde sa tête (REGLES.skins.tete).
+      // REGLES.skins.tete : 'skin' = le personnage entier ; 'joueur' = le joueur garde sa tête (modèles à pièces seulement).
       .then((g) => (nom !== modeleHabituel && REGLES.skins.tete === 'joueur'
         ? chargerModele(MODELE_JOUEUR).then((moi) => ({ g, pose: nom, tete: grefferTete(g, moi) ? modeleHabituel : nom }), () => ({ g, pose: nom, tete: nom }))
         : { g, pose: nom, tete: nom }), () => chargerModele(MODELE_JOUEUR).then((g) => ({ g, pose: modeleHabituel, tete: modeleHabituel })))

@@ -385,3 +385,11 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - À décider avec Corentin avant de le brancher pour de bon : son poids (550 Ko, la limite est 150 Ko par modèle) et la greffe
   de tête des skins, qui ne marche qu'avec des pièces rigides. Défauts connus du fichier : pas d'yeux, mains et visage sans
   géométrie, cheveux et barbe déchirés ; une version corrigée est annoncée.
+
+## Cocoach « équilibré » provisoire branché pour le joueur (11/12/2026, discussion secondaire)
+- Décisions de Corentin (QCM) : le brancher tout de suite, l'alléger (limite 300 Ko), un skin = le personnage entier.
+- Fichier : `src/monde/modeles/cocoach-equilibre.glb`, 241 Ko (reçu 550 Ko ; allégé par `@gltf-transform/cli optimize`,
+  `--compress quantize --texture-compress webp`, sans simplifier ni fusionner : squelette de 32 os intact, 15 os du gabarit).
+- Remplacement par la version corrigée : même nom de fichier, même allègement ; le test « modèle à squelette » dit s'il convient.
+- `REGLES.monde.modeles.poidsMaxSquelette` (300 Ko) ; `REGLES.skins.tete` = `'skin'` ; `mannequin-bleu` gardé en réserve.
+- Défauts connus du provisoire (silhouette mince, pas d'yeux, cheveux et barbe déchirés, couleurs pâles) : attendus, non retouchés ici.

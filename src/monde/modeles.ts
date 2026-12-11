@@ -51,6 +51,8 @@ export function chargerModeleNomme(nom: string): Promise<THREE.Group> {
     const lampes: THREE.Object3D[] = [];
     g.scene.traverse((o) => { if ((o as THREE.Light).isLight) lampes.push(o); });
     lampes.forEach((l) => l.removeFromParent());
+    // Un modèle à squelette bouge loin de sa pose de repos (couché, penché) : on ne le cache jamais d'après sa boîte de repos.
+    g.scene.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) o.frustumCulled = false; });
     ok(g.scene);
   }, raté)));
 }
