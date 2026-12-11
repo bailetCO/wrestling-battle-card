@@ -22,7 +22,9 @@ test('styles : chaque adversaire nommé du monde ouvert a un style dans la confi
   for (const qui of ['malik', 'rival', 'toto', 'coureur']) assert.ok(STYLES_LUTTE.includes(P[qui]), qui);
   for (const pont of Object.values(REGLES.ponts)) for (const g of pont.gardiens) assert.ok(STYLES_LUTTE.includes(P[g.perso]), g.perso);
   // Aucune ligne orpheline : chaque personnage de la liste existe.
-  const connus = new Set(['malik', 'rival', 'toto', 'coureur', ...Object.values(REGLES.ponts).flatMap((p) => p.gardiens.map((g) => g.perso))]);
+  // Les cinq champions de quartier de New York (REGLES.tour.arenes) ont le leur aussi.
+  for (const c of REGLES.tour.arenes.champions) assert.equal(P[c.id], c.style, c.id);
+  const connus = new Set(['malik', 'rival', 'toto', 'coureur', ...REGLES.tour.arenes.champions.map((c) => c.id), ...Object.values(REGLES.ponts).flatMap((p) => p.gardiens.map((g) => g.perso))]);
   for (const qui of Object.keys(P)) assert.ok(connus.has(qui), qui);
 });
 
@@ -41,9 +43,13 @@ test('fiche de l\'adversaire : chaque style a un mot simple et une courte phrase
   assert.equal(new Set(STYLES_LUTTE.map((s) => ficheStyle(s).phrase)).size, STYLES_LUTTE.length); // une phrase par style
 });
 
-test('fiche de l\'adversaire : tout adversaire du monde montre l\'un des six mots (jamais « Équilibré »)', () => {
+test('fiche de l\'adversaire : tout adversaire du monde montre l\'un des six mots (jamais « Équilibré », sauf Jake Morrow)', () => {
   const six = ['Attaquant', 'Contreur', 'Endurant', 'Rusé', 'Technicien', 'Finisseur'];
-  for (const style of Object.values(REGLES.cerveau.stylesMonde.personnages)) assert.ok(six.includes(ficheStyle(style).mot), style);
+  // La seule exception (Corentin, 11/12/2026) : Jake Morrow, champion de Midtown, est « Équilibré ».
+  for (const [qui, style] of Object.entries(REGLES.cerveau.stylesMonde.personnages)) {
+    if (qui === 'jake-morrow') assert.equal(ficheStyle(style).mot, 'Équilibré');
+    else assert.ok(six.includes(ficheStyle(style).mot), `${qui} : ${style}`);
+  }
   // Île des Lutteurs, avis de recherche : le style vient de la carte.
   for (const l of [...LUTTEURS, ...habillagesIle().map(trouverLutteur)]) assert.ok(six.includes(ficheStyle(styleAdversaireMonde(null, l)).mot), l.id);
 });

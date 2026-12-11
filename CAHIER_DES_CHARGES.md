@@ -2620,7 +2620,7 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
 
 - **Cinq champions, un par arène**, debout devant son arène : Tyrell Banks (Harlem, attaquant), Grace Whitman (Upper East
   Side, technicienne), Jake Morrow (Midtown, équilibré), Lena Santoro (Greenwich Village, rusée), Victor Stern (Wall
-  Street, finisseur). Personnages inventés. Le joueur lutte avec son lutteur ou une carte de son équipe.
+  Street, finisseur). Jake Morrow est le seul adversaire du monde ouvert à montrer « Équilibré » (exception voulue). Personnages inventés. Le joueur lutte avec son lutteur ou une carte de son équipe.
 - **Ordre libre, force qui monte** : le 1er champion battu est « facile », puis « normal », « normal, carte de niveau 2 »,
   « fort, niveau 2 », et le 5e « fort, niveau 3 », quel que soit le quartier. Le champion lutte avec sa carte Épique.
 - **Première victoire** : 100 pièces et **sa carte Épique** (une seule fois). **Les cinq arènes** : 500 pièces de plus.
