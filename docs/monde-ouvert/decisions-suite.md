@@ -675,3 +675,15 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - Les deux mannequins restent rangés (`enReserve`) pour les essais. L'île charge maintenant aussi le modèle du Rival.
 - Vu sur les photos : debout et double jambe corrects pour les trois. À surveiller : pieds légèrement pointés vers le bas
   au repos ; Cocoach mesure 1,75 (les autres 1,70). Les 21 autres attendent l'accord de Corentin sur ces photos.
+
+## Combat 3D : branche fusionnée dans monde-ouvert ; salles en ligne, réponses de Corentin (11/12/2026, QCM) — pas encore codé
+- À la demande de Corentin, `claude/combat-3d-review-u1noi9` a été poussée dans `monde-ouvert` en avance rapide (b1731cca),
+  après reprise de monde-ouvert (Cocoach corrigé, Malik et le Rival à squelette : ils prennent bien la garde sur le tapis)
+  et contrôle complet (1 981 tests, `TAPIS=1` sans défaut).
+- **Salles en ligne du combat au chrono**, réponses : entrée par l'écran « Amis » actuel (code de 4 lettres), puis aussi par
+  la Maison du club ; le mode part dans la **version des joueurs, caché** (il ne s'ouvre que pour qui tape le code d'une
+  salle créée par l'administrateur) ; **cartes de base pour les deux** ; **aucune récompense** pour l'instant.
+- Constat technique (repérage du combat entre amis existant) : il envoie l'état entier à chaque tour par la base temps réel
+  de Firebase, avec un relais MQTT en secours ; rien n'est prévu pour 10 à 20 envois par seconde. Le relais MQTT convient au
+  temps réel et ne demande aucun changement côté serveur. Plan : le téléphone qui crée la salle arbitre le combat (il fait
+  tourner les règles), l'autre envoie ses gestes et reçoit l'état une dizaine de fois par seconde.
