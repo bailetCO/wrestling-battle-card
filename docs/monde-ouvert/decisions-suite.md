@@ -1085,3 +1085,11 @@ dans l'arène, Légendaire dans la tour.
   gardés : décisions, journal, LISEZ-MOI des lots, scene.ts — `tourner` + `rouler`, caméra de ville + `zoomEssai`), puis
   versée dans monde-ouvert. 2 095 tests réussis. Robot, tour complet : les deux défauts « Mon équipe » ont disparu ; le
   troisième (« Régler le monde ») venait du robot, en retard sur le menu regroupé (forme / style) : contrôle mis à jour.
+
+## Personnages 3D : Resul incognito et Yalouz (11/12/2026, discussion secondaire)
+- Reçus de la discussion locale (page aeb719d2-…) avec l'aventurière de plage. `resul-incognito` (École, forme entière,
+  `memePersonne` → resul) et `yalouz` (allégé, remplace son modèle à pièces) branchés : 21 personnages à squelette en jeu.
+- `aventuriere-beach` : convertie mais bras déformés après conversion (épaules gonflées, avant-bras fins) : squelette
+  réparé à la main côté local, à revoir avec elle avant tout branchement. Reste à livrer : Micka.
+- Déplacements (QCM de Corentin, 11/12/2026) : marche, course et interactions, par des animations toutes faites, la même
+  marche pour tous les personnages. Une seule série d'animations suffit (tous les modèles ont le même gabarit).

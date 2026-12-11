@@ -2307,7 +2307,7 @@ export const REGLES = {
       personnages: {
         'vestiaire-gardien': 'eric', 'ecole-eric': 'eric-incognito',
         'forge-forgeron': 'tony', 'ecole-tony': 'tony-incognito',
-        facteur: 'resul', 'ecole-resul': 'resul',
+        facteur: 'resul', 'ecole-resul': 'resul-incognito',
         'ecole-david': 'coachdavilutte',
         'boutique-objets': 'jo', 'evenement-jo': 'jo',
         quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
@@ -2329,9 +2329,9 @@ export const REGLES = {
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      detailles: ['cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
       // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
-      memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony' } as Record<string, string>,
+      memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony', 'resul-incognito': 'resul' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
       sansModele: ['micka'],
       enReserve: ['mannequin-bleu', 'mannequin-rouge'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai)

@@ -27,10 +27,10 @@ test('Modèles 3D : chaque créateur branché a son modèle, là où il apparaî
   assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'cocoach', 'le joueur porte le Cocoach à squelette');
 });
 
-test('Modèles 3D : Eric et Tony portent leur tenue incognito à l’École ; Resul et Jo au Marché de Noël gardent leur modèle habituel en attendant la leur', () => {
+test('Modèles 3D : Eric, Tony et Resul portent leur tenue incognito à l’École ; Jo au Marché de Noël garde son modèle habituel en attendant la sienne', () => {
   assert.equal(modeleDe('ecole-eric', FICHIERS), 'eric-incognito');
   assert.equal(modeleDe('ecole-tony', FICHIERS), 'tony-incognito');
-  assert.equal(modeleDe('ecole-resul', FICHIERS), 'resul');
+  assert.equal(modeleDe('ecole-resul', FICHIERS), 'resul-incognito');
   assert.equal(modeleDe('evenement-jo', FICHIERS), 'jo');
   assert.equal(modeleDe('competition-commentateur', FICHIERS), 'commentateur');
   assert.equal(modeleDe('club-arbitre', FICHIERS), 'arbitre-club');
@@ -176,10 +176,10 @@ test('Modèles 3D : un lieu ne charge que les modèles de ses personnages', () =
   assert.deepEqual(de('vestiaire'), ['eric']);
   assert.deepEqual(de('forge'), ['tony']);
   assert.deepEqual(de('club'), ['arbitre-club', 'malik']);
-  assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric-incognito', 'resul', 'tony-incognito']);
+  assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric-incognito', 'resul-incognito', 'tony-incognito']);
   assert.deepEqual(de('ile'), ['casier-13', 'quentin', 'resul', 'rival']);
   assert.deepEqual(modelesDuLieu(['club-darius', 'jarvis'], FICHIERS), []);
-  assert.deepEqual(modelesDuLieu(['facteur', 'ecole-resul'], FICHIERS), ['resul'], 'pas de doublon');
+  assert.deepEqual(modelesDuLieu(['vestiaire-gardien', 'vestiaire-gardien'], FICHIERS), ['eric'], 'pas de doublon');
 });
 
 test('Modèles 3D : en marchant, bras et jambes se balancent en opposition ; à l’arrêt, tout revient au repos', () => {
