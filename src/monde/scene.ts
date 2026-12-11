@@ -8,6 +8,7 @@
 // Dans le jeu, ce fichier est construit à part (monde.js) : un joueur qui n'ouvre pas le monde ne le télécharge pas.
 
 import * as THREE from 'three';
+import { actionSolide, rendreSolide } from '../moteur/corps-solides';
 import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
 import { avanceesAction, cadrageAction, cibleAction, departReleve, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
@@ -1286,14 +1287,19 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // le personnage finit seul, revient à sa place, et l'action est finie.
     if (actionJouee) {
       const a = actionJouee, quand = a.instant ?? (maintenant - a.debut) / 1000, T = HAUTEUR_PERSONNAGE, duree = dureeAction(a.action);
-      const pose = poseAction(a.action, Math.min(quand, duree), a.ecart / T), c = a.tete.corps, sx = Math.sin(a.angle), sz = Math.cos(a.angle);
+      const brute = poseAction(a.action, Math.min(quand, duree), a.ecart / T), c = a.tete.corps, sx = Math.sin(a.angle), sz = Math.cos(a.angle);
+      // Corps solides : l'attaquant est arrêté au contact (repoussé, ou soulevé s'il est sur l'autre), les bras se posent au lieu de traverser.
+      const solide = brute && actionSolide(a.action) ? rendreSolide(brute) : null, pose = solide?.pose ?? brute;
       const parti = !c || !tetes.includes(a.tete);
       if (!pose) finirAction(false);
       else if (parti && a.libre) finirAction(false); // le personnage n'est plus là et le joueur est déjà debout
       else {
         const av = avanceesAction(pose, a.ecart / T);
+        if (solide) av.attaquant -= solide.recule;
+        // Le décalage de côté de chacun (`cote` de sa pose), en mètres : vers la gauche de l'attaquant.
+        const gx = Math.cos(a.angle) * T, gz = -Math.sin(a.angle) * T, ca = pose.attaquant.cote ?? 0, cd = pose.defenseur.cote ?? 0;
         // Où est chacun pendant l'action : le joueur avance depuis sa place, le personnage recule de la sienne.
-        const jx = a.x + sx * av.attaquant * T, jz = a.z + sz * av.attaquant * T, px = a.tete.x - sx * av.defenseur * T, pz = a.tete.z - sz * av.defenseur * T;
+        const jx = a.x + sx * av.attaquant * T + gx * ca, jz = a.z + sz * av.attaquant * T + gz * ca, px = a.tete.x - sx * av.defenseur * T + gx * cd, pz = a.tete.z - sz * av.defenseur * T + gz * cd;
         // Le relevé commence : à la fin de l'action, ou tout de suite si le personnage n'est plus là (le joueur se relève seul).
         if (!a.releve && (quand >= duree || parti) && !(enchaineAuSol(a.action) && !parti)) {
           const debut = Math.min(quand, duree), pos = positionsA(a.action, debut);

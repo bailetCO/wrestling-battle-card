@@ -2001,6 +2001,17 @@ export const REGLES = {
         // en plus, sur un modèle à 15 pièces (sans effet sur un modèle à six pièces) :
         'buste', 'avantBrasGauche', 'avantBrasDroit', 'tibiaGauche', 'tibiaDroit', 'mainGauche', 'mainDroite', 'piedGauche', 'piedDroit'],
       cadrage: { vers: 1, derriere: 0.25 },
+      // Corps solides (Corentin, 11/12/2026) : pendant une action marquée `solide`, les deux lutteurs ne se traversent
+      // plus (src/moteur/corps-solides.ts). Chaque pièce est un boudin (deux bouts et un rayon), mesuré sur le gabarit à
+      // 15 pièces et compté en tailles (1 = la hauteur du personnage, 1,70 dans le gabarit).
+      // `tolerance` : l'enfoncement accepté (un contact appuyé) ; `tours` : essais pour écarter les corps ;
+      // `pasBras` : les pas d'angle essayés pour dégager un bras ; `fidelite` : ce que coûte un bras éloigné de sa pose.
+      solide: {
+        tolerance: 0.012, tours: 24, pasBras: [0.6, 0.3, 0.15, 0.07], fidelite: 0.01,
+        pivots: { bassin: 0.559, taille: 0.588, cou: 0.871, epaule: { x: 0.126, y: 0.835 }, coude: 0.165, poignet: 0.147, hanche: { x: 0.053, y: 0.529 }, genou: 0.247, cheville: 0.235 },
+        rayons: { bassin: 0.06, buste: 0.07, epaules: 0.036, tete: 0.058, bras: 0.03, avantBras: 0.025, cuisse: 0.044, tibia: 0.032, pied: 0.027 },
+        longueurs: { bassin: 0.04, buste: 0.19, tete: 0.035, main: 0.04, pied: 0.07 },
+      },
       repliqueMs: 3500,
       suite: { phraseMs: 1500, portee: 7, choixDirects: ['malik', 'gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis'] as string[], avecMonLutteur: ['malik'] as string[] },
       combats: {
@@ -2046,7 +2057,7 @@ export const REGLES = {
       },
       actions: {
         'double-jambe': {
-          nom: 'Double jambe',
+          nom: 'Double jambe', solide: true,
           phases: [{ id: 'approche', fin: 0.45, attaquant: 'debout', defenseur: 'debout' }, { id: 'plongeon', fin: 0.85, attaquant: 'genou-pied', defenseur: 'debout' },
             { id: 'renversement', fin: 1.46, attaquant: 'sur-adversaire', defenseur: 'dos' }, { id: 'sol', fin: 1.65, attaquant: 'sur-adversaire', defenseur: 'dos' }],
           poses: [
@@ -2063,25 +2074,25 @@ export const REGLES = {
               defenseur: { haut: -0.03, penche: 0.22, pieces: { brasGauche: 1.55, brasDroit: 1.45, jambeGauche: 0.44, jambeDroite: 0.02, buste: 0.2, avantBrasGauche: 0.5, avantBrasDroit: 0.5, tibiaGauche: 0.35, tibiaDroit: 0.3 } } },
             // 2. Le pas de pénétration : le pied avant part loin entre les pieds de l'autre, le niveau baisse, les bras
             //    partent vers les genoux, la jambe arrière reste tendue derrière.
-            { t: 0.66, ecart: 0.72, recul: 0, attaquant: { haut: -0.17, penche: 0.72, pieces: { tete: -0.65, brasGauche: 1.75, brasDroit: 1.65, jambeGauche: 1.72, jambeDroite: -0.1, avantBrasGauche: 0.4, avantBrasDroit: 0.4, tibiaGauche: 0.9, tibiaDroit: 0.3 } },
+            { t: 0.66, ecart: 0.72, recul: 0, attaquant: { haut: -0.17, penche: 0.72, cote: 0.1, pieces: { tete: -0.65, brasGauche: 1.75, brasDroit: 1.65, jambeGauche: 1.72, jambeDroite: -0.1, avantBrasGauche: 0.4, avantBrasDroit: 0.4, tibiaGauche: 0.9, tibiaDroit: 0.3 } },
               defenseur: { haut: -0.04, penche: 0.3, pieces: { tete: 0.2, brasGauche: 1.25, brasDroit: 1.15, jambeGauche: 0.52, jambeDroite: 0.1, buste: 0.25, avantBrasGauche: 0.9, avantBrasDroit: 0.9, tibiaGauche: 0.3, tibiaDroit: 0.3 } } },
             // 3. Le genou au sol : hanches très basses, genou avant posé entre les pieds de l'autre, jambe arrière allongée
             //    loin derrière, dos redressé, tête levée contre sa hanche, épaule dans ses cuisses, bras autour des genoux.
-            { t: 0.85, ecart: 0.42, recul: 0, attaquant: { haut: -0.33, penche: 0.42, pieces: { tete: -0.5, brasGauche: 1.55, brasDroit: 1.55, jambeGauche: 1.72, jambeDroite: -0.75, avantBrasGauche: 0.8, avantBrasDroit: 0.8, tibiaGauche: 1.57, tibiaDroit: 0.3 } },
+            { t: 0.85, ecart: 0.42, recul: 0, attaquant: { haut: -0.33, penche: 0.42, cote: 0.1, pieces: { tete: -0.5, brasGauche: 1.55, brasDroit: 1.55, jambeGauche: 1.72, jambeDroite: -0.75, avantBrasGauche: 0.8, avantBrasDroit: 0.8, tibiaGauche: 1.57, tibiaDroit: 0.3 } },
               defenseur: { haut: -0.05, penche: 0.34, pieces: { tete: 0.25, brasGauche: 1.0, brasDroit: 0.9, jambeGauche: 0.5, jambeDroite: 0.2, buste: 0.2, avantBrasGauche: 0.4, avantBrasDroit: 0.4, tibiaGauche: 0.2, tibiaDroit: 0.2 } } },
             // 4. La poussée : il remonte sur ses jambes, le dos droit, et tire les genoux à lui ; le défenseur se plie en
             //    deux par-dessus son épaule, bras et tête pendus en avant, les pieds quittent le sol.
-            { t: 1.0, ecart: 0.64, recul: 0.12, attaquant: { haut: -0.28, penche: 0.5, pieces: { tete: -0.5, brasGauche: 2.05, brasDroit: 2.05, jambeGauche: 1.15, jambeDroite: 0.95, buste: 0.2, avantBrasGauche: 1.0, avantBrasDroit: 1.0, tibiaGauche: 1.6, tibiaDroit: 1.57 } },
+            { t: 1.0, ecart: 0.64, recul: 0.12, attaquant: { haut: -0.28, penche: 0.5, cote: 0.1, pieces: { tete: -0.5, brasGauche: 2.05, brasDroit: 2.05, jambeGauche: 1.15, jambeDroite: 0.95, buste: 0.2, avantBrasGauche: 1.0, avantBrasDroit: 1.0, tibiaGauche: 1.6, tibiaDroit: 1.57 } },
               defenseur: { haut: 0.08, penche: 0.55, pieces: { tete: 0.35, brasGauche: 1.15, brasDroit: 1.9, jambeGauche: 1.3, jambeDroite: 1.1, avantBrasGauche: 0.7, avantBrasDroit: 0.7, tibiaGauche: 0.5, tibiaDroit: 0.5 } } },
             // 4 bis. La bascule : ses jambes sont tirées, ses hanches tombent en arrière, le dos part vers le sol ;
             //    l'attaquant le suit, la poitrine sur lui.
-            { t: 1.21, ecart: 0.5, recul: 0.18, attaquant: { haut: -0.12, penche: 0.9, pieces: { tete: -0.6, brasGauche: 2.3, brasDroit: 2.3, jambeGauche: 0.5, jambeDroite: -0.1, avantBrasGauche: 0.8, avantBrasDroit: 0.8, tibiaGauche: 0.6, tibiaDroit: 0.6 } },
+            { t: 1.21, ecart: 0.5, recul: 0.18, attaquant: { haut: -0.12, penche: 0.9, cote: 0.1, pieces: { tete: -0.6, brasGauche: 2.3, brasDroit: 2.3, jambeGauche: 0.5, jambeDroite: -0.1, avantBrasGauche: 0.8, avantBrasDroit: 0.8, tibiaGauche: 0.6, tibiaDroit: 0.6 } },
               defenseur: { haut: -0.2, penche: -0.4, pieces: { tete: 0.3, brasGauche: 1.6, brasDroit: 1.8, jambeGauche: 1.1, jambeDroite: 0.9, avantBrasGauche: 0.4, avantBrasDroit: 0.4, tibiaGauche: 0.8, tibiaDroit: 0.8 } } },
             // 5. Le renversement : le gardien bascule sur le dos, les jambes en l'air ; l'attaquant le suit au sol.
-            { t: 1.46, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.7, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1, avantBrasGauche: 0.6, avantBrasDroit: 0.6 } },
+            { t: 1.46, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, cote: 0.07, pieces: { tete: -0.7, brasGauche: 2.45, brasDroit: 2.45, jambeGauche: -0.1, jambeDroite: -0.1, avantBrasGauche: 0.6, avantBrasDroit: 0.6 } },
               defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.3, brasGauche: 2.3, brasDroit: 2.6, jambeGauche: 0.85, jambeDroite: 0.6, tibiaGauche: 0.9, tibiaDroit: 0.9 } } },
             // Au sol : il le tient un instant, les jambes du gardien retombent sur son dos.
-            { t: 1.65, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, pieces: { tete: -0.9, brasGauche: 2.1, brasDroit: 2.1, jambeGauche: -0.1, jambeDroite: -0.1, buste: 0.3, avantBrasGauche: 0.5, avantBrasDroit: 0.5 } },
+            { t: 1.65, ecart: 0.45, recul: 0.2, attaquant: { haut: 0, penche: 1.25, cote: 0.07, pieces: { tete: -0.9, brasGauche: 2.1, brasDroit: 2.1, jambeGauche: -0.1, jambeDroite: -0.1, buste: 0.3, avantBrasGauche: 0.5, avantBrasDroit: 0.5 } },
               defenseur: { haut: 0.08, penche: -1.5708, pieces: { tete: 0.2, brasGauche: 1.6, brasDroit: 3.0, jambeGauche: 0.25, jambeDroite: 0.15, avantBrasDroit: 0.3, tibiaGauche: 0.3, tibiaDroit: 0.3 } } },
           ],
         },
@@ -2133,7 +2144,7 @@ export const REGLES = {
             {t: 1.8, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.3, pieces: {tete: 0.3, brasGauche: 0.9, brasDroit: 0.6, jambeGauche: 1.65, jambeDroite: -0.85}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
           ],
         },
-      } as Record<string, { nom: string; ambiance?: boolean; phases: { id: string; fin: number; attaquant: string; defenseur: string }[]; poses: { t: number; ecart: number | null; recul: number; attaquant: { haut: number; penche: number; tourne?: number; pieces: Record<string, number> }; defenseur: { haut: number; penche: number; tourne?: number; pieces: Record<string, number> } }[] }>,
+      } as Record<string, { nom: string; ambiance?: boolean; solide?: boolean; phases: { id: string; fin: number; attaquant: string; defenseur: string }[]; poses: { t: number; ecart: number | null; recul: number; attaquant: { haut: number; penche: number; tourne?: number; cote?: number; pieces: Record<string, number> }; defenseur: { haut: number; penche: number; tourne?: number; cote?: number; pieces: Record<string, number> } }[] }>,
     },
     // Se relever après une action de lutte (Corentin, 10/12/2026 ; règles : src/moteur/releve.ts ; les angles des poses :
     // src/monde/poses-releve.ts). UNE chaîne de poses, la même pour tous : `chaine`, du dos jusqu'à debout. Chaque

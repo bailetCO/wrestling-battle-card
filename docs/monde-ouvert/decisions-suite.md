@@ -341,3 +341,14 @@ d'équipe, 3 places puis 5, buffs oui ; Eric gardien, profs incognito en modèle
 - Nouvelles pièces des poses : `buste`, `avantBras…`, `tibia…`, `main…`, `pied…` ; sans effet sur un modèle à six pièces.
 - Double jambe : premier passage avec coudes, genoux et taille. Les corps ne se bloquent pas entre eux (aucune collision
   simulée : chaque pose est réglée à la main) ; les traversées se corrigent pose par pose. Réglage fin à poursuivre.
+
+## Corps solides : les lutteurs ne se traversent plus (Corentin, 11/12/2026)
+
+- Choix de Corentin (QCM) : « les deux, en deux temps » : d'abord les corps solides sur la double jambe (fait, sur le mannequin),
+  ensuite un essai de vraie physique pour la chute finale du défenseur, une fois le premier temps validé.
+- Règle : `src/moteur/corps-solides.ts`, chiffres dans `REGLES.monde.action.solide`, tests `tests/corps-solides.test.ts`.
+  Une action l'utilise si elle porte `solide: true`. Nouveau réglage de pose : `cote` (décalage sur le côté, tête à côté de la hanche).
+- Limites connues : pendant la bascule, un bras coincé entre les deux poitrines s'enfonce encore d'environ 7 % de la taille ;
+  les trois gestes d'ambiance ne sont pas encore solides ; les poses de la double jambe restent à régler finement.
+- Modèle de Cocoach « maximum de triangles et d'articulations » : annoncé prêt par Corentin, demandé à la discussion locale
+  sur le fil n° 244 (dépôt attendu : `generations/modeles-3d/cocoach.glb` sur `generations-chrome`). Il remplacera le mannequin.
