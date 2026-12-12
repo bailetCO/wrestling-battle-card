@@ -13,7 +13,7 @@ import { actionSolide, releveSolide, rendreSolide, type MemoireSolide } from '..
 import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
 import { animateurDe, type Animateur } from './animations';
-import { mouvementDeplacement } from '../moteur/animations-monde';
+import { gestesSuivants, mouvementDeplacement, mouvementPersonnage, sansGeste, type EtatGestes } from '../moteur/animations-monde';
 import { avanceesAction, cadrageAction, cibleAction, departReleve, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
 import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, placeDebout, planReleve, positionsA, type EtapeReleve, type PlanReleve, type PoseReleve } from '../moteur/releve';
 import { POSES_RELEVE } from './poses-releve';
@@ -312,7 +312,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // `groupe` : le corps du bonhomme provisoire, qu'on déplace d'un bloc. Promenade (src/moteur/pnj.ts) : `b` son
   // élément, `zone` sa zone, `etat` où il en est, `porte` l'écart entre lui et son point d'interaction.
   let tetes: { id: string; x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D; groupe?: THREE.Group;
-    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number; pantin?: Pantin; pas?: number; balance?: boolean; anim?: Animateur; allure?: number }[] = [];
+    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number; pantin?: Pantin; pas?: number; balance?: boolean; anim?: Animateur; allure?: number; gestes?: EtatGestes }[] = [];
   // Le point d'apparition de chaque personnage : il y revient à chaque arrivée dans le lieu.
   const apparitions = new Map<Batiment, { x: number; z: number; px: number; pz: number }>();
   // Le hasard de la promenade (la fonction unique du jeu, src/moteur/hasard.ts).
@@ -1081,6 +1081,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let guide: string | null = null;
   let devant: Batiment | null = null;
   let fige = false;
+  // Celui à qui le joueur parle : l'élément devant lui quand la fenêtre s'est ouverte (les gestes : src/moteur/animations-monde.ts).
+  let interlocuteur: Batiment | null = null;
   let zoom = 1; // le zoom de la scène (1 = normal), voir zoomVoulu
   let alertes = new Set<string>();
   const noms = new Map<string, string>(); // un nom qui change (le personnage du Défi du jour)
@@ -1481,7 +1483,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       // Un personnage à squelette joue sa marche ou son attente (sauf pendant une action de lutte ou sa garde pour rire).
       if (t.anim) {
         if (actionJouee?.tete === t || semblantDe?.tete === t) t.anim.arreter();
-        else t.anim.jouer(mouvementDeplacement(t.allure ?? 0), Math.min(dt, 0.1));
+        else {
+          t.gestes = gestesSuivants(t.gestes ?? sansGeste(), pres, (!!t.b && interlocuteur === t.b) || repliqueDe?.tete === t, maintenant / 1000);
+          t.anim.jouer(mouvementPersonnage(t.gestes, t.allure ?? 0), Math.min(dt, 0.1));
+        }
       }
       // Dans une salle, chacun respire et se balance un peu (src/moteur/pnj.ts, souffle).
       if (lieu.limite && lieu.decor !== 'pont') {
@@ -1678,7 +1683,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     placer,
     habiller, modelesRanges: () => NOMS_MODELES,
     etat: () => ({ lieu: lieu.id, x: perso.x, z: perso.z, angle: perso.angle, ...(origine && origine !== lieu.id ? { depuis: origine } : {}) }),
-    figer(oui: boolean) { fige = oui; if (oui) finir(); },
+    figer(oui: boolean) { if (!oui) interlocuteur = null; else if (!fige) interlocuteur = devant; fige = oui; if (oui) finir(); },
     // Essais : la caméra de suivi se place à cet angle autour du joueur (0 = dans son dos), à cette inclinaison, et y reste.
     tourner(autour: number, incline: number = S3.tangage, pres: number | null = null) { lacet = perso.angle + autour; tangage = incline; zoomEssai = pres; regard.actif = false; regard.retour = false; },
     ouvrir,

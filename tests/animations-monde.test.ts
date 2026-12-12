@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
-import { mouvementDeplacement } from '../src/moteur/animations-monde';
+import { gestesSuivants, mouvementDeplacement, mouvementPersonnage, sansGeste } from '../src/moteur/animations-monde';
 
 const A = REGLES.monde.animations;
 const proche = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
@@ -32,6 +32,38 @@ test('mouvements : le fichier contient ceux que la règle demande, et reste lég
   const f = readFileSync('src/monde/animations/gabarit.glb');
   const json = JSON.parse(f.subarray(20, 20 + f.readUInt32LE(12)).toString('utf8')) as { animations: { name: string }[] };
   const noms = json.animations.map((a) => a.name);
-  for (const clip of [A.attente, A.marche.clip, A.course.clip]) assert.ok(noms.includes(clip), clip);
+  for (const clip of [A.attente, A.marche.clip, A.course.clip, A.salut.clip, A.hoche.clip, A.parle]) assert.ok(noms.includes(clip), clip);
   assert.ok(f.length <= A.poidsMax);
+});
+
+test('gestes : le joueur arrive près du personnage, il le salue une fois', () => {
+  let e = gestesSuivants(sansGeste(), false, false, 100);
+  assert.equal(mouvementPersonnage(e, 0).clip, A.attente);
+  e = gestesSuivants(e, true, false, 101);
+  assert.equal(mouvementPersonnage(e, 0).clip, A.salut.clip);
+  e = gestesSuivants(e, true, false, 101 + A.salut.duree - 0.1);
+  assert.equal(mouvementPersonnage(e, 0).clip, A.salut.clip);
+  e = gestesSuivants(e, true, false, 101 + A.salut.duree);
+  assert.equal(mouvementPersonnage(e, 0).clip, A.attente);
+});
+test('gestes : il ne salue pas de nouveau avant la pause', () => {
+  let e = gestesSuivants(sansGeste(), true, false, 10);
+  e = gestesSuivants(e, false, false, 15);
+  e = gestesSuivants(e, true, false, 10 + A.salut.pause - 1);
+  assert.equal(e.geste, null);
+  e = gestesSuivants(e, false, false, 10 + A.salut.pause);
+  e = gestesSuivants(e, true, false, 10 + A.salut.pause + 1);
+  assert.equal(e.geste, A.salut.clip);
+});
+test('gestes : il parle tant que sa fenêtre est ouverte, puis hoche la tête une fois', () => {
+  let e = gestesSuivants(sansGeste(), true, false, 10);
+  e = gestesSuivants(e, true, true, 11);
+  assert.equal(mouvementPersonnage(e, 0).clip, A.parle);
+  e = gestesSuivants(e, true, false, 20);
+  assert.equal(mouvementPersonnage(e, 0).clip, A.hoche.clip);
+  e = gestesSuivants(e, true, false, 20 + A.hoche.duree);
+  assert.equal(mouvementPersonnage(e, 0).clip, A.attente);
+});
+test('gestes : sans geste, un personnage qui se promène marche', () => {
+  assert.equal(mouvementPersonnage(sansGeste(), REGLES.monde.pnj.vitesse).clip, A.marche.clip);
 });

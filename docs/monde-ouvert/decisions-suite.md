@@ -1145,3 +1145,6 @@ dans l'arène, Légendaire dans la tour.
 - Branché : attente, marche, course, pour le joueur et les personnages à squelette (`REGLES.monde.animations`).
   Pas encore : saluer, hocher, parler. Limite : aux vitesses du jeu (3,6 et 9,4 m/s) les pieds glissent, la cadence
   est plafonnée à 1,5.
+- Gestes branchés (12/12, accord de Corentin) : salut de la main à l'approche (une fois, pause de 30 s), « parle » tant que
+  la fenêtre est ouverte ou que la phrase est dite, hochement de tête à la fin. Règle écrite par la discussion
+  secondaire, à relire par Corentin sur le film.
