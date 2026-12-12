@@ -86,7 +86,7 @@ export function texteAuto(): string {
 export function demarrer(auto: boolean) {
   noterDebutCombat(); // pour « Quitter le combat ? » (audit B5)
   // Combat au chrono sur le tapis 3D (REGLES.combatChrono.ecran.adversaires) : même préparation, un autre écran.
-  if (bdPret) { const q = bdPret; bdPret = null; tapisPret = null; return ecranBD(q, () => ecranCombat()); }
+  if (bdPret) { const q = bdPret; bdPret = null; tapisPret = null; return ecranBD(q.qui, () => ecranCombat(), q.perso); }
   if (tapisPret) { const t = tapisPret; tapisPret = null; return ecranTapis(t.qui, t.perso, () => ecranCombat()); }
   // Combat auto : Carrière et tournois seulement, aux conditions de boutonAuto.
   const mode = modeAutoEnCours();
@@ -1464,7 +1464,14 @@ export function styleCombatMonde(combat: CombatMonde, ou: { gardien?: string | n
 let tapisPret: { qui: string; perso: string } | null = null;
 // Le prochain combat lancé se joue en « BD à glisser » (Corentin, 11/12/2026) : le combat par défaut du monde ouvert,
 // pour les adversaires de REGLES.combatBD.adversaires. Le robot d'essai peut garder le tapis 3D (window.__tapis3d).
-let bdPret: string | null = null;
+// `qui` : l'adversaire pour son cerveau et son style ; `perso` : son personnage du monde, pour son modèle 3D (null : aucun).
+let bdPret: { qui: string; perso: string | null } | null = null;
+/** Prépare le prochain combat en BD si ce combat du monde (`combat` : un nom de REGLES.monde.combats) se joue en BD. */
+function preparerBD(combat: string, qui: string, perso: string | null): boolean {
+  if (!REGLES.combatBD.adversaires.includes(combat) || cartesForcees() || tapisForce()) return false;
+  bdPret = { qui, perso };
+  return true;
+}
 const tapisForce = () => !!(window as unknown as { __tapis3d?: boolean }).__tapis3d;
 const cartesForcees = () => !!(window as unknown as { __cartes?: boolean }).__cartes;
 let galonPret = false; // le prochain combat lancé est un combat du monde avec Mon lutteur : sa carte montre « Le galon »
@@ -1486,7 +1493,7 @@ export function lancerMalik(lutteur?: string) {
   ordiImpose = defMalik(p.grade); // sa carte, avec toujours une attaque aux jambes (src/moteur/malik.ts)
   humainImpose = mondeAvec(moi);
   combatMondePret = true; quiMondePret = 'malik';
-  if (REGLES.combatBD.adversaires.includes('malik') && !cartesForcees() && !tapisForce()) bdPret = 'malik';
+  if (preparerBD('malik', 'malik', REGLES.malik.perso)) { /* en BD */ }
   else if (REGLES.combatChrono.ecran.adversaires.includes('malik') && !cartesForcees()) tapisPret = { qui: 'malik', perso: REGLES.malik.perso };
   lancer(moi, REGLES.malik.carte, nouvelleGraine(), false, p.niveau);
   S.malik = true;
@@ -1501,6 +1508,7 @@ export function lancerFantomeIle(i: number, lutteur?: string) {
   ordiImpose = avecGrade(trouverLutteur(f.carte), p.grade);
   humainImpose = mondeAvec(moi);
   combatMondePret = true;
+  preparerBD('ileLutteurs', f.perso, f.perso);
   lancer(moi, f.carte, nouvelleGraine(), false, p.niveau);
   S.fantomeIle = i;
   S.bonusCeCombat = false;
@@ -1514,6 +1522,7 @@ export function lancerAvis(lutteur?: string) {
   ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
   humainImpose = mondeAvec(moi); // les niveaux du monde, comme les autres combats du monde (Corentin, 10/12/2026)
   combatMondePret = true;
+  preparerBD('avis', 'avis', null);
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.avis = true;
   S.bonusCeCombat = false;
@@ -1530,6 +1539,7 @@ export function lancerTour(mode: ModeTour, lutteur?: string) {
   const def = mondeAvec(moi);
   humainImpose = def && d.endurance < 1 ? { ...def, enduranceMax: enduranceDepart(def.enduranceMax, d.endurance) } : def;
   combatMondePret = true;
+  preparerBD('tour', 'tour', null);
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.tour = mode;
   S.bonusCeCombat = false;
@@ -1542,6 +1552,7 @@ export function lancerDuelTour(id: string, lutteur?: string) {
   ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
   humainImpose = mondeAvec(moi);
   combatMondePret = true;
+  preparerBD('tour', 'tour', null);
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.tourDuel = id;
   S.bonusCeCombat = false;
@@ -1554,6 +1565,7 @@ export function lancerAreneQuartier(id: string, lutteur?: string) {
   ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
   humainImpose = mondeAvec(moi);
   combatMondePret = true; quiMondePret = d.champion;
+  preparerBD('tour', d.champion, null);
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.areneNY = id;
   S.bonusCeCombat = false;
@@ -1566,6 +1578,7 @@ export function lancerGardien(perso: string, lutteur?: string) {
   ordiImpose = avecGrade(trouverLutteur(g.gardien.carte), g.gardien.grade);
   humainImpose = mondeAvec(moi);
   combatMondePret = true; quiMondePret = perso;
+  preparerBD('gardien', perso, perso);
   lancer(moi, g.gardien.carte, nouvelleGraine(), false, g.gardien.niveau);
   S.gardien = perso;
   S.bonusCeCombat = false;
@@ -1579,6 +1592,7 @@ export function lancerRivalMonde(lutteur?: string) {
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.rivalMonde.nom };
   humainImpose = mondeAvec(moi);
   combatMondePret = true; quiMondePret = 'rival';
+  preparerBD('rivalMonde', 'rival', REGLES.combatBD.persoRival);
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.rivalMonde = true;
   S.bonusCeCombat = false;
@@ -1592,6 +1606,7 @@ export function lancerToto() {
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.toto.nom };
   humainImpose = mondeAvec(moi, d.objet, false) ?? defJoueeAvec(S.collection, moi, d.objet);
   combatMondePret = true; quiMondePret = 'toto';
+  preparerBD('toto', 'toto', 'toto');
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.toto = true;
   S.bonusCeCombat = false;
@@ -1603,6 +1618,7 @@ export function lancerCoureur(lutteur?: string) {
   ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.coureur.nom };
   humainImpose = mondeAvec(moi);
   combatMondePret = true; quiMondePret = 'coureur';
+  preparerBD('coureur', 'coureur', REGLES.combatBD.persoCoureur);
   lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
   S.coureur = true;
   S.bonusCeCombat = false;

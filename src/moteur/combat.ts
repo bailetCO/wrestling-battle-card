@@ -180,6 +180,14 @@ export function estGrosseAttaque(id: IdAction): boolean {
 export function aPreparer(etat: EtatCombat, j: Joueur, id: IdAction): boolean {
   return !!etat.bd && estGrosseAttaque(id) && !etat.joueurs[j].ouverture && comboPossible(etat, j, id) === null;
 }
+// L'endurance qui sert aux comparaisons entre les deux lutteurs : en points dans le jeu de cartes ; en combat BD, la part
+// qu'il reste à chacun de sa propre réserve (Corentin, 12/12/2026), pour qu'un lutteur à petite réserve ne soit pas
+// désavantagé d'office.
+export function enduranceComparee(e: EtatCombat, endDebut: [number, number]): [number, number] {
+  if (!e.bd) return endDebut;
+  return [endDebut[0] / e.joueurs[0].def.enduranceMax, endDebut[1] / e.joueurs[1].def.enduranceMax];
+}
+
 // Combat BD : met un combat aux règles BD (à appeler sur un combat tout juste créé). Chaque lutteur y reçoit le
 // « coup de base » (REGLES.combatBD.regles.actionPourTous), pour que personne ne reste sans attaque libre.
 // `styles` : le style de lutte de chacun (son atout) ; absent : aucun atout.
@@ -341,7 +349,8 @@ function valeurAttaque(e: EtatCombat, j: Joueur, id: IdAction, endDebut: [number
   let pts = ACTIONS[id].points + pointsCombo(l, id);
   if (l.bonusFeinte > 0) pts += REGLES.bonusFeinte;
   if (l.bonusEnchainement) pts += REGLES.speciale.bonusEnchainementFeinte;
-  if (endDebut[j] >= 2 * endDebut[autre(j)]) pts += REGLES.bonusDoubleEndurance;
+  const ec = enduranceComparee(e, endDebut);
+  if (ec[j] >= 2 * ec[autre(j)]) pts += REGLES.bonusDoubleEndurance;
   return pts;
 }
 
@@ -539,7 +548,7 @@ function tenterTombe(
   const T = REGLES.tombe;
   // `chanceFixe` : la chance propre à une prise (Ceinture arrière 1/10, German suplex 3/10), au lieu de l'endurance.
   const chance = chanceFixe
-    ?? (endDebut[j] > endDebut[o] ? T.plusEndurance : endDebut[j] === endDebut[o] ? T.egalite : T.moinsEndurance);
+    ?? ((ec) => (ec[j] > ec[o] ? T.plusEndurance : ec[j] === ec[o] ? T.egalite : T.moinsEndurance))(enduranceComparee(e, endDebut));
   const nom = e.joueurs[j].def.nom;
   const nomAdv = e.joueurs[o].def.nom;
   if (!reussit(hasard, chance) || options.rateTout === j) {
@@ -844,7 +853,7 @@ export function jouerTour(
     // German suplex : une défense (non spéciale) ne le bloque que si le défenseur n'a pas moins d'endurance que l'attaquant.
     for (const c of LES_DEUX) {
       const a = autre(c);
-      if (res[c] === 'gagne' && fam[c] === 'defense' && !spe[c] && choix[a].action === 'german_suplex' && endDebut[c] < endDebut[a]) {
+      if (res[c] === 'gagne' && fam[c] === 'defense' && !spe[c] && choix[a].action === 'german_suplex' && enduranceComparee(e, endDebut)[c] < enduranceComparee(e, endDebut)[a]) {
         res[c] = 'perd';
         res[a] = 'gagne';
         log(e, `${J[c].def.nom} a moins d'endurance que ${J[a].def.nom} : sa défense ne tient pas face au german suplex.`);

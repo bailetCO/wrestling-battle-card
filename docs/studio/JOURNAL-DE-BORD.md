@@ -509,3 +509,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Appris** : l'aperçu suit l'heure de Saint-Barth ; pour filmer de jour, le script de film décale l'horloge de la page.
 - **Point fragile** : le monde est à l'échelle 1,8 (personnage de 3,2 m) et le joueur va vite : une marche dessinée
   pour 0,7 m/s glisse à 3,6 m/s. À régler par la vitesse du jeu ou par des mouvements à plus grande foulée.
+
+### 12/12/2026 — Combat BD pour tous les adversaires du monde (discussion combat BD)
+- Fait : tous les combats du monde passent en BD, chacun avec son personnage 3D (mannequin bleu s'il n'en a pas) ;
+  les trois autres comparaisons d'endurance passent en pourcentage (BD seulement). Nouveau robot `BD_PONT=1` (Tengiz).
+- Appris : un robot qui lit la sauvegarde doit d'abord passer l'écran de victoire (la sauvegarde se fait après) ;
+  et la 3D se charge en différé : attendre qu'elle soit là plutôt que la vérifier tout de suite.

@@ -51,7 +51,7 @@ export function arreterBD() { enCours?.arreter(); enCours = null; }
  * Ouvre le combat de S.partie en BD à glisser. `qui` : l'adversaire du monde (son niveau de cerveau) ; `suite` :
  * appelée quand le combat est fini et rangé dans S.partie.
  */
-export function ecranBD(qui: string, suite: () => void) {
+export function ecranBD(qui: string, suite: () => void, perso: string | null = null) {
   arreterBD();
   const partie = S.partie;
   if (!partie) return;
@@ -125,7 +125,7 @@ export function ecranBD(qui: string, suite: () => void) {
       void chargerHolo().then((m) => {
         if (!vivant || !sceneHolo.isConnected) return;
         let arbitre: string | null = null;
-        holo = m.lancerHologramme(sceneHolo, (ranges) => { arbitre = modeleDe(B.hologramme.fin.arbitre, ranges); return [modeleJoueurAuDepart(ranges), modeleDe(B.persos[qui] ?? qui, ranges)]; },
+        holo = m.lancerHologramme(sceneHolo, (ranges) => { arbitre = modeleDe(B.hologramme.fin.arbitre, ranges); return [modeleJoueurAuDepart(ranges), (perso ? modeleDe(perso, ranges) : null) ?? (ranges.includes(B.persoSecours) ? B.persoSecours : null)]; },
           phase === 'fin' ? { gagnant: gagne ? 0 : 1, get arbitre() { return arbitre; } } : null);
         sceneHolo.parentElement!.classList.add('en-3d');
       }, () => { /* pas de 3D : les portraits */ });

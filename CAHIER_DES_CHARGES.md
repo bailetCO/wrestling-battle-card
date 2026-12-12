@@ -2477,6 +2477,13 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   (`src/monde/hologramme.ts`, réglages `REGLES.combatBD.hologramme`). **Au début** : les deux lutteurs en garde, face
   à face, le skin du joueur à gauche, le personnage adverse à droite. **À la fin** : l'arbitre du club, au milieu, lève
   le bras du gagnant ; le perdant, de l'autre côté, baisse la tête. Si la 3D ne vient pas, les portraits restent.
+  **Tous les combats du monde** passent en BD (Corentin, 12/12/2026 ; liste `REGLES.combatBD.adversaires` : Malik,
+  gardiens des ponts, rival de la montagne, coureur de l'île, Toto, lutteurs fantômes de l'île, avis de recherche,
+  tour) : chacun montre le personnage 3D qu'on croise dans le monde ; un adversaire sans modèle (avis, tour) prend
+  le mannequin bleu (`persoSecours`).
+- **Endurance en pourcentage** (Corentin, 12/12/2026, combat BD seulement) : en plus de la fraîcheur, les trois autres
+  comparaisons d'endurance comparent la part d'endurance qui reste (endurance / maximum), pas les points bruts : le
+  bonus de l'attaque à deux fois plus d'endurance, la chance de tombé et la défense contre le German suplex.
   Les coins gardent le visage avec l'humeur.
 - **Combos et spéciales visibles** (même jour) : l'action qui déclencherait un combo porte l'étiquette « Combo » et
   pulse en orange ; l'action jouable en spéciale porte « ★ Spéciale » et scintille en or. La famille qui en cache une

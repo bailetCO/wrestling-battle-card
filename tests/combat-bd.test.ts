@@ -1,7 +1,7 @@
 // Le combat « BD à glisser » : le geste, le thème par lieu, la case d'un tour (src/moteur/combat-bd.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { choixOrdiBD, choixCerveau, blocageBD, blocageSpecialeBD, atoutEnMotsBD, REGLES, ACTIONS, LUTTEURS, actionsDe, rechargeDe, toursDeRecharge, actionsJouables, activerReglesBD, choixPossibles, peutJouerSpeciale, verrousBD, caseDuTour, creerCombat, creerHasard, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, rappelBD, mecheBD, onomatopeeBD, themeCombatBD } from '../src/moteur';
+import { enduranceComparee, choixOrdiBD, choixCerveau, blocageBD, blocageSpecialeBD, atoutEnMotsBD, REGLES, ACTIONS, LUTTEURS, actionsDe, rechargeDe, toursDeRecharge, actionsJouables, activerReglesBD, choixPossibles, peutJouerSpeciale, verrousBD, caseDuTour, creerCombat, creerHasard, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, rappelBD, mecheBD, onomatopeeBD, themeCombatBD } from '../src/moteur';
 import { c, combatTest, testeur, toujours, tour } from './outils';
 
 const B = REGLES.combatBD;
@@ -355,4 +355,32 @@ test('plafond (BD) : aucune prise ne dépasse 8 points, quelle que soit l\'actio
     let e; try { e = tour(e0, c(a, sp), c(b)); } catch { continue; }
     for (const l of e.joueurs) assert.ok(l.prises.every((p) => p <= R.maxPointsAction), `${a} contre ${b}`);
   }
+});
+
+// ---- Les autres comparaisons d'endurance en pourcentage (12/12/2026). ----
+// A : 12 sur 20 (60 % de sa réserve). B : 11 sur 40 (27,5 %). En points, 12 contre 11 : presque pareil.
+const reserves = (bdOui: boolean) => {
+  const e = bdOui ? activerReglesBD(combatTest({ enduranceMax: 20 }, { enduranceMax: 40 })) : combatTest({ enduranceMax: 20 }, { enduranceMax: 40 });
+  e.joueurs[0].endurance = 12; e.joueurs[1].endurance = 11; return e;
+};
+test('comparer l\'endurance (BD) : la part de sa propre réserve, pas les points', () => {
+  assert.deepEqual(enduranceComparee(reserves(false), [12, 11]), [12, 11]);
+  const [a, b] = enduranceComparee(reserves(true), [12, 11]);
+  assert.ok(Math.abs(a - 0.6) < 1e-9 && Math.abs(b - 0.275) < 1e-9);
+});
+test('bonus « deux fois plus d\'endurance » (BD) : en part de réserve', () => {
+  // 60 % contre 27,5 % : plus de deux fois plus en BD ; 12 contre 11 points : non, dans le jeu classique.
+  const bd1 = reserves(true); bd1.joueurs[0].ouverture = 0;
+  const avec = tour(bd1, c('attaque_base'), c('feinte')).joueurs[0].score;
+  const sans = tour(reserves(false), c('attaque_base'), c('feinte')).joueurs[0].score;
+  assert.equal(avec - sans, REGLES.bonusDoubleEndurance);
+});
+test('German suplex (BD) : la défense tient si le défenseur a la plus grande part de sa réserve', () => {
+  // Le défenseur (A) a 12 points sur 20 (60 %), l'attaquant (B) 11 sur 40 : en BD, A est le plus frais, sa défense tient.
+  const e = reserves(true); e.joueurs[1].ouverture = 1;
+  e.joueurs[0].endurance = 8; e.joueurs[1].endurance = 11; // A : 40 % ; B : 27,5 % (mais 11 points contre 8)
+  const r = tour(e, c('defense'), c('german_suplex'));
+  assert.ok(!r.journal.some((l) => l.includes('ne tient pas face au german suplex')));
+  const k = combatTest({ enduranceMax: 20 }, { enduranceMax: 40 }); k.joueurs[0].endurance = 8; k.joueurs[1].endurance = 11;
+  assert.ok(tour(k, c('defense'), c('german_suplex')).journal.some((l) => l.includes('ne tient pas face au german suplex')));
 });

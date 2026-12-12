@@ -1214,7 +1214,9 @@ dans l'arène, Légendaire dans la tour.
 - **Légende** : chaque action fermée reste visible avec une phrase courte qui dit la cause (verrou, recharge, à préparer, énergie).
 - **3D** : Corentin voulait les personnages normaux, pas en hologramme (malentendu sur le mot). Début : en garde, face à
   face. Fin : l'arbitre du club lève le bras du gagnant, le perdant baisse la tête.
-- **À faire** : relier le personnage 3D des autres adversaires (`REGLES.combatBD.persos`) ; poses à affiner sur téléphone.
+- **Fait ensuite** : tous les combats du monde passent en BD avec le personnage 3D de l'adversaire (mannequin bleu s'il
+  n'en a pas) ; les trois autres comparaisons d'endurance passent en pourcentage (BD seulement). Images pilotes des
+  scènes : validées pour l'instant, à revoir plus tard. **À faire** : poses à affiner sur téléphone.
 
 ## Combat BD : bonus d'ouverture, spéciale à préparer, atouts de style (Corentin, 12/12/2026) — codé, combat BD seulement
 

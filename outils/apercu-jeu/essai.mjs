@@ -83,7 +83,7 @@ await ctx.addInitScript(() => { window.__robot = true; });
 // Le combat de Malik se joue sur le tapis 3D (combat au chrono). Les anciens contrôles gardent le combat de cartes ;
 // TAPIS=1 essaie le tapis.
 if (process.env.TAPIS) await ctx.addInitScript(() => { window.__tapis3d = true; }); // le tapis 3D reste essayable : le combat par défaut est la BD
-else if (!process.env.BD) await ctx.addInitScript(() => { window.__cartes = true; });
+else if (!process.env.BD && !process.env.BD_PONT) await ctx.addInitScript(() => { window.__cartes = true; });
 // La montre connectée (Corentin, 10/12/2026) : à la première entrée dans le monde, Darius et Cocoach jouent la scène
 // d'arrivée. Le robot la passe (« Passer ») dès qu'elle s'affiche, comme un joueur pressé ; MONTRE=1 la lit en entier.
 if (!process.env.MONTRE) await ctx.addInitScript(() => { setInterval(() => document.querySelector('body > .scene-montre [data-passer]:not([hidden])')?.click(), 250); }); // l'aperçu ne réécrit pas la sauvegarde quand le robot recharge la page
@@ -1163,6 +1163,56 @@ if (process.env.EDITION) {
     verifier(apres.achetes === 1 && apres.vente.length === avant.vente.length - 1, 'Édition limitée : l\'objet acheté n\'est pas marqué « Acheté »');
     await photo('edition-achete');
   }
+  await bilan();
+}
+
+// BD_PONT=1 : un combat BD contre un autre adversaire que Malik (Corentin, 12/12/2026) : Tengiz, le gardien du pont de
+// la Montagne. Son personnage 3D au début et à la fin, le combat joué jusqu'au bout, puis le retour au monde.
+if (process.env.BD_PONT) {
+  const pont = lieux.find((l) => l.id === 'pont-montagne'), entree = ile.objets.find((x) => x.id === 'pont-montagne');
+  await va(entree.porte); await pause(300);
+  await p.tap('.monde-bulle'); await pause(1200);
+  const tengiz = pont.objets.find((x) => x.id === 'fantome-tengiz');
+  await va(tengiz.porte); await pause(600);
+  const defi = await p.$('.monde-carte .mc-choix button[data-action="gardien"]');
+  verifier(defi, 'BD pont : Tengiz ne lance pas son défi');
+  if (defi) await defi.tap();
+  await p.waitForSelector('main.combat-bd', { timeout: 60000 }).catch(() => note('BD pont : le combat contre Tengiz ne s\'ouvre pas en BD'));
+  await p.waitForFunction(() => !document.querySelector('#chargement'), null, { timeout: 20000 }).catch(() => {});
+  const holo = await p.waitForFunction(() => { const h = window.__bd?.()?.holo(); return h && h[0] && h[1]; }, null, { timeout: 3000 }).then(() => true, () => false);
+  verifier(holo, 'BD pont : Tengiz ou le joueur n\'a pas son personnage 3D au début');
+  await pause(300); await cliche('bd-pont-1-debut');
+  let vuFin = false;
+  for (let i = 0; i < 500; i++) {
+    const ph = await p.evaluate((i) => {
+      const b = window.__bd?.(); if (!b) return 'parti';
+      const ph = b.phase();
+      if (ph === 'scene' || ph === 'debut') b.suite();
+      else if (ph === 'choix' || ph === 'action') {
+        const c = b.choix(), ordre = ['attaque', 'contre', 'defense', 'feinte'];
+        const pris = c.find((x) => x.famille === ordre[i % 4]) ?? c.find((x) => x.famille !== 'secours') ?? c[0];
+        if (pris.famille !== 'secours') b.glisser(pris.famille);
+        b.jouer(pris.cle);
+      }
+      return ph;
+    }, i);
+    if (ph === 'fin' && !vuFin) { vuFin = true; await pause(600); await cliche('bd-pont-2-fin'); verifier(await p.waitForFunction(() => { const h = window.__bd?.()?.holo(); return h && h[0] && h[1]; }, null, { timeout: 3000 }).then(() => true, () => false), 'BD pont : la scène de fin n\'a pas ses personnages 3D'); }
+    if (ph === 'planche' || ph === 'parti') break;
+    await p.waitForTimeout(ph === 'scene' ? 300 : 60);
+  }
+  await p.waitForFunction(() => window.__bd?.()?.phase() === 'planche', null, { timeout: 15000 }).catch(() => note('BD pont : pas de planche à la fin du combat'));
+  await pause(300); await p.tap('[data-continuer]').catch(() => note('BD pont : pas de bouton Continuer'));
+  await p.waitForFunction(() => !document.querySelector('main.combat-bd'), null, { timeout: 15000 }).catch(() => note('BD pont : le combat BD ne se referme pas'));
+  await pause(1500); await cliche('bd-pont-3-apres');
+  // L'écran de victoire puis le message du gardien : on touche jusqu'au retour dans le monde.
+  for (let i = 0; i < 20 && !(await p.$('.monde-scene, canvas.monde')); i++) {
+    await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent !== null && !x.disabled && /continuer|suite|ok|fermer|retour/i.test(x.textContent)); (b ?? document.querySelector('#app'))?.click(); });
+    await pause(500);
+  }
+  await pause(800); await cliche('bd-pont-4-monde');
+  const ponts = await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('wbc-collection-v1'))?.ponts ?? null));
+  console.log('BD pont, sauvegarde des ponts :', ponts);
+  verifier(ponts && ponts !== 'null' && ponts !== '{}', 'BD pont : le résultat du combat contre Tengiz n\'est pas enregistré');
   await bilan();
 }
 

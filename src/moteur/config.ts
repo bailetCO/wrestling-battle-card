@@ -3021,7 +3021,9 @@ export const REGLES = {
   // combat de cartes ; ici, l'écran : on glisse la case vers une famille, on touche l'action, la case de la technique
   // se joue, et les cases forment la planche du combat. Maquette : docs/monde-ouvert/decisions-suite.md.
   combatBD: {
-    adversaires: ['malik'] as readonly string[], // les combats du monde qui se jouent en BD (les autres : en cartes, pour l'instant)
+    // Les combats du monde qui se jouent en BD : tous depuis le 12/12/2026 (Corentin). Les mêmes noms que
+    // REGLES.monde.combats ; « tour » couvre aussi les duels de maison et les arènes de quartier de New York.
+    adversaires: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis', 'tour'] as readonly string[],
     directions: { attaque: 'haut', defense: 'bas', feinte: 'gauche', contre: 'droite' } as const,
     glisseMinPx: 40, // en dessous, le glissé ne compte pas
     // Règles propres au combat BD (Corentin, 11/12/2026) ; le jeu de cartes classique ne les applique pas.
@@ -3067,8 +3069,11 @@ export const REGLES = {
     },
     // L'hologramme en pied du début et de la fin (src/monde/hologramme.ts) : écart entre les deux lutteurs et carrure (m), champ de la
     // caméra (degrés), marge autour d'eux, angle de trois quarts et balancement (radians), flottement (m).
-    // `persos` : le personnage du monde (son modèle 3D) de chaque adversaire.
-    persos: { malik: 'club-malik' } as Record<string, string>,
+    // Le modèle 3D de l'adversaire est celui de son personnage du monde (REGLES.monde.modeles.personnages). Sans modèle
+    // à lui (Toto, fantômes de l'Île des Lutteurs, avis de recherche, Tour), il a ce modèle de lutteur générique.
+    persoSecours: 'mannequin-bleu',
+    // Le Rival et le Coureur changent d'île : un de leurs personnages du monde, pour leur modèle (le même partout).
+    persoRival: 'rival-montagne', persoCoureur: 'coureur-ile',
     hologramme: {
       ecart: 2.2, carrure: 1.5, champ: 30, marge: 1.12, troisQuarts: 1.05, balance: 0.1, balanceVitesse: 0.9, flotte: 0,
       // La fin : l'arbitre (personnage du monde `arbitre`) au milieu, un peu en retrait, lève le bras du gagnant ; le
