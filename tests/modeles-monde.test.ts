@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
 import { LIEUX } from '../src/monde/lieux';
-import { balancement, estObjetModele, hauteurModele, modeleDe, modelePrevu, modelesDuLieu, modelesUtiles, MODELE_JOUEUR, PIECES_ARTICULEES, PIECES_OBJET, PIECES_PERSONNAGE } from '../src/moteur/modeles-monde';
+import { balancement, carteDuLieu, estObjetModele, modeleAventurier, hauteurModele, modeleDe, modelePrevu, modelesDuLieu, modelesUtiles, MODELE_JOUEUR, PIECES_ARTICULEES, PIECES_OBJET, PIECES_PERSONNAGE } from '../src/moteur/modeles-monde';
 
 const M = REGLES.monde.modeles, DOSSIER = 'src/monde/modeles';
 const FICHIERS = readdirSync(DOSSIER).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4)).sort();
@@ -24,7 +24,7 @@ test('Modèles 3D : chaque créateur branché a son modèle, là où il apparaî
     'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
   };
   for (const [id, nom] of Object.entries(attendus)) assert.equal(modeleDe(id, FICHIERS), nom, id);
-  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'cocoach', 'le joueur porte le Cocoach à squelette');
+  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'aventurier', 'le modèle de repli du joueur : l’aventurier en tenue de base');
 });
 
 test('Modèles 3D : Eric, Tony et Resul portent leur tenue incognito à l’École ; Jo au Marché de Noël garde son modèle habituel en attendant la sienne', () => {
@@ -124,7 +124,6 @@ function limiteDe(nom: string): number {
 }
 
 test('Modèles 3D : un modèle à squelette a les 15 os du gabarit, sans rotation au repos, et reste sous la limite de son rôle', () => {
-  assert.equal(M.joueur, 'cocoach');
   const squelettes = FICHIERS.filter((nom) => (lire(nom).j as { skins?: unknown[] }).skins?.length);
   assert.ok(['eric', 'malik', 'rival', M.joueur].every((n) => squelettes.includes(n)), `modèles à squelette : ${squelettes.join(', ')}`);
   for (const nom of M.detailles) assert.ok(squelettes.includes(nom), `${nom} est dit « détaillé » sans être un modèle à squelette`);
@@ -191,4 +190,27 @@ test('Modèles 3D : en marchant, bras et jambes se balancent en opposition ; à 
   const zero = balancement(0, true);
   for (const v of Object.values(zero)) assert.ok(Math.abs(v) < 1e-9);
   assert.ok(REGLES.monde.modeles.pasPnj > 0);
+});
+
+test('Joueur : aventurier ou aventurière selon le choix du début, dans la tenue de la carte', () => {
+  assert.equal(modeleAventurier('lutteur'), 'aventurier');
+  assert.equal(modeleAventurier('lutteuse'), 'aventuriere');
+  assert.equal(modeleAventurier(undefined, 'ile'), 'aventurier', 'pas encore choisi : l’aventurier');
+  assert.equal(modeleAventurier('lutteur', 'newyork'), 'aventurier-sport');
+  assert.equal(modeleAventurier('lutteuse', 'newyork'), 'aventuriere-sport');
+  assert.equal(modeleAventurier('lutteuse', 'saint-barth'), 'aventuriere-beach');
+  assert.equal(modeleAventurier('lutteur', 'japon'), 'aventurier');
+  for (const carte of ['ile', 'montagne', 'sable', 'inconnue', null]) assert.equal(modeleAventurier('lutteuse', carte), 'aventuriere', String(carte));
+});
+
+test('Joueur : la carte d’un lieu est le lieu de plein air où il se trouve ; chaque tenue a ses deux fichiers', () => {
+  assert.equal(carteDuLieu('newyork', LIEUX), 'newyork');
+  assert.equal(carteDuLieu('tour', LIEUX), 'newyork', 'dans la Tour, on est toujours à New York');
+  assert.equal(carteDuLieu('gare-midtown', LIEUX), 'newyork');
+  assert.equal(carteDuLieu('vestiaire', LIEUX), 'ile');
+  assert.equal(carteDuLieu('inconnu', LIEUX), 'inconnu');
+  assert.equal(carteDuLieu(null, LIEUX), null);
+  assert.ok(M.tenues[M.tenueDefaut]);
+  for (const tenue of Object.values(M.tenueParCarte)) assert.ok(M.tenues[tenue], `tenue inconnue : ${tenue}`);
+  for (const t of Object.values(M.tenues)) for (const f of [t.lutteur, t.lutteuse]) assert.ok(FICHIERS.includes(f) && M.detailles.includes(f), f);
 });

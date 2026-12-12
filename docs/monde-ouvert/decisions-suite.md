@@ -1093,3 +1093,15 @@ dans l'arène, Légendaire dans la tour.
   réparé à la main côté local, à revoir avec elle avant tout branchement. Reste à livrer : Micka.
 - Déplacements (QCM de Corentin, 11/12/2026) : marche, course et interactions, par des animations toutes faites, la même
   marche pour tous les personnages. Une seule série d'animations suffit (tous les modèles ont le même gabarit).
+
+## Le joueur est l'aventurier ou l'aventurière, sa tenue suit la carte (Corentin, QCM du 12/12/2026, discussion secondaire)
+- Le joueur n'a plus le corps de Cocoach : aventurier (Lutteur) ou aventurière (Lutteuse). Cocoach reste un skin et un
+  personnage du monde. L'aventurière de plage : version corrigée par la discussion locale (poids des bras), validée.
+- Tenue toute seule selon la carte : sport à New York, maillot de bain à Saint-Barth, base au Japon et ailleurs (une
+  tenue « générale » reste à générer). Un skin passe avant. `REGLES.monde.modeles.tenueParCarte` : les identifiants
+  `saint-barth` et `japon` sont à confirmer quand ces cartes arriveront (discussion « Carte USA du hall »).
+- La carte d'un lieu = son lieu de plein air (`carteDuLieu` suit `dehors`) : dans la Tour ou une gare, on reste en sport.
+- À transmettre aux autres discussions (demande de Corentin) : le combat 3D prend le modèle du joueur par
+  `modeleJoueurAuDepart`, il suit donc la règle sans changement.
+- Animations (marche, course, attente, saluer, parler ; hocher la tête fabriqué à part) : devis en attente côté
+  générateur, Corentin décide là-bas. Rien de dépensé.

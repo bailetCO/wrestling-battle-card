@@ -2303,7 +2303,18 @@ export const REGLES = {
       // Personnages 3D Meshy à squelette (Corentin, 11/12/2026), passés par outils/squelette-meshy/ : le joueur porte le
       // Cocoach corrigé (fichier « cocoach », qui sert aussi de référence au traducteur) ; les 24 personnages livrés
       // remplacent les modèles à pièces, sauf ceux qui attendent une décision (aventuriers, lutteur des pièces). Le mannequin neutre à 15 pièces (outils/mannequin-15/) reste rangé pour les essais.
-      joueur: 'cocoach',
+      // Le joueur est l'aventurier ou l'aventurière (Corentin, 12/12/2026), selon son choix du début ; sa tenue suit la
+      // carte où il se trouve, toute seule : `tenueParCarte` (identifiant du lieu de plein air → tenue), sinon
+      // `tenueDefaut`. Un skin choisi par le joueur passe avant. Le Japon porte la tenue de base ; Saint-Barth
+      // n'est pas encore dans le jeu (identifiant à confirmer à son arrivée). `joueur` : le modèle de repli.
+      joueur: 'aventurier',
+      tenues: {
+        base: { lutteur: 'aventurier', lutteuse: 'aventuriere' },
+        sport: { lutteur: 'aventurier-sport', lutteuse: 'aventuriere-sport' },
+        plage: { lutteur: 'aventurier-beach', lutteuse: 'aventuriere-beach' },
+      } as Record<string, { lutteur: string; lutteuse: string }>,
+      tenueDefaut: 'base',
+      tenueParCarte: { newyork: 'sport', 'saint-barth': 'plage', japon: 'base' } as Record<string, string>,
       personnages: {
         'vestiaire-gardien': 'eric', 'ecole-eric': 'eric-incognito',
         'forge-forgeron': 'tony', 'ecole-tony': 'tony-incognito',
@@ -2329,7 +2340,7 @@ export const REGLES = {
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      detailles: ['aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
       // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
       memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony', 'resul-incognito': 'resul' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
