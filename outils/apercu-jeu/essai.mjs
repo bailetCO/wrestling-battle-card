@@ -2125,9 +2125,10 @@ if (process.env.HALL) {
   const guichets = zones.filter((z) => /^Guichet /.test(z.nom));
   verifier(guichets.length === 6, `Hall : ${guichets.length} guichets au lieu de 6`);
   const ouverts = guichets.filter((z) => / : ouvert$/.test(z.nom)), fermes = guichets.filter((z) => / : bientôt$/.test(z.nom));
-  // Dans l'aperçu d'essai, le guichet USA Adventure (en construction) est ouvert lui aussi ; jamais dans le vrai jeu (tests/hall.test.ts).
-  verifier(ouverts.length === 2 && /SBH Adventure/.test(ouverts[0]?.nom ?? '') && /USA Adventure/.test(ouverts[1]?.nom ?? ''), `Hall : les guichets ouverts ne sont pas SBH Adventure puis USA Adventure (${ouverts.map((z) => z.nom).join(' | ')})`);
-  verifier(fermes.length === 4, `Hall : ${fermes.length} guichets fermés au lieu de 4`);
+  // Partie neuve : seul SBH Adventure embarque. Le guichet USA Adventure (ouvert dans l'aperçu d'essai) attend le
+  // mi-parcours de Saint-Barth (les mondes qui s'ouvrent l'un après l'autre, src/moteur/mondes.ts).
+  verifier(ouverts.length === 1 && /SBH Adventure/.test(ouverts[0]?.nom ?? ''), `Hall : le seul guichet ouvert d'une partie neuve n'est pas SBH Adventure (${ouverts.map((z) => z.nom).join(' | ')})`);
+  verifier(fermes.length === 5, `Hall : ${fermes.length} guichets fermés au lieu de 5`);
   for (const z of zones) verifier(z.l >= 43.5 && z.h >= 43.5 && z.x >= -1 && z.d <= L + 1 && z.y >= -1 && z.b <= H + 1, `Hall : zone « ${z.nom} » trop petite ou hors de l'écran (${Math.round(z.l)}×${Math.round(z.h)} en ${Math.round(z.x)},${Math.round(z.y)})`);
   const tableau = await p.$eval('.hall-tableau', (e) => ({ lignes: [...e.querySelectorAll('span')].map((s) => s.textContent), coupe: e.scrollHeight > e.clientHeight + 1 }));
   verifier(tableau.lignes.length === 6 && !tableau.coupe, `Hall : le panneau des départs ne montre pas ses six lignes en entier (${tableau.lignes.length}, coupé : ${tableau.coupe})`);
@@ -2190,6 +2191,7 @@ if (process.env.HALL) {
     await p.tap(`.hall [data-guichet="${z.quoi}"]`); await pause(400);
     const f = await p.evaluate(() => { const e = document.querySelector('.hall-fen'); return e ? { titre: e.querySelector('.hall-ens')?.textContent ?? '', etat: e.querySelector('.hall-etat')?.textContent ?? '', texte: e.textContent, glisse: !!e.querySelector('[data-glisse]') } : null; });
     verifier(f && z.nom.includes(f.titre.trim()) && f.etat === 'Bientôt' && /Rideau baissé/.test(f.texte) && /tampon sur 6/.test(f.texte) && !f.glisse, `Hall, guichet ${z.quoi} : fiche inattendue (${JSON.stringify(f)?.slice(0, 160)})`);
+    if (z.quoi === 'usa') verifier(/2 pages de l’album des îles/.test(f?.texte ?? ''), 'Hall, guichet usa : JARVIS ne dit pas comment l\'ouvrir (2 pages de l\'album)');
     await controleHall(`Hall, guichet ${z.quoi}`); await photo(`hall-ferme-${z.quoi}`);
     await p.tap('.hall-fen .sec'); await pause(300);
     verifier(!(await p.$('.hall-fen')), `Hall, guichet ${z.quoi} : « D'accord » ne referme pas`);

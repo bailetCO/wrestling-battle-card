@@ -472,3 +472,7 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   `memePersonne`. Les textes écrits par Claude sont à faire relire.
 - Erreur du robot réparée (même jour) : `TAPIS=1` notait une fois sur deux « les lutteurs ne partent pas face à face »
   parce qu'il lisait les positions 0,6 s après le départ ; elles sont maintenant notées à l'image du départ.
+- 12/12/2026 (discussion « Carte USA du hall ») : règle des mondes qui s'ouvrent l'un après l'autre. Leçon : la demande
+  dictée était ambiguë (« l'onglet », « l'émission ») ; trois QCM avant de coder ont évité de construire la mauvaise chose
+  (visite libre refusée, mi-parcours = pages d'album et non ponts). Astuce : fermer la porte d'un guichet ferme aussi la
+  carte du monde (`lieuPermis`), donc pas besoin de verrouiller chaque arène une par une.

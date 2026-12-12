@@ -1062,7 +1062,7 @@ export const REGLES = {
     cibles: {
       accueil: 'club-malik', premierCombat: 'club-malik', premiereVictoire: 'nations-entree', recompense: 'vestiaire-coffre', cadeau: 'lettres', colis: 'lettres',
       equipe: 'club-tapis', fusion: 'forge-enclume', boutique: 'boutique-boosters', club: 'club-bureau', premierPont: 'port-navette',
-      route: 'nations-entree', malik: 'club-malik', maman: 'maman-coco', corentin: 'corentin-createur', nouveautes: 'piste-hall',
+      route: 'nations-entree', malik: 'club-malik', maman: 'maman-coco', corentin: 'corentin-createur', nouveautes: 'piste-hall', mondeSuivant: 'piste-hall',
       quete: 'quetes', noel: 'evenement-tournoi-panneau', championnat: 'competition-championnat', carriere: 'nations-entree',
     } as Record<string, string>,
     histoire: {
@@ -3336,6 +3336,32 @@ export const REGLES = {
   // `picto` : son pictogramme (dessiné par l'écran, ni drapeau ni logo) ; `code` : les trois lettres du tampon et
   // de la carte d'embarquement ; `court` : le nom sous le tampon ; `disciplines` : ce qu'on y pratique ;
   // `ouverte` : on peut y embarquer (une seule aujourd'hui : le monde ouvert de l'archipel de Saint-Barth).
+  // Les mondes qui s'ouvrent l'un après l'autre (Corentin, 12/12/2026 ; règles : src/moteur/mondes.ts). `ordre` : les
+  // aventures du Hall, dans l'ordre où elles se débloquent. `pagesMiParcours` : pages de l'album des îles à compléter
+  // pour le mi-parcours de Saint-Barth (Darius appelle, le guichet suivant s'ouvre pour une visite guidée). La fin de
+  // Saint-Barth : les cinq lutteurs de l'Île des Lutteurs battus dans la semaine, une première fois.
+  // `visites` : les étapes de la visite guidée (où Darius emmène le joueur, ce qu'il dit ; une bulle = 120 caractères
+  // au plus, comme la montre). `textes` : JARVIS devant le guichet ({nom}, {pages}), et l'annonce de la fin.
+  mondes: {
+    ordre: ['sbh', 'usa'] as readonly string[],
+    pagesMiParcours: 2,
+    visites: {
+      usa: { etapes: [
+        { x: 18.5, z: 238.5, texte: 'Te voilà, Coach ! Bienvenue à New York. Je te fais un tour rapide : reste près de moi.' },
+        { x: -13.2, z: 10, texte: 'Times Square. Ici, les écrans ne s’éteignent jamais, et depuis peu on n’y parle que de lutte.' },
+        { x: 0, z: -30, texte: 'Central Park. Des lutteurs venus de partout s’y retrouvent : tout un groupe a rejoint la ville.' },
+        { x: -31.5, z: 55, texte: 'La Tour des Champions. Les luttes traditionnelles font parler d’elles dans le monde entier !' },
+        { x: -31.5, z: 55, texte: 'Je vais bientôt avoir besoin de toi ici, pour découvrir ce qui se passe. Mais pas tout de suite.' },
+        { x: -31.5, z: 55, texte: 'Finis d’abord tes missions à Saint-Barth. Je te ramène au Hall : on se retrouve ici après.' },
+      ] },
+    } as Record<string, { etapes: { x: number; z: number; texte: string }[] }>,
+    textes: {
+      ferme: 'Rideau baissé, Coach. {nom} ouvrira quand tu auras avancé à Saint-Barth : complète {pages} pages de l’album des îles, et Darius t’appellera.',
+      attente: 'Tu as déjà fait le tour avec Darius, Coach. {nom} rouvrira quand tu auras battu les cinq lutteurs de l’Île des Lutteurs, à Saint-Barth.',
+      fin: 'Tu as fini l’aventure de Saint-Barth, Coach ! Le guichet {nom} est ouvert pour de bon au Hall : Darius t’y attend.',
+      suivant: 'Suivant', retour: 'Retour au Hall', guide: 'Darius',
+    },
+  },
   hall: {
     nom: 'Hall WBC',
     aventures: [

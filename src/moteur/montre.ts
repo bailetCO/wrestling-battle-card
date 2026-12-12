@@ -105,6 +105,8 @@ export interface FaitsMontre {
   // Le but du moment (même ordre que le conseil de Darius).
   tournoiNoel: 'inscription' | 'combat' | 'recompense' | null; championnat: number;
   histoire: { id: string; titre: string; objectif: string } | null; quete: { texte: string; reste: number } | null;
+  /** Le monde où Darius invite le joueur (mi-parcours atteint, visite guidée pas encore faite) : src/moteur/mondes.ts. */
+  mondeSuivant?: { id: string; nom: string } | null;
 }
 /** Des faits vides (un joueur qui arrive), pour les tests et comme base. */
 export const faitsMontreVides = (jour = '2026-12-10', semaine = '2026-12-07'): FaitsMontre => ({
@@ -139,6 +141,7 @@ export const DECLENCHEURS_MONTRE: readonly DeclencheurMontre[] = [
   { id: 'club', de: 'darius', rythme: 'une', quand: (f) => si(f.medailles >= REGLES.club.medaillesOuverture, C.club) },
   { id: 'gardien', de: 'gardien', rythme: 'cle', quand: (f) => (f.gardien && f.victoires >= S.pont
     ? [{ cle: f.gardien.perso, texte: f.ponts === 0 && MESSAGES_MONTRE[`gardien:${f.gardien.perso}`] ? `gardien:${f.gardien.perso}` : 'gardien', cible: f.gardien.perso, mots: { gardien: f.gardien.nom, ile: f.gardien.ile } }] : []) },
+  { id: 'mondeSuivant', de: 'darius', rythme: 'cle', quand: (f) => (f.mondeSuivant ? [{ cle: f.mondeSuivant.id, cible: C.mondeSuivant, mots: { monde: f.mondeSuivant.nom } }] : []) },
   { id: 'premierPont', de: 'darius', rythme: 'une', quand: (f) => si(f.ponts >= 1, C.premierPont) },
   { id: 'route', de: 'cocoach', rythme: 'une', quand: (f) => si(f.victoires >= S.route, C.route) },
   { id: 'malik', de: 'malik', rythme: 'jour', quand: (f) => si(f.malik > 0 && lance(f), C.malik) },

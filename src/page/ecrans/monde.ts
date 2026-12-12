@@ -38,7 +38,7 @@ import { fenetreEquipeMondeTapis } from './equipe-monde';
 import { aMonLutteur, annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
-import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis } from '../../moteur';
+import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis, AVENTURES, aventure, aventureSortie, etapesVisite, noterVisite } from '../../moteur';
 import { guichetMetro, stationDeGare, texteTrajet, trajetPermis, visiterStation } from '../../moteur/metro';
 import { MODES_TOUR, championArene, defiArene, monteeOuverte, texteArene, texteMonteeFermee, carnetChambre, chambreACacher, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
 const modeTour = (x: string | undefined): ModeTour | null => MODES_TOUR.find((m) => m === x) ?? null;
@@ -83,6 +83,7 @@ import { brancherMontre, entrerMontre, majRondMontre, ouvrirMontre, poserRondMon
 import { scenesDuMoment } from './progression';
 import { varianteScene } from '../dialogues';
 import { nonLusDuHall } from './hall';
+import { accesMonde, majGuichets, mondeInvite } from './mondes';
 import { cartesPossedees, fusionPrete } from '../collection';
 import { contenuEquipeMonde, placesMonde } from '../equipe-monde';
 import { fondDe } from '../fonds';
@@ -435,6 +436,34 @@ export function arriverParLaPiste(aventure?: string): void {
 }
 // Depuis une annonce du hall : la section du jeu s'ouvre en fenêtre par-dessus le monde.
 export function ouvrirDepuisHall(titre: string, ecran: string): void { dedans = true; ouvrirSection(titre, ecran); }
+// La visite guidée d'un monde tout juste ouvert (règles : src/moteur/mondes.ts). Darius emmène le joueur d'étape en
+// étape (une petite fenêtre à chaque arrêt), puis le ramène au Hall : la visite est notée, le guichet se referme
+// jusqu'à la fin de l'aventure en cours.
+let visiteEnCours: string | null = null;
+function visiteSiInvite(lieu: string): void {
+  if (visiteEnCours || !enCours) return;
+  const id = AVENTURES.find((a) => arriveeAventure(a.id)?.lieu === lieu)?.id;
+  if (!id || accesMonde(id) !== 'invitation' || !etapesVisite(id).length) return;
+  visiteEnCours = id;
+  etapeVisite(0);
+}
+function etapeVisite(i: number): void {
+  const id = visiteEnCours, X = REGLES.mondes.textes;
+  if (!id) return;
+  const etapes = etapesVisite(id), e = etapes[i];
+  if (!e) { // fin : la visite est notée, retour au Hall
+    visiteEnCours = null;
+    S.collection.mondes = noterVisite(S.collection.mondes, id, jourDe());
+    delete S.collection.position; // il ne reprendra pas dans ce monde : son guichet est refermé
+    sauver(S.collection);
+    majGuichets();
+    oterPetite(); memo = null;
+    location.hash = '#hall';
+    return;
+  }
+  enCours?.placer(e.x, e.z);
+  ouvrirPetite({ nom: X.guide, image: DARIUS, portrait: true, texte: e.texte, choix: [{ nom: i === etapes.length - 1 ? X.retour : X.suivant, action: 'visiteMonde', arg: String(i + 1) }], modale: true, forcee: true });
+}
 // Au lancement : le joueur d'avant le hall reçoit son tampon et reprend là où il était ; une nouvelle partie commence
 // au hall (rend vrai : l'adresse #hall est demandée).
 function passerParLeHall(): boolean {
@@ -833,6 +862,7 @@ function agir(c: Choix, titre: string) {
     case 'arbitreLecon': vueArbitre = { page: 0, lecon: Number(c.arg) || 0 }; return fenetreLecons(titre);
     // Voyage rapide (Corentin, 08/12/2026 ; règles : src/moteur/voyage.ts).
     case 'carte': return ouvrirCarte('archipel');
+    case 'visiteMonde': return etapeVisite(Number(c.arg) || 0);
     case 'hall': oterPetite(); location.hash = '#hall'; return; // la piste de l'Île principale : retour au Hall d'accueil
     case 'calendrier': return ouvrirPetite({ theme: { matiere: 'ticket', couleur: null, icone: null }, nom: 'Calendrier des bateaux', texte: texteCalendrier(jourDe(), S.collection.ponts), choix: [{ nom: 'Carte de l’archipel', action: 'carte' }], modale: true });
     case 'voyage': {
@@ -1745,6 +1775,7 @@ function faitsMontre(): FaitsMontre {
     mystere: q && m.enCours && queteReussie(m) ? { etat: 'reussie', perso: lieuRemise(q), id: q.id, titre: q.titre } : propose?.q ? { etat: 'proposee', perso: propose.p, id: propose.q.id, titre: propose.q.titre } : null,
     nouveautes: nonLusDuHall(), scenes: scenesDuMoment().filter((k) => !c.scenesVues.includes(k)).map((k) => varianteScene(k, ami)),
     tournoiNoel: e.tournoiNoel, championnat: e.championnat, histoire: e.histoire ? { id: e.histoire.id ?? '', titre: e.histoire.titre, objectif: e.histoire.objectif } : null, quete: e.quete,
+    mondeSuivant: (() => { const id = mondeInvite(), a = id ? aventure(id) : undefined; return a && aventureSortie(a.id) ? { id: a.id, nom: a.nom } : null; })(),
   };
 }
 // « Y aller » : la flèche de la mini-carte vers la cible (la porte, le pont ou la sortie qui y mène, depuis ici).
@@ -2355,10 +2386,11 @@ function assurerMonde() {
       if (couche !== c) return; // le joueur est déjà reparti (combat)
       c.querySelector('#monde-charge')?.remove();
       // Retour d'un combat : là où il était (memo). Retour dans le jeu : la position sauvegardée, ou le point sûr.
+      majGuichets(); // les guichets (et les cartes permises) suivent l'avancée du joueur
       const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l] && lieuPermis(l));
       enCours = m.lancerMonde(scene, {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
-        surLieu: (nom, id) => { entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
+        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         action: surAction,
         caches: aCacher(),

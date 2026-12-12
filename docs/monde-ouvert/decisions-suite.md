@@ -1094,6 +1094,23 @@ dans l'arène, Légendaire dans la tour.
 - Déplacements (QCM de Corentin, 11/12/2026) : marche, course et interactions, par des animations toutes faites, la même
   marche pour tous les personnages. Une seule série d'animations suffit (tous les modèles ont le même gabarit).
 
+## Les mondes qui s'ouvrent l'un après l'autre (Corentin, 12/12/2026)
+- Mots de Corentin : « L'onglet New York, ainsi que les autres à part Saint-Barth, seront disponibles à partir de la moitié
+  de l'histoire de Saint-Barth. Darius dit au joueur : si tu veux voyager un peu et visiter les autres, tu peux, mais les
+  missions ne seront activées qu'à la fin de l'aventure SBH. » « Chaque monde s'ouvrira l'un après l'autre ; il faut au
+  moins réaliser la moitié de l'histoire pour débloquer la carte du monde suivant. » « Quand Darius appelle, il explique
+  au lutteur comment le rejoindre. Après la visite du nouveau monde, il ramène le lutteur dans le Hall pour qu'il puisse
+  retourner finir ses missions. »
+- Réponses aux QCM : le guichet du Hall ET l'onglet de la Collection ; mi-parcours = 2 pages d'île complètes ; fin de
+  SBH = battre les 5 lutteurs de l'Île des Lutteurs ; avant la fin, rien que la visite ; après la visite guidée, le
+  guichet se referme (pas de visite libre).
+- Choix de la discussion (à corriger si besoin) : « un ama de lutteur » compris comme « un groupe de lutteurs » ; la fin
+  de SBH est notée la première fois que les cinq lutteurs de la semaine sont battus (l'île recommence chaque semaine) ;
+  finir SBH sans avoir fait la visite ouvre quand même New York ; les étapes et les phrases de la visite (REGLES.mondes).
+- À savoir : USA Adventure n'est pas sortie pour les joueurs (aperçu d'essai seulement) : la règle est en place, elle
+  jouera le jour où le guichet sortira. Scènes d'aperçu : `monde-appel`, `monde-visite`, `monde-attente`.
+- Pas fait : un conseil de Darius « finis l'Île des Lutteurs » dans l'objectif du moment ; le mi-parcours de New York
+  (à définir quand un troisième monde existera).
 ## Le joueur est l'aventurier ou l'aventurière, sa tenue suit la carte (Corentin, QCM du 12/12/2026, discussion secondaire)
 - Le joueur n'a plus le corps de Cocoach : aventurier (Lutteur) ou aventurière (Lutteuse). Cocoach reste un skin et un
   personnage du monde. L'aventurière de plage : version corrigée par la discussion locale (poids des bras), validée.
@@ -1115,3 +1132,6 @@ dans l'arène, Légendaire dans la tour.
   elles changent son buste dans les bulles) ne sont plus liées au personnage 3D, qui suit l'aventure.
 - Le « lutteur des pièces » du lot devient le Coureur de chaque île (Corentin, QCM du 12/12/2026) : fichier `coureur.glb`
   (allégé, 249 Ko), cinq personnages `coureur-<île>`. Les 30 personnages livrés sont tous placés.
+- Fusion (12/12, accord de Corentin) : origin/monde-ouvert récupérée (2 conflits, les deux côtés gardés : décisions, et
+  `surLieu` de monde.ts où la visite guidée et la tenue selon l'aventure se touchaient), puis versée dans monde-ouvert.
+  2 126 tests réussis ; robot propre (tour complet, puis New York : aucun défaut, aucune sortie, aucune erreur).

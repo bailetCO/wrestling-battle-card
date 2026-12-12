@@ -8,6 +8,7 @@ import { REGLES, carteAvis, semaineDe, aventureOuverte, commentateurVide, embarq
 import { ID_PERSONNAGE, actionsAuto, communesIllustrees, etatPersonnage } from '../../src/page/personnage';
 import { habillageClassique, serieDe } from '../../src/page/series';
 import { jourDe } from '../../src/page/club';
+import { carnetVide, noterFin, pagesAlbum } from '../../src/moteur';
 import { LIEUX } from '../../src/monde/lieux';
 import { possede, type Collection } from '../../src/page/collection';
 import { placesEquipe } from '../../src/page/mon-equipe';
@@ -23,6 +24,7 @@ export interface Scene {
   regler?: (c: Collection) => void; // le réglage de la partie fictive
   apres?: 'booster'; // une fois dans le monde : ouvrir un booster d'essai
   neuf?: boolean; // repartir d'une partie fictive toute neuve
+  sansFin?: boolean; // l'aventure de Saint-Barth n'est pas finie (les autres scènes : finie, New York est ouvert)
 }
 
 const ouvrir = (c: Collection, ...ponts: string[]) => { c.ponts = { ...(c.ponts ?? {}), ...Object.fromEntries(ponts.map((p) => [p, gardiensDuPont(p).length])) }; };
@@ -63,7 +65,26 @@ function equipeDuMonde(c: Collection, coach: boolean) {
 // New York : le joueur y arrive après l'archipel, sa montre déjà reçue et la scène d'arrivée de Darius déjà vue.
 const montreDejaRecue = (c: Collection): void => { const jour = jourDe(); c.montre = { recue: jour, messages: [], partis: { accueil: jour } }; };
 
+// Les mondes qui s'ouvrent l'un après l'autre (src/moteur/mondes.ts). `pagesCompletes` : n pages de l'Album de
+// l'archipel remplies (le mi-parcours de Saint-Barth : 2) ; `saintBarthFini` : l'aventure finie, New York ouvert.
+const pagesCompletes = (c: Collection, n: number): void => {
+  const e = c.carnet ?? carnetVide();
+  for (const p of pagesAlbum().filter((x) => x.lieu !== 'ile' && x.lieu !== 'evenement').slice(0, n)) {
+    for (const id of p.lutteurs) e.fiches[id] = { d: 0, c: 1, v: 1 };
+    e.persos = [...new Set([...e.persos, ...p.persos.map((x) => x.ids[0])])];
+    e.trouvailles = [...new Set([...e.trouvailles, ...p.trouvailles])];
+  }
+  c.carnet = e;
+};
+const saintBarthFini = (c: Collection): void => { c.mondes = noterFin(c.mondes, 'sbh', jourDe()).etat; };
+
 export const SCENES: Scene[] = [
+  { id: 'monde-appel', nom: 'Mondes · Darius appelle (mi-parcours de Saint-Barth)', detail: 'Deux pages de l’album complètes : la montre sonne, Darius explique comment le rejoindre. Au Hall, le guichet USA est ouvert.', lieu: 'ile',
+    regler: (c) => { montreDejaRecue(c); c.victoires = Math.max(3, c.victoires ?? 0); delete c.mondes; pagesCompletes(c, 2); }, sansFin: true },
+  { id: 'monde-visite', nom: 'Mondes · la visite guidée de New York', detail: 'On arrive à l’héliport : Darius fait le tour (Times Square, Central Park, la Tour), puis ramène au Hall. Le guichet se referme.', lieu: 'newyork',
+    regler: (c) => { montreDejaRecue(c); delete c.mondes; pagesCompletes(c, 2); }, sansFin: true },
+  { id: 'monde-attente', nom: 'Mondes · le Hall après la visite', detail: 'La visite est faite, Saint-Barth n’est pas fini : le guichet USA est refermé, JARVIS dit quoi faire.',
+    regler: (c) => { delete c.mondes; pagesCompletes(c, 2); c.mondes = { visites: { usa: jourDe() }, finis: {} }; }, sansFin: true },
   { id: 'equipe-monde', nom: 'Équipe du monde · un Coach et des niveaux', detail: 'Ouvre le Sac : Sensei Tony au bord du tapis, les Lutteurs avec leur niveau et leur barre d’expérience.',
     regler: (c) => equipeDuMonde(c, true) },
   { id: 'equipe-monde-darius', nom: 'Équipe du monde · Darius tient la place', detail: 'Ouvre le Sac : sans carte Coach, Darius est le coach (niveau 10, +1 % de Force).',
@@ -179,6 +200,8 @@ export function appliquerScene(s: Scene, c: Collection): void {
   if (!s.neuf) c.avatar ??= 'lutteur'; // les scènes arrivent après le choix du personnage (sauf la scène « avatar »)
   // Elles arrivent aussi après le Hall d'accueil : le passeport porte déjà le tampon de l'aventure ouverte.
   if (!s.neuf) c.hall = embarquer(c.hall, aventureOuverte().id, jourDe()).hall;
+  // Et après la fin de Saint-Barth : New York est ouvert (sauf les scènes des mondes qui s'enchaînent).
+  if (!s.neuf && !s.sansFin) saintBarthFini(c);
   s.regler?.(c);
   const lieu = s.lieu ? LIEUX[s.lieu] : null;
   if (!lieu) { delete c.position; return; }

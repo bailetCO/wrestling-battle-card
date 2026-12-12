@@ -1,6 +1,7 @@
 // Bouton provisoire « Passer (victoire) » de l'aperçu d'essai (Corentin, 09/12/2026) : tant que le mode combat n'a pas
 // son nouveau modèle, un combat du monde peut être passé comme s'il était gagné. Mêmes règles et mêmes récompenses
 // qu'une vraie victoire (voir fin.ts) ; jamais proposé aux joueurs (le bouton n'existe que dans l'aperçu).
+import { finAventureSBH } from './mondes';
 import { S } from './commun';
 import { nbExemplaires, sauver } from '../collection';
 import { gagnerObjet, nomObjet } from '../objets';
@@ -53,6 +54,7 @@ export function passerCombatGagne(combat: CombatMonde, ref: { gardien: string | 
     }
     const nom = fantomesDeLaSemaine(lundiDe(jour))[ref.ile]?.pseudo ?? 'Le lutteur';
     texte = `${nom} est battu : +${r.pieces} pièces !${r.cadeau ? ' Les cinq lutteurs de la semaine sont battus : ton cadeau t’attend à la boîte aux lettres.' : ''}`;
+    if (r.cadeau) texte += finAventureSBH(jour);
   } else if (combat === 'malik') {
     const r = finMalik(c.malik, jourDe(), true);
     c.malik = r.etat; c.dollars += r.pieces;
