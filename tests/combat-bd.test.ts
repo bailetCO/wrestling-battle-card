@@ -237,3 +237,21 @@ test('légende d\'une case fermée (BD) : chaque blocage dit sa cause, courte ; 
   assert.equal(blocageBD(e, 0, 'attaque_base')?.texte, X.energie);
   for (const t of Object.values(X)) assert.ok(t.length <= 42, t);
 });
+
+test('action perdante (BD) : elle ne marque rien ; la Parade battue par un contre ou une feinte ne prend pas son point', () => {
+  for (const lui of ['contre', 'feinte'] as const) {
+    const e = tour(bd(), c('parade'), c(lui));
+    assert.equal(e.joueurs[0].score, 0, lui);
+    assert.ok(tour(combatTest(), c('parade'), c(lui)).joueurs[0].score > 0); // le jeu classique garde sa règle
+  }
+  assert.ok(tour(bd(), c('parade'), c('attaque_base')).joueurs[0].score > 0); // la Parade qui gagne marque toujours
+  // Aucune action perdante ne marque, quelle que soit la paire jouée.
+  const ids = (Object.keys(ACTIONS) as (keyof typeof ACTIONS)[]).filter((a) => a !== 'fuite');
+  for (const a of ids) for (const b of ids) {
+    const e0 = bd(); e0.joueurs[0].ouverture = 1; e0.joueurs[1].ouverture = 1;
+    const e = tour(e0, c(a), c(b));
+    const j = e.journal.join(' ');
+    if (/de B (l'emporte|prend)/.test(j)) assert.equal(e.joueurs[0].score, 0, `${a} contre ${b}`);
+    if (/de A (l'emporte|prend)/.test(j)) assert.equal(e.joueurs[1].score, 0, `${a} contre ${b}`);
+  }
+});

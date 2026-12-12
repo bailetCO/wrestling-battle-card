@@ -61,7 +61,7 @@ const { chromium } = require('playwright');
 const ADRESSE = process.env.APERCU ?? 'http://localhost:5288/';
 const PHOTOS = process.env.PHOTOS ?? '/tmp/essais-monde';
 mkdirSync(PHOTOS, { recursive: true });
-const L = 390, H = 844;
+const L = 390, H = Number(process.env.HAUT || 844); // HAUT=700 : un écran court (la page vue dans l'appli Claude sur iPhone)
 
 const navigateur = await chromium.launch({
   executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',

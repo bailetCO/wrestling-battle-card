@@ -844,6 +844,8 @@ export function jouerTour(
   // Parade : 1 point dès qu'elle réussit, quoi que joue l'adversaire (sauf deux défenses : il ne se passe rien).
   for (const j of LES_DEUX) {
     const o = autre(j);
+    // Combat BD (Corentin, 12/12/2026) : l'action qui perd le duel ne marque rien et n'applique aucun effet.
+    if (e.bd && res[j] === 'perd') continue;
     if (choix[j].action === 'parade' && !spe[j] && passe[j] && options.annulee !== j && !fuit[o] && !(passe[o] && fam[o] === 'defense')) {
       marquer(e, j, ACTIONS.parade.points, 'Parade');
     }

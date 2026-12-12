@@ -152,3 +152,16 @@ body:has(main.combat-bd) .bouton-bug { left: 10px !important; right: auto !impor
 .combat-bd .bd-action.fermee b { color: #4a5163; }
 .combat-bd .bd-legende { display: block; font-style: normal; font-size: 12px; line-height: 1.15; font-weight: 700; color: #8a1f2b; padding: 0 4px; text-wrap: balance; }
 .combat-bd .bd-action.b-recharge .bd-legende { color: #1d4f8f; }
+
+/* Mise en page sur petit écran (12/12/2026, photo de Corentin) : la case du lieu est la seule à rétrécir ; les cases
+   d'action gardent toute leur hauteur, avec le nom, les points ou la légende entièrement lisibles. */
+.combat-bd .bd-page > * { flex-shrink: 0; }
+.combat-bd .bd-page > .bd-croix, .combat-bd .bd-page > .bd-holo { flex: 1 1 0; min-height: 0; }
+.combat-bd .bd-milieu { flex: 1 1 0; min-height: 0; justify-content: space-between; }
+.combat-bd .bd-lieu { flex: 0 1 auto; height: 100%; width: auto; max-width: calc(100% - 150px); min-height: 90px; max-height: 42vh; }
+.combat-bd .bd-actions { align-items: stretch; padding-bottom: 8px; }
+.combat-bd .bd-action { justify-content: flex-start; min-height: 132px; }
+.combat-bd .bd-action img { width: 52px; height: 52px; }
+.combat-bd .bd-action i { font-size: 14px; font-weight: 700; }
+.combat-bd .bd-action.fermee { flex-basis: 124px; max-width: 150px; }
+.combat-bd .bd-legende { font-size: 12.5px; }
