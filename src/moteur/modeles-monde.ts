@@ -34,6 +34,23 @@ export function modeleDe(id: string, fichiers: readonly string[]): string | null
   return nom !== null && fichiers.includes(nom) ? nom : null;
 }
 
+/** La carte d'un lieu : le lieu de plein air où il se trouve (une salle, une gare → l'île ou la ville dehors). */
+export function carteDuLieu(id: string | null | undefined, lieux: Readonly<Record<string, { dehors?: { lieu: string } }>>): string | null {
+  let ici = id ?? null;
+  for (let i = 0; i < 8 && ici && lieux[ici]?.dehors; i++) ici = lieux[ici].dehors!.lieu; // 8 : garde-fou contre une boucle
+  return ici;
+}
+
+/**
+ * Le personnage du joueur sans skin : l'aventurier ou l'aventurière (son choix du début ; pas encore choisi : l'aventurier),
+ * dans la tenue de l'aventure où il se trouve (`carte` : voir carteDuLieu ; l'archipel par défaut), sinon la tenue de base.
+ */
+export function modeleAventurier(avatar: 'lutteur' | 'lutteuse' | undefined, carte?: string | null): string {
+  const aventure = M.aventureParCarte[carte ?? ''] ?? M.aventureDefaut;
+  const tenue = M.tenues[M.tenueParAventure[aventure] ?? M.tenueDefaut] ?? M.tenues[M.tenueDefaut];
+  return tenue[avatar === 'lutteuse' ? 'lutteuse' : 'lutteur'];
+}
+
 /** Un objet du décor (pas un personnage) : il ne marche pas, ne se tourne pas vers le joueur, ne subit pas d'action de lutte. */
 export const estObjetModele = (id: string): boolean => id in M.objets;
 
@@ -42,7 +59,7 @@ export const hauteurModele = (id: string): number => M.objets[id]?.hauteur ?? RE
 
 /** Tous les modèles dont le jeu a besoin (sans doublon) : un fichier chacun, ni plus ni moins. */
 export function modelesUtiles(): string[] {
-  return [...new Set([M.joueur, ...Object.values(M.personnages), ...Object.values(M.objets).map((o) => o.modele), ...M.enReserve])].sort();
+  return [...new Set([M.joueur, ...Object.values(M.tenues).flatMap((t) => [t.lutteur, t.lutteuse]), ...Object.values(M.personnages), ...Object.values(M.objets).map((o) => o.modele), ...M.enReserve])].sort();
 }
 
 /**

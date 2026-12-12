@@ -140,8 +140,8 @@ test('Suite : un seul choix de combat dans la fenêtre : lancé tout de suite ; 
 
 test('Semblant : chaque créateur qui a son modèle a ses phrases à lui (2 ou 3), courtes ; les autres ont les phrases communes', () => {
   const personnes = modelesUtiles().filter((m) => !(m in REGLES.monde.modeles.objets) && Object.values(REGLES.monde.modeles.personnages).includes(m));
-  // Ceux qui ne font semblant qu'une fois leur combat indisponible (Malik, le Rival, Tengiz, Pedro) n'ont pas besoin de phrases à eux.
-  const toujoursCombat = new Set(['malik', 'rival', 'tengiz', 'pedro']);
+  // Ceux qui ne font semblant qu'une fois leur combat indisponible (Malik, le Rival, le Coureur, Tengiz, Pedro) n'ont pas besoin de phrases à eux.
+  const toujoursCombat = new Set(['malik', 'rival', 'coureur', 'tengiz', 'pedro']);
   const memes = REGLES.monde.modeles.memePersonne; // une autre tenue de la même personne : les phrases de la personne
   for (const [tenue, personne] of Object.entries(memes)) assert.ok(personnes.includes(tenue) && F.phrases[personne], `${tenue} → ${personne}`);
   for (const m of personnes) if (!toujoursCombat.has(m) && !(m in memes)) assert.ok(F.phrases[m]?.length >= 2 && F.phrases[m].length <= 3, `phrases de ${m}`);

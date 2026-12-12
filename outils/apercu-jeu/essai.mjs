@@ -263,7 +263,15 @@ const ecarterMystere = async (ou) => {
 
 const allerA = va;
 async function essayerLieu(lieu) {
-  const loin = LOIN[lieu.id] ?? { x: 0, z: 1 };
+  // L'endroit « loin de tout » : un objet du jour (les affaires de Coco changent de cachette selon la date) peut se
+  // trouver juste là. On cherche alors, autour, un point où rien ne s'ouvre.
+  let loin = LOIN[lieu.id] ?? { x: 0, z: 1 };
+  for (const [dx, dz] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [3, 3], [-3, -3], [3, -3], [-3, 3], [5, 0], [-5, 0], [0, 5], [0, -5]]) {
+    const essai = { x: loin.x + dx, z: loin.z + dz };
+    await allerA(essai);
+    const ici = await p.evaluate(() => window.__monde.etat());
+    if (Math.hypot(ici.x - essai.x, ici.z - essai.z) < 0.3 && !(await carte()) && !(await bulle())) { if (dx || dz) console.log(`${lieu.id} : point « loin de tout » déplacé en ${essai.x}, ${essai.z}`); loin = essai; break; }
+  }
   for (const o of lieu.objets.filter((x) => x.fenetre)) {
     const ou = `${lieu.id}/${o.id}`;
     if ((await p.evaluate(() => window.__caches?.() ?? [])).includes(o.id)) { console.log(`${ou} : caché en ce moment, sauté`); continue; }
@@ -2357,7 +2365,7 @@ if (process.env.VOYAGE) {
 if (process.env.SKINS) {
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).skin ?? null);
   const joueur = () => p.evaluate(() => window.__monde.etatAction().modeles.joueur);
-  const MOI = 'cocoach'; // le modèle habituel du joueur (Cocoach à squelette)
+  const MOI = 'aventurier-beach'; // le personnage du joueur sans skin : l'aventurier en maillot de bain (SBH Adventure)
   const attendreJoueur = (nom) => p.waitForFunction((n) => window.__monde.etatAction().modeles.joueur === n, nom, { timeout: 15000 }).catch(async () => note(`Skins : le joueur devrait porter le modèle « ${nom} », il porte « ${await joueur()} »`));
   const ouvrirCasier = async () => {
     await p.waitForSelector('.monde-carte .mc-choix button[data-action="tenues"]', { timeout: 8000 }).catch(() => note('Skins : pas de bouton « Changer de tenue » devant le casier'));

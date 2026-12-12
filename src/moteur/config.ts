@@ -2298,12 +2298,27 @@ export const REGLES = {
     // Marwan et Johnny (écusson : l'emblème Nemea), Yalouz et Yanis (monogramme « YZ ») sont branchés tels quels :
     // exception décidée par Corentin le 10/12/2026 à la règle « pas de logo de tiers », pour ces quatre fichiers
     // seulement (`ecussonsPartenaires` ; un test refuse tout autre modèle absent de `personnages`).
-    // `sansModele` : modèles livrés mais non rangés dans le jeu : Micka n'a pas encore de personnage dans le monde.
+    // `sansModele` : modèles livrés mais non rangés dans le jeu (aucun aujourd'hui : Micka, refait le 12/12/2026, est
+    // rangé pour son skin, sans personnage du monde : `enReserve`).
     modeles: {
       // Personnages 3D Meshy à squelette (Corentin, 11/12/2026), passés par outils/squelette-meshy/ : le joueur porte le
       // Cocoach corrigé (fichier « cocoach », qui sert aussi de référence au traducteur) ; les 24 personnages livrés
       // remplacent les modèles à pièces, sauf ceux qui attendent une décision (aventuriers, lutteur des pièces). Le mannequin neutre à 15 pièces (outils/mannequin-15/) reste rangé pour les essais.
-      joueur: 'cocoach',
+      // Le joueur est l'aventurier ou l'aventurière (Corentin, 12/12/2026), selon son choix du début ; sa tenue suit
+      // l'aventure du Hall où il se trouve, toute seule : `tenueParAventure` (SBH Adventure, l'archipel de Saint-Barth :
+      // maillot de bain ; USA : sport ; Japan : base), sinon `tenueDefaut` (en attendant une tenue générale).
+      // `aventureParCarte` : le lieu de plein air → son aventure ; tout autre lieu est dans `aventureDefaut` (l'archipel).
+      // Un skin choisi par le joueur passe avant. `joueur` : le modèle de repli.
+      joueur: 'aventurier-beach',
+      tenues: {
+        base: { lutteur: 'aventurier', lutteuse: 'aventuriere' },
+        sport: { lutteur: 'aventurier-sport', lutteuse: 'aventuriere-sport' },
+        plage: { lutteur: 'aventurier-beach', lutteuse: 'aventuriere-beach' },
+      } as Record<string, { lutteur: string; lutteuse: string }>,
+      tenueDefaut: 'base',
+      tenueParAventure: { sbh: 'plage', usa: 'sport', jap: 'base' } as Record<string, string>,
+      aventureParCarte: { newyork: 'usa' } as Record<string, string>,
+      aventureDefaut: 'sbh',
       personnages: {
         'vestiaire-gardien': 'eric', 'ecole-eric': 'eric-incognito',
         'forge-forgeron': 'tony', 'ecole-tony': 'tony-incognito',
@@ -2313,6 +2328,8 @@ export const REGLES = {
         quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
         'competition-commentateur': 'commentateur', 'lutteurs-commentateur': 'commentateur',
         'competition-arbitre': 'arbitre-club', 'club-arbitre': 'arbitre-club',
+        // Le Coureur de chaque île (Corentin, 12/12/2026) : le « lutteur des pièces » du lot Meshy.
+        'coureur-ile': 'coureur', 'coureur-montagne': 'coureur', 'coureur-competition': 'coureur', 'coureur-sociale': 'coureur', 'coureur-sable': 'coureur',
         'rival-montagne': 'rival', 'rival-competition': 'rival', 'rival-sociale': 'rival', 'rival-sable': 'rival', 'rival-evenement': 'rival',
         'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
         'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
@@ -2329,12 +2346,12 @@ export const REGLES = {
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      detailles: ['aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
       // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
       memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony', 'resul-incognito': 'resul' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
-      sansModele: ['micka'],
-      enReserve: ['mannequin-bleu', 'mannequin-rouge'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai)
+      sansModele: [] as string[],
+      enReserve: ['mannequin-bleu', 'mannequin-rouge', 'micka'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai ; Micka : son skin)
     },
     // Les décors 3D de l'archipel (Corentin, 11/12/2026 ; règles : src/moteur/decors-monde.ts ; fichiers :
     // src/monde/modeles/decors/). Un décor qui a son modèle le montre à la place des formes simples ; les modèles sont

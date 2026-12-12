@@ -74,7 +74,7 @@ import { partager, type Moment } from '../partage';
 import { NOM_RARETE } from '../carte';
 import { gradeDe, nbExemplaires, niveauCompte } from '../collection';
 import { imageSkin, skinPorte, skinsProposes } from '../../moteur';
-import { contexteSkins, mettreSkin, modeleJoueurAuDepart, noterSceneSkins } from './skins';
+import { contexteSkins, habillerPourLeLieu, mettreSkin, modeleJoueurAuDepart, noterSceneSkins } from './skins';
 import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
@@ -2390,7 +2390,7 @@ function assurerMonde() {
       const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l] && lieuPermis(l));
       enCours = m.lancerMonde(scene, {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
-        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
+        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         action: surAction,
         caches: aCacher(),
@@ -2398,6 +2398,7 @@ function assurerMonde() {
         modeleJoueur: modeleJoueurAuDepart,
       });
       noterSceneSkins(enCours);
+      habillerPourLeLieu(enCours.etat().lieu); // au lancement, le lieu n'est connu qu'ici : la tenue de la carte de départ
       if (rep?.quai) enCours.voyager(rep.lieu, rep.quai);
       if (!veillePosition) veillePosition = window.setInterval(() => noterPosition(true), REGLES.monde.position.toutesLes * 1000);
       if (!veilleMystere) veilleMystere = window.setInterval(verifierEloignement, 1000); // personnages perdus de vue

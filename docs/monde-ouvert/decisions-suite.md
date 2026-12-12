@@ -1111,3 +1111,24 @@ dans l'arène, Légendaire dans la tour.
   jouera le jour où le guichet sortira. Scènes d'aperçu : `monde-appel`, `monde-visite`, `monde-attente`.
 - Pas fait : un conseil de Darius « finis l'Île des Lutteurs » dans l'objectif du moment ; le mi-parcours de New York
   (à définir quand un troisième monde existera).
+## Le joueur est l'aventurier ou l'aventurière, sa tenue suit la carte (Corentin, QCM du 12/12/2026, discussion secondaire)
+- Le joueur n'a plus le corps de Cocoach : aventurier (Lutteur) ou aventurière (Lutteuse). Cocoach reste un skin et un
+  personnage du monde. L'aventurière de plage : version corrigée par la discussion locale (poids des bras), validée.
+- Tenue toute seule selon la carte : sport à New York, maillot de bain à Saint-Barth, base au Japon et ailleurs (une
+  tenue « générale » reste à générer). Un skin passe avant. `REGLES.monde.modeles.tenueParCarte` : les identifiants
+  `saint-barth` et `japon` sont à confirmer quand ces cartes arriveront (discussion « Carte USA du hall »).
+- La carte d'un lieu = son lieu de plein air (`carteDuLieu` suit `dehors`) : dans la Tour ou une gare, on reste en sport.
+- À transmettre aux autres discussions (demande de Corentin) : le combat 3D prend le modèle du joueur par
+  `modeleJoueurAuDepart`, il suit donc la règle sans changement.
+- Animations (marche, course, attente, saluer, parler ; hocher la tête fabriqué à part) : devis en attente côté
+  générateur, Corentin décide là-bas. Rien de dépensé.
+- Micka (nouvelle génération du 12/12/2026, accord de Corentin) : converti, allégé (250 Ko), rangé dans `enReserve` pour
+  son skin (proposé au joueur qui a une carte de Micka) ; pas de personnage du monde. Réserves de la discussion
+  locale : 3 doigts par main, cape qui se déforme en se pliant, pas d'écusson.
+- Précision de Corentin (12/12/2026) : « Saint-Barth » = l'aventure SBH du Hall, c'est-à-dire tout l'archipel actuel.
+  La tenue suit donc l'aventure : SBH → maillot de bain (îles, ponts, salles), USA → sport, Japan → base
+  (`tenueParAventure`, `aventureParCarte`, `aventureDefaut`). Le modèle de repli du joueur est l'aventurier de plage.
+- À trancher plus tard : les « tenues » du casier (aventure, sport, beach : `REGLES.tenues`, choisies par le joueur,
+  elles changent son buste dans les bulles) ne sont plus liées au personnage 3D, qui suit l'aventure.
+- Le « lutteur des pièces » du lot devient le Coureur de chaque île (Corentin, QCM du 12/12/2026) : fichier `coureur.glb`
+  (allégé, 249 Ko), cinq personnages `coureur-<île>`. Les 30 personnages livrés sont tous placés.

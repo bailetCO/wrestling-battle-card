@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
 import { LIEUX } from '../src/monde/lieux';
-import { balancement, estObjetModele, hauteurModele, modeleDe, modelePrevu, modelesDuLieu, modelesUtiles, MODELE_JOUEUR, PIECES_ARTICULEES, PIECES_OBJET, PIECES_PERSONNAGE } from '../src/moteur/modeles-monde';
+import { balancement, carteDuLieu, estObjetModele, modeleAventurier, hauteurModele, modeleDe, modelePrevu, modelesDuLieu, modelesUtiles, MODELE_JOUEUR, PIECES_ARTICULEES, PIECES_OBJET, PIECES_PERSONNAGE } from '../src/moteur/modeles-monde';
 
 const M = REGLES.monde.modeles, DOSSIER = 'src/monde/modeles';
 const FICHIERS = readdirSync(DOSSIER).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4)).sort();
@@ -24,7 +24,7 @@ test('Modèles 3D : chaque créateur branché a son modèle, là où il apparaî
     'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
   };
   for (const [id, nom] of Object.entries(attendus)) assert.equal(modeleDe(id, FICHIERS), nom, id);
-  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'cocoach', 'le joueur porte le Cocoach à squelette');
+  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'aventurier-beach', 'le modèle de repli du joueur : l’aventurier de l’archipel');
 });
 
 test('Modèles 3D : Eric, Tony et Resul portent leur tenue incognito à l’École ; Jo au Marché de Noël garde son modèle habituel en attendant la sienne', () => {
@@ -69,12 +69,13 @@ test('Modèles 3D : Marwan, Johnny, Yalouz et Yanis sont branchés tels quels, l
   for (const [id, nom] of Object.entries(voulu)) assert.equal(modeleDe(id, FICHIERS), nom, id);
 });
 
-test('Modèles 3D : Micka n’est pas rangé dans le jeu (aucun personnage du monde ne le représente)', () => {
+test('Modèles 3D : un modèle « sans modèle » n’est pas rangé ; Micka est rangé pour son skin, sans personnage du monde', () => {
   for (const nom of M.sansModele) {
     assert.ok(!FICHIERS.includes(nom), `${nom} ne doit pas être dans ${DOSSIER}`);
     assert.ok(!Object.values(M.personnages).includes(nom), `${nom} ne doit être branché nulle part`);
   }
-  assert.deepEqual(M.sansModele, ['micka']);
+  assert.deepEqual(M.sansModele, []);
+  assert.ok(FICHIERS.includes('micka') && M.enReserve.includes('micka') && !Object.values(M.personnages).includes('micka'));
 });
 
 test('Modèles 3D : un personnage a ses six pièces, chacune attachée à son articulation (pivot gardé après l’allègement)', () => {
@@ -124,7 +125,6 @@ function limiteDe(nom: string): number {
 }
 
 test('Modèles 3D : un modèle à squelette a les 15 os du gabarit, sans rotation au repos, et reste sous la limite de son rôle', () => {
-  assert.equal(M.joueur, 'cocoach');
   const squelettes = FICHIERS.filter((nom) => (lire(nom).j as { skins?: unknown[] }).skins?.length);
   assert.ok(['eric', 'malik', 'rival', M.joueur].every((n) => squelettes.includes(n)), `modèles à squelette : ${squelettes.join(', ')}`);
   for (const nom of M.detailles) assert.ok(squelettes.includes(nom), `${nom} est dit « détaillé » sans être un modèle à squelette`);
@@ -177,7 +177,7 @@ test('Modèles 3D : un lieu ne charge que les modèles de ses personnages', () =
   assert.deepEqual(de('forge'), ['tony']);
   assert.deepEqual(de('club'), ['arbitre-club', 'malik']);
   assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric-incognito', 'resul-incognito', 'tony-incognito']);
-  assert.deepEqual(de('ile'), ['casier-13', 'quentin', 'resul', 'rival']);
+  assert.deepEqual(de('ile'), ['casier-13', 'coureur', 'quentin', 'resul', 'rival']);
   assert.deepEqual(modelesDuLieu(['club-darius', 'jarvis'], FICHIERS), []);
   assert.deepEqual(modelesDuLieu(['vestiaire-gardien', 'vestiaire-gardien'], FICHIERS), ['eric'], 'pas de doublon');
 });
@@ -191,4 +191,31 @@ test('Modèles 3D : en marchant, bras et jambes se balancent en opposition ; à 
   const zero = balancement(0, true);
   for (const v of Object.values(zero)) assert.ok(Math.abs(v) < 1e-9);
   assert.ok(REGLES.monde.modeles.pasPnj > 0);
+});
+
+test('Joueur : aventurier ou aventurière selon le choix du début, dans la tenue de l’aventure', () => {
+  // SBH Adventure (l'archipel de Saint-Barth, tous les lieux sauf ceux d'une autre aventure) : maillot de bain.
+  for (const carte of ['ile', 'montagne', 'sable', 'competition', 'pont-sable', 'evenement', null, undefined]) {
+    assert.equal(modeleAventurier('lutteur', carte), 'aventurier-beach', String(carte));
+    assert.equal(modeleAventurier('lutteuse', carte), 'aventuriere-beach', String(carte));
+  }
+  assert.equal(modeleAventurier(undefined, 'ile'), 'aventurier-beach', 'pas encore choisi : l’aventurier');
+  assert.equal(modeleAventurier('lutteur', 'newyork'), 'aventurier-sport');
+  assert.equal(modeleAventurier('lutteuse', 'newyork'), 'aventuriere-sport');
+  assert.equal(M.tenueParAventure.jap, 'base', 'Japan Adventure : la tenue de base');
+  assert.equal(M.joueur, modeleAventurier(undefined, null), 'le modèle de repli est celui de l’archipel');
+});
+
+test('Joueur : la carte d’un lieu est le lieu de plein air où il se trouve ; chaque tenue a ses deux fichiers', () => {
+  assert.equal(carteDuLieu('newyork', LIEUX), 'newyork');
+  assert.equal(carteDuLieu('tour', LIEUX), 'newyork', 'dans la Tour, on est toujours à New York');
+  assert.equal(carteDuLieu('gare-midtown', LIEUX), 'newyork');
+  assert.equal(carteDuLieu('vestiaire', LIEUX), 'ile');
+  assert.equal(carteDuLieu('inconnu', LIEUX), 'inconnu');
+  assert.equal(carteDuLieu(null, LIEUX), null);
+  const aventures = REGLES.hall.aventures.map((a) => a.id);
+  assert.ok(M.tenues[M.tenueDefaut] && aventures.includes(M.aventureDefaut));
+  for (const [aventure, tenue] of Object.entries(M.tenueParAventure)) assert.ok(aventures.includes(aventure) && M.tenues[tenue], `${aventure} → ${tenue}`);
+  for (const [carte, aventure] of Object.entries(M.aventureParCarte)) assert.ok(LIEUX[carte] && !LIEUX[carte].dehors && aventures.includes(aventure), `${carte} → ${aventure}`);
+  for (const t of Object.values(M.tenues)) for (const f of [t.lutteur, t.lutteuse]) assert.ok(FICHIERS.includes(f) && M.detailles.includes(f), f);
 });

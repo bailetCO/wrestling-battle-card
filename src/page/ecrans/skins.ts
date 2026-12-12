@@ -6,7 +6,9 @@
 import { REGLES, CARTES_SPECIALES, CARTES_NOEL, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_BEACH,
   modeleDuJoueur, porterSkin, refusSkin, skinPorte, skinsDeLaCarte, type ContexteSkins, type DefLutteur } from '../../moteur';
 import { nbExemplaires, sauver } from '../collection';
+import { carteDuLieu } from '../../moteur/modeles-monde';
 import { jouer } from '../son';
+import { LIEUX } from '../../monde/lieux';
 import { S, echap } from './commun';
 
 const T = REGLES.skins.textes;
@@ -25,7 +27,12 @@ export const contexteSkins = (fichiers: readonly string[] = scene?.modelesRanges
 });
 
 /** Le modèle 3D du joueur au lancement du monde. */
-export const modeleJoueurAuDepart = (ranges: readonly string[]): string => modeleDuJoueur(S.collection.skin, contexteSkins(ranges));
+export const modeleJoueurAuDepart = (ranges: readonly string[]): string => modeleDuJoueur(S.collection.skin, contexteSkins(ranges), carteDuLieu(S.lieuMonde, LIEUX));
+
+/** Le joueur change de lieu : sans skin, il prend la tenue de la carte où il arrive. */
+export function habillerPourLeLieu(idLieu: string) {
+  scene?.habiller(modeleDuJoueur(S.collection.skin, contexteSkins(), carteDuLieu(idLieu, LIEUX)));
+}
 
 /** Le joueur met ce skin (null : il reprend son personnage) : sauvegardé, et le personnage 3D change tout de suite. */
 export function mettreSkin(id: string | null): boolean {
@@ -33,7 +40,7 @@ export function mettreSkin(id: string | null): boolean {
   if (!r.mis) return false;
   if (r.skin) S.collection.skin = r.skin; else delete S.collection.skin;
   sauver(S.collection); jouer('pop');
-  scene?.habiller(modeleDuJoueur(S.collection.skin, ctx));
+  scene?.habiller(modeleDuJoueur(S.collection.skin, ctx, carteDuLieu(S.lieuMonde, LIEUX)));
   return true;
 }
 
