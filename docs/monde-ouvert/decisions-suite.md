@@ -1113,3 +1113,5 @@ dans l'arène, Légendaire dans la tour.
   (`tenueParAventure`, `aventureParCarte`, `aventureDefaut`). Le modèle de repli du joueur est l'aventurier de plage.
 - À trancher plus tard : les « tenues » du casier (aventure, sport, beach : `REGLES.tenues`, choisies par le joueur,
   elles changent son buste dans les bulles) ne sont plus liées au personnage 3D, qui suit l'aventure.
+- Le « lutteur des pièces » du lot devient le Coureur de chaque île (Corentin, QCM du 12/12/2026) : fichier `coureur.glb`
+  (allégé, 249 Ko), cinq personnages `coureur-<île>`. Les 30 personnages livrés sont tous placés.

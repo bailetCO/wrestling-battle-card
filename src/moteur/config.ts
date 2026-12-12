@@ -2328,6 +2328,8 @@ export const REGLES = {
         quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
         'competition-commentateur': 'commentateur', 'lutteurs-commentateur': 'commentateur',
         'competition-arbitre': 'arbitre-club', 'club-arbitre': 'arbitre-club',
+        // Le Coureur de chaque île (Corentin, 12/12/2026) : le « lutteur des pièces » du lot Meshy.
+        'coureur-ile': 'coureur', 'coureur-montagne': 'coureur', 'coureur-competition': 'coureur', 'coureur-sociale': 'coureur', 'coureur-sable': 'coureur',
         'rival-montagne': 'rival', 'rival-competition': 'rival', 'rival-sociale': 'rival', 'rival-sable': 'rival', 'rival-evenement': 'rival',
         'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
         'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',

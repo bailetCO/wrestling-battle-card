@@ -177,7 +177,7 @@ test('Modèles 3D : un lieu ne charge que les modèles de ses personnages', () =
   assert.deepEqual(de('forge'), ['tony']);
   assert.deepEqual(de('club'), ['arbitre-club', 'malik']);
   assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric-incognito', 'resul-incognito', 'tony-incognito']);
-  assert.deepEqual(de('ile'), ['casier-13', 'quentin', 'resul', 'rival']);
+  assert.deepEqual(de('ile'), ['casier-13', 'coureur', 'quentin', 'resul', 'rival']);
   assert.deepEqual(modelesDuLieu(['club-darius', 'jarvis'], FICHIERS), []);
   assert.deepEqual(modelesDuLieu(['vestiaire-gardien', 'vestiaire-gardien'], FICHIERS), ['eric'], 'pas de doublon');
 });
