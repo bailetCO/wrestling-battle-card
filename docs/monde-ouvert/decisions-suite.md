@@ -1132,3 +1132,6 @@ dans l'arène, Légendaire dans la tour.
   elles changent son buste dans les bulles) ne sont plus liées au personnage 3D, qui suit l'aventure.
 - Le « lutteur des pièces » du lot devient le Coureur de chaque île (Corentin, QCM du 12/12/2026) : fichier `coureur.glb`
   (allégé, 249 Ko), cinq personnages `coureur-<île>`. Les 30 personnages livrés sont tous placés.
+- Fusion (12/12, accord de Corentin) : origin/monde-ouvert récupérée (2 conflits, les deux côtés gardés : décisions, et
+  `surLieu` de monde.ts où la visite guidée et la tenue selon l'aventure se touchaient), puis versée dans monde-ouvert.
+  2 126 tests réussis ; robot propre (tour complet, puis New York : aucun défaut, aucune sortie, aucune erreur).
