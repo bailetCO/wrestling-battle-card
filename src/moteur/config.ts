@@ -3004,10 +3004,24 @@ export const REGLES = {
     // - verrouDefenseRatee : la famille que perd au tour suivant celui qui rate sa défense.
     // - verrouContreReussi : la famille que perd au tour suivant l'adversaire d'un contre réussi.
     //   Un seul verrou à la fois par lutteur ; Lutte et Souffler restent toujours jouables.
+    // - actionPourTous : l'action que tout lutteur a en combat BD, toujours libre (le « coup de base » ; 12/12/2026).
+    // - recharges : après usage, une action attend `tours` tours si son coût de base est au moins `coutMin`
+    //   (la première ligne qui convient compte). `rechargeFamille` : toute la famille attend après une de ses actions
+    //   (le Contre : on ne l'enchaîne pas). Une période neuve remet tout à zéro.
     regles: {
-      ecartFraisPoints: 10, grosseAttaqueCout: 5, ouvertureApres: ['feinte', 'defense'] as string[],
+      ecartFraisPoints: 10, grosseAttaqueCout: 5, ouvertureApres: ['feinte', 'defense'] as string[], ouvertureTours: 1,
       verrouDefenseRatee: 'feinte', verrouContreReussi: 'defense',
+      actionPourTous: 'attaque_base',
+      recharges: [{ coutMin: 7, tours: 2 }, { coutMin: 5, tours: 1 }],
+      rechargeFamille: { contre: 1 } as Record<string, number>,
+      // L'ordinateur : ce que vaut pour lui, en points, une ouverture prête à servir (il la prépare donc exprès).
+      ordi: { ouvertureVaut: 1.5 },
     },
+    // L'hologramme en pied du début et de la fin (src/monde/hologramme.ts) : écart entre les deux lutteurs et carrure (m), champ de la
+    // caméra (degrés), marge autour d'eux, angle de trois quarts et balancement (radians), flottement (m).
+    // `persos` : le personnage du monde (son modèle 3D) de chaque adversaire.
+    persos: { malik: 'club-malik' } as Record<string, string>,
+    hologramme: { ecart: 2.2, carrure: 1.5, champ: 30, marge: 1.12, troisQuarts: 1.05, balance: 0.1, balanceVitesse: 0.9, flotte: 0.03 },
     mecheOrdiS: 0, // contre l'ordinateur : pas de mèche, on prend son temps (0 = aucune)
     mecheLigneS: 10, // en ligne : 10 s pour choisir ; pas de réponse = action ratée
     hologrammeMs: 2600, // l'avatar du joueur en hologramme face à l'adversaire, au début et à la fin
@@ -3021,13 +3035,13 @@ export const REGLES = {
     // (énervé), il est en zone rouge (fatigué), il est mené d'au moins `ecartTriste` points (triste). Sinon : neutre.
     humeur: { ecartTriste: 4, noms: { neutre: 'concentré', joyeux: 'joyeux', enerve: 'énervé', fatigue: 'fatigué', triste: 'triste' } },
     // Les rappels lumineux : une action qui déclencherait un combo, une action jouable en spéciale.
-    rappels: { combo: 'Combo', speciale: 'Spéciale', ouverte: 'Ouverte', aPreparer: 'À préparer', verrou: 'Verrouillé' },
+    rappels: { combo: 'Combo', speciale: 'Spéciale', ouverte: 'Ouverte', aPreparer: 'À préparer', verrou: 'Verrouillé', recharge: 'Recharge' },
     textes: {
       marque: 'BAM !', encaisse: 'AÏE !', rien: 'PFF…',
       question: 'Glisse la case : que fais-tu ?', quelle: { attaque: 'Quelle attaque ?', defense: 'Quelle défense ?', feinte: 'Quelle feinte ?', contre: 'Quel contre ?' },
       changer: 'Glisse encore pour changer de famille.', page: 'Touche ou glisse pour tourner la page',
       debut: 'Le combat commence', victoire: 'Victoire', defaite: 'Défaite', planche: 'La planche du combat', continuer: 'Continuer',
-      vide: 'Rien à jouer dans cette famille', verrouillee: 'Famille verrouillée pour ce tour',
+      vide: 'Rien à jouer dans cette famille', verrouillee: 'Famille verrouillée pour ce tour', tour: 'tour', tours: 'tours',
     },
   },
   combatChrono: {

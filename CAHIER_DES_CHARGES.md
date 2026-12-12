@@ -2453,6 +2453,10 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   visage : **joyeux** (il vient de marquer ; ou il a gagné), **énervé** (il vient d'encaisser), **fatigué** (zone
   rouge), **triste** (mené de 4 points ou plus ; ou il a perdu), sinon concentré. Dans cet ordre de priorité.
   Provisoire : la vignette de la carte teintée ; les vraies expressions dessinées sont à produire.
+- **Hologramme en pied** (Corentin, 12/12/2026) : au début et à la fin du combat, les deux lutteurs apparaissent en
+  entier, en 3D, en garde et face à face, teintés en hologramme : le skin du joueur à gauche, le personnage adverse à
+  droite (`src/monde/hologramme.ts`, réglages `REGLES.combatBD.hologramme`). Si la 3D ne vient pas, les portraits
+  restent. Les coins gardent le visage avec l'humeur.
 - **Combos et spéciales visibles** (même jour) : l'action qui déclencherait un combo porte l'étiquette « Combo » et
   pulse en orange ; l'action jouable en spéciale porte « ★ Spéciale » et scintille en or. La famille qui en cache une
   a une pastille lumineuse (orange, or, ou les deux), visible avant de glisser. Dans la case de la technique : « Combo ! »
@@ -2478,7 +2482,14 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
   - **À l'écran** : cadenas sur la famille verrouillée ; les grosses attaques fermées restent visibles, grisées, avec
     l'étiquette « À préparer » ; quand l'ouverture est là, elles portent l'étiquette turquoise « Ouverte » et la famille
     Attaque a une pastille turquoise.
-  - **L'ordinateur** respecte ces règles mais ne prépare pas encore ses ouvertures exprès (à améliorer).
+  - **Coup de base** (QCM du 12/12/2026) : en combat BD, tout lutteur a l'action Attaque (coût 4, 2 points), toujours
+    libre. Sans elle, 65 lutteurs sur 120 n'avaient aucune attaque jouable sans préparation.
+  - **Recharge** (même QCM) : après usage, une action de coût 5 ou 6 attend **1 tour**, une action de coût 7 ou 8 attend
+    **2 tours** ; les actions de coût 4 ou moins n'attendent pas. Après un contre, réussi ou non, **toute la famille
+    Contre attend 1 tour**. Une période neuve remet les recharges à zéro. La recharge ferme aussi la version spéciale.
+    À l'écran : l'action reste visible, grisée, avec « ⏳ 1 tour » ou « ⏳ 2 tours ».
+  - **L'ordinateur** respecte ces règles et donne de la valeur à une ouverture prête (`ordi.ouvertureVaut`), mais il
+    joue très peu de grosses attaques (voir decisions-suite.md) : à régler.
 - Le tapis 3D au chrono reste dans le code, en réserve (le robot l'essaie encore avec `TAPIS=1`).
 
 ### Combat au chrono sur le tapis 3D (monde ouvert, Corentin, 10/12/2026)

@@ -1,7 +1,7 @@
 // Le combat « BD à glisser » : le geste, le thème par lieu, la case d'un tour (src/moteur/combat-bd.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGLES, actionsJouables, activerReglesBD, choixPossibles, peutJouerSpeciale, verrousBD, caseDuTour, creerCombat, creerHasard, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, rappelBD, mecheBD, onomatopeeBD, themeCombatBD } from '../src/moteur';
+import { REGLES, ACTIONS, LUTTEURS, actionsDe, rechargeDe, toursDeRecharge, actionsJouables, activerReglesBD, choixPossibles, peutJouerSpeciale, verrousBD, caseDuTour, creerCombat, creerHasard, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, rappelBD, mecheBD, onomatopeeBD, themeCombatBD } from '../src/moteur';
 import { c, combatTest, testeur, tour } from './outils';
 
 const B = REGLES.combatBD;
@@ -117,7 +117,7 @@ test('grosse attaque (BD) : verrouillée sans ouverture, les petites attaques re
 test('ouverture (BD) : une feinte ou une défense réussie ouvre les grosses attaques pour un tour', () => {
   for (const [moi, lui] of [['feinte', 'defense'], ['defense', 'attaque_base']] as const) {
     let e = tour(bd(), c(moi), c(lui));
-    assert.equal(e.joueurs[0].ouverture, true, moi);
+    assert.equal(e.joueurs[0].ouverture, R.ouvertureTours, moi);
     assert.ok(actionsJouables(e, 0).includes('ceinture_arriere'));
     assert.equal(rappelBD(e, 0, c('ceinture_arriere')).ouverte, true);
     assert.equal(rappelBD(e, 0, c('attaque_base')).ouverte, false);
@@ -159,4 +159,64 @@ test('verrous (BD) : jamais deux familles fermées par ces règles, et le jeu cl
       assert.ok(!k.journal.some((l) => /Défense ratée|Contre réussi|trouvé l'ouverture/.test(l)));
     }
   }
+});
+
+// ---- Coup de base et recharges (12/12/2026). ----
+test('coup de base (BD) : chaque lutteur du jeu a une attaque libre dès le premier tour', () => {
+  for (const l of LUTTEURS) {
+    const e = activerReglesBD(creerCombat(l, l));
+    assert.ok(actionsJouables(e, 0).some((a) => a !== 'fuite' && ACTIONS[a].famille === 'attaque'), l.nom);
+    assert.ok(actionsDe(e.joueurs[0]).includes(R.actionPourTous as never));
+  }
+  // Le jeu classique ne reçoit pas cette action.
+  const sans = LUTTEURS.find((l) => !l.actions.includes(R.actionPourTous as never))!;
+  assert.ok(!creerCombat(sans, sans).joueurs[0].def.actions.includes(R.actionPourTous as never));
+});
+
+test('recharge (BD) : rien pour une petite action, 1 tour pour une moyenne, 2 tours pour une grosse', () => {
+  assert.equal(rechargeDe('attaque_base'), 0);
+  assert.equal(rechargeDe('feinte'), 0);
+  assert.equal(rechargeDe('defense'), 0);
+  assert.equal(rechargeDe('double_jambe'), 1);
+  assert.equal(rechargeDe('ceinture_arriere'), 2);
+  assert.equal(rechargeDe('german_suplex'), 2);
+});
+
+test('recharge (BD) : l\'action jouée attend ses tours, puis redevient libre', () => {
+  let e = bd(); e.joueurs[0].ouverture = 1;
+  e = tour(e, c('ceinture_arriere'), c('feinte'));
+  assert.equal(toursDeRecharge(e, 0, 'ceinture_arriere'), 2);
+  assert.deepEqual(verrousBD(e, 0).recharges, [{ action: 'ceinture_arriere', tours: 2 }]);
+  e.joueurs[0].ouverture = 1; // même avec une ouverture, la recharge ferme l'action
+  assert.ok(!actionsJouables(e, 0).includes('ceinture_arriere'));
+  assert.ok(!choixPossibles(e, 0).some((x) => x.action === 'ceinture_arriere'));
+  e = tour(e, c('attaque_base'), c('attaque_base'));
+  assert.equal(toursDeRecharge(e, 0, 'ceinture_arriere'), 1);
+  e = tour(e, c('attaque_base'), c('attaque_base'));
+  assert.equal(toursDeRecharge(e, 0, 'ceinture_arriere'), 0);
+  // Le jeu classique n'a pas de recharge.
+  const k = tour(combatTest(), c('ceinture_arriere'), c('feinte'));
+  assert.equal(k.joueurs[0].recharges, undefined);
+  assert.ok(actionsJouables(k, 0).includes('ceinture_arriere'));
+});
+
+test('recharge (BD) : après un contre, toute la famille Contre attend un tour, réussi ou non', () => {
+  for (const lui of ['attaque_base', 'feinte'] as const) {
+    let e = tour(bd(), c('contre'), c(lui));
+    for (const a of ['contre', 'relance', 'cravate'] as const) assert.equal(toursDeRecharge(e, 0, a), 1, a);
+    assert.ok(!actionsJouables(e, 0).some((a) => ACTIONS[a].famille === 'contre'));
+    e = tour(e, c('attaque_base'), c('attaque_base'));
+    assert.ok(actionsJouables(e, 0).includes('contre'));
+  }
+});
+
+test('recharge (BD) : une période neuve remet les recharges à zéro, et il reste toujours un choix', () => {
+  let e = bd(); e.joueurs[0].ouverture = 1;
+  e = tour(e, c('german_suplex'), c('feinte'));
+  const p = e.periode;
+  for (let i = 0; i < 40 && e.periode === p && !e.termine; i++) {
+    assert.ok(choixPossibles(e, 0).length > 0 && choixPossibles(e, 1).length > 0);
+    e = tour(e, choixPossibles(e, 0)[0], choixPossibles(e, 1)[0]);
+  }
+  if (!e.termine) assert.equal(toursDeRecharge(e, 0, 'german_suplex'), 0);
 });

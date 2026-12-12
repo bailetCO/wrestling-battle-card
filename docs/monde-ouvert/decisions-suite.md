@@ -1192,3 +1192,19 @@ dans l'arène, Légendaire dans la tour.
   prépare pas ses ouvertures exprès : à revoir (lui apprendre, ou faire durer l'ouverture 2 tours) après l'essai sur téléphone.
 - **Pas changé** : les autres règles qui comparent l'endurance en points (bonus « deux fois plus d'endurance », tombé,
   German suplex). À décider si on les passe aussi en pourcentage.
+
+## Combat BD : coup de base, recharges, hologramme en pied (Corentin, 12/12/2026) — codé, combat BD seulement
+
+- **Constat** : avec la grosse attaque à préparer, 65 lutteurs sur 120 n'avaient aucune attaque libre. Et les deux
+  verrous punissent celui qui vient de perdre le tour : rien ne freinait celui qui frappe fort.
+- **Choix (QCM)** : recharge selon la puissance (coût 5-6 : 1 tour ; 7-8 : 2 tours) ; Attaque de base pour tous ; les
+  deux verrous gardés, plus 1 tour de recharge pour toute la famille Contre ; hologramme en pied au début et à la fin.
+- **Mesure (200 combats ordinateur contre ordinateur, niveau normal)** : combats de 14,7 tours (classique : 14,4) ;
+  attaques 41 % des actions, dont **grosses attaques 3 à 4 %** (classique : 16 %) ; contres 11 % (classique : 18 %) ;
+  environ 4 combats sur 10 sans aucune grosse attaque. Essayés sans effet net : ouverture qui dure 2 tours, ordinateur
+  qui valorise plus l'ouverture (1,5 à 5 points), coup de base à 1 point. L'ordinateur préfère le coup de base, moins
+  cher. **À décider après l'essai sur téléphone** : rendre la grosse attaque plus rentable (bonus de points quand elle
+  part sur une ouverture), ou pousser l'ordinateur à la jouer quand elle est ouverte.
+- **Hologramme** : pas d'image 2D en pied dans le jeu (les images du joueur sont des bustes) ; on réutilise les modèles
+  3D du monde. Un adversaire sans modèle 3D garde une silhouette simple : `REGLES.combatBD.persos` dit quel personnage
+  du monde montrer pour chaque adversaire.

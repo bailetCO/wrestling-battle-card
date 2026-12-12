@@ -15,6 +15,8 @@ import { versionApercu } from '../canal';
 import { jouer as son } from '../son';
 import { NOM_FAMILLE } from '../textes';
 import { S, app, echap, libelleAction, moiNom, portrait, vignette } from './commun';
+import { modeleDe } from '../../moteur/modeles-monde';
+import { modeleJoueurAuDepart } from './skins';
 
 const B = REGLES.combatBD, T = B.textes;
 type Phase = 'debut' | 'choix' | 'action' | 'scene' | 'fin' | 'planche';
@@ -31,7 +33,15 @@ const VISAGE: Record<HumeurBD, string> = {
 };
 const logo = (c: Choix) => `${base()}ui/icones/action-${c.action === 'souffle' ? 'endurance' : c.action === 'lutte' ? 'force' : c.action}.webp`;
 
-interface EnCours { arreter: () => void; phase: () => Phase; etat: () => EtatCombat; glisser: (f: FamilleBD) => void; jouer: (cle: string) => boolean; suite: () => void; choix: () => { cle: string; famille: string }[] }
+interface Hologramme { modeles: () => [boolean, boolean]; arreter: () => void }
+interface ModuleHolo { lancerHologramme: (c: HTMLElement, choisir: (ranges: readonly string[]) => [string | null, string | null]) => Hologramme }
+// Le module 3D du monde (monde.js), comme dans ecrans/combat-tapis.ts : le fichier source en développement et dans l'aperçu.
+function chargerHolo(): Promise<ModuleHolo> {
+  if (import.meta.env.DEV || (typeof __CANAL__ !== 'undefined' && __CANAL__ === 'apercu')) return import('../../monde/scene');
+  return import(/* @vite-ignore */ new URL('./monde.js', document.baseURI).href) as Promise<ModuleHolo>;
+}
+
+interface EnCours { holo: () => [boolean, boolean] | null; arreter: () => void; phase: () => Phase; etat: () => EtatCombat; glisser: (f: FamilleBD) => void; jouer: (cle: string) => boolean; suite: () => void; choix: () => { cle: string; famille: string }[] }
 let enCours: EnCours | null = null;
 /** Pour le robot d'essai : le combat BD en cours (null : aucun). */
 export const bdEnCours = (): EnCours | null => enCours;
@@ -93,19 +103,29 @@ export function ecranBD(qui: string, suite: () => void) {
   };
   const caseLieu = (classe = '') => `<div class="bd-case bd-lieu ${classe}"><div class="bd-adv">${portrait(e.joueurs[1].def)}</div></div>`;
 
+  let holo: Hologramme | null = null;
   function dessiner() {
     if (!vivant) return;
+    holo?.arreter(); holo = null; // la toile 3D ne vit que sur l'écran de début et de fin
     if (phase === 'debut' || phase === 'fin') {
       const gagne = e.vainqueur === 0;
       page.innerHTML = `
         <section class="bd-holo">
           <h1>${phase === 'debut' ? T.debut : gagne ? T.victoire : T.defaite}</h1>
+          <div class="bd-holo-scene${phase === 'fin' ? (gagne ? ' gagne' : ' perd') : ''}" aria-hidden="true"></div>
           <div class="bd-face">
             <div class="bd-avatar holo">${portrait(e.joueurs[0].def)}<span>${echap(moiNom())}</span></div>
             <b class="bd-vs">VS</b>
             <div class="bd-avatar">${portrait(e.joueurs[1].def)}<span>${echap(nomLui)}</span></div>
           </div>
         </section>`;
+      // Les deux lutteurs en pied, en 3D (le skin du joueur, le personnage adverse). Si la 3D ne vient pas, les portraits restent.
+      const sceneHolo = page.querySelector<HTMLElement>('.bd-holo-scene')!;
+      void chargerHolo().then((m) => {
+        if (!vivant || !sceneHolo.isConnected) return;
+        holo = m.lancerHologramme(sceneHolo, (ranges) => [modeleJoueurAuDepart(ranges), modeleDe(B.persos[qui] ?? qui, ranges)]);
+        sceneHolo.parentElement!.classList.add('en-3d');
+      }, () => { /* pas de 3D : les portraits */ });
       // L'hologramme se joue une fois l'écran « Le combat va commencer… » effacé (il recouvre le début du combat).
       clearTimeout(minuteur);
       const attendre = () => { minuteur = window.setTimeout(() => (document.querySelector('#chargement') ? attendre() : (minuteur = window.setTimeout(suivant, B.hologrammeMs))), 200); };
@@ -115,8 +135,13 @@ export function ecranBD(qui: string, suite: () => void) {
     if (phase === 'choix' || phase === 'action') {
       const actions = famille ? deFamille(famille) : [];
       const secours = mesChoix().filter(estSecours);
-      // Les grosses attaques qui attendent une ouverture restent visibles, cadenassées (on voit ce qu'on prépare).
-      const fermees = famille === 'attaque' ? verrousBD(e, 0).aPreparer.map((a) => `<button class="bd-action fam-attaque fermee" disabled><u class="bd-rappel fermee">${B.rappels.aPreparer}</u><img src="${logo({ action: a })}" alt=""><b>${echap(nomAction({ action: a }))}</b><i>${ACTIONS[a].points} pts</i></button>`).join('') : '';
+      // Ce qui est fermé reste visible, grisé : l'action en recharge (avec ses tours d'attente) et la grosse attaque à préparer.
+      const V = verrousBD(e, 0);
+      const grise = (a: keyof typeof ACTIONS, etiquette: string) => `<button class="bd-action fam-${famille} fermee" disabled><u class="bd-rappel fermee">${etiquette}</u><img src="${logo({ action: a })}" alt=""><b>${echap(nomAction({ action: a }))}</b>${ACTIONS[a].points ? `<i>${ACTIONS[a].points} pts</i>` : '<i>&nbsp;</i>'}</button>`;
+      const fermees = !famille || V.familles.includes(famille) ? '' : [
+        ...V.recharges.filter((r) => ACTIONS[r.action].famille === famille).map((r) => grise(r.action, `⏳ ${r.tours} ${r.tours > 1 ? T.tours : T.tour}`)),
+        ...V.aPreparer.filter((a) => ACTIONS[a].famille === famille).map((a) => grise(a, `🔒 ${B.rappels.aPreparer}`)),
+      ].join('');
       page.innerHTML = `${entete()}
         <p class="bd-recit">${recit()}</p>
         <div class="bd-croix${famille ? ' vers-' + directionDeFamille(famille) : ''}">
@@ -214,7 +239,8 @@ export function ecranBD(qui: string, suite: () => void) {
   };
   page.addEventListener('click', clic);
   enCours = {
-    arreter: () => { vivant = false; clearTimeout(minuteur); page.removeEventListener('click', clic); },
+    holo: () => holo?.modeles() ?? null,
+    arreter: () => { vivant = false; holo?.arreter(); holo = null; clearTimeout(minuteur); page.removeEventListener('click', clic); },
     phase: () => phase, etat: () => e, glisser, jouer, suite: suivant,
     choix: () => mesChoix().map((c) => ({ cle: cle(c), famille: estSecours(c) ? 'secours' : ACTIONS[c.action as keyof typeof ACTIONS].famille })),
   };

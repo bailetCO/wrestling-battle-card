@@ -180,15 +180,28 @@ export function estGrosseAttaque(id: IdAction): boolean {
 export function aPreparer(etat: EtatCombat, j: Joueur, id: IdAction): boolean {
   return !!etat.bd && estGrosseAttaque(id) && !etat.joueurs[j].ouverture && comboPossible(etat, j, id) === null;
 }
-// Combat BD : met un combat aux règles BD (à appeler sur un combat tout juste créé).
+// Combat BD : met un combat aux règles BD (à appeler sur un combat tout juste créé). Chaque lutteur y reçoit le
+// « coup de base » (REGLES.combatBD.regles.actionPourTous), pour que personne ne reste sans attaque libre.
 export function activerReglesBD(etat: EtatCombat): EtatCombat {
-  return { ...etat, bd: true };
+  const base = REGLES.combatBD.regles.actionPourTous as IdAction;
+  const avecBase = (l: EtatLutteur): EtatLutteur => (l.def.actions.includes(base) ? l : { ...l, def: { ...l.def, actions: [base, ...l.def.actions] } });
+  return { ...etat, bd: true, joueurs: [avecBase(etat.joueurs[0]), avecBase(etat.joueurs[1])] };
+}
+// Combat BD : les tours d'attente qu'une action impose après usage (0 : aucune).
+export function rechargeDe(id: IdAction): number {
+  const B = REGLES.combatBD.regles, a = ACTIONS[id];
+  if (id === 'fuite') return 0;
+  return B.recharges.find((r) => a.cout >= r.coutMin)?.tours ?? 0;
+}
+// Combat BD : les tours qu'il reste à attendre avant de rejouer cette action (0 : libre).
+export function toursDeRecharge(etat: EtatCombat, j: Joueur, id: IdAction): number {
+  return etat.bd ? etat.joueurs[j].recharges?.[id] ?? 0 : 0;
 }
 
 export function actionsJouables(etat: EtatCombat, j: Joueur): IdAction[] {
   const l = etat.joueurs[j];
   if (l.endurance <= 0) return [];
-  return actionsDe(l).filter((id) => !estInterdite(l, id) && !aPreparer(etat, j, id) && coutDuTour(etat, j, id) <= l.endurance);
+  return actionsDe(l).filter((id) => !estInterdite(l, id) && !aPreparer(etat, j, id) && toursDeRecharge(etat, j, id) === 0 && coutDuTour(etat, j, id) <= l.endurance);
 }
 
 // Nom du combo que déclencherait cette action ce tour-ci (si elle réussit), sinon null.
@@ -257,6 +270,7 @@ export function peutJouerSpeciale(etat: EtatCombat, j: Joueur, id: IdAction): bo
   const l = etat.joueurs[j];
   return (
     l.def.actions.includes(id) && id !== 'fuite' && !estInterdite(l, id) &&
+    toursDeRecharge(etat, j, id) === 0 &&
     ACTIONS[id].famille === l.def.familleSpeciale &&
     specialeOuverte(etat, j) &&
     coutSpeciale(etat, j, id) <= l.endurance
@@ -576,7 +590,8 @@ function finirPeriode(e: EtatCombat, g: Joueur, raison: string) {
     x.derniereReussie = null;
     x.attaqueIncontrable = false;
     x.interdit = undefined;
-    x.ouverture = false;
+    x.ouverture = 0;
+    x.recharges = undefined;
     x.attaqueRatee = false;
     x.rabaisAttaque = 0;
     x.luttesDAffilee = 0;
@@ -1226,7 +1241,20 @@ export function jouerTour(
     J[j].initiative = initiativeSuivante[j];
     J[j].attaqueIncontrable = incontrableSuivant[j];
     J[j].interdit = interditSuivant[j];
-    if (e.bd) J[j].ouverture = ouvertureSuivante[j];
+    if (e.bd) J[j].ouverture = ouvertureSuivante[j] ? REGLES.combatBD.regles.ouvertureTours : Math.max(0, (J[j].ouverture ?? 0) - 1);
+    if (e.bd) {
+      // Recharges : un tour de moins pour celles qui courent, puis celle de l'action qui vient d'être jouée.
+      const r: Partial<Record<IdAction, number>> = {};
+      for (const [k, n] of Object.entries(J[j].recharges ?? {})) if (n! > 1) r[k as IdAction] = n! - 1;
+      const joue = choix[j].action;
+      if (!sansFamille(joue) && options.sansReponse !== j) {
+        const n = rechargeDe(joue);
+        if (n > 0) r[joue] = n;
+        const nf = REGLES.combatBD.regles.rechargeFamille[ACTIONS[joue].famille] ?? 0;
+        if (nf > 0) for (const a of actionsDe(J[j])) if (a !== 'fuite' && ACTIONS[a].famille === ACTIONS[joue].famille) r[a] = Math.max(r[a] ?? 0, nf);
+      }
+      J[j].recharges = r;
+    }
     J[j].rabaisAttaque = rabaisSuivant[j];
     const id = choix[j].action;
     const reussie = res[j] === 'gagne' && !sansFamille(id);

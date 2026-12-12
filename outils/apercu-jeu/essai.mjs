@@ -2862,8 +2862,12 @@ if (process.env.BD) {
   await p.waitForSelector('main.combat-bd', { timeout: 60000 }).catch(() => note('BD : l\'écran du combat BD ne s\'ouvre pas'));
   const phase = () => p.evaluate(() => window.__bd?.()?.phase() ?? null);
   await p.waitForFunction(() => !document.querySelector('#chargement'), null, { timeout: 20000 }).catch(() => note('BD : l\'écran de chargement ne s\'efface pas'));
-  await pause(400); await cliche('bd-1-hologramme');
+  // L'hologramme en pied : les deux modèles 3D (le skin du joueur, Malik) doivent être là avant que le combat commence.
+  const holoVu = await p.waitForFunction(() => { const h = window.__bd?.()?.holo(); return h && h[0] && h[1]; }, null, { timeout: 1800 }).then(() => true, () => false);
+  verifier(holoVu, 'BD : l\'hologramme en pied n\'a pas ses deux personnages 3D au début du combat');
+  verifier(await p.$('.bd-holo.en-3d .bd-holo-toile'), 'BD : la toile 3D de l\'hologramme manque');
   verifier(await phase() === 'debut' && await p.$('.bd-avatar.holo'), 'BD : pas d\'hologramme du joueur au début');
+  await pause(300); await cliche('bd-1-hologramme');
   await p.waitForFunction(() => window.__bd?.()?.phase() === 'choix', null, { timeout: 10000 }).catch(() => note('BD : le combat ne passe pas au choix après l\'hologramme'));
   await pause(300); await cliche('bd-2-choix');
   verifier(await p.$$eval('.bd-dir', (b) => b.length) === 4, 'BD : il manque des étiquettes de famille');

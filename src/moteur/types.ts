@@ -107,7 +107,8 @@ export interface EtatLutteur {
   attaqueIncontrable: boolean; // Changement de niveau réussi : l'attaque de ce tour ne peut pas être contrée
   souffleUtilise: boolean; // le second souffle a déjà servi dans ce combat
   // Refonte du combat (09/12/2026). Tous facultatifs : un combat commencé avant la mise à jour reste lisible.
-  ouverture?: boolean; // combat BD : feinte ou défense réussie au tour d'avant, ses grosses attaques sont jouables à ce tour
+  recharges?: Partial<Record<IdAction, number>>; // combat BD : tours d'attente restants avant de rejouer une action (absent ou 0 : libre)
+  ouverture?: number; // combat BD : tours pendant lesquels ses grosses attaques sont jouables (feinte ou défense réussie ; 0 ou absent : fermé)
   interdit?: Interdit; // ce que le lutteur ne peut pas jouer à ce tour (posé par l'action adverse du tour d'avant)
   attaqueRatee?: boolean; // Raffut adverse : sa prochaine attaque échoue
   rabaisAttaque?: number; // combo Esquive et relance : l'attaque de ce tour coûte ça de moins

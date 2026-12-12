@@ -18,7 +18,7 @@
 
 import { ACTIONS, REGLES } from './config';
 import {
-  aPreparer, actionsDe, actionsHorsFuite, actionsJouables, chanceDosOrdi, comboPossible, coutDuTour, coutSpeciale, jouerTour, occasionDos, peutJouerSpeciale, seuilPrecision, seuilRouge, souffleDispo,
+  aPreparer, actionsDe, estGrosseAttaque, toursDeRecharge, actionsHorsFuite, actionsJouables, chanceDosOrdi, comboPossible, coutDuTour, coutSpeciale, jouerTour, occasionDos, peutJouerSpeciale, seuilPrecision, seuilRouge, souffleDispo,
   toursPeriode,
 } from './combat';
 import { creerHasard, reussit, type Hasard } from './hasard';
@@ -112,6 +112,12 @@ export function valeurEtat(e: EtatCombat, j: Joueur, s: Savoirs = TOUT_SAVOIR, n
   d += (reserve(e, j, s, niveau) - reserve(e, o, s, niveau)) * Math.min(1, restants / 2);
   // Sans le savoir « endurance », il ne regarde pas sa propre barre (il voit quand même celle de l'adversaire).
   d += (s.endurance ? forme(moi, part, poidsEndurance) : 0) - forme(lui, part, 1);
+  // Combat BD : une ouverture en main vaut des points à venir (la grosse attaque est prête), si elle peut servir.
+  if (e.bd && restants > 0) {
+    const vaut = (x: Joueur) => (e.joueurs[x].ouverture && actionsDe(e.joueurs[x]).some((a) => estGrosseAttaque(a) && toursDeRecharge(e, x, a) === 0)
+      ? REGLES.combatBD.regles.ordi.ouvertureVaut : 0);
+    d += vaut(j) - vaut(o);
+  }
   const periodes = moi.periodesGagnees - lui.periodesGagnees;
   if (!s.contexte) {
     // Il compte les points sans regarder où en est le combat : un point vaut toujours pareil.

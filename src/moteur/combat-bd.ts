@@ -3,7 +3,7 @@
 // (glisser la case vers une famille), le thème d'habillage selon le lieu, et la « case » qui raconte un tour joué.
 // Les chiffres et les textes : REGLES.combatBD (src/moteur/config.ts).
 
-import { aPreparer, actionsDe, comboPossible, estGrosseAttaque, estInterdite, zoneEndurance } from './combat';
+import { aPreparer, actionsDe, comboPossible, estGrosseAttaque, estInterdite, toursDeRecharge, zoneEndurance } from './combat';
 import { REGLES } from './config';
 import type { Choix, EtatCombat, IdAction, Joueur } from './types';
 
@@ -91,10 +91,13 @@ export function rappelBD(e: EtatCombat, j: Joueur, c: Choix): { combo: string | 
   return { combo, speciale: !!c.speciale, ouverte };
 }
 
-/** Ce qui est fermé à `j` à ce tour : les familles verrouillées, et les grosses attaques qui attendent une ouverture. */
-export function verrousBD(e: EtatCombat, j: Joueur): { familles: FamilleBD[]; aPreparer: IdAction[] } {
+/** Ce qui est fermé à `j` à ce tour : les familles verrouillées, les grosses attaques qui attendent une ouverture,
+ *  et les actions en recharge (avec les tours qu'il reste à attendre). */
+export function verrousBD(e: EtatCombat, j: Joueur): { familles: FamilleBD[]; aPreparer: IdAction[]; recharges: { action: IdAction; tours: number }[] } {
   const l = e.joueurs[j], i = l.interdit;
   const familles = (['attaque', 'defense', 'contre', 'feinte'] as FamilleBD[])
     .filter((f) => !!i && (!!i.familles?.includes(f) || (!!i.seulement && !i.seulement.includes(f))));
-  return { familles, aPreparer: actionsDe(l).filter((a) => !estInterdite(l, a) && aPreparer(e, j, a)) };
+  const libres = actionsDe(l).filter((a) => a !== 'fuite' && !estInterdite(l, a));
+  const recharges = libres.map((a) => ({ action: a, tours: toursDeRecharge(e, j, a) })).filter((r) => r.tours > 0);
+  return { familles, aPreparer: libres.filter((a) => toursDeRecharge(e, j, a) === 0 && aPreparer(e, j, a)), recharges };
 }

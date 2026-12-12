@@ -485,3 +485,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   écran s'efface. Le bouton JARVIS, déplaçable (style écrit sur l'élément), demande `!important` pour être rangé.
 - Point fragile : les noms dans le journal du combat sont ceux des cartes (« Cocoach »), pas le nom affiché du joueur.
 
+
+### 12/12/2026 — Combat BD : une règle se mesure avant de se valider (discussion « combat 3D »)
+- **Appris** : la règle « grosse attaque à préparer » a été codée avant de compter les lutteurs concernés ; 65 sur 120
+  n'avaient aucune petite attaque. Réparé par le « coup de base » pour tous. Désormais : toute règle qui ferme des
+  actions est comptée sur les 120 lutteurs et simulée avant d'être présentée comme finie.
+- **Point fragile** : avec recharges et ouvertures, l'ordinateur ne joue presque plus de grosses attaques (3 à 4 % des
+  actions, contre 16 %). Mesures et pistes dans `docs/monde-ouvert/decisions-suite.md`.
+- **Compétence** : l'hologramme en pied réutilise les modèles 3D du monde (`src/monde/hologramme.ts`), faute d'images
+  2D en pied.
