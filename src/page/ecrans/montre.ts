@@ -8,14 +8,15 @@
 // - Une scène se lit en bulles, « Suite » / « Passer », avec l'affichage des scènes du jeu (.scene-dialogue).
 // L'écran du monde (monde.ts) prête ce qu'il faut par `brancherMontre`.
 import {
-  MOTS_MONTRE, REGLES, apercuMessage, conversationsMontre, correspondant, dernierNonLu, lireMessage, messagesDus, montreRecue, nonLusMontre, recevoirMessage,
-  rattraperAccueil, remettreMontre, sceneMessage, signalerMontre, type BulleMontre, type Correspondant, type EtatMontre, type FaitsMontre, type MessageMontre, type ObjectifMontre,
+  MOTS_MISSIONS, MOTS_MONTRE, REGLES, apercuMessage, conversationsMontre, correspondant, dernierNonLu, lireMessage, messagesDus, montreRecue, nonLusMontre, recevoirMessage,
+  estSceneMission, rattraperAccueil, remettreMontre, sceneMessage, signalerMontre, type BulleMontre, type Correspondant, type EtatMontre, type FaitsMontre, type MessageMontre, type ObjectifMontre,
 } from '../../moteur';
 import { sauver } from '../collection';
 import { fondDe } from '../fonds';
 import { portraitPersonnage } from '../portrait';
 import { jouer, reglages, vibrationsPossibles } from '../son';
 import { S, echap } from './commun';
+import { brancherGestesMissions, dessinMissions, vueMissions } from './missions-monde';
 
 const M = REGLES.montre, T = MOTS_MONTRE;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -176,7 +177,41 @@ export function veillerMontre(): void {
   garder(recevoirMessage(e!, a));
   derniereArrivee = maintenant;
   const recu = S.collection.montre!.messages.find((m) => m.cle === a.message.cle);
-  if (recu && !recu.lu) prevenir(recu);
+  if (!recu || recu.lu) return;
+  prevenir(recu);
+  // Une mission de l'histoire est finie : Darius appelle (la fenêtre s'ouvre seule, QCM de Corentin du 12/12/2026).
+  if (recu.de === 'darius' && recu.texte.startsWith('scene:') && estSceneMission(recu.texte.slice(6))) window.setTimeout(() => appelDarius(recu), REGLES.missions.appelDelaiMs);
+}
+
+// ---------- L'appel de Darius (guidage « comme Pokémon », Corentin, 12/12/2026) ----------
+
+/**
+ * La fenêtre « Appel de Darius » : son portrait, deux phrases (bravo, et la mission suivante) et « Y aller ». « Écouter
+ * Darius » joue toute la scène ; « Plus tard » la laisse non lue dans la montre. Rien si le monde n'est plus libre.
+ */
+export function appelDarius(m: MessageMontre): void {
+  if (!hote || !hote.libre() || S.collection.montre?.messages.find((x) => x.cle === m.cle)?.lu) return;
+  const boite = hote.poser(`appel-${m.cle}`, 'mt-montre mt-appel', MOTS_MISSIONS.appel);
+  if (!boite) return;
+  const p = vueMissions()?.principale, titre = p?.titre ?? hote.objectif().court, cible = m.cible ?? p?.cible ?? null;
+  const premier = m.cle === 'histoire@h0';
+  boite.innerHTML = `<div class="mp-haut"><h2><span class="ap-combine" aria-hidden="true">✆</span> ${MOTS_MISSIONS.appel}</h2>
+      <button type="button" class="monde-croix" data-ap-plus-tard aria-label="Fermer">✕</button></div>
+    <div class="ap-corps">
+      <div class="ap-portrait">${portraitPersonnage('darius', premier ? 'neutre' : 'content')}</div>
+      <div class="ap-texte">${premier ? '' : `<p class="ap-bravo">${MOTS_MISSIONS.appelBravo}</p>`}
+        <p>${echap((premier ? MOTS_MISSIONS.appelPremier : MOTS_MISSIONS.appelSuite).replace('{titre}', titre))}</p></div>
+    </div>
+    <div class="ap-boutons">
+      ${cible ? `<button type="button" class="principal" data-ap-aller>${T.yAller}</button>` : ''}
+      <button type="button" class="secondaire" data-ap-ecouter>${MOTS_MISSIONS.ecouter}</button>
+      <button type="button" class="lien" data-ap-plus-tard>${MOTS_MISSIONS.plusTard}</button>
+    </div>`;
+  soigner(boite);
+  sur(boite, '[data-ap-aller]', () => { noterLu(m); if (cible) yAller(cible); });
+  sur(boite, '[data-ap-ecouter]', () => { hote?.fermer(); jouerScene(m, null); });
+  sur(boite, '[data-ap-plus-tard]', () => hote?.fermer());
+  boite.querySelector<HTMLButtonElement>('[data-ap-aller], [data-ap-ecouter]')?.focus();
 }
 
 /** JARVIS écrit la première fois qu'un endroit fermé est rencontré. */
@@ -263,11 +298,14 @@ const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août'
 const dateCourte = (jour: string): string => { const [, m, j] = jour.split('-').map(Number); return m && j ? `${j} ${MOIS[m - 1]}` : ''; };
 const sur = (boite: HTMLElement, sel: string, f: (b: HTMLElement) => void) => boite.querySelectorAll<HTMLElement>(sel).forEach((b) => b.addEventListener('click', () => f(b)));
 
-/** Ouvre la montre : ses conversations et le but du moment ; ou la conversation d'un correspondant. */
-export function ouvrirMontre(de: Correspondant | null = null, aideOuverte = false): void {
+/**
+ * Ouvre la montre : l'onglet « Missions » (la mission principale, les quêtes secondaires suivies, les autres) ou
+ * l'onglet « Conversations » ; ou la conversation d'un correspondant.
+ */
+export function ouvrirMontre(de: Correspondant | null = null, aideOuverte = false, onglet: 'missions' | 'conversations' = 'missions'): void {
   if (!hote || !montreRecue(etat())) return;
   const liste = conversationsMontre(etat()), conv = de ? liste.find((c) => c.de === de) ?? null : null;
-  const boite = hote.poser(`montre-${conv?.de ?? 'accueil'}-${aideOuverte}-${nonLusMontre(etat())}-${etat()!.messages.length}`, 'mt-montre', T.titre);
+  const boite = hote.poser(`montre-${conv?.de ?? onglet}-${aideOuverte}-${nonLusMontre(etat())}-${etat()!.messages.length}`, 'mt-montre', T.titre);
   if (!boite) return;
   const f = fondDe('@montre');
   if (f) boite.style.setProperty('--mt-fond', `url(${IMG}ui/fonds/${f}.webp)`);
@@ -289,30 +327,34 @@ export function ouvrirMontre(de: Correspondant | null = null, aideOuverte = fals
             ${m.cible ? `<button type="button" class="secondaire" data-mt-aller="${echap(m.cible)}">${T.yAller}</button>` : ''}</div>
         </section>`;
       }).join('')}</div>`;
-    sur(boite, '[data-mt-retour]', () => ouvrirMontre());
+    sur(boite, '[data-mt-retour]', () => ouvrirMontre(null, false, 'conversations'));
     sur(boite, '[data-mt-lire]', (b) => { const m = conv.messages.find((x) => x.cle === b.dataset.mtLire); if (m) { jouer('pop'); jouerScene(m, conv.de); } });
     sur(boite, '[data-mt-aller]', (b) => yAller(b.dataset.mtAller!));
     const fil = boite.querySelector<HTMLElement>('.mt-fil')!;
     (fil.querySelector('.mt-neuf') ?? fil.lastElementChild)?.scrollIntoView({ block: 'nearest' });
   } else {
-    const o = hote.objectif();
-    boite.innerHTML = `${haut(T.titre, false)}
-      <section class="mt-but" aria-label="${T.objectif}">
-        <p class="mt-etiquette">${T.objectif}</p>
-        <h3>${echap(o.court)}</h3>
-        <p class="mt-texte">${echap(o.texte)}</p>
-        ${o.cible ? `<button type="button" class="principal" data-mt-aller="${echap(o.cible)}">${T.yAller}</button>` : ''}
-      </section>
-      <p class="mt-etiquette mt-titre-liste">${T.conversations}</p>
-      <div class="mt-liste">${liste.length ? liste.map((c) => `<button type="button" class="mt-conv${c.nonLus ? ' mt-neuf' : ''}" data-mt-conv="${echap(c.de)}" aria-label="${echap(c.nom)}${c.nonLus ? ` : ${c.nonLus} non lu${c.nonLus > 1 ? 's' : ''}` : ''}">
+    // Deux onglets : les missions (par défaut) et les conversations (une pastille compte les non-lus).
+    const v = vueMissions(), o = hote.objectif(), n = nonLusMontre(etat());
+    const missions = v ? dessinMissions(v) : `<section class="mt-but" aria-label="${T.objectif}">
+        <p class="mt-etiquette">${T.objectif}</p><h3>${echap(o.court)}</h3><p class="mt-texte">${echap(o.texte)}</p>
+        ${o.cible ? `<button type="button" class="principal" data-mt-aller="${echap(o.cible)}">${T.yAller}</button>` : ''}</section>`;
+    const conversations = `<div class="mt-liste">${liste.length ? liste.map((c) => `<button type="button" class="mt-conv${c.nonLus ? ' mt-neuf' : ''}" data-mt-conv="${echap(c.de)}" aria-label="${echap(c.nom)}${c.nonLus ? ` : ${c.nonLus} non lu${c.nonLus > 1 ? 's' : ''}` : ''}">
           ${medaillon(c.de, c.dernier)}
           <span class="mt-conv-texte"><b>${echap(c.nom)}</b><span>${echap(apercuMessage(c.dernier))}</span></span>
           <span class="mt-conv-fin"><small>${echap(dateCourte(c.dernier.jour))}</small>${c.nonLus ? `<i class="mm-pastille">${c.nonLus}</i>` : ''}</span>
-        </button>`).join('') : `<p class="note">${T.vide}</p>`}</div>
-      ${aideOuverte ? `<div class="mp-aide" role="note"><button type="button" class="monde-croix" data-mt-aide aria-label="Fermer les explications">✕</button><h3>${T.titre}</h3><p class="note">${echap(T.aide)}</p></div>` : ''}`;
-    sur(boite, '[data-mt-aide]', () => ouvrirMontre(null, !aideOuverte));
+        </button>`).join('') : `<p class="note">${T.vide}</p>`}</div>`;
+    boite.innerHTML = `${haut(T.titre, false)}
+      <div class="mt-onglets" role="tablist">
+        <button type="button" role="tab" data-mt-onglet="missions" aria-selected="${onglet === 'missions'}">${MOTS_MISSIONS.onglet}</button>
+        <button type="button" role="tab" data-mt-onglet="conversations" aria-selected="${onglet === 'conversations'}">${T.conversations}${n ? ` <i class="mm-pastille">${n}</i>` : ''}</button>
+      </div>
+      <div class="mt-panneau" role="tabpanel">${onglet === 'missions' ? missions : conversations}</div>
+      ${aideOuverte ? `<div class="mp-aide" role="note"><button type="button" class="monde-croix" data-mt-aide aria-label="Fermer les explications">✕</button><h3>${T.titre}</h3><p class="note">${echap(T.aide)}</p><p class="note">${echap(MOTS_MISSIONS.aide)}</p></div>` : ''}`;
+    sur(boite, '[data-mt-aide]', () => ouvrirMontre(null, !aideOuverte, onglet));
+    sur(boite, '[data-mt-onglet]', (b) => { jouer('pop'); ouvrirMontre(null, false, b.dataset.mtOnglet === 'conversations' ? 'conversations' : 'missions'); });
     sur(boite, '[data-mt-conv]', (b) => { jouer('pop'); ouvrirMontre(b.dataset.mtConv as Correspondant); });
     sur(boite, '[data-mt-aller]', (b) => yAller(b.dataset.mtAller!));
+    brancherGestesMissions(boite, () => ouvrirMontre(null, false, 'missions'));
   }
   soigner(boite);
   sur(boite, '[data-mp-fermer]', () => hote?.fermer());

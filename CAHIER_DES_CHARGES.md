@@ -2006,8 +2006,8 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   et Cocoach, en bulles, « Suite » / « Passer ») : Darius lui remet une montre et son premier but, gagner un combat
   contre Malik à la Maison du club. La montre est un **rond sous la mini-carte** (à la place du médaillon de Darius),
   toujours visible : visage de celui qui a écrit, pastille des messages non lus ; un message qui arrive le fait
-  bouger un instant et vibrer le téléphone (si le joueur a gardé les vibrations). Son écran montre le **but du
-  moment** avec « Y aller » (la montre se referme et une flèche mène au lieu, à pied : aucune fenêtre ne s'ouvre),
+  bouger un instant et vibrer le téléphone (si le joueur a gardé les vibrations). Son écran montre (onglet Missions, 12/12/2026) la **mission
+  principale** avec « Y aller » (la montre se referme et une flèche mène au lieu, à pied : aucune fenêtre ne s'ouvre),
   puis les **conversations** par personnage et leur historique (`historiqueMax` 60 messages gardés). Écrivent :
   Darius, Cocoach, JARVIS (premier endroit fermé, nouveautés), Malik (une fois par jour), le Rival, Toto et la Maman
   de Coco (une fois par semaine), le Papa de Coco, Corentin, le facteur (colis du jour), le gardien du prochain pont.
@@ -2017,6 +2017,23 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   (Corentin, 10/12/2026), même un joueur qui avait déjà avancé dans le monde : pour lui, ce qu'il a déjà fait n'est
   pas rejoué ensuite. Celui qui avait déjà reçu la montre avec l'ancien accueil court voit la scène à son retour, une
   fois ; rien de sa montre n'est effacé (`rattraperAccueil`, `src/moteur/montre.ts`).
+- **Guidage « comme Pokémon »** (Corentin, 12/12/2026 ; `docs/monde-ouvert/histoire-guidee.md`, partie 2 ;
+  `REGLES.missions`, règles dans `src/moteur/missions.ts`, textes `MOTS_MISSIONS` et `SECONDAIRES_MISSIONS`) : le joueur
+  a toujours **une seule mission principale** en haut de l'écran (étoile dorée) : le premier combat, puis la quête de
+  l'histoire, sinon la Route des Nations. **Rien ne la remplace** : le colis du jour, les récompenses à ouvrir, le
+  Tournoi de Noël et le Championnat deviennent des **pastilles** dessous (un appui : « Y aller »). Dessous encore,
+  **jusqu'à 3 quêtes secondaires suivies** (étoiles argentées), **repliables** d'un appui (le choix est gardé) ; un appui
+  sur une quête pose la flèche. Tant que le joueur n'a rien choisi, le jeu suit d'office les premières disponibles
+  (dans l'ordre : une quête mystère, le pont suivant, Malik, la quête du jour, le Défi du jour, la Maman de Coco, le
+  Rival, Toto, le Papa de Coco, l'avis de recherche, le Coureur) ; le joueur en suit une autre ou en retire une dans
+  la montre (onglet **Missions**) ou au Tableau des quêtes (onglet **Missions** ; le bouton Quêtes du bas l'ouvre) ;
+  une quête retirée n'est plus reprise d'office. Aucune secondaire avant le premier combat gagné. **Signes au-dessus
+  des têtes** : « ! » doré (mission principale, et la porte ou le pont qui y mène), « ! » argenté (secondaire suivie),
+  « ? » (revenir voir quelqu'un ; QCM du 12/12 : seulement quand l'histoire le demande) ; visibles jusqu'à
+  `distanceSigne` mètres, jamais sous les boutons du haut. Sur la mini-carte, la mission principale est un point doré.
+  **Appel de Darius** : à la fin de chaque mission de l'histoire, la montre vibre et la fenêtre « Appel de Darius »
+  s'ouvre seule (portrait, « Mission accomplie, Coach ! », la mission suivante, « Y aller ») ; « Écouter Darius » joue
+  sa scène, « Plus tard » la laisse non lue dans la montre. La sauvegarde du guidage garde ce qu'elle ne connaît pas.
 - **Félicitations de Darius et quête mystère** (Corentin, 08/12/2026 ; `REGLES.mystere`, règles dans
   `src/moteur/quete-mystere.ts`) : toutes les `felicitationToutesLes` (5) quêtes d'histoire réussies, Darius de la
   Maison du club est en alerte et donne un booster rare (un seul, même si plusieurs paliers ont été franchis).

@@ -1076,6 +1076,12 @@ export const REGLES = {
       'rival-legendaire': 'ecole-resul', 'rival-champion': 'ecole-resul',
     } as Record<string, string>,
   },
+  // Le guidage « comme Pokémon » (Corentin, 12/12/2026 ; règles : src/moteur/missions.ts ; doc :
+  // docs/monde-ouvert/histoire-guidee.md, partie 2). `suiviesMax` : quêtes secondaires suivies à la fois ;
+  // `ecarteesMax` / `suiviesGardees` : bornes de la sauvegarde ; `distanceSigne` : distance (mètres) jusqu'à laquelle
+  // un signe « ! » ou « ? » se voit au-dessus d'une tête (les noms, eux : monde.distanceEtiquette) ; `signeHaut` : de
+  // combien de mètres le signe dépasse le nom ; `appelDelaiMs` : l'appel de Darius attend ce temps après le retour au monde.
+  missions: { suiviesMax: 3, ecarteesMax: 40, suiviesGardees: 12, distanceSigne: 38, signeHaut: 0.55, appelDelaiMs: 900 },
   // Monde ouvert, étape 1 « socle » (Corentin, 07/12/2026) : une île plate, un personnage qui marche quand on
   // glisse le doigt, une caméra qui le suit. Distances en mètres, vitesses en mètres par seconde.
   // - vitesseMarche / vitesseCourse : petit glissement = marche, glissement de `glisserCourse` pixels ou plus = course ;

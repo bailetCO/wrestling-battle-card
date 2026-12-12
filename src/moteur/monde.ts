@@ -510,11 +510,13 @@ export function ecarterIcones(points: { x: number; y: number }[], pas: number = 
 // 08/12/2026) : là, il est caché, et revient dès que son élément redescend à l'écran. `x` : le centre du nom ;
 // `y` : son bas ; `w` : sa largeur. `zone` : la place des boutons (mesurée à l'écran, sinon REGLES.monde.etiquette.bandeau).
 // `blocDroit` : un bouton posé à droite sous le bandeau (la Montre, sous le rond Carte) : son bord gauche et son bas.
-export interface ZoneBoutons { haut: number; bas: number; droite: number; blocDroit?: { gauche: number; bas: number } }
+/** `blocGauche` : les quêtes secondaires suivies, sous la mission principale (guidage du 12/12/2026). */
+export interface ZoneBoutons { haut: number; bas: number; droite: number; blocDroit?: { gauche: number; bas: number }; blocGauche?: { droite: number; bas: number } }
 export function etiquetteSousBoutons(b: BoiteEtiquette, zone: ZoneBoutons = REGLES.monde.etiquette.bandeau): boolean {
   const E = REGLES.monde.etiquette, dessus = b.y - E.hauteur - E.bandeau.marge;
   if (dessus < zone.haut) return true;
   if (zone.blocDroit && dessus < zone.blocDroit.bas && b.x + b.w / 2 + E.bandeau.marge > zone.blocDroit.gauche) return true;
+  if (zone.blocGauche && dessus < zone.blocGauche.bas && b.x - b.w / 2 - E.bandeau.marge < zone.blocGauche.droite) return true;
   return dessus < zone.bas && b.x - b.w / 2 - E.bandeau.marge < zone.droite;
 }
 

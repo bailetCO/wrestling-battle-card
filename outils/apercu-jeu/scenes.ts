@@ -64,6 +64,16 @@ function equipeDuMonde(c: Collection, coach: boolean) {
 
 // New York : le joueur y arrive après l'archipel, sa montre déjà reçue et la scène d'arrivée de Darius déjà vue.
 const montreDejaRecue = (c: Collection): void => { const jour = jourDe(); c.montre = { recue: jour, messages: [], partis: { accueil: jour } }; };
+// Une partie lancée pour le guidage : montre reçue, 5 victoires, l'histoire à « Ton style » (étape 1). `vue` : la scène
+// de l'étape est déjà vue (sinon Darius appelle pour l'annoncer).
+const guidage = (c: Collection, vue: boolean): void => {
+  const jour = jourDe();
+  c.montre = { recue: jour, messages: [], partis: { accueil: jour, premiereVictoire: jour, 'histoire@h0': jour, 'histoire@hfin': jour, 'histoire@s0': jour, ...(vue ? { 'histoire@h1': jour } : {}) } };
+  c.victoires = Math.max(5, c.victoires ?? 0);
+  c.histoire = { ...c.histoire, etape: 1 };
+  c.scenesVues = [...new Set([...(c.scenesVues ?? []).filter((k) => k !== 'h1'), 'h0', 'hfin', 's0', ...(vue ? ['h1'] : [])])];
+  delete c.missions;
+};
 
 // Les mondes qui s'ouvrent l'un après l'autre (src/moteur/mondes.ts). `pagesCompletes` : n pages de l'Album de
 // l'archipel remplies (le mi-parcours de Saint-Barth : 2) ; `saintBarthFini` : l'aventure finie, New York ouvert.
@@ -79,6 +89,12 @@ const pagesCompletes = (c: Collection, n: number): void => {
 const saintBarthFini = (c: Collection): void => { c.mondes = noterFin(c.mondes, 'sbh', jourDe()).etat; };
 
 export const SCENES: Scene[] = [
+  // Le guidage « comme Pokémon » (12/12/2026) : une partie lancée (5 victoires, quête « Ton style » de l'histoire), la montre
+  // déjà reçue. `guidage` : rien à annoncer ; `guidage-appel` : la mission précédente vient de finir, Darius appelle.
+  { id: 'guidage', nom: 'Guidage · mission principale et quêtes suivies', detail: 'L’étoile dorée en haut, les quêtes secondaires suivies dessous (repliables), les pastilles, les signes « ! » au-dessus des têtes.', lieu: 'ile',
+    regler: (c) => guidage(c, true) },
+  { id: 'guidage-appel', nom: 'Guidage · l’appel de Darius', detail: 'Une mission vient de finir : la montre vibre, la fenêtre « Appel de Darius » s’ouvre seule, avec « Y aller ».', lieu: 'ile',
+    regler: (c) => guidage(c, false) },
   { id: 'monde-appel', nom: 'Mondes · Darius appelle (mi-parcours de Saint-Barth)', detail: 'Deux pages de l’album complètes : la montre sonne, Darius explique comment le rejoindre. Au Hall, le guichet USA est ouvert.', lieu: 'ile',
     regler: (c) => { montreDejaRecue(c); c.victoires = Math.max(3, c.victoires ?? 0); delete c.mondes; pagesCompletes(c, 2); }, sansFin: true },
   { id: 'monde-visite', nom: 'Mondes · la visite guidée de New York', detail: 'On arrive à l’héliport : Darius fait le tour (Times Square, Central Park, la Tour), puis ramène au Hall. Le guichet se referme.', lieu: 'newyork',

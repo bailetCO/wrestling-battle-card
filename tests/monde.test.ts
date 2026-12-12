@@ -442,6 +442,11 @@ test('Monde : un nom ne passe pas sous les boutons du haut de l’écran (Menus,
   assert.equal(etiquetteSousBoutons({ x: 100, y: Z.bas + libre, w }), false);
   // La zone mesurée à l'écran remplace les chiffres par défaut.
   assert.equal(etiquetteSousBoutons({ x: 100, y: 300, w }, { haut: 100, bas: 400, droite: 250 }), true);
+  // Les quêtes secondaires suivies (12/12/2026) : un bloc à gauche ; à droite de lui, les noms restent visibles.
+  const zone = { haut: 100, bas: 120, droite: 120, blocGauche: { droite: 200, bas: 300 } };
+  assert.equal(etiquetteSousBoutons({ x: 150, y: 250, w: 60 }, zone), true);
+  assert.equal(etiquetteSousBoutons({ x: 330, y: 250, w: 60 }, zone), false);
+  assert.equal(etiquetteSousBoutons({ x: 150, y: 300 + libre, w: 60 }, zone), false);
 });
 
 test('Monde, zoom de la scène : normal près d’un élément, plus large loin de tout, rapproché en dialogue', () => {

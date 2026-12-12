@@ -518,3 +518,46 @@ export const GUIDES_MONTRE: Record<string, string> = {
   'rival-legendaire': 'Chaque fois que tu bats Cocoach, il monte d’un niveau. Bats-le au niveau Légendaire, toi-même.',
   'rival-champion': 'Dernier défi : Cocoach Champion du Monde, avec toutes ses actions. Une légendaire et une surprise au bout.',
 };
+
+// ---------- Les missions (guidage « comme Pokémon », Corentin, 12/12/2026 ; règles : missions.ts) ----------
+
+/** Les textes du guidage : la bande du haut, la liste des missions, les secondaires et l'appel de Darius. */
+export const MOTS_MISSIONS = {
+  onglet: 'Missions',
+  principale: 'Mission principale',
+  secondaires: 'Quêtes secondaires suivies',
+  autres: 'Autres quêtes',
+  aucune: 'Aucune autre quête pour l’instant : elles arrivent en parlant aux gens de l’archipel.',
+  suivre: 'Suivre',
+  nePlusSuivre: 'Ne plus suivre',
+  plein: 'Tu suis déjà {n} quêtes : retire-en une d’abord.',
+  suivie: 'Quête suivie : {titre}.',
+  retiree: 'Tu ne suis plus : {titre}.',
+  replier: 'Replier les quêtes secondaires',
+  deplier: 'Montrer les quêtes secondaires',
+  aide: 'L’étoile dorée, c’est ta mission principale : elle fait avancer l’histoire. Les étoiles argentées, ce sont les quêtes secondaires que tu suis (3 au plus) ; elles ne bloquent jamais l’histoire. Au-dessus des têtes : « ! » doré pour la mission principale, « ! » argenté pour une secondaire, « ? » quand il faut revenir voir quelqu’un.',
+  appel: 'Appel de Darius',
+  appelBravo: 'Mission accomplie, Coach !',
+  appelSuite: 'Prochaine mission : {titre}.',
+  appelPremier: 'Ta mission, Coach : {titre}.',
+  ecouter: 'Écouter Darius',
+  plusTard: 'Plus tard',
+  pastilles: 'À récupérer',
+} as const;
+
+/** Les quêtes secondaires du monde : `titre` (une ligne) et `texte` (ce qu'il faut faire). {mots} remplacés. */
+export const SECONDAIRES_MISSIONS = {
+  mystereProposee: { titre: 'Quête mystère : {titre}', texte: 'Quelqu’un a une quête mystère pour toi. Va lui parler.' },
+  mystereEnCours: { titre: 'Quête mystère : {titre}', texte: '{objectif}.' },
+  mystereReussie: { titre: 'Quête mystère : {titre}', texte: 'Réussie ! Retourne voir celui qui te l’a confiée : ta récompense t’attend.' },
+  gardien: { titre: 'Le pont de {ile}', texte: '{gardien} garde le pont de {ile}. Bats-le pour passer.' },
+  malik: { titre: 'L’entraînement de Malik', texte: 'Malik t’attend au tapis de la Maison du club : encore {n} victoire(s) payée(s) aujourd’hui.' },
+  quete: { titre: 'Quête du jour', texte: '{quete}. Les trois quêtes sont au Tableau des quêtes, sur la place.' },
+  defi: { titre: 'Défi du jour', texte: '{adversaire} t’attend pour le Défi du jour, près des vestiaires.' },
+  maman: { titre: 'L’objet de la Maman de Coco', texte: 'La Maman de Coco cherche un objet aujourd’hui. Va la voir à Grand Fond.' },
+  rival: { titre: 'Le Rival', texte: 'Le Rival t’attend {lieu}. Va le défier.' },
+  toto: { titre: 'Toto', texte: 'Toto t’attend {lieu}, toujours prêt à combattre.' },
+  papa: { titre: 'Le Papa de Coco', texte: 'Le Papa de Coco t’attend {lieu}.' },
+  avis: { titre: 'L’avis de recherche', texte: 'Le lutteur de l’avis de recherche a été vu dans l’archipel. Trouve-le et bats-le.' },
+  coureur: { titre: 'Le Coureur', texte: 'Le Coureur est passé dans l’archipel. Rattrape-le !' },
+} as const;

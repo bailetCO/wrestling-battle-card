@@ -47,20 +47,14 @@ import { objectifMonde } from '../src/page/coup-de-pouce';
 
 describe('Monde ouvert : l\'objectif court en haut de l\'écran', () => {
   const histoire = { id: 'deck', titre: 'Ton style', objectif: 'Régler les actions d\'un de tes lutteurs', lien: '#collection', bouton: 'Ouvrir' };
-  it('le cadeau du jour d\'abord : il envoie à la Boîte aux lettres, à pied, sans parler de l\'accueil', () => {
-    const o = objectifMonde({ ...vide, cadeau: true, aOuvrir: 2, histoire });
-    assert.ok(o.court.includes('Boîte aux lettres') && o.texte.includes('Boîte aux lettres'));
-    assert.ok(!o.texte.includes('accueil'));
-    assert.equal(o.cible, 'lettres');
+  it('rien ne remplace la mission principale (12/12/2026) : cadeau, récompenses et quête du jour restent à côté', () => {
+    const o = objectifMonde({ ...vide, cadeau: true, aOuvrir: 2, quete: { texte: 'Gagner', reste: 1 }, histoire });
+    assert.equal(o.court, 'Histoire : Ton style');
+    assert.equal(o.cible, 'vestiaire-casiers');
+    assert.ok(o.texte.includes('Casiers du Vestiaire'));
   });
-  it('puis les récompenses à ouvrir (Vestiaire), puis l\'histoire, la quête du jour, et la Carrière par défaut : chaque but a son lieu', () => {
-    assert.ok(objectifMonde({ ...vide, aOuvrir: 2, histoire }).court.includes('2 récompenses'));
-    assert.equal(objectifMonde({ ...vide, aOuvrir: 2 }).cible, 'vestiaire-coffre'); // à pied, au Coffre du Vestiaire
-    assert.ok(objectifMonde({ ...vide, aOuvrir: 2 }).texte.includes('Coffre du Vestiaire'));
-    assert.equal(objectifMonde({ ...vide, histoire }).court, 'Histoire : Ton style');
-    assert.equal(objectifMonde({ ...vide, histoire }).cible, 'vestiaire-casiers');
-    assert.ok(objectifMonde({ ...vide, histoire }).texte.includes('Casiers du Vestiaire'));
-    assert.equal(objectifMonde({ ...vide, quete: { texte: 'Gagner', reste: 1 } }).cible, 'quetes');
+  it('sans histoire en cours : la Route des Nations, qui a son lieu', () => {
+    assert.equal(objectifMonde({ ...vide, cadeau: true, quete: { texte: 'Gagner', reste: 1 } }).cible, 'nations-entree');
     assert.equal(objectifMonde(vide).cible, 'nations-entree');
   });
   it('aucun combat gagné : le premier but est le premier combat, chez Malik', () => {

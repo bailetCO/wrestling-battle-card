@@ -127,12 +127,16 @@ export interface DeclencheurMontre { id: string; de: Correspondant; rythme: 'une
 
 const S = M.seuils, C = M.cibles;
 const si = (oui: boolean, cible?: string | null, mots?: Record<string, string>): Envoi[] => (oui ? [{ cle: '', cible, mots }] : []);
-const lance = (f: FaitsMontre) => f.victoires >= 1; // le joueur a gagné son premier combat : les autres peuvent écrire
+const lance = (f: FaitsMontre) => f.victoires >= 1;
+/** Une scène qui annonce une mission de l'histoire (h0, h1… ; pas « hdarius », ni la saison). */
+export const estSceneMission = (cle: string): boolean => /^h\d+(_ami)?$/.test(cle); // le joueur a gagné son premier combat : les autres peuvent écrire
 
 /** Tous les déclencheurs, dans l'ordre de priorité (le premier dû arrive le premier). */
 export const DECLENCHEURS_MONTRE: readonly DeclencheurMontre[] = [
   { id: 'premiereVictoire', de: 'darius', rythme: 'une', quand: (f) => si(lance(f), C.premiereVictoire) },
-  { id: 'histoire', de: 'darius', rythme: 'cle', quand: (f) => (lance(f) ? f.scenes.filter((k) => !!SCENES_MONTRE[k]).map((k) => ({ cle: k.replace(/_ami$/, ''), texte: `scene:${k}` })) : []) },
+  // Une scène de l'histoire : l'appel de Darius à la fin d'une mission ; « Y aller » mène à la mission suivante.
+  { id: 'histoire', de: 'darius', rythme: 'cle', quand: (f) => (lance(f) ? f.scenes.filter((k) => !!SCENES_MONTRE[k]).map((k) => ({ cle: k.replace(/_ami$/, ''), texte: `scene:${k}`,
+    cible: estSceneMission(k) && f.histoire ? M.histoire[f.histoire.id] ?? null : null })) : []) },
   { id: 'recompense', de: 'darius', rythme: 'une', quand: (f) => si(f.recompenses > 0, C.recompense) },
   { id: 'colis', de: 'facteur', rythme: 'jour', quand: (f) => si(f.cadeau && lance(f), C.colis) },
   { id: 'equipe', de: 'darius', rythme: 'une', quand: (f) => si(lance(f) && f.cartes >= S.cartesEquipe && f.equipe < f.placesEquipe, C.equipe) },
@@ -265,29 +269,21 @@ export function conversationsMontre(e: EtatMontre | undefined): ConversationMont
 
 /** `court` : une ligne, en haut du monde ; `texte` : ce qu'en dit Darius ; `cible` : où mène « Y aller » (null : nulle part). */
 export interface ObjectifMontre { id: string; court: string; texte: string; cible: string | null }
-const nombre = (t: string, n: number) => t.replace('{n}', String(n)).replace(/\(s\)/g, n > 1 ? 's' : '');
-const minuscule = (t: string) => `${t.charAt(0).toLowerCase()}${t.slice(1)}`;
 /** Les faits qui décident du but du moment. */
 export type FaitsObjectif = Pick<FaitsMontre, 'victoires' | 'cadeau' | 'recompenses' | 'tournoiNoel' | 'championnat' | 'histoire' | 'quete'>;
 
 /**
- * Un seul but à la fois, dans cet ordre : le premier combat (tant qu'aucun n'est gagné), le colis du jour, les
- * récompenses à ouvrir, le Tournoi de Noël où l'on est engagé, le Championnat, la quête de l'histoire, les
- * inscriptions de Noël, la quête du jour, sinon la Route des Nations.
+ * La mission principale du moment (guidage « comme Pokémon », Corentin, 12/12/2026) : le premier combat (tant qu'aucun
+ * n'est gagné), puis la quête de l'histoire, sinon la Route des Nations. Rien ne la remplace : le colis, les
+ * récompenses, Noël et le Championnat sont des pastilles à côté (missions.ts, pastillesMonde) ; la quête du jour est
+ * une quête secondaire. Les champs `cadeau`, `recompenses`, `tournoiNoel`, `championnat` et `quete` sont donc lus
+ * ailleurs, plus ici.
  */
 export function objectifMontre(f: FaitsObjectif): ObjectifMontre {
   const O = OBJECTIFS_MONTRE;
-  const but = (id: keyof typeof O, cible: string | null, n = 0, mots: Record<string, string> = {}): ObjectifMontre =>
-    ({ id, court: nombre(O[id].court, n), texte: remplirTexte(nombre(O[id].texte, n), mots), cible });
+  const but = (id: keyof typeof O, cible: string | null): ObjectifMontre => ({ id, court: O[id].court, texte: O[id].texte, cible });
   if (f.victoires < 1) return but('premierCombat', C.premierCombat);
-  if (f.cadeau) return but('cadeau', C.cadeau);
-  if (f.recompenses > 0) return but('recompense', C.recompense, f.recompenses);
-  if (f.tournoiNoel === 'combat') return but('noelCombat', C.noel);
-  if (f.tournoiNoel === 'recompense') return but('noelRecompense', C.noel);
-  if (f.championnat > 0) return but('championnat', C.championnat, f.championnat);
   if (f.histoire) return { id: `histoire:${f.histoire.id}`, court: `Histoire : ${f.histoire.titre}`, texte: `${f.histoire.objectif}. ${GUIDES_MONTRE[f.histoire.id] ?? ''}`.trim(), cible: M.histoire[f.histoire.id] ?? null };
-  if (f.tournoiNoel === 'inscription') return but('noelInscription', C.noel);
-  if (f.quete) return but('quete', C.quete, 0, { quete: `${minuscule(f.quete.texte)}${f.quete.reste > 1 ? ` (encore ${f.quete.reste})` : ''}` });
   return but('route', C.carriere);
 }
 

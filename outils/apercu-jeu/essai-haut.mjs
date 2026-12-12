@@ -17,7 +17,7 @@ const r = await p.evaluate((courts) => {
   const croise = (a, b) => a.x < b.d && b.x < a.d && a.y < b.b && b.y < a.b;
   const sortie = { boites: {}, croisements: [], coupes: [] };
   const an = q('.monde-ciel .mc-annonce'); an.style.opacity = '1'; an.style.animation = 'none';
-  const noms = { titre: '.monde-titre', pieces: '.monde-gain', objectif: '.monde-objectif span', carte: '.monde-plan', signe: '.monde-ciel .mc-signe', annonce: '.monde-ciel .mc-annonce', montre: '.monde-montre', ips: '.monde-ips' };
+  const noms = { titre: '.monde-titre', pieces: '.monde-gain', objectif: '.monde-objectif span', suivies: '.monde-suivies', carte: '.monde-plan', signe: '.monde-ciel .mc-signe', annonce: '.monde-ciel .mc-annonce', montre: '.monde-montre', ips: '.monde-ips' };
   for (const texte of ['Le jour se lève', 'Le soleil est haut']) { an.textContent = texte;
     const B = {}; for (const [n, s] of Object.entries(noms)) { const e = q(s); if (e && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden') B[n] = bo(e); }
     sortie.boites = B; const k = Object.keys(B);

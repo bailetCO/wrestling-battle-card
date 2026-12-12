@@ -23,6 +23,7 @@
 //   LUTTEURS=1 node outils/apercu-jeu/essai.mjs        l'Île des Lutteurs (les cinq fantômes, un combat joué) : 3 à 6 min
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
 //   AVIS=1 node outils/apercu-jeu/essai.mjs            l'avis de recherche (un combat joué : niveaux du monde, expérience de l'équipe) et le tapis « Mon équipe » qui ouvre l'équipe du monde : 1 à 3 min
+//   GUIDAGE=1 node outils/apercu-jeu/essai.mjs         le guidage « comme Pokémon » (mission principale, secondaires suivies et repliables, pastilles, signes, montre, Tableau des quêtes, appel de Darius) : 1 à 2 min
 //   MONTRE=1 node outils/apercu-jeu/essai.mjs          la montre connectée (scène d'arrivée, remise, message reçu, écran de la montre, « Y aller », scène passée, joueur déjà avancé) : 1 min
 //   YALOUZ=1 node outils/apercu-jeu/essai.mjs          le stand Yalouz chez le forain de la Boutique (un achat) : 1 min
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
@@ -683,7 +684,7 @@ async function essayerLieu(lieu) {
       if (['arbitreLecon', 'arbitreReponse', 'arbitreSujets'].includes(action)) continue; // les arbitres : essai ARBITRE=1
       if (action === 'montre') { // « Ouvrir ma montre » (Darius) : l'écran de la montre, puis sa croix
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(600);
-        verifier(await p.$('.mt-montre .mt-but'), `${ou} → ${boutons[i]} : la montre ne s'ouvre pas`);
+        verifier(await p.$('.mt-montre .mi-principale'), `${ou} → ${boutons[i]} : la montre ne s'ouvre pas`);
         await controleMontre(`${ou} → ${boutons[i]}`); await photo(`${lieu.id}-${o.id}-montre`);
         await p.tap('.mt-montre [data-mp-fermer]').catch(() => {}); await pause(400);
         verifier(!(await p.$('.mt-montre')) && (await p.evaluate(() => location.hash)) === '#monde', `${ou} → ${boutons[i]} : la montre ne se ferme pas`);
@@ -2693,6 +2694,100 @@ if (process.env.LUTTEURS) {
   await bilan();
 }
 
+// ---------- GUIDAGE=1 : le guidage « comme Pokémon » (Corentin, 12/12/2026) ----------
+// Une partie lancée (scène « guidage ») : l'étoile dorée et la mission principale en haut, les quêtes secondaires suivies
+// dessous (repliables, gardé au retour), les pastilles, les signes au-dessus des têtes, la montre (onglet Missions :
+// suivre, ne plus suivre), le Tableau des quêtes (les deux onglets), puis l'appel de Darius (scène « guidage-appel »).
+if (process.env.GUIDAGE) {
+  const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
+  const bande = () => p.evaluate(() => {
+    const o = document.querySelector('.monde-objectif')?.getBoundingClientRect(), b = document.querySelector('.monde-suivies'), r = b?.getBoundingClientRect();
+    const droite = [...document.querySelectorAll('.monde-plan, .monde-montre')].filter((e) => e.offsetParent && !e.hidden).map((e) => e.getBoundingClientRect());
+    return { principale: document.querySelector('.monde-objectif span')?.textContent ?? '', etoile: getComputedStyle(document.querySelector('.monde-objectif span'), '::before').content,
+      quetes: [...document.querySelectorAll('.monde-suivies .ms-quete span')].map((e) => e.textContent), pastilles: document.querySelectorAll('.monde-suivies .ms-pastille').length,
+      replier: !!document.querySelector('[data-ms-replier]'), sous: !!(o && r && r.height && r.top >= o.bottom - 1), visible: !!b && !b.hidden && getComputedStyle(b).visibility !== 'hidden',
+      chevauche: !!r && droite.some((d) => r.right > d.left && r.left < d.right && r.bottom > d.top && r.top < d.bottom), dansEcran: !!r && r.right <= innerWidth && r.bottom <= innerHeight };
+  });
+  // 1. La bande du haut.
+  await allerScene('guidage'); await pause(2500);
+  let b = await bande();
+  console.log('bande :', JSON.stringify(b));
+  verifier(b.principale === 'Ton style' && /★/.test(b.etoile), `Bande : la mission principale n'est pas « Ton style » avec l'étoile dorée (${b.principale}, ${b.etoile})`);
+  verifier(b.visible && b.quetes.length === 3 && b.sous && !b.chevauche && b.dansEcran, `Bande : 3 quêtes secondaires attendues sous la mission principale, sans chevaucher la Carte ni la montre (${JSON.stringify(b)})`);
+  verifier(b.pastilles >= 1, 'Bande : le colis du jour n\'est pas en pastille');
+  await controle('Guidage'); await cliche('guidage-bande');
+  // 2. Une pastille : « Y aller » vers la Boîte aux lettres, sans prendre la place de la mission.
+  await p.tap('.monde-suivies .ms-pastille'); await pause(500);
+  // Une cible dans le lieu même : la flèche la vise directement (guide), la cible de la montre est déjà effacée.
+  verifier(await p.evaluate(() => window.__montre.cible() === 'lettres' || window.__montre.guide() === 'lettres'), `Pastille : la flèche ne part pas vers la Boîte aux lettres (${await p.evaluate(() => [window.__montre.cible(), window.__montre.guide()].join(' / '))})`);
+  verifier((await bande()).principale === 'Ton style', 'Pastille : la mission principale a été remplacée');
+  // 3. Une quête secondaire de la bande : la flèche part vers elle.
+  const malik = await p.evaluate(() => [...document.querySelectorAll('.monde-suivies .ms-quete')].findIndex((e) => /Malik/.test(e.textContent)));
+  verifier(malik >= 0, 'Bande : l\'entraînement de Malik n\'est pas suivi d\'office');
+  if (malik >= 0) { await (await p.$$('.monde-suivies .ms-quete'))[malik].tap(); await pause(500); }
+  verifier(await p.evaluate(() => window.__montre.cible() === 'club-malik'), 'Quête suivie : la flèche ne part pas vers Malik');
+  // 4. Replier, garder au retour, déplier.
+  await p.tap('[data-ms-replier]'); await pause(400);
+  b = await bande();
+  verifier(!b.quetes.length && b.replier && (await sauve()).missions?.replie === true, `Replier : les quêtes restent affichées ou le choix n'est pas gardé (${JSON.stringify(b)})`);
+  await cliche('guidage-replie');
+  await p.reload(); await attendreMonde(60000); await pause(2500);
+  verifier(!(await bande()).quetes.length, 'Replier : la bande se déplie toute seule au retour');
+  await p.tap('[data-ms-replier]'); await pause(400);
+  verifier((await bande()).quetes.length === 3, 'Déplier : les quêtes ne reviennent pas');
+  // 5. Les signes : « ! » doré sur la porte du Vestiaire (la mission y mène), « ! » argenté sur le Tableau des quêtes.
+  const signes = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.monde-signe')].map((e) => [e.dataset.signe, e.className.replace('monde-signe ', '')])));
+  console.log('signes :', JSON.stringify(signes));
+  verifier(signes.vestiaire === 'signe-principale', `Signes : pas de « ! » doré sur le Vestiaire (${JSON.stringify(signes)})`);
+  verifier(signes.quetes === 'signe-secondaire', `Signes : pas de « ! » argenté sur le Tableau des quêtes (${JSON.stringify(signes)})`);
+  const q = await p.evaluate(() => window.__porte('quetes'));
+  let vu = false;
+  for (const [dx, dz] of [[0, -5], [2, -7], [-2, -7], [0, -9]]) { await va({ x: q.x + dx, z: q.z + dz }); await pause(900); if (await carte()) { await fermerCarte().catch(() => {}); await pause(400); } if (await p.evaluate(() => { const e = document.querySelector('.monde-signe[data-signe="quetes"]'); return !!e && !e.hidden; })) { vu = true; break; } await cliche(`guidage-cherche-signe-${dx}-${dz}`); }
+  verifier(vu, 'Signes : le « ! » argenté du Tableau des quêtes ne se voit pas en s\'approchant');
+  if (vu) { verifier(await p.evaluate(() => document.querySelector('.monde-signe[data-signe="quetes"]').textContent === '!'), 'Signes : le signe du Tableau n\'est pas un « ! »'); await cliche('guidage-signe'); }
+  // 6. La montre, onglet Missions : la principale, 3 suivies ; ne plus suivre (la place est reprise), suivre une autre.
+  await p.tap('.monde-objectif'); await pause(600);
+  verifier(await p.evaluate(() => /Ton style/.test(document.querySelector('.mt-montre .mi-principale h3')?.textContent ?? '')), 'Montre : l\'onglet Missions ne montre pas la mission principale');
+  const compter = () => p.evaluate(() => ({ suivies: [...document.querySelectorAll('.mt-montre .mi-liste:not(.mi-autres) .mi-quete b')].map((e) => e.textContent), autres: [...document.querySelectorAll('.mt-montre .mi-autres .mi-quete b')].map((e) => e.textContent) }));
+  let l = await compter();
+  console.log('missions :', JSON.stringify(l));
+  verifier(l.suivies.length === 3, `Montre : 3 quêtes suivies attendues (${JSON.stringify(l)})`);
+  await controleMontre('Montre, missions'); await cliche('guidage-montre');
+  const retiree = l.suivies[0];
+  await p.tap('.mt-montre [data-mi-retirer]'); await pause(500);
+  l = await compter();
+  verifier(!l.suivies.includes(retiree) && l.autres.includes(retiree) && (await sauve()).missions?.ecartees?.length, `Ne plus suivre : « ${retiree} » reste suivie, ou n'est pas notée (${JSON.stringify(l)})`);
+  await p.tap('.mt-montre [data-mi-suivre]'); await pause(500);
+  const l2 = await compter();
+  verifier(l2.suivies.length === 3 && l2.suivies[0] !== retiree || l2.suivies.includes(retiree), `Suivre : la quête choisie n'est pas suivie (${JSON.stringify(l2)})`);
+  await p.tap('.mt-montre [data-mp-fermer]'); await pause(400);
+  // 7. Le Tableau des quêtes (bouton Quêtes) : l'onglet Missions, puis les Quêtes du jour.
+  await p.tap('[data-quetes-bouton]'); await pause(600);
+  verifier(await p.$('.qm-missions .mi-principale'), 'Tableau : le bouton Quêtes n\'ouvre pas les missions');
+  await controleMontre('Tableau, missions'); await cliche('guidage-tableau');
+  await p.tap('[data-qm-onglet="jour"]'); await pause(500);
+  verifier((await p.$$('.qm-liege .qm-affiche')).length === 3, 'Tableau : l\'onglet Quêtes du jour n\'a pas ses 3 affiches');
+  await p.tap('.qm-quetes [data-mp-fermer]'); await pause(400);
+  // 8. L'appel de Darius : la mission précédente vient de finir.
+  await allerScene('guidage-appel');
+  await p.waitForSelector('.mt-appel', { timeout: 30000 }).catch(() => note('Appel : la fenêtre « Appel de Darius » ne s\'ouvre pas'));
+  await pause(600);
+  const appel = await p.evaluate(() => ({ texte: document.querySelector('.mt-appel')?.innerText ?? '', portrait: !!document.querySelector('.mt-appel .ap-portrait img'), aller: !!document.querySelector('.mt-appel [data-ap-aller]') }));
+  console.log('appel :', JSON.stringify(appel));
+  verifier(/Mission accomplie/.test(appel.texte) && /Ton style/.test(appel.texte) && appel.portrait && appel.aller, `Appel : il manque le bravo, la mission suivante, le portrait ou « Y aller » (${JSON.stringify(appel)})`);
+  await controleMontre('Appel de Darius'); await cliche('guidage-appel');
+  await p.tap('.mt-appel [data-ap-plus-tard]'); await pause(500);
+  verifier(!(await p.$('.mt-appel')) && (await p.evaluate(() => window.__montre.etat().messages.some((m) => m.cle === 'histoire@h1' && !m.lu))), 'Plus tard : la fenêtre reste, ou le message n\'attend plus dans la montre');
+  await allerScene('guidage-appel');
+  await p.waitForSelector('.mt-appel', { timeout: 30000 }).catch(() => note('Appel (2e fois) : la fenêtre ne s\'ouvre pas'));
+  await pause(400);
+  await p.tap('.mt-appel [data-ap-aller]').catch(() => {}); await pause(700);
+  const apres = await p.evaluate(() => ({ ouvert: !!document.querySelector('.mt-appel'), cible: window.__montre.cible(), lu: window.__montre.etat().messages.find((m) => m.cle === 'histoire@h1')?.lu }));
+  verifier(!apres.ouvert && apres.cible === 'vestiaire-casiers' && apres.lu, `Appel, « Y aller » : la flèche ne part pas vers les Casiers du Vestiaire ou le message reste non lu (${JSON.stringify(apres)})`);
+  await cliche('guidage-apres-appel');
+  await bilan();
+}
+
 // ---------- MONTRE=1 : la montre connectée (Corentin, 10/12/2026) ----------
 // La scène d'arrivée (Darius et Cocoach), la remise, un message reçu après le premier combat, l'écran de la montre,
 // une conversation, « Y aller », puis la scène d'arrivée passée d'un seul appui.
@@ -2726,10 +2821,12 @@ if (process.env.MONTRE) {
   await cliche('montre-remise');
   // 3. « Y aller » depuis la montre : la fenêtre se ferme, la flèche part vers la Maison du club.
   await p.tap('.monde-montre'); await pause(500);
-  verifier(await p.$('.mt-montre .mt-but [data-mt-aller]'), 'Montre : pas de but du moment avec « Y aller »');
-  verifier((await p.$$('.mt-montre .mt-conv')).length === 1, 'Montre : la conversation de Darius n\'est pas dans la liste');
+  verifier(await p.$('.mt-montre .mi-principale [data-mi-aller]'), 'Montre : pas de mission principale avec « Y aller »');
   await controleMontre('Montre (remise)'); await cliche('montre-ecran-remise');
-  await p.tap('.mt-montre .mt-but [data-mt-aller]'); await pause(600);
+  await p.tap('.mt-montre [data-mt-onglet="conversations"]'); await pause(400); // les conversations : le 2e onglet (12/12/2026)
+  verifier((await p.$$('.mt-montre .mt-conv')).length === 1, 'Montre : la conversation de Darius n\'est pas dans la liste');
+  await p.tap('.mt-montre [data-mt-onglet="missions"]'); await pause(400);
+  await p.tap('.mt-montre .mi-principale [data-mi-aller]'); await pause(600);
   verifier(!(await p.$('.mt-montre')), '« Y aller » : la montre ne se referme pas');
   const guide = await p.evaluate(() => ({ cible: window.__montre.cible(), guide: window.__montre.guide(), note: document.querySelector('.monde-note')?.hidden === false ? document.querySelector('.monde-note').textContent : null }));
   console.log('y aller :', JSON.stringify(guide));
@@ -2755,6 +2852,7 @@ if (process.env.MONTRE) {
   await cliche('montre-message-recu');
   // 5. L'écran de la montre : la conversation non lue en tête, puis la conversation, puis la lecture en bulles.
   await p.tap('.monde-montre'); await pause(500);
+  await p.tap('.mt-montre [data-mt-onglet="conversations"]'); await pause(400);
   const liste = await p.evaluate(() => [...document.querySelectorAll('.mt-montre .mt-conv')].map((c) => ({ nom: c.querySelector('b').textContent, neuf: c.classList.contains('mt-neuf') })));
   console.log('conversations :', JSON.stringify(liste));
   verifier(liste.length >= 1 && liste[0].neuf, `Montre : la conversation non lue n'est pas en tête (${JSON.stringify(liste)})`);
@@ -2776,7 +2874,7 @@ if (process.env.MONTRE) {
   verifier(!(await p.$('.mt-montre .mt-message.mt-neuf')), 'Lecture : le message reste « non lu »');
   await cliche('montre-conversation-lue');
   await p.tap('.mt-montre [data-mt-retour]'); await pause(400);
-  verifier(await p.$('.mt-montre .mt-but'), 'Conversation : la flèche de retour ne ramène pas à la montre');
+  verifier(await p.$('.mt-montre .mt-conv'), 'Conversation : la flèche de retour ne ramène pas à la liste des conversations');
   await p.tap('.mt-montre [data-mp-fermer]'); await pause(400);
   verifier(!/Malik/.test(await p.evaluate(() => document.querySelector('.monde-objectif span')?.textContent ?? '')), 'But du moment : il reste sur le premier combat après la victoire');
   r = await rond();
@@ -3213,7 +3311,7 @@ await etape('objectif, menus, doigt et conseil de Darius', async () => {
 // L'objectif en haut : un appui ouvre la montre (le but du moment et « Y aller ») ; sa croix la referme.
 await va(LOIN.ile);
 await p.tap('.monde-objectif'); await pause(500);
-verifier(await p.$('.mt-montre .mt-but'), 'Objectif : la montre ne s\'ouvre pas sur le but du moment');
+verifier(await p.$('.mt-montre .mi-principale'), 'Objectif : la montre ne s\'ouvre pas sur la mission principale');
 await controleMontre('Objectif'); await photo('objectif-montre');
 await p.tap('.mt-montre [data-mp-fermer]'); await pause(300);
 verifier(!(await p.$('.mt-montre')), 'Montre : sa croix ne la ferme pas');
@@ -3289,10 +3387,10 @@ if (await p.$('body.monde-conseil .monde-montre:not([hidden])')) {
   verifier(await p.evaluate(() => { const r = document.querySelector('.monde-montre'); return !!r && !r.hidden && getComputedStyle(r).visibility !== 'hidden'; }), 'Montre : son rond ne revient pas après la fenêtre de JARVIS');
   // La montre : le but du moment, puis « Y aller » referme tout et pose la flèche.
   await p.tap('.monde-montre'); await pause(500);
-  verifier(await p.$('.mt-montre .mt-but [data-mt-aller]'), 'Montre : pas de but du moment avec « Y aller »');
+  verifier(await p.$('.mt-montre .mi-principale [data-mi-aller]'), 'Montre : pas de mission principale avec « Y aller »');
   await controleMontre('Montre'); await photo('montre-ecran');
-  if (await p.$('.mt-montre .mt-but [data-mt-aller]')) {
-    await p.tap('.mt-montre .mt-but [data-mt-aller]'); await pause(500);
+  if (await p.$('.mt-montre .mi-principale [data-mi-aller]')) {
+    await p.tap('.mt-montre .mi-principale [data-mi-aller]'); await pause(500);
     verifier(!(await p.$('.mt-montre')), 'Montre : « Y aller » ne referme pas la montre');
     verifier(await p.evaluate(() => !!window.__montre.cible() || !document.querySelector('.monde-note')?.hidden), 'Montre : « Y aller » ne pose ni flèche ni mot');
     await photo('montre-y-aller');

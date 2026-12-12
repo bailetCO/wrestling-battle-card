@@ -523,3 +523,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   France Lutte ni la bande tricolore : ceux-là restent interdits sans accord de la fédération.
 - Leçon : l'analyse WATW d'une autre discussion n'était pas dans le dépôt mais dans une page Docs (« Journal WATW –
   Transcription ») ; chercher aussi dans les artifacts avant de dire qu'une source manque.
+
+### 12/12/2026 — Histoire guidée, étape 1 : le guidage « comme Pokémon » (discussion « histoire guidée »)
+- Fait : la mission principale (étoile dorée) toujours en haut. Le colis, Noël et les récompenses deviennent des
+  pastilles à côté et ne la remplacent plus. Jusqu'à 3 quêtes secondaires suivies (bande repliable), choisies dans
+  l'onglet Missions de la montre ou au Tableau des quêtes. Des signes « ! » et « ? » au-dessus des têtes, un point doré
+  sur la mini-carte, et l'appel de Darius qui s'ouvre seul à la fin d'une mission. Règles dans `src/moteur/missions.ts`,
+  robot `GUIDAGE=1`.
+- Appris : une cible qui est dans le même lieu ne passe pas par la flèche de sortie mais par `guide()`. Un robot qui
+  vérifie un « Y aller » doit accepter les deux.
+- Appris : les scènes de saison (fin de l'histoire, saison 0) passent avant l'appel de Darius, avec 15 s d'écart
+  chacune. Pour tester l'appel, une scène d'essai doit les noter comme déjà vues.
+- Point fragile : la bande des secondaires occupe le coin haut gauche. Les noms et les signes qui passeraient dessous
+  sont cachés (`blocGauche` dans la zone des boutons).

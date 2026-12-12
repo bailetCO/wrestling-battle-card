@@ -275,27 +275,16 @@ test('JARVIS : un endroit fermé le fait écrire, la première fois seulement ; 
 
 // ---------- Le but du moment et « Y aller » ----------
 
-test('But du moment : un seul à la fois, dans l’ordre annoncé', () => {
+test('Mission principale (guidage du 12/12/2026) : premier combat, puis histoire, sinon la Route ; jamais un cadeau ni Noël', () => {
   const histoire = { id: 'fusion', titre: 'Montée en puissance', objectif: 'Faire ta première fusion' };
   const tout = faits({ victoires: 3, cadeau: true, recompenses: 2, tournoiNoel: 'combat', championnat: 3, histoire, quete: { texte: 'Réussir 3 feintes', reste: 2 } });
   assert.equal(objectifMontre({ ...tout, victoires: 0 }).id, 'premierCombat');
   assert.equal(objectifMontre({ ...tout, victoires: 0 }).cible, 'club-malik');
-  assert.equal(objectifMontre(tout).id, 'cadeau');
-  assert.equal(objectifMontre(tout).cible, 'lettres');
-  const r = objectifMontre({ ...tout, cadeau: false });
-  assert.equal(r.cible, 'vestiaire-coffre');
-  assert.equal(r.court, '2 récompenses au Vestiaire');
-  assert.equal(objectifMontre({ ...tout, cadeau: false, recompenses: 1 }).court, '1 récompense au Vestiaire');
-  assert.equal(objectifMontre({ ...tout, cadeau: false, recompenses: 0 }).id, 'noelCombat');
-  assert.match(objectifMontre({ ...tout, cadeau: false, recompenses: 0, tournoiNoel: null }).court, /3 duels/);
-  const h = objectifMontre({ ...tout, cadeau: false, recompenses: 0, tournoiNoel: 'inscription', championnat: 0 });
+  const h = objectifMontre(tout); // colis, récompenses, Noël, Championnat et quête du jour ne passent plus devant
   assert.equal(h.court, 'Histoire : Montée en puissance');
   assert.equal(h.cible, 'forge-enclume');
   assert.ok(h.texte.startsWith('Faire ta première fusion.') && h.texte.includes('Forge'));
-  assert.equal(objectifMontre({ ...tout, cadeau: false, recompenses: 0, tournoiNoel: 'inscription', championnat: 0, histoire: null }).id, 'noelInscription');
-  const q = objectifMontre({ ...tout, cadeau: false, recompenses: 0, tournoiNoel: null, championnat: 0, histoire: null });
-  assert.equal(q.cible, 'quetes');
-  assert.match(q.texte, /réussir 3 feintes \(encore 2\)/);
+  assert.equal(objectifMontre({ ...tout, histoire: null }).id, 'route');
   assert.equal(objectifMontre(faits({ victoires: 1 })).cible, 'nations-entree');
 });
 

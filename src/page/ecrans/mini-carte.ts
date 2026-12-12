@@ -3,7 +3,7 @@
 import { REGLES } from '../../moteur/config';
 import { directionMiniCarte, pointMiniCarte, type Lieu, type Position } from '../../moteur/monde';
 
-export function dessinerMiniCarte(toile: HTMLCanvasElement, lieu: Lieu, joueur: Position & { angle?: number }, aFaire: ReadonlySet<string>, caches: ReadonlySet<string>, nuit: boolean) {
+export function dessinerMiniCarte(toile: HTMLCanvasElement, lieu: Lieu, joueur: Position & { angle?: number }, aFaire: ReadonlySet<string>, caches: ReadonlySet<string>, nuit: boolean, principale: string | null = null) {
   const g = toile.getContext('2d');
   if (!g) return;
   const M = REGLES.monde.miniCarte, T = toile.width, k = T / 2 / M.rayon;
@@ -42,7 +42,7 @@ export function dessinerMiniCarte(toile: HTMLCanvasElement, lieu: Lieu, joueur: 
   }
   const visibles = lieu.objets.filter((o) => !o.trouvaille && !caches.has(o.id));
   for (const o of visibles) {
-    if (aFaire.has(o.id)) continue;
+    if (aFaire.has(o.id) || o.id === principale) continue;
     const X = centre.x + o.x * k, Y = centre.y + o.z * k;
     if (o.dialogue && !o.objet) { g.fillStyle = '#eef2f8'; g.beginPath(); g.arc(X, Y, T * 0.016, 0, Math.PI * 2); g.fill(); } // un personnage
     else { const l = Math.max(o.l * k, T * 0.035), p = Math.max(o.p * k, T * 0.035); g.fillStyle = o.interieur || o.sortie ? '#e8b64c' : '#7a5a3e'; g.fillRect(X - l / 2, Y - p / 2, l, p); }
@@ -54,6 +54,15 @@ export function dessinerMiniCarte(toile: HTMLCanvasElement, lieu: Lieu, joueur: 
     const q = pt(o.porte), r = T * 0.045, m = r + 2, d = Math.hypot(q.x - T / 2, q.y - T / 2), f = d > T / 2 - m ? (T / 2 - m) / d : 1;
     g.fillStyle = '#f2a33a'; g.strokeStyle = '#fff'; g.lineWidth = T * 0.012;
     g.beginPath(); g.arc(T / 2 + (q.x - T / 2) * f, T / 2 + (q.y - T / 2) * f, r, 0, Math.PI * 2); g.fill(); g.stroke();
+  }
+  // La mission principale (guidage du 12/12/2026) : un point doré plus grand, ramené sur le bord quand il est loin.
+  const but = principale ? visibles.find((o) => o.id === principale) : undefined;
+  if (but) {
+    const q = pt(but.porte), r = T * 0.06, m = r + 2, d = Math.hypot(q.x - T / 2, q.y - T / 2), f = d > T / 2 - m ? (T / 2 - m) / d : 1;
+    g.fillStyle = '#ffd34d'; g.strokeStyle = '#061127'; g.lineWidth = T * 0.014;
+    g.beginPath(); g.arc(T / 2 + (q.x - T / 2) * f, T / 2 + (q.y - T / 2) * f, r, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#061127'; g.font = `900 ${Math.round(r * 1.5)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('!', T / 2 + (q.x - T / 2) * f, T / 2 + (q.y - T / 2) * f + r * 0.08);
   }
   // Le joueur, au centre, avec la mini-flèche qui montre où son personnage regarde.
   g.fillStyle = '#fff'; g.strokeStyle = '#061127'; g.lineWidth = T * 0.015; g.lineJoin = 'round';

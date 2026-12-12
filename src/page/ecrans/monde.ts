@@ -78,6 +78,8 @@ import { contexteSkins, habillerPourLeLieu, mettreSkin, modeleJoueurAuDepart, no
 import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
+import { MOTS_MISSIONS, MOTS_MONTRE, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions } from '../../moteur';
+import { brancherGestesMissions, brancherMissions, dessinMissions, type VueMissions } from './missions-monde';
 import { majBoutonTrottinette, poserBoutonTrottinette } from './trottinette';
 import { brancherMontre, entrerMontre, majRondMontre, ouvrirMontre, poserRondMontre, signalerFermeMontre, veillerMontre } from './montre';
 import { scenesDuMoment } from './progression';
@@ -127,7 +129,7 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number; depuis?: string }
-interface Lance { rouler: (oui: boolean) => boolean; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
+interface Lance { rouler: (oui: boolean) => boolean; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -1401,7 +1403,9 @@ function fenetreClub(vue: 'mur' | 'paliers' = 'mur', choisi: string | null = nul
 // ---------- Les Quêtes du jour sur le monde (étape C, QCM du 10/12/2026 : le tableau d'affiches) ----------
 // Le dessin est dans quetes-monde.ts. Toucher une affiche montre « y aller » et « Changer » ; « y aller » ouvre
 // l'écran où faire la quête, avec le bon réglage déjà choisi (comme sur l'ancienne page).
-function fenetreQuetes(choisie: number | null = null, aideOuverte = false, message = '') {
+// Le Tableau des quêtes a deux onglets (Corentin, 12/12/2026) : les quêtes du jour, et les missions (la même liste que
+// dans la montre : mission principale, quêtes secondaires suivies, les autres à suivre).
+function fenetreQuetes(choisie: number | null = null, aideOuverte = false, message = '', onglet: 'jour' | 'missions' = 'jour') {
   if (!couche) return;
   oterPetite();
   noterEtatQuetes({ type: 'etat' });
@@ -1411,10 +1415,18 @@ function fenetreQuetes(choisie: number | null = null, aideOuverte = false, messa
   clearTimeout(minuteur); enCours?.figer(true);
   const voile = document.createElement('div'), boite = document.createElement('div');
   voile.className = 'monde-voile mp-voile';
-  boite.className = 'monde-presentoir qm-quetes';
+  boite.className = `monde-presentoir qm-quetes${onglet === 'missions' ? ' mt-montre qm-missions' : ''}`;
   boite.setAttribute('role', 'dialog');
-  boite.setAttribute('aria-label', 'Quêtes du jour');
-  boite.innerHTML = dessinQuetes(choisie, aideOuverte, message);
+  boite.setAttribute('aria-label', onglet === 'missions' ? MOTS_MISSIONS.onglet : 'Quêtes du jour');
+  const onglets = `<div class="mt-onglets" role="tablist">
+      <button type="button" role="tab" data-qm-onglet="jour" aria-selected="${onglet === 'jour'}">Quêtes du jour</button>
+      <button type="button" role="tab" data-qm-onglet="missions" aria-selected="${onglet === 'missions'}">${MOTS_MISSIONS.onglet}</button></div>`;
+  const v = vueMissionsMonde();
+  boite.innerHTML = onglet === 'missions'
+    ? `<div class="mp-haut"><h2>${MOTS_MISSIONS.onglet}</h2><button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>${onglets}<div class="mt-panneau">${dessinMissions(v)}</div>`
+    : dessinQuetes(choisie, aideOuverte, message).replace(/(<div class="mp-haut">[\s\S]*?<\/div>)/, `$1${onglets}`);
+  boite.querySelectorAll<HTMLElement>('[data-qm-onglet]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); fenetreQuetes(null, false, '', b.dataset.qmOnglet === 'missions' ? 'missions' : 'jour'); }));
+  if (onglet === 'missions') brancherGestesMissions(boite, () => fenetreQuetes(null, false, '', 'missions'));
   const sur = (sel: string, f: (b: HTMLElement) => void) => boite.querySelectorAll<HTMLElement>(sel).forEach((b) => b.addEventListener('click', () => f(b)));
   sur('[data-qm-aide]', () => fenetreQuetes(choisie, !aideOuverte));
   sur('[data-mp-fermer]', () => fermerPetite());
@@ -1778,6 +1790,72 @@ function faitsMontre(): FaitsMontre {
     mondeSuivant: (() => { const id = mondeInvite(), a = id ? aventure(id) : undefined; return a && aventureSortie(a.id) ? { id: a.id, nom: a.nom } : null; })(),
   };
 }
+// ---------- Le guidage « comme Pokémon » (Corentin, 12/12/2026 ; règles : src/moteur/missions.ts) ----------
+// Les faits des missions : ceux de la montre, plus la quête mystère en cours, le Défi du jour, l'avis, le Coureur.
+function faitsMissions(): FaitsMissions {
+  const c = S.collection, m = mystereDe(c), q = queteEnCours(m), d = resumeDefiJour();
+  return {
+    ...faitsMontre(),
+    mystereEnCours: q && m.enCours && !queteReussie(m) ? { id: q.id, titre: q.titre, objectif: q.objectif, perso: q.perso } : null,
+    defi: d.etat === 'neuf' || d.etat === 'encours' ? { perso: 'defi', adversaire: d.adversaire } : null,
+    avis: c.avis ? avisPresent(c.avis) : null, coureur: coureurPresent(c.coureur),
+  };
+}
+/** Ce que voit le joueur : la mission principale, les secondaires suivies et les autres, les pastilles. */
+function vueMissionsMonde(): VueMissions {
+  const f = faitsMissions(), dispo = secondairesDisponibles(f), suivies = secondairesSuivies(S.collection.missions, dispo);
+  return { principale: missionPrincipale(f), suivies, autres: dispo.filter((m) => !suivies.includes(m)), dispo, pastilles: pastillesMonde(f) };
+}
+const ICONES_PASTILLES: Record<string, string> = { cadeau: 'cadeau', recompense: 'bouton-coffre', noel: 'jeton-noel', championnat: 'medailles' };
+let miniPrincipale: string | null = null; // l'élément du lieu qui mène à la mission principale (doré sur la mini-carte)
+/**
+ * La bande du haut (étoile dorée, mission principale ; pastilles ; secondaires suivies, repliables), les signes au-dessus
+ * des têtes et le point doré de la mini-carte. Appelée à chaque rafraîchissement du monde.
+ */
+function majGuidage() {
+  if (!couche) return;
+  const v = vueMissionsMonde(), p = v.principale;
+  const o = couche.querySelector<HTMLElement>('.monde-objectif span');
+  if (o) o.textContent = p.titre;
+  const bande = couche.querySelector<HTMLElement>('.monde-suivies');
+  if (bande) {
+    const replie = S.collection.missions?.replie === true, cle = JSON.stringify([replie, v.pastilles.map((x) => [x.id, x.nombre]), v.suivies.map((m) => [m.id, m.titre, m.rendre])]);
+    if (bande.dataset.cle !== cle) {
+      bande.dataset.cle = cle;
+      bande.innerHTML = `${v.pastilles.length ? `<div class="ms-pastilles">${v.pastilles.map((x) => `<button type="button" class="ms-pastille" data-ms-aller="${echap(x.cible)}" aria-label="${echap(x.court)}">${icone(ICONES_PASTILLES[x.id], 'ms-ico')}${x.nombre ? `<b>${x.nombre}</b>` : ''}</button>`).join('')}</div>` : ''}
+        ${v.suivies.length ? `<button type="button" class="ms-replier" data-ms-replier aria-expanded="${!replie}" aria-label="${replie ? MOTS_MISSIONS.deplier : MOTS_MISSIONS.replier}"><span><i class="mi-etoile mi-argent" aria-hidden="true">★</i>${v.suivies.length}<b aria-hidden="true">${replie ? '▾' : '▴'}</b></span></button>` : ''}
+        ${v.suivies.length && !replie ? `<ul class="ms-liste">${v.suivies.map((m) => `<li><button type="button" class="ms-quete${m.rendre ? ' ms-rendre' : ''}" data-ms-quete="${echap(m.id)}"><i class="mi-etoile mi-argent" aria-hidden="true">${m.rendre ? '?' : '★'}</i><span>${echap(m.titre)}</span></button></li>`).join('')}</ul>` : ''}`;
+      bande.querySelectorAll<HTMLElement>('[data-ms-aller]').forEach((b) => b.addEventListener('click', () => allerVers(b.dataset.msAller!)));
+      bande.querySelector('[data-ms-replier]')?.addEventListener('click', () => {
+        jouer('pop');
+        S.collection.missions = { ...(S.collection.missions ?? { suivies: [], ecartees: [] }), replie: !replie };
+        sauver(S.collection);
+        majGuidage();
+      });
+      bande.querySelectorAll<HTMLElement>('[data-ms-quete]').forEach((b) => b.addEventListener('click', () => {
+        const m = vueMissionsMonde().suivies.find((x) => x.id === b.dataset.msQuete);
+        if (m?.cible) allerVers(m.cible); else if (m) noteMonde(m.texte);
+      }));
+    }
+    // Sous la bande de la mission principale, quelle que soit sa hauteur (une ou deux lignes).
+    const haut = couche.querySelector<HTMLElement>('.monde-objectif')?.getBoundingClientRect();
+    if (haut && haut.height) bande.style.top = `${Math.round(haut.bottom + 4)}px`;
+    bande.hidden = !bande.innerHTML.trim();
+  }
+  // Les signes : la cible de la mission principale, et la porte (ou le pont) qui y mène depuis ici.
+  const porte = p.cible ? versCible(p.cible, LIEUX, idLieu) : null;
+  miniPrincipale = porte;
+  enCours?.signes(signesMissions(p, v.suivies, porte && porte !== p.cible ? [porte] : []));
+}
+/** « Y aller » depuis la bande du haut ou la liste des missions : la fenêtre se ferme, la flèche est posée. */
+function allerVers(cible: string) {
+  if (petite) fermerPetite();
+  cibleMontre = cible;
+  const r = guiderVersCible();
+  noteMonde(r === 'parti' ? MOTS_MONTRE.yAllerFait : r === 'ici' ? MOTS_MONTRE.dejaSurPlace : MOTS_MONTRE.sansCible);
+  if (r === 'parti') jouer('pop');
+}
+
 // « Y aller » : la flèche de la mini-carte vers la cible (la porte, le pont ou la sortie qui y mène, depuis ici).
 function guiderVersCible(): 'parti' | 'ici' | 'rien' {
   if (!cibleMontre || !enCours) return 'rien';
@@ -2235,8 +2313,7 @@ function rafraichirMonde() {
   // La pastille du Sac : les objets échangeables qu'il porte, sur ses places (les souvenirs sont à part).
   const pastille = couche.querySelector<HTMLElement>('.monde-sac .md-pastille'), rares = echangeablesDuSac(sacCollection()).length;
   if (pastille) { pastille.hidden = !rares; pastille.textContent = `${rares}/${REGLES.collectionObjets.sac}`; }
-  const o = couche.querySelector<HTMLElement>('.monde-objectif span');
-  if (o) o.textContent = objectifDuMoment().court;
+  majGuidage(); // la mission principale en haut, les secondaires suivies, les pastilles, les signes
   majRondMontre();
   const pieces = couche.querySelector('.monde-gain b');
   if (pieces && !enVol) pieces.textContent = String(S.collection.dollars);
@@ -2352,7 +2429,8 @@ function assurerMonde() {
     </nav>
     <div class="monde-actions" data-actions-monde role="group" aria-label="Gestes de lutte" hidden>${actionsProposees().map((a) => `<button type="button" class="monde-action" data-action-monde="${a}" title="${nomAction(a)}" aria-label="${nomAction(a)}">${illustrationGeste(a, IMG)}</button>`).join('')}</div>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
-    <button type="button" class="monde-objectif" aria-label="But du moment : ouvrir ma montre"><span></span></button>
+    <button type="button" class="monde-objectif" aria-label="Mission principale : ouvrir mes missions"><span></span></button>
+    <div class="monde-suivies" aria-label="Quêtes secondaires suivies" hidden></div>
     <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
     <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b></div>
     ${memo || S.collection.position ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Approchez une porte pour entrer.</p>'}
@@ -2363,7 +2441,7 @@ function assurerMonde() {
   c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));
   c.querySelector('[data-plan]')!.addEventListener('click', () => ouvrirCarte());
   c.querySelector('[data-sac-bouton]')!.addEventListener('click', () => fenetreSac());
-  c.querySelector('[data-quetes-bouton]')!.addEventListener('click', () => fenetreQuetes());
+  c.querySelector('[data-quetes-bouton]')!.addEventListener('click', () => fenetreQuetes(null, false, '', 'missions'));
   for (const b of c.querySelectorAll<HTMLButtonElement>('[data-action-monde]')) {
     b.addEventListener('click', () => lancerAction(b.dataset.actionMonde ?? ''));
     b.querySelector('img')?.addEventListener('error', () => { b.innerHTML = pictoGeste(b.dataset.actionMonde ?? ''); }); // illustration illisible : le dessin en traits
@@ -2373,7 +2451,7 @@ function assurerMonde() {
   const horloge = setInterval(() => {
     if (couche !== c) return clearInterval(horloge);
     const ou = enCours?.etat(), lieu = ou && LIEUX[ou.lieu];
-    if (ou && lieu && !document.body.classList.contains('monde-fenetre')) dessinerMiniCarte(toile, lieu, ou, miniAFaire, miniCaches, c.querySelector<HTMLElement>('.monde-ciel')?.dataset.creneau === 'nuit');
+    if (ou && lieu && !document.body.classList.contains('monde-fenetre')) dessinerMiniCarte(toile, lieu, ou, miniAFaire, miniCaches, c.querySelector<HTMLElement>('.monde-ciel')?.dataset.creneau === 'nuit', miniPrincipale);
   }, REGLES.monde.miniCarte.periodeMs);
   connues = cartesConnues(S.collection);
   // Le but du moment : un appui ouvre la montre (avant la remise : Darius le dit lui-même).
@@ -2407,6 +2485,8 @@ function assurerMonde() {
       // Aperçu seulement : l'état de la montre et son ouverture, pour les essais automatiques.
       if (versionApercu) (window as unknown as { __montre?: unknown }).__montre = { recue: () => montreRecue(S.collection.montre), etat: () => S.collection.montre, faits: faitsMontre, ouvrir: () => ouvrirMontre(), veiller: veillerMontre, cible: () => cibleMontre, guide: () => enCours?.guide() ?? null };
       if (versionApercu) (window as unknown as { __monde?: Lance }).__monde = enCours; // essais automatiques de l'aperçu
+      // Aperçu seulement : les missions du moment (essais automatiques du guidage, GUIDAGE=1).
+      if (versionApercu) (window as unknown as { __missions?: unknown }).__missions = { vue: vueMissionsMonde, rafraichir: rafraichirMonde, etat: () => S.collection.missions };
       // Aperçu seulement : les éléments cachés en ce moment (le robot ne les cherche pas).
       if (versionApercu) (window as unknown as { __caches?: () => string[] }).__caches = aCacher;
       // Aperçu seulement : se donner un booster (essais automatiques de la carte gagnée, Corentin, 08/12/2026).
@@ -2510,6 +2590,7 @@ brancherMontre({
   ancien: () => ancienMontre === true,
   aller: (cible) => { cibleMontre = cible; return guiderVersCible(); },
 });
+brancherMissions({ vue: vueMissionsMonde, aller: allerVers, note: noteMonde, rafraichir: rafraichirMonde });
 brancherCollectionMonde({ poser: poserFenetre, fermer: fermerPetite, ficheCarte: (id) => fenetreFiche(id, 'carnet'), carte: () => ouvrirCarte('archipel'), visage: visageDe, ouvert: (lieu) => lieuOuvert()(lieu), rafraichir: rafraichirMonde });
 
 export function ecranMonde() {

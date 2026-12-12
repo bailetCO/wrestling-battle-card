@@ -54,7 +54,7 @@ export interface EtatMonde { lieu: string; x: number; z: number; angle?: number;
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; regler: (r: ReglagesMonde) => void;
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; regler: (r: ReglagesMonde) => void;
   /** L'action de lutte du joueur (règles : src/moteur/action-monde.ts), puis le relevé des deux (src/moteur/releve.ts). `jouerAction` : la joue sur ce
    * personnage, commandes figées jusqu'à ce que le joueur soit relevé ; rend vrai quand le personnage est relevé lui aussi (faux : impossible). Avec `instant`
    * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `parle` : appelée une fois, quand le personnage commence à se relever (sa phrase). `dire` : la phrase du personnage, au-dessus de lui.
@@ -1090,6 +1090,24 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let fete = 0; // le personnage saute de joie jusqu'à cet instant
   let holoSuivi: { e: HTMLElement; pres: string | null } | null = null; // l'hologramme de JARVIS devant un endroit fermé
   const marquer = () => etiquettes.forEach((t) => t.e.classList.toggle('alerte', alertes.has(t.b.id)));
+  // Les signes du guidage au-dessus des têtes (Corentin, 12/12/2026 ; règles : src/moteur/missions.ts) : « ! » doré
+  // (mission principale), « ! » argenté (quête secondaire suivie), « ? » (revenir voir quelqu'un). Visibles de plus loin
+  // que les noms (REGLES.missions.distanceSigne) ; posés au-dessus du nom quand il est affiché.
+  let signes: Record<string, 'principale' | 'secondaire' | 'rendre'> = {};
+  let elSignes: { t: (typeof etiquettes)[number]; e: HTMLElement }[] = [];
+  const poserSignes = () => {
+    elSignes.forEach((x) => x.e.remove());
+    elSignes = etiquettes.filter((t) => signes[t.b.id]).map((t) => {
+      const e = document.createElement('div'), sorte = signes[t.b.id];
+      e.className = `monde-signe signe-${sorte}`;
+      e.textContent = sorte === 'rendre' ? '?' : '!';
+      e.setAttribute('aria-hidden', 'true');
+      e.dataset.signe = t.b.id;
+      e.hidden = true;
+      conteneur.append(e);
+      return { t, e };
+    });
+  };
 
   // ---------- Un élément qui s'ouvre (coffre, boîte aux lettres) : il sursaute, son dessus se soulève, une lueur dorée
   // en sort. Il reste ouvert jusqu'à `refermer`. Renvoie l'endroit de l'écran d'où la récompense jaillit.
@@ -1203,6 +1221,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (devant) options.devant?.(null);
     devant = null; bulle.hidden = true;
     marquer();
+    poserSignes();
     perso = { ...nouveauPersonnage(), angle: Math.PI };
     lacet = LACET_NORD; tangage = S3.tangage; regard.actif = false; regard.retour = false;
     courberTout();
@@ -1328,6 +1347,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Le bouton Montre, à droite sous le rond Carte : les noms ne passent pas dessous non plus.
     const montre = [...(page?.querySelectorAll<HTMLElement>('.monde-montre') ?? [])].find((e) => e.offsetParent)?.getBoundingClientRect();
     if (montre) zoneBoutons = { ...zoneBoutons, blocDroit: { gauche: montre.left - o.left, bas: montre.bottom - o.top } };
+    // Les quêtes secondaires suivies, à gauche sous la mission principale : un bloc à gauche, pas toute la largeur.
+    const suivies = [...(page?.querySelectorAll<HTMLElement>('.monde-suivies > *') ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+    if (suivies.length) zoneBoutons = { ...zoneBoutons, blocGauche: { droite: Math.max(...suivies.map((r) => r.right)) - o.left, bas: Math.max(...suivies.map((r) => r.bottom)) - o.top } };
   };
   const ajuster = () => {
     largeur = conteneur.clientWidth || window.innerWidth; hauteur = conteneur.clientHeight || window.innerHeight;
@@ -1453,6 +1475,17 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Deux icônes ne se recouvrent pas : elles s'écartent de côté.
     const icones = vues.filter((_, k) => serrees[k]), xIcones = ecarterIcones(icones);
     icones.forEach((t, k) => { if (xIcones[k] !== t.x) t.e.style.transform = `translate(${xIcones[k]}px, ${t.y}px) translate(-50%, -100%)`; });
+    // Les signes : au-dessus du nom s'il est affiché, sinon au-dessus de la tête, tant que le joueur n'est pas trop loin.
+    for (const { t, e } of elSignes) {
+      if (!t.e.hidden) { e.hidden = etiquetteSousBoutons({ x: t.x, y: t.y - 26, w: 30 }, zoneBoutons); e.style.transform = `translate(${Math.round(t.x)}px, ${Math.round(t.y - 26)}px) translate(-50%, -100%)`; continue; }
+      const loin = Math.hypot(perso.x - t.b.x, perso.z - t.b.z) > REGLES.missions.distanceSigne;
+      ecran.copy(t.pos); ecran.y += REGLES.missions.signeHaut - chute(t.pos.x, t.pos.z); ecran.project(camera);
+      const visible = !loin && ecran.z < 1 && Math.abs(ecran.x) < 1.05 && Math.abs(ecran.y) < 1.05;
+      const sx = ((ecran.x + 1) / 2) * largeur, sy = ((1 - ecran.y) / 2) * hauteur;
+      // Comme les noms : jamais sous les boutons du haut (mission, Carte, pièces, montre).
+      e.hidden = !visible || etiquetteSousBoutons({ x: sx, y: sy, w: 30 }, zoneBoutons);
+      if (!e.hidden) e.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, -100%)`;
+    }
     // Les personnages se tournent vers le joueur quand il approche, puis reprennent leur place.
     for (const t of tetes) {
       const pres = Math.hypot(perso.x - t.x, perso.z - t.z) < R.distanceRegard;
@@ -1695,6 +1728,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     guider(id: string | null) { guide = id; },
     guide: () => guide,
     alertes(ids: string[]) { alertes = new Set(ids); marquer(); },
+    signes(s: Record<string, 'principale' | 'secondaire' | 'rendre'>) { const avant = JSON.stringify(signes); signes = { ...s }; if (JSON.stringify(signes) !== avant) poserSignes(); },
     // Les éléments à ne plus montrer (un fantôme battu) : le lieu est redessiné s'il en contient un, sans déplacer le joueur.
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
     heure(date: Date | null) { heureForcee = date; reglerCiel(); },

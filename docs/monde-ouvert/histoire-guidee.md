@@ -166,3 +166,22 @@ Une étape (◆) : arrivée et lettre de Resul, un combat dans la lutte locale, 
 5. **La France** : Corentin donne l'accord d'utiliser le mot « France » (12/12). Étape juste après les USA.
 
 **Page validée en entier par Corentin le 12/12/2026.** Prochaine étape : une discussion « Histoire guidée » qui code.
+
+## 8. Avancement du code (discussion « Histoire guidée »)
+
+**Étape 1 : le système de guidage (12/12/2026, fait).** QCM de Corentin du 12/12 : les secondaires se choisissent
+dans la montre **et** au Tableau des quêtes ; le « ? » seulement quand l'histoire demande de revenir voir quelqu'un ;
+en haut, la mission principale et les secondaires repliables ; l'appel de Darius est une fenêtre qui s'ouvre seule.
+- Règles : `src/moteur/missions.ts` (mission principale, pastilles, secondaires disponibles et suivies, signes),
+  chiffres `REGLES.missions`, textes `MOTS_MISSIONS` et `SECONDAIRES_MISSIONS` (`montre-textes.ts`), tests
+  `tests/missions.test.ts`. `objectifMontre` ne fait plus passer le colis, les récompenses, Noël, le Championnat ni la
+  quête du jour devant l'histoire.
+- Écran : la bande du haut et les signes (`monde.ts`, `majGuidage` ; `src/monde/scene.ts`, `signes`), la liste
+  partagée (`src/page/ecrans/missions-monde.ts`), l'onglet Missions de la montre et du Tableau des quêtes, l'appel de
+  Darius (`montre.ts`, `appelDarius`), le point doré de la mini-carte. Styles : `src/page/montre.css`.
+- Sauvegarde : `collection.missions` (suivies, écartées, repliée), lue par `lireMissions`, qui garde les champs inconnus.
+- Essais : scènes `guidage` et `guidage-appel` ; robot `GUIDAGE=1`.
+- En attendant l'étape 2, la mission principale suit encore les 33 quêtes actuelles (cibles de `REGLES.montre.histoire`).
+
+**Étape 2 : les 20 missions de Saint-Barth et la conversion des sauvegardes.** À faire.
+**Étape 3 : la fin de Saint-Barth.** À faire.
