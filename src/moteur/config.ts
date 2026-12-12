@@ -2288,6 +2288,13 @@ export const REGLES = {
     personnage: { hauteur: 3.2,
       // Le modèle 3D du joueur balance bras et jambes en marchant : amplitudes en radians, `cadence` : radians par mètre parcouru.
       marche: { jambes: 0.5, bras: 0.4, cadence: 2.2 } },
+    // Les mouvements des personnages à squelette (Corentin, 12/12/2026 ; règles : src/moteur/animations-monde.ts ;
+    // fichier : src/monde/animations/gabarit.glb, le même pour tous). À l'arrêt : `attente`. En dessous de `seuilCourse`
+    // (mètres par seconde) : la marche, au-dessus : la course. `vitesse` : celle pour laquelle le mouvement a été
+    // dessiné (cadence 1) ; la cadence suit la vitesse du personnage sans sortir des bornes `cadence`. `fondu` :
+    // secondes pour passer d'un mouvement à l'autre. Un modèle à pièces rigides garde le balancement ci-dessus.
+    animations: { attente: 'idle', marche: { clip: 'walk', vitesse: 2.4 }, course: { clip: 'run', vitesse: 6.4 }, seuilCourse: 6.5,
+      cadence: [0.7, 1.5] as [number, number], fondu: 0.2 },
     // Les modèles 3D des créateurs (Corentin, 10/12/2026 ; règles : src/moteur/modeles-monde.ts ; fichiers :
     // src/monde/modeles/<nom>.glb, six pièces rigides). `joueur` : le modèle du joueur. `personnages` : identifiant
     // du personnage dans un lieu → son modèle ; un personnage absent de la liste garde sa silhouette provisoire.

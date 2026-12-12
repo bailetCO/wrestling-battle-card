@@ -12,6 +12,8 @@ export { lancerTapis } from './tapis'; // le tapis du combat au chrono : publié
 import { actionSolide, releveSolide, rendreSolide, type MemoireSolide } from '../moteur/corps-solides';
 import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
+import { animateurDe, type Animateur } from './animations';
+import { mouvementDeplacement } from '../moteur/animations-monde';
 import { avanceesAction, cadrageAction, cibleAction, departReleve, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
 import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, placeDebout, planReleve, positionsA, type EtapeReleve, type PlanReleve, type PoseReleve } from '../moteur/releve';
 import { POSES_RELEVE } from './poses-releve';
@@ -310,7 +312,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // `groupe` : le corps du bonhomme provisoire, qu'on déplace d'un bloc. Promenade (src/moteur/pnj.ts) : `b` son
   // élément, `zone` sa zone, `etat` où il en est, `porte` l'écart entre lui et son point d'interaction.
   let tetes: { id: string; x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D; groupe?: THREE.Group;
-    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number; pantin?: Pantin; pas?: number; balance?: boolean }[] = [];
+    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number; pantin?: Pantin; pas?: number; balance?: boolean; anim?: Animateur; allure?: number }[] = [];
   // Le point d'apparition de chaque personnage : il y revient à chaque arrivée dans le lieu.
   const apparitions = new Map<Batiment, { x: number; z: number; px: number; pz: number }>();
   // Le hasard de la promenade (la fonction unique du jeu, src/moteur/hasard.ts).
@@ -386,6 +388,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         g.position.x = tete.x; g.position.z = tete.z;
         g.rotation.order = 'YXZ'; // il se tourne, puis se penche (action de lutte)
         ici.add(g); tete.corps = g; tete.pantin = pantinDe(g);
+        animateurDe(g).then((a) => { if (a) tete.anim = a; });
       }).catch(() => { if (ici === decor) { tetes = tetes.filter((t) => t !== tete); bonhomme(x, z, couleur, holo, face); } });
       return;
     }
@@ -976,7 +979,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   scene.add(corps);
   // Le modèle 3D du joueur (Corentin, 10/12/2026 : celui de Cocoach). S'il ne charge pas, la capsule reste.
   // Avec un skin (src/moteur/skins.ts), c'est le modèle de la personne ; `habiller` le change sans quitter le monde.
-  let modeleJoueur: THREE.Object3D | null = null, pantinJoueur: Pantin | null = null, yModele = 0, pasJoueur = 0;
+  let modeleJoueur: THREE.Object3D | null = null, pantinJoueur: Pantin | null = null, animJoueur: Animateur | null = null, yModele = 0, pasJoueur = 0;
   let nomModeleJoueur: string | null = null, teteModeleJoueur: string | null = null, modeleVoulu = '';
   const poserModeleJoueur = (g: THREE.Group, nom: string) => {
     const boite = new THREE.Box3().setFromObject(g);
@@ -984,7 +987,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     yModele = -boite.min.y * g.scale.y; g.position.y = yModele;
     g.traverse((o) => { o.castShadow = true; });
     if (modeleJoueur) corps.remove(modeleJoueur);
-    pantinJoueur = pantinDe(g); modeleJoueur = g; nomModeleJoueur = nom;
+    pantinJoueur = pantinDe(g); modeleJoueur = g; nomModeleJoueur = nom; animJoueur = null;
+    animateurDe(g).then((a) => { if (modeleJoueur === g) animJoueur = a; });
     capsule.visible = false; nez.visible = false;
     corps.add(g);
     silhouetter(g); // nouveau style : le joueur reste visible derrière un décor (src/monde/style.ts)
@@ -1361,12 +1365,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     solVu = rapprocher(solVu, solJoueur, dt);
     corps.position.set(perso.x, SOL + solJoueur, perso.z);
     corps.rotation.y = perso.angle;
-    const saut = (perso.vitesse && !roule ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0) + (roule ? 0.24 : 0)
+    // Un modèle à squelette joue sa marche, sa course ou son attente : il ne sautille pas et ne balance pas ses pièces.
+    const animeJoueur = !!animJoueur && !tenu() && !roule;
+    const saut = (perso.vitesse && !roule && !animeJoueur ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0) + (roule ? 0.24 : 0)
       + (maintenant < fete ? Math.abs(Math.sin((fete - maintenant) / 150)) * 0.55 : 0);
     capsule.position.y = 0.9 + saut;
     if (modeleJoueur) modeleJoueur.position.y = yModele + saut;
     // Le modèle du joueur balance bras et jambes en marchant.
-    if (pantinJoueur && !tenu()) {
+    if (animeJoueur) animJoueur!.jouer(mouvementDeplacement(perso.vitesse), dt);
+    else animJoueur?.arreter();
+    if (pantinJoueur && !tenu() && !animeJoueur) {
       pasJoueur = perso.vitesse && !roule ? pasJoueur + perso.vitesse * dt * R.personnage.marche.cadence : 0;
       poserPantin(pantinJoueur, balancement(pasJoueur, !!perso.vitesse && !roule)); // sur la trottinette, il se tient droit
     }
@@ -1458,16 +1466,22 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
           if (!gardien && t.porte) { b.x = e.x; b.z = e.z; b.porte = { x: e.x + t.porte.x, z: e.z + t.porte.z }; }
           if (t.nom) { t.nom.x = e.x; t.nom.z = e.z; if (t.nomY !== undefined) t.nom.y = t.nomY + haut(e.x, e.z); }
         }
-        const saut = e.marche ? Math.abs(Math.sin(maintenant / 1000 * (t.tour ? 11 : 7))) * (t.tour ? 0.12 : 0.07) : 0;
+        t.allure = e.marche ? (t.tour ? R.pnj.tour.vitesse : R.pnj.vitesse) : 0;
+        const saut = e.marche && !t.anim ? Math.abs(Math.sin(maintenant / 1000 * (t.tour ? 11 : 7))) * (t.tour ? 0.12 : 0.07) : 0;
         const ici = haut(t.x, t.z);
         if (t.groupe) t.groupe.position.set(t.x, SOL + ici + saut, t.z);
         if (t.corps && t.yCorps !== undefined) t.corps.position.set(t.x, t.yCorps + ici + saut, t.z);
         // Un personnage qui a son modèle balance bras et jambes en se promenant, comme le joueur (sauf pendant une action de lutte).
-        if (t.pantin && actionJouee?.tete !== t && semblantDe?.tete !== t && (e.marche || t.balance)) {
+        if (t.pantin && !t.anim && actionJouee?.tete !== t && semblantDe?.tete !== t && (e.marche || t.balance)) {
           t.pas = e.marche ? (t.pas ?? 0) + pasDeTemps * R.modeles.pasPnj : 0;
           poserPantin(t.pantin, balancement(t.pas, e.marche));
           t.balance = e.marche;
         }
+      }
+      // Un personnage à squelette joue sa marche ou son attente (sauf pendant une action de lutte ou sa garde pour rire).
+      if (t.anim) {
+        if (actionJouee?.tete === t || semblantDe?.tete === t) t.anim.arreter();
+        else t.anim.jouer(mouvementDeplacement(t.allure ?? 0), Math.min(dt, 0.1));
       }
       // Dans une salle, chacun respire et se balance un peu (src/moteur/pnj.ts, souffle).
       if (lieu.limite && lieu.decor !== 'pont') {
