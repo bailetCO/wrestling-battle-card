@@ -1,7 +1,7 @@
 // Le combat « BD à glisser » : le geste, le thème par lieu, la case d'un tour (src/moteur/combat-bd.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGLES, ACTIONS, LUTTEURS, actionsDe, rechargeDe, toursDeRecharge, actionsJouables, activerReglesBD, choixPossibles, peutJouerSpeciale, verrousBD, caseDuTour, creerCombat, creerHasard, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, rappelBD, mecheBD, onomatopeeBD, themeCombatBD } from '../src/moteur';
+import { blocageBD, REGLES, ACTIONS, LUTTEURS, actionsDe, rechargeDe, toursDeRecharge, actionsJouables, activerReglesBD, choixPossibles, peutJouerSpeciale, verrousBD, caseDuTour, creerCombat, creerHasard, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, rappelBD, mecheBD, onomatopeeBD, themeCombatBD } from '../src/moteur';
 import { c, combatTest, testeur, tour } from './outils';
 
 const B = REGLES.combatBD;
@@ -219,4 +219,21 @@ test('recharge (BD) : une période neuve remet les recharges à zéro, et il res
     e = tour(e, choixPossibles(e, 0)[0], choixPossibles(e, 1)[0]);
   }
   if (!e.termine) assert.equal(toursDeRecharge(e, 0, 'german_suplex'), 0);
+});
+
+test('légende d\'une case fermée (BD) : chaque blocage dit sa cause, courte ; une action libre n\'en a pas', () => {
+  const X = B.textes.blocages;
+  let e = bd();
+  assert.equal(blocageBD(e, 0, 'attaque_base'), null);
+  assert.equal(blocageBD(e, 0, 'double_jambe')?.texte, X.aPreparer);
+  e = tour(bd(), c('feinte'), c('defense')); // B rate sa défense : sa feinte est fermée
+  assert.equal(blocageBD(e, 1, 'feinte')?.texte, X.defenseRatee);
+  e = tour(bd(), c('contre'), c('attaque_base')); // A contre : B ne défend pas, et le contre de A recharge
+  assert.equal(blocageBD(e, 1, 'defense')?.texte, X.contreAdverse);
+  assert.equal(blocageBD(e, 0, 'contre')?.texte, X.recharge.replace('{n}', '1'));
+  e = bd(); e.joueurs[0].ouverture = 1; e = tour(e, c('german_suplex'), c('feinte'));
+  assert.equal(blocageBD(e, 0, 'german_suplex')?.texte, X.recharges.replace('{n}', '2'));
+  e = bd(); e.joueurs[0].endurance = 1;
+  assert.equal(blocageBD(e, 0, 'attaque_base')?.texte, X.energie);
+  for (const t of Object.values(X)) assert.ok(t.length <= 42, t);
 });

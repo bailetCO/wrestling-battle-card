@@ -1208,3 +1208,10 @@ dans l'arène, Légendaire dans la tour.
 - **Hologramme** : pas d'image 2D en pied dans le jeu (les images du joueur sont des bustes) ; on réutilise les modèles
   3D du monde. Un adversaire sans modèle 3D garde une silhouette simple : `REGLES.combatBD.persos` dit quel personnage
   du monde montrer pour chaque adversaire.
+
+## Combat BD : légende des cases fermées, lutteurs 3D normaux, arbitre à la fin (Corentin, 12/12/2026) — codé
+
+- **Légende** : chaque action fermée reste visible avec une phrase courte qui dit la cause (verrou, recharge, à préparer, énergie).
+- **3D** : Corentin voulait les personnages normaux, pas en hologramme (malentendu sur le mot). Début : en garde, face à
+  face. Fin : l'arbitre du club lève le bras du gagnant, le perdant baisse la tête.
+- **À faire** : relier le personnage 3D des autres adversaires (`REGLES.combatBD.persos`) ; poses à affiner sur téléphone.

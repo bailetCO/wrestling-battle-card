@@ -138,10 +138,17 @@ body:has(main.combat-bd) .bouton-bug { left: 10px !important; right: auto !impor
    Quand elle est là (.en-3d), les portraits s'effacent et il ne reste que les noms. */
 .combat-bd .bd-holo-scene { position: relative; width: 100%; height: 0; }
 .combat-bd .bd-holo.en-3d .bd-holo-scene { height: min(52vh, 460px); }
-.combat-bd .bd-holo-toile { width: 100%; height: 100%; display: block; filter: grayscale(1) sepia(1) hue-rotate(150deg) saturate(3.2) brightness(1.2) drop-shadow(0 0 14px rgba(111,227,255,.75)); opacity: .9; animation: bd-holo 1.6s ease-in-out infinite; }
-.combat-bd .bd-holo.en-3d .bd-holo-scene::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(8,25,58,.38) 0 2px, transparent 2px 5px); mix-blend-mode: multiply; }
-.combat-bd .bd-holo.en-3d .bd-holo-scene::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -6px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(111,227,255,.75), rgba(111,227,255,0)); }
+/* Depuis le 12/12/2026 : les personnages sont montrés normalement, sans teinte d'hologramme (demande de Corentin). */
+.combat-bd .bd-holo-toile { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+.combat-bd .bd-holo.en-3d .bd-holo-scene::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -6px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(232,182,76,.55), rgba(232,182,76,0)); }
 .combat-bd .bd-holo.en-3d .bd-avatar > :first-child { display: none; }
 .combat-bd .bd-holo.en-3d .bd-avatar::after { display: none; }
-.combat-bd .bd-holo.en-3d .bd-avatar span { color: #6fe3ff; font-size: 18px; }
+.combat-bd .bd-holo.en-3d .bd-avatar span { color: #fff; font-size: 18px; }
 .combat-bd .bd-holo.en-3d { gap: 12px; }
+
+/* La légende d'une case fermée (12/12/2026) : courte, lisible, elle dit pourquoi l'action est bloquée. */
+.combat-bd .bd-action.fermee { opacity: 1; filter: none; background: #c9ced9; }
+.combat-bd .bd-action.fermee img { filter: grayscale(1); opacity: .6; }
+.combat-bd .bd-action.fermee b { color: #4a5163; }
+.combat-bd .bd-legende { display: block; font-style: normal; font-size: 12px; line-height: 1.15; font-weight: 700; color: #8a1f2b; padding: 0 4px; text-wrap: balance; }
+.combat-bd .bd-action.b-recharge .bd-legende { color: #1d4f8f; }

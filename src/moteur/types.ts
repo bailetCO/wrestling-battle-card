@@ -121,7 +121,7 @@ export interface EtatLutteur {
 }
 
 // Ce qu'un lutteur ne peut pas jouer à un tour : des actions, des familles entières, ou tout sauf certaines familles.
-export interface Interdit { actions?: IdAction[]; familles?: Famille[]; seulement?: Famille[] }
+export interface Interdit { actions?: IdAction[]; familles?: Famille[]; seulement?: Famille[]; raison?: string } // raison : combat BD, la cause à afficher (clé de REGLES.combatBD.textes.blocages)
 
 export interface EtatCombat {
   joueurs: [EtatLutteur, EtatLutteur];

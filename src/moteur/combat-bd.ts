@@ -3,7 +3,7 @@
 // (glisser la case vers une famille), le thème d'habillage selon le lieu, et la « case » qui raconte un tour joué.
 // Les chiffres et les textes : REGLES.combatBD (src/moteur/config.ts).
 
-import { aPreparer, actionsDe, comboPossible, estGrosseAttaque, estInterdite, toursDeRecharge, zoneEndurance } from './combat';
+import { aPreparer, actionsDe, coutDuTour, comboPossible, estGrosseAttaque, estInterdite, toursDeRecharge, zoneEndurance } from './combat';
 import { REGLES } from './config';
 import type { Choix, EtatCombat, IdAction, Joueur } from './types';
 
@@ -100,4 +100,17 @@ export function verrousBD(e: EtatCombat, j: Joueur): { familles: FamilleBD[]; aP
   const libres = actionsDe(l).filter((a) => a !== 'fuite' && !estInterdite(l, a));
   const recharges = libres.map((a) => ({ action: a, tours: toursDeRecharge(e, j, a) })).filter((r) => r.tours > 0);
   return { familles, aPreparer: libres.filter((a) => toursDeRecharge(e, j, a) === 0 && aPreparer(e, j, a)), recharges };
+}
+
+/** Pourquoi `j` ne peut pas jouer cette action à ce tour (null : elle est jouable). `texte` : la légende courte à
+ *  écrire sur la case ; `signe` : le petit signe de l'étiquette. Ordre : verrou, recharge, à préparer, énergie. */
+export function blocageBD(e: EtatCombat, j: Joueur, id: IdAction): { cause: 'verrou' | 'recharge' | 'aPreparer' | 'energie'; signe: string; texte: string } | null {
+  const l = e.joueurs[j], X = B.textes.blocages;
+  if (id === 'fuite') return null;
+  if (estInterdite(l, id)) return { cause: 'verrou', signe: '🔒', texte: X[l.interdit?.raison as keyof typeof X] ?? X.adverse };
+  const n = toursDeRecharge(e, j, id);
+  if (n > 0) return { cause: 'recharge', signe: '⏳', texte: (n > 1 ? X.recharges : X.recharge).replace('{n}', String(n)) };
+  if (aPreparer(e, j, id)) return { cause: 'aPreparer', signe: '🔒', texte: X.aPreparer };
+  if (coutDuTour(e, j, id) > l.endurance) return { cause: 'energie', signe: '⚡', texte: X.energie };
+  return null;
 }

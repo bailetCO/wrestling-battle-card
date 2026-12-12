@@ -8,7 +8,7 @@
 import '../combat-bd.css';
 import {
   ACTIONS, REGLES, caseDuTour, choixCerveau, choixPossibles, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, niveauCerveauMonde,
-  onomatopeeBD, rappelBD, themeCombatBD, verrousBD, activerReglesBD, zoneEndurance,
+  onomatopeeBD, rappelBD, themeCombatBD, verrousBD, activerReglesBD, actionsDe, blocageBD, zoneEndurance,
   type CaseBD, type Choix, type EtatCombat, type FamilleBD, type HumeurBD, type NiveauCerveau,
 } from '../../moteur';
 import { versionApercu } from '../canal';
@@ -34,7 +34,7 @@ const VISAGE: Record<HumeurBD, string> = {
 const logo = (c: Choix) => `${base()}ui/icones/action-${c.action === 'souffle' ? 'endurance' : c.action === 'lutte' ? 'force' : c.action}.webp`;
 
 interface Hologramme { modeles: () => [boolean, boolean]; arreter: () => void }
-interface ModuleHolo { lancerHologramme: (c: HTMLElement, choisir: (ranges: readonly string[]) => [string | null, string | null]) => Hologramme }
+interface ModuleHolo { lancerHologramme: (c: HTMLElement, choisir: (ranges: readonly string[]) => [string | null, string | null], fin?: { gagnant: 0 | 1; arbitre: string | null } | null) => Hologramme }
 // Le module 3D du monde (monde.js), comme dans ecrans/combat-tapis.ts : le fichier source en développement et dans l'aperçu.
 function chargerHolo(): Promise<ModuleHolo> {
   if (import.meta.env.DEV || (typeof __CANAL__ !== 'undefined' && __CANAL__ === 'apercu')) return import('../../monde/scene');
@@ -123,7 +123,9 @@ export function ecranBD(qui: string, suite: () => void) {
       const sceneHolo = page.querySelector<HTMLElement>('.bd-holo-scene')!;
       void chargerHolo().then((m) => {
         if (!vivant || !sceneHolo.isConnected) return;
-        holo = m.lancerHologramme(sceneHolo, (ranges) => [modeleJoueurAuDepart(ranges), modeleDe(B.persos[qui] ?? qui, ranges)]);
+        let arbitre: string | null = null;
+        holo = m.lancerHologramme(sceneHolo, (ranges) => { arbitre = modeleDe(B.hologramme.fin.arbitre, ranges); return [modeleJoueurAuDepart(ranges), modeleDe(B.persos[qui] ?? qui, ranges)]; },
+          phase === 'fin' ? { gagnant: gagne ? 0 : 1, get arbitre() { return arbitre; } } : null);
         sceneHolo.parentElement!.classList.add('en-3d');
       }, () => { /* pas de 3D : les portraits */ });
       // L'hologramme se joue une fois l'écran « Le combat va commencer… » effacé (il recouvre le début du combat).
@@ -135,13 +137,11 @@ export function ecranBD(qui: string, suite: () => void) {
     if (phase === 'choix' || phase === 'action') {
       const actions = famille ? deFamille(famille) : [];
       const secours = mesChoix().filter(estSecours);
-      // Ce qui est fermé reste visible, grisé : l'action en recharge (avec ses tours d'attente) et la grosse attaque à préparer.
-      const V = verrousBD(e, 0);
-      const grise = (a: keyof typeof ACTIONS, etiquette: string) => `<button class="bd-action fam-${famille} fermee" disabled><u class="bd-rappel fermee">${etiquette}</u><img src="${logo({ action: a })}" alt=""><b>${echap(nomAction({ action: a }))}</b>${ACTIONS[a].points ? `<i>${ACTIONS[a].points} pts</i>` : '<i>&nbsp;</i>'}</button>`;
-      const fermees = !famille || V.familles.includes(famille) ? '' : [
-        ...V.recharges.filter((r) => ACTIONS[r.action].famille === famille).map((r) => grise(r.action, `⏳ ${r.tours} ${r.tours > 1 ? T.tours : T.tour}`)),
-        ...V.aPreparer.filter((a) => ACTIONS[a].famille === famille).map((a) => grise(a, `🔒 ${B.rappels.aPreparer}`)),
-      ].join('');
+      // Ce qui est fermé reste visible, grisé, avec une légende courte qui dit pourquoi (verrou, recharge, à préparer, énergie).
+      const fermees = !famille ? '' : actionsDe(e.joueurs[0]).filter((a) => a !== 'fuite' && ACTIONS[a].famille === famille).map((a) => {
+        const b = blocageBD(e, 0, a);
+        return b ? `<button class="bd-action fam-${famille} fermee b-${b.cause}" disabled><u class="bd-rappel fermee">${b.signe}</u><img src="${logo({ action: a })}" alt=""><b>${echap(nomAction({ action: a }))}</b><em class="bd-legende">${echap(b.texte)}</em></button>` : '';
+      }).join('');
       page.innerHTML = `${entete()}
         <p class="bd-recit">${recit()}</p>
         <div class="bd-croix${famille ? ' vers-' + directionDeFamille(famille) : ''}">

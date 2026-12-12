@@ -861,6 +861,7 @@ export function jouerTour(
     interditSuivant[qui] = {
       actions: [...(a.actions ?? []), ...(i.actions ?? [])], familles: [...(a.familles ?? []), ...(i.familles ?? [])],
       ...(i.seulement ?? a.seulement ? { seulement: i.seulement ?? a.seulement } : {}),
+      ...(i.raison ?? a.raison ? { raison: i.raison ?? a.raison } : {}),
     };
   };
   const rabaisSuivant: [number, number] = [0, 0];
@@ -1223,11 +1224,11 @@ export function jouerTour(
       }
       // Un seul verrou à la fois : celui du combat BD ne s'ajoute pas à un blocage déjà posé par une action.
       if (res[j] === 'perd' && f === 'defense' && !interditSuivant[j]) {
-        interdire(j, { familles: [B.verrouDefenseRatee as Famille] });
+        interdire(j, { familles: [B.verrouDefenseRatee as Famille], raison: 'defenseRatee' });
         log(e, `Défense ratée : ${J[j].def.nom} ne pourra pas jouer de ${B.verrouDefenseRatee} au prochain tour.`);
       }
       if (res[j] === 'gagne' && f === 'contre' && !interditSuivant[o]) {
-        interdire(o, { familles: [B.verrouContreReussi as Famille] });
+        interdire(o, { familles: [B.verrouContreReussi as Famille], raison: 'contreAdverse' });
         log(e, `Contre réussi : ${J[o].def.nom} ne pourra pas jouer de ${B.verrouContreReussi === 'defense' ? 'défense' : B.verrouContreReussi} au prochain tour.`);
       }
     }

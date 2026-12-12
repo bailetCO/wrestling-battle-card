@@ -3021,7 +3021,17 @@ export const REGLES = {
     // caméra (degrés), marge autour d'eux, angle de trois quarts et balancement (radians), flottement (m).
     // `persos` : le personnage du monde (son modèle 3D) de chaque adversaire.
     persos: { malik: 'club-malik' } as Record<string, string>,
-    hologramme: { ecart: 2.2, carrure: 1.5, champ: 30, marge: 1.12, troisQuarts: 1.05, balance: 0.1, balanceVitesse: 0.9, flotte: 0.03 },
+    hologramme: {
+      ecart: 2.2, carrure: 1.5, champ: 30, marge: 1.12, troisQuarts: 1.05, balance: 0.1, balanceVitesse: 0.9, flotte: 0,
+      // La fin : l'arbitre (personnage du monde `arbitre`) au milieu, un peu en retrait, lève le bras du gagnant ; le
+      // perdant, de l'autre côté, tête et épaules basses. Angles en radians, comme les poses du tapis 3D.
+      fin: {
+        arbitre: 'club-arbitre', ecart: 2.1, arbitreRecul: -0.3, margeHaut: 1.3, tourne: 0.2, saut: 0.05, sautVitesse: 3,
+        brasLeve: 3.0, brasEcarte: 0.3, brasBaisse: -0.5,
+        gagnant: { tete: -0.15 } as Record<string, number>,
+        perdant: { tete: 0.75, buste: 0.25, brasGauche: 0.1, brasDroit: 0.1 } as Record<string, number>,
+      },
+    },
     mecheOrdiS: 0, // contre l'ordinateur : pas de mèche, on prend son temps (0 = aucune)
     mecheLigneS: 10, // en ligne : 10 s pour choisir ; pas de réponse = action ratée
     hologrammeMs: 2600, // l'avatar du joueur en hologramme face à l'adversaire, au début et à la fin
@@ -3042,6 +3052,12 @@ export const REGLES = {
       changer: 'Glisse encore pour changer de famille.', page: 'Touche ou glisse pour tourner la page',
       debut: 'Le combat commence', victoire: 'Victoire', defaite: 'Défaite', planche: 'La planche du combat', continuer: 'Continuer',
       vide: 'Rien à jouer dans cette famille', verrouillee: 'Famille verrouillée pour ce tour', tour: 'tour', tours: 'tours',
+      // La légende écrite sur une case fermée : courte, elle dit pourquoi (Corentin, 12/12/2026).
+      blocages: {
+        defenseRatee: 'Ta défense a raté', contreAdverse: 'Tu viens d\'être contré', adverse: 'Bloqué par l\'adversaire',
+        recharge: 'Recharge : {n} tour', recharges: 'Recharge : {n} tours',
+        aPreparer: 'Réussis d\'abord une feinte ou une défense', energie: 'Pas assez d\'énergie',
+      },
     },
   },
   combatChrono: {
