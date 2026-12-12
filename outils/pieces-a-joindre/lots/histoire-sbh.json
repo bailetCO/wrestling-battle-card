@@ -1,0 +1,41 @@
+{
+ "titre": "Pièces à joindre — Histoire de Saint-Barth (étape 2)",
+ "soustitre": "Deux images pour les missions 14 et 15 de « Sur les traces de Cocoach » : la vidéo du dernier entraînement de Cocoach, et la fiche du quad (elle sert ensuite à fabriquer le quad en 3D). Une fiche par message ChatGPT : joins les images dans l'ordre, colle le prompt.",
+ "cle": "wbc-pieces-histoire-sbh-v1",
+ "fiches": [
+  {
+   "id": "histoire-video-cocoach",
+   "nom": "La vidéo du dernier entraînement de Cocoach",
+   "groupe": "Mission 14 · La maison de Grand Fond",
+   "quoi": "Illustration HORIZONTALE 1536 × 1024 : une image de vidéo filmée au téléphone, montrée par les parents de Coco",
+   "sortie": "generations/histoire-sbh/video-cocoach.png",
+   "prompt": "Tu vas créer une ILLUSTRATION pour le mode histoire de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles tropicales.\n- Style du jeu : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées.\n- Aucun logo réel, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Format HORIZONTAL 1536 × 1024, l'image remplit tout le cadre.\n\nLA SCÈNE : l'image d'une VIDÉO AMATEUR filmée au téléphone par les parents de Cocoach, le jour de son DERNIER ENTRAÎNEMENT avant sa disparition. COCOACH, le lutteur de l'IMAGE JOINTE n° 1 (reprends exactement son visage, sa coiffure, sa carrure et ses couleurs), s'entraîne SEUL au soleil couchant sur un tapis de lutte posé dans le jardin d'une maison créole de Saint-Barthélemy (toit de tôle rouge, volets bleus, bougainvilliers, cocotiers, la mer turquoise de Grand Fond derrière, vagues sur des rochers noirs). Il fait une ENTRÉE DE DOUBLE JAMBE dans le vide, très concentré, en sueur. Posés au bord du tapis : un VIEUX CARNET DE VOYAGE en cuir usé fermé par un élastique, et un sac de sport. Il regarde un instant vers la caméra, comme s'il savait qu'on le filme : un regard décidé, mystérieux.\n- Effet VIDÉO DE TÉLÉPHONE discret : léger flou de mouvement, grain fin, lumière dorée un peu surexposée, cadrage un peu de travers comme tenu à la main. PAS d'interface de téléphone dessinée, pas de bouton, pas d'heure, pas de texte.\n- L'ambiance (couleurs, lumière de l'île) suit l'IMAGE JOINTE n° 2.",
+   "note": "Elle s'affiche dans la scène de dialogue de Maman et Papa de Coco (mission 14). À déposer sur generations-chrome : generations/histoire-sbh/video-cocoach.png.",
+   "pieces": [
+    [
+     "Cocoach (son visage et sa carrure)",
+     "public/createurs/cocoach/champion.webp"
+    ],
+    [
+     "L'île dans le jeu (ambiance)",
+     "docs/monde-ouvert/photos/01-ile-principale.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "histoire-quad-fiche",
+   "nom": "Le quad de Cocoach · fiche véhicule",
+   "groupe": "Mission 15 · Le quad",
+   "quoi": "Fiche véhicule 1536 × 1024, 2 vues, pour fabriquer le quad en 3D",
+   "sortie": "generations/histoire-sbh/quad-fiche.png",
+   "prompt": "Tu vas créer la FICHE VÉHICULE du QUAD DE COCOACH, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique dont le monde est un archipel de petites îles tropicales. Cette fiche servira à fabriquer le quad en 3D : il faut le voir en entier, sous deux angles, toujours identique.\n- Style du jeu : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées.\n- Aucun logo réel, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Formes simples, grosses et très lisibles, proportions un peu exagérées façon jouet (grosses roues, carrosserie ronde) : il est vu de loin et de dessus, sur un téléphone.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre au sol, sans personnage.\n- Sur la même image, le MÊME quad deux fois, à la même taille, bien séparés : à gauche vu de PROFIL (côté gauche), à droite vu de TROIS QUARTS AVANT et un peu de dessus (comme dans le jeu).\n\nLE QUAD : un quad tout-terrain d'île, un peu ancien et très aimé, RÉPARÉ AVEC LES MOYENS DU BORD (une aile avant d'une autre couleur, un peu de ruban adhésif argenté, une soudure visible) mais fier. Carrosserie BLEU NUIT #17396F avec des bandes DORÉES #E8B64C, garde-boue blancs #EEF2F8 ; quatre GROSSES ROUES à crampons noires ; guidon large avec deux poignées ; selle noire allongée pour une personne ; deux petits phares ronds à l'avant ; à l'arrière, un porte-bagages avec une caisse en bois sanglée et une serviette de lutte roulée ; un petit écusson doré UNI (sans dessin, sans lettre) sur l'avant. Aucune marque réelle.",
+   "note": "À faire avant le modèle 3D : la session locale joint cette image pour fabriquer le quad (lot 3d-quad.json).",
+   "pieces": [
+    [
+     "L'île dans le jeu (ambiance et couleurs)",
+     "docs/monde-ouvert/photos/01-ile-principale.jpg"
+    ]
+   ]
+  }
+ ]
+}

@@ -213,3 +213,8 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   `generations/monde-createurs/eric-blackout.png` est arrivée et Corentin l'a validée ; page « Prompts 3D — Eric
   Blackout » https://claude.ai/artifact/Qz9yVwsjaSVkN2FKC5wzsg (gabarit à 15 pièces), annoncée sur le fil n° 244.
   **Reçue et posée le 10/12/2026** : `public/ui/icones/geste-*.webp` (`outils/importer_gestes.py`).
+- `histoire-sbh.json` (12/12/2026, branche `claude/kind-volta-60569n`, histoire guidée étape 2) : la vidéo du dernier
+  entraînement de Cocoach (mission 14) et la fiche véhicule du quad (mission 15), page
+  https://claude.ai/artifact/6jmviSP1sERj8xFW8fYAo3 (aucune photo). Sorties : `generations/histoire-sbh/`.
+- `3d-quad.json` (12/12/2026) : le quad de Cocoach en 3D, à fabriquer **après** la fiche `histoire-quad-fiche`.
+  Sortie : `generations/modeles-3d/quad.glb` (session locale, annoncé sur le fil n° 244).
