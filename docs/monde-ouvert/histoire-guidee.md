@@ -1,4 +1,4 @@
-# L'histoire guidée : Saint-Barth puis le tour du monde de WATW (proposition du 12/12/2026, à valider)
+# L'histoire guidée : Saint-Barth puis le tour du monde de WATW (validée par Corentin le 12/12/2026)
 
 Demande de Corentin (12/12/2026) : une histoire « comme les jeux Pokémon », où le joueur est guidé. Il a toujours
 **une mission principale** en vue et **jusqu'à 2 ou 3 quêtes secondaires**. Il sait toujours où aller. Après
@@ -100,6 +100,7 @@ Ordre : celui du voyage WATW, sauf New York, déjà construit et déjà annoncé
 |---|---|---|---|---|---|
 | 0 | Saint-Barth (Caraïbes) | ★ | (départ du jeu) | Lutte olympique, combat de cartes | Monde ouvert |
 | 1 | USA : New York (et le Canada en secret) | ★ | Mars 2015 : New York, Ohio, finales NCAA ; lutte inuit sur un lac gelé au Canada ; tournoi de Gotham (2018, 2019) | Lutte universitaire, lutte au sol | Nation USA, New York, tour, arènes, métro |
+| 1 bis | France : Paris (INSEP), Cluses | ◆ | Déc. 2013 - mars 2014 : lancement de WATW, casting des 15 jeunes, présentation de l'équipe aux championnats à Cluses | Lutte olympique (le départ de WATW) | Nation des créateurs « France » |
 | 2 | Suisse : Lausanne et Aarburg | ◆ | Avril 2014 : Musée olympique, la FILA « au grenier » ; août 2015 : lutte à la culotte | Lutte à la culotte (schwingen) | (à faire) |
 | 3 | Italie : Ancône | ◆ | Avril 2014 : le premier ferry | (traversée, une halte) | (à faire) |
 | 4 | Grèce : Olympie, Athènes | ★ | Avril-mai 2014 : la palestre antique, le match d'Athènes (5-0), le théâtre antique | Lutte antique | (à faire ; images d'Olympie en cours chez JARVIS) |
@@ -123,8 +124,8 @@ Remarques :
   les étapes européennes.
 - Ce parcours remplace la liste du 11/12 (USA, Japon, Russie, Afrique, puis lots Turquie + Mongolie, Iran + Inde,
   Suisse + Bretagne, Brésil). L'Inde n'est pas dans WATW : elle sort, sauf avis contraire de Corentin.
-- France (Paris INSEP, Cluses), départ réel de WATW : pas de destination tant que la fédération n'a pas donné son
-  accord pour le mot « France ».
+- France (Paris INSEP, Cluses), départ réel de WATW : étape juste après les USA (accord de Corentin du 12/12 pour
+  le mot « France » ; logo France Lutte et bande tricolore non couverts par cet accord).
 
 ## 6. Le déroulé de chaque grande destination (le même partout, comme une arène Pokémon)
 
@@ -162,4 +163,6 @@ Une étape (◆) : arrivée et lettre de Resul, un combat dans la lutte locale, 
    Hongrie, Pologne, Lituanie, Lettonie, Finlande).
 4. **Le Canada** : une zone secrète de la destination USA (lutte inuit sur le lac gelé).
 
-Reste ouvert : l'avis de Corentin, bloc par bloc, sur la page de validation.
+5. **La France** : Corentin donne l'accord d'utiliser le mot « France » (12/12). Étape juste après les USA.
+
+**Page validée en entier par Corentin le 12/12/2026.** Prochaine étape : une discussion « Histoire guidée » qui code.

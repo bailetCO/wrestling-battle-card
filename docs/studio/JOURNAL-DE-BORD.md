@@ -515,3 +515,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   les trois autres comparaisons d'endurance passent en pourcentage (BD seulement). Nouveau robot `BD_PONT=1` (Tengiz).
 - Appris : un robot qui lit la sauvegarde doit d'abord passer l'écran de victoire (la sauvegarde se fait après) ;
   et la 3D se charge en différé : attendre qu'elle soit là plutôt que la vérifier tout de suite.
+
+## 12/12/2026 — Histoire guidée validée, accord pour le mot « France » (discussion de pilotage)
+- Corentin valide en entier `docs/monde-ouvert/histoire-guidee.md` : guidage « comme Pokémon » (une mission
+  principale, 3 secondaires au plus), Saint-Barth en 20 missions, puis le parcours réel de WATW (USA d'abord).
+- Accord de Corentin (12/12) : le **mot « France »** peut être utilisé dans le jeu. L'accord ne couvre pas le logo
+  France Lutte ni la bande tricolore : ceux-là restent interdits sans accord de la fédération.
+- Leçon : l'analyse WATW d'une autre discussion n'était pas dans le dépôt mais dans une page Docs (« Journal WATW –
+  Transcription ») ; chercher aussi dans les artifacts avant de dire qu'une source manque.
