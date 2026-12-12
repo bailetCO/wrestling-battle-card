@@ -10,6 +10,7 @@
 // La liste et les exceptions : REGLES.skins (config.ts).
 import { REGLES } from './config';
 import { personneDe } from './cartes-niveaux';
+import { modeleAventurier } from './modeles-monde';
 import type { Avatar } from './monde';
 
 const S = REGLES.skins;
@@ -57,8 +58,9 @@ export function porterSkin(sauve: string | undefined, id: string | null, c: Cont
   return s && refusSkin(s, c) === null ? { skin: s.id, mis: true } : { skin: sauve, mis: false };
 }
 
-/** Le modèle 3D du joueur : celui de son skin, sinon son modèle habituel. */
-export const modeleDuJoueur = (sauve: string | undefined, c: ContexteSkins): string => skinPorte(sauve, c)?.modele ?? REGLES.monde.modeles.joueur;
+/** Le modèle 3D du joueur : celui de son skin, sinon l'aventurier ou l'aventurière dans la tenue de la carte (`carte` : carteDuLieu). */
+export const modeleDuJoueur = (sauve: string | undefined, c: ContexteSkins, carte?: string | null): string =>
+  skinPorte(sauve, c)?.modele ?? modeleAventurier(c.avatar, carte);
 
 /** L'image du skin à l'écran (dossier public) : le visage peint de la personne. */
 export const imageSkin = (s: Skin): string => S.images[s.personne] ?? S.image.replace('{personne}', s.personne);

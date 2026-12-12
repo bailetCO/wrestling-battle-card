@@ -1062,7 +1062,7 @@ export const REGLES = {
     cibles: {
       accueil: 'club-malik', premierCombat: 'club-malik', premiereVictoire: 'nations-entree', recompense: 'vestiaire-coffre', cadeau: 'lettres', colis: 'lettres',
       equipe: 'club-tapis', fusion: 'forge-enclume', boutique: 'boutique-boosters', club: 'club-bureau', premierPont: 'port-navette',
-      route: 'nations-entree', malik: 'club-malik', maman: 'maman-coco', corentin: 'corentin-createur', nouveautes: 'piste-hall',
+      route: 'nations-entree', malik: 'club-malik', maman: 'maman-coco', corentin: 'corentin-createur', nouveautes: 'piste-hall', mondeSuivant: 'piste-hall',
       quete: 'quetes', noel: 'evenement-tournoi-panneau', championnat: 'competition-championnat', carriere: 'nations-entree',
     } as Record<string, string>,
     histoire: {
@@ -2288,6 +2288,13 @@ export const REGLES = {
     personnage: { hauteur: 3.2,
       // Le modèle 3D du joueur balance bras et jambes en marchant : amplitudes en radians, `cadence` : radians par mètre parcouru.
       marche: { jambes: 0.5, bras: 0.4, cadence: 2.2 } },
+    // Les mouvements des personnages à squelette (Corentin, 12/12/2026 ; règles : src/moteur/animations-monde.ts ;
+    // fichier : src/monde/animations/gabarit.glb, le même pour tous). À l'arrêt : `attente`. En dessous de `seuilCourse`
+    // (mètres par seconde) : la marche, au-dessus : la course. `vitesse` : celle pour laquelle le mouvement a été
+    // dessiné (cadence 1) ; la cadence suit la vitesse du personnage sans sortir des bornes `cadence`. `fondu` :
+    // secondes pour passer d'un mouvement à l'autre ; `poidsMax` : le poids du fichier, en octets (un test le garde). Un modèle à pièces rigides garde le balancement ci-dessus.
+    animations: { attente: 'idle', marche: { clip: 'walk', vitesse: 1.3 }, course: { clip: 'run', vitesse: 2.5 }, seuilCourse: 6.5,
+      cadence: [0.7, 1.5] as [number, number], fondu: 0.2, poidsMax: 450_000 },
     // Les modèles 3D des créateurs (Corentin, 10/12/2026 ; règles : src/moteur/modeles-monde.ts ; fichiers :
     // src/monde/modeles/<nom>.glb, six pièces rigides). `joueur` : le modèle du joueur. `personnages` : identifiant
     // du personnage dans un lieu → son modèle ; un personnage absent de la liste garde sa silhouette provisoire.
@@ -2298,21 +2305,38 @@ export const REGLES = {
     // Marwan et Johnny (écusson : l'emblème Nemea), Yalouz et Yanis (monogramme « YZ ») sont branchés tels quels :
     // exception décidée par Corentin le 10/12/2026 à la règle « pas de logo de tiers », pour ces quatre fichiers
     // seulement (`ecussonsPartenaires` ; un test refuse tout autre modèle absent de `personnages`).
-    // `sansModele` : modèles livrés mais non rangés dans le jeu : Micka n'a pas encore de personnage dans le monde.
+    // `sansModele` : modèles livrés mais non rangés dans le jeu (aucun aujourd'hui : Micka, refait le 12/12/2026, est
+    // rangé pour son skin, sans personnage du monde : `enReserve`).
     modeles: {
       // Personnages 3D Meshy à squelette (Corentin, 11/12/2026), passés par outils/squelette-meshy/ : le joueur porte le
       // Cocoach corrigé (fichier « cocoach », qui sert aussi de référence au traducteur) ; les 24 personnages livrés
       // remplacent les modèles à pièces, sauf ceux qui attendent une décision (aventuriers, lutteur des pièces). Le mannequin neutre à 15 pièces (outils/mannequin-15/) reste rangé pour les essais.
-      joueur: 'cocoach',
+      // Le joueur est l'aventurier ou l'aventurière (Corentin, 12/12/2026), selon son choix du début ; sa tenue suit
+      // l'aventure du Hall où il se trouve, toute seule : `tenueParAventure` (SBH Adventure, l'archipel de Saint-Barth :
+      // maillot de bain ; USA : sport ; Japan : base), sinon `tenueDefaut` (en attendant une tenue générale).
+      // `aventureParCarte` : le lieu de plein air → son aventure ; tout autre lieu est dans `aventureDefaut` (l'archipel).
+      // Un skin choisi par le joueur passe avant. `joueur` : le modèle de repli.
+      joueur: 'aventurier-beach',
+      tenues: {
+        base: { lutteur: 'aventurier', lutteuse: 'aventuriere' },
+        sport: { lutteur: 'aventurier-sport', lutteuse: 'aventuriere-sport' },
+        plage: { lutteur: 'aventurier-beach', lutteuse: 'aventuriere-beach' },
+      } as Record<string, { lutteur: string; lutteuse: string }>,
+      tenueDefaut: 'base',
+      tenueParAventure: { sbh: 'plage', usa: 'sport', jap: 'base' } as Record<string, string>,
+      aventureParCarte: { newyork: 'usa' } as Record<string, string>,
+      aventureDefaut: 'sbh',
       personnages: {
         'vestiaire-gardien': 'eric', 'ecole-eric': 'eric-incognito',
         'forge-forgeron': 'tony', 'ecole-tony': 'tony-incognito',
-        facteur: 'resul', 'ecole-resul': 'resul',
+        facteur: 'resul', 'ecole-resul': 'resul-incognito',
         'ecole-david': 'coachdavilutte',
         'boutique-objets': 'jo', 'evenement-jo': 'jo',
         quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
         'competition-commentateur': 'commentateur', 'lutteurs-commentateur': 'commentateur',
         'competition-arbitre': 'arbitre-club', 'club-arbitre': 'arbitre-club',
+        // Le Coureur de chaque île (Corentin, 12/12/2026) : le « lutteur des pièces » du lot Meshy.
+        'coureur-ile': 'coureur', 'coureur-montagne': 'coureur', 'coureur-competition': 'coureur', 'coureur-sociale': 'coureur', 'coureur-sable': 'coureur',
         'rival-montagne': 'rival', 'rival-competition': 'rival', 'rival-sociale': 'rival', 'rival-sable': 'rival', 'rival-evenement': 'rival',
         'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
         'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
@@ -2329,12 +2353,12 @@ export const REGLES = {
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      detailles: ['aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
       // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
-      memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony' } as Record<string, string>,
+      memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony', 'resul-incognito': 'resul' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
-      sansModele: ['micka'],
-      enReserve: ['mannequin-bleu', 'mannequin-rouge'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai)
+      sansModele: [] as string[],
+      enReserve: ['mannequin-bleu', 'mannequin-rouge', 'micka'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai ; Micka : son skin)
     },
     // Les décors 3D de l'archipel (Corentin, 11/12/2026 ; règles : src/moteur/decors-monde.ts ; fichiers :
     // src/monde/modeles/decors/). Un décor qui a son modèle le montre à la place des formes simples ; les modèles sont
@@ -3419,6 +3443,32 @@ export const REGLES = {
   // `picto` : son pictogramme (dessiné par l'écran, ni drapeau ni logo) ; `code` : les trois lettres du tampon et
   // de la carte d'embarquement ; `court` : le nom sous le tampon ; `disciplines` : ce qu'on y pratique ;
   // `ouverte` : on peut y embarquer (une seule aujourd'hui : le monde ouvert de l'archipel de Saint-Barth).
+  // Les mondes qui s'ouvrent l'un après l'autre (Corentin, 12/12/2026 ; règles : src/moteur/mondes.ts). `ordre` : les
+  // aventures du Hall, dans l'ordre où elles se débloquent. `pagesMiParcours` : pages de l'album des îles à compléter
+  // pour le mi-parcours de Saint-Barth (Darius appelle, le guichet suivant s'ouvre pour une visite guidée). La fin de
+  // Saint-Barth : les cinq lutteurs de l'Île des Lutteurs battus dans la semaine, une première fois.
+  // `visites` : les étapes de la visite guidée (où Darius emmène le joueur, ce qu'il dit ; une bulle = 120 caractères
+  // au plus, comme la montre). `textes` : JARVIS devant le guichet ({nom}, {pages}), et l'annonce de la fin.
+  mondes: {
+    ordre: ['sbh', 'usa'] as readonly string[],
+    pagesMiParcours: 2,
+    visites: {
+      usa: { etapes: [
+        { x: 18.5, z: 238.5, texte: 'Te voilà, Coach ! Bienvenue à New York. Je te fais un tour rapide : reste près de moi.' },
+        { x: -13.2, z: 10, texte: 'Times Square. Ici, les écrans ne s’éteignent jamais, et depuis peu on n’y parle que de lutte.' },
+        { x: 0, z: -30, texte: 'Central Park. Des lutteurs venus de partout s’y retrouvent : tout un groupe a rejoint la ville.' },
+        { x: -31.5, z: 55, texte: 'La Tour des Champions. Les luttes traditionnelles font parler d’elles dans le monde entier !' },
+        { x: -31.5, z: 55, texte: 'Je vais bientôt avoir besoin de toi ici, pour découvrir ce qui se passe. Mais pas tout de suite.' },
+        { x: -31.5, z: 55, texte: 'Finis d’abord tes missions à Saint-Barth. Je te ramène au Hall : on se retrouve ici après.' },
+      ] },
+    } as Record<string, { etapes: { x: number; z: number; texte: string }[] }>,
+    textes: {
+      ferme: 'Rideau baissé, Coach. {nom} ouvrira quand tu auras avancé à Saint-Barth : complète {pages} pages de l’album des îles, et Darius t’appellera.',
+      attente: 'Tu as déjà fait le tour avec Darius, Coach. {nom} rouvrira quand tu auras battu les cinq lutteurs de l’Île des Lutteurs, à Saint-Barth.',
+      fin: 'Tu as fini l’aventure de Saint-Barth, Coach ! Le guichet {nom} est ouvert pour de bon au Hall : Darius t’y attend.',
+      suivant: 'Suivant', retour: 'Retour au Hall', guide: 'Darius',
+    },
+  },
   hall: {
     nom: 'Hall WBC',
     aventures: [

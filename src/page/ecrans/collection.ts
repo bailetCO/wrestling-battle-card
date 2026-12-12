@@ -6,6 +6,8 @@ import { texteCadre } from '../classement';
 import { CARTES_NY, RARETES_NY, CARTES_BEACH, EVENEMENT_BEACH, RARETES_BEACH, BONUS_GRAND_CHAMPION, CARTES_GRAND_CHAMPION, CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
+import { accesMonde } from './mondes';
+import { ongletMonde } from '../../moteur';
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, prixFusion, gradeDe, nbEtoiles, nbExemplaires, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { buffDe, carteConnue, classiqueDevoilee, ouvrirBooster } from '../collection';
@@ -229,8 +231,9 @@ export function compteCollections(): { id: IdSerie; nom: string; n: number; tota
 // Série Beach Wrestling Summer (07/12/2026) : visible dès le début de l'événement (aperçu pour l'administrateur), et pour
 // toujours dès qu'une de ses cartes est gagnée.
 const beachOuverte = () => beachVisible(jourDe(), estAdmin()) || CARTES_BEACH.some((l) => possede(S.collection, l.id));
-// Série New York (11/12/2026) : l'onglet apparaît dès qu'une de ses cartes est gagnée (toujours pour l'administrateur).
-const nyOuverte = () => estAdmin() || CARTES_NY.some((l) => possede(S.collection, l.id));
+// Série New York : l'onglet apparaît dès que Darius a appelé le joueur vers New York (mi-parcours de Saint-Barth,
+// src/moteur/mondes.ts), ou dès qu'une de ses cartes est gagnée ; toujours pour l'administrateur.
+const nyOuverte = () => estAdmin() || ongletMonde(accesMonde('usa')) || CARTES_NY.some((l) => possede(S.collection, l.id));
 // Collection Marques & Sponsors (05/12/2026) : visible dès le début de l'événement Nemea (aperçu pour l'administrateur),
 // et pour toujours dès qu'une de ses cartes est gagnée.
 const marquesOuvertes = () => marquesVisibles(jourDe(), estAdmin()) || CARTES_MARQUES.some((l) => possede(S.collection, l.id));

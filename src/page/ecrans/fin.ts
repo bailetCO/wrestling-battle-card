@@ -39,6 +39,7 @@ import { miniCarteLutteur } from './club';
 import { boutonAuto, htmlTourAncien, lancer, lancerArene, lancerDefi, lancerGardien, lancerMalik, lancerTour, lancerRivalMonde, lancerCoureur, lancerRejeuPerso, texteAuto } from './combat';
 import { avisFinCombat, carnetFinCombat } from './collection-monde';
 import { S, app, echap, moiNom, nouvelleGraine } from './commun';
+import { finAventureSBH } from './mondes';
 import { route } from './navigation';
 import { annoncer, blocObjectif, histoire, lancerInterclub, mettreEnBoite, quete, queteCombat, saison } from './progression';
 import { lancerEssai } from './tutos-courts';
@@ -556,6 +557,7 @@ export function ecranFin() {
       S.messageSolo = !gagne ? `${nom} a gagné cette fois. ${suite}`
         : r.cadeau ? `${nom} est battu : +${r.pieces} pièces ! Les cinq lutteurs de la semaine sont battus : une carte mystère et un booster d’événement t’attendent à la boîte aux lettres de l’île. Nouveaux lutteurs lundi.`
         : `${nom} est battu : +${r.pieces} pièces ! ${n} riva${n > 1 ? 'ux' : 'l'} sur 5 cette semaine. ${suite}`;
+      if (r.cadeau) S.messageSolo += finAventureSBH(jour); // l'aventure de Saint-Barth est finie : le monde suivant s'ouvre
       if (gagne) S.messageSolo += objetRareCombat(S.collection, jour, Math.random);
     } else if (S.malik) {
       // Malik, l'adversaire d'entraînement du monde ouvert : des pièces par victoire, tant qu'il en reste aujourd'hui.

@@ -75,6 +75,8 @@ test('skins : mettre un skin est gratuit, seulement s’il est proposé ; on peu
 test('skins : le modèle du joueur suit le skin porté, et revient à son personnage si le skin n’est plus permis', () => {
   const c = ctx('lutteur', ['classique-tony']);
   assert.equal(modeleDuJoueur(undefined, c), REGLES.monde.modeles.joueur);
+  assert.equal(modeleDuJoueur(undefined, c, 'newyork'), 'aventurier-sport', 'sans skin : la tenue de la carte');
+  assert.equal(modeleDuJoueur(undefined, ctx('lutteuse', []), 'newyork'), 'aventuriere-sport');
   assert.equal(modeleDuJoueur('tony', c), 'tony');
   assert.equal(modeleDuJoueur('tony', ctx('lutteur', [])), REGLES.monde.modeles.joueur, 'carte perdue');
   assert.equal(modeleDuJoueur('tony', ctx('lutteur', ['classique-tony'], [])), REGLES.monde.modeles.joueur, 'fichier absent');

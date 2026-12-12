@@ -15,9 +15,18 @@ export const AVENTURES: readonly Aventure[] = H.aventures.map((a) => ({ ...a }))
  * Les aventures en cours de construction (`essai`, comme USA Adventure) : leur guichet n'ouvre que dans l'aperçu
  * d'essai. La page de l'aperçu appelle ceci une fois au lancement ; le vrai jeu ne l'appelle jamais.
  */
-export function ouvrirAventuresEssai(oui: boolean): void {
-  AVENTURES.forEach((a, i) => { (a as { ouverte: boolean }).ouverte = H.aventures[i].ouverte || (oui && !!a.essai); });
-}
+let essaiActif = false;
+let porte: (id: string) => boolean = () => true;
+const reglerOuvertes = (): void => AVENTURES.forEach((a, i) => { (a as { ouverte: boolean }).ouverte = (H.aventures[i].ouverte || (essaiActif && !!a.essai)) && porte(a.id); });
+export function ouvrirAventuresEssai(oui: boolean): void { essaiActif = oui; reglerOuvertes(); }
+/** L'aventure est-elle sortie (réglages, ou aperçu d'essai) ? Sa porte peut encore être fermée par l'avancée du joueur. */
+export const aventureSortie = (id: string): boolean => { const i = H.aventures.findIndex((a) => a.id === id); return i >= 0 && (H.aventures[i].ouverte || (essaiActif && !!H.aventures[i].essai)); };
+/**
+ * La porte de chaque guichet d'après l'avancée du joueur (les mondes qui s'ouvrent l'un après l'autre :
+ * src/moteur/mondes.ts). Une aventure fermée dans les réglages reste fermée ; une aventure ouverte ne l'est que si
+ * sa porte l'est aussi. L'écran appelle ceci avant de montrer le hall ou le monde.
+ */
+export function reglerGuichets(ouverte: (id: string) => boolean): void { porte = ouverte; reglerOuvertes(); }
 /** Où l'on arrive en embarquant pour une aventure : le lieu du monde et l'endroit (null : aventure sans carte). */
 export const arriveeAventure = (id: string): { lieu: string; x: number; z: number } | null => { const a = H.arrivees[id]; return a ? { lieu: a.lieu, x: a.x, z: a.z } : null; };
 /**

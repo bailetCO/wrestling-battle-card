@@ -264,7 +264,15 @@ const ecarterMystere = async (ou) => {
 
 const allerA = va;
 async function essayerLieu(lieu) {
-  const loin = LOIN[lieu.id] ?? { x: 0, z: 1 };
+  // L'endroit « loin de tout » : un objet du jour (les affaires de Coco changent de cachette selon la date) peut se
+  // trouver juste là. On cherche alors, autour, un point où rien ne s'ouvre.
+  let loin = LOIN[lieu.id] ?? { x: 0, z: 1 };
+  for (const [dx, dz] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [3, 3], [-3, -3], [3, -3], [-3, 3], [5, 0], [-5, 0], [0, 5], [0, -5]]) {
+    const essai = { x: loin.x + dx, z: loin.z + dz };
+    await allerA(essai);
+    const ici = await p.evaluate(() => window.__monde.etat());
+    if (Math.hypot(ici.x - essai.x, ici.z - essai.z) < 0.3 && !(await carte()) && !(await bulle())) { if (dx || dz) console.log(`${lieu.id} : point « loin de tout » déplacé en ${essai.x}, ${essai.z}`); loin = essai; break; }
+  }
   for (const o of lieu.objets.filter((x) => x.fenetre)) {
     const ou = `${lieu.id}/${o.id}`;
     if ((await p.evaluate(() => window.__caches?.() ?? [])).includes(o.id)) { console.log(`${ou} : caché en ce moment, sauté`); continue; }
@@ -1681,6 +1689,7 @@ if (process.env.ACTION) {
     const avant = await etat(), t0 = Date.now();
     await p.tap('.monde-action');
     await p.waitForFunction(() => window.__monde.etatAction().enCours === 'arrache-tete', null, { timeout: 3000 }).catch(() => note('Action : toucher le premier bouton ne lance pas l\'arraché de tête'));
+    const phaseDepart = (await action()).phase; // lue tout de suite : sur un monde chargé, le robot arrive au suivi après les premiers moments
     verifier(!(await bouton()), 'Action : le bouton reste affiché pendant l\'animation');
     verifier(!(await carte()), 'Action : la fenêtre du gardien reste ouverte pendant l\'animation');
     // Commandes figées : un doigt qui glisse ne déplace pas le joueur.
@@ -1689,7 +1698,7 @@ if (process.env.ACTION) {
     verifier(Math.abs(pendant.x - avant.x) < 0.01 && Math.abs(pendant.z - avant.z) < 0.01, `Action : le joueur se déplace pendant l'animation (${JSON.stringify(pendant)})`);
     // On suit l'action puis le relevé, image par image : les moments de l'action, les temps de chacun, l'instant où
     // le joueur reprend la main, et celui où tout est fini.
-    const phases = new Set(), tempsJoueur = [], tempsGardien = [];
+    const phases = new Set(phaseDepart ? [phaseDepart] : []), tempsJoueur = [], tempsGardien = [];
     let mainA = null, finA = null, placeMain = null, geste = null, phraseA = null, ditPendant = null;
     const lireReplique = () => p.evaluate(() => { const e = document.querySelector('.monde-replique'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { texte: e.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
     for (let i = 0; i < 400; i++) {
@@ -1729,7 +1738,7 @@ if (process.env.ACTION) {
     console.log(`Relevé : la phrase est dite à ${phraseA?.t.toFixed(2)} s, pendant le temps « ${phraseA?.temps} » du gardien (debout : ${phraseA?.debout})`);
     verifier(phraseA && phraseA.temps && !phraseA.debout && finA !== null && phraseA.t < finA - 1, `Relevé : la phrase n'est pas dite pendant que le gardien se relève (${JSON.stringify(phraseA)}, fin à ${finA})`);
     verifier(finA !== null && !apres.enCours && apres.jouees === 1, `Action : l'animation ne se termine pas (${JSON.stringify(apres)})`);
-    verifier(phases.has('fin'), `Action : l'animation ne passe pas par ses moments (${[...phases].join(', ')})`); // un robot ralenti peut ne voir que le dernier
+    verifier(phases.has('fin') || (phaseDepart && tempsGardien.length > 1), `Action : l'animation ne passe pas par ses moments (${[...phases].join(', ')})`); // un robot ralenti peut ne voir que le dernier
     // Le relevé : chacun passe par ses temps, dans l'ordre (le robot peut manquer un temps court : au moins les principaux).
     const dansLOrdre = (vus, voulus) => { let k = -1; return voulus.every((v) => { const i = vus.indexOf(v, k + 1); if (i < 0) return false; k = i; return true; }); };
     // Les temps sont courts (0,25 à 0,4 s) : le robot peut en manquer un ou deux ; l'ordre, lui, ne change pas.
@@ -2106,9 +2115,10 @@ if (process.env.HALL) {
   const guichets = zones.filter((z) => /^Guichet /.test(z.nom));
   verifier(guichets.length === 6, `Hall : ${guichets.length} guichets au lieu de 6`);
   const ouverts = guichets.filter((z) => / : ouvert$/.test(z.nom)), fermes = guichets.filter((z) => / : bientôt$/.test(z.nom));
-  // Dans l'aperçu d'essai, le guichet USA Adventure (en construction) est ouvert lui aussi ; jamais dans le vrai jeu (tests/hall.test.ts).
-  verifier(ouverts.length === 2 && /SBH Adventure/.test(ouverts[0]?.nom ?? '') && /USA Adventure/.test(ouverts[1]?.nom ?? ''), `Hall : les guichets ouverts ne sont pas SBH Adventure puis USA Adventure (${ouverts.map((z) => z.nom).join(' | ')})`);
-  verifier(fermes.length === 4, `Hall : ${fermes.length} guichets fermés au lieu de 4`);
+  // Partie neuve : seul SBH Adventure embarque. Le guichet USA Adventure (ouvert dans l'aperçu d'essai) attend le
+  // mi-parcours de Saint-Barth (les mondes qui s'ouvrent l'un après l'autre, src/moteur/mondes.ts).
+  verifier(ouverts.length === 1 && /SBH Adventure/.test(ouverts[0]?.nom ?? ''), `Hall : le seul guichet ouvert d'une partie neuve n'est pas SBH Adventure (${ouverts.map((z) => z.nom).join(' | ')})`);
+  verifier(fermes.length === 5, `Hall : ${fermes.length} guichets fermés au lieu de 5`);
   for (const z of zones) verifier(z.l >= 43.5 && z.h >= 43.5 && z.x >= -1 && z.d <= L + 1 && z.y >= -1 && z.b <= H + 1, `Hall : zone « ${z.nom} » trop petite ou hors de l'écran (${Math.round(z.l)}×${Math.round(z.h)} en ${Math.round(z.x)},${Math.round(z.y)})`);
   const tableau = await p.$eval('.hall-tableau', (e) => ({ lignes: [...e.querySelectorAll('span')].map((s) => s.textContent), coupe: e.scrollHeight > e.clientHeight + 1 }));
   verifier(tableau.lignes.length === 6 && !tableau.coupe, `Hall : le panneau des départs ne montre pas ses six lignes en entier (${tableau.lignes.length}, coupé : ${tableau.coupe})`);
@@ -2171,6 +2181,7 @@ if (process.env.HALL) {
     await p.tap(`.hall [data-guichet="${z.quoi}"]`); await pause(400);
     const f = await p.evaluate(() => { const e = document.querySelector('.hall-fen'); return e ? { titre: e.querySelector('.hall-ens')?.textContent ?? '', etat: e.querySelector('.hall-etat')?.textContent ?? '', texte: e.textContent, glisse: !!e.querySelector('[data-glisse]') } : null; });
     verifier(f && z.nom.includes(f.titre.trim()) && f.etat === 'Bientôt' && /Rideau baissé/.test(f.texte) && /tampon sur 6/.test(f.texte) && !f.glisse, `Hall, guichet ${z.quoi} : fiche inattendue (${JSON.stringify(f)?.slice(0, 160)})`);
+    if (z.quoi === 'usa') verifier(/2 pages de l’album des îles/.test(f?.texte ?? ''), 'Hall, guichet usa : JARVIS ne dit pas comment l\'ouvrir (2 pages de l\'album)');
     await controleHall(`Hall, guichet ${z.quoi}`); await photo(`hall-ferme-${z.quoi}`);
     await p.tap('.hall-fen .sec'); await pause(300);
     verifier(!(await p.$('.hall-fen')), `Hall, guichet ${z.quoi} : « D'accord » ne referme pas`);
@@ -2344,7 +2355,7 @@ if (process.env.VOYAGE) {
 if (process.env.SKINS) {
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).skin ?? null);
   const joueur = () => p.evaluate(() => window.__monde.etatAction().modeles.joueur);
-  const MOI = 'cocoach'; // le modèle habituel du joueur (Cocoach à squelette)
+  const MOI = 'aventurier-beach'; // le personnage du joueur sans skin : l'aventurier en maillot de bain (SBH Adventure)
   const attendreJoueur = (nom) => p.waitForFunction((n) => window.__monde.etatAction().modeles.joueur === n, nom, { timeout: 15000 }).catch(async () => note(`Skins : le joueur devrait porter le modèle « ${nom} », il porte « ${await joueur()} »`));
   const ouvrirCasier = async () => {
     await p.waitForSelector('.monde-carte .mc-choix button[data-action="tenues"]', { timeout: 8000 }).catch(() => note('Skins : pas de bouton « Changer de tenue » devant le casier'));

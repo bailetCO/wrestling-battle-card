@@ -26,6 +26,8 @@ import { S, app, echap } from './commun';
 import { fenetreCompte } from './compte';
 import { dessinPicto, picto } from './hall-pictos';
 import { arriverParLaPiste, ouvrirDepuisHall } from './monde';
+import { accesMonde, majGuichets } from './mondes';
+import { aventureSortie, texteGuichetMonde } from '../../moteur';
 import { fenetreNotifications } from './notifications';
 import { fenetreReglagesSon } from './reglages-son';
 import { htmlPasseport } from './sac-passeport';
@@ -259,6 +261,7 @@ function dessiner(): void {
 
 /** L'écran du hall (adresse #hall). Rappelé à chaque passage de la navigation : il se redessine sans se dédoubler. */
 export function ecranHall(): void {
+  majGuichets(); // les guichets suivent l'avancée du joueur (mondes qui s'ouvrent l'un après l'autre)
   app.innerHTML = '';
   if (!couche) {
     couche = document.createElement('div');
@@ -310,7 +313,7 @@ function fenetreGuichet(id: string): void {
   if (!a) return;
   if (a.ouverte) return fenetreEmbarquement(a);
   const f = ouvrir(a.nom, `<span class="hall-etat">${echap(etatGuichet(a))}</span><span class="hall-disc">${echap(a.disciplines)}</span>
-    ${dit(texteGuichetFerme(a))}
+    ${dit((aventureSortie(a.id) ? texteGuichetMonde(accesMonde(a.id), a.nom) : null) ?? texteGuichetFerme(a))}
     <div class="hp-passeport hall-ligne"><div class="hp-tp" style="--g:${a.couleur};--g2:${a.fonce}"><span>${picto(a.picto)}</span></div><p>Dans ton passeport : <b>${echap(lignePasseport(S.collection.hall))}</b>. Celui-ci est encore vide.</p></div>
     <div class="hall-choix deux"><button type="button" class="sec" data-hall-fermer>D’accord</button><button type="button" data-ouvert>Guichet ${echap(aventureOuverte().court)}</button></div>`, { aventure: a });
   f.querySelector('[data-hall-fermer].sec')!.addEventListener('click', fermer);

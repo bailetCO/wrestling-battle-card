@@ -1227,3 +1227,63 @@ dans l'arène, Légendaire dans la tour.
   surveiller).
 - **Ordinateur** : sans coup de pouce il ne jouait ses grosses attaques et ses spéciales que 2 à 3 % du temps (combats de
   19 tours). Il joue maintenant ce qu'il a préparé 65 % (grosse attaque) et 50 % (spéciale) du temps.
+
+## Personnages 3D : Resul incognito et Yalouz (11/12/2026, discussion secondaire)
+- Reçus de la discussion locale (page aeb719d2-…) avec l'aventurière de plage. `resul-incognito` (École, forme entière,
+  `memePersonne` → resul) et `yalouz` (allégé, remplace son modèle à pièces) branchés : 21 personnages à squelette en jeu.
+- `aventuriere-beach` : convertie mais bras déformés après conversion (épaules gonflées, avant-bras fins) : squelette
+  réparé à la main côté local, à revoir avec elle avant tout branchement. Reste à livrer : Micka.
+- Déplacements (QCM de Corentin, 11/12/2026) : marche, course et interactions, par des animations toutes faites, la même
+  marche pour tous les personnages. Une seule série d'animations suffit (tous les modèles ont le même gabarit).
+
+## Les mondes qui s'ouvrent l'un après l'autre (Corentin, 12/12/2026)
+- Mots de Corentin : « L'onglet New York, ainsi que les autres à part Saint-Barth, seront disponibles à partir de la moitié
+  de l'histoire de Saint-Barth. Darius dit au joueur : si tu veux voyager un peu et visiter les autres, tu peux, mais les
+  missions ne seront activées qu'à la fin de l'aventure SBH. » « Chaque monde s'ouvrira l'un après l'autre ; il faut au
+  moins réaliser la moitié de l'histoire pour débloquer la carte du monde suivant. » « Quand Darius appelle, il explique
+  au lutteur comment le rejoindre. Après la visite du nouveau monde, il ramène le lutteur dans le Hall pour qu'il puisse
+  retourner finir ses missions. »
+- Réponses aux QCM : le guichet du Hall ET l'onglet de la Collection ; mi-parcours = 2 pages d'île complètes ; fin de
+  SBH = battre les 5 lutteurs de l'Île des Lutteurs ; avant la fin, rien que la visite ; après la visite guidée, le
+  guichet se referme (pas de visite libre).
+- Choix de la discussion (à corriger si besoin) : « un ama de lutteur » compris comme « un groupe de lutteurs » ; la fin
+  de SBH est notée la première fois que les cinq lutteurs de la semaine sont battus (l'île recommence chaque semaine) ;
+  finir SBH sans avoir fait la visite ouvre quand même New York ; les étapes et les phrases de la visite (REGLES.mondes).
+- À savoir : USA Adventure n'est pas sortie pour les joueurs (aperçu d'essai seulement) : la règle est en place, elle
+  jouera le jour où le guichet sortira. Scènes d'aperçu : `monde-appel`, `monde-visite`, `monde-attente`.
+- Pas fait : un conseil de Darius « finis l'Île des Lutteurs » dans l'objectif du moment ; le mi-parcours de New York
+  (à définir quand un troisième monde existera).
+## Le joueur est l'aventurier ou l'aventurière, sa tenue suit la carte (Corentin, QCM du 12/12/2026, discussion secondaire)
+- Le joueur n'a plus le corps de Cocoach : aventurier (Lutteur) ou aventurière (Lutteuse). Cocoach reste un skin et un
+  personnage du monde. L'aventurière de plage : version corrigée par la discussion locale (poids des bras), validée.
+- Tenue toute seule selon la carte : sport à New York, maillot de bain à Saint-Barth, base au Japon et ailleurs (une
+  tenue « générale » reste à générer). Un skin passe avant. `REGLES.monde.modeles.tenueParCarte` : les identifiants
+  `saint-barth` et `japon` sont à confirmer quand ces cartes arriveront (discussion « Carte USA du hall »).
+- La carte d'un lieu = son lieu de plein air (`carteDuLieu` suit `dehors`) : dans la Tour ou une gare, on reste en sport.
+- À transmettre aux autres discussions (demande de Corentin) : le combat 3D prend le modèle du joueur par
+  `modeleJoueurAuDepart`, il suit donc la règle sans changement.
+- Animations (marche, course, attente, saluer, parler ; hocher la tête fabriqué à part) : devis en attente côté
+  générateur, Corentin décide là-bas. Rien de dépensé.
+- Micka (nouvelle génération du 12/12/2026, accord de Corentin) : converti, allégé (250 Ko), rangé dans `enReserve` pour
+  son skin (proposé au joueur qui a une carte de Micka) ; pas de personnage du monde. Réserves de la discussion
+  locale : 3 doigts par main, cape qui se déforme en se pliant, pas d'écusson.
+- Précision de Corentin (12/12/2026) : « Saint-Barth » = l'aventure SBH du Hall, c'est-à-dire tout l'archipel actuel.
+  La tenue suit donc l'aventure : SBH → maillot de bain (îles, ponts, salles), USA → sport, Japan → base
+  (`tenueParAventure`, `aventureParCarte`, `aventureDefaut`). Le modèle de repli du joueur est l'aventurier de plage.
+- À trancher plus tard : les « tenues » du casier (aventure, sport, beach : `REGLES.tenues`, choisies par le joueur,
+  elles changent son buste dans les bulles) ne sont plus liées au personnage 3D, qui suit l'aventure.
+- Le « lutteur des pièces » du lot devient le Coureur de chaque île (Corentin, QCM du 12/12/2026) : fichier `coureur.glb`
+  (allégé, 249 Ko), cinq personnages `coureur-<île>`. Les 30 personnages livrés sont tous placés.
+- Fusion (12/12, accord de Corentin) : origin/monde-ouvert récupérée (2 conflits, les deux côtés gardés : décisions, et
+  `surLieu` de monde.ts où la visite guidée et la tenue selon l'aventure se touchaient), puis versée dans monde-ouvert.
+  2 126 tests réussis ; robot propre (tour complet, puis New York : aucun défaut, aucune sortie, aucune erreur).
+
+## Marche, course et attente animées (Corentin, QCM du 12/12/2026, discussion secondaire)
+
+- Choix de Corentin : les 3 (marche, course, interactions), animations toutes faites, la même marche pour tous.
+- Les 6 mouvements sont faits en local par la discussion du générateur, sans crédit (script `cocoach-animations.py`),
+  sur le squelette d'origine de Cocoach ; version corrigée validée par Corentin (bras le long du corps, doigts animés).
+  `outils/squelette-meshy/animations.py` les traduit sur notre gabarit : `src/monde/animations/gabarit.glb` (416 Ko).
+- Branché : attente, marche, course, pour le joueur et les personnages à squelette (`REGLES.monde.animations`).
+  Pas encore : saluer, hocher, parler. Limite : aux vitesses du jeu (3,6 et 9,4 m/s) les pieds glissent, la cadence
+  est plafonnée à 1,5.
