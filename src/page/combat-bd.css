@@ -165,3 +165,9 @@ body:has(main.combat-bd) .bouton-bug { left: 10px !important; right: auto !impor
 .combat-bd .bd-action i { font-size: 14px; font-weight: 700; }
 .combat-bd .bd-action.fermee { flex-basis: 124px; max-width: 150px; }
 .combat-bd .bd-legende { font-size: 12.5px; }
+
+/* L'atout de style de chacun, au début du combat ; la case de la spéciale fermée. */
+.combat-bd .bd-atout { margin: 0; width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; background: rgba(6,17,39,.6); border-left: 4px solid var(--rouge); font-size: 13px; line-height: 1.25; }
+.combat-bd .bd-atout.lui { border-left-color: #2f63d8; }
+.combat-bd .bd-atout b { font-family: var(--police); text-transform: uppercase; color: var(--bd-or); margin-right: 4px; }
+.combat-bd .bd-etoile { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; border: 3px solid #4a5163; color: #4a5163; font-size: 28px; line-height: 1; }

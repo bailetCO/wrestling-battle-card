@@ -3014,8 +3014,28 @@ export const REGLES = {
       actionPourTous: 'attaque_base',
       recharges: [{ coutMin: 7, tours: 2 }, { coutMin: 5, tours: 1 }],
       rechargeFamille: { contre: 1 } as Record<string, number>,
+      // Bonus de la grosse attaque (12/12/2026) : réussie sur une ouverture, elle marque `bonusOuverture` de plus ;
+      // une action ne marque jamais plus de `maxPointsAction` en un tour.
+      bonusOuverture: 2, maxPointsAction: 8,
+      // L'action spéciale se prépare : jouable seulement après une action réussie d'une des familles `specialeApres`
+      // (ou le déclencheur de l'atout de style), pendant `ouvertureTours` tours. Sa recharge habituelle reste.
+      specialeApres: ['feinte'] as string[],
+      // L'atout de chaque style (un seul par lutteur) : `declencheur` prépare aussi la grosse attaque et la spéciale
+      // (contre, defense, ou petiteAttaque réussie) ; `dureeEnPlus` : sa préparation dure plus longtemps ;
+      // `rechargeEnMoins` : ses recharges sont plus courtes ; `feinteRecharge` : sa feinte réussie enlève des tours
+      // à ses recharges en cours. `texte` : la ligne montrée au début du combat.
+      atouts: {
+        attaquant: { declencheur: 'contre', texte: 'Un contre réussi prépare aussi ta grosse attaque et ta spéciale.' },
+        contreur: { declencheur: 'defense', texte: 'Une défense réussie prépare aussi ta spéciale.' },
+        finisseur: { declencheur: 'petiteAttaque', texte: 'Une petite attaque réussie prépare aussi ta grosse attaque et ta spéciale.' },
+        technicien: { dureeEnPlus: 1, texte: 'Ta préparation dure 2 tours au lieu d\'1.' },
+        endurant: { rechargeEnMoins: 1, texte: 'Tes recharges durent 1 tour de moins.' },
+        ruse: { feinteRecharge: 1, texte: 'Une feinte réussie enlève 1 tour à tes recharges.' },
+      } as Record<string, { declencheur?: 'contre' | 'defense' | 'petiteAttaque'; dureeEnPlus?: number; rechargeEnMoins?: number; feinteRecharge?: number; texte: string }>,
       // L'ordinateur : ce que vaut pour lui, en points, une ouverture prête à servir (il la prépare donc exprès).
-      ordi: { ouvertureVaut: 1.5 },
+      // `envieGrosse` / `envieSpeciale` : la chance qu'il joue sa grosse attaque ouverte, ou sa spéciale préparée, plutôt
+      // que le choix prudent de son cerveau (sans cela, il ne s'en sert presque jamais et les combats sont plats).
+      ordi: { ouvertureVaut: 1.5, envieGrosse: 0.65, envieSpeciale: 0.5 },
     },
     // L'hologramme en pied du début et de la fin (src/monde/hologramme.ts) : écart entre les deux lutteurs et carrure (m), champ de la
     // caméra (degrés), marge autour d'eux, angle de trois quarts et balancement (radians), flottement (m).
@@ -3034,7 +3054,7 @@ export const REGLES = {
     },
     mecheOrdiS: 0, // contre l'ordinateur : pas de mèche, on prend son temps (0 = aucune)
     mecheLigneS: 10, // en ligne : 10 s pour choisir ; pas de réponse = action ratée
-    hologrammeMs: 2600, // l'avatar du joueur en hologramme face à l'adversaire, au début et à la fin
+    hologrammeMs: 4200, // l'avatar du joueur en hologramme face à l'adversaire, au début et à la fin
     sceneMinMs: 900, // la case de la technique reste au moins ce temps avant qu'on puisse tourner la page
     // L'habillage se décline par lieu du monde et par cadre (arène, dehors…). Pour l'instant un seul : celui du jeu.
     themeDefaut: 'wbc',
@@ -3051,12 +3071,14 @@ export const REGLES = {
       question: 'Glisse la case : que fais-tu ?', quelle: { attaque: 'Quelle attaque ?', defense: 'Quelle défense ?', feinte: 'Quelle feinte ?', contre: 'Quel contre ?' },
       changer: 'Glisse encore pour changer de famille.', page: 'Touche ou glisse pour tourner la page',
       debut: 'Le combat commence', victoire: 'Victoire', defaite: 'Défaite', planche: 'La planche du combat', continuer: 'Continuer',
-      vide: 'Rien à jouer dans cette famille', verrouillee: 'Famille verrouillée pour ce tour', tour: 'tour', tours: 'tours',
+      vide: 'Rien à jouer dans cette famille', verrouillee: 'Famille verrouillée pour ce tour', tour: 'tour', tours: 'tours', atout: 'Ton atout', atoutLui: 'Son atout',
       // La légende écrite sur une case fermée : courte, elle dit pourquoi (Corentin, 12/12/2026).
       blocages: {
         defenseRatee: 'Ta défense a raté', contreAdverse: 'Tu viens d\'être contré', adverse: 'Bloqué par l\'adversaire',
         recharge: 'Recharge : {n} tour', recharges: 'Recharge : {n} tours',
-        aPreparer: 'Réussis d\'abord une feinte ou une défense', energie: 'Pas assez d\'énergie',
+        aPreparer: 'Réussis d\'abord {sources}', energie: 'Pas assez d\'énergie',
+        speciale: 'Spéciale', specialeRecharge: 'Recharge : {n} tour', specialeRecharges: 'Recharge : {n} tours', specialeTard: 'Trop tard dans le combat',
+        sources: { feinte: 'une feinte', defense: 'une défense', contre: 'un contre', petiteAttaque: 'une petite attaque' } as Record<string, string>, ou: ' ou ',
       },
     },
   },

@@ -1,8 +1,8 @@
 // Le combat « BD à glisser » : le geste, le thème par lieu, la case d'un tour (src/moteur/combat-bd.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blocageBD, REGLES, ACTIONS, LUTTEURS, actionsDe, rechargeDe, toursDeRecharge, actionsJouables, activerReglesBD, choixPossibles, peutJouerSpeciale, verrousBD, caseDuTour, creerCombat, creerHasard, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, rappelBD, mecheBD, onomatopeeBD, themeCombatBD } from '../src/moteur';
-import { c, combatTest, testeur, tour } from './outils';
+import { choixOrdiBD, choixCerveau, blocageBD, blocageSpecialeBD, atoutEnMotsBD, REGLES, ACTIONS, LUTTEURS, actionsDe, rechargeDe, toursDeRecharge, actionsJouables, activerReglesBD, choixPossibles, peutJouerSpeciale, verrousBD, caseDuTour, creerCombat, creerHasard, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, rappelBD, mecheBD, onomatopeeBD, themeCombatBD } from '../src/moteur';
+import { c, combatTest, testeur, toujours, tour } from './outils';
 
 const B = REGLES.combatBD;
 
@@ -132,7 +132,7 @@ test('combo et spéciale (BD) : ils se passent d\'ouverture', () => {
   e.joueurs[0].derniereReussie = REGLES.combos.niveauDouble.avant;
   assert.ok(actionsJouables(e, 0).includes(REGLES.combos.niveauDouble.apres));
   // Spéciale : dès qu'elle est permise, elle est proposée même pour une grosse attaque à préparer.
-  const s = bd(); s.tour = REGLES.speciale.premierTour;
+  const s = bd(); s.tour = REGLES.speciale.premierTour; s.joueurs[0].specialePrete = 1;
   assert.ok(peutJouerSpeciale(s, 0, 'double_jambe'));
   assert.ok(choixPossibles(s, 0).some((x) => x.action === 'double_jambe' && x.speciale));
   assert.ok(!choixPossibles(s, 0).some((x) => x.action === 'double_jambe' && !x.speciale));
@@ -225,7 +225,7 @@ test('légende d\'une case fermée (BD) : chaque blocage dit sa cause, courte ; 
   const X = B.textes.blocages;
   let e = bd();
   assert.equal(blocageBD(e, 0, 'attaque_base'), null);
-  assert.equal(blocageBD(e, 0, 'double_jambe')?.texte, X.aPreparer);
+  assert.equal(blocageBD(e, 0, 'double_jambe')?.texte, 'Réussis d\'abord une feinte ou une défense');
   e = tour(bd(), c('feinte'), c('defense')); // B rate sa défense : sa feinte est fermée
   assert.equal(blocageBD(e, 1, 'feinte')?.texte, X.defenseRatee);
   e = tour(bd(), c('contre'), c('attaque_base')); // A contre : B ne défend pas, et le contre de A recharge
@@ -235,7 +235,7 @@ test('légende d\'une case fermée (BD) : chaque blocage dit sa cause, courte ; 
   assert.equal(blocageBD(e, 0, 'german_suplex')?.texte, X.recharges.replace('{n}', '2'));
   e = bd(); e.joueurs[0].endurance = 1;
   assert.equal(blocageBD(e, 0, 'attaque_base')?.texte, X.energie);
-  for (const t of Object.values(X)) assert.ok(t.length <= 42, t);
+  for (const t of Object.values(X)) if (typeof t === 'string') assert.ok(t.length <= 42, t);
 });
 
 test('action perdante (BD) : elle ne marque rien ; la Parade battue par un contre ou une feinte ne prend pas son point', () => {
@@ -253,5 +253,106 @@ test('action perdante (BD) : elle ne marque rien ; la Parade battue par un contr
     const j = e.journal.join(' ');
     if (/de B (l'emporte|prend)/.test(j)) assert.equal(e.joueurs[0].score, 0, `${a} contre ${b}`);
     if (/de A (l'emporte|prend)/.test(j)) assert.equal(e.joueurs[1].score, 0, `${a} contre ${b}`);
+  }
+});
+
+// ---- Bonus d'ouverture, spéciale à préparer, atouts de style (12/12/2026). ----
+const bdStyle = (a: string | null, b: string | null = null) => activerReglesBD(combatTest(), [a, b]);
+
+test('bonus d\'ouverture (BD) : la grosse attaque préparée marque 2 de plus, jamais plus de 8 par action', () => {
+  const sans = bd(); sans.joueurs[0].derniereReussie = REGLES.combos.niveauDouble.avant; // jouable par combo, sans ouverture
+  const avec = bd(); avec.joueurs[0].ouverture = 1;
+  const a = tour(avec, c('ceinture_arriere'), c('feinte')).joueurs[0].score;
+  assert.equal(a, ACTIONS.ceinture_arriere.points + R.bonusOuverture);
+  // Le plafond : bonus de feinte + ouverture sur une attaque à 5 points ne dépasse pas 8.
+  const gros = bd(); gros.joueurs[0].ouverture = 1; gros.joueurs[0].bonusFeinte = 2;
+  const g = tour(gros, c('german_suplex'), c('feinte')).joueurs[0];
+  assert.ok(g.prises.every((p) => p <= R.maxPointsAction));
+  assert.equal(g.prises[0], Math.min(R.maxPointsAction, ACTIONS.german_suplex.points + REGLES.bonusFeinte + R.bonusOuverture));
+  // Une petite attaque ne prend pas le bonus.
+  const petite = bd(); petite.joueurs[0].ouverture = 1;
+  assert.equal(tour(petite, c('attaque_base'), c('feinte')).joueurs[0].score, ACTIONS.attaque_base.points);
+  void sans;
+});
+
+test('spéciale (BD) : à préparer par une feinte réussie ; la jouer consomme la préparation', () => {
+  let e = bd(); e.tour = REGLES.speciale.premierTour;
+  assert.ok(!choixPossibles(e, 0).some((x) => x.speciale));
+  assert.equal(blocageSpecialeBD(e, 0), 'Réussis d\'abord une feinte');
+  e = tour(e, c('feinte'), c('defense'));
+  assert.equal(e.joueurs[0].specialePrete, R.ouvertureTours);
+  assert.ok(choixPossibles(e, 0).some((x) => x.speciale));
+  assert.equal(blocageSpecialeBD(e, 0), null);
+  const sp = choixPossibles(e, 0).find((x) => x.speciale)!;
+  e = tour(e, sp, c('defense'));
+  assert.ok(!e.joueurs[0].specialePrete || ACTIONS[sp.action as keyof typeof ACTIONS].famille === 'feinte');
+  // Une défense réussie ouvre la grosse attaque mais ne prépare pas la spéciale (sauf pour le contreur).
+  const d = tour(bd(), c('defense'), c('attaque_base'));
+  assert.ok(d.joueurs[0].ouverture && !d.joueurs[0].specialePrete);
+  // Le jeu classique garde sa spéciale libre.
+  const k = combatTest(); k.tour = REGLES.speciale.premierTour;
+  assert.ok(choixPossibles(k, 0).some((x) => x.speciale));
+});
+
+test('atouts de style (BD) : les trois déclencheurs', () => {
+  // Attaquant : un contre réussi prépare la grosse attaque et la spéciale ; sans l'atout, non.
+  let e = tour(bdStyle('attaquant'), c('contre'), c('attaque_base'));
+  assert.ok(e.joueurs[0].ouverture && e.joueurs[0].specialePrete);
+  e = tour(bdStyle(null), c('contre'), c('attaque_base'));
+  assert.ok(!e.joueurs[0].ouverture && !e.joueurs[0].specialePrete);
+  // Contreur : une défense réussie prépare aussi la spéciale.
+  e = tour(bdStyle('contreur'), c('defense'), c('attaque_base'));
+  assert.ok(e.joueurs[0].ouverture && e.joueurs[0].specialePrete);
+  // Finisseur : une petite attaque réussie prépare ; une grosse, non.
+  e = tour(bdStyle('finisseur'), c('attaque_base'), c('feinte'));
+  assert.ok(e.joueurs[0].ouverture && e.joueurs[0].specialePrete);
+  const f = bdStyle('finisseur'); f.joueurs[0].ouverture = 1;
+  assert.ok(!tour(f, c('double_jambe'), c('feinte')).joueurs[0].specialePrete);
+  assert.equal(blocageBD(bdStyle('attaquant'), 0, 'double_jambe')?.texte, 'Réussis d\'abord une feinte ou une défense ou un contre');
+});
+
+test('atouts de style (BD) : technicien, endurant, rusé', () => {
+  // Technicien : sa préparation dure un tour de plus.
+  let e = tour(bdStyle('technicien'), c('feinte'), c('defense'));
+  assert.equal(e.joueurs[0].ouverture, R.ouvertureTours + 1);
+  assert.equal(e.joueurs[0].specialePrete, R.ouvertureTours + 1);
+  // Endurant : ses recharges durent un tour de moins.
+  e = bdStyle('endurant'); e.joueurs[0].ouverture = 1;
+  e = tour(e, c('ceinture_arriere'), c('feinte'));
+  assert.equal(toursDeRecharge(e, 0, 'ceinture_arriere'), rechargeDe('ceinture_arriere') - 1);
+  e = tour(bdStyle('endurant'), c('contre'), c('attaque_base'));
+  assert.equal(toursDeRecharge(e, 0, 'contre'), 0);
+  // Rusé : sa feinte réussie enlève un tour de plus à ses recharges.
+  const depart = (style: string | null) => { const x = bdStyle(style); x.joueurs[0].recharges = { ceinture_arriere: 2 }; return tour(x, c('feinte'), c('defense')); };
+  assert.equal(toursDeRecharge(depart(null), 0, 'ceinture_arriere'), 1);
+  assert.equal(toursDeRecharge(depart('ruse'), 0, 'ceinture_arriere'), 0);
+  // Chaque style du jeu a sa ligne d'atout, courte.
+  for (const s of ['attaquant', 'contreur', 'finisseur', 'technicien', 'endurant', 'ruse']) {
+    const t = atoutEnMotsBD(bdStyle(s), 0);
+    assert.ok(t && t.length <= 80, s);
+  }
+  assert.equal(atoutEnMotsBD(bdStyle('equilibre'), 0), null);
+});
+
+test('ordinateur (BD) : il joue souvent la grosse attaque qu\'il a ouverte et la spéciale qu\'il a préparée', () => {
+  const O = R.ordi;
+  const ouvert = bd(); ouvert.joueurs[1].ouverture = 1;
+  const g = choixOrdiBD(ouvert, 1, toujours(0), 'normal'); // tirage sous l'envie : il se sert de son ouverture
+  assert.ok(!g.speciale && rappelBD(ouvert, 1, g).ouverte);
+  const pret = bd(); pret.tour = REGLES.speciale.premierTour; pret.joueurs[1].specialePrete = 1;
+  assert.equal(choixOrdiBD(pret, 1, toujours(0), 'normal').speciale, true);
+  // Sans rien de préparé, et dans le jeu classique : le choix de son cerveau, inchangé.
+  const h1 = creerHasard(5), h2 = creerHasard(5);
+  assert.deepEqual(choixOrdiBD(bd(), 1, h1, 'normal'), choixCerveau(bd(), 1, h2, 'normal'));
+  assert.ok(O.envieGrosse > 0 && O.envieGrosse <= 1 && O.envieSpeciale > 0 && O.envieSpeciale <= 1);
+});
+
+test('plafond (BD) : aucune prise ne dépasse 8 points, quelle que soit l\'action', () => {
+  const ids = (Object.keys(ACTIONS) as (keyof typeof ACTIONS)[]).filter((a) => a !== 'fuite');
+  for (const a of ids) for (const b of ids) for (const sp of [false, true]) {
+    const e0 = bd(); e0.tour = 3;
+    for (const l of e0.joueurs) { l.ouverture = 1; l.specialePrete = 1; l.bonusFeinte = 2; l.bonusEnchainement = true; }
+    let e; try { e = tour(e0, c(a, sp), c(b)); } catch { continue; }
+    for (const l of e.joueurs) assert.ok(l.prises.every((p) => p <= R.maxPointsAction), `${a} contre ${b}`);
   }
 });

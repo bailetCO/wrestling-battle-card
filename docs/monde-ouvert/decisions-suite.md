@@ -1215,3 +1215,15 @@ dans l'arène, Légendaire dans la tour.
 - **3D** : Corentin voulait les personnages normaux, pas en hologramme (malentendu sur le mot). Début : en garde, face à
   face. Fin : l'arbitre du club lève le bras du gagnant, le perdant baisse la tête.
 - **À faire** : relier le personnage 3D des autres adversaires (`REGLES.combatBD.persos`) ; poses à affiner sur téléphone.
+
+## Combat BD : bonus d'ouverture, spéciale à préparer, atouts de style (Corentin, 12/12/2026) — codé, combat BD seulement
+
+- **Choix (QCM)** : +2 points pour une grosse attaque réussie sur une ouverture, plafond de 8 points par action ;
+  spéciale à préparer par une feinte réussie ; six atouts de style ; la Parade perdante ne marque plus (BD seulement).
+- **Mesure (400 combats ordinateur contre ordinateur, niveau normal, avec atouts)** : 16,2 tours par combat ; grosses
+  attaques 5,1 % des actions, spéciales 5,4 % ; 3 combats sur 10 sans grosse attaque ; aucune prise au-dessus de 8.
+  Victoires par style (hors miroirs) : finisseur 53 %, attaquant 53 %, endurant 51 %, contreur 50 %, rusé 47 %,
+  technicien 44 % (une centaine de combats par style : écarts de quelques points non significatifs ; le technicien est à
+  surveiller).
+- **Ordinateur** : sans coup de pouce il ne jouait ses grosses attaques et ses spéciales que 2 à 3 % du temps (combats de
+  19 tours). Il joue maintenant ce qu'il a préparé 65 % (grosse attaque) et 50 % (spéciale) du temps.

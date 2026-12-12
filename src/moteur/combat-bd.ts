@@ -3,8 +3,11 @@
 // (glisser la case vers une famille), le thème d'habillage selon le lieu, et la « case » qui raconte un tour joué.
 // Les chiffres et les textes : REGLES.combatBD (src/moteur/config.ts).
 
-import { aPreparer, actionsDe, coutDuTour, comboPossible, estGrosseAttaque, estInterdite, toursDeRecharge, zoneEndurance } from './combat';
-import { REGLES } from './config';
+import { aPreparer, actionsDe, atoutBD, coutDuTour, peutJouerSpeciale, sourcesPreparationBD, specialeOuverte, comboPossible, estGrosseAttaque, estInterdite, toursDeRecharge, zoneEndurance } from './combat';
+import { ACTIONS, REGLES } from './config';
+import { choixCerveau, choixPossibles, type NiveauCerveau } from './cerveau';
+import { reussit, type Hasard } from './hasard';
+import type { StyleLutte } from './styles';
 import type { Choix, EtatCombat, IdAction, Joueur } from './types';
 
 const B = REGLES.combatBD;
@@ -102,15 +105,56 @@ export function verrousBD(e: EtatCombat, j: Joueur): { familles: FamilleBD[]; aP
   return { familles, aPreparer: libres.filter((a) => toursDeRecharge(e, j, a) === 0 && aPreparer(e, j, a)), recharges };
 }
 
+/** « une feinte ou une défense » : ce qui prépare la grosse attaque ou la spéciale de ce lutteur, en mots. */
+function sourcesEnMots(l: EtatCombat['joueurs'][number], quoi: 'ouverture' | 'speciale'): string {
+  const X = B.textes.blocages;
+  return sourcesPreparationBD(l, quoi).map((s) => X.sources[s] ?? s).join(X.ou);
+}
+
+/** L'action spéciale de `j` à ce tour : null si elle est jouable sur au moins une action, sinon la légende courte qui
+ *  dit pourquoi elle est fermée (à préparer, en recharge, trop tard). */
+export function blocageSpecialeBD(e: EtatCombat, j: Joueur): string | null {
+  const l = e.joueurs[j], X = B.textes.blocages, S = REGLES.speciale;
+  if (!e.bd || actionsDe(l).some((a) => peutJouerSpeciale(e, j, a))) return null;
+  if (!specialeOuverte(e, j)) {
+    if (l.dernierSpecialTour !== null && e.tourGlobal - l.dernierSpecialTour <= S.toursRecharge) {
+      const n = S.toursRecharge - (e.tourGlobal - l.dernierSpecialTour) + 1;
+      return (n > 1 ? X.specialeRecharges : X.specialeRecharge).replace('{n}', String(n));
+    }
+    if (e.periode === 3 && e.tour > S.periode3DernierTour) return X.specialeTard;
+  }
+  if (!(l.specialePrete ?? 0)) return X.aPreparer.replace('{sources}', sourcesEnMots(l, 'speciale'));
+  return null; // préparée, mais aucune action de sa famille n'est jouable : les cases grisées le disent déjà
+}
+
+/** La ligne qui dit l'atout de style de `j` (null : aucun). */
+export const atoutEnMotsBD = (e: EtatCombat, j: Joueur): string | null => atoutBD(e.joueurs[j]).texte ?? null;
+
 /** Pourquoi `j` ne peut pas jouer cette action à ce tour (null : elle est jouable). `texte` : la légende courte à
  *  écrire sur la case ; `signe` : le petit signe de l'étiquette. Ordre : verrou, recharge, à préparer, énergie. */
 export function blocageBD(e: EtatCombat, j: Joueur, id: IdAction): { cause: 'verrou' | 'recharge' | 'aPreparer' | 'energie'; signe: string; texte: string } | null {
   const l = e.joueurs[j], X = B.textes.blocages;
   if (id === 'fuite') return null;
-  if (estInterdite(l, id)) return { cause: 'verrou', signe: '🔒', texte: X[l.interdit?.raison as keyof typeof X] ?? X.adverse };
+  const parRaison: Record<string, string> = { defenseRatee: X.defenseRatee, contreAdverse: X.contreAdverse };
+  if (estInterdite(l, id)) return { cause: 'verrou', signe: '🔒', texte: parRaison[l.interdit?.raison ?? ''] ?? X.adverse };
   const n = toursDeRecharge(e, j, id);
   if (n > 0) return { cause: 'recharge', signe: '⏳', texte: (n > 1 ? X.recharges : X.recharge).replace('{n}', String(n)) };
-  if (aPreparer(e, j, id)) return { cause: 'aPreparer', signe: '🔒', texte: X.aPreparer };
+  if (aPreparer(e, j, id)) return { cause: 'aPreparer', signe: '🔒', texte: X.aPreparer.replace('{sources}', sourcesEnMots(l, 'ouverture')) };
   if (coutDuTour(e, j, id) > l.endurance) return { cause: 'energie', signe: '⚡', texte: X.energie };
   return null;
+}
+
+/** Le choix de l'ordinateur en combat BD : celui de son cerveau, sauf quand il tient une grosse attaque ouverte ou une
+ *  spéciale préparée, qu'il joue alors souvent (REGLES.combatBD.regles.ordi) : il se sert de ce qu'il a préparé. */
+export function choixOrdiBD(e: EtatCombat, j: Joueur, hasard: Hasard, niveau: NiveauCerveau, style: StyleLutte | null = null): Choix {
+  const prudent = choixCerveau(e, j, hasard, niveau, style);
+  if (!e.bd) return prudent;
+  const O = B.regles.ordi, possibles = choixPossibles(e, j);
+  const pts = (c: Choix) => ACTIONS[c.action as IdAction].points;
+  const meilleur = (l: Choix[]) => l.reduce((a, b) => (pts(b) > pts(a) ? b : a));
+  const speciales = possibles.filter((c) => c.speciale);
+  if (speciales.length && reussit(hasard, O.envieSpeciale)) return meilleur(speciales);
+  const grosses = possibles.filter((c) => !c.speciale && rappelBD(e, j, c).ouverte);
+  if (grosses.length && reussit(hasard, O.envieGrosse)) return meilleur(grosses);
+  return prudent;
 }

@@ -182,10 +182,25 @@ export function aPreparer(etat: EtatCombat, j: Joueur, id: IdAction): boolean {
 }
 // Combat BD : met un combat aux règles BD (à appeler sur un combat tout juste créé). Chaque lutteur y reçoit le
 // « coup de base » (REGLES.combatBD.regles.actionPourTous), pour que personne ne reste sans attaque libre.
-export function activerReglesBD(etat: EtatCombat): EtatCombat {
+// `styles` : le style de lutte de chacun (son atout) ; absent : aucun atout.
+export function activerReglesBD(etat: EtatCombat, styles: [string | null, string | null] = [null, null]): EtatCombat {
   const base = REGLES.combatBD.regles.actionPourTous as IdAction;
-  const avecBase = (l: EtatLutteur): EtatLutteur => (l.def.actions.includes(base) ? l : { ...l, def: { ...l.def, actions: [base, ...l.def.actions] } });
-  return { ...etat, bd: true, joueurs: [avecBase(etat.joueurs[0]), avecBase(etat.joueurs[1])] };
+  const pret = (l: EtatLutteur, style: string | null): EtatLutteur => ({
+    ...l, ...(style ? { styleBD: style } : {}),
+    def: l.def.actions.includes(base) ? l.def : { ...l.def, actions: [base, ...l.def.actions] },
+  });
+  return { ...etat, bd: true, joueurs: [pret(etat.joueurs[0], styles[0]), pret(etat.joueurs[1], styles[1])] };
+}
+// Combat BD : l'atout de style d'un lutteur (objet vide : aucun).
+export function atoutBD(l: Pick<EtatLutteur, 'styleBD'>): (typeof REGLES.combatBD.regles.atouts)[string] | Record<string, never> {
+  return (l.styleBD ? REGLES.combatBD.regles.atouts[l.styleBD] : undefined) ?? {};
+}
+// Combat BD : ce qui, réussi, prépare la grosse attaque (`quoi` : 'ouverture') ou l'action spéciale ('speciale') de ce
+// lutteur : des familles, et « petiteAttaque » pour l'atout du finisseur.
+export function sourcesPreparationBD(l: Pick<EtatLutteur, 'styleBD'>, quoi: 'ouverture' | 'speciale'): string[] {
+  const B = REGLES.combatBD.regles, d = atoutBD(l).declencheur;
+  const base = quoi === 'ouverture' ? B.ouvertureApres : B.specialeApres;
+  return d && !base.includes(d) ? [...base, d] : [...base];
 }
 // Combat BD : les tours d'attente qu'une action impose après usage (0 : aucune).
 export function rechargeDe(id: IdAction): number {
@@ -271,6 +286,7 @@ export function peutJouerSpeciale(etat: EtatCombat, j: Joueur, id: IdAction): bo
   return (
     l.def.actions.includes(id) && id !== 'fuite' && !estInterdite(l, id) &&
     toursDeRecharge(etat, j, id) === 0 &&
+    (!etat.bd || (l.specialePrete ?? 0) > 0) &&
     ACTIONS[id].famille === l.def.familleSpeciale &&
     specialeOuverte(etat, j) &&
     coutSpeciale(etat, j, id) <= l.endurance
@@ -302,6 +318,7 @@ function nomChoix(l: EtatLutteur, c: Choix): string {
 
 function marquer(e: EtatCombat, j: Joueur, points: number, raison: string) {
   if (points <= 0) return;
+  if (e.bd) points = Math.min(points, REGLES.combatBD.regles.maxPointsAction); // combat BD : jamais plus de 8 points d'un coup
   const l = e.joueurs[j];
   l.score += points;
   l.prises.push(points);
@@ -591,6 +608,7 @@ function finirPeriode(e: EtatCombat, g: Joueur, raison: string) {
     x.attaqueIncontrable = false;
     x.interdit = undefined;
     x.ouverture = 0;
+    x.specialePrete = 0;
     x.recharges = undefined;
     x.attaqueRatee = false;
     x.rabaisAttaque = 0;
@@ -953,7 +971,11 @@ export function jouerTour(
           marquer(e, j, C.brasRouleProjection.points, combo);
           finPeriodeCombo = true;
         } else {
-          marquer(e, j, valeurAttaque(e, j, a.id, endDebut), `${a.nom}${l.bonusFeinte > 0 ? ' + bonus de feinte' : ''}`);
+          // Combat BD : la grosse attaque réussie sur une ouverture marque un bonus ; jamais plus de `maxPointsAction`.
+          const surOuverture = !!e.bd && estGrosseAttaque(a.id) && (l.ouverture ?? 0) > 0;
+          const brut = valeurAttaque(e, j, a.id, endDebut) + (surOuverture ? REGLES.combatBD.regles.bonusOuverture : 0);
+          marquer(e, j, e.bd ? Math.min(brut, REGLES.combatBD.regles.maxPointsAction) : brut,
+            `${a.nom}${l.bonusFeinte > 0 ? ' + bonus de feinte' : ''}${surOuverture ? ' + bonus d\'ouverture' : ''}`);
         }
         if (a.id === 'attaque_base') {
           retirerEndurance(adv, REGLES.attaqueBase.perteEnduranceAdverse);
@@ -1212,17 +1234,27 @@ export function jouerTour(
     }
   }
 
-  // Combat BD : ouvertures et verrous du tour suivant (REGLES.combatBD.regles).
-  const ouvertureSuivante: [boolean, boolean] = [false, false];
+  // Combat BD : préparations (ouverture, spéciale) et verrous du tour suivant (REGLES.combatBD.regles).
+  const ouvertureSuivante: [boolean, boolean] = [false, false], specialeSuivante: [boolean, boolean] = [false, false];
   if (e.bd) {
     const B = REGLES.combatBD.regles;
     for (const j of LES_DEUX) {
       const f = fam[j];
       if (!f) continue;
       const o = autre(j);
-      if (res[j] === 'gagne' && B.ouvertureApres.includes(f)) {
-        ouvertureSuivante[j] = true;
-        if (actionsDe(J[j]).some(estGrosseAttaque)) log(e, `${J[j].def.nom} a trouvé l'ouverture : ses grosses attaques sont prêtes au prochain tour.`);
+      if (res[j] === 'gagne') {
+        // Ce que cette réussite est, pour les préparations : sa famille, et « petiteAttaque » pour une attaque de petit coût.
+        const id = choix[j].action as IdAction;
+        const quoi = [f as string, ...(f === 'attaque' && !estGrosseAttaque(id) ? ['petiteAttaque'] : [])];
+        const prepare = (cible: 'ouverture' | 'speciale') => sourcesPreparationBD(J[j], cible).some((x) => quoi.includes(x) && !(x === 'attaque'));
+        if (prepare('ouverture')) {
+          ouvertureSuivante[j] = true;
+          if (actionsDe(J[j]).some(estGrosseAttaque)) log(e, `${J[j].def.nom} a trouvé l'ouverture : ses grosses attaques sont prêtes au prochain tour.`);
+        }
+        if (prepare('speciale')) {
+          specialeSuivante[j] = true;
+          log(e, `${J[j].def.nom} a préparé son action spéciale.`);
+        }
       }
       // Un seul verrou à la fois : celui du combat BD ne s'ajoute pas à un blocage déjà posé par une action.
       if (res[j] === 'perd' && f === 'defense' && !interditSuivant[j]) {
@@ -1244,16 +1276,24 @@ export function jouerTour(
     J[j].initiative = initiativeSuivante[j];
     J[j].attaqueIncontrable = incontrableSuivant[j];
     J[j].interdit = interditSuivant[j];
-    if (e.bd) J[j].ouverture = ouvertureSuivante[j] ? REGLES.combatBD.regles.ouvertureTours : Math.max(0, (J[j].ouverture ?? 0) - 1);
+    if (e.bd) {
+      const duree = REGLES.combatBD.regles.ouvertureTours + (atoutBD(J[j]).dureeEnPlus ?? 0);
+      J[j].ouverture = ouvertureSuivante[j] ? duree : Math.max(0, (J[j].ouverture ?? 0) - 1);
+      // La spéciale jouée consomme sa préparation.
+      J[j].specialePrete = specialeSuivante[j] ? duree : choix[j].speciale ? 0 : Math.max(0, (J[j].specialePrete ?? 0) - 1);
+    }
     if (e.bd) {
       // Recharges : un tour de moins pour celles qui courent, puis celle de l'action qui vient d'être jouée.
       const r: Partial<Record<IdAction, number>> = {};
-      for (const [k, n] of Object.entries(J[j].recharges ?? {})) if (n! > 1) r[k as IdAction] = n! - 1;
-      const joue = choix[j].action;
+      // Atouts : la feinte réussie du rusé enlève des tours en plus ; les recharges de l'endurant sont plus courtes.
+      const A = atoutBD(J[j]), joue = choix[j].action;
+      const enMoins = 1 + (res[j] === 'gagne' && !sansFamille(joue) && ACTIONS[joue].famille === 'feinte' ? A.feinteRecharge ?? 0 : 0);
+      for (const [k, n] of Object.entries(J[j].recharges ?? {})) if (n! > enMoins) r[k as IdAction] = n! - enMoins;
       if (!sansFamille(joue) && options.sansReponse !== j) {
-        const n = rechargeDe(joue);
+        const court = A.rechargeEnMoins ?? 0;
+        const n = Math.max(0, rechargeDe(joue) - court);
         if (n > 0) r[joue] = n;
-        const nf = REGLES.combatBD.regles.rechargeFamille[ACTIONS[joue].famille] ?? 0;
+        const nf = Math.max(0, (REGLES.combatBD.regles.rechargeFamille[ACTIONS[joue].famille] ?? 0) - court);
         if (nf > 0) for (const a of actionsDe(J[j])) if (a !== 'fuite' && ACTIONS[a].famille === ACTIONS[joue].famille) r[a] = Math.max(r[a] ?? 0, nf);
       }
       J[j].recharges = r;

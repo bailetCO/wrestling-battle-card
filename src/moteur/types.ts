@@ -107,6 +107,8 @@ export interface EtatLutteur {
   attaqueIncontrable: boolean; // Changement de niveau réussi : l'attaque de ce tour ne peut pas être contrée
   souffleUtilise: boolean; // le second souffle a déjà servi dans ce combat
   // Refonte du combat (09/12/2026). Tous facultatifs : un combat commencé avant la mise à jour reste lisible.
+  styleBD?: string; // combat BD : son style de lutte (attaquant, contreur…), qui donne son atout (REGLES.combatBD.regles.atouts)
+  specialePrete?: number; // combat BD : tours pendant lesquels son action spéciale est préparée (0 ou absent : à préparer)
   recharges?: Partial<Record<IdAction, number>>; // combat BD : tours d'attente restants avant de rejouer une action (absent ou 0 : libre)
   ouverture?: number; // combat BD : tours pendant lesquels ses grosses attaques sont jouables (feinte ou défense réussie ; 0 ou absent : fermé)
   interdit?: Interdit; // ce que le lutteur ne peut pas jouer à ce tour (posé par l'action adverse du tour d'avant)

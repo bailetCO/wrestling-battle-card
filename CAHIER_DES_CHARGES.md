@@ -2493,8 +2493,24 @@ La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne c
     dans sa famille, grisée, avec une phrase courte qui dit pourquoi : « Ta défense a raté », « Tu viens d'être
     contré », « Bloqué par l'adversaire », « Recharge : 1 tour », « Réussis d'abord une feinte ou une défense »,
     « Pas assez d'énergie » (`REGLES.combatBD.textes.blocages`).
-  - **L'ordinateur** respecte ces règles et donne de la valeur à une ouverture prête (`ordi.ouvertureVaut`), mais il
-    joue très peu de grosses attaques (voir decisions-suite.md) : à régler.
+  - **Action perdante** (Corentin, 12/12/2026) : en combat BD, l'action qui perd le duel ne marque rien et n'applique
+    aucun effet. La Parade battue par un contre ou une feinte ne prend pas son point (le jeu classique garde sa règle).
+  - **Bonus d'ouverture** (QCM du 12/12/2026) : une grosse attaque réussie sur une ouverture marque **2 points de
+    plus**. **Plafond** : en combat BD, une action ne marque jamais plus de **8 points** d'un coup.
+  - **Action spéciale à préparer** (même QCM) : elle n'est jouable qu'après une **feinte réussie** (ou le déclencheur
+    de l'atout de style), pendant 1 tour ; la jouer consomme la préparation. Sa recharge de 3 tours reste. Fermée, elle
+    a sa case grisée dans sa famille, avec la légende (« Réussis d'abord une feinte », « Recharge : 2 tours »).
+  - **Atout de style** (même QCM ; `REGLES.combatBD.regles.atouts`) : chaque lutteur a un atout selon son style,
+    rappelé d'une ligne au début du combat.
+    - Attaquant : un contre réussi prépare aussi la grosse attaque et la spéciale.
+    - Contreur : une défense réussie prépare aussi la spéciale.
+    - Finisseur : une petite attaque réussie prépare aussi la grosse attaque et la spéciale.
+    - Technicien : sa préparation dure 2 tours au lieu d'1.
+    - Endurant : ses recharges durent 1 tour de moins.
+    - Rusé : une feinte réussie enlève 1 tour à ses recharges en cours.
+    - Équilibré : pas d'atout.
+  - **L'ordinateur** respecte ces règles. Quand il tient une grosse attaque ouverte ou une spéciale préparée, il la
+    joue souvent (`ordi.envieGrosse` 65 %, `ordi.envieSpeciale` 50 %) plutôt que le choix prudent de son cerveau.
 - Le tapis 3D au chrono reste dans le code, en réserve (le robot l'essaie encore avec `TAPIS=1`).
 
 ### Combat au chrono sur le tapis 3D (monde ouvert, Corentin, 10/12/2026)

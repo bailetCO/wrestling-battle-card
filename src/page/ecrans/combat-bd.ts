@@ -7,8 +7,8 @@
 
 import '../combat-bd.css';
 import {
-  ACTIONS, REGLES, caseDuTour, choixCerveau, choixPossibles, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, niveauCerveauMonde,
-  onomatopeeBD, rappelBD, themeCombatBD, verrousBD, activerReglesBD, actionsDe, blocageBD, zoneEndurance,
+  ACTIONS, REGLES, caseDuTour, choixOrdiBD, choixPossibles, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, niveauCerveauMonde,
+  onomatopeeBD, rappelBD, themeCombatBD, verrousBD, activerReglesBD, actionsDe, blocageBD, blocageSpecialeBD, atoutEnMotsBD, styleDeLaCarte, styleAdversaireMonde, zoneEndurance,
   type CaseBD, type Choix, type EtatCombat, type FamilleBD, type HumeurBD, type NiveauCerveau,
 } from '../../moteur';
 import { versionApercu } from '../canal';
@@ -56,7 +56,7 @@ export function ecranBD(qui: string, suite: () => void) {
   const partie = S.partie;
   if (!partie) return;
   // Les règles propres au combat BD (plus frais en % perdu, ouvertures, verrous) : posées au premier tour.
-  if (!partie.etat.bd && partie.etat.tourGlobal === 1) partie.etat = activerReglesBD(partie.etat);
+  if (!partie.etat.bd && partie.etat.tourGlobal === 1) partie.etat = activerReglesBD(partie.etat, [styleDeLaCarte(partie.etat.joueurs[0].def), styleAdversaireMonde(qui, partie.etat.joueurs[1].def)]);
   let e: EtatCombat = partie.etat;
   const h = partie.hasard.fn;
   const niveau: NiveauCerveau = niveauCerveauMonde(qui, partie.expert ? 'expert' : partie.niveau);
@@ -118,6 +118,7 @@ export function ecranBD(qui: string, suite: () => void) {
             <b class="bd-vs">VS</b>
             <div class="bd-avatar">${portrait(e.joueurs[1].def)}<span>${echap(nomLui)}</span></div>
           </div>
+          ${phase === 'debut' ? [0, 1].map((j) => { const t = atoutEnMotsBD(e, j as 0 | 1); return t ? `<p class="bd-atout${j ? ' lui' : ''}"><b>${j ? T.atoutLui : T.atout}</b> ${echap(j ? t.replace(/\b[Tt]a\b/g, 'sa').replace(/\b[Tt]es\b/g, 'ses') : t)}</p>` : ''; }).join('') : ''}
         </section>`;
       // Les deux lutteurs en pied, en 3D (le skin du joueur, le personnage adverse). Si la 3D ne vient pas, les portraits restent.
       const sceneHolo = page.querySelector<HTMLElement>('.bd-holo-scene')!;
@@ -142,6 +143,9 @@ export function ecranBD(qui: string, suite: () => void) {
         const b = blocageBD(e, 0, a);
         return b ? `<button class="bd-action fam-${famille} fermee b-${b.cause}" disabled><u class="bd-rappel fermee">${b.signe}</u><img src="${logo({ action: a })}" alt=""><b>${echap(nomAction({ action: a }))}</b><em class="bd-legende">${echap(b.texte)}</em></button>` : '';
       }).join('');
+      // L'action spéciale fermée a aussi sa case, dans sa famille, avec sa légende (à préparer, en recharge).
+      const speBloquee = famille && famille === e.joueurs[0].def.familleSpeciale ? blocageSpecialeBD(e, 0) : null;
+      const caseSpeciale = speBloquee ? `<button class="bd-action fam-${famille} fermee b-speciale" disabled><u class="bd-rappel fermee">★</u><span class="bd-etoile">★</span><b>${T.blocages.speciale}</b><em class="bd-legende">${echap(speBloquee)}</em></button>` : '';
       page.innerHTML = `${entete()}
         <p class="bd-recit">${recit()}</p>
         <div class="bd-croix${famille ? ' vers-' + directionDeFamille(famille) : ''}">
@@ -150,7 +154,7 @@ export function ecranBD(qui: string, suite: () => void) {
           ${etiquette('defense')}
         </div>
         <h1 class="bd-question">${famille ? T.quelle[famille] : T.question}</h1>
-        ${famille ? `<div class="bd-actions">${actions.length ? actions.map((c) => { const r = rappel(c); return `<button class="bd-action fam-${famille}${r.combo ? ' a-combo' : ''}${r.speciale ? ' a-speciale' : ''}${r.ouverte ? ' a-ouverte' : ''}" data-choix="${cle(c)}"${r.combo ? ` title="${echap(r.combo)}"` : ''}>${r.speciale ? `<u class="bd-rappel speciale">★ ${B.rappels.speciale}</u>` : r.combo ? `<u class="bd-rappel combo">${B.rappels.combo}</u>` : r.ouverte ? `<u class="bd-rappel ouverte">${B.rappels.ouverte}</u>` : ''}<img src="${logo(c)}" alt=""><b>${echap(nomAction(c))}</b>${ACTIONS[c.action as keyof typeof ACTIONS].points ? `<i>${ACTIONS[c.action as keyof typeof ACTIONS].points} pts</i>` : '<i>&nbsp;</i>'}</button>`; }).join('') + fermees : fermees || `<p class="bd-vide">${verrousBD(e, 0).familles.includes(famille) ? T.verrouillee : T.vide}</p>`}</div><p class="bd-aide">${T.changer}</p>` : ''}
+        ${famille ? `<div class="bd-actions">${actions.length ? actions.map((c) => { const r = rappel(c); return `<button class="bd-action fam-${famille}${r.combo ? ' a-combo' : ''}${r.speciale ? ' a-speciale' : ''}${r.ouverte ? ' a-ouverte' : ''}" data-choix="${cle(c)}"${r.combo ? ` title="${echap(r.combo)}"` : ''}>${r.speciale ? `<u class="bd-rappel speciale">★ ${B.rappels.speciale}</u>` : r.combo ? `<u class="bd-rappel combo">${B.rappels.combo}</u>` : r.ouverte ? `<u class="bd-rappel ouverte">${B.rappels.ouverte}</u>` : ''}<img src="${logo(c)}" alt=""><b>${echap(nomAction(c))}</b>${ACTIONS[c.action as keyof typeof ACTIONS].points ? `<i>${ACTIONS[c.action as keyof typeof ACTIONS].points} pts</i>` : '<i>&nbsp;</i>'}</button>`; }).join('') + fermees + caseSpeciale : (fermees + caseSpeciale) || `<p class="bd-vide">${verrousBD(e, 0).familles.includes(famille) ? T.verrouillee : T.vide}</p>`}</div><p class="bd-aide">${T.changer}</p>` : ''}
         <div class="bd-secours">${secours.map((c) => `<button data-choix="${cle(c)}"><img src="${logo(c)}" alt=""><b>${echap(nomAction(c))}</b></button>`).join('')}</div>`;
       brancherGlisse();
       return;
@@ -198,7 +202,7 @@ export function ecranBD(qui: string, suite: () => void) {
     const moi = mesChoix().find((c) => cle(c) === k);
     if (!moi) return false;
     const avant = e;
-    e = jouerTour(e, moi, choixCerveau(e, 1, h, niveau, partie!.style), h);
+    e = jouerTour(e, moi, choixOrdiBD(e, 1, h, niveau, partie!.style), h);
     const c = caseDuTour(avant, e);
     cases.push(c);
     son(onomatopeeBD(c, 0).ton === 'marque' ? 'marque' : onomatopeeBD(c, 0).ton === 'encaisse' ? 'encaisse' : 'bloque');
