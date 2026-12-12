@@ -24,7 +24,7 @@ test('Modèles 3D : chaque créateur branché a son modèle, là où il apparaî
     'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
   };
   for (const [id, nom] of Object.entries(attendus)) assert.equal(modeleDe(id, FICHIERS), nom, id);
-  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'aventurier', 'le modèle de repli du joueur : l’aventurier en tenue de base');
+  assert.equal(modeleDe(MODELE_JOUEUR, FICHIERS), 'aventurier-beach', 'le modèle de repli du joueur : l’aventurier de l’archipel');
 });
 
 test('Modèles 3D : Eric, Tony et Resul portent leur tenue incognito à l’École ; Jo au Marché de Noël garde son modèle habituel en attendant la sienne', () => {
@@ -193,15 +193,17 @@ test('Modèles 3D : en marchant, bras et jambes se balancent en opposition ; à 
   assert.ok(REGLES.monde.modeles.pasPnj > 0);
 });
 
-test('Joueur : aventurier ou aventurière selon le choix du début, dans la tenue de la carte', () => {
-  assert.equal(modeleAventurier('lutteur'), 'aventurier');
-  assert.equal(modeleAventurier('lutteuse'), 'aventuriere');
-  assert.equal(modeleAventurier(undefined, 'ile'), 'aventurier', 'pas encore choisi : l’aventurier');
+test('Joueur : aventurier ou aventurière selon le choix du début, dans la tenue de l’aventure', () => {
+  // SBH Adventure (l'archipel de Saint-Barth, tous les lieux sauf ceux d'une autre aventure) : maillot de bain.
+  for (const carte of ['ile', 'montagne', 'sable', 'competition', 'pont-sable', 'evenement', null, undefined]) {
+    assert.equal(modeleAventurier('lutteur', carte), 'aventurier-beach', String(carte));
+    assert.equal(modeleAventurier('lutteuse', carte), 'aventuriere-beach', String(carte));
+  }
+  assert.equal(modeleAventurier(undefined, 'ile'), 'aventurier-beach', 'pas encore choisi : l’aventurier');
   assert.equal(modeleAventurier('lutteur', 'newyork'), 'aventurier-sport');
   assert.equal(modeleAventurier('lutteuse', 'newyork'), 'aventuriere-sport');
-  assert.equal(modeleAventurier('lutteuse', 'saint-barth'), 'aventuriere-beach');
-  assert.equal(modeleAventurier('lutteur', 'japon'), 'aventurier');
-  for (const carte of ['ile', 'montagne', 'sable', 'inconnue', null]) assert.equal(modeleAventurier('lutteuse', carte), 'aventuriere', String(carte));
+  assert.equal(M.tenueParAventure.jap, 'base', 'Japan Adventure : la tenue de base');
+  assert.equal(M.joueur, modeleAventurier(undefined, null), 'le modèle de repli est celui de l’archipel');
 });
 
 test('Joueur : la carte d’un lieu est le lieu de plein air où il se trouve ; chaque tenue a ses deux fichiers', () => {
@@ -211,7 +213,9 @@ test('Joueur : la carte d’un lieu est le lieu de plein air où il se trouve ; 
   assert.equal(carteDuLieu('vestiaire', LIEUX), 'ile');
   assert.equal(carteDuLieu('inconnu', LIEUX), 'inconnu');
   assert.equal(carteDuLieu(null, LIEUX), null);
-  assert.ok(M.tenues[M.tenueDefaut]);
-  for (const tenue of Object.values(M.tenueParCarte)) assert.ok(M.tenues[tenue], `tenue inconnue : ${tenue}`);
+  const aventures = REGLES.hall.aventures.map((a) => a.id);
+  assert.ok(M.tenues[M.tenueDefaut] && aventures.includes(M.aventureDefaut));
+  for (const [aventure, tenue] of Object.entries(M.tenueParAventure)) assert.ok(aventures.includes(aventure) && M.tenues[tenue], `${aventure} → ${tenue}`);
+  for (const [carte, aventure] of Object.entries(M.aventureParCarte)) assert.ok(LIEUX[carte] && !LIEUX[carte].dehors && aventures.includes(aventure), `${carte} → ${aventure}`);
   for (const t of Object.values(M.tenues)) for (const f of [t.lutteur, t.lutteuse]) assert.ok(FICHIERS.includes(f) && M.detailles.includes(f), f);
 });

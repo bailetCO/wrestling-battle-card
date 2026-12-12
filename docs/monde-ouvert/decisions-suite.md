@@ -1108,3 +1108,8 @@ dans l'arène, Légendaire dans la tour.
 - Micka (nouvelle génération du 12/12/2026, accord de Corentin) : converti, allégé (250 Ko), rangé dans `enReserve` pour
   son skin (proposé au joueur qui a une carte de Micka) ; pas de personnage du monde. Réserves de la discussion
   locale : 3 doigts par main, cape qui se déforme en se pliant, pas d'écusson.
+- Précision de Corentin (12/12/2026) : « Saint-Barth » = l'aventure SBH du Hall, c'est-à-dire tout l'archipel actuel.
+  La tenue suit donc l'aventure : SBH → maillot de bain (îles, ponts, salles), USA → sport, Japan → base
+  (`tenueParAventure`, `aventureParCarte`, `aventureDefaut`). Le modèle de repli du joueur est l'aventurier de plage.
+- À trancher plus tard : les « tenues » du casier (aventure, sport, beach : `REGLES.tenues`, choisies par le joueur,
+  elles changent son buste dans les bulles) ne sont plus liées au personnage 3D, qui suit l'aventure.
