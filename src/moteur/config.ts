@@ -2294,7 +2294,11 @@ export const REGLES = {
     // dessiné (cadence 1) ; la cadence suit la vitesse du personnage sans sortir des bornes `cadence`. `fondu` :
     // secondes pour passer d'un mouvement à l'autre ; `poidsMax` : le poids du fichier, en octets (un test le garde). Un modèle à pièces rigides garde le balancement ci-dessus.
     animations: { attente: 'idle', marche: { clip: 'walk', vitesse: 1.3 }, course: { clip: 'run', vitesse: 2.5 }, seuilCourse: 6.5,
-      cadence: [0.7, 1.5] as [number, number], fondu: 0.2, poidsMax: 450_000 },
+      cadence: [0.7, 1.5] as [number, number], fondu: 0.2, poidsMax: 450_000,
+      // Les gestes (12/12/2026). `salut` : le joueur arrive près d'un personnage, il le salue de la main (`duree` secondes),
+      // puis plus avant `pause` secondes. `parle` : tant que sa fenêtre est ouverte ou qu'il dit sa phrase. `hoche` : il
+      // hoche la tête quand il a fini de parler.
+      salut: { clip: 'wave', duree: 3, pause: 30 }, parle: 'talk', hoche: { clip: 'nod', duree: 1.6 } },
     // Les modèles 3D des créateurs (Corentin, 10/12/2026 ; règles : src/moteur/modeles-monde.ts ; fichiers :
     // src/monde/modeles/<nom>.glb, six pièces rigides). `joueur` : le modèle du joueur. `personnages` : identifiant
     // du personnage dans un lieu → son modèle ; un personnage absent de la liste garde sa silhouette provisoire.

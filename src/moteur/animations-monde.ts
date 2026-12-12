@@ -15,3 +15,29 @@ export function mouvementDeplacement(vitesse: number): Mouvement {
   const m = vitesse >= A.seuilCourse ? A.course : A.marche;
   return { clip: m.clip, cadence: Math.min(A.cadence[1], Math.max(A.cadence[0], vitesse / m.vitesse)) };
 }
+
+/** Les gestes d'un personnage : ce qu'il faisait à l'instant d'avant, et le geste en cours (jusqu'à `fin`, secondes). */
+export interface EtatGestes { pres: boolean; parle: boolean; geste: string | null; fin: number; prochainSalut: number }
+export const sansGeste = (): EtatGestes => ({ pres: false, parle: false, geste: null, fin: 0, prochainSalut: 0 });
+
+/**
+ * Les gestes à l'instant `t` (secondes). Le joueur arrive près de lui (`pres`) : il le salue de la main, une fois, puis
+ * plus avant `salut.pause` secondes. Il `parle` (sa fenêtre est ouverte, ou il dit sa phrase) : le geste s'arrête.
+ * Il finit de parler : il hoche la tête, une fois.
+ */
+export function gestesSuivants(e: EtatGestes, pres: boolean, parle: boolean, t: number): EtatGestes {
+  const A = REGLES.monde.animations;
+  let { geste, fin, prochainSalut } = e;
+  if (geste && t >= fin) geste = null;
+  if (parle) geste = null;
+  else if (e.parle) { geste = A.hoche.clip; fin = t + A.hoche.duree; }
+  else if (pres && !e.pres && t >= prochainSalut) { geste = A.salut.clip; fin = t + A.salut.duree; prochainSalut = t + A.salut.pause; }
+  return { pres, parle, geste, fin, prochainSalut };
+}
+
+/** Le mouvement d'un personnage : il parle, il fait son geste, sinon il marche ou il attend. */
+export function mouvementPersonnage(e: EtatGestes, vitesse: number): Mouvement {
+  if (e.parle) return { clip: REGLES.monde.animations.parle, cadence: 1 };
+  if (e.geste) return { clip: e.geste, cadence: 1 };
+  return mouvementDeplacement(vitesse);
+}
