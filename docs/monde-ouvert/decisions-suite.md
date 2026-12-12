@@ -1292,3 +1292,4 @@ dans l'arène, Légendaire dans la tour.
 - Gestes branchés (12/12, accord de Corentin) : salut de la main à l'approche (une fois, pause de 30 s), « parle » tant que
   la fenêtre est ouverte ou que la phrase est dite, hochement de tête à la fin. Règle écrite par la discussion
   secondaire, à relire par Corentin sur le film.
+- **Histoire guidée et parcours WATW** (12/12) : proposition dans `histoire-guidee.md` (une mission principale, 3 secondaires au plus ; après SBH, le tour du monde de WATW). Champion du Sénégal : Roky. À valider par Corentin.

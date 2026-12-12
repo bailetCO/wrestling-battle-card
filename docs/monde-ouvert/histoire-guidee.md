@@ -1,0 +1,162 @@
+# L'histoire guidée : Saint-Barth puis le tour du monde de WATW (proposition du 12/12/2026, à valider)
+
+Demande de Corentin (12/12/2026) : une histoire « comme les jeux Pokémon », où le joueur est guidé. Il a toujours
+**une mission principale** en vue et **jusqu'à 2 ou 3 quêtes secondaires**. Il sait toujours où aller. Après
+Saint-Barth, le joueur suit **le parcours réel de Wrestling Around The World** (WATW, 2013-2016), en gardant les pays
+déjà faits dans le jeu, si possible dans l'ordre du voyage.
+
+Page de validation : https://claude.ai/artifact/3iZxLBaaxpZSUw3X3fwjkN
+
+Sources : `vision-grande-aventure.md` (vision validée le 11/12), la page « Les personnages du monde » (idées de
+Corentin du 12/12, https://claude.ai/artifact/JCWHzZEua6nZjEFV1JxP4e), le « Journal WATW – Transcription »
+(https://claude.ai/artifact/Sah2s79SNmcQcwYuhWQtrQ), le code de `monde-ouvert` au 12/12 (`src/page/histoire.ts`,
+`src/moteur/montre.ts`, `src/moteur/mondes.ts`). Rien n'est codé : ce document se valide d'abord.
+
+## 1. Ce qui gêne aujourd'hui (analyse du code au 12/12)
+
+| Problème | Où | Effet pour le joueur |
+|---|---|---|
+| L'histoire (33 quêtes) parle surtout du jeu de cartes : Carrière, fusion, mode auto, division en ligne. | `histoire.ts` | La mission principale envoie dans un menu, pas à un endroit du monde. |
+| Quatre fils d'avancée séparés : les 33 quêtes, l'album des îles (mi-parcours = 2 pages), la fin de SBH (les 5 lutteurs de l'Île des Lutteurs), les quêtes mystère. | `histoire.ts`, `album.ts`, `mondes.ts` | Le joueur ne sait pas lequel suivre ni ce qui fait avancer l'aventure. |
+| L'objectif du haut change de sujet : un cadeau, une récompense, Noël ou le championnat passent **avant** l'histoire. | `montre.ts`, `objectifMontre` | La mission principale disparaît dès qu'un cadeau arrive. |
+| Certaines quêtes principales sont en ligne (Argent, Or) ou demandent 12 nations en Carrière. | quêtes 10, 14, 22, 25, 28, 30 | Mur de progression, sans lien avec l'île. |
+| La quête 20 demande de battre Cocoach, alors que l'histoire dit qu'il a disparu. | `histoire.ts` | Incohérence. |
+
+Ce qui marche déjà et se garde : la bande « objectif » en haut, le bouton « Y aller » qui calcule le chemin
+(`versCible`), les gardiens des ponts qui ferment une île avec une raison, la visite guidée de New York par Darius,
+la montre et ses bulles.
+
+## 2. Les règles du guidage (pour tout le jeu)
+
+1. **Une seule mission principale**, toujours affichée en haut (étoile dorée). Rien ne la remplace : cadeaux,
+   récompenses, Noël et championnat deviennent des pastilles à côté.
+2. **Chaque mission principale vise un personnage ou un lieu du monde**, jamais un menu. « Y aller » pose une flèche
+   au sol et un point sur la mini-carte. Un test vérifiera que chaque mission principale a sa cible.
+3. **Jusqu'à 3 quêtes secondaires suivies** (étoiles argentées), choisies par le joueur dans son carnet. Les autres
+   attendent au Tableau des quêtes. Une secondaire ne bloque jamais l'histoire.
+4. **Signes au-dessus des têtes** : « ! » doré = mission principale, « ! » argenté = secondaire, « ? » = mission
+   à rendre.
+5. **Darius appelle à la fin de chaque mission** (bulle de la montre) et annonce la suivante : jamais de temps mort.
+6. **Une barrière a toujours une raison dans l'histoire** : un gardien fantôme, un pont fermé, un guichet au rideau
+   baissé, un personnage qui dit « pas encore ». Jamais « rien à faire ici » sans indication.
+7. **Si le joueur bloque** (adversaire trop fort), Darius propose une piste : Malik à l'entraînement, Toto au club.
+8. **Une mission principale dure 5 à 15 minutes.** Le jeu de cartes (style, fusion, combos, enchaînement, étoiles,
+   fragments, mode auto) s'apprend par des secondaires courtes, données par les professeurs de l'École et par Tony.
+9. **Les quêtes en ligne** (divisions Argent et Or, inviter un ami, combat entre amis) sont toujours secondaires.
+10. **Un joueur déjà avancé ne perd rien** : ses quêtes faites sont converties en missions équivalentes, et la
+    sauvegarde garde ce qu'elle ne connaît pas (`garderInconnus`).
+
+## 3. Le fil rouge
+
+Le joueur est sélectionné par sa nation pour le Mondial. Darius lui donne un passeport vide et le ticket pour
+Saint-Barth, où Cocoach a disparu. À la fin de Saint-Barth, Cocoach lui confie **son vieux carnet de voyage :
+« Wrestling Around The World »**. Chaque page est une destination du tour du monde qu'il a fait avec son équipe.
+Le joueur refait ce voyage, page après page, tampon après tampon, jusqu'aux Jeux de Rio, où se joue le Mondial.
+« Wrestling family », la phrase qui revient dans tout le journal WATW, devient le mot d'ordre de l'aventure.
+
+## 4. Saint-Barth : « Sur les traces de Cocoach » (20 missions principales)
+
+| N° | Acte | Mission principale | Qui, où | Ce qui s'ouvre | Ancienne quête |
+|---|---|---|---|---|---|
+| 0 | Prologue | Le départ | Darius, au Hall : sélection, passeport, ticket SBH ; Enzo Varga, le Rival, dans l'avion | Saint-Barth | (nouvelle) |
+| 1 | 1. L'arrivée | Le champion de la place | Quentin, place du village : « Cocoach est parti sans nouvelles. Son élève Malik est au dojo. » | Le dojo | (nouvelle) |
+| 2 | 1 | Le premier combat | Darius te donne la montre, Malik te combat ; premier indice de Cocoach | Les secondaires du dojo | 1 « Premier combat » |
+| 3 | 1 | Ton équipe | Eric, au Vestiaire : ton casier, ton équipe, ton style | Le Vestiaire | 2 « Ton style » |
+| 4 | 1 | Le premier pont | Tengiz, gardien du pont de la Montagne | Île Montagne | (pont déjà à la q. 3) |
+| 5 | 2. Les élèves | La trace dans la montagne | Yalouz et Yanis : Cocoach s'entraînait ici ; trouver son objet caché | 2e indice | (nouvelle) |
+| 6 | 2 | Le club sans entraîneur | Darius, au dojo : reprendre le club de Cocoach (10 médailles) | Mon Club | 5 « Ton club » |
+| 7 | 2 | Le pont des compétiteurs | Pedro, gardien du pont Compétition | Île Compétition | (pont déjà à la q. 8) |
+| 8 | 2 | Le premier tournoi | J.M. commente, l'arbitre arbitre : finir sur le podium | La Boutique | 8 « Premier tournoi » |
+| 9 | 2 | L'appel de Darius | Darius, au Hall : visite guidée de New York, puis retour | Aperçu des USA | (mi-parcours existant) |
+| 10 | 3. Le réseau | Le pont de la Sociale | Bakary et Jasur, gardiens | Île Sociale | (pont déjà à la q. 10) |
+| 11 | 3 | La ceinture de Cocoach | Tony, à la Forge : il a forgé la ceinture de Cocoach ; ta première fusion | La Forge, 3e indice | 12 « Montée en puissance » |
+| 12 | 3 | Le pont du Sable | Almaz, Kian et Levan, gardiens | Île du Sable | (pont déjà à la q. 14) |
+| 13 | 3 | Le tournoi de la plage | Christophe : gagner un tournoi individuel ; il montre le chemin de Grand Fond | Grand Fond | 16 « Champion du tournoi » |
+| 14 | 4. La maison | La maison de Grand Fond | Maman et Papa de Coco : la vidéo du dernier entraînement de Cocoach | 4e indice | (nouvelle) |
+| 15 | 4 | Le quad | Ludo trouve les pièces, Tony répare le quad de Cocoach | Le quad | (nouvelle, vision 11/12) |
+| 16 | 4 | Le Rival | Enzo Varga barre la route du Village olympique | La route du Village | 20 « Le rival » (Enzo au lieu de Cocoach) |
+| 17 | 4 | Le grand projet | Le Village olympique : gagner un tournoi par équipe | Le Village olympique | 18 « Esprit d'équipe » |
+| 18 | 5. Le champion | Le cocotier tombé | Quentin : un cocotier est tombé derrière le Morne de l'est | Le bunker | (message existant) |
+| 19 | 5 | L'épreuve de Cocoach | Cocoach te teste avant le combat final | Le combat de champion | 32 « Rival de taille » |
+| 20 | 5 | Le champion de Saint-Barth | Le combat de champion, au bunker | Tampon SBH, carnet WATW, ticket pour les USA, révélation du Mondial | 33 « Le sommet » |
+
+**Secondaires de Saint-Barth** (le joueur en suit 3 au plus) : l'entraînement de Malik ; les quêtes du jour ; la
+Carrière raccourcie à 3 nations (Cocoach, Route des Nations) ; les leçons des professeurs de l'École (combos,
+enchaînement, mode auto, étoile, fragment, carte épique, carte Champion du Monde) ; recruter, acheter un booster ;
+monter le club au niveau 10 ; battre l'ordinateur fort ; gagner un tournoi sans le tableau des perdants ; les
+quêtes en ligne (Argent, Or, inviter un ami, combat entre amis) ; les pages de l'album ; les 5 lutteurs de l'Île des
+Lutteurs ; Maman de Coco, Toto, Ludo, l'avis de recherche, le Coureur, les quêtes mystère.
+
+## 5. Le tour du monde après Saint-Barth : le parcours de WATW
+
+Deux tailles de destination :
+- **Grande destination** (★) : une carte complète, un mode de combat, un champion, un tampon, une page du carnet.
+- **Étape** (◆) : une ville rejointe en train ou en bateau, une lutte locale, un petit champion, un visa. Une séance
+  de jeu suffit.
+
+Ordre : celui du voyage WATW, sauf New York, déjà construit et déjà annoncé à Saint-Barth, qui reste en premier.
+
+| Ordre | Destination | Taille | Ce que WATW y a vécu | Lutte du mode | Déjà dans le jeu |
+|---|---|---|---|---|---|
+| 0 | Saint-Barth (Caraïbes) | ★ | (départ du jeu) | Lutte olympique, combat de cartes | Monde ouvert |
+| 1 | USA : New York (et le Canada en secret) | ★ | Mars 2015 : New York, Ohio, finales NCAA ; lutte inuit sur un lac gelé au Canada ; tournoi de Gotham (2018, 2019) | Lutte universitaire, lutte au sol | Nation USA, New York, tour, arènes, métro |
+| 2 | Suisse : Lausanne et Aarburg | ◆ | Avril 2014 : Musée olympique, la FILA « au grenier » ; août 2015 : lutte à la culotte | Lutte à la culotte (schwingen) | (à faire) |
+| 3 | Italie : Ancône | ◆ | Avril 2014 : le premier ferry | (traversée, une halte) | (à faire) |
+| 4 | Grèce : Olympie, Athènes | ★ | Avril-mai 2014 : la palestre antique, le match d'Athènes (5-0), le théâtre antique | Lutte antique | (à faire ; images d'Olympie en cours chez JARVIS) |
+| 5 | Turquie : Finike, Kirkpinar | ★ | Mai 2014 : 1 000 km pour voir la lutte à l'huile ; Kirkpinar (2018) | Lutte à l'huile | Nation Turquie |
+| 6 | Bulgarie : Samokov, Sofia | ◆ | Mai 2014 : Europe cadets, lutte traditionnelle bulgare | Lutte traditionnelle bulgare | (dans « Europe ») |
+| 7 | Le train du Nord : Serbie, Hongrie, Pologne, Lituanie, Lettonie, Finlande | ◆ (6 haltes) | Mai 2014 : l'équipe continue sans Corentin | Un combat par halte | (dans « Europe ») |
+| 8 | Ouzbékistan : Tachkent | ★ | Sept. 2014 : les Mondiaux, le kourach, le thé, le film au congrès mondial | Kourach | Nation Ouzbékistan |
+| 9 | Asie centrale : Kazakhstan, Kirghizistan | ◆ | (pas dans WATW : nations déjà faites) | Luttes des steppes | Nations Kazakhstan, Kirghizistan |
+| 10 | Japon : Tokyo | ★ | Déc. 2014 : Asakusa, le quartier des sumos, un lycée ; 2016 : échanges féminins | Sumo, lutte féminine | Nation Japon, essai Tokyo |
+| 11 | Azerbaïdjan : Bakou | ★ | Juin 2015 : premiers Jeux européens | Lutte libre et lutte locale | Nation Azerbaïdjan |
+| 12 | Caucase : Géorgie, Iran, Daguestan | ◆ | Daguestan (2019) ; Géorgie et Iran : nations déjà faites | Luttes du Caucase et lutte iranienne | Nations Géorgie, Iran |
+| 13 | Sénégal : Dakar, Gorée | ★ | Oct. 2015 : tournoi de lutte africaine, lutte sur la plage, invitation de « Rocky Balboa » | Laamb ; champion : **Roky** ; Quentin au tournoi de beach wrestling | Nation Afrique |
+| 14 | Bretagne : Brest | ◆ | Avril 2016 : Europe des luttes celtiques | Gouren | (à faire) |
+| 15 | Russie : Moscou | ★ | Mai 2016 : fédération, centre de gréco, musée de la lutte | Gréco, sambo, MMA (vision) ; Cocoach allié | Nation Russie |
+| 16 | Mongolie : Oulan-Bator, la steppe | ★ | Mai 2016 : chez les nomades, lutte mongole | Lutte mongole | (à faire) |
+| 17 | Brésil : Rio | ★ final | Nov. 2015 et août 2016 : les Jeux de Rio, fin de WATW | **Le Mondial** (chaque tour dans une lutte différente) | (à faire) |
+| bonus | La Réunion | ◆ | 2018 : séjour WATW | Moringue | Nation des créateurs « Réunion » |
+
+Remarques :
+- Les 12 nations de cartes restent toutes : 9 deviennent des destinations ou des étapes, « Europe » est répartie dans
+  les étapes européennes.
+- Ce parcours remplace la liste du 11/12 (USA, Japon, Russie, Afrique, puis lots Turquie + Mongolie, Iran + Inde,
+  Suisse + Bretagne, Brésil). L'Inde n'est pas dans WATW : elle sort, sauf avis contraire de Corentin.
+- France (Paris INSEP, Cluses), départ réel de WATW : pas de destination tant que la fédération n'a pas donné son
+  accord pour le mot « France ».
+
+## 6. Le déroulé de chaque grande destination (le même partout, comme une arène Pokémon)
+
+| Pas | Mission principale | Personnage |
+|---|---|---|
+| 1 | L'arrivée : Darius t'accueille ; Resul t'apporte une lettre qui annonce le mode de combat et l'histoire du lieu | Darius, Resul |
+| 2 | Le guide local te fait visiter ; JARVIS t'explique les commandes du monde | Guide local, JARVIS |
+| 3 | Le maître local t'apprend le mode de combat | Maître local |
+| 4 | Trois épreuves, chacune ouvre la zone suivante (gardien fantôme ou habitant qui barre le chemin) | Champions d'épreuve |
+| 5 | Le Rival te barre la route | Enzo Varga |
+| 6 | Cocoach te teste | Cocoach |
+| 7 | Le champion : tampon, page du carnet WATW (avec l'anecdote de Corentin), ticket suivant | Champion local |
+
+Une étape (◆) : arrivée et lettre de Resul, un combat dans la lutte locale, le petit champion, le visa.
+
+**Les personnages qui suivent le joueur partout** (idées de Corentin du 12/12) :
+- Darius guide chaque nouveau monde ; JARVIS explique les commandes et les mises à jour.
+- Resul apporte la lettre d'arrivée. Tony ouvre sa Forge quand l'histoire du monde précédent est finie.
+- Le Défi du jour, près des vestiaires ; Toto au club, toujours prêt à combattre ; Ludo dans un lieu insolite.
+- L'avis de recherche et ses affiches ; le Coureur arrive une fois l'histoire du monde précédent finie.
+- Les gardiens fantômes ont leur zone, menée par Christophe, leur chef et boss final ; les 5 lutteurs de la
+  semaine ont leur zone.
+- J.M. commente les grands combats ; l'arbitre est sur chaque tapis et chaque tournoi.
+- Quentin défie le joueur après chaque nouveau style, et se retrouve au Sénégal, au tournoi de beach wrestling.
+- Coco appelle le joueur toutes les 3 aventures finies pour un défi dans un style déjà débloqué.
+- Yalouz, Yanis, Jo, Marwan et Johnny : dans chaque monde et à la Boutique quand leur événement est actif.
+- Corentin, à la maison : les anecdotes WATW du lieu.
+
+## 7. Questions à trancher avant de coder
+
+1. Ordre des destinations : USA d'abord (déjà construit) puis l'ordre WATW, ou l'ordre WATW strict ?
+2. Fin de Saint-Barth : le combat de champion au bunker (vision du 11/12), ou les 5 lutteurs de l'Île des Lutteurs
+   (code actuel) ? Et qui est au bunker : Cocoach ou Coco ?
+3. Le train du Nord (6 pays où l'équipe est allée sans Corentin) : 6 haltes courtes, ou une seule ?
+4. Le Canada : destination secrète des USA (lac gelé, lutte inuit), ou une étape à part ?

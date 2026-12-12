@@ -110,3 +110,11 @@ Quêtes modifiées ou ajoutées :
 
 ## Questions ouvertes
 - Champion de la Russie : à inventer (Cocoach est un allié).
+
+## Mise à jour du 12/12/2026 : histoire guidée et parcours WATW (proposition, à valider)
+Voir `histoire-guidee.md`. Corentin demande une histoire guidée « comme Pokémon » (une mission principale, 3
+secondaires au plus) et, après Saint-Barth, le parcours réel de Wrestling Around The World (2014-2016), qui
+remplacerait l'ordre USA, Japon, Russie, Afrique et les lots de nations ci-dessus. Le champion de l'Afrique
+(Sénégal) s'appelle **Roky** (Corentin, 12/12). Les idées de Corentin sur les 24 personnages récurrents sont dans
+la page « Les personnages du monde » (https://claude.ai/artifact/JCWHzZEua6nZjEFV1JxP4e) et résumées dans
+`histoire-guidee.md`, partie 6.
