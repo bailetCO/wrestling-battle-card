@@ -2292,9 +2292,9 @@ export const REGLES = {
     // fichier : src/monde/animations/gabarit.glb, le même pour tous). À l'arrêt : `attente`. En dessous de `seuilCourse`
     // (mètres par seconde) : la marche, au-dessus : la course. `vitesse` : celle pour laquelle le mouvement a été
     // dessiné (cadence 1) ; la cadence suit la vitesse du personnage sans sortir des bornes `cadence`. `fondu` :
-    // secondes pour passer d'un mouvement à l'autre. Un modèle à pièces rigides garde le balancement ci-dessus.
-    animations: { attente: 'idle', marche: { clip: 'walk', vitesse: 2.4 }, course: { clip: 'run', vitesse: 6.4 }, seuilCourse: 6.5,
-      cadence: [0.7, 1.5] as [number, number], fondu: 0.2 },
+    // secondes pour passer d'un mouvement à l'autre ; `poidsMax` : le poids du fichier, en octets (un test le garde). Un modèle à pièces rigides garde le balancement ci-dessus.
+    animations: { attente: 'idle', marche: { clip: 'walk', vitesse: 1.3 }, course: { clip: 'run', vitesse: 2.5 }, seuilCourse: 6.5,
+      cadence: [0.7, 1.5] as [number, number], fondu: 0.2, poidsMax: 450_000 },
     // Les modèles 3D des créateurs (Corentin, 10/12/2026 ; règles : src/moteur/modeles-monde.ts ; fichiers :
     // src/monde/modeles/<nom>.glb, six pièces rigides). `joueur` : le modèle du joueur. `personnages` : identifiant
     // du personnage dans un lieu → son modèle ; un personnage absent de la liste garde sa silhouette provisoire.

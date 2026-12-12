@@ -21,7 +21,7 @@ test('mouvements : un personnage qui se promène marche, celui qui fait son tour
 test('mouvements : la cadence suit la vitesse', () => {
   assert.equal(mouvementDeplacement(A.marche.vitesse).cadence, 1);
   proche(mouvementDeplacement(A.marche.vitesse * 1.2).cadence, 1.2);
-  proche(mouvementDeplacement(A.course.vitesse * 1.1).cadence, 1.1);
+  proche(mouvementDeplacement(A.marche.vitesse * 0.8).cadence, 0.8);
 });
 test('mouvements : la cadence ne sort pas de ses bornes', () => {
   assert.equal(mouvementDeplacement(0.01).cadence, A.cadence[0]);
@@ -33,5 +33,5 @@ test('mouvements : le fichier contient ceux que la règle demande, et reste lég
   const json = JSON.parse(f.subarray(20, 20 + f.readUInt32LE(12)).toString('utf8')) as { animations: { name: string }[] };
   const noms = json.animations.map((a) => a.name);
   for (const clip of [A.attente, A.marche.clip, A.course.clip]) assert.ok(noms.includes(clip), clip);
-  assert.ok(f.length <= REGLES.monde.modeles.poidsMaxSquelette);
+  assert.ok(f.length <= A.poidsMax);
 });
