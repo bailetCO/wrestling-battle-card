@@ -105,7 +105,7 @@ Ordre : celui du voyage WATW, sauf New York, déjà construit et déjà annoncé
 | 4 | Grèce : Olympie, Athènes | ★ | Avril-mai 2014 : la palestre antique, le match d'Athènes (5-0), le théâtre antique | Lutte antique | (à faire ; images d'Olympie en cours chez JARVIS) |
 | 5 | Turquie : Finike, Kirkpinar | ★ | Mai 2014 : 1 000 km pour voir la lutte à l'huile ; Kirkpinar (2018) | Lutte à l'huile | Nation Turquie |
 | 6 | Bulgarie : Samokov, Sofia | ◆ | Mai 2014 : Europe cadets, lutte traditionnelle bulgare | Lutte traditionnelle bulgare | (dans « Europe ») |
-| 7 | Le train du Nord : Serbie, Hongrie, Pologne, Lituanie, Lettonie, Finlande | ◆ (6 haltes) | Mai 2014 : l'équipe continue sans Corentin | Un combat par halte | (dans « Europe ») |
+| 7 | Le train du Nord : Serbie, Hongrie, Pologne, Lituanie, Lettonie, Finlande | ◆ (une carte) | Mai 2014 : l'équipe continue sans Corentin | Une seule carte : un train y mène à six lieux différents, un par pays, chacun avec son combat | (dans « Europe ») |
 | 8 | Ouzbékistan : Tachkent | ★ | Sept. 2014 : les Mondiaux, le kourach, le thé, le film au congrès mondial | Kourach | Nation Ouzbékistan |
 | 9 | Asie centrale : Kazakhstan, Kirghizistan | ◆ | (pas dans WATW : nations déjà faites) | Luttes des steppes | Nations Kazakhstan, Kirghizistan |
 | 10 | Japon : Tokyo | ★ | Déc. 2014 : Asakusa, le quartier des sumos, un lycée ; 2016 : échanges féminins | Sumo, lutte féminine | Nation Japon, essai Tokyo |
@@ -153,10 +153,13 @@ Une étape (◆) : arrivée et lettre de Resul, un combat dans la lutte locale, 
 - Yalouz, Yanis, Jo, Marwan et Johnny : dans chaque monde et à la Boutique quand leur événement est actif.
 - Corentin, à la maison : les anecdotes WATW du lieu.
 
-## 7. Questions à trancher avant de coder
+## 7. Décisions de Corentin (12/12/2026)
 
-1. Ordre des destinations : USA d'abord (déjà construit) puis l'ordre WATW, ou l'ordre WATW strict ?
-2. Fin de Saint-Barth : le combat de champion au bunker (vision du 11/12), ou les 5 lutteurs de l'Île des Lutteurs
-   (code actuel) ? Et qui est au bunker : Cocoach ou Coco ?
-3. Le train du Nord (6 pays où l'équipe est allée sans Corentin) : 6 haltes courtes, ou une seule ?
-4. Le Canada : destination secrète des USA (lac gelé, lutte inuit), ou une étape à part ?
+1. **Ordre** : les USA d'abord (déjà construits), puis l'ordre du voyage WATW.
+2. **Fin de Saint-Barth** : Cocoach te teste, puis le combat de champion au bunker (tampon, carnet WATW, ticket).
+   Les 5 lutteurs de l'Île des Lutteurs deviennent une quête secondaire.
+3. **Le train du Nord** : une seule halte, une seule carte ; un train y mène à six lieux différents (Serbie,
+   Hongrie, Pologne, Lituanie, Lettonie, Finlande).
+4. **Le Canada** : une zone secrète de la destination USA (lutte inuit sur le lac gelé).
+
+Reste ouvert : l'avis de Corentin, bloc par bloc, sur la page de validation.
