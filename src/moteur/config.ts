@@ -2298,7 +2298,8 @@ export const REGLES = {
     // Marwan et Johnny (écusson : l'emblème Nemea), Yalouz et Yanis (monogramme « YZ ») sont branchés tels quels :
     // exception décidée par Corentin le 10/12/2026 à la règle « pas de logo de tiers », pour ces quatre fichiers
     // seulement (`ecussonsPartenaires` ; un test refuse tout autre modèle absent de `personnages`).
-    // `sansModele` : modèles livrés mais non rangés dans le jeu : Micka n'a pas encore de personnage dans le monde.
+    // `sansModele` : modèles livrés mais non rangés dans le jeu (aucun aujourd'hui : Micka, refait le 12/12/2026, est
+    // rangé pour son skin, sans personnage du monde : `enReserve`).
     modeles: {
       // Personnages 3D Meshy à squelette (Corentin, 11/12/2026), passés par outils/squelette-meshy/ : le joueur porte le
       // Cocoach corrigé (fichier « cocoach », qui sert aussi de référence au traducteur) ; les 24 personnages livrés
@@ -2344,8 +2345,8 @@ export const REGLES = {
       // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
       memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony', 'resul-incognito': 'resul' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
-      sansModele: ['micka'],
-      enReserve: ['mannequin-bleu', 'mannequin-rouge'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai)
+      sansModele: [] as string[],
+      enReserve: ['mannequin-bleu', 'mannequin-rouge', 'micka'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai ; Micka : son skin)
     },
     // Les décors 3D de l'archipel (Corentin, 11/12/2026 ; règles : src/moteur/decors-monde.ts ; fichiers :
     // src/monde/modeles/decors/). Un décor qui a son modèle le montre à la place des formes simples ; les modèles sont

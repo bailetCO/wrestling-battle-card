@@ -69,12 +69,13 @@ test('Modèles 3D : Marwan, Johnny, Yalouz et Yanis sont branchés tels quels, l
   for (const [id, nom] of Object.entries(voulu)) assert.equal(modeleDe(id, FICHIERS), nom, id);
 });
 
-test('Modèles 3D : Micka n’est pas rangé dans le jeu (aucun personnage du monde ne le représente)', () => {
+test('Modèles 3D : un modèle « sans modèle » n’est pas rangé ; Micka est rangé pour son skin, sans personnage du monde', () => {
   for (const nom of M.sansModele) {
     assert.ok(!FICHIERS.includes(nom), `${nom} ne doit pas être dans ${DOSSIER}`);
     assert.ok(!Object.values(M.personnages).includes(nom), `${nom} ne doit être branché nulle part`);
   }
-  assert.deepEqual(M.sansModele, ['micka']);
+  assert.deepEqual(M.sansModele, []);
+  assert.ok(FICHIERS.includes('micka') && M.enReserve.includes('micka') && !Object.values(M.personnages).includes('micka'));
 });
 
 test('Modèles 3D : un personnage a ses six pièces, chacune attachée à son articulation (pivot gardé après l’allègement)', () => {

@@ -1105,3 +1105,6 @@ dans l'arène, Légendaire dans la tour.
   `modeleJoueurAuDepart`, il suit donc la règle sans changement.
 - Animations (marche, course, attente, saluer, parler ; hocher la tête fabriqué à part) : devis en attente côté
   générateur, Corentin décide là-bas. Rien de dépensé.
+- Micka (nouvelle génération du 12/12/2026, accord de Corentin) : converti, allégé (250 Ko), rangé dans `enReserve` pour
+  son skin (proposé au joueur qui a une carte de Micka) ; pas de personnage du monde. Réserves de la discussion
+  locale : 3 doigts par main, cape qui se déforme en se pliant, pas d'écusson.
