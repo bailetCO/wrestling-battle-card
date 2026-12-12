@@ -476,3 +476,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   dictée était ambiguë (« l'onglet », « l'émission ») ; trois QCM avant de coder ont évité de construire la mauvaise chose
   (visite libre refusée, mi-parcours = pages d'album et non ponts). Astuce : fermer la porte d'un guichet ferme aussi la
   carte du monde (`lieuPermis`), donc pas besoin de verrouiller chaque arène une par une.
+
+### 12/12/2026 — Un seul fichier de mouvements pour tous les personnages à squelette (discussion secondaire du monde ouvert)
+
+- **Appris** : des animations faites sur le squelette d'origine d'un personnage se traduisent sur tous nos modèles
+  (`outils/squelette-meshy/animations.py`) : on garde, os par os, l'écart à la pose de repos, et le déplacement du bassin
+  en fraction de sa hauteur. Dans le jeu, chaque piste vise son os par son identifiant, pas par son nom (un maillage
+  peut porter le même nom qu'un os).
+- **Appris** : l'aperçu suit l'heure de Saint-Barth ; pour filmer de jour, le script de film décale l'horloge de la page.
+- **Point fragile** : le monde est à l'échelle 1,8 (personnage de 3,2 m) et le joueur va vite : une marche dessinée
+  pour 0,7 m/s glisse à 3,6 m/s. À régler par la vitesse du jeu ou par des mouvements à plus grande foulée.

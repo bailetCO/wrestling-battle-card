@@ -1135,3 +1135,13 @@ dans l'arène, Légendaire dans la tour.
 - Fusion (12/12, accord de Corentin) : origin/monde-ouvert récupérée (2 conflits, les deux côtés gardés : décisions, et
   `surLieu` de monde.ts où la visite guidée et la tenue selon l'aventure se touchaient), puis versée dans monde-ouvert.
   2 126 tests réussis ; robot propre (tour complet, puis New York : aucun défaut, aucune sortie, aucune erreur).
+
+## Marche, course et attente animées (Corentin, QCM du 12/12/2026, discussion secondaire)
+
+- Choix de Corentin : les 3 (marche, course, interactions), animations toutes faites, la même marche pour tous.
+- Les 6 mouvements sont faits en local par la discussion du générateur, sans crédit (script `cocoach-animations.py`),
+  sur le squelette d'origine de Cocoach ; version corrigée validée par Corentin (bras le long du corps, doigts animés).
+  `outils/squelette-meshy/animations.py` les traduit sur notre gabarit : `src/monde/animations/gabarit.glb` (416 Ko).
+- Branché : attente, marche, course, pour le joueur et les personnages à squelette (`REGLES.monde.animations`).
+  Pas encore : saluer, hocher, parler. Limite : aux vitesses du jeu (3,6 et 9,4 m/s) les pieds glissent, la cadence
+  est plafonnée à 1,5.

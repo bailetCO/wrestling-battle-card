@@ -1717,7 +1717,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const a = actionJouee, quand = a ? a.instant ?? (performance.now() - a.debut) / 1000 : 0, r = a?.releve;
       const temps = (e: EtapeReleve[]) => (r && e.length ? instantReleve(e, quand - r.debut, r.attaquant.depart, POSES_RELEVE).etape : null);
       return { cible: viseeAction, enCours: a?.action ?? null, phase: a ? phaseAction(a.action, quand) : null, jouees: actionsJouees, modeleJoueur: !!modeleJoueur, replique: repliqueDe ? replique.textContent : null, semblant: semblantDe?.tete.id ?? null,
-        modeles: { lus: modelesLus(), poses: [...tetes.filter((t) => t.corps && t.pantin).map((t) => t.id), ...modelesObjets.keys()], marche: tetes.filter((t) => t.balance).map((t) => t.id), joueur: nomModeleJoueur, tete: teteModeleJoueur },
+        modeles: { lus: modelesLus(), poses: [...tetes.filter((t) => t.corps && t.pantin).map((t) => t.id), ...modelesObjets.keys()], marche: tetes.filter((t) => t.balance || t.allure).map((t) => t.id), joueur: nomModeleJoueur, tete: teteModeleJoueur },
         releve: { attaquant: r && !a?.libre ? temps(r.plan.attaquant) : null, defenseur: r ? temps(r.plan.defenseur) : null }, main: !tenu() && !fige, debout: { joueur: droit(corps, pantinJoueur) && Math.hypot(corps.position.x - (r && !a?.libre ? r.place : perso).x, corps.position.z - (r && !a?.libre ? r.place : perso).z) < 0.01, pnj: !dernierPnj || (droit(dernierPnj.corps, dernierPnj.pantin) && Math.hypot((dernierPnj.corps?.position.x ?? 0) - dernierPnj.x, (dernierPnj.corps?.position.z ?? 0) - dernierPnj.z) < 0.01) } };
     },
     dire(pnj: string, texte: string, ms: number) {
