@@ -2173,6 +2173,25 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
     herbes ; boosters du monde limités aux lutteurs de la série de base déjà battus.
   - Guidage façon Pokémon (objectif, signes au-dessus des personnages, flèche, carte) et easter eggs cachés dans les
     dialogues (objets, cartes, duels spéciaux).
+### Les mondes qui s'ouvrent l'un après l'autre (Corentin, 12/12/2026)
+- **Le principe.** Les mondes (les aventures du Hall) se débloquent dans un ordre : Saint-Barth (SBH), puis New York
+  (USA), puis les suivants quand ils existeront. Il faut au moins le **mi-parcours** d'un monde pour débloquer la carte
+  du suivant. Règles : `src/moteur/mondes.ts` ; chiffres et textes : `REGLES.mondes` ; tests : `tests/mondes.test.ts`.
+- **Mi-parcours de Saint-Barth** : **2 pages complètes** de l'Album de l'archipel. Darius **appelle** alors le joueur
+  sur sa montre et lui **explique comment le rejoindre** (la piste de l'Île principale, le Hall WBC à côté de l'avion,
+  le guichet USA Adventure). Le guichet du monde suivant s'ouvre, et l'onglet « New York » apparaît dans la Collection.
+- **La visite guidée.** À l'arrivée, Darius fait un tour rapide (New York : l'héliport, Times Square, Central Park, la
+  Tour des Champions), dit qu'il aura bientôt besoin du joueur ici (un groupe de lutteurs a rejoint la ville, les
+  luttes traditionnelles font parler d'elles dans le monde entier), puis le **ramène au Hall** pour qu'il retourne finir
+  ses missions. Pendant la visite, le joueur ne se promène pas seul et aucune mission n'est active.
+- **Guichet refermé.** Après la visite, le guichet du monde suivant est fermé (JARVIS dit quoi faire) jusqu'à la fin de
+  l'aventure en cours.
+- **Fin de l'aventure de Saint-Barth** : battre les **cinq lutteurs de l'Île des Lutteurs** dans la semaine, une
+  première fois. Le guichet du monde suivant rouvre pour de bon : arènes, Tour des Champions, quêtes. Le message de
+  fin de combat l'annonce.
+- **Une aventure pas encore sortie** (USA Adventure aujourd'hui : seulement dans l'aperçu d'essai) reste « Bientôt »
+  pour les joueurs, quelle que soit leur avancée.
+
 ### Le Hall d'accueil, l'aéroport WBC (monde ouvert, Corentin, 10/12/2026)
 - **Ce que c'est.** Le point d'accueil du jeu : un grand hall d'aéroport aux couleurs de WBC, qui regroupe les **annonces
   officielles**, les **mises à jour** et les **modes de jeu**. Ce n'est pas un lieu en 3D : c'est une **scène à toucher**

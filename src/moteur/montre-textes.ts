@@ -114,6 +114,12 @@ export const MESSAGES_MONTRE: Record<string, readonly SceneMontre[]> = {
     d('Va au Bureau du club, dans la Maison du club : tu y recrutes les lutteurs de ta collection.', 'content'),
     c('Un club ? Le mien a déjà dix places. Mais bon, il faut bien commencer quelque part.', 'malin'),
   ]],
+  // Les mondes qui s'ouvrent l'un après l'autre (12/12/2026) : au mi-parcours, Darius appelle et explique le chemin.
+  mondeSuivant: [[
+    d('Coach, c’est Darius. Tu connais bien l’archipel maintenant. J’ai quelque chose à te montrer, ailleurs.', 'malin'),
+    d('Rejoins-moi : va sur la piste de l’Île principale, touche le Hall WBC, à côté de l’avion.', 'content'),
+    d('Au Hall, le guichet {monde} vient d’ouvrir pour toi. Glisse ta carte d’embarquement : je t’attends là-bas.', 'content'),
+  ]],
   premierPont: [[
     d('Tu as passé ton premier pont ! Une nouvelle île, de nouveaux lutteurs. L’archipel s’ouvre, Coach.', 'vainqueur'),
     d('Un pont ouvert le reste : la navette du port t’y ramène d’un toucher. Bats chaque gardien une seule fois.', 'malin'),

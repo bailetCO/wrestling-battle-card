@@ -1,0 +1,28 @@
+// Les mondes qui s'ouvrent l'un après l'autre, côté écran (règles : src/moteur/mondes.ts). Ici : seulement la photo de
+// la sauvegarde (pages d'album complètes, visites, aventures finies) et la porte des guichets du Hall.
+import { S } from './commun';
+import { sauver } from '../collection';
+import { objetsDejaLa } from '../carnet-monde';
+import { aventure, etatMonde, guichetMonde, invitationMonde, miParcoursSBH, noterFin, reglerGuichets, texteFinAventure, mondeApres, totalAlbum, type AccesMonde } from '../../moteur';
+
+/** Le mi-parcours d'un monde est-il atteint ? (Saint-Barth : les pages complètes de l'album des îles.) */
+export const miMonde = (id: string): boolean => (id === 'sbh' ? miParcoursSBH(totalAlbum(S.collection.carnet, objetsDejaLa(S.collection)).pagesFinies) : false);
+/** Où en est ce monde pour le joueur. */
+export const accesMonde = (id: string): AccesMonde => etatMonde(id, S.collection.mondes, miMonde);
+/** Le monde où Darius invite le joueur en ce moment (visite guidée à faire), sinon null. */
+export const mondeInvite = (): string | null => invitationMonde(S.collection.mondes, miMonde);
+/** Les guichets du Hall suivent l'avancée du joueur. À appeler avant de montrer le hall ou le monde. */
+export function majGuichets(): void { reglerGuichets((id) => guichetMonde(accesMonde(id))); }
+/**
+ * Les cinq lutteurs de l'Île des Lutteurs sont battus : l'aventure de Saint-Barth est finie (une fois pour toutes).
+ * Rend la phrase à ajouter au message de fin de combat (vide : c'était déjà noté, ou pas de monde suivant).
+ */
+export function finAventureSBH(jour: string): string {
+  const r = noterFin(S.collection.mondes, 'sbh', jour);
+  if (!r.neuf) return '';
+  S.collection.mondes = r.etat;
+  sauver(S.collection);
+  majGuichets();
+  const suivant = mondeApres('sbh'), a = suivant ? aventure(suivant) : undefined;
+  return a ? ` ${texteFinAventure(a.nom)}` : '';
+}
