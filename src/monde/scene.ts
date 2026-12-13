@@ -27,6 +27,9 @@ import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, souffle, zon
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cielDe, NOMS_CRENEAUX, type Creneau } from '../moteur/ciel';
 import { creerCiel } from './ciel';
+import { creerNuit } from './nuit';
+import { forceDome, forceLune, forceNuit, lumieresDe } from '../moteur/nuit';
+import { azimutAstre } from '../moteur/ciel-vivant';
 import { bancsDePoissons, bulle as bulleDeMer, poissonDuBanc, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, plateforme, rayonTerrain, resterSurTerrain, sentiersDuTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
@@ -112,6 +115,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   ombre.left = -24; ombre.right = 24; ombre.top = 24; ombre.bottom = -24; ombre.near = 1; ombre.far = 100;
   scene.add(soleil, soleil.target);
   const cielVivant = creerCiel(scene); // soleil, lune, nuages, étoiles, mouettes (src/monde/ciel.ts)
+  const nuitMonde = creerNuit(scene); // la nuit de lune : lampes devant les portes, chemin de lune sur la mer (src/monde/nuit.ts)
 
   // ---------- Le ciel (Corentin, 10/12/2026) : le soleil suit la date et l'heure du téléphone (src/moteur/ciel.ts).
   // Dehors, la lumière, les ombres et les couleurs du ciel changent avec lui ; dans une salle, l'éclairage est fixe.
@@ -120,12 +124,26 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const TEINTES = {
     jour: { ciel: new THREE.Color(C.ciel), astre: new THREE.Color(0xffe2b0), haut: new THREE.Color(0xdff3ff), bas: new THREE.Color(0x3a5a3a) },
     dore: { ciel: new THREE.Color(0xf2b48a), astre: new THREE.Color(0xff9650), haut: new THREE.Color(0xffd2ae), bas: new THREE.Color(0x5a4a3a) },
-    nuit: { ciel: new THREE.Color(0x0b1a3c), astre: new THREE.Color(0x9db4ff), haut: new THREE.Color(0x6f88d6), bas: new THREE.Color(0x101c36) },
+    // La nuit de lune (audit 1A, 13/12/2026 ; REGLES.monde.ciel.nuit) : bleue et lisible sur téléphone.
+    nuit: { ciel: new THREE.Color(R.ciel.nuit.ciel), astre: new THREE.Color(R.ciel.nuit.lune.couleur), haut: new THREE.Color(R.ciel.nuit.dome.haut), bas: new THREE.Color(R.ciel.nuit.dome.bas) },
   };
   const signeCiel = document.createElement('div');
   signeCiel.className = 'monde-ciel';
   signeCiel.setAttribute('role', 'img');
   conteneur.append(signeCiel);
+  // La mer, la nuit (audit 1A) : ses matières prennent une teinte bleu nuit. Relevées à chaque lieu (le style peint a les siennes).
+  const MER_NUIT = new THREE.Color(R.ciel.nuit.mer.couleur), TEINTES_MER = new Set([C.mer, C.merProfonde, 0x27a9bd, 0x12508a]);
+  let eaux: { m: THREE.MeshStandardMaterial; base: THREE.Color }[] = [];
+  const releverEaux = () => {
+    eaux.forEach((e) => e.m.color.copy(e.base)); // les matières partagées reprennent leur couleur du jour
+    const vues = new Set<THREE.Material>();
+    eaux = [];
+    decor.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial;
+      if (!(o as THREE.Mesh).isMesh || Array.isArray(m) || !m?.isMeshStandardMaterial || vues.has(m) || !TEINTES_MER.has(m.color.getHex())) return;
+      vues.add(m); eaux.push({ m, base: m.color.clone() });
+    });
+  };
   function reglerCiel() {
     const c = cielDe(heureForcee ?? new Date());
     if (c.creneau !== creneauVu) { // l'icône du moment de la journée ; une petite animation quand le créneau change
@@ -148,9 +166,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (scene.fog) scene.fog.color.copy(ciel);
     dome.color.copy(N.haut).lerp(J.haut, k).lerp(D.haut, d * 0.7);
     dome.groundColor.copy(N.bas).lerp(J.bas, k).lerp(D.bas, d * 0.7);
-    dome.intensity = 0.62 + 0.48 * k - 0.15 * d;
+    dome.intensity = forceDome(k, d);
     soleil.color.copy(c.astre === 'lune' ? N.astre : J.astre.clone().lerp(D.astre, d));
-    soleil.intensity = c.astre === 'lune' ? 2.2 * c.force : 2.2 * c.force * (1 - 0.25 * d);
+    soleil.intensity = c.astre === 'lune' ? forceLune(c.force) : 2.2 * c.force * (1 - 0.25 * d);
+    nuitMonde.regler(forceNuit(k), c.astre === 'lune' ? c.force / R.ciel.lune : 0);
+    const nuit = forceNuit(k) * R.ciel.nuit.mer.part; // la mer bleu nuit
+    for (const e of eaux) e.m.color.copy(e.base).lerp(MER_NUIT, nuit);
     versAstre.set(c.vers.x, c.vers.y, c.vers.z);
     cielVivant.regler(c, ciel);
     clarteMer = 0.35 + 0.65 * k; // l'écume et les bulles ne brillent pas dans la nuit
@@ -647,6 +668,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }
     }
     leve = 0;
+    // La nuit : une lanterne de chaque côté des portes où l'on entre, une flaque de lumière devant (src/monde/nuit.ts).
+    nuitMonde.poser(lumieresDe(visibles()), (x, z) => SOL + marche(x, z), (o) => decor.add(o));
   }
 
   // La hauteur où poser un élément : le point le plus haut du sol sous lui (une maison ne s'enfonce pas dans la pente).
@@ -1190,10 +1213,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     volumes.clear(); modelesObjets.clear();
     tetes = [];
     mer = null;
+    nuitMonde.poser({ lampes: [], flaques: [] }, () => 0, () => {}); // les lampes du lieu d'avant sont parties avec son décor
     if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
     // Le style du monde (réglage du joueur ; src/monde/style.ts) : posé par-dessus le lieu qu'on vient de dessiner.
     if (styleDessine(reglages, leger) === 'nouveau') poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol: SOL, haut });
     else oterStyle(rendu, soleil);
+    releverEaux(); cielVu = 0; // la teinte de la nuit, tout de suite
     courant = null;
     etiquettes.forEach((t) => t.e.remove());
     etiquettes = visibles().filter((b) => !b.sortie && !(b.vers && b.plat)).map((b) => {
@@ -1451,6 +1476,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (maintenant - cielVu > 500) { cielVu = maintenant; reglerCiel(); }
     animerMer(maintenant / 1000, perso.x, perso.z);
     cielVivant.animer(maintenant / 1000, camera, dehors && vue !== 'haut', versAstre, Math.hypot(camera.position.x - perso.x, camera.position.z - perso.z), courbe.inv.value);
+    nuitMonde.animer(maintenant / 1000, camera, dehors && vue !== 'haut', azimutAstre(versAstre));
     soleil.position.set(perso.x + versAstre.x * 45, versAstre.y * 45, perso.z + versAstre.z * 45);
     soleil.target.position.set(perso.x, 0, perso.z);
     camera.updateMatrixWorld();
@@ -1796,6 +1822,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     arreter() {
       refermer();
       cielVivant.liberer();
+      nuitMonde.liberer();
       holoSuivi?.e.remove();
       cancelAnimationFrame(boucle);
       observateur.disconnect();

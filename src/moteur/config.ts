@@ -2865,7 +2865,25 @@ export const REGLES = {
         nuages: { nombre: 14, vitesse: 0.005, bas: 0.22, haut: 0.9, taille: [0.1, 0.19], formes: 3 },
         mouettes: { nombre: 5, azimut: 3.3, derive: 0.004, rayon: 0.09, aplati: 1.6, place: 0.42, periode: 16, battement: 1.1, jourMin: 0.3 },
         etoiles: { nombre: 320, groupes: 3, periode: 3.5, eclatMin: 0.45, jusqua: 0.55 },
-        couleurs: { zenith: { nuit: 0x030817, jour: 0x3f97df, dore: 0x5a5fae }, clair: { nuit: 0x24386e, jour: 0xe6f6ff, dore: 0xffd9a8 }, nuage: { nuit: 0x46557f, jour: 0xffffff, dore: 0xffc7a2 } } } },
+        // La nuit de lune (audit 1A, 13/12/2026) : un bleu nuit lisible (avant : zenith 0x030817, clair 0x24386e, nuage 0x46557f).
+        couleurs: { zenith: { nuit: 0x0e2458, jour: 0x3f97df, dore: 0x5a5fae }, clair: { nuit: 0x4a6db3, jour: 0xe6f6ff, dore: 0xffd9a8 }, nuage: { nuit: 0x5b70a6, jour: 0xffffff, dore: 0xffc7a2 } } },
+      // La nuit de lune (Corentin, audit premium 1A du 13/12/2026 ; règles : src/moteur/nuit.ts ; dessin : src/monde/nuit.ts).
+      // Sur téléphone, la nuit était presque noire : elle devient bleue et lisible, le jour ne change pas.
+      // `ciel` : la couleur du fond et de la brume en pleine nuit (avant 0x0b1a3c). `dome` : la lumière du ciel la nuit,
+      // venue d'en haut (`haut`) et du sol (`bas`), et sa `force` (le jour : 1,1 ; avant la nuit : 0,62). `lune` : la
+      // couleur du clair de lune et sa `force` quand elle est levée (avant 0,66 ; le soleil de midi : 2,2), l'éclat de son
+      // `halo` dans le ciel (avant 0,1). `mer` : la nuit, la mer prend cette `couleur` bleu nuit, pour cette `part` au plus.
+      // `allumage` : les lampes s'allument et le reflet de lune paraît quand la lumière du jour passe sous cette part.
+      // `lampes` : une lanterne sur poteau de chaque côté de la porte des bâtiments où l'on entre, à `ecart` mètres du
+      // milieu de la porte et `avance` mètres devant la façade (au-delà des porches des modèles 3D), haute de `hauteur` ; son halo (`halo` : sa taille, en
+      // mètres) et une flaque de lumière au sol devant la porte (`flaque` : son rayon ; `devant` : à tant de mètres de la
+      // façade ; `force` : son éclat). `couleur` : la lumière des lampes ; `sans` : les entrées sans lampes (une trappe).
+      // `reflet` : le chemin de lune sur la mer, de `debut` à `debut` + `longueur` mètres de la caméra, large de
+      // `largeur` ; `force` : son éclat ; `vitesse` : il scintille en glissant doucement (part de sa longueur par seconde).
+      nuit: { ciel: 0x1f427f, dome: { haut: 0x8ea8ee, bas: 0x2c4680, force: 1 }, lune: { couleur: 0xb4c8ff, force: 1.4, halo: 0.2 }, allumage: 0.5,
+        mer: { couleur: 0x184a8c, part: 0.55 },
+        lampes: { ecart: 1.6, avance: 1.35, hauteur: 2.55, halo: 2.6, flaque: 2.8, devant: 2.1, force: 0.55, couleur: 0xffc36a, sans: ['bunker'] as string[] },
+        reflet: { debut: 3, longueur: 120, largeur: 10, force: 0.75, vitesse: 0.015 } } },
     // La mer vivante (Corentin, 10/12/2026), src/moteur/mer.ts. `bancs` de `poissons` poissons qui tournent en rond
     // (rayon `rayonBanc`, `vitesse` en m/s) entre `largeBancs` mètres du bord de la terre ; un poisson saute toutes
     // les `saut.toutes` secondes. `bulles` sources de bulles entre `largeBulles` mètres, une bulle dure `dureeBulle` s.
