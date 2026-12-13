@@ -63,3 +63,17 @@ test('guidage : les traces restent posées au sol quand le joueur avance, et un 
   const calme = tracesGuidage({ x: 0, z: 0 }, { x: 0, z: -20 }, 0, partout, true), calme2 = tracesGuidage({ x: 0, z: 0 }, { x: 0, z: -20 }, 3, partout, true);
   assert.deepEqual(calme, calme2, 'fixe si l’on réduit les animations');
 });
+
+test('guidage (audit vague 4, n° 7) : les traces contournent un arbre en s’incurvant, toujours du même côté', () => {
+  const arbre = (x: number, z: number) => Math.hypot(x, z + 10) > 1.2; // un tronc et son feuillage en travers de la ligne
+  const droites = tracesGuidage({ x: 0, z: 0 }, { x: 0, z: -20 }, 0, partout, true), traces = tracesGuidage({ x: 0, z: 0 }, { x: 0, z: -20 }, 0, arbre, true);
+  assert.equal(traces.length, droites.length, 'aucune trace perdue');
+  for (const t of traces) assert.ok(arbre(t.x, t.z), 'jamais dans l’arbre');
+  const ecartes = traces.filter((t) => Math.abs(t.x) > 1e-9);
+  assert.ok(ecartes.length >= 3, `${ecartes.length} traces écartées : le détour s’annonce et se referme`);
+  assert.ok(ecartes.every((t) => Math.sign(t.x) === Math.sign(ecartes[0].x)), 'un seul côté');
+  assert.ok(Math.max(...traces.map((t) => Math.abs(t.x))) <= T.contour.max + 1e-9);
+  for (let i = 1; i < traces.length; i++) assert.ok(Math.hypot(traces[i].x - traces[i - 1].x, traces[i].z - traces[i - 1].z) < T.pas * 1.8, 'sans saut');
+  // Sans rien en travers, la ligne reste droite.
+  assert.deepEqual(tracesGuidage({ x: 0, z: 0 }, { x: 0, z: -20 }, 0, (x, z) => Math.hypot(x - 6, z + 10) > 1.2, true), droites);
+});

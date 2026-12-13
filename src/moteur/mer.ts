@@ -66,3 +66,35 @@ export function vague(s: number, phase = 0): { distance: number; force: number }
 
 /** Jusqu'où le joueur a pied : rien de la mer vivante ne doit se trouver plus près (sauf la vague et les bulles). */
 export const bordMarche = (): number => -limitePlage();
+
+// ---------- L'eau vivante (audit 1B, 13/12/2026) : chiffres REGLES.monde.mer.eau ----------
+
+/** La hauteur du sable au-dessus de la mer, à `d` mètres après le bord de la terre (négative : sous l'eau). */
+export function niveauPlage(d: number): number {
+  const P = REGLES.monde.relief.plage;
+  return P.descente - (P.descente + P.fond) * Math.min(1, Math.max(0, d) / (P.largeur + P.eau));
+}
+
+/** Là où l'eau touche le sable : à tant de mètres après le bord de la terre. */
+export function bordEau(): number {
+  const P = REGLES.monde.relief.plage;
+  return (P.descente * (P.largeur + P.eau)) / (P.descente + P.fond);
+}
+
+/** La longueur parcourue le long d'une côte fermée, à chacun de ses points (0 au premier) ; la dernière valeur est le
+ *  tour complet. Sert à poser le motif de l'écume sans qu'il s'étire. */
+export function longueursCote(points: readonly (readonly [number, number])[]): number[] {
+  const out = [0];
+  for (let i = 1; i <= points.length; i++) {
+    const [ax, az] = points[i - 1], [bx, bz] = points[i % points.length];
+    out.push(out[i - 1] + Math.hypot(bx - ax, bz - az));
+  }
+  return out;
+}
+
+/** L'éclat du chemin de soleil sur la mer : seulement quand le soleil est bas (heure dorée), et jamais la nuit. */
+export function refletSoleil(soleil: boolean, dore: number, lumiere: number): number {
+  if (!soleil) return 0;
+  const b = (v: number) => Math.min(1, Math.max(0, v));
+  return REGLES.monde.mer.eau.soleil.force * b(dore) * b(lumiere);
+}

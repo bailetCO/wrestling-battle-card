@@ -18,7 +18,8 @@ test('nuit : la part de nuit vaut 0 en plein jour et 1 dans le noir, et monte qu
 
 test('nuit : le jour ne change pas (lumière du ciel 1,1 en plein jour), la nuit reste éclairée', () => {
   assert.ok(Math.abs(forceDome(1, 0) - 1.1) < 1e-9, 'plein jour : comme avant');
-  assert.ok(Math.abs(forceDome(1, 1) - 0.95) < 1e-9, 'soleil doré : comme avant');
+  assert.ok(Math.abs(forceDome(1, 1) - (1.1 + REGLES.monde.ciel.heureDoree.dome)) < 1e-9, 'soleil doré : plus de lumière chaude du ciel (audit 1C)');
+  assert.ok(forceDome(1, 1) > forceDome(1, 0), 'l’heure dorée n’est pas plus sombre que le jour');
   assert.equal(forceDome(0, 0), N.dome.force);
   assert.ok(forceDome(0, 0) >= 0.9, 'la nuit n’est plus presque noire');
 });
@@ -38,6 +39,8 @@ test('nuit : deux lampes et une flaque devant la porte d’un bâtiment où l’
   for (const l of lampes) assert.ok(Math.abs(l.z - (3 + N.lampes.avance)) < 1e-9);
   assert.deepEqual(lampes.map((l) => l.x).sort((a, b) => a - b), [-N.lampes.ecart, N.lampes.ecart]);
   assert.ok(Math.abs(flaques[0].z - (3 + N.lampes.devant)) < 1e-9 && flaques[0].x === 0);
+  // La flaque est posée au-dessus des chemins pavés (4,5 cm) et des tapis (5 cm) qui mènent aux portes (audit vague 4, n° 5).
+  assert.ok(N.lampes.dessus > 0.06 && N.lampes.dessus < 0.15 && N.lampes.force >= 0.7);
 });
 
 test('nuit : les lampes suivent la façade de la porte (porte à l’est, bâtiment rond)', () => {

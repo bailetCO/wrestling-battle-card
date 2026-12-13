@@ -10,9 +10,10 @@ import { refletLune, type Lumieres } from '../moteur/nuit';
 export interface NuitDuMonde {
   /** Les lampes du lieu qu'on vient de dessiner (`sol` : la hauteur où l'on marche, `ajouter` : dans le décor du lieu, vidé au changement de lieu). */
   poser: (l: Lumieres, sol: (x: number, z: number) => number, ajouter: (o: THREE.Object3D) => void) => void;
-  /** Le moment de la journée a changé. `nuit` : la part de nuit (0 à 1) ; `lune` : la force de la lune (0 à 1). */
-  regler: (nuit: number, lune: number) => void;
-  /** À chaque image. `visible` : dehors, en caméra de suivi ; `azimut` : la direction de la lune. */
+  /** Le moment de la journée a changé. `nuit` : la part de nuit (0 à 1) ; `lune` : la force de la lune (0 à 1) ;
+   *  `soleil` : l'éclat du chemin de soleil quand il est bas (audit 1B, src/moteur/mer.ts refletSoleil). */
+  regler: (nuit: number, lune: number, soleil?: number) => void;
+  /** À chaque image. `visible` : dehors, en caméra de suivi ; `azimut` : la direction de l'astre (la lune, ou le soleil bas). */
   animer: (s: number, camera: THREE.Camera, visible: boolean, azimut: number) => void;
   liberer: () => void;
 }
@@ -54,6 +55,8 @@ export function creerNuit(scene: THREE.Scene): NuitDuMonde {
   const matHalo = new THREE.PointsMaterial({ map: TACHE, color: chaud, size: L.halo, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
   const matFlaque = new THREE.MeshBasicMaterial({ map: TACHE, color: chaud, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
   const matReflet = new THREE.MeshBasicMaterial({ map: REFLETS, color: new THREE.Color(N.lune.couleur), vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  // Le même ruban sert de chemin de soleil, le matin et le soir (audit 1B) : il prend alors la couleur du soleil bas.
+  const couleurLune = new THREE.Color(N.lune.couleur), couleurSoleil = new THREE.Color(REGLES.monde.mer.eau.soleil.couleur);
   // Le chemin de lune : un long ruban posé sur la mer, découpé en morceaux pour suivre le monde en boule.
   // Il s'efface aux deux bouts et sur les bords (la transparence de chaque point du ruban : l'image, elle, glisse).
   const ruban = new THREE.PlaneGeometry(N.reflet.largeur, N.reflet.longueur, 2, 40), pos = ruban.getAttribute('position'), teintes: number[] = [];
@@ -67,7 +70,7 @@ export function creerNuit(scene: THREE.Scene): NuitDuMonde {
   const reflet = new THREE.Mesh(ruban, matReflet);
   reflet.frustumCulled = false; reflet.renderOrder = 1; reflet.visible = false;
   scene.add(reflet);
-  let objets: THREE.Object3D[] = [], nuitVue = 0, luneVue = 0;
+  let objets: THREE.Object3D[] = [], nuitVue = 0, luneVue = 0, soleilVu = 0;
 
   return {
     poser(l, sol, ajouter) {
@@ -89,28 +92,36 @@ export function creerNuit(scene: THREE.Scene): NuitDuMonde {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(halos, 3));
       const halo = new THREE.Points(g, matHalo);
       halo.renderOrder = 3;
-      // Les flaques : un disque par porte, posé au sol, fondus en un seul objet.
-      const disques = l.flaques.map((f) => { const d = new THREE.CircleGeometry(L.flaque, 20); d.rotateX(-Math.PI / 2); d.translate(f.x, sol(f.x, f.z) + 0.035, f.z); return d; });
+      // Les flaques : un disque par porte, posé au sol, fondus en un seul objet. Posées au-dessus des chemins pavés
+      // (L.dessus : un chemin est à 4,5 cm du sol, une flaque dessous ne se voyait pas) ; le disque est découpé en
+      // anneaux et chaque point suit la hauteur du sol (une pente, le monde en boule) : il ne s'enfonce nulle part.
+      const disques = l.flaques.map((f) => {
+        const d = new THREE.RingGeometry(0, L.flaque, 20, 4); d.rotateX(-Math.PI / 2);
+        const p = d.getAttribute('position');
+        for (let i = 0; i < p.count; i++) { const x = f.x + p.getX(i), z = f.z + p.getZ(i); p.setXYZ(i, x, sol(x, z) + L.dessus, z); }
+        return d;
+      });
       const flaque = new THREE.Mesh(mergeGeometries(disques), matFlaque);
       disques.forEach((d) => d.dispose());
       flaque.renderOrder = 2;
       objets = [poteau, lanterne, halo, flaque];
       objets.forEach((o) => { o.visible = nuitVue > 0.01; ajouter(o); });
     },
-    regler(nuit, lune) {
-      nuitVue = nuit; luneVue = lune;
+    regler(nuit, lune, soleil = 0) {
+      nuitVue = nuit; luneVue = lune; soleilVu = soleil;
       objets.forEach((o) => { o.visible = nuit > 0.01; });
       matLanterne.color.setHex(0x5a4a32).lerp(chaud, nuit);
       matHalo.opacity = 0.9 * nuit;
       matFlaque.opacity = L.force * nuit;
     },
     animer(s, camera, visible, azimut) {
-      const r = refletLune(camera.position.x, camera.position.z, azimut, nuitVue, luneVue);
-      reflet.visible = visible && r.eclat > 0.01;
+      const r = refletLune(camera.position.x, camera.position.z, azimut, nuitVue, luneVue), eclat = Math.max(r.eclat, soleilVu);
+      reflet.visible = visible && eclat > 0.01;
       if (!reflet.visible) return;
       reflet.position.set(r.x, 0.04, r.z);
-      reflet.rotation.y = r.angle; // le bout « près » vers la caméra, l'autre vers la lune
-      matReflet.opacity = r.eclat;
+      reflet.rotation.y = r.angle; // le bout « près » vers la caméra, l'autre vers l'astre
+      matReflet.opacity = eclat;
+      matReflet.color.copy(soleilVu > r.eclat ? couleurSoleil : couleurLune);
       REFLETS.offset.y = (s * N.reflet.vitesse) % 1;
     },
     liberer() {

@@ -6,7 +6,7 @@ import { REGLES } from './config';
 import { decorDuLieu, distanceSegment, type Lieu } from './monde';
 import { dansSommet, decalerContour, distanceRivage, rayonTerrain, surSentier, surTerre } from './relief';
 
-export type TypeSol = 'herbe' | 'fleur' | 'bord' | 'galet' | 'terre' | 'coquillage' | 'bois' | 'palme' | 'coco';
+export type TypeSol = 'herbe' | 'fleur' | 'bord' | 'galet' | 'terre' | 'coquillage' | 'bois' | 'palme' | 'coco' | 'caillou' | 'pousse';
 /** Un détail posé au sol : son type, sa variante (0, 1, 2…), sa place, son sens et sa taille. */
 export interface DetailSol { type: TypeSol; variante: number; x: number; z: number; angle: number; echelle: number }
 
@@ -28,15 +28,19 @@ export function detailsDuSol(lieu: Lieu): DetailSol[] {
   if (!G || !t) return out;
   const tour = (n: number) => (((n * 73) % 32) / 32) * Math.PI * 2, taille = (n: number) => 0.85 + ((n * 19) % 7) * 0.05;
   const R = Math.ceil(rayonTerrain(t));
-  // 1. L'herbe et les fleurs, sur toute la zone verte.
+  // Les objets de lutte (audit 2B) : pas d'herbe à travers un vieux tapis ou au pied d'une potence.
+  const lutte = decorDuLieu(lieu).filter((o) => o.type === 'lutte');
+  const sousObjet = (x: number, z: number) => lutte.some((o) => Math.hypot(x - o.x, z - o.z) < o.taille + 0.2);
+  // 1. L'herbe et les fleurs, sur toute la zone verte ; dans les places nues, parfois des cailloux ou une pousse.
   let k = 0;
   for (let gx = -R; gx <= R; gx += G.herbe.pas) for (let gz = -R; gz <= R; gz += G.herbe.pas) {
     k++;
-    const x = gx + (((k * 41) % 23) / 11 - 1) * 0.7, z = gz + (((k * 59) % 29) / 14 - 1) * 0.7;
-    if (k % G.herbe.trou === 0 || !surTerre(t, x, z) || distanceRivage(t, x, z) < 0.6 || dansSommet(t, x, z, 0.5) || surSentier(t, x, z, 0.4)) continue;
+    const x = gx + (((k * 41) % 23) / 11 - 1) * 0.7, z = gz + (((k * 59) % 29) / 14 - 1) * 0.7, nu = k % G.herbe.trou === 0, j = k / G.herbe.trou;
+    const type: TypeSol | null = !nu ? (k % G.herbe.fleur === 0 ? 'fleur' : 'herbe') : j % G.herbe.caillou === 0 ? 'caillou' : (j + 1) % G.herbe.pousse === 0 ? 'pousse' : null;
+    if (!type || !surTerre(t, x, z) || distanceRivage(t, x, z) < 0.6 || dansSommet(t, x, z, 0.5) || surSentier(t, x, z, 0.4)) continue;
     if (lieu.place && Math.hypot(x - lieu.place.x, z - lieu.place.z) < lieu.place.rayon + 0.4) continue;
-    if (dansUnObjet(lieu, x, z, 0.5) || auChemin(lieu, x, z) < G.herbe.libre) continue;
-    out.push(k % G.herbe.fleur === 0 ? { type: 'fleur', variante: k % 3, x, z, angle: tour(k), echelle: taille(k) } : { type: 'herbe', variante: k % 3, x, z, angle: tour(k), echelle: taille(k) });
+    if (dansUnObjet(lieu, x, z, 0.5) || auChemin(lieu, x, z) < G.herbe.libre || sousObjet(x, z)) continue;
+    out.push({ type, variante: type === 'caillou' || type === 'pousse' ? 0 : k % 3, x, z, angle: tour(k), echelle: taille(k) });
   }
   // 2. Le bord des chemins : l'herbe déborde, quelques galets, une plaque de terre de temps en temps.
   let n = 0;
