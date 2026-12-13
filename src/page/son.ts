@@ -1,9 +1,10 @@
 // Sons et vibrations (27/11/2026). Vibrations : Android seulement (les iPhone ne les permettent pas aux pages web).
-// Réglages propres à l'appareil (pas dans la sauvegarde) : son oui/non, volume, vibrations oui/non.
+// Réglages propres à l'appareil (pas dans la sauvegarde) : son oui/non, volume, vibrations oui/non, musique oui/non.
 // Sons premium (audit du 13/12/2026, 12C) : les bruitages sont de vrais sons courts (public/sons/<nom>.mp3, volumes dans
 // REGLES.son.effets), téléchargés en arrière-plan après le premier toucher. Tant qu'un fichier n'est pas là (hors ligne,
 // premier lancement), le son d'arcade fabriqué par le navigateur (Web Audio, plus bas) le remplace.
-// Bruits du monde (12A) : des pistes en boucle, lancées et croisées en fondu par le chef d'orchestre (src/page/orchestre.ts).
+// Bruits du monde (12A) et musique (12B) : des pistes en boucle, lancées et croisées en fondu par le chef d'orchestre
+// (src/page/orchestre.ts) ; la fanfare de victoire se joue une fois, à la fin d'un combat gagné.
 
 import { REGLES } from '../moteur/config';
 import { niveauFondu, refermerBoucle, transition, type Piste } from '../moteur/ambiance-sonore';
@@ -15,9 +16,10 @@ export type NomSon =
 
 export type NomVibration = 'marque' | 'encaisse' | 'tombe' | 'victoire' | 'defaite' | 'carteRare';
 
-export interface Reglages { son: boolean; volume: number; vibrations: boolean }
+// `son` coupe tout (bruitages, bruits du monde, musique) ; `musique` ne coupe que la musique (12B).
+export interface Reglages { son: boolean; volume: number; vibrations: boolean; musique: boolean }
 const CLE = 'wbc-son';
-const DEFAUT: Reglages = { son: true, volume: 0.7, vibrations: true };
+const DEFAUT: Reglages = { son: true, volume: 0.7, vibrations: true, musique: true };
 
 export function reglages(): Reglages {
   try {
@@ -27,6 +29,7 @@ export function reglages(): Reglages {
       son: typeof r.son === 'boolean' ? r.son : DEFAUT.son,
       volume: typeof r.volume === 'number' && r.volume >= 0 && r.volume <= 1 ? r.volume : DEFAUT.volume,
       vibrations: typeof r.vibrations === 'boolean' ? r.vibrations : DEFAUT.vibrations,
+      musique: typeof r.musique === 'boolean' ? r.musique : DEFAUT.musique,
     };
   } catch { return { ...DEFAUT }; }
 }
@@ -89,13 +92,13 @@ function jouerTampon(a: AudioContext, b: AudioBuffer, volume: number, quand: num
   src.start(quand);
 }
 
-// ---------- Pistes en boucle : les bruits du monde (12A) ----------
+// ---------- Pistes en boucle : les bruits du monde (12A) et la musique (12B) ----------
 // Une boucle est téléchargée une fois (les octets restent, quelques centaines de Ko), décodée et refermée quand elle sert
 // (src/moteur/ambiance-sonore.ts, refermerBoucle), puis oubliée quand elle se tait (le son décodé est gros).
 
-export type Canal = 'fond';
+export type Canal = 'fond' | 'musique';
 interface Joue { piste: Piste; src: AudioBufferSourceNode; gain: GainNode; filtre: BiquadFilterNode; rampe: { de: number; vers: number; t0: number; ms: number } }
-const canaux: Record<Canal, Joue | null> = { fond: null };
+const canaux: Record<Canal, Joue | null> = { fond: null, musique: null };
 const octets = new Map<string, Promise<ArrayBuffer | null> | ArrayBuffer | number>();
 const boucles = new Map<string, Promise<AudioBuffer | null> | AudioBuffer>();
 const SANS_FILTRE = 20000;
@@ -179,6 +182,23 @@ export function reglerCanal(canal: Canal, voulue: Piste | null) {
     else if (o.type === 'regler' && j) { fondre(a, j, o.volume, o.ms); etouffer(a, j, o.etouffe, o.ms); j.piste = { ...j.piste, volume: o.volume, etouffe: o.etouffe }; }
     else if (o.type === 'lancer') { const b = bouclePrete(a, o.cle); if (b) canaux[canal] = lancerBoucle(a, b, { cle: o.cle, volume: o.volume, etouffe: o.etouffe }, o.ms); }
   }
+}
+
+/** Télécharge un fichier en boucle à l'avance (sans le décoder : il ne prend de la mémoire qu'en jouant). */
+export function prechargerBoucle(cle: string) { void telecharger(cle); }
+
+// La fanfare de victoire (12B) : une fois, sur l'écran de fin (la musique du combat s'y tait). Si le fichier arrive trop
+// tard (premier combat, réseau lent), elle ne joue pas : la fête est passée.
+const FANFARE = 'musique-victoire', FANFARE_TROP_TARD_MS = 2500;
+export function fanfare(apres = 0) {
+  const r = reglages();
+  const a = ctx;
+  if (!a || !debloque || !r.son || !r.musique || r.volume <= 0) return;
+  const demande = Date.now();
+  void chargerSon(FANFARE).then((b) => {
+    if (!b || Date.now() - demande > FANFARE_TROP_TARD_MS) return;
+    jouerTampon(a, b, reglages().volume * REGLES.son.musique.victoire, a.currentTime + 0.01 + Math.max(0, apres - (Date.now() - demande) / 1000));
+  });
 }
 
 // ---------- Premier toucher (iPhone) ----------
@@ -329,6 +349,7 @@ export function sonFin(cle: string, gagne: boolean, tombe: boolean) {
   if (finsJouees.has(cle)) return;
   finsJouees.add(cle);
   jouer(gagne ? 'victoire' : 'defaite', tombe ? 0.6 : 0.15);
+  if (gagne) fanfare(tombe ? 0.9 : 0.45); // la foule, puis la fanfare (12B)
   vibrer(gagne ? 'victoire' : 'defaite');
 }
 

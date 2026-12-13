@@ -1,11 +1,11 @@
-// Le son du monde (lot son de l'audit premium du 13/12/2026, 12A) : quel bruit pour quel lieu, les fondus, le raccord
-// des boucles (src/moteur/ambiance-sonore.ts), et le poids des fichiers son.
+// Le son du monde (lot son de l'audit premium du 13/12/2026) : quel bruit pour quel lieu (12A), quelle musique pour quel
+// écran (12B), les fondus, le raccord des boucles (src/moteur/ambiance-sonore.ts), et le poids des fichiers son.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
 import { LIEUX } from '../src/monde/lieux';
-import { bornesSon, fondDuLieu, lieuDehors, niveauFondu, refermerBoucle, transition, type Piste } from '../src/moteur/ambiance-sonore';
+import { bornesSon, fondDuLieu, lieuDehors, musiqueVoulue, niveauFondu, pisteMusique, refermerBoucle, transition, type Piste } from '../src/moteur/ambiance-sonore';
 
 const F = REGLES.son.fonds;
 
@@ -52,6 +52,28 @@ test('bruits du monde : chaque lieu du monde a son bruit, et son fichier existe'
       assert.ok(existsSync(`public/${REGLES.son.dossier}${p.cle}.mp3`), `${p.cle} pour ${id}`);
     }
   }
+});
+
+test('musique : le combat pendant un combat, rien sur l’écran de fin, le thème du monde ailleurs', () => {
+  assert.equal(musiqueVoulue({ combat: true, fin: false }), 'combat');
+  assert.equal(musiqueVoulue({ combat: false, fin: true }), null); // la fanfare de victoire joue seule
+  assert.equal(musiqueVoulue({ combat: false, fin: false }), 'monde'); // monde ouvert, Hall, menus
+});
+
+test('musique : plus basse que les bruitages, coupée avec le son ou la musique', () => {
+  assert.deepEqual(pisteMusique('monde', 1), { cle: 'musique-monde', volume: REGLES.son.musique.volume, etouffe: null });
+  assert.equal(pisteMusique('combat', 0.5)?.volume, Math.round(REGLES.son.musique.volume * 0.5 * 1000) / 1000);
+  assert.equal(pisteMusique('monde', 0), null);
+  assert.equal(pisteMusique(null, 1), null);
+  for (const [nom, v] of Object.entries(REGLES.son.effets)) assert.ok(REGLES.son.musique.volume < v, `musique plus forte que ${nom}`);
+  assert.ok(REGLES.son.musique.victoire <= Math.max(...Object.values(REGLES.son.effets)));
+});
+
+test('musique : les trois thèmes ont leur fichier ; d’un écran à l’autre, les thèmes se croisent en fondu', () => {
+  for (const f of ['musique-monde', 'musique-combat', 'musique-victoire']) assert.ok(existsSync(`public/${REGLES.son.dossier}${f}.mp3`), f);
+  const monde = pisteMusique('monde', 1)!, combat = pisteMusique('combat', 1)!;
+  assert.deepEqual(transition(monde, combat).map((o) => o.type), ['arreter', 'lancer']);
+  assert.deepEqual(transition(combat, pisteMusique(musiqueVoulue({ combat: false, fin: true }), 1)).map((o) => o.type), ['arreter']);
 });
 
 const plage: Piste = { cle: 'fond-plage', volume: 0.35, etouffe: null };

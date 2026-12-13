@@ -3516,6 +3516,9 @@ export const REGLES = {
   //   `salles` : les lieux où l'on entend la rumeur d'une salle de lutte ; les autres intérieurs (maisons, boutique,
   //   stations…) laissent entendre le dehors, étouffé (`etouffe` : filtre en Hz et volume) ; `villeNuit` : la ville la
   //   nuit, plus calme ; `lieuParDefaut` : le lieu supposé tant que le monde ne l'a pas dit.
+  // - `musique` (12B ; même chef d'orchestre) : `volume` des thèmes en boucle, plus bas que les bruitages (le monde et le
+  //   Hall : léger, ensoleillé ; le combat : énergique) ; `victoire` : la fanfare jouée une fois à la victoire ;
+  //   `prechargerApresMs` : après ce délai de musique du monde, la musique du combat et la fanfare se téléchargent.
   // - `fondu` : durées des fondus d'entrée et de sortie d'une piste en boucle (on change de lieu, d'écran).
   // - `boucle` : `recouvrementMs` = la copie du début ajoutée à la fin de chaque boucle par fabriquer.sh (fondue dans le
   //   début au chargement : ni trou ni clic au raccord) ; `seuilSilence` : en dessous, un échantillon du bord est du
@@ -3536,6 +3539,7 @@ export const REGLES = {
       villeNuit: 0.6,
       lieuParDefaut: 'ile',
     },
+    musique: { volume: 0.22, victoire: 0.4, prechargerApresMs: 8000 },
     fondu: { entreeMs: 1500, sortieMs: 1000 },
     boucle: { recouvrementMs: 50, seuilSilence: 0.0005 },
     veilleMs: 700,

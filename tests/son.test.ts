@@ -17,15 +17,15 @@ const { changerReglages, jouer, reglages, sonCarte, sonFin, vibrer } = await imp
 
 beforeEach(() => { memoire.clear(); vibrations.length = 0; });
 
-test('au départ : son et vibrations activés', () => {
-  assert.deepEqual(reglages(), { son: true, volume: 0.7, vibrations: true });
+test('au départ : son, vibrations et musique activés', () => {
+  assert.deepEqual(reglages(), { son: true, volume: 0.7, vibrations: true, musique: true });
 });
 
 test('réglages gardés, valeurs abîmées ignorées', () => {
   changerReglages({ son: false, volume: 0.3 });
-  assert.deepEqual(reglages(), { son: false, volume: 0.3, vibrations: true });
-  memoire.set('wbc-son', JSON.stringify({ son: 'oui', volume: 5, vibrations: false }));
-  assert.deepEqual(reglages(), { son: true, volume: 0.7, vibrations: false });
+  assert.deepEqual(reglages(), { son: false, volume: 0.3, vibrations: true, musique: true });
+  memoire.set('wbc-son', JSON.stringify({ son: 'oui', volume: 5, vibrations: false, musique: 'non' }));
+  assert.deepEqual(reglages(), { son: true, volume: 0.7, vibrations: false, musique: true });
   memoire.set('wbc-son', '{abîmé');
   assert.equal(reglages().son, true);
 });
@@ -78,4 +78,22 @@ test('sons premium : bruitages courts et légers (moins de 40 Ko chacun)', () =>
 test('sons premium : rien ne se télécharge avant le premier toucher', async () => {
   const { sonDebloque } = await import('../src/page/son');
   assert.equal(sonDebloque(), false);
+});
+
+test('musique oui/non (12B) : gardée sur l’appareil, à côté du son, sans toucher aux autres réglages', () => {
+  changerReglages({ musique: false });
+  assert.deepEqual(reglages(), { son: true, volume: 0.7, vibrations: true, musique: false });
+  assert.equal(JSON.parse(memoire.get('wbc-son')!).musique, false);
+  changerReglages({ son: false });
+  assert.equal(reglages().musique, false);
+  changerReglages({ musique: true });
+  assert.deepEqual(reglages(), { son: false, volume: 0.7, vibrations: true, musique: true });
+  // Un ancien réglage (avant la musique) : la musique est activée.
+  memoire.set('wbc-son', JSON.stringify({ son: true, volume: 0.5, vibrations: false }));
+  assert.equal(reglages().musique, true);
+});
+
+test('fanfare de victoire : sans haut-parleur ni premier toucher, rien ne plante', async () => {
+  const { fanfare } = await import('../src/page/son');
+  assert.doesNotThrow(() => fanfare(0.5));
 });

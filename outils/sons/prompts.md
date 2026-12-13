@@ -39,3 +39,11 @@ Epidemic Sound proposée par Higgsfield n'ont pas été pris : leur licence couv
 | amb-nuit | fond-nuit | calm tropical island at night ambience: very soft gentle waves on the shore, crickets and tree frogs chirping, warm quiet night, steady, no music, no voices |
 | amb-salle | fond-salle | indoor wrestling gym room tone: soft distant murmur of people training, occasional muffled thuds on foam mats, shoes squeaking softly, large hall reverb, steady background, no music, no clear words |
 | amb-ville | fond-ville | distant New York city street ambience: soft steady traffic rumble, faraway car horns, light wind between buildings, calm background, no music, no clear words |
+
+## Musiques (12B) : modèle `elevenlabs_music_v2_5`, instrumental (`force_instrumental: true`)
+
+| brut | fichier | durée demandée | prompt |
+|---|---|---|---|
+| mus-monde | musique-monde | 60 s | Light, sunny Caribbean sports theme for a mobile game world map: steel drums, marimba, ukulele, soft shaker and light hand percussion, bouncy relaxed groove at 100 BPM, positive and adventurous, gentle unobtrusive background music, instrumental only, steady energy from start to end so it can loop seamlessly |
+| mus-combat | musique-combat | 45 s | Energetic sports battle music for a mobile wrestling card game: driving drums, punchy bass, Caribbean percussion accents, short brass stabs, steady 128 BPM, tense and motivating, instrumental only, constant intensity from start to end so it can loop seamlessly |
+| mus-victoire | musique-victoire | 6 s | Short triumphant victory fanfare for a sports game: bright brass and timpani roll with a steel drum flourish, celebratory and joyful, ends on a clear final chord, instrumental only |

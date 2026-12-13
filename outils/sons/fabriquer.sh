@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Sons du jeu (lot son de l'audit premium du 13/12/2026) : fabrique les fichiers légers de public/sons/ à partir des sons
-# bruts générés sur Higgsfield (bruitages et bruits du monde : modèle Mirelo SFX). Les fichiers bruts ne sont pas dans le dépôt : ils se
-# régénèrent avec les prompts de outils/sons/prompts.md (même nom de fichier que la colonne « brut »).
+# bruts générés sur Higgsfield (bruitages et bruits du monde : modèle Mirelo SFX ; musiques : ElevenLabs Music v2.5,
+# instrumental). Les fichiers bruts ne sont pas dans le dépôt : ils se régénèrent avec les prompts de
+# outils/sons/prompts.md (même nom de fichier que la colonne « brut »).
 # Usage : bash outils/sons/fabriquer.sh <dossier des bruts> [dossier de sortie, par défaut public/sons]
 # Il faut ffmpeg (avec libmp3lame).
 set -euo pipefail
@@ -86,5 +87,13 @@ boucle() { # entree sortie debut longueur fondu courbe canaux debit gain_ou_vide
 for a in plage nuit salle ville; do
   boucle "$BRUTS/amb-$a.mp3" "$SORTIE/fond-$a.mp3" 0.05 26.9 3 qsin 1 48k -22
 done
+
+# Musiques (12B) : points de boucle choisis sur le rythme (là où la fin ressemble le plus au début, en mesures entières),
+# fondu de 2 s.
+# Monde/Hall : 100 battements par minute, 22 mesures (52,80 s). Combat : 128 bpm, 16 mesures (30,00 s).
+boucle "$BRUTS/mus-monde.mp3" "$SORTIE/musique-monde.mp3" 0.5341 52.8023 2 tri 2 80k
+boucle "$BRUTS/mus-combat.mp3" "$SORTIE/musique-combat.mp3" 0.9056 30.0024 2 tri 2 80k
+# Victoire : fanfare jouée une fois (5 s, fondu final).
+ffmpeg -nostdin -v error -y -i "$BRUTS/mus-victoire.mp3" -ac 2 -ar 44100 -af "atrim=0:5.2,asetpts=PTS-STARTPTS,afade=t=out:st=4.2:d=1,alimiter=limit=0.79:level=disabled" -c:a libmp3lame -b:a 80k "$SORTIE/musique-victoire.mp3"
 
 du -ch "$SORTIE"/*.mp3 | tail -1

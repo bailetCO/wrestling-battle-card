@@ -1,5 +1,5 @@
-// Le son du monde, sans affichage ni haut-parleur (lot son de l'audit premium du 13/12/2026, 12A) : quel bruit du monde
-// pour quel lieu, les fondus d'une piste à l'autre, et le raccord des boucles. Les haut-parleurs (Web Audio) sont dans
+// Le son du monde, sans affichage ni haut-parleur (lot son de l'audit premium du 13/12/2026) : quel bruit du monde pour
+// quel lieu (12A), quelle musique pour quel écran (12B), les fondus d'une piste à l'autre, et le raccord des boucles. Les haut-parleurs (Web Audio) sont dans
 // src/page/son.ts, le chef d'orchestre (qui regarde l'écran) dans src/page/orchestre.ts ; les chiffres dans REGLES.son.
 
 import { REGLES } from './config';
@@ -38,6 +38,26 @@ export function fondDuLieu(id: string | null, lieux: Readonly<Record<string, Lie
   const interieur = dehors !== ici;
   const v = volume * F.volume[fond] * (ville && nuit ? F.villeNuit : 1) * (interieur ? F.etouffe.volume : 1);
   return { cle: `fond-${fond}`, volume: arrondi(v), etouffe: interieur ? F.etouffe.filtreHz : null };
+}
+
+/** Les thèmes en boucle (12B) : le monde et le Hall (léger, ensoleillé, caribéen-sportif), le combat (énergique).
+ *  Fichiers : public/sons/musique-<nom>.mp3 ; la fanfare de victoire (musique-victoire) se joue une fois. */
+export type Musique = 'monde' | 'combat';
+/** Ce que l'écran montre, pour la musique : un combat en cours (y compris l'arbitre), ou l'écran de fin de combat. */
+export interface EcranSonore { combat: boolean; fin: boolean }
+
+/** La musique d'un écran : le thème du combat pendant un combat ; rien sur l'écran de fin (la fanfare de victoire y joue
+ *  seule) ; partout ailleurs (monde ouvert, Hall, menus), le thème du monde. */
+export function musiqueVoulue(e: EcranSonore): Musique | null {
+  if (e.combat) return 'combat';
+  if (e.fin) return null;
+  return 'monde';
+}
+
+/** La piste d'une musique au volume du joueur (`volume` : 0 à 1 ; 0 si le son ou la musique est coupé). */
+export function pisteMusique(m: Musique | null, volume: number): Piste | null {
+  if (!m || volume <= 0) return null;
+  return { cle: `musique-${m}`, volume: arrondi(volume * REGLES.son.musique.volume), etouffe: null };
 }
 
 /** Un ordre pour le haut-parleur d'une piste en boucle : en lancer une (fondu d'entrée depuis le silence), régler celle
