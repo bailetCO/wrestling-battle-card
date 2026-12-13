@@ -29,6 +29,8 @@ import { cielDe, NOMS_CRENEAUX, type Creneau } from '../moteur/ciel';
 import { creerCiel } from './ciel';
 import { creerNuit } from './nuit';
 import { aUneSilhouette, chargerSilhouette } from './silhouettes';
+import { creerGuidage } from './guidage';
+import { cibleGuidage, eclatColonne, pointGuidage, tracesGuidage } from '../moteur/guidage-monde';
 import { cadrageSalle } from '../moteur/cadrage-salle';
 import { forceDome, forceLune, forceNuit, lumieresDe } from '../moteur/nuit';
 import { azimutAstre } from '../moteur/ciel-vivant';
@@ -118,6 +120,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   scene.add(soleil, soleil.target);
   const cielVivant = creerCiel(scene); // soleil, lune, nuages, étoiles, mouettes (src/monde/ciel.ts)
   const nuitMonde = creerNuit(scene); // la nuit de lune : lampes devant les portes, chemin de lune sur la mer (src/monde/nuit.ts)
+  // Le guidage dans le décor (audit 5C) : colonne dorée sur la destination, traces lumineuses au sol. Fixe si
+  // l'appareil demande de réduire les animations.
+  const guidageMonde = creerGuidage(scene);
+  const reduire = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   // ---------- Le ciel (Corentin, 10/12/2026) : le soleil suit la date et l'heure du téléphone (src/moteur/ciel.ts).
   // Dehors, la lumière, les ombres et les couleurs du ciel changent avec lui ; dans une salle, l'éclairage est fixe.
@@ -1717,6 +1723,17 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const a = Math.atan2(((1 - ecran.y) / 2) * hauteur - py, ((ecran.x + 1) / 2) * largeur - px);
       fleche.style.transform = `translate(${px + Math.cos(a) * R.fleche}px, ${py + Math.sin(a) * R.fleche}px) translate(-50%, -50%) rotate(${a}rad)`;
     }
+    // Le guidage dans le décor : une colonne de lumière dorée au-dessus de la destination de la mission principale (ou
+    // de l'élément « Y aller »), et des traces lumineuses au sol qui y mènent (src/moteur/guidage-monde.ts).
+    {
+      const but = fige || tenu() ? null : cibleGuidage(perso, presents, guide, signes), calme = !!reduire?.matches, t = maintenant / 1000;
+      if (but) {
+        const p = pointGuidage(but), G = R.guidage;
+        const libre = (x: number, z: number) => { const c = collisionner({ x, z }, durs, bordDe(lieu), obstacles); return Math.abs(c.x - x) + Math.abs(c.z - z) < 0.01; };
+        const traces = tracesGuidage(perso, p, t, libre, calme).map((q) => ({ ...q, y: SOL + marche(q.x, q.z) }));
+        guidageMonde.montrer({ x: p.x, y: SOL + marche(p.x, p.z), z: p.z, hauteur: lieu.limite && lieu.decor !== 'pont' ? G.colonne.hauteurSalle : G.colonne.hauteur, eclat: eclatColonne(t, calme), pied: p.personnage ? HAUTEUR_PERSONNAGE + G.colonne.dessusTete : 0 }, traces);
+      } else guidageMonde.montrer(null, []);
+    }
     const proche = fige ? null : tenu() ? devant : batimentProche(perso, presents); // pendant l'action, rien ne change devant lui
     if (proche !== devant) {
       devant = proche;
@@ -1830,7 +1847,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     arreter() {
       refermer();
       cielVivant.liberer();
-      nuitMonde.liberer();
+      nuitMonde.liberer(); guidageMonde.liberer();
       holoSuivi?.e.remove();
       cancelAnimationFrame(boucle);
       observateur.disconnect();

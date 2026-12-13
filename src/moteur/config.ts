@@ -2326,6 +2326,19 @@ export const REGLES = {
     // prolongé devant la salle (m) ; `palierSombre` : de combien ce sol est plus sombre que celui de la salle (0 à 1) ;
     // `fondSombre` : de combien le fond est plus sombre que le haut des murs.
     salle: { seuilEcran: 0.84, cote: 2.5, muret: 0.7, palier: 12, palierSombre: 0.4, fondSombre: 0.45 },
+    // Le guidage dans le décor (audit premium 5C, 13/12/2026 ; règles : src/moteur/guidage-monde.ts). Au-dessus de la
+    // destination de la mission suivie (ou de l'élément choisi avec « Y aller »), une colonne de lumière dorée ; du joueur
+    // vers elle, un chemin de petites traces lumineuses au sol. `couleur` : leur or.
+    // `colonne` : `rayon` et `hauteur` (m ; `hauteurSalle` dans une salle, sous le plafond), `force` : son éclat (0 à 1),
+    // qui respire de `respire` (part de l'éclat) toutes les `periode` secondes ; `anneau` : le rayon du rond doré à son pied.
+    // Sur un personnage, la lumière part de `dessusTete` m au-dessus de sa tête (on le voit toujours) ; l'anneau reste à ses pieds.
+    // `traces` : une tous les `pas` mètres, de `depart` m du joueur jusqu'à `arret` m du but, sur `longueur` m au plus ;
+    // `fondu` : mètres pour apparaître et s'effacer ; `taille` : leur diamètre (m) ; `force` : leur éclat ; un reflet
+    // de `onde` mètres les parcourt vers le but à `vitesse` m/s (éclat entre `base` et 1). Fixe si l'appareil demande
+    // de réduire les animations.
+    guidage: { couleur: 0xf7b947,
+      colonne: { rayon: 0.6, hauteur: 18, hauteurSalle: 4.6, force: 0.65, respire: 0.3, periode: 3.6, anneau: 1.25, dessusTete: 0.4 },
+      traces: { depart: 1.8, pas: 1.4, longueur: 28, arret: 2.4, fondu: 3.5, taille: 0.75, force: 0.85, base: 0.5, onde: 7, vitesse: 2.4 } },
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
     // boule pour chaque forme (0 = plat) ; `defaut` : la forme proposée d'abord ; `pont` : la forme la plus ronde
     // permise sur un pont (une boule très marquée n'y montre que du ciel).
