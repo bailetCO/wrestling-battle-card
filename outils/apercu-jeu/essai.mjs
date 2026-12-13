@@ -2843,6 +2843,8 @@ if (process.env.GUIDAGE) {
     await bouton.tap(); await pause(2500);
     verifier(!!(await p.$('.combat-bd, .combat, .tapis-3d')), 'Bunker : « Combattre Cocoach » ne lance pas le combat');
     await cliche('traces-bunker-bd');
+    // Quitter le combat qui se charge : une page vide, puis le jeu (sinon le combat en cours reprend au rechargement).
+    await p.goto('about:blank'); await p.goto(ADRESSE); await attendreMonde(60000);
   }
   // 14. Le champion de Saint-Barth (mission 20) : le carnet confié (dialogue avec image), Saint-Barth fini, la récompense.
   await allerScene('traces-champion'); await pause(2500);
