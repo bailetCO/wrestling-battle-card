@@ -2959,7 +2959,34 @@ export const REGLES = {
     // `soir` avant le coucher et dure `crepuscule` après. `penombre` : le jour s'éteint entre +6° et −6° de hauteur
     // du soleil. `dore` : la lumière est dorée sous 2°, plus du tout au-dessus de 22°. `hauteurMin` : les ombres ne
     // s'allongent plus sous 14°. `lune` : la force de la lune par rapport au soleil.
-    ciel: { dureeJourHeures: 4, latitude: 17.9, creneaux: { aube: 0.5, matin: 2.5, soir: 2.5, crepuscule: 0.5 }, penombre: 6, dore: [2, 22], hauteurMin: 14, lune: 0.3,
+    // L'heure dorée (audit 1C, 13/12/2026) : `dore` passe de [2, 22] à [2, 28] : la lumière chaude dure un peu plus
+    // longtemps le matin et le soir (de l'aube à 9 h environ, de 15 h 30 au coucher, heures du jeu).
+    ciel: { dureeJourHeures: 4, latitude: 17.9, creneaux: { aube: 0.5, matin: 2.5, soir: 2.5, crepuscule: 0.5 }, penombre: 6, dore: [2, 28], hauteurMin: 14, lune: 0.3,
+      // L'heure dorée (Corentin, audit premium 1C du 13/12/2026 ; dessin : src/monde/scene.ts reglerCiel, règles :
+      // src/moteur/heure-doree.ts). Les teintes sont relevées de mémoire sur des vues de Saint-Barthélemy (pas de photo
+      // dans le dépôt) :
+      //  - le soir, côté Gustavia et Shell Beach (face à l'ouest) : horizon or-orangé saturé (#ffb35c, #ff9a4a près du
+      //    soleil), nuages saumon-rose (#f4a3a8), le haut du ciel reste d'un bleu pervenche profond (#4a62a8), la mer
+      //    vire au bleu-vert sombre pailleté d'or, les mornes de broussaille sèche prennent un vert olive doré, les
+      //    toits rouges (#b8432f) s'allument ;
+      //  - le matin, côté Saline et Lorient (face à l'est) : plus pâle et plus doux, horizon or pâle (#ffe0b0) teinté de
+      //    rose, haut du ciel bleu lilas (#7d8fc9), nuages pêche (#ffd6c2), lumière plus jaune (#ffc785) que celle du
+      //    soir (#ff9a52, plus orange) ;
+      //  - en plein jour : lagon turquoise (#3fc1c9), large bleu profond (#0b5f8a), sable crème (#efe3c8), et au loin
+      //    une brume laiteuse légère (la brume sèche des Antilles), plus marquée aux heures dorées.
+      // `matin`, `soir` : la couleur du fond et de la brume (`ciel`), de la lumière du soleil (`astre`), de la lumière
+      // du ciel venue d'en haut (`haut`) et du sol (`bas`), au soleil le plus doré (avant, les deux : ciel 0xf2b48a,
+      // astre 0xff9650, haut 0xffd2ae, bas 0x5a4a3a). `dome` : la lumière du ciel gagne cette force au soleil le plus doré
+      // (avant : elle perdait 0,15 ; le soleil bas éclaire peu le sol, l'heure dorée était sombre au lieu d'être chaude) ;
+      // `soleil` : le soleil gagne cette part de sa force (avant : il perdait 0,25).
+      heureDoree: { dome: 0.45, soleil: 0.2,
+        matin: { ciel: 0xf7d2b0, astre: 0xffb866, haut: 0xffd9ab, bas: 0x5f5a40 },
+        soir: { ciel: 0xf3a873, astre: 0xff8a3d, haut: 0xffb478, bas: 0x664630 },
+        // La brume au loin : elle commence `proche` mètres et couvre tout à `loin` mètres au-delà du joueur (la distance
+        // de la caméra au joueur s'y ajoute : vue de haut, rien ne s'embrume autour de lui). Le jour, la nuit, et à
+        // l'heure dorée (plus proche). `horizon` : la brume prend la couleur de l'horizon (la lueur claire au ras du
+        // ciel) pour cette part ; le reste, la couleur du fond.
+        brume: { jour: { proche: 24, loin: 130 }, dore: { proche: 6, loin: 92 }, nuit: { proche: 20, loin: 125 }, horizon: 0.55 } },
       // Le ciel vivant (Corentin, 10/12/2026), src/moteur/ciel-vivant.ts : soleil, lune, nuages, étoiles, mouettes,
       // rangés dans la « bande » de ciel qu'on voit au-dessus de l'horizon du monde en boule (0 = sur l'horizon,
       // 1 = en haut de la bande). `bandeMin` : sa hauteur minimale (radians) ; `partBande` : part du ciel visible
@@ -2977,7 +3004,9 @@ export const REGLES = {
         mouettes: { nombre: 5, azimut: 3.3, derive: 0.004, rayon: 0.09, aplati: 1.6, place: 0.42, periode: 16, battement: 1.1, jourMin: 0.3 },
         etoiles: { nombre: 320, groupes: 3, periode: 3.5, eclatMin: 0.45, jusqua: 0.55 },
         // La nuit de lune (audit 1A, 13/12/2026) : un bleu nuit lisible (avant : zenith 0x030817, clair 0x24386e, nuage 0x46557f).
-        couleurs: { zenith: { nuit: 0x0e2458, jour: 0x3f97df, dore: 0x5a5fae }, clair: { nuit: 0x4a6db3, jour: 0xe6f6ff, dore: 0xffd9a8 }, nuage: { nuit: 0x5b70a6, jour: 0xffffff, dore: 0xffc7a2 } } },
+        // L'heure dorée (audit 1C) : `dore` est le soir (avant : zenith 0x5a5fae, clair 0xffd9a8, nuage 0xffc7a2) ;
+        // `matin`, le matin, plus pâle et plus rose (voir heureDoree ci-dessus).
+        couleurs: { zenith: { nuit: 0x0e2458, jour: 0x3f97df, dore: 0x4a62a8, matin: 0x7d8fc9 }, clair: { nuit: 0x4a6db3, jour: 0xe6f6ff, dore: 0xffb35c, matin: 0xffe0b0 }, nuage: { nuit: 0x5b70a6, jour: 0xffffff, dore: 0xf4a3a8, matin: 0xffd6c2 } } },
       // La nuit de lune (Corentin, audit premium 1A du 13/12/2026 ; règles : src/moteur/nuit.ts ; dessin : src/monde/nuit.ts).
       // Sur téléphone, la nuit était presque noire : elle devient bleue et lisible, le jour ne change pas.
       // `ciel` : la couleur du fond et de la brume en pleine nuit (avant 0x0b1a3c). `dome` : la lumière du ciel la nuit,

@@ -33,7 +33,8 @@ import { creerGuidage } from './guidage';
 import { cibleGuidage, eclatColonne, pointGuidage, tracesGuidage } from '../moteur/guidage-monde';
 import { cadrageSalle } from '../moteur/cadrage-salle';
 import { forceDome, forceLune, forceNuit, lumieresDe } from '../moteur/nuit';
-import { azimutAstre } from '../moteur/ciel-vivant';
+import { azimutAstre, teinteCiel } from '../moteur/ciel-vivant';
+import { brumeDe, estMatin } from '../moteur/heure-doree';
 import { bancsDePoissons, bulle as bulleDeMer, longueursCote, niveauPlage, poissonDuBanc, refletSoleil, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
 import { dentelle, frangeEcume } from './eau';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, plateforme, rayonTerrain, resterSurTerrain, sentiersDuTerrain, type Terrain } from '../moteur/relief';
@@ -130,9 +131,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // Dehors, la lumière, les ombres et les couleurs du ciel changent avec lui ; dans une salle, l'éclairage est fixe.
   let dehors = true, heureForcee: Date | null = null, cielVu = 0, creneauVu: Creneau | null = null;
   const versAstre = new THREE.Vector3(-20, 35, 15).normalize();
+  const teintes = (t: { ciel: number; astre: number; haut: number; bas: number }) => ({ ciel: new THREE.Color(t.ciel), astre: new THREE.Color(t.astre), haut: new THREE.Color(t.haut), bas: new THREE.Color(t.bas) });
+  // La brume au loin (audit 1C) : sa couleur est celle de l'horizon ; elle commence plus près aux heures dorées.
+  let brume = brumeDe(1, 0);
+  const HORIZON = new THREE.Color();
   const TEINTES = {
     jour: { ciel: new THREE.Color(C.ciel), astre: new THREE.Color(0xffe2b0), haut: new THREE.Color(0xdff3ff), bas: new THREE.Color(0x3a5a3a) },
-    dore: { ciel: new THREE.Color(0xf2b48a), astre: new THREE.Color(0xff9650), haut: new THREE.Color(0xffd2ae), bas: new THREE.Color(0x5a4a3a) },
+    // L'heure dorée (audit 1C, 13/12/2026 ; REGLES.monde.ciel.heureDoree) : plus pâle et rose le matin, plus orange le soir.
+    matin: teintes(R.ciel.heureDoree.matin), soir: teintes(R.ciel.heureDoree.soir),
     // La nuit de lune (audit 1A, 13/12/2026 ; REGLES.monde.ciel.nuit) : bleue et lisible sur téléphone.
     nuit: { ciel: new THREE.Color(R.ciel.nuit.ciel), astre: new THREE.Color(R.ciel.nuit.lune.couleur), haut: new THREE.Color(R.ciel.nuit.dome.haut), bas: new THREE.Color(R.ciel.nuit.dome.bas) },
   };
@@ -169,15 +175,19 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       soleil.color.copy(TEINTES.jour.astre); soleil.intensity = 2.2; versAstre.set(-20, 35, 15).normalize();
       return;
     }
-    const J = TEINTES.jour, D = TEINTES.dore, N = TEINTES.nuit, k = c.lumiere, d = c.dore;
+    const matin = estMatin(c.heure), J = TEINTES.jour, D = matin ? TEINTES.matin : TEINTES.soir, N = TEINTES.nuit, k = c.lumiere, d = c.dore;
     const ciel = N.ciel.clone().lerp(J.ciel, k).lerp(D.ciel, d * 0.85);
     (scene.background as THREE.Color).copy(ciel);
-    if (scene.fog) scene.fog.color.copy(ciel);
-    dome.color.copy(N.haut).lerp(J.haut, k).lerp(D.haut, d * 0.7);
-    dome.groundColor.copy(N.bas).lerp(J.bas, k).lerp(D.bas, d * 0.7);
+    // La brume prend la couleur de l'horizon (la lueur claire au ras du ciel, src/monde/ciel.ts) : le loin s'y fond.
+    const [hr, hv, hb] = teinteCiel('clair', k, d, matin);
+    HORIZON.setRGB(hr, hv, hb, THREE.SRGBColorSpace);
+    if (scene.fog) scene.fog.color.copy(ciel).lerp(HORIZON, R.ciel.heureDoree.brume.horizon);
+    brume = brumeDe(k, d);
+    dome.color.copy(N.haut).lerp(J.haut, k).lerp(D.haut, d * 0.9); // audit 1C : 0,9 (avant 0,7), une lumière plus chaude
+    dome.groundColor.copy(N.bas).lerp(J.bas, k).lerp(D.bas, d * 0.9);
     dome.intensity = forceDome(k, d);
     soleil.color.copy(c.astre === 'lune' ? N.astre : J.astre.clone().lerp(D.astre, d));
-    soleil.intensity = c.astre === 'lune' ? forceLune(c.force) : 2.2 * c.force * (1 - 0.25 * d);
+    soleil.intensity = c.astre === 'lune' ? forceLune(c.force) : 2.2 * c.force * (1 + R.ciel.heureDoree.soleil * d);
     nuitMonde.regler(forceNuit(k), c.astre === 'lune' ? c.force / R.ciel.lune : 0, refletSoleil(c.astre === 'soleil', d, k));
     const nuit = forceNuit(k) * R.ciel.nuit.mer.part; // la mer bleu nuit
     for (const e of eaux) e.m.color.copy(e.base).lerp(MER_NUIT, nuit);
@@ -1505,6 +1515,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (maintenant - cielVu > 500) { cielVu = maintenant; reglerCiel(); }
     animerMer(maintenant / 1000, perso.x, perso.z);
     cielVivant.animer(maintenant / 1000, camera, dehors && vue !== 'haut', versAstre, Math.hypot(camera.position.x - perso.x, camera.position.z - perso.z), courbe.inv.value);
+    if (scene.fog instanceof THREE.Fog) { // la brume commence au-delà du joueur, quelle que soit la place de la caméra
+      const recul = Math.hypot(camera.position.x - perso.x, camera.position.y - SOL, camera.position.z - perso.z);
+      scene.fog.near = recul + brume.proche; scene.fog.far = recul + brume.loin;
+    }
     nuitMonde.animer(maintenant / 1000, camera, dehors && vue !== 'haut', azimutAstre(versAstre));
     soleil.position.set(perso.x + versAstre.x * 45, versAstre.y * 45, perso.z + versAstre.z * 45);
     soleil.target.position.set(perso.x, 0, perso.z);

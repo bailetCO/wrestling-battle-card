@@ -18,7 +18,8 @@ test('nuit : la part de nuit vaut 0 en plein jour et 1 dans le noir, et monte qu
 
 test('nuit : le jour ne change pas (lumière du ciel 1,1 en plein jour), la nuit reste éclairée', () => {
   assert.ok(Math.abs(forceDome(1, 0) - 1.1) < 1e-9, 'plein jour : comme avant');
-  assert.ok(Math.abs(forceDome(1, 1) - 0.95) < 1e-9, 'soleil doré : comme avant');
+  assert.ok(Math.abs(forceDome(1, 1) - (1.1 + REGLES.monde.ciel.heureDoree.dome)) < 1e-9, 'soleil doré : plus de lumière chaude du ciel (audit 1C)');
+  assert.ok(forceDome(1, 1) > forceDome(1, 0), 'l’heure dorée n’est pas plus sombre que le jour');
   assert.equal(forceDome(0, 0), N.dome.force);
   assert.ok(forceDome(0, 0) >= 0.9, 'la nuit n’est plus presque noire');
 });

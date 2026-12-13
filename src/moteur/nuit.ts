@@ -16,11 +16,12 @@ export const forceNuit = (lumiere: number): number => {
 
 /**
  * La force de la lumière du ciel (la lumière qui vient de partout) : celle de la nuit dans le noir, 1,1 en plein jour
- * (comme avant), un peu moins sous le soleil doré.
+ * (comme avant), un peu plus sous le soleil doré (audit 1C : le soleil bas éclaire peu le sol ; sans ce surcroît de
+ * lumière chaude venue du ciel, l'heure dorée était sombre au lieu d'être chaude).
  */
 export const forceDome = (lumiere: number, dore: number): number => {
   const nuit = REGLES.monde.ciel.nuit.dome.force;
-  return nuit + (1.1 - nuit) * borne(lumiere) - 0.15 * borne(dore);
+  return nuit + (1.1 - nuit) * borne(lumiere) + REGLES.monde.ciel.heureDoree.dome * borne(dore);
 };
 
 /** La force du clair de lune (`force` : celle de la lune dans le ciel, de 0 au lever à REGLES.monde.ciel.lune). */
