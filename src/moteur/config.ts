@@ -592,7 +592,33 @@ export const REGLES = {
 
   // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après
   // l'autre, chacun `evenementMs` millisecondes (un appui passe au suivant). 29/11/2026.
-  affichageCombat: { evenementMs: 1800 },
+  affichageCombat: {
+    evenementMs: 1800,
+    // Le combat de l'arène en « Or & Émail » (audit premium 8A et 8C, 13/12/2026 ; styles : src/page/or-email-arene.css).
+    // - avanceMs : à chaque échange, les deux cartes d'action s'avancent l'une vers l'autre (durée du mouvement, et de
+    //   l'entrée des deux grandes cartes au début du combat) ;
+    // - impactApresMs : le pack d'impact (or-email.ts, impact() : arrêt sur image, éclair, points qui volent au score)
+    //   part quand les deux cartes se sont rejointes ; le score garde l'ancien chiffre jusqu'à l'arrivée des points ;
+    // - pasSequenceMs : en Enchaînement, l'écart entre deux duels qui se révèlent (l'impact attend le dernier) ;
+    // - ligneMax : la règle tient en une ligne sur un téléphone de 390 px (vérifié par tests/arene-or-email.test.ts) ;
+    // - textes : la règle en une ligne (le « ? » ouvre le texte entier) et le titre du détail du tour, replié.
+    //   {qui} : « l'ordi » ou « ton ami » ; {n} : le nombre d'actions d'une séquence.
+    arene: {
+      avanceMs: 460,
+      impactApresMs: 520,
+      pasSequenceMs: 650,
+      ligneMax: 40,
+      textes: {
+        regleTour: 'Choisis ton action, {qui} aussi.',
+        regleSequence: 'Compose ta séquence de {n} actions.',
+        reglePeriode: 'Le score repart de zéro.',
+        ordi: 'l\'ordi',
+        ami: 'ton ami',
+        enSavoirPlus: 'En savoir plus',
+        detail: 'Le détail du tour',
+      },
+    },
+  },
 
   // Boutique en euros (étape 8b) : les paquets et leurs prix sont décidés par le serveur, dans
   // functions/src/regles.ts (PRODUITS), pour qu'on ne puisse pas payer moins cher en modifiant le jeu.
