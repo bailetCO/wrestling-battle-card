@@ -87,6 +87,9 @@ Arrondis : 26 px (carte), 18-22 px (panneaux), 20 px (tuiles), rond pour les bou
 | Écran de victoire | monde flouté et assombri, rayons or qui tournent (40 s), médaillon, **ruban orange** « MISSION ACCOMPLIE », carte de gains, bulle crème de Darius, « suite » en pointillés or, bouton CONTINUER gemme |
 | Fenêtre (règle générale) | voile nuit 75 %, panneau émail serti d'or 3 px, titre en ruban ou en or, un seul bouton gemme |
 | Combat de l'arène (13/12/2026) | score « retransmission » : deux plaques d'émail coloré bordées d'or, **rouge = toi** (`#f0606e → #c8303f → #8a1626`, `--ar-rouge`), **bleu = l'adversaire** (`#6fb0ff → #2f6fd0 → #173f86`, `--ar-bleu`), score dans un écrin émail serti, périodes gagnées en gemmes d'**or (= victoire)** ; au milieu la plaque du chrono, émail nuit sertie d'or. Règle en une ligne + rond « ? » serti (le texte entier se déplie) ; détail du tour replié en gélule |
+| Gros plan animé (7C) | dans la case de la technique du combat BD : court film sans son qui remplit la case (`.bd-gros-plan`, ralenti `REGLES.combatBD.grosPlans.vitesse`), dégradé sombre en bas, l'onomatopée (« BAM ! +4 ») reste devant |
+| Film de fête (9C) | derrière une carte Légendaire ou Championne pendant sa lueur (`.rev-film`, sous la carte) ; rien d'autre ne change dans l'ouverture |
+| Intro en navette (14B) | plein écran (`.oe-intro`) à la première visite du hall, après l'écran de chargement : film, puis ruban « Bienvenue à Saint-Barth » (texte du code), bouton « Passer » en gélule sertie en haut à droite ; fondu de sortie |
 
 ### Dans le code (13/12/2026)
 
@@ -119,6 +122,9 @@ permise que dans la dernière** ; `var(--email) padding-box, var(--oe-serti) bor
 - Apparition : montée de 14 px + grossissement de 0,9 à 1, 0,5 s ; les éléments arrivent l'un après l'autre (0,15 s d'écart).
 - Ce qui attend le joueur bouge doucement (pulsation, éclat) ; le reste est immobile.
 - Toujours une règle `@media (prefers-reduced-motion: reduce)` qui coupe les animations.
+- Films (`public/ui/videos/`, Higgsfield) : courts (3 à 8 s), sans son, moins de 1 Mo, jamais de texte dans l'image ; jamais
+  gardés en cache par le jeu hors ligne ; coupés si le joueur préfère moins d'animations ; une erreur de chargement les retire
+  sans rien casser.
 
 ## 7. Illustrations
 
@@ -158,3 +164,4 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
   `.oe-o` dans le code (les maquettes disaient `.o`).
 - 13/12/2026 (audit premium 8A, 8C) : le combat de l'arène (§ 5, ligne « Combat de l'arène ») : rouge et bleu en émail pour
   les deux coins, or pour les périodes gagnées ; le piège de la couleur seule dans un fond à couches (§ 5, « Dans le code »).
+- 13/12/2026 (audit premium, vague 6) : gros plan animé, film de fête, intro en navette (§ 5) et la règle des films (§ 6).
