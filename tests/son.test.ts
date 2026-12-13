@@ -56,3 +56,26 @@ test('son de fin : une seule fois par combat', () => {
 test('sans haut-parleur disponible (pas de Web Audio), jouer ne plante pas', () => {
   assert.doesNotThrow(() => jouer('victoire'));
 });
+
+// Sons premium (audit du 13/12/2026, 12C) : chaque bruitage a son vrai fichier, léger.
+const { REGLES } = await import('../src/moteur/config');
+const { existsSync, statSync } = await import('node:fs');
+const BRUITAGES = ['clic', 'action', 'marque', 'encaisse', 'bloque', 'rate', 'periode', 'alerte', 'tombe', 'victoire', 'defaite',
+  'niveau', 'palier', 'booster', 'gain', 'pop', 'commune', 'rare', 'epique', 'legendaire', 'champion'];
+
+test('sons premium : chaque bruitage du jeu a un fichier et un volume entre 0 et 1', () => {
+  assert.deepEqual(Object.keys(REGLES.son.effets).sort(), [...BRUITAGES].sort());
+  for (const [nom, v] of Object.entries(REGLES.son.effets)) {
+    assert.ok(v > 0 && v <= 1, `${nom} : volume ${v}`);
+    assert.ok(existsSync(`public/${REGLES.son.dossier}${nom}.mp3`), `public/sons/${nom}.mp3 manque`);
+  }
+});
+
+test('sons premium : bruitages courts et légers (moins de 40 Ko chacun)', () => {
+  for (const nom of BRUITAGES) assert.ok(statSync(`public/sons/${nom}.mp3`).size < 40_000, nom);
+});
+
+test('sons premium : rien ne se télécharge avant le premier toucher', async () => {
+  const { sonDebloque } = await import('../src/page/son');
+  assert.equal(sonDebloque(), false);
+});

@@ -3505,6 +3505,21 @@ export const REGLES = {
     lutteurs: ['classique-cocoach', 'classique-quentin', 'classique-malik', 'classique-christophe', 'classique-ameline'],
     message: 'Ton équipe de la série Classique est prête\u00a0: un Coach et cinq Lutteurs t’attendent.',
   },
+  // Le son du jeu (lot son de l'audit premium du 13/12/2026 ; haut-parleurs : src/page/son.ts). Les fichiers sont dans
+  // public/sons/ (fabriqués par outils/sons/fabriquer.sh) et ne se téléchargent qu'après le premier toucher. Tous les
+  // volumes vont de 0 à 1 et sont multipliés par le volume choisi par le joueur (réglage « Son et vibrations »).
+  // - `effets` (12C) : le volume de chaque bruitage en fichier ; sans fichier (hors ligne, premier lancement), le son
+  //   d'arcade fabriqué par le navigateur prend le relais. `effetsApresMs` : délai entre le premier toucher et leur
+  //   téléchargement (en arrière-plan, pas au démarrage du jeu).
+  son: {
+    dossier: 'sons/',
+    effets: {
+      clic: 0.35, action: 0.45, pop: 0.5, marque: 0.8, encaisse: 0.8, bloque: 0.6, rate: 0.5, periode: 0.55, alerte: 0.6,
+      tombe: 0.9, victoire: 0.7, defaite: 0.6, niveau: 0.6, palier: 0.6, booster: 0.6, gain: 0.6,
+      commune: 0.5, rare: 0.6, epique: 0.65, legendaire: 0.7, champion: 0.8,
+    } as Record<string, number>,
+    effetsApresMs: 2500,
+  },
   // Le Hall d'accueil, l'aéroport WBC (Corentin, 10/12/2026 ; règles : src/moteur/hall.ts ; écran :
   // src/page/ecrans/hall.ts). Le point d'accueil du jeu : annonces officielles, mises à jour et modes de jeu.
   // Un guichet = une aventure = un mode de jeu. `couleur` / `fonce` : l'enseigne du guichet et de sa fiche ;
