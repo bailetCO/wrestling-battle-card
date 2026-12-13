@@ -49,6 +49,7 @@ export const S = {
   malik: (false) as boolean, // affrontement d'entraînement contre Malik en cours (monde ouvert)
   lieuMonde: (null) as string | null, // le lieu du monde ouvert où le joueur se trouve (là où un combat du monde est lancé)
   toto: false, // duel contre Toto en cours (src/moteur/toto.ts)
+  duelTraces: (null) as string | null, // duel d'une mission (src/moteur/traces.ts, tâche « duel ») : son identifiant
   cocoachBunker: (null) as number | null, // combat contre Cocoach au bunker (missions de Saint-Barth) : son niveau (3 ou 4)
   coureur: false, // combat contre le personnage d'événement en cours (src/moteur/coureur.ts)
   rivalMonde: false, // combat contre le Rival du monde ouvert en cours (src/moteur/rival.ts)

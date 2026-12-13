@@ -296,6 +296,8 @@ export function objectifMontre(f: FaitsObjectif): ObjectifMontre {
  */
 export function versCible(cible: string | null | undefined, lieux: Record<string, Lieu>, ici: string): string | null {
   if (!cible || !lieux[ici]) return null;
+  // Un élément repris dans plusieurs lieux (Resul, JARVIS : à Saint-Barth et à New York) : celui d'ici d'abord.
+  if (lieux[ici].objets.some((o) => o.id === cible)) return cible;
   const but = Object.values(lieux).find((l) => l.objets.some((o) => o.id === cible))?.id;
   if (!but) return null;
   if (but === ici) return cible;

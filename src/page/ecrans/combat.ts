@@ -30,7 +30,7 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { defiCoureur, defiRival, rivalPresent, gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, ACTIONS_POUR_TOUS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, estInterdite, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, defMalik, avecGrade, avecDeck, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { defiCoureur, defiRival, rivalPresent, gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, ACTIONS_POUR_TOUS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, estInterdite, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, defMalik, avecGrade, avecDeck, duelTraces, pasDe, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
@@ -1626,6 +1626,28 @@ export function lancerCocoachBunker(grade: number, lutteur?: string) {
   S.cocoachBunker = g;
   S.bonusCeCombat = false;
 }
+// Un duel de mission (les USA : Enzo, Cocoach, le champion universitaire ; src/moteur/traces.ts, tâche « duel ») : le
+// coach du joueur (ou une carte de son équipe) contre la carte du personnage, à son niveau, à son nom. Combat BD.
+export function lancerDuelTraces(d: { id: string; carte: string; grade: number; niveau: Niveau }, nom: string, perso: string, lutteur?: string) {
+  const moi = moiMonde(lutteur);
+  if (!moi) return;
+  const rival = d.carte === ID_RIVAL;
+  const base = rival ? avecDeck(avecGrade(COCOACH_RIVAL, d.grade), R_.rival.decks[Math.min(d.grade, R_.rival.decks.length) - 1]) : avecGrade(trouverLutteur(d.carte), d.grade);
+  ordiImpose = { ...base, nom };
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true; quiMondePret = null; // son style vient de sa carte
+  preparerBD('duel', perso, perso);
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.duelTraces = d.id;
+  S.bonusCeCombat = false;
+}
+/** Le duel que demande la mission en cours (son personnage : nom court), lancé ; rien si la mission n'en demande pas. */
+export function relancerDuelTraces(lutteur?: string): void {
+  const d = duelTraces(S.collection.traces), p = pasDe(S.collection.traces);
+  if (!d || p?.type !== 'faire' || !p.cible) return;
+  const q = REGLES.traces.persosUsa.find((x) => x.id === p.cible);
+  lancerDuelTraces(d, (q?.nom ?? 'Ton adversaire').split(',')[0], p.cible, lutteur);
+}
 // Le personnage d'événement qui court d'île en île (règles dans src/moteur/coureur.ts).
 export function lancerCoureur(lutteur?: string) {
   const moi = moiMonde(lutteur), d = defiCoureur(S.collection.coureur);
@@ -1689,6 +1711,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.coureur = false;
   S.toto = false;
   S.cocoachBunker = null;
+  S.duelTraces = null;
   S.fantomeIle = null;
   S.ordiEnLigne = false;
   S.HUMAIN = 0;

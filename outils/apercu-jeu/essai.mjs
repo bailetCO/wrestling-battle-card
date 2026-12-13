@@ -2862,6 +2862,46 @@ if (process.env.GUIDAGE) {
   const sac2 = await p.evaluate(() => ({ champion: document.querySelectorAll('[data-fenetre-sac] .hp-tp.champion').length, pages: document.querySelectorAll('[data-carnet-watw] .cw-page').length, remplies: document.querySelectorAll('[data-carnet-watw] .cw-page.remplie').length }));
   verifier(sac2.champion === 1 && sac2.pages > 10 && sac2.remplies === 1, `Sac : pas de tampon Champion ou de carnet WATW (${JSON.stringify(sac2)})`);
   await p.evaluate(() => document.querySelector('[data-carnet-watw]')?.scrollIntoView({ block: 'center' })); await pause(200); await cliche('traces-carnet');
+  await p.tap('[data-sac-fermer]').catch(() => {}); await pause(400);
+  // 16. Les USA, mission 22 : Resul (la lettre de Darius), puis JARVIS ; la mission 23 commence (l'étudiante).
+  await allerScene('usa-resul'); await pause(2500);
+  verifier(await p.evaluate(() => document.querySelector('.monde-objectif span')?.textContent === 'La lettre de Resul'), 'USA : la mission principale n\'est pas « La lettre de Resul »');
+  await parlerA('facteur');
+  const dr = await dialogue();
+  verifier(dr?.qui.includes('Darius'), `USA : la lettre de Resul ne s'ouvre pas (${JSON.stringify(dr)})`);
+  await cliche('usa-resul');
+  await finirDialogue(); await pause(800);
+  await parlerA('jarvis'); await finirDialogue(); await pause(800);
+  const u23 = await traces();
+  verifier(u23.mission === 23, `USA : après JARVIS, pas de mission 23 (${JSON.stringify(u23)})`);
+  // 17. La Tour : l'entraîneur universitaire.
+  await allerScene('usa-tour'); await pause(2500);
+  await parlerA('tour-coach');
+  const dt = await dialogue();
+  verifier(dt?.qui[0]?.startsWith('Dan Mercer'), `USA : l'entraîneur ne parle pas (${JSON.stringify(dt)})`);
+  await cliche('usa-tour');
+  await finirDialogue(); await pause(800);
+  verifier((await traces()).pas === 1, 'USA : l\'épreuve des étages ne commence pas');
+  // 18. Enzo à New York : le bouton « Combattre » lance le duel.
+  await allerScene('usa-rival'); await pause(2500);
+  await parlerA('ny-rival'); await pause(600);
+  const bd = await p.$('.monde-carte .mc-choix button[data-action="duelTraces"]');
+  verifier(!!bd, 'USA : pas de bouton « Combattre » devant Enzo');
+  await cliche('usa-rival');
+  if (bd) {
+    await bd.tap(); await pause(2500);
+    verifier(!!(await p.$('.combat-bd, .combat, .tapis-3d')) || await p.evaluate(() => /commencer/i.test(document.body.textContent)), 'USA : « Combattre » ne lance pas le duel');
+    await p.goto('about:blank'); await p.goto(ADRESSE); await attendreMonde(60000);
+  }
+  // 19. Le champion des USA : la page du carnet, la fin des USA, les boosters.
+  await allerScene('usa-champion'); await pause(2500);
+  await parlerA('tour-champion');
+  const dc2 = await dialogue();
+  verifier(dc2?.image, `USA : la scène du champion n'a pas d'image (${JSON.stringify(dc2)})`);
+  await cliche('usa-champion');
+  await finirDialogue(); await pause(1200);
+  const finUsa = await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { mission: c.traces?.mission, usa: (c.aOuvrir ?? []).some((r) => r.titre === 'Champion des USA'), finie: !!c.mondes?.finis?.usa }; });
+  verifier(finUsa.mission === 32 && finUsa.usa && finUsa.finie, `USA : la fin des USA manque (${JSON.stringify(finUsa)})`);
   await bilan();
 }
 

@@ -23,7 +23,13 @@ const R = REGLES.traces;
 export type Tache =
   | { type: 'ancienne'; id: string } | { type: 'toucher'; id: string } | { type: 'pont'; id: string }
   | { type: 'arrivee' } | { type: 'victoire' } | { type: 'rival' } | { type: 'visite'; monde: string }
-  | { type: 'cocoach'; grade: number; ancienne: string } | { type: 'bientot' };
+  | { type: 'cocoach'; grade: number; ancienne: string }
+  // Les USA (missions 21 à 31) : `lieu` : être dans ce lieu (New York, une gare du métro) ; `arene` : avoir battu ce
+  // champion de quartier ; `tour` : être arrivé à cet étage de la Tour des Champions (épreuve des étages) ; `duel` :
+  // battre ce personnage (sa carte, son niveau de carte, l'ordinateur), en le touchant (« Combattre »).
+  | { type: 'lieu'; lieu: string } | { type: 'arene'; id: string } | { type: 'tour'; etage: number }
+  | { type: 'duel'; id: string; carte: string; grade: number; niveau: 'facile' | 'normal' | 'fort' }
+  | { type: 'bientot' };
 /** Une réplique d'un dialogue : qui parle (un élément du monde, ou « darius »), et ce qu'il dit. */
 export interface Replique { qui: string; texte: string }
 /**
@@ -44,13 +50,23 @@ export const tracesVides = (): EtatTraces => ({ mission: 0, pas: 0, converti: fa
 
 export const MISSIONS: readonly MissionSbh[] = MISSIONS_SBH;
 export const NB_MISSIONS = MISSIONS.length;
-export const sbhFini = (e: EtatTraces | undefined): boolean => (e?.mission ?? 0) >= NB_MISSIONS;
+/** La dernière mission de Saint-Barth (le champion) et celle des USA (le champion universitaire). */
+export const FIN_SBH = R.finSbh, FIN_USA = R.finUsa;
+export const sbhFini = (e: EtatTraces | undefined): boolean => (e?.mission ?? 0) > FIN_SBH;
+export const usaFini = (e: EtatTraces | undefined): boolean => (e?.mission ?? 0) > FIN_USA;
+/** Le fait retenu quand le joueur gagne un duel d'histoire. */
+export const faitDuel = (id: string): string => `duel:${id}`;
 /** Le quad de Cocoach est réparé (mission 15 finie). */
 export const aLeQuad = (e: EtatTraces | undefined): boolean => (e?.mission ?? 0) > R.missionQuad;
 /** Le bunker est ouvert (mission du cocotier tombé finie) : Cocoach y attend le joueur. */
 export const bunkerOuvertTraces = (e: EtatTraces | undefined): boolean => (e?.mission ?? 0) >= R.missionBunker;
 /** Le fait retenu quand le joueur bat Cocoach au bunker à ce niveau. */
 export const faitCocoach = (grade: number): string => `cocoach:${grade}`;
+/** Le duel d'histoire que demande le pas en cours (qui, sa carte, son niveau), sinon null. */
+export function duelTraces(e: EtatTraces | undefined): Extract<Tache, { type: 'duel' }> | null {
+  const p = pasDe(e);
+  return p?.type === 'faire' && p.tache.type === 'duel' ? p.tache : null;
+}
 /** Le combat de Cocoach que demande le pas en cours (son niveau), sinon null. */
 export function epreuveCocoach(e: EtatTraces | undefined): number | null {
   const p = pasDe(e);
@@ -90,8 +106,12 @@ export function convertirTraces(ancien: { etape: number; victoires: number }): E
 /** Les faits qui décident des tâches. `anciennes` : ids des anciennes quêtes réussies ; `pontsLibres` : ids des ponts
  * libres ; `visites` : mondes dont la visite guidée est faite ; `rival` : victoires contre Enzo ; `surIle` : le joueur
  * a posé le pied sur Saint-Barth. */
-export interface FaitsTraces { victoires: number; anciennes: readonly string[]; pontsLibres: readonly string[]; visites: readonly string[]; rival: number; surIle: boolean }
-export const faitsTracesVides = (): FaitsTraces => ({ victoires: 0, anciennes: [], pontsLibres: [], visites: [], rival: 0, surIle: false });
+export interface FaitsTraces {
+  victoires: number; anciennes: readonly string[]; pontsLibres: readonly string[]; visites: readonly string[]; rival: number; surIle: boolean;
+  /** Les USA : le lieu où est le joueur, les champions de quartier battus, l'étage atteint dans la tour. */
+  ici?: string | null; arenes?: readonly string[]; etageTour?: number;
+}
+export const faitsTracesVides = (): FaitsTraces => ({ victoires: 0, anciennes: [], pontsLibres: [], visites: [], rival: 0, surIle: false, ici: null, arenes: [], etageTour: 1 });
 
 export function tacheFaite(t: Tache, e: EtatTraces, f: FaitsTraces): boolean {
   switch (t.type) {
@@ -103,6 +123,10 @@ export function tacheFaite(t: Tache, e: EtatTraces, f: FaitsTraces): boolean {
     case 'rival': return f.rival > e.repere;
     case 'visite': return f.visites.includes(t.monde);
     case 'cocoach': return e.faits.includes(faitCocoach(t.grade)) || f.anciennes.includes(t.ancienne);
+    case 'lieu': return f.ici === t.lieu;
+    case 'arene': return !!f.arenes?.includes(t.id);
+    case 'tour': return (f.etageTour ?? 1) >= t.etage;
+    case 'duel': return e.faits.includes(faitDuel(t.id));
     case 'bientot': return false;
   }
 }

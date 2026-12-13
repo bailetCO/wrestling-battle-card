@@ -12,6 +12,8 @@ import type { Batiment, Lieu } from '../moteur/monde';
 import { maison, perso } from './ile-principale';
 
 const V = REGLES.monde.newYork, TOUR = REGLES.tour;
+/** Les personnages des missions des USA (src/moteur/traces.ts), dans ce lieu. */
+const persosUsa = (lieu: 'newyork' | 'tour'): Batiment[] => REGLES.traces.persosUsa.filter((q) => q.lieu === lieu).map((q) => perso(q.id, q.nom, q.x, q.z, q.cote, q.texte));
 export const VILLE_NEW_YORK = construireVille();
 
 /** Un élément de l'archipel repris à New York : le même, à une autre place, sa porte du côté voulu. */
@@ -33,6 +35,7 @@ export function construireHallTour(): Lieu {
       { ...maison(K.porte.ferme, K.porte.nom, null, K.porte.x, K.porte.z, K.porte.l, K.porte.p, 0.05, 'ouest', { plat: true, dialogue: { qui: K.porte.nom, texte: K.textes.fermee }, objet: true }), porte: { x: K.porte.x, z: K.porte.z } },
       { ...maison(K.porte.id, K.porte.nom, null, K.porte.x, K.porte.z, K.porte.l, K.porte.p, 0.05, 'ouest', { plat: true, interieur: K.lieu }), porte: { x: K.porte.x, z: K.porte.z } },
       maison('sortie', 'Sortie', null, 0, H.p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true }),
+      ...persosUsa('tour'),
     ],
   };
 }
@@ -102,6 +105,7 @@ export function construireNewYork(sources: Record<string, Lieu>): Lieu {
     }),
     // Les entrées de métro (règles : src/moteur/metro.ts) : une par arène et une à la tour. On y descend dans sa gare.
     ...stationsMetro(VILLE_NEW_YORK).map((s) => maison(s.id, s.nom, null, s.x, s.z, V.metro.l, V.metro.p, V.metro.h, 'sud', { interieur: s.gare, verbe: `Descendre · ${s.nom}` })),
+    ...persosUsa('newyork'),
   ];
   return {
     id: 'newyork', nom: VILLE_NEW_YORK.nom, decor: 'ville', limite: null, terrain: VILLE_NEW_YORK.terrain, ville: VILLE_NEW_YORK,

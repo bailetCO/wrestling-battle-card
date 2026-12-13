@@ -78,7 +78,7 @@ import { contexteSkins, habillerPourLeLieu, mettreSkin, modeleJoueurAuDepart, no
 import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
-import { MOTS_MISSIONS, MOTS_MONTRE, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, aQuad, reglerQuad, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, NB_MISSIONS, type MissionFinie } from '../../moteur';
+import { MOTS_MISSIONS, MOTS_MONTRE, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, aQuad, reglerQuad, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, duelTraces, FIN_SBH, FIN_USA, type MissionFinie } from '../../moteur';
 import { aliasTraces, appliquerTraces, avancerTracesCollection, faitsTraces, tracesDe } from '../traces';
 import { jouerDialogueTraces } from './traces-monde';
 import { brancherGestesMissions, brancherMissions, dessinMissions, type VueMissions } from './missions-monde';
@@ -87,7 +87,7 @@ import { annoncerMission, brancherMontre, entrerMontre, majRondMontre, ouvrirMon
 import { scenesDuMoment } from './progression';
 import { varianteScene } from '../dialogues';
 import { nonLusDuHall } from './hall';
-import { accesMonde, finAventureSBH, majGuichets, mondeInvite } from './mondes';
+import { accesMonde, finAventure, finAventureSBH, majGuichets, mondeInvite } from './mondes';
 import { cartesPossedees, fusionPrete } from '../collection';
 import { contenuEquipeMonde, placesMonde } from '../equipe-monde';
 import { fondDe } from '../fonds';
@@ -106,7 +106,7 @@ import { carteGrande } from './carte-monde';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { lancerTour, lancerAreneQuartier, lancerDuelTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, lancerCocoachBunker, styleCombatMonde } from './combat';
+import { lancerTour, lancerAreneQuartier, lancerDuelTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, lancerCocoachBunker, relancerDuelTraces, styleCombatMonde } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
 import { coureurPresent, coureursACacher, defiCoureur, estCoureur, ilesCoureur } from '../../moteur/coureur';
@@ -139,7 +139,7 @@ const DARIUS = `${IMG}personnages/darius/visage.webp`;
 // Les créateurs qui incarnent un personnage du monde (Corentin, 08/12/2026) : leur visage, déjà dans le jeu.
 const VISAGES: Record<string, string> = {
   facteur: 'resul/visage', 'forge-forgeron': 'tony/visage', 'vestiaire-gardien': 'eric/visage', 'boutique-objets': 'jo/classique/visage',
-  'ecole-eric': 'eric/visage', 'ecole-tony': 'tony/visage', 'ecole-david': 'coachdavilutte/visage', 'ecole-resul': 'resul/visage', 'fantome-tengiz': 'tengiz/visage', 'route-cocoach': 'cocoach/visage', 'nations-cocoach': 'cocoach/visage', 'corentin-createur': 'cocoach/visage', 'bunker-coco': 'cocoach/visage',
+  'ecole-eric': 'eric/visage', 'ecole-tony': 'tony/visage', 'ecole-david': 'coachdavilutte/visage', 'ecole-resul': 'resul/visage', 'fantome-tengiz': 'tengiz/visage', 'route-cocoach': 'cocoach/visage', 'nations-cocoach': 'cocoach/visage', 'corentin-createur': 'cocoach/visage', 'bunker-coco': 'cocoach/visage', 'ny-cocoach': 'cocoach/visage', 'ny-rival': 'rival/visage',
   'evenement-jo': 'jo/noel/visage', 'sable-christophe': 'christophe/visage', 'evenement-marwan': 'marwan/visage', 'evenement-johnny': 'johnny/visage',
   'boutique-evenement': 'marwan/visage', 'boutique-evenement-2': 'johnny/visage', quentin: 'quentin/visage', 'club-malik': 'malik/visage',
   // Yalouz et Yanis n'ont pas de carte : leur visage est leur portrait « neutre ».
@@ -238,7 +238,9 @@ const CACHETTES = new Set(toutesLesCachettes().map((x) => x.id));
 /** Le sac de Cocoach (mission 5) ne se montre que pendant que le joueur le cherche. */
 const traceVisible = () => { const p = pasDe(S.collection.traces); return p?.type === 'faire' && p.tache.type === 'toucher' && p.tache.id === REGLES.traces.trace.id; };
 /** Le personnage qu'attend la mission de Saint-Barth en cours n'est jamais caché (le Papa de Coco dans sa maison…). */
-const attenduParMission = () => { const p = pasDe(S.collection.traces); return p?.type === 'parler' ? p.perso : null; };
+const attenduParMission = () => { const p = pasDe(S.collection.traces); return p?.type === 'parler' ? p.perso : p?.type === 'faire' && p.tache.type === 'duel' ? p.cible : null; };
+/** Les personnages des USA qui n'apparaissent que pendant leur mission (Enzo, Cocoach à New York). */
+const persosUsaACacher = (): string[] => REGLES.traces.persosUsa.filter((q) => q.mission).map((q) => q.id);
 function aCacher(): string[] {
   const ouverts = standsOuverts();
   // Le Rival : du nouveau (île ouverte, événement qui démarre) ? Il se déplace devant la dernière nouveauté.
@@ -253,7 +255,7 @@ function aCacher(): string[] {
   // L'avis de recherche : une nouvelle semaine ? Un autre lutteur se cache sur une île ouverte au joueur.
   const avis = majAvis(S.collection.avis, jourDe(), lieuOuvert(), REGLES.voyage.escales.filter((e) => 'pont' in e && !!e.pont && pontLibre(S.collection.ponts, e.pont)).length);
   if (avis !== S.collection.avis) { S.collection.avis = avis; sauver(S.collection); }
-  return [...habitantsTourACacher(lieuPermis('newyork')), ...chambreACacher(S.collection.tour), ...avisACacher(S.collection.avis), ...clubVivantACacher(lutteursDuClubVivant(S.collection).length), ...totoACacher(S.collection.toto), ...papaACacher(S.collection.papaCoco), ...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(etapeBunker()), ...(traceVisible() ? [] : [REGLES.traces.trace.id]), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
+  return [...habitantsTourACacher(lieuPermis('newyork')), ...chambreACacher(S.collection.tour), ...avisACacher(S.collection.avis), ...clubVivantACacher(lutteursDuClubVivant(S.collection).length), ...totoACacher(S.collection.toto), ...papaACacher(S.collection.papaCoco), ...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(etapeBunker()), ...persosUsaACacher(), ...(traceVisible() ? [] : [REGLES.traces.trace.id]), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
     ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])].filter((id) => id !== attenduParMission());
 }
 
@@ -819,6 +821,7 @@ function agir(c: Choix, titre: string) {
     }
     case 'toto': oterPetite(); return lancerToto();
     case 'rivalMonde': oterPetite(); return lancerRivalMonde();
+    case 'duelTraces': oterPetite(); return relancerDuelTraces();
     case 'cocoachBunker': { oterPetite(); const g = epreuveCocoach(S.collection.traces); return g ? lancerCocoachBunker(g) : rafraichirMonde(); }
     case 'rivalMondeEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${REGLES.rivalMonde.nom} ? Touche une carte de ton équipe.`, (l) => lancerRivalMonde(l || undefined));
     case 'gardien': {
@@ -1806,7 +1809,8 @@ function faitsMissions(): FaitsMissions {
     mystereEnCours: q && m.enCours && !queteReussie(m) ? { id: q.id, titre: q.titre, objectif: q.objectif, perso: q.perso } : null,
     defi: d.etat === 'neuf' || d.etat === 'encours' ? { perso: 'defi', adversaire: d.adversaire } : null,
     avis: c.avis ? avisPresent(c.avis) : null, coureur: coureurPresent(c.coureur),
-    traces: vueTraces(tracesDe(c), aliasTracesMonde()),
+    // Les missions des USA attendent que les USA soient sortis pour les joueurs : d'ici là, la Route des Nations.
+    traces: (c.traces?.mission ?? 0) > FIN_SBH && !aventureSortie('usa') ? null : vueTraces(tracesDe(c), aliasTracesMonde()),
     ileLutteurs: ileLutteursMission(),
   };
 }
@@ -1822,16 +1826,19 @@ function ileLutteursMission(): FaitsMissions['ileLutteurs'] {
 const aliasTracesMonde = () => aliasTraces(S.collection, idEtal(etalDeLaSemaine(jourDe(), lieuOuvert())));
 /** Fait passer les tâches déjà réussies ; une mission finie : Darius appelle. */
 function avancerMissionsSbh() {
-  const finies = avancerTracesCollection(S.collection, idLieu === 'ile');
+  const finies = avancerTracesCollection(S.collection, idLieu === 'ile', idLieu);
   if (finies.length) terminerMissionsSbh(finies);
 }
 function terminerMissionsSbh(finies: readonly MissionFinie[]) {
   sauver(S.collection);
   const derniere = finies[finies.length - 1], gain = finies.reduce((t, f) => t + f.pieces, 0);
-  // La dernière mission : Saint-Barth est fini (le guichet des USA s'ouvre) et Darius appelle pour le ticket.
-  const fin = derniere.n === NB_MISSIONS - 1;
-  const ouvert = fin ? finAventureSBH(jourDe()) : '';
-  const v = fin ? { ...REGLES.traces.fin } : vueTraces(S.collection.traces, aliasTracesMonde());
+  // La dernière mission de Saint-Barth : l'aventure est finie (le guichet des USA s'ouvre) et Darius appelle pour le
+  // ticket (la mission du vol, ou, tant que les USA ne sont pas sortis pour les joueurs, l'annonce du ticket).
+  // La dernière des USA : Darius annonce la prochaine page du carnet.
+  const finSbh = finies.some((f) => f.n === FIN_SBH), finUsa = finies.some((f) => f.n === FIN_USA);
+  const ouvert = finSbh ? finAventureSBH(jourDe()) : finUsa ? finAventure('usa', jourDe()) : '';
+  const suite = vueTraces(S.collection.traces, aliasTracesMonde());
+  const v = finUsa ? { ...REGLES.traces.appelFinUsa } : finSbh && (!suite || !aventureSortie('usa')) ? { ...REGLES.traces.fin } : suite;
   if (ouvert) noteMonde(ouvert.trim());
   annoncerMission(derniere.titre, gain, derniere.n, v ? { titre: v.titre, objectif: v.objectif, cible: v.cible } : null, jourDe());
   if (!S.collection.montre?.recue || !v) noteMonde(`Mission accomplie : ${derniere.titre}${gain ? ` (+${gain} pièces)` : ''} !`);
@@ -1843,7 +1850,13 @@ function fenetreTraces(b: Batiment): boolean {
   // Un dialogue de mission est ouvert : rien ne le remplace (deux pas de suite avec le même personnage, comme le Papa
   // de Coco aux missions 14 et 15, ne doivent pas s'enchaîner tout seuls au rafraîchissement du monde).
   if (document.querySelector('.scene-traces')) return true;
-  const c = S.collection, r = parlerTraces(tracesDe(c), b.id, faitsTraces(c, idLieu === 'ile'), aliasTracesMonde());
+  const c = S.collection, r = parlerTraces(tracesDe(c), b.id, faitsTraces(c, idLieu === 'ile', idLieu), aliasTracesMonde());
+  // Un duel de mission (les USA) : le personnage propose le combat.
+  const d = duelTraces(c.traces), pd = pasDe(c.traces);
+  if (!r && d && pd?.type === 'faire' && b.id === pd.cible) {
+    ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: pd.objectif, choix: [{ nom: 'Combattre', action: 'duelTraces' }] });
+    return true;
+  }
   // L'épreuve de Cocoach et le combat de champion (missions 19 et 20) : Cocoach propose le combat, au bunker.
   const g = epreuveCocoach(c.traces);
   if (!r && g && b.id === REGLES.corentin.bunker.coco) {

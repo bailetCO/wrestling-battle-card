@@ -1087,7 +1087,11 @@ export const REGLES = {
   // `missionQuad` : la mission qui donne le quad ; `missionVisite` : la mission où Darius invite à New York (le
   // mi-parcours de Saint-Barth est atteint dès qu'elle commence) ; `missionMax` / `faitsMax` : bornes de la sauvegarde.
   traces: {
-    primes: [0, 20, 30, 30, 40, 50, 40, 50, 60, 50, 60, 60, 70, 80, 60, 80, 80, 100, 60, 100, 150] as readonly number[],
+    primes: [0, 20, 30, 30, 40, 50, 40, 50, 60, 50, 60, 60, 70, 80, 60, 80, 80, 100, 60, 100, 150,
+      // Les USA (missions 21 à 31, Corentin, 13/12/2026 : « fais tout jusqu'à la fin de l'histoire US »).
+      50, 60, 60, 80, 90, 90, 100, 110, 120, 200, 0] as readonly number[],
+    // La dernière mission de chaque destination : Saint-Barth (le champion, au bunker), les USA (le champion universitaire).
+    finSbh: 20, finUsa: 31,
     missionQuad: 15, missionVisite: 9, missionMax: 60, faitsMax: 60,
     // Le bunker s'ouvre quand la mission du cocotier tombé (18) est finie : Cocoach y attend (missions 19 et 20).
     missionBunker: 19,
@@ -1098,7 +1102,8 @@ export const REGLES = {
       titre: 'Carnet de voyage WATW', sousTitre: 'Wrestling Around The World · 2014-2016',
       pages: [
         { id: 'sbh', nom: 'Saint-Barth', anecdote: 'En 2014, j’ai fait le tour du monde avec Wrestling Around The World : un grand voyage pour découvrir les luttes traditionnelles.' },
-        { id: 'usa', nom: 'USA' }, { id: 'france', nom: 'France' }, { id: 'suisse', nom: 'Suisse' }, { id: 'italie', nom: 'Italie' },
+        { id: 'usa', nom: 'USA', anecdote: 'Mars 2015 : New York, puis l’Ohio et les finales NCAA. La lutte universitaire américaine, c’est un spectacle : des salles pleines, des fanfares, et des lutteurs qui ne lâchent jamais au sol.' },
+        { id: 'france', nom: 'France' }, { id: 'suisse', nom: 'Suisse' }, { id: 'italie', nom: 'Italie' },
         { id: 'grece', nom: 'Grèce' }, { id: 'turquie', nom: 'Turquie' }, { id: 'bulgarie', nom: 'Bulgarie' }, { id: 'nord', nom: 'Le train du Nord' },
         { id: 'ouzbekistan', nom: 'Ouzbékistan' }, { id: 'asie', nom: 'Asie centrale' }, { id: 'japon', nom: 'Japon' }, { id: 'azerbaidjan', nom: 'Azerbaïdjan' },
         { id: 'caucase', nom: 'Caucase' }, { id: 'senegal', nom: 'Sénégal' }, { id: 'bretagne', nom: 'Bretagne' }, { id: 'russie', nom: 'Russie' },
@@ -1107,10 +1112,23 @@ export const REGLES = {
     },
     // Ce que dit Cocoach à la fin d'un combat au bunker.
     combat: { gagne: 'Pas mal du tout ! Viens me voir : on n’a pas fini, tous les deux.', gagneChampion: 'Tu m’as battu, champion. Viens me voir, j’ai quelque chose pour toi.',
-      perdu: 'Pas encore, Coach. Reprends ton souffle et reviens quand tu veux.' },
+      perdu: 'Pas encore, Coach. Reprends ton souffle et reviens quand tu veux.',
+      duelGagne: 'Bien joué, Coach. Tu as gagné ce combat.', duelPerdu: 'Pas cette fois, Coach. Reviens me voir quand tu veux.' },
     // Après la dernière mission : l'appel de Darius (le ticket pour les USA, le Mondial) et ce que dit Cocoach ensuite.
     fin: { titre: 'Le ticket pour les USA', objectif: 'Darius t’attend au Hall : ton ticket pour New York est prêt. Au bout du voyage : le Mondial, à Rio !', cible: 'piste-hall',
       apres: 'Tu es le champion de Saint-Barth, Coach. Mon carnet est dans ton sac : la prochaine page t’attend à New York.' },
+    // Après la dernière mission des USA : l'appel de Darius (la prochaine page du carnet : la France, bientôt).
+    appelFinUsa: { titre: 'Prochaine page : la France', objectif: 'Champion des USA ! La prochaine page du carnet, c’est la France, là où WATW a commencé. Le vol arrive bientôt.', cible: null },
+    // Les USA : la récompense du champion universitaire (boosters épiques, dans les récompenses à ouvrir).
+    championUsa: { epiques: 2 },
+    // Les personnages des missions des USA : Enzo et Cocoach à New York (seulement pendant leur mission), l'entraîneur
+    // et le champion universitaire dans le hall de la Tour. `lieu` : 'newyork' ou 'tour' ; `texte` : hors mission.
+    persosUsa: [
+      { id: 'ny-rival', nom: 'Enzo Varga', lieu: 'newyork', x: -22.5, z: 16, cote: 'ouest', texte: 'On se reverra au sommet, Coach.', mission: true },
+      { id: 'ny-cocoach', nom: 'Cocoach', lieu: 'newyork', x: 6.5, z: -40, cote: 'sud', texte: 'Central Park, le meilleur endroit pour s’entraîner.', mission: true },
+      { id: 'tour-coach', nom: 'Dan Mercer, l’entraîneur universitaire', lieu: 'tour', x: -9.5, z: 0.5, cote: 'est', texte: 'Au sol, Coach. Toujours au sol.', mission: false },
+      { id: 'tour-champion', nom: 'Brody Callahan, champion universitaire', lieu: 'tour', x: -3.2, z: -7.6, cote: 'sud', texte: 'Le sommet se mérite, Coach.', mission: false },
+    ] as { id: string; nom: string; lieu: 'newyork' | 'tour'; x: number; z: number; cote: 'sud' | 'est' | 'ouest' | 'nord'; texte: string; mission: boolean }[],
     // L'objet que Cocoach a caché sur l'Île Montagne (mission 5) : il n'est montré que pendant que le joueur le cherche.
     trace: { id: 'montagne-trace', nom: 'Un vieux sac de sport', lieu: 'montagne', x: 13, z: 4.5 },
   },
@@ -3062,8 +3080,9 @@ export const REGLES = {
   combatBD: {
     // Les combats du monde qui se jouent en BD : tous depuis le 12/12/2026 (Corentin). Les mêmes noms que
     // REGLES.monde.combats ; « tour » couvre aussi les duels de maison et les arènes de quartier de New York.
-    // « cocoach » : les deux combats de Cocoach au bunker (missions 19 et 20 de Saint-Barth, src/moteur/traces.ts).
-    adversaires: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis', 'tour', 'cocoach'] as readonly string[],
+    // « cocoach » : les deux combats de Cocoach au bunker (missions 19 et 20 de Saint-Barth, src/moteur/traces.ts) ;
+    // « duel » : les duels des missions des USA (Enzo, Cocoach, le champion universitaire).
+    adversaires: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis', 'tour', 'cocoach', 'duel'] as readonly string[],
     directions: { attaque: 'haut', defense: 'bas', feinte: 'gauche', contre: 'droite' } as const,
     glisseMinPx: 40, // en dessous, le glissé ne compte pas
     // Règles propres au combat BD (Corentin, 11/12/2026) ; le jeu de cartes classique ne les applique pas.

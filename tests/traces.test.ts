@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ANCIENNES_SUIVIES, MISSIONS, NB_MISSIONS, REGLES, aLeQuad, avancerTraces, convertirTraces, faitsTracesVides, lireTraces,
+  ANCIENNES_SUIVIES, FIN_SBH, FIN_USA, MISSIONS, NB_MISSIONS, REGLES, aLeQuad, avancerTraces, convertirTraces, faitsTracesVides, lireTraces,
   noterFaitTraces, parlerTraces, sbhFini, tracesVides, versCible, vueTraces, type EtatTraces, type FaitsTraces,
   faitsMontreVides, missionPrincipale, secondairesDisponibles,
 } from '../src/moteur';
@@ -15,11 +15,12 @@ const ALIAS = new Set(['ludo', 'rival', 'darius']);
 const f = (x: Partial<FaitsTraces> = {}): FaitsTraces => ({ ...faitsTracesVides(), surIle: true, ...x });
 const a = (n: number, pas = 0, x: Partial<EtatTraces> = {}): EtatTraces => ({ ...tracesVides(), mission: n, pas, ...x });
 
-test('Traces : 21 missions numérotées de 0 à 20, en 5 actes, une prime chacune', () => {
-  assert.equal(NB_MISSIONS, 21);
+test('Traces : 32 missions numérotées de 0 à 31 (Saint-Barth puis les USA), en 8 actes, une prime chacune', () => {
+  assert.equal(NB_MISSIONS, 32);
+  assert.deepEqual([FIN_SBH, FIN_USA], [20, 31]);
   MISSIONS.forEach((m, i) => { assert.equal(m.n, i); assert.ok(m.pas.length >= 1); });
   assert.equal(REGLES.traces.primes.length, NB_MISSIONS);
-  assert.deepEqual([...new Set(MISSIONS.map((m) => m.acte))], [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual([...new Set(MISSIONS.map((m) => m.acte))], [0, 1, 2, 3, 4, 5, 6, 7, 8]);
 });
 
 test('Traces : textes courts, personnages et cibles présents dans le monde, joignables depuis l’île', () => {
@@ -35,7 +36,8 @@ test('Traces : textes courts, personnages et cibles présents dans le monde, joi
     if (!ou || ALIAS.has(ou)) continue;
     if (ou.startsWith('gardien:')) { assert.ok((REGLES.ponts as Record<string, unknown>)[ou.slice(8)], ou); continue; }
     assert.ok(elements.has(ou), `${m.titre} : ${ou} absent du monde`);
-    assert.ok(versCible(ou, LIEUX, 'ile'), `${m.titre} : aucun chemin vers ${ou}`);
+    // Saint-Barth : depuis l'île ; les USA (après le vol) : depuis New York.
+    assert.ok(versCible(ou, LIEUX, m.n > FIN_SBH + 1 ? 'newyork' : 'ile'), `${m.titre} : aucun chemin vers ${ou}`);
   }
 });
 
@@ -93,7 +95,8 @@ test('Traces : le quad, Ludo, la fin (bientôt), ce qui s’ouvre', () => {
   assert.equal(avancerTraces(a(19), f({ victoires: 99 })).etat.mission, 19);
   assert.equal(sbhFini(a(19)), false);
   assert.equal(sbhFini(a(21)), true);
-  assert.equal(vueTraces(a(21)), null);
+  assert.equal(vueTraces(a(21))!.titre, 'Le vol pour New York');
+  assert.equal(vueTraces(a(NB_MISSIONS)), null);
   const r = avancerTraces(a(6, 1), f({ anciennes: ['club'], pontsLibres: ['pont-competition'] }));
   assert.equal(r.etat.mission, 8);
   assert.deepEqual(r.ouverts, ['tournois']);
@@ -179,7 +182,7 @@ test('Traces : le bunker s’ouvre après le cocotier tombé ; Cocoach teste au 
   assert.ok(fin.dialogue.some((x) => /Rio/.test(x.texte)));
   assert.equal(sbhFini(fin.avancee.etat), true);
   assert.deepEqual(fin.avancee.finies.map((m) => m.n), [20]);
-  assert.equal(vueTraces(fin.avancee.etat), null);
+  assert.equal(vueTraces(fin.avancee.etat)!.n, FIN_SBH + 1); // ensuite : le vol pour New York
 });
 
 test('Traces : un joueur qui avait déjà battu Cocoach dans l’ancienne histoire passe l’épreuve, mais revoit Cocoach', () => {
@@ -197,7 +200,7 @@ test('Traces : le champion de Saint-Barth reçoit la récompense de « Le sommet
   c.traces = a(20, 2);
   assert.equal(pagesCarnetWatw(c), null);
   assert.deepEqual(championsPasseport(c), []);
-  c.traces = a(NB_MISSIONS);
+  c.traces = a(FIN_SBH + 1);
   const avant = c.aOuvrir.length;
   assert.equal(recompenseChampion(c, () => 0), true);
   assert.equal(c.aOuvrir.length, avant + 1);
@@ -212,7 +215,7 @@ test('Traces : le champion de Saint-Barth reçoit la récompense de « Le sommet
   assert.ok(pages[0].anecdote);
   // Déjà reçue par l'ancienne quête « Le sommet » : rien de plus.
   const d = nouvelleCollection();
-  d.traces = a(NB_MISSIONS);
+  d.traces = a(FIN_SBH + 1);
   d.histoire.etape = ETAPES.length;
   assert.equal(recompenseChampion(d, () => 0), false);
 });
@@ -221,4 +224,69 @@ test('Missions : les 5 lutteurs de l’Île des Lutteurs deviennent une quête s
   const l = secondairesDisponibles({ ...faitsMontreVides(), victoires: 3, traces: null, ileLutteurs: { perso: 'fantome-x', reste: 4 } } as Parameters<typeof secondairesDisponibles>[0]);
   const m = l.find((x) => x.id === 'ile-lutteurs');
   assert.ok(m && m.cible === 'fantome-x' && /encore 4/.test(m.texte));
+});
+
+// ---------- Les USA : missions 21 à 31 (Corentin, 13/12/2026) ----------
+import { duelTraces, faitDuel, usaFini } from '../src/moteur';
+import { recompenseChampionUsa } from '../src/page/traces';
+
+test('USA : le vol, Resul et JARVIS, le métro, la tour, trois champions de quartier', () => {
+  // 21 : arrivé à New York, la lettre de Resul attend.
+  let e = avancerTraces(a(21), f({ ici: 'ile' })).etat;
+  assert.equal(e.mission, 21);
+  e = avancerTraces(e, f({ ici: 'newyork' })).etat;
+  assert.deepEqual([e.mission, vueTraces(e)!.perso], [22, 'facteur']);
+  e = parlerTraces(e, 'facteur', f())!.avancee.etat;
+  e = parlerTraces(e, 'jarvis', f())!.avancee.etat;
+  assert.deepEqual([e.mission, vueTraces(e)!.perso], [23, 'ny-etudiante']);
+  e = parlerTraces(e, 'ny-etudiante', f())!.avancee.etat;
+  assert.equal(vueTraces(e)!.cible, 'metro-midtown');
+  e = avancerTraces(e, f({ ici: 'gare-midtown' })).etat;
+  assert.equal(e.mission, 24);
+  // 24 : l'entraîneur, deux étages, puis on revient le voir (« ? »).
+  e = parlerTraces(e, 'tour-coach', f())!.avancee.etat;
+  assert.equal(avancerTraces(e, f({ etageTour: 2 })).etat.pas, 1);
+  e = avancerTraces(e, f({ etageTour: 3 })).etat;
+  assert.equal(vueTraces(e)!.rendre, true);
+  e = parlerTraces(e, 'tour-coach', f())!.avancee.etat;
+  // 25 à 27 : les champions de quartier, déjà battus ou non.
+  const av = avancerTraces(e, f({ arenes: ['tyrell-banks', 'jake-morrow'] }));
+  assert.deepEqual(av.finies.map((m) => m.n), [25, 26]);
+  assert.equal(vueTraces(av.etat)!.cible, 'victor-stern');
+});
+
+test('USA : Enzo, Cocoach et le champion universitaire en duel ; la fin donne le tampon, la page et les boosters', () => {
+  let e = parlerTraces(a(28), 'ny-rival', f())!.avancee.etat;
+  assert.deepEqual(duelTraces(e), { type: 'duel', id: 'enzo-ny', carte: 'classique-axel', grade: 3, niveau: 'fort' });
+  assert.equal(vueTraces(e)!.perso, 'ny-rival');
+  e = avancerTraces(noterFaitTraces(e, faitDuel('enzo-ny')), f()).etat;
+  assert.equal(e.mission, 29);
+  e = parlerTraces(e, 'ny-cocoach', f())!.avancee.etat;
+  assert.equal(duelTraces(e)!.carte, 'cocoach-rival');
+  e = avancerTraces(noterFaitTraces(e, faitDuel('cocoach-ny')), f()).etat;
+  e = parlerTraces(e, 'ny-cocoach', f())!.avancee.etat;
+  e = parlerTraces(e, 'tour-champion', f())!.avancee.etat;
+  assert.equal(duelTraces(e)!.carte, 'champion-usa');
+  e = avancerTraces(noterFaitTraces(e, faitDuel('brody-callahan')), f()).etat;
+  const fin = parlerTraces(e, 'tour-champion', f())!;
+  assert.equal(fin.image, 'carnet-watw');
+  assert.deepEqual(fin.avancee.finies.map((m) => m.n), [31]);
+  assert.equal(usaFini(fin.avancee.etat), true);
+  assert.equal(vueTraces(fin.avancee.etat), null);
+  // La page, le tampon et les boosters (une seule fois).
+  const c = nouvelleCollection();
+  c.traces = fin.avancee.etat;
+  assert.deepEqual(championsPasseport(c), ['sbh', 'usa']);
+  assert.deepEqual(pagesCarnetWatw(c)!.filter((p) => p.remplie).map((p) => p.id), ['sbh', 'usa']);
+  assert.equal(recompenseChampionUsa(c, () => 0), true);
+  assert.equal(c.aOuvrir.at(-1)!.boosters.length, REGLES.traces.championUsa.epiques);
+  assert.equal(recompenseChampionUsa(c, () => 0), false);
+});
+
+test('USA : les personnages des missions sont à New York ou dans la Tour, sans gêner personne', () => {
+  for (const q of REGLES.traces.persosUsa) {
+    const lieu = LIEUX[q.lieu];
+    assert.ok(lieu.objets.some((o) => o.id === q.id), `${q.id} absent de ${q.lieu}`);
+    for (const o of lieu.objets) if (o.id !== q.id) assert.ok(Math.hypot(o.x - q.x, o.z - q.z) > 1.2, `${q.id} trop près de ${o.id}`);
+  }
 });

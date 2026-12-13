@@ -1,4 +1,4 @@
-// Les textes des 20 missions de Saint-Barth, « Sur les traces de Cocoach » (Corentin, 12/12/2026 ;
+// Les textes des missions : les 20 de Saint-Barth (puis celles des USA, de 21 à 31), « Sur les traces de Cocoach » (Corentin, 12/12/2026 ;
 // docs/monde-ouvert/histoire-guidee.md, partie 4). Règles : traces.ts. Une réplique : 120 caractères au plus ; un
 // dialogue : 7 répliques au plus (vérifié par les tests). `qui` : un élément du monde (son visage), ou « darius ».
 // Les cibles : éléments du monde (src/monde/lieux.ts, ile-principale.ts), ou « gardien:<pont> », « rival », « ludo ».
@@ -164,6 +164,87 @@ export const MISSIONS_SBH: readonly MissionSbh[] = [
       { qui: 'bunker-coco', texte: 'Et au bout du voyage, il y a Rio. C’est là que se jouera le Mondial.' },
       { qui: 'darius', texte: 'Coach, ton ticket pour les USA t’attend au Hall. New York, c’est la prochaine page !' },
       { qui: 'bunker-coco', texte: 'Wrestling family, Coach. On se reverra sur la route.' },
+    ] },
+  ] },
+  // ===== Les USA : « Le rêve américain » (Corentin, 13/12/2026 ; histoire-guidee.md, parties 5 et 6 : le déroulé
+  // d'une grande destination, comme une arène Pokémon). New York, la lutte universitaire. =====
+  // ----- Acte 6 : New York -----
+  { n: 21, acte: 6, titre: 'Le vol pour New York', pas: [
+    { type: 'faire', tache: { type: 'lieu', lieu: 'newyork' }, cible: 'piste-hall', objectif: 'Ton ticket est prêt : prends l’avion pour New York, au bout de la piste du Hall.' },
+  ] },
+  { n: 22, acte: 6, titre: 'La lettre de Resul', pas: [
+    { type: 'parler', perso: 'facteur', objectif: 'Resul t’attend à Times Square avec une lettre.', dialogue: [
+      { qui: 'facteur', texte: 'Bienvenue à New York, Coach ! J’ai une lettre pour toi. De Darius.' },
+      { qui: 'darius', texte: 'Ici, la lutte se vit à l’université : des salles pleines, et des combats qui se gagnent au sol.' },
+      { qui: 'darius', texte: 'En mars 2015, WATW est passé par ici : New York, l’Ohio, les finales NCAA. Refais ce chemin.' },
+      { qui: 'facteur', texte: 'JARVIS est juste à côté. Il connaît la ville par cœur !' },
+    ] },
+    { type: 'parler', perso: 'jarvis', objectif: 'Va voir JARVIS, à Times Square.', dialogue: [
+      { qui: 'jarvis', texte: 'Manhattan est grand, Coach. Le métro t’emmène d’un quartier à l’autre en un instant.' },
+      { qui: 'jarvis', texte: 'Au centre, la Tour des Champions universitaires. Tout lutteur américain rêve d’en atteindre le sommet.' },
+      { qui: 'jarvis', texte: 'Une étudiante lutte pour l’équipe du campus, au nord de Times Square. Elle te fera visiter.' },
+    ] },
+  ] },
+  { n: 23, acte: 6, titre: 'Manhattan', pas: [
+    { type: 'parler', perso: 'ny-etudiante', objectif: 'Va voir l’étudiante, au nord de Times Square.', dialogue: [
+      { qui: 'ny-etudiante', texte: 'Tu es le coach venu des îles ? Moi, je lutte pour l’équipe de mon université. Je te fais visiter !' },
+      { qui: 'ny-etudiante', texte: 'Ici, tout le monde prend le métro. Descends à la station Midtown : c’est le cœur de la ville.' },
+    ] },
+    { type: 'faire', tache: { type: 'lieu', lieu: 'gare-midtown' }, cible: 'metro-midtown', objectif: 'Descends dans le métro, à la station Midtown.' },
+  ] },
+  // ----- Acte 7 : les épreuves -----
+  { n: 24, acte: 7, titre: 'Le maître du sol', pas: [
+    { type: 'parler', perso: 'tour-coach', objectif: 'Entre dans la Tour des Champions : l’entraîneur universitaire t’attend.', dialogue: [
+      { qui: 'tour-coach', texte: 'Bienvenue dans la Tour, Coach. Ici, on lutte à l’américaine : celui qui contrôle au sol gagne.' },
+      { qui: 'tour-coach', texte: 'Un lutteur universitaire ne lâche jamais. Monte deux étages, et je te dirai si tu as l’étoffe.' },
+    ] },
+    { type: 'faire', tache: { type: 'tour', etage: 3 }, cible: 'tour-etages', objectif: 'Monte deux étages de la Tour des Champions (épreuve des étages).' },
+    { type: 'parler', perso: 'tour-coach', rendre: true, objectif: 'Retourne voir l’entraîneur, dans le hall de la Tour.', dialogue: [
+      { qui: 'tour-coach', texte: 'Pas mal ! Tu tiens au sol. Maintenant, va gagner le respect des quartiers.' },
+      { qui: 'tour-coach', texte: 'Trois champions comptent à Manhattan : Harlem, Midtown et Wall Street. Bats-les tous les trois.' },
+    ] },
+  ] },
+  { n: 25, acte: 7, titre: 'Le champion de Harlem', pas: [
+    { type: 'faire', tache: { type: 'arene', id: 'tyrell-banks' }, cible: 'tyrell-banks', objectif: 'Bats Tyrell Banks, devant son arène de Harlem (métro : station Harlem).' },
+  ] },
+  { n: 26, acte: 7, titre: 'Le champion de Midtown', pas: [
+    { type: 'faire', tache: { type: 'arene', id: 'jake-morrow' }, cible: 'jake-morrow', objectif: 'Bats Jake Morrow, devant son arène de Midtown.' },
+  ] },
+  { n: 27, acte: 7, titre: 'Le champion de Wall Street', pas: [
+    { type: 'faire', tache: { type: 'arene', id: 'victor-stern' }, cible: 'victor-stern', objectif: 'Bats Victor Stern, devant son arène de Wall Street, tout au sud.' },
+  ] },
+  // ----- Acte 8 : le champion universitaire -----
+  { n: 28, acte: 8, titre: 'Le Rival à New York', pas: [
+    { type: 'parler', perso: 'ny-rival', objectif: 'Enzo Varga t’attend à Times Square.', dialogue: [
+      { qui: 'ny-rival', texte: 'Tu croyais m’avoir semé à Saint-Barth ? Moi aussi, j’ai pris l’avion, Coach.' },
+      { qui: 'ny-rival', texte: 'Le sommet de la Tour, c’est pour moi. Avant d’y monter, il faudra me battre.' },
+    ] },
+    { type: 'faire', tache: { type: 'duel', id: 'enzo-ny', carte: 'classique-axel', grade: 3, niveau: 'fort' }, cible: 'ny-rival', objectif: 'Bats Enzo Varga, à Times Square.' },
+  ] },
+  { n: 29, acte: 8, titre: 'Cocoach te teste', pas: [
+    { type: 'parler', perso: 'ny-cocoach', objectif: 'Quelqu’un t’attend dans Central Park.', dialogue: [
+      { qui: 'ny-cocoach', texte: 'Je t’avais dit qu’on se reverrait sur la route, Coach !' },
+      { qui: 'ny-cocoach', texte: 'Tu as le respect des quartiers. Mais le champion de la Tour ne fait pas de cadeaux.' },
+      { qui: 'ny-cocoach', texte: 'Montre-moi que tu es prêt : un combat, ici, dans le parc.' },
+    ] },
+    { type: 'faire', tache: { type: 'duel', id: 'cocoach-ny', carte: 'cocoach-rival', grade: 4, niveau: 'fort' }, cible: 'ny-cocoach', objectif: 'Bats Cocoach, dans Central Park.' },
+    { type: 'parler', perso: 'ny-cocoach', rendre: true, objectif: 'Retourne voir Cocoach, dans Central Park.', dialogue: [
+      { qui: 'ny-cocoach', texte: 'Tu es prêt. Brody Callahan, le champion universitaire, t’attend dans la Tour. Va !' },
+    ] },
+  ] },
+  { n: 30, acte: 8, titre: 'Le champion universitaire', pas: [
+    { type: 'parler', perso: 'tour-champion', objectif: 'Brody Callahan t’attend dans le hall de la Tour.', dialogue: [
+      { qui: 'tour-champion', texte: 'Brody Callahan, champion universitaire. Tu viens des îles ? Voyons ce que vaut ta lutte.' },
+      { qui: 'tour-champion', texte: 'Ici, on ne gagne pas aux points par chance. On gagne en tenant l’adversaire au sol.' },
+    ] },
+    { type: 'faire', tache: { type: 'duel', id: 'brody-callahan', carte: 'champion-usa', grade: 1, niveau: 'fort' }, cible: 'tour-champion', objectif: 'Le combat de champion : bats Brody Callahan, dans la Tour.' },
+  ] },
+  { n: 31, acte: 8, titre: 'Le champion des USA', pas: [
+    { type: 'parler', perso: 'tour-champion', rendre: true, image: 'carnet-watw', objectif: 'Va voir Brody Callahan : il a quelque chose pour toi.', dialogue: [
+      { qui: 'tour-champion', texte: 'Tu m’as battu à la régulière. Respect, Coach.' },
+      { qui: 'tour-champion', texte: 'Le tampon des USA est à toi. Et cette page de ton carnet, signée de ma main.' },
+      { qui: 'ny-cocoach', texte: 'Deux pages, Coach. Le voyage ne fait que commencer. Wrestling family !' },
+      { qui: 'darius', texte: 'Champion des USA ! Prochaine page : la France, là où WATW a commencé. Le vol arrive bientôt.' },
     ] },
   ] },
 ];

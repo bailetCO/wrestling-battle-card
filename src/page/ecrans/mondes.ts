@@ -15,15 +15,17 @@ export const mondeInvite = (): string | null => invitationMonde(S.collection.mon
 /** Les guichets du Hall suivent l'avancée du joueur. À appeler avant de montrer le hall ou le monde. */
 export function majGuichets(): void { reglerGuichets((id) => guichetMonde(accesMonde(id))); }
 /**
- * Les cinq lutteurs de l'Île des Lutteurs sont battus : l'aventure de Saint-Barth est finie (une fois pour toutes).
- * Rend la phrase à ajouter au message de fin de combat (vide : c'était déjà noté, ou pas de monde suivant).
+ * Une aventure est finie (une fois pour toutes) : Saint-Barth, à la fin de la mission du champion (avant le 13/12/2026 :
+ * les cinq lutteurs de l'Île des Lutteurs battus) ; les USA, à la fin de la mission du champion universitaire.
+ * Rend la phrase à dire (vide : c'était déjà noté, ou pas de monde suivant ouvert).
  */
-export function finAventureSBH(jour: string): string {
-  const r = noterFin(S.collection.mondes, 'sbh', jour);
+export const finAventureSBH = (jour: string): string => finAventure('sbh', jour);
+export function finAventure(id: string, jour: string): string {
+  const r = noterFin(S.collection.mondes, id, jour);
   if (!r.neuf) return '';
   S.collection.mondes = r.etat;
   sauver(S.collection);
   majGuichets();
-  const suivant = mondeApres('sbh'), a = suivant ? aventure(suivant) : undefined;
+  const suivant = mondeApres(id), a = suivant ? aventure(suivant) : undefined;
   return a ? ` ${texteFinAventure(a.nom)}` : '';
 }

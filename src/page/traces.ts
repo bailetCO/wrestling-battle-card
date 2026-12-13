@@ -1,10 +1,11 @@
 // « Sur les traces de Cocoach » côté sauvegarde (règles : src/moteur/traces.ts) : les faits tirés de la collection,
 // l'avancée appliquée (primes, écrans ouverts), et le Rival placé pour la mission où il barre la route.
 import {
-  MISSIONS, NB_MISSIONS, REGLES, avancerTraces, convertirTraces, gardienSuivant, pontLibre, rivalVide, sbhFini, type Avancee, type EtatTraces, type FaitsTraces,
+  FIN_SBH, FIN_USA, MISSIONS, REGLES, avancerTraces, convertirTraces, gardienSuivant, pontLibre, rivalVide, sbhFini, usaFini, type Avancee, type EtatTraces, type FaitsTraces,
 } from '../moteur';
 import type { Collection } from './collection';
 import { ETAPES, carteDarius, legendaireOfferte } from './histoire';
+import { ouvrirBooster } from './collection';
 
 const PONTS = Object.keys(REGLES.ponts) as readonly string[];
 
@@ -17,8 +18,9 @@ export function tracesDe(c: Collection): EtatTraces {
 /** Les anciennes quêtes déjà réussies dans l'ancienne histoire (les quêtes passées ne comptent pas). */
 const anciennesReussies = (c: Collection): string[] => ETAPES.slice(0, c.histoire.etape).map((e) => e.id).filter((id) => !c.histoire.passees.includes(id));
 
-export function faitsTraces(c: Collection, surIle = false): FaitsTraces {
+export function faitsTraces(c: Collection, surIle = false, ici: string | null = null): FaitsTraces {
   return {
+    ici: ici ?? c.position?.lieu ?? null, arenes: c.tour?.arenes?.battus ?? [], etageTour: c.tour?.etage ?? 1,
     victoires: c.victoires, anciennes: anciennesReussies(c), pontsLibres: PONTS.filter((p) => pontLibre(c.ponts, p)),
     visites: Object.keys(c.mondes?.visites ?? {}), rival: c.rivalMonde?.victoires ?? 0,
     surIle: surIle || c.victoires > 0 || c.position?.lieu === 'ile',
@@ -50,7 +52,8 @@ export function appliquerTraces(c: Collection, a: Avancee): Avancee['finies'] {
   for (const f of a.finies) c.dollars += f.pieces;
   for (const o of a.ouverts) if (!c.ouverts.includes(o)) c.ouverts.push(o);
   placerRival(c);
-  if (a.finies.some((f) => f.n === NB_MISSIONS - 1)) recompenseChampion(c, Math.random);
+  if (a.finies.some((f) => f.n === FIN_SBH)) recompenseChampion(c, Math.random);
+  if (a.finies.some((f) => f.n === FIN_USA)) recompenseChampionUsa(c, Math.random);
   return a.finies;
 }
 
@@ -69,8 +72,17 @@ export function recompenseChampion(c: Collection, hasard: () => number): boolean
   return true;
 }
 
+/** Le champion des USA : des boosters épiques (REGLES.traces.championUsa), dans ses récompenses à ouvrir. Une fois. */
+export const FAIT_CHAMPION_USA = 'usa-recu';
+export function recompenseChampionUsa(c: Collection, hasard: () => number): boolean {
+  if (!c.traces || c.traces.faits.includes(FAIT_CHAMPION_USA)) return false;
+  c.traces = { ...c.traces, faits: [...c.traces.faits, FAIT_CHAMPION_USA] };
+  c.aOuvrir.push({ titre: 'Champion des USA', source: 'quetes', boosters: Array.from({ length: REGLES.traces.championUsa.epiques }, () => ouvrirBooster(c, hasard, 'epique')) });
+  return true;
+}
+
 /** Les aventures dont le joueur est le champion (tampon « Champion » du passeport). */
-export const championsPasseport = (c: Collection): string[] => (sbhFini(c.traces) ? ['sbh'] : []);
+export const championsPasseport = (c: Collection): string[] => [...(sbhFini(c.traces) ? ['sbh'] : []), ...(usaFini(c.traces) ? ['usa'] : [])];
 
 /** Les pages du carnet de voyage WATW (null : le carnet n'est pas encore confié). Une page est remplie quand son
  * aventure est gagnée. */
@@ -81,4 +93,4 @@ export function pagesCarnetWatw(c: Collection): { id: string; nom: string; anecd
 }
 
 /** Fait passer les tâches déjà réussies (à appeler après un combat, à l'entrée dans le monde…). */
-export const avancerTracesCollection = (c: Collection, surIle = false): Avancee['finies'] => appliquerTraces(c, avancerTraces(tracesDe(c), faitsTraces(c, surIle)));
+export const avancerTracesCollection = (c: Collection, surIle = false, ici: string | null = null): Avancee['finies'] => appliquerTraces(c, avancerTraces(tracesDe(c), faitsTraces(c, surIle, ici)));
