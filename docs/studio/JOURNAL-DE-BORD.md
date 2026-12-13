@@ -599,3 +599,31 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   icônes du jeu en référence). Appris : Higgsfield ne peut pas recevoir un fichier envoyé depuis le conteneur
   (upload.higgsfield.ai bloqué) ; il va le chercher lui-même par une adresse publique (version de test, `…/test/ui/…`).
   Appris : deux discussions peuvent générer les mêmes images ; regarder l'historique Higgsfield avant de lancer.
+
+### 13/12/2026 — Audit premium « Or & Émail » : les 6 vagues dans le jeu (discussion « audit premium »)
+- Fait : l'audit premium (diaporama https://claude.ai/artifact/WX5VzhHcx6GQfL5dB7YemQ, 14 éléments, 3 choix chacun),
+  puis les choix de Corentin mis en place en 6 vagues, sur la branche `claude/kind-volta-60569n`, avec 3 agents
+  (Son, Arène, Monde 3D) sur leurs propres branches, fusionnées ici. Suivi : `direction-artistique/audits/2026-12-13.md`.
+- Fait : vague 6 « grand spectacle » : gros plans au ralenti dans le combat BD, film de fête des légendaires, arrivée
+  en navette au hall ; bande-annonce de 30 s et Reel « Quoi de neuf » de 15 s (fichiers donnés à Corentin, recette
+  dans `outils/bande-annonce/`).
+- Appris (coût) : Grok Video Lite fait un film de 3 s pour 3 crédits Higgsfield, assez bon pour un gros plan de 640 px ;
+  Seedance 2.5 (56 crédits pour 8 s) seulement pour les films vus en grand (intro). Meshy 7 avec squelette : 44 crédits.
+- Appris : un squelette Meshy 7 arrive avec un nœud `Armature` à l'échelle 0,01 (os en centimètres) ; le convertisseur
+  (`outils/squelette-meshy/convertir.py`) « cuit » maintenant cette échelle dans les os.
+- Erreur et réparation : une couleur seule dans un calque de fond qui n'est pas le dernier rend tout le fond transparent
+  (12 fonds sertis) ; et la règle `.bloc:not(.admin)` (10C) écrasait les blocs qui ont leur propre fond (Carrière,
+  Noël, prochain combat). Leçon : après une règle large, photographier les écrans qui avaient un fond à eux.
+- Erreur et réparation : une animation gardée à la fin (`both`) laisse une transformation sur la carte du booster, ce qui
+  piégeait le bouton « Partager » (position fixed) au milieu de la carte. Leçon : `backwards` pour une entrée.
+- Appris (vague 4) : avec le monde « en boule », un grand triangle de sol s'enfonce au milieu et laisse voir la mer
+  (sol turquoise) ; il faut découper les grandes surfaces (`src/moteur/maillage.ts`, triangles de 3,5 m au plus).
+- Appris : une revue en deux temps (4 relecteurs indépendants, puis un vérificateur par angle qui essaie de réfuter)
+  a trouvé 17 vrais défauts que les tests et les photos n'avaient pas vus, dont un test cassé (Darius sans ses phrases
+  « pour rire » une fois son modèle 3D posé). Leçon : relancer **toute** la suite de tests après un changement de
+  `config.ts`, pas seulement les tests du sujet.
+- Point fragile : les films pèsent environ 2,4 Mo en tout (jamais en cache, chargés seulement quand ils servent) ;
+  les silhouettes, la nuit, l'heure dorée et le sol peint (environ 7 000 triangles de plus par île) à juger sur un
+  vieux téléphone. L'Île principale garde 56 arbres pour un minimum de 55 dans les tests : une nouvelle maison peut
+  faire tomber ce test.
+- Idée : refaire un Reel « Quoi de neuf » à chaque mise à jour avec `outils/bande-annonce/` (titres et plans à changer).
