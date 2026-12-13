@@ -2481,6 +2481,11 @@ export const REGLES = {
         'rival-montagne': 'rival', 'rival-competition': 'rival', 'rival-sociale': 'rival', 'rival-sable': 'rival', 'rival-evenement': 'rival',
         'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
         'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
+        // Audit premium 3C (13/12/2026) : Cocoach garde son modèle partout (Bunker, New York) et Corentin, dont la fenêtre
+        // montre le même visage, aussi.
+        'bunker-coco': 'cocoach', 'ny-cocoach': 'cocoach', 'corentin-createur': 'cocoach',
+        // Darius, le guide (audit premium 3C) : modèle fabriqué avec Higgsfield (Meshy 7) depuis son illustration.
+        'club-darius': 'darius',
         // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
         'boutique-evenement': 'marwan', 'evenement-marwan': 'marwan',
         'boutique-evenement-2': 'johnny', 'evenement-johnny': 'johnny',
@@ -2494,7 +2499,7 @@ export const REGLES = {
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      detailles: ['darius', 'aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
       // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
       memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony', 'resul-incognito': 'resul' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
