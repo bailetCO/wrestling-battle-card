@@ -86,6 +86,7 @@ Arrondis : 26 px (carte), 18-22 px (panneaux), 20 px (tuiles), rond pour les bou
 | Message (Darius…) | bandeau émail serti d'or au centre de l'écran, portrait rond serti, point rouge « non lu » |
 | Écran de victoire | monde flouté et assombri, rayons or qui tournent (40 s), médaillon, **ruban orange** « MISSION ACCOMPLIE », carte de gains, bulle crème de Darius, « suite » en pointillés or, bouton CONTINUER gemme |
 | Fenêtre (règle générale) | voile nuit 75 %, panneau émail serti d'or 3 px, titre en ruban ou en or, un seul bouton gemme |
+| Combat de l'arène (13/12/2026) | score « retransmission » : deux plaques d'émail coloré bordées d'or, **rouge = toi** (`#f0606e → #c8303f → #8a1626`, `--ar-rouge`), **bleu = l'adversaire** (`#6fb0ff → #2f6fd0 → #173f86`, `--ar-bleu`), score dans un écrin émail serti, périodes gagnées en gemmes d'**or (= victoire)** ; au milieu la plaque du chrono, émail nuit sertie d'or. Règle en une ligne + rond « ? » serti (le texte entier se déplie) ; détail du tour replié en gélule |
 
 ### Dans le code (13/12/2026)
 
@@ -107,6 +108,11 @@ orange, titre, « +N »), les raccourcis sous la Montre (`.monde-raccourcis`), l
 du monde, historique de la Montre : émail serti, nom sur un ruban d'or, texte qui s'écrit), les fenêtres du monde et
 `.fenetre`, le rideau doré entre le monde et une section (`rideau()`), le titre du lieu sur le ruban (`annoncerLieu()`).
 Les durées (texte qui s'écrit, rideau, titre du lieu) sont dans `REGLES.orEmail` (`src/moteur/config.ts`).
+
+Combat de l'arène : `src/page/or-email-arene.css` (importé juste après `or-email.css`), durées et textes dans
+`REGLES.affichageCombat.arene`. Piège du sertissage : dans un fond à plusieurs couches, **une couleur seule n'est
+permise que dans la dernière** ; `var(--email) padding-box, var(--oe-serti) border-box` rend le fond entier invalide
+(transparent). Écrire `linear-gradient(var(--email), var(--email)) padding-box, var(--oe-serti) border-box`.
 
 ## 6. Mouvement
 
@@ -150,3 +156,5 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
   mission et raccourcis (5A) ; une seule bulle de dialogue (4A) ; fenêtres (6A) ; rideau doré (11A) ; titre de lieu (11C) ;
   compteur d'images réservé à l'administrateur, textes du monde à 14 px et contour émail (13A). Le contour s'appelle
   `.oe-o` dans le code (les maquettes disaient `.o`).
+- 13/12/2026 (audit premium 8A, 8C) : le combat de l'arène (§ 5, ligne « Combat de l'arène ») : rouge et bleu en émail pour
+  les deux coins, or pour les périodes gagnées ; le piège de la couleur seule dans un fond à couches (§ 5, « Dans le code »).
