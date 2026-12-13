@@ -2964,7 +2964,11 @@ export const REGLES = {
       plage: { largeur: 2.6, eau: 0.5, descente: 0.88, fond: 0.15 },
       // Les angles arrondis (Corentin, 10/12/2026) : les côtes et les chemins sont des courbes. `passes` : le nombre
       // de fois où l'on coupe les coins ; `part` : la part de chaque côté qu'on coupe à chaque bout.
-      arrondi: { passes: 3, part: 0.25 } },
+      arrondi: { passes: 3, part: 0.25 },
+      // Le dessus des couches de sol (l'herbe, la bande de sable) est découpé en triangles d'au plus `mailleSol` mètres
+      // de côté (audit vague 4 ; src/moteur/maillage.ts) : de trop grands triangles s'enfonçaient avec le monde en boule
+      // et la mer se voyait à travers l'herbe. Plus petit : plus juste, mais plus de triangles à dessiner.
+      mailleSol: 3.5 },
     // Le ciel (Corentin, 10/12/2026), src/moteur/ciel.ts. `dureeJourHeures` : une journée du jeu dure 4 h réelles.
     // `latitude` : celle des Caraïbes (Saint-Barthélemy), pour le vrai trajet du soleil selon la date.
     // `creneaux` (heures du jeu) : le matin commence `aube` avant le lever et dure `matin` après ; le soir commence

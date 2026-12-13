@@ -58,6 +58,7 @@ import { NOMS_DECORS, chargerDecor, chargerPiece, piecesDecor } from './decors3d
 import { estStation, stationsMetro } from '../moteur/metro';
 import { dessinerPiste, estDeLaPiste } from './piste';
 import { dessinerSol } from './sol3d';
+import { affinerTriangles } from '../moteur/maillage';
 import { aDesDetails, detailsDuSol, zoneSol } from '../moteur/sol-monde';
 
 export interface EtatMonde { lieu: string; x: number; z: number; angle?: number; depuis?: string }
@@ -96,6 +97,25 @@ export interface OptionsMonde {
 // Couleurs de la direction artistique WBC (fiche de style).
 const C = { mer: 0x1f9fb4, merProfonde: 0x0b3b6b, sable: 0xe8d39b, herbe: 0x4f8a5b, tapis: 0x17396f, passivite: 0xf2a33a, blanc: 0xeef2f8, bleuCoin: 0x5fb0ff, rougeCoin: 0xe5394a, ciel: 0x9fd6f0, tronc: 0x7a4f2e, feuillage: 0x2f6b3d, pave: 0xcdb991, toit: 0x5a3b2a, bois: 0x8a6a4a, or: 0xe8b64c, porte: 0x2a1a12, parquet: 0xb08a5a, mur: 0x24365f, nuit: 0x061127, peau: 0xc98f62, vert: 0x4cd38a };
 const SOL = 0.88; // hauteur du sol où marche le personnage
+
+/** Le dessus d'une couche de sol, en triangles d'au plus `max` mètres de côté (src/moteur/maillage.ts) ; le dessous
+ *  (tourné vers le bas) est retiré. */
+function affinerSol(g: THREE.BufferGeometry, max: number): THREE.BufferGeometry {
+  const brut = g.index ? g.toNonIndexed() : g, P = brut.getAttribute('position'), N = brut.getAttribute('normal'), U = brut.getAttribute('uv');
+  const pos: number[] = [], nor: number[] = [], uv: number[] = [];
+  for (let i = 0; i + 2 < P.count; i += 3) {
+    if (N.getZ(i) < -0.5) continue; // le dessous de la couche
+    for (let k = i; k < i + 3; k++) { pos.push(P.getX(k), P.getY(k), P.getZ(k)); nor.push(N.getX(k), N.getY(k), N.getZ(k)); uv.push(U.getX(k), U.getY(k)); }
+  }
+  const [p, n, u] = affinerTriangles([{ valeurs: pos, taille: 3 }, { valeurs: nor, taille: 3 }, { valeurs: uv, taille: 2 }], max);
+  const fin = new THREE.BufferGeometry();
+  fin.setAttribute('position', new THREE.Float32BufferAttribute(p.valeurs, 3));
+  fin.setAttribute('normal', new THREE.Float32BufferAttribute(n.valeurs, 3));
+  fin.setAttribute('uv', new THREE.Float32BufferAttribute(u.valeurs, 2));
+  if (brut !== g) brut.dispose();
+  g.dispose();
+  return fin;
+}
 
 export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}): MondeLance {
   const R = REGLES.monde;
@@ -724,13 +744,19 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // Le sol d'une île en relief : la plage (le contour un peu élargi), l'herbe (le contour), puis chaque colline et
   // chaque sommet, modelés d'après la hauteur du sol des règles (src/moteur/relief.ts) : on marche sur ce qu'on voit.
   function solEnRelief(t: Terrain, herbe: number) {
-    const forme = (pts: readonly (readonly [number, number])[]) => { const f = new THREE.Shape(); pts.forEach(([x, z], i) => (i ? f.lineTo(x, -z) : f.moveTo(x, -z))); return f; };
-    const couche = (pts: readonly (readonly [number, number])[], couleur: number, bas: number, dessus: number) => {
-      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(forme(pts), { depth: dessus - bas, bevelEnabled: false }), mat(couleur));
+    const trace = <F extends THREE.Path>(f: F, pts: readonly (readonly [number, number])[]): F => { pts.forEach(([x, z], i) => (i ? f.lineTo(x, -z) : f.moveTo(x, -z))); return f; };
+    // Une couche de sol : le contour extrudé. Son dessus est affiné (audit vague 4) : tiré d'un bout de la côte à
+    // l'autre en grands triangles, il s'enfonçait en se courbant avec le monde en boule et laissait voir la mer à
+    // travers l'herbe (src/moteur/maillage.ts). Le dessous, jamais vu, n'est pas dessiné.
+    const couche = (pts: readonly (readonly [number, number])[], couleur: number, bas: number, dessus: number, trou?: readonly (readonly [number, number])[]) => {
+      const f = trace(new THREE.Shape(), pts);
+      if (trou) f.holes.push(trace(new THREE.Path(), trou));
+      const m = new THREE.Mesh(affinerSol(new THREE.ExtrudeGeometry(f, { depth: dessus - bas, bevelEnabled: false }), R.relief.mailleSol), mat(couleur));
       m.rotation.x = -Math.PI / 2;
       poser(m, 0, bas, 0, false);
     };
-    couche(t.contour, C.sable, 0, SOL - 0.02);
+    // Le sable : seulement la bande du bord, sous la lisière de l'herbe (plus besoin d'un grand dessus caché sous l'herbe).
+    couche(t.contour, C.sable, 0, SOL - 0.02, decalerContour(t.contour, -1.5));
     couche(decalerContour(t.contour, -0.5), herbe, 0.6, SOL - 0.01);
     // La plage : un ruban de sable qui descend du bord de la terre jusque sous l'eau (on y marche, pieds dans l'eau).
     // Le sable fonce en approchant de l'eau (sable mouillé).
