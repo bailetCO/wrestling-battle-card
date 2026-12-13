@@ -28,6 +28,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { cielDe, NOMS_CRENEAUX, type Creneau } from '../moteur/ciel';
 import { creerCiel } from './ciel';
 import { creerNuit } from './nuit';
+import { aUneSilhouette, chargerSilhouette } from './silhouettes';
 import { cadrageSalle } from '../moteur/cadrage-salle';
 import { forceDome, forceLune, forceNuit, lumieresDe } from '../moteur/nuit';
 import { azimutAstre } from '../moteur/ciel-vivant';
@@ -335,7 +336,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // `groupe` : le corps du bonhomme provisoire, qu'on déplace d'un bloc. Promenade (src/moteur/pnj.ts) : `b` son
   // élément, `zone` sa zone, `etat` où il en est, `porte` l'écart entre lui et son point d'interaction.
   let tetes: { id: string; x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D; groupe?: THREE.Group;
-    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number; pantin?: Pantin; pas?: number; balance?: boolean; anim?: Animateur; allure?: number; gestes?: EtatGestes }[] = [];
+    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number; pantin?: Pantin; pas?: number; balance?: boolean; anim?: Animateur; allure?: number; gestes?: EtatGestes; silhouette?: boolean }[] = [];
   // Le point d'apparition de chaque personnage : il y revient à chaque arrivée dans le lieu.
   const apparitions = new Map<Batiment, { x: number; z: number; px: number; pz: number }>();
   // Le hasard de la promenade (la fonction unique du jeu, src/moteur/hasard.ts).
@@ -398,11 +399,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const y = SOL + (holo ? 2 : 1.85) * E, sol = haut(x, z);
     leve = 0; // le personnage suit le sol à chaque image (boucle), pas la levée du dessin
     // Un personnage qui a son modèle 3D : tout le corps se tourne vers le joueur. Modèle illisible : le bonhomme.
-    if (aUnModele(id)) {
-      const tete: (typeof tetes)[number] = { id, x, z, y, nez: new THREE.Object3D(), face, angle: face, corps: undefined };
+    // Sans modèle (et sans être un hologramme) : sa silhouette, le modèle partagé de l'aventurier ou de l'aventurière
+    // habillé de la couleur de son rôle (audit 3A ; src/monde/silhouettes.ts). Elle ne sert pas aux actions de lutte.
+    const silhouette = !holo && !aUnModele(id) && aUneSilhouette(id);
+    if (aUnModele(id) || silhouette) {
+      const tete: (typeof tetes)[number] = { id, x, z, y, nez: new THREE.Object3D(), face, angle: face, corps: undefined, silhouette };
       tetes.push(tete);
       const ici = decor;
-      chargerModele(id).then((g) => {
+      (silhouette ? chargerSilhouette(id) : chargerModele(id)).then((g) => {
         const boite = new THREE.Box3().setFromObject(g);
         g.scale.setScalar(HAUTEUR_PERSONNAGE / (boite.max.y - boite.min.y));
         g.position.set(x, SOL - boite.min.y * g.scale.y, z); g.rotation.y = tete.angle;
@@ -1681,7 +1685,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }
     }
     // Le personnage à portée de l'action de lutte du joueur : l'écran montre ou cache son bouton.
-    const visee = cibleAction(perso, tetes.map((t) => ({ id: t.id, x: t.x, z: t.z, modele: !!t.corps && !!t.pantin })), !!actionJouee, fige);
+    const visee = cibleAction(perso, tetes.map((t) => ({ id: t.id, x: t.x, z: t.z, modele: !!t.corps && !!t.pantin && !t.silhouette })), !!actionJouee, fige);
     if (visee !== viseeAction) { viseeAction = visee; options.action?.(visee); }
     // La phrase d'un personnage : au-dessus de sa tête, entière à l'écran.
     if (repliqueDe) {

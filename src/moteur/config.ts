@@ -2719,6 +2719,37 @@ export const REGLES = {
     // `souffle` : dans une salle, un personnage respire (sa taille change de `ampli`, toutes les `periode` secondes) et se
     // balance un peu (`penche`, en radians) : la salle a l'air vivante (Corentin, 10/12/2026).
     souffle: { ampli: 0.018, periode: 3.4, penche: 0.022 },
+    // Les silhouettes (audit premium 3A, 13/12/2026 ; règles : src/moteur/silhouettes.ts) : un personnage sans modèle
+    // 3D n'est plus un « bonhomme provisoire » (capsule et boule) mais une silhouette humaine, le modèle de
+    // l'aventurier (`homme`) ou de l'aventurière (`femme` : les personnages de `femmes`), lu une seule fois et partagé.
+    // Ses habits prennent la couleur de son rôle (`couleurs`), sa peau et ses cheveux ne changent pas. `roles` : qui a
+    // quel rôle (un nom qui finit par « - » vaut pour tous ceux qui commencent ainsi) ; les autres : `defaut`.
+    // Les hologrammes (JARVIS, les gardiens fantômes des ponts) restent des hologrammes. Une silhouette ne sert pas de
+    // partenaire aux actions de lutte (comme le bonhomme d'avant).
+    // `teinte` : comment on repère la peau et les cheveux dans l'image du modèle. Teinte en degrés (0 = rouge), clarté
+    // et saturation de 0 à 1. Gardés tels quels : le très sombre (clarté < `sombre`), la peau et le beige (teinte
+    // ≤ `teinteMax`, saturation entre `satMin` et `satMax`, clarté ≥ `clarteMin`), les cheveux et le cuir foncé
+    // (teinte ≤ `teinteMax`, clarté < `cheveux`, saturation < `satCheveux`). Le reste prend la couleur du rôle,
+    // assombrie selon sa clarté d'origine : couleur × (`base` + `gain` × clarté), pour garder plis et ombres.
+    silhouettes: { homme: 'aventurier', femme: 'aventuriere', defaut: 'habitant',
+      femmes: ['maman-coco', 'ny-etudiante', 'ny-ouvreuse', 'ny-joggeuse', 'grace-whitman', 'lena-santoro', 'tour-accueil', 'metro-controleuse'] as string[],
+      roles: {
+        lutteur: ['club-lutteur-', 'tour-lutteur-', 'lutteurs-fantome-'],
+        champion: ['tyrell-banks', 'grace-whitman', 'jake-morrow', 'lena-santoro', 'victor-stern', 'tour-champion'],
+        coach: ['club-darius', 'tour-coach', 'bunker-coco', 'ny-cocoach'],
+        rival: ['ny-rival'],
+        marchand: ['boutique-', 'ny-vendeur'],
+        service: ['tour-accueil', 'metro-controleuse', 'ny-ouvreuse', 'ny-pilote', 'ny-taxi'],
+        famille: ['papa-', 'maman-coco', 'toto-'],
+        createur: ['corentin-createur'],
+        mystere: ['avis-'],
+        defi: ['defi'],
+      } as Record<string, string[]>,
+      couleurs: { lutteur: 0xc0392b, champion: 0xe8b64c, coach: 0x1f4fa8, rival: 0x4a2275, marchand: 0x7a5cc9, service: 0x1f8a8a,
+        famille: 0x3f9b5a, habitant: 0x7d8ba3, createur: 0x113772, mystere: 0x2a2540, defi: 0xe07b39 } as Record<string, number>,
+      teinte: { sombre: 0.16, teinteMax: 55, satMin: 0.1, satMax: 0.62, clarteMin: 0.45, cheveux: 0.36, satCheveux: 0.75, base: 0.5, gain: 0.85 },
+      // `marge` : la boule qui sert à ne pas dessiner une silhouette hors de l'écran est agrandie d'autant (elle bouge).
+      marge: 1.5 },
     pnj: { vitesse: 1.1, pause: [2, 6], dehors: 2, dedans: 1, ile: 4, tapis: { 'club-malik': 1.8 }, margePont: 0.7, profondeurPont: 0.3, fixes: ['jarvis'],
       tour: { vitesse: 4.5, rayon: 22, points: 32, repos: [2, 5], reposTous: 14, demiTourTous: 25,
         circuits: {
