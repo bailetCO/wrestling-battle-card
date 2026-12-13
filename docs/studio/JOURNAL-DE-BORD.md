@@ -536,3 +536,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   chacune. Pour tester l'appel, une scène d'essai doit les noter comme déjà vues.
 - Point fragile : la bande des secondaires occupe le coin haut gauche. Les noms et les signes qui passeraient dessous
   sont cachés (`blocGauche` dans la zone des boutons).
+
+### 13/12/2026 — Histoire guidée, étape 2 : les 20 missions de Saint-Barth (discussion « histoire guidée »)
+- Fait : l'histoire « Sur les traces de Cocoach », missions 0 à 18 jouables, 19 et 20 pour l'étape 3. Dialogues,
+  primes, appel de Darius, le sac de Cocoach, la vidéo, le quad. Les anciennes quêtes deviennent des Leçons.
+  Conversion des sauvegardes sans double prime. Règles dans `src/moteur/traces.ts`, robot `GUIDAGE=1`.
+- Erreur et réparation : un `sed` trop large sur `config.ts` a déplacé d'autres objets de la montagne. Ils ont été
+  remis en place. Leçon : dans le fichier des chiffres, on remplace une ligne précise, puis on relit `git diff`.
+- Appris : le robot passait tout seul les scènes de la montre, donc aussi les dialogues des missions. Il faut exclure
+  `.scene-traces`. `__monde.ouvrir` joue l'animation d'un coffre : ce n'est pas une vraie interaction. Pour parler à
+  quelqu'un, il faut marcher jusqu'à sa porte (`__porte`).
+- Appris : quand deux pas de suite se font avec le même personnage, le dialogue suivant s'ouvrait aussitôt au
+  rafraîchissement. Garde : on n'ouvre rien tant qu'un dialogue de mission est à l'écran.
+- Point fragile : un personnage demandé par la mission ne doit jamais être caché par une autre règle (`attenduParMission`).

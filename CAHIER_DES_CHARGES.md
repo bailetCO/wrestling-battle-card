@@ -2034,6 +2034,15 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   **Appel de Darius** : à la fin de chaque mission de l'histoire, la montre vibre et la fenêtre « Appel de Darius »
   s'ouvre seule (portrait, « Mission accomplie, Coach ! », la mission suivante, « Y aller ») ; « Écouter Darius » joue
   sa scène, « Plus tard » la laisse non lue dans la montre. La sauvegarde du guidage garde ce qu'elle ne connaît pas.
+- **Les 20 missions de Saint-Barth** (Corentin, 13/12/2026 ; `docs/monde-ouvert/histoire-guidee.md` ; `REGLES.traces`,
+  règles dans `src/moteur/traces.ts`, textes dans `src/moteur/traces-textes.ts`) : la mission principale suit désormais
+  l'histoire « Sur les traces de Cocoach », de Quentin (mission 1) au bunker. Chaque mission est une suite de pas :
+  parler à quelqu'un (dialogue illustré) ou faire quelque chose (passer un pont, gagner, toucher le sac de Cocoach sur
+  la montagne, visiter New York, battre le Rival, finir une ancienne quête). Chaque mission finie donne sa prime
+  (`primes`) et l'appel de Darius. Certaines ouvrent un lieu (club, tournois, fusion, équipe). À la mission
+  `missionQuad` (15), le Papa de Coco donne le **quad de Cocoach** : il roule partout sur l'île, ponts compris. Les 33
+  anciennes quêtes deviennent des **Leçons** secondaires. **Conversion** : un joueur qui avait déjà commencé reprend à
+  la mission 1 en gardant tout ce qui est ouvert ; une mission dont tout était déjà fait ne redonne pas sa prime.
 - **Félicitations de Darius et quête mystère** (Corentin, 08/12/2026 ; `REGLES.mystere`, règles dans
   `src/moteur/quete-mystere.ts`) : toutes les `felicitationToutesLes` (5) quêtes d'histoire réussies, Darius de la
   Maison du club est en alerte et donne un booster rare (un seul, même si plusieurs paliers ont été franchis).

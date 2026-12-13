@@ -25,6 +25,7 @@ Jeu de cartes de lutte olympique jouable dans le navigateur. Les règles sont da
 - `src/moteur/hasard.ts` : le hasard, rejouable à l'identique avec une graine.
 - `src/moteur/ia.ts` : l'ordinateur, niveau normal (au hasard) et niveau fort.
 - `src/moteur/missions.ts` : le guidage « comme Pokémon » du monde ouvert (mission principale, 3 quêtes secondaires suivies, signes « ! » et « ? »), affiché par `src/page/ecrans/missions-monde.ts`.
+- `src/moteur/traces.ts` et `traces-textes.ts` : les 20 missions de Saint-Barth (« Sur les traces de Cocoach »), branchées dans le monde par `src/page/traces.ts` et `src/page/ecrans/traces-monde.ts`.
 - `src/page/` : la page du jeu (écran de choix, combat, fin). Elle n'applique aucune règle elle-même, elle appelle le moteur.
 - `src/page/partie.ts` : le déroulé d'une partie contre l'ordinateur (initiative, pile ou face).
 - `src/page/carte.ts` : la carte d'un lutteur et ses cadres de rareté.

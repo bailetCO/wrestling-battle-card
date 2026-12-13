@@ -183,5 +183,18 @@ en haut, la mission principale et les secondaires repliables ; l'appel de Darius
 - Essais : scènes `guidage` et `guidage-appel` ; robot `GUIDAGE=1`.
 - En attendant l'étape 2, la mission principale suit encore les 33 quêtes actuelles (cibles de `REGLES.montre.histoire`).
 
-**Étape 2 : les 20 missions de Saint-Barth et la conversion des sauvegardes.** À faire.
+**Étape 2 : les 20 missions de Saint-Barth et la conversion des sauvegardes (13/12/2026, fait).** QCM de Corentin :
+les 33 anciennes quêtes deviennent des « Leçons » secondaires ; un joueur qui avait déjà commencé refait l'histoire
+nouvelle à partir de la mission 1 en gardant tout ce qui est ouvert, sans recevoir deux fois une prime ; le quad
+reste simple en attendant son modèle 3D ; la vidéo de Cocoach (mission 14) aura sa propre illustration.
+- Règles : `src/moteur/traces.ts` (missions, pas « parler » et « faire », avancée, conversion), textes et dialogues
+  `src/moteur/traces-textes.ts`, chiffres `REGLES.traces` (primes, mission du quad, mission de la visite), tests
+  `tests/traces.test.ts`. Les missions 19 et 20 attendent l'étape 3 (« bientôt »).
+- Écran : les dialogues des missions (`src/page/ecrans/traces-monde.ts`), le branchement dans le monde
+  (`src/page/traces.ts`, `monde.ts` : `fenetreTraces`, `avancerMissionsSbh`), l'appel de Darius à la fin de chaque mission
+  (`annoncerMission`), le quad (`trottinette.ts`, `enQuad`), le sac de Cocoach sur la montagne (`REGLES.traces.trace`).
+- Sauvegarde : `collection.traces`, lue par `lireTraces` (garde les champs inconnus) ou créée par `convertirTraces`.
+- Essais : scènes `traces-sac`, `traces-video`, `traces-quad` ; robot `GUIDAGE=1` (parties 9 à 12).
+- En attente : l'illustration de la vidéo et le modèle 3D du quad (page « Pièces à joindre » et session locale) ;
+  d'ici là, la vidéo montre le fond `entrainement.webp` et le quad garde la forme de la trottinette.
 **Étape 3 : la fin de Saint-Barth.** À faire.
