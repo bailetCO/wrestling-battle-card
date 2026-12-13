@@ -3002,7 +3002,21 @@ export const REGLES = {
     // `periode` secondes, part de `large` mètres après le sable et monte de `surSable` mètres sur lui (`montee` :
     // la part du temps où elle monte).
     mer: { bancs: 12, poissons: 5, rayonBanc: 1.5, vitesse: 1.1, largeBancs: [5, 9], saut: { toutes: 9, duree: 0.9, hauteur: 0.8 },
-      bulles: 14, largeBulles: [3.4, 5.5], dureeBulle: 3.2, ecart: 4, vague: { periode: 5, large: 1.6, surSable: 0.9, montee: 0.4 } },
+      bulles: 14, largeBulles: [3.4, 5.5], dureeBulle: 3.2, ecart: 4, vague: { periode: 5, large: 1.6, surSable: 0.9, montee: 0.4 },
+      // L'eau vivante (audit 1B, 13/12/2026 ; dessin : src/monde/style.ts, nouveau style seulement). `rugosite` : plus
+      // elle est basse, plus le soleil fait des éclats nets sur les vaguelettes ; `relief` : combien les vaguelettes
+      // penchent la surface (les éclats bougent avec elles). `houle` : de longues lignes lentes qui viennent du large
+      // vers l'île, espacées de `longueur` mètres, une toutes les `periode` secondes ; `bandes` : l'écart de clarté entre
+      // creux et crêtes ; `crete` : l'éclat blanc du haut de la crête. `ciel` : au loin, la mer reflète la couleur du
+      // ciel (part au plus, à l'horizon).
+      // `soleil` : le chemin de soleil sur la mer quand il est bas (heure dorée), le même ruban que le chemin de lune
+      // (REGLES.monde.ciel.nuit.reflet) : sa `couleur` et sa `force` (au soleil le plus doré).
+      // `ecume` : la frange d'écume qui borde toute la plage (là où l'eau touche le sable), de `de` à `a` mètres après
+      // le bord de la terre ; son éclat (`force`), la taille du motif de dentelle (`motif`, mètres le long de la côte)
+      // et sa lente dérive (`vitesse`, motifs par seconde). La vague qui monte sur le sable porte la même dentelle.
+      eau: { rugosite: 0.2, relief: 0.6, houle: { longueur: 8, periode: 7, bandes: 0.09, crete: 0.32 }, ciel: 0.4,
+        soleil: { couleur: 0xffb35c, force: 0.85 },
+        ecume: { de: 2.05, a: 3.35, force: 0.7, motif: 5, vitesse: 0.035 } } },
     // Le présentoir (src/moteur/presentoir.ts) : il faut glisser le doigt d'au moins `seuilGlisse` pixels pour
     // passer à l'élément voisin.
     presentoir: { seuilGlisse: 36, pointsMax: 8 }, // au-delà de pointsMax articles : « 3 / 17 » à la place des pastilles de position

@@ -34,7 +34,8 @@ import { cibleGuidage, eclatColonne, pointGuidage, tracesGuidage } from '../mote
 import { cadrageSalle } from '../moteur/cadrage-salle';
 import { forceDome, forceLune, forceNuit, lumieresDe } from '../moteur/nuit';
 import { azimutAstre } from '../moteur/ciel-vivant';
-import { bancsDePoissons, bulle as bulleDeMer, poissonDuBanc, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
+import { bancsDePoissons, bulle as bulleDeMer, longueursCote, niveauPlage, poissonDuBanc, refletSoleil, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
+import { dentelle, frangeEcume } from './eau';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, plateforme, rayonTerrain, resterSurTerrain, sentiersDuTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
 import { avancerSurIle, batimentProche, ecarterIcones, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
@@ -177,7 +178,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     dome.intensity = forceDome(k, d);
     soleil.color.copy(c.astre === 'lune' ? N.astre : J.astre.clone().lerp(D.astre, d));
     soleil.intensity = c.astre === 'lune' ? forceLune(c.force) : 2.2 * c.force * (1 - 0.25 * d);
-    nuitMonde.regler(forceNuit(k), c.astre === 'lune' ? c.force / R.ciel.lune : 0);
+    nuitMonde.regler(forceNuit(k), c.astre === 'lune' ? c.force / R.ciel.lune : 0, refletSoleil(c.astre === 'soleil', d, k));
     const nuit = forceNuit(k) * R.ciel.nuit.mer.part; // la mer bleu nuit
     for (const e of eaux) e.m.color.copy(e.base).lerp(MER_NUIT, nuit);
     versAstre.set(c.vers.x, c.vers.y, c.vers.z);
@@ -192,7 +193,13 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const matOmbrePoisson = new THREE.MeshBasicMaterial({ color: 0x0c4358, transparent: true, opacity: 0.7, depthWrite: false });
   const matSauteur = new THREE.MeshStandardMaterial({ color: 0xcfe3ee, roughness: 0.35, metalness: 0.3 });
   const matBulle = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false });
-  const matEcume = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  // L'écume (audit 1B) : une dentelle peinte en code, sur la vague qui monte et sur la frange qui borde toute la plage.
+  const DENTELLE = dentelle();
+  const matEcume = new THREE.MeshBasicMaterial({ color: 0xffffff, map: DENTELLE, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const matFrange = new THREE.MeshBasicMaterial({ color: 0xffffff, map: DENTELLE, vertexColors: true, transparent: true, depthWrite: false });
+  // La vague : trois rangs, du front (sur le sable) à la traîne (vers le large) ; leur écart (m), leur place dans la
+  // dentelle (le front sur la ligne d'écume) et leur éclat.
+  const RANGS_VAGUE = [{ apres: 0, v: 0.5, eclat: 0.9 }, { apres: 0.4, v: 0.64, eclat: 0.7 }, { apres: 1.4, v: 1, eclat: 0 }];
   function construireMer(t: Terrain) {
     const M = REGLES.monde.mer, P = REGLES.monde.relief.plage;
     // Un poisson : un fuseau, le nez vers l'avant. Vu du dessus, on voit son ombre sous la surface ; le sauteur est argenté.
@@ -212,20 +219,27 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       return { m, rang: k * 3 + j };
     }));
     // L'écume : un ruban blanc qui suit la côte et se déplace entre deux tracés (près du bord, au large).
-    const pres = decalerContour(t.contour, 1), loin = decalerContour(t.contour, P.largeur + M.vague.large + 1), n = pres.length, idx: number[] = [];
-    for (let i = 0; i < n; i++) { const a = i * 2, b = ((i + 1) % n) * 2; idx.push(a, a + 1, b, b, a + 1, b + 1); }
-    const ecume = new THREE.BufferGeometry();
-    ecume.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 6), 3));
-    ecume.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 8), 4));
+    const pres = decalerContour(t.contour, 1), loin = decalerContour(t.contour, P.largeur + M.vague.large + 1), n = pres.length, idx: number[] = [], R = RANGS_VAGUE.length;
+    // Le premier point de la côte est répété à la fin (n + 1 colonnes) : la dentelle fait le tour sans se tasser.
+    for (let i = 0; i < n; i++) for (let k = 0; k < R - 1; k++) { const a = i * R + k, b = (i + 1) * R + k; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+    const ecume = new THREE.BufferGeometry(), long = longueursCote(pres), uv: number[] = [];
+    for (let i = 0; i <= n; i++) for (const r of RANGS_VAGUE) uv.push(long[i] / M.eau.ecume.motif, r.v);
+    ecume.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array((n + 1) * R * 3), 3));
+    ecume.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array((n + 1) * R * 4), 4));
+    ecume.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     ecume.setIndex(idx);
     const ruban = new THREE.Mesh(ecume, matEcume);
     ruban.frustumCulled = false;
     decor.add(ruban);
+    // La frange d'écume, immobile, là où l'eau touche le sable (sa dentelle dérive doucement, animerMer).
+    const frange = new THREE.Mesh(frangeEcume(t.contour), matFrange);
+    frange.renderOrder = 1;
+    decor.add(frange);
     mer = { bancs, bulles, ecume, pres, loin, ecart: P.largeur + M.vague.large };
   }
   function animerMer(s: number, jx: number, jz: number) {
     if (!mer) return;
-    const M = REGLES.monde.mer, P = REGLES.monde.relief.plage;
+    const M = REGLES.monde.mer;
     for (const { b, corps } of mer.bancs) {
       const vu = Math.hypot(b.x - jx, b.z - jz) < 45; // un banc trop loin du joueur n'est pas animé
       corps.forEach((m, r) => {
@@ -243,17 +257,18 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       (m.material as THREE.MeshBasicMaterial).opacity = 0.75 * u.visible * clarteMer;
     }
     // L'écume : le bord avant de la vague et sa traîne ; elle pâlit quand la vague se retire.
-    const pos = mer.ecume.getAttribute('position') as THREE.BufferAttribute, coul = mer.ecume.getAttribute('color') as THREE.BufferAttribute, n = mer.pres.length;
-    const pente = (P.descente + P.fond) / (P.largeur + P.eau);
-    for (let i = 0; i < n; i++) {
-      const v = vague(s, 0.5 + 0.5 * Math.sin((i / n) * Math.PI * 2 * 5)), [ax, az] = mer.pres[i], [bx, bz] = mer.loin[i];
-      for (let k = 0; k < 2; k++) {
-        const d = v.distance + k * 0.55, f = (d - 1) / mer.ecart;
-        pos.setXYZ(i * 2 + k, ax + (bx - ax) * f, Math.max(0, SOL - 0.02 - pente * d) + 0.03, az + (bz - az) * f);
-        coul.setXYZW(i * 2 + k, clarteMer, clarteMer, clarteMer, k ? 0 : 0.85 * v.force);
-      }
+    const pos = mer.ecume.getAttribute('position') as THREE.BufferAttribute, coul = mer.ecume.getAttribute('color') as THREE.BufferAttribute, n = mer.pres.length, R = RANGS_VAGUE.length;
+    for (let i = 0; i <= n; i++) {
+      const v = vague(s, 0.5 + 0.5 * Math.sin((i / n) * Math.PI * 2 * 5)), [ax, az] = mer.pres[i % n], [bx, bz] = mer.loin[i % n];
+      RANGS_VAGUE.forEach((r, k) => {
+        const d = v.distance + r.apres, f = (d - 1) / mer!.ecart;
+        pos.setXYZ(i * R + k, ax + (bx - ax) * f, Math.max(0, niveauPlage(d) - 0.02) + 0.03, az + (bz - az) * f);
+        coul.setXYZW(i * R + k, clarteMer, clarteMer, clarteMer, r.eclat * v.force);
+      });
     }
     pos.needsUpdate = true; coul.needsUpdate = true;
+    DENTELLE.offset.x = (s * M.eau.ecume.vitesse) % 1; // la dentelle dérive le long de la côte
+    matFrange.color.setScalar(clarteMer);
   }
 
   // ---------- Outils de construction (tout va dans « decor », vidé à chaque changement de lieu) ----------

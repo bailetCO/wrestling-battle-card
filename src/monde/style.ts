@@ -9,6 +9,7 @@ import { Lot, boite, boule, cyl, dur, feuillage, hasard, toit, tronc, type Teint
 import { REGLES } from '../moteur/config';
 import { carreVoulu, fluiditeSuivante, type Fluidite } from '../moteur/camera-suivi';
 import { decorDuLieu, type Lieu } from '../moteur/monde';
+import { centreTerrain } from '../moteur/relief';
 
 const REGLAGES = REGLES.monde.style;
 /** Ce que le monde prête au style pour un lieu. */
@@ -20,7 +21,7 @@ const C1 = new THREE.Color(), C2 = new THREE.Color();
 const nuance = (c: number, sombre: number, clair: number): Teinte => [C1.set(c).multiplyScalar(sombre).getHex(), C2.set(c).lerp(new THREE.Color(0xfff4dc), clair).getHex()];
 
 // ---------- La peinture : un motif ajouté à une matière du jeu, lu à la place du point dans le monde ----------
-function peindre(m: THREE.Material, courber: (m: THREE.Material) => void, cle: string, entete: string, code: string, uniformes: Record<string, { value: unknown }>) {
+function peindre(m: THREE.Material, courber: (m: THREE.Material) => void, cle: string, entete: string, code: string, uniformes: Record<string, { value: unknown }>, normale = '') {
   if (m.userData.peint) return;
   m.userData.peint = true;
   courber(m); // le monde en boule d'abord : il donne `pMonde`, la place du point dans le monde
@@ -29,7 +30,8 @@ function peindre(m: THREE.Material, courber: (m: THREE.Material) => void, cle: s
     avant.call(m, prog, r);
     Object.assign(prog.uniforms, uniformes);
     prog.vertexShader = 'varying vec2 vPeint;\n' + prog.vertexShader.replace('gl_Position = projectionMatrix * mvPosition;', 'gl_Position = projectionMatrix * mvPosition;\nvPeint = pMonde.xz;');
-    prog.fragmentShader = 'varying vec2 vPeint;\n' + entete + prog.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code);
+    prog.fragmentShader = 'varying vec2 vPeint;\n' + entete + prog.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normale); // `normale` : penche la surface (l'eau)
   };
   m.customProgramCacheKey = () => 'courbe-' + cle;
   m.needsUpdate = true;
@@ -55,14 +57,41 @@ function taches(): THREE.Texture {
 let TACHES: THREE.Texture | null = null;
 
 const SOL_PEINT = 'float pt = texture2D( uTaches, vPeint * 0.045 ).r * 0.65 + texture2D( uTaches, vPeint.yx * 0.17 + 0.37 ).r * 0.35;\ndiffuseColor.rgb *= 1.0 + ( pt - 0.5 ) * uForce;\ndiffuseColor.rgb += vec3( 0.05, 0.035, 0.0 ) * smoothstep( 0.5, 0.75, pt ) * step( 0.01, uForce );';
-const EAU_ENTETE = 'uniform float uT;\nfloat vagueP( vec2 p ) { return sin( p.x * 0.9 + uT * 1.1 ) * 0.5 + sin( p.y * 1.3 - uT * 0.9 ) * 0.5 + sin( ( p.x + p.y ) * 2.1 + uT * 1.7 ) * 0.25 + sin( ( p.x * 1.7 - p.y * 2.3 ) + uT * 2.3 ) * 0.18; }\n';
+// L'eau vivante (audit 1B, 13/12/2026 ; chiffres REGLES.monde.mer.eau). Les vaguelettes d'avant (vagueP), plus :
+//  - la houle : de longues lignes lentes qui viennent du large vers l'île (uIle : son centre), déformées par les
+//    vaguelettes pour ne pas faire des cercles parfaits ; creux un peu sombres, crêtes claires et un fil blanc au sommet ;
+//  - les éclats du soleil : les vaguelettes et la houle penchent la surface (uEau.y), le soleil s'y reflète en
+//    paillettes qui bougent (matière peu rugueuse) ;
+//  - le reflet du ciel : plus on regarde l'eau de biais (au loin), plus elle prend la couleur du ciel à l'horizon
+//    (celle de la brume, qui suit l'heure : bleu pâle le jour, doré le matin et le soir, bleu nuit la nuit).
+const EAU_ENTETE = [
+  'uniform float uT; uniform vec2 uIle; uniform vec4 uHoule; uniform vec2 uEau;',
+  'float vagueP( vec2 p ) { return sin( p.x * 0.9 + uT * 1.1 ) * 0.5 + sin( p.y * 1.3 - uT * 0.9 ) * 0.5 + sin( ( p.x + p.y ) * 2.1 + uT * 1.7 ) * 0.25 + sin( ( p.x * 1.7 - p.y * 2.3 ) + uT * 2.3 ) * 0.18; }',
+  '',
+].join('\n');
 const EAU_PEINTE = [
   'vec2 pe = vPeint * 0.42; float ee = 0.14;',
   'vec2 pente = vec2( vagueP( pe - vec2( ee, 0. ) ) - vagueP( pe + vec2( ee, 0. ) ), vagueP( pe - vec2( 0., ee ) ) - vagueP( pe + vec2( 0., ee ) ) );',
   'float clairE = smoothstep( -0.6, 0.9, vagueP( pe * 0.5 ) );',
   'diffuseColor.rgb = mix( diffuseColor.rgb * 0.82, diffuseColor.rgb * 1.22 + vec3( 0.02, 0.07, 0.07 ), clairE );',
   'diffuseColor.rgb += vec3( 1.0, 0.9, 0.72 ) * smoothstep( 0.42, 0.8, pente.x * 1.5 - pente.y * 0.9 ) * 0.42;', // les crêtes qui prennent le soleil
+  'vec2 versIle = vPeint - uIle; float rIle = max( length( versIle ), 0.001 );',
+  'float phHoule = rIle * uHoule.x + uT * uHoule.y + vagueP( pe * 0.31 ) * 1.3;', // la houle avance vers l'île
+  'float houle = sin( phHoule );',
+  'diffuseColor.rgb *= 1.0 + houle * uHoule.z;',
+  'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.9, 0.97, 1.0 ), smoothstep( 0.9, 1.0, houle ) * ( 0.5 + 0.5 * clairE ) * uHoule.w );',
+  'pente += versIle / rIle * cos( phHoule ) * 0.35;',
+  '#ifdef USE_FOG',
+  'vec3 hautE = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );',
+  'float biais = 1.0 - clamp( dot( normalize( vViewPosition ), hautE ), 0.0, 1.0 );',
+  'diffuseColor.rgb = mix( diffuseColor.rgb, fogColor, biais * biais * biais * uEau.x );', // le reflet du ciel, au loin
+  '#endif',
 ].join('\n');
+const EAU_NORMALE = 'normal = normalize( normal + ( viewMatrix * vec4( pente.x, 0.0, pente.y, 0.0 ) ).xyz * uEau.y );';
+const ile = { value: new THREE.Vector2() };
+const E = REGLES.monde.mer.eau, H = E.houle;
+const HOULE = { value: new THREE.Vector4((2 * Math.PI) / H.longueur, (2 * Math.PI) / H.periode, H.bandes, H.crete) };
+const EAU = { value: new THREE.Vector2(E.ciel, E.relief) };
 
 // ---------- Les décors refaits ----------
 const AUVENTS: Teinte[] = [[0xb9302a, 0xf0594a], [0x1f3766, 0x3b6fc0], [0xd98a2b, 0xf5c05a], [0x2f7a52, 0x58b683]];
@@ -326,6 +355,7 @@ export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, 
     fenetre.debut = -1; fenetre.repos = performance.now() / 1000 + REGLAGES.fluidite.attente; // le téléphone prépare le décor : on ne compte pas tout de suite
     if (lieu.limite) return; // une salle : l'ambiance seule
     TACHES ??= taches();
+    if (lieu.terrain) { const c = centreTerrain(lieu.terrain); ile.value.set(c.x, c.z); } // la houle vient du large vers cette île
     decor.updateMatrixWorld(true);
     const pieces = [...decor.children].filter((o): o is THREE.Mesh => (o as THREE.Mesh).isMesh);
     const deBatiment = new Set([...volumes.values()].flat());
@@ -337,8 +367,8 @@ export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, 
       m.geometry.computeBoundingBox();
       const b = m.geometry.boundingBox!, large = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z);
       if (mat.color.getHex() === 0x1f9fb4 || mat.color.getHex() === 0x0b3b6b) {
-        const eau = new THREE.MeshStandardMaterial({ color: mat.color.getHex() === 0x1f9fb4 ? 0x27a9bd : 0x12508a, roughness: 0.35 });
-        peindre(eau, courber, 'eau', EAU_ENTETE, EAU_PEINTE, { uT: temps });
+        const eau = new THREE.MeshStandardMaterial({ color: mat.color.getHex() === 0x1f9fb4 ? 0x27a9bd : 0x12508a, roughness: E.rugosite });
+        peindre(eau, courber, 'eau', EAU_ENTETE, EAU_PEINTE, { uT: temps, uIle: ile, uHoule: HOULE, uEau: EAU }, EAU_NORMALE);
         m.material = eau;
       } else if (large > 24 && !(m as THREE.InstancedMesh).isInstancedMesh && !deBatiment.has(m)) peindre(mat, courber, 'sol', 'uniform sampler2D uTaches;\nuniform float uForce;\n', SOL_PEINT, { uTaches: { value: TACHES }, uForce: force });
     }
