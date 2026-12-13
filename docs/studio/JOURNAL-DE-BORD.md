@@ -581,3 +581,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Point fragile : la construction de …/beta/ (pages.yml) reste tant que la version des joueurs y renvoie ; à retirer
   après la première publication du soir de la bêta 2.0.
 
+
+### 13/12/2026 — Refonte visuelle : le rendu final « Or & Émail » est bloqué (discussion « histoire guidée »)
+- Fait : 3 dispositions de l'écran du monde, puis 3 directions artistiques (Or & Émail, BD des tropiques, Plateau télé),
+  en maquettes sur une page de dessin (https://claude.ai/artifact/6NpJsbHEeoch8LSGAKQVky). Corentin a choisi la
+  disposition (boutons du bas de C, suivi de mission de A, carte de C) et la direction **Or & Émail**.
+- Fait : `docs/studio/GUIDE-DE-STYLE.md`, la référence de tout nouvel écran (couleurs, lettres, matières, composants,
+  mouvement, ordre de passage dans le jeu). Rien n'est encore changé dans le code du jeu.
+- Appris : le connecteur Higgsfield arrivé en cours de discussion n'est qu'en lecture seule ; la version qui crée des
+  images s'ajoute depuis https://higgsfield.ai/mcp?tab=claude, et n'apparaît que dans une **nouvelle** discussion.
+- Erreur et réparation : dans les maquettes, le texte des boutons sortait noir (couleur par défaut des `<button>`) ;
+  toujours donner `color` aux boutons.
+- Suite : nouvelle discussion avec Higgsfield complet → images du style (médaillon, ruban, rayons, trottinette, cadres),
+  puis passage dans le jeu, écran par écran, dans l'ordre du guide.

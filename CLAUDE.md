@@ -26,6 +26,10 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
   choisie dans src/page/fonds.ts), celle qui est en lien avec sa section. En cas de doute sur
   l'illustration à utiliser, demande-moi avant.
 
+## Rendu visuel (Corentin, 13/12/2026)
+- Direction artistique bloquée : « Or & Émail ». Tout nouvel écran, fenêtre ou bouton suit `docs/studio/GUIDE-DE-STYLE.md`
+  (à lire avant de toucher à l'affichage). Un besoin non couvert s'ajoute d'abord au guide.
+
 ## Patron des cartes (Corentin, 02/12/2026)
 - Le patron retenu pour les cartes est celui de la collection Noël : illustration sur toute la carte, mise en
   page des séries (src/page/carte-serie.ts), avec un thème différent à chaque nouvelle collection. Les images
