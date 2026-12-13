@@ -281,9 +281,10 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       aideFace = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la carte suivante';
     }
     el.innerHTML = `
-      <header class="rev-tete"><span>${info}</span><button class="lien" data-tout>Tout voir</button></header>
+      <header class="rev-tete"><span>${info}</span><button class="lien" data-tout aria-label="Passer : voir toutes les cartes d'un coup">Passer</button></header>
       <p class="rev-aide">${aide}</p>
       <div class="rev-scene">${scene}</div>`;
+    delete el.dataset.lueur; // la lueur de la rareté sur tout l'écran (audit 9B) : seulement carte de dos, avant de la retourner
     el.querySelector('[data-tout]')!.addEventListener('click', (ev) => {
       ev.stopPropagation();
       i = etapes.length - 1;
@@ -331,7 +332,7 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       const carte = el.querySelector('.rev-carte');
       carte?.classList.replace(`rv-phase-${phase - 1}`, `rv-phase-${phase}`);
       const def = trouverLutteur(cartes[e.k].id);
-      if (phase === 1) { sonCarte(def.rarete); el.querySelector('.rev-aide')!.textContent = 'Encore une fois pour la retourner !'; }
+      if (phase === 1) { sonCarte(def.rarete); el.dataset.lueur = def.niveau ?? def.rarete; el.querySelector('.rev-aide')!.textContent = 'Encore une fois pour la retourner !'; }
       else { jouer('booster'); carte?.classList.add('rev-retourne'); el.querySelector('.rev-aide')!.textContent = aideFace; }
       return;
     }
@@ -421,6 +422,12 @@ function blocProgres(): string {
         <small>${echap(j.texte)}</small></span>
     </a>`).join('')}</section>`;
 }
+/** La défaite mérite mieux (audit premium 9, 13/12/2026) : une phrase d'encouragement de Darius (REGLES.orEmail.defaite). */
+function encouragementDarius(n: number): string {
+  const phrases = REGLES.orEmail.defaite;
+  return `<div class="fin-encouragement">${darius(echap(phrases[n % phrases.length]), 'content')}</div>`;
+}
+
 export function ecranFin() {
   if (!S.partie) return;
   noterFinCombat(S.partie); // pour un signalement de bug, et l'invitation à donner son avis
@@ -716,6 +723,7 @@ export function ecranFin() {
           ? `Cocoach passe au niveau <b>${NOM_RARETE[niveauCarte(COCOACH_RIVAL, S.rivalFin.grade)]}</b> ! Il sera plus fort au prochain combat. Tu gagnes ${R_.rival.boostersRaresParMontee} booster rare.`
           : S.rivalFin.etoile ? `Cocoach gagne une étoile sur ${echap(ACTIONS[S.rivalFin.etoile].nom)}.` : 'Cocoach est à son maximum.'}</p>` : ''}
         ${lignePointsFin()}
+        ${!gagne && !S.tuto && !S.essaiSolo && !S.messageSolo.includes('darius-bulle') ? encouragementDarius(e.tourGlobal) : ''}
         ${S.ordiEnLigne ? '<div class="fin-relance"><button class="principal" data-rechercher>Relancer ?</button></div>' : ''}
       </section>
       ${S.tuto || S.essaiSolo ? '' : blocProgres()}

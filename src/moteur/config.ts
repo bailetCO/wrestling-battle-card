@@ -341,6 +341,14 @@ export const REGLES = {
     // pendant `dureeMs` (un toucher l'abrège) ; puis les pièces volent jusqu'au compteur et Darius appelle.
     // Mouvements réduits : `dureeCalmeMs`, sans animation. `son` : le bruitage joué (src/page/son.ts).
     fete: { dureeMs: 2600, dureeCalmeMs: 1800, sortieMs: 350, ruban: 'Mission accomplie', pieces: 'pièces', son: 'niveau' },
+    // La défaite mérite mieux (audit 9) : sur l'écran de fin, Darius encourage (une phrase, choisie selon le nombre de
+    // tours du combat), au-dessus de ce qu'on a quand même gagné (progrès, expérience de l'équipe).
+    defaite: [
+      'Une défaite, ça s’apprend. Regarde ce qui a marché pour lui, et reviens plus fort.',
+      'Même les champions du monde ont perdu des combats. Ce qui compte, c’est le suivant.',
+      'Tu as tenu le choc. Garde de l’endurance pour la fin de la période, et ça passera.',
+      'Bien lutté, Coach. Ton équipe progresse à chaque combat, gagné ou perdu.',
+    ] as readonly string[],
   },
 
   toursParPeriode: 10,

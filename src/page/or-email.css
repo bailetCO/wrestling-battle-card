@@ -307,3 +307,33 @@ body .combat-bd .bd-tourner { font-size: 15.5px; }
 @keyframes of-deroule { from { transform: scaleX(0); opacity: 0; } }
 @keyframes of-monte { from { transform: translateY(12px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .oe-fete, .oe-fete *, .oe-fete.of-sortie { animation: none !important; } }
+
+/* ---------- 12. La bulle de Darius des écrans du jeu (fin de combat, création, tutoriel) : la bulle émail des dialogues (4A) ---------- */
+.darius-bulle .db-texte { border: 2.5px solid transparent; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 4px 0 #7a5416, 0 8px 16px rgba(0, 0, 0, .35); color: #fff; }
+.darius-bulle .db-texte::before { left: -10px; border-right-color: #c8902e; }
+.darius-bulle .db-texte b { color: var(--or-vif); letter-spacing: .03em; }
+.darius-bulle .db-medaillon { box-shadow: 0 0 0 3px #f6d27a, 0 0 0 5px #7a5416, 0 6px 14px rgba(0, 0, 0, .5); }
+/* La défaite mérite mieux (audit 9) : Darius encourage, sous le score. */
+.fin-encouragement { margin: 14px 0 4px; text-align: left; }
+.fin-encouragement .darius-bulle { margin: 0 4px; }
+
+/* ---------- 13. Le booster à ouvrir du doigt (audit 9B ; src/page/ecrans/fin.ts, revelerPaquet) ---------- */
+/* Fond émail et rayons dorés qui tournent lentement ; carte de dos touchée une fois : la couleur de sa rareté envahit
+   l'écran avant qu'on la retourne (data-lueur), plus fort et plus vite pour une légendaire ou une championne. */
+.revelation { background: radial-gradient(circle at 50% 45%, #1d4f96, #0a2250 62%, #061127 100%); }
+.revelation::before { content: ''; position: fixed; left: 50%; top: 50%; z-index: -1; width: max(130vmin, 600px); aspect-ratio: 1; translate: -50% -50%; background: var(--oe-img-rayons) center / contain no-repeat; opacity: .16; pointer-events: none; animation: of-rayons 30s linear infinite; }
+.revelation::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s ease; background: radial-gradient(circle at 50% 52%, var(--lueur, transparent) 0%, transparent 64%); }
+.revelation[data-lueur]::after { opacity: .8; }
+.revelation[data-lueur]:has(.rv-phase-2)::after { opacity: .35; }
+.revelation[data-lueur='rare'] { --lueur: rgba(79, 155, 255, .75); }
+.revelation[data-lueur='epique'] { --lueur: rgba(176, 107, 255, .8); }
+.revelation[data-lueur='legendaire'] { --lueur: rgba(255, 207, 74, .85); }
+.revelation[data-lueur='champion'] { --lueur: rgba(255, 96, 60, .85); }
+.revelation:is([data-lueur='legendaire'], [data-lueur='champion'])::before { opacity: .55; animation-duration: 8s; }
+.revelation .rev-tete { color: #fff; font: 800 14px/1.2 var(--police); letter-spacing: .03em; }
+.revelation .rev-tete > span { min-width: 0; padding: 6px 12px; overflow: hidden; border: 1.5px solid transparent; border-radius: 999px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief); text-overflow: ellipsis; white-space: nowrap; }
+.revelation .rev-tete [data-tout] { flex: none; min-height: 44px; padding: 0 18px; border: 2px solid transparent; border-radius: 999px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416; color: var(--or-vif); font: 800 14px/1 var(--police); letter-spacing: .06em; text-decoration: none; text-transform: uppercase; }
+.revelation .rev-aide { border: 1.5px solid rgba(232, 182, 76, .6); background: rgba(8, 25, 58, .8); color: var(--or-vif); font: 800 15px/1.25 var(--police); }
+.revelation .rev-recap h2 { color: var(--or-vif); text-shadow: 0 2px 0 #0a2250; }
+.revelation .rev-recap .principal { min-height: 52px; border: 3px solid transparent; border-radius: 18px; background: var(--oe-gemme) padding-box, var(--oe-serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(140, 40, 0, .35), var(--oe-tranche); color: #fff; font: 800 18px/1.1 var(--police); letter-spacing: .05em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(120, 40, 0, .55); }
+@media (prefers-reduced-motion: reduce) { .revelation::before { animation: none; } .revelation::after { transition: none; } }
