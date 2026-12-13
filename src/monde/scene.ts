@@ -28,6 +28,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { cielDe, NOMS_CRENEAUX, type Creneau } from '../moteur/ciel';
 import { creerCiel } from './ciel';
 import { creerNuit } from './nuit';
+import { cadrageSalle } from '../moteur/cadrage-salle';
 import { forceDome, forceLune, forceNuit, lumieresDe } from '../moteur/nuit';
 import { azimutAstre } from '../moteur/ciel-vivant';
 import { bancsDePoissons, bulle as bulleDeMer, poissonDuBanc, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
@@ -44,7 +45,7 @@ import { hauteurVue, solidesVille, vueDegagee } from '../moteur/ville';
 import { peutRouler } from '../moteur/trottinette';
 import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
-import { dessinerSalle } from './meubles';
+import { dessinerSalle, fondSalle } from './meubles';
 import { dessinerBouche } from './metro3d';
 import { arbreDe, balisesDePiste, decorDe, pieceDuSol, rocherDe, zoneDecor } from '../moteur/decors-monde';
 import { NOMS_DECORS, chargerDecor, chargerPiece, piecesDecor } from './decors3d';
@@ -967,7 +968,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // ---------- L'intérieur d'un bâtiment : parquet, trois murs (le quatrième est ouvert vers la caméra), éléments ----------
   function construireSalle(lieu: Lieu) {
     dehors = false;
-    scene.background = new THREE.Color(C.nuit);
+    scene.background = new THREE.Color(fondSalle(lieu)); // la couleur des murs, pas le vide bleu nuit (audit 2A)
     scene.fog = null;
     // Le sol, les murs, la sortie, les meubles et les personnages : src/monde/meubles.ts (données : src/monde/deco.ts).
     dessinerSalle(lieu, visibles(), {
@@ -1177,14 +1178,17 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     (ouvert.lueur.material as THREE.MeshBasicMaterial).opacity = 0.9 - 0.45 * doux;
   }
 
+  // Le point visé par la caméra vue de haut. Dans une salle fermée, elle s'arrête avant de montrer le dehors (sous le
+  // seuil, au-delà des murs des côtés) : src/moteur/cadrage-salle.ts.
+  const cibleVue = (x: number, z: number, zoom: number) => (lieu.limite && lieu.decor !== 'pont' ? cadrageSalle({ x, z }, lieu.limite, zoom, camera.aspect) : { x, z });
   function placer(x: number, z: number) {
     perso = { ...perso, x, z, vitesse: 0 };
     zoom = zoomVoulu(perso, presents, false, !!lieu.limite);
-    const c = placeCamera(perso, zoom);
+    const t = cibleVue(x, z, zoom), c = placeCamera(t, zoom);
     camera.position.set(c.x, c.y, c.z);
     solVu = marche(x, z);
     camera.position.y += solVu;
-    vise.set(x, SOL + solVu, z);
+    vise.set(t.x, SOL + solVu, t.z);
     courbe.centre.value.set(x, z);
   }
   let reculVille = 1; // la part du recul de la caméra en ville (src/moteur/ville.ts, vueDegagee)
@@ -1439,9 +1443,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     const vu = decalVue.x || decalVue.z ? { ...perso, x: perso.x + decalVue.x, z: perso.z + decalVue.z } : perso;
     if (vue === 'haut') {
-      const c = placeCamera(vu, zoom), nord = decalageVue(zoom);
-      camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z - nord, dt));
-      vise.set(rapprocher(vise.x, vu.x, dt), SOL + solVu, rapprocher(vise.z, vu.z - nord, dt));
+      const t = cibleVue(vu.x, vu.z - decalageVue(zoom), zoom), c = placeCamera(t, zoom);
+      camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z, dt));
+      vise.set(rapprocher(vise.x, t.x, dt), SOL + solVu, rapprocher(vise.z, t.z, dt));
     } else {
       // Derrière le joueur, jamais sous le relief.
       const c = placeCameraSuivi(vu, lacet, tangage, zoomEssai ?? zoom);

@@ -2317,6 +2317,15 @@ export const REGLES = {
         regard: { points: 32, depuis: 0.12, marge: 1.2, tete: 1.5, montee: 14, descente: 2.5, reculMin: 0.3, pas: 0.05, leveeMax: 2.5, viseJoueur: 1.4 } },
     // Les noms des réglages, dans la fenêtre de la caméra posée dans la Maison de Corentin.
     noms: { haut: 'Vue de haut', dos: 'Dans mon dos (un 2ᵉ doigt la fait tourner)' } },
+    // Les salles fermées (audit premium 2A, 13/12/2026 ; règles : src/moteur/cadrage-salle.ts). La salle ne flotte plus
+    // dans le vide : la caméra s'arrête avant d'en montrer le dehors, un muret ferme le devant (ouvert à la sortie),
+    // le sol se prolonge au-delà, et le fond prend la couleur des murs, un peu assombrie.
+    // `seuilEcran` : le seuil de la salle (côté caméra) ne descend pas plus bas que cette part de la hauteur de l'écran,
+    // depuis le haut (0,84 : juste au-dessus de la barre des menus, la sortie reste visible). `cote` : mètres de dehors
+    // permis sur les côtés, au niveau du joueur. `muret` : hauteur du muret de devant (m) ; `palier` : profondeur du sol
+    // prolongé devant la salle (m) ; `palierSombre` : de combien ce sol est plus sombre que celui de la salle (0 à 1) ;
+    // `fondSombre` : de combien le fond est plus sombre que le haut des murs.
+    salle: { seuilEcran: 0.84, cote: 2.5, muret: 0.7, palier: 12, palierSombre: 0.4, fondSombre: 0.45 },
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
     // boule pour chaque forme (0 = plat) ; `defaut` : la forme proposée d'abord ; `pont` : la forme la plus ronde
     // permise sur un pont (une boule très marquée n'y montre que du ciel).
