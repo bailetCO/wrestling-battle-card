@@ -26,6 +26,8 @@ import { ETIQUETTE_RESULTAT, resultatsDuTour, type ResultatAction } from '../res
 import { boutonSon, brancherBoutonSon } from './reglages-son';
 import { boutonReactions, brancherReactions } from './reactions-combat';
 import { jouer, vibrer } from '../son';
+import { impact } from '../or-email';
+import { coupMarque, delaiImpact, ligneRegle, totauxDuTour, type CoupMarque } from '../arene-or-email';
 // Écran de combat : boutons, récapitulatif, mode Enchaînement, déroulé d'un tour et fenêtres.
 
 import { PRESENTATION_COCOACH } from '../portrait';
@@ -405,7 +407,8 @@ export function miniCarte(c: Choix, def: DefLutteur, coin: 'rouge' | 'bleu', del
 export function htmlDuel(choixH: Choix, choixO: Choix, e: EtatCombat, lignes?: string[]): string {
   const nh = e.joueurs[S.HUMAIN].def.nom, no = e.joueurs[S.ORDI].def.nom;
   const [rh, ro] = lignes ? resultatsDuTour(lignes, nh, no) : [null, null];
-  return `<div class="duel-mini">${miniCarte(choixH, e.joueurs[S.HUMAIN].def, 'rouge', 0, rh)}<span class="contre-mot">contre</span>${miniCarte(choixO, e.joueurs[S.ORDI].def, 'bleu', 140, ro)}</div>`;
+  // Les deux cartes s'avancent l'une vers l'autre en même temps (audit 8C) : même départ pour les deux.
+  return `<div class="duel-mini">${miniCarte(choixH, e.joueurs[S.HUMAIN].def, 'rouge', 0, rh)}<span class="contre-mot">contre</span>${miniCarte(choixO, e.joueurs[S.ORDI].def, 'bleu', 0, ro)}</div>`;
 }
 
 export function lignesTour(t: TourJoue, e: EtatCombat): string {
@@ -702,7 +705,7 @@ export function resoudreSequenceHumain(seqH: Choix[], seqO: Choix[], change: boo
 export function caseSequence(e: EtatCombat, s: SequenceJouee): string {
   const dh = e.joueurs[S.HUMAIN].def;
   const dO = e.joueurs[S.ORDI].def;
-  const pas = 650;
+  const pas = R_.affichageCombat.arene.pasSequenceMs;
   const lignes = s.tours.map((t, k) => {
     const ono = onomatopee(t, e);
     return `
@@ -710,11 +713,11 @@ export function caseSequence(e: EtatCombat, s: SequenceJouee): string {
         <span class="seq-num">${k + 1}</span>
         ${miniCarte(t.choixHumain, dh, 'rouge', k * pas)}
         <span class="seq-mot ${ono?.cote ?? 'neutre'}">${ono?.texte ?? '—'}</span>
-        ${miniCarte(t.choixOrdi, dO, 'bleu', k * pas + 120)}
+        ${miniCarte(t.choixOrdi, dO, 'bleu', k * pas)}
       </div>`;
   }).join('');
-  const pts = s.tours.flatMap((t) => t.lignes).filter((l) => / marque \d/.test(l))
-    .map((l) => `<li class="${classeLigne(l, e)}">${echap(l.replace(/ \(.*\)\.$/, ''))}</li>`).join('');
+  const lignesPts = s.tours.flatMap((t) => t.lignes).filter((l) => / marque \d/.test(l));
+  const pts = lignesPts.map((l) => `<li class="${classeLigne(l, e)}">${echap(l.replace(/ \(.*\)\.$/, ''))}</li>`).join('');
   const fin = s.tours.length * pas;
   const num = s.tours[0]?.sequence ?? 0;
   return `
@@ -722,8 +725,18 @@ export function caseSequence(e: EtatCombat, s: SequenceJouee): string {
       <div class="case-tete"><h3>Séquence ${num}${s.ordiAChange ? ' · l\'ordinateur a changé sa dernière action' : ''}</h3>${boutonChat()}</div>
       <div class="seq-duels">${lignes}</div>
       ${s.rupture ? `<p class="onomato ${s.rupture.par === S.HUMAIN ? 'rouge' : 'bleu'} seq-brisee" style="animation-delay:${fin}ms">CHAÎNE BRISÉE !</p>` : ''}
-      ${pts ? `<ul class="case-points" style="animation-delay:${fin}ms">${pts}</ul>` : ''}
+      ${pts ? journalPlie(`<ul class="case-points">${pts}</ul>`, lignesPts.length, fin) : ''}
     </section>`;
+}
+
+// Audit 8A (13/12/2026), « une information à la fois » : rien n'est retiré, tout est replié.
+// La règle tient en une ligne ; le « ? » ouvre le texte entier (le tutoriel et les bulles du Coach ne changent pas).
+function reglePliee(ligne: string, texte: string): string {
+  return `<details class="ar-regle"><summary><span class="ar-ligne">${echap(ligne)}</span><span class="visuellement-cache"> · ${echap(R_.affichageCombat.arene.textes.enSavoirPlus)}</span><span class="ar-plus" aria-hidden="true"></span></summary><p class="case-aide">${texte}</p></details>`;
+}
+// Le détail des points du tour (qui marque, et pourquoi), replié sous le bandeau télé ; le Récap garde tout le combat.
+function journalPlie(liste: string, nb: number, delai = 0): string {
+  return `<details class="ar-journal"${delai ? ` style="animation-delay:${delai}ms"` : ''}><summary>${echap(R_.affichageCombat.arene.textes.detail)} <span class="ar-nb">${nb}</span></summary>${liste}</details>`;
 }
 
 // La case du dernier tour : les deux actions se révèlent, puis le mot du résultat.
@@ -742,7 +755,7 @@ export function caseDernierTour(e: EtatCombat): string {
         <div class="case-tete"><h3>${e.mortSubite ? 'Mort subite' : `Période ${e.periode}`}</h3>${boutonChat()}</div>
         ${dessinLancement(e.periode)}
         <p class="onomato neutre">${e.mortSubite ? 'MORT SUBITE !' : `PÉRIODE ${e.periode} !`}</p>
-        <p class="case-aide">L'arbitre siffle le début de la période ${e.periode}, le score repart de zéro. Périodes gagnées : <b>toi ${e.joueurs[S.HUMAIN].periodesGagnees}</b>, <b>${echap(adv())} ${e.joueurs[S.ORDI].periodesGagnees}</b>. Choisis ton action en bas.</p>
+        ${reglePliee(ligneRegle('periode', S.mode === 'ligne', TAILLE_SEQUENCE), `L'arbitre siffle le début de la période ${e.periode}, le score repart de zéro. Périodes gagnées : <b>toi ${e.joueurs[S.HUMAIN].periodesGagnees}</b>, <b>${echap(adv())} ${e.joueurs[S.ORDI].periodesGagnees}</b>. Choisis ton action en bas.`)}
       </section>`;
   }
   if (!t) {
@@ -751,9 +764,9 @@ export function caseDernierTour(e: EtatCombat): string {
         <div class="vs-carte rouge">${galonCombat(h.def) ?? faceCarte(h.def, h.def.niveau ?? h.def.rarete, { mini: true, puissance: puissanceDe(h.def, h.def.niveau ?? h.def.rarete) })}<span>Toi</span></div>
         ${icone('combat', 'vs-ico')}
         <div class="vs-carte bleu">${faceCarte(o.def, o.def.niveau ?? o.def.rarete, { mini: true, puissance: puissanceDe(o.def, o.def.niveau ?? o.def.rarete) })}<span>${adv()}</span></div>
-        <p class="case-aide">${e.enchainement
+        ${reglePliee(ligneRegle(e.enchainement ? 'sequence' : 'tour', S.mode === 'ligne', TAILLE_SEQUENCE), `${e.enchainement
           ? `Compose en bas ta séquence de ${TAILLE_SEQUENCE} actions, dans l'ordre. ${S.mode === 'ligne' ? 'Ton ami' : 'L\'ordinateur'} fait de même en secret ; les actions sont comparées une à une. Un contre réussi à la 1re action brise la chaîne ; un matraquage réussi à la 2e action peut annuler la dernière action adverse. L'action spéciale est possible dès le 2e tour, puis après 3 actions de recharge.`
-          : `Choisis ton action en bas. ${S.mode === 'ligne' ? 'Ton ami' : 'L\'ordinateur'} choisit en même temps que toi, en secret. Ta barre d'endurance a 3 zones : verte, toujours réussi ; orange, ${pct(REGLES.precision.chanceOrange)} ; rouge, ${pct(REGLES.precision.chanceRouge)}.`}${e.infini ? ' Durée infinie : le combat ne s\'arrête que sur un tombé ou un abandon.' : ''}</p>
+          : `Choisis ton action en bas. ${S.mode === 'ligne' ? 'Ton ami' : 'L\'ordinateur'} choisit en même temps que toi, en secret. Ta barre d'endurance a 3 zones : verte, toujours réussi ; orange, ${pct(REGLES.precision.chanceOrange)} ; rouge, ${pct(REGLES.precision.chanceRouge)}.`}${e.infini ? ' Durée infinie : le combat ne s\'arrête que sur un tombé ou un abandon.' : ''}`)}
       </section>`;
   }
   const ono = onomatopee(t, e);
@@ -774,7 +787,7 @@ export function caseDernierTour(e: EtatCombat): string {
       ${htmlDuel(t.choixHumain, t.choixOrdi, e, t.lignes)}
       ${evts.length ? filmEvenements(evts) : `${ono ? `<p class="onomato ${ono.cote}">${ono.texte}</p>` : ''}
       ${ono?.fort ? gainsDuTour(lignesPts, e) : bandeauTele(lignesPts, e, t)}`}
-      ${pts ? `<ul class="case-points">${lignesPts.length > 1 && new Set(lignesPts.map((l) => classeLigne(l, e))).size > 1 ? '<li class="les-deux">Les deux lutteurs marquent ce tour-ci :</li>' : ''}${pts}</ul>` : ''}
+      ${pts ? journalPlie(`<ul class="case-points">${lignesPts.length > 1 && new Set(lignesPts.map((l) => classeLigne(l, e))).size > 1 ? '<li class="les-deux">Les deux lutteurs marquent ce tour-ci :</li>' : ''}${pts}</ul>`, lignesPts.length) : ''}
     </section>`;
 }
 
@@ -821,25 +834,22 @@ const dureeFilm = () => Math.max(2600, nbEvenements * R_.affichageCombat.eveneme
 
 // Refonte v1 (étape 4) : points ordinaires = bandeau télé sobre (« +2 · SIMPLE JAMBE ») avec l'arbitre
 // qui lève le bras de la couleur de celui qui marque. Les gros moments gardent la touche manga.
+// Audit 8C (13/12/2026) : le bandeau passe en Or & Émail (plaque sertie d'or, or-email-arene.css).
 function bandeauTele(lignesPts: string[], e: EtatCombat, t: TourJoue): string {
-  const total = (nom: string) => lignesPts.filter((l) => l.startsWith(`${nom} marque `))
-    .reduce((n, l) => n + Number(l.match(/ marque (\d+)/)?.[1] ?? 0), 0);
-  const h = total(e.joueurs[S.HUMAIN].def.nom), o = total(e.joueurs[S.ORDI].def.nom);
+  const [h, o] = totauxDuTour(lignesPts, e.joueurs[S.HUMAIN].def.nom, e.joueurs[S.ORDI].def.nom);
   if (!h && !o) return '';
   const cote: 'rouge' | 'bleu' = h >= o ? 'rouge' : 'bleu';
   const choix = cote === 'rouge' ? t.choixHumain : t.choixOrdi;
   const def = e.joueurs[cote === 'rouge' ? S.HUMAIN : S.ORDI].def;
   const nom = choix.action === 'lutte' ? 'LUTTE' : libelleAction(def.nation, choix.action).local.toUpperCase();
   return `<div class="bandeau-tele ${cote}" aria-hidden="true">${imageArbitre(cote, 'arbitre-tele')}
-    <span class="bt-pts">+${cote === 'rouge' ? h : o}</span><span class="bt-nom">${echap(nom)}</span>${h && o ? `<span class="bt-autre ${cote === 'rouge' ? 'bleu' : 'rouge'}">+${cote === 'rouge' ? o : h}</span>` : ''}</div>`;
+    <span class="bt-plaque"><span class="bt-pts">+${cote === 'rouge' ? h : o}</span><span class="bt-nom">${echap(nom)}</span>${h && o ? `<span class="bt-autre ${cote === 'rouge' ? 'bleu' : 'rouge'}">+${cote === 'rouge' ? o : h}</span>` : ''}</span></div>`;
 }
 
 // Les points marqués pendant l'action, en grand, dans la couleur de celui qui marque (retour de
 // Corentin du 28/11/2026) : rouge pour toi, bleu pour l'adversaire.
 export function gainsDuTour(lignesPts: string[], e: EtatCombat): string {
-  const total = (nom: string) => lignesPts.filter((l) => l.startsWith(`${nom} marque `))
-    .reduce((n, l) => n + Number(l.match(/ marque (\d+)/)?.[1] ?? 0), 0);
-  const h = total(e.joueurs[S.HUMAIN].def.nom), o = total(e.joueurs[S.ORDI].def.nom);
+  const [h, o] = totauxDuTour(lignesPts, e.joueurs[S.HUMAIN].def.nom, e.joueurs[S.ORDI].def.nom);
   if (!h && !o) return '';
   return `<p class="gains-tour" aria-hidden="true">${h ? `<b class="rouge">+${h}</b>` : ''}${o ? `<b class="bleu">+${o}</b>` : ''}</p>`;
 }
@@ -988,8 +998,10 @@ export function ecranCombat() {
   if (e.termine) arreterChrono();
   const animer = S.tours.length !== S.toursAnimes;
   const premierNouveau = S.tours[Math.max(0, S.toursAnimes)]; // début du combat : aucun tour joué
+  let coup: CoupArene | null = null;
   if (animer && premierNouveau && S.tours.length > S.toursAnimes) {
     reagirAuTour(premierNouveau, S.tours[S.tours.length - 1], e);
+    coup = coupDuTour(Math.max(0, S.toursAnimes), e);
   }
   // Dernière action d'une période ou du combat (retour de Corentin du 28/11/2026) : elle reste visible
   // un moment avant la pause de période ou l'arbitre, au lieu d'être aussitôt recouverte.
@@ -1009,7 +1021,7 @@ export function ecranCombat() {
         // La dernière action d'abord, puis l'arbitre.
         finMontree = cle;
         voirDernier = true;
-        afficherCombat(e, animer);
+        afficherCombat(e, animer, coup);
         return attendreAvant(() => { voirDernier = false; ecranCombat(); });
       }
       arbitreMontre = cle;
@@ -1019,7 +1031,48 @@ export function ecranCombat() {
   }
   if (S.enTournoi !== null && e.termine) return finCombatTournoi(false);
   if (e.termine) return S.mode === 'ligne' ? ecranFinLigne() : ecranFin();
-  afficherCombat(e, animer);
+  afficherCombat(e, animer, coup);
+}
+
+// Le pack d'impact dans l'arène (fiche 8 de l'audit premium, comme frapper() du combat BD) : le point marqué du tour qui
+// vient d'être joué (ou de la séquence, en Enchaînement). Rien quand plusieurs tours arrivent d'un coup (combat auto,
+// partie reprise) : ce ne serait plus un échange.
+type CoupArene = CoupMarque & { duels: number };
+function coupDuTour(depuis: number, e: EtatCombat): CoupArene | null {
+  const nouveaux = S.tours.slice(depuis);
+  const premier = nouveaux[0], dernier = nouveaux[nouveaux.length - 1];
+  if (!premier || (nouveaux.length > 1 && (!e.enchainement || nouveaux.some((t) => t.sequence !== premier.sequence)))) return null;
+  const av = premier.avant;
+  const c = coupMarque(
+    { periode: av.periode, scores: [av.joueurs[S.HUMAIN].score, av.joueurs[S.ORDI].score] },
+    { periode: e.periode, scores: [e.joueurs[S.HUMAIN].score, e.joueurs[S.ORDI].score] },
+    totauxDuTour(nouveaux.flatMap((t) => t.lignes), e.joueurs[S.HUMAIN].def.nom, e.joueurs[S.ORDI].def.nom),
+    onomatopee(dernier, e)?.texte === 'TOMBÉ !', // le tombé a déjà son flash blanc (flashTombe)
+  );
+  return c && { ...c, duels: nouveaux.length };
+}
+
+// La carte de celui qui marque se fige, l'éclair, la case tremble, puis les points volent jusqu'à son score, qui garde
+// l'ancien chiffre jusqu'à leur arrivée. Les sons et vibrations restent ceux de reagirAuTour (rien en double).
+// Période qui change (score reparti de zéro) : l'arrêt sur image et l'éclair, sans vol. Moins d'animations : rien.
+let minuterieImpact = 0;
+function frapperArene(c: CoupArene) {
+  clearTimeout(minuterieImpact);
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const cas = app.querySelector<HTMLElement>('main.combat .case');
+  if (!cas) return;
+  const scores = (['rouge', 'bleu'] as const).map((k) => app.querySelector<HTMLElement>(`.tableau .coin.${k} .score`));
+  const ecrire = (v: [number, number]) => scores.forEach((x, i) => { if (x) x.textContent = String(v[i]); });
+  if (c.vole) ecrire(c.ancien);
+  minuterieImpact = window.setTimeout(() => {
+    if (!cas.isConnected) return; // écran redessiné entre-temps : il montre déjà le bon score
+    const cartes = cas.querySelectorAll<HTMLElement>(`.mini.${c.camp === 'moi' ? 'rouge' : 'bleu'}`);
+    impact({
+      cible: cartes[cartes.length - 1] ?? cas, secouer: cas, camp: c.camp,
+      points: c.vole ? c.points : undefined, vers: c.vole ? scores[c.camp === 'moi' ? 0 : 1] : null,
+      arrivee: () => { if (c.vole) ecrire(c.nouveau); },
+    });
+  }, delaiImpact(c.duels));
 }
 
 // Pause sur la dernière action : un voile transparent bloque le pavé, un appui ou 2,6 s passent à la suite.
@@ -1037,12 +1090,12 @@ function attendreAvant(suite: () => void) {
   document.body.append(el);
 }
 
-function afficherCombat(e: EtatCombat, animer: boolean) {
+function afficherCombat(e: EtatCombat, animer: boolean, coup: CoupArene | null = null) {
   const h = e.joueurs[S.HUMAIN];
   const o = e.joueurs[S.ORDI];
 
   app.innerHTML = `
-    <main class="combat" style="--fond-tapis:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/tapis.webp);--fond-arene:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/arene.webp)">
+    <main class="combat" style="--fond-tapis:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/tapis.webp);--fond-arene:url(${import.meta.env?.BASE_URL ?? './'}ui/fonds/arene.webp);--ar-avance:${R_.affichageCombat.arene.avanceMs}ms">
       <div class="haut-combat">
         ${tableau(e)}
         <section class="jauges" aria-label="Endurance">
@@ -1144,6 +1197,7 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
   if (S.mode === 'ligne') majStatutLigne();
   lancerChronoAction(e);
   montrerPriseDeDos();
+  if (coup) frapperArene(coup);
 }
 
 // ---------- Prendre le dos (monde ouvert seulement, Corentin 10/12/2026) ----------

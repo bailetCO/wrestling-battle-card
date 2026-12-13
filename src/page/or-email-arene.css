@@ -1,0 +1,149 @@
+/* ==========================================================================================================
+   « Or & Émail » dans le combat de l'arène (le jeu de cartes) : audit premium du 13/12/2026, éléments 8A et 8C.
+   Guide : docs/studio/GUIDE-DE-STYLE.md (§ 5, « Combat de l'arène »). Importé juste après or-email.css (main.ts).
+   Le combat peut charger d'autres feuilles plus tard : les sélecteurs commencent par « body .combat ».
+   Durées : REGLES.affichageCombat.arene (config.ts) ; --ar-avance est posé par ecrans/combat.ts.
+   Code couleur : rouge = toi (coin rouge), bleu = l'adversaire, or = victoire (périodes gagnées).
+   ========================================================================================================== */
+
+:root {
+  /* L'émail des deux coins (rouge, bleu), avec le même reflet que l'émail bleu nuit du guide. */
+  --ar-rouge: linear-gradient(180deg, #f0606e 0%, #c8303f 52%, #8a1626 100%);
+  --ar-bleu: linear-gradient(180deg, #6fb0ff 0%, #2f6fd0 52%, #173f86 100%);
+}
+
+/* ---------- 1. Le score façon retransmission sportive (8C) ---------- */
+/* Deux plaques d'émail coloré bordées d'or, et au milieu la plaque du chrono (période, tour) sertie d'or. */
+body .combat .tableau { grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr); align-items: stretch; background: none; border: 0; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+body .combat .tableau .coin { display: grid; align-items: center; gap: 4px 6px; min-width: 0; padding: 6px 8px 6px; clip-path: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: #fff; box-shadow: var(--oe-relief); text-align: left; }
+body .combat .tableau .coin.rouge { grid-template: "tete tete" auto "per score" 1fr / minmax(0, 1fr) auto; background: var(--ar-rouge) padding-box, var(--oe-serti) border-box; }
+body .combat .tableau .coin.bleu { grid-template: "tete tete" auto "score per" 1fr / auto minmax(0, 1fr); background: var(--ar-bleu) padding-box, var(--oe-serti) border-box; }
+body .combat .tableau .coin-tete { grid-area: tete; display: flex; align-items: center; gap: 5px; min-width: 0; }
+body .combat .tableau .coin.bleu .coin-tete { flex-direction: row-reverse; }
+body .combat .tableau .vignette { width: 30px; height: 30px; border: 2px solid transparent; background: linear-gradient(var(--email), var(--email)) padding-box, var(--oe-serti) border-box; box-shadow: 0 2px 4px rgba(0, 0, 0, .35); }
+body .combat .tableau .qui { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 800 13px/1.15 var(--police); letter-spacing: .02em; text-shadow: 0 2px 0 rgba(10, 34, 80, .8); }
+body .combat .tableau .coin.bleu .qui { text-align: right; }
+body .combat .tableau .qui small { font: 700 12px/1.2 var(--police); letter-spacing: 0; opacity: .92; }
+body .combat .tableau .qui .niv-compte { font-size: 12px; text-shadow: none; }
+/* Le score : un écrin émail serti d'or, côté chrono ; il garde l'ancien chiffre jusqu'à l'arrivée des points. */
+body .combat .tableau .coin .score { grid-area: score; justify-self: end; display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 6px; box-sizing: border-box; border: 2px solid transparent; border-radius: 12px; background: linear-gradient(180deg, #123672 0%, #0a2250 100%) padding-box, var(--oe-serti) border-box; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18), 0 3px 0 rgba(10, 34, 80, .6); color: #fff; font: 900 36px/1 var(--police); font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #0a2250; }
+body .combat .tableau .coin.bleu .score { justify-self: start; }
+/* Les périodes gagnées : des gemmes d'or (or = victoire), en creux tant qu'elles ne sont pas gagnées. */
+body .combat .tableau .coin .periodes { grid-area: per; width: auto; justify-content: flex-start; align-self: end; gap: 6px; padding-bottom: 4px; }
+body .combat .tableau .coin.bleu .periodes { justify-content: flex-end; }
+body .combat .tableau .periodes i { width: 12px; height: 12px; box-sizing: border-box; border: 2px solid rgba(255, 243, 196, .75); background: rgba(10, 34, 80, .45); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .4); }
+body .combat .tableau .periodes i.pleine { border-color: #fff3c4; background: radial-gradient(circle at 35% 30%, #fff3c4 0%, #f6d27a 45%, #c8902e 100%); box-shadow: 0 0 7px rgba(246, 210, 122, .95); }
+/* La plaque du milieu : émail nuit, sertie d'or sur les côtés et en bas, coins du bas arrondis. */
+body .combat .tableau .centre { min-width: 0; padding: 4px 4px 6px; gap: 1px; border: 3px solid transparent; border-top: 0; border-radius: 0 0 16px 16px; background: linear-gradient(180deg, #0f2d63 0%, #0a2250 60%, #071a40 100%) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 4px 0 #7a5416; text-align: center; }
+body .combat .tableau .per { color: var(--or-vif); font: 800 12px/1.15 var(--police); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px 0 #0a2250; }
+body .combat .tableau .per b { color: #fff; font-size: 20px; letter-spacing: 0; }
+body .combat .tableau .trn { color: #dbe6f7; font: 700 13px/1.1 var(--police); }
+body .combat .tableau .trn b { color: #fff; font-size: 24px; text-shadow: 0 2px 0 #0a2250; }
+body .combat .tableau .hist { color: #dbe6f7; font: 700 12px/1.2 var(--police); }
+body .combat .tableau .niv { color: #dbe6f7; font: 700 12px/1.2 var(--police); }
+body .combat .tableau .etape-tournoi { max-width: 100%; margin-bottom: 2px; padding: 1px 7px; box-sizing: border-box; border-radius: 8px; background: var(--oe-serti); color: #0a2250; font: 800 12px/1.3 var(--police); white-space: normal; box-shadow: 0 2px 0 #7a5416; }
+body .combat .tableau .mort-subite { color: var(--or-vif); }
+
+/* ---------- 2. La case du tour : un écran serti d'or ---------- */
+body .combat .case:not(.cartes-vs) {
+  border: 3px solid transparent;
+  /* (une couleur seule n'est permise que dans la dernière couche d'un fond : le bleu nuit passe par un dégradé uni) */
+  background: radial-gradient(75% 60% at 50% 50%, rgba(6, 17, 39, 0) 0%, rgba(6, 17, 39, .55) 100%) padding-box, var(--fond-tapis, none) center 42% / 108% auto no-repeat padding-box, linear-gradient(#0b1630, #0b1630) padding-box, var(--oe-serti) border-box;
+  box-shadow: 0 0 0 3px rgba(6, 17, 39, .8), 0 4px 0 #7a5416, 0 10px 26px rgba(0, 0, 0, .55), inset 0 0 40px rgba(0, 0, 0, .5);
+}
+body .combat .case-tete h3 { margin: 0; min-width: 0; color: var(--or-vif); font: 700 12px/1.2 var(--police); letter-spacing: 0; text-shadow: 0 2px 0 #0a2250; }
+/* Le bouton « Réagir » est posé sur le coin haut gauche de la case : le titre du tour se décale pour rester lisible. */
+body .combat:has(.reac-rond) .case-tete { padding-left: 28px; }
+/* Le Récap (le journal complet du combat) : une gélule émail sertie ; 44 px au doigt. */
+body .combat .bouton-chat { min-height: 32px; padding: 0 12px; gap: 5px; border: 2px solid transparent; border-radius: 16px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; color: #fff; font: 800 12px/1 var(--police); letter-spacing: .05em; text-transform: uppercase; box-shadow: var(--oe-relief), 0 2px 0 #7a5416; }
+body .combat .bouton-chat::before { content: ''; position: absolute; inset: -8px -4px; }
+body .combat .bouton-chat svg { color: var(--or-vif); }
+body .combat .chat-nb { min-width: 20px; height: 20px; border: 2px solid #fff3c4; box-sizing: border-box; background: #e5394a; font: 800 12px/16px var(--police); box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+
+/* ---------- 3. La règle en une ligne, le « ? » pour le texte entier (8A) ---------- */
+body .combat .ar-regle { grid-column: 1 / -1; justify-self: stretch; width: 100%; box-sizing: border-box; margin-top: 8px; border: 2px solid transparent; border-radius: 16px; background: linear-gradient(180deg, rgba(29, 79, 150, .94), rgba(10, 34, 80, .96)) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416, 0 8px 14px rgba(0, 0, 0, .35); color: #fff; text-align: left; }
+body .combat .lancement-periode .ar-regle { grid-column: 2; align-self: end; }
+body .combat .ar-regle summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px 4px 14px; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+body .combat .ar-regle summary::-webkit-details-marker { display: none; }
+body .combat .ar-ligne { flex: 1; min-width: 0; font: 700 15px/1.25 var(--police); letter-spacing: .01em; }
+body .combat .ar-plus { flex: none; display: grid; place-items: center; width: 34px; height: 34px; box-sizing: border-box; border: 2px solid transparent; border-radius: 50%; background: linear-gradient(var(--email-bas), var(--email-bas)) padding-box, var(--oe-serti) border-box; box-shadow: 0 2px 0 #7a5416; color: var(--or-vif); font: 800 19px/1 var(--police); }
+body .combat .ar-plus::before { content: '?'; }
+body .combat .ar-regle[open] .ar-plus::before { content: '×'; }
+body .combat .ar-regle summary:active .ar-plus { scale: .92; }
+body .combat .ar-regle .case-aide { grid-column: auto; margin: 0; padding: 0 14px 12px; border-radius: 0; background: none; color: #dbe6f7; font: 400 14px/1.4 var(--police-texte, var(--police)); }
+body .combat .ar-regle .case-aide b { color: #fff; }
+
+/* ---------- 4. Le détail du tour, replié sous le bandeau télé (8A) ; même gélule que le récit du combat BD ---------- */
+body .combat .ar-journal { flex: none; align-self: center; max-width: 100%; box-sizing: border-box; margin: 6px 0 0; padding: 0 16px; border: 1.5px solid rgba(232, 182, 76, .55); border-radius: 14px; background: rgba(8, 25, 58, .8); color: #fff; }
+body .combat .ar-journal summary { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; list-style: none; cursor: pointer; color: var(--or-vif); font: 800 13px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; -webkit-tap-highlight-color: transparent; }
+body .combat .ar-journal summary::-webkit-details-marker { display: none; }
+body .combat .ar-journal summary::after { content: '▾'; font-size: 14px; transition: transform .2s; }
+body .combat .ar-journal[open] summary::after { transform: rotate(180deg); }
+body .combat .ar-nb { min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: var(--oe-serti); color: #0a2250; font: 800 12px/20px var(--police); letter-spacing: 0; text-align: center; }
+body .combat .ar-journal[open] { align-self: stretch; padding: 0; }
+body .combat .case:has(.film) .ar-journal .case-points { display: grid; } /* sous l'illustration aussi : replié, pas caché */
+body .combat .ar-journal .case-points { margin: 0; padding: 0 12px 10px; max-height: 22dvh; overflow-y: auto; color: #fff; font: 700 13px/1.35 var(--police); animation: none; }
+body .combat .ar-journal .case-points li.pts.rouge { color: #ffa3ad; }
+body .combat .ar-journal .case-points li.pts.bleu { color: #a9c8ff; }
+body .combat .ar-journal .case-points .les-deux { color: var(--or-vif); }
+body .combat .case-seq .ar-journal { animation: apparait .35s ease-out both; }
+
+/* ---------- 5. Le bandeau télé des points ordinaires (« +2 · SIMPLE JAMBE »), harmonisé (8C) ---------- */
+body .combat .bandeau-tele { max-width: 100%; box-sizing: border-box; height: 44px; margin: 6px auto 0; padding-left: 58px; animation: none; }
+body .combat .bt-plaque { display: flex; align-items: stretch; min-width: 0; height: 100%; overflow: hidden; border: 2px solid transparent; border-radius: 12px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416; animation: ar-volet .38s cubic-bezier(.2, .8, .3, 1) both; }
+body .combat .bandeau-tele .bt-pts { height: auto; padding: 0 12px; background: var(--ar-rouge); box-shadow: inset -2px 0 0 #f6d27a; color: #fff; font: 900 26px/1 var(--police); text-shadow: 0 2px 0 #0a2250; }
+body .combat .bandeau-tele.bleu .bt-pts { background: var(--ar-bleu); }
+body .combat .bandeau-tele .bt-nom { min-width: 0; height: auto; padding: 0 14px; overflow: hidden; text-overflow: ellipsis; background: none; color: #fff; font: 800 16px/1 var(--police); letter-spacing: .06em; text-shadow: 0 2px 0 #0a2250; }
+body .combat .bandeau-tele .bt-autre { height: auto; padding: 0 10px; box-shadow: inset 2px 0 0 #f6d27a; font: 900 18px/1 var(--police); text-shadow: 0 2px 0 #0a2250; }
+body .combat .bandeau-tele .bt-autre.rouge { background: var(--ar-rouge); }
+body .combat .bandeau-tele .bt-autre.bleu { background: var(--ar-bleu); }
+@keyframes ar-volet { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* Les gros moments gardent leur touche manga, sertie d'or. */
+body .combat .gains-tour b { border: 2px solid transparent; box-shadow: var(--oe-tranche); text-shadow: 0 2px 0 #0a2250; -webkit-text-stroke: 0; }
+body .combat .gains-tour .rouge { background: var(--ar-rouge) padding-box, var(--oe-serti) border-box; }
+body .combat .gains-tour .bleu { background: var(--ar-bleu) padding-box, var(--oe-serti) border-box; }
+
+/* ---------- 6. Les deux cartes s'avancent l'une vers l'autre à chaque échange (8C) ---------- */
+/* La carte rouge vient de la gauche, la bleue de la droite ; elles se rejoignent, se heurtent un peu et se posent.
+   Puis le pack d'impact (or-email.ts) : la carte de celui qui marque se fige, l'éclair, les points volent au score. */
+body .combat .duel-mini .mini.rouge, body .combat .seq-duel .mini.rouge { animation-name: ar-avance-g; animation-duration: var(--ar-avance, 460ms); animation-timing-function: cubic-bezier(.25, .9, .35, 1); }
+body .combat .duel-mini .mini.bleu, body .combat .seq-duel .mini.bleu { animation-name: ar-avance-d; animation-duration: var(--ar-avance, 460ms); animation-timing-function: cubic-bezier(.25, .9, .35, 1); }
+@keyframes ar-avance-g { 0% { transform: translateX(-70%) scale(.92); opacity: 0; } 62% { transform: translateX(8%) scale(1.04); opacity: 1; } 80% { transform: translateX(-2%) scale(1); } 100% { transform: none; opacity: 1; } }
+@keyframes ar-avance-d { 0% { transform: translateX(70%) scale(.92); opacity: 0; } 62% { transform: translateX(-8%) scale(1.04); opacity: 1; } 80% { transform: translateX(2%) scale(1); } 100% { transform: none; opacity: 1; } }
+/* Le mot « contre » entre les deux : il claque en or quand elles se heurtent. */
+body .combat .duel-mini .contre-mot { color: var(--or-vif); font: 800 12px/1 var(--police); letter-spacing: .02em; text-shadow: 0 2px 0 #0a2250; animation: ar-choc .35s calc(var(--ar-avance, 460ms) * .55) cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes ar-choc { from { transform: scale(.2); opacity: 0; } 60% { transform: scale(1.35); opacity: 1; text-shadow: 0 0 10px rgba(246, 210, 122, .95), 0 2px 0 #0a2250; } }
+/* Au début du combat, les deux grandes cartes entrent par les côtés et le « VS » frappe entre elles. */
+body .combat .cartes-vs .vs-carte.rouge { animation: ar-avance-g var(--ar-avance, 460ms) cubic-bezier(.25, .9, .35, 1) both; }
+body .combat .cartes-vs .vs-carte.bleu { animation: ar-avance-d var(--ar-avance, 460ms) cubic-bezier(.25, .9, .35, 1) both; }
+body .combat .cartes-vs .vs-ico { animation: ar-vs .45s calc(var(--ar-avance, 460ms) * .55) cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes ar-vs { from { transform: scale(.2) rotate(-12deg); opacity: 0; } }
+
+/* ---------- 7. Petit téléphone (320 px) ---------- */
+@media (max-width: 360px) {
+  body .combat .tableau { grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr); }
+  body .combat .tableau .coin { padding: 5px 6px; gap: 3px 4px; }
+  /* Le visage cède sa place au nom et au niveau (ils ne tiennent pas tous les trois dans 120 px). */
+  body .combat .tableau .vignette { display: none; }
+  body .combat .tableau .coin .score { min-width: 40px; height: 42px; font-size: 32px; }
+  body .combat .tableau .per b { font-size: 18px; }
+  body .combat .tableau .trn b { font-size: 22px; }
+  body .combat .ar-ligne { font-size: 14px; }
+  body .combat .bandeau-tele { padding-left: 50px; }
+  body .combat .bandeau-tele .bt-nom { padding: 0 10px; font-size: 14px; }
+}
+
+/* ---------- 8. Moins d'animations : rien ne bouge ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body .combat .duel-mini .mini, body .combat .seq-duel .mini, body .combat .duel-mini .contre-mot, body .combat .cartes-vs .vs-carte,
+  body .combat .cartes-vs .vs-ico, body .combat .bt-plaque, body .combat .case-seq .ar-journal { animation: none; }
+  body .combat .ar-journal summary::after { transition: none; }
+}
+
+/* ---------- 9. Le Récap (le journal complet du combat, replié derrière son bouton) : une fenêtre Or & Émail ---------- */
+body .combat .chat-voile.ouvert { background: rgba(8, 25, 58, .75); }
+body .combat .chat { border: 3px solid transparent; border-bottom: 0; background: linear-gradient(180deg, #1d4f96 0%, #113772 18%, #0a2250 100%) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 -10px 30px rgba(0, 0, 0, .45); }
+body .combat .chat-tete { border-bottom: 1px solid rgba(246, 210, 122, .3); }
+body .combat .chat-tete b { color: var(--or-vif); letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 2px 0 #0a2250; }
+body .combat .chat-tete .lien { display: inline-flex; align-items: center; min-height: 44px; color: #dbe6f7; }
+body .combat .bulle-chat.periode, body .combat .bulle-chat.fort, body .combat .chat-seq { color: var(--or-vif); }
