@@ -8,6 +8,7 @@ import { jourParis } from '../phrases-chargement';
 import { portraitPersonnage } from '../portrait';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
+import { icone } from './icones';
 import { partagerLien } from './parrainage';
 import { lireJoueursEnLigne } from '../joueurs-en-ligne';
 import { ajouterAmi } from '../parrainage';
@@ -49,12 +50,12 @@ export async function montrerCommunaute() {
         <div class="tb-chiffre"><small>Joueurs ayant joué</small><b>${c.joueurs.toLocaleString('fr-FR')}</b><small>🤼 depuis le lancement</small></div>
         <div class="tb-chiffre"><small>En ligne maintenant</small><b>${Math.max(1, c.enLigne).toLocaleString('fr-FR')}</b><small>🟢 toi compris</small></div>
       </div>
-      <div class="communaute-voir"><button class="secondaire" data-voir-joueurs>👀 Voir les joueurs en ligne</button></div>
+      <div class="communaute-voir"><button class="secondaire" data-voir-joueurs>${icone('en-ligne')} Voir les joueurs en ligne</button></div>
       ${bulle('darius', r.darius[0], texteCommunaute(r.darius[1], c.joueurs))}
       ${bulle('cocoach', r.cocoach[0], texteCommunaute(r.cocoach[1], c.joueurs))}
       <p class="note etat-partage" role="status"></p>
-      <div class="fin-boutons"><button class="principal" data-partager-jeu>📣 Partager le jeu</button>
-        <a class="secondaire lien-bouton" href="${INSTAGRAM_JEU}" target="_blank" rel="noopener">📷 Suivre le jeu sur Instagram</a>
+      <div class="fin-boutons"><button class="principal" data-partager-jeu>Partager le jeu</button>
+        <a class="secondaire lien-bouton" href="${INSTAGRAM_JEU}" target="_blank" rel="noopener">Suivre le jeu sur Instagram</a>
         <button class="lien" data-fermer>Plus tard</button></div>
       <p class="note communaute-insta">Un abonnement, un like, un partage : c'est le meilleur moyen de soutenir le créateur du jeu 🙏</p>`, true);
     f.querySelector('[data-partager-jeu]')!.addEventListener('click', async () => {

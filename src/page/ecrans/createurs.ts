@@ -106,7 +106,7 @@ async function remplirChasse(racine: ParentNode) {
   const T = REGLES.challenges.tousLesCreateurs;
   const obtenue = c.challenges.tous === c.challenges.mois && !!c.challenges.mois;
   bloc.innerHTML = `
-    <h2>🔎 Chasse aux créateurs <small>${n} / ${existants.length}</small></h2>
+    <h2>${icone('createur')} Chasse aux créateurs <small>${n} / ${existants.length}</small></h2>
     <p>Créateurs débloqués : <b>${n} sur ${existants.length}</b>.${n < existants.length ? ` Il en reste ${existants.length - n} à trouver : abonne-toi aux comptes des créateurs de lutte, ils partagent leur code !` : ' Tu les as tous trouvés !'}</p>
     <p>Défis de tous les créateurs relevés ce mois-ci : <b>${tousFaits} / ${existants.length}</b>. ${obtenue ? '✓ Récompense du mois reçue.' : `Récompense : ${T.champions} carte Champion du Monde, ${T.epiques} boosters épiques et le cadre « Chasseur de créateurs ».`}</p>`;
 }

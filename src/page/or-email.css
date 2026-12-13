@@ -337,3 +337,22 @@ body .combat-bd .bd-tourner { font-size: 15.5px; }
 .revelation .rev-recap h2 { color: var(--or-vif); text-shadow: 0 2px 0 #0a2250; }
 .revelation .rev-recap .principal { min-height: 52px; border: 3px solid transparent; border-radius: 18px; background: var(--oe-gemme) padding-box, var(--oe-serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(140, 40, 0, .35), var(--oe-tranche); color: #fff; font: 800 18px/1.1 var(--police); letter-spacing: .05em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(120, 40, 0, .55); }
 @media (prefers-reduced-motion: reduce) { .revelation::before { animation: none; } .revelation::after { transition: none; } }
+
+/* ---------- 14. Les écrans du jeu de cartes (audit 10C) : un même matériau partout ---------- */
+/* Le bouton principal de chaque écran devient la gemme orange du guide (l'orange est réservé à l'action), le
+   secondaire de l'émail serti d'or ; le vert reste l'achat, le gris l'indisponible (règles plus précises : gardées). */
+.principal { border: 3px solid transparent; border-radius: 18px; background: var(--oe-gemme) padding-box, var(--oe-serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(140, 40, 0, .35), var(--oe-tranche); text-shadow: 0 2px 0 rgba(120, 40, 0, .55); }
+.secondaire { border: 2px solid transparent; border-radius: 16px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416, 0 6px 12px rgba(0, 0, 0, .3); text-shadow: 0 2px 0 #0a2250; }
+/* Les grands boutons d'un écran (pleine largeur) prennent les majuscules du guide ; les petits, dans les cartes, gardent leur texte. */
+.bloc > .principal, .fin-boutons > .principal, .principal.gros { text-transform: uppercase; letter-spacing: .04em; }
+.principal:active:not(:disabled), .secondaire:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .35), 0 1px 0 #7a5416; }
+/* Les panneaux : émail serti d'or, titres en or condensé (les panneaux à illustration gardent leur image). */
+.bloc:not(.admin) { border: 2px solid transparent; border-radius: 20px; background: linear-gradient(180deg, rgba(29, 79, 150, .93), rgba(10, 34, 80, .95)) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 4px 0 #7a5416, 0 12px 24px rgba(0, 0, 0, .4); }
+.bloc > h2 { color: var(--or-vif); font-family: var(--police); font-weight: 800; letter-spacing: .03em; text-shadow: 0 2px 0 #0a2250; }
+/* Le titre de l'écran, posé sur l'illustration : lettres condensées, contour marine ; le retour, un rond serti. */
+.entete h1 { font: 800 28px/1.1 var(--police); letter-spacing: .03em; text-transform: uppercase; text-shadow: 0 2px 0 #0a2250, 0 0 14px rgba(8, 25, 58, .8); }
+.entete > div > p { color: #dfe8f7; text-shadow: 0 1px 0 #0a2250, 0 0 10px rgba(8, 25, 58, .9); }
+.retour { border: 3px solid transparent; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416; color: var(--or-vif); font-weight: 800; }
+/* Une place vide n'est plus un pointillé : un creux d'émail, cerclé d'or, qui attend sa carte. */
+.place-vide { border: 2px solid rgba(232, 182, 76, .55); background: radial-gradient(circle at 50% 40%, rgba(29, 79, 150, .55), rgba(8, 25, 58, .85)); box-shadow: inset 0 3px 10px rgba(0, 0, 0, .55); color: #dfe8f7; }
+button.place-vide { border-color: var(--or-vif); color: var(--or-vif); font: 800 13px/1.2 var(--police); letter-spacing: .04em; text-transform: uppercase; }

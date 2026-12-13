@@ -392,7 +392,7 @@ export function combatEnLigneClassement(gagne: boolean, demi = false, abandon = 
 export function lignePointsFin(): string {
   const d = divisionFin;
   if (S.pointsFin === null || !d || !tuileVisible(S.collection, 'classement')) return '';
-  if (d.monte) return `<a class="points-fin" href="#classement">🎉 Division en ligne ${d.monte} atteinte !</a>`;
+  if (d.monte) return `<a class="points-fin" href="#classement">${icone('badge-division')} Division en ligne ${d.monte} atteinte !</a>`;
   if (d.gain < 0) return `<a class="points-fin perte" href="#classement">Division en ligne −${-d.gain}</a>`;
   return d.gain > 0 ? `<a class="points-fin" href="#classement">${icone('tournois')} Division en ligne +${d.gain}</a>` : '';
 }

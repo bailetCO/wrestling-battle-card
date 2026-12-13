@@ -83,7 +83,7 @@ export function corpsInterclub(clan: ClanLu, uid: string): string {
   ].join(''))).join('');
   return `
     <section class="bloc marge phase-guerre phase-${phase}"><p>${TEXTE_PHASE[phase]}</p>${dernierDimancheDuMois(maintenant) && phase !== 'resultats' ? '<p>🎬 <b>Dernière semaine du mois</b> : cette semaine, tout le monde affronte <b>l\'équipe des créateurs</b> (cartes Champion du Monde) !</p>' : ''}</section>
-    ${dernierDimancheDuMois(maintenant) && phase !== 'resultats' ? '<section class="bloc marge createurs-guerre" data-createurs-guerre><h2>🎬 L\'équipe à affronter</h2><p class="note">Chargement des créateurs…</p></section>' : ''}
+    ${dernierDimancheDuMois(maintenant) && phase !== 'resultats' ? '<section class="bloc marge createurs-guerre" data-createurs-guerre><h2>' + icone('equipe') + ' L\'équipe à affronter</h2><p class="note">Chargement des créateurs…</p></section>' : ''}
     <section class="bloc marge" data-guerre><h2>Rencontre de la semaine</h2><p class="note">Chargement…</p></section>
     <section class="bloc marge">
       <h2>Lutteurs de l'équipe du Championnat <small>${ic.length}/${MAX_INTERCLUB}</small>${ouvert ? '' : ` ${icone('cadenas')}`}</h2>
@@ -116,7 +116,7 @@ async function remplirCreateurs() {
   if (!app.contains(zone)) return;
   if (!equipe) { zone.remove(); return; }
   const cartes = equipe.map((cr) => { const d = enregistrerCreateur(cr); return miniCarteLutteur(d, echap(d.nom), '', d.rarete); }).join('');
-  zone.innerHTML = `<h2>🎬 L'équipe à affronter</h2>
+  zone.innerHTML = `<h2>${icone('equipe')} L'équipe à affronter</h2>
     <p>Dernière semaine du mois : chaque rencontre se joue contre <b>l'équipe des créateurs</b>, en cartes Champion du Monde (ordinateur fort).</p>
     <div class="cartes-createurs-guerre">${cartes}</div>`;
 }

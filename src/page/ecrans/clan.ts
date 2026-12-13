@@ -398,7 +398,7 @@ function demarrerChat(clan: ClanLu, uid: string) {
       <button class="principal" type="submit">Envoyer</button>${boutonReacChat()}
     </form>${zoneReacChat(S.collection)}
     <p class="erreur etat-chat" role="alert"></p>
-    <div class="deck-boutons choix-pole"><button class="principal" data-choisir="demande">🃏 Demander une carte</button><button class="secondaire" data-choisir="echange">🔄 Échanger un double</button></div>
+    <div class="deck-boutons choix-pole"><button class="principal" data-choisir="demande">🃏 Demander une carte</button><button class="secondaire" data-choisir="echange">Échanger un double</button></div>
     <button class="lien" data-masquer-chat>Masquer le chat</button>`;
   const liste = zone.querySelector<HTMLElement>('.messages-clan')!;
   const etat = zone.querySelector<HTMLElement>('.etat-chat')!;
