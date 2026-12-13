@@ -9,10 +9,13 @@ import { echap } from './commun';
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 /** Les images des dialogues. La vidéo de Cocoach : en attendant son illustration (lot histoire-sbh.json, Corentin),
- * le fond « Entraînement » (une des 17 illustrations des sections, src/page/fonds.ts). */
-const IMAGES: Record<string, string> = { 'video-cocoach': `${IMG}ui/fonds/entrainement.webp` };
+ * le fond « Entraînement » ; le carnet WATW que Cocoach confie (mission 20) : le fond « Histoire » (deux des 17
+ * illustrations des sections, src/page/fonds.ts). */
+const IMAGES: Record<string, string> = { 'video-cocoach': `${IMG}ui/fonds/entrainement.webp`, 'carnet-watw': `${IMG}ui/fonds/histoire.webp` };
 
 const NOMS = new Map(Object.values(LIEUX).flatMap((l) => l.objets.map((o) => [o.id, o.nom.split(',')[0].trim()] as const)));
+// Coco, dans le bunker, se présente sous son nom de lutteur : Cocoach (missions 19 et 20).
+NOMS.set(REGLES.corentin.bunker.coco, 'Cocoach');
 const nomDe = (qui: string): string => (qui === 'darius' ? 'Darius' : qui === 'ludo' ? REGLES.brocanteur.nom.split(',')[0] : NOMS.get(qui) ?? qui);
 
 /**

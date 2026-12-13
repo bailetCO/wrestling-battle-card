@@ -2825,6 +2825,41 @@ if (process.env.GUIDAGE) {
   const quad = await p.evaluate(() => { const b = document.querySelector('.monde-trottinette'); return b ? { visible: !b.hidden, nom: b.dataset.nom, label: b.getAttribute('aria-label') } : null; });
   verifier(quad?.visible && quad.nom === 'Quad', `Quad : le bouton « Quad » n'apparaît pas sur l'île (${JSON.stringify(quad)})`);
   await cliche('traces-quad');
+  // 13. L'épreuve de Cocoach (mission 19) : au bunker, Cocoach se présente, puis propose le combat (niveau Légendaire).
+  await allerScene('traces-bunker'); await pause(2500);
+  await parlerA('bunker-coco');
+  const dc = await dialogue();
+  verifier(dc?.qui[0] === 'Cocoach', `Bunker : Cocoach ne se présente pas (${JSON.stringify(dc)})`);
+  await cliche('traces-bunker');
+  await finirDialogue(); await pause(800);
+  const epreuve = await traces();
+  verifier(epreuve.mission === 19 && epreuve.pas === 1, `Bunker : l'épreuve ne commence pas (${JSON.stringify(epreuve)})`);
+  await p.evaluate(() => window.__monde?.placer?.(0, 0)); await pause(600);
+  await parlerA('bunker-coco'); await pause(600);
+  const bouton = await p.$('.monde-carte .mc-choix button[data-action="cocoachBunker"]');
+  verifier(!!bouton, 'Bunker : pas de bouton « Combattre Cocoach »');
+  await cliche('traces-bunker-combat');
+  if (bouton) {
+    await bouton.tap(); await pause(2500);
+    verifier(!!(await p.$('.combat-bd, .combat, .tapis-3d')), 'Bunker : « Combattre Cocoach » ne lance pas le combat');
+    await cliche('traces-bunker-bd');
+  }
+  // 14. Le champion de Saint-Barth (mission 20) : le carnet confié (dialogue avec image), Saint-Barth fini, la récompense.
+  await allerScene('traces-champion'); await pause(2500);
+  await parlerA('bunker-coco');
+  const dch = await dialogue();
+  verifier(dch?.image && dch.qui.includes('Cocoach'), `Champion : pas de dialogue du carnet avec image (${JSON.stringify(dch)})`);
+  await cliche('traces-champion');
+  await finirDialogue(); await pause(1200);
+  const fin = await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { mission: c.traces?.mission, sommet: c.traces?.faits?.includes('sommet-recu'), champion: (c.aOuvrir ?? []).some((r) => r.titre === 'Champion de Saint-Barth'), finie: !!c.mondes?.finis?.sbh }; });
+  verifier(fin.mission === 21 && fin.sommet && fin.champion && fin.finie, `Champion : Saint-Barth n'est pas fini ou la récompense manque (${JSON.stringify(fin)})`);
+  await pause(4000); await cliche('traces-champion-appel');
+  // 15. Saint-Barth fini : dans le Sac, le tampon « Champion » et le carnet WATW (une page remplie).
+  await allerScene('traces-fin'); await pause(2500);
+  await p.tap('.monde-sac'); await pause(700);
+  const sac2 = await p.evaluate(() => ({ champion: document.querySelectorAll('[data-fenetre-sac] .hp-tp.champion').length, pages: document.querySelectorAll('[data-carnet-watw] .cw-page').length, remplies: document.querySelectorAll('[data-carnet-watw] .cw-page.remplie').length }));
+  verifier(sac2.champion === 1 && sac2.pages > 10 && sac2.remplies === 1, `Sac : pas de tampon Champion ou de carnet WATW (${JSON.stringify(sac2)})`);
+  await p.evaluate(() => document.querySelector('[data-carnet-watw]')?.scrollIntoView({ block: 'center' })); await pause(200); await cliche('traces-carnet');
   await bilan();
 }
 

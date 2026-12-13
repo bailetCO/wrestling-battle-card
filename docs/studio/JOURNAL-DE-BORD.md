@@ -549,3 +549,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Appris : quand deux pas de suite se font avec le même personnage, le dialogue suivant s'ouvrait aussitôt au
   rafraîchissement. Garde : on n'ouvre rien tant qu'un dialogue de mission est à l'écran.
 - Point fragile : un personnage demandé par la mission ne doit jamais être caché par une autre règle (`attenduParMission`).
+
+### 13/12/2026 — Histoire guidée, étape 3 : la fin de Saint-Barth (discussion « histoire guidée »)
+- Fait : le bunker qui s'ouvre, l'épreuve de Cocoach (Légendaire), le combat de champion (Champion du Monde), le carnet
+  WATW dans le Sac, le tampon « Champion », la récompense de « Le sommet » une seule fois, le ticket pour les USA.
+  L'histoire de Saint-Barth est jouable de bout en bout. Combat : `lancerCocoachBunker` (combat BD « cocoach »).
+- Appris : un nouveau combat du monde se branche à plusieurs endroits de `fin.ts` (jetons, tenues, quêtes, bouton
+  « Retenter », revanche) et dans `collection-monde.ts`. Il faut chercher toutes les lignes qui citent `S.toto`, puis
+  ajouter le nouveau combat à côté.
+- Point fragile : une même récompense donnée par deux chemins (ancienne quête et nouvelle mission) doit se garder des
+  deux côtés (`sommetRecu` dans les missions, `dejaChampion` dans `histoire.ts`).

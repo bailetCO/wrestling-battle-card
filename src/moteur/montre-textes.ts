@@ -565,5 +565,6 @@ export const SECONDAIRES_MISSIONS = {
   papa: { titre: 'Le Papa de Coco', texte: 'Le Papa de Coco t’attend {lieu}.' },
   avis: { titre: 'L’avis de recherche', texte: 'Le lutteur de l’avis de recherche a été vu dans l’archipel. Trouve-le et bats-le.' },
   coureur: { titre: 'Le Coureur', texte: 'Le Coureur est passé dans l’archipel. Rattrape-le !' },
+  ileLutteurs: { titre: 'L’Île des Lutteurs', texte: 'Cinq lutteurs t’attendent cette semaine, un par jour : bats-les tous (encore {reste}).' },
   lecon: { titre: 'Leçon : {titre}', texte: '{objectif}.' },
 } as const;

@@ -2043,6 +2043,14 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   `missionQuad` (15), le Papa de Coco donne le **quad de Cocoach** : il roule partout sur l'île, ponts compris. Les 33
   anciennes quêtes deviennent des **Leçons** secondaires. **Conversion** : un joueur qui avait déjà commencé reprend à
   la mission 1 en gardant tout ce qui est ouvert ; une mission dont tout était déjà fait ne redonne pas sa prime.
+- **La fin de Saint-Barth** (Corentin, 13/12/2026 ; `REGLES.traces`) : la mission 18 ouvre le bunker. Mission 19,
+  « L'épreuve de Cocoach » : Cocoach se présente, puis il faut le battre au niveau Légendaire, en jouant soi-même.
+  Mission 20, « Le champion de Saint-Barth » : le combat de champion contre Cocoach Champion du Monde, puis Cocoach
+  confie son **carnet de voyage WATW** (dans le Sac : une page par destination du tour du monde, remplie quand son
+  champion est battu). Récompenses : une carte légendaire que le joueur n'a pas et la carte de Darius (celles de
+  l'ancienne quête « Le sommet », jamais deux fois), le tampon SBH « Champion » du passeport. Saint-Barth est alors
+  fini : le guichet des USA s'ouvre et Darius appelle (le ticket pour New York, le Mondial à Rio). Les 5 lutteurs de
+  l'Île des Lutteurs ne finissent plus Saint-Barth : ils restent une quête secondaire.
 - **Félicitations de Darius et quête mystère** (Corentin, 08/12/2026 ; `REGLES.mystere`, règles dans
   `src/moteur/quete-mystere.ts`) : toutes les `felicitationToutesLes` (5) quêtes d'histoire réussies, Darius de la
   Maison du club est en alerte et donne un booster rare (un seul, même si plusieurs paliers ont été franchis).

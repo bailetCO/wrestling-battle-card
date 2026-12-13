@@ -1,10 +1,10 @@
 // « Sur les traces de Cocoach » côté sauvegarde (règles : src/moteur/traces.ts) : les faits tirés de la collection,
 // l'avancée appliquée (primes, écrans ouverts), et le Rival placé pour la mission où il barre la route.
 import {
-  MISSIONS, REGLES, avancerTraces, convertirTraces, gardienSuivant, pontLibre, rivalVide, type Avancee, type EtatTraces, type FaitsTraces,
+  MISSIONS, NB_MISSIONS, REGLES, avancerTraces, convertirTraces, gardienSuivant, pontLibre, rivalVide, sbhFini, type Avancee, type EtatTraces, type FaitsTraces,
 } from '../moteur';
 import type { Collection } from './collection';
-import { ETAPES } from './histoire';
+import { ETAPES, carteDarius, legendaireOfferte } from './histoire';
 
 const PONTS = Object.keys(REGLES.ponts) as readonly string[];
 
@@ -50,7 +50,34 @@ export function appliquerTraces(c: Collection, a: Avancee): Avancee['finies'] {
   for (const f of a.finies) c.dollars += f.pieces;
   for (const o of a.ouverts) if (!c.ouverts.includes(o)) c.ouverts.push(o);
   placerRival(c);
+  if (a.finies.some((f) => f.n === NB_MISSIONS - 1)) recompenseChampion(c, Math.random);
   return a.finies;
+}
+
+/** Le fait retenu quand la récompense du combat de champion (celle de l'ancienne quête « Le sommet ») est reçue. */
+export const FAIT_SOMMET = 'sommet-recu';
+const ETAPE_SOMMET = ETAPES.findIndex((e) => e.id === 'rival-champion');
+/** La récompense de l'ancienne quête « Le sommet » est-elle déjà reçue (ici, ou dans l'ancienne histoire) ? */
+export const sommetRecu = (c: Collection): boolean => !!c.traces?.faits.includes(FAIT_SOMMET) || (c.histoire.etape > ETAPE_SOMMET && !c.histoire.passees.includes('rival-champion'));
+
+/** Le champion de Saint-Barth : une carte légendaire qu'il n'a pas et la carte de Darius, dans ses récompenses à
+ * ouvrir. Jamais deux fois (ni ici, ni par l'ancienne quête). */
+export function recompenseChampion(c: Collection, hasard: () => number): boolean {
+  if (sommetRecu(c) || !c.traces) return false;
+  c.traces = { ...c.traces, faits: [...c.traces.faits, FAIT_SOMMET] };
+  c.aOuvrir.push({ titre: 'Champion de Saint-Barth', source: 'quetes', boosters: [legendaireOfferte(c, hasard), carteDarius(c, hasard)] });
+  return true;
+}
+
+/** Les aventures dont le joueur est le champion (tampon « Champion » du passeport). */
+export const championsPasseport = (c: Collection): string[] => (sbhFini(c.traces) ? ['sbh'] : []);
+
+/** Les pages du carnet de voyage WATW (null : le carnet n'est pas encore confié). Une page est remplie quand son
+ * aventure est gagnée. */
+export function pagesCarnetWatw(c: Collection): { id: string; nom: string; anecdote?: string; remplie: boolean }[] | null {
+  const champions = championsPasseport(c);
+  if (!champions.length) return null;
+  return REGLES.traces.carnet.pages.map((p) => ({ ...p, remplie: champions.includes(p.id) }));
 }
 
 /** Fait passer les tâches déjà réussies (à appeler après un combat, à l'entrée dans le monde…). */

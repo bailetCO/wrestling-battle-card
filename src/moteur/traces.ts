@@ -17,10 +17,13 @@ const R = REGLES.traces;
 
 /** Ce qu'un pas « faire » demande. `ancienne` : une ancienne quête de l'histoire (src/page/histoire.ts) ; `toucher` :
  * toucher un élément du monde ; `arrivee` : poser le pied sur Saint-Barth ; `pont` : un pont libre ; `victoire` : une première victoire ; `rival` : battre Enzo ;
- * `visite` : la visite guidée d'un monde (New York) ; `bientot` : la suite arrive (étape 3 du chantier). */
+ * `visite` : la visite guidée d'un monde (New York) ; `cocoach` : battre Cocoach au bunker, au niveau `grade` (3 :
+ * Légendaire, 4 : Champion du Monde), en jouant soi-même (l'ancienne quête `ancienne`, déjà réussie, compte aussi) ;
+ * `bientot` : la suite arrive (une mission pas encore écrite). */
 export type Tache =
   | { type: 'ancienne'; id: string } | { type: 'toucher'; id: string } | { type: 'pont'; id: string }
-  | { type: 'arrivee' } | { type: 'victoire' } | { type: 'rival' } | { type: 'visite'; monde: string } | { type: 'bientot' };
+  | { type: 'arrivee' } | { type: 'victoire' } | { type: 'rival' } | { type: 'visite'; monde: string }
+  | { type: 'cocoach'; grade: number; ancienne: string } | { type: 'bientot' };
 /** Une réplique d'un dialogue : qui parle (un élément du monde, ou « darius »), et ce qu'il dit. */
 export interface Replique { qui: string; texte: string }
 /**
@@ -44,6 +47,15 @@ export const NB_MISSIONS = MISSIONS.length;
 export const sbhFini = (e: EtatTraces | undefined): boolean => (e?.mission ?? 0) >= NB_MISSIONS;
 /** Le quad de Cocoach est réparé (mission 15 finie). */
 export const aLeQuad = (e: EtatTraces | undefined): boolean => (e?.mission ?? 0) > R.missionQuad;
+/** Le bunker est ouvert (mission du cocotier tombé finie) : Cocoach y attend le joueur. */
+export const bunkerOuvertTraces = (e: EtatTraces | undefined): boolean => (e?.mission ?? 0) >= R.missionBunker;
+/** Le fait retenu quand le joueur bat Cocoach au bunker à ce niveau. */
+export const faitCocoach = (grade: number): string => `cocoach:${grade}`;
+/** Le combat de Cocoach que demande le pas en cours (son niveau), sinon null. */
+export function epreuveCocoach(e: EtatTraces | undefined): number | null {
+  const p = pasDe(e);
+  return p?.type === 'faire' && p.tache.type === 'cocoach' ? p.tache.grade : null;
+}
 
 const ID = /^[a-zA-Z0-9@:_.-]{1,60}$/;
 const INTERDITS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -90,6 +102,7 @@ export function tacheFaite(t: Tache, e: EtatTraces, f: FaitsTraces): boolean {
     case 'victoire': return f.victoires >= 1 && f.surIle;
     case 'rival': return f.rival > e.repere;
     case 'visite': return f.visites.includes(t.monde);
+    case 'cocoach': return e.faits.includes(faitCocoach(t.grade)) || f.anciennes.includes(t.ancienne);
     case 'bientot': return false;
   }
 }

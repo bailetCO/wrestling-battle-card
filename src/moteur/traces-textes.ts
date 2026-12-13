@@ -144,9 +144,26 @@ export const MISSIONS_SBH: readonly MissionSbh[] = [
     ] },
   ] },
   { n: 19, acte: 5, titre: 'L’épreuve de Cocoach', pas: [
-    { type: 'faire', tache: { type: 'bientot' }, cible: 'bunker-rocher', objectif: 'Cocoach va se montrer… La suite arrive bientôt.' },
+    { type: 'parler', perso: 'bunker-coco', objectif: 'Descends dans le bunker : quelqu’un t’attend.', dialogue: [
+      { qui: 'bunker-coco', texte: 'Alors c’est toi, le coach qui suit mes traces depuis la place du village ?' },
+      { qui: 'bunker-coco', texte: 'Oui, c’est moi, Cocoach. Je me suis caché ici pour préparer quelque chose de grand.' },
+      { qui: 'bunker-coco', texte: 'Avant de te le montrer, je dois savoir ce que tu vaux. Sur le tapis, maintenant !' },
+    ] },
+    { type: 'faire', tache: { type: 'cocoach', grade: 3, ancienne: 'rival-legendaire' }, cible: 'bunker-coco', objectif: 'Bats Cocoach au niveau Légendaire, dans le bunker (en jouant toi-même).' },
   ] },
   { n: 20, acte: 5, titre: 'Le champion de Saint-Barth', pas: [
-    { type: 'faire', tache: { type: 'bientot' }, cible: 'bunker-rocher', objectif: 'Le combat de champion, au bunker.' },
+    { type: 'parler', perso: 'bunker-coco', rendre: true, objectif: 'Retourne voir Cocoach, au bunker.', dialogue: [
+      { qui: 'bunker-coco', texte: 'Pas mal du tout, Coach. Tu as tenu. Mais un champion, c’est autre chose.' },
+      { qui: 'bunker-coco', texte: 'Le vrai combat : moi, au niveau Champion du Monde. Celui qui gagne est le champion de Saint-Barth.' },
+    ] },
+    { type: 'faire', tache: { type: 'cocoach', grade: 4, ancienne: 'rival-champion' }, cible: 'bunker-coco', objectif: 'Le combat de champion : bats Cocoach Champion du Monde, au bunker.' },
+    { type: 'parler', perso: 'bunker-coco', rendre: true, image: 'carnet-watw', objectif: 'Va voir Cocoach : il a quelque chose pour toi.', dialogue: [
+      { qui: 'bunker-coco', texte: 'Tu m’as battu. Tu es le champion de Saint-Barth, Coach.' },
+      { qui: 'bunker-coco', texte: 'Tiens : mon vieux carnet de voyage. Wrestling Around The World, 2014. Toutes les luttes du monde sont dedans.' },
+      { qui: 'bunker-coco', texte: 'Refais ce voyage, page après page, tampon après tampon. Chaque champion te donnera sa page.' },
+      { qui: 'bunker-coco', texte: 'Et au bout du voyage, il y a Rio. C’est là que se jouera le Mondial.' },
+      { qui: 'darius', texte: 'Coach, ton ticket pour les USA t’attend au Hall. New York, c’est la prochaine page !' },
+      { qui: 'bunker-coco', texte: 'Wrestling family, Coach. On se reverra sur la route.' },
+    ] },
   ] },
 ];

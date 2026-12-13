@@ -31,6 +31,7 @@ import { aventureSortie, texteGuichetMonde } from '../../moteur';
 import { fenetreNotifications } from './notifications';
 import { fenetreReglagesSon } from './reglages-son';
 import { htmlPasseport } from './sac-passeport';
+import { championsPasseport } from '../traces';
 
 const H = REGLES.hall;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -322,7 +323,7 @@ function fenetreGuichet(id: string): void {
 
 function fenetreEmbarquement(a: Aventure): void {
   const c = carteEmbarquement(a, S.collection.coach ?? '');
-  const f = ouvrir(a.nom, `<div data-passeport-boite>${htmlPasseport(S.collection.hall, S.collection.coach)}</div>
+  const f = ouvrir(a.nom, `<div data-passeport-boite>${htmlPasseport(S.collection.hall, S.collection.coach, null, championsPasseport(S.collection))}</div>
     <div class="hall-ticket" style="--g:${a.couleur};--g2:${a.fonce}">
       <div class="bandeau">${picto('avion')}Carte d’embarquement<small>${echap(c.vol)}</small></div>
       <div class="trajet"><div><b>${echap(c.depart)}</b><small>${echap(c.nomDepart)}</small></div>${picto('fleche')}<div><b>${echap(c.arrivee)}</b><small>${echap(c.nomArrivee)}</small></div></div>
@@ -370,7 +371,7 @@ function partir(a: Aventure, f: HTMLElement): void {
   sauver(S.collection);
   if (r.pose) {
     const boite = f.querySelector('[data-passeport-boite]');
-    if (boite) boite.innerHTML = htmlPasseport(r.hall, S.collection.coach, a.id);
+    if (boite) boite.innerHTML = htmlPasseport(r.hall, S.collection.coach, a.id, championsPasseport(S.collection));
     f.scrollTop = 0;
     jouer('marque'); // le bruit sec du tampon
   } else jouer('pop');
@@ -386,7 +387,7 @@ function partir(a: Aventure, f: HTMLElement): void {
 /** Le passeport, seul ou remis par JARVIS (première visite). */
 function fenetrePasseport(mot = '', equipe = ''): void {
   const f = ouvrir('Passeport de coach', `${mot ? dit(mot) : ''}
-    <div style="margin-top:${mot ? 12 : 0}px">${htmlPasseport(S.collection.hall, S.collection.coach)}</div>
+    <div style="margin-top:${mot ? 12 : 0}px">${htmlPasseport(S.collection.hall, S.collection.coach, null, championsPasseport(S.collection))}</div>
     ${equipe ? `<p class="hall-equipe">${picto('joueurs')}<span>${echap(equipe)}</span></p>` : ''}
     <div class="hall-choix"><button type="button" data-suite>${mot ? 'C’est parti' : 'Fermer'}</button></div>`, { sous: mot ? H.nom : 'Un tampon par aventure' });
   f.querySelector('[data-suite]')!.addEventListener('click', fermer);

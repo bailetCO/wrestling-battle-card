@@ -158,6 +158,18 @@ body.dans-hall .barre-onglets, body.dans-hall .barre-ressources { display: none 
 .hp-tp.fait { color: var(--g2); }
 .hp-tp.fait > span { border: 3px double var(--g2); color: var(--g2); background: radial-gradient(circle, transparent 55%, color-mix(in srgb, var(--g2) 14%, transparent)); transform: rotate(-11deg); box-shadow: 0 0 0 2px #efe4c6, 0 0 0 3px var(--g2); }
 .hp-tp.pose > span { animation: hp-pose .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+/* Le tampon « Champion » (Saint-Barth gagné, mission 20) : une étoile dorée sur le tampon, et le mot dessous. */
+.hp-tp > span { position: relative; }
+.hp-champion { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #f2c14e; color: #5a3b00; font: 900 13px/1 var(--police); font-style: normal; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transform: rotate(11deg); }
+.hp-champion-mot { color: #9a6b00; font-size: 9.5px; letter-spacing: .08em; }
+/* Le carnet de voyage WATW, dans le Sac (src/page/ecrans/sac-passeport.ts). */
+.cw-carnet { background: #f6edd3; color: #4b3f25; border-radius: 12px; padding: 10px 12px 12px; box-shadow: inset 0 0 0 1px #d8c79a; }
+.cw-sous { margin: 0 0 8px; font-size: 12px; font-style: italic; color: #7a6a43; }
+.cw-pages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.cw-page { border: 1px dashed #c3b183; border-radius: 8px; padding: 6px; font-size: 11px; color: #a89a74; min-width: 0; overflow-wrap: anywhere; }
+.cw-page b { display: block; font-size: 11.5px; }
+.cw-page.remplie { grid-column: 1 / -1; border: 2px solid #3fe0d0; background: #fffaf0; color: #4b3f25; }
+.cw-page.remplie p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.35; }
 @keyframes hp-pose { from { transform: rotate(-11deg) scale(2.6); opacity: 0; } to { transform: rotate(-11deg) scale(1); opacity: 1; } }
 .hp-sac { margin: 0 0 4px; }
 .hp-sac .note { margin: 8px 0 0; }

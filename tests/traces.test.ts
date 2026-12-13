@@ -147,3 +147,78 @@ test('Traces : la mission principale suit Saint-Barth ; l’ancienne histoire de
   assert.equal(lecon.cible, REGLES.montre.histoire.fusion);
   assert.equal(secondairesDisponibles(f).some((m) => m.id.startsWith('lecon:')), false, 'sans les missions : pas de leçon');
 });
+
+// ---------- Étape 3 : la fin de Saint-Barth (Corentin, 13/12/2026) ----------
+import { bunkerOuvertTraces, epreuveCocoach, faitCocoach } from '../src/moteur';
+import { championsPasseport, pagesCarnetWatw, recompenseChampion, sommetRecu } from '../src/page/traces';
+
+test('Traces : le bunker s’ouvre après le cocotier tombé ; Cocoach teste au niveau Légendaire, puis Champion du Monde', () => {
+  assert.equal(bunkerOuvertTraces(a(18)), false);
+  assert.equal(bunkerOuvertTraces(a(19)), true);
+  // Mission 19 : on parle à Cocoach, puis l'épreuve (niveau 3), qui ne passe qu'avec la victoire au bunker.
+  let e = a(19);
+  assert.equal(epreuveCocoach(e), null);
+  const r = parlerTraces(e, 'bunker-coco', f());
+  assert.ok(r && r.dialogue.length >= 2);
+  e = r!.avancee.etat;
+  assert.equal(epreuveCocoach(e), 3);
+  assert.equal(vueTraces(e)!.perso, 'bunker-coco');
+  assert.equal(avancerTraces(e, f()).etat.mission, 19);
+  // Mission 20 : battu au niveau 3, on revient voir Cocoach (« ? »), puis le combat de champion (niveau 4).
+  const apres19 = avancerTraces(noterFaitTraces(e, faitCocoach(3)), f());
+  assert.equal(apres19.etat.mission, 20);
+  assert.deepEqual(apres19.finies.map((m) => m.n), [19]);
+  assert.ok(apres19.finies[0].pieces > 0);
+  assert.equal(vueTraces(apres19.etat)!.rendre, true);
+  const r20 = parlerTraces(apres19.etat, 'bunker-coco', f())!;
+  assert.equal(epreuveCocoach(r20.avancee.etat), 4);
+  // Le combat de champion gagné : le dernier dialogue (le carnet, avec son image), puis Saint-Barth est fini.
+  const champion = avancerTraces(noterFaitTraces(r20.avancee.etat, faitCocoach(4)), f()).etat;
+  const fin = parlerTraces(champion, 'bunker-coco', f())!;
+  assert.equal(fin.image, 'carnet-watw');
+  assert.ok(fin.dialogue.some((x) => /Rio/.test(x.texte)));
+  assert.equal(sbhFini(fin.avancee.etat), true);
+  assert.deepEqual(fin.avancee.finies.map((m) => m.n), [20]);
+  assert.equal(vueTraces(fin.avancee.etat), null);
+});
+
+test('Traces : un joueur qui avait déjà battu Cocoach dans l’ancienne histoire passe l’épreuve, mais revoit Cocoach', () => {
+  const e = parlerTraces(a(19), 'bunker-coco', f())!.avancee.etat;
+  const av = avancerTraces(e, f({ anciennes: ['rival-legendaire'] }));
+  assert.equal(av.etat.mission, 20);
+  assert.equal(pasDeType(av.etat), 'parler');
+  // Aucune mission n'attend plus « bientôt ».
+  assert.ok(MISSIONS.every((m) => m.pas.every((p) => p.type !== 'faire' || p.tache.type !== 'bientot')));
+});
+const pasDeType = (e: EtatTraces) => MISSIONS[e.mission].pas[e.pas].type;
+
+test('Traces : le champion de Saint-Barth reçoit la récompense de « Le sommet » une seule fois, le tampon et le carnet', () => {
+  const c = nouvelleCollection();
+  c.traces = a(20, 2);
+  assert.equal(pagesCarnetWatw(c), null);
+  assert.deepEqual(championsPasseport(c), []);
+  c.traces = a(NB_MISSIONS);
+  const avant = c.aOuvrir.length;
+  assert.equal(recompenseChampion(c, () => 0), true);
+  assert.equal(c.aOuvrir.length, avant + 1);
+  assert.equal(c.aOuvrir.at(-1)!.boosters.length, 2);
+  assert.equal(sommetRecu(c), true);
+  assert.equal(recompenseChampion(c, () => 0), false);
+  assert.equal(c.aOuvrir.length, avant + 1);
+  assert.deepEqual(championsPasseport(c), ['sbh']);
+  const pages = pagesCarnetWatw(c)!;
+  assert.equal(pages.length, REGLES.traces.carnet.pages.length);
+  assert.deepEqual(pages.filter((p) => p.remplie).map((p) => p.id), ['sbh']);
+  assert.ok(pages[0].anecdote);
+  // Déjà reçue par l'ancienne quête « Le sommet » : rien de plus.
+  const d = nouvelleCollection();
+  d.traces = a(NB_MISSIONS);
+  d.histoire.etape = ETAPES.length;
+  assert.equal(recompenseChampion(d, () => 0), false);
+});
+
+test('Missions : les 5 lutteurs de l’Île des Lutteurs deviennent une quête secondaire', () => {
+  const l = secondairesDisponibles({ ...faitsMontreVides(), victoires: 3, traces: null, ileLutteurs: { perso: 'fantome-x', reste: 4 } } as Parameters<typeof secondairesDisponibles>[0]);
+  const m = l.find((x) => x.id === 'ile-lutteurs');
+  assert.ok(m && m.cible === 'fantome-x' && /encore 4/.test(m.texte));
+});

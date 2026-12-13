@@ -53,6 +53,8 @@ export type FaitsMissions = FaitsMontre & {
   defi?: { perso: string; adversaire: string } | null;
   /** Le lutteur de l'avis de recherche, s'il est dans le monde ; le Coureur, s'il est passé. */
   avis?: string | null; coureur?: string | null;
+  /** L'Île des Lutteurs (ponts ouverts) : le prochain lutteur de la semaine à battre, et combien il en reste. */
+  ileLutteurs?: { perso: string; reste: number } | null;
   /** La mission de Saint-Barth en cours (src/moteur/traces.ts) ; null : Saint-Barth fini ; absent : l'ancienne
    * histoire mène encore (anciens tests, écrans sans monde). Présent, l'ancienne histoire devient une « Leçon ». */
   traces?: VueTraces | null;
@@ -116,6 +118,8 @@ export function secondairesDisponibles(f: FaitsMissions): Mission[] {
   if (f.papa) l.push(sec('papa', 'papa', f.papa.perso, { lieu: f.papa.lieu }));
   if (f.avis) l.push(sec('avis', 'avis', f.avis));
   if (f.coureur) l.push(sec('coureur', 'coureur', f.coureur));
+  // Les 5 lutteurs de l'Île des Lutteurs : une quête secondaire (Corentin, 12/12/2026 : ils ne finissent plus Saint-Barth).
+  if (f.ileLutteurs) l.push(sec('ile-lutteurs', 'ileLutteurs', f.ileLutteurs.perso, { reste: String(f.ileLutteurs.reste) }));
   return l;
 }
 

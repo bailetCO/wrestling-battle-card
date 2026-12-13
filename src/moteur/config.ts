@@ -1087,8 +1087,30 @@ export const REGLES = {
   // `missionQuad` : la mission qui donne le quad ; `missionVisite` : la mission où Darius invite à New York (le
   // mi-parcours de Saint-Barth est atteint dès qu'elle commence) ; `missionMax` / `faitsMax` : bornes de la sauvegarde.
   traces: {
-    primes: [0, 20, 30, 30, 40, 50, 40, 50, 60, 50, 60, 60, 70, 80, 60, 80, 80, 100, 60, 0, 0] as readonly number[],
+    primes: [0, 20, 30, 30, 40, 50, 40, 50, 60, 50, 60, 60, 70, 80, 60, 80, 80, 100, 60, 100, 150] as readonly number[],
     missionQuad: 15, missionVisite: 9, missionMax: 60, faitsMax: 60,
+    // Le bunker s'ouvre quand la mission du cocotier tombé (18) est finie : Cocoach y attend (missions 19 et 20).
+    missionBunker: 19,
+    // Le carnet de voyage WATW que Cocoach confie au champion de Saint-Barth (Corentin, 13/12/2026) : une page par
+    // destination du tour du monde (docs/monde-ouvert/histoire-guidee.md, partie 5). Une page se remplit quand son
+    // champion est battu ; son anecdote vient de Corentin (en attendant : une de sa maison, REGLES.corentin.anecdotes).
+    carnet: {
+      titre: 'Carnet de voyage WATW', sousTitre: 'Wrestling Around The World · 2014-2016',
+      pages: [
+        { id: 'sbh', nom: 'Saint-Barth', anecdote: 'En 2014, j’ai fait le tour du monde avec Wrestling Around The World : un grand voyage pour découvrir les luttes traditionnelles.' },
+        { id: 'usa', nom: 'USA' }, { id: 'france', nom: 'France' }, { id: 'suisse', nom: 'Suisse' }, { id: 'italie', nom: 'Italie' },
+        { id: 'grece', nom: 'Grèce' }, { id: 'turquie', nom: 'Turquie' }, { id: 'bulgarie', nom: 'Bulgarie' }, { id: 'nord', nom: 'Le train du Nord' },
+        { id: 'ouzbekistan', nom: 'Ouzbékistan' }, { id: 'asie', nom: 'Asie centrale' }, { id: 'japon', nom: 'Japon' }, { id: 'azerbaidjan', nom: 'Azerbaïdjan' },
+        { id: 'caucase', nom: 'Caucase' }, { id: 'senegal', nom: 'Sénégal' }, { id: 'bretagne', nom: 'Bretagne' }, { id: 'russie', nom: 'Russie' },
+        { id: 'mongolie', nom: 'Mongolie' }, { id: 'bresil', nom: 'Brésil : Rio' },
+      ] as { id: string; nom: string; anecdote?: string }[],
+    },
+    // Ce que dit Cocoach à la fin d'un combat au bunker.
+    combat: { gagne: 'Pas mal du tout ! Viens me voir : on n’a pas fini, tous les deux.', gagneChampion: 'Tu m’as battu, champion. Viens me voir, j’ai quelque chose pour toi.',
+      perdu: 'Pas encore, Coach. Reprends ton souffle et reviens quand tu veux.' },
+    // Après la dernière mission : l'appel de Darius (le ticket pour les USA, le Mondial) et ce que dit Cocoach ensuite.
+    fin: { titre: 'Le ticket pour les USA', objectif: 'Darius t’attend au Hall : ton ticket pour New York est prêt. Au bout du voyage : le Mondial, à Rio !', cible: 'piste-hall',
+      apres: 'Tu es le champion de Saint-Barth, Coach. Mon carnet est dans ton sac : la prochaine page t’attend à New York.' },
     // L'objet que Cocoach a caché sur l'Île Montagne (mission 5) : il n'est montré que pendant que le joueur le cherche.
     trace: { id: 'montagne-trace', nom: 'Un vieux sac de sport', lieu: 'montagne', x: 13, z: 4.5 },
   },
@@ -3040,7 +3062,8 @@ export const REGLES = {
   combatBD: {
     // Les combats du monde qui se jouent en BD : tous depuis le 12/12/2026 (Corentin). Les mêmes noms que
     // REGLES.monde.combats ; « tour » couvre aussi les duels de maison et les arènes de quartier de New York.
-    adversaires: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis', 'tour'] as readonly string[],
+    // « cocoach » : les deux combats de Cocoach au bunker (missions 19 et 20 de Saint-Barth, src/moteur/traces.ts).
+    adversaires: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis', 'tour', 'cocoach'] as readonly string[],
     directions: { attaque: 'haut', defense: 'bas', feinte: 'gauche', contre: 'droite' } as const,
     glisseMinPx: 40, // en dessous, le glissé ne compte pas
     // Règles propres au combat BD (Corentin, 11/12/2026) ; le jeu de cartes classique ne les applique pas.

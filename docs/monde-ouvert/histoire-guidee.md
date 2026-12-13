@@ -197,4 +197,18 @@ reste simple en attendant son modèle 3D ; la vidéo de Cocoach (mission 14) aur
 - Essais : scènes `traces-sac`, `traces-video`, `traces-quad` ; robot `GUIDAGE=1` (parties 9 à 12).
 - En attente : l'illustration de la vidéo et le modèle 3D du quad (page « Pièces à joindre » et session locale) ;
   d'ici là, la vidéo montre le fond `entrainement.webp` et le quad garde la forme de la trottinette.
-**Étape 3 : la fin de Saint-Barth.** À faire.
+**Étape 3 : la fin de Saint-Barth (13/12/2026, fait).** QCM de Corentin : l'épreuve est un combat contre Cocoach
+au niveau Légendaire ; le champion est Cocoach Champion du Monde ; le carnet WATW est dans le Sac ; la mission 20 finit
+Saint-Barth (les 5 lutteurs de l'Île des Lutteurs restent une quête secondaire).
+- Mission 18 finie : le bunker s'ouvre (`REGLES.traces.missionBunker`), Cocoach y attend. Mission 19 : il se présente,
+  puis le combat au niveau Légendaire (`lancerCocoachBunker`, en BD, en jouant soi-même). Mission 20 : « ? », le combat
+  de champion (Champion du Monde), puis le dernier dialogue (le carnet, image provisoire : fond `histoire.webp`).
+- À la fin : la récompense de l'ancienne quête « Le sommet » (une légendaire manquante et la carte de Darius, jamais
+  deux fois : `recompenseChampion`, `sommetRecu`), le tampon SBH « Champion » du passeport, le carnet de voyage WATW
+  dans le Sac (`REGLES.traces.carnet`, une page par destination), Saint-Barth fini (le guichet des USA s'ouvre) et
+  l'appel de Darius (`REGLES.traces.fin` : le ticket, le Mondial à Rio).
+- Une victoire au bunker compte aussi pour les anciennes quêtes 32 et 33 ; un joueur qui les avait déjà réussies
+  passe le combat, mais revoit Cocoach pour la suite.
+- Essais : scènes `traces-bunker`, `traces-champion`, `traces-fin` ; robot `GUIDAGE=1` (parties 13 à 15).
+- En attente : l'anecdote de Corentin pour la page Saint-Barth (en attendant : une de sa maison) et une illustration
+  pour la scène du carnet.

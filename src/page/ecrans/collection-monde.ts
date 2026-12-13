@@ -191,7 +191,7 @@ function sourceEnCours(carriere: boolean): { source: SourceCombat; ou: string } 
   if (S.malik) return { source: 'malik', ou: 'malik' };
   if (S.fantomeIle !== null) return { source: 'ileLutteurs', ou: 'lutteurs' };
   // Le Rival, Toto, le Coureur jouent une carte sous leur propre nom : ce n'est pas ce lutteur que le joueur affronte.
-  if (S.avis || S.rivalMonde || S.coureur || S.toto || S.defiJour) return null;
+  if (S.avis || S.rivalMonde || S.coureur || S.toto || S.cocoachBunker !== null || S.defiJour) return null;
   return carriere ? { source: 'carriere', ou: 'carriere' } : null;
 }
 function apresVictoire(carte: string, gain: GainCarnet | null, qui: string, pieces: number, suite: string, trophee: boolean): string {

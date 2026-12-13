@@ -30,7 +30,7 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { defiCoureur, defiRival, rivalPresent, gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, ACTIONS_POUR_TOUS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, estInterdite, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, defMalik, avecGrade, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { defiCoureur, defiRival, rivalPresent, gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, ACTIONS_POUR_TOUS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, estInterdite, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, defMalik, avecGrade, avecDeck, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
@@ -1611,6 +1611,21 @@ export function lancerToto() {
   S.toto = true;
   S.bonusCeCombat = false;
 }
+// Cocoach, au bunker (missions 19 et 20 de Saint-Barth, src/moteur/traces.ts) : le coach du joueur (ou une carte de
+// son équipe) contre Cocoach au niveau `grade` (3 : Légendaire, 4 : Champion du Monde), avec le deck et l'ordinateur
+// de ce niveau (REGLES.rival). Le joueur joue lui-même (combat BD).
+export function lancerCocoachBunker(grade: number, lutteur?: string) {
+  const moi = moiMonde(lutteur);
+  if (!moi) return;
+  const g = Math.max(1, Math.min(grade, R_.rival.decks.length));
+  ordiImpose = { ...avecDeck(avecGrade(COCOACH_RIVAL, g), R_.rival.decks[g - 1]), nom: 'Cocoach' };
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true; quiMondePret = null; // son style vient de sa carte
+  preparerBD('cocoach', 'bunker-coco', 'bunker-coco');
+  lancer(moi, ID_RIVAL, nouvelleGraine(), false, R_.rival.ordinateur[g - 1]);
+  S.cocoachBunker = g;
+  S.bonusCeCombat = false;
+}
 // Le personnage d'événement qui court d'île en île (règles dans src/moteur/coureur.ts).
 export function lancerCoureur(lutteur?: string) {
   const moi = moiMonde(lutteur), d = defiCoureur(S.collection.coureur);
@@ -1673,6 +1688,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.rivalMonde = false;
   S.coureur = false;
   S.toto = false;
+  S.cocoachBunker = null;
   S.fantomeIle = null;
   S.ordiEnLigne = false;
   S.HUMAIN = 0;

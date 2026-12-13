@@ -8,7 +8,8 @@ import { REGLES, lireObjet, nouveauxObjetsCollection } from '../../moteur';
 import { blocMonLutteur, fenetreMonLutteur, fenetreSkin } from './mon-lutteur';
 import { brancherEquipeMonde, htmlEquipeMonde } from './equipe-monde';
 import { htmlObjetsRares } from './sac-rares';
-import { htmlPasseportSac } from './sac-passeport';
+import { htmlCarnetWatw, htmlPasseportSac } from './sac-passeport';
+import { championsPasseport, pagesCarnetWatw } from '../traces';
 import { iconeObjet } from './objets';
 import { nomObjet } from '../objets';
 import { niveauClub } from '../collection';
@@ -32,7 +33,8 @@ export function fenetreSac(message = ''): void {
     <p class="note sac-note">Ils se posent sur un lutteur (3 niveaux) et comptent en combat. Pour les poser : le Râtelier de la Forge.</p>
     ${utilisables.length ? `<ul class="sac-trouvailles utilisables">${utilisables.map(([id, n]) => `<li>${iconeObjet(id)}<span><b>${echap(nomObjet(id))}</b><small>×${n} · objet utilisable</small></span></li>`).join('')}</ul>` : '<p class="note">Aucun pour l’instant.</p>'}
     <button class="secondaire sac-carnet" data-sac-carnet>Carnet des lutteurs</button>
-    ${htmlPasseportSac(S.collection.hall, S.collection.coach)}
+    ${htmlPasseportSac(S.collection.hall, S.collection.coach, championsPasseport(S.collection))}
+    ${htmlCarnetWatw(pagesCarnetWatw(S.collection))}
     <button class="lien" data-sac-fermer>Fermer</button>`, true);
   f.dataset.fenetreSac = '';
   f.querySelector('[data-sac-carnet]')!.addEventListener('click', () => { fermerFenetre(); ouvrirCarnet(); });

@@ -254,8 +254,10 @@ function recompense(c: Collection, i: number, hasard: Hasard): Booster[] {
     ...Array.from({ length: r.rares ?? 0 }, () => ouvrirBooster(c, hasard, 'rare')),
     ...Array.from({ length: r.epiques ?? 0 }, () => ouvrirBooster(c, hasard, 'epique')),
   ];
-  if (r.legendaire) boosters.push(legendaireOfferte(c, hasard));
-  if (r.darius) boosters.push(carteDarius(c, hasard));
+  // Le combat de champion de Saint-Barth (missions, src/page/traces.ts) a déjà donné celles de « Le sommet ».
+  const dejaChampion = ETAPES[i]?.id === 'rival-champion' && !!c.traces?.faits.includes('sommet-recu');
+  if (r.legendaire && !dejaChampion) boosters.push(legendaireOfferte(c, hasard));
+  if (r.darius && !dejaChampion) boosters.push(carteDarius(c, hasard));
   // 0.70.0 : les pièces de l'étape sont révélées avec le reste (avant : seulement une bulle).
   return joindreObjets(boosters, [], r.dollars ?? 0, 'Récompense du mode histoire');
 }
