@@ -559,3 +559,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   ajouter le nouveau combat à côté.
 - Point fragile : une même récompense donnée par deux chemins (ancienne quête et nouvelle mission) doit se garder des
   deux côtés (`sommetRecu` dans les missions, `dejaChampion` dans `histoire.ts`).
+
+### 13/12/2026 — Histoire guidée : les USA, missions 21 à 31 (discussion « histoire guidée »)
+- Fait : l'histoire des USA de bout en bout (vol, lettre de Resul, Manhattan, la Tour, les 3 arènes, le Rival, Cocoach,
+  le champion universitaire), dans la même chaîne que Saint-Barth. Nouveaux pas `lieu`, `arene`, `tour`, `duel`.
+- Appris : Resul et JARVIS existent sur l'île **et** à New York. La flèche de la montre doit d'abord chercher la cible
+  dans le lieu où l'on est (`versCible`), sinon elle renvoie vers l'île.
+- Appris : construire l'aperçu (`construire.mjs`) arrête le petit serveur de l'aperçu ; il faut le relancer avant le robot.
+- Appris : les bulles de dialogue arrivent une à une ; un robot qui vérifie « qui parle » doit regarder la première
+  bulle, pas la liste entière.
+- Point fragile : le mode « lutte au sol » cité par l'entraîneur n'existe pas encore dans les règles du combat.
+

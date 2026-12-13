@@ -2868,7 +2868,7 @@ if (process.env.GUIDAGE) {
   verifier(await p.evaluate(() => document.querySelector('.monde-objectif span')?.textContent === 'La lettre de Resul'), 'USA : la mission principale n\'est pas « La lettre de Resul »');
   await parlerA('facteur');
   const dr = await dialogue();
-  verifier(dr?.qui.includes('Darius'), `USA : la lettre de Resul ne s'ouvre pas (${JSON.stringify(dr)})`);
+  verifier(dr?.qui[0] === 'Resul', `USA : la lettre de Resul ne s'ouvre pas (${JSON.stringify(dr)})`);
   await cliche('usa-resul');
   await finirDialogue(); await pause(800);
   await parlerA('jarvis'); await finirDialogue(); await pause(800);

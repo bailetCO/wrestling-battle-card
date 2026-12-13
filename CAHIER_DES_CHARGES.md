@@ -2051,6 +2051,16 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   l'ancienne quête « Le sommet », jamais deux fois), le tampon SBH « Champion » du passeport. Saint-Barth est alors
   fini : le guichet des USA s'ouvre et Darius appelle (le ticket pour New York, le Mondial à Rio). Les 5 lutteurs de
   l'Île des Lutteurs ne finissent plus Saint-Barth : ils restent une quête secondaire.
+- **L'histoire des USA** (13/12/2026 ; `REGLES.traces` : `finSbh`, `finUsa`, `persosUsa`, `championUsa`,
+  `appelFinUsa`) : les missions 21 à 31 suivent celles de Saint-Barth, dans la même chaîne. Acte 6 « New York » : le vol
+  (arriver à New York), la lettre de Resul (Resul puis JARVIS), Manhattan (l'étudiante, puis le métro de Midtown).
+  Acte 7 « La Tour » : Dan Mercer, l'entraîneur universitaire de la Tour (monter à l'étage 3, puis revenir le voir),
+  puis les trois arènes (Tyrell Banks, Jake Morrow, Victor Stern). Acte 8 « Le champion » : le duel contre le Rival
+  Enzo Varga à Times Square, le test de Cocoach dans Manhattan, puis Brody Callahan, le champion universitaire (combat
+  de champion). Mission 31 : il donne la page USA du carnet WATW, le tampon USA « Champion » et 2 boosters épiques ;
+  les USA sont finis et Darius annonce la France (page suivante, pas encore construite). Les duels se jouent en BD,
+  en jouant soi-même (`duelTraces`), et se retentent à volonté. Les missions des USA n'apparaissent que si l'aventure
+  des USA est sortie ; sinon la mission principale reste la Route des Nations.
 - **Félicitations de Darius et quête mystère** (Corentin, 08/12/2026 ; `REGLES.mystere`, règles dans
   `src/moteur/quete-mystere.ts`) : toutes les `felicitationToutesLes` (5) quêtes d'histoire réussies, Darius de la
   Maison du club est en alerte et donne un booster rare (un seul, même si plusieurs paliers ont été franchis).

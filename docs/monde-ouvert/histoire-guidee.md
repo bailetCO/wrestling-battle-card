@@ -212,3 +212,16 @@ Saint-Barth (les 5 lutteurs de l'Île des Lutteurs restent une quête secondaire
 - Essais : scènes `traces-bunker`, `traces-champion`, `traces-fin` ; robot `GUIDAGE=1` (parties 13 à 15).
 - En attente : l'anecdote de Corentin pour la page Saint-Barth (en attendant : une de sa maison) et une illustration
   pour la scène du carnet.
+
+**Les USA : missions 21 à 31 (13/12/2026, fait).** Demande de Corentin : « tout jusqu'à la fin de l'histoire US ».
+- Une seule chaîne de missions : Saint-Barth de 0 à 20 (`FIN_SBH`), les USA de 21 à 31 (`FIN_USA`). Nouveaux pas :
+  arriver dans un lieu (`lieu`), battre un champion d'arène (`arene`), monter dans la Tour (`tour`), gagner un duel
+  d'histoire (`duel`, combat BD `duel`, `lancerDuelTraces`).
+- Les personnages ajoutés (`REGLES.traces.persosUsa`) : Enzo Varga (Times Square), Cocoach (Manhattan), Dan Mercer
+  et Brody Callahan (Tour des Champions). Ils n'apparaissent que pendant leur mission.
+- Fin : 2 boosters épiques (`recompenseChampionUsa`, jamais deux fois), tampon USA « Champion », page USA du carnet,
+  aventure USA finie, appel de Darius vers la France.
+- Essais : scènes `usa-resul`, `usa-tour`, `usa-rival`, `usa-champion` ; robot `GUIDAGE=1` (parties 16 à 19).
+- En attente : la « lutte au sol (temps de contrôle) » annoncée par Dan Mercer n'est qu'un dialogue (règle à décider) ;
+  l'anecdote de la page USA (provisoire : mars 2015, NCAA) à confirmer ; les USA restent fermés aux joueurs (essai).
+
