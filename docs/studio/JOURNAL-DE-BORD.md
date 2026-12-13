@@ -594,3 +594,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   toujours donner `color` aux boutons.
 - Suite : nouvelle discussion avec Higgsfield complet → images du style (médaillon, ruban, rayons, trottinette, cadres),
   puis passage dans le jeu, écran par écran, dans l'ordre du guide.
+- 13/12/2026 (suite) : les 6 images « Or & Émail » sont générées avec Higgsfield et rangées dans `public/ui/or-email/`
+  (médaillon, rayons, trottinette, cadre venus d'une autre discussion ; ruban et bouton d'action d'ici, faits avec les
+  icônes du jeu en référence). Appris : Higgsfield ne peut pas recevoir un fichier envoyé depuis le conteneur
+  (upload.higgsfield.ai bloqué) ; il va le chercher lui-même par une adresse publique (version de test, `…/test/ui/…`).
+  Appris : deux discussions peuvent générer les mêmes images ; regarder l'historique Higgsfield avant de lancer.

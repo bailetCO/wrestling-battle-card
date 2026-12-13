@@ -92,9 +92,17 @@ Arrondis : 26 px (carte), 18-22 px (panneaux), 20 px (tuiles), rond pour les bou
 
 - On garde les icônes peintes du jeu (`public/ui/icones`, `public/ui/monde`) ; elles **sortent** des cadres.
 - Fonds d'écran : toujours les 17 illustrations de `public/ui/fonds/` (règle de CLAUDE.md).
-- Images à créer pour ce style (Higgsfield, dans une discussion qui a le connecteur complet) : médaillon étoile de mission,
-  rayons dorés, ruban orange, icône trottinette peinte, cadres de fenêtre. Toujours : fond transparent, style peint
-  « jeu mobile », or chaud et bleu nuit, lumière venant d'en haut à gauche, sans texte dans l'image.
+- Images du style, dans `public/ui/or-email/` (Higgsfield, choisies par Corentin le 13/12/2026) :
+  | Fichier | Usage |
+  |---|---|
+  | `medaillon.webp` | médaillon étoile de la carte de mission et de l'écran de victoire |
+  | `ruban.webp` | ruban orange « MISSION ACCOMPLIE » (le texte est posé par le code) |
+  | `rayons.webp` | rayons dorés qui tournent derrière une victoire |
+  | `trottinette.webp` | bouton Véhicule |
+  | `cadre.webp` | cadre de fenêtre (étirable : bordure d'or égale sur les 4 côtés) |
+  | `bouton-action.webp` | fond du gros bouton d'action (Parler, Combattre, Ouvrir…) |
+- Nouvelle image : fond transparent, style peint « jeu mobile », or chaud et bleu nuit, lumière en haut à gauche, sans texte ;
+  donner en référence les icônes du jeu (`public/ui/icones/bouton-sac.webp`, `bouton-coffre.webp`) pour garder le même rendu.
 
 ## 8. Ordre de passage dans le jeu
 
@@ -111,3 +119,4 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
 ## Journal du guide
 
 - 13/12/2026 : création, direction « Or & Émail » choisie par Corentin.
+- 13/12/2026 : les 6 images du style ajoutées (`public/ui/or-email/`).
