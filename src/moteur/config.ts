@@ -328,6 +328,8 @@ export const REGLES = {
   //   à moins de revoirApresMs d'écart (les allers-retours par une porte ne le remontrent pas).
   orEmail: {
     machine: { pasMs: 18, pasMinMs: 6, dureeMaxMs: 1400, longueurMin: 12 },
+    // Le ruban de mission (5A) : sa gélule de distance se cache tout près du but (mètres).
+    mission: { distanceCacheeM: 3 },
     rideau: { fermeMs: 260, tenuMs: 120, ouvreMs: 380 },
     titreLieu: { dureeMs: 2600, revoirApresMs: 120_000 },
     // - voyage : le voyage déguisé en bateau (audit 11B) : dureeMs à l'écran, le lieu change à partirA de la durée
@@ -2651,6 +2653,7 @@ export const REGLES = {
           johnny: ['Fidèle au poste… et en garde ! Viens voir, Coach.', 'Hé, pas devant le stand ! Bon, allez, une seule.'],
           yalouz: ['Tu testes la solidité de la tenue ? Elle tient. À moi !', 'En garde, Coach ! C’est du solide, tu vas voir.'],
           yanis: ['Doucement, Coach, c’est tout neuf ! Allez, en garde.', 'Un bon équipement, c’est déjà un point de gagné… Viens voir !'],
+          darius: ['Doucement, Coach ! J’ai encore de beaux restes… En garde !', 'Une prise sur Darius ? Montre-moi ce que tu as appris !', 'Pas de cadeau au dojo, Coach. Allez, en garde !'],
         } as Record<string, string[]>,
         defaut: ['Hé ! Tu veux lutter ? Attention, je me défends !', 'Oh ! En garde, Coach… enfin, je crois que c’est comme ça.'] as string[],
         encoreToi: ['Encore toi ? Bon… en garde, une dernière fois !', 'Encore ? Tu ne te fatigues jamais, Coach !'] as string[],
@@ -3686,7 +3689,9 @@ export const REGLES = {
       villeNuit: 0.6,
       lieuParDefaut: 'ile',
     },
-    musique: { volume: 0.22, victoire: 0.4, prechargerApresMs: 8000 },
+    // `fanfareApres` : la fanfare de victoire part après la foule (secondes : plus tard quand l'adversaire est tombé, la
+    // foule dure plus longtemps) ; `fanfareTropTardMs` : un fichier arrivé plus tard que ça ne joue pas (la fête est passée).
+    musique: { volume: 0.22, victoire: 0.4, prechargerApresMs: 8000, fanfareApres: { tombe: 0.9, points: 0.45 }, fanfareTropTardMs: 2500 },
     fondu: { entreeMs: 1500, sortieMs: 1000 },
     boucle: { recouvrementMs: 50, seuilSilence: 0.0005 },
     veilleMs: 700,

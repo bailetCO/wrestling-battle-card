@@ -85,6 +85,8 @@ Arrondis : 26 px (carte), 18-22 px (panneaux), 20 px (tuiles), rond pour les bou
 | Étiquette de personnage | gélule émail bordée d'or, rond orange « ! » si quelque chose l'attend, petite flèche or dessous |
 | Message (Darius…) | bandeau émail serti d'or au centre de l'écran, portrait rond serti, point rouge « non lu » |
 | Écran de victoire | monde flouté et assombri, rayons or qui tournent (40 s), médaillon, **ruban orange** « MISSION ACCOMPLIE », carte de gains, bulle crème de Darius, « suite » en pointillés or, bouton CONTINUER gemme |
+| Fête de mission (9A, 13/12/2026) | la fête courte de « Mission accomplie » dans le monde (`.oe-fete`, `feter()`) : voile émail, rayons qui tournent plus vite que l'écran de victoire (16 s, c'est un moment bref), médaillon, ruban orange, titre de la mission, gélule de gain ; s'en va seule après `REGLES.orEmail.fete.dureeMs` (un toucher l'abrège), puis l'appel de Darius tient lieu de bulle et de bouton. L'écran de victoire complet (ligne au-dessus) reste celui de la fin d'un combat |
+| Voyage déguisé (11B, 13/12/2026) | le trajet en bateau ou en navette entre deux îles (`.oe-voyage`, `voyageDeguise()`) : l'illustration `voyage-bateau.webp` plein écran, ruban « Cap sur {lieu} », astuce de Darius dans une gélule émail ; le changement de lieu se fait caché derrière, un appui l'abrège |
 | Fenêtre (règle générale) | voile nuit 75 %, panneau émail serti d'or 3 px, titre en ruban ou en or, un seul bouton gemme |
 | Combat de l'arène (13/12/2026) | score « retransmission » : deux plaques d'émail coloré bordées d'or, **rouge = toi** (`#f0606e → #c8303f → #8a1626`, `--ar-rouge`), **bleu = l'adversaire** (`#6fb0ff → #2f6fd0 → #173f86`, `--ar-bleu`), score dans un écrin émail serti, périodes gagnées en gemmes d'**or (= victoire)** ; au milieu la plaque du chrono, émail nuit sertie d'or. Règle en une ligne + rond « ? » serti (le texte entier se déplie) ; détail du tour replié en gélule |
 | Gros plan animé (7C) | dans la case de la technique du combat BD : court film sans son qui remplit la case (`.bd-gros-plan`, ralenti `REGLES.combatBD.grosPlans.vitesse`), dégradé sombre en bas, l'onomatopée (« BAM ! +4 ») reste devant |
@@ -104,7 +106,7 @@ Tout est dans `src/page/or-email.css` (importé en dernier : il l'emporte) et `s
 | Contour du texte sur le monde | `--oe-contour` | `.oe-o` |
 | Pastille | — | `.oe-pastille` |
 | Ruban orange | `--oe-img-ruban` | `.oe-ruban` (texte posé par le code) |
-| Images du style | `--oe-img-medaillon`, `--oe-img-ruban`, `--oe-img-rayons`, `--oe-img-cadre` (posées par `or-email.ts`, le chemin change entre les versions) | — |
+| Images du style | `--oe-img-medaillon`, `--oe-img-ruban`, `--oe-img-rayons`, `--oe-img-cadre`, `--oe-img-cadran`, `--oe-img-voyage-bateau` (posées par `or-email.ts`, le chemin change entre les versions) | — |
 
 Composants déjà en place : le ruban de la mission (`.monde-objectif` : médaillon, « MISSION 3 », distance en gélule
 orange, titre, « +N »), les raccourcis sous la Montre (`.monde-raccourcis`), les bulles de dialogue (scènes, personnages
@@ -139,6 +141,8 @@ permise que dans la dernière** ; `var(--email) padding-box, var(--oe-serti) bor
   | `trottinette.webp` | bouton Véhicule |
   | `cadre.webp` | cadre de fenêtre (étirable : bordure d'or égale sur les 4 côtés) |
   | `bouton-action.webp` | fond du gros bouton d'action (Parler, Combattre, Ouvrir…) |
+  | `cadran.webp` | cadran de la Montre (6C) |
+  | `voyage-bateau.webp` | fond du voyage déguisé (11B) : seule illustration plein écran hors des 17 fonds, choisie dans l'audit premium |
 - Nouvelle image : fond transparent, style peint « jeu mobile », or chaud et bleu nuit, lumière en haut à gauche, sans texte ;
   donner en référence les icônes du jeu (`public/ui/icones/bouton-sac.webp`, `bouton-coffre.webp`) pour garder le même rendu.
 
@@ -165,3 +169,6 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
 - 13/12/2026 (audit premium 8A, 8C) : le combat de l'arène (§ 5, ligne « Combat de l'arène ») : rouge et bleu en émail pour
   les deux coins, or pour les périodes gagnées ; le piège de la couleur seule dans un fond à couches (§ 5, « Dans le code »).
 - 13/12/2026 (audit premium, vague 6) : gros plan animé, film de fête, intro en navette (§ 5) et la règle des films (§ 6).
+- 13/12/2026 (revue de fin de lot) : la fête de mission (9A) et le voyage déguisé (11B) décrits au § 5 ; `cadran.webp` et
+  `voyage-bateau.webp` au § 7. Les durées des fondus de sortie (fête, voyage, intro) passent au CSS par `--oe-sortie`, posée
+  depuis `REGLES.orEmail` (un seul chiffre à régler).

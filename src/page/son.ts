@@ -189,14 +189,14 @@ export function prechargerBoucle(cle: string) { void telecharger(cle); }
 
 // La fanfare de victoire (12B) : une fois, sur l'écran de fin (la musique du combat s'y tait). Si le fichier arrive trop
 // tard (premier combat, réseau lent), elle ne joue pas : la fête est passée.
-const FANFARE = 'musique-victoire', FANFARE_TROP_TARD_MS = 2500;
+const FANFARE = 'musique-victoire';
 export function fanfare(apres = 0) {
   const r = reglages();
   const a = ctx;
   if (!a || !debloque || !r.son || !r.musique || r.volume <= 0) return;
   const demande = Date.now();
   void chargerSon(FANFARE).then((b) => {
-    if (!b || Date.now() - demande > FANFARE_TROP_TARD_MS) return;
+    if (!b || Date.now() - demande > REGLES.son.musique.fanfareTropTardMs) return;
     jouerTampon(a, b, reglages().volume * REGLES.son.musique.victoire, a.currentTime + 0.01 + Math.max(0, apres - (Date.now() - demande) / 1000));
   });
 }
@@ -349,7 +349,7 @@ export function sonFin(cle: string, gagne: boolean, tombe: boolean) {
   if (finsJouees.has(cle)) return;
   finsJouees.add(cle);
   jouer(gagne ? 'victoire' : 'defaite', tombe ? 0.6 : 0.15);
-  if (gagne) fanfare(tombe ? 0.9 : 0.45); // la foule, puis la fanfare (12B)
+  if (gagne) fanfare(REGLES.son.musique.fanfareApres[tombe ? 'tombe' : 'points']); // la foule, puis la fanfare (12B)
   vibrer(gagne ? 'victoire' : 'defaite');
 }
 

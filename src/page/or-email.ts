@@ -218,7 +218,7 @@ export function feter(o: Fete): number {
     if (parti) return;
     parti = true;
     window.clearTimeout(minuteur);
-    el.classList.add('of-sortie');
+    el.style.setProperty('--oe-sortie', `${F.sortieMs}ms`); el.classList.add('of-sortie');
     window.setTimeout(() => { el.remove(); o.fin?.(); }, calme ? 0 : F.sortieMs);
   };
   const duree = calme ? F.dureeCalmeMs : F.dureeMs;
@@ -258,7 +258,7 @@ export function introNavette(fin: () => void): void {
     if (fini) return;
     fini = true;
     minuteurs.forEach((m) => window.clearTimeout(m));
-    v.classList.add('oi-sortie');
+    v.style.setProperty('--oe-sortie', `${I.sortieMs}ms`); v.classList.add('oi-sortie');
     window.setTimeout(() => { v.remove(); introEnCours = false; }, I.sortieMs);
     fin();
   };

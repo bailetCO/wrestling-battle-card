@@ -74,6 +74,8 @@ body.monde-fenetre .monde-raccourcis, body.dans-monde:has(.mp-voile, .revelation
 /* Les raccourcis (cadeau, coffre, Noël, championnat) : à droite, sous la Montre, loin de la mission. */
 .monde-raccourcis { position: absolute; z-index: 3; right: 12px; top: calc(204px + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 10px; }
 .monde-raccourcis[hidden] { display: none; }
+/* Écran court (iPhone SE, petit Android) : la colonne descendrait sur la Trottinette ; les raccourcis passent en ligne. */
+@media (max-height: 640px) { .monde-raccourcis { flex-direction: row-reverse; } }
 .mr-pastille { position: relative; width: 52px; height: 52px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mr-pastille .mr-ico { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; translate: -50% -55%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
 .mr-pastille .oe-pastille { position: absolute; top: -7px; right: -7px; }
@@ -118,6 +120,8 @@ body.monde-fenetre .monde-raccourcis, body.dans-monde:has(.mp-voile, .revelation
 .replique-bulle b, .r-cocoach .replique-bulle b, .r-marwan .replique-bulle b, .r-johnny .replique-bulle b, .r-cocoach.ami .replique-bulle b { position: absolute; top: -13px; left: 12px; padding: 4px 12px 3px; border-radius: 9px; background: var(--oe-serti); color: #0a2250; font: 800 13px/1.1 var(--police); letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 2px 0 #7a5416, 0 4px 8px rgba(0, 0, 0, .3); }
 .r-cocoach .replique-bulle b { left: auto; right: 12px; }
 .replique-bulle p { margin: 0; color: #fff; font: 400 16px/1.4 var(--police-texte); }
+/* Le texte qui s'écrit (4A) : la partie pas encore écrite garde sa place, invisible (et sans son ombre). */
+.oe-reste { color: transparent; text-shadow: none; }
 /* Le bouton « Suite » des scènes : la gemme orange, le seul de l'écran ; « Passer » reste discret. */
 .scene-dialogue .scene-boutons .principal, .scene-dialogue [data-suite] { min-height: 52px; border: 3px solid transparent; border-radius: 18px; background: var(--oe-gemme) padding-box, var(--oe-serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(140, 40, 0, .35), var(--oe-tranche); color: #fff; font: 800 18px/1.1 var(--police); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(120, 40, 0, .55); }
 .scene-dialogue .scene-boutons .lien { color: #dbe6f7; font: 700 15px var(--police); }
@@ -126,6 +130,8 @@ body.monde-fenetre .monde-raccourcis, body.dans-monde:has(.mp-voile, .revelation
    rôle et du nom). Le style « vif » reste au choix dans le profil. */
 .monde-carte:not(.mc-theme) { border: 3px solid transparent; border-radius: 22px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 4px 0 #7a5416, 0 14px 30px rgba(0, 0, 0, .5); }
 .monde-voile.libre .monde-carte:not(.mc-theme) { background: linear-gradient(180deg, rgba(29, 79, 150, .9), rgba(10, 34, 80, .9)) padding-box, var(--oe-serti) border-box; }
+/* Une fenêtre libre avec une image ou trois choix (plus transparente, style.css) garde aussi son serti d'or. */
+.monde-voile.libre .monde-carte:not(.mc-theme):is(:has(.mc-image), :has(.mc-choix button:nth-child(3))) { background: linear-gradient(180deg, rgba(29, 79, 150, .8), rgba(10, 34, 80, .8)) padding-box, var(--oe-serti) border-box; }
 .monde-carte h2 { color: var(--or-vif); font: 800 21px/1.2 var(--police); letter-spacing: .02em; }
 .monde-carte p { font-size: 16px; }
 .monde-carte:not(.mc-vif) .mc-bulle, .monde-carte:not(.mc-vif) .mc-reponse { border: 2px solid transparent; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 4px 0 #7a5416, 0 12px 24px rgba(0, 0, 0, .45); }
@@ -233,7 +239,7 @@ body.dans-monde .fenetre .secondaire { border: 2px solid transparent; background
 
 /* ---------- 9. Le voyage déguisé (11B) : la navette quitte le ponton, le ruban, l'astuce de Darius ---------- */
 .oe-voyage { position: absolute; inset: 0; z-index: 40; overflow: hidden; background: #0a2250; cursor: pointer; animation: ov-entree .35s ease-out both; }
-.oe-voyage.ov-fin { animation: ov-sortie .45s ease-in both; }
+.oe-voyage.ov-fin { animation: ov-sortie var(--oe-sortie, .45s) ease-in both; } /* durée : REGLES.orEmail.voyage.sortieMs */
 .ov-image { position: absolute; inset: -6%; background: var(--oe-img-voyage-bateau) center bottom / cover no-repeat; transform-origin: 50% 70%; animation: ov-traversee var(--oe-duree, 2800ms) ease-in-out both; }
 .oe-voyage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 25, 58, .55) 0%, transparent 26%, transparent 62%, rgba(8, 25, 58, .82) 100%); pointer-events: none; }
 .ov-cap { position: absolute; z-index: 1; left: 0; right: 0; top: calc(64px + env(safe-area-inset-top)); margin: 0; display: grid; justify-items: center; animation: oe-titre-lieu-monte .5s .15s ease-out both; }
@@ -297,7 +303,7 @@ body .combat-bd .bd-tourner { font-size: 15.5px; }
 .of-titre { position: relative; margin: 10px 0 0; max-width: 92vw; color: #fff; font: 800 21px/1.2 var(--police); text-shadow: 0 2px 0 #0a2250, 0 0 14px rgba(0, 0, 0, .7); animation: of-monte .4s .65s ease-out both; }
 .of-gain { position: relative; margin: 14px 0 0; padding: 5px 20px 4px; border: 2.5px solid transparent; border-radius: 999px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); color: var(--or-vif); font: 900 30px/1.1 var(--police); animation: of-pop .45s .9s cubic-bezier(.2, 1.6, .4, 1) both; }
 .of-gain small { color: #fff; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
-.oe-fete.of-sortie { animation: of-sortie .35s ease-in both; }
+.oe-fete.of-sortie { animation: of-sortie var(--oe-sortie, .35s) ease-in both; } /* durée : REGLES.orEmail.fete.sortieMs */
 .oe-fete.of-attente, .oe-fete.of-attente * { visibility: hidden; animation: none; }
 @keyframes of-entree { from { opacity: 0; } }
 @keyframes of-sortie { to { opacity: 0; transform: scale(1.04); } }
@@ -352,8 +358,21 @@ body .combat-bd .bd-tourner { font-size: 15.5px; }
 .bloc.tuile-mode:not(.admin) { background: linear-gradient(180deg, rgba(6, 17, 39, .3), rgba(6, 17, 39, .9) 58%) padding-box, var(--fond-mode) center 30% / cover padding-box, var(--oe-serti) border-box; }
 /* Les blocs à illustration ou à teinte propre la gardent, dans le serti (Noël, prochain combat). */
 .bloc.quetes-jetons:not(.admin), .bloc.marche-noel:not(.admin) { background: linear-gradient(180deg, rgba(6, 17, 39, .82), rgba(6, 17, 39, .94)) padding-box, var(--fond-noel) center / cover padding-box, var(--oe-serti) border-box; }
-.bloc.boutique-noel:not(.admin) { background: linear-gradient(160deg, rgba(138, 0, 16, .55), rgba(6, 17, 39, .92)) padding-box, var(--oe-serti) border-box; }
+.bloc.boutique-noel:not(.admin):not(.marche-noel) { background: linear-gradient(160deg, rgba(138, 0, 16, .55), rgba(6, 17, 39, .92)) padding-box, var(--oe-serti) border-box; }
 .bloc.prochain-combat:not(.admin) { background: linear-gradient(160deg, rgba(242, 163, 58, .3), rgba(10, 34, 80, .95)) padding-box, var(--oe-serti) border-box; }
+/* Le Défi du jour garde la salle d'entraînement sous son voile ; le défi Spécial reste rouge (serti rouge et lueur). */
+.bloc.defi-jour:not(.admin) { background: linear-gradient(90deg, rgba(6, 17, 39, .25), rgba(6, 17, 39, .94) 34%) padding-box, var(--fond-defi) center / cover padding-box, var(--oe-serti) border-box; }
+.bloc.defi-jour.special:not(.admin) { background: linear-gradient(90deg, rgba(60, 6, 12, .25), rgba(30, 6, 12, .94) 34%) padding-box, var(--fond-defi) center / cover padding-box, linear-gradient(160deg, #ffb3ba, #e5394a 55%, #8a1626) border-box; box-shadow: var(--oe-relief), 0 0 22px rgba(229, 57, 74, .55), 0 12px 24px rgba(0, 0, 0, .4); }
+/* Les blocs qui signalaient quelque chose par la couleur de leur bord la gardent : le serti prend cette couleur
+   (orange : nouvelle action, tournoi à reprendre, joueur à trouver ; Interclub : bleu préparation, rouge combats). */
+.bloc:not(.admin):is(.perso-alerte, .reprise-tournoi, .trouver) { --oe-teinte: linear-gradient(160deg, #ffd08a, #f6922a 55%, #d9590f); }
+.bloc.phase-guerre.phase-preparation:not(.admin) { --oe-teinte: linear-gradient(160deg, #cfe8ff, #5fb0ff 55%, #2a6fc0); }
+.bloc.phase-guerre.phase-combats:not(.admin) { --oe-teinte: linear-gradient(160deg, #ffb3ba, #e5394a 55%, #8a1626); }
+.bloc:not(.admin):is(.perso-alerte, .reprise-tournoi, .trouver, .phase-preparation, .phase-combats) { background: linear-gradient(180deg, rgba(29, 79, 150, .93), rgba(10, 34, 80, .95)) padding-box, var(--oe-teinte, var(--oe-serti)) border-box; }
+/* Le tableau des perdants : son trait rouge à gauche, à l'intérieur du serti. */
+.bloc.tableau-tournoi.perdants:not(.admin) { box-shadow: inset 4px 0 0 var(--contre), var(--oe-relief), 0 4px 0 #7a5416, 0 12px 24px rgba(0, 0, 0, .4); }
+/* Dans la fiche d'un ami, « Ses stats » et « Ses badges » restent discrets (sans panneau), comme avant. */
+.profil-ami .bloc:not(.admin):is(.pf-mes-stats, .pf-badges) { background: none; border-color: transparent; border-radius: 0; box-shadow: none; }
 .bloc > h2 { color: var(--or-vif); font-family: var(--police); font-weight: 800; letter-spacing: .03em; text-shadow: 0 2px 0 #0a2250; }
 /* Le titre de l'écran, posé sur l'illustration : lettres condensées, contour marine ; le retour, un rond serti. */
 .entete h1 { font: 800 28px/1.1 var(--police); letter-spacing: .03em; text-transform: uppercase; text-shadow: 0 2px 0 #0a2250, 0 0 14px rgba(8, 25, 58, .8); }
@@ -390,5 +409,5 @@ button.place-vide { border-color: var(--or-vif); color: var(--or-vif); font: 800
 .oe-intro .oi-titre { position: relative; max-width: 94vw; box-sizing: border-box; font-size: clamp(13px, calc((92vw - 104px) / (var(--n) * .56)), 24px); opacity: 0; transform: translateY(14px) scale(.92); transition: opacity .5s ease, transform .5s cubic-bezier(.2, 1.3, .4, 1); }
 .oe-intro.oi-titre-vu .oi-titre { opacity: 1; transform: none; }
 .oe-intro .oi-passer { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; min-height: 44px; padding: 0 18px; border: 2px solid transparent; border-radius: 999px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416; color: var(--or-vif); font: 800 14px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; }
-.oe-intro.oi-sortie { animation: oe-film-sort .6s ease-in both; pointer-events: none; }
+.oe-intro.oi-sortie { animation: oe-film-sort var(--oe-sortie, .6s) ease-in both; pointer-events: none; } /* durée : REGLES.orEmail.intro.sortieMs */
 @keyframes oe-film-sort { to { opacity: 0; } }

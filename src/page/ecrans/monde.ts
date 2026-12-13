@@ -407,7 +407,7 @@ function voyageDeguise(lieu: string, partir: () => void) {
   const finir = () => {
     depart();
     clearTimeout(minuteur);
-    ecran.classList.add('ov-fin');
+    ecran.style.setProperty('--oe-sortie', `${V.sortieMs}ms`); ecran.classList.add('ov-fin');
     window.setTimeout(() => { ecran.remove(); if (voyageEnCours === ecran) voyageEnCours = null; }, V.sortieMs);
   };
   window.setTimeout(depart, V.dureeMs * V.partirA);
@@ -1968,7 +1968,7 @@ function majDistanceMission() {
   const ou = enCours?.etat(), lieu = ou ? LIEUX[ou.lieu] : undefined;
   const o = miniPrincipale && lieu ? lieu.objets.find((x) => x.id === miniPrincipale) : undefined;
   const m = o && ou ? Math.round(Math.hypot(o.porte.x - ou.x, o.porte.z - ou.z)) : null;
-  d.hidden = m === null || m < 3;
+  d.hidden = m === null || m < REGLES.orEmail.mission.distanceCacheeM;
   if (m !== null && d.textContent !== `${m} m`) d.textContent = `${m} m`;
 }
 /** « Y aller » depuis la bande du haut ou la liste des missions : la fenêtre se ferme, la flèche est posée. */

@@ -223,6 +223,7 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
   };
   const afficher = () => {
     const e = etapes[i];
+    delete el.dataset.lueur; // la lueur de la rareté sur tout l'écran (audit 9B) : seulement carte de dos, avant de la retourner (jamais sur le récapitulatif)
     if (e.type === 'recap') {
       if (p.sansRecap) return terminer();
       el.innerHTML = `
@@ -284,7 +285,6 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       <header class="rev-tete"><span>${info}</span><button class="lien" data-tout aria-label="Passer : voir toutes les cartes d'un coup">Passer</button></header>
       <p class="rev-aide">${aide}</p>
       <div class="rev-scene">${scene}</div>`;
-    delete el.dataset.lueur; // la lueur de la rareté sur tout l'écran (audit 9B) : seulement carte de dos, avant de la retourner
     el.querySelector('[data-tout]')!.addEventListener('click', (ev) => {
       ev.stopPropagation();
       i = etapes.length - 1;
@@ -341,6 +341,7 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
           film.setAttribute('aria-hidden', 'true');
           film.addEventListener('error', () => film.remove(), { once: true });
           el.prepend(film);
+          film.play?.()?.catch?.(() => film.remove()); // lecture refusée (économie d'énergie) : la lueur seule, comme avant
         }
       }
       else { jouer('booster'); carte?.classList.add('rev-retourne'); el.querySelector('.rev-aide')!.textContent = aideFace; }

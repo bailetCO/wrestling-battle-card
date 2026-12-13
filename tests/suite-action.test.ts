@@ -151,7 +151,8 @@ test('Semblant : chaque créateur qui a son modèle a ses phrases à lui (2 ou 3
   assert.equal(new Set(toutes).size, toutes.length, 'aucune phrase en double');
   assert.equal(phrasesSemblant('vestiaire-gardien'), F.phrases.eric);
   assert.equal(phrasesSemblant('ecole-eric'), F.phrases.eric, 'la même personne, où qu’elle soit (tenue incognito)');
-  assert.equal(phrasesSemblant('club-darius'), F.defaut);
+  assert.equal(phrasesSemblant('club-darius'), F.phrases.darius, 'Darius a son modèle (audit 3C) : ses phrases à lui');
+  assert.equal(phrasesSemblant('tour-coach'), F.defaut, 'sans modèle : les phrases communes');
   assert.equal(modelePrevu('boutique-evenement'), 'marwan');
 });
 

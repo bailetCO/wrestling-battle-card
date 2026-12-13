@@ -106,15 +106,17 @@ export function ecranBD(qui: string, suite: () => void, perso: string | null = n
   const caseLieu = (classe = '') => `<div class="bd-case bd-lieu ${classe}"><div class="bd-adv">${portrait(e.joueurs[1].def)}</div></div>`;
 
   // Le pack d'impact (audit 7A) : un point marqué se sent. Le score affiché garde l'ancien chiffre jusqu'à ce que les
-  // points l'atteignent.
+  // points l'atteignent. Quand le tour a fini une période (sans finir le combat), l'en-tête montre déjà la période
+  // suivante, remise à 0 - 0 : l'éclair et la secousse restent, mais les points ne volent pas vers ce score (comme l'arène).
   function frapper(c: CaseBD) {
     if (!c.points[0] && !c.points[1]) return;
     const j: 0 | 1 = c.points[0] > 0 && c.points[0] >= c.points[1] ? 0 : 1;
-    const cible = page.querySelector<HTMLElement>('.bd-technique'), vers = page.querySelector<HTMLElement>(`.bd-camp.${j ? 'lui' : 'moi'} em`);
+    const vole = !(c.finPeriode && !e.termine);
+    const cible = page.querySelector<HTMLElement>('.bd-technique'), vers = vole ? page.querySelector<HTMLElement>(`.bd-camp.${j ? 'lui' : 'moi'} em`) : null;
     if (!cible) return;
     if (vers) vers.textContent = String(c.score[j] - c.points[j]);
     vibrer(j ? 'encaisse' : 'marque');
-    impact({ cible, secouer: page, points: c.points[j], vers, camp: j ? 'lui' : 'moi', arrivee: () => { if (vers) vers.textContent = String(c.score[j]); } });
+    impact({ cible, secouer: page, points: vole ? c.points[j] : undefined, vers, camp: j ? 'lui' : 'moi', arrivee: () => { if (vers) vers.textContent = String(c.score[j]); } });
   }
 
   let holo: Hologramme | null = null;
@@ -185,8 +187,11 @@ export function ecranBD(qui: string, suite: () => void, perso: string | null = n
         <button class="bd-tourner">${T.page}</button>`;
       const video = page.querySelector<HTMLVideoElement>('.bd-gros-plan');
       if (video) {
+        // Si le film ne se charge pas, ou si le téléphone refuse de le lancer (économie d'énergie), les icônes reviennent.
+        const repli = () => { video.closest('.bd-technique')?.classList.remove('a-gros-plan'); video.remove(); };
         video.playbackRate = REGLES.combatBD.grosPlans.vitesse;
-        video.addEventListener('error', () => { video.closest('.bd-technique')?.classList.remove('a-gros-plan'); video.remove(); }, { once: true });
+        video.addEventListener('error', repli, { once: true });
+        video.play?.()?.catch?.(repli);
       }
       frapper(c);
       return;
