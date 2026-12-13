@@ -1,0 +1,118 @@
+{
+ "temps": 0.4644,
+ "premier": 0.093,
+ "duree": 30.0,
+ "plans": [
+  {
+   "type": "clip",
+   "clip": "intro",
+   "debut": 0.3,
+   "temps": 8,
+   "titres": [
+    "t-ile"
+   ]
+  },
+  {
+   "type": "plein",
+   "img": "nu-port.png",
+   "mouv": "bas",
+   "temps": 4,
+   "titres": [
+    "t-archipel"
+   ]
+  },
+  {
+   "type": "telephone",
+   "img": "jour-darius.png",
+   "temps": 4,
+   "titres": [
+    "t-darius"
+   ]
+  },
+  {
+   "type": "telephone",
+   "img": "jour-newyork.png",
+   "temps": 4,
+   "titres": [
+    "t-ny"
+   ]
+  },
+  {
+   "type": "telephone",
+   "img": "combat-choix-1.png",
+   "temps": 4,
+   "titres": [
+    "t-prise"
+   ]
+  },
+  {
+   "type": "bande",
+   "clip": "german_suplex",
+   "debut": 0.4,
+   "vitesse": 0.8,
+   "temps": 4,
+   "titres": [
+    "t-projette"
+   ],
+   "flash": true
+  },
+  {
+   "type": "telephone",
+   "img": "combat-bam.png",
+   "temps": 4
+  },
+  {
+   "type": "bande",
+   "clip": "grande_projection",
+   "debut": 0.4,
+   "vitesse": 0.8,
+   "temps": 4,
+   "titres": [
+    "t-ralenti"
+   ],
+   "flash": true
+  },
+  {
+   "type": "telephone",
+   "img": "booster-dos.png",
+   "temps": 2,
+   "titres": [
+    "t-booster"
+   ]
+  },
+  {
+   "type": "telephone",
+   "img": "booster-lueur.png",
+   "temps": 2,
+   "titres": [
+    "t-booster"
+   ]
+  },
+  {
+   "type": "telephone",
+   "img": "booster-face.png",
+   "temps": 4,
+   "titres": [
+    "t-legende"
+   ],
+   "flash": true
+  },
+  {
+   "type": "clip",
+   "clip": "fete",
+   "large": true,
+   "debut": 0,
+   "temps": 8,
+   "titres": [
+    "t-120"
+   ]
+  },
+  {
+   "type": "fin",
+   "temps": 12,
+   "titres": [
+    "t-fin"
+   ]
+  }
+ ]
+}

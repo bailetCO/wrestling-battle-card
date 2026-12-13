@@ -1,0 +1,68 @@
+{
+ "temps": 0.6036,
+ "premier": 0.07,
+ "duree": 15.0,
+ "plans": [
+  {
+   "type": "telephone",
+   "img": "jour-newyork.png",
+   "temps": 4,
+   "titres": [
+    "q-titre"
+   ]
+  },
+  {
+   "type": "plein",
+   "img": "nu-darius.png",
+   "mouv": "zoom",
+   "temps": 4,
+   "titres": [
+    "q-darius"
+   ]
+  },
+  {
+   "type": "bande",
+   "clip": "ceinture_arriere",
+   "debut": 0.4,
+   "vitesse": 0.8,
+   "temps": 4,
+   "titres": [
+    "q-ralenti"
+   ],
+   "flash": true
+  },
+  {
+   "type": "telephone",
+   "img": "booster-lueur.png",
+   "temps": 2,
+   "titres": [
+    "q-fete"
+   ]
+  },
+  {
+   "type": "telephone",
+   "img": "booster-face.png",
+   "temps": 3,
+   "titres": [
+    "q-fete"
+   ],
+   "flash": true
+  },
+  {
+   "type": "clip",
+   "clip": "intro",
+   "debut": 1.5,
+   "temps": 4,
+   "titres": [
+    "q-navette"
+   ]
+  },
+  {
+   "type": "fin",
+   "temps": 3,
+   "titres": [
+    "q-fin"
+   ]
+  }
+ ]
+}
