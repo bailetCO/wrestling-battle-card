@@ -3046,6 +3046,39 @@ export const REGLES = {
       eau: { rugosite: 0.2, relief: 0.6, houle: { longueur: 8, periode: 7, bandes: 0.09, crete: 0.32 }, ciel: 0.4,
         soleil: { couleur: 0xffb35c, force: 0.85 },
         ecume: { de: 2.05, a: 3.35, force: 0.7, motif: 5, vitesse: 0.035 } } },
+    // Les objets de lutte (Corentin, audit premium 2B du 13/12/2026 ; règles : src/moteur/monde.ts, avecObjetsDeLutte ; dessin :
+    // src/monde/objets-lutte.ts). Sur chaque île, trois objets phares qui racontent l'endroit : formes simples, aucun
+    // texte ni logo. Les personnages mesurent 3,2 m : les objets sont à leur échelle.
+    // `modeles` : pour chacun, `place` (le rayon qu'il occupe au sol, m), `bloque` (le rayon qui arrête le joueur ;
+    // 0 : on marche dessus) et `haut` (sa hauteur ; un objet haut ne se plante pas devant une maison, côté caméra).
+    // `lieux` : île par île, les trois objets et l'élément du lieu près duquel on les cherche (`pres` : son id, ou
+    // `depart`). On part du bord de cet élément, côté arrivée du joueur, et on tourne autour, de plus en plus loin
+    // (`cherche` : par pas de `pas` m, sur `tours` directions, jusqu'à `loin` m), jusqu'à une place libre : ni sur un
+    // chemin, un sentier, le tour de l'île ou la plage, ni contre une maison, une porte, un arbre ou un autre objet
+    // (`libre` : la marge gardée autour, m). `couleurs` : les deux couleurs des bannières de chaque île.
+    objetsLutte: {
+      modeles: {
+        sac: { place: 1.3, bloque: 0.9, haut: 3.9 }, // un sac de frappe sous sa potence de bois
+        banniere: { place: 1.9, bloque: 1.5, haut: 4.4 }, // une bannière tendue entre deux mâts
+        trophee: { place: 1.2, bloque: 1, haut: 3.4 }, // une grande coupe dorée sur un socle de pierre
+        tapis: { place: 2.9, bloque: 0, haut: 0.8 }, // un vieux tapis usé, et un autre roulé à côté
+        pierres: { place: 1.8, bloque: 1.3, haut: 1.3 }, // trois pierres de force, de la plus petite à la plus grosse
+        mannequin: { place: 0.9, bloque: 0.6, haut: 3 }, // un mannequin de lutte sur son pied
+        cercle: { place: 3.2, bloque: 0, haut: 0.9 }, // un cercle de lutte de plage : des piquets et une corde
+      },
+      lieux: {
+        ile: [{ m: 'sac', pres: 'club' }, { m: 'banniere', pres: 'forge' }, { m: 'pierres', pres: 'quetes' }], // l'île la plus boisée : des objets qui laissent leurs arbres
+        sable: [{ m: 'cercle', pres: 'depart' }, { m: 'banniere', pres: 'sable-panneau' }, { m: 'sac', pres: 'papa-sable' }],
+        montagne: [{ m: 'pierres', pres: 'depart' }, { m: 'banniere', pres: 'montagne-yalouz' }, { m: 'tapis', pres: 'brocanteur-1' }],
+        lutteurs: [{ m: 'mannequin', pres: 'lutteurs-commentateur' }, { m: 'sac', pres: 'lutteurs-panneau' }, { m: 'banniere', pres: 'depart' }],
+        competition: [{ m: 'trophee', pres: 'competition-tournois' }, { m: 'banniere', pres: 'competition-championnat' }, { m: 'tapis', pres: 'competition-saison' }],
+        sociale: [{ m: 'banniere', pres: 'sociale-amis' }, { m: 'trophee', pres: 'sociale-createurs' }, { m: 'tapis', pres: 'sociale-chat' }],
+        evenement: [{ m: 'banniere', pres: 'evenement-stand-nemea' }, { m: 'trophee', pres: 'evenement-tournoi-panneau' }, { m: 'sac', pres: 'evenement-stand-yalouz' }],
+      } as Record<string, { m: 'sac' | 'banniere' | 'trophee' | 'tapis' | 'pierres' | 'mannequin' | 'cercle'; pres: string }[]>,
+      cherche: { pas: 0.7, tours: 16, loin: 22 }, libre: 0.9, pente: 0.3, // `pente` : écart de hauteur du sol au plus sous un objet (m)
+      couleurs: { ile: [0x17396f, 0xe8b64c], sable: [0x1fa3b0, 0xf2d58a], montagne: [0x3f6b3a, 0xc9a25a], lutteurs: [0xb8302a, 0xe8b64c],
+        competition: [0xe8b64c, 0x113772], sociale: [0x6a4fb3, 0x2a9d8f], evenement: [0xe07b39, 0xb8302a] } as Record<string, [number, number]>,
+    },
     // Le présentoir (src/moteur/presentoir.ts) : il faut glisser le doigt d'au moins `seuilGlisse` pixels pour
     // passer à l'élément voisin.
     presentoir: { seuilGlisse: 36, pointsMax: 8 }, // au-delà de pointsMax articles : « 3 / 17 » à la place des pastilles de position

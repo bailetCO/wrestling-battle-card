@@ -37,6 +37,7 @@ import { azimutAstre, teinteCiel } from '../moteur/ciel-vivant';
 import { brumeDe, estMatin } from '../moteur/heure-doree';
 import { bancsDePoissons, bulle as bulleDeMer, longueursCote, niveauPlage, poissonDuBanc, refletSoleil, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
 import { dentelle, frangeEcume } from './eau';
+import { dessinerObjetsLutte } from './objets-lutte';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, plateforme, rayonTerrain, resterSurTerrain, sentiersDuTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
 import { avancerSurIle, batimentProche, ecarterIcones, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
@@ -490,8 +491,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe)), 0, 0.72, 0, false);
     }
     // Le décor planté (sommet, rochers, arbres) : la liste du moteur (decorDuLieu), qui sert aussi aux collisions.
-    for (const o of decorDuLieu(lieu)) {
-      if (o.type === 'lac' || o.essence === 'feuillu' || o.type === 'buisson') continue; // dessinés en série (la ville ; les buissons avec le sol)
+    const plante = decorDuLieu(lieu);
+    for (const o of plante) {
+      if (o.type === 'lac' || o.essence === 'feuillu' || o.type === 'buisson' || o.type === 'lutte') continue; // dessinés en série (la ville ; les buissons avec le sol ; les objets de lutte ci-dessous)
       leve = marche(o.x, o.z);
       const modeleArbre = arbreDe(o.essence, o.haut, NOMS_DECORS);
       if (modeleArbre) { // un arbre qui a son modèle : noté, dessiné en série à la fin
@@ -518,6 +520,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     leve = 0;
     planterArbres3d();
+    // Les objets de lutte de l'île (audit 2B) : sacs de frappe, bannières, trophées, vieux tapis… en une seule pièce.
+    const lutte = dessinerObjetsLutte(plante, lieu.id, (x, z) => SOL + marche(x, z));
+    if (lutte) decor.add(lutte);
     if (T && lieu.id === 'ile') { // la place du village, sur le plateau ; ses chemins suivent le relief
       leve = haut(PLACE.x, PLACE.z);
       aplat(disque(PLACE.rayon), C.pave, SOL + 0.03, PLACE.x, PLACE.z);
