@@ -68,6 +68,11 @@ export const MOTS_MONTRE = {
  * fois sur l'autre. La première bulle sert d'aperçu dans la liste.
  */
 export const MESSAGES_MONTRE: Record<string, readonly SceneMontre[]> = {
+  // Une mission de Saint-Barth est finie (src/moteur/traces.ts) : l'appel de Darius, gardé dans la montre.
+  mission: [[
+    d('Mission accomplie : « {fini} ». Bravo, Coach !{prime}', 'content'),
+    d('Prochaine mission : {titre}. {objectif}'),
+  ]],
   // Première arrivée sur la piste : Darius et Cocoach accueillent le joueur, remise de la montre, premier but.
   accueil: [[
     d('Bienvenue sur l’île, Coach ! Moi, c’est Darius, le directeur technique. Ancien champion du monde, poids lourd.', 'content'),
@@ -560,4 +565,5 @@ export const SECONDAIRES_MISSIONS = {
   papa: { titre: 'Le Papa de Coco', texte: 'Le Papa de Coco t’attend {lieu}.' },
   avis: { titre: 'L’avis de recherche', texte: 'Le lutteur de l’avis de recherche a été vu dans l’archipel. Trouve-le et bats-le.' },
   coureur: { titre: 'Le Coureur', texte: 'Le Coureur est passé dans l’archipel. Rattrape-le !' },
+  lecon: { titre: 'Leçon : {titre}', texte: '{objectif}.' },
 } as const;

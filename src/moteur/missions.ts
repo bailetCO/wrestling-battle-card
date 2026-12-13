@@ -12,6 +12,7 @@
 import { REGLES } from './config';
 import { remplirTexte, objectifMontre, type FaitsMontre } from './montre';
 import { OBJECTIFS_MONTRE, SECONDAIRES_MISSIONS } from './montre-textes';
+import type { VueTraces } from './traces';
 
 const R = REGLES.missions;
 
@@ -52,10 +53,19 @@ export type FaitsMissions = FaitsMontre & {
   defi?: { perso: string; adversaire: string } | null;
   /** Le lutteur de l'avis de recherche, s'il est dans le monde ; le Coureur, s'il est passé. */
   avis?: string | null; coureur?: string | null;
+  /** La mission de Saint-Barth en cours (src/moteur/traces.ts) ; null : Saint-Barth fini ; absent : l'ancienne
+   * histoire mène encore (anciens tests, écrans sans monde). Présent, l'ancienne histoire devient une « Leçon ». */
+  traces?: VueTraces | null;
 };
 
-/** La mission principale : le premier combat, puis l'histoire, sinon la Route des Nations. Jamais un cadeau ni Noël. */
-export function missionPrincipale(f: Pick<FaitsMontre, 'victoires' | 'histoire'>): Mission {
+/**
+ * La mission principale : la mission de Saint-Barth en cours (« Sur les traces de Cocoach ») ; sans elle, le premier
+ * combat puis l'ancienne histoire ; Saint-Barth fini, la Route des Nations. Jamais un cadeau ni Noël.
+ */
+export function missionPrincipale(f: Pick<FaitsMissions, 'victoires' | 'histoire' | 'traces'>): Mission {
+  const t = f.traces;
+  if (t) return { id: `sbh:${t.n}`, type: 'principale', titre: t.titre, texte: t.objectif, cible: t.cible, perso: t.perso, ...(t.rendre ? { rendre: true } : {}) };
+  if (t === null) { const r = objectifMontre({ victoires: Math.max(1, f.victoires), histoire: null, cadeau: false, recompenses: 0, tournoiNoel: null, championnat: 0, quete: null }); return { id: r.id, type: 'principale', titre: r.court, texte: r.texte, cible: r.cible, perso: r.cible }; }
   const o = objectifMontre({ victoires: f.victoires, histoire: f.histoire, cadeau: false, recompenses: 0, tournoiNoel: null, championnat: 0, quete: null });
   return { id: o.id, type: 'principale', titre: o.court.replace(/^Histoire : /, ''), texte: o.texte, cible: o.cible, perso: o.cible };
 }
@@ -98,6 +108,7 @@ export function secondairesDisponibles(f: FaitsMissions): Mission[] {
   if (f.gardien) l.push(sec(`pont:${f.gardien.perso}`, 'gardien', f.gardien.perso, { gardien: f.gardien.nom, ile: f.gardien.ile }));
   if (f.malik > 0) l.push(sec('malik', 'malik', REGLES.montre.cibles.malik, {}, f.malik));
   if (f.quete) l.push(sec('quete-jour', 'quete', REGLES.montre.cibles.quete, { quete: majuscule(`${f.quete.texte}${f.quete.reste > 1 ? ` (encore ${f.quete.reste})` : ''}`) }));
+  if (f.traces !== undefined && f.histoire) l.push(sec(`lecon:${f.histoire.id}`, 'lecon', REGLES.montre.histoire[f.histoire.id] ?? null, { titre: f.histoire.titre, objectif: f.histoire.objectif.replace(/\.$/, '') }));
   if (f.defi) l.push(sec('defi', 'defi', f.defi.perso, { adversaire: f.defi.adversaire }));
   if (f.maman) l.push(sec('maman', 'maman', REGLES.montre.cibles.maman));
   if (f.rival) l.push(sec('rival', 'rival', f.rival.perso, { lieu: f.rival.lieu }));

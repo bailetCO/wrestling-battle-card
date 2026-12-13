@@ -2712,7 +2712,7 @@ if (process.env.GUIDAGE) {
   await allerScene('guidage'); await pause(2500);
   let b = await bande();
   console.log('bande :', JSON.stringify(b));
-  verifier(b.principale === 'Ton style' && /★/.test(b.etoile), `Bande : la mission principale n'est pas « Ton style » avec l'étoile dorée (${b.principale}, ${b.etoile})`);
+  verifier(b.principale === 'Le champion de la place' && /★/.test(b.etoile), `Bande : la mission principale n'est pas « Le champion de la place » (mission 1) avec l'étoile dorée (${b.principale}, ${b.etoile})`);
   verifier(b.visible && b.quetes.length === 3 && b.sous && !b.chevauche && b.dansEcran, `Bande : 3 quêtes secondaires attendues sous la mission principale, sans chevaucher la Carte ni la montre (${JSON.stringify(b)})`);
   verifier(b.pastilles >= 1, 'Bande : le colis du jour n\'est pas en pastille');
   await controle('Guidage'); await cliche('guidage-bande');
@@ -2720,7 +2720,7 @@ if (process.env.GUIDAGE) {
   await p.tap('.monde-suivies .ms-pastille'); await pause(500);
   // Une cible dans le lieu même : la flèche la vise directement (guide), la cible de la montre est déjà effacée.
   verifier(await p.evaluate(() => window.__montre.cible() === 'lettres' || window.__montre.guide() === 'lettres'), `Pastille : la flèche ne part pas vers la Boîte aux lettres (${await p.evaluate(() => [window.__montre.cible(), window.__montre.guide()].join(' / '))})`);
-  verifier((await bande()).principale === 'Ton style', 'Pastille : la mission principale a été remplacée');
+  verifier((await bande()).principale === 'Le champion de la place', 'Pastille : la mission principale a été remplacée');
   // 3. Une quête secondaire de la bande : la flèche part vers elle.
   const malik = await p.evaluate(() => [...document.querySelectorAll('.monde-suivies .ms-quete')].findIndex((e) => /Malik/.test(e.textContent)));
   verifier(malik >= 0, 'Bande : l\'entraînement de Malik n\'est pas suivi d\'office');
@@ -2735,10 +2735,10 @@ if (process.env.GUIDAGE) {
   verifier(!(await bande()).quetes.length, 'Replier : la bande se déplie toute seule au retour');
   await p.tap('[data-ms-replier]'); await pause(400);
   verifier((await bande()).quetes.length === 3, 'Déplier : les quêtes ne reviennent pas');
-  // 5. Les signes : « ! » doré sur la porte du Vestiaire (la mission y mène), « ! » argenté sur le Tableau des quêtes.
+  // 5. Les signes : « ! » doré sur Quentin (mission 1), « ! » argenté sur le Tableau des quêtes.
   const signes = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.monde-signe')].map((e) => [e.dataset.signe, e.className.replace('monde-signe ', '')])));
   console.log('signes :', JSON.stringify(signes));
-  verifier(signes.vestiaire === 'signe-principale', `Signes : pas de « ! » doré sur le Vestiaire (${JSON.stringify(signes)})`);
+  verifier(signes.quentin === 'signe-principale', `Signes : pas de « ! » doré sur Quentin (${JSON.stringify(signes)})`);
   verifier(signes.quetes === 'signe-secondaire', `Signes : pas de « ! » argenté sur le Tableau des quêtes (${JSON.stringify(signes)})`);
   const q = await p.evaluate(() => window.__porte('quetes'));
   let vu = false;
@@ -2747,7 +2747,7 @@ if (process.env.GUIDAGE) {
   if (vu) { verifier(await p.evaluate(() => document.querySelector('.monde-signe[data-signe="quetes"]').textContent === '!'), 'Signes : le signe du Tableau n\'est pas un « ! »'); await cliche('guidage-signe'); }
   // 6. La montre, onglet Missions : la principale, 3 suivies ; ne plus suivre (la place est reprise), suivre une autre.
   await p.tap('.monde-objectif'); await pause(600);
-  verifier(await p.evaluate(() => /Ton style/.test(document.querySelector('.mt-montre .mi-principale h3')?.textContent ?? '')), 'Montre : l\'onglet Missions ne montre pas la mission principale');
+  verifier(await p.evaluate(() => /Le champion de la place/.test(document.querySelector('.mt-montre .mi-principale h3')?.textContent ?? '')), 'Montre : l\'onglet Missions ne montre pas la mission principale');
   const compter = () => p.evaluate(() => ({ suivies: [...document.querySelectorAll('.mt-montre .mi-liste:not(.mi-autres) .mi-quete b')].map((e) => e.textContent), autres: [...document.querySelectorAll('.mt-montre .mi-autres .mi-quete b')].map((e) => e.textContent) }));
   let l = await compter();
   console.log('missions :', JSON.stringify(l));
@@ -2774,17 +2774,54 @@ if (process.env.GUIDAGE) {
   await pause(600);
   const appel = await p.evaluate(() => ({ texte: document.querySelector('.mt-appel')?.innerText ?? '', portrait: !!document.querySelector('.mt-appel .ap-portrait img'), aller: !!document.querySelector('.mt-appel [data-ap-aller]') }));
   console.log('appel :', JSON.stringify(appel));
-  verifier(/Mission accomplie/.test(appel.texte) && /Ton style/.test(appel.texte) && appel.portrait && appel.aller, `Appel : il manque le bravo, la mission suivante, le portrait ou « Y aller » (${JSON.stringify(appel)})`);
+  verifier(/Mission accomplie/.test(appel.texte) && /Le champion de la place/.test(appel.texte) && appel.portrait && appel.aller, `Appel : il manque le bravo, la mission suivante, le portrait ou « Y aller » (${JSON.stringify(appel)})`);
   await controleMontre('Appel de Darius'); await cliche('guidage-appel');
   await p.tap('.mt-appel [data-ap-plus-tard]'); await pause(500);
-  verifier(!(await p.$('.mt-appel')) && (await p.evaluate(() => window.__montre.etat().messages.some((m) => m.cle === 'histoire@h1' && !m.lu))), 'Plus tard : la fenêtre reste, ou le message n\'attend plus dans la montre');
+  verifier(!(await p.$('.mt-appel')) && (await p.evaluate(() => window.__montre.etat().messages.some((m) => m.cle === 'mission@0' && !m.lu))), 'Plus tard : la fenêtre reste, ou le message n\'attend plus dans la montre');
   await allerScene('guidage-appel');
   await p.waitForSelector('.mt-appel', { timeout: 30000 }).catch(() => note('Appel (2e fois) : la fenêtre ne s\'ouvre pas'));
   await pause(400);
   await p.tap('.mt-appel [data-ap-aller]').catch(() => {}); await pause(700);
-  const apres = await p.evaluate(() => ({ ouvert: !!document.querySelector('.mt-appel'), cible: window.__montre.cible(), lu: window.__montre.etat().messages.find((m) => m.cle === 'histoire@h1')?.lu }));
-  verifier(!apres.ouvert && apres.cible === 'vestiaire-casiers' && apres.lu, `Appel, « Y aller » : la flèche ne part pas vers les Casiers du Vestiaire ou le message reste non lu (${JSON.stringify(apres)})`);
+  const apres = await p.evaluate(() => ({ ouvert: !!document.querySelector('.mt-appel'), cible: window.__montre.cible(), lu: window.__montre.etat().messages.find((m) => m.cle === 'mission@0')?.lu }));
+  verifier(!apres.ouvert && (apres.cible === 'quentin' || await p.evaluate(() => window.__montre.guide() === 'quentin')) && apres.lu, `Appel, « Y aller » : la flèche ne part pas vers Quentin ou le message reste non lu (${JSON.stringify(apres)})`);
   await cliche('guidage-apres-appel');
+  // 9. Les missions de Saint-Barth (« Sur les traces de Cocoach ») : parler à Quentin lance son dialogue, puis la mission 2.
+  await allerScene('guidage'); await pause(2000);
+  const traces = () => p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { mission: c.traces?.mission, pas: c.traces?.pas, pieces: c.dollars }; });
+  const dialogue = () => p.evaluate(() => { const s = document.querySelector('body > .scene-traces'); return s ? { qui: [...s.querySelectorAll('.replique-bulle b')].map((b) => b.textContent), image: !!s.querySelector('.tr-image'), portraits: s.querySelectorAll('.replique-portrait img').length } : null; });
+  const finirDialogue = async () => { for (let i = 0; i < 10 && (await p.$('.scene-traces [data-suite]')); i++) { await p.tap('.scene-traces [data-suite]'); await pause(250); } };
+  const avant = await traces();
+  await p.evaluate(() => window.__monde.ouvrir('quentin')); await pause(900);
+  const dq = await dialogue();
+  console.log('dialogue Quentin :', JSON.stringify(dq));
+  verifier(dq && dq.qui[0] === 'Quentin', `Missions : parler à Quentin ne lance pas son dialogue (${JSON.stringify(dq)})`);
+  await controleMontre('Dialogue de mission'); await cliche('traces-quentin');
+  await finirDialogue(); await pause(800);
+  const apresQ = await traces();
+  verifier(apresQ.mission === 2 && apresQ.pieces > avant.pieces, `Missions : après Quentin, pas de mission 2 ni de prime (${JSON.stringify([avant, apresQ])})`);
+  // 10. Le sac de Cocoach (mission 5) : visible seulement quand on le cherche ; le toucher fait avancer, le « ? » passe sur Yanis.
+  await allerScene('traces-sac'); await pause(2500);
+  verifier(await p.evaluate(() => document.querySelector('.monde-objectif span')?.textContent === 'La trace dans la montagne'), 'Sac : la mission principale n\'est pas « La trace dans la montagne »');
+  await cliche('traces-sac');
+  await p.evaluate(() => window.__monde.ouvrir('montagne-trace')); await pause(900);
+  verifier(!!(await dialogue()), 'Sac : le toucher ne lance pas la scène');
+  await finirDialogue(); await pause(800);
+  const sac = await traces();
+  const signeYanis = await p.evaluate(() => document.querySelector('.monde-signe[data-signe="montagne-yanis"]')?.className ?? '');
+  verifier(sac.mission === 5 && sac.pas === 2 && /signe-rendre/.test(signeYanis), `Sac : pas de « ? » sur Yanis après la trouvaille (${JSON.stringify(sac)}, ${signeYanis})`);
+  // 11. La vidéo de Cocoach (mission 14) : le dialogue montre une image.
+  await allerScene('traces-video'); await pause(2500);
+  await p.evaluate(() => window.__monde.ouvrir('papa-maison')); await pause(900);
+  const dv = await dialogue();
+  verifier(dv?.image, `Vidéo : le dialogue du Papa de Coco n'a pas d'image (${JSON.stringify(dv)})`);
+  await cliche('traces-video');
+  await finirDialogue(); await pause(600);
+  verifier((await traces()).mission === 15, 'Vidéo : la mission 15 (le quad) ne commence pas');
+  // 12. Le quad (mission 16) : le bouton « Quad » sur l'île principale.
+  await allerScene('traces-quad'); await pause(2500);
+  const quad = await p.evaluate(() => { const b = document.querySelector('.monde-trottinette'); return b ? { visible: !b.hidden, nom: b.dataset.nom, label: b.getAttribute('aria-label') } : null; });
+  verifier(quad?.visible && quad.nom === 'Quad', `Quad : le bouton « Quad » n'apparaît pas sur l'île (${JSON.stringify(quad)})`);
+  await cliche('traces-quad');
   await bilan();
 }
 

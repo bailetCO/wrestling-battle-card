@@ -1082,6 +1082,16 @@ export const REGLES = {
   // un signe « ! » ou « ? » se voit au-dessus d'une tête (les noms, eux : monde.distanceEtiquette) ; `signeHaut` : de
   // combien de mètres le signe dépasse le nom ; `appelDelaiMs` : l'appel de Darius attend ce temps après le retour au monde.
   missions: { suiviesMax: 3, ecarteesMax: 40, suiviesGardees: 12, distanceSigne: 38, signeHaut: 0.55, appelDelaiMs: 900 },
+  // « Sur les traces de Cocoach », les 20 missions de Saint-Barth (Corentin, 12/12/2026 ; règles : src/moteur/traces.ts ;
+  // textes : traces-textes.ts). `primes` : pièces gagnées à la fin de chaque mission (indice = numéro de la mission) ;
+  // `missionQuad` : la mission qui donne le quad ; `missionVisite` : la mission où Darius invite à New York (le
+  // mi-parcours de Saint-Barth est atteint dès qu'elle commence) ; `missionMax` / `faitsMax` : bornes de la sauvegarde.
+  traces: {
+    primes: [0, 20, 30, 30, 40, 50, 40, 50, 60, 50, 60, 60, 70, 80, 60, 80, 80, 100, 60, 0, 0] as readonly number[],
+    missionQuad: 15, missionVisite: 9, missionMax: 60, faitsMax: 60,
+    // L'objet que Cocoach a caché sur l'Île Montagne (mission 5) : il n'est montré que pendant que le joueur le cherche.
+    trace: { id: 'montagne-trace', nom: 'Un vieux sac de sport', lieu: 'montagne', x: 13, z: 4.5 },
+  },
   // Monde ouvert, étape 1 « socle » (Corentin, 07/12/2026) : une île plate, un personnage qui marche quand on
   // glisse le doigt, une caméra qui le suit. Distances en mètres, vitesses en mètres par seconde.
   // - vitesseMarche / vitesseCourse : petit glissement = marche, glissement de `glisserCourse` pixels ou plus = course ;
@@ -1222,7 +1232,7 @@ export const REGLES = {
     // Ils rejoignent la collection (le Sac, puis le coffre-fort). Positions vérifiées par un test (sur la terre, libres).
     caches: [
       { id: 'cache-sifflet', lieu: 'ile', x: -39, z: -18 }, { id: 'cache-medaille', lieu: 'ile', x: 51, z: 12 },
-      { id: 'cache-photo', lieu: 'montagne', x: -34.5, z: 4.5 }, { id: 'cache-gourde', lieu: 'montagne', x: 31.5, z: 19.5 },
+      { id: 'cache-photo', lieu: 'montagne', x: 13, z: 4.5 }, { id: 'cache-gourde', lieu: 'montagne', x: 31.5, z: 19.5 },
       { id: 'cache-ceinture', lieu: 'competition', x: 15, z: 28.5 }, { id: 'cache-micro', lieu: 'competition', x: 7.5, z: -16.5 },
       { id: 'cache-lettre', lieu: 'sociale', x: -24, z: 25.5 }, { id: 'cache-bourse', lieu: 'sociale', x: 13.5, z: 19.5 },
       { id: 'cache-strap', lieu: 'sable', x: -18, z: -3 }, { id: 'cache-carnet', lieu: 'lutteurs', x: -15, z: 18 },
@@ -1259,7 +1269,7 @@ export const REGLES = {
     nom: 'Ludo, le brocanteur', perso: 'brocanteur', niveau: 3,
     accepte: ['exploration', 'combats'] as string[], parCategorie: 4,
     etals: [
-      { lieu: 'ile', x: 18, z: -9 }, { lieu: 'montagne', x: -4.5, z: 18 }, { lieu: 'competition', x: -15, z: -15 },
+      { lieu: 'ile', x: 18, z: -9 }, { lieu: 'montagne', x: 13, z: 4.5 }, { lieu: 'competition', x: -15, z: -15 },
       { lieu: 'sociale', x: -7.5, z: -9 }, { lieu: 'sable', x: -1.5, z: -6 }, { lieu: 'lutteurs', x: -3, z: -6 },
     ],
     // `{n}` : le nombre d'objets par catégorie (`parCategorie`) ; `{total}` : le nombre d'objets de l'échange ;
@@ -1366,7 +1376,7 @@ export const REGLES = {
     ordre: ['corde', 'casque', 'ecouteurs', 'chaussures', 'chapeau', 'maillot', 'lunettes'] as const,
     objets: {
       corde: {
-        nom: 'sa corde à sauter', cachettes: [{ lieu: 'club', x: -6, z: 3.6 }, { lieu: 'ecole', x: 4.6, z: 2.6 }, { lieu: 'montagne', x: 2.4, z: 24.6 }, { lieu: 'competition', x: 21.8, z: 6 }],
+        nom: 'sa corde à sauter', cachettes: [{ lieu: 'club', x: -6, z: 3.6 }, { lieu: 'ecole', x: 4.6, z: 2.6 }, { lieu: 'montagne', x: 13, z: 4.5 }, { lieu: 'competition', x: 21.8, z: 6 }],
         demande: 'Sa corde à sauter ! Il saute à la corde tous les matins « pour le cardio », qu’il dit… et il la laisse traîner partout. Va voir du côté des salles d’entraînement, Coach.',
       },
       casque: {
@@ -1390,7 +1400,7 @@ export const REGLES = {
         demande: 'Son maillot de la salle… Il dit qu’il porte bonheur, alors il ne le lave jamais. Suis l’odeur, Coach : près d’un coin d’entraînement, d’un tapis de combat ou de la plage.',
       },
       lunettes: {
-        nom: 'ses lunettes connectées', cachettes: [{ lieu: 'sociale', x: 21, z: 9.9 }, { lieu: 'montagne', x: 6.6, z: 24.9 }, { lieu: 'corentin', x: -2.6, z: -2 }, { lieu: 'lutteurs', x: -29.2, z: -6.3 }],
+        nom: 'ses lunettes connectées', cachettes: [{ lieu: 'sociale', x: 21, z: 9.9 }, { lieu: 'montagne', x: 13, z: 4.5 }, { lieu: 'corentin', x: -2.6, z: -2 }, { lieu: 'lutteurs', x: -29.2, z: -6.3 }],
         demande: 'Ses lunettes connectées, celles qui filment ses séances ! Il les a sûrement posées là où la vue est belle, pour « faire un plan ». Ou chez lui, sous un coussin.',
       },
     },
@@ -2237,7 +2247,8 @@ export const REGLES = {
     // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
     // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de
     // la marche), `rapide` au grand glissement (à la place de la course).
-    trottinette: { lente: 8, rapide: 17, pas: 5, nom: 'Trottinette', monter: 'Monter sur la trottinette', descendre: 'Descendre de la trottinette' },
+    trottinette: { lente: 8, rapide: 17, pas: 5, nom: 'Trottinette', monter: 'Monter sur la trottinette', descendre: 'Descendre de la trottinette',
+      quad: { nom: 'Quad', monter: 'Monter sur le quad de Cocoach', descendre: 'Descendre du quad' } },
     margeBord: 1,
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
     // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.

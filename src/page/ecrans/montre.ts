@@ -9,7 +9,7 @@
 // L'écran du monde (monde.ts) prête ce qu'il faut par `brancherMontre`.
 import {
   MOTS_MISSIONS, MOTS_MONTRE, REGLES, apercuMessage, conversationsMontre, correspondant, dernierNonLu, lireMessage, messagesDus, montreRecue, nonLusMontre, recevoirMessage,
-  estSceneMission, rattraperAccueil, remettreMontre, sceneMessage, signalerMontre, type BulleMontre, type Correspondant, type EtatMontre, type FaitsMontre, type MessageMontre, type ObjectifMontre,
+  rattraperAccueil, remettreMontre, sceneMessage, signalerMontre, type BulleMontre, type Correspondant, type EtatMontre, type FaitsMontre, type MessageMontre, type ObjectifMontre,
 } from '../../moteur';
 import { sauver } from '../collection';
 import { fondDe } from '../fonds';
@@ -179,8 +179,22 @@ export function veillerMontre(): void {
   const recu = S.collection.montre!.messages.find((m) => m.cle === a.message.cle);
   if (!recu || recu.lu) return;
   prevenir(recu);
-  // Une mission de l'histoire est finie : Darius appelle (la fenêtre s'ouvre seule, QCM de Corentin du 12/12/2026).
-  if (recu.de === 'darius' && recu.texte.startsWith('scene:') && estSceneMission(recu.texte.slice(6))) window.setTimeout(() => appelDarius(recu), REGLES.missions.appelDelaiMs);
+}
+
+/**
+ * Une mission de Saint-Barth est finie (src/moteur/traces.ts) : Darius appelle (la fenêtre s'ouvre seule, QCM de
+ * Corentin du 12/12/2026), et le message reste dans la montre. Sans montre (avant l'accueil), rien.
+ */
+export function annoncerMission(fini: string, pieces: number, n: number, suite: { titre: string; objectif: string; cible: string | null } | null, jour: string): void {
+  const e = etat();
+  if (!montreRecue(e) || !suite) return;
+  const cle = `mission@${n}`;
+  garder(recevoirMessage(e!, { message: { cle, texte: 'mission', version: 0, de: 'darius', jour, ...(suite.cible ? { cible: suite.cible } : {}), mots: { fini, prime: pieces ? ` +${pieces} pièces.` : '', titre: suite.titre, objectif: suite.objectif } }, parti: [cle, jour] }));
+  derniereArrivee = Date.now();
+  const recu = S.collection.montre!.messages.find((m) => m.cle === cle);
+  if (!recu || recu.lu) return;
+  majRondMontre();
+  window.setTimeout(() => appelDarius(recu), REGLES.missions.appelDelaiMs);
 }
 
 // ---------- L'appel de Darius (guidage « comme Pokémon », Corentin, 12/12/2026) ----------

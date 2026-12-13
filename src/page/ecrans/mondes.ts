@@ -3,10 +3,11 @@
 import { S } from './commun';
 import { sauver } from '../collection';
 import { objetsDejaLa } from '../carnet-monde';
-import { aventure, etatMonde, guichetMonde, invitationMonde, miParcoursSBH, noterFin, reglerGuichets, texteFinAventure, mondeApres, totalAlbum, type AccesMonde } from '../../moteur';
+import { REGLES, aventure, etatMonde, guichetMonde, invitationMonde, miParcoursSBH, noterFin, reglerGuichets, texteFinAventure, mondeApres, totalAlbum, type AccesMonde } from '../../moteur';
 
 /** Le mi-parcours d'un monde est-il atteint ? (Saint-Barth : les pages complètes de l'album des îles.) */
-export const miMonde = (id: string): boolean => (id === 'sbh' ? miParcoursSBH(totalAlbum(S.collection.carnet, objetsDejaLa(S.collection)).pagesFinies) : false);
+// Depuis les missions de Saint-Barth (12/12/2026), l'appel de Darius (mission 9) ouvre aussi le mi-parcours.
+export const miMonde = (id: string): boolean => (id === 'sbh' ? (S.collection.traces?.mission ?? 0) >= REGLES.traces.missionVisite || miParcoursSBH(totalAlbum(S.collection.carnet, objetsDejaLa(S.collection)).pagesFinies) : false);
 /** Où en est ce monde pour le joueur. */
 export const accesMonde = (id: string): AccesMonde => etatMonde(id, S.collection.mondes, miMonde);
 /** Le monde où Darius invite le joueur en ce moment (visite guidée à faire), sinon null. */

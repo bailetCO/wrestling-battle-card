@@ -356,6 +356,12 @@ for (const { id, objet, c } of toutesLesCachettes()) {
   const nom = nomObjetCollection(`coco-${objet}`);
   LIEUX[c.lieu].objets.push({ ...maison(id, nom, null, c.x, c.z, 0.5, 0.5, 0.35, 'sud', { rond: true, choix: [{ nom: 'Ramasser', action: 'ramasser' }] }), objet: true, trouvaille: true });
 }
+// Le sac de Cocoach, caché sur l'Île Montagne (mission 5 de Saint-Barth, src/moteur/traces.ts) : la page ne le montre
+// que pendant que le joueur le cherche.
+{
+  const t = REGLES.traces.trace;
+  LIEUX[t.lieu].objets.push({ ...maison(t.id, t.nom, null, t.x, t.z, 0.5, 0.5, 0.35, 'sud', { rond: true, choix: [] }), objet: true, trouvaille: true, dialogue: { qui: t.nom, texte: 'Un vieux sac de sport, coincé sous une pierre. Il attend quelqu’un depuis longtemps.' } });
+}
 // L'affaire de Coco perdue par Toto (src/moteur/toto.ts) : elle peut traîner à chacune de ses cachettes ; la page n'en
 // montre qu'une, et seulement pendant que le joueur la cherche.
 for (const ile of REGLES.toto.iles) {

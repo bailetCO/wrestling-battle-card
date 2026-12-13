@@ -8,7 +8,7 @@ import { REGLES, carteAvis, semaineDe, aventureOuverte, commentateurVide, embarq
 import { ID_PERSONNAGE, actionsAuto, communesIllustrees, etatPersonnage } from '../../src/page/personnage';
 import { habillageClassique, serieDe } from '../../src/page/series';
 import { jourDe } from '../../src/page/club';
-import { carnetVide, noterFin, pagesAlbum } from '../../src/moteur';
+import { carnetVide, noterFin, pagesAlbum, tracesVides } from '../../src/moteur';
 import { LIEUX } from '../../src/monde/lieux';
 import { possede, type Collection } from '../../src/page/collection';
 import { placesEquipe } from '../../src/page/mon-equipe';
@@ -73,6 +73,15 @@ const guidage = (c: Collection, vue: boolean): void => {
   c.histoire = { ...c.histoire, etape: 1 };
   c.scenesVues = [...new Set([...(c.scenesVues ?? []).filter((k) => k !== 'h1'), 'h0', 'hfin', 's0', ...(vue ? ['h1'] : [])])];
   delete c.missions;
+  // Les missions de Saint-Barth (12/12/2026) : à Quentin (mission 1) ; sans `vue`, le départ vient de finir et Darius appelle.
+  c.traces = { ...tracesVides(), mission: vue ? 1 : 0, converti: true };
+};
+// Une partie arrivée à la mission `n` de Saint-Barth (pas `pas`), ponts ouverts jusque-là, montre reçue.
+const traces = (n: number, pas = 0) => (c: Collection): void => {
+  guidage(c, true);
+  c.traces = { ...tracesVides(), mission: n, pas, converti: true };
+  c.ponts = {};
+  for (const [pont, m] of [['pont-montagne', 4], ['pont-competition', 7], ['pont-sociale', 10], ['pont-sable', 12]] as const) if (n > m) ouvrir(c, pont);
 };
 
 // Les mondes qui s'ouvrent l'un après l'autre (src/moteur/mondes.ts). `pagesCompletes` : n pages de l'Album de
@@ -93,6 +102,13 @@ export const SCENES: Scene[] = [
   // déjà reçue. `guidage` : rien à annoncer ; `guidage-appel` : la mission précédente vient de finir, Darius appelle.
   { id: 'guidage', nom: 'Guidage · mission principale et quêtes suivies', detail: 'L’étoile dorée en haut, les quêtes secondaires suivies dessous (repliables), les pastilles, les signes « ! » au-dessus des têtes.', lieu: 'ile',
     regler: (c) => guidage(c, true) },
+  // « Sur les traces de Cocoach » (12/12/2026) : les missions de Saint-Barth qui ont un élément nouveau dans le monde.
+  { id: 'traces-sac', nom: 'Missions · le sac de Cocoach (mission 5)', detail: 'Sur l’Île Montagne, près du sentier du Sommet : le vieux sac de sport, à toucher (une scène, puis le « ? » sur Yanis).', lieu: 'montagne', objet: 'montagne-trace',
+    regler: traces(5, 1) },
+  { id: 'traces-video', nom: 'Missions · la vidéo de Cocoach (mission 14)', detail: 'Dans la maison de Grand Fond : le Papa de Coco montre la vidéo du dernier entraînement (image provisoire).', lieu: 'corentin', objet: 'papa-maison',
+    regler: traces(14, 1) },
+  { id: 'traces-quad', nom: 'Missions · le quad (mission 16)', detail: 'Le quad de Cocoach réparé : le bouton « Quad » en bas à droite, sur l’île principale. Enzo attend sur l’Île Compétition.', lieu: 'ile',
+    regler: traces(16) },
   { id: 'guidage-appel', nom: 'Guidage · l’appel de Darius', detail: 'Une mission vient de finir : la montre vibre, la fenêtre « Appel de Darius » s’ouvre seule, avec « Y aller ».', lieu: 'ile',
     regler: (c) => guidage(c, false) },
   { id: 'monde-appel', nom: 'Mondes · Darius appelle (mi-parcours de Saint-Barth)', detail: 'Deux pages de l’album complètes : la montre sonne, Darius explique comment le rejoindre. Au Hall, le guichet USA est ouvert.', lieu: 'ile',

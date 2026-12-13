@@ -25,7 +25,7 @@ import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
 import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, CARTES_NY, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, EMPLACEMENT_DE, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  lireHall, type EtatHall, lireMondes, type EtatMondes, lireTour, type EtatTourChampions, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireMontre, type EtatMontre, lireMissions, type EtatMissions, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lireSkin, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
+  lireHall, type EtatHall, lireMondes, type EtatMondes, lireTour, type EtatTourChampions, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireMontre, type EtatMontre, lireMissions, type EtatMissions, lireTraces, convertirTraces, type EtatTraces, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lireSkin, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
 } from '../moteur';
 import { lireMetro } from '../moteur/metro';
 
@@ -113,6 +113,7 @@ export interface Collection {
   bulles?: StyleBulles; // le style des bulles de dialogue choisi dans le profil (rien : le style par défaut)
   carteStyle?: StyleCarte; // l'habillage de la Carte en grand (rien : la maquette)
   ileLutteurs?: EtatIleLutteurs; // l'Île des Lutteurs (src/moteur/ile-lutteurs.ts) : les fantômes battus cette semaine
+  traces?: EtatTraces; // « Sur les traces de Cocoach », les 20 missions de Saint-Barth (src/moteur/traces.ts) ; absent : converti à la lecture
   missions?: EtatMissions; // le guidage du monde (src/moteur/missions.ts) : les quêtes secondaires suivies ou écartées, la liste repliée
   montre?: EtatMontre; // la montre connectée du monde ouvert (src/moteur/montre.ts) : remise, messages reçus et lus, déclencheurs déjà partis
   malik?: EtatMalik; // Malik, l'adversaire d'entraînement du monde ouvert (src/moteur/malik.ts) : victoires du jour
@@ -1123,6 +1124,9 @@ export function depuisSauvegarde(brut: unknown): Collection {
   }
   // Écran « Débloqué ! » (0.70.0) : une sauvegarde d'avant n'annonce pas ce qui était déjà ouvert.
   c.deblocagesVus = Array.isArray(b.deblocagesVus) ? b.deblocagesVus.filter((x): x is string => typeof x === 'string' && x.length <= 40).slice(0, 40) : deblocagesOuverts(c);
+  // Les 20 missions de Saint-Barth (12/12/2026) : une sauvegarde d'avant est convertie (un joueur déjà sur l'île
+  // commence à la mission 1, sans rien perdre de ce qui est ouvert).
+  c.traces = lireTraces(b.traces) ?? convertirTraces({ etape: c.histoire.etape, victoires: c.victoires });
   garderInconnus(b, c);
   return c;
 }

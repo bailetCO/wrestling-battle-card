@@ -159,7 +159,7 @@ export const DECLENCHEURS_MONTRE: readonly DeclencheurMontre[] = [
   { id: 'nouveautes', de: 'jarvis', rythme: 'semaine', quand: (f) => si(f.nouveautes > 0 && lance(f), C.nouveautes) },
 ];
 /** Les messages envoyés par un événement de l'écran (pas par les faits) : la remise, un endroit fermé. */
-export const HORS_FAITS_MONTRE: Readonly<Record<string, Correspondant>> = { accueil: 'darius', retrouvailles: 'darius', ferme: 'jarvis' };
+export const HORS_FAITS_MONTRE: Readonly<Record<string, Correspondant>> = { accueil: 'darius', retrouvailles: 'darius', ferme: 'jarvis', mission: 'darius' }; // mission : fin d'une mission de Saint-Barth (traces.ts)
 
 /** Un message prêt à arriver. `parti` : la clé à noter dans `partis`, et sa valeur. */
 export interface ArriveeMontre { message: Omit<MessageMontre, 'lu'>; parti: [string, string] }
