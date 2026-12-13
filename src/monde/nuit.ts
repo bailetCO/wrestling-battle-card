@@ -92,8 +92,15 @@ export function creerNuit(scene: THREE.Scene): NuitDuMonde {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(halos, 3));
       const halo = new THREE.Points(g, matHalo);
       halo.renderOrder = 3;
-      // Les flaques : un disque par porte, posé au sol, fondus en un seul objet.
-      const disques = l.flaques.map((f) => { const d = new THREE.CircleGeometry(L.flaque, 20); d.rotateX(-Math.PI / 2); d.translate(f.x, sol(f.x, f.z) + 0.035, f.z); return d; });
+      // Les flaques : un disque par porte, posé au sol, fondus en un seul objet. Posées au-dessus des chemins pavés
+      // (L.dessus : un chemin est à 4,5 cm du sol, une flaque dessous ne se voyait pas) ; le disque est découpé en
+      // anneaux et chaque point suit la hauteur du sol (une pente, le monde en boule) : il ne s'enfonce nulle part.
+      const disques = l.flaques.map((f) => {
+        const d = new THREE.RingGeometry(0, L.flaque, 20, 4); d.rotateX(-Math.PI / 2);
+        const p = d.getAttribute('position');
+        for (let i = 0; i < p.count; i++) { const x = f.x + p.getX(i), z = f.z + p.getZ(i); p.setXYZ(i, x, sol(x, z) + L.dessus, z); }
+        return d;
+      });
       const flaque = new THREE.Mesh(mergeGeometries(disques), matFlaque);
       disques.forEach((d) => d.dispose());
       flaque.renderOrder = 2;

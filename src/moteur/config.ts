@@ -2393,10 +2393,12 @@ export const REGLES = {
     // `traces` : une tous les `pas` mètres, de `depart` m du joueur jusqu'à `arret` m du but, sur `longueur` m au plus ;
     // `fondu` : mètres pour apparaître et s'effacer ; `taille` : leur diamètre (m) ; `force` : leur éclat ; un reflet
     // de `onde` mètres les parcourt vers le but à `vitesse` m/s (éclat entre `base` et 1). Fixe si l'appareil demande
-    // de réduire les animations.
+    // de réduire les animations. `contour` (audit vague 4, n° 7) : une trace qui tombe dans un arbre ou un mur s'écarte
+    // sur le côté, de `pas` en `pas` mètres, jusqu'à `max` mètres. La colonne (n° 7) : `teinte`, un or plus profond que
+    // les traces, peint tel quel (sans l'exposition de l'image ni la brume) : un vrai trait doré en plein jour.
     guidage: { couleur: 0xf7b947,
-      colonne: { rayon: 0.6, hauteur: 18, hauteurSalle: 4.6, force: 0.65, respire: 0.3, periode: 3.6, anneau: 1.25, dessusTete: 0.4 },
-      traces: { depart: 1.8, pas: 1.4, longueur: 28, arret: 2.4, fondu: 3.5, taille: 0.75, force: 0.85, base: 0.5, onde: 7, vitesse: 2.4 } },
+      colonne: { rayon: 0.6, hauteur: 18, hauteurSalle: 4.6, force: 0.7, respire: 0.3, periode: 3.6, anneau: 1.25, dessusTete: 0.4, teinte: 0xf2a52a },
+      traces: { depart: 1.8, pas: 1.4, longueur: 28, arret: 2.4, fondu: 3.5, taille: 0.75, force: 0.85, base: 0.5, onde: 7, vitesse: 2.4, contour: { pas: 0.8, max: 4.8 } } },
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
     // boule pour chaque forme (0 = plat) ; `defaut` : la forme proposée d'abord ; `pont` : la forme la plus ronde
     // permise sur un pont (une boule très marquée n'y montre que du ciel).
@@ -3027,12 +3029,14 @@ export const REGLES = {
       // `lampes` : une lanterne sur poteau de chaque côté de la porte des bâtiments où l'on entre, à `ecart` mètres du
       // milieu de la porte et `avance` mètres devant la façade (au-delà des porches des modèles 3D), haute de `hauteur` ; son halo (`halo` : sa taille, en
       // mètres) et une flaque de lumière au sol devant la porte (`flaque` : son rayon ; `devant` : à tant de mètres de la
-      // façade ; `force` : son éclat). `couleur` : la lumière des lampes ; `sans` : les entrées sans lampes (une trappe).
+      // façade ; `force` : son éclat ; `dessus` : sa hauteur au-dessus du sol, plus haut qu'un chemin pavé. Audit vague 4
+      // n° 5 : elle était cachée sous les chemins et sous les marches des modèles, d'où `devant` 3,2 au lieu de 2,1).
+      // `couleur` : la lumière des lampes ; `sans` : les entrées sans lampes (une trappe).
       // `reflet` : le chemin de lune sur la mer, de `debut` à `debut` + `longueur` mètres de la caméra, large de
       // `largeur` ; `force` : son éclat ; `vitesse` : il scintille en glissant doucement (part de sa longueur par seconde).
       nuit: { ciel: 0x1f427f, dome: { haut: 0x8ea8ee, bas: 0x2c4680, force: 1 }, lune: { couleur: 0xb4c8ff, force: 1.4, halo: 0.2 }, allumage: 0.5,
         mer: { couleur: 0x184a8c, part: 0.55 },
-        lampes: { ecart: 1.6, avance: 1.35, hauteur: 2.55, halo: 2.6, flaque: 2.8, devant: 2.1, force: 0.55, couleur: 0xffc36a, sans: ['bunker'] as string[] },
+        lampes: { ecart: 1.6, avance: 1.35, hauteur: 2.55, halo: 2.6, flaque: 2.8, devant: 3.2, force: 0.8, dessus: 0.09, couleur: 0xffc36a, sans: ['bunker'] as string[] },
         reflet: { debut: 3, longueur: 120, largeur: 10, force: 0.75, vitesse: 0.015 } } },
     // La mer vivante (Corentin, 10/12/2026), src/moteur/mer.ts. `bancs` de `poissons` poissons qui tournent en rond
     // (rayon `rayonBanc`, `vitesse` en m/s) entre `largeBancs` mètres du bord de la terre ; un poisson saute toutes

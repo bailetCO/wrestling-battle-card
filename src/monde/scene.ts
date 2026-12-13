@@ -287,6 +287,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let caches = new Set<string>(options.caches ?? []); // éléments à ne pas montrer (fantômes battus)
   let presents: Batiment[] = [];
   let durs: Batiment[] = []; // ce qui arrête le joueur : les éléments présents et, dans une salle, les meubles (deco.ts)
+  const libresDe = { durs, vues: new Map<number, boolean>() }; // les places libres déjà vérifiées pour les traces du guidage
   const visibles = (): Batiment[] => lieu.objets.filter((b) => !caches.has(b.id));
   // Les murs du lieu : les meubles d'une salle (deco.ts), les pâtés de maisons d'une ville (ville.ts, calculés une fois).
   const mursVille = new Map<string, Batiment[]>();
@@ -1763,7 +1764,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const but = fige || tenu() ? null : cibleGuidage(perso, presents, guide, signes), calme = !!reduire?.matches, t = maintenant / 1000;
       if (but) {
         const p = pointGuidage(but), G = R.guidage;
-        const libre = (x: number, z: number) => { const c = collisionner({ x, z }, durs, bordDe(lieu), obstacles); return Math.abs(c.x - x) + Math.abs(c.z - z) < 0.01; };
+        // Les places déjà vérifiées sont gardées (au dixième de mètre) : les traces qui contournent un obstacle en
+        // essaient plusieurs, et le joueur immobile n'a plus rien à recalculer. Oubliées au changement de lieu.
+        if (libresDe.durs !== durs || libresDe.vues.size > 5000) { libresDe.durs = durs; libresDe.vues.clear(); }
+        const libre = (x: number, z: number) => {
+          const cle = Math.round(x * 10) * 65536 + Math.round(z * 10), vu = libresDe.vues.get(cle);
+          if (vu !== undefined) return vu;
+          const c = collisionner({ x, z }, durs, bordDe(lieu), obstacles), ok = Math.abs(c.x - x) + Math.abs(c.z - z) < 0.01;
+          libresDe.vues.set(cle, ok);
+          return ok;
+        };
         const traces = tracesGuidage(perso, p, t, libre, calme).map((q) => ({ ...q, y: SOL + marche(q.x, q.z) }));
         guidageMonde.montrer({ x: p.x, y: SOL + marche(p.x, p.z), z: p.z, hauteur: lieu.limite && lieu.decor !== 'pont' ? G.colonne.hauteurSalle : G.colonne.hauteur, eclat: eclatColonne(t, calme), pied: p.personnage ? HAUTEUR_PERSONNAGE + G.colonne.dessusTete : 0 }, traces);
       } else guidageMonde.montrer(null, []);

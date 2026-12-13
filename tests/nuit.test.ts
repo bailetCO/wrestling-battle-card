@@ -39,6 +39,8 @@ test('nuit : deux lampes et une flaque devant la porte d’un bâtiment où l’
   for (const l of lampes) assert.ok(Math.abs(l.z - (3 + N.lampes.avance)) < 1e-9);
   assert.deepEqual(lampes.map((l) => l.x).sort((a, b) => a - b), [-N.lampes.ecart, N.lampes.ecart]);
   assert.ok(Math.abs(flaques[0].z - (3 + N.lampes.devant)) < 1e-9 && flaques[0].x === 0);
+  // La flaque est posée au-dessus des chemins pavés (4,5 cm) et des tapis (5 cm) qui mènent aux portes (audit vague 4, n° 5).
+  assert.ok(N.lampes.dessus > 0.06 && N.lampes.dessus < 0.15 && N.lampes.force >= 0.7);
 });
 
 test('nuit : les lampes suivent la façade de la porte (porte à l’est, bâtiment rond)', () => {

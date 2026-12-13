@@ -32,6 +32,9 @@ export function creerGuidage(scene: THREE.Scene): GuidageDuMonde {
   const texColonne = degrade(false), texTache = degrade(true);
   const matColonne = lueur(texColonne), matAnneau = lueur(texTache), matTraces = lueur(texTache);
   matColonne.blending = THREE.NormalBlending; // un voile doré (en mode « ajouté », il blanchit sur le ciel du jour)
+  // En plein jour, l'exposition de l'image et la brume le pâlissaient en voile blanchâtre (audit vague 4, n° 7) :
+  // la colonne garde son or tel quel, plus profond que celui des traces.
+  matColonne.color.set(G.colonne.teinte); matColonne.toneMapped = false; matColonne.fog = false;
   matTraces.color.set(0xffffff); // la couleur de chaque trace porte son or et son éclat
 
   const colonne = new THREE.Mesh(new THREE.CylinderGeometry(G.colonne.rayon, G.colonne.rayon * 1.25, 1, 24, 1, true).translate(0, 0.5, 0), matColonne);
