@@ -570,3 +570,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   bulle, pas la liste entière.
 - Point fragile : le mode « lutte au sol » cité par l'entraîneur n'existe pas encore dans les règles du combat.
 
+### 13/12/2026 — Lancement de la bêta 2.0 pour tous (discussion « histoire guidée »)
+- Fait : le monde ouvert pour tous, l'ancien joueur remis au début du monde (avancée rangée dans `avantBeta2`), le
+  message de lancement, le nouveau joueur directement au Hall. Les liens vers la bêta à part sont retirés.
+- Erreur et réparation : un champ retiré avec `delete` revenait aussitôt, recopié par `garderInconnus` depuis
+  l'ancienne sauvegarde. Leçon : pour vider un champ connu à la lecture, le laisser présent mais vide (`undefined`).
+- Appris : le tiroir doit garder la sauvegarde brute (`b`), pas sa version relue : la lecture jette ce qu'elle ne
+  comprend pas.
+- Appris : un message au lancement doit attendre les fenêtres du Hall (`.hall-voile`), qui ne sont pas des `.voile`.
+- Point fragile : la construction de …/beta/ (pages.yml) reste tant que la version des joueurs y renvoie ; à retirer
+  après la première publication du soir de la bêta 2.0.
+

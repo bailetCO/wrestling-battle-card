@@ -22,7 +22,6 @@ import { illustrationGeste, pictoGeste } from '../pictos-geste';
 import { attentePhrase, choixDirect, combatLance, departDirect, dureeSemblant, suiteAction, type Suite } from '../../moteur/suite-action';
 import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
-import { adminConnu } from '../admin';
 import { jourDe } from '../club';
 import { NOUVEAUTES } from '../nouveautes';
 import { accepterQueteMystere, majMystere, mystereDe, recevoirCadeau, recevoirFelicitation, recevoirRecompenseBunker, recevoirRecompenseMystere } from '../mystere';
@@ -199,7 +198,8 @@ let cibleMontre: string | null = null;
 // Le joueur avait-il déjà une place dans le monde avant de recevoir la montre ? (null : pas encore regardé)
 let ancienMontre: boolean | null = null;
 
-export const mondeOuvert = () => versionApercu || adminConnu();
+// Bêta 2.0 (Corentin, 13/12/2026) : le monde ouvert est ouvert à tous les joueurs (avant : administrateur et aperçu).
+export const mondeOuvert = () => true;
 
 // Un combat est à l'écran ou en cours (le tutoriel et les combats en ligne aussi) : il prend tout l'écran.
 function enCombat(): boolean {
@@ -307,7 +307,8 @@ export function quitterMondeSiBesoin(h: string) {
 // Dans le monde, l'accueil du jeu n'existe plus : y revenir (bouton « Retour » d'une section, fin d'un combat) ramène
 // au monde.
 export function retourVersMonde(h: string): boolean {
-  if (h === '#monde' || !actif() || affichageMonde(h, enCombat()) !== 'monde') return false;
+  // Bêta 2.0 : le jeu s'ouvre sur le monde, même avant d'y être entré (l'accueil du jeu de cartes est dans Menus).
+  if (h === '#monde' || !mondeOuvert() || !S.collection.coach || affichageMonde(h, enCombat()) !== 'monde') return false;
   location.replace('#monde');
   return true;
 }

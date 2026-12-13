@@ -237,6 +237,8 @@ export const SCENES: Scene[] = [
     regler: (c) => ouvrir(c, ...REGLES.voyage.escales.flatMap((e) => (e.pont ? [e.pont] : []))) },
   { id: 'aucun-pont', nom: 'Aucun pont ouvert', detail: 'Tous les fantômes sont de retour sur leurs ponts.', lieu: 'ile', regler: (c) => { c.ponts = {}; } },
   { id: 'avatar', nom: 'Le choix du personnage', detail: 'Lutteur ou Lutteuse : la question du début de l’aventure.', regler: (c) => { delete c.avatar; } },
+  { id: 'beta2-retour', nom: 'Bêta 2.0 · le retour d’un ancien joueur', detail: 'Une partie d’avant le lancement : le monde repart du début (Hall, Darius), le message de la bêta 2.0 s’ouvre une fois, les cartes restent.', lieu: 'ile', sansFin: true,
+    regler: (c) => { c.scenesVues = c.scenesVues.filter((k) => k !== 'beta2' && k !== 'beta2-annonce'); delete c.avantBeta2; traces(9)(c); c.ponts = {}; ouvrir(c, 'pont-competition'); } },
   { id: 'neuf', nom: 'Repartir d’une partie fictive neuve', detail: 'Efface la partie d’essai de l’aperçu (jamais le vrai jeu).', neuf: true },
 ];
 

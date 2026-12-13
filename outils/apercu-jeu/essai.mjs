@@ -2902,6 +2902,27 @@ if (process.env.GUIDAGE) {
   await finirDialogue(); await pause(1200);
   const finUsa = await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { mission: c.traces?.mission, usa: (c.aOuvrir ?? []).some((r) => r.titre === 'Champion des USA'), finie: !!c.mondes?.finis?.usa }; });
   verifier(finUsa.mission === 32 && finUsa.usa && finUsa.finie, `USA : la fin des USA manque (${JSON.stringify(finUsa)})`);
+  // 20. Bêta 2.0 : un ancien joueur revient. Le monde repart du début (Hall), l'avancée est rangée, le message s'ouvre une fois.
+  const cartesAvant = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('wbc-collection-v1')).exemplaires).length);
+  await p.evaluate(() => { location.hash = '#scene=beta2-retour'; }); await p.reload();
+  // Le passeport du Hall s'ouvre d'abord ; le message attend qu'il soit fermé.
+  if (await p.waitForSelector('.hall-voile', { timeout: 20000 }).then(() => true, () => false)) {
+    await pause(1500);
+    verifier(!(await p.$('.annonce-beta2')), 'Bêta 2.0 : le message s\'ouvre par-dessus le passeport');
+    await cliche('beta2-hall');
+    await p.tap('.hall-voile [data-hall-fermer]'); await pause(500);
+  }
+  const annonce = await p.waitForSelector('.annonce-beta2', { timeout: 30000 }).then(() => true, () => false);
+  verifier(annonce, 'Bêta 2.0 : le message du lancement ne s\'ouvre pas');
+  const texte = await p.evaluate(() => document.querySelector('.annonce-beta2')?.textContent ?? '');
+  verifier(texte.includes('La bêta 2.0 est officiellement lancée') && texte.includes('Ta collection de cartes est gardée'), `Bêta 2.0 : texte du message inattendu (${texte.slice(0, 120)})`);
+  await cliche('beta2-message');
+  await p.tap('.annonce-beta2 [data-fermer]').catch(() => note('Bêta 2.0 : pas de bouton pour fermer le message')); await pause(1500);
+  const b2 = await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { mission: c.traces?.mission, rangee: c.avantBeta2?.traces?.mission, ponts: c.ponts, vu: c.scenesVues.includes('beta2-annonce'), cartes: Object.keys(c.exemplaires).length, hash: location.hash }; });
+  verifier(b2.mission === 0 && b2.rangee === 9 && !b2.ponts && b2.vu && b2.cartes === cartesAvant, `Bêta 2.0 : remise au début incorrecte (${JSON.stringify(b2)})`);
+  verifier(b2.hash === '#hall', `Bêta 2.0 : l'ancien joueur n'arrive pas au Hall (${b2.hash})`);
+  await p.reload(); await pause(4000);
+  verifier(!(await p.$('.annonce-beta2')), 'Bêta 2.0 : le message revient au lancement suivant');
   await bilan();
 }
 

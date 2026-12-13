@@ -25,7 +25,7 @@ import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
 import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, CARTES_NY, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, EMPLACEMENT_DE, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  lireHall, type EtatHall, lireMondes, type EtatMondes, lireTour, type EtatTourChampions, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireMontre, type EtatMontre, lireMissions, type EtatMissions, lireTraces, convertirTraces, type EtatTraces, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lireSkin, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
+  lireHall, type EtatHall, lireMondes, type EtatMondes, lireTour, type EtatTourChampions, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireMontre, type EtatMontre, lireMissions, type EtatMissions, lireTraces, convertirTraces, tracesVides, type EtatTraces, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lireSkin, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
 } from '../moteur';
 import { lireMetro } from '../moteur/metro';
 
@@ -114,6 +114,7 @@ export interface Collection {
   carteStyle?: StyleCarte; // l'habillage de la Carte en grand (rien : la maquette)
   ileLutteurs?: EtatIleLutteurs; // l'Île des Lutteurs (src/moteur/ile-lutteurs.ts) : les fantômes battus cette semaine
   traces?: EtatTraces; // « Sur les traces de Cocoach », les 20 missions de Saint-Barth (src/moteur/traces.ts) ; absent : converti à la lecture
+  avantBeta2?: Record<string, unknown>; // lancement de la bêta 2.0 (13/12/2026) : l'ancienne avancée du monde, rangée telle quelle (lancerBeta2)
   missions?: EtatMissions; // le guidage du monde (src/moteur/missions.ts) : les quêtes secondaires suivies ou écartées, la liste repliée
   montre?: EtatMontre; // la montre connectée du monde ouvert (src/moteur/montre.ts) : remise, messages reçus et lus, déclencheurs déjà partis
   malik?: EtatMalik; // Malik, l'adversaire d'entraînement du monde ouvert (src/moteur/malik.ts) : victoires du jour
@@ -267,6 +268,28 @@ export function migrerHistoire33(c: Collection) {
   c.scenesVues = [...c.scenesVues.filter((k) => !/^h\d+$/.test(k)), ...Array.from({ length: nouvelle }, (_, i) => `h${i}`), 'histoire33'];
 }
 
+// Lancement de la bêta 2.0 (Corentin, 13/12/2026) : le jeu s'ouvre sur le monde ouvert. Un joueur existant repart du
+// début de l'histoire et du monde (missions, ponts, album, quêtes du monde, Hall, position) ; il garde ses cartes,
+// pièces, objets, club, classement, tenues et Leçons (les 33 anciennes quêtes). L'ancienne avancée n'est pas effacée :
+// elle est rangée telle quelle dans `avantBeta2` (retour en arrière possible). Une seule fois (repère « beta2 ») ;
+// le message de lancement attend le repère « beta2-annonce ». Une mission dont la tâche était déjà faite (Leçon
+// réussie, pont déjà libre…) ne redonne pas sa prime (`converti`).
+export const CHAMPS_MONDE_BETA2 = ['traces', 'missions', 'montre', 'ponts', 'mondes', 'hall', 'position', 'carnet', 'rencontres', 'toto', 'papaCoco', 'mamanCoco', 'ileLutteurs', 'rivalMonde', 'corentin', 'commentateur', 'tour', 'metro'] as const;
+export function lancerBeta2(c: Collection, brut: Record<string, unknown> = {}, jour = jourParis(maintenant())): void {
+  const d = c as unknown as Record<string, unknown>;
+  const range: Record<string, unknown> = { jour };
+  for (const k of CHAMPS_MONDE_BETA2) {
+    const v = brut[k] !== undefined ? brut[k] : d[k]; // tel qu'il était dans la sauvegarde, même ce que cette version ne lit pas
+    if (v !== undefined) range[k] = JSON.parse(JSON.stringify(v));
+    d[k] = undefined; // vidé mais présent : garderInconnus ne le recopie pas depuis l'ancienne sauvegarde
+  }
+  if (!c.avantBeta2) c.avantBeta2 = range; // déjà un tiroir (ne devrait pas arriver) : le premier est gardé
+  const commence = c.histoire.etape > 0 || c.victoires > 0;
+  c.traces = { ...tracesVides(), converti: commence };
+  c.scenesVues.unshift('beta2'); // en tête : la sauvegarde garde les 200 premières scènes
+  if (!c.coach) c.scenesVues.unshift('beta2-annonce'); // pas encore de joueur : rien à annoncer
+}
+
 // 07/12/2026 : les cartes classiques passent à 3 niveaux et arrivent en Épique. Une carte déjà possédée garde son
 // niveau : son grade monte d'autant que son ancien niveau de départ était au-dessus d'Épique.
 export function migrerClassique3(c: Collection) {
@@ -290,7 +313,7 @@ export function nouvelleCollection(): Collection {
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], deblocagesVus: [], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
-    scenesVues: ['histoire15', 'histoire33', 'classique3'], // repères : sauvegarde déjà au format des 15 puis des 33 quêtes
+    scenesVues: ['histoire15', 'histoire33', 'classique3', 'beta2', 'beta2-annonce'], // repères : sauvegarde déjà au format des 15 puis des 33 quêtes, et de la bêta 2.0 (rien à remettre au début ni à annoncer)
     ouverts: [],
     palmares: { fort: 0, derniereFort: 0 },
     combosVus: [],
@@ -1127,6 +1150,8 @@ export function depuisSauvegarde(brut: unknown): Collection {
   // Les 20 missions de Saint-Barth (12/12/2026) : une sauvegarde d'avant est convertie (un joueur déjà sur l'île
   // commence à la mission 1, sans rien perdre de ce qui est ouvert).
   c.traces = lireTraces(b.traces) ?? convertirTraces({ etape: c.histoire.etape, victoires: c.victoires });
+  if (b.avantBeta2 && typeof b.avantBeta2 === 'object' && !Array.isArray(b.avantBeta2)) c.avantBeta2 = b.avantBeta2 as Record<string, unknown>;
+  if (!c.scenesVues.includes('beta2')) lancerBeta2(c, b);
   garderInconnus(b, c);
   return c;
 }

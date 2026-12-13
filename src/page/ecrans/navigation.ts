@@ -31,11 +31,13 @@ import { ecranTournoiNoel } from './tournoi-noel';
 import { ecranChampionnat } from './championnat';
 import { ecranMonde, majAffichageMonde, mondeOuvert, quitterMondeSiBesoin, retourVersMonde } from './monde';
 import { ecranHall, quitterHall } from './hall';
+import { annoncerBeta2 } from './beta2';
 
 // ---------- Navigation ----------
 
 export function route() {
   setTimeout(majAffichageMonde, 0); // monde ouvert : fenêtre par-dessus le monde ou plein écran, une fois l'écran dessiné
+  setTimeout(annoncerBeta2, 1200); // bêta 2.0 (13/12/2026) : le message du lancement, une fois, à un joueur existant
   if (retenirSortie()) return; // combat en cours : « Quitter le combat ? » (audit B5)
   fermerFenetre();
   // Combat lancé, carte pas encore choisie (01/12/2026) : on reste sur le choix (seul « Abandonner » fait sortir).

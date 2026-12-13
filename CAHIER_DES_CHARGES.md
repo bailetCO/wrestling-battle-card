@@ -1888,6 +1888,19 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   et nouvelles versions plus peintes de Virgil et Axel.
 
 ## Monde ouvert (en construction, branche monde-ouvert, Corentin, 07/12/2026)
+- **Lancement de la bêta 2.0 pour tous (Corentin, 13/12/2026 ; `docs/monde-ouvert/decisions-suite.md`)** : le jeu
+  s'ouvre sur le monde ouvert pour tous les joueurs (`mondeOuvert`), plus seulement l'administrateur et l'aperçu. Le jeu
+  de cartes reste joignable par « Menus » et les bâtiments ; « Tous les modes » a une rubrique « Monde ouvert » (monde,
+  Hall). **Joueur existant**, une seule fois (repère `beta2`, `lancerBeta2` dans `src/page/collection.ts`) : l'histoire
+  et l'avancée du monde repartent du début (missions, guidage, montre, ponts, mondes, Hall, position, carnet et album,
+  personnages rencontrés, Toto, Papa et Maman de Coco, Île des Lutteurs, Rival du monde, Corentin, commentateur, Tour,
+  métro : `CHAMPS_MONDE_BETA2`). Il garde cartes, pièces, médailles, objets, club, classement, tenues, équipe du monde et
+  Leçons ; les bâtiments déjà ouverts le restent ; une mission déjà faite ne redonne pas sa prime. L'ancienne avancée
+  est rangée telle quelle dans `avantBeta2` (retour en arrière possible). À son retour, une fois le passeport du Hall
+  fermé, le message `ANNONCE_BETA2` s'ouvre une fois (repère `beta2-annonce`). **Nouveau joueur** : après son pseudo,
+  directement dans le monde, au Hall (mission 0), sans message. La bêta à part (…/beta/) n'a plus de lien dans le jeu
+  (carte et bannière de l'accueil, bloc du profil) ; sa construction reste dans `pages.yml` tant que la version des
+  joueurs la propose encore. Tests : `tests/beta2.test.ts` ; aperçu : scène `beta2-retour`, robot `GUIDAGE=1` (partie 20).
 - Projet validé par Corentin le 07/12/2026 : le jeu passe en monde ouvert, un archipel en 3D où chaque fonctionnalité
   actuelle devient un lieu (décisions, diaporama et plan technique en 15 étapes dans le projet claude.ai « J.A.R.V.I.S »,
   documents `claude/wbc-monde-ouvert-*`). Images de référence : lot `outils/pieces-a-joindre/lots/monde-ouvert-archipel.json`.

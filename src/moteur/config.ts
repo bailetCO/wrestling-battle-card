@@ -4449,4 +4449,10 @@ export const REACTIONS = {
 // Bêta 2.0 du monde ouvert (Corentin, 10/12/2026), pour tous les joueurs, vers la démo (…/beta/) :
 // - carteAccueil : au centre de l'accueil, l'illustration de la bêta remplace la carte (Mon lutteur / carte vedette) ;
 // - banniereAccueil : la bannière « Nouveau · Bêta 2.0 » (essayée puis retirée le même jour, Corentin : « pas fan »).
-export const BETA_MONDE_OUVERT = { carteAccueil: true, banniereAccueil: false };
+// Lancement de la bêta 2.0 (Corentin, 13/12/2026) : le message montré une fois à un joueur existant, à son retour.
+export const ANNONCE_BETA2 = {
+  titre: 'Bêta 2.0',
+  texte: 'La bêta 2.0 est officiellement lancée, en phase de test ! L’aventure de Saint-Barth, sur le point d’être aboutie, t’attend : tout commence au Hall avec Darius. Ta collection de cartes est gardée.',
+  bouton: 'C’est parti !',
+};
+export const BETA_MONDE_OUVERT = { carteAccueil: false, banniereAccueil: false }; // bêta 2.0 lancée pour tous (13/12/2026) : plus de lien vers la bêta à part
