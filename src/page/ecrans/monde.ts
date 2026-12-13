@@ -1848,7 +1848,7 @@ function fenetreTraces(b: Batiment): boolean {
   const g = epreuveCocoach(c.traces);
   if (!r && g && b.id === REGLES.corentin.bunker.coco) {
     const p = pasDe(c.traces);
-    ouvrirPetite({ nom: 'Cocoach', visage: visageDe(b.id), humeur: 'defi', texte: p?.objectif ?? '', choix: [{ nom: g >= 4 ? 'Le combat de champion' : 'Combattre Cocoach', action: 'cocoachBunker' }] });
+    ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: p?.objectif ?? '', choix: [{ nom: g >= 4 ? 'Le combat de champion' : 'Combattre Cocoach', action: 'cocoachBunker' }] });
     return true;
   }
   if (!r) return false;
@@ -2097,7 +2097,7 @@ function fenetreDe(b: Batiment) {
     const du = recompenseBunkerDue(S.collection.corentin, etapeBunker()), B = REGLES.corentin.bunker;
     // Champion de Saint-Barth : Cocoach parle du voyage (plus de « en cours de construction »).
     const apres = sbhFini(S.collection.traces) ? REGLES.traces.fin.apres : B.texteApres;
-    return ouvrirPetite({ nom: 'Cocoach', visage: visageDe(b.id), humeur: 'content', texte: du ? `${sbhFini(S.collection.traces) ? REGLES.traces.fin.apres : B.texte} ${B.texteDon}` : apres, choix: du ? [{ nom: 'Recevoir mes récompenses', action: 'bunkerRecompense' }] : [] });
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'content', texte: du ? `${sbhFini(S.collection.traces) ? REGLES.traces.fin.apres : B.texte} ${B.texteDon}` : apres, choix: du ? [{ nom: 'Recevoir mes récompenses', action: 'bunkerRecompense' }] : [] });
   }
   // La Maman de Coco : l'objet du jour à retrouver ; trouvé, on le lui rend. Une affaire de Coco : on la ramasse.
   // Toto : il a perdu l'affaire de Coco ; on la cherche, on la lui montre, puis il défie le joueur au dojo.

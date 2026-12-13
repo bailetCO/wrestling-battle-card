@@ -339,7 +339,7 @@ export const LIEUX: Record<string, Lieu> = {
     maison('corentin-camera', 'Caméra de Corentin', null, -6.6, 4.6, 0.9, 0.9, 2.3, 'est', { choix: [{ nom: 'Régler la caméra', action: 'vue', arg: 'camera' }, { nom: 'Régler le monde', action: 'vue', arg: 'monde' }] }),
   ]),
   bunker: { ...salle('bunker', 'Bunker', 10, 10, [
-    perso('bunker-coco', 'Coco', 2.4, -2, 'ouest', 'C’est en cours de construction !'),
+    perso('bunker-coco', 'Cocoach', 2.4, -2, 'ouest', 'C’est en cours de construction !'),
   ]), dehors: { lieu: 'ile', objet: 'bunker' } },
   forge: salle('forge', 'Forge', 22, 16, [
     // L'enclume se prend par le côté : vu d'en haut, le joueur ne la cache pas.
