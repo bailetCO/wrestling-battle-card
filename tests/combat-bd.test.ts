@@ -1,7 +1,7 @@
 // Le combat « BD à glisser » : le geste, le thème par lieu, la case d'un tour (src/moteur/combat-bd.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { enduranceComparee, choixOrdiBD, choixCerveau, blocageBD, blocageSpecialeBD, atoutEnMotsBD, REGLES, ACTIONS, LUTTEURS, actionsDe, rechargeDe, toursDeRecharge, actionsJouables, activerReglesBD, choixPossibles, peutJouerSpeciale, verrousBD, caseDuTour, creerCombat, creerHasard, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, rappelBD, mecheBD, onomatopeeBD, themeCombatBD } from '../src/moteur';
+import { enduranceComparee, choixOrdiBD, choixCerveau, blocageBD, blocageSpecialeBD, atoutEnMotsBD, REGLES, ACTIONS, LUTTEURS, actionsDe, rechargeDe, toursDeRecharge, actionsJouables, activerReglesBD, choixPossibles, peutJouerSpeciale, verrousBD, caseDuTour, creerCombat, creerHasard, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, rappelBD, mecheBD, onomatopeeBD, themeCombatBD, grosPlanBD } from '../src/moteur';
 import { c, combatTest, testeur, toujours, tour } from './outils';
 
 const B = REGLES.combatBD;
@@ -383,4 +383,19 @@ test('German suplex (BD) : la défense tient si le défenseur a la plus grande p
   assert.ok(!r.journal.some((l) => l.includes('ne tient pas face au german suplex')));
   const k = combatTest({ enduranceMax: 20 }, { enduranceMax: 40 }); k.joueurs[0].endurance = 8; k.joueurs[1].endurance = 11;
   assert.ok(tour(k, c('defense'), c('german_suplex')).journal.some((l) => l.includes('ne tient pas face au german suplex')));
+});
+
+test('gros plans animés (audit 7C) : seulement pour TA grosse prise réussie, et chaque ralenti existe', async () => {
+  const { existsSync } = await import('node:fs');
+  const G = B.grosPlans;
+  const caseDe = (a: string, points: [number, number]) => ({ periode: 1, tour: 1, choix: [{ action: a }, { action: 'defense' }], points, score: points, textes: [], finPeriode: false }) as unknown as Parameters<typeof grosPlanBD>[0];
+  assert.equal(grosPlanBD(caseDe('german_suplex', [5, 0])), 'german_suplex');
+  assert.equal(grosPlanBD(caseDe('double_jambe', [4, 0])), 'double_jambe');
+  assert.equal(grosPlanBD(caseDe('simple_jambe', [2, 0])), null, 'petite prise : pas de ralenti');
+  assert.equal(grosPlanBD(caseDe('german_suplex', [0, 0])), null, 'prise ratée : pas de ralenti');
+  assert.equal(grosPlanBD(caseDe('german_suplex', [4, 5])), null, 'l\'adversaire a marqué plus : pas de ralenti');
+  for (const a of G.actions) {
+    assert.ok(ACTIONS[a as keyof typeof ACTIONS] && ACTIONS[a as keyof typeof ACTIONS].points >= G.seuil, `${a} : une grosse prise`);
+    assert.ok(existsSync(`public/ui/videos/gros-plan-${a}.mp4`), `${a} : son ralenti`);
+  }
 });

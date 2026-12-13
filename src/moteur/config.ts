@@ -341,6 +341,13 @@ export const REGLES = {
     // pendant `dureeMs` (un toucher l'abrège) ; puis les pièces volent jusqu'au compteur et Darius appelle.
     // Mouvements réduits : `dureeCalmeMs`, sans animation. `son` : le bruitage joué (src/page/son.ts).
     fete: { dureeMs: 2600, dureeCalmeMs: 1800, sortieMs: 350, ruban: 'Mission accomplie', pieces: 'pièces', son: 'niveau' },
+    // Le film de fête (audit premium 9C) : une carte légendaire ou Champion du Monde ouverte dans un booster se révèle
+    // devant un fond animé (public/ui/videos/<fichier>.mp4, 5 s, fabriqué avec Higgsfield), dès la lueur de sa rareté.
+    filmFete: { niveaux: ['legendaire', 'champion'] as readonly string[], fichier: 'fete-legendaire' },
+    // L'intro du premier lancement (audit premium 14B) : avant que JARVIS remette le passeport au Hall, l'arrivée en navette
+    // à Saint-Barth (public/ui/videos/<fichier>.mp4, 8 s, fabriquée avec Higgsfield). Le titre (`titre`, écrit par le code)
+    // se pose à `titreMs` ; `maxMs` : l'intro s'arrête d'elle-même ; `sortieMs` : son fondu. « Passer » l'abrège.
+    intro: { fichier: 'intro-navette', titre: 'Bienvenue à Saint-Barth', passer: 'Passer', titreMs: 5000, maxMs: 12000, sortieMs: 600 },
     // La défaite mérite mieux (audit 9) : sur l'écran de fin, Darius encourage (une phrase, choisie selon le nombre de
     // tours du combat), au-dessus de ce qu'on a quand même gagné (progrès, expérience de l'équipe).
     defaite: [
@@ -3287,6 +3294,10 @@ export const REGLES = {
     // `salle` (audit 7B, 13/12/2026) : la vraie salle derrière les lutteurs (tapis, projecteurs, public flou) au lieu du
     // bleu vide ; une des illustrations de public/ui/fonds/.
     themes: { wbc: { nom: 'Ton WBC', fond: 'entrainement', salle: 'arene' } } as Record<string, { nom: string; fond: string; salle?: string }>,
+    // Les gros plans animés (audit premium 7C, 13/12/2026) : quand TU marques au moins `seuil` points avec l'une de ces
+    // prises, la case de la technique montre son ralenti (public/ui/videos/gros-plan-<prise>.mp4, 3 s, fabriqué avec
+    // Higgsfield), joué à `vitesse` (1 = vitesse normale). Pas de ralenti si le téléphone demande moins d'animations.
+    grosPlans: { seuil: 4, vitesse: 0.8, actions: ['german_suplex', 'ceinture_arriere', 'double_jambe', 'bras_roule', 'grande_projection', 'tour_hanche'] as readonly string[] },
     themeParLieu: {} as Record<string, string>, // ex. { 'usa-…': 'comics', 'japon-…': 'manga' }
     themeParCadre: {} as Record<string, string>, // ex. { arene: 'arene', dehors: 'dehors' }
     // L'humeur de l'avatar hologramme dans le coin de chaque joueur : il vient de marquer (joyeux), d'encaisser

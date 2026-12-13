@@ -332,7 +332,17 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       const carte = el.querySelector('.rev-carte');
       carte?.classList.replace(`rv-phase-${phase - 1}`, `rv-phase-${phase}`);
       const def = trouverLutteur(cartes[e.k].id);
-      if (phase === 1) { sonCarte(def.rarete); el.dataset.lueur = def.niveau ?? def.rarete; el.querySelector('.rev-aide')!.textContent = 'Encore une fois pour la retourner !'; }
+      if (phase === 1) {
+        sonCarte(def.rarete); el.dataset.lueur = def.niveau ?? def.rarete; el.querySelector('.rev-aide')!.textContent = 'Encore une fois pour la retourner !';
+        // Le film de fête (audit 9C) : une légendaire ou une Championne du Monde se révèle devant son fond animé.
+        const F = REGLES.orEmail.filmFete;
+        if (F.niveaux.includes(def.niveau ?? def.rarete) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const film = Object.assign(document.createElement('video'), { className: 'rev-film', src: `${IMAGES_UI}ui/videos/${F.fichier}.mp4`, muted: true, playsInline: true, autoplay: true });
+          film.setAttribute('aria-hidden', 'true');
+          film.addEventListener('error', () => film.remove(), { once: true });
+          el.prepend(film);
+        }
+      }
       else { jouer('booster'); carte?.classList.add('rev-retourne'); el.querySelector('.rev-aide')!.textContent = aideFace; }
       return;
     }

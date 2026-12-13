@@ -23,3 +23,13 @@ test('le titre d’un lieu ne revient pas à chaque passage de porte', () => {
   assert.equal(titreLieuAMontrer(vus, 'ile', 30_000, 60_000), true); // un autre lieu : oui
   assert.equal(titreLieuAMontrer(vus, 'club', 62_000, 60_000), true); // longtemps après : de nouveau
 });
+
+test('film de fête et intro (audit 9C, 14B) : les vidéos sont rangées dans le jeu, légères', async () => {
+  const { existsSync, statSync } = await import('node:fs');
+  for (const f of [REGLES.orEmail.filmFete.fichier, REGLES.orEmail.intro.fichier]) {
+    const chemin = `public/ui/videos/${f}.mp4`;
+    assert.ok(existsSync(chemin), chemin);
+    assert.ok(statSync(chemin).size < 1_000_000, `${chemin} : moins de 1 Mo`);
+  }
+  assert.deepEqual([...REGLES.orEmail.filmFete.niveaux], ['legendaire', 'champion']);
+});

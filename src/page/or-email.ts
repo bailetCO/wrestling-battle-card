@@ -233,3 +233,45 @@ export function feter(o: Fete): number {
   demarrer();
   return duree + (calme ? 0 : F.sortieMs);
 }
+
+// ---------- L'intro du premier lancement (audit 14B) ----------
+let introEnCours = false;
+/** Au tout premier lancement : l'arrivée en navette à Saint-Barth (vidéo et titre), puis `fin`. « Passer » l'abrège ;
+ *  sans animation (réglage du téléphone), pour le robot d'essai ou si la vidéo manque : `fin` tout de suite. */
+export function introNavette(fin: () => void): void {
+  const I = REGLES.orEmail.intro;
+  const robot = typeof window !== 'undefined' && !!(window as unknown as { __robot?: boolean }).__robot;
+  if (introEnCours) return;
+  if (typeof document === 'undefined' || robot || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { fin(); return; }
+  introEnCours = true;
+  const v = document.createElement('div');
+  v.className = 'oe-intro';
+  v.setAttribute('role', 'dialog');
+  v.setAttribute('aria-label', I.titre);
+  v.innerHTML = `<video src="${BASE}ui/videos/${I.fichier}.mp4" muted playsinline preload="auto" aria-hidden="true"></video>`
+    + `<p class="oe-ruban oi-titre" style="--n:${I.titre.length}"></p><button type="button" class="oi-passer">${I.passer}</button>`;
+  v.querySelector('.oi-titre')!.textContent = I.titre;
+  document.body.append(v);
+  const minuteurs: number[] = [];
+  let fini = false;
+  const finir = () => {
+    if (fini) return;
+    fini = true;
+    minuteurs.forEach((m) => window.clearTimeout(m));
+    v.classList.add('oi-sortie');
+    window.setTimeout(() => { v.remove(); introEnCours = false; }, I.sortieMs);
+    fin();
+  };
+  const video = v.querySelector('video')!;
+  video.addEventListener('ended', finir, { once: true });
+  video.addEventListener('error', finir, { once: true });
+  v.querySelector('.oi-passer')!.addEventListener('click', finir, { once: true });
+  // Comme la fête (audit 9A) : l'intro attend que l'écran de chargement soit parti pour commencer.
+  const lancer = () => {
+    if (fini) return;
+    if (document.getElementById('chargement')) { minuteurs.push(window.setTimeout(lancer, 200)); return; }
+    video.play().catch(finir);
+    minuteurs.push(window.setTimeout(() => v.classList.add('oi-titre-vu'), I.titreMs), window.setTimeout(finir, I.maxMs));
+  };
+  lancer();
+}

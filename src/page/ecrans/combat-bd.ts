@@ -8,7 +8,7 @@
 import '../combat-bd.css';
 import {
   ACTIONS, REGLES, caseDuTour, choixOrdiBD, choixPossibles, directionDeFamille, familleDuGlisse, humeurBD, jouerTour, niveauCerveauMonde,
-  onomatopeeBD, rappelBD, themeCombatBD, verrousBD, activerReglesBD, actionsDe, blocageBD, blocageSpecialeBD, atoutEnMotsBD, styleDeLaCarte, styleAdversaireMonde, zoneEndurance,
+  grosPlanBD, onomatopeeBD, rappelBD, themeCombatBD, verrousBD, activerReglesBD, actionsDe, blocageBD, blocageSpecialeBD, atoutEnMotsBD, styleDeLaCarte, styleAdversaireMonde, zoneEndurance,
   type CaseBD, type Choix, type EtatCombat, type FamilleBD, type HumeurBD, type NiveauCerveau,
 } from '../../moteur';
 import { versionApercu } from '../canal';
@@ -175,11 +175,19 @@ export function ecranBD(qui: string, suite: () => void, perso: string | null = n
     }
     if (phase === 'scene') {
       const c = cases[cases.length - 1], o = onomatopeeBD(c, 0);
+      // Le gros plan animé (audit 7C) : ta grosse prise en ralenti, derrière le grand mot (les icônes en secours).
+      const gros = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : grosPlanBD(c);
+      const film = gros ? `<video class="bd-gros-plan" src="${base()}ui/videos/gros-plan-${gros}.mp4" muted playsinline autoplay preload="auto" aria-hidden="true"></video>` : '';
       page.innerHTML = `${entete()}
         <div class="bd-duel"><span><img src="${logo(c.choix[0])}" alt=""><b>${echap(nomAction(c.choix[0]))}</b></span><i>contre</i><span><b>${echap(nomAction(c.choix[1]))}</b><img src="${logo(c.choix[1])}" alt=""></span></div>
-        <div class="bd-case bd-technique ton-${o.ton}"><img class="g" src="${logo(c.choix[0])}" alt=""><img class="d" src="${logo(c.choix[1])}" alt="">${c.textes.some((l) => /^Combo /.test(l)) ? `<u class="bd-rappel combo grand">${B.rappels.combo} !</u>` : c.choix[0].speciale || c.choix[1].speciale ? `<u class="bd-rappel speciale grand">★ ${B.rappels.speciale}</u>` : ''}<strong>${echap(o.mot)}</strong></div>
+        <div class="bd-case bd-technique ton-${o.ton}${film ? ' a-gros-plan' : ''}">${film}<img class="g" src="${logo(c.choix[0])}" alt=""><img class="d" src="${logo(c.choix[1])}" alt="">${c.textes.some((l) => /^Combo /.test(l)) ? `<u class="bd-rappel combo grand">${B.rappels.combo} !</u>` : c.choix[0].speciale || c.choix[1].speciale ? `<u class="bd-rappel speciale grand">★ ${B.rappels.speciale}</u>` : ''}<strong>${echap(o.mot)}</strong></div>
         ${c.textes.length ? `<details class="bd-recit-plie"><summary>${T.recit} (${c.textes.length})</summary><div class="bd-textes">${c.textes.map((l) => `<p>${echap(l)}</p>`).join('')}</div></details>` : ''}
         <button class="bd-tourner">${T.page}</button>`;
+      const video = page.querySelector<HTMLVideoElement>('.bd-gros-plan');
+      if (video) {
+        video.playbackRate = REGLES.combatBD.grosPlans.vitesse;
+        video.addEventListener('error', () => { video.closest('.bd-technique')?.classList.remove('a-gros-plan'); video.remove(); }, { once: true });
+      }
       frapper(c);
       return;
     }
