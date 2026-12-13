@@ -1293,3 +1293,12 @@ dans l'arène, Légendaire dans la tour.
   la fenêtre est ouverte ou que la phrase est dite, hochement de tête à la fin. Règle écrite par la discussion
   secondaire, à relire par Corentin sur le film.
 - **Histoire guidée et parcours WATW** (12/12) : proposition dans `histoire-guidee.md` (une mission principale, 3 secondaires au plus ; après SBH, le tour du monde de WATW). Champion du Sénégal : Roky. À valider par Corentin.
+- **Lancement de la bêta 2.0 pour les joueurs** (Corentin, 13/12) : le jeu s'ouvre sur le monde ouvert, pour tous.
+  Joueur existant : l'histoire et l'avancée du monde repartent du début (missions, ponts, album, quêtes du monde) ;
+  il garde cartes, pièces, objets, club et classement. L'ancienne avancée est mise de côté dans la sauvegarde, pas
+  effacée (retour en arrière possible). Message au retour : la bêta 2.0 est officiellement lancée en phase de test,
+  l'aventure de Saint-Barth est sur le point d'être aboutie. Nouveau joueur : directement dans le monde, au début de
+  la nouvelle histoire. Les modes du jeu de cartes restent joignables depuis le monde (bâtiments, menu). Chemin :
+  version de test d'abord, essai iPhone, puis validation dans le tableau de bord (joueurs à 20 h). État au 13/12 :
+  les branches skins, carte USA, combat 3D et histoire guidée sont versées ; 2205 tests réussis, 0 échec ; code,
+  cahier et construction OK ; aucun changement serveur nécessaire.
