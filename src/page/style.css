@@ -841,7 +841,7 @@ button.mini-carte.verrouillee { cursor: pointer; }
 .rev-scene { display: grid; place-items: center; padding: 14px 0 4px; }
 .rev-paquet .paquet { width: 200px; height: 280px; animation: paquet-balance 1.6s ease-in-out infinite; }
 .rev-paquet .paquet-logo { font-size: 30px; }
-.rev-carte { position: relative; display: grid; place-items: center; width: min(80vw, 300px, 46dvh); animation: rev-entree .55s cubic-bezier(.2, 1.3, .4, 1) both; }
+.rev-carte { position: relative; display: grid; place-items: center; width: min(80vw, 300px, 46dvh); animation: rev-entree .55s cubic-bezier(.2, 1.3, .4, 1) backwards; /* pas « both » : une transformation gardée piégerait le bouton Partager (position fixed) dans la carte */ }
 .rev-carte .carte-l { position: relative; z-index: 1; }
 .rev-carte > .pastille { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); z-index: 3; font-size: 16px; }
 .rev-eclat {
