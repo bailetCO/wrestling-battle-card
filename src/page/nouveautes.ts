@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.125.0';
+export const VERSION = '0.126.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.126.0',
+    date: '2026-12-13',
+    lignes: [
+      'La bêta 2.0 est lancée pour tous : le jeu s\'ouvre maintenant sur le monde ouvert.',
+      'L\'aventure de Saint-Barth commence au Hall, avec Darius.',
+      'Ta collection de cartes, tes pièces, tes objets, ton club et ton classement sont gardés.',
+      'Les modes du jeu de cartes restent ouverts depuis le monde.',
+    ],
+  },
   {
     version: '0.125.0',
     date: '2026-12-10',
