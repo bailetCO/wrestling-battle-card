@@ -82,7 +82,7 @@ export function creerCiel(scene: THREE.Scene): CielVivant {
   soleil.add(halo, rayons, new THREE.Mesh(rond, matSoleil));
   const matLune = plein(new THREE.MeshBasicMaterial({ color: 0xeef2ff }));
   const matCratere = plein(new THREE.MeshBasicMaterial({ color: 0xc3cbe6 }));
-  const matHaloLune = plein(new THREE.MeshBasicMaterial({ color: 0x9db4ff, transparent: true, opacity: 0.1 }));
+  const matHaloLune = plein(new THREE.MeshBasicMaterial({ color: 0x9db4ff, transparent: true, opacity: REGLES.monde.ciel.nuit.lune.halo }));
   const haloLune = new THREE.Mesh(rond, matHaloLune);
   haloLune.scale.setScalar(2.2); haloLune.position.z = -0.5;
   lune.add(haloLune, new THREE.Mesh(rond, matLune));

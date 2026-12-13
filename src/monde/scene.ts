@@ -27,6 +27,13 @@ import { avancerPnj, avancerTour, circuitDe, departPnj, departTour, souffle, zon
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cielDe, NOMS_CRENEAUX, type Creneau } from '../moteur/ciel';
 import { creerCiel } from './ciel';
+import { creerNuit } from './nuit';
+import { aUneSilhouette, chargerSilhouette } from './silhouettes';
+import { creerGuidage } from './guidage';
+import { cibleGuidage, eclatColonne, pointGuidage, tracesGuidage } from '../moteur/guidage-monde';
+import { cadrageSalle } from '../moteur/cadrage-salle';
+import { forceDome, forceLune, forceNuit, lumieresDe } from '../moteur/nuit';
+import { azimutAstre } from '../moteur/ciel-vivant';
 import { bancsDePoissons, bulle as bulleDeMer, poissonDuBanc, sourcesDeBulles, vague, type Banc } from '../moteur/mer';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, plateforme, rayonTerrain, resterSurTerrain, sentiersDuTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
@@ -41,7 +48,7 @@ import { hauteurVue, solidesVille, vueDegagee } from '../moteur/ville';
 import { peutRouler } from '../moteur/trottinette';
 import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
-import { dessinerSalle } from './meubles';
+import { dessinerSalle, fondSalle } from './meubles';
 import { dessinerBouche } from './metro3d';
 import { arbreDe, balisesDePiste, decorDe, pieceDuSol, rocherDe, zoneDecor } from '../moteur/decors-monde';
 import { NOMS_DECORS, chargerDecor, chargerPiece, piecesDecor } from './decors3d';
@@ -112,6 +119,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   ombre.left = -24; ombre.right = 24; ombre.top = 24; ombre.bottom = -24; ombre.near = 1; ombre.far = 100;
   scene.add(soleil, soleil.target);
   const cielVivant = creerCiel(scene); // soleil, lune, nuages, étoiles, mouettes (src/monde/ciel.ts)
+  const nuitMonde = creerNuit(scene); // la nuit de lune : lampes devant les portes, chemin de lune sur la mer (src/monde/nuit.ts)
+  // Le guidage dans le décor (audit 5C) : colonne dorée sur la destination, traces lumineuses au sol. Fixe si
+  // l'appareil demande de réduire les animations.
+  const guidageMonde = creerGuidage(scene);
+  const reduire = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   // ---------- Le ciel (Corentin, 10/12/2026) : le soleil suit la date et l'heure du téléphone (src/moteur/ciel.ts).
   // Dehors, la lumière, les ombres et les couleurs du ciel changent avec lui ; dans une salle, l'éclairage est fixe.
@@ -120,12 +132,26 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const TEINTES = {
     jour: { ciel: new THREE.Color(C.ciel), astre: new THREE.Color(0xffe2b0), haut: new THREE.Color(0xdff3ff), bas: new THREE.Color(0x3a5a3a) },
     dore: { ciel: new THREE.Color(0xf2b48a), astre: new THREE.Color(0xff9650), haut: new THREE.Color(0xffd2ae), bas: new THREE.Color(0x5a4a3a) },
-    nuit: { ciel: new THREE.Color(0x0b1a3c), astre: new THREE.Color(0x9db4ff), haut: new THREE.Color(0x6f88d6), bas: new THREE.Color(0x101c36) },
+    // La nuit de lune (audit 1A, 13/12/2026 ; REGLES.monde.ciel.nuit) : bleue et lisible sur téléphone.
+    nuit: { ciel: new THREE.Color(R.ciel.nuit.ciel), astre: new THREE.Color(R.ciel.nuit.lune.couleur), haut: new THREE.Color(R.ciel.nuit.dome.haut), bas: new THREE.Color(R.ciel.nuit.dome.bas) },
   };
   const signeCiel = document.createElement('div');
   signeCiel.className = 'monde-ciel';
   signeCiel.setAttribute('role', 'img');
   conteneur.append(signeCiel);
+  // La mer, la nuit (audit 1A) : ses matières prennent une teinte bleu nuit. Relevées à chaque lieu (le style peint a les siennes).
+  const MER_NUIT = new THREE.Color(R.ciel.nuit.mer.couleur), TEINTES_MER = new Set([C.mer, C.merProfonde, 0x27a9bd, 0x12508a]);
+  let eaux: { m: THREE.MeshStandardMaterial; base: THREE.Color }[] = [];
+  const releverEaux = () => {
+    eaux.forEach((e) => e.m.color.copy(e.base)); // les matières partagées reprennent leur couleur du jour
+    const vues = new Set<THREE.Material>();
+    eaux = [];
+    decor.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial;
+      if (!(o as THREE.Mesh).isMesh || Array.isArray(m) || !m?.isMeshStandardMaterial || vues.has(m) || !TEINTES_MER.has(m.color.getHex())) return;
+      vues.add(m); eaux.push({ m, base: m.color.clone() });
+    });
+  };
   function reglerCiel() {
     const c = cielDe(heureForcee ?? new Date());
     if (c.creneau !== creneauVu) { // l'icône du moment de la journée ; une petite animation quand le créneau change
@@ -148,9 +174,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (scene.fog) scene.fog.color.copy(ciel);
     dome.color.copy(N.haut).lerp(J.haut, k).lerp(D.haut, d * 0.7);
     dome.groundColor.copy(N.bas).lerp(J.bas, k).lerp(D.bas, d * 0.7);
-    dome.intensity = 0.62 + 0.48 * k - 0.15 * d;
+    dome.intensity = forceDome(k, d);
     soleil.color.copy(c.astre === 'lune' ? N.astre : J.astre.clone().lerp(D.astre, d));
-    soleil.intensity = c.astre === 'lune' ? 2.2 * c.force : 2.2 * c.force * (1 - 0.25 * d);
+    soleil.intensity = c.astre === 'lune' ? forceLune(c.force) : 2.2 * c.force * (1 - 0.25 * d);
+    nuitMonde.regler(forceNuit(k), c.astre === 'lune' ? c.force / R.ciel.lune : 0);
+    const nuit = forceNuit(k) * R.ciel.nuit.mer.part; // la mer bleu nuit
+    for (const e of eaux) e.m.color.copy(e.base).lerp(MER_NUIT, nuit);
     versAstre.set(c.vers.x, c.vers.y, c.vers.z);
     cielVivant.regler(c, ciel);
     clarteMer = 0.35 + 0.65 * k; // l'écume et les bulles ne brillent pas dans la nuit
@@ -313,7 +342,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // `groupe` : le corps du bonhomme provisoire, qu'on déplace d'un bloc. Promenade (src/moteur/pnj.ts) : `b` son
   // élément, `zone` sa zone, `etat` où il en est, `porte` l'écart entre lui et son point d'interaction.
   let tetes: { id: string; x: number; z: number; y: number; nez: THREE.Object3D; face: number; angle: number; corps?: THREE.Object3D; groupe?: THREE.Group;
-    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number; pantin?: Pantin; pas?: number; balance?: boolean; anim?: Animateur; allure?: number; gestes?: EtatGestes }[] = [];
+    b?: Batiment; zone?: ZonePnj; etat?: EtatPnj; tour?: EtatTour; circuit?: { x: number; z: number }[]; porte?: { x: number; z: number }; nom?: THREE.Vector3; nomY?: number; yCorps?: number; pantin?: Pantin; pas?: number; balance?: boolean; anim?: Animateur; allure?: number; gestes?: EtatGestes; silhouette?: boolean }[] = [];
   // Le point d'apparition de chaque personnage : il y revient à chaque arrivée dans le lieu.
   const apparitions = new Map<Batiment, { x: number; z: number; px: number; pz: number }>();
   // Le hasard de la promenade (la fonction unique du jeu, src/moteur/hasard.ts).
@@ -376,11 +405,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const y = SOL + (holo ? 2 : 1.85) * E, sol = haut(x, z);
     leve = 0; // le personnage suit le sol à chaque image (boucle), pas la levée du dessin
     // Un personnage qui a son modèle 3D : tout le corps se tourne vers le joueur. Modèle illisible : le bonhomme.
-    if (aUnModele(id)) {
-      const tete: (typeof tetes)[number] = { id, x, z, y, nez: new THREE.Object3D(), face, angle: face, corps: undefined };
+    // Sans modèle (et sans être un hologramme) : sa silhouette, le modèle partagé de l'aventurier ou de l'aventurière
+    // habillé de la couleur de son rôle (audit 3A ; src/monde/silhouettes.ts). Elle ne sert pas aux actions de lutte.
+    const silhouette = !holo && !aUnModele(id) && aUneSilhouette(id);
+    if (aUnModele(id) || silhouette) {
+      const tete: (typeof tetes)[number] = { id, x, z, y, nez: new THREE.Object3D(), face, angle: face, corps: undefined, silhouette };
       tetes.push(tete);
       const ici = decor;
-      chargerModele(id).then((g) => {
+      (silhouette ? chargerSilhouette(id) : chargerModele(id)).then((g) => {
         const boite = new THREE.Box3().setFromObject(g);
         g.scale.setScalar(HAUTEUR_PERSONNAGE / (boite.max.y - boite.min.y));
         g.position.set(x, SOL - boite.min.y * g.scale.y, z); g.rotation.y = tete.angle;
@@ -647,6 +679,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }
     }
     leve = 0;
+    // La nuit : une lanterne de chaque côté des portes où l'on entre, une flaque de lumière devant (src/monde/nuit.ts).
+    nuitMonde.poser(lumieresDe(visibles()), (x, z) => SOL + marche(x, z), (o) => decor.add(o));
   }
 
   // La hauteur où poser un élément : le point le plus haut du sol sous lui (une maison ne s'enfonce pas dans la pente).
@@ -944,7 +978,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // ---------- L'intérieur d'un bâtiment : parquet, trois murs (le quatrième est ouvert vers la caméra), éléments ----------
   function construireSalle(lieu: Lieu) {
     dehors = false;
-    scene.background = new THREE.Color(C.nuit);
+    scene.background = new THREE.Color(fondSalle(lieu)); // la couleur des murs, pas le vide bleu nuit (audit 2A)
     scene.fog = null;
     // Le sol, les murs, la sortie, les meubles et les personnages : src/monde/meubles.ts (données : src/monde/deco.ts).
     dessinerSalle(lieu, visibles(), {
@@ -1154,14 +1188,17 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     (ouvert.lueur.material as THREE.MeshBasicMaterial).opacity = 0.9 - 0.45 * doux;
   }
 
+  // Le point visé par la caméra vue de haut. Dans une salle fermée, elle s'arrête avant de montrer le dehors (sous le
+  // seuil, au-delà des murs des côtés) : src/moteur/cadrage-salle.ts.
+  const cibleVue = (x: number, z: number, zoom: number) => (lieu.limite && lieu.decor !== 'pont' ? cadrageSalle({ x, z }, lieu.limite, zoom, camera.aspect) : { x, z });
   function placer(x: number, z: number) {
     perso = { ...perso, x, z, vitesse: 0 };
     zoom = zoomVoulu(perso, presents, false, !!lieu.limite);
-    const c = placeCamera(perso, zoom);
+    const t = cibleVue(x, z, zoom), c = placeCamera(t, zoom);
     camera.position.set(c.x, c.y, c.z);
     solVu = marche(x, z);
     camera.position.y += solVu;
-    vise.set(x, SOL + solVu, z);
+    vise.set(t.x, SOL + solVu, t.z);
     courbe.centre.value.set(x, z);
   }
   let reculVille = 1; // la part du recul de la caméra en ville (src/moteur/ville.ts, vueDegagee)
@@ -1190,10 +1227,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     volumes.clear(); modelesObjets.clear();
     tetes = [];
     mer = null;
+    nuitMonde.poser({ lampes: [], flaques: [] }, () => 0, () => {}); // les lampes du lieu d'avant sont parties avec son décor
     if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
     // Le style du monde (réglage du joueur ; src/monde/style.ts) : posé par-dessus le lieu qu'on vient de dessiner.
     if (styleDessine(reglages, leger) === 'nouveau') poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol: SOL, haut });
     else oterStyle(rendu, soleil);
+    releverEaux(); cielVu = 0; // la teinte de la nuit, tout de suite
     courant = null;
     etiquettes.forEach((t) => t.e.remove());
     etiquettes = visibles().filter((b) => !b.sortie && !(b.vers && b.plat)).map((b) => {
@@ -1414,9 +1453,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     const vu = decalVue.x || decalVue.z ? { ...perso, x: perso.x + decalVue.x, z: perso.z + decalVue.z } : perso;
     if (vue === 'haut') {
-      const c = placeCamera(vu, zoom), nord = decalageVue(zoom);
-      camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z - nord, dt));
-      vise.set(rapprocher(vise.x, vu.x, dt), SOL + solVu, rapprocher(vise.z, vu.z - nord, dt));
+      const t = cibleVue(vu.x, vu.z - decalageVue(zoom), zoom), c = placeCamera(t, zoom);
+      camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z, dt));
+      vise.set(rapprocher(vise.x, t.x, dt), SOL + solVu, rapprocher(vise.z, t.z, dt));
     } else {
       // Derrière le joueur, jamais sous le relief.
       const c = placeCameraSuivi(vu, lacet, tangage, zoomEssai ?? zoom);
@@ -1451,6 +1490,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (maintenant - cielVu > 500) { cielVu = maintenant; reglerCiel(); }
     animerMer(maintenant / 1000, perso.x, perso.z);
     cielVivant.animer(maintenant / 1000, camera, dehors && vue !== 'haut', versAstre, Math.hypot(camera.position.x - perso.x, camera.position.z - perso.z), courbe.inv.value);
+    nuitMonde.animer(maintenant / 1000, camera, dehors && vue !== 'haut', azimutAstre(versAstre));
     soleil.position.set(perso.x + versAstre.x * 45, versAstre.y * 45, perso.z + versAstre.z * 45);
     soleil.target.position.set(perso.x, 0, perso.z);
     camera.updateMatrixWorld();
@@ -1651,7 +1691,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }
     }
     // Le personnage à portée de l'action de lutte du joueur : l'écran montre ou cache son bouton.
-    const visee = cibleAction(perso, tetes.map((t) => ({ id: t.id, x: t.x, z: t.z, modele: !!t.corps && !!t.pantin })), !!actionJouee, fige);
+    const visee = cibleAction(perso, tetes.map((t) => ({ id: t.id, x: t.x, z: t.z, modele: !!t.corps && !!t.pantin && !t.silhouette })), !!actionJouee, fige);
     if (visee !== viseeAction) { viseeAction = visee; options.action?.(visee); }
     // La phrase d'un personnage : au-dessus de sa tête, entière à l'écran.
     if (repliqueDe) {
@@ -1682,6 +1722,17 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (ecran.z > 1) ecran.multiplyScalar(-1); // la cible est derrière la caméra : la flèche pointe quand même vers elle
       const a = Math.atan2(((1 - ecran.y) / 2) * hauteur - py, ((ecran.x + 1) / 2) * largeur - px);
       fleche.style.transform = `translate(${px + Math.cos(a) * R.fleche}px, ${py + Math.sin(a) * R.fleche}px) translate(-50%, -50%) rotate(${a}rad)`;
+    }
+    // Le guidage dans le décor : une colonne de lumière dorée au-dessus de la destination de la mission principale (ou
+    // de l'élément « Y aller »), et des traces lumineuses au sol qui y mènent (src/moteur/guidage-monde.ts).
+    {
+      const but = fige || tenu() ? null : cibleGuidage(perso, presents, guide, signes), calme = !!reduire?.matches, t = maintenant / 1000;
+      if (but) {
+        const p = pointGuidage(but), G = R.guidage;
+        const libre = (x: number, z: number) => { const c = collisionner({ x, z }, durs, bordDe(lieu), obstacles); return Math.abs(c.x - x) + Math.abs(c.z - z) < 0.01; };
+        const traces = tracesGuidage(perso, p, t, libre, calme).map((q) => ({ ...q, y: SOL + marche(q.x, q.z) }));
+        guidageMonde.montrer({ x: p.x, y: SOL + marche(p.x, p.z), z: p.z, hauteur: lieu.limite && lieu.decor !== 'pont' ? G.colonne.hauteurSalle : G.colonne.hauteur, eclat: eclatColonne(t, calme), pied: p.personnage ? HAUTEUR_PERSONNAGE + G.colonne.dessusTete : 0 }, traces);
+      } else guidageMonde.montrer(null, []);
     }
     const proche = fige ? null : tenu() ? devant : batimentProche(perso, presents); // pendant l'action, rien ne change devant lui
     if (proche !== devant) {
@@ -1796,6 +1847,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     arreter() {
       refermer();
       cielVivant.liberer();
+      nuitMonde.liberer(); guidageMonde.liberer();
       holoSuivi?.e.remove();
       cancelAnimationFrame(boucle);
       observateur.disconnect();

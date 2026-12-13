@@ -2349,6 +2349,28 @@ export const REGLES = {
         regard: { points: 32, depuis: 0.12, marge: 1.2, tete: 1.5, montee: 14, descente: 2.5, reculMin: 0.3, pas: 0.05, leveeMax: 2.5, viseJoueur: 1.4 } },
     // Les noms des réglages, dans la fenêtre de la caméra posée dans la Maison de Corentin.
     noms: { haut: 'Vue de haut', dos: 'Dans mon dos (un 2ᵉ doigt la fait tourner)' } },
+    // Les salles fermées (audit premium 2A, 13/12/2026 ; règles : src/moteur/cadrage-salle.ts). La salle ne flotte plus
+    // dans le vide : la caméra s'arrête avant d'en montrer le dehors, un muret ferme le devant (ouvert à la sortie),
+    // le sol se prolonge au-delà, et le fond prend la couleur des murs, un peu assombrie.
+    // `seuilEcran` : le seuil de la salle (côté caméra) ne descend pas plus bas que cette part de la hauteur de l'écran,
+    // depuis le haut (0,84 : juste au-dessus de la barre des menus, la sortie reste visible). `cote` : mètres de dehors
+    // permis sur les côtés, au niveau du joueur. `muret` : hauteur du muret de devant (m) ; `palier` : profondeur du sol
+    // prolongé devant la salle (m) ; `palierSombre` : de combien ce sol est plus sombre que celui de la salle (0 à 1) ;
+    // `fondSombre` : de combien le fond est plus sombre que le haut des murs.
+    salle: { seuilEcran: 0.84, cote: 2.5, muret: 0.7, palier: 12, palierSombre: 0.4, fondSombre: 0.45 },
+    // Le guidage dans le décor (audit premium 5C, 13/12/2026 ; règles : src/moteur/guidage-monde.ts). Au-dessus de la
+    // destination de la mission suivie (ou de l'élément choisi avec « Y aller »), une colonne de lumière dorée ; du joueur
+    // vers elle, un chemin de petites traces lumineuses au sol. `couleur` : leur or.
+    // `colonne` : `rayon` et `hauteur` (m ; `hauteurSalle` dans une salle, sous le plafond), `force` : son éclat (0 à 1),
+    // qui respire de `respire` (part de l'éclat) toutes les `periode` secondes ; `anneau` : le rayon du rond doré à son pied.
+    // Sur un personnage, la lumière part de `dessusTete` m au-dessus de sa tête (on le voit toujours) ; l'anneau reste à ses pieds.
+    // `traces` : une tous les `pas` mètres, de `depart` m du joueur jusqu'à `arret` m du but, sur `longueur` m au plus ;
+    // `fondu` : mètres pour apparaître et s'effacer ; `taille` : leur diamètre (m) ; `force` : leur éclat ; un reflet
+    // de `onde` mètres les parcourt vers le but à `vitesse` m/s (éclat entre `base` et 1). Fixe si l'appareil demande
+    // de réduire les animations.
+    guidage: { couleur: 0xf7b947,
+      colonne: { rayon: 0.6, hauteur: 18, hauteurSalle: 4.6, force: 0.65, respire: 0.3, periode: 3.6, anneau: 1.25, dessusTete: 0.4 },
+      traces: { depart: 1.8, pas: 1.4, longueur: 28, arret: 2.4, fondu: 3.5, taille: 0.75, force: 0.85, base: 0.5, onde: 7, vitesse: 2.4 } },
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
     // boule pour chaque forme (0 = plat) ; `defaut` : la forme proposée d'abord ; `pont` : la forme la plus ronde
     // permise sur un pont (une boule très marquée n'y montre que du ciel).
@@ -2742,6 +2764,37 @@ export const REGLES = {
     // `souffle` : dans une salle, un personnage respire (sa taille change de `ampli`, toutes les `periode` secondes) et se
     // balance un peu (`penche`, en radians) : la salle a l'air vivante (Corentin, 10/12/2026).
     souffle: { ampli: 0.018, periode: 3.4, penche: 0.022 },
+    // Les silhouettes (audit premium 3A, 13/12/2026 ; règles : src/moteur/silhouettes.ts) : un personnage sans modèle
+    // 3D n'est plus un « bonhomme provisoire » (capsule et boule) mais une silhouette humaine, le modèle de
+    // l'aventurier (`homme`) ou de l'aventurière (`femme` : les personnages de `femmes`), lu une seule fois et partagé.
+    // Ses habits prennent la couleur de son rôle (`couleurs`), sa peau et ses cheveux ne changent pas. `roles` : qui a
+    // quel rôle (un nom qui finit par « - » vaut pour tous ceux qui commencent ainsi) ; les autres : `defaut`.
+    // Les hologrammes (JARVIS, les gardiens fantômes des ponts) restent des hologrammes. Une silhouette ne sert pas de
+    // partenaire aux actions de lutte (comme le bonhomme d'avant).
+    // `teinte` : comment on repère la peau et les cheveux dans l'image du modèle. Teinte en degrés (0 = rouge), clarté
+    // et saturation de 0 à 1. Gardés tels quels : le très sombre (clarté < `sombre`), la peau et le beige (teinte
+    // ≤ `teinteMax`, saturation entre `satMin` et `satMax`, clarté ≥ `clarteMin`), les cheveux et le cuir foncé
+    // (teinte ≤ `teinteMax`, clarté < `cheveux`, saturation < `satCheveux`). Le reste prend la couleur du rôle,
+    // assombrie selon sa clarté d'origine : couleur × (`base` + `gain` × clarté), pour garder plis et ombres.
+    silhouettes: { homme: 'aventurier', femme: 'aventuriere', defaut: 'habitant',
+      femmes: ['maman-coco', 'ny-etudiante', 'ny-ouvreuse', 'ny-joggeuse', 'grace-whitman', 'lena-santoro', 'tour-accueil', 'metro-controleuse'] as string[],
+      roles: {
+        lutteur: ['club-lutteur-', 'tour-lutteur-', 'lutteurs-fantome-'],
+        champion: ['tyrell-banks', 'grace-whitman', 'jake-morrow', 'lena-santoro', 'victor-stern', 'tour-champion'],
+        coach: ['club-darius', 'tour-coach', 'bunker-coco', 'ny-cocoach'],
+        rival: ['ny-rival'],
+        marchand: ['boutique-', 'ny-vendeur'],
+        service: ['tour-accueil', 'metro-controleuse', 'ny-ouvreuse', 'ny-pilote', 'ny-taxi'],
+        famille: ['papa-', 'maman-coco', 'toto-'],
+        createur: ['corentin-createur'],
+        mystere: ['avis-'],
+        defi: ['defi'],
+      } as Record<string, string[]>,
+      couleurs: { lutteur: 0xc0392b, champion: 0xe8b64c, coach: 0x1f4fa8, rival: 0x4a2275, marchand: 0x7a5cc9, service: 0x1f8a8a,
+        famille: 0x3f9b5a, habitant: 0x7d8ba3, createur: 0x113772, mystere: 0x2a2540, defi: 0xe07b39 } as Record<string, number>,
+      teinte: { sombre: 0.16, teinteMax: 55, satMin: 0.1, satMax: 0.62, clarteMin: 0.45, cheveux: 0.36, satCheveux: 0.75, base: 0.5, gain: 0.85 },
+      // `marge` : la boule qui sert à ne pas dessiner une silhouette hors de l'écran est agrandie d'autant (elle bouge).
+      marge: 1.5 },
     pnj: { vitesse: 1.1, pause: [2, 6], dehors: 2, dedans: 1, ile: 4, tapis: { 'club-malik': 1.8 }, margePont: 0.7, profondeurPont: 0.3, fixes: ['jarvis'],
       tour: { vitesse: 4.5, rayon: 22, points: 32, repos: [2, 5], reposTous: 14, demiTourTous: 25,
         circuits: {
@@ -2897,7 +2950,25 @@ export const REGLES = {
         nuages: { nombre: 14, vitesse: 0.005, bas: 0.22, haut: 0.9, taille: [0.1, 0.19], formes: 3 },
         mouettes: { nombre: 5, azimut: 3.3, derive: 0.004, rayon: 0.09, aplati: 1.6, place: 0.42, periode: 16, battement: 1.1, jourMin: 0.3 },
         etoiles: { nombre: 320, groupes: 3, periode: 3.5, eclatMin: 0.45, jusqua: 0.55 },
-        couleurs: { zenith: { nuit: 0x030817, jour: 0x3f97df, dore: 0x5a5fae }, clair: { nuit: 0x24386e, jour: 0xe6f6ff, dore: 0xffd9a8 }, nuage: { nuit: 0x46557f, jour: 0xffffff, dore: 0xffc7a2 } } } },
+        // La nuit de lune (audit 1A, 13/12/2026) : un bleu nuit lisible (avant : zenith 0x030817, clair 0x24386e, nuage 0x46557f).
+        couleurs: { zenith: { nuit: 0x0e2458, jour: 0x3f97df, dore: 0x5a5fae }, clair: { nuit: 0x4a6db3, jour: 0xe6f6ff, dore: 0xffd9a8 }, nuage: { nuit: 0x5b70a6, jour: 0xffffff, dore: 0xffc7a2 } } },
+      // La nuit de lune (Corentin, audit premium 1A du 13/12/2026 ; règles : src/moteur/nuit.ts ; dessin : src/monde/nuit.ts).
+      // Sur téléphone, la nuit était presque noire : elle devient bleue et lisible, le jour ne change pas.
+      // `ciel` : la couleur du fond et de la brume en pleine nuit (avant 0x0b1a3c). `dome` : la lumière du ciel la nuit,
+      // venue d'en haut (`haut`) et du sol (`bas`), et sa `force` (le jour : 1,1 ; avant la nuit : 0,62). `lune` : la
+      // couleur du clair de lune et sa `force` quand elle est levée (avant 0,66 ; le soleil de midi : 2,2), l'éclat de son
+      // `halo` dans le ciel (avant 0,1). `mer` : la nuit, la mer prend cette `couleur` bleu nuit, pour cette `part` au plus.
+      // `allumage` : les lampes s'allument et le reflet de lune paraît quand la lumière du jour passe sous cette part.
+      // `lampes` : une lanterne sur poteau de chaque côté de la porte des bâtiments où l'on entre, à `ecart` mètres du
+      // milieu de la porte et `avance` mètres devant la façade (au-delà des porches des modèles 3D), haute de `hauteur` ; son halo (`halo` : sa taille, en
+      // mètres) et une flaque de lumière au sol devant la porte (`flaque` : son rayon ; `devant` : à tant de mètres de la
+      // façade ; `force` : son éclat). `couleur` : la lumière des lampes ; `sans` : les entrées sans lampes (une trappe).
+      // `reflet` : le chemin de lune sur la mer, de `debut` à `debut` + `longueur` mètres de la caméra, large de
+      // `largeur` ; `force` : son éclat ; `vitesse` : il scintille en glissant doucement (part de sa longueur par seconde).
+      nuit: { ciel: 0x1f427f, dome: { haut: 0x8ea8ee, bas: 0x2c4680, force: 1 }, lune: { couleur: 0xb4c8ff, force: 1.4, halo: 0.2 }, allumage: 0.5,
+        mer: { couleur: 0x184a8c, part: 0.55 },
+        lampes: { ecart: 1.6, avance: 1.35, hauteur: 2.55, halo: 2.6, flaque: 2.8, devant: 2.1, force: 0.55, couleur: 0xffc36a, sans: ['bunker'] as string[] },
+        reflet: { debut: 3, longueur: 120, largeur: 10, force: 0.75, vitesse: 0.015 } } },
     // La mer vivante (Corentin, 10/12/2026), src/moteur/mer.ts. `bancs` de `poissons` poissons qui tournent en rond
     // (rayon `rayonBanc`, `vitesse` en m/s) entre `largeBancs` mètres du bord de la terre ; un poisson saute toutes
     // les `saut.toutes` secondes. `bulles` sources de bulles entre `largeBulles` mètres, une bulle dure `dureeBulle` s.
