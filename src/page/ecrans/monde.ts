@@ -82,7 +82,7 @@ import { aliasTraces, appliquerTraces, avancerTracesCollection, faitsTraces, tra
 import { jouerDialogueTraces } from './traces-monde';
 import { brancherGestesMissions, brancherMissions, dessinMissions, type VueMissions } from './missions-monde';
 import { majBoutonTrottinette, poserBoutonTrottinette, repeindreTrottinette } from './trottinette';
-import { annoncerLieu, rideau } from '../or-email';
+import { annoncerLieu, feter, rideau } from '../or-email';
 import { phraseSuivante } from '../chargement';
 import { annoncerMission, brancherMontre, entrerMontre, majRondMontre, ouvrirMontre, poserRondMontre, signalerFermeMontre, veillerMontre } from './montre';
 import { scenesDuMoment } from './progression';
@@ -555,7 +555,11 @@ function finRecompense() {
   const g = gainAttendu;
   gainAttendu = null;
   if (!g || !couche || !actif()) return;
-  const gain = Math.max(S.collection.dollars - g.avant, g.boosters);
+  envolPieces(Math.max(S.collection.dollars - g.avant, g.boosters));
+}
+/** Les pièces gagnées s'envolent du milieu de l'écran jusqu'au compteur, qui les compte (déjà dans la sauvegarde). */
+function envolPieces(gain: number) {
+  if (!couche || !actif()) return;
   const n = piecesEnVol(gain);
   if (!n) return;
   const R = REGLES.monde.recompense;
@@ -1873,7 +1877,11 @@ function terminerMissionsSbh(finies: readonly MissionFinie[]) {
   const suite = vueTraces(S.collection.traces, aliasTracesMonde());
   const v = finUsa ? { ...REGLES.traces.appelFinUsa } : finSbh && (!suite || !aventureSortie('usa')) ? { ...REGLES.traces.fin } : suite;
   if (ouvert) noteMonde(ouvert.trim());
-  annoncerMission(derniere.titre, gain, derniere.n, v ? { titre: v.titre, objectif: v.objectif, cible: v.cible } : null, jourDe());
+  // La fête (audit 9A) : rayons, médaillon, ruban, puis les pièces volent au compteur ; l'appel de Darius attend la fin.
+  const F = REGLES.orEmail.fete;
+  let fete = 0;
+  if (couche && actif()) fete = feter({ ruban: F.ruban, titre: derniere.titre, gain, debut: () => jouer(F.son), fin: () => { if (gain) envolPieces(gain); } });
+  annoncerMission(derniere.titre, gain, derniere.n, v ? { titre: v.titre, objectif: v.objectif, cible: v.cible } : null, jourDe(), fete);
   if (!S.collection.montre?.recue || !v) noteMonde(`Mission accomplie : ${derniere.titre}${gain ? ` (+${gain} pièces)` : ''} !`);
 }
 /** Le bunker est ouvert par l'ancienne histoire finie, ou par la mission du cocotier tombé (l'étape comptée comme finie). */

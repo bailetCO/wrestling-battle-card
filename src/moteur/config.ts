@@ -337,6 +337,10 @@ export const REGLES = {
     // marqué, la case se fige (`arretMs`, 60 à 120 ms), un éclair blanc (`eclairMs`), l'écran tremble (`secousseMs`,
     // `secoussePx`), puis les points jaillissent et volent jusqu'au score (`pointsMs`). Mouvements réduits : rien de tout ça.
     impact: { arretMs: 90, eclairMs: 170, secousseMs: 220, secoussePx: 7, pointsMs: 820 },
+    // La fête d'une mission accomplie (audit 9A) : rayons dorés, médaillon, ruban, titre de la mission et pièces gagnées,
+    // pendant `dureeMs` (un toucher l'abrège) ; puis les pièces volent jusqu'au compteur et Darius appelle.
+    // Mouvements réduits : `dureeCalmeMs`, sans animation. `son` : le bruitage joué (src/page/son.ts).
+    fete: { dureeMs: 2600, dureeCalmeMs: 1800, sortieMs: 350, ruban: 'Mission accomplie', pieces: 'pièces', son: 'niveau' },
   },
 
   toursParPeriode: 10,

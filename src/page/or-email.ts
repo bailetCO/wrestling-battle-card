@@ -167,3 +167,69 @@ export function impact(o: Impact): void {
   document.body.append(pts);
   setTimeout(() => { pts.remove(); fini(); }, I.arretMs + I.pointsMs);
 }
+
+// ---------- La fête d'une mission accomplie (audit 9A) ----------
+
+export interface Fete {
+  /** Le mot du ruban (« Mission accomplie »). */
+  ruban: string;
+  /** Ce qui est fêté (le titre de la mission). */
+  titre: string;
+  /** Les pièces gagnées (0 : pas de ligne de gain). */
+  gain?: number;
+  /** Appelée quand la fête se montre (le bruitage). */
+  debut?: () => void;
+  /** Appelée quand la fête s'efface (les pièces peuvent alors voler jusqu'au compteur). */
+  fin?: () => void;
+}
+
+/**
+ * Rayons dorés qui tournent, médaillon, ruban, titre et gain, en plein écran ; un toucher l'abrège. Rend sa durée totale.
+ * Posée tout de suite mais cachée tant que l'écran de chargement est là (retour d'un combat) : l'appel de Darius, qui
+ * attend qu'il n'y ait plus de fête à l'écran, passe donc toujours après.
+ */
+export function feter(o: Fete): number {
+  const F = REGLES.orEmail.fete;
+  const calme = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  document.querySelector('.oe-fete')?.remove();
+  const el = document.createElement('div');
+  el.className = 'oe-fete';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+  const rayons = document.createElement('div');
+  rayons.className = 'of-rayons'; rayons.setAttribute('aria-hidden', 'true');
+  const medaillon = document.createElement('img');
+  medaillon.className = 'of-medaillon'; medaillon.src = `${BASE}ui/or-email/medaillon.webp`; medaillon.alt = '';
+  const ruban = document.createElement('p');
+  ruban.className = 'of-ruban oe-ruban'; ruban.textContent = o.ruban; ruban.style.setProperty('--n', String(o.ruban.length));
+  const titre = document.createElement('p');
+  titre.className = 'of-titre'; titre.textContent = o.titre;
+  el.append(rayons, medaillon, ruban, titre);
+  if (o.gain) {
+    const gain = document.createElement('p');
+    gain.className = 'of-gain'; gain.textContent = `+${o.gain} `;
+    const mot = document.createElement('small'); mot.textContent = F.pieces;
+    gain.append(mot); el.append(gain);
+  }
+  el.classList.add('of-attente');
+  document.body.append(el);
+  let parti = false, minuteur = 0;
+  const partir = () => {
+    if (parti) return;
+    parti = true;
+    window.clearTimeout(minuteur);
+    el.classList.add('of-sortie');
+    window.setTimeout(() => { el.remove(); o.fin?.(); }, calme ? 0 : F.sortieMs);
+  };
+  const duree = calme ? F.dureeCalmeMs : F.dureeMs;
+  const demarrer = () => {
+    if (!el.isConnected) return;
+    if (document.getElementById('chargement')) { window.setTimeout(demarrer, 200); return; }
+    el.classList.remove('of-attente');
+    o.debut?.();
+    minuteur = window.setTimeout(partir, duree);
+    el.addEventListener('pointerdown', partir);
+  };
+  demarrer();
+  return duree + (calme ? 0 : F.sortieMs);
+}

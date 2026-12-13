@@ -185,7 +185,7 @@ export function veillerMontre(): void {
  * Une mission de Saint-Barth est finie (src/moteur/traces.ts) : Darius appelle (la fenêtre s'ouvre seule, QCM de
  * Corentin du 12/12/2026), et le message reste dans la montre. Sans montre (avant l'accueil), rien.
  */
-export function annoncerMission(fini: string, pieces: number, n: number, suite: { titre: string; objectif: string; cible: string | null } | null, jour: string): void {
+export function annoncerMission(fini: string, pieces: number, n: number, suite: { titre: string; objectif: string; cible: string | null } | null, jour: string, attenteMs = 0): void {
   const e = etat();
   if (!montreRecue(e) || !suite) return;
   const cle = `mission@${n}`;
@@ -195,7 +195,8 @@ export function annoncerMission(fini: string, pieces: number, n: number, suite: 
   if (!recu || recu.lu) return;
   majRondMontre();
   // Juste après l'entrée dans le monde, l'écran se met en place : l'appel attend comme les messages (premierDelaiMs).
-  window.setTimeout(() => appelDarius(recu), Math.max(REGLES.missions.appelDelaiMs, entree + M.premierDelaiMs - Date.now()));
+  // `attenteMs` : la fête de la mission accomplie passe d'abord (audit 9A).
+  window.setTimeout(() => appelDarius(recu), Math.max(REGLES.missions.appelDelaiMs + attenteMs, entree + M.premierDelaiMs - Date.now()));
 }
 
 // ---------- L'appel de Darius (guidage « comme Pokémon », Corentin, 12/12/2026) ----------
@@ -205,6 +206,8 @@ export function annoncerMission(fini: string, pieces: number, n: number, suite: 
  * Darius » joue toute la scène ; « Plus tard » la laisse non lue dans la montre. Rien si le monde n'est plus libre.
  */
 export function appelDarius(m: MessageMontre): void {
+  // La fête d'une mission accomplie passe d'abord (audit 9A) : l'appel attend qu'elle s'efface.
+  if (document.querySelector('.oe-fete')) { window.setTimeout(() => appelDarius(m), 400); return; }
   if (!hote || !hote.libre() || S.collection.montre?.messages.find((x) => x.cle === m.cle)?.lu) return;
   const boite = hote.poser(`appel-${m.cle}`, 'mt-montre mt-appel', MOTS_MISSIONS.appel);
   if (!boite) return;
