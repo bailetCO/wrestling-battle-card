@@ -26,6 +26,11 @@ Choix de Corentin : les boutons du bas de la maquette C, le suivi de mission de 
 
 Interdit : empiler plus de 3 éléments dans un coin ; poser une bulle par-dessus la mission ; un bouton sous 44 px.
 
+**État au 13/12/2026 (audit premium, choix 5A)** : la carte ronde (haut droite) et la barre du bas (Menus · Sac · Quêtes)
+sont gardées telles quelles, comme annoncé dans le diaporama de l'audit. Le reste suit le plan : en haut à gauche, le lieu,
+les pièces et **le ruban de la mission** seul ; à droite, la Montre puis les raccourcis (cadeau, coffre, Noël,
+championnat) en ronds sertis. Le passage complet au plan (carte à gauche, tuiles Sac · Quêtes) reste à décider avec Corentin.
+
 ## 2. Couleurs
 
 Elles reprennent les variables déjà dans `src/page/style.css` (on garde les noms existants).
@@ -82,6 +87,27 @@ Arrondis : 26 px (carte), 18-22 px (panneaux), 20 px (tuiles), rond pour les bou
 | Écran de victoire | monde flouté et assombri, rayons or qui tournent (40 s), médaillon, **ruban orange** « MISSION ACCOMPLIE », carte de gains, bulle crème de Darius, « suite » en pointillés or, bouton CONTINUER gemme |
 | Fenêtre (règle générale) | voile nuit 75 %, panneau émail serti d'or 3 px, titre en ruban ou en or, un seul bouton gemme |
 
+### Dans le code (13/12/2026)
+
+Tout est dans `src/page/or-email.css` (importé en dernier : il l'emporte) et `src/page/or-email.ts`.
+
+| Brique | Variable CSS | Classe prête à poser |
+|---|---|---|
+| Sertissage or | `--oe-serti` (bord : `border: 3px solid transparent; background: … padding-box, var(--oe-serti) border-box`) | `.oe-serti` (panneau émail serti) |
+| Émail | `--oe-email`, reflet `--oe-relief` | `.oe-bouton` (bouton secondaire) |
+| Tranche | `--oe-tranche` | — |
+| Gemme orange | `--oe-gemme` | `.oe-gemme` (le bouton principal) |
+| Contour du texte sur le monde | `--oe-contour` | `.oe-o` |
+| Pastille | — | `.oe-pastille` |
+| Ruban orange | `--oe-img-ruban` | `.oe-ruban` (texte posé par le code) |
+| Images du style | `--oe-img-medaillon`, `--oe-img-ruban`, `--oe-img-rayons`, `--oe-img-cadre` (posées par `or-email.ts`, le chemin change entre les versions) | — |
+
+Composants déjà en place : le ruban de la mission (`.monde-objectif` : médaillon, « MISSION 3 », distance en gélule
+orange, titre, « +N »), les raccourcis sous la Montre (`.monde-raccourcis`), les bulles de dialogue (scènes, personnages
+du monde, historique de la Montre : émail serti, nom sur un ruban d'or, texte qui s'écrit), les fenêtres du monde et
+`.fenetre`, le rideau doré entre le monde et une section (`rideau()`), le titre du lieu sur le ruban (`annoncerLieu()`).
+Les durées (texte qui s'écrit, rideau, titre du lieu) sont dans `REGLES.orEmail` (`src/moteur/config.ts`).
+
 ## 6. Mouvement
 
 - Apparition : montée de 14 px + grossissement de 0,9 à 1, 0,5 s ; les éléments arrivent l'un après l'autre (0,15 s d'écart).
@@ -120,3 +146,7 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
 
 - 13/12/2026 : création, direction « Or & Émail » choisie par Corentin.
 - 13/12/2026 : les 6 images du style ajoutées (`public/ui/or-email/`).
+- 13/12/2026 (audit premium, vague 1) : variables et briques dans `or-email.css` (§ 5, « Dans le code ») ; ruban de la
+  mission et raccourcis (5A) ; une seule bulle de dialogue (4A) ; fenêtres (6A) ; rideau doré (11A) ; titre de lieu (11C) ;
+  compteur d'images réservé à l'administrateur, textes du monde à 14 px et contour émail (13A). Le contour s'appelle
+  `.oe-o` dans le code (les maquettes disaient `.o`).

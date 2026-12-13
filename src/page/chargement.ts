@@ -65,7 +65,7 @@ function defiler(ecran: HTMLElement, fonds: string[]): ReturnType<typeof setInte
 // Phrases (1er/12/2026) : une phrase jamais vue au-dessus de la barre, remplacée en fondu toutes les
 // REGLES.phrasesChargement.changementMs. Les phrases déjà montrées sont retenues sur le téléphone.
 const CLE_VUES = 'wbc-phrases-vues';
-function phraseSuivante(): string | null {
+export function phraseSuivante(): string | null {
   let vues: string[] = [];
   try { const v = JSON.parse(localStorage.getItem(CLE_VUES) ?? '[]'); if (Array.isArray(v)) vues = v.filter((x) => typeof x === 'string'); } catch { /* rien de retenu */ }
   const r = prochainePhrase(jourParis(Date.now()), vues, Math.random);

@@ -530,6 +530,9 @@ export const GUIDES_MONTRE: Record<string, string> = {
 export const MOTS_MISSIONS = {
   onglet: 'Missions',
   principale: 'Mission principale',
+  mission: 'Mission',
+  plusSuivies: '{n} autres quêtes suivies, dans la Montre',
+  ouvrir: 'ouvrir mes missions',
   secondaires: 'Quêtes secondaires suivies',
   autres: 'Autres quêtes',
   aucune: 'Aucune autre quête pour l’instant : elles arrivent en parlant aux gens de l’archipel.',

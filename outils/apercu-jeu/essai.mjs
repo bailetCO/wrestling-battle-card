@@ -2696,46 +2696,37 @@ if (process.env.LUTTEURS) {
 }
 
 // ---------- GUIDAGE=1 : le guidage « comme Pokémon » (Corentin, 12/12/2026) ----------
-// Une partie lancée (scène « guidage ») : l'étoile dorée et la mission principale en haut, les quêtes secondaires suivies
-// dessous (repliables, gardé au retour), les pastilles, les signes au-dessus des têtes, la montre (onglet Missions :
-// suivre, ne plus suivre), le Tableau des quêtes (les deux onglets), puis l'appel de Darius (scène « guidage-appel »).
+// Une partie lancée (scène « guidage ») : le ruban de la mission principale en haut, seul (audit 5A du 13/12/2026 : les
+// quêtes secondaires suivies sont dans la Montre, comptées par « +N »), les raccourcis sous la Montre, les signes
+// au-dessus des têtes, la montre (onglet Missions : suivre, ne plus suivre), le Tableau des quêtes (les deux onglets),
+// puis l'appel de Darius (scène « guidage-appel »).
 if (process.env.GUIDAGE) {
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
   const bande = () => p.evaluate(() => {
-    const o = document.querySelector('.monde-objectif')?.getBoundingClientRect(), b = document.querySelector('.monde-suivies'), r = b?.getBoundingClientRect();
-    const droite = [...document.querySelectorAll('.monde-plan, .monde-montre')].filter((e) => e.offsetParent && !e.hidden).map((e) => e.getBoundingClientRect());
-    return { principale: document.querySelector('.monde-objectif span')?.textContent ?? '', etoile: getComputedStyle(document.querySelector('.monde-objectif span'), '::before').content,
-      quetes: [...document.querySelectorAll('.monde-suivies .ms-quete span')].map((e) => e.textContent), pastilles: document.querySelectorAll('.monde-suivies .ms-pastille').length,
-      replier: !!document.querySelector('[data-ms-replier]'), sous: !!(o && r && r.height && r.top >= o.bottom - 1), visible: !!b && !b.hidden && getComputedStyle(b).visibility !== 'hidden',
+    const o = document.querySelector('.monde-objectif'), r = o?.getBoundingClientRect(), rac = document.querySelector('.monde-raccourcis');
+    const droite = [...document.querySelectorAll('.monde-plan, .monde-montre, .monde-raccourcis > *')].filter((e) => e.offsetParent && !e.hidden).map((e) => e.getBoundingClientRect());
+    return { principale: o?.querySelector('.mo-titre')?.textContent ?? '', mission: o?.querySelector('.mo-mission')?.textContent ?? '', medaillon: !!o?.querySelector('.mo-medaillon'),
+      plus: o?.querySelector('.mo-plus')?.hidden ? '' : o?.querySelector('.mo-plus')?.textContent ?? '', liste: !!document.querySelector('.monde-suivies, .ms-quete'),
+      pastilles: rac && !rac.hidden ? rac.querySelectorAll('.mr-pastille').length : 0, visible: !!o && !o.hidden && getComputedStyle(o).visibility !== 'hidden',
       chevauche: !!r && droite.some((d) => r.right > d.left && r.left < d.right && r.bottom > d.top && r.top < d.bottom), dansEcran: !!r && r.right <= innerWidth && r.bottom <= innerHeight };
   });
-  // 1. La bande du haut.
+  // 1. Le ruban de la mission : seul en haut, « MISSION 1 », le médaillon, « +3 » pour les secondaires suivies.
   await allerScene('guidage'); await pause(2500);
   let b = await bande();
-  console.log('bande :', JSON.stringify(b));
-  verifier(b.principale === 'Le champion de la place' && /★/.test(b.etoile), `Bande : la mission principale n'est pas « Le champion de la place » (mission 1) avec l'étoile dorée (${b.principale}, ${b.etoile})`);
-  verifier(b.visible && b.quetes.length === 3 && b.sous && !b.chevauche && b.dansEcran, `Bande : 3 quêtes secondaires attendues sous la mission principale, sans chevaucher la Carte ni la montre (${JSON.stringify(b)})`);
-  verifier(b.pastilles >= 1, 'Bande : le colis du jour n\'est pas en pastille');
+  console.log('ruban :', JSON.stringify(b));
+  verifier(b.principale === 'Le champion de la place' && /1/.test(b.mission) && b.medaillon, `Ruban : la mission principale n'est pas « Le champion de la place » (mission 1) avec son médaillon (${JSON.stringify(b)})`);
+  verifier(b.visible && b.plus === '+3' && !b.liste && !b.chevauche && b.dansEcran, `Ruban : « +3 » attendu, sans liste de quêtes à l'écran, sans chevaucher la Carte, la montre ni les raccourcis (${JSON.stringify(b)})`);
+  verifier(b.pastilles >= 1, 'Raccourcis : le colis du jour n\'est pas sous la Montre');
   await controle('Guidage'); await cliche('guidage-bande');
-  // 2. Une pastille : « Y aller » vers la Boîte aux lettres, sans prendre la place de la mission.
-  await p.tap('.monde-suivies .ms-pastille'); await pause(500);
+  // 2. Un raccourci : « Y aller » vers la Boîte aux lettres, sans prendre la place de la mission.
+  await p.tap('.monde-raccourcis .mr-pastille'); await pause(500);
   // Une cible dans le lieu même : la flèche la vise directement (guide), la cible de la montre est déjà effacée.
-  verifier(await p.evaluate(() => window.__montre.cible() === 'lettres' || window.__montre.guide() === 'lettres'), `Pastille : la flèche ne part pas vers la Boîte aux lettres (${await p.evaluate(() => [window.__montre.cible(), window.__montre.guide()].join(' / '))})`);
-  verifier((await bande()).principale === 'Le champion de la place', 'Pastille : la mission principale a été remplacée');
-  // 3. Une quête secondaire de la bande : la flèche part vers elle.
-  const malik = await p.evaluate(() => [...document.querySelectorAll('.monde-suivies .ms-quete')].findIndex((e) => /Malik/.test(e.textContent)));
-  verifier(malik >= 0, 'Bande : l\'entraînement de Malik n\'est pas suivi d\'office');
-  if (malik >= 0) { await (await p.$$('.monde-suivies .ms-quete'))[malik].tap(); await pause(500); }
-  verifier(await p.evaluate(() => window.__montre.cible() === 'club-malik'), 'Quête suivie : la flèche ne part pas vers Malik');
-  // 4. Replier, garder au retour, déplier.
-  await p.tap('[data-ms-replier]'); await pause(400);
-  b = await bande();
-  verifier(!b.quetes.length && b.replier && (await sauve()).missions?.replie === true, `Replier : les quêtes restent affichées ou le choix n'est pas gardé (${JSON.stringify(b)})`);
-  await cliche('guidage-replie');
-  await p.reload(); await attendreMonde(60000); await pause(2500);
-  verifier(!(await bande()).quetes.length, 'Replier : la bande se déplie toute seule au retour');
-  await p.tap('[data-ms-replier]'); await pause(400);
-  verifier((await bande()).quetes.length === 3, 'Déplier : les quêtes ne reviennent pas');
+  verifier(await p.evaluate(() => window.__montre.cible() === 'lettres' || window.__montre.guide() === 'lettres'), `Raccourci : la flèche ne part pas vers la Boîte aux lettres (${await p.evaluate(() => [window.__montre.cible(), window.__montre.guide()].join(' / '))})`);
+  verifier((await bande()).principale === 'Le champion de la place', 'Raccourci : la mission principale a été remplacée');
+  // 3. Le ruban ouvre la montre, onglet Missions : l'entraînement de Malik y est suivi d'office.
+  await p.tap('.monde-objectif'); await pause(900);
+  verifier(await p.evaluate(() => /Malik/.test(document.querySelector('.mt-montre')?.textContent ?? '')), 'Ruban : la Montre ne s\'ouvre pas sur les missions suivies (Malik)');
+  await p.evaluate(() => document.querySelector('.mt-montre [data-mp-fermer], .mt-montre .monde-croix')?.click()); await pause(500);
   // 5. Les signes : « ! » doré sur Quentin (mission 1), « ! » argenté sur le Tableau des quêtes.
   const signes = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.monde-signe')].map((e) => [e.dataset.signe, e.className.replace('monde-signe ', '')])));
   console.log('signes :', JSON.stringify(signes));
@@ -2804,7 +2795,7 @@ if (process.env.GUIDAGE) {
   verifier(apresQ.mission === 2 && apresQ.pieces > avant.pieces, `Missions : après Quentin, pas de mission 2 ni de prime (${JSON.stringify([avant, apresQ])})`);
   // 10. Le sac de Cocoach (mission 5) : visible seulement quand on le cherche ; le toucher fait avancer, le « ? » passe sur Yanis.
   await allerScene('traces-sac'); await pause(2500);
-  verifier(await p.evaluate(() => document.querySelector('.monde-objectif span')?.textContent === 'La trace dans la montagne'), 'Sac : la mission principale n\'est pas « La trace dans la montagne »');
+  verifier(await p.evaluate(() => document.querySelector('.monde-objectif .mo-titre')?.textContent === 'La trace dans la montagne'), 'Sac : la mission principale n\'est pas « La trace dans la montagne »');
   await cliche('traces-sac');
   await parlerA('montagne-trace');
   verifier(!!(await dialogue()), 'Sac : le toucher ne lance pas la scène');
@@ -2865,7 +2856,7 @@ if (process.env.GUIDAGE) {
   await p.tap('[data-sac-fermer]').catch(() => {}); await pause(400);
   // 16. Les USA, mission 22 : Resul (la lettre de Darius), puis JARVIS ; la mission 23 commence (l'étudiante).
   await allerScene('usa-resul'); await pause(2500);
-  verifier(await p.evaluate(() => document.querySelector('.monde-objectif span')?.textContent === 'La lettre de Resul'), 'USA : la mission principale n\'est pas « La lettre de Resul »');
+  verifier(await p.evaluate(() => document.querySelector('.monde-objectif .mo-titre')?.textContent === 'La lettre de Resul'), 'USA : la mission principale n\'est pas « La lettre de Resul »');
   await parlerA('facteur');
   const dr = await dialogue();
   verifier(dr?.qui[0] === 'Resul', `USA : la lettre de Resul ne s'ouvre pas (${JSON.stringify(dr)})`);
@@ -2954,7 +2945,7 @@ if (process.env.MONTRE) {
   console.log('rond :', JSON.stringify(r));
   verifier(r && r.l >= 44 && r.h >= 44 && r.dans && r.nonLus === 0, `Remise : le rond de la montre n'est pas bon (${JSON.stringify(r)})`);
   verifier((await sauve()).montre?.recue, 'Remise : la montre n\'est pas notée dans la sauvegarde');
-  const but = await p.evaluate(() => document.querySelector('.monde-objectif span')?.textContent ?? '');
+  const but = await p.evaluate(() => document.querySelector('.monde-objectif .mo-titre')?.textContent ?? '');
   verifier(/Malik/.test(but), `Remise : le premier but n'est pas le premier combat chez Malik (${but})`);
   await cliche('montre-remise');
   // 3. « Y aller » depuis la montre : la fenêtre se ferme, la flèche part vers la Maison du club.
@@ -3014,7 +3005,7 @@ if (process.env.MONTRE) {
   await p.tap('.mt-montre [data-mt-retour]'); await pause(400);
   verifier(await p.$('.mt-montre .mt-conv'), 'Conversation : la flèche de retour ne ramène pas à la liste des conversations');
   await p.tap('.mt-montre [data-mp-fermer]'); await pause(400);
-  verifier(!/Malik/.test(await p.evaluate(() => document.querySelector('.monde-objectif span')?.textContent ?? '')), 'But du moment : il reste sur le premier combat après la victoire');
+  verifier(!/Malik/.test(await p.evaluate(() => document.querySelector('.monde-objectif .mo-titre')?.textContent ?? '')), 'But du moment : il reste sur le premier combat après la victoire');
   r = await rond();
   verifier(r && r.nonLus === 0, `Montre : la pastille ne s'efface pas une fois le message lu (${JSON.stringify(r)})`);
   // 6. Après une recharge : rien n'est rejoué, la montre et ses messages sont toujours là.
@@ -3030,7 +3021,7 @@ if (process.env.MONTRE) {
   verifier(!(await scene()), 'Scène passée : « Passer » ne ferme pas la scène');
   r = await rond();
   verifier(r && r.nonLus === 0 && (await sauve()).montre?.recue, `Scène passée : la montre n'est pas remise (${JSON.stringify(r)})`);
-  verifier(await p.evaluate(() => /Malik/.test(document.querySelector('.monde-objectif span')?.textContent ?? '')), 'Scène passée : le premier but n\'est pas affiché');
+  verifier(await p.evaluate(() => /Malik/.test(document.querySelector('.monde-objectif .mo-titre')?.textContent ?? '')), 'Scène passée : le premier but n\'est pas affiché');
   await cliche('montre-scene-passee');
   // 8. Un joueur qui avait déjà avancé (Corentin, 10/12/2026) : il voit la scène d'arrivée lui aussi, une fois ; ce
   // qu'il a déjà fait n'est pas rejoué ensuite.
@@ -3434,7 +3425,7 @@ if (!process.env.COMBAT_SEUL) {
 await etape('départ', async () => {
 await photo('ile');
 // Au départ : l'objectif en haut, l'alerte du cadeau du jour, le bouton JARVIS, tous assez grands pour le doigt.
-verifier((await p.textContent('.monde-objectif span'))?.length > 3, 'Objectif : vide');
+verifier((await p.textContent('.monde-objectif .mo-titre'))?.length > 3, 'Objectif : vide');
 verifier((await alertes()).some((x) => x.includes('Boîte aux lettres')), 'Alerte : pas de signe sur la Boîte aux lettres alors que le cadeau du jour attend');
 // La montre reste visible ; le bouton JARVIS et la flèche ne se montrent que joueur inactif : on touche l'écran, ils disparaissent.
 await p.tap('.monde-scene', { position: { x: 195, y: 420 } }); await pause(300);

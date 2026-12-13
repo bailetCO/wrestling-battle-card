@@ -319,6 +319,22 @@ export const BAT: Record<Famille, Famille[]> = {
 export type RecompensePass = { dollars?: number; boosters?: number; boostersRares?: number; boostersEpiques?: number };
 
 export const REGLES = {
+  // « Or & Émail », audit premium du 13/12/2026 (src/page/or-email.ts, docs/studio/GUIDE-DE-STYLE.md) :
+  // - machine : le texte des bulles qui s'écrit ; pasMs entre deux lettres, raccourci pour que tout tienne dans
+  //   dureeMaxMs (jamais sous pasMinMs) ; un texte plus court que longueurMin s'affiche d'un coup.
+  // - rideau : le volet émail au médaillon entre le monde et une section (Menus, Hall…) : il se ferme en fermeMs,
+  //   reste fermé tenuMs le temps que l'écran se dessine, puis s'ouvre en ouvreMs.
+  // - titreLieu : le nom du lieu sur un ruban en entrant dans un lieu, dureeMs à l'écran ; pas deux fois le même lieu
+  //   à moins de revoirApresMs d'écart (les allers-retours par une porte ne le remontrent pas).
+  orEmail: {
+    machine: { pasMs: 18, pasMinMs: 6, dureeMaxMs: 1400, longueurMin: 12 },
+    rideau: { fermeMs: 260, tenuMs: 120, ouvreMs: 380 },
+    titreLieu: { dureeMs: 2600, revoirApresMs: 120_000 },
+    // - voyage : le voyage déguisé en bateau (audit 11B) : dureeMs à l'écran, le lieu change à partirA de la durée
+    //   (caché derrière l'illustration), sortieMs pour le fondu de sortie. Un appui raccourcit.
+    voyage: { dureeMs: 2800, partirA: 0.4, sortieMs: 450, cap: 'Cap sur {lieu}', astuce: 'Astuce de Darius' },
+  },
+
   toursParPeriode: 10,
   periodesPourGagner: 2,
   ecartSuperiorite: 10,

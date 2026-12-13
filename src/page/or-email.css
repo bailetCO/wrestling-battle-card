@@ -1,0 +1,248 @@
+/* ==========================================================================================================
+   « Or & Émail » : la direction artistique du jeu (docs/studio/GUIDE-DE-STYLE.md, choisie par Corentin le 13/12/2026).
+   Audit premium du 13/12/2026, vague 1 : 13B (variables et briques), 5A (une seule mission à l'écran), 4A (une seule
+   bulle de dialogue), 6A (fenêtres), 13A (grand ménage). Importé EN DERNIER (main.ts, entree.ts) : il l'emporte.
+   ========================================================================================================== */
+
+/* ---------- 1. Les variables (guide, § 2) ---------- */
+:root {
+  --email-haut: #1d4f96;
+  --email: #113772;
+  --email-bas: #0a2250;
+  --or-reflet: #fff3c4;
+  --or-vif: #f6d27a;
+  --or-sombre: #9a6a1f;
+  --or-tranche: #7a5416;
+  --gain: #59c06c;
+  /* Les 4 briques (guide, § 4), prêtes à poser. */
+  --oe-serti: linear-gradient(160deg, #fff3c4 0%, #f6d27a 22%, #c8902e 50%, #f6d27a 74%, #9a6a1f 100%);
+  --oe-email: linear-gradient(180deg, #1d4f96 0%, #113772 52%, #0a2250 100%);
+  --oe-relief: inset 0 2px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .28);
+  --oe-tranche: 0 4px 0 #7a5416, 0 10px 18px rgba(0, 0, 0, .35);
+  --oe-gemme: radial-gradient(130% 110% at 50% 0%, #ffd08a 0%, #f6922a 52%, #d9590f 100%);
+  --oe-contour: 2px 0 0 #0a2250, -2px 0 0 #0a2250, 0 2px 0 #0a2250, 0 -2px 0 #0a2250, 1.5px 1.5px 0 #0a2250, -1.5px 1.5px 0 #0a2250, 1.5px -1.5px 0 #0a2250, -1.5px -1.5px 0 #0a2250, 0 4px 4px rgba(0, 0, 0, .35);
+}
+
+/* ---------- 2. Les briques en classes (à poser dans le code des nouveaux écrans) ---------- */
+/* Texte blanc posé sur le monde : toujours le contour émail. */
+.oe-o { color: #fff; text-shadow: var(--oe-contour); }
+/* Panneau émail serti d'or (le sertissage est un bord en dégradé : fond émail dedans, dégradé or dessous). */
+.oe-serti { border: 3px solid transparent; border-radius: 20px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); color: #fff; }
+/* Le bouton principal (un seul par écran) : la gemme orange. */
+.oe-gemme { border: 3px solid transparent; border-radius: 18px; background: var(--oe-gemme) padding-box, var(--oe-serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(140, 40, 0, .35), var(--oe-tranche); color: #fff; font: 800 18px/1.1 var(--police); letter-spacing: .05em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(120, 40, 0, .55); }
+/* Un bouton secondaire : émail serti. */
+.oe-bouton { border: 2px solid transparent; border-radius: 16px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416, 0 6px 12px rgba(0, 0, 0, .3); color: #fff; font: 800 16px/1.15 var(--police); letter-spacing: .03em; }
+/* La pastille : rouge, bord or clair, chiffre blanc. */
+.oe-pastille { min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #e5394a; border: 2px solid #fff3c4; color: #fff; font: 800 12px/18px var(--police); text-align: center; box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+/* Le ruban orange (victoire, titre de lieu) : l'image ruban.webp, le texte posé par le code. */
+.oe-ruban { display: inline-grid; place-items: center; min-height: 64px; padding: 8px 52px 18px; white-space: nowrap; --n: 14; background: var(--oe-img-ruban) center / 100% 100% no-repeat; color: #fff; font: 800 22px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(120, 40, 0, .7), 0 0 10px rgba(120, 40, 0, .35); }
+
+/* ---------- 3. L'écran du monde (5A, 13A) ---------- */
+/* Le nom du lieu et tous les textes posés sur le décor : contour émail, jamais de blanc nu. */
+.monde-titre { font: 800 19px/1.15 var(--police); letter-spacing: .02em; color: #fff; text-shadow: var(--oe-contour); }
+.monde-ips { display: none; } /* le compteur d'images : pour l'administrateur seulement */
+.monde.oe-admin .monde-ips { display: block; top: auto; bottom: calc(96px + env(safe-area-inset-bottom)); font: 700 12px/1 var(--police); text-shadow: var(--oe-contour); }
+
+/* Les pièces : gélule émail sertie d'or, la pièce qui déborde à gauche. */
+.monde-gain { height: 34px; gap: 6px; padding: 0 14px 0 4px; border: 2px solid transparent; border-radius: 17px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416, 0 6px 12px rgba(0, 0, 0, .3); color: #fff; font: 800 17px/1 var(--police); letter-spacing: .02em; text-shadow: 0 2px 0 #0a2250; }
+.monde-gain .mg-ico { width: 30px; height: 30px; margin: -4px 0 -4px -10px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
+
+/* Le ruban de la mission : la seule mission à l'écran. Médaillon étoile, « MISSION 3 », distance, titre, « +2 ». */
+.monde-objectif { top: calc(84px + env(safe-area-inset-top)); left: 22px; max-width: calc(100% - 152px); min-height: 52px; display: flex; align-items: center; text-align: left; color: #fff; }
+.monde-objectif[hidden] { display: none; }
+.monde-objectif .mo-medaillon { position: absolute; left: -12px; top: 50%; z-index: 1; width: 50px; height: 50px; margin-top: -25px; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45)); pointer-events: none; }
+.monde-objectif .mo-texte { display: grid; gap: 1px; min-width: 0; padding: 6px 14px 7px 44px; border: 2px solid transparent; border-radius: 16px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416, 0 8px 16px rgba(0, 0, 0, .35); }
+.monde-objectif .mo-haut { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.monde-objectif .mo-mission { font: 800 11px/1.2 var(--police); letter-spacing: .1em; text-transform: uppercase; color: var(--or-vif); }
+.monde-objectif .mo-distance { padding: 1px 7px; border-radius: 8px; background: var(--oe-gemme); color: #fff; font: 800 11px/1.3 var(--police); letter-spacing: .03em; text-shadow: 0 1px 0 rgba(120, 40, 0, .6); }
+.monde-objectif .mo-distance[hidden] { display: none; }
+.monde-objectif .mo-titre { font: 800 15.5px/1.2 var(--police); letter-spacing: .01em; color: #fff; text-shadow: 0 2px 0 #0a2250; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.monde-objectif .mo-plus { position: absolute; right: -10px; top: -9px; z-index: 1; min-width: 26px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 12px; border: 2px solid transparent; background: var(--oe-email) padding-box, var(--oe-serti) border-box; color: var(--or-reflet); font: 800 12px/20px var(--police); text-align: center; box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+.monde-objectif .mo-plus[hidden] { display: none; }
+/* Petit téléphone : le titre garde toute sa place (3 lignes au plus, un peu plus serré). */
+@media (max-width: 360px) {
+  .monde-objectif { left: 20px; max-width: calc(100% - 144px); }
+  .monde-objectif .mo-texte { padding-left: 40px; padding-right: 10px; }
+  .monde-objectif .mo-titre { font-size: 14.5px; -webkit-line-clamp: 3; }
+}
+/* « ? » : il faut revenir voir quelqu'un ; le médaillon brille doucement. */
+.monde-objectif.mo-rendre .mo-medaillon { animation: oe-brille 1.6s ease-in-out infinite alternate; }
+@keyframes oe-brille { to { filter: drop-shadow(0 0 8px rgba(255, 224, 138, .95)) drop-shadow(0 3px 3px rgba(0, 0, 0, .45)); } }
+.monde:has(> .monde-voile.libre) > .monde-raccourcis,
+body.monde-fenetre .monde-raccourcis, body.dans-monde:has(.mp-voile, .revelation, > .voile, > .scene-dialogue) .monde-raccourcis { visibility: hidden; }
+
+/* Les raccourcis (cadeau, coffre, Noël, championnat) : à droite, sous la Montre, loin de la mission. */
+.monde-raccourcis { position: absolute; z-index: 3; right: 12px; top: calc(204px + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 10px; }
+.monde-raccourcis[hidden] { display: none; }
+.mr-pastille { position: relative; width: 52px; height: 52px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mr-pastille .mr-ico { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; translate: -50% -55%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
+.mr-pastille .oe-pastille { position: absolute; top: -7px; right: -7px; }
+.mr-pastille:active { filter: brightness(.85); scale: .94; }
+
+/* La carte, la Montre, la trottinette, le ciel : sertissage or et cœur émail. */
+.monde-plan { border: 3px solid transparent; background: #12305a padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-tranche); }
+.monde-plan span, .monde-montre::after, .monde-trottinette::after, body.dans-monde.monde-conseil .bouton-bug::after { padding: 3px 8px 2px; border-radius: 8px; background: var(--oe-serti); color: #0a2250; font: 800 11px/1 var(--police); letter-spacing: .06em; box-shadow: 0 2px 0 #7a5416; }
+.monde-montre, .monde-trottinette { border: 3px solid transparent; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); }
+.monde-trottinette.mt-dessus { background: var(--oe-serti); }
+.monde-montre .mm-pastille, .monde-dock .md-pastille { background: #e5394a; border: 2px solid #fff3c4; font-family: var(--police); }
+.monde-ciel .mc-signe { border: 2px solid transparent; background: rgba(10, 34, 80, .9) padding-box, var(--oe-serti) border-box; }
+.monde-ciel[data-creneau="nuit"] .mc-signe { background: rgba(10, 34, 80, .9) padding-box, linear-gradient(160deg, #e6eeff, #9db4ff 50%, #5d74c4) border-box; }
+/* L'annonce du moment de la journée (« La nuit tombe ») : un message au centre, comme les autres (guide, § 5). */
+.monde-ciel .mc-annonce { position: fixed; top: 27%; left: 50%; right: auto; translate: -50% 0; padding: 8px 18px; border: 2px solid transparent; background: var(--oe-email) padding-box, var(--oe-serti) border-box; color: #fff; font: 800 16px/1.2 var(--police); letter-spacing: .03em; box-shadow: var(--oe-relief), 0 8px 18px rgba(0, 0, 0, .4); }
+
+/* Les noms au-dessus des têtes : gélule émail bordée d'or ; un rond orange « ! » quand quelque chose attend. */
+.monde-etiquette { padding: 4px 11px; border: 2px solid transparent; background: linear-gradient(180deg, rgba(29, 79, 150, .92), rgba(10, 34, 80, .92)) padding-box, var(--oe-serti) border-box; color: #fff; font: 700 14px/1.2 var(--police); letter-spacing: .01em; box-shadow: 0 2px 0 #7a5416, 0 4px 8px rgba(0, 0, 0, .3); }
+.monde-etiquette.alerte { background: linear-gradient(180deg, rgba(29, 79, 150, .96), rgba(10, 34, 80, .96)) padding-box, var(--oe-serti) border-box; color: #fff; }
+.monde-etiquette.alerte::before { background: var(--oe-gemme); border: 1.5px solid #fff3c4; box-sizing: border-box; font-family: var(--police); text-shadow: 0 1px 0 rgba(120, 40, 0, .6); }
+.monde-etiquette.serree { padding: 0; }
+
+/* Les messages posés sur le monde : bandeau émail serti d'or, 14 px au moins (13A). */
+.monde-aide, .monde-charge, .monde-note, .monde-montre-note { border: 2px solid transparent; background: linear-gradient(180deg, rgba(29, 79, 150, .94), rgba(10, 34, 80, .94)) padding-box, var(--oe-serti) border-box; color: #fff; font: 700 15px/1.35 var(--police); letter-spacing: .01em; box-shadow: var(--oe-relief), 0 8px 18px rgba(0, 0, 0, .4); }
+.monde-montre-note { font-size: 14px; }
+.monde-montre-note b { color: var(--or-vif); }
+.monde-sauve { font: 700 14px/1.2 var(--police); background: rgba(10, 34, 80, .9); }
+.monde-dock button { font-size: 13px; }
+
+/* ---------- 4. Les dialogues : une seule bulle Or & Émail (4A) ---------- */
+/* Scènes de Darius, de la Montre, des Traces : la bulle blanche de BD devient un panneau émail serti, le nom sur un
+   ruban doré, le portrait dans un médaillon. Le texte s'écrit (machine-a-ecrire.ts). */
+.scene-dialogue { background: radial-gradient(ellipse at 50% 100%, rgba(10, 34, 80, .55), rgba(8, 25, 58, .9) 70%); }
+.scene-dialogue.scene-fond { background: linear-gradient(to bottom, rgba(8, 25, 58, .05) 0%, rgba(8, 25, 58, .35) 45%, rgba(8, 25, 58, .9) 75%); }
+.replique { grid-template-columns: 76px 1fr; align-items: start; }
+.replique.r-cocoach { grid-template-columns: 1fr 76px; }
+.replique-portrait { width: 76px; height: 76px; border: 3px solid transparent; background: var(--email) padding-box, var(--oe-serti) border-box; box-shadow: 0 3px 0 #7a5416, 0 8px 14px rgba(0, 0, 0, .4); }
+.r-darius .replique-portrait, .r-cocoach .replique-portrait, .r-marwan .replique-portrait, .r-johnny .replique-portrait, .r-cocoach.ami .replique-portrait { border-color: transparent; }
+.replique-bulle { margin-top: 10px; padding: 18px 14px 12px; border: 2px solid transparent; border-radius: 18px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; color: #fff; box-shadow: var(--oe-relief), 0 4px 0 #7a5416, 0 12px 22px rgba(0, 0, 0, .4); }
+.replique-bulle::after { display: none; }
+/* Le nom : un petit ruban d'or posé à cheval sur le haut du panneau. */
+.replique-bulle b, .r-cocoach .replique-bulle b, .r-marwan .replique-bulle b, .r-johnny .replique-bulle b, .r-cocoach.ami .replique-bulle b { position: absolute; top: -13px; left: 12px; padding: 4px 12px 3px; border-radius: 9px; background: var(--oe-serti); color: #0a2250; font: 800 13px/1.1 var(--police); letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 2px 0 #7a5416, 0 4px 8px rgba(0, 0, 0, .3); }
+.r-cocoach .replique-bulle b { left: auto; right: 12px; }
+.replique-bulle p { margin: 0; color: #fff; font: 400 16px/1.4 var(--police-texte); }
+/* Le bouton « Suite » des scènes : la gemme orange, le seul de l'écran ; « Passer » reste discret. */
+.scene-dialogue .scene-boutons .principal, .scene-dialogue [data-suite] { min-height: 52px; border: 3px solid transparent; border-radius: 18px; background: var(--oe-gemme) padding-box, var(--oe-serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(140, 40, 0, .35), var(--oe-tranche); color: #fff; font: 800 18px/1.1 var(--police); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(120, 40, 0, .55); }
+.scene-dialogue .scene-boutons .lien { color: #dbe6f7; font: 700 15px var(--police); }
+
+/* Les personnages du monde : la bulle émail sertie d'or, l'accent du personnage garde une touche (le liseré du
+   rôle et du nom). Le style « vif » reste au choix dans le profil. */
+.monde-carte:not(.mc-theme) { border: 3px solid transparent; border-radius: 22px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 4px 0 #7a5416, 0 14px 30px rgba(0, 0, 0, .5); }
+.monde-voile.libre .monde-carte:not(.mc-theme) { background: linear-gradient(180deg, rgba(29, 79, 150, .9), rgba(10, 34, 80, .9)) padding-box, var(--oe-serti) border-box; }
+.monde-carte h2 { color: var(--or-vif); font: 800 21px/1.2 var(--police); letter-spacing: .02em; }
+.monde-carte p { font-size: 16px; }
+.monde-carte:not(.mc-vif) .mc-bulle, .monde-carte:not(.mc-vif) .mc-reponse { border: 2px solid transparent; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 4px 0 #7a5416, 0 12px 24px rgba(0, 0, 0, .45); }
+.monde-carte:not(.mc-vif) .mc-bulle::after, .monde-carte:not(.mc-vif) .mc-reponse::after { background: #0a2250; border: 2px solid #c8902e; border-top-color: transparent; border-left-color: transparent; }
+.monde-carte:not(.mc-vif) .mc-bulle h2 { color: var(--or-vif); }
+.monde-carte .mc-portrait:not(.mc-expression) { border: 3px solid transparent; background: var(--email) padding-box, var(--oe-serti) border-box; }
+.mc-role { background: var(--oe-serti); color: #0a2250; font: 800 13px/1.2 var(--police); box-shadow: inset 0 -3px 0 var(--b-accent, #e8b64c); }
+/* Les choix : le premier est l'action (gemme orange), les autres en émail. */
+.monde-carte .mc-choix button { border: 2px solid transparent; border-radius: 16px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416, 0 6px 12px rgba(0, 0, 0, .3); color: #fff; font: 800 17px/1.2 var(--police); letter-spacing: .02em; }
+.monde-carte .mc-choix > button:first-child:not(.mc-passer):not(.mc-banniere), .monde-carte .mc-choix > :first-child > button:not(.mc-passer):not(.mc-banniere) { border-width: 3px; background: var(--oe-gemme) padding-box, var(--oe-serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(140, 40, 0, .35), var(--oe-tranche); text-shadow: 0 2px 0 rgba(120, 40, 0, .55); }
+.monde-carte.mc-vif .mc-reponse .mc-choix button:not(.mc-banniere) { background: #fff; color: #0c3b22; }
+.monde-carte .mc-choix button.mc-passer { background: transparent; border: 2px dashed var(--or); box-shadow: none; font-size: 15px; }
+.monde-carte .mc-choix.mc-avatars button { background: var(--oe-email) padding-box, var(--oe-serti) border-box; }
+/* La croix : un rond émail serti, le même partout. */
+.monde-croix, .mc-refuser { border: 2px solid transparent; background: var(--email-bas) padding-box, var(--oe-serti) border-box; color: #fff; box-shadow: 0 2px 0 #7a5416, 0 4px 8px rgba(0, 0, 0, .35); }
+.monde-voile:not(.libre):not(.mp-voile) { background: rgba(8, 25, 58, .45); }
+
+/* ---------- 5. Les fenêtres du monde : Menus, Montre, Missions, Sac, Quêtes, Appel (6A) ---------- */
+/* Le cadre des sections ouvertes par-dessus le monde : entête émail sertie, panneau émail, voile nuit. */
+.monde-entete { border: 3px solid transparent; border-bottom: 0; background: linear-gradient(180deg, #1d4f96, #113772) padding-box, var(--oe-serti) border-box; color: #fff; font: 800 18px/1.1 var(--police); letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 2px 0 #0a2250; }
+body.monde-fenetre #app { border: 3px solid transparent; border-top: 0; background: linear-gradient(180deg, rgba(10, 34, 80, .78), rgba(8, 25, 58, .94)) padding-box, var(--fond-ecran, none) center top / cover no-repeat padding-box, #0b1d42 padding-box, var(--oe-serti) border-box; }
+
+/* La Montre, les Missions et Quêtes du jour, l'Appel : panneau émail serti d'or. Les fenêtres à thème (album,
+   classeur, tapis, club, pass, fiche…) gardent leur matière. */
+.monde-presentoir:is(.mt-montre, .qm-quetes) { border: 3px solid transparent; background: linear-gradient(180deg, rgba(29, 79, 150, .96), rgba(10, 34, 80, .97)) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 5px 0 #7a5416, 0 18px 40px rgba(0, 0, 0, .55); color: #fff; }
+/* La vraie montre (audit 6C) : un boîtier d'or épais, le cadran émail guilloché, la couronne striée dans
+   l'épaisseur du boîtier, à droite (la montre prend toute la largeur du téléphone : rien ne dépasse). */
+.monde-presentoir.mt-montre:not(.mt-appel) { border-width: 7px; border-radius: 38px; background: linear-gradient(180deg, rgba(10, 34, 80, .5), rgba(8, 25, 58, .84)) padding-box, var(--oe-img-cadran, none) center / cover padding-box, #0a2250 padding-box, repeating-linear-gradient(180deg, #fff3c4 0 2px, #c8902e 2px 4px, #7a5416 4px 5px) right 0 top 18% / 7px 52px no-repeat border-box, var(--oe-serti) border-box; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .35), inset 0 0 22px rgba(0, 0, 0, .55), 0 0 0 2px #7a5416, 0 6px 0 #7a5416, 0 20px 40px rgba(0, 0, 0, .6); }
+.mt-montre:not(.mt-appel) .mt-onglets button:not([aria-selected='true']) { box-shadow: inset 0 3px 6px rgba(0, 0, 0, .45); }
+.monde-presentoir .mp-haut h2, .mt-montre .mp-haut h2, .mt-montre h2 { color: var(--or-vif); font: 800 22px/1.15 var(--police); letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 2px 0 #0a2250; }
+.monde-voile.mp-voile { background: radial-gradient(ellipse at 50% 42%, rgba(8, 25, 58, .62), rgba(8, 25, 58, .92)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .monde-objectif.mo-rendre .mo-medaillon { animation: none; }
+}
+
+/* ---------- 6. Les passages (11A rideau doré, 11C titre de lieu) ---------- */
+.oe-rideau { position: fixed; inset: 0; z-index: 95; overflow: hidden; pointer-events: auto; }
+.oe-volet { position: absolute; top: -2%; bottom: -2%; width: 51%; background: var(--oe-email); box-shadow: inset 0 0 60px rgba(0, 0, 0, .35); transition: transform var(--oe-ferme, 260ms) cubic-bezier(.55, 0, .8, .2); }
+.oe-volet::after { content: ''; position: absolute; top: 0; bottom: 0; width: 6px; background: var(--oe-serti); box-shadow: 0 0 12px rgba(0, 0, 0, .45); }
+.oe-g { left: 0; transform: translateX(-104%); }
+.oe-g::after { right: 0; }
+.oe-d { right: 0; transform: translateX(104%); }
+.oe-d::after { left: 0; }
+.oe-sceau { position: absolute; left: 50%; top: 50%; width: 132px; height: 132px; margin: -66px 0 0 -66px; background: var(--oe-img-medaillon) center / contain no-repeat; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); transform: scale(.4); opacity: 0; transition: transform var(--oe-ferme, 260ms) cubic-bezier(.3, 1.5, .5, 1), opacity var(--oe-ferme, 260ms); }
+.oe-rideau.ferme .oe-volet { transform: none; }
+.oe-rideau.ferme .oe-sceau { transform: none; opacity: 1; }
+.oe-rideau.ouvre { pointer-events: none; }
+.oe-rideau.ouvre .oe-volet { transition-duration: var(--oe-ouvre, 380ms); transition-timing-function: cubic-bezier(.2, .8, .3, 1); }
+.oe-rideau.ouvre .oe-sceau { transform: scale(1.25); opacity: 0; transition-duration: calc(var(--oe-ouvre, 380ms) * .6); }
+
+.oe-titre-lieu { position: absolute; z-index: 4; left: 0; right: 0; top: 34%; display: grid; justify-items: center; pointer-events: none; animation: oe-titre-lieu var(--oe-duree, 2600ms) ease-out both; }
+.oe-titre-lieu .oe-ruban, .ov-cap .oe-ruban { max-width: 94vw; box-sizing: border-box; font-size: clamp(13px, calc((92vw - 104px) / (var(--n) * .56)), 24px); text-align: center; } /* --n : le nombre de lettres (posé par le code) */
+@keyframes oe-titre-lieu { 0% { opacity: 0; transform: translateY(14px) scale(.9); } 14% { opacity: 1; transform: none; } 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
+body.monde-fenetre .oe-titre-lieu, body.dans-monde:has(.mp-voile, .revelation, > .scene-dialogue) .oe-titre-lieu, .monde:has(> .monde-voile:not(.libre)) > .oe-titre-lieu { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .oe-titre-lieu { animation: oe-titre-lieu-doux var(--oe-duree, 2600ms) linear both; } }
+@keyframes oe-titre-lieu-doux { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 1; } }
+
+/* ---------- 7. L'intérieur des fenêtres du monde (6A) : un seul bouton orange, le reste en émail ---------- */
+.monde-presentoir .principal, .ap-boutons .principal, .mt-actions .principal {
+  border: 3px solid transparent; border-radius: 16px; background: var(--oe-gemme) padding-box, var(--oe-serti) border-box;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(140, 40, 0, .35), 0 4px 0 #7a5416, 0 8px 14px rgba(0, 0, 0, .35);
+  color: #fff; font: 800 17px/1.1 var(--police); letter-spacing: .05em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(120, 40, 0, .55);
+}
+.monde-presentoir .secondaire, .ap-boutons .secondaire, .mt-actions .secondaire, .mi-pastille {
+  border: 2px solid transparent; border-radius: 14px; background: var(--oe-email) padding-box, var(--oe-serti) border-box;
+  box-shadow: var(--oe-relief), 0 3px 0 #7a5416, 0 6px 10px rgba(0, 0, 0, .3); color: #fff; font: 800 15px/1.15 var(--police); letter-spacing: .03em;
+}
+.mp-aide-bouton { border: 2px solid transparent; background: var(--email-bas) padding-box, var(--oe-serti) border-box; color: var(--or-vif); font-family: var(--police); box-shadow: 0 2px 0 #7a5416, 0 4px 8px rgba(0, 0, 0, .35); }
+/* Les onglets : en creux, l'onglet choisi en émail serti. */
+.mt-onglets button { border: 2px solid rgba(219, 230, 247, .18); background: rgba(8, 25, 58, .6); color: #dbe6f7; font: 800 15px/1 var(--police); letter-spacing: .05em; text-transform: uppercase; }
+.mt-onglets button[aria-selected='true'] { border-color: transparent; background: var(--oe-email) padding-box, var(--oe-serti) border-box; color: #fff; box-shadow: var(--oe-relief), 0 3px 0 #7a5416; }
+/* La mission principale : un panneau émail serti, le médaillon devant l'étiquette ; les autres en creux. */
+.mt-but, .mi-principale { border: 2px solid transparent; background: linear-gradient(180deg, rgba(29, 79, 150, .9), rgba(10, 34, 80, .92)) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416, 0 8px 16px rgba(0, 0, 0, .3); }
+.mi-principale h3, .mt-but h3 { font: 800 19px/1.2 var(--police); letter-spacing: .01em; }
+.mi-principale .mt-texte, .mt-but .mt-texte { color: #dbe6f7; }
+.mi-principale .mt-etiquette { display: flex; align-items: center; gap: 6px; }
+.mi-principale .mt-etiquette .mi-etoile { display: inline-block; width: 22px; height: 22px; font-size: 0; background: var(--oe-img-medaillon) center / contain no-repeat; }
+.mt-etiquette { font: 800 11.5px/1.2 var(--police); color: var(--or-vif); }
+.mi-quete, .mt-conv, .mt-message { background: rgba(8, 25, 58, .62); border: 1px solid rgba(246, 210, 122, .25); }
+.mi-quete.mi-rendre, .mt-conv.mt-neuf, .mt-message.mt-neuf { border-color: var(--or); background: rgba(10, 34, 80, .8); }
+.mi-texte b, .mt-conv-texte b { font: 800 16px/1.2 var(--police); }
+.mi-texte span, .mt-conv-texte span { font-size: 14px; color: #dbe6f7; }
+.mt-visage { border-color: var(--or); }
+/* L'historique des conversations : la même bulle émail que les scènes (4A). */
+.mt-bulle p { border: 2px solid transparent; background: var(--oe-email) padding-box, linear-gradient(160deg, #f6d27a, #9a6a1f) border-box; color: #fff; font-size: 15px; }
+.mt-bulle p b { color: var(--or-vif); font: 800 12px/1.2 var(--police); letter-spacing: .05em; text-transform: uppercase; }
+.mt-bulle.mt-droite p { background: linear-gradient(180deg, #2a5ca8, #173f7e) padding-box, linear-gradient(160deg, #f6d27a, #9a6a1f) border-box; }
+.mt-bulle.mt-droite p b { color: var(--or-reflet); }
+.mt-date b { color: var(--or-vif); }
+/* L'appel de Darius : le portrait dans le médaillon serti. */
+.ap-portrait { border: 3px solid transparent; background: var(--email) padding-box, var(--oe-serti) border-box; box-shadow: 0 3px 0 #7a5416, 0 8px 14px rgba(0, 0, 0, .4); }
+.ap-texte .ap-bravo { color: var(--or-vif); font: 800 19px/1.2 var(--police); }
+
+/* ---------- 8. Les fenêtres du jeu (.voile > .fenetre : Sac, Quoi de neuf, réglages…) : le cadre Or & Émail (6A) ---------- */
+.voile { background: rgba(8, 25, 58, .75); }
+.fenetre { border: 3px solid transparent; border-bottom: 0; background: linear-gradient(180deg, #1d4f96 0%, #113772 38%, #0a2250 100%) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 -10px 30px rgba(0, 0, 0, .45); }
+.voile-carte .fenetre { border: 3px solid transparent; }
+.fenetre h2 { color: var(--or-vif); font-family: var(--police); font-weight: 800; letter-spacing: .02em; text-shadow: 0 2px 0 #0a2250; }
+.fermer-croix { border: 2px solid transparent; background: var(--email-bas) padding-box, var(--oe-serti) border-box; color: #fff; box-shadow: 0 2px 0 #7a5416, 0 4px 8px rgba(0, 0, 0, .35); }
+/* Dans le monde, la règle des fenêtres du monde : le bouton principal en gemme orange, les autres en émail. Le reste
+   du jeu (Hall, écrans de cartes) suivra avec la refonte des écrans (audit 10C). */
+body.dans-monde .fenetre .principal { border: 3px solid transparent; border-radius: 16px; background: var(--oe-gemme) padding-box, var(--oe-serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(140, 40, 0, .35), 0 4px 0 #7a5416, 0 8px 14px rgba(0, 0, 0, .35); color: #fff; font-family: var(--police); font-weight: 800; letter-spacing: .04em; text-shadow: 0 2px 0 rgba(120, 40, 0, .55); }
+body.dans-monde .fenetre .secondaire { border: 2px solid transparent; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416, 0 6px 10px rgba(0, 0, 0, .3); color: #fff; font-family: var(--police); font-weight: 800; }
+
+/* ---------- 9. Le voyage déguisé (11B) : la navette quitte le ponton, le ruban, l'astuce de Darius ---------- */
+.oe-voyage { position: absolute; inset: 0; z-index: 40; overflow: hidden; background: #0a2250; cursor: pointer; animation: ov-entree .35s ease-out both; }
+.oe-voyage.ov-fin { animation: ov-sortie .45s ease-in both; }
+.ov-image { position: absolute; inset: -6%; background: var(--oe-img-voyage-bateau) center bottom / cover no-repeat; transform-origin: 50% 70%; animation: ov-traversee var(--oe-duree, 2800ms) ease-in-out both; }
+.oe-voyage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 25, 58, .55) 0%, transparent 26%, transparent 62%, rgba(8, 25, 58, .82) 100%); pointer-events: none; }
+.ov-cap { position: absolute; z-index: 1; left: 0; right: 0; top: calc(64px + env(safe-area-inset-top)); margin: 0; display: grid; justify-items: center; animation: oe-titre-lieu-monte .5s .15s ease-out both; }
+.ov-astuce { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: calc(28px + env(safe-area-inset-bottom)); max-width: 460px; margin: 0 auto; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 2px solid transparent; border-radius: 18px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 4px 0 #7a5416, 0 12px 24px rgba(0, 0, 0, .45); animation: oe-titre-lieu-monte .5s .3s ease-out both; }
+.ov-astuce img { flex: none; width: 58px; height: 58px; border-radius: 50%; object-fit: cover; object-position: top; border: 3px solid transparent; background: var(--email) padding-box, var(--oe-serti) border-box; }
+.ov-astuce p { margin: 0; color: #fff; font: 400 15px/1.35 var(--police-texte); }
+.ov-astuce b { display: block; margin-bottom: 2px; color: var(--or-vif); font: 800 12px/1.2 var(--police); letter-spacing: .08em; text-transform: uppercase; }
+@keyframes ov-entree { from { opacity: 0; } }
+@keyframes ov-sortie { to { opacity: 0; } }
+@keyframes ov-traversee { from { transform: scale(1.02) translateY(3%); } to { transform: scale(1.14) translateY(-4%); } }
+@keyframes oe-titre-lieu-monte { from { opacity: 0; transform: translateY(14px) scale(.92); } }
+@media (prefers-reduced-motion: reduce) { .ov-image, .ov-cap, .ov-astuce { animation: none; } }

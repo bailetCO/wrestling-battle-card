@@ -1344,9 +1344,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const droite = Math.max(0, ...[...(page?.querySelectorAll<HTMLElement>('.monde-plan, .monde-gain') ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().right - o.left));
     const haut = bas('.monde-objectif, .monde-titre'), boutons = bas('.monde-plan, .monde-gain');
     zoneBoutons = haut || boutons ? { haut: haut || R.etiquette.bandeau.haut, bas: Math.max(boutons, haut), droite: droite || R.etiquette.bandeau.droite } : R.etiquette.bandeau;
-    // Le bouton Montre, à droite sous le rond Carte : les noms ne passent pas dessous non plus.
-    const montre = [...(page?.querySelectorAll<HTMLElement>('.monde-montre') ?? [])].find((e) => e.offsetParent)?.getBoundingClientRect();
-    if (montre) zoneBoutons = { ...zoneBoutons, blocDroit: { gauche: montre.left - o.left, bas: montre.bottom - o.top } };
+    // Le bouton Montre, à droite sous le rond Carte, et les raccourcis rangés dessous : les noms ne passent pas dessous non plus.
+    const droits = [...(page?.querySelectorAll<HTMLElement>('.monde-montre, .monde-raccourcis > *') ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+    if (droits.length) zoneBoutons = { ...zoneBoutons, blocDroit: { gauche: Math.min(...droits.map((r) => r.left)) - o.left, bas: Math.max(...droits.map((r) => r.bottom)) - o.top } };
     // Les quêtes secondaires suivies, à gauche sous la mission principale : un bloc à gauche, pas toute la largeur.
     const suivies = [...(page?.querySelectorAll<HTMLElement>('.monde-suivies > *') ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
     if (suivies.length) zoneBoutons = { ...zoneBoutons, blocGauche: { droite: Math.max(...suivies.map((r) => r.right)) - o.left, bas: Math.max(...suivies.map((r) => r.bottom)) - o.top } };

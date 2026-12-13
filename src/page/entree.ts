@@ -6,6 +6,7 @@ import './style.css';
 import './collection-monde.css';
 import './montre.css';
 import './trottinette.css';
+import './or-email.css'; // « Or & Émail » : en dernier, il l'emporte (docs/studio/GUIDE-DE-STYLE.md)
 import { versionTest } from './canal';
 import { adminConnu, verifierAdmin } from './admin';
 import { afficherPorteTest } from './ecrans/porte-test';

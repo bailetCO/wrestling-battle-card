@@ -17,12 +17,12 @@ const r = await p.evaluate((courts) => {
   const croise = (a, b) => a.x < b.d && b.x < a.d && a.y < b.b && b.y < a.b;
   const sortie = { boites: {}, croisements: [], coupes: [] };
   const an = q('.monde-ciel .mc-annonce'); an.style.opacity = '1'; an.style.animation = 'none';
-  const noms = { titre: '.monde-titre', pieces: '.monde-gain', objectif: '.monde-objectif span', suivies: '.monde-suivies', carte: '.monde-plan', signe: '.monde-ciel .mc-signe', annonce: '.monde-ciel .mc-annonce', montre: '.monde-montre', ips: '.monde-ips' };
+  const noms = { titre: '.monde-titre', pieces: '.monde-gain', objectif: '.monde-objectif', raccourcis: '.monde-raccourcis', carte: '.monde-plan', signe: '.monde-ciel .mc-signe', annonce: '.monde-ciel .mc-annonce', montre: '.monde-montre', ips: '.monde-ips' };
   for (const texte of ['Le jour se lève', 'Le soleil est haut']) { an.textContent = texte;
     const B = {}; for (const [n, s] of Object.entries(noms)) { const e = q(s); if (e && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden') B[n] = bo(e); }
     sortie.boites = B; const k = Object.keys(B);
     for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) if (croise(B[k[i]], B[k[j]])) sortie.croisements.push(`${texte} : ${k[i]} × ${k[j]}`); }
-  const o = q('.monde-objectif span'); q('.monde-gain b').textContent = '1234567'; o.textContent = 'Championnat : 12 duels à jouer';
+  const o = q('.monde-objectif .mo-titre'); q('.monde-gain b').textContent = '1234567'; o.textContent = 'Championnat : 12 duels à jouer';
   { const B = {}; for (const [n, s] of Object.entries(noms)) { const e = q(s); if (e && e.offsetParent !== null) B[n] = bo(e); } const k = Object.keys(B); for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) if (croise(B[k[i]], B[k[j]])) sortie.croisements.push(`riche : ${k[i]} × ${k[j]}`); sortie.riche = B; }
   for (const t of courts) { o.textContent = t; if (o.scrollWidth > o.clientWidth || o.scrollHeight > o.clientHeight + 1) sortie.coupes.push(t); sortie.haut = Math.max(sortie.haut || 0, Math.round(o.getBoundingClientRect().bottom)); }
   sortie.classes = [...document.querySelectorAll('.monde > *')].map((e) => e.className.split(' ')[0]).join(' ');
