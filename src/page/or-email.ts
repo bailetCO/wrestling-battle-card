@@ -117,3 +117,53 @@ export function annoncerLieu(parent: HTMLElement, nom: string, id: string): void
   parent.append(t);
   window.setTimeout(() => t.remove(), REGLES.orEmail.titreLieu.dureeMs + 100);
 }
+
+// ---------- Le pack d'impact (audit 7A) ----------
+
+export interface Impact {
+  /** La case qui se fige puis se relâche (la technique du combat). */
+  cible: HTMLElement;
+  /** Ce qui tremble (la page du combat). */
+  secouer?: HTMLElement | null;
+  /** Les points marqués : ils jaillissent de la case et volent jusqu'au score. */
+  points?: number;
+  /** Le score qui les reçoit ; `arrivee` est appelée quand ils l'atteignent (y écrire le nouveau score). */
+  vers?: HTMLElement | null;
+  arrivee?: () => void;
+  /** Qui marque : moi (rouge, mon coin), lui (bleu, le coin adverse). */
+  camp?: 'moi' | 'lui';
+}
+
+/** Le moment fort d'un point marqué : arrêt sur image, éclair, secousse, points qui volent au score (chiffres : REGLES.orEmail.impact). */
+export function impact(o: Impact): void {
+  const I = REGLES.orEmail.impact;
+  const fini = () => { o.arrivee?.(); o.vers?.classList.remove('oe-recu'); void o.vers?.offsetWidth; o.vers?.classList.add('oe-recu'); };
+  if (typeof document === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { o.arrivee?.(); return; }
+  const racine = document.documentElement;
+  racine.style.setProperty('--oe-arret', `${I.arretMs}ms`);
+  o.cible.classList.remove('oe-frappe'); void o.cible.offsetWidth; o.cible.classList.add('oe-frappe');
+  const eclair = document.createElement('div');
+  eclair.className = 'oe-eclair'; eclair.setAttribute('aria-hidden', 'true');
+  eclair.style.animationDuration = `${I.eclairMs}ms`;
+  document.body.append(eclair);
+  setTimeout(() => eclair.remove(), I.eclairMs + 40);
+  if (o.secouer) {
+    const s = o.secouer;
+    s.style.setProperty('--oe-secousse', `${I.secoussePx}px`);
+    s.style.animation = `oe-secousse ${I.secousseMs}ms linear ${I.arretMs}ms both`;
+    setTimeout(() => { s.style.animation = ''; }, I.arretMs + I.secousseMs + 30);
+  }
+  if (!o.points) { setTimeout(fini, I.arretMs); return; }
+  const r = o.cible.getBoundingClientRect();
+  const pts = document.createElement('b');
+  pts.className = `oe-points${o.camp === 'lui' ? ' lui' : ''}`; pts.setAttribute('aria-hidden', 'true');
+  pts.textContent = `+${o.points}`;
+  const x = r.left + r.width / 2, y = r.top + r.height * 0.42;
+  pts.style.left = `${x}px`; pts.style.top = `${y}px`;
+  const v = o.vers?.getBoundingClientRect();
+  pts.style.setProperty('--dx', `${v ? v.left + v.width / 2 - x : 0}px`);
+  pts.style.setProperty('--dy', `${v ? v.top + v.height / 2 - y : -120}px`);
+  pts.style.animation = `oe-points ${I.pointsMs}ms cubic-bezier(.3, .7, .4, 1) ${I.arretMs}ms both`;
+  document.body.append(pts);
+  setTimeout(() => { pts.remove(); fini(); }, I.arretMs + I.pointsMs);
+}

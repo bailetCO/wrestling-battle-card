@@ -333,6 +333,10 @@ export const REGLES = {
     // - voyage : le voyage déguisé en bateau (audit 11B) : dureeMs à l'écran, le lieu change à partirA de la durée
     //   (caché derrière l'illustration), sortieMs pour le fondu de sortie. Un appui raccourcit.
     voyage: { dureeMs: 2800, partirA: 0.4, sortieMs: 450, cap: 'Cap sur {lieu}', astuce: 'Astuce de Darius' },
+    // Le pack d'impact (audit 7A, 13/12/2026 ; repères de la conférence « Juice it or lose it ») : quand un point est
+    // marqué, la case se fige (`arretMs`, 60 à 120 ms), un éclair blanc (`eclairMs`), l'écran tremble (`secousseMs`,
+    // `secoussePx`), puis les points jaillissent et volent jusqu'au score (`pointsMs`). Mouvements réduits : rien de tout ça.
+    impact: { arretMs: 90, eclairMs: 170, secousseMs: 220, secoussePx: 7, pointsMs: 820 },
   },
 
   toursParPeriode: 10,
@@ -3166,7 +3170,9 @@ export const REGLES = {
     sceneMinMs: 900, // la case de la technique reste au moins ce temps avant qu'on puisse tourner la page
     // L'habillage se décline par lieu du monde et par cadre (arène, dehors…). Pour l'instant un seul : celui du jeu.
     themeDefaut: 'wbc',
-    themes: { wbc: { nom: 'Ton WBC', fond: 'entrainement' } } as Record<string, { nom: string; fond: string }>,
+    // `salle` (audit 7B, 13/12/2026) : la vraie salle derrière les lutteurs (tapis, projecteurs, public flou) au lieu du
+    // bleu vide ; une des illustrations de public/ui/fonds/.
+    themes: { wbc: { nom: 'Ton WBC', fond: 'entrainement', salle: 'arene' } } as Record<string, { nom: string; fond: string; salle?: string }>,
     themeParLieu: {} as Record<string, string>, // ex. { 'usa-…': 'comics', 'japon-…': 'manga' }
     themeParCadre: {} as Record<string, string>, // ex. { arene: 'arene', dehors: 'dehors' }
     // L'humeur de l'avatar hologramme dans le coin de chaque joueur : il vient de marquer (joyeux), d'encaisser
@@ -3177,7 +3183,7 @@ export const REGLES = {
     textes: {
       marque: 'BAM !', encaisse: 'AÏE !', rien: 'PFF…',
       question: 'Glisse la case : que fais-tu ?', quelle: { attaque: 'Quelle attaque ?', defense: 'Quelle défense ?', feinte: 'Quelle feinte ?', contre: 'Quel contre ?' },
-      changer: 'Glisse encore pour changer de famille.', page: 'Touche ou glisse pour tourner la page',
+      changer: 'Glisse encore pour changer de famille.', page: 'Touche ou glisse pour tourner la page', recit: 'Le récit du tour',
       debut: 'Le combat commence', victoire: 'Victoire', defaite: 'Défaite', planche: 'La planche du combat', continuer: 'Continuer',
       vide: 'Rien à jouer dans cette famille', verrouillee: 'Famille verrouillée pour ce tour', tour: 'tour', tours: 'tours', atout: 'Ton atout', atoutLui: 'Son atout',
       // La légende écrite sur une case fermée : courte, elle dit pourquoi (Corentin, 12/12/2026).

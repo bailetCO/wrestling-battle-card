@@ -246,3 +246,45 @@ body.dans-monde .fenetre .secondaire { border: 2px solid transparent; background
 @keyframes ov-traversee { from { transform: scale(1.02) translateY(3%); } to { transform: scale(1.14) translateY(-4%); } }
 @keyframes oe-titre-lieu-monte { from { opacity: 0; transform: translateY(14px) scale(.92); } }
 @media (prefers-reduced-motion: reduce) { .ov-image, .ov-cap, .ov-astuce { animation: none; } }
+
+/* ---------- 9. Le pack d'impact (audit 7A) : src/page/or-email.ts, impact() ; chiffres : REGLES.orEmail.impact ---------- */
+/* La case se fige, blanchie (arrêt sur image), puis se relâche ; le grand mot attend la fin de l'arrêt. */
+.oe-frappe { animation: oe-tenu var(--oe-arret, 90ms) steps(1) both, oe-relache 300ms var(--oe-arret, 90ms) cubic-bezier(.2, 1.4, .4, 1) both !important; }
+.oe-frappe strong { animation-delay: var(--oe-arret, 90ms) !important; }
+@keyframes oe-tenu { from, to { transform: scale(1.1); filter: brightness(1.9) saturate(.5); } }
+@keyframes oe-relache { from { transform: scale(1.1); filter: brightness(1.9) saturate(.5); } 45% { transform: scale(.97); filter: none; } to { transform: none; filter: none; } }
+.oe-eclair { position: fixed; inset: 0; z-index: 200; pointer-events: none; background: radial-gradient(circle at 50% 45%, #fff 0%, rgba(255, 246, 214, .85) 45%, rgba(246, 210, 122, .3) 100%); animation: oe-eclair 170ms ease-out both; }
+@keyframes oe-eclair { from { opacity: .9; } to { opacity: 0; } }
+@keyframes oe-secousse {
+  0% { transform: none; }
+  15% { transform: translate(calc(var(--oe-secousse, 7px) * -1), calc(var(--oe-secousse, 7px) * .5)); }
+  32% { transform: translate(var(--oe-secousse, 7px), calc(var(--oe-secousse, 7px) * -.4)); }
+  52% { transform: translate(calc(var(--oe-secousse, 7px) * -.55), calc(var(--oe-secousse, 7px) * .25)); }
+  74% { transform: translate(calc(var(--oe-secousse, 7px) * .3), 0); }
+  100% { transform: none; }
+}
+/* Les points qui jaillissent de la case puis volent jusqu'au score : or pour toi, bleu pour l'adversaire. */
+.oe-points { position: fixed; z-index: 201; pointer-events: none; transform: translate(-50%, -50%); font: 900 64px/1 var(--police); color: var(--or-vif); -webkit-text-stroke: 5px #0a2250; paint-order: stroke fill; text-shadow: 0 4px 0 #7a5416, 0 0 26px rgba(246, 210, 122, .85); white-space: nowrap; }
+.oe-points.lui { color: #9cc0ff; text-shadow: 0 4px 0 #0a2250, 0 0 26px rgba(120, 170, 255, .85); }
+@keyframes oe-points {
+  0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
+  14% { transform: translate(-50%, -50%) scale(1.45); opacity: 1; }
+  40% { transform: translate(-50%, calc(-50% - 28px)) scale(1.15); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -120px))) scale(.35); opacity: .7; }
+}
+.oe-recu { animation: oe-recu .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes oe-recu { 35% { transform: scale(1.45); box-shadow: 0 0 0 3px var(--or-vif), 0 0 18px var(--or-vif); } }
+
+/* ---------- 10. Le combat BD : la vraie salle (audit 7B) et les boutons du guide ---------- */
+/* Derrière les lutteurs, la salle (tapis, projecteurs, public flou : REGLES.combatBD.themes.<thème>.salle), assombrie
+   en bas pour que les cases et les boutons restent lisibles. */
+body .combat-bd { background: linear-gradient(180deg, rgba(8, 25, 58, .5) 0%, rgba(8, 25, 58, .3) 34%, rgba(6, 17, 39, .78) 68%, rgba(6, 17, 39, .94) 100%), var(--salle, none) center 32% / cover, linear-gradient(180deg, #0e2a5a 0%, #061127 100%); }
+body .combat-bd .bd-tourner, body .combat-bd .bd-bouton { border: 3px solid transparent; border-radius: 18px; background: var(--oe-gemme) padding-box, var(--oe-serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(140, 40, 0, .35), var(--oe-tranche); color: #fff; text-shadow: 0 2px 0 rgba(120, 40, 0, .55); letter-spacing: .03em; }
+body .combat-bd .bd-tourner { font-size: 15.5px; }
+/* Le récit du tour, replié (audit 7A : on montre, on ne raconte plus) ; il s'ouvre pour qui veut lire. */
+.combat-bd .bd-recit-plie { flex-shrink: 0; border-radius: 14px; background: rgba(8, 25, 58, .72); border: 1.5px solid rgba(232, 182, 76, .55); }
+.combat-bd .bd-recit-plie summary { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; list-style: none; cursor: pointer; color: var(--or-vif); font: 800 13px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; }
+.combat-bd .bd-recit-plie summary::-webkit-details-marker { display: none; }
+.combat-bd .bd-recit-plie summary::after { content: '▾'; font-size: 14px; transition: transform .2s; }
+.combat-bd .bd-recit-plie[open] summary::after { transform: rotate(180deg); }
+.combat-bd .bd-recit-plie .bd-textes { padding: 0 12px 10px; max-height: 26vh; overflow-y: auto; }

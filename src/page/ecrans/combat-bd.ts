@@ -12,7 +12,8 @@ import {
   type CaseBD, type Choix, type EtatCombat, type FamilleBD, type HumeurBD, type NiveauCerveau,
 } from '../../moteur';
 import { versionApercu } from '../canal';
-import { jouer as son } from '../son';
+import { jouer as son, vibrer } from '../son';
+import { impact } from '../or-email';
 import { NOM_FAMILLE } from '../textes';
 import { S, app, echap, libelleAction, moiNom, portrait, vignette } from './commun';
 import { modeleDe } from '../../moteur/modeles-monde';
@@ -67,7 +68,8 @@ export function ecranBD(qui: string, suite: () => void, perso: string | null = n
   let phase: Phase = 'debut', famille: FamilleBD | null = null, vivant = true, sceneDepuis = 0, minuteur = 0;
   const nomAction = (c: Choix) => libelleAction(nation, c.action).local + (c.speciale ? ' ★' : '');
 
-  app.innerHTML = `<main class="combat-bd bd-${theme}" style="--fond:url(${base()}ui/fonds/${B.themes[theme].fond}.webp)"><div class="bd-page"></div></main>`;
+  const salle = B.themes[theme].salle;
+  app.innerHTML = `<main class="combat-bd bd-${theme}" style="--fond:url(${base()}ui/fonds/${B.themes[theme].fond}.webp)${salle ? `;--salle:url(${base()}ui/fonds/${salle}.webp)` : ''}"><div class="bd-page"></div></main>`;
   const page = app.querySelector<HTMLElement>('.bd-page')!;
 
   const mesChoix = () => choixPossibles(e, 0, true);
@@ -102,6 +104,18 @@ export function ecranBD(qui: string, suite: () => void, perso: string | null = n
     return echap(dernier?.textes[dernier.textes.length - 1] ?? `${nomLui} t'attend au centre du tapis.`);
   };
   const caseLieu = (classe = '') => `<div class="bd-case bd-lieu ${classe}"><div class="bd-adv">${portrait(e.joueurs[1].def)}</div></div>`;
+
+  // Le pack d'impact (audit 7A) : un point marqué se sent. Le score affiché garde l'ancien chiffre jusqu'à ce que les
+  // points l'atteignent.
+  function frapper(c: CaseBD) {
+    if (!c.points[0] && !c.points[1]) return;
+    const j: 0 | 1 = c.points[0] > 0 && c.points[0] >= c.points[1] ? 0 : 1;
+    const cible = page.querySelector<HTMLElement>('.bd-technique'), vers = page.querySelector<HTMLElement>(`.bd-camp.${j ? 'lui' : 'moi'} em`);
+    if (!cible) return;
+    if (vers) vers.textContent = String(c.score[j] - c.points[j]);
+    vibrer(j ? 'encaisse' : 'marque');
+    impact({ cible, secouer: page, points: c.points[j], vers, camp: j ? 'lui' : 'moi', arrivee: () => { if (vers) vers.textContent = String(c.score[j]); } });
+  }
 
   let holo: Hologramme | null = null;
   function dessiner() {
@@ -164,8 +178,9 @@ export function ecranBD(qui: string, suite: () => void, perso: string | null = n
       page.innerHTML = `${entete()}
         <div class="bd-duel"><span><img src="${logo(c.choix[0])}" alt=""><b>${echap(nomAction(c.choix[0]))}</b></span><i>contre</i><span><b>${echap(nomAction(c.choix[1]))}</b><img src="${logo(c.choix[1])}" alt=""></span></div>
         <div class="bd-case bd-technique ton-${o.ton}"><img class="g" src="${logo(c.choix[0])}" alt=""><img class="d" src="${logo(c.choix[1])}" alt="">${c.textes.some((l) => /^Combo /.test(l)) ? `<u class="bd-rappel combo grand">${B.rappels.combo} !</u>` : c.choix[0].speciale || c.choix[1].speciale ? `<u class="bd-rappel speciale grand">★ ${B.rappels.speciale}</u>` : ''}<strong>${echap(o.mot)}</strong></div>
-        <div class="bd-textes">${c.textes.slice(-4).map((l) => `<p>${echap(l)}</p>`).join('')}</div>
+        ${c.textes.length ? `<details class="bd-recit-plie"><summary>${T.recit} (${c.textes.length})</summary><div class="bd-textes">${c.textes.map((l) => `<p>${echap(l)}</p>`).join('')}</div></details>` : ''}
         <button class="bd-tourner">${T.page}</button>`;
+      frapper(c);
       return;
     }
     // La planche du combat.
@@ -235,6 +250,7 @@ export function ecranBD(qui: string, suite: () => void, perso: string | null = n
       if (confirm('Abandonner le combat ? Il sera perdu (rien n\'est compté).')) { if (S.partie === partie) S.partie = null; arreterBD(); location.hash = '#monde'; }
       return;
     }
+    if ((ev.target as HTMLElement).closest('.bd-recit-plie')) return; // ouvrir le récit ne tourne pas la page
     if (phase === 'debut' || phase === 'fin' || phase === 'scene') return suivant();
     if (!b) return;
     if (b.dataset.famille) return glisser(b.dataset.famille as FamilleBD);
