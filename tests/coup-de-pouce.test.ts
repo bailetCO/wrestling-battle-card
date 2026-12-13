@@ -42,3 +42,35 @@ describe('Coup de pouce de Darius : le conseil', () => {
     assert.equal(conseilDarius({ ...vide, ecran: '#menu', cadeau: true }).bouton, 'Compris');
   });
 });
+
+import { objectifMonde } from '../src/page/coup-de-pouce';
+
+describe('Monde ouvert : l\'objectif court en haut de l\'écran', () => {
+  const histoire = { id: 'deck', titre: 'Ton style', objectif: 'Régler les actions d\'un de tes lutteurs', lien: '#collection', bouton: 'Ouvrir' };
+  it('rien ne remplace la mission principale (12/12/2026) : cadeau, récompenses et quête du jour restent à côté', () => {
+    const o = objectifMonde({ ...vide, cadeau: true, aOuvrir: 2, quete: { texte: 'Gagner', reste: 1 }, histoire });
+    assert.equal(o.court, 'Histoire : Ton style');
+    assert.equal(o.cible, 'vestiaire-casiers');
+    assert.ok(o.texte.includes('Casiers du Vestiaire'));
+  });
+  it('sans histoire en cours : la Route des Nations, qui a son lieu', () => {
+    assert.equal(objectifMonde({ ...vide, cadeau: true, quete: { texte: 'Gagner', reste: 1 } }).cible, 'nations-entree');
+    assert.equal(objectifMonde(vide).cible, 'nations-entree');
+  });
+  it('aucun combat gagné : le premier but est le premier combat, chez Malik', () => {
+    const o = objectifMonde({ ...vide, cadeau: true, histoire }, 0);
+    assert.equal(o.cible, 'club-malik');
+    assert.ok(o.texte.includes('Malik'));
+  });
+  it('on ne parle plus d\'onglet ni de menu : on nomme un lieu', () => {
+    for (const e of [{ ...vide, cadeau: true }, { ...vide, aOuvrir: 1 }, { ...vide, tournoiNoel: 'combat' as const }, { ...vide, championnat: 2 }, { ...vide, histoire }, { ...vide, quete: { texte: 'Gagner', reste: 2 } }, vide]) {
+      const o = objectifMonde(e);
+      assert.doesNotMatch(`${o.court} ${o.texte}`, /onglet|\bmenus?\b|accueil/i);
+      assert.ok(o.cible, o.court);
+    }
+  });
+  it('reste court : il tient sur une ligne de téléphone', () => {
+    for (const e of [{ ...vide, cadeau: true }, { ...vide, aOuvrir: 12 }, { ...vide, championnat: 3 }, { ...vide, tournoiNoel: 'inscription' as const }, vide]) assert.ok(objectifMonde(e).court.length <= 34, objectifMonde(e).court);
+    assert.ok(objectifMonde(vide, 0).court.length <= 34);
+  });
+});

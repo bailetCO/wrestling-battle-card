@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>WBC — série NY : 3 maquettes de carte</title>
+<meta name="claude:search" content="Trois maquettes de carte pour la nouvelle série « NY » de Wrestling Battle Card : scène de quartier, panorama en cinq cartes, plaque de station avec reflet." />
+<style>
+  :root { --fond:#f4f1ea; --carte:#fff; --encre:#17233a; --doux:#5c667a; --trait:#d9d3c6; --or:#b98512; --accent:#1f4f8f; }
+  @media (prefers-color-scheme: dark) { :root { --fond:#0b1526; --carte:#13213a; --encre:#eef2f8; --doux:#a3aec2; --trait:#263653; --or:#e8b64c; --accent:#8fb6ee; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--encre); font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif; padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px)); }
+  main { max-width:560px; margin:0 auto; }
+  h1 { font-size:1.45rem; line-height:1.2; margin:0 0 6px; text-wrap:balance; }
+  .chapo { color:var(--doux); margin:0 0 12px; }
+  [role=tablist] { position:sticky; top:0; z-index:5; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:8px 0; background:var(--fond); }
+  [role=tab] { font:inherit; font-size:.86rem; font-weight:600; padding:10px 4px; min-height:44px; border-radius:10px; border:1.5px solid var(--trait); background:var(--carte); color:var(--encre); cursor:pointer; }
+  [role=tab][aria-selected=true] { border-color:var(--or); background:var(--or); color:#14110a; }
+  [role=tab]:focus-visible, .puces button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  h2 { font-size:1.15rem; margin:14px 0 2px; text-wrap:balance; }
+  h3 { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--doux); margin:16px 0 4px; }
+  .acc { margin:0 0 12px; color:var(--doux); }
+  ul { margin:0; padding-left:1.1em; } li { margin:3px 0; }
+  .pc { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .note { font-size:.82rem; color:var(--doux); margin-top:18px; padding-top:12px; border-top:1px solid var(--trait); }
+  .scene { display:flex; justify-content:center; padding:6px 0 2px; }
+  .puces { display:flex; justify-content:center; gap:6px; margin:10px 0 0; flex-wrap:wrap; }
+  .puces button { font:inherit; font-size:.78rem; font-weight:600; min-height:36px; padding:6px 10px; border-radius:999px; border:1.5px solid var(--trait); background:var(--carte); color:var(--encre); cursor:pointer; }
+  .puces button[aria-pressed=true] { border-color:var(--q); box-shadow:inset 0 0 0 2px var(--q); }
+
+  /* ---------- La carte : base commune ---------- */
+  .wbc { --q:#5b7fa8; --q2:#17396f; position:relative; width:min(300px, 82vw); aspect-ratio:5/7; border-radius:14px; overflow:hidden; color:#fff; font-family:system-ui,-apple-system,'Segoe UI',sans-serif; box-shadow:0 14px 34px rgba(0,0,0,.35); container-type:inline-size; isolation:isolate; }
+  .wbc svg.art { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .wbc .nom { font-weight:800; letter-spacing:.01em; line-height:1.05; }
+  .wbc .pui { display:grid; place-items:center; border-radius:50%; font-weight:800; color:#2a1c02; background:radial-gradient(circle at 35% 30%, #fff3c4, #e8b64c 55%, #a8770f); border:1.5px solid #fff6d6; font-variant-numeric:tabular-nums; }
+  .wbc .stats { display:grid; grid-template-columns:repeat(3,1fr); text-align:center; }
+  .wbc .stats b { display:block; font-size:5.6cqw; line-height:1; font-variant-numeric:tabular-nums; }
+  .wbc .stats span { font-size:2.5cqw; letter-spacing:.08em; text-transform:uppercase; opacity:.85; }
+  .wbc .act { display:grid; grid-template-columns:1fr 1fr; gap:1.2cqw 2cqw; font-size:2.9cqw; }
+  .wbc .act div { display:flex; justify-content:space-between; gap:1cqw; padding:1cqw 1.8cqw; border-radius:1.6cqw; background:rgba(255,255,255,.12); }
+  .wbc .act i { font-style:normal; font-weight:700; color:#ffe39a; }
+  .wbc .pied { display:flex; justify-content:space-between; align-items:center; font-size:2.3cqw; opacity:.9; letter-spacing:.04em; }
+  .wbc .attente { position:absolute; left:50%; top:38%; transform:translate(-50%,-50%); font-size:2.6cqw; letter-spacing:.12em; text-transform:uppercase; background:rgba(6,17,39,.6); padding:1cqw 2.4cqw; border-radius:99px; white-space:nowrap; }
+
+  /* ---------- 1 : scène de quartier ---------- */
+  .m1 .filet { position:absolute; inset:2.2cqw; border:.5cqw solid rgba(255,238,190,.85); border-radius:3.4cqw; pointer-events:none; }
+  .m1 .tete { position:absolute; left:5cqw; right:5cqw; top:4.6cqw; display:flex; align-items:center; gap:2cqw; }
+  .m1 .tete .q { font-size:2.5cqw; font-weight:700; letter-spacing:.1em; text-transform:uppercase; background:var(--q); padding:.8cqw 2cqw; border-radius:99px; }
+  .m1 .tete .nom { font-size:6.2cqw; text-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.7); flex:1; }
+  .m1 .tete .pui { width:11cqw; height:11cqw; font-size:5cqw; }
+  .m1 .bas { position:absolute; left:4.4cqw; right:4.4cqw; bottom:4.4cqw; padding:2.6cqw 3cqw 2cqw; border-radius:3cqw; background:linear-gradient(180deg, rgba(6,17,39,.55), rgba(6,17,39,.82)); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); border:.3cqw solid rgba(255,255,255,.25); display:grid; gap:1.8cqw; }
+  .m1 .bande { font-size:2.6cqw; letter-spacing:.08em; text-transform:uppercase; color:#ffe39a; }
+
+  /* ---------- 2 : panorama ---------- */
+  .pano { display:grid; grid-template-columns:repeat(5,1fr); gap:3px; width:100%; }
+  .pano .wbc { width:100%; border-radius:6px; box-shadow:0 6px 14px rgba(0,0,0,.3); }
+  .pano .wbc .cote, .pano .wbc .bas2 > *:not(.nomv) { display:none; }
+  .m2 .cote { position:absolute; left:0; top:0; bottom:0; width:13cqw; background:linear-gradient(180deg, var(--q), var(--q2)); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:3.4cqw 0; }
+  .m2 .cote .v { writing-mode:vertical-rl; transform:rotate(180deg); font-size:5.6cqw; font-weight:800; letter-spacing:.06em; white-space:nowrap; }
+  .m2 .cote .pui { width:9.6cqw; height:9.6cqw; font-size:4.4cqw; }
+  .m2 .cote .ny { font-size:3.4cqw; font-weight:800; border:.4cqw solid #fff; border-radius:1.2cqw; padding:.2cqw 1cqw; }
+  .m2 .bas2 { position:absolute; left:13cqw; right:0; bottom:0; padding:9cqw 3.4cqw 3cqw; background:linear-gradient(180deg, transparent, rgba(6,17,39,.9) 38%); display:grid; gap:1.8cqw; }
+  .m2 .bande { font-size:2.6cqw; letter-spacing:.08em; text-transform:uppercase; color:#ffe39a; }
+  .m2 .rang { position:absolute; right:3cqw; top:3cqw; font-size:2.8cqw; font-weight:700; background:rgba(6,17,39,.7); padding:.8cqw 2cqw; border-radius:99px; }
+  .pano .m2 .rang { font-size:9cqw; right:4cqw; top:4cqw; }
+
+  /* ---------- 3 : plaque de station ---------- */
+  .m3 { background:#f3eee2; color:#17233a; }
+  .m3 .carreaux { position:absolute; inset:0; background:
+      linear-gradient(#f3eee2,#f3eee2) padding-box,
+      repeating-linear-gradient(0deg, rgba(23,35,58,.13) 0 .3cqw, transparent .3cqw 4cqw),
+      repeating-linear-gradient(90deg, rgba(23,35,58,.13) 0 .3cqw, transparent .3cqw 8cqw), #f3eee2; background-blend-mode:normal, multiply, multiply; }
+  .m3 .carreaux::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(0deg, rgba(23,35,58,.12) 0 .3cqw, transparent .3cqw 4cqw), repeating-linear-gradient(90deg, rgba(23,35,58,.12) 0 .3cqw, transparent .3cqw 8cqw); }
+  .m3 .plaque { position:absolute; left:5cqw; right:5cqw; top:4.6cqw; height:13cqw; background:#111a2b; color:#fff; border-radius:1.6cqw; display:flex; align-items:center; gap:2.4cqw; padding:0 2.6cqw; border-bottom:1cqw solid var(--q); }
+  .m3 .plaque .rond { width:8.6cqw; height:8.6cqw; border-radius:50%; background:var(--q); display:grid; place-items:center; font-weight:800; font-size:4.6cqw; }
+  .m3 .plaque .nom { font-size:5.6cqw; flex:1; }
+  .m3 .plaque small { display:block; font-size:2.3cqw; letter-spacing:.12em; text-transform:uppercase; font-weight:600; opacity:.8; }
+  .m3 .plaque .pui { width:9.4cqw; height:9.4cqw; font-size:4.4cqw; }
+  .m3 .fenetre { position:absolute; left:5cqw; right:5cqw; top:20.4cqw; height:71cqw; border-radius:2cqw; overflow:hidden; border:1.2cqw solid var(--q); box-shadow:inset 0 0 0 .5cqw #f3eee2; }
+  .m3 .hors { position:absolute; left:5cqw; right:5cqw; top:8cqw; height:83.4cqw; pointer-events:none; }
+  .m3 .hors svg { width:100%; height:100%; display:block; }
+  .m3 .reflet { position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.5) 44%, rgba(160,220,255,.35) 50%, rgba(255,210,150,.35) 56%, transparent 70%); background-size:260% 100%; mix-blend-mode:soft-light; animation:reflet 4.5s ease-in-out infinite; }
+  .m3 .grain { position:absolute; inset:0; background:repeating-linear-gradient(125deg, rgba(255,255,255,.14) 0 .5cqw, transparent .5cqw 1.6cqw); mix-blend-mode:overlay; }
+  @keyframes reflet { 0% { background-position:120% 0; } 60%,100% { background-position:-60% 0; } }
+  @media (prefers-reduced-motion: reduce) { .m3 .reflet { animation:none; background-position:30% 0; } }
+  .m3 .bas3 { position:absolute; left:5cqw; right:5cqw; bottom:4cqw; display:grid; gap:1.6cqw; }
+  .m3 .bande { font-size:2.6cqw; letter-spacing:.08em; text-transform:uppercase; color:var(--q2); font-weight:700; }
+  .m3 .act div { background:#111a2b; color:#fff; }
+  .m3 .stats { background:#fff; border-radius:1.6cqw; padding:1.4cqw 0; border:.4cqw solid rgba(23,35,58,.18); }
+  .m3 .stats b { color:#17233a; }
+</style>
+</head>
+<body>
+<main>
+<h1>Série « NY » : 3 maquettes de carte</h1>
+<p class="chapo">Pour les cinq champions de quartier. Les dessins sont provisoires (silhouettes) : les vraies illustrations seront générées une fois le patron choisi. Les chiffres sont des exemples.</p>
+<div role="tablist" aria-label="Maquettes"><button type="button" role="tab" data-k="1" aria-selected="true">1 · Scène</button><button type="button" role="tab" data-k="2" aria-selected="false">2 · Panorama</button><button type="button" role="tab" data-k="3" aria-selected="false">3 · Station</button></div>
+
+<section class="plan" data-k="1">
+<h2>Maquette 1 — la scène de quartier</h2>
+<p class="acc">Comme les cartes illustrées : le champion vit dans son quartier, le dessin occupe toute la carte.</p>
+<div class="scene"><div class="wbc m1" id="c1"></div></div>
+<div class="puces" data-pour="c1"></div>
+<h3>Ce qui est nouveau</h3>
+<ul><li>Le champion est petit dans un grand décor : la carte raconte une scène de son quartier.</li><li>Dessin jusqu’au bord, un simple filet doré, chiffres sur une vitre floue.</li><li>Pastille de quartier à sa couleur, numéro « NY 1/5 ».</li></ul>
+<div class="pc"><div><h3>Pour</h3><ul><li>Le plus proche du patron des séries : peu de code.</li><li>Met l’illustration en valeur.</li></ul></div><div><h3>Contre</h3><ul><li>Le moins surprenant des trois.</li></ul></div></div>
+</section>
+
+<section class="plan" data-k="2" hidden>
+<h2>Maquette 2 — le panorama en cinq cartes</h2>
+<p class="acc">Les cinq cartes posées côte à côte forment un seul grand dessin de New York, du nord au sud.</p>
+<div class="pano" id="pano"></div>
+<div class="scene" style="margin-top:14px"><div class="wbc m2" id="c2"></div></div>
+<div class="puces" data-pour="c2"></div>
+<h3>Ce qui est nouveau</h3>
+<ul><li>Un dessin qui continue d’une carte à l’autre : on a envie de finir la série pour voir la ville entière.</li><li>Nom écrit à la verticale sur une bande à la couleur du quartier.</li><li>Dans la collection, les cinq cartes réunies pourraient s’afficher en un seul panorama.</li></ul>
+<div class="pc"><div><h3>Pour</h3><ul><li>Donne un vrai but de collection, lié aux cinq arènes.</li><li>Très reconnaissable.</li></ul></div><div><h3>Contre</h3><ul><li>Les cinq illustrations doivent se raccorder : génération plus délicate.</li><li>Un écran « panorama » à ajouter à la collection.</li></ul></div></div>
+</section>
+
+<section class="plan" data-k="3" hidden>
+<h2>Maquette 3 — la plaque de station</h2>
+<p class="acc">La carte ressemble à un mur de station de métro : carreaux, plaque au nom du champion, et le champion qui sort du cadre.</p>
+<div class="scene"><div class="wbc m3" id="c3"></div></div>
+<div class="puces" data-pour="c3"></div>
+<h3>Ce qui est nouveau</h3>
+<ul><li>Le champion dépasse du cadre, par-dessus la plaque.</li><li>Un reflet brillant traverse l’illustration, avec un fin relief gravé.</li><li>Cadre en carreaux, plaque noire et rond de ligne à la couleur du quartier : le lien avec le métro du jeu.</li></ul>
+<div class="pc"><div><h3>Pour</h3><ul><li>Très « New York », lié au métro des arènes.</li><li>L’effet brillant donne un côté carte rare.</li></ul></div><div><h3>Contre</h3><ul><li>S’éloigne de ta règle « illustration sur toute la carte ».</li><li>Il faut des illustrations détourées (champion sans fond).</li></ul></div></div>
+</section>
+
+<p class="note">Inspiration : les cartes à collectionner très illustrées (scène pleine carte, dessin qui continue d’une carte à l’autre, reflet gravé). Aucun cadre, logo ni personnage d’un autre jeu n’est repris.</p>
+</main>
+<script>
+const C = [
+  { id:'tyrell', nom:'Tyrell Banks', q:'Harlem', style:'Attaquant', c:'#b5654a', c2:'#7a3a28', ciel:['#f6b26b','#d9694a','#5a2a3a'], n:1, pui:84, s:[88,61,74] },
+  { id:'grace', nom:'Grace Whitman', q:'Upper East Side', style:'Technicienne', c:'#c9a24a', c2:'#8a6a1e', ciel:['#ffe2a0','#f0a860','#7a4a5a'], n:2, pui:86, s:[72,78,80] },
+  { id:'jake', nom:'Jake Morrow', q:'Midtown', style:'Équilibré', c:'#5b7fa8', c2:'#17396f', ciel:['#ffd0a0','#c97aa0','#3a3a7a'], n:3, pui:88, s:[80,76,82] },
+  { id:'lena', nom:'Lena Santoro', q:'Village', style:'Rusée', c:'#7a9a52', c2:'#3e5a2a', ciel:['#f2b0b0','#9a70b0','#2a3a6a'], n:4, pui:85, s:[70,84,77] },
+  { id:'victor', nom:'Victor Stern', q:'Wall Street', style:'Finisseur', c:'#8a6aa8', c2:'#40305e', ciel:['#c890c0','#6a5aa0','#1a2450'], n:5, pui:91, s:[92,66,79] },
+];
+const ACT = [['Passage dans le dos','2'],['Décalage','1'],['Ramassement','3'],['Souplesse','4']];
+const h = (a) => { const v = Math.sin(a * 12.9898) * 43758.5453; return v - Math.floor(v); };
+// Le grand dessin : 5 tranches de 500 × 700. `de` : la tranche montrée.
+function art(i, o = {}) {
+  const x0 = i * 500, p = [];
+  const id = 'g' + Math.random().toString(36).slice(2, 8);
+  p.push(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${(o.ciel ?? ['#ffd0a0','#c97aa0','#2a3068']).map((c, k) => `<stop offset="${k / 2}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`);
+  if (!o.sansFond) {
+    p.push(`<rect x="${x0}" y="0" width="500" height="700" fill="url(#${id})"/>`);
+    p.push(`<circle cx="1250" cy="330" r="120" fill="#fff2c8" opacity=".85"/>`);
+    for (let k = 0; k < 150; k++) { const x = k * 17 - 20, w = 14 + h(k) * 22, t = 150 + h(k + 50) * 190 + Math.sin(k / 150 * Math.PI * 3) * 60; p.push(`<rect x="${x}" y="${470 - t}" width="${w}" height="${t + 60}" fill="#2a2f5a" opacity=".55"/>`); }
+    for (let k = 0; k < 70; k++) { const x = k * 37 - 10, q = C[Math.max(0, Math.min(4, Math.floor(x / 500)))], w = 30 + h(k + 9) * 34, t = 120 + h(k + 90) * 210; p.push(`<rect x="${x}" y="${560 - t}" width="${w}" height="${t + 40}" fill="${k % 2 ? q.c : q.c2}"/>`);
+      for (let a = 0; a < 5; a++) for (let b = 0; b < Math.floor(t / 26); b++) if (h(k * 31 + a * 7 + b) > .55) p.push(`<rect x="${x + 4 + a * (w - 8) / 5}" y="${570 - t + b * 26}" width="${(w - 8) / 5 - 2}" height="12" fill="#ffe39a" opacity=".9"/>`); }
+    p.push(`<rect x="0" y="545" width="2500" height="400" fill="#3a3f4c"/><rect x="0" y="545" width="2500" height="10" fill="#c9c2b2"/>`);
+    for (let k = 0; k < 40; k++) p.push(`<rect x="${k * 70}" y="618" width="36" height="6" fill="#f2c94c"/>`);
+  }
+  if (!o.sansPerso) {
+    const e = o.grand ? 1.98 : 1, cx = x0 + 250, by = o.grand ? 463 : 606, q = C[i];
+    p.push(`<g transform="translate(${cx} ${by}) scale(${e})"><ellipse cx="0" cy="0" rx="46" ry="8" fill="#000" opacity=".3"/>
+      <path d="M-20 0 L-24 -70 L-6 -72 L-2 0 Z M2 0 L6 -72 L24 -70 L20 0 Z" fill="#17233a"/>
+      <path d="M-30 -70 L-36 -150 Q0 -172 36 -150 L30 -70 Z" fill="${q.c}" stroke="#17233a" stroke-width="3"/>
+      <path d="M-36 -148 L-62 -96 L-50 -88 L-28 -122 Z M36 -148 L62 -96 L50 -88 L28 -122 Z" fill="#e2b48c" stroke="#17233a" stroke-width="3"/>
+      <path d="M-12 -150 L0 -120 L12 -150" fill="none" stroke="#ffe39a" stroke-width="4"/>
+      <circle cx="0" cy="-186" r="24" fill="#e2b48c" stroke="#17233a" stroke-width="3"/><path d="M-24 -190 Q0 -222 24 -190 Q0 -202 -24 -190 Z" fill="#17233a"/></g>`);
+  }
+  return `<svg class="art" viewBox="${x0} ${o.grand ? 0 : o.haut ?? 0} 500 ${o.grand ? 463 : 700}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${p.join('')}</svg>`;
+}
+const stats = (c) => `<div class="stats"><div><b>${c.s[0]}</b><span>Force</span></div><div><b>${c.s[1]}</b><span>Récup.</span></div><div><b>${c.s[2]}</b><span>Endurance</span></div></div>`;
+const act = () => `<div class="act">${ACT.map(([a, n]) => `<div><span>${a}</span><i>${n}</i></div>`).join('')}</div>`;
+const pied = (c) => `<div class="pied"><span>WBC Studio</span><span>NY ${c.n}/5 ★★★★</span></div>`;
+const M = {
+  c1: (c, i) => `${art(i, { haut: 190 })}<div class="filet"></div><div class="tete"><span class="q">${c.q}</span><span class="nom">${c.nom}</span><span class="pui">${c.pui}</span></div><div class="bas"><div class="bande">États-Unis · ${c.style}</div>${stats(c)}${act()}${pied(c)}</div>`,
+  c2: (c, i) => `${art(i, { haut: 190 })}<span class="rang">${c.n}/5</span><div class="cote"><span class="pui">${c.pui}</span><span class="v">${c.nom}</span><span class="ny">NY</span></div><div class="bas2"><div class="bande">${c.q} · ${c.style}</div>${stats(c)}${act()}${pied(c)}</div>`,
+  c3: (c, i) => `<div class="carreaux"></div><div class="fenetre">${art(i, { sansPerso: true })}<div class="grain"></div><div class="reflet"></div></div><div class="plaque"><span class="rond">${c.n}</span><span class="nom"><small>${c.q}</small>${c.nom}</span><span class="pui">${c.pui}</span></div><div class="hors">${art(i, { sansFond: true, grand: true })}</div><div class="bas3"><div class="bande">États-Unis · ${c.style}</div>${stats(c)}${act()}${pied(c)}</div>`,
+};
+function poser(id, i) { const e = document.getElementById(id), c = C[i]; e.style.setProperty('--q', c.c); e.style.setProperty('--q2', c.c2); e.innerHTML = M[id](c, i); }
+document.querySelectorAll('.puces').forEach((z) => {
+  const id = z.dataset.pour;
+  C.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c.q; b.style.setProperty('--q', c.c); b.setAttribute('aria-pressed', String(i === 2));
+    b.addEventListener('click', () => { z.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); poser(id, i); }); z.append(b); });
+  poser(id, 2);
+});
+document.getElementById('pano').innerHTML = C.map((c, i) => `<div class="wbc m2" style="--q:${c.c};--q2:${c.c2}">${art(i)}<span class="rang">${c.n}</span></div>`).join('');
+const onglets = [...document.querySelectorAll('[role=tab]')], plans = [...document.querySelectorAll('.plan')];
+onglets.forEach((b) => b.addEventListener('click', () => { onglets.forEach((o) => o.setAttribute('aria-selected', String(o === b))); plans.forEach((p) => { p.hidden = p.dataset.k !== b.dataset.k; }); }));
+</script>
+</body>
+</html>

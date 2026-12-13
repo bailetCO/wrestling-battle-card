@@ -148,7 +148,7 @@ test('quêtes uniques : première action de Champion par fusion, les 4 combos di
   c.grades[commune.id] = 5; // commune montée Champion du Monde
   assert.equal(queteDe('u-action-champion').etat!(c), true);
   assert.equal(queteDe('u-4-combos').etat!(c), false);
-  c.combosVus = ['Passage dans le dos', 'Contre-temps', 'Enchaînement aux jambes', 'Esquive et contre'];
+  c.combosVus = ['Passage arrière amenée au sol', 'Contre-temps', 'Enchaînement aux jambes', 'Esquive et relance'];
   assert.equal(queteDe('u-4-combos').etat!(c), true);
   assert.deepEqual(depuisSauvegarde(JSON.parse(JSON.stringify(c))).combosVus, c.combosVus);
 });

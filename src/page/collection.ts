@@ -1,4 +1,7 @@
+import { lireReglagesMonde, type ReglagesMonde } from '../moteur/camera-suivi';
 import { createurValide, enregistrerCreateur, type Createur } from './createurs';
+import { lireAvatar, lireRencontres, lireStyleBulles, type Avatar, type StyleBulles } from '../moteur/monde';
+import { lireStyleCarte, type StyleCarte } from '../moteur/carte-monde';
 import { lireStyles, stylesVides, type EtatStyles } from './series';
 import { carteNoelEnBooster, lireNoel, noelVide, type EtatNoel } from './noel';
 import { lireMarques, marquesVide, type EtatMarques } from './marques';
@@ -20,10 +23,11 @@ import { autoVide, lireAuto, type EtatAuto } from './auto';
 import { lireSemaine, semaineVide, type EtatSemaine } from './semaine';
 import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
-import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
-  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte,
+import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, CARTES_NY, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
+  CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, EMPLACEMENT_DE, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
+  lireHall, type EtatHall, lireMondes, type EtatMondes, lireTour, type EtatTourChampions, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireMontre, type EtatMontre, lireMissions, type EtatMissions, lireTraces, convertirTraces, tracesVides, type EtatTraces, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lireSkin, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
 } from '../moteur';
+import { lireMetro } from '../moteur/metro';
 
 export interface Collection {
   version: 2;
@@ -78,6 +82,43 @@ export interface Collection {
   equipeActive?: number; // numéro (0 à 4) de l'équipe en cours, celle de « equipe »
   equipeChampionnat?: number; // numéro de l'équipe inscrite au championnat (seule celle-ci est verrouillée)
   reactionsMuettes?: boolean; // réactions de l'adversaire coupées en combat (0.97.0, src/page/reactions.ts)
+  editions?: Record<string, EtatEdition>; // stands « édition limitée » : achats de la semaine, par marque (src/moteur/edition-limitee.ts)
+  mercato?: EtatMercato; // échanges du Mercato saisonnier faits aujourd'hui (src/moteur/mercato.ts)
+  routeNations?: number; // nations déjà félicitées par Cocoach sur la Route des Nations (src/moteur/route-nations.ts)
+  ponts?: EtatPonts; // gardiens battus sur chaque pont du monde ouvert (src/moteur/ponts.ts)
+  mondes?: EtatMondes; // les mondes qui s'ouvrent l'un après l'autre (src/moteur/mondes.ts) : visites guidées faites, aventures finies
+  hall?: EtatHall; // le Hall d'accueil (src/moteur/hall.ts) : déjà vu, tampons du passeport de coach, annonces lues
+  position?: EtatPosition; // où est le joueur dans le monde ouvert (src/moteur/position.ts), pour l'y remettre à son retour
+  arbitre?: EtatArbitre; // l'arbitre des tournois du monde ouvert (src/moteur/arbitre.ts) : dernier jour répondu, série
+  tenues?: EtatTenues; // les tenues du personnage du joueur dans le monde (src/moteur/tenues.ts) : débloquées, portée
+  skin?: string; // le skin porté par le joueur dans le monde (src/moteur/skins.ts) ; rien : son personnage
+  objetsCollection?: EtatObjetsCollection; // les objets à collectionner (src/moteur/objets-collection.ts) : le Sac (10 places pour les objets à échanger ; souvenirs à part, dans la même liste), le coffre-fort, le compte des objets rares gagnés en combat
+  vueMonde?: ReglagesMonde; // la caméra et la forme du monde choisies (src/moteur/camera-suivi.ts)
+  toto?: EtatToto; // Toto (src/moteur/toto.ts) : l'île de la semaine, combien de fois trouvé, duel joué
+  carnet?: EtatCarnet; // le Carnet des lutteurs (src/moteur/carnet.ts) : discussions, combats, victoires, cartes gagnées sur le tapis, Album de l'archipel
+  metro?: string[]; // le métro de New York (src/moteur/metro.ts) : les stations où le joueur est passé à pied
+  tour?: EtatTourChampions; // la Tour des Champions universitaires (New York ; src/moteur/tour.ts) : étage, tableau, record sans filet
+  avis?: EtatAvis; // l'avis de recherche de la semaine (src/moteur/avis-recherche.ts) : le lutteur de passage, les indices reçus
+  papaCoco?: EtatPapa; // le Papa de Coco (src/moteur/papa-coco.ts) : accomplissements fêtés, où il attend, anecdotes, cadeaux
+  mamanCoco?: EtatMaman; // la quête du jour de la Maman de Coco (src/moteur/maman-coco.ts)
+  coureur?: EtatCoureur; // le personnage d'événement qui court d'île en île (src/moteur/coureur.ts) : son événement, les îles où il est battu
+  corentin?: EtatCorentin; // la maison de Corentin et le bunker caché (src/moteur/corentin.ts) : anecdotes entendues, récompenses du bunker reçues
+  equipeMonde?: EtatEquipeMonde; // l'équipe du monde ouvert, à part de « Mon équipe » (src/moteur/cartes-niveaux.ts) : le Coach, les Lutteurs, l'expérience de chaque personne
+  monLutteur?: EtatMonLutteur; // « Mon lutteur » dans le monde ouvert (src/moteur/mon-lutteur.ts) : expérience, points placés, dernier niveau annoncé
+  rivalMonde?: EtatRival; // le Rival du monde ouvert (src/moteur/rival.ts) : nouveautés connues, où il attend, battu ou non
+  commentateur?: EtatCommentateur; // le commentateur du monde ouvert (src/moteur/commentateur.ts) : première discussion, avis, partage du jour
+  derniereVictoire?: DerniereVictoire; // la dernière victoire contre l'ordinateur (moment fort à partager chez le commentateur)
+  rencontres?: string[]; // les personnages du monde déjà rencontrés (leur rôle n'est présenté qu'à la première bulle)
+  avatar?: Avatar; // le personnage du joueur dans le monde : « lutteur » ou « lutteuse » (rien : pas encore choisi)
+  bulles?: StyleBulles; // le style des bulles de dialogue choisi dans le profil (rien : le style par défaut)
+  carteStyle?: StyleCarte; // l'habillage de la Carte en grand (rien : la maquette)
+  ileLutteurs?: EtatIleLutteurs; // l'Île des Lutteurs (src/moteur/ile-lutteurs.ts) : les fantômes battus cette semaine
+  traces?: EtatTraces; // « Sur les traces de Cocoach », les 20 missions de Saint-Barth (src/moteur/traces.ts) ; absent : converti à la lecture
+  avantBeta2?: Record<string, unknown>; // lancement de la bêta 2.0 (13/12/2026) : l'ancienne avancée du monde, rangée telle quelle (lancerBeta2)
+  missions?: EtatMissions; // le guidage du monde (src/moteur/missions.ts) : les quêtes secondaires suivies ou écartées, la liste repliée
+  montre?: EtatMontre; // la montre connectée du monde ouvert (src/moteur/montre.ts) : remise, messages reçus et lus, déclencheurs déjà partis
+  malik?: EtatMalik; // Malik, l'adversaire d'entraînement du monde ouvert (src/moteur/malik.ts) : victoires du jour
+  mystere?: EtatMystere; // félicitations de Darius et quête mystère (monde ouvert, src/moteur/quete-mystere.ts)
   defiJour?: EtatDefiJour; // défi du jour (0.96.0, src/page/defi-jour-regles.ts) : jour, essais commencés, réussi
   stats?: StatsJoueur; // Mes stats du profil (0.93.0, src/page/stats-joueur.ts) : séries, tombés, victoires par carte, jours de suite ; absente : à zéro
   equipe?: { lutteurs: string[]; coach: string | null }; // Mon équipe (04/12/2026) : 5 lutteurs des tournois par équipe et le coach des modes solo (src/page/mon-equipe.ts) ; absente : à créer depuis Mon Club
@@ -143,6 +184,14 @@ export type TypeBooster = 'classique' | 'rare' | 'epique';
 // Un booster : des cartes, et parfois les médailles et les pièces de la récompense.
 // Type « recompense » : sans cartes, seulement médailles et pièces.
 // Une récompense de la boîte : étape, palier de saison, quête, niveau de Mon Club.
+/** La dernière victoire du joueur : son lutteur, l'adversaire, le score, et si elle a fini par tombé. */
+export interface DerniereVictoire { lutteur: string; adversaire: string; moi: number; lui: number; tombe: boolean }
+export function lireDerniereVictoire(x: unknown): DerniereVictoire | null {
+  const b = (x ?? {}) as Partial<DerniereVictoire>;
+  if (typeof b.lutteur !== 'string' || typeof b.adversaire !== 'string' || !b.lutteur || !b.adversaire) return null;
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+  return { lutteur: b.lutteur, adversaire: b.adversaire.slice(0, 40), moi: n(b.moi), lui: n(b.lui), tombe: b.tombe === true };
+}
 export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass' | 'personnage' | 'clan' | 'evenement';
 // evenement / cadeau (0.62.1) : récompense d'un événement cadeau (identifiant de l'événement, cadeau : sa bannière).
 export interface RecompenseAOuvrir { titre: string; source: SourceRecompense; boosters: Booster[]; evenement?: string; cadeau?: string }
@@ -192,7 +241,7 @@ export function joindreObjets(boosters: Booster[], objets: ObjetGagne[], dollars
 // Les 20 cartes de départ : tirées au hasard parmi celles débloquées dès le départ
 // (4 communes et 1 rare par nation).
 // Carte connue du jeu : un des 120 lutteurs ou une des 12 cartes Champion du Monde.
-export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id) || CARTES_CLASSIQUE.some((l) => l.id === id) || CARTES_GRAND_CHAMPION.some((l) => l.id === id) || CARTES_MARQUES.some((l) => l.id === id) || CARTES_BEACH.some((l) => l.id === id);
+export const carteConnue = (id: string) => LUTTEURS.some((l) => l.id === id) || CHAMPIONS.some((l) => l.id === id) || CARTES_SPECIALES.some((l) => l.id === id) || CARTES_NOEL.some((l) => l.id === id) || CARTES_CLASSIQUE.some((l) => l.id === id) || CARTES_GRAND_CHAMPION.some((l) => l.id === id) || CARTES_MARQUES.some((l) => l.id === id) || CARTES_BEACH.some((l) => l.id === id) || CARTES_NY.some((l) => l.id === id);
 
 export const POOL_DEPART = () => LUTTEURS.filter((l) => l.depart).map((l) => l.id);
 export function cartesDeDepart(hasard: Hasard = Math.random, deja: string[] = []): string[] {
@@ -219,6 +268,28 @@ export function migrerHistoire33(c: Collection) {
   c.scenesVues = [...c.scenesVues.filter((k) => !/^h\d+$/.test(k)), ...Array.from({ length: nouvelle }, (_, i) => `h${i}`), 'histoire33'];
 }
 
+// Lancement de la bêta 2.0 (Corentin, 13/12/2026) : le jeu s'ouvre sur le monde ouvert. Un joueur existant repart du
+// début de l'histoire et du monde (missions, ponts, album, quêtes du monde, Hall, position) ; il garde ses cartes,
+// pièces, objets, club, classement, tenues et Leçons (les 33 anciennes quêtes). L'ancienne avancée n'est pas effacée :
+// elle est rangée telle quelle dans `avantBeta2` (retour en arrière possible). Une seule fois (repère « beta2 ») ;
+// le message de lancement attend le repère « beta2-annonce ». Une mission dont la tâche était déjà faite (Leçon
+// réussie, pont déjà libre…) ne redonne pas sa prime (`converti`).
+export const CHAMPS_MONDE_BETA2 = ['traces', 'missions', 'montre', 'ponts', 'mondes', 'hall', 'position', 'carnet', 'rencontres', 'toto', 'papaCoco', 'mamanCoco', 'ileLutteurs', 'rivalMonde', 'corentin', 'commentateur', 'tour', 'metro'] as const;
+export function lancerBeta2(c: Collection, brut: Record<string, unknown> = {}, jour = jourParis(maintenant())): void {
+  const d = c as unknown as Record<string, unknown>;
+  const range: Record<string, unknown> = { jour };
+  for (const k of CHAMPS_MONDE_BETA2) {
+    const v = brut[k] !== undefined ? brut[k] : d[k]; // tel qu'il était dans la sauvegarde, même ce que cette version ne lit pas
+    if (v !== undefined) range[k] = JSON.parse(JSON.stringify(v));
+    d[k] = undefined; // vidé mais présent : garderInconnus ne le recopie pas depuis l'ancienne sauvegarde
+  }
+  if (!c.avantBeta2) c.avantBeta2 = range; // déjà un tiroir (ne devrait pas arriver) : le premier est gardé
+  const commence = c.histoire.etape > 0 || c.victoires > 0;
+  c.traces = { ...tracesVides(), converti: commence };
+  c.scenesVues.unshift('beta2'); // en tête : la sauvegarde garde les 200 premières scènes
+  if (!c.coach) c.scenesVues.unshift('beta2-annonce'); // pas encore de joueur : rien à annoncer
+}
+
 // 07/12/2026 : les cartes classiques passent à 3 niveaux et arrivent en Épique. Une carte déjà possédée garde son
 // niveau : son grade monte d'autant que son ancien niveau de départ était au-dessus d'Épique.
 export function migrerClassique3(c: Collection) {
@@ -242,7 +313,7 @@ export function nouvelleCollection(): Collection {
     styles: {}, illustrations: {}, tri: 'rarete', medailles: 0, dollars: 0, club: [], clubRecompense: 0, battusMain: [], auto: autoVide(), carrieres: 0, ordreCarriere: [], tutosVus: [], essaisGagnes: [], menusVus: ['combat', 'collection', 'recompenses'], deblocagesVus: [], fragments: {}, departComplet: true, arene: 0,
     histoire: { etape: 0, nations: [], passees: [] },
     saison: { palier: 0, victoires: 0, numero: 1, terminees: 0 },
-    scenesVues: ['histoire15', 'histoire33', 'classique3'], // repères : sauvegarde déjà au format des 15 puis des 33 quêtes
+    scenesVues: ['histoire15', 'histoire33', 'classique3', 'beta2', 'beta2-annonce'], // repères : sauvegarde déjà au format des 15 puis des 33 quêtes, et de la bêta 2.0 (rien à remettre au début ni à annoncer)
     ouverts: [],
     palmares: { fort: 0, derniereFort: 0 },
     combosVus: [],
@@ -277,6 +348,14 @@ export const objetsDe = (c: Collection, id: string): ObjetsCarte | null => c.obj
 // La carte telle qu'elle combat : grade, étoiles, buffs (si `avecBuff`), deck choisi, puis ses objets.
 export const defJouee = (c: Collection, id: string, avecBuff = true): DefLutteur =>
   avecObjets(avecDeck(defPossede(c, id, avecBuff), deckDe(c, id)), objetsDe(c, id));
+
+// La carte telle qu'elle combat, avec en plus un objet prêté pour ce combat (Toto : l'affaire de Coco). Il prend la
+// place de l'objet du même emplacement, le temps du combat ; rien n'est changé dans la collection.
+export function defJoueeAvec(c: Collection, id: string, objetPrete: string): DefLutteur {
+  const o = lireObjet(objetPrete);
+  if (!o) return defJouee(c, id);
+  return avecObjets(avecDeck(defPossede(c, id, true), deckDe(c, id)), { ...(objetsDe(c, id) ?? {}), [EMPLACEMENT_DE[o.sorte]]: objetPrete });
+}
 
 // Ordre des cartes dans une section de la collection (29/11/2026) : possédées d'abord, puis de la plus
 // puissante à la moins puissante (puissance inconnue : à la fin), puis par nom.
@@ -573,7 +652,19 @@ export const niveauClub = (c: Collection): number => niveauDepuisMedailles(c.med
 // Le niveau qui compte pour le club lui-même (places, boosters rares, saison) : 10 au plus.
 export const niveauUtileClub = (c: Collection) => Math.min(REGLES.club.niveauMax, niveauClub(c));
 
-export const placesClub = (c: Collection) => niveauUtileClub(c) * REGLES.club.placesParNiveau;
+// Places de l'effectif à un niveau de club : une par niveau jusqu'au 10e, puis une tous les deux niveaux à partir du
+// 12e, 25 au plus (Corentin, 08/12/2026).
+export function placesAuNiveauClub(n: number): number {
+  const K = REGLES.club, base = Math.min(K.niveauMax, Math.max(0, n)) * K.placesParNiveau;
+  const plus = n >= K.placesEnPlus.depuis ? Math.floor((n - K.placesEnPlus.depuis) / K.placesEnPlus.tousLes) + 1 : 0;
+  return Math.min(K.placesMax, base + plus);
+}
+// Le niveau de club qui ouvre la place n° `i` (comptée à partir de 0).
+export function niveauDeLaPlaceClub(i: number): number {
+  for (let n = 1; n <= REGLES.club.niveauPlafond; n++) if (placesAuNiveauClub(n) > i) return n;
+  return REGLES.club.niveauPlafond;
+}
+export const placesClub = (c: Collection) => placesAuNiveauClub(niveauClub(c));
 
 // Médailles à atteindre pour le niveau suivant (null au niveau 50).
 export function medaillesNiveauSuivant(c: Collection): number | null {
@@ -858,7 +949,9 @@ export function depuisSauvegarde(brut: unknown): Collection {
   c.carrieres = entier(b.carrieres);
   if (!c.carrieres && c.arene >= NATIONS.length * REGLES.arene.niveaux.length) c.carrieres = 1; // carrière finie avant le 28/11/2026
   c.ordreCarriere = Array.isArray(b.ordreCarriere) ? b.ordreCarriere.filter((x): x is string => typeof x === 'string').slice(0, 30) : [];
-  if (Array.isArray(b.combosVus)) c.combosVus = [...new Set(b.combosVus.filter((x): x is string => typeof x === 'string'))].slice(0, 10);
+  // Combos renommés le 09/12/2026 : les anciens noms déjà vus sont convertis (ils ne comptent pas deux fois).
+  const renomme: Record<string, string> = { 'Passage dans le dos': 'Passage arrière amenée au sol', 'Esquive et contre': 'Esquive et relance' };
+  if (Array.isArray(b.combosVus)) c.combosVus = [...new Set(b.combosVus.filter((x): x is string => typeof x === 'string').map((x) => renomme[x] ?? x))].slice(0, 20);
   // 26/11/2026 : la scène d'ouverture de la saison s'appelait h12 ; h12 est maintenant l'étape 13.
   if (!c.scenesVues.includes('histoire15')) {
     c.scenesVues = [...c.scenesVues.map((k) => (k === 'h12' ? 'hfin' : k)), 'histoire15'];
@@ -899,6 +992,40 @@ export function depuisSauvegarde(brut: unknown): Collection {
   c.departComplet = true;
   if (Array.isArray(b.club)) c.club = [...new Set((b.club as unknown[]).filter((x): x is string => typeof x === 'string' && carteConnue(x)))];
   if (b.stats && typeof b.stats === 'object') c.stats = lireStats(b.stats);
+  if (b.mystere) c.mystere = lireMystere(b.mystere);
+  if (b.malik) c.malik = lireMalik(b.malik);
+  if (b.montre) { const m = lireMontre(b.montre); if (m) c.montre = m; }
+  if (b.missions) { const m = lireMissions(b.missions); if (m) c.missions = m; }
+  if (b.ileLutteurs) c.ileLutteurs = lireIleLutteurs(b.ileLutteurs);
+  if (Array.isArray(b.rencontres)) c.rencontres = lireRencontres(b.rencontres);
+  if (lireAvatar(b.avatar)) c.avatar = lireAvatar(b.avatar);
+  if (b.bulles !== undefined && lireStyleBulles(b.bulles) === b.bulles) c.bulles = lireStyleBulles(b.bulles);
+  if (b.carteStyle !== undefined && lireStyleCarte(b.carteStyle) === b.carteStyle) c.carteStyle = lireStyleCarte(b.carteStyle);
+  if (b.arbitre) c.arbitre = lireArbitre(b.arbitre);
+  if (b.commentateur) c.commentateur = lireCommentateur(b.commentateur);
+  if (b.rivalMonde) c.rivalMonde = lireRival(b.rivalMonde);
+  if (b.coureur) c.coureur = lireCoureur(b.coureur);
+  if (b.objetsCollection) c.objetsCollection = lireObjetsCollection(b.objetsCollection);
+  if (b.mamanCoco) c.mamanCoco = lireMaman(b.mamanCoco);
+  if (b.papaCoco) c.papaCoco = lirePapa(b.papaCoco);
+  if (b.toto) c.toto = lireToto(b.toto);
+  if (b.carnet) c.carnet = lireCarnet(b.carnet);
+  if (b.avis) c.avis = lireAvis(b.avis);
+  if (b.tour) c.tour = lireTour(b.tour);
+  if (b.metro) c.metro = lireMetro(b.metro);
+  if (b.vueMonde) c.vueMonde = lireReglagesMonde(b.vueMonde);
+  if (b.corentin) c.corentin = lireCorentin(b.corentin);
+  if (b.tenues) c.tenues = lireTenues(b.tenues);
+  if (lireSkin(b.skin)) c.skin = lireSkin(b.skin);
+  if (lireDerniereVictoire(b.derniereVictoire)) c.derniereVictoire = lireDerniereVictoire(b.derniereVictoire)!;
+  if (b.ponts) c.ponts = lirePonts(b.ponts);
+  if (b.monLutteur) c.monLutteur = lireMonLutteur(b.monLutteur, ilesFinies(c.ponts)); // après les ponts : l'expérience des îles en dépend
+  if (b.position) c.position = lirePosition(b.position);
+  if (b.hall) c.hall = lireHall(b.hall);
+  if (b.mondes) c.mondes = lireMondes(b.mondes);
+  if (b.routeNations) c.routeNations = lireRouteNations(b.routeNations);
+  if (b.mercato) c.mercato = lireMercato(b.mercato);
+  if (b.editions && typeof b.editions === 'object') c.editions = Object.fromEntries(Object.entries(b.editions as Record<string, unknown>).slice(0, 20).map(([k, v]) => [k, lireEdition(v)]));
   const dj = lireDefiJour(b.defiJour);
   if (dj) c.defiJour = dj;
   if (b.reactionsMuettes === true) c.reactionsMuettes = true;
@@ -912,6 +1039,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   };
   const eq0 = lireEquipe(b.equipe);
   if (eq0) c.equipe = eq0;
+  if (b.equipeMonde && typeof b.equipeMonde === 'object') c.equipeMonde = lireEquipeMonde(b.equipeMonde, carteConnue); // cartes à niveaux du monde (10/12/2026)
   const nbEquipes = REGLES.equipe.niveauxEquipes.length;
   if (Array.isArray(b.equipes)) c.equipes = Array.from({ length: nbEquipes }, (_, i) => lireEquipe((b.equipes as unknown[])[i]));
   const numero = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 && (x as number) < nbEquipes ? x as number : undefined);
@@ -1019,6 +1147,11 @@ export function depuisSauvegarde(brut: unknown): Collection {
   }
   // Écran « Débloqué ! » (0.70.0) : une sauvegarde d'avant n'annonce pas ce qui était déjà ouvert.
   c.deblocagesVus = Array.isArray(b.deblocagesVus) ? b.deblocagesVus.filter((x): x is string => typeof x === 'string' && x.length <= 40).slice(0, 40) : deblocagesOuverts(c);
+  // Les 20 missions de Saint-Barth (12/12/2026) : une sauvegarde d'avant est convertie (un joueur déjà sur l'île
+  // commence à la mission 1, sans rien perdre de ce qui est ouvert).
+  c.traces = lireTraces(b.traces) ?? convertirTraces({ etape: c.histoire.etape, victoires: c.victoires });
+  if (b.avantBeta2 && typeof b.avantBeta2 === 'object' && !Array.isArray(b.avantBeta2)) c.avantBeta2 = b.avantBeta2 as Record<string, unknown>;
+  if (!c.scenesVues.includes('beta2')) lancerBeta2(c, b);
   garderInconnus(b, c);
   return c;
 }

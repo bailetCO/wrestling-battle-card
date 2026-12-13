@@ -1,0 +1,178 @@
+{
+ "titre": "Pièces à joindre — Personnages du monde ouvert",
+ "soustitre": "9 personnages de l'île principale : les 5 marchands de la Boutique, le forgeron, le gardien du Vestiaire, le facteur et l'annonceur du Défi du jour. Une fiche par message ChatGPT : joins les 2 images de style, colle le prompt. Chaque image montre le personnage sous 4 angles, pour fabriquer ensuite son modèle 3D.",
+ "cle": "wbc-pieces-monde-personnages",
+ "fiches": [
+  {
+   "id": "perso-marchande-boosters",
+   "nom": "La marchande de boosters",
+   "groupe": "Boutique",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de la marchande de boosters, un personnage du monde de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Ce personnage est inventé (il ne ressemble à aucune personne réelle). Cette fiche servira à fabriquer son modèle 3D : il faut donc le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les deux images jointes « style ») : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Aucune marque, aucun logo, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : une jeune femme d'environ 25 ans, souriante et pleine d'énergie, cheveux noirs attachés en queue-de-cheval haute, peau mate. Veste de survêtement rouge à col montant, manches retroussées, pantalon bleu nuit, baskets blanches. En bandoulière, une grande sacoche bleu nuit d'où dépassent trois paquets de cartes scellés, brillants (un bleu, un violet, un doré), sans aucune inscription.\n\nCouleur dominante (elle doit se voir de loin) : rouge #E5394A.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "style-1-darius.webp",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "style-2-jarvis.webp",
+     "public/personnages/jarvis/pose-accueil.webp"
+    ]
+   ],
+   "sortie": "generations/monde-personnages/marchande-boosters.png"
+  },
+  {
+   "id": "perso-marchand-objets",
+   "nom": "Le marchand d'objets et buffs",
+   "groupe": "Boutique",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de le marchand d'objets et de buffs, un personnage du monde de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Ce personnage est inventé (il ne ressemble à aucune personne réelle). Cette fiche servira à fabriquer son modèle 3D : il faut donc le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les deux images jointes « style ») : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Aucune marque, aucun logo, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : un ancien lutteur d'environ 50 ans, très costaud, cou épais, oreilles de lutteur, crâne rasé, courte barbe grise, regard bienveillant. Tee-shirt bleu nuit, grand tablier d'atelier vert à poches d'où dépassent des bandes de strap et une gourde, genouillère à la ceinture, chaussures de lutte montantes.\n\nCouleur dominante (elle doit se voir de loin) : vert #3FAE6B (le tablier).",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "style-1-darius.webp",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "style-2-jarvis.webp",
+     "public/personnages/jarvis/pose-accueil.webp"
+    ]
+   ],
+   "sortie": "generations/monde-personnages/marchand-objets.png"
+  },
+  {
+   "id": "perso-marchand-pieces",
+   "nom": "Le marchand des offres et pièces",
+   "groupe": "Boutique",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de le marchand des offres et des pièces, un personnage du monde de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Ce personnage est inventé (il ne ressemble à aucune personne réelle). Cette fiche servira à fabriquer son modèle 3D : il faut donc le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les deux images jointes « style ») : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Aucune marque, aucun logo, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : un homme élégant d'environ 40 ans, mince, cheveux bruns plaqués en arrière, fine moustache, sourire malin. Gilet de costume doré sur une chemise blanche aux manches retroussées, nœud papillon bleu nuit, pantalon bleu nuit, souliers cirés. À la ceinture, une grosse bourse en cuir remplie de pièces d'or (pièces lisses, sans inscription).\n\nCouleur dominante (elle doit se voir de loin) : or #E8B64C (le gilet).",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "style-1-darius.webp",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "style-2-jarvis.webp",
+     "public/personnages/jarvis/pose-accueil.webp"
+    ]
+   ],
+   "sortie": "generations/monde-personnages/marchand-pieces.png"
+  },
+  {
+   "id": "perso-mercato",
+   "nom": "L'agent du Mercato saisonnier",
+   "groupe": "Boutique",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de l'agent du Mercato saisonnier (il échange les cartes d'une saison contre celles d'une autre), un personnage du monde de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Ce personnage est inventé (il ne ressemble à aucune personne réelle). Cette fiche servira à fabriquer son modèle 3D : il faut donc le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les deux images jointes « style ») : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Aucune marque, aucun logo, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : une femme d'environ 35 ans, sûre d'elle, cheveux roux coupés au carré, lunettes rondes. Veste de costume violette ouverte sur un tee-shirt blanc, pantalon bleu nuit, baskets blanches. Petite oreillette à l'oreille. En bandoulière, un gros classeur de cartes à collectionner fermé par un élastique, d'où dépassent quelques coins de cartes (sans image lisible ni texte).\n\nCouleur dominante (elle doit se voir de loin) : violet #7A5CC9 (la veste).",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "style-1-darius.webp",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "style-2-jarvis.webp",
+     "public/personnages/jarvis/pose-accueil.webp"
+    ]
+   ],
+   "sortie": "generations/monde-personnages/mercato.png"
+  },
+  {
+   "id": "perso-forain-evenement",
+   "nom": "Le forain du stand d'événement",
+   "groupe": "Boutique",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de le forain du stand d'événement (il change de décor à chaque événement du jeu), un personnage du monde de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Ce personnage est inventé (il ne ressemble à aucune personne réelle). Cette fiche servira à fabriquer son modèle 3D : il faut donc le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les deux images jointes « style ») : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Aucune marque, aucun logo, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : un homme jovial d'environ 45 ans, rond, joues rouges, grosse moustache brune, cheveux bouclés sous un canotier de paille à ruban rouge. Veste de forain à larges rayures rouge foncé et crème, chemise blanche, bretelles, pantalon bleu nuit, chaussures marron.\n\nCouleur dominante (elle doit se voir de loin) : rouge foncé #C0392B (les rayures de la veste).",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "style-1-darius.webp",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "style-2-jarvis.webp",
+     "public/personnages/jarvis/pose-accueil.webp"
+    ]
+   ],
+   "sortie": "generations/monde-personnages/forain-evenement.png"
+  },
+  {
+   "id": "perso-forgeron",
+   "nom": "Le forgeron",
+   "groupe": "Forge",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de le forgeron de la Forge (il fusionne les cartes et les objets), un personnage du monde de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Ce personnage est inventé (il ne ressemble à aucune personne réelle). Cette fiche servira à fabriquer son modèle 3D : il faut donc le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les deux images jointes « style ») : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Aucune marque, aucun logo, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : un homme d'environ 55 ans, immense et large d'épaules, bras énormes, avant-bras bandés, barbe noire fournie striée de gris, cheveux noirs attachés en chignon, sourcils épais, air sérieux mais calme. Tablier de forgeron en cuir gris anthracite par-dessus un maillot de lutte bleu nuit, épais gants de cuir, lunettes de protection relevées sur le front, bottes de travail. Traces de suie sur les bras.\n\nCouleur dominante (elle doit se voir de loin) : gris anthracite #3A3F4A (le tablier), avec des touches orange braise #F2A33A.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "style-1-darius.webp",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "style-2-jarvis.webp",
+     "public/personnages/jarvis/pose-accueil.webp"
+    ]
+   ],
+   "sortie": "generations/monde-personnages/forgeron.png"
+  },
+  {
+   "id": "perso-gardien-vestiaire",
+   "nom": "Le gardien du vestiaire",
+   "groupe": "Vestiaire",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de le gardien du Vestiaire (il veille sur les casiers, le coffre des récompenses et la collection), un personnage du monde de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Ce personnage est inventé (il ne ressemble à aucune personne réelle). Cette fiche servira à fabriquer son modèle 3D : il faut donc le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les deux images jointes « style ») : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Aucune marque, aucun logo, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : un vieil homme d'environ 65 ans, petit et sec, dos bien droit, cheveux blancs courts, moustache blanche, yeux rieurs. Survêtement bleu ciel à l'ancienne avec deux bandes blanches sur les manches, serviette blanche autour du cou, sifflet argenté pendu au cou, gros trousseau de clés à la ceinture, chaussures de lutte usées.\n\nCouleur dominante (elle doit se voir de loin) : bleu ciel #5FB0FF (le survêtement).",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "style-1-darius.webp",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "style-2-jarvis.webp",
+     "public/personnages/jarvis/pose-accueil.webp"
+    ]
+   ],
+   "sortie": "generations/monde-personnages/gardien-vestiaire.png"
+  },
+  {
+   "id": "perso-facteur",
+   "nom": "Le facteur",
+   "groupe": "Île principale",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de le facteur de l'île (il apporte le cadeau du jour et les invitations entre amis), un personnage du monde de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Ce personnage est inventé (il ne ressemble à aucune personne réelle). Cette fiche servira à fabriquer son modèle 3D : il faut donc le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les deux images jointes « style ») : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Aucune marque, aucun logo, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : un jeune homme d'environ 20 ans, grand et mince, sportif, cheveux blonds en bataille, taches de rousseur, grand sourire. Casquette bleue à visière, veste de facteur bleu vif à boutons dorés, short bleu nuit, chaussettes hautes blanches, chaussures de course. Grande sacoche de cuir marron en bandoulière d'où dépassent des enveloppes dorées (sans écriture).\n\nCouleur dominante (elle doit se voir de loin) : bleu vif #2F6FD0 (la veste et la casquette).",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "style-1-darius.webp",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "style-2-jarvis.webp",
+     "public/personnages/jarvis/pose-accueil.webp"
+    ]
+   ],
+   "sortie": "generations/monde-personnages/facteur.png"
+  },
+  {
+   "id": "perso-annonceur-defi",
+   "nom": "L'annonceur du Défi du jour",
+   "groupe": "Île principale",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de l'annonceur du Défi du jour (chaque jour, il présente au joueur l'adversaire à battre), un personnage du monde de Wrestling Battle Card, un jeu mobile de cartes de lutte olympique. Ce personnage est inventé (il ne ressemble à aucune personne réelle). Cette fiche servira à fabriquer son modèle 3D : il faut donc le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les deux images jointes « style ») : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Aucune marque, aucun logo, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : une femme d'environ 30 ans, athlétique, peau noire, cheveux tressés relevés en chignon haut, regard de défi et sourire en coin. Tenue d'arbitre revisitée : polo orange vif à col bleu nuit, brassard rouge au poignet gauche et brassard bleu au poignet droit (comme les arbitres de lutte), pantalon bleu nuit, chaussures de lutte orange. Sifflet doré autour du cou.\n\nCouleur dominante (elle doit se voir de loin) : orange #F2A33A (le polo).",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "style-1-darius.webp",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "style-2-jarvis.webp",
+     "public/personnages/jarvis/pose-accueil.webp"
+    ]
+   ],
+   "sortie": "generations/monde-personnages/annonceur-defi.png"
+  }
+ ]
+}

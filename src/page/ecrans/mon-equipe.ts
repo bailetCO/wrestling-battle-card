@@ -6,7 +6,7 @@ import { CARTES_BEACH, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, 
 import { serieDe, type IdSerie } from '../series';
 import { NOM_RARETE } from '../carte';
 import { possede, sauver } from '../collection';
-import { NB_EQUIPES, changerEquipeActive, equipeActive, equipeOuverte, estEquipeDuChampionnat, niveauEquipe, ajouterEquipe, choisirCoach, coachDe, equipeDe, monBonusEquipe, placesEquipe, queteProchainePlace, retirerEquipe, remplacerEquipe, type BonusFamille } from '../mon-equipe';
+import { NB_EQUIPES, changerEquipeActive, equipeActive, equipeOuverte, estEquipeDuChampionnat, niveauEquipe, ajouterEquipe, choisirCoach, coachDe, equipeDe, monBonusEquipe, placesEquipe, queteProchainePlace, niveauClubProchainePlace, retirerEquipe, remplacerEquipe, type BonusFamille } from '../mon-equipe';
 import { NOM_FAMILLE } from '../textes';
 import { carteJoueur, niveauDe } from './accueil';
 import { miniCarteLutteur } from './club';
@@ -50,7 +50,7 @@ export function blocMonEquipe(collectionOuverte: boolean, utilisation: string | 
     const id = eq[i];
     if (id) return `<button class="eq-place" data-eq-carte="${id}" aria-label="${echap(trouverLutteur(id).nom)} : infos ou changer">${miniCarteLutteur(trouverLutteur(id), etiquette(trouverLutteur(id)), '', niveauDe(id))}</button>`;
     if (i < places) return '<button class="place-vide" data-eq-ajouter>+ Ajouter</button>';
-    return `<div class="place-vide place-verrou">${icone('cadenas')} ${i === places && quete ? `Quête « ${echap(quete)} »` : 'Mode histoire'}</div>`;
+    return `<div class="place-vide place-verrou">${icone('cadenas')} ${i === places && quete ? `Quête « ${echap(quete)} »${niveauClubProchainePlace(S.collection) ? ` ou Club niv. ${niveauClubProchainePlace(S.collection)}` : ''}` : 'Mode histoire ou Club'}</div>`;
   }).join('');
   const b = monBonusEquipe(S.collection);
   const etoiles = (p: number) => (p ? '★'.repeat(p) : '—');
@@ -104,8 +104,8 @@ export function brancherOngletsEquipes(racine: ParentNode, apres: () => void) {
 // les filtres Collection puis Rareté (gardés pendant la partie).
 type Pour = 'equipe' | 'coach' | { remplacer: string };
 const FILTRE_EQ: { serie: IdSerie | 'toutes'; rarete: NiveauCarte | 'toutes' } = { serie: 'toutes', rarete: 'toutes' };
-const SERIES_ORDRE: IdSerie[] = ['base', 'classique', 'createurs', 'noel', 'personnage', 'marques', 'beach', 'grandchampion'];
-const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'Mon lutteur', createurs: 'Créateurs', noel: 'Noël', classique: 'Classique', marques: 'Marques', beach: 'Beach', grandchampion: 'Grand Champion' };
+const SERIES_ORDRE: IdSerie[] = ['base', 'classique', 'createurs', 'noel', 'personnage', 'marques', 'beach', 'ny', 'grandchampion'];
+const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'Mon lutteur', createurs: 'Créateurs', noel: 'Noël', classique: 'Classique', marques: 'Marques', beach: 'Beach', ny: 'New York', grandchampion: 'Grand Champion' };
 function fenetreChoix(pour: Pour, apres: () => void) {
   const eq = equipeDe(S.collection);
   const coach = coachDe(S.collection);

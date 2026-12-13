@@ -12,8 +12,8 @@ export type SorteObjet = 'maillot' | 'ecouteurs' | 'casque' | 'corde' | 'poids' 
 export type Emplacement = 'maillot' | 'tete' | 'outil' | 'pieds';
 export type NiveauObjet = 1 | 2 | 3;
 // Collections d'objets à bonus de série (Nemea, puis Noël le 06/12/2026) ; les objets classiques n'en ont pas.
-export type MarqueObjet = 'nemea' | 'noel';
-export const MARQUES_OBJET: MarqueObjet[] = ['nemea', 'noel'];
+export type MarqueObjet = 'nemea' | 'noel' | 'yalouz';
+export const MARQUES_OBJET: MarqueObjet[] = ['nemea', 'noel', 'yalouz'];
 
 export interface Objet {
   sorte: SorteObjet;
@@ -60,13 +60,15 @@ export const OBJETS_CLASSIQUES: string[] = [
 export const OBJETS_NEMEA: string[] = OBJETS_CLASSIQUES.map((id) => `nemea-${id}`);
 // Objets Noël (Corentin, 06/12/2026) : les mêmes 30, marqués Noël (récompenses de l'événement de Noël).
 export const OBJETS_NOEL: string[] = OBJETS_CLASSIQUES.map((id) => `noel-${id}`);
-export const TOUS_LES_OBJETS: string[] = [...OBJETS_CLASSIQUES, ...OBJETS_NEMEA, ...OBJETS_NOEL];
+// Objets Yalouz (Corentin, 08/12/2026) : les mêmes 30, à la marque Yalouz (stand Yalouz du 1er au 15 janvier 2027).
+export const OBJETS_YALOUZ: string[] = OBJETS_CLASSIQUES.map((id) => `yalouz-${id}`);
+export const TOUS_LES_OBJETS: string[] = [...OBJETS_CLASSIQUES, ...OBJETS_NEMEA, ...OBJETS_NOEL, ...OBJETS_YALOUZ];
 export const estNemea = (id: string | undefined) => !!id && lireObjet(id)?.marque === 'nemea';
 export const estNoel = (id: string | undefined) => !!id && lireObjet(id)?.marque === 'noel';
 export const marqueObjet = (id: string | undefined): MarqueObjet | undefined => (id ? lireObjet(id)?.marque : undefined);
 
 // Paliers du bonus de série de chaque collection (REGLES.objets.serieNemea, serieNoel).
-export const PALIERS_SERIE: Record<MarqueObjet, readonly { objets: number; endurance: number; force: number }[]> = { nemea: O.serieNemea, noel: O.serieNoel };
+export const PALIERS_SERIE: Record<MarqueObjet, readonly { objets: number; endurance: number; force: number }[]> = { nemea: O.serieNemea, noel: O.serieNoel, yalouz: O.serieYalouz };
 
 // Bonus de série d'une collection sur une carte : le palier le plus haut atteint, ou null.
 export function bonusSerie(ob: ObjetsCarte | null | undefined, marque: MarqueObjet): { nb: number; endurance: number; force: number } | null {

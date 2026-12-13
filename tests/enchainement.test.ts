@@ -66,7 +66,7 @@ describe('Rupture de chaîne', () => {
     assert.equal(r.etat.joueurs[1].score, 0);
     assert.equal(r.etat.joueurs[0].score, ACTIONS.attaque_base.points + REGLES.bonusFeinte);
     const avant3 = r.duels[2].avant.joueurs[1].endurance;
-    assert.equal(r.etat.joueurs[1].endurance, avant3 - ACTIONS.grande_projection.cout); // payée quand même
+    assert.equal(r.etat.joueurs[1].endurance, avant3 - ACTIONS.grande_projection.cout - REGLES.attaqueBase.perteEnduranceAdverse); // payée quand même (et l'Attaque réussie de A le fatigue de 1)
   });
 
   it('le matraquage au 2e duel ne casse la chaîne que 2 fois sur 3', () => {
@@ -258,7 +258,7 @@ describe('Durée infinie : tour d\'épuisement', () => {
     const tester = (ep: number | undefined, tour: number) => {
       let e = creerCombat(testeur({ nom: 'A' }), testeur({ nom: 'B' }), { infini: true, epuisement: ep });
       e.tour = tour; e.tourGlobal = tour;
-      e.joueurs[0].endurance = 2; // ne peut payer aucune action
+      e.joueurs[0].endurance = 1; // ne peut payer aucune action (il lui reste la Fuite, qui ne compte pas)
       for (let k = 0; k < 3; k++) e = jouerTour(e, c('lutte'), c('defense'), toujours(0.99));
       return e.termine;
     };

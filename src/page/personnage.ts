@@ -12,7 +12,7 @@
 // combattre). Elle ne se joue pas en ligne pour l'instant : l'adversaire ne la connaît pas.
 // Aucune règle de combat ici : le moteur la traite comme les autres cartes.
 
-import { ACTIONS, ACTION_CHAMPION, CARTES_SPECIALES, LUTTEURS, NATIONS, REGLES, TAILLE_DECK, type DefLutteur, type IdAction } from '../moteur';
+import { ACTIONS, ACTIONS_POUR_TOUS, ACTION_CHAMPION, CARTES_SPECIALES, LUTTEURS, NATIONS, REGLES, TAILLE_DECK, type DefLutteur, type IdAction } from '../moteur';
 import { ILLUSTRATIONS_STUDIO } from './illustrations-studio';
 import { CARTES_STYLE_CARTE, prechargerStyle } from './style-carte-affichage';
 
@@ -54,7 +54,8 @@ export const communesIllustrees = (): DefLutteur[] => LUTTEURS.filter((l) => l.r
 // Les actions de Champion du Monde (réservées aux Champions du Monde) : jamais pour le personnage.
 export const ACTIONS_CHAMPION: ReadonlySet<IdAction> = new Set(Object.values(ACTION_CHAMPION));
 // Les actions que le personnage peut prendre (les 15 actions ordinaires).
-export const TOUTES_ACTIONS = (Object.keys(ACTIONS) as IdAction[]).filter((a) => !ACTIONS_CHAMPION.has(a));
+// (Le Tricotage et la Fuite stratégique, jouables par tous, ne se choisissent pas.)
+export const TOUTES_ACTIONS = (Object.keys(ACTIONS) as IdAction[]).filter((a) => !ACTIONS_CHAMPION.has(a) && !ACTIONS_POUR_TOUS.includes(a));
 // Les 4 actions de départ de la carte d'origine (il en garde au moins 2).
 export const actionsDeLaCarte = (source: string): IdAction[] => [...(LUTTEURS.find((l) => l.id === source)?.actions ?? [])];
 // Les actions qu'il peut débloquer par fusion : les actions ordinaires qu'il n'a pas encore.

@@ -1,12 +1,12 @@
 // Objets Nemea à l'événement Nemea (étape 3 Nemea, choix de Corentin le 06/12/2026) : quêtes (I, II, III), défi du
-// jour, stand en pièces (I 40, II 100), retours dans la boutique un week-end sur deux après l'événement.
+// jour, stand en pièces (I 40, II 100), puis stand « édition limitée » après l'événement (tests/edition-limitee.test.ts).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EVENEMENT_NEMEA as E, lireObjet } from '../src/moteur';
 import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 import { noterMarques } from '../src/page/marques';
-import { acheterObjetNemeaDuJour, acheterObjetStand, donnerObjetsNemea, objetDefiNemea, objetNemeaDuJour, objetsAuStand, weekEndNemea } from '../src/page/objets-nemea';
+import { acheterObjetStand, donnerObjetsNemea, objetDefiNemea, objetsAuStand } from '../src/page/objets-nemea';
 
 function collection() {
   const c = nouvelleCollection();
@@ -51,25 +51,6 @@ test('stand Nemea : objets I et II en pièces, seulement pendant l\'événement'
   assert.match(acheterObjetStand(c, 'casque-1', '2026-12-26') ?? '', /achète pas/);
   assert.match(acheterObjetStand(c, 'nemea-casque-1', '2027-01-02') ?? '', /fermé/);
   assert.match(acheterObjetStand(c, 'nemea-casque-1', '2026-12-25') ?? '', /fermé/);
-});
-
-test('retours en boutique : samedi et dimanche, un week-end sur deux à partir du 02/01/2027, un achat par jour', () => {
-  assert.ok(weekEndNemea('2027-01-02') && weekEndNemea('2027-01-03'));
-  assert.ok(!weekEndNemea('2027-01-04') && !weekEndNemea('2027-01-09') && !weekEndNemea('2027-01-10'));
-  assert.ok(weekEndNemea('2027-01-16') && weekEndNemea('2027-01-17'));
-  assert.ok(!weekEndNemea('2026-12-26') && !weekEndNemea('2026-12-19'));
-  assert.equal(objetNemeaDuJour('2027-01-05'), null);
-  const id = objetNemeaDuJour('2027-01-02')!;
-  assert.ok(objetsAuStand().includes(id));
-  const c = collection();
-  c.dollars = 500;
-  assert.equal(acheterObjetNemeaDuJour(c, '2027-01-02'), null);
-  assert.equal(c.objets[id], 1);
-  assert.match(acheterObjetNemeaDuJour(c, '2027-01-02') ?? '', /Déjà acheté/);
-  assert.match(acheterObjetNemeaDuJour(c, '2027-01-05') ?? '', /Pas d’objet/);
-  // L'achat du jour est gardé à la sauvegarde ; le lendemain, un nouvel achat est possible.
-  assert.match(acheterObjetNemeaDuJour(depuisSauvegarde(JSON.parse(JSON.stringify(c))), '2027-01-02') ?? '', /Déjà acheté/);
-  assert.equal(acheterObjetNemeaDuJour(c, '2027-01-03'), null);
 });
 
 test('chaque objet Nemea a sa propre image (planches N1 à N3, 06/12/2026)', async () => {

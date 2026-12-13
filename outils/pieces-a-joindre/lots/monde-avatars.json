@@ -1,0 +1,51 @@
+{
+  "titre": "Pièces à joindre — Avatars du joueur",
+  "cle": "wbc-pieces-monde-avatars-v1",
+  "soustitre": "Les deux avatars par défaut du joueur, en mode aventurier, au thème de WBC. Une fiche par message ChatGPT : joins les images dans l'ordre, colle le prompt. L'image montre le personnage sous 4 angles, pour fabriquer ensuite son modèle 3D.",
+  "fiches": [
+    {
+      "id": "monde-avatar-fille",
+      "nom": "L’aventurière · avatar fille",
+      "groupe": "Avatars du joueur",
+      "quoi": "Fiche personnage : 4 vues en pied",
+      "prompt": "Tu vas créer la FICHE PERSONNAGE de l'AVENTURIÈRE (l'avatar fille), pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est l'avatar par défaut du joueur : un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle), sympathique, auquel un enfant comme un adulte peut s'identifier. Les 2 premières images jointes montrent le style du jeu (Darius, le mentor, puis une illustration du jeu) : reprends ce STYLE, pas ces personnages. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue d'AVENTURIER SPORTIF très travaillée, celle d'un jeune coach de lutte qui part explorer un archipel (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Aventurier, mais sportif et moderne : pas de costume de fantaisie, pas d'armure, pas d'arme, pas de chapeau d'explorateur colonial.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme et souriant.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac à dos, ceinture, foulard) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : une jeune coach de lutte aventurière, environ 16 à 20 ans, athlétique, regard décidé et sourire franc. Cheveux bruns attachés en queue-de-cheval haute, bandeau de sport orange dans les cheveux. Veste de survêtement officielle courte, bleu tapis #17396F à empiècements rouges et liserés or, manches retroussées, le logo WBC joint côté cœur. Dessous, un maillot de lutte bleu nuit. Foulard d'aventurière orange noué autour du cou. Legging de sport bleu nuit à bande rouge sur le côté, genouillères souples. Chaussures de lutte montantes rouges à lacets or. Petit sac à dos de voyage en toile bleu nuit avec un tapis de sol roulé dessus, ceinture à pochettes en cuir brun, une gourde accrochée. Protège-poignets or.\n\nCouleur dominante (elle doit se voir de loin) : bleu tapis #17396F et orange #F2A33A, touches de rouge et d'or.",
+      "note": "Avatar par défaut du joueur dans le monde (attribué au début du jeu), et fantôme par défaut de la ville vivante. Personnage inventé : s'il ressemble à quelqu'un de connu, redemande. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. » Sortie : generations/monde-avatars/aventuriere.png",
+      "pieces": [
+        [
+          "Style du jeu : Darius",
+          "public/personnages/darius/visage.webp"
+        ],
+        [
+          "Style du jeu : illustration",
+          "public/ui/fonds/carriere.webp"
+        ],
+        [
+          "Logo WBC",
+          "public/ui/logo.webp"
+        ]
+      ]
+    },
+    {
+      "id": "monde-avatar-garcon",
+      "nom": "L’aventurier · avatar garçon",
+      "groupe": "Avatars du joueur",
+      "quoi": "Fiche personnage : 4 vues en pied",
+      "prompt": "Tu vas créer la FICHE PERSONNAGE de l'AVENTURIER (l'avatar garçon), pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est l'avatar par défaut du joueur : un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle), sympathique, auquel un enfant comme un adulte peut s'identifier. Les 2 premières images jointes montrent le style du jeu (Darius, le mentor, puis une illustration du jeu) : reprends ce STYLE, pas ces personnages. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue d'AVENTURIER SPORTIF très travaillée, celle d'un jeune coach de lutte qui part explorer un archipel (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Aventurier, mais sportif et moderne : pas de costume de fantaisie, pas d'armure, pas d'arme, pas de chapeau d'explorateur colonial.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme et souriant.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac à dos, ceinture, foulard) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : un jeune coach de lutte aventurier, environ 16 à 20 ans, athlétique, regard décidé et sourire franc. Cheveux bruns courts en bataille, bandeau de sport rouge sur le front. Veste de survêtement officielle sans manches, bleu tapis #17396F à empiècements orange et liserés or, le logo WBC joint côté cœur. Dessous, un maillot de lutte bleu nuit à manches courtes. Foulard d'aventurier rouge noué autour du cou. Pantalon de survêtement bleu nuit à bande orange sur le côté, resserré aux chevilles, genouillères souples. Chaussures de lutte montantes rouges à lacets or. Petit sac à dos de voyage en toile bleu nuit avec un tapis de sol roulé dessus, ceinture à pochettes en cuir brun, une gourde accrochée. Protège-poignets or.\n\nCouleur dominante (elle doit se voir de loin) : bleu tapis #17396F et rouge #E5394A, touches d'orange et d'or.",
+      "note": "Avatar par défaut du joueur dans le monde (attribué au début du jeu), et fantôme par défaut de la ville vivante. Personnage inventé : s'il ressemble à quelqu'un de connu, redemande. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. » Sortie : generations/monde-avatars/aventurier.png",
+      "pieces": [
+        [
+          "Style du jeu : Darius",
+          "public/personnages/darius/visage.webp"
+        ],
+        [
+          "Style du jeu : illustration",
+          "public/ui/fonds/carriere.webp"
+        ],
+        [
+          "Logo WBC",
+          "public/ui/logo.webp"
+        ]
+      ]
+    }
+  ]
+}

@@ -23,6 +23,9 @@ import { noterFinCombat } from './avis';
 import { noterParcours, noterStatsCombat } from './stats';
 import { ADRESSE_PUBLIQUE, Duel, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais, type ModeSalle, type Presence, type Role, type Salle, type Vue } from '../enligne';
 import { ICONE } from '../textes';
+import { estAdmin } from '../dev';
+import { codeTapisValide, nouveauCodeTapis } from '../tapis-fil';
+import { ouvrirSalleTapis } from './tapis-ligne';
 import { NOM_RARETE, activerReflets } from '../carte';
 import { MAX_RECOMPENSES_EN_LIGNE, consoler, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe, objetsDe } from '../collection';
 import { noterAmi } from '../club';
@@ -143,11 +146,16 @@ export function ecranAmis(message = '') {
         <button class="principal" data-creer="collection">Avec nos collections<small>Vos cartes fusionnées · 2 boosters et 2 médailles par victoire</small></button>
         <button class="secondaire" data-creer="base">Cartes de base<small>Toutes les cartes, sans fusion · 2 médailles par victoire, pas de booster</small></button>
       </section>
+      ${estAdmin() || acces() === 'local' ? `<section class="bloc">
+        <h2>Combat au chrono sur le tapis (essai)</h2>
+        <p>Le nouveau combat en 3D, à deux. Cartes de base, pas de récompense. Seul l'administrateur voit ce bloc ; ton ami tape le code de <b>5 lettres</b> dans « Rejoindre ton ami ».</p>
+        <button class="secondaire" data-creer-tapis>Créer une salle chrono</button>
+      </section>` : ''}
       <section class="bloc">
         <h2>Rejoindre ton ami</h2>
         <form class="rejoindre">
           <label for="code">Code de la salle (4 lettres)</label>
-          <input id="code" name="code" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="ABCD">
+          <input id="code" name="code" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="5" placeholder="ABCD">
           <button class="principal" type="submit">Rejoindre</button>
         </form>
       </section>
@@ -168,9 +176,11 @@ export function ecranAmis(message = '') {
       connecter(nouveauCode(), 'hote', b.dataset.creer === 'collection' ? 'collection' : 'base', duree === 'rapide', format === 'enchainement', duree === 'infinie');
     }),
   );
+  app.querySelector('[data-creer-tapis]')?.addEventListener('click', () => ouvrirSalleTapis(nouveauCodeTapis(), 'hote'));
   app.querySelector('form')!.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const code = (app.querySelector<HTMLInputElement>('#code')!.value || '').trim().toLowerCase();
+    if (codeTapisValide(code)) return ouvrirSalleTapis(code, 'invite'); // 5 lettres : une salle chrono (mode caché)
     if (!codeValide(code)) return ecranAmis('Le code fait 4 lettres, sans chiffres.');
     S.adversaireInconnu = false;
     connecter(code, 'invite');

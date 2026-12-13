@@ -1,10 +1,10 @@
 // Les règles du combat. Aucun affichage ici : ce fichier prend un état,
 // les choix des deux joueurs, et renvoie le nouvel état avec un journal en français.
 
-import { ACTIONS, BAT, REGLES, coutAction, trouverLutteur } from './config';
+import { ACTIONS, ACTIONS_POUR_TOUS, BAT, REGLES, coutAction, trouverLutteur } from './config';
 import { choisirParmi, reussit, type Hasard } from './hasard';
 import type {
-  Choix, DefLutteur, EtatCombat, EtatLutteur, Face, Famille, IdAction, Joueur, OptionsTour,
+  Choix, DefLutteur, EtatCombat, EtatLutteur, Face, Famille, IdAction, Interdit, Joueur, OptionsTour,
 } from './types';
 
 type Resultat = 'gagne' | 'perd' | 'neutre' | 'rien';
@@ -39,7 +39,8 @@ export function creerLutteur(def: DefLutteur): EtatLutteur {
 
 // Durée infinie (combat rapide et entre amis) : `rapide` est aussi vrai (récompenses du combat
 // rapide), mais le combat ne s'arrête ni en fin de période ni à 10 points d'écart.
-export function creerCombat(a: string | DefLutteur, b: string | DefLutteur, opts: { rapide?: boolean; enchainement?: boolean; infini?: boolean; epuisement?: number } = {}): EtatCombat {
+// `monde` : combat lancé depuis le monde ouvert (règle « Prendre le dos »). Éteint par défaut : l'état des autres combats ne change pas.
+export function creerCombat(a: string | DefLutteur, b: string | DefLutteur, opts: { rapide?: boolean; enchainement?: boolean; infini?: boolean; epuisement?: number; monde?: boolean } = {}): EtatCombat {
   const defA = typeof a === 'string' ? trouverLutteur(a) : a;
   const defB = typeof b === 'string' ? trouverLutteur(b) : b;
   return {
@@ -57,6 +58,7 @@ export function creerCombat(a: string | DefLutteur, b: string | DefLutteur, opts
     infini: !!opts.infini,
     epuisementDes: opts.infini ? opts.epuisement ?? REGLES.infini.debutEpuisement : undefined,
     mortSubite: false,
+    ...(opts.monde ? { monde: true } : {}),
   };
 }
 
@@ -140,15 +142,89 @@ export function reductionCout(etat: EtatCombat, j: Joueur, id: IdAction): number
 
 // Coût réel d'une action (non spéciale) pour ce tour.
 export function coutDuTour(etat: EtatCombat, j: Joueur, id: IdAction): number {
-  const base = coutAction(etat.joueurs[j].def, id);
-  const r = reductionCout(etat, j, id);
-  return (r ? Math.max(REGLES.fusion.coutMinimum, base - r) : base) + surcoutFatigue(etat);
+  const l = etat.joueurs[j];
+  if (id === 'fuite') return 0; // la Fuite stratégique ne coûte jamais rien
+  // Tricotage : son combo réussi le rend plus cher jusqu'à la fin de la période.
+  const base = coutAction(l.def, id) + (id === 'tricotage' ? l.surcoutTricotage ?? 0 : 0);
+  // Baisses de coût (non cumulables) : Tirade de bras, Enchaînement aux jambes, ou le combo Esquive et relance.
+  const r = Math.max(reductionCout(etat, j, id), ACTIONS[id].famille === 'attaque' ? l.rabaisAttaque ?? 0 : 0);
+  let cout = r ? Math.max(REGLES.fusion.coutMinimum, base - r) : base;
+  // Sortie de zone juste après un Tricotage réussi : 1 de moins par Tricotage réussi d'affilée, jusqu'à 0.
+  if (id === 'sortie_zone' && l.derniereReussie === 'tricotage') cout = Math.max(0, cout - (l.tricotages ?? 0));
+  // Action spéciale réussie au tour d'avant : cette action coûte la moitié.
+  if (l.reductionSpeciale) cout *= REGLES.speciale.partCoutApresReussite;
+  return cout + surcoutFatigue(etat);
+}
+
+// Toutes les actions d'un lutteur : les 4 de sa carte, puis les actions de base que tout le monde a.
+export function actionsDe(l: Pick<EtatLutteur, 'def'>): IdAction[] {
+  return [...l.def.actions, ...ACTIONS_POUR_TOUS.filter((a) => !l.def.actions.includes(a))];
+}
+
+// Une action que le lutteur ne peut pas jouer à ce tour (à cause de l'action adverse du tour d'avant).
+export function estInterdite(l: Pick<EtatLutteur, 'interdit'>, id: IdAction): boolean {
+  const i = l.interdit;
+  if (!i) return false;
+  const f = ACTIONS[id].famille;
+  return !!i.actions?.includes(id) || !!i.familles?.includes(f) || (!!i.seulement && !i.seulement.includes(f));
+}
+
+// Les actions jouables sans compter la Fuite stratégique (l'ordinateur ne fuit jamais ; quand il ne reste qu'elle, on peut lutter).
+export const actionsHorsFuite = (etat: EtatCombat, j: Joueur): IdAction[] => actionsJouables(etat, j).filter((a) => a !== 'fuite');
+
+// Combat BD : une grosse attaque (coût de base REGLES.combatBD.regles.grosseAttaqueCout ou plus) demande une ouverture
+// (feinte ou défense réussie au tour d'avant). Un combo s'en passe ; l'action spéciale aussi (peutJouerSpeciale).
+export function estGrosseAttaque(id: IdAction): boolean {
+  return id !== 'fuite' && ACTIONS[id].famille === 'attaque' && ACTIONS[id].cout >= REGLES.combatBD.regles.grosseAttaqueCout;
+}
+export function aPreparer(etat: EtatCombat, j: Joueur, id: IdAction): boolean {
+  return !!etat.bd && estGrosseAttaque(id) && !etat.joueurs[j].ouverture && comboPossible(etat, j, id) === null;
+}
+// L'endurance qui sert aux comparaisons entre les deux lutteurs : en points dans le jeu de cartes ; en combat BD, la part
+// qu'il reste à chacun de sa propre réserve (Corentin, 12/12/2026), pour qu'un lutteur à petite réserve ne soit pas
+// désavantagé d'office.
+export function enduranceComparee(e: EtatCombat, endDebut: [number, number]): [number, number] {
+  if (!e.bd) return endDebut;
+  return [endDebut[0] / e.joueurs[0].def.enduranceMax, endDebut[1] / e.joueurs[1].def.enduranceMax];
+}
+
+// Combat BD : met un combat aux règles BD (à appeler sur un combat tout juste créé). Chaque lutteur y reçoit le
+// « coup de base » (REGLES.combatBD.regles.actionPourTous), pour que personne ne reste sans attaque libre.
+// `styles` : le style de lutte de chacun (son atout) ; absent : aucun atout.
+export function activerReglesBD(etat: EtatCombat, styles: [string | null, string | null] = [null, null]): EtatCombat {
+  const base = REGLES.combatBD.regles.actionPourTous as IdAction;
+  const pret = (l: EtatLutteur, style: string | null): EtatLutteur => ({
+    ...l, ...(style ? { styleBD: style } : {}),
+    def: l.def.actions.includes(base) ? l.def : { ...l.def, actions: [base, ...l.def.actions] },
+  });
+  return { ...etat, bd: true, joueurs: [pret(etat.joueurs[0], styles[0]), pret(etat.joueurs[1], styles[1])] };
+}
+// Combat BD : l'atout de style d'un lutteur (objet vide : aucun).
+export function atoutBD(l: Pick<EtatLutteur, 'styleBD'>): (typeof REGLES.combatBD.regles.atouts)[string] | Record<string, never> {
+  return (l.styleBD ? REGLES.combatBD.regles.atouts[l.styleBD] : undefined) ?? {};
+}
+// Combat BD : ce qui, réussi, prépare la grosse attaque (`quoi` : 'ouverture') ou l'action spéciale ('speciale') de ce
+// lutteur : des familles, et « petiteAttaque » pour l'atout du finisseur.
+export function sourcesPreparationBD(l: Pick<EtatLutteur, 'styleBD'>, quoi: 'ouverture' | 'speciale'): string[] {
+  const B = REGLES.combatBD.regles, d = atoutBD(l).declencheur;
+  const base = quoi === 'ouverture' ? B.ouvertureApres : B.specialeApres;
+  return d && !base.includes(d) ? [...base, d] : [...base];
+}
+// Combat BD : les tours d'attente qu'une action impose après usage (0 : aucune).
+export function rechargeDe(id: IdAction): number {
+  const B = REGLES.combatBD.regles, a = ACTIONS[id];
+  if (id === 'fuite') return 0;
+  return B.recharges.find((r) => a.cout >= r.coutMin)?.tours ?? 0;
+}
+// Combat BD : les tours qu'il reste à attendre avant de rejouer cette action (0 : libre).
+export function toursDeRecharge(etat: EtatCombat, j: Joueur, id: IdAction): number {
+  return etat.bd ? etat.joueurs[j].recharges?.[id] ?? 0 : 0;
 }
 
 export function actionsJouables(etat: EtatCombat, j: Joueur): IdAction[] {
   const l = etat.joueurs[j];
   if (l.endurance <= 0) return [];
-  return l.def.actions.filter((id) => coutDuTour(etat, j, id) <= l.endurance);
+  return actionsDe(l).filter((id) => !estInterdite(l, id) && !aPreparer(etat, j, id) && toursDeRecharge(etat, j, id) === 0 && coutDuTour(etat, j, id) <= l.endurance);
 }
 
 // Nom du combo que déclencherait cette action ce tour-ci (si elle réussit), sinon null.
@@ -156,12 +232,30 @@ export function comboPossible(etat: EtatCombat, j: Joueur, id: IdAction): string
   const avant = etat.joueurs[j].derniereReussie;
   const C = REGLES.combos;
   const f = ACTIONS[id].famille;
-  if (avant === C.passageDansLeDos.avant && id === C.passageDansLeDos.apres) return 'Passage dans le dos';
+  if (id === 'fuite') return null;
+  if (avant === C.passageDansLeDos.avant && id === C.passageDansLeDos.apres) return 'Passage arrière amenée au sol';
   if (avant === C.enchainementJambes.avant && id === C.enchainementJambes.apres) return 'Enchaînement aux jambes';
+  if (avant === C.brasRouleProjection.avant && id === C.brasRouleProjection.apres) return 'Bras roulé puis 1 jambe 2 jambe';
+  if (avant === C.niveauDouble.avant && id === C.niveauDouble.apres) return 'Changement de niveau puis Double jambe';
+  if (avant === C.paradeHanche.avant && id === C.paradeHanche.apres) return 'Parade puis Tour de hanche';
+  if (avant === C.feinteSimple.avant && id === C.feinteSimple.apres) return 'Feinte puis Simple jambe';
+  if (avant === C.sortieSortie.avant && id === C.sortieSortie.apres) return 'Double sortie de zone';
+  if (avant === 'tricotage' && id === 'tricotage') return 'Tricotage';
   if (avant === C.contreTemps.avant && f === 'attaque') return 'Contre-temps';
-  if (avant === C.esquiveContre.avant && f === 'contre') return 'Esquive et contre';
+  if (avant === C.esquiveContre.avant && f === 'contre') return 'Esquive et relance';
   if (avant && ACTIONS[avant].famille === C.feinteContre.avantFamille && f === 'contre') return 'Feinte et contre';
   return null;
+}
+
+// Second souffle pris hors d'un tour (combat au chrono : le lutteur a soufflé sans être dérangé).
+export function soufflerHorsTour(etat: EtatCombat, j: Joueur): EtatCombat {
+  const e = structuredClone(etat);
+  const l = e.joueurs[j];
+  if (l.souffleUtilise) return e;
+  l.endurance = Math.min(l.def.enduranceMax, l.endurance + REGLES.souffle.gain);
+  l.souffleUtilise = true;
+  e.journal.push(`${l.def.nom} reprend son souffle : +${REGLES.souffle.gain} d'endurance.`);
+  return e;
 }
 
 // Second souffle : une fois par combat, sous le seuil d'endurance.
@@ -177,12 +271,13 @@ export function multiplicateurSpeciale(etat: EtatCombat, j: Joueur): number {
   if (etat.periode === 1) m = etat.tour <= S.periode1DernierTourReduit ? S.coutReduit : S.coutPlein;
   else if (etat.periode === 2) m = l.endurance > S.periode2SeuilEndurance * l.def.enduranceMax ? S.coutReduit : S.coutPlein;
   else m = S.coutPlein;
-  if (l.reductionSpeciale) m -= S.reductionApresReussite;
   return m;
 }
 
 export function coutSpeciale(etat: EtatCombat, j: Joueur, id: IdAction): number {
-  return coutAction(etat.joueurs[j].def, id) * multiplicateurSpeciale(etat, j) + surcoutFatigue(etat);
+  // Action spéciale réussie au tour d'avant : l'action de ce tour, même spéciale, coûte la moitié.
+  const part = etat.joueurs[j].reductionSpeciale ? REGLES.speciale.partCoutApresReussite : 1;
+  return coutAction(etat.joueurs[j].def, id) * multiplicateurSpeciale(etat, j) * part + surcoutFatigue(etat);
 }
 
 export function specialeOuverte(etat: EtatCombat, j: Joueur): boolean {
@@ -197,7 +292,9 @@ export function specialeOuverte(etat: EtatCombat, j: Joueur): boolean {
 export function peutJouerSpeciale(etat: EtatCombat, j: Joueur, id: IdAction): boolean {
   const l = etat.joueurs[j];
   return (
-    l.def.actions.includes(id) &&
+    l.def.actions.includes(id) && id !== 'fuite' && !estInterdite(l, id) &&
+    toursDeRecharge(etat, j, id) === 0 &&
+    (!etat.bd || (l.specialePrete ?? 0) > 0) &&
     ACTIONS[id].famille === l.def.familleSpeciale &&
     specialeOuverte(etat, j) &&
     coutSpeciale(etat, j, id) <= l.endurance
@@ -229,6 +326,7 @@ function nomChoix(l: EtatLutteur, c: Choix): string {
 
 function marquer(e: EtatCombat, j: Joueur, points: number, raison: string) {
   if (points <= 0) return;
+  if (e.bd) points = Math.min(points, REGLES.combatBD.regles.maxPointsAction); // combat BD : jamais plus de 8 points d'un coup
   const l = e.joueurs[j];
   l.score += points;
   l.prises.push(points);
@@ -251,7 +349,8 @@ function valeurAttaque(e: EtatCombat, j: Joueur, id: IdAction, endDebut: [number
   let pts = ACTIONS[id].points + pointsCombo(l, id);
   if (l.bonusFeinte > 0) pts += REGLES.bonusFeinte;
   if (l.bonusEnchainement) pts += REGLES.speciale.bonusEnchainementFeinte;
-  if (endDebut[j] >= 2 * endDebut[autre(j)]) pts += REGLES.bonusDoubleEndurance;
+  const ec = enduranceComparee(e, endDebut);
+  if (ec[j] >= 2 * ec[autre(j)]) pts += REGLES.bonusDoubleEndurance;
   return pts;
 }
 
@@ -260,6 +359,8 @@ export function pointsCombo(l: EtatLutteur, id: IdAction): number {
   const C = REGLES.combos;
   if (l.derniereReussie === C.passageDansLeDos.avant && id === C.passageDansLeDos.apres) return C.passageDansLeDos.points;
   if (l.derniereReussie === C.enchainementJambes.avant && id === C.enchainementJambes.apres) return C.enchainementJambes.points;
+  if (l.derniereReussie === C.feinteSimple.avant && id === C.feinteSimple.apres) return C.feinteSimple.points;
+  if (l.derniereReussie === C.sortieSortie.avant && id === C.sortieSortie.apres) return C.sortieSortie.points;
   return 0;
 }
 
@@ -287,9 +388,12 @@ function valider(e: EtatCombat, j: Joueur, c: Choix, sequence = false): Choix {
     return { action: 'souffle' };
   }
   const jouables = actionsJouables(e, j);
-  if (jouables.length === 0) return { action: 'lutte' };
+  // Lutte : quand il ne reste rien à jouer, ou rien d'autre que la Fuite stratégique.
+  if (jouables.length === 0 || (c.action !== 'fuite' && actionsHorsFuite(e, j).length === 0)) return { action: 'lutte' };
   if (c.action === 'lutte') throw new Error(`${l.def.nom} a encore des actions jouables : Lutte n'est pas autorisée.`);
-  if (!jouables.includes(c.action)) throw new Error(`${l.def.nom} ne peut pas jouer ${c.action}.`);
+  // Combat BD : une grosse attaque « à préparer » reste jouable en action spéciale (elle se passe d'ouverture).
+  const specialeSansOuverture = !!c.speciale && aPreparer(e, j, c.action) && peutJouerSpeciale(e, j, c.action);
+  if (!jouables.includes(c.action) && !specialeSansOuverture) throw new Error(`${l.def.nom} ne peut pas jouer ${c.action}.`);
   if (c.speciale && !peutJouerSpeciale(e, j, c.action)) {
     throw new Error(`${l.def.nom} ne peut pas jouer ${c.action} en action spéciale maintenant.`);
   }
@@ -303,10 +407,11 @@ export interface OptionsDuel {
   // Même famille (26/11/2026) : un combo ou une attaque spéciale n'est pas bloqué par l'égalité de famille.
   priorite?: [boolean, boolean];
   chances?: [number, number]; // chance de réussite du tour (départage de deux priorités)
+  actions?: [IdAction | null, IdAction | null]; // les actions jouées (le Matraquage l'emporte sur le Tricotage)
 }
 
 // Pourquoi un duel de même famille a été gagné (pour le journal).
-export type RaisonMemeFamille = 'priorite' | 'precision' | 'force' | 'endurance' | 'defenses';
+export type RaisonMemeFamille = 'priorite' | 'precision' | 'force' | 'endurance' | 'defenses' | 'matraquage';
 
 function duel(
   e: EtatCombat, f: [Famille, Famille], endDebut: [number, number], speciale: [boolean, boolean],
@@ -326,6 +431,10 @@ function duel(
   if (f0 === f1) {
     const gagne = (j: Joueur, raison: RaisonMemeFamille): { res: [Resultat, Resultat]; raison: RaisonMemeFamille } =>
       ({ res: j === 0 ? ['gagne', 'perd'] : ['perd', 'gagne'], raison });
+    // Le Matraquage l'emporte toujours sur le Tricotage (09/12/2026).
+    const [a0, a1] = opts.actions ?? [null, null];
+    if (a0 === 'matraquage' && a1 === 'tricotage') return gagne(0, 'matraquage');
+    if (a1 === 'matraquage' && a0 === 'tricotage') return gagne(1, 'matraquage');
     // Combo ou attaque spéciale : prioritaire. Deux priorités : la meilleure chance de réussite du
     // tour, puis la plus grande force ; sinon, la règle habituelle.
     const [p0, p1] = opts.priorite ?? [false, false];
@@ -336,8 +445,18 @@ function duel(
       const [F0, F1] = [e.joueurs[0].def.force, e.joueurs[1].def.force];
       if (F0 !== F1) return gagne(F0 > F1 ? 0 : 1, 'force');
     }
-    if (endDebut[0] >= 2 * endDebut[1]) return gagne(0, 'endurance');
-    if (endDebut[1] >= 2 * endDebut[0]) return gagne(1, 'endurance');
+    // Le plus frais : au moins 10 % d'endurance de plus (09/12/2026 ; avant : 2 fois plus).
+    if (e.bd) {
+      // Combat BD : on compare l'énergie perdue par chacun, en % de sa propre réserve.
+      const perdu = (j: Joueur) => 1 - endDebut[j] / e.joueurs[j].def.enduranceMax;
+      const ecart = REGLES.combatBD.regles.ecartFraisPoints / 100 - 1e-9;
+      if (endDebut[0] > 0 && perdu(1) - perdu(0) >= ecart) return gagne(0, 'endurance');
+      if (endDebut[1] > 0 && perdu(0) - perdu(1) >= ecart) return gagne(1, 'endurance');
+      return { res: ['neutre', 'neutre'] };
+    }
+    const frais = 1 + REGLES.memeFamille.ecartFrais;
+    if (endDebut[0] > 0 && endDebut[0] >= frais * endDebut[1]) return gagne(0, 'endurance');
+    if (endDebut[1] > 0 && endDebut[1] >= frais * endDebut[0]) return gagne(1, 'endurance');
     return { res: ['neutre', 'neutre'] };
   }
   for (const c of LES_DEUX) {
@@ -377,7 +496,9 @@ function expliquerDuel(
     if (raison === 'priorite') return `Même famille, mais ${nomG} enchaîne ${quoi} : pas de blocage, ${LIBELLE[f[g]]} l'emporte.`;
     if (raison === 'precision') return `Priorité des deux côtés : ${nomG} a la meilleure chance de réussite, ${LIBELLE[f[g]]} l'emporte.`;
     if (raison === 'force') return `Priorité des deux côtés et même chance de réussite : ${nomG} est plus fort, ${LIBELLE[f[g]]} l'emporte.`;
-    return `${nomG} est plus frais (2 fois plus d'endurance) : ${LIBELLE[f[g]]} l'emporte.`;
+    if (raison === 'matraquage') return `Le matraquage de ${nomG} l'emporte sur le tricotage de ${nomP}.`;
+    if (e.bd) return `${nomG} est plus frais (${REGLES.combatBD.regles.ecartFraisPoints} points d'énergie perdue en moins) : ${LIBELLE[f[g]]} l'emporte.`;
+    return `${nomG} est plus frais (au moins 10 % d'endurance de plus) : ${LIBELLE[f[g]]} l'emporte.`;
   }
   if (f[g] === 'contre' && f[p] === 'attaque') return `Le contre de ${nomG} prend l'attaque de ${nomP} et la renvoie.`;
   if (f[g] === 'attaque' && f[p] === 'contre' && opts.incontrable?.[g]) {
@@ -387,9 +508,10 @@ function expliquerDuel(
 }
 
 // Attaque spéciale plus forte que l'adversaire : elle peut percer une défense ou un
-// contre (non spéciaux). Chance = 1 − force de l'adversaire / force de l'attaquant.
+// contre (non spéciaux). Chance = sa précision, (100 + endurance) ÷ 200 (09/12/2026 ; avant : 1 − force adverse ÷ force).
+export const chancePercee = (endurance: number) => precisionDe(endurance);
 function tenterPercee(
-  e: EtatCombat, choix: [Choix, Choix], fam: [Famille | null, Famille | null], hasard: Hasard,
+  e: EtatCombat, choix: [Choix, Choix], fam: [Famille | null, Famille | null], hasard: Hasard, endDebut: [number, number],
 ): Joueur | null {
   for (const j of LES_DEUX) {
     const o = autre(j);
@@ -399,7 +521,7 @@ function tenterPercee(
     const fj = e.joueurs[j].def.force;
     const fo = e.joueurs[o].def.force;
     if (fj <= fo) return null;
-    const chance = 1 - fo / fj;
+    const chance = chancePercee(endDebut[j]);
     if (reussit(hasard, chance)) {
       log(e, `${e.joueurs[j].def.nom} est plus fort : son attaque spéciale perce ${LIBELLE[fam[o]!]} de ${e.joueurs[o].def.nom} (${Math.round(chance * 100)} % de chances).`);
       return j;
@@ -420,12 +542,13 @@ export function comparerFamilles(
 }
 
 function tenterTombe(
-  e: EtatCombat, j: Joueur, endDebut: [number, number], hasard: Hasard, options: OptionsTour,
+  e: EtatCombat, j: Joueur, endDebut: [number, number], hasard: Hasard, options: OptionsTour, chanceFixe?: number,
 ): boolean {
   const o = autre(j);
   const T = REGLES.tombe;
-  const chance =
-    endDebut[j] > endDebut[o] ? T.plusEndurance : endDebut[j] === endDebut[o] ? T.egalite : T.moinsEndurance;
+  // `chanceFixe` : la chance propre à une prise (Ceinture arrière 1/10, German suplex 3/10), au lieu de l'endurance.
+  const chance = chanceFixe
+    ?? ((ec) => (ec[j] > ec[o] ? T.plusEndurance : ec[j] === ec[o] ? T.egalite : T.moinsEndurance))(enduranceComparee(e, endDebut));
   const nom = e.joueurs[j].def.nom;
   const nomAdv = e.joueurs[o].def.nom;
   if (!reussit(hasard, chance) || options.rateTout === j) {
@@ -492,16 +615,38 @@ function finirPeriode(e: EtatCombat, g: Joueur, raison: string) {
     x.toursSansEndurance = 0;
     x.derniereReussie = null;
     x.attaqueIncontrable = false;
+    x.interdit = undefined;
+    x.ouverture = 0;
+    x.specialePrete = 0;
+    x.recharges = undefined;
+    x.attaqueRatee = false;
+    x.rabaisAttaque = 0;
+    x.luttesDAffilee = 0;
+    x.fuitesPeriode = 0;
+    x.tricotages = 0;
+    x.surcoutTricotage = 0; // le Tricotage revient à son coût de départ à chaque période
     ajouterEndurance(x, x.def.recuperation * x.def.enduranceMax);
   }
+}
+
+// Écart de 10 points (supériorité technique) : la période s'arrête (le combat, en combat rapide). Jamais en durée
+// infinie. Rend vrai si elle vient de s'arrêter. Sert à la fin de chaque tour et à la prise de dos (monde ouvert).
+function finParEcart(e: EtatCombat): boolean {
+  const ecart = e.joueurs[0].score - e.joueurs[1].score;
+  if (e.infini || Math.abs(ecart) < REGLES.ecartSuperiorite) return false;
+  const meneur: Joueur = ecart > 0 ? 0 : 1;
+  if (e.rapide) {
+    log(e, `Supériorité technique (${e.joueurs[0].score} - ${e.joueurs[1].score}).`);
+    finirCombat(e, meneur, 'periodes');
+  } else finirPeriode(e, meneur, 'supériorité technique');
+  return true;
 }
 
 // Combat rapide : une seule période, puis mort subite en cas d'égalité.
 function finTourRapide(e: EtatCombat, ecart: number, hasard: Hasard, rateTout?: Joueur): EtatCombat {
   const meneur: Joueur = ecart > 0 ? 0 : 1;
-  if (Math.abs(ecart) >= REGLES.ecartSuperiorite) {
-    log(e, `Supériorité technique (${e.joueurs[0].score} - ${e.joueurs[1].score}).`);
-    finirCombat(e, meneur, 'periodes');
+  if (finParEcart(e)) {
+    // supériorité technique : le combat est fini
   } else if (e.mortSubite && ecart !== 0) {
     log(e, `Mort subite : ${e.joueurs[meneur].def.nom} marque le premier.`);
     finirCombat(e, meneur, 'periodes');
@@ -524,6 +669,61 @@ function finTourRapide(e: EtatCombat, ecart: number, hasard: Hasard, rateTout?: 
   return e;
 }
 
+// ---------- Prendre le dos (monde ouvert seulement, 10/12/2026) ----------
+
+// Le joueur qui peut prendre le dos maintenant, ou null. L'occasion naît d'une attaque aux jambes esquivée, dans un
+// combat du monde ; elle ne vaut que jusqu'au tour suivant, et pas si ce tour a fini la période ou le combat.
+export function occasionDos(e: EtatCombat): Joueur | null {
+  const o = e.occasionDos;
+  return o && e.monde && !e.termine && !e.mortSubite && o.periode === e.periode ? o.joueur : null;
+}
+
+// Le joueur `j` saisit l'occasion, `delaiMs` millisecondes après qu'elle lui a été montrée. À temps
+// (REGLES.priseDeDos.dureeMs) : il marque ; trop tard : rien. Dans les deux cas l'occasion est passée.
+// Sans occasion pour lui, l'état est rendu tel quel. Si ces points font 10 d'écart, la période s'arrête tout de
+// suite (réponse de Corentin, 10/12/2026), par la même règle qu'en fin de tour (finParEcart).
+export function prendreLeDos(etat: EtatCombat, j: Joueur, delaiMs: number): EtatCombat {
+  if (occasionDos(etat) !== j) return etat;
+  const e: EtatCombat = structuredClone(etat);
+  delete e.occasionDos;
+  const P = REGLES.priseDeDos;
+  if (!(delaiMs >= 0 && delaiMs <= P.dureeMs)) return e;
+  log(e, `${e.joueurs[j].def.nom} passe dans le dos de ${e.joueurs[autre(j)].def.nom} après son esquive.`);
+  marquer(e, j, P.points, 'Prise de dos');
+  finParEcart(e);
+  return e;
+}
+
+// Sa chance de la saisir, selon son niveau (l'expert, monde ouvert : REGLES.cerveau.niveauExpert.chanceDos).
+export const chanceDosOrdi = (niveau: 'facile' | 'normal' | 'fort' | 'expert'): number =>
+  (niveau === 'expert' ? REGLES.cerveau.niveauExpert.chanceDos : REGLES.priseDeDos.chanceOrdi[niveau]) ?? 0;
+
+// L'adversaire dirigé par l'ordinateur saisit-il l'occasion ? Selon son niveau (REGLES.priseDeDos.chanceOrdi) ;
+// aucun tirage quand il n'a pas l'occasion ou que sa chance est à 0 (niveau facile).
+export function ordiPrendLeDos(e: EtatCombat, j: Joueur, hasard: Hasard, niveau: 'facile' | 'normal' | 'fort' | 'expert'): boolean {
+  const chance = chanceDosOrdi(niveau);
+  return occasionDos(e) === j && chance > 0 && reussit(hasard, chance);
+}
+
+// ---------- Combat au chrono (tapis 3D, 10/12/2026) : ce qui se passe en dehors d'un tour ----------
+
+// Des points marqués hors d'un échange (sortie de zone à pied). Si ces points font 10 d'écart, la période s'arrête.
+export function pointHorsTour(etat: EtatCombat, j: Joueur, points: number, raison: string): EtatCombat {
+  if (etat.termine) return etat;
+  const e: EtatCombat = structuredClone(etat);
+  marquer(e, j, points, raison);
+  finParEcart(e);
+  return e;
+}
+
+// La période s'arrête parce que le temps est écoulé : même départage qu'en fin de période de cartes.
+export function finirPeriodeAuTemps(etat: EtatCombat, hasard: Hasard): EtatCombat {
+  if (etat.termine) return etat;
+  const e: EtatCombat = structuredClone(etat);
+  finirPeriode(e, gagnantPeriode(e, hasard), 'temps écoulé');
+  return e;
+}
+
 // ---------- Le tour ----------
 
 export function jouerTour(
@@ -531,6 +731,7 @@ export function jouerTour(
 ): EtatCombat {
   if (etat.termine) throw new Error('Le combat est terminé.');
   const e: EtatCombat = structuredClone(etat);
+  delete e.occasionDos; // l'occasion de prendre le dos ne dure pas jusqu'au tour suivant
   const J = e.joueurs;
   const choix: [Choix, Choix] = [valider(e, 0, choixA, options.sequence), valider(e, 1, choixB, options.sequence)];
   for (const j of LES_DEUX) {
@@ -541,15 +742,20 @@ export function jouerTour(
   }
   e.derniersChoix = [choix[0], choix[1]];
   const endDebut: [number, number] = [J[0].endurance, J[1].endurance];
-  const fam = choix.map((c) => (c.action === 'lutte' || c.action === 'souffle' ? null : ACTIONS[c.action].famille)) as [
+  // La Fuite stratégique n'entre dans aucun duel (elle évite tout) : comme Lutte et Souffler, elle n'a pas de famille ici.
+  const sansFamille = (a: Choix['action']): a is 'lutte' | 'souffle' | 'fuite' => a === 'lutte' || a === 'souffle' || a === 'fuite';
+  const fuit: [boolean, boolean] = [choix[0].action === 'fuite', choix[1].action === 'fuite'];
+  const fam = choix.map((c) => (sansFamille(c.action) ? null : ACTIONS[c.action].famille)) as [
     Famille | null, Famille | null,
   ];
+  // Le combo que chaque action terminerait si elle réussit (avant que le tour ne change quoi que ce soit).
+  const comboDebut = choix.map((c, j) => (sansFamille(c.action) ? null : comboPossible(e, j as Joueur, c.action))) as [string | null, string | null];
 
   log(e, `${e.infini ? 'Tour' : `${e.mortSubite ? 'Mort subite' : `Période ${e.periode}`}, tour`} ${e.tour} : ${nomChoix(J[0], choix[0])} contre ${nomChoix(J[1], choix[1])}.`);
   // Habitudes : les familles d'actions jouées récemment.
   for (const j of LES_DEUX) {
     const f = fam[j];
-    if (!f) continue;
+    if (!f || options.sansReponse === j) continue;
     J[j].habitudes.push(f);
     if (J[j].habitudes.length > REGLES.ia.fort.memoireHabitudes) J[j].habitudes.shift();
   }
@@ -557,12 +763,10 @@ export function jouerTour(
   // 1. Paiement de l'endurance.
   for (const j of LES_DEUX) {
     const c = choix[j];
-    if (c.action === 'lutte' || c.action === 'souffle') continue;
+    if (c.action === 'lutte' || c.action === 'souffle' || options.sansReponse === j) continue;
     const cout = c.speciale ? coutSpeciale(e, j, c.action) : coutDuTour(e, j, c.action);
-    if (c.speciale) {
-      J[j].dernierSpecialTour = e.tourGlobal;
-      J[j].reductionSpeciale = false;
-    }
+    if (c.speciale) J[j].dernierSpecialTour = e.tourGlobal;
+    J[j].reductionSpeciale = false; // le demi-coût d'après une action spéciale réussie vient de servir
     retirerEndurance(J[j], cout);
   }
 
@@ -575,7 +779,17 @@ export function jouerTour(
       log(e, `L'action de ${J[j].def.nom} est annulée : sa chaîne est brisée.`);
       continue;
     }
-    if (id === 'lutte' || id === 'souffle') continue;
+    if (options.sansReponse === j) {
+      log(e, `${J[j].def.nom} ne répond pas à temps.`);
+      continue;
+    }
+    if (sansFamille(id)) continue;
+    // Raffut adverse réussi plus tôt : cette attaque échoue.
+    if (fam[j] === 'attaque' && J[j].attaqueRatee) {
+      J[j].attaqueRatee = false;
+      log(e, `${J[j].def.nom} est encore gêné par le raffut : son attaque échoue.`);
+      continue;
+    }
     // Actions qui ne peuvent pas rater : attaque juste après un sprawl réussi (combo Contre-temps),
     // Tour de hanche avec plus de force que l'adversaire.
     if (fam[j] === 'attaque' && J[j].derniereReussie === REGLES.combos.contreTemps.avant) {
@@ -590,8 +804,7 @@ export function jouerTour(
       log(e, `${J[j].def.nom} est plus fort : son tour de hanche ne peut pas rater.`);
       continue;
     }
-    const sansMalus = id === 'simple_jambe' && REGLES.simpleJambeSansMalus;
-    const malus = fam[j] === 'attaque' && J[j].malusPrecisionTours > 0 && !sansMalus ? REGLES.matraquage.malusPrecision : 0;
+    const malus = fam[j] === 'attaque' && J[j].malusPrecisionTours > 0 ? REGLES.matraquage.malusPrecision : 0;
     chances[j] = chanceDuTour(endDebut[j], J[j].def, fam[j], malus);
     passe[j] = reussit(hasard, chances[j]);
     if (!passe[j]) log(e, `${J[j].def.nom} rate son action (${Math.round(chances[j] * 100)} % de réussite) : action dans le vent.`);
@@ -607,24 +820,25 @@ export function jouerTour(
   // 3. Comparaison des familles.
   let res: [Resultat, Resultat] = ['rien', 'rien'];
   const spe: [boolean, boolean] = [!!choix[0].speciale, !!choix[1].speciale];
-  const percee = passe[0] && passe[1] ? tenterPercee(e, choix, fam, hasard) : null;
+  const percee = passe[0] && passe[1] ? tenterPercee(e, choix, fam, hasard, endDebut) : null;
   if (percee !== null) {
     res[percee] = 'gagne';
     res[autre(percee)] = 'perd';
   } else if (passe[0] && passe[1]) {
     // Priorité en cas de même famille : l'action qui termine un combo, ou une attaque spéciale.
     const prioritaire = (j: Joueur) => {
-      const id = choix[j].action;
-      if (id === 'lutte' || id === 'souffle') return false;
-      return comboPossible(e, j, id) !== null || (spe[j] && fam[j] === 'attaque');
+      if (sansFamille(choix[j].action)) return false;
+      return comboDebut[j] !== null || (spe[j] && fam[j] === 'attaque');
     };
     const opts: OptionsDuel = {
       incontrable: [J[0].attaqueIncontrable, J[1].attaqueIncontrable], priorite: [prioritaire(0), prioritaire(1)], chances,
+      actions: [choix[0].action as IdAction, choix[1].action as IdAction],
     };
     const d = duel(e, [fam[0]!, fam[1]!], endDebut, spe, opts);
     res = d.res;
     if (d.raison === 'defenses') log(e, 'Deux défenses : personne n\'attaque, personne ne marque.');
-    else if (res[0] === 'neutre') log(e, 'Même famille et personne n\'est plus frais (2 fois plus d\'endurance) : personne ne marque.');
+    else if (res[0] === 'neutre' && e.bd) log(e, `Même famille et personne n'est plus frais (moins de ${REGLES.combatBD.regles.ecartFraisPoints} points d'écart d'énergie perdue) : personne ne marque.`);
+    else if (res[0] === 'neutre') log(e, 'Même famille et personne n\'est plus frais (au moins 10 % d\'endurance de plus) : personne ne marque.');
     else log(e, expliquerDuel(e, [fam[0]!, fam[1]!], res, spe, opts, d.raison));
     // Sortie de zone : un contre normal ne la prend qu'une fois sur 2.
     for (const c of LES_DEUX) {
@@ -636,14 +850,31 @@ export function jouerTour(
         log(e, `${J[a].def.nom} pousse ${J[c].def.nom} hors de la zone avant que le contre ne prenne.`);
       }
     }
+    // German suplex : une défense (non spéciale) ne le bloque que si le défenseur n'a pas moins d'endurance que l'attaquant.
+    for (const c of LES_DEUX) {
+      const a = autre(c);
+      if (res[c] === 'gagne' && fam[c] === 'defense' && !spe[c] && choix[a].action === 'german_suplex' && enduranceComparee(e, endDebut)[c] < enduranceComparee(e, endDebut)[a]) {
+        res[c] = 'perd';
+        res[a] = 'gagne';
+        log(e, `${J[c].def.nom} a moins d'endurance que ${J[a].def.nom} : sa défense ne tient pas face au german suplex.`);
+      }
+    }
   } else {
     for (const j of LES_DEUX) if (passe[j]) res[j] = 'gagne';
   }
-  // Feinte face à une attaque : même si l'attaque rate, la feinte est dissipée (aucun effet).
+  // Feinte face à une attaque (09/12/2026) : si l'attaque rate, la feinte est validée (elle compte pour le combo).
+  // Fuite stratégique : elle évite tout, l'action adverse part dans le vide.
+  if (fuit[0] || fuit[1]) {
+    for (const j of LES_DEUX) if (fuit[j]) log(e, `${J[j].def.nom} prend la fuite : il évite tout.`);
+    res = ['rien', 'rien'];
+  }
+  // Parade : 1 point dès qu'elle réussit, quoi que joue l'adversaire (sauf deux défenses : il ne se passe rien).
   for (const j of LES_DEUX) {
-    if (fam[j] === 'feinte' && fam[autre(j)] === 'attaque' && res[j] === 'gagne') {
-      res[j] = 'rien';
-      log(e, `${J[autre(j)].def.nom} attaque : la feinte de ${J[j].def.nom} est dissipée, sans effet.`);
+    const o = autre(j);
+    // Combat BD (Corentin, 12/12/2026) : l'action qui perd le duel ne marque rien et n'applique aucun effet.
+    if (e.bd && res[j] === 'perd') continue;
+    if (choix[j].action === 'parade' && !spe[j] && passe[j] && options.annulee !== j && !fuit[o] && !(passe[o] && fam[o] === 'defense')) {
+      marquer(e, j, ACTIONS.parade.points, 'Parade');
     }
   }
 
@@ -653,7 +884,21 @@ export function jouerTour(
   const enchainementSuivant: [boolean, boolean] = [false, false];
   const initiativeSuivante: [boolean, boolean] = [false, false];
   const incontrableSuivant: [boolean, boolean] = [false, false];
+  const interditSuivant: [Interdit | undefined, Interdit | undefined] = [undefined, undefined];
+  const interdire = (qui: Joueur, i: Interdit) => {
+    const a = interditSuivant[qui] ?? {};
+    interditSuivant[qui] = {
+      actions: [...(a.actions ?? []), ...(i.actions ?? [])], familles: [...(a.familles ?? []), ...(i.familles ?? [])],
+      ...(i.seulement ?? a.seulement ? { seulement: i.seulement ?? a.seulement } : {}),
+      ...(i.raison ?? a.raison ? { raison: i.raison ?? a.raison } : {}),
+    };
+  };
+  const rabaisSuivant: [number, number] = [0, 0];
   const tombe = new Set<Joueur>();
+  const tombeFixe: [number | null, number | null] = [null, null]; // tentative de tombé à chance propre (Ceinture arrière, German suplex)
+  let periodePerdue: Joueur | null = null; // Fuite stratégique : 4e de la période
+  let matchPerdu: Joueur | null = null; // Fuite stratégique : 8e du combat
+  let finPeriodeCombo = false; // combo Bras roulé puis 1 jambe 2 jambe
 
   for (const j of LES_DEUX) {
     const o = autre(j);
@@ -663,11 +908,40 @@ export function jouerTour(
     if (options.annulee === j) continue; // action annulée (chaîne brisée) : aucun effet
 
     if (c.action === 'lutte') {
-      if (reussit(hasard, REGLES.lutte.chance) && options.rateTout !== j) {
-        const pts = reussit(hasard, 0.5) ? REGLES.lutte.pointsMin : REGLES.lutte.pointsMax;
+      const L = REGLES.lutte;
+      if (reussit(hasard, L.chance) && options.rateTout !== j) {
+        const pts = reussit(hasard, L.chanceUnPoint) ? L.pointsMin : L.pointsMax;
         marquer(e, j, pts, 'Lutte');
       } else {
         log(e, `${l.def.nom} lutte sans résultat.`);
+      }
+      // Au 4e tour de Lutte d'affilée, l'adversaire peut le faire tomber (mêmes chances qu'un combo).
+      l.luttesDAffilee = (l.luttesDAffilee ?? 0) + 1;
+      if (l.luttesDAffilee >= L.toursAvantTombe && options.rateTout !== o) {
+        log(e, `${l.def.nom} lutte depuis ${l.luttesDAffilee} tours : ${adv.def.nom} peut le faire tomber.`);
+        tombe.add(o);
+      }
+      continue;
+    }
+    if (c.action === 'fuite') {
+      const F = REGLES.fuite;
+      l.fuitesPeriode = (l.fuitesPeriode ?? 0) + 1;
+      l.fuitesCombat = (l.fuitesCombat ?? 0) + 1;
+      if (l.fuitesCombat >= F.matchPerdu) {
+        log(e, `${l.def.nom} a fui ${l.fuitesCombat} fois dans le combat : l'arbitre le disqualifie.`);
+        matchPerdu = j;
+      } else if (l.fuitesPeriode >= F.periodePerdue) {
+        log(e, `${l.def.nom} a fui ${l.fuitesPeriode} fois dans la période : il la perd.`);
+        periodePerdue = j;
+      } else if (l.fuitesPeriode === F.avertissement) {
+        log(e, `Avertissement de l'arbitre : à la prochaine fuite, ${l.def.nom} perd la période.`);
+      } else if (l.fuitesPeriode === F.point) {
+        // 2e fuite de la période : le fuyard perd 1 point (jamais sous 0).
+        const perdu = Math.min(l.score, F.pointsPerdus);
+        l.score -= perdu;
+        log(e, perdu > 0
+          ? `${l.def.nom} fuit encore : l'arbitre lui retire ${perdu} point.`
+          : `${l.def.nom} fuit encore : l'arbitre le rappelle à l'ordre (il n'a pas de point à perdre).`);
       }
       continue;
     }
@@ -683,19 +957,70 @@ export function jouerTour(
 
     const a = ACTIONS[c.action];
     const actionAdv = choix[o].action;
-    const opposee = passe[o] && actionAdv !== 'lutte' && actionAdv !== 'souffle' ? ACTIONS[actionAdv] : null;
+    const opposee = passe[o] && !sansFamille(actionAdv) ? ACTIONS[actionAdv] : null;
     let speDeclenchee = !!c.speciale;
 
     switch (a.famille) {
       case 'attaque': {
         if (l.bonusFeinte > 0) bonusUtilise[j] = true;
         const C = REGLES.combos;
-        if (l.derniereReussie === C.passageDansLeDos.avant && a.id === C.passageDansLeDos.apres) {
-          log(e, `Combo « Passage dans le dos » : ${l.def.nom} enchaîne matraquage et ceinture arrière (+${C.passageDansLeDos.points}).`);
-        } else if (l.derniereReussie === C.enchainementJambes.avant && a.id === C.enchainementJambes.apres) {
-          log(e, `Combo « Enchaînement aux jambes » : ${l.def.nom} passe de la simple à la double jambe (+${C.enchainementJambes.points}).`);
+        const combo = comboDebut[j];
+        if (combo === 'Passage arrière amenée au sol') {
+          log(e, `Combo « ${combo} » : ${l.def.nom} enchaîne matraquage et ceinture arrière (+${C.passageDansLeDos.points}).`);
+        } else if (combo === 'Enchaînement aux jambes') {
+          log(e, `Combo « ${combo} » : ${l.def.nom} passe de la simple à la double jambe (+${C.enchainementJambes.points}).`);
+        } else if (combo === 'Feinte puis Simple jambe') {
+          log(e, `Combo « ${combo} » : ${l.def.nom} feinte puis plonge sur la jambe (+${C.feinteSimple.points}).`);
+        } else if (combo === 'Double sortie de zone') {
+          log(e, `Combo « ${combo} » : ${l.def.nom} pousse encore son adversaire hors de la zone, averti pour passivité (+${C.sortieSortie.points}).`);
         }
-        marquer(e, j, valeurAttaque(e, j, a.id, endDebut), `${a.nom}${l.bonusFeinte > 0 ? ' + bonus de feinte' : ''}`);
+        if (combo === 'Bras roulé puis 1 jambe 2 jambe') {
+          // Le combo vaut 10 points en tout, et la période se termine.
+          log(e, `Combo « ${combo} » : ${l.def.nom} projette son adversaire, ${C.brasRouleProjection.points} points et fin de la période !`);
+          marquer(e, j, C.brasRouleProjection.points, combo);
+          finPeriodeCombo = true;
+        } else {
+          // Combat BD : la grosse attaque réussie sur une ouverture marque un bonus ; jamais plus de `maxPointsAction`.
+          const surOuverture = !!e.bd && estGrosseAttaque(a.id) && (l.ouverture ?? 0) > 0;
+          const brut = valeurAttaque(e, j, a.id, endDebut) + (surOuverture ? REGLES.combatBD.regles.bonusOuverture : 0);
+          marquer(e, j, e.bd ? Math.min(brut, REGLES.combatBD.regles.maxPointsAction) : brut,
+            `${a.nom}${l.bonusFeinte > 0 ? ' + bonus de feinte' : ''}${surOuverture ? ' + bonus d\'ouverture' : ''}`);
+        }
+        if (a.id === 'attaque_base') {
+          retirerEndurance(adv, REGLES.attaqueBase.perteEnduranceAdverse);
+          log(e, `L'attaque de ${l.def.nom} fatigue ${adv.def.nom} : −${REGLES.attaqueBase.perteEnduranceAdverse} d'endurance.`);
+        }
+        if (a.id === 'tour_hanche') {
+          retirerEndurance(adv, REGLES.tourHanche.perteEnduranceAdverse);
+          log(e, `${adv.def.nom} est étourdi par le tour de hanche : −${REGLES.tourHanche.perteEnduranceAdverse} d'endurance.`);
+        }
+        if (a.id === 'bras_roule' && zoneEndurance(adv.endurance, adv.def.enduranceMax, adv.def) === 'rouge' && reussit(hasard, REGLES.brasRoule.chance)) {
+          marquer(e, j, REGLES.brasRoule.points, `${a.nom} : ${adv.def.nom} est dans le rouge`);
+        }
+        if (a.id === 'grande_projection' && fam[o] === 'feinte') {
+          marquer(e, j, REGLES.unDeuxJambes.pointsSurFeinte, `${a.nom} sur une feinte : enchaînement au sol`);
+        }
+        if (a.id === 'simple_jambe') {
+          interdire(o, { actions: ['matraquage'] });
+          log(e, `${adv.def.nom} ne pourra pas matraquer au prochain tour.`);
+        }
+        if (a.id === 'ceinture_arriere') {
+          interdire(o, { familles: ['contre'] });
+          log(e, `${adv.def.nom} ne pourra pas contrer au prochain tour.`);
+          tombeFixe[j] = REGLES.ceintureArriere.chanceTombe;
+        }
+        if (a.id === 'german_suplex') tombeFixe[j] = REGLES.germanSuplex.chanceTombe;
+        if (combo === 'Changement de niveau puis Double jambe') {
+          // Fatigue l'adversaire : 2 d'endurance, puis le double à chaque nouveau combo du combat (2, 4, 8, puis 8).
+          const perte = Math.min(C.niveauDouble.perteMax, C.niveauDouble.perte * 2 ** (l.combosNiveauDouble ?? 0));
+          l.combosNiveauDouble = (l.combosNiveauDouble ?? 0) + 1;
+          retirerEndurance(adv, perte);
+          log(e, `Combo « ${combo} » : ${l.def.nom} épuise son adversaire, −${perte} d'endurance.`);
+        }
+        if (combo === 'Parade puis Tour de hanche') {
+          interdire(o, { seulement: [...C.paradeHanche.seulement] });
+          log(e, `Combo « ${combo} » : ${l.def.nom} enchaîne ; au prochain tour, son adversaire ne pourra que défendre ou feinter.`);
+        }
         if (c.speciale) tombe.add(j);
         break;
       }
@@ -703,23 +1028,41 @@ export function jouerTour(
       case 'defense': {
         const bloque = opposee?.famille === 'attaque';
         if (c.speciale) marquer(e, j, REGLES.speciale.pointsDefense, `${a.nom} spéciale : renversement`);
-        else if (a.points > 0 && bloque) {
-          const enPlus = a.id === 'sprawl' && opposee!.id === 'double_jambe' ? REGLES.sprawlSurDoubleJambe : 0;
-          marquer(e, j, a.points + enPlus, `${a.nom}${enPlus ? ' sur la double jambe' : ''}`);
+        else if (a.points > 0 && bloque && a.id !== 'parade') { // (la Parade a déjà marqué son point)
+          // Sprawl : 4 points quand il stoppe une Double jambe ou l'attaque qui terminait un combo, mais il lui coûte 2 d'endurance.
+          const surDouble = opposee!.id === 'double_jambe';
+          const gros = a.id === 'sprawl' && (surDouble || comboDebut[o] !== null);
+          const enPlus = gros ? REGLES.sprawlSurDoubleJambe : 0;
+          marquer(e, j, a.points + enPlus, `${a.nom}${gros ? (surDouble ? ' sur la double jambe' : ' sur un combo') : ''}`);
+          if (gros) {
+            retirerEndurance(l, REGLES.sprawlPerteEndurance);
+            log(e, `Ce gros sprawl coûte ${REGLES.sprawlPerteEndurance} d'endurance à ${l.def.nom}.`);
+          }
         }
         if (bloque && a.id === 'parade') {
           retirerEndurance(adv, REGLES.parade.perteAttaquant);
           log(e, `La parade de ${l.def.nom} fatigue ${adv.def.nom} : −${REGLES.parade.perteAttaquant} d'endurance.`);
         }
-        if (bloque && opposee!.points >= REGLES.grosseAttaqueBloquee.pointsMin) {
+        if (bloque && REGLES.grossesAttaques.includes(opposee!.id)) {
           retirerEndurance(adv, REGLES.grosseAttaqueBloquee.perte);
           log(e, `${adv.def.nom} s'épuise sur sa grosse attaque bloquée : −${REGLES.grosseAttaqueBloquee.perte} d'endurance.`);
         }
         if (a.id === 'esquive') {
           // L'esquive ne fait pas récupérer, mais peut donner l'initiative quand elle évite une attaque.
-          if (bloque && reussit(hasard, REGLES.esquive.chanceInitiative)) {
+          const vision = bloque && reussit(hasard, REGLES.esquive.chanceInitiative);
+          if (vision) {
             initiativeSuivante[j] = true;
             log(e, `${l.def.nom} esquive et gagne la Vision de jeu pour le prochain tour.`);
+          }
+          if (bloque) {
+            interdire(o, { actions: ['parade', 'defense'] });
+            log(e, `${adv.def.nom} ne pourra ni parer ni défendre au prochain tour.`);
+          }
+          // Monde ouvert seulement : une attaque aux jambes esquivée laisse une occasion de prendre le dos, si
+          // l'esquive a donné la Vision de jeu (le tirage ci-dessus ; `condition` « toujours » : à chaque fois).
+          const PD = REGLES.priseDeDos;
+          if (bloque && e.monde && PD.actif && PD.attaques.includes(opposee!.id) && (vision || PD.condition === 'toujours')) {
+            e.occasionDos = { joueur: j, periode: e.periode };
           }
         } else {
           const R = REGLES.recuperationDefense;
@@ -743,24 +1086,44 @@ export function jouerTour(
           const avant = l.derniereReussie;
           const feinteAvant = !!avant && ACTIONS[avant].famille === FC.avantFamille;
           const combo = avant === EC.avant ? EC.points : feinteAvant ? FC.points : 0;
-          if (avant === EC.avant) log(e, `Combo « Esquive et contre » : ${l.def.nom} prend l'attaque à contretemps (+${combo}).`);
+          if (avant === EC.avant) {
+            log(e, `Combo « Esquive et relance » : ${l.def.nom} prend l'attaque à contretemps (+${combo}), sa prochaine attaque coûtera ${EC.rabaisAttaque} de moins.`);
+            rabaisSuivant[j] = EC.rabaisAttaque;
+          }
           else if (combo) log(e, `Combo « Feinte et contre » : ${l.def.nom} a trompé son adversaire, puis prend son attaque (+${combo}).`);
           const renvoi = (moitie ? Math.ceil(v * REGLES.relance.partRenvoyee) : v) + combo;
           marquer(e, j, renvoi + ench + bf, `${a.nom} : ${moitie ? 'la moitié des points' : 'points'} de l'attaque renvoyés${extras}`);
-          const perte = perteDesequilibre(v);
+          const perte = REGLES.grossesAttaques.includes(opposee.id) ? REGLES.grosseAttaqueContree : perteDesequilibre(v);
           retirerEndurance(adv, perte * adv.def.enduranceMax);
           log(e, `${adv.def.nom} est déséquilibré et perd ${Math.round(perte * 100)} % d'endurance.`);
           if (a.id === 'cravate' && REGLES.attaquesAuxJambes.includes(opposee.id)) {
             retirerEndurance(adv, REGLES.cravate.perteEndurance);
-            log(e, `${l.def.nom} prend la tête en cravate : ${adv.def.nom} perd ${REGLES.cravate.perteEndurance} d'endurance de plus.`);
+            log(e, `${l.def.nom} raffute sur l'attaque aux jambes : ${adv.def.nom} perd ${REGLES.cravate.perteEndurance} d'endurance de plus.`);
           }
+          if (a.id === 'cravate') {
+            if (reussit(hasard, REGLES.cravate.chanceDos)) marquer(e, j, REGLES.cravate.pointsDos, `${a.nom} : passage dans le dos`);
+            if (reussit(hasard, REGLES.cravate.chanceAttaqueRatee)) {
+              adv.attaqueRatee = true;
+              log(e, `${adv.def.nom} est sonné par le raffut : sa prochaine attaque échouera.`);
+            }
+          }
+        } else if (a.id === 'relance' && c.speciale) {
+          // Relance spéciale sans point à renvoyer : amenée au sol (2) puis sortie (1), à coup sûr.
+          marquer(e, j, REGLES.relance.pointsSpecialeSansRenvoi + ench + bf, `${a.nom} spéciale : amenée au sol puis sortie${extras}`);
         } else if (a.id === 'relance' && opposee?.famille === 'defense') {
           marquer(e, j, REGLES.relance.pointsSurDefense + ench + bf, `${a.nom} : la défense est surprise${extras}`);
+        } else if (c.speciale && opposee?.famille === 'defense') {
+          marquer(e, j, REGLES.speciale.pointsContreSurDefense + ench + bf, `${a.nom} spécial : amenée au sol${extras}`);
         } else if (ench || bf) {
           marquer(e, j, ench + bf, `${a.nom} réussi :${extras.slice(2)}`);
         }
+        // Combat BD : ce blocage est remplacé par le verrou « contre réussi = pas de défense en face » (un seul verrou à la fois).
+        if (a.id === 'contre' && !e.bd) {
+          interdire(o, { actions: ['contre', 'relance'] });
+          log(e, `${adv.def.nom} ne pourra ni contrer ni relancer au prochain tour.`);
+        }
         if (c.speciale) {
-          const famAdv = actionAdv === 'lutte' || actionAdv === 'souffle' ? null : ACTIONS[actionAdv].famille;
+          const famAdv = fam[o];
           if (famAdv === 'attaque' || famAdv === 'feinte') tombe.add(j);
           else {
             speDeclenchee = false;
@@ -777,8 +1140,21 @@ export function jouerTour(
           log(e, `${l.def.nom} pourra enchaîner : +${REGLES.speciale.bonusEnchainementFeinte} si son attaque ou son contre réussit au prochain tour.`);
         } else if (a.id === 'changement_niveau') {
           incontrableSuivant[j] = true;
-          log(e, `${l.def.nom} change de niveau : son attaque du prochain tour ne pourra pas être contrée.`);
+          initiativeSuivante[j] = true;
+          log(e, `${l.def.nom} change de niveau : son attaque du prochain tour ne pourra pas être contrée, et il gagne la Vision de jeu.`);
         } else bonusSuivant[j] = true;
+        if (a.id === 'tricotage') {
+          // Chaque Tricotage réussi d'affilée use un peu plus le tricoteur ; le 2e d'affilée (et les suivants) marque.
+          const T = REGLES.tricotage, n = (l.tricotages ?? 0) + 1;
+          const perte = T.pertes[Math.min(n, T.pertes.length) - 1];
+          retirerEndurance(l, perte);
+          log(e, `${l.def.nom} tricote : −${perte} d'endurance pour lui.`);
+          if (comboDebut[j] === 'Tricotage') {
+            log(e, `Combo « Tricotage » : ${l.def.nom} tricote encore (+${T.points}).`);
+            marquer(e, j, T.points, 'combo Tricotage');
+            l.surcoutTricotage = (l.surcoutTricotage ?? 0) + T.surcout;
+          }
+        }
         if (a.id === 'matraquage') {
           retirerEndurance(adv, REGLES.matraquage.perteEndurance * adv.def.enduranceMax);
           adv.malusPrecisionTours = REGLES.matraquage.tours;
@@ -828,7 +1204,9 @@ export function jouerTour(
 
   // 7. Tentatives de tombé.
   for (const j of LES_DEUX) {
-    if (tombe.has(j) && tenterTombe(e, j, endDebut, hasard, options)) {
+    const tente = tombe.has(j) ? tenterTombe(e, j, endDebut, hasard, options)
+      : tombeFixe[j] !== null ? tenterTombe(e, j, endDebut, hasard, options, tombeFixe[j]!) : false;
+    if (tente) {
       finirCombat(e, j, 'tombe');
       return e;
     }
@@ -839,9 +1217,10 @@ export function jouerTour(
   for (const j of LES_DEUX) {
     const l = J[j];
     const aBout = l.endurance <= 0
-      || (!!e.infini && e.tourGlobal >= (e.epuisementDes ?? REGLES.infini.debutEpuisement) && actionsJouables(e, j).length === 0);
+      || (!!e.infini && e.tourGlobal >= (e.epuisementDes ?? REGLES.infini.debutEpuisement) && actionsHorsFuite(e, j).length === 0);
     l.toursSansEndurance = aBout ? l.toursSansEndurance + 1 : 0;
-    if (l.toursSansEndurance >= REGLES.toursSansEnduranceAvantTombe && options.rateTout !== autre(j)) {
+    // Hors durée infinie (09/12/2026) : plus de tombé automatique ; au 4e tour de Lutte, l'adversaire tente le tombé.
+    if (e.infini && l.toursSansEndurance >= REGLES.toursSansEnduranceAvantTombe && options.rateTout !== autre(j)) {
       log(e, `${l.def.nom} est épuisé depuis 3 tours et se fait tomber.`);
       finirCombat(e, autre(j), 'tombe');
       return e;
@@ -864,6 +1243,40 @@ export function jouerTour(
     }
   }
 
+  // Combat BD : préparations (ouverture, spéciale) et verrous du tour suivant (REGLES.combatBD.regles).
+  const ouvertureSuivante: [boolean, boolean] = [false, false], specialeSuivante: [boolean, boolean] = [false, false];
+  if (e.bd) {
+    const B = REGLES.combatBD.regles;
+    for (const j of LES_DEUX) {
+      const f = fam[j];
+      if (!f) continue;
+      const o = autre(j);
+      if (res[j] === 'gagne') {
+        // Ce que cette réussite est, pour les préparations : sa famille, et « petiteAttaque » pour une attaque de petit coût.
+        const id = choix[j].action as IdAction;
+        const quoi = [f as string, ...(f === 'attaque' && !estGrosseAttaque(id) ? ['petiteAttaque'] : [])];
+        const prepare = (cible: 'ouverture' | 'speciale') => sourcesPreparationBD(J[j], cible).some((x) => quoi.includes(x) && !(x === 'attaque'));
+        if (prepare('ouverture')) {
+          ouvertureSuivante[j] = true;
+          if (actionsDe(J[j]).some(estGrosseAttaque)) log(e, `${J[j].def.nom} a trouvé l'ouverture : ses grosses attaques sont prêtes au prochain tour.`);
+        }
+        if (prepare('speciale')) {
+          specialeSuivante[j] = true;
+          log(e, `${J[j].def.nom} a préparé son action spéciale.`);
+        }
+      }
+      // Un seul verrou à la fois : celui du combat BD ne s'ajoute pas à un blocage déjà posé par une action.
+      if (res[j] === 'perd' && f === 'defense' && !interditSuivant[j]) {
+        interdire(j, { familles: [B.verrouDefenseRatee as Famille], raison: 'defenseRatee' });
+        log(e, `Défense ratée : ${J[j].def.nom} ne pourra pas jouer de ${B.verrouDefenseRatee} au prochain tour.`);
+      }
+      if (res[j] === 'gagne' && f === 'contre' && !interditSuivant[o]) {
+        interdire(o, { familles: [B.verrouContreReussi as Famille], raison: 'contreAdverse' });
+        log(e, `Contre réussi : ${J[o].def.nom} ne pourra pas jouer de ${B.verrouContreReussi === 'defense' ? 'défense' : B.verrouContreReussi} au prochain tour.`);
+      }
+    }
+  }
+
   // 9. Préparation du tour suivant.
   for (const j of LES_DEUX) {
     // Bonus de feinte : relancé pour 2 tours par une feinte réussie, retiré une fois servi, sinon un tour de moins.
@@ -871,21 +1284,62 @@ export function jouerTour(
     J[j].bonusEnchainement = enchainementSuivant[j];
     J[j].initiative = initiativeSuivante[j];
     J[j].attaqueIncontrable = incontrableSuivant[j];
+    J[j].interdit = interditSuivant[j];
+    if (e.bd) {
+      const duree = REGLES.combatBD.regles.ouvertureTours + (atoutBD(J[j]).dureeEnPlus ?? 0);
+      J[j].ouverture = ouvertureSuivante[j] ? duree : Math.max(0, (J[j].ouverture ?? 0) - 1);
+      // La spéciale jouée consomme sa préparation.
+      J[j].specialePrete = specialeSuivante[j] ? duree : choix[j].speciale ? 0 : Math.max(0, (J[j].specialePrete ?? 0) - 1);
+    }
+    if (e.bd) {
+      // Recharges : un tour de moins pour celles qui courent, puis celle de l'action qui vient d'être jouée.
+      const r: Partial<Record<IdAction, number>> = {};
+      // Atouts : la feinte réussie du rusé enlève des tours en plus ; les recharges de l'endurant sont plus courtes.
+      const A = atoutBD(J[j]), joue = choix[j].action;
+      const enMoins = 1 + (res[j] === 'gagne' && !sansFamille(joue) && ACTIONS[joue].famille === 'feinte' ? A.feinteRecharge ?? 0 : 0);
+      for (const [k, n] of Object.entries(J[j].recharges ?? {})) if (n! > enMoins) r[k as IdAction] = n! - enMoins;
+      if (!sansFamille(joue) && options.sansReponse !== j) {
+        const court = A.rechargeEnMoins ?? 0;
+        const n = Math.max(0, rechargeDe(joue) - court);
+        if (n > 0) r[joue] = n;
+        const nf = Math.max(0, (REGLES.combatBD.regles.rechargeFamille[ACTIONS[joue].famille] ?? 0) - court);
+        if (nf > 0) for (const a of actionsDe(J[j])) if (a !== 'fuite' && ACTIONS[a].famille === ACTIONS[joue].famille) r[a] = Math.max(r[a] ?? 0, nf);
+      }
+      J[j].recharges = r;
+    }
+    J[j].rabaisAttaque = rabaisSuivant[j];
     const id = choix[j].action;
-    J[j].derniereReussie = res[j] === 'gagne' && id !== 'lutte' && id !== 'souffle' ? id : null;
+    const reussie = res[j] === 'gagne' && !sansFamille(id);
+    J[j].derniereReussie = reussie ? id as IdAction : null;
+    J[j].tricotages = reussie && id === 'tricotage' ? (J[j].tricotages ?? 0) + 1 : 0;
+    if (id !== 'lutte') J[j].luttesDAffilee = 0;
   }
   e.tourGlobal++;
 
   const ecart = J[0].score - J[1].score;
   if (e.termine) return e;
+  // Fuite stratégique : 8 dans le combat = combat perdu ; 4 dans la période = période perdue (le combat, s'il n'y en a qu'une).
+  const fautif = matchPerdu ?? periodePerdue;
+  if (fautif !== null) {
+    if (matchPerdu !== null || e.rapide) finirCombat(e, autre(fautif), 'periodes');
+    else finirPeriode(e, autre(fautif), 'fuites répétées de son adversaire');
+    return e;
+  }
+  // Combo Bras roulé puis 1 jambe 2 jambe : la période se termine tout de suite (pas en durée infinie).
+  if (finPeriodeCombo && !e.infini) {
+    const g = gagnantPeriode(e, hasard, options.rateTout);
+    if (e.rapide) { log(e, `Fin de la période sur le combo : ${J[0].score} - ${J[1].score}.`); finirCombat(e, g, 'periodes'); }
+    else finirPeriode(e, g, 'combo');
+    return e;
+  }
   if (e.infini) {
     // Durée infinie : le combat continue jusqu'au tombé (combo, action spéciale, épuisement) ou l'abandon.
     e.tour++;
     return e;
   }
   if (e.rapide) return finTourRapide(e, ecart, hasard, options.rateTout);
-  if (Math.abs(ecart) >= REGLES.ecartSuperiorite) {
-    finirPeriode(e, ecart > 0 ? 0 : 1, 'supériorité technique');
+  if (finParEcart(e)) {
+    // supériorité technique : la période est finie
   } else if (e.tour >= toursPeriode(e)) {
     finirPeriode(e, gagnantPeriode(e, hasard, options.rateTout), 'fin de la période');
   } else {

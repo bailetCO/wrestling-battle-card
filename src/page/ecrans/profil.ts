@@ -3,7 +3,7 @@
 
 import { blocMesReactions } from '../reactions';
 import { DIVISIONS, nationsCarriere, scoreSaison, texteSaison } from '../classement';
-import { niveauClub, niveauCompte } from '../collection';
+import { niveauClub, niveauCompte, sauver } from '../collection';
 import { compteCollections, doublesToutes } from './collection';
 import { compteActuel } from '../compte';
 import { ICONE_DIVISION, brancherPays, choixPays, pastilleMonBadge } from './classement';
@@ -14,12 +14,13 @@ import { fenetreNotifications } from './notifications';
 import { bandeauAvis, brancherAvis, fenetreAvis } from './avis';
 import { brancherPiedMenu, piedMenu } from './beta';
 import { icone } from './icones';
+import { REGLES } from '../../moteur/config';
+import { lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { blocBadges, blocStats, brancherBadges } from './badges';
 import { badgesGagnes, noterDivision, prochainBadge, statsPubliques } from '../stats-joueur';
 import { VERSION } from '../nouveautes';
 import { DEV, estAdmin } from '../dev';
 import { adminConnu, ficheAdminManquante } from '../admin';
-import { adresseBeta } from '../canal';
 import { sessionActuelle } from '../firebase';
 import { blocAdminCredit, brancherAdminCredit, textePass, verifierPortefeuille } from './portefeuille';
 import { blocAdminEvenement, brancherAdminEvenement } from './evenements';
@@ -40,17 +41,6 @@ export function allerAuBlocTournoi() { viserTournoi = true; location.hash = '#pr
 let viserPlus = false;
 export function allerAuMenuPlus() { viserPlus = true; location.hash = '#profil'; }
 
-// Onglet « Nouveauté » (Corentin, 10/12/2026) : la bêta 2.0 du monde ouvert. Pour l'instant visible par
-// l'administrateur seul ; il partage le lien à qui il veut (« un lien secret pour l'instant »).
-function blocNouveauteBeta(): string {
-  const lien = new URL(adresseBeta(), location.href).href;
-  return `<section class="bloc pf-nouveaute">
-        <h2>🆕 Nouveauté</h2>
-        <p>Tu peux tester le <b>monde ouvert</b> (bêta 2.0) : une partie d'essai à part. Ta vraie partie n'est pas touchée, et rien de ce que tu y gagnes ne revient ici.</p>
-        <a class="principal lien-bouton" href="${adresseBeta()}">Tester le monde ouvert</a>
-        <p class="note">Visible par toi seul pour l'instant. Lien à partager avec tes testeurs : <b>${echap(lien)}</b></p>
-      </section>`;
-}
 
 export function ecranProfil() {
   const c = S.collection;
@@ -68,7 +58,6 @@ export function ecranProfil() {
           <span>${pastilleNiveau(niveauCompte(c))}${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</span>
           ${indicateurCompte()}</div>
       </section>
-      ${adminConnu() ? blocNouveauteBeta() : ''}
       ${blocStats(statsPubliques(c))}
       ${blocBadges(badgesGagnes(c), 'Badges', prochainBadge(c))}
       ${blocMesReactions(c)}
@@ -126,6 +115,9 @@ export function ecranProfil() {
         ${vibrationsPossibles() ? bascule('data-pf-vib', 'Vibrations', reglages().vibrations) : ''}
         <button type="button" class="pf-interrupteur" data-pf-volume><span>${icone('son', 'pf-ico')} Volume et essai du son</span><i aria-hidden="true">›</i></button>
         ${bascule('data-pf-conseils', '<img class="pf-ico" src="personnages/darius/visage.webp" alt="" width="22" height="22"> Conseils de Darius', coupDePouceEnMarche())}
+        <button type="button" class="pf-interrupteur" data-pf-avatar><span><img class="pf-ico" src="ui/joueur-${c.avatar === 'lutteuse' ? 'lutteuse' : 'lutteur'}.webp" alt="" width="22" height="22"> Mon personnage</span><b data-pf-avatar-nom>${c.avatar === 'lutteuse' ? 'Lutteuse' : c.avatar === 'lutteur' ? 'Lutteur' : 'À choisir'}</b></button>
+        ${bascule('data-pf-bulles', 'Bulles de dialogue en couleurs vives', c.bulles === 'vif')}
+        <button type="button" class="pf-interrupteur" data-pf-carte><span>${icone('monde-carte', 'pf-ico')} Style de la carte</span><i>${REGLES.monde.carteGrande.nomsStyles[lireStyleCarte(c.carteStyle)]} ›</i></button>
         <button type="button" class="pf-interrupteur" data-pf-notifs><span>${icone('notification', 'pf-ico')} Notifications</span><i aria-hidden="true">›</i></button>
         <div class="pf-interrupteur fixe"><span>Langue</span><span class="pf-langues"><b>Français</b><small>English · bientôt</small></span></div>
         <div class="pf-interrupteur fixe"><span>Version</span><b>Bêta ${VERSION}</b></div>
@@ -163,6 +155,16 @@ export function ecranProfil() {
   app.querySelector('[data-pf-changer]')?.addEventListener('click', () => void changerDeCompte());
   app.querySelector('[data-pf-retour]')?.addEventListener('click', () => fenetreCompte('', true));
   // Refonte 2 (06/12/2026) : son et vibrations en interrupteurs ; le volume et l'essai restent dans leur fenêtre.
+  // Mon personnage (monde ouvert) : un appui passe de Lutteur à Lutteuse, et inversement.
+  app.querySelector<HTMLButtonElement>('[data-pf-avatar]')?.addEventListener('click', (ev) => {
+    c.avatar = c.avatar === 'lutteur' ? 'lutteuse' : 'lutteur';
+    sauver(c);
+    const b = ev.currentTarget as HTMLButtonElement;
+    b.querySelector('[data-pf-avatar-nom]')!.textContent = c.avatar === 'lutteuse' ? 'Lutteuse' : 'Lutteur';
+    b.querySelector('img')!.src = `ui/joueur-${c.avatar}.webp`;
+  });
+  app.querySelector<HTMLButtonElement>('[data-pf-carte]')?.addEventListener('click', (ev) => { c.carteStyle = styleCarteSuivant(c.carteStyle); sauver(c); (ev.currentTarget as HTMLElement).querySelector('i')!.textContent = `${REGLES.monde.carteGrande.nomsStyles[c.carteStyle]} ›`; });
+  basculer('[data-pf-bulles]', () => { c.bulles = c.bulles === 'vif' ? 'sombre' : 'vif'; sauver(c); return c.bulles === 'vif'; });
   basculer('[data-pf-son]', () => changerReglages({ son: !reglages().son }).son);
   basculer('[data-pf-vib]', () => changerReglages({ vibrations: !reglages().vibrations }).vibrations);
   app.querySelector('[data-pf-volume]')!.addEventListener('click', () => fenetreReglagesSon());

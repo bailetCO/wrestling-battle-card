@@ -1,0 +1,133 @@
+{
+ "titre": "Pièces à joindre — Toto",
+ "cle": "wbc-pieces-monde-toto-v1",
+ "soustitre": "Monde ouvert : Toto, le meilleur ami de Coco, qui se cache sur les îles avec les chaussures de Coco. Sa fiche personnage, ses 6 expressions, sa carte de lutteur (duel) et les Chaussures de Coco à gagner. Une fiche par message ChatGPT : joins les images dans l’ordre, colle le prompt.",
+ "fiches": [
+  {
+   "id": "monde-toto",
+   "nom": "Toto · fiche personnage",
+   "groupe": "Toto",
+   "quoi": "Fiche 4 vues (face, trois quarts, profil, dos) avec le visage de Toto, à faire en premier",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de TOTO, un personnage du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Ce personnage reprend les traits d'une personne RÉELLE, qui a donné son accord : le jeune homme des 5 PHOTOS jointes en premier (images 1 à 5). SON VISAGE, à reprendre trait pour trait d'après les photos (c'est le point le plus important de l'image) : jeune homme d'environ 25 ans, visage OVALE aux mâchoires marquées, peau HÂLÉE par le soleil, yeux BRUNS rieurs un peu plissés, sourcils bruns épais et droits, nez droit, grand SOURIRE franc et malicieux qui montre les dents, barbe de quelques jours brune (moustache légère et collier fin le long de la mâchoire). SES CHEVEUX : BRUNS foncés, LONGS jusqu'aux épaules, ONDULÉS, LÂCHÉS, un peu mouillés et décoiffés, raie au milieu, mèches qui tombent de chaque côté du visage (photos 1, 2 et 3 : c'est SA COIFFURE ACTUELLE, à reprendre ; sur les photos 4 et 5 il est plus jeune, cheveux courts : elles ne servent qu'à mieux voir son visage). PAS de lunettes, PAS de casquette, PAS de cheveux courts. Carrure ATHLÉTIQUE et sèche de lutteur : épaules larges, bras et abdominaux dessinés. On doit le reconnaître au premier coup d'œil, en version dessinée. Ne reprends PAS les vêtements, les bijoux ni les décors des photos. Image 6 : le style du jeu (Darius, le mentor) : reprends ce STYLE, pas ce personnage. Image 7 : le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, sourire malicieux.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- AUCUN logo sur cette tenue, aucune marque, aucun drapeau, aucun anneau olympique, aucun texte, aucun chiffre, aucune signature. Le logo WBC joint ne sert qu'à reprendre ses couleurs (orange et or) pour les accents de la tenue.\n\nLE PERSONNAGE : TOTO, le meilleur ami de Coco, le jeune homme des photos : un lutteur farceur, vif et toujours en train de courir, qui vient de « emprunter » les chaussures de lutte préférées de son ami et se cache partout sur l'île. Son visage, sa barbe de quelques jours et ses cheveux bruns longs et ondulés, exactement comme décrits plus haut. Sourire malicieux. Tenue de sportif en vadrouille : un sweat à capuche SANS manches VERT MENTHE (#4CD38A), ouvert sur un débardeur blanc, un short de sport bleu nuit (#17396F) à fin liseré orange, des chaussettes blanches et des baskets de course blanches. Un collier de petits coquillages blancs au cou. En bandoulière dans le dos, un PETIT SAC DE SPORT bleu nuit d'où dépassent, bien visibles, une PAIRE DE CHAUSSURES DE LUTTE montantes NOIR et OR (#E8B64C) attachées par leurs lacets (visibles surtout de profil et de dos). Aucun objet tenu en main.\n\nCouleur dominante (elle doit se voir de loin) : vert menthe, avec le short bleu nuit et les chaussures noir et or qui dépassent du sac bien visibles.",
+   "note": "Toto a donné son accord pour son image (Corentin, 10/12). Les photos sont recadrées sur lui seul. Joins les 5 photos EN PREMIER, puis Darius, puis le logo. Si on ne le reconnaît pas, redemande : « Même fiche, mais le visage doit ressembler davantage au jeune homme des photos : cheveux bruns longs ondulés, barbe de quelques jours. » Si une des 4 vues manque, redemande.",
+   "pieces": [
+    [
+     "Photo 1 de Toto (cheveux longs, sourire)",
+     "@page/photo-toto-1.jpg"
+    ],
+    [
+     "Photo 2 (visage, cheveux longs)",
+     "@page/photo-toto-2.jpg"
+    ],
+    [
+     "Photo 3 (en pied : sa carrure)",
+     "@page/photo-toto-3.jpg"
+    ],
+    [
+     "Photo 4 (visage de près, plus jeune)",
+     "@page/photo-toto-4.jpg"
+    ],
+    [
+     "Photo 5 (visage de près, plus jeune)",
+     "@page/photo-toto-5.jpg"
+    ],
+    [
+     "Style du jeu : Darius",
+     "public/personnages/darius/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/toto.png"
+  },
+  {
+   "id": "expressions-toto",
+   "nom": "Toto · 6 expressions",
+   "groupe": "Toto",
+   "quoi": "Planche de dialogue : neutre, content, surpris, défi, déçu, rire (buste, grille 3 × 2)",
+   "prompt": "Tu vas créer une PLANCHE de Toto, pour les dialogues du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Ce personnage reprend les traits d'une personne réelle, qui a donné son accord (le jeune homme des photos jointes en fin de message : son visage doit rester reconnaissable : visage ovale, peau hâlée, yeux bruns, barbe de quelques jours, cheveux BRUNS LONGS ondulés LÂCHÉS aux épaules, sans lunettes). Image 1 : sa FICHE PERSONNAGE, celle que tu as générée avec la fiche « Toto · fiche personnage » (sa tenue, sous 4 angles, et le rendu à garder). Image 2 : un portrait de dialogue d'un autre personnage (reprends son cadrage et son fond, pas son personnage).\n- Garde le personnage parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même carrure et même couleur de peau que sur sa fiche, sur toutes les cases.\n- MÊME TENUE que sur sa fiche personnage (image 1), à l'identique : mêmes vêtements, mêmes couleurs, mêmes accessoires portés, mêmes logos aux mêmes endroits. N'invente aucun autre logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Style du jeu (comme sur les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées, lumière de cinéma. Pas une photo, pas un rendu 3D.\n- Anatomie stricte : 1 tête, 2 bras, 5 doigts par main.\n\nFormat HORIZONTAL 1536 × 1024 : une GRILLE de 6 cases CARRÉES identiques (3 colonnes × 2 lignes, chaque case 512 × 512), collées les unes aux autres, SANS marge, SANS bordure, SANS trait de séparation, SANS texte ni numéro. Dans chaque case : Toto en BUSTE (tête et haut des épaules), légèrement de trois quarts, tête à la MÊME taille et à la MÊME place dans les 6 cases (visage centré dans la moitié haute), fond bleu nuit UNI #041E4E sans décor, comme le portrait de dialogue joint (image 2 : reprends son cadrage et son fond, pas son personnage). Seule l'expression change d'une case à l'autre, pour passer de l'une à l'autre dans un dialogue.\n\nLigne du haut, de gauche à droite :\nCASE 1 — NEUTRE : Toto calme et malin, petit sourire poli, regard droit vers nous.\nCASE 2 — CONTENT : grand sourire franc, yeux qui pétillent, il est heureux de nous voir.\nCASE 3 — SURPRIS : sourcils hauts, yeux grands ouverts, bouche entrouverte, pris sur le fait (on vient de le trouver dans sa cachette).\nLigne du bas, de gauche à droite :\nCASE 4 — DÉFI : regard déterminé, sourcils froncés, petit sourire en coin, menton relevé : il nous défie en duel.\nCASE 5 — DÉÇU : penaud, démasqué, petite moue, regard baissé, sourire résigné.\nCASE 6 — RIRE : il rit de bon cœur, bouche ouverte, yeux plissés, tête légèrement en arrière.",
+   "note": "À faire après sa fiche personnage : joins EN PREMIER l'image générée (generations/monde-createurs/toto.png), puis le portrait de dialogue, puis les 2 photos. Si les 6 têtes n’ont pas la même taille ou si la grille a des marges, redemande.",
+   "pieces": [
+    [
+     "Portrait de dialogue (cadrage et fond) — à joindre en 2e, après la fiche personnage générée",
+     "public/cocoach/expressions/neutre.webp"
+    ],
+    [
+     "Photo 1 de Toto (cheveux longs, sourire)",
+     "@page/photo-toto-1.jpg"
+    ],
+    [
+     "Photo 2 (visage, cheveux longs)",
+     "@page/photo-toto-2.jpg"
+    ]
+   ],
+   "joindreAussi": [
+    "generations/monde-createurs/toto.png"
+   ],
+   "sortie": "generations/monde-expressions/toto-expressions.png"
+  },
+  {
+   "id": "carte-toto",
+   "nom": "Toto · carte de lutteur (Champion du Monde)",
+   "groupe": "Toto",
+   "quoi": "Carte de lutteur de lutte libre, niveau Champion du Monde + présentation (pour le duel)",
+   "prompt": "Tu vas créer l'illustration de TOTO, lutteur de LUTTE LIBRE de niveau champion, pour Wrestling Battle Card, un jeu mobile de cartes de lutte (il a donné son accord pour son image). Les photos jointes le montrent.\n- Garde Toto parfaitement reconnaissable. SON VISAGE, à reprendre trait pour trait d'après les photos (c'est le point le plus important de l'image) : jeune homme d'environ 25 ans, visage OVALE aux mâchoires marquées, peau HÂLÉE par le soleil, yeux BRUNS rieurs un peu plissés, sourcils bruns épais et droits, nez droit, grand SOURIRE franc et malicieux qui montre les dents, barbe de quelques jours brune (moustache légère et collier fin le long de la mâchoire). SES CHEVEUX : BRUNS foncés, LONGS jusqu'aux épaules, ONDULÉS, LÂCHÉS, un peu mouillés et décoiffés, raie au milieu, mèches qui tombent de chaque côté du visage (photos 1 à 3 ; les photos 4 et 5, plus anciennes, ne servent qu'à mieux voir son visage). PAS de lunettes, PAS de casquette, PAS de cheveux courts. Carrure ATHLÉTIQUE et sèche de lutteur : épaules larges, bras et abdominaux dessinés. Pour le combat, ses cheveux longs sont tirés en arrière et attachés en demi-queue, quelques mèches libres autour du visage.\n- DÉCOR : l'arène WBC. Grande salle de championnat de nuit en « prime time » : tapis de lutte bleu (#0E2A5A à #17396F) avec l'anneau orange (#F2A33A), projecteurs venant du haut, foule dans les gradins dans la pénombre, écrans géants flous en arrière-plan qui montrent le logo joint.\n- TENUE : le maillot WBC. Maillot de lutte (singlet) rouge profond (#C8202F) avec deux bandes latérales or (#E8B64C) et le petit logo joint brodé sur la poitrine, sobre. L'adversaire, s'il y en a un, porte la même coupe en bleu (#1F4FA8). Aux pieds, des CHAUSSURES DE LUTTE montantes NOIR et OR (#E8B64C), bien visibles (ce sont celles qu'il a empruntées à son ami Coco), sans marque.\n- Style des cartes du jeu (comme la carte Classique jointe) : illustration PEINTE façon manga sportif (pas une photo, pas un rendu photoréaliste : coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS autour des personnages, aplats de couleurs franches, ombres dessinées), lumière de cinéma, direction artistique « Finale olympique en prime time » (nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A en accent, or #E8B64C).\n- Les autres personnes (élèves, adversaires, arbitre, public) sont des personnages inventés, au visage différent des photos.\n- Anatomie stricte : chaque personne a exactement 1 tête, 2 bras et 2 jambes, aucun membre en trop.\n- Aucune marque, aucun logo de club ou de sponsor, aucun drapeau de fédération, aucun anneau olympique ; pas de cadre, pas de bandeau, pas de nom écrit, pas de chiffre, pas de signature : le jeu ajoute le nom, la rareté et les statistiques.\n- Format VERTICAL 1024 × 1536, l'illustration remplit TOUTE la carte : visage et haut du corps dans la MOITIÉ HAUTE (tête vers 20 à 35 % de la hauteur), rien d'important dans les 8 % du haut (le nom y est écrit), moitié basse lisible mais sans détail essentiel (les statistiques et les actions s'y affichent), marge de 5 % sur les côtés.\n- Puis fais UNE PRÉSENTATION : même personne, même tenue, buste de face, regard vers nous, fond flou du même décor, format HORIZONTAL 1536 × 1024.\n\nDEUX IMAGES :\nIMAGE 1 — la CARTE, niveau CHAMPION DU MONDE : Toto vient de gagner sa finale de lutte libre. Debout au centre du tapis, un genou encore fléchi, il lève un poing vers le ciel en criant de joie, l'autre main montre fièrement ses chaussures noir et or ; médaille d'or au cou, confettis dorés et projecteurs derrière lui, regard vers nous.\nIMAGE 2 — la PRÉSENTATION décrite plus haut (buste de face, format horizontal).",
+   "note": "Pas de drapeau, pas de bande tricolore ni le mot « France » sur la tenue (règle du jeu tant que la fédération n'a pas donné son accord) : sa nationalité est écrite par le jeu. Joins les 5 photos, puis le logo, puis la carte Classique (style).",
+   "pieces": [
+    [
+     "Photo 1 de Toto (cheveux longs, sourire)",
+     "@page/photo-toto-1.jpg"
+    ],
+    [
+     "Photo 2 (visage, cheveux longs)",
+     "@page/photo-toto-2.jpg"
+    ],
+    [
+     "Photo 3 (en pied : sa carrure)",
+     "@page/photo-toto-3.jpg"
+    ],
+    [
+     "Photo 4 (visage de près, plus jeune)",
+     "@page/photo-toto-4.jpg"
+    ],
+    [
+     "Photo 5 (visage de près, plus jeune)",
+     "@page/photo-toto-5.jpg"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Carte Classique (style)",
+     "public/createurs/malik/classique/champion.webp"
+    ]
+   ],
+   "sorties": {
+    "champion": "generations/lutteur-toto/champion.png",
+    "presentation": "generations/lutteur-toto/presentation.png"
+   }
+  },
+  {
+   "id": "objet-chaussures-coco",
+   "nom": "Les Chaussures de Coco · édition spéciale Nemea",
+   "groupe": "Objet à gagner",
+   "quoi": "Icône d’objet (1536 × 1024, fond gris #808080) : ce que Toto laisse tomber s’il perd le duel",
+   "prompt": "FICHE DE STYLE — Wrestling Battle Card\nJeu mobile de cartes à collectionner de lutte olympique.\nDirection : « Finale olympique en prime time ». Interface de jeu mobile en volume, lisible et généreuse (formes épaisses, biseaux, ombres franches, comme les grands jeux mobiles), mais rendu SEMI-RÉALISTE PEINT, cohérent avec des illustrations de lutteurs semi-réalistes : lumière de cinéma, matières crédibles, profondeur.\nPalette : bleu tapis de lutte (#0E2A5A à #17396F), nuit d'arène presque noire (#061127), rouge coin (#E5394A), bleu coin (#5FB0FF), orange zone de passivité (#F2A33A) en accent, or (#E8B64C) réservé au légendaire et à la victoire.\nMatières : mousse de tapis de lutte, métal brossé, chrome, cuir, foil holographique.\nLumière : projecteurs d'arène venant du haut, halos doux, vignettage sombre sur les bords.\nINTERDITS : aucun texte, aucune lettre, aucun chiffre, aucun logo ni marque réelle (pas d'anneaux olympiques, pas de logo de fédération), aucun personnage sauf si demandé, pas de style cartoon ou chibi, pas de violet cosmique, pas de filigrane.\n\nEXCEPTION aux interdits : l'emblème NEMEA joint (image 2) est le seul logo autorisé, c'est le partenaire du jeu.\n\nCrée une image HORIZONTALE 1536 × 1024 px d'UN SEUL objet de jeu mobile, fond gris neutre uni #808080, aucune bordure dessinée, l'objet bien centré, loin des bords. Même style que les chaussures Nemea jointes (image 1) : objet en volume, vu légèrement de trois quarts, contour net, ombre douce sous l'objet, même lumière.\nL'OBJET — les CHAUSSURES DE COCO, ÉDITION SPÉCIALE : une paire de chaussures de lutte MONTANTES, modèle de champion, posées l'une contre l'autre. Cuir NOIR mat, grande flamme OR (#E8B64C) sur le côté, semelle fine orange (#F2A33A), lacets or, languette haute avec l'emblème Nemea joint, petit et net. Elles ont VÉCU : cuir un peu patiné, plis de flexion, un lacet défait qui traîne. Un fin halo doré autour de la paire (objet très rare).\nAucun personnage, aucun texte, aucun autre logo.",
+   "note": "L'objet change chaque semaine (Corentin, 10/12) : les prochaines affaires de Coco « édition spéciale » seront ajoutées ici au fur et à mesure.",
+   "pieces": [
+    [
+     "Chaussures Nemea du jeu (style à reprendre)",
+     "public/ui/icones/objet-nemea-chaussures-3.webp"
+    ],
+    [
+     "Emblème Nemea",
+     "direction-artistique/icones/references/nemea-embleme.png"
+    ]
+   ],
+   "sortie": "generations/monde-objets/chaussures-coco-speciale.png"
+  }
+ ]
+}

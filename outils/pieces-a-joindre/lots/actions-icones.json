@@ -1,0 +1,51 @@
+{
+ "titre": "Pièces à joindre — Logos des actions de lutte",
+ "soustitre": "Les logos des actions (sur les cartes, dans la Forge, en combat) sont aujourd'hui de simples traits. 2 planches à générer : les 23 actions, les 4 familles et les stats.",
+ "cle": "wbc-pieces-actions-icones-v1",
+ "fiches": [
+  {
+   "id": "actions-planche-1",
+   "nom": "Planche 1 : les 15 actions de départ et l'étoile",
+   "groupe": "Logos des actions",
+   "quoi": "16 icônes en grille 4 × 4, fond bleu nuit uni",
+   "sortie": "generations/actions-icones/planche-1.png",
+   "prompt": "Tu vas créer une PLANCHE de 16 ICÔNES D'ACTIONS DE LUTTE pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique.\nLes 3 images jointes sont des icônes déjà dans le jeu : reprends EXACTEMENT leur style (objet seul en volume, rendu brillant façon jeu mobile, épais contour sombre arrondi, reflets doux, léger éclairage par le haut).\n- Format CARRÉ 1024 × 1024, grille régulière de 4 colonnes × 4 lignes : 16 cases de 256 × 256, sans trait de séparation.\n- Fond UNI bleu nuit #041E4E sur toute l'image (aucun dégradé, aucune ombre portée sur le fond, aucun cadre).\n- Une seule icône par case, bien centrée, qui occupe environ 80 % de la case, sans toucher les cases voisines.\n- Chaque icône montre le GESTE de lutte avec deux petites silhouettes de lutteurs très simplifiées (mannequins lisses, sans visage, sans cheveux détaillés) : un lutteur à la couleur de la famille qui fait le geste, un lutteur gris-bleu qui le subit. Le geste doit se lire en tout petit (44 px).\n- Les 16 icônes, dans cet ordre (de gauche à droite, puis ligne suivante) :\n  Case 1 : ATTAQUE (rouge) : attaque simple : le lutteur rouge avance, bras tendus vers les jambes de l'autre.\n  Case 2 : SIMPLE JAMBE (rouge) : le lutteur rouge attrape UNE jambe de l'autre et la soulève.\n  Case 3 : DOUBLE JAMBE (rouge) : le lutteur rouge plonge et ceinture LES DEUX jambes de l'autre.\n  Case 4 : CEINTURE ARRIÈRE (rouge) : le lutteur rouge est derrière l'autre et le ceinture à la taille.\n  Case 5 : BRAS ROULÉ (rouge) : le lutteur rouge tient le bras de l'autre et le fait rouler par-dessus son dos.\n  Case 6 : 1 JAMBE 2 JAMBES (rouge) : le lutteur rouge tient une jambe et attrape la deuxième, l'autre bascule en arrière.\n  Case 7 : GERMAN SUPLEX (rouge) : le lutteur rouge, derrière, soulève l'autre en arc de cercle par-dessus lui (grand suplex arrière).\n  Case 8 : DÉFENSE (vert) : le lutteur vert en garde basse, solide, mains en avant, un petit bouclier vert derrière lui.\n  Case 9 : PARADE (vert) : le lutteur vert écarte d'une main le bras de l'autre.\n  Case 10 : ESQUIVE (vert) : le lutteur vert fait un pas de côté, l'autre passe dans le vide (traits de vitesse).\n  Case 11 : SPRAWL (vert) : le lutteur vert jette ses jambes en arrière et écrase de la poitrine le dos de l'autre qui plongeait.\n  Case 12 : CONTRE (violet) : le lutteur violet retourne l'attaque de l'autre : deux flèches violettes qui s'inversent autour d'eux.\n  Case 13 : RELANCE (violet) : le lutteur violet repart aussitôt à l'attaque : une flèche violette en boucle qui repart vers l'avant.\n  Case 14 : FEINTE (jaune) : le lutteur jaune fait semblant d'aller à gauche (silhouette fantôme transparente) et part à droite.\n  Case 15 : MATRAQUAGE (jaune) : le lutteur jaune pousse la tête et la nuque de l'autre vers le bas à petits coups de main (ondes jaunes en zigzag).\n  Case 16 : ÉTOILE POSÉE : une étoile dorée à cinq branches, bombée, brillante (pas de lutteur dans cette case).\n- Couleurs des familles : ATTAQUE rouge-orangé #E8623C, DÉFENSE vert #46B36B, CONTRE violet #9B7BE8, FEINTE jaune or #F2C84B.\n- Lutte olympique uniquement : aucun coup de poing, aucun coup de pied, aucune clé dangereuse, aucun sang.\n- Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau de pays, aucun visage reconnaissable.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "pieces": [
+    [
+     "Icône du jeu : sac",
+     "public/ui/icones/bouton-sac.webp"
+    ],
+    [
+     "Icône du jeu : tableau des quêtes",
+     "public/ui/icones/bouton-quetes.webp"
+    ],
+    [
+     "Icône du jeu : bulle",
+     "public/ui/icones/bouton-parler.webp"
+    ]
+   ]
+  },
+  {
+   "id": "actions-planche-2",
+   "nom": "Planche 2 : les 7 nouvelles actions, les familles et les stats",
+   "groupe": "Logos des actions",
+   "quoi": "16 icônes en grille 4 × 4, fond bleu nuit uni",
+   "sortie": "generations/actions-icones/planche-2.png",
+   "prompt": "Tu vas créer une PLANCHE de 16 ICÔNES D'ACTIONS DE LUTTE pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique.\nLes 3 images jointes sont des icônes déjà dans le jeu : reprends EXACTEMENT leur style (objet seul en volume, rendu brillant façon jeu mobile, épais contour sombre arrondi, reflets doux, léger éclairage par le haut).\n- Format CARRÉ 1024 × 1024, grille régulière de 4 colonnes × 4 lignes : 16 cases de 256 × 256, sans trait de séparation.\n- Fond UNI bleu nuit #041E4E sur toute l'image (aucun dégradé, aucune ombre portée sur le fond, aucun cadre).\n- Une seule icône par case, bien centrée, qui occupe environ 80 % de la case, sans toucher les cases voisines.\n- Chaque icône montre le GESTE de lutte avec deux petites silhouettes de lutteurs très simplifiées (mannequins lisses, sans visage, sans cheveux détaillés) : un lutteur à la couleur de la famille qui fait le geste, un lutteur gris-bleu qui le subit. Le geste doit se lire en tout petit (44 px).\n- Les 16 icônes, dans cet ordre (de gauche à droite, puis ligne suivante) :\n  Case 1 : TIRADE DE BRAS (rouge) : le lutteur rouge tire le bras de l'autre et passe dans son dos.\n  Case 2 : SORTIE DE ZONE (rouge) : le lutteur rouge pousse l'autre hors du cercle orange du tapis.\n  Case 3 : RAFFUT (violet) : le lutteur violet repousse la tête de l'autre du plat de la main, bras tendu.\n  Case 4 : TOUR DE HANCHE (rouge) : le lutteur rouge fait basculer l'autre par-dessus sa hanche.\n  Case 5 : CHANGEMENT DE NIVEAU (jaune) : le lutteur jaune se baisse d'un coup, genoux pliés, une flèche jaune vers le bas.\n  Case 6 : TRICOTAGE (jaune) : les deux lutteurs debout se battent pour les prises de mains, avant-bras croisés (lutte de mains).\n  Case 7 : FUITE STRATÉGIQUE (rouge) : le lutteur rouge recule à petits pas, mains levées, traces de pas derrière lui.\n  Case 8 : ACTION SPÉCIALE : un éclair doré dans une étoile orange, très brillant (pas de lutteur).\n  Case 9 : FAMILLE ATTAQUE : un rond rouge-orangé bombé avec une flèche blanche épaisse vers la droite (pas de lutteur).\n  Case 10 : FAMILLE DÉFENSE : un rond vert bombé avec un bouclier blanc (pas de lutteur).\n  Case 11 : FAMILLE CONTRE : un rond violet bombé avec deux flèches blanches qui se croisent (pas de lutteur).\n  Case 12 : FAMILLE FEINTE : un rond jaune or bombé avec un zigzag blanc (pas de lutteur).\n  Case 13 : FORCE : un haltère court doré et bleu (pas de lutteur).\n  Case 14 : RÉCUPÉRATION : un cœur vert avec une petite flèche qui tourne (pas de lutteur).\n  Case 15 : ENDURANCE : un éclair jaune dans un rond bleu nuit (pas de lutteur).\n  Case 16 : COÛT D'UNE ACTION : une goutte de sueur bleue brillante (pas de lutteur).\n- Couleurs des familles : ATTAQUE rouge-orangé #E8623C, DÉFENSE vert #46B36B, CONTRE violet #9B7BE8, FEINTE jaune or #F2C84B.\n- Lutte olympique uniquement : aucun coup de poing, aucun coup de pied, aucune clé dangereuse, aucun sang.\n- Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau de pays, aucun visage reconnaissable.\n- Une seule image, sans cadre blanc autour, sans signature.",
+   "pieces": [
+    [
+     "Icône du jeu : sac",
+     "public/ui/icones/bouton-sac.webp"
+    ],
+    [
+     "Icône du jeu : tableau des quêtes",
+     "public/ui/icones/bouton-quetes.webp"
+    ],
+    [
+     "Icône du jeu : bulle",
+     "public/ui/icones/bouton-parler.webp"
+    ]
+   ]
+  }
+ ]
+}

@@ -3,6 +3,9 @@
 // sans que le jeu démarre (rien n'est lu ni écrit dans leur sauvegarde).
 
 import './style.css';
+import './collection-monde.css';
+import './montre.css';
+import './trottinette.css';
 import { versionTest } from './canal';
 import { adminConnu, verifierAdmin } from './admin';
 import { afficherPorteTest } from './ecrans/porte-test';

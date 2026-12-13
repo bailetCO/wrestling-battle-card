@@ -1,6 +1,7 @@
 // Défi du jour (0.96.0, plan validé par Corentin le 05/12/2026) : la tuile de l'écran Combat, le lancement et
 // la fin du combat. Règles : src/page/defi-jour-regles.ts ; chiffres et liste de Claude : DEFI_JOUR, DEFIS_JOUR.
 
+import { noterMystereDefi } from '../mystere';
 import { REGLES, trouverLutteur, type EtatCombat } from '../../moteur';
 import { NOM_RARETE } from '../carte';
 import { gagnerMedailles, joindreGains, joindreObjets, ouvrirBooster, sauver, type Booster } from '../collection';
@@ -57,6 +58,17 @@ export function blocDefiJour(): string {
   </section>`;
 }
 
+// Monde ouvert (étape B2) : ce que dit le personnage du Défi du jour.
+export function resumeDefiJour(): { etat: 'neuf' | 'encours' | 'fait' | 'ferme'; essais: number; adversaire: string; texte: string } {
+  const d = defiDuJour(), e = etat();
+  const carte = trouverLutteur(d.carte), adv = trouverLutteur(d.adversaire);
+  const ouvert = S.collection.combatsOrdi >= REGLES.chrono.combatsSansChrono;
+  return {
+    etat: !ouvert ? 'ferme' : e.reussi ? 'fait' : e.essais ? 'encours' : 'neuf', essais: e.essais, adversaire: adv.nom,
+    texte: `${texteCondition(d.condition)} avec ${carte.nom} (carte prêtée) contre ${adv.nom}.`,
+  };
+}
+
 export function brancherDefiJour(racine: ParentNode) {
   racine.querySelector('[data-defi-jour]')?.addEventListener('click', () => lancerDefiJour());
 }
@@ -87,6 +99,7 @@ export function finDefiJour(d: DefiJour, e: EtatCombat, moi: 0 | 1): { paquet: {
   if (r.medailles) boosters = joindreGains(boosters, gagnerMedailles(S.collection, r.medailles));
   if (r.pieces) { S.collection.dollars += r.pieces; boosters = joindreObjets(boosters, [], r.pieces, 'Défi du jour'); }
   if (r.jetons) gagnerJetons(S.collection, r.jetons);
+  noterMystereDefi(S.collection, jour); // quête mystère du facteur : plusieurs jours d'affilée
   sauver(S.collection);
   const pc = Math.round(partEssai(st.essais) * 100);
   return {

@@ -7,6 +7,7 @@ import { CHAMPIONS, LUTTEURS, NATIONS, REGLES, creerHasard, niveauCarte, trouver
 import { fonctionVisible, type IdFonction } from './menu';
 import { semaineDe } from './pass';
 import { monBonusEquipe } from './mon-equipe';
+import { gagnerXp } from './mon-lutteur';
 import {
   carteConnue, cartesPossedees, gagnerMedailles, gradeDe, joindreGains, joindreObjets, nbExemplaires, nbStyles, niveauClub, niveauCompte, ouvrirBooster, placesClub, prochaineFusion,
   type Booster, type Collection,
@@ -340,6 +341,7 @@ export function noterQuete(c: Collection, ev: EvenementQuete, jour: string, hasa
     if (def.difficulte === 'unique') c.quetes.uniques.push(def.id);
     const r = def.recompense ?? Q().recompenses[def.difficulte as 'facile' | 'moyenne' | 'difficile'];
     faites.push({ titre: def.texte(q.param), ...donner(c, r, hasard) });
+    gagnerXp(c, 'queteJour'); // Mon lutteur (monde ouvert) : une quête du jour réussie lui donne de l'expérience
   }
   if (!c.quetes.bonus && liste.length === 3 && liste.every((q) => q.faite)) {
     c.quetes.bonus = true;

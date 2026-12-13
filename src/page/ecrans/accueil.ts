@@ -1,4 +1,3 @@
-import { lancerPremierCombat } from './tutoriel';
 import { beachVisible } from '../beach';
 import { CLE_FIN_PRISE_EN_MAIN, SCENE_FIN_PRISE_EN_MAIN, enPriseEnMain, estPremierJour, finPriseEnMainAAnnoncer } from '../prise-en-main';
 import { CLE_LENDEMAIN, accueilLendemainAMontrer, recompensesBrillent, texteAccueilLendemain } from '../lendemain';
@@ -7,12 +6,13 @@ import { proposerCompte, quandLibre } from './retour';
 import { annoncerDeblocages } from './deblocage';
 import { NB_QUETES_PERSO, actionsAChoisir, iconeRouge } from '../personnage-quetes';
 import { adminConnu } from '../admin';
+import { versionApercu } from '../canal';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { lirePhotosEnAttente } from '../photos';
 import { ID_PERSONNAGE, enregistrerPersonnage, personnageComplet } from '../personnage';
 import { dosDe, offrirStylePersonnage } from '../series';
 import { anglePivot, angleRetour, estAppui, montreDos } from '../pivot-carte';
-import { darius, doitCreerPersonnage, ecranCreationPersonnage } from './personnage';
+import { darius } from './personnage';
 import { proposerNotifications } from './notifications';
 import { verifierPortefeuille } from './portefeuille';
 import { infoRondTournoi, verifierTournoiNoel } from './tournoi-noel';
@@ -49,6 +49,7 @@ import { buffDe, fusionPrete, sauvegardeAbimee, sauvegardeReprise, cartesATrouve
 import { saisonOuverte } from '../saison';
 import { DEV, estAdmin } from '../dev';
 import { marquesVisibles } from '../marques';
+import { nonLusDuHall } from './hall';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
 import { compteActuel } from '../compte';
 import { tuileVisible } from '../menu';
@@ -198,9 +199,8 @@ export function ecranAccueil(message = '') {
     if (changement) { location.hash = '#profil'; return; }
     if (location.hash) history.replaceState(null, '', location.pathname);
     // Nouveau joueur (06/12/2026) : Darius cherche du renfort, une période guidée, puis il crée son lutteur.
-    if (doitCreerPersonnage() && !S.collection.tutorielFini) lancerPremierCombat();
-    else if (doitCreerPersonnage()) ecranCreationPersonnage();
-    else ecranMenu();
+    // Bêta 2.0 (13/12/2026) : un nouveau joueur va droit dans le monde ouvert, au début de l'histoire (le Hall).
+    location.replace('#monde');
     if (bonus) afficherBandeauTest(bonus);
   });
   app.querySelector<HTMLInputElement>('#pseudo')!.focus();
@@ -286,6 +286,8 @@ function boutonModes(): string {
 interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string; pastille?: number }
 // Photos en attente (administrateur) : le même nombre sur le rond « Modes » et sur la tuile « Tableau de bord ».
 let photosEnAttente = 0;
+// Le Hall d'accueil (10/12/2026) : annonces, mises à jour, aventures. La pastille : ce qui reste à lire.
+const entreeHall = (): EntreeMode => ({ href: '#hall', nom: R_.hall.nom, ico: 'monde-navette', detail: 'Annonces et aventures', pastille: nonLusDuHall() || undefined });
 function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
   const c = S.collection;
   const e = etapeArene(c);
@@ -312,6 +314,8 @@ function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
       { href: '#social', nom: 'Social', ico: 'social', detail: 'Amis, pôles, parrainage', verrou: verrou('social') },
     ] },
   ];
+  // Bêta 2.0 (13/12/2026) : le monde ouvert est pour tous ; l'aperçu y ajoute ses scènes d'essai.
+  cat.unshift({ titre: 'Monde ouvert', entrees: [{ href: '#monde', nom: 'Monde ouvert', ico: 'carriere', detail: versionApercu ? 'Aperçu d’essai' : 'Bêta 2.0 : l’aventure de Saint-Barth' }, entreeHall(), ...(versionApercu ? [{ href: '#scenes', nom: 'Scènes d’essai', ico: 'reglages', detail: 'Aller droit à un lieu ou une situation' }] : [])] });
   if (adminConnu()) cat.push({ titre: 'Administration', entrees: [{ href: '#tableau', nom: 'Tableau de bord', ico: 'reglages', detail: photosEnAttente ? `${photosEnAttente} photo${photosEnAttente > 1 ? 's' : ''} à vérifier` : 'Photos à vérifier, joueurs', pastille: photosEnAttente }] });
   return cat;
 }

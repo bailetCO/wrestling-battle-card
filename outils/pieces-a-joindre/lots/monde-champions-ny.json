@@ -1,0 +1,117 @@
+{
+ "titre": "Pièces à joindre — Champions de New York",
+ "cle": "wbc-pieces-monde-champions-ny-v1",
+ "soustitre": "Les cinq champions de quartier de New York (une arène chacun). Une fiche par message ChatGPT : joins les images dans l'ordre, colle le prompt. L'image montre le personnage sous 4 angles, pour fabriquer ensuite son modèle 3D, son visage et sa carte.",
+ "fiches": [
+  {
+   "id": "champion-ny-tyrell-banks",
+   "nom": "Tyrell Banks · Harlem",
+   "groupe": "Champions de New York",
+   "quoi": "Fiche personnage : 4 vues en pied",
+   "note": "Champion de quartier (Harlem, attaquant). Personnage inventé : s'il ressemble à quelqu'un de connu, redemande. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. » Sortie : generations/monde-champions-ny/tyrell-banks.png",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Tyrell Banks, le CHAMPION DE HARLEM, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est l'un des cinq champions de quartier de New York que le joueur affronte dans une arène : un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle, à aucun lutteur ni à aucune célébrité). Les 2 premières images jointes montrent le style du jeu (Darius, le mentor, puis une illustration du jeu) : reprends ce STYLE, pas ces personnages. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D, son visage pour les dialogues et sa carte à collectionner : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- UN CHAMPION QUI EN IMPOSE : tenue de lutteur de haut niveau très travaillée (coupes nettes, empiècements, bandes, liserés), aux couleurs de son quartier. Sportif et moderne : pas de costume de fantaisie, pas d'armure, pas d'arme, pas de masque, pas de ceinture de catch.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, expression de son caractère.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les vues où il est visible). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun nom de ville ou d'équipe, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE (Harlem, style de lutte : attaquant) : un lutteur puissant d'environ 25 ans, peau noire, carrure large et épaules massives, regard franc et grand sourire de défi. Cheveux très courts avec un dégradé net sur les côtés, barbe courte bien taillée. Maillot de lutte (singlet) rouge brique #B5654A à bandes latérales or, le logo WBC joint sur la poitrine. Par-dessus, une veste d'échauffement ouverte rouge brique à col et poignets côtelés crème, liserés or. Chaussures de lutte montantes noires à lacets rouges. Genouillère noire au genou droit, bandes de strap blanches aux poignets. Une serviette crème posée sur une épaule.\n\nCouleur dominante (elle doit se voir de loin) : rouge brique #B5654A et crème, touches d'or.",
+   "pieces": [
+    [
+     "Style du jeu : Darius",
+     "public/personnages/darius/visage.webp"
+    ],
+    [
+     "Style du jeu : illustration",
+     "public/ui/fonds/carriere.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ]
+  },
+  {
+   "id": "champion-ny-grace-whitman",
+   "nom": "Grace Whitman · Upper East Side",
+   "groupe": "Champions de New York",
+   "quoi": "Fiche personnage : 4 vues en pied",
+   "note": "Champion de quartier (Upper East Side, technicienne). Personnage inventé : s'il ressemble à quelqu'un de connu, redemande. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. » Sortie : generations/monde-champions-ny/grace-whitman.png",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Grace Whitman, la CHAMPIONNE DE L'UPPER EAST SIDE, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est l'un des cinq champions de quartier de New York que le joueur affronte dans une arène : un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle, à aucun lutteur ni à aucune célébrité). Les 2 premières images jointes montrent le style du jeu (Darius, le mentor, puis une illustration du jeu) : reprends ce STYLE, pas ces personnages. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D, son visage pour les dialogues et sa carte à collectionner : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- UN CHAMPION QUI EN IMPOSE : tenue de lutteur de haut niveau très travaillée (coupes nettes, empiècements, bandes, liserés), aux couleurs de son quartier. Sportif et moderne : pas de costume de fantaisie, pas d'armure, pas d'arme, pas de masque, pas de ceinture de catch.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, expression de son caractère.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les vues où il est visible). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun nom de ville ou d'équipe, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE (Upper East Side, style de lutte : technicienne) : une lutteuse élégante et précise d'environ 24 ans, peau claire, silhouette fine et athlétique, port de tête droit, regard calme et concentré, léger sourire. Cheveux blonds foncés tirés en chignon tressé très net. Maillot de lutte (singlet) ocre doré #C9A24A à bandes latérales bleu nuit, le logo WBC joint sur la poitrine. Par-dessus, une veste de survêtement courte bleu nuit #0E2A5A, fermée à mi-hauteur, liserés or et col montant. Chaussures de lutte montantes blanches à lacets or. Protège-poignets bleu nuit. Petites boucles d'oreilles discrètes dorées.\n\nCouleur dominante (elle doit se voir de loin) : ocre doré #C9A24A et bleu nuit #0E2A5A, touches de blanc.",
+   "pieces": [
+    [
+     "Style du jeu : Darius",
+     "public/personnages/darius/visage.webp"
+    ],
+    [
+     "Style du jeu : illustration",
+     "public/ui/fonds/carriere.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ]
+  },
+  {
+   "id": "champion-ny-jake-morrow",
+   "nom": "Jake Morrow · Midtown",
+   "groupe": "Champions de New York",
+   "quoi": "Fiche personnage : 4 vues en pied",
+   "note": "Champion de quartier (Midtown, équilibré). Personnage inventé : s'il ressemble à quelqu'un de connu, redemande. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. » Sortie : generations/monde-champions-ny/jake-morrow.png",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Jake Morrow, le CHAMPION DE MIDTOWN, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est l'un des cinq champions de quartier de New York que le joueur affronte dans une arène : un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle, à aucun lutteur ni à aucune célébrité). Les 2 premières images jointes montrent le style du jeu (Darius, le mentor, puis une illustration du jeu) : reprends ce STYLE, pas ces personnages. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D, son visage pour les dialogues et sa carte à collectionner : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- UN CHAMPION QUI EN IMPOSE : tenue de lutteur de haut niveau très travaillée (coupes nettes, empiècements, bandes, liserés), aux couleurs de son quartier. Sportif et moderne : pas de costume de fantaisie, pas d'armure, pas d'arme, pas de masque, pas de ceinture de catch.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, expression de son caractère.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les vues où il est visible). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun nom de ville ou d'équipe, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE (Midtown, style de lutte : équilibré) : un lutteur complet d'environ 27 ans, peau légèrement hâlée, carrure athlétique équilibrée, air sûr de lui et sourire en coin. Cheveux châtains courts coiffés en arrière, mâchoire carrée rasée de près. Maillot de lutte (singlet) bleu acier #5B7FA8 à bandes latérales blanches, le logo WBC joint sur la poitrine. Par-dessus, une veste de survêtement zippée bleu tapis #17396F à empiècements bleu acier et liserés or, manches retroussées. Chaussures de lutte montantes bleu nuit à lacets blancs. Genouillères souples bleu nuit. Un sifflet de coach au bout d'un cordon rouge autour du cou.\n\nCouleur dominante (elle doit se voir de loin) : bleu acier #5B7FA8 et bleu tapis #17396F, touches de blanc et d'or.",
+   "pieces": [
+    [
+     "Style du jeu : Darius",
+     "public/personnages/darius/visage.webp"
+    ],
+    [
+     "Style du jeu : illustration",
+     "public/ui/fonds/carriere.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ]
+  },
+  {
+   "id": "champion-ny-lena-santoro",
+   "nom": "Lena Santoro · Greenwich Village",
+   "groupe": "Champions de New York",
+   "quoi": "Fiche personnage : 4 vues en pied",
+   "note": "Champion de quartier (Greenwich Village, rusée). Personnage inventé : s'il ressemble à quelqu'un de connu, redemande. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. » Sortie : generations/monde-champions-ny/lena-santoro.png",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Lena Santoro, la CHAMPIONNE DU VILLAGE, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est l'un des cinq champions de quartier de New York que le joueur affronte dans une arène : un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle, à aucun lutteur ni à aucune célébrité). Les 2 premières images jointes montrent le style du jeu (Darius, le mentor, puis une illustration du jeu) : reprends ce STYLE, pas ces personnages. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D, son visage pour les dialogues et sa carte à collectionner : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- UN CHAMPION QUI EN IMPOSE : tenue de lutteur de haut niveau très travaillée (coupes nettes, empiècements, bandes, liserés), aux couleurs de son quartier. Sportif et moderne : pas de costume de fantaisie, pas d'armure, pas d'arme, pas de masque, pas de ceinture de catch.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, expression de son caractère.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les vues où il est visible). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun nom de ville ou d'équipe, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE (Greenwich Village, style de lutte : rusée) : une lutteuse vive et malicieuse d'environ 22 ans, peau mate, petite et nerveuse, regard pétillant et sourire espiègle. Cheveux noirs bouclés mi-longs retenus par un bandeau de sport orange. Maillot de lutte (singlet) vert olive #7A9A52 à bandes latérales orange, le logo WBC joint sur la poitrine. Par-dessus, un blouson léger d'échauffement vert sombre noué autour de la taille par les manches. Chaussures de lutte montantes orange à lacets verts. Bandes de strap colorées aux doigts et au poignet gauche. Un bracelet tressé au poignet droit.\n\nCouleur dominante (elle doit se voir de loin) : vert olive #7A9A52 et orange #F2A33A, touches de crème.",
+   "pieces": [
+    [
+     "Style du jeu : Darius",
+     "public/personnages/darius/visage.webp"
+    ],
+    [
+     "Style du jeu : illustration",
+     "public/ui/fonds/carriere.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ]
+  },
+  {
+   "id": "champion-ny-victor-stern",
+   "nom": "Victor Stern · Wall Street",
+   "groupe": "Champions de New York",
+   "quoi": "Fiche personnage : 4 vues en pied",
+   "note": "Champion de quartier (Wall Street, finisseur). Personnage inventé : s'il ressemble à quelqu'un de connu, redemande. Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. » Sortie : generations/monde-champions-ny/victor-stern.png",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Victor Stern, le CHAMPION DE WALL STREET, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. C'est l'un des cinq champions de quartier de New York que le joueur affronte dans une arène : un personnage INVENTÉ (il ne doit ressembler à aucune personne réelle, à aucun lutteur ni à aucune célébrité). Les 2 premières images jointes montrent le style du jeu (Darius, le mentor, puis une illustration du jeu) : reprends ce STYLE, pas ces personnages. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D, son visage pour les dialogues et sa carte à collectionner : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- UN CHAMPION QUI EN IMPOSE : tenue de lutteur de haut niveau très travaillée (coupes nettes, empiècements, bandes, liserés), aux couleurs de son quartier. Sportif et moderne : pas de costume de fantaisie, pas d'armure, pas d'arme, pas de masque, pas de ceinture de catch.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, expression de son caractère.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Le SEUL logo autorisé est le logo WBC joint, reproduit fidèlement (même forme, mêmes couleurs, bien lisible, identique sur les vues où il est visible). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun nom de ville ou d'équipe, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE (Wall Street, style de lutte : finisseur) : un lutteur froid et imposant d'environ 30 ans, peau claire, grand, torse en V, regard dur et sûr, sourire à peine esquissé. Cheveux noirs plaqués en arrière avec une mèche grise sur la tempe, barbe de trois jours soignée. Maillot de lutte (singlet) mauve profond #66508A à bandes latérales argent, le logo WBC joint sur la poitrine. Par-dessus, une longue veste d'échauffement noire à doublure mauve, portée ouverte sur les épaules comme un manteau, liserés argent. Chaussures de lutte montantes noires à lacets mauves. Protège-poignets argent. Une chevalière dorée à la main droite.\n\nCouleur dominante (elle doit se voir de loin) : mauve profond #66508A et noir, touches d'argent et d'or.",
+   "pieces": [
+    [
+     "Style du jeu : Darius",
+     "public/personnages/darius/visage.webp"
+    ],
+    [
+     "Style du jeu : illustration",
+     "public/ui/fonds/carriere.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ]
+  }
+ ]
+}

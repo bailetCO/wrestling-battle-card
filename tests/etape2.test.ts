@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, CHAMPIONS, LUTTEURS, avecDeck, avecGrade, coutAction, nomLocal, trouverLutteur, verifierDeck } from '../src/moteur/config';
+import { ACTIONS, CHAMPIONS, LUTTEURS, REGLES, avecDeck, avecGrade, coutAction, nomLocal, trouverLutteur, verifierDeck } from '../src/moteur/config';
 import { creerCombat, jouerTour } from '../src/moteur/combat';
 import { reagirInitiative } from '../src/moteur/ia';
 import type { IdAction } from '../src/moteur/types';
@@ -34,15 +34,19 @@ test('le journal explique pourquoi un duel est gagné', () => {
   assert.ok(e.journal.some((l) => l.includes('La défense de Lukas Müller l\'emporte sur l\'attaque de Marcus Stonewell')));
 });
 
-test('feinte contre attaque ratée : la feinte est dissipée, sans bonus ni initiative', () => {
+test('feinte contre attaque ratée : la feinte est validée (bonus de feinte, et elle compte pour le combo) (09/12/2026)', () => {
   const e = creerCombat('japon', 'usa');
   e.joueurs[1].endurance = 10; // précision basse : l'attaque de USA peut rater
   const tirages = [0, 0.99]; // la feinte passe, l'attaque rate
   let i = 0;
   const apres = jouerTour(e, c('feinte'), c('double_jambe'), () => tirages[i++] ?? 0.5);
-  assert.equal(apres.joueurs[0].bonusFeinte, 0);
-  assert.equal(apres.joueurs[0].initiative, false);
-  assert.ok(apres.journal.some((l) => l.includes('la feinte de Haruto Mizunari est dissipée')));
+  assert.equal(apres.joueurs[0].bonusFeinte, REGLES.toursBonusFeinte);
+  assert.equal(apres.joueurs[0].derniereReussie, 'feinte');
+  assert.ok(!apres.journal.some((l) => l.includes('dissipée')));
+  // Si l'attaque passe, elle l'emporte sur la feinte : pas de bonus.
+  const battue = jouerTour(creerCombat('japon', 'usa'), c('feinte'), c('double_jambe'), () => 0);
+  assert.equal(battue.joueurs[0].bonusFeinte, 0);
+  assert.equal(battue.joueurs[0].derniereReussie, null);
 });
 
 test('feinte sur défense : seul le feinteur peut prendre l\'initiative', () => {
@@ -67,11 +71,17 @@ test('decks : 4 actions de base + 4 déblocages différents par lutteur', () => 
   }
 });
 
-test('coûts : le coût suit la puissance (attaque 1 pt : 3, 2 pts : 4, 4 pts : 6, 5 pts : 8)', () => {
+test('coûts : le coût suit la puissance (attaque 1 pt : 3, 2 pts : 4, 4 pts : 6, 5 pts : 8), sauf les prises réglées à la main le 09/12/2026', () => {
   const parPoints: Record<number, number> = { 1: 3, 2: 4, 4: 6, 5: 8 };
+  // Ceinture arrière : 5 points pour 7 ; 1 jambe 2 jambe (ex-Grande projection) : 4 points pour 8 ; Fuite stratégique : 0 pour 0.
+  const aLaMain: Record<string, [number, number]> = { ceinture_arriere: [7, 5], grande_projection: [8, 4], fuite: [0, 0] };
   for (const a of Object.values(ACTIONS)) {
-    if (a.famille === 'attaque') assert.equal(a.cout, parPoints[a.points], a.id);
+    if (aLaMain[a.id]) assert.deepEqual([a.cout, a.points], aLaMain[a.id], a.id);
+    else if (a.famille === 'attaque') assert.equal(a.cout, parPoints[a.points], a.id);
   }
+  assert.equal(ACTIONS.relance.cout, 5);
+  assert.equal(ACTIONS.tricotage.cout, 2);
+  assert.equal(ACTIONS.parade.points, 1);
   assert.equal(ACTIONS.defense.cout, 3);
   assert.equal(ACTIONS.sprawl.cout, 4);
   assert.equal(ACTIONS.contre.cout, 6);

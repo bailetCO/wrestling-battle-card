@@ -1,6 +1,6 @@
 {
   "name": "wrestling-battle-card",
-  "version": "0.125.0",
+  "version": "0.126.0",
   "private": true,
   "type": "module",
   "description": "Jeu de cartes de lutte olympique jouable dans le navigateur",
@@ -9,11 +9,14 @@
     "build": "vite build",
     "apercu": "vite preview",
     "test": "tsx --test tests/*.test.ts",
+    "test:monde": "node scripts/tests-monde.mjs",
     "simuler": "tsx scripts/simuler.ts",
     "puissance": "tsx scripts/puissance.ts",
     "equilibrer-objets": "tsx scripts/equilibrer-objets.ts",
     "verifier-types": "tsc --noEmit",
     "niveaux": "tsx scripts/niveaux.ts",
+    "styles": "tsx scripts/styles.ts",
+    "tapis": "tsx scripts/tapis.ts",
     "captures": "node scripts/captures.mjs",
     "verifier-cahier": "tsx scripts/verifier-cahier.ts",
     "fusion": "tsx scripts/fusion.ts",
@@ -22,6 +25,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/three": "^0.170.0",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0",
     "vite": "^8.3.8",
@@ -30,6 +34,7 @@
   "dependencies": {
     "firebase": "13.3.0",
     "html-to-image": "1.11.11",
-    "mqtt": "^5.16.1"
+    "mqtt": "^5.16.1",
+    "three": "^0.170.0"
   }
 }

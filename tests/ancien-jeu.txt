@@ -1,0 +1,4 @@
+# Tests qui ne concernent que l'ancien jeu : laissés de côté par `npm run test:monde` (pas par `npm test`).
+# Un nom par ligne, sans « .test.ts ». Classement : docs/monde-ouvert/tests.md.
+place-bouton      # placement du bouton 🐞 sur les anciens écrans : son code n'est plus utilisé nulle part
+style-raccourcis  # barre de raccourcis collée de l'ancienne page Boutique (remplacée par les présentoirs)

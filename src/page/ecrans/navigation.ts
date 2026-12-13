@@ -29,19 +29,29 @@ import { fondDe, poserFond } from '../fonds';
 import { retenirSortie } from './quitter-combat';
 import { ecranTournoiNoel } from './tournoi-noel';
 import { ecranChampionnat } from './championnat';
+import { ecranMonde, majAffichageMonde, mondeOuvert, quitterMondeSiBesoin, retourVersMonde } from './monde';
+import { ecranHall, quitterHall } from './hall';
+import { annoncerBeta2 } from './beta2';
 
 // ---------- Navigation ----------
 
 export function route() {
+  setTimeout(majAffichageMonde, 0); // monde ouvert : fenêtre par-dessus le monde ou plein écran, une fois l'écran dessiné
+  setTimeout(annoncerBeta2, 1200); // bêta 2.0 (13/12/2026) : le message du lancement, une fois, à un joueur existant
   if (retenirSortie()) return; // combat en cours : « Quitter le combat ? » (audit B5)
   fermerFenetre();
   // Combat lancé, carte pas encore choisie (01/12/2026) : on reste sur le choix (seul « Abandonner » fait sortir).
   if (S.engage) return S.engage.rendu();
   arreterChrono();
   const h = location.hash;
+  quitterMondeSiBesoin(h); // monde ouvert : la 3D ne s'arrête que pour un combat, ou si le joueur n'y est pas entré
   if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant
   if (!invitationOk()) return ecranInvitation(); // bêta fermée
   if (!S.collection.coach || h === '#pseudo') return ecranAccueil();
+  if (h !== '#hall') quitterHall(); // le Hall d'accueil s'efface dès qu'on demande une autre adresse
+  if (h === '#hall' && mondeOuvert()) return ecranHall(); // Hall d'accueil (10/12/2026), avec le monde ouvert
+  if (h === '#monde') return ecranMonde(); // monde ouvert, en construction (administrateur et aperçu d'essai)
+  if (retourVersMonde(h)) return; // entré dans le monde : l'accueil du jeu ramène au monde
   // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
   if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('carriere'); return ecranCreationPersonnage(); }
   if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)

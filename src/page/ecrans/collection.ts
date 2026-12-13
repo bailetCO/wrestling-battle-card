@@ -3,9 +3,11 @@ import { actionsAChoisir } from '../personnage-quetes';
 import { texteCadre } from '../classement';
 // Choix du deck, collection et fusion.
 
-import { CARTES_BEACH, EVENEMENT_BEACH, RARETES_BEACH, BONUS_GRAND_CHAMPION, CARTES_GRAND_CHAMPION, CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
+import { CARTES_NY, RARETES_NY, CARTES_BEACH, EVENEMENT_BEACH, RARETES_BEACH, BONUS_GRAND_CHAMPION, CARTES_GRAND_CHAMPION, CARTES_CLASSIQUE, CARTES_MARQUES, EVENEMENT_NEMEA, CARTES_NOEL, CHANCES_CLASSIQUE, SERIE_NOEL, TAILLE_SERIE_NOEL, ACTIONS, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, NATIONS, nomLocal, trouverLutteur, NIVEAUX, etoilesPossibles, verifierDeck, coutAction, actionsDebloquees, TAILLE_DECK, REGLES as R_, AMELIORATION_NOEL as R_N, type DefLutteur, type IdAction, type NiveauCarte } from '../../moteur';
 import { ICONE, NOM_FAMILLE, effetAction } from '../textes';
 import { NOM_RARETE, ORDRE_RARETE, STYLES_CARTE, activerReflets, carteHTML } from '../carte';
+import { accesMonde } from './mondes';
+import { ongletMonde } from '../../moteur';
 import { apparenceDe } from '../portrait';
 import { enFragment, debloquerLegendaire, legendaireDe, niveauCompte, gagnerMedailles, choisirDeck, deckDe, defPossede, etoilesDe, fusionPrete, fusionner, prixFusion, gradeDe, nbEtoiles, nbExemplaires, possede, prochaineFusion, sauver, nbFusions, nbStyles, styleDe, doublesPourMaximum, illustrationsDebloquees, illustrationDe, choisirIllustration, trierCartes, type TriCollection } from '../collection';
 import { buffDe, carteConnue, classiqueDevoilee, ouvrirBooster } from '../collection';
@@ -16,7 +18,7 @@ import { jourDe } from '../club';
 import { evenementNemeaEnCours, marquesVisibles, quetesDeCarte } from '../marques';
 import { beachVisible, cartesBeachVisibles, evenementBeachEnCours, finBeach, quetesBeach } from '../beach';
 import { estAdmin } from '../dev';
-import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_BEACH, TOTAL_CLASSIQUE, TOTAL_MARQUES, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
+import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_BEACH, TOTAL_NY, TOTAL_CLASSIQUE, TOTAL_MARQUES, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
 import { jouer } from '../son';
 const IMAGES = import.meta.env?.BASE_URL ?? './';
 import { blocQuetesJetons } from './marche-noel';
@@ -32,6 +34,7 @@ import { DEV } from '../dev';
 import { avecIllustration, carteJoueur, compteur, defJoueur, niveauDe } from './accueil';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, app, echap, enTete, portrait, vignette } from './commun';
+import { blocSkinsCarte, brancherSkinsCarte } from './skins';
 import { boutonAide, pastilles } from './aide-ecran';
 import { revelerPaquet } from './fin';
 import { route } from './navigation';
@@ -222,11 +225,15 @@ export function compteCollections(): { id: IdSerie; nom: string; n: number; tota
     { id: 'base', nom: 'Série de base', n: illustrationsObtenues(ILLUS_BASE()), total: TOTAL_BASE },
     ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', n: illustrationsObtenues(CARTES_MARQUES), total: TOTAL_MARQUES }] : []),
     ...(beachOuverte() ? [{ id: 'beach' as IdSerie, nom: 'Beach Wrestling Summer', n: illustrationsObtenues(CARTES_BEACH), total: TOTAL_BEACH }] : []),
+    ...(nyOuverte() ? [{ id: 'ny' as IdSerie, nom: 'New York', n: illustrationsObtenues(CARTES_NY), total: TOTAL_NY }] : []),
   ];
 }
 // Série Beach Wrestling Summer (07/12/2026) : visible dès le début de l'événement (aperçu pour l'administrateur), et pour
 // toujours dès qu'une de ses cartes est gagnée.
 const beachOuverte = () => beachVisible(jourDe(), estAdmin()) || CARTES_BEACH.some((l) => possede(S.collection, l.id));
+// Série New York : l'onglet apparaît dès que Darius a appelé le joueur vers New York (mi-parcours de Saint-Barth,
+// src/moteur/mondes.ts), ou dès qu'une de ses cartes est gagnée ; toujours pour l'administrateur.
+const nyOuverte = () => estAdmin() || ongletMonde(accesMonde('usa')) || CARTES_NY.some((l) => possede(S.collection, l.id));
 // Collection Marques & Sponsors (05/12/2026) : visible dès le début de l'événement Nemea (aperçu pour l'administrateur),
 // et pour toujours dès qu'une de ses cartes est gagnée.
 const marquesOuvertes = () => marquesVisibles(jourDe(), estAdmin()) || CARTES_MARQUES.some((l) => possede(S.collection, l.id));
@@ -239,6 +246,7 @@ function ongletsSeries(): string {
   const liste: { id: IdSerie | 'objets'; nom: string; info: string; ico?: string }[] = [
     // Édition Grand Champion (07/12/2026) : pour l'instant, seulement pour l'administrateur.
     ...(estAdmin() ? [{ id: 'grandchampion' as IdSerie, nom: 'Grand Champion', ico: 'createur', info: 'admin' }] : []),
+    ...(nyOuverte() ? [{ id: 'ny' as IdSerie, nom: 'New York', info: `${illustrationsObtenues(CARTES_NY)}/${String(TOTAL_NY).padStart(3, '0')}` }] : []),
     ...(beachOuverte() ? [{ id: 'beach' as IdSerie, nom: 'Beach', ico: 'beach', info: `${illustrationsObtenues(CARTES_BEACH)}/${String(TOTAL_BEACH).padStart(3, '0')}` }] : []),
     ...(marquesOuvertes() ? [{ id: 'marques' as IdSerie, nom: 'Marques & Sponsors', ico: 'marques', info: `${illustrationsObtenues(CARTES_MARQUES)}/${String(TOTAL_MARQUES).padStart(3, '0')}` }] : []),
     ...(() => { const [cl, no] = compteCollections(); return [
@@ -373,6 +381,22 @@ function contenuMarques(): string {
 
 // Série Beach Wrestling Summer (07/12/2026) : les cartes rangées par rareté (une bande par rareté), les quêtes de
 // l'événement et les moyens de gagner les cartes.
+// Onglet New York : les cinq champions de quartier, l'Épique puis la Légendaire ; les cartes gagnées d'abord.
+function contenuNY(): string {
+  const n = CARTES_NY.filter((l) => possede(S.collection, l.id)).length;
+  const bandes = RARETES_NY.map((r) => {
+    const liste = CARTES_NY.filter((l) => l.rarete === r);
+    const triees = [...liste.filter((l) => possede(S.collection, l.id)), ...liste.filter((l) => !possede(S.collection, l.id))];
+    return `<h3 class="beach-rarete">${NOM_RARETE[r]} <small>${liste.filter((l) => possede(S.collection, l.id)).length}/${liste.length}</small></h3>
+      ${glissant(`col:ny:${r}`, triees.map((l) => miniCarteCollection(l)))}`;
+  }).join('');
+  return `
+    <section class="groupe serie-ny">
+      <h2>New York <small>${n}/${CARTES_NY.length} cartes</small></h2>
+      <p class="note">Les cinq champions de quartier de New York. L'Épique se gagne en battant le champion dans son arène, la Légendaire à son étage de la grande montée de la Tour des Champions.</p>
+      ${bandes}
+    </section>`;
+}
 function contenuBeach(): string {
   const jour = jourDe();
   const enCours = evenementBeachEnCours(jour);
@@ -587,7 +611,7 @@ function choixEchange(id: string, refus?: string) {
 export function ecranCollection() {
   S.partie = null;
   const onglets = ongletsSeries();
-  const groupes = ongletSerie === 'objets' ? contenuObjets() : ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : ongletSerie === 'beach' ? contenuBeach() : ongletSerie === 'grandchampion' ? contenuGrandChampion() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
+  const groupes = ongletSerie === 'objets' ? contenuObjets() : ongletSerie === 'noel' ? contenuNoel() : ongletSerie === 'classique' ? contenuClassique() : ongletSerie === 'marques' ? contenuMarques() : ongletSerie === 'beach' ? contenuBeach() : ongletSerie === 'ny' ? contenuNY() : ongletSerie === 'grandchampion' ? contenuGrandChampion() : groupesCollection().filter((g) => (ongletSerie === 'personnage' ? g.titre === TITRE_PERSONNAGE
     : ongletSerie === 'createurs' ? FAMILLES.includes(g.titre) : g.titre !== TITRE_PERSONNAGE && !FAMILLES.includes(g.titre)))
     // Série de base : sans ses épiques et légendaires, rangées dans l'onglet Classique (03/12/2026).
     .map((g) => (ongletSerie === 'base' ? { ...g, liste: g.liste.filter((l) => !baseClassique(l.id)) } : g)).filter((g) => g.liste.length).map(({ titre, liste }) => {
@@ -758,7 +782,7 @@ export function miniCarteCollection(l: DefLutteur): string {
 
 // Style de série (Noël) dans la fiche de la carte (Corentin, 02/12/2026) : « Équiper le style Noël » quand
 // le joueur en a un à poser (deux appuis, c'est pour toujours), ou « ✓ habillée » si c'est déjà fait.
-function blocStyleSerie(def: DefLutteur): string {
+export function blocStyleSerie(def: DefLutteur): string {
   if (!possede(S.collection, def.id)) return '';
   const st = S.collection.stylesSerie;
   if (stylePose(st, def.id) === 'noel' && serieDe(def.id) !== 'noel') {
@@ -793,7 +817,7 @@ export function blocStyles(def: DefLutteur): string {
 
 // Illustration de la carte (29/11/2026) : une par rareté atteinte par fusion ; le joueur choisit
 // celle qui s'affiche partout (collection, deck, combat, et chez l'adversaire en combat entre amis).
-function blocIllustrations(def: DefLutteur): string {
+export function blocIllustrations(def: DefLutteur): string {
   const images = apparenceDe(def).images ?? {};
   const dispo = illustrationsDebloquees(S.collection, def.id).filter((n) => images[n]);
   if (dispo.length < 2) return '';
@@ -804,7 +828,7 @@ function blocIllustrations(def: DefLutteur): string {
 }
 
 // Cadres de saison (28/11/2026) : gagnés en fin de saison, posés sur une carte au choix.
-function blocCadres(def: DefLutteur): string {
+export function blocCadres(def: DefLutteur): string {
   const k = S.collection.classement;
   if (nbExemplaires(S.collection, def.id) === 0 || !k.cadres.length) return '';
   const actuel = k.cadreCartes[def.id] ?? '';
@@ -816,6 +840,7 @@ function blocCadres(def: DefLutteur): string {
 // Où obtenir une carte qu'on n'a pas encore (28/11/2026).
 export function ouObtenir(def: DefLutteur): string {
   if (serieDe(def.id) === 'classique') return `Collection classique : toute l'année dans les boosters (classique ${Math.round(CHANCES_CLASSIQUE.classique * 100)} %, rare ${Math.round(CHANCES_CLASSIQUE.rare * 100)} %, épique ${Math.round(CHANCES_CLASSIQUE.epique * 100)} %).`;
+  if (serieDe(def.id) === 'ny') return 'Série New York : l\'Épique en battant le champion dans son arène de New York, la Légendaire à son étage de la grande montée de la Tour des Champions.';
   if (serieDe(def.id) === 'beach') return `Beach Wrestling Summer : pendant l'événement (dès le ${dateCourte(EVENEMENT_BEACH.debut)}), dans les boosters, avec les quêtes de l'événement et avec les boosters Beach de la Boutique.`;
   if (serieDe(def.id) === 'marques') return `Marques & Sponsors : quêtes de l'événement Nemea, du ${dateCourte(EVENEMENT_NEMEA.debut)} au ${dateCourte(EVENEMENT_NEMEA.fin)} (5 quêtes par carte).`;
   if (serieDe(def.id) === 'noel') return 'Série Noël : pendant l\'événement de Noël (cadeaux d\'événement, quêtes, boutique, booster du 24 décembre).';
@@ -855,7 +880,7 @@ export function fenetreCarteVerrouillee(def: DefLutteur) {
 }
 
 // Buffs (lot D) : le buff posé sur la carte, et ceux de l'inventaire qui tiennent sous le plafond.
-function blocBuffs(def: DefLutteur): string {
+export function blocBuffs(def: DefLutteur): string {
   if (!(S.collection.exemplaires[def.id] > 0)) return '';
   const pose = buffDe(S.collection, def.id);
   const posables = buffsPosables(S.collection, def.id);
@@ -868,7 +893,11 @@ function blocBuffs(def: DefLutteur): string {
   </section>`;
 }
 
-export function fenetreCarteCollection(def: DefLutteur) {
+/** `monde` : la fiche est ouverte depuis le monde ouvert (le tapis de l'équipe, le présentoir de la collection) ; ce
+ * qui change sur la carte redessine alors le monde, pas l'ancienne page Collection. */
+export interface FicheMonde { rafraichir: () => void; changer: (id: string) => void; utiliser: (id: string) => void }
+export function fenetreCarteCollection(def: DefLutteur, monde?: FicheMonde) {
+  const refaire = () => { if (monde) return monde.rafraichir(); const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); };
   const f = prochaineFusion(S.collection, def.id);
   const n = nbExemplaires(S.collection, def.id);
   const f2 = ouvrirFenetre(`
@@ -879,6 +908,7 @@ export function fenetreCarteCollection(def: DefLutteur) {
     ${blocStyleSerie(def)}
     ${blocStyles(def)}
     ${blocCadres(def)}
+    ${blocSkinsCarte(def)}
     ${blocBuffs(def)}
     ${blocObjets(def)}
     ${blocEquipeCarte(def)}
@@ -890,13 +920,20 @@ export function fenetreCarteCollection(def: DefLutteur) {
   activerReflets(f2);
   remplirInstagram(f2, def.id);
   f2.querySelector('[data-regler]')!.addEventListener('click', () => fenetreDeck(def));
-  brancherObjets(f2, def, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); });
-  brancherEquipeCarte(f2, () => { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); fenetreCarteCollection(def); }, commencerEchange, commencerUtilisation);
+  brancherObjets(f2, def, () => { refaire(); fenetreCarteCollection(def, monde); });
+  brancherEquipeCarte(f2, () => { refaire(); fenetreCarteCollection(def, monde); }, monde?.changer ?? commencerEchange, monde?.utiliser ?? commencerUtilisation);
+  brancherReglagesCarte(f2, def, refaire, () => fenetreCarteCollection(def, monde));
+  brancherSkinsCarte(f2, () => fenetreCarteCollection(def, monde));
+}
+
+/** Les réglages d'une carte (style de série, buffs, cadre, illustration, style de Champion) : leurs boutons.
+ * `refaire` redessine ce qu'il y a derrière, `rouvrir` réaffiche la fiche. Sert à l'ancienne fiche et à la fiche du monde. */
+export function brancherReglagesCarte(f2: HTMLElement, def: DefLutteur, refaire: () => void, rouvrir: () => void) {
   f2.querySelectorAll<HTMLButtonElement>('[data-noel-afficher]').forEach((b) => b.addEventListener('click', () => {
     afficherStylePose(S.collection.stylesSerie, def.id, b.dataset.noelAfficher === '1');
     sauver(S.collection);
-    ecranCollection();
-    fenetreCarteCollection(def);
+    refaire();
+    rouvrir();
   }));
   const equiper = f2.querySelector<HTMLButtonElement>('[data-equiper-noel]');
   equiper?.addEventListener('click', () => {
@@ -904,8 +941,8 @@ export function fenetreCarteCollection(def: DefLutteur) {
     const pb = poserStyle(S.collection.stylesSerie, 'noel', def.id, possede(S.collection, def.id));
     if (pb) { equiper.textContent = pb; return; }
     sauver(S.collection);
-    ecranCollection();
-    fenetreCarteCollection(def);
+    refaire();
+    rouvrir();
   });
   // Buffs : le premier appui prévient (c'est définitif), le second pose le buff.
   f2.querySelectorAll<HTMLButtonElement>('button[data-buff]').forEach((b) =>
@@ -919,8 +956,8 @@ export function fenetreCarteCollection(def: DefLutteur) {
       const erreur = poserBuff(S.collection, def.id, t);
       if (erreur) { b.textContent = erreur; return; }
       sauver(S.collection);
-      ecranCollection();
-      fenetreCarteCollection(def);
+      refaire();
+      rouvrir();
     }),
   );
   f2.querySelectorAll<HTMLButtonElement>('button[data-cadre]').forEach((b) =>
@@ -928,15 +965,15 @@ export function fenetreCarteCollection(def: DefLutteur) {
       const cd = b.dataset.cadre ?? '';
       if (cd) S.collection.classement.cadreCartes[def.id] = cd; else delete S.collection.classement.cadreCartes[def.id];
       sauver(S.collection);
-      ecranCollection();
-      fenetreCarteCollection(def);
+      refaire();
+      rouvrir();
     }));
   f2.querySelectorAll<HTMLButtonElement>('button[data-illustration]').forEach((b) =>
     b.addEventListener('click', () => {
       if (!choisirIllustration(S.collection, def.id, b.dataset.illustration as NiveauCarte)) return;
       sauver(S.collection);
-      ecranCollection();
-      fenetreCarteCollection(def);
+      refaire();
+      rouvrir();
     }),
   );
   f2.querySelectorAll<HTMLButtonElement>('button[data-style]').forEach((b) =>
@@ -944,8 +981,8 @@ export function fenetreCarteCollection(def: DefLutteur) {
       S.collection.styles[def.id] = Number(b.dataset.style);
       afficherStylePose(S.collection.stylesSerie, def.id, false); // un style de Champion choisi : le style d'événement est rangé
       sauver(S.collection);
-      ecranCollection();
-      fenetreCarteCollection(def);
+      refaire();
+      rouvrir();
     }),
   );
 }
@@ -986,7 +1023,7 @@ export function sectionFragments(): string {
 export function ecranFusion(message = '') {
   const E = R_.fusion.exemplairesParNiveau;
   S.partie = null;
-  const miens = [...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_BEACH].filter((l) => nbExemplaires(S.collection, l.id) > 0) // série Noël aussi (02/12/2026)
+  const miens = [...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_BEACH, ...CARTES_NY].filter((l) => nbExemplaires(S.collection, l.id) > 0) // série Noël aussi (02/12/2026)
     .sort((a, b) => {
       return Number(fusionPrete(S.collection, b.id)) - Number(fusionPrete(S.collection, a.id))
         || nbExemplaires(S.collection, b.id) - nbExemplaires(S.collection, a.id);

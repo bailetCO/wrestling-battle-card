@@ -2,7 +2,7 @@
 // - Actif pendant les REGLES.coupDePouce.joursNouveau premiers jours du joueur, puis selon son choix dans le Profil.
 // - Le conseil : une seule phrase, sur ce qui compte le plus pour lui à ce moment (cadeau du jour, récompenses à
 //   ouvrir, événement où il est inscrit, mode histoire, quête du jour), avec le bouton qui y mène.
-import { REGLES } from '../moteur';
+import { REGLES, objectifMontre, type ObjectifMontre } from '../moteur';
 
 export type ReglageCoupDePouce = 'auto' | 'oui' | 'non';
 export const CLE_COUP_DE_POUCE = 'wbc-coup-de-pouce';
@@ -23,7 +23,7 @@ export interface EtatJoueur {
   aOuvrir: number; // récompenses fermées
   tournoiNoel: 'inscription' | 'combat' | 'recompense' | null; // ce qu'il reste à faire au Tournoi de Noël
   championnat: number; // duels du Championnat par équipe à jouer cette semaine (0 : rien, ou pas inscrit)
-  histoire: { titre: string; objectif: string; lien: string; bouton: string } | null; // quête en cours (null : finie)
+  histoire: { id?: string; titre: string; objectif: string; lien: string; bouton: string } | null; // quête en cours (null : finie) ; id : son identifiant (histoire.ts)
   quete: { texte: string; reste: number } | null; // première quête du jour pas encore réussie
 }
 export interface Conseil { texte: string; lien: string; bouton: string }
@@ -47,4 +47,15 @@ export function conseilDarius(e: EtatJoueur): Conseil {
   // Espaces insécables de la typographie française : « Coach ! » ne se coupe pas avant le point d'exclamation.
   const texte = c.texte.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
   return ici(c.lien) === ici(e.ecran) ? { texte, lien: '', bouton: 'Compris' } : { ...c, texte };
+}
+
+// Monde ouvert : le but du moment, affiché en haut du monde et dans la montre connectée (Corentin, 10/12/2026).
+// Même ordre de priorité que le conseil de Darius, mais ici on ne parle plus d'onglets ni de menus : chaque but nomme
+// un lieu du monde, où l'on va à pied, et donne sa cible (« Y aller » pose la flèche de la mini-carte). La règle et
+// les phrases sont avec la montre : src/moteur/montre.ts (objectifMontre) et src/moteur/montre-textes.ts.
+// `victoires` : les combats gagnés (aucun : le premier but est le premier combat, chez Malik).
+export type ObjectifMonde = ObjectifMontre;
+export function objectifMonde(e: EtatJoueur, victoires = 1): ObjectifMonde {
+  return objectifMontre({ victoires, cadeau: e.cadeau, recompenses: e.aOuvrir, tournoiNoel: e.tournoiNoel, championnat: e.championnat,
+    histoire: e.histoire ? { id: e.histoire.id ?? '', titre: e.histoire.titre, objectif: e.histoire.objectif } : null, quete: e.quete });
 }

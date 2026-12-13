@@ -1,0 +1,16 @@
+{
+ "titre": "Prompt 3D — Le quad de Cocoach (mission 15 de Saint-Barth)",
+ "intro": "Le véhicule de Saint-Barth (vision du 11/12 ; QCM de Corentin du 12/12 : « simple d'abord », le jeu a déjà un quad sans 3D, ce modèle le remplacera). Lot destiné à la session locale Higgsfield, à générer APRÈS la fiche véhicule du lot histoire-sbh.json (generations/histoire-sbh/quad-fiche.png). Le joueur s'assoit dessus et roule dans tout l'archipel.",
+ "fiches": [
+  {
+   "id": "3d-quad",
+   "outil": "auto",
+   "prompt": "Build a stylised low-poly 3D vehicle for a mobile game: COCOACH'S QUAD BIKE, the all-terrain quad the player rides around a tropical island. Follow the attached vehicle sheet (two views of the same quad: left side, and three-quarter front from above) for the shapes and the colours. Body night blue (#17396F) with gold stripes (#E8B64C), white mudguards (#EEF2F8), one front mudguard in a different faded colour (#5FA8D3), a strip of silver tape (#C9CED6); four big knobbly black tyres (#1E1E22) with grey hubs; wide handlebar with two grips; long black seat for ONE rider; two round headlights (#FFF4C2); rear rack with a strapped wooden crate (#9C6B3E) and a rolled towel; a plain gold shield shape on the front (no drawing, no lettering). Size: 2.2 units long, 1.3 units wide, handlebar top at 1.1 units; seat top at 0.85 units high, centred 0.15 units behind the middle, so that a seated human rider 1.8 units tall fits with hands on the grips. About 1,500 triangles (2,500 maximum). Six named parts: 'Body' (frame, bodywork, seat, rack, crate, lights), 'Handlebar' (handlebar and grips, pivot on the steering axis), 'WheelFL', 'WheelFR', 'WheelRL', 'WheelRR' (each wheel, pivot at its centre on its axle: the game spins them, and turns the front ones with the handlebar). Standing on its wheels on the ground (Y=0), centred on the origin, front towards +Z. Style: clean stylised low-poly for a mobile game seen from above on a phone, in the spirit of a painted cartoon island: chunky readable shapes, slightly exaggerated toy-like proportions, bevelled edges on the big volumes, a few charming details rather than many tiny ones. No lettering, no logo, no flag, no number. No image texture. Flat-colour materials only: no baked shadows, no baked lighting, no gradient. sRGB colours exactly as given. Export ONE GLB file (glTF binary, Y-up, metres), containing only this object: no light, no sun, no camera, no ground plane, no background, no rider, no extra empty node. Apply all transforms (scale 1 on every node). Normals facing outward, no flipped or duplicated faces.",
+   "pieces": [
+    "origin/generations-chrome:generations/histoire-sbh/quad-fiche.png"
+   ],
+   "sortie": "quad.glb",
+   "attendu": "Un fichier GLB du quad de Cocoach, fidèle à la fiche : 2,2 de long, 1,3 de large, guidon à 1,1 de haut, selle à 0,85 pour un pilote de 1,8 ; pièces Body, Handlebar (pivot sur l'axe de direction), WheelFL, WheelFR, WheelRL, WheelRR (pivot au centre de chaque roue) ; environ 1 500 triangles ; posé sur ses roues, avant vers +Z. Couleurs unies, sans texture ni texte ; ni lumière, ni caméra, ni sol, ni pilote. À déposer sur generations-chrome : generations/modeles-3d/quad.glb, avec une ligne dans le manifeste. Si le GLB est impossible : le dire dans le manifeste (statut impossible, avec la raison)."
+  }
+ ]
+}

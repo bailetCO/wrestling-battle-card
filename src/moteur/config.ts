@@ -4,6 +4,8 @@
 import { PRODUITS } from '../../functions/src/regles';
 import type { DefAction, DefLutteur, DefNation, Famille, IdAction, Nation, NiveauCarte, NiveauPropre, Rarete } from './types';
 import type { Niveau } from './ia';
+import type { NiveauCerveau } from './cerveau';
+import type { StyleLutte } from './styles';
 
 // Coût de base en endurance de chaque action (avant fusion et étoiles).
 // Depuis le 25/11/2026 (2e version) : le coût suit la puissance. Attaque à 1 point : 3 ; à 2 points : 4 ;
@@ -12,26 +14,32 @@ export const ACTIONS: Record<IdAction, DefAction> = {
   attaque_base: { id: 'attaque_base', nom: 'Attaque', famille: 'attaque', cout: 4, points: 2 },
   simple_jambe: { id: 'simple_jambe', nom: 'Simple jambe', famille: 'attaque', cout: 4, points: 2 },
   double_jambe: { id: 'double_jambe', nom: 'Double jambe', famille: 'attaque', cout: 6, points: 4 },
-  ceinture_arriere: { id: 'ceinture_arriere', nom: 'Ceinture arrière', famille: 'attaque', cout: 6, points: 4 },
+  ceinture_arriere: { id: 'ceinture_arriere', nom: 'Ceinture arrière', famille: 'attaque', cout: 7, points: 5 },
   bras_roule: { id: 'bras_roule', nom: 'Bras roulé', famille: 'attaque', cout: 6, points: 4 },
-  grande_projection: { id: 'grande_projection', nom: 'Grande projection', famille: 'attaque', cout: 8, points: 5 },
+  grande_projection: { id: 'grande_projection', nom: '1 jambe 2 jambe', famille: 'attaque', cout: 8, points: 4 }, // ex-Grande projection (09/12/2026)
   german_suplex: { id: 'german_suplex', nom: 'German suplex', famille: 'attaque', cout: 8, points: 5 },
   defense: { id: 'defense', nom: 'Défense', famille: 'defense', cout: 3, points: 0 },
-  parade: { id: 'parade', nom: 'Parade', famille: 'defense', cout: 3, points: 0 },
+  parade: { id: 'parade', nom: 'Parade', famille: 'defense', cout: 3, points: 1 },
   esquive: { id: 'esquive', nom: 'Esquive', famille: 'defense', cout: 3, points: 0 },
   sprawl: { id: 'sprawl', nom: 'Sprawl', famille: 'defense', cout: 4, points: 2 },
   contre: { id: 'contre', nom: 'Contre', famille: 'contre', cout: 6, points: 0 },
-  relance: { id: 'relance', nom: 'Relance', famille: 'contre', cout: 6, points: 0 },
+  relance: { id: 'relance', nom: 'Relance', famille: 'contre', cout: 5, points: 0 },
   feinte: { id: 'feinte', nom: 'Feinte', famille: 'feinte', cout: 3, points: 0 },
   matraquage: { id: 'matraquage', nom: 'Matraquage', famille: 'feinte', cout: 4, points: 0 },
   // Nouvelles actions (25/11/2026). Toujours les ajouter À LA FIN : le combat en ligne code les
   // actions par leur rang dans cette liste.
-  bras_tire: { id: 'bras_tire', nom: 'Bras tiré', famille: 'attaque', cout: 4, points: 2 },
+  bras_tire: { id: 'bras_tire', nom: 'Tirade de bras', famille: 'attaque', cout: 4, points: 2 },
   sortie_zone: { id: 'sortie_zone', nom: 'Sortie de zone', famille: 'attaque', cout: 3, points: 1 },
-  cravate: { id: 'cravate', nom: 'Cravate', famille: 'contre', cout: 6, points: 0 },
+  cravate: { id: 'cravate', nom: 'Raffut', famille: 'contre', cout: 6, points: 0 },
   tour_hanche: { id: 'tour_hanche', nom: 'Tour de hanche', famille: 'attaque', cout: 6, points: 4 },
   changement_niveau: { id: 'changement_niveau', nom: 'Changement de niveau', famille: 'feinte', cout: 3, points: 0 },
+  // Refonte du combat (Corentin, 09/12/2026) : deux actions que tous les lutteurs peuvent jouer (ACTIONS_POUR_TOUS).
+  tricotage: { id: 'tricotage', nom: 'Tricotage', famille: 'feinte', cout: 2, points: 0 },
+  fuite: { id: 'fuite', nom: 'Fuite stratégique', famille: 'attaque', cout: 0, points: 0 },
 };
+
+// Les actions de base que tout lutteur peut jouer, en plus des 4 actions de sa carte.
+export const ACTIONS_POUR_TOUS: IdAction[] = ['tricotage', 'fuite'];
 
 // L'action de Champion de chaque Champion du Monde de naissance, en plus de ses 8 actions.
 export const ACTION_CHAMPION: Record<string, IdAction> = {
@@ -71,6 +79,9 @@ export const NATIONS: DefNation[] = [
 // Une ligne : identifiant, nom, origine, nation, style, endurance, force, récupération, rareté,
 // famille spéciale, 4 actions de base (le deck par défaut), 4 déblocages (dans l'ordre des niveaux
 // de rareté, chacun coûte 1 de moins que sa famille), carte débloquée dès le départ.
+// Quatre familles (Corentin, 10/12/2026) : les 4 actions de base sont de 4 familles différentes (attaque, défense,
+// contre, feinte), pour toutes les cartes du jeu (tests/quatre-familles.test.ts). Les 34 lutteurs qui avaient deux
+// attaques en gardent une ; l'autre est passée dans leurs déblocages, à la place de l'action qui est entrée.
 // Rareté = rang dans sa nation selon le taux de victoire moyen de deux simulations (ordinateur au
 // hasard et ordinateur fort, des deux côtés, contre des adversaires tirés parmi les 120) ;
 // fourchettes : légendaire 57,5 à 62,5 %, épique 52,5 à 57,5 %, rare 47,5 à 52,5 %, commune 42,5 à 47,5 %.
@@ -78,137 +89,137 @@ export const NATIONS: DefNation[] = [
 type Ligne = [string, string, string, Nation, string, number, number, number, Rarete, Famille, string, string, boolean];
 const LIGNES: Ligne[] = [
   // ----- USA -----
-  ['usa', 'Marcus Stonewell', 'USA', 'usa', 'Lutteur de pression, très physique', 70, 150, 0.31, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', false],
-  ['usa-7', 'Tucker Holloway', 'USA', 'usa', 'Lutteur de pression, très physique', 66, 165, 0.31, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
-  ['usa-6', 'Mason Blackridge', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 53, 145, 0.42, 'epique', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
-  ['usa-9', 'Jaylen Brooks', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 57, 145, 0.36, 'rare', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
-  ['usa-5', 'Caleb Ashford', 'USA', 'usa', 'Explosif, enchaîne les attaques aux jambes', 50, 200, 0.42, 'rare', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', false],
-  ['usa-4', 'Cameron Ashfield', 'USA', 'usa', 'Lutteur de pression, très physique', 67, 160, 0.29, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', true],
-  ['usa-defenseur', 'Tyler Monroe', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 53, 140, 0.39, 'commune', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', true],
-  ['usa-explosif', 'Logan Steelvern', 'USA', 'usa', 'Explosif, enchaîne les attaques aux jambes', 49, 200, 0.4, 'commune', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', true],
-  ['usa-8', 'Jayden Crosswell', 'USA', 'usa', 'Explosif, enchaîne les attaques aux jambes', 50, 195, 0.4, 'commune', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive matraquage relance', true],
-  ['usa-10', 'Darren Westford', 'USA', 'usa', 'Lutteur de pression, très physique', 62, 160, 0.3, 'commune', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', true],
+  ['usa', 'Marcus Stonewell', 'USA', 'usa', 'Lutteur de pression, très physique', 67, 150, 0.31, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', false],
+  ['usa-7', 'Tucker Holloway', 'USA', 'usa', 'Lutteur de pression, très physique', 62, 165, 0.31, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
+  ['usa-6', 'Mason Blackridge', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 57, 145, 0.42, 'epique', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
+  ['usa-9', 'Jaylen Brooks', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 58, 145, 0.36, 'rare', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
+  ['usa-5', 'Caleb Ashford', 'USA', 'usa', 'Explosif, enchaîne les attaques aux jambes', 52, 200, 0.42, 'rare', 'attaque', 'simple_jambe relance feinte sprawl', 'double_jambe esquive attaque_base matraquage', false],
+  ['usa-4', 'Cameron Ashfield', 'USA', 'usa', 'Lutteur de pression, très physique', 64, 160, 0.29, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', true],
+  ['usa-defenseur', 'Tyler Monroe', 'USA', 'usa', 'Défenseur, un mur qui use l\'adversaire', 57, 140, 0.39, 'commune', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', true],
+  ['usa-explosif', 'Logan Steelvern', 'USA', 'usa', 'Explosif, enchaîne les attaques aux jambes', 51, 200, 0.4, 'commune', 'attaque', 'simple_jambe relance feinte sprawl', 'double_jambe esquive attaque_base matraquage', true],
+  ['usa-8', 'Jayden Crosswell', 'USA', 'usa', 'Explosif, enchaîne les attaques aux jambes', 51, 195, 0.4, 'commune', 'attaque', 'simple_jambe relance feinte sprawl', 'double_jambe esquive matraquage attaque_base', true],
+  ['usa-10', 'Darren Westford', 'USA', 'usa', 'Lutteur de pression, très physique', 63, 160, 0.3, 'commune', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', true],
   // ----- Russie -----
   ['russie-pression', 'Ivan Kotov', 'Russie', 'russie', 'Lutteur de pression, infatigable', 68, 175, 0.29, 'legendaire', 'attaque', 'double_jambe matraquage sprawl relance', 'ceinture_arriere defense grande_projection feinte', false],
   ['russie-5', 'Sergei Volkov', 'Russie', 'russie', 'Lutteur de pression, infatigable', 65, 160, 0.32, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'feinte simple_jambe defense ceinture_arriere', false],
   ['russie-8', 'Boris Velkarov', 'Russie', 'russie', 'Lutteur de pression, infatigable', 65, 160, 0.32, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte ceinture_arriere defense', false],
   ['russie-contre', 'Pavel Zoravin', 'Russie', 'russie', 'Contre-attaquant patient', 51, 145, 0.48, 'rare', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', false],
-  ['russie-6', 'Anton Zarev', 'Russie', 'russie', 'Contre-attaquant patient', 50, 145, 0.5, 'rare', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', false],
-  ['russie-4', 'Dmitri Karsenov', 'Russie', 'russie', 'Technicien précis', 55, 170, 0.4, 'rare', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
-  ['russie', 'Alexei Volzaren', 'Russie', 'russie', 'Technicien précis', 57, 170, 0.35, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
-  ['russie-9', 'Nikita Belzarin', 'Russie', 'russie', 'Contre-attaquant patient', 49, 145, 0.5, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade simple_jambe relance matraquage', true],
-  ['russie-7', 'Timur Velkanov', 'Russie', 'russie', 'Technicien précis', 53, 170, 0.41, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
+  ['russie-6', 'Anton Zarev', 'Russie', 'russie', 'Contre-attaquant patient', 53, 145, 0.5, 'rare', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', false],
+  ['russie-4', 'Dmitri Karsenov', 'Russie', 'russie', 'Technicien précis', 56, 170, 0.4, 'rare', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
+  ['russie', 'Alexei Volzaren', 'Russie', 'russie', 'Technicien précis', 56, 170, 0.35, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
+  ['russie-9', 'Nikita Belzarin', 'Russie', 'russie', 'Contre-attaquant patient', 50, 145, 0.5, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade simple_jambe relance matraquage', true],
+  ['russie-7', 'Timur Velkanov', 'Russie', 'russie', 'Technicien précis', 55, 170, 0.41, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
   ['russie-10', 'Alexei Voranek', 'Russie', 'russie', 'Technicien précis', 56, 165, 0.36, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
   // ----- Japon -----
-  ['japon-5', 'Takeshi Kurogane', 'Japon', 'japon', 'Technicien, ceinture et relances', 50, 165, 0.54, 'legendaire', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', false],
-  ['japon-8', 'Kenzo Takemori', 'Japon', 'japon', 'Technicien, ceinture et relances', 49, 165, 0.53, 'epique', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe matraquage esquive', false],
-  ['japon-contre', 'Haru Kazemori', 'Japon', 'japon', 'Contre-attaquant insaisissable', 53, 140, 0.48, 'epique', 'contre', 'attaque_base esquive contre matraquage', 'relance parade feinte simple_jambe', false],
-  ['japon-4', 'Ren Kazemori', 'Japon', 'japon', 'Rapide et explosif', 43, 180, 0.65, 'rare', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance parade attaque_base', false],
-  ['japon-6', 'Renji Kurozane', 'Japon', 'japon', 'Contre-attaquant insaisissable', 50, 145, 0.49, 'rare', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', false],
-  ['japon-technicien', 'Kaito Arashino', 'Japon', 'japon', 'Technicien, ceinture et relances', 47, 160, 0.55, 'rare', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', true],
-  ['japon-10', 'Sora Takemori', 'Japon', 'japon', 'Rapide et explosif', 44, 210, 0.61, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
-  ['japon-7', 'Riku Moriyama', 'Japon', 'japon', 'Rapide et explosif', 42, 215, 0.61, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage attaque_base relance parade', true],
-  ['japon-9', 'Daichi Kazehara', 'Japon', 'japon', 'Contre-attaquant insaisissable', 48, 140, 0.5, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade relance matraquage simple_jambe', true],
-  ['japon', 'Haruto Mizunari', 'Japon', 'japon', 'Rapide et explosif', 41, 210, 0.64, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
+  ['japon-5', 'Takeshi Kurogane', 'Japon', 'japon', 'Technicien, ceinture et relances', 48, 165, 0.54, 'legendaire', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', false],
+  ['japon-8', 'Kenzo Takemori', 'Japon', 'japon', 'Technicien, ceinture et relances', 47, 165, 0.53, 'epique', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe matraquage esquive', false],
+  ['japon-contre', 'Haru Kazemori', 'Japon', 'japon', 'Contre-attaquant insaisissable', 57, 140, 0.48, 'epique', 'contre', 'attaque_base esquive contre matraquage', 'relance parade feinte simple_jambe', false],
+  ['japon-4', 'Ren Kazemori', 'Japon', 'japon', 'Rapide et explosif', 53, 180, 0.65, 'rare', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance parade attaque_base', false],
+  ['japon-6', 'Renji Kurozane', 'Japon', 'japon', 'Contre-attaquant insaisissable', 51, 145, 0.49, 'rare', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', false],
+  ['japon-technicien', 'Kaito Arashino', 'Japon', 'japon', 'Technicien, ceinture et relances', 43, 160, 0.55, 'rare', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', true],
+  ['japon-10', 'Sora Takemori', 'Japon', 'japon', 'Rapide et explosif', 51, 210, 0.61, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
+  ['japon-7', 'Riku Moriyama', 'Japon', 'japon', 'Rapide et explosif', 52, 215, 0.61, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage attaque_base relance parade', true],
+  ['japon-9', 'Daichi Kazehara', 'Japon', 'japon', 'Contre-attaquant insaisissable', 51, 140, 0.5, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade relance matraquage simple_jambe', true],
+  ['japon', 'Haruto Mizunari', 'Japon', 'japon', 'Rapide et explosif', 51, 210, 0.64, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
   // ----- Iran -----
   ['iran-2', 'Kian Rostavari', 'Iran', 'iran', 'Lutteur de pression, très physique', 67, 160, 0.31, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
-  ['iran-10', 'Kian Mehravan', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 61, 240, 0.44, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', false],
-  ['iran-1', 'Farhad Zandavar', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 59, 240, 0.45, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl relance ceinture_arriere', false],
-  ['iran-5', 'Reza Navzaren', 'Iran', 'iran', 'Lutteur de pression, très physique', 64, 155, 0.32, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', false],
-  ['iran-8', 'Reza Mousavi', 'Iran', 'iran', 'Lutteur de pression, très physique', 66, 165, 0.28, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
+  ['iran-10', 'Kian Mehravan', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 58, 240, 0.44, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', false],
+  ['iran-1', 'Farhad Zandavar', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 58, 240, 0.45, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl relance ceinture_arriere', false],
+  ['iran-5', 'Reza Navzaren', 'Iran', 'iran', 'Lutteur de pression, très physique', 63, 155, 0.32, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte defense ceinture_arriere', false],
+  ['iran-8', 'Reza Mousavi', 'Iran', 'iran', 'Lutteur de pression, très physique', 64, 165, 0.28, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
   ['iran-7', 'Arman Navid', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 56, 230, 0.45, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', true],
-  ['iran-9', 'Reza Mehradin', 'Iran', 'iran', 'Technicien précis', 55, 170, 0.38, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
-  ['iran-3', 'Arash Zandivar', 'Iran', 'iran', 'Technicien précis', 55, 170, 0.36, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
-  ['iran-4', 'Arash Mehravan', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 57, 235, 0.41, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection ceinture_arriere sprawl relance', true],
+  ['iran-9', 'Reza Mehradin', 'Iran', 'iran', 'Technicien précis', 53, 170, 0.38, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
+  ['iran-3', 'Arash Zandivar', 'Iran', 'iran', 'Technicien précis', 56, 170, 0.36, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule relance esquive simple_jambe', true],
+  ['iran-4', 'Arash Mehravan', 'Iran', 'iran', 'Poids lourd, suplex dévastateur', 54, 235, 0.41, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection ceinture_arriere sprawl relance', true],
   ['iran-6', 'Reza Kaviranel', 'Iran', 'iran', 'Technicien précis', 55, 170, 0.37, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule esquive relance simple_jambe', true],
   // ----- Géorgie -----
-  ['georgie-2', 'Levan Kvaratskhelia', 'Géorgie', 'georgie', 'Poids lourd, suplex dévastateur', 62, 240, 0.42, 'legendaire', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl relance ceinture_arriere', false],
-  ['georgie-5', 'Davit Kordaneli', 'Géorgie', 'georgie', 'Poids lourd, suplex dévastateur', 58, 235, 0.46, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection ceinture_arriere sprawl relance', false],
-  ['georgie-1', 'Luka Meskari', 'Géorgie', 'georgie', 'Puissant et athlétique', 72, 215, 0.49, 'epique', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte defense german_suplex', false],
-  ['georgie-8', 'Davit Karsheli', 'Géorgie', 'georgie', 'Poids lourd, suplex dévastateur', 58, 240, 0.42, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'sprawl grande_projection ceinture_arriere relance', false],
-  ['georgie-9', 'Levan Tseradeli', 'Géorgie', 'georgie', 'Technicien, ceinture et relances', 48, 155, 0.55, 'rare', 'contre', 'ceinture_arriere feinte parade relance', 'contre esquive simple_jambe matraquage', false],
-  ['georgie-6', 'Giorgi Vardaneli', 'Géorgie', 'georgie', 'Technicien, ceinture et relances', 48, 160, 0.54, 'rare', 'contre', 'ceinture_arriere feinte parade relance', 'contre esquive simple_jambe matraquage', true],
-  ['georgie-3', 'Giorgi Kvaratskheli', 'Géorgie', 'georgie', 'Technicien, ceinture et relances', 45, 160, 0.54, 'commune', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', true],
-  ['georgie-10', 'Luka Makhareli', 'Géorgie', 'georgie', 'Puissant et athlétique', 67, 235, 0.48, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'feinte double_jambe defense german_suplex', true],
-  ['georgie-7', 'Nika Darsveli', 'Géorgie', 'georgie', 'Puissant et athlétique', 67, 240, 0.48, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte german_suplex defense', true],
-  ['georgie-4', 'Lasha Bakurveli', 'Géorgie', 'georgie', 'Puissant et athlétique', 66, 230, 0.51, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'feinte double_jambe defense german_suplex', true],
+  ['georgie-2', 'Levan Kvaratskhelia', 'Géorgie', 'georgie', 'Poids lourd, suplex dévastateur', 59, 240, 0.42, 'legendaire', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl relance ceinture_arriere', false],
+  ['georgie-5', 'Davit Kordaneli', 'Géorgie', 'georgie', 'Poids lourd, suplex dévastateur', 56, 235, 0.46, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection ceinture_arriere sprawl relance', false],
+  ['georgie-1', 'Luka Meskari', 'Géorgie', 'georgie', 'Puissant et athlétique', 58, 215, 0.49, 'epique', 'attaque', 'grande_projection sprawl feinte relance', 'double_jambe bras_roule defense german_suplex', false],
+  ['georgie-8', 'Davit Karsheli', 'Géorgie', 'georgie', 'Poids lourd, suplex dévastateur', 55, 240, 0.42, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'sprawl grande_projection ceinture_arriere relance', false],
+  ['georgie-9', 'Levan Tseradeli', 'Géorgie', 'georgie', 'Technicien, ceinture et relances', 43, 155, 0.55, 'rare', 'contre', 'ceinture_arriere feinte parade relance', 'contre esquive simple_jambe matraquage', false],
+  ['georgie-6', 'Giorgi Vardaneli', 'Géorgie', 'georgie', 'Technicien, ceinture et relances', 45, 160, 0.54, 'rare', 'contre', 'ceinture_arriere feinte parade relance', 'contre esquive simple_jambe matraquage', true],
+  ['georgie-3', 'Giorgi Kvaratskheli', 'Géorgie', 'georgie', 'Technicien, ceinture et relances', 42, 160, 0.54, 'commune', 'contre', 'ceinture_arriere feinte parade relance', 'contre simple_jambe esquive matraquage', true],
+  ['georgie-10', 'Luka Makhareli', 'Géorgie', 'georgie', 'Puissant et athlétique', 54, 235, 0.48, 'commune', 'attaque', 'grande_projection sprawl feinte relance', 'bras_roule double_jambe defense german_suplex', true],
+  ['georgie-7', 'Nika Darsveli', 'Géorgie', 'georgie', 'Puissant et athlétique', 53, 240, 0.48, 'commune', 'attaque', 'grande_projection sprawl feinte relance', 'double_jambe bras_roule german_suplex defense', true],
+  ['georgie-4', 'Lasha Bakurveli', 'Géorgie', 'georgie', 'Puissant et athlétique', 54, 230, 0.51, 'commune', 'attaque', 'grande_projection sprawl feinte relance', 'bras_roule double_jambe defense german_suplex', true],
   // ----- Azerbaïdjan -----
-  ['azerbaidjan-1', 'Elvin Narzade', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 55, 195, 0.43, 'legendaire', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', false],
-  ['azerbaidjan-10', 'Emin Zardanel', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 54, 190, 0.41, 'epique', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive matraquage relance', false],
-  ['azerbaidjan-4', 'Tural Arazli', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 52, 195, 0.39, 'epique', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', false],
-  ['azerbaidjan-9', 'Murad Zervanel', 'Azerbaïdjan', 'azerbaidjan', 'Équilibré, solide partout', 50, 165, 0.45, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
-  ['azerbaidjan-6', 'Azad Kerimzal', 'Azerbaïdjan', 'azerbaidjan', 'Équilibré, solide partout', 52, 165, 0.4, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade relance matraquage', false],
-  ['azerbaidjan-3', 'Nijat Kazveri', 'Azerbaïdjan', 'azerbaidjan', 'Équilibré, solide partout', 49, 165, 0.44, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
-  ['azerbaidjan-2', 'Kamran Vezari', 'Azerbaïdjan', 'azerbaidjan', 'Contre-attaquant patient', 50, 150, 0.47, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade simple_jambe relance matraquage', true],
-  ['azerbaidjan-7', 'Rashad Alverzan', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 49, 200, 0.39, 'commune', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', true],
-  ['azerbaidjan-5', 'Orkhan Velzari', 'Azerbaïdjan', 'azerbaidjan', 'Contre-attaquant patient', 49, 150, 0.5, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', true],
-  ['azerbaidjan-8', 'Farid Zeyran', 'Azerbaïdjan', 'azerbaidjan', 'Contre-attaquant patient', 50, 150, 0.49, 'commune', 'contre', 'attaque_base esquive contre feinte', 'relance parade simple_jambe matraquage', true],
+  ['azerbaidjan-1', 'Elvin Narzade', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 53, 195, 0.43, 'legendaire', 'attaque', 'simple_jambe relance feinte sprawl', 'double_jambe esquive attaque_base matraquage', false],
+  ['azerbaidjan-10', 'Emin Zardanel', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 54, 190, 0.41, 'epique', 'attaque', 'simple_jambe relance feinte sprawl', 'double_jambe esquive matraquage attaque_base', false],
+  ['azerbaidjan-4', 'Tural Arazli', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 55, 195, 0.39, 'epique', 'attaque', 'simple_jambe relance feinte sprawl', 'double_jambe esquive attaque_base matraquage', false],
+  ['azerbaidjan-9', 'Murad Zervanel', 'Azerbaïdjan', 'azerbaidjan', 'Équilibré, solide partout', 54, 165, 0.45, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
+  ['azerbaidjan-6', 'Azad Kerimzal', 'Azerbaïdjan', 'azerbaidjan', 'Équilibré, solide partout', 54, 165, 0.4, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade relance matraquage', false],
+  ['azerbaidjan-3', 'Nijat Kazveri', 'Azerbaïdjan', 'azerbaidjan', 'Équilibré, solide partout', 55, 165, 0.44, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
+  ['azerbaidjan-2', 'Kamran Vezari', 'Azerbaïdjan', 'azerbaidjan', 'Contre-attaquant patient', 52, 150, 0.47, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade simple_jambe relance matraquage', true],
+  ['azerbaidjan-7', 'Rashad Alverzan', 'Azerbaïdjan', 'azerbaidjan', 'Explosif, enchaîne les attaques aux jambes', 51, 200, 0.39, 'commune', 'attaque', 'simple_jambe relance feinte sprawl', 'double_jambe esquive attaque_base matraquage', true],
+  ['azerbaidjan-5', 'Orkhan Velzari', 'Azerbaïdjan', 'azerbaidjan', 'Contre-attaquant patient', 51, 150, 0.5, 'commune', 'contre', 'attaque_base esquive contre feinte', 'parade relance simple_jambe matraquage', true],
+  ['azerbaidjan-8', 'Farid Zeyran', 'Azerbaïdjan', 'azerbaidjan', 'Contre-attaquant patient', 51, 150, 0.49, 'commune', 'contre', 'attaque_base esquive contre feinte', 'relance parade simple_jambe matraquage', true],
   // ----- Turquie -----
-  ['turquie-1', 'Ozan Karaberen', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 66, 160, 0.34, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte ceinture_arriere defense', false],
-  ['turquie-3', 'Emre Yildizhan', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 50, 165, 0.43, 'epique', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive bras_roule matraquage', false],
-  ['turquie-4', 'Burak Demirven', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 67, 155, 0.3, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'feinte simple_jambe defense ceinture_arriere', false],
-  ['turquie-10', 'Kerem Aydorel', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 64, 160, 0.32, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
-  ['turquie-5', 'Mert Yalderen', 'Turquie', 'turquie', 'Défenseur, immense réserve d\'énergie', 65, 155, 0.35, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade relance defense matraquage', false],
-  ['turquie-6', 'Cem Toprakel', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 47, 165, 0.44, 'rare', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive matraquage bras_roule', true],
-  ['turquie-7', 'Tolga Yildarven', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 64, 155, 0.31, 'commune', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte ceinture_arriere defense', true],
-  ['turquie-9', 'Deniz Akveren', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 46, 155, 0.46, 'commune', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive bras_roule matraquage', true],
-  ['turquie-2', 'Emir Karatay', 'Turquie', 'turquie', 'Défenseur, immense réserve d\'énergie', 61, 155, 0.35, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', true],
-  ['turquie-8', 'Selim Karaveren', 'Turquie', 'turquie', 'Défenseur, immense réserve d\'énergie', 60, 160, 0.38, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense matraquage relance', true],
+  ['turquie-1', 'Ozan Karaberen', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 65, 160, 0.34, 'legendaire', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte ceinture_arriere defense', false],
+  ['turquie-3', 'Emre Yildizhan', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 57, 165, 0.43, 'epique', 'feinte', 'simple_jambe contre parade feinte', 'attaque_base esquive bras_roule matraquage', false],
+  ['turquie-4', 'Burak Demirven', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 66, 155, 0.3, 'epique', 'attaque', 'double_jambe sprawl matraquage relance', 'feinte simple_jambe defense ceinture_arriere', false],
+  ['turquie-10', 'Kerem Aydorel', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 62, 160, 0.32, 'rare', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe defense feinte ceinture_arriere', false],
+  ['turquie-5', 'Mert Yalderen', 'Turquie', 'turquie', 'Défenseur, immense réserve d\'énergie', 62, 155, 0.35, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade relance defense matraquage', false],
+  ['turquie-6', 'Cem Toprakel', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 53, 165, 0.44, 'rare', 'feinte', 'simple_jambe contre parade feinte', 'attaque_base esquive matraquage bras_roule', true],
+  ['turquie-7', 'Tolga Yildarven', 'Turquie', 'turquie', 'Lutteur de pression, très physique', 63, 155, 0.31, 'commune', 'attaque', 'double_jambe sprawl matraquage relance', 'simple_jambe feinte ceinture_arriere defense', true],
+  ['turquie-9', 'Deniz Akveren', 'Turquie', 'turquie', 'Technicien, feintes et ceintures', 51, 155, 0.46, 'commune', 'feinte', 'simple_jambe contre parade feinte', 'attaque_base esquive bras_roule matraquage', true],
+  ['turquie-2', 'Emir Karatay', 'Turquie', 'turquie', 'Défenseur, immense réserve d\'énergie', 62, 155, 0.35, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', true],
+  ['turquie-8', 'Selim Karaveren', 'Turquie', 'turquie', 'Défenseur, immense réserve d\'énergie', 61, 160, 0.38, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense matraquage relance', true],
   // ----- Ouzbékistan -----
-  ['ouzbekistan-3', 'Jasur Rakhimel', 'Ouzbékistan', 'ouzbekistan', 'Explosif, feintes et bras roulés', 66, 180, 0.49, 'legendaire', 'feinte', 'simple_jambe feinte esquive bras_roule', 'relance double_jambe matraquage sprawl', false],
-  ['ouzbekistan-6', 'Dilshod Akhvarel', 'Ouzbékistan', 'ouzbekistan', 'Explosif, feintes et bras roulés', 58, 185, 0.52, 'epique', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe relance matraquage sprawl', false],
-  ['ouzbekistan-1', 'Javokhir Rashidov', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 70, 235, 0.5, 'epique', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte defense german_suplex', false],
-  ['ouzbekistan-7', 'Bakhrom Tavren', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 66, 235, 0.5, 'rare', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe defense feinte german_suplex', false],
+  ['ouzbekistan-3', 'Jasur Rakhimel', 'Ouzbékistan', 'ouzbekistan', 'Explosif, feintes et bras roulés', 59, 180, 0.49, 'legendaire', 'feinte', 'simple_jambe feinte esquive relance', 'bras_roule double_jambe matraquage sprawl', false],
+  ['ouzbekistan-6', 'Dilshod Akhvarel', 'Ouzbékistan', 'ouzbekistan', 'Explosif, feintes et bras roulés', 56, 185, 0.52, 'epique', 'feinte', 'simple_jambe feinte esquive relance', 'double_jambe bras_roule matraquage sprawl', false],
+  ['ouzbekistan-1', 'Javokhir Rashidov', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 59, 235, 0.5, 'epique', 'attaque', 'grande_projection sprawl feinte relance', 'double_jambe bras_roule defense german_suplex', false],
+  ['ouzbekistan-7', 'Bakhrom Tavren', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 55, 235, 0.5, 'rare', 'attaque', 'grande_projection sprawl feinte relance', 'double_jambe defense bras_roule german_suplex', false],
   ['ouzbekistan-2', 'Timur Zarvani', 'Ouzbékistan', 'ouzbekistan', 'Technicien précis', 57, 165, 0.36, 'rare', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule esquive relance simple_jambe', false],
-  ['ouzbekistan-10', 'Rustam Bekzarel', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 68, 240, 0.5, 'rare', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte defense german_suplex', true],
-  ['ouzbekistan-9', 'Bekzod Nurakov', 'Ouzbékistan', 'ouzbekistan', 'Explosif, feintes et bras roulés', 53, 175, 0.49, 'commune', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe relance matraquage sprawl', true],
-  ['ouzbekistan-4', 'Sardor Mirzavel', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 67, 230, 0.49, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe defense feinte german_suplex', true],
-  ['ouzbekistan-5', 'Otabek Mirzanel', 'Ouzbékistan', 'ouzbekistan', 'Technicien précis', 55, 170, 0.37, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'relance bras_roule esquive simple_jambe', true],
-  ['ouzbekistan-8', 'Ulugbek Ravzani', 'Ouzbékistan', 'ouzbekistan', 'Technicien précis', 55, 165, 0.37, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule esquive relance simple_jambe', true],
+  ['ouzbekistan-10', 'Rustam Bekzarel', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 55, 240, 0.5, 'rare', 'attaque', 'grande_projection sprawl feinte relance', 'double_jambe bras_roule defense german_suplex', true],
+  ['ouzbekistan-9', 'Bekzod Nurakov', 'Ouzbékistan', 'ouzbekistan', 'Explosif, feintes et bras roulés', 54, 175, 0.49, 'commune', 'feinte', 'simple_jambe feinte esquive relance', 'double_jambe bras_roule matraquage sprawl', true],
+  ['ouzbekistan-4', 'Sardor Mirzavel', 'Ouzbékistan', 'ouzbekistan', 'Puissant et athlétique', 54, 230, 0.49, 'commune', 'attaque', 'grande_projection sprawl feinte relance', 'double_jambe defense bras_roule german_suplex', true],
+  ['ouzbekistan-5', 'Otabek Mirzanel', 'Ouzbékistan', 'ouzbekistan', 'Technicien précis', 54, 170, 0.37, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'relance bras_roule esquive simple_jambe', true],
+  ['ouzbekistan-8', 'Ulugbek Ravzani', 'Ouzbékistan', 'ouzbekistan', 'Technicien précis', 54, 165, 0.37, 'commune', 'contre', 'ceinture_arriere parade contre feinte', 'bras_roule esquive relance simple_jambe', true],
   // ----- Kazakhstan -----
-  ['kazakhstan-2', 'Arlan Sarybek', 'Kazakhstan', 'kazakhstan', 'Défenseur, un mur qui use l\'adversaire', 58, 140, 0.4, 'legendaire', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
-  ['kazakhstan-3', 'Arsen Zhetarov', 'Kazakhstan', 'kazakhstan', 'Explosif, enchaîne les attaques aux jambes', 52, 195, 0.41, 'epique', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', false],
-  ['kazakhstan-5', 'Nurlan Bekzaren', 'Kazakhstan', 'kazakhstan', 'Défenseur, un mur qui use l\'adversaire', 55, 150, 0.42, 'epique', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
-  ['kazakhstan-1', 'Askar Nurzhanek', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 60, 230, 0.41, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'sprawl grande_projection ceinture_arriere relance', false],
-  ['kazakhstan-4', 'Aldar Bektemir', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 55, 230, 0.46, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl relance ceinture_arriere', false],
-  ['kazakhstan-6', 'Alikhan Tursanek', 'Kazakhstan', 'kazakhstan', 'Explosif, enchaîne les attaques aux jambes', 50, 195, 0.4, 'rare', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', true],
-  ['kazakhstan-7', 'Barys Tulegen', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 56, 240, 0.45, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection ceinture_arriere sprawl relance', true],
-  ['kazakhstan-9', 'Nurlan Zhaksylyk', 'Kazakhstan', 'kazakhstan', 'Explosif, enchaîne les attaques aux jambes', 49, 195, 0.41, 'commune', 'attaque', 'simple_jambe attaque_base feinte sprawl', 'double_jambe esquive relance matraquage', true],
-  ['kazakhstan-8', 'Damir Altayven', 'Kazakhstan', 'kazakhstan', 'Défenseur, un mur qui use l\'adversaire', 53, 145, 0.38, 'commune', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', true],
-  ['kazakhstan-10', 'Bauran Sarybek', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 55, 235, 0.45, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', true],
+  ['kazakhstan-2', 'Arlan Sarybek', 'Kazakhstan', 'kazakhstan', 'Défenseur, un mur qui use l\'adversaire', 61, 140, 0.4, 'legendaire', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
+  ['kazakhstan-3', 'Arsen Zhetarov', 'Kazakhstan', 'kazakhstan', 'Explosif, enchaîne les attaques aux jambes', 54, 195, 0.41, 'epique', 'attaque', 'simple_jambe relance feinte sprawl', 'double_jambe esquive attaque_base matraquage', false],
+  ['kazakhstan-5', 'Nurlan Bekzaren', 'Kazakhstan', 'kazakhstan', 'Défenseur, un mur qui use l\'adversaire', 58, 150, 0.42, 'epique', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', false],
+  ['kazakhstan-1', 'Askar Nurzhanek', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 58, 230, 0.41, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'sprawl grande_projection ceinture_arriere relance', false],
+  ['kazakhstan-4', 'Aldar Bektemir', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 54, 230, 0.46, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl relance ceinture_arriere', false],
+  ['kazakhstan-6', 'Alikhan Tursanek', 'Kazakhstan', 'kazakhstan', 'Explosif, enchaîne les attaques aux jambes', 52, 195, 0.4, 'rare', 'attaque', 'simple_jambe relance feinte sprawl', 'double_jambe esquive attaque_base matraquage', true],
+  ['kazakhstan-7', 'Barys Tulegen', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 53, 240, 0.45, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection ceinture_arriere sprawl relance', true],
+  ['kazakhstan-9', 'Nurlan Zhaksylyk', 'Kazakhstan', 'kazakhstan', 'Explosif, enchaîne les attaques aux jambes', 50, 195, 0.41, 'commune', 'attaque', 'simple_jambe relance feinte sprawl', 'double_jambe esquive attaque_base matraquage', true],
+  ['kazakhstan-8', 'Damir Altayven', 'Kazakhstan', 'kazakhstan', 'Défenseur, un mur qui use l\'adversaire', 56, 145, 0.38, 'commune', 'defense', 'attaque_base sprawl contre matraquage', 'parade defense double_jambe relance', true],
+  ['kazakhstan-10', 'Bauran Sarybek', 'Kazakhstan', 'kazakhstan', 'Poids lourd, suplex dévastateur', 52, 235, 0.45, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', true],
   // ----- Kirghizistan -----
-  ['kirghizistan-1', 'Almaz Terekov', 'Kirghizistan', 'kirghizistan', 'Rapide et explosif', 46, 215, 0.65, 'legendaire', 'feinte', 'simple_jambe feinte esquive contre', 'relance matraquage attaque_base parade', false],
-  ['kirghizistan-5', 'Erlan Toktosunov', 'Kirghizistan', 'kirghizistan', 'Équilibré, solide partout', 53, 165, 0.4, 'epique', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
-  ['kirghizistan-8', 'Ermek Ak-Toren', 'Kirghizistan', 'kirghizistan', 'Équilibré, solide partout', 51, 165, 0.44, 'epique', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade relance matraquage', false],
-  ['kirghizistan-4', 'Aibek Tashven', 'Kirghizistan', 'kirghizistan', 'Rapide et explosif', 44, 180, 0.61, 'rare', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', false],
-  ['kirghizistan-6', 'Nurlan Temirbek', 'Kirghizistan', 'kirghizistan', 'Défenseur, immense réserve d\'énergie', 64, 150, 0.35, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', false],
-  ['kirghizistan-2', 'Nursultan Akverek', 'Kirghizistan', 'kirghizistan', 'Équilibré, solide partout', 50, 165, 0.42, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
+  ['kirghizistan-1', 'Almaz Terekov', 'Kirghizistan', 'kirghizistan', 'Rapide et explosif', 55, 215, 0.65, 'legendaire', 'feinte', 'simple_jambe feinte esquive contre', 'relance matraquage attaque_base parade', false],
+  ['kirghizistan-5', 'Erlan Toktosunov', 'Kirghizistan', 'kirghizistan', 'Équilibré, solide partout', 58, 165, 0.4, 'epique', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
+  ['kirghizistan-8', 'Ermek Ak-Toren', 'Kirghizistan', 'kirghizistan', 'Équilibré, solide partout', 56, 165, 0.44, 'epique', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade relance matraquage', false],
+  ['kirghizistan-4', 'Aibek Tashven', 'Kirghizistan', 'kirghizistan', 'Rapide et explosif', 54, 180, 0.61, 'rare', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', false],
+  ['kirghizistan-6', 'Nurlan Temirbek', 'Kirghizistan', 'kirghizistan', 'Défenseur, immense réserve d\'énergie', 63, 150, 0.35, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', false],
+  ['kirghizistan-2', 'Nursultan Akverek', 'Kirghizistan', 'kirghizistan', 'Équilibré, solide partout', 55, 165, 0.42, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
   ['kirghizistan-9', 'Temirlan Arzakev', 'Kirghizistan', 'kirghizistan', 'Défenseur, immense réserve d\'énergie', 61, 150, 0.35, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', true],
-  ['kirghizistan-7', 'Aibek Saryven', 'Kirghizistan', 'kirghizistan', 'Rapide et explosif', 41, 210, 0.64, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
-  ['kirghizistan-3', 'Kubat Arkenov', 'Kirghizistan', 'kirghizistan', 'Défenseur, immense réserve d\'énergie', 57, 155, 0.39, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense matraquage relance', true],
-  ['kirghizistan-10', 'Azamat Kervan', 'Kirghizistan', 'kirghizistan', 'Rapide et explosif', 43, 210, 0.61, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
+  ['kirghizistan-7', 'Aibek Saryven', 'Kirghizistan', 'kirghizistan', 'Rapide et explosif', 52, 210, 0.64, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
+  ['kirghizistan-3', 'Kubat Arkenov', 'Kirghizistan', 'kirghizistan', 'Défenseur, immense réserve d\'énergie', 61, 155, 0.39, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense matraquage relance', true],
+  ['kirghizistan-10', 'Azamat Kervan', 'Kirghizistan', 'kirghizistan', 'Rapide et explosif', 51, 210, 0.61, 'commune', 'feinte', 'simple_jambe feinte esquive contre', 'matraquage relance attaque_base parade', true],
   // ----- Afrique -----
-  ['afrique-4', 'Bakary N’Dale', 'Sénégal', 'afrique', 'Puissant et athlétique', 71, 240, 0.5, 'legendaire', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte german_suplex defense', false],
-  ['afrique', 'Amadou Kassaré', 'Afrique', 'afrique', 'Puissant et athlétique', 68, 240, 0.53, 'epique', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte defense german_suplex', false],
-  ['afrique-explosif', 'Sékou Damaré', 'Afrique', 'afrique', 'Explosif, feintes et bras roulés', 60, 180, 0.51, 'epique', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe relance matraquage sprawl', false],
-  ['afrique-5', 'Idriss Kévaré', 'Ghana', 'afrique', 'Explosif, feintes et bras roulés', 56, 175, 0.52, 'rare', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe relance matraquage sprawl', false],
+  ['afrique-4', 'Bakary N’Dale', 'Sénégal', 'afrique', 'Puissant et athlétique', 58, 240, 0.5, 'legendaire', 'attaque', 'grande_projection sprawl feinte relance', 'double_jambe bras_roule german_suplex defense', false],
+  ['afrique', 'Amadou Kassaré', 'Afrique', 'afrique', 'Puissant et athlétique', 56, 240, 0.53, 'epique', 'attaque', 'grande_projection sprawl feinte relance', 'double_jambe bras_roule defense german_suplex', false],
+  ['afrique-explosif', 'Sékou Damaré', 'Afrique', 'afrique', 'Explosif, feintes et bras roulés', 56, 180, 0.51, 'epique', 'feinte', 'simple_jambe feinte esquive relance', 'double_jambe bras_roule matraquage sprawl', false],
+  ['afrique-5', 'Idriss Kévaré', 'Ghana', 'afrique', 'Explosif, feintes et bras roulés', 54, 175, 0.52, 'rare', 'feinte', 'simple_jambe feinte esquive relance', 'double_jambe bras_roule matraquage sprawl', false],
   ['afrique-defenseur', 'Issa Dambaré', 'Afrique', 'afrique', 'Défenseur, immense réserve d\'énergie', 62, 155, 0.37, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', false],
-  ['afrique-9', 'Ousmane Tiraré', 'Sénégal', 'afrique', 'Défenseur, immense réserve d\'énergie', 63, 155, 0.36, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade relance defense matraquage', true],
-  ['afrique-8', 'Koffi Banzaré', 'Cameroun', 'afrique', 'Explosif, feintes et bras roulés', 50, 185, 0.53, 'commune', 'feinte', 'simple_jambe feinte esquive bras_roule', 'double_jambe matraquage relance sprawl', true],
-  ['afrique-10', 'Moussa Darsané', 'Côte d\'Ivoire', 'afrique', 'Puissant et athlétique', 66, 240, 0.48, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe feinte defense german_suplex', true],
-  ['afrique-6', 'Lamine N’Darven', 'Nigeria', 'afrique', 'Défenseur, immense réserve d\'énergie', 61, 155, 0.35, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', true],
-  ['afrique-7', 'Malick Sombaré', 'Sénégal', 'afrique', 'Puissant et athlétique', 67, 240, 0.49, 'commune', 'attaque', 'grande_projection sprawl bras_roule relance', 'double_jambe defense feinte german_suplex', true],
+  ['afrique-9', 'Ousmane Tiraré', 'Sénégal', 'afrique', 'Défenseur, immense réserve d\'énergie', 62, 155, 0.36, 'rare', 'defense', 'bras_roule sprawl contre feinte', 'parade relance defense matraquage', true],
+  ['afrique-8', 'Koffi Banzaré', 'Cameroun', 'afrique', 'Explosif, feintes et bras roulés', 53, 185, 0.53, 'commune', 'feinte', 'simple_jambe feinte esquive relance', 'double_jambe matraquage bras_roule sprawl', true],
+  ['afrique-10', 'Moussa Darsané', 'Côte d\'Ivoire', 'afrique', 'Puissant et athlétique', 53, 240, 0.48, 'commune', 'attaque', 'grande_projection sprawl feinte relance', 'double_jambe bras_roule defense german_suplex', true],
+  ['afrique-6', 'Lamine N’Darven', 'Nigeria', 'afrique', 'Défenseur, immense réserve d\'énergie', 62, 155, 0.35, 'commune', 'defense', 'bras_roule sprawl contre feinte', 'parade defense relance matraquage', true],
+  ['afrique-7', 'Malick Sombaré', 'Sénégal', 'afrique', 'Puissant et athlétique', 54, 240, 0.49, 'commune', 'attaque', 'grande_projection sprawl feinte relance', 'double_jambe defense bras_roule german_suplex', true],
   // ----- Europe -----
-  ['europe-technicien', 'Mathis Valcourt', 'Europe', 'europe', 'Technicien, feintes et ceintures', 55, 160, 0.43, 'legendaire', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive bras_roule matraquage', false],
-  ['europe-puissant', 'Viktor Eisenvar', 'Europe', 'europe', 'Poids lourd, suplex dévastateur', 59, 240, 0.43, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', false],
-  ['europe-4', 'Adrian Valdoren', 'France', 'europe', 'Équilibré, solide partout', 53, 160, 0.43, 'epique', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
-  ['europe', 'Lukas Müller', 'Europe', 'europe', 'Équilibré, solide partout', 51, 165, 0.42, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
-  ['europe-6', 'Armand Valtoren', 'Italie', 'europe', 'Poids lourd, suplex dévastateur', 58, 230, 0.43, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', false],
-  ['europe-5', 'Leon Vossner', 'Allemagne', 'europe', 'Technicien, feintes et ceintures', 47, 165, 0.44, 'rare', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre esquive matraquage bras_roule', true],
-  ['europe-8', 'Elias Varden', 'Suisse', 'europe', 'Technicien, feintes et ceintures', 46, 160, 0.42, 'commune', 'feinte', 'simple_jambe attaque_base parade feinte', 'contre bras_roule esquive matraquage', true],
-  ['europe-9', 'Erik Nordvahl', 'France', 'europe', 'Poids lourd, suplex dévastateur', 55, 230, 0.43, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', true],
-  ['europe-10', 'Viktor Arden', 'Belgique', 'europe', 'Équilibré, solide partout', 50, 165, 0.4, 'commune', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
-  ['europe-7', 'Lukas Reinhardt', 'France', 'europe', 'Équilibré, solide partout', 51, 170, 0.4, 'commune', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
+  ['europe-technicien', 'Mathis Valcourt', 'Europe', 'europe', 'Technicien, feintes et ceintures', 57, 160, 0.43, 'legendaire', 'feinte', 'simple_jambe contre parade feinte', 'attaque_base esquive bras_roule matraquage', false],
+  ['europe-puissant', 'Viktor Eisenvar', 'Europe', 'europe', 'Poids lourd, suplex dévastateur', 58, 240, 0.43, 'epique', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', false],
+  ['europe-4', 'Adrian Valdoren', 'France', 'europe', 'Équilibré, solide partout', 55, 160, 0.43, 'epique', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
+  ['europe', 'Lukas Müller', 'Europe', 'europe', 'Équilibré, solide partout', 55, 165, 0.42, 'rare', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', false],
+  ['europe-6', 'Armand Valtoren', 'Italie', 'europe', 'Poids lourd, suplex dévastateur', 57, 230, 0.43, 'rare', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', false],
+  ['europe-5', 'Leon Vossner', 'Allemagne', 'europe', 'Technicien, feintes et ceintures', 53, 165, 0.44, 'rare', 'feinte', 'simple_jambe contre parade feinte', 'attaque_base esquive matraquage bras_roule', true],
+  ['europe-8', 'Elias Varden', 'Suisse', 'europe', 'Technicien, feintes et ceintures', 52, 160, 0.42, 'commune', 'feinte', 'simple_jambe contre parade feinte', 'attaque_base bras_roule esquive matraquage', true],
+  ['europe-9', 'Erik Nordvahl', 'France', 'europe', 'Poids lourd, suplex dévastateur', 54, 230, 0.43, 'commune', 'attaque', 'german_suplex defense matraquage contre', 'grande_projection sprawl ceinture_arriere relance', true],
+  ['europe-10', 'Viktor Arden', 'Belgique', 'europe', 'Équilibré, solide partout', 52, 165, 0.4, 'commune', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
+  ['europe-7', 'Lukas Reinhardt', 'France', 'europe', 'Équilibré, solide partout', 52, 170, 0.4, 'commune', 'defense', 'attaque_base defense feinte contre', 'simple_jambe parade matraquage relance', true],
 ];
 
 // Action de Champion : chaque carte qui devient Champion du Monde par fusion débloque une nouvelle
@@ -241,18 +252,18 @@ export const LUTTEURS: DefLutteur[] = LIGNES.map(([id, nom, origine, nation, sty
 // plus d'endurance et de force (équilibrage par simulation : environ 65 % de victoires).
 // [id, nom, origine, endurance, force, légendaire de référence]
 const LIGNES_CHAMPIONS: [string, string, string, number, number, string][] = [
-  ['champion-usa', 'Brody Callahan', 'USA', 71, 158, 'usa'],
-  ['champion-russie', 'Aleksandr Voronine', 'Russie', 73, 184, 'russie-pression'],
-  ['champion-japon', 'Takeru Hoshino', 'Japon', 52, 173, 'japon-5'],
-  ['champion-iran', 'Kourosh Rahimzadeh', 'Iran', 68, 160, 'iran-2'],
-  ['champion-georgie', 'Nodar Kvachadze', 'Géorgie', 63, 252, 'georgie-2'],
+  ['champion-usa', 'Brody Callahan', 'USA', 69, 158, 'usa'],
+  ['champion-russie', 'Aleksandr Voronine', 'Russie', 71, 184, 'russie-pression'],
+  ['champion-japon', 'Takeru Hoshino', 'Japon', 49, 173, 'japon-5'],
+  ['champion-iran', 'Kourosh Rahimzadeh', 'Iran', 70, 160, 'iran-2'],
+  ['champion-georgie', 'Nodar Kvachadze', 'Géorgie', 62, 252, 'georgie-2'],
   ['champion-azerbaidjan', 'Ilkin Mammadzade', 'Azerbaïdjan', 56, 195, 'azerbaidjan-1'],
-  ['champion-turquie', 'Selim Karadağ', 'Turquie', 67, 168, 'turquie-1'],
-  ['champion-ouzbekistan', 'Rustamjon Toshpulatov', 'Ouzbékistan', 79, 180, 'ouzbekistan-3'],
-  ['champion-kazakhstan', 'Nurbol Zhanuzakov', 'Kazakhstan', 60, 147, 'kazakhstan-2'],
-  ['champion-kirghizistan', 'Bakytbek Asanov', 'Kirghizistan', 50, 226, 'kirghizistan-1'],
-  ['champion-afrique', 'Mamadou Diagne', 'Sénégal', 73, 252, 'afrique-4'],
-  ['champion-europe', 'Maxime Verdier', 'France', 60, 168, 'europe-technicien'],
+  ['champion-turquie', 'Selim Karadağ', 'Turquie', 66, 168, 'turquie-1'],
+  ['champion-ouzbekistan', 'Rustamjon Toshpulatov', 'Ouzbékistan', 64, 180, 'ouzbekistan-3'],
+  ['champion-kazakhstan', 'Nurbol Zhanuzakov', 'Kazakhstan', 61, 147, 'kazakhstan-2'],
+  ['champion-kirghizistan', 'Bakytbek Asanov', 'Kirghizistan', 59, 226, 'kirghizistan-1'],
+  ['champion-afrique', 'Mamadou Diagne', 'Sénégal', 60, 252, 'afrique-4'],
+  ['champion-europe', 'Maxime Verdier', 'France', 61, 168, 'europe-technicien'],
 ];
 export const CHAMPIONS: DefLutteur[] = LIGNES_CHAMPIONS.map(([id, nom, origine, enduranceMax, force, ref]) => {
   const l = LUTTEURS.find((x) => x.id === ref)!;
@@ -284,8 +295,8 @@ export const LUTTEUR_TEST: DefLutteur = {
   force: Math.max(...LUTTEURS.map((l) => l.force), ...CHAMPIONS.map((l) => l.force)),
   recuperation: Math.max(...LUTTEURS.map((l) => l.recuperation), ...CHAMPIONS.map((l) => l.recuperation)),
   rarete: 'legendaire', familleSpeciale: 'feinte',
-  actions: ['simple_jambe', 'ceinture_arriere', 'parade', 'feinte'],
-  deblocages: ['contre', 'esquive', 'bras_roule', 'matraquage'],
+  actions: ['contre', 'ceinture_arriere', 'parade', 'feinte'],
+  deblocages: ['simple_jambe', 'esquive', 'bras_roule', 'matraquage'],
   // Toutes les actions du jeu, pour tester les combos et les nouvelles actions.
   actionsPossibles: Object.keys(ACTIONS) as IdAction[],
 };
@@ -338,15 +349,50 @@ export const REGLES = {
 
   // Identité de chaque action (25/11/2026).
   // Grosse attaque (5 points ou plus) bloquée par une défense : l'attaquant perd en plus 3 d'endurance.
-  grosseAttaqueBloquee: { pointsMin: 5, perte: 3 },
+  // Depuis le 09/12/2026, les grosses attaques sont nommées (`grossesAttaques`) : 1 jambe 2 jambe (4 points) en reste une.
+  // Contrée, une grosse attaque déséquilibre toujours de `grosseAttaqueContree` (15 %).
+  grosseAttaqueBloquee: { perte: 3 },
+  grossesAttaques: ['grande_projection', 'german_suplex'] as IdAction[],
+  grosseAttaqueContree: 0.15,
   parade: { perteAttaquant: 3 }, // la Parade bloque l'attaque et fatigue l'attaquant
   esquive: { chanceInitiative: 1 / 2 }, // l'Esquive ne fait pas récupérer, mais peut donner l'initiative
-  relance: { pointsSurDefense: 2, partRenvoyee: 1 / 2 }, // la Relance marque face à une défense, renvoie moitié face à une attaque
+  // Prendre le dos (Corentin, 10/12/2026) : dans les combats du MONDE OUVERT seulement (`actif` : la règle y est en
+  // service ; ailleurs elle n'existe pas). Quand une attaque aux jambes (`attaques`) est esquivée, celui qui a esquivé
+  // a `dureeMs` millisecondes pour prendre le dos (un bouton éphémère) : `points` points.
+  // `condition` (réponse de Corentin, 10/12/2026) : « vision » : seulement si cette esquive lui a donné la Vision de
+  // jeu (le tirage 1 fois sur 2 de `esquive.chanceInitiative`, sans second tirage) ; « toujours » : à chaque fois.
+  // `chanceOrdi` : la chance que l'adversaire dirigé par l'ordinateur prenne le dos quand c'est lui qui a l'occasion,
+  // selon son niveau (facile : jamais).
+  priseDeDos: {
+    actif: true, points: 2, dureeMs: 1500, attaques: ['simple_jambe', 'double_jambe', 'grande_projection'] as IdAction[],
+    condition: 'vision' as 'vision' | 'toujours',
+    chanceOrdi: { facile: 0, normal: 1 / 3, fort: 2 / 3 } as Record<'facile' | 'normal' | 'fort', number>,
+  },
+  relance: { pointsSurDefense: 2, partRenvoyee: 1 / 2, pointsSpecialeSansRenvoi: 3 }, // la Relance marque face à une défense, renvoie moitié face à une attaque
   sprawlSurDoubleJambe: 2, // points en plus quand le Sprawl stoppe une Double jambe
-  simpleJambeSansMalus: true, // la Simple jambe ignore la baisse de précision du Matraquage
   brasTire: { reductionCout: 2 }, // Bras tiré réussi : l'attaque du tour suivant coûte 2 de moins
   sortieZone: { chanceContre: 1 / 2 }, // un contre (non spécial) ne prend la Sortie de zone qu'une fois sur 2
-  cravate: { perteEndurance: 5 }, // Cravate réussie sur une attaque aux jambes : 5 d'endurance en moins
+  // Raffut (ex-Cravate) réussi sur une attaque : 5 d'endurance en moins si elle visait les jambes ; `chanceDos` de
+  // passer dans le dos (+`pointsDos`) ; `chanceAttaqueRatee` que la prochaine attaque adverse échoue.
+  cravate: { perteEndurance: 5, chanceDos: 4 / 10, pointsDos: 2, chanceAttaqueRatee: 1 / 10 },
+  // Refonte du combat (Corentin, 09/12/2026).
+  attaqueBase: { perteEnduranceAdverse: 1 }, // l'Attaque réussie fatigue l'adversaire
+  tourHanche: { perteEnduranceAdverse: 3 }, // le Tour de hanche réussi étourdit l'adversaire
+  ceintureArriere: { chanceTombe: 1 / 10 }, // tentative de tombé (puis le pile ou face)
+  germanSuplex: { chanceTombe: 3 / 10 },
+  brasRoule: { points: 2, chance: 2 / 3 }, // adversaire dans le rouge : points en plus
+  unDeuxJambes: { pointsSurFeinte: 2 }, // 1 jambe 2 jambe face à une feinte : enchaînement au sol
+  sprawlPerteEndurance: 2, // le Sprawl à 4 points (Double jambe ou fin de combo stoppée) lui coûte 2 d'endurance
+  // Même famille : le plus frais gagne s'il a au moins `ecartFrais` d'endurance de plus (10 %).
+  memeFamille: { ecartFrais: 0.1 },
+  // Tricotage (feinte, coût 2) : réussi deux fois d'affilée, il marque `points` et coûte ensuite `surcout` de plus
+  // jusqu'à la fin de la période. Chaque réussite d'affilée coûte au tricoteur `pertes` d'endurance (1re, 2e, 3e
+  // et suivantes) et baisse de 1 le coût de sa Sortie de zone du tour suivant (jusqu'à 0).
+  tricotage: { points: 1, surcout: 1, pertes: [2, 5, 10] },
+  // Fuite stratégique (coût 0) : évite tout, ne marque pas. Dans une période : à la `point`e, le fuyard perd
+  // `pointsPerdus` point (son score ne descend pas sous 0 ; choix de Corentin, 10/12/2026) ; à la `avertissement`e, l'arbitre avertit ; à la `periodePerdue`e, la période est perdue.
+  // Dans tout le combat : à la `matchPerdu`e, le combat est perdu.
+  fuite: { point: 2, avertissement: 3, periodePerdue: 4, matchPerdu: 8, pointsPerdus: 1 },
   attaquesAuxJambes: ['simple_jambe', 'double_jambe'] as IdAction[],
 
   // Combos : deux actions réussies à la suite (tour précédent puis tour actuel).
@@ -354,7 +400,13 @@ export const REGLES = {
     passageDansLeDos: { avant: 'matraquage', apres: 'ceinture_arriere', points: 2 },
     contreTemps: { avant: 'sprawl' }, // puis n'importe quelle attaque : elle ne peut pas rater
     enchainementJambes: { avant: 'simple_jambe', apres: 'double_jambe', points: 1, reductionCout: 2 },
-    esquiveContre: { avant: 'esquive', points: 2 }, // puis un contre qui prend l'attaque : +2 points
+    esquiveContre: { avant: 'esquive', points: 2, rabaisAttaque: 1 }, // puis un contre qui prend l'attaque : +2 points, et l'attaque du tour suivant coûte 1 de moins
+    // Nouveaux combos (09/12/2026).
+    brasRouleProjection: { avant: 'bras_roule', apres: 'grande_projection', points: 8 }, // 8 points en tout (10 jusqu'au 10/12/2026, choix de Corentin), et la période se termine
+    niveauDouble: { avant: 'changement_niveau', apres: 'double_jambe', perte: 2, perteMax: 8 }, // fatigue l'adversaire ; la perte double à chaque fois, jusqu'à 8 (Corentin, 10/12/2026)
+    paradeHanche: { avant: 'parade', apres: 'tour_hanche', seulement: ['defense', 'feinte'] as Famille[] }, // l'adversaire n'a que ça au tour suivant
+    feinteSimple: { avant: 'feinte', apres: 'simple_jambe', points: 1 },
+    sortieSortie: { avant: 'sortie_zone', apres: 'sortie_zone', points: 1 }, // l'adversaire est averti passif
     feinteContre: { avantFamille: 'feinte', points: 2 }, // 28/11/2026 : une feinte (Feinte, Matraquage, Changement de niveau), puis un contre qui prend l'attaque : +2 points
   },
 
@@ -412,7 +464,6 @@ export const REGLES = {
     recapPartFort: 0.75,
     recapPartLeger: 0.5,
     // Marchand du club : offres par jour (il donne une carte contre un double de même rareté).
-    offresMarchandParJour: 3,
     // Tutoriel suivi en entier : les boosters du combat d'arène suivant sont multipliés.
     multiplicateurApresTutoriel: 2,
   },
@@ -678,6 +729,9 @@ export const REGLES = {
   club: { medaillesOuverture: 10, medaillesParNiveau: 10, niveauMax: 10, placesParNiveau: 1, niveauTournoiEquipe: 5,
     niveauBooster: 6, boostersRaresParNiveau: 1, niveauSaison: 10,
     niveauPlafond: 50,
+    // Effectif du Club (Corentin, 08/12/2026) : 25 places au plus. Les 10 premières : une par niveau, jusqu'au
+    // niveau 10 ; puis une de plus tous les `tousLes` niveaux à partir du niveau `depuis` (12, 14… 40).
+    placesMax: 25, placesEnPlus: { depuis: 12, tousLes: 2 },
     tranches: [{ jusqua: 10, medailles: 10 }, { jusqua: 20, medailles: 25 }, { jusqua: 35, medailles: 50 }, { jusqua: 50, medailles: 100 }],
   },
 
@@ -689,6 +743,8 @@ export const REGLES = {
   // nombre de cartes en commun (`paliers` : cartes → %) ; les familles s'additionnent. Compte partout.
   equipe: {
     places: 5, placesDepart: 3, quetesPlaces: ['podium', 'nations-3'] as string[],
+    // Deux chemins pour la 4e et la 5e place (Corentin, 08/12/2026) : la quête d'histoire, ou ce niveau de Mon Club.
+    niveauxClubPlaces: [3, 6],
     // 5 équipes (0.93.0) : niveau de compte qui ouvre chaque équipe (la 1re dès le départ).
     niveauxEquipes: [1, 5, 10, 15, 20],
     paliers: [{ cartes: 2, bonus: 2 }, { cartes: 4, bonus: 4 }, { cartes: 6, bonus: 7 }],
@@ -755,6 +811,40 @@ export const REGLES = {
     renfortMax: 0.4,
     // Au plus 5 combats auto par jour pour un même duo (mon lutteur + l'adversaire) ; remis à zéro à minuit.
     parJourParDuo: 5,
+  },
+
+  // Les clins d'œil de l'Île principale (Corentin, 09/12/2026 ; règles : src/moteur/corentin.ts).
+  // - `perso` : Corentin, le créateur du jeu, dans sa maison de Grand Fond (sous les traits de Cocoach). Il raconte
+  //   ses `anecdotes` dans l'ordre, une à chaque demande. Premier jet rédigé d'après ce que Corentin a raconté
+  //   (Wrestling Around The World, 2014) : à corriger et compléter par lui.
+  // - `bunker` : caché sous un rocher à cocotier. `rocher` : l'élément visible avant la fin du mode histoire ;
+  //   `entree` : celui qui le remplace ensuite ; `coco` : Coco, à l'intérieur. Récompenses, une seule fois :
+  //   `boosters` boosters `typeBooster` et la carte créateur `carte` (provisoire : Corentin veut une carte
+  //   exclusive au bunker, à créer quand son illustration sera prête).
+  corentin: {
+    perso: 'corentin-createur',
+    accueil: 'Bienvenue chez moi, Coach ! Moi, c’est Corentin, le créateur du jeu. Ici, à Grand Fond, je te raconte quelques souvenirs de ma carrière.',
+    anecdotes: [
+      'En 2014, j’ai fait le tour du monde avec Wrestling Around The World : un grand voyage pour découvrir les luttes traditionnelles.',
+      'Pour ce tour du monde, je n’étais pas seul : on était une équipe de 15 jeunes lutteurs français.',
+      'Avec nous, il y avait David, le coach, et François, le vice-président. Une sacrée équipe !',
+      'D’autres souvenirs arrivent bientôt, Coach. Reviens me voir !',
+    ],
+    bunker: {
+      rocher: 'bunker-rocher', entree: 'bunker', coco: 'bunker-coco',
+      // Avant la fin du mode histoire (Corentin, 10/12/2026) : on voit le bunker, fermé, sous son rocher et son
+      // cocotier ; on peut se placer devant sa porte, sa fenêtre dit qu'il est fermé (un indice, rien de plus).
+      nomFerme: 'Bunker fermé',
+      indice: 'Un bunker, à moitié caché sous un gros rocher et son cocotier. La porte blindée est fermée, impossible de l’ouvrir. On dirait qu’elle attend quelque chose… Rien ne bouge. Pour l’instant.',
+      texte: 'C’est en cours de construction ! Bravo et félicitations pour ton parcours, merci de faire partie de la team.',
+      texteDon: 'Tiens, c’est pour toi : tu l’as bien mérité.',
+      texteApres: 'C’est en cours de construction ! Bravo et félicitations pour ton parcours, merci de faire partie de la team. Reviens me voir : ça avance.',
+      // Le mot de fin d'histoire (Corentin, 09/12/2026) : un indice, sans signe d'alerte. Il s'affiche sous le titre
+      // du Mode histoire terminé, et `messager` le répète sur la place tant que les récompenses ne sont pas prises.
+      motFin: 'On raconte qu’un cocotier est tombé derrière le Morne de l’est…', messager: 'quentin',
+      texteMessager: 'Bravo, Coach, tu as fini le mode histoire ! Dis… tu as entendu ? On raconte qu’un cocotier est tombé derrière le Morne de l’est. Tu devrais aller voir.',
+      boosters: 2, typeBooster: 'epique' as 'classique' | 'rare' | 'epique', carte: 'classique-cocoach',
+    },
   },
 
   // Mode histoire (28/11/2026) : 33 quêtes dans l'ordre de progression d'un nouveau joueur (simulation de
@@ -874,6 +964,9 @@ export const REGLES = {
     chaussures: [0, 0.03, 0.06, 0.17] as const, // chance de réussite en plus, en zones orange et rouge (06/12/2026)
     chaussuresFamilles: ['attaque', 'contre'] as readonly string[], // familles d'action qui profitent des chaussures
     maxInventaire: 99, // exemplaires d'un même objet gardés au plus
+    // Fusion d'objets à la Forge du monde (Corentin, 08/12/2026, src/moteur/fusion-objets.ts) : `exemplaires`
+    // objets identiques du sac + `pieces[niveau]` pièces = 1 objet du niveau au-dessus. Objets classiques seulement.
+    fusion: { exemplaires: 3, pieces: { 1: 25, 2: 75 } as Record<number, number> },
     // Boutique d'objets, onglet Classique (Corentin, 06/12/2026) : chaque jour, quelques objets classiques en pièces,
     // les mêmes pour tous ; plus avec le Pass Lutteur. Un achat par objet et par jour. Les III ne s'achètent pas.
     boutique: { parJour: 3, parJourPass: 6, prix: { 1: 30, 2: 80 } as Record<number, number> },
@@ -886,6 +979,11 @@ export const REGLES = {
     ] as readonly { objets: number; endurance: number; force: number }[],
     // Objets Noël (Corentin, 06/12/2026) : comme Nemea, mêmes effets que les classiques, plus leur bonus de série.
     serieNoel: [
+      { objets: 2, endurance: 1, force: 0 },
+      { objets: 4, endurance: 2, force: 5 },
+    ] as readonly { objets: number; endurance: number; force: number }[],
+    // Objets Yalouz (Corentin, 08/12/2026) : « pareil que Nemea », à la marque Yalouz : mêmes effets, même bonus de série.
+    serieYalouz: [
       { objets: 2, endurance: 1, force: 0 },
       { objets: 4, endurance: 2, force: 5 },
     ] as readonly { objets: number; endurance: number; force: number }[],
@@ -936,6 +1034,1913 @@ export const REGLES = {
   // un petit rond de Darius clignote (une fois par écran) ; il ouvre un court conseil sur ce que le joueur a à faire.
   // Actif pour tous les joueurs pendant leurs `joursNouveau` premiers jours, puis à réactiver dans le Profil.
   coupDePouce: { inactiviteMs: 5000, joursNouveau: 10 },
+  // La montre connectée (Corentin, 10/12/2026 ; règles : montre.ts, textes : montre-textes.ts). Darius la remet à
+  // l'arrivée sur la piste ; elle reçoit les messages des personnages et garde le but du moment.
+  // - historiqueMax : messages gardés (les plus anciens s'effacent) ; partisMax : déclencheurs retenus.
+  // - bulleMax / repliquesMax : longueur d'une bulle (caractères) et d'une scène (bulles), vérifiées par les tests.
+  // - premierDelaiMs : attente avant le premier message après l'entrée dans le monde ; ecartMs : au moins ce temps
+  //   entre deux arrivées (jamais deux messages d'un coup) ; veilleMs : rythme de la vérification.
+  // - vibration : le motif de navigator.vibrate (ms) ; secousseMs : durée de la secousse du rond ; bandeauMs : durée
+  //   du petit bandeau « Nouveau message ».
+  // - seuils : victoires avant que les gardiens, Cocoach (la Route) et les proches n'écrivent ; pièces pour le
+  //   message de la Boutique ; cartes pour celui de l'équipe.
+  // - cibles : l'endroit du monde où mène « Y aller » pour chaque message et chaque but (identifiants de lieux.ts) ;
+  //   histoire : par quête de l'histoire (src/page/histoire.ts).
+  montre: {
+    historiqueMax: 60,
+    partisMax: 240,
+    bulleMax: 120,
+    repliquesMax: 7,
+    apercuMax: 58,
+    premierDelaiMs: 2500,
+    ecartMs: 15000,
+    veilleMs: 1000,
+    vibration: [70, 50, 70],
+    secousseMs: 900,
+    bandeauMs: 4500,
+    seuils: { pont: 1, route: 2, proches: 2, corentin: 3, piecesBoutique: 15, cartesEquipe: 2 },
+    cibles: {
+      accueil: 'club-malik', premierCombat: 'club-malik', premiereVictoire: 'nations-entree', recompense: 'vestiaire-coffre', cadeau: 'lettres', colis: 'lettres',
+      equipe: 'club-tapis', fusion: 'forge-enclume', boutique: 'boutique-boosters', club: 'club-bureau', premierPont: 'port-navette',
+      route: 'nations-entree', malik: 'club-malik', maman: 'maman-coco', corentin: 'corentin-createur', nouveautes: 'piste-hall', mondeSuivant: 'piste-hall',
+      quete: 'quetes', noel: 'evenement-tournoi-panneau', championnat: 'competition-championnat', carriere: 'nations-entree',
+    } as Record<string, string>,
+    histoire: {
+      carriere: 'nations-entree', deck: 'vestiaire-casiers', entrainement: 'club-malik', 'quete-jour': 'quetes', club: 'club-bureau',
+      'nations-1': 'nations-entree', recrutement: 'club-bureau', podium: 'competition-tournois', achat: 'boutique-boosters',
+      argent: 'competition-classement', invitation: 'facteur', fusion: 'forge-enclume', combos: 'ecole-david', 'nations-3': 'nations-entree',
+      auto: 'nations-entree', tournoi: 'competition-tournois', enchainement: 'ecole-resul', equipe: 'competition-tournois',
+      fragment: 'forge-enclume', rival: 'ecole-resul', fort: 'nations-entree', 'nations-6': 'nations-entree', epique: 'forge-enclume',
+      'club-10': 'club-tableau', 'en-ligne': 'sociale-amis', or: 'competition-classement', champion: 'forge-enclume',
+      'nations-9': 'nations-entree', invaincu: 'competition-tournois', 'nations-12': 'nations-entree', etoile: 'forge-enclume',
+      'rival-legendaire': 'ecole-resul', 'rival-champion': 'ecole-resul',
+    } as Record<string, string>,
+  },
+  // Le guidage « comme Pokémon » (Corentin, 12/12/2026 ; règles : src/moteur/missions.ts ; doc :
+  // docs/monde-ouvert/histoire-guidee.md, partie 2). `suiviesMax` : quêtes secondaires suivies à la fois ;
+  // `ecarteesMax` / `suiviesGardees` : bornes de la sauvegarde ; `distanceSigne` : distance (mètres) jusqu'à laquelle
+  // un signe « ! » ou « ? » se voit au-dessus d'une tête (les noms, eux : monde.distanceEtiquette) ; `signeHaut` : de
+  // combien de mètres le signe dépasse le nom ; `appelDelaiMs` : l'appel de Darius attend ce temps après le retour au monde.
+  missions: { suiviesMax: 3, ecarteesMax: 40, suiviesGardees: 12, distanceSigne: 38, signeHaut: 0.55, appelDelaiMs: 900 },
+  // « Sur les traces de Cocoach », les 20 missions de Saint-Barth (Corentin, 12/12/2026 ; règles : src/moteur/traces.ts ;
+  // textes : traces-textes.ts). `primes` : pièces gagnées à la fin de chaque mission (indice = numéro de la mission) ;
+  // `missionQuad` : la mission qui donne le quad ; `missionVisite` : la mission où Darius invite à New York (le
+  // mi-parcours de Saint-Barth est atteint dès qu'elle commence) ; `missionMax` / `faitsMax` : bornes de la sauvegarde.
+  traces: {
+    primes: [0, 20, 30, 30, 40, 50, 40, 50, 60, 50, 60, 60, 70, 80, 60, 80, 80, 100, 60, 100, 150,
+      // Les USA (missions 21 à 31, Corentin, 13/12/2026 : « fais tout jusqu'à la fin de l'histoire US »).
+      50, 60, 60, 80, 90, 90, 100, 110, 120, 200, 0] as readonly number[],
+    // La dernière mission de chaque destination : Saint-Barth (le champion, au bunker), les USA (le champion universitaire).
+    finSbh: 20, finUsa: 31,
+    missionQuad: 15, missionVisite: 9, missionMax: 60, faitsMax: 60,
+    // Le bunker s'ouvre quand la mission du cocotier tombé (18) est finie : Cocoach y attend (missions 19 et 20).
+    missionBunker: 19,
+    // Le carnet de voyage WATW que Cocoach confie au champion de Saint-Barth (Corentin, 13/12/2026) : une page par
+    // destination du tour du monde (docs/monde-ouvert/histoire-guidee.md, partie 5). Une page se remplit quand son
+    // champion est battu ; son anecdote vient de Corentin (en attendant : une de sa maison, REGLES.corentin.anecdotes).
+    carnet: {
+      titre: 'Carnet de voyage WATW', sousTitre: 'Wrestling Around The World · 2014-2016',
+      pages: [
+        { id: 'sbh', nom: 'Saint-Barth', anecdote: 'En 2014, j’ai fait le tour du monde avec Wrestling Around The World : un grand voyage pour découvrir les luttes traditionnelles.' },
+        { id: 'usa', nom: 'USA', anecdote: 'Mars 2015 : New York, puis l’Ohio et les finales NCAA. La lutte universitaire américaine, c’est un spectacle : des salles pleines, des fanfares, et des lutteurs qui ne lâchent jamais au sol.' },
+        { id: 'france', nom: 'France' }, { id: 'suisse', nom: 'Suisse' }, { id: 'italie', nom: 'Italie' },
+        { id: 'grece', nom: 'Grèce' }, { id: 'turquie', nom: 'Turquie' }, { id: 'bulgarie', nom: 'Bulgarie' }, { id: 'nord', nom: 'Le train du Nord' },
+        { id: 'ouzbekistan', nom: 'Ouzbékistan' }, { id: 'asie', nom: 'Asie centrale' }, { id: 'japon', nom: 'Japon' }, { id: 'azerbaidjan', nom: 'Azerbaïdjan' },
+        { id: 'caucase', nom: 'Caucase' }, { id: 'senegal', nom: 'Sénégal' }, { id: 'bretagne', nom: 'Bretagne' }, { id: 'russie', nom: 'Russie' },
+        { id: 'mongolie', nom: 'Mongolie' }, { id: 'bresil', nom: 'Brésil : Rio' },
+      ] as { id: string; nom: string; anecdote?: string }[],
+    },
+    // Ce que dit Cocoach à la fin d'un combat au bunker.
+    combat: { gagne: 'Pas mal du tout ! Viens me voir : on n’a pas fini, tous les deux.', gagneChampion: 'Tu m’as battu, champion. Viens me voir, j’ai quelque chose pour toi.',
+      perdu: 'Pas encore, Coach. Reprends ton souffle et reviens quand tu veux.',
+      duelGagne: 'Bien joué, Coach. Tu as gagné ce combat.', duelPerdu: 'Pas cette fois, Coach. Reviens me voir quand tu veux.' },
+    // Après la dernière mission : l'appel de Darius (le ticket pour les USA, le Mondial) et ce que dit Cocoach ensuite.
+    fin: { titre: 'Le ticket pour les USA', objectif: 'Darius t’attend au Hall : ton ticket pour New York est prêt. Au bout du voyage : le Mondial, à Rio !', cible: 'piste-hall',
+      apres: 'Tu es le champion de Saint-Barth, Coach. Mon carnet est dans ton sac : la prochaine page t’attend à New York.' },
+    // Après la dernière mission des USA : l'appel de Darius (la prochaine page du carnet : la France, bientôt).
+    appelFinUsa: { titre: 'Prochaine page : la France', objectif: 'Champion des USA ! La prochaine page du carnet, c’est la France, là où WATW a commencé. Le vol arrive bientôt.', cible: null },
+    // Les USA : la récompense du champion universitaire (boosters épiques, dans les récompenses à ouvrir).
+    championUsa: { epiques: 2 },
+    // Les personnages des missions des USA : Enzo et Cocoach à New York (seulement pendant leur mission), l'entraîneur
+    // et le champion universitaire dans le hall de la Tour. `lieu` : 'newyork' ou 'tour' ; `texte` : hors mission.
+    persosUsa: [
+      { id: 'ny-rival', nom: 'Enzo Varga', lieu: 'newyork', x: -22.5, z: 16, cote: 'ouest', texte: 'On se reverra au sommet, Coach.', mission: true },
+      { id: 'ny-cocoach', nom: 'Cocoach', lieu: 'newyork', x: 6.5, z: -40, cote: 'sud', texte: 'Central Park, le meilleur endroit pour s’entraîner.', mission: true },
+      { id: 'tour-coach', nom: 'Dan Mercer, l’entraîneur universitaire', lieu: 'tour', x: -9.5, z: 0.5, cote: 'est', texte: 'Au sol, Coach. Toujours au sol.', mission: false },
+      { id: 'tour-champion', nom: 'Brody Callahan, champion universitaire', lieu: 'tour', x: -3.2, z: -7.6, cote: 'sud', texte: 'Le sommet se mérite, Coach.', mission: false },
+    ] as { id: string; nom: string; lieu: 'newyork' | 'tour'; x: number; z: number; cote: 'sud' | 'est' | 'ouest' | 'nord'; texte: string; mission: boolean }[],
+    // L'objet que Cocoach a caché sur l'Île Montagne (mission 5) : il n'est montré que pendant que le joueur le cherche.
+    trace: { id: 'montagne-trace', nom: 'Un vieux sac de sport', lieu: 'montagne', x: 13, z: 4.5 },
+  },
+  // Monde ouvert, étape 1 « socle » (Corentin, 07/12/2026) : une île plate, un personnage qui marche quand on
+  // glisse le doigt, une caméra qui le suit. Distances en mètres, vitesses en mètres par seconde.
+  // - vitesseMarche / vitesseCourse : petit glissement = marche, glissement de `glisserCourse` pixels ou plus = course ;
+  //   en dessous de `glisserMin` pixels, le personnage ne bouge pas (un simple appui n'est pas un déplacement).
+  // Félicitations et quêtes mystère (Corentin, 08/12/2026 ; règles dans quete-mystere.ts).
+  // - Darius (`persoFelicitations`) félicite toutes les `felicitationToutesLes` quêtes d'histoire réussies et donne
+  //   un booster `boosterFelicitation`. Lui reparler ensuite lance sa quête mystère (une seule à la fois dans le jeu).
+  // - Récompense d'une quête mystère : un booster `boosterQuete` et la carte mystère du personnage.
+  // - L'œuf de la quête gravite autour du rond de Darius ; après `oeufInactiviteMs` sans toucher l'écran, JARVIS
+  //   le rattrape (au plus tard `oeufRattrapageMs` après) et le range chez lui.
+  // - `quetes` : dans l'ordre pour chaque personnage. `compte` : ce qui fait avancer la quête.
+  //   histoireEpique = une quête d'histoire réussie (ou, histoire finie, un palier de saison sportive franchi)
+  //   avec au moins un lutteur de rareté `rareteMin` (épique) ou plus dans Mon équipe (Corentin, 08/12/2026 : la
+  //   série de base, donc les communes, ne sera plus jouable dans l'équipe). 5 easter eggs au plus dans le jeu.
+  // - Cadeau de première rencontre : les `persosCadeau` donnent un booster `boosterCadeau` la première fois qu'on
+  //   leur parle. Ceux de `propositionImmediate` (le facteur) proposent leur quête juste après ; les autres quand le
+  //   joueur revient après les avoir perdus de vue (autre lieu, ou plus loin que `distancePerduDeVue`). Ceux de
+  //   `persosEvenement` (le forain) n'ont de cadeau et de quête que pendant un événement.
+  // - Autres comptes : defiJourSuite = Défi du jour réussi, plusieurs jours d'affilée ; championsEtoiles = cartes
+  //   possédées au niveau Champion du Monde avec au moins `etoilesMin` étoiles ; palierSaison = paliers de la saison
+  //   sportive franchis ; quetesEvenement = quêtes de l'événement en cours réussies depuis le départ de la quête.
+  //   `remise` : l'élément où la récompense se prend (sinon le personnage). `evenement` : quête perdue si
+  //   l'événement finit avant.
+  // Malik, l'adversaire d'entraînement du monde ouvert (Corentin, 08/12/2026 ; règles dans src/moteur/malik.ts).
+  // `pieces` : gagnées à chaque victoire ; `parJour` : victoires payées par jour (une défaite ne compte pas) ;
+  // `paliers` : la force de Malik à chaque affrontement du jour (niveau de l'ordinateur, et niveau de sa carte :
+  // 1 Épique, 2 Légendaire, 3 Champion du Monde). Il repart du premier palier le lendemain.
+  // `attaqueJambes` (Corentin, 10/12/2026) : dans le monde seulement, Malik a toujours une attaque aux jambes. Si le
+  // deck de sa carte n'en a pas (niveau Épique : German suplex), sa première attaque devient celle-ci, à son coût
+  // habituel ; sa carte de collection ne change pas. Les attaques aux jambes : `priseDeDos.attaques`.
+  malik: {
+    perso: 'club-malik', carte: 'classique-malik', pieces: 25, parJour: 5, attaqueJambes: 'double_jambe' as IdAction,
+    paliers: [{ niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'fort', grade: 1 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 }],
+  },
+  // L'Île des Lutteurs, la ville vivante (Corentin, 08/12/2026 ; règles dans src/moteur/ile-lutteurs.ts). `persos` :
+  // les cinq fantômes de la semaine, posés sur l'île ; `pieces` : gagnées à chaque fantôme battu ; `rattrapages` :
+  // combats du week-end, en tout, contre les fantômes pas encore battus ; `paliers` : la force du fantôme selon le
+  // nombre de victoires de la semaine (comme Malik) ; `pseudos` : les noms des bots (fictifs), tirés chaque lundi.
+  ileLutteurs: {
+    persos: ['lutteurs-fantome-1', 'lutteurs-fantome-2', 'lutteurs-fantome-3', 'lutteurs-fantome-4', 'lutteurs-fantome-5'],
+    pieces: 40, rattrapages: 3,
+    paliers: [{ niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'fort', grade: 1 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 }],
+    pseudos: ['Tigre_31', 'LaTenaille', 'Souplesse', 'DoubleJambe', 'Petit_Pont', 'Le_Roc', 'Koala_Lutteur', 'Tapis_Rouge', 'Bras_Roule', 'Ceinture_Avant', 'Mamie_Suplex', 'Zig_Zag'],
+  },
+  // Le voyage rapide (Corentin, 08/12/2026 ; règles dans src/moteur/voyage.ts). `escales` : les îles que la navette
+  // relie. `quai` : l'élément où l'on arrive ; `pont` : le pont à ouvrir d'abord (tous ses fantômes battus) ;
+  // `bateau` : l'île n'est desservie que lorsque le bateau des événements est là.
+  voyage: { escales: [
+    { lieu: 'ile', nom: 'Île principale', quai: 'port-navette' },
+    { lieu: 'montagne', nom: 'Île Montagne', quai: 'montagne-navette', pont: 'pont-montagne' },
+    { lieu: 'competition', nom: 'Île Compétition', quai: 'competition-navette', pont: 'pont-competition' },
+    { lieu: 'sociale', nom: 'Île Sociale', quai: 'sociale-navette', pont: 'pont-sociale' },
+    { lieu: 'sable', nom: 'Île du Sable', quai: 'sable-navette', pont: 'pont-sable' },
+    { lieu: 'evenement', nom: 'Île d’événement', quai: 'evenement-bateau', bateau: true },
+    // L'Île des Lutteurs, la ville vivante (Corentin, 08/12/2026) : la navette y va quand les quatre ponts sont ouverts.
+    { lieu: 'lutteurs', nom: 'L’Île des Lutteurs', quai: 'lutteurs-navette', ponts: ['pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable'] },
+  ] as { lieu: string; nom: string; quai: string; pont?: string; ponts?: string[]; bateau?: boolean }[] },
+  // Les deux arbitres du monde ouvert (Corentin, 08/12/2026 ; règles dans src/moteur/arbitre.ts, textes dans
+  // src/moteur/reglement-lutte.ts). `perso` : l'arbitre des tournois, une question par jour ; `persoLecon` : l'arbitre
+  // de l'entraînement, qui apprend le règlement. Bonne réponse : `pieces`, plus `piecesParJour` par jour de série
+  // (bonnes réponses d'affilée, jour après jour), au plus `piecesMax`. Tous les `objetTous` jours de série : un objet
+  // classique de niveau I, puis de niveau II à partir de `objetNiveauIIDes` jours. `sujetsParPage` : sujets proposés
+  // à la fois par l'arbitre de l'entraînement (exception voulue à `monde.choixMax`, comme les 3 réponses du quiz).
+  arbitre: { perso: 'competition-arbitre', persoLecon: 'club-arbitre', pieces: 20, piecesParJour: 10, piecesMax: 80, objetTous: 7, objetNiveauIIDes: 28, sujetsParPage: 3 },
+  // Le Rival du monde ouvert (Corentin, 09/12/2026 ; règles dans src/moteur/rival.ts). Un seul personnage, qui
+  // apparaît devant la dernière nouveauté : une île dont le pont vient de s'ouvrir (`iles`), un événement qui démarre
+  // (`evenement`, près du bateau des événements de l'Île principale). Battu : `pieces` et un objet classique de niveau
+  // `objetNiveau`. `paliers` : sa carte et son niveau selon le nombre de fois où il a déjà été battu (le dernier
+  // palier sert ensuite). En attendant son portrait et sa carte, il emprunte la carte d'un lutteur Classique.
+  rivalMonde: {
+    nom: 'Enzo Varga', pieces: 40, objetNiveau: 1, // Enzo Varga, le prodige (nom choisi par Corentin, 09/12/2026)
+    paliers: [
+      { carte: 'classique-axel', niveau: 'facile', grade: 1 }, { carte: 'classique-axel', niveau: 'normal', grade: 1 },
+      { carte: 'classique-axel', niveau: 'normal', grade: 2 }, { carte: 'classique-axel', niveau: 'fort', grade: 2 },
+    ],
+    iles: [
+      { id: 'ile-montagne', pont: 'pont-montagne', perso: 'rival-montagne', texte: 'Tiens, tiens… Tu as passé le pont, toi aussi ? Ne crois pas que la montagne t’appartienne, Coach. Ici, le meilleur, c’est moi. Viens me le prouver sur le tapis !' },
+      { id: 'ile-competition', pont: 'pont-competition', perso: 'rival-competition', texte: 'Encore toi ! Tu arrives à peine sur l’Île Compétition et tu te vois déjà sur le podium ? Il faudra d’abord me passer dessus. En garde !' },
+      { id: 'ile-sociale', pont: 'pont-sociale', perso: 'rival-sociale', texte: 'Tu viens te faire des amis, Coach ? Moi, je suis venu te battre devant tout le monde. On règle ça maintenant !' },
+      { id: 'ile-sable', pont: 'pont-sable', perso: 'rival-sable', texte: 'Le sable, c’est mon terrain. Tu as battu trois gardiens pour arriver ici ? Voyons si tu tiens encore debout face à moi !' },
+    ],
+    evenement: { id: 'evenement', perso: 'rival-evenement', texte: 'Un nouvel événement, et devine qui est arrivé avant toi ? Avant de monter sur ce bateau, montre-moi que tu le mérites, Coach !' },
+    conseil: { gagne: 'Pff… Tu as eu de la chance. On se reverra, Coach, et plus vite que tu ne le crois.', perdu: 'Trop facile ! Je reste ici : reviens quand tu seras au niveau.' },
+  },
+  // Le personnage d'événement qui court d'île en île (Corentin, 09/12/2026 ; règles dans src/moteur/coureur.ts, sa
+  // course dans src/moteur/pnj.ts). `evenements` : pour chaque événement, les îles de sa course dans l'ordre, sa carte
+  // et son niveau. `pieces` : par île où il est battu ; `quete.pieces` : en plus, quand il est battu partout (la
+  // quête cachée). Pour l'instant un seul événement, FICTIF, pour les essais de l'aperçu (rien dans le calendrier) :
+  // nom, carte, récompenses et textes sont provisoires.
+  // Les objets à collectionner (Corentin, 10/12/2026 ; règles : src/moteur/objets-collection.ts). Sans effet en jeu :
+  // ils se collectionnent. Le Sac en garde `sac` au plus ; au-delà, le plus ancien part tout seul au coffre-fort de la
+  // Maison du lutteur (un objet de quête, lui, reste dans le Sac). `noms` : le nom de chaque objet.
+  collectionObjets: {
+    // `sac` : les places du Sac. Elles ne comptent que les objets échangeables chez Ludo (REGLES.brocanteur.accepte) ;
+    // un de plus, et le plus ancien part au coffre-fort. Les souvenirs (autres catégories) n'ont pas de limite.
+    sac: 10,
+    noms: {
+      'coco-corde': 'Corde à sauter de Coco', 'coco-casque': 'Casque de Coco', 'coco-ecouteurs': 'Écouteurs de Coco',
+      'coco-chaussures': 'Chaussures de lutte de Coco', 'coco-chapeau': 'Chapeau de paille de Coco',
+      'coco-maillot': 'Maillot de la salle de Coco', 'coco-lunettes': 'Lunettes connectées de Coco',
+      'cache-sifflet': 'Vieux sifflet d’arbitre', 'cache-medaille': 'Médaille en chocolat', 'cache-photo': 'Photo dédicacée d’un champion',
+      'cache-carnet': 'Carnet d’entraînement oublié', 'cache-lettre': 'Lettre d’un supporter', 'cache-micro': 'Micro du speaker',
+      'cache-bourse': 'Porte-monnaie porte-bonheur', 'cache-ceinture': 'Mini ceinture de champion', 'cache-gourde': 'Gourde cabossée',
+      'cache-strap': 'Rouleau de strap',
+      'combat-sablier': 'Sablier de combat', 'combat-jeton': 'Jeton de face-à-face', 'combat-coupe': 'Petite coupe de vainqueur',
+      'evenement-plan': 'Plan griffonné de Toto', 'evenement-dossard': 'Dossard du Coureur', 'evenement-cadenas': 'Cadenas du bunker',
+    } as Record<string, string>,
+    // Les catégories des objets rares (Corentin, 10/12/2026 ; règles : src/moteur/objets-rares.ts). La catégorie d'un
+    // objet, c'est l'activité qui permet de le gagner. Elle se lit sur son nom de code : un objet de `caches` est
+    // toujours de la catégorie `categorieCaches` ; sinon son `prefixe` décide ; sinon `categorieCaches` aussi.
+    // `ou` : la phrase « où en trouver » du Sac (Ludo la reprend pour ses tuyaux).
+    categories: [
+      { id: 'exploration', nom: 'Exploration', prefixe: 'cache-', ou: 'Fouille les îles et les montagnes : de petits objets y sont cachés. Ils reviennent chaque lundi.' },
+      { id: 'combats', nom: 'Combats', prefixe: 'combat-', ou: 'Gagne un combat dans le monde : gardien de pont, Malik, Enzo Varga ou un lutteur de l’Île des Lutteurs. Un objet à ta première victoire du jour, quatre par semaine au plus.' },
+      { id: 'quetes', nom: 'Quêtes des personnages', prefixe: 'coco-', ou: 'Retrouve l’affaire que la Maman de Coco cherche chaque jour, et rends-la-lui : elle t’en laisse un souvenir.' },
+      { id: 'evenements', nom: 'Événements', prefixe: 'evenement-', ou: 'Aide Toto, qui passe chaque semaine sur une île, bats le Coureur des événements sur toutes ses îles, et trouve le bunker de Coco.' },
+    ] as { id: string; nom: string; prefixe: string; ou: string }[],
+    categorieCaches: 'exploration',
+    // Les objets rares gagnés ailleurs que dans une cachette. `combats` : une victoire contre un lutteur du monde
+    // (gardien de pont, Malik, le Rival, un lutteur de l'Île des Lutteurs) donne un des `objets`, au hasard :
+    // `parJour` par jour et `parSemaine` par semaine au plus. `evenements` : l'objet donné une fois par semaine par
+    // Toto (son duel joué, gagné ou perdu), par le Coureur (battu sur toutes ses îles) et, une seule fois, au bunker.
+    gains: {
+      combats: { parJour: 1, parSemaine: 4, objets: ['combat-sablier', 'combat-jeton', 'combat-coupe'] },
+      evenements: { toto: 'evenement-plan', coureur: 'evenement-dossard', bunker: 'evenement-cadenas' },
+    },
+    // Icône de chaque objet (public/ui/icones). Chapeau et lunettes : provisoires, en attendant leurs illustrations.
+    icones: {
+      'coco-corde': 'objet-corde', 'coco-casque': 'objet-casque', 'coco-ecouteurs': 'objet-ecouteurs', 'coco-chaussures': 'objet-chaussures',
+      'coco-chapeau': 'objet-chapeau-coco', 'coco-maillot': 'objet-maillot-attaque', 'coco-lunettes': 'objet-lunettes-coco',
+      'cache-sifflet': 'monde-sifflet', 'cache-medaille': 'medaille', 'cache-photo': 'monde-photo', 'cache-carnet': 'monde-carnet',
+      'cache-lettre': 'monde-lettres', 'cache-micro': 'monde-micro', 'cache-bourse': 'bourse', 'cache-ceinture': 'ceinture',
+      // Objets rares des combats et des événements : icônes provisoires, en attendant leurs illustrations.
+      'combat-sablier': 'temps', 'combat-jeton': 'combat', 'combat-coupe': 'tournois',
+      'evenement-plan': 'monde-carte', 'evenement-dossard': 'badge-challenger', 'evenement-cadenas': 'cadenas',
+    } as Record<string, string>,
+    // Les petits objets cachés sur la carte (Corentin, 09/12/2026) : un par endroit ; ils reviennent tous chaque lundi.
+    // Ils rejoignent la collection (le Sac, puis le coffre-fort). Positions vérifiées par un test (sur la terre, libres).
+    caches: [
+      { id: 'cache-sifflet', lieu: 'ile', x: -39, z: -18 }, { id: 'cache-medaille', lieu: 'ile', x: 51, z: 12 },
+      { id: 'cache-photo', lieu: 'montagne', x: -34.5, z: 4.5 }, { id: 'cache-gourde', lieu: 'montagne', x: 31.5, z: 19.5 },
+      { id: 'cache-ceinture', lieu: 'competition', x: 15, z: 28.5 }, { id: 'cache-micro', lieu: 'competition', x: 7.5, z: -16.5 },
+      { id: 'cache-lettre', lieu: 'sociale', x: -24, z: 25.5 }, { id: 'cache-bourse', lieu: 'sociale', x: 13.5, z: 19.5 },
+      { id: 'cache-strap', lieu: 'sable', x: -18, z: -3 }, { id: 'cache-carnet', lieu: 'lutteurs', x: -15, z: 18 },
+    ],
+    // Les cachettes de montagne, réservées aux objets rares (Corentin, 10/12/2026) : des endroits stratégiques sur
+    // les sommets, à découvrir en grimpant. `endroit` : « sommet » (sur la plate-forme du haut, à côté du point de
+    // vue), « replat » (à mi-pente, sur le deuxième sentier d'un grand sommet), « derriere » (au pied du sommet, du
+    // côté opposé aux sentiers). Pour l'instant ce ne sont que des emplacements (aucun objet n'y est posé) : un test
+    // vérifie que chacun est libre et qu'on y arrive à pied. Les objets rares et leur tirage restent à brancher.
+    // (`lieu`, `x`, `z` d'abord : outils/agrandir-ile.py sait ainsi les déplacer avec leur île.)
+    cachettesRares: [
+      { lieu: 'ile', x: 43, z: -11.1, sommet: 'Morne de l\'est', endroit: 'sommet' }, { lieu: 'ile', x: 51.1, z: -8.7, sommet: 'Morne de l\'est', endroit: 'replat' },
+      { lieu: 'ile', x: 37.2, z: 1.2, sommet: 'Morne de l\'est', endroit: 'derriere' },
+      { lieu: 'ile', x: -19.5, z: 17.2, sommet: 'Morne du sud', endroit: 'sommet' }, { lieu: 'ile', x: -26.8, z: 19, sommet: 'Morne du sud', endroit: 'derriere' },
+      { lieu: 'montagne', x: 1.5, z: -8.1, sommet: 'Le Sommet', endroit: 'sommet' }, { lieu: 'montagne', x: 13.4, z: -2.1, sommet: 'Le Sommet', endroit: 'replat' },
+      { lieu: 'montagne', x: -19.1, z: -6, sommet: 'Le Sommet', endroit: 'derriere' },
+      { lieu: 'competition', x: -2.5, z: -49.6, sommet: 'Le Volcan', endroit: 'sommet' }, { lieu: 'competition', x: 2.2, z: -43.4, sommet: 'Le Volcan', endroit: 'replat' },
+      { lieu: 'competition', x: 2.5, z: -56.8, sommet: 'Le Volcan', endroit: 'derriere' },
+      { lieu: 'competition', x: -8.5, z: -26.1, sommet: 'Les Pitons', endroit: 'sommet' }, { lieu: 'competition', x: -2.8, z: -30.8, sommet: 'Les Pitons', endroit: 'derriere' },
+      { lieu: 'sociale', x: 0, z: -35.4, sommet: 'Falaise du nord', endroit: 'sommet' }, { lieu: 'sociale', x: 18, z: -32, sommet: 'Falaise du nord', endroit: 'derriere' },
+      { lieu: 'sable', x: -9, z: -2.3, sommet: 'Le Rocher', endroit: 'sommet' }, { lieu: 'sable', x: -14.2, z: -4.8, sommet: 'Le Rocher', endroit: 'derriere' },
+      { lieu: 'lutteurs', x: -32, z: 19.9, sommet: 'Le Volcan', endroit: 'sommet' }, { lieu: 'lutteurs', x: -36.3, z: 26.9, sommet: 'Le Volcan', endroit: 'replat' },
+      { lieu: 'lutteurs', x: -30.1, z: 9.9, sommet: 'Le Volcan', endroit: 'derriere' },
+      { lieu: 'evenement', x: -18.5, z: 3.2, sommet: 'Le Rocher', endroit: 'sommet' }, { lieu: 'evenement', x: -19, z: -0.9, sommet: 'Le Rocher', endroit: 'derriere' },
+    ] as { lieu: string; sommet: string; endroit: 'sommet' | 'replat' | 'derriere'; x: number; z: number }[],
+  },
+  // Le brocanteur (Corentin, 09/12/2026 ; règles : src/moteur/brocanteur.ts). Il change d'étal chaque semaine (un des
+  // `etals`, dans un lieu ouvert au joueur). L'échange (Corentin, QCM du 10/12/2026) : il ne prend que les objets
+  // rares des catégories `accepte` (Exploration, Combats), `parCategorie` de chaque, choisis par le joueur dans son
+  // Sac ou dans son coffre-fort (Ludo puise aussi dans le coffre) ; seuls ces objets partent, contre quatre objets de lutteur de niveau `niveau`, un par emplacement. Les
+  // autres catégories (Quêtes des personnages, Événements) forment la « collection souvenir » : rangées à part,
+  // hors des places du Sac, jamais échangées.
+  brocanteur: {
+    nom: 'Ludo, le brocanteur', perso: 'brocanteur', niveau: 3,
+    accepte: ['exploration', 'combats'] as string[], parCategorie: 4,
+    etals: [
+      { lieu: 'ile', x: 18, z: -9 }, { lieu: 'montagne', x: -4.5, z: 18 }, { lieu: 'competition', x: -15, z: -15 },
+      { lieu: 'sociale', x: -7.5, z: -9 }, { lieu: 'sable', x: -1.5, z: -6 }, { lieu: 'lutteurs', x: -3, z: -6 },
+    ],
+    // `{n}` : le nombre d'objets par catégorie (`parCategorie`) ; `{total}` : le nombre d'objets de l'échange ;
+    // `{manque}` : ce qu'il manque, par catégorie (« 1 d’Exploration et 3 de Combats ») ; `{ou}` : la phrase « où en
+    // trouver » de la catégorie la plus en retard ; `{a}` et `{max}` : les places prises du Sac, sur combien.
+    textes: {
+      bonjour: 'Approche, Coach ! Moi, c’est Ludo, le frère de Coco. Lui, il perd ses affaires ; moi, je récupère celles des autres.',
+      regle: 'Je prends les objets rares d’Exploration et de Combats, du Sac comme du coffre-fort : {n} de chaque, à toi de choisir. En échange : quatre objets de niveau III.',
+      manque: 'Il te manque encore {manque}.',
+      pret: 'Tu as ce qu’il me faut, Coach ! Choisis {n} objets d’Exploration et {n} de Combats : je te donne quatre objets de niveau III, un maillot, un pour la tête, un outil et des chaussures.',
+      merci: 'Affaire conclue ! Tes autres objets rares n’ont pas bougé.',
+      choisir: 'Choisir mes {total} objets',
+      // Son tuyau (src/moteur/brocanteur.ts) : ce qu'il ne prend pas et pourquoi, puis où chercher ce qu'il manque.
+      tuyau: 'Un tuyau, Ludo ?',
+      tuyauRefus: 'Les souvenirs des personnages et des événements, je n’y touche pas : on te les a donnés à toi, garde-les dans ta vitrine.',
+      tuyauManque: 'Il te manque {manque}. Mon tuyau : {ou}',
+      tuyauPret: 'Tu as déjà de quoi faire affaire : choisis tes {total} objets !',
+      // L'écran de choix (src/page/ecrans/ludo-choix.ts).
+      choixTitre: 'L’échange de Ludo',
+      choixNote: 'Touche les objets que tu donnes à Ludo : {n} d’Exploration et {n} de Combats. Ceux marqués « coffre » sont dans ton coffre-fort.',
+      choixCoffre: 'coffre',
+      choixPourMoi: 'Choisir pour moi', choixEchanger: 'Échanger', choixAnnuler: 'Plus tard',
+      choixAide: '« Choisir pour moi » prend d’abord dans ton coffre-fort, puis tes doubles, puis tes objets les plus anciens.',
+      confirmeTitre: 'Marché conclu ?',
+      confirme: 'Tu donnes ces {total} objets à Ludo. Tu reçois quatre objets utilisables de niveau III : un maillot, un pour la tête, un outil et des chaussures.',
+      confirmeOui: 'Oui, échanger', confirmeNon: 'Changer mon choix',
+      refus: 'Ce choix ne va pas : il me faut {n} objets d’Exploration et {n} de Combats, pris dans ton Sac ou dans ton coffre-fort.',
+      // Le Sac (src/page/ecrans/sac-rares.ts).
+      sacEchange: 'À échanger chez Ludo', sacPret: 'Tu as de quoi faire affaire : va voir Ludo, le brocanteur !',
+      sacRegle: 'Ludo, le brocanteur, prend {n} objets d’Exploration et {n} de Combats, que tu choisis, contre quatre objets utilisables de niveau III.',
+      // `{coffre}` : combien d'objets à échanger attendent au coffre-fort (comptés dans la progression).
+      sacCoffre: 'Ludo compte aussi ton coffre-fort : {coffre} de ces objets y sont rangés.', sacCoffreUn: 'Ludo compte aussi ton coffre-fort : un de ces objets y est rangé.',
+      sacPlaces: 'Places du Sac : {a} / {max}. Quand elles sont toutes prises, le plus ancien objet part au coffre-fort de ta maison.',
+      souvenirs: 'Collection souvenir',
+      souvenirsNote: 'Les objets des personnages et des événements se gardent : Ludo ne les prend pas, et ils n’occupent aucune place du Sac. Ils ne servent pas en combat.',
+    },
+  },
+  // Le Papa de Coco (Corentin, 09/12/2026 ; règles : src/moteur/papa-coco.ts). Toujours une caméra sur lui. Il vient
+  // après une carrière ou une saison terminée, sur l'île où se trouve le joueur (`emplacements` : un par île ;
+  // `ileParDefaut` sinon), raconte une de ses `anecdotes` (dans l'ordre), puis donne rendez-vous à la Maison de Coco
+  // (`maison`) : `booster` et un objet de niveau `objetNiveau`. `cadeaux` : le nombre de cadeaux en tout (un par
+  // anecdote) ; ensuite il raconte sans cadeau. `connu` : sa question, posée une fois avec l'anecdote n° `apres`.
+  papaCoco: {
+    nom: 'Papa de Coco', maison: 'papa-maison', ileParDefaut: 'ile', cadeaux: 5, objetNiveau: 1,
+    booster: 'rare' as 'classique' | 'rare' | 'epique',
+    emplacements: { ile: 'papa-ile', montagne: 'papa-montagne', competition: 'papa-competition', sociale: 'papa-sociale', sable: 'papa-sable' },
+    anecdotes: [
+      'Je n’ai pas raté une compétition de mon fils depuis ses 5 ans jusqu’à ses 21 ans ! Et j’ai tout filmé.',
+      'Je suis son premier fan… mais ne lui dis pas, c’est un secret.',
+      'Le sport c’est bien, mais les études aussi : il faut trouver le bon équilibre pour performer dans les deux.',
+      'Si tu te donnes à fond et que tu vis ton projet, alors tu es sur le bon chemin.',
+      'Dis-moi, Coach… comment tu as connu Coco ?',
+    ],
+    connu: {
+      apres: 4, choix: ['Sur les réseaux', 'Avec l’app WBC', 'Dans la vraie vie'],
+      reponses: ['Ah, les réseaux ! Il y passe des heures, à tout expliquer.', 'Le jeu ! Il y a mis tout son cœur, tu sais.', 'En vrai ? Alors tu sais déjà qu’il ne tient pas en place !'],
+    },
+    textes: {
+      accueil: 'Attends, ne bouge pas, je filme ! Bravo, Coach, quel parcours ! Moi, c’est le papa de Coco.',
+      ecoute: 'Merci, Papa de Coco !',
+      rendezvous: 'Passe me voir à la Maison de Coco : j’ai quelque chose pour toi.',
+      aurevoir: 'Allez, je range la caméra. Continue comme ça, Coach : je reviendrai filmer ton prochain exploit !',
+      maison: 'Te voilà, Coach ! Souris, ça tourne… Tiens, c’est pour toi : tu l’as bien mérité.',
+      cadeau: 'Recevoir son cadeau', merci: 'Cadeau du Papa de Coco',
+    },
+  },
+  // Toto, le meilleur ami de Coco (Corentin, 10/12/2026 ; règles : src/moteur/toto.ts). Chaque semaine, sur une des
+  // `iles` (ouverte au joueur, à tour de rôle), il a perdu une affaire empruntée à Coco : un objet de lutteur Nemea de
+  // niveau `objetNiveau` (`objetNiveauRare` une semaine sur `rareToutesLes`), pris dans `objets` à tour de rôle (les
+  // chaussures d'abord). `cachettes` par île : là où on le trouve, là où l'affaire traîne, là où il cherche ensuite.
+  // `dojo` : sa place au dojo du Club, pour le duel (`duel` : carte modèle, niveau de jeu, grade) ; le coach du joueur
+  // y porte l'affaire de Coco. Battu : le joueur la garde. Vainqueur : il la reprend, `pieces` de consolation.
+  // `{affaire}` dans les textes : le nom de l'affaire de la semaine.
+  toto: {
+    nom: 'Toto', dojo: 'toto-dojo', nomObjetPerdu: 'Une affaire de Coco', pieces: 30, cachettes: 3, objetNiveau: 2, objetNiveauRare: 3, rareToutesLes: 4,
+    iles: ['ile', 'montagne', 'competition', 'sociale', 'sable'] as readonly string[],
+    objets: ['chaussures', 'corde', 'casque', 'ecouteurs', 'serviette', 'poids'] as const,
+    noms: {
+      chaussures: 'les chaussures de Coco', corde: 'la corde à sauter de Coco', casque: 'le casque de Coco',
+      ecouteurs: 'les écouteurs de Coco', serviette: 'la serviette de Coco', poids: 'les haltères de Coco',
+    } as Record<string, string>,
+    duel: { carte: 'classique-stephan', niveau: 'fort' as 'facile' | 'normal' | 'fort', grade: 2 },
+    textes: {
+      annonce: 'Coach ! Catastrophe… J’ai emprunté {affaire} sans rien dire, juste pour essayer. Et impossible de remettre la main dessus ! C’est tombé quelque part sur cette île. Tu m’aides à chercher ? Moi, je fouille de mon côté !',
+      aider: 'Je t’aide à chercher',
+      cherche: 'Toujours rien de mon côté… Continue de chercher sur l’île, Coach ! Si Coco se réveille de sa sieste avant qu’on ait tout retrouvé, c’est la fin des haricots !',
+      trouve: 'Tu as retrouvé {affaire} ! Toto cherche encore, ailleurs sur l’île : va vite le prévenir.',
+      rendu: 'Quoi ?! Tu as retrouvé {affaire} ? Tu me sauves la vie, Coach ! Dis… avant de tout rendre à Coco, ça te dirait d’essayer ? Rejoins-moi au dojo du Club, sur l’île principale !',
+      rendezVous: 'Rendez-vous au dojo',
+      defi: 'Te voilà ! Allez, équipe-toi et monte sur le tapis : un petit duel, toi contre moi. Tu combats avec {affaire} !',
+      gagne: 'Ouh là… j’ai la tête qui tourne. Bravo, Coach ! Et merci pour le coup de main d’aujourd’hui. Bon, je file ! (Encore étourdi, Toto est parti sans reprendre {affaire}.)',
+      perdu: 'Bien essayé, Coach ! Ne lâche rien. Je rapporte tout à Coco… La semaine prochaine, on se recroisera peut-être ! (Toto a repris {affaire}.)',
+    },
+  },
+  // La Maman de Coco (Corentin, 10/12/2026 ; règles : src/moteur/maman-coco.ts). Elle se tient près de la Maison de
+  // Corentin, toute la semaine, chaque semaine. Chaque jour, elle cherche un des 7 objets perdus de son fils (un objet
+  // différent chaque jour de la semaine) ; il est caché dans une de ses 4 cachettes (tirée au hasard du jour parmi
+  // celles d'une île ouverte). Le joueur le ramasse (Sac), le lui rapporte : `pieces`, et une copie de l'objet
+  // rejoint sa collection. Les 7 objets de la semaine rendus : `semaine` (un booster épique).
+  // Cachettes : `lieu` (île ou intérieur), position ; chaque objet en garde au moins une sur l'île principale ou
+  // dans un de ses intérieurs (test). Textes : l'humour d'une maman qui range le bazar de son fils.
+  mamanCoco: {
+    nom: 'Maman de Coco', perso: 'maman-coco', pieces: 40, semaine: { booster: 'epique' as 'classique' | 'rare' | 'epique' },
+    ordre: ['corde', 'casque', 'ecouteurs', 'chaussures', 'chapeau', 'maillot', 'lunettes'] as const,
+    objets: {
+      corde: {
+        nom: 'sa corde à sauter', cachettes: [{ lieu: 'club', x: -6, z: 3.6 }, { lieu: 'ecole', x: 4.6, z: 2.6 }, { lieu: 'montagne', x: 2.4, z: 24.6 }, { lieu: 'competition', x: 21.8, z: 6 }],
+        demande: 'Sa corde à sauter ! Il saute à la corde tous les matins « pour le cardio », qu’il dit… et il la laisse traîner partout. Va voir du côté des salles d’entraînement, Coach.',
+      },
+      casque: {
+        nom: 'son casque', cachettes: [{ lieu: 'vestiaire', x: 2.6, z: 2.6 }, { lieu: 'ile', x: -19.5, z: 5.7 }, { lieu: 'sociale', x: -12, z: 7.5 }, { lieu: 'competition', x: 17.7, z: -28.5 }],
+        demande: 'Son casque de lutte ! Les oreilles, Coach, les oreilles ! Je lui dis toujours de le mettre. Il doit être près d’un vestiaire ou d’un tapis.',
+      },
+      ecouteurs: {
+        nom: 'ses écouteurs', cachettes: [{ lieu: 'sociale', x: 12, z: 7.8 }, { lieu: 'ile', x: -35.2, z: -0.8 }, { lieu: 'sable', x: -9, z: 4.5 }, { lieu: 'lutteur', x: 5.6, z: -5.6 }],
+        demande: 'Ses écouteurs… Il écoute sa musique « de motivation » à fond, et après il ne m’entend plus l’appeler pour manger. Cherche là où l’on se pose : un café, le port, un coin tranquille.',
+      },
+      chaussures: {
+        nom: 'ses chaussures de lutte', cachettes: [{ lieu: 'ile', x: -2.4, z: 9.6 }, { lieu: 'vestiaire', x: -2.6, z: -2.8 }, { lieu: 'club', x: 6.8, z: 2 }, { lieu: 'lutteurs', x: 12, z: -12.8 }],
+        demande: 'Ses chaussures de lutte ! Une seule paire, et il les sème à chaque entraînement. Regarde près des tapis : il les enlève toujours au bord.',
+      },
+      chapeau: {
+        nom: 'son chapeau de paille', cachettes: [{ lieu: 'ile', x: -8.2, z: 20.9 }, { lieu: 'sable', x: -12, z: 8.4 }, { lieu: 'sociale', x: -10.5, z: 30.8 }, { lieu: 'evenement', x: 7.5, z: 18.8 }],
+        demande: 'Son chapeau de paille ! Il l’a acheté « pour l’image », et il le pose sur le sable dès qu’il voit la mer. Fais le tour des plages, Coach.',
+      },
+      maillot: {
+        nom: 'son maillot de la salle', cachettes: [{ lieu: 'club', x: -2, z: 3.8 }, { lieu: 'ile', x: 3.3, z: 9.3 }, { lieu: 'evenement', x: -5.4, z: 6.6 }, { lieu: 'ile', x: 4.8, z: 22.6 }],
+        demande: 'Son maillot de la salle… Il dit qu’il porte bonheur, alors il ne le lave jamais. Suis l’odeur, Coach : près d’un coin d’entraînement, d’un tapis de combat ou de la plage.',
+      },
+      lunettes: {
+        nom: 'ses lunettes connectées', cachettes: [{ lieu: 'sociale', x: 21, z: 9.9 }, { lieu: 'montagne', x: 6.6, z: 24.9 }, { lieu: 'corentin', x: -2.6, z: -2 }, { lieu: 'lutteurs', x: -29.2, z: -6.3 }],
+        demande: 'Ses lunettes connectées, celles qui filment ses séances ! Il les a sûrement posées là où la vue est belle, pour « faire un plan ». Ou chez lui, sous un coussin.',
+      },
+    },
+    textes: {
+      bonjour: 'Bonjour, Coach ! Moi, c’est la maman de Coco. Mon fils est un champion… sauf pour ranger ses affaires.',
+      trouve: 'Tu l’as trouvé ? Oh, merci ! Donne-le-moi avant qu’il le reperde.',
+      merci: 'Merci, Coach ! Je le range… enfin, je le range jusqu’à demain. Tiens, pour ta peine. Et garde ce petit souvenir.',
+      fait: 'C’est tout pour aujourd’hui, Coach. Reviens demain : il aura sûrement perdu autre chose.',
+      semaine: 'Les sept affaires de la semaine, toutes retrouvées ! Tu mérites une médaille. À défaut, prends ce booster.',
+      cherche: 'Toujours pas trouvé ? Il ne doit pas être bien loin. Avec Coco, ce n’est jamais bien loin… mais jamais rangé.',
+    },
+  },
+  coureur: {
+    nom: 'Le Coureur', pieces: 30, quete: { pieces: 200 },
+    evenements: {
+      'essai-extreme': { nom: 'Entraînement extrême', iles: ['ile', 'montagne', 'competition', 'sociale', 'sable'], carte: 'classique-micka', niveau: 'normal', grade: 1 },
+    },
+    textes: {
+      defi: 'Ouf… tu m’as rattrapé, Coach ! Tu cours bien. Mais est-ce que tu luttes aussi bien que tu cours ? Viens, on règle ça sur le tapis !',
+      gagne: 'Bien joué ! Mais je ne m’arrête jamais : rattrape-moi sur la prochaine île !',
+      perdu: 'Trop lent, Coach ! Je continue mon tour : rattrape-moi quand tu veux.',
+      fini: 'Tu m’as battu sur toutes les îles… Respect, Coach. La quête cachée est à toi !',
+    },
+  },
+  // Les tenues du personnage du joueur (Corentin, 09/12/2026 ; règles dans src/moteur/tenues.ts). `liste` : dans
+  // l'ordre du casier. `beach.lieux` : les lieux du monde où une victoire débloque la tenue Beach Wrestling.
+  tenues: {
+    liste: ['aventure', 'sport', 'beach'], defaut: 'aventure', casier: 'vestiaire-tenues',
+    beach: { lieux: ['sable', 'pont-sable'] }, // le pont du Sable compte en attendant les combats sur l'île (Corentin, 09/12/2026)
+    noms: { aventure: 'Tenue d’aventure', sport: 'Tenue de sport', beach: 'Tenue Beach Wrestling' },
+    conditions: { aventure: '', sport: 'Gagne un combat après le tutoriel.', beach: 'Bats un gardien du pont du Sable, ou gagne un combat sur l’Île du Sable.' },
+  },
+  // Les skins du joueur (Corentin, 10/12/2026 ; règles dans src/moteur/skins.ts) : dans le monde, le joueur peut
+  // prendre l'apparence 3D d'une personne réelle du jeu. `liste` : dans l'ordre de l'écran ; `personne` : son code
+  // dans les cartes (`personneDe`) ; `modele` : le fichier src/monde/modeles/<modele>.glb (un skin dont le fichier
+  // n'est pas encore livré n'est pas proposé) ; `sexe` : le personnage du joueur qui peut le porter.
+  // Un skin n'est proposé que si le joueur possède une carte de la personne, n'importe laquelle ; il est gratuit.
+  // Toutes les personnes réelles, sponsors compris ; Team Warrior (une équipe) n'a pas de skin. Eric a deux skins.
+  // `cartesAPlusieurs` : les cartes dont l'illustration montre plusieurs personnes (Corentin, 10/12/2026) : le skin va
+  // à la personne que le NOM de la carte désigne ; si le nom désigne les deux, les deux skins ; si le nom désigne une
+  // équipe (« TEAM NEMEA », comme Team Warrior), aucun skin. Carte → les personnes que son nom désigne.
+  // Le buste des bulles de dialogue ne change pas : il reste celui du lutteur ou de la lutteuse.
+  skins: {
+    // `tete` (Corentin, 10/12/2026) : 'joueur' = le skin ne change que le corps, le joueur garde sa propre tête ;
+    // 'skin' = le personnage entier de la personne.
+    // Depuis le 11/12/2026 : 'skin'. Les nouveaux modèles ont un squelette, leur tête n'est plus une pièce détachable.
+    tete: 'skin' as 'joueur' | 'skin',
+    liste: [
+      { id: 'cocoach', personne: 'cocoach', modele: 'cocoach', sexe: 'lutteur', nom: 'Cocoach' },
+      { id: 'coachdavilutte', personne: 'coachdavilutte', modele: 'coachdavilutte', sexe: 'lutteur', nom: 'Coach David' },
+      { id: 'quentin', personne: 'quentin', modele: 'quentin', sexe: 'lutteur', nom: 'Quentin' },
+      { id: 'malik', personne: 'malik', modele: 'malik', sexe: 'lutteur', nom: 'Malik' },
+      { id: 'christophe', personne: 'christophe', modele: 'christophe', sexe: 'lutteur', nom: 'Christophe' },
+      { id: 'resul', personne: 'resul', modele: 'resul', sexe: 'lutteur', nom: 'Resul' },
+      { id: 'tengiz', personne: 'tengiz', modele: 'tengiz', sexe: 'lutteur', nom: 'Tengiz' },
+      { id: 'tony', personne: 'tony', modele: 'tony', sexe: 'lutteur', nom: 'Tony' },
+      { id: 'eric', personne: 'eric', modele: 'eric', sexe: 'lutteur', nom: 'Eric' },
+      { id: 'eric-blackout', personne: 'eric', modele: 'eric-blackout', sexe: 'lutteur', nom: 'Eric, tenue Blackout' },
+      { id: 'pedro', personne: 'pedro', modele: 'pedro', sexe: 'lutteur', nom: 'Pedro' },
+      { id: 'micka', personne: 'micka', modele: 'micka', sexe: 'lutteur', nom: 'Micka' },
+      { id: 'jo', personne: 'jo', modele: 'jo', sexe: 'lutteuse', nom: 'Jo' },
+      { id: 'ameline', personne: 'ameline', modele: 'ameline', sexe: 'lutteuse', nom: 'Améline' },
+      { id: 'manon', personne: 'manon', modele: 'manon', sexe: 'lutteuse', nom: 'Manon' },
+      { id: 'aldric', personne: 'aldric', modele: 'aldric', sexe: 'lutteur', nom: 'Aldric' },
+      { id: 'axel', personne: 'axel', modele: 'axel', sexe: 'lutteur', nom: 'Axel' },
+      { id: 'virgil', personne: 'virgil', modele: 'virgil', sexe: 'lutteur', nom: 'Virgil' },
+      { id: 'rifat', personne: 'rifat', modele: 'rifat', sexe: 'lutteur', nom: 'Rifat' },
+      { id: 'sofiane', personne: 'sofiane', modele: 'sofiane', sexe: 'lutteur', nom: 'Sofiane' },
+      { id: 'stephan', personne: 'stephan', modele: 'stephan', sexe: 'lutteur', nom: 'Stephan' },
+      { id: 'stickiflo', personne: 'stickiflo', modele: 'stickiflo', sexe: 'lutteur', nom: 'StickiFlo' },
+      { id: 'marwan', personne: 'marwan', modele: 'marwan', sexe: 'lutteur', nom: 'Marwan' },
+      { id: 'johnny', personne: 'johnny', modele: 'johnny', sexe: 'lutteur', nom: 'Johnny' },
+      { id: 'yalouz', personne: 'yalouz', modele: 'yalouz', sexe: 'lutteur', nom: 'Yalouz' },
+      { id: 'yanis', personne: 'yanis', modele: 'yanis', sexe: 'lutteur', nom: 'Yanis' },
+    ] as { id: string; personne: string; modele: string; sexe: 'lutteur' | 'lutteuse'; nom: string }[],
+    sansSkin: ['teamwarrior'],
+    // L'image du skin à l'écran (dossier public) : le visage de la carte Classique de la personne, sauf exception.
+    image: 'createurs/{personne}/classique/visage.webp',
+    images: { stickiflo: 'createurs/stickiflo/noel/visage.webp', marwan: 'createurs/marwan/noel/visage.webp', johnny: 'createurs/johnny/noel/visage.webp' } as Record<string, string>,
+    textes: { titre: 'Skins', aide: 'Tu possèdes la carte : le skin est à toi.', mettre: 'Mettre', porte: 'Porté', aucun: 'Mon personnage',
+      fiche: 'Skin du monde · tu as cette carte : ton personnage peut prendre son apparence dans le monde.', porter: 'Porter le skin', enlever: 'Reprendre mon personnage' },
+    cartesAPlusieurs: { 'noel-jo-prozis': ['jo'], 'noel-cocoach-wbc': ['cocoach'], 'noel-jo-nemea': [] } as Record<string, string[]>,
+  },
+  // « Mon lutteur » dans le monde ouvert (Corentin, 10/12/2026 ; règles dans src/moteur/mon-lutteur.ts). Dans le monde,
+  // le personnage du joueur n'a pas de rareté : c'est son NIVEAU qui fait sa puissance. Hors du monde (Carrière,
+  // combats classés, collection, serveur), rien ne change : la carte Personnage garde `REGLES.personnage`.
+  // - `depart` : ses chiffres au niveau 1 (à peu près une Commune faible). `plafonds` : le maximum de chaque chiffre.
+  // - `pas` : pour chaque chiffre, il faut `points` points placés pour gagner `gain`. Les trois chiffres ne pèsent pas
+  //   pareil en combat (1 d'Endurance vaut à peu près 3 % de Récupération ou 50 de Force) : les pas sont réglés pour
+  //   qu'un point vaille à peu près autant partout. `pointsParNiveau` : points reçus à chaque niveau gagné.
+  //   29 niveaux × 2 = 58 points ; il en faudrait 66 pour tout mettre au plafond. `pointsParIle` : points en plus par
+  //   île finie (0 : une île finie donne de l'expérience, pas de points).
+  //   Chiffres de la maquette (150 / 36 % / 46, plafonds 240 / 60 % / 66, +3 / +1 % / +1 par point) abandonnés après
+  //   simulation : 11 % de victoires au niveau 1 et 75 à 80 % au niveau 30 (tout en Endurance), bien au-dessus d'une
+  //   Légendaire. Premiers chiffres retenus (plafonds 230 / 55 % / 57, Récup. 3 points = +1 %, Endurance 10 points
+  //   = +1) : 41 % au niveau 1, 55 à 61 % au niveau 30. Corentin (10/12/2026, 2e réglage) veut le niveau 30 AU-DESSUS
+  //   d'une Légendaire (62 %) : avec les chiffres ci-dessous, 41 % au niveau 1, 65 à 70 % au niveau 30 selon la
+  //   répartition (équilibrée : 66,5 %).
+  //   3e réglage (cartes à niveaux, 10/12/2026) : une Légendaire à son plafond (niveau 25) fait 66,2 %, et fusionnée
+  //   en Champion du Monde au niveau 30, 68,5 % : Mon lutteur (65 à 70 %) n'était plus devant. Plafonds 230 / 57 % / 59
+  //   -> 230 / 58 % / 60, Endurance 6 points = +1 -> 4 points = +1 : 69,4 à 71,8 % au niveau 30 (équilibrée 70,1 %),
+  //   toujours 41 % au niveau 1. Mesure : `npx tsx scripts/simuler-cartes-niveaux.ts`.
+  // - `experience` : ce que rapporte chaque source. `courbe` : il faut `premier` d'expérience pour le niveau 2, puis
+  //   `pas` de plus à chaque niveau (niveau 30 : 6 960 en tout).
+  // - `iles` : une île est « finie » quand son pont est libre (tous ses gardiens battus).
+  // - `reprise` : peut-on reprendre ses points une fois validés ? Oui, gratuitement, quand on veut (Corentin, 10/12/2026).
+  // - `galonTousLes` : un galon de plus sur le cadre de sa carte tous les N niveaux.
+  // Équilibre mesuré par `npx tsx scripts/simuler-mon-lutteur.ts` (résultats : docs/monde-ouvert/decisions-suite.md).
+  monLutteur: {
+    niveauMax: 30,
+    depart: { force: 150, recuperation: 0.45, endurance: 54 },
+    plafonds: { force: 230, recuperation: 0.58, endurance: 60 },
+    pas: { force: { points: 1, gain: 5 }, recuperation: { points: 2, gain: 0.01 }, endurance: { points: 4, gain: 1 } },
+    pointsParNiveau: 2,
+    pointsParIle: 0,
+    experience: { victoire: 20, defaite: 8, queteJour: 50, quetePersonnage: 50, ileFinie: 200 },
+    courbe: { premier: 100, pas: 10 },
+    iles: ['pont-montagne', 'pont-competition', 'pont-sociale', 'pont-sable'],
+    reprise: true,
+    galonTousLes: 10,
+    noms: { force: 'Force', recuperation: 'Récupération', endurance: 'Endurance' },
+    courts: { force: 'Force', recuperation: 'Récup.', endurance: 'Endur.' },
+    sources: { victoire: 'Victoire', defaite: 'Défaite', queteJour: 'Quête du jour', quetePersonnage: 'Quête d’un personnage', ileFinie: 'Île finie' },
+    textes: {
+      conseil: 'Tu ne pourras pas tout monter au maximum. Choisis ton style de lutte.',
+      confirmation: 'Tu valides ces points ? Tu pourras les reprendre quand tu veux.',
+      reprendre: 'Reprendre mes points',
+      confirmationReprise: 'Tous tes points placés reviennent dans ta réserve et ton lutteur retrouve ses chiffres de départ, le temps que tu les replaces. Tu confirmes ?',
+      repris: 'Points repris : à toi de les replacer.',
+      places: 'Points placés : ton lutteur est plus fort !',
+      aide: 'Dans le monde, ton lutteur n’a pas de rareté : c’est son niveau qui fait sa force. Il gagne de l’expérience à chaque combat du monde qu’il lutte lui-même, à chaque quête et à chaque île finie. À chaque niveau, tu reçois des points à placer toi-même ; tu peux les reprendre et les replacer quand tu veux. Hors du monde (Carrière, combats classés), ta carte Personnage garde sa rareté.',
+      skin: 'Le rond irisé : ce lutteur porte un skin de combattant (un style posé sur sa carte).',
+      jouables: 'ton lutteur, ton coach et ton équipe monteront sur le tapis en 3D. Le rond irisé = il porte un skin.',
+    },
+  },
+  // Les cartes à niveaux du monde ouvert (Corentin, 10/12/2026 ; règles : src/moteur/cartes-niveaux.ts). Dans le monde
+  // seulement : chaque carte a un NIVEAU, sur la même courbe d'expérience que Mon lutteur (`monLutteur.courbe`).
+  // `plafonds` : le niveau le plus haut selon la rareté du moment (fusion comprise). `partage` : la part de l'expérience
+  // d'un combat du monde (`monLutteur.experience.victoire` / `defaite`) : `lutte` pour la carte (ou Mon lutteur) qui
+  // lutte, `equipe` pour les autres lutteurs de l'équipe et le coach, `monLutteurAuBord` pour Mon lutteur s'il ne lutte pas.
+  // `gains` : ce qu'un niveau apporte tout seul (+`forceParNiveau` de Force par niveau ; +`gain` de Récupération tous
+  // les `tousLes` niveaux ; +`gain` d'Endurance tous les `tousLes` niveaux). `coach` : +`bonus` % de Force pour l'équipe
+  // tous les `tousLes` niveaux du coach, `max` % au plus. `coachs` : les six personnes dont les cartes portent la mention
+  // « Coach » ; toutes les autres cartes sont des Lutteurs. `prefixes` : ce qui précède le nom de la personne dans
+  // l'identifiant d'une carte (une personne, plusieurs skins, un seul niveau) ; `personnesAPart` : cartes à plusieurs
+  // personnes, comptées à part en attendant la décision. `lutteurs` : les places de Lutteurs de l'équipe du monde.
+  // `darius` : sans carte Coach, Darius tient la place (`id` : la clé de son niveau ; `carte` : son illustration
+  // actuelle, en attendant l'image « tenue de coach WBC »).
+  // La Tour des Champions universitaires (Corentin, 10/12/2026 ; règles : src/moteur/tour.ts). À New York, à Midtown.
+  // Inspirée des championnats universitaires américains : on y enchaîne les combats et l'on grimpe d'étage en étage.
+  // Trois épreuves, à choisir dans le hall de la tour :
+  //  - « tableau » : un tableau de 5 combats d'affilée, comme un tournoi (une défaite : éliminé) ;
+  //  - « etages » : 30 étages, un combat par étage, un champion (boss) tous les 5 étages ; une défaite fait
+  //    redescendre au dernier palier atteint ;
+  //  - « sansFilet » : la montée d'une traite, l'Endurance ne revient qu'en partie entre deux combats ; une défaite
+  //    renvoie au rez-de-chaussée, et le jeu garde le record.
+  // Chaque combat est un combat du monde : il donne l'expérience au lutteur et à son équipe (REGLES.cartesNiveaux).
+  // CHIFFRES À CONFIRMER PAR CORENTIN (premier réglage par simulation : scripts/simuler-tour.ts).
+  tour: {
+    nom: 'Tour des Champions universitaires', court: 'Tour des Champions',
+    lieu: 'tour', batiment: 'usa-tour',
+    // Sa place à New York (Midtown, à côté de l'arène ronde) : le centre, la taille, la porte, la place gardée.
+    place: { x: -31.5, z: 45, l: 10, p: 8, h: 34, cote: 'sud', libre: [15, 12] },
+    // Son hall : la salle, et ses quatre épreuves (un élément chacune ; `mode` : l'épreuve).
+    hall: { l: 24, p: 20, epreuves: [
+      { id: 'tour-tableau', mode: 'tableau', nom: 'Le tableau des champions', x: -7.5, z: -5, l: 2.5, p: 0.25, h: 2 },
+      { id: 'tour-etages', mode: 'etages', nom: 'L’ascenseur des 30 étages', x: 0, z: -7.5, l: 1.9, p: 0.5, h: 1.9 },
+      { id: 'tour-filet', mode: 'sansFilet', nom: 'L’escalier sans filet', x: 7.5, z: -5, l: 1.8, p: 0.7, h: 0.6 },
+      { id: 'tour-montee', mode: 'montee', nom: 'Le registre de la grande montée', x: -5, z: 3.5, l: 1.9, p: 0.55, h: 1.4 },
+    ], accueil: { id: 'tour-accueil', nom: 'L’hôtesse de la tour', x: 4, z: 4.5 } },
+    etages: 30, palier: 5,
+    // La force des adversaires, par tranche de 5 étages : la force de l'ordinateur, le niveau de fusion de la carte
+    // et sa rareté. `boss` : le champion du dernier étage de la tranche, un lutteur des États-Unis.
+    tranches: [
+      { niveau: 'facile', grade: 1, rarete: 'commune', boss: { niveau: 'facile', grade: 1, rarete: 'rare' } },
+      { niveau: 'facile', grade: 1, rarete: 'rare', boss: { niveau: 'normal', grade: 1, rarete: 'rare' } },
+      { niveau: 'normal', grade: 1, rarete: 'rare', boss: { niveau: 'normal', grade: 2, rarete: 'epique' } },
+      { niveau: 'normal', grade: 2, rarete: 'rare', boss: { niveau: 'fort', grade: 2, rarete: 'epique' } },
+      { niveau: 'fort', grade: 2, rarete: 'epique', boss: { niveau: 'fort', grade: 3, rarete: 'epique' } },
+      { niveau: 'fort', grade: 3, rarete: 'epique', boss: { niveau: 'fort', grade: 5, rarete: 'legendaire' } },
+    ],
+    nationBoss: 'usa',
+    // La grande montée (Corentin, 10/12/2026) : 250 étages, sur le modèle des tours de combat des dessins animés.
+    //  - Le premier combat (étage 1) classe le joueur : selon l'écart de points, il est envoyé à un étage plus haut.
+    //  - Jusqu'à l'étage 190 : une victoire fait monter de 10 étages, une défaite en fait descendre de 10 (jamais sous
+    //    l'étage 10). Les pièces d'une victoire grandissent avec l'étage. À l'étage 100 : sa chambre dans la tour.
+    //  - À l'étage 200 : plus de pièces, la gloire (parfois un objet). Il faut `victoires` victoires avant `defaites`
+    //    défaites pour défier un maître d'étage ; sinon, retour à l'étage 190. Sans combat pendant `delaiJours` jours,
+    //    retour à l'étage 190 aussi.
+    //  - Les maîtres d'étage (étages 230 à 250) : des Légendaires. En battre un, c'est prendre son étage ; un maître
+    //    défie directement le maître de l'étage au-dessus. Le dernier étage : champion de la tour.
+    montee: {
+      etages: 250, pas: 10, plancher: 10, gloire: 200, retour: 190,
+      classement: [{ ecart: 8, etage: 50 }, { ecart: 4, etage: 30 }, { ecart: 0, etage: 10 }],
+      victoires: 10, defaites: 4, delaiJours: 90,
+      maitres: { de: 230, a: 250, niveau: 'fort', grade: 5, rarete: 'legendaire' },
+      chambre: { etage: 100, pieces: 200 },
+      pieces: { parEtage: 1, sommet: 1000 }, objet: { chance: 0.25, niveau: 1 },
+      // La force des adversaires : jusqu'à quel étage, la force de l'ordinateur, le niveau de fusion, la rareté.
+      forces: [
+        { jusqua: 40, niveau: 'facile', grade: 1, rarete: 'commune' },
+        { jusqua: 90, niveau: 'facile', grade: 1, rarete: 'rare' },
+        { jusqua: 140, niveau: 'normal', grade: 1, rarete: 'rare' },
+        { jusqua: 190, niveau: 'normal', grade: 2, rarete: 'epique' },
+        { jusqua: 229, niveau: 'normal', grade: 3, rarete: 'epique' },
+      ],
+    },
+    // Les lutteurs de la tour qu'on croise dans les maisons (Corentin, 10/12/2026) : un par maison. Chacun dit à quel
+    // étage de la grande montée on le trouve et raconte une anecdote. Une fois par semaine, il accepte un combat :
+    // des pièces, et parfois un objet. Ils ne se montrent que si la carte USA est ouverte.
+    // Les cinq arènes de quartier de New York (Corentin, 11/12/2026). Un champion par arène (`arene` : l'identifiant de
+    // REGLES.monde.newYork.quartiers[].arene). Ordre libre ; la force monte avec les victoires (`forces` : du 1er champion
+    // battu au 5e, comme les paliers de la tour). Première victoire : `pieces.arene` et sa carte Épique (série « NY ») ;
+    // les cinq : `pieces.toutes`, et la grande montée s'ouvre. Une seule revanche dans l'arène (`pieces.revanche`), puis
+    // le champion attend à son étage de la grande montée (`etage` : celui du premier, un par étage), où il est maître
+    // d'étage ; l'y battre donne sa carte Légendaire. `style` : son style de lutte (REGLES.cerveau.styles) ;
+    // `styleCarte` : la mention de sa carte ; `epique`, `legendaire` : le lutteur dont la carte reprend les chiffres.
+    arenes: {
+      forces: [
+        { niveau: 'facile', grade: 1 }, { niveau: 'normal', grade: 1 }, { niveau: 'normal', grade: 2 }, { niveau: 'fort', grade: 2 }, { niveau: 'fort', grade: 3 },
+      ],
+      pieces: { arene: 100, toutes: 500, revanche: 80 },
+      etage: 245,
+      champions: [
+        { id: 'tyrell-banks', nom: 'Tyrell Banks', arene: 'arene-harlem', quartier: 'Harlem', style: 'attaquant', styleCarte: 'Attaquant, il frappe le premier', epique: 'usa-7', legendaire: 'usa',
+          mot: 'À Harlem, on attaque d’abord. On discute après.' },
+        { id: 'grace-whitman', nom: 'Grace Whitman', arene: 'arene-upper', quartier: 'l’Upper East Side', style: 'technicien', styleCarte: 'Technicienne, la prise parfaite', epique: 'japon-8', legendaire: 'japon-5',
+          mot: 'Une prise propre vaut mieux que dix prises fortes.' },
+        { id: 'jake-morrow', nom: 'Jake Morrow', arene: 'arene-midtown', quartier: 'Midtown', style: 'equilibre', styleCarte: 'Équilibré, solide partout', epique: 'kirghizistan-5', legendaire: 'kirghizistan-1',
+          mot: 'Je n’ai pas de point faible. Cherche, tu verras.' },
+        { id: 'lena-santoro', nom: 'Lena Santoro', arene: 'arene-village', quartier: 'Greenwich Village', style: 'ruse', styleCarte: 'Rusée, feintes et contre-pieds', epique: 'ouzbekistan-6', legendaire: 'ouzbekistan-3',
+          mot: 'Tu regardais ma main gauche ? Dommage.' },
+        { id: 'victor-stern', nom: 'Victor Stern', arene: 'arene-wall-street', quartier: 'Wall Street', style: 'finisseur', styleCarte: 'Finisseur, il termine les combats', epique: 'iran-10', legendaire: 'georgie-2',
+          mot: 'Je ne commence pas les combats. Je les termine.' },
+      ],
+      textes: {
+        defi: '« {mot} » Bats-moi ici, dans mon arène, et ma carte est à toi.',
+        revanche: 'Tu m’as battu une fois. Je t’offre une revanche, une seule, ici même.',
+        tour: 'Deux fois, ça suffit pour cette arène. Je t’attends à l’étage {n} de la Tour des Champions.',
+        defier: 'Le défier', equipe: 'Faire intervenir mon équipe',
+        gagne: '{nom} : « Bien lutté. » +{pieces} pièces. Tu gagnes sa carte : {carte} !',
+        toutes: ' Les cinq arènes sont à toi : +{pieces} pièces, et le registre de la grande montée t’est ouvert !',
+        revancheGagnee: '{nom} : « Encore toi... On se revoit à l’étage {n} de la tour. » +{pieces} pièces.',
+        perdu: '{nom} : « Reviens quand tu seras prêt. Mon arène ne bouge pas. »',
+        monteeFermee: 'Le registre est fermé : bats d’abord les champions des cinq arènes de New York ({n} sur {total}).',
+        legendaire: ' {nom} te remet sa carte Légendaire !',
+      },
+    },
+    habitants: {
+      pieces: 80, objet: { chance: 0.25, niveau: 1 },
+      liste: [
+        { id: 'tour-lutteur-club', lieu: 'club', carte: 'usa-5', etage: 60, x: 10.5, z: 7.5, anecdote: 'Mon premier jour, j’ai pris l’ascenseur jusqu’à l’étage 50 avec mon sac sur le dos. Je suis redescendu de dix étages le soir même.' },
+        { id: 'tour-lutteur-boutique', lieu: 'boutique', carte: 'usa-9', etage: 80, x: 6.5, z: 3.5, anecdote: 'À l’étage 80, le public lance des pièces sur le tapis quand le combat lui plaît. J’achète mes chaussures avec.' },
+        { id: 'tour-lutteur-lutteur', lieu: 'lutteur', carte: 'usa-4', etage: 110, x: -5, z: 1.5, anecdote: 'À l’étage 100, on reçoit la clé d’une chambre. La mienne donne sur Central Park : je n’ai jamais aussi mal dormi, à cause de la vue.' },
+        { id: 'tour-lutteur-vestiaire', lieu: 'vestiaire', carte: 'usa-6', etage: 150, x: 5.5, z: -3.5, anecdote: 'Entre les étages 100 et 190, tout le monde se connaît. On se serre la main dans l’ascenseur, on se plaque dix minutes plus tard.' },
+        { id: 'tour-lutteur-forge', lieu: 'forge', carte: 'usa-7', etage: 190, x: -5.5, z: 2.5, anecdote: 'J’ai touché l’étage 200 trois fois. Trois fois, quatre défaites m’ont renvoyé à l’étage 190. La quatrième sera la bonne.' },
+        { id: 'tour-lutteur-ecole', lieu: 'ecole', carte: 'usa', etage: 250, x: 6.5, z: -6, anecdote: 'Là-haut, plus personne ne te paie. Tu luttes pour garder ton étage, et pour le silence qu’il y a au-dessus des nuages.' },
+      ],
+      textes: {
+        etage: 'Tu me trouveras à l’étage {n} de la Tour des Champions.', maitre: 'Je suis maître d’étage : je garde l’étage {n} de la Tour des Champions.',
+        dispo: 'Cette semaine, je veux bien t’affronter ici.', attente: 'On a déjà lutté cette semaine. Reviens la semaine prochaine.',
+        defier: 'Le défier', equipe: 'Faire intervenir mon équipe',
+        gagne: '{nom} : « Bien lutté. On se revoit dans la tour. » +{pieces} pièces.', perdu: '{nom} : « Reviens la semaine prochaine, plus fort. »', objet: ' Objet gagné : {objet} !',
+      },
+    },
+    // La chambre de l'étage 100 (grande montée) : une pièce à visiter, en plus de la prime. On y monte par l'ascenseur
+    // des chambres du hall, fermé tant qu'on n'a pas la clé. `l`, `p` : la taille de la pièce.
+    chambre: {
+      lieu: 'tour-chambre', nom: 'Ma chambre · étage 100', l: 14, p: 12,
+      porte: { id: 'tour-chambre-porte', ferme: 'tour-chambre-fermee', nom: 'L’ascenseur des chambres', x: 10.4, z: 3.4, l: 1.6, p: 1.6 },
+      lit: { id: 'tour-chambre-lit', nom: 'Mon lit', x: -4.6, z: -3.6 },
+      vue: { id: 'tour-chambre-vue', nom: 'La fenêtre', x: 0, z: -4.4 },
+      carnet: { id: 'tour-chambre-carnet', nom: 'Mon carnet de la tour', x: 4.4, z: -4.6 },
+      textes: {
+        fermee: 'L’ascenseur des chambres. Il faut une clé : la tour en remet une aux lutteurs qui atteignent l’étage 100 de la grande montée.',
+        lit: 'Ton lit, à l’étage 100. Les draps sont tirés au carré. Ici, personne ne te plaque : repose-toi, la montée continue demain.',
+        vue: 'Par la fenêtre, tout New York. Central Park fait une tache verte, les taxis sont des points jaunes. Tout en haut, au-dessus des nuages : l’étage des maîtres.',
+        carnet: 'Ton carnet de la tour. Grande montée : {montee} Combats livrés dans la montée : {n}. Tableau : {titres}. Sans filet : {record}.',
+        tableau: '{n} titre(s)', recordOui: 'record à l’étage {n}', recordNon: 'pas encore de record',
+      },
+    },
+    pieces: { etage: 10, boss: 60, sommet: 300 },
+    // Le tableau : ses 5 tours, la force de chacun (comme l'étage donné de la tour), ses pièces.
+    tableau: { tours: ['Premier tour', 'Deuxième tour', 'Quart de finale', 'Demi-finale', 'Finale'], etages: [2, 7, 12, 17, 22], pieces: { combat: 15, titre: 150 } },
+    // Sans filet : la part d'Endurance qui revient après chaque victoire, et celle qu'on a toujours au départ d'un combat.
+    sansFilet: { recuperation: 0.5, enduranceMin: 0.5, pieces: { etage: 15 } },
+    textes: {
+      accueil: 'Bienvenue à la Tour des Champions universitaires. Ici, on enchaîne les combats et l’on grimpe d’étage en étage. Choisis ton épreuve.',
+      tableau: 'Le tableau : 5 combats d’affilée, comme un tournoi. Une défaite et tu es éliminé : il faut repartir du premier tour.',
+      etages: 'Les 30 étages : un combat par étage, un champion tous les 5 étages. Une défaite te fait redescendre au dernier palier.',
+      montee: 'La grande montée : 250 étages. Une victoire te fait monter de 10 étages, une défaite t’en fait descendre de 10. Plus tu es haut, plus une victoire rapporte. À l’étage 200, on ne lutte plus pour les pièces mais pour devenir maître d’étage.',
+      classementAFaire: 'Ton premier combat te classe : gagne largement, et tu commences plus haut.',
+      classe: 'Combat de classement gagné : tu es envoyé à l’étage {n}. +{pieces} pièces.', classePerdu: 'Combat de classement perdu : tu restes à l’étage 1. Retente ta chance.',
+      monteeGagne: 'Victoire à l’étage {de} : tu montes à l’étage {n}. +{pieces} pièces.', monteePerdu: 'Défaite à l’étage {de} : tu redescends à l’étage {n}.', monteePlancher: 'Défaite à l’étage {de} : tu restes à l’étage {n}.',
+      chambre: 'Étage 100 : la tour t’offre ta chambre, et {pieces} pièces de bienvenue.',
+      gloire: 'Te voilà à l’étage 200. Ici, plus de pièces : {v} victoires avant {d} défaites, et tu pourras défier un maître d’étage.',
+      gloireGagne: 'Victoire à l’étage 200 : {v} sur {total}.', gloirePerdu: 'Défaite à l’étage 200 : {d} sur {total}.',
+      defiPret: 'Dix victoires : tu peux défier le maître de l’étage {n}.', renvoye: 'Quatre défaites : tu es renvoyé à l’étage {n}. Remonte !',
+      absent: 'Tu n’as pas lutté depuis {jours} jours : la tour t’a renvoyé à l’étage {n}.',
+      maitreBattu: 'Le maître de l’étage {n} est battu : cet étage est à toi !', maitrePerdu: 'Le maître de l’étage {n} garde son étage.',
+      champion: 'Étage 250 : tu es le champion de la Tour des Champions universitaires ! +{pieces} pièces.',
+      etatMontee: 'Tu es à l’étage {n}.', etatGloire: 'Étage 200 : {v} victoires sur {vt}, {d} défaites sur {dt}.', etatMaitre: 'Tu es maître de l’étage {n}.', etatChampion: 'Tu es le champion de la tour, à l’étage 250.',
+      etiquetteClassement: 'Combat de classement', etiquetteMontee: 'Étage {n} sur 250', etiquetteMaitre: 'Maître de l’étage {n}',
+      sansFilet: 'Sans filet : tu montes d’une traite, et ton Endurance ne revient qu’en partie entre deux combats. Une défaite, et c’est le rez-de-chaussée.',
+      etage: 'Étage {n} sur {total}', boss: 'Champion de l’étage {n}', sommetAtteint: 'Tu as atteint le sommet de la tour !',
+      prochain: 'Prochain combat : {tour} contre {nom}.', record: 'Ton record sans filet : étage {n}.', pasDeRecord: 'Pas encore de record sans filet.',
+      titres: 'Tableaux gagnés : {n}.', enduranceDepart: 'Tu repars avec {p} % de ton Endurance.',
+      combattre: 'Combattre', equipe: 'Faire intervenir mon équipe', abandonner: 'Redescendre (abandonner la montée)',
+      monte: 'Étage {n} gagné : tu montes. +{pieces} pièces.', bossBattu: 'Champion de l’étage {n} battu : palier atteint ! +{pieces} pièces.',
+      sommet: 'Tu es au sommet de la Tour des Champions universitaires ! +{pieces} pièces.',
+      chute: 'Battu à l’étage {n} : tu redescends à l’étage {palier}.',
+      tourGagne: '{tour} gagné. +{pieces} pièces. Le tour suivant t’attend.', titre: 'Tableau gagné : tu es champion de la tour ! +{pieces} pièces.',
+      elimine: 'Éliminé au {tour} : le tableau repart du premier tour.',
+      filetMonte: 'Étage {n} gagné, sans filet. +{pieces} pièces.', filetChute: 'Battu à l’étage {n} : retour au rez-de-chaussée.',
+      filetRecord: 'Nouveau record sans filet : étage {n} !', filetSommet: 'Tu as monté toute la tour sans filet ! +{pieces} pièces.',
+    },
+  },
+  cartesNiveaux: {
+    plafonds: { commune: 10, rare: 15, epique: 20, legendaire: 25, champion: 30 },
+    partage: { lutte: 1, equipe: 0.5, monLutteurAuBord: 0.5 },
+    // Les combats du monde : ceux où l'on lutte avec les niveaux du monde et qui donnent l'expérience (même gain pour
+    // tous : REGLES.monLutteur.experience). L'avis de recherche en fait partie (Corentin, 10/12/2026).
+    combats: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis', 'tour'],
+    gains: { forceParNiveau: 1, recuperation: { tousLes: 10, gain: 0.01 }, endurance: { tousLes: 20, gain: 1 } },
+    coach: { tousLes: 10, bonus: 1, max: 3 },
+    coachs: ['coachdavilutte', 'tony', 'micka', 'eric', 'aldric', 'pedro'],
+    prefixes: ['createur-', 'classique-', 'noel-', 'grand-champion-', 'marque-nemea-'],
+    personnesAPart: ['noel-cocoach-wbc', 'noel-jo-nemea', 'noel-jo-prozis'],
+    lutteurs: 5,
+    darius: { id: 'darius-coach', carte: 'darius', nom: 'Darius', plafond: 30 },
+    textes: {
+      titre: 'Mon équipe du monde',
+      tapis: 'L’équipe qui lutte dans le monde. Touche une carte ou une place pour la changer.',
+      tournois: 'Mon équipe des tournois',
+      aide: 'Dans le monde, chaque carte a un niveau. Elle gagne de l’expérience à chaque combat du monde : tout pour celle qui lutte, la moitié pour les autres lutteurs de l’équipe, pour le coach et pour ton lutteur s’il regarde. Les cartes restées au Club ne gagnent rien. Chaque niveau donne de la Force, puis de la Récupération et de l’Endurance. La rareté fixe le niveau le plus haut : fusionner une carte le relève. Hors du monde (combats classés, tournois, championnat), rien ne change.',
+      coach: 'Le coach reste au bord du tapis : il ne lutte pas, mais il compte pour le bonus d’équipe et donne de la Force à toute l’équipe quand il monte en niveau.',
+      darius: 'Tu n’as pas encore de carte Coach : Darius tient la place.',
+      rangementTitre: 'Ton équipe du monde est prête',
+      rangementDebut: 'Dans le monde, ton équipe a maintenant une place pour ton lutteur, une place de Coach et cinq places de Lutteurs. J’ai rangé tes cartes pour toi, une seule fois :',
+      rangementFin: 'Rien n’est retiré : ton équipe des tournois et des combats en ligne n’a pas bougé, et toutes tes cartes sont toujours à toi.',
+    },
+  },
+  // Le commentateur du monde ouvert (Corentin, 09/12/2026 ; règles dans src/moteur/commentateur.ts). `persos` : ses
+  // deux places (près de l'arbitre des tournois, à l'entrée de l'Île des Lutteurs). `delaiAvisJours` : l'avis n'est
+  // proposé que ce nombre de jours après la première discussion. `messageMin` / `messageMax` : longueur du message.
+  // `partage` : la récompense d'un moment fort partagé, une fois par jour (booster rare). `astuces` : une par jour.
+  commentateur: {
+    persos: ['competition-commentateur', 'lutteurs-commentateur'], delaiAvisJours: 1, messageMin: 10, messageMax: 500,
+    partage: { pieces: 20, booster: 'rare' },
+    astuces: [
+      'regarde ta jauge d’endurance avant d’attaquer. Dans le vert, ton action réussit toujours. Dans le rouge, elle rate souvent !',
+      'souffler n’est pas reculer ! Un lutteur qui récupère au bon moment repart plus fort que celui qui s’épuise.',
+      'un combo, c’est deux actions qui s’enchaînent pour faire plus mal. Va voir David à l’École des lutteurs, il te montrera.',
+      'un objet bien choisi change un combat. Deux objets de la même marque sur une carte, et c’est le bonus de série !',
+      'le tombé met fin au combat tout de suite, quel que soit le score. Tant que tu es debout, rien n’est perdu !',
+      'connais ton adversaire ! Regarde son style et ses actions avant de monter sur le tapis.',
+    ],
+  },
+  // Stands d'événement du monde ouvert (Corentin, 08/12/2026 ; règles dans src/moteur/stands.ts). Un stand vend les
+  // objets de sa marque en pièces, du `debut` à la `fin` inclus (le dernier jour compte). Plusieurs stands peuvent
+  // être ouverts en même temps. Yalouz : mêmes objets et mêmes prix que le stand Nemea (I et II ; pas de III).
+  stands: {
+    yalouz: { marque: 'yalouz', nom: 'Yalouz', debut: '2027-01-01', fin: '2027-01-15', prix: { 1: 40, 2: 100 } as Record<number, number> },
+  },
+  // Mercato saisonnier (Corentin, 08/12/2026 ; règles dans src/moteur/mercato.ts) : un double de la collection la plus
+  // récente contre une carte Classique au même niveau, `parJour` échange(s) par jour.
+  mercato: { parJour: 1 },
+  // ---------- La collection dans le monde ouvert (Corentin, 10/12/2026 : les 5 idées de la maquette, toutes validées) ----------
+  // 1. Le Carnet des lutteurs (règles : src/moteur/carnet.ts). Chaque lutteur a sa fiche : ombre noire tant qu'on ne l'a
+  // pas rencontré, puis croisé (on lui a parlé), affronté, battu, carte. Une page par nation (les 120 lutteurs), et une
+  // page `pageMonde` pour les lutteurs du monde dont la carte n'est pas dans les 120 (gardiens, Malik).
+  // 2. La carte se gagne sur le tapis : la PREMIÈRE victoire contre un lutteur du monde (`sources` : gardien d'un pont,
+  // adversaire de la Carrière, fantôme de l'Île des Lutteurs) donne sa carte, une seule fois dans tout le jeu, et
+  // seulement s'il la manque au joueur (`seulementSiManquante`). Garde-fou de la maquette : un Légendaire battu donne
+  // `fragmentsLegendaire` fragments de sa carte (il en faut REGLES.collection.fragmentsPourLegendaire), pas la carte.
+  carnet: {
+    pageMonde: { id: 'monde', nom: 'Archipel' },
+    carteGagnee: { sources: ['gardien', 'carriere', 'ileLutteurs'], seulementSiManquante: true, fragmentsLegendaire: 5 },
+    // Où le joueur a vu le lutteur pour la première fois (la suite de « Vu pour la première fois… »).
+    lieux: {
+      'pont-montagne': 'au Pont de l’Île Montagne, où il garde le passage',
+      'pont-competition': 'au Pont de l’Île Compétition, où il garde le passage',
+      'pont-sociale': 'au Pont de l’Île Sociale, où il garde le passage',
+      'pont-sable': 'au Pont de l’Île du Sable, où il garde le passage',
+      'pont-nations': 'à l’entrée de la Route des Nations',
+      carriere: 'sur la Route des Nations, en Carrière',
+      lutteurs: 'sur l’Île des Lutteurs, en fantôme',
+      club: 'à la Maison du club, sur le Tapis de l’équipe',
+      malik: 'à la Maison du club, à l’entraînement',
+      avis: 'dans l’archipel, grâce à un avis de recherche',
+    } as Record<string, string>,
+    // Ce que dit un lutteur (sa fiche du Carnet, et dans le Club) : des phrases par style de lutte, en attendant une
+    // phrase par lutteur. La phrase d'un lutteur est toujours la même (elle dépend de son identifiant).
+    phrases: {
+      attaque: ['Coach, on répète le bras roulé ?', 'Moi, j’avance. Toujours. On y retourne, Coach ?', 'Une attaque franche vaut mieux que dix hésitations.'],
+      defense: ['Qu’ils attaquent : je ne bouge pas d’un centimètre.', 'Coach, on travaille la garde ? C’est elle qui gagne les combats.', 'La patience, Coach. L’autre finit toujours par se fatiguer.'],
+      contre: ['J’attends la faute, et je punis. C’est tout mon métier.', 'Coach, lance-moi une attaque : je te montre mon contre.', 'Plus il pousse fort, plus il tombe loin.'],
+      feinte: ['Regarde mes épaules, Coach… Raté, c’était les jambes !', 'Une bonne feinte, c’est la moitié du point.', 'Coach, on répète les enchaînements ? J’ai une nouvelle idée.'],
+    } as Record<string, string[]>,
+    textes: {
+      croise: 'Tu lui as parlé. Défie-le pour en savoir plus.',
+      affronte: 'Il t’a battu. Prends ta revanche pour gagner sa carte.',
+      affronteSansCarte: 'Il t’a battu. Prends ta revanche !',
+      battu: 'Tu l’as battu.',
+      carte: 'Sa carte est à toi.',
+      inconnu: 'Tu ne l’as pas encore rencontré. Explore l’archipel : il t’attend quelque part.',
+      aide: 'Ton carnet se remplit tout seul. Une fiche s’ouvre quand tu parles à un lutteur ou que tu l’affrontes. Ombre noire : jamais rencontré. Carte grise : croisé ou affronté. Carte en couleur : battu, ou carte dans ta collection.',
+      enjeuCarte: 'Bats-le, elle rejoint ta collection.',
+      enjeuFragments: 'Un Légendaire ne se donne pas en un combat : bats-le, tu gagnes {n} fragments de sa carte (il en faut {total}).',
+      gagneCarte: '{nom} rejoint ta collection.',
+      gagneFragments: '+{n} fragments de {nom} ({a} / {total}). Les fragments se changent en carte à la Forge.',
+    },
+  },
+  // 3. Ton club prend vie (règles : src/moteur/club-vivant.ts). Les lutteurs de l'équipe du joueur, puis ceux de
+  // l'effectif de son Club, s'échauffent dans la Maison du club : `places` au plus (fluidité sur téléphone). Leurs
+  // places sont les personnages `perso` + rang (src/monde/lieux.ts). Un lutteur à qui on n'a jamais parlé salue.
+  clubVivant: {
+    places: 5, perso: 'club-lutteur-',
+    textes: {
+      salut: 'Salut, Coach ! Content de porter les couleurs du club. Dis-moi quand on s’y met.',
+      equipe: 'dans ton équipe', effectif: 'dans ton Club',
+      entrainer: 'S’entraîner avec lui', carte: 'Voir sa carte',
+      malikFini: 'Malik est rincé pour aujourd’hui : l’entraînement reprend demain, Coach.',
+    },
+  },
+  // 4. L'Album de l'archipel (règles : src/moteur/album.ts). Une page par île : les lutteurs à battre (les gardiens du
+  // pont qui y mène, Malik sur l'Île principale), les personnages à rencontrer (ceux qui y vivent, et Toto quand il s'y
+  // cache), les trouvailles (les objets cachés de l'île, REGLES.collectionObjets.caches). Une page complète : un booster
+  // `recompense` (une seule fois par page) et le tampon doré. `persos` : un personnage peut avoir plusieurs places (ids).
+  album: {
+    recompense: 'epique',
+    pages: [
+      { lieu: 'ile', ponts: [], lutteurs: ['classique-malik'], persos: [
+        { nom: 'Darius', ids: ['club-darius'] }, { nom: 'Quentin', ids: ['quentin'] }, { nom: 'Resul', ids: ['facteur'] },
+        { nom: 'Eric', ids: ['vestiaire-gardien'] }, { nom: 'Tony', ids: ['forge-forgeron'] }, { nom: 'Maman de Coco', ids: ['maman-coco'] },
+        { nom: 'Corentin', ids: ['corentin-createur'] }, { nom: 'Toto', ids: ['toto-ile-0', 'toto-ile-1', 'toto-ile-2'] }] },
+      { lieu: 'montagne', ponts: ['pont-montagne'], lutteurs: [], persos: [
+        { nom: 'Yalouz', ids: ['montagne-yalouz'] }, { nom: 'Yanis', ids: ['montagne-yanis'] }, { nom: 'Toto', ids: ['toto-montagne-0', 'toto-montagne-1', 'toto-montagne-2'] }] },
+      { lieu: 'competition', ponts: ['pont-competition'], lutteurs: [], persos: [
+        { nom: 'J.M.', ids: ['competition-commentateur'] }, { nom: 'L’arbitre', ids: ['competition-arbitre'] }, { nom: 'Toto', ids: ['toto-competition-0', 'toto-competition-1', 'toto-competition-2'] }] },
+      { lieu: 'sociale', ponts: ['pont-sociale'], lutteurs: [], persos: [
+        { nom: 'Toto', ids: ['toto-sociale-0', 'toto-sociale-1', 'toto-sociale-2'] }] },
+      { lieu: 'sable', ponts: ['pont-sable'], lutteurs: [], persos: [
+        { nom: 'Christophe', ids: ['sable-christophe'] }, { nom: 'Toto', ids: ['toto-sable-0', 'toto-sable-1', 'toto-sable-2'] }] },
+      { lieu: 'lutteurs', ponts: [], lutteurs: [], persos: [
+        { nom: 'J.M.', ids: ['lutteurs-commentateur'] },
+        { nom: 'Un lutteur', ids: ['lutteurs-fantome-1', 'lutteurs-fantome-2', 'lutteurs-fantome-3', 'lutteurs-fantome-4', 'lutteurs-fantome-5'] }] },
+      { lieu: 'evenement', ponts: [], lutteurs: [], persos: [
+        { nom: 'Jo', ids: ['evenement-jo'] }, { nom: 'Marwan', ids: ['evenement-marwan'] }, { nom: 'Johnny', ids: ['evenement-johnny'] },
+        { nom: 'Yalouz', ids: ['evenement-yalouz'] }, { nom: 'Yanis', ids: ['evenement-yanis'] }] },
+    ],
+    textes: {
+      aide: 'Chaque île a sa page : les lutteurs à battre, les personnages à rencontrer, les objets cachés à trouver. Une page complète : un booster épique (une seule fois) et le tampon doré de l’île. Glisse pour tourner les pages.',
+      complet: 'Page complète ! Un booster épique t’attend : ouvre-le tout de suite.',
+      recu: 'Page complète : booster reçu, tampon doré posé.',
+      enCours: 'Page complète : un booster épique et le tampon doré de l’île.',
+      fermee: 'Tu n’as pas encore ouvert cette île. Sa page se remplira quand tu y seras.',
+    },
+  },
+  // 5. Les avis de recherche (règles : src/moteur/avis-recherche.ts). Chaque semaine (du lundi au dimanche), un lutteur
+  // rare est de passage sur une des `iles` ouvertes au joueur ; il faut au moins `pontsMin` ponts ouverts. Son avis est
+  // au Tableau des quêtes, en ombre noire. `indices` habitants (tirés parmi les `informateurs` des îles ouvertes) donnent
+  // chacun un indice la première fois qu'on leur parle : son île, sa nation, son style. Trouvé, il accepte un combat par
+  // jour (`niveau`, `grade`). Battu : `pieces`, et sa carte s'il est Épique ; un Légendaire (une semaine sur
+  // `legendaireToutesLes`) donne `fragmentsLegendaire` fragments (même garde-fou que la carte gagnée sur le tapis).
+  avisRecherche: {
+    iles: ['ile', 'montagne', 'competition', 'sociale', 'sable'], pontsMin: 1, perso: 'avis-',
+    legendaireToutesLes: 4, niveau: 'normal', grade: 1, pieces: 60, fragmentsLegendaire: 10, indices: 3,
+    informateurs: [
+      { perso: 'quentin', nom: 'Quentin, le champion', ile: 'ile' }, { perso: 'facteur', nom: 'Resul, le facteur', ile: 'ile' },
+      { perso: 'vestiaire-gardien', nom: 'Eric, le gardien', ile: 'ile' }, { perso: 'forge-forgeron', nom: 'Tony, le forgeron', ile: 'ile' },
+      { perso: 'montagne-yalouz', nom: 'Yalouz', ile: 'montagne' }, { perso: 'montagne-yanis', nom: 'Yanis', ile: 'montagne' },
+      { perso: 'competition-commentateur', nom: 'J.M., le commentateur', ile: 'competition' }, { perso: 'sable-christophe', nom: 'Christophe, le guide', ile: 'sable' },
+    ],
+    nomsIles: { ile: 'l’Île principale', montagne: 'l’Île Montagne', competition: 'l’Île Compétition', sociale: 'l’Île Sociale', sable: 'l’Île du Sable' } as Record<string, string>,
+    textes: {
+      titre: 'AVIS DE RECHERCHE', inconnu: '? ? ?',
+      sousTitre: { epique: 'Un lutteur épique est de passage', legendaire: 'Un lutteur légendaire est de passage' } as Record<string, string>,
+      // Les trois indices, dans l'ordre : l'île, la nation, le style.
+      indices: ['Je l’ai aperçu cette semaine sur {ile}. Il ne tient pas en place !', 'Un nouveau dans l’archipel ? Oui : il vient de loin. {origine}, si j’ai bien entendu.', 'Je l’ai vu s’échauffer. Son style ? {style}. Méfie-toi, Coach.'],
+      aTrouver: 'Indice à trouver : va parler à {nom}.',
+      recompenseCarte: 'Récompense : sa carte', recompenseFragments: 'Récompense : {n} fragments de sa carte',
+      delai: 'Il repart dans {n} jours', delaiUn: 'Il repart demain', delaiZero: 'Il repart ce soir',
+      rencontre: 'Tu m’as trouvé, Coach. {nom}. On m’avait dit que tu fouinais partout… Tu veux ma carte ? Viens la chercher sur le tapis.',
+      dejaJoue: 'Un combat par jour, Coach. Reviens demain : je ne bouge pas d’ici avant la fin de la semaine.',
+      perdu: 'Pas cette fois, Coach. Reviens demain : je suis encore là jusqu’à dimanche.',
+      gagne: 'Bien joué, Coach. Tu l’as méritée. On se reverra peut-être sur un autre tapis.',
+      battu: 'Avis classé : tu l’as trouvé et battu. Un nouvel avis sera affiché lundi.',
+      ferme: 'Aucun avis pour l’instant. Ouvre un premier pont : les lutteurs de passage viendront avec les voyageurs.',
+      aide: 'Chaque lundi, un lutteur rare arrive dans l’archipel. Parle aux habitants : trois d’entre eux ont un indice (son île, sa nation, son style). Trouve-le, puis bats-le : un combat par jour. Épique : tu gagnes sa carte. Légendaire : des fragments de sa carte.',
+      voirCarte: 'Voir les indices sur la Carte',
+    },
+  },
+  // Les ponts entre les îles et leurs gardiens fantômes (Corentin, 08/12/2026 ; règles dans src/moteur/ponts.ts).
+  // Par pont, les fantômes dans l'ordre où on les rencontre. `carte` : le lutteur qu'ils jouent ; `niveau` : la force
+  // de l'ordinateur ; `grade` : le niveau de leur carte (1 Épique, 2 Légendaire, 3 Champion du Monde) ; `pieces` :
+  // gagnées en les battant ; `objetNiveau` : ils donnent en plus un objet classique de ce niveau, tiré au hasard.
+  ponts: {
+    'pont-montagne': { gardiens: [
+      // Un seul fantôme, facile : ce pont s'ouvre dès le premier jour (Corentin, 08/12/2026). Pedro et les autres
+      // fantômes garderont les ponts suivants.
+      { perso: 'fantome-tengiz', nom: 'Tengiz, le gardien', carte: 'classique-tengiz', niveau: 'facile', grade: 1, pieces: 40, objetNiveau: 1,
+        texte: 'Halte, Coach. Moi, c’est Tengiz. Personne ne traverse ce pont sans m’avoir battu sur le tapis. En garde !' },
+    ] },
+    // Les ponts suivants (Corentin, 08/12/2026) : de plus en plus durs. Pedro, puis les champions des premières
+    // nations de la Carrière (leur dernier adversaire), en fantômes.
+    'pont-competition': { gardiens: [
+      { perso: 'fantome-pedro', nom: 'Pedro, le gardien', carte: 'classique-pedro', niveau: 'normal', grade: 1, pieces: 60, objetNiveau: 1,
+        texte: 'Olá, Coach. Pedro. Au bout de ce pont, il n’y a que des compétiteurs. Montre-moi que tu en es un : au sol, tout de suite !' },
+    ] },
+    'pont-sociale': { gardiens: [
+      { perso: 'fantome-afrique', nom: 'Bakary, le gardien', carte: 'afrique-4', niveau: 'normal', grade: 1, pieces: 60,
+        texte: 'Bakary N’Dale, champion d’Afrique. De l’autre côté, on se fait des amis. Mais d’abord, on se respecte sur le tapis.' },
+      { perso: 'fantome-ouzbekistan', nom: 'Jasur, le gardien', carte: 'ouzbekistan-3', niveau: 'normal', grade: 1, pieces: 60, objetNiveau: 1,
+        texte: 'Tu as passé Bakary ? Bien. Moi, c’est Jasur Rakhimel. Dernier combat avant l’Île Sociale : ne me déçois pas.' },
+    ] },
+    'pont-sable': { gardiens: [
+      { perso: 'fantome-kirghizistan', nom: 'Almaz, le gardien', carte: 'kirghizistan-1', niveau: 'normal', grade: 1, pieces: 80,
+        texte: 'Almaz Terekov. Le sable se mérite, Coach. Nous sommes trois sur ce pont, et je suis le plus gentil.' },
+      { perso: 'fantome-iran', nom: 'Kian, le gardien', carte: 'iran-2', niveau: 'normal', grade: 1, pieces: 80,
+        texte: 'Kian Rostavari. Tu avances bien. Mais ici, le vent tourne : en garde !' },
+      { perso: 'fantome-georgie', nom: 'Levan, le gardien', carte: 'georgie-2', niveau: 'fort', grade: 1, pieces: 80, objetNiveau: 2,
+        texte: 'Levan Kvaratskhelia. Personne n’a encore posé le pied sur le sable derrière moi. Tu veux être le premier ? Prouve-le.' },
+    ] },
+    // La Route des Nations (Corentin, 08/12/2026) : Cocoach barre le passage une seule fois. Le joueur choisit son
+    // lutteur dans son équipe ; gagné ou perdu, Cocoach donne un conseil et s'écarte pour de bon (pièces si gagné).
+    'pont-nations': { gardiens: [
+      { perso: 'route-cocoach', nom: 'Cocoach', carte: 'classique-cocoach', niveau: 'facile', grade: 1, pieces: 40, laissePasser: true, equipe: true,
+        texte: 'Stop, Coach ! Derrière moi commence la Route des Nations : douze nations, les meilleurs lutteurs du monde. Avant de te laisser passer, je veux voir ce que vaut ton équipe. Choisis ton lutteur !',
+        conseil: {
+          gagne: 'Beau combat ! Retiens ceci pour la Route : garde ton endurance dans le vert, une action y réussit toujours. La route est à toi.',
+          perdu: 'Ne baisse pas la tête : on apprend plus dans une défaite. Passe à l’École des lutteurs revoir « qui bat qui », puis lance-toi : la route est à toi.',
+        } },
+    ] },
+  },
+  // Sur la Route des Nations, Cocoach félicite le joueur à chaque nation battue en Carrière : quelques pièces et une
+  // astuce pour la suite (Corentin, 08/12/2026). Une astuce par nation battue, dans l'ordre ; la dernière sert ensuite.
+  // L'Île d'événement (Corentin, 08/12/2026, src/moteur/ile-evenement.ts). `bateau` : les événements pendant lesquels le
+  // petit bateau attend au Port (l'édition limitée Nemea, hors événement, ne le fait pas venir). `stands` : du plus
+  // ancien au plus récent ; les nouveaux remercient les anciens, les anciens annoncent les nouveaux.
+  ileEvenement: {
+    bateau: ['noel', 'nemea', 'yalouz'],
+    stands: [
+      { id: 'evenement-stand-noel', nom: 'le Marché de Noël', qui: 'Jo', evenements: ['noel'],
+        ferme: 'Marché de Noël : fermé. De retour aux prochaines fêtes !',
+        persos: { 'evenement-jo': 'Ho ho ho, Coach ! C’est Jo. J’ai sorti le bonnet et les guirlandes : bienvenue au Marché de Noël. Tout ce qui brille ici repart avec les fêtes, alors ne traîne pas.' } },
+      { id: 'evenement-stand-nemea', nom: 'le stand Nemea', qui: 'Marwan et Johnny', evenements: ['nemea', 'nemea-edition'],
+        ferme: 'Stand Nemea : fermé. De retour au prochain événement !',
+        persos: {
+          'evenement-marwan': 'Approche, Coach ! Marwan, du stand Nemea. Ici, tout est noir et rouge, et tout est fait pour gagner.',
+          'evenement-johnny': 'Johnny, toujours fidèle au poste ! Le stand Nemea, c’est Marwan et moi : regarde, compare, et repars plus fort.',
+        } },
+      { id: 'evenement-stand-yalouz', nom: 'le stand Yalouz', qui: 'Yalouz et Yanis', evenements: ['yalouz'],
+        ferme: 'Stand Yalouz : fermé. De retour au prochain événement !',
+        persos: {
+          'evenement-yalouz': 'Bienvenue chez nous, Coach. Moi, c’est Yalouz. On habille les lutteurs de la tête aux pieds : bleu marine, liseré blanc, et du solide. Touche, c’est fait pour durer.',
+          'evenement-yanis': 'Salut Coach, c’est Yanis ! Chez Yalouz, on dit qu’un bon équipement, c’est déjà un point de gagné. Deux objets de chez nous sur la même carte, et tu sens la différence.',
+        } },
+    ],
+  },
+  routeNations: {
+    perso: 'nations-cocoach',
+    pieces: 20,
+    accueil: 'La Route des Nations est devant toi, Coach. Bats une nation entière et reviens me voir : j’aurai quelques pièces et un conseil pour la suite.',
+    attente: 'Continue sur la Route, Coach. Reviens me voir quand tu auras battu une nouvelle nation.',
+    astuces: [
+      'L’attaque bat la feinte, la feinte bat la défense et le contre, la défense bat l’attaque. Devine ce que prépare l’adversaire !',
+      'Surveille ta barre d’endurance : dans le vert, ton action réussit toujours. Dans le rouge, elle rate souvent.',
+      'Une feinte réussie donne un bonus à ta prochaine attaque ou à ton prochain contre. Prépare tes gros coups.',
+      'Le contre prend l’attaque adverse et renvoie ses points, mais seulement si ton endurance est bonne.',
+      'Le dernier adversaire d’une nation est son champion : garde ton meilleur lutteur et tes objets pour lui.',
+      'Fais monter tes cartes à la Forge : une carte fusionnée devient plus forte.',
+      'Appuie longtemps sur une action pendant le combat : tu verras son effet et son combo.',
+      'Ne répète pas toujours la même action : un adversaire fort lit vite ton jeu.',
+      'Ton action spéciale peut renverser un combat. Ne la gaspille pas quand ton endurance est dans le rouge.',
+      'Entre deux périodes, l’endurance remonte. Finis une période à fond si la pause arrive.',
+      'Les objets de la Boutique se fusionnent aussi : trois objets identiques et quelques pièces en donnent un plus fort.',
+      'Tu as battu les douze nations. Recommence la Carrière avec d’autres lutteurs : chaque carte a son style.',
+    ],
+  },
+  mystere: {
+    persoFelicitations: 'club-darius',
+    felicitationToutesLes: 5,
+    boosterFelicitation: 'rare',
+    boosterQuete: 'epique',
+    easterEggsMax: 5,
+    oeufInactiviteMs: 10000,
+    oeufRattrapageMs: 6000,
+    rareteMin: 'epique',
+    // `premierContact` : en alerte tant que le joueur ne leur a pas parlé une première fois (Quentin, sur la place).
+    premierContact: ['quentin'],
+    persosCadeau: ['facteur', 'forge-forgeron', 'vestiaire-gardien', 'boutique-evenement'],
+    persosEvenement: ['boutique-evenement'],
+    propositionImmediate: ['facteur'],
+    boosterCadeau: 'rare',
+    // La carte mystère de chaque personnage : la carte du créateur qui l'incarne (Corentin, 08/12/2026). Déjà
+    // possédée : une carte légendaire à la place.
+    cartes: { facteur: 'classique-resul', 'forge-forgeron': 'classique-tony', 'vestiaire-gardien': 'classique-eric', 'boutique-evenement': 'marque-nemea-marwan' } as Record<string, string>,
+    distancePerduDeVue: 14,
+    etoilesMin: 3,
+    // Ce que dit chaque personnage en donnant son cadeau de première rencontre.
+    cadeaux: {
+      facteur: 'Ah, c’est toi le nouveau coach ! Moi, c’est Resul. J’ai un colis de bienvenue à ton nom depuis des jours. Signe ici… voilà.',
+      'forge-forgeron': 'Un nouveau visage à la Forge. Moi, c’est Tony. Tiens, prends ça : on ne repart jamais d’ici les mains vides.',
+      'vestiaire-gardien': 'Bienvenue au Vestiaire, Coach. Moi, c’est Eric : j’ai dirigé une grande académie, la Blackout Academy, et aujourd’hui je veille sur cette salle. Tiens, ce casier était pour toi.',
+      'boutique-evenement': 'Approche, approche ! Ici Marwan et Johnny. Pour fêter l’événement, le premier tour est offert par la maison.',
+    } as Record<string, string>,
+    quetes: [
+      { id: 'premier-adversaire', perso: 'club-darius', easterEgg: true, titre: 'Le premier adversaire', but: 3, compte: 'histoireEpique',
+        annonce: 'Tu sais contre qui j’ai gagné mon tout premier combat ? Un inconnu, sans médaille, sans palmarès. Il m’a tout appris. Aujourd’hui, à toi de me montrer ce que valent tes meilleurs : avec un lutteur de rareté épique ou plus dans ton équipe, réussis 3 quêtes d’histoire.',
+        objectif: 'Réussis 3 quêtes d’histoire avec un lutteur de rareté épique ou plus dans Mon équipe' },
+      { id: 'lettre-perdue', perso: 'facteur', easterEgg: true, titre: 'La lettre perdue', but: 3, compte: 'defiJourSuite',
+        annonce: 'Attends ! Au fond de ma sacoche, il y a une enveloppe dorée que je n’ai jamais réussi à livrer. Son destinataire ne se montre qu’aux coachs réguliers : réussis le Défi du jour 3 jours d’affilée, et je te la confie.',
+        objectif: 'Réussis le Défi du jour 3 jours d’affilée' },
+      { id: 'marteau-champion', perso: 'forge-forgeron', easterEgg: true, titre: 'Le marteau du champion', but: 2, compte: 'championsEtoiles',
+        annonce: 'Te revoilà. Toute ma vie, j’ai cherché à forger la carte parfaite. Montre-moi deux cartes Champion du Monde à 3 étoiles, et je te donnerai ce que je garde sous l’enclume.',
+        objectif: 'Montre à Tony deux cartes Champion du Monde avec au moins 3 étoiles' },
+      { id: 'casier-13', perso: 'vestiaire-gardien', remise: 'casier-13', easterEgg: true, titre: 'Le casier n° 13', but: 3, compte: 'palierSaison',
+        annonce: 'Te revoilà, Coach. Tu as vu, dehors, derrière le bâtiment ? Le casier n° 13. Personne ne l’a ouvert depuis des années. Franchis 3 paliers de ta saison sportive, et son cadenas sautera tout seul.',
+        objectif: 'Franchis 3 paliers de ta saison sportive, puis ouvre le casier n° 13, derrière le Vestiaire' },
+      { id: 'invite-surprise', perso: 'boutique-evenement', evenement: true, easterEgg: true, titre: 'L’invité surprise', but: 4, compte: 'quetesEvenement',
+        annonce: 'Psst, te revoilà ! Un invité surprise passe pendant l’événement, mais il ne salue que les plus actifs. Réussis 4 quêtes de l’événement avant sa fin, et je te le présente.',
+        objectif: 'Réussis 4 quêtes de l’événement en cours avant sa fin' },
+    ],
+  },
+  // - rayonIle : le personnage reste sur l'île (bord de plage compris), à `margeBord` du bord de l'eau.
+  // - camera : derrière et au-dessus du personnage (vue de dessus inclinée), elle le rattrape en douceur (`suivi` par seconde).
+  //   Zoom de la scène selon ce que fait le joueur (Corentin, 09/12/2026) : normal (1) près d'un élément du décor (à
+  //   moins de `distanceBatiment`), `zoomLoin` quand il s'en éloigne (on voit plus large), `zoomDialogue` devant une
+  //   fenêtre d'interaction ou de dialogue. Le zoom change en douceur (`vitesseZoom` par seconde). Dans une salle : normal.
+  //   `decalageDialogue` : en dialogue, la vue remonte d'autant vers le nord, pour que le joueur et celui à qui il parle
+  //   restent visibles sous la fenêtre.
+  // - personnage.hauteur : la taille des personnages dans le monde (le joueur, les habitants, les fantômes), réglée
+  //   pour environ 1,8 cm à l'écran d'un téléphone au zoom normal (Corentin, 09/12/2026 ; avant : 1,9, environ 1,1 cm).
+  //   Ce sont les personnages qui sont grands, pas la caméra qui est proche.
+  // - pasMax : un temps d'image plus long (téléphone qui rame, onglet en pause) est coupé à cette durée.
+  monde: {
+    vitesseMarche: 3.6,
+    vitesseCourse: 9.4,
+    glisserMin: 8,
+    glisserCourse: 55,
+    rayonIle: 30,
+    // La mini-carte ronde, en haut à droite : ce qu'elle montre autour du joueur (rayon, en mètres du monde), sa taille
+    // à l'écran (pixels) et le temps entre deux dessins (millisecondes).
+    miniCarte: { rayon: 18, taille: 104, periodeMs: 250 },
+    // La Carte en grand (Corentin, 09/12/2026) : on touche la mini-carte, l'île entière s'ouvre ; un bouton recule
+    // jusqu'à l'archipel. `styles` : les trois habillages (le premier par défaut), changeables d'un petit bouton sur la
+    // Carte et dans le profil. `icones` : l'icône d'une maison (par son lieu). `archipel` : la place de chaque île sur
+    // la vue d'ensemble (x, y entre -1 et 1 ; `taille` : sa largeur, en part de l'écran) et sa liaison avec l'île
+    // principale. `aFaire` : le nombre de lignes de la liste « À faire ».
+    carteGrande: {
+      styles: ['maquette', 'parchemin', 'hologramme'], defaut: 'maquette',
+      nomsStyles: { maquette: 'Maquette', parchemin: 'Parchemin', hologramme: 'Hologramme' },
+      icones: { club: 'club', lutteur: 'personnage-bleu', boutique: 'boutique', vestiaire: 'monde-casier', forge: 'monde-enclume', ecole: 'monde-ecole', corentin: 'createur', bunker: 'cadenas' } as Record<string, string>,
+      aFaire: 4,
+      archipel: [
+        { lieu: 'ile', x: 0, y: 0, taille: 0.4, lien: null },
+        { lieu: 'montagne', x: -0.66, y: -0.46, taille: 0.25, lien: 'pont' },
+        { lieu: 'competition', x: 0.08, y: -0.8, taille: 0.21, lien: 'pont' },
+        { lieu: 'sociale', x: 0.7, y: -0.42, taille: 0.25, lien: 'pont' },
+        { lieu: 'sable', x: -0.22, y: 0.66, taille: 0.3, lien: 'pont' },
+        { lieu: 'evenement', x: -0.7, y: 0.3, taille: 0.22, lien: 'bateau' },
+        { lieu: 'lutteurs', x: 0.6, y: 0.72, taille: 0.3, lien: 'navette' },
+      ] as { lieu: string; x: number; y: number; taille: number; lien: 'pont' | 'bateau' | 'navette' | null }[],
+    },
+    // La carte « USA » du hall : New York (Corentin, 10/12/2026). Pas une île : une grande carte, Manhattan entier en
+    // version stylisée, du sud (Battery Park) au nord de Central Park. Règles : src/moteur/ville.ts. Repères : x vers
+    // l'est, z vers le sud ; les avenues vont du nord au sud, les rues d'est en ouest (le quadrillage de Manhattan).
+    // - `contour` : la côte (l'Hudson à l'ouest, l'East River à l'est, la baie au sud) ; au nord, la ville continue
+    //   derrière l'autoroute barrée (`barriere`), mais on n'y va pas.
+    // - `avenues` : la place (x) de chaque avenue ; `rues` : une rue tous les `pas` mètres, de `de` à `a` (z).
+    //   `largeurRue` : la chaussée ; `trottoir` : entre la chaussée et les murs ; `quai` : la place laissée libre
+    //   entre un pâté de maisons et l'eau ; `bordQuai` : jusqu'où le joueur s'approche de l'eau ; `largeurMin` : un
+    //   pâté de maisons plus étroit (au bord de l'eau) n'est pas construit ; `lot` : la largeur visée d'un immeuble.
+    // - `parc` : Central Park, sans immeubles, avec ses lacs (ronds), ses buttes, ses allées et un arbre tous les
+    //   `pasArbres` mètres. `squares` : les petits parcs (un pâté de maisons sans immeuble).
+    // - `quartiers` : du nord au sud, chacun jusqu'à la rue `jusqua` ; ses immeubles font de `min` à `max` mètres.
+    // - `gratteCiels` : les tours connues, à leur vraie place ; `fleche` : la hauteur de la pointe.
+    // - `ponts` (côté est) et `tunnels` (côté ouest) : barrés, on ne quitte pas la ville. `depart` : l'arrivée.
+    newYork: {
+      nom: 'New York',
+      contour: [[-80, -300], [80, -300], [84, -200], [88, -120], [90, -45], [88, 10], [93, 55], [108, 95], [112, 130], [98, 165], [76, 195], [52, 222], [28, 246], [4, 262],
+        [-16, 252], [-38, 222], [-60, 180], [-76, 135], [-84, 75], [-88, 0], [-87, -90], [-84, -200]] as [number, number][],
+      avenues: [-63, -42, -21, 0, 21, 42, 63, 84, 105],
+      rues: { de: -288, a: 252, pas: 18 },
+      // Plan « B » (Corentin, 10/12/2026) : moitié moins d'immeubles. Un seul immeuble par pâté (`lot`), des rues plus larges.
+      largeurRue: 8, trottoir: 1.5, quai: 4.5, bordQuai: 0.8, largeurMin: 7.5, lot: 10, maille: 3,
+      // La ligne d'horizon : les immeubles sont hauts au milieu de l'île (`milieu`, à `demi` mètres des quais) et face au
+      // parc (`parc`, jusqu'à `pres` mètres de son axe), bas vers les quais (`bord`) ; `hasard` : la part de variété.
+      horizon: { milieu: 10, demi: 75, bord: 0.9, parc: 0.35, pres: 36, hasard: 0.15 },
+      // Le parvis : un gratte-ciel célèbre est seul sur son pâté de maisons, large de `parvis` mètres (ou de son `cote`).
+      parvis: 7,
+      parc: {
+        nom: 'Central Park', x1: -21, x2: 21, z1: -180, z2: -36, pasArbres: 3.8, libreAllee: 3,
+        lacs: [{ nom: 'Le Réservoir', x: 1, z: -128, r: 11 }, { nom: 'Le Lac', x: -5, z: -74, r: 6.5 }, { nom: 'Harlem Meer', x: 7, z: -168, r: 4.5 }],
+        buttes: [{ nom: 'Great Hill', x: -9, z: -154, rx: 7, rz: 8 }, { nom: 'Butte du Belvédère', x: 4, z: -98, rx: 7, rz: 6 }],
+        allees: [
+          [[-12, -39], [-13, -60], [-14, -90], [-14.5, -128], [-13, -150], [-3, -160], [-3, -177]], // l'allée de l'ouest
+          [[12, -39], [9, -60], [13, -90], [14.5, -128], [13, -150], [4, -158], [-3, -160]], // l'allée de l'est
+          [[-18, -54], [-13, -60], [0, -56], [9, -60], [18, -54]], // la traversée du sud
+          [[-18, -108], [-14, -108], [-4, -110], [4, -108], [13.5, -110], [18, -108]], // la traversée du milieu (la Grande Pelouse au sud du Réservoir)
+          [[0, -39], [0, -56]], // l'entrée du sud
+        ] as [number, number][][],
+      },
+      squares: [
+        { nom: 'Battery Park', x: 8, z: 240 }, { nom: 'Battery Park', x: -8, z: 240 }, { nom: 'Washington Square', x: -10, z: 117 },
+        { nom: 'Union Square', x: 10, z: 99 }, { nom: 'Madison Square', x: 10, z: 63 }, { nom: 'Bryant Park', x: 10, z: 9 },
+        // Plan « B » : huit petits parcs de quartier en plus, du nord au sud.
+        { nom: 'Square de Harlem', x: -10, z: -225 }, { nom: 'Square de Harlem Est', x: 52, z: -207 }, { nom: 'Square de l’East Side', x: 52, z: -99 },
+        { nom: 'Square du West Side', x: -52, z: -117 }, { nom: 'Square de Chelsea', x: -52, z: 27 }, { nom: 'Square de Midtown Est', x: 73, z: 27 },
+        { nom: 'Square du Village', x: 31, z: 153 }, { nom: 'Square du Lower East Side', x: 73, z: 117 },
+      ],
+      // Plan « C » (Corentin, 11/12/2026) : cinq quartiers, chacun ses couleurs (`facades`, `toit`) et son arène de lutte
+      // (`arene` : seule sur son pâté de maisons). Les combats des arènes : étape suivante.
+      quartiers: [
+        { nom: 'Harlem', jusqua: -180, min: 5, max: 9, facades: [0xb5654a, 0xa45a44, 0xc47a5a], toit: 0x8a4a38,
+          arene: { id: 'arene-harlem', nom: 'Arène de Harlem', x: 10.5, z: -225 } },
+        { nom: 'Upper West Side et Upper East Side', jusqua: -36, min: 8, max: 15, facades: [0xd0b070, 0xc9a24a, 0xdcc79a], toit: 0xa9863a,
+          arene: { id: 'arene-upper', nom: 'Arène de l’Upper East Side', x: 31.5, z: -99 } },
+        { nom: 'Midtown', jusqua: 54, min: 13, max: 26, facades: [0x6f8fa8, 0x5b7fa8, 0x8fa6c2], toit: 0x3f6694,
+          arene: { id: 'arene-midtown', nom: 'Arène de Midtown', x: 31.5, z: 45 } },
+        { nom: 'Chelsea, Greenwich Village et Lower East Side', jusqua: 180, min: 5, max: 10, facades: [0x8a9a62, 0x7a9a52, 0xa3ad7c], toit: 0x5e7a3e,
+          arene: { id: 'arene-village', nom: 'Arène du Village', x: 31.5, z: 135 } },
+        { nom: 'Financial District', jusqua: 999, min: 12, max: 24, facades: [0x8a7aa8, 0x9a86b5, 0x7a6a98], toit: 0x66508a,
+          arene: { id: 'arene-wall-street', nom: 'Arène de Wall Street', x: 10.5, z: 207 } },
+      ],
+      // Le métro (Corentin, 11/12/2026) : une seule ligne, du nord au sud (l'ordre de `stations`, numérotées de 1 à 6),
+      // gratuite. Une entrée de métro au coin sud-est du pâté de chaque arène (`arene`) et de la Tour des Champions
+      // (`tour`) : un escalier qui plonge dans le sol (`l` × `p` mètres, `h` : la hauteur de son panneau), à `retrait` du
+      // coin. On y entre : dedans, la gare (`gare` : son quai, large de `l`, profond de `p`), et la contrôleuse devant
+      // les barrières, qui demande où aller : une roulette de stations et un seul bouton. Une station s'ouvre quand le
+      // joueur y est descendu une fois. `trajet` : la durée de l'écran du trajet, en millisecondes.
+      metro: {
+        nom: 'la ligne des Champions', enseigne: 'METROPOLITAIN', l: 1.1, p: 3, h: 3.4, retrait: 0.05, trajet: 1700,
+        gare: { l: 18, p: 9, voies: 5, couleurTour: 0xc9972e },
+        controleuse: { id: 'metro-controleuse', nom: 'La contrôleuse', x: 0, recul: 1.3 },
+        stations: [
+          { id: 'metro-harlem', nom: 'Station Harlem', gare: 'gare-harlem', arene: 'arene-harlem' },
+          { id: 'metro-upper', nom: 'Station Upper East Side', gare: 'gare-upper', arene: 'arene-upper' },
+          { id: 'metro-midtown', nom: 'Station Midtown', gare: 'gare-midtown', arene: 'arene-midtown' },
+          { id: 'metro-tour', nom: 'Station Tour des Champions', gare: 'gare-tour', tour: true },
+          { id: 'metro-village', nom: 'Station Village', gare: 'gare-village', arene: 'arene-village' },
+          { id: 'metro-wall-street', nom: 'Station Wall Street', gare: 'gare-wall-street', arene: 'arene-wall-street' },
+        ] as { id: string; nom: string; gare: string; arene?: string; tour?: boolean }[],
+        textes: {
+          question: 'Bonjour ! Le métro est gratuit. Tourne la roulette pour choisir ta station ({n} sur {total} sur ton plan).',
+          nouvelle: ' Je note cette station sur ton plan !',
+          seule: 'Bonjour ! Le métro est gratuit, mais ton plan n’a que cette station. Descends une fois à pied dans une autre station : je t’y emmènerai ensuite.',
+          aller: 'Y aller', fermee: 'Pas encore sur ton plan', ici: 'Tu es ici', trajet: 'Prochain arrêt : {nom}',
+        },
+      },
+      // Une arène : sa largeur, sa profondeur, sa hauteur (un bâtiment bas, reconnaissable, au milieu de son pâté).
+      arene: { l: 9, p: 6, h: 5, recul: 1.5 }, // `recul` : la distance entre l'arène et son champion, sur le trottoir
+      gratteCiels: [
+        { nom: 'Empire State Building', x: 13.5, z: 27, h: 44, fleche: 9, cote: 4.5 },
+        { nom: 'Chrysler Building', x: 31, z: 9, h: 36, fleche: 8 },
+        { nom: 'Rockefeller Center', x: -8, z: -9, h: 32, fleche: 0 },
+        { nom: 'One World Trade Center', x: -31, z: 207, h: 48, fleche: 10 },
+        { nom: 'Flatiron Building', x: -14, z: 63, h: 20, fleche: 0, cote: 5 },
+      ],
+      // Broadway (Corentin, 10/12/2026) : la seule avenue en diagonale. Au sud d'Union Square elle suit l'avenue du
+      // milieu ; puis elle coupe le quadrillage par Madison Square (le Flatiron), Times Square et Columbus Circle (le
+      // coin sud-ouest du parc), et rejoint une avenue de l'Upper West Side. `libre` : un immeuble à moins de
+      // `libre` mètres de son axe n'est pas construit (les petites places triangulaires de Broadway).
+      broadway: { nom: 'Broadway', trace: [[0, 99], [-21, -36], [-42, -126]] as [number, number][], libre: 3.3 },
+      barriere: { z: -234, epaisseur: 1.5 },
+      // La caméra en ville : elle ne recule jamais dans un immeuble. `marge` : la distance gardée devant un mur ;
+      // `min` : la part du recul qu'elle garde toujours (collé à un mur, elle regarde presque d'en haut).
+      // Quand elle ne peut pas reculer, elle monte d'autant et regarde le joueur d'en haut (hauteurVue).
+      camera: { marge: 0.7, min: 0.14 },
+      // La barrière de chantier d'un pont ou d'un tunnel, en travers de la rue : à `pont` mètres de la rive devant
+      // un pont, à `tunnel` mètres devant un tunnel (la place de son entrée de béton). On ne passe pas derrière.
+      barrage: { pont: 0.9, tunnel: 2.6, epaisseur: 0.5 },
+      ponts: [{ nom: 'Pont de Brooklyn', z: 198 }, { nom: 'Pont de Williamsburg', z: 126 }, { nom: 'Pont de Queensboro', z: -36 }],
+      tunnels: [{ nom: 'Lincoln Tunnel', z: 0 }, { nom: 'Holland Tunnel', z: 162 }],
+      // Les panneaux « route barrée » (Corentin, 10/12/2026) : un devant chaque pont, chaque tunnel, et trois devant
+      // l'autoroute du nord (`autoroute` : leurs avenues). `recul` : la distance entre le panneau et la barrière (`reculAutoroute` : devant l'autoroute).
+      panneaux: {
+        recul: 3, reculAutoroute: 5.5, cote: 2.2, autoroute: [-42, 0, 42], l: 0.9, p: 0.3, h: 1.5,
+        nom: 'Panneau · {nom}', nomAutoroute: 'Panneau · autoroute du nord',
+        pont: '{nom} : route barrée. Le pont est en travaux, personne ne traverse. Demi-tour, Coach : tout ce qu’il te faut est sur l’île.',
+        tunnel: '{nom} : route barrée. Le tunnel est fermé pour travaux. Demi-tour, Coach : tout ce qu’il te faut est sur l’île.',
+        autoroute_texte: 'Autoroute du nord : route barrée. Au-delà, ce n’est plus la carte. Demi-tour, Coach : la ville est derrière toi.',
+      },
+      // Les habitants de New York (Corentin, 10/12/2026) : ils parlent de leur quartier et donnent un repère au joueur.
+      habitants: [
+        { id: 'ny-pilote', nom: 'Le pilote de l’héliport', x: 14.5, z: 233, cote: 'sud', texte: 'Bienvenue à New York, Coach ! Ici, c’est la pointe sud. Remonte l’avenue vers le nord : les gratte-ciels de Midtown, puis Central Park. Pour rentrer au Hall, reviens me voir à l’hélicoptère.' },
+        { id: 'ny-courtier', nom: 'Un courtier pressé', x: 2.2, z: 207, cote: 'ouest', texte: 'Pas le temps, pas le temps ! Ici, c’est le quartier des affaires. Tu veux aller vite, toi aussi ? Allume ta trottinette électrique, le petit bouton en bas de l’écran.' },
+        { id: 'ny-ouvrier', nom: 'Un ouvrier du chantier', x: 64, z: 195.8, cote: 'ouest', texte: 'Le pont est fermé, et les autres aussi. Les tunnels ? Pareil. Tant que les travaux durent, on reste sur l’île. Remarque, il y a de quoi faire.' },
+        { id: 'ny-etudiante', nom: 'Une étudiante', x: -8, z: 110.5, cote: 'est', texte: 'Tu vois la grande avenue en biais ? C’est Broadway : la seule qui coupe le quadrillage. Elle monte jusqu’à Times Square, puis longe le parc.' },
+        { id: 'ny-supporter', nom: 'Un supporter de la tour', x: -25.5, z: 53.6, cote: 'nord', texte: 'La Tour des Champions universitaires, c’est ici ! 250 étages pour la grande montée. Mon cousin est bloqué à l’étage 190 depuis un an. Entre, l’hôtesse t’expliquera.' },
+        { id: 'ny-ouvreuse', nom: 'Une ouvreuse de théâtre', x: -7.6, z: 40, cote: 'ouest', texte: 'Ce soir, on joue « Le Dernier Plaquage », une comédie musicale sur un lutteur qui a le trac. Salle comble ! Les théâtres, c’est tout le long de Broadway.' },
+        { id: 'ny-vendeur', nom: 'Un vendeur de bretzels', x: -13.2, z: 3.2, cote: 'sud', texte: 'Bretzels chauds ! Tu es à Times Square, Coach : les écrans géants ne s’éteignent jamais. Le club est plus haut, juste avant le parc.' },
+        { id: 'ny-taxi', nom: 'Un chauffeur de taxi', x: 23.2, z: -63, cote: 'ouest', texte: 'Trente ans que je roule ici. Les avenues montent du sud au nord, les rues vont d’une rivière à l’autre : impossible de se perdre. Et si tu te perds, regarde ta montre.' },
+        { id: 'ny-joggeuse', nom: 'Une joggeuse', x: 1.4, z: -48, cote: 'ouest', texte: 'Je fais le tour du Réservoir tous les matins. Central Park a trois lacs et deux buttes : monte sur celle du Belvédère, la vue vaut le détour.' },
+        { id: 'ny-musicien', nom: 'Un musicien de Harlem', x: 2.2, z: -201, cote: 'ouest', texte: 'Ici, c’est Harlem, tout au nord. Plus loin, l’autoroute est barrée : la carte s’arrête là. Reste écouter un morceau, ça ne coûte rien.' },
+      ],
+      depart: { x: 18.5, z: 238.5 },
+      // Les lieux utiles (Corentin, 10/12/2026) : les mêmes éléments que sur l'archipel, avec les mêmes interactions,
+      // posés à des endroits réels de New York. `id` : l'élément repris ; `de` : son lieu d'origine dans l'archipel ;
+      // `x`, `z` : sa place ; `cote` : le côté de sa porte ; `libre` : la place qu'on lui garde (largeur, profondeur),
+      // sans immeuble ; `ou` : l'endroit réel (pour la carte et les documents). C'est la base commune des futures cartes.
+      lieux: [
+        // Central Park South : le club (un clin d'œil aux grands clubs de sport de la 59e rue), sa porte vers le parc.
+        { id: 'club', de: 'ile', x: -9.5, z: -27, cote: 'nord', libre: [13, 12], ou: 'Central Park South' },
+        { id: 'boutique', de: 'ile', x: 10.5, z: -9, cote: 'ouest', libre: [15, 12], ou: 'la 5e Avenue' },
+        { id: 'lutteur', de: 'ile', x: -31.5, z: 117, cote: 'est', libre: [15, 12], ou: 'Greenwich Village' },
+        { id: 'vestiaire', de: 'ile', x: -73, z: 63, cote: 'est', libre: [15, 12], ou: 'les quais de Chelsea' },
+        { id: 'forge', de: 'ile', x: -52.5, z: 99, cote: 'est', libre: [15, 12], ou: 'le Meatpacking District' },
+        { id: 'ecole', de: 'ile', x: -52.5, z: -207, cote: 'est', libre: [15, 12], ou: 'l’université, à Morningside Heights' },
+        // Times Square, de part et d'autre de Broadway : la place du village.
+        { id: 'quetes', de: 'ile', x: -6.5, z: 5, cote: 'sud', libre: [15, 12], ou: 'Times Square', centre: [-10.5, 9] },
+        { id: 'kiosque', de: 'ile', x: -6.3, z: 11.2, cote: 'ouest', ou: 'Times Square' },
+        // Trois boîtes aux lettres sur la même carte : chacune porte le nom de son quartier.
+        { id: 'lettres', de: 'ile', x: -3.9, z: 7.6, cote: 'ouest', ou: 'Times Square', nom: 'Boîte aux lettres de Times Square' },
+        { id: 'defi', de: 'ile', x: -28, z: 6, cote: 'est', libre: [15, 12], ou: 'Times Square', centre: [-31.5, 9] },
+        { id: 'jarvis', de: 'ile', x: -28, z: 12, cote: 'est', ou: 'Times Square' },
+        { id: 'facteur', de: 'ile', x: -34, z: 9, cote: 'est', ou: 'Times Square' },
+        // La Route des Nations part du siège des Nations unies, au bord de l'East River.
+        { id: 'pont-nations', de: 'ile', x: 73.5, z: 9, cote: 'ouest', libre: [15, 12], ou: 'le siège des Nations unies' },
+        // La compétition : la grande salle ronde de Midtown, le centre de congrès de l'Hudson, l'Empire State, Union Square.
+        { id: 'competition-championnat', de: 'competition', x: -31.5, z: 27, cote: 'est', libre: [15, 12], ou: 'la grande salle de Midtown' },
+        { id: 'competition-commentateur', de: 'competition', x: -26, z: 31.5, cote: 'est', ou: 'la grande salle de Midtown' },
+        { id: 'competition-arbitre', de: 'competition', x: -26, z: 22.5, cote: 'est', ou: 'la grande salle de Midtown' },
+        { id: 'competition-tournois', de: 'competition', x: -73, z: 9, cote: 'est', libre: [15, 12], ou: 'le centre de congrès de l’Hudson' },
+        { id: 'competition-lettres', de: 'competition', x: -67.5, z: 13.2, cote: 'est', ou: 'le centre de congrès de l’Hudson', nom: 'Boîte aux lettres des tournois' },
+        { id: 'competition-classement', de: 'competition', x: 7.5, z: 27, cote: 'ouest', libre: [6, 12], ou: 'le pied de l’Empire State Building' },
+        { id: 'competition-saison', de: 'competition', x: 10.5, z: 99, cote: 'sud', libre: [15, 12], ou: 'Union Square' },
+        // Le social : Washington Square, un café du Village, un théâtre de Broadway.
+        { id: 'sociale-amis', de: 'sociale', x: -10.5, z: 117, cote: 'sud', libre: [15, 12], ou: 'Washington Square' },
+        { id: 'sociale-mur-amis', de: 'sociale', x: -15.2, z: 121.6, cote: 'sud', ou: 'Washington Square' },
+        { id: 'sociale-chat', de: 'sociale', x: 10.5, z: 135, cote: 'ouest', libre: [15, 12], ou: 'un café du Village' },
+        { id: 'sociale-createurs', de: 'sociale', x: -31.5, z: -9, cote: 'est', libre: [15, 12], ou: 'le quartier des théâtres, sur Broadway' },
+        { id: 'sociale-lettres', de: 'sociale', x: -25.6, z: -13, cote: 'est', ou: 'le quartier des théâtres, sur Broadway', nom: 'Boîte aux lettres des théâtres' },
+      ] as { id: string; de: string; x: number; z: number; cote: 'nord' | 'sud' | 'est' | 'ouest'; libre?: [number, number]; centre?: [number, number]; ou: string; nom?: string }[],
+      // L'arrivée (Corentin, 10/12/2026) : l'héliport de la pointe sud, à côté de Battery Park (il existe vraiment).
+      // L'hélicoptère et la borne « Hall WBC » ramènent au Hall d'accueil, comme l'avion et la borne de la piste.
+      heliport: {
+        helico: { id: 'usa-helico', nom: 'Hélicoptère du Hall WBC', x: 24.3, z: 240.5, taille: 3 },
+        borne: { id: 'usa-hall', nom: 'Hall WBC', x: 20.6, z: 245.6, l: 2.4, p: 1.6, h: 2.6 },
+        libre: [14, 14] as [number, number],
+      },
+    },
+    // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
+    // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de
+    // la marche), `rapide` au grand glissement (à la place de la course).
+    trottinette: { lente: 8, rapide: 17, pas: 5, nom: 'Trottinette', monter: 'Monter sur la trottinette', descendre: 'Descendre de la trottinette',
+      quad: { nom: 'Quad', monter: 'Monter sur le quad de Cocoach', descendre: 'Descendre du quad' } },
+    margeBord: 1,
+    // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
+    // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.
+    // La caméra « suivi du dos » (Corentin, 10/12/2026 ; règles : src/moteur/camera-suivi.ts). `defaut` : haut (vue
+    // d'origine) ou dos (elle reste derrière le joueur ; un DEUXIÈME doigt posé sur l'écran la fait tourner, le
+    // premier doigt, où qu'il soit, fait marcher ; l'ancien réglage « libre » se lit comme « dos »).
+    // `distance` derrière lui, `hauteur` de son regard, `monte` : de combien elle s'élève quand elle s'incline
+    // (`tangage`, en radians, entre `tangageMin` et `tangageMax`). `piedsEcran` : la hauteur des pieds du joueur à
+    // l'écran, en part de la hauteur depuis le bas (0,435 : au-dessus des 2/5, son pouce ne le cache plus).
+    // `rotation` : vitesse à laquelle elle revient dans son dos quand il marche ; `retour` : quand il lâche le
+    // deuxième doigt (même à l'arrêt, et son inclinaison revient aussi) ; `poidsDevant` : part gardée quand
+    // il marche presque droit devant. `sensibilite` : radians par pixel de doigt.
+    // `garde` : elle reste au moins à cette hauteur au-dessus du sol (relief).
+    camera: { recul: 15, hauteur: 19.6, suivi: 6, champ: 55, zoomLoin: 0.8, zoomDialogue: 1.4, decalageDialogue: 3, distanceBatiment: 6, vitesseZoom: 2.5,
+      suivi3e: { defaut: 'dos' as 'haut' | 'dos', distance: 17, hauteur: 3, monte: 1.2, tangage: 0.42, tangageMin: 0.08, tangageMax: 1.1, piedsEcran: 0.435,
+        rotation: 1.2, retour: 4, poidsDevant: 0.3, sensibilite: 0.008, sensibiliteTangage: 0.005, garde: 1.5,
+        // Le regard ne traverse jamais le terrain (signalé par Corentin sur iPhone, 10/12/2026) : si une butte se trouve
+        // entre la caméra et le joueur, la caméra monte juste assez pour passer au-dessus. `points` : nombre de points
+        // contrôlés le long du regard ; `depuis` : on contrôle à partir de cette part du trajet joueur → caméra (tout
+        // près du joueur, c'est le sol sous ses pieds) ; `marge` : mètres gardés au-dessus du terrain à la caméra (elle
+        // diminue vers le joueur) ; `tete` : hauteur visée sur le joueur ; `montee`, `descente` : vitesses de la levée (elle
+        // monte très vite, en un cinquième de seconde, sans saut d'image ; elle redescend en douceur).
+        // Avant de monter, la caméra se rapproche du joueur (sinon, levée de 25 m, il devient minuscule) : par crans de
+        // `pas`, jusqu'à `reculMin` de sa distance ; elle s'arrête au premier cran où `leveeMax` mètres de levée suffisent.
+        // `viseJoueur` : rapprochée, elle vise le joueur lui-même (1.4 : en plein dès 70 % de rapprochement).
+        regard: { points: 32, depuis: 0.12, marge: 1.2, tete: 1.5, montee: 14, descente: 2.5, reculMin: 0.3, pas: 0.05, leveeMax: 2.5, viseJoueur: 1.4 } },
+    // Les noms des réglages, dans la fenêtre de la caméra posée dans la Maison de Corentin.
+    noms: { haut: 'Vue de haut', dos: 'Dans mon dos (un 2ᵉ doigt la fait tourner)' } },
+    // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
+    // boule pour chaque forme (0 = plat) ; `defaut` : la forme proposée d'abord ; `pont` : la forme la plus ronde
+    // permise sur un pont (une boule très marquée n'y montre que du ciel).
+    // `altitude` (Corentin, 10/12/2026 : les points de vue des sommets) : plus le joueur est haut, plus on voit loin.
+    // Au-dessus de `des` mètres (plus haut qu'une colline), la boule s'aplatit : son rayon grandit d'une fois sa
+    // taille tous les `par` mètres. Sans cela, du haut d'un sommet, toute l'île passerait sous l'horizon.
+    // Le style du monde ouvert (Corentin, 10/12/2026 ; règles : src/moteur/camera-suivi.ts ; dessin : src/monde/style.ts).
+    // « nouveau » : couleurs chaudes, ombres fines, mer vivante, sols peints, décors modelés et peints. « simple » :
+    // les volumes simples d'avant (pour un téléphone qui peine). `exposition` : la clarté de l'image ; `ombresSimple` :
+    // la finesse des ombres du style simple (points de côté) ; `maille` : le décor refait est rangé par carrés de tant
+    // de mètres ; `peinture` : la force des taches de peinture des sols.
+    // En ville (New York), les immeubles et les arbres sont refaits autour du joueur, carré par carré : un carré est
+    // construit quand son centre est à moins de `rayon` mètres, rendu aux volumes simples au-delà de `rayon + marge`
+    // (le brouillard cache le reste), un carré tous les `cadence` secondes au plus.
+    // `fluidite` : la sécurité. Le jeu compte ses images par seconde par fenêtres de `fenetre` secondes ; `patience`
+    // fenêtres de suite sous `seuil` : il descend d'un niveau (jamais l'inverse pendant la partie). Chaque niveau :
+    // `rayon` de la ville refaite, finesse des `ombres` (0 : plus d'ombres), `pixels` : finesse de l'image (plafond).
+    // `attente` : secondes sans compter après l'arrivée dans un lieu (le téléphone prépare le décor).
+    style: { defaut: 'nouveau' as 'nouveau' | 'simple', noms: { nouveau: 'Nouveau style (peint)', simple: 'Style simple (téléphone lent)' },
+      exposition: 1.5, ombresSimple: 1024, maille: 40, peinture: 1.15, marge: 25, cadence: 0.12,
+      fluidite: { seuil: 40, fenetre: 2, patience: 3, attente: 6,
+        niveaux: [{ rayon: 100, ombres: 2048, pixels: 2 }, { rayon: 75, ombres: 1024, pixels: 2 }, { rayon: 55, ombres: 0, pixels: 1.5 }, { rayon: 40, ombres: 0, pixels: 1 }] } },
+    globe: { defaut: 'planete' as 'plat' | 'leger' | 'globe' | 'planete', pont: 'leger' as 'plat' | 'leger' | 'globe' | 'planete', rayons: { plat: 0, leger: 320, globe: 110, planete: 42 },
+      altitude: { des: 2, par: 4 },
+    noms: { plat: 'Monde plat', leger: 'Légèrement bombé', globe: 'Globe', planete: 'Petite planète' } },
+    personnage: { hauteur: 3.2,
+      // Le modèle 3D du joueur balance bras et jambes en marchant : amplitudes en radians, `cadence` : radians par mètre parcouru.
+      marche: { jambes: 0.5, bras: 0.4, cadence: 2.2 } },
+    // Les mouvements des personnages à squelette (Corentin, 12/12/2026 ; règles : src/moteur/animations-monde.ts ;
+    // fichier : src/monde/animations/gabarit.glb, le même pour tous). À l'arrêt : `attente`. En dessous de `seuilCourse`
+    // (mètres par seconde) : la marche, au-dessus : la course. `vitesse` : celle pour laquelle le mouvement a été
+    // dessiné (cadence 1) ; la cadence suit la vitesse du personnage sans sortir des bornes `cadence`. `fondu` :
+    // secondes pour passer d'un mouvement à l'autre ; `poidsMax` : le poids du fichier, en octets (un test le garde). Un modèle à pièces rigides garde le balancement ci-dessus.
+    animations: { attente: 'idle', marche: { clip: 'walk', vitesse: 1.3 }, course: { clip: 'run', vitesse: 2.5 }, seuilCourse: 6.5,
+      cadence: [0.7, 1.5] as [number, number], fondu: 0.2, poidsMax: 450_000,
+      // Les gestes (12/12/2026). `salut` : le joueur arrive près d'un personnage, il le salue de la main (`duree` secondes),
+      // puis plus avant `pause` secondes. `parle` : tant que sa fenêtre est ouverte ou qu'il dit sa phrase. `hoche` : il
+      // hoche la tête quand il a fini de parler.
+      salut: { clip: 'wave', duree: 3, pause: 30 }, parle: 'talk', hoche: { clip: 'nod', duree: 1.6 } },
+    // Les modèles 3D des créateurs (Corentin, 10/12/2026 ; règles : src/moteur/modeles-monde.ts ; fichiers :
+    // src/monde/modeles/<nom>.glb, six pièces rigides). `joueur` : le modèle du joueur. `personnages` : identifiant
+    // du personnage dans un lieu → son modèle ; un personnage absent de la liste garde sa silhouette provisoire.
+    // Les professeurs « incognito » de l'École et Jo au Marché de Noël portent leur modèle habituel en attendant
+    // leur tenue. `objets` : un objet du décor → son modèle et sa hauteur (mètres du monde) ; `ouverture` : l'angle
+    // de sa porte ouverte (radians). `pasPnj` : la cadence du balancement d'un personnage qui se promène (radians
+    // par seconde ; il marche lentement). `poidsMax` : le poids d'un fichier, en octets (un test le garde).
+    // Marwan et Johnny (écusson : l'emblème Nemea), Yalouz et Yanis (monogramme « YZ ») sont branchés tels quels :
+    // exception décidée par Corentin le 10/12/2026 à la règle « pas de logo de tiers », pour ces quatre fichiers
+    // seulement (`ecussonsPartenaires` ; un test refuse tout autre modèle absent de `personnages`).
+    // `sansModele` : modèles livrés mais non rangés dans le jeu (aucun aujourd'hui : Micka, refait le 12/12/2026, est
+    // rangé pour son skin, sans personnage du monde : `enReserve`).
+    modeles: {
+      // Personnages 3D Meshy à squelette (Corentin, 11/12/2026), passés par outils/squelette-meshy/ : le joueur porte le
+      // Cocoach corrigé (fichier « cocoach », qui sert aussi de référence au traducteur) ; les 24 personnages livrés
+      // remplacent les modèles à pièces, sauf ceux qui attendent une décision (aventuriers, lutteur des pièces). Le mannequin neutre à 15 pièces (outils/mannequin-15/) reste rangé pour les essais.
+      // Le joueur est l'aventurier ou l'aventurière (Corentin, 12/12/2026), selon son choix du début ; sa tenue suit
+      // l'aventure du Hall où il se trouve, toute seule : `tenueParAventure` (SBH Adventure, l'archipel de Saint-Barth :
+      // maillot de bain ; USA : sport ; Japan : base), sinon `tenueDefaut` (en attendant une tenue générale).
+      // `aventureParCarte` : le lieu de plein air → son aventure ; tout autre lieu est dans `aventureDefaut` (l'archipel).
+      // Un skin choisi par le joueur passe avant. `joueur` : le modèle de repli.
+      joueur: 'aventurier-beach',
+      tenues: {
+        base: { lutteur: 'aventurier', lutteuse: 'aventuriere' },
+        sport: { lutteur: 'aventurier-sport', lutteuse: 'aventuriere-sport' },
+        plage: { lutteur: 'aventurier-beach', lutteuse: 'aventuriere-beach' },
+      } as Record<string, { lutteur: string; lutteuse: string }>,
+      tenueDefaut: 'base',
+      tenueParAventure: { sbh: 'plage', usa: 'sport', jap: 'base' } as Record<string, string>,
+      aventureParCarte: { newyork: 'usa' } as Record<string, string>,
+      aventureDefaut: 'sbh',
+      personnages: {
+        'vestiaire-gardien': 'eric', 'ecole-eric': 'eric-incognito',
+        'forge-forgeron': 'tony', 'ecole-tony': 'tony-incognito',
+        facteur: 'resul', 'ecole-resul': 'resul-incognito',
+        'ecole-david': 'coachdavilutte',
+        'boutique-objets': 'jo', 'evenement-jo': 'jo',
+        quentin: 'quentin', 'club-malik': 'malik', 'sable-christophe': 'christophe',
+        'competition-commentateur': 'commentateur', 'lutteurs-commentateur': 'commentateur',
+        'competition-arbitre': 'arbitre-club', 'club-arbitre': 'arbitre-club',
+        // Le Coureur de chaque île (Corentin, 12/12/2026) : le « lutteur des pièces » du lot Meshy.
+        'coureur-ile': 'coureur', 'coureur-montagne': 'coureur', 'coureur-competition': 'coureur', 'coureur-sociale': 'coureur', 'coureur-sable': 'coureur',
+        'rival-montagne': 'rival', 'rival-competition': 'rival', 'rival-sociale': 'rival', 'rival-sable': 'rival', 'rival-evenement': 'rival',
+        'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
+        'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
+        // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
+        'boutique-evenement': 'marwan', 'evenement-marwan': 'marwan',
+        'boutique-evenement-2': 'johnny', 'evenement-johnny': 'johnny',
+        'montagne-yalouz': 'yalouz', 'evenement-yalouz': 'yalouz',
+        'montagne-yanis': 'yanis', 'evenement-yanis': 'yanis',
+      } as Record<string, string>,
+      objets: { 'casier-13': { modele: 'casier-13', hauteur: 2.6, ouverture: 1.9 } } as Record<string, { modele: string; hauteur: number; ouverture: number }>,
+      pasPnj: 7,
+      poidsMax: 150_000,
+      poidsMaxSquelette: 300_000, // un modèle à squelette (peau et os), plus détaillé (Corentin, 11/12/2026)
+      // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
+      // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
+      poidsMaxDetaille: 650_000,
+      detailles: ['aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
+      memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony', 'resul-incognito': 'resul' } as Record<string, string>,
+      ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
+      sansModele: [] as string[],
+      enReserve: ['mannequin-bleu', 'mannequin-rouge', 'micka'], // fichiers gardés dans le jeu sans personnage du monde (mannequins d'essai ; Micka : son skin)
+    },
+    // Les décors 3D de l'archipel (Corentin, 11/12/2026 ; règles : src/moteur/decors-monde.ts ; fichiers :
+    // src/monde/modeles/decors/). Un décor qui a son modèle le montre à la place des formes simples ; les modèles sont
+    // aux mesures du jeu (pas de mise à l'échelle), leur façade vers la porte. `objets` : l'élément → son modèle.
+    // `fins` : tout élément dont l'identifiant finit ainsi. `arbres` : l'essence → son modèle, et la hauteur d'arbre
+    // pour laquelle le modèle est dessiné tel quel (un arbre plus grand est agrandi d'autant). `avion` : l'avion du Hall WBC
+    // est réduit d'autant (ses ailes tiennent sur la piste). `pont` : le portique à
+    // l'entrée d'un pont. `belvedere` : le mât, la table d'orientation et la borne d'un sommet. `navette` : à quelle
+    // distance du quai flotte la navette. `zone` : les arbres sont dessinés par zones de tant de mètres.
+    // `poidsMax` : octets par fichier. `enAttente` : modèles reçus, pas encore posés dans le jeu (aucun pour l'instant).
+    decors3d: {
+      objets: {
+        club: 'maison-club', lutteur: 'maison-lutteur', boutique: 'boutique', vestiaire: 'vestiaire', forge: 'forge', kiosque: 'kiosque', ecole: 'ecole',
+        corentin: 'maison-corentin', port: 'port', quetes: 'tableau-quetes', lettres: 'boite-lettres', 'bunker-rocher': 'bunker-ferme', bunker: 'bunker-ouvert',
+        'piste-avion': 'avion',
+      } as Record<string, string>,
+      fins: { '-lettres': 'boite-lettres', '-navette': 'navette' } as Record<string, string>,
+      arbres: { cocotier: { modele: 'cocotier', haut: 4.6 }, palmier: { modele: 'palmier', haut: 3.4 }, cactus: { modele: 'cactus', haut: 2.6 }, tamarin: { modele: 'tamarinier', haut: 4.5 } } as Record<string, { modele: string; haut: number }>,
+      balise: 'balise-sentier', pont: 'portique-pont',
+      belvedere: { mat: 'belvedere-mat', table: 'belvedere-table', borne: 'belvedere-borne' },
+      navette: 2.2, avion: 0.65, zone: 40, poidsMax: 200_000,
+      /** Les seuls décors de l'île repris dans une ville (New York) : là-bas, les maisons restent des immeubles. */
+      enVille: ['boite-lettres', 'tableau-quetes'] as readonly string[],
+      /** Le rocher des îles de roche : `large` = la largeur du modèle, pour le mettre à la taille de chaque rocher. */
+      rocher: { modele: 'rocher', large: 2 },
+      /** Les éléments de la piste (un seul fichier, quatre pièces) : la cabane « Hall WBC » (`cabane` = sa taille), la manche
+       *  à air, un balisage tous les `pasBalise` mètres de chaque côté, `barrieres` tronçons de barrière en début de piste. */
+      piste: { modele: 'piste-elements', cabane: 0.8, pasBalise: 4, barrieres: 2, manche: 0.45 }, // `manche` : où est la manche à air le long de la piste (0 = début, 1 = bout)
+      /** Les détails du sol (src/moteur/sol-monde.ts) : pour chaque sorte, son fichier et ses pièces (une par variante). */
+      sol: {
+        herbe: { modele: 'herbes', pieces: ['Tuft1', 'Tuft2', 'Tuft3'] }, fleur: { modele: 'fleurs', pieces: ['Flowers1', 'Flowers2', 'Flowers3'] },
+        coquillage: { modele: 'coquillages', pieces: ['Shell1', 'Shell2', 'Shell3', 'Starfish'] }, palme: { modele: 'palme-tombee', pieces: ['Frond1', 'Frond2'] },
+        coco: { modele: 'palme-tombee', pieces: ['Coconut'] }, galet: { modele: 'galets', pieces: ['Pebbles1', 'Pebbles2'] }, bois: { modele: 'galets', pieces: ['Driftwood'] },
+        // `bord` et `terre` (le bord des chemins) gardent leur forme simple : le modèle reçu (bordure-chemin) était raide, non retenu.
+        buisson: { modele: 'buissons', pieces: ['Bush1', 'Bush2', 'Bush3'] },
+      } as Record<string, { modele: string; pieces: string[] }>,
+      enAttente: [] as string[],
+    },
+    // L'action de lutte du joueur dans le monde (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts).
+    // Près d'un personnage qui a un modèle 3D, un bouton lance l'action du joueur (aujourd'hui une seule : la double
+    // jambe). L'animation est une suite de poses clés, jouées en pantin : aucune pièce ne plie, chaque pièce tourne
+    // autour de son attache. `distance` : à moins de tant de mètres du personnage, le bouton apparaît.
+    // `pieces` : les noms génériques des pièces d'un pantin (un modèle à 15 pièces en ajoutera : avant-bras, tibias…).
+    // Les longueurs des poses sont en « tailles » (1 = la hauteur d'un personnage), pour ne pas dépendre du modèle.
+    // Une pose : `t` (secondes depuis le début) ; `ecart` : la distance entre les pieds des deux lutteurs (null :
+    // celle qu'ils avaient au départ) ; `recul` : le recul du défenseur ; puis pour l'attaquant et le défenseur :
+    //   `haut`   : montée du corps (négatif : il s'abaisse) ;
+    //   `penche` : inclinaison du corps entier autour des pieds, en radians (positif : vers l'avant ; -1,57 : couché sur le dos) ;
+    //   `pieces` : l'angle de chaque pièce par rapport au corps, en radians (positif : vers l'avant). Pièce absente : 0.
+    // `phases` : le nom de chaque moment et l'instant où il finit (le dernier donne la durée totale), et la position de
+    // chacun à ce moment-là (une position de `releve.positions`) : celle d'où il se relève si l'action s'arrête là.
+    // L'action finit au sol : le relevé (plus bas, `releve`) prend la suite.
+    // `cadrage` : pendant l'action, la vue se décale du joueur vers le personnage (1 = jusqu'à lui), puis un peu
+    // derrière lui (`derriere`, en tailles), là où il tombe.
+    // `repliqueMs` : combien de temps la phrase d'un personnage reste affichée au-dessus de lui.
+    // La suite de l'action (Corentin, 10/12/2026 ; règles : src/moteur/suite-action.ts). Le personnage dit sa phrase
+    // PENDANT qu'il se relève (au moment où il commence à rouler), puis, une fois debout :
+    //   - le personnage PROPOSE un combat et il est disponible : sa phrase reste au moins `suite.phraseMs` à l'écran,
+    //     puis son combat se lance par le même chemin que son dialogue (sa fenêtre, avec ses choix ; un seul choix :
+    //     lancé tout de suite, `suite.choixDirects`). `suite.avecMonLutteur` : les combats qui partent tout de suite
+    //     avec « Mon lutteur », sans la fenêtre de choix « mon lutteur / mon équipe » (Malik), si le joueur a créé
+    //     son lutteur ; sinon la fenêtre reste. Seulement si le joueur est resté à moins de `suite.portee` mètres.
+    //   - sinon (pas de combat, ou combat pas disponible) : il FAIT SEMBLANT de vouloir lutter (`semblant`).
+    // `combats.genres` : par sorte de combat, ses phrases d'avant combat et, par raison de refus, la phrase qui dit
+    // pourquoi il ne combat pas ; `combats.phrases` : les phrases d'avant combat propres à un personnage ;
+    // `combats.refusDefaut` : la phrase d'un refus sans phrase à lui.
+    // `semblant` : la garde pour rire. `duree` (secondes), `entree` et `sortie` (le temps de lever et de baisser les
+    // bras), `sauts` (nombre de sautillements), `hauteur` (du sautillement, en tailles), `fentes` (changements de
+    // jambe avant). `phrases` : par modèle (la personne, où qu'elle soit), ses phrases, dans l'ordre ; `defaut` : pour
+    // un personnage sans phrase à lui. Ensuite `encore` fois la variante « encore toi ? » (`encoreToi`), puis il est
+    // lassé (`lasse`) : une phrase courte, sans la pose. Le compte repart quand le joueur change de lieu.
+    action: {
+      distance: 3.4,
+      choisie: 'double-jambe',
+      // Ce que le bouton d'action propose près d'un personnage (Corentin, 10/12/2026) : les gestes d'ambiance, dans cet ordre.
+      // La double jambe reste réservée aux scènes de combat.
+      proposees: ['arrache-tete', 'hanche', 'bras-volee'] as string[],
+      pieces: ['tete', 'brasGauche', 'brasDroit', 'jambeGauche', 'jambeDroite',
+        // en plus, sur un modèle à 15 pièces (sans effet sur un modèle à six pièces) :
+        'buste', 'avantBrasGauche', 'avantBrasDroit', 'tibiaGauche', 'tibiaDroit', 'mainGauche', 'mainDroite', 'piedGauche', 'piedDroit',
+        // écarter un bras ou une jambe sur le côté (positif : loin du corps), sur tous les modèles :
+        'ecarteBrasGauche', 'ecarteBrasDroit', 'ecarteJambeGauche', 'ecarteJambeDroite'],
+      cadrage: { vers: 1, derriere: 0.25 },
+      // Corps solides (Corentin, 11/12/2026) : pendant une action marquée `solide`, les deux lutteurs ne se traversent
+      // plus (src/moteur/corps-solides.ts). Chaque pièce est un boudin (deux bouts et un rayon), mesuré sur le gabarit à
+      // 15 pièces et compté en tailles (1 = la hauteur du personnage, 1,70 dans le gabarit).
+      // `tolerance` : l'enfoncement accepté (un contact appuyé) ; `tours` : essais pour écarter les corps ;
+      // `pasBras` : les pas d'angle essayés pour dégager un bras ; `fidelite` : ce que coûte un bras éloigné de sa pose.
+      solide: {
+        tolerance: 0.012, tours: 24, pasBras: [0.6, 0.3, 0.15, 0.07], fidelite: 0.01,
+        // Rien ne saute d'une image à l'autre : le déplacement glisse à `vitesse` (tailles par seconde) au plus, un bras qui se
+        // dégage tourne à `vitesseBras` (radians par seconde) au plus. `portee` : au-delà (tailles), deux lutteurs ne se touchent pas.
+        vitesse: 2.4, vitesseBras: 12, portee: 1.6,
+        dessus: 0.7, couche: 0.9, auSol: 0.12, // `auSol` : couché plus bas que ça (tailles), le défenseur est par terre ; `couche` : penché de plus que ça (radians), l'attaquant est couché sur l'autre et peut être soulevé ; `dessus` : à partir de quand l'un est « sur » l'autre (part verticale du contact) : au-dessous, on se repousse à plat
+        ecarteBras: [-0.2, 1.7], // jusqu'où l'épaule s'ouvre sur le côté quand un bras se dégage (radians)
+        pivots: { bassin: 0.559, taille: 0.588, cou: 0.871, epaule: { x: 0.126, y: 0.835 }, coude: 0.165, poignet: 0.147, hanche: { x: 0.053, y: 0.529 }, genou: 0.247, cheville: 0.235 },
+        rayons: { bassin: 0.06, buste: 0.07, epaules: 0.036, tete: 0.058, bras: 0.03, avantBras: 0.025, cuisse: 0.044, tibia: 0.032, pied: 0.027 },
+        longueurs: { bassin: 0.04, buste: 0.19, tete: 0.035, main: 0.04, pied: 0.07 },
+      },
+      repliqueMs: 3500,
+      suite: { phraseMs: 1500, portee: 7, choixDirects: ['malik', 'gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis'] as string[], avecMonLutteur: ['malik', 'gardien', 'rivalMonde', 'toto', 'coureur', 'ileLutteurs', 'avis'] as string[] }, // tous (Corentin, 11/12/2026)
+      combats: {
+        genres: {
+          malik: { phrases: ['Ah, tu veux jouer à ça ? Sur le tapis, Coach !', 'Bien tenté ! Maintenant, à mon tour.'],
+            refus: { fini: 'Je suis rincé pour aujourd’hui, Coach… Bon, juste pour rire, alors !' } },
+          gardien: { phrases: ['On ne passe pas comme ça. En garde, Coach !'],
+            refus: { battu: 'Tu es déjà passé, Coach. Celle-là, c’est pour le plaisir !', pasSonTour: 'Chacun son tour, Coach : bats d’abord celui de devant !' } },
+          rival: { phrases: ['Tu oses ? Très bien : réglons ça tout de suite !'], refus: {} },
+          toto: { phrases: ['Hé ! Tu vas voir, sur le tapis !'], refus: { pasEncore: 'Hé, doucement ! Retrouve d’abord ce que j’ai perdu.' } },
+          coureur: { phrases: ['Tu m’as eu ! D’accord, on lutte !'], refus: {} },
+          ile: { phrases: ['Bien vu, Coach : c’est moi aujourd’hui. En garde !'],
+            refus: { battu: 'Tu m’as déjà battu cette semaine ! Bon, pour rire, alors.', pasAujourdhui: 'Pas mon jour, Coach ! Mais regarde ma garde…',
+              dejaJoue: 'Tu as eu ton combat du jour. Reviens demain !', rattrapageFini: 'Tes rattrapages sont joués. À lundi, Coach !' } },
+          avis: { phrases: ['Tu m’as trouvé… Alors on règle ça au tapis !'], refus: { dejaJoue: 'Un combat par jour, Coach. Reviens demain !' } },
+        } as Record<string, { phrases: string[]; refus: Record<string, string> }>,
+        phrases: {
+          'fantome-tengiz': ['Tu attaques un gardien ? En garde, Coach !'],
+          'fantome-pedro': ['Olá ! Tu veux aller au sol ? Allons-y !'],
+          'route-cocoach': ['Belle entrée ! Montre-moi le reste, Coach.'],
+        } as Record<string, string[]>,
+        refusDefaut: 'Pas de combat maintenant, Coach. Mais un petit échauffement, je ne dis pas non !',
+      },
+      semblant: {
+        duree: 2.4, entree: 0.25, sortie: 0.3, sauts: 6, hauteur: 0.035, fentes: 3, encore: 2,
+        phrases: {
+          eric: ['Hé ! Je viens de laver le sol ! Allez, en garde, Coach… doucement, hein.', 'Tu veux lutter ? Attends, je pose mon balai… Voilà. Viens !', 'Garde haute, pieds légers… et on ne salit rien !'],
+          tony: ['Avec ces bras-là, tu es sûr de toi ? Allez, viens !', 'Attention, Coach : je tape sur l’enclume toute la journée !', 'En garde ! … Tu me rends mon marteau, après ?'],
+          resul: ['Hé, ma sacoche ! Tu veux lutter ? Je finis ma tournée après !', 'En garde, Coach ! Le facteur sonne toujours deux fois.', 'Attention : courrier recommandé… dans les jambes !'],
+          coachdavilutte: ['Un combo ? Regarde : gauche, droite… et j’ai oublié la suite !', 'Tu veux un cours particulier ? En garde, Coach !'],
+          jo: ['Hé, pas dans le magasin ! … Bon, juste un échange, alors.', 'Attention, Coach : j’ai tous les buffs sous le comptoir !'],
+          quentin: ['On attaque le champion de la place ? Allez, viens voir !', 'Pas mal ! À mon tour… Je plaisante. Quoique.', 'En garde, Coach ! Devant tout le village, en plus.'],
+          christophe: ['La visite guidée commence par… une garde ! Viens, Coach.', 'Sur le sable, on tombe en douceur. Allez, en garde !'],
+          commentateur: ['Oh ! Le Coach attaque le commentateur ! Du jamais vu, mesdames et messieurs !', 'En garde… et je commente en même temps, attention !'],
+          'arbitre-club': ['Attention, Coach : c’est moi qui siffle, ici ! Allez, en garde.', 'Passivité de ma part ? Jamais. Viens voir !'],
+          cocoach: ['Belle entrée aux jambes ! Garde le dos droit… et viens voir !', 'Tu attaques ton coach ? Je note. En garde !'],
+          marwan: ['Approchez, approchez ! Un tour de lutte gratuit, Coach !', 'Hé ! On ne bouscule pas le forain… ou alors on assume !'],
+          johnny: ['Fidèle au poste… et en garde ! Viens voir, Coach.', 'Hé, pas devant le stand ! Bon, allez, une seule.'],
+          yalouz: ['Tu testes la solidité de la tenue ? Elle tient. À moi !', 'En garde, Coach ! C’est du solide, tu vas voir.'],
+          yanis: ['Doucement, Coach, c’est tout neuf ! Allez, en garde.', 'Un bon équipement, c’est déjà un point de gagné… Viens voir !'],
+        } as Record<string, string[]>,
+        defaut: ['Hé ! Tu veux lutter ? Attention, je me défends !', 'Oh ! En garde, Coach… enfin, je crois que c’est comme ça.'] as string[],
+        encoreToi: ['Encore toi ? Bon… en garde, une dernière fois !', 'Encore ? Tu ne te fatigues jamais, Coach !'] as string[],
+        lasse: ['Stop, Coach, je n’en peux plus ! On reprend plus tard.', 'Pouce ! Va plutôt essayer ça sur le tapis.'] as string[],
+      },
+      actions: {
+        'double-jambe': {
+          nom: 'Double jambe', solide: true,
+          phases: [{ id: 'approche', fin: 0.45, attaquant: 'debout', defenseur: 'debout' }, { id: 'plongeon', fin: 0.85, attaquant: 'genou-pied', defenseur: 'debout' },
+            { id: 'renversement', fin: 1.46, attaquant: 'en-travers', defenseur: 'dessous' }, { id: 'sol', fin: 1.65, attaquant: 'en-travers', defenseur: 'dessous' }],
+          poses: [
+            { t: 0, ecart: null, recul: 0, attaquant: { haut: 0, penche: 0, pieces: {} }, defenseur: { haut: 0, penche: 0, pieces: {} } },
+            // Les plans décrits par Corentin (11/12/2026, outils/plans-action/donnees.py et ses corrections du même jour),
+            // réglés sur le pantin à 15 pièces : 0.45 garde basse ; 0.66 l'impact (pied avant entre ses pieds, tête à côté
+            // de la hanche, une main sur chaque jambe par l'extérieur, ses mains à lui sur les épaules) ; 0.85 jambe avant à
+            // 90°, jambe arrière qui traîne ; 1.0 la jambe avant continue de pousser et pose le genou (pied et genou au sol
+            // entre ses jambes), la jambe arrière vient se poser sur le côté de l'adversaire, en appui, à peine fléchie ;
+            // 1.21 la bascule ; 1.46 il se jette sur lui en tournant ; 1.65 poitrine contre poitrine, les deux corps en
+            // croix, celui du dessous le retient.
+            // Rappel : `penche` fait tourner tout le corps autour des pieds ; l'angle d'un bras ou d'une jambe se compte
+            // depuis le tronc. `cote` : décalé sur le côté ; `ecarte…` : bras ou jambe écarté. Outil : outils/plans-action/croquis.ts.
+            { t: 0.45, ecart: 1.25, recul: 0, attaquant: { haut: 0.04, penche: 0.7, pieces: { tete: -0.6, buste: 0.2, brasGauche: 1.2, avantBrasGauche: 0.8, brasDroit: 1.2, avantBrasDroit: 0.8, jambeGauche: 1.45, tibiaGauche: 1, piedGauche: 0.25, jambeDroite: 0.6, tibiaDroit: 0.71, piedDroit: 0.81 } },
+              defenseur: { haut: -0.04, penche: 0.2, pieces: { tete: -0.15, buste: 0.2, brasGauche: 1.3, avantBrasGauche: 0.4, brasDroit: 1.3, avantBrasDroit: 0.4, jambeGauche: 0.65, tibiaGauche: 0.65, piedGauche: 0.2, ecarteJambeGauche: 0.12, jambeDroite: 0.05, tibiaDroit: 0.32, piedDroit: 0.47, ecarteJambeDroite: 0.12 } } },
+            { t: 0.66, ecart: 1.05, recul: 0, attaquant: { haut: 0.04, penche: 0.9, cote: 0.1, pieces: { tete: -0.7, buste: 0.15, brasGauche: 2.05, avantBrasGauche: 0.2, ecarteBrasGauche: -0.1, brasDroit: 2.05, avantBrasDroit: 0.2, ecarteBrasDroit: 0.45, jambeGauche: 2.05, tibiaGauche: 1.1, piedGauche: -0.05, jambeDroite: 0.4, tibiaDroit: 0.54, piedDroit: 1.04 } },
+              defenseur: { haut: -0.03, penche: 0.25, pieces: { tete: -0.1, buste: 0.3, brasGauche: 0.95, avantBrasGauche: 0.9, brasDroit: 0.95, avantBrasDroit: 0.9, jambeGauche: 0.7, tibiaGauche: 0.65, piedGauche: 0.2, ecarteJambeGauche: 0.12, jambeDroite: 0.1, tibiaDroit: 0.32, piedDroit: 0.47, ecarteJambeDroite: 0.12 } } },
+            { t: 0.85, ecart: 0.88, recul: 0, attaquant: { haut: -0.14, penche: 0.6, cote: 0.1, pieces: { tete: -0.6, buste: 0.1, brasGauche: 1.6, avantBrasGauche: 0.5, ecarteBrasGauche: -0.1, brasDroit: 1.6, avantBrasDroit: 0.5, ecarteBrasDroit: 0.45, jambeGauche: 2.05, tibiaGauche: 1.55, piedGauche: 0.1, jambeDroite: -0.35, tibiaDroit: 0.09, piedDroit: 1.04 } },
+              defenseur: { haut: -0.02, penche: 0.3, pieces: { tete: 0.1, buste: 0.3, brasGauche: 0.8, avantBrasGauche: 0.3, brasDroit: 0.8, avantBrasDroit: 0.3, jambeGauche: 0.75, tibiaGauche: 0.65, piedGauche: 0.2, ecarteJambeGauche: 0.12, jambeDroite: 0.15, tibiaDroit: 0.32, piedDroit: 0.47, ecarteJambeDroite: 0.12 } } },
+            { t: 1, ecart: 0.82, recul: 0.05, attaquant: { haut: -0.13, penche: 0.55, cote: 0.1, pieces: { tete: -0.5, buste: 0.25, brasGauche: 1.7, avantBrasGauche: 0.45, ecarteBrasGauche: -0.1, brasDroit: 1.7, avantBrasDroit: 0.45, ecarteBrasDroit: 0.45, jambeGauche: 0.9, tibiaGauche: 1.8, piedGauche: -1.2, jambeDroite: 1.55, tibiaDroit: 0.4, piedDroit: -0.6, ecarteJambeDroite: 0.57 } },
+              defenseur: { haut: -0.01, penche: 0.35, pieces: { tete: 0.1, buste: 0.2, brasGauche: 1.05, avantBrasGauche: 0.5, brasDroit: 0.75, avantBrasDroit: 1, jambeGauche: 0.75, tibiaGauche: 0.4, piedGauche: 0, ecarteJambeGauche: 0.12, jambeDroite: 0.45, tibiaDroit: 0.49, piedDroit: 0.39, ecarteJambeDroite: 0.12 } } },
+            { t: 1.21, ecart: 0.47, recul: 0.15, attaquant: { haut: 0.09, penche: 1, cote: 0.1, pieces: { tete: -0.6, buste: 0.2, brasGauche: 2.3, avantBrasGauche: 0.5, brasDroit: 2.3, avantBrasDroit: 0.5, jambeGauche: 1.2, tibiaGauche: 1.5, piedGauche: -1.2, jambeDroite: 2.1, tibiaDroit: 1.3, piedDroit: 0.2 } },
+              defenseur: { haut: -0.03, penche: -0.55, pieces: { tete: 0.3, brasGauche: 0.95, avantBrasGauche: 0.3, brasDroit: 1.45, avantBrasDroit: 0.3, jambeGauche: 0.75, tibiaGauche: 0.4, piedGauche: -0.9, jambeDroite: 0.55, tibiaDroit: 0.4, piedDroit: -0.7 } } },
+            { t: 1.46, ecart: -0.25, recul: 0.2, attaquant: { haut: 0.13, penche: 1.25, tourne: 0.9, cote: -0.35, pieces: { tete: -0.4, brasGauche: 2.65, avantBrasGauche: 0.2, ecarteBrasGauche: 0.4, brasDroit: 2.65, avantBrasDroit: 0.2, ecarteBrasDroit: 0.4, jambeGauche: 0.25, tibiaGauche: 0.2, piedGauche: -1.2, jambeDroite: 0.25, tibiaDroit: 0.2, piedDroit: -1.2 } },
+              defenseur: { haut: 0.07, penche: -1.5708, pieces: { tete: 0.3, brasGauche: 2, brasDroit: 2.2, avantBrasGauche: 0.5, avantBrasDroit: 0.5, jambeGauche: 0.85, jambeDroite: 0.6, tibiaGauche: 0.9, tibiaDroit: 0.9 } } },
+            { t: 1.65, ecart: -0.72, recul: 0.2, attaquant: { haut: 0.05, penche: 1.5, tourne: 1.5708, cote: -0.72, pieces: { tete: -0.3, brasGauche: 2.6, avantBrasGauche: 0.3, ecarteBrasGauche: 0.6, brasDroit: 2.6, avantBrasDroit: 0.3, ecarteBrasDroit: 0.6, jambeGauche: 0, tibiaGauche: 0, piedGauche: -1.2, jambeDroite: 0, tibiaDroit: 0, piedDroit: -1.2 } },
+              defenseur: { haut: 0.07, penche: -1.5708, pieces: { tete: 0.2, brasGauche: 1.5, brasDroit: 1.5, avantBrasGauche: 1.3, avantBrasDroit: 1.3, ecarteBrasGauche: 0.2, ecarteBrasDroit: 0.2, jambeGauche: 0.5, jambeDroite: 0.4, tibiaGauche: 0.8, tibiaDroit: 0.7 } } },
+          ],
+        },
+        // Les gestes d'ambiance (Corentin, 10/12/2026) : de petites actions face à un personnage, hors combat (ni points, ni
+        // vainqueur), réglées d'après deux vidéos modèles. La suite ne change pas : sa phrase, puis son combat s'il en propose un.
+        // `tourne` : l'attaquant pivote sur lui-même (radians ; π = dos à l'autre). Un `penche` au-delà d'un demi-tour est
+        // une roulade ou un passage par-dessus : 3π/2 = sur le dos, après un tour en avant.
+        // Arraché de tête : tête contre tête, il tire vers le bas en reculant, l'autre plie mains au sol, roule en avant,
+        // finit sur le dos ; l'attaquant se redresse, poing levé. Hanché : prise tête et bras, il pivote et entre la hanche,
+        // charge, l'autre passe par-dessus jambes en l'air, lui finit un genou au sol. Bras à la volée : garde mains hautes,
+        // un bras sous l'aisselle, il enroule, pivote, charge, puis même fin.
+        'arrache-tete': {
+          nom: 'Arraché de tête', ambiance: true, solide: true,
+          phases: [{id: 'prise', fin: 0.4, attaquant: 'debout', defenseur: 'debout'}, {id: 'tire', fin: 0.95, attaquant: 'debout', defenseur: 'debout'}, {id: 'roulade', fin: 1.5, attaquant: 'debout', defenseur: 'dos'}, {id: 'fin', fin: 1.9, attaquant: 'debout', defenseur: 'dos'}],
+          poses: [
+            {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},
+            {t: 0.4, ecart: 0.55, recul: 0, attaquant: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}, defenseur: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}},
+            {t: 0.7, ecart: 0.984, recul: 0.184, attaquant: {haut: -0.04, penche: 0.55, pieces: {tete: -0.2, brasGauche: 1.3, brasDroit: 1.3, jambeGauche: 0.2, jambeDroite: 1.0}}, defenseur: {haut: 0.161, penche: 1.0, pieces: {tete: 0.2, brasGauche: 1.7, brasDroit: 1.7, jambeGauche: 1.25, jambeDroite: 0.85}}},
+            {t: 0.95, ecart: 1.122, recul: 0.172, attaquant: {haut: -0.02, penche: 0.35, pieces: {tete: 0.2, brasGauche: 0.9, brasDroit: 0.9, jambeGauche: 0.1, jambeDroite: 0.6}}, defenseur: {haut: 0.526, penche: 1.75, pieces: {tete: 0.5, brasGauche: 2.1, brasDroit: 2.1, jambeGauche: 1.75, jambeDroite: 1.6}}},
+            // L'attaquant s'efface d'un pas sur le côté au lieu de reculer (Corentin, 11/12/2026 : il reculait de plus de 2 m) :
+            // le défenseur roule le long de lui et finit sur le dos à ses pieds, l'attaquant tourné vers lui.
+            {t: 1.2, ecart: 0.3, recul: -0.526, attaquant: {haut: 0, penche: 0.15, cote: 0.26, tourne: -0.5, pieces: {tete: 0.3, brasGauche: 0.5, brasDroit: 0.5, jambeGauche: 0.15, jambeDroite: 0.15}}, defenseur: {haut: 0.894, penche: 3.3, pieces: {tete: 0.6, brasGauche: 2.6, brasDroit: 2.6, jambeGauche: 0.7, jambeDroite: 0.4}}},
+            {t: 1.5, ecart: -0.55, recul: -1.03, attaquant: {haut: 0, penche: 0.05, cote: 0.34, tourne: -1.2, pieces: {tete: 0.2, brasGauche: 0.3, brasDroit: 1.2}}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+            {t: 1.9, ecart: -0.55, recul: -1.03, attaquant: {haut: 0, penche: 0, cote: 0.34, tourne: -1.2, pieces: {tete: -0.2, brasGauche: 0.4, brasDroit: 3.0}}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+          ],
+        },
+        'hanche': {
+          nom: 'Hanché', ambiance: true, solide: true,
+          phases: [{id: 'prise', fin: 0.4, attaquant: 'debout', defenseur: 'debout'}, {id: 'entree', fin: 0.9, attaquant: 'debout', defenseur: 'debout'}, {id: 'projection', fin: 1.4, attaquant: 'genou-pied', defenseur: 'dos'}, {id: 'fin', fin: 1.8, attaquant: 'genou-pied', defenseur: 'dos'}],
+          poses: [
+            {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},
+            {t: 0.4, ecart: 0.55, recul: 0, attaquant: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}, defenseur: {haut: -0.03, penche: 0.45, pieces: {tete: -0.3, brasGauche: 1.9, brasDroit: 1.9, jambeGauche: 0.85, jambeDroite: 0.1}}},
+            {t: 0.65, ecart: 0.34, recul: 0, attaquant: {haut: -0.05, penche: 0.3, pieces: {tete: -0.1, brasGauche: 2.2, brasDroit: 1.9, jambeGauche: 0.7, jambeDroite: 0.0}, tourne: 1.728}, defenseur: {haut: -0.02, penche: 0.5, pieces: {tete: 0.1, brasGauche: 1.7, brasDroit: 1.9, jambeGauche: 0.7, jambeDroite: 0.3}}},
+            {t: 0.9, ecart: 0.276, recul: 0.076, attaquant: {haut: -0.1, penche: 0.75, pieces: {tete: 0.2, brasGauche: 2.5, brasDroit: 2.3, jambeGauche: 1.2, jambeDroite: 0.3}, tourne: 3.142}, defenseur: {haut: 0.322, penche: 0.9, pieces: {tete: 0.3, brasGauche: 1.4, brasDroit: 2.2, jambeGauche: 0.5, jambeDroite: 0.7}}},
+            {t: 1.12, ecart: -0.215, recul: -0.435, attaquant: {haut: -0.16, penche: 1.05, pieces: {tete: 0.3, brasGauche: 2.2, brasDroit: 1.9, jambeGauche: 1.5, jambeDroite: 0.6}, tourne: 3.142}, defenseur: {haut: 1.186, penche: 2.9, pieces: {tete: 0.4, brasGauche: 2.4, brasDroit: 2.4, jambeGauche: 0.8, jambeDroite: 0.3}}},
+            {t: 1.4, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.4, pieces: {tete: 0.35, brasGauche: 1.3, brasDroit: 1.0, jambeGauche: 1.75, jambeDroite: -0.75}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+            {t: 1.8, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.3, pieces: {tete: 0.3, brasGauche: 0.9, brasDroit: 0.6, jambeGauche: 1.65, jambeDroite: -0.85}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+          ],
+        },
+        'bras-volee': {
+          nom: 'Bras à la volée', ambiance: true, solide: true,
+          phases: [{id: 'prise', fin: 0.35, attaquant: 'debout', defenseur: 'debout'}, {id: 'entree', fin: 0.9, attaquant: 'debout', defenseur: 'debout'}, {id: 'projection', fin: 1.4, attaquant: 'genou-pied', defenseur: 'dos'}, {id: 'fin', fin: 1.8, attaquant: 'genou-pied', defenseur: 'dos'}],
+          poses: [
+            {t: 0, ecart: null, recul: 0, attaquant: {haut: 0, penche: 0, pieces: {}}, defenseur: {haut: 0, penche: 0, pieces: {}}},
+            {t: 0.35, ecart: 0.75, recul: 0, attaquant: {haut: -0.02, penche: 0.2, pieces: {tete: -0.1, brasGauche: 2.3, brasDroit: 2.3, jambeGauche: 0.55, jambeDroite: -0.1}}, defenseur: {haut: -0.02, penche: 0.2, pieces: {brasGauche: 2.2, brasDroit: 2.2, jambeGauche: 0.5, jambeDroite: -0.05}}},
+            {t: 0.55, ecart: 0.45, recul: 0, attaquant: {haut: -0.08, penche: 0.4, pieces: {tete: -0.2, brasGauche: 1.2, brasDroit: 2.5, jambeGauche: 1.0, jambeDroite: 0.0}, tourne: 0.471}, defenseur: {haut: -0.02, penche: 0.3, pieces: {tete: 0.1, brasGauche: 2.3, brasDroit: 1.6, jambeGauche: 0.55, jambeDroite: 0.1}}},
+            {t: 0.72, ecart: 0.3, recul: -0.0, attaquant: {haut: -0.12, penche: 0.45, pieces: {tete: 0.0, brasGauche: 2.6, brasDroit: 2.6, jambeGauche: 1.0, jambeDroite: 0.1}, tourne: 1.885}, defenseur: {haut: 0.0, penche: 0.6, pieces: {tete: 0.3, brasGauche: 2.0, brasDroit: 1.2, jambeGauche: 0.75, jambeDroite: 0.45}}},
+            {t: 0.9, ecart: 0.276, recul: 0.076, attaquant: {haut: -0.1, penche: 0.75, pieces: {tete: 0.2, brasGauche: 2.5, brasDroit: 2.3, jambeGauche: 1.2, jambeDroite: 0.3}, tourne: 3.142}, defenseur: {haut: 0.322, penche: 0.9, pieces: {tete: 0.3, brasGauche: 1.4, brasDroit: 2.2, jambeGauche: 0.5, jambeDroite: 0.7}}},
+            {t: 1.12, ecart: -0.215, recul: -0.435, attaquant: {haut: -0.16, penche: 1.05, pieces: {tete: 0.3, brasGauche: 2.2, brasDroit: 1.9, jambeGauche: 1.5, jambeDroite: 0.6}, tourne: 3.142}, defenseur: {haut: 1.186, penche: 2.9, pieces: {tete: 0.4, brasGauche: 2.4, brasDroit: 2.4, jambeGauche: 0.8, jambeDroite: 0.3}}},
+            {t: 1.4, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.4, pieces: {tete: 0.35, brasGauche: 1.3, brasDroit: 1.0, jambeGauche: 1.75, jambeDroite: -0.75}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+            {t: 1.8, ecart: -1.13, recul: -1.43, attaquant: {haut: -0.3, penche: 0.3, pieces: {tete: 0.3, brasGauche: 0.9, brasDroit: 0.6, jambeGauche: 1.65, jambeDroite: -0.85}, tourne: 3.142}, defenseur: {haut: 0.08, penche: 4.712, pieces: {tete: 0.2, brasGauche: 1.6, brasDroit: 1.9, jambeGauche: 0.5, jambeDroite: 0.35}}},
+          ],
+        },
+      } as Record<string, { nom: string; ambiance?: boolean; solide?: boolean; phases: { id: string; fin: number; attaquant: string; defenseur: string }[]; poses: { t: number; ecart: number | null; recul: number; attaquant: { haut: number; penche: number; tourne?: number; cote?: number; pieces: Record<string, number> }; defenseur: { haut: number; penche: number; tourne?: number; cote?: number; pieces: Record<string, number> } }[] }>,
+    },
+    // Se relever après une action de lutte (Corentin, 10/12/2026 ; règles : src/moteur/releve.ts ; les angles des poses :
+    // src/monde/poses-releve.ts). UNE chaîne de poses, la même pour tous : `chaine`, du dos jusqu'à debout. Chaque
+    // position de fin (`positions`) dit où elle entre dans la chaîne (`rejoint`), après ses temps à elle (`avant`).
+    //   - sur le dos : il roule sur le côté, à plat ventre, à quatre pattes, à genoux, un genou et un pied, debout ;
+    //   - sur l'adversaire : il s'appuie sur lui pour déplier ses jambes (`appui`), redresse le haut du corps
+    //     (`redresse`), debout. Sans adversaire sous lui (`sansAdversaire`), il se relève comme à plat ventre.
+    // `temps` : la durée de chaque temps, en secondes (le temps qu'il faut pour y arriver). `appuis` : les temps où
+    // il pèse sur l'adversaire : celui du dessous ne bouge pas avant leur fin. `pivot` : le temps où celui qui était
+    // sur le dos passe face au sol (il se relève donc dos à l'autre, puis se retourne en revenant).
+    // `retour` : une fois debout, le PERSONNAGE revient à sa place en marchant (`vitesse` en mètres par seconde, jamais
+    // moins de `min` seconde ; `jambes` : le balancement des jambes, `pas` : le nombre de pas). Le JOUEUR, lui, reste
+    // là où il s'est relevé (Corentin, 10/12/2026) : il ne fait que le pas qu'il faut pour ne pas rester debout sur
+    // la place du personnage, dans un mur ou dans un meuble (`placeDebout`, src/moteur/releve.ts).
+    // Temps raccourcis le 10/12/2026 (avant : 0,45 à 0,6 s par temps, retour à 2,2 m/s ; les grands gestes, rouler et
+    // se redresser à genoux, gardent 0,35 à 0,4 s pour ne pas devenir saccadés) : le joueur reprend la main
+    // 3,0 s après le bouton (avant 4,2 s), tout est fini à 4,6 s (avant 6,4 s).
+    // `enchainements` : les actions suivies d'un enchaînement au sol : l'attaquant ne se relève pas, il garde son
+    // animation de base (aucune aujourd'hui).
+    // `gabarit` : les proportions d'un pantin, en tailles (hauteur de la hanche et de l'épaule, longueur de la jambe et
+    // du bras, demi-largeurs, et l'épaisseur de chaque partie) : elles servent à poser le corps sur le sol à chaque
+    // instant, sans qu'un pied ou une main passe dessous.
+    releve: {
+      chaine: ['dos', 'cote', 'ventre', 'quatre-pattes', 'genoux', 'genou-pied', 'debout'] as string[],
+      positions: {
+        dos: { avant: [], rejoint: 'dos' },
+        cote: { avant: [], rejoint: 'cote' },
+        ventre: { avant: [], rejoint: 'ventre' },
+        'quatre-pattes': { avant: [], rejoint: 'quatre-pattes' },
+        genoux: { avant: [], rejoint: 'genoux' },
+        'genou-pied': { avant: [], rejoint: 'genou-pied' },
+        debout: { avant: [], rejoint: 'debout' },
+        assis: { avant: ['assis'], rejoint: 'genou-pied' },
+        'sur-adversaire': { avant: ['sur-adversaire', 'appui', 'redresse'], rejoint: 'debout', sansAdversaire: 'ventre' },
+        // Fin de la double jambe (Corentin, 11/12/2026) : l'attaquant est couché en travers de l'autre, poitrine contre
+        // poitrine. Celui du dessous se relève d'abord, en s'appuyant sur lui (il s'assoit, puis un genou, puis debout) ;
+        // l'attaquant roule sur le ventre, revient à quatre pattes et se relève ensuite.
+        'en-travers': { avant: ['en-travers'], rejoint: 'ventre' },
+        dessous: { avant: ['dessous', 'assis'], rejoint: 'genou-pied' },
+      } as Record<string, { avant: string[]; rejoint: string; sansAdversaire?: string }>,
+      temps: { dos: 0.4, cote: 0.35, ventre: 0.35, 'quatre-pattes': 0.25, genoux: 0.4, 'genou-pied': 0.35, debout: 0.25, assis: 0.45, 'sur-adversaire': 0.1, appui: 0.4, redresse: 0.35, 'en-travers': 0.1, dessous: 0.1 } as Record<string, number>,
+      appuis: ['sur-adversaire', 'appui'] as string[],
+      // Les positions d'où celui du dessous se relève le premier, en s'appuyant sur l'autre, qui roule alors sur le ventre.
+      dessousDabord: ['dessous'] as string[],
+      pivot: 'cote' as string,
+      retour: { id: 'retour', vitesse: 4, min: 0.25, jambes: 0.45, pas: 2 },
+      enchainements: [] as string[],
+      gabarit: { hanche: 0.53, epaule: 0.78, jambe: 0.49, bras: 0.37, demiHanche: 0.05, demiEpaule: 0.13,
+        epaisseur: { pied: 0.04, main: 0.03, hanche: 0.09, epaule: 0.09, tete: 0.07 } },
+    },
+    // Le personnage du joueur (Corentin, 09/12/2026) : choisi au début de l'aventure, « Lutteur » ou « Lutteuse »
+    // (l'aventurier ou l'aventurière). Il peut le changer dans son profil. D'autres tenues viendront plus tard.
+    // Les personnages se promènent (Corentin, 09/12/2026 ; règles : src/moteur/pnj.ts). Distances en mètres, vitesse
+    // en mètres par seconde, `pause` : secondes d'arrêt entre deux marches (au moins, au plus). Zones : `dehors` et
+    // `dedans` (disque autour du point d'apparition), `ile` (rivaux de l'Île des Lutteurs), `tapis` (par personnage),
+    // pont : toute la largeur moins `margePont` de chaque côté, `profondeurPont` d'avant en arrière.
+    // `fixes` : ceux qui ne bougent pas (JARVIS, sur son socle).
+    // `tour` : le personnage d'événement, qui court en faisant le tour de l'île. `rayon` : son cercle (en `points`
+    // étapes) ; `circuits` : un tracé à la main pour une île trop construite (x, z). `reposTous` / `demiTourTous` :
+    // en moyenne, toutes les combien de secondes il se repose (`repos` secondes) ou change de sens.
+    // `souffle` : dans une salle, un personnage respire (sa taille change de `ampli`, toutes les `periode` secondes) et se
+    // balance un peu (`penche`, en radians) : la salle a l'air vivante (Corentin, 10/12/2026).
+    souffle: { ampli: 0.018, periode: 3.4, penche: 0.022 },
+    pnj: { vitesse: 1.1, pause: [2, 6], dehors: 2, dedans: 1, ile: 4, tapis: { 'club-malik': 1.8 }, margePont: 0.7, profondeurPont: 0.3, fixes: ['jarvis'],
+      tour: { vitesse: 4.5, rayon: 22, points: 32, repos: [2, 5], reposTous: 14, demiTourTous: 25,
+        circuits: {
+          // L'Île principale : le tour calculé le long de la côte (circuitTerrain), corrigé à la main au Port, qu'il
+          // contourne par le nord (la rade est prise par les bateaux).
+          ile: [[-60.3, -21.3], [-57.6, -20.2], [-44.4, -14.9], [-42.0, -16.4], [-38.2, -17.7], [-33.5, -15.5], [-30.0, -13.2], [-26.2, -8.2], [-13.6, -1.5], [-10.5, -2.4], [-6.8, -3.8], [-3.4, -5.2], [0.9, -8.6], [5.4, -14.9],
+            [10.1, -16.2], [15.6, -19.6], [20.9, -22.0], [27.0, -24.5], [33.2, -26.8], [39.3, -29.2], [42.6, -29.0], [47.5, -25.3], [51.9, -21.1], [55.5, -16.2], [58.5, -10.9], [59.7, -4.9], [59.6, 0.6], [56.2, 6.0],
+            [53.1, 10.9], [47.7, 13.0], [41.7, 15.5], [35.8, 17.9], [30.2, 20.1], [26.7, 20.2], [22.0, 16.6], [12.8, 13.4], [9.3, 15.8], [4.9, 19.0], [1.0, 20.1], [-4.2, 17.5], [-9.0, 15.8], [-12.9, 18.6],
+            [-20.7, 26.8], [-24.5, 25.3], [-26.2, 19.0], [-29.8, 14.4], [-30.0, 8.9], [-30.9, 4.8], [-36.8, -2.4], [-42.0, -3.9], [-47.4, -2.4], [-51.6, -7.2], [-55.7, -12.0], [-58.3, -17.4]],
+          // L'Île Compétition : le tour calculé, corrigé à la main : il ne s'engage pas sur la presqu'île (trop étroite)
+          // et passe entre le Village de la Saison et la côte.
+          competition: [[-9.9, -57.4], [-5.2, -58.8], [0.2, -59.7], [5.1, -60.2], [9.4, -56.8], [13.4, -53.7], [14.2, -48.9], [15.5, -43.2], [18.5, -37.3], [20.7, -32.2], [21.3, -27], [20.4, -21.9], [20.9, -17.4], [21.5, -12.5], [21.9, -7.6], [23.4, -3.2], [24.9, 1.5], [26.7, 6.4], [27.3, 11.1], [26.4, 16.2], [25.7, 21.6], [24.5, 26.5], [21.9, 31.3], [19.5, 36.3], [17, 41.4], [14.1, 46.2], [11.2, 51.2], [6.9, 47.4], [2.8, 43.3], [-1.2, 39.5], [-5.7, 36.3], [-10.5, 33.9], [-11.9, 32.2], [-10.8, 26.7], [-10.4, 24.6], [-6.4, 22.6], [2.5, 14.7], [3.6, 10.5], [4.9, 4.8], [2.8, -1.4], [-3, -2], [-9, -2], [-14.1, -5.4], [-16.2, -11.2], [-15.6, -13.6], [-17.5, -18.1], [-19.4, -23.5], [-21, -28.8], [-21.1, -33.5], [-20.2, -39], [-19.4, -44.4], [-16.8, -48.6], [-14.1, -53.2]],
+          // L'Île Sociale : le tour calculé ; au nord, il passe sur le plateau, derrière la falaise (elle ferme la côte).
+          sociale: [[21.1, -27.2], [24.2, -24.6], [27.2, -22.2], [28.8, -18.8], [30.5, -15.1], [32, -11.7], [33.6, -8.1], [33.8, -4.3], [33.8, -0.4], [33.8, 3.4], [33.8, 7.4], [32.4, 10.9], [30.8, 14.4], [29.1, 18], [27.6, 21.5], [24.6, 23.9], [21.5, 26.1], [18.3, 28.3], [15.1, 30.6], [11.4, 31.7], [7.6, 32.2], [3.8, 33], [0, 33.6], [-3.8, 33], [-7.6, 32.2], [-11.4, 31.7], [-15.1, 30.6], [-18.3, 28.3], [-21.5, 26.1], [-24.6, 23.9], [-27.6, 21.5], [-29.1, 18], [-30.8, 14.4], [-32.4, 10.9], [-33.8, 7.4], [-33.8, 3.4], [-33.8, -0.4], [-33.8, -4.3], [-33.6, -8.1], [-32, -11.7], [-30.5, -15.1], [-28.8, -18.8], [-27.2, -22.2], [-24.2, -24.6], [-21.1, -27.2], [-15, -28.2], [-7.5, -28.2], [0, -28.2], [7.5, -28.2], [15, -28.2]], } as Record<string, number[][]> } },
+    // Fenêtres d'interaction (hors dialogues) au thème de l'élément (Corentin, 09/12/2026 ; règle : themeFenetre,
+    // src/moteur/monde.ts). Les objets prennent leur matière (panneau en bois, lettre par avion, ticket de bateau,
+    // coffre, casier en métal) ; les bâtiments une enseigne à leur couleur. `icones` : l'icône du jeu
+    // (public/ui/icones) qui remplace l'image du haut ; rien : pas d'icône.
+    fenetres: {
+      enseigneDefaut: '#17407f',
+      enseignes: {
+        club: '#17396f', lutteur: '#a8683a', boutique: '#c8303f', vestiaire: '#2f7fd0', forge: '#3a3f4a', kiosque: '#d98a1e', port: '#7a5a3a', ecole: '#2f6b4a',
+        'competition-tournois': '#c8102e', 'competition-championnat': '#17396f', 'competition-classement': '#b9872a', 'competition-saison': '#2f8f58',
+        'sociale-amis': '#2f7fd0', 'sociale-chat': '#d98a1e', 'sociale-createurs': '#7a5cc9', 'forge-enclume': '#3a3f4a',
+        'piste-hall': '#0d6f78', // la borne « Hall WBC » de la piste (src/moteur/hall.ts)
+      } as Record<string, string>,
+      icones: {
+        // Les icônes « monde-… » viennent de la planche du lot monde-icones (outils/importer_icones_monde.py).
+        bois: 'monde-panneau', lettre: 'monde-lettres', ticket: 'monde-navette', coffre: 'malle-pieces', casier: 'monde-casier',
+        club: 'club', boutique: 'boutique', forge: 'monde-enclume', 'forge-enclume': 'monde-enclume', vestiaire: 'monde-casier', kiosque: 'pass', ecole: 'monde-ecole', lutteur: 'personnage-rouge', quetes: 'quetes',
+        port: 'monde-carte', 'pont-village': 'monde-pont', 'pont-vers-village': 'monde-pont', 'pont-vers-arrivee': 'monde-pont', sortie: '',
+        'pont-montagne': 'monde-pont', 'pont-nations': 'monde-pont', 'pont-competition': 'monde-pont', 'pont-sociale': 'monde-pont', 'pont-sable': 'monde-pont',
+        'competition-pont': 'monde-pont', 'sociale-pont': 'monde-pont', 'sable-pont': 'monde-pont',
+        'competition-tournois': 'tournois', 'competition-championnat': 'podium-or', 'competition-classement': 'classement', 'competition-saison': 'saison',
+        'sociale-amis': 'combat-amis', 'sociale-chat': 'chat', 'sociale-createurs': 'createur', 'club-bureau': 'stats', 'club-tableau': 'equipe', 'club-tapis': 'equipe',
+        'moi-bureau': 'stats', 'moi-tiroir': 'reglages', 'moi-miroir': 'monde-miroir', 'moi-journal': 'monde-journal', 'moi-carnet': 'monde-carnet', 'moi-photo': 'monde-photo',
+        'vestiaire-tenues': 'monde-tenue', 'casier-13': 'cadenas', 'piste-hall': 'monde-navette',
+      } as Record<string, string>,
+    },
+    avatars: ['lutteur', 'lutteuse'],
+    // Dialogues en bulles (Corentin, 09/12/2026) : la bulle prend la couleur du personnage qui parle. Deux styles :
+    // « sombre » (par défaut : la couleur du personnage, foncée) et « vif » (dégradé), au choix dans le profil.
+    // Pour chaque personnage : [couleur principale, couleur claire, couleur du liseré et du nom].
+    bulles: {
+      styles: ['sombre', 'vif'], defaut: 'sombre',
+      couleurs: {
+        resul: ['#1f4fb0', '#4f8df0', '#ffd23f'], tony: ['#8a4a1c', '#e08a2e', '#ffd08a'], eric: ['#1c6a70', '#3fb3b0', '#f3ead2'],
+        jo: ['#a12a3a', '#e8607a', '#ffe1a8'], quentin: ['#24408f', '#5b7fe0', '#ffd23f'], malik: ['#a3232b', '#e0504a', '#ffd9a0'],
+        coachdavilutte: ['#2a3a7a', '#6a7fd0', '#ff9c8a'], christophe: ['#b8571a', '#f08a3c', '#ffe0a0'], tengiz: ['#1f6f9c', '#4fb4e0', '#e8f4ff'],
+        pedro: ['#4a7a1f', '#9ccf4a', '#fff3b0'], cocoach: ['#7a2230', '#d0506a', '#ffd98a'], marwan: ['#1f6b4a', '#4fbf8a', '#ffe9a8'],
+        johnny: ['#9a2a2a', '#e06a5a', '#ffe9a8'], darius: ['#3a3f6a', '#7a84c8', '#e8b64c'], bakary: ['#1f7a52', '#4fc98a', '#ffd23f'], jasur: ['#1a6aa8', '#4fb0e8', '#e8f6ff'], almaz: ['#a32a2a', '#e8604a', '#ffd23f'],
+        'arbitre-club': ['#20242c', '#565e6e', '#f2a33a'], rival: ['#3b1a5e', '#7a45b5', '#e8b64c'], commentateur: ['#8f1f2a', '#d8454f', '#ffd24a'],
+        yalouz: ['#1d3f8f', '#4f86e0', '#ffd24a'], yanis: ['#14506b', '#3fa3c9', '#ffd24a'], aventurier: ['#b3262b', '#ef5a4c', '#ffe08a'], aventuriere: ['#c2611a', '#f59a3c', '#ffe6a8'], voisine: ['#8c1f3f', '#d0486f', '#ffd9a0'],
+        kian: ['#2a7a3a', '#5fc070', '#ffffff'], levan: ['#8a1f2a', '#d8505a', '#ffffff'],
+      },
+      defaut3: ['#0e2a5a', '#2f62c0', '#e8b64c'],
+      joueur: { lutteur: ['#b3262b', '#ef5a4c', '#ffe08a'], lutteuse: ['#c2611a', '#f59a3c', '#ffe6a8'] },
+      joueurVif: ['#1f9d57', '#58d67a', '#ffffff'],
+    },
+    // Portraits de dialogue (Corentin, 09/12/2026) : l'expression d'un personnage suit les mots de sa phrase. On lit
+    // la liste de haut en bas : la première expression dont un mot est dans la phrase gagne ; aucun mot : « neutre ».
+    // Les mots s'écrivent en minuscules, avec l'apostrophe droite ('). `repli` : l'expression montrée à la place tant
+    // que la deuxième planche du personnage (les six expressions ajoutées) n'est pas dans le jeu.
+    humeurs: [
+      { humeur: 'rire', repli: null, mots: ['ha ha', 'haha', 'hé hé', 'je plaisante', 'pour rire', 'trop drôle'] },
+      { humeur: 'fatigue', repli: 'decu', mots: ['rincé', 'épuisé', 'fatigué', 'à bout de souffle', 'je n\'en peux plus'] },
+      { humeur: 'encourage', repli: 'neutre', mots: ['ce n\'est pas ça', 'ça arrive', 'repart de zéro', 'fais d\'abord', 'il te reste', 'courage', 'ne lâche', 'tu y es presque', 'la prochaine fois'] },
+      { humeur: 'defi', repli: null, mots: ['halte', 'stop, coach', 'personne ne traverse', 'personne n\'a encore', 'montre-moi', 'prouve-le', 'en garde', 'ne me déçois pas', 'me battre', 'c\'est moi qui combats', 'affrontement', 'se mérite', 'on se respecte sur le tapis', 'avant de te laisser passer', 'monte sur le tapis'] },
+      { humeur: 'fier', repli: 'content', mots: ['bravo', 'bien joué', 'bien vu', 'tu l\'as fait', 'tu l\'as mérité', 'réussi', 'exact', 'bonne réponse', 'félicit', 'tu avances', 'chapeau'] },
+      { humeur: 'malicieux', repli: 'rire', mots: ['chut !', 'incognito', 'connais pas', 'secret', 'mystère', 'œuf', 'cadenas', 'devine', 'à toi de trouver', 'entre nous', 'le plus gentil'] },
+      { humeur: 'decu', repli: null, mots: ['a gagné cette fois', 'dommage', 'désolé', 'est fermé', 'est vide', 'rien à prendre', 'plus rien', 'pas aujourd\'hui', 'aucune navette', 'pas encore de navette', 'sont joués', 'tu as eu ton combat'] },
+      { humeur: 'surpris', repli: null, mots: ['te voilà', 'te revoilà', 'c\'est toi le nouveau', 'un nouveau visage', 'tu as passé', 'oh !', 'quoi ?', 'déjà ?', 'incroyable', 'ça alors'] },
+      { humeur: 'content', repli: null, mots: ['bienvenue', 'cadeau', 'colis', 'tiens,', 'tiens :', 'tiens !', 'j\'ai quelque chose pour toi', 'voici', 'merci', 'est ouvert', 'profites-en', 'booster', 'ravi', 'content de te voir', 'arrive bientôt'] },
+      { humeur: 'pensif', repli: 'neutre', mots: ['quel point', 'veux-tu', 'où t\'emmène', 'qui affrontera', 'tout de suite ?', 'voyons', 'hmm', 'laisse-moi réfléchir'] },
+      { humeur: 'explique', repli: 'neutre', mots: ['la règle', 'règlement', 'astuce', 'conseil', 'tu es ici', 'la navette relie', 'du lundi au vendredi', 'chaque lundi', 'chaque jour', 'chaque victoire', 'inscriptions', 'édition limitée', 'aujourd\'hui :', 'se dispute', 'ça marche comme ça', 'retiens'] },
+    ],
+    // Le décor qui arrête le joueur (Corentin, 09/12/2026) : arbres, rochers, sommet. `rayon*` : le rond infranchissable
+    // autour de chacun (le tronc et le bas du feuillage, pas toute la ramure). `passage` : la hauteur libre sous le
+    // linteau d'une entrée de pont, au-dessus de la tête des personnages.
+    decor: { rayonArbre: 0.9, rayonSommet: 9.5, passage: 1.3 },
+    // Relief des îles (Corentin, 09/12/2026 ; règles : src/moteur/relief.ts). `colline` : la hauteur d'une colline,
+    // où l'on marche ; `sommet` : celle d'un sommet (sauf hauteur propre, `haut`, src/monde/terrains.ts) ;
+    // `coeurSommet` : la part du sommet où l'on ne passe pas hors de son sentier (0,75 = on peut monter sur le bas
+    // de ses pentes). `platColline` : la part plate du dessus d'une
+    // colline. `sommetLarge` : la demi-largeur à partir de laquelle un sommet atteint toute sa hauteur. `retraitCircuit`, `pointsCircuit` : le tour de l'île du personnage d'événement.
+    relief: { colline: 1.8, sommet: 9, sommetLarge: 6, coeurSommet: 0.75, platColline: 0.35, retraitCircuit: 3.5, pointsCircuit: 56,
+      // Les sentiers des sommets (Corentin, 10/12/2026 ; règles : src/moteur/relief.ts). Chaque sommet se gravit par
+      // un sentier (deux quand sa plus petite demi-largeur atteint `deuxDes` mètres) ; hors du sentier, son cœur
+      // reste infranchissable. `largeur` : le couloir où l'on marche, autour du sentier (m) ; `plateforme` : le rayon
+      // du replat du haut, où l'on tient debout (m), sans dépasser `partPlateforme` de la plus petite demi-largeur
+      // du sommet (un petit rocher garde une pente) ; `pied` : où commence le sentier (1 = le bord du sommet) ;
+      // `virage` : de combien il tourne autour du sommet en montant (degrés) ; `pas` : l'écart entre deux points du
+      // tracé (m) ; `ruban` : la largeur du sentier dessiné (m) ; `balise` : le poteau planté au pied, à cet écart
+      // du sentier (m), et son rond infranchissable (`rayonBalise`).
+      sentier: { deuxDes: 10, largeur: 2.6, plateforme: 2.6, partPlateforme: 0.32, pied: 1.1, virage: 110, pas: 1, ruban: 1.5, balise: 1.9, rayonBalise: 0.2 },
+      // Les arbres des Caraïbes (decorDuLieu) : un essai tous les `pasArbres` mètres ; cocotiers au bord de l'eau,
+      // cactus sur les pentes des sommets, palmiers et tamariniers ailleurs. Rien à moins de `libreArbres` d'une
+      // maison, d'une porte ou du tour de l'île, ni à moins de `libreChemin` d'un chemin pavé.
+      pasArbres: 3.4, libreArbres: 2.3, libreChemin: 2, entreArbres: 3.2,
+      // Les cocotiers de la plage : à `dehors` mètres après le bord de la terre, un tous les `pas` mètres (un sur
+      // `trou` manque), aucun à moins de `libre` mètres d'un élément (pont, quai…). Le joueur passe entre eux.
+      cocotiersPlage: { dehors: 1.3, pas: 6.5, trou: 4, libre: 4.5 },
+      // Le décor fourni (Corentin, 11/12/2026), île par île (ici l'Île principale d'abord). `pas`, `entre` : un semis
+      // d'arbres plus serré (à la place de pasArbres, entreArbres ; `entre` laisse toujours passer le joueur : deux troncs et lui). `vue` : devant chaque bâtiment, côté porte et côté
+      // caméra (le sud), rien de haut sur `profondeur` mètres, sur la largeur du bâtiment plus `marge` de chaque côté :
+      // un bâtiment n'est jamais caché par un arbre. `rocherTous` : un arbre du semis sur tant devient un rocher ;
+      // `rocherVue` : dans la vue dégagée, une place sur tant reçoit un petit rocher bas (`petit`, son rayon).
+      // `rochersMer` : des rochers dans l'eau, à `dehors` mètres après le bord de la terre (après le sable), un tous les
+      // `pas` mètres (un sur `trou` manque), aucun à moins de `libre` mètres d'un élément (pont, quai, navette).
+      // Les mêmes réglages sur toutes les îles en relief (validé par Corentin sur l'Île principale, 11/12/2026).
+      fourni: Object.fromEntries(['ile', 'competition', 'sociale', 'sable', 'lutteurs', 'montagne', 'evenement'].map((id) => [id, { pas: 2.2, entre: 2.8, vue: { marge: 1.6, profondeur: 7 }, rocherTous: 6, rocherVue: 3, petit: 0.5,
+        rochersMer: { dehors: 5.2, pas: 3.6, trou: 4, libre: 9 },
+        // Les buissons (les seuls détails du sol qu'on contourne) : un essai tous les `pas` mètres, de rayon `rayon`.
+        buissons: { pas: 3.4, rayon: 0.5 } }])) as Record<string, { pas: number; entre: number; vue: { marge: number; profondeur: number }; rocherTous: number; rocherVue: number; petit: number; rochersMer: { dehors: number; pas: number; trou: number; libre: number }; buissons: { pas: number; rayon: number } }>,
+      // Les détails du sol (Corentin, 11/12/2026 ; src/moteur/sol-monde.ts), île par île : on marche dessus, ils ne
+      // gênent jamais. `herbe` : une touffe tous les `pas` mètres sur l'herbe (une place sur `trou` reste nue), une sur
+      // `fleur` est une fleur ; rien à moins de `libre` d'un chemin. `bord` : le long des chemins, tous les `pas`
+      // mètres de chaque côté, à `ecart` du milieu : de l'herbe rase qui déborde, des galets, une plaque de terre (pour
+      // fondre le chemin dans l'herbe). `fondu` : la bande de couleur intermédiaire dessinée sous chaque chemin (m de
+      // plus de chaque côté). `plage` : coquillages, galets et bois flotté sur le sable, tous les `pas` mètres, entre
+      // `pres` et `loin` mètres après le bord de la terre. `palme` : une palme tombée au pied d'un palmier sur `tous`,
+      // à `ecart` mètres du tronc. `zone` : les détails sont dessinés par zones de tant de mètres.
+      // Les mêmes réglages sur toutes les îles en relief ; sur l'Île du Sable (du sable partout), peu d'herbe et pas de fleurs.
+      sol: Object.fromEntries(['ile', 'competition', 'sociale', 'sable', 'lutteurs', 'montagne', 'evenement'].map((id) => [id, { ...{ herbe: { pas: 1.7, trou: 3, fleur: 7, libre: 1.25 }, bord: { pas: 1.5, ecart: 1.05 }, fondu: 0.45,
+        plage: { pas: 2.1, pres: 0.5, loin: 2.3 }, palme: { tous: 2, ecart: 1.5 }, zone: 60 }, ...(id === 'sable' ? { herbe: { pas: 3.4, trou: 2, fleur: 9999, libre: 1.25 } } : {}) }])) as Record<string, { herbe: { pas: number; trou: number; fleur: number; libre: number }; bord: { pas: number; ecart: number }; fondu: number; plage: { pas: number; pres: number; loin: number }; palme: { tous: number; ecart: number }; zone: number }>,
+      // La plage (Corentin, 10/12/2026) : on marche sur tout le sable et on met les pieds dans l'eau. `largeur` : le
+      // sable après le bord de la terre (m) ; `eau` : jusqu'où on avance dans l'eau (m) ; `descente` : la hauteur du
+      // sol au-dessus de la mer (le sable descend d'autant) ; `fond` : la profondeur au bout (jusqu'aux chevilles).
+      plage: { largeur: 2.6, eau: 0.5, descente: 0.88, fond: 0.15 },
+      // Les angles arrondis (Corentin, 10/12/2026) : les côtes et les chemins sont des courbes. `passes` : le nombre
+      // de fois où l'on coupe les coins ; `part` : la part de chaque côté qu'on coupe à chaque bout.
+      arrondi: { passes: 3, part: 0.25 } },
+    // Le ciel (Corentin, 10/12/2026), src/moteur/ciel.ts. `dureeJourHeures` : une journée du jeu dure 4 h réelles.
+    // `latitude` : celle des Caraïbes (Saint-Barthélemy), pour le vrai trajet du soleil selon la date.
+    // `creneaux` (heures du jeu) : le matin commence `aube` avant le lever et dure `matin` après ; le soir commence
+    // `soir` avant le coucher et dure `crepuscule` après. `penombre` : le jour s'éteint entre +6° et −6° de hauteur
+    // du soleil. `dore` : la lumière est dorée sous 2°, plus du tout au-dessus de 22°. `hauteurMin` : les ombres ne
+    // s'allongent plus sous 14°. `lune` : la force de la lune par rapport au soleil.
+    ciel: { dureeJourHeures: 4, latitude: 17.9, creneaux: { aube: 0.5, matin: 2.5, soir: 2.5, crepuscule: 0.5 }, penombre: 6, dore: [2, 22], hauteurMin: 14, lune: 0.3,
+      // Le ciel vivant (Corentin, 10/12/2026), src/moteur/ciel-vivant.ts : soleil, lune, nuages, étoiles, mouettes,
+      // rangés dans la « bande » de ciel qu'on voit au-dessus de l'horizon du monde en boule (0 = sur l'horizon,
+      // 1 = en haut de la bande). `bandeMin` : sa hauteur minimale (radians) ; `partBande` : part du ciel visible
+      // qu'elle occupe. `astre` : la place du soleil ou de la lune, de `bas` (à l'horizon) à `haut` (à midi), et sa
+      // `taille` (demi-angle, radians). `nuages` : leur `nombre`, leur `vitesse` de dérive (radians par seconde :
+      // un tour du monde en 20 minutes environ), leur place et leur `taille` (largeur, radians), `formes` différentes.
+      // `mouettes` : leur `nombre`, le centre de leur ronde (`azimut`, qui dérive de `derive` rad/s), son `rayon`,
+      // un tour en `periode` secondes, `battement` d'ailes par seconde ; elles dorment sous `jourMin` de lumière.
+      // `etoiles` : leur `nombre`, par `groupes` qui scintillent en `periode` secondes ; visibles sous `jusqua` de lumière.
+      // `couleurs` : le haut du ciel (`zenith`), la lueur de l'horizon (`clair`) et les nuages, la nuit, le jour et
+      // au soleil doré (`partDore` : la part de doré au plus).
+      vivant: { bandeMin: 0.13, partBande: 0.95, partDore: 0.85,
+        astre: { bas: 0.14, haut: 0.74, taille: 0.03 },
+        nuages: { nombre: 14, vitesse: 0.005, bas: 0.22, haut: 0.9, taille: [0.1, 0.19], formes: 3 },
+        mouettes: { nombre: 5, azimut: 3.3, derive: 0.004, rayon: 0.09, aplati: 1.6, place: 0.42, periode: 16, battement: 1.1, jourMin: 0.3 },
+        etoiles: { nombre: 320, groupes: 3, periode: 3.5, eclatMin: 0.45, jusqua: 0.55 },
+        couleurs: { zenith: { nuit: 0x030817, jour: 0x3f97df, dore: 0x5a5fae }, clair: { nuit: 0x24386e, jour: 0xe6f6ff, dore: 0xffd9a8 }, nuage: { nuit: 0x46557f, jour: 0xffffff, dore: 0xffc7a2 } } } },
+    // La mer vivante (Corentin, 10/12/2026), src/moteur/mer.ts. `bancs` de `poissons` poissons qui tournent en rond
+    // (rayon `rayonBanc`, `vitesse` en m/s) entre `largeBancs` mètres du bord de la terre ; un poisson saute toutes
+    // les `saut.toutes` secondes. `bulles` sources de bulles entre `largeBulles` mètres, une bulle dure `dureeBulle` s.
+    // `ecart` : deux bancs (ou deux sources) ne sont pas plus proches que ça. `vague` : elle revient toutes les
+    // `periode` secondes, part de `large` mètres après le sable et monte de `surSable` mètres sur lui (`montee` :
+    // la part du temps où elle monte).
+    mer: { bancs: 12, poissons: 5, rayonBanc: 1.5, vitesse: 1.1, largeBancs: [5, 9], saut: { toutes: 9, duree: 0.9, hauteur: 0.8 },
+      bulles: 14, largeBulles: [3.4, 5.5], dureeBulle: 3.2, ecart: 4, vague: { periode: 5, large: 1.6, surSable: 0.9, montee: 0.4 } },
+    // Le présentoir (src/moteur/presentoir.ts) : il faut glisser le doigt d'au moins `seuilGlisse` pixels pour
+    // passer à l'élément voisin.
+    presentoir: { seuilGlisse: 36, pointsMax: 8 }, // au-delà de pointsMax articles : « 3 / 17 » à la place des pastilles de position
+    // Le classeur de la collection (Corentin, 10/12/2026) : des pages de cartes qu'on tourne, comme un vrai classeur.
+    classeur: { colonnes: 3, lignes: 3 },
+    rotationMax: 12,
+    pasMax: 0.1,
+    // Étape 2 (Île principale) : le personnage est un disque de `rayonPerso` qui ne traverse pas les maisons ;
+    // la bulle « Entrer » apparaît à `distancePorte` d'une porte ; le nom d'une maison flotte au-dessus d'elle
+    // quand le personnage est à moins de `distanceEtiquette`.
+    rayonPerso: 0.45,
+    distancePorte: 2.2,
+    distanceEtiquette: 16,
+    // La zone d'entrée devant une porte (Corentin, 10/12/2026 ; règles : src/moteur/entree-zone.ts). Tout près de la
+    // porte d'un bâtiment (ou de la sortie d'une salle), un rond de `rayon` mètres apparaît au sol et se remplit en
+    // `duree` secondes : au bout, le joueur passe la porte, comme avec le bouton. Hors du rond, la jauge retombe
+    // (`retombe` fois plus vite). La porte par laquelle on vient d'arriver ne se réarme que quand le joueur s'en est
+    // éloigné de plus de `rayon` + `margeRearme`.
+    zoneEntree: { rayon: 1.3, duree: 1, retombe: 3, margeRearme: 0.6 },
+    // Le nom d'une entrée de pont dit où il mène (Corentin, 10/12/2026 ; règles : src/moteur/destination-pont.ts).
+    pontVers: { etiquette: 'Pont → {ou}', verbe: 'Traverser · {pont}' },
+    // Les endroits fermés (Corentin, 10/12/2026 ; règles : src/moteur/ferme.ts). Un petit hologramme de JARVIS apparaît
+    // à côté de l'obstacle et dit POURQUOI c'est fermé et QUOI faire pour l'ouvrir. Sa bulle se referme d'un toucher,
+    // ou seule après `dureeMs`. `pose` : son image (public/personnages/jarvis/pose-<pose>.webp).
+    // Mots remplacés : {gardien}, {ou} (la destination), {reste}, {pont}, {ponts}.
+    fermes: { dureeMs: 10000, pose: 'presente' as const,
+      textes: {
+        pont: { pourquoi: 'Ce pont est gardé : {gardien} barre le passage. Au bout : {ou}.', quoi: 'Avance jusqu’à lui et gagne le combat pour passer ({reste}). Si tu perds, tu peux réessayer tout de suite.' },
+        route: { pourquoi: '{gardien} t’attend au milieu de ce chemin : il veut te voir lutter une fois.', quoi: 'Avance jusqu’à lui et fais le combat : gagné ou perdu, il s’écartera et le chemin sera ouvert pour de bon.' },
+        // Le rocher du bunker garde son mystère (Corentin, 10/12/2026) : JARVIS dit que « ça sonne creux », pas comment l'ouvrir.
+        bunker: { pourquoi: 'Un gros rocher, un cocotier planté dessus. Bizarre… on dirait que ça sonne creux.', quoi: 'Rien ne bouge. Pour l’instant.' },
+        ile: { pourquoi: '{ou} n’est pas encore ouverte : son pont est gardé.', quoi: 'Va au {pont}, sur l’Île principale, et bats {gardien} ({reste} à battre). Ensuite, la navette t’y emmènera aussi.' },
+        ileLutteurs: { pourquoi: '{ou} : la navette n’y va pas encore. Il faut d’abord avoir ouvert les quatre ponts.', quoi: 'Bats les gardiens des ponts encore fermés ({reste} : {ponts}).' },
+        bateau: { pourquoi: 'Le bateau des événements n’est pas au port : aucun événement n’est en cours.', quoi: 'Reviens pendant un événement : le Calendrier du Port donne les dates.' },
+      } },
+    // Refonte, étape A : la fenêtre d'une section, par-dessus le monde. `haut` : la bande de monde qui reste visible
+    // au-dessus d'elle ; `marge` : l'écart avec les bords de l'écran ; `entete` : la hauteur de sa barre (nom et croix).
+    // En pixels.
+    // `partie` : la place laissée au-dessus de la partie d'écran demandée (barres collées en haut de la section).
+    fenetre: { haut: 56, marge: 6, entete: 48, partie: 110 },
+    // Finitions de l'étape B (Corentin, 08/12/2026). `choixMax` : pas plus de choix que ça dans une petite fenêtre
+    // (au-delà, on crée un autre élément). `etiquette` : hauteur d'un nom, largeur d'une lettre et marges (px), pour
+    // savoir si deux noms se chevauchent à l'écran. `fleche` : à quelle distance du personnage (px) se pose la flèche
+    // qui montre où aller. `distanceRegard` : un personnage se tourne vers le joueur quand il est plus près que ça (m).
+    choixMax: 2,
+    // Les personnages qui parlent à deux (Corentin, 10/12/2026) : une seule fenêtre à leurs deux noms, le premier
+    // a son buste à gauche de la bulle, le second à droite ; `noms` : le nom écrit sous chaque buste.
+    duos: [{ ids: ['boutique-evenement', 'boutique-evenement-2'], nom: 'Marwan et Johnny', noms: ['Marwan', 'Johnny'] }] as { ids: [string, string]; nom: string; noms: [string, string] }[],
+    // La sauvegarde de la position (Corentin, 08/12/2026 ; règles : src/moteur/position.ts). Le jeu note où est le
+    // joueur à chaque changement de lieu, quand il quitte le monde ou le jeu, et toutes les `toutesLes` secondes s'il
+    // s'est éloigné d'au moins `distanceMin` mètres. `indiceMs` : durée du petit signal « Position sauvegardée ».
+    // `repli` : le point sûr si le lieu noté n'est plus accessible. `borne` : au-delà, une position notée est fausse.
+    position: { toutesLes: 30, distanceMin: 2, indiceMs: 1800, borne: 300, repli: { lieu: 'ile', quai: 'port-navette' } },
+    // `bandeau` : la place des boutons du haut de l'écran (px), où un nom ne s'affiche pas : toute la largeur jusqu'à
+    // `haut` (Menus, titre, objectif), puis jusqu'à `bas` à gauche de `droite` (Carte, Sac, pièces). L'affichage mesure
+    // les vrais boutons quand ils sont là ; ces chiffres servent sinon. `marge` : l'écart gardé autour d'eux.
+    // `icone` : largeur d'une icône d'interaction (deux noms serrés) plus l'écart gardé entre deux icônes : elles ne se
+    // recouvrent plus (Corentin, iPhone, 10/12/2026).
+    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, icone: 38, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 } },
+    fleche: 105,
+    distanceRegard: 6,
+    // Étape B1 : une récompense prise dans le monde. `ouvertureMs` : le temps que met le coffre ou la boîte aux
+    // lettres à s'ouvrir avant que le sachet en jaillisse ; `envolMs` : le vol des pièces vers le compteur ; une pièce
+    // dessinée pour `parPiece` pièces gagnées, entre `piecesMin` et `piecesMax` ; `compteurMs` : durée d'affichage
+    // du compteur après le vol.
+    recompense: { ouvertureMs: 480, envolMs: 750, parPiece: 5, piecesMin: 3, piecesMax: 10, compteurMs: 1600 },
+  },
   histoire: {
     nbEtapes: 33,
     combosTacticien: 2, // quête des combos : combos réussis dans un même combat
@@ -1052,14 +3057,351 @@ export const REGLES = {
     // contre tes habitudes (les familles d'actions que tu as jouées le plus récemment).
     fort: {
       memoireHabitudes: 6, // nombre de tes dernières actions retenues
-      poidsHabitude: 2, // une famille souvent jouée compte d'autant plus dans ses prévisions
+      poidsHabitude: 0.5, // une famille souvent jouée compte d'autant plus dans ses prévisions (2 avant la refonte du 09/12/2026)
       chanceContrerInitiative: 3 / 4, // avec l'initiative, joue l'action qui contre la tienne
       chanceMeilleureAction: 0.9, // sinon la 2e meilleure, pour rester imprévisible
       valeurTombe: 10, // valeur d'un tombé réussi, comptée en points
-      valeurFeinte: 1.5, // valeur du bonus +2 d'une feinte réussie
+      valeurFeinte: 3, // valeur du bonus +2 d'une feinte réussie (1,5 avant la refonte du 09/12/2026)
       valeurRecuperation: 0.6, // valeur de l'endurance récupérée par une défense réussie
       // Prix d'un point d'endurance dépensé, selon l'endurance restante.
       endurance: { seuilHaut: 60, seuilBas: 30, poidsHaut: 0.3, poidsMoyen: 0.5, poidsBas: 0.7, passerSous50: 0.8, tomberAZero: 3 },
+    },
+  },
+
+  // Le cerveau du lutteur dirigé par le jeu (Corentin, 10/12/2026 ; règles : src/moteur/cerveau.ts, styles :
+  // src/moteur/styles.ts). Dans le MONDE OUVERT seulement : partout ailleurs, l'ancien ordinateur ci-dessus.
+  // Un seul cerveau pour les trois niveaux : il joue chaque tour à blanc avec le vrai moteur, puis note la situation.
+  // Aucun niveau n'a de bonus de chiffres ni ne voit l'action du joueur.
+  // Combat au chrono sur le tapis 3D (Corentin, 10/12/2026, QCM ; règles : src/moteur/combat-chrono.ts, décisions :
+  // docs/monde-ouvert/decisions-suite.md, « Combat 3D : les chiffres »). Le combat de cartes ne s'en sert pas.
+  // Le combat « BD à glisser » (Corentin, 11/12/2026) : le combat par défaut du monde ouvert. Les règles sont celles du
+  // combat de cartes ; ici, l'écran : on glisse la case vers une famille, on touche l'action, la case de la technique
+  // se joue, et les cases forment la planche du combat. Maquette : docs/monde-ouvert/decisions-suite.md.
+  combatBD: {
+    // Les combats du monde qui se jouent en BD : tous depuis le 12/12/2026 (Corentin). Les mêmes noms que
+    // REGLES.monde.combats ; « tour » couvre aussi les duels de maison et les arènes de quartier de New York.
+    // « cocoach » : les deux combats de Cocoach au bunker (missions 19 et 20 de Saint-Barth, src/moteur/traces.ts) ;
+    // « duel » : les duels des missions des USA (Enzo, Cocoach, le champion universitaire).
+    adversaires: ['malik', 'gardien', 'rivalMonde', 'coureur', 'toto', 'ileLutteurs', 'avis', 'tour', 'cocoach', 'duel'] as readonly string[],
+    directions: { attaque: 'haut', defense: 'bas', feinte: 'gauche', contre: 'droite' } as const,
+    glisseMinPx: 40, // en dessous, le glissé ne compte pas
+    // Règles propres au combat BD (Corentin, 11/12/2026) ; le jeu de cartes classique ne les applique pas.
+    // - ecartFraisPoints : même famille des deux côtés, l'emporte celui qui a perdu le moins d'énergie en % de sa
+    //   réserve, avec au moins ce nombre de points d'écart (21 % perdu contre 31 % perdu = 10 points).
+    // - grosseAttaqueCout : une attaque de ce coût ou plus demande une « ouverture », donnée pour un tour par une
+    //   action réussie d'une des familles `ouvertureApres`. Un combo ou une action spéciale s'en passe.
+    // - verrouDefenseRatee : la famille que perd au tour suivant celui qui rate sa défense.
+    // - verrouContreReussi : la famille que perd au tour suivant l'adversaire d'un contre réussi.
+    //   Un seul verrou à la fois par lutteur ; Lutte et Souffler restent toujours jouables.
+    // - actionPourTous : l'action que tout lutteur a en combat BD, toujours libre (le « coup de base » ; 12/12/2026).
+    // - recharges : après usage, une action attend `tours` tours si son coût de base est au moins `coutMin`
+    //   (la première ligne qui convient compte). `rechargeFamille` : toute la famille attend après une de ses actions
+    //   (le Contre : on ne l'enchaîne pas). Une période neuve remet tout à zéro.
+    regles: {
+      ecartFraisPoints: 10, grosseAttaqueCout: 5, ouvertureApres: ['feinte', 'defense'] as string[], ouvertureTours: 1,
+      verrouDefenseRatee: 'feinte', verrouContreReussi: 'defense',
+      actionPourTous: 'attaque_base',
+      recharges: [{ coutMin: 7, tours: 2 }, { coutMin: 5, tours: 1 }],
+      rechargeFamille: { contre: 1 } as Record<string, number>,
+      // Bonus de la grosse attaque (12/12/2026) : réussie sur une ouverture, elle marque `bonusOuverture` de plus ;
+      // une action ne marque jamais plus de `maxPointsAction` en un tour.
+      bonusOuverture: 2, maxPointsAction: 8,
+      // L'action spéciale se prépare : jouable seulement après une action réussie d'une des familles `specialeApres`
+      // (ou le déclencheur de l'atout de style), pendant `ouvertureTours` tours. Sa recharge habituelle reste.
+      specialeApres: ['feinte'] as string[],
+      // L'atout de chaque style (un seul par lutteur) : `declencheur` prépare aussi la grosse attaque et la spéciale
+      // (contre, defense, ou petiteAttaque réussie) ; `dureeEnPlus` : sa préparation dure plus longtemps ;
+      // `rechargeEnMoins` : ses recharges sont plus courtes ; `feinteRecharge` : sa feinte réussie enlève des tours
+      // à ses recharges en cours. `texte` : la ligne montrée au début du combat.
+      atouts: {
+        attaquant: { declencheur: 'contre', texte: 'Un contre réussi prépare aussi ta grosse attaque et ta spéciale.' },
+        contreur: { declencheur: 'defense', texte: 'Une défense réussie prépare aussi ta spéciale.' },
+        finisseur: { declencheur: 'petiteAttaque', texte: 'Une petite attaque réussie prépare aussi ta grosse attaque et ta spéciale.' },
+        technicien: { dureeEnPlus: 1, texte: 'Ta préparation dure 2 tours au lieu d\'1.' },
+        endurant: { rechargeEnMoins: 1, texte: 'Tes recharges durent 1 tour de moins.' },
+        ruse: { feinteRecharge: 1, texte: 'Une feinte réussie enlève 1 tour à tes recharges.' },
+      } as Record<string, { declencheur?: 'contre' | 'defense' | 'petiteAttaque'; dureeEnPlus?: number; rechargeEnMoins?: number; feinteRecharge?: number; texte: string }>,
+      // L'ordinateur : ce que vaut pour lui, en points, une ouverture prête à servir (il la prépare donc exprès).
+      // `envieGrosse` / `envieSpeciale` : la chance qu'il joue sa grosse attaque ouverte, ou sa spéciale préparée, plutôt
+      // que le choix prudent de son cerveau (sans cela, il ne s'en sert presque jamais et les combats sont plats).
+      ordi: { ouvertureVaut: 1.5, envieGrosse: 0.65, envieSpeciale: 0.5 },
+    },
+    // L'hologramme en pied du début et de la fin (src/monde/hologramme.ts) : écart entre les deux lutteurs et carrure (m), champ de la
+    // caméra (degrés), marge autour d'eux, angle de trois quarts et balancement (radians), flottement (m).
+    // Le modèle 3D de l'adversaire est celui de son personnage du monde (REGLES.monde.modeles.personnages). Sans modèle
+    // à lui (Toto, fantômes de l'Île des Lutteurs, avis de recherche, Tour), il a ce modèle de lutteur générique.
+    persoSecours: 'mannequin-bleu',
+    // Le Rival et le Coureur changent d'île : un de leurs personnages du monde, pour leur modèle (le même partout).
+    persoRival: 'rival-montagne', persoCoureur: 'coureur-ile',
+    hologramme: {
+      ecart: 2.2, carrure: 1.5, champ: 30, marge: 1.12, troisQuarts: 1.05, balance: 0.1, balanceVitesse: 0.9, flotte: 0,
+      // La fin : l'arbitre (personnage du monde `arbitre`) au milieu, un peu en retrait, lève le bras du gagnant ; le
+      // perdant, de l'autre côté, tête et épaules basses. Angles en radians, comme les poses du tapis 3D.
+      fin: {
+        arbitre: 'club-arbitre', ecart: 2.1, arbitreRecul: -0.3, margeHaut: 1.3, tourne: 0.2, saut: 0.05, sautVitesse: 3,
+        brasLeve: 3.0, brasEcarte: 0.3, brasBaisse: -0.5,
+        gagnant: { tete: -0.15 } as Record<string, number>,
+        perdant: { tete: 0.75, buste: 0.25, brasGauche: 0.1, brasDroit: 0.1 } as Record<string, number>,
+      },
+    },
+    mecheOrdiS: 0, // contre l'ordinateur : pas de mèche, on prend son temps (0 = aucune)
+    mecheLigneS: 10, // en ligne : 10 s pour choisir ; pas de réponse = action ratée
+    hologrammeMs: 4200, // l'avatar du joueur en hologramme face à l'adversaire, au début et à la fin
+    sceneMinMs: 900, // la case de la technique reste au moins ce temps avant qu'on puisse tourner la page
+    // L'habillage se décline par lieu du monde et par cadre (arène, dehors…). Pour l'instant un seul : celui du jeu.
+    themeDefaut: 'wbc',
+    themes: { wbc: { nom: 'Ton WBC', fond: 'entrainement' } } as Record<string, { nom: string; fond: string }>,
+    themeParLieu: {} as Record<string, string>, // ex. { 'usa-…': 'comics', 'japon-…': 'manga' }
+    themeParCadre: {} as Record<string, string>, // ex. { arene: 'arene', dehors: 'dehors' }
+    // L'humeur de l'avatar hologramme dans le coin de chaque joueur : il vient de marquer (joyeux), d'encaisser
+    // (énervé), il est en zone rouge (fatigué), il est mené d'au moins `ecartTriste` points (triste). Sinon : neutre.
+    humeur: { ecartTriste: 4, noms: { neutre: 'concentré', joyeux: 'joyeux', enerve: 'énervé', fatigue: 'fatigué', triste: 'triste' } },
+    // Les rappels lumineux : une action qui déclencherait un combo, une action jouable en spéciale.
+    rappels: { combo: 'Combo', speciale: 'Spéciale', ouverte: 'Ouverte', aPreparer: 'À préparer', verrou: 'Verrouillé', recharge: 'Recharge' },
+    textes: {
+      marque: 'BAM !', encaisse: 'AÏE !', rien: 'PFF…',
+      question: 'Glisse la case : que fais-tu ?', quelle: { attaque: 'Quelle attaque ?', defense: 'Quelle défense ?', feinte: 'Quelle feinte ?', contre: 'Quel contre ?' },
+      changer: 'Glisse encore pour changer de famille.', page: 'Touche ou glisse pour tourner la page',
+      debut: 'Le combat commence', victoire: 'Victoire', defaite: 'Défaite', planche: 'La planche du combat', continuer: 'Continuer',
+      vide: 'Rien à jouer dans cette famille', verrouillee: 'Famille verrouillée pour ce tour', tour: 'tour', tours: 'tours', atout: 'Ton atout', atoutLui: 'Son atout',
+      // La légende écrite sur une case fermée : courte, elle dit pourquoi (Corentin, 12/12/2026).
+      blocages: {
+        defenseRatee: 'Ta défense a raté', contreAdverse: 'Tu viens d\'être contré', adverse: 'Bloqué par l\'adversaire',
+        recharge: 'Recharge : {n} tour', recharges: 'Recharge : {n} tours',
+        aPreparer: 'Réussis d\'abord {sources}', energie: 'Pas assez d\'énergie',
+        speciale: 'Spéciale', specialeRecharge: 'Recharge : {n} tour', specialeRecharges: 'Recharge : {n} tours', specialeTard: 'Trop tard dans le combat',
+        sources: { feinte: 'une feinte', defense: 'une défense', contre: 'un contre', petiteAttaque: 'une petite attaque' } as Record<string, string>, ou: ' ou ',
+      },
+    },
+  },
+  combatChrono: {
+    periodeS: 45, // durée réelle d'une période, en secondes ; le chrono tourne tout le temps
+    chronoAfficheS: 180, // ce que le joueur voit : un chrono de 3 minutes qui défile en accéléré
+    // Recharge d'une touche : secondes par point de coût, selon la zone d'endurance du lutteur au moment où il joue.
+    rechargeParPoint: { verte: 0.5, orange: 0.75, rouge: 1 },
+    fenetreS: 2.5, // temps pour répondre à une technique qui part (1,5 → 2,5 : Corentin, 11/12/2026, trop court au doigt)
+    fenetrePresS: 2, // … quand elle part de très près (1 → 2, même retour)
+    portee: 1.5, // mètres : on ne lance une technique qu'à cette distance au plus
+    pres: 1, // mètres : en dessous, c'est « de très près »
+    // Durée de l'action jouée à l'écran (personne n'agit ; le chrono tourne). Seule l'action qui réussit se joue ; si
+    // aucune ne réussit, rien ne se joue. Durées des scènes validées, toutes raccourcies dans la même proportion
+    // (`facteur` : 2,5 s → 1,8 s, Corentin, 11/12/2026). `base` : par famille de l'action qui réussit ; une attaque
+    // d'au moins `grosseDes` points est une « grosse attaque ». Approximation en attendant le tableau scène par scène.
+    cinematique: { facteur: 0.72, base: { grosseAttaque: 3, attaque: 2.5, defense: 2, contre: 2.5, feinte: 2 }, grosseDes: 4 },
+    // La reprise : après un échange (et son action à l'écran), secondes pendant lesquelles personne ne peut lancer ;
+    // on se replace. C'est le réglage du rythme (voir `npm run tapis`).
+    repriseS: 1 as number,
+    // Les familles qu'on peut LANCER : toutes (Corentin, 11/12/2026). L'autre répond avec ce qu'il veut.
+    lanceurs: ['attaque', 'defense', 'contre', 'feinte'] as readonly string[],
+    tapis: { rayon: 4.5, ecartDepart: 2 }, // cercle de 9 m ; les lutteurs repartent du centre, à 2 m l'un de l'autre
+    vitesse: 2, // mètres par seconde, au plus
+    // Accélération (Corentin, 11/12/2026, QCM) : après `apresS` secondes de déplacement sans s'arrêter, celui qui court
+    // à fond (au moins `pleine` de la vitesse) passe à `vitesse`. Il s'arrête, lance ou répond : il repart de zéro.
+    course: { apresS: 1, vitesse: 3, pleine: 0.95, bouge: 0.1 },
+    // Poussée au contact (Corentin, 11/12/2026, QCM). Les lutteurs ne se traversent pas : à moins de `contact` mètres, ils
+    // se touchent. Celui qui avance sur l'autre le fait reculer s'il pousse plus fort. Sa poussée : force de la carte ×
+    // part d'endurance qui lui reste × son élan (1 : il avance droit sur lui ; celui qui ne recule pas résiste au moins à
+    // `resistance`). Recul : `vitesse` m/s × (écart des poussées ÷ la plus forte) × son élan. Pousser coûte
+    // `enduranceParS` points d'endurance par seconde. Poussé hors du cercle : sortie de zone (sortieAPied).
+    poussee: { contact: 0.6, vitesse: 1.5, resistance: 0.6, enduranceParS: 1 },
+    reculParPoint: 0.4,
+    // Second souffle sur le tapis (Corentin, 11/12/2026) : le lutteur reste `dureeS` secondes sans bouger ni répondre, puis
+    // reçoit le gain du Second souffle (REGLES.souffle). Attaqué pendant ce temps : jugé comme en cartes (1 point de plus).
+    souffle: { dureeS: 2 },
+    // L'écran du combat au chrono (Corentin, 11/12/2026) : qui se combat sur le tapis 3D, la caméra fixe, la manette, et les
+    // poses jouées par code (angles en radians, positif : vers l'avant ; noms des pièces : REGLES.monde.action.pieces).
+    // Le combat au chrono à deux, en ligne (src/moteur/tapis-ligne.ts). Le téléphone qui crée la salle arbitre.
+    ligne: {
+      envoiHoteHz: 10, // états du combat envoyés par seconde à l'invité
+      envoiInviteHz: 15, // messages de l'invité par seconde (où il va, ses actions)
+      pasS: 0.05, // le combat avance par pas de cette durée
+      retardMax: 0.5, // secondes : un téléphone qui a gelé ne rattrape pas plus que ça d'un coup
+      alerteS: 1.5, // sans nouvelles de l'autre depuis ce temps : l'écran le dit (« ne répond plus »)
+      silenceS: 3, // sans nouvelles de l'invité depuis ce temps : son lutteur ne bouge plus
+      absenceS: 10, // … depuis ce temps : il a quitté le combat, l'autre gagne
+      departS: 3, // compte à rebours une fois les deux joueurs là
+      journalFin: 6, // dernières lignes du journal jointes à chaque état
+      actesMax: 8, // actions en attente dans un message, au plus
+      tailleMax: 6000, // caractères : un message plus long est ignoré
+      vue: 'signal' as 'nom' | 'geste' | 'signal', // ce qu'on voit de la technique de l'ami qui part : juste « ! » (Corentin, QCM du 11/12/2026)
+      lissage: 12, // l'invité voit les lutteurs glisser vers leur place reçue (par seconde) ; au-delà de `saut` mètres, d'un coup
+      saut: 1.5,
+    },
+    ecran: {
+      adversaires: ['malik'] as readonly string[], // les combats du monde qui se jouent sur le tapis (les autres : en cartes)
+      camera: { champ: 38, plongee: 0.62, marge: 1.04, viseY: 0.7, decalage: 0.07, tour: 0.7 }, // `tour` : largeur du tour bleu, en mètres ; // `decalage` : part de la hauteur de l'écran dont l'image remonte // degrés ; radians au-dessus de l'horizontale ; marge autour du cercle
+      // L'impact d'une action réussie : `arretMs` d'arrêt sur image (pas en ligne), puis `effetMs` de zoom et de secousse.
+      impact: { arretMs: 100, effetMs: 260 },
+      manette: { rayonPx: 46, mortPx: 6 }, // course du doigt pour la vitesse maximale ; en dessous de `mortPx`, on ne bouge pas
+      marche: { cadence: 9, jambes: 0.22 }, // balancement des jambes autour de la garde, en déplacement
+      dosMs: 1500, // durée d'affichage du bouton « Prendre le dos »
+      finMs: 1800, // attente avant l'écran de fin
+      departMs: 1200, // « Prêts ? » : attente après le chargement, avant que le chrono parte
+      attenteModelesMs: 6000, // au plus, pour les modèles 3D ; ensuite le combat part avec les silhouettes
+      alertePassiviteS: 5, // l'avertissement de passivité s'affiche à ce nombre de secondes de la pénalité
+      // La garde de lutte (Corentin, 10/12/2026) : une jambe devant, une derrière, les deux légèrement fléchies.
+      garde: { haut: -0.07, penche: 0.12, pieces: { jambeGauche: 0.5, tibiaGauche: 0.55, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.32, tete: -0.25, brasGauche: 0.85, avantBrasGauche: 0.75, brasDroit: 0.65, avantBrasDroit: 0.95 } },
+      // Il reprend son souffle : mains sur les cuisses, penché.
+      souffle: { haut: -0.04, penche: 0.1, pieces: { buste: 0.7, tete: 0.2, brasGauche: 0.75, brasDroit: 0.75, jambeGauche: 0.15, jambeDroite: 0.15, tibiaGauche: 0.25, tibiaDroit: 0.25 } },
+      // Sa technique est partie (fenêtre de réponse) : le début du geste, bras tendus vers l'adversaire.
+      depart: { haut: -0.12, penche: 0.28, pieces: { jambeGauche: 0.75, tibiaGauche: 0.7, jambeDroite: -0.45, tibiaDroit: 0.4, buste: 0.45, tete: -0.3, brasGauche: 1.35, avantBrasGauche: 0.3, brasDroit: 1.25, avantBrasDroit: 0.4 } },
+      // L'action réussie, en attendant les vraies scènes : un geste par famille pour celui qui réussit, au plus fort du geste
+      // (`sommet` : part de la durée), et ce que subit l'autre (`chute` : il bascule en arrière, radians).
+      gestes: {
+        attaque: { sommet: 0.45, avance: 0.5, haut: -0.3, penche: 0.75, chute: 1.35, pieces: { jambeGauche: 1.0, tibiaGauche: 1.1, jambeDroite: -0.5, tibiaDroit: 0.9, buste: 0.5, brasGauche: 1.5, avantBrasGauche: 0.9, brasDroit: 1.5, avantBrasDroit: 0.9 } },
+        defense: { sommet: 0.4, avance: -0.25, haut: -0.35, penche: 0.6, chute: -0.5, pieces: { jambeGauche: -0.5, jambeDroite: -0.6, tibiaGauche: 0.2, tibiaDroit: 0.2, buste: 0.6, brasGauche: 1.2, brasDroit: 1.2, avantBrasGauche: 0.4, avantBrasDroit: 0.4 } },
+        contre: { sommet: 0.4, avance: 0.2, haut: -0.2, penche: 0.35, chute: 1.2, pieces: { jambeGauche: 0.6, tibiaGauche: 0.6, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.3, brasGauche: 1.1, avantBrasGauche: 1.3, brasDroit: 0.4, avantBrasDroit: 1.4 } },
+        feinte: { sommet: 0.35, avance: 0.3, haut: -0.25, penche: 0.45, chute: 0.45, pieces: { jambeGauche: 0.8, tibiaGauche: 0.9, jambeDroite: -0.3, tibiaDroit: 0.5, buste: 0.4, brasGauche: 0.6, avantBrasGauche: 1.2, brasDroit: 1.3, avantBrasDroit: 0.3 } },
+      } as Record<string, { sommet: number; avance: number; haut: number; penche: number; chute: number; pieces: Record<string, number> }>,
+    }, // (0,25 → 0,4 : Corentin, 11/12/2026) mètres par point marqué : celui qui encaisse recule d'autant (il peut sortir du cercle)
+    // Passivité au temps (en plus de celle des cartes, 3 échanges sans attaquer) : tant de secondes sans jouer
+    // d'attaque donnent des points à l'autre.
+    passivite: { secondes: 15, points: 1 },
+    sortieAPied: { points: 1 }, // un pied hors du cercle, seul ou poussé : points pour l'autre, retour au centre
+    // Récupération en continu : part de (récupération × endurance max) rendue par seconde, selon la distance.
+    // Départ : le rythme des cartes (10 % tous les 2 tours, soit 5 fois par période de 45 s). À régler par simulation.
+    recuperation: { parSeconde: 0.011, aPortee: 0.75, loin: 1.5 },
+    // Ce que voit celui qui doit répondre, selon le niveau de l'adversaire qui attaque.
+    vue: { facile: 'nom', normal: 'geste', fort: 'signal', expert: 'signal' } as const,
+    // L'ordinateur sur le tapis (Corentin, 11/12/2026 ; règles : src/moteur/cerveau-tapis.ts). Le choix de l'action
+    // reste celui du cerveau (cerveau.ts) ; ici : où il va et quand il lance.
+    ordi: {
+      // Une fois à portée, il attend entre `min` et `max` secondes avant de lancer, selon son niveau.
+      attente: { facile: [2, 3], normal: [1, 2], fort: [0.5, 1], expert: [0.5, 1] } as Record<string, readonly [number, number]>,
+      vitesse: { facile: 0.6, normal: 0.8, fort: 1, expert: 1 } as Record<string, number>, // part de la vitesse maximale
+      // Son temps de réaction quand une technique arrive, entre `min` et `max` secondes (Corentin, 11/12/2026). S'il
+      // dépasse la fenêtre (2 s de très près), il ne répond pas à temps : cela arrive au facile.
+      reponse: { facile: [1.6, 2.4], normal: [0.5, 1], fort: [0.3, 0.6], expert: [0.2, 0.4] } as Record<string, readonly [number, number]>,
+      // Passivité : à `marge` secondes de la pénalité, il va au contact et lance une attaque. `oubli` : chance de ne pas
+      // y penser, par niveau (tirée une fois à chaque fois que la pénalité approche). Réglé par `npm run tapis` (11/12/2026).
+      passivite: { marge: 4, oubli: { facile: 0.9, normal: 0, fort: 0, expert: 0 } as Record<string, number> },
+      // Sa façon de bouger, selon son style de lutte. `presse` : il vient au contact et y reste ; `approche` : il se
+      // place juste à portée ; `attend` : il tient le centre et laisse venir (il finit par y aller) ; `entreSort` : il
+      // entre, puis ressort hors de portée après chaque échange.
+      styles: { equilibre: 'approche', attaquant: 'presse', finisseur: 'presse', contreur: 'attend', endurant: 'attend', ruse: 'entreSort', technicien: 'entreSort' } as Record<string, 'presse' | 'approche' | 'attend' | 'entreSort'>,
+      distance: { presse: 0.9, approche: 1.3, attend: 1.3, entreSort: 1.3 }, // mètres de l'adversaire où il veut se tenir
+      tolerance: 0.15, // mètres : à cette distance de la place qu'il vise, il ne bouge plus
+      patience: 5, // `attend` : secondes sans échange avant d'aller lui-même au contact
+      ressort: 1.2, // `entreSort` : secondes passées hors de portée après un échange
+      // Souffler : en zone rouge, ces niveaux reculent hors de portée `duree` secondes, puis pas avant `repos` secondes.
+      souffle: { niveaux: ['normal', 'fort', 'expert'] as readonly string[], duree: 3, repos: 6, distance: 2.5,
+        // Second souffle : ces niveaux s'écartent d'abord (il le prend à `distance` − `marge`) et foncent sur un adversaire qui souffle.
+        marge: 0.2, punit: ['normal', 'fort', 'expert'] as readonly string[] },
+      // Le bord : à moins de `marge` mètres du bord, ces niveaux reviennent vers le centre ; `pousse` : ces niveaux se
+      // placent entre le centre et l'adversaire, pour le faire reculer vers le bord.
+      // Pousser (Corentin, 11/12/2026, QCM) : ces niveaux, à portée, avancent sur un adversaire qu'ils dominent (poussée
+      // au moins `marge` fois la sienne), tant qu'ils sont en zone verte d'endurance.
+      pousse: { niveaux: ['normal', 'fort', 'expert'] as readonly string[], marge: 1.15 },
+      bord: { marge: 1, evite: ['normal', 'fort', 'expert'] as readonly string[], pousse: ['fort', 'expert'] as readonly string[] },
+    },
+  },
+
+  cerveau: {
+    // La Fuite stratégique : éteinte, il ne fuit jamais (comportement d'avant, gardé tant que Corentin n'a pas répondu).
+    fuite: false,
+    toursEquilibreSuite: 24, // la même recherche, plus courte, quand il lit un tour plus loin (`profondeur` 2)
+    toursEquilibre: 60, // tours « à blanc » pour trouver le meilleur mélange de choix quand l'adversaire joue bien aussi
+    margeChangement: 0.02, // avec la Vision de jeu, il ne change d'action que si la nouvelle est nettement meilleure
+    partAdversaireQuiVoit: 0.5, // quand le joueur a la Vision de jeu : part des fois où le cerveau suppose qu'il répond au mieux
+    chanceDosJoueur: 0.7, // chance estimée que le joueur saisisse le bouton « Prendre le dos » (pour noter la situation)
+    // Noter une situation. L'écart de points (plus les avantages en réserve et l'endurance, comptés en points) donne
+    // la chance de gagner la période : `ecartParTour` règle combien un point pèse selon les tours restants.
+    ecartParTour: 2.2, toursMin: 0.35,
+    dernierMarqueur: 0.5, // à égalité, avoir marqué le dernier vaut un demi-point
+    avenirParPoint: 0.04, // chance de gagner une période suivante : par point d'endurance d'avance après la pause
+    // Sans le savoir « contexte » (erreur « laisser filer une avance ») : un point vaut toujours pareil.
+    sansContexte: { parPoint: 0.03, parPeriode: 0.25 },
+    // L'endurance comptée en points : chaque point de barre, et le prix de quitter la zone verte.
+    forme: { parPoint: 0.18, zoneOrange: 0.8, zoneRouge: 2, aZero: 4 },
+    // Les avantages en réserve pour le tour suivant, comptés en points.
+    reserve: {
+      bonusFeinte: 0.5, bonusEnchainement: 1, visionDeJeu: 0.6, attaqueIncontrable: 0.3, demiCout: 0.2, rabaisAttaque: 0.1,
+      actionBloquee: 0.25, attaqueRatee: 0.4, malusPrecision: 0.1, menacePassivite: 0.25, lutteDAffilee: 0.25,
+      comboTroisActions: 0.4, comboPret: 0.4,
+    },
+    // Ce que l'adversaire peut jouer : une action spéciale ou le second souffle pèsent moins qu'une action normale.
+    adversaire: { speciale: 0.5, souffle: 0.3, souffleAZero: 2 },
+    // Les trois niveaux, réglés par simulation pour qu'un joueur qui sait jouer gagne 80 % / 60 % / 45 % de ses combats
+    // (`npm run niveaux`). Reréglés le 10/12/2026 : le joueur simulé fuit désormais au dernier tour d'une période quand
+    // il mène (facile : hésitation 0,5 → 0,38 ; normal : 0,3 → 0,26 et s'entêter 0,38 → 0,37 ; fort : 0,33 → 0,28).
+    // L'entêtement du facile (0,75) n'a pas bougé.
+    // Reréglés une 2e fois le 10/12/2026, après le passage des cartes aux quatre familles d'actions (facile : hésitation
+    // 0,38 → 0,6 ; normal : 0,26 → 0,36 et s'entêter 0,37 → 0,42 ; fort inchangé). Le facile reste à 76,4 % pour une
+    // cible de 80 % : sans toucher à son entêtement (0,75), on ne peut pas faire mieux (proposé à Corentin : 0,82). `echantillons` : nombre de fois où chaque tour est joué à blanc ; `lectureHabitudes` : poids
+    // des familles que le joueur répète ; `partEquilibre` : part de « l'adversaire joue bien » dans ses prévisions ;
+    // `saitEtreVu` : il tient compte de la Vision de jeu du joueur ; `hesitation` : plus elle est grande, plus il
+    // s'écarte du meilleur choix (jamais vers un choix nettement mauvais) ; `profondeur` 2 : il lit un tour plus loin.
+    // `erreurs` : la fréquence de chaque erreur de débutant, quand la situation s'y prête :
+    // - attaquerFatigue : hors de la zone verte, il ne regarde pas sa barre et attaque quand même ;
+    // - oublierCombo : il ne joue pas l'action qui terminerait son combo ;
+    // - laisserFilerAvance : en tête, il continue d'attaquer au lieu de gérer ;
+    // - gaspillerSpeciale : il joue son action spéciale dès qu'il peut ; oublierSpeciale : il n'y pense pas ;
+    // - seRepeter : il refait la même action qu'au tour d'avant (un joueur attentif le lit et le punit).
+    // `vision` : avec la Vision de jeu, chance de ne pas regarder, puis de croire que la 1re action montrée est la vraie.
+    niveaux: {
+      facile: {
+        echantillons: 1, lectureHabitudes: 0, partEquilibre: 0, saitEtreVu: false, hesitation: 0.6,
+        erreurs: { attaquerFatigue: 0.7, oublierCombo: 0.7, laisserFilerAvance: 0.7, gaspillerSpeciale: 0.2, oublierSpeciale: 0.8, seRepeter: 0.75 },
+        vision: { ignorer: 0.4, croireLaPremiere: 0.6 },
+      },
+      normal: {
+        echantillons: 2, lectureHabitudes: 0.25, partEquilibre: 0.3, saitEtreVu: false, hesitation: 0.36,
+        erreurs: { attaquerFatigue: 0.2, oublierCombo: 0.25, laisserFilerAvance: 0.2, gaspillerSpeciale: 0.1, oublierSpeciale: 0.3, seRepeter: 0.42 },
+        vision: { ignorer: 0.1, croireLaPremiere: 0.25 },
+      },
+      fort: {
+        echantillons: 3, lectureHabitudes: 0.5, partEquilibre: 0.5, saitEtreVu: true, hesitation: 0.28,
+        erreurs: { attaquerFatigue: 0, oublierCombo: 0, laisserFilerAvance: 0, gaspillerSpeciale: 0, oublierSpeciale: 0, seRepeter: 0 },
+        vision: { ignorer: 0, croireLaPremiere: 0 },
+      },
+      // L'expert (Corentin, 10/12/2026) : le cerveau à pleine puissance. Tout ce que sait le fort, sans aucune
+      // retenue (`hesitation` à 0 : toujours son meilleur choix) et sans aucune erreur. Réservé à quelques
+      // adversaires du monde ouvert (`niveauExpert`, ci-dessous) ; il n'existe pas hors du monde.
+      expert: {
+        echantillons: 3, lectureHabitudes: 0.5, partEquilibre: 0.5, saitEtreVu: true, hesitation: 0,
+        erreurs: { attaquerFatigue: 0, oublierCombo: 0, laisserFilerAvance: 0, gaspillerSpeciale: 0, oublierSpeciale: 0, seRepeter: 0 },
+        vision: { ignorer: 0, croireLaPremiere: 0 },
+      },
+    } as Record<NiveauCerveau, {
+      profondeur?: number; // 2 : il lit un tour plus loin (plus lent)
+      echantillons: number; lectureHabitudes: number; partEquilibre: number; saitEtreVu: boolean; hesitation: number;
+      erreurs: { attaquerFatigue: number; oublierCombo: number; laisserFilerAvance: number; gaspillerSpeciale: number; oublierSpeciale: number; seRepeter: number };
+      vision: { ignorer: number; croireLaPremiere: number };
+    }>,
+    // Qui lutte au niveau expert : Toto, et le dernier gardien de pont (Levan, le dernier des trois gardiens du pont
+    // de l'Île de Sable). `personnages` : les mêmes noms que `stylesMonde.personnages`. `chanceDos` : sa chance de
+    // saisir « Prendre le dos » (celle du fort, REGLES.priseDeDos.chanceOrdi : pas de réponse de Corentin sur ce point).
+    niveauExpert: { personnages: ['toto', 'fantome-georgie'] as string[], chanceDos: 2 / 3 },
+    // Les styles de lutte. Un style pèse sur les choix sans changer ce que le cerveau sait : `familles` : un plus ou
+    // un moins par famille d'action ; `speciale`, `combo` : pour une action spéciale, une action qui termine un combo ;
+    // `nom`, `phrase` : le mot et la courte explication montrés au joueur sur la fiche de l'adversaire, avant le combat ;
+    // `endurance` : combien il tient à sa barre (1 = normal). `uniteStyle` : la taille d'un « plus » (sur la cote du choix).
+    uniteStyle: 0.08,
+    styles: {
+      equilibre: { nom: 'Équilibré', phrase: 'Il fait un peu de tout, sans point faible marqué.', familles: {} },
+      attaquant: { nom: 'Attaquant', phrase: 'Il attaque sans arrêt et défend peu.', familles: { attaque: 1, defense: -0.5 }, endurance: 0.85 },
+      contreur: { nom: 'Contreur', phrase: 'Il attend ton attaque pour la contrer.', familles: { contre: 1, defense: 0.5, attaque: -0.5 } },
+      endurant: { nom: 'Endurant', phrase: 'Il ménage son endurance et tient jusqu’au bout.', familles: { defense: 0.5 }, endurance: 1.4 },
+      ruse: { nom: 'Rusé', phrase: 'Il feinte souvent pour te tromper.', familles: { feinte: 1 } },
+      technicien: { nom: 'Technicien', phrase: 'Il enchaîne ses actions pour placer ses combos.', familles: {}, combo: 1.5, speciale: 0.5 },
+      finisseur: { nom: 'Finisseur', phrase: 'Il cherche à placer son action spéciale.', familles: { attaque: 0.5 }, speciale: 1.5, endurance: 0.9 },
+    } as Record<StyleLutte, { nom: string; phrase: string; familles: Partial<Record<Famille, number>>; speciale?: number; combo?: number; endurance?: number }>,
+    // Le style de chaque adversaire du monde ouvert. `personnages` : par personnage (Malik, le Rival, Toto, le
+    // Coureur, puis les gardiens des ponts par leur identifiant) ; pour les autres (Île des Lutteurs, avis de
+    // recherche), le style est déduit de la carte : un mot de son style écrit (`parMot`, le premier trouvé), sinon
+    // la famille de son action spéciale (`parFamilleSpeciale`).
+    stylesMonde: {
+      personnages: {
+        malik: 'attaquant', rival: 'technicien', toto: 'contreur', coureur: 'endurant',
+        'tyrell-banks': 'attaquant', 'grace-whitman': 'technicien', 'jake-morrow': 'equilibre', 'lena-santoro': 'ruse', 'victor-stern': 'finisseur',
+        'fantome-tengiz': 'attaquant', 'fantome-pedro': 'ruse', 'fantome-afrique': 'finisseur', 'fantome-ouzbekistan': 'ruse',
+        'fantome-kirghizistan': 'contreur', 'fantome-iran': 'endurant', 'fantome-georgie': 'finisseur', 'route-cocoach': 'technicien',
+      } as Record<string, StyleLutte>,
+      parMot: [
+        { mot: 'technicien', style: 'technicien' }, { mot: 'suplex', style: 'finisseur' }, { mot: 'contre', style: 'contreur' },
+        { mot: 'feinte', style: 'ruse' }, { mot: 'endur', style: 'endurant' }, { mot: 'pression', style: 'attaquant' },
+      ] as { mot: string; style: StyleLutte }[],
+      parFamilleSpeciale: { attaque: 'attaquant', defense: 'endurant', contre: 'contreur', feinte: 'ruse' } as Record<Famille, StyleLutte>,
     },
   },
 
@@ -1130,7 +3472,9 @@ export const REGLES = {
     collectionneur: 50, division: 2, champion: 1, defiDuJour: 1, fidele: 7,
   },
 
-  lutte: { chance: 1 / 10, pointsMin: 1, pointsMax: 2 },
+  // Lutte (à 0 d'endurance) : `chance` de marquer, 1 point (`chanceUnPoint`) ou 2. Au `toursAvantTombe`e tour de Lutte
+  // d'affilée, l'adversaire peut tenter le tombé (mêmes chances qu'un combo).
+  lutte: { chance: 3 / 10, chanceUnPoint: 0.7, pointsMin: 1, pointsMax: 2, toursAvantTombe: 4 },
   toursSansEnduranceAvantTombe: 3,
 
   speciale: {
@@ -1141,11 +3485,111 @@ export const REGLES = {
     periode1DernierTourReduit: 4,
     periode2SeuilEndurance: 0.75,
     periode3DernierTour: 5,
-    reductionApresReussite: 0.5,
+    // Action spéciale réussie : l'action du tour suivant (quelle qu'elle soit) coûte cette part de son coût.
+    partCoutApresReussite: 0.5,
+    pointsContreSurDefense: 2, // contre spécial face à une défense : amenée au sol
     pointsDefense: 4,
     pointsFeinte: 2,
     // Feinte spéciale réussie : +4 au tour suivant si l'attaque ou le contre suivant réussit.
     bonusEnchainementFeinte: 4,
+  },
+
+  // L'équipe de départ de la bêta 2.0 (Corentin, 10/12/2026 : « au lancement de la bêta 2.0 le joueur recommence le
+  // jeu avec une équipe déjà prête et jouable de la série Classique » ; règles : src/moteur/depart-beta.ts). Une
+  // partie NEUVE de la démo reçoit ces six cartes classiques (une de chaque), rangées dans « Mon équipe » et dans
+  // l'équipe du monde : 1 Coach + 5 Lutteurs. Choix : six nations et les quatre familles d'action spéciale
+  // (contre, défense, attaque, feinte), deux lutteurs puissants (Malik, Christophe) et trois plus techniques ; des
+  // personnes que le joueur croise dans le monde. `message` : la ligne du Hall, à la première visite.
+  departBeta: {
+    coach: 'classique-coachdavilutte',
+    lutteurs: ['classique-cocoach', 'classique-quentin', 'classique-malik', 'classique-christophe', 'classique-ameline'],
+    message: 'Ton équipe de la série Classique est prête\u00a0: un Coach et cinq Lutteurs t’attendent.',
+  },
+  // Le Hall d'accueil, l'aéroport WBC (Corentin, 10/12/2026 ; règles : src/moteur/hall.ts ; écran :
+  // src/page/ecrans/hall.ts). Le point d'accueil du jeu : annonces officielles, mises à jour et modes de jeu.
+  // Un guichet = une aventure = un mode de jeu. `couleur` / `fonce` : l'enseigne du guichet et de sa fiche ;
+  // `picto` : son pictogramme (dessiné par l'écran, ni drapeau ni logo) ; `code` : les trois lettres du tampon et
+  // de la carte d'embarquement ; `court` : le nom sous le tampon ; `disciplines` : ce qu'on y pratique ;
+  // `ouverte` : on peut y embarquer (une seule aujourd'hui : le monde ouvert de l'archipel de Saint-Barth).
+  // Les mondes qui s'ouvrent l'un après l'autre (Corentin, 12/12/2026 ; règles : src/moteur/mondes.ts). `ordre` : les
+  // aventures du Hall, dans l'ordre où elles se débloquent. `pagesMiParcours` : pages de l'album des îles à compléter
+  // pour le mi-parcours de Saint-Barth (Darius appelle, le guichet suivant s'ouvre pour une visite guidée). La fin de
+  // Saint-Barth : les cinq lutteurs de l'Île des Lutteurs battus dans la semaine, une première fois.
+  // `visites` : les étapes de la visite guidée (où Darius emmène le joueur, ce qu'il dit ; une bulle = 120 caractères
+  // au plus, comme la montre). `textes` : JARVIS devant le guichet ({nom}, {pages}), et l'annonce de la fin.
+  mondes: {
+    ordre: ['sbh', 'usa'] as readonly string[],
+    pagesMiParcours: 2,
+    visites: {
+      usa: { etapes: [
+        { x: 18.5, z: 238.5, texte: 'Te voilà, Coach ! Bienvenue à New York. Je te fais un tour rapide : reste près de moi.' },
+        { x: -13.2, z: 10, texte: 'Times Square. Ici, les écrans ne s’éteignent jamais, et depuis peu on n’y parle que de lutte.' },
+        { x: 0, z: -30, texte: 'Central Park. Des lutteurs venus de partout s’y retrouvent : tout un groupe a rejoint la ville.' },
+        { x: -31.5, z: 55, texte: 'La Tour des Champions. Les luttes traditionnelles font parler d’elles dans le monde entier !' },
+        { x: -31.5, z: 55, texte: 'Je vais bientôt avoir besoin de toi ici, pour découvrir ce qui se passe. Mais pas tout de suite.' },
+        { x: -31.5, z: 55, texte: 'Finis d’abord tes missions à Saint-Barth. Je te ramène au Hall : on se retrouve ici après.' },
+      ] },
+    } as Record<string, { etapes: { x: number; z: number; texte: string }[] }>,
+    textes: {
+      ferme: 'Rideau baissé, Coach. {nom} ouvrira quand tu auras avancé à Saint-Barth : complète {pages} pages de l’album des îles, et Darius t’appellera.',
+      attente: 'Tu as déjà fait le tour avec Darius, Coach. {nom} rouvrira quand tu auras battu les cinq lutteurs de l’Île des Lutteurs, à Saint-Barth.',
+      fin: 'Tu as fini l’aventure de Saint-Barth, Coach ! Le guichet {nom} est ouvert pour de bon au Hall : Darius t’y attend.',
+      suivant: 'Suivant', retour: 'Retour au Hall', guide: 'Darius',
+    },
+  },
+  hall: {
+    nom: 'Hall WBC',
+    aventures: [
+      { id: 'sbh', nom: 'SBH Adventure', court: 'SBH', code: 'SBH', couleur: '#3fe0d0', fonce: '#0d6f78', picto: 'ile', disciplines: 'Monde ouvert', description: 'Le monde ouvert : l’archipel de Saint-Barth, ses îles, ses ponts et ses lutteurs.', ouverte: true },
+      { id: 'bra', nom: 'JJB do Brazil Adventure', court: 'JJB do Brazil', code: 'JJB', couleur: '#58d07c', fonce: '#14602f', picto: 'ceinture', disciplines: 'Grappling et JJB', description: 'Des combats de grappling et de JJB.', ouverte: false },
+      { id: 'sen', nom: 'Sénégal Adventure', court: 'Sénégal', code: 'SEN', couleur: '#f59a45', fonce: '#7a3a10', picto: 'soleil', disciplines: 'Lutte gréco-romaine et beach wrestling', description: 'De la lutte gréco-romaine et du beach wrestling.', ouverte: false },
+      { id: 'jap', nom: 'Japan Adventure', court: 'Japan', code: 'JPN', couleur: '#ff86a0', fonce: '#7a1c38', picto: 'portique', disciplines: 'Lutte féminine et sumo', description: 'De la lutte féminine et du sumo.', ouverte: false },
+      { id: 'rus', nom: 'Russian Adventure', court: 'Russian', code: 'RUS', couleur: '#b9a2ff', fonce: '#3d2a86', picto: 'octogone', disciplines: 'MMA', description: 'Du MMA.', ouverte: false },
+      { id: 'usa', nom: 'USA Adventure', court: 'USA', code: 'USA', couleur: '#6aaeff', fonce: '#173f86', picto: 'casque', disciplines: 'Lutte libre et folk wrestling', description: 'New York : Manhattan, Central Park, et la Tour des Champions universitaires.', ouverte: false, essai: true },
+    ] as { id: string; nom: string; court: string; code: string; couleur: string; fonce: string; picto: string; disciplines: string; description: string; ouverte: boolean; essai?: boolean }[],
+    // `essai` (Corentin, 10/12/2026) : une aventure en cours de construction. Son guichet reste fermé pour les joueurs ;
+    // il n'ouvre que dans l'aperçu d'essai (ouvrirAventuresEssai, src/moteur/hall.ts).
+    // Où l'on arrive, par aventure : le lieu du monde et l'endroit ; ce qui change sur sa carte d'embarquement.
+    arrivees: {
+      sbh: { lieu: 'ile', x: -37.2, z: -8.4 },
+      usa: { lieu: 'newyork', x: 18.5, z: 238.5, vol: { numero: 'WBC 002', porte: 'B2', nomArrivee: 'New York, l’héliport de Manhattan' } },
+    } as Record<string, { lieu: string; x: number; z: number; vol?: { numero?: string; porte?: string; siege?: string; nomArrivee?: string; mode?: string } }>,
+    // La carte d'embarquement du guichet ouvert : le vol, la porte, le siège, d'où l'on part et où l'on arrive.
+    vol: { numero: 'WBC 001', porte: 'A1', siege: '1A', depart: 'WBC', nomDepart: 'Hall d’accueil', nomArrivee: 'Île principale, la piste', mode: 'Monde ouvert' },
+    // Ce que disent Darius (le conseil du bas de l'écran) et JARVIS (devant un guichet fermé ; {nom} : l'aventure,
+    // {disciplines} : ce qu'on y pratiquera, {ouverte} : l'aventure où l'on peut partir).
+    textes: {
+      conseilDepart: 'touche le guichet {ouverte} pour partir.',
+      conseilRetour: 'ton vol {ouverte} t’attend au guichet. Glisse ta carte pour repartir.',
+      ferme: 'Rideau baissé, Coach. {nom} se prépare : {disciplines}. Le jour où elle ouvre, son tampon t’attendra ici. En attendant, un vol part : {ouverte}.',
+      bienvenue: 'Bienvenue au Hall WBC, Coach. Voici ton passeport : chaque aventure y pose son tampon. Six guichets, un seul vol aujourd’hui : {ouverte}.',
+      borne: 'Retourner au Hall',
+    },
+    // Les annonces du hall : `aLaUne` annonces officielles du Kit communication (les premières de la liste), plus
+    // les `datees` dernières annonces datées déjà sorties ; `majs` mises à jour résumées ; `luesMax` : ce que la
+    // sauvegarde retient des annonces déjà lues.
+    annonces: { aLaUne: 2, datees: 1, majs: 3, luesMax: 60 },
+    // L'embarquement : `seuil` : jusqu'où glisser la carte (part de la course) ; `tamponMs` : le temps de voir le tampon
+    // se poser ; `departMs` : le fondu vers l'île.
+    embarquement: { seuil: 0.8, tamponMs: 1100, departMs: 500 },
+    // Le compteur « joueurs qui ont testé » (Corentin, 10/12/2026), en haut à droite du hall. Le chiffre vient du
+    // vrai jeu, dans l'adresse (…/beta/?testeurs=123 ; `parametre` : le même nom que REGLES.betaTesteurs du vrai jeu) :
+    // la démo ne le demande à aucun serveur. `max` : au-delà, le chiffre est ignoré ; `cle` : où il est gardé sur
+    // l'appareil pour les visites sans chiffre dans l'adresse ; `monteeMs` : le temps que met le chiffre à grimper de
+    // 0 à sa valeur ; `bulleMs` : la bulle se referme seule ; `bulle`, `aria` : ses textes ({n} : le chiffre).
+    compteur: { parametre: 'testeurs', max: 9_999_999, cle: 'wbc-hall-testeurs', monteeMs: 1200, bulleMs: 3500, bulle: 'Nombre de joueurs qui ont testé !', aria: 'Joueurs qui ont testé : {n}' },
+    // La piste de l'Île principale (clin d'œil à l'aéroport de Saint-Barth : une piste courte qui finit au bord de
+    // l'eau, entre la rade du Port et la baie du nord). `de` → `a` : l'axe de la piste (m), `large` : sa largeur ;
+    // `avion` : le petit avion posé en début de piste ; `borne` : le petit terminal « Hall WBC » ; `arrivee` : où le
+    // joueur apparaît en venant du hall, à côté de l'avion ; `acces` : le bout de chemin qui relie la borne au
+    // chemin du Port.
+    piste: {
+      de: { x: -37.4, z: -14 }, a: { x: -23.6, z: -6 }, large: 4,
+      avion: { id: 'piste-avion', nom: 'Avion du Hall WBC', x: -34.4, z: -12.2, taille: 3 },
+      borne: { id: 'piste-hall', nom: 'Hall WBC', x: -33.7, z: -6.5, l: 2.4, p: 1.6, h: 2.6 },
+      arrivee: { x: -37.2, z: -8.4 },
+      acces: [[-31.5, 2.4], [-32.4, -1.2], [-33.7, -4.6]] as [number, number][],
+    },
   },
 } as const;
 
@@ -1295,12 +3739,14 @@ export const exemplairesPourGrade = (def: DefLutteur, grade: number) => {
 // Cocoach, le rival du mode infini (combat rapide, durée infinie). Il commence en carte rare et
 // monte d'un niveau à chaque défaite (Épique, Légendaire, Champion du Monde), puis gagne des
 // étoiles. Ce n'est pas le lutteur de test (Cocoach, id « cocoach-test »).
+// Quatre familles (10/12/2026) : son Contre entre dans ses actions de base, sa Simple jambe devient son 1er déblocage
+// (il l'a donc toujours dès le niveau Rare). Pareil pour la carte Cocoach et le lutteur de test.
 export const ID_RIVAL = 'cocoach-rival';
 export const COCOACH_RIVAL: DefLutteur = {
   id: ID_RIVAL, nom: 'Cocoach', origine: 'France', nation: 'europe', style: 'Rival, technicien des feintes et des ceintures',
   rarete: 'rare', enduranceMax: 58, force: 168, recuperation: 0.44, familleSpeciale: 'feinte',
-  actions: ['simple_jambe', 'ceinture_arriere', 'parade', 'feinte'], actionsPossibles: ['simple_jambe', 'ceinture_arriere', 'parade', 'feinte'],
-  deblocages: ['contre', 'matraquage', 'esquive', 'bras_roule'], actionChampion: 'changement_niveau',
+  actions: ['contre', 'ceinture_arriere', 'parade', 'feinte'], actionsPossibles: ['contre', 'ceinture_arriere', 'parade', 'feinte'],
+  deblocages: ['simple_jambe', 'matraquage', 'esquive', 'bras_roule'], actionChampion: 'changement_niveau',
 };
 
 // Carte secrète : Cocoach, le rival devenu ami. Champion du Monde de naissance, avec le style, les
@@ -1413,15 +3859,16 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // technicien des feintes et des ceintures (les actions du modèle sont celles de Johnny : interdit dans une même
   // famille) ; celles du modèle se débloquent ensuite. Illustrée quand ses images seront validées.
   { id: 'noel-cocoach-wbc', nation: 'europe', createur: 'Cocoach', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'turquie-1', renfort: 0.09, style: 'Technicien des feintes et des ceintures',
-    actions: ['simple_jambe', 'ceinture_arriere', 'parade', 'feinte'], deblocages: ['double_jambe', 'sprawl', 'matraquage', 'relance'], attente: 'easter egg' },
+    actions: ['relance', 'ceinture_arriere', 'parade', 'feinte'], deblocages: ['double_jambe', 'sprawl', 'matraquage', 'simple_jambe'], attente: 'easter egg' },
   // Cocoach WBC Game et TEAM NEMEA (Corentin, 07/12/2026) : retirées de la série Noël, gardées pour un futur easter egg
   // (`attente`, jamais dévoilées aux joueurs ; images et chiffres conservés). Leurs places vont à Yalouz et Yanis.
   // Jo vendeuse, deux profils (Corentin, 06/12/2026) : « TEAM NEMEA » au stand de vêtements Nemea (Légendaire avec
   // Améline, Champion avec Johnny et Marwan), carte d'équipe. Modèle afrique-4 (partagé avec Coach David en classique),
-  // ses propres actions (double jambe, sprawl, feinte, bras roulé), renfort de 5 % (puissance 71 et 75) ; celles du modèle
-  // se débloquent ensuite.
+  // ses propres actions (double jambe, sprawl, feinte, relance ; avant les quatre familles du 10/12/2026 : bras roulé à
+  // la place de la relance, il est passé dans ses déblocages), renfort de 5 % (puissance 71 et 75 mesurées avec
+  // l'ancien deck) ; celles du modèle se débloquent ensuite.
   { id: 'noel-jo-nemea', nation: 'europe', createur: 'TEAM NEMEA', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'equipe', pays: 'france', modele: 'afrique-4', renfort: 0.05, style: 'Puissante et athlétique',
-    actions: ['double_jambe', 'sprawl', 'feinte', 'bras_roule'], deblocages: ['grande_projection', 'relance', 'german_suplex', 'defense'], attente: 'easter egg' },
+    actions: ['double_jambe', 'sprawl', 'feinte', 'relance'], deblocages: ['grande_projection', 'bras_roule', 'german_suplex', 'defense'], attente: 'easter egg' },
   // « JO & PROZIS » (Corentin, 06/12/2026) : Jo au stand gourmand sponsorisé par Prozis (Légendaire : Améline parmi les
   // clients goûte les produits ; Champion : Améline l'aide à vendre). attente : jamais dévoilée aux joueurs tant que
   // Corentin n'a pas confirmé l'accord de Prozis pour son logo (retirer le champ à ce moment-là).
@@ -1778,9 +4225,11 @@ export const EVENEMENT_NEMEA = {
     } as Record<string, string>,
     defiDuJour: 1, // niveau de l'objet Nemea tiré d'après la date pour un défi du jour réussi pendant l'événement
     stand: { 1: 40, 2: 100 } as Record<number, number>, // prix en pièces au stand Nemea (pendant l'événement ; pas de III)
-    // Après l'événement : un objet Nemea du jour dans la boutique, le samedi et le dimanche, un week-end sur deux
-    // à partir de `depuis` (un samedi), au prix du stand, un achat par jour.
-    retours: { depuis: '2027-01-02', toutesLesSemaines: 2 },
+    // Après l'événement : le stand « édition limitée » (Corentin, 08/12/2026 ; remplace l'objet Nemea du week-end).
+    // Ouvert à partir de `depuis`, sauf pendant l'événement. Chaque semaine `aLaffiche` objets, au prix du stand
+    // multiplié par `prixFois` ; un jour sur deux `enVente[0]` s'achètent (les autres « en rupture »), l'autre jour
+    // `enVente[1]` ; `parRotation` achat de chaque objet par semaine. Règles : src/moteur/edition-limitee.ts.
+    editionLimitee: { depuis: '2027-01-02', prixFois: 2, aLaffiche: 3, enVente: [1, 2], parRotation: 1 },
   },
 };
 
@@ -1851,6 +4300,15 @@ export const CARTES_BEACH: DefLutteur[] = SERIE_BEACH.flatMap((e) => {
     return { ...m, ...propre(m.id), id: idBeach(e.nom, r), nom, origine, rarete: r, depart: false, rareteFixe: true, style: cl?.style ?? m.style };
   });
 });
+// Série « NY » (Corentin, 11/12/2026) : les cinq champions de quartier de New York, deux cartes chacun. L'Épique se
+// gagne dans son arène (première victoire), la Légendaire à son étage de la grande montée. Chiffres et actions : ceux
+// d'un vrai lutteur de cette rareté (REGLES.tour.arenes.champions : `epique`, `legendaire`). Pas de bonus de chiffres.
+export const RARETES_NY: NiveauCarte[] = ['epique', 'legendaire'];
+export const idNY = (champion: string, r: NiveauCarte) => `ny-${champion}-${r}`;
+export const CARTES_NY: DefLutteur[] = REGLES.tour.arenes.champions.flatMap((c) => RARETES_NY.map((r): DefLutteur => {
+  const m = LUTTEURS.find((x) => x.id === (r === 'epique' ? c.epique : c.legendaire))!;
+  return { ...m, ...propre(m.id), id: idNY(c.id, r), nom: c.nom, origine: `Champion de ${c.quartier}`, nation: 'usa', rarete: r, depart: false, rareteFixe: true, style: c.styleCarte };
+}));
 // Événement de janvier (jours de Paris). Début le 1er janvier 2027 ; PAS de date de fin fixe : l'administrateur
 // termine l'événement depuis le tableau de bord (Firestore reglages/beach, src/page/beach-en-ligne.ts). Avant le
 // début : seulement l'administrateur voit la série (aperçu). Les cartes gagnées restent ensuite.
@@ -1897,7 +4355,7 @@ export const EVENEMENT_BEACH = {
 
 export function trouverLutteur(id: string): DefLutteur {
   if (id === ID_RIVAL) return COCOACH_RIVAL;
-  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_GRAND_CHAMPION.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_BEACH.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
+  const lutteur = id === ID_LUTTEUR_TEST ? LUTTEUR_TEST : LUTTEURS.find((l) => l.id === id) ?? CHAMPIONS.find((l) => l.id === id) ?? CARTES_NY.find((l) => l.id === id) ?? CARTES_NOEL.find((l) => l.id === id) ?? CARTES_CLASSIQUE.find((l) => l.id === id) ?? CARTES_GRAND_CHAMPION.find((l) => l.id === id) ?? CARTES_MARQUES.find((l) => l.id === id) ?? CARTES_BEACH.find((l) => l.id === id) ?? CARTES_SPECIALES.find((l) => l.id === id);
   if (!lutteur) throw new Error(`Lutteur inconnu : ${id}`);
   return lutteur;
 }
@@ -1922,36 +4380,36 @@ export const DEFI_JOUR = {
 // Liste de Claude (05/12/2026) : 30 défis vérifiés en combat complet (taux de réussite d'un bon joueur en
 // commentaire, entre 25 et 65 %). Liste épuisée le 2027-02-03 : JARVIS le signale dans le tableau de bord.
 export const DEFIS_JOUR: DefDefiJour[] = [
-  { id: 'c01', titre: "Échauffement : Mert Yalderen (rare) contre Cameron Ashfield (rare)", carte: 'turquie-5', adversaire: 'usa-4', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 44 %
-  { id: 'c02', titre: "Premier test : Mert Yalderen (rare) contre Javokhir Rashidov (épique)", carte: 'turquie-5', adversaire: 'ouzbekistan-1', niveau: 'fort', condition: { type: 'victoire' } }, // 60 %
-  { id: 'c03', titre: "Garde haute : Cameron Ashfield (rare) contre Sergei Volkov (épique)", carte: 'usa-4', adversaire: 'russie-5', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 48 %
-  { id: 'c04', titre: "Sans trembler : Kubat Arkenov (commune) contre Ren Kazemori (rare)", carte: 'kirghizistan-3', adversaire: 'japon-4', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 26 %
-  { id: 'c05', titre: "Le tacticien : Riku Moriyama (commune) contre Adrian Valdoren (épique)", carte: 'japon-7', adversaire: 'europe-4', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 42 %
-  { id: 'c06', titre: "Rester froid : Emin Zardanel (épique) contre Lasha Bakurveli (commune)", carte: 'azerbaidjan-10', adversaire: 'georgie-4', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 47 %
-  { id: 'c07', titre: "Patience : Azamat Kervan (commune) contre Caleb Ashford (rare)", carte: 'kirghizistan-10', adversaire: 'usa-5', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 57 %
-  { id: 'c08', titre: "Contrôle total : Erlan Toktosunov (épique) contre Viktor Arden (commune)", carte: 'kirghizistan-5', adversaire: 'europe-10', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 40 %
+  { id: 'c01', titre: "Échauffement : Mert Yalderen (rare) contre Cameron Ashfield (rare)", carte: 'turquie-5', adversaire: 'usa-4', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 41 %
+  { id: 'c02', titre: "Premier test : Mert Yalderen (rare) contre Javokhir Rashidov (épique)", carte: 'turquie-5', adversaire: 'ouzbekistan-1', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 44 %
+  { id: 'c03', titre: "Garde haute : Cameron Ashfield (rare) contre Sergei Volkov (épique)", carte: 'usa-4', adversaire: 'russie-5', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 49 %
+  { id: 'c04', titre: "Sans trembler : Kubat Arkenov (commune) contre Ren Kazemori (rare)", carte: 'kirghizistan-3', adversaire: 'japon-4', niveau: 'fort', condition: { type: 'victoire' } }, // 47 %
+  { id: 'c05', titre: "Le tacticien : Riku Moriyama (commune) contre Adrian Valdoren (épique)", carte: 'japon-7', adversaire: 'europe-4', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 50 %
+  { id: 'c06', titre: "Rester froid : Emin Zardanel (épique) contre Lasha Bakurveli (commune)", carte: 'azerbaidjan-10', adversaire: 'georgie-4', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 43 %
+  { id: 'c07', titre: "Patience : Azamat Kervan (commune) contre Caleb Ashford (rare)", carte: 'kirghizistan-10', adversaire: 'usa-5', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 36 %
+  { id: 'c08', titre: "Contrôle total : Erlan Toktosunov (épique) contre Viktor Arden (commune)", carte: 'kirghizistan-5', adversaire: 'europe-10', niveau: 'fort', condition: { type: 'tombe' } }, // 49 %
   { id: 'c09', titre: "Face au mur : Alikhan Tursanek (rare) contre Dmitri Karsenov (rare)", carte: 'kazakhstan-6', adversaire: 'russie-4', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 27 %
-  { id: 'c10', titre: "La bonne lecture : Issa Dambaré (rare) contre Ozan Karaberen (légendaire)", carte: 'afrique-defenseur', adversaire: 'turquie-1', niveau: 'fort', condition: { type: 'victoire' } }, // 53 %
-  { id: 'c11', titre: "Vision de jeu : Burak Demirven (épique) contre Kubat Arkenov (commune)", carte: 'turquie-4', adversaire: 'kirghizistan-3', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 50 %
-  { id: 'c12', titre: "Sang-froid : Selim Karaveren (commune) contre Ulugbek Ravzani (commune)", carte: 'turquie-8', adversaire: 'ouzbekistan-8', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 30 %
-  { id: 'c13', titre: "Le pressing : Erik Nordvahl (commune) contre Emre Yildizhan (épique)", carte: 'europe-9', adversaire: 'turquie-3', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 58 %
-  { id: 'c14', titre: "Coup de maître : Farid Zeyran (commune) contre Alexei Volzaren (commune)", carte: 'azerbaidjan-8', adversaire: 'russie', niveau: 'fort', condition: { type: 'victoire' } }, // 55 %
-  { id: 'c15', titre: "Jamais lâcher : Haruto Mizunari (commune) contre Armand Valtoren (rare)", carte: 'japon', adversaire: 'europe-6', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 53 %
-  { id: 'c16', titre: "Le grand écart : Takeshi Kurogane (légendaire) contre Jaylen Brooks (rare)", carte: 'japon-5', adversaire: 'usa-9', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 35 %
-  { id: 'c17', titre: "Dernier souffle : Otabek Mirzanel (commune) contre Nurlan Bekzaren (épique)", carte: 'ouzbekistan-5', adversaire: 'kazakhstan-5', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 34 %
-  { id: 'c18', titre: "Sur le fil : Pavel Zoravin (rare) contre Reza Kaviranel (commune)", carte: 'russie-contre', adversaire: 'iran-6', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 57 %
+  { id: 'c10', titre: "La bonne lecture : Issa Dambaré (rare) contre Ozan Karaberen (légendaire)", carte: 'afrique-defenseur', adversaire: 'turquie-1', niveau: 'fort', condition: { type: 'victoire' } }, // 37 %
+  { id: 'c11', titre: "Vision de jeu : Burak Demirven (épique) contre Kubat Arkenov (commune)", carte: 'turquie-4', adversaire: 'kirghizistan-3', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 26 %
+  { id: 'c12', titre: "Sang-froid : Selim Karaveren (commune) contre Ulugbek Ravzani (commune)", carte: 'turquie-8', adversaire: 'ouzbekistan-8', niveau: 'fort', condition: { type: 'sansPeriodePerdue' } }, // 37 %
+  { id: 'c13', titre: "Le pressing : Erik Nordvahl (commune) contre Emre Yildizhan (épique)", carte: 'europe-9', adversaire: 'turquie-3', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 39 %
+  { id: 'c14', titre: "Coup de maître : Farid Zeyran (commune) contre Alexei Volzaren (commune)", carte: 'azerbaidjan-8', adversaire: 'russie', niveau: 'fort', condition: { type: 'victoire' } }, // 45 %
+  { id: 'c15', titre: "Jamais lâcher : Haruto Mizunari (commune) contre Armand Valtoren (rare)", carte: 'japon', adversaire: 'europe-6', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 37 %
+  { id: 'c16', titre: "Le grand écart : Takeshi Kurogane (légendaire) contre Jaylen Brooks (rare)", carte: 'japon-5', adversaire: 'usa-9', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 65 %
+  { id: 'c17', titre: "Dernier souffle : Otabek Mirzanel (commune) contre Nurlan Bekzaren (épique)", carte: 'ouzbekistan-5', adversaire: 'kazakhstan-5', niveau: 'fort', condition: { type: 'victoire' } }, // 54 %
+  { id: 'c18', titre: "Sur le fil : Pavel Zoravin (rare) contre Reza Kaviranel (commune)", carte: 'russie-contre', adversaire: 'iran-6', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 38 %
   { id: 'c19', titre: "David contre Goliath : Dmitri Karsenov (rare) contre Levan Kvaratskhelia (légendaire)", carte: 'russie-4', adversaire: 'georgie-2', niveau: 'fort', condition: { type: 'victoire' } }, // 49 %
-  { id: 'c20', titre: "Sans faute : Sora Takemori (commune) contre Timur Velkanov (commune)", carte: 'japon-10', adversaire: 'russie-7', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 56 %
-  { id: 'c21', titre: "La remontada : Emre Yildizhan (épique) contre Murad Zervanel (rare)", carte: 'turquie-3', adversaire: 'azerbaidjan-9', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 56 %
-  { id: 'c22', titre: "Le mur : Ousmane Tiraré (rare) contre Javokhir Rashidov (épique)", carte: 'afrique-9', adversaire: 'ouzbekistan-1', niveau: 'fort', condition: { type: 'ecart', points: 6 } }, // 36 %
-  { id: 'c23', titre: "Feu sacré : Kenzo Takemori (épique) contre Arash Zandivar (commune)", carte: 'japon-8', adversaire: 'iran-3', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 60 %
-  { id: 'c24', titre: "Ordinateur fort : Dmitri Karsenov (rare) contre Giorgi Vardaneli (rare)", carte: 'russie-4', adversaire: 'georgie-6', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 46 %
-  { id: 'c25', titre: "Domination : Mason Blackridge (épique) contre Elvin Narzade (légendaire)", carte: 'usa-6', adversaire: 'azerbaidjan-1', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 28 %
-  { id: 'c26', titre: "Démonstration : Dmitri Karsenov (rare) contre Sardor Mirzavel (commune)", carte: 'russie-4', adversaire: 'ouzbekistan-4', niveau: 'fort', condition: { type: 'ecart', points: 4 } }, // 51 %
-  { id: 'c27', titre: "Le chrono : Pavel Zoravin (rare) contre Aibek Saryven (commune)", carte: 'russie-contre', adversaire: 'kirghizistan-7', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 44 %
-  { id: 'c28', titre: "Le piège : Timur Velkanov (commune) contre Alexei Voranek (commune)", carte: 'russie-7', adversaire: 'russie-10', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 54 %
-  { id: 'c29', titre: "Le sommet : Erik Nordvahl (commune) contre Sergei Volkov (épique)", carte: 'europe-9', adversaire: 'russie-5', niveau: 'fort', condition: { type: 'victoire' } }, // 43 %
-  { id: 'c30', titre: "Le boss final : Kamran Vezari (commune) contre Erik Nordvahl (commune)", carte: 'azerbaidjan-2', adversaire: 'europe-9', niveau: 'fort', condition: { type: 'victoire' } }, // 41 %
+  { id: 'c20', titre: "Sans faute : Sora Takemori (commune) contre Timur Velkanov (commune)", carte: 'japon-10', adversaire: 'russie-7', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 44 %
+  { id: 'c21', titre: "La remontada : Emre Yildizhan (épique) contre Murad Zervanel (rare)", carte: 'turquie-3', adversaire: 'azerbaidjan-9', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 68 %
+  { id: 'c22', titre: "Le mur : Ousmane Tiraré (rare) contre Javokhir Rashidov (épique)", carte: 'afrique-9', adversaire: 'ouzbekistan-1', niveau: 'normal', condition: { type: 'sansPeriodePerdue' } }, // 45 %
+  { id: 'c23', titre: "Feu sacré : Kenzo Takemori (épique) contre Arash Zandivar (commune)", carte: 'japon-8', adversaire: 'iran-3', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 48 %
+  { id: 'c24', titre: "Ordinateur fort : Dmitri Karsenov (rare) contre Giorgi Vardaneli (rare)", carte: 'russie-4', adversaire: 'georgie-6', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 47 %
+  { id: 'c25', titre: "Domination : Mason Blackridge (épique) contre Elvin Narzade (légendaire)", carte: 'usa-6', adversaire: 'azerbaidjan-1', niveau: 'normal', condition: { type: 'ecart', points: 4 } }, // 52 %
+  { id: 'c26', titre: "Démonstration : Dmitri Karsenov (rare) contre Sardor Mirzavel (commune)", carte: 'russie-4', adversaire: 'ouzbekistan-4', niveau: 'fort', condition: { type: 'victoire' } }, // 46 %
+  { id: 'c27', titre: "Le chrono : Pavel Zoravin (rare) contre Aibek Saryven (commune)", carte: 'russie-contre', adversaire: 'kirghizistan-7', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 45 %
+  { id: 'c28', titre: "Le piège : Timur Velkanov (commune) contre Alexei Voranek (commune)", carte: 'russie-7', adversaire: 'russie-10', niveau: 'normal', condition: { type: 'ecart', points: 6 } }, // 42 %
+  { id: 'c29', titre: "Le sommet : Erik Nordvahl (commune) contre Sergei Volkov (épique)", carte: 'europe-9', adversaire: 'russie-5', niveau: 'normal', condition: { type: 'tombe' } }, // 49 %
+  { id: 'c30', titre: "Le boss final : Kamran Vezari (commune) contre Erik Nordvahl (commune)", carte: 'azerbaidjan-2', adversaire: 'europe-9', niveau: 'fort', condition: { type: 'ecart', points: 6 } }, // 43 %
 ];
 
 // ---------- Réactions (0.97.0, plan validé par Corentin le 05/12/2026) ----------
@@ -1991,4 +4449,10 @@ export const REACTIONS = {
 // Bêta 2.0 du monde ouvert (Corentin, 10/12/2026), pour tous les joueurs, vers la démo (…/beta/) :
 // - carteAccueil : au centre de l'accueil, l'illustration de la bêta remplace la carte (Mon lutteur / carte vedette) ;
 // - banniereAccueil : la bannière « Nouveau · Bêta 2.0 » (essayée puis retirée le même jour, Corentin : « pas fan »).
-export const BETA_MONDE_OUVERT = { carteAccueil: true, banniereAccueil: false };
+// Lancement de la bêta 2.0 (Corentin, 13/12/2026) : le message montré une fois à un joueur existant, à son retour.
+export const ANNONCE_BETA2 = {
+  titre: 'Bêta 2.0',
+  texte: 'La bêta 2.0 est officiellement lancée, en phase de test ! L’aventure de Saint-Barth, sur le point d’être aboutie, t’attend : tout commence au Hall avec Darius. Ta collection de cartes est gardée.',
+  bouton: 'C’est parti !',
+};
+export const BETA_MONDE_OUVERT = { carteAccueil: false, banniereAccueil: false }; // bêta 2.0 lancée pour tous (13/12/2026) : plus de lien vers la bêta à part

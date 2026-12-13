@@ -1,0 +1,434 @@
+{
+ "titre": "Pièces à joindre — Créateurs en personnages du monde",
+ "cle": "wbc-pieces-monde-createurs-v2",
+ "soustitre": "Version 2 (tenues officielles aux couleurs du jeu, avec logos) : 16 créateurs qui deviennent des personnages du monde ouvert, et le casier n° 13. Une fiche par message ChatGPT : joins les images dans l'ordre, colle le prompt. Chaque image montre le personnage sous 4 angles, pour fabriquer ensuite son modèle 3D.",
+ "fiches": [
+  {
+   "id": "monde-resul-v2",
+   "nom": "Resul · Le facteur",
+   "groupe": "Île principale",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Resul, lutteur et facteur de l'île, toujours en maillot de lutte, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Resul est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Resul parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Resul, dans son rôle : le facteur. MAILLOT DE LUTTE OFFICIEL une pièce bleu tapis, empiècements rouges sur les flancs, liserés or, avec le logo WBC joint en GRAND sur la poitrine. Casquette de facteur assortie (bleu tapis, visière or, petit logo WBC sur le devant). Grande sacoche de cuir bleu nuit en bandoulière, rabat frappé du logo WBC en or, d'où dépassent des enveloppes dorées. Chaussettes hautes blanches à deux bandes rouges, chaussures de lutte rouge et or.\n\nCouleur dominante (elle doit se voir de loin) : bleu tapis #17396F et or #E8B64C.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Resul (carte Créateur)",
+     "public/createurs/resul/champion.webp"
+    ],
+    [
+     "Resul (carte Classique)",
+     "public/createurs/resul/classique/champion.webp"
+    ],
+    [
+     "Resul (visage)",
+     "public/createurs/resul/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/resul-v2.png"
+  },
+  {
+   "id": "monde-tony-v2",
+   "nom": "Tony · Le forgeron",
+   "groupe": "Forge",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Tony, forgeron de l'île : il peut assembler n'importe quel objet, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Tony est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Tony parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Tony, dans son rôle : le forgeron. Carrure massive, BRAS ÉNORMES et nus. Tablier de forgeron NOIR à bordures or, avec le logo WBC joint en grand sur le plastron, porté sur un maillot de lutte bleu nuit à liserés orange. Une épaulière de métal bruni gravée sur l'épaule gauche, avant-bras bandés de rouge, large ceinture de cuir à boucle dorée où pend un marteau, lunettes de protection relevées sur le front, bottes de travail noires à coque dorée.\n\nCouleur dominante (elle doit se voir de loin) : noir et or #E8B64C, touches orange braise #F2A33A.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Tony (carte Créateur)",
+     "public/createurs/tony/champion.webp"
+    ],
+    [
+     "Tony (carte Classique)",
+     "public/createurs/tony/classique/champion.webp"
+    ],
+    [
+     "Tony (visage)",
+     "public/createurs/tony/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/tony-v2.png"
+  },
+  {
+   "id": "monde-eric-v2",
+   "nom": "Eric · Le gardien du Vestiaire",
+   "groupe": "Vestiaire",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Eric, gardien du Vestiaire, pilier de la salle, ancien coach à la tête de la Blackout Academy, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Eric est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Eric parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC, puis le logo de la Blackout Academy. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Eric, dans son rôle : le gardien du vestiaire. Tenue SOBRE et élégante de coach respecté : veste de survêtement officielle bleu nuit à col montant, deux fines bandes or le long des manches, le logo WBC joint en petit côté cœur, et l'écusson rond de la Blackout Academy (deuxième logo joint, à reproduire fidèlement) sur l'épaule droite et en grand dans le dos. Pantalon assorti à bande or, serviette blanche à liseré or autour du cou, sifflet argenté, gros trousseau de clés à la ceinture, chaussures de lutte noires.\n\nCouleur dominante (elle doit se voir de loin) : bleu nuit #0E2A5A et or #E8B64C.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Eric (carte Créateur)",
+     "public/createurs/eric/champion.webp"
+    ],
+    [
+     "Eric (carte Classique)",
+     "public/createurs/eric/classique/champion.webp"
+    ],
+    [
+     "Eric (visage)",
+     "public/createurs/eric/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ],
+    [
+     "Logo Blackout Academy",
+     "@page/boa-logo.jpg"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/eric-v2.png"
+  },
+  {
+   "id": "monde-jo-v2",
+   "nom": "Jo · La vendeuse de soins",
+   "groupe": "Boutique",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Jo, vendeuse de la Boutique : bandages et soins des lutteurs blessés, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Jo est une créatrice partenaire du jeu (elle a donné son accord pour son image) : les 2 premières images jointes sont ses illustrations déjà validées. Garde Jo parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Jo, dans son rôle : la vendeuse de soins. Veste officielle du staff médical : blanche à col montant, empiècements rouges aux épaules, liserés or, le logo WBC joint côté cœur, manches retroussées. Pantalon bleu nuit à bande rouge, baskets blanches et rouges. Trousse de soins rouge en bandoulière avec une croix blanche et un petit logo WBC, rouleaux de bandage blanc à la ceinture.\n\nCouleur dominante (elle doit se voir de loin) : blanc et rouge #E5394A.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Jo (carte Classique)",
+     "public/createurs/jo/classique/champion.webp"
+    ],
+    [
+     "Jo (visage)",
+     "public/createurs/jo/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/jo-v2.png"
+  },
+  {
+   "id": "monde-marwan-v2",
+   "nom": "Marwan · Le forain Nemea (1)",
+   "groupe": "Stand d'événement",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Marwan, sponsor, fondateur de la marque Nemea ; il tient le stand Nemea, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Marwan est un créateur partenaire du jeu (il a donné son accord pour son image) : les 1 premières images jointes sont ses illustrations déjà validées. Garde Marwan parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Marwan, dans son rôle : le forain nemea (1). Tenue de la marque NEMEA, exactement dans l'esprit de sa carte jointe (reprends le logo et les couleurs Nemea tels qu'ils y apparaissent) : veste de sport Nemea bien coupée, logo Nemea sur la poitrine et en grand dans le dos, pantalon assorti, baskets. En rappel discret, le logo WBC joint en petit écusson sur la manche gauche.\n\nCouleur dominante (elle doit se voir de loin) : les couleurs Nemea de sa carte.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Marwan (carte Créateur)",
+     "public/createurs/marwan/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/marwan-v2.png"
+  },
+  {
+   "id": "monde-johnny-v2",
+   "nom": "Johnny · Le forain Nemea (2)",
+   "groupe": "Stand d'événement",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Johnny, sponsor, fondateur de la marque Nemea ; il tient le stand Nemea avec Marwan, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Johnny est un créateur partenaire du jeu (il a donné son accord pour son image) : les 1 premières images jointes sont ses illustrations déjà validées. Garde Johnny parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Johnny, dans son rôle : le forain nemea (2). Tenue de la marque NEMEA, exactement dans l'esprit de sa carte jointe (reprends le logo et les couleurs Nemea tels qu'ils y apparaissent) : sweat à capuche Nemea, logo Nemea sur la poitrine, short ou pantalon de sport assorti, baskets. En rappel discret, le logo WBC joint en petit écusson sur la manche gauche. Il doit se distinguer de son associé (autre pièce de la même marque).\n\nCouleur dominante (elle doit se voir de loin) : les couleurs Nemea de sa carte.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Johnny (carte Créateur)",
+     "public/createurs/johnny/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/johnny-v2.png"
+  },
+  {
+   "id": "monde-malik-v2",
+   "nom": "Malik · L'adversaire d'entraînement",
+   "groupe": "Tapis du club",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Malik, adversaire d'entraînement du joueur, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Malik est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Malik parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Malik, dans son rôle : l'adversaire d'entraînement. MAILLOT DE LUTTE OFFICIEL une pièce rouge, motif de flammes orange et or montant sur les flancs, le logo WBC joint sur la poitrine. Genouillère noire à liseré or, chaussures de lutte rouges et noires, serviette bleu nuit brodée d'un petit logo WBC sur une épaule.\n\nCouleur dominante (elle doit se voir de loin) : rouge #E5394A et orange #F2A33A.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Malik (carte Créateur)",
+     "public/createurs/malik/champion.webp"
+    ],
+    [
+     "Malik (carte Classique)",
+     "public/createurs/malik/classique/champion.webp"
+    ],
+    [
+     "Malik (visage)",
+     "public/createurs/malik/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/malik-v2.png"
+  },
+  {
+   "id": "monde-quentin-v2",
+   "nom": "Quentin · Le champion de la place",
+   "groupe": "Île principale",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Quentin, le champion de la place : premier personnage que rencontre le joueur, il annonce l'Île Compétition, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Quentin est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Quentin parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Quentin, dans son rôle : le champion de la place. VESTE DE PODIUM de champion : bleu nuit, larges bandes or sur les épaules et les manches, col montant, le logo WBC joint en petit côté cœur et en très grand dans le dos, ouverte sur un maillot de lutte bleu tapis à liserés or. Médaille d'or autour du cou (ruban rouge), pantalon assorti à bande or, chaussures de lutte dorées.\n\nCouleur dominante (elle doit se voir de loin) : or #E8B64C sur bleu nuit.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Quentin (carte Créateur)",
+     "public/createurs/quentin/champion.webp"
+    ],
+    [
+     "Quentin (carte Classique)",
+     "public/createurs/quentin/classique/champion.webp"
+    ],
+    [
+     "Quentin (visage)",
+     "public/createurs/quentin/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/quentin-v2.png"
+  },
+  {
+   "id": "monde-tengiz-v2",
+   "nom": "Tengiz · Le fantôme voyageur",
+   "groupe": "Fantômes",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Tengiz, adversaire « fantôme » qui se promène partout sur la carte (le jeu le rendra translucide : dessine-le bien opaque), pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Tengiz est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Tengiz parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Tengiz, dans son rôle : le fantôme voyageur. Tenue SOBRE : maillot de lutte une pièce bleu glacier à fins motifs géométriques argent, courte cape de voyage à capuche gris-bleu bordée d'un liseré argent, fermée par une broche ronde reprenant le logo WBC joint. Petit baluchon dans le dos, chaussures de lutte blanches et argent.\n\nCouleur dominante (elle doit se voir de loin) : bleu glacier #8FD3FF et argent.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Tengiz (carte Créateur)",
+     "public/createurs/tengiz/champion.webp"
+    ],
+    [
+     "Tengiz (carte Classique)",
+     "public/createurs/tengiz/classique/champion.webp"
+    ],
+    [
+     "Tengiz (visage)",
+     "public/createurs/tengiz/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/tengiz-v2.png"
+  },
+  {
+   "id": "monde-pedro-v2",
+   "nom": "Pedro · Le pêcheur des cocotiers",
+   "groupe": "Fantômes",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Pedro, « fantôme » qui pêche sous les cocotiers (le jeu le rendra translucide : dessine-le bien opaque), pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Pedro est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Pedro parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Pedro, dans son rôle : le pêcheur des cocotiers. Tenue SOBRE et détendue : veste de kimono noire ouverte à liserés or, petit logo WBC brodé sur le revers, ceinture noire nouée, short de bain bleu tapis à motif de vagues orange, tongs, chapeau de paille à ruban rouge. Canne à pêche en bambou SANGLÉE DANS LE DOS (pas en main), petit panier d'osier à la ceinture.\n\nCouleur dominante (elle doit se voir de loin) : noir, paille #E2C27A et or.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Pedro (carte Créateur)",
+     "public/createurs/pedro/champion.webp"
+    ],
+    [
+     "Pedro (carte Classique)",
+     "public/createurs/pedro/classique/champion.webp"
+    ],
+    [
+     "Pedro (visage)",
+     "public/createurs/pedro/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/pedro-v2.png"
+  },
+  {
+   "id": "monde-coachdavilutte-v2",
+   "nom": "David · Le coach du Pôle",
+   "groupe": "Pôle",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de David, coach de haut niveau, au Pôle, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. David est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde David parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : David, dans son rôle : le coach du pôle. Polo officiel de coach bleu nuit, col et bords de manches rayés rouge et or, le logo WBC joint côté cœur, le mot COACH n'est PAS écrit. Pantalon de survêtement gris anthracite à bande or, chronomètre et sifflet au cou, chaussures de lutte bleu nuit et or, carnet dans la poche arrière.\n\nCouleur dominante (elle doit se voir de loin) : bleu nuit #17396F, rouge et or.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "David (carte Créateur)",
+     "public/createurs/coachdavilutte/champion.webp"
+    ],
+    [
+     "David (carte Classique)",
+     "public/createurs/coachdavilutte/classique/champion.webp"
+    ],
+    [
+     "David (visage)",
+     "public/createurs/coachdavilutte/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/coachdavilutte-v2.png"
+  },
+  {
+   "id": "monde-christophe-v2",
+   "nom": "Christophe · Le maître de l'École",
+   "groupe": "École des lutteurs",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Christophe, professeur de l'École des lutteurs, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Christophe est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Christophe parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Christophe, dans son rôle : le maître de l'école. Veste officielle de professeur : orange vif à col montant, empiècements bleu nuit aux épaules, liserés or, le logo WBC joint en petit côté cœur et en grand dans le dos. Pantalon bleu nuit à bande orange, sifflet au cou, chaussures de lutte, rouleau de schémas tactiques (vierge) glissé à la ceinture.\n\nCouleur dominante (elle doit se voir de loin) : orange #F2A33A et bleu nuit.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Christophe (carte Créateur)",
+     "public/createurs/christophe/champion.webp"
+    ],
+    [
+     "Christophe (carte Classique)",
+     "public/createurs/christophe/classique/champion.webp"
+    ],
+    [
+     "Christophe (visage)",
+     "public/createurs/christophe/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/christophe-v2.png"
+  },
+  {
+   "id": "monde-micka-v2",
+   "nom": "Mika · Le boss de la Carrière",
+   "groupe": "Carrière",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Mika, boss de la Carrière : première nation, puis sixième nation, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Mika est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Mika parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Mika, dans son rôle : le boss de la carrière. Tenue de BOSS FINAL : maillot de lutte une pièce noir à liserés or, le logo WBC joint en grand et tout en OR sur la poitrine. Longue veste de champion noire à doublure rouge, motifs dorés brodés sur les épaules, posée sur les épaules comme une cape. Poignets bandés de noir, chaussures de lutte noires et or.\n\nCouleur dominante (elle doit se voir de loin) : noir et or #E8B64C.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Mika (carte Créateur)",
+     "public/createurs/micka/champion.webp"
+    ],
+    [
+     "Mika (carte Classique)",
+     "public/createurs/micka/classique/champion.webp"
+    ],
+    [
+     "Mika (visage)",
+     "public/createurs/micka/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/micka-v2.png"
+  },
+  {
+   "id": "monde-cocoach-v2",
+   "nom": "Cocoach · Cocoach (personnage de base)",
+   "groupe": "Personnage de base",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Cocoach, coach du joueur, profil de base des personnages, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Cocoach est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Cocoach parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Cocoach, dans son rôle : cocoach (personnage de base). Veste de survêtement officielle bleu tapis à col montant, bandes rouge et or sur les épaules, le logo WBC joint côté cœur. Tee-shirt blanc, pantalon bleu nuit à bande or, sifflet au cou, chaussures de lutte bleu tapis et or.\n\nCouleur dominante (elle doit se voir de loin) : bleu tapis #17396F, rouge et or.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Cocoach (carte Créateur)",
+     "public/createurs/cocoach/champion.webp"
+    ],
+    [
+     "Cocoach (carte Classique)",
+     "public/createurs/cocoach/classique/champion.webp"
+    ],
+    [
+     "Cocoach (visage)",
+     "public/createurs/cocoach/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/cocoach-v2.png"
+  },
+  {
+   "id": "monde-yalouz-v2",
+   "nom": "Yalouz · Le stand Yalouz (1)",
+   "groupe": "Stand édition limitée",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Yalouz, sponsor, fondateur de la marque Yalouz ; il tient le stand Yalouz en édition limitée, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Yalouz est un créateur partenaire du jeu (il a donné son accord pour son image) : les 2 premières images jointes sont ses illustrations déjà validées. Garde Yalouz parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Yalouz, dans son rôle : le stand yalouz (1). Tenue de la marque YALOUZ, comme sur ses images jointes : doudoune sans manches noire matelassée avec le logo « YZ » blanc sur la poitrine, polo noir, lunettes rectangulaires noires, pantalon noir, baskets noires à semelle or. En rappel discret, le logo WBC joint en petit écusson sur la manche gauche.\n\nCouleur dominante (elle doit se voir de loin) : noir et or #E8B64C.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Yalouz (carte Créateur)",
+     "@page/yalouz-createur.png"
+    ],
+    [
+     "Yalouz (présentation)",
+     "@page/yalouz-presentation.png"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/yalouz-v2.png"
+  },
+  {
+   "id": "monde-yanis-v2",
+   "nom": "Yanis · Le stand Yalouz (2)",
+   "groupe": "Stand édition limitée",
+   "quoi": "Fiche personnage : 4 vues en pied (face, trois quarts, profil, dos), tenue officielle WBC",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Yanis, sponsor de la marque Yalouz ; il tient le stand Yalouz en édition limitée, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Yanis est un créateur partenaire du jeu (il a donné son accord pour son image) : les 2 premières images jointes sont ses illustrations déjà validées. Garde Yanis parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Yanis, dans son rôle : le stand yalouz (2). Tenue de la marque YALOUZ, comme sur ses images jointes : tee-shirt rouge ajusté avec le logo « YZ » blanc sur la poitrine, fine chaîne argentée, pantalon de sport noir à bande rouge avec un petit « YZ », baskets blanches. En rappel discret, le logo WBC joint en petit écusson sur la manche gauche.\n\nCouleur dominante (elle doit se voir de loin) : rouge #E5394A.",
+   "note": "Si une des 4 vues manque ou si le personnage change d'une vue à l'autre, redemande : « Refais la fiche, le même personnage exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Yanis (carte Créateur)",
+     "@page/yanis-createur.png"
+    ],
+    [
+     "Yanis (présentation)",
+     "@page/yanis-presentation.png"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/yanis-v2.png"
+  },
+  {
+   "id": "monde-casier-13",
+   "nom": "Le casier n° 13",
+   "groupe": "Objets du monde",
+   "quoi": "Fiche objet : 4 vues (face, trois quarts, profil, dos)",
+   "prompt": "Tu vas créer la FICHE OBJET du « casier n° 13 », un objet secret (easter egg) du monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Cette fiche servira à fabriquer son modèle 3D : il faut voir l'objet en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme la première image jointe) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Couleurs du jeu : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol.\n- Sur la même image, de gauche à droite, le MÊME objet quatre fois, entier, à la même taille, bien séparé : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Porte FERMÉE sur les quatre vues.\n- Formes simples et très lisibles de loin, peu de petits détails.\n\nL'OBJET : un vieux casier de vestiaire en métal, haut et étroit (environ 1,90 m de haut pour 45 cm de large), seul, posé au sol sur quatre petits pieds. Métal bleu nuit patiné, quelques bosses et éraflures, coins renforcés par des cornières dorées usées. Sur la porte : trois fentes d'aération horizontales en haut, une plaque ovale dorée gravée du nombre « 13 » (seul texte autorisé), et en dessous le logo WBC joint, comme un vieil autocollant un peu passé. La porte est fermée par un GROS CADENAS doré en forme de médaille, bien visible. Une lueur orange-or très légère filtre par les fentes et le tour de la porte : on devine un trésor à l'intérieur. Dos et côtés : tôle bleu nuit unie, rivets dorés.\n\nAucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte ni chiffre, aucune signature. Couleur dominante : bleu nuit #0E2A5A et or #E8B64C.",
+   "note": "Si une des 4 vues manque ou si l'objet change d'une vue à l'autre, redemande : « Refais la fiche, le même objet exactement sur les 4 vues. »",
+   "pieces": [
+    [
+     "Style du jeu (Darius)",
+     "public/personnages/darius/champion.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/casier-13.png"
+  }
+ ]
+}

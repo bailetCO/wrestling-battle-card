@@ -1,0 +1,85 @@
+{
+ "titre": "Pièces à joindre — Professeurs incognito",
+ "cle": "wbc-pieces-monde-incognito-v1",
+ "soustitre": "École des lutteurs : Eric, Tony et Resul en professeurs « incognito ». Une fiche par message ChatGPT : joins les images dans l'ordre, colle le prompt. Chaque image montre le personnage sous 4 angles, pour fabriquer ensuite son modèle 3D.",
+ "fiches": [
+  {
+   "id": "monde-eric-incognito",
+   "nom": "Eric · Professeur E., les règles",
+   "groupe": "École des lutteurs",
+   "quoi": "Fiche personnage : 4 vues en pied, tenue de professeur incognito",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Eric, gardien du Vestiaire, pilier de la salle, ancien coach à la tête de la Blackout Academy, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Eric est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Eric parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Eric, en professeur INCOGNITO de l'École des lutteurs (il enseigne les règles et croit que personne ne le reconnaît). Déguisement volontairement raté et drôle, mais tenue soignée : veste de costume bleu nuit à fins liserés or, portée ouverte sur un maillot de lutte bleu tapis, nœud papillon or, petites lunettes rondes à monture dorée et BÉRET bleu nuit trop grand, enfoncé jusqu'aux sourcils (sa barbe dépasse : on le reconnaît tout de suite). Écusson WBC (logo joint) brodé sur la poche de poitrine. Sifflet argenté autour du cou, petit carnet de règles rouge glissé dans la poche de la veste, pantalon de survêtement bleu nuit à bande or, chaussures de lutte noires.\n\nCouleur dominante (elle doit se voir de loin) : bleu nuit #0E2A5A et or #E8B64C, touche rouge #E5394A.",
+   "note": "Même personne que la fiche « Eric · Le gardien du Vestiaire » : seul le look change. Sortie : generations/monde-createurs/eric-incognito.png",
+   "pieces": [
+    [
+     "Eric (carte Créateur)",
+     "public/createurs/eric/champion.webp"
+    ],
+    [
+     "Eric (carte Classique)",
+     "public/createurs/eric/classique/champion.webp"
+    ],
+    [
+     "Eric (visage)",
+     "public/createurs/eric/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ]
+  },
+  {
+   "id": "monde-tony-incognito",
+   "nom": "Tony · Professeur T., les bases",
+   "groupe": "École des lutteurs",
+   "quoi": "Fiche personnage : 4 vues en pied, tenue de professeur incognito",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Tony, forgeron de l'île : il peut assembler n'importe quel objet, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Tony est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Tony parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Tony, en professeur INCOGNITO de l'École des lutteurs (il enseigne les bases et croit que personne ne le reconnaît). Carrure massive, BRAS ÉNORMES : sa BLOUSE BLANCHE de professeur est trop petite pour lui, manches retroussées qui craquent aux biceps, ouverte sur un maillot de lutte bleu nuit à liserés orange. Logo WBC joint sur la poche de poitrine de la blouse. Casquette bleu tapis enfoncée sur la tête, grosses lunettes rectangulaires à monture noire, deux craies et un stylo qui dépassent de la poche, pantalon de survêtement noir à bande or, chaussures de lutte orange et or.\n\nCouleur dominante (elle doit se voir de loin) : blanc et bleu nuit #0E2A5A, touches orange #F2A33A.",
+   "note": "Même personne que la fiche « Tony · Le forgeron » : seul le look change. Sortie : generations/monde-createurs/tony-incognito.png",
+   "pieces": [
+    [
+     "Tony (carte Créateur)",
+     "public/createurs/tony/champion.webp"
+    ],
+    [
+     "Tony (carte Classique)",
+     "public/createurs/tony/classique/champion.webp"
+    ],
+    [
+     "Tony (visage)",
+     "public/createurs/tony/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ]
+  },
+  {
+   "id": "monde-resul-incognito",
+   "nom": "Resul · Professeur R., niveau avancé",
+   "groupe": "École des lutteurs",
+   "quoi": "Fiche personnage : 4 vues en pied, tenue de professeur incognito",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE de Resul, lutteur et facteur de l'île, toujours en maillot de lutte, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Resul est un créateur partenaire du jeu (il a donné son accord pour son image) : les 3 premières images jointes sont ses illustrations déjà validées. Garde Resul parfaitement reconnaissable : MÊME visage, même âge, mêmes cheveux, même barbe éventuelle, même carrure et même couleur de peau. Ensuite vient le logo WBC. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- LA TENUE DOIT EN JETER : tenue de sport OFFICIELLE très travaillée, comme l'équipement d'une grande compétition (coupes nettes, empiècements, bandes, liserés, finitions dorées), aux couleurs et au thème du jeu. Pas de costume de fantaisie, pas d'armure.\n- Style du jeu (comme les cartes jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails, couleur dominante bien visible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux chaussures, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A »), mains ouvertes et VIDES, visage calme.\n- Même visage, même coiffure, même tenue, mêmes couleurs sur les quatre vues. Les accessoires portés (sac, ceinture, tablier, casquette) restent en place ; aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main.\n- Les SEULS logos autorisés sont ceux décrits ci-dessous, reproduits fidèlement d'après les images jointes (même forme, mêmes couleurs, bien lisibles, identiques sur les 4 vues). Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLE PERSONNAGE : Resul, en professeur INCOGNITO de l'École des lutteurs (il enseigne le niveau avancé et croit que personne ne le reconnaît). TOGE DE DIPLÔMÉ bleu tapis à larges revers rouges et galons or, portée ouverte sur son maillot de lutte bleu tapis à liserés or, avec le logo WBC joint en grand sur la poitrine du maillot. Toque carrée de diplômé bleu nuit à pompon or, lunettes de soleil noires (son « déguisement »), écharpe or autour du cou, chaussettes hautes blanches à deux bandes rouges, chaussures de lutte rouge et or.\n\nCouleur dominante (elle doit se voir de loin) : bleu tapis #17396F et rouge #E5394A, galons or #E8B64C.",
+   "note": "Même personne que la fiche « Resul · Le facteur » : seul le look change. Sortie : generations/monde-createurs/resul-incognito.png",
+   "pieces": [
+    [
+     "Resul (carte Créateur)",
+     "public/createurs/resul/champion.webp"
+    ],
+    [
+     "Resul (carte Classique)",
+     "public/createurs/resul/classique/champion.webp"
+    ],
+    [
+     "Resul (visage)",
+     "public/createurs/resul/classique/visage.webp"
+    ],
+    [
+     "Logo WBC",
+     "public/ui/logo.webp"
+    ]
+   ]
+  }
+ ]
+}

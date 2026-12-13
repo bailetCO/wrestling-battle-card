@@ -101,7 +101,7 @@ test('sauvegarde : le personnage se relit, une sauvegarde abîmée est ignorée,
   assert.equal(trouverLutteur(ID_PERSONNAGE).origine, 'Géorgie');
   // Personnage à 3 actions (avant le 06/12/2026) : complété d'office, il entre dans la collection.
   const a3 = depuisSauvegarde({ ...JSON.parse(JSON.stringify(c)), personnage: { ...c.personnage, actions: TROIS }, exemplaires: {}, tutorielFini: false });
-  assert.deepEqual(a3.personnage!.actions, [...TROIS, 'contre']);
+  assert.deepEqual(a3.personnage!.actions, [...TROIS, 'relance']); // la moins chère de la famille qui manque (Relance à 5 depuis le 09/12/2026)
   assert.equal(nbExemplaires(a3, ID_PERSONNAGE), 1);
   // Données abîmées ou trichées : pas de personnage.
   for (const p of [{ source: 'usa', nation: 'japon', actions: [...TROIS, 'contre'] }, { source: SOURCE, nation: 'japon', actions: ['defense', 'parade', 'feinte', 'contre'] }, { source: SOURCE, nation: 'japon', actions: [...TROIS, 'contre', 'parade'] }, 'n\'importe quoi']) {
@@ -141,7 +141,7 @@ test('actions (30/11/2026) : choix libre parmi les 15 actions ordinaires, jamais
   // ses autres choix et sa progression gardés.
   const ancien = { ...JSON.parse(JSON.stringify(c)), personnage: { ...c.personnage, actions: ['tour_hanche', 'matraquage', 'relance', 'feinte'], victoires: 12, deblocages: ['cravate', 'parade', 'esquive'] } };
   const r = depuisSauvegarde(ancien);
-  assert.deepEqual(r.personnage!.actions, ['feinte', 'matraquage', 'relance', 'simple_jambe']);
+  assert.deepEqual(r.personnage!.actions, ['relance', 'feinte', 'matraquage', 'simple_jambe']); // la Relance est une action de sa carte depuis les quatre familles (10/12/2026) : gardée en premier
   assert.equal(r.personnage!.victoires, 12);
   assert.deepEqual(r.personnage!.deblocages, ['parade', 'esquive']);
   assert.equal(verifierActionsPersonnage(SOURCE, actionsEnRegle(SOURCE, ['feinte', 'bras_tire', 'contre']), 3), null);

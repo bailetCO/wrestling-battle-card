@@ -1,7 +1,7 @@
 // Objets de lutteur à l'écran (05/12/2026) : fiche de la carte (4 emplacements, poser, retirer), choix d'un
 // objet, onglet « Objets » de la Collection, pastilles des miniatures. Règles : src/page/objets.ts.
 
-import { EMPLACEMENTS, EMPLACEMENT_DE, EVENEMENT_NOEL, OBJETS_NEMEA, OBJETS_NOEL, TOUS_LES_OBJETS, demandeCase, estNemea, estNoel, lireObjet, nomLocal, coutAction, type DefLutteur, type Emplacement } from '../../moteur';
+import { EMPLACEMENTS, EMPLACEMENT_DE, EVENEMENT_NOEL, OBJETS_NEMEA, OBJETS_NOEL, TOUS_LES_OBJETS, demandeCase, estNemea, estNoel, lireObjet, marqueObjet, nomLocal, coutAction, type DefLutteur, type Emplacement } from '../../moteur';
 import { defJouee, objetsDe, sauver } from '../collection';
 import { NOM_EMPLACEMENT, effetObjet, imageObjet, nbObjets, nomObjet, poserObjet, reglesSerie, reglesSerieNemea, retirerObjet, romain, textesSerie } from '../objets';
 import { estAdmin } from '../dev';
@@ -13,7 +13,7 @@ import { icone } from './icones';
 
 // Icône d'un objet avec son niveau (I, II, III) écrit par le code.
 export const iconeObjet = (id: string, classe = 'obj-ico') =>
-  `<span class="${classe}${estNemea(id) ? ' nemea' : estNoel(id) ? ' noel' : ''}" data-niveau="${lireObjet(id)?.niveau ?? 1}">${icone(imageObjet(id), 'obj-img')}<b>${romain(lireObjet(id)?.niveau ?? 1)}</b></span>`;
+  `<span class="${classe}${estNemea(id) ? ' nemea' : estNoel(id) ? ' noel' : marqueObjet(id) === 'yalouz' ? ' yalouz' : ''}" data-niveau="${lireObjet(id)?.niveau ?? 1}">${icone(imageObjet(id), 'obj-img')}<b>${romain(lireObjet(id)?.niveau ?? 1)}</b></span>`;
 
 // Petites pastilles des objets posés, sur une miniature de carte.
 export function pastillesObjets(id: string): string {
@@ -38,7 +38,7 @@ export function blocObjets(def: DefLutteur): string {
     const precision = a ? ` · case ${ob.case! + 1} : ${echap(nomLocal(def.nation, a))} (coût ${coutAction(jouee, a)})` : '';
     return `<div class="obj-ligne">${iconeObjet(id)}<div><b>${nomObjet(id)}</b><small>${effetObjet(id)}${precision}</small></div><span class="obj-boutons"><button class="secondaire petit-bouton" data-objet-choisir="${e}">Changer</button><button class="lien petit" data-objet-retirer="${e}">Retirer</button></span></div>`;
   }).join('');
-  const badge = textesSerie(ob).map((t) => `<p class="obj-serie-nemea">${t.marque === 'nemea' ? '<span class="badge-nemea">Nemea</span>' : '<span class="badge-noel">❄ Noël</span>'} ${t.texte}</p>`).join('');
+  const badge = textesSerie(ob).map((t) => `<p class="obj-serie-nemea">${t.marque === 'nemea' ? '<span class="badge-nemea">Nemea</span>' : t.marque === 'yalouz' ? '<span class="badge-yalouz">Yalouz</span>' : '<span class="badge-noel">❄ Noël</span>'} ${t.texte}</p>`).join('');
   return `<section class="bloc-objets"><h3>Objets</h3><p class="note">Un objet par emplacement, retirable à tout moment. Les objets comptent partout, en ligne aussi.</p>${badge}${lignes}</section>`;
 }
 

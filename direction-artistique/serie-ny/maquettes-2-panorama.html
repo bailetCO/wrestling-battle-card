@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>WBC — série NY : 3 maquettes de carte</title>
+<meta name="claude:search" content="Série « NY » de Wrestling Battle Card : trois maquettes de carte en panorama (cinq cartes qui forment un seul dessin de New York), avec les détails qui donnent envie de collectionner." />
+<style>
+  :root { --fond:#f4f1ea; --carte:#fff; --encre:#17233a; --doux:#5c667a; --trait:#d9d3c6; --or:#b98512; --accent:#1f4f8f; }
+  @media (prefers-color-scheme: dark) { :root { --fond:#0b1526; --carte:#13213a; --encre:#eef2f8; --doux:#a3aec2; --trait:#263653; --or:#e8b64c; --accent:#8fb6ee; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--encre); font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif; padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px)); }
+  main { max-width:560px; margin:0 auto; }
+  h1 { font-size:1.45rem; line-height:1.2; margin:0 0 6px; text-wrap:balance; }
+  .chapo { color:var(--doux); margin:0 0 12px; }
+  [role=tablist] { position:sticky; top:0; z-index:5; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:8px 0; background:var(--fond); }
+  [role=tab] { font:inherit; font-size:.84rem; font-weight:600; padding:10px 4px; min-height:44px; border-radius:10px; border:1.5px solid var(--trait); background:var(--carte); color:var(--encre); cursor:pointer; }
+  [role=tab][aria-selected=true] { border-color:var(--or); background:var(--or); color:#14110a; }
+  [role=tab]:focus-visible, .puces button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  h2 { font-size:1.15rem; margin:14px 0 2px; text-wrap:balance; }
+  h3 { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--doux); margin:18px 0 6px; }
+  .acc { margin:0 0 12px; color:var(--doux); }
+  ol.details { margin:0; padding:0; list-style:none; counter-reset:d; display:grid; gap:8px; }
+  ol.details li { counter-increment:d; display:grid; grid-template-columns:26px 1fr; gap:10px; align-items:start; }
+  ol.details li::before { content:counter(d); width:26px; height:26px; border-radius:50%; background:var(--or); color:#14110a; font-weight:700; font-size:.82rem; display:grid; place-items:center; }
+  ol.details b { display:block; }
+  ol.details span { color:var(--doux); font-size:.92rem; }
+  .note { font-size:.82rem; color:var(--doux); margin-top:18px; padding-top:12px; border-top:1px solid var(--trait); }
+  .scene { display:flex; justify-content:center; padding:14px 0 2px; }
+  .legende { text-align:center; font-size:.8rem; color:var(--doux); margin:6px 0 0; }
+  .puces { display:flex; justify-content:center; gap:6px; margin:10px 0 0; flex-wrap:wrap; }
+  .puces button { font:inherit; font-size:.78rem; font-weight:600; min-height:36px; padding:6px 10px; border-radius:999px; border:1.5px solid var(--trait); background:var(--carte); color:var(--encre); cursor:pointer; }
+  .puces button[aria-pressed=true] { border-color:var(--q); box-shadow:inset 0 0 0 2px var(--q); }
+
+  .wbc { --q:#5b7fa8; --q2:#17396f; position:relative; width:min(300px, 82vw); aspect-ratio:5/7; border-radius:14px; overflow:hidden; color:#fff; box-shadow:0 14px 34px rgba(0,0,0,.35); container-type:inline-size; isolation:isolate; background:#0b1526; }
+  .wbc svg.art { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .wbc .nom { font-weight:800; letter-spacing:.01em; line-height:1.05; }
+  .wbc .pui { display:grid; place-items:center; border-radius:50%; font-weight:800; color:#2a1c02; background:radial-gradient(circle at 35% 30%, #fff3c4, #e8b64c 55%, #a8770f); border:1.5px solid #fff6d6; font-variant-numeric:tabular-nums; flex:none; }
+  .wbc .stats { display:grid; grid-template-columns:repeat(3,1fr); text-align:center; }
+  .wbc .stats b { display:block; font-size:5.4cqw; line-height:1; font-variant-numeric:tabular-nums; }
+  .wbc .stats span { font-size:2.4cqw; letter-spacing:.08em; text-transform:uppercase; opacity:.85; }
+  .wbc .act { display:grid; grid-template-columns:1fr 1fr; gap:1.1cqw 2cqw; font-size:2.8cqw; }
+  .wbc .act div { display:flex; justify-content:space-between; gap:1cqw; padding:.9cqw 1.8cqw; border-radius:1.6cqw; background:rgba(255,255,255,.12); }
+  .wbc .act i { font-style:normal; font-weight:700; color:#ffe39a; }
+  .wbc .pied { display:flex; justify-content:space-between; align-items:center; font-size:2.2cqw; opacity:.9; letter-spacing:.04em; }
+  .wbc .mot { font-size:2.7cqw; font-style:italic; opacity:.92; line-height:1.25; }
+  .wbc .bande { font-size:2.5cqw; letter-spacing:.08em; text-transform:uppercase; color:#ffe39a; }
+  .wbc .voisin { position:absolute; top:50%; font-size:2.2cqw; font-weight:700; background:rgba(6,17,39,.72); padding:1.4cqw .7cqw; line-height:1; writing-mode:vertical-rl; letter-spacing:.08em; }
+  .wbc .voisin.g { left:0; border-radius:0 1.2cqw 1.2cqw 0; } .wbc .voisin.d { right:0; border-radius:1.2cqw 0 0 1.2cqw; }
+  .pano { display:grid; grid-template-columns:repeat(5,1fr); gap:2px; width:100%; }
+  .pano .wbc { width:100%; border-radius:5px; box-shadow:0 6px 14px rgba(0,0,0,.3); }
+  .pano .wbc > *:not(svg) { display:none; }
+
+  /* 1 : du matin au soir */
+  .v1 .filet { position:absolute; inset:2.2cqw; border:.5cqw solid var(--q); border-radius:3.4cqw; pointer-events:none; box-shadow:0 0 0 .25cqw rgba(255,238,190,.8); }
+  .v1 .tete { position:absolute; left:5cqw; right:5cqw; top:4.6cqw; display:flex; align-items:center; gap:2cqw; }
+  .v1 .tete .h { font-size:2.4cqw; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:rgba(6,17,39,.7); padding:.8cqw 2cqw; border-radius:99px; white-space:nowrap; }
+  .v1 .tete .nom { font-size:6cqw; text-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.75); flex:1; }
+  .v1 .tete .pui { width:11cqw; height:11cqw; font-size:5cqw; }
+  .v1 .bas { position:absolute; left:4.4cqw; right:4.4cqw; bottom:4.4cqw; padding:2.4cqw 3cqw 2cqw; border-radius:3cqw; background:linear-gradient(180deg, rgba(6,17,39,.5), rgba(6,17,39,.82)); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); border:.3cqw solid rgba(255,255,255,.25); display:grid; gap:1.5cqw; }
+
+  /* 2 : la ligne des champions */
+  .v2 .cote { position:absolute; left:0; top:0; bottom:0; width:12cqw; background:linear-gradient(180deg, var(--q), var(--q2)); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:3.2cqw 0; }
+  .v2 .cote .v { writing-mode:vertical-rl; transform:rotate(180deg); font-size:5.4cqw; font-weight:800; letter-spacing:.06em; white-space:nowrap; }
+  .v2 .cote .pui { width:9.2cqw; height:9.2cqw; font-size:4.2cqw; }
+  .v2 .cote .ny { font-size:3.2cqw; font-weight:800; border:.4cqw solid #fff; border-radius:1.2cqw; padding:.2cqw 1cqw; }
+  .v2 .bas { position:absolute; left:12cqw; right:0; bottom:0; padding:3cqw 3.2cqw 2.6cqw; background:rgba(6,17,39,.93); display:grid; gap:1.5cqw; border-top:.5cqw solid rgba(255,255,255,.2); }
+  .v2 .station { position:absolute; left:14.5cqw; right:0; bottom:55cqw; text-align:left; font-size:2.5cqw; font-weight:700; letter-spacing:.12em; text-transform:uppercase; text-shadow:0 .3cqw .8cqw rgba(0,0,0,.9); }
+  .v2 .ticket { position:absolute; right:3cqw; top:3cqw; font-size:2.3cqw; font-weight:700; letter-spacing:.08em; background:#f3eee2; color:#17233a; padding:1cqw 2cqw; border-radius:1cqw; border-left:1.2cqw solid var(--q); transform:rotate(3deg); box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.4); }
+
+  /* 3 : nuit de victoire */
+  .v3 .lueur { position:absolute; inset:0; background:linear-gradient(112deg, transparent 32%, rgba(255,255,255,.42) 45%, rgba(150,215,255,.3) 50%, rgba(255,205,140,.3) 55%, transparent 68%); background-size:260% 100%; mix-blend-mode:soft-light; animation:reflet 5s ease-in-out infinite; pointer-events:none; }
+  @keyframes reflet { 0% { background-position:120% 0; } 60%,100% { background-position:-60% 0; } }
+  @keyframes scintille { 0%,100% { opacity:.25; } 50% { opacity:1; } }
+  .v3 svg .sc { animation:scintille 2.6s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .v3 .lueur { animation:none; background-position:30% 0; } .v3 svg .sc { animation:none; opacity:.8; } }
+  .v3 .cadre { position:absolute; inset:2.2cqw; border-radius:3.4cqw; pointer-events:none; border:.5cqw solid transparent; background:linear-gradient(135deg, #fff3c4, #e8b64c 30%, #7a5208 50%, #e8b64c 70%, #fff3c4) border-box; -webkit-mask:linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); }
+  .v3 .tete { position:absolute; left:5.4cqw; right:5.4cqw; top:5cqw; display:flex; align-items:flex-start; gap:2cqw; }
+  .v3 .tete .nom { font-size:6.4cqw; flex:1; text-shadow:0 .4cqw 1.4cqw rgba(0,0,0,.9); }
+  .v3 .tete .nom small { display:block; font-size:2.4cqw; letter-spacing:.14em; text-transform:uppercase; color:#ffe39a; font-weight:700; margin-bottom:.6cqw; }
+  .v3 .tete .pui { width:11cqw; height:11cqw; font-size:5cqw; }
+  .v3 .sceau { position:absolute; right:6cqw; top:19cqw; width:21cqw; height:21cqw; border-radius:50%; border:.6cqw double #ffe39a; color:#ffe39a; display:grid; place-items:center; text-align:center; transform:rotate(-12deg); font-size:2.1cqw; font-weight:700; letter-spacing:.06em; line-height:1.25; text-transform:uppercase; background:rgba(6,17,39,.45); }
+  .v3 .sceau b { display:block; font-size:4.6cqw; letter-spacing:0; line-height:1.1; }
+  .v3 .bas { position:absolute; left:0; right:0; bottom:0; padding:8cqw 5.4cqw 5cqw; background:linear-gradient(180deg, transparent, rgba(4,10,26,.92) 30%); display:grid; gap:1.5cqw; }
+</style>
+</head>
+<body>
+<main>
+<h1>Série « NY » : le panorama, 3 versions</h1>
+<p class="chapo">Les cinq cartes des champions, posées côte à côte, forment un seul dessin de New York. Trois façons de le faire, avec les petits détails qui donnent envie de les garder. Dessins provisoires, chiffres d’exemple.</p>
+<div role="tablist" aria-label="Maquettes"><button type="button" role="tab" data-k="1" aria-selected="true">1 · Matin au soir</button><button type="button" role="tab" data-k="2" aria-selected="false">2 · La ligne</button><button type="button" role="tab" data-k="3" aria-selected="false">3 · Nuit de victoire</button></div>
+
+<section class="plan" data-k="1">
+<h2>1 — Du matin au soir</h2>
+<p class="acc">Le panorama traverse une journée : l’aube à Harlem, midi sur le parc, le coucher du soleil à Midtown, la nuit à Wall Street.</p>
+<div class="pano" id="p1"></div><p class="legende">Les cinq cartes réunies</p>
+<div class="scene"><div class="wbc v1" id="c1"></div></div><div class="puces" data-pour="c1"></div>
+<h3>Les détails à remarquer</h3>
+<ol class="details">
+<li><div><b>L’heure sur chaque carte</b><span>Une pastille « 6 h », « 12 h », « 18 h »… : la lumière change d’une carte à l’autre, sans coupure.</span></div></li>
+<li><div><b>Le pigeon caché</b><span>Un petit pigeon blanc est posé quelque part sur chaque carte, jamais au même endroit. À chercher.</span></div></li>
+<li><div><b>Le mot du champion</b><span>Une phrase courte, la sienne, en italique : chaque carte a une voix.</span></div></li>
+<li><div><b>Les repères de raccord</b><span>Sur les bords, « ◂ 2 » et « 4 ▸ » disent quelle carte vient à côté.</span></div></li>
+</ol>
+</section>
+
+<section class="plan" data-k="2" hidden>
+<h2>2 — La ligne des champions</h2>
+<p class="acc">La ligne de métro du jeu court d’une carte à l’autre. Chaque carte est une station : celle de l’arène du champion.</p>
+<div class="pano" id="p2"></div><p class="legende">Les cinq cartes réunies : la ligne est complète</p>
+<div class="scene"><div class="wbc v2" id="c2"></div></div><div class="puces" data-pour="c2"></div>
+<h3>Les détails à remarquer</h3>
+<ol class="details">
+<li><div><b>La ligne qui continue</b><span>Le trait rose passe d’une carte à l’autre ; le rond de la station porte le numéro de la carte.</span></div></li>
+<li><div><b>Le ticket composté</b><span>En haut, un petit ticket à la couleur du quartier, comme un souvenir du trajet.</span></div></li>
+<li><div><b>Le nom à la verticale</b><span>Sur une bande à la couleur du quartier : rangées, les cinq cartes font un arc-en-ciel de quartiers.</span></div></li>
+<li><div><b>Le plan dans la collection</b><span>Une station s’allume sur le plan du métro à chaque carte gagnée ; la ligne complète, un cadre doré.</span></div></li>
+</ol>
+</section>
+
+<section class="plan" data-k="3" hidden>
+<h2>3 — Nuit de victoire</h2>
+<p class="acc">New York de nuit. Sur chaque carte, l’arène du champion brille, et la carte garde la trace de ta victoire.</p>
+<div class="pano" id="p3"></div><p class="legende">Les cinq cartes réunies</p>
+<div class="scene"><div class="wbc v3" id="c3"></div></div><div class="puces" data-pour="c3"></div>
+<h3>Les détails à remarquer</h3>
+<ol class="details">
+<li><div><b>Le sceau de ta victoire</b><span>La date et le score du jour où tu as battu le champion sont imprimés sur ta carte : aucune autre n’est pareille.</span></div></li>
+<li><div><b>L’arène qui brille</b><span>Dans le décor, l’arène du quartier est la seule lumière dorée : on reconnaît la carte de loin.</span></div></li>
+<li><div><b>Les fenêtres qui scintillent</b><span>Seules les fenêtres et les étoiles brillent sous le reflet ; le reste reste mat, comme une vraie carte brillante.</span></div></li>
+<li><div><b>Le visage dans le ciel</b><span>Le portrait du champion, très pâle, géant au-dessus de la ville.</span></div></li>
+</ol>
+</section>
+
+<p class="note">Inspiration : les cartes à collectionner très illustrées (dessin qui continue d’une carte à l’autre, détails cachés, reflet posé sur une partie du dessin seulement). Aucun cadre, logo ni personnage d’un autre jeu n’est repris.</p>
+</main>
+<script>
+const C = [
+  { nom:'Tyrell Banks', q:'Harlem', style:'Attaquant', c:'#b5654a', c2:'#7a3a28', n:1, pui:84, s:[88,61,74], h:'6 h', mot:'« À Harlem, on attaque d’abord. On discute après. »' },
+  { nom:'Grace Whitman', q:'Upper East Side', style:'Technicienne', c:'#c9a24a', c2:'#8a6a1e', n:2, pui:86, s:[72,78,80], h:'12 h', mot:'« Une prise propre vaut mieux que dix prises fortes. »' },
+  { nom:'Jake Morrow', q:'Midtown', style:'Équilibré', c:'#5b7fa8', c2:'#17396f', n:3, pui:88, s:[80,76,82], h:'18 h', mot:'« Je n’ai pas de point faible. Cherche, tu verras. »' },
+  { nom:'Lena Santoro', q:'Village', style:'Rusée', c:'#7a9a52', c2:'#3e5a2a', n:4, pui:85, s:[70,84,77], h:'21 h', mot:'« Tu regardais ma main gauche ? Dommage. »' },
+  { nom:'Victor Stern', q:'Wall Street', style:'Finisseur', c:'#8a6aa8', c2:'#40305e', n:5, pui:91, s:[92,66,79], h:'Minuit', mot:'« Je ne commence pas les combats. Je les termine. »' },
+];
+const ACT = [['Passage dans le dos','2'],['Décalage','1'],['Ramassement','3'],['Souplesse','4']];
+const h = (a) => { const v = Math.sin(a * 12.9898) * 43758.5453; return v - Math.floor(v); };
+const PIGEON = [[150, 318], [395, 262], [92, 371], [330, 297], [228, 246]];
+// Le grand dessin : 2500 × 700, découpé en 5 tranches. mode : 'jour' (matin au soir), 'ligne', 'nuit'.
+function art(i, mode, o = {}) {
+  const x0 = i * 500, p = [], id = 'g' + Math.random().toString(36).slice(2, 8), nuit = mode === 'nuit';
+  const ciel = nuit ? ['#0a1030', '#141c4a', '#1a2a66', '#141c4a', '#0a1030'] : mode === 'jour' ? ['#f7c9a3', '#8fc7ee', '#f2a25c', '#7a5aa0', '#101a44'] : ['#ffd9a8', '#f4b183', '#e58a8a', '#b877b0', '#6a5aa8'];
+  p.push(`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="2500" y2="0">${ciel.map((c, k) => `<stop offset="${.1 + k * .2}" stop-color="${c}"/>`).join('')}</linearGradient>
+    <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".7" stop-color="#fff" stop-opacity=".22"/></linearGradient></defs>`);
+  p.push(`<rect x="0" y="0" width="2500" height="1000" fill="url(#${id})"/><rect x="0" y="0" width="2500" height="760" fill="url(#${id}v)"/>`);
+  if (mode === 'jour') { p.push(`<circle cx="700" cy="150" r="46" fill="#fff8d8" opacity=".9"/><circle cx="1320" cy="400" r="110" fill="#ffe1a0" opacity=".9"/><circle cx="2300" cy="140" r="34" fill="#f4f6ff"/>`); }
+  if (mode !== 'ligne') for (let k = 0; k < 90; k++) { const x = (nuit ? 0 : 1650) + h(k + 300) * (nuit ? 2500 : 850), y = 20 + h(k + 400) * 330; p.push(`<circle class="${k % 3 ? '' : 'sc'}" style="animation-delay:${(h(k) * 2.6).toFixed(2)}s" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${1.5 + h(k + 5) * 2}" fill="#fff" opacity="${nuit ? .9 : Math.min(.9, (x - 1650) / 500)}"/>`); }
+  if (nuit) p.push(`<circle cx="1250" cy="150" r="60" fill="#f4f6ff" opacity=".92"/>`);
+  if (o.fantome) { const q = C[i]; p.push(`<g transform="translate(${x0 + 250} 250) scale(4.2)" opacity=".24"><circle cx="0" cy="0" r="24" fill="#fff"/><path d="M-24 -4 Q0 -36 24 -4 Q0 -16 -24 -4 Z" fill="${q.c}"/><path d="M-36 60 Q0 22 36 60 L36 90 L-36 90 Z" fill="#fff"/></g>`); }
+  for (let k = 0; k < 150; k++) { const x = k * 17 - 20, w = 14 + h(k) * 22, t = 105 + h(k + 50) * 140 + Math.sin(k / 150 * Math.PI * 3) * 45; p.push(`<rect x="${x}" y="${470 - t}" width="${w}" height="${t + 60}" fill="${nuit ? '#0c1238' : '#2a2f5a'}" opacity="${nuit ? .85 : .5}"/>`); }
+  for (let k = 0; k < 70; k++) {
+    const x = k * 37 - 10, qi = Math.max(0, Math.min(4, Math.floor(x / 500))), q = C[qi], w = 30 + h(k + 9) * 34, t = 90 + h(k + 90) * 150;
+    const sombre = nuit || (mode === 'jour' && qi >= 3);
+    p.push(`<rect x="${x}" y="${560 - t}" width="${w}" height="${t + 40}" fill="${k % 2 ? q.c : q.c2}"${nuit ? ' opacity=".55"' : ''}/>`);
+    if (nuit) p.push(`<rect x="${x}" y="${560 - t}" width="${w}" height="${t + 40}" fill="#060b22" opacity=".55"/>`);
+    for (let a = 0; a < 5; a++) for (let b = 0; b < Math.floor(t / 26); b++) if (h(k * 31 + a * 7 + b) > (sombre ? .45 : .72)) p.push(`<rect class="${nuit && (a + b) % 3 === 0 ? 'sc' : ''}" style="animation-delay:${(h(k + a + b) * 2.6).toFixed(2)}s" x="${x + 4 + a * (w - 8) / 5}" y="${570 - t + b * 26}" width="${(w - 8) / 5 - 2}" height="12" fill="${sombre ? '#ffe39a' : '#f4f6ff'}" opacity="${sombre ? .95 : .55}"/>`);
+  }
+  if (o.arene) for (let a = 0; a < 5; a++) { const ax = a * 500 + 372; p.push(`<circle cx="${ax}" cy="520" r="90" fill="#ffd66b" opacity=".22"/><rect x="${ax - 52}" y="506" width="104" height="40" fill="#f3e2b0"/><rect x="${ax - 58}" y="498" width="116" height="10" fill="${C[a].c}"/><path d="M${ax - 40} 498 Q${ax} 440 ${ax + 40} 498 Z" fill="#f2c24a"/>`); }
+  p.push(`<rect x="0" y="545" width="2500" height="500" fill="${nuit ? '#1d2233' : '#3a3f4c'}"/><rect x="0" y="545" width="2500" height="10" fill="${nuit ? '#6a6f80' : '#c9c2b2'}"/>`);
+  if (mode === 'ligne') { p.push(`<path d="M-20 660 L2520 660" stroke="#fff" stroke-width="20" fill="none"/><path d="M-20 660 L2520 660" stroke="#d6336c" stroke-width="11" fill="none"/>`);
+    for (let a = 0; a < 5; a++) p.push(`<circle cx="${a * 500 + 250}" cy="660" r="24" fill="#fff" stroke="#d6336c" stroke-width="7"/><text x="${a * 500 + 250}" y="671" font-size="30" font-weight="800" text-anchor="middle" fill="#17233a" font-family="system-ui,sans-serif">${a + 1}</text>`); }
+  else for (let k = 0; k < 40; k++) p.push(`<rect x="${k * 70}" y="640" width="36" height="6" fill="#f2c94c" opacity="${nuit ? .6 : 1}"/>`);
+  if (o.pigeon) for (let a = 0; a < 5; a++) { const [px, py] = PIGEON[a]; p.push(`<g transform="translate(${a * 500 + px} ${py})"><ellipse cx="0" cy="0" rx="7" ry="5" fill="#fff"/><circle cx="6" cy="-4" r="3.4" fill="#fff"/><path d="M9 -4 L13 -3 L9 -2 Z" fill="#f2a33a"/><path d="M-7 0 L-13 -3 L-8 3 Z" fill="#dfe4ee"/></g>`); }
+  for (let a = 0; a < 5; a++) { const q = C[a], cx = a * 500 + (mode === 'ligne' ? 250 : 215), by = mode === 'ligne' ? 618 : 606;
+    p.push(`<g transform="translate(${cx} ${by})"><ellipse cx="0" cy="0" rx="46" ry="8" fill="#000" opacity=".3"/>
+      <path d="M-20 0 L-24 -70 L-6 -72 L-2 0 Z M2 0 L6 -72 L24 -70 L20 0 Z" fill="#17233a"/>
+      <path d="M-30 -70 L-36 -150 Q0 -172 36 -150 L30 -70 Z" fill="${q.c}" stroke="#17233a" stroke-width="3"/>
+      <path d="M-36 -148 L-62 -96 L-50 -88 L-28 -122 Z M36 -148 L62 -96 L50 -88 L28 -122 Z" fill="#e2b48c" stroke="#17233a" stroke-width="3"/>
+      <path d="M-12 -150 L0 -120 L12 -150" fill="none" stroke="#ffe39a" stroke-width="4"/>
+      <circle cx="0" cy="-186" r="24" fill="#e2b48c" stroke="#17233a" stroke-width="3"/><path d="M-24 -190 Q0 -222 24 -190 Q0 -202 -24 -190 Z" fill="#17233a"/></g>`); }
+  return `<svg class="art" viewBox="${x0} ${o.haut ?? 190} 500 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${p.join('')}</svg>`;
+}
+const stats = (c) => `<div class="stats"><div><b>${c.s[0]}</b><span>Force</span></div><div><b>${c.s[1]}</b><span>Récup.</span></div><div><b>${c.s[2]}</b><span>Endurance</span></div></div>`;
+const act = () => `<div class="act">${ACT.map(([a, n]) => `<div><span>${a}</span><i>${n}</i></div>`).join('')}</div>`;
+const pied = (c) => `<div class="pied"><span>WBC Studio</span><span>NY ${c.n}/5 ★★★★</span></div>`;
+const voisins = (c) => `${c.n > 1 ? `<span class="voisin g">◂ ${c.n - 1}</span>` : ''}${c.n < 5 ? `<span class="voisin d">${c.n + 1} ▸</span>` : ''}`;
+const A = { c1: (i) => art(i, 'jour', { pigeon: true }), c2: (i) => art(i, 'ligne', { haut: 215 }), c3: (i) => art(i, 'nuit', { arene: true, fantome: true }) };
+const M = {
+  c1: (c, i) => `${A.c1(i)}<div class="filet"></div>${voisins(c)}<div class="tete"><span class="h">${c.h}</span><span class="nom">${c.nom}</span><span class="pui">${c.pui}</span></div><div class="bas"><div class="bande">${c.q} · ${c.style}</div><div class="mot">${c.mot}</div>${stats(c)}${act()}${pied(c)}</div>`,
+  c2: (c, i) => `${A.c2(i)}<span class="ticket">NY · ${c.q}</span><div class="station">Station ${c.q}</div><div class="cote"><span class="pui">${c.pui}</span><span class="v">${c.nom}</span><span class="ny">NY</span></div><div class="bas"><div class="bande">États-Unis · ${c.style}</div>${stats(c)}${act()}${pied(c)}</div>`,
+  c3: (c, i) => `${A.c3(i)}<div class="lueur"></div><div class="cadre"></div><div class="tete"><span class="nom"><small>Champion de ${c.q}</small>${c.nom}</span><span class="pui">${c.pui}</span></div><div class="sceau"><span>Battu le<b>11/12</b>2026 · 8–3</span></div><div class="bas"><div class="bande">États-Unis · ${c.style}</div>${stats(c)}${act()}${pied(c)}</div>`,
+};
+function poser(id, i) { const e = document.getElementById(id), c = C[i]; e.style.setProperty('--q', c.c); e.style.setProperty('--q2', c.c2); e.innerHTML = M[id](c, i); }
+document.querySelectorAll('.puces').forEach((z) => {
+  const id = z.dataset.pour;
+  C.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c.q; b.style.setProperty('--q', c.c); b.setAttribute('aria-pressed', String(i === 2));
+    b.addEventListener('click', () => { z.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); poser(id, i); }); z.append(b); });
+  poser(id, 2);
+});
+for (const k of [1, 2, 3]) document.getElementById('p' + k).innerHTML = C.map((c, i) => `<div class="wbc v${k}">${A['c' + k](i).replace(/viewBox="(\d+) \d+ /, 'viewBox="$1 60 ')}</div>`).join('');
+const onglets = [...document.querySelectorAll('[role=tab]')], plans = [...document.querySelectorAll('.plan')];
+onglets.forEach((b) => b.addEventListener('click', () => { onglets.forEach((o) => o.setAttribute('aria-selected', String(o === b))); plans.forEach((p) => { p.hidden = p.dataset.k !== b.dataset.k; }); }));
+</script>
+</body>
+</html>

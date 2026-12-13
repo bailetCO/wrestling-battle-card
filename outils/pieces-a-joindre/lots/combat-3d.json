@@ -1,0 +1,368 @@
+{
+ "titre": "Pièces à joindre — Combat 3D : tapis, lutteurs d’essai, techniques",
+ "soustitre": "Les dessins de référence du nouveau combat en 3D : le tapis, deux lutteurs d’essai (rouge et bleu), puis une planche technique en 3 étapes pour chacune des 20 actions du jeu. Fais d’abord le tapis et les deux lutteurs. Une fiche par message ChatGPT.",
+ "cle": "wbc-pieces-combat-3d-v1",
+ "fiches": [
+  {
+   "id": "combat3d-tapis",
+   "nom": "Le tapis de lutte (vu de dessus)",
+   "groupe": "Décor",
+   "quoi": "Texture carrée du tapis, pour le sol du combat 3D",
+   "prompt": "Tu vas créer la TEXTURE d'un TAPIS DE LUTTE olympique vu EXACTEMENT DE DESSUS (vue en plan, sans perspective, sans ombre), pour un jeu mobile de lutte, Wrestling Battle Card (WBC).\n- Format CARRÉ 1024 × 1024, le tapis remplit toute l'image, bords nets.\n- Le tapis réglementaire : un grand carré bleu tapis #17396F ; au centre, un grand DISQUE de combat (environ 80 % de la largeur) jaune-orangé #F2A33A ; tout autour de ce disque, à l'intérieur, une BANDE circulaire ROUGE #E5394A (la zone de passivité, environ 1/9 du rayon) ; au centre exact, un petit CERCLE central tracé d'un fin trait blanc (environ 1/9 du diamètre).\n- Surface mate légèrement texturée (bâche de tapis), couleurs en aplats, propre et lisible de loin.\n- Aucun logo, aucun texte, aucun chiffre, aucun personnage, aucun objet.",
+   "note": "Sert de sol au combat 3D : le disque orange est la zone de combat, sortir du disque donne 1 point à l’adversaire.",
+   "pieces": [
+    [
+     "Style du jeu : illustration",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/tapis.png"
+  },
+  {
+   "id": "combat3d-lutteur-rouge",
+   "nom": "Lutteur d’essai · maillot rouge",
+   "groupe": "Lutteurs d’essai",
+   "quoi": "Fiche 4 vues d’un lutteur neutre, pour le premier modèle 3D du combat",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE d'un LUTTEUR D'ESSAI en maillot ROUGE, pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Personnage INVENTÉ et volontairement neutre (il ne doit ressembler à aucune personne réelle). Les images jointes montrent le style du jeu et la mise en page d'une fiche (reprends le STYLE et la mise en page, pas les personnages). Cette fiche servira à fabriquer son modèle 3D animé.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Proportions légèrement stylisées pour un personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée, sans texte.\n- Le MÊME personnage quatre fois, en pied, à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose en « A » : debout, jambes légèrement écartées, bras un peu écartés du corps, mains ouvertes et vides.\n\nLE PERSONNAGE : un lutteur athlétique d'environ 20 ans, cheveux bruns très courts, visage simple et déterminé. MAILLOT DE LUTTE une pièce (singlet) ROUGE #E5394A uni à fins liserés or, chaussures de lutte montantes de la même couleur, rien d'autre (pas de casque, pas de genouillères, pas de bijou).",
+   "note": "Deux lutteurs identiques, seul le maillot change (rouge et bleu, comme en compétition).",
+   "pieces": [
+    [
+     "Style du jeu : Darius",
+     "public/personnages/darius/visage.webp"
+    ],
+    [
+     "Style du jeu : illustration",
+     "public/ui/fonds/carriere.webp"
+    ],
+    [
+     "Mise en page : fiche de l’aventurier",
+     "generations/monde-avatars/aventurier.png"
+    ]
+   ],
+   "sortie": "generations/combat-3d/lutteur-rouge.png"
+  },
+  {
+   "id": "combat3d-lutteur-bleu",
+   "nom": "Lutteur d’essai · maillot bleu",
+   "groupe": "Lutteurs d’essai",
+   "quoi": "Fiche 4 vues d’un lutteur neutre, pour le premier modèle 3D du combat",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE d'un LUTTEUR D'ESSAI en maillot BLEU, pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Personnage INVENTÉ et volontairement neutre (il ne doit ressembler à aucune personne réelle). Les images jointes montrent le style du jeu et la mise en page d'une fiche (reprends le STYLE et la mise en page, pas les personnages). Cette fiche servira à fabriquer son modèle 3D animé.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Proportions légèrement stylisées pour un personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor, sans ombre portée, sans texte.\n- Le MÊME personnage quatre fois, en pied, à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose en « A » : debout, jambes légèrement écartées, bras un peu écartés du corps, mains ouvertes et vides.\n\nLE PERSONNAGE : un lutteur athlétique d'environ 20 ans, cheveux bruns très courts, visage simple et déterminé. MAILLOT DE LUTTE une pièce (singlet) BLEU #2F62C0 uni à fins liserés or, chaussures de lutte montantes de la même couleur, rien d'autre (pas de casque, pas de genouillères, pas de bijou).",
+   "note": "Deux lutteurs identiques, seul le maillot change (rouge et bleu, comme en compétition).",
+   "pieces": [
+    [
+     "Style du jeu : Darius",
+     "public/personnages/darius/visage.webp"
+    ],
+    [
+     "Style du jeu : illustration",
+     "public/ui/fonds/carriere.webp"
+    ],
+    [
+     "Mise en page : fiche de l’aventurier",
+     "generations/monde-avatars/aventurier.png"
+    ]
+   ],
+   "sortie": "generations/combat-3d/lutteur-bleu.png"
+  },
+  {
+   "id": "combat3d-attaque-base",
+   "nom": "Attaque",
+   "groupe": "Attaques",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Attaque », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Attaque » : ROUGE avance, saisit BLEU au bras et à la nuque, le déséquilibre vers l'avant et l'amène au sol sur le ventre, puis passe derrière lui.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-attaque-base.png"
+  },
+  {
+   "id": "combat3d-simple-jambe",
+   "nom": "Simple jambe",
+   "groupe": "Attaques",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Simple jambe », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Simple jambe » : ROUGE baisse son niveau, plonge et saisit UNE jambe de BLEU à deux bras (tête contre la hanche), se relève en soulevant cette jambe, puis fait tomber BLEU sur le tapis.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-simple-jambe.png"
+  },
+  {
+   "id": "combat3d-double-jambe",
+   "nom": "Double jambe",
+   "groupe": "Attaques",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Double jambe », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Double jambe » : ROUGE baisse son niveau, plonge vers l'avant et enserre LES DEUX jambes de BLEU derrière les genoux, épaule dans le ventre, puis pousse et renverse BLEU sur le dos.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-double-jambe.png"
+  },
+  {
+   "id": "combat3d-ceinture-arriere",
+   "nom": "Ceinture arrière",
+   "groupe": "Attaques",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Ceinture arrière », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Ceinture arrière » : ROUGE passe dans le dos de BLEU, le ceinture à la taille par l'arrière, le soulève légèrement et le ramène au sol devant lui, en contrôle.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-ceinture-arriere.png"
+  },
+  {
+   "id": "combat3d-bras-roule",
+   "nom": "Bras roulé",
+   "groupe": "Attaques",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Bras roulé », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Bras roulé » : ROUGE saisit le bras de BLEU, pivote dos à lui en enroulant ce bras sur son épaule, se laisse rouler vers l'avant : BLEU passe par-dessus et tombe sur le dos.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-bras-roule.png"
+  },
+  {
+   "id": "combat3d-grande-projection",
+   "nom": "Grande projection",
+   "groupe": "Attaques",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Grande projection », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Grande projection » : ROUGE ceinture BLEU corps à corps, le soulève haut, les pieds de BLEU décollent nettement, et le projette en arc de grande amplitude sur le dos.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-grande-projection.png"
+  },
+  {
+   "id": "combat3d-german-suplex",
+   "nom": "German suplex",
+   "groupe": "Attaques",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « German suplex », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « German suplex » : ROUGE ceinture BLEU par-derrière à la taille, se cambre en pont vers l'arrière et projette BLEU par-dessus lui, épaules sur le tapis.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-german-suplex.png"
+  },
+  {
+   "id": "combat3d-bras-tire",
+   "nom": "Bras tiré",
+   "groupe": "Attaques",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Bras tiré », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Bras tiré » : ROUGE saisit un bras de BLEU à deux mains (poignet et triceps), le tire sèchement devant lui en diagonale et passe dans son dos.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-bras-tire.png"
+  },
+  {
+   "id": "combat3d-sortie-zone",
+   "nom": "Sortie de zone",
+   "groupe": "Attaques",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Sortie de zone », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Sortie de zone » : ROUGE, bien bas sur ses appuis, pousse BLEU poitrine contre poitrine vers le bord ; BLEU recule et pose un pied hors du disque orange, dans la zone bleue.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-sortie-zone.png"
+  },
+  {
+   "id": "combat3d-tour-hanche",
+   "nom": "Tour de hanche",
+   "groupe": "Attaques",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Tour de hanche », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Tour de hanche » : ROUGE saisit la tête et le bras de BLEU, pivote, place sa hanche devant lui et le fait basculer par-dessus sa hanche ; BLEU tombe sur le dos.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-tour-hanche.png"
+  },
+  {
+   "id": "combat3d-defense",
+   "nom": "Défense",
+   "groupe": "Défenses",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Défense », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Défense » : ROUGE attaque aux jambes ; BLEU reste solide en garde basse, bras devant, bloque l'attaque avec ses mains sur les épaules de ROUGE et le repousse.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-defense.png"
+  },
+  {
+   "id": "combat3d-parade",
+   "nom": "Parade",
+   "groupe": "Défenses",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Parade », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Parade » : ROUGE tend les bras pour saisir ; BLEU écarte ses bras d'un geste vif des deux mains vers l'extérieur et garde la distance.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-parade.png"
+  },
+  {
+   "id": "combat3d-esquive",
+   "nom": "Esquive",
+   "groupe": "Défenses",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Esquive », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Esquive » : ROUGE plonge vers l'avant ; BLEU fait un pas de côté en pivotant, ROUGE passe dans le vide, emporté par son élan.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-esquive.png"
+  },
+  {
+   "id": "combat3d-sprawl",
+   "nom": "Sprawl",
+   "groupe": "Défenses",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Sprawl », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Sprawl » : ROUGE plonge aux jambes ; BLEU jette ses deux jambes loin en arrière, hanches vers le sol, et écrase ROUGE sous son poids, mains sur son dos.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-sprawl.png"
+  },
+  {
+   "id": "combat3d-contre",
+   "nom": "Contre",
+   "groupe": "Contres",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Contre », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Contre » : ROUGE attaque ; BLEU absorbe l'attaque, saisit ROUGE au passage et retourne son élan contre lui : c'est ROUGE qui tombe.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-contre.png"
+  },
+  {
+   "id": "combat3d-relance",
+   "nom": "Relance",
+   "groupe": "Contres",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Relance », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Relance » : BLEU vient de bloquer une attaque de ROUGE ; il enchaîne aussitôt en attaquant à son tour pendant que ROUGE est déséquilibré.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-relance.png"
+  },
+  {
+   "id": "combat3d-cravate",
+   "nom": "Cravate",
+   "groupe": "Contres",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Cravate », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Cravate » : ROUGE plonge tête en avant ; BLEU enserre sa tête et un bras sous son aisselle (cravate de face), le bloque et le fait tourner au sol.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-cravate.png"
+  },
+  {
+   "id": "combat3d-feinte",
+   "nom": "Feinte",
+   "groupe": "Feintes",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Feinte », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Feinte » : ROUGE fait semblant d'attaquer en haut, d'un geste vif des épaules et des mains ; BLEU réagit en se redressant et se découvre.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-feinte.png"
+  },
+  {
+   "id": "combat3d-matraquage",
+   "nom": "Matraquage",
+   "groupe": "Feintes",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Matraquage », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Matraquage » : ROUGE harcèle BLEU par une série de petites saisies et de tapes sur la nuque et les bras, sans attaquer franchement ; BLEU, agacé, baisse sa garde.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-matraquage.png"
+  },
+  {
+   "id": "combat3d-changement-niveau",
+   "nom": "Changement de niveau",
+   "groupe": "Feintes",
+   "quoi": "Planche technique en 3 étapes (référence pour l’animation et la cinématique)",
+   "prompt": "Tu vas créer une PLANCHE TECHNIQUE de lutte olympique, la technique « Changement de niveau », pour le combat en 3D de Wrestling Battle Card (WBC), un jeu mobile de lutte. Elle servira de RÉFÉRENCE pour animer la technique : le geste doit être juste, comme dans un manuel d'entraîneur de lutte. Image 1 : le lutteur ROUGE (fiche personnage). Image 2 : le lutteur BLEU. Image 3 : le style du jeu.\n- Style du jeu (comme les images jointes) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées. Direction artistique « Finale olympique en prime time » : nuit #061127, bleu tapis #0E2A5A à #17396F, rouge #E5394A, orange #F2A33A, or #E8B64C.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, pour chaque lutteur. Aucun logo, aucune marque, aucun drapeau, aucun texte, aucun chiffre, aucune signature.\n- Les deux lutteurs sont EXACTEMENT ceux des fiches jointes : ROUGE en maillot rouge, BLEU en maillot bleu, mêmes visages, mêmes chaussures, sur les 3 cases.\n- Format HORIZONTAL 1536 × 1024 : 3 CASES verticales de même largeur, côte à côte, lues de gauche à droite, SANS texte, SANS numéro, SANS flèche. Dans chaque case, les deux lutteurs en ENTIER, vus de PROFIL (caméra à hauteur de hanche), sur un tapis de lutte jaune-orangé, fond bleu nuit uni #061127.\n- CASE 1, le DÉPART : les deux lutteurs face à face en garde de lutte, juste avant le geste.\n- CASE 2, le MOMENT CLÉ : le geste en pleine exécution.\n- CASE 3, l'ARRIVÉE : la position finale.\n\nLA TECHNIQUE, « Changement de niveau » : ROUGE plie brusquement les genoux comme s'il allait plonger aux jambes, puis se redresse aussitôt ; BLEU, trompé, baisse les mains.\n\nPas de coups, pas de violence : c'est de la lutte olympique, un sport de prises et de projections.",
+   "note": "À faire après les deux lutteurs d’essai : joins EN PREMIER les deux fiches générées (lutteur rouge, puis lutteur bleu), puis l’image ci-dessous. Si le geste est faux ou si un lutteur change de maillot, redemande.",
+   "pieces": [
+    [
+     "Style du jeu : illustration — à joindre en 3e, après les deux lutteurs générés",
+     "public/ui/fonds/carriere.webp"
+    ]
+   ],
+   "sortie": "generations/combat-3d/technique-changement-niveau.png"
+  }
+ ]
+}

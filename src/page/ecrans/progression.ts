@@ -20,6 +20,8 @@ import { jourDe } from '../club';
 import { recompenseDisponible } from '../quotidien';
 import { payerInscription } from '../tournoi';
 import { changerQuete, destinationQuete, noterQuete, queteDe, quetesDuJour, quetesNouvelles, quetesVues, texteRecompense, type EvenementQuete } from '../quetes';
+import { noterMystereHistoire, noterMystereSaison, mystereDe } from '../mystere';
+import { progresMystere, queteEnCours, queteReussie } from '../../moteur';
 import { ETAPES, NB_ETAPES, histoireFinie, noterHistoire, passerEtape, passerQuete, progression, recompenseDe, texteRecompense as texteRecompenseHistoire, type EvenementHistoire } from '../histoire';
 import { areneTerminee, etapeArene, nationsArene } from '../arene';
 import { palierBloque, PALIERS, creerCompetitionSaison, nbPaliers, noterSaison, nouvelleSaison, passerPalier, saisonOlympique, objectifPalier, recompensePalier, saisonFinie, saisonOuverte, type EvenementSaison } from '../saison';
@@ -49,6 +51,16 @@ export const NOM_SOURCE: Record<SourceRecompense, string> = { histoire: 'Mode hi
 
 export function mettreEnBoite(titre: string, source: SourceRecompense, boosters: Booster[]) {
   if (boosters.length) S.collection.aOuvrir.push({ titre, source, boosters });
+}
+
+// Monde ouvert (Corentin, 08/12/2026) : les récompenses de la boîte s'ouvrent à la suite, l'une après l'autre, chacune
+// retirée de la boîte dès son ouverture (elle ne peut pas être découverte deux fois). `fin` : quand il n'en reste plus.
+export function ouvrirRecompensesALaSuite(fin: () => void) {
+  S.paquetBoite = null;
+  const r = S.collection.aOuvrir.shift();
+  if (!r) return fin();
+  sauver(S.collection);
+  revelerPaquet({ titre: r.titre, boosters: r.boosters, ouvert: false }, () => ouvrirRecompensesALaSuite(fin));
 }
 
 // Petit lien vers la boîte, en haut des écrans qui donnent des récompenses.
@@ -99,6 +111,7 @@ export function etapesValidees(r: ReturnType<typeof noterHistoire>) {
     const titre = `Quête ${x.etape + 1} réussie${legendaire ? ', carte légendaire' : ''}`;
     if (x.boosters.length) mettreEnBoite(titre, 'histoire', x.boosters);
   }
+  noterMystereHistoire(S.collection, r.length); // quête mystère de Darius (monde ouvert)
   sauver(S.collection);
   for (const x of r) noterParcours('histoire', `etape ${x.etape + 1} ${ETAPES[x.etape].id}`);
   const der = r[r.length - 1].etape;
@@ -117,6 +130,7 @@ export function palierValide(r: ReturnType<typeof noterSaison>) {
   sauver(S.collection);
   if (!r) return;
   programmerPublication(S.collection); // classement « Saison sportive »
+  noterMystereSaison(S.collection);
   mettreEnBoite(`${PALIERS[r.palier].nom} : réussi${r.finSaison ? ', fin de saison' : ''}`, 'saison', r.boosters);
   sauver(S.collection);
   annoncer(r.finSaison ? `Saison ${S.collection.saison.numero} terminée !` : `${PALIERS[r.palier].nom} : objectif atteint !`);
@@ -316,6 +330,19 @@ function calendrierSemaine(): string {
     <p class="note">${dispo ? `Jour ${rang + 1} : à récupérer sur l'accueil.` : 'Reçue aujourd\'hui : reviens demain !'} Le 7e jour, un booster rare.</p></section>`;
 }
 
+// Quête mystère en cours (monde ouvert, Corentin, 08/12/2026) : rappelée en haut du Tableau des quêtes.
+export function blocMystere(): string {
+  const m = mystereDe(S.collection), q = queteEnCours(m);
+  if (!q || !m.enCours) return '';
+  const fini = queteReussie(m);
+  return `<section class="bloc bloc-mystere${q.easterEgg ? ' easter-egg' : ''}">
+    <h2><span class="oeuf-mystere" aria-hidden="true"></span> Quête mystère : ${echap(q.titre)}</h2>
+    <p>${echap(q.objectif)}.</p>
+    <p class="progres">${jauge([progresMystere(m, jourDe()), q.but])} ${progresMystere(m, jourDe())}/${q.but}</p>
+    <p class="note">${fini ? (q.remise ? 'Réussie ! Va chercher ta récompense là où le personnage te l’a dit.' : 'Réussie ! Retourne voir le personnage qui te l’a confiée : ta récompense t’attend.') : 'Récompense : un booster épique et une carte mystère.'}</p>
+  </section>`;
+}
+
 export function ecranQuetes(message = '') {
   S.partie = null;
   document.querySelector('.bulle-histoire')?.remove();
@@ -339,6 +366,7 @@ export function ecranQuetes(message = '') {
   app.innerHTML = `
     <main class="sous-menu">
       ${enTete('Quêtes du jour', 'Trois nouvelles quêtes chaque jour à minuit. Celles qui ne sont pas finies disparaissent.')}
+      ${blocMystere()}
       ${message}
       ${calendrierSemaine()}
       ${lienBoite()}
@@ -376,10 +404,13 @@ export function ecranQuetes(message = '') {
 export const defPersonnage = (qui: Personnage): DefLutteur => ({ ...trouverLutteur('europe'), id: `perso-${qui}`, nom: PERSONNAGES[qui].nom });
 
 // Montre les scènes de l'avancement en cours que le joueur n'a pas encore vues.
+// Les scènes de l'avancement en cours (histoire et saison), vues ou non. La montre connectée du monde ouvert s'en
+// sert aussi (monde.ts) : la scène arrive en message quand son étape devient l'étape en cours.
+export const scenesDuMoment = (): string[] =>
+  scenesEnCours(S.collection.histoire.etape, NB_ETAPES, S.collection.saison.palier, saisonFinie(S.collection), saisonOlympique(S.collection.saison.numero), S.collection.saison.numero === 1, saisonOuverte(S.collection), nbExemplaires(S.collection, ID_COCOACH) > 0);
 export function scenesAuto(): boolean {
   if (document.querySelector('.voile, .scene-dialogue, .revelation')) return false;
-  const cles = scenesEnCours(S.collection.histoire.etape, NB_ETAPES, S.collection.saison.palier, saisonFinie(S.collection), saisonOlympique(S.collection.saison.numero), S.collection.saison.numero === 1, saisonOuverte(S.collection), nbExemplaires(S.collection, ID_COCOACH) > 0)
-    .filter((k) => !S.collection.scenesVues.includes(k));
+  const cles = scenesDuMoment().filter((k) => !S.collection.scenesVues.includes(k));
   if (cles.length) montrerScene(cles);
   return cles.length > 0;
 }
@@ -449,7 +480,7 @@ export function ecranHistoire() {
   const route = glissant(`histoire:${cours}`, lignes, { parPage: R_.glissant.quetesHistoire, classe: 'etapes-histoire route-histoire', balise: 'ol', depart: cours / R_.glissant.quetesHistoire });
   app.innerHTML = `
     <main class="sous-menu">
-      ${enTete('Mode histoire', histoireFinie(S.collection) ? 'Toutes les quêtes sont validées. Bravo, coach !' : `Quête ${cours + 1} sur ${NB_ETAPES} · chaque quête débloque la suivante`, '#', boutonAide('histoire', 'Mode histoire', `<p>★ Les quêtes principales te font avancer dans le jeu ; les quêtes secondaires te font découvrir ses fonctions. Une quête ne compte qu'une fois en cours, sauf celles qui portent sur ce que tu as déjà (Mon Club, nations battues, division, fusions…) : elles sont validées tout de suite. La saison sportive est un mode à part, ouvert au niveau ${R_.club.niveauSaison} de Mon Club.</p>`))}
+      ${enTete('Mode histoire', histoireFinie(S.collection) ? `Toutes les quêtes sont validées. Bravo, coach ! ${R_.corentin.bunker.motFin}` : `Quête ${cours + 1} sur ${NB_ETAPES} · chaque quête débloque la suivante`, '#', boutonAide('histoire', 'Mode histoire', `<p>★ Les quêtes principales te font avancer dans le jeu ; les quêtes secondaires te font découvrir ses fonctions. Une quête ne compte qu'une fois en cours, sauf celles qui portent sur ce que tu as déjà (Mon Club, nations battues, division, fusions…) : elles sont validées tout de suite. La saison sportive est un mode à part, ouvert au niveau ${R_.club.niveauSaison} de Mon Club.</p>`))}
       <section class="darius-bulle">
         <span class="db-medaillon">${portraitPersonnage('darius', histoireFinie(S.collection) ? 'vainqueur' : 'content')}</span>
         <p class="db-texte"><b>Darius</b>${histoireFinie(S.collection) ? 'Tu as tout appris, Coach. Maintenant, à toi d\'écrire ta légende !' : echap(ETAPES[cours]?.guide ?? '')}</p>

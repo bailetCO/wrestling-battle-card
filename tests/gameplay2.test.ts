@@ -32,23 +32,24 @@ describe('Identité des actions', () => {
     assert.equal(e.joueurs[0].score, 2);
   });
 
-  it('Simple jambe : le matraquage ne baisse pas sa précision', () => {
+  it('Simple jambe : le matraquage baisse sa précision comme les autres attaques (09/12/2026 : son ancienne immunité est retirée)', () => {
     const depart = combatTest();
     depart.joueurs[1].endurance = 70; // zone verte : 100 %, 95 % avec le matraquage
     depart.joueurs[1].malusPrecisionTours = 2;
-    assert.equal(tour(depart, c('feinte'), c('simple_jambe'), toujours(0.95)).joueurs[1].score, 2);
+    assert.equal(tour(depart, c('feinte'), c('simple_jambe'), toujours(0.95)).joueurs[1].score, 0);
     assert.equal(tour(depart, c('feinte'), c('attaque_base'), toujours(0.95)).joueurs[1].score, 0);
+    assert.equal(tour(depart, c('feinte'), c('simple_jambe'), toujours(0.94)).joueurs[1].score, 2);
   });
 });
 
 describe('Combos', () => {
-  it('Passage dans le dos : matraquage puis ceinture arrière, +2', () => {
+  it('Passage arrière amenée au sol (ex-Passage dans le dos) : matraquage puis ceinture arrière, +2', () => {
     let e = tour(combatTest(), c('matraquage'), c('contre'));
-    assert.equal(comboPossible(e, 0, 'ceinture_arriere'), 'Passage dans le dos');
+    assert.equal(comboPossible(e, 0, 'ceinture_arriere'), 'Passage arrière amenée au sol');
     const avant = e.joueurs[0].score;
     e = tour(e, c('ceinture_arriere'), c('feinte'));
     assert.equal(e.joueurs[0].score - avant, ACTIONS.ceinture_arriere.points + REGLES.bonusFeinte + REGLES.combos.passageDansLeDos.points);
-    assert.ok(e.journal.some((l) => l.startsWith('Combo « Passage dans le dos »')));
+    assert.ok(e.journal.some((l) => l.startsWith('Combo « Passage arrière amenée au sol »')));
   });
 
   it('Contre-temps : après un sprawl réussi, l\'attaque ne peut pas rater', () => {
@@ -67,14 +68,19 @@ describe('Combos', () => {
     assert.equal(e.joueurs[0].score - avant, ACTIONS.double_jambe.points + 1);
   });
 
-  it('Esquive et contre : après une esquive réussie, le contre qui prend l\'attaque rapporte +2', () => {
+  it('Esquive et relance (ex-Esquive et contre) : après une esquive réussie, le contre qui prend l\'attaque rapporte +2, et l\'attaque suivante coûte 1 de moins', () => {
     let e = tour(combatTest(), c('esquive'), c('attaque_base'));
     e.joueurs[0].initiative = false;
     e.joueurs[0].endurance = 60;
     e.joueurs[1].endurance = 60;
     e = tour(e, c('contre'), c('double_jambe'));
     assert.equal(e.joueurs[0].score, ACTIONS.double_jambe.points + REGLES.combos.esquiveContre.points);
-    assert.ok(e.journal.some((l) => l.startsWith('Combo « Esquive et contre »')));
+    assert.ok(e.journal.some((l) => l.startsWith('Combo « Esquive et relance »')));
+    assert.equal(e.joueurs[0].rabaisAttaque, REGLES.combos.esquiveContre.rabaisAttaque);
+    assert.equal(coutDuTour(e, 0, 'double_jambe'), ACTIONS.double_jambe.cout - 1);
+    assert.equal(coutDuTour(e, 0, 'defense'), ACTIONS.defense.cout, 'seulement les attaques');
+    e = tour(e, c('defense'), c('defense'));
+    assert.equal(coutDuTour(e, 0, 'double_jambe'), ACTIONS.double_jambe.cout, 'au tour suivant seulement');
   });
 
   it('Feinte et contre (28/11/2026) : après une feinte réussie, le contre qui prend l\'attaque rapporte +2 (en plus du bonus de feinte)', () => {
@@ -104,10 +110,28 @@ describe('Nouvelles actions', () => {
     assert.equal(rate.joueurs[0].score, 0);
   });
 
-  it('Cravate : sur une attaque aux jambes, 5 d\'endurance en plus', () => {
-    const e = tour(combatTest({ force: 200 }), c('cravate'), c('simple_jambe'));
+  it('Raffut (ex-Cravate) : sur une attaque aux jambes, 5 d\'endurance en plus', () => {
+    const e = tour(combatTest({ force: 200 }), c('cravate'), c('simple_jambe'), toujours(0.5)); // ni passage dans le dos, ni attaque suivante ratée
+    assert.equal(ACTIONS.cravate.nom, 'Raffut');
     assert.equal(e.joueurs[0].score, 2);
     assert.equal(e.joueurs[1].endurance, 100 - ACTIONS.simple_jambe.cout - 5 - REGLES.cravate.perteEndurance);
+    assert.ok(!e.joueurs[1].attaqueRatee);
+  });
+
+  it('Raffut : 4 chances sur 10 de passer dans le dos (+2), 1 sur 10 que la prochaine attaque adverse échoue', () => {
+    assert.deepEqual([REGLES.cravate.chanceDos, REGLES.cravate.pointsDos, REGLES.cravate.chanceAttaqueRatee], [0.4, 2, 0.1]);
+    let e = tour(combatTest(), c('cravate'), c('attaque_base'), toujours(0.39));
+    assert.equal(e.joueurs[0].score, 2 + 2, 'passage dans le dos');
+    assert.ok(!e.joueurs[1].attaqueRatee);
+    e = tour(combatTest(), c('cravate'), c('attaque_base'), toujours(0.05));
+    assert.equal(e.joueurs[1].attaqueRatee, true);
+    // sa prochaine attaque échoue (même à 100 % de réussite), puis tout redevient normal
+    e = tour(e, c('feinte'), c('attaque_base'));
+    assert.equal(e.joueurs[1].score, 0);
+    assert.ok(e.journal.some((l) => l.includes('son attaque échoue')));
+    assert.ok(!e.joueurs[1].attaqueRatee);
+    e = tour(e, c('feinte'), c('attaque_base'));
+    assert.equal(e.joueurs[1].score, 2);
   });
 
   it('Tour de hanche : ne rate jamais avec plus de force', () => {
@@ -134,7 +158,7 @@ describe('Second souffle', () => {
     depart.joueurs[1].endurance = 30; // pas le double : l'attaque vaut ses 2 points
     assert.equal(souffleDispo(depart, 0), true);
     const e = tour(depart, c('souffle' as never), c('attaque_base'));
-    assert.equal(e.joueurs[0].endurance, 35);
+    assert.equal(e.joueurs[0].endurance, 35 - REGLES.attaqueBase.perteEnduranceAdverse); // l'Attaque réussie fatigue de 1
     assert.equal(e.joueurs[1].score, 2 + REGLES.souffle.penalite);
     assert.equal(souffleDispo(e, 0), false);
     e.joueurs[0].endurance = 10;

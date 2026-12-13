@@ -5,28 +5,34 @@
 // Sans affichage ; chiffres dans REGLES.equipe.
 
 import { REGLES, trouverLutteur } from '../moteur';
-import { niveauCompte, possede, type Collection } from './collection';
+import { niveauClub, niveauCompte, possede, type Collection } from './collection';
 import { ETAPES } from './histoire';
 import { ID_PERSONNAGE } from './personnage';
 import { bonusDeCartes } from './bonus-equipe';
 
 const E = REGLES.equipe;
 
-// Places ouvertes : celles du départ, puis une par quête du mode histoire réussie (dans l'ordre de la liste).
+// Places ouvertes : celles du départ, puis une par quête du mode histoire réussie (dans l'ordre de la liste) OU par
+// niveau de Mon Club atteint (deux chemins, Corentin, 08/12/2026 : `niveauxClubPlaces`).
+const placeOuverte = (c: Collection, k: number): boolean => {
+  const id = E.quetesPlaces[k], i = ETAPES.findIndex((e) => e.id === id);
+  return (i >= 0 && c.histoire.etape > i && !c.histoire.passees.includes(id)) || niveauClub(c) >= (E.niveauxClubPlaces[k] ?? Infinity);
+};
 export function placesEquipe(c: Collection): number {
-  let n = E.placesDepart;
-  for (const id of E.quetesPlaces) {
-    const i = ETAPES.findIndex((e) => e.id === id);
-    if (i >= 0 && c.histoire.etape > i && !c.histoire.passees.includes(id)) n++;
-  }
-  return Math.min(E.places, n);
+  return Math.min(E.places, E.placesDepart + E.quetesPlaces.filter((_, k) => placeOuverte(c, k)).length);
 }
-// Quête qui ouvre la prochaine place (null : toutes ouvertes).
+// Ce qui ouvre la prochaine place : la quête d'histoire et le niveau de Mon Club (null : toutes ouvertes).
+function prochainePlace(c: Collection): number | null {
+  const k = E.quetesPlaces.findIndex((_, i) => !placeOuverte(c, i));
+  return k < 0 || placesEquipe(c) >= E.places ? null : k;
+}
 export function queteProchainePlace(c: Collection): string | null {
-  const n = placesEquipe(c);
-  if (n >= E.places) return null;
-  const id = E.quetesPlaces[n - E.placesDepart];
-  return ETAPES.find((e) => e.id === id)?.titre ?? null;
+  const k = prochainePlace(c);
+  return k === null ? null : ETAPES.find((e) => e.id === E.quetesPlaces[k])?.titre ?? null;
+}
+export function niveauClubProchainePlace(c: Collection): number | null {
+  const k = prochainePlace(c);
+  return k === null ? null : E.niveauxClubPlaces[k] ?? null;
 }
 
 // Coach par défaut : la carte Personnage si elle existe, sinon la première carte possédée.
@@ -60,7 +66,8 @@ export function ajouterEquipe(c: Collection, id: string): string | null {
   if (id === coachDe(c)) return 'C\'est ton coach : il ne peut pas aussi lutter dans l\'équipe.';
   if (eq.length >= placesEquipe(c)) {
     const q = queteProchainePlace(c);
-    return q ? `Plus de place : la quête « ${q} » du mode histoire ouvre la suivante.` : 'Ton équipe est complète.';
+    const n = niveauClubProchainePlace(c);
+    return q ? `Plus de place : la quête « ${q} » du mode histoire${n ? ` ou le niveau ${n} de Mon Club` : ''} ouvre la suivante.` : 'Ton équipe est complète.';
   }
   assurer(c).lutteurs = [...eq, id];
   return null;

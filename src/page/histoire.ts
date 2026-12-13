@@ -7,7 +7,7 @@
 // ou les combats en ligne peuvent être passées : elles restent à réussir, avec leur récompense.
 // Avant le 28/11/2026 : 18 étapes ; les sauvegardes sont converties par migrerEtape.
 
-import { DARIUS, ETOILES_DARIUS, ID_DARIUS, LUTTEURS, NIVEAUX, REGLES, niveauCarte, trouverLutteur, type Hasard, type IdAction, type Niveau } from '../moteur';
+import { ANCIENNES_SUIVIES, DARIUS, ETOILES_DARIUS, ID_DARIUS, LUTTEURS, noterFaitTraces, NIVEAUX, REGLES, niveauCarte, trouverLutteur, type Hasard, type IdAction, type Niveau } from '../moteur';
 import { PAR_NATION, areneTerminee, nationsArene } from './arene';
 import { gradeDe, joindreObjets, nbExemplaires, nbEtoiles, niveauClub, ouvrirBooster, type Booster, type Collection } from './collection';
 
@@ -254,8 +254,10 @@ function recompense(c: Collection, i: number, hasard: Hasard): Booster[] {
     ...Array.from({ length: r.rares ?? 0 }, () => ouvrirBooster(c, hasard, 'rare')),
     ...Array.from({ length: r.epiques ?? 0 }, () => ouvrirBooster(c, hasard, 'epique')),
   ];
-  if (r.legendaire) boosters.push(legendaireOfferte(c, hasard));
-  if (r.darius) boosters.push(carteDarius(c, hasard));
+  // Le combat de champion de Saint-Barth (missions, src/page/traces.ts) a déjà donné celles de « Le sommet ».
+  const dejaChampion = ETAPES[i]?.id === 'rival-champion' && !!c.traces?.faits.includes('sommet-recu');
+  if (r.legendaire && !dejaChampion) boosters.push(legendaireOfferte(c, hasard));
+  if (r.darius && !dejaChampion) boosters.push(carteDarius(c, hasard));
   // 0.70.0 : les pièces de l'étape sont révélées avec le reste (avant : seulement une bulle).
   return joindreObjets(boosters, [], r.dollars ?? 0, 'Récompense du mode histoire');
 }
@@ -292,6 +294,9 @@ export interface EtapeValidee { etape: number; boosters: Booster[]; dollars: num
 
 export function noterHistoire(c: Collection, ev: EvenementHistoire, hasard: Hasard, forcer = false): EtapeValidee[] {
   const faites: EtapeValidee[] = [];
+  // Les missions de Saint-Barth (src/moteur/traces.ts) retiennent les anciennes quêtes qu'elles demandent, même
+  // réussies avant que l'ancienne histoire n'en soit là.
+  if (c.traces) for (const id of ANCIENNES_SUIVIES) if (dejaFait(c, id) || valideId(c, id, ev)) c.traces = noterFaitTraces(c.traces, id);
   let e: EvenementHistoire = ev;
   while (!histoireFinie(c) && (forcer || valide(c, e))) {
     forcer = false;

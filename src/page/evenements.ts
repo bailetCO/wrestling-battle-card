@@ -35,11 +35,18 @@ const INSIGNES: Record<string, Omit<Insigne, 'id'>> = {
   ratee: { texte: 'Attaque spéciale ratée', image: 'speciale-ratee' },
   vision: { texte: 'Vision de jeu', image: null },
   combo: { texte: 'Combo', image: 'combo' },
-  'Passage dans le dos': { texte: 'Passage dans le dos', image: 'combo-passage-dos' },
+  'Passage arrière amenée au sol': { texte: 'Passage arrière amenée au sol', image: 'combo-passage-dos' },
   'Enchaînement aux jambes': { texte: 'Enchaînement aux jambes', image: 'combo-jambes' },
   'Contre-temps': { texte: 'Contre-temps', image: 'combo-contre-temps' },
-  'Esquive et contre': { texte: 'Esquive et contre', image: 'combo-esquive-contre' },
+  'Esquive et relance': { texte: 'Esquive et relance', image: 'combo-esquive-contre' },
   'Feinte et contre': { texte: 'Feinte et contre', image: 'combo-feinte-contre' },
+  // Combos du 09/12/2026 : pas encore d'illustration à eux, l'image générique des combos.
+  'Feinte puis Simple jambe': { texte: 'Feinte puis Simple jambe', image: 'combo' },
+  'Bras roulé puis 1 jambe 2 jambe': { texte: 'Bras roulé puis 1 jambe 2 jambe', image: 'combo' },
+  'Changement de niveau puis Double jambe': { texte: 'Changement de niveau puis Double jambe', image: 'combo' },
+  'Parade puis Tour de hanche': { texte: 'Parade puis Tour de hanche', image: 'combo' },
+  'Double sortie de zone': { texte: 'Double sortie de zone', image: 'combo' },
+  Tricotage: { texte: 'Tricotage', image: 'combo' },
 };
 const insigne = (id: string): Insigne => ({ id, ...(INSIGNES[id] ?? { texte: id, image: 'combo' }) });
 
@@ -57,7 +64,8 @@ function imageDe(num: number | null, cote: CoteEvt, variante: boolean): string |
 function numAttaque(nomAction: string): number {
   const a = Object.values(ACTIONS).find((x) => x.nom === nomAction);
   const p = a?.points ?? 2;
-  return p <= 1 ? 5 : p >= 5 ? 3 : p >= 4 ? 2 : 1;
+  // La Ceinture arrière (5 points depuis le 09/12/2026) reste une amenée au sol, pas une projection.
+  return p <= 1 ? 5 : p >= 5 && a?.id !== 'ceinture_arriere' ? 3 : p >= 4 ? 2 : 1;
 }
 
 export function evenementsDuTour(lignes: string[], nomRouge: string, nomBleu: string, choixRouge: Choix, choixBleu: Choix): EvenementTour[] {

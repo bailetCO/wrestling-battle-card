@@ -4,6 +4,9 @@ import { annoncer } from './ecrans/progression';
 // La page du jeu : point d'entrée. Les écrans sont dans le dossier « ecrans » ; ici, la navigation.
 
 import './style.css';
+import './collection-monde.css';
+import './montre.css';
+import './trottinette.css';
 import { S } from './ecrans/commun';
 import { route } from './ecrans/navigation';
 import { chargerTournoi } from './ecrans/tournois';

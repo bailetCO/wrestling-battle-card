@@ -1,7 +1,7 @@
 // Objets de lutteur dans la collection (05/12/2026) : inventaire, poser, retirer, gagner. Sans affichage ;
 // règles et effets dans src/moteur/objets.ts, chiffres dans REGLES.objets.
 
-import { EMPLACEMENT_DE, MARQUES_OBJET, PALIERS_SERIE, REGLES, bonusSerie, demandeCase, lireObjet, type Emplacement, type Famille, type MarqueObjet, type ObjetsCarte, type SorteObjet } from '../moteur';
+import { fusionnerObjet, refusFusionObjet, EMPLACEMENT_DE, MARQUES_OBJET, PALIERS_SERIE, REGLES, bonusSerie, demandeCase, lireObjet, type Emplacement, type Famille, type MarqueObjet, type ObjetsCarte, type SorteObjet } from '../moteur';
 import type { Collection } from './collection';
 
 const O = REGLES.objets;
@@ -13,6 +13,18 @@ export function gagnerObjet(c: Collection, id: string, n = 1): boolean {
   if (!lireObjet(id) || n <= 0) return false;
   c.objets[id] = Math.min(O.maxInventaire, nbObjets(c, id) + n);
   return true;
+}
+
+// Fusion d'objets à la Forge (src/moteur/fusion-objets.ts) : null si c'est fait, sinon la raison. Les objets posés
+// sur une carte ne sont pas dans le sac : ils ne comptent pas.
+export function fusionnerObjetDuSac(c: Collection, id: string): string | null {
+  const refus = refusFusionObjet(c.objets, c.dollars, id);
+  if (refus) return refus;
+  const r = fusionnerObjet(c.objets, c.dollars, id)!;
+  c.objets = r.sac;
+  c.dollars = r.pieces;
+  c.objetsNouveaux = [...c.objetsNouveaux, r.vers].slice(-50);
+  return null;
 }
 
 // Retire l'objet d'un emplacement d'une carte et le remet dans l'inventaire. null si c'est fait.
@@ -62,7 +74,7 @@ const NOM_FAMILLE_OBJET: Record<Famille, string> = { attaque: 'Attaque', defense
 export const NOM_EMPLACEMENT: Record<Emplacement, string> = { maillot: 'Maillot', tete: 'Écouteurs ou casque', outil: "Outil d'entraînement", pieds: 'Chaussures' };
 export const romain = (n: number) => ROMAIN[n] ?? '';
 
-export const NOM_MARQUE: Record<MarqueObjet, string> = { nemea: 'Nemea', noel: 'Noël' };
+export const NOM_MARQUE: Record<MarqueObjet, string> = { nemea: 'Nemea', noel: 'Noël', yalouz: 'Yalouz' };
 
 export function nomObjet(id: string): string {
   const o = lireObjet(id);
@@ -96,8 +108,12 @@ export const NEMEA_ILLUSTRE = true; // planches N1 à N3 arrivées (06/12/2026, 
 // X1 à X3, lot noel-objets) ; les autres gardent l'image de l'objet classique dans un cadre rouge et vert (classe
 // « noel » de iconeObjet). Ajouter le niveau quand sa planche est découpée.
 export const NOEL_NIVEAUX_ILLUSTRES: readonly number[] = [1, 2, 3]; // planches X1, X2 et X3 découpées (06/12/2026)
+// Objets Yalouz : planches Y1 à Y3 découpées (08/12/2026, outils/importer_objets_yalouz.py) :
+// public/ui/icones/objet-yalouz-….webp.
+export const YALOUZ_ILLUSTRE = true;
 export const imageObjet = (id: string) => {
   const o = lireObjet(id);
+  if (o?.marque === 'yalouz' && YALOUZ_ILLUSTRE) return `objet-yalouz-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;
   if (o?.marque === 'noel' && NOEL_NIVEAUX_ILLUSTRES.includes(o.niveau)) return `objet-noel-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;
   if (o?.marque === 'nemea' && NEMEA_ILLUSTRE) return `objet-nemea-${o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte}${o.niveau > 1 ? `-${o.niveau}` : ''}`;
   const base = `objet-${o ? (o.sorte === 'maillot' ? `maillot-${o.famille}` : o.sorte) : 'maillot-attaque'}`;

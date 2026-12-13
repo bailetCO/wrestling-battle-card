@@ -15,6 +15,7 @@ toutes les conversations Claude gardent la même identité.
 2. Ce journal : parties 2 (identité), 4 (façons de travailler), 6 (erreurs) et 7 (points fragiles).
 3. Selon le chantier : `CAHIER_DES_CHARGES.md` (les règles du jeu, la référence) ; pour le monde ouvert,
    `docs/monde-ouvert/POUR-LES-IA.md` puis `PASSATION.md`, `decisions.md` et `decisions-suite.md`.
+   L'historique complet des décisions est dans `docs/monde-ouvert/archives/` : on y cherche par mot, sans l'ouvrir en entier.
 4. `IDEES.md` et `A_FAIRE.md` (ce qui attend).
 
 **Ce journal ne remplace pas** le cahier des charges (règles du jeu), ni `decisions-suite.md` (décisions de
@@ -364,4 +365,232 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 | 10/12/2026 | Claude (conversation « monde ouvert »), à la demande de Corentin | Création du journal : identité, équipe, routines, 21 compétences, 24 erreurs et réparations, points fragiles, propositions, idées. Sources : `CLAUDE.md`, `README.md`, `IDEES.md`, `A_FAIRE.md`, cahier des charges, `docs/monde-ouvert/`, `.claude/skills/`, historique git depuis le 05/12/2026, journal de la conversation du 07 au 10/12/2026. À vérifier par Corentin : le nom du studio, et les lignes marquées « à vérifier ». |
 | 10/12/2026 | Claude (conversation « monde ouvert ») | Diaporama tiré du journal (12 diapositives) : https://claude.ai/artifact/HweTrog2Ei3boK4rdyDKUj. Le journal est pour l'instant sur la branche `monde-ouvert` seulement ; sa mise sur `main` (avec une ligne dans `CLAUDE.md`) attend l'accord de Corentin. |
 | 10/12/2026 | Claude (conversation « monde ouvert »), réponses de Corentin en QCM | Nom : Studio Cocoach (le studio) et WBC Studio (l'atelier d'illustrations). Qui écrit : celle qui apprend ou se trompe, et celle qui termine une grosse étape. Séance iPhone à la fin de chaque gros lot. Le journal va aussi sur `main`, cité dans `CLAUDE.md`. |
+| 10/12/2026 | Claude (conversation « monde ouvert ») | **Grosse étape terminée : les réponses de Corentin aux 60 questions sont en place** sur `monde-ouvert` (relevés raccourcis, scène d'arrivée de la montre pour tous, niveau expert pour Toto et Levan, encart « Style de lutte », avis de recherche avec niveaux, quatre familles d'actions pour toutes les cartes, cerveau reréglé : normal 60,2 %, fort 45,4 %, facile 76,4 % pour une cible de 80 %). **Erreur et réparation** : l'encart « Style de lutte » a rallongé la fenêtre de Malik, qui a recouvert le bouton « Double jambe » (l'appui tombait sur « Passer »). Trouvé par le robot `ACTION=1` après la fusion, pas avant : chaque chantier passait seul. Réparé en plaçant le bouton sous la fenêtre. **Leçon** : après avoir fusionné plusieurs chantiers, rejouer tous les parcours du robot sur l'ensemble, et pas seulement ceux du dernier chantier. **Autre leçon** : un changement de cartes (quatre familles) déplace les niveaux de difficulté ; remesurer le cerveau après chaque changement de cartes. |
 | 10/12/2026 | Claude (conversation « monde ouvert »), choix de Corentin | **Économie de jetons.** Constat : 9 tâches planifiées faisaient environ 48 passages par jour, et cette discussion, longue de 3 jours avec jusqu'à 5 agents en parallèle, consommait Claude Fable (41 % un jour après la remise à zéro). Décidé : tâches réduites et fusionnées, 2 agents au plus (Sonnet pour le mécanique), vérifications ciblées, une discussion neuve par gros lot, décisions rangées en résumé + archive. Règles dans `CLAUDE.md` ; contrôle chaque semaine avec le skill `/optimisation`. **Leçon** : une routine horaire coûte 24 passages par jour même quand il n'y a rien à lire ; avant d'en créer une, se demander si 4 passages suffisent. |
+| 10/12/2026 | Combat 3D annoncé « jouable » à tort | Corentin a demandé s'il pouvait essayer un combat en 3D ; la réponse a été « oui, contre Malik » d'après une ligne du résumé des décisions, sans ouvrir `combat-3d-etat.md` ni l'aperçu. En réalité le combat de Malik s'ouvre sur l'écran de cartes ; seuls l'action dans le monde (double jambe, relevé) et les scènes de poses existent en 3D. Corrigé dans la discussion, résumé des décisions précisé. **Leçon** : avant de dire « on peut l'essayer », ouvrir le document d'état du bloc ou lancer le robot ; une ligne de résumé décrit un projet, pas ce qui est codé. |
+| 10/12/2026 | Claude (discussion secondaire du monde ouvert) | **Demande 3D des skins envoyée.** Constaté : la page « Prompts 3D — Créateurs, suite » avait été publiée avec l'ancienne consigne « six pièces » alors que le gabarit était passé à 15 pièces le matin, et le lot d'images d'Eric Blackout n'avait jamais été annoncé sur le fil n° 244 (même cause que l'erreur n° 24). Réparé : page republiée au bon gabarit, les deux lots annoncés. **Règles** : quand une consigne commune change (gabarit), corriger aussi les lots écrits mais pas encore envoyés ; avant de publier une page, regarder si elle existe déjà (`list_artifacts`) ; et ne pas relire une page entière pour la contrôler (une ligne `const FICHES` pèse des dizaines de milliers de jetons) : regarder seulement sa date et son titre, puis la reconstruire. |
+| 10/12/2026 | Claude (discussion « carte USA », branche à part) | **Première ville du monde ouvert** (New York, étape 1 : le terrain). Appris : le monde en boule ne courbe que les points dessinés, donc un grand sol plat doit être découpé en petits carreaux (3 m), et un long tablier de pont en tronçons ; ce qui se répète par centaines (immeubles, marques au sol, arbres) se dessine « en série » (un seul objet) pour rester fluide ; le robot d'essai utilise la vue de haut et un monde plat, il faut donc aussi photographier avec la vraie caméra des joueurs (`__robotCamera`). Source : `src/monde/ville3d.ts`, `docs/monde-ouvert/decisions-suite.md`. |
+| 10/12/2026 | Claude (discussion « carte USA », branche à part) | **Gros lot terminé : la carte USA (New York) est jouable dans l'aperçu d'essai**, guichet fermé pour les joueurs. Appris : (1) la caméra du monde est loin et haute (19 m derrière, 14 m de haut) avec un angle serré : en ville elle passait par-dessus les immeubles, et la rapprocher fait remplir l'écran par le personnage ; la bonne réparation est de la faire monter à distance égale (`hauteurVue`). (2) Un intérieur ne connaît qu'une sortie : pour reprendre les bâtiments de l'archipel sur une autre carte, il faut retenir la carte d'entrée (`depuis`). (3) Toute nouvelle salle doit être meublée (`src/monde/deco.ts`), sinon les tests des salles échouent. (4) Le combat a beaucoup de hasard : même contre l'ordinateur facile, un bon joueur gagne environ 80 % ; enchaîner 5 victoires sans défaite est donc dur (41 % au mieux) : à garder en tête pour toute épreuve « à la suite ». Erreur de ma part : premier réglage de la tour trop dur, corrigé après simulation ; chiffres encore à confirmer par Corentin. |
+| 10/12/2026 | Claude (discussion « carte USA », branche à part) | **Tour des Champions : la grande montée (250 étages) et six lutteurs de la tour dans les maisons.** Appris : (1) une règle reprise telle quelle d'une fiction (« 10 victoires avant 4 défaites ») peut être injouable avec nos chiffres ; la simulation l'a montré avant Corentin (1 à 2 % de réussite), il faut simuler toute série « N victoires avant M défaites » avant de la livrer ; (2) ajouter un personnage dans une maison casse les tests qui comptent les habitants de la maison (marchands, professeurs) : les relancer ; (3) le robot a un point « loin de tout » par salle, à déplacer quand on y pose un meuble. Séance iPhone : registre de la montée dans le hall, combat de classement, un lutteur dans le Club (dialogue, combat, retour la même semaine). |
+| 10/12/2026 | Claude (discussion secondaire du monde ouvert) | **Caméra dans les pentes (signalé sur iPhone).** Appris : « la caméra passe sous le sol » était en fait son regard qui traversait une butte ; on le trouve par calcul (balayage de l'île) avant de toucher au code. Erreur évitée de justesse : la première réparation (monter la caméra) passait les tests mais rendait le joueur minuscule ; c'est la photo avant/après qui l'a montré. Règle : une réparation d'affichage n'est finie qu'après une photo, même quand les tests sont verts. Photo du signalement non reçue : dire ce qui a été mesuré et demander confirmation. |
+| 10/12/2026 | Claude (discussion « carte USA », branche à part) | **Chambre de l'étage 100 à visiter, 10 habitants et 9 panneaux à New York.** Appris : deux éléments au même endroit dont l'un remplace l'autre (ascenseur fermé / ouvert) : même montage que le rocher et l'entrée du bunker, et les deux tests des salles doivent connaître la paire. Fusion de `monde-ouvert` dans la branche : un conflit sur la caméra (ville d'un côté, relief de l'autre), réglé en gardant la caméra de ville en ville et celle du relief ailleurs. Séance iPhone : ascenseur des chambres fermé puis ouvert, la chambre (lit, fenêtre, carnet), parler à trois habitants, lire un panneau devant un pont. |
+
+| 10/12/2026 | Claude (discussion « carte USA », branche à part) | **Essai de style « Tokyo » (Asakusa), à part du jeu** (`outils/essai-tokyo/`). Appris : (1) le gain visuel vient surtout de formes modelées (toits courbes, arrondis), de couleurs peintes sur les formes et d'une lumière chaude ; cela coûte peu si tout un coin de décor est fusionné en un seul objet par zone de 30 m ; (2) les ombres douces sont de loin le poste le plus cher (temps par image × 2,5 en mesure relative) : à proposer en réglage, pas d'office ; (3) la caméra haute du jeu ne montre jamais le ciel en portrait : inutile de soigner le ciel sans décider d'abord de la caméra ; (4) une mesure prise ici, sans carte graphique, ne donne pas des images par seconde de téléphone : ne l'annoncer que comme comparaison, et faire mesurer sur l'iPhone. Séance iPhone : bouton STYLE dans la rue des boutiques, au sanctuaire et sur la rive ; caméra basse ; tourner le téléphone ; parler à la marchande en paysage ; « Mesurer la fluidité » dans les deux styles, avec et sans ombres. |
+| 10/12/2026 | Claude (discussion « carte USA », branche à part) | **Nouveau style validé par Corentin sur l'essai Tokyo (60 images/s sur son iPhone), puis aperçu sur l'archipel et New York** (bouton STYLE de l'aperçu d'essai, `outils/apercu-jeu/style-essai.ts`). Appris : (1) on peut refaire un décor sans toucher au code qui le dessine : on relit ce que le jeu a posé (place, taille, couleur de chaque immeuble ou arbre en série), on le cache et on pose la version modelée au même endroit ; (2) le premier essai pesait 1,4 million de triangles à New York : toujours compter les triangles avant de montrer (`window.__styleBilan`) ; (3) un joueur caché par un arbre : ne pas déplacer la caméra, le montrer en silhouette. Erreur : j'avais d'abord annoncé « la caméra ne plonge plus » alors que l'arbre cachait le joueur ; vu sur la photo, corrigé dans la foulée. Séance iPhone : bouton STYLE sur l'Île principale (place, plage, port), puis à New York (héliport, entrée du parc) ; lire le compteur d'images dans les deux styles. |
+| 11/12/2026 | Claude (discussion « carte USA », branche à part) | **Gros lot terminé : New York en plan B + C** (quartiers colorés, cinq arènes et leurs champions, série de cartes « NY » en deux raretés, les champions aux étages 245 à 249 de la tour, métro à six stations). Appris : (1) la règle « deux choix au plus par petite fenêtre » décide de la forme d'un système : un métro à six destinations devient une ligne où l'on choisit une direction, et la fenêtre de la station d'arrivée se rouvre pour enchaîner ; (2) un nouvel élément posé dans la ville casse d'abord les tests de place (« touche un immeuble », « on y entre ») : les lancer avant de regarder l'image ; (3) le robot touche tous les boutons : toute nouvelle action qui lance un combat ou déplace le joueur doit être ajoutée à sa liste des actions à ne pas toucher (`essai.mjs`) ; (4) une discussion du cloud peut écrire à la discussion locale une fois que Corentin a approuvé la carte de confiance, par l'outil d'envoi de message entre sessions (l'adresse « bridge » répond 401). Erreur évitée de peu : nom de fonction déjà pris (`lancerArene`) ; chercher le nom avant d'en créer un. Non vérifié : l'écran de fin après une victoire d'arène (règle testée seulement) ; l'allure des cartes NY (patron ordinaire en attendant les cinq illustrations). |
+| 11/12/2026 | Claude (discussion « carte USA », branche à part) | **Métro refait le jour même, à la demande de Corentin** (escalier, gare, contrôleuse, roulette). Appris : (1) pour un choix parmi plusieurs destinations, une roulette avec un seul bouton respecte la règle des deux choix mieux qu'une suite de fenêtres : la proposer d'emblée ; (2) j'avais livré un kiosque provisoire sans demander à quoi le métro devait ressembler : pour un élément que le joueur voit et traverse, poser la question de l'allure avant de coder ; (3) une nouvelle salle doit passer les tests des salles (au moins 5 meubles, soubassement d'une couleur unique, arrivée hors de portée de toute bulle) : les lancer dès que la salle existe ; (4) dans un essai automatique, se placer devant une porte fait parfois entrer tout seul : passer par `voyager` pour changer de lieu de façon sûre. |
+
+### 11/12/2026 — Les 26 décors 3D de l'île principale (discussion « carte USA »)
+- Fait : les 26 modèles reçus sont dans le jeu (24 posés, 2 en attente : éléments de piste, rocher). Arbres dessinés en séries.
+- Erreur réparée : la navette était posée à l'échelle 1 au lieu de 2,2 (minuscule sur la photo) ; vue seulement grâce aux photos
+  rapprochées. Leçon : une photo par décor, de près, avant de dire « c'est bon ».
+- Choix : à New York, les maisons de l'île ne remplacent pas les immeubles (liste `enVille`).
+- Point fragile : plus d'appels de dessin qu'avant (+28 % en moyenne) ; à surveiller sur iPhone, piste : fusionner les pièces d'un même modèle.
+- Astuce d'essai : pour des photos de jour, `__monde.heure(new Date(Date.UTC(2026, 11, 11, 6, 0)))` juste avant la photo.
+- Suite (même jour) : éléments de piste posés (un fichier, quatre pièces : `chargerPiece` recentre chaque pièce). Le rocher
+  est branché mais aucun lieu n'en plante : dit clairement à Corentin plutôt que « 26 sur 26 posés ».
+- Suite (même jour) : décor fourni de l'Île principale (68 → 125 éléments) et règle « vue dégagée » devant les bâtiments.
+  Leçon : resserrer un semis casse deux garanties (passer entre deux troncs, cachettes rares libres) ; les tests du monde
+  l'ont vu tout de suite. Les rochers dans l'eau n'ont pas de collision (on ne les atteint pas).
+- Suite (même jour) : détails du sol de l'Île principale. Erreur évitée de justesse : première version à +100 % d'appels de
+  dessin (une série par forme). Réparation : fondre toutes les formes d'un détail en une seule (couleurs dans les sommets),
+  formes à très peu de triangles, la bande des chemins en un seul objet. Leçon : mesurer appels et triangles avant de montrer.
+- Suite (même jour) : 6 des 7 modèles du sol branchés (le 7e, bordure-chemin, non retenu : dit à Corentin). Astuce : une pièce
+  de modèle se dessine en série en la fondant en une seule forme, la couleur de chaque matière copiée dans les sommets.
+- Suite (même jour) : sol validé par Corentin, décor et sol étendus aux 6 autres îles. Leçon : « libre autour des points du
+  tracé » ne suffit plus quand on plante serré ; il faut tenir compte des segments entre les points (test du tour de l'île).
+- 11/12/2026 (discussion « Carte USA du hall ») : thème New York des cartes posé (série `ny`, cadre et pastille en code).
+  Astuce : pour photographier des cartes hors du jeu, une page d'essai temporaire servie par Vite suffit ; les miniatures
+  y paraissent minuscules (elles ont besoin de leur conteneur du jeu), ne pas s'y fier.
+| 10/12/2026 | Claude (discussion secondaire du monde ouvert) | **Gestes d'après vidéos et bouton à trois gestes.** Appris : (1) une planche « image de la vidéo / notre pose » montrée avant de coder évite de régler dans le vide ; Corentin juge sur image, pas sur des chiffres. (2) Des contrôles du robot écrits pour UN geste (double jambe : « le joueur reste à un pas ») deviennent faux dès qu'on en ajoute un autre : les écrire par geste. (3) Avant d'écrire un prompt d'icônes, chercher dans `public/ui/icones/` : les logos d'action existaient déjà et ont servi de modèles de style. Limite dite à Corentin : sans coude ni genou, les prises sont « suggérées » ; à rejuger avec les pantins à 15 pièces. |
+| 10/12/2026 | Claude (discussion secondaire du monde ouvert) | **Capture de mouvement : essayée, écartée pour deux lutteurs au contact.** Appris : (1) avant d'acheter, un essai gratuit sur une vraie vidéo vaut mieux que dix comparatifs ; deux essais DeepMotion ont suffi. (2) Pour juger un fichier de mouvement, l'afficher de face ET de côté : de face il paraissait plausible, de côté les deux mannequins étaient à 4 m l'un de l'autre. (3) Les prix lus sur des comparatifs se contredisent : toujours le dire à Corentin. Suite : il décrit lui-même les plans (page « Plans des scènes d'action »). |
+| 10/12/2026 | Claude (discussion « combat 3D ») | **Lot Higgsfield dit « jamais envoyé » à tort.** J'ai écrit à Corentin que le lot d'essai du combat 3D n'était pas parti, d'après `combat-3d-etat.md` (« prêt à envoyer »). En réalité la page était publiée et annoncée sur le fil n° 244 depuis le matin, avec le gabarit à 15 pièces. Vu avant de republier (liste des pages, puis lecture du fil), dit à Corentin, documents corrigés. **Leçon** (la même que l'entrée « jouable à tort ») : pour savoir si une demande est partie, lire le fil n° 244 et la liste des pages, pas un document d'état. Par ailleurs : choix de Corentin pour le combat 3D notés dans `decisions-suite.md` ; rien de codé. |
+| 11/12/2026 | Claude (discussion « combat 3D ») | **Règles du combat au chrono et ordinateur sur le tapis codés sans affichage** (`combat-chrono.ts`, `cerveau-tapis.ts`, 60 tests), d'après trois QCM de Corentin. **Appris** : les 20 tests de l'ordinateur passaient tous, et pourtant 2 affiches sur 3 ne produisaient aucun échange (deux lutteurs qui se cherchent, se dépassent et repartent sans fin). C'est une mesure de 60 combats entiers qui l'a montré, pas les tests de comportement un par un. **Leçon** : pour tout ce qui met deux ordinateurs face à face, jouer des combats entiers et regarder les chiffres (échanges, durée, passivités) avant de dire « ça marche » ; puis en faire un test (ici : les 49 paires de styles). |
+| 11/12/2026 | Claude (discussion « combat 3D ») | **Simulation du combat au chrono** (`npm run tapis`) : 75,5 % / 62,1 % / 47,0 % contre facile / normal / fort (cibles 80 / 60 / 45). **Appris** : j'avais proposé à Corentin de « ralentir le rythme » pour que les périodes aillent au bout de leurs 45 s, et il l'a choisi ; la mesure montre que ce levier ne marche pas (59 à 67 s de combat quelle que soit la reprise). La référence qui manquait : en combat de cartes aussi, une période dure 8 à 9 tours et finit le plus souvent à 10 points d'écart ou par tombé. **Leçon** : avant de proposer un réglage dans un QCM, mesurer la référence (ici le combat de cartes) et vérifier que le levier proposé agit vraiment ; sinon on fait choisir une option qui ne peut pas tenir sa promesse. |
+
+### 11/12/2026 — Mannequin à 15 pièces (discussion secondaire du monde ouvert)
+- Appris : le nom du modèle d'un personnage sert aussi à choisir ses phrases (`phrasesSemblant`) ; changer un modèle peut donc
+  changer un dialogue. Vérifier `modelePrevu` avant de remplacer un modèle.
+- Appris : au club la caméra est fixe ; pour photographier une action de côté, la jouer sur l'île.
+
+### 11/12/2026 — Corps solides et double jambe (discussion secondaire du monde ouvert)
+- Erreur : dans `corps-solides.ts`, la jambe droite était lue sous le nom `jambeDroit` au lieu de `jambeDroite` ; le premier
+  commit des corps solides est parti avec. Réparation : nom corrigé et test « chaque pièce d'une pose fait bouger son boudin ».
+  Leçon : un test par nom de pièce dès qu'un module relit les poses.
+- Appris : régler une pose en reconstruisant l'aperçu à chaque essai est trop lent ; un croquis de profil dessiné depuis le
+  moteur (`outils/plans-action/croquis.ts`) donne le résultat en une seconde, et la photo dans le jeu sert de contrôle final.
+
+### 11/12/2026 — Premier modèle à squelette dans le monde (discussion secondaire du monde ouvert)
+- Appris : un modèle à squelette dont les os portent les 15 noms du gabarit, sans rotation au repos, joue nos poses sans
+  rien changer. Trois précautions : préférer l'os quand un maillage porte le même nom (`noeudDe`), ne jamais cacher le
+  modèle d'après sa boîte de repos (`frustumCulled`), alléger sans simplifier ni fusionner (sinon le squelette casse).
+- Conséquence : la greffe de tête des skins n'a plus de sens avec une seule peau → un skin est le personnage entier.
+
+### 11/12/2026 — Traducteur de squelette (discussion secondaire du monde ouvert)
+- Appris : plutôt que d'apprendre au jeu un deuxième squelette, on convertit le fichier une fois, à la fabrication
+  (`outils/squelette-meshy/`) : nouvelle pose de repos calculée sur la peau, os réécrits sans rotation. Le jeu et ses poses
+  ne changent pas, et le même test contrôle tous les modèles à squelette.
+- Point fragile : 600 Ko par personnage détaillé ; à surveiller sur téléphone quand le lot 41 arrive.
+
+### 11/12/2026 — Corps solides : un calcul image par image saute (discussion secondaire du monde ouvert)
+- Appris : une correction recalculée à chaque image sans mémoire peut changer de solution d'une image à l'autre (un bras
+  qui passe d'un côté puis de l'autre : 2 radians en une image). Mesurer les à-coups, pas seulement les enfoncements.
+- Réparation : la mémoire de l'image d'avant et une vitesse maximale ; test à 60 images par seconde.
+
+### 11/12/2026 — Combat au chrono à l'écran (discussion « combat 3D »)
+- Grosse étape terminée : le combat contre Malik se joue sur un tapis 3D (manette, touches par famille, jauge de réponse).
+  Détail et séance iPhone : `docs/monde-ouvert/decisions-suite.md`, « Combat 3D, étape 5 ».
+- Appris : un écran neuf se branche presque sans toucher aux gros fichiers partagés, en préparant le combat comme
+  d'habitude (`S.partie`) et en rangeant le résultat au même endroit à la fin : l'arbitre, l'écran de fin et les
+  récompenses marchent sans une ligne de plus.
+- Erreur : dans une feuille de style, `display: flex` sur un bouton annule l'attribut `hidden` ; « Prendre le dos » restait
+  affiché en permanence. Vu sur la première photo du robot, pas par les tests. Réparation : `[hidden] { display: none
+  !important }` pour tout l'écran. Leçon : toujours une photo du robot avant d'annoncer un écran.
+- Erreur : après une fusion, j'ai envoyé un commit avec des marques de conflit dans `decisions-suite.md` (corrigé au
+  commit suivant). Leçon : chercher `<<<<<<<` dans tout le dépôt avant chaque commit de fusion.
+
+### 11/12/2026 — Deux fois le robot avait tort, pas le jeu (discussion secondaire du monde ouvert)
+- « Mon équipe » au Vestiaire : le robot cherchait l'ancien patron de carte. « Le joueur ne peut pas repartir » : son
+  doigt tombait sur un bouton de geste, affiché parce que l'arraché de tête ne fait plus reculer le joueur.
+- Façon de faire : devant un défaut du robot, regarder sa photo et ce qu'il y a sous son doigt avant de toucher au jeu ;
+  pour trouver quelle modification le déclenche, remettre l'ancienne version d'un fichier à la fois.
+
+### 11/12/2026 — Combat 3D, étape 6 : le combat au chrono à deux (discussion « combat 3D »)
+- Appris : pour essayer un jeu à deux avec le robot, deux onglets ne suffisent pas (le jeu refuse deux onglets du même
+  compte) ; il faut deux navigateurs séparés, et un fil d'essai porté par le robot (`essai-ligne.mjs`), qui permet en
+  plus d'ajouter du retard et des pertes.
+- Appris : un écran écrit pour « le joueur 0 contre l'ordinateur » se partage mieux en donnant à l'écran un « meneur »
+  (qui tient l'état, qui reçoit les gestes) qu'en retournant l'état des règles ; pour l'invité, seul l'affichage tourne.
+- Point fragile : les relais publics gratuits n'ont jamais été essayés à ce débit ; premier essai réel à surveiller.
+
+### 11/12/2026 — Les personnages 3D à squelette entrent en série (discussion secondaire du monde ouvert)
+- Compétence : 22 fichiers Meshy passés par `outils/squelette-meshy/convertir.py` sans retouche de l'outil. Recette du
+  personnage léger trouvée (40 % des triangles, texture 512 : sous 300 Ko, différence invisible à la taille du jeu).
+- Façon de faire qui a marché : 3 personnages d'abord, photos, accord de Corentin, puis le lot ; une planche photo hors
+  du jeu (tous les modèles côte à côte) pour contrôler l'aspect sans reconstruire le jeu à chaque personnage.
+- Point fragile : un modèle branché demande ses phrases de garde (test) ; une autre tenue de la même personne passe par
+  `memePersonne`. Les textes écrits par Claude sont à faire relire.
+- Erreur du robot réparée (même jour) : `TAPIS=1` notait une fois sur deux « les lutteurs ne partent pas face à face »
+  parce qu'il lisait les positions 0,6 s après le départ ; elles sont maintenant notées à l'image du départ.
+
+### 11/12/2026 — Le combat du monde change de format : « BD à glisser » (discussion combat 3D)
+- Décision de Corentin : le combat 3D au chrono, trop loin du niveau visuel voulu, passe en réserve. Le combat par défaut
+  du monde devient un combat à choix en cases de BD (règles du combat de cartes inchangées). Première étape : Malik.
+- Façon de faire qui a marché : des maquettes avant tout code (six styles, puis quatre designs du style retenu, sur une
+  page claude.ai à onglets) ; Corentin a choisi en quelques messages. Tous les styles écartés sont notés
+  (`docs/monde-ouvert/decisions-suite.md`) pour resservir par lieu du monde.
+- Compétence : réutiliser le moteur existant (`jouerTour`, `choixCerveau`) sous un nouvel écran a pris une étape, là où
+  le temps réel 3D en avait pris six.
+- Erreur réparée : l'écran « Le combat va commencer… » recouvrait l'hologramme du début ; il attend maintenant que cet
+  écran s'efface. Le bouton JARVIS, déplaçable (style écrit sur l'élément), demande `!important` pour être rangé.
+- Point fragile : les noms dans le journal du combat sont ceux des cartes (« Cocoach »), pas le nom affiché du joueur.
+
+
+### 12/12/2026 — Combat BD : une règle se mesure avant de se valider (discussion « combat 3D »)
+- **Appris** : la règle « grosse attaque à préparer » a été codée avant de compter les lutteurs concernés ; 65 sur 120
+  n'avaient aucune petite attaque. Réparé par le « coup de base » pour tous. Désormais : toute règle qui ferme des
+  actions est comptée sur les 120 lutteurs et simulée avant d'être présentée comme finie.
+- **Point fragile** : avec recharges et ouvertures, l'ordinateur ne joue presque plus de grosses attaques (3 à 4 % des
+  actions, contre 16 %). Mesures et pistes dans `docs/monde-ouvert/decisions-suite.md`.
+- **Compétence** : l'hologramme en pied réutilise les modèles 3D du monde (`src/monde/hologramme.ts`), faute d'images
+  2D en pied.
+
+- 12/12/2026 (discussion « Carte USA du hall ») : règle des mondes qui s'ouvrent l'un après l'autre. Leçon : la demande
+  dictée était ambiguë (« l'onglet », « l'émission ») ; trois QCM avant de coder ont évité de construire la mauvaise chose
+  (visite libre refusée, mi-parcours = pages d'album et non ponts). Astuce : fermer la porte d'un guichet ferme aussi la
+  carte du monde (`lieuPermis`), donc pas besoin de verrouiller chaque arène une par une.
+
+### 12/12/2026 — Un seul fichier de mouvements pour tous les personnages à squelette (discussion secondaire du monde ouvert)
+
+- **Appris** : des animations faites sur le squelette d'origine d'un personnage se traduisent sur tous nos modèles
+  (`outils/squelette-meshy/animations.py`) : on garde, os par os, l'écart à la pose de repos, et le déplacement du bassin
+  en fraction de sa hauteur. Dans le jeu, chaque piste vise son os par son identifiant, pas par son nom (un maillage
+  peut porter le même nom qu'un os).
+- **Appris** : l'aperçu suit l'heure de Saint-Barth ; pour filmer de jour, le script de film décale l'horloge de la page.
+- **Point fragile** : le monde est à l'échelle 1,8 (personnage de 3,2 m) et le joueur va vite : une marche dessinée
+  pour 0,7 m/s glisse à 3,6 m/s. À régler par la vitesse du jeu ou par des mouvements à plus grande foulée.
+
+### 12/12/2026 — Combat BD pour tous les adversaires du monde (discussion combat BD)
+- Fait : tous les combats du monde passent en BD, chacun avec son personnage 3D (mannequin bleu s'il n'en a pas) ;
+  les trois autres comparaisons d'endurance passent en pourcentage (BD seulement). Nouveau robot `BD_PONT=1` (Tengiz).
+- Appris : un robot qui lit la sauvegarde doit d'abord passer l'écran de victoire (la sauvegarde se fait après) ;
+  et la 3D se charge en différé : attendre qu'elle soit là plutôt que la vérifier tout de suite.
+
+## 12/12/2026 — Histoire guidée validée, accord pour le mot « France » (discussion de pilotage)
+- Corentin valide en entier `docs/monde-ouvert/histoire-guidee.md` : guidage « comme Pokémon » (une mission
+  principale, 3 secondaires au plus), Saint-Barth en 20 missions, puis le parcours réel de WATW (USA d'abord).
+- Accord de Corentin (12/12) : le **mot « France »** peut être utilisé dans le jeu. L'accord ne couvre pas le logo
+  France Lutte ni la bande tricolore : ceux-là restent interdits sans accord de la fédération.
+- Leçon : l'analyse WATW d'une autre discussion n'était pas dans le dépôt mais dans une page Docs (« Journal WATW –
+  Transcription ») ; chercher aussi dans les artifacts avant de dire qu'une source manque.
+
+### 12/12/2026 — Histoire guidée, étape 1 : le guidage « comme Pokémon » (discussion « histoire guidée »)
+- Fait : la mission principale (étoile dorée) toujours en haut. Le colis, Noël et les récompenses deviennent des
+  pastilles à côté et ne la remplacent plus. Jusqu'à 3 quêtes secondaires suivies (bande repliable), choisies dans
+  l'onglet Missions de la montre ou au Tableau des quêtes. Des signes « ! » et « ? » au-dessus des têtes, un point doré
+  sur la mini-carte, et l'appel de Darius qui s'ouvre seul à la fin d'une mission. Règles dans `src/moteur/missions.ts`,
+  robot `GUIDAGE=1`.
+- Appris : une cible qui est dans le même lieu ne passe pas par la flèche de sortie mais par `guide()`. Un robot qui
+  vérifie un « Y aller » doit accepter les deux.
+- Appris : les scènes de saison (fin de l'histoire, saison 0) passent avant l'appel de Darius, avec 15 s d'écart
+  chacune. Pour tester l'appel, une scène d'essai doit les noter comme déjà vues.
+- Point fragile : la bande des secondaires occupe le coin haut gauche. Les noms et les signes qui passeraient dessous
+  sont cachés (`blocGauche` dans la zone des boutons).
+
+### 13/12/2026 — Histoire guidée, étape 2 : les 20 missions de Saint-Barth (discussion « histoire guidée »)
+- Fait : l'histoire « Sur les traces de Cocoach », missions 0 à 18 jouables, 19 et 20 pour l'étape 3. Dialogues,
+  primes, appel de Darius, le sac de Cocoach, la vidéo, le quad. Les anciennes quêtes deviennent des Leçons.
+  Conversion des sauvegardes sans double prime. Règles dans `src/moteur/traces.ts`, robot `GUIDAGE=1`.
+- Erreur et réparation : un `sed` trop large sur `config.ts` a déplacé d'autres objets de la montagne. Ils ont été
+  remis en place. Leçon : dans le fichier des chiffres, on remplace une ligne précise, puis on relit `git diff`.
+- Appris : le robot passait tout seul les scènes de la montre, donc aussi les dialogues des missions. Il faut exclure
+  `.scene-traces`. `__monde.ouvrir` joue l'animation d'un coffre : ce n'est pas une vraie interaction. Pour parler à
+  quelqu'un, il faut marcher jusqu'à sa porte (`__porte`).
+- Appris : quand deux pas de suite se font avec le même personnage, le dialogue suivant s'ouvrait aussitôt au
+  rafraîchissement. Garde : on n'ouvre rien tant qu'un dialogue de mission est à l'écran.
+- Point fragile : un personnage demandé par la mission ne doit jamais être caché par une autre règle (`attenduParMission`).
+
+### 13/12/2026 — Histoire guidée, étape 3 : la fin de Saint-Barth (discussion « histoire guidée »)
+- Fait : le bunker qui s'ouvre, l'épreuve de Cocoach (Légendaire), le combat de champion (Champion du Monde), le carnet
+  WATW dans le Sac, le tampon « Champion », la récompense de « Le sommet » une seule fois, le ticket pour les USA.
+  L'histoire de Saint-Barth est jouable de bout en bout. Combat : `lancerCocoachBunker` (combat BD « cocoach »).
+- Appris : un nouveau combat du monde se branche à plusieurs endroits de `fin.ts` (jetons, tenues, quêtes, bouton
+  « Retenter », revanche) et dans `collection-monde.ts`. Il faut chercher toutes les lignes qui citent `S.toto`, puis
+  ajouter le nouveau combat à côté.
+- Point fragile : une même récompense donnée par deux chemins (ancienne quête et nouvelle mission) doit se garder des
+  deux côtés (`sommetRecu` dans les missions, `dejaChampion` dans `histoire.ts`).
+
+### 13/12/2026 — Histoire guidée : les USA, missions 21 à 31 (discussion « histoire guidée »)
+- Fait : l'histoire des USA de bout en bout (vol, lettre de Resul, Manhattan, la Tour, les 3 arènes, le Rival, Cocoach,
+  le champion universitaire), dans la même chaîne que Saint-Barth. Nouveaux pas `lieu`, `arene`, `tour`, `duel`.
+- Appris : Resul et JARVIS existent sur l'île **et** à New York. La flèche de la montre doit d'abord chercher la cible
+  dans le lieu où l'on est (`versCible`), sinon elle renvoie vers l'île.
+- Appris : construire l'aperçu (`construire.mjs`) arrête le petit serveur de l'aperçu ; il faut le relancer avant le robot.
+- Appris : les bulles de dialogue arrivent une à une ; un robot qui vérifie « qui parle » doit regarder la première
+  bulle, pas la liste entière.
+- Point fragile : le mode « lutte au sol » cité par l'entraîneur n'existe pas encore dans les règles du combat.
+
+### 13/12/2026 — Lancement de la bêta 2.0 pour tous (discussion « histoire guidée »)
+- Fait : le monde ouvert pour tous, l'ancien joueur remis au début du monde (avancée rangée dans `avantBeta2`), le
+  message de lancement, le nouveau joueur directement au Hall. Les liens vers la bêta à part sont retirés.
+- Erreur et réparation : un champ retiré avec `delete` revenait aussitôt, recopié par `garderInconnus` depuis
+  l'ancienne sauvegarde. Leçon : pour vider un champ connu à la lecture, le laisser présent mais vide (`undefined`).
+- Appris : le tiroir doit garder la sauvegarde brute (`b`), pas sa version relue : la lecture jette ce qu'elle ne
+  comprend pas.
+- Appris : un message au lancement doit attendre les fenêtres du Hall (`.hall-voile`), qui ne sont pas des `.voile`.
+- Point fragile : la construction de …/beta/ (pages.yml) reste tant que la version des joueurs y renvoie ; à retirer
+  après la première publication du soir de la bêta 2.0.
+
+
+### 13/12/2026 — Refonte visuelle : le rendu final « Or & Émail » est bloqué (discussion « histoire guidée »)
+- Fait : 3 dispositions de l'écran du monde, puis 3 directions artistiques (Or & Émail, BD des tropiques, Plateau télé),
+  en maquettes sur une page de dessin (https://claude.ai/artifact/6NpJsbHEeoch8LSGAKQVky). Corentin a choisi la
+  disposition (boutons du bas de C, suivi de mission de A, carte de C) et la direction **Or & Émail**.
+- Fait : `docs/studio/GUIDE-DE-STYLE.md`, la référence de tout nouvel écran (couleurs, lettres, matières, composants,
+  mouvement, ordre de passage dans le jeu). Rien n'est encore changé dans le code du jeu.
+- Appris : le connecteur Higgsfield arrivé en cours de discussion n'est qu'en lecture seule ; la version qui crée des
+  images s'ajoute depuis https://higgsfield.ai/mcp?tab=claude, et n'apparaît que dans une **nouvelle** discussion.
+- Erreur et réparation : dans les maquettes, le texte des boutons sortait noir (couleur par défaut des `<button>`) ;
+  toujours donner `color` aux boutons.
+- Suite : nouvelle discussion avec Higgsfield complet → images du style (médaillon, ruban, rayons, trottinette, cadres),
+  puis passage dans le jeu, écran par écran, dans l'ordre du guide.

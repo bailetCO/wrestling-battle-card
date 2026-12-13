@@ -49,7 +49,8 @@ async function attendreFin(a: Duel, b: Duel, partie: number | string) {
 // Un joueur automatique : choisit au hasard, garde ou change avec l'initiative, annonce au hasard.
 // Il réagit à chaque changement, et vérifie aussi régulièrement s'il doit jouer : ainsi, même si
 // un changement passe inaperçu quand l'ordinateur est chargé, la partie ne reste jamais bloquée.
-function joueurAuto(d: Duel, graine: number) {
+// sansFuite : le joueur ne joue jamais la Fuite stratégique (qui finit par une disqualification).
+function joueurAuto(d: Duel, graine: number, sansFuite = false) {
   const h = creerHasard(graine);
   const stats = { initiatives: 0, faces: 0 };
   let occupe = false;
@@ -64,7 +65,7 @@ function joueurAuto(d: Duel, graine: number) {
     {
       {
         if (vv.aChoisir) {
-          const jouables = actionsJouables(vv.etat, vv.moi);
+          const jouables = actionsJouables(vv.etat, vv.moi).filter((x) => !sansFuite || x !== 'fuite');
           const c = jouables.length ? { action: jouables[Math.floor(h() * jouables.length)] } : { action: 'lutte' as const };
           d.jouer(c);
         } else if (vv.initiative) {
@@ -462,7 +463,7 @@ test('durée infinie entre amis : le combat va jusqu\'au tombé, même combat de
     const salle = salleMemoire();
     const a = new Duel(salle('a'), 'hote', null, undefined, { infini: true, enchainement: partie === 2, epuisement: 30 });
     const b = new Duel(salle('b'), 'invite');
-    if (partie === 2) { joueurAutoSeq(a, 5); joueurAutoSeq(b, 6); } else { joueurAuto(a, partie + 1); joueurAuto(b, partie + 7); }
+    if (partie === 2) { joueurAutoSeq(a, 5); joueurAutoSeq(b, 6); } else { joueurAuto(a, partie + 1, true); joueurAuto(b, partie + 7, true); }
     await attendre();
     a.choisirLutteur('usa', undefined);
     b.choisirLutteur('japon', undefined);

@@ -1,7 +1,7 @@
 // Le Club : liste d'amis, marchand du jour et échange de doubles entre amis.
 // Sans affichage : les écrans sont dans main.ts.
 
-import { LUTTEURS, REGLES, creerHasard, type Rarete } from '../moteur';
+import { LUTTEURS, REGLES, creerHasard, echangerMercato, type Rarete } from '../moteur';
 import { maintenant } from './heure';
 import { LEGENDAIRES_BOUTIQUE, nbExemplaires, type Collection, type TypeBooster } from './collection';
 import type { Salle } from './enligne';
@@ -34,11 +34,6 @@ export function listeAmis(c: Collection): ({ id: string } & Collection['amis'][s
 
 // ---------- Marchand ----------
 
-export interface Offre {
-  donne: string; // la carte que le marchand donne
-  demande: string; // le double que le marchand veut, de même rareté
-}
-
 // Date du jour, sous la forme 2026-11-24 : heure du téléphone corrigée par celle du serveur (0.70.2, T8).
 export function jourDe(d = new Date(maintenant())): string {
   const deux = (n: number) => String(n).padStart(2, '0');
@@ -49,27 +44,6 @@ function graineDuJour(jour: string): number {
   let h = 2166136261;
   for (const ch of jour) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   return h;
-}
-
-// Les offres du jour : les mêmes pour tout le monde ce jour-là.
-export function offresDuJour(jour: string): Offre[] {
-  const h = creerHasard(graineDuJour(jour));
-  const P = REGLES.collection.poidsRarete;
-  const raretes = (Object.keys(P) as Rarete[]);
-  const offres: Offre[] = [];
-  for (let essai = 0; offres.length < REGLES.collection.offresMarchandParJour && essai < 50; essai++) {
-    let tirage = h() * raretes.reduce((n, r) => n + P[r], 0);
-    let k = 0;
-    while (k < raretes.length - 1 && tirage >= P[raretes[k]]) tirage -= P[raretes[k++]];
-    const liste = LUTTEURS.filter((l) => l.rarete === raretes[k]);
-    if (liste.length < 2) continue;
-    const a = liste[Math.floor(h() * liste.length)];
-    const autres = liste.filter((l) => l.id !== a.id);
-    const b = autres[Math.floor(h() * autres.length)];
-    if (offres.some((o) => o.donne === a.id && o.demande === b.id)) continue;
-    offres.push({ donne: a.id, demande: b.id });
-  }
-  return offres;
 }
 
 // ---------- Boutique du jour (29/11/2026, refonte v1) ----------
@@ -127,21 +101,15 @@ export function acheterCarteDuJour(c: Collection, jour: string, id: string): { n
   return { nouvelle };
 }
 
-export function offreFaite(c: Collection, jour: string, i: number): boolean {
-  return c.marchand.jour === jour && c.marchand.faits.includes(i);
-}
-
-// Accepte une offre : on donne un double de la carte demandée, on reçoit l'autre carte.
-export function accepterOffre(c: Collection, jour: string, i: number): string | null {
-  const o = offresDuJour(jour)[i];
-  if (!o) return 'Offre inconnue.';
-  if (offreFaite(c, jour, i)) return 'Tu as déjà fait cet échange aujourd\'hui.';
-  if (nbExemplaires(c, o.demande) < 2) return 'Il te faut un double de cette carte.';
-  if (c.marchand.jour !== jour) c.marchand = { jour, faits: [] };
-  c.exemplaires[o.demande] -= 1;
-  c.exemplaires[o.donne] = nbExemplaires(c, o.donne) + 1;
-  c.marchand.faits.push(i);
-  return null;
+// ---------- Mercato saisonnier (08/12/2026 ; règles dans src/moteur/mercato.ts) ----------
+// Remplace l'ancien « Transfert de lutteur » (3 offres par jour). Le champ `marchand` de la sauvegarde est gardé tel quel.
+export function echangerAuMercato(c: Collection, jour: string, donne: string, recoit: string): string | { effet: 'nouvelle' | 'monte' | 'exemplaire'; niveau: Rarete } {
+  const r = echangerMercato(c, c.mercato, jour, donne, recoit);
+  if (r.erreur !== undefined) return r.erreur;
+  c.exemplaires = r.cartes.exemplaires;
+  c.grades = r.cartes.grades;
+  c.mercato = r.etat;
+  return { effet: r.effet, niveau: r.niveau };
 }
 
 // ---------- Échange de doubles entre amis ----------

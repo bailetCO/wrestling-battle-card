@@ -3,7 +3,7 @@
 // (chemin d'une image), elle remplacera le dessin.
 
 import type { DefLutteur, Nation, NiveauCarte } from '../moteur';
-import { ILLUSTRATIONS_BEACH_FAITES, SERIE_MARQUES, entreeBeach } from '../moteur';
+import { ILLUSTRATIONS_BEACH_FAITES, REGLES, SERIE_MARQUES, entreeBeach } from '../moteur';
 import { ILLUSTRATIONS_STUDIO, PERSONNAGES_STUDIO } from './illustrations-studio';
 import { ILLUSTRATIONS_BASE_CLASSIQUE, ILLUSTRATIONS_CLASSIQUE, ILLUSTRATIONS_CREATEURS, ILLUSTRATIONS_MARQUES } from './illustrations-createurs';
 import { CARTES_STYLE_CARTE, illustrationStylisee, marqueStyle } from './style-carte-affichage';
@@ -166,6 +166,14 @@ export function apparenceDe(def: DefLutteur): Apparence {
       image = imgs.champion ?? imgs.legendaire ?? Object.values(imgs).at(-1) ?? a.image ?? image;
     }
     return { ...a, image, pleineCarte: true, images: Object.fromEntries((['commune', 'rare', 'epique', 'legendaire', 'champion'] as NiveauCarte[]).map((n) => [n, image])) };
+  }
+  // Série New York (11/12/2026) : une illustration pleine carte par champion de quartier (public/ny/<champion>.webp),
+  // la même pour son Épique et sa Légendaire, sans recadrage.
+  const ny = REGLES.tour.arenes.champions.find((c) => def.id.startsWith(`ny-${c.id}-`));
+  if (ny) {
+    const image = `${IMAGES}ny/${ny.id}.webp`;
+    return { ...base, image, cadrage: '50% 50%', cadrageVignette: '50% 30%', vignette: image, visage: image, pleineCarte: true,
+      images: Object.fromEntries((['commune', 'rare', 'epique', 'legendaire', 'champion'] as NiveauCarte[]).map((n) => [n, image])) };
   }
   // Série de base au modèle classique : ses nouvelles images d'abord (04/12/2026).
   const studio = ILLUSTRATIONS_BASE_CLASSIQUE[def.id] ?? ILLUSTRATIONS_STUDIO[def.id] ?? ILLUSTRATIONS_CLASSIQUE[def.id] ?? ILLUSTRATIONS_MARQUES[def.id];

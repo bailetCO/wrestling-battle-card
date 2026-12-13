@@ -1,0 +1,1 @@
+Déposer ici les modèles 3D générés (tokyo-<genre>.glb) : ils remplacent la forme dessinée par le code.

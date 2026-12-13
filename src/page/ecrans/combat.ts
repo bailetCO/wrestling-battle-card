@@ -1,9 +1,17 @@
+import { defiToto, totoDefie } from '../../moteur/toto';
+import { ficheStyle, styleAdversaireMonde } from '../../moteur/styles';
+import { niveauCerveauMonde } from '../../moteur/cerveau';
+import type { CombatMonde } from '../../moteur/monde';
 import { noterFin } from '../combats-classes';
 import { enPriseEnMain } from '../prise-en-main';
 import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
 import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
+import { ecranBD } from './combat-bd';
+import { ecranTapis } from './combat-tapis';
 import { ID_PERSONNAGE, enregistrerFiche } from '../personnage';
+import { defCombattantMonde, lutteurParDefaut } from '../equipe-monde';
+import { galonCombat, noterCombatGalon } from './mon-lutteur';
 import { monUid, personnagesDuJour, piocheOrdi, tirer } from '../adversaires-ordi';
 import { appliquerPhoto } from '../photos-cartes';
 import { NOM_MATCH, type CleMatch } from '../tournoi';
@@ -22,12 +30,12 @@ import { jouer, vibrer } from '../son';
 
 import { PRESENTATION_COCOACH } from '../portrait';
 import { fonctionVisible } from '../menu';
-import { choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
+import { defiCoureur, defiRival, rivalPresent, gardienDe, fantomesDeLaSemaine, lundiDe, palierIle, refusIle, choixOrdinateur, sequenceOrdinateur, seuilPrecision, seuilRouge, zoneEndurance, chanceDuTour, ACTIONS, ACTIONS_POUR_TOUS, LUTTEURS, REGLES, ID_RIVAL, COCOACH_RIVAL, autoOuvert, bonusAutoExpert, creerCombat, chanceFortAuto, combatAuto, avecBonus, actionsJouables, estInterdite, chanceReussite, coutSpeciale, nomLocal, peutJouerSpeciale, precisionDe, trouverLutteur, souffleDispo, comboPossible, coutDuTour, pointsCombo, surcoutFatigue, intervalleRecuperation, niveauFatigue, toursPeriode, actionsAjoutables, speciaux, souffleAjoutable, validerSequence, apercuSequence, enduranceApres, coutALaPlace, TAILLE_SEQUENCE, niveauCarte, coutAction, palierMalik, defMalik, avecGrade, avecDeck, duelTraces, pasDe, REGLES as R_, type Choix, type DefLutteur, type Sequence, type EtatCombat, type EtatLutteur, type Face, type IdAction, type Joueur, type Niveau } from '../../moteur';
 import { Partie, premierCombatCarriere, type TourJoue, type SequenceJouee } from '../partie';
 import { EFFET_SPECIALE, ICONE, effetAction } from '../textes';
 import { NOM_RARETE, activerReflets, carteHTML, faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
-import { chronoDebutant, niveauCompte, defJouee, defPossede, styleDe, sauver } from '../collection';
+import { chronoDebutant, niveauCompte, defJouee, defJoueeAvec, defPossede, possede, styleDe, sauver } from '../collection';
 import { compterAuto, defRenforcee, refusAuto, renfortDe, type ModeAuto } from '../auto';
 import { jourDe } from '../club';
 import { PAR_NATION, adversairesDe, etapeArene } from '../arene';
@@ -35,6 +43,8 @@ import { defRival, etoilesRival, niveauOrdiRival } from '../rival';
 import { type IdTuto } from '../tutos';
 import { ecranFinLigne, majStatutLigne } from './amis';
 import { ecranArene } from './carriere';
+import { defiAvis, refusAvisRecherche } from '../../moteur';
+import { commencerTour, defiArene, defiHabitantTour, defiTour, duelTourDisponible, enduranceDepart, tourNeuve, type ModeTour } from '../../moteur';
 import { ActionJouee, S, adv, app, echap, etatEnCours, famille, fmt, legendeFamille, libelleAction, moiNom, niveauOrdi, nouvelleGraine, pastilleNiveau, pct, vignette } from './commun';
 import { combatEnLigneClassement, ecranFin } from './fin';
 import { arreterChrono, chrono } from './chrono';
@@ -75,6 +85,9 @@ export function texteAuto(): string {
 // Lance l'écran de combat, ou joue tout le combat d'un coup et montre directement la fin.
 export function demarrer(auto: boolean) {
   noterDebutCombat(); // pour « Quitter le combat ? » (audit B5)
+  // Combat au chrono sur le tapis 3D (REGLES.combatChrono.ecran.adversaires) : même préparation, un autre écran.
+  if (bdPret) { const q = bdPret; bdPret = null; tapisPret = null; return ecranBD(q.qui, () => ecranCombat(), q.perso); }
+  if (tapisPret) { const t = tapisPret; tapisPret = null; return ecranTapis(t.qui, t.perso, () => ecranCombat()); }
   // Combat auto : Carrière et tournois seulement, aux conditions de boutonAuto.
   const mode = modeAutoEnCours();
   const moi = S.partie?.idHumain ?? '';
@@ -115,7 +128,7 @@ export function badges(e: EtatCombat, j: Joueur): string {
   if (l.malusPrecisionTours > 0) b.push(['−5%', `Matraqué : −5 % de précision sur les attaques (${l.malusPrecisionTours} tour${l.malusPrecisionTours > 1 ? 's' : ''})`]);
   if (l.attaqueIncontrable) b.push(['⚡', 'Attaque incontrable : la prochaine attaque ne peut pas être contrée']);
 
-  if (l.derniereReussie === 'bras_tire') b.push([`−${REGLES.brasTire.reductionCout}`, `Bras tiré : la prochaine attaque coûte ${REGLES.brasTire.reductionCout} d'endurance de moins`]);
+  if (l.derniereReussie === 'bras_tire') b.push([`−${REGLES.brasTire.reductionCout}`, `Tirade de bras : la prochaine attaque coûte ${REGLES.brasTire.reductionCout} d'endurance de moins`]);
   let serie = 0;
   for (let i = l.historique.length - 1; i >= 0 && l.historique[i].reussie; i--) serie++;
   const attaques = l.historique.slice(l.historique.length - serie).filter((h) => h.attaque).length;
@@ -153,8 +166,8 @@ export function barre(l: EtatLutteur, j: Joueur, coin: 'rouge' | 'bleu', etiquet
         <div class="endu-repere" style="${cote}:${(seuil / max) * 100}%" title="Sous ${fmt(seuil)} : zone orange, ${pct(P.chanceOrange)} de réussite"></div>
         <div class="endu-repere rouge" style="${cote}:${(rouge / max) * 100}%" title="Sous ${fmt(rouge)} : zone rouge, ${pct(P.chanceRouge)} de réussite"></div>
       </div>
-      <span class="endu-pastilles"><span class="endu-precision ${etatPrecision}">Réussite ${pct(chance)}</span>${adverse !== null && l.endurance > 0 && l.endurance >= 2 * adverse
-        ? '<span class="endu-frais" title="2 fois plus d\'endurance que l\'adversaire : dans un duel de même famille, son action passe, et ses attaques valent +2">💨 Plus frais</span>' : ''}</span>
+      <span class="endu-pastilles"><span class="endu-precision ${etatPrecision}">Réussite ${pct(chance)}</span>${adverse !== null && l.endurance > 0 && l.endurance >= (1 + R_.memeFamille.ecartFrais) * adverse
+        ? `<span class="endu-frais" title="Au moins ${pct(R_.memeFamille.ecartFrais)} d'endurance de plus que l'adversaire : dans un duel de même famille, son action passe. Avec le double d'endurance, ses attaques valent +2">💨 Plus frais</span>` : ''}</span>
     </div>`;
 }
 
@@ -164,7 +177,8 @@ export function chanceAction(e: EtatCombat, a: IdAction): number {
   const attaque = ACTIONS[a].famille === 'attaque';
   if (attaque && l.derniereReussie === R_.combos.contreTemps.avant) return 1;
   if (a === 'tour_hanche' && l.def.force > e.joueurs[S.ORDI].def.force) return 1;
-  const malus = attaque && l.malusPrecisionTours > 0 && a !== 'simple_jambe' ? R_.matraquage.malusPrecision : 0;
+  if (attaque && l.attaqueRatee && a !== 'fuite') return 0; // sonné par un Raffut : sa prochaine attaque échoue
+  const malus = attaque && l.malusPrecisionTours > 0 ? R_.matraquage.malusPrecision : 0;
   return chanceDuTour(l.endurance, l.def, ACTIONS[a].famille, malus);
 }
 
@@ -179,14 +193,15 @@ export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): stri
         <span class="a-fr"><b class="a-effet">+${REGLES.souffle.gain} d'endurance · 1 fois par combat</b> · si l'adversaire attaque, +${REGLES.souffle.penalite} pour lui</span>
         <span class="a-cout">0</span>
       </button>` : '';
-  if (jouables.length === 0) {
-    return `<div class="grille">
+  // Plus rien à jouer que la Fuite stratégique (gratuite) : la Lutte s'ouvre, la Fuite reste possible.
+  if (jouables.every((a) => a === 'fuite')) {
+    return `<div class="grille details">
       <button class="action lutte" data-action="lutte" data-mode="${mode}">
         <span class="ico">${ICONE.lutte}</span>
         <span class="a-nom">Lutte</span>
-        <span class="a-fr">Plus d'endurance : 1 chance sur 10 de marquer 1 ou 2 points</span>
+        <span class="a-fr">${TEXTE_LUTTE}</span>
         <span class="a-cout">0</span>
-      </button>${souffle}</div>`;
+      </button>${boutonsPourTous(e, mode, jouables)}${souffle}</div>`;
   }
   // Action spéciale : pas de bouton à part ; l'action qui peut être jouée en spéciale brille, et le
   // jeu demande au moment du choix si on active la spéciale (voir demanderSpeciale).
@@ -198,9 +213,11 @@ export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): stri
     const chance = chanceAction(e, a);
     const cout = coutDuTour(e, S.HUMAIN, a);
     const moinsCher = cout < coutAction(l.def, a);
+    const bloquee = estInterdite(l, a);
     return `
-      <button class="action fam-${f} ${spe ? 'peut-speciale' : ''} ${combo ? 'combo' : ''}" data-action="${a}" data-mode="${mode}" ${spe ? 'data-spe="1"' : ''} ${ok || spe ? '' : 'disabled'}>
+      <button class="action fam-${f} ${spe ? 'peut-speciale' : ''} ${combo ? 'combo' : ''} ${bloquee ? 'bloquee' : ''}" data-action="${a}" data-mode="${mode}" ${spe ? 'data-spe="1"' : ''} ${ok || spe ? '' : 'disabled'}>
         ${spe ? '<span class="badge-spe" aria-label="Action spéciale possible">★</span>' : ''}
+        ${bloquee ? '<span class="badge-bloquee" title="Bloquée ce tour-ci par l\'action adverse du tour d\'avant">🚫 Bloquée</span>' : ''}
         ${combo ? `<span class="badge-combo" title="${echap(combo)}">Combo !</span>` : ''}
         ${chance < 1 ? `<span class="a-chance ${chance >= 0.7 ? 'moyenne' : 'faible'}" title="Chance de réussite">${pct(chance)}</span>` : ''}
         <span class="ico f-${f}">${ICONE[f]}</span>
@@ -210,9 +227,41 @@ export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): stri
       </button>`;
   }).join('');
   // Fenêtre d'initiative : détails toujours visibles (pas d'appui long dans une fenêtre).
-  if (mode === 'initiative') return `<div class="grille details">${normales}${souffle}</div>`;
-  return `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}">${normales}${souffle}</div>`;
+  const tous = boutonsPourTous(e, mode, jouables);
+  if (mode === 'initiative') return `<div class="grille details">${normales}${tous}${souffle}</div>`;
+  return `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}">${normales}${tous}${souffle}</div>`;
 }
+
+const TEXTE_LUTTE = `À bout de forces : ${Math.round(R_.lutte.chance * 10)} chances sur 10 de marquer 1 ou 2 points. ${R_.lutte.toursAvantTombe} Luttes d'affilée : l'adversaire peut tenter le tombé.`;
+
+// Les deux actions que tous les lutteurs connaissent (09/12/2026) : le Tricotage et la Fuite stratégique,
+// en boutons plus bas sous les 4 actions de la carte. `ok` : celles qu'on peut jouer à ce tour (ou à cette
+// place de la séquence) ; `cout` : pour le format Enchaînement, le coût à la place en cours.
+export function boutonsPourTous(e: EtatCombat, mode: 'tour' | 'initiative' | 'sequence', ok: IdAction[], cout?: (a: IdAction) => number): string {
+  const l = e.joueurs[S.HUMAIN];
+  return ACTIONS_POUR_TOUS.filter((a) => !l.def.actions.includes(a)).map((a) => {
+    const f = ACTIONS[a].famille;
+    const combo = mode !== 'sequence' && ok.includes(a) ? comboPossible(e, S.HUMAIN, a) : null;
+    const prix = cout ? cout(a) : coutDuTour(e, S.HUMAIN, a);
+    const chance = a === 'fuite' ? 1 : chanceAction(e, a);
+    const F = R_.fuite;
+    // La Fuite ne coûte rien : à la place du coût, le compte des fuites de la période (à la 4e, elle est perdue).
+    const fuites = a === 'fuite' && (l.fuitesPeriode ?? 0) > 0 ? `${l.fuitesPeriode}/${F.periodePerdue}` : '';
+    const detail = a === 'fuite'
+      ? `${effetAction(a)} (${l.fuitesPeriode ?? 0}/${F.periodePerdue} dans la période, ${l.fuitesCombat ?? 0}/${F.matchPerdu} dans le combat)`
+      : effetAction(a, { feinte: l.bonusFeinte > 0, enchainement: l.bonusEnchainement });
+    return `
+      <button class="action pour-tous fam-${a === 'fuite' ? 'fuite' : f} ${combo ? 'combo' : ''} ${estInterdite(l, a) && mode !== 'sequence' ? 'bloquee' : ''}" data-action="${a}" data-mode="${mode}" ${ok.includes(a) ? '' : 'disabled'}>
+        ${combo ? `<span class="badge-combo" title="${echap(combo)}">Combo !</span>` : ''}
+        ${a !== 'fuite' && chance < 1 ? `<span class="a-chance ${chance >= 0.7 ? 'moyenne' : 'faible'}" title="Chance de réussite">${pct(chance)}</span>` : ''}
+        <span class="ico f-${f}">${a === 'fuite' ? ICONE_FUITE : ICONE[f]}</span>
+        <span class="a-nom">${echap(ACTIONS[a].nom)}</span>
+        <span class="a-fr"><b class="a-effet">${detail}</b></span>${combo ? `<span class="a-combo">${echap(combo)}</span>` : ''}
+        <span class="a-cout ${fuites ? 'a-fuites' : ''}"${fuites ? ` title="Fuites dans cette période (à la ${F.periodePerdue}e, elle est perdue)"` : ''}>${fuites || (prix > 0 ? `−${fmt(prix)}` : '0')}</span>
+      </button>`;
+  }).join('');
+}
+const ICONE_FUITE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H7M12 6l-6 6 6 6M21 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 
 // ---------- Boutons d'action allégés : nom et coût ; le détail en appui long ----------
@@ -334,6 +383,7 @@ export function pourquoi(raison: string): string {
   if (/de l'attaque renvoyés/.test(raison)) return 'son contre prend l\'attaque et la retourne';
   if (/la défense est surprise/.test(raison)) return 'sa relance surprend la défense';
   if (/^Sprawl/.test(raison)) return 'son sprawl écrase l\'attaque';
+  if (raison === 'Prise de dos') return 'il passe dans le dos après son esquive';
   if (/bonus de feinte|enchaînement/.test(raison)) return 'il profite de sa feinte précédente';
   const a = Object.values(ACTIONS).find((x) => raison.startsWith(x.nom));
   return a ? `${a.famille === 'attaque' ? 'son attaque passe' : 'son action réussit'} (${a.nom})` : '';
@@ -346,7 +396,7 @@ export function miniCarte(c: Choix, def: DefLutteur, coin: 'rouge' | 'bleu', del
     <div class="mini ${coin} ${c.speciale ? 'speciale' : ''} ${resultat ? `r-${resultat}` : ''}" style="--delai:${delai}ms">
       <span class="mini-ico f-${f}">${ICONE[f]}</span>
       <b>${c.speciale ? '★ ' : ''}${echap(lib.local)}</b>
-      <small>${c.action === 'lutte' ? 'À bout de forces : 1 chance sur 10 de marquer' : `${echap(lib.fr)}${legendeFamille(f)}`}</small>
+      <small>${c.action === 'lutte' ? `À bout de forces : ${Math.round(R_.lutte.chance * 10)} chances sur 10 de marquer` : c.action === 'fuite' ? 'Évite tout, sans marquer' : `${echap(lib.fr)}${legendeFamille(f)}`}</small>
       ${resultat && ETIQUETTE_RESULTAT[resultat] ? `<span class="mini-resultat">${ETIQUETTE_RESULTAT[resultat]}</span>` : ''}
     </div>`;
 }
@@ -508,10 +558,11 @@ export function paveSequence(e: EtatCombat): string {
   if (!plein) {
     const ok = actionsAjoutables(e, S.HUMAIN, seq);
     const souffle = souffleAjoutable(e, S.HUMAIN, seq);
-    if (!ok.length && !souffle) {
+    const coutPlace = (a: IdAction) => coutALaPlace(e, S.HUMAIN, seq, { action: a });
+    if (ok.every((a) => a === 'fuite') && !souffle) {
       boutons = `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}"><button class="action lutte" data-action="lutte" data-mode="sequence">
         <span class="ico">${ICONE.lutte}</span><span class="a-nom">Lutte</span>
-        <span class="a-fr">Plus de quoi payer une action : 1 chance sur 10 de marquer</span><span class="a-cout">0</span></button></div>`;
+        <span class="a-fr">Plus de quoi payer une action. ${TEXTE_LUTTE}</span><span class="a-cout">0</span></button>${boutonsPourTous(e, 'sequence', ok, coutPlace)}</div>`;
     } else {
       boutons = `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}">${l.def.actions.map((a) => {
         const f = ACTIONS[a].famille;
@@ -522,7 +573,7 @@ export function paveSequence(e: EtatCombat): string {
           <span class="a-nom">${echap(nomLocal(l.def.nation, a))}</span>
           <span class="a-fr"><b class="a-effet">${effetAction(a)}</b></span>
           <span class="a-cout">−${fmt(coutALaPlace(e, S.HUMAIN, seq, { action: a }))}</span></button>`;
-      }).join('')}${souffle ? `<button class="action souffle" data-action="souffle" data-mode="sequence">
+      }).join('')}${boutonsPourTous(e, 'sequence', ok, coutPlace)}${souffle ? `<button class="action souffle" data-action="souffle" data-mode="sequence">
           <span class="ico">${ICONE.souffle}</span><span class="a-nom">Souffler</span>
           <span class="a-fr"><b class="a-effet">+${R_.souffle.gain} d'endurance · 1 fois par combat</b></span><span class="a-cout">0</span></button>` : ''}</div>`;
     }
@@ -618,7 +669,7 @@ export function suiteSequence(seqH: Choix[], seqO: Choix[]) {
 }
 
 export function resoudreSequenceHumain(seqH: Choix[], seqO: Choix[], change: boolean, faces: Face[]) {
-  if (!S.partie) return;
+  if (!S.partie || S.partie.etat.termine) return;
   const r = S.partie.resoudreSequence(seqH, seqO, change, faces);
   if (r === 'pileOuFace') {
     const f = ouvrirFenetre(`
@@ -697,7 +748,7 @@ export function caseDernierTour(e: EtatCombat): string {
   if (!t) {
     return `
       <section class="case face-a-face cartes-vs">
-        <div class="vs-carte rouge">${faceCarte(h.def, h.def.niveau ?? h.def.rarete, { mini: true, puissance: puissanceDe(h.def, h.def.niveau ?? h.def.rarete) })}<span>Toi</span></div>
+        <div class="vs-carte rouge">${galonCombat(h.def) ?? faceCarte(h.def, h.def.niveau ?? h.def.rarete, { mini: true, puissance: puissanceDe(h.def, h.def.niveau ?? h.def.rarete) })}<span>Toi</span></div>
         ${icone('combat', 'vs-ico')}
         <div class="vs-carte bleu">${faceCarte(o.def, o.def.niveau ?? o.def.rarete, { mini: true, puissance: puissanceDe(o.def, o.def.niveau ?? o.def.rarete) })}<span>${adv()}</span></div>
         <p class="case-aide">${e.enchainement
@@ -1092,6 +1143,48 @@ function afficherCombat(e: EtatCombat, animer: boolean) {
   });
   if (S.mode === 'ligne') majStatutLigne();
   lancerChronoAction(e);
+  montrerPriseDeDos();
+}
+
+// ---------- Prendre le dos (monde ouvert seulement, Corentin 10/12/2026) ----------
+// Le joueur vient d'esquiver une attaque aux jambes : un petit bouton apparaît dans la case du tour, le temps de
+// REGLES.priseDeDos.dureeMs, puis disparaît seul. Saisi à temps : +2, la ligne du récit et le score sont mis à jour.
+// La règle (occasion, délai, points) est dans le moteur ; ici, seulement le bouton et sa minuterie.
+let dosCle = '';
+let dosFin = 0;
+let dosMinuterie = 0;
+function oterPriseDeDos() {
+  clearTimeout(dosMinuterie);
+  document.querySelector('.prendre-dos')?.remove();
+}
+function montrerPriseDeDos() {
+  oterPriseDeDos();
+  const p = S.partie, D = R_.priseDeDos;
+  if (S.mode !== 'solo' || !p || S.combatEnAuto || S.tuto || voirDernier || p.occasionDos() !== S.HUMAIN) return;
+  const cle = `${p.debut}-${p.etat.tourGlobal}`;
+  if (cle !== dosCle) { dosCle = cle; dosFin = Date.now() + D.dureeMs; } // écran redessiné pendant le délai : il ne repart pas
+  const reste = dosFin - Date.now(), zone = app.querySelector<HTMLElement>('main.combat .case');
+  if (reste <= 0 || !zone) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'prendre-dos';
+  b.dataset.prendreDos = '';
+  b.style.setProperty('--duree', `${reste}ms`);
+  b.innerHTML = `<b>Prendre le dos</b><span>+${D.points}</span>`;
+  b.addEventListener('click', (ev) => {
+    ev.stopPropagation(); // la case, dessous, fait défiler les événements du tour
+    oterPriseDeDos();
+    const lignes = S.partie === p ? p.prendreLeDos(Date.now() - (dosFin - D.dureeMs)) : null;
+    if (!lignes) return;
+    S.tours[S.tours.length - 1]?.lignes.push(...lignes);
+    // Ces 2 points font 10 d'écart : la période (ou le combat) vient de finir. Son score est noté, et le tour est
+    // remontré comme un tour tout juste joué, pour passer par la pause de fin de période habituelle.
+    const fini = lignes.some((l) => noterScorePeriode(l)) || p.etat.termine;
+    if (fini) S.toursAnimes = S.tours.length - 1;
+    ecranCombat(); // sinon : même tour, récit complété, le score et la case se mettent à jour sans rejouer l'animation
+  });
+  zone.append(b);
+  dosMinuterie = window.setTimeout(oterPriseDeDos, reste);
 }
 
 // Chronomètre d'action (01/12/2026, demande de Corentin) : REGLES.chrono.action secondes pour jouer
@@ -1195,12 +1288,14 @@ export function verrouillerActions() {
 
 export function choisir(choixHumain: Choix) {
   arreterChrono();
+  oterPriseDeDos(); // l'action suivante est choisie : l'occasion de prendre le dos est passée
   if (S.mode === 'ligne') {
     S.duel?.jouer(choixHumain);
     verrouillerActions();
     return;
   }
   if (!S.partie || S.enAttente) return;
+  if (S.partie.etat.termine) return; // un appui sur une action après la fin, pendant que la dernière action est rejouée : sans effet (comme `resoudre`)
   S.enAttente = true;
   verrouillerActions();
   const choixOrdi = S.partie.choixOrdi();
@@ -1217,15 +1312,20 @@ export function suite(choixHumain: Choix, choixOrdi: Choix) {
   resoudre(choixHumain, final, change);
 }
 
+// Une ligne du récit qui annonce la fin d'une période : son score est gardé pour l'écran de fin. Rend vrai si c'en est une.
+function noterScorePeriode(l: string): boolean {
+  const m = l.match(/^Période \d gagnée par .* : (\d+) - (\d+)\.$/);
+  if (m) S.scoresPeriodes.push(S.HUMAIN === 0 ? [Number(m[1]), Number(m[2])] : [Number(m[2]), Number(m[1])]);
+  return !!m;
+}
+
 export function resoudre(choixHumain: Choix, choixOrdi: Choix, change: boolean, face?: Face) {
-  if (!S.partie) return;
+  if (!S.partie || S.partie.etat.termine) return; // un deuxième appui sur une fenêtre déjà jouée, après la fin : sans effet
   const r = S.partie.resoudre(choixHumain, choixOrdi, change, face);
   if (r === 'pileOuFace') return fenetrePileOuFace(choixHumain, choixOrdi, change);
+  r.lignes.push(...(S.partie.dosOrdi() ?? [])); // monde ouvert : l'ordinateur qui vient d'esquiver une attaque aux jambes peut prendre le dos
   S.tours.push(r);
-  for (const l of r.lignes) {
-    const m = l.match(/^Période \d gagnée par .* : (\d+) - (\d+)\.$/);
-    if (m) S.scoresPeriodes.push(S.HUMAIN === 0 ? [Number(m[1]), Number(m[2])] : [Number(m[2]), Number(m[1])]);
-  }
+  for (const l of r.lignes) noterScorePeriode(l);
   fermerFenetre();
   S.enAttente = false;
   ecranCombat();
@@ -1329,6 +1429,237 @@ export function lancerAvecCarte(def: DefLutteur, idOrdi: string, graine: number,
   humainImpose = def;
   lancer(def.id, idOrdi, graine, false, niveau);
 }
+// Combat du monde ouvert (10/12/2026) : chaque lanceur du monde (Malik, fantômes, avis de recherche, gardiens, Rival,
+// Toto, Coureur) lève ce drapeau juste avant `lancer`, qui le passe à la Partie puis le baisse. Tous les autres
+// combats restent sans : la règle « Prendre le dos » (REGLES.priseDeDos) n'existe que dans le monde.
+let combatMondePret = false;
+// Qui est l'adversaire de ce combat du monde, pour son style de lutte (REGLES.cerveau.stylesMonde) : « malik », « rival »,
+// « toto », « coureur » ou l'identifiant d'un gardien ; null : le style est déduit de sa carte (Île des Lutteurs, avis).
+let quiMondePret: string | null = null;
+// Le style de lutte de l'adversaire d'un combat du monde, montré sur sa fiche avant le combat (Corentin, 10/12/2026) :
+// le même que celui que `lancer` donnera au cerveau. `gardien` : l'identifiant du gardien devant le joueur ; `ile` :
+// le rang du fantôme de l'Île des Lutteurs. null : pas d'adversaire connu (le Défi du jour n'est pas un combat du monde).
+export function styleCombatMonde(combat: CombatMonde, ou: { gardien?: string | null; ile?: number | null } = {}): { mot: string; phrase: string } | null {
+  const c = S.collection;
+  const adversaire = (): [string | null, string | undefined] => {
+    switch (combat) {
+      case 'malik': return ['malik', REGLES.malik.carte];
+      case 'gardien': return [ou.gardien ?? null, ou.gardien ? gardienDe(ou.gardien)?.gardien.carte : undefined];
+      case 'rivalMonde': return ['rival', rivalPresent(c.rivalMonde) ? defiRival(c.rivalMonde).carte : undefined];
+      case 'toto': return ['toto', c.toto && totoDefie(c.toto) ? defiToto(c.toto).carte : undefined];
+      case 'coureur': return ['coureur', defiCoureur(c.coureur)?.carte];
+      case 'ileLutteurs': return [null, ou.ile !== null && ou.ile !== undefined ? fantomesDeLaSemaine(lundiDe(jourDe()))[ou.ile]?.carte : undefined];
+      case 'avis': return [null, c.avis ? defiAvis(c.avis).carte : undefined];
+      default: return [null, undefined];
+    }
+  };
+  const [qui, carte] = adversaire();
+  return carte ? ficheStyle(styleAdversaireMonde(qui, trouverLutteur(carte))) : null;
+}
+// Un combat du monde (Corentin, 10/12/2026) : Mon lutteur y a les chiffres de son NIVEAU (src/page/mon-lutteur.ts), un
+// Lutteur de l'équipe du monde ceux de son niveau de carte (cartes à niveaux, src/page/equipe-monde.ts). `bonus` : le
+// bonus d'équipe du monde et celui du coach. Une carte hors de l'équipe du monde : rien ne change (undefined).
+// Le prochain combat lancé se joue sur le tapis 3D, au chrono (null : en cartes). Le robot d'essai peut garder les
+// cartes (window.__cartes), pour ses anciens contrôles du combat de Malik.
+let tapisPret: { qui: string; perso: string } | null = null;
+// Le prochain combat lancé se joue en « BD à glisser » (Corentin, 11/12/2026) : le combat par défaut du monde ouvert,
+// pour les adversaires de REGLES.combatBD.adversaires. Le robot d'essai peut garder le tapis 3D (window.__tapis3d).
+// `qui` : l'adversaire pour son cerveau et son style ; `perso` : son personnage du monde, pour son modèle 3D (null : aucun).
+let bdPret: { qui: string; perso: string | null } | null = null;
+/** Prépare le prochain combat en BD si ce combat du monde (`combat` : un nom de REGLES.monde.combats) se joue en BD. */
+function preparerBD(combat: string, qui: string, perso: string | null): boolean {
+  if (!REGLES.combatBD.adversaires.includes(combat) || cartesForcees() || tapisForce()) return false;
+  bdPret = { qui, perso };
+  return true;
+}
+const tapisForce = () => !!(window as unknown as { __tapis3d?: boolean }).__tapis3d;
+const cartesForcees = () => !!(window as unknown as { __cartes?: boolean }).__cartes;
+let galonPret = false; // le prochain combat lancé est un combat du monde avec Mon lutteur : sa carte montre « Le galon »
+function mondeAvec(moi: string, objetPrete?: string, bonus = true): DefLutteur | undefined {
+  const def = defCombattantMonde(S.collection, moi, objetPrete, bonus);
+  if (def && moi === ID_PERSONNAGE) galonPret = true;
+  return def;
+}
+// Qui lutte dans un combat du monde : la carte choisie par le joueur, sinon Mon lutteur (le coach du monde ne lutte
+// pas), sinon le premier Lutteur de l'équipe du monde ; sans rien de tout cela, le coach de « Mon équipe », comme avant.
+const moiMonde = (lutteur?: string): string | null =>
+  (lutteur && possede(S.collection, lutteur) ? lutteur : null) ?? lutteurParDefaut(S.collection) ?? coachDe(S.collection);
+// Malik, l'adversaire d'entraînement du monde ouvert : le coach du joueur contre la carte de Malik, à la force du
+// prochain affrontement du jour (src/moteur/malik.ts). Sans effet quand la journée est finie.
+// `lutteur` : la carte de son équipe que le joueur fait intervenir à la place de son coach (Corentin, 08/12/2026).
+export function lancerMalik(lutteur?: string) {
+  const p = palierMalik(S.collection.malik, jourDe()), moi = moiMonde(lutteur);
+  if (!p || !moi) return;
+  ordiImpose = defMalik(p.grade); // sa carte, avec toujours une attaque aux jambes (src/moteur/malik.ts)
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true; quiMondePret = 'malik';
+  if (preparerBD('malik', 'malik', REGLES.malik.perso)) { /* en BD */ }
+  else if (REGLES.combatChrono.ecran.adversaires.includes('malik') && !cartesForcees()) tapisPret = { qui: 'malik', perso: REGLES.malik.perso };
+  lancer(moi, REGLES.malik.carte, nouvelleGraine(), false, p.niveau);
+  S.malik = true;
+  S.bonusCeCombat = false; // le bonus du tutoriel reste pour la Carrière
+}
+// Un fantôme de l'Île des Lutteurs (règles : src/moteur/ile-lutteurs.ts) : le coach du joueur (ou une carte de son
+// équipe) contre l'habillage du fantôme, à la force de la semaine. Sans effet si le fantôme refuse le combat aujourd'hui.
+export function lancerFantomeIle(i: number, lutteur?: string) {
+  const jour = jourDe(), f = fantomesDeLaSemaine(lundiDe(jour))[i], moi = moiMonde(lutteur);
+  if (!f || !moi || refusIle(S.collection.ileLutteurs, jour, i)) return;
+  const p = palierIle(S.collection.ileLutteurs, jour);
+  ordiImpose = avecGrade(trouverLutteur(f.carte), p.grade);
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true;
+  preparerBD('ileLutteurs', f.perso, f.perso);
+  lancer(moi, f.carte, nouvelleGraine(), false, p.niveau);
+  S.fantomeIle = i;
+  S.bonusCeCombat = false;
+}
+// Le lutteur de l'avis de recherche (monde ouvert ; règles : src/moteur/avis-recherche.ts) : le coach du joueur (ou une
+// carte de son équipe) contre sa carte. Sans effet s'il refuse le combat (déjà joué aujourd'hui, déjà battu).
+export function lancerAvis(lutteur?: string) {
+  const a = S.collection.avis, moi = moiMonde(lutteur);
+  if (!a || !moi || refusAvisRecherche(a, jourDe())) return;
+  const d = defiAvis(a);
+  ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
+  humainImpose = mondeAvec(moi); // les niveaux du monde, comme les autres combats du monde (Corentin, 10/12/2026)
+  combatMondePret = true;
+  preparerBD('avis', 'avis', null);
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.avis = true;
+  S.bonusCeCombat = false;
+}
+// La Tour des Champions universitaires (New York ; règles : src/moteur/tour.ts) : le lutteur du joueur (ou une carte de
+// son équipe) contre l'adversaire de l'étage, à la force de l'étage. Sans filet : il repart avec l'Endurance qu'il lui reste.
+export function lancerTour(mode: ModeTour, lutteur?: string) {
+  const moi = moiMonde(lutteur);
+  if (!moi) return;
+  S.collection.tour = commencerTour(S.collection.tour ?? tourNeuve(), mode, nouvelleGraine());
+  sauver(S.collection);
+  const d = defiTour(S.collection.tour, mode);
+  ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
+  const def = mondeAvec(moi);
+  humainImpose = def && d.endurance < 1 ? { ...def, enduranceMax: enduranceDepart(def.enduranceMax, d.endurance) } : def;
+  combatMondePret = true;
+  preparerBD('tour', 'tour', null);
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.tour = mode;
+  S.bonusCeCombat = false;
+}
+// Un lutteur de la tour rencontré dans une maison (une fois par semaine ; règles : src/moteur/tour.ts) : le lutteur du
+// joueur (ou une carte de son équipe) contre sa carte, à la force de son étage.
+export function lancerDuelTour(id: string, lutteur?: string) {
+  const d = defiHabitantTour(id), moi = moiMonde(lutteur);
+  if (!d || !moi || !duelTourDisponible(S.collection.tour, id, jourDe())) return;
+  ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true;
+  preparerBD('tour', 'tour', null);
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.tourDuel = id;
+  S.bonusCeCombat = false;
+}
+// Un champion de quartier dans son arène de New York (règles : src/moteur/tour.ts) : le lutteur du joueur (ou une
+// carte de son équipe) contre sa carte Épique, à une force qui monte avec les champions déjà battus.
+export function lancerAreneQuartier(id: string, lutteur?: string) {
+  const d = defiArene(S.collection.tour, id), moi = moiMonde(lutteur);
+  if (!d || !moi) return;
+  ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true; quiMondePret = d.champion;
+  preparerBD('tour', d.champion, null);
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.areneNY = id;
+  S.bonusCeCombat = false;
+}
+// Un fantôme de pont (monde ouvert ; règles dans src/moteur/ponts.ts) : le coach du joueur contre la carte du fantôme.
+// `lutteur` : la carte choisie par le joueur dans son équipe, pour un gardien qui le demande (Cocoach).
+export function lancerGardien(perso: string, lutteur?: string) {
+  const g = gardienDe(perso), moi = moiMonde(lutteur);
+  if (!g || !moi) return;
+  ordiImpose = avecGrade(trouverLutteur(g.gardien.carte), g.gardien.grade);
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true; quiMondePret = perso;
+  preparerBD('gardien', perso, perso);
+  lancer(moi, g.gardien.carte, nouvelleGraine(), false, g.gardien.niveau);
+  S.gardien = perso;
+  S.bonusCeCombat = false;
+}
+// Le Rival du monde ouvert (règles dans src/moteur/rival.ts) : le coach du joueur (ou une carte de son équipe) contre
+// la carte du palier du Rival, à son nom.
+export function lancerRivalMonde(lutteur?: string) {
+  const moi = moiMonde(lutteur);
+  if (!moi || !rivalPresent(S.collection.rivalMonde)) return;
+  const d = defiRival(S.collection.rivalMonde);
+  ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.rivalMonde.nom };
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true; quiMondePret = 'rival';
+  preparerBD('rivalMonde', 'rival', REGLES.combatBD.persoRival);
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.rivalMonde = true;
+  S.bonusCeCombat = false;
+}
+// Toto (règles dans src/moteur/toto.ts) : le duel de la troisième rencontre, contre sa carte, à son nom.
+export function lancerToto() {
+  // Le joueur combat avec son lutteur, équipé pour ce combat de l'affaire de Coco qu'il a retrouvée.
+  const moi = moiMonde(), e = S.collection.toto;
+  if (!moi || !e || !totoDefie(e)) return;
+  const d = defiToto(e);
+  ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.toto.nom };
+  humainImpose = mondeAvec(moi, d.objet, false) ?? defJoueeAvec(S.collection, moi, d.objet);
+  combatMondePret = true; quiMondePret = 'toto';
+  preparerBD('toto', 'toto', 'toto');
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.toto = true;
+  S.bonusCeCombat = false;
+}
+// Cocoach, au bunker (missions 19 et 20 de Saint-Barth, src/moteur/traces.ts) : le coach du joueur (ou une carte de
+// son équipe) contre Cocoach au niveau `grade` (3 : Légendaire, 4 : Champion du Monde), avec le deck et l'ordinateur
+// de ce niveau (REGLES.rival). Le joueur joue lui-même (combat BD).
+export function lancerCocoachBunker(grade: number, lutteur?: string) {
+  const moi = moiMonde(lutteur);
+  if (!moi) return;
+  const g = Math.max(1, Math.min(grade, R_.rival.decks.length));
+  ordiImpose = { ...avecDeck(avecGrade(COCOACH_RIVAL, g), R_.rival.decks[g - 1]), nom: 'Cocoach' };
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true; quiMondePret = null; // son style vient de sa carte
+  preparerBD('cocoach', 'bunker-coco', 'bunker-coco');
+  lancer(moi, ID_RIVAL, nouvelleGraine(), false, R_.rival.ordinateur[g - 1]);
+  S.cocoachBunker = g;
+  S.bonusCeCombat = false;
+}
+// Un duel de mission (les USA : Enzo, Cocoach, le champion universitaire ; src/moteur/traces.ts, tâche « duel ») : le
+// coach du joueur (ou une carte de son équipe) contre la carte du personnage, à son niveau, à son nom. Combat BD.
+export function lancerDuelTraces(d: { id: string; carte: string; grade: number; niveau: Niveau }, nom: string, perso: string, lutteur?: string) {
+  const moi = moiMonde(lutteur);
+  if (!moi) return;
+  const rival = d.carte === ID_RIVAL;
+  const base = rival ? avecDeck(avecGrade(COCOACH_RIVAL, d.grade), R_.rival.decks[Math.min(d.grade, R_.rival.decks.length) - 1]) : avecGrade(trouverLutteur(d.carte), d.grade);
+  ordiImpose = { ...base, nom };
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true; quiMondePret = null; // son style vient de sa carte
+  preparerBD('duel', perso, perso);
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.duelTraces = d.id;
+  S.bonusCeCombat = false;
+}
+/** Le duel que demande la mission en cours (son personnage : nom court), lancé ; rien si la mission n'en demande pas. */
+export function relancerDuelTraces(lutteur?: string): void {
+  const d = duelTraces(S.collection.traces), p = pasDe(S.collection.traces);
+  if (!d || p?.type !== 'faire' || !p.cible) return;
+  const q = REGLES.traces.persosUsa.find((x) => x.id === p.cible);
+  lancerDuelTraces(d, (q?.nom ?? 'Ton adversaire').split(',')[0], p.cible, lutteur);
+}
+// Le personnage d'événement qui court d'île en île (règles dans src/moteur/coureur.ts).
+export function lancerCoureur(lutteur?: string) {
+  const moi = moiMonde(lutteur), d = defiCoureur(S.collection.coureur);
+  if (!moi || !d) return;
+  ordiImpose = { ...avecGrade(trouverLutteur(d.carte), d.grade), nom: REGLES.coureur.nom };
+  humainImpose = mondeAvec(moi);
+  combatMondePret = true; quiMondePret = 'coureur';
+  preparerBD('coureur', 'coureur', REGLES.combatBD.persoCoureur);
+  lancer(moi, d.carte, nouvelleGraine(), false, d.niveau);
+  S.coureur = true;
+  S.bonusCeCombat = false;
+}
 export const ID_PERSO_ORDI = 'personnage-ordi';
 export async function lancerOrdiEnLigne(idHumain: string, miennes: string[]) {
   const pioche = piocheOrdi(miennes, idHumain, await personnagesDuJour(), monUid());
@@ -1370,6 +1701,18 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.mode = 'solo';
   S.defiCreateur = null;
   S.defiJour = null;
+  S.malik = false;
+  S.avis = false;
+  S.tour = null;
+  S.tourDuel = null;
+  S.areneNY = null;
+  S.gardien = null;
+  S.rivalMonde = false;
+  S.coureur = false;
+  S.toto = false;
+  S.cocoachBunker = null;
+  S.duelTraces = null;
+  S.fantomeIle = null;
   S.ordiEnLigne = false;
   S.HUMAIN = 0;
   S.ORDI = 1;
@@ -1391,9 +1734,13 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   ordiImpose = undefined; // adversaire du combat classé contre l'ordinateur : pour ce combat seulement
   // Bonus d'équipe (étape 3, 04/12/2026) : le coach joue avec le bonus de son équipe (force), partout.
   const bonusCoach = !essai && idHumain === coachDe(S.collection) ? monBonusEquipe(S.collection).total : 0;
-  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf);
+  S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf, undefined, combatMondePret && !essai,
+    combatMondePret && !essai ? styleAdversaireMonde(quiMondePret, defOrdi ?? trouverLutteur(idOrdi)) : null,
+    combatMondePret && !essai && niveauCerveauMonde(quiMondePret, niveau) === 'expert');
+  combatMondePret = false; quiMondePret = null;
   sansBuff = false;
   humainImpose = undefined;
+  noterCombatGalon(galonPret); galonPret = false;
   // Premier combat de Carrière (quête 1 pas encore faite) : victoire garantie (0.69.7, choix de Corentin).
   if (premierCombatCarriere(S.collection, !!ctx, rapide, !!essai)) S.partie.rendreDebutant();
   if (essai?.scriptSeq) S.partie.scriptSequences = essai.scriptSeq;

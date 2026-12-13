@@ -1,0 +1,46 @@
+{
+ "titre": "Pièces à joindre — Eric, tenue Blackout",
+ "cle": "wbc-pieces-monde-eric-blackout-v1",
+ "soustitre": "Monde ouvert : le nouveau modèle 3D d’Eric, d’après ses vraies photos, en T-shirt et short de la Blackout Academy. Une seule image à générer dans ChatGPT : joins les images dans l’ordre, colle le prompt.",
+ "fiches": [
+  {
+   "id": "monde-eric-blackout",
+   "nom": "Eric · tenue Blackout Academy",
+   "groupe": "Eric",
+   "quoi": "Fiche 4 vues (face, trois quarts, profil, dos) d’après ses photos, en T-shirt et short Blackout, pour son nouveau modèle 3D",
+   "prompt": "Tu vas créer la FICHE PERSONNAGE d'ERIC en TENUE BLACKOUT ACADEMY, pour le monde de Wrestling Battle Card (WBC), un jeu mobile de cartes de lutte olympique. Eric est un créateur partenaire du jeu, une personne RÉELLE qui a donné son accord pour son image : c'est l'homme des 5 PHOTOS jointes en premier (images 1 à 5). SON PHYSIQUE, à reprendre trait pour trait d'après les photos (c'est le point le plus important de l'image) : homme d'une cinquantaine d'années, carrure TRAPUE et PUISSANTE de combattant, épaules larges, torse épais, avant-bras forts, jambes solides. Visage carré, regard dur et sérieux, sourcils froncés. BARBE PLEINE, épaisse et longue, brune POIVRE ET SEL (plus grise au menton), moustache fournie. CHEVEUX bruns grisonnants : côtés RASÉS très court en dégradé, dessus plus long coiffé en arrière, et longueur ONDULÉE gardée sur la NUQUE (bien visible de profil, photos 3 et 4). TATOUAGES : le bras GAUCHE entièrement tatoué de l'épaule au poignet (grande manche colorée, motifs japonais : vagues, fleurs, carpe, tons gris, verts et rouges) et un tatouage sur l'AVANT-BRAS DROIT ; simplifie-les en grandes formes lisibles, sans aucune lettre. Peau claire. On doit le reconnaître au premier coup d'œil, en version dessinée. Image 6 : son illustration déjà validée dans le jeu : reprends ce STYLE de dessin (et vérifie la ressemblance). Image 7 : le logo rond de la BLACKOUT ACADEMY, son académie. Cette fiche servira à fabriquer son modèle 3D : il faut le voir en entier, sous plusieurs angles, toujours identique.\n- Style du jeu (comme l'image 6) : illustration PEINTE façon manga sportif, coups de pinceau visibles, CONTOURS ENCRÉS BIEN MARQUÉS, aplats de couleurs franches, ombres dessinées.\n- Proportions légèrement stylisées pour un petit personnage de jeu vu de loin : tête un peu plus grosse que la réalité (environ 1/6 de la hauteur), silhouette simple et très lisible, grandes formes, peu de petits détails.\n- Format HORIZONTAL 1536 × 1024, fond UNI gris très clair #EDEFF3, sans décor (PAS le mur ni le tapis rouges des photos), sans ombre portée au sol, sans texte.\n- Sur la même image, de gauche à droite, le MÊME personnage quatre fois, en pied (de la tête aux pieds, rien de coupé), à la même taille, bien séparés : 1) de FACE, 2) de TROIS QUARTS, 3) de PROFIL, 4) de DOS. Pose neutre et identique : debout, jambes légèrement écartées, bras un peu écartés du corps (pose en « A », comme sur la photo 1), mains ouvertes et VIDES, visage sérieux.\n- Même visage, même coiffure, même barbe, mêmes tatouages, même tenue, mêmes couleurs sur les quatre vues. Aucun objet tenu en main.\n- Anatomie stricte : 1 tête, 2 bras, 2 jambes, 5 doigts par main, 5 orteils par pied.\n- LE SEUL logo autorisé est celui de la Blackout Academy (image 7), reproduit fidèlement (écusson ROND noir cerclé de blanc, personnage encapuchonné aux poings bandés au centre, lettrage « BLACKOUT ACADEMY » en rouge), identique sur les 4 vues. IMPORTANT : sur les photos, les vêtements portent la marque d'un équipementier (lettres « K Z G », croix blanche, couronne) : NE LA REPRODUIS PAS, nulle part. Aucune autre marque, aucun drapeau, aucun anneau olympique, aucun autre texte, aucun chiffre, aucune signature.\n\nLA TENUE (celle des photos, avec le logo Blackout à la place de la marque) : un T-SHIRT DE COMPRESSION (rashguard) à manches courtes, très ajusté : buste NOIR, épaules et manches GRIS TRÈS CLAIR (coupe raglan), fines bandes blanches sur les flancs, col rond noir. Sur la POITRINE, au centre : l'écusson rond de la Blackout Academy (image 7). Le même écusson en plus petit sur chaque ÉPAULE, et en GRAND au milieu du DOS. Un SHORT DE COMBAT noir, large, qui descend juste au-dessus du genou, fendu sur les côtés, ceinture plate ; l'écusson Blackout en grand sur la CUISSE GAUCHE (bien visible de profil). PIEDS NUS (pas de chaussures, pas de chaussettes), comme sur un tapis de combat. Aucun bijou, aucune montre.\n\nCouleur dominante (elle doit se voir de loin) : NOIR, avec les manches gris clair et le rouge du lettrage Blackout.",
+   "note": "Eric a donné son accord pour son image (créateur partenaire). Joins les 5 photos EN PREMIER, puis son illustration, puis le logo Blackout. Si la marque des photos (K Z G, couronne) apparaît sur la tenue, redemande : « Même fiche, sans aucune lettre K, Z, G ni couronne : seulement l'écusson rond Blackout Academy. » Si on ne le reconnaît pas : « Même fiche, le visage plus proche des photos : barbe pleine poivre et sel, côtés rasés, cheveux ondulés sur la nuque. » Si une des 4 vues manque, redemande.",
+   "pieces": [
+    [
+     "Photo 1 d’Eric (de face, en pied)",
+     "@page/photo-eric-1.jpg"
+    ],
+    [
+     "Photo 2 (de face, bras croisés)",
+     "@page/photo-eric-2.jpg"
+    ],
+    [
+     "Photo 3 (profil, tatouages du bras)",
+     "@page/photo-eric-3.jpg"
+    ],
+    [
+     "Photo 4 (profil, bras croisés : le short)",
+     "@page/photo-eric-4.jpg"
+    ],
+    [
+     "Photo 5 (en garde)",
+     "@page/photo-eric-5.jpg"
+    ],
+    [
+     "Eric dans le jeu (style du dessin)",
+     "public/createurs/eric/classique/visage.webp"
+    ],
+    [
+     "Logo Blackout Academy",
+     "@page/boa-logo.jpg"
+    ]
+   ],
+   "sortie": "generations/monde-createurs/eric-blackout.png"
+  }
+ ]
+}

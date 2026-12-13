@@ -1,0 +1,173 @@
+/* Le combat « BD à glisser » (Corentin, 11/12/2026), habillage « ton WBC » : fond bleu nuit, or et orange, cases claires
+   à contour sombre et ombre dorée. Un autre lieu du monde = une autre classe .bd-<thème> qui change ces variables. */
+.combat-bd { --bd-encre: #0b1020; --bd-papier: #f3f6fb; --bd-or: #e8b64c; --bd-accent: #f2a33a; --bd-nuit: #08193a; --bd-case: #17396f;
+  position: fixed; inset: 0; z-index: 30; overflow: hidden; color: var(--texte); font-family: var(--police-texte);
+  background: linear-gradient(180deg, #0e2a5a 0%, #061127 100%); touch-action: none; user-select: none; -webkit-user-select: none; }
+.combat-bd .bd-page { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box;
+  padding: calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; }
+.combat-bd h1, .combat-bd .bd-dir b, .combat-bd .bd-action b, .combat-bd .bd-temps, .combat-bd .bd-camp b, .combat-bd .bd-bouton, .combat-bd .bd-tourner, .combat-bd .bd-vs, .combat-bd strong {
+  font-family: var(--police); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+.combat-bd h1 { margin: 0; text-align: center; font-size: 24px; line-height: 1.1; }
+.combat-bd button { font: inherit; cursor: pointer; }
+
+/* L'en-tête : la période et la croix ; dessous, chaque joueur dans son coin : son avatar hologramme, son nom, ses points, son endurance. */
+.combat-bd .bd-haut { position: relative; display: flex; align-items: center; justify-content: center; min-height: 36px; }
+.combat-bd .bd-score { display: grid; grid-template-columns: auto 1fr 1fr auto; align-items: center; gap: 8px; }
+/* Le bouton JARVIS (signalement) monte en haut à gauche, dans l'en-tête : en bas, il recouvrait les cases d'action. */
+body:has(main.combat-bd) .bouton-bug { left: 10px !important; right: auto !important; bottom: auto !important; top: calc(env(safe-area-inset-top, 0px) + 11px) !important; }
+.combat-bd .bd-camp { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.combat-bd .bd-camp b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.combat-bd .bd-camp.lui { text-align: right; }
+.combat-bd .bd-camp em { font-style: normal; display: inline-block; min-width: 26px; text-align: center; padding: 1px 6px; border: 3px solid var(--bd-encre); border-radius: 8px; color: #fff; font-size: 20px; }
+.combat-bd .bd-camp.moi em { background: var(--rouge); } .combat-bd .bd-camp.lui em { background: #2f63d8; }
+.combat-bd .bd-jauge { height: 8px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; }
+.combat-bd .bd-jauge i { display: block; height: 100%; background: #4cc26b; } .combat-bd .bd-jauge.z-orange i { background: var(--orange); } .combat-bd .bd-jauge.z-rouge i { background: var(--rouge); }
+.combat-bd .bd-camp.lui .bd-jauge i { margin-left: auto; }
+.combat-bd .bd-temps { text-align: center; font-size: 15px; color: var(--doux); }
+.combat-bd .bd-quitter { position: absolute; right: 0; top: 0; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(0,0,0,.35); color: #fff; font-size: 22px; line-height: 1; }
+/* L'avatar hologramme : un rond bleuté à lignes, et un petit visage qui dit l'humeur. Chaque humeur a sa lueur et son mouvement. */
+.combat-bd .bd-tete { --h: #6fe3ff; position: relative; width: 54px; height: 54px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--h); box-shadow: 0 0 12px var(--h); background: #0b2a4a; }
+.combat-bd .bd-tete > :first-child { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; filter: grayscale(1) sepia(1) hue-rotate(150deg) saturate(3) brightness(1.15); opacity: .88; overflow: hidden; }
+.combat-bd .bd-tete::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(111,227,255,.25) 0 2px, transparent 2px 5px); mix-blend-mode: screen; }
+.combat-bd .bd-visage { position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; z-index: 1; }
+.combat-bd .bd-visage circle { fill: var(--bd-encre); stroke: var(--h); stroke-width: 1.5; } .combat-bd .bd-visage path { fill: none; stroke: var(--h); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.combat-bd .bd-score > .bd-tete:last-child .bd-visage { right: auto; left: -6px; }
+.combat-bd .bd-tete.h-joyeux { --h: #ffd166; animation: bd-saute .5s ease 3; } .combat-bd .bd-tete.h-joyeux > :first-child { filter: grayscale(1) sepia(1) hue-rotate(5deg) saturate(3) brightness(1.2); }
+.combat-bd .bd-tete.h-enerve { --h: #ff5a6a; animation: bd-tremble .12s linear 8; } .combat-bd .bd-tete.h-enerve > :first-child { filter: grayscale(1) sepia(1) hue-rotate(-40deg) saturate(4) brightness(1.05); }
+.combat-bd .bd-tete.h-fatigue { --h: #8fa3c4; animation: bd-souffle 2.4s ease-in-out infinite; } .combat-bd .bd-tete.h-fatigue > :first-child { opacity: .55; }
+.combat-bd .bd-tete.h-triste { --h: #7f9cff; } .combat-bd .bd-tete.h-triste > :first-child { opacity: .6; transform: translateY(2px); }
+
+/* Le bandeau de récit. */
+.combat-bd .bd-recit { margin: 0; padding: 8px 12px; background: var(--bd-or); color: #120c08; border: 3px solid var(--bd-encre); border-radius: 10px; font-weight: 600; font-size: 15px; line-height: 1.3; }
+
+/* La croix : la case au centre, une étiquette par famille autour. */
+.combat-bd .bd-croix { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.combat-bd .bd-milieu { display: flex; align-items: center; gap: 8px; width: 100%; flex: 0 1 auto; min-height: 0; }
+.combat-bd .bd-dir { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 14px; min-height: 44px; background: var(--bd-papier); color: var(--bd-encre);
+  border: 3px solid var(--bd-encre); border-radius: 10px; box-shadow: 3px 3px 0 var(--f, var(--bd-or)); }
+.combat-bd .bd-dir b { font-size: 16px; }
+.combat-bd .bd-dir.fam-attaque { --f: var(--attaque); } .combat-bd .bd-dir.fam-defense { --f: var(--defense); } .combat-bd .bd-dir.fam-contre { --f: var(--contre); } .combat-bd .bd-dir.fam-feinte { --f: var(--feinte); }
+.combat-bd .bd-dir.dir-gauche, .combat-bd .bd-dir.dir-droite { flex-direction: column; width: 64px; padding: 10px 2px; flex-shrink: 0; } .combat-bd .bd-dir.dir-gauche b, .combat-bd .bd-dir.dir-droite b { font-size: 13px; }
+.combat-bd .bd-dir.choisie { background: var(--f); } .combat-bd .bd-dir.vide { opacity: .45; }
+.combat-bd .bd-fleche { width: 0; height: 0; border: 7px solid transparent; border-bottom-color: currentColor; margin-top: -7px; }
+.combat-bd .dir-bas .bd-fleche { transform: rotate(180deg); margin: 7px 0 0; } .combat-bd .dir-gauche .bd-fleche { transform: rotate(-90deg); margin: 0; } .combat-bd .dir-droite .bd-fleche { transform: rotate(90deg); margin: 0; }
+.combat-bd .bd-case { position: relative; border: 3px solid var(--bd-encre); border-radius: 10px; box-shadow: 5px 5px 0 var(--bd-or); overflow: hidden; background: var(--bd-case); }
+.combat-bd .bd-lieu { flex: 1 1 0; min-width: 0; aspect-ratio: 4 / 5; max-height: 42vh; background: var(--fond) center / cover; transition: transform .18s ease; touch-action: none; }
+.combat-bd .bd-lieu.tenue { transition: none; }
+.combat-bd .bd-adv { position: absolute; inset: 8% 6% 0; pointer-events: none; } .combat-bd .bd-adv > * { object-fit: cover; width: 100%; height: 100%; display: block; }
+.combat-bd .vers-haut .bd-lieu { transform: translateY(-10px) rotate(-3deg); } .combat-bd .vers-bas .bd-lieu { transform: translateY(10px) rotate(3deg); }
+.combat-bd .vers-gauche .bd-lieu { transform: translateX(-10px) rotate(-4deg); } .combat-bd .vers-droite .bd-lieu { transform: translateX(10px) rotate(4deg); }
+.combat-bd .bd-question { font-size: 22px; }
+
+/* Les actions de la famille : de petites cases à toucher. */
+.combat-bd .bd-actions { display: flex; gap: 8px; overflow-x: auto; padding: 2px 4px 6px; }
+.combat-bd .bd-action { flex: 1 0 96px; max-width: 132px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; background: var(--bd-papier); color: var(--bd-encre);
+  border: 3px solid var(--bd-encre); border-radius: 10px; box-shadow: 4px 4px 0 var(--bd-or); animation: bd-arrive .18s ease both; }
+.combat-bd .bd-action img { width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--bd-encre); background: var(--bd-case); }
+.combat-bd .bd-action b { font-size: 14px; line-height: 1.05; text-align: center; } .combat-bd .bd-action i { font-style: normal; font-size: 13px; }
+.combat-bd .bd-aide, .combat-bd .bd-vide { margin: 0; text-align: center; font-size: 13px; color: var(--doux); }
+.combat-bd .bd-secours { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.combat-bd .bd-secours button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px 4px 4px; background: rgba(6,17,39,.7); color: var(--texte); border: 2px solid var(--panneau-bord); border-radius: 999px; }
+.combat-bd .bd-secours img { width: 32px; height: 32px; border-radius: 50%; } .combat-bd .bd-secours b { font-size: 13px; font-weight: 600; }
+
+/* Les rappels lumineux : orange qui pulse = cette action déclenche un combo ; or qui scintille = action spéciale. */
+.combat-bd .bd-rappel { text-decoration: none; font-family: var(--police); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; padding: 1px 8px; border-radius: 999px; border: 2px solid var(--bd-encre); white-space: nowrap; }
+.combat-bd .bd-rappel.combo { background: #ff7a1a; color: #120c08; } .combat-bd .bd-rappel.speciale { background: linear-gradient(100deg, #ffe08a, #e8b64c 45%, #fff3c4 55%, #e8b64c); color: #120c08; }
+.combat-bd .bd-action { position: relative; } .combat-bd .bd-action .bd-rappel { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); z-index: 1; }
+.combat-bd .bd-action.a-combo { box-shadow: 4px 4px 0 #ff7a1a, 0 0 0 0 rgba(255,122,26,.8); animation: bd-arrive .18s ease both, bd-pulse-combo 1.1s ease-in-out .2s infinite; }
+.combat-bd .bd-action.a-speciale { box-shadow: 4px 4px 0 var(--bd-or); border-color: #b8860b; background: linear-gradient(120deg, #fff 0%, #fff3c4 40%, #ffe08a 50%, #fff3c4 60%, #fff 100%) 0 0 / 250% 100%; animation: bd-arrive .18s ease both, bd-brille 2s linear .2s infinite; }
+.combat-bd .bd-actions { padding-top: 12px; }
+.combat-bd .bd-dir.a-combo::after, .combat-bd .bd-dir.a-speciale::after { content: ''; position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bd-encre); background: #ff7a1a; animation: bd-pulse-combo 1.1s ease-in-out infinite; }
+.combat-bd .bd-dir { position: relative; } .combat-bd .bd-dir.a-speciale::after { background: #ffe08a; } .combat-bd .bd-dir.a-combo.a-speciale::after { background: linear-gradient(90deg, #ff7a1a 50%, #ffe08a 50%); }
+.combat-bd .bd-rappel.grand { position: absolute; top: 4%; left: 50%; transform: translateX(-50%) rotate(-3deg); font-size: 20px; padding: 2px 14px; z-index: 1; animation: bd-bam .3s cubic-bezier(.2,1.6,.4,1) both; }
+
+/* La case de la technique. */
+.combat-bd .bd-duel { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+.combat-bd .bd-duel span { display: flex; align-items: center; gap: 6px; min-width: 0; } .combat-bd .bd-duel b { font-family: var(--police); text-transform: uppercase; font-size: 15px; }
+.combat-bd .bd-duel img { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--bd-encre); background: var(--bd-case); flex-shrink: 0; } .combat-bd .bd-duel i { font-style: normal; color: var(--doux); }
+.combat-bd .bd-technique { flex: 1 1 auto; min-height: 180px; background: linear-gradient(rgba(8,25,58,.45), rgba(8,25,58,.75)), var(--fond) center / cover; display: flex; align-items: center; justify-content: center; animation: bd-arrive .22s ease both; }
+.combat-bd .bd-technique img { position: absolute; width: 44%; aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--bd-encre); background: var(--bd-case); top: 10%; }
+.combat-bd .bd-technique img.g { left: 5%; transform: rotate(-6deg); } .combat-bd .bd-technique img.d { right: 5%; top: 22%; transform: rotate(6deg); }
+.combat-bd .bd-technique strong { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font-size: 52px; line-height: 1; color: var(--bd-accent); -webkit-text-stroke: 6px var(--bd-encre); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--bd-encre); transform: rotate(-4deg); animation: bd-bam .3s cubic-bezier(.2,1.6,.4,1) both; }
+.combat-bd .bd-technique.ton-encaisse strong { color: var(--rouge); } .combat-bd .bd-technique.ton-rien strong { color: var(--bd-papier); font-size: 40px; }
+.combat-bd .bd-textes { display: flex; flex-direction: column; gap: 4px; } .combat-bd .bd-textes p { margin: 0; font-size: 14px; line-height: 1.3; }
+.combat-bd .bd-tourner, .combat-bd .bd-bouton { min-height: 52px; background: var(--bd-accent); color: #120c08; border: 3px solid var(--bd-encre); border-radius: 12px; box-shadow: 4px 4px 0 var(--bd-encre); font-size: 18px; flex-shrink: 0; }
+
+/* L'hologramme du début et de la fin : l'avatar du joueur face à l'adversaire. */
+.combat-bd .bd-holo { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.combat-bd .bd-holo h1 { font-size: 34px; color: var(--bd-or); }
+.combat-bd .bd-face { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.combat-bd .bd-avatar { position: relative; flex: 1 1 0; max-width: 170px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--police); text-transform: uppercase; font-weight: 700; }
+.combat-bd .bd-avatar > :first-child { width: 100%; height: auto; display: block; border: 3px solid var(--bd-encre); border-radius: 10px; box-shadow: 5px 5px 0 var(--bd-or); background: var(--bd-case); }
+.combat-bd .bd-avatar.holo > :first-child { border-color: #6fe3ff; box-shadow: 0 0 22px rgba(111,227,255,.7); filter: grayscale(1) sepia(1) hue-rotate(150deg) saturate(3) brightness(1.15); opacity: .85; animation: bd-holo 1.6s ease-in-out infinite; }
+.combat-bd .bd-avatar.holo::after { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: 26px; border-radius: 10px; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(111,227,255,.22) 0 2px, transparent 2px 5px); mix-blend-mode: screen; }
+.combat-bd .bd-avatar.holo span { color: #6fe3ff; }
+.combat-bd .bd-vs { font-size: 26px; color: var(--bd-or); }
+
+/* La planche du combat. */
+.combat-bd .bd-titre { font-size: 40px; } .combat-bd .bd-titre.gagne { color: var(--bd-accent); } .combat-bd .bd-titre.perdu { color: var(--doux); }
+.combat-bd .bd-planche { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-content: start; padding: 2px 6px 6px 2px; }
+.combat-bd .bd-mini { background: var(--bd-papier); color: var(--bd-encre); border: 3px solid var(--bd-encre); border-radius: 8px; box-shadow: 3px 3px 0 var(--bd-or); padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+.combat-bd .bd-mini div { display: flex; gap: 4px; } .combat-bd .bd-mini img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--bd-encre); background: var(--bd-case); }
+.combat-bd .bd-mini.ton-marque { box-shadow: 3px 3px 0 var(--bd-accent); } .combat-bd .bd-mini.ton-encaisse { box-shadow: 3px 3px 0 var(--rouge); }
+
+@keyframes bd-arrive { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+@keyframes bd-bam { from { opacity: 0; transform: rotate(-4deg) scale(.4); } }
+@keyframes bd-saute { 50% { transform: translateY(-6px) scale(1.06); } }
+@keyframes bd-tremble { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+@keyframes bd-souffle { 50% { transform: translateY(2px) scale(.97); opacity: .8; } }
+@keyframes bd-pulse-combo { 50% { box-shadow: 4px 4px 0 #ff7a1a, 0 0 0 6px rgba(255,122,26,0); filter: brightness(1.12); } }
+@keyframes bd-brille { to { background-position: -250% 0; } }
+@keyframes bd-holo { 50% { opacity: .7; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .combat-bd * { animation: none !important; transition: none !important; } }
+
+/* Ouvertures et verrous (11/12/2026) : cadenas sur la famille fermée, grosse attaque « à préparer » grisée,
+   et rappel turquoise quand l'ouverture rend une grosse attaque jouable. */
+.combat-bd .bd-dir.bd-ferme { background: #5a6274; color: #d5d9e2; box-shadow: 4px 4px 0 #2a3040; border-style: dashed; }
+.combat-bd .bd-dir.bd-ferme::before { content: '🔒'; position: absolute; top: -11px; left: -8px; font-size: 17px; }
+.combat-bd .bd-rappel.ouverte { background: #35d6c4; color: #06201d; }
+.combat-bd .bd-rappel.fermee { background: #6b7385; color: #fff; }
+.combat-bd .bd-action.a-ouverte { box-shadow: 4px 4px 0 #35d6c4; border-color: #0f8f82; animation: bd-arrive .18s ease both, bd-pulse-ouverte 1.1s ease-in-out .2s infinite; }
+.combat-bd .bd-action.fermee { opacity: .55; filter: grayscale(1); cursor: default; }
+.combat-bd .bd-action.fermee .bd-rappel { filter: none; }
+.combat-bd .bd-dir.a-ouverte::after { content: ''; position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bd-encre); background: #35d6c4; }
+@keyframes bd-pulse-ouverte { 0%, 100% { box-shadow: 4px 4px 0 #35d6c4, 0 0 0 0 rgba(53,214,196,.7); } 50% { box-shadow: 4px 4px 0 #35d6c4, 0 0 0 7px rgba(53,214,196,0); } }
+
+/* L'hologramme en pied (12/12/2026) : la toile 3D des deux lutteurs, teintée et rayée comme un hologramme.
+   Quand elle est là (.en-3d), les portraits s'effacent et il ne reste que les noms. */
+.combat-bd .bd-holo-scene { position: relative; width: 100%; height: 0; }
+.combat-bd .bd-holo.en-3d .bd-holo-scene { height: min(52vh, 460px); }
+/* Depuis le 12/12/2026 : les personnages sont montrés normalement, sans teinte d'hologramme (demande de Corentin). */
+.combat-bd .bd-holo-toile { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+.combat-bd .bd-holo.en-3d .bd-holo-scene::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -6px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(232,182,76,.55), rgba(232,182,76,0)); }
+.combat-bd .bd-holo.en-3d .bd-avatar > :first-child { display: none; }
+.combat-bd .bd-holo.en-3d .bd-avatar::after { display: none; }
+.combat-bd .bd-holo.en-3d .bd-avatar span { color: #fff; font-size: 18px; }
+.combat-bd .bd-holo.en-3d { gap: 12px; }
+
+/* La légende d'une case fermée (12/12/2026) : courte, lisible, elle dit pourquoi l'action est bloquée. */
+.combat-bd .bd-action.fermee { opacity: 1; filter: none; background: #c9ced9; }
+.combat-bd .bd-action.fermee img { filter: grayscale(1); opacity: .6; }
+.combat-bd .bd-action.fermee b { color: #4a5163; }
+.combat-bd .bd-legende { display: block; font-style: normal; font-size: 12px; line-height: 1.15; font-weight: 700; color: #8a1f2b; padding: 0 4px; text-wrap: balance; }
+.combat-bd .bd-action.b-recharge .bd-legende { color: #1d4f8f; }
+
+/* Mise en page sur petit écran (12/12/2026, photo de Corentin) : la case du lieu est la seule à rétrécir ; les cases
+   d'action gardent toute leur hauteur, avec le nom, les points ou la légende entièrement lisibles. */
+.combat-bd .bd-page > * { flex-shrink: 0; }
+.combat-bd .bd-page > .bd-croix, .combat-bd .bd-page > .bd-holo { flex: 1 1 0; min-height: 0; }
+.combat-bd .bd-milieu { flex: 1 1 0; min-height: 0; justify-content: space-between; }
+.combat-bd .bd-lieu { flex: 0 1 auto; height: 100%; width: auto; max-width: calc(100% - 150px); min-height: 90px; max-height: 42vh; }
+.combat-bd .bd-actions { align-items: stretch; padding-bottom: 8px; }
+.combat-bd .bd-action { justify-content: flex-start; min-height: 132px; }
+.combat-bd .bd-action img { width: 52px; height: 52px; }
+.combat-bd .bd-action i { font-size: 14px; font-weight: 700; }
+.combat-bd .bd-action.fermee { flex-basis: 124px; max-width: 150px; }
+.combat-bd .bd-legende { font-size: 12.5px; }
+
+/* L'atout de style de chacun, au début du combat ; la case de la spéciale fermée. */
+.combat-bd .bd-atout { margin: 0; width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; background: rgba(6,17,39,.6); border-left: 4px solid var(--rouge); font-size: 13px; line-height: 1.25; }
+.combat-bd .bd-atout.lui { border-left-color: #2f63d8; }
+.combat-bd .bd-atout b { font-family: var(--police); text-transform: uppercase; color: var(--bd-or); margin-right: 4px; }
+.combat-bd .bd-etoile { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; border: 3px solid #4a5163; color: #4a5163; font-size: 28px; line-height: 1; }

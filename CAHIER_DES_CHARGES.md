@@ -26,7 +26,7 @@ C'est un concept inédit : il existe très peu de jeux de lutte en ligne.
 - Endurance : de 0 à 100, avec une vitesse de récupération entre les périodes.
 - Force : de 10 à 250.
 - Précision : calculée à partir de l'endurance, précision = (100 + endurance) / 200, soit de 0,5 à 1. **Depuis le 06/12/2026 (0.105.0, choix de Corentin) : 3 zones de couleur sur la barre d'endurance.** Zone **verte** (au moins 2/3 de l'endurance max) : action toujours réussie ; zone **orange** (de 1/3 à 2/3) : 85 % ; zone **rouge** (moins d'1/3) : 60 % (`REGLES.precision`). Deux repères sur la barre séparent les zones ; le fond de la barre est teinté (rouge, orange, vert) et le remplissage garde la couleur du coin ; zone orange : rayures, zone rouge : rayures qui clignotent ; petite alerte sonore à chaque changement de zone vers le bas. Le matraquage retire 5 points à la chance du tour. (Avant le 06/12/2026 : 100 % jusqu'à la moitié de l'endurance max, puis baisse régulière jusqu'à 40 % à 0 ; du 25 au 28/11/2026 : seuil de 50 d'endurance pour tous ; avant : paliers de 2/3, 1/2 et 1/3.)
-- 4 actions.
+- 4 actions de base, **une de chaque famille** : une attaque, une défense, un contre, une feinte (Corentin, 10/12/2026 ; voir « Quatre familles » dans « Les 120 lutteurs »).
 - 1 action spéciale, active (attaque, contre, défense) ou passive (feinte).
 
 ### Les 5 personnages d'origine (styles de base)
@@ -36,7 +36,7 @@ C'est un concept inédit : il existe très peu de jeux de lutte en ligne.
 | USA | Lutteur de pression, très physique | Attaques aux jambes | Grande barre | Double jambe, sprawl, matraquage, relance |
 | Russie | Technicien précis | Contres et relances | Moyenne | Ceinture arrière, parade, contre, feinte |
 | Japon | Rapide et explosif | Feintes et attaques surprises | Petite barre | Simple jambe, feinte, esquive, contre |
-| Afrique | Puissant et athlétique | Grandes projections | Récupération rapide | Grande projection, sprawl, bras roulé, relance |
+| Afrique | Puissant et athlétique | Grandes projections | Récupération rapide | 1 jambe 2 jambe, sprawl, feinte, relance |
 | Europe | Équilibré et polyvalent, idéal pour débuter | Défense | Moyenne | Attaque, défense, feinte, contre |
 
 Une même action peut porter un nom différent selon l'origine du lutteur (par exemple Double Leg Takedown chez l'Américain, Proxod chez le Russe). La mécanique reste identique, seuls le nom et l'animation changent ; une icône sur la carte indique la famille de l'action. Noms locaux à valider par Corentin.
@@ -50,7 +50,7 @@ Une même action peut porter un nom différent selon l'origine du lutteur (par e
 | Double jambe | Attaque | Double Leg Takedown | Proxod | Ryōashi takkuru | Ñaari tànk | Double jambe |
 | Ceinture arrière | Attaque | Rear Body Lock | Obkhvat szadi | Ushiro-dori | Geñ ginnaaw | Ceinture arrière |
 | Bras roulé (bras à la volée) | Attaque | Arm Throw | Brosok cherez spinu | Ude-maki-nage | Sànni loxo | Bras roulé |
-| Grande projection | Attaque | Big Throw | Brosok s amplitudoy | Ō-nage | Sànni bu mag | Grande projection |
+| 1 jambe 2 jambe | Attaque | Big Throw | Brosok s amplitudoy | Ō-nage | Sànni bu mag | 1 jambe 2 jambe |
 | German suplex | Attaque | German Suplex | Progib | Jāman suprekkusu | Sànni ginnaaw | Suplex allemand |
 | Défense | Défense | Defense | Zashchita | Bōgyo | Aar | Défense |
 | Parade | Défense | Block | Blok | Uke | Tëj | Parade |
@@ -74,6 +74,14 @@ Une même action peut porter un nom différent selon l'origine du lutteur (par e
   - « Contre-attaquant patient » (6) : Relance → Feinte (la Relance devient un déblocage), endurance −4.
   Ces changements déplacent les autres cartes (elles les affrontent) : quatre tours de petites retouches d'endurance (cartes à plus de 2,5 points de leur fourchette seulement ; Darius inchangé, à la demande de Corentin ; les petits écarts restent, pour garder des cartes plus fortes ou plus faibles à découvrir). Résultat (mesure finale, 100 500 combats) : 88 dans leur fourchette, 15 à 1 point près, 13 trop forts, 4 trop faibles, **0 carte qui dépend trop du niveau** ; 2 cartes seulement à plus de 2,5 points de leur fourchette (8 avant), aucune à plus de 5 (3 avant) ; moyennes par rareté : commune 44,8 %, rare 50,5 %, épique 55,7 %, légendaire 61,2 % ; Champions du Monde entre 63 et 70 % (11 sur 14 à 1 point près de leur fourchette ; à cette précision, la mesure elle-même varie d'environ 2 points). Conséquence : le niveau de jeu compte un peu moins (en combat automatique, un compte niveau 10 gagne 46 % contre l'ordinateur fort, contre 34 % au niveau 3).
 - Rééquilibrage du 28/11/2026 (2e), après la nouvelle règle de précision (seuil à la moitié de l'endurance max au lieu de 50 pour tous) : elle avantageait les petites endurances (+5 points en moyenne sous 52) et pénalisait les grosses (−7 points à 60 et plus) ; seulement 38 cartes restaient dans leur fourchette. Sept tours de retouches d'endurance (Darius inchangé), et un 5e style au deck changé, « Contre-attaquant insaisissable » (2 cartes du Japon : Relance → Feinte, la Relance devient un déblocage, endurance −3 puis retouchée). Résultat (100 500 combats) : 83 dans leur fourchette, 25 à 1 point près, aucune à plus de 2,5 points (3 entre 1,5 et 2,5) ; moyennes par rareté : commune 45,6 %, rare 50,2 %, épique 55,9 %, légendaire 60,4 % ; Champions du Monde entre 61,1 et 68,8 % (Darius 65,6 %). 3 cartes dépendent encore un peu trop du niveau (Cem Toprakel, Koffi Banzaré, Mathis Valcourt : 26 à 28 points d'écart) et Cocoach (carte secrète « exigeante », qui récompense les bons joueurs) : laissées telles quelles, à la demande de Corentin.
+- Rééquilibrage du 10/12/2026, après la refonte du combat (branche `monde-ouvert`). Mesure juste après les nouvelles règles (100 500 combats) : 22 cartes dans leur fourchette, 40 trop fortes, 46 trop faibles ; 4 Champions du Monde sur 14 dans la leur. Retouches d'endurance seulement (108 cartes touchées, 5 points d'écart en moyenne ; Darius inchangé), refaites après le passage du combo Bras roulé puis 1 jambe 2 jambe à 8 points. Résultat : **89 dans leur fourchette, 9 à 1 point près, 9 trop fortes, 13 trop faibles, aucune ne dépend trop du niveau de jeu** ; 12 Champions sur 14 ; moyennes par rareté 45 / 50 / 55 / 60 % (dernier bilan avant la refonte : 83 dans la fourchette, 25 à 1 point près). Les plus gros mouvements : le style « Puissant et athlétique » (Bras roulé + 1 jambe 2 jambe) perd 15 à 19 d'endurance, que le combo vaille 10 ou 8 points ; les styles aux petites endurances (explosifs, techniciens) en gagnent 8 à 10.
+- **Quatre familles (Corentin, 10/12/2026, branche `monde-ouvert`)** : les 4 actions de base de chaque carte sont de 4 familles différentes (attaque, défense, contre, feinte). Les deux actions pour tous (Tricotage, Fuite stratégique) ne comptent pas. 34 des 120 lutteurs avaient deux attaques et il leur manquait une famille ; ils gardent une attaque, et **l'attaque sortie n'est pas perdue : elle passe dans les actions à débloquer par la fusion**, à la place de l'action qui entre (les 8 actions de la carte restent les mêmes, les étoiles déjà posées aussi) :
+  - « Explosif, enchaîne les attaques aux jambes » (10 cartes : USA, Azerbaïdjan, Kazakhstan) : Attaque → **Relance** (ils gardent la Simple jambe) ;
+  - « Technicien, feintes et ceintures » (6 : Turquie, Europe) : Attaque → **Contre** ;
+  - « Explosif, feintes et bras roulés » (6 : Ouzbékistan, Afrique) : Bras roulé → **Relance** (choix de Corentin : l'Explosif garde la Simple jambe ; le Bras roulé devient un déblocage) ;
+  - « Puissant et athlétique » (12 : Géorgie, Ouzbékistan, Afrique) : Bras roulé → **Feinte** (ils gardent le 1 jambe 2 jambe ; le combo Bras roulé puis 1 jambe 2 jambe demande maintenant de débloquer le Bras roulé).
+  Les séries qui recopient ces lutteurs suivent (Champions du Monde d'Azerbaïdjan, d'Ouzbékistan, d'Afrique et d'Europe, Classique, Grand Champion, Marques, Beach, Noël). Trois cartes à part, corrigées de la même façon : **Cocoach** (carte secrète, rival de la durée infinie, lutteur de test : Simple jambe → Contre, la Simple jambe devient son 1er déblocage), **Cocoach WBC Game** (Noël : Simple jambe → Relance) et **TEAM NEMEA** (Noël : Bras roulé → Relance). Un test vérifie toutes les cartes jouables, à chacun de leurs niveaux (`tests/quatre-familles.test.ts`). Le joueur reste libre de composer son deck (règle des Decks inchangée).
+  Équilibre (mesures de 301 500 combats : 1 800 au hasard et 450 contre l'ordinateur fort par carte). Avant : 66 des 120 dans leur fourchette, 22 à 1 point près, 17 trop forts, 15 trop faibles ; 11 Champions sur 14. Juste après le changement d'actions, sans autre réglage : 48 dans leur fourchette ; le style « Puissant et athlétique » perdait 10 points de victoire en moyenne (sans son Bras roulé), « Explosif, feintes et bras roulés » en gagnait 14 (la Relance le rend bien plus solide contre un bon joueur). Réglage par l'**endurance seulement** (force, récupération et raretés inchangées), chaque carte ramenée vers son taux d'avant, dans la fourchette de sa rareté : Puissant et athlétique +3 à +6 d'endurance ; Explosif, feintes et bras roulés −7 à −10 ; Explosif aux jambes −2 à 0 ; Technicien, feintes et ceintures −2 à +2 ; Champions d'Azerbaïdjan 59 → 56, d'Ouzbékistan 83 → 64, d'Afrique 58 → 60, d'Europe 63 → 61. Résultat : **75 des 120 dans leur fourchette, 12 à 1 point près, 17 trop forts, 16 trop faibles, aucune ne dépend trop du niveau de jeu** ; les 34 cartes corrigées : 32 dans leur fourchette, 2 à 1 point près ; Champions 9 sur 14 (les 4 corrigés sont dans la leur) ; moyennes par rareté 44,9 / 49,6 / 56,1 / 60,1 %. Restent à refaire : les notes de puissance affichées (`npm run puissance`, déjà en retard depuis la refonte du combat) et la vérification des défis du jour.
 - Cartes de base contre cartes montées par fusion (outil `npm run fusion`, 26/11/2026) : chaque carte de base d'un niveau affronte des cartes plus faibles montées à ce même niveau ; les deux camps ont leurs actions débloquées et un deck optimisé (l'ordinateur essaie toutes les compositions de 4 actions et garde la meilleure), ordinateur fort des deux côtés. Résultat après rééquilibrage : les cartes montées gagnent un peu plus souvent (58,7 % au niveau légendaire, 55,8 % en épique, 51,4 % en rare), grâce au bonus de fusion (+5 à +15 % de statistiques) et à leurs actions débloquées moins chères. Quelques cartes de base restent nettement au-dessus des cartes montées (Garrett Kessler 71 %, Luka Meskari et Amadou Kassaré 68 %).
   - Mesure du 28/11/2026 (après la Carrière renforcée et la priorité du combo), % de victoires des cartes montées en Rare / Épique / Légendaire : 54 / 55 / 59 % avec l'ancien bonus ; 49 / 46 / 56,5 % avec +3 % par niveau ; 44 / 40 / 42 % sans bonus. Corentin choisit le bonus réduit (+3 % par niveau, +6 % pour le 4e).
 - Débloqués dès le départ : les 4 communes et la rare la moins forte de chaque nation (60 cartes). Un nouveau joueur en reçoit 20, tirées au hasard ; une ancienne sauvegarde est complétée jusqu'à 20 cartes différentes.
@@ -89,16 +97,16 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bakary N’Dale (Sénégal) | Légendaire | Puissant et athlétique | 71 | 240 | 50 % | Grande projection, Sprawl, Bras roulé, Relance |  |
-| Amadou Kassaré (Afrique) | Épique | Puissant et athlétique | 68 | 240 | 53 % | Grande projection, Sprawl, Bras roulé, Relance |  |
-| Sékou Damaré (Afrique) | Épique | Explosif, feintes et bras roulés | 60 | 180 | 51 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
-| Idriss Kévaré (Ghana) | Rare | Explosif, feintes et bras roulés | 56 | 175 | 52 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
+| Bakary N’Dale (Sénégal) | Légendaire | Puissant et athlétique | 58 | 240 | 50 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance |  |
+| Amadou Kassaré (Afrique) | Épique | Puissant et athlétique | 56 | 240 | 53 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance |  |
+| Sékou Damaré (Afrique) | Épique | Explosif, feintes et bras roulés | 56 | 180 | 51 % | Simple jambe, Feinte, Esquive, Relance |  |
+| Idriss Kévaré (Ghana) | Rare | Explosif, feintes et bras roulés | 54 | 175 | 52 % | Simple jambe, Feinte, Esquive, Relance |  |
 | Issa Dambaré (Afrique) | Rare | Défenseur, immense réserve d'énergie | 62 | 155 | 37 % | Bras roulé, Sprawl, Contre, Feinte |  |
-| Ousmane Tiraré (Sénégal) | Rare | Défenseur, immense réserve d'énergie | 63 | 155 | 36 % | Bras roulé, Sprawl, Contre, Feinte | oui |
-| Koffi Banzaré (Cameroun) | Commune | Explosif, feintes et bras roulés | 50 | 185 | 53 % | Simple jambe, Feinte, Esquive, Bras roulé | oui |
-| Moussa Darsané (Côte d'Ivoire) | Commune | Puissant et athlétique | 66 | 240 | 48 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
-| Lamine N’Darven (Nigeria) | Commune | Défenseur, immense réserve d'énergie | 61 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
-| Malick Sombaré (Sénégal) | Commune | Puissant et athlétique | 67 | 240 | 49 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
+| Ousmane Tiraré (Sénégal) | Rare | Défenseur, immense réserve d'énergie | 62 | 155 | 36 % | Bras roulé, Sprawl, Contre, Feinte | oui |
+| Koffi Banzaré (Cameroun) | Commune | Explosif, feintes et bras roulés | 53 | 185 | 53 % | Simple jambe, Feinte, Esquive, Relance | oui |
+| Moussa Darsané (Côte d'Ivoire) | Commune | Puissant et athlétique | 53 | 240 | 48 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
+| Lamine N’Darven (Nigeria) | Commune | Défenseur, immense réserve d'énergie | 62 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
+| Malick Sombaré (Sénégal) | Commune | Puissant et athlétique | 54 | 240 | 49 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
 
 #### Ouzbékistan (arène : 2e)
 
@@ -106,16 +114,16 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Jasur Rakhimel (Ouzbékistan) | Légendaire | Explosif, feintes et bras roulés | 66 | 180 | 49 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
-| Dilshod Akhvarel (Ouzbékistan) | Épique | Explosif, feintes et bras roulés | 58 | 185 | 52 % | Simple jambe, Feinte, Esquive, Bras roulé |  |
-| Javokhir Rashidov (Ouzbékistan) | Épique | Puissant et athlétique | 70 | 235 | 50 % | Grande projection, Sprawl, Bras roulé, Relance |  |
-| Bakhrom Tavren (Ouzbékistan) | Rare | Puissant et athlétique | 66 | 235 | 50 % | Grande projection, Sprawl, Bras roulé, Relance |  |
+| Jasur Rakhimel (Ouzbékistan) | Légendaire | Explosif, feintes et bras roulés | 59 | 180 | 49 % | Simple jambe, Feinte, Esquive, Relance |  |
+| Dilshod Akhvarel (Ouzbékistan) | Épique | Explosif, feintes et bras roulés | 56 | 185 | 52 % | Simple jambe, Feinte, Esquive, Relance |  |
+| Javokhir Rashidov (Ouzbékistan) | Épique | Puissant et athlétique | 59 | 235 | 50 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance |  |
+| Bakhrom Tavren (Ouzbékistan) | Rare | Puissant et athlétique | 55 | 235 | 50 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance |  |
 | Timur Zarvani (Ouzbékistan) | Rare | Technicien précis | 57 | 165 | 36 % | Ceinture arrière, Parade, Contre, Feinte |  |
-| Rustam Bekzarel (Ouzbékistan) | Rare | Puissant et athlétique | 68 | 240 | 50 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
-| Bekzod Nurakov (Ouzbékistan) | Commune | Explosif, feintes et bras roulés | 53 | 175 | 49 % | Simple jambe, Feinte, Esquive, Bras roulé | oui |
-| Sardor Mirzavel (Ouzbékistan) | Commune | Puissant et athlétique | 67 | 230 | 49 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
-| Otabek Mirzanel (Ouzbékistan) | Commune | Technicien précis | 55 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Ulugbek Ravzani (Ouzbékistan) | Commune | Technicien précis | 55 | 165 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Rustam Bekzarel (Ouzbékistan) | Rare | Puissant et athlétique | 55 | 240 | 50 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
+| Bekzod Nurakov (Ouzbékistan) | Commune | Explosif, feintes et bras roulés | 54 | 175 | 49 % | Simple jambe, Feinte, Esquive, Relance | oui |
+| Sardor Mirzavel (Ouzbékistan) | Commune | Puissant et athlétique | 54 | 230 | 49 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
+| Otabek Mirzanel (Ouzbékistan) | Commune | Technicien précis | 54 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Ulugbek Ravzani (Ouzbékistan) | Commune | Technicien précis | 54 | 165 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
 #### Kirghizistan (arène : 3e)
 
@@ -123,16 +131,16 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Almaz Terekov (Kirghizistan) | Légendaire | Rapide et explosif | 46 | 215 | 65 % | Simple jambe, Feinte, Esquive, Contre |  |
-| Erlan Toktosunov (Kirghizistan) | Épique | Équilibré, solide partout | 53 | 165 | 40 % | Attaque, Défense, Feinte, Contre |  |
-| Ermek Ak-Toren (Kirghizistan) | Épique | Équilibré, solide partout | 51 | 165 | 44 % | Attaque, Défense, Feinte, Contre |  |
-| Aibek Tashven (Kirghizistan) | Rare | Rapide et explosif | 44 | 180 | 61 % | Simple jambe, Feinte, Esquive, Contre |  |
-| Nurlan Temirbek (Kirghizistan) | Rare | Défenseur, immense réserve d'énergie | 64 | 150 | 35 % | Bras roulé, Sprawl, Contre, Feinte |  |
-| Nursultan Akverek (Kirghizistan) | Rare | Équilibré, solide partout | 50 | 165 | 42 % | Attaque, Défense, Feinte, Contre | oui |
+| Almaz Terekov (Kirghizistan) | Légendaire | Rapide et explosif | 55 | 215 | 65 % | Simple jambe, Feinte, Esquive, Contre |  |
+| Erlan Toktosunov (Kirghizistan) | Épique | Équilibré, solide partout | 58 | 165 | 40 % | Attaque, Défense, Feinte, Contre |  |
+| Ermek Ak-Toren (Kirghizistan) | Épique | Équilibré, solide partout | 56 | 165 | 44 % | Attaque, Défense, Feinte, Contre |  |
+| Aibek Tashven (Kirghizistan) | Rare | Rapide et explosif | 54 | 180 | 61 % | Simple jambe, Feinte, Esquive, Contre |  |
+| Nurlan Temirbek (Kirghizistan) | Rare | Défenseur, immense réserve d'énergie | 63 | 150 | 35 % | Bras roulé, Sprawl, Contre, Feinte |  |
+| Nursultan Akverek (Kirghizistan) | Rare | Équilibré, solide partout | 55 | 165 | 42 % | Attaque, Défense, Feinte, Contre | oui |
 | Temirlan Arzakev (Kirghizistan) | Commune | Défenseur, immense réserve d'énergie | 61 | 150 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
-| Aibek Saryven (Kirghizistan) | Commune | Rapide et explosif | 41 | 210 | 64 % | Simple jambe, Feinte, Esquive, Contre | oui |
-| Kubat Arkenov (Kirghizistan) | Commune | Défenseur, immense réserve d'énergie | 57 | 155 | 39 % | Bras roulé, Sprawl, Contre, Feinte | oui |
-| Azamat Kervan (Kirghizistan) | Commune | Rapide et explosif | 43 | 210 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Aibek Saryven (Kirghizistan) | Commune | Rapide et explosif | 52 | 210 | 64 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Kubat Arkenov (Kirghizistan) | Commune | Défenseur, immense réserve d'énergie | 61 | 155 | 39 % | Bras roulé, Sprawl, Contre, Feinte | oui |
+| Azamat Kervan (Kirghizistan) | Commune | Rapide et explosif | 51 | 210 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
 
 #### Iran (arène : 4e)
 
@@ -141,14 +149,14 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kian Rostavari (Iran) | Légendaire | Lutteur de pression, très physique | 67 | 160 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Kian Mehravan (Iran) | Épique | Poids lourd, suplex dévastateur | 61 | 240 | 44 % | German suplex, Défense, Matraquage, Contre |  |
-| Farhad Zandavar (Iran) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 45 % | German suplex, Défense, Matraquage, Contre |  |
-| Reza Navzaren (Iran) | Rare | Lutteur de pression, très physique | 64 | 155 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Reza Mousavi (Iran) | Rare | Lutteur de pression, très physique | 66 | 165 | 28 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Kian Mehravan (Iran) | Épique | Poids lourd, suplex dévastateur | 58 | 240 | 44 % | German suplex, Défense, Matraquage, Contre |  |
+| Farhad Zandavar (Iran) | Épique | Poids lourd, suplex dévastateur | 58 | 240 | 45 % | German suplex, Défense, Matraquage, Contre |  |
+| Reza Navzaren (Iran) | Rare | Lutteur de pression, très physique | 63 | 155 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Reza Mousavi (Iran) | Rare | Lutteur de pression, très physique | 64 | 165 | 28 % | Double jambe, Sprawl, Matraquage, Relance |  |
 | Arman Navid (Iran) | Rare | Poids lourd, suplex dévastateur | 56 | 230 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
-| Reza Mehradin (Iran) | Commune | Technicien précis | 55 | 170 | 38 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Arash Zandivar (Iran) | Commune | Technicien précis | 55 | 170 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Arash Mehravan (Iran) | Commune | Poids lourd, suplex dévastateur | 57 | 235 | 41 % | German suplex, Défense, Matraquage, Contre | oui |
+| Reza Mehradin (Iran) | Commune | Technicien précis | 53 | 170 | 38 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Arash Zandivar (Iran) | Commune | Technicien précis | 56 | 170 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Arash Mehravan (Iran) | Commune | Poids lourd, suplex dévastateur | 54 | 235 | 41 % | German suplex, Défense, Matraquage, Contre | oui |
 | Reza Kaviranel (Iran) | Commune | Technicien précis | 55 | 170 | 37 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
 #### Géorgie (arène : 5e)
@@ -157,16 +165,16 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Levan Kvaratskhelia (Géorgie) | Légendaire | Poids lourd, suplex dévastateur | 62 | 240 | 42 % | German suplex, Défense, Matraquage, Contre |  |
-| Davit Kordaneli (Géorgie) | Épique | Poids lourd, suplex dévastateur | 58 | 235 | 46 % | German suplex, Défense, Matraquage, Contre |  |
-| Luka Meskari (Géorgie) | Épique | Puissant et athlétique | 72 | 215 | 49 % | Grande projection, Sprawl, Bras roulé, Relance |  |
-| Davit Karsheli (Géorgie) | Rare | Poids lourd, suplex dévastateur | 58 | 240 | 42 % | German suplex, Défense, Matraquage, Contre |  |
-| Levan Tseradeli (Géorgie) | Rare | Technicien, ceinture et relances | 48 | 155 | 55 % | Ceinture arrière, Feinte, Parade, Relance |  |
-| Giorgi Vardaneli (Géorgie) | Rare | Technicien, ceinture et relances | 48 | 160 | 54 % | Ceinture arrière, Feinte, Parade, Relance | oui |
-| Giorgi Kvaratskheli (Géorgie) | Commune | Technicien, ceinture et relances | 45 | 160 | 54 % | Ceinture arrière, Feinte, Parade, Relance | oui |
-| Luka Makhareli (Géorgie) | Commune | Puissant et athlétique | 67 | 235 | 48 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
-| Nika Darsveli (Géorgie) | Commune | Puissant et athlétique | 67 | 240 | 48 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
-| Lasha Bakurveli (Géorgie) | Commune | Puissant et athlétique | 66 | 230 | 51 % | Grande projection, Sprawl, Bras roulé, Relance | oui |
+| Levan Kvaratskhelia (Géorgie) | Légendaire | Poids lourd, suplex dévastateur | 59 | 240 | 42 % | German suplex, Défense, Matraquage, Contre |  |
+| Davit Kordaneli (Géorgie) | Épique | Poids lourd, suplex dévastateur | 56 | 235 | 46 % | German suplex, Défense, Matraquage, Contre |  |
+| Luka Meskari (Géorgie) | Épique | Puissant et athlétique | 58 | 215 | 49 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance |  |
+| Davit Karsheli (Géorgie) | Rare | Poids lourd, suplex dévastateur | 55 | 240 | 42 % | German suplex, Défense, Matraquage, Contre |  |
+| Levan Tseradeli (Géorgie) | Rare | Technicien, ceinture et relances | 43 | 155 | 55 % | Ceinture arrière, Feinte, Parade, Relance |  |
+| Giorgi Vardaneli (Géorgie) | Rare | Technicien, ceinture et relances | 45 | 160 | 54 % | Ceinture arrière, Feinte, Parade, Relance | oui |
+| Giorgi Kvaratskheli (Géorgie) | Commune | Technicien, ceinture et relances | 42 | 160 | 54 % | Ceinture arrière, Feinte, Parade, Relance | oui |
+| Luka Makhareli (Géorgie) | Commune | Puissant et athlétique | 54 | 235 | 48 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
+| Nika Darsveli (Géorgie) | Commune | Puissant et athlétique | 53 | 240 | 48 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
+| Lasha Bakurveli (Géorgie) | Commune | Puissant et athlétique | 54 | 230 | 51 % | 1 jambe 2 jambe, Sprawl, Feinte, Relance | oui |
 
 #### Turquie (arène : 6e)
 
@@ -174,16 +182,16 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ozan Karaberen (Turquie) | Légendaire | Lutteur de pression, très physique | 66 | 160 | 34 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Emre Yildizhan (Turquie) | Épique | Technicien, feintes et ceintures | 50 | 165 | 43 % | Simple jambe, Attaque, Parade, Feinte |  |
-| Burak Demirven (Turquie) | Épique | Lutteur de pression, très physique | 67 | 155 | 30 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Kerem Aydorel (Turquie) | Rare | Lutteur de pression, très physique | 64 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Mert Yalderen (Turquie) | Rare | Défenseur, immense réserve d'énergie | 65 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte |  |
-| Cem Toprakel (Turquie) | Rare | Technicien, feintes et ceintures | 47 | 165 | 44 % | Simple jambe, Attaque, Parade, Feinte | oui |
-| Tolga Yildarven (Turquie) | Commune | Lutteur de pression, très physique | 64 | 155 | 31 % | Double jambe, Sprawl, Matraquage, Relance | oui |
-| Deniz Akveren (Turquie) | Commune | Technicien, feintes et ceintures | 46 | 155 | 46 % | Simple jambe, Attaque, Parade, Feinte | oui |
-| Emir Karatay (Turquie) | Commune | Défenseur, immense réserve d'énergie | 61 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
-| Selim Karaveren (Turquie) | Commune | Défenseur, immense réserve d'énergie | 60 | 160 | 38 % | Bras roulé, Sprawl, Contre, Feinte | oui |
+| Ozan Karaberen (Turquie) | Légendaire | Lutteur de pression, très physique | 65 | 160 | 34 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Emre Yildizhan (Turquie) | Épique | Technicien, feintes et ceintures | 57 | 165 | 43 % | Simple jambe, Contre, Parade, Feinte |  |
+| Burak Demirven (Turquie) | Épique | Lutteur de pression, très physique | 66 | 155 | 30 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Kerem Aydorel (Turquie) | Rare | Lutteur de pression, très physique | 62 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Mert Yalderen (Turquie) | Rare | Défenseur, immense réserve d'énergie | 62 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte |  |
+| Cem Toprakel (Turquie) | Rare | Technicien, feintes et ceintures | 53 | 165 | 44 % | Simple jambe, Contre, Parade, Feinte | oui |
+| Tolga Yildarven (Turquie) | Commune | Lutteur de pression, très physique | 63 | 155 | 31 % | Double jambe, Sprawl, Matraquage, Relance | oui |
+| Deniz Akveren (Turquie) | Commune | Technicien, feintes et ceintures | 51 | 155 | 46 % | Simple jambe, Contre, Parade, Feinte | oui |
+| Emir Karatay (Turquie) | Commune | Défenseur, immense réserve d'énergie | 62 | 155 | 35 % | Bras roulé, Sprawl, Contre, Feinte | oui |
+| Selim Karaveren (Turquie) | Commune | Défenseur, immense réserve d'énergie | 61 | 160 | 38 % | Bras roulé, Sprawl, Contre, Feinte | oui |
 
 #### Europe (arène : 7e)
 
@@ -191,16 +199,16 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Mathis Valcourt (Europe) | Légendaire | Technicien, feintes et ceintures | 55 | 160 | 43 % | Simple jambe, Attaque, Parade, Feinte |  |
-| Viktor Eisenvar (Europe) | Épique | Poids lourd, suplex dévastateur | 59 | 240 | 43 % | German suplex, Défense, Matraquage, Contre |  |
-| Adrian Valdoren (France) | Épique | Équilibré, solide partout | 53 | 160 | 43 % | Attaque, Défense, Feinte, Contre |  |
-| Lukas Müller (Europe) | Rare | Équilibré, solide partout | 51 | 165 | 42 % | Attaque, Défense, Feinte, Contre |  |
-| Armand Valtoren (Italie) | Rare | Poids lourd, suplex dévastateur | 58 | 230 | 43 % | German suplex, Défense, Matraquage, Contre |  |
-| Leon Vossner (Allemagne) | Rare | Technicien, feintes et ceintures | 47 | 165 | 44 % | Simple jambe, Attaque, Parade, Feinte | oui |
-| Elias Varden (Suisse) | Commune | Technicien, feintes et ceintures | 46 | 160 | 42 % | Simple jambe, Attaque, Parade, Feinte | oui |
-| Erik Nordvahl (France) | Commune | Poids lourd, suplex dévastateur | 55 | 230 | 43 % | German suplex, Défense, Matraquage, Contre | oui |
-| Viktor Arden (Belgique) | Commune | Équilibré, solide partout | 50 | 165 | 40 % | Attaque, Défense, Feinte, Contre | oui |
-| Lukas Reinhardt (France) | Commune | Équilibré, solide partout | 51 | 170 | 40 % | Attaque, Défense, Feinte, Contre | oui |
+| Mathis Valcourt (Europe) | Légendaire | Technicien, feintes et ceintures | 57 | 160 | 43 % | Simple jambe, Contre, Parade, Feinte |  |
+| Viktor Eisenvar (Europe) | Épique | Poids lourd, suplex dévastateur | 58 | 240 | 43 % | German suplex, Défense, Matraquage, Contre |  |
+| Adrian Valdoren (France) | Épique | Équilibré, solide partout | 55 | 160 | 43 % | Attaque, Défense, Feinte, Contre |  |
+| Lukas Müller (Europe) | Rare | Équilibré, solide partout | 55 | 165 | 42 % | Attaque, Défense, Feinte, Contre |  |
+| Armand Valtoren (Italie) | Rare | Poids lourd, suplex dévastateur | 57 | 230 | 43 % | German suplex, Défense, Matraquage, Contre |  |
+| Leon Vossner (Allemagne) | Rare | Technicien, feintes et ceintures | 53 | 165 | 44 % | Simple jambe, Contre, Parade, Feinte | oui |
+| Elias Varden (Suisse) | Commune | Technicien, feintes et ceintures | 52 | 160 | 42 % | Simple jambe, Contre, Parade, Feinte | oui |
+| Erik Nordvahl (France) | Commune | Poids lourd, suplex dévastateur | 54 | 230 | 43 % | German suplex, Défense, Matraquage, Contre | oui |
+| Viktor Arden (Belgique) | Commune | Équilibré, solide partout | 52 | 165 | 40 % | Attaque, Défense, Feinte, Contre | oui |
+| Lukas Reinhardt (France) | Commune | Équilibré, solide partout | 52 | 170 | 40 % | Attaque, Défense, Feinte, Contre | oui |
 
 #### USA (arène : 8e)
 
@@ -208,16 +216,16 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Marcus Stonewell (USA) | Légendaire | Lutteur de pression, très physique | 70 | 150 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Tucker Holloway (USA) | Épique | Lutteur de pression, très physique | 66 | 165 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
-| Mason Blackridge (USA) | Épique | Défenseur, un mur qui use l'adversaire | 53 | 145 | 42 % | Attaque, Sprawl, Contre, Matraquage |  |
-| Jaylen Brooks (USA) | Rare | Défenseur, un mur qui use l'adversaire | 57 | 145 | 36 % | Attaque, Sprawl, Contre, Matraquage |  |
-| Caleb Ashford (USA) | Rare | Explosif, enchaîne les attaques aux jambes | 50 | 200 | 42 % | Simple jambe, Attaque, Feinte, Sprawl |  |
-| Cameron Ashfield (USA) | Rare | Lutteur de pression, très physique | 67 | 160 | 29 % | Double jambe, Sprawl, Matraquage, Relance | oui |
-| Tyler Monroe (USA) | Commune | Défenseur, un mur qui use l'adversaire | 53 | 140 | 39 % | Attaque, Sprawl, Contre, Matraquage | oui |
-| Logan Steelvern (USA) | Commune | Explosif, enchaîne les attaques aux jambes | 49 | 200 | 40 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
-| Jayden Crosswell (USA) | Commune | Explosif, enchaîne les attaques aux jambes | 50 | 195 | 40 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
-| Darren Westford (USA) | Commune | Lutteur de pression, très physique | 62 | 160 | 30 % | Double jambe, Sprawl, Matraquage, Relance | oui |
+| Marcus Stonewell (USA) | Légendaire | Lutteur de pression, très physique | 67 | 150 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Tucker Holloway (USA) | Épique | Lutteur de pression, très physique | 62 | 165 | 31 % | Double jambe, Sprawl, Matraquage, Relance |  |
+| Mason Blackridge (USA) | Épique | Défenseur, un mur qui use l'adversaire | 57 | 145 | 42 % | Attaque, Sprawl, Contre, Matraquage |  |
+| Jaylen Brooks (USA) | Rare | Défenseur, un mur qui use l'adversaire | 58 | 145 | 36 % | Attaque, Sprawl, Contre, Matraquage |  |
+| Caleb Ashford (USA) | Rare | Explosif, enchaîne les attaques aux jambes | 52 | 200 | 42 % | Simple jambe, Relance, Feinte, Sprawl |  |
+| Cameron Ashfield (USA) | Rare | Lutteur de pression, très physique | 64 | 160 | 29 % | Double jambe, Sprawl, Matraquage, Relance | oui |
+| Tyler Monroe (USA) | Commune | Défenseur, un mur qui use l'adversaire | 57 | 140 | 39 % | Attaque, Sprawl, Contre, Matraquage | oui |
+| Logan Steelvern (USA) | Commune | Explosif, enchaîne les attaques aux jambes | 51 | 200 | 40 % | Simple jambe, Relance, Feinte, Sprawl | oui |
+| Jayden Crosswell (USA) | Commune | Explosif, enchaîne les attaques aux jambes | 51 | 195 | 40 % | Simple jambe, Relance, Feinte, Sprawl | oui |
+| Darren Westford (USA) | Commune | Lutteur de pression, très physique | 63 | 160 | 30 % | Double jambe, Sprawl, Matraquage, Relance | oui |
 
 #### Russie (arène : 9e)
 
@@ -229,11 +237,11 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 | Sergei Volkov (Russie) | Épique | Lutteur de pression, infatigable | 65 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
 | Boris Velkarov (Russie) | Épique | Lutteur de pression, infatigable | 65 | 160 | 32 % | Double jambe, Sprawl, Matraquage, Relance |  |
 | Pavel Zoravin (Russie) | Rare | Contre-attaquant patient | 51 | 145 | 48 % | Attaque, Esquive, Contre, Feinte |  |
-| Anton Zarev (Russie) | Rare | Contre-attaquant patient | 50 | 145 | 50 % | Attaque, Esquive, Contre, Feinte |  |
-| Dmitri Karsenov (Russie) | Rare | Technicien précis | 55 | 170 | 40 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Alexei Volzaren (Russie) | Commune | Technicien précis | 57 | 170 | 35 % | Ceinture arrière, Parade, Contre, Feinte | oui |
-| Nikita Belzarin (Russie) | Commune | Contre-attaquant patient | 49 | 145 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
-| Timur Velkanov (Russie) | Commune | Technicien précis | 53 | 170 | 41 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Anton Zarev (Russie) | Rare | Contre-attaquant patient | 53 | 145 | 50 % | Attaque, Esquive, Contre, Feinte |  |
+| Dmitri Karsenov (Russie) | Rare | Technicien précis | 56 | 170 | 40 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Alexei Volzaren (Russie) | Commune | Technicien précis | 56 | 170 | 35 % | Ceinture arrière, Parade, Contre, Feinte | oui |
+| Nikita Belzarin (Russie) | Commune | Contre-attaquant patient | 50 | 145 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
+| Timur Velkanov (Russie) | Commune | Technicien précis | 55 | 170 | 41 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 | Alexei Voranek (Russie) | Commune | Technicien précis | 56 | 165 | 36 % | Ceinture arrière, Parade, Contre, Feinte | oui |
 
 #### Azerbaïdjan (arène : 10e)
@@ -242,16 +250,16 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Elvin Narzade (Azerbaïdjan) | Légendaire | Explosif, enchaîne les attaques aux jambes | 55 | 195 | 43 % | Simple jambe, Attaque, Feinte, Sprawl |  |
-| Emin Zardanel (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 54 | 190 | 41 % | Simple jambe, Attaque, Feinte, Sprawl |  |
-| Tural Arazli (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 52 | 195 | 39 % | Simple jambe, Attaque, Feinte, Sprawl |  |
-| Murad Zervanel (Azerbaïdjan) | Rare | Équilibré, solide partout | 50 | 165 | 45 % | Attaque, Défense, Feinte, Contre |  |
-| Azad Kerimzal (Azerbaïdjan) | Rare | Équilibré, solide partout | 52 | 165 | 40 % | Attaque, Défense, Feinte, Contre |  |
-| Nijat Kazveri (Azerbaïdjan) | Rare | Équilibré, solide partout | 49 | 165 | 44 % | Attaque, Défense, Feinte, Contre | oui |
-| Kamran Vezari (Azerbaïdjan) | Commune | Contre-attaquant patient | 50 | 150 | 47 % | Attaque, Esquive, Contre, Feinte | oui |
-| Rashad Alverzan (Azerbaïdjan) | Commune | Explosif, enchaîne les attaques aux jambes | 49 | 200 | 39 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
-| Orkhan Velzari (Azerbaïdjan) | Commune | Contre-attaquant patient | 49 | 150 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
-| Farid Zeyran (Azerbaïdjan) | Commune | Contre-attaquant patient | 50 | 150 | 49 % | Attaque, Esquive, Contre, Feinte | oui |
+| Elvin Narzade (Azerbaïdjan) | Légendaire | Explosif, enchaîne les attaques aux jambes | 53 | 195 | 43 % | Simple jambe, Relance, Feinte, Sprawl |  |
+| Emin Zardanel (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 54 | 190 | 41 % | Simple jambe, Relance, Feinte, Sprawl |  |
+| Tural Arazli (Azerbaïdjan) | Épique | Explosif, enchaîne les attaques aux jambes | 55 | 195 | 39 % | Simple jambe, Relance, Feinte, Sprawl |  |
+| Murad Zervanel (Azerbaïdjan) | Rare | Équilibré, solide partout | 54 | 165 | 45 % | Attaque, Défense, Feinte, Contre |  |
+| Azad Kerimzal (Azerbaïdjan) | Rare | Équilibré, solide partout | 54 | 165 | 40 % | Attaque, Défense, Feinte, Contre |  |
+| Nijat Kazveri (Azerbaïdjan) | Rare | Équilibré, solide partout | 55 | 165 | 44 % | Attaque, Défense, Feinte, Contre | oui |
+| Kamran Vezari (Azerbaïdjan) | Commune | Contre-attaquant patient | 52 | 150 | 47 % | Attaque, Esquive, Contre, Feinte | oui |
+| Rashad Alverzan (Azerbaïdjan) | Commune | Explosif, enchaîne les attaques aux jambes | 51 | 200 | 39 % | Simple jambe, Relance, Feinte, Sprawl | oui |
+| Orkhan Velzari (Azerbaïdjan) | Commune | Contre-attaquant patient | 51 | 150 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
+| Farid Zeyran (Azerbaïdjan) | Commune | Contre-attaquant patient | 51 | 150 | 49 % | Attaque, Esquive, Contre, Feinte | oui |
 
 #### Kazakhstan (arène : 11e)
 
@@ -259,16 +267,16 @@ Illustrations officielles WBC Studio V3.3 pour les 10 lutteurs (intégration mon
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Arlan Sarybek (Kazakhstan) | Légendaire | Défenseur, un mur qui use l'adversaire | 58 | 140 | 40 % | Attaque, Sprawl, Contre, Matraquage |  |
-| Arsen Zhetarov (Kazakhstan) | Épique | Explosif, enchaîne les attaques aux jambes | 52 | 195 | 41 % | Simple jambe, Attaque, Feinte, Sprawl |  |
-| Nurlan Bekzaren (Kazakhstan) | Épique | Défenseur, un mur qui use l'adversaire | 55 | 150 | 42 % | Attaque, Sprawl, Contre, Matraquage |  |
-| Askar Nurzhanek (Kazakhstan) | Rare | Poids lourd, suplex dévastateur | 60 | 230 | 41 % | German suplex, Défense, Matraquage, Contre |  |
-| Aldar Bektemir (Kazakhstan) | Rare | Poids lourd, suplex dévastateur | 55 | 230 | 46 % | German suplex, Défense, Matraquage, Contre |  |
-| Alikhan Tursanek (Kazakhstan) | Rare | Explosif, enchaîne les attaques aux jambes | 50 | 195 | 40 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
-| Barys Tulegen (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 56 | 240 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
-| Nurlan Zhaksylyk (Kazakhstan) | Commune | Explosif, enchaîne les attaques aux jambes | 49 | 195 | 41 % | Simple jambe, Attaque, Feinte, Sprawl | oui |
-| Damir Altayven (Kazakhstan) | Commune | Défenseur, un mur qui use l'adversaire | 53 | 145 | 38 % | Attaque, Sprawl, Contre, Matraquage | oui |
-| Bauran Sarybek (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 55 | 235 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
+| Arlan Sarybek (Kazakhstan) | Légendaire | Défenseur, un mur qui use l'adversaire | 61 | 140 | 40 % | Attaque, Sprawl, Contre, Matraquage |  |
+| Arsen Zhetarov (Kazakhstan) | Épique | Explosif, enchaîne les attaques aux jambes | 54 | 195 | 41 % | Simple jambe, Relance, Feinte, Sprawl |  |
+| Nurlan Bekzaren (Kazakhstan) | Épique | Défenseur, un mur qui use l'adversaire | 58 | 150 | 42 % | Attaque, Sprawl, Contre, Matraquage |  |
+| Askar Nurzhanek (Kazakhstan) | Rare | Poids lourd, suplex dévastateur | 58 | 230 | 41 % | German suplex, Défense, Matraquage, Contre |  |
+| Aldar Bektemir (Kazakhstan) | Rare | Poids lourd, suplex dévastateur | 54 | 230 | 46 % | German suplex, Défense, Matraquage, Contre |  |
+| Alikhan Tursanek (Kazakhstan) | Rare | Explosif, enchaîne les attaques aux jambes | 52 | 195 | 40 % | Simple jambe, Relance, Feinte, Sprawl | oui |
+| Barys Tulegen (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 53 | 240 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
+| Nurlan Zhaksylyk (Kazakhstan) | Commune | Explosif, enchaîne les attaques aux jambes | 50 | 195 | 41 % | Simple jambe, Relance, Feinte, Sprawl | oui |
+| Damir Altayven (Kazakhstan) | Commune | Défenseur, un mur qui use l'adversaire | 56 | 145 | 38 % | Attaque, Sprawl, Contre, Matraquage | oui |
+| Bauran Sarybek (Kazakhstan) | Commune | Poids lourd, suplex dévastateur | 52 | 235 | 45 % | German suplex, Défense, Matraquage, Contre | oui |
 
 #### Japon (arène : 12e)
 
@@ -276,16 +284,16 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 | Lutteur | Rareté | Style | Endurance | Force | Récupération | 4 actions de base | Départ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Takeshi Kurogane (Japon) | Légendaire | Technicien, ceinture et relances | 50 | 165 | 54 % | Ceinture arrière, Feinte, Parade, Relance |  |
-| Kenzo Takemori (Japon) | Épique | Technicien, ceinture et relances | 49 | 165 | 53 % | Ceinture arrière, Feinte, Parade, Relance |  |
-| Haru Kazemori (Japon) | Épique | Contre-attaquant insaisissable | 53 | 140 | 48 % | Attaque, Esquive, Contre, Matraquage |  |
-| Ren Kazemori (Japon) | Rare | Rapide et explosif | 43 | 180 | 65 % | Simple jambe, Feinte, Esquive, Contre |  |
-| Renji Kurozane (Japon) | Rare | Contre-attaquant insaisissable | 50 | 145 | 49 % | Attaque, Esquive, Contre, Feinte |  |
-| Kaito Arashino (Japon) | Rare | Technicien, ceinture et relances | 47 | 160 | 55 % | Ceinture arrière, Feinte, Parade, Relance | oui |
-| Sora Takemori (Japon) | Commune | Rapide et explosif | 44 | 210 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
-| Riku Moriyama (Japon) | Commune | Rapide et explosif | 42 | 215 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
-| Daichi Kazehara (Japon) | Commune | Contre-attaquant insaisissable | 48 | 140 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
-| Haruto Mizunari (Japon) | Commune | Rapide et explosif | 41 | 210 | 64 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Takeshi Kurogane (Japon) | Légendaire | Technicien, ceinture et relances | 48 | 165 | 54 % | Ceinture arrière, Feinte, Parade, Relance |  |
+| Kenzo Takemori (Japon) | Épique | Technicien, ceinture et relances | 47 | 165 | 53 % | Ceinture arrière, Feinte, Parade, Relance |  |
+| Haru Kazemori (Japon) | Épique | Contre-attaquant insaisissable | 57 | 140 | 48 % | Attaque, Esquive, Contre, Matraquage |  |
+| Ren Kazemori (Japon) | Rare | Rapide et explosif | 53 | 180 | 65 % | Simple jambe, Feinte, Esquive, Contre |  |
+| Renji Kurozane (Japon) | Rare | Contre-attaquant insaisissable | 51 | 145 | 49 % | Attaque, Esquive, Contre, Feinte |  |
+| Kaito Arashino (Japon) | Rare | Technicien, ceinture et relances | 43 | 160 | 55 % | Ceinture arrière, Feinte, Parade, Relance | oui |
+| Sora Takemori (Japon) | Commune | Rapide et explosif | 51 | 210 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Riku Moriyama (Japon) | Commune | Rapide et explosif | 52 | 215 | 61 % | Simple jambe, Feinte, Esquive, Contre | oui |
+| Daichi Kazehara (Japon) | Commune | Contre-attaquant insaisissable | 51 | 140 | 50 % | Attaque, Esquive, Contre, Feinte | oui |
+| Haruto Mizunari (Japon) | Commune | Rapide et explosif | 51 | 210 | 64 % | Simple jambe, Feinte, Esquive, Contre | oui |
 
 ### Decks
 
@@ -355,7 +363,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 - Boutique : boosters à acheter en $ (classique 10 $, rare 25 $, épique 63 $ depuis le 28/11/2026).
 - Booster épique (28/11/2026) : 8 cartes, dont au moins 1 épique et 3 rares (les 4 autres au hasard, comme d'habitude ; les cartes garanties sont révélées en dernier). Prix : 2,5 fois le booster rare (62,5 $, arrondi à 63 $). Aussi gagné : en bonus des 3 quêtes du jour réussies (à la place du booster rare), pour chaque nation battue en Carrière (en plus des 2 ou 3 boosters), pour un tournoi gagné (à la place du booster rare), et bientôt avec un code créateur. Paquet violet.
-- Transfert de lutteur (anciennement « marchand ») : 3 offres par jour (les mêmes pour tous ce jour-là, renouvelées à minuit, heure du téléphone), chacune utilisable une fois. On reçoit une carte contre un double d'une autre carte de même rareté de départ (jamais le dernier exemplaire).
+- **Mercato saisonnier** (branche monde-ouvert, 08/12/2026 ; remplace le « Transfert de lutteur » et ses 3 offres par jour) : un double d'une carte de la collection la plus récente (aujourd'hui : Noël) contre une carte choisie dans la collection Classique (hors cartes cachées) ; on garde toujours au moins un exemplaire de la carte donnée ; la carte Classique arrive **au niveau du double** (Légendaire ou Champion du Monde) : nouvelle, elle arrive à ce niveau ; possédée plus bas, elle monte à ce niveau ; possédée à ce niveau ou plus haut, on reçoit un exemplaire en plus ; **un échange par jour** (`REGLES.mercato.parJour`). Règles : `src/moteur/mercato.ts`, tests : `tests/mercato.test.ts`.
 - Transfert entre amis (anciennement « échange ») : une salle avec un code de 4 lettres. Chacun voit les doubles de l'autre et propose un de ses doubles ; le transfert se fait quand les deux acceptent les mêmes cartes. Changer d'offre annule l'accord.
 - Liste d'amis : chaque coach affronté en ligne ou avec qui on a fait un transfert y apparaît, avec les victoires, défaites et transferts.
 - **Amis en ligne (Corentin, 04/12/2026)** : dans Social › Mes amis, à côté du pseudo d'un **ami mutuel** (chacun dans la liste de l'autre), des **icônes seules** : **⚔️ combat amical** et **🔄 échange de doubles** quand l'ami est en ligne et libre (🟢 devant son pseudo ; 🟠 = en combat : pas d'invitation possible), et **💬 message privé** (avec un compte ; pastille rouge = message non lu). Pas de combat classé entre amis.
@@ -662,7 +670,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 ### Carte secrète de Cocoach (27/11/2026)
 
-- Easter egg : la carte **Cocoach**, Champion du Monde de naissance (style du rival : technicien des feintes et des ceintures, Europe ; endurance 59 (60 avant les rééquilibrages du 28/11/2026), force 175, récupération 44 % ; action de Champion : Changement de niveau). Différente du rival de la durée infinie et du lutteur de test.
+- Easter egg : la carte **Cocoach**, Champion du Monde de naissance (style du rival : technicien des feintes et des ceintures, Europe ; endurance 59 (60 avant les rééquilibrages du 28/11/2026), force 175, récupération 44 % ; action de Champion : Changement de niveau). Actions de base depuis les quatre familles (10/12/2026) : Contre, Ceinture arrière, Parade, Feinte (la Simple jambe est devenue son 1er déblocage). Différente du rival de la durée infinie et du lutteur de test.
 - **Première médaille d'or aux JO** : la carte, avec **4 étoiles** posées au hasard sur 4 actions différentes (−1 au coût de chacune), tirées une fois pour toutes.
 - **Chaque médaille d'or aux JO suivants** : un exemplaire de plus, qui sert de double pour la fusion (étoiles et styles de carte, règles habituelles : 2 doubles par étoile, 3 étoiles au plus par action).
 - Jamais dans les boosters, l'arène, la boutique, les fins de saison ni les quêtes. Jouable partout ; visible dans la collection (groupe Champions du Monde) une fois gagnée.
@@ -953,13 +961,13 @@ Chaque action appartient à une famille : attaque, défense, contre ou feinte.
 
 | Duel | Résultat |
 | --- | --- |
-| Attaque contre feinte | L'attaque l'emporte. Même si l'attaque rate, la feinte est dissipée : aucun effet (ni bonus, ni Vision de jeu, ni effet de matraquage ou d'action spéciale) et elle compte comme ratée pour le combo |
+| Attaque contre feinte | L'attaque l'emporte. Depuis le 09/12/2026 : si l'attaque rate, la feinte est validée (ses effets, et elle compte pour le combo). (Avant : la feinte était dissipée, sans effet.) |
 | Défense contre attaque | La défense l'emporte |
 | Contre contre défense | Le contre l'emporte |
 | Feinte contre contre | La feinte l'emporte |
 | Feinte contre défense | La feinte l'emporte : le défenseur perd 10 % de son endurance totale et le feinteur a 2 chances sur 3 de gagner la Vision de jeu |
 | Contre contre attaque | Depuis le 25/11/2026 (soir) : seule la précision compte. Un contre qui passe son tirage de précision prend l'attaque, renvoie ses points et l'attaquant subit un déséquilibre ; un contre raté laisse passer l'attaque. (Avant : il fallait plus d'endurance ou plus de force que l'attaquant.) Exceptions : actions spéciales (voir Action spéciale), Changement de niveau (attaque incontrable), Sortie de zone (prise 1 fois sur 2), Relance (moitié des points) |
-| Même famille | Le lutteur **plus frais** (au moins 2 fois plus d'endurance que l'autre ; badge « 💨 Plus frais » sur sa barre depuis le 28/11/2026) gagne, sinon personne ne marque. Deux défenses : rien ne se passe, jamais (28/11/2026), pas d'annonce. Depuis le 26/11/2026 : l'action qui termine un combo (Passage dans le dos, Contre-temps, Enchaînement aux jambes, Esquive et contre) et l'attaque spéciale sont prioritaires et ne sont pas bloquées par la même famille (elles gardent leur tirage de précision). Si les deux lutteurs ont une priorité, celui qui a la meilleure chance de réussite du tour l'emporte, puis le plus fort ; à égalité, la règle habituelle |
+| Même famille | Le lutteur **plus frais** (depuis le 09/12/2026 : au moins 10 % d'endurance de plus que l'autre ; avant : 2 fois plus ; badge « 💨 Plus frais » sur sa barre) gagne, sinon personne ne marque. Deux défenses : rien ne se passe, jamais (28/11/2026), l'arbitre fait signe de lutter. Le Matraquage l'emporte sur le Tricotage. Depuis le 26/11/2026 : l'action qui termine un combo (Passage dans le dos, Contre-temps, Enchaînement aux jambes, Esquive et contre) et l'attaque spéciale sont prioritaires et ne sont pas bloquées par la même famille (elles gardent leur tirage de précision). Si les deux lutteurs ont une priorité, celui qui a la meilleure chance de réussite du tour l'emporte, puis le plus fort ; à égalité, la règle habituelle |
 
 ### Format du match
 
@@ -992,7 +1000,7 @@ Chaque action a son caractère :
 - Simple jambe : le Matraquage ne baisse pas sa précision.
 - Grosse attaque (5 points) bloquée par une défense : l'attaquant perd 3 d'endurance de plus.
 - Parade : bloque l'attaque et fait perdre 3 d'endurance à l'attaquant.
-- Esquive : ne fait pas récupérer d'endurance ; une attaque esquivée donne la Vision de jeu 1 fois sur 2.
+- Esquive : ne fait pas récupérer d'endurance ; une attaque esquivée donne la Vision de jeu 1 fois sur 2. Dans les combats du monde ouvert seulement, une attaque aux jambes esquivée qui donne la Vision de jeu donne en plus l'occasion de « Prendre le dos » (voir la partie Monde ouvert).
 - Sprawl : 2 points, 4 sur une Double jambe.
 - Relance : face à une défense, 2 points ; face à une attaque, ne renvoie que la moitié des points (arrondie au-dessus). La Relance spéciale renvoie tout.
 - Défense : inchangée (bloque et fait récupérer).
@@ -1001,10 +1009,10 @@ Nouvelles actions (actions de Champion) : chaque carte en a une, débloquée au 
 
 | Action | Famille | Coût | Points | Effet |
 | --- | --- | --- | --- | --- |
-| Bras tiré | Attaque | 4 | 2 | L'attaque du tour suivant coûte 2 de moins |
+| Tirade de bras | Attaque | 4 | 2 | L'attaque du tour suivant coûte 2 de moins |
 | Sortie de zone | Attaque | 3 | 1 | Un contre (non spécial) ne la prend qu'une fois sur 2 |
 | Tour de hanche | Attaque | 6 | 4 | Ne rate jamais avec plus de force que l'adversaire |
-| Cravate | Contre | 6 | Renvoi | Sur une attaque aux jambes (simple ou double), 5 d'endurance en plus pour l'attaquant |
+| Raffut | Contre | 6 | Renvoi | Sur une attaque aux jambes (simple ou double), 5 d'endurance en plus pour l'attaquant |
 | Changement de niveau | Feinte | 3 | 0 | Pas de bonus de +2, mais l'attaque du tour suivant ne peut pas être contrée (sauf contre spécial) |
 
 Répartition selon la rareté de départ et le style : communes et rares reçoivent une action simple (Sortie de zone pour les poids lourds, puissants, lutteurs de pression et défenseurs ; Bras tiré pour les autres) ; épiques et légendaires une action forte (Tour de hanche pour les poids lourds, puissants et techniciens « ceinture et relances » ; Cravate pour les contre-attaquants, défenseurs, équilibrés et techniciens précis ; Changement de niveau pour les autres). Sur la carte, l'action de Champion s'affiche avec les déblocages ; elle compte pour les étoiles (9 actions × 3 = 27 étoiles, un style toutes les 6,75 étoiles).
@@ -1028,6 +1036,46 @@ Affichage : chaque bouton montre sa chance de réussite quand elle est sous 100 
 
 Écran de combat (25/11/2026, soir) : tout tient sur une page, sans défiler. En haut, le score et les barres d'endurance ; au milieu, la case du dernier tour (les deux actions, le mot du résultat et les points marqués) ; en bas, des boutons d'action plus petits (effet sur une ligne). Le détail de tous les tours s'ouvre comme un chat (bouton « Récap » avec le nombre de tours pas encore lus) : un panneau monte du bas de l'écran, avec une bulle par événement, à droite pour son lutteur, à gauche pour l'adversaire, au centre pour le reste. L'écran de fin garde la liste complète « tour par tour ».
 
+### Refonte du combat (09/12/2026, liste de Corentin)
+
+Référence : `docs/monde-ouvert/combat-changements-2026-12-09.md` (sa liste et ses réponses) ; choix pris quand une règle était ambiguë : `docs/monde-ouvert/combat-a-confirmer.md` ; un test par règle : `tests/refonte-combat.test.ts`. Ce paragraphe remplace les lignes plus anciennes qui le contredisent. Travail fait sur la branche `monde-ouvert` (pas encore en ligne).
+
+Noms : Grande projection devient « 1 jambe 2 jambe », Bras tiré « Tirade de bras », Cravate « Raffut » ; combos Passage dans le dos « Passage arrière amenée au sol » et Esquive et contre « Esquive et relance ». Les identifiants internes ne changent pas ; les combos déjà réussis sous l'ancien nom sont convertis dans la sauvegarde.
+
+Chiffres : Ceinture arrière 5 points pour 7 (avant 4 pour 6) ; 1 jambe 2 jambe 4 points pour 8 (avant 5) ; Parade 1 point ; Relance coût 5 (avant 6).
+
+Actions :
+
+- Attaque : réussie, l'adversaire perd 1 d'endurance.
+- Simple jambe : réussie, l'adversaire ne peut pas jouer le Matraquage au tour suivant. Le Matraquage baisse de nouveau sa précision.
+- Ceinture arrière : l'adversaire ne peut pas contrer au tour suivant (toute la famille contre) ; tentative de tombé 1 fois sur 10.
+- Bras roulé : adversaire dans la zone rouge, +2 points 2 fois sur 3.
+- Grosses attaques (1 jambe 2 jambe, German suplex) : bloquées, 3 d'endurance de plus ; contrées, 15 % d'endurance.
+- 1 jambe 2 jambe : +2 points si l'adversaire feinte (enchaînement au sol).
+- German suplex : une défense ne le bloque que si le défenseur a plus d'endurance que l'attaquant ; tentative de tombé 3 fois sur 10.
+- Sortie de zone : après un Tricotage réussi, coûte 1 de moins par Tricotage d'affilée (jusqu'à 0).
+- Tour de hanche : étourdit, l'adversaire perd 3 d'endurance.
+- Parade : 1 point dès qu'elle réussit, même face à une feinte ou un contre (pas face à une défense).
+- Esquive : l'attaquant esquivé ne peut jouer ni Défense ni Parade au tour suivant.
+- Sprawl : 4 points sur une Double jambe ou sur l'attaque qui terminait un combo, mais 2 d'endurance de plus.
+- Contre : réussi, l'adversaire ne peut jouer ni Contre ni Relance au tour suivant.
+- Relance spéciale : 3 points à coup sûr s'il n'y a rien à renvoyer.
+- Raffut : sur une attaque contrée, 4 fois sur 10 passage dans le dos (+2 points) ; 1 fois sur 10 la prochaine attaque adverse échoue.
+- Matraquage : l'emporte sur le Tricotage.
+- Changement de niveau : donne la Vision de jeu.
+- Lutte : 3 chances sur 10 de marquer (1 point 7 fois sur 10, sinon 2). 4 Luttes d'affilée : l'adversaire peut tenter le tombé (chances du combo). Le tombé d'office après 3 tours à 0 d'endurance n'existe plus, sauf en durée infinie.
+
+Deux actions pour tous les lutteurs, en plus des 4 de la carte (boutons plus bas sous les 4 actions) :
+
+- Tricotage (feinte, coût 2) : deux réussites d'affilée marquent 1 point (puis 1 point à chaque réussite suivante). Chaque réussite use celui qui tricote (2, puis 5, puis 10 d'endurance) ; après un point, il coûte 1 de plus jusqu'à la fin de la période.
+- Fuite stratégique (coût 0) : évite tout, ne marque pas. Dans une période : à la 2e, le fuyard perd 1 point (jamais sous 0) ; à la 3e, avertissement ; à la 4e, période perdue (combat perdu s'il n'a qu'une période). À la 8e du combat : combat perdu. L'ordinateur ne fuit jamais. Quand il ne reste que la Fuite à jouer, la Lutte s'ouvre.
+
+Nouveaux combos : Feinte puis Simple jambe (+1 point) ; Bras roulé puis 1 jambe 2 jambe (8 points en tout et la période se termine ; 10 dans la liste d'origine, baissé par Corentin le 10/12) ; Changement de niveau puis Double jambe (l'adversaire perd 2 d'endurance, puis le double à chaque fois, jusqu'à 8) ; Parade puis Tour de hanche (au tour suivant, l'adversaire ne peut jouer qu'une défense ou une feinte) ; Double sortie de zone (+1 point) ; Tricotage. Esquive et relance : en plus des 2 points, l'attaque suivante coûte 1 de moins.
+
+Écran : une action bloquée par l'adversaire porte la pastille « 🚫 Bloquée » ; le bouton de la Fuite montre le compte de la période (2/4).
+
+Ordinateur fort : il connaît ces règles ; réglé pour battre le hasard 7 fois sur 10 (poids des habitudes 0,5, valeur d'une feinte 3).
+
 ### Avantages
 
 - **Vision de jeu** (appelée « initiative » avant le 29/11/2026) : réservée au lutteur qui a feinté. Après une feinte réussie sur une défense, 2 chances sur 3 d'obtenir la Vision de jeu au tour suivant : le joueur voit 2 actions de l'adversaire, dont celle qu'il a choisie, et peut changer son action ou non.
@@ -1040,15 +1088,15 @@ Affichage : chaque bouton montre sa chance de réussite quand elle est sous 100 
 
 - Affichage en combat : pas de bouton à part. Quand l'action spéciale est disponible, l'action de la famille spéciale brille en orange avec une ★ ; en la touchant, une bulle demande « Activer l'action spéciale ? » (version spéciale, avec son effet et son coût, ou version normale, ou annuler). Cela laisse plus de place à l'écran pour le combat.
 - Tout se passe au même tour. Une action spéciale réussit comme une action normale (tirage de précision, puis duel des familles), avec les exceptions ci-dessous.
-- **Attaque spéciale** : si elle passe, tentative de tombé (mêmes chances que le combo). Si le lutteur a plus de force que l'adversaire, elle peut percer une défense ou un contre (sauf défense ou contre spéciale) et les faire échouer ; chance de percée = 1 − force de l'adversaire ÷ force de l'attaquant (250 contre 150 : 40 %).
-- **Contre spécial** : face à une attaque ou une feinte, il gagne toujours, renvoie tous les points de l'attaque (même sans avantage d'endurance ou de force) et tente le tombé. Face à une défense, il agit comme un contre normal, sans tombé.
+- **Attaque spéciale** : si elle passe, tentative de tombé (mêmes chances que le combo). Si le lutteur a plus de force que l'adversaire, elle peut percer une défense ou un contre (sauf défense ou contre spéciale) et les faire échouer ; chance de percée = sa précision, (100 + endurance) ÷ 200 (depuis le 09/12/2026 ; avant : 1 − force de l'adversaire ÷ force de l'attaquant).
+- **Contre spécial** : face à une attaque ou une feinte, il gagne toujours, renvoie tous les points de l'attaque (même sans avantage d'endurance ou de force) et tente le tombé. Face à une défense, il agit comme un contre normal, sans tombé, et marque 2 points d'amenée au sol (09/12/2026).
 - **Défense spéciale** : si elle passe, elle renverse la situation et rapporte 4 points (2 × 2).
 - **Feinte spéciale** : si elle passe, l'adversaire glisse et elle rapporte 2 points immédiatement ; au tour suivant, +4 points d'enchaînement si l'attaque ou le contre du lutteur réussit (même un contre sur une défense).
 - Disponible à partir du 2e tour, avec 3 tours de recharge entre deux utilisations.
 - Coût en 1re période : 1,5 fois l'endurance de l'action de base jusqu'au 4e tour, 2 fois ensuite.
 - Coût en 2e période : 1,5 fois si l'endurance dépasse 75 %, sinon 2 fois.
 - 3e période : disponible seulement les 5 premiers tours, pour 2 fois l'endurance.
-- Une action spéciale réussie réduit de 0,5 fois le coût de la suivante (non cumulable). Un contre spécial face à une défense ne compte pas comme réussi.
+- Une action spéciale réussie : l'action du tour suivant, quelle qu'elle soit, coûte la moitié (09/12/2026 ; avant : la spéciale suivante à −0,5 fois). Un contre spécial face à une défense ne compte pas comme réussi.
 
 ### Chiffrage
 
@@ -1072,7 +1120,7 @@ Version d'origine, remplacée par le rééquilibrage de l'étape 4 (voir Les 120
 | Sortie de zone | Attaque | 3 | 1 |
 | Attaque de base, simple jambe, bras tiré | Attaque | 4 | 2 |
 | Double jambe, ceinture arrière, bras roulé (bras à la volée), tour de hanche | Attaque | 6 | 4 |
-| Grande projection, german suplex | Attaque | 8 | 5 |
+| 1 jambe 2 jambe, german suplex | Attaque | 8 | 5 |
 
 Depuis le 25/11/2026 (2e version), le coût suit la puissance : attaque à 1 point 3, à 2 points 4, à 4 points 6, à 5 points 8 ; défense 3 (Sprawl 4), contre 6, feinte 3 (Matraquage 4). Une action débloquée par fusion coûte 1 de moins ; chaque étoile (Champion du Monde) retire encore 1, sans descendre sous 1.
 
@@ -1098,6 +1146,7 @@ L'ordinateur se distingue seulement par sa façon de choisir : mêmes cartes que
 - Fort : il retient les 6 dernières familles d'actions du joueur et estime ce que rapporte chacune de ses actions (points, tombé, endurance, passivité) face à ce que le joueur joue d'habitude ; il joue la meilleure 9 fois sur 10. Avec la Vision de jeu, il joue l'action qui contre celle du joueur 3 fois sur 4. Varier ses actions ou feinter permet de le piéger.
 - Mesures (`npm run niveaux`, 2 000 combats par case, cartes au hasard, 25/11/2026 après le gameplay 2 et la règle du contre) : joueur au hasard (débutant) 65 % contre le facile, 51 % contre le normal, 26 % contre le fort ; joueur qui calcule comme l'ordinateur fort (expérimenté) 50 % contre le fort. Le joueur simulé prend son second souffle comme l'ordinateur. Un joueur humain expérimenté devrait se situer entre les deux, vers 40 %.
 - Le choix du facile au lieu du hasard pur est voulu : un ordinateur qui joue entièrement au hasard laisse 50 % de victoires à un joueur au hasard, pas 70 %.
+- Depuis le 10/12/2026, les combats du monde ouvert sont dirigés par un autre ordinateur, « le cerveau » (voir « Le lutteur dirigé par le jeu »). Tout ce qui est écrit ici reste vrai, à l'identique, pour tous les autres modes.
 
 ### Arène par nation
 
@@ -1603,7 +1652,7 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
     pour tous) : **3 objets, 6 avec le Pass Lutteur** (les 3 premiers sont les mêmes). **I = 30 pièces, II = 80
     pièces**, chacun **une fois par jour** ; les III ne s'achètent pas (`REGLES.objets.boutique`, sauvegarde
     `boutique.objets`, logique `src/page/boutique-objets.ts`).
-  - **Nemea** : le stand Nemea pendant l'événement (26/12 → 01/01), puis l'objet Nemea du week-end (voir « Objets Nemea »).
+  - **Nemea** : le stand Nemea pendant l'événement (26/12 → 01/01), puis le stand « édition limitée » (voir « Objets Nemea »).
   - **Noël** : pendant l'événement de Noël, quand le Marché est ouvert, les objets I et II en jetons de Noël (prix
     du Marché). La ligne « Objets de lutteur » du Marché de Noël (« Voir ») ouvre cet onglet.
 - Écran : `src/page/ecrans/boutique-objets.ts`.
@@ -1660,7 +1709,7 @@ Rapport : https://claude.ai/artifact/QRetbRbsPC3YVRNfCQorBP (trace : direction-a
   III 48,7 % : effet presque nul (comme le casque), car la chance de réussite est de 100 % tant que l'endurance reste
   au-dessus de la moitié. À revoir avec le rééquilibrage des objets.
 - Collection d'objets **Nemea** : faite en 0.106.0 (voir « Objets Nemea »). Restent : quêtes de l'événement Nemea,
-  défi du jour, stand en pièces, retours ponctuels dans la boutique du week-end après l'événement.
+  défi du jour, stand en pièces, puis stand « édition limitée » après l'événement.
 
 ## Équilibre des objets et zones d'endurance (0.105.0, Corentin, 06/12/2026)
 - **Règle des 3 zones** (voir Système de combat, Précision) : verte 100 %, orange 85 %, rouge 60 %.
@@ -1729,9 +1778,17 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
 - **Stand Nemea** (Boutique, « Objets de lutteur », onglet **Nemea**, depuis 0.110.0 ; le bouton « Ouvrir le stand »
   de l'onglet Marques & Sponsors y mène ; pendant l'événement ; aperçu pour l'administrateur avant, sans achat possible) : les 20 objets Nemea I et II, **I = 40 pièces, II = 100 pièces**, sans
   limite (jusqu'à 99 exemplaires). Les III ne s'achètent pas.
-- **Après l'événement** : le samedi et le dimanche, **un week-end sur deux** à partir du samedi 2 janvier 2027, la
-  boutique (onglet Nemea des objets de lutteur, depuis 0.110.0) propose un **objet Nemea du jour** (I ou II, le même pour tous), au prix du stand, **un
-  achat par jour** (`boutique.objetNemea` dans la sauvegarde).
+- **Après l'événement : stand « édition limitée »** (Corentin, 08/12/2026 ; remplace l'objet Nemea du week-end, un
+  week-end sur deux, prévu avant). À partir du 2 janvier 2027, hors événement Nemea, l'onglet Nemea des objets de
+  lutteur (et les forains Marwan et Johnny dans la Boutique du monde, choix « Édition limitée Nemea ») montre
+  **3 objets Nemea par semaine** (I ou II, les mêmes pour tous, changés le lundi), au **prix doublé** (80 et
+  200 pièces). **Un jour sur deux, 1 est en vente et 2 sont « en rupture »** (affichés, grisés, impossibles à
+  acheter) ; **l'autre jour, 2 en vente et 1 en rupture** ; ceux qui sont en vente tournent de jour en jour. **Un
+  exemplaire de chaque objet par semaine.** Pendant l'événement, le stand normal reprend, aux prix normaux. Chiffres :
+  `EVENEMENT_NEMEA.objets.editionLimitee` ; règles : `src/moteur/edition-limitee.ts` ; achats de la semaine :
+  `editions.nemea` dans la sauvegarde ; tests : `tests/edition-limitee.test.ts`. Dans l'aperçu d'essai du monde
+  ouvert seulement, le stand est visible avant le 2 janvier pour l'essayer. Yalouz aura le même stand quand son
+  événement existera.
 
 ### Fondateurs de Nemea : Marwan et Johnny (0.108.0, Corentin, 06/12/2026)
 - Les deux fondateurs de la marque (accord donné pour leur image) rejoignent la collection Marques & Sponsors :
@@ -1830,6 +1887,1095 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   Grand Champion, le badge doré, plus grand (`TEAM_BOXING_SQUAD`). Cartes Créateur de Manon (MANON) et Pedro (PEDRO),
   et nouvelles versions plus peintes de Virgil et Axel.
 
+## Monde ouvert (en construction, branche monde-ouvert, Corentin, 07/12/2026)
+- **Lancement de la bêta 2.0 pour tous (Corentin, 13/12/2026 ; `docs/monde-ouvert/decisions-suite.md`)** : le jeu
+  s'ouvre sur le monde ouvert pour tous les joueurs (`mondeOuvert`), plus seulement l'administrateur et l'aperçu. Le jeu
+  de cartes reste joignable par « Menus » et les bâtiments ; « Tous les modes » a une rubrique « Monde ouvert » (monde,
+  Hall). **Joueur existant**, une seule fois (repère `beta2`, `lancerBeta2` dans `src/page/collection.ts`) : l'histoire
+  et l'avancée du monde repartent du début (missions, guidage, montre, ponts, mondes, Hall, position, carnet et album,
+  personnages rencontrés, Toto, Papa et Maman de Coco, Île des Lutteurs, Rival du monde, Corentin, commentateur, Tour,
+  métro : `CHAMPS_MONDE_BETA2`). Il garde cartes, pièces, médailles, objets, club, classement, tenues, équipe du monde et
+  Leçons ; les bâtiments déjà ouverts le restent ; une mission déjà faite ne redonne pas sa prime. L'ancienne avancée
+  est rangée telle quelle dans `avantBeta2` (retour en arrière possible). À son retour, une fois le passeport du Hall
+  fermé, le message `ANNONCE_BETA2` s'ouvre une fois (repère `beta2-annonce`). **Nouveau joueur** : après son pseudo,
+  directement dans le monde, au Hall (mission 0), sans message. La bêta à part (…/beta/) n'a plus de lien dans le jeu
+  (carte et bannière de l'accueil, bloc du profil) ; sa construction reste dans `pages.yml` tant que la version des
+  joueurs la propose encore. Tests : `tests/beta2.test.ts` ; aperçu : scène `beta2-retour`, robot `GUIDAGE=1` (partie 20).
+- Projet validé par Corentin le 07/12/2026 : le jeu passe en monde ouvert, un archipel en 3D où chaque fonctionnalité
+  actuelle devient un lieu (décisions, diaporama et plan technique en 15 étapes dans le projet claude.ai « J.A.R.V.I.S »,
+  documents `claude/wbc-monde-ouvert-*`). Images de référence : lot `outils/pieces-a-joindre/lots/monde-ouvert-archipel.json`.
+- **Étape 1, socle** : écran `#monde`, réservé à l'administrateur (« Tous les modes » → Administration → Monde ouvert).
+  Une île plate (plage, herbe, tapis de lutte au centre, arbres pour se repérer), un personnage provisoire (capsule bleue)
+  qui marche quand on glisse le doigt n'importe où (petit glissement = marche, grand = course), ne quitte pas l'île, se
+  tourne vers où il va ; la caméra, derrière et au-dessus, le suit en douceur. Compteur d'images par seconde en haut à
+  droite pour mesurer la fluidité. Chiffres : `REGLES.monde` ; logique sans affichage : `src/moteur/monde.ts`
+  (tests : `tests/monde.test.ts`) ; 3D : `src/monde/scene.ts` (Three.js), construite à part dans `monde.js` et chargée
+  seulement à l'ouverture du monde (le fichier du jeu ne grossit pas).
+- **Étape 2, Île principale** (07/12/2026) : l'île en volumes simples, d'après l'image de référence de l'archipel :
+  place centrale (dallage, tapis), chemins pavés vers chaque porte, 9 lieux décrits en données dans
+  `src/monde/ile-principale.ts` (position, taille, porte, écran ouvert) : Maison du club (`#club`), Maison du lutteur
+  (`#profil`), Tableau des quêtes (`#quetes`), Boîte aux lettres (`#recompenses`), Boutique (`#boutique`), Vestiaire
+  (`#collection`), Forge (`#fusion`), Kiosque du Pass (`#pass`), Port (bateaux à l'étape 4). Le personnage ne traverse
+  pas les maisons (il glisse le long des murs) ; le nom d'une maison flotte au-dessus d'elle quand on s'approche
+  (`distanceEtiquette`) ; devant une porte (`distancePorte`), la bulle « Entrer · <nom> » ouvre l'écran actuel. Essais
+  sur l'aperçu d'essai séparé du jeu (`outils/apercu-monde/`), où la bulle annonce seulement l'écran.
+- **Étape 3, vrais écrans et intérieurs** (07/12/2026) : les lieux sont décrits dans `src/monde/lieux.ts` (l'île et
+  l'intérieur de 5 bâtiments : Maison du club, Maison du lutteur, Boutique, Vestiaire, Forge). Quatre interactions,
+  annoncées par la bulle : « Entrer » (téléporte dans la salle du bâtiment), « Sortir » (paillasson vert, retour devant
+  la porte), « Parler » (boîte de dialogue d'un personnage), et un verbe d'usage (« Acheter · Comptoir », « Fusionner ·
+  Enclume », « Lire · Tableau des quêtes »…) qui ouvre l'écran actuel du jeu. Au retour d'un écran, le joueur retrouve
+  le monde au même endroit. Bouton « ↩ Monde » sur tous les écrans du jeu (hors combat) et bouton « ☰ Menus » dans le
+  monde ; conseil de Darius après 5 s sans toucher l'écran. Aperçu d'essai avec le vrai jeu et une partie fictive,
+  coupé du serveur : `outils/apercu-jeu/`.
+- **Intérieurs vivants** (Corentin, 10/12/2026 : « le bâtiment est petit à l'intérieur, il n'y a pas de déco, les
+  personnages sont rangés en ligne, ce n'est pas vivant »). Les sept salles sont agrandies (× 1,6 à × 1,8 en largeur
+  et en profondeur) : Maison du club 28 × 22 m (avant 16 × 12), École des lutteurs 22 × 18, Forge 22 × 16, Vestiaire
+  22 × 16, Boutique 24 × 16, Maison du lutteur 20 × 16 (toutes les cinq : avant 12 × 10), Maison de Corentin 16 × 16
+  (avant 9 × 10). Le bunker garde sa taille. Murs de 5 m (les personnages mesurent 3,20 m), un soubassement de couleur
+  propre à chaque salle, parquet ou dalles. On arrive près de la porte (à 4 m du mur du sud).
+  - **Décoration** : une bibliothèque de 59 meubles en formes simples (`src/monde/meubles.ts`), posés par des données
+    (`src/monde/deco.ts` : le modèle, la place, le côté où il regarde, la couleur). Chaque salle a son décor : le dojo
+    (grand tapis de 9 m, vitrine à trophées, podium, sacs de frappe, espalier, cordes, haltères, bancs), l'école (tableau
+    noir, quatre pupitres, tapis d'exercice, mannequin, bibliothèque), la forge (foyer rougeoyant, enclume, établi,
+    panneau d'outils, meule, tonneau de trempe), le vestiaire (mur de casiers, bancs, lavabo, patères), la boutique (un
+    comptoir et une étagère par marchand, table des nouveautés, stand rayé des forains), la maison du lutteur (lit,
+    canapé, bibliothèque, haltères), la maison de Corentin (bureau à deux écrans, chevalet, maquette de l'île).
+    Fenêtres avec leur tache de lumière, cadres, plantes, tapis. Les meubles qu'on utilise (bureau, miroir, coffre,
+    casiers, enclume…) ont leur dessin et un **liseré doré au sol**. Des modèles 3D (GLB) remplaceront ces formes : même
+    identifiant, mêmes dimensions.
+  - **Personnages** : plus personne en ligne. Chacun est près du meuble de son rôle (les marchands derrière leur
+    comptoir : on leur parle par-dessus ; le professeur des règles au tableau noir ; David sur le tapis ; Tony entre le
+    foyer et l'enclume) et respire doucement (`REGLES.monde.souffle`).
+  - **Praticable** : les meubles arrêtent le joueur (mêmes collisions que les maisons) ; on atteint à pied chaque
+    personnage, chaque meuble utile, chaque objet à ramasser et la sortie (`tests/deco-salles.test.ts`). La sortie : un
+    grand paillasson vert fléché, deux montants dorés à lanterne verte, deux plantes. Pas de linteau : vu d'en haut, il
+    cacherait le joueur. L'enclume se prend par le côté, pour la même raison. Dans une salle, la vue reste celle de haut.
+- **Refonte « tout dans le monde », étape A : la fenêtre d'interaction** (07/12/2026) : le joueur ne quitte plus le
+  monde. Toucher la bulle d'un meuble, d'un panneau ou d'un personnage ouvre une petite fenêtre par-dessus le monde :
+  son nom, l'illustration existante de sa section (les personnages sans image n'en ont pas encore ; Darius a son
+  portrait et donne son conseil du moment), la liste de ses choix (`choixDe`), une croix. Un choix affiche la section
+  actuelle du jeu dans une fenêtre par-dessus le monde (barre avec le nom du lieu et une croix ; pièces et médailles
+  en haut de la fenêtre). La croix, ou le bouton « Retour » d'une section, ramène au monde au même endroit. Plus de
+  barre d'onglets ni de bouton « ↩ Monde » ; « ☰ Menus » ouvre les menus dans la fenêtre (jusqu'au sac à dos, étape
+  E). Fenêtre ouverte, le personnage ne bouge pas. Entrer et Sortir agissent tout de suite, sans fenêtre. Un combat
+  prend tout l'écran tant que les combats ne sont pas en 3D (Corentin, 07/12/2026), puis on retrouve le monde au même
+  endroit. Règles : `ouvreFenetre`, `choixDe`, `affichageMonde` (`src/moteur/monde.ts`) ; tailles :
+  `REGLES.monde.fenetre` ; affichage : `src/page/ecrans/monde.ts`.
+- **Finitions de l'étape A** (Corentin, 07/12/2026) : la petite fenêtre **remplace la bulle** : elle apparaît toute
+  seule quand le joueur arrive devant un élément, sans figer le personnage, et disparaît quand il s'éloigne ; sa croix
+  l'écarte jusqu'à ce qu'il revienne. Un seul appui ouvre donc une section. La bulle ne reste que pour « Entrer » et
+  « Sortir ». La **Boîte aux lettres** donne le cadeau du jour sur place (`choixDisponibles` : il n'est plus proposé une
+  fois pris) ; les récompenses à ouvrir sont au Coffre du Vestiaire. **Alertes** : un signe « ! » animé sur le nom des
+  éléments où quelque chose attend (cadeau du jour, récompenses à ouvrir ; vu de l'île, sur la porte du bâtiment
+  concerné) : `alertesMonde`. **Objectif** : une ligne en haut du monde (`objectifMonde`, même priorité que le conseil
+  de Darius, sans parler de l'accueil) ; un appui ouvre le conseil de Darius. Le bouton JARVIS est visible dans le
+  monde, en haut à droite. Zones à toucher d'au moins 44 px ; fenêtres qui montent en glissant, boutons qui s'enfoncent
+  (coupé si le téléphone demande moins d'animations).
+- **Récompenses par-dessus le monde** (Corentin, 08/12/2026) : dans le monde, une récompense ou un booster (sachet à
+  déchirer, cartes, récapitulatif) s'affiche par-dessus le monde, qui reste visible derrière, assombri. Le personnage
+  est figé et rien d'autre ne répond tant que le joueur ne l'a pas ouverte ; il reprend ensuite la main au même
+  endroit. Un seul appui sur « Prendre mon cadeau du jour » fait apparaître le sachet. Le **Coffre du Vestiaire**
+  ouvre sur place, à la suite, toutes les récompenses qui attendent (`action: 'recompenses'`, proposé seulement s'il y
+  en a : `choixDisponibles`) ; chacune quitte la boîte dès son ouverture. Les récompenses gagnées ailleurs (fin de
+  combat, quêtes, club…) continuent d'arriver au Coffre, signalé par l'alerte. Quand une section est ouverte en
+  fenêtre, l'animation garde son fond habituel. Prévu : un point de récupération sur chaque île qui s'y prête.
+- **Étape B1, récompenses animées** (Corentin, 08/12/2026) : quand le joueur prend une récompense sur place, l'élément
+  (Boîte aux lettres, Coffre) **s'ouvre dans le monde** pendant `REGLES.monde.recompense.ouvertureMs` (il sursaute, son
+  dessus se soulève, une lueur dorée en sort), avec un son court et une vibration (si le téléphone le permet et si les
+  réglages l'autorisent) ; le **sachet jaillit** ensuite de cet endroit. Un deuxième appui pendant l'ouverture ne fait
+  rien. À la fermeture, si des pièces ont été gagnées, un **compteur** apparaît en haut et des pièces volent vers lui
+  (`piecesEnVol` : une pièce dessinée pour `parPiece` pièces gagnées, entre `piecesMin` et `piecesMax`), puis il
+  s'efface. Sans animation si le téléphone demande moins d'animations (le compteur s'affiche quand même).
+- **Étapes B2 et B3, personnages et marchands** (Corentin, 08/12/2026) : un personnage parle (son texte s'affiche dans
+  sa petite fenêtre) et propose des choix. Un choix ouvre une section, **directement à la bonne partie** (`partie` : le
+  rayon d'un marchand), ou fait une action sur place : relever le Défi du jour, ouvrir une petite fenêtre du jeu (son,
+  compte, notifications, invitation d'un ami, nouveautés), écrire à JARVIS. Pendant qu'une fenêtre du jeu est ouverte
+  par-dessus le monde, le personnage est figé.
+  - **Place** : le personnage du **Défi du jour** porte le nom de l'adversaire du jour ; il annonce le défi, le lance
+    (le défi n'est plus proposé une fois réussi, ni avant les premiers combats) et porte l'alerte tant que le défi
+    n'a pas été tenté. **JARVIS** en hologramme (question, problème, aide). **Le facteur** (inviter un ami).
+  - **Maison du club** : le Tapis n'ouvre que Mon équipe ; le Tableau ouvre les paliers du club.
+  - **Maison du lutteur** : le Bureau ouvre le profil et les réglages (son, compte et sauvegarde, notifications) ;
+    Appareil photo (ma photo) ; Journal (nouveautés, mentions légales).
+  - **Boutique** : quatre marchands, un par rayon (Boosters ; Objets et buffs ; Offres et pièces ; Transferts), et
+    un Stand d'événement dont les choix n'existent que pendant l'événement (`evenement`).
+  - **Vestiaire** : le gardien (Mon équipe, Ma collection).
+  - **Compteur de pièces** toujours visible sous l'objectif ; les pièces gagnées volent vers lui et le personnage
+    saute de joie.
+  - Prévu ensuite : l'**École des lutteurs** sur l'Île principale (règles et tutoriels, coachs Eric, Tony, David et
+    Resul) ; la Saison sportive ira sur l'Île Compétition.
+- **Finitions de l'étape B** (Corentin, 08/12/2026) : une petite fenêtre propose **deux choix au plus**
+  (`REGLES.monde.choixMax` ; au-delà, un autre élément : le Tiroir des réglages à côté du Bureau) ; avec deux choix,
+  chacun s'affiche comme une **bannière** (l'illustration de ce qu'il ouvre). Deux **noms qui se chevauchent** à
+  l'écran deviennent chacun une icône d'interaction (`etiquettesSerrees`), sinon le nom s'affiche. Les personnages
+  **se tournent vers le joueur** à moins de `distanceRegard`. Le **bouton JARVIS** n'apparaît dans le monde que
+  joueur inactif, à gauche du rond de la montre (qui a remplacé celui de Darius, 10/12/2026) ; en même temps, une **flèche** autour du personnage
+  montre l'élément en alerte le plus proche (`cibleAlerte` ; pas de flèche sans alerte, ni devant l'élément). Tout
+  disparaît dès que le joueur touche l'écran. Le quatrième marchand s'appelle le **Mercato saisonnier** (sa règle
+  d'échange entre saisons reste à écrire). Dans l'aperçu d'essai, « Mon compte » n'ouvre qu'un message (coupé du
+  serveur).
+- **Montre connectée** (Corentin, 10/12/2026 ; `REGLES.montre`, règles dans `src/moteur/montre.ts`, textes dans
+  `src/moteur/montre-textes.ts`) : à sa première entrée dans le monde, le joueur voit la **scène d'arrivée** (Darius
+  et Cocoach, en bulles, « Suite » / « Passer ») : Darius lui remet une montre et son premier but, gagner un combat
+  contre Malik à la Maison du club. La montre est un **rond sous la mini-carte** (à la place du médaillon de Darius),
+  toujours visible : visage de celui qui a écrit, pastille des messages non lus ; un message qui arrive le fait
+  bouger un instant et vibrer le téléphone (si le joueur a gardé les vibrations). Son écran montre (onglet Missions, 12/12/2026) la **mission
+  principale** avec « Y aller » (la montre se referme et une flèche mène au lieu, à pied : aucune fenêtre ne s'ouvre),
+  puis les **conversations** par personnage et leur historique (`historiqueMax` 60 messages gardés). Écrivent :
+  Darius, Cocoach, JARVIS (premier endroit fermé, nouveautés), Malik (une fois par jour), le Rival, Toto et la Maman
+  de Coco (une fois par semaine), le Papa de Coco, Corentin, le facteur (colis du jour), le gardien du prochain pont.
+  Chaque message « une seule fois » ne revient jamais ; un seul message à la fois, espacés de `ecartMs` (15 s) ;
+  rien n'arrive pendant un combat, une récompense ou une fenêtre. Les scènes de l'histoire sont réécrites pour le
+  monde (des lieux, plus d'onglets) et se lisent sur la montre. **Tout le monde voit la scène d'arrivée, une fois**
+  (Corentin, 10/12/2026), même un joueur qui avait déjà avancé dans le monde : pour lui, ce qu'il a déjà fait n'est
+  pas rejoué ensuite. Celui qui avait déjà reçu la montre avec l'ancien accueil court voit la scène à son retour, une
+  fois ; rien de sa montre n'est effacé (`rattraperAccueil`, `src/moteur/montre.ts`).
+- **Guidage « comme Pokémon »** (Corentin, 12/12/2026 ; `docs/monde-ouvert/histoire-guidee.md`, partie 2 ;
+  `REGLES.missions`, règles dans `src/moteur/missions.ts`, textes `MOTS_MISSIONS` et `SECONDAIRES_MISSIONS`) : le joueur
+  a toujours **une seule mission principale** en haut de l'écran (étoile dorée) : le premier combat, puis la quête de
+  l'histoire, sinon la Route des Nations. **Rien ne la remplace** : le colis du jour, les récompenses à ouvrir, le
+  Tournoi de Noël et le Championnat deviennent des **pastilles** dessous (un appui : « Y aller »). Dessous encore,
+  **jusqu'à 3 quêtes secondaires suivies** (étoiles argentées), **repliables** d'un appui (le choix est gardé) ; un appui
+  sur une quête pose la flèche. Tant que le joueur n'a rien choisi, le jeu suit d'office les premières disponibles
+  (dans l'ordre : une quête mystère, le pont suivant, Malik, la quête du jour, le Défi du jour, la Maman de Coco, le
+  Rival, Toto, le Papa de Coco, l'avis de recherche, le Coureur) ; le joueur en suit une autre ou en retire une dans
+  la montre (onglet **Missions**) ou au Tableau des quêtes (onglet **Missions** ; le bouton Quêtes du bas l'ouvre) ;
+  une quête retirée n'est plus reprise d'office. Aucune secondaire avant le premier combat gagné. **Signes au-dessus
+  des têtes** : « ! » doré (mission principale, et la porte ou le pont qui y mène), « ! » argenté (secondaire suivie),
+  « ? » (revenir voir quelqu'un ; QCM du 12/12 : seulement quand l'histoire le demande) ; visibles jusqu'à
+  `distanceSigne` mètres, jamais sous les boutons du haut. Sur la mini-carte, la mission principale est un point doré.
+  **Appel de Darius** : à la fin de chaque mission de l'histoire, la montre vibre et la fenêtre « Appel de Darius »
+  s'ouvre seule (portrait, « Mission accomplie, Coach ! », la mission suivante, « Y aller ») ; « Écouter Darius » joue
+  sa scène, « Plus tard » la laisse non lue dans la montre. La sauvegarde du guidage garde ce qu'elle ne connaît pas.
+- **Les 20 missions de Saint-Barth** (Corentin, 13/12/2026 ; `docs/monde-ouvert/histoire-guidee.md` ; `REGLES.traces`,
+  règles dans `src/moteur/traces.ts`, textes dans `src/moteur/traces-textes.ts`) : la mission principale suit désormais
+  l'histoire « Sur les traces de Cocoach », de Quentin (mission 1) au bunker. Chaque mission est une suite de pas :
+  parler à quelqu'un (dialogue illustré) ou faire quelque chose (passer un pont, gagner, toucher le sac de Cocoach sur
+  la montagne, visiter New York, battre le Rival, finir une ancienne quête). Chaque mission finie donne sa prime
+  (`primes`) et l'appel de Darius. Certaines ouvrent un lieu (club, tournois, fusion, équipe). À la mission
+  `missionQuad` (15), le Papa de Coco donne le **quad de Cocoach** : il roule partout sur l'île, ponts compris. Les 33
+  anciennes quêtes deviennent des **Leçons** secondaires. **Conversion** : un joueur qui avait déjà commencé reprend à
+  la mission 1 en gardant tout ce qui est ouvert ; une mission dont tout était déjà fait ne redonne pas sa prime.
+- **La fin de Saint-Barth** (Corentin, 13/12/2026 ; `REGLES.traces`) : la mission 18 ouvre le bunker. Mission 19,
+  « L'épreuve de Cocoach » : Cocoach se présente, puis il faut le battre au niveau Légendaire, en jouant soi-même.
+  Mission 20, « Le champion de Saint-Barth » : le combat de champion contre Cocoach Champion du Monde, puis Cocoach
+  confie son **carnet de voyage WATW** (dans le Sac : une page par destination du tour du monde, remplie quand son
+  champion est battu). Récompenses : une carte légendaire que le joueur n'a pas et la carte de Darius (celles de
+  l'ancienne quête « Le sommet », jamais deux fois), le tampon SBH « Champion » du passeport. Saint-Barth est alors
+  fini : le guichet des USA s'ouvre et Darius appelle (le ticket pour New York, le Mondial à Rio). Les 5 lutteurs de
+  l'Île des Lutteurs ne finissent plus Saint-Barth : ils restent une quête secondaire.
+- **L'histoire des USA** (13/12/2026 ; `REGLES.traces` : `finSbh`, `finUsa`, `persosUsa`, `championUsa`,
+  `appelFinUsa`) : les missions 21 à 31 suivent celles de Saint-Barth, dans la même chaîne. Acte 6 « New York » : le vol
+  (arriver à New York), la lettre de Resul (Resul puis JARVIS), Manhattan (l'étudiante, puis le métro de Midtown).
+  Acte 7 « La Tour » : Dan Mercer, l'entraîneur universitaire de la Tour (monter à l'étage 3, puis revenir le voir),
+  puis les trois arènes (Tyrell Banks, Jake Morrow, Victor Stern). Acte 8 « Le champion » : le duel contre le Rival
+  Enzo Varga à Times Square, le test de Cocoach dans Manhattan, puis Brody Callahan, le champion universitaire (combat
+  de champion). Mission 31 : il donne la page USA du carnet WATW, le tampon USA « Champion » et 2 boosters épiques ;
+  les USA sont finis et Darius annonce la France (page suivante, pas encore construite). Les duels se jouent en BD,
+  en jouant soi-même (`duelTraces`), et se retentent à volonté. Les missions des USA n'apparaissent que si l'aventure
+  des USA est sortie ; sinon la mission principale reste la Route des Nations.
+- **Félicitations de Darius et quête mystère** (Corentin, 08/12/2026 ; `REGLES.mystere`, règles dans
+  `src/moteur/quete-mystere.ts`) : toutes les `felicitationToutesLes` (5) quêtes d'histoire réussies, Darius de la
+  Maison du club est en alerte et donne un booster rare (un seul, même si plusieurs paliers ont été franchis).
+  Lui reparler ensuite lance sa **quête mystère** : une seule à la fois dans tout le jeu, 2 à 5 paliers, rappelée en
+  haut du Tableau des quêtes. Première quête, easter egg n° 1 : « Le premier adversaire », réussir 3 quêtes
+  d'histoire avec un lutteur de rareté épique ou plus dans Mon équipe (histoire finie : un palier de saison sportive
+  franchi compte). Tant qu'elle est en cours, un **œuf scintillant** gravite autour du rond de la montre ; après `oeufInactiviteMs` (10 s) sans toucher l'écran, JARVIS le rattrape et le range : l'œuf
+  devient un de ses deux choix (à la place de « Aide et support ») et JARVIS prévient le joueur à sa reprise.
+  Quête réussie : le personnage est en alerte et remet un booster épique et sa carte mystère (Darius : sa carte ;
+  déjà possédée : une carte légendaire). 5 easter eggs au plus dans le jeu (`easterEggsMax`) ; les quatre autres
+  (facteur, forgeron, gardien, forain) sont codées (08/12/2026, `REGLES.mystere.quetes`) : « La lettre perdue »
+  (Défi du jour 3 jours d'affilée), « Le marteau du champion » (2 cartes Champion du Monde à 3 étoiles ou plus),
+  « Le casier n° 13 » (3 paliers de la saison sportive, récompense à prendre dans le casier caché derrière le
+  Vestiaire, verrouillé jusque-là), « L'invité surprise » (4 quêtes de l'événement en cours ; perdue si l'événement
+  finit). Ces personnages (`persosCadeau`) donnent un booster rare à la première rencontre ; le facteur
+  propose sa quête aussitôt (`propositionImmediate`), les autres quand le joueur revient après les avoir perdus de
+  vue (`distancePerduDeVue`, ou changement de lieu). Choix « Plus tard » : le personnage retrouve sa fenêtre
+  habituelle jusqu'au changement de lieu. Leur carte mystère est la carte du créateur qui les incarne
+  (`REGLES.mystere.cartes` : Resul, Tony, Eric en Classique, Marwan en Nemea) ; déjà possédée : une carte légendaire. Détails dans
+  docs/monde-ouvert/CARTE.md.
+- **Fusion d'objets à la Forge du monde** (Corentin, 08/12/2026) : chez Tony, le forgeron, choix « Fusionner des
+  objets ». **3 objets identiques du sac + 25 pièces = 1 objet de niveau II ; 3 objets II identiques + 75 pièces =
+  1 objet de niveau III.** Résultat certain, rien au-dessus du niveau III, confirmation avant de fusionner. Seuls
+  les **objets classiques** fusionnent (pas les séries d'événement Nemea et Noël) ; les objets posés sur une carte ne
+  comptent pas. Seulement dans le monde ouvert, pas dans les menus habituels. Chiffres : `REGLES.objets.fusion` ;
+  règles : `src/moteur/fusion-objets.ts` ; tests : `tests/fusion-objets.test.ts`.
+- **Ponts et fantômes du monde** (Corentin, 08/12/2026) : les îles sont reliées au village par des ponts. Au milieu d'un pont, 1 à 3 fantômes barrent le passage : s'approcher lance un dialogue puis un combat impossible à refuser (coach du joueur contre la carte du fantôme). Victoire : le fantôme disparaît pour de bon, pièces gagnées (et un objet classique pour certains) ; défaite : retour au début du pont, nouvel essai libre. Premier pont, vers l'Île Montagne : un seul fantôme, Tengiz (facile, 40 pièces et un objet de niveau I) ; Pedro et les autres garderont les ponts suivants. Chiffres dans `REGLES.ponts`, règles dans `src/moteur/ponts.ts`. Détail dans `docs/monde-ouvert/CARTE.md`.
+- **Route des Nations et Cocoach** (Corentin, 08/12/2026) : un chemin part de l'est du village, sous l'École des lutteurs. Au milieu, **Cocoach** barre le passage une seule fois : dialogue puis combat impossible à refuser. Le joueur **choisit son lutteur dans son équipe** (équipe vide : son coach) et affronte la carte Classique de Cocoach (ordinateur facile). **Gagné ou perdu, Cocoach donne un conseil et s'écarte pour de bon** ; 40 pièces seulement si le combat est gagné, pas de nouveau combat. Au bout du chemin, l'entrée de la Route ouvre la **Carrière**. Ensuite Cocoach attend près de l'entrée : à **chaque nation battue en Carrière**, il félicite le joueur une fois, avec **20 pièces par nation** et **une astuce de jeu** (une par nation, 12 en tout). Chiffres et textes : `REGLES.ponts['pont-nations']` et `REGLES.routeNations` ; règles : `src/moteur/ponts.ts` et `src/moteur/route-nations.ts`.
+- **Refuser ou passer un combat du monde** (Corentin, 09/12/2026) : toute fenêtre de dialogue qui propose un combat (fantôme de pont, Cocoach, Rival, coureur, Île des Lutteurs, Malik, Défi du jour) porte une **petite croix « Refuser »** en haut à droite de la bulle des choix. Le combat n'est alors pas lancé et le joueur n'avance pas : devant un fantôme de pont, il repart du début du pont. Cette règle remplace « combat impossible à refuser ». Provisoire, **dans l'aperçu d'essai seulement** : un bouton « Passer (victoire) » donne la victoire et ses récompenses sans jouer le combat (sauf le Défi du jour), tant que le mode combat n'a pas son nouveau modèle.
+- **Boutons du monde** (Corentin, 09/12/2026) : en haut à gauche, les informations (nom du lieu, pièces, objectif) ; en haut à droite, une **mini-carte ronde** centrée sur le joueur (sol, chemins, bâtiments, personnages, et en orange les endroits « à faire », ramenés sur le bord quand ils sont loin) : la toucher ouvre la Carte ; le signe du jour ou de la nuit est posé sur son bord. En bas, sous le pouce, une barre de trois boutons : **Menus, Sac** (pastille : objets rares portés sur 10) **et Quêtes**. Réglages : `REGLES.monde.miniCarte`.
+- **Mini-flèche de la mini-carte** (Corentin, 10/12/2026) : sur la mini-carte, une petite flèche orange part du point du joueur et montre la direction où son personnage regarde (nord en haut). Règle : `directionMiniCarte` (`src/moteur/monde.ts`).
+- **Carte en grand** (Corentin, 09/12/2026) : toucher la mini-carte ouvre la Carte. Vue **Île** : le plan de l'île entière avec sa vraie côte, ses chemins, ses maisons, ses passages, les personnages, « tu es ici », et en orange ce qui est à faire ; dessous, la liste **« À faire »** (4 lignes au plus, la plus urgente en premier : cadeau du jour, récompenses à ouvrir, Défi du jour, personnage qui attend, arbitre, Malik), chacune avec un bouton **« Y aller »** qui referme la carte et pose une flèche vers l'endroit, jusqu'à ce que le joueur y soit. Vue **Archipel** (recul maximum) : toutes les îles et leurs liens (pont, navette, bateau des événements) ; toucher une île ouverte y emmène, une île fermée dit pourquoi (« Ouvre d'abord son pont »). Un quai ouvre directement la vue Archipel. **Trois styles** : Maquette (par défaut), Parchemin, Hologramme ; un petit bouton en haut de la carte passe de l'un à l'autre, le choix est gardé et se change aussi dans le Profil. La mini-carte montre la vraie côte de l'île. Réglages : `REGLES.monde.carteGrande`.
+- **On marche partout** (Corentin, 09/12/2026) : sur une île, aucune zone n'est fermée à cause d'un événement à venir. Un élément qui change avec le temps (le bunker) existe en **deux versions visibles, fermée puis ouverte**, au même endroit : le joueur peut explorer toute l'île, en faire le tour, et comprend que quelque chose changera un jour. Seuls arrêtent le joueur : le décor (arbres, rochers, sommets), la mer, et un gardien de pont tant qu'il n'est pas battu.
+- **Toto** (Corentin, 10/12/2026 ; scénario revu le même jour), le meilleur ami de Coco. Chaque semaine (lundi → dimanche), sur **une seule île** ouverte au joueur, différente de la semaine d'avant (île principale, Montagne, Compétition, Sociale, Sable, à tour de rôle), il a **perdu** une affaire « empruntée » à Coco. Aucun signe ne le montre : il faut le chercher. L'histoire de la semaine : 1) le joueur trouve Toto, qui avoue avoir emprunté puis perdu l'affaire de Coco et demande de l'aide ; 2) l'affaire traîne ailleurs sur l'île (elle n'est posée et visible que pendant cette étape) : le joueur la trouve et la **ramasse** ; pendant ce temps Toto cherche dans un autre coin de l'île ; 3) le joueur retrouve Toto et la lui montre : Toto le remercie et lui propose de l'essayer **au dojo du Club** (île principale) ; 4) au dojo, Toto **défie** le joueur (duel de lutte libre, niveau fort, grade 2) : le joueur combat avec **son coach, équipé de l'affaire de Coco** le temps du combat (elle prend la place de l'objet du même emplacement). **Gagné** : Toto, encore étourdi, félicite, remercie pour le coup de main et repart **sans reprendre** l'affaire : le joueur la garde (un objet de lutteur **Nemea de niveau II**, et de **niveau III une semaine sur quatre**, l'édition spéciale de Coco). **Perdu** : Toto encourage le joueur, reprend l'affaire et laisse un petit lot de consolation (30 pièces) ; « la semaine prochaine, on se recroisera peut-être ». Un seul duel par semaine, pas de revanche. L'affaire change chaque semaine, à tour de rôle : chaussures (la première), corde à sauter, casque, écouteurs, serviette, haltères. Tant que le duel n'est pas joué, l'affaire ramassée n'est pas dans la collection du joueur : il la porte seulement. À venir (décidé, pas encore fait) : d'autres lieux de rendez-vous pour le duel (plage de lutte sur sable, carrière, combat classé qui ne compte pas). Règles : `src/moteur/toto.ts` ; chiffres et textes : `REGLES.toto`.
+- **Caméra de suivi et monde en boule** (Corentin, 10/12/2026 ; règles dans `src/moteur/camera-suivi.ts`, chiffres dans
+  `REGLES.monde.camera.suivi3e` et `REGLES.monde.globe`). Deux caméras (revu le 10/12/2026 après l'essai sur iPhone) : « Vue de
+  haut » (l'ancienne) et « Dans mon dos » (par défaut : la caméra se place derrière le lutteur et y revient toute seule). **Le
+  premier doigt posé, où qu'il soit, fait marcher ; seul un deuxième doigt posé en même temps fait tourner et monter la caméra** ;
+  dès qu'il est lâché, elle revient dans le dos du lutteur (même à l'arrêt) et reprend son inclinaison. Un ancien réglage « je
+  tourne au doigt » gardé dans une sauvegarde se lit « Dans mon dos ». **Cadrage** : les pieds du lutteur sont à 43,5 % de la
+  hauteur de l'écran en partant du bas (`piedsEcran`, entre 42 et 45 %), au-dessus des 2/5 : le pouce ne le cache plus. **La caméra ne traverse jamais le terrain, ni son regard** (Corentin, iPhone, 10/12/2026 ; `suivi3e.regard`) : si une butte la sépare du lutteur, elle se rapproche de lui (jusqu'à 30 % de sa distance), puis monte juste assez pour passer au-dessus ; elle le vise alors lui-même, et revient en douceur. Quatre formes du monde : plat, légèrement
+  bombé, globe, petite planète (par défaut). Seul le dessin est courbé : les règles, les distances et la carte restent celles d'un
+  monde plat. Dans les maisons : toujours vue de haut et sol plat. Sur les ponts : au plus « légèrement bombé ». Le réglage se fait
+  sur la **Caméra de Corentin**, posée dans sa maison (« Régler la caméra », « Changer la forme du monde ») ; il est gardé dans la
+  sauvegarde (`vueMonde`).
+- **Style du monde (Corentin, 10/12/2026)** : le monde ouvert a deux styles, au choix du joueur sur la Caméra de Corentin
+  (« Régler le monde », puis « Changer le style du monde ») : le **nouveau style** (par défaut : couleurs chaudes, ombres fines, mer vivante, sols
+  peints, décors modelés et peints) et le **style simple** (les volumes d'avant, plus léger pour un téléphone qui peine).
+  Le choix est gardé dans la sauvegarde ; le lieu se redessine tout de suite, le joueur ne bouge pas. En ville (New York), les
+  immeubles et les arbres sont refaits autour du joueur, carré par carré, et rendus aux volumes simples plus loin (le
+  brouillard cache le reste). **Sécurité fluidité** : si le jeu passe sous 40 images par seconde pendant 6 secondes, il
+  s'allège tout seul d'un niveau (ville refaite moins loin, ombres moins fines puis éteintes, image moins fine), sans
+  jamais remonter pendant la partie ; quatre niveaux (`REGLES.monde.style.fluidite`). Chiffres :
+  `REGLES.monde.style` ; règles : `src/moteur/camera-suivi.ts` ; dessin : `src/monde/style.ts`, `src/monde/peint.ts`.
+- **Endroits fermés : JARVIS explique** (Corentin, 10/12/2026 ; règles dans `src/moteur/ferme.ts`, textes dans `REGLES.monde.fermes`, affichage dans `src/page/ecrans/holo-jarvis.ts`). Quand le joueur bute sur un endroit fermé ou touche son bouton, un **petit hologramme de JARVIS** apparaît à côté de l'obstacle avec une bulle : **pourquoi** c'est fermé, et **quoi faire** pour l'ouvrir. La bulle se referme d'un toucher, ou seule après 10 secondes. Cas recensés : **pont gardé** (à l'arrivée sur le pont : qui le garde, combien de gardiens restent, où il mène) ; **Route des Nations** (Cocoach laisse passer après un combat, gagné ou perdu) ; **rocher du bunker** (il garde son mystère, Corentin, 10/12/2026 : « Un gros rocher, un cocotier planté dessus. Bizarre… on dirait que ça sonne creux. Rien ne bouge. Pour l'instant. » ; JARVIS ne dit pas comment l'ouvrir) ; **île pas encore reliée**, touchée sur la Carte de l'archipel (quel pont ouvrir, qui battre) ; **Île des Lutteurs** (les ponts qui restent à ouvrir) ; **Île d'événement sans bateau** (revenir pendant un événement). Les autres refus gardent leur réponse dite par un personnage (stand d'événement fermé, Défi du jour avant les premiers combats, fantôme de l'Île des Lutteurs qui ne combat pas aujourd'hui).
+- **Les ponts disent où ils mènent** (Corentin, 10/12/2026 ; règles dans `src/moteur/destination-pont.ts`, texte dans `REGLES.monde.pontVers`). Le nom qui flotte au-dessus d'une entrée de pont donne sa destination : « **Pont → Île du Sable** » sur l'Île principale, « **Pont → Île principale** » sur les îles ; le bouton dit « Traverser · Pont → Île du Sable ». À chaque entrée de pont, un **panneau de bois taillé en flèche** pointe vers le pont. Vrai pour les quatre ponts, par leurs deux bouts (un test le vérifie pour tout pont ajouté). La Route des Nations garde son nom, qui dit déjà où elle mène.
+- **Zone d'entrée devant une porte** (Corentin, 10/12/2026 ; règles dans `src/moteur/entree-zone.ts`, chiffres dans `REGLES.monde.zoneEntree`). Le bouton « Entrer · Forge » reste. En plus, quand le joueur est devant la porte, un **rond** apparaît au sol (1,3 m de rayon) ; s'il marche dessus, le rond **se remplit comme une jauge en 1 seconde**, puis le joueur est transporté dans le bâtiment (même effet que le bouton). S'il sort du rond, la jauge retombe (trois fois plus vite). Même chose sur le paillasson vert « Sortir » d'une salle. **On ne rentre pas aussitôt en ressortant** : la porte par laquelle on vient d'arriver ne se réarme que lorsque le joueur s'en est éloigné une fois (plus de 1,9 m). Une fenêtre ouverte arrête la jauge. Les ponts et les bateaux gardent leur bouton seul.
+- **Ciel vivant** (Corentin, 10/12/2026 ; règles dans `src/moteur/ciel-vivant.ts`, dessin dans `src/monde/ciel.ts`, chiffres dans `REGLES.monde.ciel.vivant`). En caméra « Dans mon dos », le ciel n'est plus vide : un **dégradé** (plus clair à l'horizon, plus foncé en haut, selon le jour, le soleil doré ou la nuit), le **soleil** le jour et la **lune** la nuit, placés du côté d'où vient la lumière (les ombres partent à l'opposé), 14 **nuages** taillés en facettes qui dérivent lentement, des **étoiles** qui scintillent la nuit, 5 **mouettes** qui tournent au loin le jour. Tout est dessiné par le code (aucune image), environ 1 500 triangles, sans traitement d'image. Le monde étant dessiné en boule, le ciel n'est pas courbé : il est rangé dans la « bande » de ciel visible au-dessus de l'horizon de la boule (le soleil y est bas le matin et le soir, haut à midi). En vue de haut et dans les maisons, on ne voit pas le ciel : il n'est pas dessiné.
+- **Papa de Coco** (Corentin, 09/12/2026) : toujours une caméra sur lui. Il apparaît après un grand accomplissement, **une carrière terminée ou une saison terminée**, et attend sur l'île où se trouve le joueur (île principale, Montagne, Compétition, Sociale ou Sable ; sinon l'île principale), avec un signe d'alerte, sans barrer le passage. Il raconte **une anecdote** (5, dans l'ordre ; la cinquième est une question, « Comment tu as connu Coco ? », à trois réponses, posée une seule fois), puis donne rendez-vous à la **Maison de Coco** : là, il offre **un booster rare et un objet** de niveau I tiré au hasard. **Un cadeau par anecdote, 5 au plus** ; ensuite il revient à chaque accomplissement raconter une anecdote, sans rendez-vous ni cadeau. Un seul accomplissement est fêté à la fois ; les suivants attendent leur tour. Réglages : `REGLES.papaCoco`.
+- **Île d'événement** (Corentin, 08/12/2026) : on la rejoint par un **petit bateau au Port** de l'Île principale, qui n'est là que pendant un événement (Noël, Nemea, Yalouz ; l'édition limitée Nemea, hors événement, ne le fait pas venir ; toujours là dans l'aperçu d'essai). Sur l'île : une boîte aux lettres, le panneau du **Tournoi de Noël** (il ouvre l'écran du tournoi), le bateau du retour, et **un stand par événement**, côte à côte : le **Marché de Noël** tenu par **Jo en tenue de Noël**, le **stand Nemea** (Marwan et Johnny), le **stand Yalouz** (Yalouz et Yanis). Les forains ne sont là que si leur stand est ouvert ; fermé, le comptoir reste, vide, avec son panneau « De retour au prochain événement ». Chaque forain n'ouvre que le rayon de son stand. **Entre stands ouverts, les nouveaux remercient ceux qui étaient là avant eux et les anciens annoncent les nouveaux** (ordre d'arrivée : Noël, Nemea, Yalouz). Les forains de la Boutique (Marwan et Johnny) **restent aussi à la Boutique** (choix de Corentin : « les deux »). Textes et réglages : `REGLES.ileEvenement` ; règles : `src/moteur/ile-evenement.ts` ; tests : `tests/ile-evenement.test.ts`. Le Tournoi de Noël a besoin du serveur : il n'est pas jouable dans l'aperçu d'essai.
+- **Ponts et îles Compétition, Sociale et du Sable** (Corentin, 08/12/2026) : trois nouveaux ponts partent de l'Île principale, de plus en plus durs. **Pont de l'Île Compétition** (au nord depuis le 09/12/2026) : Pedro en fantôme (ordinateur normal, 60 pièces et un objet de niveau I). **Pont de l'Île Sociale** (nord-est) : deux fantômes, les champions d'Afrique et d'Ouzbékistan de la Carrière, Bakary N'Dale puis Jasur Rakhimel (normal, 60 pièces chacun, un objet de niveau I au dernier). **Pont de l'Île du Sable** (sud) : trois fantômes, les champions du Kirghizistan, d'Iran et de Géorgie, Almaz Terekov, Kian Rostavari puis Levan Kvaratskhelia (80 pièces chacun, le dernier en ordinateur fort, un objet de niveau II au dernier). Sur l'**Île Compétition** : la Salle des tournois, le Stade du Championnat, la Tour du Classement, le Village de la Saison sportive. Sur l'**Île Sociale** : le Tapis des amis, le Café des lutteurs (chat), la Scène des Créateurs (Challenge ton Créateur). Sur l'**Île du Sable** : le panneau « Arrive bientôt » et Christophe, le guide de l'île. Sur l'**Île Montagne** : Yalouz et Yanis donnent des conseils. Pendant les essais, tous les ponts sont accessibles d'emblée ; le verrouillage par l'histoire viendra ensuite. L'îlot du vieux sage est reporté. Chiffres : `REGLES.ponts` ; lieux : `src/monde/lieux.ts`.
+- **Le sac à dos, l'effectif du Club et l'équipe** (Corentin, 08/12/2026). Trois étages : la **Collection** (toutes mes cartes), l'**effectif de Mon Club** (les lutteurs que j'y ai recrutés) et le **sac à dos** (mon coach et mon équipe, que je porte dans le monde). Dans le monde, le bouton « Sac », à côté de « Carte », montre le coach et l'équipe ; un appui sur une carte ou sur une place vide ouvre l'effectif du Club, et le lutteur choisi prend la place : **on n'échange que contre un lutteur du Club**, et la carte sortie retourne au Club à la place de celle qui entre (une place vide : la carte quitte simplement le Club). Tant que le Club n'est pas ouvert, on choisit librement dans la Collection. Cette règle **ne vaut que dans le monde** : l'écran Collection reste libre (à analyser plus tard). **Effectif du Club : 25 places au plus**, par le niveau du Club : une par niveau jusqu'au niveau 10, puis une tous les 2 niveaux du niveau 12 au niveau 40. **Équipe** : un coach et 3 lutteurs au départ ; la 4e et la 5e place s'ouvrent par **deux chemins**, la quête d'histoire (« Premier tournoi », « Conquête ») ou le niveau du Club (3 et 6). **Carte gagnée** dans le monde : s'il reste une place dans l'équipe, le jeu propose de l'y ajouter (« Ajouter à mon équipe » ou « Plus tard ») ; sinon, s'il reste une place au Club, de l'y mettre (« Mettre au Club ») ; sinon elle reste simplement dans la Collection. Un paquet qui donne plusieurs cartes nouvelles les propose l'une après l'autre. **Avant un combat du monde** (fantôme de pont, Malik) : « Commencer avec mon coach » ou « Faire intervenir mon équipe » (on choisit alors un lutteur de l'équipe) ; Cocoach garde son choix d'équipe. Chiffres : `REGLES.club.placesMax`, `placesEnPlus`, `REGLES.equipe.niveauxClubPlaces` ; règles : `src/page/sac.ts`, `src/page/mon-equipe.ts`, `src/page/collection.ts`.
+- **L'Île des Lutteurs, la ville vivante** (Corentin, 08/12/2026). Une dernière île qui change avec le temps. **Accès** : par la navette, une fois les quatre ponts ouverts (Montagne, Compétition, Sociale, Sable) ; le Calendrier du Port et la Carte de l'archipel l'annoncent. **Codé** : l'île, son quai, sa boîte aux lettres, son panneau (il rappelle la règle et le compte de la semaine) et **les cinq fantômes de la semaine** (règles : `src/moteur/ile-lutteurs.ts`). Cinq fantômes sont présents toute la semaine et changent chaque lundi ; pour l'instant ce sont des bots (pseudo fictif et habillage tirés au hasard parmi les fantômes des ponts), plus tard les avatars des amis et du club du joueur (pseudo affiché, chacun peut refuser d'apparaître). **Du lundi au vendredi**, un seul fantôme accepte le combat chaque jour, dans un ordre secret tiré au hasard chaque semaine : le joueur fait le tour pour le trouver, sans indice (les autres répondent « pas aujourd'hui »). **Un seul combat par jour** : perdu, la journée est passée. **Le week-end**, rattrapage : 3 combats en tout (gagnés ou perdus), contre les fantômes pas encore battus, au choix. Force comme Malik : elle monte à chaque victoire de la semaine (tranquille, sérieux, à fond, puis carte Légendaire, puis Champion du Monde). Le joueur combat avec son coach ou une carte de son équipe. **Gains** : 40 pièces par fantôme battu ; les cinq battus dans la semaine : une **carte mystère** (une carte au hasard de la collection Classique : les cartes Classique, et les Épiques et Légendaires de la série de base) et un booster de l'événement en cours ou passé (aujourd'hui le booster de Noël), à ouvrir à la boîte aux lettres de l'île. Pas de revanche, pas de jetons d'événement. **À planifier** : l'avant-première des cartes d'un événement futur. Ensuite : le rendez-vous de la semaine, le décor de saison, puis les vrais joueurs (serveur, hors de la branche d'essai). Chiffres : `REGLES.ileLutteurs`, `REGLES.voyage.escales` (accès).
+- **Taille des personnages et zoom de la scène** (Corentin, 09/12/2026) : les personnages (le joueur, les habitants, les fantômes) font environ 1,8 cm de haut sur un téléphone au zoom normal (avant : 1,1 cm). Ce sont eux qui sont plus grands : la caméra n'est pas rapprochée, on voit autant de décor qu'avant. Le zoom de la scène suit le joueur : **normal** près d'un élément du décor (et dans une salle), **x 0,8** (plus large) quand il s'éloigne de tout, **x 1,4** pendant une interaction ou un dialogue ; il change en douceur. En dialogue, la vue remonte un peu pour que le joueur et celui à qui il parle restent visibles sous la fenêtre. Les noms des éléments restent entiers au bord de l'écran. Chiffres : `REGLES.monde.camera`, `REGLES.monde.personnage`.
+- **Portraits de dialogue** (Corentin, 09/12/2026) : comme les modèles 3D ne rendent pas les traits du visage, la fenêtre de dialogue montre l'illustration du personnage (buste, 104 px, coins arrondis) avec une expression parmi six : neutre, content, surpris, défi, déçu, rire. L'expression est choisie d'après la phrase (mots-clés, `humeurDuTexte`) ; un fantôme de pont a toujours l'air de défi. Neuf personnages ont leurs planches (Christophe, Coach Davi, Eric, Jo, Malik, Quentin, Resul, Tengiz, Tony : `EXPRESSIONS_MONDE`) ; les autres gardent leur petit visage rond, en attendant leurs planches. Les planches viennent de ChatGPT (grille 3 × 2), découpées par `outils/importer_expressions.py`.
+- **Portraits de dialogue : mots-clés et douze expressions** (Corentin, 09/12/2026) : l'expression est choisie par une liste de mots-clés rangée par expression, dans `REGLES.monde.humeurs` (on peut y ajouter un mot sans toucher au code). On lit la liste de haut en bas, la première expression dont un mot est dans la phrase gagne : rire, fatigué, encourage, défi, fier, malicieux, déçu, surpris, content, pensif, explique ; aucun mot : neutre. Six expressions s'ajoutent aux six premières : **explique** (règles, astuces, horaires), **malicieux** (secret, quête mystère, « chut »), **fier** (bravo, réussi, bonne réponse), **encourage** (erreur, « ça arrive », « il te reste »), **fatigué** (« rincé »), **pensif** (il pose une question). Elles demandent une deuxième planche par personnage (`<nom>-expressions-2.png`, personnages déclarés dans `EXPRESSIONS_SUITE`) ; tant qu'elle n'est pas là, le personnage montre l'expression de repli (explique, encourage, pensif → neutre ; fier → content ; malicieux → rire ; fatigué → déçu).
+- **Dialogues en bulles** (Corentin, 09/12/2026, validé) : quand un personnage parle, sa phrase est dans une bulle de discussion avec sa petite pointe, son buste détouré (sans fond) posé sur la bulle à gauche et qui dépasse en haut. Les choix du joueur sont dans une deuxième bulle, sa bulle de réponse, avec le buste de son personnage à droite. **La bulle prend la couleur du personnage qui parle** (une couleur par personnage, `REGLES.monde.bulles.couleurs` ; personnage sans couleur : bleu nuit et doré). Deux styles : **sombre** (par défaut : la couleur du personnage, foncée, liseré clair) et **vif** (dégradé de couleurs franches, liseré blanc, bulle de réponse verte), à choisir dans Profil → Réglages (« Bulles de dialogue en couleurs vives »). Les portraits sont détourés à l'import (`outils/importer_expressions.py`). Un personnage sans planche garde son visage rond sur la bulle ; un bâtiment sans personnage garde l'ancienne fenêtre.
+- **Personnage du joueur** (Corentin, 09/12/2026) : au début de l'aventure (première entrée dans le monde), une fenêtre « Qui es-tu, Coach ? » propose **Lutteur** ou **Lutteuse**, côte à côte, chacun avec son portrait (l'aventurier, l'aventurière). Un joueur qui a déjà commencé reçoit la question à sa prochaine entrée dans le monde ; tant qu'il n'a pas choisi, elle revient. Le choix se change dans Profil → Réglages (« Mon personnage »). Il décide du buste de la bulle de réponse et de sa couleur, et les personnages peuvent accorder leurs phrases (« il » / « elle », `selonAvatar`). Plus tard : d'autres tenues à débloquer, et le modèle 3D qui suit le choix. Gardé dans la sauvegarde (`avatar`, `bulles`).
+- **Rôle d'un personnage** (Corentin, 09/12/2026) : dans les bulles, le rôle d'un personnage (« le facteur », « l'entraînement ») n'est présenté qu'à la première rencontre, sur un onglet à sa couleur posé au-dessus de la bulle ; le titre de la bulle est son nom seul (« Resul »). Aux rencontres suivantes, seul le nom reste. Deux rôles d'un même personnage (Resul le facteur, Resul le professeur) sont présentés chacun une fois. Gardé dans la sauvegarde (`rencontres`).
+- **Décor infranchissable** (Corentin, 09/12/2026) : le joueur ne traverse ni les arbres, ni les rochers, ni le flanc d'un sommet hors de son sentier (voir « Sentiers et points de vue ») ; il glisse autour. Tout le décor planté vient d'une seule liste (`decorDuLieu`, `src/moteur/monde.ts`) qui sert au dessin et aux collisions : un élément de décor ajouté à cette liste arrête le joueur d'office. Les entrées de pont (poteaux et linteau) sont plus hautes que les personnages : la tête ne touche plus la barre. Chiffres : `REGLES.monde.decor`.
+- **Vitesse de déplacement dans le monde** (Corentin, 08/12/2026) : marche à 3 m/s (au lieu de 2,2), course à 7,5 m/s (au lieu de 5,5), et la course se déclenche dès 55 pixels de glissement (au lieu de 70). À revoir avec les modèles 3D (l'animation de marche suit la vitesse). Chiffres : `REGLES.monde.vitesseMarche`, `vitesseCourse`, `glisserCourse`.
+- **Îles agrandies** (Corentin, 10/12/2026) : l'île principale, puis les six autres îles où l'on marche dehors (Montagne, Compétition, Sociale, Sable, Île des Lutteurs, Île d'événement), sont 1,5 fois plus grandes (côte, reliefs, chemins), et leurs bâtiments, personnages, ponts, quais, panneaux, cachettes, objets cachés et étals sont replacés aux mêmes endroits de la carte, donc 1,5 fois plus espacés ; la taille des bâtiments, des personnages et du tapis de l'Île d'événement ne change pas, ni les ponts, ni les salles. Les chemins arrivent toujours devant les portes ; sur l'Île Montagne, le chemin en anneau passe à 7,5 m de la côte (au lieu de 5). Pour que les trajets ne soient pas pénibles : marche à 3,6 m/s et course à 9,4 m/s (environ +25 %). Outil : `outils/agrandir-ile.py` (une seule fois par île).
+- **Les noms et les boutons du haut** (Corentin, 08/12/2026) : un nom du monde ne passe jamais sous les boutons du haut de l'écran (Menus, objectif, Carte, Sac, pièces) ; là, il est caché, et revient dès que son élément redescend à l'écran (la flèche d'aide continue de montrer un élément en alerte). Règle : `etiquetteSousBoutons` (`src/moteur/monde.ts`), chiffres : `REGLES.monde.etiquette.bandeau`. 
+- **Sauvegarde automatique de la position** (Corentin, 08/12/2026). Le jeu note tout seul où est le joueur dans le monde (lieu et endroit) : à chaque changement de lieu, quand il quitte le monde (combat) ou le jeu (autre application, écran éteint), et toutes les 30 secondes s'il s'est éloigné d'au moins 2 mètres. Un petit signal « Position sauvegardée », en bas à gauche, prévient le joueur (changement de lieu et note régulière). **Au retour dans le jeu, il réapparaît au même endroit** ; sur un pont, les fantômes battus le restent, il se retrouve donc **devant le fantôme suivant**. Si le lieu n'est plus accessible (bateau des événements reparti, pont pas ouvert, lieu inconnu de la version), il réapparaît au **quai de l'Île principale**. La position fait partie de la sauvegarde du joueur : elle suivra son compte sur un autre appareil une fois le monde relié au serveur (pas sur la branche d'essai). Chiffres : `REGLES.monde.position` ; règles : `src/moteur/position.ts`.
+- **Voyage rapide : la navette, la Carte de l'archipel et le Calendrier des bateaux** (Corentin, 08/12/2026). Une navette (un bateau) relie les îles. Elle dessert une île **dès que le joueur a ouvert son pont** (tous ses fantômes battus) : le pont ne se marche qu'une fois. L'Île principale est toujours desservie ; l'Île d'événement seulement quand le bateau des événements est là. On voyage d'un toucher sur la **Carte de l'archipel**, qu'on ouvre de trois façons : le bouton « Carte » toujours à l'écran, le quai « Navette » de chaque île, ou le Port de l'Île principale. La Carte ne propose jamais l'île où l'on est déjà, et annonce les îles pas encore desservies. Le joueur arrive devant le quai de l'île choisie. Au Port, le **Calendrier des bateaux** annonce les navettes disponibles, celles qui le seront bientôt (pont à ouvrir), et les passages du bateau des événements : ceux en cours (avec leur dernier jour) et les prochains (avec leurs dates). Réglages : `REGLES.voyage` ; règles : `src/moteur/voyage.ts`.
+- **Fenêtres d'interaction au thème de l'élément** (Corentin, 09/12/2026). Hors dialogues (qui restent en bulles), la fenêtre d'un élément du monde prend son thème. **Objets : leur matière** : panneau et tableau en bois (planches, clous), boîte aux lettres en lettre par avion (liseré rouge et bleu), navette, bateaux et ponts en ticket de bateau, coffre en bois sombre et or, casiers en porte de métal. **Bâtiments : une enseigne** à la couleur du bâtiment (Boutique rouge, Club bleu, Forge fer, Vestiaire bleu ciel, Kiosque orange…). L'image du haut est retirée et remplacée par une **icône du jeu** quand il en existe une qui convient (`REGLES.monde.fenetres.icones`) ; sinon pas d'icône. Un personnage n'a pas de thème. Règle : `themeFenetre` (`src/moteur/monde.ts`) ; couleurs et icônes : `REGLES.monde.fenetres`.
+- **Les tenues du joueur dans le monde ouvert** (Corentin, 09/12/2026). Trois tenues : **aventure** (celle du départ), **sport** (gagnée à la première victoire après le tutoriel, tout combat compte, hors tutoriel et parties d'essai) et **Beach Wrestling** (gagnée à la première victoire d'un combat lancé sur l'Île du Sable ou contre un gardien du pont du Sable, en attendant les combats sur l'île ; `REGLES.tenues.beach.lieux`). Une tenue gagnée est annoncée au retour dans le monde. On change de tenue au casier **« Mes tenues » du Vestiaire** : les tenues gagnées se mettent d'un appui, les autres disent comment les gagner. Le buste du joueur dans les bulles de dialogue suit la tenue portée (image `ui/joueur-<personnage>-<tenue>.webp` ; tant qu'elle n'est pas dessinée, le buste de départ). Réglages : `REGLES.tenues` ; règles : `src/moteur/tenues.ts`.
+- **Les skins du joueur dans le monde ouvert** (Corentin, 10/12/2026). Un skin est l'apparence 3D d'une **personne réelle** du jeu, que le joueur porte à la place de son personnage. Un skin n'est proposé que si le joueur **possède une carte de la personne, n'importe laquelle** (Créateur, Classique, Noël, Summer, marque, Grand Champion). **Carte dont l'illustration montre plusieurs personnes** (Corentin, 10/12/2026) : elle donne le skin de la personne que le **nom de la carte** désigne ; si le nom désigne les deux, les deux skins ; si le nom désigne une équipe, aucun (« JO & PROZIS » : Jo ; « Cocoach » au stand WBC : Cocoach ; « StickiFlo » : StickiFlo ; « TEAM NEMEA » et « TEAM WARRIOR » : aucun ; `REGLES.skins.cartesAPlusieurs`) ; il est **gratuit**. Les skins sont **filtrés par le personnage choisi** au début (lutteuse : Jo, Améline, Manon ; lutteur : tous les autres). Toutes les personnes réelles ont un skin, sponsors compris (Marwan, Johnny, Yalouz, Yanis) ; **Team Warrior** (une équipe) n'en a pas ; **Eric** en a deux (tenue officielle, tenue Blackout Academy). Yalouz et Yanis n'ont pas encore de carte : leur skin attend. Un skin dont le modèle 3D n'est pas encore rangé dans le jeu n'est pas proposé. Le skin ne change que le personnage en 3D : **le buste des bulles de dialogue reste celui du joueur**. Si le skin porté n'est plus permis, le joueur retrouve son personnage. Le skin porté est sauvegardé (`skin`). **Où on le change** : au casier « Mes tenues » du Vestiaire, une rangée « Skins » sous les tenues (elle n'apparaît que si un skin est proposé) : « Mon personnage » puis une vignette par skin, d'un appui ; le personnage 3D change tout de suite, sans quitter le monde, et il est repris au retour dans le jeu. Et **sur la fiche d'une carte de la personne**, ouverte dans le monde : volet « Style et cadre », bloc « Skin du monde » (« Porter le skin … », puis « Reprendre mon personnage ») ; hors du monde, la fiche ne le montre pas. À ne pas confondre avec le « skin de combattant » d'une carte (pastille irisée et hologramme), qui est un style posé sur la carte. Réglages : `REGLES.skins` ; règles : `src/moteur/skins.ts`.
+- **Caméra du monde** (Corentin, 09/12/2026) : la vue a reculé de 15 % dans toutes les situations (près d'un bâtiment ou d'un personnage, loin de tout, dans une salle, en dialogue), sans changer d'angle ni la taille des personnages par rapport au décor. Réglage : `REGLES.monde.camera` (recul 15, hauteur 19,6).
+- **Les personnages se promènent** (Corentin, 09/12/2026). Tous les personnages du monde marchent au hasard autour de leur point d'apparition : quelques pas (1,1 m par seconde), une pause de 2 à 6 secondes, puis ils repartent. Aucun ne quitte sa zone, dont la taille dépend de son type : un **gardien de pont** va et vient sur toute la largeur de son pont (sans quitter sa ligne, et le pont reste barré tant qu'il n'est pas battu) ; un **rival de l'Île des Lutteurs** a un disque de 4 m ; **Malik** reste sur son tapis (1,8 m) ; les autres ont 2 m dehors et 1 m dans une salle. Quand le joueur approche (distance du regard) ou lui parle, le personnage **s'arrête et le regarde** ; il repart quand le joueur s'éloigne. Son nom et son point d'interaction le suivent ; bloqué par un mur ou un élément, il fait une pause et choisit un autre endroit. À chaque arrivée dans un lieu, chacun repart de son point d'apparition. JARVIS, sur son socle, ne bouge pas. Réglages : `REGLES.monde.pnj` ; règles : `src/moteur/pnj.ts`.
+- **L'action de lutte du joueur dans le monde** (Corentin, 10/12/2026 ; premier essai). Le personnage du joueur est affiché avec un modèle 3D (celui de Cocoach ; l'ancien dessin reste en secours si le modèle ne charge pas). Il a **une action de lutte choisie** ; pour l'instant une seule : la **double jambe**. À moins de **3,4 m** d'un personnage qui a un modèle 3D (depuis le 10/12/2026 : tous les créateurs branchés, voir « Les créateurs en 3D » plus bas), un bouton **« Double jambe »** apparaît au-dessus de la barre du bas (ce n'est pas un choix de fenêtre : la limite de deux choix par fenêtre ne change pas). On le touche : le joueur prend sa distance, plonge aux jambes et renverse le personnage sur le dos. L'action dure **1,65 s** en quatre moments (approche, plongeon, renversement, au sol) et finit au sol ; puis les deux **se relèvent** (voir le point suivant). **Les poses suivent une vidéo modèle** (« Correct Double Leg », Corentin, 10/12/2026), image par image : garde basse (dos à 45°, mains basses), pas de pénétration (pied avant loin entre les pieds de l'autre), genou au sol (hanches très basses, jambe arrière allongée, dos redressé, tête contre la hanche, bras autour des genoux), poussée (il remonte, le défenseur se plie par-dessus son épaule), bascule (les hanches du défenseur tombent en arrière), au sol. La durée reste de 1,65 s ; le renversement finit à 1,46 s. Les commandes sont figées jusqu'à ce que le joueur soit relevé et la vue suit les deux lutteurs. Ce qui suit est décrit au point « La suite de la double jambe ». L'action ne donne et ne coûte rien. **Prévu, pas encore fait** : le joueur choisira son action, utilisable sur tous les personnages. Réglages et textes : `REGLES.monde.action` ; règles : `src/moteur/action-monde.ts` ; tests : `tests/action-monde.test.ts`.
+- **La suite de la double jambe** (Corentin, 10/12/2026 : « l'action se déclenche, l'autre personne se relève et lance une phrase juste avant de lancer le combat ; il est possible d'attaquer les PNJ qui ne lancent pas de combat : dans ce cas ils réagissent drôlement et font semblant de vouloir lutter »). **Le personnage dit sa phrase pendant qu'il se relève** (Corentin, 10/12/2026 : plus « une fois debout ») : au moment où il commence à rouler, au-dessus de là où il est. Puis, une fois debout :
+  - **Le personnage propose un combat, et ce combat est disponible** : sa phrase est déjà dite (elle reste au moins **1,5 s** à l'écran), et **son combat se lance par le même chemin que son dialogue** : sa fenêtre s'ouvre, avec les mêmes conditions et les mêmes choix (« Commencer avec mon lutteur » / « Faire intervenir mon équipe ») ; quand la fenêtre n'a qu'un seul choix et que c'est le combat, il est lancé tout de suite. **Depuis le 11/12/2026 (Corentin) : le combat de tout combattant part tout de suite après l'action, comme si le joueur avait touché « Commencer le combat », avec son lutteur par défaut, même sans lutteur créé (`avecMonLutteur` : tous) ; seule exception, un personnage qui a autre chose à dire d'abord (cadeau, quête). Ce qui suit décrit la règle d'avant.** **Malik** (Corentin, 10/12/2026) : son combat **part tout de suite avec « Mon lutteur »**, sans la fenêtre de choix « mon lutteur / mon équipe » (`REGLES.monde.action.suite.avecMonLutteur`). **Si le joueur n'a pas encore créé son lutteur, la fenêtre de choix reste** (choix prudent, à confirmer par Corentin) ; et si Malik a autre chose à dire d'abord (un cadeau, une quête), c'est cette fenêtre qui reste : rien n'est sauté. Rien ne se lance si le joueur est parti (à plus de **7 m**, dans un autre lieu, sur un autre écran). La double jambe ne donne rien et ne touche à aucun compteur : récompenses et compteurs restent ceux du combat.
+  - **Qui propose un combat** (liste tirée du code) : **Malik** (tant qu'il lui reste un affrontement du jour, 5 par jour), les **gardiens des ponts** (Tengiz, Pedro, Bakary, Jasur, Almaz, Kian, Levan, et Cocoach à l'entrée de la Route des Nations : seulement le prochain gardien à battre de son pont, jamais un gardien déjà battu), le **Rival** (là où il attend, tant qu'il n'est pas battu), **Toto** (son duel au dojo, à la troisième rencontre, une fois par semaine), le **Coureur** (sur l'île où il court), les **cinq fantômes de l'Île des Lutteurs** (celui du jour, un combat par jour ; le week-end, les rattrapages), le **lutteur de l'avis de recherche** (un combat par jour). Aujourd'hui, seuls Malik, Tengiz, Pedro et Cocoach ont un modèle 3D (le bouton n'apparaît que près d'un personnage qui a son modèle) ; et le défi d'un gardien de pont s'impose à **3,6 m** de lui, avant que la double jambe (3,4 m) soit à portée : en pratique, **Malik** est le seul sur qui la double jambe lance aujourd'hui un combat. Les autres sont prêts pour le jour où ils auront leur modèle.
+  - **Son combat n'est pas disponible** (journée de Malik finie, gardien déjà battu ou pas encore son tour, fantôme dont ce n'est pas le jour, combat du jour déjà joué…) : rien n'est lancé ; il réagit comme un personnage sans combat, et sa première phrase dit pourquoi (« Je suis rincé pour aujourd'hui, Coach… Bon, juste pour rire, alors ! »).
+  - **Le personnage n'a pas de combat** (Eric, Tony, Resul, David, Jo, Quentin, Christophe, Cocoach sur la Route des Nations, Marwan, Johnny, Yalouz, Yanis…) : il **fait semblant de vouloir lutter**. Debout à sa place, face au joueur, il prend une **garde pour rire** pendant **2,4 s** (buste penché, les deux bras levés devant lui, il sautille et change de jambe avant ; six pièces rigides, rien ne plie) et dit une phrase amusante **à lui** (2 ou 3 par personne, dans l'ordre ; la même personne garde ses phrases dans tous ses lieux ; 3,5 s à l'écran). Le joueur garde la main pendant ce temps. **À force** : après ses phrases, deux fois la variante **« encore toi ? »** (toujours avec la garde), puis il est **lassé** : une phrase courte, sans la garde (« Stop, Coach, je n'en peux plus ! On reprend plus tard. »). Le compte repart quand le joueur change de lieu. Un personnage sans phrase à lui a les phrases communes.
+  - Réglages et textes : `REGLES.monde.action` (`suite`, `combats`, `semblant`) ; règles : `src/moteur/suite-action.ts` ; pose : `src/monde/poses-semblant.ts` ; tests : `tests/suite-action.test.ts` ; essai : `ACTION=1` du robot.
+- **Les créateurs en 3D** (Corentin, 10/12/2026). Les créateurs livrés en modèle 3D remplacent leur silhouette provisoire là où ils apparaissent : **Eric** (gardien du Vestiaire, et Professeur E. à l'École), **Tony** (Forge, Professeur T.), **Resul** (le facteur, Professeur R.), **David** (École), **Jo** (Boutique, Marché de Noël), **Quentin** (place du village), **Malik** (Maison du club), **Christophe** (Île du Sable), **Tengiz** et **Pedro** (gardiens de pont), **Cocoach** (Route des Nations ; c'est aussi le modèle du joueur). Tous ont la taille du joueur (3,2 m du monde), se tournent vers lui quand il approche, **balancent bras et jambes en se promenant** et subissent la double jambe comme Eric (voir « La suite de la double jambe »). Les professeurs « incognito » et Jo au Marché de Noël portent leur modèle habituel en attendant leur tenue. Le **Casier n° 13** a aussi son modèle (2,6 m, façade tournée vers le joueur ; quand il s'ouvre, sa porte tourne sur sa charnière). **Repli** : un personnage dont le modèle manque ou ne se lit pas garde sa silhouette (le casier : son meuble en formes simples). **Chargement** : un modèle n'est lu que la première fois qu'un lieu en a besoin ; en ligne, chaque modèle est un petit fichier à part, publié à côté de `monde.js`. **Marwan, Johnny, Yalouz et Yanis** (Corentin, 10/12/2026 : « les brancher tels quels ») : Marwan et Johnny, les forains, dans la Boutique et au stand Nemea de l'Île d'événement ; Yalouz et Yanis, les équipementiers, sur l'Île de la Montagne et au stand Yalouz de l'Île d'événement. Leur écusson est l'emblème Nemea (Marwan, Johnny) ou le monogramme « YZ » (Yalouz, Yanis) : **exception explicite** à la règle « pas de logo de tiers », pour ces quatre fichiers seulement (`REGLES.monde.modeles.ecussonsPartenaires`). **Pas branché** : Micka (pas de personnage dans le monde). Qui a quel modèle : `REGLES.monde.modeles` ; règles : `src/moteur/modeles-monde.ts` ; tests : `tests/modeles-monde.test.ts` ; fichiers et poids : `docs/monde-ouvert/modeles-3d-etat.md`.
+- **Les mouvements des personnages à squelette** (Corentin, 12/12/2026). Un personnage dont le modèle 3D a un squelette ne balance plus ses pièces et ne sautille plus : il joue un vrai mouvement. **À l'arrêt** : l'attente (il respire, bras le long du corps). **En déplacement** : la marche en dessous de **6,5 m/s**, la course au-dessus (le joueur marche à 3,6 m/s et court à 9,4 m/s ; les personnages qui se promènent marchent). La **cadence** du mouvement suit la vitesse (1 = la vitesse pour laquelle il a été dessiné : marche 1,3 m/s, course 2,5 m/s), entre **0,7** et **1,5** ; on passe d'un mouvement à l'autre en **0,2 s**. **La même marche pour tous** : un seul fichier de mouvements (`src/monde/animations/gabarit.glb`, six mouvements : marche, course, attente, saluer, hocher la tête, parler) sert à tous les modèles à squelette. Pendant une action de lutte, un relevé, la garde pour rire ou sur la trottinette, les poses habituelles gardent la main. Un modèle à pièces rigides garde son balancement. **Limite connue** : le joueur va plus vite que ses pas, ses pieds glissent sur le sol. **Les gestes** (12/12/2026) : quand le joueur arrive à moins de 6 m d'un personnage, celui-ci le **salue de la main** (3 s), une fois, puis plus avant **30 s** ; tant que sa fenêtre de dialogue est ouverte ou qu'il dit sa phrase, il **parle avec les mains** ; quand il a fini de parler, il **hoche la tête** (1,6 s). Le joueur, lui, ne fait pas de geste. Réglages : `REGLES.monde.animations` ; règles : `src/moteur/animations-monde.ts` ; tests : `tests/animations-monde.test.ts` ; outil : `outils/squelette-meshy/animations.py`.
+- **Les trois gestes du bouton d'action** (Corentin, 10/12/2026, d'après deux vidéos modèles). Près d'un personnage qui a un modèle 3D, le bouton d'action n'est plus un bouton « Double jambe » : c'est un **rang de trois boutons ronds à pictogramme**, un par geste, dans cet ordre : **Arraché de tête** (il tire la tête de l'autre vers le bas, l'autre fait une roulade avant et finit sur le dos, le joueur reste debout ; 1,9 s), **Hanché** (prise tête et bras, il entre la hanche en tournant le dos, charge, l'autre passe jambes en l'air ; 1,8 s) et **Bras à la volée** (bras sous l'aisselle, il enroule, pivote et charge ; 1,8 s). **Un toucher sur un bouton lance le geste** (`REGLES.monde.action.proposees`). Pas de texte sur les boutons : une illustration par geste (blanc : le joueur ; doré : l'autre ; `public/ui/icones/geste-<id>.webp`, lot `outils/pieces-a-joindre/lots/gestes-boutons.json`), avec un dessin en traits en secours si l'image ne se charge pas ; un geste qui n'a pas encore son illustration montre un point d'interrogation (« surprise ») ; le nom du geste reste lu par les lecteurs d'écran. Ce sont des gestes d'ambiance : **aucun point, aucun vainqueur** ; d'autres gestes viendront. **La suite ne change pas** (choix de Corentin) : le personnage se relève en disant sa phrase, puis son combat se lance s'il en propose un et qu'il est disponible (Malik, gardiens de pont…), sinon il fait semblant de vouloir lutter. La **Double jambe** quitte le bouton du monde : elle reste définie pour les scènes de combat. Après un hanché ou un bras à la volée, le joueur a tourné le dos à son point de départ : il se relève dans ce sens et le garde ; après la roulade de l'arraché de tête, l'autre se relève depuis « sur le dos » sans refaire le tour. Limite connue : les modèles à 6 pièces n'ont ni coude ni genou (prises « suggérées ») ; les poses seront reprises avec les pantins articulés à 15 pièces.
+- **Se relever après une action de lutte** (Corentin, 10/12/2026). Une seule **chaîne de temps**, la même pour tout le monde : sur le dos → il roule **sur le côté** → **à plat ventre** → **à quatre pattes** → **à genoux** → **un genou au sol et un pied d'appui** → **debout**. Chaque position de fin entre dans la chaîne à sa place : *sur le dos* (celui qui a subi la double jambe) fait les six temps ; *sur le côté*, *à plat ventre*, *à quatre pattes*, *à genoux*, *un genou et un pied* reprennent la chaîne à partir de leur temps ; *assis* ramène un pied sous lui (il rejoint « un genou et un pied ») ; *debout* (action arrêtée avant la chute) se redresse seulement. **Celui qui finit sur l'adversaire** (l'attaquant) a ses temps à lui : il **s'appuie sur l'adversaire**, les mains sur lui, pour **déplier ses jambes**, puis **redresse le haut du corps** jusqu'à être debout ; si l'adversaire n'est plus sous lui, il se relève comme à plat ventre. **Ordre** : l'attaquant se relève d'abord ; celui du dessous ne bouge pas tant que l'autre pèse sur lui (0,5 s), puis se relève à son tour. Une fois debout, **le personnage revient à sa place en marchant** (4 m par seconde ; il se retourne). **Le joueur, lui, reste là où il s'est relevé** (Corentin, 10/12/2026) : il ne recule plus jusqu'à son point de départ. Comme la double jambe le fait se relever exactement sur la place du personnage, qui y revient, il fait seulement **le pas qu'il faut pour ne pas rester dessus** (0,9 m : leurs deux rayons), et il ne reste jamais dans un mur ou un meuble. *À préciser avec Corentin, pas codé* : « sauf s'il a réussi à sortir l'adversaire durant son action, ce qui lui rajoute un point et les lutteurs sont ramenés au centre ». **Le joueur reprend la main dès qu'il est relevé**, sans attendre le personnage : **3,0 s** après avoir touché le bouton (avant le 10/12/2026 : 4,2 s) ; le personnage finit seul (**4,6 s** en tout ; avant : 6,4 s) ; il **dit sa phrase pendant qu'il se relève** (à 2,15 s, quand il commence à rouler) ; le bouton d'action ne revient que lorsqu'il est debout. Durée de chaque temps (raccourcies le 10/12/2026 ; les grands gestes gardent plus de temps pour ne pas devenir saccadés, un test le vérifie image par image) : sur le côté 0,35 s, à plat ventre 0,35 s, à quatre pattes 0,25 s, à genoux 0,4 s, un genou et un pied 0,35 s, debout 0,25 s ; appui 0,4 s, haut du corps 0,35 s (avant : 0,45 à 0,6 s chacun). Si l'action s'arrête en route, chacun se relève de la position où il en était ; si le joueur change de lieu, tout le monde est debout tout de suite. **Prévu, pas encore utilisé** : une action suivie d'un **enchaînement au sol** (liste `enchainements`, vide) ne lance pas de relevé : l'attaquant garde son animation de base. Le corps est posé sur le sol à chaque instant (ni pied ni main dessous). Les pièces des modèles ne plient pas : « à genoux » et « un genou au sol » sont rendus jambes droites, en attendant les modèles à 15 pièces. Réglages : `REGLES.monde.releve` ; règles : `src/moteur/releve.ts` ; poses : `src/monde/poses-releve.ts` ; tests : `tests/releve.test.ts`.
+  - **Fin de la double jambe** (Corentin, 11/12/2026). L'attaquant se jette sur l'autre : poitrine contre poitrine, les deux corps en croix, celui du dessous le retient. Ici c'est **celui du dessous qui se relève d'abord**, en s'appuyant sur l'attaquant : il s'assoit, pose un genou, puis se lève. L'attaquant roule sur le ventre dès que l'autre commence à s'asseoir, repasse à quatre pattes, puis se relève à son tour ; le joueur reprend la main à ce moment-là. Pour les autres fins d'action, la règle ne change pas (l'attaquant d'abord).
+- **Le Rival** (Corentin, 09/12/2026). Un seul personnage, nouveau, qui n'est attaché à aucune île : **Enzo Varga, le prodige** (jeune surdoué arrogant, cheveux noirs plaqués en arrière, veste de survêtement violette et or, sourire en coin ; portrait et expressions à venir). Il apparaît devant la **dernière nouveauté** du joueur : une **île qui vient de s'ouvrir** (tous les gardiens de son pont battus ; il attend à l'arrivée sur l'île) ou un **événement qui démarre** (il attend près du bateau des événements, sur l'Île principale ; l'édition limitée Nemea ne compte pas). Un signe d'alerte le signale. Il défie le joueur sans barrer le passage (coach, ou un lutteur de l'équipe). **Perdu** : il reste là, on peut retenter tout de suite ou plus tard. **Gagné** : il s'en va, et le joueur gagne **40 pièces et un objet classique de niveau I**. À la nouveauté suivante, battu ou non, il se déplace devant elle. Plusieurs nouveautés d'un coup : il va à la dernière. Il devient plus fort à chaque fois qu'il est battu (facile, normal, normal en carte de niveau 2, fort en carte de niveau 2, puis il reste à ce niveau). En attendant sa carte, il se bat avec les chiffres d'une carte Classique, sous son nom. Le mot « rival » lui est réservé dans le monde ouvert : les cinq adversaires de la semaine de l'Île des Lutteurs s'appellent des « lutteurs » (Corentin, 09/12/2026). À ne pas confondre avec Cocoach, rival du mode infini. Sauvegarde : `rivalMonde`. Réglages : `REGLES.rivalMonde` ; règles : `src/moteur/rival.ts`.
+- **Le personnage d'événement qui court d'île en île** (Corentin, 09/12/2026). Un personnage de ce genre par événement. Pendant son événement, il **court en faisant le tour complet de l'île** (4,5 m par seconde : plus vite que la marche du joueur, moins vite que sa course) ; de temps en temps il **se repose** (2 à 5 secondes, environ toutes les 14 secondes) ou **change de sens** (environ toutes les 25 secondes) ; il contourne les bâtiments, les arbres et les rochers. Quand le joueur le **rattrape** (distance du regard), il s'arrête et accepte le combat (coach, ou un lutteur de l'équipe). **Perdu** : il reprend son tour sur la même île. **Gagné** : des pièces (30), et il **file sur l'île suivante**, dans un ordre fixe (Île principale, Montagne, Compétition, Sociale, Sable). **Battu sur toutes les îles : la quête cachée de l'événement est gagnée** (200 pièces de plus) et il disparaît. Un signe d'alerte le signale sur l'île où il court. **Pour l'instant : un seul événement, fictif (« Entraînement extrême »), réservé aux scènes d'essai de l'aperçu** ; rien ne le lance dans le vrai jeu ni dans le calendrier, et son nom (« Le Coureur »), sa carte, ses textes et ses récompenses sont provisoires. Sauvegarde : `coureur`. Réglages : `REGLES.coureur` et `REGLES.monde.pnj.tour` ; règles : `src/moteur/coureur.ts` (la quête) et `src/moteur/pnj.ts` (la course).
+- **Forme et relief des îles** (Corentin, 09/12/2026). Chaque île prend la forme d'une île des Caraïbes, d'après les maquettes validées (`outils/maquette-iles`) : Île principale = Saint-Barthélemy, Montagne = Saba, Compétition = Martinique, Sociale = Marie-Galante, Sable = Anguilla, Lutteurs = Guadeloupe, événement = Pinel. **La plage** (Corentin, 10/12/2026) : le joueur marche sur toute la terre et sur tout le sable (2,6 m après le bord de la terre) ; le sable descend en pente douce jusqu'à la mer, et il peut faire un pas dans l'eau (0,5 m, jusqu'aux chevilles), puis il est arrêté en douceur. Il passe entre les cocotiers de la plage. Sur un pont ou un quai, il reste à leur hauteur. Réglages : `REGLES.monde.relief.plage`. **Angles arrondis** (Corentin, 10/12/2026) : la côte de chaque île, son sable et ses chemins pavés sont des courbes douces (les coins du tracé de la maquette sont coupés 3 fois) ; la courbe reste à moins de 2,5 m de la maquette, les bouts des chemins ne bougent pas. Réglages : `REGLES.monde.relief.arrondi`.
+- **Le ciel du monde ouvert** (Corentin, 10/12/2026). Le soleil suit **la date et l'heure du téléphone**. **Une journée du jeu dure 4 h réelles** (six journées de jeu par jour : minuit du jeu à 0 h, 4 h, 8 h, 12 h, 16 h et 20 h ; midi du jeu deux heures après). Le soleil est le **vrai soleil des Caraïbes** à la date du jour : il se lève à l'est, passe au sud (presque au zénith en été) et se couche à l'ouest ; en décembre la journée dure environ 11 h du jeu et le soleil monte à 49°, en juin environ 13 h et presque au zénith. **Quatre créneaux** : **matin** (d'une demi-heure avant le lever à 2 h 30 après), **jour**, **soir** (de 2 h 30 avant le coucher à une demi-heure après), **nuit** (heures du jeu). **Ombres** : les mêmes repères sur toutes les îles (nord, sud, est, ouest) ; elles partent à l'opposé du soleil (vers l'ouest le matin, vers le nord à midi, vers l'est le soir), s'allongent quand il est bas (jamais sous 14° de hauteur, pour ne pas être sans fin) et raccourcissent quand il monte. Lumière dorée quand le soleil est bas, ciel et mer qui s'assombrissent à la nuit ; la nuit, c'est la lune (à l'opposé du soleil) qui éclaire, plus faiblement ; le soleil et la lune se relaient quand la lumière est à zéro, sans saut. Dans une salle, l'éclairage ne change pas. **L'icône du moment** (🌅 matin, ☀️ jour, 🌇 soir, 🌙 nuit) est affichée à droite de l'écran du monde ; à chaque changement de créneau, elle tourne et annonce le moment (« Le jour se lève », « Le soleil est haut », « Le soir tombe », « La nuit est là »). Réglages : `REGLES.monde.ciel` ; règles : `src/moteur/ciel.ts` ; tests : `tests/ciel.test.ts`.
+- **La mer vivante** (Corentin, 10/12/2026). Autour de chaque île en relief : **la vague** monte sur le sable puis se retire, toutes les 5 secondes, avec son écume (elle n'atteint jamais la terre) ; **des bulles** remontent tout près de la plage (14 sources, entre 3,4 et 5,5 m du bord de la terre) : chacune grossit puis éclate ; **des bancs de poissons** (12 bancs de 5) tournent en rond un peu plus loin que là où le joueur a pied (entre 5 et 9 m), on voit leur ombre sous la surface, et l'un d'eux **saute hors de l'eau** de temps en temps (toutes les 9 secondes par banc). Tout est toujours au même endroit (pas de hasard) ; un banc à plus de 45 m du joueur n'est pas animé ; l'écume et les bulles s'assombrissent la nuit. Réglages : `REGLES.monde.mer` ; règles : `src/moteur/mer.ts` ; tests : `tests/mer.test.ts`.
+- **Le présentoir : les sections au design du monde ouvert** (étape C de la refonte, Corentin, 10/12/2026). Après un choix, le joueur n'est plus renvoyé vers une longue page de l'ancien jeu : la section s'affiche **sur l'écran du monde**, comme l'ouverture d'un booster. Le monde s'assombrit (ses boutons et ses noms sont cachés), **un seul élément est montré en grand au centre**, ses voisins dépassent sur les côtés ; on **glisse le doigt** (au moins 36 px) ou on touche une flèche pour passer au suivant ; sous l'élément : son nom, son contenu, son prix en bouton (grisé, avec « encore X pièces », si le joueur n'a pas assez) et des pastilles de position. On commence par l'élément le plus cher que le joueur peut s'offrir. Les explications longues sont **derrière le bouton « ? »**. L'écran reste verrouillé tant que la fenêtre est ouverte ; la croix ramène au monde. Chaque élément garde son fonctionnement. **Première section faite : les Boosters de la Boutique** (classique, rare, épique ; chances par carte en pastilles ; après l'achat, le sachet s'ouvre comme d'habitude puis on revient au présentoir). **Puis trois autres rayons de la Boutique** : les **Champions** (les cartes proposées, niveau en pastille), les **Buffs** (ce que le joueur possède déjà est rappelé sous le nom) et les **Offres du jour** (remise et nombre de cartes du jour en pastilles ; une offre déjà prise est grisée). Un achat refusé ouvre une petite fenêtre avec « Retour ». **Toute la Boutique est maintenant en présentoirs** (plus aucun choix n'ouvre l'ancienne page) : les **Objets** de lutteur du jour (un achat par objet, « Acheté » ensuite) ; les **stands d'événement** (Stand Nemea, Édition limitée Nemea avec ses objets « En rupture », Stand Yalouz, Marché de Noël payé en **jetons de Noël** : le solde affiché en haut est alors celui des jetons) ; les **Pièces** (achat en euros : bouton grisé « Bientôt disponible » tant que les paiements ne sont pas ouverts) ; le **Mercato saisonnier en deux étapes** : on choisit le double de Noël à donner (« Donner ce double »), puis la carte Classique reçue parmi celles proposées (« Échanger »), une question demande de confirmer, et la carte reçue se révèle comme une récompense. Un rayon qui n'a rien à montrer (stand fermé, échange du jour déjà fait, aucun double) le dit en une phrase. Au-delà de 8 éléments, les pastilles de position deviennent un compteur (« 3 / 17 »). **Mon équipe : « le tapis »** (Corentin, 10/12/2026, choisi sur maquette) : « Mon équipe » ne s'ouvre plus dans l'ancienne page mais sur le monde. Les 5 lutteurs sont posés autour d'un tapis de lutte (une place vide dit « Ajouter », une place fermée dit comment l'ouvrir), le coach est dessous, les bonus d'équipe sont en pastilles (le détail derrière le « ? »), les équipes 1 à 5 en onglets. Toucher un lutteur ou le coach montre « Fiche » et « Changer ». « Changer » (ou une place vide) ouvre un **présentoir à ruban** : la carte en grand, un ruban de petits portraits en bas pour aller vite, les filtres Collection et Rareté en haut, le bouton « Le mettre à sa place » ; sa croix ramène au tapis. Une équipe engagée dans le championnat reste verrouillée. **Les deux forains parlent à deux** (Corentin, 10/12/2026) : qu'on s'approche de Marwan ou de Johnny, c'est la même fenêtre « Marwan et Johnny », avec le buste de Marwan à gauche de la bulle et celui de Johnny à droite, dans toutes leurs fenêtres (stand fermé, stand ouvert, cadeau, quête) ; les duos sont listés dans `REGLES.monde.duos`. Quand plusieurs personnages sont dans la même bulle, **le nom de chacun est écrit sous son illustration** (« Marwan » sous Marwan, « Johnny » sous Johnny), à la place du nom commun. Les autres sections suivront une par une (`docs/monde-ouvert/etape-c-inventaire.md`). Réglages : `REGLES.monde.presentoir` ; règles : `src/moteur/presentoir.ts` ; tests : `tests/presentoir.test.ts`. Deux sortes de relief : les **collines**, où l'on marche (le sol monte et redescend en pente douce, dessus plat, 1,8 m) ; les **sommets**, qu'on contourne (jusqu'à 9 m, moins pour un petit ; on peut monter sur le bas de leurs pentes, leur cœur est infranchissable). Les personnages, les noms et la caméra suivent la hauteur du sol ; une maison posée sur une pente a un soubassement de pierre. Les arbres sont ceux des Caraïbes : **cocotiers** au bord de l'eau, **cactus** sur les pentes des sommets, **palmiers** et **tamariniers** ailleurs ; ils laissent libres les maisons, les portes, les chemins et le tour de l'île, ne poussent ni au bord de l'eau ni au pied d'un sommet, et deux arbres laissent toujours passer le joueur (3,2 m). Le tour de l'île du personnage d'événement longe la côte. **Toutes les îles sont branchées.** **Île d'événement** (îlet Pinel) : le bateau accoste sur la plage du sud ; au centre, une place pavée avec le tapis du tournoi ; les trois stands sont en arc au nord (Marché de Noël à l'ouest, Stand Nemea au fond entre les deux buttes, Stand Yalouz à l'est) ; un rocher à contourner à l'ouest. **Cocotiers de plage** : sur chaque île, des cocotiers bordent la plage, plantés sur le sable juste après le bord de la terre (le joueur ne peut pas les toucher), jamais près d'un pont ou d'un quai. **Curiosités** : sur les îles Sociale, du Sable et des Lutteurs, deux panneaux à lire attendent au bout d'un chemin (un détail sur l'île) : ils donnent une raison d'explorer. **Île Sociale** (Marie-Galante) : ronde et douce ; on arrive par le sud, le Tapis des amis et le Café se font face au centre, la Scène des Créateurs est sur le plateau du nord, fermé par une falaise qu'on ne franchit pas ; curiosités : l'arbre à palabres (ouest) et le point de vue (butte de l'est). **Île du Sable** (Anguilla) : longue et fine ; on arrive au milieu de la côte sud, la navette est à l'ouest, le panneau « Lutte sur sable » et Christophe au centre, à l'est du Rocher (à contourner) ; le chemin continue vers l'est jusqu'au chantier de l'arène puis la pointe de l'île ; seuls arbres : des cocotiers, et des cactus au pied du Rocher. **Île des Lutteurs** (Guadeloupe) : deux ailes reliées par un passage étroit où arrive la navette ; J.M. est à l'entrée de l'aile est, où les cinq lutteurs de la semaine sont dispersés autour d'un chemin en boucle ; l'aile ouest est la montagne : le point de vue du col, puis un chemin qui contourne le volcan jusqu'à la source chaude. **Île Compétition** (Martinique) : une île en longueur ; on arrive par la pointe sud (pont, navette, boîte aux lettres) et un chemin remonte toute l'île : la Salle des tournois au centre (J.M. et l'arbitre devant), le Village de la Saison dans la baie de l'ouest, puis le passage entre les Pitons et le Volcan (deux sommets à contourner) jusqu'au Stade du Championnat ; la Tour du Classement est sur la presqu'île de l'est. Le personnage d'événement fait le tour de l'île sans s'engager sur la presqu'île. **Île Montagne** (Saba) : un volcan de 16 m au centre, qu'on ne gravit pas ; un chemin pavé en anneau en fait le tour ; le pont, la navette, la boîte aux lettres et le panneau sont au sud, Yalouz dans le creux du village au sud-ouest, Yanis au sud-est ; cactus au pied du volcan, cocotiers sur la côte. **Île principale** : le village et la place (tapis de lutte) sont sur le plateau du centre, devant la Maison du club ; le Port est dans la rade de l'ouest ; les ponts partent des pointes (Montagne à l'ouest, Compétition au nord, Sociale au nord-est, Route des Nations à l'est, Sable au sud). Des **chemins pavés** partent de la place et mènent au port, à chaque pont et à chaque maison, en suivant le relief ; aucun arbre ne pousse dessus. Au Port : la Navette à gauche, le ponton et le grand bateau au milieu, le bateau des événements à droite ; le tour de l'île du personnage d'événement contourne le Port par le nord. Réglages : `REGLES.monde.relief` ; formes : `src/monde/terrains.ts` ; règles : `src/moteur/relief.ts` ; tests : `tests/relief.test.ts`. **La fiche d'une carte (« carte équipée », QCM du 10/12)** : depuis le tapis de l'équipe, « Fiche » ouvre la carte sur l'écran du monde, sans ancienne page : la carte au centre, ses 4 emplacements d'objets autour d'elle (un rond par type d'objet ; on le touche pour poser, changer ou retirer), son buff en pastille dessous, sa progression vers la prochaine fusion, puis les boutons (régler les actions, style et cadre, fiche détaillée, place dans l'équipe). Toucher la carte ouvre sa fiche détaillée ; la croix ramène d'où l'on vient (`src/page/ecrans/fiche-monde.ts`, test dans `tests/presentoir.test.ts`). **Ma collection (QCM du 10/12)** : les Casiers du Vestiaire et « Ma collection » ouvrent la collection en **présentoir à ruban** (affichage principal) : toutes les cartes du jeu, celles du joueur d'abord (les plus fortes en tête), celles qui manquent ensuite, grisées ; trois rangées de filtres (collection, rareté, « Mes cartes / Il me manque ») ; « Voir la fiche » ouvre la fiche « carte équipée », dont la croix ramène au même endroit. Un **petit bouton à carreaux** range les mêmes cartes en **classeur** : 9 cartes par page (3 × 3, `REGLES.monde.classeur`), on tourne les pages par les flèches ou en glissant ; toucher une carte ouvre sa fiche (règles : `pageClasseur` dans `src/moteur/presentoir.ts`). Le choix ruban ou classeur est gardé tant que le jeu reste ouvert. **La Forge (10/12)** : l'Enclume ouvre deux présentoirs à la place de l'ancienne page Fusion. « Fusionner mes cartes » : une carte au centre, sa prochaine montée (« Vers Rare · 1/4 doubles »), le bouton « Fusionner · prix » (fermé tant qu'il manque des doubles : « Encore 3 doubles ») ; les cartes prêtes sont en tête ; « Tout fusionner » est le premier élément quand au moins deux montées de rareté sont payables (question avant de faire). Une carte Champion du Monde propose « Étoile » : un second présentoir montre ses actions (coût avant → après), et l'étoile n'est posée qu'après confirmation. « Fragments de légende » : une légendaire par nation, « +1 fragment » avec un double, puis « Débloquer la légende ». La carte montée s'ouvre comme une récompense. Mêmes règles et mêmes prix qu'avant (`fusionner`, `enFragment`, `debloquerLegendaire`). **Mon Club (QCM du 10/12 : « un mélange des deux »)** : le présentoir ne s'y prête pas (une grille de places), donc deux écrans dessinés pour lui. **Le mur des places** (Bureau du club, « Gérer mon club ») : le blason, le niveau et la barre de médailles en haut ; les 25 places en grille de 5 (un lutteur, une place libre « + », une place fermée avec le niveau qui l'ouvre) ; une place libre ouvre le choix à ruban (« Recruter ») ; un lutteur touché montre « Fiche », « Changer » et « Libérer » ; en bas « Paliers du club » et les récompenses à ouvrir (ou la puissance du pôle). **Le chemin du club** (Tableau du club, ou « Paliers du club ») : les paliers de bas en haut, franchis en vert, le club en or à sa place ; sa croix ramène au mur. Club fermé : une petite fenêtre dit à combien de médailles il s'ouvre. Mêmes règles qu'avant (`recruter`, `libererPlace`, `REGLES.club`). Le bloc du clan de l'ancienne page n'est pas repris ici (il a sa place sur l'Île Sociale). **Quêtes du jour (QCM du 10/12 : « le tableau d'affiches »)** : le Tableau des quêtes de la place n'ouvre plus l'ancienne page. Les 3 quêtes sont épinglées sur un tableau (difficulté, texte, avancée, récompense ; une quête réussie est barrée) ; en haut, la semaine de la récompense du jour (J1 à J7, lecture seule) ; dessous, le bonus des 3 quêtes, la quête mystère en cours, puis les boosters du jour. Toucher une affiche montre « y aller » (l'écran où faire la quête, avec le bon réglage) et « Changer (5 pièces) » quand c'est permis. Mêmes règles qu'avant (`quetesDuJour`, `changerQuete`, `REGLES.quetes`). **Pass Lutteur (QCM du 10/12 : « un mélange des deux »)** : le Kiosque du Pass n'ouvre plus l'ancienne page. **Le chemin du pass** : en haut le palier atteint, la barre de points et le temps restant de la saison ; deux onglets, « Récompenses » (avec le nombre de récompenses à prendre) et « Quêtes du pass » ; puis les paliers en colonne qui monte, 6 par page (`REGLES.glissant.paliersPass`, flèches pour monter et descendre ; on arrive sur la page du prochain palier), la récompense gratuite à gauche, celle du pass à droite (cadenas tant que le pass n'est pas débloqué), le numéro au milieu (vert une fois atteint, or quand il y a quelque chose à prendre). En bas : « Tout prendre (N) » quand il y a plusieurs récompenses à prendre, sinon « Débloquer le pass · 1 000 pièces » (une question avant de payer ; jamais de paiement en euros dans l'aperçu d'essai), sinon « Pass actif jusqu'au… ». **Un palier touché s'ouvre en grand** comme un présentoir à ruban : ses deux récompenses côte à côte (« À récupérer », « Prise ✓ », « Pass à débloquer », « Palier pas atteint »), le bouton « Récupérer » (prend les deux d'un coup quand elles sont prêtes ; elles s'ouvrent comme un sachet), le ruban des 30 paliers ; sa croix ramène au chemin. L'onglet « Quêtes du pass » montre les quêtes du jour du pass et celles de la semaine (fermées sans le pass) et comment tout le monde gagne des points. Mêmes règles qu'avant (`reclamer`, `acheterPassPieces`, `REGLES.pass`) ; dessin : `src/page/ecrans/pass-monde.ts`. **Les outils de l'ancienne Collection, chacun à sa place (QCM du 10/12)** : **le Râtelier des objets**, dans la Forge, à gauche de l'Enclume (« Mes objets ») : un présentoir à ruban, un objet en grand (effet, emplacement, combien en attendent dans le râtelier, les cartes qui en portent) ; « Poser sur une carte » ouvre le choix de la carte (« Poser ici », « Remplacer », « Déjà posé »), puis, pour un maillot, le choix de la case ; la fiche de la carte s'ouvre ensuite, avec l'objet posé. **Le Mur des amis**, sur l'Île Sociale, au nord du Tapis des amis : les cartes Personnage des amis rangées en classeur (on touche une carte pour la voir en grand), à regarder seulement. **Le code créateur** : une fenêtre sur le monde avec le champ du code et les créateurs déjà débloqués (mêmes règles qu'avant). **Le Casier des îles**, au Vestiaire : tant que l'Île Sociale n'est pas ouverte, il propose « Entrer un code créateur » et « Cartes de mes amis » ; il disparaît quand l'île est ouverte.
+- **La maison de Corentin** (Corentin, 09/12/2026). Une petite maison à **Grand Fond**, sur l'Île principale : un clin d'œil aux joueurs. On y retrouve **Corentin, le créateur du jeu** (sous les traits de Cocoach), qui raconte des anecdotes de sa carrière : son accueil à la première visite, puis **une anecdote par demande**, dans l'ordre, et il recommence au début après la dernière. Premier jet des textes (Wrestling Around The World, 2014 : le tour du monde des luttes traditionnelles, avec 15 jeunes lutteurs français, David le coach et François le vice-président) : à corriger et compléter par Corentin. Sauvegarde : `corentin`. Textes : `REGLES.corentin` ; règles : `src/moteur/corentin.ts`.
+- **Sentiers et points de vue des sommets** (Corentin, 10/12/2026). On peut **monter sur chaque sommet** des îles pour voir de plus haut. **Un sentier** pour un petit sommet, **deux** pour un grand (dès 10 m de demi-largeur : `REGLES.monde.relief.sentier.deuxDes`). Le sentier part d'une **balise** (un poteau avec une planche) au pied du sommet, monte en tournant autour, et arrive sur une **plate-forme** plate tout en haut. **Hors du sentier, le flanc du sommet reste infranchissable** : on ne coupe pas à travers. Le sentier est un couloir de 2,6 m de large, dessiné au sol par un ruban de terre claire ; s'il en sort, le joueur glisse le long du bord, sans saut. On ne peut jamais rester bloqué : de n'importe quel point d'un sentier, on redescend à pied (test). Rien ne pousse sur un sentier. Sur la plate-forme, un **point de vue** (une rose des vents au sol, des bornes, un mât et son drapeau) ouvre une petite fenêtre qui **nomme le sommet** et dit ce qu'on voit. En mode « planète », le monde s'aplatit à mesure qu'on monte (`REGLES.monde.globe.altitude`), pour voir l'île et la mer d'en haut. **Les sommets ont été agrandis** (plus larges, plus hauts), sans déplacer aucun bâtiment, chemin, pont ni quai :
+  - Île principale : Morne de l'est, 10,5 × 9 m et 9 m de haut → 14 × 11,5 m et 15 m de haut, 2 sentiers (ouest et nord-est) ; Morne du sud, 6 × 4,5 m et 6,75 m → 7,5 × 5,5 m et 8,25 m, 1 sentier (nord).
+  - Île Montagne : Le Sommet, 16,5 × 15 m et 16 m → 21 × 19 m et 24 m, 2 sentiers (sud et est-nord-est). Il devient gravissable.
+  - Île Compétition : Le Volcan, 10,5 × 9 m et 9 m → 12 × 10,5 m et 15 m, 2 sentiers (sud et est) ; Les Pitons, 7,5 × 7,5 m et 9 m → 9 × 9 m et 12 m, 1 sentier (est).
+  - Île Sociale : Falaise du nord, 19,5 × 4,5 m et 6,75 m → 19,5 × 6 m et 9 m, 1 sentier (sud).
+  - Île du Sable : Le Rocher, 6 × 4,5 m et 6,75 m → 7,5 × 5,5 m et 8,25 m, 1 sentier (sud-est).
+  - Île des Lutteurs : Le Volcan, 9 × 10,5 m et 9 m → 11 × 12,5 m et 15 m, 2 sentiers (est et sud).
+  - Île de l'événement : Le Rocher, 4,5 × 4,5 m et 6,75 m → 5,5 × 5,5 m et 8,25 m, 1 sentier (est). **Personnages 3D à squelette branchés (Corentin, 11/12/2026)** : 19 des 24 personnages Meshy sont dans le jeu, passés par `outils/squelette-meshy/` : Cocoach (fichier `cocoach` : Cocoach de la Route et des Nations, et son skin), Malik, le Rival (ses cinq apparitions), Eric, Tony, Resul, David (« détaillés », 650 Ko au plus : le joueur, les professeurs de l'École, Malik, les rivaux), et, allégés à 300 Ko, Christophe, Jo, Johnny, Marwan, Pedro, Quentin, Tengiz, Yanis, le commentateur et l'arbitre (nouveaux). À l'École, Eric et Tony portent leur tenue incognito (`memePersonne` : mêmes phrases). En attente : le lutteur des pièces. **Le joueur est l'aventurier ou l'aventurière (Corentin, 12/12/2026)**, selon son choix du début (Lutteur / Lutteuse ; pas encore choisi : l'aventurier), à la place de Cocoach. **Sa tenue suit l'aventure du Hall, toute seule** : maillot de bain dans SBH Adventure (Saint-Barth : tout l'archipel, îles, ponts, salles), sport dans USA Adventure (New York, Tour et gares comprises : la carte d'un lieu est le lieu de plein air où il se trouve), tenue de base dans Japan Adventure et dans les autres aventures en attendant une tenue générale (`REGLES.monde.modeles.tenues`, `tenueParAventure`, `aventureParCarte`, `aventureDefaut`, `tenueDefaut` ; règles : `modeleAventurier`, `carteDuLieu`). Un skin choisi par le joueur passe avant. Les six fichiers sont « détaillés » (650 Ko au plus). **Un skin est le personnage entier, tête comprise** (Corentin, 11/12/2026 ; `REGLES.skins.tete` = `'skin'`) : les nouveaux modèles ont un squelette (une seule peau), leur tête ne se détache plus. (Du 10 au 11/12/2026, le joueur gardait sa propre tête posée sur le cou du skin : réglage `'joueur'`, encore possible pour les modèles à pièces.) **Modèle du joueur, provisoire** : le Cocoach « équilibré » à squelette de la discussion locale (`cocoach-equilibre`, 15 os du gabarit, allégé à 241 Ko ; limite `REGLES.monde.modeles.poidsMaxSquelette` = 300 Ko pour un modèle à squelette, 150 Ko pour les autres), à remplacer par sa version corrigée sous le même nom. **Détail selon le rôle** (Corentin, 11/12/2026) : un personnage important garde toute sa forme, jusqu'à 650 Ko (`poidsMaxDetaille`, liste `detailles` : Eric, premier personnage 3D validé, 614 Ko) ; les autres modèles à squelette sont allégés à 300 Ko. Les personnages livrés par la discussion locale (squelette « Meshy » : os tournés au repos, autres noms) passent par le traducteur `outils/squelette-meshy/convertir.py`, qui les remet au gabarit à 15 pièces sans changer leur forme : le jeu joue leurs poses sans rien modifier. Un nom ne passe pas non plus sous le bouton Montre (à droite, sous le rond Carte) : il est caché tant qu'il le toucherait (Corentin, 11/12/2026). Deux icônes d'interaction (noms serrés) ne se recouvrent jamais : elles s'écartent de côté (`REGLES.monde.etiquette.icone`).
+
+**Corps solides (Corentin, 11/12/2026).** Pendant une action marquée « solide » (la double jambe, puis depuis le 11/12/2026 les trois gestes du bouton : arraché de tête, hanché, bras à la volée), les deux lutteurs ne se traversent plus. Chaque pièce du corps a un volume. Si les corps se touchent, l'attaquant est arrêté au contact : il recule, glisse sur le côté ou monte sur l'autre, par le plus court chemin, jamais dans le sol ni à travers l'adversaire. Un bras qui traverse l'autre tourne à l'épaule et au coude jusqu'à se poser dessus. Les jambes ont le droit de se croiser, et les bras d'entourer les jambes (c'est la prise). Le défenseur ne bouge pas. Deuxième temps prévu : un essai de vraie physique pour la chute du défenseur. Un bras ou une jambe peut aussi s'écarter sur le côté : dans la double jambe, l'attaquant pose une main sur chaque jambe en passant par l'extérieur. **Bras dégagé par l'extérieur** : un bras qui traverse peut aussi ouvrir l'épaule sur le côté (`ecarteBras`, de −0,2 à 1,7 radian), en plus de l'épaule d'avant en arrière et du coude ; image seule, il ne reste jamais enfoncé de plus de 0,01 taille au-delà de la tolérance pendant toute la double jambe. **Rien ne saute** : d'une image à l'autre, le déplacement de l'attaquant glisse à 1,2 taille par seconde au plus et un bras qui se dégage tourne à 12 radians par seconde au plus (`vitesse`, `vitesseBras`) ; le prix : un enfoncement très bref (quelques images) reste possible. **Relevé solide** : pendant le relevé d'une action solide, les deux ne se traversent pas non plus. C'est l'attaquant qui cède : il est soulevé ou poussé de côté par celui qui s'assoit ou se redresse, jamais enfoncé dans le sol ; les bras des deux se posent. Le relevé prend la suite de l'action sans saut ; une fois les deux séparés (au-delà de `portee`, 1,6 taille, ou sans contact), plus rien n'est changé. Dès que le joueur a repris la main, il n'est plus poussé. **Qui cède** : deux lutteurs debout qui se rentrent dedans reculent, l'attaquant ne décolle pas ; il n'est soulevé que s'il est couché sur l'autre (penché de plus de 0,9 radian) ou si l'autre est couché par terre sous lui (plus bas que 0,12 taille). Quand c'est le défenseur qui passe par-dessus (projection), c'est lui qui est soulevé (`leve`), l'attaquant ne bouge pas. On ne repousse jamais l'attaquant à travers l'autre, de quel côté qu'il soit. Vitesse de suivi : 2,4 tailles par seconde. Limite connue des trois gestes : leurs poses ont été écrites pour des corps qui se traversent ; en mouvement, pendant l'entrée au contact (très rapide), les bustes peuvent encore se croiser un court instant (jusqu'à 0,10 taille), à régler avec les poses. **Arraché de tête** (11/12/2026) : à la fin, l'attaquant s'efface d'un pas sur le côté au lieu de reculer (il reculait de 2,2 m) ; le défenseur roule le long de lui et finit sur le dos à ses pieds, l'attaquant tourné vers lui, à 0,1 m de son point de départ.
+
+  (Les tailles sont des demi-largeurs : est-ouest × nord-sud.) Données : `src/monde/terrains.ts` (`sentiers` : la direction du pied de chaque sentier) ; règles : `src/moteur/relief.ts` ; chiffres : `REGLES.monde.relief.sentier` ; tests : `tests/sentiers.test.ts`. Modèles 3D à prévoir : le belvédère (plate-forme) et la balise de sentier ; en attendant, des formes simples.
+- **Cachettes rares des sommets** (Corentin, 10/12/2026). Des **objets rares pourront apparaître sur les montagnes**, à des endroits stratégiques : **en haut** (sur la plate-forme), **à mi-pente** sur le sentier des grands sommets (un replat), et **derrière** le sommet, au pied, loin de tout sentier. 22 emplacements, sur les 9 sommets : `REGLES.collectionObjets.cachettesRares`. Un test vérifie que chacun est sur la terre, libre, hors du flanc infranchissable, et qu'on y arrive à pied (`tests/cachettes-rares.test.ts`). **Pas encore branché** : ce ne sont que des emplacements. Il reste à décider quels objets rares y apparaissent (noms, images), à quel rythme, et à les relier aux trouvailles et à la sauvegarde.
+- **Le bunker caché** (Corentin, 09/12/2026 ; fermé puis ouvert : 10/12/2026). Derrière le Morne de l'est, sur l'Île principale, au même endroit du début à la fin. **Avant la fin du mode histoire : le bunker fermé**, à moitié caché sous un **gros rocher surmonté d'un cocotier**, porte blindée close, voyant rouge. Le joueur peut **se placer devant** : une fenêtre « Bunker fermé » dit que la porte est fermée et qu'elle attend quelque chose (un seul bouton, on n'entre pas). Quand le joueur a **fini le mode histoire** (ses 33 quêtes) : **le bunker ouvert**, le rocher a roulé sur le côté, le **cocotier est tombé au sol**, la porte est ouverte, voyant vert : on entre. Le chemin à pied jusqu'à la porte, depuis l'arrivée sur l'île, est vérifié par un test (le Morne de l'est, agrandi, ne le bouche pas). Deux modèles 3D sont à prévoir (fermé, ouvert) ; en attendant, deux dessins en formes simples. À l'intérieur, **Coco** annonce : « C'est en cours de construction ! Bravo et félicitations pour ton parcours, merci de faire partie de la team », et remet ses récompenses, **une seule fois** : **2 boosters épiques** et la **carte créateur Cocoach** (si le joueur l'a déjà : une carte légendaire à la place, comme pour une carte mystère). Aucun signe d'alerte ne le signale : il reste à découvrir, avec un seul indice, le **mot de fin d'histoire** : « On raconte qu'un cocotier est tombé derrière le Morne de l'est… », affiché sous le titre du Mode histoire terminé et répété par **Quentin**, sur la place, tant que les récompenses ne sont pas prises. La carte offerte est **provisoirement la carte Classique de Cocoach** : Corentin veut une **carte exclusive au bunker**, à créer quand son illustration sera prête. Réglages : `REGLES.corentin.bunker` ; règles : `src/moteur/corentin.ts` ; tests : `tests/corentin.test.ts`.
+- **Le commentateur du monde ouvert** (Corentin, 09/12/2026). Il s'appelle **J.M.** : un personnage toujours enthousiaste, à deux endroits : à côté de l'arbitre des tournois (Île Compétition) et à l'entrée de l'Île des Lutteurs. Il donne **une astuce de combat par jour** (la même pour tous). **L'avis** : à partir du lendemain de la première discussion (`delaiAvisJours`), il propose de laisser un avis sur le jeu, **une seule fois** : une note de 1 à 5 étoiles et un message (au moins 10 lettres ; un avis sans note ou vide n'est pas envoyé). L'avis reste « en attente » ; **tout avis validé par Corentin** donne une **carte mystère Légendaire** (au hasard parmi les Légendaires de la série de base), remise par le commentateur à la visite suivante, à ouvrir à la boîte aux lettres. Un avis refusé (insulte, hors sujet) ne donne rien, et on ne dit rien au joueur. **Le partage** : une fois l'avis déposé, il propose de partager un moment fort, au choix du joueur (ma dernière victoire, ma meilleure carte, mon niveau de coach) : l'affiche du jeu et le menu de partage du téléphone. Récompense à l'ouverture du partage, **une fois par jour** : 20 pièces et un booster rare (boîte aux lettres) ; on peut partager encore, sans récompense. Un signe d'alerte le signale quand l'avis est à proposer ou la carte à remettre. Réglages : `REGLES.commentateur` ; règles : `src/moteur/commentateur.ts`. **Pas encore branché** (demande le serveur, hors de la branche monde-ouvert) : l'envoi de l'avis à Corentin (notification dans sa boîte aux lettres, signal à l'app JARVIS) et sa validation ; dans l'aperçu d'essai, l'avis est validé tout seul à la visite suivante.
+- **Les deux arbitres du monde ouvert** (Corentin, 08/12/2026). **L'arbitre des tournois**, devant la Salle des tournois de l'Île Compétition, pose **une question par jour** sur le vrai règlement de la lutte (la même pour tous les joueurs, trois réponses proposées). Bonne réponse : 20 pièces, puis 10 de plus par jour de série (bonnes réponses d'affilée, jour après jour), au plus 80 pièces ; tous les 7 jours de série, un objet classique de niveau I en plus (de niveau II à partir de 28 jours). Mauvaise réponse, ou un jour sans répondre : rien, et la série repart de zéro. Une seule réponse par jour ; quand on lui reparle ensuite, il rappelle la question et explique la règle. **L'arbitre du club**, au dojo de la Maison du club, apprend le règlement : neuf sujets, proposés trois par trois, chaque leçon propose la suivante. Les trois réponses du quiz et les quatre boutons des sujets sont une exception voulue à la limite de deux choix par fenêtre. Les questions et les leçons (`src/moteur/reglement-lutte.ts`) sont **à relire par Corentin** et à revoir quand le règlement change. Chiffres : `REGLES.arbitre` ; règles : `src/moteur/arbitre.ts`.
+- **Malik, l'adversaire d'entraînement du monde** (Corentin, 08/12/2026) : dans la Maison du club. Le joueur
+  l'affronte avec son coach contre la carte Classique de Malik. **25 pièces par victoire, 5 victoires payées par
+  jour** ; seule une victoire compte (une défaite ne retire rien, on peut retenter). Il est plus fort à chaque
+  victoire du jour : ordinateur facile, normal, fort, fort + carte Légendaire, fort + carte Champion du Monde ; remis
+  à zéro le lendemain. Chiffres dans `REGLES.malik`, règles dans `src/moteur/malik.ts`, tests `tests/malik.test.ts`.
+  **Attaque aux jambes** (Corentin, 10/12/2026) : dans le monde seulement, Malik a toujours une attaque aux jambes.
+  Aux trois premiers affrontements (carte Épique), sa German suplex devient une **Double jambe** (coût habituel) ; aux
+  deux derniers il l'a déjà. Sa carte de collection ne change pas (`REGLES.malik.attaqueJambes`, `defMalik`).
+  Ces combats ne comptent pas pour la Carrière ni pour les jetons (quêtes : comme un combat rapide). Malik et la
+  Maison du club sont en alerte tant qu'il reste des affrontements à gagner aujourd'hui.
+- **Quentin, le champion de la place** : en alerte tant que le joueur ne lui a pas parlé une première fois
+  (`REGLES.mystere.premierContact`).
+- **Mercato saisonnier** (codé le 08/12/2026) : un double d'une carte de la collection la plus récente (aujourd'hui : Noël) contre une carte choisie dans la collection Classique (hors cartes cachées) ; on garde toujours au moins un exemplaire de la carte donnée ; la carte Classique arrive **au niveau du double** (Légendaire ou Champion du Monde) : nouvelle, elle arrive à ce niveau ; possédée plus bas, elle monte à ce niveau ; possédée à ce niveau ou plus haut, on reçoit un exemplaire en plus ; **un échange par jour** (`REGLES.mercato.parJour`). Règles : `src/moteur/mercato.ts`, tests : `tests/mercato.test.ts`. L'ancien transfert a disparu de la Boutique ; dans le monde, le marchand « Mercato saisonnier » ouvre ce rayon.
+- **Stand Yalouz** (branche monde-ouvert, codé le 08/12/2026) : du **1er au 15 janvier 2027 inclus**, les objets à la
+  marque Yalouz (les mêmes 30 que Nemea : mêmes effets, même bonus de série, `REGLES.objets.serieYalouz`) ; le stand
+  vend les niveaux I et II aux prix du stand Nemea (40 et 100 pièces, `REGLES.stands.yalouz`), pas de III ; ils ne
+  fusionnent pas. Onglet « Yalouz » des Objets de la Boutique ; dans le monde, les forains proposent « Stand Yalouz ».
+  Plusieurs stands peuvent être ouverts en même temps : les sponsors déjà là annoncent les nouveaux (codé chez les
+  forains), les nouveaux remercient les anciens (règle `voisinsDuStand`, dialogues de Yalouz et Yanis à écrire avec
+  l'Île d'événement). Jamais plus de 2 stands proposés par un forain. Règles : `src/moteur/stands.ts`, tests :
+  `tests/stands.test.ts`. Chaque objet Yalouz a son image (planches Y1 à Y3 découpées le 08/12/2026,
+  `outils/importer_objets_yalouz.py`), sur fond clair dans un cadre bleu marine à liseré blanc ; Yalouz doit valider
+  ces visuels avant la publication aux joueurs. Dans l'aperçu d'essai, le stand est ouvert en avance.
+- **Règle générale (décidée le 08/12/2026)** : certains personnages donnent une récompense à la fin de leur
+  premier dialogue (adversaires des hautes herbes, boss de la Carrière, personnages d'événement, Darius quand le
+  joueur progresse) ; leur reparler ensuite ouvre une **quête mystère** (dont 5 **easter eggs** au plus dans le jeu),
+  réussie en avançant de 2 à 5 paliers (histoire, niveau, défis, quêtes).
+- **Règles prévues pour le monde ouvert** (Corentin, 07/12/2026 ; pas encore codées, le jeu actuel ne change pas) :
+  - Équipe : toute carte possédée sauf la série de base (les 120 lutteurs des nations : adversaires et cartes de
+    collection). Une même personne peut exister dans plusieurs séries (Créateur, Noël, Classique…) avec des
+    statistiques et des actions différentes : jamais deux versions de la même personne dans l'équipe.
+  - Équipe façon Pokémon : 5 lutteurs + coach ; sac et cartes de l'équipe accessibles en se baladant ; dojo de l'équipe
+    dans la Maison du club, où l'on retrouve son équipe en personnages 3D pour régler ses cartes.
+  - Actions : une action de chaque famille (attaque, défense, contre, feinte) et l'action spéciale comme 5e action, de
+    la famille de la carte. À chaque montée de rareté, la nouvelle action remplace l'action de sa propre famille, ou le
+    joueur garde l'ancienne ; l'action remplacée ou refusée n'est plus jouable.
+  - Vieux sage : une petite salle de sport miteuse, cachée (easter egg), où l'on réapprend une action oubliée contre
+    un objet rare.
+  - Cartes : collection Classique gagnée en Carrière (défi bonus après le Champion d'une nation), puis dans les hautes
+    herbes ; boosters du monde limités aux lutteurs de la série de base déjà battus.
+  - Guidage façon Pokémon (objectif, signes au-dessus des personnages, flèche, carte) et easter eggs cachés dans les
+    dialogues (objets, cartes, duels spéciaux).
+### Les mondes qui s'ouvrent l'un après l'autre (Corentin, 12/12/2026)
+- **Le principe.** Les mondes (les aventures du Hall) se débloquent dans un ordre : Saint-Barth (SBH), puis New York
+  (USA), puis les suivants quand ils existeront. Il faut au moins le **mi-parcours** d'un monde pour débloquer la carte
+  du suivant. Règles : `src/moteur/mondes.ts` ; chiffres et textes : `REGLES.mondes` ; tests : `tests/mondes.test.ts`.
+- **Mi-parcours de Saint-Barth** : **2 pages complètes** de l'Album de l'archipel. Darius **appelle** alors le joueur
+  sur sa montre et lui **explique comment le rejoindre** (la piste de l'Île principale, le Hall WBC à côté de l'avion,
+  le guichet USA Adventure). Le guichet du monde suivant s'ouvre, et l'onglet « New York » apparaît dans la Collection.
+- **La visite guidée.** À l'arrivée, Darius fait un tour rapide (New York : l'héliport, Times Square, Central Park, la
+  Tour des Champions), dit qu'il aura bientôt besoin du joueur ici (un groupe de lutteurs a rejoint la ville, les
+  luttes traditionnelles font parler d'elles dans le monde entier), puis le **ramène au Hall** pour qu'il retourne finir
+  ses missions. Pendant la visite, le joueur ne se promène pas seul et aucune mission n'est active.
+- **Guichet refermé.** Après la visite, le guichet du monde suivant est fermé (JARVIS dit quoi faire) jusqu'à la fin de
+  l'aventure en cours.
+- **Fin de l'aventure de Saint-Barth** : battre les **cinq lutteurs de l'Île des Lutteurs** dans la semaine, une
+  première fois. Le guichet du monde suivant rouvre pour de bon : arènes, Tour des Champions, quêtes. Le message de
+  fin de combat l'annonce.
+- **Une aventure pas encore sortie** (USA Adventure aujourd'hui : seulement dans l'aperçu d'essai) reste « Bientôt »
+  pour les joueurs, quelle que soit leur avancée.
+
+### Le Hall d'accueil, l'aéroport WBC (monde ouvert, Corentin, 10/12/2026)
+- **Ce que c'est.** Le point d'accueil du jeu : un grand hall d'aéroport aux couleurs de WBC, qui regroupe les **annonces
+  officielles**, les **mises à jour** et les **modes de jeu**. Ce n'est pas un lieu en 3D : c'est une **scène à toucher**
+  (maquette 3 choisie par Corentin), vue en perspective, sans personnage à déplacer. Adresse `#hall` ; il vient avec le
+  monde ouvert (administrateur et aperçu d'essai, comme `#monde`). Règles : `src/moteur/hall.ts`, chiffres et textes :
+  `REGLES.hall`, écran : `src/page/ecrans/hall.ts`, tests : `tests/hall.test.ts`.
+- **Six guichets, un par aventure** (trois de chaque côté du hall). Un seul est ouvert :
+  | Guichet | Code | Ce qu'on y pratique | État |
+  |---|---|---|---|
+  | SBH Adventure | SBH | Le monde ouvert : l'archipel de Saint-Barth | Ouvert |
+  | JJB do Brazil Adventure | JJB | Grappling et JJB | Bientôt |
+  | Sénégal Adventure | SEN | Lutte gréco-romaine et beach wrestling | Bientôt |
+  | Japan Adventure | JPN | Lutte féminine et sumo | Bientôt |
+  | Russian Adventure | RUS | MMA | Bientôt |
+  | USA Adventure | USA | Lutte libre et folk wrestling | Bientôt |
+  Chaque guichet a sa couleur et son pictogramme (ni drapeau ni logo : une île, une ceinture nouée, un soleil sur le
+  sable, un portique, un octogone, un casque de lutte). Ouvrir une aventure plus tard : passer `ouverte` à vrai dans
+  `REGLES.hall.aventures`.
+- **Le guichet ouvert.** Il montre le passeport et la **carte d'embarquement** (vol WBC 001, du Hall d'accueil à l'Île
+  principale, porte A1, siège 1A, le nom du coach). Le joueur **glisse** la carte (un simple toucher ne suffit pas ;
+  glissée à moins de 80 %, elle revient) : le tampon se pose, le talon se déchire, et il arrive sur l'Île principale
+  **à côté de l'avion**, sur la piste.
+- **Un guichet fermé.** Sa fiche prend la couleur de son enseigne, dit « Bientôt » et ce qu'on y pratiquera ; JARVIS
+  explique (« Rideau baissé, Coach… ») et renvoie vers le guichet ouvert. Rien n'est gagné ni perdu.
+- **Le passeport de coach.** Six cases, une par aventure. Le **tampon** d'une aventure est posé au **premier
+  embarquement**, avec sa date (« SBH · 10 déc. ») ; il garde ensuite cette première date. JARVIS remet le passeport à
+  la première visite du hall. On le retrouve dans le hall (bouton « Passeport ») et dans le **Sac**.
+- **Les annonces du hall** (le panneau des départs, la borne, le bouton « Annonces »). Le hall ne réécrit rien : il
+  montre les annonces de JARVIS du chat général (`src/page/annonces-chat.ts` : les 2 premières du Kit communication
+  et la dernière annonce datée déjà sortie) et les 3 dernières mises à jour (`src/page/nouveautes.ts`), résumées en une
+  ligne ; « Tout lire » ouvre la fenêtre des nouveautés du jeu. Une **pastille** compte ce qui reste à lire : annonces
+  pas encore ouvertes au hall (retenues dans la sauvegarde) et mises à jour pas encore vues.
+- **Où arrive le joueur au lancement.** **Nouvelle partie : le hall**, puis l'embarquement, l'arrivée sur l'île et la
+  suite habituelle (choix du personnage, accueil de Darius…). **Ensuite, il reprend là où il était.** Un joueur
+  **d'avant le hall** (sa sauvegarde garde une place dans le monde ouvert) n'est pas renvoyé au hall : il reprend là où
+  il était et reçoit le tampon SBH, daté du jour où le jeu le lui donne.
+- **Revenir au hall.** Par la **piste de l'Île principale** (l'avion ou le petit terminal « Hall WBC » : « Retourner au
+  Hall »), ou par Menus (« Tous les modes » → Hall WBC). Du hall, « Menus » → « Retourner sur l'île » ramène là où il
+  était ; glisser sa carte au guichet fait arriver par la piste.
+- **La piste de l'Île principale.** Un clin d'œil à l'aéroport de Saint-Barth : une piste courte qui finit au bord de
+  l'eau, entre la rade du Port et la baie du nord, avec un petit avion posé et un petit terminal, reliés au chemin du
+  Port. Rien n'a été déplacé ; elle apparaît sur la Carte et la mini-carte. Positions : `REGLES.hall.piste`.
+- **Sauvegarde.** Un champ de plus, facultatif : `hall` (hall déjà vu, tampons et leur date, annonces lues). Une
+  sauvegarde plus ancienne se lit sans erreur ; un tampon d'une aventure inconnue (version plus récente) est gardé.
+- **Image du hall.** Le décor est dessiné en code. Une illustration déposée dans `public/ui/hall/hall.webp` le remplace
+  toute seule ; le jeu continue d'écrire lui-même les enseignes, les cadenas et le panneau des départs.
+- **Le compteur « joueurs qui ont testé »** (Corentin, 10/12/2026). Un petit afficheur d'aéroport en haut à droite du
+  hall (noir et or, comme le panneau des départs) : on voit juste le chiffre, qui **grimpe de 0 à sa valeur** à
+  l'arrivée (1,2 s, une fois par ouverture ; il attend la fin de l'écran de chargement ; pas d'animation si l'appareil
+  demande moins de mouvements). Au toucher : une bulle « **Nombre de joueurs qui ont testé !** », qui se referme au
+  toucher suivant, en touchant ailleurs, ou seule après 3,5 s. **D'où vient le chiffre** : le vrai jeu compte les
+  joueurs et le glisse dans l'adresse de la démo (`…/beta/?testeurs=128`) ; le hall le lit (un entier de 1 à
+  9 999 999, tout le reste est ignoré), le **garde sur l'appareil** pour les visites suivantes, puis le retire de
+  l'adresse. **La démo n'appelle aucun serveur.** Sans chiffre connu (aperçu claude.ai, première visite sans passer
+  par le vrai jeu) : **pas de compteur**, jamais de zéro. Réglages et textes : `REGLES.hall.compteur` ; règles :
+  `src/moteur/hall.ts` (`compteurHall`, `sansCompteur`, `compteurQuiGrimpe`).
+- **L'équipe de départ de la bêta** (Corentin, 10/12/2026 : « au lancement de la bêta 2.0 le joueur recommence le jeu
+  avec une équipe déjà prête et jouable de la série Classique »). Une **partie neuve** de la démo reçoit six cartes
+  de la série Classique (niveau Épique, une de chaque), déjà rangées : **Coach David** au bord du tapis, et cinq
+  Lutteurs : **Cocoach, Quentin, Malik, Christophe, Ameline**. Six nations, les quatre familles d'action spéciale
+  (contre, défense, attaque, feinte), deux lutteurs puissants et trois plus techniques ; +9 % de Force (bonus
+  d'équipe : même série). « Mon équipe » et l'équipe du monde sont rangées pareil ; les cartes de départ ordinaires
+  sont gardées. À la première visite du hall, une ligne sous le passeport : « Ton équipe de la série Classique est
+  prête : un Coach et cinq Lutteurs t'attendent. » **Une partie de bêta déjà commencée n'est jamais touchée**, ni la
+  vraie partie du joueur (la démo range tout à part, `outils/apercu-jeu/rangement.ts`). Liste : `REGLES.departBeta` ;
+  règles : `src/moteur/depart-beta.ts`, `src/page/depart-beta.ts` ; tests : `tests/depart-beta.test.ts`.
+
+### Maman de Coco et objets à collectionner (monde ouvert, Corentin, 10/12/2026)
+- **La Maman de Coco** se tient près de la Maison de Corentin, sur l'île principale. Chaque jour, elle demande de
+  retrouver une affaire que son fils a perdue. Il y en a 7, une par jour de la semaine : corde à sauter, casque,
+  écouteurs, chaussures de lutte, chapeau de paille, maillot de la salle d'entraînement, lunettes pour filmer ses séances.
+- Chaque affaire a **4 cachettes en tout**. Celle du jour est tirée parmi les lieux déjà ouverts au joueur (île
+  principale et ses maisons, îles dont le pont est libre). Seule la cachette du jour est visible.
+- On ramasse l'objet (il va dans le Sac), puis on le rapporte à la Maman : **40 pièces + l'objet en souvenir** (objet de
+  collection). Les 7 affaires rendues dans la même semaine : un booster Épique en plus.
+- **Objets à collectionner** : aucun effet en combat. Deux familles (10/12/2026, voir « Ludo : ce qu'il échange » plus bas) :
+  les **objets à échanger** (Exploration, Combats) occupent les places du Sac, **10 au plus** (5 jusqu'au 09/12) ; un de
+  plus, et le plus ancien d'entre eux part tout seul au **coffre-fort de la Maison du lutteur**. La **collection souvenir**
+  (Quêtes des personnages, Événements) est rangée à part : aucune place, pas de limite. L'objet de quête du jour ne part jamais au coffre.
+- Le coffre-fort s'ouvre en présentoir : chaque sorte trouvée, combien au coffre, combien dans le Sac, et « Vider mon Sac ».
+- Chiffres et textes : `REGLES.mamanCoco` et `REGLES.collectionObjets` (config.ts). Règles : `src/moteur/maman-coco.ts`,
+  `src/moteur/objets-collection.ts`. Tests : `tests/maman-coco.test.ts`.
+- L'objet de quête ne prend pas de place dans le Sac. Au coffre-fort, toucher un objet le reprend dans le Sac.
+- **Petits objets cachés** (09/12/2026) : 10 objets posés à des endroits discrets des îles (2 sur l'île principale),
+  à ramasser **une fois par semaine chacun** (ils reviennent tous le lundi) ; ils rejoignent la collection. Liste et positions : `REGLES.collectionObjets.caches`.
+- **Le brocanteur** (09/12/2026) : Ludo, le frère de Coco. Il **change de lieu chaque semaine** (6 étals : île
+  principale, Montagne, Compétition, Sociale, Sable, Lutteurs ; toujours dans un lieu ouvert au joueur).
+  Il échange **8 objets rares choisis par le joueur** (4 d'Exploration et 4 de Combats, voir « Ludo : ce qu'il échange »
+  plus bas) contre **quatre objets de lutteur de niveau III**, un par emplacement (maillot, tête, outil, chaussures),
+  tirés au hasard parmi les objets classiques.
+  (Jusqu'au 10/12/2026 : un Sac plein de 10 objets, quels qu'ils soient, tous repris.)
+  À l'écran, deux mots distincts : **objets rares** (objets de collection : objets cachés, objets des combats, souvenirs)
+  et **objets utilisables** (objets de lutteur à 3 niveaux, posés sur une carte). Le Sac montre les deux listes, séparées. Règles : `src/moteur/brocanteur.ts`, chiffres et textes : `REGLES.brocanteur`,
+  tests : `tests/brocanteur.test.ts`.
+- **Catégories des objets rares** (10/12/2026) : chaque objet rare a une catégorie, **l'activité qui permet de le
+  gagner**. Quatre catégories :
+  - **Exploration** : les petits objets cachés sur les îles et dans les montagnes (toute nouvelle cachette s'y range toute seule) ;
+  - **Combats** : une victoire contre un lutteur du monde (gardien de pont, Malik, Enzo Varga, un lutteur de l'Île des
+    Lutteurs) donne un objet rare (Sablier de combat, Jeton de face-à-face ou Petite coupe de vainqueur, au hasard) :
+    **1 par jour** (la première victoire du jour), **4 par semaine au plus** (3 jusqu'au 10/12/2026) ;
+  - **Quêtes des personnages** : les souvenirs de la Maman de Coco (1 par jour) ;
+  - **Événements** : le duel de Toto joué, gagné ou perdu (Plan griffonné de Toto, 1 par semaine), le Coureur des
+    événements battu sur toutes ses îles (Dossard du Coureur, 1 par événement), le bunker de Coco (Cadenas du bunker, une seule fois).
+- La catégorie se lit sur le nom de code de l'objet : rien de plus dans la sauvegarde, les objets déjà possédés
+  retrouvent leur catégorie. Le Sac ne note en plus que le compte des objets rares gagnés en combat (jour et semaine).
+- **Le Sac range les objets rares par catégorie** : pour chacune, combien il en porte et une phrase « où en trouver ».
+- **Ludo : ce qu'il échange** (QCM de Corentin, 10/12/2026) :
+  - Ludo **n'accepte que les objets rares d'Exploration et de Combats** (`REGLES.brocanteur.accepte`). L'échange demande
+    **4 objets d'Exploration ET 4 de Combats** (`parCategorie`), **choisis par le joueur** parmi ceux de son Sac.
+    **Seuls les 8 objets choisis partent** ; la récompense ne change pas (quatre objets de niveau III, un par emplacement).
+  - Les objets de **Quêtes des personnages** et d'**Événements** forment la **Collection souvenir** : ils se
+    collectionnent seulement (vitrine du Sac, coffre-fort), ne partent jamais chez Ludo, et auront un rôle plus tard.
+  - **Places du Sac** : les 10 places ne comptent que les objets à échanger. Un objet à échanger de plus : le plus
+    ancien objet à échanger part au coffre-fort. La Collection souvenir n'a **pas de limite** et rien n'en part tout
+    seul (« Vider mon Sac », au coffre-fort, range les deux familles ; un souvenir se reprend toujours du coffre).
+  - **Chez Ludo** : il dit ce qu'il prend et ce qu'il manque par catégorie (« Il te manque encore 1 objet d'Exploration
+    et 3 de Combats »). « Un tuyau, Ludo ? » : il dit ce qu'il ne prend pas et pourquoi (les souvenirs), puis où
+    chercher la catégorie la plus en retard. Quand rien ne manque : « Choisir mes 8 objets » ouvre l'**écran de choix** :
+    deux rangées (Exploration, Combats), on touche les objets pour en cocher 4 de chaque (compteurs « 2 / 4 »),
+    « Échanger » ne s'allume qu'une fois le choix complet, « Choisir pour moi » coche le coffre, puis les doubles, puis
+    les plus anciens ; une confirmation montre les 8 objets, puis la fenêtre de récompense s'ouvre.
+  - **Dans le Sac** : un bloc « À échanger chez Ludo » (progression « Exploration 3 / 4 · Combats 1 / 4 », places
+    prises, puis les deux catégories) et, à part, un bloc « Collection souvenir » (personnages, événements).
+  - **Ludo puise aussi dans le coffre-fort** (QCM de Corentin, 10/12/2026) : pour l'échange, il compte les objets
+    d'Exploration et de Combats du **Sac ET du coffre-fort** ; le joueur n'a plus à reprendre ses objets au coffre.
+    Les compteurs (dialogue, Sac, écran de choix) valent Sac + coffre. L'écran de choix montre aussi les objets du
+    coffre, avec une petite marque « coffre » (au plus 4 par sorte). « Choisir pour moi » prend d'abord dans le
+    coffre, puis les doubles du Sac, puis les plus anciens. L'échange retire l'objet du Sac s'il y a été choisi, sinon
+    du coffre. Les souvenirs, dans le Sac comme au coffre, ne bougent jamais.
+  - **Sauvegarde** : rien de nouveau n'y est écrit. Le Sac reste une seule liste ; la famille d'un objet se lit sur sa
+    catégorie. Un ancien Sac qui mélange tout est donc réparti tout seul, sans rien perdre.
+  - **Rythme** : les objets de Combats (1 par jour, **4 par semaine**, décidé par Corentin le 10/12/2026) fixent le
+    rythme : **un échange par semaine**, en quatre jours de victoire (avant le 10/12 : jusqu'à 2 par semaine pour un
+    joueur qui faisait tout).
+- Chiffres, noms et phrases : `REGLES.collectionObjets.categories` et `.gains`, `REGLES.brocanteur` (`accepte`,
+  `parCategorie`, `textes`). Règles : `src/moteur/objets-rares.ts`, `objets-collection.ts`, `brocanteur.ts`. Écrans :
+  `src/page/ecrans/sac-rares.ts`, `ludo-choix.ts`. Tests : `tests/objets-rares.test.ts`, `tests/brocanteur.test.ts`.
+
+### La collection dans le monde ouvert (Corentin, 10/12/2026 ; maquette validée « 5 idées »)
+La collection existante (présentoir à ruban, classeur, fiche d'une carte) ne change pas. Cinq nouveautés s'y ajoutent.
+- **Le Carnet des lutteurs.** Une fiche par lutteur : les 120 lutteurs (une page par nation) et une page « Archipel »
+  pour les lutteurs du monde hors des 120 (Tengiz, Pedro, Cocoach, Malik), soit 124 fiches. Une fiche a **quatre temps** :
+  croisé (on lui a parlé), affronté, battu, carte (elle est dans la collection). Tant qu'on ne l'a ni croisé ni affronté
+  et qu'on n'a pas sa carte : une ombre « ? ? ? ». Carte grise : croisé ou affronté. Carte en couleur : battu, ou carte
+  possédée. La fiche montre le nombre de discussions, de combats, de victoires et de défaites, la phrase du lutteur, et
+  où on l'a vu la première fois. Le Carnet suit : les gardiens des ponts, Malik, les fantômes de l'Île des Lutteurs
+  (le lutteur de leur carte), les adversaires de la Carrière, le lutteur de l'avis de recherche, les lutteurs du Club.
+  Il ne suit pas Enzo Varga, Toto, le Coureur ni le Défi du jour (ils jouent une carte sous leur propre nom).
+- **La carte se gagne sur le tapis.** La **première victoire** contre un lutteur du monde (gardien d'un pont, adversaire
+  de la Carrière, fantôme de l'Île des Lutteurs) donne **sa carte, si le joueur ne l'a pas** (une seule fois par
+  lutteur). Un **Légendaire** donne **5 fragments** de sa carte à la place (il en faut 20). Un Champion du Monde : rien.
+  Malik ne donne pas sa carte. Avant le combat, la carte est montrée « En jeu » dans la fenêtre du lutteur ; après, la
+  fenêtre « Victoire · Carte gagnée » la montre, puis la fenêtre « Nouvelle carte » habituelle propose de la ranger.
+  Les boosters ne changent pas.
+- **Ton club prend vie.** Les lutteurs dont le joueur a la carte sont dans la Maison du club, autour du Tapis de
+  l'équipe : son équipe d'abord, puis l'effectif du Club, **5 au plus**. Leur parler : « S'entraîner avec lui »
+  (un affrontement contre Malik, joué avec ce lutteur), « Voir sa carte », « Mon équipe ».
+- **L'Album de l'archipel.** Une page par île (7 pages) : les lutteurs à battre (gardiens du pont qui y mène ; Malik
+  sur l'Île principale), les personnages rencontrés (les habitants, et Toto quand il s'y cache), les trouvailles (les
+  petits objets cachés de l'île). Un lutteur compte quand il est battu, un personnage quand on lui a parlé, une
+  trouvaille quand on l'a ramassée (elle reste comptée même après l'échange chez le brocanteur). **Page complète : un
+  booster Épique**, une seule fois par page, envoyé au Coffre des récompenses, et le tampon doré de l'île. La Carte de
+  l'archipel montre le pourcentage de chaque île ouverte et le total de l'album.
+- **Les avis de recherche.** Dès qu'un premier pont est ouvert : chaque lundi, un lutteur **Épique** se cache sur une île
+  ouverte au joueur (une semaine sur quatre : un **Légendaire**). Trois habitants des îles ouvertes ont chacun un
+  indice (son île, sa nation, son style). Le trouver, puis le battre : **un combat par jour**, force « normal ».
+  Victoire : **60 pièces et sa carte** (Légendaire : **10 fragments**). Il repart le dimanche soir.
+  **C'est un combat du monde comme les autres** (Corentin, 10/12/2026) : le joueur lutte avec les niveaux du monde
+  (Mon lutteur à son niveau, ou un Lutteur de l'équipe du monde à son niveau de carte, bonus d'équipe du monde et du
+  Coach compris), et le combat donne l'expérience de tout combat du monde (+20 victoire, +8 défaite, partagée dans
+  l'équipe du monde). Avant : ni niveaux ni expérience.
+- **Où les trouver.** Le Carnet et l'Album : au Vestiaire (élément « Carnet des lutteurs »), dans le Sac (bouton), et
+  l'Album depuis la Carte de l'archipel. L'avis de recherche : l'affiche à côté du Tableau des quêtes, sur l'Île principale.
+- Chiffres et textes : `REGLES.carnet`, `REGLES.clubVivant`, `REGLES.album`, `REGLES.avisRecherche` (config.ts). Règles :
+  `src/moteur/carnet.ts`, `club-vivant.ts`, `album.ts`, `avis-recherche.ts`. Lien avec la sauvegarde :
+  `src/page/carnet-monde.ts` (champs `carnet` et `avis`, lus avec tolérance). Écrans : `src/page/ecrans/collection-monde.ts`.
+  Tests : `tests/carnet.test.ts`, `album.test.ts`, `avis-recherche.test.ts`, `club-vivant.test.ts`, `carnet-monde.test.ts`.
+
+### Mon lutteur dans le monde ouvert : niveau, expérience, points (Corentin, 10/12/2026)
+- **Dans le monde ouvert seulement**, la carte Personnage du joueur (« Mon lutteur ») n'a plus de rareté : c'est son
+  **niveau** (1 à 30) qui fait sa force. **Hors du monde** (Carrière, combats classés, en ligne, tournois, Collection
+  classique, serveur), rien ne change : sa rareté, ses fusions et ses buffs comptent comme avant (`REGLES.personnage`).
+- **Expérience** : victoire dans un combat du monde **+20**, défaite **+8** quand Mon lutteur lutte lui-même ;
+  **la moitié (+10 / +4) quand une autre carte de l'équipe du monde lutte et qu'il regarde du bord du tapis**
+  (cartes à niveaux, 10/12/2026 ; avant : rien) ; un combat abandonné ne donne rien ; quête du jour finie **+50** ; quête d'un personnage du monde
+  (Maman de Coco, félicitations, quête mystère) **+50** ; île finie (son pont libéré : Montagne, Compétition, Sociale,
+  Sable) **+200**, quel que soit le lutteur qui a battu le gardien. Niveau 2 : 100 d'expérience, puis 10 de plus à
+  chaque niveau (niveau 30 : 6 960 en tout).
+- **Points** : **2 points par niveau gagné** (58 au niveau 30), à placer soi-même. **Force** : 1 point = +5, de 150
+  à 230. **Récupération** : 2 points = +1 %, de 45 % à 58 %. **Endurance** : 4 points = +1, de 54 à 60 (3e réglage,
+  10/12/2026 ; avant : 57 %, 6 points = +1, 59). Il faudrait
+  66 points pour tout monter : le joueur choisit son style. Une île finie ne donne pas de point (seulement de
+  l'expérience). **Points reprenables** (Corentin, 10/12/2026) : le bouton « Reprendre mes points » remet tous les
+  points placés dans la réserve, gratuitement, quand on veut, après une confirmation ; le joueur les replace ensuite.
+- **En combat dans le monde** (gardiens, Malik, rival, Coureur, lutteurs de l'île, Toto), quand le joueur joue son
+  lutteur : ses chiffres sont ceux de son niveau (ni fusion ni buff) ; ses actions, son deck et ses objets restent les
+  siens ; le bonus d'équipe du monde et le bonus du coach s'ajoutent (sauf chez Toto, comme avant ; voir « Cartes à
+  niveaux »).
+- **Équilibre mesuré** (`npx tsx scripts/simuler-mon-lutteur.ts`, même méthode que la puissance des cartes) : niveau 1
+  = 41 % de victoires (une commune faible : 39 % ; moyenne des communes : 46 %) ; niveau 30 = de 69,4 % à 71,8 % selon
+  la répartition, 70,1 % en répartition équilibrée : **au niveau maximum, Mon lutteur est au-dessus d'une Légendaire à
+  son plafond** (niveau 25 : 66,2 % ; fusionnée en Champion du Monde, niveau 30 : 68,5 % ; mesure
+  `npx tsx scripts/simuler-cartes-niveaux.ts`), c'est la récompense d'avoir tout fait (Corentin, 10/12/2026 ; le
+  premier réglage s'arrêtait entre 55 % et 61 %, le deuxième entre 65 % et 70 %). Les chiffres d'exemple de la maquette (150 / 36 % / 46, plafonds
+  240 / 60 % / 66) donnaient 11 % au niveau 1 et près de 80 % au niveau 30 : ils ont été remplacés.
+- **Carte « Le galon »** (dans le monde : sac à dos, choix du lutteur) : illustration sur toute la carte, cadre orange
+  avec un galon de plus dans les coins tous les 10 niveaux, écusson « NIV. » à la place du médaillon de puissance,
+  barre d'expérience, pas de rareté. Cadre, écusson et barre sont dessinés en code en attendant les illustrations.
+  **En combat du monde** (Corentin, 10/12/2026) : quand Mon lutteur est sur le tapis, sa carte du face-à-face et celle
+  de l'écran de victoire montrent ce cadre et son niveau, à la place de « Commune » et du médaillon de puissance.
+  Hors du monde, sa carte habituelle.
+- **Sac à dos, « la fiche en tête »** : le bloc Mon lutteur en haut (niveau, expérience, trois chiffres, pastille
+  « N points à placer »), puis le Coach et l'équipe du monde avec leurs niveaux (voir « Cartes à niveaux »), puis les objets. Le bloc ouvre
+  l'écran des points (un « + » par chiffre, « Remettre à zéro » avant de valider, « Valider », confirmation, et
+  « Reprendre mes points » quand des points sont déjà placés) et la carte en grand. Sans carte Personnage : un bouton « Créer mon lutteur ».
+- **Annonces** : l'écran de fin d'un combat du monde dit l'expérience gagnée ; au retour dans le monde, une petite
+  fenêtre la rappelle, et un niveau gagné propose « Placer mes points » ou « Plus tard » (annoncé une seule fois).
+- **Skin de combattant en hologramme** : un lutteur du sac ou du choix qui porte un style posé sur sa carte (style de
+  série affiché, ou style d'une carte Champion) montre une **pastille irisée** « Skin » ; la toucher ouvre sa carte
+  en grand avec une silhouette bleutée translucide qui tourne (animation légère, figée si le téléphone demande moins
+  d'animations). Aucun nouveau moyen d'obtenir un skin.
+- **Sauvegarde** : champ facultatif `monLutteur` (expérience, points placés, dernier niveau annoncé). Une ancienne
+  sauvegarde se lit sans erreur (niveau 1, 0 point) ; l'expérience des îles se déduit des ponts ouverts (jamais comptée
+  deux fois) ; les champs inconnus sont gardés.
+- Chiffres et textes : `REGLES.monLutteur`. Règles : `src/moteur/mon-lutteur.ts` ; lien avec la sauvegarde :
+  `src/page/mon-lutteur.ts` ; carte : `src/page/carte-galon.ts` ; écrans : `src/page/ecrans/mon-lutteur.ts` ;
+  tests : `tests/mon-lutteur.test.ts`.
+
+### Prendre le dos après une esquive aux jambes (monde ouvert seulement, Corentin, 10/12/2026)
+- **Où** : dans les combats lancés depuis le monde ouvert seulement (Malik, les gardiens des ponts, les lutteurs de
+  l'Île des Lutteurs, l'avis de recherche, le Rival, Toto, le Coureur). Carrière, combats classés, entre amis, en
+  ligne, tournois, championnat, combat rapide, tutoriels : **rien ne change**, la règle n'y existe pas.
+- **Quand** : une attaque aux jambes (**Simple jambe**, **Double jambe**, **1 jambe 2 jambe**, en version normale ou
+  spéciale) est **esquivée** (l'action Esquive l'évite ; une attaque qui rate toute seule ne compte pas, ni une
+  attaque arrêtée par une Parade, une Défense ou un Sprawl), **et cette esquive a donné la Vision de jeu** à celui
+  qui esquive (le tirage 1 fois sur 2 de l'Esquive, qui existe déjà : aucun second tirage ; réponse de Corentin du
+  10/12/2026). Sans la Vision de jeu : pas d'occasion. Réglage `condition` (« vision » ; « toujours » : à chaque fois).
+- **Quoi** : celui qui a esquivé voit un petit bouton « Prendre le dos +2 » dans la case du tour, pendant
+  **1,5 seconde** ; un liseré se vide pendant ce temps, puis le bouton disparaît seul. Touché à temps : **+2 points**
+  tout de suite (ligne du récit « … passe dans le dos de … après son esquive », score mis à jour, image du passage
+  arrière). Pas touché, ou l'action suivante choisie avant : rien.
+- **Ce qui ne change pas** : les effets de l'Esquive (Vision de jeu 1 fois sur 2, l'attaquant ne peut ni parer ni
+  défendre au tour suivant, pas de récupération) et tout le reste du tour.
+- **L'ordinateur** qui esquive a la même occasion, à la même condition (la Vision de jeu). Il la saisit selon son
+  niveau : **facile jamais, normal 1 fois sur 3, fort 2 fois sur 3** (réponse de Corentin du 10/12/2026). Le joueur
+  le voit : ligne du récit, +2 au score adverse, image du passage arrière en bleu.
+- **Écart de 10 points** (réponse de Corentin du 10/12/2026) : si ces 2 points font 10 d'écart, la période s'arrête
+  **tout de suite** par supériorité technique (le combat, si c'était la période décisive), pour le joueur comme pour
+  l'ordinateur, par la même règle qu'en fin de tour ; la pause de fin de période s'affiche comme d'habitude.
+- **Cas limites** : pas d'occasion quand le tour a déjà fini la période ou le combat ; pas de bouton dans un combat
+  joué en automatique.
+- **Combat rejoué** : la prise de dos est notée dans le rapport du combat (après quel tour, par qui, au bout de
+  combien de millisecondes) ; le combat se rejoue à l'identique. Un combat hors du monde a exactement le même
+  rapport et le même déroulé qu'avant.
+- Chiffres : `REGLES.priseDeDos` (`actif`, `points` 2, `dureeMs` 1500, `attaques`, `condition` « vision »,
+  `chanceOrdi` facile 0, normal 1/3, fort 2/3 ; l'expert du monde ouvert : 2/3, `REGLES.cerveau.niveauExpert.chanceDos`). Règle :
+  `src/moteur/combat.ts` (`occasionDos`, `prendreLeDos`, `ordiPrendLeDos`, `finParEcart`) ; l'option `monde` du combat est éteinte
+  par défaut et posée par les lanceurs du monde (`src/page/ecrans/combat.ts`). Tests : `tests/prise-de-dos.test.ts`.
+
+### Combat « BD à glisser » (monde ouvert, Corentin, 11/12/2026) — le combat par défaut du monde
+
+- **Décision** : le combat 3D au chrono n'atteindra pas le niveau visuel voulu avec nos outils. Le combat du monde
+  devient un combat à choix en cases de bande dessinée, habillage « ton WBC ». Pour l'instant : **Malik**
+  (`REGLES.combatBD.adversaires`) ; les autres combats du monde restent en cartes en attendant.
+- **Les règles ne changent pas** : ce sont celles du combat de cartes (les deux choisissent, `jouerTour` juge : points,
+  endurance, précision, périodes, tombé). L'ordinateur est celui des cartes, au niveau de l'adversaire du monde.
+  Plus tard : quelques combats d'histoire écrits à la main en plus (choix « un mélange »).
+- **Le geste** : on glisse la case centrale vers une famille (haut : attaque, bas : défense, gauche : feinte, droite :
+  contre ; glissé d'au moins 40 px), ou on touche l'étiquette. Les actions de la famille s'affichent en petites cases :
+  on en touche une. Lutte, Second souffle et Fuite stratégique restent en petits boutons sous la case.
+- **Le déroulé** : 1 l'avatar du joueur en hologramme face à l'adversaire (2,6 s, après l'écran « Le combat va
+  commencer… ») ; 2 le choix ; 3 la case de la technique (les deux actions, « BAM ! +n » si je marque, « AÏE ! +n » si
+  j'encaisse, « PFF… » sinon, et les lignes du journal du tour) ; on touche pour tourner la page ; à la fin, de nouveau
+  l'hologramme (Victoire / Défaite), puis **la planche du combat** (une case par tour : les deux actions et le score),
+  puis l'écran de fin habituel (récompenses, retour au monde).
+- **Les avatars hologrammes** (Corentin, 11/12/2026) : chaque joueur a son avatar en hologramme dans son coin, à côté
+  de son nom, de ses points et de son endurance. Il a une humeur, montrée par sa couleur, son mouvement et un petit
+  visage : **joyeux** (il vient de marquer ; ou il a gagné), **énervé** (il vient d'encaisser), **fatigué** (zone
+  rouge), **triste** (mené de 4 points ou plus ; ou il a perdu), sinon concentré. Dans cet ordre de priorité.
+  Provisoire : la vignette de la carte teintée ; les vraies expressions dessinées sont à produire.
+- **Les lutteurs en 3D, en pied** (Corentin, 12/12/2026) : montrés avec leur modèle normal, sans teinte d'hologramme
+  (`src/monde/hologramme.ts`, réglages `REGLES.combatBD.hologramme`). **Au début** : les deux lutteurs en garde, face
+  à face, le skin du joueur à gauche, le personnage adverse à droite. **À la fin** : l'arbitre du club, au milieu, lève
+  le bras du gagnant ; le perdant, de l'autre côté, baisse la tête. Si la 3D ne vient pas, les portraits restent.
+  **Tous les combats du monde** passent en BD (Corentin, 12/12/2026 ; liste `REGLES.combatBD.adversaires` : Malik,
+  gardiens des ponts, rival de la montagne, coureur de l'île, Toto, lutteurs fantômes de l'île, avis de recherche,
+  tour) : chacun montre le personnage 3D qu'on croise dans le monde ; un adversaire sans modèle (avis, tour) prend
+  le mannequin bleu (`persoSecours`).
+- **Endurance en pourcentage** (Corentin, 12/12/2026, combat BD seulement) : en plus de la fraîcheur, les trois autres
+  comparaisons d'endurance comparent la part d'endurance qui reste (endurance / maximum), pas les points bruts : le
+  bonus de l'attaque à deux fois plus d'endurance, la chance de tombé et la défense contre le German suplex.
+  Les coins gardent le visage avec l'humeur.
+- **Combos et spéciales visibles** (même jour) : l'action qui déclencherait un combo porte l'étiquette « Combo » et
+  pulse en orange ; l'action jouable en spéciale porte « ★ Spéciale » et scintille en or. La famille qui en cache une
+  a une pastille lumineuse (orange, or, ou les deux), visible avant de glisser. Dans la case de la technique : « Combo ! »
+  ou « ★ Spéciale » en grand.
+- **Pas de mèche contre l'ordinateur** (on prend son temps). En ligne (à faire) : 10 s, la même case chez les deux,
+  choix cachés ; pas de réponse = action ratée.
+- **Habillage par lieu** : un thème par lieu du monde ou par cadre (arène, dehors…), choisi par `themeCombatBD`
+  (`themeParLieu`, `themeParCadre`) ; pour l'instant un seul thème, « wbc ».
+- **Provisoire** : les grandes cases dessinées n'existent pas encore (illustration du lieu, portrait de l'adversaire et
+  logos des actions à la place). « Prendre le dos » n'est pas encore proposé dans ce format.
+- **Règles propres au combat BD** (Corentin, QCM du 11/12/2026 ; chiffres dans `REGLES.combatBD.regles`). Le jeu de
+  cartes classique ne les applique pas.
+  - **Plus frais, en énergie perdue** : quand les deux jouent la même famille, on compare l'énergie perdue par chacun
+    en pourcentage de sa propre réserve. L'emporte celui qui en a perdu le moins, avec au moins **10 points d'écart**
+    (21 % perdu contre 31 % perdu). Moins de 10 points : personne ne marque.
+  - **Grosse attaque à préparer** : une attaque de coût 5 ou plus est verrouillée tant qu'il n'y a pas d'**ouverture**.
+    L'ouverture vient d'une feinte ou d'une défense réussie au tour d'avant et dure un tour. Les attaques de coût 4 ou
+    moins restent libres. Un combo ou une action spéciale se passent d'ouverture.
+  - **Défense ratée** : pas de feinte au tour suivant.
+  - **Contre réussi** : l'adversaire ne peut pas défendre au tour suivant. Ce verrou remplace, en combat BD, l'ancien
+    blocage du Contre (« ni contrer ni relancer »).
+  - **Un seul verrou à la fois** : ces deux verrous ne s'ajoutent pas à un blocage déjà posé par une action.
+  - **À l'écran** : cadenas sur la famille verrouillée ; les grosses attaques fermées restent visibles, grisées, avec
+    l'étiquette « À préparer » ; quand l'ouverture est là, elles portent l'étiquette turquoise « Ouverte » et la famille
+    Attaque a une pastille turquoise.
+  - **Coup de base** (QCM du 12/12/2026) : en combat BD, tout lutteur a l'action Attaque (coût 4, 2 points), toujours
+    libre. Sans elle, 65 lutteurs sur 120 n'avaient aucune attaque jouable sans préparation.
+  - **Recharge** (même QCM) : après usage, une action de coût 5 ou 6 attend **1 tour**, une action de coût 7 ou 8 attend
+    **2 tours** ; les actions de coût 4 ou moins n'attendent pas. Après un contre, réussi ou non, **toute la famille
+    Contre attend 1 tour**. Une période neuve remet les recharges à zéro. La recharge ferme aussi la version spéciale.
+    À l'écran : l'action reste visible, grisée.
+  - **Légende des cases fermées** (Corentin, 12/12/2026) : toute action que le joueur ne peut pas jouer reste visible
+    dans sa famille, grisée, avec une phrase courte qui dit pourquoi : « Ta défense a raté », « Tu viens d'être
+    contré », « Bloqué par l'adversaire », « Recharge : 1 tour », « Réussis d'abord une feinte ou une défense »,
+    « Pas assez d'énergie » (`REGLES.combatBD.textes.blocages`).
+  - **Action perdante** (Corentin, 12/12/2026) : en combat BD, l'action qui perd le duel ne marque rien et n'applique
+    aucun effet. La Parade battue par un contre ou une feinte ne prend pas son point (le jeu classique garde sa règle).
+  - **Bonus d'ouverture** (QCM du 12/12/2026) : une grosse attaque réussie sur une ouverture marque **2 points de
+    plus**. **Plafond** : en combat BD, une action ne marque jamais plus de **8 points** d'un coup.
+  - **Action spéciale à préparer** (même QCM) : elle n'est jouable qu'après une **feinte réussie** (ou le déclencheur
+    de l'atout de style), pendant 1 tour ; la jouer consomme la préparation. Sa recharge de 3 tours reste. Fermée, elle
+    a sa case grisée dans sa famille, avec la légende (« Réussis d'abord une feinte », « Recharge : 2 tours »).
+  - **Atout de style** (même QCM ; `REGLES.combatBD.regles.atouts`) : chaque lutteur a un atout selon son style,
+    rappelé d'une ligne au début du combat.
+    - Attaquant : un contre réussi prépare aussi la grosse attaque et la spéciale.
+    - Contreur : une défense réussie prépare aussi la spéciale.
+    - Finisseur : une petite attaque réussie prépare aussi la grosse attaque et la spéciale.
+    - Technicien : sa préparation dure 2 tours au lieu d'1.
+    - Endurant : ses recharges durent 1 tour de moins.
+    - Rusé : une feinte réussie enlève 1 tour à ses recharges en cours.
+    - Équilibré : pas d'atout.
+  - **L'ordinateur** respecte ces règles. Quand il tient une grosse attaque ouverte ou une spéciale préparée, il la
+    joue souvent (`ordi.envieGrosse` 65 %, `ordi.envieSpeciale` 50 %) plutôt que le choix prudent de son cerveau.
+- Le tapis 3D au chrono reste dans le code, en réserve (le robot l'essaie encore avec `TAPIS=1`).
+
+### Combat au chrono sur le tapis 3D (monde ouvert, Corentin, 10/12/2026)
+
+Règles choisies par Corentin en QCM le 10/12/2026. **Codées sans affichage** (`src/moteur/combat-chrono.ts`, chiffres dans
+`REGLES.combatChrono`, tests `tests/combat-chrono.test.ts`) : le tapis, les touches et les animations ne sont pas encore
+faits. Le combat de cartes ne change pas.
+
+- **Le temps** : plus de tours. 3 périodes de 45 secondes réelles ; le joueur voit un chrono de 3 minutes qui défile
+  4 fois plus vite. Le chrono tourne tout le temps, aussi pendant la fenêtre de réponse et pendant l'action. Une
+  technique partie avant la fin du temps va au bout (à confirmer).
+- **Victoire** : comme en cartes. 2 périodes gagnées sur 3 ; 10 points d'écart arrêtent la période ; à égalité au
+  temps écoulé, le départage des cartes.
+- **Lancer** : les lutteurs se déplacent sur un tapis rond (9 m, à confirmer). On lance une technique seulement à
+  portée (1,5 m). **Toutes les actions peuvent être lancées**, défenses et contres compris (Corentin, 11/12/2026).
+- **Répondre** : l'autre a 2,5 s (2 s si la technique part de moins de 1 m ; 1,5 s et 1 s jusqu'au 11/12/2026, trop court pour Corentin). L'échange est alors jugé comme un tour de
+  cartes. Sans réponse à temps : l'attaque passe comme contre une action ratée, sans coût d'endurance pour lui.
+- **Ce que voit celui qui répond** : contre un adversaire facile, le nom de la technique ; normal, le début du geste ;
+  fort et expert, un simple signal.
+- **Recharge d'une touche** : son coût × 0,5 s en zone verte, 0,75 s en orange, 1 s en rouge (zone du lutteur au
+  moment où il joue). Les autres touches restent prêtes.
+- **Endurance** : elle revient en continu, plus vite hors de portée de l'adversaire (chiffres à régler par simulation).
+- **Sortie de zone** : un pied hors du cercle, en marchant ou poussé (celui qui encaisse recule de 0,4 m par point
+  marqué ; 0,4 m depuis la simulation du 11/12/2026, choix de Corentin) : 1 point pour l'autre, retour des deux au centre. L'action « Sortie de zone » reste (son point, puis
+  retour au centre).
+- **L'action à l'écran** (Corentin, 11/12/2026) : seule l'action qui réussit se joue ; si aucune ne réussit, rien ne se
+  joue. Les durées des scènes validées sont toutes raccourcies dans la même proportion (2,5 s → 1,8 s) : 1,44 s pour une
+  défense ou une feinte, 1,8 s pour une attaque ou un contre, 2,16 s pour une grosse attaque (4 points et plus). Le
+  tableau scène par scène viendra avec l'affichage. Personne n'agit pendant ce temps ; le chrono tourne.
+- **Passivité** (Corentin, 11/12/2026) : 15 secondes sans jouer d'attaque (1 minute au chrono affiché) donnent 1 point
+  à l'autre ; celle des cartes reste aussi (3 échanges de suite sans attaquer).
+- **L'ordinateur sur le tapis** (Corentin, 11/12/2026 ; `src/moteur/cerveau-tapis.ts`, `REGLES.combatChrono.ordi`,
+  `tests/cerveau-tapis.test.ts`). Le choix de l'action reste celui du cerveau des combats du monde.
+  - Il se déplace selon son style et son niveau : l'Attaquant et le Finisseur viennent au contact ; l'Équilibré se place
+    juste à portée ; le Contreur et l'Endurant tiennent le centre et laissent venir (5 s, puis ils y vont) ; le Rusé et le
+    Technicien entrent puis ressortent après chaque échange. Le facile va à 60 % de la vitesse, le normal à 80 %. La vitesse de déplacement est de 2 m par seconde au plus, pour tous (2,5 jusqu'au 11/12/2026 ; choix de Corentin : plus dur de fuir ou de contourner).
+  - À portée, il hésite avant de lancer : facile 2 à 3 s, normal 1 à 2 s, fort et expert 0,5 à 1 s (l'expert lançait presque tout de suite jusqu'au 11/12/2026 : celui qui lance le premier se découvre, cela le rendait plus facile à battre).
+    Quand une technique arrive, son temps de réaction dépend de son niveau : facile 1,6 à 2,4 s (de très près, où la
+    fenêtre ne dure que 2 s, il lui arrive donc de ne pas répondre à temps), normal 0,5 à 1 s, fort 0,3 à 0,6 s, expert
+    0,2 à 0,4 s.
+  - Il évite la passivité : à 4 s de la pénalité des 15 s, ou après 2 échanges sans attaquer, il va au contact et
+    lance une attaque. Le facile l'oublie presque toujours (9 fois sur 10) ; les autres jamais.
+  - En zone rouge, normal, fort et expert reculent 3 s hors de portée pour souffler (pas plus d'une fois toutes les
+    9 s) ; le facile jamais. Il ne joue jamais la Fuite stratégique.
+  - Le bord : le facile n'y fait pas attention ; le normal évite de sortir ; le fort et l'expert évitent le bord et se
+    placent entre le centre et le joueur pour le pousser dehors.
+- **La reprise** : après un échange et son action à l'écran, personne ne peut lancer pendant 1 s ; on se replace.
+- **Mesure** (`npm run tapis`, 11/12/2026, 1 000 combats par niveau, joueur simulé qui sait jouer, cartes au hasard) :
+  73,7 % de victoires contre le facile (cible 80 %), 62,8 % contre le normal (60 %), 48,3 % contre le fort (45 %),
+  39,6 % contre l'expert (mesure refaite à 2 m par seconde). Un combat dure environ 1 minute, 8 à 9 échanges par période ; une période sur trois va au
+  bout de ses 45 s, les autres s'arrêtent à 10 points d'écart ou par un tombé, comme en combat de cartes.
+- **Second souffle sur le tapis** (Corentin, 11/12/2026 ; `REGLES.combatChrono.souffle`) : une touche, une fois par combat, sous
+  25 d'endurance comme en cartes, hors d'un échange. Le lutteur reste 2 s sans bouger, sans lancer, sans répondre et sans
+  récupération continue, puis reçoit ses 15 d'endurance d'un coup. Si l'adversaire lance une technique pendant ce temps,
+  il n'y a pas de fenêtre de réponse : l'échange est jugé tout de suite comme en cartes (il reçoit quand même son
+  endurance, et une attaque rapporte 1 point de plus à l'adversaire). Une période qui finit pendant le souffle ne le dépense pas.
+- **Lutte sur le tapis** : l'action de secours, comme en cartes. La touche n'existe que si plus aucune action n'est payable ;
+  elle sert à lancer ou à répondre, ne recharge pas, et l'échange est jugé comme en cartes (3 chances sur 10 de marquer 1
+  ou 2 points). Elle ne se joue pas à l'écran comme une action réussie.
+- **L'ordinateur** joue les deux. Normal, fort et expert s'écartent à 2,5 m avant de prendre leur Second souffle, et foncent
+  attaquer un adversaire qui souffle ; le facile le prend sur place quand son cerveau le choisit et ne punit pas. Tous
+  lancent la Lutte quand ils ne peuvent plus rien payer.
+- **Mesure après ces ajouts** (`npm run tapis -- 1000`) : facile 78,6 %, normal 65,0 %, fort 48,1 %, expert 32,7 %. Par
+  combat, chacun prend son Second souffle environ une fois sur deux et se fait attaquer pendant une fois sur quatre ;
+  la Lutte reste rare (moins de 0,2 par combat).
+- **L'écran du combat au chrono** (Corentin, 11/12/2026 ; `REGLES.combatChrono.ecran`, `src/page/ecrans/combat-tapis.ts`,
+  `src/monde/tapis.ts`, poses dans `src/moteur/poses-tapis.ts`). Première version, contre Malik seulement
+  (`ecran.adversaires`) : son combat ne s'ouvre plus sur l'écran de cartes mais sur le tapis.
+  - **Le tapis** : un cercle de lutte (centre jaune, zone orange, tour bleu) posé sur l'illustration « entraînement »,
+    caméra fixe de côté, les deux lutteurs toujours à l'écran. Chaque lutteur a le modèle 3D que le jeu lui connaît (le
+    skin du joueur, le personnage de l'adversaire) ; sans modèle, une silhouette rouge ou bleue.
+  - **Le départ** : après l'écran de chargement, quand les deux modèles sont là (6 s au plus), « Prêts ? » puis « Luttez ! » :
+    le chrono ne tourne pas avant.
+  - **Déplacement** : le doigt posé sur le tapis fait manette (46 px de course pour la vitesse maximale) ; à droite de
+    l'écran = à droite du tapis, vers le bas = vers soi. Au clavier : les flèches.
+  - **Touches** : une rangée de familles (Attaque, Défense, Contre, Feinte, et « Secours » pour le Second souffle, la Lutte
+    et la Fuite stratégique, visible seulement quand l'une d'elles est disponible) ; toucher une famille ouvre ses
+    actions au-dessus (nom, points, temps de recharge restant ; l'action spéciale a son étoile). Une famille sans action
+    prête est estompée ; pendant une fenêtre de réponse, les familles prêtes clignotent.
+  - **Fenêtre de réponse** : une jauge qui se vide (« Réponds ! ») ; au-dessus de l'adversaire, ce qu'on sait de sa
+    technique selon son niveau : son nom, sa famille, ou « ! ».
+  - **En haut** : noms, scores, périodes gagnées, chrono de 3 minutes, endurance des deux (verte, orange, rouge). Sous le
+    score, « Attaque ! Passivité dans N s » à 5 s de la pénalité. Les dernières lignes du combat passent au-dessus des touches.
+  - **Les poses**, par code en attendant les vraies scènes : la garde de lutte (une jambe devant, une derrière, les deux
+    fléchies), le balancement des jambes en déplacement, les bras tendus quand une technique part, la pose du Second
+    souffle, et pour l'action réussie un geste par famille pendant que l'autre bascule.
+  - **Prendre le dos** : le bouton s'affiche 1,5 s après une esquive aux jambes, comme en cartes.
+  - **La fin** : le résultat est rangé comme celui d'un combat de cartes ; l'arbitre puis l'écran de fin habituel
+    (pièces de Malik, retour au monde). La croix en haut à droite abandonne le combat (perdu, rien n'est compté).
+  - Essai automatique : `TAPIS=1 node outils/apercu-jeu/essai.mjs`.
+- **Accélération (Corentin, 11/12/2026).** Les lutteurs vont à 2 m/s ; après 1 seconde de déplacement sans s'arrêter,
+  celui qui court à fond passe à 3 m/s. Il s'arrête (ou une technique part) : il repart à 2 m/s.
+- **Poussée au contact (Corentin, 11/12/2026).** Les lutteurs ne se traversent pas : à 0,6 m, ils se touchent. Celui qui
+  avance sur l'autre le fait reculer s'il pousse plus fort. La poussée vaut la force de la carte × la part d'endurance
+  qui reste × l'élan (celui qui ne recule pas résiste au moins à 60 %). Le recul va jusqu'à 1,5 m/s, selon l'écart des
+  deux poussées. Pousser coûte 1 point d'endurance par seconde. Poussé hors du cercle : sortie de zone (1 point, retour
+  au centre). L'ordinateur pousse dès le niveau normal, quand il domine d'au moins 15 % et qu'il est en zone verte.
+- **Les touches (Corentin, 11/12/2026).** On touche une famille : ses actions s'ouvrent juste au-dessus, en ronds à
+  icône (le logo de l'action, son nom, ses points, les secondes de recharge). L'action touchée part et la famille se
+  referme. Quand une technique adverse part : un « ! » saute au-dessus de la tête de l'adversaire et les familles qui
+  peuvent répondre brillent fort. À portée, sans rien en cours, les familles prêtes brillent doucement.
+- **Fluidité (Corentin, 11/12/2026, lot 1-2-3).**
+  - **Action favorite** (revue par Corentin le 11/12/2026) : chaque famille a sa favorite, la dernière action jouée
+    de cette famille (au début, la première de la liste). Le rond de la favorite est **toujours affiché juste
+    au-dessus de sa famille** : on le touche, elle part. Toucher la famille ouvre **toutes** ses actions, empilées
+    au-dessus (la favorite en bas) ; retoucher la famille les referme. Plus d'appui long.
+  - **Recharge** : un cercle sombre qui se vide sur le rond de l'action, sur la favorite comme dans la
+    liste ouverte. Plus de secondes écrites.
+  - **Impact** : au sommet du geste de l'action réussie, 0,1 s d'arrêt sur image (pas en ligne), un zoom, une secousse
+    et un éclair (doré pour moi, rouge contre moi) ; un son quand je marque, quand je bloque, quand j'encaisse, quand
+    je lance, et une alerte quand la technique adverse part.
+- **À deux, en ligne (étape 6).** Le téléphone qui crée la salle
+  arbitre : lui seul fait tourner les règles et tire le hasard. L'invité envoie où il va et ses actions (15 fois par
+  seconde), et reçoit l'état complet du combat (10 fois par seconde). Une action de l'invité est numérotée et répétée
+  jusqu'à ce que l'hôte l'ait reçue ; elle n'est jouée qu'une fois. Compte à rebours de 3 secondes quand les deux
+  joueurs sont là. Un invité muet depuis 3 secondes ne bouge plus ; depuis 10 secondes, il a quitté le combat et
+  l'autre gagne (de même si l'hôte ne répond plus pendant 10 secondes, côté invité). Un message illisible, trop long
+  ou trafiqué est ignoré. Chiffres : `REGLES.combatChrono.ligne` ; code : `src/moteur/tapis-ligne.ts`.
+  - **La salle (mode caché, essai).** Dans « Combat entre amis », l'administrateur (et lui seul) voit « Créer une salle
+    chrono » : le tapis s'ouvre avec un code de **5 lettres** (une salle de cartes en a 4). L'ami tape ce code dans
+    « Rejoindre ton ami » : 5 lettres ouvrent le tapis. Compte à rebours 3, 2, 1 quand les deux sont là.
+  - Cartes de base pour les deux : chacun lutte avec son lutteur du monde (sinon son coach, sinon une carte de base
+    qu'il possède), dans sa version de base, sans fusion ni objets. Aucune récompense, rien n'est compté.
+    (Corentin, 11/12/2026 : gardé ainsi pour l'essai ; à revoir quand le mode s'ouvrira aux joueurs.)
+  - Chacun se voit à gauche de l'écran : pour l'invité, le tapis est montré d'un demi-tour. De la technique de l'ami
+    qui part, on ne voit qu'un signal « ! » (Corentin, QCM du 11/12/2026). L'ami a pour l'instant le modèle 3D de Malik.
+  - La croix quitte le combat : l'autre gagne. Écran de fin simple : Victoire, Défaite ou Connexion perdue, périodes
+    et points, retour à « Combat entre amis ».
+  - **Maison du club** : pour l'administrateur, le Tapis de l'équipe propose aussi « Combat au chrono avec un ami
+    (essai) », qui ouvre « Combat entre amis ». Les joueurs ne voient que « Voir mon équipe ».
+  - **Coupure** : sans nouvelles de l'autre depuis 1,5 s, l'écran affiche « … ne répond plus… on attend » ; le combat
+    reprend tout seul si le lien revient avant 10 s. Une page rechargée quitte le combat.
+  - Les messages passent par les relais publics du combat entre amis (pas de serveur du jeu).
+    Essai automatique à deux joueurs : `node outils/apercu-jeu/essai-ligne.mjs` (`QUITTE=1`, `RETARD=300`, `PERTE=0.2`).
+- Pas encore fait : le choix de la caméra dans un réglage, les vraies scènes d'action, les autres adversaires sur le tapis,
+  en ligne : le choix de sa carte, le vrai modèle 3D de l'ami, la revanche, la reprise après une page rechargée.
+
+### Le lutteur dirigé par le jeu : le cerveau et les styles (monde ouvert, Corentin, 10/12/2026)
+
+- **Où** : seulement dans les combats du monde ouvert (option `monde` du combat ; pas le combat en enchaînement). Tous les autres modes gardent l'ancien ordinateur, exactement (test sur 600 combats à graines fixes : même déroulé qu'avant).
+- **Un seul cerveau** pour les 3 niveaux, et pour le niveau « expert » de quelques boss. Avant de choisir, il joue le tour « à blanc » avec les vraies règles du combat, pour chacune de ses actions face à chacune des actions possibles de l'adversaire, puis note la situation obtenue (sa chance de gagner le combat). Il connaît donc toutes les règles du combat sans les recopier : points, écart de 10 points, tombé, endurance et zones, précision, combos, actions spéciales, passivité, Luttes d'affilée, second souffle, sortie de zone, bras tiré, bonus de fin de période, prise de dos.
+- **Ce qu'il regarde dans une situation** : le score et les périodes gagnées ; le nombre de tours restants (une avance pèse plus en fin de période : en tête au dernier tour il défend, mené il tente sa grosse attaque) ; son endurance et celle de l'adversaire, avec ce que coûte chaque zone ; ce qu'il a « en réserve » (bonus de feinte, combo prêt, Vision de jeu, action bloquée, menace de passivité, Luttes d'affilée) ; l'occasion de prendre le dos.
+- **Ce qu'il devine de l'adversaire** : il ne voit jamais l'action du joueur. Il mélange les habitudes du joueur (ses 6 dernières familles d'actions) et ce qu'un bon joueur ferait à sa place. Avec la Vision de jeu, il ne reçoit que les 2 actions montrées, sans savoir laquelle est la vraie. Le fort sait aussi quand c'est le joueur qui a la Vision de jeu.
+- **Il ne triche pas** : mêmes cartes, mêmes chiffres, mêmes règles que le joueur, à tous les niveaux.
+- **La Fuite** : il ne fuit jamais, à aucun niveau (`REGLES.cerveau.fuite` éteint ; confirmé par Corentin le 10/12/2026). Le joueur, lui, garde sa Fuite stratégique.
+- **Les 3 niveaux** viennent du même cerveau :
+  - **Fort** : aucune erreur de débutant. Il lit bien, mais ne joue pas toujours son meilleur choix (plus deux choix se valent, plus il hésite entre les deux) : c'est ce réglage qui laisse 45 % de victoires au joueur expérimenté.
+  - **Normal** : il lit moins bien (moins de tirages, lit peu les habitudes) et fait parfois les erreurs du facile.
+  - **Facile** : des erreurs de débutant qui ont un sens, chacune seulement dans la situation où elle existe : s'entêter (refaire la même action qu'au tour d'avant), attaquer fatigué (dans l'orange ou le rouge), oublier de finir un combo, laisser filer une avance (attaquer encore en tête), gaspiller son action spéciale dès qu'il peut ou l'oublier, mal utiliser la Vision de jeu (ne pas regarder, ou croire que la 1re action montrée est la vraie). Entre deux erreurs, il joue correctement.
+- **Expert** (Corentin, 10/12/2026) : le cerveau à pleine puissance. Il sait tout ce que sait le fort, **sans retenue** (il joue toujours son meilleur choix : `hesitation` 0) et **sans aucune erreur** (ni erreur de débutant, ni erreur de Vision de jeu). Il ne triche toujours pas et ne fuit pas. **Réservé à Toto et au dernier gardien de pont** (Levan, le dernier des trois gardiens du pont de l'Île de Sable ; liste : `REGLES.cerveau.niveauExpert.personnages`). Il n'existe pas hors du monde ; pour tout le reste du jeu (récompenses, rapport du combat), ces deux combats restent des combats « fort ». Prendre le dos : comme le fort, 2 fois sur 3 (`REGLES.cerveau.niveauExpert.chanceDos` ; pas de réponse de Corentin sur ce point). Mesuré (cartes aux quatre familles d'actions) : le joueur expérimenté gagne **19,3 %** des combats contre l'expert (cartes au hasard), un débutant 15,6 %.
+- **Fréquence des erreurs** (`REGLES.cerveau.niveaux`), facile / normal : s'entêter 75 % / 42 % ; attaquer fatigué 70 % / 20 % ; oublier un combo 70 % / 25 % ; laisser filer une avance 70 % / 20 % ; oublier l'action spéciale 80 % / 30 % ; la gaspiller 20 % / 10 % ; ne pas regarder la Vision de jeu 40 % / 10 % ; croire la 1re action montrée 60 % / 25 %. Fort et expert : 0 partout. Hésitation (plus elle est grande, plus il s'écarte de son meilleur choix) : facile 0,6 ; normal 0,36 ; fort 0,28 ; expert 0.
+- **Mesures** (`npm run niveaux -- 2000`, 2 000 combats du monde par case, cartes au hasard, graines fixes ; avant = l'ancien ordinateur, après = le cerveau) : taux de victoire du joueur simulé.
+
+| Adversaire | Joueur au hasard | Joueur à habitudes | Joueur expérimenté | Cible |
+|---|---|---|---|---|
+| Facile | 57,3 % → 55,8 % | 49,2 % → 53,8 % | 77,3 % → **76,4 %** | 80 % (non tenue, voir plus bas) |
+| Normal | 49,3 % → 41,8 % | 44,4 % → 37,8 % | 69,6 % → **60,2 %** | 60 % |
+| Fort | 31,4 % → 26,7 % | 27,8 % → 22,1 % | 55,5 % → **45,4 %** | 45 % |
+| Expert | — → 15,6 % | — → 13,3 % | — → **19,3 %** | aucune (pleine puissance) |
+
+  (Mesuré le 10/12/2026 avec les cartes aux quatre familles d'actions, après le deuxième reréglage.)
+
+  **Reréglage du 10/12/2026** (décision de Corentin : le joueur expérimenté simulé fuit au dernier tour d'une période quand il mène). Taux du joueur expérimenté contre le cerveau, 2 000 combats par case :
+
+| Adversaire | Anciens réglages, joueur sans fuite | Anciens réglages, joueur qui fuit | Nouveaux réglages, joueur qui fuit | Cible |
+|---|---|---|---|---|
+| Facile | 80,3 % | 81,4 % | **80,3 %** | 80 % |
+| Normal | 60,0 % | 61,9 % | **60,4 %** | 60 % |
+| Fort | 46,0 % | 47,0 % | **45,6 %** | 45 % |
+
+  Ce qui a bougé : l'hésitation du facile 0,5 → 0,38, du normal 0,3 → 0,26, du fort 0,33 → 0,28 ; s'entêter du normal 38 % → 37 %. L'entêtement du facile (75 %) n'a pas bougé (pas de réponse de Corentin). `npm run niveaux -- 2000 --sans-fuite` remesure avec l'ancien joueur simulé.
+
+  **Deuxième reréglage du 10/12/2026** (les cartes sont passées aux quatre familles d'actions : 34 lutteurs changés, endurances reréglées ; l'adversaire est devenu plus dur au facile et au normal). Joueur expérimenté contre le cerveau, 2 000 combats par case :
+
+| Adversaire | Nouvelles cartes, avant reréglage | Après reréglage | Cible |
+|---|---|---|---|
+| Facile | 74,8 % | **76,4 %** | 80 % |
+| Normal | 55,6 % | **60,2 %** | 60 % |
+| Fort | 45,4 % | **45,4 %** (inchangé) | 45 % |
+| Expert | 19,3 % | **19,3 %** (inchangé) | aucune |
+
+  Ce qui a bougé : hésitation du facile 0,38 → 0,6 ; hésitation du normal 0,26 → 0,36 et son entêtement 37 % → 42 %. Fort et expert : rien. **Le facile ne tient pas sa cible** : sans toucher à son entêtement (75 %, pas de réponse de Corentin), on ne dépasse pas 76,4 % avec un réglage raisonnable (hésitation 0,9 : 76,4 % ; hésitation 5, autant dire au hasard : 77,9 % ; erreurs de débutant à 85 % : 75,7 %). Proposé à Corentin, non appliqué : entêtement du facile 75 % → 82 % (avec l'hésitation 0,6 : 79,2 %) ; ou 84 % en remettant l'hésitation à 0,38 : 79,6 %.
+
+  Le joueur « expérimenté » simulé calcule la meilleure réponse aux habitudes de l'adversaire, lit honnêtement la Vision de jeu (les 2 actions montrées), tente sa grosse attaque quand il est mené, et prend le dos 85 fois sur 100. **Au dernier tour d'une période, quand il mène, il prend la Fuite stratégique** si la règle de la Fuite le permet sans rien lui coûter : c'est sa première fuite de la période (la 2e retire 1 point), et, s'il est menacé de passivité (ce tour sans attaque donnerait 1 point à l'adversaire), il garde son avance malgré ce point ; sinon il défend (`fuitEnTete`, `scripts/outils-mesure.ts` ; tests : `tests/joueur-simule.test.ts`). Il fuit 0,3 fois par combat en moyenne. L'adversaire, lui, ne fuit jamais.
+- **Lire deux tours devant** : essayé (`profondeur: 2`), pas de gain mesuré sur 150 combats, et 15 à 30 fois plus lent. Laissé éteint ; le réglage existe.
+- **Temps de réflexion** (`npx tsx scripts/temps-cerveau.ts`, sur l'ordinateur de mesure) : fort 2,8 ms en moyenne, 99 décisions sur 100 sous 7,5 ms, pire cas 17 ms ; normal 1,2 ms ; facile 0,4 ms. L'expert réfléchit aussi vite que le fort (même nombre de tirages ; mesuré côte à côte sur 100 combats : 3,9 ms contre 4,0 ms). Un téléphone est 3 à 5 fois plus lent : cela reste sous un dixième de seconde. Non mesuré sur un vrai iPhone.
+- **Un style de lutte par adversaire du monde** (`REGLES.cerveau.styles`, `REGLES.cerveau.stylesMonde`, règle : `src/moteur/styles.ts`). Le style donne un penchant, il ne rend ni plus fort ni plus bête (un attaquant défend quand même son avance au dernier tour). **Le style est montré au joueur** (Corentin, 10/12/2026) sur la fiche de l'adversaire, c'est-à-dire la fenêtre qui propose le combat dans le monde (Malik, le Rival, Toto, le Coureur, les gardiens, l'Île des Lutteurs, l'avis de recherche) : sous sa phrase, un encart « Style de lutte », un mot et une courte phrase. Ce n'est pas un bouton. Le mot montré est toujours celui du style que le cerveau joue. Les six mots et leurs phrases (`REGLES.cerveau.styles`, `nom` et `phrase`) : **Attaquant** « Il attaque sans arrêt et défend peu. » ; **Contreur** « Il attend ton attaque pour la contrer. » ; **Endurant** « Il ménage son endurance et tient jusqu'au bout. » ; **Rusé** « Il feinte souvent pour te tromper. » ; **Technicien** « Il enchaîne ses actions pour placer ses combos. » ; **Finisseur** « Il cherche à placer son action spéciale. » (Le style « Équilibré » n'est porté par aucun adversaire ; s'il l'était : « Il fait un peu de tout, sans point faible marqué. ») Le style est noté dans le rapport du combat, qui se rejoue à l'identique.
+
+| Style | Ce qu'il fait | Facile | Normal | Fort | Expert |
+|---|---|---|---|---|---|
+| Équilibré | aucun penchant | 74,5 % | 60,3 % | 44,3 % | 19,8 % |
+| Attaquant | attaque plus, défend moins, tient moins à son endurance | 73,7 % | 60,7 % | 43,5 % | 28,5 % |
+| Contreur | contre plus, défend un peu plus, attaque moins | 74,0 % | 60,7 % | 46,2 % | 41,5 % |
+| Endurant | défend un peu plus, garde sa barre d'endurance | 74,5 % | 60,5 % | 45,8 % | 19,2 % |
+| Rusé | feinte plus | 74,3 % | 60,7 % | 45,3 % | 24,8 % |
+| Technicien | cherche ses combos, sort un peu plus son action spéciale | 74,3 % | 60,0 % | 44,0 % | 19,8 % |
+| Finisseur | sort son action spéciale, attaque un peu plus | 74,7 % | 59,0 % | 45,7 % | 22,2 % |
+
+  (taux de victoire du joueur expérimenté, qui fuit en tête au dernier tour, `npm run styles -- 600`, 600 combats par case, mesuré le 10/12/2026 après le deuxième reréglage, cartes aux quatre familles : aux trois niveaux, tous les styles restent à moins de 2 points du style équilibré. **À savoir : en expert, le style pèse bien plus**, parce que l'expert n'hésite jamais et suit donc toujours son penchant : un expert contreur laisse 41,5 % de victoires au lieu de 19,8 %. Toto (contreur) et Levan (finisseur) gardent leur style ; question posée à Corentin.)
+- **Les personnages** : Malik attaquant ; Enzo Varga (le Rival) technicien ; Toto contreur ; le Coureur endurant ; les gardiens Tengiz attaquant, Pedro rusé, Bakary finisseur, Jasur rusé, Almaz contreur, Kian endurant, Levan finisseur ; Cocoach technicien. Les autres (Île des Lutteurs, avis de recherche) : style déduit de la carte, d'abord d'un mot de son style écrit (technicien, suplex, contre, feinte, endurance, pression), sinon de la famille de son action spéciale.
+
+| Adversaire | Style | Niveau | Avec son style | Sans style |
+|---|---|---|---|---|
+| Malik | Attaquant | facile / normal / fort | 67,0 % / 47,3 % / 30,0 % | 69,5 % / 45,3 % / 26,3 % |
+| Enzo Varga, le Rival (grade 1) | Technicien | facile / normal | 72,8 % / 47,0 % | 72,8 % / 47,7 % |
+| Enzo Varga, le Rival (grade 2) | Technicien | normal / fort | 41,0 % / 20,8 % | 41,3 % / 21,8 % |
+| Toto | Contreur | **expert** | 18,0 % | 9,3 % |
+| Le Coureur | Endurant | normal | 63,0 % | 61,8 % |
+| Tengiz (gardien) | Attaquant | facile | 76,8 % | 76,0 % |
+| Pedro (gardien) | Rusé | normal | 66,7 % | 63,3 % |
+| Bakary (gardien) | Finisseur | normal | 49,2 % | 48,5 % |
+| Jasur (gardien) | Rusé | normal | 60,7 % | 56,8 % |
+| Almaz (gardien) | Contreur | normal | 59,0 % | 59,0 % |
+| Kian (gardien) | Endurant | normal | 48,8 % | 49,5 % |
+| Levan (gardien) | Finisseur | **expert** | 16,2 % | 8,7 % |
+| Cocoach | Technicien | facile | 73,8 % | 74,0 % |
+
+  (600 combats par ligne, mesuré le 10/12/2026 après le deuxième reréglage, cartes aux quatre familles, le joueur expérimenté avec une carte au hasard contre la carte du personnage ; les écarts entre personnages viennent de leurs cartes et de leur niveau, peu du style, sauf en expert. **À savoir : avec les nouvelles cartes, le Rival est bien plus dur** (grade 1 facile : 93 % → 73 % ; grade 2 fort : 39 % → 21 %) et Bakary aussi (73 % → 49 %) : cela vient de leurs cartes, pas du cerveau.)
+- Code : `src/moteur/cerveau.ts` (le cerveau), `src/moteur/styles.ts`, `REGLES.cerveau` ; branchement `src/page/partie.ts` (`choixOrdi`, `reactionOrdi`) et `src/page/ecrans/combat.ts` (le style du personnage). Tests : `tests/cerveau.test.ts` (un test par savoir), `tests/cerveau-expert.test.ts` (le niveau expert, un test par règle), `tests/joueur-simule.test.ts` (la Fuite du joueur simulé), `tests/styles-lutte.test.ts` (dont le mot et la phrase montrés au joueur), `tests/cerveau-hors-monde.test.ts` (rien ne change hors du monde ; combat du monde rejoué à l'identique).
+
+### Cartes à niveaux et équipe du monde (Corentin, 10/12/2026)
+Les 12 choix de Corentin sur la maquette. **Tout ceci vaut dans le monde ouvert seulement** : combats classés, entre
+amis, tournois, championnat, guerre de clan, Carrière, puissance des cartes et serveur ne changent pas.
+- **Chaque carte a un niveau dans le monde.** La rareté du moment (fusion comprise) fixe le niveau le plus haut :
+  Commune **10**, Rare **15**, Épique **20**, Légendaire **25**, Champion du Monde **30**. Même courbe d'expérience que
+  Mon lutteur (100 pour le niveau 2, puis 10 de plus à chaque niveau ; 1 260 au niveau 10, 6 960 au niveau 30). Au
+  plafond, l'expérience en trop n'est pas gardée.
+- **Gain par niveau, automatique** : **+1 Force** par niveau, **+1 % de Récupération** tous les 10 niveaux,
+  **+1 Endurance** tous les 20 niveaux (rien à placer).
+- **Fusion dans le monde** : elle relève le plafond (la carte change de rareté) et débloque ses actions ; **son bonus
+  en % ne s'ajoute pas** aux chiffres dans le monde. Étoiles, fragments, doubles et boosters : inchangés. Les buffs
+  posés sur une carte comptent dans le monde comme ailleurs (non tranché par Corentin : comportement d'avant gardé).
+- **Équipe du monde** : **Mon lutteur** (une place à lui, en tête) + **1 Coach** + **5 Lutteurs**. Elle est **à part
+  de « Mon équipe »** (qui reste l'équipe des tournois, du championnat vérifié par le serveur et des combats en
+  ligne) : la changer ne touche ni « Mon équipe » ni le Club. Les places de Lutteurs s'ouvrent comme celles de
+  « Mon équipe » (mode histoire, Club). Les Lutteurs se choisissent dans l'effectif du Club et les cartes de
+  « Mon équipe » (toute la Collection tant que le Club est fermé).
+- **Coachs et Lutteurs** : sont Coachs seulement les cartes des six personnes qui portent la mention « Coach » :
+  **Coach David, Sensei Tony, Micka, Eric, Aldric, Pedro** (toutes leurs cartes : Créateur, Classique, Noël, Summer).
+  Toutes les autres cartes sont des Lutteurs. Une carte Coach ne se pose qu'à la place de Coach ; un Lutteur ne s'y
+  pose pas.
+- **Le Coach** reste au bord du tapis : il **ne lutte pas**, il compte pour le bonus d'équipe du monde, il prend sa
+  part d'expérience, et il donne **+1 % de Force à l'équipe tous les 10 niveaux** (3 % au plus). Ce bonus et le bonus
+  d'équipe du monde (calculé sur le Coach et les Lutteurs, mêmes paliers que partout) s'appliquent à celui qui lutte.
+- **Sans carte Coach : Darius tient la place**, offert par défaut (aucune carte n'est donnée). Il monte en niveau
+  comme un Coach (même expérience, même bonus de Force, jusqu'au niveau 30) ; il ne compte pas pour le bonus d'équipe.
+  Son image « tenue de coach WBC » n'existe pas encore : l'illustration actuelle de Darius est utilisée.
+- **Partage de l'expérience** à chaque combat du monde (gardiens, Malik, rival, Coureur, lutteurs de l'île, Toto, et
+  l'avis de recherche depuis le 10/12/2026 ; la liste : `REGLES.cartesNiveaux.combats`) :
+  la carte qui lutte **100 %** (+20 victoire, +8 défaite) ; les autres Lutteurs de l'équipe du monde, le Coach, et
+  Mon lutteur s'il ne lutte pas : **50 %** (+10 / +4). Les cartes restées au Club : rien.
+- **Qui lutte** : devant un adversaire du monde, « Commencer avec mon lutteur » envoie Mon lutteur (sinon le premier
+  Lutteur de l'équipe du monde) ; « Faire intervenir mon équipe » propose Mon lutteur puis les Lutteurs, jamais le Coach.
+- **Une personne, plusieurs skins** : les cartes d'une même personne (Créateur, Classique, Noël, Summer, Grand
+  Champion, Marques) partagent **un seul niveau** ; chaque skin garde ses chiffres, ses actions et son plafond ; une
+  personne n'a **qu'une place** dans l'équipe du monde. Les cartes à plusieurs personnes (TEAM NEMEA, JO & PROZIS,
+  Cocoach WBC Game) comptent à part en attendant la décision.
+- **Rangement doux** : la première fois, l'équipe du monde est faite à partir de « Mon équipe » (carte Personnage à
+  la place de Mon lutteur, première carte Coach à la place de Coach, les autres en Lutteurs, une carte par personne).
+  Darius l'explique dans une fenêtre, **une seule fois** (« Voir mon équipe » / « Compris »). Rien n'est retiré.
+- **Le tapis « Mon équipe » du monde ouvre l'équipe du monde** (Corentin, 10/12/2026 ; avant : l'équipe des
+  tournois). « Voir mon équipe » (tapis de la Maison du club) et « Mon équipe » (Eric, au Vestiaire) montrent Mon
+  lutteur, le Coach (ou Darius) et les Lutteurs, avec leurs niveaux, comme dans le sac à dos ; toucher une carte ou
+  une place ouvre le choix. L'équipe des tournois (le tapis à cinq places, ses onglets 1 à 5) reste accessible par le
+  bouton « Mon équipe des tournois », en bas de cet écran.
+- **Écrans** : dans le sac à dos, le Coach (niveau, bonus de Force, prochain palier) et les Lutteurs, chacun avec une
+  pastille « niv. » et une barre d'expérience (bleue au plafond), un « Comment ça marche ? » dépliable ; à la fin d'un
+  combat du monde, le bloc « Expérience de l'équipe » (un nom, un rôle, un niveau, une barre et un gain par ligne).
+- **Sauvegarde** : champ facultatif `equipeMonde` (Coach, Lutteurs, expérience par personne, rangement, « vu »).
+  Valeurs vérifiées à la lecture ; ce que la version ne connaît pas dans ce champ est gardé.
+- Chiffres et textes : `REGLES.cartesNiveaux`. Règles : `src/moteur/cartes-niveaux.ts` ; lien avec la sauvegarde :
+  `src/page/equipe-monde.ts` ; écrans : `src/page/ecrans/equipe-monde.ts`, `sac.ts`, `fin.ts` ; mesure :
+  `scripts/simuler-cartes-niveaux.ts` ; tests : `tests/cartes-niveaux.test.ts`.
+
+### La Tour des Champions universitaires (carte USA, New York ; Corentin, 10/12/2026)
+
+Un bâtiment de Midtown (aucun nom ni logo d'une vraie fédération). Son hall propose quatre épreuves. Le joueur y lutte avec
+son lutteur ou une carte de son équipe du monde ; chaque combat donne de l'expérience comme les autres combats du monde.
+Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour` ; tests : `tests/tour.test.ts`, `tests/tour-montee.test.ts`.
+Tous les chiffres ci-dessous sont **à confirmer** après essais (simulations : `scripts/simuler-tour.ts`, `scripts/simuler-montee.ts`).
+
+- **Le tableau des champions** : 5 combats d'affilée, une défaite élimine ; 15 pièces par combat gagné, 150 pour le titre.
+- **Les 30 étages** : un champion des États-Unis tous les 5 étages ; une défaite renvoie au début du palier ;
+  10 pièces par étage, 60 par champion, 300 au sommet.
+- **Sans filet** : on monte sans s'arrêter, l'Endurance ne revient qu'à moitié entre deux combats (jamais moins de la moitié
+  au départ) ; 15 pièces par étage ; le record est gardé.
+- **La grande montée (250 étages)**, inspirée des tours de combat des dessins animés (mécanique seulement, aucun nom repris) :
+  - Un **combat de classement** : gagné, il envoie à l'étage 10, 30 ou 50 selon l'écart de points (0, 4 ou 8 points d'avance).
+    Perdu, il est à refaire.
+  - **Étages 10 à 190** : une victoire fait monter de 10 étages, une défaite en fait descendre 10 (jamais sous l'étage 10).
+    Une victoire rapporte 1 pièce par étage (étage 150 : 150 pièces).
+  - **Étage 100** : la clé d'une chambre, 200 pièces, une seule fois. La chambre est une **pièce à visiter** : dans le hall,
+    « L'ascenseur des chambres » est fermé sans la clé (il dit comment l'obtenir) et y monte avec. On y trouve le lit, la
+    fenêtre sur New York et le carnet de la tour (où en est le joueur dans les quatre épreuves). La clé est gardée même si
+    l'on redescend sous l'étage 100.
+  - **Étage 200** : plus de pièces, on lutte pour la gloire. **10 victoires avant 4 défaites** donnent le droit de défier un
+    maître d'étage ; à la 4e défaite, retour à l'étage 190, compteurs remis à zéro. Plus de **90 jours** sans lutter : retour à
+    l'étage 190 aussi. Chaque victoire a 1 chance sur 4 de donner un objet classique de niveau 1.
+  - **21 maîtres d'étage**, des étages 230 à 250 (des cartes Légendaires, toujours les mêmes ; le dernier est le Légendaire
+    des États-Unis). Battre un maître, c'est prendre son étage ; un maître défie ensuite l'étage au-dessus et ne redescend plus.
+  - **Étage 250** : champion de la tour, 1 000 pièces, une seule fois.
+  - Force des adversaires : ordinateur facile jusqu'à l'étage 90, normal jusqu'à l'étage 229 (cartes de niveau 1 à 3),
+    fort pour les maîtres (cartes de niveau 5).
+- **Les lutteurs de la tour dans les maisons** : six lutteurs américains, un par maison (Club, Boutique, Maison du lutteur,
+  Vestiaire, Forge, École). Chacun dit à quel étage on le trouve et raconte une anecdote. **Une fois par semaine chacun**
+  (du lundi au dimanche, gagné ou perdu), on peut l'affronter, à la force de son étage : 80 pièces pour une victoire, et
+  1 chance sur 4 d'un objet classique de niveau 1. Ils ne sont visibles que si la carte USA est ouverte au joueur.
+
+### Le plan de New York, « plan B » (Corentin, 11/12/2026)
+
+Règles : `src/moteur/ville.ts` ; chiffres : `REGLES.monde.newYork` ; tests : `tests/ville.test.ts`.
+
+- **Moitié moins d'immeubles** : un seul immeuble par pâté de maisons (`lot`), soit 170 au lieu de 338. Les rues et les
+  avenues font 8 m de large (`largeurRue`).
+- **Treize petits parcs** (`squares`) : les cinq d'origine et huit parcs de quartier, du nord au sud. On entre dans chacun.
+- **Un parvis par gratte-ciel célèbre** : chacun des cinq est seul sur son pâté (`parvis`, ou son `cote`).
+- **La ligne d'horizon** (`horizon`) : les immeubles sont hauts au milieu de l'île et face à Central Park, bas vers les quais.
+- **Cinq quartiers, cinq couleurs** (« plan C ») : Harlem (brique), Upper West et East Side (ocre), Midtown (bleu),
+  Chelsea / Village / Lower East Side (vert), Financial District (mauve) — façades et toits (`quartiers`).
+- **Une arène de lutte par quartier** (`quartiers[].arene`, `arene`) : seule sur son pâté de maisons, en or sur la carte.
+  Pour l'instant un décor ; les combats des champions, l'ouverture de la grande montée et le métro sont à venir
+  (décisions : `docs/monde-ouvert/decisions-suite.md`).
+
+### Les cinq arènes de quartier et la série « NY » (Corentin, 11/12/2026)
+
+Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; cartes : `CARTES_NY` ; tests : `tests/arenes.test.ts`.
+
+- **Cinq champions, un par arène**, debout devant son arène : Tyrell Banks (Harlem, attaquant), Grace Whitman (Upper East
+  Side, technicienne), Jake Morrow (Midtown, équilibré), Lena Santoro (Greenwich Village, rusée), Victor Stern (Wall
+  Street, finisseur). Jake Morrow est le seul adversaire du monde ouvert à montrer « Équilibré » (exception voulue). Personnages inventés. Le joueur lutte avec son lutteur ou une carte de son équipe.
+- **Ordre libre, force qui monte** : le 1er champion battu est « facile », puis « normal », « normal, carte de niveau 2 »,
+  « fort, niveau 2 », et le 5e « fort, niveau 3 », quel que soit le quartier. Le champion lutte avec sa carte Épique.
+- **Première victoire** : 100 pièces et **sa carte Épique** (une seule fois). **Les cinq arènes** : 500 pièces de plus.
+  Une défaite ne coûte rien : on retente.
+- **Une seule revanche** dans l'arène (80 pièces, **à confirmer**), à la force du moment. Ensuite le champion donne
+  rendez-vous **à son étage de la grande montée** : 245 (Harlem), 246, 247, 248, 249 (Wall Street). Il y est maître
+  d'étage, avec sa carte **Légendaire** ; l'y battre donne cette carte, une seule fois. L'étage 250 reste au Légendaire
+  des États-Unis.
+- **La grande montée ne s'ouvre qu'après les cinq arènes**, pour tous les joueurs : le registre du hall dit où en est
+  le joueur (« 2 sur 5 »). La progression déjà faite dans la grande montée est gardée, mais le registre reste fermé
+  jusqu'aux cinq victoires. (Change la règle d'avant, où le registre était ouvert à tous.)
+- **Série « NY »** : dix cartes (cinq champions, Épique et Légendaire), à rareté fixe. Chiffres et actions : ceux d'un
+  lutteur des 120 de la même rareté, sans bonus (comme la série Beach). Patron de carte retenu : le panorama « du matin
+  au soir » (`direction-artistique/serie-ny/`) ; en attendant ses illustrations, les cartes s'affichent avec le patron ordinaire.
+- **Thème des cartes New York** (Corentin, 11/12/2026 : les 5 illustrations validées) : patron des séries, illustration
+  sur toute la carte (une par champion, la même pour l'Épique et la Légendaire, `public/ny/<champion>.webp`), cadre
+  néon dessiné en code (violet et bleu pour l'Épique, or et orange pour la Légendaire), pastille jaune « NY » au centre
+  des actions, mention « New York Collection », numéro de série de 001/010 à 010/010 (ordre de `CARTES_NY`). Filtre
+  « New York » dans les listes de cartes. Une carte New York garde toujours son habillage (pas de style Noël).
+  Collection : un onglet « New York » (Épiques puis Légendaires, cartes gagnées d'abord), visible dès qu'une carte
+  New York est gagnée. Badge peint (au centre des actions et sur la miniature, à la place de la pastille « NY ») et dos de carte
+  New York (`public/ui/ny/`) : posés le 11/12/2026.
+
+### Le métro de New York (Corentin, 11/12/2026)
+
+- Une seule ligne, « la ligne des Champions », **gratuite**, six stations numérotées du nord au sud : 1 Harlem,
+  2 Upper East Side, 3 Midtown, 4 Tour des Champions, 5 Village, 6 Wall Street.
+- **L'entrée, dans la rue** : au coin sud-est du pâté de chaque arène et de la tour, un escalier qui plonge dans le
+  sol, rambardes vertes, deux lampadaires à globe rouge, le panneau « METROPOLITAIN » et le numéro de la station. Le
+  joueur se présente devant l'escalier : bulle « Descendre · Station … ».
+- **La gare** : un quai, des barrières qui ferment l'accès aux voies, les rails, le mur de carreaux blancs, la plaque
+  au nom et au numéro de la station. Chaque gare a la couleur de son quartier (la tour : doré).
+- **La contrôleuse**, devant les barrières, demande où aller : une **roulette** montre les six stations ; on la fait
+  tourner du doigt et un seul bouton, « Y aller », valide (jamais plus d'un choix). Une station pas encore sur le plan
+  est grisée avec un cadenas : le bouton se grise aussi.
+- **Une station entre au plan du joueur quand il y est descendu une fois** (sauvegarde : `metro`). Avec une seule
+  station, la contrôleuse explique qu'il faut descendre à pied dans une autre.
+- **Le trajet** : écran noir « Prochain arrêt : … » (durée : `trajet`), puis le joueur ressort dans la rue, devant
+  l'escalier de la station choisie.
+- Règles : `src/moteur/metro.ts` ; chiffres et textes : `REGLES.monde.newYork.metro` ; dessin : `src/monde/metro3d.ts` ;
+  tests : `tests/metro.test.ts`. La contrôleuse est une silhouette provisoire (son image reste à faire).
+
+### Les habitants et les panneaux de New York (Corentin, 10/12/2026)
+
+- **Dix habitants** (`REGLES.monde.newYork.habitants`) : chacun parle de son quartier et donne un repère (le pilote de
+  l'héliport, un courtier, un ouvrier du chantier, une étudiante, un supporter de la tour, une ouvreuse de théâtre, un
+  vendeur de bretzels à Times Square, un chauffeur de taxi, une joggeuse de Central Park, un musicien de Harlem).
+  Ils ne proposent ni combat ni quête. Aucune marque ni personne réelle.
+- **Neuf panneaux « route barrée »** (`REGLES.monde.newYork.panneaux`) : un devant chacun des trois ponts et des deux
+  tunnels, trois devant l'autoroute du nord. Ils disent pourquoi on ne passe pas.
+
 ## Sponsors Yalouz et marché de Noël WBC (Corentin, 07/12/2026)
 - **Marché de Noël WBC (groupe « maillot WBC », 15 décembre)** : on garde Johnny, Marwan et JO & PROZIS (toujours cachée
   tant que Prozis n'a pas donné son accord). **Cocoach WBC Game et TEAM NEMEA** sont retirées de la série et gardées pour un
@@ -1884,3 +3030,28 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   `firebase/firestore.rules` (`betaTesteurs`) ; tests : `tests/beta-testeurs.test.ts`.
 - **Mise en ligne** : la règle et le programme du serveur partent avec la publication du soir (ou « Publier
   maintenant »). Avant, dans la version de test : pas de compteur, la fiche est refusée et attend.
+
+### Les décors 3D de l'île principale (monde ouvert, Corentin, 11/12/2026)
+
+- Les maisons et objets de l'île principale sont dessinés avec des modèles 3D (26 reçus ; le rocher attend qu'un lieu en plante) : chaque décor garde sa
+  place, sa porte et sa taille de passage ; seul son dessin change. Si un modèle manque, l'ancienne forme simple revient.
+- Les arbres (cocotier, palmier, cactus, tamarinier) sont dessinés en séries, par zones de 40 m.
+- Les boîtes aux lettres et les navettes des autres îles utilisent les mêmes modèles. À New York, les maisons restent des
+  immeubles ; seuls la boîte aux lettres et le tableau des quêtes y sont repris.
+- La piste : cabane « Hall WBC », manche à air, balisages tous les 4 m de chaque côté, deux barrières derrière l'avion.
+- Tous les réglages (quel modèle pour quel élément, tailles, poids maximum d'un fichier) sont dans `REGLES.monde.decors3d`.
+
+### Décor fourni et bâtiments jamais cachés (Île principale, Corentin, 11/12/2026)
+
+- L'Île principale est plus fournie : autant d'arbres, mieux répartis, des rochers parmi eux, et des rochers dans l'eau au large du sable.
+- Un bâtiment n'est jamais caché par le décor : devant lui, côté porte et côté caméra, aucun arbre sur 7 mètres (au plus un
+  petit rocher bas). Le joueur passe toujours entre deux arbres, et les cachettes d'objets rares restent libres.
+- Réglages dans `REGLES.monde.relief.fourni`. Validé par Corentin et étendu à toutes les îles en relief (pas New York).
+
+### Les détails du sol (Île principale, Corentin, 11/12/2026)
+
+- Le sol porte des petits détails : touffes d'herbe et fleurs sur la zone verte, coquillages, étoiles de mer, galets et bois
+  flotté sur le sable, palmes tombées et noix de coco au pied des palmiers.
+- Le bord des chemins est adouci : l'herbe déborde, avec quelques galets et plaques de terre, sur une bande de couleur intermédiaire.
+- Le joueur marche sur tous ces détails. Seuls les buissons se contournent ; ils ne cachent aucun bâtiment et laissent toujours passer.
+- Réglages dans `REGLES.monde.relief.sol`. Validé par Corentin et étendu à toutes les îles en relief ; sur l'Île du Sable, peu d'herbe et pas de fleurs.

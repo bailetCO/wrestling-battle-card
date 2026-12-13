@@ -22,7 +22,9 @@ export type IdAction =
   | 'sortie_zone'
   | 'cravate'
   | 'tour_hanche'
-  | 'changement_niveau';
+  | 'changement_niveau'
+  | 'tricotage'
+  | 'fuite';
 
 export interface DefAction {
   id: IdAction;
@@ -104,7 +106,24 @@ export interface EtatLutteur {
   derniereReussie: IdAction | null; // action réussie au tour précédent (combos, Bras tiré)
   attaqueIncontrable: boolean; // Changement de niveau réussi : l'attaque de ce tour ne peut pas être contrée
   souffleUtilise: boolean; // le second souffle a déjà servi dans ce combat
+  // Refonte du combat (09/12/2026). Tous facultatifs : un combat commencé avant la mise à jour reste lisible.
+  styleBD?: string; // combat BD : son style de lutte (attaquant, contreur…), qui donne son atout (REGLES.combatBD.regles.atouts)
+  specialePrete?: number; // combat BD : tours pendant lesquels son action spéciale est préparée (0 ou absent : à préparer)
+  recharges?: Partial<Record<IdAction, number>>; // combat BD : tours d'attente restants avant de rejouer une action (absent ou 0 : libre)
+  ouverture?: number; // combat BD : tours pendant lesquels ses grosses attaques sont jouables (feinte ou défense réussie ; 0 ou absent : fermé)
+  interdit?: Interdit; // ce que le lutteur ne peut pas jouer à ce tour (posé par l'action adverse du tour d'avant)
+  attaqueRatee?: boolean; // Raffut adverse : sa prochaine attaque échoue
+  rabaisAttaque?: number; // combo Esquive et relance : l'attaque de ce tour coûte ça de moins
+  luttesDAffilee?: number; // tours de Lutte d'affilée (au 4e, l'adversaire peut tenter le tombé)
+  fuitesPeriode?: number; // Fuites stratégiques dans la période
+  fuitesCombat?: number; // Fuites stratégiques dans tout le combat
+  tricotages?: number; // Tricotages réussis d'affilée (baisse le coût de la Sortie de zone)
+  surcoutTricotage?: number; // coût en plus du Tricotage après son combo (jusqu'à la fin de la période)
+  combosNiveauDouble?: number; // combos « Changement de niveau puis Double jambe » déjà réussis dans le combat
 }
+
+// Ce qu'un lutteur ne peut pas jouer à un tour : des actions, des familles entières, ou tout sauf certaines familles.
+export interface Interdit { actions?: IdAction[]; familles?: Famille[]; seulement?: Famille[]; raison?: string } // raison : combat BD, la cause à afficher (clé de REGLES.combatBD.textes.blocages)
 
 export interface EtatCombat {
   joueurs: [EtatLutteur, EtatLutteur];
@@ -122,6 +141,10 @@ export interface EtatCombat {
   infini?: boolean; // durée infinie : pas de périodes ni d'écart, fin par tombé (ou abandon)
   epuisementDes?: number; // durée infinie : tour à partir duquel 3 tours sans action possible = tombé
   derniersChoix?: [Choix, Choix]; // les actions réellement jouées au dernier tour (Lutte si remplacée)
+  // Monde ouvert (10/12/2026). Absents partout ailleurs : les autres combats gardent exactement le même état.
+  monde?: boolean; // combat lancé depuis le monde ouvert (règle « Prendre le dos », REGLES.priseDeDos)
+  bd?: boolean; // combat « BD à glisser » : règles REGLES.combatBD.regles (plus frais en % perdu, ouvertures et verrous)
+  occasionDos?: { joueur: Joueur; periode: number }; // ce joueur vient d'esquiver une attaque aux jambes : il peut prendre le dos
 }
 
 export interface OptionsTour {
@@ -137,4 +160,7 @@ export interface OptionsTour {
   // Premier combat d'un débutant (0.69.7, choix de Corentin) : ce joueur (l'ordinateur) rate toutes ses
   // actions, ses luttes et ses tombés ; sa première victoire est garantie au joueur.
   rateTout?: Joueur;
+  // Combat au chrono (tapis 3D, 10/12/2026) : ce joueur n'a pas répondu dans la fenêtre de réponse. Son action ne
+  // coûte rien et échoue : l'attaque adverse passe comme contre une action ratée.
+  sansReponse?: Joueur;
 }

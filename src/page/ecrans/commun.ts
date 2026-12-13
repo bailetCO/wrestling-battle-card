@@ -46,6 +46,20 @@ export const S = {
   ordiEnLigne: (false) as boolean, // recherche d'adversaire sans personne : combat contre l'ordinateur (compte à moitié en ligne)
   adversaireInconnu: (false) as boolean, // combat en ligne trouvé par la recherche : l'adversaire n'est pas ajouté en ami
   defiChoisi: (null) as string | null, // défi du créateur : code du créateur (choix du lutteur)
+  malik: (false) as boolean, // affrontement d'entraînement contre Malik en cours (monde ouvert)
+  lieuMonde: (null) as string | null, // le lieu du monde ouvert où le joueur se trouve (là où un combat du monde est lancé)
+  toto: false, // duel contre Toto en cours (src/moteur/toto.ts)
+  duelTraces: (null) as string | null, // duel d'une mission (src/moteur/traces.ts, tâche « duel ») : son identifiant
+  cocoachBunker: (null) as number | null, // combat contre Cocoach au bunker (missions de Saint-Barth) : son niveau (3 ou 4)
+  coureur: false, // combat contre le personnage d'événement en cours (src/moteur/coureur.ts)
+  rivalMonde: false, // combat contre le Rival du monde ouvert en cours (src/moteur/rival.ts)
+  tour: (null) as 'tableau' | 'etages' | 'sansFilet' | 'montee' | null, // combat de la Tour des Champions universitaires en cours : son épreuve (src/moteur/tour.ts)
+  areneNY: (null) as string | null, // combat contre un champion de quartier, dans son arène de New York : son identifiant
+  tourDuel: (null) as string | null, // combat contre un lutteur de la tour rencontré dans une maison : son identifiant
+  tourSuite: false, // après ce combat de la tour, l'épreuve continue (bouton « Combat suivant »)
+  fantomeIle: (null) as number | null, // combat contre un fantôme de l'Île des Lutteurs en cours (son rang, de 0 à 4)
+  avis: (false) as boolean, // combat contre le lutteur de l'avis de recherche en cours (monde ouvert)
+  gardien: (null) as string | null, // combat contre un fantôme de pont en cours (son identifiant ; monde ouvert)
   defiJour: (null) as DefiJour | null, // défi du jour en cours de combat (0.96.0)
   defiCreateur: (null) as string | null, // défi du créateur en cours de combat : code du créateur
   enTournoi: (null) as CleMatch | number | null,
@@ -69,6 +83,7 @@ export const S = {
   rivalFin: (null) as (MonteeRival & { gradeAvant: number }) | null, // dernière progression de Cocoach (écran de fin)
   sequenceHumain: ([]) as Choix[],
   salleActive: (null) as Salle | null,
+  tapisLigne: false, // une salle chrono à deux est ouverte (du tapis jusqu'à la sortie de son écran de fin)
   signatureSalle: ('') as string,
   paquetLigne: (null) as { cle: string; paquet: Paquet } | null,
   minuteurAbsence: (undefined) as number | undefined,
