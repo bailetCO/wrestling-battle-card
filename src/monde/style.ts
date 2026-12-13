@@ -56,7 +56,91 @@ function taches(): THREE.Texture {
 }
 let TACHES: THREE.Texture | null = null;
 
-const SOL_PEINT = 'float pt = texture2D( uTaches, vPeint * 0.045 ).r * 0.65 + texture2D( uTaches, vPeint.yx * 0.17 + 0.37 ).r * 0.35;\ndiffuseColor.rgb *= 1.0 + ( pt - 0.5 ) * uForce;\ndiffuseColor.rgb += vec3( 0.05, 0.035, 0.0 ) * smoothstep( 0.5, 0.75, pt ) * step( 0.01, uForce );';
+/** Le grain des sols (audit 2C, 13/12/2026) : trois motifs fins qui se répètent sans raccord, dessinés en code (pas
+ *  d'image). Vert : de courts coups de pinceau, clairs ou sombres, presque tous penchés dans le même sens (l'herbe) ;
+ *  rouge : un grain fin, point par point (le sable) ; bleu : un grain plus doux, en petites plaques (le vinyle des tapis). */
+function grain(): THREE.Texture {
+  const N = 256, t = document.createElement('canvas'); t.width = t.height = N;
+  const g = t.getContext('2d')!;
+  let graine = 7;
+  const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647; // toujours le même tirage
+  g.fillStyle = '#808080'; g.fillRect(0, 0, N, N);
+  g.lineCap = 'round';
+  for (let i = 0; i < 1400; i++) {
+    const x = alea() * N, y = alea() * N, l = 5 + alea() * 9, a = -1.1 + (alea() - 0.5) * 1.1, v = alea() > 0.5 ? 255 : 0;
+    g.strokeStyle = `rgba(${v},${v},${v},${(0.2 + alea() * 0.25).toFixed(2)})`; g.lineWidth = 1.5 + alea() * 1.5;
+    for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) { g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx + Math.cos(a) * l, y + dy + Math.sin(a) * l); g.stroke(); }
+  }
+  const image = g.getImageData(0, 0, N, N), d = image.data, brut = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) brut[i] = alea();
+  const lu = (x: number, y: number) => brut[((y + N) % N) * N + ((x + N) % N)];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = (y * N + x) * 4, fin = (lu(x, y) * 2 + lu(x + 1, y) + lu(x, y + 1)) / 4;
+    let doux = 0; for (let k = -2; k <= 2; k++) doux += lu(x + k, y) + lu(x, y + k);
+    d[i] = Math.round(Math.min(1, Math.max(0, 0.5 + (fin - 0.5) * 1.8)) * 255);
+    d[i + 2] = Math.round(Math.min(1, Math.max(0, 0.5 + (doux / 10 - 0.5) * 2.6)) * 255);
+    d[i + 3] = 255;
+  }
+  g.putImageData(image, 0, 0);
+  const tex = new THREE.CanvasTexture(t);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+let GRAIN: THREE.Texture | null = null;
+
+// Les sols peints. Des taches douces, claires et sombres, partout ; puis, d'après la couleur du sol (audit 2C,
+// chiffres REGLES.monde.style.sols) : sur l'herbe (le vert domine), des coups de pinceau et des plaques d'herbe sèche ;
+// sur le sable (le rouge domine le bleu, une couleur claire), un grain fin et les rides du vent. La couleur est lue
+// avant les taches : un sable dans l'ombre d'une tache reste du sable. Tout s'éteint dans le style simple (uForce = 0).
+const SO = REGLAGES.sols, f = (n: number) => n.toFixed(4);
+const SOL_ENTETE = 'uniform sampler2D uTaches;\nuniform sampler2D uGrain;\nuniform float uForce;\n';
+const SOL_PEINT = [
+  'vec3 cs = diffuseColor.rgb; float on = step( 0.01, uForce );',
+  'float herbeS = smoothstep( 0.02, 0.07, cs.g - max( cs.r, cs.b ) ) * on;',
+  'float sableS = smoothstep( 0.12, 0.3, cs.r - cs.b ) * ( 1.0 - herbeS ) * on;',
+  'float pa = texture2D( uTaches, vPeint * 0.045 ).r, pt = pa * 0.65 + texture2D( uTaches, vPeint.yx * 0.17 + 0.37 ).r * 0.35;',
+  'diffuseColor.rgb *= 1.0 + ( pt - 0.5 ) * uForce;',
+  'diffuseColor.rgb += vec3( 0.05, 0.035, 0.0 ) * smoothstep( 0.5, 0.75, pt ) * on;',
+  // une seule lecture du grain (léger pour les vieux téléphones), et seulement sur l'herbe ou le sable : à l'échelle
+  // des coups de pinceau sur l'herbe, du grain fin sur le sable
+  'if ( herbeS + sableS > 0.0 ) {',
+  `vec4 gr = texture2D( uGrain, vPeint * ( herbeS > 0.5 ? ${f(1 / SO.herbe.coups)} : ${f(1 / SO.sable.grain)} ) );`,
+  `float sec = smoothstep( ${f(0.62 - SO.herbe.part * 0.25)}, ${f(0.7 - SO.herbe.part * 0.25)}, pa ) * herbeS;`, // les plaques sèches : là où les grandes taches sont claires
+  `diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.82, 1.0, 0.3 ) * cs.g * 1.3 * ( 1.0 + ( pt - 0.5 ) * uForce ), sec * ${f(SO.herbe.jaune)} );`,
+  `diffuseColor.rgb *= 1.0 + ( gr.g - 0.5 ) * ${f(2 * SO.herbe.force)} * herbeS;`,
+  `float ride = smoothstep( 0.2, 1.0, sin( dot( vPeint, vec2( 0.83, 0.56 ) ) * ${f((Math.PI * 2) / SO.sable.rides)} + ( pt - 0.5 ) * 9.0 ) ) - 0.3;`,
+  `diffuseColor.rgb *= 1.0 + ( ( gr.r - 0.5 ) * ${f(2 * SO.sable.force)} + ride * ${f(SO.sable.onde)} * smoothstep( 0.62, 0.74, cs.r ) ) * sableS;`,
+  '}',
+].join('\n');
+// Les tapis de lutte (audit 2C) : le grain du vinyle et quelques zones passées par l'usure, plus claires et plus ternes.
+const TAPIS_PEINT = [
+  'float on = step( 0.01, uForce );',
+  `float gT = texture2D( uGrain, vPeint * ${f(1 / SO.tapis.grain)} ).b;`,
+  `float use = smoothstep( 0.52, 0.7, texture2D( uTaches, vPeint * ${f(1 / SO.tapis.usure)} + 0.23 ).r );`,
+  `diffuseColor.rgb *= 1.0 + ( gT - 0.5 ) * ${f(2 * SO.tapis.force)} * on;`,
+  `diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ) * 1.2 + diffuseColor.rgb * 0.3, use * ${f(SO.tapis.passe)} * on );`,
+].join('\n');
+const TAPIS_COULEURS = new Set([0x17396f, 0xf2a33a]); // le bleu et l'orange des tapis (scene.ts : C.tapis, C.passivite ; meubles.ts : K.bleu, K.orange)
+const tapisPeints = new WeakMap<THREE.Material, THREE.Material>();
+/** Les tapis de lutte posés à plat (dehors et dans les salles) : une copie peinte de leur matière ; les meubles de
+ *  la même couleur, debout, gardent la leur. */
+function peindreTapis(decor: THREE.Group, courber: (m: THREE.Material) => void) {
+  decor.updateMatrixWorld(true);
+  const boite = new THREE.Box3();
+  for (const o of decor.children) {
+    const m = o as THREE.Mesh, mat = m.material as THREE.MeshStandardMaterial;
+    if (!m.isMesh || (m as THREE.InstancedMesh).isInstancedMesh || Array.isArray(mat) || !mat.color || !TAPIS_COULEURS.has(mat.color.getHex()) || mat.userData.peint) continue;
+    boite.setFromObject(m);
+    if (boite.max.y - boite.min.y > 0.05) continue;
+    let p = tapisPeints.get(mat);
+    if (!p) {
+      p = mat.clone(); p.userData = {}; // la copie n'est pas encore courbée : elle le sera avec sa peinture
+      peindre(p, courber, 'tapis', 'uniform sampler2D uTaches;\nuniform sampler2D uGrain;\nuniform float uForce;\n', TAPIS_PEINT, { uTaches: { value: TACHES }, uGrain: { value: GRAIN }, uForce: force });
+      tapisPeints.set(mat, p);
+    }
+    m.material = p;
+  }
+}
 // L'eau vivante (audit 1B, 13/12/2026 ; chiffres REGLES.monde.mer.eau). Les vaguelettes d'avant (vagueP), plus :
 //  - la houle : de longues lignes lentes qui viennent du large vers l'île (uIle : son centre), déformées par les
 //    vaguelettes pour ne pas faire des cercles parfaits ; creux un peu sombres, crêtes claires et un fil blanc au sommet ;
@@ -353,8 +437,9 @@ export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, 
     ville = null; outils = { rendu, soleil };
     appliquerNiveau();
     fenetre.debut = -1; fenetre.repos = performance.now() / 1000 + REGLAGES.fluidite.attente; // le téléphone prépare le décor : on ne compte pas tout de suite
-    if (lieu.limite) return; // une salle : l'ambiance seule
-    TACHES ??= taches();
+    TACHES ??= taches(); GRAIN ??= grain();
+    peindreTapis(decor, courber);
+    if (lieu.limite) return; // une salle : l'ambiance et les tapis
     if (lieu.terrain) { const c = centreTerrain(lieu.terrain); ile.value.set(c.x, c.z); } // la houle vient du large vers cette île
     decor.updateMatrixWorld(true);
     const pieces = [...decor.children].filter((o): o is THREE.Mesh => (o as THREE.Mesh).isMesh);
@@ -370,7 +455,7 @@ export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, 
         const eau = new THREE.MeshStandardMaterial({ color: mat.color.getHex() === 0x1f9fb4 ? 0x27a9bd : 0x12508a, roughness: E.rugosite });
         peindre(eau, courber, 'eau', EAU_ENTETE, EAU_PEINTE, { uT: temps, uIle: ile, uHoule: HOULE, uEau: EAU }, EAU_NORMALE);
         m.material = eau;
-      } else if (large > 24 && !(m as THREE.InstancedMesh).isInstancedMesh && !deBatiment.has(m)) peindre(mat, courber, 'sol', 'uniform sampler2D uTaches;\nuniform float uForce;\n', SOL_PEINT, { uTaches: { value: TACHES }, uForce: force });
+      } else if (large > 24 && !(m as THREE.InstancedMesh).isInstancedMesh && !deBatiment.has(m)) peindre(mat, courber, 'sol', SOL_ENTETE, SOL_PEINT, { uTaches: { value: TACHES }, uGrain: { value: GRAIN }, uForce: force });
     }
 
     // Le décor refait, rangé par carrés.

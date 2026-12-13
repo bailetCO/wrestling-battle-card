@@ -2415,8 +2415,16 @@ export const REGLES = {
     // fenêtres de suite sous `seuil` : il descend d'un niveau (jamais l'inverse pendant la partie). Chaque niveau :
     // `rayon` de la ville refaite, finesse des `ombres` (0 : plus d'ombres), `pixels` : finesse de l'image (plafond).
     // `attente` : secondes sans compter après l'arrivée dans un lieu (le téléphone prépare le décor).
+    // `sols` (audit 2C, 13/12/2026) : le grain peint des sols, dessiné en code (sans image), lu à la place du point
+    // dans le monde. Tailles en mètres (la largeur d'un motif), forces en part de la couleur (0.1 = 10 % plus clair
+    // ou plus sombre). `herbe` : des coups de pinceau (`coups`, `force`) et des plaques d'herbe sèche, plus jaune, là
+    // où les grandes taches de peinture sont claires (`part` : 0 = aucune, 1 = partout ; `jaune` : leur force). `sable` : un grain fin (`grain`,
+    // `force`) et les rides laissées par le vent (`rides` : l'écart entre deux rides, `onde` : leur force).
+    // `tapis` : le grain du vinyle (`grain`, `force`) et l'usure, des zones un peu passées (`usure`, `passe`).
     style: { defaut: 'nouveau' as 'nouveau' | 'simple', noms: { nouveau: 'Nouveau style (peint)', simple: 'Style simple (téléphone lent)' },
       exposition: 1.5, ombresSimple: 1024, maille: 40, peinture: 1.15, marge: 25, cadence: 0.12,
+      sols: { herbe: { coups: 3.2, force: 0.17, part: 0.3, jaune: 0.42 }, sable: { grain: 0.9, force: 0.16, rides: 0.75, onde: 0.07 },
+        tapis: { grain: 0.8, force: 0.12, usure: 5, passe: 0.2 } },
       fluidite: { seuil: 40, fenetre: 2, patience: 3, attente: 6,
         niveaux: [{ rayon: 100, ombres: 2048, pixels: 2 }, { rayon: 75, ombres: 1024, pixels: 2 }, { rayon: 55, ombres: 0, pixels: 1.5 }, { rayon: 40, ombres: 0, pixels: 1 }] } },
     globe: { defaut: 'planete' as 'plat' | 'leger' | 'globe' | 'planete', pont: 'leger' as 'plat' | 'leger' | 'globe' | 'planete', rayons: { plat: 0, leger: 320, globe: 110, planete: 42 },
@@ -2943,9 +2951,11 @@ export const REGLES = {
       // plus de chaque côté). `plage` : coquillages, galets et bois flotté sur le sable, tous les `pas` mètres, entre
       // `pres` et `loin` mètres après le bord de la terre. `palme` : une palme tombée au pied d'un palmier sur `tous`,
       // à `ecart` mètres du tronc. `zone` : les détails sont dessinés par zones de tant de mètres.
+      // Plus de petites choses dehors (audit 2C, 13/12/2026) : des places nues de l'herbe, une sur `caillou` reçoit de
+      // petits cailloux, une sur `pousse` une petite plante basse (quatre feuilles). Herbe et plage plus serrées.
       // Les mêmes réglages sur toutes les îles en relief ; sur l'Île du Sable (du sable partout), peu d'herbe et pas de fleurs.
-      sol: Object.fromEntries(['ile', 'competition', 'sociale', 'sable', 'lutteurs', 'montagne', 'evenement'].map((id) => [id, { ...{ herbe: { pas: 1.7, trou: 3, fleur: 7, libre: 1.25 }, bord: { pas: 1.5, ecart: 1.05 }, fondu: 0.45,
-        plage: { pas: 2.1, pres: 0.5, loin: 2.3 }, palme: { tous: 2, ecart: 1.5 }, zone: 60 }, ...(id === 'sable' ? { herbe: { pas: 3.4, trou: 2, fleur: 9999, libre: 1.25 } } : {}) }])) as Record<string, { herbe: { pas: number; trou: number; fleur: number; libre: number }; bord: { pas: number; ecart: number }; fondu: number; plage: { pas: number; pres: number; loin: number }; palme: { tous: number; ecart: number }; zone: number }>,
+      sol: Object.fromEntries(['ile', 'competition', 'sociale', 'sable', 'lutteurs', 'montagne', 'evenement'].map((id) => [id, { ...{ herbe: { pas: 1.5, trou: 3, fleur: 7, libre: 1.25, caillou: 3, pousse: 2 }, bord: { pas: 1.5, ecart: 1.05 }, fondu: 0.45,
+        plage: { pas: 1.8, pres: 0.5, loin: 2.3 }, palme: { tous: 2, ecart: 1.5 }, zone: 60 }, ...(id === 'sable' ? { herbe: { pas: 3.4, trou: 2, fleur: 9999, libre: 1.25, caillou: 2, pousse: 9999 } } : {}) }])) as Record<string, { herbe: { pas: number; trou: number; fleur: number; libre: number; caillou: number; pousse: number }; bord: { pas: number; ecart: number }; fondu: number; plage: { pas: number; pres: number; loin: number }; palme: { tous: number; ecart: number }; zone: number }>,
       // La plage (Corentin, 10/12/2026) : on marche sur tout le sable et on met les pieds dans l'eau. `largeur` : le
       // sable après le bord de la terre (m) ; `eau` : jusqu'où on avance dans l'eau (m) ; `descente` : la hauteur du
       // sol au-dessus de la mer (le sable descend d'autant) ; `fond` : la profondeur au bout (jusqu'aux chevilles).

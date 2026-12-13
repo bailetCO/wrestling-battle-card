@@ -27,6 +27,12 @@ function formes(type: TypeSol | 'buisson', v: number): Forme[] {
   if (type === 'terre') return [{ geo: boule, couleur: 0xc4ad82, place: M(0, 0.005, 0, 1.2, 0.05, 0.8) }, { geo: boule, couleur: 0xcdb991, place: M(0.35, 0.006, 0.2, 0.7, 0.05, 0.55, 0.7) }];
   if (type === 'galet') return [{ geo: caillou, couleur: 0xb7bcc4, place: M(0, 0.05, 0, 0.3, 0.12, 0.24) }, { geo: caillou, couleur: 0x9aa1ab, place: M(0.22, 0.04, 0.1, 0.2, 0.09, 0.17, 1) }, { geo: caillou, couleur: 0xd3d6da, place: M(-0.14, 0.035, 0.18, 0.15, 0.07, 0.13, 2) }];
   if (type === 'bois') return [{ geo: new THREE.CylinderGeometry(0.06, 0.08, 0.9, 5), couleur: 0xb9ab95, place: M(0, 0.07, 0, 1, 1, 1, 0, 0, Math.PI / 2) }, { geo: new THREE.CylinderGeometry(0.03, 0.045, 0.35, 4), couleur: 0xa89a84, place: M(0.15, 0.13, 0.08, 1, 1, 1, 0.6, 0, 1) }];
+  if (type === 'caillou') return [{ geo: caillou, couleur: 0xa8a196, place: M(0, 0.05, 0, 0.24, 0.1, 0.19) }, { geo: caillou, couleur: 0xc9c1b0, place: M(0.2, 0.04, 0.08, 0.16, 0.08, 0.13, 1) }, { geo: caillou, couleur: 0x8f8a80, place: M(-0.1, 0.03, 0.19, 0.12, 0.06, 0.1, 2) }];
+  if (type === 'pousse') { // une petite plante basse : quatre feuilles qui partent du centre, un peu relevées
+    const f: Forme[] = [];
+    for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.3; f.push({ geo: boule, couleur: i % 2 ? 0x6fb05a : 0x4f9a4a, place: M(Math.sin(a) * 0.1, 0.05, Math.cos(a) * 0.1, 0.08, 0.025, 0.2, a, -0.35) }); }
+    return f;
+  }
   if (type === 'coco') return [{ geo: boule, couleur: 0x6b4a2e, place: M(0, 0.11, 0, 0.26, 0.24, 0.26) }];
   if (type === 'coquillage') {
     if (v % 4 === 3) { const f: Forme[] = [{ geo: boule, couleur: 0xf08a3c, place: M(0, 0.025, 0, 0.12, 0.05, 0.12) }]; for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; f.push({ geo: cone, couleur: 0xf08a3c, place: M(Math.sin(a) * 0.1, 0.02, Math.cos(a) * 0.1, 0.08, 0.16, 0.04, a, Math.PI / 2) }); } return f; } // l'étoile de mer
