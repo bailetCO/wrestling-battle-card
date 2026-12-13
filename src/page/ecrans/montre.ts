@@ -194,7 +194,8 @@ export function annoncerMission(fini: string, pieces: number, n: number, suite: 
   const recu = S.collection.montre!.messages.find((m) => m.cle === cle);
   if (!recu || recu.lu) return;
   majRondMontre();
-  window.setTimeout(() => appelDarius(recu), REGLES.missions.appelDelaiMs);
+  // Juste après l'entrée dans le monde, l'écran se met en place : l'appel attend comme les messages (premierDelaiMs).
+  window.setTimeout(() => appelDarius(recu), Math.max(REGLES.missions.appelDelaiMs, entree + M.premierDelaiMs - Date.now()));
 }
 
 // ---------- L'appel de Darius (guidage « comme Pokémon », Corentin, 12/12/2026) ----------
@@ -259,6 +260,7 @@ function noterLu(m: MessageMontre): void {
 export function jouerScene(m: MessageMontre, retour: Correspondant | null, accueil = false): void {
   const bulles = sceneMessage(m);
   if (!bulles.length) { noterLu(m); if (retour) ouvrirMontre(retour); return; }
+  if (document.querySelector('.scene-traces')) return; // un dialogue de mission est en cours : le message attend dans la montre
   document.querySelector('.scene-dialogue')?.remove();
   const voile = document.createElement('div');
   voile.className = 'scene-dialogue scene-montre';

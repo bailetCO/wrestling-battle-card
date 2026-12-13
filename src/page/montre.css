@@ -160,13 +160,14 @@ body.monde-fenetre .monde-signe, body.dans-monde:has(.mp-voile) .monde-signe { v
 .mi-autres .mi-quete { opacity: .92; }
 
 /* L'appel de Darius : son portrait, deux phrases, « Y aller ». */
-.monde-presentoir.mt-appel { flex: 0 0 auto; margin-top: auto; margin-bottom: calc(96px + env(safe-area-inset-bottom)); animation: ap-arrivee .35s ease-out; }
+.monde-presentoir.mt-appel { flex: 0 0 auto; max-width: min(460px, 100%); min-width: 0; box-sizing: border-box; margin-top: auto; margin-bottom: calc(96px + env(safe-area-inset-bottom)); animation: ap-arrivee .35s ease-out; }
 @keyframes ap-arrivee { from { translate: 0 30px; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .monde-presentoir.mt-appel { animation: none; } }
 .ap-combine { color: #7be38a; }
 .ap-corps { display: flex; gap: 12px; align-items: center; margin: 6px 0 12px; }
 .ap-portrait { flex: none; width: 92px; height: 92px; border-radius: 50%; overflow: hidden; border: 3px solid #e8b64c; background: #12305a; }
 .ap-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ap-texte { min-width: 0; }
 .ap-texte p { margin: 0 0 4px; font-size: 15.5px; line-height: 1.35; color: #eef2f8; }
 .ap-texte .ap-bravo { font-weight: 800; color: #ffe08a; font-size: 17px; }
 .ap-boutons { display: flex; flex-wrap: wrap; gap: 8px; }

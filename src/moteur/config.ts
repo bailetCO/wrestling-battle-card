@@ -1232,7 +1232,7 @@ export const REGLES = {
     // Ils rejoignent la collection (le Sac, puis le coffre-fort). Positions vérifiées par un test (sur la terre, libres).
     caches: [
       { id: 'cache-sifflet', lieu: 'ile', x: -39, z: -18 }, { id: 'cache-medaille', lieu: 'ile', x: 51, z: 12 },
-      { id: 'cache-photo', lieu: 'montagne', x: 13, z: 4.5 }, { id: 'cache-gourde', lieu: 'montagne', x: 31.5, z: 19.5 },
+      { id: 'cache-photo', lieu: 'montagne', x: -34.5, z: 4.5 }, { id: 'cache-gourde', lieu: 'montagne', x: 31.5, z: 19.5 },
       { id: 'cache-ceinture', lieu: 'competition', x: 15, z: 28.5 }, { id: 'cache-micro', lieu: 'competition', x: 7.5, z: -16.5 },
       { id: 'cache-lettre', lieu: 'sociale', x: -24, z: 25.5 }, { id: 'cache-bourse', lieu: 'sociale', x: 13.5, z: 19.5 },
       { id: 'cache-strap', lieu: 'sable', x: -18, z: -3 }, { id: 'cache-carnet', lieu: 'lutteurs', x: -15, z: 18 },
@@ -1269,7 +1269,7 @@ export const REGLES = {
     nom: 'Ludo, le brocanteur', perso: 'brocanteur', niveau: 3,
     accepte: ['exploration', 'combats'] as string[], parCategorie: 4,
     etals: [
-      { lieu: 'ile', x: 18, z: -9 }, { lieu: 'montagne', x: 13, z: 4.5 }, { lieu: 'competition', x: -15, z: -15 },
+      { lieu: 'ile', x: 18, z: -9 }, { lieu: 'montagne', x: -4.5, z: 18 }, { lieu: 'competition', x: -15, z: -15 },
       { lieu: 'sociale', x: -7.5, z: -9 }, { lieu: 'sable', x: -1.5, z: -6 }, { lieu: 'lutteurs', x: -3, z: -6 },
     ],
     // `{n}` : le nombre d'objets par catégorie (`parCategorie`) ; `{total}` : le nombre d'objets de l'échange ;
@@ -1376,7 +1376,7 @@ export const REGLES = {
     ordre: ['corde', 'casque', 'ecouteurs', 'chaussures', 'chapeau', 'maillot', 'lunettes'] as const,
     objets: {
       corde: {
-        nom: 'sa corde à sauter', cachettes: [{ lieu: 'club', x: -6, z: 3.6 }, { lieu: 'ecole', x: 4.6, z: 2.6 }, { lieu: 'montagne', x: 13, z: 4.5 }, { lieu: 'competition', x: 21.8, z: 6 }],
+        nom: 'sa corde à sauter', cachettes: [{ lieu: 'club', x: -6, z: 3.6 }, { lieu: 'ecole', x: 4.6, z: 2.6 }, { lieu: 'montagne', x: 2.4, z: 24.6 }, { lieu: 'competition', x: 21.8, z: 6 }],
         demande: 'Sa corde à sauter ! Il saute à la corde tous les matins « pour le cardio », qu’il dit… et il la laisse traîner partout. Va voir du côté des salles d’entraînement, Coach.',
       },
       casque: {
@@ -1400,7 +1400,7 @@ export const REGLES = {
         demande: 'Son maillot de la salle… Il dit qu’il porte bonheur, alors il ne le lave jamais. Suis l’odeur, Coach : près d’un coin d’entraînement, d’un tapis de combat ou de la plage.',
       },
       lunettes: {
-        nom: 'ses lunettes connectées', cachettes: [{ lieu: 'sociale', x: 21, z: 9.9 }, { lieu: 'montagne', x: 13, z: 4.5 }, { lieu: 'corentin', x: -2.6, z: -2 }, { lieu: 'lutteurs', x: -29.2, z: -6.3 }],
+        nom: 'ses lunettes connectées', cachettes: [{ lieu: 'sociale', x: 21, z: 9.9 }, { lieu: 'montagne', x: 6.6, z: 24.9 }, { lieu: 'corentin', x: -2.6, z: -2 }, { lieu: 'lutteurs', x: -29.2, z: -6.3 }],
         demande: 'Ses lunettes connectées, celles qui filment ses séances ! Il les a sûrement posées là où la vue est belle, pour « faire un plan ». Ou chez lui, sous un coussin.',
       },
     },

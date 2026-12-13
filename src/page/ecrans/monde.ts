@@ -237,6 +237,8 @@ const CACHETTES = new Set(toutesLesCachettes().map((x) => x.id));
 // Les éléments du monde à ne pas montrer : fantômes battus, forains absents, bateau des événements reparti.
 /** Le sac de Cocoach (mission 5) ne se montre que pendant que le joueur le cherche. */
 const traceVisible = () => { const p = pasDe(S.collection.traces); return p?.type === 'faire' && p.tache.type === 'toucher' && p.tache.id === REGLES.traces.trace.id; };
+/** Le personnage qu'attend la mission de Saint-Barth en cours n'est jamais caché (le Papa de Coco dans sa maison…). */
+const attenduParMission = () => { const p = pasDe(S.collection.traces); return p?.type === 'parler' ? p.perso : null; };
 function aCacher(): string[] {
   const ouverts = standsOuverts();
   // Le Rival : du nouveau (île ouverte, événement qui démarre) ? Il se déplace devant la dernière nouveauté.
@@ -252,7 +254,7 @@ function aCacher(): string[] {
   const avis = majAvis(S.collection.avis, jourDe(), lieuOuvert(), REGLES.voyage.escales.filter((e) => 'pont' in e && !!e.pont && pontLibre(S.collection.ponts, e.pont)).length);
   if (avis !== S.collection.avis) { S.collection.avis = avis; sauver(S.collection); }
   return [...habitantsTourACacher(lieuPermis('newyork')), ...chambreACacher(S.collection.tour), ...avisACacher(S.collection.avis), ...clubVivantACacher(lutteursDuClubVivant(S.collection).length), ...totoACacher(S.collection.toto), ...papaACacher(S.collection.papaCoco), ...rivalACacher(S.collection.rivalMonde), ...coureursACacher(S.collection.coureur), ...bunkerACacher(S.collection.histoire.etape), ...(traceVisible() ? [] : [REGLES.traces.trace.id]), ...cachettesACacher(mamanDuJour()), ...cachesACacher(S.collection.objetsCollection, semaineDe(jourDe())), ...etalsACacher(jourDe(), lieuOuvert()), ...(pontLibre(S.collection.ponts, 'pont-sociale') ? ['vestiaire-casier-iles'] : []), ...gardiensPartis(S.collection.ponts), ...(pontLibre(S.collection.ponts, 'pont-nations') ? [] : [REGLES.routeNations.perso]),
-    ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])];
+    ...forainsAbsents(ouverts), ...(bateauPresent(ouverts) || versionApercu ? [] : ['port-bateau'])].filter((id) => id !== attenduParMission());
 }
 
 // Sauvegarde automatique de la position (Corentin, 08/12/2026 ; règles : src/moteur/position.ts). `montrer` : le
@@ -1823,6 +1825,9 @@ function terminerMissionsSbh(finies: readonly MissionFinie[]) {
 }
 /** Le joueur parle au personnage (ou touche l'élément) qu'attend la mission : son dialogue, puis la suite. */
 function fenetreTraces(b: Batiment): boolean {
+  // Un dialogue de mission est ouvert : rien ne le remplace (deux pas de suite avec le même personnage, comme le Papa
+  // de Coco aux missions 14 et 15, ne doivent pas s'enchaîner tout seuls au rafraîchissement du monde).
+  if (document.querySelector('.scene-traces')) return true;
   const c = S.collection, r = parlerTraces(tracesDe(c), b.id, faitsTraces(c, idLieu === 'ile'), aliasTracesMonde());
   if (!r) return false;
   oterPetite();
@@ -2622,7 +2627,7 @@ export function majAffichageMonde() {
 brancherMontre({
   poser: poserFenetre, fermer: fermerPetite, visage: visageDe, faits: faitsMontre, objectif: objectifDuMoment, note: noteMonde, rafraichir: rafraichirMonde,
   // Le monde est à l'écran, le joueur a choisi son personnage, et rien ne le couvre.
-  libre: () => !!couche && !!enCours && location.hash === '#monde' && !petite && !fenetreDuJeu() && !recompenseEnCours() && !enCombat() && !!lireAvatar(S.collection.avatar),
+  libre: () => !!couche && !!enCours && location.hash === '#monde' && !petite && !document.querySelector('.scene-traces') && !fenetreDuJeu() && !recompenseEnCours() && !enCombat() && !!lireAvatar(S.collection.avatar),
   ancien: () => ancienMontre === true,
   aller: (cible) => { cibleMontre = cible; return guiderVersCible(); },
 });

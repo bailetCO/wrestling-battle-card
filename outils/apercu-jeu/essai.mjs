@@ -87,7 +87,8 @@ if (process.env.TAPIS) await ctx.addInitScript(() => { window.__tapis3d = true; 
 else if (!process.env.BD && !process.env.BD_PONT) await ctx.addInitScript(() => { window.__cartes = true; });
 // La montre connectée (Corentin, 10/12/2026) : à la première entrée dans le monde, Darius et Cocoach jouent la scène
 // d'arrivée. Le robot la passe (« Passer ») dès qu'elle s'affiche, comme un joueur pressé ; MONTRE=1 la lit en entier.
-if (!process.env.MONTRE) await ctx.addInitScript(() => { setInterval(() => document.querySelector('body > .scene-montre [data-passer]:not([hidden])')?.click(), 250); }); // l'aperçu ne réécrit pas la sauvegarde quand le robot recharge la page
+// GUIDAGE : les dialogues de mission (.scene-traces) restent ouverts, le robot les vérifie.
+if (!process.env.MONTRE) await ctx.addInitScript((garder) => { setInterval(() => document.querySelector(`body > .scene-montre${garder ? ':not(.scene-traces)' : ''} [data-passer]:not([hidden])`)?.click(), 250); }, !!process.env.GUIDAGE); // l'aperçu ne réécrit pas la sauvegarde quand le robot recharge la page
 const p = await ctx.newPage();
 p.on('pageerror', (e) => { erreurs.push(String(e).slice(0, 200)); if (process.env.PILE) console.error('PILE :', e.stack); });
 p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) erreurs.push('console: ' + m.text().slice(0, 200)); });
@@ -2789,9 +2790,11 @@ if (process.env.GUIDAGE) {
   await allerScene('guidage'); await pause(2000);
   const traces = () => p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { mission: c.traces?.mission, pas: c.traces?.pas, pieces: c.dollars }; });
   const dialogue = () => p.evaluate(() => { const s = document.querySelector('body > .scene-traces'); return s ? { qui: [...s.querySelectorAll('.replique-bulle b')].map((b) => b.textContent), image: !!s.querySelector('.tr-image'), portraits: s.querySelectorAll('.replique-portrait img').length } : null; });
+  // Aller voir quelqu'un : en arrivant devant lui, sa fenêtre (ici, le dialogue de mission) s'ouvre toute seule.
+  const parlerA = async (id) => { if (await dialogue()) return; const pt = await p.evaluate((x) => window.__porte?.(x) ?? null, id); if (pt) { await va(pt); await pause(1200); } };
   const finirDialogue = async () => { for (let i = 0; i < 10 && (await p.$('.scene-traces [data-suite]')); i++) { await p.tap('.scene-traces [data-suite]'); await pause(250); } };
   const avant = await traces();
-  await p.evaluate(() => window.__monde.ouvrir('quentin')); await pause(900);
+  await parlerA('quentin');
   const dq = await dialogue();
   console.log('dialogue Quentin :', JSON.stringify(dq));
   verifier(dq && dq.qui[0] === 'Quentin', `Missions : parler à Quentin ne lance pas son dialogue (${JSON.stringify(dq)})`);
@@ -2803,7 +2806,7 @@ if (process.env.GUIDAGE) {
   await allerScene('traces-sac'); await pause(2500);
   verifier(await p.evaluate(() => document.querySelector('.monde-objectif span')?.textContent === 'La trace dans la montagne'), 'Sac : la mission principale n\'est pas « La trace dans la montagne »');
   await cliche('traces-sac');
-  await p.evaluate(() => window.__monde.ouvrir('montagne-trace')); await pause(900);
+  await parlerA('montagne-trace');
   verifier(!!(await dialogue()), 'Sac : le toucher ne lance pas la scène');
   await finirDialogue(); await pause(800);
   const sac = await traces();
@@ -2811,7 +2814,7 @@ if (process.env.GUIDAGE) {
   verifier(sac.mission === 5 && sac.pas === 2 && /signe-rendre/.test(signeYanis), `Sac : pas de « ? » sur Yanis après la trouvaille (${JSON.stringify(sac)}, ${signeYanis})`);
   // 11. La vidéo de Cocoach (mission 14) : le dialogue montre une image.
   await allerScene('traces-video'); await pause(2500);
-  await p.evaluate(() => window.__monde.ouvrir('papa-maison')); await pause(900);
+  await parlerA('papa-maison');
   const dv = await dialogue();
   verifier(dv?.image, `Vidéo : le dialogue du Papa de Coco n'a pas d'image (${JSON.stringify(dv)})`);
   await cliche('traces-video');
