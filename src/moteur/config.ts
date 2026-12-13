@@ -3521,6 +3521,45 @@ export const REGLES = {
     lutteurs: ['classique-cocoach', 'classique-quentin', 'classique-malik', 'classique-christophe', 'classique-ameline'],
     message: 'Ton équipe de la série Classique est prête\u00a0: un Coach et cinq Lutteurs t’attendent.',
   },
+  // Le son du jeu (lot son de l'audit premium du 13/12/2026 ; haut-parleurs : src/page/son.ts). Les fichiers sont dans
+  // public/sons/ (fabriqués par outils/sons/fabriquer.sh) et ne se téléchargent qu'après le premier toucher. Tous les
+  // volumes vont de 0 à 1 et sont multipliés par le volume choisi par le joueur (réglage « Son et vibrations »).
+  // - `effets` (12C) : le volume de chaque bruitage en fichier ; sans fichier (hors ligne, premier lancement), le son
+  //   d'arcade fabriqué par le navigateur prend le relais. `effetsApresMs` : délai entre le premier toucher et leur
+  //   téléchargement (en arrière-plan, pas au démarrage du jeu).
+  // - `fonds` (12A ; règles : src/moteur/ambiance-sonore.ts ; chef d'orchestre : src/page/orchestre.ts) : le bruit du
+  //   monde, en boucle, pendant qu'on est dans le monde ouvert. `volume` par fond (plage le jour, nuit, salle, ville) ;
+  //   `salles` : les lieux où l'on entend la rumeur d'une salle de lutte ; les autres intérieurs (maisons, boutique,
+  //   stations…) laissent entendre le dehors, étouffé (`etouffe` : filtre en Hz et volume) ; `villeNuit` : la ville la
+  //   nuit, plus calme ; `lieuParDefaut` : le lieu supposé tant que le monde ne l'a pas dit.
+  // - `musique` (12B ; même chef d'orchestre) : `volume` des thèmes en boucle, plus bas que les bruitages (le monde et le
+  //   Hall : léger, ensoleillé ; le combat : énergique) ; `victoire` : la fanfare jouée une fois à la victoire ;
+  //   `prechargerApresMs` : après ce délai de musique du monde, la musique du combat et la fanfare se téléchargent.
+  // - `fondu` : durées des fondus d'entrée et de sortie d'une piste en boucle (on change de lieu, d'écran).
+  // - `boucle` : `recouvrementMs` = la copie du début ajoutée à la fin de chaque boucle par fabriquer.sh (fondue dans le
+  //   début au chargement : ni trou ni clic au raccord) ; `seuilSilence` : en dessous, un échantillon du bord est du
+  //   silence ajouté par le décodeur MP3 (retiré).
+  // - `veilleMs` : toutes les combien de millisecondes le chef d'orchestre regarde l'écran.
+  son: {
+    dossier: 'sons/',
+    effets: {
+      clic: 0.35, action: 0.45, pop: 0.5, marque: 0.8, encaisse: 0.8, bloque: 0.6, rate: 0.5, periode: 0.55, alerte: 0.6,
+      tombe: 0.9, victoire: 0.7, defaite: 0.6, niveau: 0.6, palier: 0.6, booster: 0.6, gain: 0.6,
+      commune: 0.5, rare: 0.6, epique: 0.65, legendaire: 0.7, champion: 0.8,
+    } as Record<string, number>,
+    effetsApresMs: 2500,
+    fonds: {
+      volume: { plage: 0.35, nuit: 0.3, salle: 0.3, ville: 0.3 },
+      salles: ['club', 'ecole', 'vestiaire', 'lutteur', 'tour'] as readonly string[],
+      etouffe: { filtreHz: 650, volume: 0.6 },
+      villeNuit: 0.6,
+      lieuParDefaut: 'ile',
+    },
+    musique: { volume: 0.22, victoire: 0.4, prechargerApresMs: 8000 },
+    fondu: { entreeMs: 1500, sortieMs: 1000 },
+    boucle: { recouvrementMs: 50, seuilSilence: 0.0005 },
+    veilleMs: 700,
+  },
   // Le Hall d'accueil, l'aéroport WBC (Corentin, 10/12/2026 ; règles : src/moteur/hall.ts ; écran :
   // src/page/ecrans/hall.ts). Le point d'accueil du jeu : annonces officielles, mises à jour et modes de jeu.
   // Un guichet = une aventure = un mode de jeu. `couleur` / `fonce` : l'enseigne du guichet et de sa fiche ;
