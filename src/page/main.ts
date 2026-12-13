@@ -25,6 +25,7 @@ import { demarrerClassement } from './ecrans/classement';
 import { demarrerMisesAJour } from './mise-a-jour';
 import { surveillerRafraichir, type EtatJeu } from './rafraichir';
 import { brancherClics, brancherDeblocage } from './son';
+import { demarrerOrchestre } from './orchestre';
 import { rafraichirNotifications } from './notifications';
 import { demarrerOnglets } from './ecrans/onglets';
 import { demarrerCartes } from './carte';
@@ -106,6 +107,7 @@ retourPaiement(); // retour de la page de paiement Stripe (?paiement=ok) : les a
 rafraichirNotifications(); // joueur inscrit aux notifications : inscription tenue à jour
 brancherClics(); // petit clic sur les boutons (sons et vibrations : src/page/son.ts)
 brancherDeblocage(); // le son s'ouvre au premier toucher (iPhone) et se tait quand le jeu passe en arrière-plan
+demarrerOrchestre(() => S.lieuMonde); // bruits du monde selon le lieu (src/page/orchestre.ts)
 // Nouvelle version en ligne : rechargement (un combat contre l'ordinateur est annulé, pas un combat en ligne).
 const etatJeu = () => (S.mode === 'ligne' ? 'enLigne' : (S.partie && !S.partie.etat.termine) || S.tuto ? 'combat' : 'libre') as EtatJeu;
 surveillerRafraichir(etatJeu); // fenêtre « Rafraîchir » après une absence ou une coupure (étape 7)

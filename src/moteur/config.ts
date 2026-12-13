@@ -3511,6 +3511,16 @@ export const REGLES = {
   // - `effets` (12C) : le volume de chaque bruitage en fichier ; sans fichier (hors ligne, premier lancement), le son
   //   d'arcade fabriqué par le navigateur prend le relais. `effetsApresMs` : délai entre le premier toucher et leur
   //   téléchargement (en arrière-plan, pas au démarrage du jeu).
+  // - `fonds` (12A ; règles : src/moteur/ambiance-sonore.ts ; chef d'orchestre : src/page/orchestre.ts) : le bruit du
+  //   monde, en boucle, pendant qu'on est dans le monde ouvert. `volume` par fond (plage le jour, nuit, salle, ville) ;
+  //   `salles` : les lieux où l'on entend la rumeur d'une salle de lutte ; les autres intérieurs (maisons, boutique,
+  //   stations…) laissent entendre le dehors, étouffé (`etouffe` : filtre en Hz et volume) ; `villeNuit` : la ville la
+  //   nuit, plus calme ; `lieuParDefaut` : le lieu supposé tant que le monde ne l'a pas dit.
+  // - `fondu` : durées des fondus d'entrée et de sortie d'une piste en boucle (on change de lieu, d'écran).
+  // - `boucle` : `recouvrementMs` = la copie du début ajoutée à la fin de chaque boucle par fabriquer.sh (fondue dans le
+  //   début au chargement : ni trou ni clic au raccord) ; `seuilSilence` : en dessous, un échantillon du bord est du
+  //   silence ajouté par le décodeur MP3 (retiré).
+  // - `veilleMs` : toutes les combien de millisecondes le chef d'orchestre regarde l'écran.
   son: {
     dossier: 'sons/',
     effets: {
@@ -3519,6 +3529,16 @@ export const REGLES = {
       commune: 0.5, rare: 0.6, epique: 0.65, legendaire: 0.7, champion: 0.8,
     } as Record<string, number>,
     effetsApresMs: 2500,
+    fonds: {
+      volume: { plage: 0.35, nuit: 0.3, salle: 0.3, ville: 0.3 },
+      salles: ['club', 'ecole', 'vestiaire', 'lutteur', 'tour'] as readonly string[],
+      etouffe: { filtreHz: 650, volume: 0.6 },
+      villeNuit: 0.6,
+      lieuParDefaut: 'ile',
+    },
+    fondu: { entreeMs: 1500, sortieMs: 1000 },
+    boucle: { recouvrementMs: 50, seuilSilence: 0.0005 },
+    veilleMs: 700,
   },
   // Le Hall d'accueil, l'aéroport WBC (Corentin, 10/12/2026 ; règles : src/moteur/hall.ts ; écran :
   // src/page/ecrans/hall.ts). Le point d'accueil du jeu : annonces officielles, mises à jour et modes de jeu.

@@ -30,3 +30,12 @@ Epidemic Sound proposée par Higgsfield n'ont pas été pris : leur licence couv
 | epique2 | 2 s | loud magical sparkle: rising shimmering chimes swell ending on a bright bell, close-up, clean studio sound |
 | legendaire2 | 3 s | loud bright golden magical reveal: quick whoosh into a big shimmering chime chord with sparkles, triumphant, clean studio sound |
 | champion | 3 s | epic champion card reveal: deep cinematic boom impact followed by triumphant shimmering bells and sparkles, short |
+
+## Bruits du monde (12A) : modèle `mirelo_text_to_audio`, 30 s chacun
+
+| brut | fichier | prompt |
+|---|---|---|
+| amb-plage | fond-plage | calm tropical beach ambience in daytime: gentle ocean waves rolling on sand, light sea breeze, a few distant seagulls, steady and peaceful, no music, no voices |
+| amb-nuit | fond-nuit | calm tropical island at night ambience: very soft gentle waves on the shore, crickets and tree frogs chirping, warm quiet night, steady, no music, no voices |
+| amb-salle | fond-salle | indoor wrestling gym room tone: soft distant murmur of people training, occasional muffled thuds on foam mats, shoes squeaking softly, large hall reverb, steady background, no music, no clear words |
+| amb-ville | fond-ville | distant New York city street ambience: soft steady traffic rumble, faraway car horns, light wind between buildings, calm background, no music, no clear words |

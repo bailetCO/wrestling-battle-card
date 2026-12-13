@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sons du jeu (lot son de l'audit premium du 13/12/2026) : fabrique les fichiers légers de public/sons/ à partir des sons
-# bruts générés sur Higgsfield (bruitages : modèle Mirelo SFX). Les fichiers bruts ne sont pas dans le dépôt : ils se
+# bruts générés sur Higgsfield (bruitages et bruits du monde : modèle Mirelo SFX). Les fichiers bruts ne sont pas dans le dépôt : ils se
 # régénèrent avec les prompts de outils/sons/prompts.md (même nom de fichier que la colonne « brut »).
 # Usage : bash outils/sons/fabriquer.sh <dossier des bruts> [dossier de sortie, par défaut public/sons]
 # Il faut ffmpeg (avec libmp3lame).
@@ -59,5 +59,32 @@ ffmpeg -nostdin -v error -y -i "$BRUTS/commune2.mp3" -i "$BRUTS/cloche3.mp3" -fi
   -ar 44100 -c:a pcm_f32le "$TMP/rare.wav"
 m=$(crete "$TMP/rare.wav"); g=$(calc "-3 - ($m)")
 ffmpeg -nostdin -v error -y -i "$TMP/rare.wav" -af "volume=${g}dB" -c:a libmp3lame -b:a 64k "$SORTIE/rare.mp3"
+
+# ---------- Boucles sans couture : la fin de la boucle se fond dans son début ----------
+# Après la boucle, une copie de son début (RECOUVREMENT, en secondes) : le jeu la fond dans le début au chargement
+# (src/moteur/ambiance-sonore.ts, refermerBoucle), ce qui efface les petits défauts des bords d'un MP3. Doit valoir
+# REGLES.son.boucle.recouvrementMs.
+RECOUVREMENT=0.05
+# Le morceau A (de debut à debut + longueur + fondu) devient : [fin de A fondue dans le début de A] + [milieu de A].
+# Rejoué en boucle, chaque raccord tombe sur un son continu (aucun trou, aucun clic).
+boucle() { # entree sortie debut longueur fondu courbe canaux debit gain_ou_vide
+  local e=$1 s=$2 d=$3 lb=$4 c=$5 courbe=$6 ac=$7 debit=$8
+  local fin; fin=$(calc "$d + $lb + $c")
+  local fin_t; fin_t=$(calc "$lb + $c")
+  ffmpeg -nostdin -v error -y -i "$e" -ac "$ac" -ar 44100 -filter_complex \
+    "[0:a]atrim=start=$d:end=$fin,asetpts=PTS-STARTPTS,asplit=3[a1][a2][a3];[a1]atrim=0:$c,asetpts=PTS-STARTPTS[h];[a2]atrim=$c:$lb,asetpts=PTS-STARTPTS[m];[a3]atrim=$lb:$fin_t,asetpts=PTS-STARTPTS[t];[t]afade=t=out:d=$c:curve=$courbe[t2];[h]afade=t=in:d=$c:curve=$courbe[h2];[t2][h2]amix=inputs=2:normalize=0[x];[x][m]concat=n=2:v=0:a=1[b];[b]asplit=2[b1][b2];[b2]atrim=0:$RECOUVREMENT,asetpts=PTS-STARTPTS[r];[b1][r]concat=n=2:v=0:a=1[o]" \
+    -map "[o]" -c:a pcm_f32le "$TMP/boucle.wav"
+  if [ -n "${9:-}" ]; then # bruits du monde : même niveau moyen pour tous, crêtes limitées
+    local moy; moy=$(moyenne "$TMP/boucle.wav")
+    local g; g=$(calc "$9 - ($moy)")
+    ffmpeg -nostdin -v error -y -i "$TMP/boucle.wav" -af "volume=${g}dB,alimiter=limit=0.79:level=disabled" -c:a libmp3lame -b:a "$debit" "$s"
+  else
+    ffmpeg -nostdin -v error -y -i "$TMP/boucle.wav" -af "alimiter=limit=0.79:level=disabled" -c:a libmp3lame -b:a "$debit" "$s"
+  fi
+}
+# Bruits du monde (12A) : 30 s générées, boucle de 26,9 s, fondu de 3 s (puissance constante).
+for a in plage nuit salle ville; do
+  boucle "$BRUTS/amb-$a.mp3" "$SORTIE/fond-$a.mp3" 0.05 26.9 3 qsin 1 48k -22
+done
 
 du -ch "$SORTIE"/*.mp3 | tail -1

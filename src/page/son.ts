@@ -3,8 +3,10 @@
 // Sons premium (audit du 13/12/2026, 12C) : les bruitages sont de vrais sons courts (public/sons/<nom>.mp3, volumes dans
 // REGLES.son.effets), téléchargés en arrière-plan après le premier toucher. Tant qu'un fichier n'est pas là (hors ligne,
 // premier lancement), le son d'arcade fabriqué par le navigateur (Web Audio, plus bas) le remplace.
+// Bruits du monde (12A) : des pistes en boucle, lancées et croisées en fondu par le chef d'orchestre (src/page/orchestre.ts).
 
 import { REGLES } from '../moteur/config';
+import { niveauFondu, refermerBoucle, transition, type Piste } from '../moteur/ambiance-sonore';
 
 export type NomSon =
   | 'clic' | 'action' | 'marque' | 'encaisse' | 'bloque' | 'rate' | 'periode' | 'alerte'
@@ -85,6 +87,98 @@ function jouerTampon(a: AudioContext, b: AudioBuffer, volume: number, quand: num
   g.gain.value = volume;
   src.connect(g).connect(a.destination);
   src.start(quand);
+}
+
+// ---------- Pistes en boucle : les bruits du monde (12A) ----------
+// Une boucle est téléchargée une fois (les octets restent, quelques centaines de Ko), décodée et refermée quand elle sert
+// (src/moteur/ambiance-sonore.ts, refermerBoucle), puis oubliée quand elle se tait (le son décodé est gros).
+
+export type Canal = 'fond';
+interface Joue { piste: Piste; src: AudioBufferSourceNode; gain: GainNode; filtre: BiquadFilterNode; rampe: { de: number; vers: number; t0: number; ms: number } }
+const canaux: Record<Canal, Joue | null> = { fond: null };
+const octets = new Map<string, Promise<ArrayBuffer | null> | ArrayBuffer | number>();
+const boucles = new Map<string, Promise<AudioBuffer | null> | AudioBuffer>();
+const SANS_FILTRE = 20000;
+
+function telecharger(cle: string): Promise<ArrayBuffer | null> {
+  const deja = octets.get(cle);
+  if (deja instanceof ArrayBuffer) return Promise.resolve(deja);
+  if (deja instanceof Promise) return deja;
+  if (typeof deja === 'number' && Date.now() - deja < REESSAI_MS) return Promise.resolve(null);
+  if (typeof fetch !== 'function') return Promise.resolve(null);
+  const p = fetch(`${DOSSIER}${cle}.mp3`)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    .then((b) => { octets.set(cle, b); return b; })
+    .catch(() => { octets.set(cle, Date.now()); return null; });
+  octets.set(cle, p);
+  return p;
+}
+async function preparerBoucle(a: AudioContext, cle: string): Promise<AudioBuffer | null> {
+  const o = await telecharger(cle);
+  const d = o && await new Promise<AudioBuffer | null>((ok) => { void a.decodeAudioData(o.slice(0), ok, () => ok(null))?.catch?.(() => ok(null)); });
+  if (!d) { boucles.delete(cle); return null; }
+  const n = Math.round((REGLES.son.boucle.recouvrementMs / 1000) * d.sampleRate);
+  const lus = Array.from({ length: d.numberOfChannels }, (_, i) => d.getChannelData(i));
+  const refermes = refermerBoucle(lus, n);
+  const b = a.createBuffer(refermes.length, refermes[0]!.length, d.sampleRate);
+  refermes.forEach((c, i) => b.getChannelData(i).set(c));
+  boucles.set(cle, b);
+  return b;
+}
+/** La boucle prête à jouer, ou null (son téléchargement commence). */
+function bouclePrete(a: AudioContext, cle: string): AudioBuffer | null {
+  const b = boucles.get(cle);
+  if (b instanceof AudioBuffer) return b;
+  if (!b) boucles.set(cle, preparerBoucle(a, cle));
+  return null;
+}
+const enUsage = (cle: string) => Object.values(canaux).some((j) => j?.piste.cle === cle);
+
+function fondre(a: AudioContext, j: Joue, vers: number, ms: number) {
+  const now = a.currentTime;
+  const de = niveauFondu(j.rampe.de, j.rampe.vers, j.rampe.ms, (now - j.rampe.t0) * 1000);
+  j.gain.gain.cancelScheduledValues(now);
+  j.gain.gain.setValueAtTime(de, now);
+  j.gain.gain.linearRampToValueAtTime(vers, now + ms / 1000);
+  j.rampe = { de, vers, t0: now, ms };
+}
+function etouffer(a: AudioContext, j: Joue, hz: number | null, ms: number) {
+  j.filtre.frequency.cancelScheduledValues(a.currentTime);
+  j.filtre.frequency.setTargetAtTime(hz ?? SANS_FILTRE, a.currentTime, ms / 3000);
+}
+function lancerBoucle(a: AudioContext, b: AudioBuffer, piste: Piste, ms: number): Joue {
+  const src = a.createBufferSource();
+  src.buffer = b;
+  src.loop = true;
+  const filtre = a.createBiquadFilter();
+  filtre.type = 'lowpass';
+  filtre.frequency.value = piste.etouffe ?? SANS_FILTRE;
+  const gain = a.createGain();
+  gain.gain.value = 0;
+  src.connect(filtre).connect(gain).connect(a.destination);
+  src.start();
+  const j: Joue = { piste, src, gain, filtre, rampe: { de: 0, vers: 0, t0: a.currentTime, ms: 0 } };
+  fondre(a, j, piste.volume, ms);
+  return j;
+}
+function eteindre(a: AudioContext, j: Joue, ms: number) {
+  fondre(a, j, 0, ms);
+  try { j.src.stop(a.currentTime + ms / 1000 + 0.05); } catch { /* déjà arrêtée */ }
+  const cle = j.piste.cle;
+  setTimeout(() => { if (!enUsage(cle)) boucles.delete(cle); }, ms + 2000); // le son décodé est libéré
+}
+
+/** Met un canal sur la piste voulue (ou le silence), en fondu. Appelé sans cesse par le chef d'orchestre : ne fait rien
+ *  si c'est déjà la bonne piste. Rien ne joue avant le premier toucher. */
+export function reglerCanal(canal: Canal, voulue: Piste | null) {
+  const a = ctx;
+  if (!a || !debloque) return;
+  const j = canaux[canal];
+  for (const o of transition(j?.piste ?? null, voulue)) {
+    if (o.type === 'arreter' && j) { canaux[canal] = null; eteindre(a, j, o.ms); }
+    else if (o.type === 'regler' && j) { fondre(a, j, o.volume, o.ms); etouffer(a, j, o.etouffe, o.ms); j.piste = { ...j.piste, volume: o.volume, etouffe: o.etouffe }; }
+    else if (o.type === 'lancer') { const b = bouclePrete(a, o.cle); if (b) canaux[canal] = lancerBoucle(a, b, { cle: o.cle, volume: o.volume, etouffe: o.etouffe }, o.ms); }
+  }
 }
 
 // ---------- Premier toucher (iPhone) ----------
