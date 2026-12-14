@@ -627,3 +627,18 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   vieux téléphone. L'Île principale garde 56 arbres pour un minimum de 55 dans les tests : une nouvelle maison peut
   faire tomber ce test.
 - Idée : refaire un Reel « Quoi de neuf » à chaque mise à jour avec `outils/bande-annonce/` (titres et plans à changer).
+- 14/12/2026 (suite) : relecture du travail 3D de la vague 4 (2 angles, puis un vérificateur par angle qui essaie de
+  réfuter) : 6 défauts confirmés, tous corrigés (fc31aa74). L'écume en dentelle du bord de plage ne se voyait sur
+  aucune île ; le décor d'une île était recalculé 6 à 7 fois à chaque arrivée ; les traces dorées gardaient en
+  mémoire la place des promeneurs ; le vieux tapis était trop épais (pieds enfoncés, traces cachées), avec un poteau
+  invisible au centre et un tapis roulé qu'on traversait ; `mailleSol` à 0 faisait boucler le découpage du sol ; un
+  test de la brume cassait avec un chiffre à virgule. 2282 tests ; robot du guidage : 0 défaut.
+- Appris : un ruban construit dans l'ordre du contour d'une île regarde vers le bas. Une matière dessinée d'un seul
+  côté y devient invisible vue d'en haut (le ruban de plage était déjà retourné, pas la frange d'écume). Leçon : pour un
+  ruban transparent, `DoubleSide`, ou tester la normale comme le ruban de plage.
+- Appris : un élément de décor à `r = 0` (« on marche dessus ») arrêtait quand même le joueur à 0,45 m (le rayon du
+  personnage) : `collisionner` les saute maintenant. Un objet qui se marche dessus doit rester sous 6 cm (la hauteur des
+  traces du guidage).
+- Point fragile : le robot de la montre (`MONTRE=1`) attend encore Malik comme premier but, alors que la mission 1 est
+  « Le champion de la place » (Quentin). Ses défauts existaient avant ce lot (vérifié sur 4b585b0b) ; deux autres vont
+  et viennent selon le minutage. À mettre à jour avec la discussion « histoire guidée ».
