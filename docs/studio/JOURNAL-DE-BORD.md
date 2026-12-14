@@ -710,4 +710,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (téléphone debout compris), et un corps couché est remonté au ras du tapis (mais peut rester en l'air, porté).
 - Appris : la page de preuve se construit en plusieurs fichiers (un par modèle 3D) pour que l'iPhone ne télécharge que
   les deux lutteurs (`assetsInclude: ['**/*.glb']`, `assetsInlineLimit: 0`).
+- Retour de Corentin sur la planche : la défense doit stopper le plongeon puis remettre les deux en garde ; le contre
+  ralentit, contourne et finit à genoux, mains sur le dos ; et surtout « les corps ne peuvent pas se fusionner ».
+  Appris : une poussée calculée image par image saute quand le contact change de forme ; on la lisse en regardant les
+  instants voisins (le plus fort, atténué), puis une petite correction finale garantit qu'aucun corps ne traverse.
+  Changer de « meneur » au milieu d'une prise fait aussi sauter : un seul meneur par version (celui qui gagne l'échange).
+  Erreur évitée : bien vérifier qui est qui sur les photos (la caméra est de côté, l'attaquant apparaît à droite).
 

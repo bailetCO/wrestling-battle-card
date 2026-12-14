@@ -8,7 +8,7 @@
 // Chiffres : REGLES.combat3d.clips.
 import { REGLES } from './config';
 import { dureeAction, poseAction, type PoseAction, type PosePantin } from './action-monde';
-import { boudins, type Boudin } from './corps-solides';
+import { boudins, degagerBras, enfoncement, type Boudin } from './corps-solides';
 
 const C = REGLES.combat3d.clips;
 export type Version = 'reussie' | 'bloquee' | 'contree';
@@ -97,12 +97,17 @@ export function poserMain(pose: PoseAction, qui: Qui, cote: 'Gauche' | 'Droit', 
   return { ...moi, pieces };
 }
 
-/** Debout, le pied le plus bas touche le tapis (ni enfoncé, ni en l'air). Couché ou porté : jamais sous le tapis. */
+/**
+ * Debout, l'appui le plus bas (un pied, ou un genou s'il est à genoux) touche le tapis : ni enfoncé, ni en l'air.
+ * Couché : il repose sur le tapis ; porté, ce sont les corps solides (solidifier) qui le soulèvent.
+ */
 export function piedsAuSol(p: PosePantin): PosePantin {
-  const bas = (qui: (n: string) => boolean) => Math.min(...boudins(p, 0, 0).filter((b) => qui(b.nom)).flatMap((b) => [b.a[1] - b.r, b.b[1] - b.r]));
-  // Couché ou soulevé : il peut être en l'air (porté), mais jamais sous le tapis.
-  if (Math.abs(p.penche) >= C.piedsSol.penche) { const sous = bas(() => true); return sous < 0 ? { ...p, haut: p.haut - sous } : p; }
-  return { ...p, haut: p.haut - bas((n) => n.startsWith('pied')) };
+  const corps = boudins(p, 0, 0), bas = (bs: { a: number[]; b: number[]; r: number }[]) => Math.min(...bs.flatMap((b) => [b.a[1] - b.r, b.b[1] - b.r]));
+  // Couché : il repose sur le tapis (la gravité) ; s'il est porté, ce sont les corps solides qui le soulèvent.
+  if (Math.abs(p.penche) >= C.piedsSol.penche) return { ...p, haut: p.haut - bas(corps) };
+  // Les appuis : les pieds, et les genoux (le haut des tibias).
+  const appuis = [...corps.filter((b) => b.nom.startsWith('pied')), ...corps.filter((b) => b.nom.startsWith('tibia')).map((b) => ({ a: b.a, b: b.a, r: b.r }))];
+  return { ...p, haut: p.haut - bas(appuis) };
 }
 
 /** Le poids d'une main posée à l'instant `t` : 0 hors de sa fenêtre, monte et descend en `fondu`. */
@@ -111,23 +116,107 @@ export function poidsMain(m: { de: number; a: number; fondu: number }, t: number
   return doux(Math.min((t - m.de) / m.fondu, (m.a - t) / m.fondu, 1));
 }
 
+const S = REGLES.monde.action.solide;
+const jambe = (n: string) => /^(cuisse|tibia|pied)/.test(n), dur = (n: string) => !n.includes('ras');
+
 /**
- * L'image complète d'un clip : la pose de la version, les mains posées sur l'autre (selon leur poids) et les pieds au
- * sol. Les mains ne se posent que dans la version réussie, et dans les autres avant la `branche`.
+ * Les corps solides (Corentin, 14/12/2026) : les deux corps ne se traversent jamais. Celui qui mène le mouvement
+ * (`meneur`) pousse ; celui qu'il touche suit : il est poussé sur le côté, en arrière, ou soulevé (si le mouvement
+ * monte), jamais enfoncé dans le tapis : s'il est dessous, c'est le meneur qui repose sur lui. Jambes contre jambes : elles s'emmêlent, on laisse. Les bras ne poussent pas
+ * (on les dégage ensuite).
+ */
+export interface Poussee { meneur: Qui; dx: number; dy: number; dz: number; porte: number }
+/** La pose une fois la poussée appliquée : le suiveur déplacé (côté, haut, ligne d'attaque), le meneur soulevé de `porte`. */
+export function pousser(pose: PoseAction, d: Poussee): PoseAction {
+  const suiveur: Qui = d.meneur === 'attaquant' ? 'defenseur' : 'attaquant';
+  const p = pose[suiveur], q: PosePantin = { ...p, haut: p.haut + d.dy, cote: (p.cote ?? 0) + d.dx };
+  const m = pose[d.meneur], l: PosePantin = { ...m, haut: m.haut + d.porte };
+  return suiveur === 'defenseur' ? { ...pose, ecart: pose.ecart + d.dz, recul: pose.recul + d.dz, defenseur: q, attaquant: l } : { ...pose, ecart: pose.ecart - d.dz, attaquant: q, defenseur: l };
+}
+
+export function solidifier(pose: PoseAction, meneur: Qui): PoseAction { return pousser(pose, poussee(pose, meneur)); }
+
+/** La poussée qui sépare les deux corps (voir solidifier). */
+export function poussee(pose: PoseAction, meneur: Qui): Poussee {
+  const suiveur: Qui = meneur === 'attaquant' ? 'defenseur' : 'attaquant';
+  let dx = 0, dy = 0, dz = 0, porte = 0; // dz : le long de la ligne d'attaque (+ : vers le défenseur) ; porte : le meneur soulevé
+  const placee = () => pousser(pose, { meneur, dx, dy, dz, porte });
+  const milieu = (bs: Boudin[]) => { const b = bs.find((x) => x.nom === 'bassin')!; return (b.a[2] + b.b[2]) / 2; };
+  for (let k = 0; k < S.tours * 2; k++) {
+    const p = placee(), moi = corps(p, suiveur).filter((b) => dur(b.nom)), lui = corps(p, meneur).filter((b) => dur(b.nom));
+    let pire: { de: number; vers: number[] } | null = null;
+    for (const x of moi) for (const y of lui) {
+      if (jambe(x.nom) && jambe(y.nom)) continue;
+      const e = enfoncement(x, y);
+      if (e.de > S.tolerance && (!pire || e.de > pire.de)) pire = e;
+    }
+    if (!pire) break;
+    const de = pire.de - S.tolerance + 1e-4;
+    // Il est dessous (on le pousserait dans le tapis) : couché, c'est le meneur, au-dessus, qui repose sur lui ; debout
+    // (la tête sous la poitrine de l'autre), il est repoussé à plat, en arrière.
+    const dessous = pire.vers[1] < -S.dessus;
+    if (dessous && Math.abs(pose[suiveur].penche) >= C.piedsSol.penche) { porte += de; continue; }
+    // Soulevé seulement s'il n'est plus debout (pris, basculé) : debout, il garde les pieds au sol et recule.
+    const leve = Math.abs(pose[suiveur].penche) > S.couche ? Math.max(0, pire.vers[1]) : 0;
+    // On ne le pousse jamais à travers l'autre : le long de la ligne d'attaque, seulement du côté où est son bassin.
+    const cote = Math.sign(milieu(moi) - milieu(lui)) || (suiveur === 'defenseur' ? 1 : -1);
+    const v = dessous ? [0, 0, 0] : [pire.vers[0], leve, cote > 0 ? Math.max(0, pire.vers[2]) : Math.min(0, pire.vers[2])];
+    let n = Math.hypot(v[0], v[1], v[2]);
+    if (n < 0.3) { v[0] = 0; v[1] = 0; v[2] = cote; n = 1; }
+    dx += (v[0] * de) / n; dy += (v[1] * de) / n; dz += (v[2] * de) / n;
+  }
+  return { meneur, dx, dy, dz, porte };
+}
+
+/**
+ * La poussée lissée dans le temps : on regarde aussi les instants voisins (± `C.solide.fenetre` secondes) et l'on garde
+ * la plus forte, atténuée avec la distance. Le lutteur touché commence donc à céder un peu avant le contact et se remet
+ * en place doucement : il ne saute jamais d'une image à l'autre, et il est toujours au moins aussi poussé qu'il le faut.
+ */
+function pousseeLisse(base: (t: number) => { pose: PoseAction; meneur: Qui } | null, t: number): Poussee {
+  const ici = base(t)!, F = C.solide, d0 = poussee(ici.pose, ici.meneur), out = { ...d0 };
+  for (let k = 1; k <= F.pas; k++) for (const sens of [-1, 1]) {
+    const b = base(t + sens * (k * F.fenetre) / F.pas);
+    if (!b || b.meneur !== ici.meneur) continue;
+    const d = poussee(b.pose, b.meneur), w = 1 - k / (F.pas + 1);
+    for (const c of ['dx', 'dy', 'dz', 'porte'] as const) if (Math.abs(d[c] * w) > Math.abs(out[c])) out[c] = d[c] * w;
+  }
+  return out;
+}
+
+/**
+ * L'image complète d'un clip : la pose de la version, les pieds au sol, les corps solides (le meneur de la version
+ * pousse, celui qu'il touche suit),
+ * les mains posées sur l'autre (selon leur poids), puis les bras dégagés au lieu de traverser l'autre. Une main sans
+ * `versions` se pose dans la réussie, et dans les autres avant la `branche` ; une main d'une version remplace alors la
+ * même main générale.
  */
 export function imageClip(action: string, version: Version, t: number, ecartDepart = 1): PoseAction | null {
   const pose = poseClip(action, version, t, ecartDepart), c = C.actions[action];
   if (!pose || !c) return pose;
-  const out: PoseAction = { ...pose, attaquant: pose.attaquant, defenseur: pose.defenseur };
+  const fin = dureeClip(action, version), ici = Math.min(Math.max(t, 0), fin), meneur: Qui = c.meneur[version] ?? 'attaquant';
+  const base = (u: number) => {
+    if (u < 0 || u > fin) return null;
+    const p = u === t ? pose : poseClip(action, version, u, ecartDepart)!;
+    return { pose: { ...p, attaquant: piedsAuSol(p.attaquant), defenseur: piedsAuSol(p.defenseur) }, meneur };
+  };
+  // La poussée lissée, puis le petit reste éventuel (les corps ne se traversent jamais).
+  let out: PoseAction = solidifier(pousser(base(ici)!.pose, pousseeLisse(base, ici)), meneur);
+  const propres = c.mains.filter((m) => m.versions?.includes(version));
   for (const m of c.mains) {
-    const w = version === 'reussie' || t <= c.branche ? poidsMain(m, t) : 0;
+    const generale = !m.versions;
+    if (generale && propres.some((x) => x.qui === m.qui && x.main === m.main && poidsMain(x, t) > 0)) continue;
+    const w = generale ? (version === 'reussie' || t <= c.branche ? poidsMain(m, t) : 0) : m.versions!.includes(version) ? poidsMain(m, t) : 0;
     if (!w) continue;
-    const autre: Qui = m.qui === 'attaquant' ? 'defenseur' : 'attaquant', cible = pointPiece(out, autre, m.cible, m.part);
-    if (!cible) continue;
+    const autre: Qui = m.qui === 'attaquant' ? 'defenseur' : 'attaquant', point = pointPiece(out, autre, m.cible, m.part);
+    if (!point) continue;
+    const cible: [number, number, number] = [point[0], point[1] + (m.leve ?? 0), point[2]];
     const posee = poserMain(out, m.qui, m.main, cible), avant = out[m.qui];
-    out[m.qui] = melanger(avant, posee, w);
+    out = { ...out, [m.qui]: melanger(avant, posee, w) };
   }
-  out.attaquant = piedsAuSol(out.attaquant);
-  out.defenseur = piedsAuSol(out.defenseur);
-  return out;
+  // Les bras : ils se posent sur l'autre au lieu de le traverser.
+  const brasA = degagerBras(out.attaquant, (p) => corps(out, 'attaquant', p), corps(out, 'defenseur')).pieces;
+  out = { ...out, attaquant: { ...out.attaquant, pieces: brasA } };
+  const brasD = degagerBras(out.defenseur, (p) => corps(out, 'defenseur', p), corps(out, 'attaquant')).pieces;
+  return { ...out, defenseur: { ...out.defenseur, pieces: brasD } };
 }

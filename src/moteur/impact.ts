@@ -14,19 +14,10 @@ export const instantsForts = (action: string, version: string): number[] => [...
 
 /**
  * L'effet à `tReel` secondes du début (temps réel). `calme` : mouvements réduits (ni secousse ni zoom).
- * Chaque arrêt sur image retarde la suite du clip d'autant.
+ * Chaque arrêt sur image retarde la suite du clip d'autant ; un ralenti l'étire (horloge).
  */
 export function impactA(action: string, version: string, tReel: number, calme = false): Impact {
-  const arret = I.arretMs / 1000;
-  let decale = 0, fige = false, depuis = Infinity;
-  for (const ti of instantsForts(action, version)) {
-    const debut = ti + decale; // l'instant fort, en temps réel
-    if (tReel < debut) break;
-    if (tReel < debut + arret) { fige = true; depuis = tReel - debut; decale += tReel - debut; break; }
-    decale += arret;
-    depuis = tReel - debut; // temps réel depuis le début de ce dernier instant fort
-  }
-  const tClip = tReel - decale;
+  const { tClip, fige, depuis } = horloge(action, version, tReel), arret = I.arretMs / 1000;
   const apres = Math.max(0, depuis - arret); // la secousse commence quand l'image repart
   let secousse: [number, number] = [0, 0], zoom = 0, poussiere = 0;
   if (Number.isFinite(depuis)) {
@@ -43,9 +34,36 @@ export function impactA(action: string, version: string, tReel: number, calme = 
   return { tClip, fige, secousse, zoom, poussiere };
 }
 
-/** La durée réelle d'un clip : sa durée, plus un arrêt sur image par instant fort qu'il contient. */
-export const dureeAvecArrets = (action: string, version: string, dureeClip: number): number =>
-  dureeClip + instantsForts(action, version).filter((t) => t <= dureeClip).length * (I.arretMs / 1000);
+/** Les ralentis d'une prise et d'une version : [début, fin (secondes de clip), vitesse]. */
+export const ralentis = (action: string, version: string): [number, number, number][] => I.ralentis[action]?.[version] ?? [];
+
+/**
+ * L'horloge d'un clip : quel instant du clip montrer `tReel` secondes après son début. L'image se fige `arretMs` à chaque
+ * instant fort, et avance moins vite pendant un ralenti. `depuis` : temps réel écoulé depuis le dernier instant fort
+ * (Infinity : aucun encore).
+ */
+export function horloge(action: string, version: string, tReel: number): { tClip: number; fige: boolean; depuis: number } {
+  const arret = I.arretMs / 1000, forts = instantsForts(action, version), lents = ralentis(action, version);
+  const vitesse = (c: number) => lents.find(([d, a]) => c >= d && c < a)?.[2] ?? 1;
+  const reperes = [...new Set([0, ...forts, ...lents.flatMap(([d, a]) => [d, a])])].sort((a, b) => a - b);
+  let r = 0, fort = -Infinity;
+  for (let i = 0; ; i++) {
+    const c = reperes[i], suivant = reperes[i + 1] ?? Infinity;
+    if (forts.includes(c)) {
+      if (tReel < r + arret) return { tClip: c, fige: true, depuis: tReel - r };
+      fort = r; r += arret;
+    }
+    const v = vitesse(c), longueur = (suivant - c) / v;
+    if (tReel < r + longueur) return { tClip: c + (tReel - r) * v, fige: false, depuis: fort > -Infinity ? tReel - fort : Infinity };
+    r += longueur;
+  }
+}
+
+/** La durée réelle d'un clip : sa durée, plus un arrêt sur image par instant fort, plus le temps perdu aux ralentis. */
+export function dureeAvecArrets(action: string, version: string, dureeClip: number): number {
+  const lent = ralentis(action, version).reduce((t, [d, a, v]) => t + Math.max(0, Math.min(a, dureeClip) - d) * (1 / v - 1), 0);
+  return dureeClip + instantsForts(action, version).filter((t) => t <= dureeClip).length * (I.arretMs / 1000) + lent;
+}
 
 /** La poussière d'une arène : sa couleur et combien il en monte (tapis : un peu ; sable : beaucoup). */
 export const poussiereDu = (sol: string) => I.sols[sol] ?? I.sols.tapis;

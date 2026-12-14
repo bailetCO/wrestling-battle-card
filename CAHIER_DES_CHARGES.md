@@ -3073,7 +3073,12 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
 - **Passeport** : un tampon par victoire ; maîtrise d'un style en 5 niveaux (1, 3, 6, 10, 15 victoires) ; le maître
   n'accepte le combat qu'après ses 5 disciples battus.
 - **Clip à deux** (14/12) : une prise est jouée par les deux lutteurs sur la même horloge, en 3 versions (réussie,
-  bloquée, contrée), avec les mains posées sur l'adversaire et les pieds au tapis. **Impact** : l'image se fige un
+  bloquée, contrée), avec les mains posées sur l'adversaire et les pieds au tapis. **Bloquée** (Corentin, 14/12) : le
+  plongeon est stoppé net (hanches reculées, mains sur ses épaules), puis les deux reviennent en garde. **Contrée** :
+  l'attaque ralentit de moitié pendant que le défenseur la contourne et passe dans son dos ; à la fin l'attaquant est à
+  plat ventre, le contreur à genoux à côté, les mains sur son dos. **Corps solides** : les deux corps ne se traversent
+  jamais ; celui qui gagne l'échange mène, celui qu'il touche suit (poussé, ou soulevé s'il n'est plus debout), sans à-coup ;
+  un corps couché repose sur le tapis. **Impact** : l'image se fige un
   instant, l'écran tremble, la caméra se rapproche, la poussière (tapis, sable ou terre) jaillit ; en mode « animations
   réduites », ni tremblement ni rapprochement (la pause et la poussière restent). Chaque prise est un petit fichier téléchargé la première fois qu'on la joue
   (`REGLES.combat3d.clips`, `.impact`, `.fichiers`).

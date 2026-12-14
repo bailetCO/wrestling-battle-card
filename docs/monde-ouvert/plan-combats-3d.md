@@ -41,6 +41,9 @@ L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iP
    - preuve : `src/monde/scene-clip.ts` + page `outils/preuve-prise/` (`node outils/preuve-prise/construire.mjs`) ;
    - fichiers : `src/moteur/clip-fichier.ts`, `public/clips/double-jambe.json` (23 Ko, 20 images/s ; refait par
      `npx tsx outils/clips/cuire.ts`, un test vérifie qu'il est à jour) ; la scène les charge à la première demande.
+   Retour de Corentin sur la planche (14/12, QCM) : bloquée = plongeon stoppé puis les deux en garde ; contrée = ralenti ½
+   pendant le contournement, fin à plat ventre / à genoux mains sur le dos ; corps solides (pas de moteur physique complet).
+   Fait : `solidifier` et `pousseeLisse` (clip-a-deux.ts), `horloge` avec ralentis (impact.ts), tests associés.
    Reste : le regard de Corentin sur iPhone (rendez-vous de validation), puis le lot 1.
 5. **Les règles communes** dans `config.ts`, avec leurs tests :
    - la jauge d'ascendant et la Grande Prise ;

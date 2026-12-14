@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { dureeAvecArrets, impactA, instantsForts, poussiereDu } from '../src/moteur/impact';
+import { dureeAvecArrets, horloge, impactA, instantsForts, poussiereDu, ralentis } from '../src/moteur/impact';
 import { VERSIONS, dureeClip } from '../src/moteur/clip-a-deux';
 
 const I = REGLES.combat3d.impact, A = I.arretMs / 1000, DJ = 'double-jambe';
@@ -57,11 +57,26 @@ test('chaque version de la double jambe a ses instants forts, dans le clip ; la 
     const ts = instantsForts(DJ, v), d = dureeClip(DJ, v);
     assert.ok(ts.length >= 1, v);
     for (const t of ts) assert.ok(t > 0 && t <= d, `${v} : ${t} hors du clip (${d})`);
-    assert.ok(Math.abs(dureeAvecArrets(DJ, v, d) - (d + ts.length * A)) < 1e-9);
+    const lent = ralentis(DJ, v).reduce((t, [de, a, k]) => t + (Math.min(a, d) - de) * (1 / k - 1), 0);
+    assert.ok(Math.abs(dureeAvecArrets(DJ, v, d) - (d + ts.length * A + lent)) < 1e-9);
+    // L'horloge arrive bien à la fin du clip à la fin de la durée réelle.
+    assert.ok(Math.abs(horloge(DJ, v, dureeAvecArrets(DJ, v, d)).tClip - d) < 1e-6, `${v} : fin`);
   }
 });
 
 test('la poussière dépend du sol : plus sur le sable que sur le tapis', () => {
   assert.ok(poussiereDu('sable').quantite > poussiereDu('tapis').quantite);
   assert.deepEqual(poussiereDu('inconnu'), poussiereDu('tapis'));
+});
+
+test('contrée : l’attaque ralentit de moitié pendant qu’il le contourne, puis repart à vitesse normale', () => {
+  const [[de, a, v]] = ralentis(DJ, 'contree');
+  assert.equal(v, 0.5);
+  const A = I.arretMs / 1000, r0 = de + A; // le début du ralenti, en temps réel (après l'arrêt de 0.66)
+  const c1 = horloge(DJ, 'contree', r0 + 0.1).tClip, c2 = horloge(DJ, 'contree', r0 + 0.3).tClip;
+  assert.ok(Math.abs((c2 - c1) - 0.1) < 1e-9, 'deux fois moins vite');
+  const rFin = r0 + (a - de) / v;
+  assert.ok(Math.abs(horloge(DJ, 'contree', rFin + 0.2).tClip - (a + 0.2)) < 1e-9, 'puis vitesse normale');
+  assert.equal(horloge(DJ, 'reussie', 0.5).tClip, 0.5, 'la réussie n’a pas de ralenti');
+  assert.ok(Math.abs(dureeAvecArrets(DJ, 'contree', 1.9) - (1.9 + 2 * A + (a - de))) < 1e-9);
 });
