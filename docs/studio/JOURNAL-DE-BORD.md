@@ -682,3 +682,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Erreur : plusieurs réponses à Corentin rendues en anglais en fin de discussion longue. Réparation : **toutes les réponses
   à Corentin sont en français**, sans exception (rappel de Corentin, 14/12/2026), même après un résumé de la discussion.
 - Correction de l'écran « Remets ton téléphone droit » (clavier ouvert = faux paysage) : `src/page/orientation.ts`.
+
+### 14/12/2026 — Combats 3D : recherche et 5 maquettes (en attente du choix de Corentin)
+- Recherche sur 28 jeux (Shadow Fight 4, Marvel Contest of Champions, WWE Mayhem, WWE Champions, jeux de sumo, Genshin…) et 19 techniques d'animation, puis 5 idées vérifiées sur le vrai code : https://claude.ai/artifact/GMdMgreJmKBKA2kNxZRLiB
+- Brique commune à toutes : le « clip à deux » (une prise pour les deux lutteurs, en 3 versions réussie / bloquée / contrée, mains posées par IK). Le code n'a encore ni IK ni lecteur synchronisé à deux personnages.
+- Étape 0 conseillée : la « preuve en une prise » (double jambe au club de Saint-Barth, regardée sur iPhone) avant de construire quoi que ce soit.
+- Piste nouvelle : filmer les athlètes de Corentin et passer la vidéo dans une IA de capture à deux personnes (QuickMagic, Plask, mimem.ai) pour fabriquer les clips. À tester sur une vraie prise : les corps collés sont le point faible de ces outils.
+- Appris : relier le Mac de Corentin à une session cloud demande l'interrupteur « Autoriser les sessions cloud à exécuter des commandes ici » (Réglages, Code, Remote Control) et une confirmation de confiance ; ce lien donne des commandes, pas un navigateur.
