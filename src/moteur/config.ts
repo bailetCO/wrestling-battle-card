@@ -318,6 +318,10 @@ export const BAT: Record<Famille, Famille[]> = {
 
 export type RecompensePass = { dollars?: number; boosters?: number; boostersRares?: number; boostersEpiques?: number };
 
+/** Une pose clé d'un clip à deux (REGLES.combat3d.clips) : comme celles de REGLES.monde.action.actions. */
+export interface PosePantinCle { haut: number; penche: number; tourne?: number; cote?: number; pieces: Record<string, number> }
+export interface PoseCleClip { t: number; ecart: number | null; recul: number; attaquant: PosePantinCle; defenseur: PosePantinCle }
+
 export const REGLES = {
   // « Or & Émail », audit premium du 13/12/2026 (src/page/or-email.ts, docs/studio/GUIDE-DE-STYLE.md) :
   // - machine : le texte des bulles qui s'écrit ; pasMs entre deux lettres, raccourci pour que tout tienne dans
@@ -3453,6 +3457,49 @@ export const REGLES = {
     ascendant: { max: 100, priseReussie: 20, contreReussi: 30, priseSubie: -15, bakk: 15 },
     signal: { ascendantMin: 50, grossePrise: 4, chanceOrGrosse: 0.15 },
     passeport: { niveaux: [1, 3, 6, 10, 15], disciples: 5 },
+    // Le lecteur de clips à deux (lot 0, étape 2 ; src/moteur/clip-a-deux.ts). Une prise jouée par les deux lutteurs, en
+    // 3 versions : réussie (les poses de REGLES.monde.action.actions), bloquée ou contrée (elles suivent la réussie
+    // jusqu'à `branche` secondes, puis leurs propres poses, mêmes unités : tailles et radians).
+    // - recalS : en combien de secondes l'attaquant se cale sur la place prévue par le clip (il part de là où il est) ;
+    // - mains : la main de qui va sur quelle pièce de l'autre (`part` : 0 au début de la pièce, 1 au bout), entre `de` et
+    //   `a` secondes (elle s'y pose et la quitte en `fondu` secondes) ; ik : les pas d'angle essayés, les tours, la
+    //   précision voulue (tailles) et les bornes des angles d'un bras ;
+    // - piedsSol : debout (penché de moins de `penche` radians), les pieds restent posés sur le tapis.
+    clips: {
+      recalS: 0.3,
+      ik: { pas: [0.4, 0.15, 0.05, 0.015], tours: 40, precision: 0.015, bornes: { bras: [-0.6, 3.1], avantBras: [0, 2.6], ecarteBras: [-0.3, 1.7] } },
+      piedsSol: { penche: 1.0 },
+      actions: {
+        'double-jambe': {
+          branche: 0.66,
+          mains: [
+            { qui: 'attaquant', main: 'Gauche', cible: 'cuisseDroit', part: 0.75, de: 0.55, a: 1.21, fondu: 0.1 },
+            { qui: 'attaquant', main: 'Droit', cible: 'cuisseGauche', part: 0.75, de: 0.55, a: 1.21, fondu: 0.1 },
+            { qui: 'defenseur', main: 'Gauche', cible: 'epaules', part: 0.2, de: 0.6, a: 1.0, fondu: 0.1 },
+            { qui: 'defenseur', main: 'Droit', cible: 'epaules', part: 0.8, de: 0.6, a: 1.0, fondu: 0.1 },
+          ],
+          // Bloquée : il étale (sprawl) : hanches en arrière et vers le bas, jambes loin derrière ; l'attaquant est aplati,
+          // puis les deux se relèvent en garde.
+          bloquee: [
+            { t: 1.0, ecart: 1.0, recul: 0.25, attaquant: { haut: -0.3, penche: 1.15, pieces: { tete: -0.6, brasGauche: 2.0, avantBrasGauche: 0.3, brasDroit: 2.0, avantBrasDroit: 0.3, jambeGauche: 1.6, tibiaGauche: 1.6, jambeDroite: 0.3, tibiaDroit: 1.2 } },
+              defenseur: { haut: -0.32, penche: 1.05, pieces: { tete: 0.4, buste: 0.3, brasGauche: 1.5, avantBrasGauche: 0.6, brasDroit: 1.5, avantBrasDroit: 0.6, jambeGauche: -0.9, tibiaGauche: 0.2, jambeDroite: -0.7, tibiaDroit: 0.2, ecarteJambeGauche: 0.25, ecarteJambeDroite: 0.25 } } },
+            { t: 1.35, ecart: 0.95, recul: 0.3, attaquant: { haut: -0.42, penche: 1.35, pieces: { tete: -0.3, brasGauche: 2.3, avantBrasGauche: 0.4, brasDroit: 2.3, avantBrasDroit: 0.4, jambeGauche: 0.6, tibiaGauche: 1.9, jambeDroite: 0.2, tibiaDroit: 1.8 } },
+              defenseur: { haut: -0.35, penche: 1.15, pieces: { tete: 0.4, buste: 0.3, brasGauche: 1.7, avantBrasGauche: 0.4, brasDroit: 1.7, avantBrasDroit: 0.4, jambeGauche: -1.0, tibiaGauche: 0.1, jambeDroite: -0.85, tibiaDroit: 0.1, ecarteJambeGauche: 0.3, ecarteJambeDroite: 0.3 } } },
+            { t: 1.9, ecart: 1.3, recul: 0.15, attaquant: { haut: 0.02, penche: 0.45, pieces: { tete: -0.4, buste: 0.15, brasGauche: 1.2, avantBrasGauche: 0.9, brasDroit: 1.2, avantBrasDroit: 0.9, jambeGauche: 0.9, tibiaGauche: 0.9, jambeDroite: 0.3, tibiaDroit: 0.6 } },
+              defenseur: { haut: -0.02, penche: 0.3, pieces: { tete: -0.1, buste: 0.2, brasGauche: 1.2, avantBrasGauche: 0.6, brasDroit: 1.2, avantBrasDroit: 0.6, jambeGauche: 0.6, tibiaGauche: 0.6, jambeDroite: 0.1, tibiaDroit: 0.35, ecarteJambeGauche: 0.12, ecarteJambeDroite: 0.12 } } },
+          ],
+          // Contrée : il étale, passe dans le dos (il tourne autour) et le plaque à plat ventre.
+          contree: [
+            { t: 1.0, ecart: 1.0, recul: 0.25, attaquant: { haut: -0.3, penche: 1.15, pieces: { tete: -0.6, brasGauche: 2.0, avantBrasGauche: 0.3, brasDroit: 2.0, avantBrasDroit: 0.3, jambeGauche: 1.6, tibiaGauche: 1.6, jambeDroite: 0.3, tibiaDroit: 1.2 } },
+              defenseur: { haut: -0.32, penche: 1.05, pieces: { tete: 0.4, buste: 0.3, brasGauche: 1.5, avantBrasGauche: 0.6, brasDroit: 1.5, avantBrasDroit: 0.6, jambeGauche: -0.9, tibiaGauche: 0.2, jambeDroite: -0.7, tibiaDroit: 0.2, ecarteJambeGauche: 0.25, ecarteJambeDroite: 0.25 } } },
+            { t: 1.45, ecart: 0.6, recul: 0.1, attaquant: { haut: -0.45, penche: 1.45, pieces: { tete: -0.2, brasGauche: 2.6, avantBrasGauche: 0.2, brasDroit: 2.6, avantBrasDroit: 0.2, jambeGauche: 0.3, tibiaGauche: 1.6, jambeDroite: 0.2, tibiaDroit: 1.6 } },
+              defenseur: { haut: -0.3, penche: 1.1, tourne: 0.9, cote: 0.3, pieces: { tete: 0.2, buste: 0.4, brasGauche: 1.9, avantBrasGauche: 0.8, brasDroit: 1.6, avantBrasDroit: 0.9, jambeGauche: 0.9, tibiaGauche: 1.5, jambeDroite: -0.2, tibiaDroit: 0.6 } } },
+            { t: 1.9, ecart: 0.1, recul: 0, attaquant: { haut: 0.08, penche: 1.5708, pieces: { tete: -0.2, brasGauche: 2.8, avantBrasGauche: 0.3, brasDroit: 2.8, avantBrasDroit: 0.3, jambeGauche: 0, tibiaGauche: 0.2, jambeDroite: 0, tibiaDroit: 0.2 } },
+              defenseur: { haut: -0.28, penche: 1.15, tourne: 1.5708, cote: 0.4, pieces: { tete: 0.2, buste: 0.4, brasGauche: 1.8, avantBrasGauche: 1.1, brasDroit: 1.8, avantBrasDroit: 1.1, jambeGauche: 1.6, tibiaGauche: 2.2, jambeDroite: 1.6, tibiaDroit: 2.2 } } },
+          ],
+        },
+      } as Record<string, { branche: number; mains: { qui: 'attaquant' | 'defenseur'; main: 'Gauche' | 'Droit'; cible: string; part: number; de: number; a: number; fondu: number }[]; bloquee: PoseCleClip[]; contree: PoseCleClip[] }>,
+    },
   },
   combatChrono: {
     periodeS: 45, // durée réelle d'une période, en secondes ; le chrono tourne tout le temps
