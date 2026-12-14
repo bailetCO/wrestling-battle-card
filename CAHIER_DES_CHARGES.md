@@ -1906,7 +1906,53 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   documents `claude/wbc-monde-ouvert-*`). Images de référence : lot `outils/pieces-a-joindre/lots/monde-ouvert-archipel.json`.
 - **Étape 1, socle** : écran `#monde`, réservé à l'administrateur (« Tous les modes » → Administration → Monde ouvert).
   Une île plate (plage, herbe, tapis de lutte au centre, arbres pour se repérer), un personnage provisoire (capsule bleue)
-  qui marche quand on glisse le doigt n'importe où (petit glissement = marche, grand = course), ne quitte pas l'île, se
+  qui marche quand on glisse le doigt n'importe où (petit glissement = marche, grand = course) ; **le bouton Courir** (Corentin, 14/12/2026)
+  est un interrupteur : un appui l'allume, un autre l'éteint ; il réagit dès que le doigt le touche, même quand l'autre
+  pouce fait déjà marcher le coach. Allumé, le moindre glissement fait courir à pleine vitesse (9,4 m/s) ; sur la
+  trottinette, c'est le **turbo** : pleine vitesse dès le petit glissement, et 30 % de plus (17 × 1,3 ≈ 22 m/s). Il est
+  éteint à chaque ouverture du jeu (il reste allumé au retour d'un combat). **Sauter et grimper** (Corentin, 14/12/2026) :
+  quand rien n'est devant le joueur, dehors et à pied (jamais dans une salle, ni sur la trottinette ou le quad), le
+  gros bouton orange devient **« Sauter »** (il réagit au toucher, même pendant la marche). Un appui : un saut d'**1 m** ;
+  pendant le saut, ce qui est plus bas que ses pieds ne l'arrête plus (buissons, petits rochers). **Un second appui en
+  l'air** : il grimpe sur ce qui est devant lui si le dessus est à **3 m** ou moins (rochers, toits bas, kiosques et
+  stands, tableaux, arbres jusqu'à leurs branches basses à 2,2 m ; jamais un cactus, un personnage, un gardien ni un
+  pont ; à New York, les immeubles sont trop hauts). Il y reste perché, peut ressauter de là-haut, et retombe en
+  quittant le dessus. Pendant le saut, il prend la pose de course ; la caméra suit en douceur. Réglages :
+  `REGLES.monde.saut` ; règles : `src/moteur/saut.ts` ; tests : `tests/saut.test.ts`. **Le parachute** (Corentin, 14/12/2026) : quand
+  le joueur qui a un parachute tombe dans le vide d'au moins **6 m** (sauter du haut d'un sommet à sentier, ou du toit de
+  New York), le gros bouton devient **« Parachute »** (le vide se mesure sous lui et à 3, 6 et 9 m devant : au sommet,
+  presque plat, le bouton vient dès le saut vers la pente). Ouvert : il descend lentement (**1 m/s**) et le doigt le dirige
+  (environ **8 m/s**) ; la caméra recule ; le bouton devient **« Redescendre »** (descente rapide, 9 m/s), puis il atterrit
+  et le parachute se range. Sans parachute ouvert, une chute d'au moins **6 m** l'**écrase au sol** : il reste allongé (environ 2 s), puis se relève (« Aïe ! »).
+  **Les toits de New York** (Corentin, 14/12/2026, pour tous les joueurs) : devant chaque immeuble d'au moins **18 m** (27 immeubles), à 2,5 m de sa façade au plus, le bouton **« Toit »** (au-dessus de COURIR) fait monter par l'ascenseur, sur le toit, du côté où il était ; sur le toit, le bouton **« Ascenseur »** le fait redescendre au pied de l'immeuble. Pour redescendre, il peut aussi sauter : parachute ouvert, il plane ; sinon il s'écrase. Sur le toit, l'**étage en retrait** (dès 16 m) est solide : on en fait le tour ; avec le nouveau style, les **réservoirs d'eau** et les **cabanons** aussi (le cabanon, bas, se grimpe). L'ascenseur pose le joueur entre l'étage en retrait et le bord, jamais dans un réservoir ; sur les gratte-ciel étroits (Empire State, Flatiron), sur le dessus de l'étage en retrait. Réglages : `REGLES.monde.toits` ; règles : `src/moteur/toits.ts` ; tests : `tests/toits.test.ts`. Pas de trottinette ni de quad en l'air. Icônes : `ui/or-email/toit.webp` (Toit) et `ascenseur.webp` (Ascenseur). **Toit de New York** :
+  porte « Ascenseur du toit » au pied du plus haut gratte-ciel (48 m) ; Darius attend à côté. **Obtention** : deux quêtes
+  annexes (liste des quêtes) : Yalouz sur l'Île Montagne après la mission 5 (toile rouge et or de Cocoach), et Darius au
+  toit de New York (toile or et bleu WBC). **Raccourci de test** (Corentin, 14/12/2026) : pour le compte administrateur et dans l'aperçu d'essai seulement, un médaillon « TEST » au visage de Darius, à gauche de l'écran du monde, fait le voyage jusqu'à New York et pose le joueur face à Darius (un pas en avant pour lui parler) ; jamais visible pour un joueur (règle : `raccourciDarius`, testée). La première faite donne le parachute ; la seconde, l'autre toile ; on change de
+  toile en reparlant à celui qui l'a donnée. Catalogue des équipements et skins (prêt pour les véhicules) :
+  `REGLES.equipements` ; réglages : `REGLES.monde.parachute` ; règles : `src/moteur/parachute.ts`,
+  `src/moteur/equipements.ts` ; tests : `tests/parachute.test.ts`, `tests/equipements.test.ts`. **Le stand de véhicules** (Corentin,
+  14/12/2026) : deux stands (Port de l'Île principale, toit de New York). Il ne montre que les véhicules **débloqués par
+  les quêtes** (trottinette : New York ouvert ; quad : après la mission 15 ; **skate** : quête annexe « Le défi du
+  skateur », un jeune skateur de Washington Square à New York ; **pirogue** : quête annexe « La pirogue du pêcheur », le
+  vieux pêcheur du Port de l'Île principale, dès l'arrivée à Saint-Barth — Corentin, 14/12/2026) ; une quête annexe qui
+  donne un véhicule le débloque (`vehiculesDebloques`). Les véhicules « à venir » (vélo, buggy, **4×4 du rallye** —
+  rallye Paris-Dakar, Sénégal) ne sont jamais montrés ; une allure « pirogue de Gorée » viendra avec le Sénégal.
+  Débloqué = gratuit dans sa destination (trottinette et skate : USA ; quad et pirogue : Saint-Barth). Acheté (**500 pièces**) =
+  utilisable sur **toutes les cartes**, dehors seulement (jamais dans une salle ni sur un pont). **Appui long** (500 ms)
+  sur le bouton du véhicule : fenêtre « Choisir mon véhicule » ; appui court : monter ou descendre ; l'image du bouton
+  suit le véhicule choisi. Skin exclusif : la trottinette dorée de champion (quête du courtier de New York). Sauvegarde :
+  `equipements.partout`, `equipements.vehicule`. Réglages : `REGLES.monde.vehicules` ; règles : `src/moteur/vehicules.ts` ;
+  tests : `tests/vehicules.test.ts`. **La pirogue sur l'eau** (Corentin, 14/12/2026) : elle ne va **que sur l'eau** (jamais sur
+  la terre) : autour de chaque île de l'archipel, et à New York sur l'Hudson, l'East River et la baie (pas plus au nord que
+  la barrière de l'autoroute). On la met à l'eau à **6 m** du rivage au plus (sinon : « Approche-toi de l'eau ») ; elle
+  s'éloigne jusqu'à **60 m** du rivage ; on n'en descend qu'à **8 m** du rivage au plus, jamais au milieu de l'eau (sinon :
+  « Rapproche-toi du rivage ») ; on revient alors sur la plage ou le quai. Elle flotte sur l'eau. Sur la pirogue, le monde
+  en boule s'aplatit en douceur (rayon d'au moins 1 500 m) pour que l'île reste visible du large. Après un voyage, on
+  arrive à pied. **Lacs de Central Park** (14/12/2026) : la pirogue va aussi sur les lacs du parc ; on la met à l'eau à 6 m de la rive au plus, elle reste dans le lac (1,1 m du bord), on n'en descend que près de la rive (2,6 m du bord au plus ; sinon « Rapproche-toi du rivage »), posé à 0,8 m sur la berge. **Caméra en pirogue** : la caméra reste haute et assez loin (tangage 0,1 au plus, recul 1,1 au moins) pour que l'horizon et l'île restent visibles au-dessus du bandeau de mission. Réglages : `REGLES.monde.pirogue` (`lacs`, `camera`) ; règles : `src/moteur/pirogue.ts` ; tests : `tests/pirogue.test.ts`. **Le défi du skateur** (14/12/2026) : « Relever le défi » prête le skate (le joueur est posé dessus) ; il doit faire **un tour complet** du Tapis des amis (Washington Square), à plus de 4 m de son centre, en **45 s**, sans s'éloigner à plus de 13 m (sinon « Tu es sorti du square ! »). Un bandeau montre le % du tour et les secondes. Gagné : quête faite, skate débloqué, fenêtre de remerciement du skateur ; raté (temps, sortie, départ de New York) : il reprend sa planche et on peut réessayer. Réglages : `REGLES.monde.defiSkate` ; règles : `src/moteur/defi-skate.ts` ; tests : `tests/defi-skate.test.ts`. **Aperçu d'essai** (Corentin, 15/12/2026) : seulement dans l'aperçu (jamais pour les
+  joueurs ni pour le compte administrateur de la version de test), les **7 véhicules** (les 5 « à venir » compris) sont
+  déjà achetés, utilisables partout, montrés « achetés » au stand ; chacun a sa vitesse (`REGLES.monde.vehicules.vitesses` :
+  skate 12/20, vélo 9/16, buggy 10/19, 4×4 9/18, pirogue 7/13 m/s ; trottinette et quad 8/17 ; turbo de Courir pour tous),
+  sa forme 3D simple et son icône `ui/or-email/<id>.webp` (`garageEssai`). La pirogue roule sur terre dans l'aperçu. Le personnage ne quitte pas l'île, se
   tourne vers où il va ; la caméra, derrière et au-dessus, le suit en douceur. Compteur d'images par seconde en haut à
   droite pour mesurer la fluidité. Chiffres : `REGLES.monde` ; logique sans affichage : `src/moteur/monde.ts`
   (tests : `tests/monde.test.ts`) ; 3D : `src/monde/scene.ts` (Three.js), construite à part dans `monde.js` et chargée
@@ -2279,6 +2325,18 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   **à côté de l'avion**, sur la piste.
 - **Un guichet fermé.** Sa fiche prend la couleur de son enseigne, dit « Bientôt » et ce qu'on y pratiquera ; JARVIS
   explique (« Rideau baissé, Coach… ») et renvoie vers le guichet ouvert. Rien n'est gagné ni perdu.
+- **La porte « Online »** (Corentin, 14/12/2026 ; étape 5 des idées iPhone). Au fond du hall, devant la baie vitrée,
+  une grande porte d'embarquement « ONLINE » (illustration `online.webp`). Elle est **ouverte pour tous, tout de
+  suite**, même pour une partie neuve, sans passer par l'histoire ni par un guichet : dans l'histoire, les quêtes en
+  ligne restent secondaires. Elle ouvre une fenêtre à quatre tuiles, dans l'ordre : **Combat classé** (la recherche
+  d'un adversaire se lance tout de suite), **Combat entre amis** (salle avec un code), **D1 par équipe** (grisée sans
+  championnat à jouer, avec la date d'ouverture du prochain quand elle est connue) et **Classement**. Chaque tuile ouvre
+  l'écran existant du mode, sans ses cadenas du menu de l'ancien jeu ; en sortir (croix, « Retour », fin du combat)
+  ramène au hall, pas sur l'île. Sans compte, une ligne le rappelle avec « Mon compte ». Une victoire en ligne compte
+  comme d'habitude (médailles, classement, quêtes secondaires en ligne). Le serveur suit la version des joueurs : ce
+  qui en dépend (classé, D1) ne marche dans la version de test qu'après la publication du soir. Règles :
+  `src/moteur/hall.ts` (`tuilesOnline`, `etatD1`, `retourAuHall`), textes : `REGLES.hall.online`, tests :
+  `tests/hall-online.test.ts`.
 - **Le passeport de coach.** Six cases, une par aventure. Le **tampon** d'une aventure est posé au **premier
   embarquement**, avec sa date (« SBH · 10 déc. ») ; il garde ensuite cette première date. JARVIS remet le passeport à
   la première visite du hall. On le retrouve dans le hall (bouton « Passeport ») et dans le **Sac**.

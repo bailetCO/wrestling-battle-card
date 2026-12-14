@@ -185,3 +185,27 @@ body.dans-hall .barre-onglets, body.dans-hall .barre-ressources { display: none 
   .hall-glisse::before { animation: none; background-position: 50% 0; opacity: .5; }
   .hall-touche { opacity: .8; }
 }
+
+/* ---------- La porte « Online » (14/12/2026, guide de style § 5) ---------- */
+/* Au fond du hall, devant la baie vitrée : l'arche peinte (online.webp) et l'étiquette « ONLINE » en gélule sertie. */
+.hall-scene .hall-online { display: grid; place-items: end center; }
+.hall-online img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1.5cqw 2cqw rgba(0, 0, 0, .55)); pointer-events: none; }
+.hall-online span { position: relative; transform: translateY(46%); padding: 3px 12px 2px; border: 2px solid transparent; border-radius: 999px; background: linear-gradient(#113772, #0a2250) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-tranche); font: 800 13px/1.2 var(--police); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .hall-online img { animation: hall-online 3.2s ease-in-out infinite; } }
+@keyframes hall-online { 50% { filter: drop-shadow(0 1.5cqw 2cqw rgba(0, 0, 0, .55)) drop-shadow(0 0 2.5cqw rgba(127, 208, 255, .55)); } }
+
+/* La fenêtre Online : panneau émail serti d'or, titre en ruban, quatre tuiles de mode. */
+.hall-fen.hall-fen-online { --g: #e8b64c; --g2: #0a2250; border: 3px solid transparent; background: linear-gradient(rgba(17, 55, 114, .98), rgba(10, 34, 80, .98)) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 10px 26px rgba(0, 0, 0, .6); }
+.hall-fen-online .hall-ens { background: var(--oe-email); border-bottom: 2px solid #c8902e; }
+.hall-modes { display: grid; gap: 10px; }
+.hall-mode { position: relative; display: grid; grid-template-columns: 54px 1fr; gap: 4px 10px; align-items: center; min-height: 72px; margin-left: 10px; padding: 8px 10px 8px 0; border: 2px solid transparent; border-radius: 18px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 4px 0 #7a5416; color: #fff; text-align: left; cursor: pointer; font-family: var(--police); -webkit-tap-highlight-color: transparent; }
+.hall-mode img { width: 64px; height: 64px; margin-left: -14px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
+.hall-mode b { display: block; font: 800 17px/1.15 var(--police); text-shadow: var(--oe-contour); }
+.hall-mode small { display: block; margin-top: 2px; color: #dbe6f7; font: 400 13.5px/1.3 var(--police-texte); }
+.hall-mode em { grid-column: 2; justify-self: start; padding: 2px 9px; border-radius: 999px; background: rgba(3, 8, 22, .5); box-shadow: inset 0 0 0 1px #c8902e; color: #f6d27a; font: 800 11px/1.4 var(--police); font-style: normal; letter-spacing: .05em; text-transform: uppercase; }
+.hall-mode:active { transform: translateY(2px); box-shadow: var(--oe-relief), 0 2px 0 #7a5416; }
+.hall-mode:focus-visible { outline: 3px solid #ffd76a; outline-offset: 2px; }
+.hall-mode.grise { filter: saturate(.35) brightness(.8); cursor: default; }
+.hall-mode.grise em { color: #c9d4e6; box-shadow: inset 0 0 0 1px #5b7bb5; }
+.hall-sans-compte { margin: 12px 0 0 !important; color: #dbe6f7; font-size: 13.5px !important; }
+.hall-sans-compte .lien { min-height: 44px; padding: 0 4px; border: 0; background: none; color: #f6d27a; font: 800 14px var(--police); text-decoration: underline; cursor: pointer; }

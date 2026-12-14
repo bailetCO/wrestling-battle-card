@@ -9,7 +9,8 @@ import { construireVille } from '../moteur/ville';
 import { CHAMPIONS_ARENES } from '../moteur/tour';
 import { stationsMetro } from '../moteur/metro';
 import type { Batiment, Lieu } from '../moteur/monde';
-import { maison, perso } from './ile-principale';
+import { toitNewYork } from '../moteur/parachute';
+import { maison, perso, standVehicules } from './ile-principale';
 
 const V = REGLES.monde.newYork, TOUR = REGLES.tour;
 /** Les personnages des missions des USA (src/moteur/traces.ts), dans ce lieu. */
@@ -81,6 +82,19 @@ function panneaux(): Batiment[] {
   ];
 }
 
+/** Le parachute (14/12/2026 ; src/moteur/parachute.ts) : l'ascenseur du toit, au pied du plus haut gratte-ciel près
+ *  de l'héliport, et Darius à côté (sa quête annexe donne la toile WBC ; son texte est écrit par l'écran du monde). */
+function toitEtDarius(): Batiment[] {
+  const T = REGLES.monde.parachute.toit, t = toitNewYork(VILLE_NEW_YORK.immeubles);
+  if (!t) return [];
+  return [
+    maison(T.id, T.nom, null, t.porte.x, t.porte.z, T.l, T.p, T.h, 'sud', { dialogue: { qui: T.nom, texte: `${Math.round(t.toit.y)} mètres plus haut, tout Manhattan.` }, objet: true, choix: [{ nom: REGLES.monde.parachute.mots.toit, action: 'toit' }] }),
+    perso(T.darius.id, T.darius.nom, t.porte.x + T.darius.ecart, t.porte.z + 0.4, 'sud', 'Le toit, Coach. Tu ne regrettes jamais la vue.'),
+    // Le stand de véhicules de New York (14/12/2026 ; src/moteur/vehicules.ts), à l'ouest de l'ascenseur du toit.
+    standVehicules(REGLES.monde.vehicules.stands.ny.id, t.porte.x + REGLES.monde.vehicules.stands.ny.ecartToit, t.porte.z + 0.4),
+  ];
+}
+
 /** New York, avec les éléments repris des lieux de l'archipel (`sources` : ces lieux, déjà construits). */
 export function construireNewYork(sources: Record<string, Lieu>): Lieu {
   const H = V.heliport;
@@ -106,6 +120,7 @@ export function construireNewYork(sources: Record<string, Lieu>): Lieu {
     // Les entrées de métro (règles : src/moteur/metro.ts) : une par arène et une à la tour. On y descend dans sa gare.
     ...stationsMetro(VILLE_NEW_YORK).map((s) => maison(s.id, s.nom, null, s.x, s.z, V.metro.l, V.metro.p, V.metro.h, 'sud', { interieur: s.gare, verbe: `Descendre · ${s.nom}` })),
     ...persosUsa('newyork'),
+    ...toitEtDarius(),
   ];
   return {
     id: 'newyork', nom: VILLE_NEW_YORK.nom, decor: 'ville', limite: null, terrain: VILLE_NEW_YORK.terrain, ville: VILLE_NEW_YORK,

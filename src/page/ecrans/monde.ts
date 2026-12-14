@@ -20,7 +20,7 @@ import { REGLES, STANDS, victoiresMalik, estWeekend, fantomesDeLaSemaine, lundiD
 import { actionsProposees, nomAction } from '../../moteur/action-monde';
 import { illustrationGeste, pictoGeste } from '../pictos-geste';
 import { attentePhrase, choixDirect, combatLance, departDirect, dureeSemblant, suiteAction, type Suite } from '../../moteur/suite-action';
-import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
+import { appuiBascule, themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { jourDe } from '../club';
 import { NOUVEAUTES } from '../nouveautes';
@@ -37,6 +37,7 @@ import { fenetreEquipeMondeTapis } from './equipe-monde';
 import { annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
+import { equipementsVides, equipementDuSkin, autresSkins, choisirSkin, finirQuete, possede, queteDisponible, quetesDisponibles, queteEquipement, skinChoisi } from '../../moteur/equipements';
 import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis, AVENTURES, aventure, aventureSortie, etapesVisite, noterVisite } from '../../moteur';
 import { guichetMetro, stationDeGare, texteTrajet, trajetPermis, visiterStation } from '../../moteur/metro';
 import { MODES_TOUR, championArene, defiArene, monteeOuverte, texteArene, texteMonteeFermee, carnetChambre, chambreACacher, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
@@ -61,7 +62,7 @@ import { changerQuete, destinationQuete, quetesNouvelles, quetesVues } from '../
 import { quete as noterEtatQuetes } from './progression';
 import { libererPlace, niveauClub } from '../collection';
 import { recompenseClub } from './progression';
-import { PRESENTOIRS, preparerChoixClub, preparerChoixEquipe, type Achat, type ArticlePresentoir, type Presentoir } from './presentoirs';
+import { PRESENTOIRS, surAchatVehicule, preparerChoixClub, preparerChoixEquipe, type Achat, type ArticlePresentoir, type Presentoir } from './presentoirs';
 import { dessinTapis } from './tapis-equipe';
 import { brancherFiche, dessinFiche, type VoletFiche } from './fiche-monde';
 import { changerEquipeActive, coachDe } from '../mon-equipe';
@@ -69,6 +70,7 @@ import { lireChampionnat } from '../championnat-en-ligne';
 import { histoire } from './progression';
 import { cartesParPage, glisserPresentoir, pageClasseur, pageDuRang, rangDepartPresentoir, tournerClasseur, vuePresentoir } from '../../moteur/presentoir';
 import { versionApercu } from '../canal';
+import { raccourciDarius } from '../../moteur/parachute';
 import { partager, type Moment } from '../partage';
 import { NOM_RARETE } from '../carte';
 import { gradeDe, nbExemplaires, niveauCompte } from '../collection';
@@ -77,11 +79,12 @@ import { contexteSkins, habillerPourLeLieu, mettreSkin, modeleJoueurAuDepart, no
 import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
-import { MOTS_MISSIONS, MOTS_MONTRE, basculerRubanMission, lireRubanMission, voirRubanMission, vueRubanMission, type RubanMission, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, aQuad, reglerQuad, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, duelTraces, FIN_SBH, FIN_USA, type MissionFinie } from '../../moteur';
+import { MOTS_MISSIONS, MOTS_MONTRE, basculerRubanMission, lireRubanMission, voirRubanMission, vueRubanMission, type RubanMission, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, reglerGarage, garageDe, garageEssai, tousLesVehicules, vehiculesDebloques, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, duelTraces, FIN_SBH, FIN_USA, type MissionFinie } from '../../moteur';
 import { aliasTraces, appliquerTraces, avancerTracesCollection, faitsTraces, tracesDe } from '../traces';
 import { jouerDialogueTraces } from './traces-monde';
 import { brancherGestesMissions, brancherMissions, dessinMissions, type VueMissions } from './missions-monde';
-import { majBoutonTrottinette, poserBoutonTrottinette, repeindreTrottinette } from './trottinette';
+import { majBoutonTrottinette, poserBoutonTrottinette, poserSurVehicule, repeindreTrottinette } from './trottinette';
+import { avancerDefi, commencerDefi, progresDefi, QUETE_DEFI_SKATE, type DefiSkate, type FinDefi } from '../../moteur/defi-skate';
 import { annoncerLieu, feter, rideau } from '../or-email';
 import { phraseSuivante } from '../chargement';
 import { annoncerMission, brancherMontre, entrerMontre, majRondMontre, ouvrirMontre, poserRondMontre, signalerFermeMontre, veillerMontre } from './montre';
@@ -132,8 +135,8 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number; depuis?: string }
-interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
-interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; ouvrir?: (b: Batiment) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
+interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
+interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; ouvrir?: (b: Batiment) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; ecrase?: () => void; ascenseur?: () => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 const DARIUS = `${IMG}personnages/darius/visage.webp`;
@@ -181,6 +184,7 @@ let defiIle: number | null = null; // le fantôme de l'Île des Lutteurs dont le
 // Ce que montre la mini-carte : les endroits « à faire » du lieu, et les éléments cachés (mis à jour avec le monde).
 let miniAFaire: ReadonlySet<string> = new Set(), miniCaches: ReadonlySet<string> = new Set();
 let defiGardien: string | null = null; // le fantôme de pont dont le défi est affiché
+let defiSkate: { e: DefiSkate; minuteur: number } | null = null; // le défi du skateur en cours (src/moteur/defi-skate.ts)
 let devantMoi: Batiment | null = null; // l'élément devant lequel le joueur se tient (sa petite fenêtre est affichée)
 // L'action de lutte du joueur (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts) : le personnage à portée
 // (son bouton est affiché), et combien de fois chacun l'a subie depuis que le joueur est dans ce lieu (ses phrases
@@ -287,6 +291,7 @@ window.addEventListener('pagehide', quitter);
 export function arreterMonde() {
   noterPosition();
   if (enCours) memo = enCours.etat();
+  if (defiSkate) { clearInterval(defiSkate.minuteur); defiSkate = null; }
   oterHolo(); enCours?.arreter();
   enCours = null; noterSceneSkins(null);
   clearTimeout(minuteur);
@@ -914,6 +919,22 @@ function agir(c: Choix, titre: string) {
     case 'carte': return ouvrirCarte('archipel');
     case 'visiteMonde': return etapeVisite(Number(c.arg) || 0);
     case 'hall': oterPetite(); location.hash = '#hall'; return; // la piste de l'Île principale : retour au Hall d'accueil
+    // Le parachute (14/12/2026) : l'ascenseur du toit de New York ; une quête annexe d'équipement ; changer de toile.
+    case 'toit': oterPetite(); if (enCours?.monterToit()) jouer('pop'); return;
+    case 'equipementQuete': {
+      const q = c.arg ? queteEquipement(c.arg) : undefined;
+      if (!q) return oterPetite();
+      if (q.id === QUETE_DEFI_SKATE && !defiSkate) return lancerDefiSkate(); // le skate se gagne en relevant son défi
+      const r = finirQuete(S.collection.equipements, q.id);
+      S.collection.equipements = r.etat; sauver(S.collection); reglerParachute(); reglerVehicules(); majGuidage(); jouer('pop');
+      return ouvrirPetite({ nom: devantMoi?.nom ?? '', visage: devantMoi ? visageEquipement(devantMoi.id) : null, humeur: 'content', texte: r.nouveau ? q.merci : REGLES.equipements.mots.choisie.replace('{nom}', skinChoisi(r.etat, q.donne)?.nom ?? ''), choix: [] });
+    }
+    case 'equipementSkin': {
+      if (!c.arg) return;
+      S.collection.equipements = choisirSkin(S.collection.equipements, c.arg); sauver(S.collection); reglerParachute(); reglerVehicules(); jouer('pop');
+      const k = skinChoisi(S.collection.equipements, equipementDuSkin(c.arg)?.id ?? 'parachute');
+      return ouvrirPetite({ nom: devantMoi?.nom ?? '', visage: devantMoi ? visageEquipement(devantMoi.id) : null, humeur: 'content', texte: REGLES.equipements.mots.choisie.replace('{nom}', k?.nom ?? ''), choix: [] });
+    }
     case 'calendrier': return ouvrirPetite({ theme: { matiere: 'ticket', couleur: null, icone: null }, nom: 'Calendrier des bateaux', texte: texteCalendrier(jourDe(), S.collection.ponts), choix: [{ nom: 'Carte de l’archipel', action: 'carte' }], modale: true });
     case 'voyage': {
       const e = peutVoyager(idLieu, c.arg ?? '', S.collection.ponts, bateauLa());
@@ -1849,8 +1870,81 @@ function faitsMissions(): FaitsMissions {
     // Les missions des USA attendent que les USA soient sortis pour les joueurs : d'ici là, la Route des Nations.
     traces: (c.traces?.mission ?? 0) > FIN_SBH && !aventureSortie('usa') ? null : vueTraces(tracesDe(c), aliasTracesMonde()),
     ileLutteurs: ileLutteursMission(),
+    equipements: quetesEquipementMission(),
   };
 }
+/** Les véhicules (src/moteur/vehicules.ts) : le garage du joueur (débloqués, achetés au stand, choisi) et les couleurs
+ *  des allures choisies, pour le bouton Véhicule et la scène. */
+function reglerVehicules() {
+  const e = S.collection.equipements, debloques = [...vehiculesDebloques(e, aLeQuad(S.collection.traces)), ...(defiSkate ? ['skate'] : [])];
+  const couleurs: Record<string, readonly [string, string]> = {};
+  for (const o of tousLesVehicules()) { const c = skinChoisi(e, o.id)?.couleurs ?? o.skins[0]?.couleurs; if (c) couleurs[o.id] = c; }
+  // Aperçu d'essai : tous les véhicules, « à venir » compris, déjà achetés (Corentin, 15/12/2026).
+  const g = versionApercu ? garageEssai(e?.vehicule ?? null) : garageDe(e, debloques);
+  reglerGarage(defiSkate ? { ...g, choisi: 'skate' } : g, couleurs); // pendant le défi du skateur : sur le skate prêté
+  repeindreTrottinette();
+}
+/** Le défi du skateur (src/moteur/defi-skate.ts) : il prête son skate ; un tour du Tapis des amis à temps le fait gagner. */
+function lancerDefiSkate() {
+  const D = REGLES.monde.defiSkate;
+  oterPetite();
+  defiSkate = { e: commencerDefi(performance.now()), minuteur: window.setInterval(avancerDefiSkate, D.pas) };
+  reglerVehicules(); poserSurVehicule(false); poserSurVehicule(true);
+  jouer('pop'); noteMonde(D.mots.depart);
+}
+function avancerDefiSkate() {
+  if (!defiSkate) return;
+  if (!enCours || idLieu !== 'newyork') return finirDefiSkate('loin');
+  const t = performance.now(), r = avancerDefi(defiSkate.e, enCours.etat(), t);
+  defiSkate.e = r.etat;
+  if (r.fin) return finirDefiSkate(r.fin);
+  const p = progresDefi(r.etat, t);
+  noteMonde(REGLES.monde.defiSkate.mots.progres.replace('{p}', String(p.pourcent)).replace('{s}', String(p.secondes)));
+}
+function finirDefiSkate(fin: Exclude<FinDefi, null> | 'loin') {
+  if (!defiSkate) return;
+  clearInterval(defiSkate.minuteur); defiSkate = null;
+  if (enCours) poserSurVehicule(false);
+  reglerVehicules();
+  if (fin !== 'gagne') { noteMonde(REGLES.monde.defiSkate.mots[fin]); return; }
+  const q = queteEquipement(QUETE_DEFI_SKATE);
+  if (!q) return;
+  const r = finirQuete(S.collection.equipements, q.id);
+  S.collection.equipements = r.etat; sauver(S.collection); reglerVehicules(); majGuidage(); jouer('pop');
+  const skateur = REGLES.monde.newYork.habitants.find((h) => h.id === q.perso);
+  // Modale : le joueur est loin du skateur, une fenêtre simple se refermerait aussitôt.
+  ouvrirPetite({ nom: skateur?.nom ?? '', visage: skateur ? visageDe(skateur.id) : null, humeur: 'content', texte: q.merci, choix: [], modale: true });
+}
+/** Le parachute (src/moteur/parachute.ts, src/moteur/equipements.ts) : la scène sait si le joueur l'a, et la toile choisie. */
+function reglerParachute() {
+  const e = S.collection.equipements;
+  enCours?.parachute(possede(e, 'parachute'), skinChoisi(e, 'parachute')?.couleurs ?? null);
+}
+/** Les quêtes annexes d'équipement en cours (secondaires) : New York seulement quand on peut y aller. */
+function quetesEquipementMission(): FaitsMissions['equipements'] {
+  return quetesDisponibles(S.collection.equipements, S.collection.traces?.mission ?? 0)
+    .filter((q) => q.lieu !== 'newyork' || lieuPermis('newyork'))
+    .map((q) => ({ id: q.id, perso: q.perso, titre: q.titre, objectif: q.objectif }));
+}
+/** Un personnage qui donne une quête annexe d'équipement (Yalouz, Darius à New York) : il la propose ; faite, s'il y a
+ *  une autre toile gagnée, il propose d'en changer. Rend faux si ce personnage n'a rien à ce sujet. */
+/** Le visage d'un donneur de quête d'équipement (Darius garde son portrait à New York aussi). */
+const visageEquipement = (id: string) => (id === REGLES.monde.parachute.toit.darius.id ? DARIUS : visageDe(id));
+function fenetreEquipements(b: Batiment): boolean {
+  const e = S.collection.equipements, q = queteDisponible(e, b.id, S.collection.traces?.mission ?? 0);
+  if (q) {
+    const deja = possede(e, q.donne);
+    ouvrirPetite({ nom: b.nom, visage: visageEquipement(b.id), humeur: 'content', texte: deja ? `${q.propose} ${q.plus}` : q.propose, choix: [{ nom: q.prendre, action: 'equipementQuete', arg: q.id }] });
+    return true;
+  }
+  const faite = REGLES.equipements.quetes.find((x) => x.perso === b.id && e?.quetes.includes(x.id));
+  if (!faite) return false;
+  const M = REGLES.equipements.mots, autres = autresSkins(e, faite.donne);
+  if (!autres.length) return false; // rien à changer : il reprend ses phrases habituelles
+  ouvrirPetite({ nom: b.nom, visage: visageEquipement(b.id), humeur: 'content', texte: M.faite, choix: autres.map((k) => ({ nom: M.choisir.replace('{nom}', k.nom), action: 'equipementSkin' as const, arg: k.id })) });
+  return true;
+}
+
 /** L'Île des Lutteurs, en quête secondaire : les quatre ponts ouverts, le prochain lutteur de la semaine pas encore battu. */
 function ileLutteursMission(): FaitsMissions['ileLutteurs'] {
   if (!Object.keys(REGLES.ponts).every((p) => pontLibre(S.collection.ponts, p))) return null;
@@ -1931,7 +2025,8 @@ let miniPrincipale: string | null = null; // l'élément du lieu qui mène à la
 function majGuidage() {
   if (!couche) return;
   avancerMissionsSbh();
-  if (aQuad() !== aLeQuad(S.collection.traces)) { reglerQuad(aLeQuad(S.collection.traces)); repeindreTrottinette(); }
+  reglerVehicules(); // le garage : déblocages (le quad), achats du stand, véhicule choisi, allures
+  reglerParachute();
   const v = vueMissionsMonde(), p = v.principale, n = v.suivies.length;
   const ruban = couche.querySelector<HTMLElement>('.monde-objectif');
   if (ruban) {
@@ -2172,6 +2267,7 @@ function fenetreCollection(b: Batiment): boolean {
 
 function fenetreDe(b: Batiment) {
   if (fenetreTraces(b)) return;
+  if (fenetreEquipements(b)) return;
   if (fenetreCollection(b)) return;
   const rangIle = (REGLES.ileLutteurs.persos as readonly string[]).indexOf(b.id);
   if (rangIle >= 0) return fenetreFantomeIle(rangIle);
@@ -2519,7 +2615,11 @@ function brancherCoupDePouce(zone: HTMLElement) {
   // montre reçue. Après un moment sans toucher l'écran, JARVIS vient à côté d'elle, la flèche montre où quelque
   // chose attend, et l'œuf de la quête mystère tourne autour de la montre.
   const rond = poserRondMontre(zone.parentElement!);
-  poserBoutonTrottinette(zone.parentElement!, (oui) => enCours?.rouler(oui) ?? false); // la trottinette électrique (une ville, dehors)
+  // Le bouton Véhicule (trottinette, quad… ; src/moteur/vehicules.ts) : rester appuyé choisit le véhicule, gardé dans la sauvegarde.
+  poserBoutonTrottinette(zone.parentElement!, (oui) => { const r = enCours?.rouler(oui) ?? false; const refus = enCours?.refusPirogue(); if (refus) noteMonde(refus); return r; }, (id) => {
+    S.collection.equipements = { ...(S.collection.equipements ?? equipementsVides()), vehicule: id }; sauver(S.collection); reglerVehicules(); jouer('pop');
+  });
+  surAchatVehicule(() => reglerVehicules());
   const conseil = () => document.body.classList.contains('monde-conseil');
   // Avec le rond de Darius (Corentin, 08/12/2026) : le bouton JARVIS, qui gravite autour de lui, et la flèche qui
   // montre où quelque chose attend. Tout disparaît dès que le joueur touche l'écran.
@@ -2612,6 +2712,7 @@ function assurerMonde() {
     <div class="monde-raccourcis" aria-label="Ce qui t’attend" hidden></div>
     <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
     <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b><button type="button" class="mg-plus" data-boutique aria-label="${REGLES.orEmail.ecran.boutique}">+</button></div>
+    ${raccourciDarius(estAdmin(), versionApercu) ? `<button type="button" class="monde-test-darius" data-test-darius aria-label="${echap(REGLES.monde.parachute.raccourci.aide)}"><img src="${DARIUS}" alt=""><span>${REGLES.monde.parachute.raccourci.etiquette}</span></button>` : ''}
     <button type="button" class="monde-courir" data-courir aria-pressed="false" aria-label="${REGLES.orEmail.ecran.courir}"><img src="${IMG}ui/icones/bouton-courir.webp" alt=""><span>${REGLES.orEmail.ecran.courir}</span></button>
     ${memo || S.collection.position ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Près de quelqu’un, touchez le gros bouton orange.</p>'}
     <p class="monde-charge" id="monde-charge">Chargement du monde…</p>`;
@@ -2619,9 +2720,22 @@ function assurerMonde() {
   couche = c;
   c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));
   c.querySelector('[data-boutique]')!.addEventListener('click', () => ouvrirSection('Boutique', '#boutique'));
-  // COURIR : allumé, le moindre glissement du doigt fait courir ; un autre appui l'éteint.
+  // COURIR : un appui l'allume (le moindre glissement fait courir, turbo sur la trottinette), un autre l'éteint. Il
+  // bascule dès que le doigt le touche, même si l'autre pouce fait déjà marcher le coach (appuiBascule).
   const courir = c.querySelector<HTMLButtonElement>('[data-courir]')!;
-  courir.addEventListener('click', () => { const oui = courir.getAttribute('aria-pressed') !== 'true'; courir.setAttribute('aria-pressed', String(oui)); enCours?.courir(oui); jouer('pop'); });
+  const basculerCourir = (e: Event) => {
+    if (!appuiBascule(e.type, (e as MouseEvent).detail)) return;
+    const oui = courir.getAttribute('aria-pressed') !== 'true'; courir.setAttribute('aria-pressed', String(oui)); enCours?.courir(oui); jouer('pop');
+  };
+  courir.addEventListener('pointerdown', basculerCourir);
+  courir.addEventListener('click', basculerCourir);
+  // Le raccourci de test (admin et aperçu seulement) : le voyage vers New York, et l'on arrive devant Darius.
+  c.querySelector('[data-test-darius]')?.addEventListener('click', () => {
+    const r = raccourciDarius(estAdmin(), versionApercu);
+    if (!r) return;
+    jouer('pop');
+    voyageDeguise(r.lieu, () => enCours?.voyager(r.lieu, r.objet));
+  });
   c.querySelector('[data-plan]')!.addEventListener('click', () => ouvrirCarte());
   c.querySelector('[data-sac-bouton]')!.addEventListener('click', () => fenetreSac());
   c.querySelector('[data-quetes-bouton]')!.addEventListener('click', () => fenetreQuetes(null, false, '', 'missions'));
@@ -2652,6 +2766,8 @@ function assurerMonde() {
       const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l] && lieuPermis(l));
       enCours = m.lancerMonde(scene, {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
+        ecrase: () => { jouer('pop'); noteMonde(REGLES.monde.toits.chute.mot); },
+        ascenseur: () => jouer('pop'),
         surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         ouvrir: ouvrirDevant,

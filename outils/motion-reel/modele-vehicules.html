@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:RC;src:url(fonts/roboto-condensed-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:RC;src:url(fonts/roboto-condensed-latin-ext-wght-normal.woff2) format('woff2');font-weight:100 900;unicode-range:U+0100-024F}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#08193a;font-family:RC,sans-serif}
+#scene{position:absolute;inset:0;perspective:2600px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1d4f96 0%,#113772 40%,#0a2250 75%,#08193a 100%)}
+#grille{position:absolute;left:50%;top:50%;width:3600px;height:3600px;margin:-1800px;transform-style:preserve-3d;
+ background-image:linear-gradient(rgba(246,210,122,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(246,210,122,.16) 2px,transparent 2px);background-size:120px 120px;
+ -webkit-mask-image:radial-gradient(circle,#000 25%,transparent 62%)}
+.couche{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform,opacity}
+.plaque{border-radius:46px;padding:10px;background:linear-gradient(160deg,#fff3c4,#f6d27a 25%,#c8902e 50%,#f6d27a 75%,#9a6a1f);
+ box-shadow:0 26px 0 #7a5416,0 60px 90px rgba(0,0,0,.55)}
+.plaque img{display:block;border-radius:38px;width:100%;height:100%;object-fit:cover}
+.legende{position:absolute;left:50%;transform:translateX(-50%);top:200px;min-width:760px;text-align:center;padding:26px 46px 30px;border-radius:30px;
+ background:linear-gradient(#1d4f96,#113772 55%,#0a2250);border:5px solid #f6d27a;box-shadow:0 10px 0 #7a5416,inset 0 3px 0 rgba(255,255,255,.22),0 30px 60px rgba(0,0,0,.5)}
+.legende b{display:block;color:#fff;font-weight:800;font-size:76px;line-height:1;letter-spacing:.5px;text-transform:uppercase}
+.legende span{display:block;color:#f6d27a;font-weight:700;font-size:44px;margin-top:12px}
+.or{background:linear-gradient(180deg,#fff3c4,#f6d27a 45%,#c8902e 70%,#9a6a1f);-webkit-background-clip:text;color:transparent;
+ filter:drop-shadow(0 6px 0 #0a2250) drop-shadow(0 0 2px #0a2250)}
+.ruban{position:absolute;left:50%;top:300px;transform:translateX(-50%);width:900px;height:240px;background:url(img/ruban.webp) center/contain no-repeat;
+ display:flex;align-items:center;justify-content:center;padding-bottom:30px}
+.ruban b{font-weight:800;font-size:62px;color:#fff;text-shadow:0 4px 0 #0a2250,0 0 6px #0a2250}
+#pluie span{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(#fff3c4,#f6d27a 50%,transparent 70%)}
+#bandeau{position:absolute;left:50%;top:70px;transform:translateX(-50%);white-space:nowrap;padding:14px 34px;border-radius:999px;background:rgba(8,25,58,.82);border:3px solid #c8902e;color:#fff;font-weight:700;font-size:38px;box-shadow:0 6px 0 #7a5416}
+#bandeau i{font-style:normal;color:#f6d27a;margin:0 8px}
+</style></head><body><div id="scene"><div id="grille"></div><div id="pluie"></div><div id="calques"></div><div id="bandeau">@wrestlingbattlecard <i>×</i> @cocoach_wrestling</div></div>
+<script>
+const W=1080,H=1920;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lin=(t,a,b)=>cl((t-a)/(b-a));
+const eo=(x)=>1-Math.pow(1-x,3), eio=(x)=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, back=(x)=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const pad=(n)=>String(n).padStart(3,'0');
+const C=document.getElementById('calques');
+function couche(html){const d=document.createElement('div');d.className='couche';d.innerHTML=html;C.append(d);return d}
+function legende(t,u){return `<div class="legende"><b>${t}</b>${u?`<span>${u}</span>`:''}</div>`}
+// plans
+const P=[
+ {id:'titre',a:0,b:3.9},
+ {id:'trott',a:3.7,b:6.95,seq:['trott',60],l:['La trottinette','New York · offerte à l’arrivée']},
+ {id:'quad',a:6.8,b:11.05,seq:['quad',60],l:['Le quad de Cocoach','Saint-Barth · mission 15']},
+ {id:'pirogue',a:10.9,b:15.2,seq:['pirogue',72],l:['La pirogue','Le pêcheur du Port · Saint-Barth']},
+ {id:'skate',a:15.0,b:20.6,seq:['skate',60],l:['Le skate','Le défi de Washington Square']},
+ {id:'stand',a:20.4,b:23.8,img:'stand-a',l:['Le stand de véhicules','Gratuit dans son pays']},
+ {id:'stand2',a:23.6,b:26.95,img:'stand-b',l:['500 pièces','Et il roule partout']},
+ {id:'para',a:26.8,b:31.0,seq:['para',35],l:['Le parachute','Darius · toit de New York']},
+ {id:'bateau',a:30.85,b:36.9},
+ {id:'fin',a:36.75,b:41.6},
+];
+const PB=P.find(p=>p.id==='bateau'),PF=P.find(p=>p.id==='fin');
+const D=41.6;
+for(const p of P){
+ if(p.img) p.el=couche(`<div class="plaque" style="width:640px;height:1138px;margin:-569px 0 0 -320px"><img src="img/${p.img}.jpg"></div>`);
+ if(p.seq) p.el=couche(`<div class="plaque" style="width:900px;height:1600px;margin:-800px 0 0 -450px"><img></div>`), p.im=p.el.querySelector('img');
+ if(p.l) p.lg=couche(legende(...p.l)), p.lg.style.cssText+='left:0;top:0;width:1080px;height:1920px';
+}
+const titre=couche(`<img src="img/logo.webp" style="width:600px;margin:-720px 0 0 -300px;display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))">
+ <div style="position:absolute;width:1000px;left:-500px;top:-40px;text-align:center">
+ <div class="or" style="font-weight:800;font-size:170px;line-height:.9">VÉHICULES</div>
+ <div style="color:#fff;font-weight:800;font-size:92px;letter-spacing:6px;text-shadow:0 6px 0 #0a2250;margin-top:20px">ILS ARRIVENT !</div></div>`);
+const bateau=couche(`<div class="ruban" style="left:0;top:-810px;position:absolute"><b>Bientôt</b></div>
+ ${[['velo','Le vélo','Japon'],['buggy','Le buggy','Russie'],['4x4','Le 4×4 du rallye','Paris-Dakar']].map(([i,n,o],k)=>`<div class="tuile" style="position:absolute;left:-470px;top:${-560+k*280}px;width:940px;height:260px;display:flex;align-items:center;gap:40px;padding:0 50px;border-radius:40px;background:linear-gradient(#1d4f96,#113772 55%,#0a2250);border:6px solid #f6d27a;box-shadow:0 12px 0 #7a5416,0 40px 60px rgba(0,0,0,.5)">
+  <img src="img/${i}.webp" style="width:200px;height:200px;object-fit:contain;filter:drop-shadow(0 10px 10px rgba(0,0,0,.5))">
+  <div><div style="color:#fff;font-weight:800;font-size:72px;line-height:1;text-transform:uppercase">${n}</div><div style="color:#f6d27a;font-weight:700;font-size:50px;margin-top:12px">${o}</div></div></div>`).join('')}`);
+const fin=couche(`<div id="mosa" style="position:absolute;transform-style:preserve-3d;left:0;top:0"></div>
+ <img src="img/logo.webp" style="position:absolute;width:480px;left:-240px;top:-790px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))">
+ <div style="position:absolute;width:1000px;left:-500px;top:-280px;text-align:center">
+ <div class="or" style="font-weight:800;font-size:150px;line-height:.95">VÉHICULES</div>
+ <div style="color:#fff;font-weight:800;font-size:56px;letter-spacing:2px;text-shadow:0 5px 0 #0a2250">À LA PROCHAINE MISE À JOUR</div>
+ <div style="display:inline-block;margin-top:40px;padding:26px 60px;border-radius:999px;background:radial-gradient(circle at 50% 30%,#ffd08a,#f6922a 55%,#d9590f);box-shadow:0 10px 0 #7a5416,inset 0 4px 0 rgba(255,255,255,.4);color:#fff;font-weight:800;font-size:64px;text-shadow:0 4px 0 #9a3a07">PRENEZ LA ROUTE</div>
+ <div style="color:#dbe6f7;font-weight:700;font-size:40px;margin-top:34px">Suivez @wrestlingbattlecard pour la suite</div></div>`);
+const mosa=fin.querySelector('#mosa');
+const tuiles=['trott-030','quad-030','pirogue-036','skate-030','para-030','stand-a'];
+tuiles.forEach((n,i)=>{const d=document.createElement('div');d.className='plaque';d.style.cssText='position:absolute;width:300px;height:533px;padding:6px;border-radius:26px';d.innerHTML=`<img src="img/${n}.jpg" style="border-radius:20px">`;mosa.append(d)});
+// pluie d'or
+const pluie=document.getElementById('pluie');const G=[];for(let i=0;i<70;i++){const s=document.createElement('span');pluie.append(s);G.push({s,x:(i*137.5)%1080,v:60+(i*53)%140,ph:(i*0.37)%1,r:.5+((i*29)%10)/10})}
+const ISO='rotateX(58deg) rotateZ(-45deg)';
+function render(t){
+ // grille isométrique qui glisse
+ document.getElementById('grille').style.transform=`${ISO} translate(${(t*40)%120}px,${(t*40)%120}px)`;
+ for(const g of G){const y=(1-((t*g.v/1920+g.ph)%1))*2000-40;g.s.style.transform=`translate(${g.x+Math.sin(t*1.3+g.ph*6)*30}px,${y}px) scale(${g.r})`;g.s.style.opacity=.25+.5*g.r}
+ // titre
+ {const k=eo(lin(t,0.1,1.2)),o=Math.min(lin(t,0,0.4),1-lin(t,3.0,3.3));titre.style.opacity=o;
+  titre.style.transform=`translateY(${(1-k)*300}px) rotateX(${(1-k)*58}deg) rotateZ(${(1-k)*-45}deg) scale(${.6+.4*k+.04*lin(t,1.2,3.3)})`}
+ for(const p of P){
+  if(!p.el&&!p.lg) continue;
+  const o=Math.min(lin(t,p.a,p.a+.35),1-lin(t,p.b-.3,p.b)), on=t>=p.a&&t<=p.b;
+  const k=back(lin(t,p.a,p.a+.8)), sortie=eio(lin(t,p.b-.4,p.b));
+  if(p.el){p.el.style.display=on?'':'none';p.el.style.opacity=o;
+   const rx=58*(1-k)+30*sortie, rz=-45*(1-k)+20*sortie, flot=Math.sin((t-p.a)*1.4)*4;
+   p.el.style.transform=`translateY(${(1-k)*500-sortie*200 - (p.img?120:60)}px) rotateX(${rx+flot*.5}deg) rotateY(${flot}deg) rotateZ(${rz}deg) scale(${(.55+.45*k)*(1+.05*lin(t,p.a,p.b))})`;
+   if(p.seq&&on){const [n,c]=p.seq;const i=Math.round(cl((t-p.a)/(p.b-p.a))*(c-1));const src=`img/${n}-${pad(i)}.jpg`;if(p.im.getAttribute('src')!==src)p.im.src=src}}
+  if(p.lg){p.lg.style.display=on?'':'none';const kl=eo(lin(t,p.a+.25,p.a+.75));p.lg.style.opacity=Math.min(kl,1-lin(t,p.b-.3,p.b));p.lg.style.transform=`translateY(${(1-kl)*120}px)`}
+ }
+ // bientôt
+ {const a=PB.a,b=PB.b,on=t>=a&&t<=b;bateau.style.display=on?'':'none';bateau.style.opacity=Math.min(lin(t,a,a+.4),1-lin(t,b-.3,b));
+  const kr=back(lin(t,a+.1,a+.8));bateau.querySelector('.ruban').style.transform=`translateX(-50%) scale(${kr})`;
+  [...bateau.querySelectorAll('.tuile')].forEach((e,i)=>{const s0=a+.6+i*1.4,k=back(lin(t,s0,s0+.8));e.style.opacity=lin(t,s0,s0+.3);
+   e.style.transform=`translateY(${(1-k)*300}px) rotateX(${(1-k)*58+Math.sin(t*1.4+i)*3}deg) rotateZ(${(1-k)*-45}deg) scale(${.6+.4*k})`})}
+ // fin
+ {const a=PF.a,on=t>=a;fin.style.display=on?'':'none';fin.style.opacity=lin(t,a,a+.4);
+  const k=back(lin(t,a,a+1));mosa.style.transform=`translateY(-120px) ${ISO} scale(${.7+.3*k}) rotateZ(${(t-a)*6}deg)`;
+  [...mosa.children].forEach((d,i)=>{const ang=i/6*Math.PI*2,r=560;const kk=eo(lin(t,a+.1*i,a+.6+.1*i));d.style.transform=`translate(${Math.cos(ang)*r-150}px,${Math.sin(ang)*r-266}px) translateZ(${(1-kk)*-600+Math.sin(t*2+i)*20}px)`;d.style.opacity=kk*.9});
+  [...fin.children].slice(1).forEach((e,i)=>{const kk=back(lin(t,a+.3+.25*i,a+1+.25*i));e.style.opacity=lin(t,a+.3+.25*i,a+.6+.25*i);e.style.transform=`scale(${.6+.4*kk})`})}
+}
+window.render=render;window.DUREE=D;
+</script></body></html>
