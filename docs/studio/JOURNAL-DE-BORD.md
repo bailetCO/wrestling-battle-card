@@ -714,3 +714,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   `tests/quatre-familles.test.ts` ; la « règle de famille » Noël (jamais deux jeux identiques dans une famille) s'y ajoute.
 - Appris : mesurer une seule carte comme `npm run puissance` (même graine, ~1 min) : script `.equilibrage/mesure-noel.ts`
   (hors dépôt), recopié de `scripts/puissance.ts`.
+
+### 14/12/2026 — Le ruban de mission se range dans son étoile
+- Demande de Corentin (notée dans les idées de la discussion monde ouvert) : la bande de la mission principale prenait
+  trop de place. L'étoile est maintenant un bouton à elle seule : elle range le ruban ou le déplie ; le reste du ruban
+  ouvre toujours les missions. Choix gardé sur l'appareil ; une nouvelle mission se montre dépliée 6 s, une fois.
+- Appris : on ne met pas un bouton dans un bouton. Le ruban est devenu un cadre qui tient deux boutons côte à côte.
+- **À rappeler à Corentin (il l'a demandé, étape importante)** : le **Lot 1 des combats 3D, le tournage au club**
+  (fiche de tournage https://claude.ai/artifact/NswS4SkFHMmpVsqPSgRwwx, 10 prises × 4 versions × 2 angles). Quand il dit
+  « vidéos prêtes », lui donner la marche à suivre pas à pas pour les déposer (docs/monde-ouvert/plan-combats-3d.md).

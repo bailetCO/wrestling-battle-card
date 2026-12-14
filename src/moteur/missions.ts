@@ -159,3 +159,24 @@ export function signesMissions(principale: Mission | null, suivies: readonly Mis
   if (principale) for (const id of aussi) poser(id, 'principale');
   return s;
 }
+
+/**
+ * Le ruban de la mission principale, rangé ou déplié (Corentin, 14/12/2026) : le choix du joueur est gardé (`rangee`),
+ * et `vue` retient la dernière mission montrée. Rangé, une mission jamais vue se montre dépliée une fois (`nouvelle`),
+ * puis le ruban se range (REGLES.orEmail.mission.nouvelleS). Un état illisible vaut « déplié ».
+ */
+export interface RubanMission { rangee: boolean; vue?: string }
+export function lireRubanMission(brut: unknown): RubanMission {
+  const o = brut && typeof brut === 'object' ? (brut as Record<string, unknown>) : {};
+  return { ...o, rangee: o.rangee === true, ...(typeof o.vue === 'string' ? { vue: o.vue } : {}) } as RubanMission;
+}
+export function vueRubanMission(r: RubanMission, id: string): { rangee: boolean; nouvelle: boolean } {
+  const nouvelle = r.rangee && !!id && r.vue !== id;
+  return { rangee: r.rangee && !nouvelle, nouvelle };
+}
+/** L'étoile touchée : le ruban passe de rangé à déplié (ou l'inverse) ; la mission affichée est alors vue. */
+export function basculerRubanMission(r: RubanMission, id: string, rangeeAffichee: boolean): RubanMission {
+  return { ...r, rangee: !rangeeAffichee, vue: id };
+}
+/** La mission montrée dépliée : elle est vue (le ruban pourra se ranger). */
+export function voirRubanMission(r: RubanMission, id: string): RubanMission { return { ...r, vue: id }; }

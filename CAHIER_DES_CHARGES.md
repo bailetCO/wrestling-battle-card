@@ -2047,6 +2047,11 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   **Appel de Darius** : à la fin de chaque mission de l'histoire, la montre vibre et la fenêtre « Appel de Darius »
   s'ouvre seule (portrait, « Mission accomplie, Coach ! », la mission suivante, « Y aller ») ; « Écouter Darius » joue
   sa scène, « Plus tard » la laisse non lue dans la montre. La sauvegarde du guidage garde ce qu'elle ne connaît pas.
+  **Ruban rangé** (Corentin, 14/12/2026) : toucher l'**étoile** du ruban de la mission principale le range (seule
+  l'étoile reste, le monde se voit mieux) ; la retoucher le déplie. Toucher le reste du ruban ouvre toujours les missions.
+  Le choix est gardé sur l'appareil (même après un rechargement) ; ruban rangé, une **nouvelle mission** se montre
+  dépliée `REGLES.orEmail.mission.nouvelleS` secondes (6), une seule fois, puis le ruban se range de nouveau
+  (`vueRubanMission`, `basculerRubanMission` dans `src/moteur/missions.ts` ; test dans `tests/missions.test.ts`).
 - **Les 20 missions de Saint-Barth** (Corentin, 13/12/2026 ; `docs/monde-ouvert/histoire-guidee.md` ; `REGLES.traces`,
   règles dans `src/moteur/traces.ts`, textes dans `src/moteur/traces-textes.ts`) : la mission principale suit désormais
   l'histoire « Sur les traces de Cocoach », de Quentin (mission 1) au bunker. Chaque mission est une suite de pas :
