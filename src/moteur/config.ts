@@ -3467,7 +3467,7 @@ export const REGLES = {
     impact: {
       arretMs: 90, secousseMs: 260, secoussePx: 7, oscillations: 3, zoom: 0.12, zoomMs: 420, poussiereMs: 700,
       sols: { tapis: { couleur: 0xe9dcc4, quantite: 0.35 }, sable: { couleur: 0xe8cf94, quantite: 1 }, terre: { couleur: 0xa8774a, quantite: 0.8 } } as Record<string, { couleur: number; quantite: number }>,
-      instants: { 'double-jambe': { reussie: [0.66, 1.46], bloquee: [0.66, 0.92], contree: [0.66, 1.9] } } as Record<string, Record<string, number[]>>,
+      instants: { 'double-jambe': { reussie: [0.66, 1.46], bloquee: [0.66, 0.92], contree: [0.66, 1.9], ecrasee: [0.66, 1.3] } } as Record<string, Record<string, number[]>>,
       // Les ralentis (Corentin, 14/12) : [début, fin (secondes de clip), vitesse]. Contrée : ½ pendant qu'il le contourne.
       ralentis: { 'double-jambe': { contree: [[0.7, 1.45, 0.5]] } } as Record<string, Record<string, [number, number, number][]>>,
     },
@@ -3502,13 +3502,16 @@ export const REGLES = {
             // Bloquée : ses mains restent sur les épaules de l'attaquant pour stopper le plongeon, puis le repoussent.
             { qui: 'defenseur', main: 'Gauche', cible: 'epaules', part: 0.15, de: 0.6, a: 1.3, fondu: 0.12, versions: ['bloquee'] },
             { qui: 'defenseur', main: 'Droit', cible: 'epaules', part: 0.85, de: 0.6, a: 1.3, fondu: 0.12, versions: ['bloquee'] },
+            // Écrasée (essai) : en planche sur lui, les deux mains sur ses épaules.
+            { qui: 'defenseur', main: 'Gauche', cible: 'epaules', part: 0.15, de: 0.6, a: 9, fondu: 0.12, leve: 0.03, versions: ['ecrasee'] },
+            { qui: 'defenseur', main: 'Droit', cible: 'epaules', part: 0.85, de: 0.6, a: 9, fondu: 0.12, leve: 0.03, versions: ['ecrasee'] },
             // Contrée : à genoux à côté de lui, les deux mains posées sur son dos.
             { qui: 'defenseur', main: 'Droit', cible: 'buste', part: 0.25, de: 1.55, a: 9, fondu: 0.15, leve: 0.04, versions: ['contree'] },
             { qui: 'defenseur', main: 'Gauche', cible: 'bassin', part: 0.5, de: 1.55, a: 9, fondu: 0.15, leve: 0.04, versions: ['contree'] },
           ],
           // Qui mène le mouvement, toute la prise (corps solides) : celui qui gagne l'échange. Celui qu'il touche suit (il est
           // poussé ou soulevé), au lieu que les corps se traversent.
-          meneur: { reussie: 'attaquant', bloquee: 'defenseur', contree: 'defenseur' },
+          meneur: { reussie: 'attaquant', bloquee: 'defenseur', contree: 'defenseur', ecrasee: 'defenseur' },
           // Bloquée (Corentin, QCM du 14/12) : le plongeon est stoppé net (hanches reculées, mains sur ses épaules), il est
           // repoussé, puis les deux reviennent en garde, face à face.
           bloquee: [
@@ -3529,8 +3532,19 @@ export const REGLES = {
             { t: 1.9, ecart: 0.55, recul: 0, attaquant: { haut: 0, penche: 1.5708, cote: 0, pieces: { tete: -0.2, brasGauche: 2.8, avantBrasGauche: 0.3, ecarteBrasGauche: 0.3, brasDroit: 2.8, avantBrasDroit: 0.3, ecarteBrasDroit: 0.3, jambeGauche: 0, tibiaGauche: 0.2, piedGauche: -1.2, jambeDroite: 0, tibiaDroit: 0.2, piedDroit: -1.2 } },
               defenseur: { haut: 0, penche: 0, tourne: -1.5708, cote: -0.36, pieces: { tete: 0.4, buste: 1.0, brasGauche: 1.0, avantBrasGauche: 0.3, brasDroit: 1.0, avantBrasDroit: 0.3, jambeGauche: 0.35, tibiaGauche: 1.95, piedGauche: -1.4, jambeDroite: 0.35, tibiaDroit: 1.95, piedDroit: -1.4, ecarteJambeGauche: 0.15, ecarteJambeDroite: 0.15 } } },
           ],
+          // Écrasée (essai demandé par Corentin, 14/12) : son plongeon s'arrête au milieu, le défenseur fait son sprawl
+          // (jambes qui reculent), l'attaquant s'écrase à plat ventre, et le défenseur reste appuyé sur lui en planche :
+          // mains sur ses épaules, jambes tendues loin derrière.
+          ecrasee: [
+            { t: 0.92, ecart: 1.52, recul: 0.4, attaquant: { haut: 0, penche: 1.25, cote: 0.05, pieces: { tete: -0.4, buste: 0.05, brasGauche: 2.3, avantBrasGauche: 0.3, brasDroit: 2.3, avantBrasDroit: 0.3, jambeGauche: 1.5, tibiaGauche: 1.7, piedGauche: 0, jambeDroite: 1.2, tibiaDroit: 1.7, piedDroit: 0 } },
+              defenseur: { haut: 0, penche: 0.85, pieces: { tete: 0.5, buste: 0.1, brasGauche: 1.5, avantBrasGauche: 0.3, brasDroit: 1.5, avantBrasDroit: 0.3, jambeGauche: -0.75, tibiaGauche: 0.2, piedGauche: 0.6, jambeDroite: -0.9, tibiaDroit: 0.15, piedDroit: 0.6, ecarteJambeGauche: 0.2, ecarteJambeDroite: 0.2 } } },
+            { t: 1.3, ecart: 1.55, recul: 0.42, attaquant: { haut: 0, penche: 1.5708, cote: 0, pieces: { tete: -0.3, brasGauche: 2.6, avantBrasGauche: 0.4, ecarteBrasGauche: 0.25, brasDroit: 2.6, avantBrasDroit: 0.4, ecarteBrasDroit: 0.25, jambeGauche: 0, tibiaGauche: 0.15, piedGauche: -1.2, jambeDroite: 0, tibiaDroit: 0.15, piedDroit: -1.2 } },
+              defenseur: { haut: 0, penche: 1.08, pieces: { tete: 0.55, buste: 0, brasGauche: 1.0, avantBrasGauche: 0, brasDroit: 1.0, avantBrasDroit: 0, jambeGauche: 0, tibiaGauche: 0, piedGauche: 1.0, jambeDroite: 0, tibiaDroit: 0, piedDroit: 1.0, ecarteJambeGauche: 0.15, ecarteJambeDroite: 0.15 } } },
+            { t: 1.9, ecart: 1.57, recul: 0.44, attaquant: { haut: 0, penche: 1.5708, cote: 0, pieces: { tete: -0.2, brasGauche: 2.6, avantBrasGauche: 0.5, ecarteBrasGauche: 0.3, brasDroit: 2.6, avantBrasDroit: 0.5, ecarteBrasDroit: 0.3, jambeGauche: 0, tibiaGauche: 0.15, piedGauche: -1.2, jambeDroite: 0, tibiaDroit: 0.15, piedDroit: -1.2 } },
+              defenseur: { haut: 0, penche: 1.1, pieces: { tete: 0.6, buste: 0, brasGauche: 1.0, avantBrasGauche: 0, brasDroit: 1.0, avantBrasDroit: 0, jambeGauche: 0, tibiaGauche: 0, piedGauche: 1.0, jambeDroite: 0, tibiaDroit: 0, piedDroit: 1.0, ecarteJambeGauche: 0.15, ecarteJambeDroite: 0.15 } } },
+          ],
         },
-      } as Record<string, { branche: number; mains: { qui: 'attaquant' | 'defenseur'; main: 'Gauche' | 'Droit'; cible: string; part: number; de: number; a: number; fondu: number; leve?: number; versions?: string[] }[]; meneur: Record<string, 'attaquant' | 'defenseur'>; bloquee: PoseCleClip[]; contree: PoseCleClip[] }>,
+      } as Record<string, { branche: number; mains: { qui: 'attaquant' | 'defenseur'; main: 'Gauche' | 'Droit'; cible: string; part: number; de: number; a: number; fondu: number; leve?: number; versions?: string[] }[]; meneur: Record<string, 'attaquant' | 'defenseur'>; bloquee: PoseCleClip[]; contree: PoseCleClip[]; ecrasee: PoseCleClip[] }>,
     },
   },
   combatChrono: {

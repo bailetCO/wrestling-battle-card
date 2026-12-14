@@ -44,6 +44,8 @@ L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iP
    Retour de Corentin sur la planche (14/12, QCM) : bloquée = plongeon stoppé puis les deux en garde ; contrée = ralenti ½
    pendant le contournement, fin à plat ventre / à genoux mains sur le dos ; corps solides (pas de moteur physique complet).
    Fait : `solidifier` et `pousseeLisse` (clip-a-deux.ts), `horloge` avec ralentis (impact.ts), tests associés.
+   Essai demandé (14/12) : 4e version « écrasée » (sprawl, l'attaquant à plat ventre, le défenseur en planche, mains sur
+   ses épaules). Si Corentin la préfère, elle remplace la bloquée ; sinon on la retire et l'on garde la bloquée.
    Reste : le regard de Corentin sur iPhone (rendez-vous de validation), puis le lot 1.
 5. **Les règles communes** dans `config.ts`, avec leurs tests :
    - la jauge d'ascendant et la Grande Prise ;

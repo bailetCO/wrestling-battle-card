@@ -129,7 +129,11 @@ test('corps solides : à aucun instant les deux corps ne se traversent (les jamb
       if (!dur(x.nom) || !dur(y.nom) || (jambe(x.nom) && jambe(y.nom))) continue;
       assert.ok(enfoncement(x, y).de < REGLES.monde.action.solide.tolerance + 0.002, `${v} à ${t.toFixed(2)} s : ${x.nom} dans ${y.nom}`);
     }
-    // Un lutteur qui n'est pas porté par l'autre a toujours un appui à moins de 3 cm du tapis.
-    for (const B of [A, D]) assert.ok(Math.min(...B.map((b) => Math.min(b.a[1], b.b[1]) - b.r)) < 0.1, `${v} à ${t.toFixed(2)} s : quelqu’un flotte`);
+    // Personne ne flotte : chacun touche le tapis (à moins de 10 cm), ou repose sur l'autre (à moins de 3 cm de lui).
+    const touche = (X: typeof A, Y: typeof A) => Math.max(...X.flatMap((x) => Y.map((y) => enfoncement(x, y).de))) > -0.03;
+    for (const [B, autre] of [[A, D], [D, A]]) {
+      const sol = Math.min(...B.map((b) => Math.min(b.a[1], b.b[1]) - b.r)) < 0.1;
+      assert.ok(sol || touche(B, autre), `${v} à ${t.toFixed(2)} s : quelqu’un flotte`);
+    }
   }
 });

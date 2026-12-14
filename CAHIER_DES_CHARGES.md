@@ -3088,7 +3088,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   bloquée, contrée), avec les mains posées sur l'adversaire et les pieds au tapis. **Bloquée** (Corentin, 14/12) : le
   plongeon est stoppé net (hanches reculées, mains sur ses épaules), puis les deux reviennent en garde. **Contrée** :
   l'attaque ralentit de moitié pendant que le défenseur la contourne et passe dans son dos ; à la fin l'attaquant est à
-  plat ventre, le contreur à genoux à côté, les mains sur son dos. **Corps solides** : les deux corps ne se traversent
+  plat ventre, le contreur à genoux à côté, les mains sur son dos. **Écrasée** (essai, 14/12, à valider) : sprawl, l'attaquant
+  s'écrase à plat ventre, le défenseur reste en planche sur lui, mains sur ses épaules. **Corps solides** : les deux corps ne se traversent
   jamais ; celui qui gagne l'échange mène, celui qu'il touche suit (poussé, ou soulevé s'il n'est plus debout), sans à-coup ;
   un corps couché repose sur le tapis. **Impact** : l'image se fige un
   instant, l'écran tremble, la caméra se rapproche, la poussière (tapis, sable ou terre) jaillit ; en mode « animations

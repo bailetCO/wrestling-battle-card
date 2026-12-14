@@ -11,8 +11,9 @@ import { dureeAction, poseAction, type PoseAction, type PosePantin } from './act
 import { boudins, degagerBras, enfoncement, type Boudin } from './corps-solides';
 
 const C = REGLES.combat3d.clips;
-export type Version = 'reussie' | 'bloquee' | 'contree';
-export const VERSIONS: readonly Version[] = ['reussie', 'bloquee', 'contree'];
+export type Version = 'reussie' | 'bloquee' | 'contree' | 'ecrasee';
+/** `ecrasee` : une autre défense, à l'essai (Corentin, 14/12) : sprawl puis planche sur l'attaquant à plat ventre. */
+export const VERSIONS: readonly Version[] = ['reussie', 'bloquee', 'contree', 'ecrasee'];
 type Qui = 'attaquant' | 'defenseur';
 
 const doux = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * (3 - 2 * c); };
@@ -155,9 +156,10 @@ export function poussee(pose: PoseAction, meneur: Qui): Poussee {
     // Il est dessous (on le pousserait dans le tapis) : couché, c'est le meneur, au-dessus, qui repose sur lui ; debout
     // (la tête sous la poitrine de l'autre), il est repoussé à plat, en arrière.
     const dessous = pire.vers[1] < -S.dessus;
-    if (dessous && Math.abs(pose[suiveur].penche) >= C.piedsSol.penche) { porte += de; continue; }
-    // Soulevé seulement s'il n'est plus debout (pris, basculé) : debout, il garde les pieds au sol et recule.
-    const leve = Math.abs(pose[suiveur].penche) > S.couche ? Math.max(0, pire.vers[1]) : 0;
+    // (Jamais les deux à tour de rôle : une fois l'un soulevé, l'autre n'est plus que poussé à plat.)
+    if (dessous && dy === 0 && Math.abs(pose[suiveur].penche) >= C.piedsSol.penche) { porte += de; continue; }
+    // Soulevé seulement s'il n'est plus debout (pris, basculé) et qu'il est sur l'autre : sinon il garde ses appuis et recule.
+    const leve = porte === 0 && Math.abs(pose[suiveur].penche) > S.couche && pire.vers[1] > S.dessus ? pire.vers[1] : 0;
     // On ne le pousse jamais à travers l'autre : le long de la ligne d'attaque, seulement du côté où est son bassin.
     const cote = Math.sign(milieu(moi) - milieu(lui)) || (suiveur === 'defenseur' ? 1 : -1);
     const v = dessous ? [0, 0, 0] : [pire.vers[0], leve, cote > 0 ? Math.max(0, pire.vers[2]) : Math.min(0, pire.vers[2])];
@@ -173,7 +175,7 @@ export function poussee(pose: PoseAction, meneur: Qui): Poussee {
  * la plus forte, atténuée avec la distance. Le lutteur touché commence donc à céder un peu avant le contact et se remet
  * en place doucement : il ne saute jamais d'une image à l'autre, et il est toujours au moins aussi poussé qu'il le faut.
  */
-function pousseeLisse(base: (t: number) => { pose: PoseAction; meneur: Qui } | null, t: number): Poussee {
+export function pousseeLisse(base: (t: number) => { pose: PoseAction; meneur: Qui } | null, t: number): Poussee {
   const ici = base(t)!, F = C.solide, d0 = poussee(ici.pose, ici.meneur), out = { ...d0 };
   for (let k = 1; k <= F.pas; k++) for (const sens of [-1, 1]) {
     const b = base(t + sens * (k * F.fenetre) / F.pas);
