@@ -47,6 +47,7 @@ import { brancherCompteurBeta } from './ecrans/beta-testeurs';
 import { surveillerQuestionsJarvis } from './ecrans/questions-jarvis';
 import { surveillerInvitations } from './ecrans/invitations-classe';
 import { surveillerAppelsAmis } from './ecrans/amis-en-ligne';
+import { surveillerOrientation } from './orientation';
 const adminAvant = adminConnu();
 
 const parLien = ouvertureParLien(); // avant que les paramètres de l'adresse ne soient retirés
@@ -87,6 +88,7 @@ document.addEventListener('click', (ev) => {
 // Portrait uniquement (1er/12/2026) : verrouillage quand le navigateur le permet (Android, application
 // installée) ; sinon l'écran « Remets ton téléphone droit » prend le relais (style.css, #tourner).
 try { void (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('portrait')?.catch(() => {}); } catch { /* non permis */ }
+surveillerOrientation(); // écran « Remets ton téléphone droit » selon l'orientation réelle, jamais pendant une saisie (14/12/2026)
 // Deux onglets du jeu ouverts (audit du 1er/12/2026) : quand l'autre enregistre, celui-ci s'arrête
 // (il n'enregistre plus) et propose de reprendre ici avec la sauvegarde à jour.
 brancherStylesSerie((id) => styleDe(S.collection.stylesSerie, id)); // cartes habillées d'un style (02/12/2026)
