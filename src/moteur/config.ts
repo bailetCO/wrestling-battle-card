@@ -3929,6 +3929,24 @@ export const REGLES = {
     // L'embarquement : `seuil` : jusqu'où glisser la carte (part de la course) ; `tamponMs` : le temps de voir le tampon
     // se poser ; `departMs` : le fondu vers l'île.
     embarquement: { seuil: 0.8, tamponMs: 1100, departMs: 500 },
+    // La porte « Online » (Corentin, 14/12/2026 ; étape 5 des idées iPhone) : au fond du Hall, ouverte pour tous, même
+    // une partie neuve, sans passer par l'histoire. Elle ouvre les modes en ligne existants (rien n'est réécrit) ;
+    // `ecran` : l'adresse du jeu ouverte ; `direct` : le combat classé lance tout de suite la recherche d'un adversaire.
+    // `retours` : les adresses qui, après un mode ouvert depuis la porte (croix, « Retour », fin de combat), ramènent
+    // au Hall plutôt que sur l'île. `place` : la porte sur la scène (mesures du dessin, 300 × 600).
+    online: {
+      nom: 'Online', titre: 'Online', sous: 'Combats en ligne, sans passer par l’histoire',
+      modes: [
+        { id: 'classe', titre: 'Combat classé', texte: 'Un coach de ta division, ou l’ordinateur si personne ne répond.', ecran: '#amis', icone: 'classement', direct: true },
+        { id: 'amis', titre: 'Combat entre amis', texte: 'Une salle avec un code, ou un ami en ligne.', ecran: '#amis', icone: 'combat-amis' },
+        { id: 'd1', titre: 'D1 par équipe', texte: 'Le championnat entre joueurs, par équipe de 5.', ecran: '#championnat', icone: 'equipe' },
+        { id: 'classement', titre: 'Classement', texte: 'Tous, Amis, Pays et Challenge du mois.', ecran: '#classement', icone: 'classement-tous' },
+      ] as { id: string; titre: string; texte: string; ecran: string; icone: string; direct?: boolean }[],
+      d1: { avant: 'Ouvre le {date}', inscriptions: 'Inscriptions ouvertes', tour: 'Championnat en cours', aucun: 'Pas de championnat en cours', fini: 'Championnat terminé', chargement: 'Recherche du championnat…' },
+      sansCompte: 'Sans compte, tes points en ligne ne sont gardés que sur ce téléphone.',
+      retours: ['#monde', '#menu', '#combat', '#accueil', '', '#'],
+      place: { x: 118, y: 196, l: 64, h: 78 },
+    },
     // Le compteur « joueurs qui ont testé » (Corentin, 10/12/2026), en haut à droite du hall. Le chiffre vient du
     // vrai jeu, dans l'adresse (…/beta/?testeurs=123 ; `parametre` : le même nom que REGLES.betaTesteurs du vrai jeu) :
     // la démo ne le demande à aucun serveur. `max` : au-delà, le chiffre est ignoré ; `cle` : où il est gardé sur

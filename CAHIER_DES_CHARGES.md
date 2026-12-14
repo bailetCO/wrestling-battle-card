@@ -2301,6 +2301,18 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   **à côté de l'avion**, sur la piste.
 - **Un guichet fermé.** Sa fiche prend la couleur de son enseigne, dit « Bientôt » et ce qu'on y pratiquera ; JARVIS
   explique (« Rideau baissé, Coach… ») et renvoie vers le guichet ouvert. Rien n'est gagné ni perdu.
+- **La porte « Online »** (Corentin, 14/12/2026 ; étape 5 des idées iPhone). Au fond du hall, devant la baie vitrée,
+  une grande porte d'embarquement « ONLINE » (illustration `online.webp`). Elle est **ouverte pour tous, tout de
+  suite**, même pour une partie neuve, sans passer par l'histoire ni par un guichet : dans l'histoire, les quêtes en
+  ligne restent secondaires. Elle ouvre une fenêtre à quatre tuiles, dans l'ordre : **Combat classé** (la recherche
+  d'un adversaire se lance tout de suite), **Combat entre amis** (salle avec un code), **D1 par équipe** (grisée sans
+  championnat à jouer, avec la date d'ouverture du prochain quand elle est connue) et **Classement**. Chaque tuile ouvre
+  l'écran existant du mode, sans ses cadenas du menu de l'ancien jeu ; en sortir (croix, « Retour », fin du combat)
+  ramène au hall, pas sur l'île. Sans compte, une ligne le rappelle avec « Mon compte ». Une victoire en ligne compte
+  comme d'habitude (médailles, classement, quêtes secondaires en ligne). Le serveur suit la version des joueurs : ce
+  qui en dépend (classé, D1) ne marche dans la version de test qu'après la publication du soir. Règles :
+  `src/moteur/hall.ts` (`tuilesOnline`, `etatD1`, `retourAuHall`), textes : `REGLES.hall.online`, tests :
+  `tests/hall-online.test.ts`.
 - **Le passeport de coach.** Six cases, une par aventure. Le **tampon** d'une aventure est posé au **premier
   embarquement**, avec sa date (« SBH · 10 déc. ») ; il garde ensuite cette première date. JARVIS remet le passeport à
   la première visite du hall. On le retrouve dans le hall (bouton « Passeport ») et dans le **Sac**.

@@ -101,6 +101,7 @@ Arrondis : 26 px (carte), 18-22 px (panneaux), 20 px (tuiles), rond pour les bou
 | Gros plan animé (7C) | dans la case de la technique du combat BD : court film sans son qui remplit la case (`.bd-gros-plan`, ralenti `REGLES.combatBD.grosPlans.vitesse`), dégradé sombre en bas, l'onomatopée (« BAM ! +4 ») reste devant |
 | Film de fête (9C) | derrière une carte Légendaire ou Championne pendant sa lueur (`.rev-film`, sous la carte) ; rien d'autre ne change dans l'ouverture |
 | Intro en navette (14B) | plein écran (`.oe-intro`) à la première visite du hall, après l'écran de chargement : film, puis ruban « Bienvenue à Saint-Barth » (texte du code), bouton « Passer » en gélule sertie en haut à droite ; fondu de sortie |
+| Porte Online du Hall (14/12/2026) | au fond du Hall, devant la baie vitrée, centrée sur l'allée dorée : l'illustration `online.webp` (arche émail et or, globe), étiquette « ONLINE » en gélule émail sertie d'or (800, majuscules, contour émail) ; ouverte pour tous, sans cadenas. Sa fenêtre suit la règle générale (voile nuit, panneau émail serti, titre en ruban) : 4 **tuiles de mode** en colonne (icône peinte du jeu qui dépasse à gauche, titre 800, une ligne d'explication, état en petite gélule) : Combat classé, Combat entre amis, D1 par équipe, Classement. Une tuile indisponible (D1 sans championnat) est grisée, son état dit quand ; jamais d'orange dans la fenêtre (l'orange reste à l'action du monde) |
 
 ### Dans le code (13/12/2026)
 
@@ -199,3 +200,4 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
 - 14/12/2026 : le gros bouton d'action devient aussi « Parachute » puis « Redescendre » (§ 5, `pointerdown`), icônes
   `parachute.webp` et `redescendre.webp` avec un dessin au trait en secours. Toile 3D en fuseaux alternés : or et bleu
   (WBC) ou rouge et or (Cocoach), suspentes fines ; la caméra recule pendant le vol.
+- 14/12/2026 : la porte Online du Hall et sa fenêtre à 4 tuiles de mode (§ 5), ajoutées avant le code (étape 5 des idées iPhone).

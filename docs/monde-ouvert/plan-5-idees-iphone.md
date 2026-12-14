@@ -41,7 +41,12 @@ trottinette (pleine vitesse et × 1,3).
 - Existant : trottinette (USA, offerte), quad (mission 15 de SBH). Les autres (skate, vélo, buggy, 4×4, pirogue)
   viendront avec leurs destinations ; le catalogue est prêt pour eux et pour leurs skins.
 
-## 5. La zone « Online » au Hall
+## 5. La zone « Online » au Hall — FAIT (14/12, branche claude/beautiful-cori-vkhp6x)
+- Choix tranchés la nuit : porte centrée devant la baie vitrée, au bout de l'allée dorée ; combat classé = recherche
+  lancée tout de suite ; D1 grisée sans championnat (date du prochain si connue) ; sortir d'un mode ramène au Hall
+  (mémoire de la page seulement : un rechargement reprend le cours normal) ; un joueur pas encore parti sur l'île voit
+  le mode en page seule, un joueur déjà parti le voit en fenêtre par-dessus le monde (comme les annonces) ; pas de
+  pastille sur la porte pour l'instant.
 - Une **porte « Online »** au fond du Hall ; elle ouvre une fenêtre Or & Émail avec les modes en ligne :
   **combat classé, combat entre amis, D1 par équipe, classement**.
 - **Ouverte tout de suite**, sans passer par l'histoire. Dans l'histoire, les quêtes en ligne restent secondaires.

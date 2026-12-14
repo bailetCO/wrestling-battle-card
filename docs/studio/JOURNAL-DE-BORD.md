@@ -766,3 +766,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Fragile : Darius n'est pas sur le toit ; pas d'écran de choix des toiles dans le Sac ; robot non relancé.
 - Non fait (bonus) : barrières de la piste de l'Île principale solides et sautables.
 
+### 14/12/2026 — La porte « Online » du Hall (étape 5 des idées iPhone, branche claude/beautiful-cori-vkhp6x)
+- Fait : une porte « ONLINE » au fond du Hall, ouverte pour tous ; quatre tuiles (classé, entre amis, D1, classement) qui
+  ouvrent les écrans existants ; sortir d'un mode ramène au Hall (`retourAuHall`, `src/page/retour-hall.ts`).
+- Appris : les adresses `#amis`, `#classement`, `#championnat` n'ont pas de cadenas dans la navigation ; seuls les menus de
+  l'ancien jeu en ont. La porte les ouvre donc sans rien contourner.
+- Appris (travail à deux agents dans le même dossier) : pour enregistrer seulement ses changements dans un fichier que
+  l'autre modifie aussi (config.ts, documents), on prépare la version « dernier commit + mes ajouts » et on la pose dans
+  l'index (`git hash-object -w`, `git update-index --cacheinfo`), sans toucher au fichier de travail.
+- Rappel pour Corentin : le classé et la D1 passent par le serveur ; dans la version de test, ils marchent après la
+  publication du soir.

@@ -12,6 +12,7 @@
 import {
   AVENTURES, REGLES, aEmbarque, annoncesDuHall, annoncesNonLues, aventure, aventureOuverte, bienvenueHall, carteEmbarquement, conseilHall,
   compteurHall, compteurQuiGrimpe, embarquer, etatGuichet, hallVu, lignePasseport, lireAnnonces, nonLusHall, sansCompteur, texteGuichetFerme, type Aventure,
+  porteOnlineOuverte, tuilesOnline, type ChampionnatVu, type ModeOnline,
 } from '../../moteur';
 import { ANNONCES_BOUTON, ANNONCES_DATEES, imageAnnonce, type AnnonceChat } from '../annonces-chat';
 import { NOUVEAUTES, VERSION } from '../nouveautes';
@@ -33,6 +34,11 @@ import { fenetreNotifications } from './notifications';
 import { fenetreReglagesSon } from './reglages-son';
 import { htmlPasseport } from './sac-passeport';
 import { championsPasseport } from '../traces';
+import { noterDepuisHall } from '../retour-hall';
+import { lancerClasseDirect } from './amis';
+import { championnatLu, dejaLuChamp, lireChampionnat } from '../championnat-en-ligne';
+import { phaseChampionnat } from '../championnat';
+import { compteActuel } from '../compte';
 
 const H = REGLES.hall;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -207,6 +213,7 @@ function htmlScene(): string {
       ${imageAbsente ? '' : `<img class="hall-image" src="${IMG}ui/hall/hall.webp" alt="" hidden>`}
       ${svgEnseignes()}
       ${zones}
+      ${porteOnlineOuverte() ? `<button type="button" class="hall-online" data-hall="online" style="${place(H.online.place.x, H.online.place.y, H.online.place.l, H.online.place.h)}" aria-label="Porte Online : les combats en ligne"><img src="${IMG}ui/or-email/online.webp" alt=""><span class="oe-o">${echap(H.online.nom)}</span></button>` : ''}
       <button type="button" class="hall-tableau" data-hall="annonces" style="${place(66, 42, 168, 92)}" aria-label="Panneau des départs : ouvrir les annonces du hall">
         <b>Départs<small>${echap(H.nom)}</small></b>
         ${AVENTURES.map((a) => `<span class="${a.ouverte ? 'ouvert' : ''}" style="--g:${a.couleur}"><i></i>${echap(a.court)}<em>${a.ouverte ? 'Embarquement' : echap(etatGuichet(a))}</em></span>`).join('')}
@@ -258,6 +265,7 @@ function dessiner(): void {
     if (quoi === 'passeport') return fenetrePasseport();
     if (quoi === 'jarvis') return fenetrePasseport(bienvenueHall());
     if (quoi === 'menus') return fenetreMenus();
+    if (quoi === 'online') return fenetreOnline();
   }));
 }
 
@@ -294,7 +302,10 @@ export function quitterHall(): void {
 }
 
 // ---------- Les fenêtres ----------
-function fermer(): void { couche?.querySelector('.hall-voile')?.remove(); }
+// Le hall ne défile pas : un toucher bas sur la scène (la porte Online) peut le faire glisser en donnant le focus ; on le
+// remet en place à chaque fenêtre ouverte ou fermée, pour que la fenêtre et son titre restent à l'écran.
+const recaler = (): void => { if (couche) couche.scrollTop = 0; };
+function fermer(): void { couche?.querySelector('.hall-voile')?.remove(); recaler(); }
 /** Une fenêtre du hall, à la couleur d'une aventure (ou dorée). Rend son contenu, pour y brancher les boutons. */
 function ouvrir(titre: string, corps: string, options: { aventure?: Aventure; classe?: string; sous?: string; icone?: string } = {}): HTMLElement {
   fermer();
@@ -309,6 +320,7 @@ function ouvrir(titre: string, corps: string, options: { aventure?: Aventure; cl
   v.addEventListener('click', (e) => { if (e.target === v) fermer(); });
   v.querySelectorAll('[data-hall-fermer]').forEach((b) => b.addEventListener('click', fermer));
   couche?.append(v);
+  recaler();
   return v.querySelector<HTMLElement>('.hall-fen')!;
 }
 const dit = (texte: string) => `<div class="hall-dit"><img src="${JARVIS}" alt=""><div><h3>JARVIS</h3><p>«&nbsp;${echap(texte)}&nbsp;»</p></div></div>`;
@@ -447,4 +459,48 @@ function fenetreMenus(): void {
     else if (quoi === 'notifications') void fenetreNotifications();
     else if (quoi === 'compte') void fenetreCompte();
   }));
+}
+
+// ---------- La porte « Online » (Corentin, 14/12/2026 ; règles : src/moteur/hall.ts, textes : REGLES.hall.online) ----------
+// Ouverte pour tous : le joueur combat en ligne sans passer par l'histoire. Chaque tuile ouvre l'écran existant du
+// mode ; en sortir ramène au Hall (src/page/retour-hall.ts). Le championnat (D1) est lu sur le serveur : sa tuile se
+// met à jour quand la réponse arrive.
+function championnatVu(): ChampionnatVu {
+  const c = championnatLu();
+  return { lu: dejaLuChamp(), phase: c ? phaseChampionnat(c, new Date(maintenant())).phase : null, ouverture: c?.ouverture ?? null };
+}
+function htmlTuilesOnline(): string {
+  return tuilesOnline(championnatVu()).map(({ mode, actif, etat }) => `<button type="button" class="hall-mode${actif ? '' : ' grise'}" data-online="${mode.id}"${actif ? '' : ' aria-disabled="true"'}>
+      <img src="${IMG}ui/icones/${mode.icone}.webp" alt="">
+      <span><b>${echap(mode.titre)}</b><small>${echap(mode.texte)}</small></span>
+      <em>${echap(etat)}</em>
+    </button>`).join('');
+}
+function fenetreOnline(): void {
+  const O = H.online;
+  const f = ouvrir(O.titre, `<div class="hall-modes" data-modes-online>${htmlTuilesOnline()}</div>
+    ${compteActuel() || versionApercu ? '' : `<p class="hall-sans-compte">${echap(O.sansCompte)} <button type="button" class="lien" data-compte>Mon compte</button></p>`}`, { classe: 'hall-fen-online', sous: O.sous, icone: 'joueurs' });
+  const brancher = () => f.querySelectorAll<HTMLElement>('[data-online]').forEach((b) => b.addEventListener('click', () => {
+    if (b.classList.contains('grise')) { jouer('clic'); return; }
+    const mode = O.modes.find((m) => m.id === b.dataset.online);
+    if (mode) lancerOnline(mode);
+  }));
+  brancher();
+  f.querySelector('[data-compte]')?.addEventListener('click', () => { fermer(); void fenetreCompte(); });
+  // Le championnat se lit sur le serveur (une fois la minute au plus) : la tuile D1 suit la réponse.
+  void lireChampionnat().then(() => {
+    const boite = f.querySelector('[data-modes-online]');
+    if (!boite || !f.isConnected) return;
+    boite.innerHTML = htmlTuilesOnline();
+    brancher();
+  }).catch(() => undefined);
+}
+function lancerOnline(mode: ModeOnline): void {
+  jouer('pop');
+  fermer();
+  noterDepuisHall();
+  if (mode.direct) lancerClasseDirect(); // le combat classé lance tout de suite la recherche d'un adversaire
+  // Déjà venu sur l'île : le mode s'ouvre en fenêtre par-dessus le monde, comme les annonces ; sinon, sa page seule.
+  if (aEmbarque(S.collection.hall)) ouvrirDepuisHall(mode.titre, mode.ecran);
+  else location.hash = mode.ecran;
 }
