@@ -677,3 +677,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   Seedance 2.0 Mini les prend seulement comme inspiration (2 crédits perdus). L'envoi direct vers Higgsfield est bloqué :
   importer depuis raw.githubusercontent.com (pousser l'image sur la branche d'abord).
 - Petite retouche locale (Python, teinte) plutôt qu'une nouvelle génération pour corriger une couleur de poignet.
+
+### 14/12/2026 : erreur de langue
+- Erreur : plusieurs réponses à Corentin rendues en anglais en fin de discussion longue. Réparation : **toutes les réponses
+  à Corentin sont en français**, sans exception (rappel de Corentin, 14/12/2026), même après un résumé de la discussion.
+- Correction de l'écran « Remets ton téléphone droit » (clavier ouvert = faux paysage) : `src/page/orientation.ts`.
