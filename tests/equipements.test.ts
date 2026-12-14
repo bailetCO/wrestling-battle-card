@@ -35,7 +35,7 @@ test('la première quête faite donne le parachute, la seconde la toile de l’a
     assert.equal(r2.etat.skins.length, 2);
     assert.equal(skinChoisi(r2.etat, 'parachute')?.id, q1.skin, 'la toile en usage ne change pas toute seule');
     assert.deepEqual(finirQuete(r2.etat, seconde).etat, r2.etat, 'une quête faite ne donne rien deux fois');
-    assert.equal(quetesDisponibles(r2.etat, 20).length, 0);
+    assert.equal(quetesDisponibles(r2.etat, 20).filter((q) => q.donne === 'parachute').length, 0, 'plus de quête de parachute');
   }
 });
 

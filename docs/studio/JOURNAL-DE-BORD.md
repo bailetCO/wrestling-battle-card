@@ -776,3 +776,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   l'index (`git hash-object -w`, `git update-index --cacheinfo`), sans toucher au fichier de travail.
 - Rappel pour Corentin : le classé et la D1 passent par le serveur ; dans la version de test, ils marchent après la
   publication du soir.
+
+## 14/12/2026 — Étape 4 des idées iPhone : le stand de véhicules (et le parachute fiabilisé)
+- Fait : stands au Port et à New York (présentoir, 500 pièces), véhicules débloqués par quêtes seulement, achat =
+  toutes les cartes ; appui long sur le bouton Véhicule pour choisir ; quad en 3D simple ; skin « trottinette dorée
+  de champion » (quête du courtier de New York). Règles : `src/moteur/vehicules.ts`, 11 tests.
+- Erreur et réparation : le bouton Parachute ne venait qu'un saut sur deux au sommet de l'Île Montagne. Cause : le haut
+  des sommets est presque plat, le joueur retombait avant d'avoir 6 m de vide sous lui. Réparation : on mesure aussi le
+  vide devant lui (3, 6, 9 m). Vérifié 4 sur 4 dans l'aperçu.
+- Appris (robot de l'aperçu) : modifier la sauvegarde puis recharger ne suffit pas, le jeu la réécrit avant de partir ;
+  il faut la poser avant le chargement (`addInitScript`). Et enlever une fenêtre à la main laisse la scène figée :
+  rappeler `figer(false)`.
+

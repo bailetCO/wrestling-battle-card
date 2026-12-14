@@ -22,6 +22,11 @@ export function maison(id: string, nom: string, ecran: string | null, x: number,
 }
 
 // Un personnage : il parle (son texte s'affiche dans sa fenêtre) et peut proposer des choix.
+/** Un stand de véhicules (Port de l'Île principale, New York) : un stand de foire à auvent, qui ouvre son présentoir. */
+export const standVehicules = (id: string, x: number, z: number): Batiment => {
+  const V = R0.monde.vehicules;
+  return maison(id, V.stands.nom, null, x, z, V.stands.l, V.stands.p, V.stands.h, 'sud', { choix: [{ nom: V.mots.voir, action: 'presentoir', arg: 'vehicules' }] });
+};
 export const perso = (id: string, nom: string, x: number, z: number, cote: Cote, texte: string, choix: Choix[] = []): Batiment =>
   maison(id, nom, null, x, z, 0.9, 0.9, 1.8, cote, { rond: true, dialogue: { qui: nom, texte }, ...(choix.length ? { choix } : {}) });
 
@@ -49,7 +54,7 @@ export const COULEURS: Record<string, number> = {
   'fantome-tengiz': 0x9fe8ff, 'route-cocoach': 0xc8102e, 'evenement-lettres': 0xe8b64c, 'competition-lettres': 0xe8b64c, 'sociale-lettres': 0xe8b64c, 'sable-panneau': 0x7a4f2e,
   'competition-tournois': 0xc8102e, 'competition-championnat': 0x17396f, 'competition-classement': 0xe8b64c, 'competition-saison': 0x3fae6b,
   'sociale-amis': 0x5fb0ff, 'sociale-chat': 0xf2a33a, 'sociale-createurs': 0x7a5cc9, 'sable-christophe': 0xf2a33a, 'montagne-yalouz': 0x14264f, 'montagne-yanis': 0x3f8fd6, 'evenement-tournoi-panneau': 0x7a4f2e,
-  'evenement-stand-noel': 0xc8102e, 'evenement-stand-nemea': 0x1a1a1e, 'evenement-stand-yalouz': 0x14264f,
+  'stand-vehicules-ile': 0x1d4f96, 'stand-vehicules-ny': 0x1d4f96, 'evenement-stand-noel': 0xc8102e, 'evenement-stand-nemea': 0x1a1a1e, 'evenement-stand-yalouz': 0x14264f,
   'evenement-jo': 0x2e8b57, 'evenement-marwan': 0xd4232f, 'evenement-johnny': 0x2a2a2e, 'evenement-yalouz': 0x14264f, 'evenement-yanis': 0x3f8fd6, 'nations-cocoach': 0xc8102e, ecole: 0x3fae6b, 'ecole-eric': 0x8a8f98, 'ecole-tony': 0xc98f62, 'ecole-david': 0xf2a33a, 'ecole-resul': 0x7a5cc9, 'montagne-lettres': 0xe8b64c, 'montagne-panneau': 0x7a4f2e,
 };
 
@@ -72,6 +77,9 @@ export const BATIMENTS: Batiment[] = [
   // fond de la rade de l'ouest : la Navette à sa gauche, le bateau des événements à sa droite, le ponton entre les deux.
   maison('port', 'Port', null, -42, 2.1, 4, 3, 2.2, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }, { nom: 'Calendrier des bateaux', action: 'calendrier' }] }),
   maison('port-navette', 'Navette', null, -37.7, 6, 2.4, 1.2, 1.4, 'nord', { choix: [{ nom: 'Carte de l’archipel', action: 'carte' }] }),
+  // Le stand de véhicules (Corentin, 14/12/2026 ; src/moteur/vehicules.ts) : à côté de la Navette, il vend les véhicules
+  // débloqués par les quêtes, pour les utiliser sur toutes les cartes.
+  standVehicules(R0.monde.vehicules.stands.ile.id, R0.monde.vehicules.stands.ile.x, R0.monde.vehicules.stands.ile.z),
   // L'École des lutteurs (08/12/2026), au nord-est, près du futur chemin de la Route des Nations (à l'est).
   maison('ecole', 'École des lutteurs', null, 25.5, -18, 5, 4, 3.5, 'sud', { interieur: 'ecole' }),
   // Le pont de l'Île Montagne : à la pointe de l'ouest.

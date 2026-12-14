@@ -10,7 +10,7 @@ import { CHAMPIONS_ARENES } from '../moteur/tour';
 import { stationsMetro } from '../moteur/metro';
 import type { Batiment, Lieu } from '../moteur/monde';
 import { toitNewYork } from '../moteur/parachute';
-import { maison, perso } from './ile-principale';
+import { maison, perso, standVehicules } from './ile-principale';
 
 const V = REGLES.monde.newYork, TOUR = REGLES.tour;
 /** Les personnages des missions des USA (src/moteur/traces.ts), dans ce lieu. */
@@ -90,6 +90,8 @@ function toitEtDarius(): Batiment[] {
   return [
     maison(T.id, T.nom, null, t.porte.x, t.porte.z, T.l, T.p, T.h, 'sud', { dialogue: { qui: T.nom, texte: `${Math.round(t.toit.y)} mètres plus haut, tout Manhattan.` }, objet: true, choix: [{ nom: REGLES.monde.parachute.mots.toit, action: 'toit' }] }),
     perso(T.darius.id, T.darius.nom, t.porte.x + T.darius.ecart, t.porte.z + 0.4, 'sud', 'Le toit, Coach. Tu ne regrettes jamais la vue.'),
+    // Le stand de véhicules de New York (14/12/2026 ; src/moteur/vehicules.ts), à l'ouest de l'ascenseur du toit.
+    standVehicules(REGLES.monde.vehicules.stands.ny.id, t.porte.x + REGLES.monde.vehicules.stands.ny.ecartToit, t.porte.z + 0.4),
   ];
 }
 

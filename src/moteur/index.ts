@@ -30,6 +30,7 @@ export * from './trottinette';
 export * from './saut';
 export * from './parachute';
 export * from './equipements';
+export * from './vehicules';
 export * from './maman-coco';
 export * from './papa-coco';
 export * from './toto';

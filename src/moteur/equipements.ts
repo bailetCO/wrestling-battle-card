@@ -16,7 +16,10 @@ export type QueteEquipement = (typeof E.quetes)[number];
 
 /** `possede` : les équipements ; `skins` : les allures gagnées ; `choisi` : l'allure en usage, par équipement ;
  *  `quetes` : les quêtes annexes faites. Les champs inconnus sont gardés tels quels. */
-export interface EtatEquipements { possede: string[]; skins: string[]; choisi: Record<string, string>; quetes: string[]; [inconnu: string]: unknown }
+export interface EtatEquipements { possede: string[]; skins: string[]; choisi: Record<string, string>; quetes: string[];
+  /** Les véhicules achetés au stand : ils roulent sur toutes les cartes (src/moteur/vehicules.ts). */ partout?: string[];
+  /** Le véhicule choisi (rester appuyé sur le bouton Véhicule). */ vehicule?: string;
+  [inconnu: string]: unknown }
 export const equipementsVides = (): EtatEquipements => ({ possede: [], skins: [], choisi: {}, quetes: [] });
 
 export const equipement = (id: string): Equipement | undefined => E.objets.find((o) => o.id === id);
@@ -32,6 +35,8 @@ export function lireEquipements(x: unknown): EtatEquipements | undefined {
   if (!x || typeof x !== 'object') return undefined;
   const o = x as Record<string, unknown>;
   const e: EtatEquipements = { ...o, possede: liste(o.possede, (v) => !!equipement(v)), skins: liste(o.skins, (v) => !!skinDe(v)), choisi: {}, quetes: liste(o.quetes, (v) => !!queteEquipement(v)) };
+  if (o.partout !== undefined) e.partout = liste(o.partout, (v) => equipement(v)?.type === 'vehicule');
+  if (o.vehicule !== undefined) { if (typeof o.vehicule === 'string' && equipement(o.vehicule)?.type === 'vehicule') e.vehicule = o.vehicule; else delete e.vehicule; }
   if (o.choisi && typeof o.choisi === 'object') {
     for (const [k, v] of Object.entries(o.choisi as Record<string, unknown>)) {
       if (typeof v === 'string' && e.skins.includes(v) && equipementDuSkin(v)?.id === k) e.choisi[k] = v;

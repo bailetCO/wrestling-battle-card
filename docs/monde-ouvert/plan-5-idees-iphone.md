@@ -32,7 +32,7 @@ trottinette (pleine vitesse et × 1,3).
   véhicules, des améliorations et des skins exclusifs, drôles et sympas. Le catalogue est pensé pour en ajouter.
 - **Images** : générées avec Higgsfield (style Or & Émail), sur le compte de Corentin.
 
-## 4. Le stand de véhicules
+## 4. Le stand de véhicules — FAIT (14/12, branche claude/beautiful-cori-vkhp6x)
 - Deux stands : au **Port de l'Île principale** et à **New York** ; 500 pièces le véhicule.
 - Il vend seulement les véhicules **déjà débloqués par les quêtes** (décision du 14/12). Un véhicule gagné par sa
   quête est **gratuit dans sa destination** ; l'acheter au stand permet de l'utiliser **sur toutes les cartes** (là
@@ -40,6 +40,19 @@ trottinette (pleine vitesse et × 1,3).
 - Plusieurs véhicules : on change en **restant appuyé** sur le bouton Véhicule, ou dans les menus et réglages.
 - Existant : trottinette (USA, offerte), quad (mission 15 de SBH). Les autres (skate, vélo, buggy, 4×4, pirogue)
   viendront avec leurs destinations ; le catalogue est prêt pour eux et pour leurs skins.
+- **Choix tranchés pendant la nuit** (Corentin dormait) :
+  - Stands : une échoppe de foire à auvent bleu, au Port (à côté de la navette) et sur le toit-terrasse de New York,
+    à côté de l'ascenseur. Fenêtre = présentoir comme la Boutique (on glisse d'un véhicule à l'autre, prix 500).
+  - Débloqués : la trottinette dès que New York est ouvert ; le quad après la mission 15. Les véhicules « à venir »
+    (skate, vélo, buggy, 4×4, pirogue) sont dans le catalogue mais jamais montrés.
+  - Appui long = **500 ms** (`REGLES.monde.vehicules.appuiLongMs`) : une petite fenêtre « Choisir mon véhicule »
+    s'ouvre au-dessus du bouton. Appui court = monter / descendre. L'image du bouton suit le véhicule choisi.
+  - Quad en 3D : une forme simple (caisse rouge et or, 4 roues, guidon), en attendant un vrai modèle.
+  - Skin drôle : la **trottinette dorée de champion**, quête annexe du courtier de New York (« ny-courtier »).
+  - Sauvegarde : `equipements.partout` (véhicules achetés) et `equipements.vehicule` (le choisi).
+- **Parachute réparé** : au sommet, le dessus est presque plat ; un saut d'un mètre retombait avant d'être à 6 m du
+  sol. Le jeu mesure maintenant le vide **devant** le joueur (à 3, 6 et 9 m) : le bouton vient à chaque saut vers la
+  pente (4 sur 4 dans l'aperçu).
 
 ## 5. La zone « Online » au Hall — FAIT (14/12, branche claude/beautiful-cori-vkhp6x)
 - Choix tranchés la nuit : porte centrée devant la baie vitrée, au bout de l'allée dorée ; combat classé = recherche

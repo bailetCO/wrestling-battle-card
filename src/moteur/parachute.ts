@@ -18,15 +18,26 @@ const P = () => REGLES.monde.parachute;
 
 export type BoutonVol = 'parachute' | 'redescendre' | null;
 
-/** Le gros bouton pendant une chute ou un vol : « Parachute » (assez haut, et le joueur l'a), « Redescendre » (en vol). */
-export function boutonVol(v: Vertical, aParachute: boolean): BoutonVol {
+/** Le vide sous le joueur en l'air (vérification de l'étape 4, 14/12/2026) : le haut d'un sommet est presque plat
+ *  (sa pente part de zéro), si bien qu'un saut retombait souvent avant d'être à `hauteurMin` m au-dessus du sol, et
+ *  le bouton n'apparaissait qu'une fois sur deux. On compte donc aussi le vide **devant** lui : `solIci` est le sol sous
+ *  ses pieds, `solsDevant` le sol à quelques mètres devant (`REGLES.monde.parachute.regard`). Le vide est la plus
+ *  grande des deux mesures : sa hauteur au-dessus du sol, ou la marche jusqu'au sol le plus bas devant lui. */
+export function videSous(v: Vertical, solIci: number, solsDevant: readonly number[]): number {
+  const bas = solsDevant.length ? Math.min(...solsDevant) : solIci;
+  return Math.max(v.y, solIci + v.y - bas);
+}
+
+/** Le gros bouton pendant une chute ou un vol : « Parachute » (assez de vide sous lui, et le joueur l'a),
+ *  « Redescendre » (en vol). `vide` : le vide mesuré par videSous (par défaut, sa hauteur au-dessus du sol). */
+export function boutonVol(v: Vertical, aParachute: boolean, vide = v.y): BoutonVol {
   if (v.etat === 'vol') return v.rapide ? null : 'redescendre';
-  return aParachute && v.etat === 'air' && v.y >= P().hauteurMin ? 'parachute' : null;
+  return aParachute && v.etat === 'air' && vide >= P().hauteurMin ? 'parachute' : null;
 }
 
 /** Le bouton « Parachute » est touché : il s'ouvre (seulement quand le bouton est là). */
-export function ouvrirParachute(v: Vertical, aParachute: boolean): Vertical {
-  if (boutonVol(v, aParachute) !== 'parachute') return v;
+export function ouvrirParachute(v: Vertical, aParachute: boolean, vide = v.y): Vertical {
+  if (boutonVol(v, aParachute, vide) !== 'parachute') return v;
   return { ...v, etat: 'vol', vy: -P().descente, grimpe: null, secondFait: true, rapide: false };
 }
 

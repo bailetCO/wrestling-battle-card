@@ -167,6 +167,14 @@ Une étape (◆) : arrivée et lettre de Resul, un combat dans la lutte locale, 
 
 **Page validée en entier par Corentin le 12/12/2026.** Prochaine étape : une discussion « Histoire guidée » qui code.
 
+## 7 bis. Véhicules (14/12/2026)
+
+Un véhicule par quête dans chaque destination : la trottinette aux USA (offerte à l'arrivée à New York), le quad à
+Saint-Barth (mission 15). Gagné, il est **gratuit dans sa destination** ; le **stand de véhicules** (Port de l'Île
+principale, toit de New York, 500 pièces) le rend utilisable **sur toutes les cartes** (dehors seulement). Les
+prochaines destinations ajouteront le leur (skate, vélo, buggy, 4×4, pirogue : déjà au catalogue, marqués « à venir »)
+et des skins par quêtes annexes. Règles : `src/moteur/vehicules.ts`.
+
 ## 8. Avancement du code (discussion « Histoire guidée »)
 
 **Étape 1 : le système de guidage (12/12/2026, fait).** QCM de Corentin du 12/12 : les secondaires se choisissent

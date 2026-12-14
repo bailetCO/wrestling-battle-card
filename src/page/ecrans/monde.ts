@@ -37,7 +37,7 @@ import { fenetreEquipeMondeTapis } from './equipe-monde';
 import { annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
-import { autresSkins, choisirSkin, finirQuete, possede, queteDisponible, quetesDisponibles, queteEquipement, skinChoisi } from '../../moteur/equipements';
+import { equipementsVides, equipementDuSkin, autresSkins, choisirSkin, finirQuete, possede, queteDisponible, quetesDisponibles, queteEquipement, skinChoisi } from '../../moteur/equipements';
 import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis, AVENTURES, aventure, aventureSortie, etapesVisite, noterVisite } from '../../moteur';
 import { guichetMetro, stationDeGare, texteTrajet, trajetPermis, visiterStation } from '../../moteur/metro';
 import { MODES_TOUR, championArene, defiArene, monteeOuverte, texteArene, texteMonteeFermee, carnetChambre, chambreACacher, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
@@ -62,7 +62,7 @@ import { changerQuete, destinationQuete, quetesNouvelles, quetesVues } from '../
 import { quete as noterEtatQuetes } from './progression';
 import { libererPlace, niveauClub } from '../collection';
 import { recompenseClub } from './progression';
-import { PRESENTOIRS, preparerChoixClub, preparerChoixEquipe, type Achat, type ArticlePresentoir, type Presentoir } from './presentoirs';
+import { PRESENTOIRS, surAchatVehicule, preparerChoixClub, preparerChoixEquipe, type Achat, type ArticlePresentoir, type Presentoir } from './presentoirs';
 import { dessinTapis } from './tapis-equipe';
 import { brancherFiche, dessinFiche, type VoletFiche } from './fiche-monde';
 import { changerEquipeActive, coachDe } from '../mon-equipe';
@@ -78,7 +78,7 @@ import { contexteSkins, habillerPourLeLieu, mettreSkin, modeleJoueurAuDepart, no
 import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
-import { MOTS_MISSIONS, MOTS_MONTRE, basculerRubanMission, lireRubanMission, voirRubanMission, vueRubanMission, type RubanMission, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, aQuad, reglerQuad, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, duelTraces, FIN_SBH, FIN_USA, type MissionFinie } from '../../moteur';
+import { MOTS_MISSIONS, MOTS_MONTRE, basculerRubanMission, lireRubanMission, voirRubanMission, vueRubanMission, type RubanMission, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, reglerGarage, garageDe, tousLesVehicules, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, duelTraces, FIN_SBH, FIN_USA, type MissionFinie } from '../../moteur';
 import { aliasTraces, appliquerTraces, avancerTracesCollection, faitsTraces, tracesDe } from '../traces';
 import { jouerDialogueTraces } from './traces-monde';
 import { brancherGestesMissions, brancherMissions, dessinMissions, type VueMissions } from './missions-monde';
@@ -921,13 +921,13 @@ function agir(c: Choix, titre: string) {
       const q = c.arg ? queteEquipement(c.arg) : undefined;
       if (!q) return oterPetite();
       const r = finirQuete(S.collection.equipements, q.id);
-      S.collection.equipements = r.etat; sauver(S.collection); reglerParachute(); majGuidage(); jouer('pop');
+      S.collection.equipements = r.etat; sauver(S.collection); reglerParachute(); reglerVehicules(); majGuidage(); jouer('pop');
       return ouvrirPetite({ nom: devantMoi?.nom ?? '', visage: devantMoi ? visageEquipement(devantMoi.id) : null, humeur: 'content', texte: r.nouveau ? q.merci : REGLES.equipements.mots.choisie.replace('{nom}', skinChoisi(r.etat, q.donne)?.nom ?? ''), choix: [] });
     }
     case 'equipementSkin': {
       if (!c.arg) return;
-      S.collection.equipements = choisirSkin(S.collection.equipements, c.arg); sauver(S.collection); reglerParachute(); jouer('pop');
-      const k = skinChoisi(S.collection.equipements, 'parachute');
+      S.collection.equipements = choisirSkin(S.collection.equipements, c.arg); sauver(S.collection); reglerParachute(); reglerVehicules(); jouer('pop');
+      const k = skinChoisi(S.collection.equipements, equipementDuSkin(c.arg)?.id ?? 'parachute');
       return ouvrirPetite({ nom: devantMoi?.nom ?? '', visage: devantMoi ? visageEquipement(devantMoi.id) : null, humeur: 'content', texte: REGLES.equipements.mots.choisie.replace('{nom}', k?.nom ?? ''), choix: [] });
     }
     case 'calendrier': return ouvrirPetite({ theme: { matiere: 'ticket', couleur: null, icone: null }, nom: 'Calendrier des bateaux', texte: texteCalendrier(jourDe(), S.collection.ponts), choix: [{ nom: 'Carte de l’archipel', action: 'carte' }], modale: true });
@@ -1868,6 +1868,15 @@ function faitsMissions(): FaitsMissions {
     equipements: quetesEquipementMission(),
   };
 }
+/** Les véhicules (src/moteur/vehicules.ts) : le garage du joueur (débloqués, achetés au stand, choisi) et les couleurs
+ *  des allures choisies, pour le bouton Véhicule et la scène. */
+function reglerVehicules() {
+  const e = S.collection.equipements, debloques = ['trottinette', ...(aLeQuad(S.collection.traces) ? ['quad'] : [])];
+  const couleurs: Record<string, readonly [string, string]> = {};
+  for (const o of tousLesVehicules()) { const c = skinChoisi(e, o.id)?.couleurs ?? o.skins[0]?.couleurs; if (c) couleurs[o.id] = c; }
+  reglerGarage(garageDe(e, debloques), couleurs);
+  repeindreTrottinette();
+}
 /** Le parachute (src/moteur/parachute.ts, src/moteur/equipements.ts) : la scène sait si le joueur l'a, et la toile choisie. */
 function reglerParachute() {
   const e = S.collection.equipements;
@@ -1978,7 +1987,7 @@ let miniPrincipale: string | null = null; // l'élément du lieu qui mène à la
 function majGuidage() {
   if (!couche) return;
   avancerMissionsSbh();
-  if (aQuad() !== aLeQuad(S.collection.traces)) { reglerQuad(aLeQuad(S.collection.traces)); repeindreTrottinette(); }
+  reglerVehicules(); // le garage : déblocages (le quad), achats du stand, véhicule choisi, allures
   reglerParachute();
   const v = vueMissionsMonde(), p = v.principale, n = v.suivies.length;
   const ruban = couche.querySelector<HTMLElement>('.monde-objectif');
@@ -2568,7 +2577,11 @@ function brancherCoupDePouce(zone: HTMLElement) {
   // montre reçue. Après un moment sans toucher l'écran, JARVIS vient à côté d'elle, la flèche montre où quelque
   // chose attend, et l'œuf de la quête mystère tourne autour de la montre.
   const rond = poserRondMontre(zone.parentElement!);
-  poserBoutonTrottinette(zone.parentElement!, (oui) => enCours?.rouler(oui) ?? false); // la trottinette électrique (une ville, dehors)
+  // Le bouton Véhicule (trottinette, quad… ; src/moteur/vehicules.ts) : rester appuyé choisit le véhicule, gardé dans la sauvegarde.
+  poserBoutonTrottinette(zone.parentElement!, (oui) => enCours?.rouler(oui) ?? false, (id) => {
+    S.collection.equipements = { ...(S.collection.equipements ?? equipementsVides()), vehicule: id }; sauver(S.collection); reglerVehicules(); jouer('pop');
+  });
+  surAchatVehicule(() => reglerVehicules());
   const conseil = () => document.body.classList.contains('monde-conseil');
   // Avec le rond de Darius (Corentin, 08/12/2026) : le bouton JARVIS, qui gravite autour de lui, et la flèche qui
   // montre où quelque chose attend. Tout disparaît dès que le joueur touche l'écran.

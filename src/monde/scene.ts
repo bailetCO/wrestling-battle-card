@@ -15,7 +15,7 @@ import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERS
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
 import { animateurDe, type Animateur } from './animations';
 import { appuiSous, appuyerSauter, auSol, avancerSaut, bloquants, boutonSauter, enLAir, surfaces, type Surface, type Vertical } from '../moteur/saut';
-import { avancerVol, bordEnLAir, boutonVol, garderAltitude, ouvrirParachute, redescendre, toitNewYork, type BoutonVol } from '../moteur/parachute';
+import { avancerVol, bordEnLAir, boutonVol, garderAltitude, ouvrirParachute, videSous, redescendre, toitNewYork, type BoutonVol } from '../moteur/parachute';
 import { gestesSuivants, mouvementDeplacement, mouvementPersonnage, sansGeste, type EtatGestes } from '../moteur/animations-monde';
 import { avanceesAction, cadrageAction, cibleAction, departReleve, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
 import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, placeDebout, planReleve, positionsA, type EtapeReleve, type PlanReleve, type PoseReleve } from '../moteur/releve';
@@ -50,7 +50,7 @@ import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
 import { hauteurVue, solidesVille, vueDegagee } from '../moteur/ville';
-import { peutRouler } from '../moteur/trottinette';
+import { couleursVehicule, peutRouler, vehiculeActuel } from '../moteur/trottinette';
 import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle, fondSalle } from './meubles';
@@ -373,6 +373,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // Là où l'on marche : le relief, et la pente de la plage jusqu'au bord de l'eau (le joueur, les cocotiers du sable).
   // Sur un pont ou un quai qui avance sur la mer, on reste à sa hauteur : on ne descend pas à travers ses planches.
   const marche = (x: number, z: number) => (lieu.objets.some((b) => Math.abs(x - b.x) <= b.l / 2 && Math.abs(z - b.z) <= b.p / 2) ? haut(x, z) : hauteurMarche(lieu.terrain, x, z));
+  // Le vide sous le joueur en l'air, en regardant aussi quelques mètres devant lui (src/moteur/parachute.ts, videSous).
+  const videDevant = (): number => {
+    if (vert.etat !== 'air') return vert.y;
+    const dx = Math.sin(perso.angle), dz = Math.cos(perso.angle);
+    return videSous(vert, marche(perso.x, perso.z), R.parachute.regard.map((d) => marche(perso.x + dx * d, perso.z + dz * d)));
+  };
   const poser = (m: THREE.Mesh, x: number, y: number, z: number, ombres = true) => {
     m.position.set(x, y + leve, z); m.castShadow = ombres; m.receiveShadow = true;
     decor.add(m);
@@ -691,7 +697,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         bloc(b.l * 0.7, b.h * 0.4, 0.06, 0xbfe3ff, b.x, SOL + b.h * 0.6, b.z - b.p / 2 - 0.03, false);
         continue;
       }
-      if (b.id.startsWith('evenement-stand-')) { // un stand de foire : comptoir, quatre poteaux, auvent rayé à ses couleurs
+      if (b.id.startsWith('evenement-stand-') || b.id.startsWith('stand-vehicules')) { // un stand de foire (et le stand de véhicules) : comptoir, quatre poteaux, auvent rayé à ses couleurs
         bloc(b.l, 1, b.p * 0.6, C.bois, b.x, SOL + 0.5, b.z);
         for (const kx of [-1, 1]) for (const kz of [-1, 1]) bloc(0.18, b.h + 0.4, 0.18, C.tronc, b.x + kx * (b.l / 2 - 0.1), SOL + (b.h + 0.4) / 2, b.z + kz * (b.p / 2 - 0.1));
         for (let i = 0; i < 6; i++) bloc(b.l / 6, 0.12, b.p + 0.8, i % 2 ? C.blanc : couleur, b.x - b.l / 2 + (i + 0.5) * b.l / 6, SOL + b.h + 0.45, b.z, false);
@@ -1082,6 +1088,31 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
   trottinette.visible = false;
   corps.add(trottinette);
+  // Le quad (stand de véhicules, 14/12/2026 ; src/moteur/vehicules.ts) : en formes simples en attendant son modèle 3D :
+  // une caisse, une selle, quatre grosses roues, un guidon. Peint aux couleurs de son allure.
+  const quad3d = new THREE.Group();
+  const caisseQuad = new THREE.MeshStandardMaterial({ color: 0xc8303f, roughness: 0.5 }), detailQuad = new THREE.MeshStandardMaterial({ color: 0xf6d27a, roughness: 0.45 });
+  {
+    const noir = new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: 0.7 });
+    const piece = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; quad3d.add(o); return o; };
+    piece(new THREE.BoxGeometry(0.95, 0.32, 1.5), caisseQuad, 0, 0.55, 0);
+    piece(new THREE.BoxGeometry(0.5, 0.16, 0.7), noir, 0, 0.78, -0.15);
+    piece(new THREE.BoxGeometry(1.05, 0.08, 0.36), detailQuad, 0, 0.74, 0.62);
+    for (const x of [-0.55, 0.55]) for (const z of [-0.55, 0.55]) piece(new THREE.CylinderGeometry(0.3, 0.3, 0.26, 14), noir, x, 0.3, z).rotation.z = Math.PI / 2;
+    piece(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8), noir, 0, 1, 0.5);
+    piece(new THREE.BoxGeometry(0.85, 0.06, 0.06), noir, 0, 1.24, 0.5);
+  }
+  quad3d.visible = false;
+  corps.add(quad3d);
+  const vifTrottinette = (trottinette.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial;
+  /** Montre le véhicule pris ici (trottinette ou quad), peint aux couleurs de son allure ; ou aucun. */
+  const montrerVehicule = (oui: boolean) => {
+    const id = oui ? vehiculeActuel(lieu) : null, c = id ? couleursVehicule(id) : null;
+    quad3d.visible = id === 'quad';
+    trottinette.visible = !!id && id !== 'quad';
+    if (id === 'quad' && c) { caisseQuad.color.set(c[0]); detailQuad.color.set(c[1]); }
+    if (id && id !== 'quad') vifTrottinette.color.set(c?.[0] ?? C.or);
+  };
   // Le parachute (src/moteur/parachute.ts) : une toile en fuseaux de deux couleurs (celles de l'allure choisie) et ses
   // suspentes, au-dessus du joueur. Rangée tant qu'il ne vole pas. Mesures en mètres (le corps est à l'échelle E).
   const voile = new THREE.Group();
@@ -1299,7 +1330,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
     origine = origineApres(origine, lieu);
-    if (!peutRouler(lieu)) { roule = false; trottinette.visible = false; } // on range la trottinette en quittant la ville
+    if (!peutRouler(lieu)) { roule = false; montrerVehicule(false); } // on range le véhicule là où il ne roule pas
     // Les personnages qui se sont promenés reviennent à leur point d'apparition.
     for (const b of lieu.objets) {
       const a = apparitions.get(b);
@@ -1400,7 +1431,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (modeBulle !== 'saut' && modeBulle !== 'parachute' && modeBulle !== 'redescendre') return;
     if (fige || roule || tenu()) return;
     if (!appuiBascule(e.type, (e as MouseEvent).detail)) return;
-    if (modeBulle === 'parachute') { vert = ouvrirParachute(vert, aParachute); return; }
+    if (modeBulle === 'parachute') { vert = ouvrirParachute(vert, aParachute, videDevant()); return; }
     if (modeBulle === 'redescendre') { vert = redescendre(vert); return; }
     if (devant) return;
     vert = appuyerSauter(vert, perso, perso.angle, perchoirs());
@@ -1898,7 +1929,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     // Rien devant, dehors, à pied : le gros bouton devient « Sauter » (Corentin, 14/12/2026 ; src/moteur/saut.ts).
     // En tombant de haut avec le parachute : « Parachute » ; en vol : « Redescendre » (src/moteur/parachute.ts).
-    const vol = fige ? null : boutonVol(vert, aParachute);
+    const vol = fige ? null : boutonVol(vert, aParachute, videDevant());
     if (!devant || vol || modeBulle === 'parachute' || modeBulle === 'redescendre') {
       const mode = vol ?? (!devant && !fige && boutonSauter(null, lieu, roule) ? 'saut' : '');
       if (mode !== modeBulle) {
@@ -1951,7 +1982,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Les éléments à ne plus montrer (un fantôme battu) : le lieu est redessiné s'il en contient un, sans déplacer le joueur.
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
     heure(date: Date | null) { heureForcee = date; reglerCiel(); },
-    rouler(oui: boolean) { if (oui && enLAir(vert)) return roule; roule = oui && peutRouler(lieu); trottinette.visible = roule; if (roule) vert = auSol(); return roule; }, // pas de véhicule en l'air
+    rouler(oui: boolean) { if (oui && enLAir(vert)) return roule; roule = oui && peutRouler(lieu); montrerVehicule(roule); if (roule) vert = auSol(); return roule; }, // pas de véhicule en l'air
     courir(oui: boolean) { court = oui; },
     saut() { return vert; },
     parachute(oui: boolean, couleurs: readonly [string, string] | null = null) {

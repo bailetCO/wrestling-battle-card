@@ -2374,11 +2374,13 @@ export const REGLES = {
     // où le doigt le dirige (`vitesseMin` au petit glissement). « Redescendre » le fait descendre de `descenteRapide`
     // m/s jusqu'au sol ; posé, le parachute se range. `camera` : la caméra recule d'autant en vol (on voit la ville).
     // `toile` : la toile dessinée (rayon, hauteur au-dessus des pieds, nombre de fuseaux).
+    // `regard` : en l'air, le vide se mesure aussi devant lui, à ces distances (m) : le haut d'un sommet est presque
+    // plat, sans cela le bouton n'apparaissait qu'une fois sur deux en sautant du Sommet (src/moteur/parachute.ts, videSous).
     // `toit` : à New York, l'ascenseur du toit est au pied du plus haut immeuble à moins de `rayon` m de (`x`, `z`) et
     // d'au moins `hautMin` m ; il pose le joueur sur son toit, à `bord` m du bord sud (la flèche est au milieu). `recul` :
     // l'ascenseur est sur le trottoir, devant la façade (c'est le One World Trade Center, 48 m).
     parachute: {
-      hauteurMin: 6, descente: 1, descenteRapide: 9, vitesse: 8, vitesseMin: 4, camera: 1.6,
+      hauteurMin: 6, regard: [3, 6, 9], descente: 1, descenteRapide: 9, vitesse: 8, vitesseMin: 4, camera: 1.6,
       toile: { rayon: 2.4, hauteur: 3.4, fuseaux: 10 },
       mots: { ouvrir: 'Parachute', redescendre: 'Redescendre', toit: 'Monter sur le toit' },
       images: { ouvrir: 'ui/or-email/parachute.webp', redescendre: 'ui/or-email/redescendre.webp' },
@@ -2391,6 +2393,16 @@ export const REGLES = {
     // glissement donne la pleine vitesse, multipliée par `turbo` (Corentin, 14/12/2026 : 17 × 1,3 ≈ 22 m/s).
     trottinette: { lente: 8, rapide: 17, turbo: 1.3, pas: 5, nom: 'Trottinette', monter: 'Monter sur la trottinette', descendre: 'Descendre de la trottinette',
       quad: { nom: 'Quad', monter: 'Monter sur le quad de Cocoach', descendre: 'Descendre du quad' } },
+    // Les véhicules et leur stand (Corentin, 14/12/2026 ; règles : src/moteur/vehicules.ts ; catalogue : REGLES.equipements).
+    // `prix` : un véhicule débloqué, acheté au stand, roule sur toutes les cartes. `appuiLongMs` : rester appuyé sur le
+    // bouton Véhicule ouvre le choix du véhicule. `destinations` : la destination d'un lieu quand ce n'est ni une ville
+    // (USA) ni l'archipel (SBH). `stands` : les deux stands (Port de l'Île principale, New York) ; à New York, il est à
+    // `ecartToit` m à l'ouest de l'ascenseur du toit.
+    vehicules: { prix: 500, appuiLongMs: 500, destinations: { newyork: 'usa', tour: 'usa' },
+      stands: { ile: { id: 'stand-vehicules-ile', x: -33.6, z: 7.4 }, ny: { id: 'stand-vehicules-ny', ecartToit: -4.6 }, nom: 'Stand de véhicules', l: 2.8, p: 1.4, h: 2.4 },
+      mots: { voir: 'Voir les véhicules', titre: 'Véhicules', acheter: 'Partout · {prix}', achete: 'Partout ✓', choisir: 'Choisir mon véhicule', vide: 'Aucun véhicule débloqué pour l’instant. Les quêtes de chaque destination t’en font gagner un : reviens me voir !',
+        confirmer: '{nom} pour toutes les cartes : {prix} pièces ? Il roulera partout, dehors.', oui: 'Acheter', merci: '{nom} roule maintenant sur toutes les cartes. Reste appuyé sur le bouton du véhicule pour en changer.',
+        deja: 'Tu l’as déjà : il roule partout.', pieces: 'Il te manque {manque} pièces.', bloque: 'Débloque-le d’abord par sa quête.', gratuit: 'Gratuit dans sa destination ; ici pour toutes les cartes.' } },
     margeBord: 1,
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
     // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.
@@ -3872,13 +3884,20 @@ export const REGLES = {
         { id: 'parachute-wbc', nom: 'toile WBC', image: 'ui/or-email/parachute.webp', couleurs: ['#e8b64c', '#113772'], exclusif: false, obtenir: 'Darius, au pied de l’ascenseur du toit, à New York' },
         { id: 'parachute-cocoach', nom: 'toile de Cocoach', image: 'ui/or-email/parachute-cocoach.webp', couleurs: ['#c8303f', '#f6d27a'], exclusif: true, obtenir: 'Yalouz, sur l’Île Montagne, après « La trace dans la montagne »' },
       ] },
-      { id: 'trottinette', type: 'vehicule', nom: 'Trottinette', destination: 'usa', skins: [
+      { id: 'trottinette', type: 'vehicule', nom: 'Trottinette', destination: 'usa', phrase: 'Électrique, pliable, silencieuse. Parfaite pour arriver au tapis avant ton adversaire.', skins: [
         { id: 'trottinette-base', nom: 'trottinette électrique', image: 'ui/or-email/trottinette.webp', couleurs: ['#e8b64c', '#113772'], exclusif: false, obtenir: 'Offerte à New York' },
+        { id: 'trottinette-or', nom: 'trottinette dorée de champion', image: 'ui/or-email/trottinette.webp', couleurs: ['#fff3c4', '#c8902e'], exclusif: true, obtenir: 'Le courtier pressé, à New York' },
       ] },
-      { id: 'quad', type: 'vehicule', nom: 'Quad', destination: 'sbh', skins: [
+      { id: 'quad', type: 'vehicule', nom: 'Quad', destination: 'sbh', phrase: 'Le quad de Cocoach, réparé par Tony. Il passe partout, sauf sous la douche.', skins: [
         { id: 'quad-cocoach', nom: 'quad de Cocoach', image: 'ui/or-email/quad.webp', couleurs: ['#c8303f', '#f6d27a'], exclusif: false, obtenir: 'Mission 15 de Saint-Barth, « Le quad »' },
       ] },
-    ] as { id: string; type: 'parachute' | 'vehicule'; nom: string; destination: string | null; skins: { id: string; nom: string; image: string; couleurs: [string, string]; exclusif: boolean; obtenir: string }[] }[],
+      // À venir avec leurs destinations (vision du 11/12) : jamais montrés au stand tant qu'ils ne sont pas débloqués.
+      { id: 'skate', type: 'vehicule', nom: 'Skate', destination: 'usa', avenir: true, phrase: 'Le véhicule secret de New York.', skins: [] },
+      { id: 'velo', type: 'vehicule', nom: 'Vélo', destination: 'japon', avenir: true, phrase: '', skins: [] },
+      { id: 'buggy', type: 'vehicule', nom: 'Buggy', destination: 'russie', avenir: true, phrase: '', skins: [] },
+      { id: '4x4', type: 'vehicule', nom: '4×4 de safari', destination: 'afrique', avenir: true, phrase: '', skins: [] },
+      { id: 'pirogue', type: 'vehicule', nom: 'Pirogue', destination: 'afrique', avenir: true, phrase: 'Le véhicule secret de l’Afrique.', skins: [] },
+    ] as { id: string; type: 'parachute' | 'vehicule'; nom: string; destination: string | null; phrase?: string; avenir?: boolean; skins: { id: string; nom: string; image: string; couleurs: [string, string]; exclusif: boolean; obtenir: string }[] }[],
     quetes: [
       { id: 'parachute-montagne', perso: 'montagne-yalouz', lieu: 'montagne', titre: 'Le parachute de Cocoach', apresMission: 5, donne: 'parachute', skin: 'parachute-cocoach',
         objectif: 'Sur l’Île Montagne, Yalouz garde quelque chose pour toi.',
@@ -3890,6 +3909,12 @@ export const REGLES = {
         propose: 'Coach, regarde là-haut. De ce toit, on voit tout Manhattan. J’ai une toile aux couleurs de WBC pour toi : prends l’ascenseur, saute, et ouvre ton parachute au-dessus des rues.',
         prendre: 'Prendre la toile WBC', merci: 'Pas de panique là-haut : quand tu en as assez, touche « Redescendre ». Je t’attends en bas.',
         plus: 'Tu as déjà un parachute ? Parfait : voilà une toile or et bleu, aux couleurs de WBC.' },
+      // Une allure de véhicule par quête annexe (exemple pour en ajouter d'autres) : le courtier pressé de New York.
+      { id: 'trottinette-courtier', perso: 'ny-courtier', lieu: 'newyork', titre: 'Le courtier pressé', apresMission: 0, donne: 'trottinette', skin: 'trottinette-or',
+        objectif: 'À New York, le courtier pressé du quartier des affaires a une affaire pour toi.',
+        propose: 'Toi ! Oui, toi, le coach ! J’ai gagné une trottinette dorée à un tirage au sort, mais je suis trop pressé pour apprendre à freiner. Elle est à toi. Signe ici… non, pas le temps : prends-la.',
+        prendre: 'Prendre la trottinette dorée', merci: 'Elle brille tellement que les taxis s’arrêtent. Change d’allure chez moi quand tu veux… si j’ai le temps.',
+        plus: 'Tu roules déjà ? Alors voilà une allure qui en jette : la trottinette dorée de champion.' },
     ] as { id: string; perso: string; lieu: string; titre: string; apresMission: number; donne: string; skin: string; objectif: string; propose: string; prendre: string; merci: string; plus: string }[],
     // Changer de toile, chez celui qui l'a donnée : « Prendre la {nom} ». `faite` : ce qu'il dit une fois la quête faite.
     mots: { choisir: 'Prendre la {nom}', choisie: 'Tu voles avec la {nom}.', faite: 'Alors, ce vol ? Tu peux changer de toile quand tu veux : passe me voir.' },

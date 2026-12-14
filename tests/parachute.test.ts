@@ -80,3 +80,20 @@ test('New York : l’ascenseur du toit est au pied d’un grand gratte-ciel, pr�
   assert.ok(ny.objets.some((o) => o.id === P.toit.darius.id), 'Darius est à côté');
   assert.ok(Math.abs(t.toit.x - t.immeuble.x) <= t.immeuble.l / 2 && Math.abs(t.toit.z - t.immeuble.z) <= t.immeuble.p / 2, 'posé sur le toit');
 });
+
+test('sauter du haut d’un sommet : le vide devant compte, le bouton Parachute apparaît dès le saut', async () => {
+  const { videSous } = await import('../src/moteur/parachute');
+  const { hauteurSol } = await import('../src/moteur/relief');
+  const { TERRAINS } = await import('../src/monde/terrains');
+  // Le haut du Sommet de l'Île Montagne est presque plat : juste après le saut, il n'est qu'à 1 m au-dessus du sol…
+  const t = TERRAINS.montagne, s = t.reliefs.find((r) => r.nom === 'Le Sommet')!;
+  const v = { ...auSol(), etat: 'air' as const, y: 1, vy: 0 };
+  const ici = hauteurSol(t, s.x, s.z), devant = P.regard.map((d) => hauteurSol(t, s.x, s.z - 3 - d)); // vers le nord, hors du sentier
+  assert.ok(v.y < P.hauteurMin, 'sous ses pieds, pas encore assez de vide');
+  // … mais devant lui, la pente plonge : le vide suffit, le bouton est là tout de suite.
+  assert.ok(videSous(v, ici, devant) >= P.hauteurMin);
+  assert.equal(boutonVol(v, true, videSous(v, ici, devant)), 'parachute');
+  // Sur un sol plat, regarder devant ne change rien.
+  assert.equal(videSous(v, 0, [0, 0, 0]), 1);
+  assert.equal(boutonVol(v, true, videSous(v, 0, [0, 0, 0])), null);
+});

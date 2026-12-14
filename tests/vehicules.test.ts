@@ -1,0 +1,92 @@
+// Les véhicules et leur stand (src/moteur/vehicules.ts ; chiffres et textes : REGLES.monde.vehicules ; Corentin, 14/12/2026).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { REGLES } from '../src/moteur/config';
+import { acheterVehicule, appuiVehicule, choisirVehicule, destinationDuLieu, garageDe, offreStand, vehiculeIci, vehiculesIci, type Garage } from '../src/moteur/vehicules';
+import { finirQuete, lireEquipements, skinChoisi } from '../src/moteur/equipements';
+import { enQuad, peutRouler, reglerGarage } from '../src/moteur/trottinette';
+import { LIEUX } from '../src/monde/lieux';
+
+const V = REGLES.monde.vehicules, NY = LIEUX.newyork, ILE = LIEUX.ile;
+const g = (debloques: string[], partout: string[] = [], choisi: string | null = null): Garage => ({ debloques, partout, choisi });
+
+test('les destinations : New York aux USA, l’archipel à Saint-Barth', () => {
+  assert.equal(destinationDuLieu(NY), 'usa');
+  assert.equal(destinationDuLieu(ILE), 'sbh');
+  assert.equal(destinationDuLieu(LIEUX.montagne), 'sbh');
+});
+
+test('le stand ne montre que les véhicules débloqués par les quêtes, jamais ceux à venir', () => {
+  assert.deepEqual(offreStand(g([])).map((o) => o.id), []);
+  assert.deepEqual(offreStand(g(['trottinette'])).map((o) => o.id), ['trottinette']);
+  assert.deepEqual(offreStand(g(['trottinette', 'quad'])).map((o) => o.id), ['trottinette', 'quad']);
+  assert.deepEqual(offreStand(g(['trottinette', 'quad', 'skate', 'pirogue'])).map((o) => o.id), ['trottinette', 'quad'], 'le skate et la pirogue sont à venir');
+  assert.ok(offreStand(g(['quad'])).every((o) => o.prix === V.prix && o.prix === 500));
+});
+
+test('un véhicule débloqué roule gratuitement dans sa destination, pas ailleurs', () => {
+  const d = g(['trottinette', 'quad']);
+  assert.deepEqual(vehiculesIci(NY, d), ['trottinette']);
+  assert.deepEqual(vehiculesIci(ILE, d), ['quad']);
+  assert.deepEqual(vehiculesIci(ILE, g(['trottinette'])), [], 'sans quad, à pied sur l’île');
+});
+
+test('acheté au stand (500 pièces), il roule sur toutes les cartes', () => {
+  const r = acheterVehicule(g(['trottinette', 'quad']), 'quad', 800);
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  assert.equal(r.pieces, 300);
+  assert.deepEqual(r.partout, ['quad']);
+  assert.deepEqual(vehiculesIci(NY, g(['trottinette', 'quad'], r.partout)), ['trottinette', 'quad'], 'le quad roule aussi à New York');
+  assert.deepEqual(vehiculesIci(ILE, g(['trottinette', 'quad'], ['trottinette'])), ['trottinette', 'quad'], 'la trottinette achetée roule sur l’île');
+});
+
+test('le stand refuse : pas assez de pièces (il dit combien il manque), déjà acheté, pas débloqué', () => {
+  assert.deepEqual(acheterVehicule(g(['quad']), 'quad', 120), { ok: false, raison: 'pieces', manque: 380 });
+  assert.deepEqual(acheterVehicule(g(['quad'], ['quad']), 'quad', 5000), { ok: false, raison: 'deja', manque: 0 });
+  assert.deepEqual(acheterVehicule(g(['trottinette']), 'quad', 5000), { ok: false, raison: 'bloque', manque: 0 });
+  assert.deepEqual(acheterVehicule(g(['skate']), 'skate', 5000), { ok: false, raison: 'bloque', manque: 0 }, 'un véhicule à venir ne se vend pas');
+});
+
+test('jamais de véhicule dans une salle ni sur un pont', () => {
+  const tout = g(['trottinette', 'quad'], ['trottinette', 'quad']);
+  for (const id of ['club', 'boutique', 'pont-montagne']) assert.deepEqual(vehiculesIci(LIEUX[id], tout), [], `${id} : à pied`);
+});
+
+test('le bouton Véhicule : appui court = monter, rester appuyé = choisir', () => {
+  assert.equal(appuiVehicule(120), 'court');
+  assert.equal(appuiVehicule(V.appuiLongMs - 1), 'court');
+  assert.equal(appuiVehicule(V.appuiLongMs), 'long');
+});
+
+test('le véhicule choisi est celui que le bouton prend, s’il roule ici', () => {
+  const tout = g(['trottinette', 'quad'], ['trottinette', 'quad']);
+  assert.equal(vehiculeIci(NY, tout), 'trottinette', 'rien de choisi : le premier');
+  assert.equal(vehiculeIci(NY, { ...tout, choisi: 'quad' }), 'quad');
+  assert.equal(vehiculeIci(NY, g(['trottinette', 'quad'], [], 'quad')), 'trottinette', 'le quad non acheté ne roule pas à New York');
+  assert.equal(choisirVehicule(NY, tout, 'quad'), 'quad');
+  assert.equal(choisirVehicule(NY, g(['trottinette']), 'quad'), null, 'on ne choisit pas un véhicule qui ne roule pas ici');
+});
+
+test('le bouton de la scène suit le garage : quad choisi à New York une fois acheté', () => {
+  reglerGarage(g(['trottinette', 'quad'], ['quad'], 'quad'));
+  assert.ok(peutRouler(NY));
+  assert.ok(enQuad(NY));
+  reglerGarage(g(['trottinette']));
+  assert.ok(!peutRouler(ILE));
+  assert.ok(!enQuad(NY));
+});
+
+test('une allure exclusive de véhicule par quête annexe : la trottinette dorée du courtier', () => {
+  const r = finirQuete(undefined, 'trottinette-courtier');
+  assert.equal(skinChoisi(r.etat, 'trottinette')?.id, 'trottinette-or');
+  assert.ok(skinChoisi(r.etat, 'trottinette')?.exclusif);
+});
+
+test('sauvegarde : achats et choix gardés, et rien d’inconnu effacé', () => {
+  const e = lireEquipements({ possede: [], skins: [], choisi: {}, quetes: [], partout: ['quad', 'fusee'], vehicule: 'quad', futur: { a: 1 } })!;
+  assert.deepEqual(e.partout, ['quad'], 'un véhicule inconnu est écarté de la liste');
+  assert.equal(e.vehicule, 'quad');
+  assert.deepEqual(e.futur, { a: 1 }, 'un champ d’une version plus récente est gardé');
+  assert.deepEqual(garageDe(e, ['quad']), { debloques: ['quad'], partout: ['quad'], choisi: 'quad' });
+});

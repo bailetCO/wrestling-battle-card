@@ -8,3 +8,21 @@
 .monde-trottinette:active { filter: brightness(.82); scale: .96; }
 .monde-trottinette.mt-dessus { background: #e8b64c; color: #061127; box-shadow: 0 4px 14px rgba(0, 0, 0, .5), 0 0 0 5px rgba(255, 224, 138, .5); }
 body.monde-fenetre .monde-trottinette, body.dans-monde:has(.mp-voile, .revelation, > .voile, > .scene-dialogue) .monde-trottinette { visibility: hidden; }
+/* L'icône peinte du véhicule pris (stand de véhicules, 14/12/2026) recouvre le dessin de secours. */
+.monde-trottinette .mt-dessin, .monde-garage .mt-dessin { position: relative; }
+.monde-trottinette .mt-img, .monde-garage .mt-img { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; translate: -50% -56%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
+.monde-trottinette .mt-img + svg, .monde-garage .mt-img + svg { visibility: hidden; }
+/* Le choix du véhicule (rester appuyé sur le bouton ; guide de style § 5, « Choix du véhicule »). */
+.monde-garage { position: absolute; z-index: 6; right: 14px; bottom: calc(214px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: flex-start; gap: 18px 12px; max-width: calc(100% - 28px); padding: 30px 14px 20px; border: 3px solid transparent; border-radius: 22px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); animation: mg-monte .25s ease-out both; }
+.monde-garage .mg-titre { position: absolute; left: 14px; top: 9px; color: var(--or-vif, #f6d27a); font: 800 11px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; }
+.monde-garage .mg-vehicule { position: relative; width: 60px; height: 60px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: linear-gradient(#113772, #0a2250) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-tranche); color: #ffe08a; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.monde-garage .mg-vehicule .mt-dessin { display: grid; place-items: center; width: 100%; height: 100%; }
+.monde-garage .mg-vehicule svg { width: 30px; height: 30px; }
+.monde-garage .mg-pris { background: var(--oe-serti); box-shadow: var(--oe-tranche), 0 0 0 4px rgba(255, 224, 138, .45); }
+.monde-garage .mg-nom { position: absolute; left: 50%; bottom: -11px; translate: -50% 0; padding: 3px 7px 2px; border-radius: 8px; background: var(--oe-serti); color: #0a2250; font: 800 11px/1 var(--police); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 2px 0 #7a5416; }
+.monde-garage .mg-vehicule:active { scale: .94; filter: brightness(.9); }
+@keyframes mg-monte { from { opacity: 0; translate: 0 14px; } }
+@media (prefers-reduced-motion: reduce) { .monde-garage { animation: none; } }
+/* Le présentoir du stand de véhicules : l'icône peinte du véhicule, en grand. */
+.mp-vehicule { display: block; width: 150px; height: 150px; margin: 0 auto; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
+body.monde-fenetre .monde-garage, body.dans-monde:has(.mp-voile, .revelation, > .voile, > .scene-dialogue) .monde-garage { visibility: hidden; }

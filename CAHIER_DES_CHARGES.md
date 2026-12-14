@@ -1920,7 +1920,8 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   quittant le dessus. Pendant le saut, il prend la pose de course ; la caméra suit en douceur. Réglages :
   `REGLES.monde.saut` ; règles : `src/moteur/saut.ts` ; tests : `tests/saut.test.ts`. **Le parachute** (Corentin, 14/12/2026) : quand
   le joueur qui a un parachute tombe dans le vide d'au moins **6 m** (sauter du haut d'un sommet à sentier, ou du toit de
-  New York), le gros bouton devient **« Parachute »**. Ouvert : il descend lentement (**1 m/s**) et le doigt le dirige
+  New York), le gros bouton devient **« Parachute »** (le vide se mesure sous lui et à 3, 6 et 9 m devant : au sommet,
+  presque plat, le bouton vient dès le saut vers la pente). Ouvert : il descend lentement (**1 m/s**) et le doigt le dirige
   (environ **8 m/s**) ; la caméra recule ; le bouton devient **« Redescendre »** (descente rapide, 9 m/s), puis il atterrit
   et le parachute se range. Sans parachute, chute normale. Pas de trottinette ni de quad en l'air. **Toit de New York** :
   porte « Ascenseur du toit » au pied du plus haut gratte-ciel (48 m) ; Darius attend à côté. **Obtention** : deux quêtes
@@ -1928,7 +1929,15 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   toit de New York (toile or et bleu WBC). La première faite donne le parachute ; la seconde, l'autre toile ; on change de
   toile en reparlant à celui qui l'a donnée. Catalogue des équipements et skins (prêt pour les véhicules) :
   `REGLES.equipements` ; réglages : `REGLES.monde.parachute` ; règles : `src/moteur/parachute.ts`,
-  `src/moteur/equipements.ts` ; tests : `tests/parachute.test.ts`, `tests/equipements.test.ts`. Le personnage ne quitte pas l'île, se
+  `src/moteur/equipements.ts` ; tests : `tests/parachute.test.ts`, `tests/equipements.test.ts`. **Le stand de véhicules** (Corentin,
+  14/12/2026) : deux stands (Port de l'Île principale, toit de New York). Il ne montre que les véhicules **débloqués par
+  les quêtes** (trottinette : New York ouvert ; quad : après la mission 15) ; les véhicules « à venir » ne sont jamais
+  montrés. Débloqué = gratuit dans sa destination (trottinette : USA ; quad : Saint-Barth). Acheté (**500 pièces**) =
+  utilisable sur **toutes les cartes**, dehors seulement (jamais dans une salle ni sur un pont). **Appui long** (500 ms)
+  sur le bouton du véhicule : fenêtre « Choisir mon véhicule » ; appui court : monter ou descendre ; l'image du bouton
+  suit le véhicule choisi. Skin exclusif : la trottinette dorée de champion (quête du courtier de New York). Sauvegarde :
+  `equipements.partout`, `equipements.vehicule`. Réglages : `REGLES.monde.vehicules` ; règles : `src/moteur/vehicules.ts` ;
+  tests : `tests/vehicules.test.ts`. Le personnage ne quitte pas l'île, se
   tourne vers où il va ; la caméra, derrière et au-dessus, le suit en douceur. Compteur d'images par seconde en haut à
   droite pour mesurer la fluidité. Chiffres : `REGLES.monde` ; logique sans affichage : `src/moteur/monde.ts`
   (tests : `tests/monde.test.ts`) ; 3D : `src/monde/scene.ts` (Three.js), construite à part dans `monde.js` et chargée
