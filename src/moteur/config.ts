@@ -4288,9 +4288,18 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // technicien des feintes et des ceintures (les actions du modèle sont celles de Johnny : interdit dans une même
   // famille) ; celles du modèle se débloquent ensuite. Illustrée quand ses images seront validées.
   { id: 'noel-cocoach-wbc', nation: 'europe', createur: 'Cocoach', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'turquie-1', renfort: 0.09, style: 'Technicien des feintes et des ceintures',
-    actions: ['relance', 'ceinture_arriere', 'parade', 'feinte'], deblocages: ['double_jambe', 'sprawl', 'matraquage', 'simple_jambe'], attente: 'easter egg' },
+    actions: ['relance', 'ceinture_arriere', 'parade', 'feinte'], deblocages: ['double_jambe', 'sprawl', 'matraquage', 'simple_jambe'] },
   // Cocoach WBC Game et TEAM NEMEA (Corentin, 07/12/2026) : retirées de la série Noël, gardées pour un futur easter egg
   // (`attente`, jamais dévoilées aux joueurs ; images et chiffres conservés). Leurs places vont à Yalouz et Yanis.
+  // Corrigé le 14/12/2026 (Corentin) : Cocoach WBC Game est finalement dévoilée le 15 décembre avec le groupe WBC (vidéo
+  // « Prozis et Cocoach »). Elle partage le modèle turquie-1 avec Yanis (renfort et actions différents). Seule TEAM
+  // NEMEA reste gardée pour l'easter egg, rangée en dernier pour ne pas trouer la numérotation.
+  // « JO & PROZIS » (Corentin, 06/12/2026) : Jo au stand gourmand sponsorisé par Prozis (Légendaire : Améline parmi les
+  // clients goûte les produits ; Champion : Améline l'aide à vendre). attente : jamais dévoilée aux joueurs tant que
+  // Corentin n'a pas confirmé l'accord de Prozis pour son logo (retirer le champ à ce moment-là).
+  // Accord de Prozis confirmé par Corentin le 14/12/2026 : dévoilée le 15 décembre avec le groupe WBC.
+  { id: 'noel-jo-prozis', nation: 'europe', createur: 'JO & PROZIS', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'russie-pression', renfort: 0.08, style: 'Lutteuse de pression, infatigable',
+    actions: ['double_jambe', 'feinte', 'defense', 'relance'], deblocages: ['sprawl', 'matraquage', 'ceinture_arriere', 'grande_projection'] },
   // Jo vendeuse, deux profils (Corentin, 06/12/2026) : « TEAM NEMEA » au stand de vêtements Nemea (Légendaire avec
   // Améline, Champion avec Johnny et Marwan), carte d'équipe. Modèle afrique-4 (partagé avec Coach David en classique),
   // ses propres actions (double jambe, sprawl, feinte, relance ; avant les quatre familles du 10/12/2026 : bras roulé à
@@ -4298,11 +4307,6 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // l'ancien deck) ; celles du modèle se débloquent ensuite.
   { id: 'noel-jo-nemea', nation: 'europe', createur: 'TEAM NEMEA', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'equipe', pays: 'france', modele: 'afrique-4', renfort: 0.05, style: 'Puissante et athlétique',
     actions: ['double_jambe', 'sprawl', 'feinte', 'relance'], deblocages: ['grande_projection', 'bras_roule', 'german_suplex', 'defense'], attente: 'easter egg' },
-  // « JO & PROZIS » (Corentin, 06/12/2026) : Jo au stand gourmand sponsorisé par Prozis (Légendaire : Améline parmi les
-  // clients goûte les produits ; Champion : Améline l'aide à vendre). attente : jamais dévoilée aux joueurs tant que
-  // Corentin n'a pas confirmé l'accord de Prozis pour son logo (retirer le champ à ce moment-là).
-  { id: 'noel-jo-prozis', nation: 'europe', createur: 'JO & PROZIS', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'lutteur', mention: 'Lutteuse', pays: 'france', modele: 'russie-pression', renfort: 0.08, style: 'Lutteuse de pression, infatigable',
-    actions: ['double_jambe', 'feinte', 'defense', 'relance'], deblocages: ['sprawl', 'matraquage', 'ceinture_arriere', 'grande_projection'], attente: 'accord de Prozis' },
 ];
 // Améliorer les cartes de la série Noël avec des pièces (Corentin, 02/12/2026), en plus de la fusion :
 // Légendaire → Champion du Monde pour 3 000 pièces ; une étoile (−1 au coût d'une action) pour 500, 1 000
