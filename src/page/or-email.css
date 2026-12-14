@@ -153,6 +153,14 @@ body.dans-monde.monde-conseil:not(.monde-fenetre):not(:has(.revelation)) .bouton
 @keyframes oe-appel { from { opacity: .9; scale: .92; } to { opacity: 0; scale: 1.22; } }
 @media (prefers-reduced-motion: reduce) { .monde .monde-bulle::before { animation: none; opacity: .6; } }
 body:has(.monde-carte) .monde .monde-bulle, body.monde-fenetre .monde .monde-bulle { visibility: hidden; }
+/* Sauter (Corentin, 14/12/2026 ; src/moteur/saut.ts) : rien devant le joueur, le gros bouton devient « Sauter », avec
+   son pictogramme (icône public/ui/or-email/sauter.webp, sinon un dessin en traits). Il attend sans appeler : pas
+   d'anneau qui pulse (il ne signale rien de nouveau). */
+.monde .monde-bulle.saut { gap: 2px; align-content: center; font-size: 14px; letter-spacing: .03em; }
+.monde .monde-bulle.saut::before { animation: none; opacity: .55; }
+.monde .monde-bulle .mb-picto { display: block; width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(120, 40, 0, .6)); pointer-events: none; }
+.monde .monde-bulle.saut span { pointer-events: none; }
+.monde .monde-bulle.saut:active { scale: .94; filter: brightness(.92); }
 .monde-courir { position: absolute; z-index: 4; right: 132px; bottom: calc(30px + env(safe-area-inset-bottom)); width: 60px; height: 60px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .monde-courir img { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; translate: -50% -55%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
 .monde-courir span { position: absolute; left: 50%; bottom: -10px; translate: -50% 0; padding: 3px 7px 2px; border-radius: 8px; background: var(--oe-serti); color: #0a2250; font: 800 10px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 2px 0 #7a5416; pointer-events: none; }

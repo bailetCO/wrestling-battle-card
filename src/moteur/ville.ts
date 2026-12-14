@@ -182,10 +182,11 @@ export function solVille(v: Ville, x: number, z: number, V: Reglages = REGLES.mo
 
 // Ce qui arrête le joueur, sous la forme que connaissent les collisions du monde (collisionner) : un mur par
 // immeuble, et l'autoroute barrée. Ces murs ne proposent aucune interaction.
-const mur = (id: string, x: number, z: number, l: number, p: number): Batiment => ({ id, nom: '', ecran: null, x, z, l, p, h: 1, porte: { x: 1e6, z: 1e6 } });
+// `h` : la vraie hauteur de l'immeuble (sauter et grimper, src/moteur/saut.ts) ; les barrages sont infranchissables.
+const mur = (id: string, x: number, z: number, l: number, p: number, h = 99): Batiment => ({ id, nom: '', ecran: null, x, z, l, p, h, porte: { x: 1e6, z: 1e6 } });
 export function solidesVille(v: Ville): Batiment[] {
   return [
-    ...v.immeubles.map((b, i) => mur(`ville-immeuble-${i}`, b.x, b.z, b.l, b.p)),
+    ...v.immeubles.map((b, i) => mur(`ville-immeuble-${i}`, b.x, b.z, b.l, b.p, b.h)),
     mur('ville-barriere', v.barriere.x, v.barriere.z, v.barriere.l, v.barriere.p),
     ...v.barrages.map((b, i) => mur(`ville-barrage-${i}`, b.x, b.z, b.l, b.p)),
   ];

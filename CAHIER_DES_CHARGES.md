@@ -1910,7 +1910,15 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   est un interrupteur : un appui l'allume, un autre l'éteint ; il réagit dès que le doigt le touche, même quand l'autre
   pouce fait déjà marcher le coach. Allumé, le moindre glissement fait courir à pleine vitesse (9,4 m/s) ; sur la
   trottinette, c'est le **turbo** : pleine vitesse dès le petit glissement, et 30 % de plus (17 × 1,3 ≈ 22 m/s). Il est
-  éteint à chaque ouverture du jeu (il reste allumé au retour d'un combat). Le personnage ne quitte pas l'île, se
+  éteint à chaque ouverture du jeu (il reste allumé au retour d'un combat). **Sauter et grimper** (Corentin, 14/12/2026) :
+  quand rien n'est devant le joueur, dehors et à pied (jamais dans une salle, ni sur la trottinette ou le quad), le
+  gros bouton orange devient **« Sauter »** (il réagit au toucher, même pendant la marche). Un appui : un saut d'**1 m** ;
+  pendant le saut, ce qui est plus bas que ses pieds ne l'arrête plus (buissons, petits rochers). **Un second appui en
+  l'air** : il grimpe sur ce qui est devant lui si le dessus est à **3 m** ou moins (rochers, toits bas, kiosques et
+  stands, tableaux, arbres jusqu'à leurs branches basses à 2,2 m ; jamais un cactus, un personnage, un gardien ni un
+  pont ; à New York, les immeubles sont trop hauts). Il y reste perché, peut ressauter de là-haut, et retombe en
+  quittant le dessus. Pendant le saut, il prend la pose de course ; la caméra suit en douceur. Réglages :
+  `REGLES.monde.saut` ; règles : `src/moteur/saut.ts` ; tests : `tests/saut.test.ts`. Le personnage ne quitte pas l'île, se
   tourne vers où il va ; la caméra, derrière et au-dessus, le suit en douceur. Compteur d'images par seconde en haut à
   droite pour mesurer la fluidité. Chiffres : `REGLES.monde` ; logique sans affichage : `src/moteur/monde.ts`
   (tests : `tests/monde.test.ts`) ; 3D : `src/monde/scene.ts` (Three.js), construite à part dans `monde.js` et chargée

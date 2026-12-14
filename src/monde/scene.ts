@@ -14,6 +14,7 @@ import { actionSolide, releveSolide, rendreSolide, type MemoireSolide } from '..
 import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
 import { animateurDe, type Animateur } from './animations';
+import { appuyerSauter, auSol, avancerSaut, bloquants, boutonSauter, enLAir, surfaces, type Surface, type Vertical } from '../moteur/saut';
 import { gestesSuivants, mouvementDeplacement, mouvementPersonnage, sansGeste, type EtatGestes } from '../moteur/animations-monde';
 import { avanceesAction, cadrageAction, cibleAction, departReleve, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
 import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, placeDebout, planReleve, positionsA, type EtapeReleve, type PlanReleve, type PoseReleve } from '../moteur/releve';
@@ -40,7 +41,7 @@ import { dentelle, frangeEcume } from './eau';
 import { dessinerObjetsLutte } from './objets-lutte';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, plateforme, rayonTerrain, resterSurTerrain, sentiersDuTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
-import { avancerSurIle, batimentProche, gesteCourse, motAction, dansUnBatiment, ecarterIcones, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
+import { appuiBascule, avancerSurIle, batimentProche, gesteCourse, motAction, dansUnBatiment, ecarterIcones, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { creerHasard } from '../moteur/hasard';
 import { etiquettePont, verbePont } from '../moteur/destination-pont';
 import { arriverZone, avancerZone, jaugeZone, zoneMontree, zoneVide } from '../moteur/entree-zone';
@@ -65,7 +66,7 @@ export interface EtatMonde { lieu: string; x: number; z: number; angle?: number;
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; /** Le bouton COURIR : allumé, le moindre glissement fait courir (turbo sur la trottinette). */ courir: (oui: boolean) => void; regler: (r: ReglagesMonde) => void;
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; /** Le bouton COURIR : allumé, le moindre glissement fait courir (turbo sur la trottinette). */ courir: (oui: boolean) => void; /** Sauter et grimper (essais) : la hauteur du joueur et son état (src/moteur/saut.ts). */ saut: () => Vertical; regler: (r: ReglagesMonde) => void;
   /** L'action de lutte du joueur (règles : src/moteur/action-monde.ts), puis le relevé des deux (src/moteur/releve.ts). `jouerAction` : la joue sur ce
    * personnage, commandes figées jusqu'à ce que le joueur soit relevé ; rend vrai quand le personnage est relevé lui aussi (faux : impossible). Avec `instant`
    * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `parle` : appelée une fois, quand le personnage commence à se relever (sa phrase). `dire` : la phrase du personnage, au-dessus de lui.
@@ -406,6 +407,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // La hauteur libre sous le linteau d'une entrée de pont : au-dessus de la tête des personnages.
   const PASSAGE = R.personnage.hauteur + R.decor.passage;
   let obstacles: Decor[] = [];
+  // Sauter et grimper (src/moteur/saut.ts) : la hauteur du joueur au-dessus du sol, et ce sur quoi il peut se tenir
+  // (recalculé quand les éléments présents ou le décor changent).
+  let vert: Vertical = auSol();
+  let perchoirsVus: { d: Batiment[]; o: Decor[]; s: Surface[] } | null = null;
+  const perchoirs = (): Surface[] => {
+    if (!perchoirsVus || perchoirsVus.d !== durs || perchoirsVus.o !== obstacles) perchoirsVus = { d: durs, o: obstacles, s: surfaces(durs, obstacles) };
+    return perchoirsVus.s;
+  };
   // Un objet du décor qui a son modèle 3D (le casier n° 13) : posé au sol, à la hauteur réglée, sa façade tournée
   // vers l'endroit d'où on lui parle. `secours` : le meuble en formes simples, si le modèle est illisible.
   const modelesObjets = new Map<string, { o: THREE.Object3D; porte?: THREE.Object3D; h: number }>();
@@ -1282,6 +1291,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     presents = visibles();
     durs = [...presents, ...mursDe(lieu)];
     obstacles = decorDuLieu(lieu);
+    vert = auSol(); // un nouveau lieu : les pieds sur terre
     // Les matières d'un modèle 3D lui sont propres : on les libère avec lui.
     [...tetes.map((t) => t.corps), ...[...modelesObjets.values()].map((m) => m.o)].forEach((c) => c?.traverse((o) => { const m = (o as THREE.Mesh).material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => x.dispose()); }));
     decor.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
@@ -1349,6 +1359,23 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
   };
   bulle.addEventListener('click', agir);
+  // Le gros bouton en mode « Sauter » : il réagit dès le toucher (le pouce gauche peut faire marcher en même temps) ;
+  // au clavier, le « click » suffit. Un second appui en l'air fait grimper.
+  let modeBulle: '' | 'action' | 'saut' = '';
+  const S_SAUT = R.saut, BASE = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? './';
+  const PICTO_SAUT = '<svg class="mb-picto" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38h28" stroke="#fff3c4" stroke-width="4" stroke-linecap="round"/><path d="M14 30c4-14 16-14 20 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M29 22l5 8 6-6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="11" r="4.5" fill="#fff"/></svg>';
+  const montrerSauter = () => {
+    bulle.innerHTML = `<img class="mb-picto" src="${BASE}${S_SAUT.image}" alt=""><span>${S_SAUT.mot}</span>`;
+    bulle.querySelector('img')?.addEventListener('error', (e) => { (e.target as HTMLElement).outerHTML = PICTO_SAUT; }, { once: true });
+    bulle.setAttribute('aria-label', S_SAUT.mot);
+  };
+  const sauter = (e: Event) => {
+    if (modeBulle !== 'saut' || devant || fige || roule || tenu()) return;
+    if (!appuiBascule(e.type, (e as MouseEvent).detail)) return;
+    vert = appuyerSauter(vert, perso, perso.angle, perchoirs());
+  };
+  bulle.addEventListener('pointerdown', sauter);
+  bulle.addEventListener('click', sauter);
 
   // ---------- La zone d'entrée devant une porte (Corentin, 10/12/2026 ; règles : src/moteur/entree-zone.ts) ----------
   // Un rond au sol devant la porte, qui se remplit comme une jauge : plein, le joueur passe la porte (comme le bouton).
@@ -1489,13 +1516,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const vue = cameraDuLieu(reglages.camera, !!lieu.limite);
     const geste = libre ? gesteSurCarte(doigt.x - doigt.x0, doigt.y - doigt.y0, vue === 'haut' ? LACET_NORD : lacet) : { dx: 0, dy: 0 };
     const pas = court ? gesteCourse(geste.dx, geste.dy) : geste; // COURIR : pleine course à pied, turbo sur la trottinette
-    perso = avancerSurIle(perso, pas.dx, pas.dy, dt, durs, bordDe(lieu), obstacles, roule ? (court ? 'turbo' : true) : false);
+    // En l'air ou perché, ce qui est plus bas que ses pieds ne l'arrête plus (src/moteur/saut.ts) ; il grimpe sans avancer.
+    const arrete = bloquants(vert.y, durs, obstacles);
+    if (vert.etat !== 'grimpe') perso = avancerSurIle(perso, pas.dx, pas.dy, dt, arrete.batiments, bordDe(lieu), arrete.decor, roule ? (court ? 'turbo' : true) : false);
+    if (vert.etat !== 'sol') { const r = avancerSaut(vert, perso, dt, perchoirs()); vert = r.v; perso = { ...perso, x: r.pos.x, z: r.pos.z }; }
     lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif, regard.retour);
     tangage = tangageSuivant(tangage, dt, regard.retour && !regard.actif);
     if (regard.retour && retourFini(lacet, perso.angle, tangage)) regard.retour = false;
     const solJoueur = marche(perso.x, perso.z);
-    solVu = rapprocher(solVu, solJoueur, dt);
-    corps.position.set(perso.x, SOL + solJoueur, perso.z);
+    solVu = rapprocher(solVu, solJoueur + vert.y, dt); // la caméra suit le saut en douceur
+    corps.position.set(perso.x, SOL + solJoueur + vert.y, perso.z);
     corps.rotation.y = perso.angle;
     // Un modèle à squelette joue sa marche, sa course ou son attente : il ne sautille pas et ne balance pas ses pièces.
     const animeJoueur = !!animJoueur && !tenu() && !roule;
@@ -1504,7 +1534,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     capsule.position.y = 0.9 + saut;
     if (modeleJoueur) modeleJoueur.position.y = yModele + saut;
     // Le modèle du joueur balance bras et jambes en marchant.
-    if (animeJoueur) animJoueur!.jouer(mouvementDeplacement(perso.vitesse), dt);
+    if (animeJoueur) animJoueur!.jouer(mouvementDeplacement(enLAir(vert) ? Math.max(perso.vitesse, R.vitesseCourse) : perso.vitesse), dt); // en l'air : la pose de course
     else animJoueur?.arreter();
     if (pantinJoueur && !tenu() && !animeJoueur) {
       pasJoueur = perso.vitesse && !roule ? pasJoueur + perso.vitesse * dt * R.personnage.marche.cadence : 0;
@@ -1826,10 +1856,20 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const fenetre = !!proche && ouvreFenetre(proche);
       // Le gros bouton orange (écran du monde au plan complet, 14/12/2026) : un seul mot, pour tout ce qui est devant ;
       // la phrase entière (« Parler · Quentin ») reste pour la lecture d'écran.
-      bulle.hidden = !proche;
-      if (proche) { bulle.textContent = motAction(proche); bulle.setAttribute('aria-label', verbePont(proche, LIEUX) ?? verbeDe(proche)); }
+      if (proche) { bulle.classList.remove('saut'); bulle.textContent = motAction(proche); bulle.setAttribute('aria-label', verbePont(proche, LIEUX) ?? verbeDe(proche)); }
+      modeBulle = proche ? 'action' : '';
       options.devant?.(fenetre ? proche : null);
     }
+    // Rien devant, dehors, à pied : le gros bouton devient « Sauter » (Corentin, 14/12/2026 ; src/moteur/saut.ts).
+    if (!devant) {
+      const mode = !fige && boutonSauter(null, lieu, roule) ? 'saut' : '';
+      if (mode !== modeBulle) {
+        modeBulle = mode;
+        if (mode) montrerSauter();
+        bulle.classList.toggle('saut', !!mode);
+      }
+    }
+    bulle.hidden = !modeBulle;
     animerZone(dt, maintenant);
     if (holoSuivi) { // JARVIS reste à côté de l'obstacle (s'il est à l'écran), sinon à côté du joueur
       const b = holoSuivi.pres ? presents.find((o) => o.id === holoSuivi!.pres) : null;
@@ -1871,8 +1911,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Les éléments à ne plus montrer (un fantôme battu) : le lieu est redessiné s'il en contient un, sans déplacer le joueur.
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
     heure(date: Date | null) { heureForcee = date; reglerCiel(); },
-    rouler(oui: boolean) { roule = oui && peutRouler(lieu); trottinette.visible = roule; return roule; },
+    rouler(oui: boolean) { roule = oui && peutRouler(lieu); trottinette.visible = roule; if (roule) vert = auSol(); return roule; },
     courir(oui: boolean) { court = oui; },
+    saut() { return vert; },
     // La caméra et la forme du monde choisies par le joueur (réglage dans la Maison de Coco).
     holo(e: HTMLElement | null, pres: string | null = null) {
       if (holoSuivi && holoSuivi.e !== e) holoSuivi.e.remove();

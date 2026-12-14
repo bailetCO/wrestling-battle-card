@@ -87,6 +87,7 @@ Arrondis : 26 px (carte), 18-22 px (panneaux), 20 px (tuiles), rond pour les bou
 | Bouton rond (Coffre, Montre, Menus) | 48 px, sertissage or 3 px, cœur émail, icône peinte 26-32 px |
 | Tuile (Sac, Quêtes) | 72 px, sertissage or, l'icône **dépasse du cadre** de 14 px vers le haut, étiquette émail bordée d'or à cheval sur le bas |
 | Bouton d'action | 104 px, gemme orange, anneau qui pulse (1,6 s), éclat qui balaie (3,2 s), pictogramme + mot |
+| Bouton d'action « Sauter » (14/12/2026) | le même gros bouton, quand rien n'est devant le joueur (dehors, à pied) : pictogramme 40 px (`public/ui/or-email/sauter.webp`, sinon un dessin en traits blancs) + « SAUTER » 14 px ; son anneau ne pulse pas (il ne signale rien de nouveau). Classe `.monde-bulle.saut` |
 | Pastille | rouge `#e5394a`, bord or clair 2 px, chiffre blanc 12 px, en haut à droite (-6 px) |
 | Compteur de pièces | gélule émail bordée d'or, pièce peinte qui déborde à gauche, « + » vert |
 | Carte de mission | sertissage or 2 px, émail, médaillon étoile, « MISSION 1 » en or 11 px, distance en gélule orange, « +2 » |
@@ -151,6 +152,14 @@ permise que dans la dernière** ; `var(--email) padding-box, var(--oe-serti) bor
   | `bouton-action.webp` | fond du gros bouton d'action (Parler, Combattre, Ouvrir…) |
   | `cadran.webp` | cadran de la Montre (6C) |
   | `voyage-bateau.webp` | fond du voyage déguisé (11B) : illustration plein écran hors des 17 fonds, choisie dans l'audit premium, gardée par Corentin le 14/12/2026. Il permet aussi d'en générer d'autres pour d'autres événements (Higgsfield, style Or & Émail, sans texte), chacune ajoutée à ce tableau |
+  | `saut.webp` | gros bouton orange « Sauter » (lutteur en maillot et casque d'oreilles, en plein saut) ; 14/12/2026, Higgsfield |
+  | `grimper.webp` | pictogramme « Grimper » (main qui agrippe un rebord de rocher) |
+  | `parachute.webp` | bouton Parachute (toile or et bleu nuit) ; aussi le parachute de base |
+  | `redescendre.webp` | bouton « Redescendre » pendant le vol (flèche orange, sac de parachute plié) |
+  | `online.webp` | porte « Online » du Hall (arche d'embarquement or, globe bleu, éclairs) |
+  | `stand-vehicules.webp` | stand de véhicules (kiosque à auvent rayé, trottinette et quad ; enseigne vierge) |
+  | `quad.webp` | le quad de Cocoach (bouton Véhicule, fiche du stand) |
+  | `parachute-cocoach.webp` | skin exclusif « parachute de Cocoach » (toile rouge et or, étoile) |
 - Illustrations du combat de cartes (`public/ui/combat/`, 1200×800) : gestes de lutte crédibles. Double-jambe : tête de
   l'attaquant à l'extérieur, contre la hanche, jamais entre les jambes ; le poignet levé de l'arbitre a la couleur de celui
   qui marque ; mêmes visages pour une même action. Leurs films et images de départ : `outils/films-combat/LISEZ-MOI.md`.
@@ -184,3 +193,6 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
   `voyage-bateau.webp` au § 7. Les durées des fondus de sortie (fête, voyage, intro) passent au CSS par `--oe-sortie`, posée
   depuis `REGLES.orEmail` (un seul chiffre à régler).
 - 14/12/2026 : règles des illustrations du combat de cartes (§ 7), double-jambe (02) refait avec Corentin.
+- 14/12/2026 : 8 images des 5 idées iPhone (§ 7 : saut, grimper, parachute, redescendre, online, stand de véhicules, quad, parachute de Cocoach), Higgsfield GPT Image 2.6 avec les icônes du jeu en référence.
+- 14/12/2026 : le gros bouton d'action devient « Sauter » quand rien n'est devant le joueur (§ 5) : pas de 4e bouton dans le
+  coin du pouce droit (choix de Corentin). Icône attendue : `public/ui/or-email/sauter.webp` (fond transparent, style des icônes du jeu).

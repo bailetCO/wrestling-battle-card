@@ -2361,6 +2361,13 @@ export const REGLES = {
         libre: [14, 14] as [number, number],
       },
     },
+    // Sauter et grimper (Corentin, 14/12/2026 ; règles : src/moteur/saut.ts) : le gros bouton orange devient « Sauter »
+    // quand rien n'est devant le joueur, dehors et à pied. `hauteur` : le saut (m) ; `gravite` (m/s²) ; un second appui
+    // en l'air fait grimper sur ce qui est devant, à `portee` m de la main, si son dessus est à `grimperMax` m ou moins
+    // (rochers, toits bas, murets, barrières, arbres) ; `vitesseGrimpe` (m/s) ; `poseSurDessus` : on arrive un peu à
+    // l'intérieur du bord. Les arbres se grimpent jusqu'à `brancheArbre` m (leurs branches basses), sur un disque élargi
+    // de `margeArbre`. `mot` : le mot du bouton ; `image` : son icône (public/ui/or-email/), un dessin la remplace si elle manque.
+    saut: { hauteur: 1, gravite: 20, grimperMax: 3, portee: 0.8, vitesseGrimpe: 7, poseSurDessus: 0.35, brancheArbre: 2.2, margeArbre: 0.5, mot: 'Sauter', image: 'ui/or-email/sauter.webp' },
     // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
     // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de
     // la marche), `rapide` au grand glissement (à la place de la course). `turbo` : avec COURIR allumé, le moindre

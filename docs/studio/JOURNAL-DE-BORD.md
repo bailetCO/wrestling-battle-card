@@ -742,3 +742,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   second appui. À toucher sur un vrai iPhone.
 - Point fragile constaté : le robot (`outils/apercu-jeu/essai.mjs`) attend encore les fenêtres qui s'ouvrent toutes
   seules (fini depuis la 0.128.0) : il note « la petite fenêtre n'apparaît pas toute seule » partout. À adapter (proposition).
+
+### 14/12/2026 — Sauter et grimper (étape 2 des idées iPhone, branche claude/beautiful-cori-vkhp6x)
+- Fait : le gros bouton orange devient « Sauter » quand rien n'est devant ; saut d'1 m, second appui en l'air = grimper
+  (dessus à 3 m ou moins), perché puis retombée en quittant le dessus. Règles `src/moteur/saut.ts`, tests `tests/saut.test.ts`.
+- Choix tranchés la nuit (Corentin dormait) : pas de saut sur un véhicule ; les arbres se grimpent jusqu'à leurs branches
+  basses (2,2 m, sinon aucun arbre ne serait grimpable : ils font 3,2 à 4,6 m) ; pas de cactus, ni de balise de sommet,
+  ni de personnage, gardien ou pont ; l'anneau du bouton Sauter ne pulse pas.
+- Constaté : tous les rochers des îles font 1 m ou moins (on les saute, on ne les grimpe pas) ; les « murets et barrières »
+  du plan n'existent pas encore comme obstacles (les barrières de la piste sont dessinées sans collision).
+- Réparé en passant : les murs des immeubles de New York avaient tous 1 m de haut dans les collisions (`solidesVille`) ;
+  ils ont maintenant leur vraie hauteur (sinon on aurait sauté par-dessus).
+- Prévu pour l'étape 3 : l'état « vol » existe déjà dans `EtatSaut` (le parachute y branchera ses règles).
