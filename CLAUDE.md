@@ -57,6 +57,10 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
   référence ; la page en est la version pratique pour le téléphone.
 - Mettre la page à jour (même lien) quand des fiches sont faites ou qu'il manque une image.
 
+## Reels motion design (Corentin, 14/12/2026)
+- La vidéo bêta 2.0 est la référence : tout nouveau Reel pour @wrestlingbattlecard garde cette DA (plaques or en 3D
+  isométrique, vrais plans du jeu, titres en haut, voix JARVIS + musique). Mode d'emploi et outils : `outils/motion-reel/LISEZ-MOI.md`.
+
 ## Mises à jour (publication du soir)
 - Une fusion sur main ne change que la version de test (…/wrestling-battle-card/test/, réservée au compte
   administrateur). Les joueurs reçoivent la dernière version validée dans le tableau de bord, chaque soir à
