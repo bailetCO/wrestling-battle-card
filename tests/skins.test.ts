@@ -84,18 +84,18 @@ test('skins : le modèle du joueur suit le skin porté, et revient à son person
   assert.equal(modeleDuJoueur('eric-blackout', ctx('lutteur', ['beach-eric-rare'])), 'eric-blackout');
 });
 
-test('skins : la liste est cohérente (un identifiant unique, une vraie carte pour chaque personne sauf Yalouz et Yanis)', () => {
+test('skins : la liste est cohérente (un identifiant unique, une vraie carte pour chaque personne ; Yalouz et Yanis depuis leur carte Noël du 15/12/2026)', () => {
   assert.equal(new Set(S.liste.map((s) => s.id)).size, S.liste.length);
   assert.equal(new Set(S.liste.map((s) => s.personne)).size, 25, '25 personnes réelles');
   const cartes = [...LUTTEURS, ...CHAMPIONS, ...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_GRAND_CHAMPION, ...CARTES_MARQUES, ...CARTES_BEACH].map((l) => l.id);
   const sansCarte = [...new Set(S.liste.filter((s) => !cartes.some((id) => carteDeLaPersonne(id, s.personne))).map((s) => s.personne))];
-  assert.deepEqual(sansCarte, ['yalouz', 'yanis'], 'Yalouz et Yanis n’ont pas encore de carte : leur skin attend');
+  assert.deepEqual(sansCarte, [], 'chaque skin a sa carte (Yalouz et Yanis : leur carte Noël)');
   for (const [id, personnes] of Object.entries(S.cartesAPlusieurs)) { assert.ok(cartes.includes(id), id); for (const p of personnes) assert.ok(S.liste.some((s) => s.personne === p), `${id} : ${p}`); }
 });
 
 test('skins : avec les modèles rangés dans le jeu aujourd’hui, et toutes les cartes', () => {
   const cartes = [...CARTES_SPECIALES, ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_GRAND_CHAMPION, ...CARTES_MARQUES, ...CARTES_BEACH].map((l) => l.id);
-  const attendus = (sexe: string) => S.liste.filter((s) => s.sexe === sexe && FICHIERS.includes(s.modele) && !['yalouz', 'yanis'].includes(s.personne)).map((s) => s.id);
+  const attendus = (sexe: string) => S.liste.filter((s) => s.sexe === sexe && FICHIERS.includes(s.modele)).map((s) => s.id);
   assert.deepEqual(ids(ctx('lutteur', cartes, FICHIERS)), attendus('lutteur'));
   assert.deepEqual(ids(ctx('lutteuse', cartes, FICHIERS)), attendus('lutteuse'));
   assert.ok(ids(ctx('lutteur', cartes, FICHIERS)).includes('tony') && ids(ctx('lutteuse', cartes, FICHIERS)).includes('jo'));
@@ -116,7 +116,7 @@ test('skins : la sauvegarde garde le skin porté, et n’efface pas un skin qu�
 test('skins : chaque skin qui a une carte a son image à l’écran', async () => {
   const { existsSync } = await import('node:fs');
   const { imageSkin } = await import('../src/moteur');
-  for (const s of S.liste.filter((x) => !['yalouz', 'yanis'].includes(x.personne))) assert.ok(existsSync(new URL(`../public/${imageSkin(s)}`, import.meta.url)), imageSkin(s));
+  for (const s of S.liste) assert.ok(existsSync(new URL(`../public/${imageSkin(s)}`, import.meta.url)), imageSkin(s));
 });
 
 test('Skins : un skin est le personnage entier, tête comprise (Corentin, 11/12/2026 : les modèles à squelette n’ont plus de tête détachable)', () => {

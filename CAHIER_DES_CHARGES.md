@@ -2988,6 +2988,18 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
   Sur l'événement, les **produits Yalouz sont au cœur de l'image** ; sur les autres cartes, un simple rappel de la marque
   (petit logo YZ). **Aucun logo France Lutte** tant que la fédération n'a pas donné son accord. Prompts : lot
   `outils/pieces-a-joindre/lots/yalouz.json`.
+- **Cartes Noël de Yalouz et Yanis** (faites le 14/12/2026, dévoilées le mardi 15 décembre avec Johnny et Marwan) : groupe
+  « maillot WBC », famille WBC game, Légendaire puis Champion du Monde (❄ 025 et 026/042 pour Yalouz, 027 et 028/042 pour
+  Yanis, juste après Marwan ; les cartes easter egg passent après eux). Nouvelle catégorie de créateur **« sponsor »** :
+  mention « Sponsor · France 🇫🇷 » sur la carte. Scènes : au stand Yalouz du marché de Noël WBC (Légendaire : Yalouz
+  habille Yanis d'une doudoune YZ / Yanis montre un t-shirt YZ ; Champion : la foule s'arrache les articles), images de la
+  session Chrome (`generations/noel-yalouz/`, `generations/noel-yanis/`), dans `public/createurs/<code>/noel/`.
+  **Modèles** : plus aucun Légendaire libre dans la série ; ils reprennent ceux des deux cartes easter egg dont ils
+  prennent la place (jamais dévoilées) : Yalouz le Légendaire d'Afrique « Puissant, suplex et feintes » (German suplex,
+  Défense, Relance, Feinte), Yanis le Légendaire de Turquie « Explosif, jambes et feintes » (Simple jambe, Sprawl, Relance,
+  Feinte, renfort +6 %) : une action de chaque famille, une feinte chacun, aucun jeu déjà pris dans la famille WBC.
+  Puissance mesurée avec les règles actuelles : Yalouz 70 puis 74, Yanis 70 puis 75 (Johnny 69 puis 74). Leur carte
+  débloque leur **skin** du monde (modèles 3D `yalouz` et `yanis`, image : le visage de la carte Noël).
 
 ## Bannière de la bêta 2.0 sur l'accueil (0.124.2, Corentin, 10/12/2026)
 - Une bannière « Nouveau · Bêta 2.0 — Le monde ouvert » (bouton « Tester → ») s'affiche **pour tous les joueurs**, en

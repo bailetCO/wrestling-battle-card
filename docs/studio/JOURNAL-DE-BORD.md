@@ -666,3 +666,17 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   13 h 15 → matin doré, 14 h 45 → soir doré, 15 h 45 → nuit de lune. `__monde.tourner(angle, inclinaison, zoom)` : le
   3ᵉ chiffre est un zoom qui divise la distance de la caméra (1 = normal, 0,85 = un peu plus loin), pas une distance en
   mètres (11 colle la caméra au dos du joueur).
+
+### 14/12/2026 — Cartes Noël de Yalouz et Yanis (discussion « sponsors Yalouz », branche claude/kind-heisenberg-dfxp8g)
+- Fait : cartes Noël Légendaire puis Champion de Yalouz et Yanis (groupe maillot WBC, dévoilées le 15/12), nouvelle catégorie
+  « sponsor » (« Sponsor · France 🇫🇷 »), skins débloqués par leur carte. Source : `SERIE_NOEL` (config.ts), `tests/noel.test.ts`.
+- Constaté (point fragile) : `src/page/puissances.ts` date du 07/12, d'avant la refonte du combat. `npm run puissance` change
+  175 lignes. Avec les règles actuelles, le groupe WBC visible va de 69 (Johnny) à 76 (Marwan) en Légendaire : plus que les
+  3 points d'écart voulus (le test lit l'ancienne table, il reste vert). Non corrigé ici (hors sujet, urgent) : à proposer.
+- Erreur et réparation : une 1re mesure de Yalouz remplaçait ses actions sans changer ses déblocages ; une action en double
+  (dans le jeu et débloquée) coûtait moins cher et gonflait la note (72 au lieu de 68). Règle : pour mesurer un autre jeu
+  d'actions, changer la carte dans config.ts (actions ET déblocages), puis mesurer.
+- Appris : depuis le 10/12, chaque carte jouable a une action de chaque famille (attaque, défense, contre, feinte),
+  `tests/quatre-familles.test.ts` ; la « règle de famille » Noël (jamais deux jeux identiques dans une famille) s'y ajoute.
+- Appris : mesurer une seule carte comme `npm run puissance` (même graine, ~1 min) : script `.equilibrage/mesure-noel.ts`
+  (hors dépôt), recopié de `scripts/puissance.ts`.

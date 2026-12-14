@@ -132,8 +132,9 @@ test('18 nouveaux créateurs Noël : 3 groupes de 6 maillots, dévoilés les 8, 
   const { devoileeLe, cartesNoelDevoilees } = await import('../src/page/noel');
   assert.deepEqual(GROUPES_NOEL.map((g) => [g.id, g.devoile]), [['rouge', '2026-12-08'], ['wbc', '2026-12-15'], ['noel', '2026-12-22']]);
   assert.equal(GROUPES_NOEL.length * PAR_GROUPE_NOEL, TAILLE_SERIE_NOEL - 6);
-  // Au plus 6 cartes par groupe ; les 6 créateurs actuels sont toujours dévoilés.
-  for (const g of GROUPES_NOEL) assert.ok(SERIE_NOEL.filter((c) => c.groupe === g.id).length <= PAR_GROUPE_NOEL);
+  // Au plus 6 cartes par groupe (sans les cartes gardées pour l'easter egg, sorties de la série le 07/12/2026) ;
+  // les 6 créateurs actuels sont toujours dévoilés.
+  for (const g of GROUPES_NOEL) assert.ok(SERIE_NOEL.filter((c) => c.groupe === g.id && c.attente !== 'easter egg').length <= PAR_GROUPE_NOEL, g.id);
   assert.ok(devoileeLe('noel-cocoach', '2026-12-01'));
   assert.equal(cartesNoelDevoilees('2026-12-02').length, 6);
 });
@@ -182,10 +183,10 @@ test('Sofiane (groupe maillot rouge) : dévoilé le 8 décembre, Légendaire, Ch
 test('créateurs de la série Noël : créateurs de contenu (« Créateur ») et lutteurs connus (« Lutteur » ou « Légende de la lutte »)', async () => {
   const { SERIE_NOEL, CARTES_NOEL } = await import('../src/moteur/config');
   for (const c of SERIE_NOEL) {
-    assert.ok(['contenu', 'lutteur', 'equipe', 'coach'].includes(c.categorie), c.id);
+    assert.ok(['contenu', 'lutteur', 'equipe', 'coach', 'sponsor'].includes(c.categorie), c.id);
     if (c.categorie === 'contenu') assert.equal(c.mention, undefined, `${c.id} : la mention ne sert qu'aux lutteurs connus`);
     const carte = CARTES_NOEL.find((l) => l.id === c.id);
-    if (carte) assert.ok(carte.origine.startsWith(c.categorie === 'contenu' ? 'Créateur' : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : c.mention ?? 'Lutteur'), c.id);
+    if (carte) assert.ok(carte.origine.startsWith(c.categorie === 'contenu' ? 'Créateur' : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : c.categorie === 'sponsor' ? 'Sponsor' : c.mention ?? 'Lutteur'), c.id);
   }
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-sofiane')!.origine, 'Lutteur');
   assert.equal(CARTES_NOEL.find((l) => l.id === 'noel-quentin')!.origine, 'Créateur');
@@ -230,7 +231,8 @@ test('premier défi d\'un créateur réussi = sa carte ; rattrapage dans la boî
 
 test('série Noël : statistiques et actions de leur rareté, un modèle différent pour chaque carte', async () => {
   const { CARTES_NOEL, SERIE_NOEL, CHAMPIONS, LUTTEURS } = await import('../src/moteur/config');
-  const modeles = SERIE_NOEL.map((c) => c.modele);
+  // Yalouz et Yanis (14/12/2026) reprennent les modèles des deux cartes easter egg (jamais dévoilées) : seule exception.
+  const modeles = SERIE_NOEL.filter((c) => c.attente !== 'easter egg').map((c) => c.modele);
   assert.equal(new Set(modeles).size, modeles.length, 'deux cartes Noël ont le même modèle');
   for (const c of SERIE_NOEL) {
     if (c.modele === 'cocoach') continue;
@@ -344,7 +346,26 @@ test('groupe WBC : Johnny et Marwan cachés jusqu\'au mardi 15 décembre ; Cocoa
     const easter = id === 'noel-cocoach-wbc' || id === 'noel-jo-nemea';
     assert.equal(cartesNoelDevoilees('2026-12-15').some((l) => l.id === id), !easter, `${id} ${easter ? 'jamais dévoilé (easter egg)' : 'dévoilé le 15'}`);
   }
-  assert.deepEqual(['noel-johnny', 'noel-marwan', 'noel-cocoach-wbc', 'noel-jo-nemea'].flatMap((id) => ['legendaire', 'champion'].map((r) => numeroSerie(id, r as 'legendaire' | 'champion')?.numero)), [21, 22, 23, 24, 25, 26, 27, 28]);
+  // Yalouz et Yanis prennent les places 25 à 28 (07/12/2026) ; les cartes easter egg passent après eux.
+  assert.deepEqual(['noel-johnny', 'noel-marwan', 'noel-yalouz', 'noel-yanis', 'noel-cocoach-wbc', 'noel-jo-nemea'].flatMap((id) => ['legendaire', 'champion'].map((r) => numeroSerie(id, r as 'legendaire' | 'champion')?.numero)), [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]);
+});
+
+test('sponsors Yalouz (Corentin, 07/12/2026) : Yalouz père et Yanis, « Sponsor · France 🇫🇷 », groupe WBC dévoilé le 15 décembre', async () => {
+  const { CARTES_NOEL, SERIE_NOEL, FAMILLES_NOEL } = await import('../src/moteur/config');
+  const { cartesNoelDevoilees } = await import('../src/page/noel');
+  for (const [id, nom] of [['noel-yalouz', 'Yalouz'], ['noel-yanis', 'Yanis']]) {
+    const c = CARTES_NOEL.find((l) => l.id === id)!;
+    assert.equal(c.nom, nom);
+    assert.equal(c.origine, 'Sponsor · France 🇫🇷');
+    assert.equal(c.rarete, 'legendaire');
+    assert.equal(c.familleNoel, 'wbc');
+    assert.ok(c.actions.some((a) => a === FAMILLES_NOEL.wbc.speciale), `${id} : une action de feinte (famille WBC)`);
+    assert.ok(!SERIE_NOEL.find((x) => x.id === id)!.attente, `${id} : pas en attente`);
+    assert.ok(!cartesNoelDevoilees('2026-12-14').some((l) => l.id === id), `${id} caché avant le 15`);
+    assert.ok(cartesNoelDevoilees('2026-12-15').some((l) => l.id === id), `${id} dévoilé le 15`);
+  }
+  // Groupe WBC visible des joueurs : Johnny, Marwan, Yalouz, Yanis.
+  assert.deepEqual(cartesNoelDevoilees('2026-12-15').filter((l) => l.familleNoel === 'wbc').map((l) => l.id), ['noel-johnny', 'noel-marwan', 'noel-yalouz', 'noel-yanis']);
 });
 
 test('nouvelles cartes Noël (groupe WBC) : puissance minimum et 3 points d\'écart au plus (Corentin, 06/12/2026)', async () => {
