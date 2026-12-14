@@ -135,7 +135,7 @@ import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number; depuis?: string }
 interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
-interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; ouvrir?: (b: Batiment) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
+interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; ouvrir?: (b: Batiment) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; ecrase?: () => void; ascenseur?: () => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 const DARIUS = `${IMG}personnages/darius/visage.webp`;
@@ -2730,6 +2730,8 @@ function assurerMonde() {
       const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l] && lieuPermis(l));
       enCours = m.lancerMonde(scene, {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
+        ecrase: () => { jouer('pop'); noteMonde(REGLES.monde.toits.chute.mot); },
+        ascenseur: () => jouer('pop'),
         surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         ouvrir: ouvrirDevant,

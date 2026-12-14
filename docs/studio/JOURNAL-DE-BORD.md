@@ -815,3 +815,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   sous l'horizon. Sur la pirogue, le monde s'aplatit en douceur. À retenir pour toute vue lointaine (bateau, avion…).
 - Point fragile : face à l'île, la caméra plonge et l'île reste en haut de l'écran, sous le ruban de mission.
 
+### 14/12/2026 — Les toits de New York (pour tous les joueurs) et la chute qui écrase
+- Devant les 27 immeubles de 18 m et plus : bouton « Toit » (ascenseur), puis « Ascenseur » pour redescendre ; sans
+  parachute ouvert, une chute de 6 m ou plus écrase le coach au sol, il se relève (src/moteur/toits.ts, 6 tests).
+- Appris : un bouton ajouté par la scène 3D se place dans l'écran du monde (le parent), pas dans la zone de la scène,
+  sinon il flotte au milieu de l'écran. Et dans l'iPhone virtuel, le navigateur « attire » un doigt posé à quelques
+  pixels d'un bouton : pour les essais, poser le doigt loin des boutons.
+- Corentin ne trouvait pas le médaillon TEST dans l'aperçu : l'iPhone gardait sans doute une ancienne version
+  (recharger la page).
+

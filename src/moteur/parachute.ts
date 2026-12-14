@@ -6,7 +6,7 @@
 // - Ouvert : il plane. Il descend lentement (`descente`), le doigt le dirige (`vitesse`). Le bouton devient
 //   « Redescendre » : il descend vite (`descenteRapide`) jusqu'au sol. Posé (sur le sol ou sur un toit), le parachute
 //   se range : il remarche, court et saute normalement.
-// - Sans parachute, rien de nouveau : il tombe et se pose, sans se faire mal.
+// - Sans parachute ouvert, il tombe ; de 6 m ou plus, il s'écrase au sol puis se relève (src/moteur/toits.ts).
 // - En l'air, le cœur des sommets ne l'arrête plus (il passe au-dessus) ; la côte et les bords du lieu, si.
 import { REGLES } from './config';
 import { auSol, type Vertical } from './saut';

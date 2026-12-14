@@ -172,6 +172,13 @@ body:has(.monde-carte) .monde .monde-bulle, body.monde-fenetre .monde .monde-bul
 .monde-courir span { position: absolute; left: 50%; bottom: -10px; translate: -50% 0; padding: 3px 7px 2px; border-radius: 8px; background: var(--oe-serti); color: #0a2250; font: 800 10px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 2px 0 #7a5416; pointer-events: none; }
 .monde-courir[aria-pressed="true"] { background: var(--oe-serti); box-shadow: var(--oe-tranche), 0 0 0 5px rgba(255, 224, 138, .45); }
 .monde-courir:active { filter: brightness(.85); scale: .94; }
+/* Le bouton des toits de New York (14/12/2026, src/moteur/toits.ts) : « Toit » devant un grand immeuble, « Ascenseur »
+   sur son toit. Même médaillon que COURIR, juste au-dessus de lui. */
+.monde-toit { position: absolute; z-index: 4; right: 132px; bottom: calc(118px + env(safe-area-inset-bottom)); width: 60px; height: 60px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.monde-toit img { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; translate: -50% -55%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
+.monde-toit span { position: absolute; left: 50%; bottom: -10px; translate: -50% 0; padding: 3px 7px 2px; border-radius: 8px; background: var(--oe-serti); color: #0a2250; font: 800 10px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 2px 0 #7a5416; }
+.monde-toit:active { filter: brightness(.85); scale: .94; }
+body.monde-fenetre .monde-toit { display: none; }
 body.dans-monde .monde-trottinette { right: 38px; bottom: calc(140px + env(safe-area-inset-bottom)); width: 60px; height: 60px; }
 /* Ce qui se pose en bas de l'écran (aide, messages, gestes) passe au-dessus des tuiles et du gros bouton. */
 .monde > .monde-aide, .monde > .monde-charge { bottom: calc(150px + env(safe-area-inset-bottom)); }

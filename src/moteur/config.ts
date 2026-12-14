@@ -2391,6 +2391,14 @@ export const REGLES = {
       // à New York, devant Darius, au pied de l'ascenseur du toit : sa quête donne le parachute.
       raccourci: { lieu: 'newyork', etiquette: 'Test', aide: 'Test : aller à New York, devant Darius (le parachute)' },
     },
+    // Les toits de New York (Corentin, 14/12/2026 ; règles : src/moteur/toits.ts). Devant un immeuble d'au moins `hautMin`
+    // mètres (à `portee` m de sa façade au plus), le bouton « Toit » fait monter par l'ascenseur : le joueur arrive sur le
+    // toit, à `bord` m du côté où il était. Sur un toit, le bouton « Ascenseur » le fait redescendre au pied de
+    // l'immeuble (à `recul` m de la façade). Il peut aussi sauter : avec le parachute ouvert, il plane ; sans parachute
+    // ouvert, une chute d'au moins `chute.hauteur` m l'écrase au sol : il reste allongé `chute.dureeMs` ms, puis se relève.
+    toits: { hautMin: 18, portee: 2.5, bord: 1.5, recul: 1.2, monter: { mot: 'Toit', aide: 'Monter sur le toit par l’ascenseur', image: 'ui/or-email/grimper.webp' },
+      descendre: { mot: 'Ascenseur', aide: 'Redescendre par l’ascenseur', image: 'ui/or-email/redescendre.webp' },
+      chute: { hauteur: 6, dureeMs: 1800, releve: 500, mot: 'Aïe ! Sans parachute, ça fait mal… Le coach se relève.' } },
     // La pirogue sur l'eau (Corentin, 14/12/2026 ; règles : src/moteur/pirogue.ts). Elle ne va que sur l'eau : autour
     // de chaque île de l'archipel, et à New York sur l'Hudson, l'East River et la baie. `large` : jusqu'où elle s'éloigne
     // du rivage (m) ; `eau` : elle reste au moins à ce nombre de mètres du bord de la terre ; `embarquer` : on la met à

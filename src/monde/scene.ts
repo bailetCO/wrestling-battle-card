@@ -15,6 +15,7 @@ import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERS
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
 import { animateurDe, type Animateur } from './animations';
 import { appuiSous, appuyerSauter, auSol, avancerSaut, bloquants, boutonSauter, enLAir, surfaces, type Surface, type Vertical } from '../moteur/saut';
+import { boutonToit, ecrase, immeubleDevant, immeubleSous, pointAuPied, pointSurToit, poseEcrase } from '../moteur/toits';
 import { aDeLEau, bordEnMer, peutDebarquer, peutEmbarquer, rayonEnPirogue, tenirEnMer } from '../moteur/pirogue';
 import { avancerVol, bordEnLAir, boutonVol, garderAltitude, ouvrirParachute, videSous, redescendre, toitNewYork, type BoutonVol } from '../moteur/parachute';
 import { gestesSuivants, mouvementDeplacement, mouvementPersonnage, sansGeste, type EtatGestes } from '../moteur/animations-monde';
@@ -97,6 +98,10 @@ export interface OptionsMonde {
   // Le modèle 3D du joueur au départ (son skin), choisi parmi les modèles rangés dans le jeu ; rien : son modèle habituel.
   modeleJoueur?: (ranges: readonly string[]) => string;
   caches?: string[]; // les éléments à ne pas montrer dès le départ (un fantôme battu ne réapparaît pas au retour dans le jeu)
+  /** Le joueur vient de s'écraser au sol (une chute de haut sans parachute ouvert, src/moteur/toits.ts). */
+  ecrase?: () => void;
+  /** Le joueur a pris l'ascenseur d'un immeuble (src/moteur/toits.ts) : la page joue son petit son. */
+  ascenseur?: () => void;
 }
 
 // Couleurs de la direction artistique WBC (fiche de style).
@@ -1504,6 +1509,46 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   bulle.addEventListener('pointerdown', sauter);
   bulle.addEventListener('click', sauter);
 
+  // ---------- Les toits de New York (Corentin, 14/12/2026 ; règles : src/moteur/toits.ts) ----------
+  // Devant un grand immeuble, le bouton « Toit » fait monter par l'ascenseur ; sur son toit, « Ascenseur » fait
+  // redescendre. Une chute de haut sans parachute ouvert écrase le joueur au sol : il reste allongé, puis se relève.
+  const boutonToitEl = document.createElement('button');
+  boutonToitEl.type = 'button';
+  boutonToitEl.className = 'monde-toit';
+  boutonToitEl.hidden = true;
+  (conteneur.parentElement ?? conteneur).append(boutonToitEl); // sur l'écran du monde, au-dessus de COURIR
+  let modeToit: 'monter' | 'descendre' | null = null;
+  let allonge = false; // le corps est (encore un peu) couché après la chute
+  let picChute: number | null = null, ecraseDepuis = -Infinity; // la hauteur d'où il tombe ; l'instant de l'écrasement
+  const ecraseLa = () => performance.now() - ecraseDepuis < R.toits.chute.dureeMs;
+  const montrerToit = (m: 'monter' | 'descendre' | null) => {
+    if (m === modeToit) return;
+    modeToit = m; boutonToitEl.hidden = !m;
+    if (!m) return;
+    const M = R.toits[m];
+    boutonToitEl.innerHTML = `<img src="${BASE}${M.image}" alt=""><span>${M.mot}</span>`;
+    boutonToitEl.setAttribute('aria-label', M.aide);
+  };
+  const prendreAscenseur = (e: Event) => {
+    if (!appuiBascule(e.type, (e as MouseEvent).detail) || fige || !lieu.ville || !modeToit) return;
+    const im = lieu.ville.immeubles;
+    if (modeToit === 'monter') {
+      const b = immeubleDevant(im, perso); if (!b) return;
+      const t = pointSurToit(b, perso);
+      perso = { ...perso, x: t.x, z: t.z, vitesse: 0 };
+      vert = { etat: 'perche', y: t.y, vy: 0, grimpe: null, secondFait: false };
+    } else {
+      const b = immeubleSous(im, perso, vert.y); if (!b) return;
+      const p = pointAuPied(b, perso);
+      perso = { ...perso, x: p.x, z: p.z, vitesse: 0 };
+      vert = auSol();
+    }
+    picChute = null; solVu = marche(perso.x, perso.z) + vert.y;
+    montrerToit(null); options.ascenseur?.();
+  };
+  boutonToitEl.addEventListener('pointerdown', prendreAscenseur);
+  boutonToitEl.addEventListener('click', prendreAscenseur);
+
   // ---------- La zone d'entrée devant une porte (Corentin, 10/12/2026 ; règles : src/moteur/entree-zone.ts) ----------
   // Un rond au sol devant la porte, qui se remplit comme une jauge : plein, le joueur passe la porte (comme le bouton).
   // Le robot de test garde le bouton seul (il se pose sur les portes pour le lire), sauf window.__robotZone.
@@ -1638,7 +1683,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const image = (maintenant: number) => {
     const dt = (maintenant - avant) / 1000;
     avant = maintenant;
-    const libre = doigt.actif && !fige && !tenu();
+    const libre = doigt.actif && !fige && !tenu() && !ecraseLa(); // écrasé au sol : il ne bouge plus le temps de se relever
     // Caméra de suivi : « vers le haut de l'écran » veut dire « droit devant la caméra ».
     const vue = cameraDuLieu(reglages.camera, !!lieu.limite);
     const geste = libre ? gesteSurCarte(doigt.x - doigt.x0, doigt.y - doigt.y0, vue === 'haut' ? LACET_NORD : lacet) : { dx: 0, dy: 0 };
@@ -1652,6 +1697,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (enVol) { vert = avancerVol(vert, dt, appuiSous(perso, vert.y, perchoirs())).v; }
     else if (vert.etat !== 'sol') { const r = avancerSaut(vert, perso, dt, perchoirs()); vert = r.v; perso = { ...perso, x: r.pos.x, z: r.pos.z }; }
     voile.visible = vert.etat === 'vol';
+    { // La chute (src/moteur/toits.ts) : la plus grande hauteur en l'air ; posé sans parachute ouvert, de trop haut : écrasé.
+      const ici = marche(perso.x, perso.z) + vert.y;
+      if (vert.etat === 'air') picChute = Math.max(picChute ?? ici, ici);
+      else if (vert.etat === 'vol') picChute = null;
+      else if (picChute !== null) { if (ecrase(picChute - ici, false)) { ecraseDepuis = performance.now(); options.ecrase?.(); } picChute = null; }
+    }
     lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif, regard.retour);
     tangage = tangageSuivant(tangage, dt, regard.retour && !regard.actif);
     if (regard.retour && retourFini(lacet, perso.angle, tangage)) regard.retour = false;
@@ -1659,6 +1710,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     solVu = rapprocher(solVu, solJoueur + vert.y, dt); // la caméra suit le saut en douceur
     corps.position.set(perso.x, SOL + solJoueur + vert.y, perso.z);
     corps.rotation.y = perso.angle;
+    { const k = poseEcrase(performance.now() - ecraseDepuis); if (k || allonge) { corps.rotation.x = (-Math.PI / 2) * k; allonge = k > 0; } } // allongé à plat ventre, puis il se relève
     // Un modèle à squelette joue sa marche, sa course ou son attente : il ne sautille pas et ne balance pas ses pièces.
     const animeJoueur = !!animJoueur && !tenu() && !roule;
     const saut = (perso.vitesse && !roule && !animeJoueur ? Math.abs(Math.sin(maintenant / 1000 * perso.vitesse * 2.2)) * 0.12 : 0) + (roule ? 0.24 : 0)
@@ -2007,6 +2059,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       }
     }
     bulle.hidden = !modeBulle;
+    montrerToit(lieu.ville && !fige && !roule && !ecraseLa() ? boutonToit(lieu.ville.immeubles, perso, vert.etat, vert.y) : null);
     animerZone(dt, maintenant);
     if (holoSuivi) { // JARVIS reste à côté de l'obstacle (s'il est à l'écran), sinon à côté du joueur
       const b = holoSuivi.pres ? presents.find((o) => o.id === holoSuivi!.pres) : null;
@@ -2138,6 +2191,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       charger(id, { x: quai.porte.x + (dx / d) * recul, z: quai.porte.z + (dz / d) * recul });
     },
     arreter() {
+      boutonToitEl.remove();
       refermer();
       cielVivant.liberer();
       nuitMonde.liberer(); guidageMonde.liberer();
