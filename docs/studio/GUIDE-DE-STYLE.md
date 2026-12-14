@@ -163,6 +163,11 @@ permise que dans la dernière** ; `var(--email) padding-box, var(--oe-serti) bor
   | `stand-vehicules.webp` | stand de véhicules (kiosque à auvent rayé, trottinette et quad ; enseigne vierge) |
   | `quad.webp` | le quad de Cocoach (bouton Véhicule, fiche du stand) |
   | `parachute-cocoach.webp` | skin exclusif « parachute de Cocoach » (toile rouge et or, étoile) |
+  | `skate.webp` | le skate, véhicule secret de New York (planche bleu nuit, liseré et roues or) |
+  | `velo.webp` | le vélo de ville du Japon (cadre bleu nuit, panier et détails or) |
+  | `buggy.webp` | le buggy tout-terrain de Russie (rouge et or, arceaux, pneus enneigés) |
+  | `4x4.webp` | le 4×4 de safari d'Afrique (sable et or, galerie et roue de secours sur le toit) |
+  | `pirogue.webp` | la pirogue peinte d'Afrique, véhicule secret (bois, motifs or et bleu, pagaie) |
 - Illustrations du combat de cartes (`public/ui/combat/`, 1200×800) : gestes de lutte crédibles. Double-jambe : tête de
   l'attaquant à l'extérieur, contre la hanche, jamais entre les jambes ; le poignet levé de l'arbitre a la couleur de celui
   qui marque ; mêmes visages pour une même action. Leurs films et images de départ : `outils/films-combat/LISEZ-MOI.md`.
@@ -204,3 +209,4 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
   (WBC) ou rouge et or (Cocoach), suspentes fines ; la caméra recule pendant le vol.
 - 14/12/2026 : la porte Online du Hall et sa fenêtre à 4 tuiles de mode (§ 5), ajoutées avant le code (étape 5 des idées iPhone).
 - 14/12/2026 (stand de véhicules) : le choix du véhicule (`.monde-garage`) et le stand de véhicules (§ 5) ; le bouton Véhicule montre l'icône peinte du véhicule pris (trottinette, quad).
+- 14/12/2026 : icônes des 5 véhicules à venir (skate, vélo, buggy, 4×4, pirogue), Higgsfield, même rendu que `quad.webp` (§ 7).
