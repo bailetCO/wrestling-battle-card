@@ -13,6 +13,7 @@ import { auSol, type Vertical } from './saut';
 import type { Bord, Position } from './monde';
 import type { Terrain } from './relief';
 import type { Immeuble } from './ville';
+import { pointSurToit } from './toits';
 
 const P = () => REGLES.monde.parachute;
 
@@ -82,7 +83,8 @@ export function toitNewYork(immeubles: readonly Pick<Immeuble, 'x' | 'z' | 'l' |
   let m: Pick<Immeuble, 'x' | 'z' | 'l' | 'p' | 'h'> | null = null;
   for (const b of immeubles) if (b.h >= T.hautMin && Math.hypot(b.x - T.x, b.z - T.z) <= T.rayon && (!m || b.h > m.h)) m = b;
   if (!m) return null;
-  return { immeuble: m, porte: { x: m.x, z: m.z + m.p / 2 + T.recul + T.p / 2 }, toit: { x: m.x, z: m.z + m.p / 2 - T.bord, y: m.h } };
+  const porte = { x: m.x, z: m.z + m.p / 2 + T.recul + T.p / 2 };
+  return { immeuble: m, porte, toit: pointSurToit(m, porte) }; // sur le toit, à côté de l'étage en retrait (src/moteur/toits.ts)
 }
 
 /** Le raccourci de test (Corentin, 14/12/2026) : le bouton qui emmène devant Darius, à New York, n'existe que pour

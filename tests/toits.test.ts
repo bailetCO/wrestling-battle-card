@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { boutonToit, distanceFacade, ecrase, grandImmeuble, immeubleDevant, immeubleSous, pointAuPied, pointSurToit, poseEcrase } from '../src/moteur/toits';
 import { LIEUX } from '../src/monde/lieux';
+import { objetsToitsVille, retraitDe, solidesVille } from '../src/moteur/ville';
+import { collisionner } from '../src/moteur/monde';
+import { bloquants } from '../src/moteur/saut';
 
 const T = REGLES.monde.toits;
 const immeubles = LIEUX.newyork.ville!.immeubles;
@@ -28,9 +31,10 @@ test('le bouton « Toit » : devant la façade d’un grand immeuble, à pied, a
 
 test('l’ascenseur pose le joueur sur le toit, du côté où il était, à distance du bord', () => {
   const t = pointSurToit(grand, devantSud(grand));
+  const r = retraitDe(grand)!;
   assert.equal(t.y, grand.h);
   assert.equal(distanceFacade(grand, t), 0, 'sur le toit');
-  assert.ok(Math.abs(t.z - (grand.z + grand.p / 2 - T.bord)) < 1e-9, 'du côté sud, à `bord` m du bord');
+  assert.ok(t.z > r.z + r.p / 2 && t.z < grand.z + grand.p / 2, 'du côté sud, entre l’étage en retrait et le bord');
 });
 
 test('sur le toit : le bouton « Ascenseur » ; il redescend au pied, du côté où il se tient', () => {
@@ -53,4 +57,39 @@ test('écrasé : il reste allongé, puis se relève', () => {
   assert.equal(poseEcrase(T.chute.dureeMs - T.chute.releve - 1), 1);
   assert.ok(poseEcrase(T.chute.dureeMs - T.chute.releve / 2) > 0 && poseEcrase(T.chute.dureeMs - T.chute.releve / 2) < 1, 'il se relève');
   assert.equal(poseEcrase(T.chute.dureeMs), 0, 'debout');
+});
+
+test('l’étage en retrait sur le toit est solide : on en fait le tour, et l’ascenseur pose à côté de lui', () => {
+  const v = LIEUX.newyork.ville!;
+  for (const b of v.immeubles.filter(grandImmeuble)) {
+    const r = retraitDe(b)!;
+    assert.ok(r, 'un grand immeuble a son étage en retrait');
+    const t = pointSurToit(b, devantSud(b));
+    if (t.y === r.h) { // un immeuble étroit : sur le dessus de l'étage en retrait, et l'ascenseur y est
+      assert.ok(b.nom, `seuls les gratte-ciel étroits (${b.x}, ${b.z})`);
+      assert.equal(immeubleSous([b], t, t.y), b);
+      continue;
+    }
+    const dedans = Math.abs(t.x - r.x) < r.l / 2 + REGLES.monde.rayonPerso && Math.abs(t.z - r.z) < r.p / 2 + REGLES.monde.rayonPerso;
+    assert.ok(!dedans, `l’ascenseur ne pose pas le joueur dans l’étage en retrait (${b.x}, ${b.z})`);
+  }
+  // Perché sur le toit, il veut marcher au centre de l'étage en retrait : il en est repoussé.
+  const b = grand, r = retraitDe(b)!;
+  const murs = bloquants(b.h, solidesVille(v), []).batiments;
+  const p = collisionner({ x: r.x, z: r.z + r.p / 2 - 0.2 }, murs, null);
+  assert.ok(Math.abs(p.z - r.z) >= r.p / 2, 'repoussé hors de l’étage en retrait');
+});
+
+test('les réservoirs et cabanons des toits sont solides, et l’ascenseur ne pose jamais le joueur dedans', () => {
+  const v = LIEUX.newyork.ville!, objets = objetsToitsVille(v);
+  assert.ok(objets.some((o) => o.rond), 'il y a des réservoirs ronds');
+  assert.ok(objets.every((o) => o.h > 0));
+  const r = REGLES.monde.rayonPerso;
+  for (const b of v.immeubles.filter(grandImmeuble)) for (const cote of [-1, 1]) {
+    const t = pointSurToit(b, { x: b.x + cote * (b.l / 2 + 1), z: b.z }, objets);
+    for (const o of objets) {
+      const dedans = o.rond ? Math.hypot(t.x - o.x, t.z - o.z) < o.l / 2 + r : Math.abs(t.x - o.x) < o.l / 2 + r && Math.abs(t.z - o.z) < o.p / 2 + r;
+      assert.ok(!dedans || o.h < t.y, `pas dans ${o.id} (immeuble ${b.x}, ${b.z})`);
+    }
+  }
 });

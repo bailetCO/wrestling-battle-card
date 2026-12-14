@@ -6,9 +6,9 @@
 //   d'au moins `chute.hauteur` m l'écrase au sol : il reste allongé un moment, puis se relève.
 import { REGLES } from './config';
 import type { Position } from './monde';
-import type { Immeuble } from './ville';
+import { retraitDe, type Immeuble } from './ville';
 
-type Bloc = Pick<Immeuble, 'x' | 'z' | 'l' | 'p' | 'h'>;
+type Bloc = Pick<Immeuble, 'x' | 'z' | 'l' | 'p' | 'h'> & { nom?: string };
 const T = () => REGLES.monde.toits;
 
 /** Un immeuble assez haut pour avoir son ascenseur. */
@@ -32,14 +32,47 @@ export function immeubleDevant(immeubles: readonly Bloc[], p: Position): Bloc | 
 }
 
 /** Le point du toit où l'ascenseur pose le joueur : du côté où il était, à `bord` m du bord. */
-export function pointSurToit(b: Bloc, p: Position): Position & { y: number } {
-  const mx = Math.max(0, b.l / 2 - T().bord), mz = Math.max(0, b.p / 2 - T().bord);
+/** Un objet posé sur un toit (réservoir rond, cabanon) : l'ascenseur ne pose pas le joueur dedans. */
+export interface ObjetToit { x: number; z: number; l: number; p: number; rond?: boolean }
+const gene = (o: ObjetToit, q: Position, r: number): boolean => o.rond
+  ? Math.hypot(q.x - o.x, q.z - o.z) < o.l / 2 + r
+  : Math.abs(q.x - o.x) < o.l / 2 + r && Math.abs(q.z - o.z) < o.p / 2 + r;
+
+export function pointSurToit(b: Bloc, p: Position, objets: readonly ObjetToit[] = []): Position & { y: number } {
+  const t = pointLibre(b, p);
+  const r = REGLES.monde.rayonPerso + 0.1, sur = objets.filter((o) => distanceFacade(b, o) === 0);
+  if (t.y !== b.h || !sur.some((o) => gene(o, t, r))) return t;
+  // Un réservoir ou un cabanon est là : on glisse le long du bord (de part et d'autre, pas à pas) jusqu'à une place libre.
+  const rt = retraitDe(b), lelongX = Math.abs(Math.abs(t.z - b.z) - b.p / 2) < Math.abs(Math.abs(t.x - b.x) - b.l / 2);
+  const libre = (q: Position) => !sur.some((o) => gene(o, q, r)) && !(rt && Math.abs(q.x - rt.x) < rt.l / 2 + r - 0.1 && Math.abs(q.z - rt.z) < rt.p / 2 + r - 0.1);
+  const mx = b.l / 2 - r, mz = b.p / 2 - r;
+  for (let k = 1; k <= 40; k++) for (const sgn of [1, -1]) {
+    const d = sgn * k * 0.25, q = lelongX ? { x: t.x + d, z: t.z } : { x: t.x, z: t.z + d };
+    if (Math.abs(q.x - b.x) > mx || Math.abs(q.z - b.z) > mz) continue;
+    if (libre(q)) return { ...q, y: t.y };
+  }
+  return t;
+}
+
+function pointLibre(b: Bloc, p: Position): Position & { y: number } {
+  const r = retraitDe(b), place = 2 * REGLES.monde.rayonPerso + 0.1;
+  // Un immeuble étroit (l'Empire State, le Flatiron) : pas la place de se tenir à côté de l'étage en retrait ; le
+  // joueur arrive sur son dessus, au milieu.
+  if (r && (b.l - r.l) / 2 < place && (b.p - r.p) / 2 < place) return { x: r.x, z: r.z, y: r.h };
+  // Avec un étage en retrait au milieu du toit, le joueur arrive dans la bande libre entre lui et le bord (au milieu).
+  const bx = r ? Math.min(T().bord, (b.l - r.l) / 4) : T().bord, bz = r ? Math.min(T().bord, (b.p - r.p) / 4) : T().bord;
+  const mx = Math.max(0, b.l / 2 - bx), mz = Math.max(0, b.p / 2 - bz);
   return { x: Math.min(Math.max(p.x, b.x - mx), b.x + mx), z: Math.min(Math.max(p.z, b.z - mz), b.z + mz), y: b.h };
 }
 
 /** Le grand immeuble sur le toit duquel le joueur se tient (ses pieds à la hauteur du toit), ou null. */
 export function immeubleSous(immeubles: readonly Bloc[], p: Position, y: number): Bloc | null {
-  return immeubles.find((b) => grandImmeuble(b) && distanceFacade(b, p) === 0 && Math.abs(y - b.h) < 0.6) ?? null;
+  return immeubles.find((b) => {
+    if (!grandImmeuble(b) || distanceFacade(b, p) > 0) return false;
+    if (Math.abs(y - b.h) < 0.6) return true; // sur le toit
+    const r = retraitDe(b); // ou sur le dessus de l'étage en retrait
+    return !!r && Math.abs(y - r.h) < 0.6 && Math.abs(p.x - r.x) <= r.l / 2 && Math.abs(p.z - r.z) <= r.p / 2;
+  }) ?? null;
 }
 
 /** Le point du trottoir où l'ascenseur repose le joueur : devant la façade la plus proche de lui, à `recul` m. */

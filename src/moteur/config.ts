@@ -2205,6 +2205,9 @@ export const REGLES = {
       rues: { de: -288, a: 252, pas: 18 },
       // Plan « B » (Corentin, 10/12/2026) : moitié moins d'immeubles. Un seul immeuble par pâté (`lot`), des rues plus larges.
       largeurRue: 8, trottoir: 1.5, quai: 4.5, bordQuai: 0.8, largeurMin: 7.5, lot: 10, maille: 3,
+      // L'étage en retrait sur le toit d'un grand immeuble (dès `des` m, ou s'il a un nom) : `part` de sa largeur et de
+      // sa profondeur, `haut` de sa hauteur. Il est solide : sur le toit, on en fait le tour (Corentin, 14/12/2026).
+      retrait: { des: 16, part: 0.62, haut: 0.22, corniche: 0.35, chapeau: 0.25 },
       // La ligne d'horizon : les immeubles sont hauts au milieu de l'île (`milieu`, à `demi` mètres des quais) et face au
       // parc (`parc`, jusqu'à `pres` mètres de son axe), bas vers les quais (`bord`) ; `hasard` : la part de variété.
       horizon: { milieu: 10, demi: 75, bord: 0.9, parc: 0.35, pres: 36, hasard: 0.15 },

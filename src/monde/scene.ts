@@ -51,7 +51,7 @@ import { arriverZone, avancerZone, jaugeZone, zoneMontree, zoneVide } from '../m
 import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
-import { hauteurVue, solidesVille, vueDegagee } from '../moteur/ville';
+import { hauteurVue, objetsToitsVille, solidesVille, vueDegagee } from '../moteur/ville';
 import { couleursVehicule, peutRouler, reglerRoulant, vehiculeActuel, vehiculeRoulant } from '../moteur/trottinette';
 import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
@@ -328,8 +328,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const mursVille = new Map<string, Batiment[]>();
   const mursDe = (l: Lieu): Batiment[] => {
     if (!l.ville) return solidesDe(l);
-    if (!mursVille.has(l.id)) mursVille.set(l.id, solidesVille(l.ville));
-    return [...solidesDe(l), ...mursVille.get(l.id)!];
+    // Les réservoirs et cabanons des toits ne sont dessinés (et solides) qu'avec le nouveau style (src/monde/style.ts).
+    const nouveau = styleDessine(reglages, leger) === 'nouveau', cle = `${l.id}${nouveau ? ':style' : ''}`;
+    if (!mursVille.has(cle)) mursVille.set(cle, [...solidesVille(l.ville), ...(nouveau ? objetsToitsVille(l.ville) : [])]);
+    return [...solidesDe(l), ...mursVille.get(cle)!];
   };
   scene.add(decor);
   // ---------- Le monde en boule (règles : src/moteur/camera-suivi.ts) ----------
@@ -1534,7 +1536,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const im = lieu.ville.immeubles;
     if (modeToit === 'monter') {
       const b = immeubleDevant(im, perso); if (!b) return;
-      const t = pointSurToit(b, perso);
+      const t = pointSurToit(b, perso, durs.filter((d) => d.id.startsWith('ville-toit-'))); // pas dans un réservoir
       perso = { ...perso, x: t.x, z: t.z, vitesse: 0 };
       vert = { etat: 'perche', y: t.y, vy: 0, grimpe: null, secondFait: false };
     } else {

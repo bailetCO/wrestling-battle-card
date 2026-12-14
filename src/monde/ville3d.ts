@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
 import { resterSurTerrain, surTerre } from '../moteur/relief';
-import { largeurTerre, ruesDe, solVille, type Ville } from '../moteur/ville';
+import { aRetrait, largeurTerre, ruesDe, solVille, type Ville } from '../moteur/ville';
 import type { Decor } from '../moteur/monde';
 
 /** Ce que la scène prête pour dessiner : la hauteur du sol, de quoi poser un volume, ses matières, le décor planté. */
@@ -116,7 +116,8 @@ export function dessinerVille(v: Ville, o: OutilsVille) {
     }
     facade(b.x, 0, b.z, b.l, b.h, b.p, b.nom ? 0xd8d2c4 : c);
     boite(b.x, b.h, b.z, b.l + 0.3, 0.35, b.p + 0.3, b.nom ? COUL.toit : Q.toit); // la corniche, aux couleurs du quartier
-    if (b.h >= 16 || b.nom) { facade(b.x, b.h + 0.35, b.z, b.l * 0.62, b.h * 0.22, b.p * 0.62, b.nom ? 0xc9c2b2 : c); boite(b.x, b.h * 1.22 + 0.35, b.z, b.l * 0.62 + 0.2, 0.25, b.p * 0.62 + 0.2, b.nom ? COUL.toit : Q.toit); }
+    const RT = REGLES.monde.newYork.retrait;
+    if (aRetrait(b)) { facade(b.x, b.h + RT.corniche, b.z, b.l * RT.part, b.h * RT.haut, b.p * RT.part, b.nom ? 0xc9c2b2 : c); boite(b.x, b.h * (1 + RT.haut) + RT.corniche, b.z, b.l * RT.part + 0.2, RT.chapeau, b.p * RT.part + 0.2, b.nom ? COUL.toit : Q.toit); }
     if (b.fleche) {
       boite(b.x, b.h * 1.22 + 0.35, b.z, b.l * 0.3, b.fleche * 0.45, b.l * 0.3, 0xc9c2b2);
       boite(b.x, b.h * 1.22 + 0.35 + b.fleche * 0.45, b.z, 0.35, b.fleche * 0.55, 0.35, COUL.acier);

@@ -823,4 +823,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   pixels d'un bouton : pour les essais, poser le doigt loin des boutons.
 - Corentin ne trouvait pas le médaillon TEST dans l'aperçu : l'iPhone gardait sans doute une ancienne version
   (recharger la page).
+- Correction (même jour) : sur les toits, l'étage en retrait, les réservoirs et les cabanons se traversaient (ils
+  n'étaient que dessinés). Ils sont solides maintenant ; les réservoirs et cabanons du nouveau style sont calculés par le
+  moteur avec la même graine que l'affichage (`graineBoite`, `objetsDeToit`, src/moteur/ville.ts). Appris : un décor
+  placé « au hasard » à l'affichage doit tirer son hasard d'une règle du moteur, sinon il ne peut pas avoir de collision.
 
