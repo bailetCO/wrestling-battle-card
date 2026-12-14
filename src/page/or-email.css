@@ -108,6 +108,12 @@ body.monde-fenetre .monde-raccourcis, body.dans-monde:has(.mp-voile, .revelation
 .monde-etiquette.alerte { background: linear-gradient(180deg, rgba(29, 79, 150, .96), rgba(10, 34, 80, .96)) padding-box, var(--oe-serti) border-box; color: #fff; }
 .monde-etiquette.alerte::before { background: var(--oe-gemme); border: 1.5px solid #fff3c4; box-sizing: border-box; font-family: var(--police); text-shadow: 0 1px 0 rgba(120, 40, 0, .6); }
 .monde-etiquette.serree { padding: 0; }
+.monde-etiquette.pnj[hidden] { display: none; }
+.monde-etiquette.pnj { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 12px 4px; border-radius: 14px; transition: opacity .2s linear; }
+.monde-etiquette.pnj .me-nom { color: #f6d27a; font: 800 14px/1.05 var(--police); text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 1px 0 #0a2250, 0 0 2px #0a2250; }
+.monde-etiquette.pnj .me-role { color: #dbe6f7; font: 700 11px/1.05 var(--police); letter-spacing: .01em; }
+.monde-etiquette.pnj.alerte:not(.serree)::before { position: absolute; left: -10px; top: 50%; margin: -9px 0 0; }
+.monde-etiquette.pnj.serree :is(.me-nom, .me-role) { display: none; }
 
 /* Les messages posés sur le monde : bandeau émail serti d'or, 14 px au moins (13A). */
 .monde-aide, .monde-charge, .monde-note, .monde-montre-note { border: 2px solid transparent; background: linear-gradient(180deg, rgba(29, 79, 150, .94), rgba(10, 34, 80, .94)) padding-box, var(--oe-serti) border-box; color: #fff; font: 700 15px/1.35 var(--police); letter-spacing: .01em; box-shadow: var(--oe-relief), 0 8px 18px rgba(0, 0, 0, .4); }

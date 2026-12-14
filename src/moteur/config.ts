@@ -2594,6 +2594,9 @@ export const REGLES = {
         'bunker-coco': 'cocoach', 'ny-cocoach': 'cocoach', 'corentin-createur': 'cocoach',
         // Darius, le guide (audit premium 3C) : modèle fabriqué avec Higgsfield (Meshy 7) depuis son illustration.
         'club-darius': 'darius', 'ny-darius-toit': 'darius', // et à New York, au pied de l'ascenseur du toit (le parachute)
+        // JARVIS (Corentin, 14/12/2026) : modèle Higgsfield (Meshy 7, squelette automatique) depuis sa pose d'accueil ; la scène
+        // le rend en hologramme (`hologramme`). Île principale et Times Square.
+        jarvis: 'jarvis',
         // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
         'boutique-evenement': 'marwan', 'evenement-marwan': 'marwan',
         'boutique-evenement-2': 'johnny', 'evenement-johnny': 'johnny',
@@ -2601,13 +2604,16 @@ export const REGLES = {
         'montagne-yanis': 'yanis', 'evenement-yanis': 'yanis',
       } as Record<string, string>,
       objets: { 'casier-13': { modele: 'casier-13', hauteur: 2.6, ouverture: 1.9 } } as Record<string, { modele: string; hauteur: number; ouverture: number }>,
+      // L'hologramme de JARVIS : sa texture reste visible, un peu transparente (`opacite`), avec une lueur (`lueur`,
+      // `intensite`) et un socle lumineux (`socle` : rayon, en mètres).
+      hologramme: { opacite: 0.85, lueur: 0x40e0ff, intensite: 0.25, socle: 0.6 },
       pasPnj: 7,
       poidsMax: 150_000,
       poidsMaxSquelette: 300_000, // un modèle à squelette (peau et os), plus détaillé (Corentin, 11/12/2026)
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['darius', 'aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      detailles: ['darius', 'jarvis', 'aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
       // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
       memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony', 'resul-incognito': 'resul' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
@@ -2752,6 +2758,7 @@ export const REGLES = {
           johnny: ['Fidèle au poste… et en garde ! Viens voir, Coach.', 'Hé, pas devant le stand ! Bon, allez, une seule.'],
           yalouz: ['Tu testes la solidité de la tenue ? Elle tient. À moi !', 'En garde, Coach ! C’est du solide, tu vas voir.'],
           yanis: ['Doucement, Coach, c’est tout neuf ! Allez, en garde.', 'Un bon équipement, c’est déjà un point de gagné… Viens voir !'],
+          jarvis: ['Analyse terminée : tes prises passent à travers un hologramme, Coach.', 'Une demande de combat ? Je transmets à l’équipe… Réponse : non.', 'Calcul en cours… 0 % de chances de me faire tomber. En garde !'],
           darius: ['Doucement, Coach ! J’ai encore de beaux restes… En garde !', 'Une prise sur Darius ? Montre-moi ce que tu as appris !', 'Pas de cadeau au dojo, Coach. Allez, en garde !'],
         } as Record<string, string[]>,
         defaut: ['Hé ! Tu veux lutter ? Attention, je me défends !', 'Oh ! En garde, Coach… enfin, je crois que c’est comme ça.'] as string[],
@@ -3261,7 +3268,15 @@ export const REGLES = {
     // les vrais boutons quand ils sont là ; ces chiffres servent sinon. `marge` : l'écart gardé autour d'eux.
     // `icone` : largeur d'une icône d'interaction (deux noms serrés) plus l'écart gardé entre deux icônes : elles ne se
     // recouvrent plus (Corentin, iPhone, 10/12/2026).
-    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, icone: 38, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 } },
+    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, icone: 38, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 },
+      // Le cartouche des personnages (Corentin, 14/12/2026 ; règles : src/moteur/monde.ts, `etiquettePnj`) : comme dans
+      // les jeux mobiles en monde ouvert, le prénom flotte au-dessus de la tête quand on s'approche (`distance` m) et
+      // s'efface en douceur sur les `fondu` derniers mètres. Dessous, un petit rôle : la fin du nom (« Resul, le
+      // facteur » → « Resul » / « Le facteur »), sinon `roles` (par identifiant, ou son début avant le premier tiret).
+      // Bloqué sous les boutons du haut, il glisse juste en dessous au lieu de disparaître. `hauteur` : en pixels ;
+      // `petite` : la largeur d'une lettre du rôle.
+      pnj: { distance: 12, fondu: 3, hauteur: 42, petite: 6.2,
+        roles: { jarvis: 'Assistant de l’équipe', toto: 'Meilleur ami de Coco', 'montagne-yalouz': 'Sponsor WBC', 'montagne-yanis': 'Sponsor WBC' } as Record<string, string> } },
     fleche: 105,
     distanceRegard: 6,
     // Étape B1 : une récompense prise dans le monde. `ouvertureMs` : le temps que met le coffre ou la boîte aux

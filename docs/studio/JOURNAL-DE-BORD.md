@@ -845,3 +845,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   la referme aussitôt. Vu seulement à l'essai dans le navigateur, pas par les tests.
 - Point fragile : le tour du skate se mesure à l'angle autour du centre ; un `placer` (téléportation) compte comme un
   grand pas. Sans effet en jeu (on roule), mais à savoir pour les essais automatiques.
+
+### 14/12/2026 (soir) — JARVIS en 3D et cartouche des personnages
+- Fait : JARVIS a son modèle 3D (Higgsfield `meshy_v7_image_to_3d` avec `enable_rigging`, depuis `pose-accueil.webp`,
+  44 crédits ; os Meshy → `outils/squelette-meshy/convertir.py` ; 581 Ko), rendu en hologramme. Cartouche des personnages :
+  prénom en or + rôle, à 12 m, fondu, glisse sous le bandeau, le plus proche passe devant.
+- Appris : Higgsfield donne accès à Meshy 7 avec squelette automatique : plus besoin de passer par la discussion locale
+  pour un nouveau personnage. Et les noms ne se voyaient plus depuis l'écran Or & Émail (0.128) : la Montre, au-dessus du
+  bandeau, était fusionnée avec les raccourcis de droite en une seule grande zone interdite ; seuls les boutons sous le
+  bandeau comptent désormais. Un `display: flex` en CSS passe par-dessus l'attribut `hidden` : toujours ajouter `[hidden]`.
