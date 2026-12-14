@@ -23,7 +23,9 @@ export const peutRouler = (lieu: Pick<Lieu, 'decor' | 'limite'> | null | undefin
 export const basculerTrottinette = (dessus: boolean, lieu: Pick<Lieu, 'decor' | 'limite'> | null | undefined): boolean => peutRouler(lieu) && !dessus;
 
 /** La vitesse sur la trottinette, selon le glissement du doigt (`part` : 0 petit glissement, 1 grand glissement). */
-export function vitesseTrottinette(part: number): number {
+// `turbo` : le bouton COURIR est allumé sur la trottinette (Corentin, 14/12/2026) : la vitesse est multipliée par
+// `REGLES.monde.trottinette.turbo` (et le geste est déjà allongé jusqu'à la pleine vitesse par gesteCourse).
+export function vitesseTrottinette(part: number, turbo = false): number {
   const T = REGLES.monde.trottinette;
-  return T.lente + (T.rapide - T.lente) * Math.min(1, Math.max(0, part));
+  return (T.lente + (T.rapide - T.lente) * Math.min(1, Math.max(0, part))) * (turbo ? T.turbo : 1);
 }

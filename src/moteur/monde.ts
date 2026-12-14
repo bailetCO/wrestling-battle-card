@@ -15,13 +15,22 @@ export const nouveauPersonnage = (): Personnage => ({ x: 0, z: 0, angle: 0, vite
 
 // Doigt : écart en pixels écran (dx vers la droite, dy vers le bas). Renvoie la direction dans le monde (x vers
 // l'est, z vers le sud, comme Three.js) et la vitesse voulue, en mètres par seconde.
-export function intention(dx: number, dy: number, trottinette = false): { dirX: number; dirZ: number; vitesse: number } {
+// `trottinette` : false à pied, true sur la trottinette, 'turbo' sur la trottinette avec COURIR allumé.
+export type Roule = boolean | 'turbo';
+export function intention(dx: number, dy: number, trottinette: Roule = false): { dirX: number; dirZ: number; vitesse: number } {
   const R = REGLES.monde;
   const d = Math.hypot(dx, dy);
   if (d < R.glisserMin) return { dirX: 0, dirZ: 0, vitesse: 0 };
   const part = Math.min(1, (d - R.glisserMin) / (R.glisserCourse - R.glisserMin));
-  const vitesse = trottinette ? vitesseTrottinette(part) : R.vitesseMarche + (R.vitesseCourse - R.vitesseMarche) * part;
+  const vitesse = trottinette ? vitesseTrottinette(part, trottinette === 'turbo') : R.vitesseMarche + (R.vitesseCourse - R.vitesseMarche) * part;
   return { dirX: dx / d, dirZ: dy / d, vitesse };
+}
+
+// Le bouton COURIR est un interrupteur : un appui l'allume, un autre l'éteint (Corentin, 14/12/2026). Il bascule dès
+// que le doigt le touche (`pointerdown`) : sur iPhone, un toucher pendant qu'un autre doigt fait marcher le coach ne
+// donne jamais de « click ». Le « click » ne compte que s'il vient du clavier (`detail` à 0), pour ne pas basculer deux fois.
+export function appuiBascule(type: string, detail = 0): boolean {
+  return type === 'pointerdown' || (type === 'click' && detail === 0);
 }
 
 // Le bouton COURIR (écran du monde au plan complet, 14/12/2026) : appuyé, le moindre glissement compté (au moins
@@ -54,7 +63,7 @@ export function ecartAngle(de: number, vers: number): number {
 // Il se tourne vers où il va, vite mais pas instantanément (rotationMax radians par seconde).
 // `disque` : le garder sur le disque de l'île sans relief (rayonIle). Un lieu qui a son propre bord (la côte d'une
 // île en relief, les murs d'une salle) s'en charge lui-même : une île en relief est bien plus grande que ce disque.
-export function avancer(p: Personnage, dx: number, dy: number, dt: number, disque = true, trottinette = false): Personnage {
+export function avancer(p: Personnage, dx: number, dy: number, dt: number, disque = true, trottinette: Roule = false): Personnage {
   const R = REGLES.monde;
   const t = Math.min(Math.max(dt, 0), R.pasMax);
   const v = intention(dx, dy, trottinette);
@@ -449,7 +458,7 @@ export function batimentProche(pos: Position, batiments: readonly Batiment[]): B
 
 // Avancer en tenant compte des maisons.
 // `trottinette` : le joueur roule (src/moteur/trottinette.ts) : il va plus vite, et s'arrête aux mêmes obstacles.
-export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Bord = null, decor: readonly { x: number; z: number; r: number }[] = [], trottinette = false): Personnage {
+export function avancerSurIle(p: Personnage, dx: number, dy: number, dt: number, batiments: readonly Batiment[], limite: Bord = null, decor: readonly { x: number; z: number; r: number }[] = [], trottinette: Roule = false): Personnage {
   // À grande vitesse, le déplacement d'une image est fait en plusieurs petits pas : on ne saute pas par-dessus un mur.
   const pas = trottinette ? REGLES.monde.trottinette.pas : 1, t = Math.min(Math.max(dt, 0), REGLES.monde.pasMax) / pas;
   let q = p;

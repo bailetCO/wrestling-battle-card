@@ -20,7 +20,7 @@ import { REGLES, STANDS, victoiresMalik, estWeekend, fantomesDeLaSemaine, lundiD
 import { actionsProposees, nomAction } from '../../moteur/action-monde';
 import { illustrationGeste, pictoGeste } from '../pictos-geste';
 import { attentePhrase, choixDirect, combatLance, departDirect, dureeSemblant, suiteAction, type Suite } from '../../moteur/suite-action';
-import { themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
+import { appuiBascule, themeFenetre, type ThemeFenetre, couleursBulle, couleursJoueur, dejaRencontre, nomEtRole, duoDe, lireAvatar, lireStyleBulles, humeurMontree, humeurDuTexte, type HumeurMonde, affichageMonde, alertesMonde, combatPassable, combatPropose, choixDe, choixDisponibles, piecesEnVol, type Batiment, type Choix } from '../../moteur/monde';
 import { LIEUX } from '../../monde/lieux';
 import { jourDe } from '../club';
 import { NOUVEAUTES } from '../nouveautes';
@@ -2619,9 +2619,15 @@ function assurerMonde() {
   couche = c;
   c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));
   c.querySelector('[data-boutique]')!.addEventListener('click', () => ouvrirSection('Boutique', '#boutique'));
-  // COURIR : allumé, le moindre glissement du doigt fait courir ; un autre appui l'éteint.
+  // COURIR : un appui l'allume (le moindre glissement fait courir, turbo sur la trottinette), un autre l'éteint. Il
+  // bascule dès que le doigt le touche, même si l'autre pouce fait déjà marcher le coach (appuiBascule).
   const courir = c.querySelector<HTMLButtonElement>('[data-courir]')!;
-  courir.addEventListener('click', () => { const oui = courir.getAttribute('aria-pressed') !== 'true'; courir.setAttribute('aria-pressed', String(oui)); enCours?.courir(oui); jouer('pop'); });
+  const basculerCourir = (e: Event) => {
+    if (!appuiBascule(e.type, (e as MouseEvent).detail)) return;
+    const oui = courir.getAttribute('aria-pressed') !== 'true'; courir.setAttribute('aria-pressed', String(oui)); enCours?.courir(oui); jouer('pop');
+  };
+  courir.addEventListener('pointerdown', basculerCourir);
+  courir.addEventListener('click', basculerCourir);
   c.querySelector('[data-plan]')!.addEventListener('click', () => ouvrirCarte());
   c.querySelector('[data-sac-bouton]')!.addEventListener('click', () => fenetreSac());
   c.querySelector('[data-quetes-bouton]')!.addEventListener('click', () => fenetreQuetes(null, false, '', 'missions'));

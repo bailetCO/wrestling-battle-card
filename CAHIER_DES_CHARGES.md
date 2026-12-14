@@ -1906,7 +1906,11 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   documents `claude/wbc-monde-ouvert-*`). Images de référence : lot `outils/pieces-a-joindre/lots/monde-ouvert-archipel.json`.
 - **Étape 1, socle** : écran `#monde`, réservé à l'administrateur (« Tous les modes » → Administration → Monde ouvert).
   Une île plate (plage, herbe, tapis de lutte au centre, arbres pour se repérer), un personnage provisoire (capsule bleue)
-  qui marche quand on glisse le doigt n'importe où (petit glissement = marche, grand = course), ne quitte pas l'île, se
+  qui marche quand on glisse le doigt n'importe où (petit glissement = marche, grand = course) ; **le bouton Courir** (Corentin, 14/12/2026)
+  est un interrupteur : un appui l'allume, un autre l'éteint ; il réagit dès que le doigt le touche, même quand l'autre
+  pouce fait déjà marcher le coach. Allumé, le moindre glissement fait courir à pleine vitesse (9,4 m/s) ; sur la
+  trottinette, c'est le **turbo** : pleine vitesse dès le petit glissement, et 30 % de plus (17 × 1,3 ≈ 22 m/s). Il est
+  éteint à chaque ouverture du jeu (il reste allumé au retour d'un combat). Le personnage ne quitte pas l'île, se
   tourne vers où il va ; la caméra, derrière et au-dessus, le suit en douceur. Compteur d'images par seconde en haut à
   droite pour mesurer la fluidité. Chiffres : `REGLES.monde` ; logique sans affichage : `src/moteur/monde.ts`
   (tests : `tests/monde.test.ts`) ; 3D : `src/monde/scene.ts` (Three.js), construite à part dans `monde.js` et chargée

@@ -334,8 +334,9 @@ export const REGLES = {
     mission: { distanceCacheeM: 3, nouvelleS: 6 },
     // L'écran du monde au plan complet (Corentin, 14/12/2026 ; guide de style § 1, maquette « Or & Émail — le monde ») :
     // le gros bouton orange d'action porte un seul mot (`mots`), selon ce qui est devant le joueur ; on s'approche, il
-    // apparaît, on appuie, la fenêtre s'ouvre (plus de fenêtre qui s'ouvre toute seule). COURIR : appuyé, le moindre
-    // glissement du doigt fait courir.
+    // apparaît, on appuie, la fenêtre s'ouvre (plus de fenêtre qui s'ouvre toute seule). COURIR : un interrupteur (un
+    // appui l'allume, un autre l'éteint) ; allumé, le moindre glissement fait courir à pleine vitesse, et sur la
+    // trottinette c'est le turbo. Il s'éteint à chaque ouverture du jeu (Corentin, 14/12/2026).
     ecran: { mots: { parler: 'Parler', entrer: 'Entrer', sortir: 'Sortir', traverser: 'Traverser', lutter: 'Lutter', ramasser: 'Ramasser', ouvrir: 'Ouvrir', voir: 'Voir' }, courir: 'Courir', boutique: 'Boutique : acheter des pièces' },
     rideau: { fermeMs: 260, tenuMs: 120, ouvreMs: 380 },
     titreLieu: { dureeMs: 2600, revoirApresMs: 120_000 },
@@ -2362,8 +2363,9 @@ export const REGLES = {
     },
     // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
     // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de
-    // la marche), `rapide` au grand glissement (à la place de la course).
-    trottinette: { lente: 8, rapide: 17, pas: 5, nom: 'Trottinette', monter: 'Monter sur la trottinette', descendre: 'Descendre de la trottinette',
+    // la marche), `rapide` au grand glissement (à la place de la course). `turbo` : avec COURIR allumé, le moindre
+    // glissement donne la pleine vitesse, multipliée par `turbo` (Corentin, 14/12/2026 : 17 × 1,3 ≈ 22 m/s).
+    trottinette: { lente: 8, rapide: 17, turbo: 1.3, pas: 5, nom: 'Trottinette', monter: 'Monter sur la trottinette', descendre: 'Descendre de la trottinette',
       quad: { nom: 'Quad', monter: 'Monter sur le quad de Cocoach', descendre: 'Descendre du quad' } },
     margeBord: 1,
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous

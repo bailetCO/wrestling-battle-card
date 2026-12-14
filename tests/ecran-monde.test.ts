@@ -51,3 +51,24 @@ test('bouton COURIR : un petit glissement devient une course, sans changer de di
   assert.deepEqual(gesteCourse(1, 1), { dx: 1, dy: 1 }, 'un simple appui reste un appui');
   assert.deepEqual(gesteCourse(200, 0), { dx: 200, dy: 0 });
 });
+
+test('bouton COURIR : il bascule dès que le doigt le touche, même pendant que l’autre pouce fait marcher', async () => {
+  const { appuiBascule } = await import('../src/moteur/monde');
+  assert.ok(appuiBascule('pointerdown'), 'le toucher suffit (sur iPhone, pas de « click » si un autre doigt est posé)');
+  assert.ok(!appuiBascule('click', 1), 'le « click » qui suit un toucher ne rebascule pas');
+  assert.ok(appuiBascule('click', 0), 'au clavier (Entrée, Espace), le bouton bascule aussi');
+  // Deux appuis : allumé puis éteint.
+  let allume = false;
+  for (const e of ['pointerdown', 'click', 'pointerdown', 'click'] as const) if (appuiBascule(e, e === 'click' ? 1 : 0)) allume = !allume;
+  assert.equal(allume, false);
+});
+
+test('bouton COURIR sur la trottinette : le turbo donne la pleine vitesse dès le petit glissement, et 30 % de plus', async () => {
+  const { gesteCourse, intention } = await import('../src/moteur/monde');
+  const R = REGLES.monde, T = R.trottinette;
+  const g = gesteCourse(R.glisserMin + 2, 0);
+  assert.equal(intention(g.dx, g.dy, 'turbo').vitesse, T.rapide * T.turbo);
+  assert.ok(T.turbo > 1);
+  assert.equal(intention(g.dx, g.dy, true).vitesse, T.rapide, 'sans turbo, la pleine vitesse habituelle');
+  assert.equal(intention(0, 0, 'turbo').vitesse, 0, 'sans doigt, elle s’arrête');
+});

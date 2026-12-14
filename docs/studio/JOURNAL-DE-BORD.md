@@ -729,3 +729,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Outils et étapes rangés dans `outils/motion-reel/` (LISEZ-MOI.md, modèle HTML, rendu image par image, tournage dans l'aperçu local).
 - Appris : on fait la voix en premier, puis on cale chaque plan sur sa phrase. Les sous-titres de vidIQ (shorts-tiktok) tombent vers 1 300–1 400 px : titres en haut, bande libre au début et à la fin. Il a fallu refaire l'assemblage une fois à cause de ça.
 - Appris aussi : les règles Firestore en ligne avaient changé hors de GitHub (la lecture de publication/etat était refusée, donc « Valider cette version » échouait). Remises en place en relançant « Mettre en ligne le serveur » avec le commit de la version des joueurs. Point fragile : trouver qui déploie les règles depuis un ordinateur.
+
+### 14/12/2026 — Le bouton Courir devient un vrai interrupteur (branche claude/beautiful-cori-vkhp6x)
+- Constaté : le bouton Courir était déjà un interrupteur, mais il écoutait le « click ». Sur iPhone, un toucher posé
+  pendant qu'un autre doigt est sur l'écran ne donne **jamais** de « click » : en marchant, Courir ne s'allumait pas.
+  Réparation : il bascule au toucher (`pointerdown`), le « click » ne compte qu'au clavier (`appuiBascule`, moteur/monde.ts).
+- Leçon : **tout bouton du monde qu'on touche en marchant écoute `pointerdown`, pas `click`.** À appliquer aux boutons
+  Sauter, Parachute, Redescendre et Véhicule (étapes 2 à 4).
+- Choix de Corentin : pleine course dès le petit glissement ; éteint à chaque ouverture du jeu ; sur la trottinette,
+  turbo (pleine vitesse dès le petit glissement, × 1,3 : `REGLES.monde.trottinette.turbo`).
+- Vérifié sur iPhone virtuel (deux doigts simulés) : allumé pendant la marche, vitesse × 2,1 pour le même geste, éteint au
+  second appui. À toucher sur un vrai iPhone.
+- Point fragile constaté : le robot (`outils/apercu-jeu/essai.mjs`) attend encore les fenêtres qui s'ouvrent toutes
+  seules (fini depuis la 0.128.0) : il note « la petite fenêtre n'apparaît pas toute seule » partout. À adapter (proposition).
