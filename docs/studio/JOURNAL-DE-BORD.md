@@ -658,3 +658,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   le rechargement (la veille de la montre). Les étapes « partie sans montre » échouaient au hasard. Nouveau
   `reglerAuChargement` dans `essai.mjs` : la sauvegarde fictive est réglée au début de la page suivante, avant que le
   jeu ne la lise. Leçon : pour un robot, toujours régler la sauvegarde au chargement, jamais juste avant `reload()`.
+- 14/12/2026 (publication préparée, choix de Corentin « Préparer la publication ») : version 0.127.0 et ses 5 lignes
+  « Quoi de neuf », 2283 tests réussis, demande de fusion n° 254 vers `main` (Corentin fusionne lui-même). Kit
+  communication : nouvelle publication « Bêta 2.0 en Or & Émail (version 0.127) », 6 diapos 1080 × 1350 faites avec de
+  vraies photos du jeu (plaque émail sertie d'or, police Roboto Condensed du jeu).
+- Compétence (photos du monde) : l'heure du jeu vaut (heure du téléphone modulo 4) × 6. Pour `__monde.heure()` :
+  13 h 15 → matin doré, 14 h 45 → soir doré, 15 h 45 → nuit de lune. `__monde.tourner(angle, inclinaison, zoom)` : le
+  3ᵉ chiffre est un zoom qui divise la distance de la caméra (1 = normal, 0,85 = un peu plus loin), pas une distance en
+  mètres (11 colle la caméra au dos du joueur).
