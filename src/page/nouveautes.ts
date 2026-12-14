@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.128.1';
+export const VERSION = '0.128.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.128.2',
+    date: '2026-12-14',
+    lignes: [
+      'Marché de Noël WBC, dès le mardi 15 décembre : JO & PROZIS tient le stand gourmand Prozis, avec Améline.',
+      'Cocoach ouvre aussi son stand WBC Game : sa carte de Noël rejoint le groupe maillot WBC.',
+    ],
+  },
   {
     version: '0.128.1',
     date: '2026-12-14',
