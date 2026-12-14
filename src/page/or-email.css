@@ -154,7 +154,7 @@ body.dans-monde.monde-conseil:not(.monde-fenetre):not(:has(.revelation)) .bouton
 @media (prefers-reduced-motion: reduce) { .monde .monde-bulle::before { animation: none; opacity: .6; } }
 body:has(.monde-carte) .monde .monde-bulle, body.monde-fenetre .monde .monde-bulle { visibility: hidden; }
 /* Sauter (Corentin, 14/12/2026 ; src/moteur/saut.ts) : rien devant le joueur, le gros bouton devient « Sauter », avec
-   son pictogramme (icône public/ui/or-email/sauter.webp, sinon un dessin en traits). Il attend sans appeler : pas
+   son pictogramme (icône public/ui/or-email/saut.webp, sinon un dessin en traits). Il attend sans appeler : pas
    d'anneau qui pulse (il ne signale rien de nouveau). */
 .monde .monde-bulle.saut { gap: 2px; align-content: center; font-size: 14px; letter-spacing: .03em; }
 .monde .monde-bulle.saut::before { animation: none; opacity: .55; }
