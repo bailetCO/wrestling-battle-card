@@ -1937,7 +1937,13 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   sur le bouton du véhicule : fenêtre « Choisir mon véhicule » ; appui court : monter ou descendre ; l'image du bouton
   suit le véhicule choisi. Skin exclusif : la trottinette dorée de champion (quête du courtier de New York). Sauvegarde :
   `equipements.partout`, `equipements.vehicule`. Réglages : `REGLES.monde.vehicules` ; règles : `src/moteur/vehicules.ts` ;
-  tests : `tests/vehicules.test.ts`. **Aperçu d'essai** (Corentin, 15/12/2026) : seulement dans l'aperçu (jamais pour les
+  tests : `tests/vehicules.test.ts`. **La pirogue sur l'eau** (Corentin, 14/12/2026) : elle ne va **que sur l'eau** (jamais sur
+  la terre) : autour de chaque île de l'archipel, et à New York sur l'Hudson, l'East River et la baie (pas plus au nord que
+  la barrière de l'autoroute). On la met à l'eau à **6 m** du rivage au plus (sinon : « Approche-toi de l'eau ») ; elle
+  s'éloigne jusqu'à **60 m** du rivage ; on n'en descend qu'à **8 m** du rivage au plus, jamais au milieu de l'eau (sinon :
+  « Rapproche-toi du rivage ») ; on revient alors sur la plage ou le quai. Elle flotte sur l'eau. Sur la pirogue, le monde
+  en boule s'aplatit en douceur (rayon d'au moins 1 500 m) pour que l'île reste visible du large. Après un voyage, on
+  arrive à pied. Réglages : `REGLES.monde.pirogue` ; règles : `src/moteur/pirogue.ts` ; tests : `tests/pirogue.test.ts`. **Aperçu d'essai** (Corentin, 15/12/2026) : seulement dans l'aperçu (jamais pour les
   joueurs ni pour le compte administrateur de la version de test), les **7 véhicules** (les 5 « à venir » compris) sont
   déjà achetés, utilisables partout, montrés « achetés » au stand ; chacun a sa vitesse (`REGLES.monde.vehicules.vitesses` :
   skate 12/20, vélo 9/16, buggy 10/19, 4×4 9/18, pirogue 7/13 m/s ; trottinette et quad 8/17 ; turbo de Courir pour tous),

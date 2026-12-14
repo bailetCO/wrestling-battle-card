@@ -805,3 +805,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   forme 3D simple. Hors aperçu : rien ne change (tests).
 - Appris : un réglage qui ne vaut que pour l'essai se met dans le moteur comme une option du garage, jamais en
   « faux déblocage » dans la sauvegarde : rien ne risque de partir chez les joueurs.
+
+### 14/12/2026 — Bouton TEST vers Darius, et la pirogue qui va au large
+- Bouton « TEST » (admin et aperçu seulement) : un médaillon au visage de Darius emmène à New York, face à lui (règle
+  `raccourciDarius`, testée). Modèle à suivre pour tout raccourci de test (guide de style).
+- La pirogue ne va que sur l'eau, jusqu'à 60 m du rivage, sur les côtes des îles et les fleuves de New York ; on la
+  met à l'eau et on en descend seulement au bord (src/moteur/pirogue.ts, 7 tests).
+- Appris : le monde en « petite planète » (rayon 42 m) cache tout ce qui est à plus de 30 m : au large, l'île passait
+  sous l'horizon. Sur la pirogue, le monde s'aplatit en douceur. À retenir pour toute vue lointaine (bateau, avion…).
+- Point fragile : face à l'île, la caméra plonge et l'île reste en haut de l'écran, sous le ruban de mission.
+

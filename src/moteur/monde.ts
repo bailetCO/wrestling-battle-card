@@ -8,6 +8,7 @@ import { decorVille, type Ville } from './ville';
 import { vitesseTrottinette } from './trottinette';
 import { vitesseVol } from './parachute';
 import { circuitTerrain, dansSommet, decalerContour, distanceRivage, hauteurSol, rayonTerrain, sentiersDuTerrain, surSentier, surTerre, tenirSurTerrain, type Terrain } from './relief';
+import { tenirEnMer } from './pirogue';
 
 export interface Position { x: number; z: number }
 export interface Personnage { x: number; z: number; angle: number; vitesse: number }
@@ -433,7 +434,7 @@ export function collisionner(pos: Position, batiments: readonly Batiment[], limi
     if (sortieX < sortieZ) x = b.x + Math.sign(dx || 1) * demiL;
     else z = b.z + Math.sign(dz || 1) * demiP;
   }
-  if (limite && 'contour' in limite) return tenirSurTerrain(limite, { x, z }); // une île en relief : sa côte, ses sommets
+  if (limite && 'contour' in limite) return limite.enMer ? tenirEnMer(limite, { x, z }, limite.enMer.nordMin) : tenirSurTerrain(limite, { x, z }); // une île en relief : sa côte, ses sommets ; sur la pirogue : l'eau
   if (limite) { // intérieur : on reste entre les murs
     const mx = limite.l / 2 - r, mz = limite.p / 2 - r;
     return { x: Math.min(Math.max(x, -mx), mx), z: Math.min(Math.max(z, -mz), mz) };

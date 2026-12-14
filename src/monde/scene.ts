@@ -15,6 +15,7 @@ import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERS
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
 import { animateurDe, type Animateur } from './animations';
 import { appuiSous, appuyerSauter, auSol, avancerSaut, bloquants, boutonSauter, enLAir, surfaces, type Surface, type Vertical } from '../moteur/saut';
+import { aDeLEau, bordEnMer, peutDebarquer, peutEmbarquer, rayonEnPirogue, tenirEnMer } from '../moteur/pirogue';
 import { avancerVol, bordEnLAir, boutonVol, garderAltitude, ouvrirParachute, videSous, redescendre, toitNewYork, type BoutonVol } from '../moteur/parachute';
 import { gestesSuivants, mouvementDeplacement, mouvementPersonnage, sansGeste, type EtatGestes } from '../moteur/animations-monde';
 import { avanceesAction, cadrageAction, cibleAction, departReleve, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
@@ -50,7 +51,7 @@ import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
 import { hauteurVue, solidesVille, vueDegagee } from '../moteur/ville';
-import { couleursVehicule, peutRouler, reglerRoulant, vehiculeActuel } from '../moteur/trottinette';
+import { couleursVehicule, peutRouler, reglerRoulant, vehiculeActuel, vehiculeRoulant } from '../moteur/trottinette';
 import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle, fondSalle } from './meubles';
@@ -67,7 +68,7 @@ export interface EtatMonde { lieu: string; x: number; z: number; angle?: number;
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; /** Le bouton COURIR : allumé, le moindre glissement fait courir (turbo sur la trottinette). */ courir: (oui: boolean) => void; /** Sauter et grimper (essais) : la hauteur du joueur et son état (src/moteur/saut.ts). */ saut: () => Vertical; /** Le parachute (src/moteur/parachute.ts) : le joueur l'a-t-il, et les deux couleurs de sa toile. */ parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; /** L'ascenseur du toit de New York : pose le joueur sur le toit (faux : pas ici). */ monterToit: () => boolean; regler: (r: ReglagesMonde) => void;
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; /** Le bouton COURIR : allumé, le moindre glissement fait courir (turbo sur la trottinette). */ courir: (oui: boolean) => void; /** Sauter et grimper (essais) : la hauteur du joueur et son état (src/moteur/saut.ts). */ saut: () => Vertical; /** Le parachute (src/moteur/parachute.ts) : le joueur l'a-t-il, et les deux couleurs de sa toile. */ parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; /** L'ascenseur du toit de New York : pose le joueur sur le toit (faux : pas ici). */ monterToit: () => boolean; /** La pirogue (src/moteur/pirogue.ts) : pourquoi le dernier appui n'a pas fait monter ou descendre (null : il a marché). */ refusPirogue: () => string | null; regler: (r: ReglagesMonde) => void;
   /** L'action de lutte du joueur (règles : src/moteur/action-monde.ts), puis le relevé des deux (src/moteur/releve.ts). `jouerAction` : la joue sur ce
    * personnage, commandes figées jusqu'à ce que le joueur soit relevé ; rend vrai quand le personnage est relevé lui aussi (faux : impossible). Avec `instant`
    * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `parle` : appelée une fois, quand le personnage commence à se relever (sa phrase). `dire` : la phrase du personnage, au-dessus de lui.
@@ -1193,6 +1194,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   corps.add(voile);
   let aParachute = false; // le joueur a le parachute (src/moteur/equipements.ts ; la page le dit)
   let roule = false; // le joueur est sur sa trottinette
+  let refusPirogue: string | null = null; // la pirogue n'a pas pu monter ou descendre : la phrase à montrer
+  const enPirogue = () => roule && vehiculeRoulant() === 'pirogue'; // sur l'eau (src/moteur/pirogue.ts)
   let court = false; // le bouton COURIR est allumé
   corps.scale.setScalar(E);
   corps.position.y = SOL;
@@ -1392,7 +1395,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
     origine = origineApres(origine, lieu);
-    if (!peutRouler(lieu)) { roule = false; montrerVehicule(false); } // on range le véhicule là où il ne roule pas
+    if (!peutRouler(lieu) || vehiculeRoulant() === 'pirogue') { roule = false; montrerVehicule(false); } // on range le véhicule là où il ne roule pas (la pirogue, à chaque voyage : on arrive à pied)
     // Les personnages qui se sont promenés reviennent à leur point d'apparition.
     for (const b of lieu.objets) {
       const a = apparitions.get(b);
@@ -1644,7 +1647,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // En l'air (saut, chute, parachute), le cœur des sommets ne l'arrête plus et sa hauteur compte depuis le sol qui
     // est sous lui (src/moteur/parachute.ts) : il peut sauter dans le vide du haut d'un sommet ou d'un toit.
     const arrete = bloquants(vert.y, durs, obstacles), enVol = vert.etat === 'vol', solAvant = marche(perso.x, perso.z);
-    if (vert.etat !== 'grimpe') perso = avancerSurIle(perso, pas.dx, pas.dy, dt, arrete.batiments, enLAir(vert) ? bordEnLAir(bordDe(lieu)) : bordDe(lieu), arrete.decor, enVol ? 'vol' : roule ? (court ? 'turbo' : true) : false);
+    if (vert.etat !== 'grimpe') perso = avancerSurIle(perso, pas.dx, pas.dy, dt, arrete.batiments, enLAir(vert) ? bordEnLAir(bordDe(lieu)) : enPirogue() ? bordEnMer(bordDe(lieu), lieu.id) : bordDe(lieu), arrete.decor, enVol ? 'vol' : roule ? (court ? 'turbo' : true) : false);
     vert = garderAltitude(vert, solAvant, marche(perso.x, perso.z));
     if (enVol) { vert = avancerVol(vert, dt, appuiSous(perso, vert.y, perchoirs())).v; }
     else if (vert.etat !== 'sol') { const r = avancerSaut(vert, perso, dt, perchoirs()); vert = r.v; perso = { ...perso, x: r.pos.x, z: r.pos.z }; }
@@ -1652,7 +1655,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif, regard.retour);
     tangage = tangageSuivant(tangage, dt, regard.retour && !regard.actif);
     if (regard.retour && retourFini(lacet, perso.angle, tangage)) regard.retour = false;
-    const solJoueur = marche(perso.x, perso.z);
+    const solJoueur = enPirogue() ? R.pirogue.flotte : marche(perso.x, perso.z); // la pirogue flotte sur l'eau
     solVu = rapprocher(solVu, solJoueur + vert.y, dt); // la caméra suit le saut en douceur
     corps.position.set(perso.x, SOL + solJoueur + vert.y, perso.z);
     corps.rotation.y = perso.angle;
@@ -1711,7 +1714,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     camera.lookAt(vise);
     // Le monde en boule suit le joueur ; sa courbure change en douceur d'un lieu à l'autre.
-    const rayon = rayonEnHauteur(rayonGlobe(reglages, !!lieu.limite, lieu.decor === 'pont'), solVu); // en haut d'un sommet, on voit plus loin
+    const rayonIci = rayonEnHauteur(rayonGlobe(reglages, !!lieu.limite, lieu.decor === 'pont'), solVu); // en haut d'un sommet, on voit plus loin
+    const rayon = enPirogue() ? rayonEnPirogue(rayonIci) : rayonIci; // en pirogue, le monde s'aplatit : on voit l'île du large
     courbe.centre.value.set(perso.x, perso.z);
     courbe.inv.value = rapprocher(courbe.inv.value, rayon ? 1 / rayon : 0, dt);
     if (maintenant - cielVu > 500) { cielVu = maintenant; reglerCiel(); }
@@ -2044,7 +2048,20 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Les éléments à ne plus montrer (un fantôme battu) : le lieu est redessiné s'il en contient un, sans déplacer le joueur.
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
     heure(date: Date | null) { heureForcee = date; reglerCiel(); },
-    rouler(oui: boolean) { if (oui && enLAir(vert)) return roule; roule = oui && peutRouler(lieu); montrerVehicule(roule); if (roule) vert = auSol(); return roule; }, // pas de véhicule en l'air
+    rouler(oui: boolean) {
+      if (oui && enLAir(vert)) return roule; // pas de véhicule en l'air
+      refusPirogue = null;
+      const b = bordDe(lieu), M = R.pirogue.mots;
+      // La pirogue (src/moteur/pirogue.ts) : on la met à l'eau près du rivage, on n'en descend qu'au bord.
+      if (oui && peutRouler(lieu) && vehiculeActuel(lieu) === 'pirogue') {
+        if (!aDeLEau(b)) { refusPirogue = M.ailleurs; return roule; }
+        if (!peutEmbarquer(b, perso)) { refusPirogue = M.approcher; return roule; }
+        const p = tenirEnMer(b, perso, R.pirogue.nord[lieu.id]); perso = { ...perso, x: p.x, z: p.z };
+      }
+      if (!oui && enPirogue() && aDeLEau(b) && !peutDebarquer(b, perso)) { refusPirogue = M.rivage; return roule; }
+      roule = oui && peutRouler(lieu); montrerVehicule(roule); if (roule) vert = auSol(); return roule;
+    },
+    refusPirogue: () => refusPirogue,
     courir(oui: boolean) { court = oui; },
     saut() { return vert; },
     parachute(oui: boolean, couleurs: readonly [string, string] | null = null) {

@@ -2391,6 +2391,16 @@ export const REGLES = {
       // à New York, devant Darius, au pied de l'ascenseur du toit : sa quête donne le parachute.
       raccourci: { lieu: 'newyork', etiquette: 'Test', aide: 'Test : aller à New York, devant Darius (le parachute)' },
     },
+    // La pirogue sur l'eau (Corentin, 14/12/2026 ; règles : src/moteur/pirogue.ts). Elle ne va que sur l'eau : autour
+    // de chaque île de l'archipel, et à New York sur l'Hudson, l'East River et la baie. `large` : jusqu'où elle s'éloigne
+    // du rivage (m) ; `eau` : elle reste au moins à ce nombre de mètres du bord de la terre ; `embarquer` : on la met à
+    // l'eau à moins de ce nombre de mètres du rivage ; `debarquer` : on ne descend qu'à moins de ce nombre de mètres
+    // du rivage (jamais au milieu de l'eau). `nord` : à New York, elle ne remonte pas les fleuves plus au nord que la
+    // barrière de l'autoroute (z). `flotte` : la hauteur du joueur assis dans la pirogue, par rapport au sol de la terre.
+    // `globe` : sur la pirogue, le monde en boule s'aplatit (rayon d'au moins `globe` m, en douceur) : avec la « petite
+    // planète » (42 m), l'île passait sous l'horizon dès 30 m au large ; ainsi on la voit de loin.
+    pirogue: { large: 60, eau: 2.5, embarquer: 6, debarquer: 8, nord: { newyork: -234 } as Record<string, number>, flotte: -0.62, globe: 1500,
+      mots: { approcher: 'Approche-toi de l’eau pour mettre la pirogue à l’eau.', rivage: 'Rapproche-toi du rivage pour descendre de la pirogue.', ailleurs: 'La pirogue ne va que sur l’eau, autour des îles et sur les fleuves.' } },
     // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
     // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de
     // la marche), `rapide` au grand glissement (à la place de la course). `turbo` : avec COURIR allumé, le moindre
