@@ -175,6 +175,15 @@ principale, toit de New York, 500 pièces) le rend utilisable **sur toutes les c
 prochaines destinations ajouteront le leur (skate, vélo, buggy, 4×4, pirogue : déjà au catalogue, marqués « à venir »)
 et des skins par quêtes annexes. Règles : `src/moteur/vehicules.ts`.
 
+**Mise à jour du 14/12/2026 (QCM de Corentin).** Deux véhicules deviennent gagnables par une quête annexe :
+- **Le skate** — « Le défi du skateur » : un jeune skateur de Washington Square (New York) défie le coach de faire le
+  tour du square sans tomber (« un lutteur sait tomber ») et lui donne sa planche. Gratuit aux USA.
+- **La pirogue** — « La pirogue du pêcheur » : le vieux pêcheur du Port de l'Île principale, dès l'arrivée. Cocoach
+  venait pêcher avec lui (« Depuis le large, on voit l'île en entier »), ce qui relie la pirogue à la recherche de
+  Cocoach. Gratuite à Saint-Barth ; elle va jusqu'à 60 m au large. Une allure « pirogue de Gorée » viendra au Sénégal.
+- **Le 4×4 du rallye** (ancien « 4×4 de safari ») : il viendra avec le rallye Paris-Dakar, au Sénégal (étape 13).
+- Restent « à venir » : le vélo (Japon, étape 10), le buggy (Russie, étape 15), le 4×4 du rallye (Sénégal, étape 13).
+
 ## 8. Avancement du code (discussion « Histoire guidée »)
 
 **Étape 1 : le système de guidage (12/12/2026, fait).** QCM de Corentin du 12/12 : les secondaires se choisissent

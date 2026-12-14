@@ -2309,6 +2309,7 @@ export const REGLES = {
       habitants: [
         { id: 'ny-pilote', nom: 'Le pilote de l’héliport', x: 14.5, z: 233, cote: 'sud', texte: 'Bienvenue à New York, Coach ! Ici, c’est la pointe sud. Remonte l’avenue vers le nord : les gratte-ciels de Midtown, puis Central Park. Pour rentrer au Hall, reviens me voir à l’hélicoptère.' },
         { id: 'ny-courtier', nom: 'Un courtier pressé', x: 2.2, z: 207, cote: 'ouest', texte: 'Pas le temps, pas le temps ! Ici, c’est le quartier des affaires. Tu veux aller vite, toi aussi ? Allume ta trottinette électrique, le petit bouton en bas de l’écran.' },
+        { id: 'ny-skateur', nom: 'Un jeune skateur', x: -15.5, z: 112.6, cote: 'sud', texte: 'Washington Square, c’est le meilleur spot de la ville. Les marches, les bancs, la fontaine… Reviens quand tu veux, la planche est à toi.' },
         { id: 'ny-ouvrier', nom: 'Un ouvrier du chantier', x: 64, z: 195.8, cote: 'ouest', texte: 'Le pont est fermé, et les autres aussi. Les tunnels ? Pareil. Tant que les travaux durent, on reste sur l’île. Remarque, il y a de quoi faire.' },
         { id: 'ny-etudiante', nom: 'Une étudiante', x: -8, z: 110.5, cote: 'est', texte: 'Tu vois la grande avenue en biais ? C’est Broadway : la seule qui coupe le quadrillage. Elle monte jusqu’à Times Square, puis longe le parc.' },
         { id: 'ny-supporter', nom: 'Un supporter de la tour', x: -25.5, z: 53.6, cote: 'nord', texte: 'La Tour des Champions universitaires, c’est ici ! 250 étages pour la grande montée. Mon cousin est bloqué à l’étage 190 depuis un an. Entre, l’hôtesse t’expliquera.' },
@@ -3919,22 +3920,25 @@ export const REGLES = {
       { id: 'quad', type: 'vehicule', nom: 'Quad', destination: 'sbh', phrase: 'Le quad de Cocoach, réparé par Tony. Il passe partout, sauf sous la douche.', skins: [
         { id: 'quad-cocoach', nom: 'quad de Cocoach', image: 'ui/or-email/quad.webp', couleurs: ['#c8303f', '#f6d27a'], exclusif: false, obtenir: 'Mission 15 de Saint-Barth, « Le quad »' },
       ] },
+      // Gagnés par une quête annexe (Corentin, 14/12/2026) : le skate (le skateur de Washington Square, New York) et la
+      // pirogue (le pêcheur du Port, Saint-Barth). Une quête annexe qui donne un véhicule le débloque (vehiculesDebloques).
+      { id: 'skate', type: 'vehicule', nom: 'Skate', destination: 'usa', phrase: 'Le véhicule secret de New York. Quatre roues, zéro frein, beaucoup de style.', skins: [
+        { id: 'skate-base', nom: 'skate de Brooklyn', image: 'ui/or-email/skate.webp', couleurs: ['#e8b64c', '#113772'], exclusif: false, obtenir: 'Le skateur de Washington Square, à New York' },
+      ] },
+      { id: 'pirogue', type: 'vehicule', nom: 'Pirogue', destination: 'sbh', phrase: 'La pirogue du pêcheur du Port. Sur l’eau, elle file jusqu’au large ; sur la route, elle fait rire.', skins: [
+        { id: 'pirogue-base', nom: 'pirogue du pêcheur', image: 'ui/or-email/pirogue.webp', couleurs: ['#8a5a2b', '#e8b64c'], exclusif: false, obtenir: 'Le pêcheur du Port, à Saint-Barth' },
+      ] },
       // À venir avec leurs destinations (vision du 11/12) : jamais montrés au stand tant qu'ils ne sont pas débloqués.
       // Dans l'aperçu d'essai seulement, ils sont tous là, déjà achetés (Corentin, 15/12/2026 : pour les tester).
-      { id: 'skate', type: 'vehicule', nom: 'Skate', destination: 'usa', avenir: true, phrase: 'Le véhicule secret de New York. Quatre roues, zéro frein, beaucoup de style.', skins: [
-        { id: 'skate-base', nom: 'skate de Brooklyn', image: 'ui/or-email/skate.webp', couleurs: ['#e8b64c', '#113772'], exclusif: false, obtenir: 'Une quête secrète de New York (à venir)' },
-      ] },
+      // Le 4×4 viendra avec le rallye Paris-Dakar (Sénégal) ; une allure « pirogue de Gorée » aussi (Corentin, 14/12/2026).
       { id: 'velo', type: 'vehicule', nom: 'Vélo', destination: 'japon', avenir: true, phrase: 'Au Japon, on va au dojo à vélo. Même les champions de sumo. Surtout eux.', skins: [
         { id: 'velo-base', nom: 'vélo de Tokyo', image: 'ui/or-email/velo.webp', couleurs: ['#e5394a', '#f6d27a'], exclusif: false, obtenir: 'Une quête du Japon (à venir)' },
       ] },
       { id: 'buggy', type: 'vehicule', nom: 'Buggy', destination: 'russie', avenir: true, phrase: 'Il roule dans la neige, la boue et les flaques. Le chauffage, lui, est en option.', skins: [
         { id: 'buggy-base', nom: 'buggy de Sibérie', image: 'ui/or-email/buggy.webp', couleurs: ['#2f6fd0', '#e8b64c'], exclusif: false, obtenir: 'Une quête de Russie (à venir)' },
       ] },
-      { id: '4x4', type: 'vehicule', nom: '4×4 de safari', destination: 'afrique', avenir: true, phrase: 'Pour aller voir les lions. Ou pour arriver au tournoi avant eux.', skins: [
-        { id: '4x4-base', nom: '4×4 de safari', image: 'ui/or-email/4x4.webp', couleurs: ['#d9b26a', '#7a5416'], exclusif: false, obtenir: 'Une quête d’Afrique (à venir)' },
-      ] },
-      { id: 'pirogue', type: 'vehicule', nom: 'Pirogue', destination: 'afrique', avenir: true, phrase: 'Le véhicule secret de l’Afrique. Sur l’eau, elle file ; sur la route, elle fait rire.', skins: [
-        { id: 'pirogue-base', nom: 'pirogue du fleuve', image: 'ui/or-email/pirogue.webp', couleurs: ['#8a5a2b', '#e8b64c'], exclusif: false, obtenir: 'Une quête secrète d’Afrique (à venir)' },
+      { id: '4x4', type: 'vehicule', nom: '4×4 du rallye', destination: 'afrique', avenir: true, phrase: 'Le 4×4 du rallye Paris-Dakar. Du sable, des dunes, et l’arrivée au bord du lac Rose.', skins: [
+        { id: '4x4-base', nom: '4×4 du rallye', image: 'ui/or-email/4x4.webp', couleurs: ['#d9b26a', '#7a5416'], exclusif: false, obtenir: 'Le rallye Paris-Dakar, au Sénégal (à venir)' },
       ] },
     ] as { id: string; type: 'parachute' | 'vehicule'; nom: string; destination: string | null; phrase?: string; avenir?: boolean; skins: { id: string; nom: string; image: string; couleurs: [string, string]; exclusif: boolean; obtenir: string }[] }[],
     quetes: [
@@ -3954,6 +3958,18 @@ export const REGLES = {
         propose: 'Toi ! Oui, toi, le coach ! J’ai gagné une trottinette dorée à un tirage au sort, mais je suis trop pressé pour apprendre à freiner. Elle est à toi. Signe ici… non, pas le temps : prends-la.',
         prendre: 'Prendre la trottinette dorée', merci: 'Elle brille tellement que les taxis s’arrêtent. Change d’allure chez moi quand tu veux… si j’ai le temps.',
         plus: 'Tu roules déjà ? Alors voilà une allure qui en jette : la trottinette dorée de champion.' },
+      // Le skate (Corentin, 14/12/2026) : un défi du skateur de Washington Square, qui donne son skate.
+      { id: 'skate-washington', perso: 'ny-skateur', lieu: 'newyork', titre: 'Le défi du skateur', apresMission: 0, donne: 'skate', skin: 'skate-base',
+        objectif: 'À New York, un jeune skateur de Washington Square lance un défi aux lutteurs.',
+        propose: 'Hé, le coach ! Ici, on dit que les lutteurs tombent tout le temps. Toi, tu sais tomber sans te faire mal, non ? Alors monte sur ma planche et fais le tour du square. Si tu restes debout, elle est à toi : j’en ai une neuve.',
+        prendre: 'Relever le défi', merci: 'Pas une seule chute ! Le skate est à toi. Touche le bouton Véhicule : à New York, il roule gratuitement. Au stand, pour 500 pièces, il roule partout.',
+        plus: 'Tu as déjà un skate ? Alors garde celui-là en souvenir de Washington Square.' },
+      // La pirogue (Corentin, 14/12/2026) : le pêcheur du Port de l'Île principale, dès l'arrivée à Saint-Barth.
+      { id: 'pirogue-pecheur', perso: 'port-pecheur', lieu: 'ile', titre: 'La pirogue du pêcheur', apresMission: 0, donne: 'pirogue', skin: 'pirogue-base',
+        objectif: 'Au Port de l’Île principale, un vieux pêcheur cherche à qui confier sa pirogue.',
+        propose: 'Bonjour, Coach. Ma pirogue m’a porté quarante ans sur ces eaux, mais mes bras sont fatigués. Cocoach venait pêcher avec moi, avant de partir. Il disait : « Depuis le large, on voit l’île en entier. » Prends-la, et va voir s’il avait raison.',
+        prendre: 'Prendre la pirogue', merci: 'Approche-toi de l’eau et touche le bouton Véhicule. Tu peux aller jusqu’au large, mais pas descendre en pleine mer : ramène-la sur une plage. Et au stand du Port, pour 500 pièces, elle te suit sur toutes les cartes.',
+        plus: 'Tu as déjà une pirogue ? Alors garde la mienne : elle porte bonheur.' },
     ] as { id: string; perso: string; lieu: string; titre: string; apresMission: number; donne: string; skin: string; objectif: string; propose: string; prendre: string; merci: string; plus: string }[],
     // Changer de toile, chez celui qui l'a donnée : « Prendre la {nom} ». `faite` : ce qu'il dit une fois la quête faite.
     mots: { choisir: 'Prendre la {nom}', choisie: 'Tu voles avec la {nom}.', faite: 'Alors, ce vol ? Tu peux changer de toile quand tu veux : passe me voir.' },

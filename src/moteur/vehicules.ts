@@ -1,9 +1,10 @@
 // Les véhicules et leur stand (Corentin, 14/12/2026 ; plan : docs/monde-ouvert/plan-5-idees-iphone.md § 4). Règles
 // sans affichage ; chiffres et textes : REGLES.monde.vehicules ; catalogue (véhicules, allures) : REGLES.equipements.
 // - Un véhicule se débloque par une quête de sa destination (le quad : mission 15 de Saint-Barth ; la trottinette :
-//   offerte à New York). Débloqué, il roule gratuitement dans sa destination.
+//   offerte à New York ; le skate : le skateur de Washington Square ; la pirogue : le pêcheur du Port de Saint-Barth).
+//   Débloqué, il roule gratuitement dans sa destination.
 // - Le stand (Port de l'Île principale, New York) ne vend que les véhicules déjà débloqués : 500 pièces, et le véhicule
-//   roule alors sur toutes les cartes. Un véhicule « à venir » (skate, vélo, buggy, 4×4, pirogue) n'est jamais montré.
+//   roule alors sur toutes les cartes. Un véhicule « à venir » (vélo, buggy, 4×4 du rallye) n'est jamais montré.
 // - On roule dehors seulement : jamais dans une salle (un lieu à murs) ni sur un pont.
 // - Plusieurs véhicules utilisables ici : le joueur choisit (rester appuyé sur le bouton Véhicule) ; sinon le premier.
 import { REGLES } from './config';
@@ -26,6 +27,13 @@ const visible = (o: { avenir?: boolean }, g: Garage): boolean => !o.avenir || !!
 export function garageEssai(choisi: string | null = null): Garage {
   const tous = tousLesVehicules().map((o) => o.id);
   return { debloques: tous, partout: tous, choisi, essai: true };
+}
+
+/** Les véhicules débloqués : la trottinette (offerte), le quad (mission 15 de Saint-Barth, `quad`), et chaque véhicule
+ *  reçu par une quête annexe d'équipement (le skate, la pirogue : il est dans `possede`). */
+export function vehiculesDebloques(e: EtatEquipements | undefined, quad: boolean): string[] {
+  const recus = (e?.possede ?? []).filter((id) => equipement(id)?.type === 'vehicule');
+  return [...new Set(['trottinette', ...(quad ? ['quad'] : []), ...recus])];
 }
 
 /** Les véhicules du catalogue, dans l'ordre (les « à venir » compris). */

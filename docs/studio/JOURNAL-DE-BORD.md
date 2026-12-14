@@ -828,3 +828,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   moteur avec la même graine que l'affichage (`graineBoite`, `objetsDeToit`, src/moteur/ville.ts). Appris : un décor
   placé « au hasard » à l'affichage doit tirer son hasard d'une règle du moteur, sinon il ne peut pas avoir de collision.
 
+### 14/12/2026 — Les véhicules reliés à l'histoire (discussion « beautiful-cori »)
+- Vérification demandée par Corentin : chaque véhicule doit venir d'une quête cohérente avec le scénario. Avant, seuls
+  la trottinette (offerte) et le quad (mission 15) se gagnaient ; les quêtes d'équipement ne donnaient que des allures.
+- Fait (QCM) : quête du skate (skateur de Washington Square), quête de la pirogue (pêcheur du Port, lien avec Cocoach),
+  4×4 renommé « 4×4 du rallye » (Paris-Dakar, Sénégal, à venir). Règle : une quête annexe qui donne un véhicule le
+  débloque (`vehiculesDebloques`, src/moteur/vehicules.ts, testée).
+- Appris : un nouveau personnage se pose à côté des autres éléments à toucher ; sinon la bulle choisit le plus proche
+  (le pêcheur était d'abord dans la cabane du Port, le skateur trop près du Mur des amis). Vérifier au doigt.

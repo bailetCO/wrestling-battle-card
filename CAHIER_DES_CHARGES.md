@@ -1932,8 +1932,12 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   `REGLES.equipements` ; réglages : `REGLES.monde.parachute` ; règles : `src/moteur/parachute.ts`,
   `src/moteur/equipements.ts` ; tests : `tests/parachute.test.ts`, `tests/equipements.test.ts`. **Le stand de véhicules** (Corentin,
   14/12/2026) : deux stands (Port de l'Île principale, toit de New York). Il ne montre que les véhicules **débloqués par
-  les quêtes** (trottinette : New York ouvert ; quad : après la mission 15) ; les véhicules « à venir » ne sont jamais
-  montrés. Débloqué = gratuit dans sa destination (trottinette : USA ; quad : Saint-Barth). Acheté (**500 pièces**) =
+  les quêtes** (trottinette : New York ouvert ; quad : après la mission 15 ; **skate** : quête annexe « Le défi du
+  skateur », un jeune skateur de Washington Square à New York ; **pirogue** : quête annexe « La pirogue du pêcheur », le
+  vieux pêcheur du Port de l'Île principale, dès l'arrivée à Saint-Barth — Corentin, 14/12/2026) ; une quête annexe qui
+  donne un véhicule le débloque (`vehiculesDebloques`). Les véhicules « à venir » (vélo, buggy, **4×4 du rallye** —
+  rallye Paris-Dakar, Sénégal) ne sont jamais montrés ; une allure « pirogue de Gorée » viendra avec le Sénégal.
+  Débloqué = gratuit dans sa destination (trottinette et skate : USA ; quad et pirogue : Saint-Barth). Acheté (**500 pièces**) =
   utilisable sur **toutes les cartes**, dehors seulement (jamais dans une salle ni sur un pont). **Appui long** (500 ms)
   sur le bouton du véhicule : fenêtre « Choisir mon véhicule » ; appui court : monter ou descendre ; l'image du bouton
   suit le véhicule choisi. Skin exclusif : la trottinette dorée de champion (quête du courtier de New York). Sauvegarde :

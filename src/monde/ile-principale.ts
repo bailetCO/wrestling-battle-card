@@ -94,6 +94,8 @@ export const BATIMENTS: Batiment[] = [
   // (src/moteur/ile-evenement.ts ; la page le cache le reste du temps).
   maison('port-bateau', 'Bateau des événements', null, -45.6, 9.6, 2.4, 1.2, 1.4, 'nord', { vers: { lieu: 'evenement', objet: 'evenement-bateau' }, verbe: 'Embarquer · Île d’événement' }),
   // Le Rival (src/moteur/rival.ts), près du bateau quand un événement démarre.
+  // Le pêcheur du Port (Corentin, 14/12/2026) : il donne sa pirogue (quête annexe « La pirogue du pêcheur »).
+  perso('port-pecheur', 'Le vieux pêcheur', -41.6, 8.8, 'sud', 'Le large, Coach… c’est là qu’on comprend une île.'),
   perso('rival-evenement', 'Enzo Varga, le rival', -48, 3.6, 'sud', 'Tiens, tiens…', [{ nom: 'Combattre', action: 'rivalMonde' }]),
   // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
   { ...perso('coureur-ile', 'Le Coureur', 60, 0, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
