@@ -358,11 +358,11 @@ function avecObjetsDeLutte(lieu: Lieu, t: Terrain, plantes: Decor[]): Decor[] {
     }
     if (pose) out.push(pose);
   }
-  // Le tapis roulé, derrière le vieux tapis : trois appuis le long du rouleau, tournés comme le dessin (objets-lutte.ts).
+  // Le tapis roulé, derrière le vieux tapis : quatre appuis le long du rouleau, tournés comme le dessin (objets-lutte.ts).
   const parties: Decor[] = [];
   for (const o of out) if (o.objet === 'tapis') {
     const R = O.modeles.tapis.rouleau, a = o.angle ?? 0, c = Math.cos(a), s = Math.sin(a);
-    for (const lx of [-1, 0, 1].map((k) => (k * (R.long - 2 * R.r)) / 2)) parties.push({ type: 'lutte', de: 'tapis', x: o.x + lx * c - R.recul * s, z: o.z - lx * s - R.recul * c, r: R.r, taille: R.r, haut: 2 * R.r });
+    for (const lx of [-1.5, -0.5, 0.5, 1.5].map((k) => (k * (R.long - 2 * R.r)) / 3)) parties.push({ type: 'lutte', de: 'tapis', x: o.x + lx * c - R.recul * s, z: o.z - lx * s - R.recul * c, r: R.r, taille: R.r, haut: 2 * R.r });
   }
   return [...plantes.filter((o) => !out.some((p) => gene(o, p.x, p.z, { place: p.taille, bloque: p.r }))), ...out, ...parties];
 }
@@ -403,6 +403,15 @@ export function collisionner(pos: Position, batiments: readonly Batiment[], limi
     return { x: Math.min(Math.max(x, -mx), mx), z: Math.min(Math.max(z, -mz), mz) };
   }
   return resterSurIle({ x, z });
+}
+
+/** Vrai si le personnage, au point `pos`, serait dans l'un des éléments `batiments` (les mêmes règles que `collisionner`,
+ *  sans le bord du lieu ni le décor). Sert aux traces du guidage, face aux personnages qui se promènent. */
+export function dansUnBatiment(pos: Position, batiments: readonly Batiment[]): boolean {
+  const r = REGLES.monde.rayonPerso;
+  return batiments.some((b) => !b.plat && (b.rond
+    ? Math.hypot(pos.x - b.x, pos.z - b.z) < b.l / 2 + r
+    : Math.abs(pos.x - b.x) < b.l / 2 + r && Math.abs(pos.z - b.z) < b.p / 2 + r));
 }
 
 // La maison dont la porte est la plus proche, si le personnage est à moins de distancePorte ; sinon null.

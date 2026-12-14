@@ -81,15 +81,15 @@ test('objets de lutte : on marche sur le tapis et dans le cercle, le tapis roul�
       if (o.objet === 'cercle') { cercles++; continue; }
       tapis++;
       const parts = decor.filter((x) => x.de === 'tapis' && Math.hypot(x.x - o.x, x.z - o.z) < R.recul + R.long);
-      assert.equal(parts.length, 3, `${id} : le tapis roulé a ses trois appuis`);
+      assert.equal(parts.length, 4, `${id} : le tapis roulé a ses quatre appuis`);
       for (const q of parts) {
         assert.ok(Math.abs(Math.hypot(q.x - o.x, q.z - o.z) - Math.hypot(R.recul, 0)) < R.long / 2 + 1e-6, `${id} : appui à sa place`);
         const p = { x: q.x, z: q.z + 0.05 }, c = collisionner(p, [], bordDe(l), decor), libre = collisionner(p, [], bordDe(l));
         assert.ok(Math.hypot(c.x - libre.x, c.z - libre.z) > 0.3, `${id} : on traverse le tapis roulé`);
       }
       // Les appuis sont derrière le tapis, du côté opposé à l'arrivée du joueur (le dessin le pose à -recul en z).
-      const milieu = parts[1], vers = Math.atan2(l.depart.x - o.x, l.depart.z - o.z);
-      assert.ok(Math.abs(Math.hypot(milieu.x - (o.x - Math.sin(vers) * R.recul), milieu.z - (o.z - Math.cos(vers) * R.recul))) < 1e-6, `${id} : le rouleau suit le dessin`);
+      const milieu = { x: parts.reduce((s, q) => s + q.x, 0) / 4, z: parts.reduce((s, q) => s + q.z, 0) / 4 }, vers = Math.atan2(l.depart.x - o.x, l.depart.z - o.z);
+      assert.ok(Math.hypot(milieu.x - (o.x - Math.sin(vers) * R.recul), milieu.z - (o.z - Math.cos(vers) * R.recul)) < 1e-6, `${id} : le rouleau suit le dessin`);
     }
   }
   assert.ok(tapis >= 3 && cercles >= 1, `tapis : ${tapis}, cercles : ${cercles}`);

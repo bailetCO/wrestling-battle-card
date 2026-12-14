@@ -68,7 +68,7 @@ test('caméra : derrière et au-dessus du personnage, elle le rattrape en douceu
 });
 
 // ---------- Étape 2 : l'Île principale ----------
-import { avancerSurIle, batimentProche, collisionner, type Batiment } from '../src/moteur/monde';
+import { avancerSurIle, batimentProche, collisionner, dansUnBatiment, type Batiment } from '../src/moteur/monde';
 import { BATIMENTS, DEPART } from '../src/monde/ile-principale';
 import { LIEUX } from '../src/monde/lieux';
 import { themeFenetre, MATIERES_FENETRE, EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar, nomEtRole, duoDe, lireRencontres, dejaRencontre } from '../src/moteur/monde';
@@ -760,4 +760,24 @@ test('Monde : un nom ne passe pas non plus sous le bouton Montre, à droite sous
   assert.equal(etiquetteSousBoutons({ x: 330 - w / 2 - Z.marge - 1, y, w }, zone), false, 'à gauche du bouton : visible');
   assert.equal(etiquetteSousBoutons({ x: 330, y: 200 + libre, w }, zone), false, 'sous le bouton : visible');
   assert.equal(etiquetteSousBoutons({ x: 330, y, w }, Z), false, 'sans bouton Montre mesuré : rien ne change');
+});
+
+// Revue des corrections de la vague 4 (14/12/2026) : les traces du guidage vérifient les promeneurs à part, sans le bord
+// du lieu. `dansUnBatiment` dit la même chose que `collisionner` (déplacé ou non), même loin du centre d'une grande île
+// (l'ancien bord rond de 29 m faisait disparaître les traces au-delà).
+test('Monde : dansUnBatiment suit les règles de collisionner, sur toute la surface des grandes îles', () => {
+  let loin = 0, dedans = 0;
+  for (const id of ['ile', 'competition', 'sociale', 'montagne', 'sable', 'lutteurs']) {
+    const l = LIEUX[id], bord = bordDe(l);
+    for (let x = -70; x <= 70; x += 1.3) for (let z = -70; z <= 70; z += 1.3) {
+      const p = { x, z }, seul = collisionner(p, [], bord);
+      if (seul.x !== x || seul.z !== z) continue; // hors de l'île : le bord seul le déplace
+      const c = collisionner(p, l.objets, bord), bouge = c.x !== x || c.z !== z;
+      assert.equal(dansUnBatiment(p, l.objets), bouge, `${id} (${x.toFixed(1)}, ${z.toFixed(1)})`);
+      if (Math.hypot(x, z) > 29) loin++;
+      if (bouge) dedans++;
+    }
+    assert.equal(dansUnBatiment({ x: 60, z: 60 }, []), false, `${id} : sans personne, tout est libre`);
+  }
+  assert.ok(loin > 500 && dedans > 50, `points loin du centre : ${loin}, dans un élément : ${dedans}`);
 });

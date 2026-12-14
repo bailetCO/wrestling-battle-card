@@ -642,3 +642,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Point fragile : le robot de la montre (`MONTRE=1`) attend encore Malik comme premier but, alors que la mission 1 est
   « Le champion de la place » (Quentin). Ses défauts existaient avant ce lot (vérifié sur 4b585b0b) ; deux autres vont
   et viennent selon le minutage. À mettre à jour avec la discussion « histoire guidée ».
+- Erreur et réparation (14/12/2026) : ma propre correction des traces dorées oubliait le bord du lieu en vérifiant les
+  promeneurs. `collisionner` sans bord ramène tout dans l'ancienne île ronde de 29 m : au-delà, plus aucune trace, sur
+  toutes les grandes îles et à New York. Ni les 2282 tests ni le robot du guidage ne l'ont vu ; deux relecteurs
+  indépendants de mes corrections l'ont trouvé tous les deux. Réparé avec `dansUnBatiment` (sans bord) et un test qui
+  le compare à `collisionner` sur toute la surface des grandes îles. Leçon : faire relire aussi les corrections d'une
+  relecture, et ne jamais appeler `collisionner` sans `bordDe(lieu)` (son bord par défaut est l'ancienne île).
