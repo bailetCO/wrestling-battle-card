@@ -1127,7 +1127,8 @@ export const REGLES = {
     bandeauMs: 4500,
     seuils: { pont: 1, route: 2, proches: 2, corentin: 3, piecesBoutique: 15, cartesEquipe: 2 },
     cibles: {
-      accueil: 'club-malik', premierCombat: 'club-malik', premiereVictoire: 'nations-entree', recompense: 'vestiaire-coffre', cadeau: 'lettres', colis: 'lettres',
+      accueil: 'quentin', premierCombat: 'club-malik', // accueil : la mission 1 de l'histoire (Quentin)
+      premiereVictoire: 'nations-entree', recompense: 'vestiaire-coffre', cadeau: 'lettres', colis: 'lettres',
       equipe: 'club-tapis', fusion: 'forge-enclume', boutique: 'boutique-boosters', club: 'club-bureau', premierPont: 'port-navette',
       route: 'nations-entree', malik: 'club-malik', maman: 'maman-coco', corentin: 'corentin-createur', nouveautes: 'piste-hall', mondeSuivant: 'piste-hall',
       quete: 'quetes', noel: 'evenement-tournoi-panneau', championnat: 'competition-championnat', carriere: 'nations-entree',

@@ -81,6 +81,14 @@ await ctx.route('**/*', (r) => {
 // CAMERA=1 : le robot essaie la caméra de suivi et le monde en boule (sinon vue de haut, monde plat : le plus rapide).
 if (process.env.CAMERA) await ctx.addInitScript(() => { window.__robotCamera = true; });
 await ctx.addInitScript(() => { window.__robot = true; });
+// Régler la sauvegarde fictive au début de la page suivante, avant que le jeu ne la lise (`reglerAuChargement`) : la
+// page qu'on quitte peut encore sauvegarder entre une écriture du robot et son rechargement (vu sur la montre, 14/12/2026).
+await ctx.addInitScript(() => {
+  const r = sessionStorage.getItem('__reglerAuChargement');
+  if (!r) return;
+  sessionStorage.removeItem('__reglerAuChargement');
+  try { const { effacer, poser } = JSON.parse(r), c = JSON.parse(localStorage.getItem('wbc-collection-v1')); for (const k of effacer) delete c[k]; Object.assign(c, poser); localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); } catch { /* pas de partie */ }
+});
 // Le combat de Malik se joue sur le tapis 3D (combat au chrono). Les anciens contrôles gardent le combat de cartes ;
 // TAPIS=1 essaie le tapis.
 if (process.env.TAPIS) await ctx.addInitScript(() => { window.__tapis3d = true; }); // le tapis 3D reste essayable : le combat par défaut est la BD
@@ -152,6 +160,8 @@ const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-
 // window.__monde (aperçu seulement) : placer(x, z) pose le personnage, etat() donne le lieu et la position.
 // Aller tout droit à une scène d'essai (outils/apercu-jeu/scenes.ts) au lieu de refaire le chemin à pied. L'essai
 // général et les essais des ponts gardent la marche : c'est le trajet lui-même qu'ils vérifient.
+// Recharge la page en effaçant (`effacer` : des noms) et en posant (`poser`) des champs de la sauvegarde fictive.
+const reglerAuChargement = async (effacer, poser = {}) => { await p.evaluate((r) => sessionStorage.setItem('__reglerAuChargement', r), JSON.stringify({ effacer, poser })); await p.reload(); };
 const allerScene = async (id) => { await p.evaluate((h) => { location.hash = h; }, `#scene=${id}`); await p.reload(); await attendreMonde(60000); await pause(1500); };
 const va = async (pt) => { await p.evaluate(([a, b]) => window.__monde.placer(a, b), [pt.x, pt.z]); await pause(500); };
 const etat = () => p.evaluate(() => window.__monde ? window.__monde.etat() : null);
@@ -2940,15 +2950,20 @@ if (process.env.MONTRE) {
   await controleMontre('Arrivée (fin)'); await cliche('montre-arrivee-fin');
   await p.tap('.scene-montre [data-suite]'); await pause(600);
   verifier(!(await scene()), 'Arrivée : la scène ne se ferme pas');
-  // 2. La remise : le rond est là, sous la mini-carte, sans non-lu ; le but du moment parle du premier combat.
+  // 2. La remise : le rond est là, sous la mini-carte, la scène d'arrivée lue ; le but du moment est la mission 1 de
+  // l'histoire, Quentin (« Le champion de la place », 14/12/2026). D'autres messages (une récompense…) peuvent arriver
+  // dès la fin de la scène : seul celui de l'arrivée doit être lu.
+  const arriveeLue = async () => (await sauve()).montre?.messages?.find((m) => m.cle === 'accueil')?.lu === true;
+  const MISSION1 = /champion de la place/i;
   let r = await rond();
   console.log('rond :', JSON.stringify(r));
-  verifier(r && r.l >= 44 && r.h >= 44 && r.dans && r.nonLus === 0, `Remise : le rond de la montre n'est pas bon (${JSON.stringify(r)})`);
+  verifier(r && r.l >= 44 && r.h >= 44 && r.dans && await arriveeLue(), `Remise : le rond de la montre n'est pas bon, ou la scène d'arrivée reste non lue (${JSON.stringify(r)})`);
   verifier((await sauve()).montre?.recue, 'Remise : la montre n\'est pas notée dans la sauvegarde');
   const but = await p.evaluate(() => document.querySelector('.monde-objectif .mo-titre')?.textContent ?? '');
-  verifier(/Malik/.test(but), `Remise : le premier but n'est pas le premier combat chez Malik (${but})`);
+  verifier(MISSION1.test(but), `Remise : le premier but n'est pas la mission 1 (Quentin, ${but})`);
   await cliche('montre-remise');
-  // 3. « Y aller » depuis la montre : la fenêtre se ferme, la flèche part vers la Maison du club.
+  // 3. « Y aller » depuis la montre : la fenêtre se ferme, la flèche part vers Quentin (sur la place, dans ce lieu :
+  // la cible est alors confiée au guidage du monde).
   await p.tap('.monde-montre'); await pause(500);
   verifier(await p.$('.mt-montre .mi-principale [data-mi-aller]'), 'Montre : pas de mission principale avec « Y aller »');
   await controleMontre('Montre (remise)'); await cliche('montre-ecran-remise');
@@ -2959,7 +2974,7 @@ if (process.env.MONTRE) {
   verifier(!(await p.$('.mt-montre')), '« Y aller » : la montre ne se referme pas');
   const guide = await p.evaluate(() => ({ cible: window.__montre.cible(), guide: window.__montre.guide(), note: document.querySelector('.monde-note')?.hidden === false ? document.querySelector('.monde-note').textContent : null }));
   console.log('y aller :', JSON.stringify(guide));
-  verifier(guide.cible === 'club-malik' && guide.guide, `« Y aller » : la flèche ne part pas vers Malik (${JSON.stringify(guide)})`);
+  verifier(guide.cible === 'quentin' || guide.guide === 'quentin', `« Y aller » : la flèche ne part pas vers Quentin (${JSON.stringify(guide)})`);
   await pause(900); await cliche('montre-y-aller');
   // 4. Le premier combat gagné (passé) : Cocoach écrit. Le rond vibre, sa pastille compte, son visage s'affiche.
   await allerScene('club');
@@ -2972,7 +2987,8 @@ if (process.env.MONTRE) {
   verifier((await p.evaluate(() => window.__montre.faits().victoires)) >= 1, 'Montre : la victoire contre Malik n\'est pas comptée par la montre');
   await va(LOIN.club);
   for (let i = 0; i < 6 && (await carte()); i++) { await fermerCarte().catch(() => {}); await pause(300); }
-  await p.waitForFunction(() => { const n = document.querySelector('.monde-montre .mm-pastille'); return !!n && !n.hidden; }, null, { timeout: 40000 }).catch(() => note('Message : rien n\'arrive sur la montre après la première victoire'));
+  // Le message de la première victoire lui-même (d'autres, une récompense…, peuvent être déjà là).
+  await p.waitForFunction(() => window.__montre?.etat()?.messages?.some((m) => m.cle === 'premiereVictoire'), null, { timeout: 40000 }).catch(() => note('Message : rien n\'arrive sur la montre après la première victoire'));
   const arrive = await p.evaluate(() => ({ secoue: !!document.querySelector('.monde-montre')?.classList.contains('mm-secoue'), mot: document.querySelector('.monde-montre-note')?.hidden === false ? document.querySelector('.monde-montre-note').textContent : null, visage: !!document.querySelector('.monde-montre .mm-cadran.mm-parle') }));
   r = await rond();
   console.log('message :', JSON.stringify({ r, arrive }));
@@ -3000,33 +3016,41 @@ if (process.env.MONTRE) {
   await cliche('montre-lecture-fin');
   await p.tap('.scene-montre [data-passer]'); await pause(500);
   verifier(await p.$('.mt-montre .mt-fil'), 'Lecture : « Fermer » ne ramène pas à la conversation');
-  verifier(!(await p.$('.mt-montre .mt-message.mt-neuf')), 'Lecture : le message reste « non lu »');
+  // Les autres messages non lus de la conversation (une récompense…), lus de la même façon.
+  for (let i = 0; i < 4 && await p.$('.mt-montre .mt-message.mt-neuf [data-mt-lire]'); i++) {
+    await p.tap('.mt-montre .mt-message.mt-neuf [data-mt-lire]'); await pause(400);
+    for (let t = 0; t < 12 && (s = await scene()) && s.suite === 'Suite'; t++) { await p.tap('.scene-montre [data-suite]'); await pause(200); }
+    if (await scene()) { await p.tap('.scene-montre [data-passer]'); await pause(400); }
+  }
+  verifier(!(await p.$('.mt-montre .mt-message.mt-neuf')), 'Lecture : un message reste « non lu »');
   await cliche('montre-conversation-lue');
   await p.tap('.mt-montre [data-mt-retour]'); await pause(400);
   verifier(await p.$('.mt-montre .mt-conv'), 'Conversation : la flèche de retour ne ramène pas à la liste des conversations');
   await p.tap('.mt-montre [data-mp-fermer]'); await pause(400);
-  verifier(!/Malik/.test(await p.evaluate(() => document.querySelector('.monde-objectif .mo-titre')?.textContent ?? '')), 'But du moment : il reste sur le premier combat après la victoire');
+  verifier(MISSION1.test(await p.evaluate(() => document.querySelector('.monde-objectif .mo-titre')?.textContent ?? '')), 'But du moment : la mission 1 (Quentin) n\'est plus affichée alors qu\'elle n\'est pas faite');
+  // La pastille compte exactement les messages non lus (d'autres peuvent arriver pendant la lecture).
   r = await rond();
-  verifier(r && r.nonLus === 0, `Montre : la pastille ne s'efface pas une fois le message lu (${JSON.stringify(r)})`);
+  const nonLusSauves = ((await sauve()).montre?.messages ?? []).filter((m) => !m.lu).length;
+  const victoireLue = (await sauve()).montre?.messages?.find((m) => m.cle === 'premiereVictoire')?.lu === true;
+  verifier(r && r.nonLus === nonLusSauves && victoireLue, `Montre : la pastille ne suit pas les messages lus (${JSON.stringify(r)}, non lus : ${nonLusSauves}, victoire lue : ${victoireLue})`);
   // 6. Après une recharge : rien n'est rejoué, la montre et ses messages sont toujours là.
   await p.reload(); await attendreMonde(60000); await pause(2500);
   verifier(!(await scene()), 'Recharge : la scène d\'arrivée est rejouée');
   const m0 = (await sauve()).montre;
   verifier((await rond()) && m0.messages.length >= 2, 'Recharge : la montre ou ses messages ont disparu');
   // 7. Une partie neuve qui passe la scène : un appui sur « Passer », la montre est remise quand même.
-  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); delete c.montre; delete c.malik; c.victoires = 0; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); });
-  await p.reload(); await attendreMonde(60000);
+  await reglerAuChargement(['montre', 'malik'], { victoires: 0 });
+  await attendreMonde(60000);
   await p.waitForSelector('body > .scene-montre [data-passer]', { timeout: 15000 }).catch(() => note('Scène passée : la scène d\'arrivée ne revient pas pour une partie sans montre'));
   if (await p.$('body > .scene-montre [data-passer]')) { await p.tap('.scene-montre [data-passer]'); await pause(500); }
   verifier(!(await scene()), 'Scène passée : « Passer » ne ferme pas la scène');
   r = await rond();
-  verifier(r && r.nonLus === 0 && (await sauve()).montre?.recue, `Scène passée : la montre n'est pas remise (${JSON.stringify(r)})`);
-  verifier(await p.evaluate(() => /Malik/.test(document.querySelector('.monde-objectif .mo-titre')?.textContent ?? '')), 'Scène passée : le premier but n\'est pas affiché');
+  verifier(r && (await sauve()).montre?.recue && await arriveeLue(), `Scène passée : la montre n'est pas remise, ou la scène d'arrivée reste non lue (${JSON.stringify(r)})`);
+  verifier(MISSION1.test(await p.evaluate(() => document.querySelector('.monde-objectif .mo-titre')?.textContent ?? '')), 'Scène passée : le premier but (mission 1, Quentin) n\'est pas affiché');
   await cliche('montre-scene-passee');
   // 8. Un joueur qui avait déjà avancé (Corentin, 10/12/2026) : il voit la scène d'arrivée lui aussi, une fois ; ce
   // qu'il a déjà fait n'est pas rejoué ensuite.
-  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); delete c.montre; c.victoires = 3; localStorage.setItem('wbc-collection-v1', JSON.stringify(c)); });
-  await p.reload(); await attendreMonde(60000);
+  await reglerAuChargement(['montre'], { victoires: 3 }); await attendreMonde(60000);
   await p.waitForSelector('body > .scene-montre', { timeout: 15000 }).catch(() => note('Joueur avancé : la scène d\'arrivée ne se joue pas'));
   await pause(500);
   s = await scene();
@@ -3047,13 +3071,10 @@ if (process.env.MONTRE) {
   verifier(!(await scene()), 'Joueur avancé : la scène d\'arrivée est rejouée au retour');
   // 9. Celui qui avait reçu la montre avec l'ancien accueil court : la scène d'arrivée, une fois, à son retour ; rien de
   // sa montre n'est effacé (ses messages, ses déclencheurs, dont un déclencheur que cette version ne connaît pas).
-  await p.evaluate(() => {
-    const c = JSON.parse(localStorage.getItem('wbc-collection-v1')), j = c.montre.recue;
-    c.montre = { recue: j, messages: [{ cle: 'retrouvailles', texte: 'retrouvailles', version: 0, de: 'darius', jour: j, lu: true }, { cle: 'premiereVictoire', texte: 'premiereVictoire', version: 0, de: 'darius', jour: j, lu: true }],
-      partis: { retrouvailles: j, premiereVictoire: j, 'histoire@h0': j, 'futur@essai': j } };
-    localStorage.setItem('wbc-collection-v1', JSON.stringify(c));
-  });
-  await p.reload(); await attendreMonde(60000);
+  const j = (await sauve()).montre.recue;
+  await reglerAuChargement([], { montre: { recue: j, messages: [{ cle: 'retrouvailles', texte: 'retrouvailles', version: 0, de: 'darius', jour: j, lu: true }, { cle: 'premiereVictoire', texte: 'premiereVictoire', version: 0, de: 'darius', jour: j, lu: true }],
+    partis: { retrouvailles: j, premiereVictoire: j, 'histoire@h0': j, 'futur@essai': j } } });
+  await attendreMonde(60000);
   await p.waitForSelector('body > .scene-montre', { timeout: 15000 }).catch(() => note('Ancien accueil court : la scène d\'arrivée ne se joue pas au retour'));
   await pause(400);
   s = await scene();

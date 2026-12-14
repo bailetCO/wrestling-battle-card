@@ -648,3 +648,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   indépendants de mes corrections l'ont trouvé tous les deux. Réparé avec `dansUnBatiment` (sans bord) et un test qui
   le compare à `collisionner` sur toute la surface des grandes îles. Leçon : faire relire aussi les corrections d'une
   relecture, et ne jamais appeler `collisionner` sans `bordDe(lieu)` (son bord par défaut est l'ancienne île).
+- 14/12/2026 (choix de Corentin) : Darius garde ses 3 phrases « pour rire » ; l'illustration du voyage en bateau reste
+  (seule exception aux 17 fonds), et Claude peut déjà générer d'autres illustrations pour d'autres événements quand il
+  en faut. La scène d'arrivée garde Cocoach, mais son premier but suit l'histoire : Quentin, le champion de la place
+  (`REGLES.montre.cibles.accueil` : 'quentin').
+- Fait : le robot de la montre (`MONTRE=1`) suit les missions d'histoire (premier but Quentin, tous les messages non lus
+  lus, pastille comparée à la sauvegarde) : 0 défaut, deux passages de suite.
+- Erreur et réparation (robots) : la page qu'on quitte sauvegarde encore 3 ms après une écriture du robot, juste avant
+  le rechargement (la veille de la montre). Les étapes « partie sans montre » échouaient au hasard. Nouveau
+  `reglerAuChargement` dans `essai.mjs` : la sauvegarde fictive est réglée au début de la page suivante, avant que le
+  jeu ne la lise. Leçon : pour un robot, toujours régler la sauvegarde au chargement, jamais juste avant `reload()`.

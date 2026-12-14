@@ -142,7 +142,7 @@ permise que dans la dernière** ; `var(--email) padding-box, var(--oe-serti) bor
   | `cadre.webp` | cadre de fenêtre (étirable : bordure d'or égale sur les 4 côtés) |
   | `bouton-action.webp` | fond du gros bouton d'action (Parler, Combattre, Ouvrir…) |
   | `cadran.webp` | cadran de la Montre (6C) |
-  | `voyage-bateau.webp` | fond du voyage déguisé (11B) : seule illustration plein écran hors des 17 fonds, choisie dans l'audit premium |
+  | `voyage-bateau.webp` | fond du voyage déguisé (11B) : illustration plein écran hors des 17 fonds, choisie dans l'audit premium, gardée par Corentin le 14/12/2026. Il permet aussi d'en générer d'autres pour d'autres événements (Higgsfield, style Or & Émail, sans texte), chacune ajoutée à ce tableau |
 - Nouvelle image : fond transparent, style peint « jeu mobile », or chaud et bleu nuit, lumière en haut à gauche, sans texte ;
   donner en référence les icônes du jeu (`public/ui/icones/bouton-sac.webp`, `bouton-coffre.webp`) pour garder le même rendu.
 

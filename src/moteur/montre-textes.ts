@@ -80,7 +80,8 @@ export const MESSAGES_MONTRE: Record<string, readonly SceneMontre[]> = {
     d('Ne l’écoute pas, il dit ça à tous les nouveaux. Tiens, c’est pour toi : une montre connectée.', 'malin'),
     d('On t’écrira dessus : moi, Cocoach, les lutteurs de l’archipel. Elle garde aussi ton but du moment.'),
     c('Je t’écrirai aussi. Surtout quand tu perdras. Je dis ça, je dis rien.', 'malin'),
-    d('Ton premier but : gagner un combat. Malik t’attend au tapis de la Maison du club, juste au village.', 'content'),
+    // Le premier but suit la mission 1 de l'histoire (Corentin, 14/12/2026 : Cocoach reste dans cette scène).
+    d('Ton premier but : Quentin, le champion de la place, t’attend au village. Va le voir !', 'content'),
     d('Ouvre ta montre et touche « Y aller » : une flèche te montre le chemin. À toi de jouer !'),
   ]],
   // L'ancien accueil court du joueur qui avait déjà avancé. Il n'est plus envoyé (Corentin, 10/12/2026 : tout le monde
