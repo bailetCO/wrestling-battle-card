@@ -40,7 +40,7 @@ import { dentelle, frangeEcume } from './eau';
 import { dessinerObjetsLutte } from './objets-lutte';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, plateforme, rayonTerrain, resterSurTerrain, sentiersDuTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
-import { avancerSurIle, batimentProche, dansUnBatiment, ecarterIcones, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
+import { avancerSurIle, batimentProche, gesteCourse, motAction, dansUnBatiment, ecarterIcones, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { creerHasard } from '../moteur/hasard';
 import { etiquettePont, verbePont } from '../moteur/destination-pont';
 import { arriverZone, avancerZone, jaugeZone, zoneMontree, zoneVide } from '../moteur/entree-zone';
@@ -65,7 +65,7 @@ export interface EtatMonde { lieu: string; x: number; z: number; angle?: number;
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; regler: (r: ReglagesMonde) => void;
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; /** Le bouton COURIR : allumé, le moindre glissement fait courir. */ courir: (oui: boolean) => void; regler: (r: ReglagesMonde) => void;
   /** L'action de lutte du joueur (règles : src/moteur/action-monde.ts), puis le relevé des deux (src/moteur/releve.ts). `jouerAction` : la joue sur ce
    * personnage, commandes figées jusqu'à ce que le joueur soit relevé ; rend vrai quand le personnage est relevé lui aussi (faux : impossible). Avec `instant`
    * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `parle` : appelée une fois, quand le personnage commence à se relever (sa phrase). `dire` : la phrase du personnage, au-dessus de lui.
@@ -86,6 +86,8 @@ export interface OptionsMonde {
   // Le joueur arrive devant un élément qui a une petite fenêtre (meuble, panneau, personnage), ou s'en éloigne
   // (null) : la page affiche ou retire la fenêtre. Les portes et paillassons gardent la bulle, gérée ici.
   devant?: (b: Batiment | null) => void;
+  /** Le gros bouton d'action appuyé devant un élément qui a sa fenêtre (un personnage, un objet) : l'ouvrir. */
+  ouvrir?: (b: Batiment) => void;
   depart?: EtatMonde | null; // reprendre là où le joueur était
   surLieu?: (nom: string, id: string) => void; // le lieu a changé
   reglages?: ReglagesMonde; // la caméra (haut, dos) et la forme du monde (plat… planète) choisies par le joueur
@@ -1071,6 +1073,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   trottinette.visible = false;
   corps.add(trottinette);
   let roule = false; // le joueur est sur sa trottinette
+  let court = false; // le bouton COURIR est allumé
   corps.scale.setScalar(E);
   corps.position.y = SOL;
   corps.rotation.order = 'YXZ'; // il se tourne, puis se penche (action de lutte)
@@ -1334,6 +1337,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const agir = () => {
     const b = devant;
     if (!b) return;
+    if (ouvreFenetre(b)) return options.ouvrir?.(b);
     if (b.interieur && LIEUX[b.interieur]) charger(b.interieur);
     else if (b.sortie || b.vers) { // dehors, un pas devant la porte du bâtiment ; ou de l'autre côté d'un passage
       // Entré depuis une grande carte (New York) : on ressort sur elle, devant le même bâtiment.
@@ -1484,7 +1488,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Caméra de suivi : « vers le haut de l'écran » veut dire « droit devant la caméra ».
     const vue = cameraDuLieu(reglages.camera, !!lieu.limite);
     const geste = libre ? gesteSurCarte(doigt.x - doigt.x0, doigt.y - doigt.y0, vue === 'haut' ? LACET_NORD : lacet) : { dx: 0, dy: 0 };
-    perso = avancerSurIle(perso, geste.dx, geste.dy, dt, durs, bordDe(lieu), obstacles, roule);
+    const pas = court && !roule ? gesteCourse(geste.dx, geste.dy) : geste;
+    perso = avancerSurIle(perso, pas.dx, pas.dy, dt, durs, bordDe(lieu), obstacles, roule);
     lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif, regard.retour);
     tangage = tangageSuivant(tangage, dt, regard.retour && !regard.actif);
     if (regard.retour && retourFini(lacet, perso.angle, tangage)) regard.retour = false;
@@ -1819,8 +1824,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     if (proche !== devant) {
       devant = proche;
       const fenetre = !!proche && ouvreFenetre(proche);
-      bulle.hidden = !proche || fenetre;
-      if (proche && !fenetre) bulle.textContent = verbePont(proche, LIEUX) ?? verbeDe(proche);
+      // Le gros bouton orange (écran du monde au plan complet, 14/12/2026) : un seul mot, pour tout ce qui est devant ;
+      // la phrase entière (« Parler · Quentin ») reste pour la lecture d'écran.
+      bulle.hidden = !proche;
+      if (proche) { bulle.textContent = motAction(proche); bulle.setAttribute('aria-label', verbePont(proche, LIEUX) ?? verbeDe(proche)); }
       options.devant?.(fenetre ? proche : null);
     }
     animerZone(dt, maintenant);
@@ -1865,6 +1872,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
     heure(date: Date | null) { heureForcee = date; reglerCiel(); },
     rouler(oui: boolean) { roule = oui && peutRouler(lieu); trottinette.visible = roule; return roule; },
+    courir(oui: boolean) { court = oui; },
     // La caméra et la forme du monde choisies par le joueur (réglage dans la Maison de Coco).
     holo(e: HTMLElement | null, pres: string | null = null) {
       if (holoSuivi && holoSuivi.e !== e) holoSuivi.e.remove();

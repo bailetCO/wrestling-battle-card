@@ -330,6 +330,11 @@ export const REGLES = {
     machine: { pasMs: 18, pasMinMs: 6, dureeMaxMs: 1400, longueurMin: 12 },
     // Le ruban de mission (5A) : sa gélule de distance se cache tout près du but (mètres).
     mission: { distanceCacheeM: 3 },
+    // L'écran du monde au plan complet (Corentin, 14/12/2026 ; guide de style § 1, maquette « Or & Émail — le monde ») :
+    // le gros bouton orange d'action porte un seul mot (`mots`), selon ce qui est devant le joueur ; on s'approche, il
+    // apparaît, on appuie, la fenêtre s'ouvre (plus de fenêtre qui s'ouvre toute seule). COURIR : appuyé, le moindre
+    // glissement du doigt fait courir.
+    ecran: { mots: { parler: 'Parler', entrer: 'Entrer', sortir: 'Sortir', traverser: 'Traverser', lutter: 'Lutter', ramasser: 'Ramasser', ouvrir: 'Ouvrir', voir: 'Voir' }, courir: 'Courir', boutique: 'Boutique : acheter des pièces' },
     rideau: { fermeMs: 260, tenuMs: 120, ouvreMs: 380 },
     titreLieu: { dureeMs: 2600, revoirApresMs: 120_000 },
     // - voyage : le voyage déguisé en bateau (audit 11B) : dureeMs à l'écran, le lieu change à partirA de la durée

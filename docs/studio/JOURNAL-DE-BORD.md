@@ -667,6 +667,40 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   3ᵉ chiffre est un zoom qui divise la distance de la caméra (1 = normal, 0,85 = un peu plus loin), pas une distance en
   mètres (11 colle la caméra au dos du joueur).
 
+### 14/12/2026 : films des illustrations de combat (essai) et double-jambe redessiné
+- Demande fusion 254 fusionnée par Corentin ; « Publier le jeu » réussi sur main, branche remise à jour.
+- Essai de 4 films (Grok Video Lite, 3 s, 3 crédits chacun) : rendu bon ; un mur du fond a reçu des anneaux olympiques
+  (projection), accepté pour cette fois par Corentin. À surveiller sur chaque film.
+- Double-jambe (02) redessiné : la tête de l'attaquant était entre les jambes. Règles dans `outils/films-combat/LISEZ-MOI.md`
+  et au guide § 7 (tête contre la hanche, poignet de l'arbitre, mêmes visages).
+- Leçon : pour un film qui part d'une image et finit sur une autre, **MiniMax H3 Max** (7,5 crédits) respecte les deux ;
+  Seedance 2.0 Mini les prend seulement comme inspiration (2 crédits perdus). L'envoi direct vers Higgsfield est bloqué :
+  importer depuis raw.githubusercontent.com (pousser l'image sur la branche d'abord).
+- Petite retouche locale (Python, teinte) plutôt qu'une nouvelle génération pour corriger une couleur de poignet.
+
+### 14/12/2026 : erreur de langue
+- Erreur : plusieurs réponses à Corentin rendues en anglais en fin de discussion longue. Réparation : **toutes les réponses
+  à Corentin sont en français**, sans exception (rappel de Corentin, 14/12/2026), même après un résumé de la discussion.
+- Correction de l'écran « Remets ton téléphone droit » (clavier ouvert = faux paysage) : `src/page/orientation.ts`.
+
+### 14/12/2026 — Combats 3D : recherche et 5 maquettes (en attente du choix de Corentin)
+- Recherche sur 28 jeux (Shadow Fight 4, Marvel Contest of Champions, WWE Mayhem, WWE Champions, jeux de sumo, Genshin…) et 19 techniques d'animation, puis 5 idées vérifiées sur le vrai code : https://claude.ai/artifact/GMdMgreJmKBKA2kNxZRLiB
+- Brique commune à toutes : le « clip à deux » (une prise pour les deux lutteurs, en 3 versions réussie / bloquée / contrée, mains posées par IK). Le code n'a encore ni IK ni lecteur synchronisé à deux personnages.
+- Étape 0 conseillée : la « preuve en une prise » (double jambe au club de Saint-Barth, regardée sur iPhone) avant de construire quoi que ce soit.
+- Piste nouvelle : filmer les athlètes de Corentin et passer la vidéo dans une IA de capture à deux personnes (QuickMagic, Plask, mimem.ai) pour fabriquer les clips. À tester sur une vraie prise : les corps collés sont le point faible de ces outils.
+- Appris : relier le Mac de Corentin à une session cloud demande l'interrupteur « Autoriser les sessions cloud à exécuter des commandes ici » (Réglages, Code, Remote Control) et une confirmation de confiance ; ce lien donne des commandes, pas un navigateur.
+
+### 14/12/2026 — L'écran du monde au plan complet (0.128.0)
+- Erreur à retenir : Corentin attendait l'écran de la maquette « Or & Émail — le monde » après la 0.127.0, mais l'audit
+  n'avait fait que le choix 5A (une seule mission) et gardé la carte ronde et la barre du bas. Le guide notait « passage
+  complet au plan : reste à décider avec Corentin », et personne ne le lui avait demandé. Réparation : un point du guide
+  marqué « à décider » se pose à Corentin (QCM) dans la discussion même, avant d'annoncer le lot fini.
+- Fait (« tout le plan », « publie et fusionne ») : carte carrée en haut à gauche, pièces + Boutique, ronds Montre ·
+  Menus, mission avec son but, tuiles Sac · Quêtes, gros bouton orange d'action (`motAction`), Courir (`gesteCourse`),
+  Trottinette au-dessus. Les fenêtres ne s'ouvrent plus toutes seules : on s'approche, on touche « Parler ».
+- Appris : photographier le monde demande l'aperçu d'essai (`node outils/apercu-jeu/construire.mjs`, puis
+  `#scene=depart`) ; la version normale (`vite preview`) n'a pas les scènes d'essai.
+
 ### 14/12/2026 — Cartes Noël de Yalouz et Yanis (discussion « sponsors Yalouz », branche claude/kind-heisenberg-dfxp8g)
 - Fait : cartes Noël Légendaire puis Champion de Yalouz et Yanis (groupe maillot WBC, dévoilées le 15/12), nouvelle catégorie
   « sponsor » (« Sponsor · France 🇫🇷 »), skins débloqués par leur carte. Source : `SERIE_NOEL` (config.ts), `tests/noel.test.ts`.

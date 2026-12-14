@@ -31,6 +31,14 @@ sont gardées telles quelles, comme annoncé dans le diaporama de l'audit. Le re
 les pièces et **le ruban de la mission** seul ; à droite, la Montre puis les raccourcis (cadeau, coffre, Noël,
 championnat) en ronds sertis. Le passage complet au plan (carte à gauche, tuiles Sac · Quêtes) reste à décider avec Corentin.
 
+**État au 14/12/2026 (choix de Corentin : « tout le plan »)** : l'écran suit maintenant le plan complet de la maquette
+« Or & Émail — le monde ». Carte carrée en haut à gauche avec le nom du lieu sur une étiquette d'or ; pièces avec « + »
+vert (Boutique) puis les ronds Montre · Menus (et JARVIS quand il a un conseil) ; la mission sur toute la largeur avec son
+but écrit dessous ; les raccourcis (cadeau, coffre…) en colonne à droite ; tuiles Sac · Quêtes ; gros bouton orange
+d'action (un seul mot : Parler, Entrer, Lutter, Ouvrir… ; `motAction`, mots dans `REGLES.orEmail.ecran.mots`), Courir à sa
+gauche, Trottinette au-dessus. **On s'approche, le bouton apparaît, on appuie : la fenêtre s'ouvre** (plus de fenêtre qui
+s'ouvre toute seule). La barre du bas (`barre-bas.webp`) n'est plus utilisée. Styles : `or-email.css`, § 3 bis.
+
 ## 2. Couleurs
 
 Elles reprennent les variables déjà dans `src/page/style.css` (on garde les noms existants).
@@ -143,6 +151,9 @@ permise que dans la dernière** ; `var(--email) padding-box, var(--oe-serti) bor
   | `bouton-action.webp` | fond du gros bouton d'action (Parler, Combattre, Ouvrir…) |
   | `cadran.webp` | cadran de la Montre (6C) |
   | `voyage-bateau.webp` | fond du voyage déguisé (11B) : illustration plein écran hors des 17 fonds, choisie dans l'audit premium, gardée par Corentin le 14/12/2026. Il permet aussi d'en générer d'autres pour d'autres événements (Higgsfield, style Or & Émail, sans texte), chacune ajoutée à ce tableau |
+- Illustrations du combat de cartes (`public/ui/combat/`, 1200×800) : gestes de lutte crédibles. Double-jambe : tête de
+  l'attaquant à l'extérieur, contre la hanche, jamais entre les jambes ; le poignet levé de l'arbitre a la couleur de celui
+  qui marque ; mêmes visages pour une même action. Leurs films et images de départ : `outils/films-combat/LISEZ-MOI.md`.
 - Nouvelle image : fond transparent, style peint « jeu mobile », or chaud et bleu nuit, lumière en haut à gauche, sans texte ;
   donner en référence les icônes du jeu (`public/ui/icones/bouton-sac.webp`, `bouton-coffre.webp`) pour garder le même rendu.
 
@@ -172,3 +183,4 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
 - 13/12/2026 (revue de fin de lot) : la fête de mission (9A) et le voyage déguisé (11B) décrits au § 5 ; `cadran.webp` et
   `voyage-bateau.webp` au § 7. Les durées des fondus de sortie (fête, voyage, intro) passent au CSS par `--oe-sortie`, posée
   depuis `REGLES.orEmail` (un seul chiffre à régler).
+- 14/12/2026 : règles des illustrations du combat de cartes (§ 7), double-jambe (02) refait avec Corentin.
