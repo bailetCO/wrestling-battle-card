@@ -210,3 +210,4 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
 - 14/12/2026 : la porte Online du Hall et sa fenêtre à 4 tuiles de mode (§ 5), ajoutées avant le code (étape 5 des idées iPhone).
 - 14/12/2026 (stand de véhicules) : le choix du véhicule (`.monde-garage`) et le stand de véhicules (§ 5) ; le bouton Véhicule montre l'icône peinte du véhicule pris (trottinette, quad).
 - 14/12/2026 : icônes des 5 véhicules à venir (skate, vélo, buggy, 4×4, pirogue), Higgsfield, même rendu que `quad.webp` (§ 7).
+- 14/12/2026 : bouton de test réservé à l'administrateur et à l'aperçu (« TEST », vers Darius à New York) : même médaillon rond serti que le bouton Menus (48 px), le visage du personnage dedans, une petite étiquette or en majuscules dessous ; à gauche, à la hauteur des raccourcis. Tout futur raccourci de test suit ce modèle (`.monde-test-darius`, `or-email.css`).

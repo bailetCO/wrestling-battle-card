@@ -84,3 +84,9 @@ export function toitNewYork(immeubles: readonly Pick<Immeuble, 'x' | 'z' | 'l' |
   if (!m) return null;
   return { immeuble: m, porte: { x: m.x, z: m.z + m.p / 2 + T.recul + T.p / 2 }, toit: { x: m.x, z: m.z + m.p / 2 - T.bord, y: m.h } };
 }
+
+/** Le raccourci de test (Corentin, 14/12/2026) : le bouton qui emmène devant Darius, à New York, n'existe que pour
+ *  le compte administrateur ou dans l'aperçu d'essai. Il rend l'endroit où aller (lieu et personnage), ou rien. */
+export function raccourciDarius(admin: boolean, apercu: boolean): { lieu: string; objet: string } | null {
+  return admin || apercu ? { lieu: P().raccourci.lieu, objet: P().toit.darius.id } : null;
+}

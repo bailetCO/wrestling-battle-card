@@ -70,6 +70,7 @@ import { lireChampionnat } from '../championnat-en-ligne';
 import { histoire } from './progression';
 import { cartesParPage, glisserPresentoir, pageClasseur, pageDuRang, rangDepartPresentoir, tournerClasseur, vuePresentoir } from '../../moteur/presentoir';
 import { versionApercu } from '../canal';
+import { raccourciDarius } from '../../moteur/parachute';
 import { partager, type Moment } from '../partage';
 import { NOM_RARETE } from '../carte';
 import { gradeDe, nbExemplaires, niveauCompte } from '../collection';
@@ -2675,6 +2676,7 @@ function assurerMonde() {
     <div class="monde-raccourcis" aria-label="Ce qui t’attend" hidden></div>
     <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
     <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b><button type="button" class="mg-plus" data-boutique aria-label="${REGLES.orEmail.ecran.boutique}">+</button></div>
+    ${raccourciDarius(estAdmin(), versionApercu) ? `<button type="button" class="monde-test-darius" data-test-darius aria-label="${echap(REGLES.monde.parachute.raccourci.aide)}"><img src="${DARIUS}" alt=""><span>${REGLES.monde.parachute.raccourci.etiquette}</span></button>` : ''}
     <button type="button" class="monde-courir" data-courir aria-pressed="false" aria-label="${REGLES.orEmail.ecran.courir}"><img src="${IMG}ui/icones/bouton-courir.webp" alt=""><span>${REGLES.orEmail.ecran.courir}</span></button>
     ${memo || S.collection.position ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Près de quelqu’un, touchez le gros bouton orange.</p>'}
     <p class="monde-charge" id="monde-charge">Chargement du monde…</p>`;
@@ -2691,6 +2693,13 @@ function assurerMonde() {
   };
   courir.addEventListener('pointerdown', basculerCourir);
   courir.addEventListener('click', basculerCourir);
+  // Le raccourci de test (admin et aperçu seulement) : le voyage vers New York, et l'on arrive devant Darius.
+  c.querySelector('[data-test-darius]')?.addEventListener('click', () => {
+    const r = raccourciDarius(estAdmin(), versionApercu);
+    if (!r) return;
+    jouer('pop');
+    voyageDeguise(r.lieu, () => enCours?.voyager(r.lieu, r.objet));
+  });
   c.querySelector('[data-plan]')!.addEventListener('click', () => ouvrirCarte());
   c.querySelector('[data-sac-bouton]')!.addEventListener('click', () => fenetreSac());
   c.querySelector('[data-quetes-bouton]')!.addEventListener('click', () => fenetreQuetes(null, false, '', 'missions'));

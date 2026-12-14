@@ -2386,6 +2386,10 @@ export const REGLES = {
       images: { ouvrir: 'ui/or-email/parachute.webp', redescendre: 'ui/or-email/redescendre.webp' },
       toit: { id: 'ny-toit', nom: 'Ascenseur du toit', x: 8, z: 205, rayon: 45, hautMin: 18, recul: 1.4, bord: 1.3, l: 1.6, p: 1.2, h: 2.6,
         darius: { id: 'ny-darius-toit', nom: 'Darius', ecart: 2.4 } },
+      // Le raccourci de test (Corentin, 14/12/2026) : un bouton rond au visage de Darius, à gauche de l'écran du monde,
+      // visible seulement pour le compte administrateur et dans l'aperçu d'essai (jamais pour un joueur). Il emmène
+      // à New York, devant Darius, au pied de l'ascenseur du toit : sa quête donne le parachute.
+      raccourci: { lieu: 'newyork', etiquette: 'Test', aide: 'Test : aller à New York, devant Darius (le parachute)' },
     },
     // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
     // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de

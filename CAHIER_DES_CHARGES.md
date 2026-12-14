@@ -1926,7 +1926,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   et le parachute se range. Sans parachute, chute normale. Pas de trottinette ni de quad en l'air. **Toit de New York** :
   porte « Ascenseur du toit » au pied du plus haut gratte-ciel (48 m) ; Darius attend à côté. **Obtention** : deux quêtes
   annexes (liste des quêtes) : Yalouz sur l'Île Montagne après la mission 5 (toile rouge et or de Cocoach), et Darius au
-  toit de New York (toile or et bleu WBC). La première faite donne le parachute ; la seconde, l'autre toile ; on change de
+  toit de New York (toile or et bleu WBC). **Raccourci de test** (Corentin, 14/12/2026) : pour le compte administrateur et dans l'aperçu d'essai seulement, un médaillon « TEST » au visage de Darius, à gauche de l'écran du monde, fait le voyage jusqu'à New York et pose le joueur face à Darius (un pas en avant pour lui parler) ; jamais visible pour un joueur (règle : `raccourciDarius`, testée). La première faite donne le parachute ; la seconde, l'autre toile ; on change de
   toile en reparlant à celui qui l'a donnée. Catalogue des équipements et skins (prêt pour les véhicules) :
   `REGLES.equipements` ; réglages : `REGLES.monde.parachute` ; règles : `src/moteur/parachute.ts`,
   `src/moteur/equipements.ts` ; tests : `tests/parachute.test.ts`, `tests/equipements.test.ts`. **Le stand de véhicules** (Corentin,

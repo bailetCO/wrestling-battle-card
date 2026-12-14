@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { auSol, type Vertical } from '../src/moteur/saut';
-import { avancerVol, bordEnLAir, boutonVol, garderAltitude, ouvrirParachute, redescendre, toitNewYork, vitesseVol } from '../src/moteur/parachute';
+import { avancerVol, bordEnLAir, boutonVol, garderAltitude, ouvrirParachute, raccourciDarius, redescendre, toitNewYork, vitesseVol } from '../src/moteur/parachute';
 import { intention } from '../src/moteur/monde';
 import { LIEUX } from '../src/monde/lieux';
 
@@ -96,4 +96,12 @@ test('sauter du haut d’un sommet : le vide devant compte, le bouton Parachute 
   // Sur un sol plat, regarder devant ne change rien.
   assert.equal(videSous(v, 0, [0, 0, 0]), 1);
   assert.equal(boutonVol(v, true, videSous(v, 0, [0, 0, 0])), null);
+});
+
+test('le raccourci de test vers Darius : seulement pour l’administrateur ou dans l’aperçu, et il mène à New York', () => {
+  assert.equal(raccourciDarius(false, false), null, 'un joueur ne le voit jamais');
+  const r = raccourciDarius(true, false);
+  assert.deepEqual(r, raccourciDarius(false, true));
+  assert.equal(r?.lieu, 'newyork');
+  assert.ok(LIEUX.newyork.objets.some((o) => o.id === r?.objet), 'Darius est bien à New York');
 });
