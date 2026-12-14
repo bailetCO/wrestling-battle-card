@@ -2982,7 +2982,7 @@ export const REGLES = {
       arrondi: { passes: 3, part: 0.25 },
       // Le dessus des couches de sol (l'herbe, la bande de sable) est découpé en triangles d'au plus `mailleSol` mètres
       // de côté (audit vague 4 ; src/moteur/maillage.ts) : de trop grands triangles s'enfonçaient avec le monde en boule
-      // et la mer se voyait à travers l'herbe. Plus petit : plus juste, mais plus de triangles à dessiner.
+      // et la mer se voyait à travers l'herbe. Plus petit : plus juste, mais plus de triangles à dessiner. 0 : pas de découpage.
       mailleSol: 3.5 },
     // Le ciel (Corentin, 10/12/2026), src/moteur/ciel.ts. `dureeJourHeures` : une journée du jeu dure 4 h réelles.
     // `latitude` : celle des Caraïbes (Saint-Barthélemy), pour le vrai trajet du soleil selon la date.
@@ -3094,7 +3094,9 @@ export const REGLES = {
         sac: { place: 1.3, bloque: 0.9, haut: 3.9 }, // un sac de frappe sous sa potence de bois
         banniere: { place: 1.9, bloque: 1.5, haut: 4.4 }, // une bannière tendue entre deux mâts
         trophee: { place: 1.2, bloque: 1, haut: 3.4 }, // une grande coupe dorée sur un socle de pierre
-        tapis: { place: 2.9, bloque: 0, haut: 0.8 }, // un vieux tapis usé, et un autre roulé à côté
+        // un vieux tapis usé (on marche dessus), et un autre roulé derrière lui (`rouleau` : à `recul` m du centre, long
+        // de `long` m, de rayon `r` ; lui arrête le joueur)
+        tapis: { place: 2.9, bloque: 0, haut: 0.8, rouleau: { recul: 2.55, long: 2.3, r: 0.42 } },
         pierres: { place: 1.8, bloque: 1.3, haut: 1.3 }, // trois pierres de force, de la plus petite à la plus grosse
         mannequin: { place: 0.9, bloque: 0.6, haut: 3 }, // un mannequin de lutte sur son pied
         cercle: { place: 3.2, bloque: 0, haut: 0.9 }, // un cercle de lutte de plage : des piquets et une corde

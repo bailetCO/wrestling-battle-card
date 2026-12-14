@@ -35,11 +35,13 @@ const DESSINS: Record<ObjetLutte, (L: Lot, c: [number, number]) => void> = {
     for (const s of [-1, 1]) L.mettre(new THREE.TorusGeometry(0.3, 0.055, 6, 10, Math.PI), s * 0.68, 2.85, 0, OR[1], { rz: -s * Math.PI / 2 });
   },
   tapis(L) { // un vieux tapis passé (bleu délavé, cercle orange pâli, taches d'usure) et un autre roulé derrière
-    L.mettre(cyl(2.3, 2.3, 0.08, 28), 0, 0.04, 0, 0x3d5886).mettre(cyl(1.78, 1.78, 0.085, 28), 0, 0.045, 0, 0xc08a52).mettre(cyl(1.5, 1.5, 0.09, 28), 0, 0.05, 0, 0x45618f);
-    L.mettre(cyl(0.26, 0.26, 0.095, 14), 0, 0.055, 0, 0xd9d2c0);
-    for (const [x, z, r] of [[0.7, 0.5, 0.5], [-0.9, -0.3, 0.38], [0.2, -1.1, 0.3]]) L.mettre(cyl(r, r, 0.096, 10), x, 0.055, z, 0x5d76a0, { sz: 0.7 });
-    L.mettre(cyl(0.42, 0.42, 2.3, 14), 0, 0.42, -2.55, [0x2f4a78, 0x4a6a9c], { rz: Math.PI / 2 });
-    for (const x of [-1.16, 1.16]) L.mettre(cyl(0.43, 0.43, 0.06, 14), x, 0.42, -2.55, 0xb07a44, { rz: Math.PI / 2 });
+    // Mince (dessus à 4 cm) : les pieds ne s'y enfoncent pas et les traces du guidage (à 6 cm) passent dessus.
+    L.mettre(cyl(2.3, 2.3, 0.024, 28), 0, 0.012, 0, 0x3d5886).mettre(cyl(1.78, 1.78, 0.028, 28), 0, 0.014, 0, 0xc08a52).mettre(cyl(1.5, 1.5, 0.032, 28), 0, 0.016, 0, 0x45618f);
+    L.mettre(cyl(0.26, 0.26, 0.036, 14), 0, 0.018, 0, 0xd9d2c0);
+    for (const [x, z, r] of [[0.7, 0.5, 0.5], [-0.9, -0.3, 0.38], [0.2, -1.1, 0.3]]) L.mettre(cyl(r, r, 0.037, 10), x, 0.0185, z, 0x5d76a0, { sz: 0.7 });
+    const R = REGLES.monde.objetsLutte.modeles.tapis.rouleau; // le rouleau arrête le joueur (src/moteur/monde.ts)
+    L.mettre(cyl(R.r, R.r, R.long, 14), 0, R.r, -R.recul, [0x2f4a78, 0x4a6a9c], { rz: Math.PI / 2 });
+    for (const x of [-1, 1]) L.mettre(cyl(R.r + 0.01, R.r + 0.01, 0.06, 14), x * (R.long / 2 + 0.01), R.r, -R.recul, 0xb07a44, { rz: Math.PI / 2 });
   },
   pierres(L) { // trois pierres de force, de la plus petite à la plus grosse
     for (const [x, r] of [[-1.25, 0.42], [-0.15, 0.58], [1.2, 0.78]]) L.mettre(pierre(r), x, r * 0.68, 0, [0x66625c, 0xa29d94], { sy: 0.8, ry: x });

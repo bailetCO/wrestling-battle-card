@@ -481,6 +481,7 @@ test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le
     const lieu = LIEUX[id], decor = decorDuLieu(lieu);
     assert.ok(decor.length > 5, `${id} : pas de décor`);
     for (const o of decor) {
+      if (o.r <= 0) continue; // on marche dessus : le vieux tapis, le cercle de plage (objets-lutte.test.ts), les rochers en mer
       const p = heurter({ x: o.x + 0.1, z: o.z }, lieu.objets, bordDe(lieu), decor);
       assert.ok(Math.hypot(p.x - o.x, p.z - o.z) >= o.r + r - 1e-6, `${id} : on entre dans un ${o.type}`);
     }

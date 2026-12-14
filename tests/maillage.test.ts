@@ -32,3 +32,9 @@ test('maillage : un long triangle en éclat (comme le dessus d’une île) est c
   const petit = [0, 0, 0, 1, 0, 0, 0, 1, 0];
   assert.deepEqual(affinerTriangles([{ valeurs: petit, taille: 3 }], max)[0].valeurs, petit);
 });
+
+// Revue de la vague 4 (13/12/2026) : `mailleSol` réglé à 0 (ou moins) veut dire « pas de découpage », jamais une boucle sans fin.
+test('affiner : un pas de 0 ou négatif rend les triangles tels quels', () => {
+  const grand = [0, 0, 0, 100, 0, 0, 0, 0, 100];
+  for (const max of [0, -1, Number.NaN]) assert.deepEqual(affinerTriangles([{ valeurs: grand, taille: 3 }], max)[0].valeurs, grand, String(max));
+});

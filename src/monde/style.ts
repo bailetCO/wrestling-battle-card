@@ -8,12 +8,12 @@ import * as THREE from 'three';
 import { Lot, boite, boule, cyl, dur, feuillage, hasard, toit, tronc, type Teinte } from './peint';
 import { REGLES } from '../moteur/config';
 import { carreVoulu, fluiditeSuivante, type Fluidite } from '../moteur/camera-suivi';
-import { decorDuLieu, type Lieu } from '../moteur/monde';
+import { decorDuLieu, type Decor, type Lieu } from '../moteur/monde';
 import { centreTerrain } from '../moteur/relief';
 
 const REGLAGES = REGLES.monde.style;
 /** Ce que le monde prête au style pour un lieu. */
-export interface PourStyle { rendu: THREE.WebGLRenderer; soleil: THREE.DirectionalLight; decor: THREE.Group; lieu: Lieu; volumes: Map<string, THREE.Mesh[]>; courber: (m: THREE.Material) => void; sol: number; haut: (x: number, z: number) => number }
+export interface PourStyle { rendu: THREE.WebGLRenderer; soleil: THREE.DirectionalLight; decor: THREE.Group; lieu: Lieu; volumes: Map<string, THREE.Mesh[]>; courber: (m: THREE.Material) => void; sol: number; haut: (x: number, z: number) => number; plantes?: readonly Decor[] }
 
 const force = { value: 0 }; // la peinture des sols : 0 dans le style simple (les matières du jeu sont partagées)
 const temps = { value: 0 };
@@ -430,7 +430,7 @@ function ombres(soleil: THREE.DirectionalLight, finesse: number, rayon: number) 
   soleil.shadow.mapSize.set(finesse, finesse); soleil.shadow.map?.dispose(); soleil.shadow.map = null; soleil.shadow.radius = rayon;
 }
 /** Le nouveau style, sur le lieu que le monde vient de dessiner. */
-export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, haut }: PourStyle) {
+export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, haut, plantes = decorDuLieu(lieu) }: PourStyle) {
     // L'ambiance : couleurs chaudes et contrastées, ombres plus fines et plus douces.
     force.value = REGLAGES.peinture; CACHE.visible = !lieu.limite; // dans une salle (vue de haut), pas de silhouette
     rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = REGLAGES.exposition;
@@ -488,7 +488,7 @@ export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, 
       ville = { carres, troncs: troncs ?? null, ramures: ramures ?? null, decor, sol, vu: -1, premier: true };
     } else {
       // Les arbres des îles : on cache les pièces de l'arbre du jeu, on pose l'arbre modelé au même endroit.
-      for (const o of decorDuLieu(lieu)) {
+      for (const o of plantes) {
         if (o.type !== 'arbre' || !o.essence || o.essence === 'feuillu') continue;
         for (const m of pieces) if (!deBatiment.has(m) && Math.abs(m.position.x - o.x) < 2.4 && Math.abs(m.position.z - o.z) < 2.4 && m.position.y > sol - 0.5 && (m.geometry.boundingSphere ?? (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere))!.radius < 7) m.visible = false;
         const L = lot(o.x, o.z).placer(o.x, o.z, 0, sol + haut(o.x, o.z)), g = o.x * 3.3 + o.z * 1.7;
@@ -524,7 +524,7 @@ export function poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol, 
       for (const m of [mur, pyramide, porte]) if (m) m.visible = false;
     }
     // Les rochers : des blocs arrondis à la place des cônes.
-    for (const o of decorDuLieu(lieu)) {
+    for (const o of plantes) {
       if (o.type !== 'rocher') continue;
       for (const m of pieces) if (m.geometry.type === 'ConeGeometry' && pres(m.position.x, o.x) && pres(m.position.z, o.z) && !deBatiment.has(m)) m.visible = false;
       rocher(lot(o.x, o.z).placer(o.x, o.z, 0, sol + haut(o.x, o.z)), o.taille, o.haut, o.x * 3.3 + o.z * 1.7);

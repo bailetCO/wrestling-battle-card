@@ -38,9 +38,12 @@ test('heure dorée : plus lumineuse que sombre (la lumière du ciel gagne en for
 
 test('brume : plus proche aux heures dorées, toujours devant le loin', () => {
   const B = REGLES.monde.ciel.heureDoree.brume;
-  assert.deepEqual(brumeDe(1, 0), B.jour);
-  assert.deepEqual(brumeDe(0, 0), B.nuit);
-  assert.deepEqual(brumeDe(1, 1), B.dore);
+  // À un millionième près : les chiffres de config.ts peuvent avoir des virgules (6,4 donne 6,3999…).
+  const pres = (a: { proche: number; loin: number }, b: { proche: number; loin: number }, nom: string) =>
+    assert.ok(Math.abs(a.proche - b.proche) < 1e-6 && Math.abs(a.loin - b.loin) < 1e-6, `${nom} : ${JSON.stringify(a)}`);
+  pres(brumeDe(1, 0), B.jour, 'jour');
+  pres(brumeDe(0, 0), B.nuit, 'nuit');
+  pres(brumeDe(1, 1), B.dore, 'heure dorée');
   assert.ok(brumeDe(1, 1).proche < brumeDe(1, 0).proche && brumeDe(1, 1).loin < brumeDe(1, 0).loin, 'plus de brume à l’heure dorée');
   for (let l = 0; l <= 1; l += 0.25) for (let d = 0; d <= 1; d += 0.25) {
     const b = brumeDe(l, d);

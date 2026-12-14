@@ -153,8 +153,9 @@ export type Essence = 'cocotier' | 'palmier' | 'cactus' | 'tamarin' | 'feuillu';
 // `mer` : un rocher posé dans l'eau, au large de la plage (on ne l'atteint pas).
 // `lutte` : un objet de lutte (audit 2B, REGLES.monde.objetsLutte) : `objet` dit lequel, `angle` où il regarde (vers
 // l'arrivée du joueur), `taille` la place qu'il occupe au sol (`r` : ce qui arrête le joueur, 0 si on marche dessus).
+// `de` : une partie d'un objet de lutte qui arrête le joueur à elle seule (le tapis roulé) ; elle n'est pas dessinée.
 export type ObjetLutte = 'sac' | 'banniere' | 'trophee' | 'tapis' | 'pierres' | 'mannequin' | 'cercle';
-export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise' | 'lac' | 'buisson' | 'lutte'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string; mer?: boolean; objet?: ObjetLutte; angle?: number }
+export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise' | 'lac' | 'buisson' | 'lutte'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string; mer?: boolean; objet?: ObjetLutte; de?: ObjetLutte; angle?: number }
 /** Vrai si le point (x, z) est dans la vue dégagée d'un élément du lieu : devant lui, côté porte ou côté caméra (le sud),
  *  sur `profondeur` mètres et sur sa largeur plus `marge`. Rien de haut ne s'y plante (Corentin, 11/12/2026). */
 export function dansVueDegagee(objets: readonly Batiment[], x: number, z: number, vue: { marge: number; profondeur: number }): boolean {
@@ -357,7 +358,13 @@ function avecObjetsDeLutte(lieu: Lieu, t: Terrain, plantes: Decor[]): Decor[] {
     }
     if (pose) out.push(pose);
   }
-  return [...plantes.filter((o) => !out.some((p) => gene(o, p.x, p.z, { place: p.taille, bloque: p.r }))), ...out];
+  // Le tapis roulé, derrière le vieux tapis : trois appuis le long du rouleau, tournés comme le dessin (objets-lutte.ts).
+  const parties: Decor[] = [];
+  for (const o of out) if (o.objet === 'tapis') {
+    const R = O.modeles.tapis.rouleau, a = o.angle ?? 0, c = Math.cos(a), s = Math.sin(a);
+    for (const lx of [-1, 0, 1].map((k) => (k * (R.long - 2 * R.r)) / 2)) parties.push({ type: 'lutte', de: 'tapis', x: o.x + lx * c - R.recul * s, z: o.z - lx * s - R.recul * c, r: R.r, taille: R.r, haut: 2 * R.r });
+  }
+  return [...plantes.filter((o) => !out.some((p) => gene(o, p.x, p.z, { place: p.taille, bloque: p.r }))), ...out, ...parties];
 }
 
 // Repousse un point hors des maisons : le personnage (un disque de rayonPerso) glisse le long des murs au lieu
@@ -366,6 +373,7 @@ export function collisionner(pos: Position, batiments: readonly Batiment[], limi
   const r = REGLES.monde.rayonPerso;
   let { x, z } = pos;
   for (const o of decor) {
+    if (o.r <= 0) continue; // on marche dessus (un vieux tapis, un cercle de plage) : pas de poteau invisible au centre
     const min = o.r + r, dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz);
     if (d >= min) continue;
     if (d === 0) { z = o.z + min; continue; }

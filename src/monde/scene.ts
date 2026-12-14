@@ -227,7 +227,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // L'écume (audit 1B) : une dentelle peinte en code, sur la vague qui monte et sur la frange qui borde toute la plage.
   const DENTELLE = dentelle();
   const matEcume = new THREE.MeshBasicMaterial({ color: 0xffffff, map: DENTELLE, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-  const matFrange = new THREE.MeshBasicMaterial({ color: 0xffffff, map: DENTELLE, vertexColors: true, transparent: true, depthWrite: false });
+  // La frange se voit des deux côtés (comme la vague) : ses triangles, construits dans l'ordre du contour, regardent vers
+  // le bas sur toutes les îles (revue de la vague 4). Marquée « peinte » : elle n'a pas les taches des grands sols.
+  const matFrange = new THREE.MeshBasicMaterial({ color: 0xffffff, map: DENTELLE, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  matFrange.userData.peint = true;
   // La vague : trois rangs, du front (sur le sable) à la traîne (vers le large) ; leur écart (m), leur place dans la
   // dentelle (le front sur la ligne d'écume) et leur éclat.
   const RANGS_VAGUE = [{ apres: 0, v: 0.5, eclat: 0.9 }, { apres: 0.4, v: 0.64, eclat: 0.7 }, { apres: 1.4, v: 1, eclat: 0 }];
@@ -307,7 +310,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let caches = new Set<string>(options.caches ?? []); // éléments à ne pas montrer (fantômes battus)
   let presents: Batiment[] = [];
   let durs: Batiment[] = []; // ce qui arrête le joueur : les éléments présents et, dans une salle, les meubles (deco.ts)
-  const libresDe = { durs, vues: new Map<number, boolean>() }; // les places libres déjà vérifiées pour les traces du guidage
+  // Les places libres déjà vérifiées pour les traces du guidage, face au décor qui ne bouge pas (`fixes`) ; les
+  // personnages qui se promènent (`mobiles`) changent de place à chaque image : jamais gardés (revue de la vague 4).
+  const libresDe = { durs, vues: new Map<number, boolean>(), fixes: [] as Batiment[], mobiles: [] as Batiment[] };
   const visibles = (): Batiment[] => lieu.objets.filter((b) => !caches.has(b.id));
   // Les murs du lieu : les meubles d'une salle (deco.ts), les pâtés de maisons d'une ville (ville.ts, calculés une fois).
   const mursVille = new Map<string, Batiment[]>();
@@ -511,8 +516,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle + 2, R.rayonIle + 4, 0.6, 64), mat(C.sable)), 0, 0.3, 0, false);
       poser(new THREE.Mesh(new THREE.CylinderGeometry(R.rayonIle - 4, R.rayonIle - 3, 0.3, 64), mat(roche ? 0x8d949c : plage ? 0xf0dca4 : C.herbe)), 0, 0.72, 0, false);
     }
-    // Le décor planté (sommet, rochers, arbres) : la liste du moteur (decorDuLieu), qui sert aussi aux collisions.
-    const plante = decorDuLieu(lieu);
+    // Le décor planté (sommet, rochers, arbres) : la liste du moteur (decorDuLieu), qui sert aussi aux collisions ;
+    // calculée une fois par chargement (`obstacles`, dans charger) : elle coûte cher à refaire.
+    const plante = obstacles;
     for (const o of plante) {
       if (o.type === 'lac' || o.essence === 'feuillu' || o.type === 'buisson' || o.type === 'lutte') continue; // dessinés en série (la ville ; les buissons avec le sol ; les objets de lutte ci-dessous)
       leve = marche(o.x, o.z);
@@ -565,7 +571,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       if (bandes.length) { const m = new THREE.Mesh(mergeGeometries(bandes), new THREE.MeshStandardMaterial({ color: 0x8fa06c, roughness: 0.9, side: THREE.DoubleSide })); m.receiveShadow = true; decor.add(m); }
     }
     for (const c of lieu.chemins ?? []) for (let i = 1; i < c.length; i++) ruban(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1], 1.7); // chemins pavés qui suivent le relief
-    if (aDesDetails(lieu)) dessinerSol([...detailsDuSol(lieu), ...decorDuLieu(lieu).filter((o) => o.type === 'buisson').map((o, i) => ({ type: 'buisson' as const, variante: i % 3, x: o.x, z: o.z, angle: i * 1.3, echelle: o.taille }))],
+    if (aDesDetails(lieu)) dessinerSol([...detailsDuSol(lieu, plante), ...plante.filter((o) => o.type === 'buisson').map((o, i) => ({ type: 'buisson' as const, variante: i % 3, x: o.x, z: o.z, angle: i * 1.3, echelle: o.taille }))],
       { y: (x, z) => SOL + marche(x, z), ajouter: (o) => decor.add(o), mat, zone: (x, z) => zoneSol(lieu, x, z), encore: ((ici) => () => ici === decor)(decor),
         piece: (type, v) => { const p = pieceDuSol(type, v, NOMS_DECORS); return p ? chargerPiece(p.modele, p.piece) : null; } }); // herbes, fleurs, coquillages, palmes, buissons
     // Les sentiers des sommets (règles : src/moteur/relief.ts) : un ruban de terre battue qui suit la pente, du pied
@@ -1287,7 +1293,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     nuitMonde.poser({ lampes: [], flaques: [] }, () => 0, () => {}); // les lampes du lieu d'avant sont parties avec son décor
     if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
     // Le style du monde (réglage du joueur ; src/monde/style.ts) : posé par-dessus le lieu qu'on vient de dessiner.
-    if (styleDessine(reglages, leger) === 'nouveau') poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol: SOL, haut });
+    if (styleDessine(reglages, leger) === 'nouveau') poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol: SOL, haut, plantes: obstacles });
     else oterStyle(rendu, soleil);
     releverEaux(); cielVu = 0; // la teinte de la nuit, tout de suite
     courant = null;
@@ -1790,15 +1796,20 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       const but = fige || tenu() ? null : cibleGuidage(perso, presents, guide, signes), calme = !!reduire?.matches, t = maintenant / 1000;
       if (but) {
         const p = pointGuidage(but), G = R.guidage;
-        // Les places déjà vérifiées sont gardées (au dixième de mètre) : les traces qui contournent un obstacle en
-        // essaient plusieurs, et le joueur immobile n'a plus rien à recalculer. Oubliées au changement de lieu.
-        if (libresDe.durs !== durs || libresDe.vues.size > 5000) { libresDe.durs = durs; libresDe.vues.clear(); }
+        // Les places déjà vérifiées face au décor fixe sont gardées (au dixième de mètre) : les traces qui contournent un
+        // obstacle en essaient plusieurs, et le joueur immobile n'a plus rien à recalculer. Oubliées au changement de
+        // lieu. Les personnages qui se promènent sont vérifiés à chaque fois : ils ne laissent ni trou ni trace sous eux.
+        if (libresDe.durs !== durs || libresDe.vues.size > 5000) {
+          const bougent = new Set(tetes.flatMap((t) => (t.b && !t.b.gardien && (t.zone || t.circuit) ? [t.b] : [])));
+          libresDe.durs = durs; libresDe.vues.clear();
+          libresDe.fixes = durs.filter((b) => !bougent.has(b)); libresDe.mobiles = durs.filter((b) => bougent.has(b));
+        }
+        const pareil = (c: { x: number; z: number }, x: number, z: number) => Math.abs(c.x - x) + Math.abs(c.z - z) < 0.01;
         const libre = (x: number, z: number) => {
-          const cle = Math.round(x * 10) * 65536 + Math.round(z * 10), vu = libresDe.vues.get(cle);
-          if (vu !== undefined) return vu;
-          const c = collisionner({ x, z }, durs, bordDe(lieu), obstacles), ok = Math.abs(c.x - x) + Math.abs(c.z - z) < 0.01;
-          libresDe.vues.set(cle, ok);
-          return ok;
+          const cle = Math.round(x * 10) * 65536 + Math.round(z * 10);
+          let ok = libresDe.vues.get(cle);
+          if (ok === undefined) { ok = pareil(collisionner({ x, z }, libresDe.fixes, bordDe(lieu), obstacles), x, z); libresDe.vues.set(cle, ok); }
+          return ok && (!libresDe.mobiles.length || pareil(collisionner({ x, z }, libresDe.mobiles), x, z));
         };
         const traces = tracesGuidage(perso, p, t, libre, calme).map((q) => ({ ...q, y: SOL + marche(q.x, q.z) }));
         guidageMonde.montrer({ x: p.x, y: SOL + marche(p.x, p.z), z: p.z, hauteur: lieu.limite && lieu.decor !== 'pont' ? G.colonne.hauteurSalle : G.colonne.hauteur, eclat: eclatColonne(t, calme), pied: p.personnage ? HAUTEUR_PERSONNAGE + G.colonne.dessusTete : 0 }, traces);

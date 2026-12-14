@@ -3,7 +3,7 @@
 // décor planté, src/moteur/monde.ts). Tout est calculé, sans hasard : toujours les mêmes détails aux mêmes endroits.
 // Chiffres : REGLES.monde.relief.sol.
 import { REGLES } from './config';
-import { decorDuLieu, distanceSegment, type Lieu } from './monde';
+import { decorDuLieu, distanceSegment, type Decor, type Lieu } from './monde';
 import { dansSommet, decalerContour, distanceRivage, rayonTerrain, surSentier, surTerre } from './relief';
 
 export type TypeSol = 'herbe' | 'fleur' | 'bord' | 'galet' | 'terre' | 'coquillage' | 'bois' | 'palme' | 'coco' | 'caillou' | 'pousse';
@@ -22,14 +22,15 @@ function auChemin(lieu: Lieu, x: number, z: number): number {
 }
 const dansUnObjet = (lieu: Lieu, x: number, z: number, marge: number): boolean => lieu.objets.some((b) => Math.abs(x - b.x) < b.l / 2 + marge && Math.abs(z - b.z) < b.p / 2 + marge);
 
-/** Tous les détails du sol du lieu (rien pour un lieu sans réglage). */
-export function detailsDuSol(lieu: Lieu): DetailSol[] {
+/** Tous les détails du sol du lieu (rien pour un lieu sans réglage). `plantes` : le décor du lieu (decorDuLieu), quand
+ *  l'appelant l'a déjà : il coûte cher à refaire (revue de la vague 4). */
+export function detailsDuSol(lieu: Lieu, plantes: readonly Decor[] = decorDuLieu(lieu)): DetailSol[] {
   const G = S[lieu.id], t = lieu.terrain, out: DetailSol[] = [];
   if (!G || !t) return out;
   const tour = (n: number) => (((n * 73) % 32) / 32) * Math.PI * 2, taille = (n: number) => 0.85 + ((n * 19) % 7) * 0.05;
   const R = Math.ceil(rayonTerrain(t));
   // Les objets de lutte (audit 2B) : pas d'herbe à travers un vieux tapis ou au pied d'une potence.
-  const lutte = decorDuLieu(lieu).filter((o) => o.type === 'lutte');
+  const lutte = plantes.filter((o) => o.type === 'lutte');
   const sousObjet = (x: number, z: number) => lutte.some((o) => Math.hypot(x - o.x, z - o.z) < o.taille + 0.2);
   // 1. L'herbe et les fleurs, sur toute la zone verte ; dans les places nues, parfois des cailloux ou une pousse.
   let k = 0;
@@ -74,7 +75,7 @@ export function detailsDuSol(lieu: Lieu): DetailSol[] {
   }
   // 4. Les palmes tombées et les noix de coco, au pied des palmiers et des cocotiers.
   let p = 0;
-  for (const o of decorDuLieu(lieu)) {
+  for (const o of plantes) {
     if (o.type !== 'arbre' || (o.essence !== 'palmier' && o.essence !== 'cocotier')) continue;
     p++;
     if (p % G.palme.tous !== 0) continue;

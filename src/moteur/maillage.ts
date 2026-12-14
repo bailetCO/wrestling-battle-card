@@ -13,6 +13,8 @@ export interface Attribut { valeurs: number[]; taille: number }
  * listes, dans le même ordre ; la surface couverte ne change pas.
  */
 export function affinerTriangles(attributs: readonly Attribut[], max: number): Attribut[] {
+  // `max` à 0 (ou moins) : pas de découpage (sinon on couperait sans fin).
+  if (!(max > 0)) return attributs.map((a) => ({ valeurs: [...a.valeurs], taille: a.taille }));
   const sortie = attributs.map((a) => ({ valeurs: [] as number[], taille: a.taille }));
   const pos = attributs[0], n = pos.valeurs.length / 3;
   // Un sommet : ses valeurs, attribut par attribut.
