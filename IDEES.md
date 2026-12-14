@@ -21,8 +21,8 @@ mission 4 « Le premier pont » sur le pont de l'Île Montagne.
 - **Nouveau (ou à vérifier) : un stand de véhicules.** Un petit stand pour acheter les véhicules débloquables (quad,
   trottinette, skate, vélo, buggy, 4×4, pirogue…) et les utiliser sur toutes les cartes. Plusieurs véhicules : on change
   en restant appuyé sur le bouton du véhicule à l'écran, ou dans le menu ou les réglages déjà prévus. À relier à
-  `histoire-guidee.md` (un véhicule gagné par quête dans chaque destination) : le stand vend ceux déjà débloqués, ou
-  tous ? Question à poser à Corentin.
+  `histoire-guidee.md` (un véhicule gagné par quête dans chaque destination). **Décidé (Corentin, 14/12/2026) : le
+  stand vend seulement les véhicules déjà débloqués par les quêtes.**
 - **Nouveau : une zone « Online » au Hall.** Le joueur combat directement en ligne (classé et les autres modes en ligne)
   sans passer par l'histoire, comme dans les jeux où le mode en ligne et le mode histoire sont indépendants. À relier
   au guidage : les quêtes en ligne restent secondaires dans l'histoire.
