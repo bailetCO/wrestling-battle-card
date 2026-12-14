@@ -46,7 +46,7 @@ L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iP
 
 ## Lot 1 · Le tournage au club (dans la semaine, quand tu peux)
 
-Je te prépare une **fiche de tournage** à ouvrir sur le téléphone : une page avec une case par prise à cocher.
+**Fiche de tournage** (à ouvrir sur le téléphone, une case par vidéo) : https://claude.ai/artifact/NswS4SkFHMmpVsqPSgRwwx
 
 - **Les 10 prises d'abord** : double jambe, simple jambe, ceinture arrière, arraché (bras-tête), tour de hanche, bras roulé,
   german suplex, sprawl (la défense), le contre sur double jambe, la sortie du cercle (poussée).
