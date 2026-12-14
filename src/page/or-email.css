@@ -50,7 +50,18 @@
 /* Le ruban de la mission : la seule mission à l'écran. Médaillon étoile, « MISSION 3 », distance, titre, « +2 ». */
 .monde-objectif { top: calc(84px + env(safe-area-inset-top)); left: 22px; max-width: calc(100% - 152px); min-height: 52px; display: flex; align-items: center; text-align: left; color: #fff; }
 .monde-objectif[hidden] { display: none; }
-.monde-objectif .mo-medaillon { position: absolute; left: -12px; top: 50%; z-index: 1; width: 50px; height: 50px; margin-top: -25px; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45)); pointer-events: none; }
+/* L'étoile est un bouton à elle seule : la toucher range le ruban (seule l'étoile reste) ou le déplie (14/12/2026). */
+.monde-objectif .mo-etoile { position: absolute; left: -12px; top: 50%; z-index: 1; width: 50px; height: 50px; margin-top: -25px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .08s, scale .08s; }
+.monde-objectif .mo-etoile:active { filter: brightness(.85); scale: .92; }
+.monde-objectif .mo-medaillon { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45)); pointer-events: none; }
+.monde-objectif .mo-ouvrir { flex: 1; min-width: 0; display: flex; align-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .08s, scale .08s; transform-origin: left center; }
+.monde-objectif .mo-ouvrir:active { filter: brightness(.82); scale: .97; }
+.monde-objectif .mo-ouvrir .mo-texte { flex: 1; }
+/* Rangé : le ruban glisse dans l'étoile ; elle seule reste, et laisse passer le doigt autour d'elle. */
+.monde-objectif.mo-range { pointer-events: none; }
+.monde-objectif.mo-range .mo-etoile { pointer-events: auto; }
+.monde-objectif.mo-range .mo-ouvrir { visibility: hidden; opacity: 0; scale: .2 1; }
+.monde-objectif .mo-ouvrir { transition: filter .08s, scale .22s ease-out, opacity .18s, visibility .22s; }
 .monde-objectif .mo-texte { display: grid; gap: 1px; min-width: 0; padding: 6px 14px 7px 44px; border: 2px solid transparent; border-radius: 16px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416, 0 8px 16px rgba(0, 0, 0, .35); }
 .monde-objectif .mo-haut { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .monde-objectif .mo-mission { font: 800 11px/1.2 var(--police); letter-spacing: .1em; text-transform: uppercase; color: var(--or-vif); }

@@ -329,7 +329,9 @@ export const REGLES = {
   orEmail: {
     machine: { pasMs: 18, pasMinMs: 6, dureeMaxMs: 1400, longueurMin: 12 },
     // Le ruban de mission (5A) : sa gélule de distance se cache tout près du but (mètres).
-    mission: { distanceCacheeM: 3 },
+    // Toucher l'étoile range le ruban (seule l'étoile reste) ou le déplie (Corentin, 14/12/2026). Rangé, une nouvelle
+    // mission se montre dépliée `nouvelleS` secondes, puis le ruban se range de nouveau.
+    mission: { distanceCacheeM: 3, nouvelleS: 6 },
     // L'écran du monde au plan complet (Corentin, 14/12/2026 ; guide de style § 1, maquette « Or & Émail — le monde ») :
     // le gros bouton orange d'action porte un seul mot (`mots`), selon ce qui est devant le joueur ; on s'approche, il
     // apparaît, on appuie, la fenêtre s'ouvre (plus de fenêtre qui s'ouvre toute seule). COURIR : appuyé, le moindre
