@@ -105,6 +105,56 @@ body.monde-fenetre .monde-raccourcis, body.dans-monde:has(.mp-voile, .revelation
 .monde-sauve { font: 700 14px/1.2 var(--police); background: rgba(10, 34, 80, .9); }
 .monde-dock button { font-size: 13px; }
 
+/* ---------- 3 bis. L'écran du monde au plan complet (Corentin, 14/12/2026 ; guide § 1, zones 1 à 6) ---------- */
+/* Zone 1 : la carte de l'île, carré arrondi en haut à gauche, le nom du lieu sur une étiquette d'or dessous. */
+.monde > .monde-plan { left: 12px; right: auto; top: calc(12px + env(safe-area-inset-top)); width: 104px; height: 104px; border-radius: 24px; }
+.monde > .monde-plan canvas { border-radius: 21px; }
+.monde > .monde-plan span { display: none; }
+.monde > .monde-titre { top: calc(104px + env(safe-area-inset-top)); left: 12px; min-width: 104px; box-sizing: border-box; text-align: center; max-width: calc(100% - 200px); padding: 4px 10px 3px; border-radius: 9px; background: var(--oe-serti); color: #0a2250; font: 800 11px/1.1 var(--police); letter-spacing: .06em; text-transform: uppercase; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 0 #7a5416, 0 4px 8px rgba(0, 0, 0, .3); z-index: 4; }
+.monde .monde-ciel { right: auto; left: 92px; top: calc(2px + env(safe-area-inset-top)); align-items: flex-start; }
+/* Zone 2 : les pièces (+ vert : la Boutique), puis une rangée de ronds : Montre, Menus (et JARVIS quand il a un conseil). */
+.monde > .monde-gain { left: auto; right: 12px; top: calc(12px + env(safe-area-inset-top)); transform-origin: right center; padding-right: 4px; }
+.monde-gain .mg-plus { pointer-events: auto; display: grid; place-items: center; width: 26px; height: 26px; margin-left: 4px; padding: 0; border: 2px solid #fff3c4; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #8fe39c, #59c06c 55%, #2f8a43); color: #fff; font: 800 20px/1 var(--police); text-shadow: 0 1px 0 #1f5a2c; box-shadow: 0 2px 0 #1f5a2c; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.monde-gain .mg-plus:active { filter: brightness(.85); scale: .92; }
+.monde-menus-rond { position: absolute; z-index: 4; right: 12px; top: calc(58px + env(safe-area-inset-top)); width: 48px; height: 48px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.monde-menus-rond img { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; translate: -50% -50%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
+.monde-menus-rond:active { filter: brightness(.85); scale: .94; }
+body.dans-monde .monde-montre { right: 70px; top: calc(58px + env(safe-area-inset-top)); }
+body.dans-monde .monde-montre::after { display: none; }
+body.dans-monde.monde-conseil:not(.monde-fenetre):not(:has(.revelation)) .bouton-bug { right: 128px !important; top: calc(60px + env(safe-area-inset-top)) !important; }
+/* Zone 3 : la mission suivie, toute la largeur sous la carte et les ronds ; son but écrit dessous. */
+.monde > .monde-objectif { top: calc(132px + env(safe-area-inset-top)); left: 24px; right: 12px; max-width: none; }
+.monde > .monde-objectif .mo-texte { flex: 1; }
+.monde-objectif .mo-titre { -webkit-line-clamp: 1; }
+.monde-objectif .mo-but { font: 400 13px/1.25 var(--police-texte, var(--police)); color: #dbe6f7; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.monde-objectif .mo-but:empty { display: none; }
+@media (max-width: 360px) { .monde > .monde-objectif { left: 20px; max-width: none; } .monde-objectif .mo-titre { -webkit-line-clamp: 2; } }
+.monde > .monde-raccourcis { top: calc(218px + env(safe-area-inset-top)); }
+/* Zone 5 : Sac et Quêtes, deux tuiles de 72 px sous le pouce gauche. */
+.monde > .monde-dock { left: 12px; right: auto; bottom: calc(16px + env(safe-area-inset-bottom)); height: auto; gap: 12px; padding: 0; justify-content: flex-start; filter: none; }
+.monde > .monde-dock button { flex: none; width: 72px; height: 72px; min-height: 0; gap: 0; align-content: center; border: 3px solid transparent; border-radius: 20px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); font: 800 11.5px/1 var(--police); letter-spacing: .05em; color: #fff; text-shadow: 0 2px 0 #0a2250; }
+.monde > .monde-dock .md-ico { width: 42px; height: 42px; margin: -14px auto 2px; }
+.monde > .monde-dock .md-pastille { top: -8px; left: auto; right: -8px; }
+/* Zone 6 : le gros bouton orange (le seul de l'écran), COURIR à sa gauche, la Trottinette au-dessus. */
+.monde .monde-bulle { left: auto; right: 16px; bottom: calc(22px + env(safe-area-inset-bottom)); transform: none; display: grid; place-items: center; width: 104px; height: 104px; min-height: 0; padding: 0 10px; border: 0; border-radius: 50%; background: var(--oe-img-bouton-action) center / 100% 100% no-repeat, var(--oe-gemme); background-clip: border-box; color: #fff; font: 800 16px/1.05 var(--police); letter-spacing: .05em; text-transform: uppercase; text-align: center; text-shadow: 0 2px 0 rgba(120, 40, 0, .75), 0 0 8px rgba(120, 40, 0, .4); box-shadow: 0 8px 18px rgba(0, 0, 0, .4); overflow: visible; }
+.monde .monde-bulle[hidden] { display: none; }
+.monde .monde-bulle::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgba(255, 208, 138, .85); animation: oe-appel 1.4s ease-out infinite; pointer-events: none; }
+@keyframes oe-appel { from { opacity: .9; scale: .92; } to { opacity: 0; scale: 1.22; } }
+@media (prefers-reduced-motion: reduce) { .monde .monde-bulle::before { animation: none; opacity: .6; } }
+body:has(.monde-carte) .monde .monde-bulle, body.monde-fenetre .monde .monde-bulle { visibility: hidden; }
+.monde-courir { position: absolute; z-index: 4; right: 132px; bottom: calc(30px + env(safe-area-inset-bottom)); width: 60px; height: 60px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.monde-courir img { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; translate: -50% -55%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
+.monde-courir span { position: absolute; left: 50%; bottom: -10px; translate: -50% 0; padding: 3px 7px 2px; border-radius: 8px; background: var(--oe-serti); color: #0a2250; font: 800 10px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 2px 0 #7a5416; pointer-events: none; }
+.monde-courir[aria-pressed="true"] { background: var(--oe-serti); box-shadow: var(--oe-tranche), 0 0 0 5px rgba(255, 224, 138, .45); }
+.monde-courir:active { filter: brightness(.85); scale: .94; }
+body.dans-monde .monde-trottinette { right: 38px; bottom: calc(140px + env(safe-area-inset-bottom)); width: 60px; height: 60px; }
+/* Ce qui se pose en bas de l'écran (aide, messages, gestes) passe au-dessus des tuiles et du gros bouton. */
+.monde > .monde-aide, .monde > .monde-charge { bottom: calc(150px + env(safe-area-inset-bottom)); }
+.monde > .monde-note { bottom: calc(150px + env(safe-area-inset-bottom)); }
+.monde.oe-admin > .monde-ips { bottom: calc(100px + env(safe-area-inset-bottom)); right: auto; left: 14px; }
+/* Pendant une fenêtre, une scène, un combat : les boutons du bas s'effacent, comme les autres. */
+body.monde-fenetre .monde-courir, body.monde-fenetre .monde-menus-rond, body.dans-monde:has(.mp-voile, .revelation, > .voile, > .scene-dialogue) .monde-courir { visibility: hidden; }
+
 /* ---------- 4. Les dialogues : une seule bulle Or & Émail (4A) ---------- */
 /* Scènes de Darius, de la Montre, des Traces : la bulle blanche de BD devient un panneau émail serti, le nom sur un
    ruban doré, le portrait dans un médaillon. Le texte s'écrit (machine-a-ecrire.ts). */

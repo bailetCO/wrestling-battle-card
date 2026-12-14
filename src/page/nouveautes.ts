@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.127.0';
+export const VERSION = '0.128.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.128.0',
+    date: '2026-12-14',
+    lignes: [
+      'Nouvel écran du monde : la carte de l\'île en haut à gauche, ta mission avec son but écrit en clair, et tes pièces avec un « + » pour la Boutique.',
+      'Un gros bouton orange en bas à droite : approche-toi de quelqu\'un et touche « Parler » (ou « Entrer », « Lutter », « Ouvrir »…).',
+      'Nouveau bouton « Courir » : allumé, le moindre glissement du doigt te fait courir.',
+      'Le Sac et les Quêtes passent en grosses tuiles sous ton pouce gauche ; les Menus sont en haut à droite, à côté de la Montre.',
+      'Le clavier ne fait plus apparaître l\'écran « Remets ton téléphone droit ».',
+    ],
+  },
   {
     version: '0.127.0',
     date: '2026-12-14',

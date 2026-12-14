@@ -5,6 +5,13 @@ Les idées « à faire » sont réalisées puis décrites dans le cahier des cha
 
 ## En attente
 
+### Jouer en paysage (Corentin, 14/12/2026) — plus tard
+- **Mode paysage au choix** : un réglage dans les paramètres (« Portrait / Paysage ») ; le jeu adapte ses écrans au
+  téléphone couché. Aujourd'hui le jeu se joue en portrait seulement (écran « Remets ton téléphone droit », corrigé le
+  14/12/2026 pour ne plus bloquer quand le clavier s'ouvre). Plan court quand on s'y met : liste des écrans à adapter
+  (monde, combat, collection, menus), mise en page paysage écran par écran, photos téléphone couché, réglage gardé
+  dans la sauvegarde.
+
 ### Monde ouvert : idées tirées d'une vidéo de jeux mobiles (Corentin, 10/12/2026)
 - **Véhicules entre les îles** : conduire un jet-ski (ou autre) d'île en île ; le chargement de l'île d'arrivée se fait
   en pleine mer, sans que le joueur s'en aperçoive.

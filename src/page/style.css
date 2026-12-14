@@ -2970,8 +2970,10 @@ body::after {
    recouvre le jeu (l'iPhone ne permet pas de bloquer la rotation d'une page ; l'application installée
    reste en portrait grâce au manifeste, et Android verrouille quand il le peut : src/page/main.ts). */
 #tourner { display: none; }
-@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
-  #tourner {
+/* 14/12/2026 : la classe « paysage » (src/page/orientation.ts) suit l'orientation réelle du téléphone, pas la
+   zone visible, qui devient « paysage » quand le clavier s'ouvre. */
+@media (max-height: 520px) and (pointer: coarse) {
+  html.paysage #tourner {
     display: grid; place-items: center; position: fixed; inset: 0; z-index: 10000; text-align: center;
     background: radial-gradient(circle at 50% 40%, #12306a, #040a1a 70%); color: #fff; padding: 24px;
   }
@@ -2979,7 +2981,7 @@ body::after {
   #tourner small { opacity: .8; }
   .tourner-tel { display: inline-block; font-size: 56px; animation: tourner-tel 1.8s ease-in-out infinite; }
   @keyframes tourner-tel { 0%, 30% { transform: rotate(-90deg); } 60%, 100% { transform: rotate(0deg); } }
-  body { overflow: hidden; }
+  html.paysage body { overflow: hidden; }
 }
 /* Accueil allégé (1er/12/2026) : 3 ronds par côté, descendus et répartis dans la hauteur disponible
    (plus collés au profil et au pass). */

@@ -10,7 +10,7 @@ const BASE = import.meta.env?.BASE_URL ?? './';
 
 /** Pose les variables des images du style sur la page. */
 export function poserImagesOrEmail(racine: HTMLElement = document.documentElement): void {
-  for (const nom of ['medaillon', 'ruban', 'rayons', 'cadre', 'cadran', 'voyage-bateau']) racine.style.setProperty(`--oe-img-${nom}`, `url("${BASE}ui/or-email/${nom}.webp")`);
+  for (const nom of ['medaillon', 'ruban', 'rayons', 'cadre', 'cadran', 'voyage-bateau', 'bouton-action']) racine.style.setProperty(`--oe-img-${nom}`, `url("${BASE}ui/or-email/${nom}.webp")`);
 }
 
 /** Les textes qui s'écrivent : la nouvelle réplique d'une scène, la bulle d'un personnage du monde. */

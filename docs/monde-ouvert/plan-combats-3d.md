@@ -1,0 +1,132 @@
+# Plan : les 5 mécaniques de combat 3D (Corentin, 14/12/2026)
+
+Corentin valide les 5 idées et leur intégration (ou le remplacement des combats actuels). Maquettes :
+https://claude.ai/artifact/GMdMgreJmKBKA2kNxZRLiB. But : faire de WBC le meilleur jeu de lutte grâce à ses combats.
+Contrainte : les vidéos au club ne peuvent se faire que **dans la semaine**, pas tout de suite. Rien de ce qui suit ne
+les attend pour démarrer.
+
+Une « soirée » = une étape de travail avec Claude, terminée par les tests, un commit et une explication.
+
+## Qui remplace quoi
+
+| Aujourd'hui | Demain | Quand |
+|---|---|---|
+| Défis lancés dans le monde (actions sur les personnages) | **Idée 3 · Cercle de Poussière** : combat éclair sur place | Lot 2 |
+| Combat de cartes BD (cases, glissés, vidéos gros-plan) | **Idée 4 · Tapis-Échiquier** : même moteur, affiché sur un tapis en diorama | Lot 3 |
+| Rien pour le sumo, le laamb, les luttes à la ceinture | **Idée 2 · Main à Main** | Lot 4 |
+| Combat au chrono sur le tapis (rangé le 11/12, réservé à Malik) | **Idée 1 · Tapis Libre**, aussi en ligne entre amis | Lot 5 |
+| Combats des maîtres (aujourd'hui des combats BD normaux) | **Idée 5 · Ciné-Lutte au tambour** | Lot 6 |
+
+L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iPhone (même moteur, même sauvegarde).
+**Décision de Corentin (QCM du 14/12/2026)** : une fois le Tapis-Échiquier validé, le combat BD est **remplacé complètement** (il disparaît). Avant le lot 0 : d'abord la fiche de tournage.
+
+## Lot 0 · Le socle commun, sans vidéo (cette semaine, 5 à 7 soirées)
+
+1. **Le lecteur de clips à deux.** Il lance les deux lutteurs à la même image, les cale sur un point commun et
+   « recale » l'attaquant en 0,3 s. Il ajoute l'IK simple (mains posées sur l'adversaire, pieds collés au tapis). Les tests
+   restent sans affichage. Fichiers : `src/monde/animations.ts` (à étendre), nouveau `src/moteur/clip-a-deux.ts`.
+2. **La sensation d'impact.** Image figée 80 ms, tremblement, caméra qui se rapproche, poussière ou sable selon l'arène.
+   Les réglages existent déjà dans `REGLES.combatChrono.ecran` : on les met en commun.
+3. **La preuve en une prise, version « poses ».** On fabrique la double jambe en 3 versions (réussie, bloquée, contrée), à
+   partir des poses par phase déjà réglées (`REGLES.monde.action.actions`). Elle est jouée sur deux personnages à squelette
+   au club de Saint-Barth. **Tu la regardes sur ton iPhone** : c'est le premier rendez-vous de validation.
+4. **Alléger et charger à la demande.** Les mouvements sont enregistrés sans les doigts, à 20 images par seconde, dans
+   des fichiers à part, chargés prise par prise (comme Genshin). Un seul moteur d'affichage 3D est réutilisé, pour
+   ménager l'iPhone.
+5. **Les règles communes** dans `config.ts`, avec leurs tests :
+   - la jauge d'ascendant et la Grande Prise ;
+   - le signal or (contrer) ou rouge (s'échapper) ;
+   - la recharge par famille selon l'endurance ;
+   - le passeport de tournée ;
+   - **une règle par style**. Lutte de plage : victoire à 3 points, 1 point pour une sortie ou une chute, et pour une
+     projection sur le dos 3 points si les deux épaules touchent, 1 seul si une seule touche (ta règle du 09/12). Sumo :
+     sortir fait perdre. Laamb : une mise au sol gagne. Gréco : pas de jambes.
+
+   Une simulation `/equilibrage` vérifie qu'aucun style ne casse le jeu.
+
+## Lot 1 · Le tournage au club (dans la semaine, quand tu peux)
+
+**Fiche de tournage** (à ouvrir sur le téléphone, une case par vidéo) : https://claude.ai/artifact/NswS4SkFHMmpVsqPSgRwwx
+
+- **Les 10 prises d'abord** : double jambe, simple jambe, ceinture arrière, arraché (bras-tête), tour de hanche, bras roulé,
+  german suplex, sprawl (la défense), le contre sur double jambe, la sortie du cercle (poussée).
+- **Chaque prise en 3 versions** : réussie, bloquée, contrée. Plus la garde (10 s de mouvement en garde) et les
+  rituels d'entrée (salut, et si possible un shiko de sumo et un bàkk de laamb, une seule personne à la fois).
+- **Comment filmer.** Téléphone fixe sur un pied, à 3 ou 4 m, de côté, en plein cadre. Bonne lumière, 60 images par
+  seconde si possible. Un lutteur en rouge et l'autre en bleu (des maillots bien différents). Chaque prise filmée 2 fois,
+  de face et de profil. 3 à 8 secondes par prise, debout au départ et à la fin.
+- **Mains bien visibles.** C'est le point faible de ces outils : ils perdent les mains quand les corps sont très collés.
+- Tu déposes les vidéos (je te donnerai la marche à suivre pas à pas).
+
+**Puis, sans toi** : je passe 2 prises dans 2 ou 3 outils de capture (QuickMagic a un essai gratuit de 15 s par jour ;
+Plask, mimem.ai). Je compare avec la version « poses » du lot 0. On garde la meilleure méthode pour toutes les prises.
+Si aucun outil ne gère bien les corps collés, on garde les poses du lot 0, nettoyées à la main à partir de tes vidéos
+image par image (l'outil `outils/plans-action/` le fait déjà).
+
+## Lot 2 · Idée 3, le Cercle de Poussière (4 à 6 soirées)
+
+- La plage de Saint-Barth et Malik d'abord : « Défier », le cercle d'or qui se trace, 3 passants en ronde.
+- Un combat éclair de 3 échanges : tu touches une partie du corps de l'adversaire (4 zones invisibles accrochées aux os),
+  ou tu glisses sur le bouton.
+- Les signes qui trahissent l'adversaire (ses hanches qui baissent avant sa double jambe).
+- Le passeport (un tampon par victoire), la série de jours, les 5 disciples avant le maître.
+- Pendant le duel : finesse d'image baissée, ombres sur les deux lutteurs seulement, pour rester fluide.
+- Puis 1 soirée par nouveau lieu (Dakar, Japon, Central Park…).
+
+## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
+
+- Ajouter la **position** aux règles du combat (debout au centre, au bord, débordé, au sol). C'est un vrai changement du
+  moteur (`src/moteur/combat.ts`) : tests, puis simulation `/equilibrage`. Ça prend 2 à 3 soirées à lui seul.
+- Le diorama : on part de `src/monde/hologramme.ts`, qui sait déjà afficher les deux lutteurs et l'arbitre. On y ajoute
+  les cases, le glissé du pion et la petite carte du combat.
+- Les médaillons de prises et la « seconde chance » pendant la scène.
+- La bibliothèque de prises du lot 1, avec une astuce pour en fabriquer moins : une prise se joue aussi en miroir, et ses
+  versions bloquée et contrée partagent la même réaction.
+- Les cartes, les quêtes, la collection et l'équilibrage ne changent pas.
+
+## Lot 4 · Idée 2, Main à Main (6 à 9 soirées)
+
+- La lutte de mains : pousser, tirer et tourner au pouce, avec le disque d'équilibre et le point doré.
+- **Sumo au Japon** : le tachi-ai au départ, et sortir du cercle fait perdre.
+- **Laamb au Sénégal** : la prise au pagne et à la ceinture, et une mise au sol fait gagner.
+- Le carnet de tournée garde la « garde » de chaque adversaire battu.
+- Il faut des illustrations, qui seront proposées sur une page « Pièces à joindre » : l'arène de sumo, l'arène de laamb, et
+  les lutteurs en tenue de sumo et de laamb.
+
+## Lot 5 · Idée 1, le Tapis Libre (10 à 14 soirées) : remplace le combat au chrono
+
+- On reprend l'écran du tapis déjà présent sur main (`src/page/ecrans/combat-tapis.ts`, `src/monde/tapis.ts`), PAS la
+  vieille branche.
+- On y ajoute l'accrochage (l'anneau d'or), le signal or ou rouge, l'esquive qui annule une prise, la Grande Prise filmée
+  et le ralenti de fin.
+- On l'ouvre à tous les adversaires, puis en ligne entre amis (`tapis-ligne.ts` existe déjà). Ce qui touche au serveur ne
+  marche dans la version de test qu'après la publication du soir.
+- Puis la lutte au sol (ta demande du 09/12) et le folkstyle « dessus / dessous ».
+
+## Lot 6 · Idée 5, Ciné-Lutte au tambour (5 à 7 soirées, plus la fabrication) : les combats des maîtres
+
+- On commence par une seule branche : le maître de laamb à Dakar, avec sa boucle de garde, 2 prises en 3 versions et le sabar.
+- Les scènes sont filmées par le jeu lui-même (gratuit, même rendu). Les crédits Higgsfield servent seulement aux plans
+  signatures des maîtres : environ 70 par carte. **Je te demande ton accord avant chaque dépense.**
+- La vidéo de victoire à partager (10 à 15 s, verticale).
+
+## Rendez-vous sur iPhone (rien ne passe sans ton accord)
+
+1. La preuve en une prise, version « poses » (fin du lot 0).
+2. Les mêmes prises issues de tes vidéos, côte à côte avec la version « poses » (fin du lot 1).
+3. Un combat éclair complet sur la plage (lot 2).
+4. Un combat de cartes en diorama (lot 3).
+
+Chaque fois : une « séance iPhone » de 10 minutes et une liste courte de points à toucher.
+
+## À chaque lot
+
+- Tous les chiffres vont dans `config.ts`, avec leurs tests. Le hasard passe par la fonction unique.
+- Captures avant et après. Mise à jour du cahier des charges et des dialogues (Darius présente chaque nouveau mode à son
+  étape), des quêtes, et du Kit communication.
+- Publication par demande de fusion, que tu valides.
+
+## Durée totale estimée
+
+Environ 40 à 55 soirées pour les 6 lots. Le lot 2 se joue déjà au bout d'environ 10 à 13 soirées, en comptant le socle
+commun.
