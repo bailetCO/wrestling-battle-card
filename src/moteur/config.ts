@@ -3426,6 +3426,34 @@ export const REGLES = {
       },
     },
   },
+  // Combats 3D, lot 0, étape 1 (Corentin, 14/12/2026 ; docs/monde-ouvert/plan-combats-3d.md) : les règles communes aux
+  // nouveaux combats, sans affichage (src/moteur/combat3d-regles.ts). La recharge par famille selon l'endurance existe
+  // déjà : combatChrono.rechargeParPoint.
+  // - styles : une règle par style. `cercleM` : diamètre de l'aire ; `jambes` : prises aux jambes permises ;
+  //   `victoirePoints` : le premier à ce score gagne (null : au temps) ; `ecart` : écart qui arrête le combat (null : aucun).
+  //   `sortie` / `chute` (celui qui sort, celui qui tombe) : 'point' (`points` à l'autre), 'perd' (l'autre gagne tout de
+  //   suite) ou 'rien'. `projection` : points de celui qui projette, selon les épaules au tapis (0, 1 ou 2) ; 'gagne' : il
+  //   gagne tout de suite (le tombé). Lutte de plage : règle de Corentin du 09/12/2026.
+  // - ascendant : la jauge (0 à `max`) qui ouvre la Grande Prise une fois pleine ; ce que rapporte chaque geste.
+  // - signal : quand l'autre attaque, l'anneau est or (contrer) ; il est rouge (seulement s'échapper) si le défenseur est
+  //   dans le rouge d'endurance et que son ascendant est sous `ascendantMin`. Une grosse prise (au moins `grossePrise`
+  //   points) ne se contre presque jamais : l'anneau n'est or qu'une fois sur `chanceOrGrosse` (QCM de Corentin, 14/12).
+  //   Libre et gréco : la projection les deux épaules au tapis vaut 5 points, sans tombé direct (QCM, 14/12) ;
+  //   laamb : sortir ne compte pas, on reprend.
+  // - passeport : un tampon par victoire ; `niveaux` : victoires d'un style pour chacun des 5 niveaux de maîtrise ;
+  //   `disciples` : adversaires d'un style à battre avant que son maître accepte le combat.
+  combat3d: {
+    styles: {
+      libre: { nom: 'Lutte libre', cercleM: 9, jambes: true, victoirePoints: null, ecart: 10, sortie: { type: 'point', points: 1 }, chute: { type: 'rien', points: 0 }, projection: [4, 4, 5] },
+      greco: { nom: 'Lutte gréco-romaine', cercleM: 9, jambes: false, victoirePoints: null, ecart: 8, sortie: { type: 'point', points: 1 }, chute: { type: 'rien', points: 0 }, projection: [4, 4, 5] },
+      plage: { nom: 'Lutte de plage', cercleM: 6, jambes: true, victoirePoints: 3, ecart: null, sortie: { type: 'point', points: 1 }, chute: { type: 'point', points: 1 }, projection: [1, 1, 3] },
+      sumo: { nom: 'Sumo', cercleM: 4.55, jambes: true, victoirePoints: null, ecart: null, sortie: { type: 'perd', points: 0 }, chute: { type: 'perd', points: 0 }, projection: ['gagne', 'gagne', 'gagne'] },
+      laamb: { nom: 'Laamb', cercleM: 12, jambes: true, victoirePoints: null, ecart: null, sortie: { type: 'rien', points: 0 }, chute: { type: 'perd', points: 0 }, projection: ['gagne', 'gagne', 'gagne'] },
+    } as Record<string, { nom: string; cercleM: number; jambes: boolean; victoirePoints: number | null; ecart: number | null; sortie: { type: 'point' | 'perd' | 'rien'; points: number }; chute: { type: 'point' | 'perd' | 'rien'; points: number }; projection: readonly (number | 'gagne')[] }>,
+    ascendant: { max: 100, priseReussie: 20, contreReussi: 30, priseSubie: -15, bakk: 15 },
+    signal: { ascendantMin: 50, grossePrise: 4, chanceOrGrosse: 0.15 },
+    passeport: { niveaux: [1, 3, 6, 10, 15], disciples: 5 },
+  },
   combatChrono: {
     periodeS: 45, // durée réelle d'une période, en secondes ; le chrono tourne tout le temps
     chronoAfficheS: 180, // ce que le joueur voit : un chrono de 3 minutes qui défile en accéléré

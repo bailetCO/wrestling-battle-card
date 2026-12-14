@@ -3055,3 +3055,20 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
 - Le bord des chemins est adouci : l'herbe déborde, avec quelques galets et plaques de terre, sur une bande de couleur intermédiaire.
 - Le joueur marche sur tous ces détails. Seuls les buissons se contournent ; ils ne cachent aucun bâtiment et laissent toujours passer.
 - Réglages dans `REGLES.monde.relief.sol`. Validé par Corentin et étendu à toutes les îles en relief ; sur l'Île du Sable, peu d'herbe et pas de fleurs.
+
+## Combats 3D : règles par style (lot 0, en préparation, Corentin, 14/12/2026)
+Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/moteur/combat3d-regles.ts` ; chiffres :
+`REGLES.combat3d`. Pas encore dans le jeu.
+- **Lutte libre** : cercle de 9 m ; sortie = 1 point à l'autre ; projection 4 points, 5 si les deux épaules touchent
+  (pas de tombé direct, QCM du 14/12) ; 10 points d'écart arrêtent le combat.
+- **Gréco-romaine** : pareil, sans prises aux jambes ; 8 points d'écart.
+- **Lutte de plage** (09/12) : 3 points pour gagner ; sortie ou chute = 1 point à l'autre ; projection sur le dos 3 points
+  si les deux épaules touchent, 1 si une seule.
+- **Sumo** : cercle de 4,55 m ; sortir ou toucher le sol fait perdre.
+- **Laamb** : une mise au sol gagne tout de suite ; sortir du cercle ne compte pas, on reprend.
+- **Jauge d'ascendant** (0 à 100) : prise réussie +20, contre réussi +30, prise subie −15, bàkk +15 ; pleine, elle ouvre
+  la Grande Prise, qui la vide.
+- **Signal** quand l'autre attaque : or (contrer ou esquiver) ; rouge (seulement s'échapper) si épuisé (endurance rouge)
+  et ascendant sous 50. Une grosse prise (4 points ou plus) ne se contre presque jamais : or une fois sur 0,15.
+- **Passeport** : un tampon par victoire ; maîtrise d'un style en 5 niveaux (1, 3, 6, 10, 15 victoires) ; le maître
+  n'accepte le combat qu'après ses 5 disciples battus.

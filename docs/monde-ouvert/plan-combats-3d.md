@@ -44,6 +44,10 @@ L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iP
 
    Une simulation `/equilibrage` vérifie qu'aucun style ne casse le jeu.
 
+   **Fait le 14/12/2026** : `src/moteur/combat3d-regles.ts`, `REGLES.combat3d`, `tests/combat3d-regles.test.ts`
+   (réponses de Corentin : laamb, sortie = on reprend ; libre et gréco, deux épaules = 5 points ; écart 10 / 8 ; une grosse
+   prise ne se contre presque jamais). La simulation `/equilibrage` viendra quand les styles seront jouables.
+
 ## Lot 1 · Le tournage au club (dans la semaine, quand tu peux)
 
 **Fiche de tournage** (à ouvrir sur le téléphone, une case par vidéo) : https://claude.ai/artifact/NswS4SkFHMmpVsqPSgRwwx
