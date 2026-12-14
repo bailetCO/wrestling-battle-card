@@ -3457,6 +3457,17 @@ export const REGLES = {
     ascendant: { max: 100, priseReussie: 20, contreReussi: 30, priseSubie: -15, bakk: 15 },
     signal: { ascendantMin: 50, grossePrise: 4, chanceOrGrosse: 0.15 },
     passeport: { niveaux: [1, 3, 6, 10, 15], disciples: 5 },
+    // La sensation d'impact (lot 0, étape 3 ; src/moteur/impact.ts ; mêmes repères que le pack d'impact de l'arène,
+    // orEmail.impact, et que combatChrono.ecran.impact) : à chaque instant fort d'un clip (`instants`, en secondes de
+    // clip, par prise et par version), l'image se fige `arretMs`, l'écran tremble `secousseMs` (`secoussePx` au plus, en
+    // `oscillations` allers-retours), la caméra se rapproche (`zoom` : part en plus, sur `zoomMs`) et la poussière
+    // monte (`poussiereMs`). `sols` : la couleur et la quantité de la poussière selon l'arène (tapis, sable, terre).
+    // Mouvements réduits (réglage du téléphone) : ni secousse ni zoom, l'arrêt sur image reste.
+    impact: {
+      arretMs: 90, secousseMs: 260, secoussePx: 7, oscillations: 3, zoom: 0.12, zoomMs: 420, poussiereMs: 700,
+      sols: { tapis: { couleur: 0xe9dcc4, quantite: 0.35 }, sable: { couleur: 0xe8cf94, quantite: 1 }, terre: { couleur: 0xa8774a, quantite: 0.8 } } as Record<string, { couleur: number; quantite: number }>,
+      instants: { 'double-jambe': { reussie: [0.66, 1.46], bloquee: [0.66, 1.0], contree: [0.66, 1.9] } } as Record<string, Record<string, number[]>>,
+    },
     // Le lecteur de clips à deux (lot 0, étape 2 ; src/moteur/clip-a-deux.ts). Une prise jouée par les deux lutteurs, en
     // 3 versions : réussie (les poses de REGLES.monde.action.actions), bloquée ou contrée (elles suivent la réussie
     // jusqu'à `branche` secondes, puis leurs propres poses, mêmes unités : tailles et radians).
@@ -3465,6 +3476,10 @@ export const REGLES = {
     //   `a` secondes (elle s'y pose et la quitte en `fondu` secondes) ; ik : les pas d'angle essayés, les tours, la
     //   précision voulue (tailles) et les bornes des angles d'un bras ;
     // - piedsSol : debout (penché de moins de `penche` radians), les pieds restent posés sur le tapis.
+    // Les fichiers de prises (lot 0, étape 4 du plan) : un fichier par prise (public/clips/<prise>.json), chargé seulement
+    // quand on la joue. `ips` : images par seconde gardées ; `decimales` : précision des angles ; `doigts` : les os qu'on
+    // jette (mots cherchés dans leur nom, pour les mouvements filmés du lot 1) ; `ecartDepart` : la garde de départ (en tailles).
+    fichiers: { ips: 20, decimales: 3, dossier: 'clips/', ecartDepart: 1.25, doigts: ['doigt', 'pouce', 'finger', 'thumb', 'index', 'middle', 'ring', 'pinky'] },
     clips: {
       recalS: 0.3,
       ik: { pas: [0.4, 0.15, 0.05, 0.015], tours: 40, precision: 0.015, bornes: { bras: [-0.6, 3.1], avantBras: [0, 2.6], ecarteBras: [-0.3, 1.7] } },

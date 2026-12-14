@@ -33,6 +33,15 @@ L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iP
 4. **Alléger et charger à la demande.** Les mouvements sont enregistrés sans les doigts, à 20 images par seconde, dans
    des fichiers à part, chargés prise par prise (comme Genshin). Un seul moteur d'affichage 3D est réutilisé, pour
    ménager l'iPhone.
+
+   **Étapes 1 à 4 faites le 14/12/2026** (sans affichage dans le jeu, rien de publié) :
+   - lecteur : `src/moteur/clip-a-deux.ts` (versions, recalage, mains posées, pieds au sol ; un corps couché ne passe
+     jamais sous le tapis) ;
+   - impact : `src/moteur/impact.ts` (`REGLES.combat3d.impact` : arrêt, secousse, zoom, poussière par sol) ;
+   - preuve : `src/monde/scene-clip.ts` + page `outils/preuve-prise/` (`node outils/preuve-prise/construire.mjs`) ;
+   - fichiers : `src/moteur/clip-fichier.ts`, `public/clips/double-jambe.json` (23 Ko, 20 images/s ; refait par
+     `npx tsx outils/clips/cuire.ts`, un test vérifie qu'il est à jour) ; la scène les charge à la première demande.
+   Reste : le regard de Corentin sur iPhone (rendez-vous de validation), puis le lot 1.
 5. **Les règles communes** dans `config.ts`, avec leurs tests :
    - la jauge d'ascendant et la Grande Prise ;
    - le signal or (contrer) ou rouge (s'échapper) ;

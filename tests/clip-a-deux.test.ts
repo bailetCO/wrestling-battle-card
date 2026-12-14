@@ -77,8 +77,11 @@ test('debout, le pied le plus bas touche le tapis', () => {
   const garde = poseAction(DJ, 0.45)!.defenseur, p = piedsAuSol({ ...garde, haut: 0.3 });
   const bas = Math.min(...boudins(p, 0, 0).filter((b) => b.nom.startsWith('pied')).flatMap((b) => [b.a[1] - b.r, b.b[1] - b.r]));
   assert.ok(Math.abs(bas) < 1e-9, `pied à ${bas}`);
-  const couche = { ...garde, penche: 1.5708 };
-  assert.deepEqual(piedsAuSol(couche), couche, 'couché : on ne touche à rien');
+  const couche = { ...garde, penche: 1.5708, haut: 0.5 };
+  assert.deepEqual(piedsAuSol(couche), couche, 'couché en l’air (porté) : on ne touche à rien');
+  const enfonce = piedsAuSol({ ...garde, penche: 1.35, haut: -0.42 });
+  const plusBas = Math.min(...boudins(enfonce, 0, 0).flatMap((b) => [b.a[1] - b.r, b.b[1] - b.r]));
+  assert.ok(Math.abs(plusBas) < 1e-9, `couché, jamais sous le tapis (${plusBas})`);
 });
 
 test('image complète : la version contrée finit avec l’attaquant à plat, la bloquée avec les deux debout', () => {

@@ -1,0 +1,14 @@
+// Range chaque prise jouable en clip à deux dans son fichier (combats 3D, lot 0). Usage : npx tsx outils/clips/cuire.ts
+// → public/clips/<prise>.json. À relancer après un changement des poses (REGLES.combat3d.clips) : un test le vérifie.
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { REGLES } from '../../src/moteur/config';
+import { cuireClip } from '../../src/moteur/clip-fichier';
+
+mkdirSync('public/clips', { recursive: true });
+for (const action of Object.keys(REGLES.combat3d.clips.actions)) {
+  const f = cuireClip(action, REGLES.combat3d.fichiers.ecartDepart);
+  if (!f) { console.log(`${action} : pas de poses, ignorée`); continue; }
+  const texte = JSON.stringify(f) + '\n';
+  writeFileSync(`public/clips/${action}.json`, texte);
+  console.log(`${action} : ${(texte.length / 1024).toFixed(1)} Ko`);
+}

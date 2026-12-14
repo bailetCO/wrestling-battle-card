@@ -700,3 +700,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   Trottinette au-dessus. Les fenêtres ne s'ouvrent plus toutes seules : on s'approche, on touche « Parler ».
 - Appris : photographier le monde demande l'aperçu d'essai (`node outils/apercu-jeu/construire.mjs`, puis
   `#scene=depart`) ; la version normale (`vite preview`) n'a pas les scènes d'essai.
+
+### 14/12/2026 — Combats 3D, lot 0 : le socle (lecteur, impact, preuve, fichiers)
+- Fait sur la branche, sans toucher au jeu ni publier (une autre discussion finit les cartes de Noël) : lecteur de clips à
+  deux avec mains posées (IK) et pieds au sol, sensation d'impact, page « preuve en une prise » (double jambe en 3
+  versions), prises rangées dans un petit fichier chargé à la demande, un seul moteur 3D gardé d'une ouverture à l'autre.
+- Appris : une planche de photos (6 instants × 3 versions) montre en une image ce qui cloche : cadrage trop serré,
+  lutteurs hors champ, corps couchés enfoncés dans le tapis. La caméra recule maintenant selon la largeur de l'écran
+  (téléphone debout compris), et un corps couché est remonté au ras du tapis (mais peut rester en l'air, porté).
+- Appris : la page de preuve se construit en plusieurs fichiers (un par modèle 3D) pour que l'iPhone ne télécharge que
+  les deux lutteurs (`assetsInclude: ['**/*.glb']`, `assetsInlineLimit: 0`).
+

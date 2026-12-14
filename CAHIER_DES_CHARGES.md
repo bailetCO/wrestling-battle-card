@@ -3072,3 +3072,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   et ascendant sous 50. Une grosse prise (4 points ou plus) ne se contre presque jamais : or une fois sur 0,15.
 - **Passeport** : un tampon par victoire ; maîtrise d'un style en 5 niveaux (1, 3, 6, 10, 15 victoires) ; le maître
   n'accepte le combat qu'après ses 5 disciples battus.
+- **Clip à deux** (14/12) : une prise est jouée par les deux lutteurs sur la même horloge, en 3 versions (réussie,
+  bloquée, contrée), avec les mains posées sur l'adversaire et les pieds au tapis. **Impact** : l'image se fige un
+  instant, l'écran tremble, la caméra se rapproche, la poussière (tapis, sable ou terre) jaillit ; en mode « animations
+  réduites », ni tremblement ni rapprochement (la pause et la poussière restent). Chaque prise est un petit fichier téléchargé la première fois qu'on la joue
+  (`REGLES.combat3d.clips`, `.impact`, `.fichiers`).

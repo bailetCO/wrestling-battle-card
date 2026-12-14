@@ -97,11 +97,12 @@ export function poserMain(pose: PoseAction, qui: Qui, cote: 'Gauche' | 'Droit', 
   return { ...moi, pieces };
 }
 
-/** Debout, le pied le plus bas touche le tapis (ni enfoncé, ni en l'air). Couché ou en l'air (projection) : inchangé. */
+/** Debout, le pied le plus bas touche le tapis (ni enfoncé, ni en l'air). Couché ou porté : jamais sous le tapis. */
 export function piedsAuSol(p: PosePantin): PosePantin {
-  if (Math.abs(p.penche) >= C.piedsSol.penche) return p;
-  const bas = Math.min(...boudins(p, 0, 0).filter((b) => b.nom.startsWith('pied')).flatMap((b) => [b.a[1] - b.r, b.b[1] - b.r]));
-  return { ...p, haut: p.haut - bas };
+  const bas = (qui: (n: string) => boolean) => Math.min(...boudins(p, 0, 0).filter((b) => qui(b.nom)).flatMap((b) => [b.a[1] - b.r, b.b[1] - b.r]));
+  // Couché ou soulevé : il peut être en l'air (porté), mais jamais sous le tapis.
+  if (Math.abs(p.penche) >= C.piedsSol.penche) { const sous = bas(() => true); return sous < 0 ? { ...p, haut: p.haut - sous } : p; }
+  return { ...p, haut: p.haut - bas((n) => n.startsWith('pied')) };
 }
 
 /** Le poids d'une main posée à l'instant `t` : 0 hors de sa fenêtre, monte et descend en `fondu`. */
