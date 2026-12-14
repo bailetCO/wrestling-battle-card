@@ -18,9 +18,10 @@ import { adminConnu } from '../admin';
 import { crediterJoueur } from '../portefeuille-en-ligne';
 import { optionsCartes } from './evenements';
 import { CADEAUX, ID_CADEAUX } from '../../../functions/src/evenements-regles';
+import { icone } from './icones';
 
 const blocOffrir = () => `<form class="form-compte fiche-offrir" data-offrir novalidate>
-    <h3>🎁 Offrir un cadeau</h3>
+    <h3>${icone('cadeau')} Offrir un cadeau</h3>
     <label>Cadeau<select name="cadeau">${ID_CADEAUX.map((id) => `<option value="${id}">${echap(CADEAUX[id].nom)}</option>`).join('')}</select></label>
     <label data-offrir-quantite hidden>Quantité<input type="number" name="quantite" min="1" step="1" inputmode="numeric"></label>
     <label data-offrir-carte hidden>Carte spéciale du pack mystère<select name="carte">${optionsCartes()}</select></label>

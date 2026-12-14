@@ -594,3 +594,75 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   toujours donner `color` aux boutons.
 - Suite : nouvelle discussion avec Higgsfield complet → images du style (médaillon, ruban, rayons, trottinette, cadres),
   puis passage dans le jeu, écran par écran, dans l'ordre du guide.
+- 13/12/2026 (suite) : les 6 images « Or & Émail » sont générées avec Higgsfield et rangées dans `public/ui/or-email/`
+  (médaillon, rayons, trottinette, cadre venus d'une autre discussion ; ruban et bouton d'action d'ici, faits avec les
+  icônes du jeu en référence). Appris : Higgsfield ne peut pas recevoir un fichier envoyé depuis le conteneur
+  (upload.higgsfield.ai bloqué) ; il va le chercher lui-même par une adresse publique (version de test, `…/test/ui/…`).
+  Appris : deux discussions peuvent générer les mêmes images ; regarder l'historique Higgsfield avant de lancer.
+
+### 13/12/2026 — Audit premium « Or & Émail » : les 6 vagues dans le jeu (discussion « audit premium »)
+- Fait : l'audit premium (diaporama https://claude.ai/artifact/WX5VzhHcx6GQfL5dB7YemQ, 14 éléments, 3 choix chacun),
+  puis les choix de Corentin mis en place en 6 vagues, sur la branche `claude/kind-volta-60569n`, avec 3 agents
+  (Son, Arène, Monde 3D) sur leurs propres branches, fusionnées ici. Suivi : `direction-artistique/audits/2026-12-13.md`.
+- Fait : vague 6 « grand spectacle » : gros plans au ralenti dans le combat BD, film de fête des légendaires, arrivée
+  en navette au hall ; bande-annonce de 30 s et Reel « Quoi de neuf » de 15 s (fichiers donnés à Corentin, recette
+  dans `outils/bande-annonce/`).
+- Appris (coût) : Grok Video Lite fait un film de 3 s pour 3 crédits Higgsfield, assez bon pour un gros plan de 640 px ;
+  Seedance 2.5 (56 crédits pour 8 s) seulement pour les films vus en grand (intro). Meshy 7 avec squelette : 44 crédits.
+- Appris : un squelette Meshy 7 arrive avec un nœud `Armature` à l'échelle 0,01 (os en centimètres) ; le convertisseur
+  (`outils/squelette-meshy/convertir.py`) « cuit » maintenant cette échelle dans les os.
+- Erreur et réparation : une couleur seule dans un calque de fond qui n'est pas le dernier rend tout le fond transparent
+  (12 fonds sertis) ; et la règle `.bloc:not(.admin)` (10C) écrasait les blocs qui ont leur propre fond (Carrière,
+  Noël, prochain combat). Leçon : après une règle large, photographier les écrans qui avaient un fond à eux.
+- Erreur et réparation : une animation gardée à la fin (`both`) laisse une transformation sur la carte du booster, ce qui
+  piégeait le bouton « Partager » (position fixed) au milieu de la carte. Leçon : `backwards` pour une entrée.
+- Appris (vague 4) : avec le monde « en boule », un grand triangle de sol s'enfonce au milieu et laisse voir la mer
+  (sol turquoise) ; il faut découper les grandes surfaces (`src/moteur/maillage.ts`, triangles de 3,5 m au plus).
+- Appris : une revue en deux temps (4 relecteurs indépendants, puis un vérificateur par angle qui essaie de réfuter)
+  a trouvé 17 vrais défauts que les tests et les photos n'avaient pas vus, dont un test cassé (Darius sans ses phrases
+  « pour rire » une fois son modèle 3D posé). Leçon : relancer **toute** la suite de tests après un changement de
+  `config.ts`, pas seulement les tests du sujet.
+- Point fragile : les films pèsent environ 2,4 Mo en tout (jamais en cache, chargés seulement quand ils servent) ;
+  les silhouettes, la nuit, l'heure dorée et le sol peint (environ 7 000 triangles de plus par île) à juger sur un
+  vieux téléphone. L'Île principale garde 56 arbres pour un minimum de 55 dans les tests : une nouvelle maison peut
+  faire tomber ce test.
+- Idée : refaire un Reel « Quoi de neuf » à chaque mise à jour avec `outils/bande-annonce/` (titres et plans à changer).
+- 14/12/2026 (suite) : relecture du travail 3D de la vague 4 (2 angles, puis un vérificateur par angle qui essaie de
+  réfuter) : 6 défauts confirmés, tous corrigés (fc31aa74). L'écume en dentelle du bord de plage ne se voyait sur
+  aucune île ; le décor d'une île était recalculé 6 à 7 fois à chaque arrivée ; les traces dorées gardaient en
+  mémoire la place des promeneurs ; le vieux tapis était trop épais (pieds enfoncés, traces cachées), avec un poteau
+  invisible au centre et un tapis roulé qu'on traversait ; `mailleSol` à 0 faisait boucler le découpage du sol ; un
+  test de la brume cassait avec un chiffre à virgule. 2282 tests ; robot du guidage : 0 défaut.
+- Appris : un ruban construit dans l'ordre du contour d'une île regarde vers le bas. Une matière dessinée d'un seul
+  côté y devient invisible vue d'en haut (le ruban de plage était déjà retourné, pas la frange d'écume). Leçon : pour un
+  ruban transparent, `DoubleSide`, ou tester la normale comme le ruban de plage.
+- Appris : un élément de décor à `r = 0` (« on marche dessus ») arrêtait quand même le joueur à 0,45 m (le rayon du
+  personnage) : `collisionner` les saute maintenant. Un objet qui se marche dessus doit rester sous 6 cm (la hauteur des
+  traces du guidage).
+- Point fragile : le robot de la montre (`MONTRE=1`) attend encore Malik comme premier but, alors que la mission 1 est
+  « Le champion de la place » (Quentin). Ses défauts existaient avant ce lot (vérifié sur 4b585b0b) ; deux autres vont
+  et viennent selon le minutage. À mettre à jour avec la discussion « histoire guidée ».
+- Erreur et réparation (14/12/2026) : ma propre correction des traces dorées oubliait le bord du lieu en vérifiant les
+  promeneurs. `collisionner` sans bord ramène tout dans l'ancienne île ronde de 29 m : au-delà, plus aucune trace, sur
+  toutes les grandes îles et à New York. Ni les 2282 tests ni le robot du guidage ne l'ont vu ; deux relecteurs
+  indépendants de mes corrections l'ont trouvé tous les deux. Réparé avec `dansUnBatiment` (sans bord) et un test qui
+  le compare à `collisionner` sur toute la surface des grandes îles. Leçon : faire relire aussi les corrections d'une
+  relecture, et ne jamais appeler `collisionner` sans `bordDe(lieu)` (son bord par défaut est l'ancienne île).
+- 14/12/2026 (choix de Corentin) : Darius garde ses 3 phrases « pour rire » ; l'illustration du voyage en bateau reste
+  (seule exception aux 17 fonds), et Claude peut déjà générer d'autres illustrations pour d'autres événements quand il
+  en faut. La scène d'arrivée garde Cocoach, mais son premier but suit l'histoire : Quentin, le champion de la place
+  (`REGLES.montre.cibles.accueil` : 'quentin').
+- Fait : le robot de la montre (`MONTRE=1`) suit les missions d'histoire (premier but Quentin, tous les messages non lus
+  lus, pastille comparée à la sauvegarde) : 0 défaut, deux passages de suite.
+- Erreur et réparation (robots) : la page qu'on quitte sauvegarde encore 3 ms après une écriture du robot, juste avant
+  le rechargement (la veille de la montre). Les étapes « partie sans montre » échouaient au hasard. Nouveau
+  `reglerAuChargement` dans `essai.mjs` : la sauvegarde fictive est réglée au début de la page suivante, avant que le
+  jeu ne la lise. Leçon : pour un robot, toujours régler la sauvegarde au chargement, jamais juste avant `reload()`.
+- 14/12/2026 (publication préparée, choix de Corentin « Préparer la publication ») : version 0.127.0 et ses 5 lignes
+  « Quoi de neuf », 2283 tests réussis, demande de fusion n° 254 vers `main` (Corentin fusionne lui-même). Kit
+  communication : nouvelle publication « Bêta 2.0 en Or & Émail (version 0.127) », 6 diapos 1080 × 1350 faites avec de
+  vraies photos du jeu (plaque émail sertie d'or, police Roboto Condensed du jeu).
+- Compétence (photos du monde) : l'heure du jeu vaut (heure du téléphone modulo 4) × 6. Pour `__monde.heure()` :
+  13 h 15 → matin doré, 14 h 45 → soir doré, 15 h 45 → nuit de lune. `__monde.tourner(angle, inclinaison, zoom)` : le
+  3ᵉ chiffre est un zoom qui divise la distance de la caméra (1 = normal, 0,85 = un peu plus loin), pas une distance en
+  mètres (11 colle la caméra au dos du joueur).

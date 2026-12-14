@@ -26,6 +26,11 @@ Choix de Corentin : les boutons du bas de la maquette C, le suivi de mission de 
 
 Interdit : empiler plus de 3 éléments dans un coin ; poser une bulle par-dessus la mission ; un bouton sous 44 px.
 
+**État au 13/12/2026 (audit premium, choix 5A)** : la carte ronde (haut droite) et la barre du bas (Menus · Sac · Quêtes)
+sont gardées telles quelles, comme annoncé dans le diaporama de l'audit. Le reste suit le plan : en haut à gauche, le lieu,
+les pièces et **le ruban de la mission** seul ; à droite, la Montre puis les raccourcis (cadeau, coffre, Noël,
+championnat) en ronds sertis. Le passage complet au plan (carte à gauche, tuiles Sac · Quêtes) reste à décider avec Corentin.
+
 ## 2. Couleurs
 
 Elles reprennent les variables déjà dans `src/page/style.css` (on garde les noms existants).
@@ -80,21 +85,66 @@ Arrondis : 26 px (carte), 18-22 px (panneaux), 20 px (tuiles), rond pour les bou
 | Étiquette de personnage | gélule émail bordée d'or, rond orange « ! » si quelque chose l'attend, petite flèche or dessous |
 | Message (Darius…) | bandeau émail serti d'or au centre de l'écran, portrait rond serti, point rouge « non lu » |
 | Écran de victoire | monde flouté et assombri, rayons or qui tournent (40 s), médaillon, **ruban orange** « MISSION ACCOMPLIE », carte de gains, bulle crème de Darius, « suite » en pointillés or, bouton CONTINUER gemme |
+| Fête de mission (9A, 13/12/2026) | la fête courte de « Mission accomplie » dans le monde (`.oe-fete`, `feter()`) : voile émail, rayons qui tournent plus vite que l'écran de victoire (16 s, c'est un moment bref), médaillon, ruban orange, titre de la mission, gélule de gain ; s'en va seule après `REGLES.orEmail.fete.dureeMs` (un toucher l'abrège), puis l'appel de Darius tient lieu de bulle et de bouton. L'écran de victoire complet (ligne au-dessus) reste celui de la fin d'un combat |
+| Voyage déguisé (11B, 13/12/2026) | le trajet en bateau ou en navette entre deux îles (`.oe-voyage`, `voyageDeguise()`) : l'illustration `voyage-bateau.webp` plein écran, ruban « Cap sur {lieu} », astuce de Darius dans une gélule émail ; le changement de lieu se fait caché derrière, un appui l'abrège |
 | Fenêtre (règle générale) | voile nuit 75 %, panneau émail serti d'or 3 px, titre en ruban ou en or, un seul bouton gemme |
+| Combat de l'arène (13/12/2026) | score « retransmission » : deux plaques d'émail coloré bordées d'or, **rouge = toi** (`#f0606e → #c8303f → #8a1626`, `--ar-rouge`), **bleu = l'adversaire** (`#6fb0ff → #2f6fd0 → #173f86`, `--ar-bleu`), score dans un écrin émail serti, périodes gagnées en gemmes d'**or (= victoire)** ; au milieu la plaque du chrono, émail nuit sertie d'or. Règle en une ligne + rond « ? » serti (le texte entier se déplie) ; détail du tour replié en gélule |
+| Gros plan animé (7C) | dans la case de la technique du combat BD : court film sans son qui remplit la case (`.bd-gros-plan`, ralenti `REGLES.combatBD.grosPlans.vitesse`), dégradé sombre en bas, l'onomatopée (« BAM ! +4 ») reste devant |
+| Film de fête (9C) | derrière une carte Légendaire ou Championne pendant sa lueur (`.rev-film`, sous la carte) ; rien d'autre ne change dans l'ouverture |
+| Intro en navette (14B) | plein écran (`.oe-intro`) à la première visite du hall, après l'écran de chargement : film, puis ruban « Bienvenue à Saint-Barth » (texte du code), bouton « Passer » en gélule sertie en haut à droite ; fondu de sortie |
+
+### Dans le code (13/12/2026)
+
+Tout est dans `src/page/or-email.css` (importé en dernier : il l'emporte) et `src/page/or-email.ts`.
+
+| Brique | Variable CSS | Classe prête à poser |
+|---|---|---|
+| Sertissage or | `--oe-serti` (bord : `border: 3px solid transparent; background: … padding-box, var(--oe-serti) border-box`) | `.oe-serti` (panneau émail serti) |
+| Émail | `--oe-email`, reflet `--oe-relief` | `.oe-bouton` (bouton secondaire) |
+| Tranche | `--oe-tranche` | — |
+| Gemme orange | `--oe-gemme` | `.oe-gemme` (le bouton principal) |
+| Contour du texte sur le monde | `--oe-contour` | `.oe-o` |
+| Pastille | — | `.oe-pastille` |
+| Ruban orange | `--oe-img-ruban` | `.oe-ruban` (texte posé par le code) |
+| Images du style | `--oe-img-medaillon`, `--oe-img-ruban`, `--oe-img-rayons`, `--oe-img-cadre`, `--oe-img-cadran`, `--oe-img-voyage-bateau` (posées par `or-email.ts`, le chemin change entre les versions) | — |
+
+Composants déjà en place : le ruban de la mission (`.monde-objectif` : médaillon, « MISSION 3 », distance en gélule
+orange, titre, « +N »), les raccourcis sous la Montre (`.monde-raccourcis`), les bulles de dialogue (scènes, personnages
+du monde, historique de la Montre : émail serti, nom sur un ruban d'or, texte qui s'écrit), les fenêtres du monde et
+`.fenetre`, le rideau doré entre le monde et une section (`rideau()`), le titre du lieu sur le ruban (`annoncerLieu()`).
+Les durées (texte qui s'écrit, rideau, titre du lieu) sont dans `REGLES.orEmail` (`src/moteur/config.ts`).
+
+Combat de l'arène : `src/page/or-email-arene.css` (importé juste après `or-email.css`), durées et textes dans
+`REGLES.affichageCombat.arene`. Piège du sertissage : dans un fond à plusieurs couches, **une couleur seule n'est
+permise que dans la dernière** ; `var(--email) padding-box, var(--oe-serti) border-box` rend le fond entier invalide
+(transparent). Écrire `linear-gradient(var(--email), var(--email)) padding-box, var(--oe-serti) border-box`.
 
 ## 6. Mouvement
 
 - Apparition : montée de 14 px + grossissement de 0,9 à 1, 0,5 s ; les éléments arrivent l'un après l'autre (0,15 s d'écart).
 - Ce qui attend le joueur bouge doucement (pulsation, éclat) ; le reste est immobile.
 - Toujours une règle `@media (prefers-reduced-motion: reduce)` qui coupe les animations.
+- Films (`public/ui/videos/`, Higgsfield) : courts (3 à 8 s), sans son, moins de 1 Mo, jamais de texte dans l'image ; jamais
+  gardés en cache par le jeu hors ligne ; coupés si le joueur préfère moins d'animations ; une erreur de chargement les retire
+  sans rien casser.
 
 ## 7. Illustrations
 
 - On garde les icônes peintes du jeu (`public/ui/icones`, `public/ui/monde`) ; elles **sortent** des cadres.
 - Fonds d'écran : toujours les 17 illustrations de `public/ui/fonds/` (règle de CLAUDE.md).
-- Images à créer pour ce style (Higgsfield, dans une discussion qui a le connecteur complet) : médaillon étoile de mission,
-  rayons dorés, ruban orange, icône trottinette peinte, cadres de fenêtre. Toujours : fond transparent, style peint
-  « jeu mobile », or chaud et bleu nuit, lumière venant d'en haut à gauche, sans texte dans l'image.
+- Images du style, dans `public/ui/or-email/` (Higgsfield, choisies par Corentin le 13/12/2026) :
+  | Fichier | Usage |
+  |---|---|
+  | `medaillon.webp` | médaillon étoile de la carte de mission et de l'écran de victoire |
+  | `ruban.webp` | ruban orange « MISSION ACCOMPLIE » (le texte est posé par le code) |
+  | `rayons.webp` | rayons dorés qui tournent derrière une victoire |
+  | `trottinette.webp` | bouton Véhicule |
+  | `cadre.webp` | cadre de fenêtre (étirable : bordure d'or égale sur les 4 côtés) |
+  | `bouton-action.webp` | fond du gros bouton d'action (Parler, Combattre, Ouvrir…) |
+  | `cadran.webp` | cadran de la Montre (6C) |
+  | `voyage-bateau.webp` | fond du voyage déguisé (11B) : illustration plein écran hors des 17 fonds, choisie dans l'audit premium, gardée par Corentin le 14/12/2026. Il permet aussi d'en générer d'autres pour d'autres événements (Higgsfield, style Or & Émail, sans texte), chacune ajoutée à ce tableau |
+- Nouvelle image : fond transparent, style peint « jeu mobile », or chaud et bleu nuit, lumière en haut à gauche, sans texte ;
+  donner en référence les icônes du jeu (`public/ui/icones/bouton-sac.webp`, `bouton-coffre.webp`) pour garder le même rendu.
 
 ## 8. Ordre de passage dans le jeu
 
@@ -111,3 +161,14 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
 ## Journal du guide
 
 - 13/12/2026 : création, direction « Or & Émail » choisie par Corentin.
+- 13/12/2026 : les 6 images du style ajoutées (`public/ui/or-email/`).
+- 13/12/2026 (audit premium, vague 1) : variables et briques dans `or-email.css` (§ 5, « Dans le code ») ; ruban de la
+  mission et raccourcis (5A) ; une seule bulle de dialogue (4A) ; fenêtres (6A) ; rideau doré (11A) ; titre de lieu (11C) ;
+  compteur d'images réservé à l'administrateur, textes du monde à 14 px et contour émail (13A). Le contour s'appelle
+  `.oe-o` dans le code (les maquettes disaient `.o`).
+- 13/12/2026 (audit premium 8A, 8C) : le combat de l'arène (§ 5, ligne « Combat de l'arène ») : rouge et bleu en émail pour
+  les deux coins, or pour les périodes gagnées ; le piège de la couleur seule dans un fond à couches (§ 5, « Dans le code »).
+- 13/12/2026 (audit premium, vague 6) : gros plan animé, film de fête, intro en navette (§ 5) et la règle des films (§ 6).
+- 13/12/2026 (revue de fin de lot) : la fête de mission (9A) et le voyage déguisé (11B) décrits au § 5 ; `cadran.webp` et
+  `voyage-bateau.webp` au § 7. Les durées des fondus de sortie (fête, voyage, intro) passent au CSS par `--oe-sortie`, posée
+  depuis `REGLES.orEmail` (un seul chiffre à régler).

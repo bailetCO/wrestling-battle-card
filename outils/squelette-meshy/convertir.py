@@ -101,6 +101,18 @@ def convertir(entree, sortie, reference):
         if n.get('name') in NOMS: n['name'] = NOMS[n['name']]
     par_nom = {noeuds[i]['name']: i for i in os_}
 
+    # Livraison Meshy 7 (Higgsfield, 13/12/2026) : l'armature est à l'échelle 0,01 (os en centimètres). L'échelle est
+    # reportée dans les positions des os, pour que le nœud au-dessus du bassin soit neutre (les sommets sont déjà en mètres).
+    haut = parent.get(par_nom['Hips'])
+    if haut is not None and set(noeuds[haut]) & {'scale', 'rotation', 'translation', 'matrix'} == {'scale'}:
+        s = noeuds[haut].pop('scale')
+        assert max(s) - min(s) < 1e-6, 'échelle non uniforme au-dessus du bassin : non géré'
+        pile = list(noeuds[haut].get('children', []))
+        while pile:
+            n = noeuds[pile.pop()]
+            if 'translation' in n: n['translation'] = [float(x) * s[0] for x in n['translation']]
+            pile += n.get('children', [])
+
     monde = {}
     def m(i):
         if i not in monde: monde[i] = (m(parent[i]) if i in parent else np.eye(4)) @ locale(noeuds[i])

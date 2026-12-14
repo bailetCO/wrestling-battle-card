@@ -398,6 +398,10 @@ const faceDe = (b: Batiment): Face => { const dx = b.porte.x - b.x, dz = b.porte
 export const HAUT_MUR = 5;
 const M_STATIONS = REGLES.monde.newYork.metro.stations;
 
+const assombrir = (c: number, k: number) => new THREE.Color(c).lerp(new THREE.Color(0x000000), k).getHex();
+/** Le fond d'une salle (ce qu'on voit au-dessus des murs) : le haut de ses murs, un peu assombri (audit 2A). */
+export const fondSalle = (lieu: Pick<Lieu, 'id' | 'limite'>): number => assombrir(decoDe(lieu).mur, REGLES.monde.salle.fondSombre);
+
 /**
  * Dessine une salle : son sol, ses trois murs (le quatrième est ouvert vers la caméra), sa porte de sortie, sa
  * décoration (deco.ts), puis ses éléments (`objets` : ceux qu'on voit) et ses personnages.
@@ -425,8 +429,20 @@ export function dessinerSalle(lieu: Lieu, objets: readonly Batiment[], A: Atelie
   else mur(l + 0.6, 0, -p / 2 - 0.15, false, 0);
   mur(p, -l / 2 - 0.15, 0, true, 1); mur(p, l / 2 + 0.15, 0, true, 1);
   o.b(l + 0.6, 0.25, 0.3, sombre(D.bas, 0.3), 0, 0.125, p / 2 + 0.15); // le seuil, côté caméra
+  // La salle ne flotte plus dans le vide (audit 2A) : un muret ferme le devant (ouvert à la sortie), et le sol se
+  // prolonge au-delà, plus sombre (chiffres : REGLES.monde.salle).
+  const sortie = objets.find((b) => b.sortie), SA = REGLES.monde.salle;
+  {
+    const bords = [-l / 2 - 0.3, ...(sortie ? [sortie.x - 1.9, sortie.x + 1.9] : []), l / 2 + 0.3];
+    for (let i = 0; i < bords.length; i += 2) {
+      const large = bords[i + 1] - bords[i], x = (bords[i] + bords[i + 1]) / 2;
+      if (large <= 0.05) continue;
+      o.b(large, SA.muret, 0.3, D.bas, x, SA.muret / 2, p / 2 + 0.15);
+      o.b(large, 0.1, 0.42, filet, x, SA.muret + 0.05, p / 2 + 0.15);
+    }
+    o.sol(l + 0.6, SA.palier, sombre(D.sol, SA.palierSombre), 0, p / 2 + 0.3 + SA.palier / 2, -0.01);
+  }
   // La sortie : un grand paillasson vert fléché (la flèche montre le sud), deux montants dorés à lanterne verte.
-  const sortie = objets.find((b) => b.sortie);
   if (sortie) {
     const x = sortie.x, large = 3.2;
     o.sol(large, 1.9, 0x2e9e58, x, p / 2 - 0.95, 0.012); o.sol(large - 0.3, 1.6, 0x45c878, x, p / 2 - 0.95, 0.016);

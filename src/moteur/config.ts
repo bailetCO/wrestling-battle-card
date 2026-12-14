@@ -319,6 +319,47 @@ export const BAT: Record<Famille, Famille[]> = {
 export type RecompensePass = { dollars?: number; boosters?: number; boostersRares?: number; boostersEpiques?: number };
 
 export const REGLES = {
+  // « Or & Émail », audit premium du 13/12/2026 (src/page/or-email.ts, docs/studio/GUIDE-DE-STYLE.md) :
+  // - machine : le texte des bulles qui s'écrit ; pasMs entre deux lettres, raccourci pour que tout tienne dans
+  //   dureeMaxMs (jamais sous pasMinMs) ; un texte plus court que longueurMin s'affiche d'un coup.
+  // - rideau : le volet émail au médaillon entre le monde et une section (Menus, Hall…) : il se ferme en fermeMs,
+  //   reste fermé tenuMs le temps que l'écran se dessine, puis s'ouvre en ouvreMs.
+  // - titreLieu : le nom du lieu sur un ruban en entrant dans un lieu, dureeMs à l'écran ; pas deux fois le même lieu
+  //   à moins de revoirApresMs d'écart (les allers-retours par une porte ne le remontrent pas).
+  orEmail: {
+    machine: { pasMs: 18, pasMinMs: 6, dureeMaxMs: 1400, longueurMin: 12 },
+    // Le ruban de mission (5A) : sa gélule de distance se cache tout près du but (mètres).
+    mission: { distanceCacheeM: 3 },
+    rideau: { fermeMs: 260, tenuMs: 120, ouvreMs: 380 },
+    titreLieu: { dureeMs: 2600, revoirApresMs: 120_000 },
+    // - voyage : le voyage déguisé en bateau (audit 11B) : dureeMs à l'écran, le lieu change à partirA de la durée
+    //   (caché derrière l'illustration), sortieMs pour le fondu de sortie. Un appui raccourcit.
+    voyage: { dureeMs: 2800, partirA: 0.4, sortieMs: 450, cap: 'Cap sur {lieu}', astuce: 'Astuce de Darius' },
+    // Le pack d'impact (audit 7A, 13/12/2026 ; repères de la conférence « Juice it or lose it ») : quand un point est
+    // marqué, la case se fige (`arretMs`, 60 à 120 ms), un éclair blanc (`eclairMs`), l'écran tremble (`secousseMs`,
+    // `secoussePx`), puis les points jaillissent et volent jusqu'au score (`pointsMs`). Mouvements réduits : rien de tout ça.
+    impact: { arretMs: 90, eclairMs: 170, secousseMs: 220, secoussePx: 7, pointsMs: 820 },
+    // La fête d'une mission accomplie (audit 9A) : rayons dorés, médaillon, ruban, titre de la mission et pièces gagnées,
+    // pendant `dureeMs` (un toucher l'abrège) ; puis les pièces volent jusqu'au compteur et Darius appelle.
+    // Mouvements réduits : `dureeCalmeMs`, sans animation. `son` : le bruitage joué (src/page/son.ts).
+    fete: { dureeMs: 2600, dureeCalmeMs: 1800, sortieMs: 350, ruban: 'Mission accomplie', pieces: 'pièces', son: 'niveau' },
+    // Le film de fête (audit premium 9C) : une carte légendaire ou Champion du Monde ouverte dans un booster se révèle
+    // devant un fond animé (public/ui/videos/<fichier>.mp4, 5 s, fabriqué avec Higgsfield), dès la lueur de sa rareté.
+    filmFete: { niveaux: ['legendaire', 'champion'] as readonly string[], fichier: 'fete-legendaire' },
+    // L'intro du premier lancement (audit premium 14B) : avant que JARVIS remette le passeport au Hall, l'arrivée en navette
+    // à Saint-Barth (public/ui/videos/<fichier>.mp4, 8 s, fabriquée avec Higgsfield). Le titre (`titre`, écrit par le code)
+    // se pose à `titreMs` ; `maxMs` : l'intro s'arrête d'elle-même ; `sortieMs` : son fondu. « Passer » l'abrège.
+    intro: { fichier: 'intro-navette', titre: 'Bienvenue à Saint-Barth', passer: 'Passer', titreMs: 5000, maxMs: 12000, sortieMs: 600 },
+    // La défaite mérite mieux (audit 9) : sur l'écran de fin, Darius encourage (une phrase, choisie selon le nombre de
+    // tours du combat), au-dessus de ce qu'on a quand même gagné (progrès, expérience de l'équipe).
+    defaite: [
+      'Une défaite, ça s’apprend. Regarde ce qui a marché pour lui, et reviens plus fort.',
+      'Même les champions du monde ont perdu des combats. Ce qui compte, c’est le suivant.',
+      'Tu as tenu le choc. Garde de l’endurance pour la fin de la période, et ça passera.',
+      'Bien lutté, Coach. Ton équipe progresse à chaque combat, gagné ou perdu.',
+    ] as readonly string[],
+  },
+
   toursParPeriode: 10,
   periodesPourGagner: 2,
   ecartSuperiorite: 10,
@@ -572,7 +613,33 @@ export const REGLES = {
 
   // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après
   // l'autre, chacun `evenementMs` millisecondes (un appui passe au suivant). 29/11/2026.
-  affichageCombat: { evenementMs: 1800 },
+  affichageCombat: {
+    evenementMs: 1800,
+    // Le combat de l'arène en « Or & Émail » (audit premium 8A et 8C, 13/12/2026 ; styles : src/page/or-email-arene.css).
+    // - avanceMs : à chaque échange, les deux cartes d'action s'avancent l'une vers l'autre (durée du mouvement, et de
+    //   l'entrée des deux grandes cartes au début du combat) ;
+    // - impactApresMs : le pack d'impact (or-email.ts, impact() : arrêt sur image, éclair, points qui volent au score)
+    //   part quand les deux cartes se sont rejointes ; le score garde l'ancien chiffre jusqu'à l'arrivée des points ;
+    // - pasSequenceMs : en Enchaînement, l'écart entre deux duels qui se révèlent (l'impact attend le dernier) ;
+    // - ligneMax : la règle tient en une ligne sur un téléphone de 390 px (vérifié par tests/arene-or-email.test.ts) ;
+    // - textes : la règle en une ligne (le « ? » ouvre le texte entier) et le titre du détail du tour, replié.
+    //   {qui} : « l'ordi » ou « ton ami » ; {n} : le nombre d'actions d'une séquence.
+    arene: {
+      avanceMs: 460,
+      impactApresMs: 520,
+      pasSequenceMs: 650,
+      ligneMax: 40,
+      textes: {
+        regleTour: 'Choisis ton action, {qui} aussi.',
+        regleSequence: 'Compose ta séquence de {n} actions.',
+        reglePeriode: 'Le score repart de zéro.',
+        ordi: 'l\'ordi',
+        ami: 'ton ami',
+        enSavoirPlus: 'En savoir plus',
+        detail: 'Le détail du tour',
+      },
+    },
+  },
 
   // Boutique en euros (étape 8b) : les paquets et leurs prix sont décidés par le serveur, dans
   // functions/src/regles.ts (PRODUITS), pour qu'on ne puisse pas payer moins cher en modifiant le jeu.
@@ -1060,7 +1127,8 @@ export const REGLES = {
     bandeauMs: 4500,
     seuils: { pont: 1, route: 2, proches: 2, corentin: 3, piecesBoutique: 15, cartesEquipe: 2 },
     cibles: {
-      accueil: 'club-malik', premierCombat: 'club-malik', premiereVictoire: 'nations-entree', recompense: 'vestiaire-coffre', cadeau: 'lettres', colis: 'lettres',
+      accueil: 'quentin', premierCombat: 'club-malik', // accueil : la mission 1 de l'histoire (Quentin)
+      premiereVictoire: 'nations-entree', recompense: 'vestiaire-coffre', cadeau: 'lettres', colis: 'lettres',
       equipe: 'club-tapis', fusion: 'forge-enclume', boutique: 'boutique-boosters', club: 'club-bureau', premierPont: 'port-navette',
       route: 'nations-entree', malik: 'club-malik', maman: 'maman-coco', corentin: 'corentin-createur', nouveautes: 'piste-hall', mondeSuivant: 'piste-hall',
       quete: 'quetes', noel: 'evenement-tournoi-panneau', championnat: 'competition-championnat', carriere: 'nations-entree',
@@ -2317,6 +2385,30 @@ export const REGLES = {
         regard: { points: 32, depuis: 0.12, marge: 1.2, tete: 1.5, montee: 14, descente: 2.5, reculMin: 0.3, pas: 0.05, leveeMax: 2.5, viseJoueur: 1.4 } },
     // Les noms des réglages, dans la fenêtre de la caméra posée dans la Maison de Corentin.
     noms: { haut: 'Vue de haut', dos: 'Dans mon dos (un 2ᵉ doigt la fait tourner)' } },
+    // Les salles fermées (audit premium 2A, 13/12/2026 ; règles : src/moteur/cadrage-salle.ts). La salle ne flotte plus
+    // dans le vide : la caméra s'arrête avant d'en montrer le dehors, un muret ferme le devant (ouvert à la sortie),
+    // le sol se prolonge au-delà, et le fond prend la couleur des murs, un peu assombrie.
+    // `seuilEcran` : le seuil de la salle (côté caméra) ne descend pas plus bas que cette part de la hauteur de l'écran,
+    // depuis le haut (0,84 : juste au-dessus de la barre des menus, la sortie reste visible). `cote` : mètres de dehors
+    // permis sur les côtés, au niveau du joueur. `muret` : hauteur du muret de devant (m) ; `palier` : profondeur du sol
+    // prolongé devant la salle (m) ; `palierSombre` : de combien ce sol est plus sombre que celui de la salle (0 à 1) ;
+    // `fondSombre` : de combien le fond est plus sombre que le haut des murs.
+    salle: { seuilEcran: 0.84, cote: 2.5, muret: 0.7, palier: 12, palierSombre: 0.4, fondSombre: 0.45 },
+    // Le guidage dans le décor (audit premium 5C, 13/12/2026 ; règles : src/moteur/guidage-monde.ts). Au-dessus de la
+    // destination de la mission suivie (ou de l'élément choisi avec « Y aller »), une colonne de lumière dorée ; du joueur
+    // vers elle, un chemin de petites traces lumineuses au sol. `couleur` : leur or.
+    // `colonne` : `rayon` et `hauteur` (m ; `hauteurSalle` dans une salle, sous le plafond), `force` : son éclat (0 à 1),
+    // qui respire de `respire` (part de l'éclat) toutes les `periode` secondes ; `anneau` : le rayon du rond doré à son pied.
+    // Sur un personnage, la lumière part de `dessusTete` m au-dessus de sa tête (on le voit toujours) ; l'anneau reste à ses pieds.
+    // `traces` : une tous les `pas` mètres, de `depart` m du joueur jusqu'à `arret` m du but, sur `longueur` m au plus ;
+    // `fondu` : mètres pour apparaître et s'effacer ; `taille` : leur diamètre (m) ; `force` : leur éclat ; un reflet
+    // de `onde` mètres les parcourt vers le but à `vitesse` m/s (éclat entre `base` et 1). Fixe si l'appareil demande
+    // de réduire les animations. `contour` (audit vague 4, n° 7) : une trace qui tombe dans un arbre ou un mur s'écarte
+    // sur le côté, de `pas` en `pas` mètres, jusqu'à `max` mètres. La colonne (n° 7) : `teinte`, un or plus profond que
+    // les traces, peint tel quel (sans l'exposition de l'image ni la brume) : un vrai trait doré en plein jour.
+    guidage: { couleur: 0xf7b947,
+      colonne: { rayon: 0.6, hauteur: 18, hauteurSalle: 4.6, force: 0.7, respire: 0.3, periode: 3.6, anneau: 1.25, dessusTete: 0.4, teinte: 0xf2a52a },
+      traces: { depart: 1.8, pas: 1.4, longueur: 28, arret: 2.4, fondu: 3.5, taille: 0.75, force: 0.85, base: 0.5, onde: 7, vitesse: 2.4, contour: { pas: 0.8, max: 4.8 } } },
     // Le monde en boule (Corentin, 10/12/2026) : seul le dessin est courbé autour du joueur. `rayons` : le rayon de la
     // boule pour chaque forme (0 = plat) ; `defaut` : la forme proposée d'abord ; `pont` : la forme la plus ronde
     // permise sur un pont (une boule très marquée n'y montre que du ciel).
@@ -2335,8 +2427,16 @@ export const REGLES = {
     // fenêtres de suite sous `seuil` : il descend d'un niveau (jamais l'inverse pendant la partie). Chaque niveau :
     // `rayon` de la ville refaite, finesse des `ombres` (0 : plus d'ombres), `pixels` : finesse de l'image (plafond).
     // `attente` : secondes sans compter après l'arrivée dans un lieu (le téléphone prépare le décor).
+    // `sols` (audit 2C, 13/12/2026) : le grain peint des sols, dessiné en code (sans image), lu à la place du point
+    // dans le monde. Tailles en mètres (la largeur d'un motif), forces en part de la couleur (0.1 = 10 % plus clair
+    // ou plus sombre). `herbe` : des coups de pinceau (`coups`, `force`) et des plaques d'herbe sèche, plus jaune, là
+    // où les grandes taches de peinture sont claires (`part` : 0 = aucune, 1 = partout ; `jaune` : leur force). `sable` : un grain fin (`grain`,
+    // `force`) et les rides laissées par le vent (`rides` : l'écart entre deux rides, `onde` : leur force).
+    // `tapis` : le grain du vinyle (`grain`, `force`) et l'usure, des zones un peu passées (`usure`, `passe`).
     style: { defaut: 'nouveau' as 'nouveau' | 'simple', noms: { nouveau: 'Nouveau style (peint)', simple: 'Style simple (téléphone lent)' },
       exposition: 1.5, ombresSimple: 1024, maille: 40, peinture: 1.15, marge: 25, cadence: 0.12,
+      sols: { herbe: { coups: 3.2, force: 0.17, part: 0.3, jaune: 0.42 }, sable: { grain: 0.9, force: 0.16, rides: 0.75, onde: 0.07 },
+        tapis: { grain: 0.8, force: 0.12, usure: 5, passe: 0.2 } },
       fluidite: { seuil: 40, fenetre: 2, patience: 3, attente: 6,
         niveaux: [{ rayon: 100, ombres: 2048, pixels: 2 }, { rayon: 75, ombres: 1024, pixels: 2 }, { rayon: 55, ombres: 0, pixels: 1.5 }, { rayon: 40, ombres: 0, pixels: 1 }] } },
     globe: { defaut: 'planete' as 'plat' | 'leger' | 'globe' | 'planete', pont: 'leger' as 'plat' | 'leger' | 'globe' | 'planete', rayons: { plat: 0, leger: 320, globe: 110, planete: 42 },
@@ -2401,6 +2501,11 @@ export const REGLES = {
         'rival-montagne': 'rival', 'rival-competition': 'rival', 'rival-sociale': 'rival', 'rival-sable': 'rival', 'rival-evenement': 'rival',
         'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro',
         'nations-cocoach': 'cocoach', 'route-cocoach': 'cocoach',
+        // Audit premium 3C (13/12/2026) : Cocoach garde son modèle partout (Bunker, New York) et Corentin, dont la fenêtre
+        // montre le même visage, aussi.
+        'bunker-coco': 'cocoach', 'ny-cocoach': 'cocoach', 'corentin-createur': 'cocoach',
+        // Darius, le guide (audit premium 3C) : modèle fabriqué avec Higgsfield (Meshy 7) depuis son illustration.
+        'club-darius': 'darius',
         // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
         'boutique-evenement': 'marwan', 'evenement-marwan': 'marwan',
         'boutique-evenement-2': 'johnny', 'evenement-johnny': 'johnny',
@@ -2414,7 +2519,7 @@ export const REGLES = {
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      detailles: ['darius', 'aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
       // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
       memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony', 'resul-incognito': 'resul' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
@@ -2559,6 +2664,7 @@ export const REGLES = {
           johnny: ['Fidèle au poste… et en garde ! Viens voir, Coach.', 'Hé, pas devant le stand ! Bon, allez, une seule.'],
           yalouz: ['Tu testes la solidité de la tenue ? Elle tient. À moi !', 'En garde, Coach ! C’est du solide, tu vas voir.'],
           yanis: ['Doucement, Coach, c’est tout neuf ! Allez, en garde.', 'Un bon équipement, c’est déjà un point de gagné… Viens voir !'],
+          darius: ['Doucement, Coach ! J’ai encore de beaux restes… En garde !', 'Une prise sur Darius ? Montre-moi ce que tu as appris !', 'Pas de cadeau au dojo, Coach. Allez, en garde !'],
         } as Record<string, string[]>,
         defaut: ['Hé ! Tu veux lutter ? Attention, je me défends !', 'Oh ! En garde, Coach… enfin, je crois que c’est comme ça.'] as string[],
         encoreToi: ['Encore toi ? Bon… en garde, une dernière fois !', 'Encore ? Tu ne te fatigues jamais, Coach !'] as string[],
@@ -2710,6 +2816,37 @@ export const REGLES = {
     // `souffle` : dans une salle, un personnage respire (sa taille change de `ampli`, toutes les `periode` secondes) et se
     // balance un peu (`penche`, en radians) : la salle a l'air vivante (Corentin, 10/12/2026).
     souffle: { ampli: 0.018, periode: 3.4, penche: 0.022 },
+    // Les silhouettes (audit premium 3A, 13/12/2026 ; règles : src/moteur/silhouettes.ts) : un personnage sans modèle
+    // 3D n'est plus un « bonhomme provisoire » (capsule et boule) mais une silhouette humaine, le modèle de
+    // l'aventurier (`homme`) ou de l'aventurière (`femme` : les personnages de `femmes`), lu une seule fois et partagé.
+    // Ses habits prennent la couleur de son rôle (`couleurs`), sa peau et ses cheveux ne changent pas. `roles` : qui a
+    // quel rôle (un nom qui finit par « - » vaut pour tous ceux qui commencent ainsi) ; les autres : `defaut`.
+    // Les hologrammes (JARVIS, les gardiens fantômes des ponts) restent des hologrammes. Une silhouette ne sert pas de
+    // partenaire aux actions de lutte (comme le bonhomme d'avant).
+    // `teinte` : comment on repère la peau et les cheveux dans l'image du modèle. Teinte en degrés (0 = rouge), clarté
+    // et saturation de 0 à 1. Gardés tels quels : le très sombre (clarté < `sombre`), la peau et le beige (teinte
+    // ≤ `teinteMax`, saturation entre `satMin` et `satMax`, clarté ≥ `clarteMin`), les cheveux et le cuir foncé
+    // (teinte ≤ `teinteMax`, clarté < `cheveux`, saturation < `satCheveux`). Le reste prend la couleur du rôle,
+    // assombrie selon sa clarté d'origine : couleur × (`base` + `gain` × clarté), pour garder plis et ombres.
+    silhouettes: { homme: 'aventurier', femme: 'aventuriere', defaut: 'habitant',
+      femmes: ['maman-coco', 'ny-etudiante', 'ny-ouvreuse', 'ny-joggeuse', 'grace-whitman', 'lena-santoro', 'tour-accueil', 'metro-controleuse'] as string[],
+      roles: {
+        lutteur: ['club-lutteur-', 'tour-lutteur-', 'lutteurs-fantome-'],
+        champion: ['tyrell-banks', 'grace-whitman', 'jake-morrow', 'lena-santoro', 'victor-stern', 'tour-champion'],
+        coach: ['club-darius', 'tour-coach', 'bunker-coco', 'ny-cocoach'],
+        rival: ['ny-rival'],
+        marchand: ['boutique-', 'ny-vendeur'],
+        service: ['tour-accueil', 'metro-controleuse', 'ny-ouvreuse', 'ny-pilote', 'ny-taxi'],
+        famille: ['papa-', 'maman-coco', 'toto-'],
+        createur: ['corentin-createur'],
+        mystere: ['avis-'],
+        defi: ['defi'],
+      } as Record<string, string[]>,
+      couleurs: { lutteur: 0xc0392b, champion: 0xe8b64c, coach: 0x1f4fa8, rival: 0x4a2275, marchand: 0x7a5cc9, service: 0x1f8a8a,
+        famille: 0x3f9b5a, habitant: 0x7d8ba3, createur: 0x113772, mystere: 0x2a2540, defi: 0xe07b39 } as Record<string, number>,
+      teinte: { sombre: 0.16, teinteMax: 55, satMin: 0.1, satMax: 0.62, clarteMin: 0.45, cheveux: 0.36, satCheveux: 0.75, base: 0.5, gain: 0.85 },
+      // `marge` : la boule qui sert à ne pas dessiner une silhouette hors de l'écran est agrandie d'autant (elle bouge).
+      marge: 1.5 },
     pnj: { vitesse: 1.1, pause: [2, 6], dehors: 2, dedans: 1, ile: 4, tapis: { 'club-malik': 1.8 }, margePont: 0.7, profondeurPont: 0.3, fixes: ['jarvis'],
       tour: { vitesse: 4.5, rayon: 22, points: 32, repos: [2, 5], reposTous: 14, demiTourTous: 25,
         circuits: {
@@ -2832,23 +2969,56 @@ export const REGLES = {
       // plus de chaque côté). `plage` : coquillages, galets et bois flotté sur le sable, tous les `pas` mètres, entre
       // `pres` et `loin` mètres après le bord de la terre. `palme` : une palme tombée au pied d'un palmier sur `tous`,
       // à `ecart` mètres du tronc. `zone` : les détails sont dessinés par zones de tant de mètres.
+      // Plus de petites choses dehors (audit 2C, 13/12/2026) : des places nues de l'herbe, une sur `caillou` reçoit de
+      // petits cailloux, une sur `pousse` une petite plante basse (quatre feuilles). Herbe et plage plus serrées.
       // Les mêmes réglages sur toutes les îles en relief ; sur l'Île du Sable (du sable partout), peu d'herbe et pas de fleurs.
-      sol: Object.fromEntries(['ile', 'competition', 'sociale', 'sable', 'lutteurs', 'montagne', 'evenement'].map((id) => [id, { ...{ herbe: { pas: 1.7, trou: 3, fleur: 7, libre: 1.25 }, bord: { pas: 1.5, ecart: 1.05 }, fondu: 0.45,
-        plage: { pas: 2.1, pres: 0.5, loin: 2.3 }, palme: { tous: 2, ecart: 1.5 }, zone: 60 }, ...(id === 'sable' ? { herbe: { pas: 3.4, trou: 2, fleur: 9999, libre: 1.25 } } : {}) }])) as Record<string, { herbe: { pas: number; trou: number; fleur: number; libre: number }; bord: { pas: number; ecart: number }; fondu: number; plage: { pas: number; pres: number; loin: number }; palme: { tous: number; ecart: number }; zone: number }>,
+      sol: Object.fromEntries(['ile', 'competition', 'sociale', 'sable', 'lutteurs', 'montagne', 'evenement'].map((id) => [id, { ...{ herbe: { pas: 1.5, trou: 3, fleur: 7, libre: 1.25, caillou: 3, pousse: 2 }, bord: { pas: 1.5, ecart: 1.05 }, fondu: 0.45,
+        plage: { pas: 1.8, pres: 0.5, loin: 2.3 }, palme: { tous: 2, ecart: 1.5 }, zone: 60 }, ...(id === 'sable' ? { herbe: { pas: 3.4, trou: 2, fleur: 9999, libre: 1.25, caillou: 2, pousse: 9999 } } : {}) }])) as Record<string, { herbe: { pas: number; trou: number; fleur: number; libre: number; caillou: number; pousse: number }; bord: { pas: number; ecart: number }; fondu: number; plage: { pas: number; pres: number; loin: number }; palme: { tous: number; ecart: number }; zone: number }>,
       // La plage (Corentin, 10/12/2026) : on marche sur tout le sable et on met les pieds dans l'eau. `largeur` : le
       // sable après le bord de la terre (m) ; `eau` : jusqu'où on avance dans l'eau (m) ; `descente` : la hauteur du
       // sol au-dessus de la mer (le sable descend d'autant) ; `fond` : la profondeur au bout (jusqu'aux chevilles).
       plage: { largeur: 2.6, eau: 0.5, descente: 0.88, fond: 0.15 },
       // Les angles arrondis (Corentin, 10/12/2026) : les côtes et les chemins sont des courbes. `passes` : le nombre
       // de fois où l'on coupe les coins ; `part` : la part de chaque côté qu'on coupe à chaque bout.
-      arrondi: { passes: 3, part: 0.25 } },
+      arrondi: { passes: 3, part: 0.25 },
+      // Le dessus des couches de sol (l'herbe, la bande de sable) est découpé en triangles d'au plus `mailleSol` mètres
+      // de côté (audit vague 4 ; src/moteur/maillage.ts) : de trop grands triangles s'enfonçaient avec le monde en boule
+      // et la mer se voyait à travers l'herbe. Plus petit : plus juste, mais plus de triangles à dessiner. 0 : pas de découpage.
+      mailleSol: 3.5 },
     // Le ciel (Corentin, 10/12/2026), src/moteur/ciel.ts. `dureeJourHeures` : une journée du jeu dure 4 h réelles.
     // `latitude` : celle des Caraïbes (Saint-Barthélemy), pour le vrai trajet du soleil selon la date.
     // `creneaux` (heures du jeu) : le matin commence `aube` avant le lever et dure `matin` après ; le soir commence
     // `soir` avant le coucher et dure `crepuscule` après. `penombre` : le jour s'éteint entre +6° et −6° de hauteur
     // du soleil. `dore` : la lumière est dorée sous 2°, plus du tout au-dessus de 22°. `hauteurMin` : les ombres ne
     // s'allongent plus sous 14°. `lune` : la force de la lune par rapport au soleil.
-    ciel: { dureeJourHeures: 4, latitude: 17.9, creneaux: { aube: 0.5, matin: 2.5, soir: 2.5, crepuscule: 0.5 }, penombre: 6, dore: [2, 22], hauteurMin: 14, lune: 0.3,
+    // L'heure dorée (audit 1C, 13/12/2026) : `dore` passe de [2, 22] à [2, 28] : la lumière chaude dure un peu plus
+    // longtemps le matin et le soir (de l'aube à 9 h environ, de 15 h 30 au coucher, heures du jeu).
+    ciel: { dureeJourHeures: 4, latitude: 17.9, creneaux: { aube: 0.5, matin: 2.5, soir: 2.5, crepuscule: 0.5 }, penombre: 6, dore: [2, 28], hauteurMin: 14, lune: 0.3,
+      // L'heure dorée (Corentin, audit premium 1C du 13/12/2026 ; dessin : src/monde/scene.ts reglerCiel, règles :
+      // src/moteur/heure-doree.ts). Les teintes sont relevées de mémoire sur des vues de Saint-Barthélemy (pas de photo
+      // dans le dépôt) :
+      //  - le soir, côté Gustavia et Shell Beach (face à l'ouest) : horizon or-orangé saturé (#ffb35c, #ff9a4a près du
+      //    soleil), nuages saumon-rose (#f4a3a8), le haut du ciel reste d'un bleu pervenche profond (#4a62a8), la mer
+      //    vire au bleu-vert sombre pailleté d'or, les mornes de broussaille sèche prennent un vert olive doré, les
+      //    toits rouges (#b8432f) s'allument ;
+      //  - le matin, côté Saline et Lorient (face à l'est) : plus pâle et plus doux, horizon or pâle (#ffe0b0) teinté de
+      //    rose, haut du ciel bleu lilas (#7d8fc9), nuages pêche (#ffd6c2), lumière plus jaune (#ffc785) que celle du
+      //    soir (#ff9a52, plus orange) ;
+      //  - en plein jour : lagon turquoise (#3fc1c9), large bleu profond (#0b5f8a), sable crème (#efe3c8), et au loin
+      //    une brume laiteuse légère (la brume sèche des Antilles), plus marquée aux heures dorées.
+      // `matin`, `soir` : la couleur du fond et de la brume (`ciel`), de la lumière du soleil (`astre`), de la lumière
+      // du ciel venue d'en haut (`haut`) et du sol (`bas`), au soleil le plus doré (avant, les deux : ciel 0xf2b48a,
+      // astre 0xff9650, haut 0xffd2ae, bas 0x5a4a3a). `dome` : la lumière du ciel gagne cette force au soleil le plus doré
+      // (avant : elle perdait 0,15 ; le soleil bas éclaire peu le sol, l'heure dorée était sombre au lieu d'être chaude) ;
+      // `soleil` : le soleil gagne cette part de sa force (avant : il perdait 0,25).
+      heureDoree: { dome: 0.45, soleil: 0.2,
+        matin: { ciel: 0xf7d2b0, astre: 0xffb866, haut: 0xffd9ab, bas: 0x5f5a40 },
+        soir: { ciel: 0xf3a873, astre: 0xff8a3d, haut: 0xffb478, bas: 0x664630 },
+        // La brume au loin : elle commence `proche` mètres et couvre tout à `loin` mètres au-delà du joueur (la distance
+        // de la caméra au joueur s'y ajoute : vue de haut, rien ne s'embrume autour de lui). Le jour, la nuit, et à
+        // l'heure dorée (plus proche). `horizon` : la brume prend la couleur de l'horizon (la lueur claire au ras du
+        // ciel) pour cette part ; le reste, la couleur du fond.
+        brume: { jour: { proche: 24, loin: 130 }, dore: { proche: 6, loin: 92 }, nuit: { proche: 20, loin: 125 }, horizon: 0.55 } },
       // Le ciel vivant (Corentin, 10/12/2026), src/moteur/ciel-vivant.ts : soleil, lune, nuages, étoiles, mouettes,
       // rangés dans la « bande » de ciel qu'on voit au-dessus de l'horizon du monde en boule (0 = sur l'horizon,
       // 1 = en haut de la bande). `bandeMin` : sa hauteur minimale (radians) ; `partBande` : part du ciel visible
@@ -2865,7 +3035,29 @@ export const REGLES = {
         nuages: { nombre: 14, vitesse: 0.005, bas: 0.22, haut: 0.9, taille: [0.1, 0.19], formes: 3 },
         mouettes: { nombre: 5, azimut: 3.3, derive: 0.004, rayon: 0.09, aplati: 1.6, place: 0.42, periode: 16, battement: 1.1, jourMin: 0.3 },
         etoiles: { nombre: 320, groupes: 3, periode: 3.5, eclatMin: 0.45, jusqua: 0.55 },
-        couleurs: { zenith: { nuit: 0x030817, jour: 0x3f97df, dore: 0x5a5fae }, clair: { nuit: 0x24386e, jour: 0xe6f6ff, dore: 0xffd9a8 }, nuage: { nuit: 0x46557f, jour: 0xffffff, dore: 0xffc7a2 } } } },
+        // La nuit de lune (audit 1A, 13/12/2026) : un bleu nuit lisible (avant : zenith 0x030817, clair 0x24386e, nuage 0x46557f).
+        // L'heure dorée (audit 1C) : `dore` est le soir (avant : zenith 0x5a5fae, clair 0xffd9a8, nuage 0xffc7a2) ;
+        // `matin`, le matin, plus pâle et plus rose (voir heureDoree ci-dessus).
+        couleurs: { zenith: { nuit: 0x0e2458, jour: 0x3f97df, dore: 0x4a62a8, matin: 0x7d8fc9 }, clair: { nuit: 0x4a6db3, jour: 0xe6f6ff, dore: 0xffb35c, matin: 0xffe0b0 }, nuage: { nuit: 0x5b70a6, jour: 0xffffff, dore: 0xf4a3a8, matin: 0xffd6c2 } } },
+      // La nuit de lune (Corentin, audit premium 1A du 13/12/2026 ; règles : src/moteur/nuit.ts ; dessin : src/monde/nuit.ts).
+      // Sur téléphone, la nuit était presque noire : elle devient bleue et lisible, le jour ne change pas.
+      // `ciel` : la couleur du fond et de la brume en pleine nuit (avant 0x0b1a3c). `dome` : la lumière du ciel la nuit,
+      // venue d'en haut (`haut`) et du sol (`bas`), et sa `force` (le jour : 1,1 ; avant la nuit : 0,62). `lune` : la
+      // couleur du clair de lune et sa `force` quand elle est levée (avant 0,66 ; le soleil de midi : 2,2), l'éclat de son
+      // `halo` dans le ciel (avant 0,1). `mer` : la nuit, la mer prend cette `couleur` bleu nuit, pour cette `part` au plus.
+      // `allumage` : les lampes s'allument et le reflet de lune paraît quand la lumière du jour passe sous cette part.
+      // `lampes` : une lanterne sur poteau de chaque côté de la porte des bâtiments où l'on entre, à `ecart` mètres du
+      // milieu de la porte et `avance` mètres devant la façade (au-delà des porches des modèles 3D), haute de `hauteur` ; son halo (`halo` : sa taille, en
+      // mètres) et une flaque de lumière au sol devant la porte (`flaque` : son rayon ; `devant` : à tant de mètres de la
+      // façade ; `force` : son éclat ; `dessus` : sa hauteur au-dessus du sol, plus haut qu'un chemin pavé. Audit vague 4
+      // n° 5 : elle était cachée sous les chemins et sous les marches des modèles, d'où `devant` 3,2 au lieu de 2,1).
+      // `couleur` : la lumière des lampes ; `sans` : les entrées sans lampes (une trappe).
+      // `reflet` : le chemin de lune sur la mer, de `debut` à `debut` + `longueur` mètres de la caméra, large de
+      // `largeur` ; `force` : son éclat ; `vitesse` : il scintille en glissant doucement (part de sa longueur par seconde).
+      nuit: { ciel: 0x1f427f, dome: { haut: 0x8ea8ee, bas: 0x2c4680, force: 1 }, lune: { couleur: 0xb4c8ff, force: 1.4, halo: 0.2 }, allumage: 0.5,
+        mer: { couleur: 0x184a8c, part: 0.55 },
+        lampes: { ecart: 1.6, avance: 1.35, hauteur: 2.55, halo: 2.6, flaque: 2.8, devant: 3.2, force: 0.8, dessus: 0.09, couleur: 0xffc36a, sans: ['bunker'] as string[] },
+        reflet: { debut: 3, longueur: 120, largeur: 10, force: 0.75, vitesse: 0.015 } } },
     // La mer vivante (Corentin, 10/12/2026), src/moteur/mer.ts. `bancs` de `poissons` poissons qui tournent en rond
     // (rayon `rayonBanc`, `vitesse` en m/s) entre `largeBancs` mètres du bord de la terre ; un poisson saute toutes
     // les `saut.toutes` secondes. `bulles` sources de bulles entre `largeBulles` mètres, une bulle dure `dureeBulle` s.
@@ -2873,7 +3065,56 @@ export const REGLES = {
     // `periode` secondes, part de `large` mètres après le sable et monte de `surSable` mètres sur lui (`montee` :
     // la part du temps où elle monte).
     mer: { bancs: 12, poissons: 5, rayonBanc: 1.5, vitesse: 1.1, largeBancs: [5, 9], saut: { toutes: 9, duree: 0.9, hauteur: 0.8 },
-      bulles: 14, largeBulles: [3.4, 5.5], dureeBulle: 3.2, ecart: 4, vague: { periode: 5, large: 1.6, surSable: 0.9, montee: 0.4 } },
+      bulles: 14, largeBulles: [3.4, 5.5], dureeBulle: 3.2, ecart: 4, vague: { periode: 5, large: 1.6, surSable: 0.9, montee: 0.4 },
+      // L'eau vivante (audit 1B, 13/12/2026 ; dessin : src/monde/style.ts, nouveau style seulement). `rugosite` : plus
+      // elle est basse, plus le soleil fait des éclats nets sur les vaguelettes ; `relief` : combien les vaguelettes
+      // penchent la surface (les éclats bougent avec elles). `houle` : de longues lignes lentes qui viennent du large
+      // vers l'île, espacées de `longueur` mètres, une toutes les `periode` secondes ; `bandes` : l'écart de clarté entre
+      // creux et crêtes ; `crete` : l'éclat blanc du haut de la crête. `ciel` : au loin, la mer reflète la couleur du
+      // ciel (part au plus, à l'horizon).
+      // `soleil` : le chemin de soleil sur la mer quand il est bas (heure dorée), le même ruban que le chemin de lune
+      // (REGLES.monde.ciel.nuit.reflet) : sa `couleur` et sa `force` (au soleil le plus doré).
+      // `ecume` : la frange d'écume qui borde toute la plage (là où l'eau touche le sable), de `de` à `a` mètres après
+      // le bord de la terre ; son éclat (`force`), la taille du motif de dentelle (`motif`, mètres le long de la côte)
+      // et sa lente dérive (`vitesse`, motifs par seconde). La vague qui monte sur le sable porte la même dentelle.
+      eau: { rugosite: 0.2, relief: 0.6, houle: { longueur: 8, periode: 7, bandes: 0.09, crete: 0.32 }, ciel: 0.4,
+        soleil: { couleur: 0xffb35c, force: 0.85 },
+        ecume: { de: 2.05, a: 3.35, force: 0.7, motif: 5, vitesse: 0.035 } } },
+    // Les objets de lutte (Corentin, audit premium 2B du 13/12/2026 ; règles : src/moteur/monde.ts, avecObjetsDeLutte ; dessin :
+    // src/monde/objets-lutte.ts). Sur chaque île, trois objets phares qui racontent l'endroit : formes simples, aucun
+    // texte ni logo. Les personnages mesurent 3,2 m : les objets sont à leur échelle.
+    // `modeles` : pour chacun, `place` (le rayon qu'il occupe au sol, m), `bloque` (le rayon qui arrête le joueur ;
+    // 0 : on marche dessus) et `haut` (sa hauteur ; un objet haut ne se plante pas devant une maison, côté caméra).
+    // `lieux` : île par île, les trois objets et l'élément du lieu près duquel on les cherche (`pres` : son id, ou
+    // `depart`). On part du bord de cet élément, côté arrivée du joueur, et on tourne autour, de plus en plus loin
+    // (`cherche` : par pas de `pas` m, sur `tours` directions, jusqu'à `loin` m), jusqu'à une place libre : ni sur un
+    // chemin, un sentier, le tour de l'île ou la plage, ni contre une maison, une porte, un arbre ou un autre objet
+    // (`libre` : la marge gardée autour, m). `couleurs` : les deux couleurs des bannières de chaque île.
+    objetsLutte: {
+      modeles: {
+        sac: { place: 1.3, bloque: 0.9, haut: 3.9 }, // un sac de frappe sous sa potence de bois
+        banniere: { place: 1.9, bloque: 1.5, haut: 4.4 }, // une bannière tendue entre deux mâts
+        trophee: { place: 1.2, bloque: 1, haut: 3.4 }, // une grande coupe dorée sur un socle de pierre
+        // un vieux tapis usé (on marche dessus), et un autre roulé derrière lui (`rouleau` : à `recul` m du centre, long
+        // de `long` m, de rayon `r` ; lui arrête le joueur)
+        tapis: { place: 2.9, bloque: 0, haut: 0.8, rouleau: { recul: 2.55, long: 2.3, r: 0.42 } },
+        pierres: { place: 1.8, bloque: 1.3, haut: 1.3 }, // trois pierres de force, de la plus petite à la plus grosse
+        mannequin: { place: 0.9, bloque: 0.6, haut: 3 }, // un mannequin de lutte sur son pied
+        cercle: { place: 3.2, bloque: 0, haut: 0.9 }, // un cercle de lutte de plage : des piquets et une corde
+      },
+      lieux: {
+        ile: [{ m: 'sac', pres: 'club' }, { m: 'banniere', pres: 'forge' }, { m: 'pierres', pres: 'quetes' }], // l'île la plus boisée : des objets qui laissent leurs arbres
+        sable: [{ m: 'cercle', pres: 'depart' }, { m: 'banniere', pres: 'sable-panneau' }, { m: 'sac', pres: 'papa-sable' }],
+        montagne: [{ m: 'pierres', pres: 'depart' }, { m: 'banniere', pres: 'montagne-yalouz' }, { m: 'tapis', pres: 'brocanteur-1' }],
+        lutteurs: [{ m: 'mannequin', pres: 'lutteurs-commentateur' }, { m: 'sac', pres: 'lutteurs-panneau' }, { m: 'banniere', pres: 'depart' }],
+        competition: [{ m: 'trophee', pres: 'competition-tournois' }, { m: 'banniere', pres: 'competition-championnat' }, { m: 'tapis', pres: 'competition-saison' }],
+        sociale: [{ m: 'banniere', pres: 'sociale-amis' }, { m: 'trophee', pres: 'sociale-createurs' }, { m: 'tapis', pres: 'sociale-chat' }],
+        evenement: [{ m: 'banniere', pres: 'evenement-stand-nemea' }, { m: 'trophee', pres: 'evenement-tournoi-panneau' }, { m: 'sac', pres: 'evenement-stand-yalouz' }],
+      } as Record<string, { m: 'sac' | 'banniere' | 'trophee' | 'tapis' | 'pierres' | 'mannequin' | 'cercle'; pres: string }[]>,
+      cherche: { pas: 0.7, tours: 16, loin: 22 }, libre: 0.9, pente: 0.3, // `pente` : écart de hauteur du sol au plus sous un objet (m)
+      couleurs: { ile: [0x17396f, 0xe8b64c], sable: [0x1fa3b0, 0xf2d58a], montagne: [0x3f6b3a, 0xc9a25a], lutteurs: [0xb8302a, 0xe8b64c],
+        competition: [0xe8b64c, 0x113772], sociale: [0x6a4fb3, 0x2a9d8f], evenement: [0xe07b39, 0xb8302a] } as Record<string, [number, number]>,
+    },
     // Le présentoir (src/moteur/presentoir.ts) : il faut glisser le doigt d'au moins `seuilGlisse` pixels pour
     // passer à l'élément voisin.
     presentoir: { seuilGlisse: 36, pointsMax: 8 }, // au-delà de pointsMax articles : « 3 / 17 » à la place des pastilles de position
@@ -3150,7 +3391,13 @@ export const REGLES = {
     sceneMinMs: 900, // la case de la technique reste au moins ce temps avant qu'on puisse tourner la page
     // L'habillage se décline par lieu du monde et par cadre (arène, dehors…). Pour l'instant un seul : celui du jeu.
     themeDefaut: 'wbc',
-    themes: { wbc: { nom: 'Ton WBC', fond: 'entrainement' } } as Record<string, { nom: string; fond: string }>,
+    // `salle` (audit 7B, 13/12/2026) : la vraie salle derrière les lutteurs (tapis, projecteurs, public flou) au lieu du
+    // bleu vide ; une des illustrations de public/ui/fonds/.
+    themes: { wbc: { nom: 'Ton WBC', fond: 'entrainement', salle: 'arene' } } as Record<string, { nom: string; fond: string; salle?: string }>,
+    // Les gros plans animés (audit premium 7C, 13/12/2026) : quand TU marques au moins `seuil` points avec l'une de ces
+    // prises, la case de la technique montre son ralenti (public/ui/videos/gros-plan-<prise>.mp4, 3 s, fabriqué avec
+    // Higgsfield), joué à `vitesse` (1 = vitesse normale). Pas de ralenti si le téléphone demande moins d'animations.
+    grosPlans: { seuil: 4, vitesse: 0.8, actions: ['german_suplex', 'ceinture_arriere', 'double_jambe', 'bras_roule', 'grande_projection', 'tour_hanche'] as readonly string[] },
     themeParLieu: {} as Record<string, string>, // ex. { 'usa-…': 'comics', 'japon-…': 'manga' }
     themeParCadre: {} as Record<string, string>, // ex. { arene: 'arene', dehors: 'dehors' }
     // L'humeur de l'avatar hologramme dans le coin de chaque joueur : il vient de marquer (joyeux), d'encaisser
@@ -3161,7 +3408,7 @@ export const REGLES = {
     textes: {
       marque: 'BAM !', encaisse: 'AÏE !', rien: 'PFF…',
       question: 'Glisse la case : que fais-tu ?', quelle: { attaque: 'Quelle attaque ?', defense: 'Quelle défense ?', feinte: 'Quelle feinte ?', contre: 'Quel contre ?' },
-      changer: 'Glisse encore pour changer de famille.', page: 'Touche ou glisse pour tourner la page',
+      changer: 'Glisse encore pour changer de famille.', page: 'Touche ou glisse pour tourner la page', recit: 'Le récit du tour',
       debut: 'Le combat commence', victoire: 'Victoire', defaite: 'Défaite', planche: 'La planche du combat', continuer: 'Continuer',
       vide: 'Rien à jouer dans cette famille', verrouillee: 'Famille verrouillée pour ce tour', tour: 'tour', tours: 'tours', atout: 'Ton atout', atoutLui: 'Son atout',
       // La légende écrite sur une case fermée : courte, elle dit pourquoi (Corentin, 12/12/2026).
@@ -3504,6 +3751,47 @@ export const REGLES = {
     coach: 'classique-coachdavilutte',
     lutteurs: ['classique-cocoach', 'classique-quentin', 'classique-malik', 'classique-christophe', 'classique-ameline'],
     message: 'Ton équipe de la série Classique est prête\u00a0: un Coach et cinq Lutteurs t’attendent.',
+  },
+  // Le son du jeu (lot son de l'audit premium du 13/12/2026 ; haut-parleurs : src/page/son.ts). Les fichiers sont dans
+  // public/sons/ (fabriqués par outils/sons/fabriquer.sh) et ne se téléchargent qu'après le premier toucher. Tous les
+  // volumes vont de 0 à 1 et sont multipliés par le volume choisi par le joueur (réglage « Son et vibrations »).
+  // - `effets` (12C) : le volume de chaque bruitage en fichier ; sans fichier (hors ligne, premier lancement), le son
+  //   d'arcade fabriqué par le navigateur prend le relais. `effetsApresMs` : délai entre le premier toucher et leur
+  //   téléchargement (en arrière-plan, pas au démarrage du jeu).
+  // - `fonds` (12A ; règles : src/moteur/ambiance-sonore.ts ; chef d'orchestre : src/page/orchestre.ts) : le bruit du
+  //   monde, en boucle, pendant qu'on est dans le monde ouvert. `volume` par fond (plage le jour, nuit, salle, ville) ;
+  //   `salles` : les lieux où l'on entend la rumeur d'une salle de lutte ; les autres intérieurs (maisons, boutique,
+  //   stations…) laissent entendre le dehors, étouffé (`etouffe` : filtre en Hz et volume) ; `villeNuit` : la ville la
+  //   nuit, plus calme ; `lieuParDefaut` : le lieu supposé tant que le monde ne l'a pas dit.
+  // - `musique` (12B ; même chef d'orchestre) : `volume` des thèmes en boucle, plus bas que les bruitages (le monde et le
+  //   Hall : léger, ensoleillé ; le combat : énergique) ; `victoire` : la fanfare jouée une fois à la victoire ;
+  //   `prechargerApresMs` : après ce délai de musique du monde, la musique du combat et la fanfare se téléchargent.
+  // - `fondu` : durées des fondus d'entrée et de sortie d'une piste en boucle (on change de lieu, d'écran).
+  // - `boucle` : `recouvrementMs` = la copie du début ajoutée à la fin de chaque boucle par fabriquer.sh (fondue dans le
+  //   début au chargement : ni trou ni clic au raccord) ; `seuilSilence` : en dessous, un échantillon du bord est du
+  //   silence ajouté par le décodeur MP3 (retiré).
+  // - `veilleMs` : toutes les combien de millisecondes le chef d'orchestre regarde l'écran.
+  son: {
+    dossier: 'sons/',
+    effets: {
+      clic: 0.35, action: 0.45, pop: 0.5, marque: 0.8, encaisse: 0.8, bloque: 0.6, rate: 0.5, periode: 0.55, alerte: 0.6,
+      tombe: 0.9, victoire: 0.7, defaite: 0.6, niveau: 0.6, palier: 0.6, booster: 0.6, gain: 0.6,
+      commune: 0.5, rare: 0.6, epique: 0.65, legendaire: 0.7, champion: 0.8,
+    } as Record<string, number>,
+    effetsApresMs: 2500,
+    fonds: {
+      volume: { plage: 0.35, nuit: 0.3, salle: 0.3, ville: 0.3 },
+      salles: ['club', 'ecole', 'vestiaire', 'lutteur', 'tour'] as readonly string[],
+      etouffe: { filtreHz: 650, volume: 0.6 },
+      villeNuit: 0.6,
+      lieuParDefaut: 'ile',
+    },
+    // `fanfareApres` : la fanfare de victoire part après la foule (secondes : plus tard quand l'adversaire est tombé, la
+    // foule dure plus longtemps) ; `fanfareTropTardMs` : un fichier arrivé plus tard que ça ne joue pas (la fête est passée).
+    musique: { volume: 0.22, victoire: 0.4, prechargerApresMs: 8000, fanfareApres: { tombe: 0.9, points: 0.45 }, fanfareTropTardMs: 2500 },
+    fondu: { entreeMs: 1500, sortieMs: 1000 },
+    boucle: { recouvrementMs: 50, seuilSilence: 0.0005 },
+    veilleMs: 700,
   },
   // Le Hall d'accueil, l'aéroport WBC (Corentin, 10/12/2026 ; règles : src/moteur/hall.ts ; écran :
   // src/page/ecrans/hall.ts). Le point d'accueil du jeu : annonces officielles, mises à jour et modes de jeu.

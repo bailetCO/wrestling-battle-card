@@ -7,3 +7,6 @@ dist/
 dist-test/
 .importations/
 __pycache__/
+
+# Espaces de travail temporaires des agents Claude (jamais dans le dépôt)
+.claude/worktrees/

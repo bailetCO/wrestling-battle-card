@@ -223,6 +223,7 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
   };
   const afficher = () => {
     const e = etapes[i];
+    delete el.dataset.lueur; // la lueur de la rareté sur tout l'écran (audit 9B) : seulement carte de dos, avant de la retourner (jamais sur le récapitulatif)
     if (e.type === 'recap') {
       if (p.sansRecap) return terminer();
       el.innerHTML = `
@@ -281,7 +282,7 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       aideFace = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la carte suivante';
     }
     el.innerHTML = `
-      <header class="rev-tete"><span>${info}</span><button class="lien" data-tout>Tout voir</button></header>
+      <header class="rev-tete"><span>${info}</span><button class="lien" data-tout aria-label="Passer : voir toutes les cartes d'un coup">Passer</button></header>
       <p class="rev-aide">${aide}</p>
       <div class="rev-scene">${scene}</div>`;
     el.querySelector('[data-tout]')!.addEventListener('click', (ev) => {
@@ -331,7 +332,18 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       const carte = el.querySelector('.rev-carte');
       carte?.classList.replace(`rv-phase-${phase - 1}`, `rv-phase-${phase}`);
       const def = trouverLutteur(cartes[e.k].id);
-      if (phase === 1) { sonCarte(def.rarete); el.querySelector('.rev-aide')!.textContent = 'Encore une fois pour la retourner !'; }
+      if (phase === 1) {
+        sonCarte(def.rarete); el.dataset.lueur = def.niveau ?? def.rarete; el.querySelector('.rev-aide')!.textContent = 'Encore une fois pour la retourner !';
+        // Le film de fête (audit 9C) : une légendaire ou une Championne du Monde se révèle devant son fond animé.
+        const F = REGLES.orEmail.filmFete;
+        if (F.niveaux.includes(def.niveau ?? def.rarete) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const film = Object.assign(document.createElement('video'), { className: 'rev-film', src: `${IMAGES_UI}ui/videos/${F.fichier}.mp4`, muted: true, playsInline: true, autoplay: true });
+          film.setAttribute('aria-hidden', 'true');
+          film.addEventListener('error', () => film.remove(), { once: true });
+          el.prepend(film);
+          film.play?.()?.catch?.(() => film.remove()); // lecture refusée (économie d'énergie) : la lueur seule, comme avant
+        }
+      }
       else { jouer('booster'); carte?.classList.add('rev-retourne'); el.querySelector('.rev-aide')!.textContent = aideFace; }
       return;
     }
@@ -391,7 +403,7 @@ export function combatEnLigneClassement(gagne: boolean, demi = false, abandon = 
 export function lignePointsFin(): string {
   const d = divisionFin;
   if (S.pointsFin === null || !d || !tuileVisible(S.collection, 'classement')) return '';
-  if (d.monte) return `<a class="points-fin" href="#classement">🎉 Division en ligne ${d.monte} atteinte !</a>`;
+  if (d.monte) return `<a class="points-fin" href="#classement">${icone('badge-division')} Division en ligne ${d.monte} atteinte !</a>`;
   if (d.gain < 0) return `<a class="points-fin perte" href="#classement">Division en ligne −${-d.gain}</a>`;
   return d.gain > 0 ? `<a class="points-fin" href="#classement">${icone('tournois')} Division en ligne +${d.gain}</a>` : '';
 }
@@ -421,6 +433,12 @@ function blocProgres(): string {
         <small>${echap(j.texte)}</small></span>
     </a>`).join('')}</section>`;
 }
+/** La défaite mérite mieux (audit premium 9, 13/12/2026) : une phrase d'encouragement de Darius (REGLES.orEmail.defaite). */
+function encouragementDarius(n: number): string {
+  const phrases = REGLES.orEmail.defaite;
+  return `<div class="fin-encouragement">${darius(echap(phrases[n % phrases.length]), 'content')}</div>`;
+}
+
 export function ecranFin() {
   if (!S.partie) return;
   noterFinCombat(S.partie); // pour un signalement de bug, et l'invitation à donner son avis
@@ -716,6 +734,7 @@ export function ecranFin() {
           ? `Cocoach passe au niveau <b>${NOM_RARETE[niveauCarte(COCOACH_RIVAL, S.rivalFin.grade)]}</b> ! Il sera plus fort au prochain combat. Tu gagnes ${R_.rival.boostersRaresParMontee} booster rare.`
           : S.rivalFin.etoile ? `Cocoach gagne une étoile sur ${echap(ACTIONS[S.rivalFin.etoile].nom)}.` : 'Cocoach est à son maximum.'}</p>` : ''}
         ${lignePointsFin()}
+        ${!gagne && !S.tuto && !S.essaiSolo && !S.messageSolo.includes('darius-bulle') ? encouragementDarius(e.tourGlobal) : ''}
         ${S.ordiEnLigne ? '<div class="fin-relance"><button class="principal" data-rechercher>Relancer ?</button></div>' : ''}
       </section>
       ${S.tuto || S.essaiSolo ? '' : blocProgres()}

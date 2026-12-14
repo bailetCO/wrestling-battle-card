@@ -152,7 +152,7 @@ export function ecranTournoiNoel() {
     : p === 'combats' ? `Combats : fin dans ${decompte(t.finCombats, now)}` : 'Tournoi terminé';
   app.innerHTML = `
     <main class="sous-menu tournoi-noel">
-      ${enTete(`🏆 ${echap(t.titre)}`, sous)}
+      ${enTete(`${icone('ceinture')} ${echap(t.titre)}`, sous)}
       ${p === 'inscriptions' || p === 'avant' ? blocInscription(t) : ''}
       ${p === 'inscriptions' && fichePersonnage(S.collection.personnage, S.collection.coach) ? blocEntrainement() : ''}
       ${p === 'combats' ? blocCombats(t, route) : ''}
@@ -211,7 +211,7 @@ function blocFin(): string {
   const r = moi.recompense;
   return `<section class="bloc tn-recompense"><h2>Tu finis ${rangTexte(moi.rang)} du classement</h2>
     ${r ? `<p>Ta récompense : <b>${echap(texteRecompense(r))}</b>.</p>` : ''}
-    ${r && !moi.recupere ? '<button class="principal" data-tn-recuperer>🎁 Récupérer</button>' : '<p>✓ Récompense récupérée.</p>'}
+    ${r && !moi.recupere ? `<button class="principal" data-tn-recuperer>${icone('cadeau')} Récupérer</button>` : '<p>✓ Récompense récupérée.</p>'}
     <p class="etat-compte" role="status" data-tn-etat></p></section>`;
 }
 
@@ -270,13 +270,13 @@ let entr: { tab: TableauNoel; rapports: Record<string, Rapport>; classement?: Re
 const champ = (r: ResultatNoel) => r.uid.startsWith(PREFIXE_CHAMPION); // Champion du Monde ajouté (entraînement)
 function blocEntrainement(): string {
   if (!entr) {
-    return `<section class="bloc tn-entrainement"><h2>🎯 Tournoi d'entraînement</h2>
+    return `<section class="bloc tn-entrainement"><h2>${icone('combat')} Tournoi d'entraînement</h2>
       <p>Pour comprendre comment ça marche avant le vrai : un tableau de ${TAILLE_ENTRAINEMENT} cartes de joueurs du jour, les mêmes combats, puis le même classement. Sans récompense, autant de fois que tu veux.</p>
       <button class="secondaire" data-tn-entrainer>S'entraîner</button></section>`;
   }
   const route = routeNoel(entr.tab, UID_MOI, entr.rapports);
   if (!route) return '';
-  const tete = '<h2>🎯 Tournoi d\'entraînement</h2>';
+  const tete = `<h2>${icone('combat')} Tournoi d'entraînement</h2>`;
   if (route.prochain !== null) {
     const m = route.t.matchs[route.prochain];
     const idLui = route.t.lutteurs[m.a === 0 ? m.b! : m.a!];

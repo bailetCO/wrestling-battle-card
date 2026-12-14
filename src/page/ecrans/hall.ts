@@ -21,6 +21,7 @@ import { motEquipeDepart } from '../depart-beta';
 import { sauver } from '../collection';
 import { maintenant } from '../heure';
 import { jouer } from '../son';
+import { introNavette } from '../or-email';
 import { fenetreNouveautes, majsNonVues, noterMajsVues } from './beta';
 import { S, app, echap } from './commun';
 import { fenetreCompte } from './compte';
@@ -273,11 +274,14 @@ export function ecranHall(): void {
   }
   document.body.classList.add('dans-hall');
   dessiner();
-  // Première visite : JARVIS remet le passeport.
+  // Première visite : l'arrivée en navette (vidéo, audit 14B), puis JARVIS remet le passeport.
   if (!S.collection.hall?.vu && !couche.querySelector('.hall-voile')) {
-    fenetrePasseport(bienvenueHall(), motEquipeDepart(S.collection)); // et, dans la bêta, « ton équipe est prête »
-    S.collection.hall = hallVu(S.collection.hall);
-    sauver(S.collection);
+    introNavette(() => {
+      if (!couche || S.collection.hall?.vu || couche.querySelector('.hall-voile')) return;
+      fenetrePasseport(bienvenueHall(), motEquipeDepart(S.collection)); // et, dans la bêta, « ton équipe est prête »
+      S.collection.hall = hallVu(S.collection.hall);
+      sauver(S.collection);
+    });
   }
 }
 

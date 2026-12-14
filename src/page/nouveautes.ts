@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.126.0';
+export const VERSION = '0.127.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.127.0',
+    date: '2026-12-14',
+    lignes: [
+      'Le monde ouvert se pare d\'or et d\'émail : eau vivante, lumière dorée le matin et le soir, nuit de lune et sol peint au pinceau.',
+      'Darius et Cocoach deviennent de vrais personnages 3D, et les promeneurs ont enfin une silhouette humaine.',
+      'Le jeu a maintenant ses vrais sons : un fond sonore pour chaque lieu, trois musiques (réglage « Musique ») et de nouveaux bruitages.',
+      'Combats plus spectaculaires : tableau télé, gros plans animés, et une fête quand tu réussis une mission.',
+      'En arrivant, ta montre t\'envoie voir Quentin, le champion de la place : ta première mission.',
+    ],
+  },
   {
     version: '0.126.0',
     date: '2026-12-13',

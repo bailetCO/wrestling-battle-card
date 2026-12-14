@@ -67,7 +67,7 @@ export function blocInvitation(titre = true): string {
     <section class="bloc invitation">
       ${titre ? '<h2>Inviter un ami</h2>' : ''}
       <p>Envoie ton lien perso : ton ami reçoit <b>1 booster rare</b> de bienvenue. Toi, tu reçois <b>1 booster rare</b> dès qu'il crée son compte. ${prochain}</p>
-      <button class="principal" data-inviter>📨 Inviter un ami</button>
+      <button class="principal" data-inviter>Inviter un ami</button>
       <p class="note">Amis parrainés : <b>${n}</b>/${P.recompensesMax} récompensés. Vous devenez amis automatiquement.</p>
       <p class="etat-invitation note" role="status"></p>
     </section>`;

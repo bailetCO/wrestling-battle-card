@@ -63,3 +63,36 @@ test('mer : la vague monte sur le sable puis se retire, sans jamais atteindre la
   assert.ok(Math.abs(max - (P.largeur + V.large)) < 0.05);
   assert.ok(Math.abs(vague(1.3).distance - vague(1.3 + V.periode * 2).distance) < 1e-9, 'elle revient à chaque période');
 });
+
+// ---------- L'eau vivante (audit 1B, 13/12/2026) ----------
+import { bordEau, longueursCote, niveauPlage, refletSoleil } from '../src/moteur/mer';
+import { cielDe } from '../src/moteur/ciel';
+
+test('eau : la frange d’écume borde la plage là où l’eau touche le sable, sans partir au large', () => {
+  const E = M.eau.ecume, P = REGLES.monde.relief.plage;
+  assert.ok(Math.abs(niveauPlage(0) - P.descente) < 1e-9, 'au bord de la terre, le sable est à sa hauteur');
+  assert.ok(Math.abs(niveauPlage(bordEau())) < 1e-9, 'bordEau : le sable y est au niveau de la mer');
+  assert.ok(niveauPlage(P.largeur + P.eau + 5) < 0, 'au large, le fond est sous l’eau');
+  assert.ok(E.de < bordEau() && bordEau() < E.a, `la frange (${E.de} à ${E.a} m) passe sur la ligne d’eau (${bordEau().toFixed(2)} m)`);
+  assert.ok(E.a <= P.largeur + M.vague.large + 1, 'la frange reste près de la plage');
+  assert.ok(E.force > 0 && E.force <= 1 && E.motif > 0);
+});
+
+test('eau : la longueur le long de la côte grandit d’un point à l’autre et fait le tour', () => {
+  assert.deepEqual(longueursCote([[0, 0], [2, 0], [2, 2], [0, 2]]), [0, 2, 4, 6, 8]);
+  const l = longueursCote(TERRAINS.ile.contour);
+  assert.equal(l.length, TERRAINS.ile.contour.length + 1);
+  for (let i = 1; i < l.length; i++) assert.ok(l[i] >= l[i - 1]);
+});
+
+test('eau : le chemin de soleil paraît quand le soleil est bas (matin et soir), jamais à midi ni la nuit', () => {
+  const S = M.eau.soleil;
+  assert.equal(refletSoleil(false, 1, 1), 0, 'la nuit, c’est le chemin de lune');
+  assert.equal(refletSoleil(true, 0, 1), 0, 'soleil haut : pas de chemin');
+  assert.ok(Math.abs(refletSoleil(true, 1, 1) - S.force) < 1e-9);
+  const jour = (h: number) => { const c = cielDe(new Date(Date.UTC(2026, 11, 13, 0, 0, 0) + (h / 4) * 40 * 60000)); return refletSoleil(c.astre === 'soleil', c.dore, c.lumiere); };
+  assert.ok(jour(7) > 0.3, `le matin : ${jour(7)}`);
+  assert.ok(jour(17) > 0.3, `le soir : ${jour(17)}`);
+  assert.equal(jour(12), 0, 'à midi');
+  assert.equal(jour(0), 0, 'à minuit');
+});

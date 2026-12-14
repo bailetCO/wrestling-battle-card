@@ -68,7 +68,7 @@ test('caméra : derrière et au-dessus du personnage, elle le rattrape en douceu
 });
 
 // ---------- Étape 2 : l'Île principale ----------
-import { avancerSurIle, batimentProche, collisionner, type Batiment } from '../src/moteur/monde';
+import { avancerSurIle, batimentProche, collisionner, dansUnBatiment, type Batiment } from '../src/moteur/monde';
 import { BATIMENTS, DEPART } from '../src/monde/ile-principale';
 import { LIEUX } from '../src/monde/lieux';
 import { themeFenetre, MATIERES_FENETRE, EXPRESSIONS_MONDE, EXPRESSIONS_SUITE, HUMEURS_BASE, HUMEURS_MONDE, HUMEURS_SUITE, humeurDuTexte, humeurMontree, couleursBulle, couleursJoueur, lireAvatar, lireStyleBulles, selonAvatar, nomEtRole, duoDe, lireRencontres, dejaRencontre } from '../src/moteur/monde';
@@ -481,6 +481,7 @@ test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le
     const lieu = LIEUX[id], decor = decorDuLieu(lieu);
     assert.ok(decor.length > 5, `${id} : pas de décor`);
     for (const o of decor) {
+      if (o.r <= 0) continue; // on marche dessus : le vieux tapis, le cercle de plage (objets-lutte.test.ts), les rochers en mer
       const p = heurter({ x: o.x + 0.1, z: o.z }, lieu.objets, bordDe(lieu), decor);
       assert.ok(Math.hypot(p.x - o.x, p.z - o.z) >= o.r + r - 1e-6, `${id} : on entre dans un ${o.type}`);
     }
@@ -490,8 +491,8 @@ test('Monde, décor : le joueur ne traverse ni les arbres, ni les rochers, ni le
   }
   assert.ok(LIEUX.montagne.terrain!.reliefs.some((b) => b.type === 'sommet'), 'le volcan de l’Île Montagne est un sommet du relief');
   // L'Île du Sable : des cocotiers, et des cactus au pied du Rocher ; rien d'autre (à part la balise du sentier du
-  // Rocher, depuis qu'il se gravit : Corentin, 10/12/2026).
-  assert.ok(decorDuLieu(LIEUX.sable).length > 5 && decorDuLieu(LIEUX.sable).every((o) => o.type === 'balise' || o.type === 'rocher' || o.type === 'buisson' || o.essence === 'cocotier' || o.essence === 'cactus'));
+  // Rocher, depuis qu'il se gravit : Corentin, 10/12/2026), et ses trois objets de lutte (audit 2B, 13/12/2026).
+  assert.ok(decorDuLieu(LIEUX.sable).length > 5 && decorDuLieu(LIEUX.sable).every((o) => o.type === 'balise' || o.type === 'rocher' || o.type === 'buisson' || o.type === 'lutte' || o.essence === 'cocotier' || o.essence === 'cactus'));
   assert.deepEqual(decorDuLieu(LIEUX.club), [], 'pas de décor planté dans une salle');
   // En marchant droit sur un arbre, on est arrêté puis on glisse autour.
   const arbre = decorDuLieu(LIEUX.ile)[0];
@@ -759,4 +760,24 @@ test('Monde : un nom ne passe pas non plus sous le bouton Montre, à droite sous
   assert.equal(etiquetteSousBoutons({ x: 330 - w / 2 - Z.marge - 1, y, w }, zone), false, 'à gauche du bouton : visible');
   assert.equal(etiquetteSousBoutons({ x: 330, y: 200 + libre, w }, zone), false, 'sous le bouton : visible');
   assert.equal(etiquetteSousBoutons({ x: 330, y, w }, Z), false, 'sans bouton Montre mesuré : rien ne change');
+});
+
+// Revue des corrections de la vague 4 (14/12/2026) : les traces du guidage vérifient les promeneurs à part, sans le bord
+// du lieu. `dansUnBatiment` dit la même chose que `collisionner` (déplacé ou non), même loin du centre d'une grande île
+// (l'ancien bord rond de 29 m faisait disparaître les traces au-delà).
+test('Monde : dansUnBatiment suit les règles de collisionner, sur toute la surface des grandes îles', () => {
+  let loin = 0, dedans = 0;
+  for (const id of ['ile', 'competition', 'sociale', 'montagne', 'sable', 'lutteurs']) {
+    const l = LIEUX[id], bord = bordDe(l);
+    for (let x = -70; x <= 70; x += 1.3) for (let z = -70; z <= 70; z += 1.3) {
+      const p = { x, z }, seul = collisionner(p, [], bord);
+      if (seul.x !== x || seul.z !== z) continue; // hors de l'île : le bord seul le déplace
+      const c = collisionner(p, l.objets, bord), bouge = c.x !== x || c.z !== z;
+      assert.equal(dansUnBatiment(p, l.objets), bouge, `${id} (${x.toFixed(1)}, ${z.toFixed(1)})`);
+      if (Math.hypot(x, z) > 29) loin++;
+      if (bouge) dedans++;
+    }
+    assert.equal(dansUnBatiment({ x: 60, z: 60 }, []), false, `${id} : sans personne, tout est libre`);
+  }
+  assert.ok(loin > 500 && dedans > 50, `points loin du centre : ${loin}, dans un élément : ${dedans}`);
 });

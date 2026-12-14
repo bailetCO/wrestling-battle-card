@@ -6,7 +6,7 @@
 import { REGLES } from './config';
 import { decorVille, type Ville } from './ville';
 import { vitesseTrottinette } from './trottinette';
-import { circuitTerrain, dansSommet, decalerContour, distanceRivage, rayonTerrain, sentiersDuTerrain, surSentier, surTerre, tenirSurTerrain, type Terrain } from './relief';
+import { circuitTerrain, dansSommet, decalerContour, distanceRivage, hauteurSol, rayonTerrain, sentiersDuTerrain, surSentier, surTerre, tenirSurTerrain, type Terrain } from './relief';
 
 export interface Position { x: number; z: number }
 export interface Personnage { x: number; z: number; angle: number; vitesse: number }
@@ -151,7 +151,11 @@ export function verbeDe(b: Batiment): string {
 export type Essence = 'cocotier' | 'palmier' | 'cactus' | 'tamarin' | 'feuillu'; // feuillu : l'arbre des parcs d'une ville
 // `balise` : le poteau planté au pied d'un sentier de sommet (Corentin, 10/12/2026) ; `nom` : le sommet qu'il indique.
 // `mer` : un rocher posé dans l'eau, au large de la plage (on ne l'atteint pas).
-export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise' | 'lac' | 'buisson'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string; mer?: boolean }
+// `lutte` : un objet de lutte (audit 2B, REGLES.monde.objetsLutte) : `objet` dit lequel, `angle` où il regarde (vers
+// l'arrivée du joueur), `taille` la place qu'il occupe au sol (`r` : ce qui arrête le joueur, 0 si on marche dessus).
+// `de` : une partie d'un objet de lutte qui arrête le joueur à elle seule (le tapis roulé) ; elle n'est pas dessinée.
+export type ObjetLutte = 'sac' | 'banniere' | 'trophee' | 'tapis' | 'pierres' | 'mannequin' | 'cercle';
+export interface Decor { type: 'arbre' | 'rocher' | 'sommet' | 'balise' | 'lac' | 'buisson' | 'lutte'; x: number; z: number; r: number; taille: number; haut: number; essence?: Essence; nom?: string; mer?: boolean; objet?: ObjetLutte; de?: ObjetLutte; angle?: number }
 /** Vrai si le point (x, z) est dans la vue dégagée d'un élément du lieu : devant lui, côté porte ou côté caméra (le sud),
  *  sur `profondeur` mètres et sur sa largeur plus `marge`. Rien de haut ne s'y plante (Corentin, 11/12/2026). */
 export function dansVueDegagee(objets: readonly Batiment[], x: number, z: number, vue: { marge: number; profondeur: number }): boolean {
@@ -167,7 +171,7 @@ export function decorDuLieu(lieu: Lieu): Decor[] {
   if (lieu.limite) return []; // une salle, un pont : pas de décor planté
   const D = REGLES.monde.decor, out: Decor[] = [];
   if (lieu.ville) return decorVille(lieu.ville); // une ville : les arbres et les lacs de ses parcs
-  if (lieu.terrain) return arbresDuTerrain(lieu, lieu.terrain);
+  if (lieu.terrain) return avecObjetsDeLutte(lieu, lieu.terrain, arbresDuTerrain(lieu, lieu.terrain));
   if (lieu.decor === 'montagne') { // une île de roche : un grand sommet au nord, des rochers en couronne
     out.push({ type: 'sommet', x: 0, z: -12, r: D.rayonSommet, taille: 11, haut: 20 });
     for (let i = 0; i < 14; i++) {
@@ -297,12 +301,79 @@ function arbresDuTerrain(lieu: Lieu, t: Terrain): Decor[] {
   return out;
 }
 
+// Les objets de lutte d'une île (Corentin, audit premium 2B du 13/12/2026 ; chiffres : REGLES.monde.objetsLutte) :
+// trois objets phares, chacun cherché près d'un élément du lieu (on part de son bord, du côté de l'arrivée du joueur,
+// et on tourne autour, de plus en plus loin) jusqu'à une place libre. Libre : sur la terre (pas sur la plage), loin
+// des chemins, des sentiers, du tour de l'île, des maisons et de leurs portes, du départ, des cachettes et des autres
+// objets ; un objet haut ne se plante pas devant une maison, côté caméra. On cherche d'abord une place sans arbre,
+// rocher ni buisson ; s'il n'y en a pas (une île très boisée), on prend la première place libre du reste, et les
+// arbres qui s'y trouvaient laissent leur place. Toujours le même
+// endroit d'une fois sur l'autre (aucun hasard). Il regarde vers l'arrivée du joueur.
+/** L'écart minimal entre le centre d'un objet de lutte (`place`, `bloque` : REGLES.monde.objetsLutte.modeles) et celui
+ *  d'un arbre, d'un rocher ou d'un buisson : rien ne pousse sur l'objet, et le joueur passe toujours entre les deux. */
+export function ecartObjetLutte(M: { place: number; bloque: number }, o: { r: number }): number {
+  return Math.max(M.place + o.r + 0.2, M.bloque + o.r + 2 * REGLES.monde.rayonPerso + 0.15);
+}
+function avecObjetsDeLutte(lieu: Lieu, t: Terrain, plantes: Decor[]): Decor[] {
+  const O = REGLES.monde.objetsLutte, voulus = O.lieux[lieu.id] ?? [], F = REGLES.monde.relief, out: Decor[] = [], passe = 2 * REGLES.monde.rayonPerso + 0.3;
+  if (!voulus.length) return plantes;
+  // Un arbre, un rocher ou un buisson gêne un objet s'il est dessus, ou si le joueur ne passe plus entre eux deux.
+  const gene = (o: Decor, x: number, z: number, M: { place: number; bloque: number }) => !o.mer && o.type !== 'balise' && Math.hypot(x - o.x, z - o.z) < ecartObjetLutte(M, o);
+  const trace: Position[] = ((REGLES.monde.pnj.tour.circuits as Record<string, number[][]>)[lieu.id] ?? []).map(([x, z]) => ({ x, z }));
+  const cote = circuitTerrain(t, F.pointsCircuit, F.retraitCircuit), vue = F.fourni[lieu.id]?.vue;
+  const cachettes = REGLES.collectionObjets.cachettesRares.filter((c) => c.lieu === lieu.id);
+  const surUnTrace = (l: readonly Position[], ferme: boolean, x: number, z: number, d: number) =>
+    l.some((p, i) => (ferme || i > 0) && l.length > 1 && distanceSegment(x, z, [l[(i + l.length - 1) % l.length].x, l[(i + l.length - 1) % l.length].z], [p.x, p.z]) < d);
+  const libre = (x: number, z: number, place: number, haut: number): boolean => {
+    const m = place + O.libre;
+    if (!surTerre(t, x, z) || distanceRivage(t, x, z) < m || dansSommet(t, x, z, m) || surSentier(t, x, z, m + F.libreChemin)) return false;
+    if (Math.hypot(x - lieu.depart.x, z - lieu.depart.z) < m + 2) return false;
+    if (lieu.place && Math.hypot(x - lieu.place.x, z - lieu.place.z) < lieu.place.rayon + m) return false;
+    if (lieu.objets.some((b) => (Math.abs(x - b.x) < b.l / 2 + m && Math.abs(z - b.z) < b.p / 2 + m) || Math.hypot(x - b.porte.x, z - b.porte.z) < m + 1.5)) return false;
+    if ((lieu.chemins ?? []).some((c) => c.some((a, i) => i > 0 && distanceSegment(x, z, c[i - 1], a) < m))) return false;
+    if (surUnTrace(cote, true, x, z, m) || surUnTrace(trace, false, x, z, m)) return false;
+    if (cachettes.some((c) => Math.hypot(x - c.x, z - c.z) < m + 0.5)) return false;
+    if (vue && haut > 1.5 && dansVueDegagee(lieu.objets, x, z, vue)) return false;
+    const h = hauteurSol(t, x, z); // un sol presque plat : rien ne flotte ni ne s'enfonce
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => Math.abs(hauteurSol(t, x + u * place, z + v * place) - h) > O.pente)) return false;
+    // On passe toujours entre deux objets.
+    return out.every((o) => Math.hypot(x - o.x, z - o.z) >= place + o.taille + passe);
+  };
+  for (const v of voulus) {
+    const M = O.modeles[v.m], b = v.pres === 'depart' ? null : lieu.objets.find((o) => o.id === v.pres);
+    const ax = b ? b.x : lieu.depart.x, az = b ? b.z : lieu.depart.z, bord = b ? Math.hypot(b.l, b.p) / 2 : 0;
+    const vers = Math.atan2(lieu.depart.x - ax, lieu.depart.z - az); // d'abord du côté où arrive le joueur
+    // Les places libres, de la plus proche à la plus lointaine : la première où rien ne pousse, sinon celle qui fait
+    // partir le moins d'arbres, de rochers et de buissons.
+    let pose: Decor | null = null, moins = Infinity;
+    for (let d = bord + M.place + O.libre; d <= bord + O.cherche.loin && moins > 0; d += O.cherche.pas) {
+      for (let k = 0; k < O.cherche.tours && moins > 0; k++) {
+        const a = vers + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (2 * Math.PI / O.cherche.tours), x = ax + Math.sin(a) * d, z = az + Math.cos(a) * d;
+        const partent = plantes.reduce((n, o) => n + (gene(o, x, z, M) ? 1 : 0), 0);
+        if (partent >= moins || !libre(x, z, M.place, M.haut)) continue;
+        if (plantes.some((o) => o.type === 'balise' && Math.hypot(x - o.x, z - o.z) < ecartObjetLutte(M, o))) continue; // une balise de sentier reste
+        moins = partent;
+        pose = { type: 'lutte', objet: v.m, x, z, r: M.bloque, taille: M.place, haut: M.haut, angle: Math.atan2(lieu.depart.x - x, lieu.depart.z - z) };
+      }
+    }
+    if (pose) out.push(pose);
+  }
+  // Le tapis roulé, derrière le vieux tapis : quatre appuis le long du rouleau, tournés comme le dessin (objets-lutte.ts).
+  const parties: Decor[] = [];
+  for (const o of out) if (o.objet === 'tapis') {
+    const R = O.modeles.tapis.rouleau, a = o.angle ?? 0, c = Math.cos(a), s = Math.sin(a);
+    for (const lx of [-1.5, -0.5, 0.5, 1.5].map((k) => (k * (R.long - 2 * R.r)) / 3)) parties.push({ type: 'lutte', de: 'tapis', x: o.x + lx * c - R.recul * s, z: o.z - lx * s - R.recul * c, r: R.r, taille: R.r, haut: 2 * R.r });
+  }
+  return [...plantes.filter((o) => !out.some((p) => gene(o, p.x, p.z, { place: p.taille, bloque: p.r }))), ...out, ...parties];
+}
+
 // Repousse un point hors des maisons : le personnage (un disque de rayonPerso) glisse le long des murs au lieu
 // de les traverser. Puis il reste sur l'île. `decor` : les arbres et rochers du lieu, qu'il contourne aussi.
 export function collisionner(pos: Position, batiments: readonly Batiment[], limite: Bord = null, decor: readonly { x: number; z: number; r: number }[] = []): Position {
   const r = REGLES.monde.rayonPerso;
   let { x, z } = pos;
   for (const o of decor) {
+    if (o.r <= 0) continue; // on marche dessus (un vieux tapis, un cercle de plage) : pas de poteau invisible au centre
     const min = o.r + r, dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz);
     if (d >= min) continue;
     if (d === 0) { z = o.z + min; continue; }
@@ -332,6 +403,15 @@ export function collisionner(pos: Position, batiments: readonly Batiment[], limi
     return { x: Math.min(Math.max(x, -mx), mx), z: Math.min(Math.max(z, -mz), mz) };
   }
   return resterSurIle({ x, z });
+}
+
+/** Vrai si le personnage, au point `pos`, serait dans l'un des éléments `batiments` (les mêmes règles que `collisionner`,
+ *  sans le bord du lieu ni le décor). Sert aux traces du guidage, face aux personnages qui se promènent. */
+export function dansUnBatiment(pos: Position, batiments: readonly Batiment[]): boolean {
+  const r = REGLES.monde.rayonPerso;
+  return batiments.some((b) => !b.plat && (b.rond
+    ? Math.hypot(pos.x - b.x, pos.z - b.z) < b.l / 2 + r
+    : Math.abs(pos.x - b.x) < b.l / 2 + r && Math.abs(pos.z - b.z) < b.p / 2 + r));
 }
 
 // La maison dont la porte est la plus proche, si le personnage est à moins de distancePorte ; sinon null.

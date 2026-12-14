@@ -7,6 +7,8 @@ import './style.css';
 import './collection-monde.css';
 import './montre.css';
 import './trottinette.css';
+import './or-email.css'; // « Or & Émail » : en dernier, il l'emporte (docs/studio/GUIDE-DE-STYLE.md)
+import './or-email-arene.css'; // le combat de l'arène en Or & Émail (audit premium 8A, 8C)
 import { S } from './ecrans/commun';
 import { route } from './ecrans/navigation';
 import { chargerTournoi } from './ecrans/tournois';
@@ -24,7 +26,9 @@ import { demarrerCompte } from './ecrans/compte';
 import { demarrerClassement } from './ecrans/classement';
 import { demarrerMisesAJour } from './mise-a-jour';
 import { surveillerRafraichir, type EtatJeu } from './rafraichir';
-import { brancherClics } from './son';
+import { brancherClics, brancherDeblocage } from './son';
+import { demarrerOrchestre } from './orchestre';
+import { demarrerOrEmail } from './or-email';
 import { rafraichirNotifications } from './notifications';
 import { demarrerOnglets } from './ecrans/onglets';
 import { demarrerCartes } from './carte';
@@ -104,7 +108,10 @@ finirChargement(); // retire l'écran de chargement (au moins 1,5 s après l'ouv
 void accueillirRetour(parLien).finally(() => annoncerDecisionPhoto(quandLibre)); // « Bon retour » : état de la connexion et de la sauvegarde (30/11/2026) ; puis décision sur la photo du joueur
 retourPaiement(); // retour de la page de paiement Stripe (?paiement=ok) : les achats arrivent
 rafraichirNotifications(); // joueur inscrit aux notifications : inscription tenue à jour
+demarrerOrEmail(); // « Or & Émail » : images du style, texte des bulles qui s'écrit (audit 4A, 13/12/2026)
 brancherClics(); // petit clic sur les boutons (sons et vibrations : src/page/son.ts)
+brancherDeblocage(); // le son s'ouvre au premier toucher (iPhone) et se tait quand le jeu passe en arrière-plan
+demarrerOrchestre(() => S.lieuMonde); // bruits du monde selon le lieu (src/page/orchestre.ts)
 // Nouvelle version en ligne : rechargement (un combat contre l'ordinateur est annulé, pas un combat en ligne).
 const etatJeu = () => (S.mode === 'ligne' ? 'enLigne' : (S.partie && !S.partie.etat.termine) || S.tuto ? 'combat' : 'libre') as EtatJeu;
 surveillerRafraichir(etatJeu); // fenêtre « Rafraîchir » après une absence ou une coupure (étape 7)

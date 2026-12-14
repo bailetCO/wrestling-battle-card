@@ -60,6 +60,13 @@ export function caseDuTour(avant: EtatCombat, apres: EtatCombat): CaseBD {
     points: [gain(0), gain(1)], score, textes, finPeriode,
   };
 }
+/** Le gros plan animé d'un tour (audit premium 7C) : la prise que TU as réussie, si elle est assez grosse pour son ralenti. */
+export function grosPlanBD(c: CaseBD): Choix['action'] | null {
+  const G = REGLES.combatBD.grosPlans;
+  const a = c.choix[0].action;
+  return c.points[0] >= G.seuil && c.points[0] > c.points[1] && G.actions.includes(a) ? a : null;
+}
+
 /** Le grand mot de la case, vu par `moi` : j'ai marqué, j'ai encaissé, ou rien ne s'est passé. */
 export function onomatopeeBD(c: CaseBD, moi: Joueur): { mot: string; ton: 'marque' | 'encaisse' | 'rien' } {
   const adv: Joueur = moi === 0 ? 1 : 0;

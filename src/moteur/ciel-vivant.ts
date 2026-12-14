@@ -88,9 +88,10 @@ export function eclatEtoiles(groupe: number, s: number, lumiere: number): number
 /** Les mouettes dorment la nuit : visibles tant qu'il fait assez jour. */
 export const mouettesVisibles = (lumiere: number): boolean => lumiere >= V.mouettes.jourMin;
 
-/** Une couleur entre nuit, jour et lumière dorée (comme les teintes de la scène) : [rouge, vert, bleu] de 0 à 1. */
-export function teinteCiel(quoi: keyof typeof V.couleurs, lumiere: number, dore: number): [number, number, number] {
+/** Une couleur entre nuit, jour et lumière dorée (comme les teintes de la scène) : [rouge, vert, bleu] de 0 à 1.
+ *  `matin` : la lumière dorée du matin, plus pâle et plus rose que celle du soir (audit 1C). */
+export function teinteCiel(quoi: keyof typeof V.couleurs, lumiere: number, dore: number, matin = false): [number, number, number] {
   const C = V.couleurs[quoi], rvb = (h: number) => [(h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
-  const n = rvb(C.nuit), j = rvb(C.jour), d = rvb(C.dore), k = borne(lumiere), o = borne(dore) * V.partDore;
+  const n = rvb(C.nuit), j = rvb(C.jour), d = rvb(matin ? C.matin : C.dore), k = borne(lumiere), o = borne(dore) * V.partDore;
   return [0, 1, 2].map((i) => { const v = n[i] + (j[i] - n[i]) * k; return v + (d[i] - v) * o; }) as [number, number, number];
 }

@@ -29,7 +29,7 @@ test('Sol : chaque détail est à sa place (herbe sur la terre et hors des chemi
   for (const d of D) {
     const ou = `${d.type} en (${d.x.toFixed(1)}, ${d.z.toFixed(1)})`;
     assert.ok(!ILE.objets.some((b) => Math.abs(d.x - b.x) < b.l / 2 && Math.abs(d.z - b.z) < b.p / 2), `${ou} : dans un élément`);
-    if (d.type === 'herbe' || d.type === 'fleur') { assert.ok(surTerre(T, d.x, d.z), `${ou} : hors de la terre`); assert.ok(auChemin(d.x, d.z) >= G.herbe.libre, `${ou} : sur un chemin`); }
+    if (d.type === 'herbe' || d.type === 'fleur' || d.type === 'caillou' || d.type === 'pousse') { assert.ok(surTerre(T, d.x, d.z), `${ou} : hors de la terre`); assert.ok(auChemin(d.x, d.z) >= G.herbe.libre, `${ou} : sur un chemin`); }
     if (d.type === 'coquillage' || d.type === 'bois') { const rive = -distanceRivage(T, d.x, d.z); assert.ok(rive > 0 && rive < REGLES.monde.relief.plage.largeur + 0.5, `${ou} : pas sur le sable (${rive.toFixed(2)})`); }
     if (d.type === 'bord' || d.type === 'terre') assert.ok(auChemin(d.x, d.z) < G.bord.ecart + 0.5, `${ou} : loin de tout chemin`);
   }
@@ -51,4 +51,16 @@ test('Sol : on marche sur les détails, seuls les buissons se contournent, sans 
     const p = collisionner({ x: d.x, z: d.z }, ILE.objets, bordDe(ILE), decor);
     assert.ok(Math.hypot(p.x - d.x, p.z - d.z) < 1e-6, 'une touffe d’herbe repousse le joueur');
   }
+});
+
+test('Sol peint (audit 2C) : de petits cailloux et des pousses dans l’herbe, plus serrée qu’avant ; aucune pousse sur l’Île du Sable', () => {
+  assert.ok(compte('caillou') > 80 && compte('pousse') > 80, `${compte('caillou')} cailloux, ${compte('pousse')} pousses`);
+  assert.ok(compte('herbe') + compte('fleur') > 800, 'l’herbe plus serrée');
+  for (const d of D.filter((x) => x.type === 'caillou' || x.type === 'pousse')) assert.equal(d.variante, 0, 'une seule forme : une seule série par zone');
+  const sable = detailsDuSol(LIEUX.sable);
+  assert.equal(sable.some((d) => d.type === 'pousse'), false);
+  assert.ok(sable.some((d) => d.type === 'caillou'), 'des cailloux dans le peu d’herbe du sable');
+  // jamais deux détails au même endroit : les cailloux et les pousses prennent des places restées nues
+  const places = new Set(D.filter((x) => ['herbe', 'fleur', 'caillou', 'pousse'].includes(x.type)).map((x) => `${x.x.toFixed(3)}/${x.z.toFixed(3)}`));
+  assert.equal(places.size, compte('herbe') + compte('fleur') + compte('caillou') + compte('pousse'));
 });

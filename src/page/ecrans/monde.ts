@@ -82,6 +82,8 @@ import { aliasTraces, appliquerTraces, avancerTracesCollection, faitsTraces, tra
 import { jouerDialogueTraces } from './traces-monde';
 import { brancherGestesMissions, brancherMissions, dessinMissions, type VueMissions } from './missions-monde';
 import { majBoutonTrottinette, poserBoutonTrottinette, repeindreTrottinette } from './trottinette';
+import { annoncerLieu, feter, rideau } from '../or-email';
+import { phraseSuivante } from '../chargement';
 import { annoncerMission, brancherMontre, entrerMontre, majRondMontre, ouvrirMontre, poserRondMontre, signalerFermeMontre, veillerMontre } from './montre';
 import { scenesDuMoment } from './progression';
 import { varianteScene } from '../dialogues';
@@ -381,6 +383,37 @@ function guichetDuMetro(nom: string) {
   caler(); requestAnimationFrame(caler);
 }
 /** Le trajet : les commandes figées, un écran noir « Prochain arrêt », puis on ressort devant l'escalier de la station. */
+// Le voyage déguisé (audit 11B, Corentin, 13/12/2026) : en prenant le bateau, la navette quitte le ponton sur une
+// grande illustration, le nom de l'île d'arrivée sur le ruban, une astuce de Darius dessous (les phrases des écrans de
+// chargement, jamais deux fois la même). Le lieu se charge derrière ; un appui raccourcit le voyage.
+let voyageEnCours: HTMLElement | null = null;
+function voyageDeguise(lieu: string, partir: () => void) {
+  const V = REGLES.orEmail.voyage;
+  if (!couche || voyageEnCours) { partir(); return; }
+  const ecran = document.createElement('div');
+  ecran.className = 'oe-voyage';
+  ecran.setAttribute('role', 'status');
+  ecran.style.setProperty('--oe-duree', `${V.dureeMs}ms`);
+  const astuce = phraseSuivante(), cap = V.cap.replace('{lieu}', LIEUX[lieu]?.nom ?? '');
+  ecran.innerHTML = `<div class="ov-image" aria-hidden="true"></div>
+    <p class="ov-cap"><span class="oe-ruban" style="--n: ${cap.length}">${echap(cap)}</span></p>
+    ${astuce ? `<div class="ov-astuce"><img src="${DARIUS}" alt=""><p><b>${V.astuce}</b>${echap(astuce)}</p></div>` : ''}`;
+  couche.append(ecran);
+  voyageEnCours = ecran;
+  enCours?.figer(true);
+  jouer('pop');
+  let parti = false, minuteur = 0;
+  const depart = () => { if (parti) return; parti = true; enCours?.figer(false); partir(); };
+  const finir = () => {
+    depart();
+    clearTimeout(minuteur);
+    ecran.style.setProperty('--oe-sortie', `${V.sortieMs}ms`); ecran.classList.add('ov-fin');
+    window.setTimeout(() => { ecran.remove(); if (voyageEnCours === ecran) voyageEnCours = null; }, V.sortieMs);
+  };
+  window.setTimeout(depart, V.dureeMs * V.partirA);
+  minuteur = window.setTimeout(finir, V.dureeMs);
+  ecran.addEventListener('click', finir, { once: true });
+}
 function trajetMetro(vers: string) {
   if (!couche) return;
   const ecran = document.createElement('div');
@@ -434,7 +467,7 @@ function ouvrirSection(titre: string, ecran: string, partie: string | null = nul
   partieVoulue = partie;
   titreSection = titre;
   oterPetite();
-  location.hash = ecran;
+  rideau(() => { location.hash = ecran; }); // le rideau doré (audit 11A) : la section s'ouvre derrière
 }
 // Le Hall d'accueil (Corentin, 10/12/2026 ; écran : hall.ts, règles : src/moteur/hall.ts).
 // Le joueur embarque au guichet : il apparaît sur l'Île principale, à côté de l'avion (la piste).
@@ -522,7 +555,11 @@ function finRecompense() {
   const g = gainAttendu;
   gainAttendu = null;
   if (!g || !couche || !actif()) return;
-  const gain = Math.max(S.collection.dollars - g.avant, g.boosters);
+  envolPieces(Math.max(S.collection.dollars - g.avant, g.boosters));
+}
+/** Les pièces gagnées s'envolent du milieu de l'écran jusqu'au compteur, qui les compte (déjà dans la sauvegarde). */
+function envolPieces(gain: number) {
+  if (!couche || !actif()) return;
   const n = piecesEnVol(gain);
   if (!n) return;
   const R = REGLES.monde.recompense;
@@ -640,7 +677,7 @@ function ouvrirCarte(vue: 'ile' | 'archipel' = 'ile') {
     album: albumPourCarte(), surAlbum: (lieu?: string) => ouvrirAlbum(lieu ?? ici.lieu),
     surStyle: () => { S.collection.carteStyle = styleCarteSuivant(S.collection.carteStyle); sauver(S.collection); return S.collection.carteStyle; },
     surAller: (id) => { enCours?.guider(id); jouer('pop'); },
-    surVoyage: (lieu) => { const e = peutVoyager(idLieu, lieu, S.collection.ponts, bateauLa()); if (!e) return; fermerPetite(); enCours?.figer(false); jouer('pop'); enCours?.voyager(e.lieu, e.quai); },
+    surVoyage: (lieu) => { const e = peutVoyager(idLieu, lieu, S.collection.ponts, bateauLa()); if (!e) return; fermerPetite(); enCours?.figer(false); voyageDeguise(e.lieu, () => enCours?.voyager(e.lieu, e.quai)); },
     surFermer: () => { oterHolo(); fermerPetite(); },
     // Une île fermée, touchée : JARVIS dit pourquoi et quoi faire (posé en bas de la Carte).
     surFermee: (lieu) => { const x = escales(S.collection.ponts, bateauLa()).find((q) => q.escale.lieu === lieu); if (x) holoFerme(fermeEscale(x.escale, x.etat, S.collection.ponts, LIEUX), true); },
@@ -882,8 +919,7 @@ function agir(c: Choix, titre: string) {
       const e = peutVoyager(idLieu, c.arg ?? '', S.collection.ponts, bateauLa());
       oterPetite(); enCours?.figer(false);
       if (!e) return;
-      jouer('pop');
-      return enCours?.voyager(e.lieu, e.quai);
+      return voyageDeguise(e.lieu, () => enCours?.voyager(e.lieu, e.quai));
     }
     case 'fusionObjets': return void fenetreFusionObjets();
     case 'parrainage': return void fenetreInvitation();
@@ -1841,7 +1877,11 @@ function terminerMissionsSbh(finies: readonly MissionFinie[]) {
   const suite = vueTraces(S.collection.traces, aliasTracesMonde());
   const v = finUsa ? { ...REGLES.traces.appelFinUsa } : finSbh && (!suite || !aventureSortie('usa')) ? { ...REGLES.traces.fin } : suite;
   if (ouvert) noteMonde(ouvert.trim());
-  annoncerMission(derniere.titre, gain, derniere.n, v ? { titre: v.titre, objectif: v.objectif, cible: v.cible } : null, jourDe());
+  // La fête (audit 9A) : rayons, médaillon, ruban, puis les pièces volent au compteur ; l'appel de Darius attend la fin.
+  const F = REGLES.orEmail.fete;
+  let fete = 0;
+  if (couche && actif()) fete = feter({ ruban: F.ruban, titre: derniere.titre, gain, debut: () => jouer(F.son), fin: () => { if (gain) envolPieces(gain); } });
+  annoncerMission(derniere.titre, gain, derniere.n, v ? { titre: v.titre, objectif: v.objectif, cible: v.cible } : null, jourDe(), fete);
   if (!S.collection.montre?.recue || !v) noteMonde(`Mission accomplie : ${derniere.titre}${gain ? ` (+${gain} pièces)` : ''} !`);
 }
 /** Le bunker est ouvert par l'ancienne histoire finie, ou par la mission du cocotier tombé (l'étape comptée comme finie). */
@@ -1883,45 +1923,53 @@ function vueMissionsMonde(): VueMissions {
 const ICONES_PASTILLES: Record<string, string> = { cadeau: 'cadeau', recompense: 'bouton-coffre', noel: 'jeton-noel', championnat: 'medailles' };
 let miniPrincipale: string | null = null; // l'élément du lieu qui mène à la mission principale (doré sur la mini-carte)
 /**
- * La bande du haut (étoile dorée, mission principale ; pastilles ; secondaires suivies, repliables), les signes au-dessus
- * des têtes et le point doré de la mini-carte. Appelée à chaque rafraîchissement du monde.
+ * Le ruban de la mission (audit premium 5A, Corentin, 13/12/2026) : la mission principale est la seule à l'écran ; « +N »
+ * compte les secondaires suivies, rangées dans la Montre (un appui sur le ruban l'ouvre). Les raccourcis (cadeau, coffre,
+ * Noël, championnat) passent à droite, sous la Montre. Puis les signes au-dessus des têtes et le point doré de la
+ * mini-carte. Appelée à chaque rafraîchissement du monde.
  */
 function majGuidage() {
   if (!couche) return;
   avancerMissionsSbh();
   if (aQuad() !== aLeQuad(S.collection.traces)) { reglerQuad(aLeQuad(S.collection.traces)); repeindreTrottinette(); }
-  const v = vueMissionsMonde(), p = v.principale;
-  const o = couche.querySelector<HTMLElement>('.monde-objectif span');
-  if (o) o.textContent = p.titre;
-  const bande = couche.querySelector<HTMLElement>('.monde-suivies');
-  if (bande) {
-    const replie = S.collection.missions?.replie === true, cle = JSON.stringify([replie, v.pastilles.map((x) => [x.id, x.nombre]), v.suivies.map((m) => [m.id, m.titre, m.rendre])]);
-    if (bande.dataset.cle !== cle) {
-      bande.dataset.cle = cle;
-      bande.innerHTML = `${v.pastilles.length ? `<div class="ms-pastilles">${v.pastilles.map((x) => `<button type="button" class="ms-pastille" data-ms-aller="${echap(x.cible)}" aria-label="${echap(x.court)}">${icone(ICONES_PASTILLES[x.id], 'ms-ico')}${x.nombre ? `<b>${x.nombre}</b>` : ''}</button>`).join('')}</div>` : ''}
-        ${v.suivies.length ? `<button type="button" class="ms-replier" data-ms-replier aria-expanded="${!replie}" aria-label="${replie ? MOTS_MISSIONS.deplier : MOTS_MISSIONS.replier}"><span><i class="mi-etoile mi-argent" aria-hidden="true">★</i>${v.suivies.length}<b aria-hidden="true">${replie ? '▾' : '▴'}</b></span></button>` : ''}
-        ${v.suivies.length && !replie ? `<ul class="ms-liste">${v.suivies.map((m) => `<li><button type="button" class="ms-quete${m.rendre ? ' ms-rendre' : ''}" data-ms-quete="${echap(m.id)}"><i class="mi-etoile mi-argent" aria-hidden="true">${m.rendre ? '?' : '★'}</i><span>${echap(m.titre)}</span></button></li>`).join('')}</ul>` : ''}`;
-      bande.querySelectorAll<HTMLElement>('[data-ms-aller]').forEach((b) => b.addEventListener('click', () => allerVers(b.dataset.msAller!)));
-      bande.querySelector('[data-ms-replier]')?.addEventListener('click', () => {
-        jouer('pop');
-        S.collection.missions = { ...(S.collection.missions ?? { suivies: [], ecartees: [] }), replie: !replie };
-        sauver(S.collection);
-        majGuidage();
-      });
-      bande.querySelectorAll<HTMLElement>('[data-ms-quete]').forEach((b) => b.addEventListener('click', () => {
-        const m = vueMissionsMonde().suivies.find((x) => x.id === b.dataset.msQuete);
-        if (m?.cible) allerVers(m.cible); else if (m) noteMonde(m.texte);
-      }));
+  const v = vueMissionsMonde(), p = v.principale, n = v.suivies.length;
+  const ruban = couche.querySelector<HTMLElement>('.monde-objectif');
+  if (ruban) {
+    const num = /^sbh:(\d+)$/.exec(p.id)?.[1];
+    ruban.querySelector('.mo-mission')!.textContent = num ? `${MOTS_MISSIONS.mission} ${num}` : MOTS_MISSIONS.mission;
+    ruban.querySelector('.mo-titre')!.textContent = p.titre;
+    const plus = ruban.querySelector<HTMLElement>('.mo-plus')!;
+    plus.hidden = !n;
+    plus.textContent = `+${n}`;
+    ruban.classList.toggle('mo-rendre', !!p.rendre);
+    ruban.hidden = !p.titre;
+    ruban.setAttribute('aria-label', `${p.titre}${n ? ` · ${MOTS_MISSIONS.plusSuivies.replace('{n}', String(n))}` : ''} · ${MOTS_MISSIONS.ouvrir}`);
+  }
+  const rac = couche.querySelector<HTMLElement>('.monde-raccourcis');
+  if (rac) {
+    const cle = JSON.stringify(v.pastilles.map((x) => [x.id, x.nombre]));
+    if (rac.dataset.cle !== cle) {
+      rac.dataset.cle = cle;
+      rac.innerHTML = v.pastilles.map((x) => `<button type="button" class="mr-pastille" data-ms-aller="${echap(x.cible)}" aria-label="${echap(x.court)}">${icone(ICONES_PASTILLES[x.id], 'mr-ico')}${x.nombre ? `<b class="oe-pastille">${x.nombre}</b>` : ''}</button>`).join('');
+      rac.querySelectorAll<HTMLElement>('[data-ms-aller]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); allerVers(b.dataset.msAller!); }));
     }
-    // Sous la bande de la mission principale, quelle que soit sa hauteur (une ou deux lignes).
-    const haut = couche.querySelector<HTMLElement>('.monde-objectif')?.getBoundingClientRect();
-    if (haut && haut.height) bande.style.top = `${Math.round(haut.bottom + 4)}px`;
-    bande.hidden = !bande.innerHTML.trim();
+    rac.hidden = !v.pastilles.length;
   }
   // Les signes : la cible de la mission principale, et la porte (ou le pont) qui y mène depuis ici.
   const porte = p.cible ? versCible(p.cible, LIEUX, idLieu) : null;
   miniPrincipale = porte;
+  majDistanceMission();
   enCours?.signes(signesMissions(p, v.suivies, porte && porte !== p.cible ? [porte] : []));
+}
+/** La distance jusqu'au but de la mission (ou la porte qui y mène), en mètres, dans la gélule du ruban. */
+function majDistanceMission() {
+  const d = couche?.querySelector<HTMLElement>('.mo-distance');
+  if (!d) return;
+  const ou = enCours?.etat(), lieu = ou ? LIEUX[ou.lieu] : undefined;
+  const o = miniPrincipale && lieu ? lieu.objets.find((x) => x.id === miniPrincipale) : undefined;
+  const m = o && ou ? Math.round(Math.hypot(o.porte.x - ou.x, o.porte.z - ou.z)) : null;
+  d.hidden = m === null || m < REGLES.orEmail.mission.distanceCacheeM;
+  if (m !== null && d.textContent !== `${m} m`) d.textContent = `${m} m`;
 }
 /** « Y aller » depuis la bande du haut ou la liste des missions : la fenêtre se ferme, la flèche est posée. */
 function allerVers(cible: string) {
@@ -2497,7 +2545,7 @@ function assurerMonde() {
   style.setProperty('--mf-marge', `${F.marge}px`);
   style.setProperty('--mf-entete', `${F.entete}px`);
   const c = document.createElement('div');
-  c.className = 'monde';
+  c.className = estAdmin() ? 'monde oe-admin' : 'monde'; // oe-admin : le compteur d'images (i/s) n'est montré qu'à l'administrateur (audit 13A)
   c.innerHTML = `<div class="monde-scene" id="monde-scene"></div>
     <button type="button" class="monde-plan" data-plan aria-label="Carte de l’archipel : voyage rapide"><canvas width="${REGLES.monde.miniCarte.taille * 2}" height="${REGLES.monde.miniCarte.taille * 2}"></canvas><span>Carte</span></button>
     <nav class="monde-dock" aria-label="Boutons du monde">
@@ -2508,8 +2556,8 @@ function assurerMonde() {
     </nav>
     <div class="monde-actions" data-actions-monde role="group" aria-label="Gestes de lutte" hidden>${actionsProposees().map((a) => `<button type="button" class="monde-action" data-action-monde="${a}" title="${nomAction(a)}" aria-label="${nomAction(a)}">${illustrationGeste(a, IMG)}</button>`).join('')}</div>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
-    <button type="button" class="monde-objectif" aria-label="Mission principale : ouvrir mes missions"><span></span></button>
-    <div class="monde-suivies" aria-label="Quêtes secondaires suivies" hidden></div>
+    <button type="button" class="monde-objectif" aria-label="Mission principale : ouvrir mes missions" hidden><img class="mo-medaillon" src="${IMG}ui/or-email/medaillon.webp" alt=""><span class="mo-texte"><span class="mo-haut"><small class="mo-mission"></small><small class="mo-distance" hidden></small></span><span class="mo-titre"></span></span><b class="mo-plus" hidden></b></button>
+    <div class="monde-raccourcis" aria-label="Ce qui t’attend" hidden></div>
     <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
     <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b></div>
     ${memo || S.collection.position ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Approchez une porte pour entrer.</p>'}
@@ -2530,7 +2578,7 @@ function assurerMonde() {
   const horloge = setInterval(() => {
     if (couche !== c) return clearInterval(horloge);
     const ou = enCours?.etat(), lieu = ou && LIEUX[ou.lieu];
-    if (ou && lieu && !document.body.classList.contains('monde-fenetre')) dessinerMiniCarte(toile, lieu, ou, miniAFaire, miniCaches, c.querySelector<HTMLElement>('.monde-ciel')?.dataset.creneau === 'nuit', miniPrincipale);
+    if (ou && lieu && !document.body.classList.contains('monde-fenetre')) { dessinerMiniCarte(toile, lieu, ou, miniAFaire, miniCaches, c.querySelector<HTMLElement>('.monde-ciel')?.dataset.creneau === 'nuit', miniPrincipale); majDistanceMission(); }
   }, REGLES.monde.miniCarte.periodeMs);
   connues = cartesConnues(S.collection);
   // Le but du moment : un appui ouvre la montre (avant la remise : Darius le dit lui-même).
@@ -2547,7 +2595,7 @@ function assurerMonde() {
       const rep = memo ? null : reprise(S.collection.position, S.collection.ponts, bateauLa(), (l) => !!LIEUX[l] && lieuPermis(l));
       enCours = m.lancerMonde(scene, {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
-        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
+        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         action: surAction,
         caches: aCacher(),
@@ -2594,7 +2642,7 @@ function majEntete(visible: boolean) {
     entete = document.createElement('div');
     entete.className = 'monde-entete';
     entete.innerHTML = '<b></b><button type="button" class="monde-croix" aria-label="Fermer et revenir au monde">✕</button>';
-    entete.querySelector('button')!.addEventListener('click', () => { location.hash = '#monde'; });
+    entete.querySelector('button')!.addEventListener('click', () => rideau(() => { location.hash = '#monde'; }));
     document.body.append(entete);
   }
   entete.querySelector('b')!.textContent = titreSection;

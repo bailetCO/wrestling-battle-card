@@ -14,6 +14,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { REGLES } from '../moteur/config';
 import type { Ciel } from '../moteur/ciel';
 import { azimutAstre, bandeCiel, eclatEtoiles, elevationCiel, etoile, horizonGlobe, mouette, mouettesVisibles, nuage, placeAstre, teinteCiel } from '../moteur/ciel-vivant';
+import { estMatin } from '../moteur/heure-doree';
 
 export interface CielVivant {
   /** Le moment de la journée a changé : couleurs, astre, étoiles. `horizon` : la couleur du bas du ciel (celle de la brume). */
@@ -82,7 +83,7 @@ export function creerCiel(scene: THREE.Scene): CielVivant {
   soleil.add(halo, rayons, new THREE.Mesh(rond, matSoleil));
   const matLune = plein(new THREE.MeshBasicMaterial({ color: 0xeef2ff }));
   const matCratere = plein(new THREE.MeshBasicMaterial({ color: 0xc3cbe6 }));
-  const matHaloLune = plein(new THREE.MeshBasicMaterial({ color: 0x9db4ff, transparent: true, opacity: 0.1 }));
+  const matHaloLune = plein(new THREE.MeshBasicMaterial({ color: 0x9db4ff, transparent: true, opacity: REGLES.monde.ciel.nuit.lune.halo }));
   const haloLune = new THREE.Mesh(rond, matHaloLune);
   haloLune.scale.setScalar(2.2); haloLune.position.z = -0.5;
   lune.add(haloLune, new THREE.Mesh(rond, matLune));
@@ -154,9 +155,10 @@ export function creerCiel(scene: THREE.Scene): CielVivant {
     regler(c, horizon) {
       lumiere = c.lumiere; hauteurAstre = c.astre === 'soleil' ? c.hauteur : -c.hauteur; astre = c.astre; force = c.force;
       u.uHorizon.value.copy(horizon);
-      u.uZenith.value.copy(couleur(teinteCiel('zenith', c.lumiere, c.dore)));
-      u.uClair.value.copy(couleur(teinteCiel('clair', c.lumiere, c.dore)));
-      matNuage.color.copy(couleur(teinteCiel('nuage', c.lumiere, c.dore)));
+      const matin = estMatin(c.heure); // l'heure dorée du matin, plus pâle et plus rose que celle du soir (audit 1C)
+      u.uZenith.value.copy(couleur(teinteCiel('zenith', c.lumiere, c.dore, matin)));
+      u.uClair.value.copy(couleur(teinteCiel('clair', c.lumiere, c.dore, matin)));
+      matNuage.color.copy(couleur(teinteCiel('nuage', c.lumiere, c.dore, matin)));
       // Le soleil rougit en descendant ; la lueur du ciel prend sa couleur.
       matSoleil.color.setHex(0xfff3c4).lerp(new THREE.Color(0xff8a4a), c.dore * 0.8);
       matHalo.color.copy(matSoleil.color);
