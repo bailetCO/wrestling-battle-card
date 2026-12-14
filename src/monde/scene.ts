@@ -50,7 +50,7 @@ import { COULEURS } from './ile-principale';
 import { LIEUX } from './lieux';
 import { solidesDe } from './deco';
 import { hauteurVue, solidesVille, vueDegagee } from '../moteur/ville';
-import { couleursVehicule, peutRouler, vehiculeActuel } from '../moteur/trottinette';
+import { couleursVehicule, peutRouler, reglerRoulant, vehiculeActuel } from '../moteur/trottinette';
 import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle, fondSalle } from './meubles';
@@ -1104,14 +1104,76 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
   quad3d.visible = false;
   corps.add(quad3d);
+  // Les cinq véhicules « à venir » (aperçu d'essai seulement, Corentin, 15/12/2026) : en formes simples comme le quad,
+  // peints aux deux couleurs de leur allure (`couleurs[0]` : la caisse, `couleurs[1]` : les détails). La pirogue roule
+  // sur la terre ferme dans l'aperçu : c'est voulu, en attendant l'eau.
+  const autres: Record<string, { g: THREE.Group; caisse: THREE.MeshStandardMaterial; detail: THREE.MeshStandardMaterial }> = {};
+  {
+    const noir = new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: 0.7 });
+    const faire = (id: string, c0: number, c1: number, dessiner: (p: (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => THREE.Mesh, caisse: THREE.Material, detail: THREE.Material) => void) => {
+      const g = new THREE.Group(), caisse = new THREE.MeshStandardMaterial({ color: c0, roughness: 0.5 }), detail = new THREE.MeshStandardMaterial({ color: c1, roughness: 0.45 });
+      dessiner((geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; }, caisse, detail);
+      g.visible = false; corps.add(g); autres[id] = { g, caisse, detail };
+    };
+    const roue = (p: (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => THREE.Mesh, r: number, l: number, x: number, y: number, z: number, m: THREE.Material = noir) => { p(new THREE.CylinderGeometry(r, r, l, 16), m, x, y, z).rotation.z = Math.PI / 2; };
+    // Skate : une planche relevée aux deux bouts, quatre petites roues.
+    faire('skate', 0xe8b64c, 0x113772, (p, caisse, detail) => {
+      p(new THREE.BoxGeometry(0.42, 0.05, 1.2), caisse, 0, 0.17, 0);
+      for (const z of [-0.66, 0.66]) p(new THREE.BoxGeometry(0.42, 0.05, 0.2), caisse, 0, 0.21, z).rotation.x = z > 0 ? -0.4 : 0.4;
+      p(new THREE.BoxGeometry(0.3, 0.012, 0.9), detail, 0, 0.2, 0);
+      for (const x of [-0.17, 0.17]) for (const z of [-0.42, 0.42]) roue(p, 0.07, 0.08, x, 0.07, z, detail);
+    });
+    // Vélo : deux roues, un cadre, une selle, un guidon.
+    faire('velo', 0xe5394a, 0xf6d27a, (p, caisse, detail) => {
+      for (const z of [-0.62, 0.62]) { const r = p(new THREE.TorusGeometry(0.36, 0.05, 8, 24), noir, 0, 0.38, z); r.rotation.y = Math.PI / 2; }
+      p(new THREE.CylinderGeometry(0.045, 0.045, 1.05, 8), caisse, 0, 0.62, 0).rotation.x = Math.PI / 2 - 0.25;
+      p(new THREE.CylinderGeometry(0.045, 0.045, 0.62, 8), caisse, 0, 0.62, -0.28).rotation.x = 0.35;
+      p(new THREE.CylinderGeometry(0.045, 0.045, 0.75, 8), caisse, 0, 0.75, 0.55).rotation.x = -0.25;
+      p(new THREE.BoxGeometry(0.2, 0.07, 0.3), noir, 0, 0.95, -0.38);
+      p(new THREE.BoxGeometry(0.7, 0.06, 0.06), detail, 0, 1.12, 0.62);
+    });
+    // Buggy : un châssis bas, des arceaux, quatre grosses roues.
+    faire('buggy', 0x2f6fd0, 0xe8b64c, (p, caisse, detail) => {
+      p(new THREE.BoxGeometry(1.0, 0.2, 1.6), caisse, 0, 0.42, 0);
+      p(new THREE.BoxGeometry(0.55, 0.22, 0.5), noir, 0, 0.62, -0.2);
+      for (const z of [-0.45, 0.15]) {
+        for (const x of [-0.42, 0.42]) p(new THREE.CylinderGeometry(0.04, 0.04, 0.8, 8), detail, x, 0.9, z);
+        p(new THREE.CylinderGeometry(0.04, 0.04, 0.88, 8), detail, 0, 1.3, z).rotation.z = Math.PI / 2;
+      }
+      for (const x of [-0.6, 0.6]) for (const z of [-0.6, 0.6]) roue(p, 0.36, 0.3, x, 0.36, z);
+    });
+    // 4×4 de safari : une caisse haute couleur sable, une galerie sur le toit, quatre roues.
+    faire('4x4', 0xd9b26a, 0x7a5416, (p, caisse, detail) => {
+      p(new THREE.BoxGeometry(1.15, 0.55, 1.9), caisse, 0, 0.75, 0);
+      p(new THREE.BoxGeometry(1.05, 0.4, 0.9), caisse, 0, 1.2, -0.3);
+      p(new THREE.BoxGeometry(1.0, 0.06, 0.9), detail, 0, 1.45, -0.3);
+      for (const x of [-0.48, 0.48]) p(new THREE.BoxGeometry(0.05, 0.14, 0.9), detail, x, 1.52, -0.3);
+      p(new THREE.BoxGeometry(1.0, 0.25, 0.08), detail, 0, 0.6, 0.98);
+      for (const x of [-0.62, 0.62]) for (const z of [-0.62, 0.62]) roue(p, 0.34, 0.26, x, 0.34, z);
+    });
+    // Pirogue : une coque de bois effilée, des bandes d'or, une pagaie.
+    faire('pirogue', 0x8a5a2b, 0xe8b64c, (p, caisse, detail) => {
+      p(new THREE.SphereGeometry(1, 20, 12), caisse, 0, 0.3, 0).scale.set(0.42, 0.24, 1.3); // la coque, effilée aux deux bouts
+      p(new THREE.BoxGeometry(0.5, 0.04, 1.7), noir, 0, 0.5, 0); // le creux de la pirogue
+      for (const z of [-0.6, 0, 0.6]) p(new THREE.BoxGeometry(0.82, 0.07, 0.08), detail, 0, 0.42, z);
+      const pagaie = p(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 8), caisse, 0.5, 0.85, 0.2); pagaie.rotation.z = 0.9;
+      p(new THREE.BoxGeometry(0.06, 0.32, 0.16), detail, 1.05, 0.45, 0.2).rotation.z = 0.9;
+    });
+  }
   const vifTrottinette = (trottinette.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial;
-  /** Montre le véhicule pris ici (trottinette ou quad), peint aux couleurs de son allure ; ou aucun. */
+  /** Montre le véhicule pris ici, peint aux couleurs de son allure ; ou aucun. Il dit aussi au moteur lequel roule
+   *  (chaque véhicule a sa vitesse). */
   const montrerVehicule = (oui: boolean) => {
     const id = oui ? vehiculeActuel(lieu) : null, c = id ? couleursVehicule(id) : null;
+    reglerRoulant(id);
     quad3d.visible = id === 'quad';
-    trottinette.visible = !!id && id !== 'quad';
+    for (const [k, a] of Object.entries(autres)) {
+      a.g.visible = id === k;
+      if (id === k && c) { a.caisse.color.set(c[0]); a.detail.color.set(c[1]); }
+    }
+    trottinette.visible = !!id && id !== 'quad' && !autres[id];
     if (id === 'quad' && c) { caisseQuad.color.set(c[0]); detailQuad.color.set(c[1]); }
-    if (id && id !== 'quad') vifTrottinette.color.set(c?.[0] ?? C.or);
+    if (id && id !== 'quad' && !autres[id]) vifTrottinette.color.set(c?.[0] ?? C.or);
   };
   // Le parachute (src/moteur/parachute.ts) : une toile en fuseaux de deux couleurs (celles de l'allure choisie) et ses
   // suspentes, au-dessus du joueur. Rangée tant qu'il ne vole pas. Mesures en mètres (le corps est à l'échelle E).

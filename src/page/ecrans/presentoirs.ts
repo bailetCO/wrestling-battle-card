@@ -24,7 +24,7 @@ import { etatRecompense, visuelPass } from './pass-monde';
 import { possede, sauver, debloquerLegendaire, defPossede, enFragment, etoilesDe, fusionPrete, fusionner, legendaireDe, nbEtoiles, prixFusion } from '../collection';
 import { ACTIONS, LUTTEURS, NATIONS, coutAction, nomLocal, type IdAction } from '../../moteur';
 import { ICONE } from '../textes';
-import { acheterVehicule, aLeQuad, equipementsVides, garageDe, lieuPermis, offreStand } from '../../moteur';
+import { acheterVehicule, aLeQuad, equipementsVides, garageDe, garageEssai, lieuPermis, offreStand } from '../../moteur';
 import { histoire, quete } from './progression';
 import { ajouterEquipe, choisirCoach, coachDe, equipeDe, remplacerEquipe } from '../mon-equipe';
 import { serieDe, type IdSerie } from '../series';
@@ -668,14 +668,15 @@ function fragments(): Presentoir {
 function standVehicules(): Presentoir {
   const M = R.monde.vehicules.mots, c = S.collection;
   const debloques = ['trottinette', ...(aLeQuad(c.traces) ? ['quad'] : [])].filter((v) => v !== 'trottinette' || lieuPermis('newyork'));
-  const g = garageDe(c.equipements, debloques);
+  // Aperçu d'essai : tous les véhicules, déjà achetés (Corentin, 15/12/2026).
+  const g = versionApercu ? garageEssai(c.equipements?.vehicule ?? null) : garageDe(c.equipements, debloques);
   const IMG = import.meta.env?.BASE_URL ?? './';
   return {
     titre: M.titre,
     vide: M.vide,
     articles: offreStand(g).map((o) => ({
       id: o.id, nom: o.nom, sous: `${o.phrase} ${M.gratuit}`, prix: o.prix, pris: o.achete, etiquette: o.achete ? M.achete : undefined,
-      visuel: `<img class="mp-vehicule" src="${IMG}${o.image}" alt="">`,
+      visuel: `<img class="mp-vehicule" src="${IMG}${o.image}" alt="" onerror="this.style.visibility='hidden'">`,
       acheter: (): Achat => {
         const r = acheterVehicule(garageDe(S.collection.equipements, debloques), o.id, S.collection.dollars);
         if (!r.ok) return r.raison === 'pieces' ? M.pieces.replace('{manque}', String(r.manque)) : r.raison === 'deja' ? M.deja : M.bloque;

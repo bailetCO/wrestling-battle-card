@@ -45,10 +45,10 @@ function ouvrirChoix() {
   if (!bouton) return;
   const lieu = LIEUX[lieuActuel], liste = vehiculesIci(lieu, garageActuel()), pris = vehiculeActuel(lieu);
   choix = document.createElement('div');
-  choix.className = 'monde-garage';
+  choix.className = 'monde-garage' + (liste.length > 3 ? ' mg-grille' : '');
   choix.setAttribute('role', 'group');
   choix.setAttribute('aria-label', V.mots.choisir);
-  choix.innerHTML = `<b class="mg-titre">${V.mots.choisir}</b>` + liste.map((id) => `<button type="button" class="mg-vehicule${id === pris ? ' mg-pris' : ''}" data-vehicule="${id}" aria-pressed="${id === pris}"><span class="mt-dessin">${dessin(id)}</span><span class="mg-nom">${equipement(id)?.nom ?? id}</span></button>`).join('');
+  choix.innerHTML = `<b class="mg-titre">${V.mots.choisir}</b>` + liste.map((id) => `<button type="button" class="mg-vehicule${id === pris ? ' mg-pris' : ''}" data-vehicule="${id}" aria-pressed="${id === pris}"><span class="mt-dessin">${dessin(id)}</span><span class="mg-nom">${(equipement(id)?.nom ?? id).split(' ')[0]}</span></button>`).join('');
   choix.addEventListener('pointerdown', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-vehicule]');
     e.stopPropagation();

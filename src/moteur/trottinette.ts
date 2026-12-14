@@ -40,7 +40,17 @@ export const basculerTrottinette = (dessus: boolean, lieu: Pick<Lieu, 'decor' | 
 /** La vitesse sur la trottinette, selon le glissement du doigt (`part` : 0 petit glissement, 1 grand glissement). */
 // `turbo` : le bouton COURIR est allumé sur la trottinette (Corentin, 14/12/2026) : la vitesse est multipliée par
 // `REGLES.monde.trottinette.turbo` (et le geste est déjà allongé jusqu'à la pleine vitesse par gesteCourse).
-export function vitesseTrottinette(part: number, turbo = false): number {
+// Chaque véhicule a sa vitesse (Corentin, 15/12/2026) : `REGLES.monde.vehicules.vitesses` ; ceux qui n'y sont pas
+// (trottinette, quad) gardent celles de la trottinette. La scène dit quel véhicule roule (`reglerRoulant`).
+let roulant: string | null = null;
+export const reglerRoulant = (id: string | null): void => { roulant = id; };
+export const vehiculeRoulant = (): string | null => roulant;
+/** La vitesse d'un véhicule (`part` : 0 petit glissement, 1 grand) ; turbo de COURIR compris. */
+export function vitesseVehicule(id: string | null, part: number, turbo = false): number {
   const T = REGLES.monde.trottinette;
-  return (T.lente + (T.rapide - T.lente) * Math.min(1, Math.max(0, part))) * (turbo ? T.turbo : 1);
+  const [lente, rapide] = (id && REGLES.monde.vehicules.vitesses[id]) || [T.lente, T.rapide];
+  return (lente + (rapide - lente) * Math.min(1, Math.max(0, part))) * (turbo ? T.turbo : 1);
+}
+export function vitesseTrottinette(part: number, turbo = false): number {
+  return vitesseVehicule(roulant, part, turbo);
 }

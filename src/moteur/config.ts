@@ -2398,7 +2398,10 @@ export const REGLES = {
     // bouton Véhicule ouvre le choix du véhicule. `destinations` : la destination d'un lieu quand ce n'est ni une ville
     // (USA) ni l'archipel (SBH). `stands` : les deux stands (Port de l'Île principale, New York) ; à New York, il est à
     // `ecartToit` m à l'ouest de l'ascenseur du toit.
+    // `vitesses` : petite et grande vitesse (m/s) des véhicules qui n'utilisent pas celles de la trottinette
+    // (`trottinette.lente` / `rapide`, aussi pour le quad). Le turbo de COURIR s'applique à tous (`trottinette.turbo`).
     vehicules: { prix: 500, appuiLongMs: 500, destinations: { newyork: 'usa', tour: 'usa' },
+      vitesses: { skate: [12, 20], velo: [9, 16], buggy: [10, 19], '4x4': [9, 18], pirogue: [7, 13] } as Record<string, readonly [number, number]>,
       stands: { ile: { id: 'stand-vehicules-ile', x: -33.6, z: 7.4 }, ny: { id: 'stand-vehicules-ny', ecartToit: -4.6 }, nom: 'Stand de véhicules', l: 2.8, p: 1.4, h: 2.4 },
       mots: { voir: 'Voir les véhicules', titre: 'Véhicules', acheter: 'Partout · {prix}', achete: 'Partout ✓', choisir: 'Choisir mon véhicule', vide: 'Aucun véhicule débloqué pour l’instant. Les quêtes de chaque destination t’en font gagner un : reviens me voir !',
         confirmer: '{nom} pour toutes les cartes : {prix} pièces ? Il roulera partout, dehors.', oui: 'Acheter', merci: '{nom} roule maintenant sur toutes les cartes. Reste appuyé sur le bouton du véhicule pour en changer.',
@@ -3892,11 +3895,22 @@ export const REGLES = {
         { id: 'quad-cocoach', nom: 'quad de Cocoach', image: 'ui/or-email/quad.webp', couleurs: ['#c8303f', '#f6d27a'], exclusif: false, obtenir: 'Mission 15 de Saint-Barth, « Le quad »' },
       ] },
       // À venir avec leurs destinations (vision du 11/12) : jamais montrés au stand tant qu'ils ne sont pas débloqués.
-      { id: 'skate', type: 'vehicule', nom: 'Skate', destination: 'usa', avenir: true, phrase: 'Le véhicule secret de New York.', skins: [] },
-      { id: 'velo', type: 'vehicule', nom: 'Vélo', destination: 'japon', avenir: true, phrase: '', skins: [] },
-      { id: 'buggy', type: 'vehicule', nom: 'Buggy', destination: 'russie', avenir: true, phrase: '', skins: [] },
-      { id: '4x4', type: 'vehicule', nom: '4×4 de safari', destination: 'afrique', avenir: true, phrase: '', skins: [] },
-      { id: 'pirogue', type: 'vehicule', nom: 'Pirogue', destination: 'afrique', avenir: true, phrase: 'Le véhicule secret de l’Afrique.', skins: [] },
+      // Dans l'aperçu d'essai seulement, ils sont tous là, déjà achetés (Corentin, 15/12/2026 : pour les tester).
+      { id: 'skate', type: 'vehicule', nom: 'Skate', destination: 'usa', avenir: true, phrase: 'Le véhicule secret de New York. Quatre roues, zéro frein, beaucoup de style.', skins: [
+        { id: 'skate-base', nom: 'skate de Brooklyn', image: 'ui/or-email/skate.webp', couleurs: ['#e8b64c', '#113772'], exclusif: false, obtenir: 'Une quête secrète de New York (à venir)' },
+      ] },
+      { id: 'velo', type: 'vehicule', nom: 'Vélo', destination: 'japon', avenir: true, phrase: 'Au Japon, on va au dojo à vélo. Même les champions de sumo. Surtout eux.', skins: [
+        { id: 'velo-base', nom: 'vélo de Tokyo', image: 'ui/or-email/velo.webp', couleurs: ['#e5394a', '#f6d27a'], exclusif: false, obtenir: 'Une quête du Japon (à venir)' },
+      ] },
+      { id: 'buggy', type: 'vehicule', nom: 'Buggy', destination: 'russie', avenir: true, phrase: 'Il roule dans la neige, la boue et les flaques. Le chauffage, lui, est en option.', skins: [
+        { id: 'buggy-base', nom: 'buggy de Sibérie', image: 'ui/or-email/buggy.webp', couleurs: ['#2f6fd0', '#e8b64c'], exclusif: false, obtenir: 'Une quête de Russie (à venir)' },
+      ] },
+      { id: '4x4', type: 'vehicule', nom: '4×4 de safari', destination: 'afrique', avenir: true, phrase: 'Pour aller voir les lions. Ou pour arriver au tournoi avant eux.', skins: [
+        { id: '4x4-base', nom: '4×4 de safari', image: 'ui/or-email/4x4.webp', couleurs: ['#d9b26a', '#7a5416'], exclusif: false, obtenir: 'Une quête d’Afrique (à venir)' },
+      ] },
+      { id: 'pirogue', type: 'vehicule', nom: 'Pirogue', destination: 'afrique', avenir: true, phrase: 'Le véhicule secret de l’Afrique. Sur l’eau, elle file ; sur la route, elle fait rire.', skins: [
+        { id: 'pirogue-base', nom: 'pirogue du fleuve', image: 'ui/or-email/pirogue.webp', couleurs: ['#8a5a2b', '#e8b64c'], exclusif: false, obtenir: 'Une quête secrète d’Afrique (à venir)' },
+      ] },
     ] as { id: string; type: 'parachute' | 'vehicule'; nom: string; destination: string | null; phrase?: string; avenir?: boolean; skins: { id: string; nom: string; image: string; couleurs: [string, string]; exclusif: boolean; obtenir: string }[] }[],
     quetes: [
       { id: 'parachute-montagne', perso: 'montagne-yalouz', lieu: 'montagne', titre: 'Le parachute de Cocoach', apresMission: 5, donne: 'parachute', skin: 'parachute-cocoach',

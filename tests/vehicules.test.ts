@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { acheterVehicule, appuiVehicule, choisirVehicule, destinationDuLieu, garageDe, offreStand, vehiculeIci, vehiculesIci, type Garage } from '../src/moteur/vehicules';
+import { acheterVehicule, appuiVehicule, choisirVehicule, destinationDuLieu, garageDe, garageEssai, offreStand, vehiculeIci, vehiculesIci, type Garage } from '../src/moteur/vehicules';
 import { finirQuete, lireEquipements, skinChoisi } from '../src/moteur/equipements';
 import { enQuad, peutRouler, reglerGarage } from '../src/moteur/trottinette';
 import { LIEUX } from '../src/monde/lieux';
@@ -89,4 +89,30 @@ test('sauvegarde : achats et choix gardés, et rien d’inconnu effacé', () => 
   assert.equal(e.vehicule, 'quad');
   assert.deepEqual(e.futur, { a: 1 }, 'un champ d’une version plus récente est gardé');
   assert.deepEqual(garageDe(e, ['quad']), { debloques: ['quad'], partout: ['quad'], choisi: 'quad' });
+});
+
+// Le garage d'essai (aperçu d'essai seulement ; Corentin, 15/12/2026).
+const SEPT = ['trottinette', 'quad', 'skate', 'velo', 'buggy', '4x4', 'pirogue'];
+test('aperçu d’essai : les 7 véhicules, à venir compris, roulent partout', () => {
+  const e = garageEssai();
+  assert.deepEqual(vehiculesIci(NY, e), SEPT);
+  assert.deepEqual(vehiculesIci(ILE, e), SEPT);
+  assert.deepEqual(vehiculesIci(LIEUX.montagne, e), SEPT);
+  assert.deepEqual(vehiculesIci({ decor: 'pont', limite: undefined } as never, e), [], 'jamais sur un pont');
+  assert.equal(vehiculeIci(NY, garageEssai('pirogue')), 'pirogue');
+  assert.equal(choisirVehicule(ILE, e, 'skate'), 'skate');
+});
+
+test('aperçu d’essai : le stand montre les 7 comme déjà achetés', () => {
+  const o = offreStand(garageEssai());
+  assert.deepEqual(o.map((x) => x.id), SEPT);
+  assert.ok(o.every((x) => x.achete && x.image && x.phrase));
+  assert.deepEqual(acheterVehicule(garageEssai(), 'velo', 9999), { ok: false, raison: 'deja', manque: 0 });
+});
+
+test('hors essai, rien ne change : les à venir restent cachés même débloqués', () => {
+  const d = g(SEPT, SEPT);
+  assert.deepEqual(vehiculesIci(NY, d), ['trottinette', 'quad']);
+  assert.equal(choisirVehicule(NY, d, 'skate'), null);
+  assert.deepEqual(acheterVehicule(g(SEPT), 'buggy', 9999), { ok: false, raison: 'bloque', manque: 0 });
 });

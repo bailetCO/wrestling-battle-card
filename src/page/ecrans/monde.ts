@@ -78,7 +78,7 @@ import { contexteSkins, habillerPourLeLieu, mettreSkin, modeleJoueurAuDepart, no
 import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
-import { MOTS_MISSIONS, MOTS_MONTRE, basculerRubanMission, lireRubanMission, voirRubanMission, vueRubanMission, type RubanMission, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, reglerGarage, garageDe, tousLesVehicules, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, duelTraces, FIN_SBH, FIN_USA, type MissionFinie } from '../../moteur';
+import { MOTS_MISSIONS, MOTS_MONTRE, basculerRubanMission, lireRubanMission, voirRubanMission, vueRubanMission, type RubanMission, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, reglerGarage, garageDe, garageEssai, tousLesVehicules, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, duelTraces, FIN_SBH, FIN_USA, type MissionFinie } from '../../moteur';
 import { aliasTraces, appliquerTraces, avancerTracesCollection, faitsTraces, tracesDe } from '../traces';
 import { jouerDialogueTraces } from './traces-monde';
 import { brancherGestesMissions, brancherMissions, dessinMissions, type VueMissions } from './missions-monde';
@@ -1874,7 +1874,8 @@ function reglerVehicules() {
   const e = S.collection.equipements, debloques = ['trottinette', ...(aLeQuad(S.collection.traces) ? ['quad'] : [])];
   const couleurs: Record<string, readonly [string, string]> = {};
   for (const o of tousLesVehicules()) { const c = skinChoisi(e, o.id)?.couleurs ?? o.skins[0]?.couleurs; if (c) couleurs[o.id] = c; }
-  reglerGarage(garageDe(e, debloques), couleurs);
+  // Aperçu d'essai : tous les véhicules, « à venir » compris, déjà achetés (Corentin, 15/12/2026).
+  reglerGarage(versionApercu ? garageEssai(e?.vehicule ?? null) : garageDe(e, debloques), couleurs);
   repeindreTrottinette();
 }
 /** Le parachute (src/moteur/parachute.ts, src/moteur/equipements.ts) : la scène sait si le joueur l'a, et la toile choisie. */

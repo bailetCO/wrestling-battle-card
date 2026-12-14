@@ -798,3 +798,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   n'ajoutent que leurs fichiers (jamais `git add -A`) ; un agent qui lance les tests pendant que l'autre écrit voit des
   échecs qui ne sont pas les siens : tester sur une copie propre (fait par l'agent de l'étape 5).
 - Appris : nommer l'image avant de coder le bouton (le code cherchait `sauter.webp`, l'image s'appelait `saut.webp`).
+
+### 15/12/2026 — Tous les véhicules dans l'aperçu d'essai
+- Pour que Corentin les essaie : dans l'aperçu seulement, un « garage d'essai » (`garageEssai`, src/moteur/vehicules.ts)
+  rend les 7 véhicules achetés et utilisables partout ; les 5 « à venir » ont leur phrase, leur icône, leur vitesse et une
+  forme 3D simple. Hors aperçu : rien ne change (tests).
+- Appris : un réglage qui ne vaut que pour l'essai se met dans le moteur comme une option du garage, jamais en
+  « faux déblocage » dans la sauvegarde : rien ne risque de partir chez les joueurs.

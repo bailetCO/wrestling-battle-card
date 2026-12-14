@@ -53,6 +53,10 @@ trottinette (pleine vitesse et × 1,3).
 - **Parachute réparé** : au sommet, le dessus est presque plat ; un saut d'un mètre retombait avant d'être à 6 m du
   sol. Le jeu mesure maintenant le vide **devant** le joueur (à 3, 6 et 9 m) : le bouton vient à chaque saut vers la
   pente (4 sur 4 dans l'aperçu).
+- **Tous les véhicules dans l'aperçu** (Corentin, 15/12 : QCM « Aperçu seulement », « Les ajouter quand même »,
+  « Déjà tous achetés ») : dans l'aperçu d'essai seulement, les 7 véhicules sont achetés et roulent partout ; le
+  choix (appui long) les montre en grille de 4 ; chacun a sa vitesse, sa forme 3D simple et son icône. La pirogue
+  roule sur terre pour l'instant. Hors aperçu, rien ne change (les « à venir » restent cachés).
 
 ## 5. La zone « Online » au Hall — FAIT (14/12, branche claude/beautiful-cori-vkhp6x)
 - Choix tranchés la nuit : porte centrée devant la baie vitrée, au bout de l'allée dorée ; combat classé = recherche

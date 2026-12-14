@@ -15,7 +15,18 @@ type LieuRoule = Pick<Lieu, 'decor' | 'limite'> & { id?: string };
 
 /** Ce que le garage du joueur sait : les véhicules débloqués par les quêtes, ceux achetés au stand (utilisables
  *  partout), et celui qu'il a choisi. */
-export interface Garage { debloques: readonly string[]; partout: readonly string[]; choisi?: string | null }
+export interface Garage { debloques: readonly string[]; partout: readonly string[]; choisi?: string | null; essai?: boolean }
+
+// Le garage d'essai (Corentin, 15/12/2026) : dans l'aperçu d'essai seulement (jamais pour les joueurs ni pour le compte
+// administrateur de la version de test), tous les véhicules du catalogue, « à venir » compris, sont déjà achetés :
+// ils roulent partout et le stand les montre tous comme achetés.
+/** Un véhicule visible pour ce garage : jamais un « à venir », sauf dans le garage d'essai. */
+const visible = (o: { avenir?: boolean }, g: Garage): boolean => !o.avenir || !!g.essai;
+/** Le garage de l'aperçu d'essai : tout débloqué, tout acheté (utilisable partout). */
+export function garageEssai(choisi: string | null = null): Garage {
+  const tous = tousLesVehicules().map((o) => o.id);
+  return { debloques: tous, partout: tous, choisi, essai: true };
+}
 
 /** Les véhicules du catalogue, dans l'ordre (les « à venir » compris). */
 export const tousLesVehicules = () => REGLES.equipements.objets.filter((o) => o.type === 'vehicule');
@@ -33,7 +44,7 @@ export const dehorsRoulable = (lieu: LieuRoule | null | undefined): boolean => !
 export function vehiculesIci(lieu: LieuRoule | null | undefined, g: Garage): string[] {
   if (!dehorsRoulable(lieu)) return [];
   const ici = destinationDuLieu(lieu);
-  return tousLesVehicules().filter((o) => !o.avenir && (g.partout.includes(o.id) || (g.debloques.includes(o.id) && o.destination === ici))).map((o) => o.id);
+  return tousLesVehicules().filter((o) => visible(o, g) && (g.partout.includes(o.id) || (g.debloques.includes(o.id) && o.destination === ici))).map((o) => o.id);
 }
 
 /** Le véhicule pris par le bouton ici : celui choisi s'il roule ici, sinon le premier utilisable (null : aucun). */
@@ -46,7 +57,7 @@ export function vehiculeIci(lieu: LieuRoule | null | undefined, g: Garage): stri
 export interface OffreStand { id: string; nom: string; phrase: string; image: string; prix: number; achete: boolean }
 /** Le stand ne montre que les véhicules débloqués par les quêtes (jamais ceux « à venir »). */
 export function offreStand(g: Garage): OffreStand[] {
-  return tousLesVehicules().filter((o) => !o.avenir && g.debloques.includes(o.id))
+  return tousLesVehicules().filter((o) => visible(o, g) && g.debloques.includes(o.id))
     .map((o) => ({ id: o.id, nom: o.nom, phrase: o.phrase ?? '', image: o.skins[0]?.image ?? '', prix: V().prix, achete: g.partout.includes(o.id) }));
 }
 
@@ -54,7 +65,7 @@ export type RefusStand = 'bloque' | 'deja' | 'pieces';
 /** Acheter au stand : le véhicule doit être débloqué, pas déjà acheté, et payé (500 pièces). */
 export function acheterVehicule(g: Garage, id: string, pieces: number): { ok: true; partout: string[]; pieces: number } | { ok: false; raison: RefusStand; manque: number } {
   const o = equipement(id);
-  if (!o || o.type !== 'vehicule' || o.avenir || !g.debloques.includes(id)) return { ok: false, raison: 'bloque', manque: 0 };
+  if (!o || o.type !== 'vehicule' || !visible(o, g) || !g.debloques.includes(id)) return { ok: false, raison: 'bloque', manque: 0 };
   if (g.partout.includes(id)) return { ok: false, raison: 'deja', manque: 0 };
   if (pieces < V().prix) return { ok: false, raison: 'pieces', manque: V().prix - pieces };
   return { ok: true, partout: [...g.partout, id], pieces: pieces - V().prix };

@@ -1937,7 +1937,11 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   sur le bouton du véhicule : fenêtre « Choisir mon véhicule » ; appui court : monter ou descendre ; l'image du bouton
   suit le véhicule choisi. Skin exclusif : la trottinette dorée de champion (quête du courtier de New York). Sauvegarde :
   `equipements.partout`, `equipements.vehicule`. Réglages : `REGLES.monde.vehicules` ; règles : `src/moteur/vehicules.ts` ;
-  tests : `tests/vehicules.test.ts`. Le personnage ne quitte pas l'île, se
+  tests : `tests/vehicules.test.ts`. **Aperçu d'essai** (Corentin, 15/12/2026) : seulement dans l'aperçu (jamais pour les
+  joueurs ni pour le compte administrateur de la version de test), les **7 véhicules** (les 5 « à venir » compris) sont
+  déjà achetés, utilisables partout, montrés « achetés » au stand ; chacun a sa vitesse (`REGLES.monde.vehicules.vitesses` :
+  skate 12/20, vélo 9/16, buggy 10/19, 4×4 9/18, pirogue 7/13 m/s ; trottinette et quad 8/17 ; turbo de Courir pour tous),
+  sa forme 3D simple et son icône `ui/or-email/<id>.webp` (`garageEssai`). La pirogue roule sur terre dans l'aperçu. Le personnage ne quitte pas l'île, se
   tourne vers où il va ; la caméra, derrière et au-dessus, le suit en douceur. Compteur d'images par seconde en haut à
   droite pour mesurer la fluidité. Chiffres : `REGLES.monde` ; logique sans affichage : `src/moteur/monde.ts`
   (tests : `tests/monde.test.ts`) ; 3D : `src/monde/scene.ts` (Three.js), construite à part dans `monde.js` et chargée

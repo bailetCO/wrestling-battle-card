@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { LIEUX } from '../src/monde/lieux';
-import { basculerTrottinette, peutRouler, vitesseTrottinette } from '../src/moteur/trottinette';
+import { basculerTrottinette, peutRouler, reglerRoulant, vitesseTrottinette, vitesseVehicule } from '../src/moteur/trottinette';
 import { avancerSurIle, bordDe, decorDuLieu, intention, nouveauPersonnage } from '../src/moteur/monde';
 import { solidesVille } from '../src/moteur/ville';
 
@@ -47,4 +47,17 @@ test('à pleine vitesse, même quand le téléphone rame, on ne traverse ni un m
   }
   const depart = rouler(v.depart.x, v.depart.z, 0, -300, 60, 1 / 60);
   assert.ok(v.depart.z - depart.z > T.rapide * 0.9, 'en une seconde, elle a bien roulé');
+});
+
+test('chaque véhicule a sa vitesse ; la trottinette et le quad gardent la leur ; le turbo s’applique à tous', () => {
+  const T = REGLES.monde.trottinette, W = REGLES.monde.vehicules.vitesses;
+  assert.deepEqual(W, { skate: [12, 20], velo: [9, 16], buggy: [10, 19], '4x4': [9, 18], pirogue: [7, 13] });
+  for (const [id, [l, r]] of Object.entries(W)) {
+    assert.equal(vitesseVehicule(id, 0), l); assert.equal(vitesseVehicule(id, 1), r);
+    assert.equal(vitesseVehicule(id, 1, true), r * T.turbo);
+  }
+  assert.equal(vitesseVehicule('quad', 1), T.rapide);
+  assert.equal(vitesseVehicule('trottinette', 0), T.lente);
+  reglerRoulant('skate'); assert.equal(vitesseTrottinette(1), 20);
+  reglerRoulant(null); assert.equal(vitesseTrottinette(1), T.rapide);
 });
