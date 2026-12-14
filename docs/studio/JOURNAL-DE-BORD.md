@@ -730,4 +730,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   instants voisins (le plus fort, atténué), puis une petite correction finale garantit qu'aucun corps ne traverse.
   Changer de « meneur » au milieu d'une prise fait aussi sauter : un seul meneur par version (celui qui gagne l'échange).
   Erreur évitée : bien vérifier qui est qui sur les photos (la caméra est de côté, l'attaquant apparaît à droite).
+- Décision de Corentin (14/12) : les 4 versions de la double jambe lui plaisent. L'« écrasée » (sprawl puis planche, mains
+  sur les épaules) devient la défense ; la « bloquée » sert quand les deux jouent la même famille et que personne ne marque
+  (`versionDuDuel`). Fiche de tournage passée à 4 versions par prise (8 vidéos). Appris : deux corps qui peuvent chacun
+  soulever l'autre s'envolent en chaîne ; une seule montée par contact.
 

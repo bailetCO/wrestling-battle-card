@@ -5,10 +5,10 @@ import { lancerClip, prechargerPrise } from '../../src/monde/scene-clip';
 import type { Version } from '../../src/moteur/clip-a-deux';
 
 const NOTES: Record<Version, string> = {
-  reussie: 'Il plonge, saisit les deux jambes par l’extérieur, la tête contre la hanche, et renverse.',
-  bloquee: 'Le plongeon est stoppé net : hanches en arrière, mains sur ses épaules. Puis les deux reviennent en garde.',
-  contree: 'L’attaque ralentit : le défenseur le contourne, passe dans son dos, et finit à genoux, les mains sur son dos.',
-  ecrasee: 'Essai : le défenseur fait son sprawl et l’écrase à plat ventre, puis reste en planche, mains sur ses épaules.',
+  reussie: 'L’attaque passe : il plonge, saisit les deux jambes par l’extérieur, la tête contre la hanche, et renverse.',
+  bloquee: 'Même famille, personne ne marque : le plongeon est stoppé net, puis les deux reviennent en garde.',
+  contree: 'Le contre gagne : l’attaque ralentit, le défenseur le contourne, passe dans son dos, et finit à genoux, les mains sur son dos.',
+  ecrasee: 'La défense gagne : sprawl, l’attaquant s’écrase à plat ventre, le défenseur reste en planche, mains sur ses épaules.',
 };
 const scene = document.getElementById('scene')!, note = document.getElementById('note')!, ralenti = document.getElementById('ralenti')!;
 const clip = lancerClip(scene, { attaquant: 'aventurier-sport', defenseur: 'malik', sol: 'tapis' });

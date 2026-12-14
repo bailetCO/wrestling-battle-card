@@ -3487,6 +3487,10 @@ export const REGLES = {
       recalS: 0.3,
       ik: { pas: [0.4, 0.15, 0.05, 0.015], tours: 40, precision: 0.015, bornes: { bras: [-0.6, 3.1], avantBras: [0, 2.6], ecarteBras: [-0.3, 1.7] } },
       piedsSol: { penche: 1.0 },
+      // Quelle version jouer selon l'issue du duel (Corentin, 14/12/2026) : l'attaque passe → réussie ; la défense
+      // gagne → écrasée (sprawl, puis planche sur lui) ; le contre gagne → contrée ; même famille et personne ne marque
+      // (CAHIER, « Même famille ») → bloquée (le plongeon stoppé, les deux en garde). Deux défenses : rien ne se joue.
+      versionParIssue: { attaque: 'reussie', defense: 'ecrasee', contre: 'contree', memeFamille: 'bloquee' } as Record<string, string>,
       // Corps solides : la poussée est lissée sur ± `fenetre` secondes (`pas` regards de chaque côté), pour ne jamais sauter.
       solide: { fenetre: 0.3, pas: 9 },
       actions: {

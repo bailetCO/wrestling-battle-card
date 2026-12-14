@@ -12,8 +12,13 @@ import { boudins, degagerBras, enfoncement, type Boudin } from './corps-solides'
 
 const C = REGLES.combat3d.clips;
 export type Version = 'reussie' | 'bloquee' | 'contree' | 'ecrasee';
-/** `ecrasee` : une autre défense, à l'essai (Corentin, 14/12) : sprawl puis planche sur l'attaquant à plat ventre. */
+/** `ecrasee` : la défense (Corentin, 14/12) ; `bloquee` : même famille, personne ne marque (voir versionDuDuel). */
 export const VERSIONS: readonly Version[] = ['reussie', 'bloquee', 'contree', 'ecrasee'];
+
+/** L'issue d'un duel du combat : l'attaque passe, la défense gagne, le contre gagne, même famille sans point, ou rien. */
+export type IssueDuel = 'attaque' | 'defense' | 'contre' | 'memeFamille' | 'rien';
+/** La version de la prise à jouer pour une issue (REGLES.combat3d.clips.versionParIssue) ; null : rien à jouer. */
+export const versionDuDuel = (issue: IssueDuel): Version | null => (C.versionParIssue[issue] as Version | undefined) ?? null;
 type Qui = 'attaquant' | 'defenseur';
 
 const doux = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * (3 - 2 * c); };

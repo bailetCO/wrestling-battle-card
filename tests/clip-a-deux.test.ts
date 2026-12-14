@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { poseAction } from '../src/moteur/action-monde';
 import { boudins, enfoncement } from '../src/moteur/corps-solides';
-import { VERSIONS, clipExiste, dureeClip, imageClip, main, piedsAuSol, poidsMain, pointPiece, poseClip, poserMain, recalage } from '../src/moteur/clip-a-deux';
+import { VERSIONS, versionDuDuel, clipExiste, dureeClip, imageClip, main, piedsAuSol, poidsMain, pointPiece, poseClip, poserMain, recalage } from '../src/moteur/clip-a-deux';
 
 const C = REGLES.combat3d.clips, DJ = 'double-jambe', B = C.actions[DJ].branche;
 const ecartMax = (a: object, b: object): number => {
@@ -136,4 +136,13 @@ test('corps solides : à aucun instant les deux corps ne se traversent (les jamb
       assert.ok(sol || touche(B, autre), `${v} à ${t.toFixed(2)} s : quelqu’un flotte`);
     }
   }
+});
+
+test('la version jouée selon l’issue du duel (Corentin, 14/12) : défense = écrasée, même famille sans point = bloquée', () => {
+  assert.equal(versionDuDuel('attaque'), 'reussie');
+  assert.equal(versionDuDuel('defense'), 'ecrasee');
+  assert.equal(versionDuDuel('contre'), 'contree');
+  assert.equal(versionDuDuel('memeFamille'), 'bloquee');
+  assert.equal(versionDuDuel('rien'), null, 'deux défenses : rien ne se joue');
+  for (const i of ['attaque', 'defense', 'contre', 'memeFamille'] as const) assert.ok(VERSIONS.includes(versionDuDuel(i)!), i);
 });

@@ -46,6 +46,8 @@ L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iP
    Fait : `solidifier` et `pousseeLisse` (clip-a-deux.ts), `horloge` avec ralentis (impact.ts), tests associés.
    Essai demandé (14/12) : 4e version « écrasée » (sprawl, l'attaquant à plat ventre, le défenseur en planche, mains sur
    ses épaules). Si Corentin la préfère, elle remplace la bloquée ; sinon on la retire et l'on garde la bloquée.
+   **Décision (14/12)** : les 4 plaisent. L'écrasée devient la défense ; la bloquée sert quand les deux jouent la même
+   famille et que personne ne marque (`versionDuDuel`). Chaque nouvelle prise aura donc 4 versions (à filmer au lot 1).
    Reste : le regard de Corentin sur iPhone (rendez-vous de validation), puis le lot 1.
 5. **Les règles communes** dans `config.ts`, avec leurs tests :
    - la jauge d'ascendant et la Grande Prise ;
@@ -68,7 +70,7 @@ L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iP
 
 - **Les 10 prises d'abord** : double jambe, simple jambe, ceinture arrière, arraché (bras-tête), tour de hanche, bras roulé,
   german suplex, sprawl (la défense), le contre sur double jambe, la sortie du cercle (poussée).
-- **Chaque prise en 3 versions** : réussie, bloquée, contrée. Plus la garde (10 s de mouvement en garde) et les
+- **Chaque prise en 4 versions** : réussie, écrasée (la défense), contrée, bloquée (même famille, personne ne marque). Plus la garde (10 s de mouvement en garde) et les
   rituels d'entrée (salut, et si possible un shiko de sumo et un bàkk de laamb, une seule personne à la fois).
 - **Comment filmer.** Téléphone fixe sur un pied, à 3 ou 4 m, de côté, en plein cadre. Bonne lumière, 60 images par
   seconde si possible. Un lutteur en rouge et l'autre en bleu (des maillots bien différents). Chaque prise filmée 2 fois,
