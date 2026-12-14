@@ -8,7 +8,7 @@ Les idées « à faire » sont réalisées puis décrites dans le cahier des cha
 ### Monde ouvert : corrections et améliorations notées sur iPhone (Corentin, 14/12/2026) — après le versement des branches en cours
 À faire quand les discussions en cours (combats 3D, Yalouz et Yanis) ont fini et versé leur branche. Capture d'origine :
 mission 4 « Le premier pont » sur le pont de l'Île Montagne.
-- **À corriger : la bande de mission principale prend trop de place.** Toucher l'étoile replie la mission dans l'étoile ;
+- **FAIT (0.128.3, 14/12/2026)** ~~À corriger : la bande de mission principale prend trop de place.~~ Toucher l'étoile replie la mission dans l'étoile ;
   la retoucher la déplie. L'état replié est gardé (sauvegarde ou réglage), et une nouvelle mission se montre dépliée une fois.
 - **À corriger : le bouton Courir ne fait pas courir.** Aujourd'hui il faut le tenir ET glisser le doigt
   (`REGLES.monde`, commentaire « COURIR »). Attendu : un appui active la course, le joueur court dès qu'il avance ;
