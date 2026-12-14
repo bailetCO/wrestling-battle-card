@@ -2368,6 +2368,23 @@ export const REGLES = {
     // l'intérieur du bord. Les arbres se grimpent jusqu'à `brancheArbre` m (leurs branches basses), sur un disque élargi
     // de `margeArbre`. `mot` : le mot du bouton ; `image` : son icône (public/ui/or-email/), un dessin la remplace si elle manque.
     saut: { hauteur: 1, gravite: 20, grimperMax: 3, portee: 0.8, vitesseGrimpe: 7, poseSurDessus: 0.35, brancheArbre: 2.2, margeArbre: 0.5, mot: 'Sauter', image: 'ui/or-email/saut.webp' },
+    // Le parachute (Corentin, 14/12/2026 ; règles : src/moteur/parachute.ts ; plan : docs/monde-ouvert/plan-5-idees-iphone.md).
+    // Le joueur qui l'a et qui tombe dans le vide (au moins `hauteurMin` m au-dessus du sol en dessous de lui) voit le
+    // bouton « Parachute ». Ouvert, il plane : il descend de `descente` m/s (un vol long) et avance de `vitesse` m/s là
+    // où le doigt le dirige (`vitesseMin` au petit glissement). « Redescendre » le fait descendre de `descenteRapide`
+    // m/s jusqu'au sol ; posé, le parachute se range. `camera` : la caméra recule d'autant en vol (on voit la ville).
+    // `toile` : la toile dessinée (rayon, hauteur au-dessus des pieds, nombre de fuseaux).
+    // `toit` : à New York, l'ascenseur du toit est au pied du plus haut immeuble à moins de `rayon` m de (`x`, `z`) et
+    // d'au moins `hautMin` m ; il pose le joueur sur son toit, à `bord` m du bord sud (la flèche est au milieu). `recul` :
+    // l'ascenseur est sur le trottoir, devant la façade (c'est le One World Trade Center, 48 m).
+    parachute: {
+      hauteurMin: 6, descente: 1, descenteRapide: 9, vitesse: 8, vitesseMin: 4, camera: 1.6,
+      toile: { rayon: 2.4, hauteur: 3.4, fuseaux: 10 },
+      mots: { ouvrir: 'Parachute', redescendre: 'Redescendre', toit: 'Monter sur le toit' },
+      images: { ouvrir: 'ui/or-email/parachute.webp', redescendre: 'ui/or-email/redescendre.webp' },
+      toit: { id: 'ny-toit', nom: 'Ascenseur du toit', x: 8, z: 205, rayon: 45, hautMin: 18, recul: 1.4, bord: 1.3, l: 1.6, p: 1.2, h: 2.6,
+        darius: { id: 'ny-darius-toit', nom: 'Darius', ecart: 2.4 } },
+    },
     // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
     // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de
     // la marche), `rapide` au grand glissement (à la place de la course). `turbo` : avec COURIR allumé, le moindre
@@ -2522,7 +2539,7 @@ export const REGLES = {
         // montre le même visage, aussi.
         'bunker-coco': 'cocoach', 'ny-cocoach': 'cocoach', 'corentin-createur': 'cocoach',
         // Darius, le guide (audit premium 3C) : modèle fabriqué avec Higgsfield (Meshy 7) depuis son illustration.
-        'club-darius': 'darius',
+        'club-darius': 'darius', 'ny-darius-toit': 'darius', // et à New York, au pied de l'ascenseur du toit (le parachute)
         // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
         'boutique-evenement': 'marwan', 'evenement-marwan': 'marwan',
         'boutique-evenement-2': 'johnny', 'evenement-johnny': 'johnny',
@@ -2850,7 +2867,7 @@ export const REGLES = {
       roles: {
         lutteur: ['club-lutteur-', 'tour-lutteur-', 'lutteurs-fantome-'],
         champion: ['tyrell-banks', 'grace-whitman', 'jake-morrow', 'lena-santoro', 'victor-stern', 'tour-champion'],
-        coach: ['club-darius', 'tour-coach', 'bunker-coco', 'ny-cocoach'],
+        coach: ['club-darius', 'ny-darius-toit', 'tour-coach', 'bunker-coco', 'ny-cocoach'],
         rival: ['ny-rival'],
         marchand: ['boutique-', 'ny-vendeur'],
         service: ['tour-accueil', 'metro-controleuse', 'ny-ouvreuse', 'ny-pilote', 'ny-taxi'],
@@ -3841,6 +3858,41 @@ export const REGLES = {
       fin: 'Tu as fini l’aventure de Saint-Barth, Coach ! Le guichet {nom} est ouvert pour de bon au Hall : Darius t’y attend.',
       suivant: 'Suivant', retour: 'Retour au Hall', guide: 'Darius',
     },
+  },
+  // Les équipements du joueur (Corentin, 14/12/2026 ; règles : src/moteur/equipements.ts) : parachute et véhicules,
+  // chacun avec ses toiles ou ses allures (« skins »). Corentin veut que le joueur cherche les quêtes annexes qui en
+  // donnent : ajouter un équipement, une allure ou une quête se fait ici, sans toucher au code.
+  // - `objets` : `type` (parachute ou vehicule), `destination` (où un véhicule gagné roule sans être acheté), `skins` :
+  //   `couleurs` (toile du parachute : deux fuseaux alternés), `exclusif` (seulement par sa quête), `obtenir` (où l'avoir).
+  // - `quetes` : quêtes annexes. `perso` : qui la donne ; `apresMission` : la mission de Saint-Barth à avoir finie ;
+  //   `donne` : l'équipement (reçu à la première quête de ce type faite), `skin` : l'allure gagnée.
+  equipements: {
+    objets: [
+      { id: 'parachute', type: 'parachute', nom: 'Parachute', destination: null, skins: [
+        { id: 'parachute-wbc', nom: 'toile WBC', image: 'ui/or-email/parachute.webp', couleurs: ['#e8b64c', '#113772'], exclusif: false, obtenir: 'Darius, au pied de l’ascenseur du toit, à New York' },
+        { id: 'parachute-cocoach', nom: 'toile de Cocoach', image: 'ui/or-email/parachute-cocoach.webp', couleurs: ['#c8303f', '#f6d27a'], exclusif: true, obtenir: 'Yalouz, sur l’Île Montagne, après « La trace dans la montagne »' },
+      ] },
+      { id: 'trottinette', type: 'vehicule', nom: 'Trottinette', destination: 'usa', skins: [
+        { id: 'trottinette-base', nom: 'trottinette électrique', image: 'ui/or-email/trottinette.webp', couleurs: ['#e8b64c', '#113772'], exclusif: false, obtenir: 'Offerte à New York' },
+      ] },
+      { id: 'quad', type: 'vehicule', nom: 'Quad', destination: 'sbh', skins: [
+        { id: 'quad-cocoach', nom: 'quad de Cocoach', image: 'ui/or-email/quad.webp', couleurs: ['#c8303f', '#f6d27a'], exclusif: false, obtenir: 'Mission 15 de Saint-Barth, « Le quad »' },
+      ] },
+    ] as { id: string; type: 'parachute' | 'vehicule'; nom: string; destination: string | null; skins: { id: string; nom: string; image: string; couleurs: [string, string]; exclusif: boolean; obtenir: string }[] }[],
+    quetes: [
+      { id: 'parachute-montagne', perso: 'montagne-yalouz', lieu: 'montagne', titre: 'Le parachute de Cocoach', apresMission: 5, donne: 'parachute', skin: 'parachute-cocoach',
+        objectif: 'Sur l’Île Montagne, Yalouz garde quelque chose pour toi.',
+        propose: 'Coach ! Cocoach a laissé ça chez nous : son parachute. Il montait au Sommet par le sentier et il sautait, juste pour voir l’archipel d’en haut. Il disait : « Le suivant en aura besoin. » C’est toi, le suivant.',
+        prendre: 'Prendre le parachute', merci: 'Monte au Sommet, saute dans le vide, et touche « Parachute ». Yanis dit qu’on voit jusqu’à Saint-Barth. Moi, je dis qu’on voit surtout ses genoux trembler !',
+        plus: 'Tu as déjà un parachute ? Alors prends sa toile : rouge et or, avec l’étoile. Personne d’autre ne l’a.' },
+      { id: 'parachute-toit', perso: 'ny-darius-toit', lieu: 'newyork', titre: 'Le toit de New York', apresMission: 0, donne: 'parachute', skin: 'parachute-wbc',
+        objectif: 'À New York, Darius t’attend au pied de l’ascenseur du toit.',
+        propose: 'Coach, regarde là-haut. De ce toit, on voit tout Manhattan. J’ai une toile aux couleurs de WBC pour toi : prends l’ascenseur, saute, et ouvre ton parachute au-dessus des rues.',
+        prendre: 'Prendre la toile WBC', merci: 'Pas de panique là-haut : quand tu en as assez, touche « Redescendre ». Je t’attends en bas.',
+        plus: 'Tu as déjà un parachute ? Parfait : voilà une toile or et bleu, aux couleurs de WBC.' },
+    ] as { id: string; perso: string; lieu: string; titre: string; apresMission: number; donne: string; skin: string; objectif: string; propose: string; prendre: string; merci: string; plus: string }[],
+    // Changer de toile, chez celui qui l'a donnée : « Prendre la {nom} ». `faite` : ce qu'il dit une fois la quête faite.
+    mots: { choisir: 'Prendre la {nom}', choisie: 'Tu voles avec la {nom}.', faite: 'Alors, ce vol ? Tu peux changer de toile quand tu veux : passe me voir.' },
   },
   hall: {
     nom: 'Hall WBC',

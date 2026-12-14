@@ -6,6 +6,7 @@
 import { REGLES } from './config';
 import { decorVille, type Ville } from './ville';
 import { vitesseTrottinette } from './trottinette';
+import { vitesseVol } from './parachute';
 import { circuitTerrain, dansSommet, decalerContour, distanceRivage, hauteurSol, rayonTerrain, sentiersDuTerrain, surSentier, surTerre, tenirSurTerrain, type Terrain } from './relief';
 
 export interface Position { x: number; z: number }
@@ -15,14 +16,15 @@ export const nouveauPersonnage = (): Personnage => ({ x: 0, z: 0, angle: 0, vite
 
 // Doigt : écart en pixels écran (dx vers la droite, dy vers le bas). Renvoie la direction dans le monde (x vers
 // l'est, z vers le sud, comme Three.js) et la vitesse voulue, en mètres par seconde.
-// `trottinette` : false à pied, true sur la trottinette, 'turbo' sur la trottinette avec COURIR allumé.
-export type Roule = boolean | 'turbo';
+// `trottinette` : false à pied, true sur la trottinette, 'turbo' sur la trottinette avec COURIR allumé, 'vol' sous le
+// parachute (src/moteur/parachute.ts : vitesseVol).
+export type Roule = boolean | 'turbo' | 'vol';
 export function intention(dx: number, dy: number, trottinette: Roule = false): { dirX: number; dirZ: number; vitesse: number } {
   const R = REGLES.monde;
   const d = Math.hypot(dx, dy);
   if (d < R.glisserMin) return { dirX: 0, dirZ: 0, vitesse: 0 };
   const part = Math.min(1, (d - R.glisserMin) / (R.glisserCourse - R.glisserMin));
-  const vitesse = trottinette ? vitesseTrottinette(part, trottinette === 'turbo') : R.vitesseMarche + (R.vitesseCourse - R.vitesseMarche) * part;
+  const vitesse = trottinette === 'vol' ? vitesseVol(part) : trottinette ? vitesseTrottinette(part, trottinette === 'turbo') : R.vitesseMarche + (R.vitesseCourse - R.vitesseMarche) * part;
   return { dirX: dx / d, dirZ: dy / d, vitesse };
 }
 
@@ -136,7 +138,9 @@ export interface Batiment {
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
 export type ActionMonde = 'visiteMonde' | 'metro' | 'areneDefi' | 'areneEquipe' | 'tourDuel' | 'tourDuelEquipe' | 'tourCombat' | 'tourEquipe' | 'tourAbandon' | 'hall' | 'montre' | 'lutteurPoints' | 'lutteurPlusTard' | 'rangementVu' | 'rangementSac' | 'presentoir' | 'equipe' | 'equipeTournois' | 'club' | 'quetes' | 'pass' | 'codeCreateur' | 'ramasser' | 'mamanRendre' | 'papaEcoute' | 'papaCadeau' | 'totoSuite' | 'toto' | 'vue' | 'brocanteurEchanger' | 'brocanteurTuyau' | 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'cocoachBunker' | 'duelTraces' | 'coureur' | 'coureurEquipe' | 'anecdote' | 'bunkerRecompense' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'cartesRanger' | 'cartesPlusTard' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment'
   // La collection dans le monde ouvert (10/12/2026) : le Carnet des lutteurs, l'Album, l'avis de recherche, les lutteurs du Club.
-  | 'carnet' | 'album' | 'avisVoir' | 'avis' | 'avisEquipe' | 'clubEntrainer' | 'clubFiche';
+  | 'carnet' | 'album' | 'avisVoir' | 'avis' | 'avisEquipe' | 'clubEntrainer' | 'clubFiche'
+  // Le parachute (14/12/2026) : l'ascenseur du toit de New York, une quête annexe d'équipement, changer d'allure.
+  | 'toit' | 'equipementQuete' | 'equipementSkin';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
 // `arg` : la précision d'une action (le rang d'une réponse ou d'une leçon de l'arbitre).
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string; arg?: string }

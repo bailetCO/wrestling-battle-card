@@ -6,14 +6,14 @@
 // - Un second appui en l'air : il grimpe sur ce qui est devant lui (rocher, toit bas, muret, barrière, arbre) si le
 //   dessus est à `grimperMax` mètres ou moins. Il y reste perché ; en quittant le dessus, il retombe.
 // - Les hauteurs sont comptées au-dessus du sol du relief (hauteurSol, que la scène ajoute elle-même).
-// - L'état « vol » est réservé au parachute (étape 3) : ce fichier ne le fait pas encore évoluer.
+// - L'état « vol » est celui du parachute : ses règles sont dans src/moteur/parachute.ts.
 import { REGLES } from './config';
 import type { Batiment, Decor, Lieu, Position } from './monde';
 
 export type EtatSaut = 'sol' | 'air' | 'grimpe' | 'perche' | 'vol';
 /** `y` : hauteur des pieds au-dessus du sol du relief. `vy` : vitesse verticale (m/s, vers le haut).
  *  `grimpe` : l'escalade en cours (point d'arrivée sur le dessus). `secondFait` : le second appui de ce saut est utilisé. */
-export interface Vertical { etat: EtatSaut; y: number; vy: number; grimpe: { x: number; z: number; y: number } | null; secondFait: boolean }
+export interface Vertical { etat: EtatSaut; y: number; vy: number; grimpe: { x: number; z: number; y: number } | null; secondFait: boolean; /** en vol : « Redescendre » est touché (src/moteur/parachute.ts) */ rapide?: boolean }
 
 export const auSol = (): Vertical => ({ etat: 'sol', y: 0, vy: 0, grimpe: null, secondFait: false });
 export const enLAir = (v: Vertical): boolean => v.etat === 'air' || v.etat === 'grimpe' || v.etat === 'vol';
@@ -109,7 +109,7 @@ export function appuyerSauter(v: Vertical, pos: Position, angle: number, liste: 
  *  l'escalade déplace). `pos` : la position après le déplacement horizontal de l'image. */
 export function avancerSaut(v: Vertical, pos: Position, dt: number, liste: readonly Surface[]): { v: Vertical; pos: Position } {
   const S = REGLES.monde.saut, t = Math.min(Math.max(dt, 0), REGLES.monde.pasMax);
-  if (v.etat === 'vol') return { v, pos }; // le parachute (étape 3) aura ses propres règles
+  if (v.etat === 'vol') return { v, pos }; // le parachute : avancerVol (src/moteur/parachute.ts)
   if (v.etat === 'grimpe' && v.grimpe) {
     const g = v.grimpe, dy = g.y - v.y, pas = S.vitesseGrimpe * t;
     if (dy <= pas) {

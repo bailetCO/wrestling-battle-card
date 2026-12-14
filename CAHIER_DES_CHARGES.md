@@ -1918,7 +1918,17 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   stands, tableaux, arbres jusqu'à leurs branches basses à 2,2 m ; jamais un cactus, un personnage, un gardien ni un
   pont ; à New York, les immeubles sont trop hauts). Il y reste perché, peut ressauter de là-haut, et retombe en
   quittant le dessus. Pendant le saut, il prend la pose de course ; la caméra suit en douceur. Réglages :
-  `REGLES.monde.saut` ; règles : `src/moteur/saut.ts` ; tests : `tests/saut.test.ts`. Le personnage ne quitte pas l'île, se
+  `REGLES.monde.saut` ; règles : `src/moteur/saut.ts` ; tests : `tests/saut.test.ts`. **Le parachute** (Corentin, 14/12/2026) : quand
+  le joueur qui a un parachute tombe dans le vide d'au moins **6 m** (sauter du haut d'un sommet à sentier, ou du toit de
+  New York), le gros bouton devient **« Parachute »**. Ouvert : il descend lentement (**1 m/s**) et le doigt le dirige
+  (environ **8 m/s**) ; la caméra recule ; le bouton devient **« Redescendre »** (descente rapide, 9 m/s), puis il atterrit
+  et le parachute se range. Sans parachute, chute normale. Pas de trottinette ni de quad en l'air. **Toit de New York** :
+  porte « Ascenseur du toit » au pied du plus haut gratte-ciel (48 m) ; Darius attend à côté. **Obtention** : deux quêtes
+  annexes (liste des quêtes) : Yalouz sur l'Île Montagne après la mission 5 (toile rouge et or de Cocoach), et Darius au
+  toit de New York (toile or et bleu WBC). La première faite donne le parachute ; la seconde, l'autre toile ; on change de
+  toile en reparlant à celui qui l'a donnée. Catalogue des équipements et skins (prêt pour les véhicules) :
+  `REGLES.equipements` ; réglages : `REGLES.monde.parachute` ; règles : `src/moteur/parachute.ts`,
+  `src/moteur/equipements.ts` ; tests : `tests/parachute.test.ts`, `tests/equipements.test.ts`. Le personnage ne quitte pas l'île, se
   tourne vers où il va ; la caméra, derrière et au-dessus, le suit en douceur. Compteur d'images par seconde en haut à
   droite pour mesurer la fluidité. Chiffres : `REGLES.monde` ; logique sans affichage : `src/moteur/monde.ts`
   (tests : `tests/monde.test.ts`) ; 3D : `src/monde/scene.ts` (Three.js), construite à part dans `monde.js` et chargée

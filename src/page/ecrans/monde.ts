@@ -37,6 +37,7 @@ import { fenetreEquipeMondeTapis } from './equipe-monde';
 import { annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
+import { autresSkins, choisirSkin, finirQuete, possede, queteDisponible, quetesDisponibles, queteEquipement, skinChoisi } from '../../moteur/equipements';
 import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis, AVENTURES, aventure, aventureSortie, etapesVisite, noterVisite } from '../../moteur';
 import { guichetMetro, stationDeGare, texteTrajet, trajetPermis, visiterStation } from '../../moteur/metro';
 import { MODES_TOUR, championArene, defiArene, monteeOuverte, texteArene, texteMonteeFermee, carnetChambre, chambreACacher, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
@@ -132,7 +133,7 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number; depuis?: string }
-interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
+interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; ouvrir?: (b: Batiment) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -914,6 +915,21 @@ function agir(c: Choix, titre: string) {
     case 'carte': return ouvrirCarte('archipel');
     case 'visiteMonde': return etapeVisite(Number(c.arg) || 0);
     case 'hall': oterPetite(); location.hash = '#hall'; return; // la piste de l'Île principale : retour au Hall d'accueil
+    // Le parachute (14/12/2026) : l'ascenseur du toit de New York ; une quête annexe d'équipement ; changer de toile.
+    case 'toit': oterPetite(); if (enCours?.monterToit()) jouer('pop'); return;
+    case 'equipementQuete': {
+      const q = c.arg ? queteEquipement(c.arg) : undefined;
+      if (!q) return oterPetite();
+      const r = finirQuete(S.collection.equipements, q.id);
+      S.collection.equipements = r.etat; sauver(S.collection); reglerParachute(); majGuidage(); jouer('pop');
+      return ouvrirPetite({ nom: devantMoi?.nom ?? '', visage: devantMoi ? visageEquipement(devantMoi.id) : null, humeur: 'content', texte: r.nouveau ? q.merci : REGLES.equipements.mots.choisie.replace('{nom}', skinChoisi(r.etat, q.donne)?.nom ?? ''), choix: [] });
+    }
+    case 'equipementSkin': {
+      if (!c.arg) return;
+      S.collection.equipements = choisirSkin(S.collection.equipements, c.arg); sauver(S.collection); reglerParachute(); jouer('pop');
+      const k = skinChoisi(S.collection.equipements, 'parachute');
+      return ouvrirPetite({ nom: devantMoi?.nom ?? '', visage: devantMoi ? visageEquipement(devantMoi.id) : null, humeur: 'content', texte: REGLES.equipements.mots.choisie.replace('{nom}', k?.nom ?? ''), choix: [] });
+    }
     case 'calendrier': return ouvrirPetite({ theme: { matiere: 'ticket', couleur: null, icone: null }, nom: 'Calendrier des bateaux', texte: texteCalendrier(jourDe(), S.collection.ponts), choix: [{ nom: 'Carte de l’archipel', action: 'carte' }], modale: true });
     case 'voyage': {
       const e = peutVoyager(idLieu, c.arg ?? '', S.collection.ponts, bateauLa());
@@ -1849,8 +1865,39 @@ function faitsMissions(): FaitsMissions {
     // Les missions des USA attendent que les USA soient sortis pour les joueurs : d'ici là, la Route des Nations.
     traces: (c.traces?.mission ?? 0) > FIN_SBH && !aventureSortie('usa') ? null : vueTraces(tracesDe(c), aliasTracesMonde()),
     ileLutteurs: ileLutteursMission(),
+    equipements: quetesEquipementMission(),
   };
 }
+/** Le parachute (src/moteur/parachute.ts, src/moteur/equipements.ts) : la scène sait si le joueur l'a, et la toile choisie. */
+function reglerParachute() {
+  const e = S.collection.equipements;
+  enCours?.parachute(possede(e, 'parachute'), skinChoisi(e, 'parachute')?.couleurs ?? null);
+}
+/** Les quêtes annexes d'équipement en cours (secondaires) : New York seulement quand on peut y aller. */
+function quetesEquipementMission(): FaitsMissions['equipements'] {
+  return quetesDisponibles(S.collection.equipements, S.collection.traces?.mission ?? 0)
+    .filter((q) => q.lieu !== 'newyork' || lieuPermis('newyork'))
+    .map((q) => ({ id: q.id, perso: q.perso, titre: q.titre, objectif: q.objectif }));
+}
+/** Un personnage qui donne une quête annexe d'équipement (Yalouz, Darius à New York) : il la propose ; faite, s'il y a
+ *  une autre toile gagnée, il propose d'en changer. Rend faux si ce personnage n'a rien à ce sujet. */
+/** Le visage d'un donneur de quête d'équipement (Darius garde son portrait à New York aussi). */
+const visageEquipement = (id: string) => (id === REGLES.monde.parachute.toit.darius.id ? DARIUS : visageDe(id));
+function fenetreEquipements(b: Batiment): boolean {
+  const e = S.collection.equipements, q = queteDisponible(e, b.id, S.collection.traces?.mission ?? 0);
+  if (q) {
+    const deja = possede(e, q.donne);
+    ouvrirPetite({ nom: b.nom, visage: visageEquipement(b.id), humeur: 'content', texte: deja ? `${q.propose} ${q.plus}` : q.propose, choix: [{ nom: q.prendre, action: 'equipementQuete', arg: q.id }] });
+    return true;
+  }
+  const faite = REGLES.equipements.quetes.find((x) => x.perso === b.id && e?.quetes.includes(x.id));
+  if (!faite) return false;
+  const M = REGLES.equipements.mots, autres = autresSkins(e, faite.donne);
+  if (!autres.length) return false; // rien à changer : il reprend ses phrases habituelles
+  ouvrirPetite({ nom: b.nom, visage: visageEquipement(b.id), humeur: 'content', texte: M.faite, choix: autres.map((k) => ({ nom: M.choisir.replace('{nom}', k.nom), action: 'equipementSkin' as const, arg: k.id })) });
+  return true;
+}
+
 /** L'Île des Lutteurs, en quête secondaire : les quatre ponts ouverts, le prochain lutteur de la semaine pas encore battu. */
 function ileLutteursMission(): FaitsMissions['ileLutteurs'] {
   if (!Object.keys(REGLES.ponts).every((p) => pontLibre(S.collection.ponts, p))) return null;
@@ -1932,6 +1979,7 @@ function majGuidage() {
   if (!couche) return;
   avancerMissionsSbh();
   if (aQuad() !== aLeQuad(S.collection.traces)) { reglerQuad(aLeQuad(S.collection.traces)); repeindreTrottinette(); }
+  reglerParachute();
   const v = vueMissionsMonde(), p = v.principale, n = v.suivies.length;
   const ruban = couche.querySelector<HTMLElement>('.monde-objectif');
   if (ruban) {
@@ -2172,6 +2220,7 @@ function fenetreCollection(b: Batiment): boolean {
 
 function fenetreDe(b: Batiment) {
   if (fenetreTraces(b)) return;
+  if (fenetreEquipements(b)) return;
   if (fenetreCollection(b)) return;
   const rangIle = (REGLES.ileLutteurs.persos as readonly string[]).indexOf(b.id);
   if (rangIle >= 0) return fenetreFantomeIle(rangIle);

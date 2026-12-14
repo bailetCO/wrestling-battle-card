@@ -14,7 +14,8 @@ import { actionSolide, releveSolide, rendreSolide, type MemoireSolide } from '..
 import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
 import { animateurDe, type Animateur } from './animations';
-import { appuyerSauter, auSol, avancerSaut, bloquants, boutonSauter, enLAir, surfaces, type Surface, type Vertical } from '../moteur/saut';
+import { appuiSous, appuyerSauter, auSol, avancerSaut, bloquants, boutonSauter, enLAir, surfaces, type Surface, type Vertical } from '../moteur/saut';
+import { avancerVol, bordEnLAir, boutonVol, garderAltitude, ouvrirParachute, redescendre, toitNewYork, type BoutonVol } from '../moteur/parachute';
 import { gestesSuivants, mouvementDeplacement, mouvementPersonnage, sansGeste, type EtatGestes } from '../moteur/animations-monde';
 import { avanceesAction, cadrageAction, cibleAction, departReleve, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
 import { enchaineAuSol, etapesReleve, finReleve, instantPhrase, instantReleve, placeDebout, planReleve, positionsA, type EtapeReleve, type PlanReleve, type PoseReleve } from '../moteur/releve';
@@ -66,7 +67,7 @@ export interface EtatMonde { lieu: string; x: number; z: number; angle?: number;
 // placer : met le personnage à un endroit du lieu actuel (essais). etat : où il est (pour y revenir plus tard).
 // figer : une section est ouverte par-dessus le monde, le personnage ne bouge plus et la bulle se cache.
 // alertes : les éléments du lieu où quelque chose attend le joueur (signe animé sur leur nom).
-export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; /** Le bouton COURIR : allumé, le moindre glissement fait courir (turbo sur la trottinette). */ courir: (oui: boolean) => void; /** Sauter et grimper (essais) : la hauteur du joueur et son état (src/moteur/saut.ts). */ saut: () => Vertical; regler: (r: ReglagesMonde) => void;
+export interface MondeLance { arreter: () => void; placer: (x: number, z: number) => void; etat: () => EtatMonde; figer: (oui: boolean) => void; tourner: (autour: number, incline?: number, pres?: number | null) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; nommer: (id: string, nom: string) => void; voyager: (lieu: string, objet: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; heure: (date: Date | null) => void; /** La trottinette (src/moteur/trottinette.ts) : on monte ou on descend ; rend vrai si le joueur roule. */ rouler: (oui: boolean) => boolean; /** Le bouton COURIR : allumé, le moindre glissement fait courir (turbo sur la trottinette). */ courir: (oui: boolean) => void; /** Sauter et grimper (essais) : la hauteur du joueur et son état (src/moteur/saut.ts). */ saut: () => Vertical; /** Le parachute (src/moteur/parachute.ts) : le joueur l'a-t-il, et les deux couleurs de sa toile. */ parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; /** L'ascenseur du toit de New York : pose le joueur sur le toit (faux : pas ici). */ monterToit: () => boolean; regler: (r: ReglagesMonde) => void;
   /** L'action de lutte du joueur (règles : src/moteur/action-monde.ts), puis le relevé des deux (src/moteur/releve.ts). `jouerAction` : la joue sur ce
    * personnage, commandes figées jusqu'à ce que le joueur soit relevé ; rend vrai quand le personnage est relevé lui aussi (faux : impossible). Avec `instant`
    * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `parle` : appelée une fois, quand le personnage commence à se relever (sa phrase). `dire` : la phrase du personnage, au-dessus de lui.
@@ -1081,6 +1082,23 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
   trottinette.visible = false;
   corps.add(trottinette);
+  // Le parachute (src/moteur/parachute.ts) : une toile en fuseaux de deux couleurs (celles de l'allure choisie) et ses
+  // suspentes, au-dessus du joueur. Rangée tant qu'il ne vole pas. Mesures en mètres (le corps est à l'échelle E).
+  const voile = new THREE.Group();
+  const matsToile = [new THREE.MeshStandardMaterial({ color: C.or, roughness: 0.55, side: THREE.DoubleSide }), new THREE.MeshStandardMaterial({ color: 0x113772, roughness: 0.55, side: THREE.DoubleSide })];
+  {
+    const T = R.parachute.toile, n = T.fuseaux, r = T.rayon / (R.personnage.hauteur / 1.9), h = T.hauteur / (R.personnage.hauteur / 1.9);
+    for (let i = 0; i < n; i++) {
+      const f = new THREE.Mesh(new THREE.SphereGeometry(r, 4, 6, (i * 2 * Math.PI) / n, (2 * Math.PI) / n, 0, Math.PI * 0.36), matsToile[i % 2]);
+      f.scale.y = 0.55; f.position.y = h; f.castShadow = true; voile.add(f);
+    }
+    const bord = r * Math.sin(Math.PI * 0.36), basBord = h + r * 0.55 * Math.cos(Math.PI * 0.36), pts: THREE.Vector3[] = [];
+    for (let i = 0; i < n; i += 2) { const a = (i * 2 * Math.PI) / n; pts.push(new THREE.Vector3(0, 1.25, 0), new THREE.Vector3(Math.cos(a) * bord, basBord, Math.sin(a) * bord)); }
+    voile.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xfff3c4 })));
+  }
+  voile.visible = false;
+  corps.add(voile);
+  let aParachute = false; // le joueur a le parachute (src/moteur/equipements.ts ; la page le dit)
   let roule = false; // le joueur est sur sa trottinette
   let court = false; // le bouton COURIR est allumé
   corps.scale.setScalar(E);
@@ -1346,7 +1364,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
   const agir = () => {
     const b = devant;
-    if (!b) return;
+    if (!b || modeBulle === 'parachute' || modeBulle === 'redescendre') return; // en l'air, le gros bouton sert au parachute
     if (ouvreFenetre(b)) return options.ouvrir?.(b);
     if (b.interieur && LIEUX[b.interieur]) charger(b.interieur);
     else if (b.sortie || b.vers) { // dehors, un pas devant la porte du bâtiment ; ou de l'autre côté d'un passage
@@ -1361,7 +1379,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   bulle.addEventListener('click', agir);
   // Le gros bouton en mode « Sauter » : il réagit dès le toucher (le pouce gauche peut faire marcher en même temps) ;
   // au clavier, le « click » suffit. Un second appui en l'air fait grimper.
-  let modeBulle: '' | 'action' | 'saut' = '';
+  let modeBulle: '' | 'action' | 'saut' | 'parachute' | 'redescendre' = '';
   const S_SAUT = R.saut, BASE = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? './';
   const PICTO_SAUT = '<svg class="mb-picto" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38h28" stroke="#fff3c4" stroke-width="4" stroke-linecap="round"/><path d="M14 30c4-14 16-14 20 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M29 22l5 8 6-6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="11" r="4.5" fill="#fff"/></svg>';
   const montrerSauter = () => {
@@ -1369,9 +1387,22 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     bulle.querySelector('img')?.addEventListener('error', (e) => { (e.target as HTMLElement).outerHTML = PICTO_SAUT; }, { once: true });
     bulle.setAttribute('aria-label', S_SAUT.mot);
   };
+  // Le parachute : en tombant d'assez haut, le gros bouton devient « Parachute », puis « Redescendre » en vol.
+  const P_VOL = R.parachute;
+  const PICTO_VOL = '<svg class="mb-picto" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22a18 14 0 0 1 36 0z" fill="#fff"/><path d="M8 22l16 16 16-16M18 22l6 16 6-16" fill="none" stroke="#fff3c4" stroke-width="2.5"/></svg>';
+  const montrerVol = (b: Exclude<BoutonVol, null>) => {
+    const mot = b === 'parachute' ? P_VOL.mots.ouvrir : P_VOL.mots.redescendre, img = b === 'parachute' ? P_VOL.images.ouvrir : P_VOL.images.redescendre;
+    bulle.innerHTML = `<img class="mb-picto" src="${BASE}${img}" alt=""><span>${mot}</span>`;
+    bulle.querySelector('img')?.addEventListener('error', (e) => { (e.target as HTMLElement).outerHTML = PICTO_VOL; }, { once: true });
+    bulle.setAttribute('aria-label', mot);
+  };
   const sauter = (e: Event) => {
-    if (modeBulle !== 'saut' || devant || fige || roule || tenu()) return;
+    if (modeBulle !== 'saut' && modeBulle !== 'parachute' && modeBulle !== 'redescendre') return;
+    if (fige || roule || tenu()) return;
     if (!appuiBascule(e.type, (e as MouseEvent).detail)) return;
+    if (modeBulle === 'parachute') { vert = ouvrirParachute(vert, aParachute); return; }
+    if (modeBulle === 'redescendre') { vert = redescendre(vert); return; }
+    if (devant) return;
     vert = appuyerSauter(vert, perso, perso.angle, perchoirs());
   };
   bulle.addEventListener('pointerdown', sauter);
@@ -1517,9 +1548,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const geste = libre ? gesteSurCarte(doigt.x - doigt.x0, doigt.y - doigt.y0, vue === 'haut' ? LACET_NORD : lacet) : { dx: 0, dy: 0 };
     const pas = court ? gesteCourse(geste.dx, geste.dy) : geste; // COURIR : pleine course à pied, turbo sur la trottinette
     // En l'air ou perché, ce qui est plus bas que ses pieds ne l'arrête plus (src/moteur/saut.ts) ; il grimpe sans avancer.
-    const arrete = bloquants(vert.y, durs, obstacles);
-    if (vert.etat !== 'grimpe') perso = avancerSurIle(perso, pas.dx, pas.dy, dt, arrete.batiments, bordDe(lieu), arrete.decor, roule ? (court ? 'turbo' : true) : false);
-    if (vert.etat !== 'sol') { const r = avancerSaut(vert, perso, dt, perchoirs()); vert = r.v; perso = { ...perso, x: r.pos.x, z: r.pos.z }; }
+    // En l'air (saut, chute, parachute), le cœur des sommets ne l'arrête plus et sa hauteur compte depuis le sol qui
+    // est sous lui (src/moteur/parachute.ts) : il peut sauter dans le vide du haut d'un sommet ou d'un toit.
+    const arrete = bloquants(vert.y, durs, obstacles), enVol = vert.etat === 'vol', solAvant = marche(perso.x, perso.z);
+    if (vert.etat !== 'grimpe') perso = avancerSurIle(perso, pas.dx, pas.dy, dt, arrete.batiments, enLAir(vert) ? bordEnLAir(bordDe(lieu)) : bordDe(lieu), arrete.decor, enVol ? 'vol' : roule ? (court ? 'turbo' : true) : false);
+    vert = garderAltitude(vert, solAvant, marche(perso.x, perso.z));
+    if (enVol) { vert = avancerVol(vert, dt, appuiSous(perso, vert.y, perchoirs())).v; }
+    else if (vert.etat !== 'sol') { const r = avancerSaut(vert, perso, dt, perchoirs()); vert = r.v; perso = { ...perso, x: r.pos.x, z: r.pos.z }; }
+    voile.visible = vert.etat === 'vol';
     lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif, regard.retour);
     tangage = tangageSuivant(tangage, dt, regard.retour && !regard.actif);
     if (regard.retour && retourFini(lacet, perso.angle, tangage)) regard.retour = false;
@@ -1534,14 +1570,14 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     capsule.position.y = 0.9 + saut;
     if (modeleJoueur) modeleJoueur.position.y = yModele + saut;
     // Le modèle du joueur balance bras et jambes en marchant.
-    if (animeJoueur) animJoueur!.jouer(mouvementDeplacement(enLAir(vert) ? Math.max(perso.vitesse, R.vitesseCourse) : perso.vitesse), dt); // en l'air : la pose de course
+    if (animeJoueur) animJoueur!.jouer(mouvementDeplacement(vert.etat === 'vol' ? 0 : enLAir(vert) ? Math.max(perso.vitesse, R.vitesseCourse) : perso.vitesse), dt); // en l'air : la pose de course ; sous le parachute, suspendu
     else animJoueur?.arreter();
     if (pantinJoueur && !tenu() && !animeJoueur) {
       pasJoueur = perso.vitesse && !roule ? pasJoueur + perso.vitesse * dt * R.personnage.marche.cadence : 0;
       poserPantin(pantinJoueur, balancement(pasJoueur, !!perso.vitesse && !roule)); // sur la trottinette, il se tient droit
     }
     // Le zoom suit ce que fait le joueur : rapproché devant une fenêtre, plus large loin de tout.
-    zoom = rapprocherZoom(zoom, zoomVoulu(perso, presents, fige || (!!devant && ouvreFenetre(devant)), !!lieu.limite), dt);
+    zoom = rapprocherZoom(zoom, zoomVoulu(perso, presents, fige || (!!devant && ouvreFenetre(devant)), !!lieu.limite) / (vert.etat === 'vol' ? R.parachute.camera : 1), dt); // en vol, la vue s'élargit
     // Pendant l'action de lutte, la vue suit les deux lutteurs (elle glisse vers le personnage, puis revient).
     {
       const a = tenu() ? actionJouee : null, cad = cadrageAction(!!a), vite = Math.min(1, dt * 5);
@@ -1861,12 +1897,16 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       options.devant?.(fenetre ? proche : null);
     }
     // Rien devant, dehors, à pied : le gros bouton devient « Sauter » (Corentin, 14/12/2026 ; src/moteur/saut.ts).
-    if (!devant) {
-      const mode = !fige && boutonSauter(null, lieu, roule) ? 'saut' : '';
+    // En tombant de haut avec le parachute : « Parachute » ; en vol : « Redescendre » (src/moteur/parachute.ts).
+    const vol = fige ? null : boutonVol(vert, aParachute);
+    if (!devant || vol || modeBulle === 'parachute' || modeBulle === 'redescendre') {
+      const mode = vol ?? (!devant && !fige && boutonSauter(null, lieu, roule) ? 'saut' : '');
       if (mode !== modeBulle) {
         modeBulle = mode;
-        if (mode) montrerSauter();
-        bulle.classList.toggle('saut', !!mode);
+        if (mode === 'saut') montrerSauter();
+        else if (mode === 'parachute' || mode === 'redescendre') montrerVol(mode);
+        else if (devant) { bulle.textContent = motAction(devant); bulle.setAttribute('aria-label', verbePont(devant, LIEUX) ?? verbeDe(devant)); modeBulle = 'action'; }
+        bulle.classList.toggle('saut', modeBulle !== 'action' && !!mode);
       }
     }
     bulle.hidden = !modeBulle;
@@ -1911,9 +1951,22 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // Les éléments à ne plus montrer (un fantôme battu) : le lieu est redessiné s'il en contient un, sans déplacer le joueur.
     // Pour les essais : figer le ciel à une date et une heure (null : l'heure du téléphone).
     heure(date: Date | null) { heureForcee = date; reglerCiel(); },
-    rouler(oui: boolean) { roule = oui && peutRouler(lieu); trottinette.visible = roule; if (roule) vert = auSol(); return roule; },
+    rouler(oui: boolean) { if (oui && enLAir(vert)) return roule; roule = oui && peutRouler(lieu); trottinette.visible = roule; if (roule) vert = auSol(); return roule; }, // pas de véhicule en l'air
     courir(oui: boolean) { court = oui; },
     saut() { return vert; },
+    parachute(oui: boolean, couleurs: readonly [string, string] | null = null) {
+      aParachute = oui;
+      if (couleurs) couleurs.forEach((c, i) => matsToile[i].color.set(c));
+    },
+    monterToit() { // l'ascenseur du toit de New York : le joueur est posé sur le toit, perché (src/moteur/parachute.ts)
+      if (!lieu.ville) return false;
+      const t = toitNewYork(lieu.ville.immeubles);
+      if (!t) return false;
+      perso = { ...perso, x: t.toit.x, z: t.toit.z, angle: 0, vitesse: 0 };
+      vert = { etat: 'perche', y: t.toit.y, vy: 0, grimpe: null, secondFait: false };
+      solVu = marche(perso.x, perso.z) + vert.y;
+      return true;
+    },
     // La caméra et la forme du monde choisies par le joueur (réglage dans la Maison de Coco).
     holo(e: HTMLElement | null, pres: string | null = null) {
       if (holoSuivi && holoSuivi.e !== e) holoSuivi.e.remove();

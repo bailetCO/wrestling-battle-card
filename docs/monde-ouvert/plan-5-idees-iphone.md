@@ -17,7 +17,11 @@ trottinette (pleine vitesse et × 1,3).
 - **Mouvement** : saut simple d'abord (arc du corps avec la pose de course ; montée rapide pour grimper). Une vraie
   animation viendra plus tard.
 
-## 3. Le parachute
+## 3. Le parachute — FAIT (14/12, branche claude/beautiful-cori-vkhp6x)
+- Choix tranchés la nuit : toit = One World Trade Center (48 m), porte « Ascenseur du toit » au pied, Darius à côté
+  (au sol, pas sur le toit) ; quête Yalouz = toile Cocoach (rouge et or, exclusive), quête Darius = toile WBC (or et bleu) ;
+  changer de toile = reparler à celui qui l'a donnée (pas encore d'écran dans le Sac) ; pas de véhicule en l'air ;
+  « Redescendre » = descente rapide 9 m/s ; trottinette et quad déjà inscrits au catalogue pour l'étape 4.
 - **Décollage** : depuis le haut des sommets à sentier, et depuis le toit d'un gratte-ciel de New York (porte
   « Toit »). Sauter dans le vide depuis là fait apparaître le bouton Parachute.
 - **Obtention** : par une quête, à deux endroits (le premier fait le donne ; l'autre donne un skin exclusif) :

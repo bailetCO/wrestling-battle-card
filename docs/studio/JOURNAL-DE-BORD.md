@@ -754,3 +754,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Réparé en passant : les murs des immeubles de New York avaient tous 1 m de haut dans les collisions (`solidesVille`) ;
   ils ont maintenant leur vraie hauteur (sinon on aurait sauté par-dessus).
 - Prévu pour l'étape 3 : l'état « vol » existe déjà dans `EtatSaut` (le parachute y branchera ses règles).
+
+### 14/12/2026 — Le parachute (étape 3 des idées iPhone, branche claude/beautiful-cori-vkhp6x)
+- Fait : bouton « Parachute » en tombant de 6 m ou plus, vol lent dirigé au doigt, « Redescendre », atterrissage.
+  Catalogue `REGLES.equipements` (équipements + skins + quêtes, prêt pour le stand de véhicules) et champ de sauvegarde
+  `equipements` qui garde l'inconnu. Deux quêtes annexes (Yalouz après la mission 5, Darius au toit de New York).
+- Appris : le cœur des sommets bloque la marche ; en l'air on utilise un terrain sans sommets (`bordEnLAir`) et on garde
+  l'altitude vraie quand le sol change sous les pieds (`garderAltitude`), sinon le saut du haut d'un sommet ne « tombe » pas.
+- Vérifié sur iPhone virtuel : New York, toit → saut → Parachute → vol → Redescendre → posé (photos du scratchpad).
+  Le scénario Montagne a montré le bouton Parachute une fois sur deux essais (geste simulé fragile) : à toucher en vrai.
+- Fragile : Darius n'est pas sur le toit ; pas d'écran de choix des toiles dans le Sac ; robot non relancé.
+- Non fait (bonus) : barrières de la piste de l'Île principale solides et sautables.
+

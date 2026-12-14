@@ -196,3 +196,6 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
 - 14/12/2026 : 8 images des 5 idées iPhone (§ 7 : saut, grimper, parachute, redescendre, online, stand de véhicules, quad, parachute de Cocoach), Higgsfield GPT Image 2.6 avec les icônes du jeu en référence.
 - 14/12/2026 : le gros bouton d'action devient « Sauter » quand rien n'est devant le joueur (§ 5) : pas de 4e bouton dans le
   coin du pouce droit (choix de Corentin). Icône attendue : `public/ui/or-email/sauter.webp` (fond transparent, style des icônes du jeu).
+- 14/12/2026 : le gros bouton d'action devient aussi « Parachute » puis « Redescendre » (§ 5, `pointerdown`), icônes
+  `parachute.webp` et `redescendre.webp` avec un dessin au trait en secours. Toile 3D en fuseaux alternés : or et bleu
+  (WBC) ou rouge et or (Cocoach), suspentes fines ; la caméra recule pendant le vol.
