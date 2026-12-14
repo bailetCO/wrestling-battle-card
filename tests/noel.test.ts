@@ -231,8 +231,9 @@ test('premier défi d\'un créateur réussi = sa carte ; rattrapage dans la boî
 
 test('série Noël : statistiques et actions de leur rareté, un modèle différent pour chaque carte', async () => {
   const { CARTES_NOEL, SERIE_NOEL, CHAMPIONS, LUTTEURS } = await import('../src/moteur/config');
-  // Yalouz et Yanis (14/12/2026) reprennent les modèles des deux cartes easter egg (jamais dévoilées) : seule exception.
-  const modeles = SERIE_NOEL.filter((c) => c.attente !== 'easter egg').map((c) => c.modele);
+  // Yalouz et Yanis (14/12/2026) reprennent les modèles des cartes easter egg : TEAM NEMEA (jamais dévoilée) et Cocoach
+  // WBC Game (dévoilée finalement le 15/12, Corentin, 14/12/2026). Exceptions : la carte easter egg, et Yanis / Cocoach WBC.
+  const modeles = SERIE_NOEL.filter((c) => c.attente !== 'easter egg' && c.id !== 'noel-yanis').map((c) => c.modele);
   assert.equal(new Set(modeles).size, modeles.length, 'deux cartes Noël ont le même modèle');
   for (const c of SERIE_NOEL) {
     if (c.modele === 'cocoach') continue;
@@ -334,7 +335,7 @@ test('StickiFlo (03/12/2026) : lutteur connu du Pôle Nord, groupe maillot de No
   assert.deepEqual([numeroSerie('noel-stickiflo', 'legendaire')?.numero, numeroSerie('noel-stickiflo', 'champion')?.numero], [19, 20]); // après Jo, Rifat et Améline
 });
 
-test('groupe WBC : Johnny et Marwan cachés jusqu\'au mardi 15 décembre ; Cocoach WBC Game et TEAM NEMEA gardés pour un easter egg (07/12/2026)', async () => {
+test('groupe WBC : Johnny, Marwan et Cocoach WBC Game cachés jusqu\'au mardi 15 décembre ; TEAM NEMEA gardée pour un easter egg (07/12 et 14/12/2026)', async () => {
   const { CARTES_NOEL } = await import('../src/moteur/config');
   const { cartesNoelDevoilees } = await import('../src/page/noel');
   const { numeroSerie } = await import('../src/page/series');
@@ -343,11 +344,12 @@ test('groupe WBC : Johnny et Marwan cachés jusqu\'au mardi 15 décembre ; Cocoa
     assert.equal(c.familleNoel, 'wbc', id);
     assert.equal(c.familleSpeciale, 'feinte', id);
     assert.ok(!cartesNoelDevoilees('2026-12-14').some((l) => l.id === id), `${id} caché avant le 15`);
-    const easter = id === 'noel-cocoach-wbc' || id === 'noel-jo-nemea';
+    const easter = id === 'noel-jo-nemea';
     assert.equal(cartesNoelDevoilees('2026-12-15').some((l) => l.id === id), !easter, `${id} ${easter ? 'jamais dévoilé (easter egg)' : 'dévoilé le 15'}`);
   }
-  // Yalouz et Yanis prennent les places 25 à 28 (07/12/2026) ; les cartes easter egg passent après eux.
-  assert.deepEqual(['noel-johnny', 'noel-marwan', 'noel-yalouz', 'noel-yanis', 'noel-cocoach-wbc', 'noel-jo-nemea'].flatMap((id) => ['legendaire', 'champion'].map((r) => numeroSerie(id, r as 'legendaire' | 'champion')?.numero)), [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]);
+  // Yalouz et Yanis prennent les places 25 à 28 (07/12/2026), puis Cocoach WBC Game et JO & PROZIS (dévoilées le
+  // 15/12) ; TEAM NEMEA, l'easter egg, en dernier (14/12/2026).
+  assert.deepEqual(['noel-johnny', 'noel-marwan', 'noel-yalouz', 'noel-yanis', 'noel-cocoach-wbc', 'noel-jo-prozis', 'noel-jo-nemea'].flatMap((id) => ['legendaire', 'champion'].map((r) => numeroSerie(id, r as 'legendaire' | 'champion')?.numero)), [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34]);
 });
 
 test('sponsors Yalouz (Corentin, 07/12/2026) : Yalouz père et Yanis, « Sponsor · France 🇫🇷 », groupe WBC dévoilé le 15 décembre', async () => {
@@ -364,8 +366,8 @@ test('sponsors Yalouz (Corentin, 07/12/2026) : Yalouz père et Yanis, « Sponsor
     assert.ok(!cartesNoelDevoilees('2026-12-14').some((l) => l.id === id), `${id} caché avant le 15`);
     assert.ok(cartesNoelDevoilees('2026-12-15').some((l) => l.id === id), `${id} dévoilé le 15`);
   }
-  // Groupe WBC visible des joueurs : Johnny, Marwan, Yalouz, Yanis.
-  assert.deepEqual(cartesNoelDevoilees('2026-12-15').filter((l) => l.familleNoel === 'wbc').map((l) => l.id), ['noel-johnny', 'noel-marwan', 'noel-yalouz', 'noel-yanis']);
+  // Groupe WBC visible des joueurs (14/12/2026) : Johnny, Marwan, Yalouz, Yanis, Cocoach WBC Game, JO & PROZIS.
+  assert.deepEqual(cartesNoelDevoilees('2026-12-15').filter((l) => l.familleNoel === 'wbc').map((l) => l.id), ['noel-johnny', 'noel-marwan', 'noel-yalouz', 'noel-yanis', 'noel-cocoach-wbc', 'noel-jo-prozis']);
 });
 
 test('nouvelles cartes Noël (groupe WBC) : puissance minimum et 3 points d\'écart au plus (Corentin, 06/12/2026)', async () => {
@@ -380,16 +382,16 @@ test('nouvelles cartes Noël (groupe WBC) : puissance minimum et 3 points d\'éc
   }
 });
 
-test('JO & PROZIS : dans le jeu, mais jamais dévoilée tant que l\'accord de Prozis n\'est pas confirmé (Corentin, 06/12/2026)', async () => {
+test('JO & PROZIS : accord de Prozis confirmé (Corentin, 14/12/2026), dévoilée le 15 décembre avec le groupe WBC', async () => {
   const { CARTES_NOEL, SERIE_NOEL } = await import('../src/moteur/config');
   const { cartesNoelDevoilees, devoileeLe } = await import('../src/page/noel');
   const c = CARTES_NOEL.find((l) => l.id === 'noel-jo-prozis')!;
   assert.equal(c.nom, 'JO & PROZIS');
   assert.equal(c.familleNoel, 'wbc');
-  assert.ok(SERIE_NOEL.find((x) => x.id === 'noel-jo-prozis')!.attente, 'en attente');
-  assert.ok(!devoileeLe('noel-jo-prozis', '2026-12-31'));
-  assert.ok(!cartesNoelDevoilees('2026-12-31').some((l) => l.id === 'noel-jo-prozis'));
-  assert.ok(cartesNoelDevoilees('2026-12-31').some((l) => l.id === 'noel-johnny'), 'les autres cartes WBC restent dévoilées');
+  assert.equal(SERIE_NOEL.find((x) => x.id === 'noel-jo-prozis')!.attente, undefined);
+  assert.ok(!devoileeLe('noel-jo-prozis', '2026-12-14'));
+  assert.ok(devoileeLe('noel-jo-prozis', '2026-12-15'));
+  assert.ok(cartesNoelDevoilees('2026-12-31').some((l) => l.id === 'noel-jo-prozis'));
 });
 
 test('nouveaux créateurs (06/12/2026) : mention « Coach » pour les 4 coachs, « MMA Champion » pour Virgil et Axel', async () => {

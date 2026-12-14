@@ -3000,6 +3000,11 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
   Feinte, renfort +6 %) : une action de chaque famille, une feinte chacun, aucun jeu déjà pris dans la famille WBC.
   Puissance mesurée avec les règles actuelles : Yalouz 70 puis 74, Yanis 70 puis 75 (Johnny 69 puis 74). Leur carte
   débloque leur **skin** du monde (modèles 3D `yalouz` et `yanis`, image : le visage de la carte Noël).
+- **JO & PROZIS et Cocoach WBC Game dévoilées** (Corentin, 14/12/2026) : l'accord de Prozis est donné ; JO & PROZIS et
+  Cocoach WBC Game sortent de l'attente et sont dévoilées le mardi 15 décembre avec le groupe maillot WBC (6 cartes :
+  Johnny, Marwan, Yalouz, Yanis, Cocoach WBC Game ❄ 029/030, JO & PROZIS ❄ 031/032). Seule **TEAM NEMEA** reste gardée
+  pour l'easter egg, rangée en dernier (❄ 033/034). Cocoach WBC Game et Yanis partagent le modèle de Turquie (chiffres et
+  actions différents) : 2e exception à « un modèle par carte » dans la série, après StickiFlo.
 
 ## Bannière de la bêta 2.0 sur l'accueil (0.124.2, Corentin, 10/12/2026)
 - Une bannière « Nouveau · Bêta 2.0 — Le monde ouvert » (bouton « Tester → ») s'affiche **pour tous les joueurs**, en
