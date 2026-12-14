@@ -5,6 +5,28 @@ Les idées « à faire » sont réalisées puis décrites dans le cahier des cha
 
 ## En attente
 
+### Monde ouvert : corrections et améliorations notées sur iPhone (Corentin, 14/12/2026) — après le versement des branches en cours
+À faire quand les discussions en cours (combats 3D, Yalouz et Yanis) ont fini et versé leur branche. Capture d'origine :
+mission 4 « Le premier pont » sur le pont de l'Île Montagne.
+- **À corriger : la bande de mission principale prend trop de place.** Toucher l'étoile replie la mission dans l'étoile ;
+  la retoucher la déplie. L'état replié est gardé (sauvegarde ou réglage), et une nouvelle mission se montre dépliée une fois.
+- **À corriger : le bouton Courir ne fait pas courir.** Aujourd'hui il faut le tenir ET glisser le doigt
+  (`REGLES.monde`, commentaire « COURIR »). Attendu : un appui active la course, le joueur court dès qu'il avance ;
+  un nouvel appui la coupe.
+- **Nouveau : bouton Sauter.** Le joueur saute par-dessus les petits éléments. Un second appui en l'air = **grimper**
+  sur les éléments plus grands (rochers, murets, toits bas). Chiffres (hauteur, portée, ce qui se grimpe) dans `config.ts`.
+- **Nouveau : le parachute 🪂.** En hauteur (montagne, grand bâtiment), sauter dans le vide fait apparaître le bouton
+  Parachute : le joueur plane au-dessus de la ville. Pendant le vol, le bouton Sauter devient **Redescendre** : un appui
+  et il atterrit, le parachute se range, il remarche, court et saute normalement.
+- **Nouveau (ou à vérifier) : un stand de véhicules.** Un petit stand pour acheter les véhicules débloquables (quad,
+  trottinette, skate, vélo, buggy, 4×4, pirogue…) et les utiliser sur toutes les cartes. Plusieurs véhicules : on change
+  en restant appuyé sur le bouton du véhicule à l'écran, ou dans le menu ou les réglages déjà prévus. À relier à
+  `histoire-guidee.md` (un véhicule gagné par quête dans chaque destination) : le stand vend ceux déjà débloqués, ou
+  tous ? Question à poser à Corentin.
+- **Nouveau : une zone « Online » au Hall.** Le joueur combat directement en ligne (classé et les autres modes en ligne)
+  sans passer par l'histoire, comme dans les jeux où le mode en ligne et le mode histoire sont indépendants. À relier
+  au guidage : les quêtes en ligne restent secondaires dans l'histoire.
+
 ### Jouer en paysage (Corentin, 14/12/2026) — plus tard
 - **Mode paysage au choix** : un réglage dans les paramètres (« Portrait / Paysage ») ; le jeu adapte ses écrans au
   téléphone couché. Aujourd'hui le jeu se joue en portrait seulement (écran « Remets ton téléphone droit », corrigé le
