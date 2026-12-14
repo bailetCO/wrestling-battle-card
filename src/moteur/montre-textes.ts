@@ -534,6 +534,8 @@ export const MOTS_MISSIONS = {
   mission: 'Mission',
   plusSuivies: '{n} autres quêtes suivies, dans la Montre',
   ouvrir: 'ouvrir mes missions',
+  ranger: 'Ranger la mission (seule l’étoile reste)',
+  deranger: 'Afficher la mission',
   secondaires: 'Quêtes secondaires suivies',
   autres: 'Autres quêtes',
   aucune: 'Aucune autre quête pour l’instant : elles arrivent en parlant aux gens de l’archipel.',

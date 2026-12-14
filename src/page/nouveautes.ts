@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.128.2';
+export const VERSION = '0.128.3';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.128.3',
+    date: '2026-12-14',
+    lignes: [
+      'Monde : touche l’étoile de ta mission principale pour ranger la bande en haut de l’écran ; retouche-la pour la revoir.',
+      'Ton choix est gardé. Bande rangée, une nouvelle mission se montre quelques secondes, puis se range.',
+    ],
+  },
   {
     version: '0.128.2',
     date: '2026-12-14',

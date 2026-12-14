@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  MOTS_MISSIONS, REGLES, SECONDAIRES_MISSIONS, faitsMontreVides, lireMissions, missionPrincipale, missionsVides, nePlusSuivre, pastillesMonde, secondairesDisponibles,
+  MOTS_MISSIONS, REGLES, basculerRubanMission, lireRubanMission, voirRubanMission, vueRubanMission, SECONDAIRES_MISSIONS, faitsMontreVides, lireMissions, missionPrincipale, missionsVides, nePlusSuivre, pastillesMonde, secondairesDisponibles,
   secondairesSuivies, signesMissions, suivreMission, versCible, type FaitsMissions, type Mission,
 } from '../src/moteur';
 import { LIEUX } from '../src/monde/lieux';
@@ -160,4 +160,23 @@ test('Sauvegarde : un champ ajouté par une version plus récente est gardé, pa
   assert.deepEqual(relue.missions?.futur, [1, 2]);
   assert.equal((relue as unknown as Record<string, unknown>).champFutur, 'ok');
   assert.equal(depuisSauvegarde(JSON.parse(JSON.stringify(c))).missions, undefined);
+});
+
+test('Ruban de mission : l\'étoile le range et le déplie, une nouvelle mission se montre dépliée une fois', () => {
+  const vide = lireRubanMission(null);
+  assert.deepEqual(vueRubanMission(vide, 'sbh:1'), { rangee: false, nouvelle: false }); // au départ : déplié
+  const rangee = basculerRubanMission(vide, 'sbh:1', false); // l'étoile touchée : rangé
+  assert.deepEqual(vueRubanMission(rangee, 'sbh:1'), { rangee: true, nouvelle: false });
+  assert.deepEqual(vueRubanMission(lireRubanMission(JSON.parse(JSON.stringify(rangee))), 'sbh:1').rangee, true); // gardé
+  // Une nouvelle mission : dépliée une fois, puis vue, et le ruban se range de nouveau.
+  assert.deepEqual(vueRubanMission(rangee, 'sbh:2'), { rangee: false, nouvelle: true });
+  const vue = voirRubanMission(rangee, 'sbh:2');
+  assert.deepEqual(vueRubanMission(vue, 'sbh:2'), { rangee: true, nouvelle: false });
+  // Retouchée : dépliée, et elle le reste pour les missions suivantes.
+  const depliee = basculerRubanMission(vue, 'sbh:2', true);
+  assert.deepEqual(vueRubanMission(depliee, 'sbh:3'), { rangee: false, nouvelle: false });
+  // Illisible : déplié ; un champ inconnu (version plus récente) est gardé.
+  assert.equal(lireRubanMission({ rangee: 'oui' }).rangee, false);
+  assert.equal((basculerRubanMission(lireRubanMission({ rangee: true, futur: 1 }), 'x', true) as unknown as { futur: number }).futur, 1);
+  assert.ok(REGLES.orEmail.mission.nouvelleS > 0);
 });
