@@ -788,3 +788,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   il faut la poser avant le chargement (`addInitScript`). Et enlever une fenêtre à la main laisse la scène figée :
   rappeler `figer(false)`.
 
+
+### 15/12/2026 (nuit) — Lot « 5 idées iPhone » fini, en chef d'orchestre
+- Les 5 étapes (Courir, Sauter et grimper, Parachute, Stand de véhicules, porte Online) codées sur
+  `claude/beautiful-cori-vkhp6x`, une étape par agent (2 à la fois au plus), chaque rendu relu (photos) avant la suivante.
+  Plan et réponses de Corentin : `docs/monde-ouvert/plan-5-idees-iphone.md`. 2 336 tests réussis.
+- Rapport en diaporama pour Corentin : https://claude.ai/artifact/FKpa8Dtr3J8f5AY1FDVoes (questions à trancher, séance iPhone).
+- Appris : deux agents peuvent avancer en même temps sur la même branche s'ils touchent des fichiers différents et
+  n'ajoutent que leurs fichiers (jamais `git add -A`) ; un agent qui lance les tests pendant que l'autre écrit voit des
+  échecs qui ne sont pas les siens : tester sur une copie propre (fait par l'agent de l'étape 5).
+- Appris : nommer l'image avant de coder le bouton (le code cherchait `sauter.webp`, l'image s'appelait `saut.webp`).
