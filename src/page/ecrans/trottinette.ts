@@ -36,6 +36,8 @@ function peindre() {
 
 /** Le quad vient d'être réparé, un véhicule acheté, ou la sauvegarde change : le bouton se met à jour. */
 export const repeindreTrottinette = (): void => peindre();
+/** Monter sur le véhicule choisi, ou en descendre, sans toucher le bouton (le défi du skateur) : rend vrai s'il roule. */
+export function poserSurVehicule(oui: boolean): boolean { dessus = monter?.(oui) ?? false; peindre(); return dessus; }
 
 function fermerChoix() { choix?.remove(); choix = null; }
 

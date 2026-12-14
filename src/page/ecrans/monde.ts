@@ -83,7 +83,8 @@ import { MOTS_MISSIONS, MOTS_MONTRE, basculerRubanMission, lireRubanMission, voi
 import { aliasTraces, appliquerTraces, avancerTracesCollection, faitsTraces, tracesDe } from '../traces';
 import { jouerDialogueTraces } from './traces-monde';
 import { brancherGestesMissions, brancherMissions, dessinMissions, type VueMissions } from './missions-monde';
-import { majBoutonTrottinette, poserBoutonTrottinette, repeindreTrottinette } from './trottinette';
+import { majBoutonTrottinette, poserBoutonTrottinette, poserSurVehicule, repeindreTrottinette } from './trottinette';
+import { avancerDefi, commencerDefi, progresDefi, QUETE_DEFI_SKATE, type DefiSkate, type FinDefi } from '../../moteur/defi-skate';
 import { annoncerLieu, feter, rideau } from '../or-email';
 import { phraseSuivante } from '../chargement';
 import { annoncerMission, brancherMontre, entrerMontre, majRondMontre, ouvrirMontre, poserRondMontre, signalerFermeMontre, veillerMontre } from './montre';
@@ -183,6 +184,7 @@ let defiIle: number | null = null; // le fantôme de l'Île des Lutteurs dont le
 // Ce que montre la mini-carte : les endroits « à faire » du lieu, et les éléments cachés (mis à jour avec le monde).
 let miniAFaire: ReadonlySet<string> = new Set(), miniCaches: ReadonlySet<string> = new Set();
 let defiGardien: string | null = null; // le fantôme de pont dont le défi est affiché
+let defiSkate: { e: DefiSkate; minuteur: number } | null = null; // le défi du skateur en cours (src/moteur/defi-skate.ts)
 let devantMoi: Batiment | null = null; // l'élément devant lequel le joueur se tient (sa petite fenêtre est affichée)
 // L'action de lutte du joueur (Corentin, 10/12/2026 ; règles : src/moteur/action-monde.ts) : le personnage à portée
 // (son bouton est affiché), et combien de fois chacun l'a subie depuis que le joueur est dans ce lieu (ses phrases
@@ -289,6 +291,7 @@ window.addEventListener('pagehide', quitter);
 export function arreterMonde() {
   noterPosition();
   if (enCours) memo = enCours.etat();
+  if (defiSkate) { clearInterval(defiSkate.minuteur); defiSkate = null; }
   oterHolo(); enCours?.arreter();
   enCours = null; noterSceneSkins(null);
   clearTimeout(minuteur);
@@ -921,6 +924,7 @@ function agir(c: Choix, titre: string) {
     case 'equipementQuete': {
       const q = c.arg ? queteEquipement(c.arg) : undefined;
       if (!q) return oterPetite();
+      if (q.id === QUETE_DEFI_SKATE && !defiSkate) return lancerDefiSkate(); // le skate se gagne en relevant son défi
       const r = finirQuete(S.collection.equipements, q.id);
       S.collection.equipements = r.etat; sauver(S.collection); reglerParachute(); reglerVehicules(); majGuidage(); jouer('pop');
       return ouvrirPetite({ nom: devantMoi?.nom ?? '', visage: devantMoi ? visageEquipement(devantMoi.id) : null, humeur: 'content', texte: r.nouveau ? q.merci : REGLES.equipements.mots.choisie.replace('{nom}', skinChoisi(r.etat, q.donne)?.nom ?? ''), choix: [] });
@@ -1872,12 +1876,44 @@ function faitsMissions(): FaitsMissions {
 /** Les véhicules (src/moteur/vehicules.ts) : le garage du joueur (débloqués, achetés au stand, choisi) et les couleurs
  *  des allures choisies, pour le bouton Véhicule et la scène. */
 function reglerVehicules() {
-  const e = S.collection.equipements, debloques = vehiculesDebloques(e, aLeQuad(S.collection.traces));
+  const e = S.collection.equipements, debloques = [...vehiculesDebloques(e, aLeQuad(S.collection.traces)), ...(defiSkate ? ['skate'] : [])];
   const couleurs: Record<string, readonly [string, string]> = {};
   for (const o of tousLesVehicules()) { const c = skinChoisi(e, o.id)?.couleurs ?? o.skins[0]?.couleurs; if (c) couleurs[o.id] = c; }
   // Aperçu d'essai : tous les véhicules, « à venir » compris, déjà achetés (Corentin, 15/12/2026).
-  reglerGarage(versionApercu ? garageEssai(e?.vehicule ?? null) : garageDe(e, debloques), couleurs);
+  const g = versionApercu ? garageEssai(e?.vehicule ?? null) : garageDe(e, debloques);
+  reglerGarage(defiSkate ? { ...g, choisi: 'skate' } : g, couleurs); // pendant le défi du skateur : sur le skate prêté
   repeindreTrottinette();
+}
+/** Le défi du skateur (src/moteur/defi-skate.ts) : il prête son skate ; un tour du Tapis des amis à temps le fait gagner. */
+function lancerDefiSkate() {
+  const D = REGLES.monde.defiSkate;
+  oterPetite();
+  defiSkate = { e: commencerDefi(performance.now()), minuteur: window.setInterval(avancerDefiSkate, D.pas) };
+  reglerVehicules(); poserSurVehicule(false); poserSurVehicule(true);
+  jouer('pop'); noteMonde(D.mots.depart);
+}
+function avancerDefiSkate() {
+  if (!defiSkate) return;
+  if (!enCours || idLieu !== 'newyork') return finirDefiSkate('loin');
+  const t = performance.now(), r = avancerDefi(defiSkate.e, enCours.etat(), t);
+  defiSkate.e = r.etat;
+  if (r.fin) return finirDefiSkate(r.fin);
+  const p = progresDefi(r.etat, t);
+  noteMonde(REGLES.monde.defiSkate.mots.progres.replace('{p}', String(p.pourcent)).replace('{s}', String(p.secondes)));
+}
+function finirDefiSkate(fin: Exclude<FinDefi, null> | 'loin') {
+  if (!defiSkate) return;
+  clearInterval(defiSkate.minuteur); defiSkate = null;
+  if (enCours) poserSurVehicule(false);
+  reglerVehicules();
+  if (fin !== 'gagne') { noteMonde(REGLES.monde.defiSkate.mots[fin]); return; }
+  const q = queteEquipement(QUETE_DEFI_SKATE);
+  if (!q) return;
+  const r = finirQuete(S.collection.equipements, q.id);
+  S.collection.equipements = r.etat; sauver(S.collection); reglerVehicules(); majGuidage(); jouer('pop');
+  const skateur = REGLES.monde.newYork.habitants.find((h) => h.id === q.perso);
+  // Modale : le joueur est loin du skateur, une fenêtre simple se refermerait aussitôt.
+  ouvrirPetite({ nom: skateur?.nom ?? '', visage: skateur ? visageDe(skateur.id) : null, humeur: 'content', texte: q.merci, choix: [], modale: true });
 }
 /** Le parachute (src/moteur/parachute.ts, src/moteur/equipements.ts) : la scène sait si le joueur l'a, et la toile choisie. */
 function reglerParachute() {

@@ -70,3 +70,28 @@ test('en pirogue, le monde en boule s’aplatit : l’île reste visible du larg
   assert.equal(rayonEnPirogue(0), 0, 'un monde plat reste plat');
   assert.equal(rayonEnPirogue(5000), 5000, 'un monde presque plat ne change pas');
 });
+
+// Les lacs de Central Park et la caméra sur l'eau (Corentin, 14/12/2026).
+test('les lacs de Central Park : on y met la pirogue depuis la rive, elle reste dedans, on descend au bord', async () => {
+  const { lacsDuLieu, lacProche, tenirDansLac, peutDebarquerLac, poseSurRive } = await import('../src/moteur/pirogue');
+  const lacs = lacsDuLieu('newyork'), L = REGLES.monde.pirogue.lacs;
+  assert.equal(lacs.length, 3);
+  assert.deepEqual(lacsDuLieu('ile'), [], 'pas de lac sur les îles');
+  const res = lacs.find((l) => l.nom === 'Le Réservoir')!;
+  assert.equal(lacProche(lacs, { x: res.x + res.r + 2, z: res.z })?.nom, 'Le Réservoir', 'depuis la rive');
+  assert.equal(lacProche(lacs, { x: res.x + res.r + 20, z: res.z }), null, 'trop loin');
+  const dedans = tenirDansLac(res, { x: res.x + res.r + 2, z: res.z });
+  assert.ok(Math.abs(Math.hypot(dedans.x - res.x, dedans.z - res.z) - (res.r - L.bord)) < 1e-9, 'posé dans l’eau, à distance de la rive');
+  assert.deepEqual(tenirDansLac(res, { x: res.x, z: res.z }), { x: res.x, z: res.z }, 'au milieu, rien ne change');
+  assert.equal(peutDebarquerLac(res, { x: res.x, z: res.z }), false, 'pas au milieu du lac');
+  assert.equal(peutDebarquerLac(res, dedans), true, 'au bord, oui');
+  const pied = poseSurRive(res, dedans);
+  assert.ok(Math.hypot(pied.x - res.x, pied.z - res.z) > res.r, 'il descend sur la rive, hors de l’eau');
+});
+
+test('sur l’eau, la caméra se penche moins et reste plus près', async () => {
+  const { cameraEnPirogue } = await import('../src/moteur/pirogue');
+  const C = REGLES.monde.pirogue.camera;
+  assert.deepEqual(cameraEnPirogue(0.42, 0.5), { tangage: C.tangage, zoom: C.zoom });
+  assert.deepEqual(cameraEnPirogue(0.1, 1.2), { tangage: 0.1, zoom: 1.2 }, 'déjà à plat et près : rien ne change');
+});

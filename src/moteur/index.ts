@@ -31,6 +31,7 @@ export * from './saut';
 export * from './parachute';
 export * from './equipements';
 export * from './vehicules';
+export * from './defi-skate';
 export * from './maman-coco';
 export * from './papa-coco';
 export * from './toto';

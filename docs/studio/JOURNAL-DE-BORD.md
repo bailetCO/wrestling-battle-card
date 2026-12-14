@@ -836,3 +836,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   débloque (`vehiculesDebloques`, src/moteur/vehicules.ts, testée).
 - Appris : un nouveau personnage se pose à côté des autres éléments à toucher ; sinon la bulle choisit le plus proche
   (le pêcheur était d'abord dans la cabane du Port, le skateur trop près du Mur des amis). Vérifier au doigt.
+
+### 14/12/2026 — Les quatre points connus des véhicules (discussion « véhicules »)
+- Fait : caméra en pirogue (horizon visible au large : tangage 0,1, recul 1,1 — 0,24/0,85 plongeait encore) ; pirogue
+  sur les lacs de Central Park (mise à l'eau, rive, descente) ; icônes définitives Toit / Ascenseur (Higgsfield, trottinette
+  du jeu en référence, fond retiré) ; vrai défi du skateur (un tour du Tapis des amis en 45 s, `src/moteur/defi-skate.ts`).
+- Appris : une fenêtre ouverte loin de tout personnage (fin d'un défi) doit être `modale`, sinon la bulle de proximité
+  la referme aussitôt. Vu seulement à l'essai dans le navigateur, pas par les tests.
+- Point fragile : le tour du skate se mesure à l'angle autour du centre ; un `placer` (téléportation) compte comme un
+  grand pas. Sans effet en jeu (on roule), mais à savoir pour les essais automatiques.

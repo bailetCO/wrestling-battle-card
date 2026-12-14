@@ -2400,8 +2400,8 @@ export const REGLES = {
     // toit, à `bord` m du côté où il était. Sur un toit, le bouton « Ascenseur » le fait redescendre au pied de
     // l'immeuble (à `recul` m de la façade). Il peut aussi sauter : avec le parachute ouvert, il plane ; sans parachute
     // ouvert, une chute d'au moins `chute.hauteur` m l'écrase au sol : il reste allongé `chute.dureeMs` ms, puis se relève.
-    toits: { hautMin: 18, portee: 2.5, bord: 1.5, recul: 1.2, monter: { mot: 'Toit', aide: 'Monter sur le toit par l’ascenseur', image: 'ui/or-email/grimper.webp' },
-      descendre: { mot: 'Ascenseur', aide: 'Redescendre par l’ascenseur', image: 'ui/or-email/redescendre.webp' },
+    toits: { hautMin: 18, portee: 2.5, bord: 1.5, recul: 1.2, monter: { mot: 'Toit', aide: 'Monter sur le toit par l’ascenseur', image: 'ui/or-email/toit.webp' },
+      descendre: { mot: 'Ascenseur', aide: 'Redescendre par l’ascenseur', image: 'ui/or-email/ascenseur.webp' },
       chute: { hauteur: 6, dureeMs: 1800, releve: 500, mot: 'Aïe ! Sans parachute, ça fait mal… Le coach se relève.' } },
     // La pirogue sur l'eau (Corentin, 14/12/2026 ; règles : src/moteur/pirogue.ts). Elle ne va que sur l'eau : autour
     // de chaque île de l'archipel, et à New York sur l'Hudson, l'East River et la baie. `large` : jusqu'où elle s'éloigne
@@ -2411,8 +2411,21 @@ export const REGLES = {
     // barrière de l'autoroute (z). `flotte` : la hauteur du joueur assis dans la pirogue, par rapport au sol de la terre.
     // `globe` : sur la pirogue, le monde en boule s'aplatit (rayon d'au moins `globe` m, en douceur) : avec la « petite
     // planète » (42 m), l'île passait sous l'horizon dès 30 m au large ; ainsi on la voit de loin.
+    // `camera` (Corentin, 14/12/2026) : sur l'eau, la caméra se penche moins (`tangage` au plus) et reste plus près
+    // (`zoom` au moins) : loin de tout, elle reculait et montait, et ne montrait plus que l'eau sous la pirogue.
+    // `lacs` : les lacs de Central Park (REGLES.monde.newYork.parc.lacs) : on y met la pirogue à `embarquer` m de la
+    // rive au plus ; elle reste à `bord` m de la rive ; on en descend à `debarquer` m de la rive au plus, posé sur la
+    // rive à `pied` m hors de l'eau ; elle flotte à `flotte` m (l'eau d'un lac est au niveau du sol).
     pirogue: { large: 60, eau: 2.5, embarquer: 6, debarquer: 8, nord: { newyork: -234 } as Record<string, number>, flotte: -0.62, globe: 1500,
+      camera: { tangage: 0.1, zoom: 1.1 }, lacs: { bord: 1.1, debarquer: 2.6, pied: 0.8, flotte: 0.05 },
       mots: { approcher: 'Approche-toi de l’eau pour mettre la pirogue à l’eau.', rivage: 'Rapproche-toi du rivage pour descendre de la pirogue.', ailleurs: 'La pirogue ne va que sur l’eau, autour des îles et sur les fleuves.' } },
+    // Le défi du skateur (Corentin, 14/12/2026 ; règles : src/moteur/defi-skate.ts) : un tour complet autour du Tapis
+    // des amis de Washington Square (centre `x`, `z`), sur le skate prêté, en `duree` s au plus ; l'angle ne compte qu'à
+    // plus de `rMin` m du centre ; à plus de `rMax` m, on est sorti du square. `pas` : le bandeau se met à jour (ms).
+    defiSkate: { x: -10.5, z: 117, rMin: 4, rMax: 13, duree: 45, pas: 200,
+      mots: { depart: 'C’est parti ! Fais le tour du Tapis des amis sur le skate, sans sortir du square.', progres: 'Défi du skateur : {p} % du tour · {s} s',
+        temps: 'Trop lent ! Le skateur reprend sa planche. Reviens le voir pour réessayer.', sorti: 'Tu es sorti du square ! Le skateur reprend sa planche. Reviens le voir pour réessayer.',
+        loin: 'Le défi est annulé : tu as quitté Washington Square.' } },
     // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
     // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de
     // la marche), `rapide` au grand glissement (à la place de la course). `turbo` : avec COURIR allumé, le moindre

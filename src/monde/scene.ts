@@ -16,7 +16,7 @@ import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-mo
 import { animateurDe, type Animateur } from './animations';
 import { appuiSous, appuyerSauter, auSol, avancerSaut, bloquants, boutonSauter, enLAir, surfaces, type Surface, type Vertical } from '../moteur/saut';
 import { boutonToit, ecrase, immeubleDevant, immeubleSous, pointAuPied, pointSurToit, poseEcrase } from '../moteur/toits';
-import { aDeLEau, bordEnMer, peutDebarquer, peutEmbarquer, rayonEnPirogue, tenirEnMer } from '../moteur/pirogue';
+import { aDeLEau, bordEnMer, cameraEnPirogue, lacProche, lacsDuLieu, peutDebarquer, peutDebarquerLac, peutEmbarquer, poseSurRive, rayonEnPirogue, tenirDansLac, tenirEnMer, type LacPirogue } from '../moteur/pirogue';
 import { avancerVol, bordEnLAir, boutonVol, garderAltitude, ouvrirParachute, videSous, redescendre, toitNewYork, type BoutonVol } from '../moteur/parachute';
 import { gestesSuivants, mouvementDeplacement, mouvementPersonnage, sansGeste, type EtatGestes } from '../moteur/animations-monde';
 import { avanceesAction, cadrageAction, cibleAction, departReleve, dureeAction, phaseAction, poseAction } from '../moteur/action-monde';
@@ -1202,6 +1202,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let aParachute = false; // le joueur a le parachute (src/moteur/equipements.ts ; la page le dit)
   let roule = false; // le joueur est sur sa trottinette
   let refusPirogue: string | null = null; // la pirogue n'a pas pu monter ou descendre : la phrase à montrer
+  let lacPirogue: LacPirogue | null = null; // la pirogue est sur un lac de Central Park (sinon en mer)
   const enPirogue = () => roule && vehiculeRoulant() === 'pirogue'; // sur l'eau (src/moteur/pirogue.ts)
   let court = false; // le bouton COURIR est allumé
   corps.scale.setScalar(E);
@@ -1402,7 +1403,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function charger(id: string, ou?: { x: number; z: number }) {
     lieu = LIEUX[id] ?? LIEUX.ile;
     origine = origineApres(origine, lieu);
-    if (!peutRouler(lieu) || vehiculeRoulant() === 'pirogue') { roule = false; montrerVehicule(false); } // on range le véhicule là où il ne roule pas (la pirogue, à chaque voyage : on arrive à pied)
+    if (!peutRouler(lieu) || vehiculeRoulant() === 'pirogue') { roule = false; lacPirogue = null; montrerVehicule(false); } // on range le véhicule là où il ne roule pas (la pirogue, à chaque voyage : on arrive à pied)
     // Les personnages qui se sont promenés reviennent à leur point d'apparition.
     for (const b of lieu.objets) {
       const a = apparitions.get(b);
@@ -1694,7 +1695,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // En l'air (saut, chute, parachute), le cœur des sommets ne l'arrête plus et sa hauteur compte depuis le sol qui
     // est sous lui (src/moteur/parachute.ts) : il peut sauter dans le vide du haut d'un sommet ou d'un toit.
     const arrete = bloquants(vert.y, durs, obstacles), enVol = vert.etat === 'vol', solAvant = marche(perso.x, perso.z);
-    if (vert.etat !== 'grimpe') perso = avancerSurIle(perso, pas.dx, pas.dy, dt, arrete.batiments, enLAir(vert) ? bordEnLAir(bordDe(lieu)) : enPirogue() ? bordEnMer(bordDe(lieu), lieu.id) : bordDe(lieu), arrete.decor, enVol ? 'vol' : roule ? (court ? 'turbo' : true) : false);
+    const surLac = enPirogue() ? lacPirogue : null; // sur un lac : le lac ne l'arrête plus, la rive le garde dedans
+    if (vert.etat !== 'grimpe') perso = avancerSurIle(perso, pas.dx, pas.dy, dt, arrete.batiments, enLAir(vert) ? bordEnLAir(bordDe(lieu)) : enPirogue() && !surLac ? bordEnMer(bordDe(lieu), lieu.id) : bordDe(lieu), surLac ? arrete.decor.filter((d) => d.x !== surLac.x || d.z !== surLac.z) : arrete.decor, enVol ? 'vol' : roule ? (court ? 'turbo' : true) : false);
+    if (surLac) { const q = tenirDansLac(surLac, perso); perso = { ...perso, x: q.x, z: q.z }; }
     vert = garderAltitude(vert, solAvant, marche(perso.x, perso.z));
     if (enVol) { vert = avancerVol(vert, dt, appuiSous(perso, vert.y, perchoirs())).v; }
     else if (vert.etat !== 'sol') { const r = avancerSaut(vert, perso, dt, perchoirs()); vert = r.v; perso = { ...perso, x: r.pos.x, z: r.pos.z }; }
@@ -1708,7 +1711,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     lacet = lacetSuivant(lacet, perso.angle, perso.vitesse > 0, dt, vue, regard.actif, regard.retour);
     tangage = tangageSuivant(tangage, dt, regard.retour && !regard.actif);
     if (regard.retour && retourFini(lacet, perso.angle, tangage)) regard.retour = false;
-    const solJoueur = enPirogue() ? R.pirogue.flotte : marche(perso.x, perso.z); // la pirogue flotte sur l'eau
+    const solJoueur = enPirogue() ? (lacPirogue ? R.pirogue.lacs.flotte : R.pirogue.flotte) : marche(perso.x, perso.z); // la pirogue flotte sur l'eau (un lac est au niveau du sol)
     solVu = rapprocher(solVu, solJoueur + vert.y, dt); // la caméra suit le saut en douceur
     corps.position.set(perso.x, SOL + solJoueur + vert.y, perso.z);
     corps.rotation.y = perso.angle;
@@ -1742,7 +1745,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       vise.set(rapprocher(vise.x, t.x, dt), SOL + solVu, rapprocher(vise.z, t.z, dt));
     } else {
       // Derrière le joueur, jamais sous le relief.
-      const c = placeCameraSuivi(vu, lacet, tangage, zoomEssai ?? zoom);
+      const cp = enPirogue() && zoomEssai === null ? cameraEnPirogue(tangage, zoom) : null; // sur l'eau : moins penchée, plus près
+      const c = placeCameraSuivi(vu, lacet, cp?.tangage ?? tangage, cp?.zoom ?? zoomEssai ?? zoom);
       if (lieu.ville) { // en ville, la caméra ne recule pas dans un immeuble : elle se rapproche vite, s'éloigne en douceur
         const libre = vueDegagee(vu, c, mursDe(lieu));
         reculVille = libre < reculVille ? libre : rapprocher(reculVille, libre, dt);
@@ -2108,12 +2112,18 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       refusPirogue = null;
       const b = bordDe(lieu), M = R.pirogue.mots;
       // La pirogue (src/moteur/pirogue.ts) : on la met à l'eau près du rivage, on n'en descend qu'au bord.
-      if (oui && peutRouler(lieu) && vehiculeActuel(lieu) === 'pirogue') {
+      if (oui && peutRouler(lieu) && vehiculeActuel(lieu) === 'pirogue' && !enPirogue()) {
+        const lac = lacProche(lacsDuLieu(lieu.id), perso); // un lac de Central Park, tout près
+        lacPirogue = lac;
+        if (lac) { const p = tenirDansLac(lac, perso); perso = { ...perso, x: p.x, z: p.z }; roule = true; montrerVehicule(true); vert = auSol(); return roule; }
         if (!aDeLEau(b)) { refusPirogue = M.ailleurs; return roule; }
         if (!peutEmbarquer(b, perso)) { refusPirogue = M.approcher; return roule; }
         const p = tenirEnMer(b, perso, R.pirogue.nord[lieu.id]); perso = { ...perso, x: p.x, z: p.z };
       }
-      if (!oui && enPirogue() && aDeLEau(b) && !peutDebarquer(b, perso)) { refusPirogue = M.rivage; return roule; }
+      if (!oui && enPirogue() && lacPirogue) {
+        if (!peutDebarquerLac(lacPirogue, perso)) { refusPirogue = M.rivage; return roule; }
+        const p = poseSurRive(lacPirogue, perso); perso = { ...perso, x: p.x, z: p.z }; lacPirogue = null;
+      } else if (!oui && enPirogue() && aDeLEau(b) && !peutDebarquer(b, perso)) { refusPirogue = M.rivage; return roule; }
       roule = oui && peutRouler(lieu); montrerVehicule(roule); if (roule) vert = auSol(); return roule;
     },
     refusPirogue: () => refusPirogue,

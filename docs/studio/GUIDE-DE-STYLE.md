@@ -157,6 +157,8 @@ permise que dans la dernière** ; `var(--email) padding-box, var(--oe-serti) bor
   | `voyage-bateau.webp` | fond du voyage déguisé (11B) : illustration plein écran hors des 17 fonds, choisie dans l'audit premium, gardée par Corentin le 14/12/2026. Il permet aussi d'en générer d'autres pour d'autres événements (Higgsfield, style Or & Émail, sans texte), chacune ajoutée à ce tableau |
   | `saut.webp` | gros bouton orange « Sauter » (lutteur en maillot et casque d'oreilles, en plein saut) ; 14/12/2026, Higgsfield |
   | `grimper.webp` | pictogramme « Grimper » (main qui agrippe un rebord de rocher) |
+  | `toit.webp` | bouton « Toit » de New York (immeuble émail et or, château d'eau, flèche orange vers le haut) |
+  | `ascenseur.webp` | bouton « Ascenseur » de New York (cabine émail et or, portes ouvertes, flèche orange vers le bas) |
   | `parachute.webp` | bouton Parachute (toile or et bleu nuit) ; aussi le parachute de base |
   | `redescendre.webp` | bouton « Redescendre » pendant le vol (flèche orange, sac de parachute plié) |
   | `online.webp` | porte « Online » du Hall (arche d'embarquement or, globe bleu, éclairs) |
@@ -211,4 +213,4 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
 - 14/12/2026 (stand de véhicules) : le choix du véhicule (`.monde-garage`) et le stand de véhicules (§ 5) ; le bouton Véhicule montre l'icône peinte du véhicule pris (trottinette, quad).
 - 14/12/2026 : icônes des 5 véhicules à venir (skate, vélo, buggy, 4×4, pirogue), Higgsfield, même rendu que `quad.webp` (§ 7).
 - 14/12/2026 : bouton de test réservé à l'administrateur et à l'aperçu (« TEST », vers Darius à New York) : même médaillon rond serti que le bouton Menus (48 px), le visage du personnage dedans, une petite étiquette or en majuscules dessous ; à gauche, à la hauteur des raccourcis. Tout futur raccourci de test suit ce modèle (`.monde-test-darius`, `or-email.css`).
-- 14/12/2026 : bouton des toits de New York (`.monde-toit`, « Toit » / « Ascenseur ») : même médaillon que COURIR (60 px, émail, serti or, étiquette or en majuscules), juste au-dessus de lui. Il n'apparaît que devant un grand immeuble ou sur son toit. Icônes provisoires : `grimper.webp` (monter) et `redescendre.webp` (descendre).
+- 14/12/2026 : bouton des toits de New York (`.monde-toit`, « Toit » / « Ascenseur ») : même médaillon que COURIR (60 px, émail, serti or, étiquette or en majuscules), juste au-dessus de lui. Il n'apparaît que devant un grand immeuble ou sur son toit. Icônes provisoires : `grimper.webp` (monter) et `redescendre.webp` (descendre). Remplacées le jour même par `toit.webp` et `ascenseur.webp` (Higgsfield, trottinette du jeu en référence, fond retiré).

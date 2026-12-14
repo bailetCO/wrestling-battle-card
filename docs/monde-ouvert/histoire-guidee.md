@@ -178,6 +178,8 @@ et des skins par quêtes annexes. Règles : `src/moteur/vehicules.ts`.
 **Mise à jour du 14/12/2026 (QCM de Corentin).** Deux véhicules deviennent gagnables par une quête annexe :
 - **Le skate** — « Le défi du skateur » : un jeune skateur de Washington Square (New York) défie le coach de faire le
   tour du square sans tomber (« un lutteur sait tomber ») et lui donne sa planche. Gratuit aux USA.
+  Défi réel (14/12/2026) : un tour complet du Tapis des amis sur le skate prêté, en 45 s, sans sortir du square ;
+  raté, on peut réessayer (`src/moteur/defi-skate.ts`).
 - **La pirogue** — « La pirogue du pêcheur » : le vieux pêcheur du Port de l'Île principale, dès l'arrivée. Cocoach
   venait pêcher avec lui (« Depuis le large, on voit l'île en entier »), ce qui relie la pirogue à la recherche de
   Cocoach. Gratuite à Saint-Barth ; elle va jusqu'à 60 m au large. Une allure « pirogue de Gorée » viendra au Sénégal.
