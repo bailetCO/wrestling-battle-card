@@ -18,6 +18,7 @@ Une « soirée » = une étape de travail avec Claude, terminée par les tests, 
 | Combats des maîtres (aujourd'hui des combats BD normaux) | **Idée 5 · Ciné-Lutte au tambour** | Lot 6 |
 
 L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iPhone (même moteur, même sauvegarde).
+**Décision de Corentin (QCM du 14/12/2026)** : une fois le Tapis-Échiquier validé, le combat BD est **remplacé complètement** (il disparaît). Avant le lot 0 : d'abord la fiche de tournage.
 
 ## Lot 0 · Le socle commun, sans vidéo (cette semaine, 5 à 7 soirées)
 
