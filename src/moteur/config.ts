@@ -1592,7 +1592,8 @@ export const REGLES = {
     sansSkin: ['teamwarrior'],
     // L'image du skin à l'écran (dossier public) : le visage de la carte Classique de la personne, sauf exception.
     image: 'createurs/{personne}/classique/visage.webp',
-    images: { stickiflo: 'createurs/stickiflo/noel/visage.webp', marwan: 'createurs/marwan/noel/visage.webp', johnny: 'createurs/johnny/noel/visage.webp' } as Record<string, string>,
+    images: { stickiflo: 'createurs/stickiflo/noel/visage.webp', marwan: 'createurs/marwan/noel/visage.webp', johnny: 'createurs/johnny/noel/visage.webp',
+      yalouz: 'createurs/yalouz/noel/visage.webp', yanis: 'createurs/yanis/noel/visage.webp' } as Record<string, string>, // Yalouz et Yanis : leur carte Noël (14/12/2026)
     textes: { titre: 'Skins', aide: 'Tu possèdes la carte : le skin est à toi.', mettre: 'Mettre', porte: 'Porté', aucun: 'Mon personnage',
       fiche: 'Skin du monde · tu as cette carte : ton personnage peut prendre son apparence dans le monde.', porter: 'Porter le skin', enlever: 'Reprendre mon personnage' },
     cartesAPlusieurs: { 'noel-jo-prozis': ['jo'], 'noel-cocoach-wbc': ['cocoach'], 'noel-jo-nemea': [] } as Record<string, string[]>,
@@ -4102,7 +4103,8 @@ export const FAMILLES_NOEL: Record<string, { nom: string; speciale: 'attaque' | 
 // - 'equipe' : club ou équipe (ex. TEAM WARRIOR), comme un créateur de contenu (code et carte créateur,
 //   collection d'événement) ; mention « Team » sur la carte.
 // - 'coach' : coach renommé (ex. Coach David, COACHDAVILUTTE), comme un créateur de contenu ; mention « Coach ».
-export type CategorieCreateur = 'contenu' | 'lutteur' | 'equipe' | 'coach';
+// - 'sponsor' : marque partenaire (ex. Yalouz et Yanis, codes YALOUZ et YANIS) ; mention « Sponsor » sur la carte (07/12/2026).
+export type CategorieCreateur = 'contenu' | 'lutteur' | 'equipe' | 'coach' | 'sponsor';
 export type MentionLutteur = 'Lutteur' | 'Lutteuse' | 'Légende de la lutte'; // Lutteuse : Jo (03/12/2026)
 // Nations d'affichage des créateurs (Corentin, 02/12/2026) : un créateur peut venir d'un pays qui n'est pas
 // une des 12 nations du jeu (ex. La Réunion). Le pays est écrit sur sa carte ; ses statistiques et ses
@@ -4147,6 +4149,16 @@ export const SERIE_NOEL: { id: string; createur: string; nation: string; rarete:
   // entre les deux cartes : Johnny +6 % (force, endurance, récupération), en plus du bonus Noël.
   { id: 'noel-johnny', nation: 'europe', createur: 'Johnny', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'iran-2', renfort: 0.06 },
   { id: 'noel-marwan', nation: 'europe', createur: 'Marwan', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'contenu', modele: 'kazakhstan-2', style: 'Feinteur et contreur' },
+  // Yalouz père (code YALOUZ) et son fils Yanis (code YANIS), sponsors Yalouz (Corentin, 07/12/2026) : ils prennent les
+  // places de Cocoach WBC Game et TEAM NEMEA (easter egg) au stand Yalouz du marché de Noël WBC (images générées par la
+  // session Chrome, 14/12/2026). Aucun Légendaire libre : ils reprennent les modèles des deux cartes easter egg (jamais
+  // dévoilées), avec leurs propres actions : une de chaque famille (attaque, défense, contre, feinte), aucun jeu déjà pris
+  // dans la famille WBC. Puissance mesurée le 14/12/2026 (règles du combat d'après la refonte) : Yalouz sans renfort → 70
+  // puis 74 ; Yanis +6 % → 70 puis 75 (Johnny 69 puis 74, Marwan 76 puis 79 avec les mêmes règles).
+  { id: 'noel-yalouz', nation: 'europe', createur: 'Yalouz', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'sponsor', pays: 'france', modele: 'afrique-4', style: 'Puissant, suplex et feintes',
+    actions: ['german_suplex', 'defense', 'relance', 'feinte'], deblocages: ['grande_projection', 'double_jambe', 'bras_roule', 'sprawl'] },
+  { id: 'noel-yanis', nation: 'europe', createur: 'Yanis', rarete: 'legendaire', illustree: true, groupe: 'wbc', categorie: 'sponsor', pays: 'france', modele: 'turquie-1', renfort: 0.06, style: 'Explosif, jambes et feintes',
+    actions: ['simple_jambe', 'feinte', 'sprawl', 'relance'], deblocages: ['double_jambe', 'matraquage', 'ceinture_arriere', 'defense'] },
   // Cocoach, vendeur de la marque WBC Game au marché de Noël (Corentin, 06/12/2026) : 3e carte du groupe WBC, Légendaire
   // puis Champion. Chiffres du modèle turquie-1 (partagé avec Améline en classique) mais ses propres actions de
   // technicien des feintes et des ceintures (les actions du modèle sont celles de Johnny : interdit dans une même
@@ -4358,7 +4370,7 @@ const avecBonusNoel = (d: DefLutteur): DefLutteur => ({ ...d,
 const avecRenfort = (d: DefLutteur, r = 0): DefLutteur => (r ? { ...d, force: Math.round(d.force * (1 + r)), enduranceMax: Math.round(d.enduranceMax * (1 + r)), recuperation: Math.round(d.recuperation * (1 + r) * 1000) / 1000 } : d);
 export const CARTES_NOEL: DefLutteur[] = SERIE_NOEL.filter((c) => c.illustree).map((c) => {
   const base = c.modele === 'cocoach' ? COCOACH : [...CHAMPIONS, ...LUTTEURS].find((x) => x.id === c.modele)!;
-  return avecRenfort(avecBonusNoel({ ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : 'Créateur', c.pays), rarete: c.rarete, depart: false, ...(c.style ? { style: c.style } : {}),
+  return avecRenfort(avecBonusNoel({ ...base, id: c.id, nom: c.createur, origine: mentionCarte(c.categorie === 'lutteur' ? (c.mention ?? 'Lutteur') : c.categorie === 'equipe' ? 'Team' : c.categorie === 'coach' ? 'Coach' : c.categorie === 'sponsor' ? 'Sponsor' : 'Créateur', c.pays), rarete: c.rarete, depart: false, ...(c.style ? { style: c.style } : {}),
     familleNoel: c.groupe ?? 'bleu', familleSpeciale: FAMILLES_NOEL[c.groupe ?? 'bleu'].speciale,
     actions: [...(c.actions ?? base.actions)], actionsPossibles: [...(c.actions ?? base.actionsPossibles)], deblocages: [...(c.deblocages ?? base.deblocages)] }), c.renfort);
 });
@@ -4419,7 +4431,7 @@ const mentionClassique = (c: EntreeClassique) => {
   const noel = c.noel ? SERIE_NOEL.find((x) => x.id === c.noel)! : null;
   const cat = noel?.categorie ?? c.categorie ?? 'contenu';
   const mention = noel?.mention ?? c.mention;
-  return mentionCarte(cat === 'lutteur' ? (mention ?? 'Lutteur') : cat === 'equipe' ? 'Team' : cat === 'coach' ? 'Coach' : cat === 'mma' ? 'MMA Champion' : 'Créateur', noel?.pays ?? c.pays);
+  return mentionCarte(cat === 'lutteur' ? (mention ?? 'Lutteur') : cat === 'equipe' ? 'Team' : cat === 'coach' ? 'Coach' : cat === 'sponsor' ? 'Sponsor' : cat === 'mma' ? 'MMA Champion' : 'Créateur', noel?.pays ?? c.pays);
 };
 export const CARTES_CLASSIQUE: DefLutteur[] = SERIE_CLASSIQUE.map((c) => {
   const noel = c.noel ? SERIE_NOEL.find((x) => x.id === c.noel)! : null;

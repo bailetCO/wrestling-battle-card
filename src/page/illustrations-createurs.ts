@@ -50,6 +50,8 @@ export const ILLUSTRATIONS_CREATEURS: Record<string, IllustrationsStudio> = {
   'noel-stickiflo': { ...createur('stickiflo/noel', '50% 25%', '50% 10%'), niveaux: ['legendaire', 'champion'] }, // maillot de Noël, 22 décembre
   'noel-johnny': { ...createur('johnny/noel', '50% 20%', '50% 15%'), niveaux: ['legendaire', 'champion'] }, // fondateur Nemea, maillot WBC, 15 décembre (06/12/2026)
   'noel-marwan': { ...createur('marwan/noel', '50% 20%', '35% 15%'), niveaux: ['legendaire', 'champion'] }, // fondateur Nemea, maillot WBC, 15 décembre (06/12/2026)
+  'noel-yalouz': { ...createur('yalouz/noel', '50% 20%', '60% 15%'), niveaux: ['legendaire', 'champion'] }, // sponsor Yalouz, maillot WBC, 15 décembre (14/12/2026)
+  'noel-yanis': { ...createur('yanis/noel', '50% 20%', '50% 15%'), niveaux: ['legendaire', 'champion'] }, // sponsor Yalouz, maillot WBC, 15 décembre (14/12/2026)
   'noel-cocoach-wbc': { ...createur('cocoach-wbc/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // stand gourmand WBC Game, 15 décembre (06/12/2026)
   'noel-jo-nemea': { ...createur('jo-nemea/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // TEAM NEMEA, Jo et Améline puis Johnny et Marwan, 15 décembre (06/12/2026)
   'noel-jo-prozis': { ...createur('jo-prozis/noel', '50% 20%', '50% 0%'), niveaux: ['legendaire', 'champion'] }, // JO & PROZIS, avec Améline ; cachée tant que l'accord de Prozis n'est pas confirmé (06/12/2026)

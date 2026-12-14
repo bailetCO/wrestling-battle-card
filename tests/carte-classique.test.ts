@@ -81,7 +81,7 @@ test('classique : 21 cartes, en Épique, et à chaque niveau les chiffres et act
     assert.equal(dosDe(c.id), 'ui/cadres/dos.webp');
   }
   // Les 12 premières gardent le modèle de Champion choisi le 03/12/2026, différent de leur carte Noël.
-  const partages = new Set(['noel-stickiflo', 'noel-johnny', 'noel-marwan', 'noel-cocoach-wbc', 'noel-jo-nemea', 'noel-jo-prozis']);
+  const partages = new Set(['noel-stickiflo', 'noel-johnny', 'noel-marwan', 'noel-cocoach-wbc', 'noel-jo-nemea', 'noel-jo-prozis', 'noel-yalouz', 'noel-yanis']);
   const anciens = SERIE_CLASSIQUE.filter((c) => c.noel);
   assert.equal(anciens.length, 12);
   assert.equal(new Set(anciens.map((c) => c.modele)).size, 12);
