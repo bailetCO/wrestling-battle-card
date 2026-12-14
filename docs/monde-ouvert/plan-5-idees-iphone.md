@@ -1,0 +1,49 @@
+# Les 5 idées notées sur iPhone (Corentin, 14/12/2026) : plan décidé
+
+Source : `IDEES.md` (branche `monde-ouvert`), partie « Monde ouvert : corrections et améliorations notées sur iPhone ».
+Branche de travail : `claude/beautiful-cori-vkhp6x`. Réponses de Corentin aux QCM du 14/12/2026 (soir).
+Règles communes : chiffres dans `src/moteur/config.ts`, logique dans `src/moteur` (sans affichage), un test par règle,
+style « Or & Émail » (`docs/studio/GUIDE-DE-STYLE.md`), boutons du monde sur `pointerdown` (leçon de l'étape 1).
+
+## 1. Courir — FAIT (commit du 14/12)
+Interrupteur au toucher ; pleine course dès le petit glissement ; éteint à chaque ouverture du jeu ; turbo sur la
+trottinette (pleine vitesse et × 1,3).
+
+## 2. Sauter et grimper
+- **Bouton** : le gros bouton orange devient « Sauter » quand rien n'est devant le joueur (pas de 4e bouton).
+- **Saut** : 1 m de haut ; on franchit buissons, petits rochers, barrières.
+- **Grimper** : un second appui en l'air ; jusqu'à 3 m : rochers, toits bas des maisons et stands, murets et
+  barrières, arbres.
+- **Mouvement** : saut simple d'abord (arc du corps avec la pose de course ; montée rapide pour grimper). Une vraie
+  animation viendra plus tard.
+
+## 3. Le parachute
+- **Décollage** : depuis le haut des sommets à sentier, et depuis le toit d'un gratte-ciel de New York (porte
+  « Toit »). Sauter dans le vide depuis là fait apparaître le bouton Parachute.
+- **Obtention** : par une quête, à deux endroits (le premier fait le donne ; l'autre donne un skin exclusif) :
+  Yalouz et Yanis au sommet de l'Île Montagne (le parachute de Cocoach), Darius sur le toit de New York.
+- **Vol long** : descente lente (environ 1 m/s), le doigt dirige ; pendant le vol, Sauter devient « Redescendre » :
+  il atterrit, le parachute se range, il remarche, court et saute normalement.
+- **Ouvert aux skins et améliorations** : Corentin veut que le joueur cherche les quêtes annexes qui donnent des
+  véhicules, des améliorations et des skins exclusifs, drôles et sympas. Le catalogue est pensé pour en ajouter.
+- **Images** : générées avec Higgsfield (style Or & Émail), sur le compte de Corentin.
+
+## 4. Le stand de véhicules
+- Deux stands : au **Port de l'Île principale** et à **New York** ; 500 pièces le véhicule.
+- Il vend seulement les véhicules **déjà débloqués par les quêtes** (décision du 14/12). Un véhicule gagné par sa
+  quête est **gratuit dans sa destination** ; l'acheter au stand permet de l'utiliser **sur toutes les cartes** (là
+  où l'on peut rouler : dehors, jamais dans une salle ni sur un pont).
+- Plusieurs véhicules : on change en **restant appuyé** sur le bouton Véhicule, ou dans les menus et réglages.
+- Existant : trottinette (USA, offerte), quad (mission 15 de SBH). Les autres (skate, vélo, buggy, 4×4, pirogue)
+  viendront avec leurs destinations ; le catalogue est prêt pour eux et pour leurs skins.
+
+## 5. La zone « Online » au Hall
+- Une **porte « Online »** au fond du Hall ; elle ouvre une fenêtre Or & Émail avec les modes en ligne :
+  **combat classé, combat entre amis, D1 par équipe, classement**.
+- **Ouverte tout de suite**, sans passer par l'histoire. Dans l'histoire, les quêtes en ligne restent secondaires.
+- Rappel : le serveur suit la version des joueurs ; ce qui a besoin du serveur ne marche en test qu'après la
+  publication du soir.
+
+## Fin du lot
+Tests, robot, aperçu iPhone, envoi sur la branche ; rapport en diaporama claude.ai pour Corentin (nouveautés,
+fonctionnement, intégration, comment tester, ce qui reste à décider) ; séance iPhone de 10 minutes.
