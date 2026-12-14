@@ -666,3 +666,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   13 h 15 → matin doré, 14 h 45 → soir doré, 15 h 45 → nuit de lune. `__monde.tourner(angle, inclinaison, zoom)` : le
   3ᵉ chiffre est un zoom qui divise la distance de la caméra (1 = normal, 0,85 = un peu plus loin), pas une distance en
   mètres (11 colle la caméra au dos du joueur).
+
+### 14/12/2026 : films des illustrations de combat (essai) et double-jambe redessiné
+- Demande fusion 254 fusionnée par Corentin ; « Publier le jeu » réussi sur main, branche remise à jour.
+- Essai de 4 films (Grok Video Lite, 3 s, 3 crédits chacun) : rendu bon ; un mur du fond a reçu des anneaux olympiques
+  (projection), accepté pour cette fois par Corentin. À surveiller sur chaque film.
+- Double-jambe (02) redessiné : la tête de l'attaquant était entre les jambes. Règles dans `outils/films-combat/LISEZ-MOI.md`
+  et au guide § 7 (tête contre la hanche, poignet de l'arbitre, mêmes visages).
+- Leçon : pour un film qui part d'une image et finit sur une autre, **MiniMax H3 Max** (7,5 crédits) respecte les deux ;
+  Seedance 2.0 Mini les prend seulement comme inspiration (2 crédits perdus). L'envoi direct vers Higgsfield est bloqué :
+  importer depuis raw.githubusercontent.com (pousser l'image sur la branche d'abord).
+- Petite retouche locale (Python, teinte) plutôt qu'une nouvelle génération pour corriger une couleur de poignet.
