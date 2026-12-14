@@ -4563,8 +4563,8 @@ body.dans-monde:has(#app > main.menu) .barre-ressources { background: linear-gra
 @keyframes monde-monte { from { transform: translateY(18px); opacity: 0; } }
 .monde-carte { animation: monde-monte .16s ease-out; }
 body.monde-fenetre #app, .monde-entete { animation: monde-monte .18s ease-out; }
-.monde-carte .mc-choix button, .monde-croix, .monde-objectif, .monde-bulle { transition: filter .08s, scale .08s; -webkit-tap-highlight-color: transparent; }
-.monde-carte .mc-choix button:active, .monde-croix:active, .monde-objectif:active, .monde-bulle:active { filter: brightness(.82); scale: .96; }
+.monde-carte .mc-choix button, .monde-croix, .monde-bulle { transition: filter .08s, scale .08s; -webkit-tap-highlight-color: transparent; }
+.monde-carte .mc-choix button:active, .monde-croix:active, .monde-bulle:active { filter: brightness(.82); scale: .96; }
 /* Objectif court, en haut du monde (un appui : le conseil de Darius). Caché quand une section est ouverte. */
 .monde-objectif { position: absolute; top: calc(76px + env(safe-area-inset-top)); left: 12px; z-index: 3; min-height: 44px; max-width: calc(100% - 140px); padding: 0; border: 0; background: none; cursor: pointer; }
 /* Le ruban de la mission : or-email.css (audit 5A du 13/12/2026). */

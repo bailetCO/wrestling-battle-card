@@ -77,7 +77,7 @@ import { contexteSkins, habillerPourLeLieu, mettreSkin, modeleJoueurAuDepart, no
 import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
-import { MOTS_MISSIONS, MOTS_MONTRE, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, aQuad, reglerQuad, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, duelTraces, FIN_SBH, FIN_USA, type MissionFinie } from '../../moteur';
+import { MOTS_MISSIONS, MOTS_MONTRE, basculerRubanMission, lireRubanMission, voirRubanMission, vueRubanMission, type RubanMission, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, aQuad, reglerQuad, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, duelTraces, FIN_SBH, FIN_USA, type MissionFinie } from '../../moteur';
 import { aliasTraces, appliquerTraces, avancerTracesCollection, faitsTraces, tracesDe } from '../traces';
 import { jouerDialogueTraces } from './traces-monde';
 import { brancherGestesMissions, brancherMissions, dessinMissions, type VueMissions } from './missions-monde';
@@ -1944,7 +1944,8 @@ function majGuidage() {
     plus.textContent = `+${n}`;
     ruban.classList.toggle('mo-rendre', !!p.rendre);
     ruban.hidden = !p.titre;
-    ruban.setAttribute('aria-label', `${p.titre}${n ? ` · ${MOTS_MISSIONS.plusSuivies.replace('{n}', String(n))}` : ''} · ${MOTS_MISSIONS.ouvrir}`);
+    rangerRuban(ruban, p.id);
+    ruban.querySelector('.mo-ouvrir')!.setAttribute('aria-label', `${p.titre}${n ? ` · ${MOTS_MISSIONS.plusSuivies.replace('{n}', String(n))}` : ''} · ${MOTS_MISSIONS.ouvrir}`);
   }
   const rac = couche.querySelector<HTMLElement>('.monde-raccourcis');
   if (rac) {
@@ -1961,6 +1962,47 @@ function majGuidage() {
   miniPrincipale = porte;
   majDistanceMission();
   enCours?.signes(signesMissions(p, v.suivies, porte && porte !== p.cible ? [porte] : []));
+}
+/**
+ * Le ruban rangé ou déplié (Corentin, 14/12/2026) : l'étoile le range (seule l'étoile reste) ou le déplie. Le choix est
+ * gardé sur l'appareil ; rangé, une nouvelle mission se montre dépliée quelques secondes, puis il se range (missions.ts).
+ */
+const CLE_RUBAN = 'wbc-ruban-mission';
+let rubanMission: RubanMission | null = null, rubanMinuteur = 0, rubanId = '';
+function lireRuban(): RubanMission {
+  if (!rubanMission) { try { rubanMission = lireRubanMission(JSON.parse(localStorage.getItem(CLE_RUBAN) ?? 'null')); } catch { rubanMission = lireRubanMission(null); } }
+  return rubanMission;
+}
+function ecrireRuban(r: RubanMission) {
+  rubanMission = r;
+  try { localStorage.setItem(CLE_RUBAN, JSON.stringify(r)); } catch { /* navigation privée */ }
+}
+function montrerRuban(ruban: HTMLElement, rangee: boolean) {
+  ruban.classList.toggle('mo-range', rangee);
+  const etoile = ruban.querySelector('.mo-etoile')!;
+  etoile.setAttribute('aria-expanded', String(!rangee));
+  etoile.setAttribute('aria-label', rangee ? MOTS_MISSIONS.deranger : MOTS_MISSIONS.ranger);
+}
+function rangerRuban(ruban: HTMLElement, id: string) {
+  if (id === rubanId && rubanMinuteur) return; // la nouvelle mission est déjà montrée, le minuteur la rangera
+  rubanId = id;
+  const v = vueRubanMission(lireRuban(), id);
+  montrerRuban(ruban, v.rangee);
+  if (!v.nouvelle) return;
+  ecrireRuban(voirRubanMission(lireRuban(), id));
+  rubanMinuteur = window.setTimeout(() => {
+    rubanMinuteur = 0;
+    const r = couche?.querySelector<HTMLElement>('.monde-objectif');
+    if (r && rubanId === id && lireRuban().rangee) montrerRuban(r, true);
+  }, REGLES.orEmail.mission.nouvelleS * 1000);
+}
+function basculerRuban() {
+  const ruban = couche?.querySelector<HTMLElement>('.monde-objectif');
+  if (!ruban) return;
+  if (rubanMinuteur) { clearTimeout(rubanMinuteur); rubanMinuteur = 0; }
+  const r = basculerRubanMission(lireRuban(), rubanId, ruban.classList.contains('mo-range'));
+  ecrireRuban(r);
+  montrerRuban(ruban, r.rangee);
 }
 /** La distance jusqu'au but de la mission (ou la porte qui y mène), en mètres, dans la gélule du ruban. */
 function majDistanceMission() {
@@ -2566,7 +2608,7 @@ function assurerMonde() {
     </nav>
     <div class="monde-actions" data-actions-monde role="group" aria-label="Gestes de lutte" hidden>${actionsProposees().map((a) => `<button type="button" class="monde-action" data-action-monde="${a}" title="${nomAction(a)}" aria-label="${nomAction(a)}">${illustrationGeste(a, IMG)}</button>`).join('')}</div>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
-    <button type="button" class="monde-objectif" aria-label="Mission principale : ouvrir mes missions" hidden><img class="mo-medaillon" src="${IMG}ui/or-email/medaillon.webp" alt=""><span class="mo-texte"><span class="mo-haut"><small class="mo-mission"></small><small class="mo-distance" hidden></small></span><span class="mo-titre"></span><span class="mo-but"></span></span><b class="mo-plus" hidden></b></button>
+    <div class="monde-objectif" hidden><button type="button" class="mo-etoile" aria-label="${MOTS_MISSIONS.ranger}" aria-expanded="true"><img class="mo-medaillon" src="${IMG}ui/or-email/medaillon.webp" alt=""></button><button type="button" class="mo-ouvrir" aria-label="Mission principale : ouvrir mes missions"><span class="mo-texte"><span class="mo-haut"><small class="mo-mission"></small><small class="mo-distance" hidden></small></span><span class="mo-titre"></span><span class="mo-but"></span></span><b class="mo-plus" hidden></b></button></div>
     <div class="monde-raccourcis" aria-label="Ce qui t’attend" hidden></div>
     <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
     <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b><button type="button" class="mg-plus" data-boutique aria-label="${REGLES.orEmail.ecran.boutique}">+</button></div>
@@ -2596,7 +2638,8 @@ function assurerMonde() {
   }, REGLES.monde.miniCarte.periodeMs);
   connues = cartesConnues(S.collection);
   // Le but du moment : un appui ouvre la montre (avant la remise : Darius le dit lui-même).
-  c.querySelector('.monde-objectif')!.addEventListener('click', () => (montreRecue(S.collection.montre) ? ouvrirMontre() : ouvrirPetite({ nom: 'Darius', image: DARIUS, portrait: true, texte: conseilMonde().texte, choix: [], modale: true })));
+  c.querySelector('.mo-etoile')!.addEventListener('click', () => { jouer('pop'); basculerRuban(); });
+  c.querySelector('.mo-ouvrir')!.addEventListener('click', () => (montreRecue(S.collection.montre) ? ouvrirMontre() : ouvrirPetite({ nom: 'Darius', image: DARIUS, portrait: true, texte: conseilMonde().texte, choix: [], modale: true })));
   // Avant la montre : avait-il déjà une place dans le monde et gagné un combat ? (regardé une fois, avant que la position ne soit notée)
   if (ancienMontre === null) ancienMontre = !montreRecue(S.collection.montre) && !!S.collection.position && S.collection.victoires > 0;
   const scene = c.querySelector<HTMLElement>('#monde-scene')!;
