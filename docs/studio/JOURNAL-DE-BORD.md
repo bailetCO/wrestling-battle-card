@@ -689,3 +689,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Étape 0 conseillée : la « preuve en une prise » (double jambe au club de Saint-Barth, regardée sur iPhone) avant de construire quoi que ce soit.
 - Piste nouvelle : filmer les athlètes de Corentin et passer la vidéo dans une IA de capture à deux personnes (QuickMagic, Plask, mimem.ai) pour fabriquer les clips. À tester sur une vraie prise : les corps collés sont le point faible de ces outils.
 - Appris : relier le Mac de Corentin à une session cloud demande l'interrupteur « Autoriser les sessions cloud à exécuter des commandes ici » (Réglages, Code, Remote Control) et une confirmation de confiance ; ce lien donne des commandes, pas un navigateur.
+
+### 14/12/2026 — L'écran du monde au plan complet (0.128.0)
+- Erreur à retenir : Corentin attendait l'écran de la maquette « Or & Émail — le monde » après la 0.127.0, mais l'audit
+  n'avait fait que le choix 5A (une seule mission) et gardé la carte ronde et la barre du bas. Le guide notait « passage
+  complet au plan : reste à décider avec Corentin », et personne ne le lui avait demandé. Réparation : un point du guide
+  marqué « à décider » se pose à Corentin (QCM) dans la discussion même, avant d'annoncer le lot fini.
+- Fait (« tout le plan », « publie et fusionne ») : carte carrée en haut à gauche, pièces + Boutique, ronds Montre ·
+  Menus, mission avec son but, tuiles Sac · Quêtes, gros bouton orange d'action (`motAction`), Courir (`gesteCourse`),
+  Trottinette au-dessus. Les fenêtres ne s'ouvrent plus toutes seules : on s'approche, on touche « Parler ».
+- Appris : photographier le monde demande l'aperçu d'essai (`node outils/apercu-jeu/construire.mjs`, puis
+  `#scene=depart`) ; la version normale (`vite preview`) n'a pas les scènes d'essai.

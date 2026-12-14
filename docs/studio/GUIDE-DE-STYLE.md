@@ -31,6 +31,14 @@ sont gardées telles quelles, comme annoncé dans le diaporama de l'audit. Le re
 les pièces et **le ruban de la mission** seul ; à droite, la Montre puis les raccourcis (cadeau, coffre, Noël,
 championnat) en ronds sertis. Le passage complet au plan (carte à gauche, tuiles Sac · Quêtes) reste à décider avec Corentin.
 
+**État au 14/12/2026 (choix de Corentin : « tout le plan »)** : l'écran suit maintenant le plan complet de la maquette
+« Or & Émail — le monde ». Carte carrée en haut à gauche avec le nom du lieu sur une étiquette d'or ; pièces avec « + »
+vert (Boutique) puis les ronds Montre · Menus (et JARVIS quand il a un conseil) ; la mission sur toute la largeur avec son
+but écrit dessous ; les raccourcis (cadeau, coffre…) en colonne à droite ; tuiles Sac · Quêtes ; gros bouton orange
+d'action (un seul mot : Parler, Entrer, Lutter, Ouvrir… ; `motAction`, mots dans `REGLES.orEmail.ecran.mots`), Courir à sa
+gauche, Trottinette au-dessus. **On s'approche, le bouton apparaît, on appuie : la fenêtre s'ouvre** (plus de fenêtre qui
+s'ouvre toute seule). La barre du bas (`barre-bas.webp`) n'est plus utilisée. Styles : `or-email.css`, § 3 bis.
+
 ## 2. Couleurs
 
 Elles reprennent les variables déjà dans `src/page/style.css` (on garde les noms existants).

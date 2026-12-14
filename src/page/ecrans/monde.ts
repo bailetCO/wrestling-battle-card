@@ -132,8 +132,8 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 
 interface Ou { lieu: string; x: number; z: number; depuis?: string }
-interface Lance { rouler: (oui: boolean) => boolean; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
-interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
+interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
+interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; ouvrir?: (b: Batiment) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 const DARIUS = `${IMG}personnages/darius/visage.webp`;
@@ -1938,6 +1938,7 @@ function majGuidage() {
     const num = /^sbh:(\d+)$/.exec(p.id)?.[1];
     ruban.querySelector('.mo-mission')!.textContent = num ? `${MOTS_MISSIONS.mission} ${num}` : MOTS_MISSIONS.mission;
     ruban.querySelector('.mo-titre')!.textContent = p.titre;
+    ruban.querySelector('.mo-but')!.textContent = p.texte ?? ''; // le but, sous le titre (« Va voir Quentin, sur la place du village. »)
     const plus = ruban.querySelector<HTMLElement>('.mo-plus')!;
     plus.hidden = !n;
     plus.textContent = `+${n}`;
@@ -2409,9 +2410,19 @@ function combatApresAction(monde: Lance, lieu: string, pnj: string) {
 function surDevant(b: Batiment | null) {
   if (b?.id !== devantMoi?.id) oterHolo(); // il s'approche d'autre chose, ou s'éloigne : JARVIS s'efface
   if (b?.id !== devantMoi?.id) { ecartee = null; vueArbitre = { page: 0 }; visite = null; }
+  // Écran du monde au plan complet (Corentin, 14/12/2026) : en s'approchant, le gros bouton orange apparaît (PARLER,
+  // OUVRIR…) ; sa fenêtre ne s'ouvre qu'à l'appui (ouvrirDevant). D'ici là, elle compte comme écartée.
+  if (b && b.id !== devantMoi?.id) ecartee = b.id;
   devantMoi = b;
   if (petite && petiteModale) return;
   if (b && ecartee !== b.id) fenetreDe(b); else oterPetite();
+}
+/** Le gros bouton orange appuyé devant un personnage ou un objet : sa fenêtre s'ouvre. */
+function ouvrirDevant(b: Batiment) {
+  if (devantMoi?.id !== b.id || (petite && petiteModale)) return;
+  ecartee = null;
+  jouer('pop');
+  fenetreDe(b);
 }
 
 // Après un gain reçu dans une fenêtre restée ouverte : le compteur de pièces et les alertes, sans toucher à la fenêtre.
@@ -2548,24 +2559,27 @@ function assurerMonde() {
   c.className = estAdmin() ? 'monde oe-admin' : 'monde'; // oe-admin : le compteur d'images (i/s) n'est montré qu'à l'administrateur (audit 13A)
   c.innerHTML = `<div class="monde-scene" id="monde-scene"></div>
     <button type="button" class="monde-plan" data-plan aria-label="Carte de l’archipel : voyage rapide"><canvas width="${REGLES.monde.miniCarte.taille * 2}" height="${REGLES.monde.miniCarte.taille * 2}"></canvas><span>Carte</span></button>
-    <nav class="monde-dock" aria-label="Boutons du monde">
-      <img class="md-fond" src="${IMG}ui/monde/barre-bas.webp" alt="">
-      <button type="button" class="monde-menus" data-menus aria-label="Ouvrir les menus du jeu"><img class="md-ico" src="${IMG}ui/icones/bouton-menus.webp" alt="">Menus</button>
+    <button type="button" class="monde-menus-rond" data-menus aria-label="Ouvrir les menus du jeu"><img src="${IMG}ui/icones/bouton-menus.webp" alt=""></button>
+    <nav class="monde-dock" aria-label="Mon sac et mes quêtes">
       <button type="button" class="monde-sac" data-sac-bouton aria-label="Mon sac à dos : mon coach et mon équipe"><img class="md-ico" src="${IMG}ui/icones/bouton-sac.webp" alt="">Sac<i class="md-pastille" hidden></i></button>
       <button type="button" class="monde-quetes" data-quetes-bouton aria-label="Mes quêtes"><img class="md-ico" src="${IMG}ui/icones/bouton-quetes.webp" alt="">Quêtes</button>
     </nav>
     <div class="monde-actions" data-actions-monde role="group" aria-label="Gestes de lutte" hidden>${actionsProposees().map((a) => `<button type="button" class="monde-action" data-action-monde="${a}" title="${nomAction(a)}" aria-label="${nomAction(a)}">${illustrationGeste(a, IMG)}</button>`).join('')}</div>
     <p class="monde-titre" id="monde-titre">${nomLieu}</p>
-    <button type="button" class="monde-objectif" aria-label="Mission principale : ouvrir mes missions" hidden><img class="mo-medaillon" src="${IMG}ui/or-email/medaillon.webp" alt=""><span class="mo-texte"><span class="mo-haut"><small class="mo-mission"></small><small class="mo-distance" hidden></small></span><span class="mo-titre"></span></span><b class="mo-plus" hidden></b></button>
+    <button type="button" class="monde-objectif" aria-label="Mission principale : ouvrir mes missions" hidden><img class="mo-medaillon" src="${IMG}ui/or-email/medaillon.webp" alt=""><span class="mo-texte"><span class="mo-haut"><small class="mo-mission"></small><small class="mo-distance" hidden></small></span><span class="mo-titre"></span><span class="mo-but"></span></span><b class="mo-plus" hidden></b></button>
     <div class="monde-raccourcis" aria-label="Ce qui t’attend" hidden></div>
     <div class="monde-sauve" role="status" hidden>Position sauvegardée</div>
-    <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b></div>
-    ${memo || S.collection.position ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Approchez une porte pour entrer.</p>'}
+    <div class="monde-gain" aria-label="Mes pièces">${icone('piece', 'mg-ico')}<b></b><button type="button" class="mg-plus" data-boutique aria-label="${REGLES.orEmail.ecran.boutique}">+</button></div>
+    <button type="button" class="monde-courir" data-courir aria-pressed="false" aria-label="${REGLES.orEmail.ecran.courir}"><img src="${IMG}ui/icones/bouton-courir.webp" alt=""><span>${REGLES.orEmail.ecran.courir}</span></button>
+    ${memo || S.collection.position ? '' : '<p class="monde-aide" id="monde-aide">Glissez le doigt pour marcher. Près de quelqu’un, touchez le gros bouton orange.</p>'}
     <p class="monde-charge" id="monde-charge">Chargement du monde…</p>`;
-  c.querySelector<HTMLImageElement>('.md-fond')?.addEventListener('error', (e) => { (e.target as HTMLElement).remove(); c.querySelector('.monde-dock')?.classList.add('md-sans-fond'); });
   document.body.append(c);
   couche = c;
   c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));
+  c.querySelector('[data-boutique]')!.addEventListener('click', () => ouvrirSection('Boutique', '#boutique'));
+  // COURIR : allumé, le moindre glissement du doigt fait courir ; un autre appui l'éteint.
+  const courir = c.querySelector<HTMLButtonElement>('[data-courir]')!;
+  courir.addEventListener('click', () => { const oui = courir.getAttribute('aria-pressed') !== 'true'; courir.setAttribute('aria-pressed', String(oui)); enCours?.courir(oui); jouer('pop'); });
   c.querySelector('[data-plan]')!.addEventListener('click', () => ouvrirCarte());
   c.querySelector('[data-sac-bouton]')!.addEventListener('click', () => fenetreSac());
   c.querySelector('[data-quetes-bouton]')!.addEventListener('click', () => fenetreQuetes(null, false, '', 'missions'));
@@ -2597,12 +2611,14 @@ function assurerMonde() {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
         surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
+        ouvrir: ouvrirDevant,
         action: surAction,
         caches: aCacher(),
         reglages: S.collection.vueMonde ?? reglagesMondeDefaut(),
         modeleJoueur: modeleJoueurAuDepart,
       });
       noterSceneSkins(enCours);
+      enCours.courir(c.querySelector('[data-courir]')?.getAttribute('aria-pressed') === 'true'); // COURIR reste allumé au retour d'un combat
       habillerPourLeLieu(enCours.etat().lieu); // au lancement, le lieu n'est connu qu'ici : la tenue de la carte de départ
       if (rep?.quai) enCours.voyager(rep.lieu, rep.quai);
       if (!veillePosition) veillePosition = window.setInterval(() => noterPosition(true), REGLES.monde.position.toutesLes * 1000);

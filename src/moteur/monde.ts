@@ -24,6 +24,15 @@ export function intention(dx: number, dy: number, trottinette = false): { dirX: 
   return { dirX: dx / d, dirZ: dy / d, vitesse };
 }
 
+// Le bouton COURIR (écran du monde au plan complet, 14/12/2026) : appuyé, le moindre glissement compté (au moins
+// `glisserMin`) est allongé jusqu'à `glisserCourse` : le joueur court. La direction ne change pas.
+export function gesteCourse(dx: number, dy: number): { dx: number; dy: number } {
+  const R = REGLES.monde, d = Math.hypot(dx, dy);
+  if (d < R.glisserMin || d >= R.glisserCourse) return { dx, dy };
+  const k = R.glisserCourse / d;
+  return { dx: dx * k, dy: dy * k };
+}
+
 // Garde un point sur l'île : un disque de rayon (rayonIle - margeBord) centré en (0, 0).
 export function resterSurIle(p: Position): Position {
   const R = REGLES.monde;
@@ -142,6 +151,20 @@ export function verbeDe(b: Batiment): string {
   if (b.dialogue) return `Parler · ${b.nom}`;
   if (b.ecran) return `${b.verbe ?? 'Utiliser'} · ${b.nom}`;
   return b.nom;
+}
+
+// Le mot du gros bouton orange d'action (écran du monde au plan complet, Corentin, 14/12/2026) : un seul mot, le nom
+// est déjà au-dessus de la tête. Mots : REGLES.orEmail.ecran.mots.
+export function motAction(b: Batiment): string {
+  const M = REGLES.orEmail.ecran.mots, court = (v: string | undefined) => v?.split(' · ')[0].trim().split(/\s+/)[0] || undefined; // « Entrer sur la Route » : « Entrer »
+  if (b.interieur) return court(b.verbe) ?? M.entrer;
+  if (b.sortie) return M.sortir;
+  if (b.vers) return M.traverser;
+  if (b.gardien || b.coureur) return M.lutter;
+  if (b.trouvaille) return M.ramasser;
+  if (b.dialogue && !b.objet) return M.parler;
+  if (b.ecran) return court(b.verbe) ?? M.ouvrir;
+  return b.objet ? M.ouvrir : M.voir;
 }
 
 // Le décor d'un lieu (Corentin, 09/12/2026) : les arbres, les rochers, le sommet. C'est la même liste qui sert à les
