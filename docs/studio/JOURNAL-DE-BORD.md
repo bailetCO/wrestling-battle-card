@@ -723,3 +723,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **À rappeler à Corentin (il l'a demandé, étape importante)** : le **Lot 1 des combats 3D, le tournage au club**
   (fiche de tournage https://claude.ai/artifact/NswS4SkFHMmpVsqPSgRwwx, 10 prises × 4 versions × 2 angles). Quand il dit
   « vidéos prêtes », lui donner la marche à suivre pas à pas pour les déposer (docs/monde-ouvert/plan-combats-3d.md).
+
+### 14/12/2026 — DA « motion design » des Reels (vidéo bêta 2.0)
+- Corentin a validé la vidéo d'annonce de la bêta 2.0 (motion design en 3D isométrique, publiée le 14/12 à 7 h, heure de Saint-Barth) : c'est la DA de tous les prochains Reels de @wrestlingbattlecard.
+- Outils et étapes rangés dans `outils/motion-reel/` (LISEZ-MOI.md, modèle HTML, rendu image par image, tournage dans l'aperçu local).
+- Appris : on fait la voix en premier, puis on cale chaque plan sur sa phrase. Les sous-titres de vidIQ (shorts-tiktok) tombent vers 1 300–1 400 px : titres en haut, bande libre au début et à la fin. Il a fallu refaire l'assemblage une fois à cause de ça.
+- Appris aussi : les règles Firestore en ligne avaient changé hors de GitHub (la lecture de publication/etat était refusée, donc « Valider cette version » échouait). Remises en place en relançant « Mettre en ligne le serveur » avec le commit de la version des joueurs. Point fragile : trouver qui déploie les règles depuis un ordinateur.
