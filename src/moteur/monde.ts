@@ -637,6 +637,54 @@ export function etiquetteSousBoutons(b: BoiteEtiquette, zone: ZoneBoutons = REGL
   return dessus < zone.bas && b.x - b.w / 2 - E.bandeau.marge < zone.droite;
 }
 
+// Le cartouche des personnages (Corentin, 14/12/2026 ; chiffres : REGLES.monde.etiquette.pnj). Le prénom, et dessous
+// un petit rôle : la fin du nom après « , » ou « · » (première lettre en majuscule), sinon le rôle donné par `roles`.
+export function etiquettePnj(id: string, nom: string): { nom: string; role: string | null } {
+  const P = REGLES.monde.etiquette.pnj, m = /^(.+?)(?:, | · )(.+)$/.exec(nom);
+  if (m) return { nom: m[1], role: m[2].charAt(0).toUpperCase() + m[2].slice(1) };
+  return { nom, role: P.roles[id] ?? P.roles[id.split('-')[0]] ?? null };
+}
+/** La largeur du cartouche (le plus large du prénom et du rôle), en pixels. */
+export function largeurPnj(e: { nom: string; role: string | null }, alerte = false): number {
+  const E = REGLES.monde.etiquette;
+  return Math.max(e.nom.length * E.lettre, (e.role?.length ?? 0) * E.pnj.petite) + E.marges + (alerte ? E.alerte : 0);
+}
+/** Les noms serrés quand des personnages se gênent (Corentin, 14/12/2026) : entre deux cartouches de personnages, le plus
+ *  proche du joueur (`d`) garde son cartouche entier et l'autre se cache (il revient quand on s'en approche) ; avec un
+ *  bâtiment dans le lot, la règle du 08/12 : les deux deviennent l'icône d'interaction. */
+export type PlaceEtiquette = 'libre' | 'icone' | 'cache';
+export function etiquettesSerreesPnj(boites: (BoiteEtiquette & { pnj: boolean; d: number })[]): PlaceEtiquette[] {
+  const E = REGLES.monde.etiquette, place: PlaceEtiquette[] = boites.map(() => 'libre');
+  // un cartouche de personnage est plus haut qu'un nom de bâtiment
+  const gene = (a: BoiteEtiquette & { pnj: boolean }, b: BoiteEtiquette & { pnj: boolean }) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.pnj || b.pnj ? E.pnj.hauteur : E.hauteur);
+  const ordre = boites.map((_, i) => i).sort((a, b) => boites[a].d - boites[b].d || a - b);
+  for (const i of ordre) for (const j of ordre) {
+    if (i === j || place[j] === 'cache' || !gene(boites[i], boites[j])) continue;
+    if (!boites[i].pnj || !boites[j].pnj) { if (place[i] === 'libre') place[i] = 'icone'; }
+    else if (ordre.indexOf(j) < ordre.indexOf(i)) place[i] = 'cache';
+  }
+  return place;
+}
+/** Le cartouche se voit à `distance` m au plus, et s'efface sur les `fondu` derniers mètres : son opacité (0 à 1). */
+export function opacitePnj(d: number): number {
+  const P = REGLES.monde.etiquette.pnj;
+  return Math.max(0, Math.min(1, (P.distance - d) / P.fondu));
+}
+/** Un cartouche qui passerait sous les boutons du haut glisse juste en dessous d'eux (son `y` : le bas) ; null s'il
+ *  ne trouve pas de place. */
+export function glisserSousBoutons(b: BoiteEtiquette, zone: ZoneBoutons, hauteur: number = REGLES.monde.etiquette.pnj.hauteur): number | null {
+  const E = REGLES.monde.etiquette, decal = E.hauteur - hauteur; // etiquetteSousBoutons compte une étiquette de E.hauteur
+  const sous = (y: number) => etiquetteSousBoutons({ ...b, y: y + decal }, zone);
+  if (!sous(b.y)) return b.y;
+  const g = b.x - b.w / 2 - E.bandeau.marge, d = b.x + b.w / 2 + E.bandeau.marge;
+  let bas = zone.haut;
+  if (g < zone.droite) bas = Math.max(bas, zone.bas);
+  if (zone.blocDroit && d > zone.blocDroit.gauche) bas = Math.max(bas, zone.blocDroit.bas);
+  if (zone.blocGauche && g < zone.blocGauche.droite) bas = Math.max(bas, zone.blocGauche.bas);
+  const y = bas + hauteur + E.bandeau.marge + 1;
+  return sous(y) ? null : Math.max(y, b.y);
+}
+
 // La flèche d'aide (affichée avec le rond de Darius) : elle montre l'élément en alerte le plus proche, sauf si le
 // joueur est déjà devant lui. Aucune alerte dans ce lieu : pas de flèche.
 export function cibleAlerte(p: Position, objets: Batiment[], ids: string[]): Batiment | null {

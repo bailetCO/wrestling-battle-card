@@ -2306,18 +2306,22 @@ export const REGLES = {
         autoroute_texte: 'Autoroute du nord : route barrée. Au-delà, ce n’est plus la carte. Demi-tour, Coach : la ville est derrière toi.',
       },
       // Les habitants de New York (Corentin, 10/12/2026) : ils parlent de leur quartier et donnent un repère au joueur.
+      // Leurs prénoms (Corentin, 15/12/2026) : chacun salue une lutte traditionnelle. Gunnar : glíma (Islande) ; Frankie :
+      // Frank Gotch, le catch américain ; Ewen : gouren (Bretagne) ; Bolat : kurès (Kazakhstan) ; Awa : laamb (Sénégal) ;
+      // Mehmet : yağlı güreş, la lutte à l'huile (Turquie) ; Haruka : sumo (Japon) ; Sepp : schwingen (Suisse) ; Pouria :
+      // Pouria-ye Vali, le patron des lutteurs pahlavani (Iran) ; Oyuna : bökh (Mongolie) ; Santo : El Santo, la lucha libre (Mexique).
       habitants: [
-        { id: 'ny-pilote', nom: 'Le pilote de l’héliport', x: 14.5, z: 233, cote: 'sud', texte: 'Bienvenue à New York, Coach ! Ici, c’est la pointe sud. Remonte l’avenue vers le nord : les gratte-ciels de Midtown, puis Central Park. Pour rentrer au Hall, reviens me voir à l’hélicoptère.' },
-        { id: 'ny-courtier', nom: 'Un courtier pressé', x: 2.2, z: 207, cote: 'ouest', texte: 'Pas le temps, pas le temps ! Ici, c’est le quartier des affaires. Tu veux aller vite, toi aussi ? Allume ta trottinette électrique, le petit bouton en bas de l’écran.' },
-        { id: 'ny-skateur', nom: 'Un jeune skateur', x: -15.5, z: 112.6, cote: 'sud', texte: 'Washington Square, c’est le meilleur spot de la ville. Les marches, les bancs, la fontaine… Reviens quand tu veux, la planche est à toi.' },
-        { id: 'ny-ouvrier', nom: 'Un ouvrier du chantier', x: 64, z: 195.8, cote: 'ouest', texte: 'Le pont est fermé, et les autres aussi. Les tunnels ? Pareil. Tant que les travaux durent, on reste sur l’île. Remarque, il y a de quoi faire.' },
-        { id: 'ny-etudiante', nom: 'Une étudiante', x: -8, z: 110.5, cote: 'est', texte: 'Tu vois la grande avenue en biais ? C’est Broadway : la seule qui coupe le quadrillage. Elle monte jusqu’à Times Square, puis longe le parc.' },
-        { id: 'ny-supporter', nom: 'Un supporter de la tour', x: -25.5, z: 53.6, cote: 'nord', texte: 'La Tour des Champions universitaires, c’est ici ! 250 étages pour la grande montée. Mon cousin est bloqué à l’étage 190 depuis un an. Entre, l’hôtesse t’expliquera.' },
-        { id: 'ny-ouvreuse', nom: 'Une ouvreuse de théâtre', x: -7.6, z: 40, cote: 'ouest', texte: 'Ce soir, on joue « Le Dernier Plaquage », une comédie musicale sur un lutteur qui a le trac. Salle comble ! Les théâtres, c’est tout le long de Broadway.' },
-        { id: 'ny-vendeur', nom: 'Un vendeur de bretzels', x: -13.2, z: 3.2, cote: 'sud', texte: 'Bretzels chauds ! Tu es à Times Square, Coach : les écrans géants ne s’éteignent jamais. Le club est plus haut, juste avant le parc.' },
-        { id: 'ny-taxi', nom: 'Un chauffeur de taxi', x: 23.2, z: -63, cote: 'ouest', texte: 'Trente ans que je roule ici. Les avenues montent du sud au nord, les rues vont d’une rivière à l’autre : impossible de se perdre. Et si tu te perds, regarde ta montre.' },
-        { id: 'ny-joggeuse', nom: 'Une joggeuse', x: 1.4, z: -48, cote: 'ouest', texte: 'Je fais le tour du Réservoir tous les matins. Central Park a trois lacs et deux buttes : monte sur celle du Belvédère, la vue vaut le détour.' },
-        { id: 'ny-musicien', nom: 'Un musicien de Harlem', x: 2.2, z: -201, cote: 'ouest', texte: 'Ici, c’est Harlem, tout au nord. Plus loin, l’autoroute est barrée : la carte s’arrête là. Reste écouter un morceau, ça ne coûte rien.' },
+        { id: 'ny-pilote', nom: 'Gunnar, le pilote de l’héliport', x: 14.5, z: 233, cote: 'sud', texte: 'Bienvenue à New York, Coach ! Ici, c’est la pointe sud. Remonte l’avenue vers le nord : les gratte-ciels de Midtown, puis Central Park. Pour rentrer au Hall, reviens me voir à l’hélicoptère.' },
+        { id: 'ny-courtier', nom: 'Frankie, le courtier pressé', x: 2.2, z: 207, cote: 'ouest', texte: 'Pas le temps, pas le temps ! Ici, c’est le quartier des affaires. Tu veux aller vite, toi aussi ? Allume ta trottinette électrique, le petit bouton en bas de l’écran.' },
+        { id: 'ny-skateur', nom: 'Ewen, le jeune skateur', x: -15.5, z: 112.6, cote: 'sud', texte: 'Washington Square, c’est le meilleur spot de la ville. Les marches, les bancs, la fontaine… Reviens quand tu veux, la planche est à toi.' },
+        { id: 'ny-ouvrier', nom: 'Bolat, l’ouvrier du chantier', x: 64, z: 195.8, cote: 'ouest', texte: 'Le pont est fermé, et les autres aussi. Les tunnels ? Pareil. Tant que les travaux durent, on reste sur l’île. Remarque, il y a de quoi faire.' },
+        { id: 'ny-etudiante', nom: 'Awa, l’étudiante', x: -8, z: 110.5, cote: 'est', texte: 'Tu vois la grande avenue en biais ? C’est Broadway : la seule qui coupe le quadrillage. Elle monte jusqu’à Times Square, puis longe le parc.' },
+        { id: 'ny-supporter', nom: 'Mehmet, le supporter de la tour', x: -25.5, z: 53.6, cote: 'nord', texte: 'La Tour des Champions universitaires, c’est ici ! 250 étages pour la grande montée. Mon cousin est bloqué à l’étage 190 depuis un an. Entre, l’hôtesse t’expliquera.' },
+        { id: 'ny-ouvreuse', nom: 'Haruka, l’ouvreuse de théâtre', x: -7.6, z: 40, cote: 'ouest', texte: 'Ce soir, on joue « Le Dernier Plaquage », une comédie musicale sur un lutteur qui a le trac. Salle comble ! Les théâtres, c’est tout le long de Broadway.' },
+        { id: 'ny-vendeur', nom: 'Sepp, le vendeur de bretzels', x: -13.2, z: 3.2, cote: 'sud', texte: 'Bretzels chauds ! Tu es à Times Square, Coach : les écrans géants ne s’éteignent jamais. Le club est plus haut, juste avant le parc.' },
+        { id: 'ny-taxi', nom: 'Pouria, le chauffeur de taxi', x: 23.2, z: -63, cote: 'ouest', texte: 'Trente ans que je roule ici. Les avenues montent du sud au nord, les rues vont d’une rivière à l’autre : impossible de se perdre. Et si tu te perds, regarde ta montre.' },
+        { id: 'ny-joggeuse', nom: 'Oyuna, la joggeuse', x: 1.4, z: -48, cote: 'ouest', texte: 'Je fais le tour du Réservoir tous les matins. Central Park a trois lacs et deux buttes : monte sur celle du Belvédère, la vue vaut le détour.' },
+        { id: 'ny-musicien', nom: 'Santo, le musicien de Harlem', x: 2.2, z: -201, cote: 'ouest', texte: 'Ici, c’est Harlem, tout au nord. Plus loin, l’autoroute est barrée : la carte s’arrête là. Reste écouter un morceau, ça ne coûte rien.' },
       ],
       depart: { x: 18.5, z: 238.5 },
       // Les lieux utiles (Corentin, 10/12/2026) : les mêmes éléments que sur l'archipel, avec les mêmes interactions,
@@ -2594,6 +2598,9 @@ export const REGLES = {
         'bunker-coco': 'cocoach', 'ny-cocoach': 'cocoach', 'corentin-createur': 'cocoach',
         // Darius, le guide (audit premium 3C) : modèle fabriqué avec Higgsfield (Meshy 7) depuis son illustration.
         'club-darius': 'darius', 'ny-darius-toit': 'darius', // et à New York, au pied de l'ascenseur du toit (le parachute)
+        // JARVIS (Corentin, 14/12/2026) : modèle Higgsfield (Meshy 7, squelette automatique) depuis sa pose d'accueil ; la scène
+        // le rend en hologramme (`hologramme`). Île principale et Times Square.
+        jarvis: 'jarvis',
         // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
         'boutique-evenement': 'marwan', 'evenement-marwan': 'marwan',
         'boutique-evenement-2': 'johnny', 'evenement-johnny': 'johnny',
@@ -2601,13 +2608,16 @@ export const REGLES = {
         'montagne-yanis': 'yanis', 'evenement-yanis': 'yanis',
       } as Record<string, string>,
       objets: { 'casier-13': { modele: 'casier-13', hauteur: 2.6, ouverture: 1.9 } } as Record<string, { modele: string; hauteur: number; ouverture: number }>,
+      // L'hologramme de JARVIS : sa texture reste visible, un peu transparente (`opacite`), avec une lueur (`lueur`,
+      // `intensite`) et un socle lumineux (`socle` : rayon, en mètres).
+      hologramme: { opacite: 0.85, lueur: 0x40e0ff, intensite: 0.25, socle: 0.6 },
       pasPnj: 7,
       poidsMax: 150_000,
       poidsMaxSquelette: 300_000, // un modèle à squelette (peau et os), plus détaillé (Corentin, 11/12/2026)
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['darius', 'aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      detailles: ['darius', 'jarvis', 'aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
       // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
       memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony', 'resul-incognito': 'resul' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
@@ -2752,6 +2762,7 @@ export const REGLES = {
           johnny: ['Fidèle au poste… et en garde ! Viens voir, Coach.', 'Hé, pas devant le stand ! Bon, allez, une seule.'],
           yalouz: ['Tu testes la solidité de la tenue ? Elle tient. À moi !', 'En garde, Coach ! C’est du solide, tu vas voir.'],
           yanis: ['Doucement, Coach, c’est tout neuf ! Allez, en garde.', 'Un bon équipement, c’est déjà un point de gagné… Viens voir !'],
+          jarvis: ['Analyse terminée : tes prises passent à travers un hologramme, Coach.', 'Une demande de combat ? Je transmets à l’équipe… Réponse : non.', 'Calcul en cours… 0 % de chances de me faire tomber. En garde !'],
           darius: ['Doucement, Coach ! J’ai encore de beaux restes… En garde !', 'Une prise sur Darius ? Montre-moi ce que tu as appris !', 'Pas de cadeau au dojo, Coach. Allez, en garde !'],
         } as Record<string, string[]>,
         defaut: ['Hé ! Tu veux lutter ? Attention, je me défends !', 'Oh ! En garde, Coach… enfin, je crois que c’est comme ça.'] as string[],
@@ -3261,7 +3272,15 @@ export const REGLES = {
     // les vrais boutons quand ils sont là ; ces chiffres servent sinon. `marge` : l'écart gardé autour d'eux.
     // `icone` : largeur d'une icône d'interaction (deux noms serrés) plus l'écart gardé entre deux icônes : elles ne se
     // recouvrent plus (Corentin, iPhone, 10/12/2026).
-    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, icone: 38, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 } },
+    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, icone: 38, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 },
+      // Le cartouche des personnages (Corentin, 14/12/2026 ; règles : src/moteur/monde.ts, `etiquettePnj`) : comme dans
+      // les jeux mobiles en monde ouvert, le prénom flotte au-dessus de la tête quand on s'approche (`distance` m) et
+      // s'efface en douceur sur les `fondu` derniers mètres. Dessous, un petit rôle : la fin du nom (« Resul, le
+      // facteur » → « Resul » / « Le facteur »), sinon `roles` (par identifiant, ou son début avant le premier tiret).
+      // Bloqué sous les boutons du haut, il glisse juste en dessous au lieu de disparaître. `hauteur` : en pixels ;
+      // `petite` : la largeur d'une lettre du rôle.
+      pnj: { distance: 12, fondu: 3, hauteur: 42, petite: 6.2,
+        roles: { jarvis: 'Assistant de l’équipe', toto: 'Meilleur ami de Coco', 'montagne-yalouz': 'Sponsor WBC', 'montagne-yanis': 'Sponsor WBC' } as Record<string, string> } },
     fleche: 105,
     distanceRegard: 6,
     // Étape B1 : une récompense prise dans le monde. `ouvertureMs` : le temps que met le coffre ou la boîte aux

@@ -182,7 +182,7 @@ export const MISSIONS_SBH: readonly MissionSbh[] = [
     { type: 'parler', perso: 'jarvis', objectif: 'Va voir JARVIS, à Times Square.', dialogue: [
       { qui: 'jarvis', texte: 'Manhattan est grand, Coach. Le métro t’emmène d’un quartier à l’autre en un instant.' },
       { qui: 'jarvis', texte: 'Au centre, la Tour des Champions universitaires. Tout lutteur américain rêve d’en atteindre le sommet.' },
-      { qui: 'jarvis', texte: 'Une étudiante lutte pour l’équipe du campus, au nord de Times Square. Elle te fera visiter.' },
+      { qui: 'jarvis', texte: 'Awa, une étudiante, lutte pour l’équipe du campus, au nord de Times Square. Elle te fera visiter.' },
     ] },
   ] },
   { n: 23, acte: 6, titre: 'Manhattan', pas: [

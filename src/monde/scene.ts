@@ -44,7 +44,7 @@ import { dentelle, frangeEcume } from './eau';
 import { dessinerObjetsLutte } from './objets-lutte';
 import { decalerContour, hauteurMarche, hauteurSol, limitePlage, plateforme, rayonTerrain, resterSurTerrain, sentiersDuTerrain, type Terrain } from '../moteur/relief';
 import { PLACE } from './ile-principale';
-import { appuiBascule, avancerSurIle, batimentProche, gesteCourse, motAction, dansUnBatiment, ecarterIcones, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, etiquettesSerrees, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
+import { etiquettePnj, etiquettesSerreesPnj, glisserSousBoutons, largeurPnj, opacitePnj, appuiBascule, avancerSurIle, batimentProche, gesteCourse, motAction, dansUnBatiment, ecarterIcones, bordDe, collisionner, nouveauPersonnage, ouvreFenetre, placeCamera, rapprocher, rapprocherZoom, zoomVoulu, decalageVue, decorDuLieu, type Decor, verbeDe, type Batiment, type Lieu, type Personnage, cibleAlerte, etiquetteSousBoutons, largeurEtiquette, type ZoneBoutons } from '../moteur/monde';
 import { creerHasard } from '../moteur/hasard';
 import { etiquettePont, verbePont } from '../moteur/destination-pont';
 import { arriverZone, avancerZone, jaugeZone, zoneMontree, zoneVide } from '../moteur/entree-zone';
@@ -498,6 +498,17 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
         g.traverse((o) => { o.castShadow = true; });
         g.position.x = tete.x; g.position.z = tete.z;
         g.rotation.order = 'YXZ'; // il se tourne, puis se penche (action de lutte)
+        if (holo) { // JARVIS : son modèle en hologramme (REGLES.monde.modeles.hologramme)
+          const H = REGLES.monde.modeles.hologramme;
+          g.traverse((o) => {
+            const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+            if (!(o as THREE.Mesh).isMesh || !m) return;
+            const h = m.clone(); h.transparent = true; h.opacity = H.opacite; h.emissive = new THREE.Color(H.lueur); h.emissiveIntensity = H.intensite;
+            (o as THREE.Mesh).material = h; o.castShadow = false;
+          });
+          const socle = new THREE.Mesh(new THREE.CylinderGeometry(H.socle, H.socle * 1.15, 0.12, 24), new THREE.MeshStandardMaterial({ color: 0x26344f, emissive: H.lueur, emissiveIntensity: 0.6, roughness: 0.4 }));
+          socle.position.set(0, boite.min.y + 0.06 / g.scale.y, 0); socle.scale.setScalar(1 / g.scale.y); g.add(socle);
+        }
         ici.add(g); tete.corps = g; tete.pantin = pantinDe(g);
         animateurDe(g).then((a) => { if (a) tete.anim = a; });
       }).catch(() => { if (ici === decor) { tetes = tetes.filter((t) => t !== tete); bonhomme(x, z, couleur, holo, face); } });
@@ -1297,7 +1308,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
 
   // ---------- Lieu actuel, noms flottants, bulle d'interaction, boîte de dialogue ----------
   let lieu: Lieu = LIEUX.ile;
-  let etiquettes: { b: Batiment; e: HTMLElement; pos: THREE.Vector3; x: number; y: number; y0: number }[] = [];
+  let etiquettes: { b: Batiment; e: HTMLElement; pos: THREE.Vector3; x: number; y: number; y0: number; pnj?: { nom: string; role: string | null } }[] = [];
+  // Le cartouche d'un personnage (prénom en or, petit rôle dessous ; REGLES.monde.etiquette.pnj).
+  const remplirPnj = (e: HTMLElement, p: { nom: string; role: string | null }) => {
+    e.replaceChildren(Object.assign(document.createElement('b'), { className: 'me-nom', textContent: p.nom }));
+    if (p.role) e.append(Object.assign(document.createElement('span'), { className: 'me-role', textContent: p.role }));
+  };
   const bulle = document.createElement('button');
   bulle.type = 'button';
   bulle.className = 'monde-bulle';
@@ -1436,12 +1452,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     etiquettes = visibles().filter((b) => !b.sortie && !(b.vers && b.plat)).map((b) => {
       const e = document.createElement('div');
       e.className = 'monde-etiquette';
-      e.textContent = noms.get(b.id) ?? etiquettePont(b, LIEUX) ?? b.nom;
-      if (b.dialogue && !b.objet) e.classList.add('parle');
+      const pnj = b.dialogue && !b.objet ? etiquettePnj(b.id, noms.get(b.id) ?? b.nom) : undefined;
+      if (pnj) { e.classList.add('parle', 'pnj'); remplirPnj(e, pnj); } else e.textContent = noms.get(b.id) ?? etiquettePont(b, LIEUX) ?? b.nom;
       e.hidden = true;
       conteneur.append(e);
       const y0 = SOL + Math.max(b.h, b.dialogue && !b.objet ? 2.2 * E : 0.6) + (lieu.limite ? 0.7 : 1.1);
-      return { b, e, pos: new THREE.Vector3(b.x, y0 + niveau(b), b.z), x: 0, y: 0, y0 };
+      return { b, e, pos: new THREE.Vector3(b.x, y0 + niveau(b), b.z), x: 0, y: 0, y0, pnj };
     });
     // La promenade des personnages : chacun sa zone autour de son point d'apparition.
     for (const t of tetes) {
@@ -1653,7 +1669,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     const haut = bas('.monde-objectif, .monde-titre'), boutons = bas('.monde-plan, .monde-gain');
     zoneBoutons = haut || boutons ? { haut: haut || R.etiquette.bandeau.haut, bas: Math.max(boutons, haut), droite: droite || R.etiquette.bandeau.droite } : R.etiquette.bandeau;
     // Le bouton Montre, à droite sous le rond Carte, et les raccourcis rangés dessous : les noms ne passent pas dessous non plus.
-    const droits = [...(page?.querySelectorAll<HTMLElement>('.monde-montre, .monde-raccourcis > *') ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+    // Seuls comptent ceux qui descendent sous le bandeau (la Montre de l'écran Or & Émail est au-dessus : 14/12/2026).
+    const droits = [...(page?.querySelectorAll<HTMLElement>('.monde-montre, .monde-raccourcis > *') ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect()).filter((r) => r.bottom - o.top > zoneBoutons.bas);
     if (droits.length) zoneBoutons = { ...zoneBoutons, blocDroit: { gauche: Math.min(...droits.map((r) => r.left)) - o.left, bas: Math.max(...droits.map((r) => r.bottom)) - o.top } };
     // Les quêtes secondaires suivies, à gauche sous la mission principale : un bloc à gauche, pas toute la largeur.
     const suivies = [...(page?.querySelectorAll<HTMLElement>('.monde-suivies > *') ?? [])].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
@@ -1788,29 +1805,39 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     soleil.target.position.set(perso.x, 0, perso.z);
     camera.updateMatrixWorld();
     if (performance.now() - zoneVue > 1000) { zoneVue = performance.now(); mesurerZone(); courberTout(); }
+    const largeurDe = (t: (typeof etiquettes)[number]) => t.pnj ? largeurPnj(t.pnj, alertes.has(t.b.id)) : largeurEtiquette(t.e.textContent ?? '', alertes.has(t.b.id));
     for (const t of etiquettes) {
-      const loin = Math.hypot(perso.x - t.b.x, perso.z - t.b.z) > R.distanceEtiquette;
+      // Un personnage : son cartouche se voit de plus près et s'efface en douceur (REGLES.monde.etiquette.pnj).
+      const dist = Math.hypot(perso.x - t.b.x, perso.z - t.b.z), fondu = t.pnj ? opacitePnj(dist) : 1;
+      const loin = t.pnj ? fondu <= 0 : dist > R.distanceEtiquette;
+      if (t.pnj) t.e.style.opacity = String(fondu);
       ecran.copy(t.pos); ecran.y -= chute(t.pos.x, t.pos.z); ecran.project(camera);
       const visible = !loin && ecran.z < 1 && Math.abs(ecran.x) < 1.1 && Math.abs(ecran.y) < 1.1;
       t.e.hidden = !visible;
       if (!visible) continue;
       // Le nom reste entier à l'écran : il glisse le long du bord quand son élément en est proche.
-      const w = largeurEtiquette(t.e.textContent ?? '', alertes.has(t.b.id)), bord = Math.min(w / 2 + 6, largeur / 2);
+      const w = largeurDe(t), bord = Math.min(w / 2 + 6, largeur / 2);
       t.x = Math.min(Math.max(((ecran.x + 1) / 2) * largeur, bord), largeur - bord);
       t.y = Math.max(((1 - ecran.y) / 2) * hauteur, 90);
-      if (etiquetteSousBoutons({ x: t.x, y: t.y, w }, zoneBoutons)) { t.e.hidden = true; continue; }
+      if (t.pnj) { // sous les boutons du haut, le cartouche glisse juste en dessous au lieu de disparaître
+        const y = glisserSousBoutons({ x: t.x, y: t.y, w }, zoneBoutons);
+        if (y === null) { t.e.hidden = true; continue; }
+        t.y = y;
+      } else if (etiquetteSousBoutons({ x: t.x, y: t.y, w }, zoneBoutons)) { t.e.hidden = true; continue; }
       t.e.style.transform = `translate(${t.x}px, ${t.y}px) translate(-50%, -100%)`;
     }
     // Deux noms qui se chevauchent : une icône d'interaction à la place de chacun (Corentin, 08/12/2026).
     const vues = etiquettes.filter((t) => !t.e.hidden);
-    const serrees = etiquettesSerrees(vues.map((t) => ({ x: t.x, y: t.y, w: largeurEtiquette(t.e.textContent ?? '', alertes.has(t.b.id)) })));
-    vues.forEach((t, k) => t.e.classList.toggle('serree', serrees[k]));
+    const places = etiquettesSerreesPnj(vues.map((t) => ({ x: t.x, y: t.y, w: largeurDe(t), pnj: !!t.pnj, d: Math.hypot(perso.x - t.b.x, perso.z - t.b.z) })));
+    vues.forEach((t, k) => { t.e.classList.toggle('serree', places[k] === 'icone'); if (places[k] === 'cache') t.e.hidden = true; });
+    const serrees = places.map((p) => p === 'icone');
     // Deux icônes ne se recouvrent pas : elles s'écartent de côté.
     const icones = vues.filter((_, k) => serrees[k]), xIcones = ecarterIcones(icones);
     icones.forEach((t, k) => { if (xIcones[k] !== t.x) t.e.style.transform = `translate(${xIcones[k]}px, ${t.y}px) translate(-50%, -100%)`; });
     // Les signes : au-dessus du nom s'il est affiché, sinon au-dessus de la tête, tant que le joueur n'est pas trop loin.
     for (const { t, e } of elSignes) {
-      if (!t.e.hidden) { e.hidden = etiquetteSousBoutons({ x: t.x, y: t.y - 26, w: 30 }, zoneBoutons); e.style.transform = `translate(${Math.round(t.x)}px, ${Math.round(t.y - 26)}px) translate(-50%, -100%)`; continue; }
+      const dessus = t.pnj && !t.e.classList.contains('serree') ? REGLES.monde.etiquette.pnj.hauteur - 4 : 26; // au-dessus du cartouche, plus haut
+      if (!t.e.hidden) { e.hidden = etiquetteSousBoutons({ x: t.x, y: t.y - dessus, w: 30 }, zoneBoutons); e.style.transform = `translate(${Math.round(t.x)}px, ${Math.round(t.y - dessus)}px) translate(-50%, -100%)`; continue; }
       const loin = Math.hypot(perso.x - t.b.x, perso.z - t.b.z) > REGLES.missions.distanceSigne;
       ecran.copy(t.pos); ecran.y += REGLES.missions.signeHaut - chute(t.pos.x, t.pos.z); ecran.project(camera);
       const visible = !loin && ecran.z < 1 && Math.abs(ecran.x) < 1.05 && Math.abs(ecran.y) < 1.05;
@@ -2097,7 +2124,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     tourner(autour: number, incline: number = S3.tangage, pres: number | null = null) { lacet = perso.angle + autour; tangage = incline; zoomEssai = pres; regard.actif = false; regard.retour = false; },
     ouvrir,
     refermer,
-    nommer(id: string, nom: string) { noms.set(id, nom); const t = etiquettes.find((x) => x.b.id === id); if (t) t.e.textContent = nom; },
+    nommer(id: string, nom: string) {
+      noms.set(id, nom); const t = etiquettes.find((x) => x.b.id === id);
+      if (t?.pnj) { t.pnj = etiquettePnj(id, nom); remplirPnj(t.e, t.pnj); } else if (t) t.e.textContent = nom;
+    },
     feter() { fete = performance.now() + 150 * Math.PI * 3; },
     fleche(oui: boolean) { flecheVisible = oui; if (!oui) fleche.hidden = true; },
     guider(id: string | null) { guide = id; },
