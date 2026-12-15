@@ -715,6 +715,26 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Appris : mesurer une seule carte comme `npm run puissance` (même graine, ~1 min) : script `.equilibrage/mesure-noel.ts`
   (hors dépôt), recopié de `scripts/puissance.ts`.
 
+### 14/12/2026 — Combats 3D, lot 0 : le socle (lecteur, impact, preuve, fichiers)
+- Fait sur la branche, sans toucher au jeu ni publier (une autre discussion finit les cartes de Noël) : lecteur de clips à
+  deux avec mains posées (IK) et pieds au sol, sensation d'impact, page « preuve en une prise » (double jambe en 3
+  versions), prises rangées dans un petit fichier chargé à la demande, un seul moteur 3D gardé d'une ouverture à l'autre.
+- Appris : une planche de photos (6 instants × 3 versions) montre en une image ce qui cloche : cadrage trop serré,
+  lutteurs hors champ, corps couchés enfoncés dans le tapis. La caméra recule maintenant selon la largeur de l'écran
+  (téléphone debout compris), et un corps couché est remonté au ras du tapis (mais peut rester en l'air, porté).
+- Appris : la page de preuve se construit en plusieurs fichiers (un par modèle 3D) pour que l'iPhone ne télécharge que
+  les deux lutteurs (`assetsInclude: ['**/*.glb']`, `assetsInlineLimit: 0`).
+- Retour de Corentin sur la planche : la défense doit stopper le plongeon puis remettre les deux en garde ; le contre
+  ralentit, contourne et finit à genoux, mains sur le dos ; et surtout « les corps ne peuvent pas se fusionner ».
+  Appris : une poussée calculée image par image saute quand le contact change de forme ; on la lisse en regardant les
+  instants voisins (le plus fort, atténué), puis une petite correction finale garantit qu'aucun corps ne traverse.
+  Changer de « meneur » au milieu d'une prise fait aussi sauter : un seul meneur par version (celui qui gagne l'échange).
+  Erreur évitée : bien vérifier qui est qui sur les photos (la caméra est de côté, l'attaquant apparaît à droite).
+- Décision de Corentin (14/12) : les 4 versions de la double jambe lui plaisent. L'« écrasée » (sprawl puis planche, mains
+  sur les épaules) devient la défense ; la « bloquée » sert quand les deux jouent la même famille et que personne ne marque
+  (`versionDuDuel`). Fiche de tournage passée à 4 versions par prise (8 vidéos). Appris : deux corps qui peuvent chacun
+  soulever l'autre s'envolent en chaîne ; une seule montée par contact.
+
 ### 14/12/2026 — Le ruban de mission se range dans son étoile
 - Demande de Corentin (notée dans les idées de la discussion monde ouvert) : la bande de la mission principale prenait
   trop de place. L'étoile est maintenant un bouton à elle seule : elle range le ruban ou le déplie ; le reste du ruban
@@ -857,3 +877,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - 15/12/2026 : Corentin prend Meshy Pro (trimestriel) et range la clé API dans l'environnement (hôte `api.meshy.ai`) : les
   prochains personnages 3D pourront passer par l'API Meshy directement. Les 11 habitants de New York reçoivent un prénom
   qui salue une lutte traditionnelle (liste dans `REGLES.monde.newYork.habitants`).
+
+### 15/12/2026 — Lot 1 des combats 3D : vidéos tournées, prompt de lancement prêt
+- Corentin a tourné les vidéos au club (dépôt sur son Drive en cours ; German suplex non filmé). Le prompt de la
+  discussion suivante est dans `docs/monde-ouvert/prompt-lot1-videos.md` : reconnaître chaque vidéo d'abord (l'ordre
+  d'envoi n'est qu'un indice), puis la planche 3D prise par prise, puis la maquette à valider sur iPhone.
+- Le script de planche, resté jusque-là dans un dossier temporaire, est rangé dans le dépôt
+  (`outils/preuve-prise/planche.mjs` et `planche.py`). Appris : un outil qui sert deux fois va dans le dépôt.
+

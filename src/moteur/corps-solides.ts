@@ -119,7 +119,7 @@ const sansSaut = (avant: number, voulu: number, pas: number) => avant + Math.max
  * de `moi` pour une pose donnée. `avant` : les écarts de l'image d'avant (le bras repart de là et ne saute pas : il
  * glisse, à `vitesseBras` au plus). Rend les angles changés, et leurs écarts avec la pose écrite.
  */
-function degagerBras(moi: PosePantin, fabrique: (p: PosePantin) => Boudin[], autre: Boudin[], avant?: { ecarts: Record<string, number>; dt: number }): { pieces: Record<string, number>; ecarts: Record<string, number> } {
+export function degagerBras(moi: PosePantin, fabrique: (p: PosePantin) => Boudin[], autre: Boudin[], avant?: { ecarts: Record<string, number>; dt: number }): { pieces: Record<string, number>; ecarts: Record<string, number> } {
   const pieces = { ...moi.pieces }, ecarts: Record<string, number> = {};
   const permis = (n: string, v: number, depuis: number) => (n.startsWith('avantBras') ? v >= Math.min(0, depuis) && v <= Math.max(2.4, depuis) // un coude ne plie que dans un sens
     : n.startsWith('ecarteBras') ? v >= Math.min(S.ecarteBras[0], depuis) && v <= Math.max(S.ecarteBras[1], depuis) : true); // une épaule ne s'ouvre pas sans fin

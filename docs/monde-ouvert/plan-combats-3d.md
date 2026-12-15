@@ -33,6 +33,22 @@ L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iP
 4. **Alléger et charger à la demande.** Les mouvements sont enregistrés sans les doigts, à 20 images par seconde, dans
    des fichiers à part, chargés prise par prise (comme Genshin). Un seul moteur d'affichage 3D est réutilisé, pour
    ménager l'iPhone.
+
+   **Étapes 1 à 4 faites le 14/12/2026** (sans affichage dans le jeu, rien de publié) :
+   - lecteur : `src/moteur/clip-a-deux.ts` (versions, recalage, mains posées, pieds au sol ; un corps couché ne passe
+     jamais sous le tapis) ;
+   - impact : `src/moteur/impact.ts` (`REGLES.combat3d.impact` : arrêt, secousse, zoom, poussière par sol) ;
+   - preuve : `src/monde/scene-clip.ts` + page `outils/preuve-prise/` (`node outils/preuve-prise/construire.mjs`) ;
+   - fichiers : `src/moteur/clip-fichier.ts`, `public/clips/double-jambe.json` (23 Ko, 20 images/s ; refait par
+     `npx tsx outils/clips/cuire.ts`, un test vérifie qu'il est à jour) ; la scène les charge à la première demande.
+   Retour de Corentin sur la planche (14/12, QCM) : bloquée = plongeon stoppé puis les deux en garde ; contrée = ralenti ½
+   pendant le contournement, fin à plat ventre / à genoux mains sur le dos ; corps solides (pas de moteur physique complet).
+   Fait : `solidifier` et `pousseeLisse` (clip-a-deux.ts), `horloge` avec ralentis (impact.ts), tests associés.
+   Essai demandé (14/12) : 4e version « écrasée » (sprawl, l'attaquant à plat ventre, le défenseur en planche, mains sur
+   ses épaules). Si Corentin la préfère, elle remplace la bloquée ; sinon on la retire et l'on garde la bloquée.
+   **Décision (14/12)** : les 4 plaisent. L'écrasée devient la défense ; la bloquée sert quand les deux jouent la même
+   famille et que personne ne marque (`versionDuDuel`). Chaque nouvelle prise aura donc 4 versions (à filmer au lot 1).
+   Reste : le regard de Corentin sur iPhone (rendez-vous de validation), puis le lot 1.
 5. **Les règles communes** dans `config.ts`, avec leurs tests :
    - la jauge d'ascendant et la Grande Prise ;
    - le signal or (contrer) ou rouge (s'échapper) ;
@@ -44,16 +60,24 @@ L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iP
 
    Une simulation `/equilibrage` vérifie qu'aucun style ne casse le jeu.
 
+   **Fait le 14/12/2026** : `src/moteur/combat3d-regles.ts`, `REGLES.combat3d`, `tests/combat3d-regles.test.ts`
+   (réponses de Corentin : laamb, sortie = on reprend ; libre et gréco, deux épaules = 5 points ; écart 10 / 8 ; une grosse
+   prise ne se contre presque jamais). La simulation `/equilibrage` viendra quand les styles seront jouables.
+
 ## Lot 1 · Le tournage au club (dans la semaine, quand tu peux)
 
 > **Rappel demandé par Corentin (14/12/2026) : étape importante, à lui rappeler** à chaque discussion qui reprend les
 > combats 3D, jusqu'à ce qu'il dise « vidéos prêtes ».
 
+**15/12/2026 : vidéos tournées** (Google Drive, `WBCStudioV3/12_Integration_Claude/VideoReferenceCombat3D` ; toutes de face
+puis toutes de profil ; German suplex non filmé). Prompt de lancement de la discussion suivante :
+`docs/monde-ouvert/prompt-lot1-videos.md`. Planche d'une prise : `outils/preuve-prise/planche.mjs` + `planche.py`.
+
 **Fiche de tournage** (à ouvrir sur le téléphone, une case par vidéo) : https://claude.ai/artifact/NswS4SkFHMmpVsqPSgRwwx
 
 - **Les 10 prises d'abord** : double jambe, simple jambe, ceinture arrière, arraché (bras-tête), tour de hanche, bras roulé,
   german suplex, sprawl (la défense), le contre sur double jambe, la sortie du cercle (poussée).
-- **Chaque prise en 3 versions** : réussie, bloquée, contrée. Plus la garde (10 s de mouvement en garde) et les
+- **Chaque prise en 4 versions** : réussie, écrasée (la défense), contrée, bloquée (même famille, personne ne marque). Plus la garde (10 s de mouvement en garde) et les
   rituels d'entrée (salut, et si possible un shiko de sumo et un bàkk de laamb, une seule personne à la fois).
 - **Comment filmer.** Téléphone fixe sur un pied, à 3 ou 4 m, de côté, en plein cadre. Bonne lumière, 60 images par
   seconde si possible. Un lutteur en rouge et l'autre en bleu (des maillots bien différents). Chaque prise filmée 2 fois,

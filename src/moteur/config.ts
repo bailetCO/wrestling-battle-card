@@ -318,6 +318,10 @@ export const BAT: Record<Famille, Famille[]> = {
 
 export type RecompensePass = { dollars?: number; boosters?: number; boostersRares?: number; boostersEpiques?: number };
 
+/** Une pose clé d'un clip à deux (REGLES.combat3d.clips) : comme celles de REGLES.monde.action.actions. */
+export interface PosePantinCle { haut: number; penche: number; tourne?: number; cote?: number; pieces: Record<string, number> }
+export interface PoseCleClip { t: number; ecart: number | null; recul: number; attaquant: PosePantinCle; defenseur: PosePantinCle }
+
 export const REGLES = {
   // « Or & Émail », audit premium du 13/12/2026 (src/page/or-email.ts, docs/studio/GUIDE-DE-STYLE.md) :
   // - machine : le texte des bulles qui s'écrit ; pasMs entre deux lettres, raccourci pour que tout tienne dans
@@ -3526,6 +3530,126 @@ export const REGLES = {
         speciale: 'Spéciale', specialeRecharge: 'Recharge : {n} tour', specialeRecharges: 'Recharge : {n} tours', specialeTard: 'Trop tard dans le combat',
         sources: { feinte: 'une feinte', defense: 'une défense', contre: 'un contre', petiteAttaque: 'une petite attaque' } as Record<string, string>, ou: ' ou ',
       },
+    },
+  },
+  // Combats 3D, lot 0, étape 1 (Corentin, 14/12/2026 ; docs/monde-ouvert/plan-combats-3d.md) : les règles communes aux
+  // nouveaux combats, sans affichage (src/moteur/combat3d-regles.ts). La recharge par famille selon l'endurance existe
+  // déjà : combatChrono.rechargeParPoint.
+  // - styles : une règle par style. `cercleM` : diamètre de l'aire ; `jambes` : prises aux jambes permises ;
+  //   `victoirePoints` : le premier à ce score gagne (null : au temps) ; `ecart` : écart qui arrête le combat (null : aucun).
+  //   `sortie` / `chute` (celui qui sort, celui qui tombe) : 'point' (`points` à l'autre), 'perd' (l'autre gagne tout de
+  //   suite) ou 'rien'. `projection` : points de celui qui projette, selon les épaules au tapis (0, 1 ou 2) ; 'gagne' : il
+  //   gagne tout de suite (le tombé). Lutte de plage : règle de Corentin du 09/12/2026.
+  // - ascendant : la jauge (0 à `max`) qui ouvre la Grande Prise une fois pleine ; ce que rapporte chaque geste.
+  // - signal : quand l'autre attaque, l'anneau est or (contrer) ; il est rouge (seulement s'échapper) si le défenseur est
+  //   dans le rouge d'endurance et que son ascendant est sous `ascendantMin`. Une grosse prise (au moins `grossePrise`
+  //   points) ne se contre presque jamais : l'anneau n'est or qu'une fois sur `chanceOrGrosse` (QCM de Corentin, 14/12).
+  //   Libre et gréco : la projection les deux épaules au tapis vaut 5 points, sans tombé direct (QCM, 14/12) ;
+  //   laamb : sortir ne compte pas, on reprend.
+  // - passeport : un tampon par victoire ; `niveaux` : victoires d'un style pour chacun des 5 niveaux de maîtrise ;
+  //   `disciples` : adversaires d'un style à battre avant que son maître accepte le combat.
+  combat3d: {
+    styles: {
+      libre: { nom: 'Lutte libre', cercleM: 9, jambes: true, victoirePoints: null, ecart: 10, sortie: { type: 'point', points: 1 }, chute: { type: 'rien', points: 0 }, projection: [4, 4, 5] },
+      greco: { nom: 'Lutte gréco-romaine', cercleM: 9, jambes: false, victoirePoints: null, ecart: 8, sortie: { type: 'point', points: 1 }, chute: { type: 'rien', points: 0 }, projection: [4, 4, 5] },
+      plage: { nom: 'Lutte de plage', cercleM: 6, jambes: true, victoirePoints: 3, ecart: null, sortie: { type: 'point', points: 1 }, chute: { type: 'point', points: 1 }, projection: [1, 1, 3] },
+      sumo: { nom: 'Sumo', cercleM: 4.55, jambes: true, victoirePoints: null, ecart: null, sortie: { type: 'perd', points: 0 }, chute: { type: 'perd', points: 0 }, projection: ['gagne', 'gagne', 'gagne'] },
+      laamb: { nom: 'Laamb', cercleM: 12, jambes: true, victoirePoints: null, ecart: null, sortie: { type: 'rien', points: 0 }, chute: { type: 'perd', points: 0 }, projection: ['gagne', 'gagne', 'gagne'] },
+    } as Record<string, { nom: string; cercleM: number; jambes: boolean; victoirePoints: number | null; ecart: number | null; sortie: { type: 'point' | 'perd' | 'rien'; points: number }; chute: { type: 'point' | 'perd' | 'rien'; points: number }; projection: readonly (number | 'gagne')[] }>,
+    ascendant: { max: 100, priseReussie: 20, contreReussi: 30, priseSubie: -15, bakk: 15 },
+    signal: { ascendantMin: 50, grossePrise: 4, chanceOrGrosse: 0.15 },
+    passeport: { niveaux: [1, 3, 6, 10, 15], disciples: 5 },
+    // La sensation d'impact (lot 0, étape 3 ; src/moteur/impact.ts ; mêmes repères que le pack d'impact de l'arène,
+    // orEmail.impact, et que combatChrono.ecran.impact) : à chaque instant fort d'un clip (`instants`, en secondes de
+    // clip, par prise et par version), l'image se fige `arretMs`, l'écran tremble `secousseMs` (`secoussePx` au plus, en
+    // `oscillations` allers-retours), la caméra se rapproche (`zoom` : part en plus, sur `zoomMs`) et la poussière
+    // monte (`poussiereMs`). `sols` : la couleur et la quantité de la poussière selon l'arène (tapis, sable, terre).
+    // Mouvements réduits (réglage du téléphone) : ni secousse ni zoom, l'arrêt sur image reste.
+    impact: {
+      arretMs: 90, secousseMs: 260, secoussePx: 7, oscillations: 3, zoom: 0.12, zoomMs: 420, poussiereMs: 700,
+      sols: { tapis: { couleur: 0xe9dcc4, quantite: 0.35 }, sable: { couleur: 0xe8cf94, quantite: 1 }, terre: { couleur: 0xa8774a, quantite: 0.8 } } as Record<string, { couleur: number; quantite: number }>,
+      instants: { 'double-jambe': { reussie: [0.66, 1.46], bloquee: [0.66, 0.92], contree: [0.66, 1.9], ecrasee: [0.66, 1.3] } } as Record<string, Record<string, number[]>>,
+      // Les ralentis (Corentin, 14/12) : [début, fin (secondes de clip), vitesse]. Contrée : ½ pendant qu'il le contourne.
+      ralentis: { 'double-jambe': { contree: [[0.7, 1.45, 0.5]] } } as Record<string, Record<string, [number, number, number][]>>,
+    },
+    // Le lecteur de clips à deux (lot 0, étape 2 ; src/moteur/clip-a-deux.ts). Une prise jouée par les deux lutteurs, en
+    // 3 versions : réussie (les poses de REGLES.monde.action.actions), bloquée ou contrée (elles suivent la réussie
+    // jusqu'à `branche` secondes, puis leurs propres poses, mêmes unités : tailles et radians).
+    // - recalS : en combien de secondes l'attaquant se cale sur la place prévue par le clip (il part de là où il est) ;
+    // - mains : la main de qui va sur quelle pièce de l'autre (`part` : 0 au début de la pièce, 1 au bout), entre `de` et
+    //   `a` secondes (elle s'y pose et la quitte en `fondu` secondes) ; ik : les pas d'angle essayés, les tours, la
+    //   précision voulue (tailles) et les bornes des angles d'un bras ;
+    // - piedsSol : debout (penché de moins de `penche` radians), les pieds restent posés sur le tapis.
+    // Les fichiers de prises (lot 0, étape 4 du plan) : un fichier par prise (public/clips/<prise>.json), chargé seulement
+    // quand on la joue. `ips` : images par seconde gardées ; `decimales` : précision des angles ; `doigts` : les os qu'on
+    // jette (mots cherchés dans leur nom, pour les mouvements filmés du lot 1) ; `ecartDepart` : la garde de départ (en tailles).
+    fichiers: { ips: 20, decimales: 3, dossier: 'clips/', ecartDepart: 1.25, doigts: ['doigt', 'pouce', 'finger', 'thumb', 'index', 'middle', 'ring', 'pinky'] },
+    clips: {
+      recalS: 0.3,
+      ik: { pas: [0.4, 0.15, 0.05, 0.015], tours: 40, precision: 0.015, bornes: { bras: [-0.6, 3.1], avantBras: [0, 2.6], ecarteBras: [-0.3, 1.7] } },
+      piedsSol: { penche: 1.0 },
+      // Quelle version jouer selon l'issue du duel (Corentin, 14/12/2026) : l'attaque passe → réussie ; la défense
+      // gagne → écrasée (sprawl, puis planche sur lui) ; le contre gagne → contrée ; même famille et personne ne marque
+      // (CAHIER, « Même famille ») → bloquée (le plongeon stoppé, les deux en garde). Deux défenses : rien ne se joue.
+      versionParIssue: { attaque: 'reussie', defense: 'ecrasee', contre: 'contree', memeFamille: 'bloquee' } as Record<string, string>,
+      // Corps solides : la poussée est lissée sur ± `fenetre` secondes (`pas` regards de chaque côté), pour ne jamais sauter.
+      solide: { fenetre: 0.3, pas: 9 },
+      actions: {
+        'double-jambe': {
+          branche: 0.66,
+          // Les mains posées (IK). Sans `versions` : dans la réussie, et dans les autres avant la `branche`. `leve` : la main se
+          // pose au-dessus de l'axe de la pièce (tailles), sur sa surface (le dos d'un lutteur à plat ventre).
+          mains: [
+            { qui: 'attaquant', main: 'Gauche', cible: 'cuisseDroit', part: 0.75, de: 0.55, a: 1.21, fondu: 0.1 },
+            { qui: 'attaquant', main: 'Droit', cible: 'cuisseGauche', part: 0.75, de: 0.55, a: 1.21, fondu: 0.1 },
+            { qui: 'defenseur', main: 'Gauche', cible: 'epaules', part: 0.2, de: 0.6, a: 1.0, fondu: 0.1 },
+            { qui: 'defenseur', main: 'Droit', cible: 'epaules', part: 0.8, de: 0.6, a: 1.0, fondu: 0.1 },
+            // Bloquée : ses mains restent sur les épaules de l'attaquant pour stopper le plongeon, puis le repoussent.
+            { qui: 'defenseur', main: 'Gauche', cible: 'epaules', part: 0.15, de: 0.6, a: 1.3, fondu: 0.12, versions: ['bloquee'] },
+            { qui: 'defenseur', main: 'Droit', cible: 'epaules', part: 0.85, de: 0.6, a: 1.3, fondu: 0.12, versions: ['bloquee'] },
+            // Écrasée (essai) : en planche sur lui, les deux mains sur ses épaules.
+            { qui: 'defenseur', main: 'Gauche', cible: 'epaules', part: 0.15, de: 0.6, a: 9, fondu: 0.12, leve: 0.03, versions: ['ecrasee'] },
+            { qui: 'defenseur', main: 'Droit', cible: 'epaules', part: 0.85, de: 0.6, a: 9, fondu: 0.12, leve: 0.03, versions: ['ecrasee'] },
+            // Contrée : à genoux à côté de lui, les deux mains posées sur son dos.
+            { qui: 'defenseur', main: 'Droit', cible: 'buste', part: 0.25, de: 1.55, a: 9, fondu: 0.15, leve: 0.04, versions: ['contree'] },
+            { qui: 'defenseur', main: 'Gauche', cible: 'bassin', part: 0.5, de: 1.55, a: 9, fondu: 0.15, leve: 0.04, versions: ['contree'] },
+          ],
+          // Qui mène le mouvement, toute la prise (corps solides) : celui qui gagne l'échange. Celui qu'il touche suit (il est
+          // poussé ou soulevé), au lieu que les corps se traversent.
+          meneur: { reussie: 'attaquant', bloquee: 'defenseur', contree: 'defenseur', ecrasee: 'defenseur' },
+          // Bloquée (Corentin, QCM du 14/12) : le plongeon est stoppé net (hanches reculées, mains sur ses épaules), il est
+          // repoussé, puis les deux reviennent en garde, face à face.
+          bloquee: [
+            { t: 0.92, ecart: 1.02, recul: 0.12, attaquant: { haut: 0, penche: 0.85, cote: 0.05, pieces: { tete: -0.6, buste: 0.15, brasGauche: 1.8, avantBrasGauche: 0.4, brasDroit: 1.8, avantBrasDroit: 0.4, jambeGauche: 1.85, tibiaGauche: 1.25, piedGauche: 0, jambeDroite: 0.3, tibiaDroit: 0.45, piedDroit: 0.9 } },
+              defenseur: { haut: 0, penche: 0.62, pieces: { tete: 0.35, buste: 0.35, brasGauche: 1.3, avantBrasGauche: 0.5, brasDroit: 1.3, avantBrasDroit: 0.5, jambeGauche: -0.35, tibiaGauche: 0.35, piedGauche: 0.3, jambeDroite: -0.55, tibiaDroit: 0.3, piedDroit: 0.4, ecarteJambeGauche: 0.2, ecarteJambeDroite: 0.2 } } },
+            { t: 1.3, ecart: 1.18, recul: 0.15, attaquant: { haut: 0, penche: 0.5, cote: 0.03, pieces: { tete: -0.45, buste: 0.15, brasGauche: 1.35, avantBrasGauche: 0.75, brasDroit: 1.35, avantBrasDroit: 0.75, jambeGauche: 1.0, tibiaGauche: 1.0, piedGauche: 0.1, jambeDroite: 0.25, tibiaDroit: 0.55, piedDroit: 0.5 } },
+              defenseur: { haut: 0, penche: 0.4, pieces: { tete: 0.1, buste: 0.25, brasGauche: 1.3, avantBrasGauche: 0.6, brasDroit: 1.3, avantBrasDroit: 0.6, jambeGauche: 0.25, tibiaGauche: 0.45, piedGauche: 0.2, jambeDroite: -0.05, tibiaDroit: 0.35, piedDroit: 0.3, ecarteJambeGauche: 0.15, ecarteJambeDroite: 0.15 } } },
+            { t: 1.75, ecart: 1.3, recul: 0.15, attaquant: { haut: 0, penche: 0.45, pieces: { tete: -0.4, buste: 0.15, brasGauche: 1.2, avantBrasGauche: 0.9, brasDroit: 1.2, avantBrasDroit: 0.9, jambeGauche: 0.9, tibiaGauche: 0.9, jambeDroite: 0.3, tibiaDroit: 0.6 } },
+              defenseur: { haut: 0, penche: 0.3, pieces: { tete: -0.1, buste: 0.2, brasGauche: 1.2, avantBrasGauche: 0.6, brasDroit: 1.2, avantBrasDroit: 0.6, jambeGauche: 0.6, tibiaGauche: 0.6, jambeDroite: 0.1, tibiaDroit: 0.35, ecarteJambeGauche: 0.12, ecarteJambeDroite: 0.12 } } },
+          ],
+          // Contrée (Corentin, 14/12) : son attaque ralentit (REGLES.combat3d.impact.ralentis), le défenseur le contourne et
+          // passe dans son dos ; à la fin l'attaquant est à plat ventre, le contreur à genoux à côté, les mains sur son dos.
+          contree: [
+            { t: 1.05, ecart: 0.85, recul: 0.05, attaquant: { haut: -0.06, penche: 1.0, cote: 0.05, pieces: { tete: -0.6, buste: 0.15, brasGauche: 2.2, avantBrasGauche: 0.3, brasDroit: 2.2, avantBrasDroit: 0.3, jambeGauche: 2.0, tibiaGauche: 1.6, piedGauche: 0, jambeDroite: -0.15, tibiaDroit: 0.2, piedDroit: 1.0 } },
+              defenseur: { haut: 0, penche: 0.4, tourne: -0.7, cote: -0.38, pieces: { tete: 0.1, buste: 0.3, brasGauche: 1.4, avantBrasGauche: 0.6, brasDroit: 1.4, avantBrasDroit: 0.6, jambeGauche: 0.7, tibiaGauche: 0.75, piedGauche: 0.1, jambeDroite: 0.2, tibiaDroit: 0.5, piedDroit: 0.3, ecarteJambeGauche: 0.15, ecarteJambeDroite: 0.15 } } },
+            { t: 1.45, ecart: 0.45, recul: 0, attaquant: { haut: 0, penche: 1.25, cote: 0.05, pieces: { tete: -0.4, buste: 0.1, brasGauche: 2.5, avantBrasGauche: 0.2, brasDroit: 2.5, avantBrasDroit: 0.2, jambeGauche: 1.7, tibiaGauche: 1.7, piedGauche: 0, jambeDroite: 1.4, tibiaDroit: 1.7, piedDroit: 0 } },
+              defenseur: { haut: 0, penche: 0.5, tourne: -1.35, cote: -0.42, pieces: { tete: 0.1, buste: 0.4, brasGauche: 1.5, avantBrasGauche: 0.7, brasDroit: 1.5, avantBrasDroit: 0.7, jambeGauche: 0.9, tibiaGauche: 1.2, piedGauche: 0.2, jambeDroite: 0.6, tibiaDroit: 1.0, piedDroit: 0.2, ecarteJambeGauche: 0.15, ecarteJambeDroite: 0.15 } } },
+            { t: 1.9, ecart: 0.55, recul: 0, attaquant: { haut: 0, penche: 1.5708, cote: 0, pieces: { tete: -0.2, brasGauche: 2.8, avantBrasGauche: 0.3, ecarteBrasGauche: 0.3, brasDroit: 2.8, avantBrasDroit: 0.3, ecarteBrasDroit: 0.3, jambeGauche: 0, tibiaGauche: 0.2, piedGauche: -1.2, jambeDroite: 0, tibiaDroit: 0.2, piedDroit: -1.2 } },
+              defenseur: { haut: 0, penche: 0, tourne: -1.5708, cote: -0.36, pieces: { tete: 0.4, buste: 1.0, brasGauche: 1.0, avantBrasGauche: 0.3, brasDroit: 1.0, avantBrasDroit: 0.3, jambeGauche: 0.35, tibiaGauche: 1.95, piedGauche: -1.4, jambeDroite: 0.35, tibiaDroit: 1.95, piedDroit: -1.4, ecarteJambeGauche: 0.15, ecarteJambeDroite: 0.15 } } },
+          ],
+          // Écrasée (essai demandé par Corentin, 14/12) : son plongeon s'arrête au milieu, le défenseur fait son sprawl
+          // (jambes qui reculent), l'attaquant s'écrase à plat ventre, et le défenseur reste appuyé sur lui en planche :
+          // mains sur ses épaules, jambes tendues loin derrière.
+          ecrasee: [
+            { t: 0.92, ecart: 1.52, recul: 0.4, attaquant: { haut: 0, penche: 1.25, cote: 0.05, pieces: { tete: -0.4, buste: 0.05, brasGauche: 2.3, avantBrasGauche: 0.3, brasDroit: 2.3, avantBrasDroit: 0.3, jambeGauche: 1.5, tibiaGauche: 1.7, piedGauche: 0, jambeDroite: 1.2, tibiaDroit: 1.7, piedDroit: 0 } },
+              defenseur: { haut: 0, penche: 0.85, pieces: { tete: 0.5, buste: 0.1, brasGauche: 1.5, avantBrasGauche: 0.3, brasDroit: 1.5, avantBrasDroit: 0.3, jambeGauche: -0.75, tibiaGauche: 0.2, piedGauche: 0.6, jambeDroite: -0.9, tibiaDroit: 0.15, piedDroit: 0.6, ecarteJambeGauche: 0.2, ecarteJambeDroite: 0.2 } } },
+            { t: 1.3, ecart: 1.55, recul: 0.42, attaquant: { haut: 0, penche: 1.5708, cote: 0, pieces: { tete: -0.3, brasGauche: 2.6, avantBrasGauche: 0.4, ecarteBrasGauche: 0.25, brasDroit: 2.6, avantBrasDroit: 0.4, ecarteBrasDroit: 0.25, jambeGauche: 0, tibiaGauche: 0.15, piedGauche: -1.2, jambeDroite: 0, tibiaDroit: 0.15, piedDroit: -1.2 } },
+              defenseur: { haut: 0, penche: 1.08, pieces: { tete: 0.55, buste: 0, brasGauche: 1.0, avantBrasGauche: 0, brasDroit: 1.0, avantBrasDroit: 0, jambeGauche: 0, tibiaGauche: 0, piedGauche: 1.0, jambeDroite: 0, tibiaDroit: 0, piedDroit: 1.0, ecarteJambeGauche: 0.15, ecarteJambeDroite: 0.15 } } },
+            { t: 1.9, ecart: 1.57, recul: 0.44, attaquant: { haut: 0, penche: 1.5708, cote: 0, pieces: { tete: -0.2, brasGauche: 2.6, avantBrasGauche: 0.5, ecarteBrasGauche: 0.3, brasDroit: 2.6, avantBrasDroit: 0.5, ecarteBrasDroit: 0.3, jambeGauche: 0, tibiaGauche: 0.15, piedGauche: -1.2, jambeDroite: 0, tibiaDroit: 0.15, piedDroit: -1.2 } },
+              defenseur: { haut: 0, penche: 1.1, pieces: { tete: 0.6, buste: 0, brasGauche: 1.0, avantBrasGauche: 0, brasDroit: 1.0, avantBrasDroit: 0, jambeGauche: 0, tibiaGauche: 0, piedGauche: 1.0, jambeDroite: 0, tibiaDroit: 0, piedDroit: 1.0, ecarteJambeGauche: 0.15, ecarteJambeDroite: 0.15 } } },
+          ],
+        },
+      } as Record<string, { branche: number; mains: { qui: 'attaquant' | 'defenseur'; main: 'Gauche' | 'Droit'; cible: string; part: number; de: number; a: number; fondu: number; leve?: number; versions?: string[] }[]; meneur: Record<string, 'attaquant' | 'defenseur'>; bloquee: PoseCleClip[]; contree: PoseCleClip[]; ecrasee: PoseCleClip[] }>,
     },
   },
   combatChrono: {
