@@ -744,3 +744,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (fiche de tournage https://claude.ai/artifact/NswS4SkFHMmpVsqPSgRwwx, 10 prises × 4 versions × 2 angles). Quand il dit
   « vidéos prêtes », lui donner la marche à suivre pas à pas pour les déposer (docs/monde-ouvert/plan-combats-3d.md).
 
+### 15/12/2026 — Lot 1 des combats 3D : vidéos tournées, prompt de lancement prêt
+- Corentin a tourné les vidéos au club (dépôt sur son Drive en cours ; German suplex non filmé). Le prompt de la
+  discussion suivante est dans `docs/monde-ouvert/prompt-lot1-videos.md` : reconnaître chaque vidéo d'abord (l'ordre
+  d'envoi n'est qu'un indice), puis la planche 3D prise par prise, puis la maquette à valider sur iPhone.
+- Le script de planche, resté jusque-là dans un dossier temporaire, est rangé dans le dépôt
+  (`outils/preuve-prise/planche.mjs` et `planche.py`). Appris : un outil qui sert deux fois va dans le dépôt.
+

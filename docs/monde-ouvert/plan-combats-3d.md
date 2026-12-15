@@ -69,6 +69,10 @@ L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iP
 > **Rappel demandé par Corentin (14/12/2026) : étape importante, à lui rappeler** à chaque discussion qui reprend les
 > combats 3D, jusqu'à ce qu'il dise « vidéos prêtes ».
 
+**15/12/2026 : vidéos tournées** (Google Drive, `WBCStudioV3/12_Integration_Claude/VideoReferenceCombat3D` ; toutes de face
+puis toutes de profil ; German suplex non filmé). Prompt de lancement de la discussion suivante :
+`docs/monde-ouvert/prompt-lot1-videos.md`. Planche d'une prise : `outils/preuve-prise/planche.mjs` + `planche.py`.
+
 **Fiche de tournage** (à ouvrir sur le téléphone, une case par vidéo) : https://claude.ai/artifact/NswS4SkFHMmpVsqPSgRwwx
 
 - **Les 10 prises d'abord** : double jambe, simple jambe, ceinture arrière, arraché (bras-tête), tour de hanche, bras roulé,
