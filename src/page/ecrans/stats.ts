@@ -2,11 +2,14 @@
 // et envoi des fiches à la fin des combats.
 
 import { deposerLot, supprimerMesDonnees } from '../firebase';
-import { accord, accordDemande, choisirAccord, enAttente, enregistrer, envoiPermis, envoyerLot, ficheCombat, ficheParcours, type InfosCombat } from '../stats';
+import { accord, accordDemande, choisirAccord, choisirMarques, marquesADemander, marquesPermises, enAttente, enregistrer, envoiPermis, envoyerLot, ficheCombat, ficheParcours, type InfosCombat } from '../stats';
 import { ouvrirFenetre } from './combat';
 import { S } from './commun';
 import { niveauCompte } from '../collection';
 import { valeurOuverture } from '../tableau';
+import { estAdmin } from '../dev';
+import { versionApercu } from '../canal';
+import { marquesPortees, nouvelleVisite, type MarquePartenaire } from '../stats-marques';
 
 export const CONTACT = 'WrestlingBatleCard@gmail.com';
 
@@ -77,7 +80,22 @@ export function noterStatsCombat(cle: object, x: InfosCombat) {
   if (dejaNotes.has(cle)) return;
   dejaNotes.add(cle);
   if (enregistrer(ficheCombat(x))) planifierEnvoi();
+  for (const m of marquesPortees(S.collection.objetsCartes[x.etat.joueurs[x.moi].def.id])) noterMarque('marque_combat', m);
 }
+
+// Marques partenaires (15/12/2026) : seulement avec l'accord « marques » ; les essais de l'administrateur ne comptent pas.
+function noterMarque(evenement: string, valeur: string) {
+  if (marquesPermises() && !versionApercu && !estAdmin()) noterParcours(evenement, valeur);
+}
+// Au premier stand ouvert, le jeu pose la question (les joueurs entrent par le Hall : ils ne passent pas tous par le menu).
+export function noterVisiteStand(m: MarquePartenaire, ou: 'monde' | 'boutique') {
+  if (versionApercu || estAdmin()) return;
+  const libre = !document.querySelector('.voile, .scene-dialogue, .revelation');
+  if (libre && !accordDemande()) return fenetreAccord(() => noterVisiteStand(m, ou));
+  if (libre && marquesADemander()) return fenetreMarques(() => noterVisiteStand(m, ou));
+  if (marquesPermises() && nouvelleVisite(m, Date.now())) noterMarque('marque_stand', `${m}|${ou}`);
+}
+export const noterAchatStand = (idObjet: string) => noterMarque('marque_achat', idObjet);
 
 // Étapes du parcours d'un joueur. Les « premiers » ne sont envoyés qu'une fois.
 const CLE_VUS = 'wbc-parcours-vus';
@@ -101,7 +119,20 @@ export function demanderAccord(): boolean {
   return true;
 }
 
-function fenetreAccord() {
+// Une fois, à part, pour ceux qui ont dit oui aux statistiques : compter aussi les stands des marques (15/12/2026).
+function fenetreMarques(apres: () => void) {
+  const f = ouvrirFenetre(`
+    <h2>Compter aussi les stands ?</h2>
+    <p>Des <b>marques partenaires</b> ont un stand dans le jeu. Tu es d'accord pour que le jeu compte, sans ton nom, les stands que tu ouvres, les objets que tu y prends et les combats où tu les portes ?</p>
+    <p class="note">Les marques reçoivent seulement des totaux, comme « 200 visites ». Jamais ton pseudo, ni ce que tu as fait, toi.</p>
+    <button class="principal" data-oui>Oui, d'accord</button>
+    <button class="secondaire" data-non>Non merci</button>
+    <p class="note">Le jeu est le même si tu dis non. Tu peux changer d'avis dans ton Profil, « Confidentialité ».</p>`);
+  f.querySelector('[data-oui]')!.addEventListener('click', () => { choisirMarques(true); f.remove(); apres(); });
+  f.querySelector('[data-non]')!.addEventListener('click', () => { choisirMarques(false); f.remove(); });
+}
+
+function fenetreAccord(apres?: () => void) {
   const a = accord();
   const f = ouvrirFenetre(`
     <h2>Aider à équilibrer le jeu ?</h2>
@@ -115,7 +146,7 @@ function fenetreAccord() {
   const age = f.querySelector<HTMLInputElement>('[data-age]')!;
   const oui = f.querySelector<HTMLButtonElement>('[data-oui]')!;
   age.addEventListener('change', () => { oui.disabled = !age.checked; });
-  oui.addEventListener('click', () => { choisirAccord(true, age.checked); f.remove(); noterOuverture(); });
+  oui.addEventListener('click', () => { choisirAccord(true, age.checked); f.remove(); noterOuverture(); apres?.(); });
   f.querySelector('[data-non]')!.addEventListener('click', () => { choisirAccord(false, age.checked); f.remove(); });
   f.querySelector('[data-confidentialite]')!.addEventListener('click', () => fenetreConfidentialite(true));
 }
@@ -132,6 +163,7 @@ export function fenetreConfidentialite(depuisAccord = false) {
       <p><b>Ce qui est envoyé, et quand</b></p>
       <ul class="nv-liste">
         <li><b>Statistiques anonymes</b> (si tu as dit oui et que tu as 15 ans ou plus) : pour chaque combat, le mode, les lutteurs et leur rareté, le résultat, le score, le nombre de tours, la durée et les actions jouées ; et quelques étapes de ton parcours (tutoriel terminé, quête d'histoire validée ou passée, premier booster, et une fois par jour : depuis combien de jours tu joues, ta quête en cours et ton niveau ; quand tu quittes le jeu : l'écran affiché et la durée de jeu). Elles servent à équilibrer le jeu et à voir où les joueurs bloquent.</li>
+        <li><b>Stands des marques partenaires</b> (si tu as dit oui aux statistiques, puis oui à cette question) : les stands que tu ouvres, les objets que tu y prends et les combats où ta carte porte un objet de la marque. Les marques reçoivent seulement des totaux, jamais les données d'un joueur.</li>
         <li><b>Mesure d'audience</b> (tout le monde, sans compte) : une fois par jour, ton navigateur dit seulement « un appareil a ouvert le jeu aujourd'hui », avec un numéro tiré au hasard qui ne dit rien de toi (ni pseudo, ni compte, ni combat). Tant que le jeu est ouvert, le même numéro signale aussi toutes les 2 minutes que le jeu est actif (et s'il s'agit d'un combat en ligne), pour compter les joueurs en ligne. Elle sert à compter les visiteurs ; ces fiches sont gardées 13 mois au plus.</li>
         <li><b>Compteur de la bêta 2.0</b> (quand tu entres dans la bêta) : une fiche à ton identifiant note seulement l'heure et si tu as un compte, pour compter une seule fois chaque joueur qui a testé. Ni pseudo, ni e-mail.</li>
         <li><b>Tes avis et signalements de bug</b>, seulement quand tu les envoies : tes réponses, ton pseudo de coach et ton adresse e-mail (15 ans et plus) pour qu'on puisse te répondre. Un signalement joint aussi le type de téléphone et ton dernier combat contre l'ordinateur.</li>
@@ -141,7 +173,8 @@ export function fenetreConfidentialite(depuisAccord = false) {
         <li><b>Le chat général</b> (seulement si tu y écris, avec un compte) : ton pseudo de coach et tes messages sont visibles par les joueurs connectés ; seuls les 100 derniers messages sont gardés. Un message signalé par 3 joueurs est masqué, et son texte n'est lu que par l'équipe du jeu.</li>
         <li><b>Ton compte</b> (seulement si tu en crées un) : ton adresse e-mail (ou ton compte Google) pour te connecter, et la sauvegarde de ta collection, pour la retrouver sur tes appareils. Ton e-mail n'est jamais montré aux autres joueurs. Pour supprimer ton compte, écris-nous à l'adresse ci-dessous.</li>
       </ul>
-      <p>Sans compte, tu n'es connu que par un identifiant tiré au hasard. Dans tous les cas : ni position, ni publicité, ni pisteur.</p>
+      <p>Sans compte, tu n'es connu que par un identifiant tiré au hasard. Dans tous les cas : ni position, ni pisteur, ni publicité ciblée.</p>
+      <p><b>Les marques dans le jeu</b> : certaines marques partenaires ont un stand, des cartes, des objets ou des images dans le jeu. Le mot « Publicité » et le nom de la marque te le signalent. Tout le monde voit les mêmes : elles ne sont pas choisies d'après toi.</p>
       <p><b>Où</b> : chez Firebase (Google), sur des serveurs en Europe (Belgique). <b>Qui les lit</b> : seulement l'équipe du jeu.</p>
       <p><b>Combien de temps</b> : jusqu'à 12 mois après la fin de la bêta, puis effacées.</p>
       <p><b>Responsable</b> : Corentin Bailet (Wrestling Battle Card). Pour toute question, ou pour faire effacer tes données : <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
@@ -149,6 +182,8 @@ export function fenetreConfidentialite(depuisAccord = false) {
     <h3>Statistiques anonymes</h3>
     <p class="conf-etat">${actif ? 'Activées : merci de ton aide !' : a.choix === 'oui' && !a.age15 ? 'Désactivées (moins de 15 ans).' : 'Désactivées.'}</p>
     <button class="secondaire" data-basculer>${actif ? 'Arrêter l\'envoi' : 'Activer (15 ans ou plus)'}</button>
+    ${actif ? `<p class="conf-etat">Stands des marques : ${marquesPermises() ? 'comptés.' : 'pas comptés.'}</p>
+    <button class="secondaire" data-basculer-marques>${marquesPermises() ? 'Ne plus compter les stands' : 'Compter les stands'}</button>` : ''}
     <h3>Mes données</h3>
     <p class="note">Efface tout ce que ce téléphone a envoyé : avis, signalements et statistiques.</p>
     <button class="secondaire" data-supprimer>Supprimer mes données</button>
@@ -159,6 +194,7 @@ export function fenetreConfidentialite(depuisAccord = false) {
     else return fenetreAccord();
     fenetreConfidentialite();
   });
+  f.querySelector('[data-basculer-marques]')?.addEventListener('click', () => { choisirMarques(!marquesPermises()); fenetreConfidentialite(); });
   if (depuisAccord) f.querySelector('[data-fermer]')!.addEventListener('click', (ev) => { ev.stopPropagation(); fenetreAccord(); });
   f.querySelector('[data-supprimer]')!.addEventListener('click', async (ev) => {
     const zone = f.querySelector('.conf-resultat')!;
