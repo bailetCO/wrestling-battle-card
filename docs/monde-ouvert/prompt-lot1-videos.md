@@ -34,15 +34,18 @@ par des QCM.
 
 ## 2. Récupérer mes vidéos
 
-- Elles sont dans mon Google Drive, dossier `WBCStudioV3/12_Integration_Claude/VideoReferenceCombat3D`. Je les dépose
-  en ce moment : vérifie que l'envoi est fini (le nombre de fichiers ne bouge plus) avant de commencer.
-- Utilise le connecteur Google Drive s'il est branché. Sinon :
-  - lis la documentation de ton environnement (connecteurs) ;
-  - donne-moi la marche à suivre pas à pas, avec le lien ;
-  - ou propose-moi une autre façon de te les passer, en QCM.
+- **Cette discussion tourne sur mon Mac** (app Claude, Claude Code en local) : le connecteur Google Drive est bloqué par
+  Google (« claude.ai n'a pas terminé la procédure de validation », 15/12/2026).
+- Les vidéos sont dans le dossier `~/Movies/VideoReferenceCombat3D`, que j'ai téléchargé de mon Drive
+  (`WBCStudioV3/12_Integration_Claude/VideoReferenceCombat3D`). S'il est ailleurs, demande-moi où.
+- **Les outils** :
+  - il faut `ffmpeg` et `ffprobe` ; s'ils manquent, propose-moi de les installer (Homebrew : `brew install ffmpeg`) ;
+  - pour les planches 3D, il faut Playwright et Chromium (`npx playwright install chromium`).
+  - Ne lance une installation qu'après mon accord.
 - Les vidéos montrent des membres du club. Règles :
-  - elles restent **hors du dépôt GitHub**, dans ton dossier de travail temporaire ;
+  - elles restent **hors du dépôt GitHub** : ne les copie jamais dans le dossier du jeu, travaille dans un dossier à côté ;
   - aucune image n'est publiée en dehors des pages privées que tu me montres.
+- Avant de commencer, `git fetch` et vérifie que tu es à jour.
 
 ## 3. Reconnaître chaque vidéo (avant toute 3D)
 
