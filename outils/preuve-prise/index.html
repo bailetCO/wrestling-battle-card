@@ -3,16 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WBC — La double jambe d’après tes vidéos</title>
-<meta name="claude:search" content="Une scène 3D où deux lutteurs jouent une double jambe sur un tapis de lutte, d’après des vidéos réelles, en quatre versions : réussie, écrasée, contrée et bloquée. On choisit la version, on la rejoue ou on la passe au ralenti. Fond bleu nuit, boutons or et émail, comme un jeu vidéo de sport.">
+<title>WBC — Les prises en 3D d’après tes vidéos</title>
+<meta name="claude:search" content="Une scène 3D où deux lutteurs jouent une prise sur un tapis de lutte, d’après des vidéos réelles : double jambe ou simple jambe, chacune en quatre versions (réussie, écrasée, contrée, bloquée). On choisit la prise et la version, on la rejoue ou on la passe au ralenti. Fond bleu nuit, boutons or et émail, comme un jeu vidéo de sport.">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <main class="pp">
   <header class="pp-haut">
     <p class="pp-sur">Combats 3D · lot 1</p>
-    <h1>La double jambe, d’après tes vidéos</h1>
+    <h1>Les prises, d’après tes vidéos</h1>
   </header>
+  <nav class="pp-prises" aria-label="Prise">
+    <button type="button" data-prise="double-jambe" aria-pressed="false">Double jambe</button>
+    <button type="button" data-prise="simple-jambe" aria-pressed="true">Simple jambe</button>
+  </nav>
   <div class="pp-scene" id="scene"><p class="pp-charge" id="charge">Chargement des lutteurs…</p></div>
   <nav class="pp-versions" aria-label="Version de la prise">
     <button type="button" data-version="reussie" aria-pressed="true">Réussie</button>

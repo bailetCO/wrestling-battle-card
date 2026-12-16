@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { dureeAvecArrets, horloge, impactA, instantsForts, poussiereDu, ralentis } from '../src/moteur/impact';
+import { dureeAvecArrets, horloge, impactA, instantsForts, largeurVue, poussiereDu, ralentis } from '../src/moteur/impact';
 import { VERSIONS, dureeClip } from '../src/moteur/clip-a-deux';
 
 const I = REGLES.combat3d.impact, A = I.arretMs / 1000, DJ = 'double-jambe';
@@ -79,4 +79,12 @@ test('contrée : l’attaque ralentit de moitié pendant qu’il le fait passer 
   assert.ok(Math.abs(horloge(DJ, 'contree', rFin + 0.05).tClip - (a + 0.05)) < 1e-9, 'puis vitesse normale');
   assert.equal(horloge(DJ, 'reussie', 0.5).tClip, 0.5, 'la réussie n’a pas de ralenti');
   assert.ok(Math.abs(dureeAvecArrets(DJ, 'contree', 5) - (5 + 2 * A + (a - de))) < 1e-9);
+});
+
+test('la vue s’élargit en douceur pendant la roue de la simple jambe contrée, jamais ailleurs', () => {
+  assert.equal(largeurVue('simple-jambe', 'contree', 3.2), 1);
+  assert.equal(largeurVue('simple-jambe', 'contree', 3.9), 1.25);
+  assert.equal(largeurVue('simple-jambe', 'contree', 4.7), 1);
+  for (let t = 3; t < 5; t += 1 / 30) assert.ok(Math.abs(largeurVue('simple-jambe', 'contree', t + 1 / 30) - largeurVue('simple-jambe', 'contree', t)) < 0.04, `à-coup à ${t.toFixed(2)} s`);
+  for (const v of VERSIONS) assert.equal(largeurVue(DJ, v, 2), 1);
 });

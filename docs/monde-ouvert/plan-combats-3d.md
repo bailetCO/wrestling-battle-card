@@ -92,7 +92,7 @@ cercle (7715 / 1118) : 0:05 pousser puis tirer, 0:10 rotation, 0:27 repousser, 0
 célébrations et défaites ; 7720 / 1123 sumo ; 7721 / 1124 danses ; 7722 / 1125 entrée de laamb. Inutiles : 1115, 1116.
 
 **Double jambe en 3D d'après la vidéo : validée par Corentin le 15/12/2026** (les 4 versions ; maquette privée :
-https://claude.ai/artifact/P1P8cdYxQU4dVLwrjasbdg). Restent la simple jambe (en 3D, voir plus bas), la ceinture arrière, l'arraché, le tour de
+https://claude.ai/artifact/P1P8cdYxQU4dVLwrjasbdg). Restent la ceinture arrière, l'arraché, le tour de
 hanche, le bras roulé, le sprawl et la poussée hors du cercle. Méthode validée, à refaire pour chaque prise :
 1. extraire 10 images par seconde, profil et face (hors dépôt) ;
 2. relever les poses en degrés dans `outils/clips/<prise>.ts` (chaque corps placé par son bassin) ;
@@ -101,10 +101,11 @@ hanche, le bras roulé, le sprawl et la poussée hors du cercle. Méthode valid�
 
 **Fiche de tournage** (à ouvrir sur le téléphone, une case par vidéo) : https://claude.ai/artifact/NswS4SkFHMmpVsqPSgRwwx
 
-**Simple jambe en 3D d'après la vidéo (15/12/2026), en attente de l'avis de Corentin** (4 versions, planche vidéo / 3D).
+**Simple jambe en 3D d'après la vidéo : validée par Corentin le 15/12/2026** (4 versions, même maquette que la double jambe).
 Réglages à connaître : l'écrasée et la contrée prennent l'autre jambe sur la vidéo, elles sont jouées en miroir pour garder le
 même début dans les 4 versions ; la roue de la contrée est ralentie (0,6) ; la fin de la contrée reprend le porté de la double
-jambe, rôles échangés. Après son accord : l'ajouter à la maquette avec un bouton pour choisir la prise (même lien).
+jambe, rôles échangés ; la vue s'élargit pendant la roue (`impact.vues`) pour que les pieds restent à l'écran du téléphone.
+Pour ajouter une prise à la maquette : un bouton dans `outils/preuve-prise/index.html`, ses 4 phrases dans `main.ts`. Prochaine : la ceinture arrière.
 
 - **Les 10 prises d'abord** : double jambe, simple jambe, ceinture arrière, arraché (bras-tête), tour de hanche, bras roulé,
   german suplex, sprawl (la défense), le contre sur double jambe, la sortie du cercle (poussée).

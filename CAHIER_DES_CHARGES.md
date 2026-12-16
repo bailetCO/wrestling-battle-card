@@ -3157,7 +3157,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   **réussie** : il prend les deux jambes, soulève l'autre sur son épaule, le renverse sur le dos et le suit ; **écrasée** :
   sprawl, l'attaquant tombe à quatre pattes, le défenseur passe dans son dos ; **contrée** : le défenseur l'enferme, s'assoit,
   le fait passer par-dessus lui (ralenti de moitié) et finit dessus ; **bloquée** : sprawl, puis les deux se relèvent en
-  garde. Simple jambe (relevée sur vidéo le 15/12, **en attente de l'avis de Corentin**, pas encore jouée en combat) :
+  garde. Simple jambe (relevée sur vidéo et validée par Corentin le 15/12, pas encore jouée en combat) :
   **réussie** : il prend une jambe, se relève avec, la cale sur sa hanche, fauche l'autre et le met sur le dos en restant
   debout ; **écrasée** : sprawl, l'attaquant à quatre pattes, le défenseur passe derrière lui ; **contrée** : la jambe tenue,
   le défenseur fait la roue pour se libérer (ralentie à 0,6), puis soulève l'attaquant et le met sur le dos ; **bloquée** :

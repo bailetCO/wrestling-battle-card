@@ -10,13 +10,18 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #08193a; color: #fff; font-family: var(--police); }
-.pp { display: grid; grid-template-rows: auto 1fr auto auto auto; height: 100dvh; padding: calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); gap: 10px; max-width: 720px; margin: 0 auto; }
+.pp { display: grid; grid-template-rows: auto auto 1fr auto auto auto; height: 100dvh; padding: calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); gap: 10px; max-width: 720px; margin: 0 auto; }
 .pp-haut { text-align: center; }
 .pp-sur { margin: 0; font: 800 11px/1.2 var(--police); letter-spacing: .1em; text-transform: uppercase; color: #f6d27a; }
 .pp-haut h1 { margin: 2px 0 0; font: 800 21px/1.15 var(--police); letter-spacing: .02em; }
 .pp-scene { position: relative; min-height: 0; border: 3px solid transparent; border-radius: 22px; overflow: hidden; background: linear-gradient(#0b1226, #0b1226) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-tranche); }
 .pp-scene canvas { display: block; width: 100%; height: 100%; }
 .pp-charge { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 700 15px var(--police); color: #dbe6f7; }
+/* Le choix de la prise : des onglets sobres, pour ne pas concurrencer les versions. */
+.pp-prises { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pp-prises button { min-height: 44px; border: 0; border-bottom: 3px solid rgba(246, 210, 122, .25); background: none; color: #dbe6f7; font: 700 16px/1 var(--police); letter-spacing: .02em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pp-prises button[aria-pressed="true"] { border-bottom-color: #f6d27a; color: #f6d27a; font-weight: 800; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .pp-versions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .pp-versions button { font-size: 13px; letter-spacing: .02em; padding: 0 2px; }
 .pp-versions button, .pp-ralenti { min-height: 48px; border: 2px solid transparent; border-radius: 16px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416; color: #fff; font: 800 15px/1 var(--police); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }

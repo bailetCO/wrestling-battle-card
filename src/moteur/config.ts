@@ -3577,6 +3577,10 @@ export const REGLES = {
       // Les ralentis (Corentin, 14/12) : [début, fin (secondes de clip), vitesse]. Contrée : double jambe, ½ pendant qu'il le fait
       // passer par-dessus lui ; simple jambe, pendant la roue.
       ralentis: { 'double-jambe': { contree: [[2.7, 3.3, 0.5]] }, 'simple-jambe': { contree: [[3.1, 3.9, 0.6]] } } as Record<string, Record<string, [number, number, number][]>>,
+      // La vue plus large (15/12) quand un geste sort de l'écran d'un téléphone debout : [début, fin (secondes de clip),
+      // largeur (1 = normale)] ; `vueFonduS` : elle s'ouvre et se referme en douceur. Simple jambe contrée : les pieds pendant la roue.
+      vueFonduS: 0.4,
+      vues: { 'simple-jambe': { contree: [[3.3, 4.6, 1.25]] } } as Record<string, Record<string, [number, number, number][]>>,
     },
     // Le lecteur de clips à deux (lot 0, étape 2 ; src/moteur/clip-a-deux.ts). Une prise jouée par les deux lutteurs, en
     // 4 versions : réussie ; bloquée, contrée, écrasée (elles suivent la réussie jusqu'à `branche` secondes, puis leurs

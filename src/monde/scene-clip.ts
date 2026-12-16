@@ -8,7 +8,7 @@ import { imageClip, dureeClip, type Version } from '../moteur/clip-a-deux';
 import { avanceesAction } from '../moteur/action-monde';
 import { cacheClips, dureeFichier, imageFichier, type FichierClip } from '../moteur/clip-fichier';
 import { REGLES } from '../moteur/config';
-import { dureeAvecArrets, impactA, poussiereDu } from '../moteur/impact';
+import { dureeAvecArrets, impactA, largeurVue, poussiereDu } from '../moteur/impact';
 import { chargerModeleNomme, HAUTEUR_PERSONNAGE, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 
 const F = REGLES.combat3d.fichiers;
@@ -132,7 +132,7 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
     // Caméra : de côté (x), regarde le milieu des deux ; secousse en pixels convertie en petit décalage de visée.
     // Recule juste assez pour que la scène (LARGEUR m de large, HAUTEUR m de haut) tienne, téléphone debout compris.
     const demiV = THREE.MathUtils.degToRad(camera.fov / 2), demiH = Math.atan(Math.tan(demiV) * camera.aspect);
-    const d = Math.max(LARGEUR / 2 / Math.tan(demiH), HAUTEUR / 2 / Math.tan(demiV)) / (1 + eff.zoom * 2.5);
+    const d = Math.max((LARGEUR * largeurVue(action, version, eff.tClip)) / 2 / Math.tan(demiH), HAUTEUR / 2 / Math.tan(demiV)) / (1 + eff.zoom * 2.5);
     camera.position.set(d * 0.94, 0.95 + d * 0.22, d * 0.34);
     camera.lookAt(0, VISE_Y, 0);
     camera.setViewOffset(r.domElement.width, r.domElement.height, eff.secousse[0] * r.getPixelRatio(), eff.secousse[1] * r.getPixelRatio(), r.domElement.width, r.domElement.height);
