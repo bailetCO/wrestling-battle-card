@@ -10,7 +10,8 @@ sons.json :
   "musique": {"fichier": "musique.mp3", "gain": -14,                    # gain en dB sous la voix
               "morceaux": [[0, 60, 0], [72.5, 115, 60]],                # [début, fin] dans la musique, instant dans la vidéo
               "fondu": 0.6, "volumes": [[80.0, 81.2, -40]]},           # (option) creux : de t1 à t2, gain en dB
-  "bruits":  [["sfx/tampon.wav", 4.1, -6]]                             # fichier, instant, gain en dB
+  "bruits":  [["sfx/tampon.wav", 4.1, -6]],                            # fichier, instant, gain en dB
+  "fonduFin": 1.5                                                      # (option) fondu de sortie final
 }
 La musique baisse toute seule quand la voix parle (compresseur relié à la voix), puis tout est
 normalisé à -14 LUFS (niveau conseillé pour Instagram, TikTok et YouTube).
@@ -65,7 +66,9 @@ filtres.append(f'{"".join(mo)}amix=inputs={len(mo)}:normalize=0,volume={m.get("g
 filtres.append('[mus][cle]sidechaincompress=threshold=0.03:ratio=6:attack=30:release=450:makeup=1[musd]')
 
 tout = ['[voix]', '[musd]'] + bruits
-filtres.append(f'{"".join(tout)}amix=inputs={len(tout)}:normalize=0,atrim=0:{D},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]')
+ff = cfg.get('fonduFin', 0)  # (option) fondu de sortie de tout le son, en secondes
+fondu_fin = f',afade=t=out:st={D - ff}:d={ff}' if ff else ''
+filtres.append(f'{"".join(tout)}amix=inputs={len(tout)}:normalize=0,atrim=0:{D}{fondu_fin},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]')
 
 cmd = ['ffmpeg', '-loglevel', 'error', '-y', *entrees, '-filter_complex', ';'.join(filtres), '-map', '[out]', '-ac', '2', sortie]
 subprocess.run(cmd, check=True)

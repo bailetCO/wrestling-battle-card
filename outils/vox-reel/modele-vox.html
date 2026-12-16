@@ -66,9 +66,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--papier)}
 .carnet .ecrit{position:absolute;left:140px;right:40px;top:96px;font:700 66px/68px Main;color:#22346b;white-space:pre-wrap}
 .carnet .ajout{color:var(--rouge)}
 /* sous-titres */
-#st{position:absolute;left:80px;right:80px;top:1390px;text-align:center;font:800 56px/1.18 Texte;color:#fff;
- text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.55),0 0 3px #000}
-#st span{background:rgba(21,20,18,.0)}
+#st{position:absolute;left:80px;right:80px;top:1390px;text-align:center;font:800 54px/1.42 Texte;color:#fff}
+#st span{background:rgba(21,20,18,.86);padding:2px 16px 6px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 </style></head><body>
 <div id="monde"><canvas id="fond" width="1080" height="1920"></canvas><div id="scene"></div><canvas id="grain" width="540" height="960"></canvas><div id="vignette"></div><div id="st"></div></div>
 <script>document.write('<script src="'+(new URLSearchParams(location.search).get('plan')||'plans/essai.js')+'"><\/script>')</script>
@@ -122,14 +121,14 @@ for(const p of PLAN.plans){
  if(p.tampon){const [tx,an]=p.tampon;p.ta=el(`<div class="tampon" style="right:50px;top:${p.tamponY??((p.box?p.box.y:900)-70)}px;-webkit-mask-image:url(${encre});mask-image:url(${encre});mask-size:cover">${tx}<small>${an}</small></div>`);p.taEl=p.ta.querySelector('.tampon')}
  if(p.annot){const A=p.annot,cx=p.box.x+A.x*p.box.w,cy=p.box.y+A.y*p.box.h,rx=A.r*p.box.w,ry=A.r*p.box.w*.82;
   const d=`M${cx+rx*.9},${cy-ry*.55} C${cx+rx*1.25},${cy+ry*.6} ${cx+rx*.2},${cy+ry*1.12} ${cx-rx*.55},${cy+ry*.92} C${cx-rx*1.3},${cy+ry*.6} ${cx-rx*1.05},${cy-ry*.9} ${cx-rx*.1},${cy-ry*1.05} C${cx+rx*.6},${cy-ry*1.15} ${cx+rx*1.15},${cy-ry*.7} ${cx+rx*.98},${cy-ry*.12}`;
-  p.an=el(`<svg class="annot" viewBox="0 0 1080 1920"><path d="${d}"/></svg><div class="main" style="left:${cx+rx*.7}px;top:${cy-ry*1.1-110}px;transform:rotate(-6deg)">${A.txt}</div>`);
+  p.an=el(`<svg class="annot" viewBox="0 0 1080 1920"><path d="${d}"/></svg><div class="main" style="left:${A.tx??cx+rx*.7}px;top:${A.ty??cy-ry*1.1-110}px;transform:rotate(-6deg)">${A.txt}</div>`);
   p.anPath=p.an.querySelector('path');p.anL=p.anPath.getTotalLength();p.anPath.style.strokeDasharray=p.anL;p.anTxt=p.an.querySelector('.main')}
  if(p.type==='citation'){p.ci=el(`<div class="cite" style="top:${p.box.y+p.box.h+70}px"><span class="g">“</span>${p.texte.replace(/\[(.+?)\]/g,'<span class="hl"><i></i>$1</span>')}</div>
    <div class="auteur" style="top:${p.box.y+p.box.h+80+p.hTexte}px">${p.auteur||''}</div>`)}
  if(p.type==='carte'&&!CARTE){CARTE=el(`<div id="fondcarte"></div><div id="carte"></div><div id="etiqs"></div><div id="compteur"><b>0</b>PAYS</div>`)}
- if(p.type==='fin'){p.el=el(`<div style="position:absolute;left:70px;right:70px;top:560px">
+ if(p.type==='fin'){p.el=el(`<div style="position:absolute;left:70px;right:70px;top:${p.finY||560}px">
   <div style="font:600 40px Mono;letter-spacing:4px;color:#5b5243">${p.sur}</div>
-  <div style="font:400 128px/0.98 Titre;text-transform:uppercase;margin-top:26px;color:var(--encre)">${p.titreFin.replace(/\[(.+?)\]/g,'<span class="hl"><i></i>$1</span>')}</div>
+  <div style="font:400 ${p.finTaille||128}px/0.98 Titre;text-transform:uppercase;margin-top:26px;color:var(--encre)">${p.titreFin.replace(/\[(.+?)\]/g,'<span class="hl"><i></i>$1</span>')}</div>
   <div class="plaque" style="position:relative;display:inline-block;margin-top:60px">${p.episode}</div>
   <div style="font:700 50px Texte;margin-top:70px;color:var(--encre)">${p.compte}</div></div>`)}
  for(const k of ['el','ti','pl','ta','an','ci']) if(p[k]) p[k].style.opacity=0;
@@ -161,12 +160,12 @@ function rendCarte(p,t){
  const autres=[...c.querySelectorAll('.vu')].filter(x=>!allumes.has(x.dataset.id));
  autres.forEach((x,j)=>{if(zf>.25+.6*j/autres.length)allumes.add(x.dataset.id)});
  c.querySelectorAll('.vu').forEach(x=>{x.classList.toggle('allume',allumes.has(x.dataset.id));x.classList.toggle('ici',ici.has(x.dataset.id)&&zf<.2)});
- const cpt=document.querySelector('#compteur b');let nbp=allumes.size;if(p.compteur&&zf>.95)nbp=p.compteur;cpt.textContent=nbp;
+ const cpt=document.querySelector('#compteur b');cpt.parentNode.style.opacity=p.sansCompteur?0:1;let nbp=allumes.size;if(p.compteur&&zf>.95)nbp=p.compteur;cpt.textContent=nbp;
  document.getElementById('fondcarte').style.opacity=1-zf;const sph=c.querySelector('svg > path');if(sph)sph.style.opacity=zf;
  document.querySelectorAll('.etiq').forEach(e=>{if(zf>.15)e.style.opacity=0});
 }
 // ---------- sous-titres ----------
-function rendST(t){const s=(PLAN.st||[]).find(x=>t>=x[0]&&t<x[1]);document.getElementById('st').innerHTML=s?s[2]:''}
+function rendST(t){const s=(PLAN.st||[]).find(x=>t>=x[0]&&t<x[1]);document.getElementById('st').innerHTML=s?`<span>${s[2]}</span>`:''}
 // ---------- rendu ----------
 const PRE=new Map();
 async function prechargeSeq(){const tous=[];for(const p of PLAN.plans){if(p.seq){p.frames=[];for(let i=1;i<=p.seq[1];i++){const u=src(`${p.seq[0]}/${String(i).padStart(4,'0')}.jpg`);p.frames.push(u)}}}}
@@ -176,17 +175,17 @@ window.render=function(t){
  const wx=bruit(pas12(t),1.3,1)*2.2,wy=bruit(pas12(t),1.1,4)*2.2;S.style.transform=`translate(${wx}px,${wy}px)`;
  for(const p of PLAN.plans){
   const on=t>=p.a-0.001&&t<p.b, tl=t-p.a;
-  const fin=lin(t,p.b-.35,p.b);                       // sortie
+  const fin=p.reste?0:lin(t,p.b-.35,p.b);             // sortie (reste:true = pas de sortie)
   const vis=k=>{if(p[k])p[k].style.opacity=on?1:0};
   ['el','ti','pl','ta','an','ci'].forEach(vis);
   if(!on)continue;
   // photo / citation : arrivée en glissant + rotation, léger zoom de l'image
-  if(p.ph){const e=eo(entree(t,p.a,.45)),dy=(1-e)*160+fin*-60,r=p.rot+(1-e)*6;
+  if(p.ph){const e=p.coupe?1:eo(entree(t,p.a,.45)),dy=(1-e)*160+fin*-60,r=p.rot+(1-e)*6;
    p.ph.style.transform=`translateY(${dy}px) rotate(${r}deg) scale(${.94+.06*e})`;p.el.style.opacity=e*(1-fin);
-   if(p.im){const z=p.zoom||[1,1.08],zz=z[0]+(z[1]-z[0])*lin(t,p.a,p.b);const fx=p.foyer?p.foyer[0]*100:50,fy=p.foyer?p.foyer[1]*100:50;
+   if(p.im){const z=p.zoom||[1,1.08],zz=z[0]+(z[1]-z[0])*lin(t,p.a,p.zoomFin||p.b);const fx=p.foyer?p.foyer[0]*100:50,fy=p.foyer?p.foyer[1]*100:50;
    if(p.frames){const k=Math.min(p.frames.length-1,Math.floor(tl*FPS));const u=p.frames[k];if(p.im.getAttribute('src')!==u)p.im.setAttribute('src',u)}
    p.im.style.transformOrigin=`${fx}% ${fy}%`;p.im.style.transform=`scale(${zz})`}}
-  if(p.ct){const n=Math.round(p.texte.length*lin(pas12(t),p.a+.4,p.a+(p.ecritD||3)));p.ct.textContent=p.texte.slice(0,n);
+  if(p.ct){const n=Math.round(p.texte.length*lin(pas12(t),p.a+.4,p.a+Math.max(.45,p.ecritD||3)));p.ct.textContent=p.texte.slice(0,n);
    if(p.ajout){const m=Math.round(p.ajout.length*lin(pas12(t),p.a+p.ajoutA,p.a+p.ajoutA+1.2));p.ca.textContent=m?'\n'+p.ajout.slice(0,m):''}}
   if(p.lis){p.lis.forEach((l,i)=>{const e=entree(t,p.a+.35+i*.14,.12);l.style.opacity=e});
    if(p.tr){const e=eo(entree(t,p.a+(p.barreA??2),.35));p.tr.style.strokeDashoffset=112*(1-e);p.tr.closest('.li').style.color=e>.5?'#8f8576':''}}

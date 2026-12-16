@@ -857,3 +857,22 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - 15/12/2026 : Corentin prend Meshy Pro (trimestriel) et range la clé API dans l'environnement (hôte `api.meshy.ai`) : les
   prochains personnages 3D pourront passer par l'API Meshy directement. Les 11 habitants de New York reçoivent un prénom
   qui salue une lutte traditionnelle (liste dans `REGLES.monde.newYork.habitants`).
+
+### 16/12/2026 — Premier Reel « style Vox » : le tour du monde de la lutte (WATW), branche claude/festive-albattani-cg8856
+- Fait : bande-annonce de 1 min 54 pour @cocoach_wrestling, tirée du documentaire WATW (2014-2016), style Vox : papier
+  crème, photos scotchées, carte du trajet qui se dessine (26 pays), tampons, cercles au marqueur, carnet manuscrit, chute
+  « le carnet rouge… c'était le mien ». Outil réutilisable : `outils/vox-reel/` (modèle, carte, rendu, mixage, mode d'emploi).
+- Fait : script en 3 versions + 2 jurys + vérification des faits ; visages redessinés façon film d'animation (Higgsfield,
+  Nano Banana Pro, style B choisi par Corentin) ; narrateur vidIQ « Nicolas » ; bruitages Epidemic ; son à -14 LUFS.
+- Appris : pour un dialogue en français, faire lire la phrase par le narrateur puis changer le timbre (vidIQ
+  `change_voice`) : l'accent reste français, la voix change. Les voix françaises de vidIQ sont peu nombreuses (Guillaume
+  est déjà la voix de JARVIS : à éviter pour ne pas mélanger).
+- Appris : les hôtes à autoriser dans l'environnement pour cette chaîne : assets.vidiq.com (fichiers voix), pdn.epidemicsound.com
+  (bruitages). La bibliothèque de bruitages de vidIQ manque de sons de nature (pluie, mouton, vent) : passer par Epidemic.
+- Erreurs réparées : le portrait en buste avait perdu les lunettes de Corentin (redemandé en joignant le portrait en pied
+  comme modèle) ; le logo Rinkage avait été retiré par prudence alors que Corentin le voulait (demander avant d'enlever
+  une marque) ; un mot écrit à la main posé sur la photo ne se lit pas : il va sur le papier, à côté (`annot.tx/ty`).
+- Points fragiles : les images du documentaire appartiennent à ses auteurs (François Lassuye, Titouan Yhuel) : leur
+  accord avant publication. Ne jamais nommer les jeunes ; le passage « famille » du carnet ne se publie pas. Rio : en
+  spectateurs, jamais « participants ».
+- Idées : cloner la voix de Corentin pour les épisodes ; remplacer le carnet dessiné par des photos du vrai carnet.
