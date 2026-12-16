@@ -3185,14 +3185,32 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   instant, l'écran tremble, la caméra se rapproche, la poussière (tapis, sable ou terre) jaillit ; en mode « animations
   réduites », ni tremblement ni rapprochement (la pause et la poussière restent). Chaque prise est un petit fichier téléchargé la première fois qu'on la joue
   (`REGLES.combat3d.clips`, `.impact`, `.fichiers`).
-- **Cercle de Poussière, le duel éclair** (lot 2, étape 1, 16/12 ; plan validé par Corentin ; maquette privée, pas encore dans
-  le jeu) : contre Malik, sur la plage de l'Île du Sable, en lutte de plage : le premier à **3 points**, ou **45 secondes**. Malik
-  découvre une zone de son corps à la fois, jamais deux fois de suite la même, et un anneau se resserre dessus. Toucher la zone
-  lance la prise : **tête** → arraché ; **bras** → bras roulé ; **taille** → ceinture arrière, puis tour de hanche ; **jambes** →
-  double jambe, puis simple jambe. Touchée au moment où l'anneau se referme : **les deux épaules plaquées, 3 points** ; ailleurs
-  pendant l'ouverture : **mis au sol, 1 point** ; juste après la fermeture : **bloqué**, personne ne marque ; sur une zone
-  fermée : écrasé ou contré (**1 point pour Malik**), parfois bloqué. Une prise au bon moment finit toujours sur le dos (à la taille : le tour de hanche). Malik fatigue : le bon moment est un peu plus large à chaque
-  échange. Trois forces (Tranquille, Sérieux, Redoutable) : ouvertures plus courtes, bon moment plus étroit, fautes plus chères.
-  Le chrono tourne aussi pendant les prises ; une prise partie va au bout. Égalité au temps : **point en or**, le premier qui marque
-  gagne. En garde, la caméra est derrière l'épaule du joueur ; pendant la prise, de côté, toujours du même côté des lutteurs.
-  Règles : `src/moteur/duel-eclair.ts`, chiffres : `REGLES.combat3d.duel`.
+- **Cercle de Poussière, le duel éclair** (lot 2, version 2 du 16/12, d'après les retours de Corentin ; maquette privée, pas encore
+  dans le jeu) : contre Malik, sur la plage de l'Île du Sable, en lutte de plage : le premier à **3 points**, ou **45 secondes** ; à
+  égalité, **point en or**.
+  - **Attaquer** : Malik découvre une zone, jamais deux fois de suite la même. Elle est **rouge** (trop tôt), puis **dorée** (la prise passe
+    souvent : de 85 à 65 % selon le niveau, moins si on est fatigué), puis **dorée brillante** (elle passe toujours). Tête → tour de
+    hanche ; bras → bras roulé ; taille → soulevé ; jambes → double jambe, puis simple jambe.
+  - **Le premier sur le dos perd le point** (Corentin) : aucune scène où celui qui marque tombe le premier sur le dos n'est jouée (un
+    test le mesure). L'arraché et la ceinture arrière ne sont donc plus dans le duel ; le **soulevé** (fin de la simple jambe contrée,
+    rôles échangés) les remplace.
+  - **Points** : mis au sol, contré ou sorti du cercle : 1. Les deux épaules plaquées : 3, avec une brillante sur un lutteur qui n'est plus
+    en zone verte d'endurance, ou avec la Grande Prise (un lutteur frais protège son dos).
+  - **Se défendre** : Malik se prépare (l'écran rougit), puis des zones apparaissent l'une après l'autre sur le joueur : **4** contre une
+    attaque brillante, **1 à 3** contre une dorée (petite, moyenne, grosse prise), **1 ou 0** s'il a raté. Toutes validées : bloqué ;
+    toutes brillantes : contré. Une ratée sur deux ou trois : bloqué, mais on recule. Sinon, sa prise passe.
+  - **Tourner** : les deux se déplacent. Pendant qu'il se prépare, son attaque est annulée ; au tout dernier moment, elle part dans le vide.
+  - **Le bord** : bloquer et réussir ses prises fait reculer l'autre. Au bord, le cercle rougit : une zone « Pousse ! » pour le sortir
+    (1 point), ou « Pivote ! » pour se sauver et échanger les places.
+  - **Passivité** (1 point pour l'autre) : 30 % du temps du duel passé en garde sans attaquer, en cumulé depuis sa dernière attaque ; ou trois
+    attaques subies de suite sans marquer.
+  - **Endurance** : trois zones de couleur comme dans les autres combats ; chaque geste coûte, elle revient en garde.
+  - **Feintes** : aux niveaux Sérieux et Redoutable, une zone rouge montre un éclat doré, disparaît, et la vraie s'ouvre ailleurs. Le joueur
+    peut feinter aussi : l'autre mord et se découvre, ou il attaque plus tôt.
+  - **Il comprend** : une zone attaquée plusieurs fois s'ouvre moins souvent et moins longtemps.
+  - **Grande Prise** : une jauge monte avec les réussites ; pleine, une grosse prise qui passe à coup sûr, 3 points.
+  - **Trois styles** : Presseur (fait reculer plus fort), Contreur (défend plus facilement et contre plus tôt), Technicien (brillant plus
+    large, grosses prises moins chères). **Les cartes comptent** : force, endurance et récupération de « Mon lutteur » et de la carte de
+    Malik (Épique, Légendaire, Champion du Monde selon sa force).
+  - Règles : `src/moteur/duel-eclair.ts` (écrites pour deux côtés : en ligne, les zones de défense seront celles de l'autre joueur),
+    chiffres : `REGLES.combat3d.duel`.

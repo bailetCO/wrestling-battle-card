@@ -3583,7 +3583,7 @@ export const REGLES = {
         'simple-jambe': { taille: 'petite', cout: 12 },
         'double-jambe': { taille: 'moyenne', cout: 15, scenes: { contree: null } },
         'bras-roule': { taille: 'moyenne', cout: 15 },
-        'tour-de-hanche': { taille: 'grosse', cout: 19, scenes: { ecrasee: ['bras-roule', 'ecrasee', 1.7, false], contree: ['souleve', 'reussie', 0, true] } },
+        'tour-de-hanche': { taille: 'grosse', cout: 19, scenes: { ecrasee: ['bras-roule', 'ecrasee', 1.7, false], contree: ['souleve', 'reussie', 0.5, true] } },
         souleve: { taille: 'grosse', cout: 19, scenes: { bloquee: ['double-jambe', 'bloquee', 1.12, false], ecrasee: ['double-jambe', 'ecrasee', 1.12, false], contree: null } },
       } as Record<string, { taille: 'petite' | 'moyenne' | 'grosse'; cout: number; scenes?: Partial<Record<'reussie' | 'bloquee' | 'ecrasee' | 'contree', readonly [string, 'reussie' | 'bloquee' | 'ecrasee' | 'contree', number, boolean] | null>> }>,
       // Quand l'arbitre compte (secondes de clip : le corps touche le sable) ; sinon, au dernier choc de la prise.
@@ -3593,7 +3593,7 @@ export const REGLES = {
       defenses: { parfait: 4, petite: 1, moyenne: 2, grosse: 3, ratee: 0.6, entreS: 0.14, parfaitS: 0.85 }, // `ratee` : la chance d'une zone pour contrer une attaque ratée ; `parfaitS` : les zones passent plus vite
       videS: 0.35, bougerS: 1.5, feinterS: 5, reposS: 0.5, apresFeinteS: 0.22,
       initiative: { riposteS: 0.7, auMoinsS: 1.6 }, // après un échange : il riposte vite si le joueur vient d'attaquer sans marquer, ou s'il est mené
-      terrain: { bord: 0.65, bloque: 0.4, force: 0.5, passe: 0.7, gagne: 0.3, bouger: 0.5, pivot: 0.6, pression: 0.6, metres: 1.75 },
+      terrain: { bord: 0.65, bloque: 0.4, force: 0.5, passe: 0.7, gagne: 0.3, bouger: 0.5, pivot: 0.6, pression: 0.6, metres: 1.85 },
       passivite: { part: 0.3, defenses: 3 },
       ascendant: { parfait: 45, dore: 30, contre: 40, defense: 25, vide: 20, subie: -10 },
       adaptation: { memoire: 3, parFois: 0.15 }, // il a compris : une zone attaquée souvent s'ouvre moins longtemps, et moins souvent

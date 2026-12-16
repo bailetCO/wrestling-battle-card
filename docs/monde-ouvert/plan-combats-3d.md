@@ -162,18 +162,11 @@ image par image (l'outil `outils/plans-action/` le fait déjà).
 4. **Les récompenses** : tampon au passeport, série de jours, 5 disciples avant le maître.
 5. **La fluidité**, puis l'essai sur iPhone.
 
-**Retours de Corentin sur le duel (16/12/2026, après essai) ; plan proposé, en attente de son accord** :
-- **Règle** : celui qui touche le sol en premier (dos, épaules ou corps) perd le point, même s'il attaque. Mesuré sur les prises
-  (`_kit/premier.ts`) : l'attaquant tombe le premier dans l'**arraché** réussi (0,5 s avant l'autre) et dans la **ceinture arrière**
-  réussie ; celui qui défend tombe le premier dans les versions contrées de la double jambe, de la ceinture arrière et du tour de
-  hanche, et dans les écrasées de la ceinture arrière et du tour de hanche. Propres dans tous les cas où quelqu'un marque : bras roulé, simple jambe.
-- Remplacer le bras-tête (arraché) par une autre technique du haut du corps. Piste : tour de hanche (il serre la tête et le bras) sur la
-  **tête** ; à la **taille**, un soulevé tiré de la simple jambe contrée (à partir de 4,7 s, rôles échangés), où l'attaquant ne tombe jamais.
-- **Zone** : rouge, puis dorée (souvent réussie, pas toujours), puis dorée brillante (réussie à coup sûr) ; ouverture un peu plus courte.
-- **Feintes** de l'ordinateur aux niveaux durs : rouge, un éclat doré, disparaît ; la vraie zone vient ensuite.
-- **L'adversaire attaque** : une combinaison de 1, 2 ou 3 zones à défendre sur l'avatar du joueur (prépare le jeu en ligne).
-- **Sortie du cercle** = 1 point pour l'autre : zone de pivot pour se recentrer, zone de pression pour le sortir (scènes de poussée du lot 1).
-- **Endurance** visible, et des stratégies différentes selon le joueur.
+**Version 2 du duel (16/12/2026), d'après les retours de Corentin**, faite dans la même maquette (règles : CAHIER, « Cercle de
+Poussière ») : prises où l'attaquant tombe le premier sur le dos retirées, zones rouge / dorée / brillante, feintes, attaques de Malik et
+défense, esquive, sortie du cercle, passivité, endurance, trois styles, adaptation, Grande Prise, cartes. L'étape 2 du plan est donc
+comprise. Le mode en ligne (demandé par Corentin) viendra après : chaque attaque a déjà une qualité, et l'autre joueur un nombre de
+zones à valider.
 
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 

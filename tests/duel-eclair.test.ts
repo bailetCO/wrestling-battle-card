@@ -155,9 +155,9 @@ test('contre un brillant : quatre zones sans faute, sinon elle passe ; contre un
   assert.deepEqual(reprendre(defendreAvec(attaque(neuf(), 'ratee', ['bras']), ['rien'])).score.points, [0, 0]);
 });
 test('bouger pendant qu’il se prépare annule son attaque ; au dernier moment, il attaque dans le vide', () => {
-  const e: EtatDuel = { ...neuf(), phase: 'signe', signe: { age: 0.3, duree: 1.2 }, terrain: -0.9 }, tot = bouger(e, toujours(0.5));
+  const e: EtatDuel = { ...neuf(), phase: 'signe', signe: { age: 0.3, duree: 1.2, plan: { cible: 'jambes', prise: 'double-jambe', grande: false } }, terrain: -0.9 }, tot = bouger(e, toujours(0.5));
   assert.equal(tot.phase, 'garde'); assert.equal(tot.signe, null); assert.ok(tot.attaqueDans > 3); assert.ok(Math.abs(tot.terrain) < 0.5); assert.equal(tot.faits[0].type, 'annule');
-  const tard = bouger({ ...e, signe: { age: 1.1, duree: 1.2 } }, toujours(0.5)); assert.equal(tard.echange!.issue, 'vide'); assert.equal(tard.echange!.scene!.action, 'poussee-bras'); assert.ok(tard.lutteurs[1].endurance < tot.lutteurs[1].endurance);
+  const tard = bouger({ ...e, signe: { ...e.signe!, age: 1.1 } }, toujours(0.5)); assert.equal(tard.echange!.issue, 'vide'); assert.equal(tard.echange!.scene!.action, 'poussee-bras'); assert.ok(tard.lutteurs[1].endurance < tot.lutteurs[1].endurance);
   assert.deepEqual(reprendre(tard).score.points, [0, 0]); assert.equal(peutBouger(tot), false); assert.equal(bouger(tot, toujours(0)), tot);
   assert.equal(peutBouger(attaque(neuf(), 'doree', ['bras'])), false); // une fois l'attaque partie, trop tard
 });

@@ -65,6 +65,8 @@ export interface Echange {
   /** Il a perdu du terrain : bloqué en force (une zone de défense ratée). */ recule: Cote | null;
 }
 export type Fait = { type: 'souffle' | 'feinte' | 'compris' | 'mord' | 'pasMordu' | 'bouge' | 'annule' | 'signe' | 'or' | 'grandePrete' | 'attentionPassivite' | 'bord' } & { qui: Cote } | { type: 'passivite'; qui: Cote; raison: 'temps' | 'defenses' };
+/** L'attaque que l'adversaire prépare. */
+export interface Plan { cible: Zone | 'pression'; prise: string; grande: boolean }
 export interface EtatDuel {
   niveau: number;
   /** garde ; signe : l'adversaire se prépare ; defense : on valide ses zones ; scene : la prise se joue ; fini. */
@@ -73,7 +75,7 @@ export interface EtatDuel {
   ouverture: Ouverture | null;
   /** Une feinte vient de se refermer : la prochaine zone est la vraie. */ vraie: boolean;
   repos: number; derniere: { cible: Cible; depuis: number } | null;
-  /** Le signe de l'adversaire : son âge et sa durée (secondes). */ signe: { age: number; duree: number } | null;
+  /** L'adversaire se prépare : son âge, sa durée (secondes), et la prise qu'il va lancer (son corps la trahit). */ signe: { age: number; duree: number; plan: Plan } | null;
   defense: Defense | null;
   echange: Echange | null; marque: boolean; echanges: Echange[];
   /** -1 : le joueur a le bord dans le dos ; 1 : l'adversaire. */ terrain: number;
@@ -139,7 +141,7 @@ export function scenePour(prise: string, version: Version, meneur: Cote): SceneD
   if (!r) return { action: prise, version, meneur, de: 0 };
   return { action: r[0], version: r[1], meneur: r[3] ? autre(meneur) : meneur, de: r[2] };
 }
-const geste = (action: string, meneur: Cote): SceneDuel => ({ action, version: 'reussie', meneur, de: 0 });
+const geste = (action: string, meneur: Cote, de = 0): SceneDuel => ({ action, version: 'reussie', meneur, de });
 
 // ---------- Le temps qui passe ----------
 
@@ -173,7 +175,11 @@ export function avancer(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
     return { ...x, ouverture: null, repos: entre(D.niveaux[e.niveau].entreS, hasard), derniere: { cible: o.cible, depuis: o.age - fin } };
   }
   // L'adversaire se prépare : jamais pendant qu'une de ses zones est ouverte.
-  if (x.attaqueDans <= 0) return dire({ ...x, phase: 'signe', signe: { age: 0, duree: D.niveaux[e.niveau].signeS * (grandePrete(x, 1) ? 1.25 : 1) } }, { type: 'signe', qui: 1 });
+  if (x.attaqueDans <= 0) {
+    const plan = preparer(x, hasard);
+    if (plan) return dire({ ...x, phase: 'signe', signe: { age: 0, duree: D.niveaux[e.niveau].signeS * (plan.grande ? 1.25 : 1), plan } }, { type: 'signe', qui: 1 });
+    x = { ...x, attaqueDans: entre(D.niveaux[e.niveau].attaqueS, hasard) }; // à bout de souffle : il attend
+  }
   const repos = e.repos - dt;
   return repos > 0 ? { ...x, repos } : { ...x, repos: 0, vraie: false, ouverture: ouvrir(x, hasard, x.vraie) };
 }
@@ -260,7 +266,7 @@ function presser(e: EtatDuel, qualite: Qualite, hasard: Hasard): EtatDuel {
 function bordJoue(e: EtatDuel, pousseur: Cote, qualite: Qualite, dehors: boolean): EtatDuel {
   const pousse = autre(pousseur);
   const x = dehors ? { ...monter(e, pousseur, D.ascendant.dore), terrain: 0 } : { ...e, terrain: -e.terrain * D.terrain.pivot };
-  return enScene(x, { qui: pousseur, cible: 'pression', prise: dehors ? 'poussee-repousser' : 'poussee-rotation', qualite, grande: false, issue: dehors ? 'sortie' : 'pivot', scene: dehors ? geste('poussee-repousser', pousseur) : geste('poussee-rotation', pousse), evenement: dehors ? { type: 'sortie', qui: pousse } : null, recule: null });
+  return enScene(x, { qui: pousseur, cible: 'pression', prise: dehors ? 'poussee-repousser' : 'poussee-rotation', qualite, grande: false, issue: dehors ? 'sortie' : 'pivot', scene: dehors ? geste('poussee-repousser', pousseur) : geste('poussee-rotation', pousse, pousseur === 1 ? 0.5 : 0), evenement: dehors ? { type: 'sortie', qui: pousse } : null, recule: null });
 }
 
 /** La Grande Prise est prête (jauge pleine, et assez de souffle). */
@@ -301,21 +307,24 @@ export function feinter(e: EtatDuel, hasard: Hasard): EtatDuel {
 
 // ---------- L'adversaire attaque, le joueur se défend ----------
 
-/** L'ordinateur attaque : la qualité de sa prise est tirée (elle baisse avec sa fatigue), puis le joueur a ses zones à valider. */
+/** Ce que l'ordinateur va tenter : le sortir s'il est au bord, sinon une prise qu'il peut payer (null : à bout de souffle). */
+function preparer(e: EtatDuel, hasard: Hasard): Plan | null {
+  if (auBord(e) === 0 && hasard() < D.terrain.pression) return { cible: 'pression', prise: 'poussee-repousser', grande: false };
+  const lui = e.lutteurs[1], grande = grandePrete(e, 1), payable = (p: string) => coutPrise(lui, p) <= lui.endurance, possibles = ZONES.filter((z) => (grande ? GROSSES.includes(z) : D.zones[z].some(payable)));
+  if (!possibles.length) return null;
+  const neuves = possibles.filter((z) => z !== lui.zones.at(-1)), cible = choisirParmi(hasard, neuves.length ? neuves : possibles);
+  return { cible, prise: choisirParmi(hasard, grande ? D.zones[cible].slice(0, 1) : D.zones[cible].filter(payable)), grande };
+}
+/** L'attaque préparée part : sa qualité est tirée (elle baisse avec la fatigue), puis le joueur a ses zones à valider. */
 function attaqueAdverse(e: EtatDuel, hasard: Hasard): EtatDuel {
-  const N = D.niveaux[e.niveau], lui = e.lutteurs[1], suivante = { ...e, attaqueDans: entre(N.attaqueS, hasard) };
-  // Le joueur a le bord dans le dos : il essaie de le sortir.
-  if (auBord(e) === 0 && hasard() < D.terrain.pression) return defendre(lancer(suivante, ADVERSAIRE, null, D.endurance.pression), { cible: 'pression', prise: 'poussee-repousser', qualite: 'doree', grande: false }, ['pivot'], 1.2);
-  const grande = grandePrete(e, 1), possibles = ZONES.filter((z) => D.zones[z].some((p) => coutPrise(lui, p) <= lui.endurance) && (!grande || GROSSES.includes(z)));
-  if (!possibles.length) return { ...suivante, phase: 'garde', signe: null, repos: D.reposS }; // à bout de souffle : il renonce
-  const neuves = possibles.filter((z) => z !== lui.zones.at(-1)), zone = choisirParmi(hasard, neuves.length ? neuves : possibles), prise = choisirParmi(hasard, D.zones[zone].filter((p) => coutPrise(lui, p) <= lui.endurance));
+  const N = D.niveaux[e.niveau], lui = e.lutteurs[1], { cible, prise, grande } = e.signe!.plan, suivante = { ...e, attaqueDans: entre(N.attaqueS, hasard) };
+  if (cible === 'pression') return defendre(lancer(suivante, ADVERSAIRE, null, D.endurance.pression), { cible, prise, qualite: 'doree', grande }, ['pivot'], 1.2);
   const n = hasard(), parfait = N.qualite.parfait * fatigue(lui), dore = N.qualite.dore * Math.sqrt(fatigue(lui)), qualite: Qualite = grande || n < parfait ? 'parfaite' : n < parfait + dore ? 'doree' : 'ratee';
-  const x = changer(lancer(suivante, ADVERSAIRE, zone, grande ? D.endurance.grande : coutPrise(lui, prise)), ADVERSAIRE, grande ? { ascendant: 0 } : {});
+  const x = changer(lancer(suivante, ADVERSAIRE, cible, grande ? D.endurance.grande : coutPrise(lui, prise)), ADVERSAIRE, grande ? { ascendant: 0 } : {});
   const combien = zonesADefendre(qualite, prise, hasard), cibles: Cible[] = [];
   while (cibles.length < combien) cibles.push(choisirParmi(hasard, ZONES.filter((z) => z !== cibles.at(-1))));
   // Ratée et rien à contrer : simplement bloquée.
-  if (!cibles.length) return resoudre(x, ADVERSAIRE, zone, prise, qualite, grande, 'bloque', null, hasard);
-  return defendre(x, { cible: zone, prise, qualite, grande }, cibles, qualite === 'parfaite' ? D.defenses.parfaitS : 1);
+  return cibles.length ? defendre(x, { cible, prise, qualite, grande }, cibles, qualite === 'parfaite' ? D.defenses.parfaitS : 1) : resoudre(x, ADVERSAIRE, cible, prise, qualite, grande, 'bloque', null, hasard);
 }
 function defendre(e: EtatDuel, a: Pick<Echange, 'cible' | 'prise' | 'qualite' | 'grande'>, cibles: Cible[], k: number): EtatDuel {
   const l = e.lutteurs[0], duree = D.niveaux[e.niveau].defenseS * k * Math.sqrt(fatigue(l)) * (S(l).defense ?? 1);

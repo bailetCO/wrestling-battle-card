@@ -21,8 +21,8 @@ const sable = () => {
 
 export interface PlageDuel {
   /** Le rayon du cercle de lutte (mètres). */ rayon: number;
-  /** Trace le cercle d'or (0 : rien, 1 : entier) ; `t` : les secondes, pour son éclat et les vagues. */
-  animer: (trace: number, t: number) => void;
+  /** Trace le cercle d'or (0 : rien, 1 : entier) ; `t` : les secondes, pour son éclat et les vagues ; `alerte` (0 à 1) : il rougit, quelqu'un est au bord. */
+  animer: (trace: number, t: number, alerte?: number) => void;
   /** Cache ce qui passe entre la caméra et les lutteurs (leurs bassins), ou qui est contre eux. */ degager: (camera: THREE.Vector3, vers: THREE.Vector3, corps: readonly THREE.Vector3[]) => void;
   /** Le soleil suit les lutteurs (son ombre reste nette). */ eclairer: (x: number, z: number) => void;
 }
@@ -81,11 +81,11 @@ export function creerPlage(scene: THREE.Scene, rayon: number, fini: () => boolea
   for (const [x, z, k, t] of [[-9.6, 1.4, 0.8, 1], [1.8, 11.4, 0.7, 3]] as const) poser('rocher', x, z, k, t, 1.4);
   for (const [n, x, z, k, t] of [['coquillages', -5.2, 6.6, 1, 0.5], ['palme-tombee', -7.4, -0.9, 1, 1.9], ['herbes', -7.2, 5.4, 1, 0], ['herbes', 4.6, 8.6, 1, 2], ['herbes', -8.8, -4.4, 1, 4]] as const) poser(n, x, z, k, t, 0.8);
 
-  const vers = new THREE.Vector3(), au = new THREE.Vector3(), ici = new THREE.Vector3();
+  const CLAIR = new THREE.Color(0xfff3c4), ROUGE = new THREE.Color(0xff3b30), vers = new THREE.Vector3(), au = new THREE.Vector3(), ici = new THREE.Vector3();
   return {
     rayon, eclairer,
-    animer: (trace, t) => {
-      for (const [i, c] of cercles.entries()) { c.geometry.setDrawRange(0, Math.round(N * Math.min(1, Math.max(0, trace))) * 6); if (i === 1) (c.material as THREE.MeshBasicMaterial).color.setHex(0xffd166).lerp(new THREE.Color(0xfff3c4), 0.35 + 0.35 * Math.sin(t * 2.2)); }
+    animer: (trace, t, alerte = 0) => {
+      for (const [i, c] of cercles.entries()) { c.geometry.setDrawRange(0, Math.round(N * Math.min(1, Math.max(0, trace))) * 6); if (i === 1) (c.material as THREE.MeshBasicMaterial).color.setHex(0xffd166).lerp(CLAIR, 0.35 + 0.35 * Math.sin(t * 2.2)).lerp(ROUGE, alerte * (0.75 + 0.25 * Math.sin(t * 9))); }
       mer.offset.set(t * 0.006, t * 0.011);
       ecume.forEach((e, i) => { const k = 1 + 0.012 * Math.sin(t * (0.7 - i * 0.1) + i * 2); e.scale.set(k, k, 1); });
     },
