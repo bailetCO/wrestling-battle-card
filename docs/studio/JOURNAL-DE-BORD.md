@@ -920,3 +920,17 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Il restait ensuite 3 à 5 échecs sur 60, dus au test seul : délai de 40 ms, plus court qu'un calcul sur un ordinateur chargé.
 - Appris : un test qui échoue « de temps en temps » peut cacher un vrai défaut ; le rejouer avec une horloge simulée et les
   vrais délais avant de conclure que c'est le test.
+
+### 16/12/2026 — Toutes les prises du lot 1 en 3D (discussion « Combats 3D, lot 1 »)
+- Façon de travailler qui marche : un modèle validé par Corentin d'abord (double puis simple jambe), puis un agent par prise
+  dans son propre dossier, avec une consigne écrite et des outils de contrôle ; ensuite un relecteur neuf par prise, chargé de
+  trouver ce qui ne va pas face à la vidéo (138 défauts relevés), puis un correcteur. Les relecteurs voient ce que les
+  auteurs ne voient plus.
+- Erreur : les pieds posés sur les talons (vu par Corentin). Cause : la semelle des modèles rebique ; corrigé dans le moteur
+  (`src/moteur/appuis.ts`), pas prise par prise.
+- Erreur : le tapis suivait les lutteurs, on ne les voyait ni avancer ni reculer. Trouvé par un relecteur ; la caméra suit
+  maintenant, le tapis reste.
+- Erreur : tous les agents ont écrit « les mains des modèles ne se ferment pas ». Faux : chaque phalange a son os. Leçon :
+  ouvrir le fichier du modèle avant d'écrire qu'une chose est impossible.
+- Appris : les photos 3D par la carte graphique (`--use-angle=metal`) au lieu du calcul par le processeur chargent beaucoup
+  moins le Mac quand plusieurs agents travaillent.

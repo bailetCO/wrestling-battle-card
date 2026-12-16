@@ -39,10 +39,13 @@ test('la courbe passe par chaque pose, ne la dépasse jamais et ne s’arrête p
 test('aucun saut d’une image à l’autre (30 images par seconde), dans chaque version', () => {
   for (const prise of PRISES) for (const v of versionsDe(prise)) {
     const fin = dureeClip(prise, v);
-    let avant = imageClip(prise, v, 0)!;
+    // Les vrais endroits du corps (bassin, tête, mains) : pendant une roulade, la place des pieds change vite sans que rien ne saute.
+    const lieux = (p: NonNullable<ReturnType<typeof imageClip>>) => [...boudinsDe(p.attaquant, 1 + p.recul - p.ecart, 0, G), ...boudinsDe(p.defenseur, 1 + p.recul, Math.PI, G)].filter((x) => /^(bassin|tete|avantBras)/.test(x.nom));
+    let avant = imageClip(prise, v, 0)!, places = lieux(avant);
     for (let t = 1 / 30; t <= fin; t += 1 / 30) {
-      const ici = imageClip(prise, v, t)!;
-      assert.ok(Math.abs(ici.ecart - avant.ecart) < 0.15, `${prise}, ${v} à ${t.toFixed(2)} s : l’écart saute`);
+      const ici = imageClip(prise, v, t)!, la = lieux(ici);
+      la.forEach((x, i) => { const d = Math.hypot(...x.b.map((c, k) => c - places[i].b[k])); assert.ok(d < (x.nom.startsWith('avantBras') ? 0.2 : 0.15), `${prise}, ${v} à ${t.toFixed(2)} s : ${x.nom} saute de ${d.toFixed(2)}`); });
+      places = la;
       assert.ok(Math.abs(ici.attaquant.penche - avant.attaquant.penche) < 0.4, `${prise}, ${v} à ${t.toFixed(2)} s : l’attaquant bascule d’un coup`);
       avant = ici;
     }
