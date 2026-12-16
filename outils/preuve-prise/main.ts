@@ -34,4 +34,4 @@ choix('version', (v) => { version = v as Version; });
 ralenti.addEventListener('click', () => { ralenti.setAttribute('aria-pressed', String(ralenti.getAttribute('aria-pressed') !== 'true')); jouer(); });
 document.getElementById('jouer')!.addEventListener('click', jouer);
 // Pour les essais : figer un instant.
-(window as unknown as { __clip?: typeof clip }).__clip = clip;
+(window as unknown as { __clip?: object }).__clip = { ...clip, precharger: prechargerPrise };

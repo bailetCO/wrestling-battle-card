@@ -3574,15 +3574,26 @@ export const REGLES = {
     impact: {
       arretMs: 90, secousseMs: 260, secoussePx: 7, oscillations: 3, zoom: 0.12, zoomMs: 420, poussiereMs: 700,
       sols: { tapis: { couleur: 0xe9dcc4, quantite: 0.35 }, sable: { couleur: 0xe8cf94, quantite: 1 }, terre: { couleur: 0xa8774a, quantite: 0.8 } } as Record<string, { couleur: number; quantite: number }>,
-      instants: { 'double-jambe': { reussie: [1.42, 3.75], bloquee: [1.58], contree: [1.43, 3.4], ecrasee: [1.58] },
-        'simple-jambe': { reussie: [1.3, 5.2], bloquee: [2.0], contree: [4.9, 6.18], ecrasee: [3.25] } } as Record<string, Record<string, number[]>>,
-      // Les ralentis (Corentin, 14/12) : [début, fin (secondes de clip), vitesse]. Contrée : double jambe, ½ pendant qu'il le fait
-      // passer par-dessus lui ; simple jambe, pendant la roue.
-      ralentis: { 'double-jambe': { contree: [[2.7, 3.3, 0.5]] }, 'simple-jambe': { contree: [[3.1, 3.9, 0.6]] } } as Record<string, Record<string, [number, number, number][]>>,
-      // La vue plus large (15/12) quand un geste sort de l'écran d'un téléphone debout : [début, fin (secondes de clip),
-      // largeur (1 = normale)] ; `vueFonduS` : elle s'ouvre et se referme en douceur. Simple jambe contrée : les pieds pendant la roue.
+      // Par prise et par version, écrits d'après outils/clips/<prise>.ts :
+      // - instants : les impacts (secondes de clip) ;
+      // - ralentis (Corentin, 14/12) : [début, fin, vitesse] ; contrée : double jambe, ½ pendant qu'il le fait passer par-dessus
+      //   lui ; simple jambe, pendant la roue ;
+      // - vues : la vue plus large (15/12) quand un geste sort de l'écran d'un téléphone debout : [début, fin, largeur
+      //   (1 = normale)] ; `vueFonduS` : elle s'ouvre et se referme en douceur.
       vueFonduS: 0.4,
-      vues: { 'simple-jambe': { contree: [[3.3, 4.6, 1.25]] } } as Record<string, Record<string, [number, number, number][]>>,
+      // <effets : écrit par outils/clips/ecrire.ts>
+      instants: {
+        'double-jambe': { reussie: [1.42, 3.75], bloquee: [1.58], contree: [1.43, 3.4], ecrasee: [1.58] },
+        'simple-jambe': { reussie: [1.3, 5.2], bloquee: [2], contree: [4.9, 6.18], ecrasee: [3.25] },
+      } as Record<string, Record<string, number[]>>,
+      ralentis: {
+        'double-jambe': { contree: [[2.7, 3.3, 0.5]] },
+        'simple-jambe': { contree: [[3.1, 3.9, 0.6]] },
+      } as Record<string, Record<string, [number, number, number][]>>,
+      vues: {
+        'simple-jambe': { contree: [[3.3, 4.6, 1.25]] },
+      } as Record<string, Record<string, [number, number, number][]>>,
+      // </effets>
     },
     // Le lecteur de clips à deux (lot 0, étape 2 ; src/moteur/clip-a-deux.ts). Une prise jouée par les deux lutteurs, en
     // 4 versions : réussie ; bloquée, contrée, écrasée (elles suivent la réussie jusqu'à `branche` secondes, puis leurs
@@ -3607,23 +3618,37 @@ export const REGLES = {
       solide: { fenetre: 0.3, pas: 9 },
       // Prises relevées sur vidéo (lot 1) : les bras de chaque instant sont moyennés avec ceux des ± `fenetre` secondes (`pas` de chaque côté).
       brasLisses: { fenetre: 0.15, pas: 3 },
+      // Les pieds (Corentin, 15/12/2026 : « à plat, voire limite sur la pointe, plus que sur les talons » ; src/moteur/appuis.ts).
+      // Angles en radians, distances en tailles. `talon` : le talon décollé au repos ; `talonMax` : au plus ; `chevillePlie` : le
+      // tibia penché de plus que ça fait monter le talon ; `talonPart` : la part du jeu sous le pied rattrapée par le talon (le
+      // reste par la jambe, `jambeMax` au plus) ; un tibia plus droit que `tibiaDroit` (1 : vertical) porte, plus couché que
+      // `tibiaCouche` : à genoux ; jusqu'à `jeuPlein` au-dessus du tapis le pied se pose, au-delà de `jeuNul` il est en l'air ;
+      // `cotes` : ce que la cheville tourne sur les côtés, au plus ; un pied qui avance (entre `pasVite` tailles par seconde) pendant
+      // que l'autre porte se lève de `pasHaut` au plus, le talon `pasTalon` radians par taille de levée : un pas, pas une glissade.
+      // `piedCouche` : plus allongé que ça, un pied au tapis repose sur le cou-de-pied ; `lisse` : jambes moyennées sur ± tant de 60es de seconde.
+      appuis: { talon: 0.07, talonMax: 0.8, chevillePlie: 0.5, talonPart: 0.5, jambeMax: 0.09, tibiaDroit: 0.65, tibiaCouche: 0.3, jeuPlein: 0.045, jeuNul: 0.13, cotes: 0.6, piedCouche: -0.6, lisse: 4, pasHaut: 0.045, pasTalon: 5, pasVite: [0.35, 0.95] },
+      // Porté et lâché (Corentin, 15/12/2026 : « un joueur porté suit le mouvement et subit la chute »). `retardS` : la tête et les
+      // membres d'un corps porté suivent avec ce retard ; `chuteMin` : au-dessus de cette hauteur (tailles), un corps lâché tombe en
+      // accélérant ; `rebond` (part de la hauteur, `rebondMax` au plus, `rebondS` secondes) ; `secousse` : le ballottement des
+      // pièces `ballotte` (radians par taille de chute, `secousseMax` au plus), qui se calme en `secousseS`.
+      physique: { retardS: 0.07, chuteMin: 0.12, rebond: 0.07, rebondMax: 0.035, rebondS: 0.2, secousse: 0.35, secousseMax: 0.2, secousseS: 0.16, periodeS: 0.32, ballotte: ['tete', 'avantBras', 'tibia'] },
       // Les mesures des lutteurs à squelette (moyenne de l'aventurier et de Malik, relevées dans les modèles, en tailles).
       // coudeX, poignetX : au repos, leurs bras sont écartés de 30° ; semelle : du talon à la cheville.
       gabarit: {
         pivots: { bassin: 0.559, taille: 0.634, cou: 0.85, epaule: { x: 0.102, y: 0.777, z: -0.023 }, coude: 0.114, poignet: 0.114, hanche: { x: 0.047, y: 0.506 }, genou: 0.202, cheville: 0.208,
-          coudeX: 0.067, poignetX: 0.087, chevilleX: 0.011, semelle: 0.069 },
+          coudeX: 0.067, poignetX: 0.087, chevilleX: 0.011, semelle: 0.069, semelleAvant: 0.032 },
         rayons: { bassin: 0.06, buste: 0.07, epaules: 0.036, tete: 0.058, bras: 0.03, avantBras: 0.025, cuisse: 0.044, tibia: 0.032, pied: 0.027 },
         longueurs: { bassin: 0.04, buste: 0.12, tete: 0.035, main: 0.048, pied: 0.09 },
       },
       actions: {
         'double-jambe': {
           // Qui mène le mouvement, toute la prise (corps solides) : celui qu'il touche suit (poussé ou soulevé).
-          meneur: { reussie: 'attaquant', bloquee: 'defenseur', contree: 'defenseur', ecrasee: 'defenseur' },
           // Relevée sur les vidéos de Corentin (15/12/2026 ; profil 7708, face 1111). `branche` : jusque-là, les 4 versions sont
           // la même. `mains` : `leve` la pose au-dessus de l'axe de la pièce ; `tapis` : à plat au sol. Les poses se règlent en
           // degrés dans outils/clips/double-jambe.ts (ne pas les changer ici : elles seraient réécrites).
           // <double-jambe : écrit par outils/clips/ecrire.ts>
           branche: 1.12,
+          meneur: { reussie: 'attaquant', bloquee: 'defenseur', contree: 'defenseur', ecrasee: 'defenseur' },
           mains: [
             { qui: 'attaquant', main: 'Gauche', cible: 'avantBrasDroit', part: 0.6, de: 0.27, a: 0.88, fondu: 0.16 },
             { qui: 'attaquant', main: 'Droit', cible: 'avantBrasGauche', part: 0.6, de: 0.27, a: 0.88, fondu: 0.16 },
@@ -3747,11 +3772,11 @@ export const REGLES = {
           // </double-jambe>
         },
         'simple-jambe': {
-          meneur: { reussie: 'attaquant', bloquee: 'defenseur', contree: 'defenseur', ecrasee: 'defenseur' },
           // Relevée sur les vidéos de Corentin (15/12/2026 ; profil 7709, face 1112), en degrés dans outils/clips/simple-jambe.ts.
           // Il prend toujours la jambe droite du défenseur, côté caméra (sur la vidéo, l'écrasée et la contrée prennent l'autre).
           // <simple-jambe : écrit par outils/clips/ecrire.ts>
           branche: 1.3,
+          meneur: { reussie: 'attaquant', bloquee: 'defenseur', contree: 'defenseur', ecrasee: 'defenseur' },
           mains: [
             { qui: 'attaquant', main: 'Gauche', cible: 'brasDroit', part: 0.6, de: 0.08, a: 0.74, fondu: 0.16 },
             { qui: 'attaquant', main: 'Droit', cible: 'brasGauche', part: 0.6, de: 0.08, a: 0.74, fondu: 0.16 },
@@ -3877,8 +3902,8 @@ export const REGLES = {
                 defenseur: { bassin: [-0.04, 1.2], penche: 0.03, pieces: { tete: 0.09, buste: 0.17, jambeGauche: 0.14, tibiaGauche: 0.31, piedGauche: 0.21, ecarteJambeGauche: 0.14, brasGauche: 1.08, avantBrasGauche: 0.52, ecarteBrasGauche: -0.35, jambeDroite: 1.54, tibiaDroit: 0.31, piedDroit: -1.19, ecarteJambeDroite: 0.03, brasDroit: 1.08, avantBrasDroit: 0.52, ecarteBrasDroit: -0.35 } } },
               { t: 2.85, attaquant: { bassin: [0.02, 0.58], penche: 0.45, pieces: { tete: -0.26, buste: 0.17, jambeGauche: 0.94, tibiaGauche: 0.66, piedGauche: 0.17, ecarteJambeGauche: 0.21, brasGauche: 1.33, avantBrasGauche: 0.7, ecarteBrasGauche: -0.44, jambeDroite: 0.8, tibiaDroit: 0.59, piedDroit: 0.24, ecarteJambeDroite: 0.24, brasDroit: 1.33, avantBrasDroit: 0.7, ecarteBrasDroit: -0.44 } },
                 defenseur: { bassin: [0, 1.18], penche: 0, tourne: 0.56, pieces: { tete: 0.09, buste: 0.07, jambeGauche: 0.17, tibiaGauche: 0.52, piedGauche: 0.26, ecarteJambeGauche: 0.14, brasGauche: 0.42, avantBrasGauche: 0.87, ecarteBrasGauche: -0.26, jambeDroite: 1.54, tibiaDroit: 0.17, piedDroit: -1.36, ecarteJambeDroite: 0.56, brasDroit: 1.12, avantBrasDroit: 0.52, ecarteBrasDroit: -0.26 } } },
-              { t: 2.97, attaquant: { bassin: [0.01, 0.6], penche: 0.38, pieces: { tete: -0.21, buste: 0.17, jambeGauche: 0.86, tibiaGauche: 0.65, piedGauche: 0.17, ecarteJambeGauche: 0.21, brasGauche: 1.29, avantBrasGauche: 0.66, ecarteBrasGauche: -0.44, jambeDroite: 0.73, tibiaDroit: 0.59, piedDroit: 0.24, ecarteJambeDroite: 0.24, brasDroit: 1.29, avantBrasDroit: 0.66, ecarteBrasDroit: -0.44 } },
-                defenseur: { bassin: [0, 1.18], penche: 0.24, tourne: 1.43, pieces: { tete: 0.03, buste: 0.07, jambeGauche: 0.42, tibiaGauche: 0.59, piedGauche: 0.28, ecarteJambeGauche: 0.14, brasGauche: 0.66, avantBrasGauche: 0.7, ecarteBrasGauche: -0.17, jambeDroite: 0.31, tibiaDroit: 0.03, piedDroit: -0.21, ecarteJambeDroite: 1.4, brasDroit: 1.27, avantBrasDroit: 0.44, ecarteBrasDroit: -0.17 } } },
+              { t: 2.97, attaquant: { bassin: [0.02, 0.63], penche: 0.52, pieces: { tete: -0.21, buste: 0.17, jambeGauche: 0.99, tibiaGauche: 0.65, piedGauche: 0.17, ecarteJambeGauche: 0.21, brasGauche: 1.43, avantBrasGauche: 0.66, ecarteBrasGauche: -0.44, jambeDroite: 0.87, tibiaDroit: 0.59, piedDroit: 0.24, ecarteJambeDroite: 0.24, brasDroit: 1.43, avantBrasDroit: 0.66, ecarteBrasDroit: -0.44 } },
+                defenseur: { bassin: [0, 1.18], penche: 0.24, tourne: 1.43, pieces: { tete: 0.03, buste: 0.07, jambeGauche: 0.42, tibiaGauche: 0.59, piedGauche: 0.28, ecarteJambeGauche: 0.14, brasGauche: 0.66, avantBrasGauche: 0.7, ecarteBrasGauche: -0.17, jambeDroite: 0.35, tibiaDroit: 0.03, piedDroit: -0.24, ecarteJambeDroite: 1.47, brasDroit: 1.27, avantBrasDroit: 0.44, ecarteBrasDroit: -0.17 } } },
               { t: 3.09, attaquant: { bassin: [0, 0.61], penche: 0.31, pieces: { tete: -0.17, buste: 0.17, jambeGauche: 0.77, tibiaGauche: 0.63, piedGauche: 0.17, ecarteJambeGauche: 0.21, brasGauche: 1.27, avantBrasGauche: 0.61, ecarteBrasGauche: -0.44, jambeDroite: 0.66, tibiaDroit: 0.59, piedDroit: 0.24, ecarteJambeDroite: 0.24, brasDroit: 1.27, avantBrasDroit: 0.61, ecarteBrasDroit: -0.44 } },
                 defenseur: { bassin: [0, 1.18], penche: 0.73, tourne: 2.18, pieces: { tete: 0, buste: 0.09, jambeGauche: 0.91, tibiaGauche: 0.7, piedGauche: 0.35, ecarteJambeGauche: 0.14, brasGauche: 1.17, avantBrasGauche: 0.52, ecarteBrasGauche: -0.17, jambeDroite: -0.73, tibiaDroit: 0.1, piedDroit: 1.22, ecarteJambeDroite: 0.91, brasDroit: 1.69, avantBrasDroit: 0.35, ecarteBrasDroit: -0.17 } } },
               { t: 3.33, attaquant: { bassin: [0, 0.6], penche: 0.17, pieces: { tete: -0.09, buste: 0.14, jambeGauche: 0.59, tibiaGauche: 0.59, piedGauche: 0.17, ecarteJambeGauche: 0.21, brasGauche: 1.19, avantBrasGauche: 0.61, ecarteBrasGauche: -0.44, jambeDroite: 0.49, tibiaDroit: 0.56, piedDroit: 0.24, ecarteJambeDroite: 0.24, brasDroit: 1.19, avantBrasDroit: 0.61, ecarteBrasDroit: -0.44 } },
@@ -3939,7 +3964,7 @@ export const REGLES = {
           },
           // </simple-jambe>
         },
-      } as Record<string, { branche: number; mains: { qui: 'attaquant' | 'defenseur'; main: 'Gauche' | 'Droit'; cible: string; part: number; de: number; a: number; fondu: number; leve?: number; versions?: string[] }[]; meneur: Record<string, 'attaquant' | 'defenseur'>; poses: Record<'reussie' | 'bloquee' | 'contree' | 'ecrasee', PoseVideo[]> }>,
+      } as Record<string, { branche: number; mains: { qui: 'attaquant' | 'defenseur'; main: 'Gauche' | 'Droit'; cible: string; part: number; de: number; a: number; fondu: number; leve?: number; versions?: string[] }[]; meneur: Record<string, 'attaquant' | 'defenseur'>; poses: { reussie: PoseVideo[] } & Partial<Record<'bloquee' | 'contree' | 'ecrasee', PoseVideo[]>> }>,
     },
   },
   combatChrono: {

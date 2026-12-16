@@ -2,7 +2,7 @@
 // Angles en degrés, vus de profil (comme sur la vidéo), distances en tailles (repères : releve.ts). Écrit dans config.ts
 // par outils/clips/ecrire.ts.
 import type { PoseVideo } from '../../src/moteur/config';
-import { cle, corps, mainsDeux, type Main } from './releve';
+import { cle, corps, mainsDeux, type Effets, type Main, type Meneur } from './releve';
 
 // L'instant du clip pour un instant de la vidéo (secondes depuis le début du passage) : joué 1,3 fois plus vite.
 const V = 1.3;
@@ -150,3 +150,5 @@ export const mains: Main[] = [
 ];
 export const branche = Math.round(R(2.0) * 100) / 100;
 export const poses = { reussie, bloquee, contree, ecrasee };
+export const meneur: Meneur = { reussie: 'attaquant', bloquee: 'defenseur', contree: 'defenseur', ecrasee: 'defenseur' };
+export const effets: Effets = { instants: { reussie: [1.42, 3.75], bloquee: [1.58], contree: [1.43, 3.4], ecrasee: [1.58] }, ralentis: { contree: [[2.7, 3.3, 0.5]] } };

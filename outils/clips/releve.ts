@@ -28,3 +28,38 @@ export interface Main { qui: 'attaquant' | 'defenseur'; main: 'Gauche' | 'Droit'
 /** Les deux mains d'un lutteur sur l'autre, pendant une version (instants de la vidéo). */
 export const mainsDeux = <V extends string>(instant: Record<V, (v: number) => number>) => (v: V, qui: Main['qui'], g: string, d: string, part: number, de: number, a: number, leve = 0): Main[] =>
   ([['Gauche', g], ['Droit', d]] as const).map(([main, cible]) => ({ qui, main, cible, part, de: Math.round(instant[v](de) * 100) / 100, a: a > 90 ? 9 : Math.round(instant[v](a) * 100) / 100, fondu: 0.16, ...(leve ? { leve } : {}), versions: [v] }));
+
+/** L'instant du clip pour un instant de la vidéo (secondes depuis le début du passage), par des repères [vidéo, clip]. */
+export const table = (paires: [number, number][]) => (v: number): number => {
+  const k = paires.findIndex(([x]) => x >= v), i = Math.max(1, k < 0 ? paires.length - 1 : k);
+  const [a, x] = paires[i - 1], [b, y] = paires[i];
+  return x + ((v - a) * (y - x)) / (b - a);
+};
+type ParVersion<T> = Partial<Record<'reussie' | 'bloquee' | 'contree' | 'ecrasee', T>>;
+/** Celui des deux qui pousse l'autre quand les corps se touchent. */
+export type Meneur = ParVersion<'attaquant' | 'defenseur'>;
+/** En secondes de clip : les impacts, les ralentis [début, fin, vitesse], les vues élargies [début, fin, largeur]. */
+export interface Effets { instants: ParVersion<number[]>; ralentis?: ParVersion<[number, number, number][]>; vues?: ParVersion<[number, number, number][]> }
+/** Une prise relevée (outils/clips/<prise>.ts). */
+export interface Prise { branche: number; mains: Main[]; meneur: Meneur; effets: Effets; poses: { reussie: PoseVideo[] } & ParVersion<PoseVideo[]> }
+
+// ---------- Aides pour écrire les poses ----------
+/** Les pièces d'un corps vu dans un miroir : gauche et droite échangées. */
+const echange = (pieces: Record<string, number>): Record<string, number> =>
+  Object.fromEntries(Object.entries(pieces).map(([n, v]) => [n.endsWith('Gauche') ? n.replace('Gauche', /jambe/i.test(n) ? 'Droite' : 'Droit') : n.replace(/Droite?$/, 'Gauche'), v]));
+export const rond = (n: number) => Math.round(n * 100) / 100;
+/** Un corps vu dans un miroir : posé ailleurs, tourné et roulé dans l'autre sens (`tour` : les tours déjà faits). */
+export const miroir = (c: CorpsCle, bassin: [number, number], tour = 0): CorpsCle => {
+  const { tourne, roule, ...reste } = c, t = rond(tour - (tourne ?? 0));
+  return { ...reste, bassin: [rond(bassin[0]), rond(bassin[1])], ...(t ? { tourne: t } : {}), ...(roule ? { roule: -roule } : {}), pieces: echange(c.pieces) };
+};
+/** La même pose de l'autre côté de la ligne d'attaque. */
+export const autreCote = (p: PoseVideo): PoseVideo => ({ ...p, attaquant: miroir(p.attaquant, [-p.attaquant.bassin[0], p.attaquant.bassin[1]]), defenseur: miroir(p.defenseur, [-p.defenseur.bassin[0], p.defenseur.bassin[1]]) });
+/**
+ * Un corps porté ou tenu, placé d'après celui qui le tient : `devant`, `cote` (vers la gauche du porteur) et `haut` (hauteur du
+ * bassin au-dessus du tapis, ou rien : posé) ; en tailles, dans le repère du porteur (il suit donc ses pas et ses tours).
+ */
+export const tenuPar = (porteur: CorpsCle, qui: 'attaquant' | 'defenseur', ou: { devant: number; cote?: number; haut?: number }, vu: Vu): CorpsCle => {
+  const a = (qui === 'attaquant' ? 0 : Math.PI) + (porteur.tourne ?? 0), c = ou.cote ?? 0;
+  return corps(rond(porteur.bassin[0] + ou.devant * Math.sin(a) + c * Math.cos(a)), rond(porteur.bassin[1] + ou.devant * Math.cos(a) - c * Math.sin(a)), { ...vu, ...(ou.haut === undefined ? {} : { y: ou.haut }) });
+};

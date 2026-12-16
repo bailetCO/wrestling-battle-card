@@ -5,16 +5,10 @@
 // gauche. En jeu, les 4 versions ont le même début : l'écrasée et la contrée sont donc jouées en miroir (gauche et droite
 // échangées), vues de profil c'est le même geste.
 import type { CorpsCle, PoseVideo } from '../../src/moteur/config';
-import { cle, corps, mainsDeux, type Main } from './releve';
+import { autreCote, cle, corps, mainsDeux, miroir, rond, table, type Effets, type Main, type Meneur } from './releve';
 import { poses as DJ } from './double-jambe';
 
-// L'instant du clip pour un instant de la vidéo (secondes depuis le début du passage) : les attentes sont raccourcies,
-// la projection est à la vitesse réelle.
-const table = (paires: [number, number][]) => (v: number): number => {
-  const i = Math.max(1, Math.min(paires.length - 1, paires.findIndex(([x]) => x >= v) < 0 ? paires.length - 1 : paires.findIndex(([x]) => x >= v)));
-  const [a, x] = paires[i - 1], [b, y] = paires[i];
-  return x + ((v - a) * (y - x)) / (b - a);
-};
+// L'instant du clip pour un instant de la vidéo : les attentes sont raccourcies, la projection est à la vitesse réelle.
 export const instant = {
   reussie: table([[2.1, 0], [2.5, 0.3], [3.2, 0.55], [4.4, 1.3], [5.6, 2.1], [6.4, 2.65], [7.2, 3.0], [8.0, 3.5], [8.6, 3.75], [9.6, 4.6], [10.2, 5.2], [11.0, 5.75], [11.6, 6.1]]),
   ecrasee: table([[3.0, 0.55], [4.0, 1.3], [5.0, 1.85], [5.5, 2.2], [6.6, 2.65], [7.4, 3.25], [8.8, 4.45], [9.2, 4.8]]),
@@ -86,18 +80,6 @@ const reussie: PoseVideo[] = [
     corps(0.1, 0.85, { dos: -90, buste: 0, tete: 15, tourne: 150, local: true, D: [78, 10, -20, 10], G: [75, 20, -10, 12], bG: [40, 100, 25], bD: [40, 100, 25] })),
 ];
 
-/** Les pièces d'un corps vu dans un miroir : gauche et droite échangées. */
-const echange = (pieces: Record<string, number>): Record<string, number> =>
-  Object.fromEntries(Object.entries(pieces).map(([n, v]) => [n.endsWith('Gauche') ? n.replace('Gauche', /jambe/i.test(n) ? 'Droite' : 'Droit') : n.replace(/Droite?$/, 'Gauche'), v]));
-const rond = (n: number) => Math.round(n * 100) / 100;
-/** Un corps vu dans un miroir : posé ailleurs, tourné et roulé dans l'autre sens (`tour` : les tours déjà faits). */
-const miroir = (c: CorpsCle, bassin: [number, number], tour = 0): CorpsCle => {
-  const { tourne, roule, ...reste } = c, t = rond(tour - (tourne ?? 0));
-  return { ...reste, bassin: [rond(bassin[0]), rond(bassin[1])], ...(t ? { tourne: t } : {}), ...(roule ? { roule: -roule } : {}), pieces: echange(c.pieces) };
-};
-/** La même pose de l'autre côté de la ligne d'attaque. */
-const autreCote = (p: PoseVideo): PoseVideo => ({ ...p, attaquant: miroir(p.attaquant, [-p.attaquant.bassin[0], p.attaquant.bassin[1]]), defenseur: miroir(p.defenseur, [-p.defenseur.bassin[0], p.defenseur.bassin[1]]) });
-
 /** Un corps de la double jambe repris plus loin sur la ligne d'attaque. */
 const decale = (c: CorpsCle, dz: number): CorpsCle => ({ ...c, bassin: [c.bassin[0], rond(c.bassin[1] + dz)] });
 /** La pose `i` d'une version de la double jambe, décalée. */
@@ -166,8 +148,8 @@ const contree: PoseVideo[] = [
   cle(K(5.6), corps(0.02, 0.58, { dos: 26, buste: 10, tete: -15, G: [28, -10, 0, 12], D: [20, -14, 0, 14], bG: [40, 80, 5], bD: [40, 80, 5] }),
     corps(0, 1.18, { dos: 0, buste: 4, tete: 5, tourne: 32, D: [88, 78, 0, 32], G: [10, -20, 5, 8], bG: [20, 70, 15], bD: [60, 90, 15] })),
   // Il pivote : la jambe tenue s'ouvre sur le côté, puis part derrière lui, la poitrine vers le sol.
-  cle(K(5.7), corps(0.01, 0.6, { dos: 22, buste: 10, tete: -12, G: [27, -10, 0, 12], D: [20, -14, 0, 14], bG: [42, 80, 5], bD: [42, 80, 5] }),
-    corps(0, 1.18, { dos: 14, buste: 4, tete: 2, tourne: 82, D: [4, 2, 10, 80], G: [10, -24, 8, 8], bG: [20, 60, 20], bD: [55, 80, 20] })),
+  cle(K(5.7), corps(0.02, 0.63, { dos: 30, buste: 10, tete: -12, G: [27, -10, 0, 12], D: [20, -14, 0, 14], bG: [42, 80, 5], bD: [42, 80, 5] }),
+    corps(0, 1.18, { dos: 14, buste: 4, tete: 2, tourne: 82, D: [6, 4, 10, 84], G: [10, -24, 8, 8], bG: [20, 60, 20], bD: [55, 80, 20] })),
   cle(K(5.8), corps(0, 0.61, { dos: 18, buste: 10, tete: -10, G: [26, -10, 0, 12], D: [20, -14, 0, 14], bG: [45, 80, 5], bD: [45, 80, 5] }),
     corps(0, 1.18, { dos: 42, buste: 5, tete: 0, tourne: 125, D: [-84, -90, 20, 52], G: [10, -30, 10, 8], bG: [20, 50, 20], bD: [50, 70, 20] })),
   cle(K(6.0), corps(0, 0.6, { dos: 10, buste: 8, tete: -5, G: [24, -10, 0, 12], D: [18, -14, 0, 14], bG: [50, 85, 5], bD: [50, 85, 5] }),
@@ -226,3 +208,5 @@ export const mains: Main[] = [
 ];
 export const branche = Math.round(R(4.4) * 100) / 100;
 export const poses = { reussie, bloquee, contree, ecrasee };
+export const meneur: Meneur = { reussie: 'attaquant', bloquee: 'defenseur', contree: 'defenseur', ecrasee: 'defenseur' };
+export const effets: Effets = { instants: { reussie: [1.3, 5.2], bloquee: [2.0], contree: [4.9, 6.18], ecrasee: [3.25] }, ralentis: { contree: [[3.1, 3.9, 0.6]] }, vues: { contree: [[3.3, 4.6, 1.25]] } };

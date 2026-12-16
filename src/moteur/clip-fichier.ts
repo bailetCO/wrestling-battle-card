@@ -8,7 +8,7 @@
 // Chiffres : REGLES.combat3d.fichiers.
 import { REGLES } from './config';
 import type { PoseAction, PosePantin } from './action-monde';
-import { dureeClip, imageClip, VERSIONS, type Version } from './clip-a-deux';
+import { dureeClip, imageClip, versionsDe, type Version } from './clip-a-deux';
 
 const F = REGLES.combat3d.fichiers;
 /** Un fichier de prise : les noms des valeurs (`champs`) puis, par version, une ligne de valeurs par image. */
@@ -38,7 +38,7 @@ export function alleger(champs: string[], images: number[][], ipsSource: number,
 /** Calcule et range une prise : toutes ses versions, image par image (`ips` par seconde). */
 export function cuireClip(action: string, ecartDepart = 1, ips = F.ips): FichierClip | null {
   const brut: Partial<Record<Version, PoseAction[]>> = {}, pieces = new Set<string>();
-  for (const v of VERSIONS) {
+  for (const v of versionsDe(action)) {
     const d = dureeClip(action, v), n = Math.ceil(d * ips - 1e-9), poses: PoseAction[] = [];
     for (let k = 0; k <= n; k++) { const p = imageClip(action, v, Math.min(d, k / ips), ecartDepart); if (!p) return null; poses.push(p); }
     for (const p of poses) for (const q of [p.attaquant, p.defenseur]) Object.keys(q.pieces).forEach((x) => pieces.add(x));
@@ -48,7 +48,7 @@ export function cuireClip(action: string, ecartDepart = 1, ips = F.ips): Fichier
   const champs = [...BASE, ...qui.flatMap((w) => [...CORPS, ...noms].map((c) => `${w}.${c}`))];
   const ligne = (p: PoseAction) => [p.ecart, p.recul, ...[p.attaquant, p.defenseur].flatMap((q) => [q.haut, q.penche, q.tourne ?? 0, q.cote ?? 0, q.roule ?? 0, ...noms.map((c) => q.pieces[c] ?? 0)])];
   const versions: FichierClip['versions'] = {};
-  for (const v of VERSIONS) versions[v] = alleger(champs, brut[v]!.map(ligne), ips, ips).images;
+  for (const v of versionsDe(action)) versions[v] = alleger(champs, brut[v]!.map(ligne), ips, ips).images;
   return { v: 1, action, ips, ecartDepart, champs: alleger(champs, [], ips).champs, versions };
 }
 
