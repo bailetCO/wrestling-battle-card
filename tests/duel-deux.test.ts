@@ -19,7 +19,7 @@ const toujours = (v: number): Hasard => () => v;
 const ouverte = (e: EtatDuel, q: Cote, cible: Cible, part: number): EtatDuel => {
   const d = [...e.deux!] as typeof e.deux & object; d[q] = { ...d[q], ouverture: { cible, age: part * 2, duree: 2, feinte: false } }; return { ...e, deux: d };
 };
-const finSigne = (e: EtatDuel, h: Hasard = toujours(0.5)) => avancer(e, e.signe!.duree - e.signe!.age + 1e-6, h);
+const finSigne = (e: EtatDuel, h: Hasard = toujours(0.5)) => avancer(e, e.signe!.duree + L2.graceS - e.signe!.age + 1e-6, h); // grâce comprise
 
 test('la division donne le niveau : 2 divisions par niveau, chacun garde le sien', () => {
   assert.deepEqual(['bronze', 'argent', 'or', 'platine', 'diamant', 'maitre'].map(niveauDeDivision), [0, 0, 1, 1, 2, 2]);

@@ -1046,3 +1046,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Leçon (course)** : quand « le premier qui touche » gagne, tout ce qui accélère l'un est un avantage caché. Le niveau Redoutable
   ouvrait ses zones plus vite : le Maître attaquait toujours le premier. Le rythme est maintenant le même pour les deux ; seule la
   largeur suit la division.
+
+### 16/12/2026 — Le duel éclair à deux, étape B : le réseau (discussion « Modes de combat 3D »)
+
+- `duel-ligne.ts` sur le modèle du combat au chrono : l'hôte tranche, l'invité envoie ses gestes avec ce qu'il voyait. Aucun serveur.
+- **Leçon (mesurer à armes égales)** : un premier essai donnait l'invité gagnant 7 fois sur 10, et j'ai cru à un défaut du réseau. La
+  vraie cause : les deux robots n'avaient pas le même style (Contreur contre Technicien). Toujours comparer deux joueurs identiques.
+- **Leçon (la règle d'abord)** : j'ai essayé de corriger le retard du réseau dans les courses « premier qui touche » ; c'était contraire au
+  choix de Corentin (chacun est jugé sur ce qu'il voyait). Retiré. Ce qui manquait vraiment : laisser au geste le temps d'arriver (grâce
+  de 0,35 s, et 0,5 s pour rendre la main).

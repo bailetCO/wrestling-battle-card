@@ -181,6 +181,12 @@ réglages `REGLES.combat3d.duel.deux`, tests et robots `tests/duel-deux.test.ts`
 37 s en moyenne, 1 duel sur 6 au temps ; une brillante bloquée 1 fois sur 3 par un bon joueur ; « tourner à chaque signe » 42 %,
 « feinter dès que possible » 57 %, « toucher dès que ça s'ouvre » et « ne jamais attaquer » 0 %. À savoir : à niveau de jeu égal, un
 Bronze bat un Maître 9 fois sur 10 (chacun garde la largeur de sa division : choix de Corentin, à revoir s'il le souhaite).
+**Étape B faite le 16/12/2026** : `src/moteur/duel-ligne.ts` (`HoteDuel`, `InviteDuel`, messages, `jouerGeste`), réglages
+`REGLES.combat3d.duel.deux.ligne`, tests `tests/duel-ligne.test.ts` (fil simulé : retard, pertes). Le fil est celui du combat au chrono
+(`tapis-fil.ts`, sujet `duel`) : aucun changement du serveur. L'invité joint à chaque geste ce qu'il voyait (la zone et son âge) ; l'hôte
+le juge à cet âge (jamais plus de 0,5 s de retard), attend encore 0,35 s un geste parti à temps (signe, défense), et rend la main à
+l'invité s'ils ont attaqué presque ensemble et qu'il avait touché le premier. Une prise attend la fin sur les deux écrans (9 s au plus).
+Mesure (robots de même niveau, 80 duels) : l'hôte gagne 53 à 61 % des duels jusqu'à 0,2 s de retard dans chaque sens.
 
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 

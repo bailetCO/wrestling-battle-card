@@ -3615,7 +3615,17 @@ export const REGLES = {
       deux: {
         signeS: 1, feinteS: 0.6, mordDuree: 1.3,
         brillant: 0.9, // contre une brillante, chaque zone dure encore moins qu'avec l'ordinateur : presque impossible (Corentin)
+        graceS: 0.35, // le réseau : à deux, un signe ou une zone de défense attend encore ce temps un toucher parti à temps de l'autre téléphone
         rythme: 1, // le rythme des zones qui s'ouvrent (index dans `niveaux`) est le même pour les deux : sinon le plus fort ouvre plus vite et attaque le premier
+        // Le réseau du duel (src/moteur/duel-ligne.ts ; même principe que combatChrono.ligne) : l'hôte fait tourner les règles et
+        // tire seul le hasard ; l'invité envoie ses gestes numérotés, avec ce qu'il voyait (l'âge de la zone touchée), et l'hôte tranche.
+        ligne: {
+          envoiHoteHz: 15, envoiInviteHz: 20, pasS: 1 / 60, retardMax: 0.5,
+          decalageMax: 0.5, // secondes : un toucher vu plus en retard que ça est ramené à ce retard
+          rattrapageS: 0.5, // les deux attaquent presque ensemble : l'hôte peut encore céder la main à l'invité qui a touché avant lui
+          sceneMaxS: 9, // une prise ne dure jamais plus : l'hôte reprend sans attendre l'écran de l'invité
+          alerteS: 1.5, absenceS: 10, departS: 3, actesMax: 8, faitsMax: 16, tailleMax: 16000,
+        },
         divisions: { bronze: 0, argent: 0, or: 1, platine: 1, diamant: 2, maitre: 2 } as Record<string, number>,
       },
     },

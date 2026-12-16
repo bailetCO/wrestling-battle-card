@@ -20,10 +20,11 @@ export function nouveauCodeTapis(): string {
 }
 export const codeTapisValide = (c: string) => /^[a-z]{5}$/.test(c);
 
-/** Par les relais publics. On écoute les deux, on n'écrit que sur le premier branché (deux fois moins de trafic). */
-export function filRelais(code: string, role: Role, adresses: string[] = RELAIS): FilTapis {
+/** Par les relais publics. On écoute les deux, on n'écrit que sur le premier branché (deux fois moins de trafic).
+ *  `sujet` : le mode de jeu (« tapis » pour le combat au chrono, « duel » pour le duel éclair), pour que deux salles de même code ne se croisent pas. */
+export function filRelais(code: string, role: Role, adresses: string[] = RELAIS, sujet = 'tapis'): FilTapis {
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-  const base = `wbc/v1/tapis/${code}/`;
+  const base = `wbc/v1/${sujet}/${code}/`;
   const mien = base + (role === 'hote' ? 'h' : 'i'), sien = base + (role === 'hote' ? 'i' : 'h');
   let ecoute: (texte: string) => void = () => undefined;
   const clients = adresses.map((url, i) => {
@@ -42,8 +43,8 @@ export function filRelais(code: string, role: Role, adresses: string[] = RELAIS)
 }
 
 /** Entre deux onglets du même navigateur (essais sur l'ordinateur, robot). */
-export function filLocal(code: string, role: Role): FilTapis {
-  const canal = new BroadcastChannel(`wbc-tapis-${code}`);
+export function filLocal(code: string, role: Role, sujet = 'tapis'): FilTapis {
+  const canal = new BroadcastChannel(`wbc-${sujet}-${code}`);
   let ecoute: (texte: string) => void = () => undefined;
   canal.onmessage = (ev) => { const d = ev.data as { de?: string; texte?: string }; if (d && d.de !== role && typeof d.texte === 'string') ecoute(d.texte); };
   return {

@@ -93,7 +93,7 @@ export interface EtatDuel {
   deux: [CoteDeux, CoteDeux] | null;
 }
 /** Un côté du duel à deux : son niveau (celui de sa division), la zone ouverte sur l'autre, ses délais. */
-export interface CoteDeux { niveau: number; ouverture: Ouverture | null; repos: number; derniere: { cible: Cible; depuis: number } | null; bougerDans: number; feinterDans: number }
+export interface CoteDeux { niveau: number; /** Combien de zones se sont ouvertes pour lui (le numéro de la dernière). */ n: number; ouverture: Ouverture | null; repos: number; derniere: { cible: Cible; depuis: number } | null; bougerDans: number; feinterDans: number }
 export interface OptionsDuel { niveau?: number; style?: StyleDuel; atouts?: Atouts; adversaire?: { atouts: Atouts; style: StyleDuel } }
 const lutteur = (atouts: Atouts, style: StyleDuel): LutteurDuel => ({ atouts, style, endurance: atouts.endurance, ascendant: 0, inactif: 0, depuis: 0, subies: 0, zones: [] });
 export function duelNeuf(hasard: Hasard, o: OptionsDuel = {}): EtatDuel {
@@ -358,12 +358,13 @@ export const dureeDefense = (d: Defense): number => D.defenses.entreeS + d.cible
 const defenseurDe = (e: EtatDuel): Cote => (e.echange ? autre(e.echange.qui) : JOUEUR);
 function avancerDefense(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
   const d = e.defense!, age = d.age + dt;
-  return age < d.duree ? { ...e, defense: { ...d, age } } : noter(e, 'ratee', hasard);
+  return age < d.duree + (e.deux ? L2.graceS : 0) ? { ...e, defense: { ...d, age } } : noter(e, 'ratee', hasard);
 }
 /** Une zone de défense touchée : au bon endroit et pas trop tôt, elle est validée. */
 function valider(e: EtatDuel, cible: Cible, hasard: Hasard): EtatDuel {
   const d = e.defense!;
   if (d.age < 0) return e; // entre deux zones
+  if (d.age >= d.duree) return noter(e, 'ratee', hasard); // à deux : arrivé pendant la grâce, mais touché trop tard
   // Un doigt en retard sur la zone d'avant, déjà ratée : on ne compte pas une deuxième faute.
   if (d.rang > 0 && d.notes[d.rang - 1] === 'ratee' && cible === d.cibles[d.rang - 1] && d.age < D.defenses.retardS) return e;
   const c = d.cibles[d.rang] === cible ? couleurDe(d, toleranceDefense(e, defenseurDe(e))) : 'rouge';
@@ -424,7 +425,7 @@ const L2 = D.deux;
 /** Le niveau du duel pour une division du classement (Bronze et Argent : Tranquille ; Or et Platine : Sérieux ; Diamant et Maître : Redoutable). */
 export const niveauDeDivision = (division: string): number => L2.divisions[division] ?? 0;
 export interface JoueurDuel { atouts: Atouts; style: StyleDuel; niveau: number }
-const coteNeuf = (niveau: number): CoteDeux => ({ niveau: borner(niveau, 0, D.niveaux.length - 1), ouverture: null, repos: D.premiereS, derniere: null, bougerDans: 0, feinterDans: 0 });
+const coteNeuf = (niveau: number): CoteDeux => ({ niveau: borner(niveau, 0, D.niveaux.length - 1), n: 0, ouverture: null, repos: D.premiereS, derniere: null, bougerDans: 0, feinterDans: 0 });
 /** Un duel à deux : `joueurs[0]` est l'hôte, `joueurs[1]` l'invité. */
 export function duelADeux(hasard: Hasard, joueurs: [JoueurDuel, JoueurDuel]): EtatDuel {
   const e = duelNeuf(hasard, { niveau: joueurs[0].niveau, atouts: joueurs[0].atouts, style: joueurs[0].style, adversaire: joueurs[1] });
@@ -441,7 +442,7 @@ function avancerDeux(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
   }
   if (e.phase === 'signe') {
     const age = e.signe!.age + dt;
-    return age < e.signe!.duree ? { ...x, signe: { ...e.signe!, age } } : signeFini(x, hasard);
+    return age < e.signe!.duree + L2.graceS ? { ...x, signe: { ...e.signe!, age } } : signeFini(x, hasard); // la grâce : un geste de l'autre téléphone, parti à temps, arrive encore
   }
   // La passivité, comme contre l'ordinateur.
   const limite = D.dureeS * D.passivite.part;
@@ -460,7 +461,7 @@ function avancerDeux(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
     }
     const repos = c.repos - dt;
     x = changerCote(x, q, { repos: Math.max(0, repos), derniere });
-    if (repos <= 0) x = changerCote(x, q, { ouverture: ouvrir(x, hasard, false, q) });
+    if (repos <= 0) x = changerCote(x, q, { ouverture: ouvrir(x, hasard, false, q), n: c.n + 1 });
   }
   return x;
 }
@@ -477,7 +478,7 @@ function signeFini(e: EtatDuel, hasard: Hasard): EtatDuel {
 /** `qui` touche : en garde, il attaque (le premier qui touche) ; en défense, il valide sa zone ; pendant une feinte de l'autre, il mord. */
 function toucherDeux(e: EtatDuel, qui: Cote, cible: Cible, hasard: Hasard): EtatDuel {
   if (e.phase === 'defense') return defenseurDe(e) === qui ? valider(e, cible, hasard) : e;
-  if (e.phase === 'signe') return e.signe!.feinte && e.signe!.qui !== qui ? mordre(e, qui, hasard) : e;
+  if (e.phase === 'signe') return e.signe!.feinte && e.signe!.qui !== qui && e.signe!.age < e.signe!.duree ? mordre(e, qui, hasard) : e;
   if (e.phase !== 'garde') return e;
   const c = e.deux![qui], o = c.ouverture?.cible === cible ? c.ouverture : null;
   if (cible === 'pivot' || (cible === 'pression' && !o)) return e;
@@ -494,13 +495,13 @@ function mordre(e: EtatDuel, qui: Cote, hasard: Hasard): EtatDuel {
   const att = e.signe!.qui!;
   let x = changerCote({ ...e, phase: 'garde', signe: null }, qui, { bougerDans: Math.max(e.deux![qui].bougerDans, D.bougerS), ouverture: null });
   const o = ouvrir(x, hasard, true, att), duree = o.duree * L2.mordDuree;
-  x = changerCote(x, att, { ouverture: { ...o, duree, age: duree * D.rouge }, repos: 0 });
+  x = changerCote(x, att, { ouverture: { ...o, duree, age: duree * D.rouge }, repos: 0, n: x.deux![att].n + 1 });
   return dire(x, { type: 'mord', qui });
 }
 /** `qui` tourne : les deux se déplacent et les zones se referment. Pendant le signe de l'autre : son attaque est annulée, ou part
  *  dans le vide au dernier moment ; si ce n'était qu'une feinte, il a mordu. */
 function bougerDeux(e: EtatDuel, qui: Cote, hasard: Hasard): EtatDuel {
-  if (!peutBouger(e, qui)) return e;
+  if (!peutBouger(e, qui) || (e.signe && e.signe.age >= e.signe.duree)) return e; // pendant la grâce : trop tard pour tourner
   let x = depenser(e, qui, D.endurance.bouger);
   if (e.phase === 'signe' && e.signe!.feinte) return mordre(x, qui, hasard);
   const ferme = (q: Cote) => { const o = x.deux![q].ouverture; x = changerCote(x, q, { ouverture: null, repos: D.reposS + 0.5, derniere: o ? { cible: o.cible, depuis: D.presqueS + 1 } : x.deux![q].derniere }); };
