@@ -146,7 +146,7 @@ export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversa
     if (garde && !deCote) {
       const face = Math.atan2(d.x - a.x, d.z - a.z), fx = Math.sin(face), fz = Math.cos(face); // devant : (fx, fz) ; à sa gauche : (fz, -fx)
       // Téléphone debout : le joueur ne cache que le bord droit ; écran large : plus près, les deux se voient en entier.
-      const debout = camera.aspect < 0.8, recul = debout ? 4 : 2.6, cote = debout ? 1.85 : 1.95;
+      const debout = camera.aspect < 0.8, recul = debout ? 4 : 2.6, cote = debout ? 2.15 : 2.2;
       // Quand l'autre attaque, elle passe de son côté, bien sur le flanc (il plonge sur le joueur, il ne doit pas le cacher) : le joueur est
       // presque de face, ses zones à défendre sous le doigt.
       if (defense) { const D = debout ? 6.3 : 4.6, C = debout ? 4.4 : 3.4; butOeil.set(a.x + fx * D + fz * C, 1.75, a.z + fz * D - fx * C); const vers = Math.min(1.15, Math.hypot(d.x - a.x, d.z - a.z) * 0.38); butVisee.set(a.x + fx * vers, 1, a.z + fz * vers); }
@@ -182,7 +182,7 @@ export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversa
   // Les os qui portent les cibles (src/monde/modeles.ts : mêmes noms dans tous les modèles à squelette), et un petit décalage en hauteur.
   // Sans modèle (silhouette), elles sont aux hauteurs d'un corps en garde (`secours`, en tailles).
   const OS: Record<Cible, { os: readonly string[]; haut?: number; secours: number }> = {
-    tete: { os: ['Head'], haut: 0.12, secours: 0.85 }, bras: { os: ['RightForeArm', 'LeftForeArm', 'RightHand', 'LeftHand'], secours: 0.68 }, taille: { os: ['Hips', 'Hips', 'Body'], secours: 0.5 },
+    tete: { os: ['Head'], haut: 0.12, secours: 0.85 }, bras: { os: ['RightForeArm'], haut: 0.12, secours: 0.68 }, taille: { os: ['Hips'], haut: -0.06, secours: 0.5 },
     jambes: { os: ['RightShin'], secours: 0.28 }, pression: { os: ['Body', 'Head'], secours: 0.62 }, pivot: { os: ['RightFoot', 'RightShin'], secours: 0.12 },
   };
   const os = [new Map<string, THREE.Object3D>(), new Map<string, THREE.Object3D>()], p3 = new THREE.Vector3(), somme = new THREE.Vector3();
@@ -192,7 +192,8 @@ export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversa
     if (trouves.length) { somme.set(0, 0, 0); for (const x of trouves) somme.add(x.getWorldPosition(p3)); somme.multiplyScalar(1 / trouves.length); somme.y += c.haut ?? 0; } else somme.copy(lutteurs[j].g.position).setY(c.secours * T);
     return ecran(somme);
   };
-  const zones = (j: Qui) => Object.fromEntries(Object.entries(OS).map(([z, c]) => [z, cible(j, c)])) as Record<Cible, PointEcran>;
+  // Quand le joueur se défend, son bras droit est derrière l'attaquant : on montre le gauche.
+  const zones = (j: Qui) => Object.fromEntries(Object.entries(OS).map(([z, c]) => [z, cible(j, j === 0 && z === 'bras' ? { ...c, os: ['LeftForeArm'] } : c)])) as Record<Cible, PointEcran>;
   const tetes = () => ([0, 1] as const).map((j) => cible(j, { os: ['Head'], haut: 0.42, secours: 1.05 })) as [PointEcran, PointEcran];
   const loin = (terrain: number) => { if (courantes.length < 2) return Infinity; const M = milieuDe(), c = terrain * METRES; return Math.hypot(M.x - Math.sin(M.face) * c, M.z - Math.cos(M.face) * c); };
   const charger = (action: string) => Promise.race([prechargerPrise(action), new Promise((ok) => setTimeout(ok, 1200))]);

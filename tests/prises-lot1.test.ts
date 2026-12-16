@@ -81,7 +81,7 @@ test('scènes solo : rien ne saute d’une image à l’autre (60 par seconde), 
   }
 });
 
-test('la garde : elle tourne en boucle sans raccord, face à face, jambe droite devant, mains ouvertes hautes et serrées', () => {
+test('la garde : elle tourne en boucle sans raccord, face à face, jambe droite devant, mains ouvertes à hauteur du bassin, paumes vers le sol', () => {
   const pieds = (p: NonNullable<ReturnType<typeof imageClip>>, qui: 'attaquant' | 'defenseur') =>
     (['Gauche', 'Droit'] as const).map((q) => jambeMonde(p[qui], qui === 'attaquant' ? 0 : p.ecart, qui === 'attaquant' ? 0 : Math.PI, G, q).cheville);
   for (const a of GARDES) {
@@ -94,8 +94,11 @@ test('la garde : elle tourne en boucle sans raccord, face à face, jambe droite 
         const devant = (v: number[]) => s * (v[0] * Math.sin(angle) + v[2] * Math.cos(angle)), cote = (v: number[]) => s * (v[0] * Math.cos(angle) - v[2] * Math.sin(angle));
         assert.ok(devant(d) - devant(g) > 0.12, `${a}, ${qui}, ${t.toFixed(2)} s : les pieds se rejoignent`);
         assert.ok(cote(g) - cote(d) > 0.08, `${a}, ${qui}, ${t.toFixed(2)} s : les pieds se croisent`);
-        assert.ok(p[qui].pieces.avantBrasGauche > 1.4 && p[qui].pieces.avantBrasDroit > 1.4, `${a} : bras repliés`);
-        for (const c of [['vrilleAvantBrasGauche', 'vrilleMainGauche'], ['vrilleAvantBrasDroit', 'vrilleMainDroite']]) assert.ok(Math.abs(p[qui].pieces[c[0]] + p[qui].pieces[c[1]] - 2.28) < 0.1, `${a} : les paumes vers le sol`);
+        // Les mains à la hauteur du bassin (Corentin), le dos penché.
+        const b = boudins(p[qui], 0, 0, G), bassin = b.find((x) => x.nom === 'bassin')!, h = (bassin.a[1] + bassin.b[1]) / 2;
+        for (const m of ['avantBrasGauche', 'avantBrasDroit']) assert.ok(Math.abs(b.find((x) => x.nom === m)!.b[1] - h) < 0.14, `${a}, ${qui}, ${t.toFixed(2)} s : ${m} à ${(b.find((x) => x.nom === m)!.b[1] - h).toFixed(2)} du bassin`);
+        assert.ok(p[qui].penche > 0.5, `${a} : penché vers l’avant`);
+        for (const c of [['vrilleAvantBrasGauche', 'vrilleMainGauche'], ['vrilleAvantBrasDroit', 'vrilleMainDroite']]) assert.ok(Math.abs(p[qui].pieces[c[0]] + p[qui].pieces[c[1]] - 1.88) < 0.1, `${a} : les paumes vers le sol`);
         assert.ok(p[qui].pieces.poingGauche < 0.2 && p[qui].pieces.poingDroit < 0.2, `${a} : mains ouvertes`);
       }
     }

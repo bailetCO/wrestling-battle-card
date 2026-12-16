@@ -1031,3 +1031,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   peut faire passer le gagnant dessous.
 - **Leçon (caméra)** : l'attaque qui arrive se montre de trois quarts, les deux corps entiers ; la défense, de face. Derrière l'épaule, le
   dos du joueur cache le geste à lire.
+- **Validé par Corentin** (« Génial ! »), avec une dernière correction de la garde : le dos plus penché, les mains à la hauteur du bassin
+  (un test le mesure). Suite, dans une nouvelle discussion : le duel dans le mode Online du Hall (`docs/monde-ouvert/prompt-duel-en-ligne.md`).

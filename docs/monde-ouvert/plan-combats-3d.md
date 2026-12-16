@@ -166,7 +166,8 @@ image par image (l'outil `outils/plans-action/` le fait déjà).
 Poussière ») : prises où l'attaquant tombe le premier sur le dos retirées, zones rouge / dorée / brillante, feintes, attaques de Malik et
 défense, esquive, sortie du cercle, passivité, endurance, trois styles, adaptation, Grande Prise, cartes. L'étape 2 du plan est donc
 comprise. Le mode en ligne (demandé par Corentin) viendra après : chaque attaque a déjà une qualité, et l'autre joueur un nombre de
-zones à valider.
+zones à valider. **Validée par Corentin le 16/12/2026**, garde corrigée (mains au bassin, dos penché). **Prochaine étape, à sa demande :
+le duel dans le mode Online du Hall** (prompt de lancement : `docs/monde-ouvert/prompt-duel-en-ligne.md`), avant « Défier » dans le monde.
 
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 

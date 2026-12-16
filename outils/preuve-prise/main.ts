@@ -13,7 +13,7 @@ const geste = (nom: string, action: string, note: string): Scene => ({ nom, acti
 const PRISES: Record<string, { nom: string; scenes: Scene[] }> = {
   // La garde de Corentin (16/12/2026) : la posture de base, qui tourne en boucle, et les déplacements sans contact.
   garde: { nom: 'Garde', scenes: [
-    { ...geste('Immobile', 'garde-base', 'La garde de base : jambe avant fléchie, jambe arrière prête à pousser, bras serrés, paumes vers le sol, regard sur l’autre.'), boucle: true },
+    { ...geste('Immobile', 'garde-base', 'La garde de base : jambe avant fléchie, jambe arrière prête à pousser, dos penché, mains au bassin, paumes vers le sol, regard sur l’autre.'), boucle: true },
     { ...geste('Avancer', 'garde-avancer', 'Le bleu avance à pas chassés et le rouge recule, puis c’est l’inverse. Les pieds ne se croisent jamais.'), boucle: true },
     { ...geste('Tourner', 'garde-tourner', 'Ils tournent l’un autour de l’autre à petits pas, toujours face à face, d’un côté puis de l’autre.'), boucle: true },
   ] },
