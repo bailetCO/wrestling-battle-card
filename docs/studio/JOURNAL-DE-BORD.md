@@ -248,6 +248,7 @@ Uniquement des erreurs réelles retrouvées dans les sources. « Journal conv. �
 | 22 | 10/12/2026 | Des marques de conflit étaient restées dans le cahier des charges ; deux blocs du robot collés après une fusion. | Fusions d'agents sur les mêmes fichiers. | Nettoyé ; tests et robot relancés avant d'enregistrer. | Après chaque fusion : chercher les marques de conflit, puis tests + robot, puis seulement pousser. | journal conv. |
 | 23 | 10/12/2026 | Un agent lancé sur un `main` déjà dépassé (bannière retirée entre-temps). | `main` avait avancé pendant le lancement. | Message à l'agent pour repartir du `main` à jour. | Rafraîchir GitHub juste avant de lancer un agent. | journal conv. |
 | 24 | 10/12/2026 | Le lot 3D de l'île n'avait jamais été annoncé à la session locale : rien n'avait été généré. | Page publiée sans prévenir sur le fil de suivi (n° 244). | Inventaire complet écrit (`modeles-3d-etat.md`), lots relancés. | Une demande à une autre session n'existe que si elle est annoncée là où cette session regarde. | `decisions-suite.md` |
+| 25 | 08–09/12/2026 | Les notes de version 0.124.0 annonçaient 20 / 40 / 55 % de chances de carte Classique ; le jeu donnait 25 / 50 / 75 %. | Chiffres repris d'un commentaire périmé de `config.ts`, pas de la valeur réelle `CHANCES_CLASSIQUE`. | Version 0.124.1 : notes, annonce JARVIS du chat et réplique de Darius corrigées ; commentaire remis à jour. | Un chiffre affiché aux joueurs se relit dans la valeur de `config.ts`, jamais dans un commentaire ; un commentaire qui cite un chiffre se met à jour avec lui. | commit `5f214dd`, [bailetCO/wrestling-battle-card#246](https://github.com/bailetCO/wrestling-battle-card/pull/246) |
 
 ---
 
@@ -276,6 +277,10 @@ Seulement ce que les sources disent, au 10/12/2026.
   faibles (mesure du 30/11 ; la refonte du 09/12 a recalé les endurances — état actuel à vérifier).
 - **Règles du monde qui changent le jeu hors du monde** (25 places au Club…) : à relire au moment de la fusion, et à annoncer.
 - **Poids des modèles 3D** : compression mesurée (357 Ko → 108 Ko sur un modèle), pas encore généralisée — à vérifier.
+- **« Publier maintenant »** (09/12/2026) : le bouton a validé la 0.124.1 sans lancer la publication, car la clé
+  `JETON_PUBLICATION` manquait dans GitHub (journal de « Mettre en ligne le serveur »). Contournement : lancer « Publier le jeu »
+  à la main (`workflow_dispatch`, `publier=oui`), qui publie la dernière version **validée par Corentin**. Des lancements à la main
+  ont eu lieu le 14/12 : clé rangée depuis ou non, **à vérifier** (`firebase/LISEZ-MOI.md`).
 - **Historique git** : la copie de travail ne remonte qu'au 05/12/2026 ; les erreurs plus anciennes viennent des documents.
 
 ---
@@ -857,3 +862,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - 15/12/2026 : Corentin prend Meshy Pro (trimestriel) et range la clé API dans l'environnement (hôte `api.meshy.ai`) : les
   prochains personnages 3D pourront passer par l'API Meshy directement. Les 11 habitants de New York reçoivent un prénom
   qui salue une lutte traditionnelle (liste dans `REGLES.monde.newYork.habitants`).
+
+### 09/12/2026 — Dates de fin des événements, sachets Beach et version 0.124.1 (discussion « Intégration mondiale WBC », branche `amelioration-personnage`)
+- Fait : dates de fin modifiables au tableau de bord pour tous les événements (Beach : `reglages/beach.fin` = premier jour
+  terminé ; Noël et Nemea : `reglages/evenements.{noel,nemea}` = dernier jour inclus, règle Firestore réservée à l'administrateur) ;
+  sachets peints des boosters Beach (classique, rare, épique), icône de l'onglet et fond de l'événement ; version 0.124.1
+  (vraies chances Classique 25 / 50 / 75 %, 17 cartes Épiques). Publié pour les joueurs le 09/12 (demandes n° 245 et 246).
+- Relève silencieuse des signalements : tâche planifiée « /signalement — relève silencieuse » (4 fois par jour, 8 h, 13 h, 18 h,
+  22 h, heure de Paris) qui note chaque passage sur la page « Journal des signalements »
+  (https://claude.ai/artifact/4ZyCgmrw1KoKcdx4kYqoNe) et ne prévient le téléphone que s'il y a du nouveau. La version
+  « soir et nuit » est éteinte.
+- Appris : un correctif décrit dans un document du projet J.A.R.V.I.S n'est pas lisible depuis une discussion du dépôt ; le
+  refaire à la main d'après sa description. Et voir l'erreur n° 25 et le point fragile « Publier maintenant ».
+
