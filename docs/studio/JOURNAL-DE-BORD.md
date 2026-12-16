@@ -729,3 +729,131 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Outils et étapes rangés dans `outils/motion-reel/` (LISEZ-MOI.md, modèle HTML, rendu image par image, tournage dans l'aperçu local).
 - Appris : on fait la voix en premier, puis on cale chaque plan sur sa phrase. Les sous-titres de vidIQ (shorts-tiktok) tombent vers 1 300–1 400 px : titres en haut, bande libre au début et à la fin. Il a fallu refaire l'assemblage une fois à cause de ça.
 - Appris aussi : les règles Firestore en ligne avaient changé hors de GitHub (la lecture de publication/etat était refusée, donc « Valider cette version » échouait). Remises en place en relançant « Mettre en ligne le serveur » avec le commit de la version des joueurs. Point fragile : trouver qui déploie les règles depuis un ordinateur.
+
+### 14/12/2026 — Le bouton Courir devient un vrai interrupteur (branche claude/beautiful-cori-vkhp6x)
+- Constaté : le bouton Courir était déjà un interrupteur, mais il écoutait le « click ». Sur iPhone, un toucher posé
+  pendant qu'un autre doigt est sur l'écran ne donne **jamais** de « click » : en marchant, Courir ne s'allumait pas.
+  Réparation : il bascule au toucher (`pointerdown`), le « click » ne compte qu'au clavier (`appuiBascule`, moteur/monde.ts).
+- Leçon : **tout bouton du monde qu'on touche en marchant écoute `pointerdown`, pas `click`.** À appliquer aux boutons
+  Sauter, Parachute, Redescendre et Véhicule (étapes 2 à 4).
+- Choix de Corentin : pleine course dès le petit glissement ; éteint à chaque ouverture du jeu ; sur la trottinette,
+  turbo (pleine vitesse dès le petit glissement, × 1,3 : `REGLES.monde.trottinette.turbo`).
+- Vérifié sur iPhone virtuel (deux doigts simulés) : allumé pendant la marche, vitesse × 2,1 pour le même geste, éteint au
+  second appui. À toucher sur un vrai iPhone.
+- Point fragile constaté : le robot (`outils/apercu-jeu/essai.mjs`) attend encore les fenêtres qui s'ouvrent toutes
+  seules (fini depuis la 0.128.0) : il note « la petite fenêtre n'apparaît pas toute seule » partout. À adapter (proposition).
+
+### 14/12/2026 — Sauter et grimper (étape 2 des idées iPhone, branche claude/beautiful-cori-vkhp6x)
+- Fait : le gros bouton orange devient « Sauter » quand rien n'est devant ; saut d'1 m, second appui en l'air = grimper
+  (dessus à 3 m ou moins), perché puis retombée en quittant le dessus. Règles `src/moteur/saut.ts`, tests `tests/saut.test.ts`.
+- Choix tranchés la nuit (Corentin dormait) : pas de saut sur un véhicule ; les arbres se grimpent jusqu'à leurs branches
+  basses (2,2 m, sinon aucun arbre ne serait grimpable : ils font 3,2 à 4,6 m) ; pas de cactus, ni de balise de sommet,
+  ni de personnage, gardien ou pont ; l'anneau du bouton Sauter ne pulse pas.
+- Constaté : tous les rochers des îles font 1 m ou moins (on les saute, on ne les grimpe pas) ; les « murets et barrières »
+  du plan n'existent pas encore comme obstacles (les barrières de la piste sont dessinées sans collision).
+- Réparé en passant : les murs des immeubles de New York avaient tous 1 m de haut dans les collisions (`solidesVille`) ;
+  ils ont maintenant leur vraie hauteur (sinon on aurait sauté par-dessus).
+- Prévu pour l'étape 3 : l'état « vol » existe déjà dans `EtatSaut` (le parachute y branchera ses règles).
+
+### 14/12/2026 — Le parachute (étape 3 des idées iPhone, branche claude/beautiful-cori-vkhp6x)
+- Fait : bouton « Parachute » en tombant de 6 m ou plus, vol lent dirigé au doigt, « Redescendre », atterrissage.
+  Catalogue `REGLES.equipements` (équipements + skins + quêtes, prêt pour le stand de véhicules) et champ de sauvegarde
+  `equipements` qui garde l'inconnu. Deux quêtes annexes (Yalouz après la mission 5, Darius au toit de New York).
+- Appris : le cœur des sommets bloque la marche ; en l'air on utilise un terrain sans sommets (`bordEnLAir`) et on garde
+  l'altitude vraie quand le sol change sous les pieds (`garderAltitude`), sinon le saut du haut d'un sommet ne « tombe » pas.
+- Vérifié sur iPhone virtuel : New York, toit → saut → Parachute → vol → Redescendre → posé (photos du scratchpad).
+  Le scénario Montagne a montré le bouton Parachute une fois sur deux essais (geste simulé fragile) : à toucher en vrai.
+- Fragile : Darius n'est pas sur le toit ; pas d'écran de choix des toiles dans le Sac ; robot non relancé.
+- Non fait (bonus) : barrières de la piste de l'Île principale solides et sautables.
+
+### 14/12/2026 — La porte « Online » du Hall (étape 5 des idées iPhone, branche claude/beautiful-cori-vkhp6x)
+- Fait : une porte « ONLINE » au fond du Hall, ouverte pour tous ; quatre tuiles (classé, entre amis, D1, classement) qui
+  ouvrent les écrans existants ; sortir d'un mode ramène au Hall (`retourAuHall`, `src/page/retour-hall.ts`).
+- Appris : les adresses `#amis`, `#classement`, `#championnat` n'ont pas de cadenas dans la navigation ; seuls les menus de
+  l'ancien jeu en ont. La porte les ouvre donc sans rien contourner.
+- Appris (travail à deux agents dans le même dossier) : pour enregistrer seulement ses changements dans un fichier que
+  l'autre modifie aussi (config.ts, documents), on prépare la version « dernier commit + mes ajouts » et on la pose dans
+  l'index (`git hash-object -w`, `git update-index --cacheinfo`), sans toucher au fichier de travail.
+- Rappel pour Corentin : le classé et la D1 passent par le serveur ; dans la version de test, ils marchent après la
+  publication du soir.
+
+## 14/12/2026 — Étape 4 des idées iPhone : le stand de véhicules (et le parachute fiabilisé)
+- Fait : stands au Port et à New York (présentoir, 500 pièces), véhicules débloqués par quêtes seulement, achat =
+  toutes les cartes ; appui long sur le bouton Véhicule pour choisir ; quad en 3D simple ; skin « trottinette dorée
+  de champion » (quête du courtier de New York). Règles : `src/moteur/vehicules.ts`, 11 tests.
+- Erreur et réparation : le bouton Parachute ne venait qu'un saut sur deux au sommet de l'Île Montagne. Cause : le haut
+  des sommets est presque plat, le joueur retombait avant d'avoir 6 m de vide sous lui. Réparation : on mesure aussi le
+  vide devant lui (3, 6, 9 m). Vérifié 4 sur 4 dans l'aperçu.
+- Appris (robot de l'aperçu) : modifier la sauvegarde puis recharger ne suffit pas, le jeu la réécrit avant de partir ;
+  il faut la poser avant le chargement (`addInitScript`). Et enlever une fenêtre à la main laisse la scène figée :
+  rappeler `figer(false)`.
+
+
+### 15/12/2026 (nuit) — Lot « 5 idées iPhone » fini, en chef d'orchestre
+- Les 5 étapes (Courir, Sauter et grimper, Parachute, Stand de véhicules, porte Online) codées sur
+  `claude/beautiful-cori-vkhp6x`, une étape par agent (2 à la fois au plus), chaque rendu relu (photos) avant la suivante.
+  Plan et réponses de Corentin : `docs/monde-ouvert/plan-5-idees-iphone.md`. 2 336 tests réussis.
+- Rapport en diaporama pour Corentin : https://claude.ai/artifact/FKpa8Dtr3J8f5AY1FDVoes (questions à trancher, séance iPhone).
+- Appris : deux agents peuvent avancer en même temps sur la même branche s'ils touchent des fichiers différents et
+  n'ajoutent que leurs fichiers (jamais `git add -A`) ; un agent qui lance les tests pendant que l'autre écrit voit des
+  échecs qui ne sont pas les siens : tester sur une copie propre (fait par l'agent de l'étape 5).
+- Appris : nommer l'image avant de coder le bouton (le code cherchait `sauter.webp`, l'image s'appelait `saut.webp`).
+
+### 15/12/2026 — Tous les véhicules dans l'aperçu d'essai
+- Pour que Corentin les essaie : dans l'aperçu seulement, un « garage d'essai » (`garageEssai`, src/moteur/vehicules.ts)
+  rend les 7 véhicules achetés et utilisables partout ; les 5 « à venir » ont leur phrase, leur icône, leur vitesse et une
+  forme 3D simple. Hors aperçu : rien ne change (tests).
+- Appris : un réglage qui ne vaut que pour l'essai se met dans le moteur comme une option du garage, jamais en
+  « faux déblocage » dans la sauvegarde : rien ne risque de partir chez les joueurs.
+
+### 14/12/2026 — Bouton TEST vers Darius, et la pirogue qui va au large
+- Bouton « TEST » (admin et aperçu seulement) : un médaillon au visage de Darius emmène à New York, face à lui (règle
+  `raccourciDarius`, testée). Modèle à suivre pour tout raccourci de test (guide de style).
+- La pirogue ne va que sur l'eau, jusqu'à 60 m du rivage, sur les côtes des îles et les fleuves de New York ; on la
+  met à l'eau et on en descend seulement au bord (src/moteur/pirogue.ts, 7 tests).
+- Appris : le monde en « petite planète » (rayon 42 m) cache tout ce qui est à plus de 30 m : au large, l'île passait
+  sous l'horizon. Sur la pirogue, le monde s'aplatit en douceur. À retenir pour toute vue lointaine (bateau, avion…).
+- Point fragile : face à l'île, la caméra plonge et l'île reste en haut de l'écran, sous le ruban de mission.
+
+### 14/12/2026 — Les toits de New York (pour tous les joueurs) et la chute qui écrase
+- Devant les 27 immeubles de 18 m et plus : bouton « Toit » (ascenseur), puis « Ascenseur » pour redescendre ; sans
+  parachute ouvert, une chute de 6 m ou plus écrase le coach au sol, il se relève (src/moteur/toits.ts, 6 tests).
+- Appris : un bouton ajouté par la scène 3D se place dans l'écran du monde (le parent), pas dans la zone de la scène,
+  sinon il flotte au milieu de l'écran. Et dans l'iPhone virtuel, le navigateur « attire » un doigt posé à quelques
+  pixels d'un bouton : pour les essais, poser le doigt loin des boutons.
+- Corentin ne trouvait pas le médaillon TEST dans l'aperçu : l'iPhone gardait sans doute une ancienne version
+  (recharger la page).
+- Correction (même jour) : sur les toits, l'étage en retrait, les réservoirs et les cabanons se traversaient (ils
+  n'étaient que dessinés). Ils sont solides maintenant ; les réservoirs et cabanons du nouveau style sont calculés par le
+  moteur avec la même graine que l'affichage (`graineBoite`, `objetsDeToit`, src/moteur/ville.ts). Appris : un décor
+  placé « au hasard » à l'affichage doit tirer son hasard d'une règle du moteur, sinon il ne peut pas avoir de collision.
+
+### 14/12/2026 — Les véhicules reliés à l'histoire (discussion « beautiful-cori »)
+- Vérification demandée par Corentin : chaque véhicule doit venir d'une quête cohérente avec le scénario. Avant, seuls
+  la trottinette (offerte) et le quad (mission 15) se gagnaient ; les quêtes d'équipement ne donnaient que des allures.
+- Fait (QCM) : quête du skate (skateur de Washington Square), quête de la pirogue (pêcheur du Port, lien avec Cocoach),
+  4×4 renommé « 4×4 du rallye » (Paris-Dakar, Sénégal, à venir). Règle : une quête annexe qui donne un véhicule le
+  débloque (`vehiculesDebloques`, src/moteur/vehicules.ts, testée).
+- Appris : un nouveau personnage se pose à côté des autres éléments à toucher ; sinon la bulle choisit le plus proche
+  (le pêcheur était d'abord dans la cabane du Port, le skateur trop près du Mur des amis). Vérifier au doigt.
+
+### 14/12/2026 — Les quatre points connus des véhicules (discussion « véhicules »)
+- Fait : caméra en pirogue (horizon visible au large : tangage 0,1, recul 1,1 — 0,24/0,85 plongeait encore) ; pirogue
+  sur les lacs de Central Park (mise à l'eau, rive, descente) ; icônes définitives Toit / Ascenseur (Higgsfield, trottinette
+  du jeu en référence, fond retiré) ; vrai défi du skateur (un tour du Tapis des amis en 45 s, `src/moteur/defi-skate.ts`).
+- Appris : une fenêtre ouverte loin de tout personnage (fin d'un défi) doit être `modale`, sinon la bulle de proximité
+  la referme aussitôt. Vu seulement à l'essai dans le navigateur, pas par les tests.
+- Point fragile : le tour du skate se mesure à l'angle autour du centre ; un `placer` (téléportation) compte comme un
+  grand pas. Sans effet en jeu (on roule), mais à savoir pour les essais automatiques.
+
+### 14/12/2026 (soir) — JARVIS en 3D et cartouche des personnages
+- Fait : JARVIS a son modèle 3D (Higgsfield `meshy_v7_image_to_3d` avec `enable_rigging`, depuis `pose-accueil.webp`,
+  44 crédits ; os Meshy → `outils/squelette-meshy/convertir.py` ; 581 Ko), rendu en hologramme. Cartouche des personnages :
+  prénom en or + rôle, à 12 m, fondu, glisse sous le bandeau, le plus proche passe devant.
+- Appris : Higgsfield donne accès à Meshy 7 avec squelette automatique : plus besoin de passer par la discussion locale
+  pour un nouveau personnage. Et les noms ne se voyaient plus depuis l'écran Or & Émail (0.128) : la Montre, au-dessus du
+  bandeau, était fusionnée avec les raccourcis de droite en une seule grande zone interdite ; seuls les boutons sous le
+  bandeau comptent désormais. Un `display: flex` en CSS passe par-dessus l'attribut `hidden` : toujours ajouter `[hidden]`.
+- 15/12/2026 : Corentin prend Meshy Pro (trimestriel) et range la clé API dans l'environnement (hôte `api.meshy.ai`) : les
+  prochains personnages 3D pourront passer par l'API Meshy directement. Les 11 habitants de New York reçoivent un prénom
+  qui salue une lutte traditionnelle (liste dans `REGLES.monde.newYork.habitants`).

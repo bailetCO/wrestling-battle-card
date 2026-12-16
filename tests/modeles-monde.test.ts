@@ -37,7 +37,7 @@ test('Modèles 3D : Eric, Tony et Resul portent leur tenue incognito à l’Éco
 });
 
 test('Modèles 3D : un personnage sans modèle garde sa silhouette', () => {
-  for (const id of ['tour-coach', 'jarvis', 'maman-coco', 'inconnu']) {
+  for (const id of ['tour-coach', 'papa-ile', 'maman-coco', 'inconnu']) {
     assert.equal(modelePrevu(id), null, id);
     assert.equal(modeleDe(id, FICHIERS), null, id);
   }
@@ -177,8 +177,8 @@ test('Modèles 3D : un lieu ne charge que les modèles de ses personnages', () =
   assert.deepEqual(de('forge'), ['tony']);
   assert.deepEqual(de('club'), ['arbitre-club', 'darius', 'malik']);
   assert.deepEqual(de('ecole'), ['coachdavilutte', 'eric-incognito', 'resul-incognito', 'tony-incognito']);
-  assert.deepEqual(de('ile'), ['casier-13', 'coureur', 'quentin', 'resul', 'rival']);
-  assert.deepEqual(modelesDuLieu(['tour-coach', 'jarvis'], FICHIERS), []);
+  assert.deepEqual(de('ile'), ['casier-13', 'coureur', 'jarvis', 'quentin', 'resul', 'rival']);
+  assert.deepEqual(modelesDuLieu(['tour-coach', 'papa-ile'], FICHIERS), []);
   assert.deepEqual(modelesDuLieu(['vestiaire-gardien', 'vestiaire-gardien'], FICHIERS), ['eric'], 'pas de doublon');
 });
 
