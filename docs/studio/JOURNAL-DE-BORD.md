@@ -963,3 +963,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Reste : premier passage réel de l'usine à vérifier ; étape 1 (export Facebook, export de la page par François, Mac
   relié) ; outil Vox à adapter au 16:9 et au long format avant les épisodes longs ; fusion des branches (studio-watw et
   jeu) par demande de fusion quand Corentin le voudra.
+
+### 16/12/2026 (soir) · Studio WATW : avatar 3D et voix de Coco
+- Avatar 3D de Coco (style film d'animation) : portrait Higgsfield nano_banana_2 avec 4 photos + buste dessiné en
+  références (1,5 crédit), puis vidéo parlante vidIQ minimax-h3 10 s (60 crédits). Validé par Corentin.
+- Voix : pas besoin d'abonnement ElevenLabs, Higgsfield copie une voix (40 crédits la copie) et la fait parler avec le
+  moteur ElevenLabs (text2speech_v2, ≈ 0,75 crédit la phrase) ; `voice_change` double une vidéo (2 crédits / 10 s).
+  Deux copies comparées sur une même phrase ; retenue : « Coco 2 » (2 min 50 tirées des 12 enregistrements du hors-série).
+- Les 12 blocs du hors-série sont enregistrés par Corentin (≈ 11 min 15 de voix), rangés dans studio-watw.
+- Erreurs réparées : prix de la copie de voix annoncé « quelques crédits » au lieu de 40 (à l'avenir : vérifier dans
+  `transactions` après un premier achat d'un type nouveau et le dire) ; compté 13 blocs au lieu de 12 ; la page de
+  dépôt refusait l'audio (accept limité aux images/vidéos), corrigée.
+- Leçon : l'envoi de fichiers dans la discussion peut expirer ; la page de dépôt (32 Mo) est la voie de secours.
+- Réseau : videogen.vidiq.com ajouté aux sites autorisés (vidéos vidIQ).
