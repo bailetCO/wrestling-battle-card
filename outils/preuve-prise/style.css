@@ -24,6 +24,7 @@ html, body { margin: 0; height: 100%; background: #08193a; color: #fff; font-fam
 /* Le choix de la prise : des onglets sobres, pour ne pas concurrencer les versions. */
 .pp-prises { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 6px; }
 .pp-prises[data-nombre="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pp-prises[data-nombre="9"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pp-prises button { min-height: 44px; padding: 0 2px; border: 0; border-bottom: 3px solid rgba(246, 210, 122, .25); background: none; color: #dbe6f7; font: 700 14px/1.05 var(--police); letter-spacing: .01em; text-wrap: balance; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pp-prises button[aria-pressed="true"] { border-bottom-color: #f6d27a; color: #f6d27a; font-weight: 800; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

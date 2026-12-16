@@ -23,7 +23,7 @@ const JAMBE = GAB.pivots.genou + GAB.pivots.cheville - 0.004;
 const garde = DJ.reussie[0];
 
 /** Les jambes (pièces) qui posent les deux chevilles aux places voulues, le bassin là où il est. */
-function jambes(c: CorpsCle, h: number, face: number, pieds: Record<'Gauche' | 'Droit', number[]>): Record<string, number> {
+export function jambes(c: CorpsCle, h: number, face: number, pieds: Record<'Gauche' | 'Droit', number[]>): Record<string, number> {
   const a = face + (c.tourne ?? 0), p = c.penche, pieces = { ...c.pieces };
   const pose = { haut: h - BASSIN * Math.cos(p), penche: p, tourne: c.tourne ?? 0, cote: c.bassin[0] - BASSIN * Math.sin(p) * Math.sin(a), pieces }, z = c.bassin[1] - BASSIN * Math.sin(p) * Math.cos(a);
   for (const q of ['Gauche', 'Droit'] as const) {
@@ -78,11 +78,11 @@ function lutteur(l: Lutteur, depart: CorpsCle, face: number, R: (v: number) => n
     },
   };
 }
-/** Toutes les poses d'un geste : la garde commune, puis une pose à chaque état et à chaque pas (début, milieu, fin) des deux. */
-export function marche(R: (v: number) => number, A: Lutteur, D: Lutteur): PoseVideo[] {
-  const a = lutteur(A, garde.attaquant, 0, R), d = lutteur(D, garde.defenseur, Math.PI, R), fin = Math.max(...a.temps, ...d.temps), ts: number[] = [];
+/** Toutes les poses d'un geste : la garde de départ (`debut`), puis une pose à chaque état et à chaque pas (début, milieu, fin) des deux. */
+export function marche(R: (v: number) => number, A: Lutteur, D: Lutteur, debut: PoseVideo = garde): PoseVideo[] {
+  const a = lutteur(A, debut.attaquant, 0, R), d = lutteur(D, debut.defenseur, Math.PI, R), fin = Math.max(...a.temps, ...d.temps), ts: number[] = [];
   for (const t of [...a.temps, ...d.temps].map(rond).sort((x, y) => x - y)) if (t - (ts.at(-1) ?? 0) >= 0.06 && fin - t >= 0.06) ts.push(t);
-  return [garde, ...[...ts, rond(fin)].map((t) => cle(t, a.a(t), d.a(t)))];
+  return [debut, ...[...ts, rond(fin)].map((t) => cle(t, a.a(t), d.a(t)))];
 }
 
 // ---------- Pousser puis tirer ----------

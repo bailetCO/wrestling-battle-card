@@ -107,6 +107,12 @@ victoire est filmée sur le partenaire en rouge, mais jouée par le lutteur bleu
 que les expressions du visage, ne sont pas montrées ; les longues attentes des vidéos sont raccourcies ; le 3e lever du shiko n'est
 pas repris. Si un jour ces scènes s'enchaînent avec d'autres : couper net, car certains angles finissent avec un tour de plus.
 
+**16/12/2026 : essai sur iPhone réussi** (Corentin : « ça rend très bien »). **La garde est faite** (onglet « Garde » de la même
+maquette), d'après sa description et la vidéo des poussées (7715 / 1118 : 27 à 29 s, 40 à 41,5 s ; posture vérifiée sur 7717) :
+`garde-base`, `garde-avancer`, `garde-tourner` (`outils/clips/`), en boucle. Les prises gardent leur propre garde de départ, déjà
+validée : au lot 2, passer de l'une à l'autre en fondu. **Le german suplex attend ses vidéos** : il s'ajoutera plus tard, rien ne
+l'attend. Sans ffmpeg, les images d'une vidéo s'extraient avec Chrome (`extraire.mjs`, kit hors dépôt).
+
 Méthode validée, à refaire pour chaque prise :
 1. extraire 10 images par seconde, profil et face (hors dépôt) ;
 2. relever les poses en degrés dans `outils/clips/<prise>.ts` (chaque corps placé par son bassin) ;

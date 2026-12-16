@@ -3169,6 +3169,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   corps porté suit avec un léger retard, sa chute accélère, puis il rebondit un peu. **Mains** (`.clips.doigts`) : elles se
   ferment sur ce qu'elles tiennent, à plat au tapis, à demi fermées en garde ; au poing, le pouce se couche en travers des
   doigts (`src/monde/doigts.ts`). Le tapis ne bouge pas : la caméra et la lumière suivent les lutteurs.
+  **Garde** (décrite par Corentin le 16/12, pas encore jouée en combat) : face à face, immobile, jambe avant fléchie, jambe
+  arrière prête à pousser, les deux bras repliés et serrés devant la poitrine, mains ouvertes, regard sur l'adversaire
+  (`garde-base`, en boucle) ; deux déplacements, qui commencent et finissent dans cette garde : avancer et reculer en pas
+  chassés (`garde-avancer`), tourner l'un autour de l'autre (`garde-tourner`). Les pieds ne se croisent jamais.
   **Scènes solo** (validées par Corentin le 16/12, pas encore jouées en jeu) : un lutteur seul, une version,
   3 à 7,5 s, d'après ses vidéos. Cinq **entrées** (salut, bras levés, doigt au ciel, roue, double roue), cinq **victoires** (bras
   levés, grand écart, poings au ciel, appel au public, acrobatie), trois **défaites** (sur le dos, à genoux, effondré), quatre de

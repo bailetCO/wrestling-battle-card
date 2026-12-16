@@ -6,11 +6,17 @@ import { lancerClip, prechargerPrise } from '../../src/monde/scene-clip';
 import type { Version } from '../../src/moteur/clip-a-deux';
 
 /** Un bouton du bas : le clip joué (une prise et sa version) et la phrase qui l'explique. */
-interface Scene { nom: string; action: string; version: Version; note: string }
+interface Scene { nom: string; action: string; version: Version; note: string; boucle?: boolean }
 const quatre = (action: string, n: Record<Version, string>): Scene[] =>
   ([['Réussie', 'reussie'], ['Écrasée', 'ecrasee'], ['Contrée', 'contree'], ['Bloquée', 'bloquee']] as const).map(([nom, version]) => ({ nom, action, version, note: n[version] }));
 const geste = (nom: string, action: string, note: string): Scene => ({ nom, action, version: 'reussie', note });
 const PRISES: Record<string, { nom: string; scenes: Scene[] }> = {
+  // La garde de Corentin (16/12/2026) : la posture de base, qui tourne en boucle, et les déplacements sans contact.
+  garde: { nom: 'Garde', scenes: [
+    { ...geste('Immobile', 'garde-base', 'La garde de base : jambe avant fléchie, jambe arrière prête à pousser, bras serrés, mains ouvertes, regard sur l’autre.'), boucle: true },
+    { ...geste('Avancer', 'garde-avancer', 'Le bleu avance à pas chassés et le rouge recule, puis c’est l’inverse. Les pieds ne se croisent jamais.'), boucle: true },
+    { ...geste('Tourner', 'garde-tourner', 'Ils tournent l’un autour de l’autre à petits pas, toujours face à face, d’un côté puis de l’autre.'), boucle: true },
+  ] },
   'double-jambe': { nom: 'Double jambe', scenes: quatre('double-jambe', {
     reussie: 'L’attaque passe : il prend les deux jambes, le soulève sur son épaule, le renverse et le suit au sol.',
     ecrasee: 'La défense gagne : sprawl, l’attaquant tombe à quatre pattes, le défenseur passe dans son dos.',
@@ -101,8 +107,13 @@ const id = <T extends HTMLElement = HTMLElement>(n: string) => document.getEleme
 const note = id('note'), ralenti = id('ralenti'), face = id('face'), familles = id('familles'), prises = id('prises'), versions = id('versions');
 const clip = lancerClip(id('scene'), { attaquant: 'aventurier-sport', defenseur: 'malik', sol: 'tapis' });
 const appuye = (b: HTMLElement) => b.getAttribute('aria-pressed') === 'true';
-let famille: typeof PRISES = SOLOS, prise = Object.keys(famille)[0], scene = famille[prise].scenes[0];
-const jouer = () => { note.textContent = scene.note; void clip.jouer(scene.action, scene.version, appuye(ralenti) ? 0.4 : 1); };
+let famille: typeof PRISES = PRISES, prise = Object.keys(famille)[0], scene = famille[prise].scenes[0];
+let passage = 0; // une scène en boucle (la garde) se rejoue tant qu'on n'a rien touché d'autre
+const jouer = () => {
+  const s = scene, n = ++passage; note.textContent = s.note;
+  const tour = (): void => { void clip.jouer(s.action, s.version, appuye(ralenti) ? 0.4 : 1).then(() => { if (s.boucle && n === passage) tour(); }); };
+  tour();
+};
 /** Un groupe de boutons dont un seul est choisi : le toucher rejoue aussitôt. */
 const groupe = <T>(nav: HTMLElement, entrees: [string, T][], choisi: number, choisir: (x: T) => void) => {
   nav.replaceChildren(...entrees.map(([nom, valeur], i) => {
@@ -139,4 +150,4 @@ bascule(ralenti, jouer);
 bascule(face, () => { clip.vue(appuye(face) ? 'face' : 'profil'); jouer(); });
 id('jouer').addEventListener('click', jouer);
 // Pour les essais : figer un instant.
-(window as unknown as { __clip?: object }).__clip = { ...clip, precharger: prechargerPrise };
+(window as unknown as { __clip?: object }).__clip = { ...clip, precharger: prechargerPrise, figer: (...a: Parameters<typeof clip.figer>) => { passage++; clip.figer(...a); } };

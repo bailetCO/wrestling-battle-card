@@ -3,12 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { ACTIONS } from '../src/moteur/clips-releves';
-import { boudins } from '../src/moteur/corps-solides';
+import { boudins, jambeMonde } from '../src/moteur/corps-solides';
 import { doigts, dureeClip, estSolo, imageClip, versionsDe, VERSIONS, type Version } from '../src/moteur/clip-a-deux';
 
 const C = REGLES.combat3d.clips, G = C.gabarit;
 const PRISES = ['double-jambe', 'simple-jambe', 'ceinture-arriere', 'arrache', 'tour-de-hanche', 'bras-roule', 'sprawl'];
 const GESTES = ['poussee-tirer', 'poussee-rotation', 'poussee-repousser', 'poussee-subir', 'poussee-bras', 'poussee-bas'];
+/** La garde (Corentin, 16/12/2026) : immobile, puis deux déplacements ; les trois commencent et finissent à la même place. */
+const GARDES = ['garde-base', 'garde-avancer', 'garde-tourner'];
 const DEBOUT = ['entree-salut', 'entree-bras', 'entree-doigt', 'entree-roue', 'entree-double-roue', 'victoire-bras', 'victoire-sol', 'victoire-poings', 'victoire-appel', 'victoire-acrobatie',
   'laamb-entree', 'laamb-danse', 'laamb-frappe'];
 const BAS = ['sumo-shiko', 'sumo-shiko-haut', 'sumo-depart', 'sumo-poussees']; // jambes pliées, buste haut
@@ -22,10 +24,10 @@ function fin(action: string, version: Version) {
   return { A: A[1], D: D[1], ecart: Math.hypot(A[0] - D[0], A[2] - D[2]) };
 }
 
-test('toutes les scènes du lot 1 sont là : sept prises en 4 versions, six gestes de poussée et 20 scènes solo en une', () => {
-  assert.deepEqual(Object.keys(ACTIONS).sort(), [...PRISES, ...GESTES, ...SOLOS].sort());
+test('toutes les scènes du lot 1 sont là : sept prises en 4 versions, six gestes de poussée, trois gardes et 20 scènes solo en une', () => {
+  assert.deepEqual(Object.keys(ACTIONS).sort(), [...PRISES, ...GESTES, ...GARDES, ...SOLOS].sort());
   for (const p of PRISES) assert.deepEqual([...versionsDe(p)], [...VERSIONS], p);
-  for (const p of [...GESTES, ...SOLOS]) assert.deepEqual([...versionsDe(p)], ['reussie'], p);
+  for (const p of [...GESTES, ...GARDES, ...SOLOS]) assert.deepEqual([...versionsDe(p)], ['reussie'], p);
   for (const p of Object.keys(ACTIONS)) assert.equal(estSolo(p), SOLOS.includes(p), p);
 });
 
@@ -37,8 +39,8 @@ test('écrasée et contrée : le défenseur finit plus haut que l’attaquant, t
   for (const p of PRISES) for (const v of ['ecrasee', 'contree'] as const) { const f = fin(p, v); assert.ok(f.D > f.A + 0.03 && f.ecart < 0.6, `${p}, ${v} : ${JSON.stringify(f)}`); }
 });
 
-test('bloquée, et gestes de poussée : les deux finissent debout', () => {
-  for (const [p, v] of [...PRISES.map((x) => [x, 'bloquee']), ...GESTES.map((x) => [x, 'reussie'])] as [string, Version][]) {
+test('bloquée, gestes de poussée et gardes : les deux finissent debout', () => {
+  for (const [p, v] of [...PRISES.map((x) => [x, 'bloquee']), ...[...GESTES, ...GARDES].map((x) => [x, 'reussie'])] as [string, Version][]) {
     const f = fin(p, v);
     assert.ok(Math.min(f.A, f.D) > 0.45, `${p}, ${v} : ${JSON.stringify(f)}`);
   }
@@ -73,6 +75,26 @@ test('scènes solo : rien ne saute d’une image à l’autre (60 par seconde), 
       vol = Math.min(...ici.map((b) => Math.min(b.a[1], b.b[1]) - b.r)) > 0.04 ? vol + 1 / 60 : 0;
       assert.ok(vol < (BONDS.includes(p) ? 0.45 : 0.06), `${p} flotte à ${t.toFixed(2)} s`);
       avant = ici;
+    }
+  }
+});
+
+test('la garde : elle tourne en boucle sans raccord, face à face, jambe droite devant, mains ouvertes hautes et serrées', () => {
+  const pieds = (p: NonNullable<ReturnType<typeof imageClip>>, qui: 'attaquant' | 'defenseur') =>
+    (['Gauche', 'Droit'] as const).map((q) => jambeMonde(p[qui], qui === 'attaquant' ? 0 : p.ecart, qui === 'attaquant' ? 0 : Math.PI, G, q).cheville);
+  for (const a of GARDES) {
+    const fin = dureeClip(a, 'reussie'), debut = imageClip(a, 'reussie', 0, 1.25)!, bout = imageClip(a, 'reussie', fin, 1.25)!;
+    for (const qui of ['attaquant', 'defenseur'] as const) {
+      for (const k of Object.keys(debut[qui].pieces)) assert.ok(Math.abs(debut[qui].pieces[k] - bout[qui].pieces[k]) < 0.05, `${a}, ${qui}, ${k} : la boucle saute`);
+      for (let t = 0; t <= fin; t += 0.05) {
+        const p = imageClip(a, 'reussie', t, 1.25)!, s = qui === 'attaquant' ? 1 : -1, angle = p[qui].tourne ?? 0, [g, d] = pieds(p, qui);
+        // Dans le repère du lutteur : le pied droit reste devant le gauche, et jamais de l'autre côté de lui (pas chassés).
+        const devant = (v: number[]) => s * (v[0] * Math.sin(angle) + v[2] * Math.cos(angle)), cote = (v: number[]) => s * (v[0] * Math.cos(angle) - v[2] * Math.sin(angle));
+        assert.ok(devant(d) - devant(g) > 0.12, `${a}, ${qui}, ${t.toFixed(2)} s : les pieds se rejoignent`);
+        assert.ok(cote(g) - cote(d) > 0.08, `${a}, ${qui}, ${t.toFixed(2)} s : les pieds se croisent`);
+        assert.ok(p[qui].pieces.avantBrasGauche > 1.6 && p[qui].pieces.avantBrasDroit > 1.6, `${a} : bras repliés`);
+        assert.ok(p[qui].pieces.poingGauche < 0.2 && p[qui].pieces.poingDroit < 0.2, `${a} : mains ouvertes`);
+      }
     }
   }
 });
