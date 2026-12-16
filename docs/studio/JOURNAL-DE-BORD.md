@@ -936,3 +936,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   clavier). Les documents trop gros pour un appel se versent avec db_write_files depuis des fichiers locaux.
 - Appris : la recherche web des agents ne lit souvent que des extraits (sites bloqués) ; vidIQ donne des chiffres sûrs
   pour la chaîne (Shorts = 88 % des vues, pic d'activité le jeudi 21 h-24 h).
+- 16/12/2026, lot B testé (6,5 crédits, accord de Corentin) : vidIQ « 5 titres » a proposé 4 titres faux sur 5 pour
+  l'épisode 1 (« le destin brisé d'un champion », « la blessure qui a mis fin à son rêve »…), notés 82-85/100. Appris :
+  vidIQ optimise le clic, pas la vérité ; la demande précise maintenant « histoire vraie qui finit bien, rien de faux »
+  et l'app barre les titres signalés faux. Higgsfield : `nano_banana_2` + deux tâches de la bande-annonce en références
+  donne bien le style B (~1,5 crédit, rendu en moins de 15 s).
