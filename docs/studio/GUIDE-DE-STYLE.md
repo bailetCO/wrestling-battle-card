@@ -187,6 +187,35 @@ permise que dans la dernière** ; `var(--email) padding-box, var(--oe-serti) bor
 
 Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante.
 
+## 9. Le Nexus WBC (monde Online) : « Minuit Doré »
+
+Choix de Corentin le 16/12/2026, parmi 10 maquettes (https://claude.ai/artifact/FGJkLuozW8ADed98Q9kKfY, planche
+« Arcade Rétro Premium », mélange A). Le Nexus WBC est le monde virtuel où se retrouvent les joueurs en ligne : un lieu
+original, « dans la machine », avec un stand par mode de combat. **Seul ce monde** prend ce style ; le reste du jeu reste
+Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'or de WBC partout où l'on touche.**
+
+| Rôle | Valeur |
+|---|---|
+| Fond (sol, nuit) | `#07060f` |
+| Ciel (du haut vers l'horizon) | `#05040b` → `#171032` → `#6b3a12`, coupé net à l'horizon |
+| Soleil | dégradé `#fff3c4` → `#f6d27a` → `#e8902a`, rayé de bandes du fond en bas, lueur or autour |
+| Grille du sol | lignes or `rgba(232,182,76,.45)`, en perspective, une ligne d'horizon or lumineuse |
+| Accent (liseré, onglet choisi, barre de niveau) | `#e8b64c` |
+| Panneaux | dégradé `#1a1626` → `#0b0912`, bord 1 px or à 35 % ; le stand choisi : bord or 2 px + lueur |
+| Bouton d'action (un seul) | dégradé or `#fff3c4` → `#f6d27a` → `#e8902a`, texte `#1a0f02`, ombre dure noire dessous |
+| Texte | blanc ; secondaire `#cfc7b2` ; « + » et « en ligne » en vert `--gain` |
+
+- **Titres** : police à l'allure « arcade » (Orbitron, à embarquer comme Roboto Condensed, pas depuis Internet) en
+  majuscules, remplie d'un dégradé chromé doré (`#fff` → `#fff3c4` → `#e8b64c` → `#9a6a1f`). Le texte courant reste
+  Roboto Condensed.
+- **Écran** : en haut, niveau (barre or) et pièces avec « + » ; au centre, le titre NEXUS et le nombre de lutteurs
+  connectés ; sur le sol, les stands (nom + une ligne : joueurs en jeu, « Bientôt »…) ; à gauche, une colonne Chat · Émote ·
+  Amis ; en bas, la fiche du stand.
+- **Fiche d'un stand** : liseré or lumineux en haut, petit sur-titre or (« STAND · DUEL ÉCLAIR »), nom, étiquette
+  (« BIENTÔT »), 3 cases de chiffres, un seul bloc de choix du mode (Classé · Entre amis · Ordinateur ; un mode absent est
+  grisé), puis le bouton d'action or.
+- Règles du guide qui restent vraies : boutons d'au moins 44 px, textes d'au moins 11 px, un seul bouton d'action visible.
+
 ---
 
 ## Journal du guide
@@ -216,3 +245,4 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
 - 14/12/2026 : bouton de test réservé à l'administrateur et à l'aperçu (« TEST », vers Darius à New York) : même médaillon rond serti que le bouton Menus (48 px), le visage du personnage dedans, une petite étiquette or en majuscules dessous ; à gauche, à la hauteur des raccourcis. Tout futur raccourci de test suit ce modèle (`.monde-test-darius`, `or-email.css`).
 - 14/12/2026 : bouton des toits de New York (`.monde-toit`, « Toit » / « Ascenseur ») : même médaillon que COURIR (60 px, émail, serti or, étiquette or en majuscules), juste au-dessus de lui. Il n'apparaît que devant un grand immeuble ou sur son toit. Icônes provisoires : `grimper.webp` (monter) et `redescendre.webp` (descendre). Remplacées le jour même par `toit.webp` et `ascenseur.webp` (Higgsfield, trottinette du jeu en référence, fond retiré).
 - 14/12/2026 : cartouche des personnages (prénom en or + rôle) au-dessus des têtes, et JARVIS en hologramme 3D (son modèle, translucide, lueur cyan, socle lumineux).
+- 16/12/2026 : le Nexus WBC, monde Online, en style « Minuit Doré » (§ 9), choisi par Corentin parmi 10 maquettes ; ce style ne vaut que pour ce monde.
