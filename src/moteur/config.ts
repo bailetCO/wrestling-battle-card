@@ -3623,8 +3623,9 @@ export const REGLES = {
       // `tibiaCouche` : à genoux ; jusqu'à `jeuPlein` au-dessus du tapis le pied se pose, au-delà de `jeuNul` il est en l'air ;
       // `cotes` : ce que la cheville tourne sur les côtés, au plus ; un pied qui avance (entre `pasVite` tailles par seconde) pendant
       // que l'autre porte se lève de `pasHaut` au plus, le talon `pasTalon` radians par taille de levée : un pas, pas une glissade.
+      // `pointeMax` : la cheville ne s'allonge pas plus (la jambe loin devant, il pose d'abord le talon) ;
       // `piedCouche` : plus allongé que ça, un pied au tapis repose sur le cou-de-pied ; `lisse` : jambes moyennées sur ± tant de 60es de seconde.
-      appuis: { talon: 0.07, talonMax: 0.8, chevillePlie: 0.5, talonPart: 0.5, jambeMax: 0.16, jambeTendue: 0.985, tibiaDroit: 0.45, tibiaCouche: 0.2, jeuPlein: 0.09, jeuNul: 0.17, cotes: 0.6, piedCouche: -0.6, lisse: 4, pasHaut: 0.045, pasTalon: 5, pasVite: [0.35, 0.95] },
+      appuis: { talon: 0.07, talonMax: 0.8, chevillePlie: 0.5, talonPart: 0.5, jambeMax: 0.16, jambeTendue: 0.985, tibiaDroit: 0.45, tibiaCouche: 0.2, jeuPlein: 0.09, jeuNul: 0.17, cotes: 0.6, piedCouche: -0.6, pointeMax: 1.15, lisse: 4, pasHaut: 0.045, pasTalon: 5, pasVite: [0.35, 0.95] },
       // Porté et lâché (Corentin, 15/12/2026 : « un joueur porté suit le mouvement et subit la chute »). `retardS` : la tête et les
       // membres d'un corps porté suivent avec ce retard ; `chuteMin` : au-dessus de cette hauteur (tailles), un corps lâché tombe en
       // accélérant ; `rebond` (part de la hauteur, `rebondMax` au plus, `rebondS` secondes) ; `secousse` : le ballottement des

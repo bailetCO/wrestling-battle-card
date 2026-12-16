@@ -53,13 +53,13 @@ export function poserPieds(pose: PosePantin, porte: number, hautPorte: number, p
       const fx: V = [vers[2], 0, -vers[0]], fy: V = [vers[0] * Math.sin(s), Math.cos(s), vers[2] * Math.sin(s)], fz: V = [vers[0] * Math.cos(s), -Math.sin(s), vers[2] * Math.cos(s)];
       const y = Math.asin(Math.max(-1, Math.min(1, scal(X, fz)))), x = Math.atan2(-scal(Y, fz), scal(Z, fz)), z = Math.atan2(-scal(X, fy), scal(X, fx));
       const borne = (a: number) => Math.max(-A.cotes, Math.min(A.cotes, a)), avant = p.pieces['pied' + c];
-      p.pieces['pied' + c] = avant + (-x - avant) * w; p.pieces['tournePied' + c] = borne(y) * w; p.pieces['roulePied' + c] = borne(z) * w;
+      p.pieces['pied' + c] = avant + (Math.max(-A.pointeMax, -x) - avant) * w; p.pieces['tournePied' + c] = borne(y) * w; p.pieces['roulePied' + c] = borne(z) * w;
     } else { p.pieces['tournePied' + c] = 0; p.pieces['roulePied' + c] = 0; }
     // La pointe ne rentre pas dans le tapis : elle remonte.
     const n = 'pied' + c, pointe = (v: number) => { p.pieces[n] = v; return Math.min(...boudins(p, 0, 0, G).filter((b) => b.nom === n).map((b) => b.b[1] - b.r)); };
     const v0 = p.pieces[n], b0 = pointe(v0);
     if (b0 < -1e-3) {
-      const sens = v0 > A.piedCouche ? 1 : -1; // les orteils se plient ; déjà allongé, il se couche sur le cou-de-pied
+      const sens = v0 > A.piedCouche || debout[i] > 0.5 ? 1 : -1; // les orteils se plient ; déjà allongé, il se couche sur le cou-de-pied
       let bon = 0.04; while (bon < 1.6 && pointe(v0 + sens * bon) < 0) bon += 0.04;
       let mauvais = bon - 0.04; for (let k = 0; k < 7; k++) { const m = (bon + mauvais) / 2; if (pointe(v0 + sens * m) < 0) mauvais = m; else bon = m; }
       p.pieces[n] = v0 + sens * bon;
