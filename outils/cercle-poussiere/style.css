@@ -74,6 +74,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .cp-annonce { position: absolute; left: 16px; right: 16px; top: calc(106px + env(safe-area-inset-top)); display: grid; justify-items: center; gap: 7px; text-align: center; pointer-events: none; text-wrap: balance; }
 /* En garde et en défense, l'annonce laisse les têtes dégagées. */
 .cp:is([data-etape="garde"], [data-etape="depart"], [data-etape="signe"], [data-etape="defense"]) .cp-annonce { top: auto; bottom: calc(138px + env(safe-area-inset-bottom)); }
+@media (max-height: 620px) { .cp[data-etape="defense"] .cp-annonce { bottom: calc(56px + env(safe-area-inset-bottom)); } }
 .cp-annonce strong { font: 800 34px/1.05 var(--police); letter-spacing: .03em; text-transform: uppercase; text-shadow: var(--contour); }
 .cp-annonce em { font: 800 17px/1.2 var(--police); font-style: normal; letter-spacing: .03em; text-shadow: var(--contour); }
 .cp-annonce.montre { animation: monte .32s ease-out; }
@@ -86,6 +87,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .cp:not([data-etape="garde"]):not([data-etape="signe"]) .cp-bas { opacity: 0; pointer-events: none; }
 .cp[data-etape="defense"] .cp-bas { opacity: .0; }
 .cp-rond { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; width: 82px; height: 82px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: linear-gradient(#1d4f96, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--relief), var(--tranche); }
+.cp-rond > i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgba(6, 18, 44, .72) var(--reste, 0%), transparent 0); }
+.cp-rond svg, .cp-rond span { position: relative; }
 .cp-rond svg { width: 32px; height: 32px; }
 .cp-rond span { font: 800 13px/1 var(--police); letter-spacing: .02em; }
 .cp-rond:disabled { filter: saturate(.35) brightness(.72); }

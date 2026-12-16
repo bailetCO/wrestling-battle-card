@@ -3567,13 +3567,13 @@ export const REGLES = {
     //   seulement sur un lutteur qui n'est plus en zone verte (un lutteur frais protège son dos), ou par la Grande Prise ; sinon, 1 point. Ratée : `contre` (chance
     //   que l'ordinateur en profite).
     // - Se défendre : des zones à valider l'une après l'autre (`defenses`, selon la taille de la prise quand elle est dorée), chacune
-    //   pendant `defenseS`. `signeS` : il se prépare, on peut encore bouger ; dans les `videS` dernières secondes, il attaque dans le vide.
+    //   pendant `defenseS` (contre un brillant, `brillantS` fois moins longtemps : presque impossible). `signeS` : il se prépare, on peut encore bouger ; dans les `videS` dernières secondes, il attaque dans le vide.
     // - Prises : leur zone, leur taille, ce qu'elles coûtent. Les scènes où celui qui marque tombe le premier sur le dos ne sont
     //   jamais jouées (Corentin : il perdrait le point). `scenes` : quand la version filmée ne convient pas, la scène qui la remplace
     //   ([prise, version, départ en secondes, rôles échangés]) ; null : elle n'existe pas.
     // - Terrain : de -1 (le joueur a le bord dans le dos) à 1 (l'adversaire) ; au-delà de `bord`, on peut sortir (1 point pour l'autre).
     //   Bloqué, l'attaquant recule de `bloque` ; bloqué en force, c'est le défenseur (`force`) ; une prise qui passe fait gagner `gagne`.
-    // - Passivité (1 point pour l'autre) : `part` du temps du duel passée en garde sans attaquer, ou `defenses` attaques
+    // - Passivité (1 point pour l'autre) : `part` du temps du duel passée en garde sans attaquer, en cumulé, ou `defenses` attaques
     //   subies de suite sans marquer.
     // - Styles du joueur : mêmes noms que REGLES.cerveau.styles. Ascendant : la jauge de la Grande Prise (pleine à 100).
     duel: {
@@ -3582,20 +3582,20 @@ export const REGLES = {
       prises: {
         'simple-jambe': { taille: 'petite', cout: 12 },
         'double-jambe': { taille: 'moyenne', cout: 15, scenes: { contree: null } },
-        'bras-roule': { taille: 'moyenne', cout: 15 },
-        'tour-de-hanche': { taille: 'grosse', cout: 19, scenes: { ecrasee: ['bras-roule', 'ecrasee', 1.7, false], contree: ['souleve', 'reussie', 0.5, true] } },
+        'bras-roule': { taille: 'moyenne', cout: 15, scenes: { contree: null } }, // contré, celui qui marque passe dessous, le dos vers le sable
+        'tour-de-hanche': { taille: 'grosse', cout: 19, scenes: { ecrasee: ['bras-roule', 'ecrasee', 1.2, false], contree: ['souleve', 'reussie', 0.5, true] } },
         souleve: { taille: 'grosse', cout: 19, scenes: { bloquee: ['double-jambe', 'bloquee', 1.12, false], ecrasee: ['double-jambe', 'ecrasee', 1.12, false], contree: null } },
       } as Record<string, { taille: 'petite' | 'moyenne' | 'grosse'; cout: number; scenes?: Partial<Record<'reussie' | 'bloquee' | 'ecrasee' | 'contree', readonly [string, 'reussie' | 'bloquee' | 'ecrasee' | 'contree', number, boolean] | null>> }>,
       // Quand l'arbitre compte (secondes de clip : le corps touche le sable) ; sinon, au dernier choc de la prise.
       points: { 'double-jambe': { reussie: 3.87 }, 'bras-roule': { ecrasee: 2.95 }, 'poussee-repousser': { reussie: 1.9 } } as Record<string, Partial<Record<string, number>>>,
       fatigue: { verte: 1, orange: 0.85, rouge: 0.6 }, // la chance d'un doré, la largeur du brillant et le temps pour se défendre
-      endurance: { parS: 3.4, defense: 1, defenseRatee: 4, ratee: 4, subie: 12, bouger: 5, vide: 12, pression: 8, feinte: 7, grande: 10 },
-      defenses: { parfait: 4, petite: 1, moyenne: 2, grosse: 3, ratee: 0.6, entreS: 0.14, parfaitS: 0.85 }, // `ratee` : la chance d'une zone pour contrer une attaque ratée ; `parfaitS` : les zones passent plus vite
-      videS: 0.35, bougerS: 1.5, feinterS: 5, reposS: 0.5, apresFeinteS: 0.22,
+      endurance: { parS: 3.4, defense: 1, defenseRatee: 4, ratee: 4, subie: 12, bouger: 9, vide: 12, pression: 8, feinte: 7, grande: 10 },
+      defenses: { parfait: 4, petite: 1, moyenne: 2, grosse: 3, ratee: 0.6, entreS: 0.14, entreeS: 0.4, retardS: 0.3 }, // `ratee` : la chance d'une zone pour contrer une attaque ratée ; `entreeS` : la caméra se tourne avant la première zone ; `retardS` : un doigt en retard sur la zone d'avant ne fait pas rater la suivante
+      videS: 0.35, bougerS: 7, feinterS: 5, reposS: 0.5, apresFeinteS: 0.22,
       initiative: { riposteS: 0.7, auMoinsS: 1.6 }, // après un échange : il riposte vite si le joueur vient d'attaquer sans marquer, ou s'il est mené
       terrain: { bord: 0.65, bloque: 0.4, force: 0.5, passe: 0.7, gagne: 0.3, bouger: 0.5, pivot: 0.6, pression: 0.6, metres: 1.85 },
-      passivite: { part: 0.3, defenses: 3 },
-      ascendant: { parfait: 45, dore: 30, contre: 40, defense: 25, vide: 20, subie: -10 },
+      passivite: { part: 0.3, defenses: 3, graceS: 3 }, // `graceS` : après une attaque, ces secondes de garde ne comptent pas
+      ascendant: { parfait: 45, dore: 30, contre: 40, defense: 25, vide: 10, subie: 10 },
       adaptation: { memoire: 3, parFois: 0.15 }, // il a compris : une zone attaquée souvent s'ouvre moins longtemps, et moins souvent
       styles: {
         attaquant: { nom: 'Presseur', phrase: 'Tu le fais reculer et tu le sors du cercle.', pousse: 1.6, pression: 0.5 },
@@ -3603,9 +3603,9 @@ export const REGLES = {
         technicien: { nom: 'Technicien', phrase: 'Tu places de grosses prises au bon moment.', parfait: 1.35, grosse: 0.85 },
       } as Record<'attaquant' | 'contreur' | 'technicien', { nom: string; phrase: string; pousse?: number; pression?: number; defense?: number; contreDore?: boolean; ascendant?: number; parfait?: number; grosse?: number }>,
       niveaux: [
-        { nom: 'Tranquille', grade: 1, ouvertureS: 2.2, entreS: [0.6, 1.1], parfaitS: 0.13, passe: 0.85, contre: 0.25, feinte: 0, attaqueS: [2.8, 4.6], signeS: 1.2, defenseS: 1.15, qualite: { parfait: 0.04, dore: 0.56 }, mord: 0.8, pivot: 0.2 },
-        { nom: 'Sérieux', grade: 2, ouvertureS: 1.75, entreS: [0.5, 1], parfaitS: 0.1, passe: 0.75, contre: 0.4, feinte: 0.22, attaqueS: [2.2, 3.8], signeS: 1, defenseS: 0.98, qualite: { parfait: 0.1, dore: 0.62 }, mord: 0.65, pivot: 0.35 },
-        { nom: 'Redoutable', grade: 3, ouvertureS: 1.4, entreS: [0.4, 0.9], parfaitS: 0.075, passe: 0.65, contre: 0.55, feinte: 0.4, attaqueS: [1.8, 3.2], signeS: 0.85, defenseS: 0.84, qualite: { parfait: 0.18, dore: 0.64 }, mord: 0.5, pivot: 0.5 },
+        { nom: 'Tranquille', grade: 1, ouvertureS: 2.2, entreS: [0.6, 1.1], parfaitS: 0.13, passe: 0.85, contre: 0.25, feinte: 0, attaqueS: [2.8, 4.6], signeS: 1.2, defenseS: 1.15, brillantS: 0.5, qualite: { parfait: 0.05, dore: 0.55 }, mord: 0.8, pivot: 0.2 },
+        { nom: 'Sérieux', grade: 2, ouvertureS: 1.7, entreS: [0.5, 1], parfaitS: 0.09, passe: 0.7, contre: 0.4, feinte: 0.22, attaqueS: [1.6, 3], signeS: 1, defenseS: 0.92, brillantS: 0.55, qualite: { parfait: 0.14, dore: 0.61 }, mord: 0.65, pivot: 0.35 },
+        { nom: 'Redoutable', grade: 3, ouvertureS: 1.28, entreS: [0.4, 0.9], parfaitS: 0.06, passe: 0.56, contre: 0.55, feinte: 0.4, attaqueS: [1, 2.2], signeS: 0.85, defenseS: 0.77, brillantS: 0.6, qualite: { parfait: 0.24, dore: 0.61 }, mord: 0.5, pivot: 0.5 },
       ],
     },
     // La sensation d'impact (lot 0, étape 3 ; src/moteur/impact.ts ; mêmes repères que le pack d'impact de l'arène,

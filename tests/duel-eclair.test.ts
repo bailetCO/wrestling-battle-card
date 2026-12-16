@@ -129,7 +129,8 @@ test('ses feintes : jamais au premier niveau ; un éclat doré, puis la vraie zo
 test('ma feinte : elle coûte ; il mord et s’ouvre tout de suite, ou il attaque plus tôt ; pas deux fois de suite', () => {
   const e = { ...neuf(), attaqueDans: 6 }, oui = feinter(e, toujours(0)), non = feinter(e, toujours(0.99));
   assert.equal(oui.lutteurs[0].endurance, 100 - D.endurance.feinte); assert.ok(oui.ouverture && !oui.ouverture.feinte); assert.equal(oui.faits[0].type, 'mord');
-  assert.equal(non.ouverture, null); assert.ok(non.attaqueDans < 1); assert.equal(peutFeinter(oui), false); assert.equal(feinter(oui, toujours(0)), oui);
+  assert.equal(non.ouverture, null); assert.ok(non.attaqueDans < non.repos); // il attaque avant de découvrir une autre zone
+  assert.equal(peutFeinter(oui), false); assert.equal(feinter(oui, toujours(0)), oui);
 });
 
 // ---------- Se défendre ----------
@@ -161,6 +162,27 @@ test('bouger pendant qu’il se prépare annule son attaque ; au dernier moment,
   assert.deepEqual(reprendre(tard).score.points, [0, 0]); assert.equal(peutBouger(tot), false); assert.equal(bouger(tot, toujours(0)), tot);
   assert.equal(peutBouger(attaque(neuf(), 'doree', ['bras'])), false); // une fois l'attaque partie, trop tard
 });
+test('un doigt en retard sur la zone d’avant ne fait rater qu’une zone, pas deux', () => {
+  let e = attaque(neuf(), 'doree', ['bras', 'tete', 'jambes']); e = avancer(e, 1, toujours(0)); assert.deepEqual(e.defense!.notes, ['ratee']);
+  e = avancer(e, D.defenses.entreS + 0.1, toujours(0)); const t = toucher(e, 'bras', toujours(0)); assert.deepEqual(t.defense!.notes, ['ratee']); assert.deepEqual(toucher(e, 'jambes', toujours(0)).defense!.notes, ['ratee', 'ratee']);
+});
+test('une stratégie bête ne gagne pas : tourner à chaque attaque, ou ne jamais attaquer ; et deux passivités ne tombent jamais ensemble', () => {
+  const robot = (n: number, graine: number, f: (e: EtatDuel, h: Hasard) => EtatDuel) => { const h = creerHasard(graine); let e = neuf({ niveau: n }, graine); for (let t = 0; t < 400 && e.phase !== 'fini'; t += PAS) { const a = e.score.points; e = avancer(lus(e), PAS, h); assert.ok(e.score.points[0] === a[0] || e.score.points[1] === a[1]); if (e.phase === 'scene') e = reprendre(avancer(e, 4, h)); else if (e.phase !== 'fini') e = f(e, h); } return e.score.vainqueur === 0; };
+  const part = (n: number, f: Parameters<typeof robot>[2]) => { let g = 0; for (let k = 1; k <= 300; k++) g += +robot(n, k, f); return g / 300; };
+  for (const n of [1, 2]) {
+    // Le même attaquant, qui ne se défend jamais : avec et sans tourner à chaque signe.
+    const attaquer = (e: EtatDuel, h: Hasard) => (e.phase === 'garde' && e.ouverture && !e.ouverture.feinte && e.ouverture.age > e.ouverture.duree * 0.5 ? toucher(e, e.ouverture.cible, h) : e);
+    const tourne = part(n, (e, h) => (e.phase === 'signe' ? bouger(e, h) : attaquer(e, h))), sans = part(n, attaquer);
+    const attend = part(n, (e, h) => (e.phase === 'signe' && e.signe!.duree - e.signe!.age < 0.2 ? bouger(e, h) : e));
+    console.log(NIVEAUX_DUEL[n].nom, 'sans défendre', sans.toFixed(2), 'en tournant', tourne.toFixed(2), '| ne jamais attaquer', attend.toFixed(2));
+    assert.ok(tourne < sans + 0.3 && tourne < [0, 0.95, 0.8][n], `tourner : ${tourne}, sans : ${sans}`); assert.ok(attend < 0.15, `attendre : ${attend}`);
+  }
+});
+test('la Grande Prise de l’adversaire peut partir ; et une vraie zone suit toujours une feinte, même s’il voulait attaquer', () => {
+  const plein = { ...neuf(), attaqueDans: 0, lutteurs: [neuf().lutteurs[0], { ...neuf().lutteurs[1], ascendant: 100 }] as EtatDuel['lutteurs'] }, h = creerHasard(5);
+  const e = jusqua(plein, h, (x) => x.phase === 'defense'); assert.ok(e.echange!.grande); assert.equal(e.defense!.cibles.length, 4);
+  const f = avancer({ ...neuf(), vraie: true, attaqueDans: -1, repos: 0.01, derniere: { cible: 'bras', depuis: 2 } }, PAS, toujours(0.5)); assert.equal(f.phase, 'garde'); assert.ok(f.ouverture && f.ouverture.cible !== 'bras');
+});
 test('son attaque : il se prépare d’abord, toujours ; puis des zones à valider, jamais deux fois de suite la même', () => {
   const h = creerHasard(21); let defenses = 0;
   for (let g = 0; g < 60; g++) {
@@ -189,10 +211,12 @@ test('reculer mène au bord, plus vite contre un presseur', () => {
 });
 test('passivité : 30 % du temps en garde sans attaquer, en tout ; ou trois attaques subies de suite sans marquer', () => {
   const h = toujours(0.5), limite = D.dureeS * D.passivite.part; assert.equal(limite, 13.5);
-  const garde = (e: EtatDuel, s: number) => { const faits: string[] = []; for (let t = 0; t < s; t += PAS) { e = avancer({ ...e, attaqueDans: 99, ouverture: null, repos: 9, lutteurs: [e.lutteurs[0], { ...e.lutteurs[1], inactif: 0 }] }, PAS, h); faits.push(...e.faits.map((f) => f.type)); e = lus(e); } return { e, faits }; };
-  const a = garde(neuf(), 10); assert.ok(a.faits.includes('attentionPassivite')); assert.deepEqual(a.e.score.points, [0, 0]);
-  const apres = reprendre(toucher(ouverte(a.e, 'bras', 0.5), 'bras', toujours(0.999))); assert.equal(apres.lutteurs[0].inactif, 0); // attaquer remet le compteur à zéro
-  const b = garde(a.e, 4); assert.ok(b.faits.includes('passivite')); assert.deepEqual(b.e.score.points, [0, 1]);
+  const garde = (e: EtatDuel, s: number) => { const faits: string[] = []; for (let t = 0; t < s; t += PAS) { e = avancer({ ...e, attaqueDans: 99, ouverture: null, repos: 9, lutteurs: [e.lutteurs[0], { ...e.lutteurs[1], inactif: 0, depuis: 0 }] }, PAS, h); faits.push(...e.faits.map((f) => f.type)); e = lus(e); } return { e, faits }; };
+  const a = garde(neuf(), 13); assert.ok(a.faits.includes('attentionPassivite')); assert.deepEqual(a.e.score.points, [0, 0]);
+  // En cumulé : attaquer n'efface pas le temps déjà perdu, mais les premières secondes qui suivent ne comptent pas.
+  const apres = reprendre(toucher(ouverte(a.e, 'bras', 0.5), 'bras', toujours(0.999))); assert.ok(apres.lutteurs[0].inactif > 6.9); assert.equal(garde(apres, 2.9).e.lutteurs[0].inactif, apres.lutteurs[0].inactif);
+  assert.deepEqual(garde(apres, 11).e.score.points, [0, 1]);
+  const b = garde(a.e, 7); assert.ok(b.faits.includes('passivite')); assert.deepEqual(b.e.score.points, [0, 1]);
   let e = neuf(); for (let k = 0; k < 3; k++) { assert.deepEqual(e.score.points, [0, 0]); e = reprendre(defendreAvec(attaque({ ...e, terrain: 0 }, 'doree', ['bras', 'tete']), ['dore', 'dore'])); } assert.deepEqual(e.score.points, [0, 1]); assert.equal(e.lutteurs[0].subies, 0);
   // Une attaque ratée de l'autre ne compte pas, et attaquer entre-temps remet à zéro.
   let x = neuf(); for (let k = 0; k < 4; k++) x = reprendre(defendreAvec(attaque({ ...x, terrain: 0 }, 'ratee', ['bras']), ['rien'])); assert.deepEqual(x.score.points, [0, 0]);
@@ -251,7 +275,7 @@ test('équilibre : regarder et bien défendre fait gagner, plus dur à chaque ni
   for (const n of NIVEAUX_DUEL.keys()) {
     const s = STYLES_DUEL.map((x) => bilan(n, 0.7, x)), debut = bilan(n, 0.25, 'technicien');
     console.log(NIVEAUX_DUEL[n].nom.padEnd(11), 'débutant', debut.v.toFixed(2), '| bon joueur', STYLES_DUEL.map((x, i) => `${x} ${s[i].v.toFixed(2)}`).join(', '), `| ${s[2].echanges.toFixed(1)} échanges, ${s[2].duree.toFixed(0)} s, sorties ${s.map((b) => b.sorties.toFixed(2)).join('/')}, attaques de l’autre ${(100 * s[2].siennes).toFixed(0)} %, plaqués ${s[2].plaques.toFixed(2)}, moyen ${bilan(n, 0.5, 'contreur').v.toFixed(2)}`);
-    for (const b of s) { assert.ok(b.v > [0.85, 0.7, 0.55][n] && b.v < [1.01, 0.98, 0.94][n], `${n} : ${b.v}`); assert.ok(b.echanges > 3 && b.echanges < 8 && b.duree < 40 && b.siennes > 0.25 && b.siennes < 0.6, JSON.stringify(b)); }
+    for (const b of s) { assert.ok(b.v > [0.85, 0.7, 0.5][n] && b.v < [1.01, 0.98, 0.94][n], `${n} : ${b.v}`); assert.ok(b.echanges > 3 && b.echanges < 8 && b.duree < 40 && b.siennes > 0.25 && b.siennes < 0.6, JSON.stringify(b)); }
     assert.ok(Math.max(...s.map((b) => b.v)) - Math.min(...s.map((b) => b.v)) < 0.2, 'styles équilibrés'); assert.ok(debut.v < s[2].v - 0.15, `débutant ${debut.v}`);
   }
 });

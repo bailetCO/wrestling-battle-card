@@ -1019,3 +1019,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **À proposer** : sur la double jambe, l'arrêt sur image tombe un peu avant que le corps touche le sol (0,1 s réussie, 0,5 s
   contrée). Le duel compte déjà les points au bon moment ; la prise validée n'a pas été touchée.
 - Les outils bloqués du Mac (ffmpeg, esbuild) remarchent depuis la fin d'après-midi, sans redémarrage ; cause inconnue.
+
+### 16/12/2026 — Le duel éclair, version 2 (discussion « Combats 3D, lot 2 »)
+
+- Retours de Corentin après essai : le premier sur le dos perd le point, zones rouge / dorée / brillante, feintes, l'adversaire attaque,
+  sortie du cercle, passivité, endurance, stratégies. Tout est dans la maquette (règles : CAHIER, « Cercle de Poussière »).
+- **Leçon (simuler avant de montrer)** : la première version des règles finissait un duel en 4 secondes (une brillante valait toujours
+  3 points), puis « tourner à chaque attaque » gagnait 100 % des duels. Aucun des deux ne se voyait en lisant le code. Des robots
+  simples (celui qui tourne, celui qui attend, le débutant, le bon joueur) sont maintenant des tests.
+- **Leçon (arbitre)** : avant de choisir une prise pour un jeu qui compte des points, mesurer qui touche le sol en premier. Un contre filmé
+  peut faire passer le gagnant dessous.
+- **Leçon (caméra)** : l'attaque qui arrive se montre de trois quarts, les deux corps entiers ; la défense, de face. Derrière l'épaule, le
+  dos du joueur cache le geste à lire.

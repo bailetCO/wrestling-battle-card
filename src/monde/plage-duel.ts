@@ -66,7 +66,7 @@ export function creerPlage(scene: THREE.Scene, rayon: number, fini: () => boolea
 
   // Les piquets et la corde du cercle de lutte de plage (comme sur l'Île du Sable), hors du cercle d'or.
   const caches: { o: THREE.Object3D; r: number }[] = [], bois = new THREE.MeshStandardMaterial({ color: 0x8a5f38, roughness: 0.9 }), corde = new THREE.MeshStandardMaterial({ color: 0xd9bd85, roughness: 1 });
-  const P = 14, RP = rayon + 3, coin = (i: number) => new THREE.Vector3(Math.sin((i / P) * Math.PI * 2 + 0.2) * RP, 0, Math.cos((i / P) * Math.PI * 2 + 0.2) * RP);
+  const P = 14, RP = rayon + 2, coin = (i: number) => new THREE.Vector3(Math.sin((i / P) * Math.PI * 2 + 0.2) * RP, 0, Math.cos((i / P) * Math.PI * 2 + 0.2) * RP);
   for (let i = 0; i < P; i++) {
     const a = coin(i), b = coin(i + 1), q = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.85, 8), bois); q.position.copy(a).setY(0.4); q.castShadow = true; scene.add(q); caches.push({ o: q, r: 0.2 });
     const milieu = a.clone().add(b).multiplyScalar(0.5).setY(0.5), c = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a.clone().setY(0.7), milieu, b.clone().setY(0.7)), 10, 0.022, 5), corde); scene.add(c);
@@ -77,9 +77,9 @@ export function creerPlage(scene: THREE.Scene, rayon: number, fini: () => boolea
     if (fini()) return;
     const g = new THREE.Group(), boite = new THREE.Box3().setFromObject(m); m.position.y -= boite.min.y; g.add(m); g.userData.partage = true; g.position.set(x, 0, z); g.rotation.y = tour; g.scale.setScalar(k); scene.add(g); caches.push({ o: g, r });
   }, () => { /* sans ce décor, la plage reste jouable */ });
-  for (const [x, z, k, t] of [[-6.6, 4.6, 1, 0.4], [-8.4, -3.2, 1.15, 2.1], [-3.4, 9.2, 1.1, 1.2], [5.4, 10.4, 0.95, 4], [11, 5.5, 1.1, 5.2], [10, -9, 1.2, 3]] as const) poser('cocotier', x, z, k, t, 1.6);
-  for (const [x, z, k, t] of [[-9.6, 1.4, 0.8, 1], [1.8, 11.4, 0.7, 3]] as const) poser('rocher', x, z, k, t, 1.4);
-  for (const [n, x, z, k, t] of [['coquillages', -5.2, 6.6, 1, 0.5], ['palme-tombee', -7.4, -0.9, 1, 1.9], ['herbes', -7.2, 5.4, 1, 0], ['herbes', 4.6, 8.6, 1, 2], ['herbes', -8.8, -4.4, 1, 4]] as const) poser(n, x, z, k, t, 0.8);
+  for (const [x, z, k, t] of [[-7.6, 5.3, 1, 0.4], [-9, -3.6, 1.15, 2.1], [-3.6, 10, 1.1, 1.2], [5.6, 11, 0.95, 4], [12, 6, 1.1, 5.2], [11, -10, 1.2, 3]] as const) poser('cocotier', x, z, k, t, 1.6);
+  for (const [x, z, k, t] of [[-10, 1.4, 0.8, 1], [1.8, 11.4, 0.7, 3]] as const) poser('rocher', x, z, k, t, 1.4);
+  for (const [n, x, z, k, t] of [['coquillages', -5.6, 7.6, 1, 0.5], ['palme-tombee', -8, -0.9, 1, 1.9], ['herbes', -8.2, 6.2, 1, 0], ['herbes', 4.6, 8.6, 1, 2], ['herbes', -8.8, -4.4, 1, 4]] as const) poser(n, x, z, k, t, 0.8);
 
   const CLAIR = new THREE.Color(0xfff3c4), ROUGE = new THREE.Color(0xff3b30), vers = new THREE.Vector3(), au = new THREE.Vector3(), ici = new THREE.Vector3();
   return {

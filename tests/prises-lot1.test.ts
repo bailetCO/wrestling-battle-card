@@ -11,6 +11,8 @@ const PRISES = ['double-jambe', 'simple-jambe', 'ceinture-arriere', 'arrache', '
 const GESTES = ['poussee-tirer', 'poussee-rotation', 'poussee-repousser', 'poussee-subir', 'poussee-bras', 'poussee-bas'];
 /** La garde (Corentin, 16/12/2026) : immobile, puis deux déplacements ; les trois commencent et finissent à la même place. */
 const GARDES = ['garde-base', 'garde-avancer', 'garde-tourner'];
+/** Lot 2 : la fin de la simple jambe contrée, rôles échangés, jouée depuis la garde. */
+const TIREES = ['souleve'];
 const DEBOUT = ['entree-salut', 'entree-bras', 'entree-doigt', 'entree-roue', 'entree-double-roue', 'victoire-bras', 'victoire-sol', 'victoire-poings', 'victoire-appel', 'victoire-acrobatie',
   'laamb-entree', 'laamb-danse', 'laamb-frappe'];
 const BAS = ['sumo-shiko', 'sumo-shiko-haut', 'sumo-depart', 'sumo-poussees']; // jambes pliées, buste haut
@@ -25,14 +27,14 @@ function fin(action: string, version: Version) {
 }
 
 test('toutes les scènes du lot 1 sont là : sept prises en 4 versions, six gestes de poussée, trois gardes et 20 scènes solo en une', () => {
-  assert.deepEqual(Object.keys(ACTIONS).sort(), [...PRISES, ...GESTES, ...GARDES, ...SOLOS].sort());
+  assert.deepEqual(Object.keys(ACTIONS).sort(), [...PRISES, ...GESTES, ...GARDES, ...TIREES, ...SOLOS].sort());
   for (const p of PRISES) assert.deepEqual([...versionsDe(p)], [...VERSIONS], p);
-  for (const p of [...GESTES, ...GARDES, ...SOLOS]) assert.deepEqual([...versionsDe(p)], ['reussie'], p);
+  for (const p of [...GESTES, ...GARDES, ...TIREES, ...SOLOS]) assert.deepEqual([...versionsDe(p)], ['reussie'], p);
   for (const p of Object.keys(ACTIONS)) assert.equal(estSolo(p), SOLOS.includes(p), p);
 });
 
 test('réussie : l’attaquant finit plus haut que l’autre, tout contre lui', () => {
-  for (const p of PRISES) { const f = fin(p, 'reussie'); assert.ok(f.A > f.D + 0.03 && f.ecart < 0.6, `${p} : ${JSON.stringify(f)}`); }
+  for (const p of [...PRISES, ...TIREES]) { const f = fin(p, 'reussie'); assert.ok(f.A > f.D + 0.03 && f.ecart < 0.6, `${p} : ${JSON.stringify(f)}`); }
 });
 
 test('écrasée et contrée : le défenseur finit plus haut que l’attaquant, tout contre lui', () => {

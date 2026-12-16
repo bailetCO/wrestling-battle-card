@@ -24,8 +24,9 @@ export interface DuelLance {
   /** Ils tournent vite l'un autour de l'autre, puis se remettent en garde. */
   tourner: () => void;
   /** L'attaque de `meneur` commence au ralenti et avance jusqu'à la seconde `jusqua` du clip en `duree` secondes ; l'appeler de nouveau
-   *  la poursuit. La suite : `jouer`, qui repart de là. */
-  ralentir: (action: string, meneur: 0 | 1, jusqua: number, duree: number) => void;
+   *  la poursuit. `deFace` : la caméra passe du côté de l'attaquant (le joueur se défend) ; sinon, elle reste derrière l'épaule du
+   *  joueur. La suite : `jouer`, qui repart de là. */
+  ralentir: (action: string, meneur: 0 | 1, jusqua: number, duree: number, deFace?: boolean) => void;
   /** Joue une scène (ou celle d'un lutteur seul). `impact` : appelée une fois, quand les points tombent ; `depart` : quand elle part
    *  vraiment (son fichier est lu, ou il tarde trop et elle est calculée). `dehors` : celui qui est poussé finit hors du cercle. */
   jouer: (s: SceneAJouer, o?: { impact?: () => void; depart?: () => void; dehors?: boolean }) => Promise<void>;
@@ -62,7 +63,8 @@ export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversa
   const r = rendeur(), T = HAUTEUR_PERSONNAGE, scene = new THREE.Scene();
   conteneur.append(r.domElement);
   let fini = false;
-  const plage = creerPlage(scene, REGLES.combat3d.styles[REGLES.combat3d.duel.style].cercleM / 2, () => fini);
+  // Le cercle est à l'échelle des lutteurs (un corps de 1,75 m dans un cercle de 6 m) : au bord, le pied arrière touche la ligne.
+  const plage = creerPlage(scene, (REGLES.combat3d.styles[REGLES.combat3d.duel.style].cercleM / 2) * (T / 1.75), () => fini);
   const lutteurs = [creerLutteur(scene, o.joueur ?? 'aventurier-beach', 0xc8402f, () => fini), creerLutteur(scene, o.adversaire ?? 'malik', 0x2f62c8, () => fini)];
   const poussiere = creerPoussiere(scene, 'sable', 0.085);
   const calme = o.calme ?? !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -74,7 +76,7 @@ export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversa
   // où les deux se tiennent. `meneur` : le lutteur qui joue l'attaquant (0 : le joueur).
   type Qui = 0 | 1;
   interface EnCours { action: string; version: Version; meneur: Qui; debut: number; total: number; points: number; boucle: boolean; impact?: (() => void) | null; fin?: () => void;
-    /** Au ralenti : la seconde du clip au départ, celle où il s'arrête, et la vitesse. */ lent?: { de: number; jusqua: number; vitesse: number } }
+    /** Au ralenti : la seconde du clip au départ, celle où il s'arrête, et la vitesse. */ lent?: { de: number; jusqua: number; vitesse: number; deFace?: boolean } }
   const AXE_Y = new THREE.Vector3(0, 1, 0), tour = new THREE.Quaternion(), METRES = REGLES.combat3d.duel.terrain.metres;
   let cap = 0; const origine = new THREE.Vector3();
   let scenePrete: EnCours | null = null, fige: number | null = null;
@@ -89,12 +91,16 @@ export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversa
     return { pos: a.pos.clone().lerp(b.pos, k), quat: a.quat.clone().slerp(b.quat, k), pieces, doigts: a.doigts.map((d, i) => [d[0] + (b.doigts[i][0] - d[0]) * k, d[1] + (b.doigts[i][1] - d[1]) * k]) as Posture['doigts'] };
   };
   const milieuDe = () => { const a = bassinDe(courantes[0]), d = bassinDe(courantes[1]); return { x: (a.x + d.x) / 2, z: (a.z + d.z) / 2, face: Math.atan2(d.x - a.x, d.z - a.z) }; };
-  /** Pose le repère pour que la scène, à la seconde `de`, tombe là où les deux sont : même milieu, même axe. */
-  const recaler = (action: string, version: Version, meneur: Qui, de: number) => {
+  /** Le cap d'un corps, même penché : sa ligne d'épaules reste à plat tant qu'il est debout. */
+  const lacet = (p: Posture) => { const x = new THREE.Vector3(1, 0, 0).applyQuaternion(p.quat); return Math.atan2(-x.z, x.x); };
+  /** Pose le repère pour que la scène, à la seconde `de`, tombe là où les deux sont : même milieu, même axe. `corps` : on s'aligne sur
+   *  l'orientation des corps (une prise qui s'enchaîne sur une autre), pas sur la ligne qui les joint. */
+  const recaler = (action: string, version: Version, meneur: Qui, de: number, corps = false) => {
     const I = courantes.length === 2 ? instantDe(action, version, de) : null;
     if (!I || I.seul) return;
     const M = milieuDe(), a = bassinDe(I.postures[0]), d = bassinDe(I.postures[1]);
-    cap = M.face + (meneur === 1 ? Math.PI : 0) - Math.atan2(d.x - a.x, d.z - a.z);
+    if (corps) { const e = [0, 1].map((k) => lacet(courantes[meneur === 1 ? 1 - k : k]) - lacet(I.postures[k])); cap = Math.atan2(Math.sin(e[0]) + Math.sin(e[1]), Math.cos(e[0]) + Math.cos(e[1])); }
+    else cap = M.face + (meneur === 1 ? Math.PI : 0) - Math.atan2(d.x - a.x, d.z - a.z);
     origine.set(0, 0, 0).sub(new THREE.Vector3(I.x, 0, I.z).applyAxisAngle(AXE_Y, cap)).add(new THREE.Vector3(M.x, 0, M.z));
   };
   const lancer = (x: Partial<EnCours> & { action: string }, fondu: number, de = 0) => {
@@ -136,14 +142,16 @@ export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversa
     const a = bassinDe(courantes[0]), d = bassinDe(courantes[1]), demiV = THREE.MathUtils.degToRad(camera.fov / 2), demiH = Math.atan(Math.tan(demiV) * camera.aspect);
     const milieu = v.set(I.x, 0, I.z).applyQuaternion(tour.setFromAxisAngle(AXE_Y, cap)).add(origine);
     let zoom = 1;
-    const defense = !!s.lent && s.meneur === 1, garde = estGarde(s.action) || defense;
+    const defense = !!s.lent?.deFace, garde = estGarde(s.action) || (!!s.lent && s.meneur === 1);
     if (garde && !deCote) {
       const face = Math.atan2(d.x - a.x, d.z - a.z), fx = Math.sin(face), fz = Math.cos(face); // devant : (fx, fz) ; à sa gauche : (fz, -fx)
       // Téléphone debout : le joueur ne cache que le bord droit ; écran large : plus près, les deux se voient en entier.
       const debout = camera.aspect < 0.8, recul = debout ? 4 : 2.6, cote = debout ? 1.85 : 1.95;
       // Quand l'autre attaque, elle passe de son côté, bien sur le flanc (il plonge sur le joueur, il ne doit pas le cacher) : le joueur est
       // presque de face, ses zones à défendre sous le doigt.
-      if (defense) { const D = debout ? 6.3 : 4.6, C = debout ? 4.4 : 3.4; butOeil.set(a.x + fx * D + fz * C, 1.75, a.z + fz * D - fx * C); butVisee.set(a.x + fx * 0.3, 1, a.z + fz * 0.3); }
+      if (defense) { const D = debout ? 6.3 : 4.6, C = debout ? 4.4 : 3.4; butOeil.set(a.x + fx * D + fz * C, 1.75, a.z + fz * D - fx * C); const vers = Math.min(1.15, Math.hypot(d.x - a.x, d.z - a.z) * 0.38); butVisee.set(a.x + fx * vers, 1, a.z + fz * vers); }
+      // Il se prépare : de trois quarts, les deux en entier, pour lire son geste et choisir le moment de tourner.
+      else if (s.lent && s.meneur === 1) { const R = debout ? 8.2 : 5.6, A = 0.95; butOeil.set(milieu.x + (-fx * Math.cos(A) + fz * Math.sin(A)) * R, 2, milieu.z + (-fz * Math.cos(A) - fx * Math.sin(A)) * R); butVisee.set(milieu.x, debout ? 0.8 : 1, milieu.z); }
       else { butOeil.set(a.x - fx * recul + fz * cote, 1.85, a.z - fz * recul - fx * cote); butVisee.set(d.x - fx * 0.2 - fz * 0.06, debout ? 0.78 : 0.95, d.z - fz * 0.2 + fx * 0.06); }
     } else {
       const S = REGLES.combat3d.clips.solo, [largeur, hauteur] = I.seul ? [S.largeur, S.hauteur] : [5.2, 1.32 * T];
@@ -202,11 +210,13 @@ export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversa
       recaler('garde-tourner', 'reussie', 0, 0.35);
       lancer({ action: 'garde-tourner', lent: { de: 0.35, jusqua: 1.95, vitesse: 1.7 }, fin: () => enGarde(0.3) }, 0.2);
     },
-    ralentir: (action, meneur, jusqua, duree) => {
+    ralentir: (action, meneur, jusqua, duree, deFace = false) => {
       const s = scenePrete, suite = s?.lent && s.action === action && s.meneur === meneur, de = suite ? ici(s) : 0;
-      if (!suite) { glisse = 5; enGardeDepuis = heure; recaler(action, 'reussie', meneur, 0); }
+      if (!suite) recaler(action, 'reussie', meneur, 0);
+      glisse = 7;
+      if (deFace) { glisse = 8; enGardeDepuis = heure; }
       const vitesse = Math.max(0, jusqua - de) / Math.max(0.1, duree), reste = suite ? avant : null, fd = fonduDe, fs = fonduS;
-      lancer({ action, meneur, lent: { de, jusqua, vitesse } }, suite ? 0 : 0.3);
+      lancer({ action, meneur, lent: { de, jusqua, vitesse, deFace } }, suite ? 0 : 0.3);
       if (reste) { avant = reste; fonduDe = fd; fonduS = fs; } // le fondu du départ se termine
     },
     jouer: ({ action, version, meneur, de, prise, lanceur = meneur }, { impact, depart, dehors } = {}) => Promise.all([charger(action), prise && prise !== action ? charger(prise) : null]).then(() => new Promise<void>((ok) => {
@@ -218,7 +228,7 @@ export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversa
       const s = scenePrete;
       // L'attaque a commencé au ralenti, et c'est elle qui continue : elle reprend sa vitesse, sans coupure.
       if (s?.lent && s.action === action && s.meneur === meneur) { const t = ici(s), reste = avant, fd = fonduDe, fs = fonduS; lancer({ action, version, meneur, impact, fin: ok }, 0, Math.max(0.01, t)); if (reste) { avant = reste; fonduDe = fd; fonduS = fs; } if (dehors) sortir(action, version); return; }
-      const suite = () => { recaler(action, version, meneur, de); lancer({ action, version, meneur, impact, fin: ok }, 0.28, de); if (dehors) sortir(action, version); };
+      const suite = () => { recaler(action, version, meneur, de, de > 0 && !!prise && prise !== action && meneur === lanceur); lancer({ action, version, meneur, impact, fin: ok }, 0.28, de); if (dehors) sortir(action, version); };
       // La fin vient d'une autre prise filmée : la prise lancée part d'abord, puis la suite s'enchaîne.
       if (prise && prise !== action && de > 0 && !s?.lent) { recaler(prise, 'reussie', lanceur, 0); lancer({ action: prise, meneur: lanceur, lent: { de: 0, jusqua: ACTIONS[prise].branche, vitesse: 1 }, fin: suite }, 0.28); } else suite();
     })),
@@ -228,7 +238,7 @@ export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversa
   };
   /** Celui qui est poussé doit finir dehors : on avance la scène vers le bord, d'un pas au plus. */
   function sortir(action: string, version: Version) {
-    const I = instantDe(action, version, dureeDe(action, version))!, d = bassinDe(enMonde(I.postures[1])), a = bassinDe(enMonde(I.postures[0])), u = new THREE.Vector3(d.x - a.x, 0, d.z - a.z).normalize(), manque = plage.rayon + 0.3 - (d.x * u.x + d.z * u.z);
-    versDehors = { de: origine.clone(), u: u.multiplyScalar(Math.max(0, Math.min(1.3, manque))), debut: heure };
+    const I = instantDe(action, version, dureeDe(action, version))!, d = bassinDe(enMonde(I.postures[1])), a = bassinDe(enMonde(I.postures[0])), u = new THREE.Vector3(d.x - a.x, 0, d.z - a.z).normalize(), manque = plage.rayon + 0.75 - (d.x * u.x + d.z * u.z);
+    versDehors = { de: origine.clone(), u: u.multiplyScalar(Math.max(0, Math.min(2.2, manque))), debut: heure };
   }
 }

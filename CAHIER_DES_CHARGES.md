@@ -3189,7 +3189,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   dans le jeu) : contre Malik, sur la plage de l'Île du Sable, en lutte de plage : le premier à **3 points**, ou **45 secondes** ; à
   égalité, **point en or**.
   - **Attaquer** : Malik découvre une zone, jamais deux fois de suite la même. Elle est **rouge** (trop tôt), puis **dorée** (la prise passe
-    souvent : de 85 à 65 % selon le niveau, moins si on est fatigué), puis **dorée brillante** (elle passe toujours). Tête → tour de
+    souvent : de 85 à 56 % selon le niveau, moins si on est fatigué), puis **dorée brillante** (elle passe toujours). Tête → tour de
     hanche ; bras → bras roulé ; taille → soulevé ; jambes → double jambe, puis simple jambe.
   - **Le premier sur le dos perd le point** (Corentin) : aucune scène où celui qui marque tombe le premier sur le dos n'est jouée (un
     test le mesure). L'arraché et la ceinture arrière ne sont donc plus dans le duel ; le **soulevé** (fin de la simple jambe contrée,
@@ -3199,10 +3199,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   - **Se défendre** : Malik se prépare (l'écran rougit), puis des zones apparaissent l'une après l'autre sur le joueur : **4** contre une
     attaque brillante, **1 à 3** contre une dorée (petite, moyenne, grosse prise), **1 ou 0** s'il a raté. Toutes validées : bloqué ;
     toutes brillantes : contré. Une ratée sur deux ou trois : bloqué, mais on recule. Sinon, sa prise passe.
-  - **Tourner** : les deux se déplacent. Pendant qu'il se prépare, son attaque est annulée ; au tout dernier moment, elle part dans le vide.
+  - **Tourner** : les deux se déplacent. Pendant qu'il se prépare, son attaque est annulée ; au tout dernier moment, elle part dans le vide. Puis il faut attendre (7 s de garde) avant de tourner de nouveau.
   - **Le bord** : bloquer et réussir ses prises fait reculer l'autre. Au bord, le cercle rougit : une zone « Pousse ! » pour le sortir
     (1 point), ou « Pivote ! » pour se sauver et échanger les places.
-  - **Passivité** (1 point pour l'autre) : 30 % du temps du duel passé en garde sans attaquer, en cumulé depuis sa dernière attaque ; ou trois
+  - **Passivité** (1 point pour l'autre) : 30 % du temps du duel passé en garde sans attaquer, en cumulé (les 3 secondes qui suivent une attaque ne comptent pas) ; ou trois
     attaques subies de suite sans marquer.
   - **Endurance** : trois zones de couleur comme dans les autres combats ; chaque geste coûte, elle revient en garde.
   - **Feintes** : aux niveaux Sérieux et Redoutable, une zone rouge montre un éclat doré, disparaît, et la vraie s'ouvre ailleurs. Le joueur

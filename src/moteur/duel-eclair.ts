@@ -37,7 +37,8 @@ export const ATOUTS_MOYENS: Atouts = { endurance: 100, force: 1, recuperation: 1
 export interface LutteurDuel {
   atouts: Atouts; style: StyleDuel; endurance: number;
   /** La jauge de la Grande Prise (0 à 100). */ ascendant: number;
-  /** Secondes de garde, en tout, depuis sa dernière attaque. */ inactif: number;
+  /** Secondes de garde sans attaquer, en cumulé sur tout le duel (remis à zéro par une passivité). */ inactif: number;
+  /** Secondes de garde depuis sa dernière attaque : les premières ne comptent pas. */ depuis: number;
   /** Attaques subies de suite sans marquer ni attaquer. */ subies: number;
   /** Ses dernières zones attaquées. */ zones: Zone[];
 }
@@ -84,7 +85,7 @@ export interface EtatDuel {
   faits: Fait[];
 }
 export interface OptionsDuel { niveau?: number; style?: StyleDuel; atouts?: Atouts; adversaire?: { atouts: Atouts; style: StyleDuel } }
-const lutteur = (atouts: Atouts, style: StyleDuel): LutteurDuel => ({ atouts, style, endurance: atouts.endurance, ascendant: 0, inactif: 0, subies: 0, zones: [] });
+const lutteur = (atouts: Atouts, style: StyleDuel): LutteurDuel => ({ atouts, style, endurance: atouts.endurance, ascendant: 0, inactif: 0, depuis: 0, subies: 0, zones: [] });
 export function duelNeuf(hasard: Hasard, o: OptionsDuel = {}): EtatDuel {
   const niveau = borner(o.niveau ?? 0, 0, D.niveaux.length - 1);
   return {
@@ -149,22 +150,23 @@ const geste = (action: string, meneur: Cote, de = 0): SceneDuel => ({ action, ve
 export function avancer(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
   if (e.phase === 'fini' || dt <= 0) return e;
   const temps = e.enOr ? 0 : Math.max(0, e.temps - dt);
-  let x: EtatDuel = { ...e, temps, bougerDans: Math.max(0, e.bougerDans - dt), feinterDans: Math.max(0, e.feinterDans - dt) };
+  let x: EtatDuel = { ...e, temps };
   if (e.phase === 'scene') return x;
   if (e.phase === 'defense') return avancerDefense(x, dt, hasard);
   if (temps <= 0 && !e.enOr) return auTemps(x);
-  // En garde, on récupère.
+  // En garde, on récupère, et on pourra de nouveau bouger et feinter.
+  x = { ...x, bougerDans: Math.max(0, e.bougerDans - dt), feinterDans: Math.max(0, e.feinterDans - dt) };
   for (const q of [0, 1] as const) x = depenser(x, q, -D.endurance.parS * x.lutteurs[q].atouts.recuperation * dt);
   if (e.phase === 'signe') {
     const age = e.signe!.age + dt;
     return age < e.signe!.duree ? { ...x, signe: { ...e.signe!, age } } : attaqueAdverse(x, hasard);
   }
-  // La passivité : trop de temps en garde, en tout, sans attaquer.
+  // La passivité : trop de temps en garde sans attaquer, en cumulé.
   const limite = D.dureeS * D.passivite.part;
   for (const q of [0, 1] as const) {
-    const avant = x.lutteurs[q].inactif, inactif = avant + dt; x = changer(x, q, { inactif });
+    const l = x.lutteurs[q], depuis = l.depuis + dt, avant = l.inactif, inactif = depuis > D.passivite.graceS ? avant + dt : avant; x = changer(x, q, { inactif, depuis });
     if (avant < limite * 0.7 && inactif >= limite * 0.7) x = dire(x, { type: 'attentionPassivite', qui: q });
-    if (inactif >= limite) { x = passivite(x, q, 'temps'); if (x.phase === 'fini') return x; }
+    if (inactif >= limite) { x = passivite(x, q, 'temps'); if (x.phase === 'fini') return x; break; } // jamais les deux à la fois
   }
   x = { ...x, attaqueDans: x.attaqueDans - dt, derniere: e.derniere && { ...e.derniere, depuis: e.derniere.depuis + dt } };
   if (e.ouverture) {
@@ -175,7 +177,7 @@ export function avancer(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
     return { ...x, ouverture: null, repos: entre(D.niveaux[e.niveau].entreS, hasard), derniere: { cible: o.cible, depuis: o.age - fin } };
   }
   // L'adversaire se prépare : jamais pendant qu'une de ses zones est ouverte.
-  if (x.attaqueDans <= 0) {
+  if (x.attaqueDans <= 0 && !x.vraie) { // après une feinte, la vraie zone d'abord
     const plan = preparer(x, hasard);
     if (plan) return dire({ ...x, phase: 'signe', signe: { age: 0, duree: D.niveaux[e.niveau].signeS * (plan.grande ? 1.25 : 1), plan } }, { type: 'signe', qui: 1 });
     x = { ...x, attaqueDans: entre(D.niveaux[e.niveau].attaqueS, hasard) }; // à bout de souffle : il attend
@@ -204,17 +206,17 @@ function compter(e: EtatDuel, v: Evenement): Score {
   return e.enOr && s.vainqueur !== null ? { ...s, raison: 'or' } : s;
 }
 function passivite(e: EtatDuel, qui: Cote, raison: 'temps' | 'defenses'): EtatDuel {
-  const score = compter(e, { type: 'points', auteur: autre(qui), points: 1 }), x = dire({ ...changer(e, qui, { inactif: 0, subies: 0 }), score }, { type: 'passivite', qui, raison });
+  const score = compter(e, { type: 'points', auteur: autre(qui), points: 1 }), x = dire({ ...changer(e, qui, { inactif: 0, depuis: 0, subies: 0 }), score }, { type: 'passivite', qui, raison });
   return score.vainqueur !== null ? finir(x, score) : x;
 }
 
 // ---------- Attaquer ----------
 
 const JOUEUR: Cote = 0, ADVERSAIRE: Cote = 1;
-/** Une attaque part : elle coûte, elle remet la passivité à zéro, et l'autre s'en souvient. */
+/** Une attaque part : elle coûte, le temps de garde repart, et l'autre s'en souvient. */
 function lancer(e: EtatDuel, qui: Cote, zone: Zone | null, cout: number): EtatDuel {
   const l = e.lutteurs[qui];
-  return changer(depenser(e, qui, cout), qui, { inactif: 0, subies: 0, zones: zone ? [...l.zones, zone].slice(-D.adaptation.memoire) : l.zones });
+  return changer(depenser(e, qui, cout), qui, { depuis: 0, subies: 0, zones: zone ? [...l.zones, zone].slice(-D.adaptation.memoire) : l.zones });
 }
 const enScene = (e: EtatDuel, echange: Echange): EtatDuel => ({ ...e, phase: 'scene', ouverture: null, derniere: null, signe: null, defense: null, echange, marque: false, echanges: [...e.echanges, echange] });
 /** Le joueur touche une cible. En garde : il attaque ; en défense : il valide la zone demandée. Rien ne change si ce n'est pas le moment. */
@@ -252,6 +254,7 @@ function resoudre(e: EtatDuel, qui: Cote, cible: Zone, prise: string, qualite: Q
     x = { ...depenser(monter(x, lui, A.contre * (S(x.lutteurs[lui]).ascendant ?? 1)), qui, D.endurance.ratee), terrain: x.terrain * T.passe };
     x = reculer(x, qui, T.gagne);
   } else {
+    if (qui === JOUEUR) x = monter(x, lui, A.defense);
     scene = scenePour(prise, 'bloquee', qui); x = reculer(depenser(x, qui, D.endurance.ratee), force ?? qui, force !== null ? T.force : T.bloque);
   }
   // Attaqué pour de bon, sans marquer : il subit.
@@ -289,20 +292,21 @@ export function bouger(e: EtatDuel, hasard: Hasard): EtatDuel {
   let x: EtatDuel = { ...depenser(e, JOUEUR, D.endurance.bouger), bougerDans: D.bougerS, ouverture: null, derniere: e.ouverture ? { cible: e.ouverture.cible, depuis: D.presqueS + 1 } : e.derniere, repos: D.reposS + 0.5, terrain: e.terrain * T.bouger };
   if (e.phase === 'garde') return dire(x, { type: 'bouge', qui: 0 });
   const vide = e.signe!.duree - e.signe!.age <= D.videS;
-  x = { ...depenser(x, ADVERSAIRE, vide ? D.endurance.vide : D.endurance.ratee), signe: null, phase: 'garde', attaqueDans: entre(N.attaqueS, hasard) };
+  // Il a voulu attaquer : ce n'est pas de la passivité.
+  x = { ...depenser(changer(x, ADVERSAIRE, { depuis: 0 }), ADVERSAIRE, vide ? D.endurance.vide : D.endurance.ratee), signe: null, phase: 'garde', attaqueDans: entre(N.attaqueS, hasard) };
   if (!vide) return dire(x, { type: 'annule', qui: 0 });
   // Dans le vide : il est emporté par son élan, et on s'est replacé.
   x = monter({ ...x, terrain: 0 }, JOUEUR, D.ascendant.vide);
-  return enScene(x, { qui: 1, cible: 'bras', prise: 'poussee-bras', qualite: 'ratee', grande: false, issue: 'vide', scene: geste('poussee-bras', JOUEUR), evenement: null, recule: null });
+  return enScene(x, { qui: 1, cible: 'bras', prise: 'poussee-bras', qualite: 'ratee', grande: false, issue: 'vide', scene: geste('poussee-bras', JOUEUR, 1.3), evenement: null, recule: null });
 }
 export const peutFeinter = (e: EtatDuel): boolean => e.phase === 'garde' && e.feinterDans <= 0 && e.lutteurs[0].endurance >= D.endurance.feinte;
 /** Le joueur feinte : l'autre mord et découvre une zone tout de suite (jamais une feinte), ou il ne mord pas et attaque plus tôt. */
 export function feinter(e: EtatDuel, hasard: Hasard): EtatDuel {
   if (!peutFeinter(e)) return e;
   const x: EtatDuel = { ...depenser(e, JOUEUR, D.endurance.feinte), feinterDans: D.feinterS };
-  if (hasard() >= D.niveaux[e.niveau].mord) return dire({ ...x, ouverture: null, repos: D.reposS, attaqueDans: Math.min(x.attaqueDans, 0.7) }, { type: 'pasMordu', qui: 1 });
+  if (hasard() >= D.niveaux[e.niveau].mord) { const attaqueDans = Math.min(x.attaqueDans, 0.7); return dire({ ...x, ouverture: null, vraie: false, repos: attaqueDans + 0.6, attaqueDans }, { type: 'pasMordu', qui: 1 }); }
   const o = ouvrir({ ...x, derniere: e.ouverture ? { cible: e.ouverture.cible, depuis: 9 } : e.derniere }, hasard, true);
-  return dire({ ...x, ouverture: { ...o, duree: o.duree * 1.15 }, repos: 0, attaqueDans: Math.max(x.attaqueDans, 2.5) }, { type: 'mord', qui: 1 });
+  return dire({ ...x, vraie: false, ouverture: { ...o, duree: o.duree * 1.15 }, repos: 0, attaqueDans: Math.max(x.attaqueDans, 2.5) }, { type: 'mord', qui: 1 });
 }
 
 // ---------- L'adversaire attaque, le joueur se défend ----------
@@ -324,14 +328,14 @@ function attaqueAdverse(e: EtatDuel, hasard: Hasard): EtatDuel {
   const combien = zonesADefendre(qualite, prise, hasard), cibles: Cible[] = [];
   while (cibles.length < combien) cibles.push(choisirParmi(hasard, ZONES.filter((z) => z !== cibles.at(-1))));
   // Ratée et rien à contrer : simplement bloquée.
-  return cibles.length ? defendre(x, { cible, prise, qualite, grande }, cibles, qualite === 'parfaite' ? D.defenses.parfaitS : 1) : resoudre(x, ADVERSAIRE, cible, prise, qualite, grande, 'bloque', null, hasard);
+  return cibles.length ? defendre(x, { cible, prise, qualite, grande }, cibles, qualite === 'parfaite' ? N.brillantS : 1) : resoudre(x, ADVERSAIRE, cible, prise, qualite, grande, 'bloque', null, hasard);
 }
 function defendre(e: EtatDuel, a: Pick<Echange, 'cible' | 'prise' | 'qualite' | 'grande'>, cibles: Cible[], k: number): EtatDuel {
   const l = e.lutteurs[0], duree = D.niveaux[e.niveau].defenseS * k * Math.sqrt(fatigue(l)) * (S(l).defense ?? 1);
-  return { ...e, phase: 'defense', signe: null, ouverture: null, derniere: null, defense: { cibles, rang: 0, age: 0, duree, notes: [] }, echange: { qui: 1, ...a, issue: null, scene: null, evenement: null, recule: null }, marque: false };
+  return { ...e, phase: 'defense', signe: null, ouverture: null, derniere: null, defense: { cibles, rang: 0, age: -D.defenses.entreeS, duree, notes: [] }, echange: { qui: 1, ...a, issue: null, scene: null, evenement: null, recule: null }, marque: false };
 }
 /** Combien de temps dure la défense, au plus (secondes) : l'écran ralentit l'attaque d'autant. */
-export const dureeDefense = (d: Defense): number => d.cibles.length * (d.duree + D.defenses.entreS);
+export const dureeDefense = (d: Defense): number => D.defenses.entreeS + d.cibles.length * (d.duree + D.defenses.entreS);
 function avancerDefense(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
   const d = e.defense!, age = d.age + dt;
   return age < d.duree ? { ...e, defense: { ...d, age } } : noter(e, 'ratee', hasard);
@@ -340,6 +344,8 @@ function avancerDefense(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
 function valider(e: EtatDuel, cible: Cible, hasard: Hasard): EtatDuel {
   const d = e.defense!;
   if (d.age < 0) return e; // entre deux zones
+  // Un doigt en retard sur la zone d'avant, déjà ratée : on ne compte pas une deuxième faute.
+  if (d.rang > 0 && d.notes[d.rang - 1] === 'ratee' && cible === d.cibles[d.rang - 1] && d.age < D.defenses.retardS) return e;
   const c = d.cibles[d.rang] === cible ? couleurDe(d, toleranceDefense(e)) : 'rouge';
   return noter(e, c === 'rouge' ? 'ratee' : c, hasard);
 }
