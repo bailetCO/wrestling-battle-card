@@ -976,3 +976,19 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   dépôt refusait l'audio (accept limité aux images/vidéos), corrigée.
 - Leçon : l'envoi de fichiers dans la discussion peut expirer ; la page de dépôt (32 Mo) est la voie de secours.
 - Réseau : videogen.vidiq.com ajouté aux sites autorisés (vidéos vidIQ).
+
+### 16/12/2026 (nuit) · Studio WATW : montage complet du hors-série
+- Recherche avant illustrations : faits croisés (gouren : serment bras droit plié main levée puis accolade ; schwingen :
+  le vainqueur essuie la sciure du dos ; kourach : veste bleue / verte) et photos libres Wikimedia en références
+  (`studio-watw/.../references/SOURCES.md`). Corrigé : Europe cadets 2014 = **Samokov** (6-11 mai) ; France cadets libre
+  à Nîmes les 23-24 mai 2014.
+- Wikimedia limite fort les requêtes (429) : importer les photos chez Higgsfield par `media_import_url`
+  (Special:FilePath) plutôt que de les télécharger soi-même ; réutiliser les illustrations déjà faites par leur job_id.
+- Filtre de sécurité : un mineur en mawashi seul est refusé (remboursé) ; habiller le personnage.
+- L'IA écrit parfois du texte sur les habits (« FRANCE ») : toujours relire chaque image avant usage.
+- Voix : Corentin préfère la voix Coco 2 générée (ses enregistrements servent de modèle) ; prix réel ≈ 0,15 crédit par
+  tranche d'environ 70 caractères (hors-série complet ≈ 31 crédits). Mots étrangers écrits « à la française » pour la voix.
+- Retours de Corentin (à garder) : voix bien au-dessus de la musique (musique −26 dB, bruitages ≈ −22 dB) ; pas de cercle
+  rouge qui n'entoure rien ; préférer une illustration parlante à un schéma ; chaque image doit montrer ce que dit la voix.
+- Outils : `outils/vox-reel/modele-vox-169.html` (16:9, type `schema`, `data-a`), `caler.py` ; côté studio-watw,
+  `montage/outils/construire.py` + `chapitres.py` fabriquent plan et son d'un chapitre à partir de repères (ligne, pause).
