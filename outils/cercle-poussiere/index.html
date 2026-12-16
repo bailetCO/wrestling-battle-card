@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WBC — Le Cercle de Poussière, duel contre Malik</title>
+<meta name="claude:search" content="Un petit jeu de lutte en 3D sur une plage des Caraïbes : un combat éclair contre Malik, en 3 points ou 45 secondes. On touche la zone du corps qu’il découvre (tête, bras, taille ou jambes) au moment où un anneau doré se referme, et la prise part. Cercle d’or tracé dans le sable, cocotiers, mer turquoise, boutons or et émail.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="cp" id="page" data-etape="charge">
+  <div class="cp-scene" id="scene"></div>
+  <header class="cp-score" aria-label="Score">
+    <div class="cp-cadre">
+      <p class="cp-cote cp-toi"><span>Toi</span><b id="points0">0</b></p>
+      <p class="cp-temps"><svg aria-hidden="true" width="16" height="23" viewBox="0 0 18 26"><path d="M2 2h14M2 24h14M4 2c0 7 10 7 10 11S4 17 4 24M14 2c0 7-10 7-10 11s10 4 10 11" fill="none" stroke="#f6d27a" stroke-width="2" stroke-linecap="round"/><path d="M6 21h6l-3-4z" fill="#f6d27a"/></svg><b id="temps">0:45</b></p>
+      <p class="cp-cote cp-lui"><b id="points1">0</b><span>Malik</span></p>
+    </div>
+  </header>
+  <div class="cp-zones" id="zones"></div>
+  <p class="cp-annonce" id="annonce" aria-live="polite"></p>
+  <p class="cp-aide" id="aide"></p>
+  <div class="cp-voile" id="voile"></div>
+  <section class="cp-carte" id="carte">
+    <p class="cp-sur" id="sur">Lutte de plage</p>
+    <h1 id="titre">Malik</h1>
+    <p class="cp-texte" id="texte"></p>
+    <div class="cp-niveaux" id="niveaux" role="group" aria-label="Force de Malik"></div>
+    <button type="button" class="cp-gemme" id="lancer">Défier</button>
+  </section>
+  <p class="cp-charge" id="charge">Chargement de la plage…</p>
+</main>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

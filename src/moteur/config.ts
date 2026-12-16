@@ -3557,6 +3557,22 @@ export const REGLES = {
     ascendant: { max: 100, priseReussie: 20, contreReussi: 30, priseSubie: -15, bakk: 15 },
     signal: { ascendantMin: 50, grossePrise: 4, chanceOrGrosse: 0.15 },
     passeport: { niveaux: [1, 3, 6, 10, 15], disciples: 5 },
+    // Le Cercle de Poussière (lot 2 ; src/moteur/duel-eclair.ts) : un combat éclair sur la plage, en 3 points ou `dureeS` secondes.
+    // L'adversaire garde quatre zones de son corps ; l'une après l'autre, il en découvre une. Un anneau se resserre sur elle pendant
+    // `ouvertureS` : à `pic` (part de l'ouverture), il la touche. On touche la zone, la prise part (`zones` : les prises de chacune,
+    // à tour de rôle). `parfaitS` : à moins de ces secondes du pic, les deux épaules sont plaquées (3 points) ; l'adversaire fatigue, la
+    // tolérance grandit à chaque échange. Ailleurs dans l'ouverture : mis au sol (1 point). `presqueS` avant ou après : bloqué,
+    // personne ne marque. Zone fermée : `faute` (parts de chaque version) : écrasé ou contré, il marque 1 point. `entreS` : le repos
+    // entre deux ouvertures ; `premiereS` : avant la première, et après chaque échange. Égalité au temps : point en or.
+    duel: {
+      style: 'plage', dureeS: 45, premiereS: 1.1, presqueS: 0.3, pic: 0.6,
+      zones: { tete: ['arrache'], bras: ['bras-roule'], taille: ['ceinture-arriere', 'tour-de-hanche'], jambes: ['double-jambe', 'simple-jambe'] } as Record<'tete' | 'bras' | 'taille' | 'jambes', readonly string[]>,
+      niveaux: [
+        { nom: 'Tranquille', ouvertureS: 2.6, entreS: [0.6, 1.1], parfaitS: [0.1, 0.16, 0.22], faute: { ecrasee: 0.35, contree: 0.2, bloquee: 0.45 } },
+        { nom: 'Sérieux', ouvertureS: 2, entreS: [0.5, 1], parfaitS: [0.08, 0.13, 0.18], faute: { ecrasee: 0.45, contree: 0.25, bloquee: 0.3 } },
+        { nom: 'Redoutable', ouvertureS: 1.5, entreS: [0.4, 0.9], parfaitS: [0.06, 0.1, 0.15], faute: { ecrasee: 0.5, contree: 0.35, bloquee: 0.15 } },
+      ],
+    },
     // La sensation d'impact (lot 0, étape 3 ; src/moteur/impact.ts ; mêmes repères que le pack d'impact de l'arène,
     // orEmail.impact, et que combatChrono.ecran.impact) : à chaque instant fort d'un clip (`instants`, en secondes de
     // clip, par prise et par version), l'image se fige `arretMs`, l'écran tremble `secousseMs` (`secoussePx` au plus, en
