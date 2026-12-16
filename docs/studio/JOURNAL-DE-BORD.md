@@ -941,3 +941,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   vidIQ optimise le clic, pas la vérité ; la demande précise maintenant « histoire vraie qui finit bien, rien de faux »
   et l'app barre les titres signalés faux. Higgsfield : `nano_banana_2` + deux tâches de la bande-annonce en références
   donne bien le style B (~1,5 crédit, rendu en moins de 15 s).
+- 16/12/2026, lot C : tâche « Studio WATW – Usine » (trig_01Dy3CZfYWoRtxuM7UbMvF48) lancée par l'app (fire_trigger).
+  Premier test (« ranger les images ») : la chaîne app → tâche → session → base de l'app marche, mais une tâche créée
+  depuis une session cloud n'emporte ni connecteurs (vidIQ, Higgsfield, pages Claude) ni dépôts : Corentin doit les
+  ajouter à la main sur claude.ai/code/routines. La session s'est arrêtée proprement (statut « erreur », 0 crédit).
+  Découvert aussi : le chef d'orchestre a déjà produit 5 courts « WATW Stories » validés le 13/12 (355 crédits) :
+  rangés dans la médiathèque de l'app ; choix de Corentin : une seule usine WATW, l'app.
