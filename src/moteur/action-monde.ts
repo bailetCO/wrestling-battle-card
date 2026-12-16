@@ -12,7 +12,8 @@ const A = REGLES.monde.action;
 
 /** La pose d'un pantin : voir REGLES.monde.action (haut, penche, angle de chaque pièce). */
 /** `cote` : décalé sur le côté (tailles, positif : vers la gauche de l'attaquant), pour passer la tête à côté de la hanche. */
-export interface PosePantin { haut: number; penche: number; tourne?: number; cote?: number; pieces: Record<string, number> }
+/** `roule` : roulé sur lui-même, autour de la ligne pieds-tête (radians ; clips à deux du lot 1). */
+export interface PosePantin { haut: number; penche: number; tourne?: number; cote?: number; roule?: number; pieces: Record<string, number> }
 /** Les deux lutteurs à un instant de l'action. `ecart` : la distance entre leurs pieds ; `recul` : celui du défenseur (en tailles). */
 export interface PoseAction { ecart: number; recul: number; attaquant: PosePantin; defenseur: PosePantin }
 /** Un personnage près duquel on peut agir : `modele` : il a un modèle 3D chargé. */
