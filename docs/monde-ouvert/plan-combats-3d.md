@@ -91,7 +91,9 @@ cercle (7715 / 1118) : 0:05 pousser puis tirer, 0:10 rotation, 0:27 repousser, 0
 0:42 tirage vers le bas. Garde à deux : 7716 / 1120, 7717. Seul : 7718 / 1121 entrées sur le tapis ; 7719 / 1122
 célébrations et défaites ; 7720 / 1123 sumo ; 7721 / 1124 danses ; 7722 / 1125 entrée de laamb. Inutiles : 1115, 1116.
 
-**Double jambe en 3D d'après la vidéo (15/12/2026), en attente de l'avis de Corentin.** Méthode, à refaire pour chaque prise :
+**Double jambe en 3D d'après la vidéo : validée par Corentin le 15/12/2026** (les 4 versions ; maquette privée :
+https://claude.ai/artifact/P1P8cdYxQU4dVLwrjasbdg). Restent la simple jambe, la ceinture arrière, l'arraché, le tour de
+hanche, le bras roulé, le sprawl et la poussée hors du cercle. Méthode validée, à refaire pour chaque prise :
 1. extraire 10 images par seconde, profil et face (hors dépôt) ;
 2. relever les poses en degrés dans `outils/clips/<prise>.ts` (chaque corps placé par son bassin) ;
 3. `npx tsx outils/clips/ecrire.ts` (les range dans `config.ts`) puis `npx tsx outils/clips/cuire.ts` ;

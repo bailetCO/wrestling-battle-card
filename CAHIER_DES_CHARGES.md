@@ -3152,7 +3152,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   et ascendant sous 50. Une grosse prise (4 points ou plus) ne se contre presque jamais : or une fois sur 0,15.
 - **Passeport** : un tampon par victoire ; maîtrise d'un style en 5 niveaux (1, 3, 6, 10, 15 victoires) ; le maître
   n'accepte le combat qu'après ses 5 disciples battus.
-- **Clip à deux** (14/12, refait d'après les vidéos de Corentin le 15/12, en attente de son avis) : une prise est jouée par
+- **Clip à deux** (14/12, refait d'après les vidéos de Corentin et validé par lui le 15/12) : une prise est jouée par
   les deux lutteurs sur la même horloge, en 4 versions, avec les mains posées sur l'adversaire ou au tapis. Double jambe :
   **réussie** : il prend les deux jambes, soulève l'autre sur son épaule, le renverse sur le dos et le suit ; **écrasée** :
   sprawl, l'attaquant tombe à quatre pattes, le défenseur passe dans son dos ; **contrée** : le défenseur l'enferme, s'assoit,

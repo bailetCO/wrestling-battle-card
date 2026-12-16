@@ -892,4 +892,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   au repos. Réparé : `REGLES.combat3d.clips.gabarit` (mesures relevées dans les modèles). Appris : superposer le squelette de
   calcul au vrai modèle avant de régler des poses, et refaire la mesure pour tout nouveau modèle.
 - La caméra montre maintenant un lutteur porté sur l'épaule en entier.
+- **Corentin a validé les 4 versions le jour même** : la méthode est bonne pour les autres prises.
 
