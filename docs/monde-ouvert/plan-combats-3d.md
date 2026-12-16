@@ -174,6 +174,14 @@ le duel dans le mode Online du Hall** (prompt de lancement : `docs/monde-ouvert/
 code). La tuile du Hall (discussion « Carte du mode Online dans le Hall ») l'appelle telle quelle ; tant que l'écran n'est pas sur main,
 la tuile peut rester « bientôt ».
 
+**Duel en ligne, plan validé par Corentin (16/12/2026, QCM)** : A) les règles à deux et les robots ; B) le réseau, sur le modèle du
+combat au chrono (pas de changement du serveur) ; C) l'écran `ouvrirDuelEclair()`, Or & Émail, aperçu iPhone.
+**Étape A faite le 16/12/2026** : `duelADeux`, `vue`, `niveauDeDivision` (`duel-eclair.ts`, mêmes fonctions qu'en solo avec `qui`),
+réglages `REGLES.combat3d.duel.deux`, tests et robots `tests/duel-deux.test.ts`. Mesures (robots, 120 à 200 duels) : deux bons joueurs,
+37 s en moyenne, 1 duel sur 6 au temps ; une brillante bloquée 1 fois sur 3 par un bon joueur ; « tourner à chaque signe » 42 %,
+« feinter dès que possible » 57 %, « toucher dès que ça s'ouvre » et « ne jamais attaquer » 0 %. À savoir : à niveau de jeu égal, un
+Bronze bat un Maître 9 fois sur 10 (chacun garde la largeur de sa division : choix de Corentin, à revoir s'il le souhaite).
+
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 
 - Ajouter la **position** aux règles du combat (debout au centre, au bord, débordé, au sol). C'est un vrai changement du

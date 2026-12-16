@@ -1033,3 +1033,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   dos du joueur cache le geste à lire.
 - **Validé par Corentin** (« Génial ! »), avec une dernière correction de la garde : le dos plus penché, les mains à la hauteur du bassin
   (un test le mesure). Suite, dans une nouvelle discussion : le duel dans le mode Online du Hall (`docs/monde-ouvert/prompt-duel-en-ligne.md`).
+
+### 16/12/2026 — Le duel éclair à deux, étape A : les règles (discussion « Modes de combat 3D »)
+
+- Réponses de Corentin en QCM : le premier qui touche attaque, signe de 1 s, chaque toucher jugé chez celui qui touche, feinte = un
+  signe avec l'éclat doré, entre amis sans gain (le classé quand tous les nouveaux modes seront prêts), « Mon lutteur », largeur des
+  zones selon la division de chacun, fin de partie comme le combat au chrono. Adresse de l'écran : `ouvrirDuelEclair()`.
+- Fait sans copier la logique : les fonctions du duel prennent `qui` ; `vue(e, qui)` montre le duel à chacun comme s'il était le
+  joueur, pour que l'écran de la maquette serve tel quel. Le duel contre Malik ne change pas (ses 26 tests passent sans retouche).
+- **Leçon (robots)** : des robots trop parfaits mentent. Avec un doigt sans temps de réaction, deux bons joueurs se bloquaient sans fin
+  (une brillante bloquée 8 fois sur 10). Un robot doit avoir un temps pour toucher une zone qui apparaît n'importe où (≈ 0,4 s).
+- **Leçon (course)** : quand « le premier qui touche » gagne, tout ce qui accélère l'un est un avantage caché. Le niveau Redoutable
+  ouvrait ses zones plus vite : le Maître attaquait toujours le premier. Le rythme est maintenant le même pour les deux ; seule la
+  largeur suit la division.

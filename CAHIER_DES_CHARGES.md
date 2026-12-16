@@ -3214,3 +3214,12 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     Malik (Épique, Légendaire, Champion du Monde selon sa force).
   - Règles : `src/moteur/duel-eclair.ts` (écrites pour deux côtés : en ligne, les zones de défense seront celles de l'autre joueur),
     chiffres : `REGLES.combat3d.duel`.
+  - **À deux, en ligne** (Corentin, QCM du 16/12/2026 ; règles faites, réseau et écran à venir ; entre amis, sans gain ; le classé viendra
+    quand tous les nouveaux modes seront prêts) : chacun voit des zones s'ouvrir sur l'autre, au même rythme ; **le premier qui touche
+    attaque**. L'autre voit le signe **1 seconde** (il peut tourner : l'attaque est annulée, ou part dans le vide au dernier moment), puis
+    valide ses zones (4 contre une brillante, encore plus courtes qu'avec l'ordinateur ; 1 à 3 contre une dorée ; 0 ou 1 contre une
+    ratée). **Feinte** : l'autre voit un signe et l'éclat doré ; s'il réagit (il touche ou tourne), il mord : il perd son tour pour tourner,
+    et la vraie zone s'ouvre pour l'attaquant, déjà dorée. La Grande Prise passe à coup sûr. Chacun joue « Mon lutteur ». **Largeur des
+    zones selon la division** de chacun (Bronze et Argent : Tranquille ; Or et Platine : Sérieux ; Diamant et Maître : Redoutable), même
+    contre un joueur d'une autre division. Chaque toucher est jugé sur le téléphone de celui qui touche, l'hôte vérifie et tranche.
+    Déconnexion, abandon, revanche : comme le combat au chrono à deux.

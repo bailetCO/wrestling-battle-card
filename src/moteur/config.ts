@@ -3607,6 +3607,17 @@ export const REGLES = {
         { nom: 'Sérieux', grade: 2, ouvertureS: 1.7, entreS: [0.5, 1], parfaitS: 0.09, passe: 0.7, contre: 0.4, feinte: 0.22, attaqueS: [1.6, 3], signeS: 1, defenseS: 0.92, brillantS: 0.55, qualite: { parfait: 0.14, dore: 0.61 }, mord: 0.65, pivot: 0.35 },
         { nom: 'Redoutable', grade: 3, ouvertureS: 1.28, entreS: [0.4, 0.9], parfaitS: 0.06, passe: 0.56, contre: 0.55, feinte: 0.4, attaqueS: [1, 2.2], signeS: 0.85, defenseS: 0.77, brillantS: 0.6, qualite: { parfait: 0.24, dore: 0.61 }, mord: 0.5, pivot: 0.5 },
       ],
+      // À deux, en ligne (Corentin, QCM du 16/12/2026 ; src/moteur/duel-eclair.ts, `duelADeux`). Chacun voit des zones s'ouvrir sur
+      // l'autre ; le premier qui touche attaque. L'autre voit le signe pendant `signeS` (il peut tourner), puis valide ses zones. Une
+      // feinte se montre comme un signe pendant `feinteS` : s'il réagit (il touche ou tourne), il mord, et la vraie zone s'ouvre pour
+      // l'attaquant, déjà dorée, `mordDuree` fois plus longtemps. Largeur des zones : le niveau de la division de chacun (`divisions`,
+      // index dans `niveaux` ; un joueur garde celui de sa propre division). La Grande Prise passe à coup sûr, sans signe.
+      deux: {
+        signeS: 1, feinteS: 0.6, mordDuree: 1.3,
+        brillant: 0.9, // contre une brillante, chaque zone dure encore moins qu'avec l'ordinateur : presque impossible (Corentin)
+        rythme: 1, // le rythme des zones qui s'ouvrent (index dans `niveaux`) est le même pour les deux : sinon le plus fort ouvre plus vite et attaque le premier
+        divisions: { bronze: 0, argent: 0, or: 1, platine: 1, diamant: 2, maitre: 2 } as Record<string, number>,
+      },
     },
     // La sensation d'impact (lot 0, étape 3 ; src/moteur/impact.ts ; mêmes repères que le pack d'impact de l'arène,
     // orEmail.impact, et que combatChrono.ecran.impact) : à chaque instant fort d'un clip (`instants`, en secondes de
