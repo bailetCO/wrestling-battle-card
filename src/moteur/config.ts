@@ -625,7 +625,9 @@ export const REGLES = {
   // action : 10 s jusqu'au 06/12/2026, 15 s depuis (Corentin).
   // urgent, vibration (05/12/2026, refonte du combat) : les dernières secondes « frappent » (chrono rouge,
   // bords rouges, « Choisis vite ! »), avec une vibration de `vibration` millisecondes par seconde (Android).
-  chrono: { choixCarte: 30, action: 15, sequence: 20, fenetre: 5, combatsSansChrono: 3, urgent: 5, vibration: 40 },
+  // veille (15/12/2026) : combat en ligne, secondes sans activité au bout desquelles on considère que l'application
+  // dormait (téléphone verrouillé, autre application) : au réveil, elle laisse à l'ami tout son délai avant de le remplacer.
+  chrono: { choixCarte: 30, action: 15, sequence: 20, fenetre: 5, combatsSansChrono: 3, urgent: 5, vibration: 40, veille: 5 },
 
   // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après
   // l'autre, chacun `evenementMs` millisecondes (un appui passe au suivant). 29/11/2026.
