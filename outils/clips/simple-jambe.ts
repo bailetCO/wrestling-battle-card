@@ -5,7 +5,7 @@
 // gauche. En jeu, les 4 versions ont le même début : l'écrasée et la contrée sont donc jouées en miroir (gauche et droite
 // échangées), vues de profil c'est le même geste.
 import type { CorpsCle, PoseVideo } from '../../src/moteur/config';
-import { cle, corps, mainsDeux, table, type Effets, type Main, type Meneur } from './releve';
+import { autreCote, cle, corps, mainsDeux, miroir, rond, table, type Effets, type Main, type Meneur } from './releve';
 import { poses as DJ } from './double-jambe';
 
 // L'instant du clip pour un instant de la vidéo : les attentes sont raccourcies, la projection est à la vitesse réelle.
@@ -79,18 +79,6 @@ const reussie: PoseVideo[] = [
   cle(R(11.6), corps(-0.08, 1.18, { dos: 18, buste: 12, tete: 5, tourne: 140, G: [18, -12, 0, 16], D: [16, -12, 0, 14], bG: [25, 55, 8], bD: [25, 55, 8] }),
     corps(0.1, 0.85, { dos: -90, buste: 0, tete: 15, tourne: 150, local: true, D: [78, 10, -20, 10], G: [75, 20, -10, 12], bG: [40, 100, 25], bD: [40, 100, 25] })),
 ];
-
-/** Les pièces d'un corps vu dans un miroir : gauche et droite échangées. */
-const echange = (pieces: Record<string, number>): Record<string, number> =>
-  Object.fromEntries(Object.entries(pieces).map(([n, v]) => [n.endsWith('Gauche') ? n.replace('Gauche', /jambe/i.test(n) ? 'Droite' : 'Droit') : n.replace(/Droite?$/, 'Gauche'), v]));
-const rond = (n: number) => Math.round(n * 100) / 100;
-/** Un corps vu dans un miroir : posé ailleurs, tourné et roulé dans l'autre sens (`tour` : les tours déjà faits). */
-const miroir = (c: CorpsCle, bassin: [number, number], tour = 0): CorpsCle => {
-  const { tourne, roule, ...reste } = c, t = rond(tour - (tourne ?? 0));
-  return { ...reste, bassin: [rond(bassin[0]), rond(bassin[1])], ...(t ? { tourne: t } : {}), ...(roule ? { roule: -roule } : {}), pieces: echange(c.pieces) };
-};
-/** La même pose de l'autre côté de la ligne d'attaque. */
-const autreCote = (p: PoseVideo): PoseVideo => ({ ...p, attaquant: miroir(p.attaquant, [-p.attaquant.bassin[0], p.attaquant.bassin[1]]), defenseur: miroir(p.defenseur, [-p.defenseur.bassin[0], p.defenseur.bassin[1]]) });
 
 /** Un corps de la double jambe repris plus loin sur la ligne d'attaque. */
 const decale = (c: CorpsCle, dz: number): CorpsCle => ({ ...c, bassin: [c.bassin[0], rond(c.bassin[1] + dz)] });

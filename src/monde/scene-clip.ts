@@ -42,6 +42,8 @@ export interface ClipLance {
   figer: (action: string, version: Version, t: number) => void;
   /** Pour les essais : les deux lutteurs affichés (mesurer les vrais os et les vraies semelles). */
   groupes: THREE.Object3D[];
+  /** Pour les essais : la vue de côté (celle du jeu) ou de face. */
+  vue: (v: 'profil' | 'face') => void;
   /** Les deux modèles sont chargés. */
   prets: () => Promise<void>;
   arreter: () => void;
@@ -115,7 +117,7 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
   const ECART0 = F.ecartDepart; // tailles entre les deux au départ (la garde de la double jambe)
   const LARGEUR = 5.2, HAUTEUR = 1.32 * T; // ce que la caméra doit montrer, en mètres
   const VISE_Y = 0.46 * T; // la hauteur visée : un lutteur porté sur l'épaule reste entier dans l'image
-  let instant: { action: string; version: Version; t: number } | null = null, boucle = 0, coup = -1;
+  let instant: { action: string; version: Version; t: number } | null = null, boucle = 0, coup = -1, vueFace = false;
   const poser = () => {
     if (!instant) return;
     const { action, version, t } = instant, eff = impactA(action, version, t, calme);
@@ -135,7 +137,7 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
     // Recule juste assez pour que la scène (LARGEUR m de large, HAUTEUR m de haut) tienne, téléphone debout compris.
     const demiV = THREE.MathUtils.degToRad(camera.fov / 2), demiH = Math.atan(Math.tan(demiV) * camera.aspect);
     const d = Math.max((LARGEUR * largeurVue(action, version, eff.tClip)) / 2 / Math.tan(demiH), HAUTEUR / 2 / Math.tan(demiV)) / (1 + eff.zoom * 2.5);
-    camera.position.set(d * 0.94, 0.95 + d * 0.22, d * 0.34);
+    if (vueFace) camera.position.set(d * 0.12, 0.95 + d * 0.22, -d * 0.98); else camera.position.set(d * 0.94, 0.95 + d * 0.22, d * 0.34);
     camera.lookAt(0, VISE_Y, 0);
     camera.setViewOffset(r.domElement.width, r.domElement.height, eff.secousse[0] * r.getPixelRatio(), eff.secousse[1] * r.getPixelRatio(), r.domElement.width, r.domElement.height);
     // La poussière : relancée à chaque nouvel instant fort, entre les pieds des deux.
@@ -151,6 +153,7 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
   let enCours: { fin: () => void } | null = null;
   return {
     groupes: lutteurs.map((l) => l.g),
+    vue: (v) => { vueFace = v === 'face'; },
     prets: () => Promise.all(charges).then(() => undefined),
     figer: (action, version, t) => { enCours?.fin(); instant = { action, version, t }; poser(); r.render(scene, camera); },
     jouer: (action, version, vitesse = 1) => prechargerPrise(action).then(() => new Promise<void>((ok) => {
