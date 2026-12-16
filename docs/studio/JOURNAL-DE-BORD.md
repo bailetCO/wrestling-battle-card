@@ -947,3 +947,19 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   ajouter à la main sur claude.ai/code/routines. La session s'est arrêtée proprement (statut « erreur », 0 crédit).
   Découvert aussi : le chef d'orchestre a déjà produit 5 courts « WATW Stories » validés le 13/12 (355 crédits) :
   rangés dans la médiathèque de l'app ; choix de Corentin : une seule usine WATW, l'app.
+
+### 16/12/2026 (fin de séance) — Studio WATW construit (lots A à D), branche claude/awesome-ramanujan-tdz938
+- Fait : app « Studio WATW » (https://claude.ai/artifact/YansBoprmqxSFMzVUXBVDw : 5 onglets, idées par Claude à cocher,
+  actions payantes avec devis et plafond, contrôle avant « Prêt », accords modifiables, recherche dans la malle) ; page
+  « WATW · Dépôt des anciens » (https://claude.ai/artifact/YAqZRZqNo5BHzGZLfjkxxM) ; usine = tâche « Studio WATW - Usine 2 »
+  créée par Corentin (trig_0187JbTB1L1R7XbHGTKrGv1c), qui passe toutes les heures et lit ses consignes dans la base de
+  l'app (`config/usine`). Code et docs : studio-watw/app/. Les 5 courts « WATW Stories » du chef d'orchestre sont dans la
+  médiathèque.
+- Appris : une tâche créée par Claude ne garde pas de connecteurs et ne s'édite pas à la main ; une tâche créée par
+  Corentin ne peut être lancée ni par Claude ni par une page (« agents can only fire routines they created ») → passage
+  horaire. Le formulaire de tâche refuse « Créer » sans déclencheur (pas de mode manuel). Les heures des tâches sont en
+  UTC : Corentin vit à Saint-Barth (UTC-4) ; toujours donner et régler les heures en heure SBH.
+- Erreur réparée : un rappel « 16 h » programmé en heure de Paris au lieu de Saint-Barth ; reprogrammé à 16 h SBH.
+- Reste : premier passage réel de l'usine à vérifier ; étape 1 (export Facebook, export de la page par François, Mac
+  relié) ; outil Vox à adapter au 16:9 et au long format avant les épisodes longs ; fusion des branches (studio-watw et
+  jeu) par demande de fusion quand Corentin le voudra.
