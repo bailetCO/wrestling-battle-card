@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { boudins as boudinsDe, enfoncement } from '../src/moteur/corps-solides';
-import { VERSIONS, versionDuDuel, clesVideo, clipExiste, courbe, dureeClip, imageClip, main, poidsMain, pointPiece, poseClip, poserMain, recalage, type Version } from '../src/moteur/clip-a-deux';
+import { VERSIONS, versionDuDuel, versionsDe, clesVideo, clipExiste, courbe, dureeClip, imageClip, main, poidsMain, pointPiece, poseClip, poserMain, recalage, type Version } from '../src/moteur/clip-a-deux';
 
 const C = REGLES.combat3d.clips, G = C.gabarit, DJ = 'double-jambe', SJ = 'simple-jambe', PRISES = Object.keys(C.actions);
 const boudins = (p: Parameters<typeof boudinsDe>[0], z: number, face: number) => boudinsDe(p, z, face, G);
@@ -16,11 +16,11 @@ const ecartMax = (a: object, b: object): number => {
 test('chaque prise relevée est un clip à deux, en 4 versions de durée raisonnable', () => {
   assert.ok(clipExiste(DJ) && clipExiste(SJ));
   assert.equal(clipExiste('inconnue'), false);
-  for (const p of PRISES) for (const v of VERSIONS) { const d = dureeClip(p, v); assert.ok(d > C.actions[p].branche && d < 7.5, `${p}, ${v} : ${d} s`); }
+  for (const p of PRISES) for (const v of versionsDe(p)) { const d = dureeClip(p, v); assert.ok(d > C.actions[p].branche && d < 7.5, `${p}, ${v} : ${d} s`); }
 });
 
 test('les quatre versions suivent la réussie jusqu’à la branche, sans saut, puis chacune la sienne', () => {
-  for (const p of PRISES) for (const v of VERSIONS.filter((x) => x !== 'reussie')) {
+  for (const p of PRISES) for (const v of versionsDe(p).filter((x) => x !== 'reussie')) {
     const B = C.actions[p].branche;
     assert.deepEqual(clesVideo(p, v).filter((c) => c.t <= B), clesVideo(p, 'reussie').filter((c) => c.t <= B), `${p}, ${v}`);
     assert.ok(ecartMax(poseClip(p, v, B + 0.002)!, poseClip(p, v, B)!) < 0.03, `${p}, ${v} : saut à la branche`);
@@ -37,7 +37,7 @@ test('la courbe passe par chaque pose, ne la dépasse jamais et ne s’arrête p
 });
 
 test('aucun saut d’une image à l’autre (30 images par seconde), dans chaque version', () => {
-  for (const prise of PRISES) for (const v of VERSIONS) {
+  for (const prise of PRISES) for (const v of versionsDe(prise)) {
     const fin = dureeClip(prise, v);
     let avant = imageClip(prise, v, 0)!;
     for (let t = 1 / 30; t <= fin; t += 1 / 30) {
@@ -83,7 +83,7 @@ test('les mains se posent et se lèvent en douceur', () => {
 });
 
 test('personne n’est posé au-dessus ni au-dessous du tapis : le point le plus bas le touche, sauf quand il est porté', () => {
-  for (const prise of PRISES) for (const v of VERSIONS) for (let t = 0; t <= dureeClip(prise, v); t += 0.1) {
+  for (const prise of PRISES) for (const v of versionsDe(prise)) for (let t = 0; t <= dureeClip(prise, v); t += 0.1) {
     const p = poseClip(prise, v, t, 1.25)!;
     for (const q of [p.attaquant, p.defenseur]) assert.ok(bas(boudins(q, 0, 0).filter((b) => !b.nom.includes('ras'))) > -1e-6, `${prise}, ${v} à ${t.toFixed(1)} s : sous le tapis`);
   }
@@ -167,7 +167,7 @@ test('simple jambe bloquée (0:19) : les deux se relèvent en garde, séparés',
 
 test('corps solides : à aucun instant les deux corps ne se traversent (les jambes peuvent s’emmêler), et personne ne flotte', () => {
   const jambe = (n: string) => /^(cuisse|tibia|pied)/.test(n), dur = (n: string) => !n.includes('ras');
-  for (const prise of PRISES) for (const v of VERSIONS) for (let t = 0; t <= dureeClip(prise, v) + 1e-9; t += 0.05) {
+  for (const prise of PRISES) for (const v of versionsDe(prise)) for (let t = 0; t <= dureeClip(prise, v) + 1e-9; t += 0.05) {
     const p = imageClip(prise, v, t, 1.25)!, A = boudins(p.attaquant, 0, 0), D = boudins(p.defenseur, p.ecart, Math.PI);
     for (const x of A) for (const y of D) {
       if (!dur(x.nom) || !dur(y.nom) || (jambe(x.nom) && jambe(y.nom))) continue;

@@ -15,7 +15,7 @@ const S = REGLES.monde.action.solide;
 /** Les mesures d'un corps : où sont ses articulations, ses rayons, ses longueurs (facultatif : le corps de référence). */
 export interface Gabarit {
   pivots: { bassin: number; taille: number; cou: number; epaule: { x: number; y: number; z?: number }; coude: number; poignet: number; hanche: { x: number; y: number }; genou: number; cheville: number;
-    coudeX?: number; poignetX?: number; chevilleX?: number; semelle?: number };
+    coudeX?: number; poignetX?: number; chevilleX?: number; semelle?: number; /** De combien l'avant de la semelle est plus haut que le talon, pied « droit » (les chaussures des modèles rebiquent). */ semelleAvant?: number };
   rayons: Record<'bassin' | 'buste' | 'epaules' | 'tete' | 'bras' | 'avantBras' | 'cuisse' | 'tibia' | 'pied', number>;
   longueurs: Record<'bassin' | 'buste' | 'tete' | 'main' | 'pied', number>;
 }
@@ -40,6 +40,20 @@ const BRAS = ['Gauche', 'Droit'] as const;
 
 /** Où est un lutteur : ses pieds (`x`, `z`, en tailles), où il regarde (`face` : 0 vers +z), et s'il a roulé sur lui-même. */
 export interface Place { x?: number; z: number; face: number; roule?: number }
+
+/** Une jambe dans le monde. */
+export interface Membre { hanche: V; genou: V; cheville: V; /** Un vecteur du repère du tibia (avant la cheville), vu du monde. */ tibia: (v: V) => V }
+/** Le pied tourne autour de la cheville : pointe (x), de côté (y, `tournePied`), sur la tranche (z, `roulePied`). */
+const dansPied = (v: V, p: Record<string, number>, cote: string): V => rotX(rotY(rotZ(v, p['roulePied' + cote] ?? 0), p['tournePied' + cote] ?? 0), -(p['pied' + cote] ?? 0));
+/** Une jambe dans le monde : ses articulations et l'orientation du tibia (pour poser le pied : appuis.ts). */
+export function jambeMonde(pose: PosePantin, z: number, face: number, gabarit: Gabarit, cote: 'Gauche' | 'Droit'): Membre {
+  const P = gabarit.pivots, p = pose.pieces, sx = cote === 'Gauche' ? 1 : -1, J = cote === 'Droit' ? 'Droite' : 'Gauche';
+  const tourner = (v: V): V => rotY(rotX(pose.roule ? rotY(v, pose.roule) : v, pose.penche), face + (pose.tourne ?? 0));
+  const monde = (v: V): V => plus(tourner(v), [pose.cote ?? 0, pose.haut, z]);
+  const ej = p['ecarteJambe' + J] ?? 0, j1 = -(p['jambe' + J] ?? 0), pli = p['tibia' + cote] ?? 0, haut = (v: V): V => rotX(rotZ(v, sx * ej), j1);
+  const hanche: V = [sx * P.hanche.x, P.hanche.y, 0], genou = plus(hanche, haut([0, -P.genou, 0])), cheville = plus(genou, haut(rotX([sx * (P.chevilleX ?? 0), -P.cheville, 0], pli)));
+  return { hanche: monde(hanche), genou: monde(genou), cheville: monde(cheville), tibia: (v) => tourner(haut(rotX(v, pli))) };
+}
 
 /**
  * Les boudins d'un lutteur, en tailles. `z` : où sont ses pieds sur la ligne d'attaque ; `face` : 0 s'il regarde
@@ -75,8 +89,8 @@ export function boudins(pose: PosePantin, z: number | Place, face = 0, gabarit: 
     const genou = plus(hanche, haut([0, -P.genou, 0], ej, j1)), cheville = plus(genou, haut(rotX([sx * (P.chevilleX ?? 0), -P.cheville, 0], pli), ej, j1));
     ajoute('cuisse' + cote, hanche, genou, R.cuisse);
     ajoute('tibia' + cote, genou, cheville, R.tibia);
-    const pied = (v: V): V => plus(cheville, haut(rotX(v, pli - ang('pied' + cote)), ej, j1)), semelle = -(P.semelle ?? 0);
-    ajoute('pied' + cote, pied([0, semelle, 0]), pied([0, semelle, L.pied]), R.pied);
+    const pied = (v: V): V => plus(cheville, haut(rotX(dansPied(v, p, cote), pli), ej, j1)), semelle = -(P.semelle ?? 0);
+    ajoute('pied' + cote, pied([0, semelle, 0]), pied([0, semelle + (P.semelleAvant ?? 0), L.pied]), R.pied);
   }
   return sortie;
 }

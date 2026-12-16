@@ -28,3 +28,17 @@ export interface Main { qui: 'attaquant' | 'defenseur'; main: 'Gauche' | 'Droit'
 /** Les deux mains d'un lutteur sur l'autre, pendant une version (instants de la vidéo). */
 export const mainsDeux = <V extends string>(instant: Record<V, (v: number) => number>) => (v: V, qui: Main['qui'], g: string, d: string, part: number, de: number, a: number, leve = 0): Main[] =>
   ([['Gauche', g], ['Droit', d]] as const).map(([main, cible]) => ({ qui, main, cible, part, de: Math.round(instant[v](de) * 100) / 100, a: a > 90 ? 9 : Math.round(instant[v](a) * 100) / 100, fondu: 0.16, ...(leve ? { leve } : {}), versions: [v] }));
+
+/** L'instant du clip pour un instant de la vidéo (secondes depuis le début du passage), par des repères [vidéo, clip]. */
+export const table = (paires: [number, number][]) => (v: number): number => {
+  const k = paires.findIndex(([x]) => x >= v), i = Math.max(1, k < 0 ? paires.length - 1 : k);
+  const [a, x] = paires[i - 1], [b, y] = paires[i];
+  return x + ((v - a) * (y - x)) / (b - a);
+};
+type ParVersion<T> = Partial<Record<'reussie' | 'bloquee' | 'contree' | 'ecrasee', T>>;
+/** Celui des deux qui pousse l'autre quand les corps se touchent. */
+export type Meneur = ParVersion<'attaquant' | 'defenseur'>;
+/** En secondes de clip : les impacts, les ralentis [début, fin, vitesse], les vues élargies [début, fin, largeur]. */
+export interface Effets { instants: ParVersion<number[]>; ralentis?: ParVersion<[number, number, number][]>; vues?: ParVersion<[number, number, number][]> }
+/** Une prise relevée (outils/clips/<prise>.ts). */
+export interface Prise { branche: number; mains: Main[]; meneur: Meneur; effets: Effets; poses: { reussie: PoseVideo[] } & ParVersion<PoseVideo[]> }

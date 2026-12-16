@@ -10,11 +10,14 @@
 import { REGLES, type CorpsCle, type PoseVideo } from './config';
 import type { PoseAction, PosePantin } from './action-monde';
 import { boudins, degagerBras, enfoncement, type Boudin } from './corps-solides';
+import { chutes, hauteurChute, lisserJambes, pasLeves, poserPieds, rebond, secousse } from './appuis';
 
 const C = REGLES.combat3d.clips;
 export type Version = 'reussie' | 'bloquee' | 'contree' | 'ecrasee';
 /** `ecrasee` : la défense (Corentin, 14/12) ; `bloquee` : même famille, personne ne marque (voir versionDuDuel). */
 export const VERSIONS: readonly Version[] = ['reussie', 'bloquee', 'contree', 'ecrasee'];
+/** Les versions relevées d'une prise (un geste de poussée n'en a qu'une). */
+export const versionsDe = (action: string): readonly Version[] => VERSIONS.filter((v) => REGLES.combat3d.clips.actions[action]?.poses[v]?.length);
 
 /** L'issue d'un duel du combat : l'attaque passe, la défense gagne, le contre gagne, même famille sans point, ou rien. */
 export type IssueDuel = 'attaque' | 'defense' | 'contre' | 'memeFamille' | 'rien';
@@ -41,7 +44,7 @@ export const clipExiste = (action: string): boolean => !!C.actions[action];
 /** Les poses clés d'une version : la réussie en entier ; les autres, la réussie jusqu'à la `branche`, puis les leurs. */
 export function clesVideo(action: string, version: Version): readonly PoseVideo[] {
   const c = C.actions[action], v = c.poses;
-  return version === 'reussie' ? v.reussie : [...v.reussie.filter((p) => p.t <= c.branche + 1e-9), ...v[version]];
+  return version === 'reussie' || !v[version] ? v.reussie : [...v.reussie.filter((p) => p.t <= c.branche + 1e-9), ...(v[version] ?? [])];
 }
 /** La valeur à l'instant `t` d'une courbe qui passe par les points (ts, vs), sans dépasser ni s'arrêter. */
 export function courbe(ts: readonly number[], vs: readonly number[], t: number): number {
@@ -61,23 +64,44 @@ export function courbe(ts: readonly number[], vs: readonly number[], t: number):
 /** Les mesures des vrais modèles à squelette (les mains se posent là où on les voit). */
 const G = C.gabarit;
 const BASSIN = G.pivots.bassin;
-/** De combien le point le plus bas du corps (sans les bras) est sous ses pieds : le `haut` qui le pose sur le tapis. */
-const hautAuSol = (p: PosePantin) => p.haut - Math.min(...boudins(p, 0, 0, G).filter((b) => !b.nom.includes('ras')).flatMap((b) => [b.a[1] - b.r, b.b[1] - b.r]));
-function corpsVideo(ts: readonly number[], cs: readonly CorpsCle[], t: number, face: number): { p: PosePantin; z: number } {
-  const v = (f: (c: CorpsCle) => number) => courbe(ts, cs.map(f), t);
-  const pieces: Record<string, number> = {};
-  for (const n of new Set(cs.flatMap((c) => Object.keys(c.pieces)))) pieces[n] = v((c) => c.pieces[n] ?? 0);
-  const penche = v((c) => c.penche), tourne = v((c) => c.tourne ?? 0), roule = v((c) => c.roule ?? 0), a = face + tourne;
-  // Du bassin aux pieds (le repère des corps) : le bassin est à BASSIN au-dessus des pieds, le long du corps penché.
-  const p: PosePantin = { haut: 0, penche, tourne, roule, cote: v((c) => c.bassin[0]) - BASSIN * Math.sin(penche) * Math.sin(a), pieces };
-  const sol = hautAuSol(p), porte = v((c) => (c.y === undefined ? 0 : 1));
-  // Porté : la hauteur écrite du bassin ; sinon posé sur le tapis ; entre les deux, on passe de l'un à l'autre.
-  const auSol = (c: CorpsCle) => { const q: PosePantin = { haut: 0, penche: c.penche, roule: c.roule, pieces: c.pieces }; return hautAuSol(q) + BASSIN * Math.cos(c.penche); };
-  if (porte > 0) p.haut = Math.max(sol, entre(sol, v((c) => c.y ?? auSol(c)) - BASSIN * Math.cos(penche), porte)); else p.haut = sol;
-  return { p, z: v((c) => c.bassin[1]) - BASSIN * Math.sin(penche) * Math.cos(a) };
+/** La hauteur du bassin d'une pose clé posée sur le tapis. */
+const bassinAuSol = (c: CorpsCle) => poserPieds({ haut: 0, penche: c.penche, roule: c.roule, pieces: c.pieces }, 0, 0).haut + BASSIN * Math.cos(c.penche);
+const hauteurs = new WeakMap<CorpsCle, number>(); // calculée une fois par pose clé
+const bassinPose = (c: CorpsCle) => { let h = hauteurs.get(c); if (h === undefined) { h = bassinAuSol(c); hauteurs.set(c, h); } return h; };
+/** Un corps à l'instant `t`, ses jambes moyennées avec les instants voisins. */
+function corpsVideo(ts: readonly number[], t: number, garde: (u: number) => Corps): { p: PosePantin; z: number } {
+  const n = C.appuis.lisse, ici = garde(t), autres: [PosePantin, number][] = [[ici.p, n + 1]];
+  for (let k = 1; k <= n; k++) for (const s of [-1, 1]) autres.push([garde(Math.min(ts[ts.length - 1], Math.max(0, t + (s * k) / 60))).p, n + 1 - k]);
+  return { p: lisserJambes(autres, ici.porte), z: ici.z };
 }
-function poseVideo(cles: readonly PoseVideo[], t: number, ecartDepart: number): PoseAction {
-  const ts = cles.map((c) => c.t), A = corpsVideo(ts, cles.map((c) => c.attaquant), t, 0), D = corpsVideo(ts, cles.map((c) => c.defenseur), t, Math.PI);
+interface Corps { p: PosePantin; z: number; porte: number }
+function corpsBrut(ts: readonly number[], cs: readonly CorpsCle[], t: number, face: number): Corps {
+  const v = (f: (c: CorpsCle) => number, a = t) => courbe(ts, cs.map(f), a), porte = v((c) => (c.y === undefined ? 0 : 1)), K = C.physique;
+  // Porté, il subit : sa tête et ses membres suivent le mouvement avec un petit retard ; après une chute, ils ballottent.
+  const tombe = chutes(ts, cs, bassinPose), retard = t - K.retardS * porte, bal = secousse(tombe, t);
+  const pieces: Record<string, number> = {};
+  for (const n of new Set(cs.flatMap((c) => Object.keys(c.pieces)))) pieces[n] = v((c) => c.pieces[n] ?? 0, retard) + (K.ballotte.some((x) => n.startsWith(x)) ? bal : 0);
+  for (const n of ['tibiaGauche', 'tibiaDroit']) if (n in pieces) pieces[n] = Math.max(0, pieces[n]);
+  // Du bassin aux pieds (le repère des corps) : le bassin est à BASSIN au-dessus des pieds, le long du corps penché.
+  const place = (u: number, pc: Record<string, number>) => {
+    const penche = v((c) => c.penche, u), tourne = v((c) => c.tourne ?? 0, u), roule = v((c) => c.roule ?? 0, u), a = face + tourne;
+    return { p: { haut: 0, penche, tourne, roule, cote: v((c) => c.bassin[0], u) - BASSIN * Math.sin(penche) * Math.sin(a), pieces: pc } as PosePantin, z: v((c) => c.bassin[1], u) - BASSIN * Math.sin(penche) * Math.cos(a) };
+  };
+  const { p: brut, z } = place(t, pieces), penche = brut.penche, h = 0.05;
+  const jambes = (u: number) => Object.fromEntries(Object.keys(pieces).filter((n) => /ambe|tibia/.test(n)).map((n) => [n, v((c) => c.pieces[n] ?? 0, u)]));
+  const pas = pasLeves(place(t - h, jambes(t - h)), place(t + h, jambes(t + h)), face, 2 * h);
+  // Porté : la hauteur écrite du bassin (en chute : elle accélère jusqu'au tapis) ; sinon posé, les pieds à plat.
+  const chute = hauteurChute(tombe, t), y = chute ?? (porte > 0 ? v((c) => c.y ?? bassinPose(c)) : 0);
+  const tenu = chute === null ? porte : 1, saut = rebond(tombe, t), p = poserPieds(brut, tenu, y - BASSIN * Math.cos(penche), pas);
+  p.haut += saut;
+  return { p, z, porte: saut > 0 ? 1 : tenu };
+}
+function poseVideo(cles: readonly PoseVideo[], t: number, ecartDepart: number, r: Map<string, Corps>): PoseAction {
+  const ts = cles.map((c) => c.t), un = (qui: Qui, face: number) => {
+    const cs = cles.map((c) => c[qui]);
+    return corpsVideo(ts, t, (u) => { const n = qui + u.toFixed(5); let b = r.get(n); if (!b) r.set(n, (b = corpsBrut(ts, cs, Number(u.toFixed(5)), face))); return b; });
+  };
+  const A = un('attaquant', 0), D = un('defenseur', Math.PI);
   return { ecart: D.z - A.z, recul: D.z - ecartDepart, attaquant: A.p, defenseur: D.p };
 }
 
@@ -86,7 +110,24 @@ export const dureeClip = (action: string, version: Version): number => (C.action
 
 /** Les deux lutteurs à l'instant `t` d'une version (null : prise inconnue). Après la fin : la dernière pose. */
 export function poseClip(action: string, version: Version, t: number, ecartDepart = 1): PoseAction | null {
-  return C.actions[action] ? poseVideo(clesVideo(action, version), t, ecartDepart) : null;
+  return C.actions[action] ? garder(action, `pose ${version} ${ecartDepart} ${t.toFixed(5)}`, () => poseVideo(clesVideo(action, version), Number(t.toFixed(5)), ecartDepart, bruts(action, version))) : null;
+}
+/** Les instants déjà calculés : une image regarde ses voisins (poussée et bras lissés), souvent les mêmes d'une image à l'autre. */
+const reserve = new WeakMap<object, Map<string, PoseAction>>();
+const corpsBruts = new WeakMap<object, Map<string, Corps>>();
+function bruts(action: string, version: Version): Map<string, Corps> {
+  const de = C.actions[action].poses[version] ?? C.actions[action].poses.reussie;
+  let r = corpsBruts.get(de);
+  if (!r || r.size > 8000) corpsBruts.set(de, (r = new Map()));
+  return r;
+}
+function garder(action: string, cle: string, calcul: () => PoseAction): PoseAction {
+  const de = C.actions[action].poses;
+  let r = reserve.get(de);
+  if (!r || r.size > 4000) reserve.set(de, (r = new Map()));
+  let p = r.get(cle);
+  if (!p) r.set(cle, (p = calcul()));
+  return p;
 }
 
 /**
@@ -251,8 +292,10 @@ export function imageClip(action: string, version: Version, t: number, ecartDepa
   return { ...ici, attaquant: lisser('attaquant'), defenseur: lisser('defenseur') };
 }
 function imageBrute(action: string, version: Version, t: number, ecartDepart: number): PoseAction | null {
-  const pose = poseClip(action, version, t, ecartDepart), c = C.actions[action];
-  if (!pose || !c) return pose;
+  return C.actions[action] ? garder(action, `image ${version} ${ecartDepart} ${t.toFixed(5)}`, () => calculerImage(action, version, Number(t.toFixed(5)), ecartDepart)) : null;
+}
+function calculerImage(action: string, version: Version, t: number, ecartDepart: number): PoseAction {
+  const pose = poseClip(action, version, t, ecartDepart)!, c = C.actions[action];
   const fin = dureeClip(action, version), ici = Math.min(Math.max(t, 0), fin), meneur: Qui = c.meneur[version] ?? 'attaquant';
   const base = (u: number) => {
     if (u < 0 || u > fin) return null;

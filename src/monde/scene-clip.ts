@@ -40,6 +40,8 @@ export interface ClipLance {
   jouer: (action: string, version: Version, vitesse?: number) => Promise<void>;
   /** Pour les essais et les photos : montre l'instant `t` (temps réel) d'une version, sans la jouer. */
   figer: (action: string, version: Version, t: number) => void;
+  /** Pour les essais : les deux lutteurs affichés (mesurer les vrais os et les vraies semelles). */
+  groupes: THREE.Object3D[];
   /** Les deux modèles sont chargés. */
   prets: () => Promise<void>;
   arreter: () => void;
@@ -148,6 +150,7 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
 
   let enCours: { fin: () => void } | null = null;
   return {
+    groupes: lutteurs.map((l) => l.g),
     prets: () => Promise.all(charges).then(() => undefined),
     figer: (action, version, t) => { enCours?.fin(); instant = { action, version, t }; poser(); r.render(scene, camera); },
     jouer: (action, version, vitesse = 1) => prechargerPrise(action).then(() => new Promise<void>((ok) => {

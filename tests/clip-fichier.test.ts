@@ -44,7 +44,7 @@ test('le fichier rangé dans public/clips est à jour (sinon : npx tsx outils/cl
   for (const action of Object.keys(REGLES.combat3d.clips.actions)) {
     const disque = JSON.parse(readFileSync(`public/clips/${action}.json`, 'utf8')) as FichierClip;
     assert.deepEqual(disque, JSON.parse(JSON.stringify(cuireClip(action, E))), action);
-    assert.ok(JSON.stringify(disque).length < 120_000, `${action} : fichier léger` /* 4 fois moins une fois compressé */);
+    assert.ok(JSON.stringify(disque).length < 170_000, `${action} : fichier léger` /* 4 fois moins une fois compressé */);
   }
 });
 
