@@ -100,7 +100,9 @@ agents (un par prise), relues par d'autres face aux vidéos, corrigées, puis re
 bras roulé (filmés de profil seulement : la profondeur est déduite). Contrôle d'ensemble : `tests/prises-lot1.test.ts`.
 
 **16/12/2026 : 22 scènes solo ajoutées à la même maquette** (onglet « Scènes solo ») : 5 entrées, 5 victoires, 3 défaites, 4 sumo,
-5 laamb. Même méthode, un agent par famille puis un relecteur. **En attente de l'avis de Corentin.** À savoir : l'acrobatie de
+5 laamb. Même méthode, un agent par famille puis un relecteur. **Validées par Corentin le 16/12/2026** (« masterclass, je valide »),
+avec une correction : les danses 1, 2 et 3 du laamb sont une seule et même danse. Elles sont réunies (`laamb-danse`, 14 s, un seul plan
+de la vidéo) et la 4e s'appelle « Frappe au sol » (`laamb-frappe`) : 20 scènes solo en tout. À savoir : l'acrobatie de
 victoire est filmée sur le partenaire en rouge, mais jouée par le lutteur bleu ; la branche et la bouteille des danses de laamb, ainsi
 que les expressions du visage, ne sont pas montrées ; les longues attentes des vidéos sont raccourcies ; le 3e lever du shiko n'est
 pas repris. Si un jour ces scènes s'enchaînent avec d'autres : couper net, car certains angles finissent avec un tour de plus.

@@ -3606,10 +3606,8 @@ export const REGLES = {
         'sumo-depart': { reussie: [] },
         'sumo-poussees': { reussie: [] },
         'laamb-entree': { reussie: [] },
-        'laamb-danse-1': { reussie: [] },
-        'laamb-danse-2': { reussie: [] },
-        'laamb-danse-3': { reussie: [] },
-        'laamb-danse-4': { reussie: [2.52] },
+        'laamb-danse': { reussie: [] },
+        'laamb-frappe': { reussie: [2.52] },
       } as Record<string, Record<string, number[]>>,
       ralentis: {
         'double-jambe': { contree: [[2.7, 3.3, 0.5]] },

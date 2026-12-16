@@ -23,7 +23,7 @@ import * as entreeDoubleRoue from './entree-double-roue';
 import * as victoireBras from './victoire-bras';
 import * as victoireSol from './victoire-sol';
 import * as victoirePoings from './victoire-poings';
-import * as victoireMartele from './victoire-appel';
+import * as victoireAppel from './victoire-appel';
 import * as victoireAcrobatie from './victoire-acrobatie';
 import * as defaiteDos from './defaite-dos';
 import * as defaiteGenoux from './defaite-genoux';
@@ -33,13 +33,11 @@ import * as sumoShikoHaut from './sumo-shiko-haut';
 import * as sumoDepart from './sumo-depart';
 import * as sumoPoussees from './sumo-poussees';
 import * as laambEntree from './laamb-entree';
-import * as laambDanse1 from './laamb-danse-1';
-import * as laambDanse2 from './laamb-danse-2';
-import * as laambDanse3 from './laamb-danse-3';
-import * as laambDanse4 from './laamb-danse-4';
+import * as laambDanse from './laamb-danse';
+import * as laambFrappe from './laamb-frappe';
 import type { Effets, Prise } from './releve';
 
-const PRISES: Record<string, Prise> = { 'double-jambe': doubleJambe, 'simple-jambe': simpleJambe, 'ceinture-arriere': ceintureArriere, 'arrache': arrache, 'tour-de-hanche': tourDeHanche, 'bras-roule': brasRoule, 'sprawl': sprawl, 'poussee-tirer': pousseeTirer, 'poussee-rotation': pousseeRotation, 'poussee-repousser': pousseeRepousser, 'poussee-subir': pousseeSubir, 'poussee-bras': pousseeBras, 'poussee-bas': pousseeBas, 'entree-salut': entreeSalut, 'entree-bras': entreeBras, 'entree-doigt': entreeDoigt, 'entree-roue': entreeRoue, 'entree-double-roue': entreeDoubleRoue, 'victoire-bras': victoireBras, 'victoire-sol': victoireSol, 'victoire-poings': victoirePoings, 'victoire-appel': victoireMartele, 'victoire-acrobatie': victoireAcrobatie, 'defaite-dos': defaiteDos, 'defaite-genoux': defaiteGenoux, 'defaite-effondre': defaiteEffondre, 'sumo-shiko': sumoShiko, 'sumo-shiko-haut': sumoShikoHaut, 'sumo-depart': sumoDepart, 'sumo-poussees': sumoPoussees, 'laamb-entree': laambEntree, 'laamb-danse-1': laambDanse1, 'laamb-danse-2': laambDanse2, 'laamb-danse-3': laambDanse3, 'laamb-danse-4': laambDanse4 };
+const PRISES: Record<string, Prise> = { 'double-jambe': doubleJambe, 'simple-jambe': simpleJambe, 'ceinture-arriere': ceintureArriere, 'arrache': arrache, 'tour-de-hanche': tourDeHanche, 'bras-roule': brasRoule, 'sprawl': sprawl, 'poussee-tirer': pousseeTirer, 'poussee-rotation': pousseeRotation, 'poussee-repousser': pousseeRepousser, 'poussee-subir': pousseeSubir, 'poussee-bras': pousseeBras, 'poussee-bas': pousseeBas, 'entree-salut': entreeSalut, 'entree-bras': entreeBras, 'entree-doigt': entreeDoigt, 'entree-roue': entreeRoue, 'entree-double-roue': entreeDoubleRoue, 'victoire-bras': victoireBras, 'victoire-sol': victoireSol, 'victoire-poings': victoirePoings, 'victoire-appel': victoireAppel, 'victoire-acrobatie': victoireAcrobatie, 'defaite-dos': defaiteDos, 'defaite-genoux': defaiteGenoux, 'defaite-effondre': defaiteEffondre, 'sumo-shiko': sumoShiko, 'sumo-shiko-haut': sumoShikoHaut, 'sumo-depart': sumoDepart, 'sumo-poussees': sumoPoussees, 'laamb-entree': laambEntree, 'laamb-danse': laambDanse, 'laamb-frappe': laambFrappe };
 const js = (o: unknown): string => Array.isArray(o) ? `[${o.map(js).join(', ')}]` : o && typeof o === 'object'
   ? `{ ${Object.entries(o).map(([k, v]) => `${k}: ${js(v)}`).join(', ')} }` : typeof o === 'string' ? `'${o}'` : String(Object.is(o, -0) ? 0 : o);
 const P = '    ', fichier = 'src/moteur/clips-releves.ts', reglages = 'src/moteur/config.ts';

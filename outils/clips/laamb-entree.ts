@@ -1,7 +1,7 @@
 // Lutte sénégalaise, l'entrée du lutteur (16/12/2026) : vidéo de profil et vidéo de face du rituel laamb.
 // Il arrive en marchant, lève le bras droit, index pointé, vers le public, se retourne en levant le gauche, ramène la main à la bouche
 // pour crier, relève le bras, jette ce qu'il tient derrière lui, puis avance sur la caméra et la pointe du doigt.
-// Ce fichier porte aussi `danser`, l'aide des cinq scènes laamb : on écrit le bassin, les appuis (où et quand chaque pied se pose)
+// Ce fichier porte aussi `danser`, l'aide des trois scènes laamb : on écrit le bassin, les appuis (où et quand chaque pied se pose)
 // et la direction des bras telle qu'on la voit à l'image ; elle calcule les angles, et le pied posé reste à sa place.
 import type { PoseEcrite } from '../../src/moteur/clips-releves';
 import { REGLES } from '../../src/moteur/config';
@@ -9,7 +9,7 @@ import { courbe } from '../../src/moteur/clip-a-deux';
 import { jambeMonde } from '../../src/moteur/corps-solides';
 import { corps, rond, seul, table, type Effets, type Main, type Meneur } from './releve';
 
-// ---------- La danse (les cinq scènes) ----------
+// ---------- La danse (les trois scènes) ----------
 /** Un bras vu à l'image : direction du bras puis de l'avant-bras, chacune [vers la gauche de l'image, vers le haut, vers la caméra]. */
 export type Bras = [number, number, number, number, number, number];
 /** Le corps : bassin (x, z) à la hauteur `h` (0,53 debout ; 0,45 bien fléchi), angles en degrés comme dans releve.ts.

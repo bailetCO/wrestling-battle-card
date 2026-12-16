@@ -92,10 +92,8 @@ const SOLOS: typeof PRISES = {
   ] },
   laamb: { nom: 'Laamb', scenes: [
     geste('Entrée', 'laamb-entree', 'Il salue le public, l’index levé, se retourne, porte la main à sa bouche, puis pointe vers nous.'),
-    geste('Danse 1', 'laamb-danse-1', 'Il entre en dansant, la tête haute, tourne sur lui-même et finit les bras grands ouverts.'),
-    geste('Danse 2', 'laamb-danse-2', 'Il avance les bras levés, brandit le poing, fouette l’air deux fois, puis recule, la main à la bouche.'),
-    geste('Danse 3', 'laamb-danse-3', 'Il se balance, lève les mains devant son visage, puis un bras au-dessus de sa tête renversée.'),
-    geste('Danse 4', 'laamb-danse-4', 'Il avance en levant les deux bras, plonge frapper le sol du poing, puis se redresse fièrement.'),
+    geste('La danse', 'laamb-danse', 'Il entre en dansant, tourne, avance et fouette l’air deux fois, puis se balance et lève un bras au ciel.'),
+    geste('Frappe au sol', 'laamb-frappe', 'Il avance en levant les deux bras, plonge frapper le sol du poing, puis se redresse fièrement.'),
   ] },
 };
 const FAMILLES = { 'Les prises': PRISES, 'Scènes solo': SOLOS };

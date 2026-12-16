@@ -947,3 +947,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   restaient figés au démarrage, même recopiés. Contourné sans toucher au système : Node
   lit le TypeScript avec le traducteur de `rolldown`, déjà là pour vite (`~/Projects/wbc-lot1-travail/kit/ts.mjs` : suite complète 2433
   sur 2433, en 9 minutes), et les photos passent par Chrome. Cause à vérifier ; un redémarrage du Mac est à essayer.
+- **Validé par Corentin le jour même**, avec une correction : les « danses 1, 2, 3 » du laamb n'en faisaient qu'une. On avait coupé un
+  plan filmé d'une traite. **Leçon** : un plan sans coupure dans la vidéo est une seule scène, sauf si Corentin dit le contraire.

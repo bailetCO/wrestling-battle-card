@@ -10,7 +10,7 @@ const C = REGLES.combat3d.clips, G = C.gabarit;
 const PRISES = ['double-jambe', 'simple-jambe', 'ceinture-arriere', 'arrache', 'tour-de-hanche', 'bras-roule', 'sprawl'];
 const GESTES = ['poussee-tirer', 'poussee-rotation', 'poussee-repousser', 'poussee-subir', 'poussee-bras', 'poussee-bas'];
 const DEBOUT = ['entree-salut', 'entree-bras', 'entree-doigt', 'entree-roue', 'entree-double-roue', 'victoire-bras', 'victoire-sol', 'victoire-poings', 'victoire-appel', 'victoire-acrobatie',
-  'laamb-entree', 'laamb-danse-1', 'laamb-danse-2', 'laamb-danse-3', 'laamb-danse-4'];
+  'laamb-entree', 'laamb-danse', 'laamb-frappe'];
 const BAS = ['sumo-shiko', 'sumo-shiko-haut', 'sumo-depart', 'sumo-poussees']; // jambes pliées, buste haut
 const AU_SOL = ['defaite-dos', 'defaite-genoux', 'defaite-effondre'];
 const SOLOS = [...DEBOUT, ...BAS, ...AU_SOL];
@@ -22,7 +22,7 @@ function fin(action: string, version: Version) {
   return { A: A[1], D: D[1], ecart: Math.hypot(A[0] - D[0], A[2] - D[2]) };
 }
 
-test('toutes les scènes du lot 1 sont là : sept prises en 4 versions, six gestes de poussée et 22 scènes solo en une', () => {
+test('toutes les scènes du lot 1 sont là : sept prises en 4 versions, six gestes de poussée et 20 scènes solo en une', () => {
   assert.deepEqual(Object.keys(ACTIONS).sort(), [...PRISES, ...GESTES, ...SOLOS].sort());
   for (const p of PRISES) assert.deepEqual([...versionsDe(p)], [...VERSIONS], p);
   for (const p of [...GESTES, ...SOLOS]) assert.deepEqual([...versionsDe(p)], ['reussie'], p);
@@ -56,7 +56,7 @@ test('les mains : fermées sur l’autre, à plat sur le tapis, à demi fermées
 test('scènes solo : courtes, et finies comme sur la vidéo', () => {
   for (const p of SOLOS) {
     const d = dureeClip(p, 'reussie'), b = boudins(imageClip(p, 'reussie', d, 1.25)!.attaquant, 0, 0, G).find((x) => x.nom === 'buste')!, y = (b.a[1] + b.b[1]) / 2;
-    assert.ok(d >= 3 && d <= 7.5, `${p} : ${d} s`);
+    assert.ok(d >= 3 && d <= (p === 'laamb-danse' ? 15 : 7.5), `${p} : ${d} s`); // la danse du laamb est d’une seule traite, comme sur la vidéo
     if (DEBOUT.includes(p)) assert.ok(y > 0.45, `${p} finit debout : ${y}`);
     if (BAS.includes(p)) assert.ok(y > 0.38, `${p} finit bas sur ses jambes : ${y}`);
     if (AU_SOL.includes(p)) assert.ok(y < 0.3, `${p} finit au sol : ${y}`);

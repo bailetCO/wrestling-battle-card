@@ -17,7 +17,7 @@ const ecartMax = (a: object, b: object): number => {
 test('chaque prise relevée est un clip à deux, en 4 versions de durée raisonnable', () => {
   assert.ok(clipExiste(DJ) && clipExiste(SJ));
   assert.equal(clipExiste('inconnue'), false);
-  for (const p of PRISES) for (const v of versionsDe(p)) { const d = dureeClip(p, v); assert.ok(d > ACTIONS[p].branche && d < 7.5, `${p}, ${v} : ${d} s`); }
+  for (const p of PRISES) for (const v of versionsDe(p)) { const d = dureeClip(p, v); assert.ok(d > ACTIONS[p].branche && d < (p === 'laamb-danse' ? 15 : 7.5), `${p}, ${v} : ${d} s`); }
 });
 
 test('les quatre versions suivent la réussie jusqu’à la branche, sans saut, puis chacune la sienne', () => {

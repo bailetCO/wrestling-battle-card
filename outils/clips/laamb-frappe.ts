@@ -1,4 +1,4 @@
-// Lutte sénégalaise, danse 4 (16/12/2026) : vidéo de profil et vidéo de face du rituel laamb.
+// Lutte sénégalaise, la frappe au sol (16/12/2026) : vidéo de profil et vidéo de face du rituel laamb.
 // Il lance le bras, jette la branche, puis avance à grands pas en levant les deux bras, plonge frapper le sol du poing droit, l'autre
 // bras haut derrière lui, et se redresse fièrement face au public. La branche n'est pas montrée.
 // L'aide `danser` (bassin, appuis, direction des bras) est dans laamb-entree.ts.

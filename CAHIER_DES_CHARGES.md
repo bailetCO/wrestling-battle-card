@@ -3169,10 +3169,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   corps porté suit avec un léger retard, sa chute accélère, puis il rebondit un peu. **Mains** (`.clips.doigts`) : elles se
   ferment sur ce qu'elles tiennent, à plat au tapis, à demi fermées en garde ; au poing, le pouce se couche en travers des
   doigts (`src/monde/doigts.ts`). Le tapis ne bouge pas : la caméra et la lumière suivent les lutteurs.
-  **Scènes solo** (demandées par Corentin le 16/12, à valider par lui, pas encore jouées en jeu) : un lutteur seul, une version,
+  **Scènes solo** (validées par Corentin le 16/12, pas encore jouées en jeu) : un lutteur seul, une version,
   3 à 7,5 s, d'après ses vidéos. Cinq **entrées** (salut, bras levés, doigt au ciel, roue, double roue), cinq **victoires** (bras
   levés, grand écart, poings au ciel, appel au public, acrobatie), trois **défaites** (sur le dos, à genoux, effondré), quatre de
-  **sumo** (shiko, shiko haut, départ, poussées des paumes) et cinq de **laamb** (entrée, quatre danses). Cadrage :
+  **sumo** (shiko, shiko haut, départ, poussées des paumes) et trois de **laamb** (entrée ; la danse, d'une seule traite, 14 s ; la frappe au sol). Cadrage :
   `.clips.solo`. **Quelle version selon le duel**
   (Corentin, 14/12) : l'attaque passe → réussie ; la défense gagne → écrasée ; le contre gagne → contrée ; même famille
   et personne ne marque → bloquée ; deux défenses → rien (`versionDuDuel`, `REGLES.combat3d.clips.versionParIssue`). **Corps solides** : les deux corps ne se traversent
