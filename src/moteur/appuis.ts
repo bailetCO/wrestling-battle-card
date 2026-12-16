@@ -19,6 +19,7 @@ const PLAT = hauteurCheville(0), TALON_MAX: number = A.talonMax;
 /** Le talon levé qu'il faut pour que l'avant du pied touche, la cheville à cette hauteur. */
 const talonPour = (h: number) => { let a = 0, b = TALON_MAX; for (let k = 0; k < 12; k++) { const m = (a + b) / 2; if (hauteurCheville(m) < h) a = m; else b = m; } return a; };
 const COTES = ['Gauche', 'Droit'] as const;
+const moins = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const scal = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /** Le point le plus bas du corps (sans les bras), pour un bassin à `haut`. */
@@ -46,7 +47,7 @@ export function poserPieds(pose: PosePantin, porte: number, hautPorte: number, p
       let e = Math.max(A.talon, penche - A.chevillePlie);
       e = Math.min(TALON_MAX, Math.max(e, talonPour(j.cheville[1] * A.talonPart + PLAT * (1 - A.talonPart))));
       e = Math.min(TALON_MAX, e + pas[i] * A.pasTalon);
-      jambeA(p, c, j.cheville, vers, hauteurCheville(e) + pas[i] - j.cheville[1], w);
+      jambeA(p, c, hauteurCheville(e) + pas[i] - j.cheville[1], w);
       // L'orientation voulue (semelle à plat, pointe vers `vers`), ramenée dans le repère du tibia, puis en trois angles.
       const t = jambeMonde(p, 0, 0, G, c).tibia, s = PENTE + e, X: V = t([1, 0, 0]), Y: V = t([0, 1, 0]), Z: V = t([0, 0, 1]);
       const fx: V = [vers[2], 0, -vers[0]], fy: V = [vers[0] * Math.sin(s), Math.cos(s), vers[2] * Math.sin(s)], fz: V = [vers[0] * Math.cos(s), -Math.sin(s), vers[2] * Math.cos(s)];
@@ -86,20 +87,16 @@ export function pasLeves(avant: { p: PosePantin; z: number }, apres: { p: PosePa
   return [leve(v[0], v[1]), leve(v[1], v[0])];
 }
 
-/** Monte (ou descend) une cheville de `dy` sans la déplacer vers l'avant : la cuisse et le genou s'arrangent. */
-function jambeA(p: PosePantin, c: 'Gauche' | 'Droit', depart: V, vers: V, dy: number, w: number) {
-  const J = 'jambe' + (c === 'Droit' ? 'Droite' : 'Gauche'), T = 'tibia' + c, voulu = [depart[1] + Math.max(-A.jambeMax, Math.min(A.jambeMax, dy)) * w, 0], h = 1e-3;
-  const ici = () => { const v = jambeMonde(p, 0, 0, G, c).cheville; return [v[1], (v[0] - depart[0]) * vers[0] + (v[2] - depart[2]) * vers[2]]; };
-  for (let k = 0; k < 5; k++) {
-    const a = ici(), e = [voulu[0] - a[0], voulu[1] - a[1]];
-    if (Math.hypot(e[0], e[1]) < 5e-4) return;
-    const cu = p.pieces[J] ?? 0, ti = p.pieces[T] ?? 0;
-    p.pieces[J] = cu + h; const b = ici(); p.pieces[J] = cu; p.pieces[T] = ti + h; const d = ici(); p.pieces[T] = ti;
-    const m = [(b[0] - a[0]) / h, (d[0] - a[0]) / h, (b[1] - a[1]) / h, (d[1] - a[1]) / h], l = 4e-4; // moindres carrés amortis (jambe tendue : elle ne part pas)
-    const aa = m[0] ** 2 + m[2] ** 2 + l, bb = m[0] * m[1] + m[2] * m[3], dd = m[1] ** 2 + m[3] ** 2 + l, u = m[0] * e[0] + m[2] * e[1], q = m[1] * e[0] + m[3] * e[1], det = aa * dd - bb * bb;
-    const pas = (x: number) => Math.max(-0.25, Math.min(0.25, x));
-    p.pieces[J] = cu + pas((dd * u - bb * q) / det); p.pieces[T] = Math.max(0, ti + pas((aa * q - bb * u) / det));
-  }
+/** Monte (ou descend) une cheville de `dy` sans la déplacer sur le tapis : le genou plie ou se tend, puis la cuisse la ramène en place. */
+function jambeA(p: PosePantin, c: 'Gauche' | 'Droit', dy: number, w: number) {
+  const J = 'jambe' + (c === 'Droit' ? 'Droite' : 'Gauche'), T = 'tibia' + c, j = jambeMonde(p, 0, 0, G, c), but: V = [j.cheville[0], j.cheville[1] + Math.max(-A.jambeMax, Math.min(A.jambeMax, dy)) * w, j.cheville[2]];
+  const u = moins(j.genou, j.hanche), v = moins(j.cheville, j.genou), a = Math.hypot(...u), b = Math.hypot(...v), ici = Math.hypot(...moins(j.cheville, j.hanche)), voulu = Math.hypot(...moins(but, j.hanche));
+  const pli = (d: number) => Math.acos(Math.max(-1, Math.min(1, (d * d - a * a - b * b) / (2 * a * b)))), tendue = (a + b) * A.jambeTendue;
+  // Jamais plus tendue que `jambeTendue` (ou que la pose écrite).
+  p.pieces[T] = Math.max(0, (p.pieces[T] ?? 0) + pli(Math.min(voulu, Math.max(tendue, ici))) - pli(ici));
+  const x = jambeMonde(p, 0, 0, G, c), m = moins(x.cheville, x.hanche), n = moins(but, x.hanche), e = x.axe;
+  const plan = (q: V): V => { const k = scal(q, e); return [q[0] - k * e[0], q[1] - k * e[1], q[2] - k * e[2]]; }, M = plan(m), N = plan(n);
+  p.pieces[J] = (p.pieces[J] ?? 0) - Math.atan2(e[0] * (M[1] * N[2] - M[2] * N[1]) + e[1] * (M[2] * N[0] - M[0] * N[2]) + e[2] * (M[0] * N[1] - M[1] * N[0]), scal(M, N));
 }
 
 /** Une chute : de `de` (le plus haut, hauteur `y0` du bassin) à `a` (il touche le tapis, hauteur `y1`). */

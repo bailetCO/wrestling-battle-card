@@ -42,7 +42,7 @@ const BRAS = ['Gauche', 'Droit'] as const;
 export interface Place { x?: number; z: number; face: number; roule?: number }
 
 /** Une jambe dans le monde. */
-export interface Membre { hanche: V; genou: V; cheville: V; /** Un vecteur du repère du tibia (avant la cheville), vu du monde. */ tibia: (v: V) => V }
+export interface Membre { hanche: V; genou: V; cheville: V; /** Un vecteur du repère du tibia (avant la cheville), vu du monde. */ tibia: (v: V) => V; /** L'axe autour duquel la cuisse avance ou recule. */ axe: V }
 /** Le pied tourne autour de la cheville : pointe (x), de côté (y, `tournePied`), sur la tranche (z, `roulePied`). */
 const dansPied = (v: V, p: Record<string, number>, cote: string): V => rotX(rotY(rotZ(v, p['roulePied' + cote] ?? 0), p['tournePied' + cote] ?? 0), -(p['pied' + cote] ?? 0));
 /** Une jambe dans le monde : ses articulations et l'orientation du tibia (pour poser le pied : appuis.ts). */
@@ -52,7 +52,7 @@ export function jambeMonde(pose: PosePantin, z: number, face: number, gabarit: G
   const monde = (v: V): V => plus(tourner(v), [pose.cote ?? 0, pose.haut, z]);
   const ej = p['ecarteJambe' + J] ?? 0, j1 = -(p['jambe' + J] ?? 0), pli = p['tibia' + cote] ?? 0, haut = (v: V): V => rotX(rotZ(v, sx * ej), j1);
   const hanche: V = [sx * P.hanche.x, P.hanche.y, 0], genou = plus(hanche, haut([0, -P.genou, 0])), cheville = plus(genou, haut(rotX([sx * (P.chevilleX ?? 0), -P.cheville, 0], pli)));
-  return { hanche: monde(hanche), genou: monde(genou), cheville: monde(cheville), tibia: (v) => tourner(haut(rotX(v, pli))) };
+  return { hanche: monde(hanche), genou: monde(genou), cheville: monde(cheville), tibia: (v) => tourner(haut(rotX(v, pli))), axe: tourner([1, 0, 0]) };
 }
 
 /**
