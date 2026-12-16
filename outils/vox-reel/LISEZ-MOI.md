@@ -100,3 +100,15 @@ pour faire tomber les images et les sous-titres pile sur les mots.
    phrase par le narrateur puis changer le timbre (vidIQ `change_voice`) : l'accent français reste.
 4. Bruitages : bibliothèque Epidemic (recherche par Higgsfield), coupés court avec ffmpeg.
 5. Plan (`plans/xxx.js`), images de contrôle (`images.cjs`), rendu (`rendu.cjs`), mixage (`mixage.py`), assemblage ffmpeg.
+
+## Format horizontal YouTube (16:9) — décembre 2026
+
+- `modele-vox-169.html` : même modèle en 1920×1080 (titres en haut à gauche, photo centrée sous le titre, option `x`
+  pour placer une photo, `tamponX`). Rendu : `VOX_W=1920 VOX_H=1080 node rendu.cjs "<url>" <dossier>` (idem `images.cjs`).
+- Nouveau type de plan `schema` : une fiche blanche avec un dessin SVG (`svg`, repère 1600×760) qui se trace tout seul.
+  Classes : `tr` (trait qui se dessine ; `r`, `v`, `b`, `j` = rouge, vert, bleu, jaune), `plein` (forme pleine),
+  `text` (titre), `text.m` (écriture à la main rouge), `text.mo` (machine). `data-a="2.5"` = instant d'apparition
+  (s après le début du plan) ; `traceD` = durée sur laquelle les traits s'enchaînent ; `entete` = petite ligne en haut.
+- `caler.py voix.m4a <n° de bloc> TEXTE-A-LIRE.txt` : donne l'instant de début de chaque phrase d'un bloc, calé sur les
+  pauses de la voix (sans transcription automatique). À affiner à l'écoute.
+- Exemple : `studio-watw/episodes/hs-luttes-du-monde/montage/ch02-turquie.js` (+ `-sons.json`).
