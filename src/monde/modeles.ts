@@ -105,6 +105,9 @@ const PIECES: Record<string, { noeud: string; sens: number; avec?: string; axe?:
   tourneBuste: { noeud: 'Body', sens: 1, avec: 'Hips', axe: 'y' }, inclineBuste: { noeud: 'Body', sens: 1, avec: 'Hips', axe: 'z' },
   tourneTete: { noeud: 'Head', sens: 1, axe: 'y' }, inclineTete: { noeud: 'Head', sens: 1, axe: 'z' },
   vrilleBrasGauche: { noeud: 'LeftArm', sens: 1, axe: 'y' }, vrilleBrasDroit: { noeud: 'RightArm', sens: -1, axe: 'y' },
+  // L'avant-bras et la main tournent sur eux-mêmes (positif : la paume passe vers le sol), chacun sa part : la peau du poignet ne se tord pas.
+  vrilleAvantBrasGauche: { noeud: 'LeftForeArm', sens: -1, axe: 'y' }, vrilleAvantBrasDroit: { noeud: 'RightForeArm', sens: 1, axe: 'y' },
+  vrilleMainGauche: { noeud: 'LeftHand', sens: -1, axe: 'y' }, vrilleMainDroite: { noeud: 'RightHand', sens: 1, axe: 'y' },
   vrilleJambeGauche: { noeud: 'LeftLeg', sens: 1, axe: 'y' }, vrilleJambeDroite: { noeud: 'RightLeg', sens: -1, axe: 'y' },
   roulePiedGauche: { noeud: 'LeftFoot', sens: 1, axe: 'z' }, roulePiedDroit: { noeud: 'RightFoot', sens: 1, axe: 'z' },
 };

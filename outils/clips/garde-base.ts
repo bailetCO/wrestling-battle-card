@@ -1,5 +1,5 @@
 // « La garde » immobile (lot 1, 16/12/2026), décrite par Corentin : face à face, la jambe avant fléchie, la jambe arrière prête à
-// pousser, les deux bras repliés et serrés devant soi, mains ouvertes devant la poitrine, la tête qui regarde l'adversaire.
+// pousser, les deux bras repliés et serrés devant soi, mains ouvertes devant la poitrine, paumes vers le sol, la tête qui regarde l'adversaire.
 // Posture vérifiée sur IMG_7717 (16 s). Elle tourne en boucle : la dernière pose est la première. Ils respirent, c'est tout.
 // Ce fichier porte aussi ce que les déplacements en garde partagent : la pose de départ et les places des pieds.
 import { jambes, marche, type Etat, type Lutteur } from './poussee-tirer';
@@ -11,17 +11,18 @@ export const ECART = 1.25, CENTRE = ECART / 2;
 /** Les chevilles, depuis le bassin : [vers sa gauche, vers l'avant]. La gauche est derrière, la droite devant. */
 export const PIEDS = { G: [0.12, -0.23], D: [-0.1, 0.17] } as const;
 /** Le corps en garde (degrés, comme dans releve.ts). */
-export const GARDE = { h: 0.465, dos: 27, buste: 10, tete: -27, bG: [8, 126, -4], bD: [14, 132, -4], mG: 30, mD: 30 };
+export const GARDE = { h: 0.465, dos: 27, buste: 10, tete: -27, bG: [12, 102, -4], bD: [18, 108, -4], mG: -13, mD: -19 };
 const pose = (x: number, z: number, face: number) => {
   const s = face ? -1 : 1, c = corps(x, z, { ...GARDE, G: [0, 0], D: [0, 0] });
   const pied = (p: readonly number[]) => [x + s * p[0], 0.092, z + s * p[1]];
   return { ...c, pieces: { ...jambes(c, GARDE.h, face, { Gauche: pied(PIEDS.G), Droit: pied(PIEDS.D) }), mainGauche: rond(GARDE.mG * Math.PI / 180), mainDroite: rond(GARDE.mD * Math.PI / 180) } };
 };
 export const base: PoseVideo = cle(0, pose(0, 0, 0), pose(0, ECART, Math.PI));
-const RENTRE = -0.7;
+// Les paumes regardent le sol, un peu vers les jambes de l'autre (Corentin, 16/12/2026) : l'avant-bras tourne, la main finit le tour.
+const RENTRE = -0.7, TOUR = { avantBras: 1.26, main: 1.02 };
 /** Les mains restent ouvertes, les doigts à peine pliés ; les avant-bras rentrent devant la poitrine, les coudes serrés. */
 export const ouvertes = (poses: PoseVideo[]): PoseVideo[] => poses.map((p) => {
-  const o = { poingGauche: 0.12, poingDroit: 0.12, vrilleBrasGauche: RENTRE, vrilleBrasDroit: RENTRE };
+  const o = { poingGauche: 0.12, poingDroit: 0.12, vrilleBrasGauche: RENTRE, vrilleBrasDroit: RENTRE, vrilleAvantBrasGauche: TOUR.avantBras, vrilleAvantBrasDroit: TOUR.avantBras, vrilleMainGauche: TOUR.main, vrilleMainDroite: TOUR.main };
   return { ...p, attaquant: { ...p.attaquant, pieces: { ...p.attaquant.pieces, ...o } }, defenseur: { ...p.defenseur, pieces: { ...p.defenseur.pieces, ...o } } };
 });
 

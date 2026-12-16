@@ -92,7 +92,8 @@ test('la garde : elle tourne en boucle sans raccord, face à face, jambe droite 
         const devant = (v: number[]) => s * (v[0] * Math.sin(angle) + v[2] * Math.cos(angle)), cote = (v: number[]) => s * (v[0] * Math.cos(angle) - v[2] * Math.sin(angle));
         assert.ok(devant(d) - devant(g) > 0.12, `${a}, ${qui}, ${t.toFixed(2)} s : les pieds se rejoignent`);
         assert.ok(cote(g) - cote(d) > 0.08, `${a}, ${qui}, ${t.toFixed(2)} s : les pieds se croisent`);
-        assert.ok(p[qui].pieces.avantBrasGauche > 1.6 && p[qui].pieces.avantBrasDroit > 1.6, `${a} : bras repliés`);
+        assert.ok(p[qui].pieces.avantBrasGauche > 1.4 && p[qui].pieces.avantBrasDroit > 1.4, `${a} : bras repliés`);
+        for (const c of [['vrilleAvantBrasGauche', 'vrilleMainGauche'], ['vrilleAvantBrasDroit', 'vrilleMainDroite']]) assert.ok(Math.abs(p[qui].pieces[c[0]] + p[qui].pieces[c[1]] - 2.28) < 0.1, `${a} : les paumes vers le sol`);
         assert.ok(p[qui].pieces.poingGauche < 0.2 && p[qui].pieces.poingDroit < 0.2, `${a} : mains ouvertes`);
       }
     }
