@@ -880,3 +880,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   Europe de 2014 (Serbie, Hongrie, Slovaquie, Pologne, Lituanie, Lettonie, Estonie, Finlande, Suède, Allemagne) y est
   maintenant (28 étapes dans `carte.mjs`). Liste des pays validée par Corentin (25 pays allumés, « 26 » comme le film).
   Appris : vérifier que le trajet dessiné suit bien toute la liste des pays, pas seulement ceux que la voix cite.
+- Bande-annonce validée par Corentin (« j'aime vraiment beaucoup »). Ses médias (≈ 150 Mo) sont sauvegardés dans un
+  dépôt privé à part, `bailetCO/studio-watw` (`episodes/00-bande-annonce/`), pour garder le dépôt du jeu léger. Prompt de
+  lancement du futur « Studio WATW » (sources Facebook et carnet, plan d'attaque, interface) :
+  `docs/studio/PROMPT-STUDIO-WATW.md`. Appris : le dossier de travail d'une discussion s'efface à sa fermeture ;
+  sauvegarder les médias d'une vidéo dès qu'elle est validée.

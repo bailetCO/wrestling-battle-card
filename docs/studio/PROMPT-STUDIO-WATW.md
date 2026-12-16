@@ -26,8 +26,9 @@ Bonjour. Lis d'abord `CLAUDE.md`, puis `docs/studio/JOURNAL-DE-BORD.md` (entrée
   - la page Docs « Journal WATW – Transcription » : mon carnet rouge retranscrit (22/04 → 12/05/2014 et
     3 → 15/09/2014), plus une chronologie tirée de la page Facebook WATW (2013-2019) ;
   - le documentaire YouTube https://youtu.be/Ruu88ldgno4 (images de François Lassuye et Titouan Yhuel) ;
-  - les illustrations et voix de la bande-annonce : dans mon historique Higgsfield et vidIQ (et là où la discussion
-    précédente les a sauvegardées, voir le journal de bord).
+  - tous les médias de la bande-annonce (illustrations, extraits animés, voix, bruitages, musique, plan de montage,
+    vidéo finie) : dans le **dépôt privé `bailetCO/studio-watw`** (`episodes/00-bande-annonce/`, voir son README).
+    Ajoute-le à la discussion pour y travailler.
 
 ## Ce que je veux
 
