@@ -73,6 +73,30 @@ L'ancien affichage reste en secours tant que le nouveau n'est pas validé sur iP
 puis toutes de profil ; German suplex non filmé). Prompt de lancement de la discussion suivante :
 `docs/monde-ouvert/prompt-lot1-videos.md`. Planche d'une prise : `outils/preuve-prise/planche.mjs` + `planche.py`.
 
+**15/12/2026 : inventaire validé par Corentin** (temps de la vidéo de profil ; deux téléphones filment en même temps,
+l'attaquant est en blanc). « — » : rien à faire, vidéo manquante ou autre usage.
+
+| Prise | Profil / face | Réussie | Écrasée | Contrée | Bloquée |
+|---|---|---|---|---|---|
+| Double jambe | 7708 / 1111 | 0:09 | 0:34, 0:47 | 0:58, 1:14, 1:23 | 0:23 |
+| Simple jambe | 7709 / 1112 | 0:04 | 0:33, 0:46 | 1:16 | 0:19 |
+| Ceinture arrière | 7710 / 1113 | 0:03 | 0:46, 1:14, 1:23 | 1:50 | 0:18 |
+| Arraché | 7711 / 1114 | 0:08 | 0:33 | 0:50 | 0:24 |
+| Tour de hanche | 7712 / — | 0:03 | 0:26, 0:39 | 1:06 | 0:18 |
+| Bras roulé | 7713 / — | 0:04 | 0:28 | 0:39 | 0:20 |
+| Sprawl | 7714 / 1117 | 0:17 | 0:32, 0:42, 0:50, 1:04 | 1:15 | 0:25 |
+
+Face = profil + : 1111 2,66 s ; 1112 1,94 ; 1113 2,05 ; 1114 −4,64 ; 1117 −4,67 ; 1118 −2,69 ; 1120 −2,88. Poussée hors du
+cercle (7715 / 1118) : 0:05 pousser puis tirer, 0:10 rotation, 0:27 repousser, 0:32 se faire pousser, 0:35 tirade de bras,
+0:42 tirage vers le bas. Garde à deux : 7716 / 1120, 7717. Seul : 7718 / 1121 entrées sur le tapis ; 7719 / 1122
+célébrations et défaites ; 7720 / 1123 sumo ; 7721 / 1124 danses ; 7722 / 1125 entrée de laamb. Inutiles : 1115, 1116.
+
+**Double jambe en 3D d'après la vidéo (15/12/2026), en attente de l'avis de Corentin.** Méthode, à refaire pour chaque prise :
+1. extraire 10 images par seconde, profil et face (hors dépôt) ;
+2. relever les poses en degrés dans `outils/clips/<prise>.ts` (chaque corps placé par son bassin) ;
+3. `npx tsx outils/clips/ecrire.ts` (les range dans `config.ts`) puis `npx tsx outils/clips/cuire.ts` ;
+4. photographier la 3D aux mêmes instants que la vidéo, la mettre dessous, corriger. La planche reste privée.
+
 **Fiche de tournage** (à ouvrir sur le téléphone, une case par vidéo) : https://claude.ai/artifact/NswS4SkFHMmpVsqPSgRwwx
 
 - **Les 10 prises d'abord** : double jambe, simple jambe, ceinture arrière, arraché (bras-tête), tour de hanche, bras roulé,

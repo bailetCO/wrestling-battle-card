@@ -111,7 +111,8 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
 
   const AXE_Y = new THREE.Vector3(0, 1, 0), AXE_X = new THREE.Vector3(1, 0, 0), q = new THREE.Quaternion();
   const ECART0 = F.ecartDepart; // tailles entre les deux au départ (la garde de la double jambe)
-  const LARGEUR = 5.2, HAUTEUR = 2.6; // ce que la caméra doit montrer, en mètres
+  const LARGEUR = 5.2, HAUTEUR = 1.32 * T; // ce que la caméra doit montrer, en mètres
+  const VISE_Y = 0.46 * T; // la hauteur visée : un lutteur porté sur l'épaule reste entier dans l'image
   let instant: { action: string; version: Version; t: number } | null = null, boucle = 0, coup = -1;
   const poser = () => {
     if (!instant) return;
@@ -119,11 +120,13 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
     const pose = image(action, version, Math.min(eff.tClip, duree(action, version)));
     if (!pose) return;
     const av = avanceesAction(pose, ECART0), zA = av.attaquant * T, zD = (ECART0 - av.defenseur) * T;
-    const milieu = (zA + zD) / 2;
+    // Le milieu des deux bassins (pas des pieds : un corps couché a ses pieds loin de lui) reste au centre de l'image.
+    const B = REGLES.combat3d.clips.gabarit.pivots.bassin * T, versBassin = (p: typeof pose.attaquant, angle: number) => B * Math.sin(p.penche) * Math.cos(angle + (p.tourne ?? 0));
+    const milieu = (zA + versBassin(pose.attaquant, 0) + zD + versBassin(pose.defenseur, Math.PI)) / 2;
     for (const [j, p, z, angle] of [[0, pose.attaquant, zA, 0], [1, pose.defenseur, zD, Math.PI]] as const) {
       const L = lutteurs[j];
       L.g.position.set((p.cote ?? 0) * T, p.haut * T, z - milieu);
-      L.g.quaternion.setFromAxisAngle(AXE_Y, angle + (p.tourne ?? 0)).multiply(q.setFromAxisAngle(AXE_X, p.penche));
+      L.g.quaternion.setFromAxisAngle(AXE_Y, angle + (p.tourne ?? 0)).multiply(q.setFromAxisAngle(AXE_X, p.penche)).multiply(q.setFromAxisAngle(AXE_Y, p.roule ?? 0));
       if (L.pantin) poserPantin(L.pantin, p.pieces);
     }
     // Caméra : de côté (x), regarde le milieu des deux ; secousse en pixels convertie en petit décalage de visée.
@@ -131,7 +134,7 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
     const demiV = THREE.MathUtils.degToRad(camera.fov / 2), demiH = Math.atan(Math.tan(demiV) * camera.aspect);
     const d = Math.max(LARGEUR / 2 / Math.tan(demiH), HAUTEUR / 2 / Math.tan(demiV)) / (1 + eff.zoom * 2.5);
     camera.position.set(d * 0.94, 0.95 + d * 0.22, d * 0.34);
-    camera.lookAt(0, 0.6, 0);
+    camera.lookAt(0, VISE_Y, 0);
     camera.setViewOffset(r.domElement.width, r.domElement.height, eff.secousse[0] * r.getPixelRatio(), eff.secousse[1] * r.getPixelRatio(), r.domElement.width, r.domElement.height);
     // La poussière : relancée à chaque nouvel instant fort, entre les pieds des deux.
     const pos = grains.getAttribute('position') as THREE.BufferAttribute, age = 1 - eff.poussiere;

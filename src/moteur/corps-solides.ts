@@ -12,6 +12,13 @@ import { REGLES } from './config';
 import type { PoseAction, PosePantin } from './action-monde';
 
 const S = REGLES.monde.action.solide;
+/** Les mesures d'un corps : où sont ses articulations, ses rayons, ses longueurs (facultatif : le corps de référence). */
+export interface Gabarit {
+  pivots: { bassin: number; taille: number; cou: number; epaule: { x: number; y: number; z?: number }; coude: number; poignet: number; hanche: { x: number; y: number }; genou: number; cheville: number;
+    coudeX?: number; poignetX?: number; chevilleX?: number; semelle?: number };
+  rayons: Record<'bassin' | 'buste' | 'epaules' | 'tete' | 'bras' | 'avantBras' | 'cuisse' | 'tibia' | 'pied', number>;
+  longueurs: Record<'bassin' | 'buste' | 'tete' | 'main' | 'pied', number>;
+}
 type V = [number, number, number];
 /** Un boudin : ses deux bouts, son rayon, la pièce qu'il représente. */
 export interface Boudin { nom: string; a: V; b: V; r: number }
@@ -39,9 +46,9 @@ export interface Place { x?: number; z: number; face: number; roule?: number }
  * vers +z (l'attaquant), π vers -z (le défenseur). Gauche : +x quand il regarde vers +z. `cote` de la pose : décalé vers +x.
  * Pour le relevé, `z` peut être une place complète (pieds n'importe où, corps roulé sur lui-même).
  */
-export function boudins(pose: PosePantin, z: number | Place, face = 0): Boudin[] {
-  const P = S.pivots, R = S.rayons, L = S.longueurs, p = pose.pieces, ang = (n: string) => p[n] ?? 0;
-  const ou: Place = typeof z === 'number' ? { z, face } : z, roule = ou.roule ?? 0;
+export function boudins(pose: PosePantin, z: number | Place, face = 0, gabarit: Gabarit = S): Boudin[] {
+  const P = gabarit.pivots, R = gabarit.rayons, L = gabarit.longueurs, ez = P.epaule.z ?? 0, p = pose.pieces, ang = (n: string) => p[n] ?? 0;
+  const ou: Place = typeof z === 'number' ? { z, face } : z, roule = ou.roule ?? pose.roule ?? 0;
   // Du repère du corps (pieds à l'origine) au monde : il roule sur lui-même, penche autour de ses pieds, se tourne, puis se place.
   const monde = (v: V): V => plus(rotY(rotX(roule ? rotY(v, roule) : v, pose.penche), ou.face + (pose.tourne ?? 0)), [(ou.x ?? 0) + (pose.cote ?? 0), pose.haut, ou.z]);
   const sortie: Boudin[] = [];
@@ -51,7 +58,7 @@ export function boudins(pose: PosePantin, z: number | Place, face = 0): Boudin[]
   const taille: V = [0, P.taille, 0], dansBuste = (v: V): V => plus(taille, rotX(moins(v, taille), ang('buste')));
   ajoute('buste', dansBuste([0, P.taille + 0.03, 0]), dansBuste([0, P.taille + 0.03 + L.buste, 0]), R.buste);
   // La ligne des épaules : c'est elle qui percute (l'épaule dans les cuisses), pas le bras.
-  ajoute('epaules', dansBuste([-P.epaule.x, P.epaule.y, 0]), dansBuste([P.epaule.x, P.epaule.y, 0]), R.epaules);
+  ajoute('epaules', dansBuste([-P.epaule.x, P.epaule.y, ez]), dansBuste([P.epaule.x, P.epaule.y, ez]), R.epaules);
   const cou: V = [0, P.cou, 0];
   ajoute('tete', dansBuste(plus(cou, rotX([0, 0.05, 0], ang('tete')))), dansBuste(plus(cou, rotX([0, 0.05 + L.tete, 0], ang('tete')))), R.tete);
   for (const [k, cote] of BRAS.entries()) {
@@ -59,16 +66,17 @@ export function boudins(pose: PosePantin, z: number | Place, face = 0): Boudin[]
     // Un membre : il s'écarte d'abord sur le côté (autour de z), puis part vers l'avant (autour de x) ; son second
     // morceau (avant-bras, tibia) plie ensuite autour de x.
     const haut = (v: V, ecarte: number, avance: number): V => rotX(rotZ(v, sx * ecarte), avance);
-    const epaule: V = [sx * P.epaule.x, P.epaule.y, 0], eb = ang('ecarteBras' + cote), a1 = -ang('bras' + cote);
-    const coude = plus(epaule, haut([0, -P.coude, 0], eb, a1)), main = plus(coude, haut(rotX([0, -P.poignet - L.main, 0], -ang('avantBras' + cote)), eb, a1));
+    const epaule: V = [sx * P.epaule.x, P.epaule.y, ez], eb = ang('ecarteBras' + cote), a1 = -ang('bras' + cote);
+    const coude = plus(epaule, haut([sx * (P.coudeX ?? 0), -P.coude, 0], eb, a1)), main = plus(coude, haut(rotX([sx * (P.poignetX ?? 0), -P.poignet - L.main, 0], -ang('avantBras' + cote)), eb, a1));
     ajoute('bras' + cote, dansBuste(epaule), dansBuste(coude), R.bras);
     ajoute('avantBras' + cote, dansBuste(coude), dansBuste(main), R.avantBras);
     const J = cote === 'Droit' ? 'Droite' : 'Gauche', ej = ang('ecarteJambe' + J), j1 = -ang('jambe' + J), pli = ang('tibia' + cote);
     const hanche: V = [sx * P.hanche.x, P.hanche.y, 0];
-    const genou = plus(hanche, haut([0, -P.genou, 0], ej, j1)), cheville = plus(genou, haut(rotX([0, -P.cheville, 0], pli), ej, j1));
+    const genou = plus(hanche, haut([0, -P.genou, 0], ej, j1)), cheville = plus(genou, haut(rotX([sx * (P.chevilleX ?? 0), -P.cheville, 0], pli), ej, j1));
     ajoute('cuisse' + cote, hanche, genou, R.cuisse);
     ajoute('tibia' + cote, genou, cheville, R.tibia);
-    ajoute('pied' + cote, cheville, plus(cheville, haut(rotX([0, 0, L.pied], pli - ang('pied' + cote)), ej, j1)), R.pied);
+    const pied = (v: V): V => plus(cheville, haut(rotX(v, pli - ang('pied' + cote)), ej, j1)), semelle = -(P.semelle ?? 0);
+    ajoute('pied' + cote, pied([0, semelle, 0]), pied([0, semelle, L.pied]), R.pied);
   }
   return sortie;
 }

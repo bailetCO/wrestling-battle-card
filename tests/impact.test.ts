@@ -69,14 +69,14 @@ test('la poussière dépend du sol : plus sur le sable que sur le tapis', () => 
   assert.deepEqual(poussiereDu('inconnu'), poussiereDu('tapis'));
 });
 
-test('contrée : l’attaque ralentit de moitié pendant qu’il le contourne, puis repart à vitesse normale', () => {
+test('contrée : l’attaque ralentit de moitié pendant qu’il le fait passer par-dessus lui, puis repart à vitesse normale', () => {
   const [[de, a, v]] = ralentis(DJ, 'contree');
   assert.equal(v, 0.5);
-  const A = I.arretMs / 1000, r0 = de + A; // le début du ralenti, en temps réel (après l'arrêt de 0.66)
+  const A = I.arretMs / 1000, r0 = de + A; // le début du ralenti, en temps réel (après l'arrêt de la saisie)
   const c1 = horloge(DJ, 'contree', r0 + 0.1).tClip, c2 = horloge(DJ, 'contree', r0 + 0.3).tClip;
   assert.ok(Math.abs((c2 - c1) - 0.1) < 1e-9, 'deux fois moins vite');
   const rFin = r0 + (a - de) / v;
-  assert.ok(Math.abs(horloge(DJ, 'contree', rFin + 0.2).tClip - (a + 0.2)) < 1e-9, 'puis vitesse normale');
+  assert.ok(Math.abs(horloge(DJ, 'contree', rFin + 0.05).tClip - (a + 0.05)) < 1e-9, 'puis vitesse normale');
   assert.equal(horloge(DJ, 'reussie', 0.5).tClip, 0.5, 'la réussie n’a pas de ralenti');
-  assert.ok(Math.abs(dureeAvecArrets(DJ, 'contree', 1.9) - (1.9 + 2 * A + (a - de))) < 1e-9);
+  assert.ok(Math.abs(dureeAvecArrets(DJ, 'contree', 5) - (5 + 2 * A + (a - de))) < 1e-9);
 });

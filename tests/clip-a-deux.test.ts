@@ -1,30 +1,38 @@
-// Combats 3D, lot 0, étape 2 : le lecteur de clips à deux (src/moteur/clip-a-deux.ts).
+// Combats 3D : le lecteur de clips à deux (src/moteur/clip-a-deux.ts), poses relevées sur les vidéos (lot 1).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { poseAction } from '../src/moteur/action-monde';
-import { boudins, enfoncement } from '../src/moteur/corps-solides';
-import { VERSIONS, versionDuDuel, clipExiste, dureeClip, imageClip, main, piedsAuSol, poidsMain, pointPiece, poseClip, poserMain, recalage } from '../src/moteur/clip-a-deux';
+import { boudins as boudinsDe, enfoncement } from '../src/moteur/corps-solides';
+import { VERSIONS, versionDuDuel, clesVideo, clipExiste, courbe, dureeClip, imageClip, main, poidsMain, pointPiece, poseClip, poserMain, recalage } from '../src/moteur/clip-a-deux';
 
-const C = REGLES.combat3d.clips, DJ = 'double-jambe', B = C.actions[DJ].branche;
+const C = REGLES.combat3d.clips, G = C.gabarit, DJ = 'double-jambe', B = C.actions[DJ].branche;
+const boudins = (p: Parameters<typeof boudinsDe>[0], z: number, face: number) => boudinsDe(p, z, face, G);
+const bas = (bs: ReturnType<typeof boudins>) => Math.min(...bs.map((b) => Math.min(b.a[1], b.b[1]) - b.r));
 const ecartMax = (a: object, b: object): number => {
   const va = JSON.stringify(a).match(/-?\d+(\.\d+)?(e-?\d+)?/g)!.map(Number), vb = JSON.stringify(b).match(/-?\d+(\.\d+)?(e-?\d+)?/g)!.map(Number);
   return Math.max(...va.map((x, i) => Math.abs(x - (vb[i] ?? 0))));
 };
 
-test('la double jambe est un clip à deux, en 3 versions de durée raisonnable', () => {
+test('la double jambe est un clip à deux, en 4 versions de durée raisonnable', () => {
   assert.ok(clipExiste(DJ));
   assert.equal(clipExiste('inconnue'), false);
-  for (const v of VERSIONS) { const d = dureeClip(DJ, v); assert.ok(d > B && d < 3, `${v} : ${d} s`); }
+  for (const v of VERSIONS) { const d = dureeClip(DJ, v); assert.ok(d > B && d < 5.5, `${v} : ${d} s`); }
 });
 
-test('version réussie = les poses de l’action du monde ; les autres la suivent jusqu’à la branche', () => {
-  for (const t of [0, 0.3, 0.6, 1.2]) assert.deepEqual(poseClip(DJ, 'reussie', t), poseAction(DJ, t));
-  for (const v of ['bloquee', 'contree'] as const) {
-    assert.deepEqual(poseClip(DJ, v, B * 0.9), poseAction(DJ, B * 0.9), v);
-    assert.ok(ecartMax(poseClip(DJ, v, B + 0.002)!, poseClip(DJ, v, B)!) < 0.02, `${v} : saut à la branche`);
-    assert.ok(ecartMax(poseClip(DJ, v, 1.3)!, poseClip(DJ, 'reussie', 1.3)!) > 0.2, `${v} : pareille que la réussie après la branche`);
+test('les quatre versions suivent la réussie jusqu’à la branche, sans saut, puis chacune la sienne', () => {
+  for (const v of VERSIONS.filter((x) => x !== 'reussie')) {
+    assert.deepEqual(clesVideo(DJ, v).filter((c) => c.t <= B), clesVideo(DJ, 'reussie').filter((c) => c.t <= B), v);
+    assert.ok(ecartMax(poseClip(DJ, v, B + 0.002)!, poseClip(DJ, v, B)!) < 0.03, `${v} : saut à la branche`);
+    assert.ok(ecartMax(poseClip(DJ, v, 2)!, poseClip(DJ, 'reussie', 2)!) > 0.2, `${v} : pareille que la réussie après la branche`);
   }
+});
+
+test('la courbe passe par chaque pose, ne la dépasse jamais et ne s’arrête pas en route', () => {
+  const ts = [0, 1, 2, 4], vs = [0, 1, 3, 3];
+  ts.forEach((t, i) => assert.ok(Math.abs(courbe(ts, vs, t) - vs[i]) < 1e-9));
+  for (let t = 0, avant = -1e-9; t <= 4; t += 0.05) { const v = courbe(ts, vs, t); assert.ok(v >= avant - 1e-9 && v <= 3 + 1e-9, `à ${t}`); avant = v; }
+  assert.ok(courbe(ts, vs, 1.05) - courbe(ts, vs, 0.95) > 0.05, 'elle ne s’arrête pas sur la pose du milieu');
+  assert.equal(courbe(ts, vs, 9), 3);
 });
 
 test('aucun saut d’une image à l’autre (30 images par seconde), dans chaque version', () => {
@@ -49,12 +57,12 @@ test('le recalage : part de la place réelle et rejoint celle du clip en recalS 
 });
 
 test('IK : la main de l’attaquant se pose sur la cuisse de l’autre à l’impact', () => {
-  const pose = poseClip(DJ, 'reussie', 0.66)!, cible = pointPiece(pose, 'defenseur', 'cuisseDroit', 0.75)!;
+  const pose = poseClip(DJ, 'reussie', 1.42)!, cible = pointPiece(pose, 'defenseur', 'cuisseDroit', 0.45)!;
   const avant = Math.hypot(...main(pose, 'attaquant', 'Gauche').map((x, i) => x - cible[i]));
   const p = poserMain(pose, 'attaquant', 'Gauche', cible);
   const apres = Math.hypot(...main(pose, 'attaquant', 'Gauche', p).map((x, i) => x - cible[i]));
   assert.ok(apres < avant, `${apres} ≥ ${avant}`);
-  const R = REGLES.monde.action.solide.rayons; // la main touche la cuisse : à moins de son épaisseur + celle de l'avant-bras de l'axe
+  const R = G.rayons; // la main touche la cuisse : à moins de son épaisseur + celle de l'avant-bras de l'axe
   assert.ok(apres < R.cuisse + R.avantBras, `la main reste à ${apres.toFixed(3)} taille de la cuisse`);
   for (const n of Object.keys(p.pieces)) if (n.includes('Droit') || !n.includes('ras')) assert.equal(p.pieces[n], pose.attaquant.pieces[n], `${n} a bougé`);
 });
@@ -73,52 +81,48 @@ test('les mains se posent et se lèvent en douceur', () => {
   assert.equal(poidsMain(m, 2.1), 0);
 });
 
-test('debout, l’appui le plus bas touche le tapis ; couché, il repose dessus', () => {
-  const garde = poseAction(DJ, 0.45)!.defenseur, p = piedsAuSol({ ...garde, haut: 0.3 });
-  const bas = Math.min(...boudins(p, 0, 0).filter((b) => b.nom.startsWith('pied')).flatMap((b) => [b.a[1] - b.r, b.b[1] - b.r]));
-  assert.ok(Math.abs(bas) < 1e-9, `pied à ${bas}`);
-  // Couché : il repose sur le tapis, qu'il soit tombé d'en haut ou enfoncé (porté : ce sont les corps solides qui le soulèvent).
-  for (const haut of [0.5, -0.42]) {
-    const couche = piedsAuSol({ ...garde, penche: 1.35, haut });
-    const plusBas = Math.min(...boudins(couche, 0, 0).flatMap((b) => [b.a[1] - b.r, b.b[1] - b.r]));
-    assert.ok(Math.abs(plusBas) < 1e-9, `couché (haut ${haut}) : il repose sur le tapis (${plusBas})`);
+test('personne n’est posé au-dessus ni au-dessous du tapis : le point le plus bas le touche, sauf quand il est porté', () => {
+  for (const v of VERSIONS) for (let t = 0; t <= dureeClip(DJ, v); t += 0.1) {
+    const p = poseClip(DJ, v, t, 1.25)!;
+    for (const q of [p.attaquant, p.defenseur]) assert.ok(bas(boudins(q, 0, 0).filter((b) => !b.nom.includes('ras'))) > -1e-6, `${v} à ${t.toFixed(1)} s : sous le tapis`);
   }
-  // À genoux : le genou touche le tapis (pas le pied).
-  const genoux = piedsAuSol({ haut: 0, penche: 0, pieces: { jambeGauche: 0.35, tibiaGauche: 1.95, piedGauche: -1.4, jambeDroite: 0.35, tibiaDroit: 1.95, piedDroit: -1.4 } });
-  const tibia = boudins(genoux, 0, 0).find((b) => b.nom === 'tibiaGauche')!;
-  assert.ok(Math.abs(tibia.a[1] - tibia.r) < 1e-9, 'à genoux, le genou au sol');
+  const garde = poseClip(DJ, 'reussie', 0, 1.25)!;
+  for (const q of [garde.attaquant, garde.defenseur]) assert.ok(Math.abs(bas(boudins(q, 0, 0))) < 1e-6, 'en garde, les pieds au tapis');
 });
 
-test('image complète : la version contrée finit avec l’attaquant à plat, la bloquée avec les deux debout', () => {
-  const c = imageClip(DJ, 'contree', dureeClip(DJ, 'contree'))!, b = imageClip(DJ, 'bloquee', dureeClip(DJ, 'bloquee'))!;
-  assert.ok(c.attaquant.penche > 1.4, 'contrée : l’attaquant est à plat ventre');
-  assert.ok(b.attaquant.penche < 0.8 && b.defenseur.penche < 0.8, 'bloquée : les deux sont revenus en garde');
-  assert.ok(b.ecart > 1, 'bloquée : ils se sont séparés');
-});
-
-test('contrée (Corentin, 14/12) : l’attaquant à plat ventre sur le tapis, le contreur à genoux à côté, les mains sur son dos', () => {
-  const f = imageClip(DJ, 'contree', dureeClip(DJ, 'contree'), 1.25)!;
-  const A = boudins(f.attaquant, 0, 0), D = boudins(f.defenseur, f.ecart, Math.PI);
-  const bas = (bs: typeof A) => Math.min(...bs.map((b) => Math.min(b.a[1], b.b[1]) - b.r));
-  assert.ok(Math.abs(bas(A)) < 1e-6, 'l’attaquant repose sur le tapis');
-  const genoux = D.filter((b) => b.nom.startsWith('tibia')).map((b) => b.a[1] - b.r);
-  assert.ok(genoux.every((g) => Math.abs(g) < 0.01), `le contreur a les genoux au sol (${genoux})`);
-  assert.ok(Math.abs(f.defenseur.cote ?? 0) > 0.25, 'il est à côté de lui, pas dessus');
-  // Ses deux mains touchent le dos (le haut du buste ou du bassin de l'attaquant, à moins de 6 cm de la surface).
-  for (const cote of ['Gauche', 'Droit'] as const) {
-    const m = main(f, 'defenseur', cote), dos = A.filter((b) => b.nom === 'buste' || b.nom === 'bassin');
-    const d = Math.max(...dos.map((b) => enfoncement({ nom: 'main', a: m, b: m, r: 0 }, b).de));
-    assert.ok(d > -0.035, `main ${cote} sur son dos (${d.toFixed(3)})`);
-    assert.ok(m[1] > 0.1, `main ${cote} au-dessus de lui, pas sous lui`);
+test('réussie (vidéo 7708, 0:09) : il le décolle du tapis, le porte à hauteur d’épaule, puis l’autre finit sur le dos', () => {
+  const haut = (t: number) => bas(boudins(imageClip(DJ, 'reussie', t, 1.25)!.defenseur, 0, 0));
+  assert.ok(haut(1.4) < 0.02, 'encore au sol à la saisie');
+  assert.ok(Math.max(...[2.4, 2.5, 2.6, 2.7, 2.8].map(haut)) > 0.3, 'porté en l’air');
+  const fin = imageClip(DJ, 'reussie', dureeClip(DJ, 'reussie'), 1.25)!, D = boudins(fin.defenseur, 0, 0);
+  assert.ok(bas(D) < 0.03 && D.find((b) => b.nom === 'buste')!.b[1] < 0.2, 'le dos au tapis');
+  // Pendant tout le portage, ses deux mains tiennent les cuisses (ou le bassin) de l'autre.
+  for (let t = 1.5; t <= 3.1; t += 0.1) for (const cote of ['Gauche', 'Droit'] as const) {
+    const p = imageClip(DJ, 'reussie', t, 1.25)!, m = main(p, 'attaquant', cote);
+    const d = Math.max(...boudins(p.defenseur, p.ecart, Math.PI).filter((b) => /cuisse|bassin/.test(b.nom)).map((b) => enfoncement({ nom: 'main', a: m, b: m, r: G.rayons.avantBras }, b).de));
+    assert.ok(d > -0.05, `main ${cote} dans le vide à ${t.toFixed(1)} s (${d.toFixed(3)})`);
   }
 });
 
-test('bloquée (Corentin, 14/12) : le plongeon s’arrête, le défenseur ne se fait pas prendre les jambes et revient en garde', () => {
+test('écrasée (vidéo 7708, 0:34) : l’attaquant finit à quatre pattes, les mains au tapis, le défenseur dans son dos', () => {
+  const f = imageClip(DJ, 'ecrasee', dureeClip(DJ, 'ecrasee'), 1.25)!;
+  assert.ok(f.attaquant.penche > 1.3, 'à quatre pattes');
+  for (const cote of ['Gauche', 'Droit'] as const) assert.ok(main(f, 'attaquant', cote)[1] < 0.06, `main ${cote} au tapis`);
+  assert.ok(Math.abs(f.defenseur.tourne ?? 0) > 2, 'le défenseur est passé derrière, tourné dans le même sens que lui');
+});
+
+test('contrée (vidéo 7708, 0:58) : le défenseur le fait passer par-dessus lui, et finit dessus, l’attaquant sur le dos', () => {
+  const f = imageClip(DJ, 'contree', dureeClip(DJ, 'contree'), 1.25)!, A = boudins(f.attaquant, 0, 0), D = boudins(f.defenseur, f.ecart, Math.PI);
+  const h = (bs: typeof A) => bs.find((b) => b.nom === 'buste')!.b[1];
+  assert.ok(Math.abs(bas(A)) < 0.03, 'l’attaquant repose sur le tapis');
+  assert.ok(h(D) > h(A) + 0.1, 'le défenseur est au-dessus');
+  assert.ok(Math.abs(f.attaquant.roule ?? 0) > 3, 'l’attaquant a roulé sur le dos');
+});
+
+test('bloquée (vidéo 7708, 0:23) : il s’étale pour l’arrêter, puis les deux se relèvent en garde, séparés', () => {
   const fin = imageClip(DJ, 'bloquee', dureeClip(DJ, 'bloquee'), 1.25)!;
   assert.ok(fin.attaquant.penche < 0.6 && fin.defenseur.penche < 0.6 && fin.ecart > 1.1, 'les deux en garde, face à face');
-  // Après la branche, l'attaquant n'avance plus : l'écart ne descend jamais sous celui de la branche.
-  const b = imageClip(DJ, 'bloquee', REGLES.combat3d.clips.actions[DJ].branche, 1.25)!.ecart;
-  for (let t = 0.7; t <= dureeClip(DJ, 'bloquee'); t += 0.05) assert.ok(imageClip(DJ, 'bloquee', t, 1.25)!.ecart >= b - 0.02, `à ${t.toFixed(2)} s il avance encore`);
+  for (let t = 0; t <= dureeClip(DJ, 'bloquee'); t += 0.1) assert.ok(boudins(imageClip(DJ, 'bloquee', t, 1.25)!.defenseur, 0, 0).find((b) => b.nom === 'buste')!.a[1] > 0.2, `à ${t.toFixed(1)} s : le défenseur tombe`);
 });
 
 test('corps solides : à aucun instant les deux corps ne se traversent (les jambes peuvent s’emmêler), et personne ne flotte', () => {
@@ -129,8 +133,8 @@ test('corps solides : à aucun instant les deux corps ne se traversent (les jamb
       if (!dur(x.nom) || !dur(y.nom) || (jambe(x.nom) && jambe(y.nom))) continue;
       assert.ok(enfoncement(x, y).de < REGLES.monde.action.solide.tolerance + 0.002, `${v} à ${t.toFixed(2)} s : ${x.nom} dans ${y.nom}`);
     }
-    // Personne ne flotte : chacun touche le tapis (à moins de 10 cm), ou repose sur l'autre (à moins de 3 cm de lui).
-    const touche = (X: typeof A, Y: typeof A) => Math.max(...X.flatMap((x) => Y.map((y) => enfoncement(x, y).de))) > -0.03;
+    // Personne ne flotte : chacun touche le tapis (à moins de 10 cm), ou repose sur l'autre, ou est tenu par lui (à moins de 6 cm de lui).
+    const touche = (X: typeof A, Y: typeof A) => Math.max(...X.flatMap((x) => Y.map((y) => enfoncement(x, y).de))) > -0.05;
     for (const [B, autre] of [[A, D], [D, A]]) {
       const sol = Math.min(...B.map((b) => Math.min(b.a[1], b.b[1]) - b.r)) < 0.1;
       assert.ok(sol || touche(B, autre), `${v} à ${t.toFixed(2)} s : quelqu’un flotte`);

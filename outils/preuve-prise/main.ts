@@ -1,14 +1,14 @@
-// La preuve en une prise (combats 3D, lot 0, étape 4 ; Corentin, 14/12/2026) : la double jambe en clip à deux, en 3
-// versions, jouée par deux lutteurs à squelette sur un tapis de club, avec la sensation d'impact. À regarder sur iPhone.
+// La preuve en une prise (combats 3D, lots 0 et 1 ; Corentin, 15/12/2026) : la double jambe en clip à deux, en 4
+// versions relevées sur ses vidéos, jouée par deux lutteurs à squelette sur un tapis de club, avec la sensation d'impact. À regarder sur iPhone.
 // Construction : node outils/preuve-prise/construire.mjs → outils/preuve-prise/dist/ (à publier en artifact).
 import { lancerClip, prechargerPrise } from '../../src/monde/scene-clip';
 import type { Version } from '../../src/moteur/clip-a-deux';
 
 const NOTES: Record<Version, string> = {
-  reussie: 'L’attaque passe : il plonge, saisit les deux jambes par l’extérieur, la tête contre la hanche, et renverse.',
-  bloquee: 'Même famille, personne ne marque : le plongeon est stoppé net, puis les deux reviennent en garde.',
-  contree: 'Le contre gagne : l’attaque ralentit, le défenseur le contourne, passe dans son dos, et finit à genoux, les mains sur son dos.',
-  ecrasee: 'La défense gagne : sprawl, l’attaquant s’écrase à plat ventre, le défenseur reste en planche, mains sur ses épaules.',
+  reussie: 'L’attaque passe : il prend les deux jambes, le soulève sur son épaule, le renverse et le suit au sol.',
+  bloquee: 'Même famille, personne ne marque : le défenseur jette ses jambes en arrière, puis les deux se relèvent en garde.',
+  contree: 'Le contre gagne : le défenseur l’enferme, s’assoit, le fait passer par-dessus lui et finit dessus.',
+  ecrasee: 'La défense gagne : sprawl, l’attaquant tombe à quatre pattes, le défenseur passe dans son dos.',
 };
 const scene = document.getElementById('scene')!, note = document.getElementById('note')!, ralenti = document.getElementById('ralenti')!;
 const clip = lancerClip(scene, { attaquant: 'aventurier-sport', defenseur: 'malik', sol: 'tapis' });

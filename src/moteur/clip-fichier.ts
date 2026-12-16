@@ -14,7 +14,7 @@ const F = REGLES.combat3d.fichiers;
 /** Un fichier de prise : les noms des valeurs (`champs`) puis, par version, une ligne de valeurs par image. */
 export interface FichierClip { v: 1; action: string; ips: number; ecartDepart: number; champs: string[]; versions: Partial<Record<Version, number[][]>> }
 
-const BASE = ['ecart', 'recul'], CORPS = ['haut', 'penche', 'tourne', 'cote'];
+const BASE = ['ecart', 'recul'], CORPS = ['haut', 'penche', 'tourne', 'cote', 'roule'];
 const arrondi = (x: number, d = F.decimales) => { const k = 10 ** d, r = Math.round(x * k) / k; return r === 0 ? 0 : r; };
 
 /** Un os de doigt (à jeter) ? */
@@ -46,7 +46,7 @@ export function cuireClip(action: string, ecartDepart = 1, ips = F.ips): Fichier
   }
   const noms = [...pieces].sort(), qui = ['a', 'd'] as const;
   const champs = [...BASE, ...qui.flatMap((w) => [...CORPS, ...noms].map((c) => `${w}.${c}`))];
-  const ligne = (p: PoseAction) => [p.ecart, p.recul, ...[p.attaquant, p.defenseur].flatMap((q) => [q.haut, q.penche, q.tourne ?? 0, q.cote ?? 0, ...noms.map((c) => q.pieces[c] ?? 0)])];
+  const ligne = (p: PoseAction) => [p.ecart, p.recul, ...[p.attaquant, p.defenseur].flatMap((q) => [q.haut, q.penche, q.tourne ?? 0, q.cote ?? 0, q.roule ?? 0, ...noms.map((c) => q.pieces[c] ?? 0)])];
   const versions: FichierClip['versions'] = {};
   for (const v of VERSIONS) versions[v] = alleger(champs, brut[v]!.map(ligne), ips, ips).images;
   return { v: 1, action, ips, ecartDepart, champs: alleger(champs, [], ips).champs, versions };
@@ -62,11 +62,11 @@ export function imageFichier(f: FichierClip, version: Version, t: number): PoseA
   const pos = Math.min(images.length - 1, Math.max(0, t * f.ips)), i = Math.floor(pos), k = pos - i, a = images[i], b = images[Math.min(i + 1, images.length - 1)];
   const val = (j: number) => a[j] + (b[j] - a[j]) * k;
   const corps = (w: 'a' | 'd'): PosePantin => {
-    const p: PosePantin = { haut: 0, penche: 0, tourne: 0, cote: 0, pieces: {} };
+    const p: PosePantin = { haut: 0, penche: 0, tourne: 0, cote: 0, roule: 0, pieces: {} };
     f.champs.forEach((c, j) => {
       if (!c.startsWith(w + '.')) return;
       const n = c.slice(2);
-      if (n === 'haut' || n === 'penche' || n === 'tourne' || n === 'cote') p[n] = val(j); else p.pieces[n] = val(j);
+      if (n === 'haut' || n === 'penche' || n === 'tourne' || n === 'cote' || n === 'roule') p[n] = val(j); else p.pieces[n] = val(j);
     });
     return p;
   };

@@ -885,3 +885,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Le script de planche, resté jusque-là dans un dossier temporaire, est rangé dans le dépôt
   (`outils/preuve-prise/planche.mjs` et `planche.py`). Appris : un outil qui sert deux fois va dans le dépôt.
 
+### 15/12/2026 — Lot 1 des combats 3D : la double jambe relevée sur la vidéo
+- Les 4 versions sont refaites d'après les vidéos 7708 (profil) et 1111 (face) ; méthode dans `plan-combats-3d.md`.
+- **Erreur trouvée et réparée** : les mains paraissaient posées dans les calculs mais restaient dans le vide à l'écran. Le
+  calcul utilisait les mesures de l'ancien pantin, alors que les modèles à squelette ont des bras plus courts, écartés de 30°
+  au repos. Réparé : `REGLES.combat3d.clips.gabarit` (mesures relevées dans les modèles). Appris : superposer le squelette de
+  calcul au vrai modèle avant de régler des poses, et refaire la mesure pour tout nouveau modèle.
+- La caméra montre maintenant un lutteur porté sur l'épaule en entier.
+
