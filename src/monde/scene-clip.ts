@@ -9,7 +9,8 @@ import { avanceesAction } from '../moteur/action-monde';
 import { cacheClips, dureeFichier, imageFichier, type FichierClip } from '../moteur/clip-fichier';
 import { REGLES } from '../moteur/config';
 import { dureeAvecArrets, impactA, largeurVue, poussiereDu } from '../moteur/impact';
-import { chargerModeleNomme, doigtsDe, fermerMain, HAUTEUR_PERSONNAGE, NOMS_MODELES, pantinDe, poserPantin, type Doigts, type Pantin } from './modeles';
+import { chargerModeleNomme, HAUTEUR_PERSONNAGE, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
+import { doigtsDe, fermerMain, type Doigts } from './doigts';
 
 const F = REGLES.combat3d.fichiers;
 /** Les prises déjà téléchargées (une seule fois chacune, pour tout le jeu). */

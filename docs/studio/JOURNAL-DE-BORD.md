@@ -934,3 +934,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   ouvrir le fichier du modèle avant d'écrire qu'une chose est impossible.
 - Appris : les photos 3D par la carte graphique (`--use-angle=metal`) au lieu du calcul par le processeur chargent beaucoup
   moins le Mac quand plusieurs agents travaillent.
+
+### 16/12/2026 — Les scènes d'un lutteur seul en 3D (discussion « Combats 3D, lot 1 »)
+
+- 22 scènes d'après les vidéos de Corentin : entrées, victoires, défaites, sumo, laamb. Nouveaux mouvements possibles : buste et
+  tête qui tournent et s'inclinent, coudes et genoux qui s'ouvrent, poing, index tendu.
+- **Leçon** : le pouce se pliait sur le même axe que les doigts et dépassait de tous les poings. Les relecteurs l'ont tous signalé
+  sans pouvoir le corriger : un défaut vu par toutes les familles est un défaut du moteur, à réparer une seule fois, au centre.
+- **Leçon** : un test « personne ne flotte » écrit pour deux lutteurs refuse un vrai bond. On ne l'a pas assoupli : les solos ont
+  leurs propres limites (trois scènes seulement peuvent quitter le tapis, moins de 0,45 s).
+- **Panne** : sur le Mac, les programmes non signés (`esbuild`, donc `tsx` et `npm test`, `ffmpeg`, le Chromium de Playwright)
+  restaient figés au démarrage, même recopiés. Contourné sans toucher au système : Node
+  lit le TypeScript avec le traducteur de `rolldown`, déjà là pour vite (`~/Projects/wbc-lot1-travail/kit/ts.mjs` : suite complète 2433
+  sur 2433, en 9 minutes), et les photos passent par Chrome. Cause à vérifier ; un redémarrage du Mac est à essayer.

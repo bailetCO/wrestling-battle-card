@@ -98,10 +98,17 @@ https://claude.ai/artifact/P1P8cdYxQU4dVLwrjasbdg), simple jambe validée le mê
 agents (un par prise), relues par d'autres face aux vidéos, corrigées, puis revues. **Validées par Corentin le 16/12/2026**
 (« tout est validé »). Restaient incertains : les fins de la ceinture arrière réussie et écrasée (hors du cadre des vidéos), le tour de hanche et le
 bras roulé (filmés de profil seulement : la profondeur est déduite). Contrôle d'ensemble : `tests/prises-lot1.test.ts`.
+
+**16/12/2026 : 22 scènes solo ajoutées à la même maquette** (onglet « Scènes solo ») : 5 entrées, 5 victoires, 3 défaites, 4 sumo,
+5 laamb. Même méthode, un agent par famille puis un relecteur. **En attente de l'avis de Corentin.** À savoir : l'acrobatie de
+victoire est filmée sur le partenaire en rouge, mais jouée par le lutteur bleu ; la branche et la bouteille des danses de laamb, ainsi
+que les expressions du visage, ne sont pas montrées ; les longues attentes des vidéos sont raccourcies ; le 3e lever du shiko n'est
+pas repris. Si un jour ces scènes s'enchaînent avec d'autres : couper net, car certains angles finissent avec un tour de plus.
+
 Méthode validée, à refaire pour chaque prise :
 1. extraire 10 images par seconde, profil et face (hors dépôt) ;
 2. relever les poses en degrés dans `outils/clips/<prise>.ts` (chaque corps placé par son bassin) ;
-3. `npx tsx outils/clips/ecrire.ts` (les range dans `config.ts`) puis `npx tsx outils/clips/cuire.ts` ;
+3. `npx tsx outils/clips/ecrire.ts` (les range dans `clips-releves.ts`, les effets dans `config.ts`) puis `npx tsx outils/clips/cuire.ts` ;
 4. photographier la 3D aux mêmes instants que la vidéo, la mettre dessous, corriger. La planche reste privée.
 
 **Fiche de tournage** (à ouvrir sur le téléphone, une case par vidéo) : https://claude.ai/artifact/NswS4SkFHMmpVsqPSgRwwx

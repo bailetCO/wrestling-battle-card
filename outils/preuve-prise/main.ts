@@ -63,11 +63,47 @@ const PRISES: Record<string, { nom: string; scenes: Scene[] }> = {
     geste('Tirer en bas', 'poussee-bas', 'Il s’accroupit et tire les bras vers le bas : l’autre plonge et se rattrape d’un grand pas.'),
   ] },
 };
+/** Les scènes d’un lutteur seul (Corentin, 16/12/2026), d’après ses vidéos. */
+const SOLOS: typeof PRISES = {
+  entrees: { nom: 'Entrées', scenes: [
+    geste('Salut', 'entree-salut', 'Il entre en marchant, lève la main droite et salue le public d’un côté, puis de l’autre.'),
+    geste('Bras levés', 'entree-bras', 'Il arrive en petite course, freine face au public et agite ses deux bras levés en V.'),
+    geste('Doigt au ciel', 'entree-doigt', 'Il arrive en courant, lève les deux bras, puis pointe l’index vers le ciel en pivotant.'),
+    geste('Roue', 'entree-roue', 'Il arrive par une roue, enchaîne un flip arrière sur les mains et se met en garde, poings devant.'),
+    geste('Double roue', 'entree-double-roue', 'Il fait une roue, s’accroupit, repart en flip arrière sur les mains et finit en garde en sautillant.'),
+  ] },
+  victoires: { nom: 'Victoires', scenes: [
+    geste('Bras levés', 'victoire-bras', 'Il lève les deux bras vers le public, saute en se retournant, puis lance un grand coup de poing de joie.'),
+    geste('Grand écart', 'victoire-sol', 'Il descend au sol, s’étale en grand écart sur les avant-bras, puis jaillit d’un bond, les bras en V.'),
+    geste('Poings au ciel', 'victoire-poings', 'Il arme le bras, frappe le tapis du poing, puis se redresse et lève les deux poings vers le ciel.'),
+    geste('Appel', 'victoire-appel', 'À quatre pattes, il tend le bras vers le public, se relève les bras en V, puis pointe le poing vers nous.'),
+    geste('Acrobatie', 'victoire-acrobatie', 'Il prend son élan, passe une roue sans les mains, se reçoit au tapis, puis se tient la tête à deux mains.'),
+  ] },
+  defaites: { nom: 'Défaites', scenes: [
+    geste('Sur le dos', 'defaite-dos', 'Il s’accroupit, tombe sur le dos en étoile, claque les bras au tapis, se cache le visage et reste là.'),
+    geste('À genoux', 'defaite-genoux', 'À genoux, il martèle le tapis du poing, lance les bras au ciel, puis s’effondre en avant.'),
+    geste('Effondré', 'defaite-effondre', 'À genoux, il s’assoit, bascule sur le dos jambes en l’air, tend les bras au ciel et lâche tout.'),
+  ] },
+  sumo: { nom: 'Sumo', scenes: [
+    geste('Shiko', 'sumo-shiko', 'Accroupi face à nous, il lève une jambe puis l’autre sur le côté et frappe le tapis du pied.'),
+    geste('Shiko haut', 'sumo-shiko-haut', 'Il lance la jambe plus haut que la hanche, penche tout le corps, puis écrase le pied au sol.'),
+    geste('Départ', 'sumo-depart', 'Il descend les mains au tapis, jaillit vers nous et s’arrête bas, bras devant.'),
+    geste('Poussées', 'sumo-poussees', 'Mains au tapis, il se relève et avance vers nous en poussant des paumes, l’une après l’autre.'),
+  ] },
+  laamb: { nom: 'Laamb', scenes: [
+    geste('Entrée', 'laamb-entree', 'Il salue le public, l’index levé, se retourne, porte la main à sa bouche, puis pointe vers nous.'),
+    geste('Danse 1', 'laamb-danse-1', 'Il entre en dansant, la tête haute, tourne sur lui-même et finit les bras grands ouverts.'),
+    geste('Danse 2', 'laamb-danse-2', 'Il avance les bras levés, brandit le poing, fouette l’air deux fois, puis recule, la main à la bouche.'),
+    geste('Danse 3', 'laamb-danse-3', 'Il se balance, lève les mains devant son visage, puis un bras au-dessus de sa tête renversée.'),
+    geste('Danse 4', 'laamb-danse-4', 'Il avance en levant les deux bras, plonge frapper le sol du poing, puis se redresse fièrement.'),
+  ] },
+};
+const FAMILLES = { 'Les prises': PRISES, 'Scènes solo': SOLOS };
 const id = <T extends HTMLElement = HTMLElement>(n: string) => document.getElementById(n) as T;
-const note = id('note'), ralenti = id('ralenti'), face = id('face'), prises = id('prises'), versions = id('versions');
+const note = id('note'), ralenti = id('ralenti'), face = id('face'), familles = id('familles'), prises = id('prises'), versions = id('versions');
 const clip = lancerClip(id('scene'), { attaquant: 'aventurier-sport', defenseur: 'malik', sol: 'tapis' });
 const appuye = (b: HTMLElement) => b.getAttribute('aria-pressed') === 'true';
-let prise = 'ceinture-arriere', scene = PRISES[prise].scenes[0];
+let famille: typeof PRISES = SOLOS, prise = Object.keys(famille)[0], scene = famille[prise].scenes[0];
 const jouer = () => { note.textContent = scene.note; void clip.jouer(scene.action, scene.version, appuye(ralenti) ? 0.4 : 1); };
 /** Un groupe de boutons dont un seul est choisi : le toucher rejoue aussitôt. */
 const groupe = <T>(nav: HTMLElement, entrees: [string, T][], choisi: number, choisir: (x: T) => void) => {
@@ -79,20 +115,26 @@ const groupe = <T>(nav: HTMLElement, entrees: [string, T][], choisi: number, cho
   }));
 };
 const montrerVersions = () => {
-  const s = PRISES[prise].scenes;
+  const s = famille[prise].scenes;
   scene = s[0];
   versions.dataset.nombre = String(s.length);
   groupe(versions, s.map((x) => [x.nom, x] as [string, Scene]), 0, (x) => { scene = x; });
   for (const x of s) void prechargerPrise(x.action);
 };
-groupe(prises, Object.entries(PRISES).map(([k, p]) => [p.nom, k] as [string, string]), Object.keys(PRISES).indexOf(prise), (k) => { prise = k; montrerVersions(); });
-montrerVersions();
+const montrerPrises = () => {
+  prise = Object.keys(famille)[0];
+  prises.dataset.nombre = String(Object.keys(famille).length);
+  groupe(prises, Object.entries(famille).map(([k, p]) => [p.nom, k] as [string, string]), 0, (k) => { prise = k; montrerVersions(); });
+  montrerVersions();
+};
+groupe(familles, Object.entries(FAMILLES), Object.values(FAMILLES).indexOf(famille), (f) => { famille = f; montrerPrises(); });
+montrerPrises();
 clip.figer(scene.action, scene.version, 0);
 void Promise.all([clip.prets(), prechargerPrise(scene.action)]).then(async () => {
   document.getElementById('charge')?.remove();
   setTimeout(jouer, 400);
   // Les autres prises arrivent ensuite, une par une : chaque bouton répond aussitôt.
-  for (const p of Object.values(PRISES)) for (const a of new Set(p.scenes.map((x) => x.action))) await prechargerPrise(a);
+  for (const p of [...Object.values(SOLOS), ...Object.values(PRISES)]) for (const a of new Set(p.scenes.map((x) => x.action))) await prechargerPrise(a);
 });
 const bascule = (b: HTMLElement, apres: () => void) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(!appuye(b))); apres(); });
 bascule(ralenti, jouer);

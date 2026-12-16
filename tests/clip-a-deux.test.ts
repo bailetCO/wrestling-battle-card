@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { ACTIONS } from '../src/moteur/clips-releves';
 import { boudins as boudinsDe, enfoncement } from '../src/moteur/corps-solides';
-import { VERSIONS, versionDuDuel, versionsDe, clesVideo, clipExiste, courbe, dureeClip, imageClip, main, poidsMain, pointPiece, poseClip, poserMain, recalage, type Version } from '../src/moteur/clip-a-deux';
+import { VERSIONS, versionDuDuel, versionsDe, clesVideo, clipExiste, courbe, dureeClip, estSolo, imageClip, main, poidsMain, pointPiece, poseClip, poserMain, recalage, type Version } from '../src/moteur/clip-a-deux';
 
 const C = REGLES.combat3d.clips, G = C.gabarit, DJ = 'double-jambe', SJ = 'simple-jambe', PRISES = Object.keys(ACTIONS);
 const boudins = (p: Parameters<typeof boudinsDe>[0], z: number, face: number) => boudinsDe(p, z, face, G);
@@ -38,7 +38,7 @@ test('la courbe passe par chaque pose, ne la dépasse jamais et ne s’arrête p
 });
 
 test('aucun saut d’une image à l’autre (30 images par seconde), dans chaque version', () => {
-  for (const prise of PRISES) for (const v of versionsDe(prise)) {
+  for (const prise of PRISES) if (!estSolo(prise)) for (const v of versionsDe(prise)) {
     const fin = dureeClip(prise, v);
     // Les vrais endroits du corps (bassin, tête, mains) : pendant une roulade, la place des pieds change vite sans que rien ne saute.
     const lieux = (p: NonNullable<ReturnType<typeof imageClip>>) => [...boudinsDe(p.attaquant, 1 + p.recul - p.ecart, 0, G), ...boudinsDe(p.defenseur, 1 + p.recul, Math.PI, G)].filter((x) => /^(bassin|tete|avantBras)/.test(x.nom));
@@ -171,7 +171,7 @@ test('simple jambe bloquée (0:19) : les deux se relèvent en garde, séparés',
 
 test('corps solides : à aucun instant les deux corps ne se traversent (les jambes peuvent s’emmêler), et personne ne flotte', () => {
   const jambe = (n: string) => /^(cuisse|tibia|pied)/.test(n), dur = (n: string) => !n.includes('ras');
-  for (const prise of PRISES) for (const v of versionsDe(prise)) for (let t = 0; t <= dureeClip(prise, v) + 1e-9; t += 0.05) {
+  for (const prise of PRISES) if (!estSolo(prise)) for (const v of versionsDe(prise)) for (let t = 0; t <= dureeClip(prise, v) + 1e-9; t += 0.05) {
     const p = imageClip(prise, v, t, 1.25)!, A = boudins(p.attaquant, 0, 0), D = boudins(p.defenseur, p.ecart, Math.PI);
     for (const x of A) for (const y of D) {
       if (!dur(x.nom) || !dur(y.nom) || (jambe(x.nom) && jambe(y.nom))) continue;

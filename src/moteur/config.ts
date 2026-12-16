@@ -3588,6 +3588,28 @@ export const REGLES = {
         'poussee-subir': { reussie: [] },
         'poussee-bras': { reussie: [] },
         'poussee-bas': { reussie: [1.45] },
+        'entree-salut': { reussie: [] },
+        'entree-bras': { reussie: [] },
+        'entree-doigt': { reussie: [] },
+        'entree-roue': { reussie: [] },
+        'entree-double-roue': { reussie: [] },
+        'victoire-bras': { reussie: [] },
+        'victoire-sol': { reussie: [] },
+        'victoire-poings': { reussie: [0.91] },
+        'victoire-appel': { reussie: [] },
+        'victoire-acrobatie': { reussie: [1.36] },
+        'defaite-dos': { reussie: [1.85, 4.9] },
+        'defaite-genoux': { reussie: [0.22, 0.62, 1.02, 1.4, 3.2] },
+        'defaite-effondre': { reussie: [2.2, 3, 6.15] },
+        'sumo-shiko': { reussie: [2.65, 4.95] },
+        'sumo-shiko-haut': { reussie: [2.65, 5.3] },
+        'sumo-depart': { reussie: [] },
+        'sumo-poussees': { reussie: [] },
+        'laamb-entree': { reussie: [] },
+        'laamb-danse-1': { reussie: [] },
+        'laamb-danse-2': { reussie: [] },
+        'laamb-danse-3': { reussie: [] },
+        'laamb-danse-4': { reussie: [2.52] },
       } as Record<string, Record<string, number[]>>,
       ralentis: {
         'double-jambe': { contree: [[2.7, 3.3, 0.5]] },
@@ -3606,6 +3628,14 @@ export const REGLES = {
         'poussee-subir': { reussie: [[-1, 9, 1.04], [1.6, 9, 1.12]] },
         'poussee-bras': { reussie: [[-1, 9, 1.04]] },
         'poussee-bas': { reussie: [[-1, 9, 1.04]] },
+        'entree-roue': { reussie: [[-1, 2.6, 1.14]] },
+        'entree-double-roue': { reussie: [[-1, 4.6, 1.16]] },
+        'victoire-appel': { reussie: [[2.2, 3.4, 1.1]] },
+        'victoire-acrobatie': { reussie: [[0.6, 1.6, 1.15]] },
+        'defaite-dos': { reussie: [[0.9, 9, 1.18]] },
+        'defaite-effondre': { reussie: [[1.3, 9, 1.2]] },
+        'sumo-shiko': { reussie: [[1.4, 2.7, 1.1], [3.5, 5, 1.1]] },
+        'sumo-shiko-haut': { reussie: [[0.1, 5.4, 1.12]] },
       } as Record<string, Record<string, [number, number, number][]>>,
       // </effets>
     },
@@ -3636,8 +3666,9 @@ export const REGLES = {
       brasLisses: { fenetre: 0.15, pas: 3 },
       // Les doigts (Corentin, 16/12/2026 : une main qui tient se ferme). De 0 (ouverts) à 1 (poing) : `garde` quand la main est
       // libre, `serre` quand elle tient l'autre, `tapis` à plat au sol. `plis` : l'angle de chaque phalange au poing (radians),
-      // `pouce` : la part du pouce.
-      doigts: { garde: 0.35, serre: 0.85, tapis: 0, plis: [1.15, 1.35, 0.8], pouce: 0.4 },
+      // `pouce` : lui se couche en travers des doigts ; `vers` : où il pointe au poing (vers le corps, haut, avant, main pendante),
+      // `pli` : l'angle de ses deux dernières phalanges.
+      doigts: { garde: 0.35, serre: 0.85, tapis: 0, plis: [1.15, 1.35, 0.8], pouce: { vers: [0.3, -0.6, -0.7], pli: 0.3 } },
       // Les pieds (Corentin, 15/12/2026 : « à plat, voire limite sur la pointe, plus que sur les talons » ; src/moteur/appuis.ts).
       // Angles en radians, distances en tailles. `talon` : le talon décollé au repos ; `talonMax` : au plus ; `chevillePlie` : le
       // tibia penché de plus que ça fait monter le talon ; `talonPart` : la part du jeu sous le pied rattrapée par le talon (le
