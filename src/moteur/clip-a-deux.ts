@@ -294,6 +294,21 @@ export function imageClip(action: string, version: Version, t: number, ecartDepa
 function imageBrute(action: string, version: Version, t: number, ecartDepart: number): PoseAction | null {
   return C.actions[action] ? garder(action, `image ${version} ${ecartDepart} ${t.toFixed(5)}`, () => calculerImage(action, version, Number(t.toFixed(5)), ecartDepart)) : null;
 }
+/** Les mains posées à l'instant `t` d'une version, et leur poids. Une main d'une version remplace la même main générale. */
+function mainsPosees(action: string, version: Version, t: number): [(typeof C.actions)[string]['mains'][number], number][] {
+  const c = C.actions[action], propres = c.mains.filter((m) => m.versions?.includes(version));
+  return c.mains.flatMap((m) => {
+    if (m.versions ? !m.versions.includes(version) : (version !== 'reussie' && t > c.branche) || propres.some((x) => x.qui === m.qui && x.main === m.main && poidsMain(x, t) > 0)) return [];
+    const w = poidsMain(m, t);
+    return w ? [[m, w] as [typeof m, number]] : [];
+  });
+}
+/** De combien chaque main est fermée (0 : ouverte ; 1 : le poing) : elle serre ce qu'elle tient, à plat sur le tapis. */
+export function doigts(action: string, version: Version, t: number): Record<Qui, { Gauche: number; Droit: number }> {
+  const D = C.doigts, libre = (): { Gauche: number; Droit: number } => ({ Gauche: D.garde, Droit: D.garde }), out = { attaquant: libre(), defenseur: libre() };
+  if (C.actions[action]) for (const [m, w] of mainsPosees(action, version, t)) out[m.qui][m.main] = entre(out[m.qui][m.main], m.cible === 'tapis' ? D.tapis : D.serre, w);
+  return out;
+}
 function calculerImage(action: string, version: Version, t: number, ecartDepart: number): PoseAction {
   const pose = poseClip(action, version, t, ecartDepart)!, c = C.actions[action];
   const fin = dureeClip(action, version), ici = Math.min(Math.max(t, 0), fin), meneur: Qui = c.meneur[version] ?? 'attaquant';
@@ -305,12 +320,7 @@ function calculerImage(action: string, version: Version, t: number, ecartDepart:
   // La poussée lissée, puis le petit reste éventuel (les corps ne se traversent jamais).
   let out: PoseAction = solidifier(pousser(base(ici)!.pose, pousseeLisse(base, ici)), meneur);
   const posees = new Set<string>(); // les bras qui tiennent l'autre : ils ne se dégagent pas, ils enlacent
-  const propres = c.mains.filter((m) => m.versions?.includes(version));
-  for (const m of c.mains) {
-    const generale = !m.versions;
-    if (generale && propres.some((x) => x.qui === m.qui && x.main === m.main && poidsMain(x, t) > 0)) continue;
-    const w = generale ? (version === 'reussie' || t <= c.branche ? poidsMain(m, t) : 0) : m.versions!.includes(version) ? poidsMain(m, t) : 0;
-    if (!w) continue;
+  for (const [m, w] of mainsPosees(action, version, t)) {
     const autre: Qui = m.qui === 'attaquant' ? 'defenseur' : 'attaquant', point = m.cible === 'tapis' ? surTapis(out, m.qui, m.main) : pointPiece(out, autre, m.cible, m.part);
     if (!point) continue;
     let cible: [number, number, number] = [point[0], point[1] + (m.leve ?? 0), point[2]];

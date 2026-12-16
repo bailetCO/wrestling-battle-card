@@ -6,6 +6,7 @@
 // (KHR_mesh_quantization) et écusson en WebP (EXT_texture_webp), deux extensions que le chargeur de Three.js connaît.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { REGLES } from '../moteur/config';
 import { hauteurModele, modeleDe, MODELE_JOUEUR } from '../moteur/modeles-monde';
 
 export { MODELE_JOUEUR };
@@ -104,6 +105,23 @@ const PIECES: Record<string, { noeud: string; sens: number; avec?: string; axe?:
   roulePiedGauche: { noeud: 'LeftFoot', sens: 1, axe: 'z' }, roulePiedDroit: { noeud: 'RightFoot', sens: 1, axe: 'z' },
 };
 export interface Pantin { pieces: Record<string, { o: THREE.Object3D; repos: number; sens: number; axe: 'x' | 'y' | 'z' }> }
+
+/** Les phalanges des deux mains d'un modèle à squelette (aucune sur les autres) ; `rang` : 0 la plus proche de la paume. */
+export interface Doigts { Gauche: Phalange[]; Droit: Phalange[] }
+interface Phalange { o: THREE.Object3D; rang: number; pouce: boolean }
+export function doigtsDe(modele: THREE.Object3D): Doigts {
+  const out: Doigts = { Gauche: [], Droit: [] };
+  modele.traverse((o) => {
+    const m = /^(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)([123])$/.exec(o.name);
+    if (m) out[m[1] === 'Left' ? 'Gauche' : 'Droit'].push({ o, rang: Number(m[3]) - 1, pouce: m[2] === 'Thumb' });
+  });
+  return out;
+}
+/** Ferme une main (0 : ouverte ; 1 : le poing) : les doigts se replient vers la paume, tournée vers le corps. */
+export function fermerMain(d: Doigts, cote: 'Gauche' | 'Droit', k: number) {
+  const D = REGLES.combat3d.clips.doigts;
+  for (const { o, rang, pouce } of d[cote]) o.rotation.z = (cote === 'Gauche' ? -1 : 1) * D.plis[rang] * k * (pouce ? D.pouce : 1);
+}
 
 /** La pièce d'un modèle par son nom. Sur un modèle à squelette, un maillage peut porter le même nom qu'un os (« Head ») :
  *  c'est l'os qui bouge, on le préfère. */

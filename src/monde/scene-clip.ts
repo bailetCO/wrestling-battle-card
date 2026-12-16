@@ -4,12 +4,12 @@
 // réutilisé d'une ouverture à l'autre (l'iPhone n'aime pas qu'on en crée plusieurs). Les prises sont lues dans leur
 // fichier (public/clips/, chargé à la première demande puis gardé) ; en attendant, ou s'il manque, elles sont calculées.
 import * as THREE from 'three';
-import { imageClip, dureeClip, type Version } from '../moteur/clip-a-deux';
+import { doigts, imageClip, dureeClip, type Version } from '../moteur/clip-a-deux';
 import { avanceesAction } from '../moteur/action-monde';
 import { cacheClips, dureeFichier, imageFichier, type FichierClip } from '../moteur/clip-fichier';
 import { REGLES } from '../moteur/config';
 import { dureeAvecArrets, impactA, largeurVue, poussiereDu } from '../moteur/impact';
-import { chargerModeleNomme, HAUTEUR_PERSONNAGE, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
+import { chargerModeleNomme, doigtsDe, fermerMain, HAUTEUR_PERSONNAGE, NOMS_MODELES, pantinDe, poserPantin, type Doigts, type Pantin } from './modeles';
 
 const F = REGLES.combat3d.fichiers;
 /** Les prises déjà téléchargées (une seule fois chacune, pour tout le jeu). */
@@ -80,7 +80,7 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
     const g = new THREE.Group();
     const secours = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, T - 0.52, 4, 12), new THREE.MeshStandardMaterial({ color: j === 0 ? 0xc8402f : 0x2f62c8 }));
     secours.position.y = T / 2; secours.castShadow = true; g.add(secours); scene.add(g);
-    return { g, secours, pantin: null as Pantin | null };
+    return { g, secours, pantin: null as Pantin | null, doigts: { Gauche: [], Droit: [] } as Doigts };
   });
   let fini = false;
   const charges = [o.attaquant ?? 'aventurier-sport', o.defenseur ?? 'malik'].map((nom, j) => {
@@ -92,7 +92,7 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
       if (h > 0.01) m.scale.multiplyScalar(T / h);
       m.position.y = -new THREE.Box3().setFromObject(m).min.y;
       m.traverse((x) => { if ((x as THREE.Mesh).isMesh) { x.castShadow = true; x.frustumCulled = false; } });
-      lutteurs[j].g.remove(lutteurs[j].secours); lutteurs[j].g.add(m); lutteurs[j].pantin = pantinDe(m);
+      lutteurs[j].g.remove(lutteurs[j].secours); lutteurs[j].g.add(m); lutteurs[j].pantin = pantinDe(m); lutteurs[j].doigts = doigtsDe(m);
     }, () => { /* la silhouette reste */ });
   });
 
@@ -127,22 +127,26 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
     // Le milieu des deux bassins (pas des pieds : un corps couché a ses pieds loin de lui) reste au centre de l'image.
     const B = REGLES.combat3d.clips.gabarit.pivots.bassin * T, versBassin = (p: typeof pose.attaquant, angle: number) => B * Math.sin(p.penche) * Math.cos(angle + (p.tourne ?? 0));
     const milieu = (zA + versBassin(pose.attaquant, 0) + zD + versBassin(pose.defenseur, Math.PI)) / 2;
+    // Le tapis ne bouge pas : les lutteurs avancent ou reculent vraiment dessus (un pied posé reste à sa place), et la
+    // caméra les suit (`suivi`, depuis le milieu du départ).
+    const mains = doigts(action, version, eff.tClip), centre = (ECART0 / 2) * T, suivi = milieu - centre;
     for (const [j, p, z, angle] of [[0, pose.attaquant, zA, 0], [1, pose.defenseur, zD, Math.PI]] as const) {
       const L = lutteurs[j];
-      L.g.position.set((p.cote ?? 0) * T, p.haut * T, z - milieu);
+      L.g.position.set((p.cote ?? 0) * T, p.haut * T, z - centre);
       L.g.quaternion.setFromAxisAngle(AXE_Y, angle + (p.tourne ?? 0)).multiply(q.setFromAxisAngle(AXE_X, p.penche)).multiply(q.setFromAxisAngle(AXE_Y, p.roule ?? 0));
       if (L.pantin) poserPantin(L.pantin, p.pieces);
+      for (const cote of ['Gauche', 'Droit'] as const) fermerMain(L.doigts, cote, mains[j === 0 ? 'attaquant' : 'defenseur'][cote]);
     }
     // Caméra : de côté (x), regarde le milieu des deux ; secousse en pixels convertie en petit décalage de visée.
     // Recule juste assez pour que la scène (LARGEUR m de large, HAUTEUR m de haut) tienne, téléphone debout compris.
     const demiV = THREE.MathUtils.degToRad(camera.fov / 2), demiH = Math.atan(Math.tan(demiV) * camera.aspect);
     const d = Math.max((LARGEUR * largeurVue(action, version, eff.tClip)) / 2 / Math.tan(demiH), HAUTEUR / 2 / Math.tan(demiV)) / (1 + eff.zoom * 2.5);
-    if (vueFace) camera.position.set(d * 0.12, 0.95 + d * 0.22, -d * 0.98); else camera.position.set(d * 0.94, 0.95 + d * 0.22, d * 0.34);
-    camera.lookAt(0, VISE_Y, 0);
+    if (vueFace) camera.position.set(d * 0.12, 0.95 + d * 0.22, suivi - d * 0.98); else camera.position.set(d * 0.94, 0.95 + d * 0.22, suivi + d * 0.34);
+    camera.lookAt(0, VISE_Y, suivi);
     camera.setViewOffset(r.domElement.width, r.domElement.height, eff.secousse[0] * r.getPixelRatio(), eff.secousse[1] * r.getPixelRatio(), r.domElement.width, r.domElement.height);
     // La poussière : relancée à chaque nouvel instant fort, entre les pieds des deux.
     const pos = grains.getAttribute('position') as THREE.BufferAttribute, age = 1 - eff.poussiere;
-    if (eff.poussiere > 0.98 && coup !== Math.round(eff.tClip * 100)) { coup = Math.round(eff.tClip * 100); for (let i = 0; i < N; i++) depart.set([(((i * 7) % 9) / 9 - 0.5) * 0.5, 0.02, (((i * 5) % 9) / 9 - 0.5) * 0.6], i * 3); }
+    if (eff.poussiere > 0.98 && coup !== Math.round(eff.tClip * 100)) { coup = Math.round(eff.tClip * 100); poussiere.position.z = suivi; for (let i = 0; i < N; i++) depart.set([(((i * 7) % 9) / 9 - 0.5) * 0.5, 0.02, (((i * 5) % 9) / 9 - 0.5) * 0.6], i * 3); }
     for (let i = 0; i < N; i++) pos.setXYZ(i, depart[i * 3] + vitesse[i * 3] * age * 0.6, depart[i * 3 + 1] + vitesse[i * 3 + 1] * age * 0.5 - age * age * 0.3, depart[i * 3 + 2] + vitesse[i * 3 + 2] * age * 0.6);
     pos.needsUpdate = true;
     (poussiere.material as THREE.PointsMaterial).opacity = eff.poussiere * P.quantite * 0.9;

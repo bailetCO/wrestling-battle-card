@@ -3616,6 +3616,10 @@ export const REGLES = {
       solide: { fenetre: 0.3, pas: 9 },
       // Prises relevées sur vidéo (lot 1) : les bras de chaque instant sont moyennés avec ceux des ± `fenetre` secondes (`pas` de chaque côté).
       brasLisses: { fenetre: 0.15, pas: 3 },
+      // Les doigts (Corentin, 16/12/2026 : une main qui tient se ferme). De 0 (ouverts) à 1 (poing) : `garde` quand la main est
+      // libre, `serre` quand elle tient l'autre, `tapis` à plat au sol. `plis` : l'angle de chaque phalange au poing (radians),
+      // `pouce` : la part du pouce.
+      doigts: { garde: 0.35, serre: 0.85, tapis: 0, plis: [1.15, 1.35, 0.8], pouce: 0.4 },
       // Les pieds (Corentin, 15/12/2026 : « à plat, voire limite sur la pointe, plus que sur les talons » ; src/moteur/appuis.ts).
       // Angles en radians, distances en tailles. `talon` : le talon décollé au repos ; `talonMax` : au plus ; `chevillePlie` : le
       // tibia penché de plus que ça fait monter le talon ; `talonPart` : la part du jeu sous le pied rattrapée par le talon (le
