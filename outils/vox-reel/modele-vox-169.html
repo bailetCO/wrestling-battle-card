@@ -196,7 +196,7 @@ window.render=function(t){
    if(p.im){const z=p.zoom||[1,1.08],zz=z[0]+(z[1]-z[0])*lin(t,p.a,p.zoomFin||p.b);const fx=p.foyer?p.foyer[0]*100:50,fy=p.foyer?p.foyer[1]*100:50;
    if(p.frames){const k=Math.min(p.frames.length-1,Math.floor(tl*FPS));const u=p.frames[k];if(p.im.getAttribute('src')!==u)p.im.setAttribute('src',u)}
    p.im.style.transformOrigin=`${fx}% ${fy}%`;p.im.style.transform=`scale(${zz})`}}
-  if(p.traits){const n=p.traits.length;p.traits.forEach(([x,L],i)=>{const a0=p.a+.45+(p.traceD??1.6)*i/Math.max(1,n);x.style.strokeDashoffset=L*(1-eo(entree(t,a0,.5)))});
+  if(p.traits){const n=p.traits.length;p.traits.forEach(([x,L],i)=>{const a0=x.dataset.a!=null?p.a+ +x.dataset.a:p.a+.45+(p.traceD??1.6)*i/Math.max(1,n);x.style.strokeDashoffset=L*(1-eo(entree(t,a0,.5)))});
    p.morceaux.forEach(m=>{const a0=+(m.dataset.a||0);m.style.opacity=entree(t,p.a+.5+a0,.25)})}
   if(p.ct){const n=Math.round(p.texte.length*lin(pas12(t),p.a+.4,p.a+Math.max(.45,p.ecritD||3)));p.ct.textContent=p.texte.slice(0,n);
    if(p.ajout){const m=Math.round(p.ajout.length*lin(pas12(t),p.a+p.ajoutA,p.a+p.ajoutA+1.2));p.ca.textContent=m?'\n'+p.ajout.slice(0,m):''}}
