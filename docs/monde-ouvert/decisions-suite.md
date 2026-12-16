@@ -1302,3 +1302,7 @@ dans l'arène, Légendaire dans la tour.
   version de test d'abord, essai iPhone, puis validation dans le tableau de bord (joueurs à 20 h). État au 13/12 :
   les branches skins, carte USA, combat 3D et histoire guidée sont versées ; 2205 tests réussis, 0 échec ; code,
   cahier et construction OK ; aucun changement serveur nécessaire.
+- Corentin (16/12) : les phrases de Darius pendant la visite guidée de New York lui conviennent (REGLES.mondes.visites.usa).
+  Mise à jour de la discussion « Carte USA du hall » : monde-ouvert puis main (0.129.1) fusionnées dans sa branche, sans
+  conflit, 2 372 tests réussis. À savoir pour elle : le mi-parcours s'ouvre aussi par la mission 9 (appel de Darius), et la
+  fin de Saint-Barth est maintenant la mission du champion (discussion « histoire guidée »), plus l'Île des Lutteurs.
