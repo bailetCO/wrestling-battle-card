@@ -39,10 +39,10 @@ window.PLAN={duree:114, media:'file:///tmp/claude-0/s/547433530820/scratchpad/vo
   {a:50.6,b:53.2,type:'photo',img:'seq/sd_turquie/0001.jpg',seq:['seq/sd_turquie',141],y:660,w:920,plaque:'TURQUIE · 2014',plaqueY:160,tampon:['Huile','Turquie · 2014'],tamponA:.8},
   {a:53.2,b:55.6,type:'photo',img:'b/huile.jpg',y:660,w:920,titre:['Bon','[courage]'],hlA:.5,zoom:[1,1.15],foyer:[.5,.5]},
   // 12 · la tournée
-  {a:55.6,b:59.0,type:'carte',etapes:[4,8],zoom:1.1,centreY:1000},
-  {a:59.0,b:61.2,type:'photo',img:'b/bulgarie.jpg',y:660,w:880,rot:-3.5,titre:['À chaque pays,','[sa lutte]'],hlA:1.6},
-  {a:59.5,b:61.2,type:'photo',img:'b/sumo2.jpg',y:720,w:880,rot:3},
-  {a:60.0,b:61.2,type:'photo',img:'seq/sd_neige/0001.jpg',seq:['seq/sd_neige',60],y:690,w:880,rot:-1.5,tampon:['Canada','Lutte inuite · 2015'],tamponA:.2,tamponY:600},
+  {a:55.6,b:59.6,type:'carte',etapes:[4,18],zoom:1.0,centreY:1000},
+  {a:59.6,b:61.2,type:'photo',img:'b/bulgarie.jpg',y:660,w:880,rot:-3.5,titre:['À chaque pays,','[sa lutte]'],hlA:1.0},
+  {a:60.0,b:61.2,type:'photo',img:'b/sumo2.jpg',y:720,w:880,rot:3},
+  {a:60.4,b:61.2,type:'photo',img:'seq/sd_neige/0001.jpg',seq:['seq/sd_neige',60],y:690,w:880,rot:-1.5,tampon:['Canada','Lutte inuite · 2015'],tamponA:.2,tamponY:600},
   // 13 · États-Unis, Wrestling Family
   {a:61.2,b:62.6,type:'photo',img:'b/liberte.jpg',y:660,w:920,plaque:'ÉTATS-UNIS · 2015',plaqueY:160,zoom:[1,1.12]},
   {a:62.6,b:64.8,type:'photo',img:'b/repas.jpg',y:660,w:920,titre:['Toute l’équipe','[chez lui]'],hlA:1.8,zoom:[1,1.1]},
@@ -57,7 +57,7 @@ window.PLAN={duree:114, media:'file:///tmp/claude-0/s/547433530820/scratchpad/vo
   {a:82.0,b:85.2,type:'photo',img:'b/mouton.jpg',y:660,w:920,tampon:['Bretagne','Gouren · 2016'],tamponA:.6,tamponY:1225,annot:{x:.35,y:.18,r:.09,txt:'le prix'+NB+'!',a:2.2,tx:150,ty:530},zoom:[1,1.05],foyer:[.35,.2]},
   {a:85.2,b:87.6,type:'photo',img:'seq/sd_mongolie/0001.jpg',seq:['seq/sd_mongolie',141],y:660,w:920,tampon:['Mongolie','Bökh · 2016'],tamponA:.7},
   // 18 · 26 pays, Rio
-  {a:87.6,b:91.2,type:'carte',etapes:[0,17],zoom:.9,dezoom:1.6,compteur:26,toutes:true,centreY:980},
+  {a:87.6,b:91.2,type:'carte',etapes:[0,27],zoom:.9,dezoom:1.6,compteur:26,toutes:true,centreY:980},
   {a:91.2,b:94.0,type:'photo',img:'b/rio.jpg',y:660,w:920,titre:['Rio 2016'+NB+':','[spectateurs]'],hlA:.4,zoom:[1,1.1]},
   // 19 · la chute
   {a:94.0,b:95.8,type:'photo',img:'b/turquie.jpg',y:660,w:920,zoom:[1,1.08]},

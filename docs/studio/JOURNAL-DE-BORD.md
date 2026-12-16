@@ -876,3 +876,7 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   accord avant publication. Ne jamais nommer les jeunes ; le passage « famille » du carnet ne se publie pas. Rio : en
   spectateurs, jamais « participants ».
 - Idées : cloner la voix de Corentin pour les épisodes ; remplacer le carnet dessiné par des photos du vrai carnet.
+- Correction (même jour, remarque de Corentin) : le trajet animé sautait de la Bulgarie à l'Ouzbékistan ; la boucle
+  Europe de 2014 (Serbie, Hongrie, Slovaquie, Pologne, Lituanie, Lettonie, Estonie, Finlande, Suède, Allemagne) y est
+  maintenant (28 étapes dans `carte.mjs`). Liste des pays validée par Corentin (25 pays allumés, « 26 » comme le film).
+  Appris : vérifier que le trajet dessiné suit bien toute la liste des pays, pas seulement ceux que la voix cite.
