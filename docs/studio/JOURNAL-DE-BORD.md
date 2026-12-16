@@ -902,3 +902,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   lancement du futur « Studio WATW » (sources Facebook et carnet, plan d'attaque, interface) :
   `docs/studio/PROMPT-STUDIO-WATW.md`. Appris : le dossier de travail d'une discussion s'efface à sa fermeture ;
   sauvegarder les médias d'une vidéo dès qu'elle est validée.
+- Clôture de la discussion « Reel Vox WATW » (session_01GpDkw4Ybb9ycNbY4gwCm5q, branche claude/festive-albattani-cg8856) :
+  fusionnée par la demande n° 263 (outil `outils/vox-reel/`, prompt du Studio WATW, journal ; rien ne change dans le
+  jeu). Rangement fait à la demande de Corentin : brouillon vidé, branche supprimée, discussion archivée. À garder :
+  le dépôt privé `bailetCO/studio-watw` (médias) et `docs/studio/PROMPT-STUDIO-WATW.md` (prochaine discussion).
+  Questions ouvertes : accord de François Lassuye et Titouan Yhuel avant publication ; prononciation de « Lassuye ».
