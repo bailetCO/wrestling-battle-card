@@ -14,6 +14,7 @@ Différent des Reels du jeu (`outils/motion-reel/`, plaques or en 3D) : ici, c'e
 | `carte.mjs` | Fabrique la carte du monde et le trajet (`carte-donnees.js`). À relancer seulement si le trajet change. |
 | `rendu.cjs` | Prend toutes les images de la vidéo (30 par seconde) avec le navigateur Playwright. |
 | `images.cjs` | Prend quelques images à des instants choisis : pour vérifier un plan sans tout rendre. |
+| `mixage.py` | Mélange la voix (phrase par phrase), la musique (morceaux recollés) et les bruitages ; la musique baisse sous la voix. |
 | `fonts/` | Polices (Archivo Black pour les titres, Libre Baskerville, IBM Plex Mono, Caveat pour l'écriture à la main). |
 
 Les fichiers fabriqués (`carte-donnees.js`, `carte.svg`, `carte.json`) et les aperçus (`apercus/`) ne vont pas dans le dépôt.
