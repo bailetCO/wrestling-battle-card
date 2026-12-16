@@ -894,3 +894,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - La caméra montre maintenant un lutteur porté sur l'épaule en entier.
 - **Corentin a validé les 4 versions le jour même** : la méthode est bonne pour les autres prises.
 
+### 15/12/2026 — Lot 1 des combats 3D : la simple jambe relevée sur la vidéo
+
+- Les 4 versions sont en 3D (`outils/clips/simple-jambe.ts`), en attente de l'avis de Corentin. Les outils communs aux prises
+  sont dans `outils/clips/releve.ts` ; `ecrire.ts` range toutes les prises d'un coup.
+- Appris : quand le début commun oblige à prendre la même jambe, jouer la version en **miroir** (gauche et droite échangées)
+  garde le geste de la vidéo sans casser la branche.
+- Appris : un corps qui pivote jambe tenue a besoin d'une pose de passage (la jambe s'ouvre sur le côté) ; sans elle, le pied
+  quitte les mains pendant un dixième de seconde, invisible sur les poses clés et visible en mouvement.
+- Appris : une main peut changer de prise si l'autre tient ; le test vérifie donc « jamais les deux mains lâchées ».
+- Les tests de base (sauts, corps traversés, flottement, branche) tournent maintenant sur **toutes** les prises relevées.
