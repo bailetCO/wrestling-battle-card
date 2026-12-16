@@ -169,6 +169,11 @@ comprise. Le mode en ligne (demandé par Corentin) viendra après : chaque attaq
 zones à valider. **Validée par Corentin le 16/12/2026**, garde corrigée (mains au bassin, dos penché). **Prochaine étape, à sa demande :
 le duel dans le mode Online du Hall** (prompt de lancement : `docs/monde-ouvert/prompt-duel-en-ligne.md`), avant « Défier » dans le monde.
 
+**Adresse de l'écran du duel en ligne (choisie le 16/12/2026, discussion « Modes de combat 3D », branche `claude/modes-combat-3d`)** :
+`ouvrirDuelEclair()` dans `src/page/ecrans/duel-eclair.ts` (sans argument : ouvre l'accueil du duel, créer une salle ou entrer un
+code). La tuile du Hall (discussion « Carte du mode Online dans le Hall ») l'appelle telle quelle ; tant que l'écran n'est pas sur main,
+la tuile peut rester « bientôt ».
+
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 
 - Ajouter la **position** aux règles du combat (debout au centre, au bord, débordé, au sol). C'est un vrai changement du
