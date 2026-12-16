@@ -907,3 +907,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   jeu). Rangement fait à la demande de Corentin : brouillon vidé, branche supprimée, discussion archivée. À garder :
   le dépôt privé `bailetCO/studio-watw` (médias) et `docs/studio/PROMPT-STUDIO-WATW.md` (prochaine discussion).
   Questions ouvertes : accord de François Lassuye et Titouan Yhuel avant publication ; prononciation de « Lassuye ».
+
+### 16/12/2026 — Studio WATW, étape 1 : la malle aux souvenirs (branche claude/awesome-ramanujan-tdz938)
+- Fait : inventaire des sources ; marche à suivre pour l'export Facebook (sans Messenger, au choix de Corentin) et
+  les photos du carnet ; malle choisie : originaux sur le Mac, fiches dans le dépôt privé `studio-watw` (`malle/`).
+- Trouvé en ligne : le texte de Corentin publié par son lycée (16/06/2014, 7 photos), un article de presse du
+  24/04/2014 (il cite des noms de jeunes : jamais recopiés), les deux versions du documentaire sur la chaîne de
+  François Lassuye. Fait confirmé : départ après le 12 mai 2014 pour les France à Nîmes (vice-champion cadets -50 kg),
+  champion de France cadets -50 kg en 2015, au retour des États-Unis.
+- Appris : Facebook ne montre rien sans connexion ; web.archive.org coupe la connexion depuis le cloud même autorisé ;
+  YouTube demande un accord de cookies (passer par l'adresse « oembed », gratuite, pour titre et chaîne). Une autre
+  discussion ne peut pas être relue depuis le cloud (appareil de confiance) : demander à Corentin d'y coller une question.
+- Point fragile : la chronologie de la page Docs « Journal WATW – Transcription » n'a jamais été vérifiée sur
+  Facebook ; les dates 2015-2016 restent à confirmer avec l'export.
