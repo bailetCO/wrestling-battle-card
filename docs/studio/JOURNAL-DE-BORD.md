@@ -935,3 +935,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Le script de planche, resté jusque-là dans un dossier temporaire, est rangé dans le dépôt
   (`outils/preuve-prise/planche.mjs` et `planche.py`). Appris : un outil qui sert deux fois va dans le dépôt.
 
+
+### 16/12/2026 — Diaporama « Pedro, le gardien »
+- Diaporama de présentation de Pedro (privé) : https://claude.ai/artifact/7dZUxfEAFZQ5nfwvEGkRJx — qui il est, ses 12
+  expressions, ses illustrations (Créateur, Classique, Beach), ses 9 cartes dessinées par le jeu, sa place dans le monde
+  (fantôme du pont de l'Île Compétition) et son modèle 3D (le pêcheur au chapeau de paille). Dernière diapo : une vidéo
+  motion design de 20 s proposée, à faire si Corentin valide.
+- Nouvel outil réutilisable pour tout personnage : `outils/fiche-perso/` (cartes telles que le jeu les dessine + modèle 3D
+  seul qui tourne ; `construire.mjs`, puis `photos.mjs`). Appris : le modèle 3D de Pedro est volontairement un pêcheur
+  (docs/monde-ouvert/CARTE.md : « il pêche sous les cocotiers »), ce n'est pas une erreur de modèle.
