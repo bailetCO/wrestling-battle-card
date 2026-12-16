@@ -7,7 +7,8 @@
 // - les mains posées (IK) : la main va chercher un point du corps de l'autre (calcul des corps : corps-solides.ts) ;
 // - au sol : le point le plus bas du corps touche le tapis, sauf quand il est porté (hauteur du bassin écrite).
 // Chiffres : REGLES.combat3d.clips.
-import { REGLES, type CorpsCle, type PoseVideo } from './config';
+import { REGLES } from './config';
+import { ACTIONS, type CorpsCle, type MainPosee, type PoseEcrite, type PoseVideo } from './clips-releves';
 import type { PoseAction, PosePantin } from './action-monde';
 import { boudins, degagerBras, enfoncement, type Boudin } from './corps-solides';
 import { chutes, hauteurChute, lisserJambes, pasLeves, poserPieds, rebond, secousse } from './appuis';
@@ -17,7 +18,7 @@ export type Version = 'reussie' | 'bloquee' | 'contree' | 'ecrasee';
 /** `ecrasee` : la défense (Corentin, 14/12) ; `bloquee` : même famille, personne ne marque (voir versionDuDuel). */
 export const VERSIONS: readonly Version[] = ['reussie', 'bloquee', 'contree', 'ecrasee'];
 /** Les versions relevées d'une prise (un geste de poussée n'en a qu'une). */
-export const versionsDe = (action: string): readonly Version[] => VERSIONS.filter((v) => REGLES.combat3d.clips.actions[action]?.poses[v]?.length);
+export const versionsDe = (action: string): readonly Version[] => VERSIONS.filter((v) => ACTIONS[action]?.poses[v]?.length);
 
 /** L'issue d'un duel du combat : l'attaque passe, la défense gagne, le contre gagne, même famille sans point, ou rien. */
 export type IssueDuel = 'attaque' | 'defense' | 'contre' | 'memeFamille' | 'rien';
@@ -34,7 +35,9 @@ function melanger(a: PosePantin, b: PosePantin, k: number): PosePantin {
 }
 
 /** Une prise jouable en clip à deux (REGLES.combat3d.clips). */
-export const clipExiste = (action: string): boolean => !!C.actions[action];
+/** Une scène d'un lutteur seul (entrée, victoire, défaite, rituel). */
+export const estSolo = (action: string): boolean => !!ACTIONS[action]?.solo;
+export const clipExiste = (action: string): boolean => !!ACTIONS[action];
 
 // ---------- Les prises relevées sur une vidéo (lot 1) ----------
 // Les corps sont placés par leur bassin (PoseVideo, config.ts) : quand un corps est porté ou se retourne, c'est le bassin
@@ -43,7 +46,17 @@ export const clipExiste = (action: string): boolean => !!C.actions[action];
 
 /** Les poses clés d'une version : la réussie en entier ; les autres, la réussie jusqu'à la `branche`, puis les leurs. */
 export function clesVideo(action: string, version: Version): readonly PoseVideo[] {
-  const c = C.actions[action], v = c.poses;
+  if (!estSolo(action)) return clesEcrites(action, version) as readonly PoseVideo[];
+  // Un lutteur seul : l'autre, jamais montré, attend debout à sa place.
+  const ecrites = ACTIONS[action].poses.reussie;
+  let cles = solos.get(ecrites);
+  if (!cles) solos.set(ecrites, (cles = ecrites.map((p) => ({ ...p, defenseur: ABSENT }))));
+  return cles;
+}
+const ABSENT: CorpsCle = { bassin: [0, REGLES.combat3d.fichiers.ecartDepart], penche: 0, pieces: {} };
+const solos = new WeakMap<object, PoseVideo[]>();
+function clesEcrites(action: string, version: Version): readonly PoseEcrite[] {
+  const c = ACTIONS[action], v = c.poses;
   return version === 'reussie' || !v[version] ? v.reussie : [...v.reussie.filter((p) => p.t <= c.branche + 1e-9), ...(v[version] ?? [])];
 }
 /** La valeur à l'instant `t` d'une courbe qui passe par les points (ts, vs), sans dépasser ni s'arrêter. */
@@ -106,23 +119,23 @@ function poseVideo(cles: readonly PoseVideo[], t: number, ecartDepart: number, r
 }
 
 /** La durée d'une version, en secondes. */
-export const dureeClip = (action: string, version: Version): number => (C.actions[action] ? clesVideo(action, version).at(-1)!.t : 0);
+export const dureeClip = (action: string, version: Version): number => (ACTIONS[action] ? clesVideo(action, version).at(-1)!.t : 0);
 
 /** Les deux lutteurs à l'instant `t` d'une version (null : prise inconnue). Après la fin : la dernière pose. */
 export function poseClip(action: string, version: Version, t: number, ecartDepart = 1): PoseAction | null {
-  return C.actions[action] ? garder(action, `pose ${version} ${ecartDepart} ${t.toFixed(5)}`, () => poseVideo(clesVideo(action, version), Number(t.toFixed(5)), ecartDepart, bruts(action, version))) : null;
+  return ACTIONS[action] ? garder(action, `pose ${version} ${ecartDepart} ${t.toFixed(5)}`, () => poseVideo(clesVideo(action, version), Number(t.toFixed(5)), ecartDepart, bruts(action, version))) : null;
 }
 /** Les instants déjà calculés : une image regarde ses voisins (poussée et bras lissés), souvent les mêmes d'une image à l'autre. */
 const reserve = new WeakMap<object, Map<string, PoseAction>>();
 const corpsBruts = new WeakMap<object, Map<string, Corps>>();
 function bruts(action: string, version: Version): Map<string, Corps> {
-  const de = C.actions[action].poses[version] ?? C.actions[action].poses.reussie;
+  const de = ACTIONS[action].poses[version] ?? ACTIONS[action].poses.reussie;
   let r = corpsBruts.get(de);
   if (!r || r.size > 8000) corpsBruts.set(de, (r = new Map()));
   return r;
 }
 function garder(action: string, cle: string, calcul: () => PoseAction): PoseAction {
-  const de = C.actions[action].poses;
+  const de = ACTIONS[action].poses;
   let r = reserve.get(de);
   if (!r || r.size > 4000) reserve.set(de, (r = new Map()));
   let p = r.get(cle);
@@ -278,7 +291,7 @@ export function pousseeLisse(base: (t: number) => { pose: PoseAction; meneur: Qu
  * même main générale.
  */
 export function imageClip(action: string, version: Version, t: number, ecartDepart = 1): PoseAction | null {
-  const ici = imageBrute(action, version, t, ecartDepart), c = C.actions[action];
+  const ici = imageBrute(action, version, t, ecartDepart), c = ACTIONS[action];
   if (!ici || !c) return ici;
   // Prises relevées sur vidéo : les bras (posés, dégagés) sont moyennés avec les instants voisins, pour ne jamais sauter.
   const fin = dureeClip(action, version), L = C.brasLisses, autres: [PoseAction, number][] = [[ici, L.pas + 1]];
@@ -292,11 +305,11 @@ export function imageClip(action: string, version: Version, t: number, ecartDepa
   return { ...ici, attaquant: lisser('attaquant'), defenseur: lisser('defenseur') };
 }
 function imageBrute(action: string, version: Version, t: number, ecartDepart: number): PoseAction | null {
-  return C.actions[action] ? garder(action, `image ${version} ${ecartDepart} ${t.toFixed(5)}`, () => calculerImage(action, version, Number(t.toFixed(5)), ecartDepart)) : null;
+  return ACTIONS[action] ? garder(action, `image ${version} ${ecartDepart} ${t.toFixed(5)}`, () => calculerImage(action, version, Number(t.toFixed(5)), ecartDepart)) : null;
 }
 /** Les mains posées à l'instant `t` d'une version, et leur poids. Une main d'une version remplace la même main générale. */
-function mainsPosees(action: string, version: Version, t: number): [(typeof C.actions)[string]['mains'][number], number][] {
-  const c = C.actions[action], propres = c.mains.filter((m) => m.versions?.includes(version));
+function mainsPosees(action: string, version: Version, t: number): [MainPosee, number][] {
+  const c = ACTIONS[action], propres = c.mains.filter((m) => m.versions?.includes(version));
   return c.mains.flatMap((m) => {
     if (m.versions ? !m.versions.includes(version) : (version !== 'reussie' && t > c.branche) || propres.some((x) => x.qui === m.qui && x.main === m.main && poidsMain(x, t) > 0)) return [];
     const w = poidsMain(m, t);
@@ -306,19 +319,19 @@ function mainsPosees(action: string, version: Version, t: number): [(typeof C.ac
 /** De combien chaque main est fermée (0 : ouverte ; 1 : le poing) : elle serre ce qu'elle tient, à plat sur le tapis. */
 export function doigts(action: string, version: Version, t: number): Record<Qui, { Gauche: number; Droit: number }> {
   const D = C.doigts, libre = (): { Gauche: number; Droit: number } => ({ Gauche: D.garde, Droit: D.garde }), out = { attaquant: libre(), defenseur: libre() };
-  if (C.actions[action]) for (const [m, w] of mainsPosees(action, version, t)) out[m.qui][m.main] = entre(out[m.qui][m.main], m.cible === 'tapis' ? D.tapis : D.serre, w);
+  if (ACTIONS[action]) for (const [m, w] of mainsPosees(action, version, t)) out[m.qui][m.main] = entre(out[m.qui][m.main], m.cible === 'tapis' ? D.tapis : D.serre, w);
   return out;
 }
 function calculerImage(action: string, version: Version, t: number, ecartDepart: number): PoseAction {
-  const pose = poseClip(action, version, t, ecartDepart)!, c = C.actions[action];
+  const pose = poseClip(action, version, t, ecartDepart)!, c = ACTIONS[action];
   const fin = dureeClip(action, version), ici = Math.min(Math.max(t, 0), fin), meneur: Qui = c.meneur[version] ?? 'attaquant';
-  const base = (u: number) => {
+  const seul = estSolo(action), base = (u: number) => {
     if (u < 0 || u > fin) return null;
     const p = u === t ? pose : poseClip(action, version, u, ecartDepart)!;
     return { pose: p, meneur }; // déjà posé sur le tapis, ou porté à sa hauteur
   };
   // La poussée lissée, puis le petit reste éventuel (les corps ne se traversent jamais).
-  let out: PoseAction = solidifier(pousser(base(ici)!.pose, pousseeLisse(base, ici)), meneur);
+  let out: PoseAction = seul ? pose : solidifier(pousser(base(ici)!.pose, pousseeLisse(base, ici)), meneur);
   const posees = new Set<string>(); // les bras qui tiennent l'autre : ils ne se dégagent pas, ils enlacent
   for (const [m, w] of mainsPosees(action, version, t)) {
     const autre: Qui = m.qui === 'attaquant' ? 'defenseur' : 'attaquant', point = m.cible === 'tapis' ? surTapis(out, m.qui, m.main) : pointPiece(out, autre, m.cible, m.part);
@@ -332,7 +345,7 @@ function calculerImage(action: string, version: Version, t: number, ecartDepart:
   for (const qui of ['attaquant', 'defenseur'] as const) for (const cote of ['Gauche', 'Droit'] as const)
     if (main(out, qui, cote)[1] < RAYON_MAIN) out = { ...out, [qui]: poserMain(out, qui, cote, surTapis(out, qui, cote)) };
   // Les bras : ils se posent sur l'autre au lieu de le traverser.
-  for (const qui of ['attaquant', 'defenseur'] as const) {
+  if (!seul) for (const qui of ['attaquant', 'defenseur'] as const) {
     const autre: Qui = qui === 'attaquant' ? 'defenseur' : 'attaquant', ecrit = out[qui].pieces, libre = degagerBras(out[qui], (p) => corps(out, qui, p), corps(out, autre)).pieces;
     const pieces = { ...libre };
     for (const cote of ['Gauche', 'Droit']) if (posees.has(qui + cote)) for (const n of ['bras', 'avantBras', 'ecarteBras']) pieces[n + cote] = ecrit[n + cote] ?? 0;

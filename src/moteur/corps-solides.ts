@@ -50,7 +50,7 @@ export function jambeMonde(pose: PosePantin, z: number, face: number, gabarit: G
   const P = gabarit.pivots, p = pose.pieces, sx = cote === 'Gauche' ? 1 : -1, J = cote === 'Droit' ? 'Droite' : 'Gauche';
   const tourner = (v: V): V => rotY(rotX(pose.roule ? rotY(v, pose.roule) : v, pose.penche), face + (pose.tourne ?? 0));
   const monde = (v: V): V => plus(tourner(v), [pose.cote ?? 0, pose.haut, z]);
-  const ej = p['ecarteJambe' + J] ?? 0, j1 = -(p['jambe' + J] ?? 0), pli = p['tibia' + cote] ?? 0, haut = (v: V): V => rotX(rotZ(v, sx * ej), j1);
+  const ej = p['ecarteJambe' + J] ?? 0, j1 = -(p['jambe' + J] ?? 0), pli = p['tibia' + cote] ?? 0, vj = p['vrilleJambe' + J] ?? 0, haut = (v: V): V => rotX(rotZ(vj ? rotY(v, sx * vj) : v, sx * ej), j1);
   const hanche: V = [sx * P.hanche.x, P.hanche.y, 0], genou = plus(hanche, haut([0, -P.genou, 0])), cheville = plus(genou, haut(rotX([sx * (P.chevilleX ?? 0), -P.cheville, 0], pli)));
   return { hanche: monde(hanche), genou: monde(genou), cheville: monde(cheville), tibia: (v) => tourner(haut(rotX(v, pli))), axe: tourner([1, 0, 0]) };
 }
@@ -68,8 +68,8 @@ export function boudins(pose: PosePantin, z: number | Place, face = 0, gabarit: 
   const sortie: Boudin[] = [];
   const ajoute = (nom: string, a: V, b: V, r: number) => sortie.push({ nom, a: monde(a), b: monde(b), r });
   ajoute('bassin', [-L.bassin, P.bassin, 0], [L.bassin, P.bassin, 0], R.bassin);
-  // Le buste plie à la taille ; la tête et les bras suivent.
-  const taille: V = [0, P.taille, 0], dansBuste = (v: V): V => plus(taille, rotX(moins(v, taille), ang('buste')));
+  // Le buste plie à la taille, se tourne et s'incline sur le côté (tourné : positif vers sa gauche ; incliné : vers sa droite) ; la tête et les bras suivent.
+  const taille: V = [0, P.taille, 0], dansBuste = (v: V): V => plus(taille, rotX(rotY(rotZ(moins(v, taille), ang('inclineBuste')), ang('tourneBuste')), ang('buste')));
   ajoute('buste', dansBuste([0, P.taille + 0.03, 0]), dansBuste([0, P.taille + 0.03 + L.buste, 0]), R.buste);
   // La ligne des épaules : c'est elle qui percute (l'épaule dans les cuisses), pas le bras.
   ajoute('epaules', dansBuste([-P.epaule.x, P.epaule.y, ez]), dansBuste([P.epaule.x, P.epaule.y, ez]), R.epaules);
@@ -78,18 +78,18 @@ export function boudins(pose: PosePantin, z: number | Place, face = 0, gabarit: 
   for (const [k, cote] of BRAS.entries()) {
     const sx = k === 0 ? 1 : -1;
     // Un membre : il s'écarte d'abord sur le côté (autour de z), puis part vers l'avant (autour de x) ; son second
-    // morceau (avant-bras, tibia) plie ensuite autour de x.
-    const haut = (v: V, ecarte: number, avance: number): V => rotX(rotZ(v, sx * ecarte), avance);
-    const epaule: V = [sx * P.epaule.x, P.epaule.y, ez], eb = ang('ecarteBras' + cote), a1 = -ang('bras' + cote);
-    const coude = plus(epaule, haut([sx * (P.coudeX ?? 0), -P.coude, 0], eb, a1)), main = plus(coude, haut(rotX([sx * (P.poignetX ?? 0), -P.poignet - L.main, 0], -ang('avantBras' + cote)), eb, a1));
+    // morceau (avant-bras, tibia) plie ensuite autour de x. `vrille` : il tourne sur lui-même (positif : le genou ou le coude s'ouvre).
+    const haut = (v: V, ecarte: number, avance: number, vrille: number): V => rotX(rotZ(vrille ? rotY(v, sx * vrille) : v, sx * ecarte), avance);
+    const epaule: V = [sx * P.epaule.x, P.epaule.y, ez], eb = ang('ecarteBras' + cote), a1 = -ang('bras' + cote), vb = ang('vrilleBras' + cote);
+    const coude = plus(epaule, haut([sx * (P.coudeX ?? 0), -P.coude, 0], eb, a1, vb)), main = plus(coude, haut(rotX([sx * (P.poignetX ?? 0), -P.poignet - L.main, 0], -ang('avantBras' + cote)), eb, a1, vb));
     ajoute('bras' + cote, dansBuste(epaule), dansBuste(coude), R.bras);
     ajoute('avantBras' + cote, dansBuste(coude), dansBuste(main), R.avantBras);
-    const J = cote === 'Droit' ? 'Droite' : 'Gauche', ej = ang('ecarteJambe' + J), j1 = -ang('jambe' + J), pli = ang('tibia' + cote);
+    const J = cote === 'Droit' ? 'Droite' : 'Gauche', ej = ang('ecarteJambe' + J), j1 = -ang('jambe' + J), pli = ang('tibia' + cote), vj = ang('vrilleJambe' + J);
     const hanche: V = [sx * P.hanche.x, P.hanche.y, 0];
-    const genou = plus(hanche, haut([0, -P.genou, 0], ej, j1)), cheville = plus(genou, haut(rotX([sx * (P.chevilleX ?? 0), -P.cheville, 0], pli), ej, j1));
+    const genou = plus(hanche, haut([0, -P.genou, 0], ej, j1, vj)), cheville = plus(genou, haut(rotX([sx * (P.chevilleX ?? 0), -P.cheville, 0], pli), ej, j1, vj));
     ajoute('cuisse' + cote, hanche, genou, R.cuisse);
     ajoute('tibia' + cote, genou, cheville, R.tibia);
-    const pied = (v: V): V => plus(cheville, haut(rotX(dansPied(v, p, cote), pli), ej, j1)), semelle = -(P.semelle ?? 0);
+    const pied = (v: V): V => plus(cheville, haut(rotX(dansPied(v, p, cote), pli), ej, j1, vj)), semelle = -(P.semelle ?? 0);
     ajoute('pied' + cote, pied([0, semelle, 0]), pied([0, semelle + (P.semelleAvant ?? 0), L.pied]), R.pied);
   }
   return sortie;

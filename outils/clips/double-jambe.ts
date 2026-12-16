@@ -1,7 +1,7 @@
 // La double jambe relevée sur les vidéos de Corentin (lot 1, 15/12/2026) : profil IMG_7708, face IMG_1111.
 // Angles en degrés, vus de profil (comme sur la vidéo), distances en tailles (repères : releve.ts). Écrit dans config.ts
 // par outils/clips/ecrire.ts.
-import type { PoseVideo } from '../../src/moteur/config';
+import type { PoseVideo } from '../../src/moteur/clips-releves';
 import { cle, corps, mainsDeux, type Effets, type Main, type Meneur } from './releve';
 
 // L'instant du clip pour un instant de la vidéo (secondes depuis le début du passage) : joué 1,3 fois plus vite.

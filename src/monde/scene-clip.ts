@@ -4,7 +4,7 @@
 // réutilisé d'une ouverture à l'autre (l'iPhone n'aime pas qu'on en crée plusieurs). Les prises sont lues dans leur
 // fichier (public/clips/, chargé à la première demande puis gardé) ; en attendant, ou s'il manque, elles sont calculées.
 import * as THREE from 'three';
-import { doigts, imageClip, dureeClip, type Version } from '../moteur/clip-a-deux';
+import { doigts, estSolo, imageClip, dureeClip, type Version } from '../moteur/clip-a-deux';
 import { avanceesAction } from '../moteur/action-monde';
 import { cacheClips, dureeFichier, imageFichier, type FichierClip } from '../moteur/clip-fichier';
 import { REGLES } from '../moteur/config';
@@ -127,22 +127,24 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
     const av = avanceesAction(pose, ECART0), zA = av.attaquant * T, zD = (ECART0 - av.defenseur) * T;
     // Le milieu des deux bassins (pas des pieds : un corps couché a ses pieds loin de lui) reste au centre de l'image.
     const B = REGLES.combat3d.clips.gabarit.pivots.bassin * T, versBassin = (p: typeof pose.attaquant, angle: number, vers: (a: number) => number = Math.cos) => B * Math.sin(p.penche) * vers(angle + (p.tourne ?? 0));
-    const milieu = (zA + versBassin(pose.attaquant, 0) + zD + versBassin(pose.defenseur, Math.PI)) / 2;
+    const seul = estSolo(action), milieu = seul ? zA + versBassin(pose.attaquant, 0) : (zA + versBassin(pose.attaquant, 0) + zD + versBassin(pose.defenseur, Math.PI)) / 2;
+    lutteurs[1].g.visible = !seul;
     // Le tapis ne bouge pas : les lutteurs avancent ou reculent vraiment dessus (un pied posé reste à sa place), et la
     // caméra les suit (`suivi`, `suiviX` : depuis le milieu du départ).
-    const mains = doigts(action, version, eff.tClip), centre = (ECART0 / 2) * T, suivi = milieu - centre;
-    const suiviX = ((pose.attaquant.cote ?? 0) * T + versBassin(pose.attaquant, 0, Math.sin) + (pose.defenseur.cote ?? 0) * T + versBassin(pose.defenseur, Math.PI, Math.sin)) / 2;
+    const mains = doigts(action, version, eff.tClip), centre = seul ? 0 : (ECART0 / 2) * T, suivi = milieu - centre;
+    const suiviX = seul ? (pose.attaquant.cote ?? 0) * T + versBassin(pose.attaquant, 0, Math.sin) : ((pose.attaquant.cote ?? 0) * T + versBassin(pose.attaquant, 0, Math.sin) + (pose.defenseur.cote ?? 0) * T + versBassin(pose.defenseur, Math.PI, Math.sin)) / 2;
     for (const [j, p, z, angle] of [[0, pose.attaquant, zA, 0], [1, pose.defenseur, zD, Math.PI]] as const) {
       const L = lutteurs[j];
       L.g.position.set((p.cote ?? 0) * T, p.haut * T, z - centre);
       L.g.quaternion.setFromAxisAngle(AXE_Y, angle + (p.tourne ?? 0)).multiply(q.setFromAxisAngle(AXE_X, p.penche)).multiply(q.setFromAxisAngle(AXE_Y, p.roule ?? 0));
       if (L.pantin) poserPantin(L.pantin, p.pieces);
-      for (const cote of ['Gauche', 'Droit'] as const) fermerMain(L.doigts, cote, mains[j === 0 ? 'attaquant' : 'defenseur'][cote]);
+      for (const cote of ['Gauche', 'Droit'] as const) fermerMain(L.doigts, cote, p.pieces['poing' + cote] ?? mains[j === 0 ? 'attaquant' : 'defenseur'][cote], p.pieces['pointe' + cote]);
     }
     // Caméra : de côté (x), regarde le milieu des deux ; secousse en pixels convertie en petit décalage de visée.
     // Recule juste assez pour que la scène (LARGEUR m de large, HAUTEUR m de haut) tienne, téléphone debout compris.
     const demiV = THREE.MathUtils.degToRad(camera.fov / 2), demiH = Math.atan(Math.tan(demiV) * camera.aspect);
-    const d = Math.max((LARGEUR * largeurVue(action, version, eff.tClip)) / 2 / Math.tan(demiH), HAUTEUR / 2 / Math.tan(demiV)) / (1 + eff.zoom * 2.5);
+    const S = REGLES.combat3d.clips.solo, [largeur, hauteur] = seul ? [S.largeur, S.hauteur] : [LARGEUR, HAUTEUR];
+    const d = Math.max((largeur * largeurVue(action, version, eff.tClip)) / 2 / Math.tan(demiH), hauteur / 2 / Math.tan(demiV)) / (1 + eff.zoom * 2.5);
     if (vueFace) camera.position.set(suiviX + d * 0.12, 0.95 + d * 0.22, suivi - d * 0.98); else camera.position.set(suiviX + d * 0.94, 0.95 + d * 0.22, suivi + d * 0.34);
     camera.lookAt(suiviX, VISE_Y, suivi);
     eclairer(suiviX, suivi); // la lumière les suit aussi

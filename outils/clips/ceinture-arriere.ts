@@ -1,7 +1,7 @@
 // La ceinture arrière relevée sur les vidéos de Corentin (16/12/2026) : profil IMG_7710, face IMG_1113.
 // Angles en degrés, vus de profil (comme sur la vidéo), distances en tailles (repères : releve.ts). Écrit dans config.ts
 // par outils/clips/ecrire.ts.
-import type { CorpsCle, PoseVideo } from '../../src/moteur/config';
+import type { CorpsCle, PoseVideo } from '../../src/moteur/clips-releves';
 import { cle, corps, mainsDeux, rond, table, type Effets, type Main, type Meneur, type Vu } from './releve';
 import { poses as DJ } from './double-jambe';
 

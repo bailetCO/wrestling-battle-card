@@ -2,10 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
+import { ACTIONS } from '../src/moteur/clips-releves';
 import { boudins as boudinsDe, enfoncement } from '../src/moteur/corps-solides';
 import { VERSIONS, versionDuDuel, versionsDe, clesVideo, clipExiste, courbe, dureeClip, imageClip, main, poidsMain, pointPiece, poseClip, poserMain, recalage, type Version } from '../src/moteur/clip-a-deux';
 
-const C = REGLES.combat3d.clips, G = C.gabarit, DJ = 'double-jambe', SJ = 'simple-jambe', PRISES = Object.keys(C.actions);
+const C = REGLES.combat3d.clips, G = C.gabarit, DJ = 'double-jambe', SJ = 'simple-jambe', PRISES = Object.keys(ACTIONS);
 const boudins = (p: Parameters<typeof boudinsDe>[0], z: number, face: number) => boudinsDe(p, z, face, G);
 const bas = (bs: ReturnType<typeof boudins>) => Math.min(...bs.map((b) => Math.min(b.a[1], b.b[1]) - b.r));
 const ecartMax = (a: object, b: object): number => {
@@ -16,12 +17,12 @@ const ecartMax = (a: object, b: object): number => {
 test('chaque prise relevée est un clip à deux, en 4 versions de durée raisonnable', () => {
   assert.ok(clipExiste(DJ) && clipExiste(SJ));
   assert.equal(clipExiste('inconnue'), false);
-  for (const p of PRISES) for (const v of versionsDe(p)) { const d = dureeClip(p, v); assert.ok(d > C.actions[p].branche && d < 7.5, `${p}, ${v} : ${d} s`); }
+  for (const p of PRISES) for (const v of versionsDe(p)) { const d = dureeClip(p, v); assert.ok(d > ACTIONS[p].branche && d < 7.5, `${p}, ${v} : ${d} s`); }
 });
 
 test('les quatre versions suivent la réussie jusqu’à la branche, sans saut, puis chacune la sienne', () => {
   for (const p of PRISES) for (const v of versionsDe(p).filter((x) => x !== 'reussie')) {
-    const B = C.actions[p].branche;
+    const B = ACTIONS[p].branche;
     assert.deepEqual(clesVideo(p, v).filter((c) => c.t <= B), clesVideo(p, 'reussie').filter((c) => c.t <= B), `${p}, ${v}`);
     assert.ok(ecartMax(poseClip(p, v, B + 0.002)!, poseClip(p, v, B)!) < 0.03, `${p}, ${v} : saut à la branche`);
     assert.ok(ecartMax(poseClip(p, v, B + 0.9)!, poseClip(p, 'reussie', B + 0.9)!) > 0.2, `${p}, ${v} : pareille que la réussie après la branche`);

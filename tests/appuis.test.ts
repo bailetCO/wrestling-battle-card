@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
+import { ACTIONS } from '../src/moteur/clips-releves';
 import { chutes, hauteurChute, rebond, secousse } from '../src/moteur/appuis';
 import { boudins } from '../src/moteur/corps-solides';
 import { dureeClip, imageClip, versionsDe } from '../src/moteur/clip-a-deux';
@@ -9,7 +10,7 @@ import { dureeClip, imageClip, versionsDe } from '../src/moteur/clip-a-deux';
 const C = REGLES.combat3d.clips, G = C.gabarit;
 
 test('un pied qui porte est à plat ou sur la pointe, jamais sur le talon', () => {
-  for (const prise of Object.keys(C.actions)) for (const v of versionsDe(prise)) for (let t = 0; t <= dureeClip(prise, v); t += 0.1) {
+  for (const prise of Object.keys(ACTIONS)) for (const v of versionsDe(prise)) for (let t = 0; t <= dureeClip(prise, v); t += 0.1) {
     const p = imageClip(prise, v, t, 1.25)!;
     for (const q of [p.attaquant, p.defenseur]) {
       const B = boudins(q, 0, 0, G);

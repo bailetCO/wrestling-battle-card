@@ -95,8 +95,8 @@ célébrations et défaites ; 7720 / 1123 sumo ; 7721 / 1124 danses ; 7722 / 112
 https://claude.ai/artifact/P1P8cdYxQU4dVLwrjasbdg), simple jambe validée le même jour.
 
 **16/12/2026 : toutes les prises du lot 1 sont dans la même maquette** (34 scènes), à la demande de Corentin. Faites par des
-agents (un par prise), relues par d'autres face aux vidéos, corrigées, puis revues. **À valider par Corentin.** Points à lui
-faire confirmer : les fins de la ceinture arrière réussie et écrasée (hors du cadre des vidéos), le tour de hanche et le
+agents (un par prise), relues par d'autres face aux vidéos, corrigées, puis revues. **Validées par Corentin le 16/12/2026**
+(« tout est validé »). Restaient incertains : les fins de la ceinture arrière réussie et écrasée (hors du cadre des vidéos), le tour de hanche et le
 bras roulé (filmés de profil seulement : la profondeur est déduite). Contrôle d'ensemble : `tests/prises-lot1.test.ts`.
 Méthode validée, à refaire pour chaque prise :
 1. extraire 10 images par seconde, profil et face (hors dépôt) ;

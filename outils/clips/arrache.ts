@@ -4,7 +4,7 @@
 // Dans la réussie, la tête du défenseur est enfermée sous le bras droit de l'attaquant ; dans les trois autres vidéos, sous le
 // gauche (côté caméra). En jeu, les 4 versions ont le même début : ces trois-là sont donc écrites comme sur leur vidéo, puis
 // jouées en miroir (`autreCote`).
-import type { PoseVideo } from '../../src/moteur/config';
+import type { PoseVideo } from '../../src/moteur/clips-releves';
 import { autreCote, cle, corps, rond, table, type Effets, type Main, type Meneur } from './releve';
 import { poses as DJ } from './double-jambe';
 

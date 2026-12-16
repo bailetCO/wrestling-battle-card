@@ -3,7 +3,7 @@
 // par outils/clips/ecrire.ts.
 // Les 4 versions prennent le même bras (le droit du défenseur, côté caméra) par-dessus l'épaule droite de l'attaquant, qui
 // pivote toujours vers la caméra : rien n'est joué en miroir. Sans vue de face, les `x` sont déduits de ce qui cache quoi.
-import type { CorpsCle, PoseVideo } from '../../src/moteur/config';
+import type { CorpsCle, PoseVideo } from '../../src/moteur/clips-releves';
 import { cle, corps, mainsDeux, table, type Effets, type Main, type Meneur } from './releve';
 import { poses as DJ } from './double-jambe';
 

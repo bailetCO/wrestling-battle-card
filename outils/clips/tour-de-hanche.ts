@@ -3,7 +3,7 @@
 // par outils/clips/ecrire.ts. Les places et les rotations sont déduites des pieds posés sur l'herbe et de ce qui cache quoi.
 // Presque toutes les poses sont en angles comptés depuis le corps (`local`) : relues et resserrées après relecture (contacts, mains).
 // Au sol, ils roulent vers la caméra sur la vidéo : les deux corps sont ramenés ensemble au milieu du tapis, pour rester à l'écran.
-import type { PoseVideo } from '../../src/moteur/config';
+import type { PoseVideo } from '../../src/moteur/clips-releves';
 import { cle, corps, mainsDeux, table, type Effets, type Main, type Meneur } from './releve';
 import { poses as DJ } from './double-jambe';
 

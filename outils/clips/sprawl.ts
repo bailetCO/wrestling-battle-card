@@ -3,7 +3,7 @@
 // par outils/clips/ecrire.ts.
 // Une défense : c'est le défenseur du clip (rouge) qui plonge dans les jambes, et l'attaquant (blanc, la carte Sprawl) qui
 // jette ses hanches en arrière.
-import type { PoseVideo } from '../../src/moteur/config';
+import type { PoseVideo } from '../../src/moteur/clips-releves';
 import { cle, corps, mainsDeux, table, type Effets, type Main, type Meneur } from './releve';
 import { poses as DJ } from './double-jambe';
 

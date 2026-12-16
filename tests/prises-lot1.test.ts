@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
+import { ACTIONS } from '../src/moteur/clips-releves';
 import { boudins } from '../src/moteur/corps-solides';
 import { doigts, dureeClip, imageClip, versionsDe, VERSIONS, type Version } from '../src/moteur/clip-a-deux';
 
@@ -17,7 +18,7 @@ function fin(action: string, version: Version) {
 }
 
 test('toutes les prises du lot 1 sont là : sept en 4 versions, six gestes de poussée en une', () => {
-  assert.deepEqual(Object.keys(C.actions).sort(), [...PRISES, ...GESTES].sort());
+  assert.deepEqual(Object.keys(ACTIONS).sort(), [...PRISES, ...GESTES].sort());
   for (const p of PRISES) assert.deepEqual([...versionsDe(p)], [...VERSIONS], p);
   for (const p of GESTES) assert.deepEqual([...versionsDe(p)], ['reussie'], p);
 });
@@ -42,6 +43,6 @@ test('les mains : fermées sur l’autre, à plat sur le tapis, à demi fermées
   assert.deepEqual(doigts('double-jambe', 'reussie', 0).attaquant, { Gauche: D.garde, Droit: D.garde });
   assert.equal(doigts('double-jambe', 'reussie', 2.5).attaquant.Gauche, D.serre);
   assert.equal(doigts('double-jambe', 'ecrasee', 3).attaquant.Gauche, D.tapis);
-  for (const p of Object.keys(C.actions)) for (const v of versionsDe(p)) for (let t = 0; t <= dureeClip(p, v); t += 0.1)
+  for (const p of Object.keys(ACTIONS)) for (const v of versionsDe(p)) for (let t = 0; t <= dureeClip(p, v); t += 0.1)
     for (const m of Object.values(doigts(p, v, t))) for (const k of Object.values(m)) assert.ok(k >= 0 && k <= 1, `${p}, ${v}, ${t}`);
 });

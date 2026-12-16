@@ -2,7 +2,7 @@
 // Il tient les bras de l'autre, le fait reculer de deux grands pas, puis repart en arrière et le ramène vers lui.
 // Ce fichier porte aussi `marche`, l'aide des six gestes : on écrit le bassin, le dos, les bras et les PAS (où et quand chaque
 // pied se pose) ; elle calcule les jambes pour que le pied posé reste vraiment à sa place.
-import type { CorpsCle, PoseVideo } from '../../src/moteur/config';
+import type { CorpsCle, PoseVideo } from '../../src/moteur/clips-releves';
 import { REGLES } from '../../src/moteur/config';
 import { courbe } from '../../src/moteur/clip-a-deux';
 import { poserPieds } from '../../src/moteur/appuis';

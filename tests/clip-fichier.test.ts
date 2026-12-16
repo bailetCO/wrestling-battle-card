@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
+import { ACTIONS } from '../src/moteur/clips-releves';
 import { alleger, cacheClips, cuireClip, dureeFichier, estDoigt, imageFichier, type FichierClip } from '../src/moteur/clip-fichier';
 import { dureeClip, imageClip, VERSIONS } from '../src/moteur/clip-a-deux';
 
@@ -41,7 +42,7 @@ test('cuire puis relire : la même pose que le calcul direct (à l’arrondi pr�
 });
 
 test('le fichier rangé dans public/clips est à jour (sinon : npx tsx outils/clips/cuire.ts)', () => {
-  for (const action of Object.keys(REGLES.combat3d.clips.actions)) {
+  for (const action of Object.keys(ACTIONS)) {
     const disque = JSON.parse(readFileSync(`public/clips/${action}.json`, 'utf8')) as FichierClip;
     assert.deepEqual(disque, JSON.parse(JSON.stringify(cuireClip(action, E))), action);
     assert.ok(JSON.stringify(disque).length < 170_000, `${action} : fichier léger` /* 4 fois moins une fois compressé */);

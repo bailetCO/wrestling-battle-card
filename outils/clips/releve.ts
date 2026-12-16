@@ -3,9 +3,13 @@
 //   x : vers la gauche de l'attaquant (vers la caméra) ; z : 0 au départ de l'attaquant, vers le défenseur.
 //   G / D : jambe gauche / droite [cuisse, tibia, pointe du pied vers le bas, écart] : 0 = vertical, positif = vers l'avant.
 //   bG / bD : bras [bras, avant-bras, écart], mêmes repères. `local` : angles comptés depuis le corps (couché ou roulé).
-import type { CorpsCle, PoseVideo } from '../../src/moteur/config';
+import type { CorpsCle, PoseEcrite, PoseVideo } from '../../src/moteur/clips-releves';
 
-export interface Vu { dos: number; buste?: number; tete?: number; tourne?: number; roule?: number; y?: number; G: number[]; D: number[]; bG: number[]; bD: number[]; local?: boolean }
+export interface Vu { dos: number; buste?: number; tete?: number; tourne?: number; roule?: number; y?: number; G: number[]; D: number[]; bG: number[]; bD: number[]; local?: boolean;
+  /** Le buste et la tête : tournés (positif : vers sa gauche) et inclinés sur le côté (positif : vers sa droite), en degrés. */
+  tourneBuste?: number; inclineBuste?: number; tourneTete?: number; inclineTete?: number;
+  /** [gauche, droite] : le genou ou le coude s'ouvre vers l'extérieur (degrés) ; la main fermée (0 : ouverte, 1 : poing) ; l'index tendu (0 à 1). */
+  vrilleJambes?: [number, number]; vrilleBras?: [number, number]; poings?: [number, number]; index?: [number, number] }
 const r = (d: number) => Math.round((d * Math.PI / 180) * 100) / 100;
 export function corps(x: number, z: number, v: Vu): CorpsCle {
   const B = v.buste ?? 0, p = v.dos, pieces: Record<string, number> = { tete: r(v.tete ?? 0), buste: r(B) };
@@ -19,8 +23,17 @@ export function corps(x: number, z: number, v: Vu): CorpsCle {
     pieces['avantBras' + c] = r(v.local ? av : Math.max(0, av - br));
     pieces['ecarteBras' + c] = r(eb - 30); // au repos, les bras des modèles sont déjà écartés de 30°
   }
+  for (const n of ['tourneBuste', 'inclineBuste', 'tourneTete', 'inclineTete'] as const) if (v[n] !== undefined) pieces[n] = r(v[n]);
+  for (const [i, c] of ['Gauche', 'Droit'].entries()) {
+    if (v.vrilleJambes) pieces['vrilleJambe' + (i ? 'Droite' : 'Gauche')] = r(v.vrilleJambes[i]);
+    if (v.vrilleBras) pieces['vrilleBras' + c] = r(v.vrilleBras[i]);
+    if (v.poings) pieces['poing' + c] = v.poings[i];
+    if (v.index) pieces['pointe' + c] = v.index[i];
+  }
   return { bassin: [x, z], ...(v.y === undefined ? {} : { y: v.y }), penche: r(p), ...(v.tourne ? { tourne: r(v.tourne) } : {}), ...(v.roule ? { roule: r(v.roule) } : {}), pieces };
 }
+/** Une pose clé d'une scène solo (un lutteur seul). */
+export const seul = (t: number, attaquant: CorpsCle): PoseEcrite => ({ t: Math.round(t * 100) / 100, attaquant });
 export const cle = (t: number, attaquant: CorpsCle, defenseur: CorpsCle): PoseVideo => ({ t: Math.round(t * 100) / 100, attaquant, defenseur });
 
 // Les mains posées : sur l'autre, ou à plat sur le tapis (`tapis`). Instants de la vidéo, changés en instants du clip.
@@ -41,7 +54,7 @@ export type Meneur = ParVersion<'attaquant' | 'defenseur'>;
 /** En secondes de clip : les impacts, les ralentis [début, fin, vitesse], les vues élargies [début, fin, largeur]. */
 export interface Effets { instants: ParVersion<number[]>; ralentis?: ParVersion<[number, number, number][]>; vues?: ParVersion<[number, number, number][]> }
 /** Une prise relevée (outils/clips/<prise>.ts). */
-export interface Prise { branche: number; mains: Main[]; meneur: Meneur; effets: Effets; poses: { reussie: PoseVideo[] } & ParVersion<PoseVideo[]> }
+export interface Prise { solo?: boolean; branche: number; mains: Main[]; meneur: Meneur; effets: Effets; poses: { reussie: PoseEcrite[] } & ParVersion<PoseEcrite[]> }
 
 // ---------- Aides pour écrire les poses ----------
 /** Les pièces d'un corps vu dans un miroir : gauche et droite échangées. */

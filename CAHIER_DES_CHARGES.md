@@ -3161,8 +3161,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   **réussie** : il prend une jambe, se relève avec, la cale sur sa hanche, fauche l'autre et le met sur le dos en restant
   debout ; **écrasée** : sprawl, l'attaquant à quatre pattes, le défenseur passe derrière lui ; **contrée** : la jambe tenue,
   le défenseur fait la roue pour se libérer (ralentie à 0,6), puis soulève l'attaquant et le met sur le dos ; **bloquée** :
-  sprawl, puis les deux se relèvent en garde. **Toutes les prises du lot 1** (16/12, relevées sur les vidéos, à valider par
-  Corentin, pas encore jouées en combat) : ceinture arrière, arraché, tour de hanche, bras roulé et sprawl en 4 versions
+  sprawl, puis les deux se relèvent en garde. **Toutes les prises du lot 1** (16/12, relevées sur les vidéos, validées par
+  Corentin le jour même, pas encore jouées en combat) : ceinture arrière, arraché, tour de hanche, bras roulé et sprawl en 4 versions
   (au sprawl, c'est le défenseur qui plonge dans les jambes), plus six gestes de poussée debout en une version (pousser puis
   tirer, rotation, repousser, subir, tirer le bras, tirer en bas). **Appuis et poids** (`.clips.appuis`, `.clips.physique`) :
   un pied qui porte est à plat ou sur la pointe, jamais sur le talon ; un pied qui se déplace fait un petit pas levé ; un

@@ -4,7 +4,7 @@
 // Dans la réussie et la bloquée, il prend la jambe droite du défenseur (côté caméra) ; dans l'écrasée et la contrée, la
 // gauche. En jeu, les 4 versions ont le même début : l'écrasée et la contrée sont donc jouées en miroir (gauche et droite
 // échangées), vues de profil c'est le même geste.
-import type { CorpsCle, PoseVideo } from '../../src/moteur/config';
+import type { CorpsCle, PoseVideo } from '../../src/moteur/clips-releves';
 import { autreCote, cle, corps, mainsDeux, miroir, rond, table, type Effets, type Main, type Meneur } from './releve';
 import { poses as DJ } from './double-jambe';
 
