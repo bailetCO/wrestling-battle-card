@@ -909,3 +909,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Point fragile trouvé en passant (combat en ligne, pas corrigé)** : `tests/enligne.test.ts`, « joueur parti : le jeu joue à sa
   place… », échoue environ une fois sur trois (10 sur 30, déjà avant ce lot, commit `bbdea6ad`). Ligne 550 : l'hôte, qui n'est
   pas parti, est parfois marqué « remplacé ». À vérifier : délai trop court du test, ou vrai défaut.
+
+### 15/12/2026 — Combat en ligne : un joueur resté en ligne pouvait être marqué « remplacé »
+
+- **Vrai défaut, réparé** (le point fragile noté plus haut, `tests/enligne.test.ts`). Le délai avant de jouer à la place de l'ami
+  partait du début du tour, sans regarder qui on attendait. Un joueur lent, ou dont le téléphone se réveillait ou avait perdu
+  le réseau, remplaçait donc l'ami qui avait déjà joué : action perdue, et moitié des points en cas de victoire classée.
+- Réparé dans `src/page/enligne.ts` : le remplacement ne part plus que d'un endroit, `attendreAmi`, quand le combat attend
+  vraiment un geste de l'ami. 4 tests à horloge simulée, avec les vrais délais du jeu.
+- Il restait ensuite 3 à 5 échecs sur 60, dus au test seul : délai de 40 ms, plus court qu'un calcul sur un ordinateur chargé.
+- Appris : un test qui échoue « de temps en temps » peut cacher un vrai défaut ; le rejouer avec une horloge simulée et les
+  vrais délais avant de conclure que c'est le test.
