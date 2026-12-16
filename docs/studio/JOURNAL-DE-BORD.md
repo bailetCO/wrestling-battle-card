@@ -944,3 +944,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Nouvel outil réutilisable pour tout personnage : `outils/fiche-perso/` (cartes telles que le jeu les dessine + modèle 3D
   seul qui tourne ; `construire.mjs`, puis `photos.mjs`). Appris : le modèle 3D de Pedro est volontairement un pêcheur
   (docs/monde-ouvert/CARTE.md : « il pêche sous les cocotiers »), ce n'est pas une erreur de modèle.
+- Diaporama validé (16/12) → Reel « Pedro, le gardien » : 20 s, vertical, sans voix (aucun crédit), modèle
+  `outils/motion-reel/modele-pedro.html`. Plans : le pont (image du jeu qui avance), Pedro qui tourne sur son socle
+  (fantôme bleuté puis réel, filmé avec `outils/fiche-perso/`), son défi, ses cartes en éventail, « Bats-le ».
+  Appris : sur un pont, la caméra du jeu est fixe vue d'en haut (`tourner` n'y fait rien) ; le tour du modèle seul la
+  remplace bien.
