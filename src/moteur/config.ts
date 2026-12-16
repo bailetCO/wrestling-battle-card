@@ -338,8 +338,9 @@ export const REGLES = {
     mission: { distanceCacheeM: 3, nouvelleS: 6 },
     // L'écran du monde au plan complet (Corentin, 14/12/2026 ; guide de style § 1, maquette « Or & Émail — le monde ») :
     // le gros bouton orange d'action porte un seul mot (`mots`), selon ce qui est devant le joueur ; on s'approche, il
-    // apparaît, on appuie, la fenêtre s'ouvre (plus de fenêtre qui s'ouvre toute seule). COURIR : appuyé, le moindre
-    // glissement du doigt fait courir.
+    // apparaît, on appuie, la fenêtre s'ouvre (plus de fenêtre qui s'ouvre toute seule). COURIR : un interrupteur (un
+    // appui l'allume, un autre l'éteint) ; allumé, le moindre glissement fait courir à pleine vitesse, et sur la
+    // trottinette c'est le turbo. Il s'éteint à chaque ouverture du jeu (Corentin, 14/12/2026).
     ecran: { mots: { parler: 'Parler', entrer: 'Entrer', sortir: 'Sortir', traverser: 'Traverser', lutter: 'Lutter', ramasser: 'Ramasser', ouvrir: 'Ouvrir', voir: 'Voir' }, courir: 'Courir', boutique: 'Boutique : acheter des pièces' },
     rideau: { fermeMs: 260, tenuMs: 120, ouvreMs: 380 },
     titreLieu: { dureeMs: 2600, revoirApresMs: 120_000 },
@@ -2208,6 +2209,9 @@ export const REGLES = {
       rues: { de: -288, a: 252, pas: 18 },
       // Plan « B » (Corentin, 10/12/2026) : moitié moins d'immeubles. Un seul immeuble par pâté (`lot`), des rues plus larges.
       largeurRue: 8, trottoir: 1.5, quai: 4.5, bordQuai: 0.8, largeurMin: 7.5, lot: 10, maille: 3,
+      // L'étage en retrait sur le toit d'un grand immeuble (dès `des` m, ou s'il a un nom) : `part` de sa largeur et de
+      // sa profondeur, `haut` de sa hauteur. Il est solide : sur le toit, on en fait le tour (Corentin, 14/12/2026).
+      retrait: { des: 16, part: 0.62, haut: 0.22, corniche: 0.35, chapeau: 0.25 },
       // La ligne d'horizon : les immeubles sont hauts au milieu de l'île (`milieu`, à `demi` mètres des quais) et face au
       // parc (`parc`, jusqu'à `pres` mètres de son axe), bas vers les quais (`bord`) ; `hasard` : la part de variété.
       horizon: { milieu: 10, demi: 75, bord: 0.9, parc: 0.35, pres: 36, hasard: 0.15 },
@@ -2306,17 +2310,22 @@ export const REGLES = {
         autoroute_texte: 'Autoroute du nord : route barrée. Au-delà, ce n’est plus la carte. Demi-tour, Coach : la ville est derrière toi.',
       },
       // Les habitants de New York (Corentin, 10/12/2026) : ils parlent de leur quartier et donnent un repère au joueur.
+      // Leurs prénoms (Corentin, 15/12/2026) : chacun salue une lutte traditionnelle. Gunnar : glíma (Islande) ; Frankie :
+      // Frank Gotch, le catch américain ; Ewen : gouren (Bretagne) ; Bolat : kurès (Kazakhstan) ; Awa : laamb (Sénégal) ;
+      // Mehmet : yağlı güreş, la lutte à l'huile (Turquie) ; Haruka : sumo (Japon) ; Sepp : schwingen (Suisse) ; Pouria :
+      // Pouria-ye Vali, le patron des lutteurs pahlavani (Iran) ; Oyuna : bökh (Mongolie) ; Santo : El Santo, la lucha libre (Mexique).
       habitants: [
-        { id: 'ny-pilote', nom: 'Le pilote de l’héliport', x: 14.5, z: 233, cote: 'sud', texte: 'Bienvenue à New York, Coach ! Ici, c’est la pointe sud. Remonte l’avenue vers le nord : les gratte-ciels de Midtown, puis Central Park. Pour rentrer au Hall, reviens me voir à l’hélicoptère.' },
-        { id: 'ny-courtier', nom: 'Un courtier pressé', x: 2.2, z: 207, cote: 'ouest', texte: 'Pas le temps, pas le temps ! Ici, c’est le quartier des affaires. Tu veux aller vite, toi aussi ? Allume ta trottinette électrique, le petit bouton en bas de l’écran.' },
-        { id: 'ny-ouvrier', nom: 'Un ouvrier du chantier', x: 64, z: 195.8, cote: 'ouest', texte: 'Le pont est fermé, et les autres aussi. Les tunnels ? Pareil. Tant que les travaux durent, on reste sur l’île. Remarque, il y a de quoi faire.' },
-        { id: 'ny-etudiante', nom: 'Une étudiante', x: -8, z: 110.5, cote: 'est', texte: 'Tu vois la grande avenue en biais ? C’est Broadway : la seule qui coupe le quadrillage. Elle monte jusqu’à Times Square, puis longe le parc.' },
-        { id: 'ny-supporter', nom: 'Un supporter de la tour', x: -25.5, z: 53.6, cote: 'nord', texte: 'La Tour des Champions universitaires, c’est ici ! 250 étages pour la grande montée. Mon cousin est bloqué à l’étage 190 depuis un an. Entre, l’hôtesse t’expliquera.' },
-        { id: 'ny-ouvreuse', nom: 'Une ouvreuse de théâtre', x: -7.6, z: 40, cote: 'ouest', texte: 'Ce soir, on joue « Le Dernier Plaquage », une comédie musicale sur un lutteur qui a le trac. Salle comble ! Les théâtres, c’est tout le long de Broadway.' },
-        { id: 'ny-vendeur', nom: 'Un vendeur de bretzels', x: -13.2, z: 3.2, cote: 'sud', texte: 'Bretzels chauds ! Tu es à Times Square, Coach : les écrans géants ne s’éteignent jamais. Le club est plus haut, juste avant le parc.' },
-        { id: 'ny-taxi', nom: 'Un chauffeur de taxi', x: 23.2, z: -63, cote: 'ouest', texte: 'Trente ans que je roule ici. Les avenues montent du sud au nord, les rues vont d’une rivière à l’autre : impossible de se perdre. Et si tu te perds, regarde ta montre.' },
-        { id: 'ny-joggeuse', nom: 'Une joggeuse', x: 1.4, z: -48, cote: 'ouest', texte: 'Je fais le tour du Réservoir tous les matins. Central Park a trois lacs et deux buttes : monte sur celle du Belvédère, la vue vaut le détour.' },
-        { id: 'ny-musicien', nom: 'Un musicien de Harlem', x: 2.2, z: -201, cote: 'ouest', texte: 'Ici, c’est Harlem, tout au nord. Plus loin, l’autoroute est barrée : la carte s’arrête là. Reste écouter un morceau, ça ne coûte rien.' },
+        { id: 'ny-pilote', nom: 'Gunnar, le pilote de l’héliport', x: 14.5, z: 233, cote: 'sud', texte: 'Bienvenue à New York, Coach ! Ici, c’est la pointe sud. Remonte l’avenue vers le nord : les gratte-ciels de Midtown, puis Central Park. Pour rentrer au Hall, reviens me voir à l’hélicoptère.' },
+        { id: 'ny-courtier', nom: 'Frankie, le courtier pressé', x: 2.2, z: 207, cote: 'ouest', texte: 'Pas le temps, pas le temps ! Ici, c’est le quartier des affaires. Tu veux aller vite, toi aussi ? Allume ta trottinette électrique, le petit bouton en bas de l’écran.' },
+        { id: 'ny-skateur', nom: 'Ewen, le jeune skateur', x: -15.5, z: 112.6, cote: 'sud', texte: 'Washington Square, c’est le meilleur spot de la ville. Les marches, les bancs, la fontaine… Reviens quand tu veux, la planche est à toi.' },
+        { id: 'ny-ouvrier', nom: 'Bolat, l’ouvrier du chantier', x: 64, z: 195.8, cote: 'ouest', texte: 'Le pont est fermé, et les autres aussi. Les tunnels ? Pareil. Tant que les travaux durent, on reste sur l’île. Remarque, il y a de quoi faire.' },
+        { id: 'ny-etudiante', nom: 'Awa, l’étudiante', x: -8, z: 110.5, cote: 'est', texte: 'Tu vois la grande avenue en biais ? C’est Broadway : la seule qui coupe le quadrillage. Elle monte jusqu’à Times Square, puis longe le parc.' },
+        { id: 'ny-supporter', nom: 'Mehmet, le supporter de la tour', x: -25.5, z: 53.6, cote: 'nord', texte: 'La Tour des Champions universitaires, c’est ici ! 250 étages pour la grande montée. Mon cousin est bloqué à l’étage 190 depuis un an. Entre, l’hôtesse t’expliquera.' },
+        { id: 'ny-ouvreuse', nom: 'Haruka, l’ouvreuse de théâtre', x: -7.6, z: 40, cote: 'ouest', texte: 'Ce soir, on joue « Le Dernier Plaquage », une comédie musicale sur un lutteur qui a le trac. Salle comble ! Les théâtres, c’est tout le long de Broadway.' },
+        { id: 'ny-vendeur', nom: 'Sepp, le vendeur de bretzels', x: -13.2, z: 3.2, cote: 'sud', texte: 'Bretzels chauds ! Tu es à Times Square, Coach : les écrans géants ne s’éteignent jamais. Le club est plus haut, juste avant le parc.' },
+        { id: 'ny-taxi', nom: 'Pouria, le chauffeur de taxi', x: 23.2, z: -63, cote: 'ouest', texte: 'Trente ans que je roule ici. Les avenues montent du sud au nord, les rues vont d’une rivière à l’autre : impossible de se perdre. Et si tu te perds, regarde ta montre.' },
+        { id: 'ny-joggeuse', nom: 'Oyuna, la joggeuse', x: 1.4, z: -48, cote: 'ouest', texte: 'Je fais le tour du Réservoir tous les matins. Central Park a trois lacs et deux buttes : monte sur celle du Belvédère, la vue vaut le détour.' },
+        { id: 'ny-musicien', nom: 'Santo, le musicien de Harlem', x: 2.2, z: -201, cote: 'ouest', texte: 'Ici, c’est Harlem, tout au nord. Plus loin, l’autoroute est barrée : la carte s’arrête là. Reste écouter un morceau, ça ne coûte rien.' },
       ],
       depart: { x: 18.5, z: 238.5 },
       // Les lieux utiles (Corentin, 10/12/2026) : les mêmes éléments que sur l'archipel, avec les mêmes interactions,
@@ -2364,11 +2373,86 @@ export const REGLES = {
         libre: [14, 14] as [number, number],
       },
     },
+    // Sauter et grimper (Corentin, 14/12/2026 ; règles : src/moteur/saut.ts) : le gros bouton orange devient « Sauter »
+    // quand rien n'est devant le joueur, dehors et à pied. `hauteur` : le saut (m) ; `gravite` (m/s²) ; un second appui
+    // en l'air fait grimper sur ce qui est devant, à `portee` m de la main, si son dessus est à `grimperMax` m ou moins
+    // (rochers, toits bas, murets, barrières, arbres) ; `vitesseGrimpe` (m/s) ; `poseSurDessus` : on arrive un peu à
+    // l'intérieur du bord. Les arbres se grimpent jusqu'à `brancheArbre` m (leurs branches basses), sur un disque élargi
+    // de `margeArbre`. `mot` : le mot du bouton ; `image` : son icône (public/ui/or-email/), un dessin la remplace si elle manque.
+    saut: { hauteur: 1, gravite: 20, grimperMax: 3, portee: 0.8, vitesseGrimpe: 7, poseSurDessus: 0.35, brancheArbre: 2.2, margeArbre: 0.5, mot: 'Sauter', image: 'ui/or-email/saut.webp' },
+    // Le parachute (Corentin, 14/12/2026 ; règles : src/moteur/parachute.ts ; plan : docs/monde-ouvert/plan-5-idees-iphone.md).
+    // Le joueur qui l'a et qui tombe dans le vide (au moins `hauteurMin` m au-dessus du sol en dessous de lui) voit le
+    // bouton « Parachute ». Ouvert, il plane : il descend de `descente` m/s (un vol long) et avance de `vitesse` m/s là
+    // où le doigt le dirige (`vitesseMin` au petit glissement). « Redescendre » le fait descendre de `descenteRapide`
+    // m/s jusqu'au sol ; posé, le parachute se range. `camera` : la caméra recule d'autant en vol (on voit la ville).
+    // `toile` : la toile dessinée (rayon, hauteur au-dessus des pieds, nombre de fuseaux).
+    // `regard` : en l'air, le vide se mesure aussi devant lui, à ces distances (m) : le haut d'un sommet est presque
+    // plat, sans cela le bouton n'apparaissait qu'une fois sur deux en sautant du Sommet (src/moteur/parachute.ts, videSous).
+    // `toit` : à New York, l'ascenseur du toit est au pied du plus haut immeuble à moins de `rayon` m de (`x`, `z`) et
+    // d'au moins `hautMin` m ; il pose le joueur sur son toit, à `bord` m du bord sud (la flèche est au milieu). `recul` :
+    // l'ascenseur est sur le trottoir, devant la façade (c'est le One World Trade Center, 48 m).
+    parachute: {
+      hauteurMin: 6, regard: [3, 6, 9], descente: 1, descenteRapide: 9, vitesse: 8, vitesseMin: 4, camera: 1.6,
+      toile: { rayon: 2.4, hauteur: 3.4, fuseaux: 10 },
+      mots: { ouvrir: 'Parachute', redescendre: 'Redescendre', toit: 'Monter sur le toit' },
+      images: { ouvrir: 'ui/or-email/parachute.webp', redescendre: 'ui/or-email/redescendre.webp' },
+      toit: { id: 'ny-toit', nom: 'Ascenseur du toit', x: 8, z: 205, rayon: 45, hautMin: 18, recul: 1.4, bord: 1.3, l: 1.6, p: 1.2, h: 2.6,
+        darius: { id: 'ny-darius-toit', nom: 'Darius', ecart: 2.4 } },
+      // Le raccourci de test (Corentin, 14/12/2026) : un bouton rond au visage de Darius, à gauche de l'écran du monde,
+      // visible seulement pour le compte administrateur et dans l'aperçu d'essai (jamais pour un joueur). Il emmène
+      // à New York, devant Darius, au pied de l'ascenseur du toit : sa quête donne le parachute.
+      raccourci: { lieu: 'newyork', etiquette: 'Test', aide: 'Test : aller à New York, devant Darius (le parachute)' },
+    },
+    // Les toits de New York (Corentin, 14/12/2026 ; règles : src/moteur/toits.ts). Devant un immeuble d'au moins `hautMin`
+    // mètres (à `portee` m de sa façade au plus), le bouton « Toit » fait monter par l'ascenseur : le joueur arrive sur le
+    // toit, à `bord` m du côté où il était. Sur un toit, le bouton « Ascenseur » le fait redescendre au pied de
+    // l'immeuble (à `recul` m de la façade). Il peut aussi sauter : avec le parachute ouvert, il plane ; sans parachute
+    // ouvert, une chute d'au moins `chute.hauteur` m l'écrase au sol : il reste allongé `chute.dureeMs` ms, puis se relève.
+    toits: { hautMin: 18, portee: 2.5, bord: 1.5, recul: 1.2, monter: { mot: 'Toit', aide: 'Monter sur le toit par l’ascenseur', image: 'ui/or-email/toit.webp' },
+      descendre: { mot: 'Ascenseur', aide: 'Redescendre par l’ascenseur', image: 'ui/or-email/ascenseur.webp' },
+      chute: { hauteur: 6, dureeMs: 1800, releve: 500, mot: 'Aïe ! Sans parachute, ça fait mal… Le coach se relève.' } },
+    // La pirogue sur l'eau (Corentin, 14/12/2026 ; règles : src/moteur/pirogue.ts). Elle ne va que sur l'eau : autour
+    // de chaque île de l'archipel, et à New York sur l'Hudson, l'East River et la baie. `large` : jusqu'où elle s'éloigne
+    // du rivage (m) ; `eau` : elle reste au moins à ce nombre de mètres du bord de la terre ; `embarquer` : on la met à
+    // l'eau à moins de ce nombre de mètres du rivage ; `debarquer` : on ne descend qu'à moins de ce nombre de mètres
+    // du rivage (jamais au milieu de l'eau). `nord` : à New York, elle ne remonte pas les fleuves plus au nord que la
+    // barrière de l'autoroute (z). `flotte` : la hauteur du joueur assis dans la pirogue, par rapport au sol de la terre.
+    // `globe` : sur la pirogue, le monde en boule s'aplatit (rayon d'au moins `globe` m, en douceur) : avec la « petite
+    // planète » (42 m), l'île passait sous l'horizon dès 30 m au large ; ainsi on la voit de loin.
+    // `camera` (Corentin, 14/12/2026) : sur l'eau, la caméra se penche moins (`tangage` au plus) et reste plus près
+    // (`zoom` au moins) : loin de tout, elle reculait et montait, et ne montrait plus que l'eau sous la pirogue.
+    // `lacs` : les lacs de Central Park (REGLES.monde.newYork.parc.lacs) : on y met la pirogue à `embarquer` m de la
+    // rive au plus ; elle reste à `bord` m de la rive ; on en descend à `debarquer` m de la rive au plus, posé sur la
+    // rive à `pied` m hors de l'eau ; elle flotte à `flotte` m (l'eau d'un lac est au niveau du sol).
+    pirogue: { large: 60, eau: 2.5, embarquer: 6, debarquer: 8, nord: { newyork: -234 } as Record<string, number>, flotte: -0.62, globe: 1500,
+      camera: { tangage: 0.1, zoom: 1.1 }, lacs: { bord: 1.1, debarquer: 2.6, pied: 0.8, flotte: 0.05 },
+      mots: { approcher: 'Approche-toi de l’eau pour mettre la pirogue à l’eau.', rivage: 'Rapproche-toi du rivage pour descendre de la pirogue.', ailleurs: 'La pirogue ne va que sur l’eau, autour des îles et sur les fleuves.' } },
+    // Le défi du skateur (Corentin, 14/12/2026 ; règles : src/moteur/defi-skate.ts) : un tour complet autour du Tapis
+    // des amis de Washington Square (centre `x`, `z`), sur le skate prêté, en `duree` s au plus ; l'angle ne compte qu'à
+    // plus de `rMin` m du centre ; à plus de `rMax` m, on est sorti du square. `pas` : le bandeau se met à jour (ms).
+    defiSkate: { x: -10.5, z: 117, rMin: 4, rMax: 13, duree: 45, pas: 200,
+      mots: { depart: 'C’est parti ! Fais le tour du Tapis des amis sur le skate, sans sortir du square.', progres: 'Défi du skateur : {p} % du tour · {s} s',
+        temps: 'Trop lent ! Le skateur reprend sa planche. Reviens le voir pour réessayer.', sorti: 'Tu es sorti du square ! Le skateur reprend sa planche. Reviens le voir pour réessayer.',
+        loin: 'Le défi est annulé : tu as quitté Washington Square.' } },
     // La trottinette électrique (Corentin, 10/12/2026 ; règles : src/moteur/trottinette.ts) : un bouton du monde,
     // seulement dans une ville, dehors. Le joueur va plus vite : `lente` au petit glissement du doigt (à la place de
-    // la marche), `rapide` au grand glissement (à la place de la course).
-    trottinette: { lente: 8, rapide: 17, pas: 5, nom: 'Trottinette', monter: 'Monter sur la trottinette', descendre: 'Descendre de la trottinette',
+    // la marche), `rapide` au grand glissement (à la place de la course). `turbo` : avec COURIR allumé, le moindre
+    // glissement donne la pleine vitesse, multipliée par `turbo` (Corentin, 14/12/2026 : 17 × 1,3 ≈ 22 m/s).
+    trottinette: { lente: 8, rapide: 17, turbo: 1.3, pas: 5, nom: 'Trottinette', monter: 'Monter sur la trottinette', descendre: 'Descendre de la trottinette',
       quad: { nom: 'Quad', monter: 'Monter sur le quad de Cocoach', descendre: 'Descendre du quad' } },
+    // Les véhicules et leur stand (Corentin, 14/12/2026 ; règles : src/moteur/vehicules.ts ; catalogue : REGLES.equipements).
+    // `prix` : un véhicule débloqué, acheté au stand, roule sur toutes les cartes. `appuiLongMs` : rester appuyé sur le
+    // bouton Véhicule ouvre le choix du véhicule. `destinations` : la destination d'un lieu quand ce n'est ni une ville
+    // (USA) ni l'archipel (SBH). `stands` : les deux stands (Port de l'Île principale, New York) ; à New York, il est à
+    // `ecartToit` m à l'ouest de l'ascenseur du toit.
+    // `vitesses` : petite et grande vitesse (m/s) des véhicules qui n'utilisent pas celles de la trottinette
+    // (`trottinette.lente` / `rapide`, aussi pour le quad). Le turbo de COURIR s'applique à tous (`trottinette.turbo`).
+    vehicules: { prix: 500, appuiLongMs: 500, destinations: { newyork: 'usa', tour: 'usa' },
+      vitesses: { skate: [12, 20], velo: [9, 16], buggy: [10, 19], '4x4': [9, 18], pirogue: [7, 13] } as Record<string, readonly [number, number]>,
+      stands: { ile: { id: 'stand-vehicules-ile', x: -33.6, z: 7.4 }, ny: { id: 'stand-vehicules-ny', ecartToit: -4.6 }, nom: 'Stand de véhicules', l: 2.8, p: 1.4, h: 2.4 },
+      mots: { voir: 'Voir les véhicules', titre: 'Véhicules', acheter: 'Partout · {prix}', achete: 'Partout ✓', choisir: 'Choisir mon véhicule', vide: 'Aucun véhicule débloqué pour l’instant. Les quêtes de chaque destination t’en font gagner un : reviens me voir !',
+        confirmer: '{nom} pour toutes les cartes : {prix} pièces ? Il roulera partout, dehors.', oui: 'Acheter', merci: '{nom} roule maintenant sur toutes les cartes. Reste appuyé sur le bouton du véhicule pour en changer.',
+        deja: 'Tu l’as déjà : il roule partout.', pieces: 'Il te manque {manque} pièces.', bloque: 'Débloque-le d’abord par sa quête.', gratuit: 'Gratuit dans sa destination ; ici pour toutes les cartes.' } },
     margeBord: 1,
     // Recul général de 15 % (Corentin, 09/12/2026 : « légèrement trop zoomé dans l'ensemble ») : même angle, et tous
     // les zooms (près d'un élément, loin de tout, en dialogue, dans une salle) reculent d'autant.
@@ -2517,7 +2601,10 @@ export const REGLES = {
         // montre le même visage, aussi.
         'bunker-coco': 'cocoach', 'ny-cocoach': 'cocoach', 'corentin-createur': 'cocoach',
         // Darius, le guide (audit premium 3C) : modèle fabriqué avec Higgsfield (Meshy 7) depuis son illustration.
-        'club-darius': 'darius',
+        'club-darius': 'darius', 'ny-darius-toit': 'darius', // et à New York, au pied de l'ascenseur du toit (le parachute)
+        // JARVIS (Corentin, 14/12/2026) : modèle Higgsfield (Meshy 7, squelette automatique) depuis sa pose d'accueil ; la scène
+        // le rend en hologramme (`hologramme`). Île principale et Times Square.
+        jarvis: 'jarvis',
         // Les forains du stand (Boutique, Île d'événement) et les équipementiers (Île de la Montagne, Île d'événement).
         'boutique-evenement': 'marwan', 'evenement-marwan': 'marwan',
         'boutique-evenement-2': 'johnny', 'evenement-johnny': 'johnny',
@@ -2525,13 +2612,16 @@ export const REGLES = {
         'montagne-yanis': 'yanis', 'evenement-yanis': 'yanis',
       } as Record<string, string>,
       objets: { 'casier-13': { modele: 'casier-13', hauteur: 2.6, ouverture: 1.9 } } as Record<string, { modele: string; hauteur: number; ouverture: number }>,
+      // L'hologramme de JARVIS : sa texture reste visible, un peu transparente (`opacite`), avec une lueur (`lueur`,
+      // `intensite`) et un socle lumineux (`socle` : rayon, en mètres).
+      hologramme: { opacite: 0.85, lueur: 0x40e0ff, intensite: 0.25, socle: 0.6 },
       pasPnj: 7,
       poidsMax: 150_000,
       poidsMaxSquelette: 300_000, // un modèle à squelette (peau et os), plus détaillé (Corentin, 11/12/2026)
       // Détail selon le rôle (Corentin, 11/12/2026) : les personnages importants gardent toute leur forme (jusqu'à 650 Ko),
       // les autres modèles à squelette sont allégés (300 Ko). Conversion et allègement : outils/squelette-meshy/.
       poidsMaxDetaille: 650_000,
-      detailles: ['darius', 'aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
+      detailles: ['darius', 'jarvis', 'aventurier', 'aventuriere', 'aventurier-sport', 'aventuriere-sport', 'aventurier-beach', 'aventuriere-beach', 'cocoach', 'malik', 'rival', 'eric', 'tony', 'resul', 'coachdavilutte', 'eric-incognito', 'tony-incognito', 'resul-incognito'] as string[], // le joueur, les coachs (professeurs de l'École), Malik et les rivaux
       // La même personne sous une autre tenue (modèle → modèle de la personne) : mêmes phrases, où qu'elle soit.
       memePersonne: { 'eric-incognito': 'eric', 'tony-incognito': 'tony', 'resul-incognito': 'resul' } as Record<string, string>,
       ecussonsPartenaires: ['marwan', 'johnny', 'yalouz', 'yanis'],
@@ -2676,6 +2766,7 @@ export const REGLES = {
           johnny: ['Fidèle au poste… et en garde ! Viens voir, Coach.', 'Hé, pas devant le stand ! Bon, allez, une seule.'],
           yalouz: ['Tu testes la solidité de la tenue ? Elle tient. À moi !', 'En garde, Coach ! C’est du solide, tu vas voir.'],
           yanis: ['Doucement, Coach, c’est tout neuf ! Allez, en garde.', 'Un bon équipement, c’est déjà un point de gagné… Viens voir !'],
+          jarvis: ['Analyse terminée : tes prises passent à travers un hologramme, Coach.', 'Une demande de combat ? Je transmets à l’équipe… Réponse : non.', 'Calcul en cours… 0 % de chances de me faire tomber. En garde !'],
           darius: ['Doucement, Coach ! J’ai encore de beaux restes… En garde !', 'Une prise sur Darius ? Montre-moi ce que tu as appris !', 'Pas de cadeau au dojo, Coach. Allez, en garde !'],
         } as Record<string, string[]>,
         defaut: ['Hé ! Tu veux lutter ? Attention, je me défends !', 'Oh ! En garde, Coach… enfin, je crois que c’est comme ça.'] as string[],
@@ -2845,7 +2936,7 @@ export const REGLES = {
       roles: {
         lutteur: ['club-lutteur-', 'tour-lutteur-', 'lutteurs-fantome-'],
         champion: ['tyrell-banks', 'grace-whitman', 'jake-morrow', 'lena-santoro', 'victor-stern', 'tour-champion'],
-        coach: ['club-darius', 'tour-coach', 'bunker-coco', 'ny-cocoach'],
+        coach: ['club-darius', 'ny-darius-toit', 'tour-coach', 'bunker-coco', 'ny-cocoach'],
         rival: ['ny-rival'],
         marchand: ['boutique-', 'ny-vendeur'],
         service: ['tour-accueil', 'metro-controleuse', 'ny-ouvreuse', 'ny-pilote', 'ny-taxi'],
@@ -3185,7 +3276,15 @@ export const REGLES = {
     // les vrais boutons quand ils sont là ; ces chiffres servent sinon. `marge` : l'écart gardé autour d'eux.
     // `icone` : largeur d'une icône d'interaction (deux noms serrés) plus l'écart gardé entre deux icônes : elles ne se
     // recouvrent plus (Corentin, iPhone, 10/12/2026).
-    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, icone: 38, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 } },
+    etiquette: { hauteur: 30, lettre: 7.8, marges: 22, alerte: 24, icone: 38, bandeau: { haut: 100, bas: 156, droite: 250, marge: 4 },
+      // Le cartouche des personnages (Corentin, 14/12/2026 ; règles : src/moteur/monde.ts, `etiquettePnj`) : comme dans
+      // les jeux mobiles en monde ouvert, le prénom flotte au-dessus de la tête quand on s'approche (`distance` m) et
+      // s'efface en douceur sur les `fondu` derniers mètres. Dessous, un petit rôle : la fin du nom (« Resul, le
+      // facteur » → « Resul » / « Le facteur »), sinon `roles` (par identifiant, ou son début avant le premier tiret).
+      // Bloqué sous les boutons du haut, il glisse juste en dessous au lieu de disparaître. `hauteur` : en pixels ;
+      // `petite` : la largeur d'une lettre du rôle.
+      pnj: { distance: 12, fondu: 3, hauteur: 42, petite: 6.2,
+        roles: { jarvis: 'Assistant de l’équipe', toto: 'Meilleur ami de Coco', 'montagne-yalouz': 'Sponsor WBC', 'montagne-yanis': 'Sponsor WBC' } as Record<string, string> } },
     fleche: 105,
     distanceRegard: 6,
     // Étape B1 : une récompense prise dans le monde. `ouvertureMs` : le temps que met le coffre ou la boîte aux
@@ -3957,6 +4056,80 @@ export const REGLES = {
       suivant: 'Suivant', retour: 'Retour au Hall', guide: 'Darius',
     },
   },
+  // Les équipements du joueur (Corentin, 14/12/2026 ; règles : src/moteur/equipements.ts) : parachute et véhicules,
+  // chacun avec ses toiles ou ses allures (« skins »). Corentin veut que le joueur cherche les quêtes annexes qui en
+  // donnent : ajouter un équipement, une allure ou une quête se fait ici, sans toucher au code.
+  // - `objets` : `type` (parachute ou vehicule), `destination` (où un véhicule gagné roule sans être acheté), `skins` :
+  //   `couleurs` (toile du parachute : deux fuseaux alternés), `exclusif` (seulement par sa quête), `obtenir` (où l'avoir).
+  // - `quetes` : quêtes annexes. `perso` : qui la donne ; `apresMission` : la mission de Saint-Barth à avoir finie ;
+  //   `donne` : l'équipement (reçu à la première quête de ce type faite), `skin` : l'allure gagnée.
+  equipements: {
+    objets: [
+      { id: 'parachute', type: 'parachute', nom: 'Parachute', destination: null, skins: [
+        { id: 'parachute-wbc', nom: 'toile WBC', image: 'ui/or-email/parachute.webp', couleurs: ['#e8b64c', '#113772'], exclusif: false, obtenir: 'Darius, au pied de l’ascenseur du toit, à New York' },
+        { id: 'parachute-cocoach', nom: 'toile de Cocoach', image: 'ui/or-email/parachute-cocoach.webp', couleurs: ['#c8303f', '#f6d27a'], exclusif: true, obtenir: 'Yalouz, sur l’Île Montagne, après « La trace dans la montagne »' },
+      ] },
+      { id: 'trottinette', type: 'vehicule', nom: 'Trottinette', destination: 'usa', phrase: 'Électrique, pliable, silencieuse. Parfaite pour arriver au tapis avant ton adversaire.', skins: [
+        { id: 'trottinette-base', nom: 'trottinette électrique', image: 'ui/or-email/trottinette.webp', couleurs: ['#e8b64c', '#113772'], exclusif: false, obtenir: 'Offerte à New York' },
+        { id: 'trottinette-or', nom: 'trottinette dorée de champion', image: 'ui/or-email/trottinette.webp', couleurs: ['#fff3c4', '#c8902e'], exclusif: true, obtenir: 'Le courtier pressé, à New York' },
+      ] },
+      { id: 'quad', type: 'vehicule', nom: 'Quad', destination: 'sbh', phrase: 'Le quad de Cocoach, réparé par Tony. Il passe partout, sauf sous la douche.', skins: [
+        { id: 'quad-cocoach', nom: 'quad de Cocoach', image: 'ui/or-email/quad.webp', couleurs: ['#c8303f', '#f6d27a'], exclusif: false, obtenir: 'Mission 15 de Saint-Barth, « Le quad »' },
+      ] },
+      // Gagnés par une quête annexe (Corentin, 14/12/2026) : le skate (le skateur de Washington Square, New York) et la
+      // pirogue (le pêcheur du Port, Saint-Barth). Une quête annexe qui donne un véhicule le débloque (vehiculesDebloques).
+      { id: 'skate', type: 'vehicule', nom: 'Skate', destination: 'usa', phrase: 'Le véhicule secret de New York. Quatre roues, zéro frein, beaucoup de style.', skins: [
+        { id: 'skate-base', nom: 'skate de Brooklyn', image: 'ui/or-email/skate.webp', couleurs: ['#e8b64c', '#113772'], exclusif: false, obtenir: 'Le skateur de Washington Square, à New York' },
+      ] },
+      { id: 'pirogue', type: 'vehicule', nom: 'Pirogue', destination: 'sbh', phrase: 'La pirogue du pêcheur du Port. Sur l’eau, elle file jusqu’au large ; sur la route, elle fait rire.', skins: [
+        { id: 'pirogue-base', nom: 'pirogue du pêcheur', image: 'ui/or-email/pirogue.webp', couleurs: ['#8a5a2b', '#e8b64c'], exclusif: false, obtenir: 'Le pêcheur du Port, à Saint-Barth' },
+      ] },
+      // À venir avec leurs destinations (vision du 11/12) : jamais montrés au stand tant qu'ils ne sont pas débloqués.
+      // Dans l'aperçu d'essai seulement, ils sont tous là, déjà achetés (Corentin, 15/12/2026 : pour les tester).
+      // Le 4×4 viendra avec le rallye Paris-Dakar (Sénégal) ; une allure « pirogue de Gorée » aussi (Corentin, 14/12/2026).
+      { id: 'velo', type: 'vehicule', nom: 'Vélo', destination: 'japon', avenir: true, phrase: 'Au Japon, on va au dojo à vélo. Même les champions de sumo. Surtout eux.', skins: [
+        { id: 'velo-base', nom: 'vélo de Tokyo', image: 'ui/or-email/velo.webp', couleurs: ['#e5394a', '#f6d27a'], exclusif: false, obtenir: 'Une quête du Japon (à venir)' },
+      ] },
+      { id: 'buggy', type: 'vehicule', nom: 'Buggy', destination: 'russie', avenir: true, phrase: 'Il roule dans la neige, la boue et les flaques. Le chauffage, lui, est en option.', skins: [
+        { id: 'buggy-base', nom: 'buggy de Sibérie', image: 'ui/or-email/buggy.webp', couleurs: ['#2f6fd0', '#e8b64c'], exclusif: false, obtenir: 'Une quête de Russie (à venir)' },
+      ] },
+      { id: '4x4', type: 'vehicule', nom: '4×4 du rallye', destination: 'afrique', avenir: true, phrase: 'Le 4×4 du rallye Paris-Dakar. Du sable, des dunes, et l’arrivée au bord du lac Rose.', skins: [
+        { id: '4x4-base', nom: '4×4 du rallye', image: 'ui/or-email/4x4.webp', couleurs: ['#d9b26a', '#7a5416'], exclusif: false, obtenir: 'Le rallye Paris-Dakar, au Sénégal (à venir)' },
+      ] },
+    ] as { id: string; type: 'parachute' | 'vehicule'; nom: string; destination: string | null; phrase?: string; avenir?: boolean; skins: { id: string; nom: string; image: string; couleurs: [string, string]; exclusif: boolean; obtenir: string }[] }[],
+    quetes: [
+      { id: 'parachute-montagne', perso: 'montagne-yalouz', lieu: 'montagne', titre: 'Le parachute de Cocoach', apresMission: 5, donne: 'parachute', skin: 'parachute-cocoach',
+        objectif: 'Sur l’Île Montagne, Yalouz garde quelque chose pour toi.',
+        propose: 'Coach ! Cocoach a laissé ça chez nous : son parachute. Il montait au Sommet par le sentier et il sautait, juste pour voir l’archipel d’en haut. Il disait : « Le suivant en aura besoin. » C’est toi, le suivant.',
+        prendre: 'Prendre le parachute', merci: 'Monte au Sommet, saute dans le vide, et touche « Parachute ». Yanis dit qu’on voit jusqu’à Saint-Barth. Moi, je dis qu’on voit surtout ses genoux trembler !',
+        plus: 'Tu as déjà un parachute ? Alors prends sa toile : rouge et or, avec l’étoile. Personne d’autre ne l’a.' },
+      { id: 'parachute-toit', perso: 'ny-darius-toit', lieu: 'newyork', titre: 'Le toit de New York', apresMission: 0, donne: 'parachute', skin: 'parachute-wbc',
+        objectif: 'À New York, Darius t’attend au pied de l’ascenseur du toit.',
+        propose: 'Coach, regarde là-haut. De ce toit, on voit tout Manhattan. J’ai une toile aux couleurs de WBC pour toi : prends l’ascenseur, saute, et ouvre ton parachute au-dessus des rues.',
+        prendre: 'Prendre la toile WBC', merci: 'Pas de panique là-haut : quand tu en as assez, touche « Redescendre ». Je t’attends en bas.',
+        plus: 'Tu as déjà un parachute ? Parfait : voilà une toile or et bleu, aux couleurs de WBC.' },
+      // Une allure de véhicule par quête annexe (exemple pour en ajouter d'autres) : le courtier pressé de New York.
+      { id: 'trottinette-courtier', perso: 'ny-courtier', lieu: 'newyork', titre: 'Le courtier pressé', apresMission: 0, donne: 'trottinette', skin: 'trottinette-or',
+        objectif: 'À New York, le courtier pressé du quartier des affaires a une affaire pour toi.',
+        propose: 'Toi ! Oui, toi, le coach ! J’ai gagné une trottinette dorée à un tirage au sort, mais je suis trop pressé pour apprendre à freiner. Elle est à toi. Signe ici… non, pas le temps : prends-la.',
+        prendre: 'Prendre la trottinette dorée', merci: 'Elle brille tellement que les taxis s’arrêtent. Change d’allure chez moi quand tu veux… si j’ai le temps.',
+        plus: 'Tu roules déjà ? Alors voilà une allure qui en jette : la trottinette dorée de champion.' },
+      // Le skate (Corentin, 14/12/2026) : un défi du skateur de Washington Square, qui donne son skate.
+      { id: 'skate-washington', perso: 'ny-skateur', lieu: 'newyork', titre: 'Le défi du skateur', apresMission: 0, donne: 'skate', skin: 'skate-base',
+        objectif: 'À New York, un jeune skateur de Washington Square lance un défi aux lutteurs.',
+        propose: 'Hé, le coach ! Ici, on dit que les lutteurs tombent tout le temps. Toi, tu sais tomber sans te faire mal, non ? Alors monte sur ma planche et fais le tour du square. Si tu restes debout, elle est à toi : j’en ai une neuve.',
+        prendre: 'Relever le défi', merci: 'Pas une seule chute ! Le skate est à toi. Touche le bouton Véhicule : à New York, il roule gratuitement. Au stand, pour 500 pièces, il roule partout.',
+        plus: 'Tu as déjà un skate ? Alors garde celui-là en souvenir de Washington Square.' },
+      // La pirogue (Corentin, 14/12/2026) : le pêcheur du Port de l'Île principale, dès l'arrivée à Saint-Barth.
+      { id: 'pirogue-pecheur', perso: 'port-pecheur', lieu: 'ile', titre: 'La pirogue du pêcheur', apresMission: 0, donne: 'pirogue', skin: 'pirogue-base',
+        objectif: 'Au Port de l’Île principale, un vieux pêcheur cherche à qui confier sa pirogue.',
+        propose: 'Bonjour, Coach. Ma pirogue m’a porté quarante ans sur ces eaux, mais mes bras sont fatigués. Cocoach venait pêcher avec moi, avant de partir. Il disait : « Depuis le large, on voit l’île en entier. » Prends-la, et va voir s’il avait raison.',
+        prendre: 'Prendre la pirogue', merci: 'Approche-toi de l’eau et touche le bouton Véhicule. Tu peux aller jusqu’au large, mais pas descendre en pleine mer : ramène-la sur une plage. Et au stand du Port, pour 500 pièces, elle te suit sur toutes les cartes.',
+        plus: 'Tu as déjà une pirogue ? Alors garde la mienne : elle porte bonheur.' },
+    ] as { id: string; perso: string; lieu: string; titre: string; apresMission: number; donne: string; skin: string; objectif: string; propose: string; prendre: string; merci: string; plus: string }[],
+    // Changer de toile, chez celui qui l'a donnée : « Prendre la {nom} ». `faite` : ce qu'il dit une fois la quête faite.
+    mots: { choisir: 'Prendre la {nom}', choisie: 'Tu voles avec la {nom}.', faite: 'Alors, ce vol ? Tu peux changer de toile quand tu veux : passe me voir.' },
+  },
   hall: {
     nom: 'Hall WBC',
     aventures: [
@@ -3992,6 +4165,24 @@ export const REGLES = {
     // L'embarquement : `seuil` : jusqu'où glisser la carte (part de la course) ; `tamponMs` : le temps de voir le tampon
     // se poser ; `departMs` : le fondu vers l'île.
     embarquement: { seuil: 0.8, tamponMs: 1100, departMs: 500 },
+    // La porte « Online » (Corentin, 14/12/2026 ; étape 5 des idées iPhone) : au fond du Hall, ouverte pour tous, même
+    // une partie neuve, sans passer par l'histoire. Elle ouvre les modes en ligne existants (rien n'est réécrit) ;
+    // `ecran` : l'adresse du jeu ouverte ; `direct` : le combat classé lance tout de suite la recherche d'un adversaire.
+    // `retours` : les adresses qui, après un mode ouvert depuis la porte (croix, « Retour », fin de combat), ramènent
+    // au Hall plutôt que sur l'île. `place` : la porte sur la scène (mesures du dessin, 300 × 600).
+    online: {
+      nom: 'Online', titre: 'Online', sous: 'Combats en ligne, sans passer par l’histoire',
+      modes: [
+        { id: 'classe', titre: 'Combat classé', texte: 'Un coach de ta division, ou l’ordinateur si personne ne répond.', ecran: '#amis', icone: 'classement', direct: true },
+        { id: 'amis', titre: 'Combat entre amis', texte: 'Une salle avec un code, ou un ami en ligne.', ecran: '#amis', icone: 'combat-amis' },
+        { id: 'd1', titre: 'D1 par équipe', texte: 'Le championnat entre joueurs, par équipe de 5.', ecran: '#championnat', icone: 'equipe' },
+        { id: 'classement', titre: 'Classement', texte: 'Tous, Amis, Pays et Challenge du mois.', ecran: '#classement', icone: 'classement-tous' },
+      ] as { id: string; titre: string; texte: string; ecran: string; icone: string; direct?: boolean }[],
+      d1: { avant: 'Ouvre le {date}', inscriptions: 'Inscriptions ouvertes', tour: 'Championnat en cours', aucun: 'Pas de championnat en cours', fini: 'Championnat terminé', chargement: 'Recherche du championnat…' },
+      sansCompte: 'Sans compte, tes points en ligne ne sont gardés que sur ce téléphone.',
+      retours: ['#monde', '#menu', '#combat', '#accueil', '', '#'],
+      place: { x: 118, y: 196, l: 64, h: 78 },
+    },
     // Le compteur « joueurs qui ont testé » (Corentin, 10/12/2026), en haut à droite du hall. Le chiffre vient du
     // vrai jeu, dans l'adresse (…/beta/?testeurs=123 ; `parametre` : le même nom que REGLES.betaTesteurs du vrai jeu) :
     // la démo ne le demande à aucun serveur. `max` : au-delà, le chiffre est ignoré ; `cle` : où il est gardé sur

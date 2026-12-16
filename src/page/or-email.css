@@ -108,6 +108,12 @@ body.monde-fenetre .monde-raccourcis, body.dans-monde:has(.mp-voile, .revelation
 .monde-etiquette.alerte { background: linear-gradient(180deg, rgba(29, 79, 150, .96), rgba(10, 34, 80, .96)) padding-box, var(--oe-serti) border-box; color: #fff; }
 .monde-etiquette.alerte::before { background: var(--oe-gemme); border: 1.5px solid #fff3c4; box-sizing: border-box; font-family: var(--police); text-shadow: 0 1px 0 rgba(120, 40, 0, .6); }
 .monde-etiquette.serree { padding: 0; }
+.monde-etiquette.pnj[hidden] { display: none; }
+.monde-etiquette.pnj { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 12px 4px; border-radius: 14px; transition: opacity .2s linear; }
+.monde-etiquette.pnj .me-nom { color: #f6d27a; font: 800 14px/1.05 var(--police); text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 1px 0 #0a2250, 0 0 2px #0a2250; }
+.monde-etiquette.pnj .me-role { color: #dbe6f7; font: 700 11px/1.05 var(--police); letter-spacing: .01em; }
+.monde-etiquette.pnj.alerte:not(.serree)::before { position: absolute; left: -10px; top: 50%; margin: -9px 0 0; }
+.monde-etiquette.pnj.serree :is(.me-nom, .me-role) { display: none; }
 
 /* Les messages posés sur le monde : bandeau émail serti d'or, 14 px au moins (13A). */
 .monde-aide, .monde-charge, .monde-note, .monde-montre-note { border: 2px solid transparent; background: linear-gradient(180deg, rgba(29, 79, 150, .94), rgba(10, 34, 80, .94)) padding-box, var(--oe-serti) border-box; color: #fff; font: 700 15px/1.35 var(--police); letter-spacing: .01em; box-shadow: var(--oe-relief), 0 8px 18px rgba(0, 0, 0, .4); }
@@ -130,6 +136,12 @@ body.monde-fenetre .monde-raccourcis, body.dans-monde:has(.mp-voile, .revelation
 .monde-menus-rond { position: absolute; z-index: 4; right: 12px; top: calc(58px + env(safe-area-inset-top)); width: 48px; height: 48px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .monde-menus-rond img { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; translate: -50% -50%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
 .monde-menus-rond:active { filter: brightness(.85); scale: .94; }
+/* Le raccourci de test vers Darius (admin et aperçu seulement, 14/12/2026) : un médaillon au visage de Darius, à gauche. */
+.monde-test-darius { position: absolute; z-index: 4; left: 12px; top: calc(218px + env(safe-area-inset-top)); width: 48px; height: 48px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.monde-test-darius img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.monde-test-darius span { position: absolute; left: 50%; bottom: -9px; translate: -50% 0; padding: 1px 6px; border-radius: 8px; background: var(--oe-serti); color: #2a1a04; font: 800 10px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+.monde-test-darius:active { filter: brightness(.85); scale: .94; }
+body.monde-fenetre .monde-test-darius { display: none; }
 body.dans-monde .monde-montre { right: 70px; top: calc(58px + env(safe-area-inset-top)); }
 body.dans-monde .monde-montre::after { display: none; }
 body.dans-monde.monde-conseil:not(.monde-fenetre):not(:has(.revelation)) .bouton-bug { right: 128px !important; top: calc(60px + env(safe-area-inset-top)) !important; }
@@ -153,11 +165,26 @@ body.dans-monde.monde-conseil:not(.monde-fenetre):not(:has(.revelation)) .bouton
 @keyframes oe-appel { from { opacity: .9; scale: .92; } to { opacity: 0; scale: 1.22; } }
 @media (prefers-reduced-motion: reduce) { .monde .monde-bulle::before { animation: none; opacity: .6; } }
 body:has(.monde-carte) .monde .monde-bulle, body.monde-fenetre .monde .monde-bulle { visibility: hidden; }
+/* Sauter (Corentin, 14/12/2026 ; src/moteur/saut.ts) : rien devant le joueur, le gros bouton devient « Sauter », avec
+   son pictogramme (icône public/ui/or-email/saut.webp, sinon un dessin en traits). Il attend sans appeler : pas
+   d'anneau qui pulse (il ne signale rien de nouveau). */
+.monde .monde-bulle.saut { gap: 2px; align-content: center; font-size: 14px; letter-spacing: .03em; }
+.monde .monde-bulle.saut::before { animation: none; opacity: .55; }
+.monde .monde-bulle .mb-picto { display: block; width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(120, 40, 0, .6)); pointer-events: none; }
+.monde .monde-bulle.saut span { pointer-events: none; }
+.monde .monde-bulle.saut:active { scale: .94; filter: brightness(.92); }
 .monde-courir { position: absolute; z-index: 4; right: 132px; bottom: calc(30px + env(safe-area-inset-bottom)); width: 60px; height: 60px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .monde-courir img { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; translate: -50% -55%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
 .monde-courir span { position: absolute; left: 50%; bottom: -10px; translate: -50% 0; padding: 3px 7px 2px; border-radius: 8px; background: var(--oe-serti); color: #0a2250; font: 800 10px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 2px 0 #7a5416; pointer-events: none; }
 .monde-courir[aria-pressed="true"] { background: var(--oe-serti); box-shadow: var(--oe-tranche), 0 0 0 5px rgba(255, 224, 138, .45); }
 .monde-courir:active { filter: brightness(.85); scale: .94; }
+/* Le bouton des toits de New York (14/12/2026, src/moteur/toits.ts) : « Toit » devant un grand immeuble, « Ascenseur »
+   sur son toit. Même médaillon que COURIR, juste au-dessus de lui. */
+.monde-toit { position: absolute; z-index: 4; right: 132px; bottom: calc(118px + env(safe-area-inset-bottom)); width: 60px; height: 60px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), var(--oe-tranche); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.monde-toit img { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; translate: -50% -55%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
+.monde-toit span { position: absolute; left: 50%; bottom: -10px; translate: -50% 0; padding: 3px 7px 2px; border-radius: 8px; background: var(--oe-serti); color: #0a2250; font: 800 10px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 2px 0 #7a5416; }
+.monde-toit:active { filter: brightness(.85); scale: .94; }
+body.monde-fenetre .monde-toit { display: none; }
 body.dans-monde .monde-trottinette { right: 38px; bottom: calc(140px + env(safe-area-inset-bottom)); width: 60px; height: 60px; }
 /* Ce qui se pose en bas de l'écran (aide, messages, gestes) passe au-dessus des tuiles et du gros bouton. */
 .monde > .monde-aide, .monde > .monde-charge { bottom: calc(150px + env(safe-area-inset-bottom)); }

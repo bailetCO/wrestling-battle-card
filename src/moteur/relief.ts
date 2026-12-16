@@ -17,7 +17,7 @@ export interface Sentier { sommet: Bosse; points: [number, number][] }
 // Le terrain d'une île : son contour (une suite de points, x vers l'est, z vers le sud) et ses bosses.
 // `trace` : les points de la maquette, avant que les angles du contour soient arrondis (arrondirContour).
 // `quai` : la côte est un quai (une ville) : pas de plage, le joueur s'arrête à `quai` mètres de l'eau.
-export interface Terrain { contour: readonly (readonly [number, number])[]; reliefs: readonly Bosse[]; trace?: readonly (readonly [number, number])[]; quai?: number }
+export interface Terrain { contour: readonly (readonly [number, number])[]; reliefs: readonly Bosse[]; trace?: readonly (readonly [number, number])[]; quai?: number; /** sur la pirogue : le joueur reste sur l'eau (src/moteur/pirogue.ts) */ enMer?: { nordMin?: number } }
 
 // Arrondit les angles d'un tracé (Corentin, 10/12/2026) : à chaque passe, chaque coin est coupé — on garde deux
 // points sur chaque côté, à `part` de ses bouts. La côte devient une courbe douce qui reste tout près du tracé.
@@ -101,7 +101,7 @@ export function surTerre(t: Terrain, x: number, z: number): boolean {
 }
 
 // Le point du rivage le plus proche, et sa distance.
-function rivageProche(t: Terrain, x: number, z: number): { x: number; z: number; d: number } {
+export function rivageProche(t: Terrain, x: number, z: number): { x: number; z: number; d: number } {
   const c = t.contour;
   let m = { x: c[0][0], z: c[0][1], d: Infinity };
   for (let i = 0, j = c.length - 1; i < c.length; j = i++) {

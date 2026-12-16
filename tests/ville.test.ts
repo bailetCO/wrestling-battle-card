@@ -238,9 +238,9 @@ const pointLibre = (x: number, z: number, marge = 0.5): boolean =>
   surTerre(NY.terrain, x, z) && !murs_.some((m) => Math.abs(x - m.x) < m.l / 2 + marge && Math.abs(z - m.z) < m.p / 2 + marge)
   && !decor_.some((d) => Math.hypot(x - d.x, z - d.z) < (d.r ?? 0.5) + marge);
 
-test('New York : dix habitants, chacun à un endroit libre, avec quelque chose à dire, loin des autres éléments', () => {
+test('New York : onze habitants (le skateur compris), chacun à un endroit libre, avec quelque chose à dire, loin des autres éléments', () => {
   const H = V.habitants;
-  assert.equal(H.length, 10);
+  assert.equal(H.length, 11);
   assert.equal(new Set(H.map((h) => h.id)).size, H.length);
   for (const h of H) {
     const o = NEW_YORK.objets.find((b) => b.id === h.id)!;
