@@ -920,3 +920,19 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   discussion ne peut pas être relue depuis le cloud (appareil de confiance) : demander à Corentin d'y coller une question.
 - Point fragile : la chronologie de la page Docs « Journal WATW – Transcription » n'a jamais été vérifiée sur
   Facebook ; les dates 2015-2016 restent à confirmer avec l'export.
+
+### 16/12/2026 (suite) — Studio WATW : 17 anecdotes, plan stratégique, app lot A (branche claude/awesome-ramanujan-tdz938)
+- Fait : 17 anecdotes dictées par Corentin (`studio-watw/malle/anecdotes/ANECDOTES.md`), plan stratégique et maquette
+  (https://claude.ai/artifact/6Cw6NTERVgFVC5yPbYwbP2), données vidIQ (45 crédits), app « Studio WATW » lot A
+  (https://claude.ai/artifact/YansBoprmqxSFMzVUXBVDw, code dans `studio-watw/app/`).
+- Décisions de Corentin : saison 1 de 12 épisodes dans l'ordre du voyage + hors-série « Toutes les luttes du monde
+  expliquées en 15 minutes » ; un épisode long par semaine, jeudi ~20 h 30 ; 10-14 min au début ; app = page claude.ai
+  installée, papier crème, vidéos lourdes sur Firebase Storage, travail « à deux vitesses » ; saison 2 « De Coco à
+  Cocoach » ; seuls les anciens de WATW déposeront des fichiers (page de dépôt à part).
+- Règle des noms changée (Corentin) : coéquipiers, David Muller, la famille de Corentin peuvent être nommés après accord
+  écrit de chacun ; le couple de l'équipe jamais ; le passage du carnet sur la famille d'un coéquipier jamais publié.
+- Appris : une page claude.ai peut appeler les connecteurs (vidIQ, Higgsfield), demander à Claude, garder une base de
+  données et recevoir des fichiers (32 Mo au plus) ; la dictée y marche hors iPhone seulement (sur iPhone : micro du
+  clavier). Les documents trop gros pour un appel se versent avec db_write_files depuis des fichiers locaux.
+- Appris : la recherche web des agents ne lit souvent que des extraits (sites bloqués) ; vidIQ donne des chiffres sûrs
+  pour la chaîne (Shorts = 88 % des vues, pic d'activité le jeudi 21 h-24 h).
