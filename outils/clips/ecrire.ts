@@ -4,9 +4,20 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import * as doubleJambe from './double-jambe';
 import * as simpleJambe from './simple-jambe';
+import * as ceintureArriere from './ceinture-arriere';
+import * as arrache from './arrache';
+import * as tourDeHanche from './tour-de-hanche';
+import * as brasRoule from './bras-roule';
+import * as sprawl from './sprawl';
+import * as pousseeTirer from './poussee-tirer';
+import * as pousseeRotation from './poussee-rotation';
+import * as pousseeRepousser from './poussee-repousser';
+import * as pousseeSubir from './poussee-subir';
+import * as pousseeBras from './poussee-bras';
+import * as pousseeBas from './poussee-bas';
 import type { Effets, Prise } from './releve';
 
-const PRISES: Record<string, Prise> = { 'double-jambe': doubleJambe, 'simple-jambe': simpleJambe };
+const PRISES: Record<string, Prise> = { 'double-jambe': doubleJambe, 'simple-jambe': simpleJambe, 'ceinture-arriere': ceintureArriere, 'arrache': arrache, 'tour-de-hanche': tourDeHanche, 'bras-roule': brasRoule, 'sprawl': sprawl, 'poussee-tirer': pousseeTirer, 'poussee-rotation': pousseeRotation, 'poussee-repousser': pousseeRepousser, 'poussee-subir': pousseeSubir, 'poussee-bras': pousseeBras, 'poussee-bas': pousseeBas };
 const js = (o: unknown): string => Array.isArray(o) ? `[${o.map(js).join(', ')}]` : o && typeof o === 'object'
   ? `{ ${Object.entries(o).map(([k, v]) => `${k}: ${js(v)}`).join(', ')} }` : typeof o === 'string' ? `'${o}'` : String(Object.is(o, -0) ? 0 : o);
 const P = '          ', fichier = 'src/moteur/config.ts';

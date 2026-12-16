@@ -62,7 +62,8 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
   scene.add(new THREE.HemisphereLight(0xbfd2ff, 0x2a2030, 0.9));
   // Le cône de lumière chaude du club, au-dessus du tapis.
   const cone = new THREE.SpotLight(0xffe2b0, 60, 18, 0.62, 0.45, 1.2);
-  cone.position.set(0.5, 7.5, 1.5); cone.target.position.set(0, 0, 0);
+  const eclairer = (x: number, z: number) => { cone.position.set(x + 0.5, 7.5, z + 1.5); cone.target.position.set(x, 0, z); };
+  eclairer(0, 0);
   cone.castShadow = true; cone.shadow.mapSize.set(1024, 1024);
   scene.add(cone, cone.target);
   const plat = (g: THREE.BufferGeometry, couleur: number, y: number) => {
@@ -125,11 +126,12 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
     if (!pose) return;
     const av = avanceesAction(pose, ECART0), zA = av.attaquant * T, zD = (ECART0 - av.defenseur) * T;
     // Le milieu des deux bassins (pas des pieds : un corps couché a ses pieds loin de lui) reste au centre de l'image.
-    const B = REGLES.combat3d.clips.gabarit.pivots.bassin * T, versBassin = (p: typeof pose.attaquant, angle: number) => B * Math.sin(p.penche) * Math.cos(angle + (p.tourne ?? 0));
+    const B = REGLES.combat3d.clips.gabarit.pivots.bassin * T, versBassin = (p: typeof pose.attaquant, angle: number, vers: (a: number) => number = Math.cos) => B * Math.sin(p.penche) * vers(angle + (p.tourne ?? 0));
     const milieu = (zA + versBassin(pose.attaquant, 0) + zD + versBassin(pose.defenseur, Math.PI)) / 2;
     // Le tapis ne bouge pas : les lutteurs avancent ou reculent vraiment dessus (un pied posé reste à sa place), et la
-    // caméra les suit (`suivi`, depuis le milieu du départ).
+    // caméra les suit (`suivi`, `suiviX` : depuis le milieu du départ).
     const mains = doigts(action, version, eff.tClip), centre = (ECART0 / 2) * T, suivi = milieu - centre;
+    const suiviX = ((pose.attaquant.cote ?? 0) * T + versBassin(pose.attaquant, 0, Math.sin) + (pose.defenseur.cote ?? 0) * T + versBassin(pose.defenseur, Math.PI, Math.sin)) / 2;
     for (const [j, p, z, angle] of [[0, pose.attaquant, zA, 0], [1, pose.defenseur, zD, Math.PI]] as const) {
       const L = lutteurs[j];
       L.g.position.set((p.cote ?? 0) * T, p.haut * T, z - centre);
@@ -141,12 +143,13 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
     // Recule juste assez pour que la scène (LARGEUR m de large, HAUTEUR m de haut) tienne, téléphone debout compris.
     const demiV = THREE.MathUtils.degToRad(camera.fov / 2), demiH = Math.atan(Math.tan(demiV) * camera.aspect);
     const d = Math.max((LARGEUR * largeurVue(action, version, eff.tClip)) / 2 / Math.tan(demiH), HAUTEUR / 2 / Math.tan(demiV)) / (1 + eff.zoom * 2.5);
-    if (vueFace) camera.position.set(d * 0.12, 0.95 + d * 0.22, suivi - d * 0.98); else camera.position.set(d * 0.94, 0.95 + d * 0.22, suivi + d * 0.34);
-    camera.lookAt(0, VISE_Y, suivi);
+    if (vueFace) camera.position.set(suiviX + d * 0.12, 0.95 + d * 0.22, suivi - d * 0.98); else camera.position.set(suiviX + d * 0.94, 0.95 + d * 0.22, suivi + d * 0.34);
+    camera.lookAt(suiviX, VISE_Y, suivi);
+    eclairer(suiviX, suivi); // la lumière les suit aussi
     camera.setViewOffset(r.domElement.width, r.domElement.height, eff.secousse[0] * r.getPixelRatio(), eff.secousse[1] * r.getPixelRatio(), r.domElement.width, r.domElement.height);
     // La poussière : relancée à chaque nouvel instant fort, entre les pieds des deux.
     const pos = grains.getAttribute('position') as THREE.BufferAttribute, age = 1 - eff.poussiere;
-    if (eff.poussiere > 0.98 && coup !== Math.round(eff.tClip * 100)) { coup = Math.round(eff.tClip * 100); poussiere.position.z = suivi; for (let i = 0; i < N; i++) depart.set([(((i * 7) % 9) / 9 - 0.5) * 0.5, 0.02, (((i * 5) % 9) / 9 - 0.5) * 0.6], i * 3); }
+    if (eff.poussiere > 0.98 && coup !== Math.round(eff.tClip * 100)) { coup = Math.round(eff.tClip * 100); poussiere.position.set(suiviX, 0, suivi); for (let i = 0; i < N; i++) depart.set([(((i * 7) % 9) / 9 - 0.5) * 0.5, 0.02, (((i * 5) % 9) / 9 - 0.5) * 0.6], i * 3); }
     for (let i = 0; i < N; i++) pos.setXYZ(i, depart[i * 3] + vitesse[i * 3] * age * 0.6, depart[i * 3 + 1] + vitesse[i * 3 + 1] * age * 0.5 - age * age * 0.3, depart[i * 3 + 2] + vitesse[i * 3 + 2] * age * 0.6);
     pos.needsUpdate = true;
     (poussiere.material as THREE.PointsMaterial).opacity = eff.poussiere * P.quantite * 0.9;
