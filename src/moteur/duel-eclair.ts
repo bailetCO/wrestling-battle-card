@@ -1,7 +1,7 @@
 // Le Cercle de Poussière (combats 3D, lot 2, étape 1 ; Corentin, 16/12/2026) : le combat éclair, sans affichage.
 // L'adversaire découvre une zone de son corps, un anneau se resserre dessus, le joueur la touche : la prise part. Au bon moment,
-// les deux épaules sont plaquées (3 points, c'est gagné) ; un peu à côté, il est mis au sol (1 point) ; trop tôt ou trop tard, bloqué ; sur une
-// zone fermée, il se fait écraser ou contrer (1 point contre lui). Points et victoire : combat3d-regles.ts (lutte de plage).
+// les deux épaules sont plaquées (3 points, c'est gagné) ; un peu à côté, il est mis au sol (1 point) ; juste après la fermeture, bloqué ; sur une
+// zone fermée (trop tôt compris), il se fait écraser ou contrer (1 point contre lui), parfois bloquer. Points et victoire : combat3d-regles.ts (lutte de plage).
 // Chiffres : REGLES.combat3d.duel. Le hasard est donné par l'appelant (hasard.ts) : un duel se rejoue à l'identique.
 import { REGLES } from './config';
 import { choisirParmi, type Hasard } from './hasard';
@@ -60,11 +60,13 @@ function auTemps(e: EtatDuel): EtatDuel {
 
 /** Où en est l'anneau : 1 = il touche la zone (le bon moment) ; avant, plus de 1 ; après, il s'efface (moins de 1). */
 export const anneau = (o: Ouverture): number => { const k = o.age / (o.duree * D.pic); return k <= 1 ? 2 - k : 1 - (o.age - o.duree * D.pic) / (o.duree * (1 - D.pic)); };
+/** De combien on est en avance (négatif) ou en retard (positif) sur le bon moment, en secondes. */
+export const decalage = (o: Ouverture): number => o.age - o.duree * D.pic;
 /** La tolérance du bon moment (secondes) : l'adversaire fatigue, elle grandit à chaque échange. */
 export const toleranceParfait = (e: EtatDuel): number => { const P = D.niveaux[e.niveau].parfaitS; return P[Math.min(e.echanges.length, P.length - 1)]; };
 export function justesseDe(e: EtatDuel, zone: Zone): Justesse {
   const o = e.ouverture;
-  if (o?.zone === zone) return Math.abs(o.age - o.duree * D.pic) <= toleranceParfait(e) ? 'parfait' : 'bon';
+  if (o?.zone === zone) return Math.abs(decalage(o)) <= toleranceParfait(e) ? 'parfait' : 'bon';
   if (e.derniere?.zone === zone && e.derniere.depuis <= D.presqueS) return 'presque';
   return 'rate';
 }
@@ -73,8 +75,9 @@ const JOUEUR: Cote = 0, ADVERSAIRE: Cote = 1;
 /** Le joueur touche une zone : la prise part (l'état ne change pas si ce n'est pas le moment : une prise est en cours, ou c'est fini). */
 export function toucher(e: EtatDuel, zone: Zone, hasard: Hasard): EtatDuel {
   if (e.phase !== 'garde') return e;
-  const justesse = justesseDe(e, zone), prises = D.zones[zone];
-  // Les prises d'une zone, à tour de rôle.
+  const justesse = justesseDe(e, zone);
+  // Les prises d'une zone, à tour de rôle ; au bon moment, une prise qui met sur le dos : les deux épaules plaquées se voient.
+  const prises = justesse === 'parfait' ? D.zones[zone].filter((p) => D.surLeDos.includes(p)) : D.zones[zone];
   const action = prises[e.echanges.filter((x) => x.zone === zone).length % prises.length];
   let version: Version = 'reussie', evenement: Evenement | null = null;
   if (justesse === 'parfait') evenement = { type: 'projection', auteur: JOUEUR, epaules: 2 };
@@ -93,8 +96,8 @@ export function marquer(e: EtatDuel): EtatDuel {
   if (e.phase !== 'prise' || !e.echange || e.marque) return e;
   const score = e.echange.evenement ? appliquer(D.style, e.score, e.echange.evenement) : e.score;
   // Au point en or, le premier qui marque a gagné.
-  const enOr = e.enOr && score.vainqueur === null ? finAuTemps(score) : score;
-  return { ...e, marque: true, score: enOr.vainqueur !== null && score.vainqueur === null ? { ...enOr, raison: 'or' } : score };
+  const s = e.enOr ? finAuTemps(score) : score;
+  return { ...e, marque: true, score: e.enOr && s.vainqueur !== null ? { ...s, raison: 'or' } : s };
 }
 /** Ce que l'échange rapporte : à qui, et combien de points (null : rien, ou pas encore compté). */
 export function gain(avant: Score, apres: Score): { qui: Cote; points: number } | null {

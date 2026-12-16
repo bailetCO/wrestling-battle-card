@@ -3185,3 +3185,14 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   instant, l'écran tremble, la caméra se rapproche, la poussière (tapis, sable ou terre) jaillit ; en mode « animations
   réduites », ni tremblement ni rapprochement (la pause et la poussière restent). Chaque prise est un petit fichier téléchargé la première fois qu'on la joue
   (`REGLES.combat3d.clips`, `.impact`, `.fichiers`).
+- **Cercle de Poussière, le duel éclair** (lot 2, étape 1, 16/12 ; plan validé par Corentin ; maquette privée, pas encore dans
+  le jeu) : contre Malik, sur la plage de l'Île du Sable, en lutte de plage : le premier à **3 points**, ou **45 secondes**. Malik
+  découvre une zone de son corps à la fois, jamais deux fois de suite la même, et un anneau se resserre dessus. Toucher la zone
+  lance la prise : **tête** → arraché ; **bras** → bras roulé ; **taille** → ceinture arrière, puis tour de hanche ; **jambes** →
+  double jambe, puis simple jambe. Touchée au moment où l'anneau se referme : **les deux épaules plaquées, 3 points** ; ailleurs
+  pendant l'ouverture : **mis au sol, 1 point** ; juste après la fermeture : **bloqué**, personne ne marque ; sur une zone
+  fermée : écrasé ou contré (**1 point pour Malik**), parfois bloqué. Une prise au bon moment finit toujours sur le dos (à la taille : le tour de hanche). Malik fatigue : le bon moment est un peu plus large à chaque
+  échange. Trois forces (Tranquille, Sérieux, Redoutable) : ouvertures plus courtes, bon moment plus étroit, fautes plus chères.
+  Le chrono tourne aussi pendant les prises ; une prise partie va au bout. Égalité au temps : **point en or**, le premier qui marque
+  gagne. En garde, la caméra est derrière l'épaule du joueur ; pendant la prise, de côté, toujours du même côté des lutteurs.
+  Règles : `src/moteur/duel-eclair.ts`, chiffres : `REGLES.combat3d.duel`.

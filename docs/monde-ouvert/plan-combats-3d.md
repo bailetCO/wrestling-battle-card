@@ -152,6 +152,16 @@ image par image (l'outil `outils/plans-action/` le fait déjà).
 - Pendant le duel : finesse d'image baissée, ombres sur les deux lutteurs seulement, pour rester fluide.
 - Puis 1 soirée par nouveau lieu (Dakar, Japon, Central Park…).
 
+**Plan détaillé, validé par Corentin le 16/12/2026** (branche `claude/lot2-cercle`, partie du lot 1 et de main) :
+1. **Le duel, en maquette privée** : toi contre Malik sur l'Île du Sable, 3 points ou 45 secondes, tu touches une zone, la prise part.
+   Règles `src/moteur/duel-eclair.ts`, scène `src/monde/scene-duel.ts` et `plage-duel.ts`, page `outils/cercle-poussiere/`
+   (`node outils/cercle-poussiere/construire.mjs`). **Faite le 16/12/2026, à essayer par Corentin** (maquette privée) :
+   https://claude.ai/artifact/HuftRtNNby8zVkYQqAERXL
+2. **Les signes et la défense** : les gestes de Malik annoncent son attaque ; on contre (or) ou on s'échappe (rouge).
+3. **Dans le monde**, en version d'essai : « Défier », le cercle d'or, 3 passants en ronde.
+4. **Les récompenses** : tampon au passeport, série de jours, 5 disciples avant le maître.
+5. **La fluidité**, puis l'essai sur iPhone.
+
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 
 - Ajouter la **position** aux règles du combat (debout au centre, au bord, débordé, au sol). C'est un vrai changement du

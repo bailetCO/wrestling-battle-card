@@ -3561,12 +3561,16 @@ export const REGLES = {
     // L'adversaire garde quatre zones de son corps ; l'une après l'autre, il en découvre une. Un anneau se resserre sur elle pendant
     // `ouvertureS` : à `pic` (part de l'ouverture), il la touche. On touche la zone, la prise part (`zones` : les prises de chacune,
     // à tour de rôle). `parfaitS` : à moins de ces secondes du pic, les deux épaules sont plaquées (3 points) ; l'adversaire fatigue, la
-    // tolérance grandit à chaque échange. Ailleurs dans l'ouverture : mis au sol (1 point). `presqueS` avant ou après : bloqué,
+    // tolérance grandit à chaque échange. Ailleurs dans l'ouverture : mis au sol (1 point). `presqueS` après la fermeture : bloqué,
     // personne ne marque. Zone fermée : `faute` (parts de chaque version) : écrasé ou contré, il marque 1 point. `entreS` : le repos
     // entre deux ouvertures ; `premiereS` : avant la première, et après chaque échange. Égalité au temps : point en or.
+    // `surLeDos` : les prises qui finissent l'autre sur le dos, les seules qui plaquent les deux épaules (une ceinture arrière le
+    // laisse à plat ventre). `points` : quand l'arbitre compte (secondes de clip : le corps touche le sable) ; sinon, au dernier choc.
     duel: {
       style: 'plage', dureeS: 45, premiereS: 1.1, presqueS: 0.3, pic: 0.6,
       zones: { tete: ['arrache'], bras: ['bras-roule'], taille: ['ceinture-arriere', 'tour-de-hanche'], jambes: ['double-jambe', 'simple-jambe'] } as Record<'tete' | 'bras' | 'taille' | 'jambes', readonly string[]>,
+      surLeDos: ['arrache', 'bras-roule', 'tour-de-hanche', 'double-jambe', 'simple-jambe'] as readonly string[],
+      points: { 'double-jambe': { reussie: 3.87, contree: 3.87 }, 'bras-roule': { ecrasee: 2.95 }, arrache: { bloquee: 2.6 } } as Record<string, Partial<Record<string, number>>>,
       niveaux: [
         { nom: 'Tranquille', ouvertureS: 2.6, entreS: [0.6, 1.1], parfaitS: [0.1, 0.16, 0.22], faute: { ecrasee: 0.35, contree: 0.2, bloquee: 0.45 } },
         { nom: 'Sérieux', ouvertureS: 2, entreS: [0.5, 1], parfaitS: [0.08, 0.13, 0.18], faute: { ecrasee: 0.45, contree: 0.25, bloquee: 0.3 } },

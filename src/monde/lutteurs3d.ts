@@ -47,7 +47,7 @@ export function creerLutteur(scene: THREE.Object3D, nom: string, couleur: number
     if (h > 0.01) m.scale.multiplyScalar(T / h);
     m.position.y = -new THREE.Box3().setFromObject(m).min.y;
     m.traverse((x) => { if ((x as THREE.Mesh).isMesh) { x.castShadow = true; x.frustumCulled = false; } });
-    g.remove(secours); g.add(m); L.pantin = pantinDe(m); L.doigts = doigtsDe(m);
+    g.remove(secours); secours.geometry.dispose(); secours.material.dispose(); g.add(m); L.pantin = pantinDe(m); L.doigts = doigtsDe(m);
   }, () => { /* la silhouette reste */ });
   return L;
 }
@@ -99,7 +99,16 @@ export function creerPoussiere(scene: THREE.Object3D, sol: string, taille = 0.07
     if (force <= 0) coup = -1;
   };
 }
-/** Jette les formes et les matières d'une scène (le moteur d'affichage est gardé pour la prochaine fois). */
+/** Jette les formes, les matières, leurs images, les squelettes et les ombres d'une scène (le moteur d'affichage est gardé pour la
+ *  prochaine fois). Les décors partagés avec le monde (`userData.partage`) ne sont pas touchés. */
 export function viderScene(scene: THREE.Scene) {
-  scene.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh && !(x as THREE.Points).isPoints) return; m.geometry.dispose(); for (const mat of Array.isArray(m.material) ? m.material : [m.material]) mat.dispose(); });
+  const vider = (x: THREE.Object3D) => {
+    if (x.userData.partage) return;
+    x.children.forEach(vider);
+    (x as THREE.DirectionalLight).shadow?.dispose(); (x as THREE.SkinnedMesh).skeleton?.dispose();
+    const m = x as THREE.Mesh; if (!m.isMesh && !(x as THREE.Points).isPoints) return;
+    m.geometry.dispose();
+    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) { for (const v of Object.values(mat)) if ((v as THREE.Texture | null)?.isTexture) (v as THREE.Texture).dispose(); mat.dispose(); }
+  };
+  vider(scene);
 }

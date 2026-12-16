@@ -3,7 +3,7 @@
 // temps, zones à toucher, annonces. Construction : node outils/cercle-poussiere/construire.mjs → dist/ (à publier en artifact).
 import { REGLES } from '../../src/moteur/config';
 import { creerHasard } from '../../src/moteur/hasard';
-import { anneau, avancer, duelNeuf, gain, justesseDe, marquer, NIVEAUX_DUEL, reprendre, toucher, ZONES, type EtatDuel, type Zone } from '../../src/moteur/duel-eclair';
+import { anneau, avancer, decalage, duelNeuf, gain, justesseDe, marquer, NIVEAUX_DUEL, reprendre, toucher, ZONES, type EtatDuel, type Zone } from '../../src/moteur/duel-eclair';
 import { lancerDuel } from '../../src/monde/scene-duel';
 import { prechargerPrise } from '../../src/monde/scene-clip';
 
@@ -30,13 +30,18 @@ const boutons = Object.fromEntries(ZONES.map((z) => {
   id('zones').append(b);
   return [z, b];
 })) as Record<Zone, HTMLButtonElement>;
-const dire = (titre: string, sous = '', ton = '') => {
+let numero = 0;
+/** Affiche une annonce et rend son numéro ; `taire` l'efface si une autre ne l'a pas déjà remplacée. */
+const dire = (titre: string, sous = '', ton = ''): number => {
+  numero++;
   annonce.replaceChildren(); annonce.dataset.ton = ton; annonce.classList.remove('montre');
-  if (!titre) return;
+  if (!titre) return numero;
   const a = document.createElement('strong'); a.textContent = titre; annonce.append(a);
   if (sous) { const b = document.createElement('em'); b.textContent = sous; annonce.append(b); }
   void annonce.offsetWidth; annonce.classList.add('montre');
+  return numero;
 };
+const taire = (n: number) => { if (n === numero) dire(''); };
 const afficherScore = () => points.forEach((p, i) => { const v = String(e.score.points[i]); if (p.textContent !== v) { p.textContent = v; p.classList.remove('gagne'); void p.offsetWidth; if (v !== '0') p.classList.add('gagne'); } });
 const afficherTemps = () => {
   const s = Math.ceil(e.temps), boite = temps.parentElement!, texte = e.enOr ? 'Point en or' : `0:${String(s).padStart(2, '0')}`;
@@ -56,9 +61,12 @@ const placerZones = () => {
     const b = boutons[z], ouverte = o?.zone === z, u = b.children[1] as HTMLElement;
     b.style.transform = `translate(${Math.min(larg - 36, Math.max(36, x)).toFixed(1)}px, ${Math.min(haut - 60, Math.max(110, y)).toFixed(1)}px) scale(${k.toFixed(3)})`;
     b.classList.toggle('ouverte', ouverte); b.classList.toggle('juste', ouverte && justesseDe(e, z) === 'parfait');
-    if (ouverte) { const a = anneau(o!); u.style.opacity = String(a >= 1 ? Math.min(1, (2 - a) * 4) : Math.max(0, a)); u.style.transform = `scale(${a >= 1 ? 1 + (a - 1) * 1.5 : 1})`; } else u.style.opacity = '0';
+    if (ouverte) { const a = anneau(o!); u.style.opacity = String(a >= 1 ? Math.min(1, (2 - a) * 4) : Math.max(0, a)); u.style.transform = `scale(${a >= 1 ? 1 + (a - 1) * 1.5 : 1})`; } else { u.style.opacity = '0'; u.style.transform = 'scale(1)'; }
   }
 };
+
+const noms = [...id('noms').children] as HTMLElement[];
+const placerNoms = () => scene.tetes().forEach((p, i) => { noms[i].style.transform = `translate(-50%, -100%) translate(${Math.min(page.clientWidth - 40, Math.max(40, p.x)).toFixed(1)}px, ${Math.max(112, p.y).toFixed(1)}px)`; });
 
 // ---------- Le duel ----------
 /** Un souffle de sable cache la coupe entre deux plans. */
@@ -75,46 +83,51 @@ async function commencer() {
   const t0 = performance.now(); dire('Prêts ?');
   await new Promise<void>((ok) => { const f = () => { const k = (performance.now() - t0) / 1300; scene.cercle(k); if (k < 1 && n === partie) requestAnimationFrame(f); else ok(); }; f(); });
   if (n !== partie) return;
-  scene.cercle(1); dire('Luttez !', '', 'or'); aide.textContent = AIDE; etape('garde');
-  await attendre(900); if (n === partie && page.dataset.etape === 'garde') dire('');
+  scene.cercle(1); const a = dire('Luttez !', '', 'or'); aide.textContent = AIDE; etape('garde');
+  await attendre(900); taire(a);
 }
+/** La prise est partie (son fichier est lu) : le chrono ne tourne pas pendant qu'on l'attend. */
+let partie3d = true;
 const JUSTESSE = { parfait: 'Parfait !', bon: 'Bien vu !', presque: 'Trop tard !', rate: 'Zone fermée !' };
 function attaquer(z: Zone) {
-  if (page.dataset.etape !== 'garde') return;
+  if (page.dataset.etape !== 'garde' || page.classList.contains('arrive')) return;
+  // En avance ou en retard sur le bon moment : on le dira avec le point.
+  const tot = e.ouverture && decalage(e.ouverture) < 0;
   const avant = e; e = toucher(e, z, hasard);
   if (e === avant || !e.echange) return;
   const { action, version, justesse } = e.echange, n = partie;
-  etape('prise'); dire(JUSTESSE[justesse], PRISE[action], justesse === 'parfait' ? 'or' : justesse === 'rate' ? 'bleu' : '');
+  partie3d = false; etape('prise'); dire(JUSTESSE[justesse], PRISE[action], justesse === 'parfait' ? 'or' : justesse === 'rate' ? 'bleu' : '');
   void scene.jouer(action, version, () => {
     if (n !== partie) return;
     const s = e.score; e = marquer(e); const g = gain(s, e.score); afficherScore();
     if (!g) dire('Bloqué !', 'Personne ne marque');
-    else if (g.qui === 0) dire(`+${g.points}`, g.points > 1 ? 'Les deux épaules plaquées !' : 'Mis au sol', 'or');
+    else if (g.qui === 0) dire(`+${g.points}`, g.points > 1 ? 'Les deux épaules plaquées !' : `Mis au sol. Un peu ${tot ? 'tôt' : 'tard'} pour plaquer`, 'or');
     else dire(version === 'ecrasee' ? 'Écrasé !' : 'Contré !', `${g.points} point pour Malik`, 'bleu');
-  }).then(() => { if (n === partie) return suite(version === 'bloquee'); });
+  }, () => { partie3d = true; }).then(() => { if (n === partie) return suite(version === 'bloquee'); });
 }
 async function suite(debout: boolean) {
   const n = partie; e = reprendre(e); afficherTemps();
   if (e.phase === 'fini') return terminer();
   // Bloqué : les deux sont encore debout, ils se remettent en garde sans coupure. Sinon, un souffle de sable.
-  if (debout) scene.garde(); else await couper(() => scene.garde(true));
+  // Au bord du cercle, on les ramène toujours au centre.
+  if (debout && !scene.auBord()) { scene.garde(); page.classList.add('arrive'); setTimeout(() => page.classList.remove('arrive'), 750); } else await couper(() => scene.garde(true));
   if (n !== partie) return;
-  dire(e.enOr ? 'Point en or !' : '', e.enOr ? 'Le premier qui marque gagne' : '', 'or'); etape('garde');
+  const a = e.enOr ? dire('Point en or !', 'Le premier qui marque gagne', 'or') : dire(''); etape('garde');
   if (e.echanges.length > 1) aide.textContent = '';
-  if (e.enOr) { await attendre(1200); if (n === partie && page.dataset.etape === 'garde') dire(''); }
+  if (e.enOr) { await attendre(1200); taire(a); }
 }
 async function terminer() {
   const n = ++partie, gagne = e.score.vainqueur === 0, liste = gagne ? VICTOIRES : DEFAITES, choix = liste[Math.floor(hasard() * liste.length)];
   etape('prise'); dire(gagne ? 'Victoire !' : 'Malik gagne', e.score.raison === 'or' ? 'Au point en or' : e.score.raison === 'temps' ? 'Au temps' : `${Math.max(...e.score.points)} points`, gagne ? 'or' : 'bleu');
   if (gagne) victoires++;
-  await prechargerPrise(choix); await couper(() => { if (n === partie) void scene.jouer(choix, 'reussie'); });
+  await Promise.race([prechargerPrise(choix), attendre(1200)]); await couper(() => { if (n === partie) void scene.jouer(choix, 'reussie'); });
   await attendre(1900); if (n !== partie) return;
   const plusFort = gagne && niveau < NIVEAUX_DUEL.length - 1;
   if (plusFort) niveau++;
   carte(gagne ? 'Victoire' : 'Défaite', gagne ? (plusFort ? `Malik veut sa revanche. Cette fois, il est ${NIVEAUX_DUEL[niveau].nom.toLowerCase()}.` : 'Tu as battu le Malik le plus fort.') : 'Regarde bien la zone dorée : touche quand l’anneau se referme.', gagne && plusFort ? 'Suivant' : 'Revanche', `Toi ${e.score.points[0]} – ${e.score.points[1]} Malik`);
   etape('fin'); dire('');
 }
-const niveauxBoutons = NIVEAUX_DUEL.map((N, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = N.nom; b.addEventListener('click', () => { niveau = i; montrerNiveau(); }); id('niveaux').append(b); return b; });
+const niveauxBoutons = NIVEAUX_DUEL.map((N, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = N.nom; b.addEventListener('click', () => { niveau = i; montrerNiveau(); if (page.dataset.etape === 'fin') { id('texte').textContent = `Malik ${N.nom.toLowerCase()} t’attend.`; id('lancer').textContent = 'Revanche'; } }); id('niveaux').append(b); return b; });
 const montrerNiveau = () => niveauxBoutons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === niveau)));
 const carte = (titre: string, texte: string, bouton: string, sur: string) => { id('titre').textContent = titre; id('texte').textContent = texte; id('lancer').textContent = bouton; id('sur').textContent = sur; montrerNiveau(); };
 id('lancer').addEventListener('click', () => void commencer());
@@ -124,11 +137,12 @@ const tic = () => {
   requestAnimationFrame(tic);
   const m = performance.now(), dt = Math.min(0.1, (m - dernier) / 1000); dernier = m;
   const ou = page.dataset.etape;
-  if (ou !== 'garde' && ou !== 'prise') return;
+  if (ou === 'accueil' || ou === 'depart') placerNoms();
+  if (ou !== 'garde' && (ou !== 'prise' || !partie3d)) return;
   const avant = e; e = avancer(e, dt, hasard); afficherTemps();
   if (ou !== 'garde') return;
   if (e.phase === 'fini') return void terminer();
-  if (e.enOr && !avant.enOr) { dire('Point en or !', 'Le premier qui marque gagne', 'or'); setTimeout(() => { if (page.dataset.etape === 'garde' && e.enOr) dire(''); }, 1600); }
+  if (e.enOr && !avant.enOr) { const a = dire('Point en or !', 'Le premier qui marque gagne', 'or'); setTimeout(() => taire(a), 1600); }
   placerZones();
 };
 carte('Malik', `Un combat éclair : ${REGLES.combat3d.styles[D.style].victoirePoints} points ou ${D.dureeS} secondes. Touche la zone qu’il découvre quand l’anneau se referme, et ta prise part.`, 'Défier', 'Lutte de plage · Île du Sable');

@@ -1002,3 +1002,20 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Essai sur iPhone réussi** (Corentin, 16/12 : « ça rend très bien »). Puis la garde, qu'il a décrite mot à mot : immobile en
   boucle, avancer et reculer, tourner. **Leçon** : une scène qui tourne en boucle dans la page recouvrait les photos d'essai ; un
   essai doit d'abord arrêter ce qui joue tout seul, sinon il photographie autre chose.
+
+### 16/12/2026 — Le Cercle de Poussière, étape 1 : le duel éclair (discussion « Combats 3D, lot 2 »)
+
+- Plan du lot 2 validé par Corentin. Étape 1 faite en maquette privée : un duel contre Malik sur la plage, 3 points ou 45 secondes ;
+  on touche la zone qu'il découvre, la prise filmée part. Règles sans affichage (`duel-eclair.ts`), scène (`scene-duel.ts`,
+  `plage-duel.ts`), et le commun aux deux scènes sorti dans `lutteurs3d.ts` (la maquette des prises est restée la même au pixel près).
+- Garde corrigée par Corentin : **paumes vers le sol**, un peu vers les jambes de l'autre. L'avant-bras et la main tournent
+  maintenant sur eux-mêmes (`vrilleAvantBras…`, `vrilleMain…`).
+- **Leçon (toucher)** : un anneau transparent posé dans un bouton agrandit la zone touchable, même invisible. Tout décor d'un bouton
+  prend `pointer-events: none`.
+- **Leçon (caméra)** : rester toujours du même côté des deux lutteurs, et tourner autour d'eux ; une caméra qui glisse tout droit
+  les traverse.
+- **Leçon (arbitre)** : ce qu'on écrit doit se voir. « Les deux épaules plaquées » n'est permis qu'aux prises qui finissent sur le
+  dos (pas la ceinture arrière), et un test le mesure sur le corps.
+- **À proposer** : sur la double jambe, l'arrêt sur image tombe un peu avant que le corps touche le sol (0,1 s réussie, 0,5 s
+  contrée). Le duel compte déjà les points au bon moment ; la prise validée n'a pas été touchée.
+- Les outils bloqués du Mac (ffmpeg, esbuild) remarchent depuis la fin d'après-midi, sans redémarrage ; cause inconnue.

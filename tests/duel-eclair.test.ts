@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { creerHasard, type Hasard } from '../src/moteur/hasard';
-import { clipExiste, dureeClip, versionsDe, VERSIONS } from '../src/moteur/clip-a-deux';
+import { clipExiste, dureeClip, imageClip, versionsDe, VERSIONS } from '../src/moteur/clip-a-deux';
 import { anneau, avancer, duelNeuf, gain, justesseDe, marquer, NIVEAUX_DUEL, reprendre, toleranceParfait, toucher, ZONES, type EtatDuel, type Zone } from '../src/moteur/duel-eclair';
 
 const D = REGLES.combat3d.duel, PAS = 1 / 60;
@@ -81,6 +81,23 @@ test('au temps : le plus haut score gagne ; à égalité, le premier qui marque 
   e = jusqua(e, h, (x) => x.enOr); assert.equal(e.phase, 'garde'); assert.equal(e.temps, 0);
   e = ouvert(e, h); e = reprendre(toucher({ ...e, ouverture: { ...e.ouverture!, age: 0 } }, e.ouverture!.zone, h));
   assert.equal(e.phase, 'fini'); assert.equal(e.score.vainqueur, 0); assert.equal(e.score.raison, 'or');
+});
+
+test('point en or : toujours annoncé comme tel, même à 1-1 sur une prise parfaite ou à 2-2', () => {
+  const h = creerHasard(8), p = auPic({ ...duelNeuf(), enOr: true, temps: 0 }, h), z = p.ouverture!.zone;
+  const parfait = reprendre(toucher({ ...p, score: { ...p.score, points: [1, 1] } }, z, h)); assert.equal(parfait.score.raison, 'or'); assert.deepEqual(parfait.score.points, [4, 1]);
+  const tot = reprendre(toucher({ ...p, ouverture: { ...p.ouverture!, age: 0 }, score: { ...p.score, points: [2, 2] } }, z, h)); assert.equal(tot.score.raison, 'or'); assert.equal(tot.score.vainqueur, 0);
+});
+
+test('les deux épaules plaquées se voient : une prise parfaite finit toujours sur le dos (jamais la ceinture arrière)', () => {
+  const h = creerHasard(1);
+  for (const z of ZONES) for (let k = 0; k < 3; k++) {
+    const e = toucher({ ...duelNeuf(), ouverture: { zone: z, age: 2.6 * D.pic, duree: 2.6 }, echanges: Array(k).fill({ zone: z }) }, z, h);
+    assert.equal(e.echange!.justesse, 'parfait'); const a = e.echange!.action; assert.ok(D.zones[z].includes(a) && D.surLeDos.includes(a), a);
+    // Le corps de l'autre, à la fin : couché, la poitrine vers le ciel.
+    const p = imageClip(a, 'reussie', dureeClip(a, 'reussie'), 1.25)!.defenseur, ciel = Math.sin(-p.penche) * Math.cos(p.roule ?? 0);
+    assert.ok(ciel > 0.7, `${a} : ${ciel.toFixed(2)}`);
+  }
 });
 
 test('une prise partie avant la fin du temps va au bout, puis l’arbitre tranche', () => {

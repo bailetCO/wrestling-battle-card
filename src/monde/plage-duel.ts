@@ -23,7 +23,7 @@ export interface PlageDuel {
   /** Le rayon du cercle de lutte (mètres). */ rayon: number;
   /** Trace le cercle d'or (0 : rien, 1 : entier) ; `t` : les secondes, pour son éclat et les vagues. */
   animer: (trace: number, t: number) => void;
-  /** Cache ce qui passe entre la caméra et les lutteurs. */ degager: (camera: THREE.Vector3, vers: THREE.Vector3) => void;
+  /** Cache ce qui passe entre la caméra et les lutteurs (leurs bassins), ou qui est contre eux. */ degager: (camera: THREE.Vector3, vers: THREE.Vector3, corps: readonly THREE.Vector3[]) => void;
   /** Le soleil suit les lutteurs (son ombre reste nette). */ eclairer: (x: number, z: number) => void;
 }
 
@@ -66,7 +66,7 @@ export function creerPlage(scene: THREE.Scene, rayon: number, fini: () => boolea
 
   // Les piquets et la corde du cercle de lutte de plage (comme sur l'Île du Sable), hors du cercle d'or.
   const caches: { o: THREE.Object3D; r: number }[] = [], bois = new THREE.MeshStandardMaterial({ color: 0x8a5f38, roughness: 0.9 }), corde = new THREE.MeshStandardMaterial({ color: 0xd9bd85, roughness: 1 });
-  const P = 10, RP = rayon + 1.5, coin = (i: number) => new THREE.Vector3(Math.sin((i / P) * Math.PI * 2 + 0.2) * RP, 0, Math.cos((i / P) * Math.PI * 2 + 0.2) * RP);
+  const P = 14, RP = rayon + 3, coin = (i: number) => new THREE.Vector3(Math.sin((i / P) * Math.PI * 2 + 0.2) * RP, 0, Math.cos((i / P) * Math.PI * 2 + 0.2) * RP);
   for (let i = 0; i < P; i++) {
     const a = coin(i), b = coin(i + 1), q = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.85, 8), bois); q.position.copy(a).setY(0.4); q.castShadow = true; scene.add(q); caches.push({ o: q, r: 0.2 });
     const milieu = a.clone().add(b).multiplyScalar(0.5).setY(0.5), c = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a.clone().setY(0.7), milieu, b.clone().setY(0.7)), 10, 0.022, 5), corde); scene.add(c);
@@ -75,11 +75,11 @@ export function creerPlage(scene: THREE.Scene, rayon: number, fini: () => boolea
   // Les cocotiers et les rochers du jeu, au bord de l'eau.
   const poser = (nom: string, x: number, z: number, k: number, tour: number, r: number) => void chargerDecor(nom).then((m) => {
     if (fini()) return;
-    const g = new THREE.Group(), boite = new THREE.Box3().setFromObject(m); m.position.y -= boite.min.y; g.add(m); g.position.set(x, 0, z); g.rotation.y = tour; g.scale.setScalar(k); scene.add(g); caches.push({ o: g, r });
+    const g = new THREE.Group(), boite = new THREE.Box3().setFromObject(m); m.position.y -= boite.min.y; g.add(m); g.userData.partage = true; g.position.set(x, 0, z); g.rotation.y = tour; g.scale.setScalar(k); scene.add(g); caches.push({ o: g, r });
   }, () => { /* sans ce décor, la plage reste jouable */ });
   for (const [x, z, k, t] of [[-6.6, 4.6, 1, 0.4], [-8.4, -3.2, 1.15, 2.1], [-3.4, 9.2, 1.1, 1.2], [5.4, 10.4, 0.95, 4], [11, 5.5, 1.1, 5.2], [10, -9, 1.2, 3]] as const) poser('cocotier', x, z, k, t, 1.6);
   for (const [x, z, k, t] of [[-9.6, 1.4, 0.8, 1], [1.8, 11.4, 0.7, 3]] as const) poser('rocher', x, z, k, t, 1.4);
-  for (const [n, x, z, k, t] of [['coquillages', -3.4, 4.6, 1, 0.5], ['palme-tombee', -5.6, -0.8, 1, 1.9], ['herbes', -7.2, 5.4, 1, 0], ['herbes', 4.6, 8.6, 1, 2], ['herbes', -8.8, -4.4, 1, 4]] as const) poser(n, x, z, k, t, 0.8);
+  for (const [n, x, z, k, t] of [['coquillages', -5.2, 6.6, 1, 0.5], ['palme-tombee', -7.4, -0.9, 1, 1.9], ['herbes', -7.2, 5.4, 1, 0], ['herbes', 4.6, 8.6, 1, 2], ['herbes', -8.8, -4.4, 1, 4]] as const) poser(n, x, z, k, t, 0.8);
 
   const vers = new THREE.Vector3(), au = new THREE.Vector3(), ici = new THREE.Vector3();
   return {
@@ -89,12 +89,12 @@ export function creerPlage(scene: THREE.Scene, rayon: number, fini: () => boolea
       mer.offset.set(t * 0.006, t * 0.011);
       ecume.forEach((e, i) => { const k = 1 + 0.012 * Math.sin(t * (0.7 - i * 0.1) + i * 2); e.scale.set(k, k, 1); });
     },
-    degager: (camera, cible) => {
+    degager: (camera, cible, corps) => {
       vers.copy(cible).sub(camera).setY(0); const loin = vers.length(); vers.normalize();
       for (const { o, r } of caches) {
-        au.copy((o.userData.centre as THREE.Vector3 | undefined) ?? o.position).sub(camera).setY(0); const avant = au.dot(vers), cote = ici.copy(au).addScaledVector(vers, -avant).length();
+        au.copy((o.userData.centre as THREE.Vector3 | undefined) ?? o.position).sub(camera).setY(0); const contre = corps.some((b) => Math.hypot(b.x - camera.x - au.x, b.z - camera.z - au.z) < 1.3 + r), avant = au.dot(vers), cote = ici.copy(au).addScaledVector(vers, -avant).length();
         // Devant les lutteurs, dans le couloir du regard (qui s'élargit vers eux), ou tout contre la caméra : caché.
-        o.visible = !(avant < loin - 0.6 && avant > -1 && cote < r + 0.4 + 2.6 * Math.max(0, avant / loin));
+        o.visible = !contre && !(avant < loin - 0.6 && avant > -1 && cote < r + 0.4 + 2.6 * Math.max(0, avant / loin));
       }
     },
   };
