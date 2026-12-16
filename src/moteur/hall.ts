@@ -198,3 +198,42 @@ export function lireAnnonces(hall: EtatHall | undefined, ids: readonly string[])
   const h = hall ?? hallVide();
   return { ...h, annoncesLues: [...h.annoncesLues, ...neuves].slice(-H.annonces.luesMax) };
 }
+
+// ---------- La porte « Online » (Corentin, 14/12/2026 ; étape 5 des idées iPhone) ----------
+// Au fond du Hall, ouverte pour tous, même une partie neuve : le joueur combat en ligne sans passer par l'histoire
+// (dans l'histoire, les quêtes en ligne restent secondaires). Elle ouvre les écrans existants des modes en ligne ;
+// leurs cadenas du menu de l'ancien jeu (tuiles) ne s'appliquent pas ici.
+const O = H.online;
+export type ModeOnline = (typeof O.modes)[number];
+/** La porte est-elle ouverte ? Toujours, pour tous (choix de Corentin : « ouverte tout de suite »). */
+export const porteOnlineOuverte = (): boolean => true;
+
+/** Ce que l'écran sait du championnat (D1) : sa phase lue sur le serveur, ou null (pas lu, ou aucun championnat). */
+export interface ChampionnatVu { lu: boolean; phase: 'avant' | 'inscriptions' | 'tour' | 'fini' | null; ouverture?: string | null }
+export interface TuileOnline { mode: ModeOnline; actif: boolean; etat: string }
+
+const DATE_D1 = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' });
+/** L'état de la D1 par équipe, en une ligne, et si sa tuile s'ouvre (grisée sans championnat à jouer). */
+export function etatD1(c: ChampionnatVu): { actif: boolean; etat: string } {
+  const T = O.d1;
+  if (!c.lu) return { actif: true, etat: T.chargement };
+  if (c.phase === 'inscriptions') return { actif: true, etat: T.inscriptions };
+  if (c.phase === 'tour') return { actif: true, etat: T.tour };
+  if (c.phase === 'avant') {
+    const d = c.ouverture ? new Date(c.ouverture) : null;
+    return { actif: false, etat: d && !Number.isNaN(d.getTime()) ? T.avant.replace('{date}', DATE_D1.format(d)) : T.aucun };
+  }
+  if (c.phase === 'fini') return { actif: false, etat: T.fini };
+  return { actif: false, etat: T.aucun };
+}
+
+/** Les quatre tuiles de la fenêtre Online, dans l'ordre : combat classé, entre amis, D1 par équipe, classement. */
+export function tuilesOnline(c: ChampionnatVu): TuileOnline[] {
+  return O.modes.map((mode) => (mode.id === 'd1' ? { mode, ...etatD1(c) } : { mode, actif: true, etat: 'Ouvert' }));
+}
+
+/**
+ * Après un mode ouvert depuis la porte : cette adresse (croix d'une fenêtre, « Retour », fin d'un combat) ramène-t-elle
+ * au Hall plutôt que sur l'île ? `depuisHall` : un mode a été ouvert depuis la porte et le joueur n'est pas revenu au Hall.
+ */
+export const retourAuHall = (depuisHall: boolean, adresse: string): boolean => depuisHall && (O.retours as readonly string[]).includes(adresse);

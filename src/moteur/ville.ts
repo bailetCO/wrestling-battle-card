@@ -182,10 +182,45 @@ export function solVille(v: Ville, x: number, z: number, V: Reglages = REGLES.mo
 
 // Ce qui arrête le joueur, sous la forme que connaissent les collisions du monde (collisionner) : un mur par
 // immeuble, et l'autoroute barrée. Ces murs ne proposent aucune interaction.
-const mur = (id: string, x: number, z: number, l: number, p: number): Batiment => ({ id, nom: '', ecran: null, x, z, l, p, h: 1, porte: { x: 1e6, z: 1e6 } });
+// `h` : la vraie hauteur de l'immeuble (sauter et grimper, src/moteur/saut.ts) ; les barrages sont infranchissables.
+const mur = (id: string, x: number, z: number, l: number, p: number, h = 99): Batiment => ({ id, nom: '', ecran: null, x, z, l, p, h, porte: { x: 1e6, z: 1e6 } });
+/** Un grand immeuble a un étage en retrait sur son toit (dès `retrait.des` m, ou s'il a un nom : un gratte-ciel connu). */
+export const aRetrait = (b: Pick<Immeuble, 'h' | 'nom'>): boolean => b.h >= REGLES.monde.newYork.retrait.des || !!b.nom;
+/** L'étage en retrait d'un immeuble, solide : son emprise au milieu du toit et son dessus (null : pas d'étage). La flèche
+ *  d'un gratte-ciel connu, plus haute, est comptée avec lui (sa base carrée). */
+export function retraitDe(b: Pick<Immeuble, 'x' | 'z' | 'l' | 'p' | 'h' | 'nom'>): { x: number; z: number; l: number; p: number; h: number } | null {
+  if (!aRetrait(b)) return null;
+  const R = REGLES.monde.newYork.retrait;
+  return { x: b.x, z: b.z, l: b.l * R.part + 0.2, p: b.p * R.part + 0.2, h: b.h * (1 + R.haut) + R.corniche + R.chapeau };
+}
+/** Le petit hasard fixe des décors peints (le même que src/monde/peint.ts) : un nombre entre 0 et 1 pour une graine. */
+export const bruitDecor = (g: number): number => { const s = Math.sin(g * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+/** La graine des décors d'une boîte d'immeuble : son centre (x, z) et la hauteur de sa base, arrondis (la même pour
+ *  l'affichage, src/monde/style.ts, et pour les collisions). */
+export const graineBoite = (x: number, z: number, base: number): number => Math.round((x * 7 + z * 13 + base) * 10) / 10;
+/** Les objets posés sur le toit d'une boîte d'immeuble par le nouveau style (src/monde/style.ts) : le réservoir d'eau en
+ *  bois, rond, et le petit cabanon. `h` : la hauteur de la boîte ; `base` : la hauteur de son pied. Coordonnées du monde. */
+export function objetsDeToit(x: number, z: number, l: number, p: number, h: number, base: number): { type: 'reservoir' | 'cabanon'; x: number; z: number; l: number; p: number; haut: number }[] {
+  const g = graineBoite(x, z, base), out: ReturnType<typeof objetsDeToit> = [];
+  if (l > 6 && p > 6 && bruitDecor(g + 5) > 0.35) out.push({ type: 'reservoir', x: x + l * 0.27 * (bruitDecor(g + 6) > 0.5 ? 1 : -1), z: z - p * 0.27, l: 2, p: 2, haut: base + h + 4.25 });
+  if (l > 5 && bruitDecor(g + 8) > 0.5) out.push({ type: 'cabanon', x: x - l * 0.2, z: z + p * 0.2, l: 1.4, p: 1, haut: base + h + 1.4 });
+  return out;
+}
+/** Les objets des toits d'une ville (toit de l'immeuble et dessus de l'étage en retrait), solides : on ne les traverse
+ *  pas (Corentin, 14/12/2026) ; le cabanon, bas, se grimpe. Seulement avec le nouveau style, qui les dessine. */
+export function objetsToitsVille(v: Ville): Batiment[] {
+  const R = REGLES.monde.newYork.retrait;
+  return v.immeubles.flatMap((b, i) => {
+    if (b.arene) return [];
+    const boites = [{ x: b.x, z: b.z, l: b.l, p: b.p, h: b.h, base: 0 }, ...(aRetrait(b) ? [{ x: b.x, z: b.z, l: b.l * R.part, p: b.p * R.part, h: b.h * R.haut, base: b.h + R.corniche }] : [])];
+    return boites.flatMap((c, k) => objetsDeToit(c.x, c.z, c.l, c.p, c.h, c.base).map((o, j) => ({ ...mur(`ville-toit-${i}-${k}-${j}`, o.x, o.z, o.l, o.p, o.haut), ...(o.type === 'reservoir' ? { rond: true } : {}) })));
+  });
+}
 export function solidesVille(v: Ville): Batiment[] {
   return [
-    ...v.immeubles.map((b, i) => mur(`ville-immeuble-${i}`, b.x, b.z, b.l, b.p)),
+    ...v.immeubles.map((b, i) => mur(`ville-immeuble-${i}`, b.x, b.z, b.l, b.p, b.h)),
+    // L'étage en retrait sur le toit (Corentin, 14/12/2026) : solide, on en fait le tour sans le traverser.
+    ...v.immeubles.flatMap((b, i) => { const r = retraitDe(b); return r ? [mur(`ville-retrait-${i}`, r.x, r.z, r.l, r.p, r.h)] : []; }),
     mur('ville-barriere', v.barriere.x, v.barriere.z, v.barriere.l, v.barriere.p),
     ...v.barrages.map((b, i) => mur(`ville-barrage-${i}`, b.x, b.z, b.l, b.p)),
   ];

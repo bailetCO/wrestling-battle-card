@@ -573,4 +573,5 @@ export const SECONDAIRES_MISSIONS = {
   coureur: { titre: 'Le Coureur', texte: 'Le Coureur est passé dans l’archipel. Rattrape-le !' },
   ileLutteurs: { titre: 'L’Île des Lutteurs', texte: 'Cinq lutteurs t’attendent cette semaine, un par jour : bats-les tous (encore {reste}).' },
   lecon: { titre: 'Leçon : {titre}', texte: '{objectif}.' },
+  equipement: { titre: '{titre}', texte: '{objectif}' }, // quêtes annexes des équipements (src/moteur/equipements.ts)
 } as const;

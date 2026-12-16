@@ -6,6 +6,7 @@
 //    et on pose la version modelée au même endroit : le code qui dessine le style simple ne change pas.
 import * as THREE from 'three';
 import { Lot, boite, boule, cyl, dur, feuillage, hasard, toit, tronc, type Teinte } from './peint';
+import { graineBoite } from '../moteur/ville';
 import { REGLES } from '../moteur/config';
 import { carreVoulu, fluiditeSuivante, type Fluidite } from '../moteur/camera-suivi';
 import { decorDuLieu, type Decor, type Lieu } from '../moteur/monde';
@@ -209,7 +210,7 @@ function immeuble(L: Lot, l: number, h: number, p: number, couleur: number, auSo
   if (auSol) L.mettre(boite(l + 0.16, 3.4, p + 0.16, 0.08), 0, 1.7, 0, nuance(couleur, 0.5, 0.02));
   L.mettre(boite(l + 0.55, 0.55, p + 0.55, 0.12), 0, h - 0.15, 0, nuance(couleur, 0.95, 0.42)); // la corniche
   L.mettre(boite(l - 0.5, 0.5, p - 0.5, 0.05), 0, h + 0.2, 0, nuance(couleur, 0.62, 0.12)); // le toit, aux couleurs du quartier
-  if (l > 6 && p > 6 && hasard(g + 5) > 0.35) { // le réservoir d'eau en bois, sur ses pieds
+  if (l > 6 && p > 6 && hasard(g + 5) > 0.35) { // le réservoir d'eau en bois, sur ses pieds (solide : src/moteur/ville.ts, objetsDeToit)
     const x = l * 0.27 * (hasard(g + 6) > 0.5 ? 1 : -1), z = -p * 0.27;
     for (const [dx, dz] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) L.mettre(dur(0.1, 1.3, 0.1), x + dx, h + 1, z + dz, 0x3c3a38);
     L.mettre(cyl(1, 1, 1.9, 12), x, h + 2.5, z, [0x6a4630, 0xa87850]);
@@ -338,7 +339,7 @@ function construireCarre(c: Carre) {
   for (const b of c.batis) {
     b.m.decompose(VP, VQ, VS);
     const y0 = VP.y - VS.y / 2;
-    immeuble(L.placer(VP.x, VP.z, -2 * Math.atan2(VQ.y, VQ.w) * 2 / Math.PI, y0), VS.x, VS.y, VS.z, b.c, y0 - ville.sol < 0.6, VP.x * 7 + VP.z * 13 + y0);
+    immeuble(L.placer(VP.x, VP.z, -2 * Math.atan2(VQ.y, VQ.w) * 2 / Math.PI, y0), VS.x, VS.y, VS.z, b.c, y0 - ville.sol < 0.6, graineBoite(VP.x, VP.z, y0 - ville.sol)); // la graine des collisions (src/moteur/ville.ts)
     b.s.setMatrixAt(b.i, VIDE); b.s.instanceMatrix.needsUpdate = true;
   }
   for (const a of c.arbres) {

@@ -32,6 +32,8 @@ import { ecranChampionnat } from './championnat';
 import { ecranMonde, majAffichageMonde, mondeOuvert, quitterMondeSiBesoin, retourVersMonde } from './monde';
 import { ecranHall, quitterHall } from './hall';
 import { annoncerBeta2 } from './beta2';
+import { retourAuHall } from '../../moteur';
+import { depuisHall, oublierDepuisHall } from '../retour-hall';
 
 // ---------- Navigation ----------
 
@@ -48,6 +50,9 @@ export function route() {
   if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant
   if (!invitationOk()) return ecranInvitation(); // bêta fermée
   if (!S.collection.coach || h === '#pseudo') return ecranAccueil();
+  // Porte « Online » du Hall (14/12/2026) : sortir d'un mode en ligne ouvert depuis la porte ramène au Hall.
+  if (h === '#hall') oublierDepuisHall();
+  else if (retourAuHall(depuisHall(), h)) { oublierDepuisHall(); location.replace('#hall'); return; }
   if (h !== '#hall') quitterHall(); // le Hall d'accueil s'efface dès qu'on demande une autre adresse
   if (h === '#hall' && mondeOuvert()) return ecranHall(); // Hall d'accueil (10/12/2026), avec le monde ouvert
   if (h === '#monde') return ecranMonde(); // monde ouvert, en construction (administrateur et aperçu d'essai)

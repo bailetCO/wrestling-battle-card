@@ -24,6 +24,7 @@ import { etatRecompense, visuelPass } from './pass-monde';
 import { possede, sauver, debloquerLegendaire, defPossede, enFragment, etoilesDe, fusionPrete, fusionner, legendaireDe, nbEtoiles, prixFusion } from '../collection';
 import { ACTIONS, LUTTEURS, NATIONS, coutAction, nomLocal, type IdAction } from '../../moteur';
 import { ICONE } from '../textes';
+import { acheterVehicule, aLeQuad, equipementsVides, garageDe, garageEssai, lieuPermis, offreStand } from '../../moteur';
 import { histoire, quete } from './progression';
 import { ajouterEquipe, choisirCoach, coachDe, equipeDe, remplacerEquipe } from '../mon-equipe';
 import { serieDe, type IdSerie } from '../series';
@@ -662,9 +663,45 @@ function fragments(): Presentoir {
 
 /** Tous les présentoirs, par leur nom (celui du choix `{ action: 'presentoir', arg }` dans les lieux). Celui du Marché
  * de Noël attend une lecture en ligne. */
+// Le stand de véhicules (Corentin, 14/12/2026 ; règles : src/moteur/vehicules.ts) : seulement les véhicules débloqués par
+// les quêtes ; 500 pièces pour l'utiliser sur toutes les cartes (gratuit dans sa destination).
+function standVehicules(): Presentoir {
+  const M = R.monde.vehicules.mots, c = S.collection;
+  const debloques = ['trottinette', ...(aLeQuad(c.traces) ? ['quad'] : [])].filter((v) => v !== 'trottinette' || lieuPermis('newyork'));
+  // Aperçu d'essai : tous les véhicules, déjà achetés (Corentin, 15/12/2026).
+  const g = versionApercu ? garageEssai(c.equipements?.vehicule ?? null) : garageDe(c.equipements, debloques);
+  const IMG = import.meta.env?.BASE_URL ?? './';
+  return {
+    titre: M.titre,
+    vide: M.vide,
+    articles: offreStand(g).map((o) => ({
+      id: o.id, nom: o.nom, sous: `${o.phrase} ${M.gratuit}`, prix: o.prix, pris: o.achete, etiquette: o.achete ? M.achete : undefined,
+      visuel: `<img class="mp-vehicule" src="${IMG}${o.image}" alt="" onerror="this.style.visibility='hidden'">`,
+      acheter: (): Achat => {
+        const r = acheterVehicule(garageDe(S.collection.equipements, debloques), o.id, S.collection.dollars);
+        if (!r.ok) return r.raison === 'pieces' ? M.pieces.replace('{manque}', String(r.manque)) : r.raison === 'deja' ? M.deja : M.bloque;
+        return { confirmer: M.confirmer.replace('{nom}', o.nom).replace('{prix}', String(o.prix)), bouton: M.oui, oui: () => {
+          const r2 = acheterVehicule(garageDe(S.collection.equipements, debloques), o.id, S.collection.dollars);
+          if (!r2.ok) return r2.raison === 'pieces' ? M.pieces.replace('{manque}', String(r2.manque)) : M.deja;
+          S.collection.dollars = r2.pieces;
+          S.collection.equipements = { ...(S.collection.equipements ?? equipementsVides()), partout: r2.partout, vehicule: o.id };
+          sauver(S.collection);
+          apresAchatVehicule?.();
+          return M.merci.replace('{nom}', o.nom);
+        } };
+      },
+    })),
+    pastilles: pastille('Prix', `${R.monde.vehicules.prix}`) + pastille('Où', 'toutes les cartes'),
+    aide: `<h3>${M.titre}</h3><p class="note">Chaque destination a son véhicule, gagné par une quête : il y roule gratuitement. Acheté ici (${R.monde.vehicules.prix} pièces), il roule sur toutes les cartes, dehors (jamais dans une salle ni sur un pont).</p><p class="note">Plusieurs véhicules ? Reste appuyé sur le bouton du véhicule pour en changer.</p>`,
+  };
+}
+/** Le monde se met à jour après un achat au stand (le bouton Véhicule, la scène). */
+let apresAchatVehicule: (() => void) | null = null;
+export const surAchatVehicule = (f: () => void): void => { apresAchatVehicule = f; };
+
 export const PRESENTOIRS: Record<string, () => Presentoir | Promise<Presentoir>> = {
   boosters, buffs, champions, 'offre-jour': offreJour, objets, pieces, mercato, 'mercato-choix': mercatoChoix, 'equipe-choix': equipeChoix, collection, fusion, 'fusion-etoile': fusionEtoile, fragments, 'club-choix': clubChoix, 'pass-palier': passPalier, ratelier, 'ratelier-carte': ratelierCarte, 'ratelier-case': ratelierCase, 'cartes-amis': cartesAmis, 'coffre-fort': coffreFort,
-  'stand-nemea': standNemea, 'stand-nemea-edition': editionNemea, 'stand-yalouz': standYalouz, 'stand-noel': marcheNoel,
+  'stand-nemea': standNemea, vehicules: standVehicules, 'stand-nemea-edition': editionNemea, 'stand-yalouz': standYalouz, 'stand-noel': marcheNoel,
 };
 
 // Le logo peint d'une action (public/ui/icones/action-<id>.webp) recouvre le pictogramme de sa famille ; s'il manque, il
