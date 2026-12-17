@@ -3590,7 +3590,15 @@ export const REGLES = {
       points: { 'double-jambe': { reussie: 3.87 }, 'bras-roule': { ecrasee: 2.95 }, 'poussee-repousser': { reussie: 1.9 } } as Record<string, Partial<Record<string, number>>>,
       fatigue: { verte: 1, orange: 0.85, rouge: 0.6 }, // la chance d'un doré, la largeur du brillant et le temps pour se défendre
       endurance: { parS: 3.4, defense: 1, defenseRatee: 4, ratee: 4, subie: 12, bouger: 9, vide: 12, pression: 8, feinte: 7, grande: 10 },
-      defenses: { parfait: 4, petite: 1, moyenne: 2, grosse: 3, ratee: 0.6, entreS: 0.14, entreeS: 0.4, retardS: 0.3 }, // `ratee` : la chance d'une zone pour contrer une attaque ratée ; `entreeS` : la caméra se tourne avant la première zone ; `retardS` : un doigt en retard sur la zone d'avant ne fait pas rater la suivante
+      // `ratee` : la chance de pouvoir contrer une attaque ratée, avec `contre` zones à valider (au moins 2 : Corentin, 17/12) ; `entreeS` : la
+      // caméra se tourne avant la première zone. Un toucher sur une autre zone ne compte pas ; une zone ratée (trop tôt, ou le temps passé)
+      // arrête la défense : l'attaque passe (Corentin, 17/12/2026).
+      defenses: { parfait: 4, petite: 1, moyenne: 2, grosse: 3, ratee: 0.6, contre: 2, entreS: 0.14, entreeS: 0.4 },
+      // La combinaison (Corentin, 17/12/2026) : après la zone qui lance la prise, `zones` zones dorées s'allument sur l'autre, chacune
+      // pendant `dureeS`. Toutes validées : la prise vise les deux épaules (3 points, sur un lutteur qui n'est plus en zone verte) ; la
+      // première laissée passer sans la toucher : simple mise au sol ; une ratée : l'attaque est ratée. La qualité de l'attaque est la plus
+      // basse de ses zones. `ordi` : la chance que Malik réussisse la sienne, selon son niveau.
+      combo: { zones: 2, dureeS: 0.8, entreS: 0.15, ordi: [0.2, 0.35, 0.5] as readonly number[] },
       videS: 0.35, bougerS: 7, feinterS: 5, reposS: 0.5, apresFeinteS: 0.22,
       initiative: { riposteS: 0.7, auMoinsS: 1.6 }, // après un échange : il riposte vite si le joueur vient d'attaquer sans marquer, ou s'il est mené
       terrain: { bord: 0.65, bloque: 0.4, force: 0.5, passe: 0.7, gagne: 0.3, bouger: 0.5, pivot: 0.6, pression: 0.6, metres: 1.85 },
@@ -3607,6 +3615,28 @@ export const REGLES = {
         { nom: 'Sérieux', grade: 2, ouvertureS: 1.7, entreS: [0.5, 1], parfaitS: 0.09, passe: 0.7, contre: 0.4, feinte: 0.22, attaqueS: [1.6, 3], signeS: 1, defenseS: 0.92, brillantS: 0.55, qualite: { parfait: 0.14, dore: 0.61 }, mord: 0.65, pivot: 0.35 },
         { nom: 'Redoutable', grade: 3, ouvertureS: 1.28, entreS: [0.4, 0.9], parfaitS: 0.06, passe: 0.56, contre: 0.55, feinte: 0.4, attaqueS: [1, 2.2], signeS: 0.85, defenseS: 0.77, brillantS: 0.6, qualite: { parfait: 0.24, dore: 0.61 }, mord: 0.5, pivot: 0.5 },
       ],
+      // À deux, en ligne (Corentin, QCM du 16/12/2026 ; src/moteur/duel-eclair.ts, `duelADeux`). Chacun voit des zones s'ouvrir sur
+      // l'autre ; le premier qui touche attaque. L'autre voit le signe pendant `signeS` (il peut tourner), puis valide ses zones. Une
+      // feinte se montre comme un signe pendant `feinteS` : s'il réagit (il touche ou tourne), il mord, et la vraie zone s'ouvre pour
+      // l'attaquant, déjà dorée, `mordDuree` fois plus longtemps. Largeur des zones : le niveau de la division de chacun (`divisions`,
+      // index dans `niveaux` ; un joueur garde celui de sa propre division). La Grande Prise passe à coup sûr, sans signe.
+      deux: {
+        signeS: 1, feinteS: 0.6, mordDuree: 1.3,
+        defense: 1.3, // en ligne, chaque zone de défense dure 30 % de plus qu'avec l'ordinateur (Corentin, 17/12/2026 : « ça va trop vite »)
+        brillant: 0.9, // contre une brillante, chaque zone dure encore moins qu'avec l'ordinateur : presque impossible (Corentin)
+        graceS: 0.35, // le réseau : à deux, un signe ou une zone de défense attend encore ce temps un toucher parti à temps de l'autre téléphone
+        rythme: 1, // le rythme des zones qui s'ouvrent (index dans `niveaux`) est le même pour les deux : sinon le plus fort ouvre plus vite et attaque le premier
+        // Le réseau du duel (src/moteur/duel-ligne.ts ; même principe que combatChrono.ligne) : l'hôte fait tourner les règles et
+        // tire seul le hasard ; l'invité envoie ses gestes numérotés, avec ce qu'il voyait (l'âge de la zone touchée), et l'hôte tranche.
+        ligne: {
+          envoiHoteHz: 15, envoiInviteHz: 20, pasS: 1 / 60, retardMax: 0.5,
+          decalageMax: 0.5, // secondes : un toucher vu plus en retard que ça est ramené à ce retard
+          rattrapageS: 0.5, // les deux attaquent presque ensemble : l'hôte peut encore céder la main à l'invité qui a touché avant lui
+          sceneMaxS: 9, // une prise ne dure jamais plus : l'hôte reprend sans attendre l'écran de l'invité
+          alerteS: 1.5, absenceS: 10, departS: 3, actesMax: 8, faitsMax: 16, tailleMax: 16000,
+        },
+        divisions: { bronze: 0, argent: 0, or: 1, platine: 1, diamant: 2, maitre: 2 } as Record<string, number>,
+      },
     },
     // La sensation d'impact (lot 0, étape 3 ; src/moteur/impact.ts ; mêmes repères que le pack d'impact de l'arène,
     // orEmail.impact, et que combatChrono.ecran.impact) : à chaque instant fort d'un clip (`instants`, en secondes de

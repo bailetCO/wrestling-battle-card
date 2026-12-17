@@ -130,7 +130,9 @@ window.addEventListener('hashchange', () => { if (location.hash === '#scenes') o
 
 (window as unknown as { __scenes?: unknown }).__scenes = SCENES.map((s) => ({ id: s.id, lieu: s.lieu ?? null, objet: s.objet ?? null, apres: s.apres ?? null }));
 
-void demarrerPaquets().then(() => import('../../src/page/main')).then(() => import('../../src/page/ecrans/personnage')).then((p) => p.remettreCreationPersonnage()).then(() => {
+// Le duel éclair en ligne (src/page/ecrans/duel-eclair.ts) : tant que la tuile du Hall n'est pas sur main, l'aperçu le charge lui-même
+// (window.__duelEclair l'ouvre).
+void demarrerPaquets().then(() => import('../../src/page/main')).then(() => import('../../src/page/ecrans/duel-eclair')).then(() => import('../../src/page/ecrans/personnage')).then((p) => p.remettreCreationPersonnage()).then(() => {
   if (listeDemandee) ouvrirScenes();
   // Scène « carte gagnée » : un booster d'essai s'ouvre dès que le monde est prêt.
   if (scene?.apres !== 'booster') return;
