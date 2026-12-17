@@ -1089,3 +1089,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   la carte. L'ordinateur joue avec les mêmes boutons et la même défense que le joueur.
 - **Reste** : le premier combat guidé, quand Corentin aura validé ces commandes ; puis le Folkstyle.
 
+### 17/12/2026 — Le Tapis Libre, version 3 : le haut de l'écran (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Corentin valide la version 2 (« C'est très bien ! ») et demande de dégager la vue du tapis : la plaque du score au centre cachait le
+  combat. Fait : une **licence** par lutteur dans chaque coin (portrait, nom, endurance), son score accroché à côté, le chrono seul
+  au centre (avec la pause et l'état de la manche, sans « 10 points d'écart »), les **actions sous la licence** de celui qui les fait
+  (prise, points, « Raté », « Bloque ! »), les **infos du combat au milieu de l'écran**, un peu transparentes.
+- **Leçon (écran de combat)** : ce qui se lit d'un coup d'œil va dans les coins ; le milieu appartient aux lutteurs. Une info a une
+  place selon de qui elle parle (un lutteur : son coin ; le combat : le centre).
+- Les portraits existent déjà pour les deux modèles 3D (`public/ui/joueur-lutteur-sport.webp`, `public/createurs/rival/visage.webp`).
+

@@ -28,6 +28,8 @@ let demande: string | null = null, enPause = false, partie = 0;
 const essai = { ia: true }; // pour les essais : l'ordinateur peut être mis au repos
 
 // ---------- Les annonces ----------
+// Les infos du combat (« Luttez ! », « Au centre », « 2e période »…) s'écrivent au centre de l'écran ; les actions d'un lutteur
+// (sa prise, ses points, « Raté », « Bloque ! »…) sous sa licence, dans son coin.
 let numero = 0;
 const dire = (titre: string, sous = '', ton = '', duree = 1500) => {
   const n = ++numero;
@@ -38,12 +40,27 @@ const dire = (titre: string, sous = '', ton = '', duree = 1500) => {
   void annonce.offsetWidth; annonce.classList.add('montre');
   if (duree) setTimeout(() => { if (n === numero) dire(''); }, duree);
 };
+const actions = [id('action0'), id('action1')], numeros = [0, 0];
+/** Une action de ce lutteur, sous sa licence. `ton` : or (réussi), rouge (raté), bleu (bloqué), points, ou rien. */
+const agir = (qui: Qui, titre: string, ton = '', sous = '', duree = 1700) => {
+  const x = actions[qui], n = ++numeros[qui];
+  x.replaceChildren(); x.dataset.ton = ton; x.classList.remove('montre');
+  if (!titre) return;
+  const a = document.createElement('strong'); a.textContent = titre; x.append(a);
+  if (sous) { const b = document.createElement('em'); b.textContent = sous; x.append(b); }
+  void x.offsetWidth; x.classList.add('montre');
+  setTimeout(() => { if (n === numeros[qui]) agir(qui, ''); }, duree);
+};
 const FINS: Record<string, string> = { ecart: '10 points d’écart', tombe: 'Par tombé', temps: 'Aux points', criteres: 'À égalité : la plus grosse prise, puis le dernier point', or: 'Au point en or' };
+/** La réponse du défenseur à une prise, selon son issue. */
+const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
+/** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
+const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'] };
 function raconter(ev: Evenement[]) {
   for (const x of ev) {
-    if (x.type === 'scene') dire(x.texte ?? '', '', x.qui === 0 ? 'or' : 'bleu', 1300);
-    else if (x.type === 'points') dire(`+${x.n} ${x.texte}`, x.qui === 0 ? 'Pour toi' : 'Pour lui', x.qui === 0 ? 'or' : 'bleu', 1900);
-    else if (x.type === 'annonce') dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500);
+    if (x.type === 'scene') { agir(x.qui!, x.texte ?? '', '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
+    else if (x.type === 'points') agir(x.qui!, `+${x.n}`, 'points', x.texte ?? '', 2400);
+    else if (x.type === 'annonce') { const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); }
     else if (x.type === 'centre') dire('Au centre', '', '', 1400);
     else if (x.type === 'effet') scene.effet(x.qui!, x.ton ?? '');
     else if (x.type === 'signal') scene.signal();
@@ -118,7 +135,7 @@ function afficher() {
   const lieux = scene.tetes();
   let menace = false, dore = false, famille = '';
   tetes.forEach((x, i) => {
-    const l = e.l[i], p = lieux[i]; x.style.transform = `translate(${p.x.toFixed(1)}px, ${Math.max(58, p.y - 30).toFixed(1)}px)`;
+    const l = e.l[i], p = lieux[i]; x.style.transform = `translate(${p.x.toFixed(1)}px, ${Math.max(8, p.y - 30).toFixed(1)}px)`;
     barre(x.querySelector<HTMLElement>('.tl-equilibre')!, l.equilibre / C.equilibre.max); x.classList.toggle('bas', l.equilibre < C.malus.equilibreBas);
     const g = debout && l.geste && C.attaques[l.geste.id] ? l.geste : null, d = elan(x.querySelector<HTMLElement>('.tl-elan')!, g, C.defense.orPart);
     if (i === 1 && g) { menace = true; dore = d; famille = l.geste!.grande ? 'grande' : C.attaques[g.id].famille; }
@@ -188,7 +205,7 @@ function accueil() {
 }
 function lancer() {
   partie++; page.classList.remove('spectacle'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
-  e = neuf(); memoire = memoireIA(hasard, niveau); demande = null; reste = 0; enPause = false;
+  e = neuf(); memoire = memoireIA(hasard, niveau); demande = null; reste = 0; enPause = false; agir(0, ''); agir(1, ''); dire('');
   id('nom-lui').textContent = NIVEAUX_TAPIS[niveau].nom; page.dataset.defense = expert ? 'expert' : 'auto'; scene.recommencer();
   // Le coup d'envoi : l'arbitre fait signe, puis le chrono et les boutons partent ensemble.
   etape('combat'); raconter(coupDEnvoi(e));

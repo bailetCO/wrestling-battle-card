@@ -12,17 +12,22 @@
   <div class="tl-scene" id="scene"></div>
   <div class="tl-danger" id="danger"></div>
 
-  <header class="tl-score" aria-label="Score">
-    <div class="tl-cadre">
-      <p class="tl-cote tl-toi"><span>Toi</span><b id="points0">0</b></p>
-      <p class="tl-temps"><b id="temps">3:00</b><small id="periode">1re période</small></p>
-      <p class="tl-cote tl-lui"><b id="points1">0</b><span id="nom-lui">Niveau 1</span></p>
-      <div class="tl-souffle" id="souffle0" role="meter" aria-label="Ton endurance" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-      <span class="tl-regle">10 points d’écart</span>
-      <div class="tl-souffle tl-souffle-lui" id="souffle1" role="meter" aria-label="Endurance de l’adversaire" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <!-- En haut : la licence de chaque lutteur dans son coin (portrait, nom, endurance), son score à côté, ses actions dessous ;
+       au centre, le chrono et l'état de la manche. -->
+  <header class="tl-haut" aria-label="Score">
+    <div class="tl-licence tl-toi">
+      <div class="tl-fiche"><span class="tl-photo" aria-hidden="true"></span><p><small>Licence WBC</small><b id="nom-toi">Toi</b><span class="tl-souffle" id="souffle0" role="meter" aria-label="Ton endurance" aria-valuemin="0" aria-valuemax="100"><i></i></span></p></div>
+      <b class="tl-points" id="points0" aria-label="Tes points">0</b>
+      <p class="tl-action" id="action0" aria-live="polite"></p>
+    </div>
+    <div class="tl-chrono"><button type="button" class="tl-pause" id="pause" aria-label="Pause"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="#f6d27a" stroke-width="4" stroke-linecap="round"/></svg></button><p class="tl-temps"><b id="temps">3:00</b><small id="periode">1re période</small></p></div>
+    <div class="tl-licence tl-lui">
+      <div class="tl-fiche"><span class="tl-photo" aria-hidden="true"></span><p><small>Licence WBC</small><b id="nom-lui">Niveau 1</b><span class="tl-souffle tl-souffle-lui" id="souffle1" role="meter" aria-label="Endurance de l’adversaire" aria-valuemin="0" aria-valuemax="100"><i></i></span></p></div>
+      <b class="tl-points" id="points1" aria-label="Ses points">0</b>
+      <p class="tl-action" id="action1" aria-live="polite"></p>
     </div>
   </header>
-  <button type="button" class="tl-rond tl-pause" id="pause" aria-label="Pause"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="#f6d27a" stroke-width="4" stroke-linecap="round"/></svg></button>
+
   <!-- Au-dessus de chaque lutteur : son équilibre, et l'élan de son attaque (la fin dorée : le moment du contre). -->
   <div class="tl-tete tl-tete-toi" id="tete0" aria-hidden="true"><span class="tl-elan"><i></i><u></u></span><span class="tl-equilibre"><i></i></span><em>Équilibre</em></div>
   <div class="tl-tete tl-tete-lui" id="tete1" aria-hidden="true"><strong id="alerte"></strong><span class="tl-elan"><i></i><u></u></span><span class="tl-equilibre"><i></i></span></div>

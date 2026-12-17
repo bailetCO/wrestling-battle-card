@@ -23,34 +23,51 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .tl-danger { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .12s; box-shadow: inset 0 0 46px 8px rgba(229, 57, 74, .8); }
 .tl.menace .tl-danger { opacity: 1; }
 
-/* Le score : deux plaques d'émail coloré, le chrono au milieu, l'endurance dessous. */
-.tl-score { position: absolute; left: 0; right: 0; top: calc(6px + env(safe-area-inset-top)); display: grid; justify-items: center; pointer-events: none; transition: opacity .3s, translate .3s; }
-.tl-cadre { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 3px 10px; width: min(390px, calc(100% - 260px)); min-width: 300px; padding: 4px 8px 6px; border: 3px solid transparent; border-radius: 18px; background: linear-gradient(#113772, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--tranche); }
-.tl-cote { display: flex; align-items: center; gap: 8px; font: 800 13px/1 var(--police); letter-spacing: .05em; text-transform: uppercase; }
-.tl-lui { justify-content: flex-end; }
-.tl-cote span { color: #f6d27a; min-width: 0; white-space: nowrap; }
-.tl-cote b { display: grid; place-items: center; flex: none; width: 38px; height: 34px; border: 2px solid #fff3c4; border-radius: 11px; font-size: 24px; text-shadow: var(--contour); font-variant-numeric: tabular-nums; }
-.tl-toi { flex-direction: row-reverse; justify-content: flex-end; }
-.tl-toi b { background: linear-gradient(#f0606e, #c8303f 55%, #8a1626); }
-.tl-lui b { background: linear-gradient(#6fb0ff, #2f6fd0 55%, #173f86); }
-.tl-cote b.gagne { animation: gagne .6s ease-out; }
-.tl-temps { display: grid; justify-items: center; gap: 1px; min-width: 78px; }
-.tl-temps b { font: 800 23px/1 var(--police); font-variant-numeric: tabular-nums; text-shadow: var(--contour); }
-.tl-temps small { font: 700 11px/1 var(--police); color: #dbe6f7; letter-spacing: .03em; }
-.tl-temps.presse b { color: #ffb3ba; }
-.tl-temps.or b { color: #ffd166; }
-.tl-temps.arret b { opacity: .55; }
-.tl-souffle { height: 9px; border-radius: 5px; background: rgba(0, 0, 0, .45); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 0 0 1px rgba(246, 210, 122, .45); overflow: hidden; }
+/* En haut : la licence de chaque lutteur dans son coin (portrait, nom, endurance), son score accroché à côté, ses actions dessous ;
+   au centre, le chrono et l'état de la manche. Le milieu de l'écran reste libre pour voir le tapis. */
+.tl-haut { position: absolute; left: calc(10px + var(--g)); right: calc(10px + var(--d)); top: calc(7px + env(safe-area-inset-top)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; pointer-events: none; transition: opacity .3s, translate .3s; }
+.tl-licence { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 5px 0; min-width: 0; }
+.tl-lui { justify-content: end; }
+.tl-fiche { display: flex; align-items: center; gap: 7px; height: 54px; padding: 3px 12px 3px 4px; border: 3px solid transparent; border-radius: 15px; background: linear-gradient(#17457f, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--tranche); }
+.tl-lui .tl-fiche { flex-direction: row-reverse; padding: 3px 4px 3px 12px; order: 2; }
+.tl-photo { flex: none; width: 42px; height: 42px; border: 2px solid #fff3c4; border-radius: 10px; background: center 14% / 122% no-repeat #c8303f; }
+.tl-toi .tl-photo { background-image: url('../../public/ui/joueur-lutteur-sport.webp'); background-color: #c8303f; }
+.tl-lui .tl-photo { background-image: url('../../public/createurs/rival/visage.webp'); background-color: #2f6fd0; }
+.tl-fiche p { display: grid; gap: 3px; min-width: 76px; }
+.tl-lui .tl-fiche p { justify-items: end; text-align: right; }
+.tl-fiche small { font: 800 9.5px/1 var(--police); letter-spacing: .1em; text-transform: uppercase; color: #f6d27a; }
+.tl-fiche b { font: 800 16px/1 var(--police); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+/* Le score : une plaque de sa couleur, accrochée à la licence, côté tapis. */
+.tl-points { display: grid; place-items: center; width: 46px; height: 46px; margin-left: -5px; border: 3px solid #fff3c4; border-radius: 13px; font: 800 29px/1 var(--police); text-shadow: var(--contour); font-variant-numeric: tabular-nums; box-shadow: 0 4px 0 rgba(6, 18, 44, .55); }
+.tl-toi .tl-points { background: linear-gradient(#f0606e, #c8303f 55%, #8a1626); }
+.tl-lui .tl-points { order: 1; margin: 0 -5px 0 0; background: linear-gradient(#6fb0ff, #2f6fd0 55%, #173f86); }
+.tl-points.gagne { animation: gagne .6s ease-out; }
+.tl-souffle { display: block; width: 100%; height: 8px; border-radius: 5px; background: rgba(0, 0, 0, .45); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 0 0 1px rgba(246, 210, 122, .45); overflow: hidden; }
 .tl-souffle i { display: block; height: 100%; width: 100%; border-radius: 5px; transform-origin: left; background: linear-gradient(#8fe39b, #3fae55 60%, #2b8a3f); }
 .tl-souffle-lui i { transform-origin: right; }
 .tl-souffle[data-zone="orange"] i { background: linear-gradient(#ffd08a, #f6922a 60%, #cf6a12); }
 .tl-souffle[data-zone="rouge"] i { background: linear-gradient(#ff8f97, #e5394a 60%, #a8212f); }
-.tl-regle { font: 700 11px/1 var(--police); letter-spacing: .03em; color: #dbe6f7; text-align: center; white-space: nowrap; }
-
-.tl-rond { position: absolute; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: linear-gradient(#1d4f96, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--relief), var(--tranche); }
-.tl-rond svg { width: 24px; height: 24px; }
-.tl-pause { left: calc(12px + var(--g)); top: calc(8px + env(safe-area-inset-top)); }
-.tl-rond:active { filter: brightness(.88); scale: .97; }
+/* Les actions d'un lutteur s'écrivent sous sa licence : or (réussi, points), rouge (raté), bleu (bloqué). */
+.tl-action { grid-column: 1 / -1; display: grid; gap: 1px; min-height: 40px; padding-left: 4px; align-content: start; }
+.tl-lui .tl-action { order: 3; justify-items: end; text-align: right; padding: 0 4px 0 0; }
+.tl-action strong { font: 800 20px/1.05 var(--police); letter-spacing: .03em; text-transform: uppercase; text-shadow: var(--contour); white-space: nowrap; }
+.tl-action em { font: 700 13px/1.1 var(--police); font-style: normal; text-shadow: var(--contour); white-space: nowrap; }
+.tl-action.montre { animation: glisse .28s ease-out; }
+.tl-action[data-ton="or"] strong { color: #ffd166; }
+.tl-action[data-ton="rouge"] strong { color: #ff9aa2; }
+.tl-action[data-ton="bleu"] strong { color: #a9cdff; }
+.tl-action[data-ton="points"] strong { color: #ffd166; font-size: 27px; }
+/* Le chrono : une petite gélule, la pause dedans. */
+.tl-chrono { display: flex; align-items: center; gap: 7px; padding: 3px 14px 3px 4px; border: 3px solid transparent; border-radius: 25px; background: linear-gradient(#113772, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--tranche); pointer-events: auto; }
+.tl-pause { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: linear-gradient(#1d4f96, #0a2250) padding-box, var(--serti) border-box; }
+.tl-pause svg { width: 20px; height: 20px; }
+.tl-pause:active { filter: brightness(.88); scale: .96; }
+.tl-temps { display: grid; justify-items: center; gap: 2px; min-width: 66px; }
+.tl-temps b { font: 800 23px/1 var(--police); font-variant-numeric: tabular-nums; text-shadow: var(--contour); }
+.tl-temps small { font: 700 11px/1 var(--police); color: #dbe6f7; letter-spacing: .03em; white-space: nowrap; }
+.tl-temps.presse b { color: #ffb3ba; }
+.tl-temps.or b { color: #ffd166; }
+.tl-temps.arret b { opacity: .55; }
 
 /* Au-dessus des têtes : l'équilibre (il baisse quand on est déséquilibré) et l'élan d'une attaque (la fin dorée : le contre). */
 .tl-tete { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; width: 86px; margin-left: -43px; pointer-events: none; will-change: transform; transition: opacity .2s; }
@@ -70,13 +87,15 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .tl:not([data-etape="combat"]) .tl-tete { opacity: 0; }
 .tl:is([data-mode="scene"], [data-mode="sol"]) .tl-tete { opacity: 0; }
 
-.tl-annonce { position: absolute; left: 0; right: 0; top: calc(74px + env(safe-area-inset-top)); display: grid; justify-items: center; gap: 4px; text-align: center; pointer-events: none; }
-.tl-annonce strong { font: 800 34px/1.05 var(--police); letter-spacing: .04em; text-transform: uppercase; text-shadow: var(--contour); }
-.tl-annonce em { font: 800 16px/1.2 var(--police); font-style: normal; letter-spacing: .03em; text-shadow: var(--contour); }
+/* Les infos du combat (« Luttez ! », « Au centre », « 2e période »…) : au centre de l'écran, un peu transparentes. */
+.tl-annonce { position: absolute; left: 0; right: 0; top: 37%; translate: 0 -50%; display: grid; justify-items: center; gap: 4px; text-align: center; pointer-events: none; opacity: .84; }
+.tl-annonce strong { font: 800 38px/1.05 var(--police); letter-spacing: .05em; text-transform: uppercase; text-shadow: var(--contour); }
+.tl-annonce em { font: 800 17px/1.2 var(--police); font-style: normal; letter-spacing: .03em; text-shadow: var(--contour); }
 .tl-annonce.montre { animation: monte .32s ease-out; }
 .tl-annonce[data-ton="or"] strong { color: #ffd166; }
 .tl-annonce[data-ton="bleu"] strong { color: #a9cdff; }
 .tl-annonce[data-ton="rouge"] strong { color: #ff9aa2; }
+.tl[data-etape="fin"] .tl-annonce { opacity: 1; top: 24%; }
 
 /* Le joystick : il se pose là où le pouce touche, dans la moitié gauche. */
 .tl-manche { position: absolute; left: 0; bottom: 0; width: 46%; height: 72%; touch-action: none; }
@@ -122,13 +141,14 @@ html.couche .tl-jauge { width: min(300px, 36vh); }
 .tl-jauge i { position: absolute; top: -2px; bottom: -2px; left: 0; width: 6px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1.5px #0a2250, 0 0 10px #fff; will-change: transform; }
 .tl-jauge.dans i { background: #0a2250; box-shadow: 0 0 0 2px #fff; }
 .tl[data-mode="sol"] .tl-gestes, .tl:not([data-mode="sol"]) .tl-sol { opacity: 0; pointer-events: none; visibility: hidden; }
-.tl[data-mode="scene"] :is(.tl-gestes, .tl-manche, .tl-aide), .tl:not([data-etape="combat"]) :is(.tl-gestes, .tl-sol, .tl-manche, .tl-pause, .tl-aide) { opacity: 0; pointer-events: none; }
+.tl[data-mode="scene"] :is(.tl-gestes, .tl-manche, .tl-aide), .tl:not([data-etape="combat"]) :is(.tl-gestes, .tl-sol, .tl-manche, .tl-aide) { opacity: 0; pointer-events: none; }
 .tl[data-mode="sol"] .tl-manche { opacity: 0; pointer-events: none; }
-.tl-manche, .tl-pause { transition: opacity .18s; }
+.tl-manche { transition: opacity .18s; }
 .tl-aide { position: absolute; left: 50%; bottom: calc(10px + var(--b)); translate: -50% 0; max-width: 38%; padding: 6px 14px; border: 2px solid transparent; border-radius: 16px; background: linear-gradient(rgba(17, 55, 114, .92), rgba(10, 34, 80, .92)) padding-box, var(--serti) border-box; text-align: center; font: 700 14px/1.2 var(--police); pointer-events: none; text-wrap: balance; transition: opacity .18s; }
 .tl-aide:empty { opacity: 0; }
 .tl[data-mode="sol"] .tl-aide { left: auto; right: calc(120px + var(--d)); translate: none; bottom: calc(86px + var(--b)); max-width: min(300px, 40%); }
-.tl:is([data-etape="accueil"], [data-etape="charge"], [data-etape="fin"]) .tl-score { opacity: 0; translate: 0 -14px; }
+.tl:is([data-etape="accueil"], [data-etape="charge"]) .tl-haut, .tl[data-etape="fin"]:not(.spectacle) .tl-haut { opacity: 0; translate: 0 -14px; }
+.tl[data-etape="fin"] .tl-chrono { visibility: hidden; }
 
 .tl-voile { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: rgba(6, 18, 44, .55); }
 .tl:is([data-etape="accueil"], [data-etape="fin"]) .tl-voile { opacity: 1; }
@@ -173,8 +193,9 @@ html.couche .tl-regles ul { grid-template-columns: 1fr 1fr 1fr; }
 
 @keyframes monte { from { opacity: 0; transform: translateY(14px) scale(.9); } }
 @keyframes gagne { 35% { transform: scale(1.35); } }
+@keyframes glisse { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes appel { to { transform: scale(1.08); } }
-@media (max-height: 360px) { .tl-annonce strong { font-size: 27px; } .tl-gestes, .tl-sol { scale: .9; transform-origin: 100% 100%; } .tl-carte h1 { font-size: 24px; } .tl-texte { font-size: 14px; } }
+@media (max-height: 360px) { .tl-annonce strong { font-size: 30px; } .tl-gestes, .tl-sol { scale: .9; transform-origin: 100% 100%; } .tl-carte h1 { font-size: 24px; } .tl-texte { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 /* La fin : d'abord la scène (bras levé, puis les danses), sans la carte. */
 .tl.spectacle .tl-carte { opacity: 0; scale: .94; visibility: hidden; }

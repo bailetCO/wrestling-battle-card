@@ -62,7 +62,7 @@ export interface Replace { cibles: [Point, Point]; attente: number; signal: numb
 export type Phase = 'debout' | 'scene' | 'sol' | 'replace' | 'fin';
 export type RaisonFin = 'ecart' | 'tombe' | 'temps' | 'criteres' | 'or';
 export type Ton = 'or' | 'rouge' | 'bleu' | '';
-/** Ce qui vient de se passer. `effet` : un éclat sur un lutteur (or : réussi ; rouge : raté ou subi ; bleu : bloqué). `signal` : l'arbitre fait signe de lutter. */
+/** Ce qui vient de se passer. `effet` : un éclat sur un lutteur (or : réussi ; rouge : raté ou subi ; bleu : bloqué). `signal` : l'arbitre fait signe de lutter. `scene` : une prise part (`texte` : son nom, `qui` : celui qui la lance, `sous` : son issue). */
 export interface Evenement { type: 'annonce' | 'points' | 'fin' | 'scene' | 'centre' | 'effet' | 'signal'; texte?: string; sous?: string; qui?: Qui; n?: number; ton?: Ton }
 export interface EtatTapis {
   phase: Phase; /** Secondes qui restent dans la période (le chrono s'arrête pendant un replacement). */ temps: number; periode: number; orPoint: boolean;
@@ -281,7 +281,7 @@ function lancerScene(e: EtatTapis, ev: Evenement[], s: Omit<Scene, 'age' | 'dure
   e.scene = { ...s, de, jusqua, age: 0, duree: dureeScene(s.action, s.version, de, jusqua), milieu: { x: (a.x + d.x) / 2, z: (a.z + d.z) / 2 }, cap: Math.atan2(d.x - a.x, d.z - a.z) };
   if (e.scene.points) e.scene.points.a = tempsReel(s.action, s.version, chuteDe(s.action, s.version) ?? de + (jusqua - de) * 0.75, de, jusqua);
   e.phase = 'scene'; repos(e);
-  ev.push({ type: 'scene', texte: s.titre, qui: s.meneur });
+  ev.push({ type: 'scene', texte: s.titre, qui: s.meneur, sous: s.version });
 }
 /** Un pied hors du cercle rouge : 1 point pour l'autre, puis on revient au centre. */
 function sortie(e: EtatTapis, ev: Evenement[], j: Qui) {
