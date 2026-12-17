@@ -3312,6 +3312,16 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     (le partenaire attaque) ; le bord du tapis. Le partenaire attend que le joueur réussisse ; les gestes du joueur passent à coup
     sûr, l'attaque du partenaire est bloquée ; le chrono ne descend pas et l'entraînement ne se gagne pas. Un retournement raté ne
     bloque pas : on reprend l'attaque. On peut le passer. Règles : `src/moteur/tapis-libre-guide.ts`.
+  - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
+    de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
+    fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que
+    j'encaisse sonnent lourd ; le tombé et la Grande Prise ont le gros bruit de chute. **Le public** réagit aux belles prises (4 points,
+    contre, Grande Prise, mise en danger, tombé), un instant après l'impact. **La musique** du combat joue pendant le combat et se tait
+    à la fin (le public puis la fanfare pour une victoire) : elle suit le réglage « Musique » du joueur, actif par défaut. Le sifflet et
+    le public sont pour l'instant fabriqués par le navigateur, en attendant de vrais enregistrements. Les points font vibrer le téléphone.
+  - **Décisions du 17/12/2026 (Corentin)** : **l'arraché reste à 4 points**, même si le dos du lanceur touche le tapis en premier ; **le
+    Folkstyle n'est pas réglé pour l'instant** (scores hauts, autour de 20 à 18 dans un combat serré : Corentin veut d'abord y jouer) ; **les
+    gestes au sol seront filmés** par Corentin (fiche de tournage : `docs/monde-ouvert/plan-combats-3d.md`, lot 5).
   - **Le Folkstyle** (lutte universitaire des États-Unis ; choix « Lutte libre / Folkstyle » sur l'accueil ; mêmes boutons, même jauge,
     autres règles ; la lutte libre ne change pas) :
     - **Le combat** : trois périodes courtes (1 min 30, 1 min, 1 min). **15 points d'écart** : victoire. À égalité à la fin : **mort
