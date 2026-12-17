@@ -1344,6 +1344,7 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Séance iPhone (5 min) : Forge → filtre Rare, puis Noël, chercher un nom avec accent sans l'accent, effacer (✕), « Tout
   fusionner » avec un filtre ; l'ancienne page Fusion (Quêtes → « Aller à la Fusion ») : les mêmes filtres.
 
+<<<<<<< HEAD
 ### 17/12/2026 — Menu principal « Prime Time » : étapes 0 et 1 (discussion « Menu Prime Time », branche claude/menu-prime-time)
 - Étape 0 : guide de style § 10 « Prime Time » (couleurs, Barlow Condensed et Inter rangées dans `src/page/polices/`, menu,
   Pause, petite confirmation, règle « un seul écran à la fois »). Choix de Corentin : Prime Time deviendra à terme le style de
@@ -1362,3 +1363,19 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   encore sur main (branche monde-ouvert) : on ne le modifie pas d'ici ; son tableau des 7 modes est fait, voir ci-dessus.
 - Pas encore fait : chiffres vraiment vivants de la tuile En ligne (amis connectés : étape 3), le duel contre Malik ne se fige pas
   pendant la Pause (« Reprendre » referme seulement).
+=======
+### 17/12/2026 — Tapis Libre : le son, et les dernières décisions
+
+- QCM de Corentin : l'arraché reste à 4 points ; le Folkstyle n'est pas réglé pour l'instant ; les gestes au sol seront filmés (fiche de
+  tournage dans `docs/monde-ouvert/plan-combats-3d.md`, lot 5) ; le son = sifflet, impacts et chutes, public, musique selon le réglage.
+- **Compétence** : le son d'un mode se branche sans rien inventer. Les règles disent quoi jouer (`src/moteur/tapis-libre-sons.ts`,
+  testées), la page appelle `jouer` (`src/page/son.ts`), et la musique vient du chef d'orchestre : il suffit que l'écran porte une classe
+  de combat (`.tl.tl-combat`, ajoutée à `COMBAT` dans `src/page/orchestre.ts`) et la retire à la fin. Le réglage « Musique » existait déjà.
+- **Point fragile** : le sifflet et le public sont fabriqués par le navigateur (sons d'arcade ajoutés à `son.ts`). De vrais fichiers
+  `public/sons/sifflet.mp3` et `foule.mp3` les remplaceront dès qu'ils existent : les ajouter à `REGLES.son.effets` et au test de `son.ts`.
+- Fichiers partagés touchés (ajouts seulement) : `src/page/son.ts` (2 sons), `src/page/orchestre.ts` (1 sélecteur), `src/page/tapis-libre/jeu.ts`.
+- Séance iPhone (5 min) : Nexus → stand du Tapis Libre → un combat avec le son du téléphone activé : le sifflet au départ et aux sorties,
+  le bruit des prises, le public sur une prise à 4 points, la musique ; couper « Musique » dans les réglages et vérifier qu'elle se tait
+  mais que les bruitages restent ; gagner un combat pour entendre la fanfare.
+
+>>>>>>> origin/main

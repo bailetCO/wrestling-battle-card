@@ -278,6 +278,25 @@ QCM : périodes courtes 1 min 30 / 1 min / 1 min ; sol complet : échappement 1,
 contrôle ; tirage au sort pour le choix de la position ; toute amenée à 3 points, la projection met tout de suite en danger). Dans le
 même moteur (`mode: 'folk'`), chiffres dans `REGLES.combat3d.tapisLibre.folk`. Ensuite : les cartes, le monde, le son, le jeu en ligne.
 
+### Fiche de tournage : les gestes au sol du Tapis Libre (17/12/2026, à filmer par Corentin)
+
+Mêmes conditions qu'au lot 1 : deux téléphones en même temps (un de profil, un de face), sur le tapis, **celui qui agit est en blanc**,
+l'autre en rouge. Pour chaque prise : rester immobile 2 secondes, faire le geste, tenir la fin 2 secondes. Une vidéo par ligne, les
+versions à la suite dans la même vidéo, en annonçant la version à voix haute.
+
+| N° | Geste | Qui est en blanc | Versions à filmer |
+|---|---|---|---|
+| 1 | **Position de l'arbitre** (départ du Folkstyle) | celui du dessus | la mise en place (le dessous à quatre pattes, le dessus se place), 3 s immobiles, puis le départ au sifflet |
+| 2 | **Relevé** (échappée) | celui du dessous | réussi (il se relève et fait face) ; retenu (le dessus le ramène au sol) |
+| 3 | **Retournement** (renversement) | celui du dessous | réussi (il passe dessus) ; raté (le dessus garde le contrôle) |
+| 4 | **Bascule** (lutte libre, 2 points) | celui du dessus | réussie (le dos de l'autre passe face au tapis) ; bloquée (le dessous s'aplatit) |
+| 5 | **Mise en danger tenue** | celui du dessus | tenue 5 secondes dos au tapis ; puis le dessous se dégage (pont, retour à plat ventre) |
+| 6 | **Tombé** | celui du dessus | les deux épaules au tapis, tenues 2 secondes |
+| 7 | **L'arbitre relève les lutteurs** | les deux | du sol, les deux se relèvent et se remettent en garde face à face |
+
+Ensuite : déposer les vidéos dans le même dossier que celles du lot 1 et dire « vidéos du sol prêtes ». Même méthode qu'au lot 1 pour
+les passer en 3D (`outils/clips/`). En attendant, le jeu garde les gestes provisoires.
+
 ## Lot 6 · Idée 5, Ciné-Lutte au tambour (5 à 7 soirées, plus la fabrication) : les combats des maîtres
 
 - On commence par une seule branche : le maître de laamb à Dakar, avec sa boucle de garde, 2 prises en 3 versions et le sabar.
