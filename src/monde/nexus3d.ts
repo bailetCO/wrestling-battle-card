@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
 import type { Batiment, Lieu } from '../moteur/monde';
-import { cheminAllume, eclatPoint, hauteurNexus, imageStand, parcoursNexus, placesNexus } from '../moteur/nexus';
+import { cheminAllume, eclatsChemin, hauteurNexus, imageStand, parcoursNexus, placesNexus } from '../moteur/nexus';
 
 export interface AtelierNexus {
   scene: THREE.Scene;
@@ -163,59 +163,59 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
   }
 
   // ---------- Les chemins : du socle jusque devant chaque lieu, un motif et une couleur par destination ----------
-  const traces: { pts: [number, number][]; mat: THREE.MeshBasicMaterial; points: { o: THREE.Mesh; d: number }[] }[] = [];
+  // Des lignes blanches continues (Corentin, 17/12/2026), larges vers les lieux principaux, fines ailleurs. Chaque ligne
+  // suit le sol (les escaliers aussi) ; allumée, des éclats blancs filent dessus vers la destination.
+  type Echantillon = { x: number; y: number; z: number; d: number };
+  const traces: { pts: [number, number][]; mat: THREE.MeshBasicMaterial; long: number; ech: Echantillon[]; eclats: THREE.Mesh[] }[] = [];
   {
-    const H = N.chemins, places = placesNexus(), marge = N.socle.rayon + 0.6;
-    const matiere = (c: number) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: H.opacite, depthWrite: false }); // un par chemin : il s'allume seul
-    // Les motifs, couchés au sol, pointe vers la destination (+z local).
-    const motif = (forme: string): THREE.BufferGeometry => {
-      if (forme === 'carte') return new THREE.PlaneGeometry(0.32, 0.46);
-      if (forme === 'piece') return new THREE.CircleGeometry(0.2, 16);
-      if (forme === 'point') return new THREE.CircleGeometry(0.11, 10);
-      if (forme === 'grain') return new THREE.CircleGeometry(0.07, 6);
-      if (forme === 'tiret') return new THREE.PlaneGeometry(0.12, 0.8);
-      const t = new THREE.Shape(); // chevron et flèche : un « V » ou un triangle
-      if (forme === 'fleche') { t.moveTo(-0.28, -0.22); t.lineTo(0, 0.3); t.lineTo(0.28, -0.22); t.closePath(); }
-      else { t.moveTo(-0.3, -0.12); t.lineTo(0, 0.18); t.lineTo(0.3, -0.12); t.lineTo(0.3, -0.26); t.lineTo(0, 0.04); t.lineTo(-0.3, -0.26); t.closePath(); }
-      return new THREE.ShapeGeometry(t);
-    };
+    const H = N.chemins, places = placesNexus(), marge = N.socle.rayon + 0.4, pas = 0.4;
     for (const e of places) {
-      const st = H.styles[e.chemin] ?? H.styles.futur, b = visibles.find((o) => o.id === e.id);
-      if (!b || !st) continue;
-      // Le parcours passe par les escaliers ; chaque motif se pose à la hauteur du sol sous lui.
-      const pts = parcoursNexus(b.porte), geo = motif(st.forme), m = matiere(st.couleur), trace = { pts, mat: m, points: [] as { o: THREE.Mesh; d: number }[] };
-      traces.push(trace);
-      let fait = 0; // la distance parcourue depuis le socle, au début de chaque morceau
-      const pas = st.forme === 'grain' ? H.pas * 0.45 : st.forme === 'point' ? H.pas * 0.7 : H.pas;
-      let reste = marge; // on part du bord du socle
+      const b = visibles.find((o) => o.id === e.id);
+      if (!b) continue;
+      const principal = (H.principaux as readonly string[]).includes(e.chemin), large = principal ? H.largeur.principal : H.largeur.secondaire;
+      const pts = parcoursNexus(b.porte), ech: Echantillon[] = [];
+      let fait = 0;
       for (let i = 0; i < pts.length - 1; i++) {
-        const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, long = Math.hypot(dx, dz);
-        if (long < 0.01) continue;
-        let d = reste;
-        for (; d <= long; d += pas) {
-          const x = ax + (dx / long) * d, z = az + (dz / long) * d;
-          const grains = st.forme === 'grain' ? [[-0.12, 0], [0.1, 0.08], [0.02, -0.1]] : [[0, 0]]; // le sable : trois grains un peu dispersés
-          for (const [ox, oz] of grains) {
-            const o = new THREE.Mesh(geo, m);
-            o.rotation.order = 'YXZ'; o.rotation.y = Math.atan2(dx, dz) + Math.PI; o.rotation.x = -Math.PI / 2; // couché, pointe vers le lieu
-            a.poser(o, x + ox, S + hauteurNexus(x + ox, z + oz) + 0.03, z + oz, false);
-            trace.points.push({ o, d: fait + d });
-          }
+        const [ax, az] = pts[i], [bx, bz] = pts[i + 1], long = Math.hypot(bx - ax, bz - az);
+        for (let d = 0; d < long; d += pas) {
+          const D = fait + d;
+          if (D < marge) continue; // la ligne part du bord du socle
+          const x = ax + ((bx - ax) * d) / long, z = az + ((bz - az) * d) / long;
+          ech.push({ x, z, y: S + hauteurNexus(x, z) + (principal ? 0.035 : 0.03), d: D });
         }
-        reste = d - long; // le pas continue sur le morceau suivant
         fait += long;
       }
+      ech.push({ x: pts.at(-1)![0], z: pts.at(-1)![1], y: S + hauteurNexus(pts.at(-1)![0], pts.at(-1)![1]) + 0.03, d: fait });
+      if (ech.length < 2) continue;
+      // Le ruban : deux sommets par échantillon, de part et d'autre de la ligne.
+      const pos: number[] = [], idx: number[] = [];
+      ech.forEach((q, i) => {
+        const n = ech[Math.min(i + 1, ech.length - 1)], p0 = ech[Math.max(i - 1, 0)], dx = n.x - p0.x, dz = n.z - p0.z, l = Math.hypot(dx, dz) || 1, nx = (-dz / l) * large / 2, nz = (dx / l) * large / 2;
+        pos.push(q.x + nx, q.y, q.z + nz, q.x - nx, q.y, q.z - nz);
+        if (i > 0) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+      });
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+      const mat = new THREE.MeshBasicMaterial({ color: H.couleur, transparent: true, opacity: H.opacite, depthWrite: false, side: THREE.DoubleSide });
+      a.ajouter(new THREE.Mesh(geo, mat));
+      // Les éclats : de petites barres blanches, cachées tant que le chemin n'est pas allumé.
+      const eclats: THREE.Mesh[] = [], mEclat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      for (let k = 0; k <= Math.floor(fait / H.eclat.ecart) + 1; k++) {
+        const o = new THREE.Mesh(new THREE.BoxGeometry(large * 1.5, 0.04, H.eclat.longueur), mEclat);
+        o.visible = false; a.ajouter(o); eclats.push(o);
+      }
+      traces.push({ pts, mat, long: fait, ech, eclats });
     }
   }
 
-  // ---------- Le tapis de lutte holographique, au centre ----------
+  // ---------- Les deux tapis de lutte holographiques, en diagonale sur la place ----------
   {
-    const T = X.tapis, tex = toile(256, 256, (g) => {
+    const tex = toile(256, 256, (g) => {
       g.strokeStyle = hex(C.or); g.lineWidth = 6;
       for (const [r, al] of [[122, 1], [84, 0.7], [26, 1]] as const) { g.globalAlpha = al; g.beginPath(); g.arc(128, 128, r, 0, Math.PI * 2); g.stroke(); }
       g.globalAlpha = 0.18; g.fillStyle = hex(C.or); g.beginPath(); g.arc(128, 128, 84, 0, Math.PI * 2); g.fill();
     });
-    if (tex) {
+    if (tex) for (const T of X.tapis) {
       const tapis = new THREE.Mesh(new THREE.CircleGeometry(T.rayon, 48), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
       tapis.rotation.x = -Math.PI / 2;
       a.poser(tapis, T.x, S + 0.04, T.z, false);
@@ -368,7 +368,16 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
     for (const c of traces) {
       const actif = cheminAllume(c.pts, x, z, y);
       c.mat.opacity = actif ? EC.opaciteActive : N.chemins.opacite;
-      for (const p of c.points) { const e = actif ? eclatPoint(p.d, t) : 0; p.o.scale.setScalar(1 + e * EC.grossit); }
+      const ds = actif ? eclatsChemin(c.long, t) : [];
+      c.eclats.forEach((o, k) => {
+        const d = ds[k];
+        o.visible = d !== undefined && d > c.ech[0].d;
+        if (!o.visible) return;
+        let i = 1; while (i < c.ech.length - 1 && c.ech[i].d < d) i++; // l'échantillon juste après l'éclat
+        const p0 = c.ech[i - 1], p1 = c.ech[i], u = Math.min(1, Math.max(0, (d - p0.d) / ((p1.d - p0.d) || 1)));
+        o.position.set(p0.x + (p1.x - p0.x) * u, p0.y + (p1.y - p0.y) * u + 0.01, p0.z + (p1.z - p0.z) * u);
+        o.rotation.y = Math.atan2(p1.x - p0.x, p1.z - p0.z);
+      });
     }
   };
 }

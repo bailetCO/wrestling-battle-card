@@ -35,7 +35,8 @@ test('les Terrasses : chaque élément regarde le socle, à son étage ; rien ne
       const libre = Math.abs(a.x - b.x) >= (a.l + b.l) / 2 + marge || Math.abs(a.z - b.z) >= (a.p + b.p) / 2 + marge;
       assert.ok(libre, `${a.nom} et ${b.nom} se chevauchent`);
     }
-    assert.ok(Math.hypot(a.x, a.z) - Math.max(a.l, a.p) / 2 > tapis.rayon + socle.rayon, `${a.nom} : loin du centre`);
+    assert.ok(Math.hypot(a.x, a.z) - Math.max(a.l, a.p) / 2 > socle.rayon + 2, `${a.nom} : loin du socle`);
+    for (const t of tapis) assert.ok(Math.hypot(a.x - t.x, a.z - t.z) - Math.max(a.l, a.p) / 2 > t.rayon, `${a.nom} : pas sur un tapis`);
     assert.ok(Math.hypot(a.x, a.z) + Math.max(a.l, a.p) / 2 < E.gradins.de, `${a.nom} : avant les gradins`);
   }
 });
@@ -188,7 +189,7 @@ test('les lieux secrets : le Belvédère se gravit depuis les gradins ; les arch
 });
 
 test('la lumière des chemins : elle s’allume près du chemin, à son étage, et court vers la destination', async () => {
-  const { cheminAllume, eclatPoint, parcoursNexus } = await import('../src/moteur/nexus');
+  const { cheminAllume, eclatsChemin, parcoursNexus } = await import('../src/moteur/nexus');
   const vers = LIEUX[N.lieu].objets.find((o) => o.id === 'nexus-stand-duel')!.porte, pts = parcoursNexus(vers);
   assert.equal(cheminAllume(pts, 0, -5, 0), true, 'sur la place, sur le chemin de l’arène');
   assert.equal(cheminAllume(pts, 8, -5, 0), false, 'à 8 m du chemin');
@@ -196,9 +197,10 @@ test('la lumière des chemins : elle s’allume près du chemin, à son étage, 
   assert.equal(cheminAllume(pts, mx, mz, 3), true, 'sur la terrasse, sur son chemin');
   assert.equal(cheminAllume(pts, mx, mz, 0), false, 'à un autre étage : il ne s’allume pas');
   // La vague avance : le point le plus brillant est un peu plus loin un instant plus tard.
-  const pic = (t: number) => { let m = 0, d0 = 0; for (let d = 0; d < N.chemins.eclat.ecart; d += 0.05) { const e = eclatPoint(d, t); if (e > m) { m = e; d0 = d; } } return d0; };
-  const a = pic(0.1), b = pic(0.2);
-  assert.ok(b > a, `la tête de la vague avance (${a.toFixed(2)} → ${b.toFixed(2)})`);
-  assert.ok(eclatPoint(pic(0.1) + 0.5, 0.1) < 0.1, 'devant la tête : éteint');
-  assert.ok(eclatPoint(pic(0.1) - 0.3, 0.1) > 0.5, 'juste derrière : la traînée brille');
+  // Les éclats avancent vers la destination, espacés de `ecart` m, sur toute la longueur.
+  const E = N.chemins.eclat, a = eclatsChemin(30, 0.1), b = eclatsChemin(30, 0.2);
+  assert.ok(b[0] > a[0], `ils avancent (${a[0].toFixed(2)} → ${b[0].toFixed(2)})`);
+  assert.ok(Math.abs(a[1] - a[0] - E.ecart) < 1e-9, 'espacés régulièrement');
+  assert.ok(a.every((d) => d >= 0 && d <= 30), 'sur le chemin seulement');
+  assert.equal(a.length, Math.floor((30 - a[0]) / E.ecart) + 1);
 });

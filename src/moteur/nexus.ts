@@ -180,11 +180,11 @@ export function cheminAllume(pts: readonly (readonly [number, number])[], x: num
   return Math.abs(h - y) <= EC.hauteur;
 }
 /**
- * L'éclat d'un point du chemin (0 éteint, 1 au plus fort) : `d` sa distance depuis le socle le long du parcours, `t` le
- * temps en secondes. Des vagues espacées de `ecart` avancent vers la destination : chaque point s'allume après le précédent.
+ * Où sont les éclats blancs qui filent sur un chemin allumé, à l'instant `t` (en secondes) : leurs distances depuis le
+ * socle, le long du parcours (`longueur` m). Ils partent du socle, espacés de `ecart` m, et avancent vers la destination.
  */
-export function eclatPoint(d: number, t: number): number {
-  const phase = (((d - t * EC.vitesse) % EC.ecart) + EC.ecart) % EC.ecart; // 0 : la vague est sur le point
-  const x = ((EC.ecart - phase) % EC.ecart) / EC.ecart; // la distance derrière la tête de la vague : une traînée qui s'éteint
-  return Math.max(0, 1 - x * 3);
+export function eclatsChemin(longueur: number, t: number): number[] {
+  const debut = (t * EC.vitesse) % EC.ecart, out: number[] = [];
+  for (let d = debut; d <= longueur; d += EC.ecart) out.push(d);
+  return out;
 }

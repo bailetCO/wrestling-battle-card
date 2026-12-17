@@ -4303,7 +4303,7 @@ export const REGLES = {
         // `bord`. Les escaliers : de `de` à `a` (la hauteur passe de `h0` à `h1`), sur `large` m. On ne monte pas une
         // marche de plus de `seuil` m : il faut prendre l'escalier ; on peut sauter en bas.
         etages: {
-          terrasse: { de: 15, a: 31, haut: 3 },
+          terrasse: { de: 20, a: 31, haut: 3 },
           arene: { x0: -14, x1: 14, z0: -46, z1: -31, haut: 6 },
           village: { x0: -17, x1: 17, z0: 28, z1: 47 },
           gradins: { de: 48, marche: 0.8, monte: 0.5, marches: 12 },
@@ -4312,8 +4312,8 @@ export const REGLES = {
           // l'arène jusqu'à `fin`, à la hauteur de l'arène, sur `large` m ; au bout, deux piliers bleutés (`piliers`).
           route: { large: 5, fin: -105, piliers: { x: 8, z: -107, h: 28, couleur: 0x3ee6ff } },
           escaliers: [
-            { de: [0, -12], a: [0, -15.2], large: 6, h0: 0, h1: 3 }, { de: [0, 12], a: [0, 15.2], large: 6, h0: 0, h1: 3 },
-            { de: [-12, 0], a: [-15.2, 0], large: 6, h0: 0, h1: 3 }, { de: [12, 0], a: [15.2, 0], large: 6, h0: 0, h1: 3 },
+            { de: [0, -17], a: [0, -20.2], large: 6, h0: 0, h1: 3 }, { de: [0, 17], a: [0, 20.2], large: 6, h0: 0, h1: 3 },
+            { de: [-17, 0], a: [-20.2, 0], large: 6, h0: 0, h1: 3 }, { de: [17, 0], a: [20.2, 0], large: 6, h0: 0, h1: 3 },
             { de: [-9, -27.5], a: [-9, -31.2], large: 5, h0: 3, h1: 6 }, { de: [9, -27.5], a: [9, -31.2], large: 5, h0: 3, h1: 6 },
             { de: [0, 27.8], a: [0, 31.8], large: 6, h0: 3, h1: 0 },
             // Les escaliers du pourtour (Corentin, 17/12/2026) : de l'extérieur (au pied des gradins) jusqu'à la terrasse.
@@ -4371,25 +4371,21 @@ export const REGLES = {
           belvedere: { id: 'nexus-belvedere', nom: 'Belvédère', x: -39, z: -39, l: 4.4, p: 4.4, haut: 8.5, pilier: { x: -35.5, z: -35.5, h: 9 },
             escalier: { de: [-34.4, -43.2] as [number, number], a: [-37.3, -40.2] as [number, number], large: 2.4, h0: 5, h1: 8.5 },
             texte: 'Le Belvédère, le lieu secret le plus haut du Nexus. D’ici, tout se voit : la place, les terrasses, l’arène et la route de lumière qui file vers les piliers. Peu de coachs sont montés jusqu’ici.' },
-          archives: { id: 'nexus-archives', nom: 'Salle des archives', x: -14.4, z: -5.2,
+          archives: { id: 'nexus-archives', nom: 'Salle des archives', x: -19.15, z: -6.8,
             texte: 'La Salle des archives, cachée sous la terrasse. Ici seront gardés les champions de chaque saison du Nexus, en hologrammes. Pour l’instant, le grand tableau garde leurs noms.',
             choix: [{ nom: 'Voir le classement', ecran: '#classement' }] },
           jarvis: { id: 'nexus-terminal', nom: 'Terminal de JARVIS', x: -17, z: -44,
             texte: 'Tu m’as trouvé, Coach. Le Nexus, je l’ai bâti avec Corentin, ligne d’or après ligne d’or, pour que les lutteurs du monde entier se retrouvent au même endroit. Garde le secret… ou amène tes amis.' },
         },
-        // Les chemins du socle à chaque lieu, un motif par destination, légèrement transparents (`opacite`).
-        // `forme` : grain (sable), carte, chevron, point, piece, tiret, fleche.
+        // Les chemins du socle à chaque lieu.
         chemins: {
-          opacite: 0.55, pas: 1.1,
-          // La lumière qui court (Corentin, 17/12/2026) : quand le joueur est sur un chemin ou à moins de `distance` m, ses
-          // points s'allument l'un après l'autre vers la destination : des vagues espacées de `ecart` m qui avancent à
-          // `vitesse` m/s ; un point allumé grossit de `grossit` et le chemin passe à `opaciteActive`.
-          eclat: { distance: 1.8, hauteur: 1.5, vitesse: 7, ecart: 4, grossit: 0.9, opaciteActive: 0.95 },
-          styles: {
-            duel: { couleur: 0xf6d27a, forme: 'grain' }, cartes: { couleur: 0xb48cff, forme: 'carte' }, d1: { couleur: 0x59c06c, forme: 'chevron' },
-            classement: { couleur: 0xfff3c4, forme: 'point' }, boutique: { couleur: 0xf6922a, forme: 'piece' }, vestiaire: { couleur: 0x3ee6ff, forme: 'tiret' },
-            reglages: { couleur: 0xc9cfdc, forme: 'point' }, hall: { couleur: 0xe8b64c, forme: 'fleche' }, futur: { couleur: 0x8c7bb0, forme: 'point' },
-          } as Record<string, { couleur: number; forme: 'grain' | 'carte' | 'chevron' | 'point' | 'piece' | 'tiret' | 'fleche' }>,
+          // Des lignes blanches continues (Corentin, 17/12/2026), toutes de la même couleur : plus larges vers les lieux
+          // principaux (`principaux` : les stands de combat ouverts, l'arène, la porte du Hall), plus fines ailleurs.
+          couleur: 0xf4efe0, opacite: 0.5, largeur: { principal: 0.34, secondaire: 0.14 }, principaux: ['duel', 'cartes', 'classement', 'd1', 'hall'],
+          // La lumière qui court (Corentin, 17/12/2026) : quand le joueur est sur un chemin ou à moins de `distance` m, des
+          // éclats blancs filent sur la ligne vers la destination, espacés de `ecart` m, à `vitesse` m/s ; la ligne passe à
+          // `opaciteActive`.
+          eclat: { distance: 1.8, hauteur: 1.5, vitesse: 7, ecart: 4, longueur: 0.9, opaciteActive: 0.85 },
         },
         // Le départ (Corentin, 17/12/2026 : « une vraie destination, comme l'île SBH ») : la porte Online donne un billet,
         // un tampon « Online » se pose dans le passeport au premier départ (`tampon` : sa clé dans la sauvegarde, à part
@@ -4403,8 +4399,8 @@ export const REGLES = {
         // largeur et hauteur d'une marche). `estrade` : les marches sous chaque stand (la vedette en a une de plus).
         // `monolithes` : tours et pyramides lumineuses au loin. `soleil` : où il se lève, au nord. `camera` : dans le
         // Nexus, le monde reste plat (pas de boule) et la vue de haut se baisse (`hauteur` : part de sa hauteur) pour
-        // qu'on voie l'horizon. `plan` : le panneau indicateur ; `bancs`, `bornes` : décor solide ; `tapis` : le tapis
-        // holographique du centre (on marche dessus).
+        // qu'on voie l'horizon. `plan` : le panneau indicateur ; `bancs`, `bornes` : décor solide ; `tapis` : les deux tapis
+        // holographiques de la place, en diagonale (on marche dessus).
         decor: {
           estrade: { marches: 2, hauteur: 0.16, deborde: 1.4 },
           monolithes: [
@@ -4415,9 +4411,9 @@ export const REGLES = {
           camera: { hauteur: 0.4, recul: 1.25, remonteDes: 20, remonteSur: 10 }, // `recul` : la vue de haut s'éloigne (dézoome) ; vers le village (z de 20 à 30 m), elle remonte à sa hauteur normale
           plan: { id: 'nexus-plan', nom: 'Plan du Nexus', x: 4, z: 4, h: 3.6,
             texte: 'Plan du Nexus : le Cercle de Poussière droit devant, derrière le tapis. Le Combat de cartes et le Classement de chaque côté, puis les autres stands sur l’anneau. La Boutique, le Vestiaire et les Réglages en bas, la porte du Hall tout au sud.' },
-          bancs: [{ x: -6.5, z: -7.5, angle: 1.5708 }, { x: 6.5, z: -7.5, angle: -1.5708 }, { x: 9.3, z: 19.9, angle: -2.70 }] as { x: number; z: number; angle: number }[],
+          bancs: [{ x: -3.4, z: -13.6, angle: -0.9 }, { x: 3.4, z: 13.6, angle: 2.25 }, { x: 9.3, z: 21.5, angle: -2.70 }] as { x: number; z: number; angle: number }[],
           bornes: [{ x: -5.4, z: -20.3 }, { x: 5.4, z: -20.3 }, { x: -5, z: 25.5 }, { x: 5, z: 25.5 }] as { x: number; z: number }[],
-          tapis: { x: 0, z: -10, rayon: 4 },
+          tapis: [{ x: -8.5, z: -8.5, rayon: 4 }, { x: 8.5, z: 8.5, rayon: 4 }] as { x: number; z: number; rayon: number }[], // deux tapis, en diagonale (Corentin, 17/12/2026)
         },
         // Les couleurs de la place (Minuit Doré) : fond, ciel, grille, soleil, lueur des stands.
         couleurs: { fond: 0x07060f, ciel: 0x171032, horizon: 0x6b3a12, grille: 0xe8b64c, soleilHaut: '#fff3c4', soleilBas: '#e8902a', stand: 0x1a1626, or: 0xe8b64c },
