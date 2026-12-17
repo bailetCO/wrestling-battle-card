@@ -614,5 +614,6 @@
   {"id": "histoire-quad-fiche", "niveau": "quad-fiche", "fichier": "generations/histoire-sbh/quad-fiche.png", "date": "2026-12-12T19:41"},
   {"id": "histoire-video-cocoach", "niveau": "video-cocoach", "fichier": "generations/histoire-sbh/video-cocoach.png", "date": "2026-12-12T19:39"},
   {"id": "stand-cartes", "niveau": "stand-cartes", "fichier": "generations/nexus-stands/stand-cartes.png", "date": "2026-12-16T21:00"},
-  {"id": "stand-classement", "niveau": "stand-classement", "fichier": "generations/nexus-stands/stand-classement.png", "date": "2026-12-16T21:00"}
+  {"id": "stand-classement", "niveau": "stand-classement", "fichier": "generations/nexus-stands/stand-classement.png", "date": "2026-12-16T21:00"},
+  {"id": "stand-d1", "niveau": "stand-d1", "fichier": "generations/nexus-stands/stand-d1.png", "date": "2026-12-16T21:00"}
 ]
