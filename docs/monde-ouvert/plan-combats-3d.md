@@ -169,6 +169,55 @@ comprise. Le mode en ligne (demandé par Corentin) viendra après : chaque attaq
 zones à valider. **Validée par Corentin le 16/12/2026**, garde corrigée (mains au bassin, dos penché). **Prochaine étape, à sa demande :
 le duel dans le mode Online du Hall** (prompt de lancement : `docs/monde-ouvert/prompt-duel-en-ligne.md`), avant « Défier » dans le monde.
 
+**Adresse de l'écran du duel en ligne (choisie le 16/12/2026, discussion « Modes de combat 3D », branche `claude/modes-combat-3d`)** :
+`ouvrirDuelEclair()` dans `src/page/ecrans/duel-eclair.ts` (sans argument : ouvre l'accueil du duel, créer une salle ou entrer un
+code). La tuile du Hall (discussion « Carte du mode Online dans le Hall ») l'appelle telle quelle ; tant que l'écran n'est pas sur main,
+la tuile peut rester « bientôt ».
+
+**Duel en ligne, plan validé par Corentin (16/12/2026, QCM)** : A) les règles à deux et les robots ; B) le réseau, sur le modèle du
+combat au chrono (pas de changement du serveur) ; C) l'écran `ouvrirDuelEclair()`, Or & Émail, aperçu iPhone.
+**Étape A faite le 16/12/2026** : `duelADeux`, `vue`, `niveauDeDivision` (`duel-eclair.ts`, mêmes fonctions qu'en solo avec `qui`),
+réglages `REGLES.combat3d.duel.deux`, tests et robots `tests/duel-deux.test.ts`. Mesures (robots, 120 à 200 duels) : deux bons joueurs,
+37 s en moyenne, 1 duel sur 6 au temps ; une brillante bloquée 1 fois sur 3 par un bon joueur ; « tourner à chaque signe » 42 %,
+« feinter dès que possible » 57 %, « toucher dès que ça s'ouvre » et « ne jamais attaquer » 0 %. À savoir : à niveau de jeu égal, un
+Bronze bat un Maître 9 fois sur 10 (chacun garde la largeur de sa division : choix de Corentin, à revoir s'il le souhaite).
+**Étape B faite le 16/12/2026** : `src/moteur/duel-ligne.ts` (`HoteDuel`, `InviteDuel`, messages, `jouerGeste`), réglages
+`REGLES.combat3d.duel.deux.ligne`, tests `tests/duel-ligne.test.ts` (fil simulé : retard, pertes). Le fil est celui du combat au chrono
+(`tapis-fil.ts`, sujet `duel`) : aucun changement du serveur. L'invité joint à chaque geste ce qu'il voyait (la zone et son âge) ; l'hôte
+le juge à cet âge (jamais plus de 0,5 s de retard), attend encore 0,35 s un geste parti à temps (signe, défense), et rend la main à
+l'invité s'ils ont attaqué presque ensemble et qu'il avait touché le premier. Une prise attend la fin sur les deux écrans (9 s au plus).
+Mesure (robots de même niveau, 80 duels) : l'hôte gagne 53 à 61 % des duels jusqu'à 0,2 s de retard dans chaque sens.
+**Étape C faite le 17/12/2026** : l'écran du jeu `ouvrirDuelEclair()` (`src/page/ecrans/duel-eclair.ts`) : créer une salle (code de
+5 lettres) ou entrer un code, choisir son style, le duel, la fin, la revanche, le ✕ pour quitter. L'écran est partagé avec la maquette
+(`src/page/duel/ecran-duel.ts`, `duel.css`, pilotes `pilote-solo.ts` et `pilote-ligne.ts`) : la logique n'existe qu'une fois. La scène 3D
+part dans `monde.js` (`src/monde/scene.ts` exporte `lancerDuel`). Rien ne l'appelle encore dans le jeu : la tuile du Hall (autre
+discussion) le fera. Essai à deux navigateurs : `node outils/apercu-jeu/essai-duel.mjs` (l'aperçu charge l'écran, `window.__duelEclair`).
+Maquette mise à jour (même lien) avec un bouton « En ligne (essai) » : le téléphone joue l'invité, un robot l'hôte, à travers un faux
+réseau (0,12 s de retard, 1 message sur 20 perdu). Limites : l'ami apparaît avec le modèle de Malik ; il faut deux vrais téléphones et
+la version de test en ligne pour essayer les relais.
+**Retours de Corentin sur l'essai en ligne (17/12/2026)** : le robot était trop rapide, la défense trop courte, pas de retour au toucher.
+Fait le même jour (QCM) : robot « humain » selon le niveau ; défense en ligne +30 % ; vibration, éclair de couleur et son ; un toucher à
+côté ne compte pas, une zone ratée arrête la défense ; contrer demande 2 zones ; la **combinaison d'attaque** (2 zones après la première,
+pour les deux épaules, partout). Mesures (robots au temps de réaction d'un vrai doigt, 0,5 s) : deux bons joueurs, 45 s en moyenne,
+une brillante bloquée 1 fois sur 4 ; « tourner à chaque signe » 49 %, « feinter dès que possible » 59 %.
+
+**« Défier » dans le monde, plan validé par Corentin (17/12/2026, QCM)** : le duel éclair **remplace le combat de cartes de Malik** au
+club, ouvert à tous ; fondu puis la scène du duel ; mêmes gains qu'avant (25 pièces, 5 victoires payées par jour, la Montre) ; ses
+5 paliers deviennent les niveaux (1re et 2e victoires : Tranquille, 3e et 4e : Sérieux, 5e : Redoutable) ; « Mon lutteur » seulement ;
+le duel se joue **au club**, sur un décor du dojo. Étapes : 1) le décor du club ; 2) brancher Malik ; 3) essai complet, aperçu iPhone.
+**Étape 1 faite le 17/12/2026** : `src/monde/club-duel.ts` (la vraie salle du dojo du monde, dessinée par `dessinerSalle`, le tapis bleu,
+le cercle d'or, Darius, l'arbitre et une lutteuse du club qui regardent), `lancerDuel(c, { decor: 'club' })`. Angle de vue plus large
+au club, et la salle tournée d'un quart de tour : la caméra de côté ne passe ni derrière un mur ni contre un meuble.
+**Étape 2 faite le 17/12/2026** : Malik branché (`ouvrirDuelMalik`, `src/page/ecrans/malik-duel.ts`) ; son bouton « Lutter », sa phrase
+(le duel, son niveau), ses gains d'avant ; `niveauDuelMalik` (`src/moteur/malik.ts`). Essai : `node outils/apercu-jeu/essai-malik.mjs`.
+Reste ouvert : « S'entraîner avec lui » (un lutteur du club contre Malik) est encore un combat de cartes.
+**Règlements (Corentin, 17/12/2026, QCM)** : lutte olympique par défaut au club (2 / 1 / 4 points, 10 d'écart, 1 min 30), plage en option ;
+sur le sable, Christophe, le vieux pêcheur (modèle « aventurier » en attendant le sien) et Enzo Varga proposent la lutte de plage, sans
+gain pour l'instant. **Étape A faite** : `reglement` dans `duel-eclair.ts`, `REGLES.combat3d.duel.reglements`, le choix chez Malik.
+**Étape B faite (17/12/2026)** : `duel-monde.ts` (l'écran d'un duel contre un personnage du monde, partagé par Malik et la plage),
+`duel-plage.ts`, choix « Lutte de plage » chez Christophe, le pêcheur, Enzo (`rival-sable`). Essai : `PLAGE=port-pecheur node
+outils/apercu-jeu/essai-malik.mjs`.
+
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 
 - Ajouter la **position** aux règles du combat (debout au centre, au bord, débordé, au sol). C'est un vrai changement du

@@ -2,11 +2,39 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.129.2';
+export const VERSION = '0.131.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.131.0',
+    date: '2026-12-17',
+    lignes: [
+      'Malik t’attend au dojo pour un duel éclair en 3D : touche ses zones dorées au bon moment, défends-toi, enchaîne tes combinaisons.',
+      'Au club, le duel se joue en lutte olympique (10 points d’écart ou 1 min 30) ; la lutte de plage reste au choix.',
+      'Sur le sable, Christophe, le vieux pêcheur et Enzo te proposent une lutte de plage : 3 points pour gagner.',
+      'Tes gains contre Malik ne changent pas : 25 pièces par victoire, 5 fois par jour.',
+    ],
+  },
+  {
+    version: '0.130.0',
+    date: '2026-12-17',
+    lignes: [
+      'Nouveau : la porte Online du Hall t’emmène dans le Nexus WBC, un monde virtuel noir et or où chaque mode de combat a son stand.',
+      'Billet, tampon « Online » dans ton passeport, puis téléportation : grimpe les terrasses, suis les lignes de lumière, trouve les lieux secrets.',
+      'Le Cercle de Poussière s’y joue entre amis, en ligne : crée une salle et donne le code à ton ami.',
+      'Boutique, Vestiaire et Réglages : « Actions rapides » pour aller droit au but, ou « Entrer » pour visiter. Et cherche la trappe du club clandestin…',
+    ],
+  },
+  {
+    version: '0.129.3',
+    date: '2026-12-17',
+    lignes: [
+      'En coulisses : le duel éclair sur la plage, à deux et chacun sur son téléphone, se prépare pour le mode Online.',
+      'Au programme : des prises en combinaison, et une petite vibration quand ton toucher est validé.',
+    ],
+  },
   {
     version: '0.129.2',
     date: '2026-12-15',

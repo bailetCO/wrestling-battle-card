@@ -60,7 +60,7 @@ test('Malik : il attend dans la Maison du club, et son choix disparaît quand la
   const club = LIEUX.club.objets.find((b) => b.id === M.perso);
   assert.ok(club, 'Malik est dans la Maison du club');
   const base = { cadeau: false, aOuvrir: 0 };
-  assert.deepEqual(choixDisponibles(club, { ...base, malik: 3 }).map((c) => c.action), ['malik', 'malikEquipe']); // coach ou équipe (08/12/2026)
+  assert.deepEqual(choixDisponibles(club, { ...base, malik: 3 }).map((c) => c.action), ['malik']); // le duel éclair, avec Mon lutteur (17/12/2026)
   assert.deepEqual(choixDisponibles(club, { ...base, malik: 0 }), []);
 });
 
@@ -79,4 +79,15 @@ test('Malik : alerte sur lui et sur la Maison du club tant qu’il reste des aff
   assert.deepEqual(alertesMonde({ ...base, malik: 2 }, LIEUX, 'ile'), ['club']);
   assert.deepEqual(alertesMonde({ ...base, malik: 0 }, LIEUX, 'club'), [], 'journée finie : plus d’alerte');
   assert.deepEqual(alertesMonde({ ...base, malik: 0 }, LIEUX, 'ile'), []);
+});
+
+// Le duel éclair remplace son combat de cartes (Corentin, 17/12/2026).
+import { niveauDuelMalik } from '../src/moteur/malik';
+import { NIVEAUX_DUEL } from '../src/moteur/duel-eclair';
+test('Malik en duel éclair : ses 5 paliers deviennent les niveaux du duel ; un seul bouton, « Lutter »', () => {
+  const noms = [0, 1, 2, 3, 4].map((n) => NIVEAUX_DUEL[niveauDuelMalik(gagner(undefined, n), J)].nom);
+  assert.deepEqual(noms, ['Tranquille', 'Tranquille', 'Sérieux', 'Sérieux', 'Redoutable']);
+  assert.equal(niveauDuelMalik(gagner(undefined, 4), DEMAIN), 0, 'le lendemain, il repart de Tranquille');
+  const malik = LIEUX.club.objets.find((b) => b.id === M.perso)!;
+  assert.deepEqual(malik.choix?.map((c) => [c.nom, c.action]), [['Lutter', 'malik']]);
 });

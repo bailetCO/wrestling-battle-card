@@ -10,6 +10,8 @@
 import * as THREE from 'three';
 export { lancerHologramme } from './hologramme'; // l'hologramme en pied du combat BD : publié dans le même fichier (monde.js)
 export { lancerTapis } from './tapis'; // le tapis du combat au chrono : publié dans le même fichier (monde.js)
+export { lancerDuel } from './scene-duel'; // le duel éclair, le Cercle de Poussière : publié dans le même fichier (monde.js)
+export { prechargerPrise } from './lutteurs3d';
 import { actionSolide, releveSolide, rendreSolide, type MemoireSolide } from '../moteur/corps-solides';
 import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';
@@ -56,6 +58,8 @@ import { couleursVehicule, peutRouler, reglerRoulant, vehiculeActuel, vehiculeRo
 import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle, fondSalle } from './meubles';
+import { dessinerNexus } from './nexus3d';
+import { hauteurNexus, pasNexus } from '../moteur/nexus';
 import { dessinerBouche } from './metro3d';
 import { arbreDe, balisesDePiste, decorDe, pieceDuSol, rocherDe, zoneDecor } from '../moteur/decors-monde';
 import { NOMS_DECORS, chargerDecor, chargerPiece, piecesDecor } from './decors3d';
@@ -377,10 +381,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // `leve` : la hauteur du sol sous l'élément qu'on est en train de dessiner (île en relief) ; tout ce qui est posé
   // monte d'autant. `haut` : la hauteur du sol du lieu en un point (0 sur une île plate, un pont, une salle).
   let leve = 0;
-  const haut = (x: number, z: number) => hauteurSol(lieu.terrain, x, z);
+  const haut = (x: number, z: number) => (lieu.decor === 'nexus' ? hauteurNexus(x, z) : hauteurSol(lieu.terrain, x, z)); // le Nexus : ses étages
   // Là où l'on marche : le relief, et la pente de la plage jusqu'au bord de l'eau (le joueur, les cocotiers du sable).
   // Sur un pont ou un quai qui avance sur la mer, on reste à sa hauteur : on ne descend pas à travers ses planches.
-  const marche = (x: number, z: number) => (lieu.objets.some((b) => Math.abs(x - b.x) <= b.l / 2 && Math.abs(z - b.z) <= b.p / 2) ? haut(x, z) : hauteurMarche(lieu.terrain, x, z));
+  const marche = (x: number, z: number) => (lieu.decor === 'nexus' || lieu.objets.some((b) => Math.abs(x - b.x) <= b.l / 2 && Math.abs(z - b.z) <= b.p / 2) ? haut(x, z) : hauteurMarche(lieu.terrain, x, z));
   // Le vide sous le joueur en l'air, en regardant aussi quelques mètres devant lui (src/moteur/parachute.ts, videSous).
   const videDevant = (): number => {
     if (vert.etat !== 'air') return vert.y;
@@ -1087,6 +1091,21 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     });
   }
 
+  // Dans le Nexus, la vue de haut se baisse un peu pour montrer l'horizon et le soleil (Corentin, 17/12/2026).
+  // Vers le sud de la place, elle remonte peu à peu à sa hauteur normale : sinon elle entrerait dans les petits bâtiments.
+  const cameraNexus = (c: { x: number; y: number; z: number }, vise: { z: number }) => {
+    if (lieu.decor !== 'nexus') return c;
+    const K = REGLES.hall.online.nexus.decor.camera, k = Math.min(1, Math.max(0, (vise.z - K.remonteDes) / K.remonteSur));
+    const v = vise as { x?: number; z: number }, vx = v.x ?? c.x; // elle recule (dézoome) dans l'axe de la vue
+    return { x: vx + (c.x - vx) * K.recul, y: c.y * K.recul * (K.hauteur + (1 - K.hauteur) * k), z: vise.z + (c.z - vise.z) * K.recul };
+  };
+  // Le Nexus WBC (16/12/2026 ; dessin : src/monde/nexus3d.ts) : une place à ciel ouvert, éclairée comme une salle.
+  let animNexus: ((t: number, x: number, z: number, y: number) => void) | null = null; // la lumière qui court sur ses chemins
+  function construireNexus(lieu: Lieu) {
+    dehors = false;
+    animNexus = dessinerNexus(lieu, { scene, sol: SOL, mat, poser, ajouter: (o) => decor.add(o), element: (id) => { courant = id; }, rendu }, visibles());
+  }
+
   // ---------- Personnage (provisoire : une capsule, et un petit repère qui montre où il regarde) ----------
   const corps = new THREE.Group();
   const capsule = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 1, 6, 12), new THREE.MeshStandardMaterial({ color: C.bleuCoin, roughness: 0.6 }));
@@ -1407,7 +1426,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function placer(x: number, z: number) {
     perso = { ...perso, x, z, vitesse: 0 };
     zoom = zoomVoulu(perso, presents, false, !!lieu.limite);
-    const t = cibleVue(x, z, zoom), c = placeCamera(t, zoom);
+    const t = cibleVue(x, z, zoom), c = cameraNexus(placeCamera(t, zoom), t);
     camera.position.set(c.x, c.y, c.z);
     solVu = marche(x, z);
     camera.position.y += solVu;
@@ -1442,7 +1461,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     tetes = [];
     mer = null;
     nuitMonde.poser({ lampes: [], flaques: [] }, () => 0, () => {}); // les lampes du lieu d'avant sont parties avec son décor
-    if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
+    animNexus = null;
+    if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.decor === 'nexus') construireNexus(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
     // Le style du monde (réglage du joueur ; src/monde/style.ts) : posé par-dessus le lieu qu'on vient de dessiner.
     if (styleDessine(reglages, leger) === 'nouveau') poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol: SOL, haut, plantes: obstacles });
     else oterStyle(rendu, soleil);
@@ -1713,7 +1733,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // est sous lui (src/moteur/parachute.ts) : il peut sauter dans le vide du haut d'un sommet ou d'un toit.
     const arrete = bloquants(vert.y, durs, obstacles), enVol = vert.etat === 'vol', solAvant = marche(perso.x, perso.z);
     const surLac = enPirogue() ? lacPirogue : null; // sur un lac : le lac ne l'arrête plus, la rive le garde dedans
+    const avantPas = perso;
     if (vert.etat !== 'grimpe') perso = avancerSurIle(perso, pas.dx, pas.dy, dt, arrete.batiments, enLAir(vert) ? bordEnLAir(bordDe(lieu)) : enPirogue() && !surLac ? bordEnMer(bordDe(lieu), lieu.id) : bordDe(lieu), surLac ? arrete.decor.filter((d) => d.x !== surLac.x || d.z !== surLac.z) : arrete.decor, enVol ? 'vol' : roule ? (court ? 'turbo' : true) : false);
+    if (lieu.decor === 'nexus' && vert.etat !== 'vol') { const q = pasNexus(avantPas, perso); perso = { ...perso, x: q.x, z: q.z }; } // un mur de terrasse : par l'escalier
     if (surLac) { const q = tenirDansLac(surLac, perso); perso = { ...perso, x: q.x, z: q.z }; }
     vert = garderAltitude(vert, solAvant, marche(perso.x, perso.z));
     if (enVol) { vert = avancerVol(vert, dt, appuiSous(perso, vert.y, perchoirs())).v; }
@@ -1757,7 +1779,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     const vu = decalVue.x || decalVue.z ? { ...perso, x: perso.x + decalVue.x, z: perso.z + decalVue.z } : perso;
     if (vue === 'haut') {
-      const t = cibleVue(vu.x, vu.z - decalageVue(zoom), zoom), c = placeCamera(t, zoom);
+      const t = cibleVue(vu.x, vu.z - decalageVue(zoom), zoom), c = cameraNexus(placeCamera(t, zoom), t);
       camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z, dt));
       vise.set(rapprocher(vise.x, t.x, dt), SOL + solVu, rapprocher(vise.z, t.z, dt));
     } else {
@@ -1789,12 +1811,13 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     camera.lookAt(vise);
     // Le monde en boule suit le joueur ; sa courbure change en douceur d'un lieu à l'autre.
-    const rayonIci = rayonEnHauteur(rayonGlobe(reglages, !!lieu.limite, lieu.decor === 'pont'), solVu); // en haut d'un sommet, on voit plus loin
+    const rayonIci = lieu.decor === 'nexus' ? 0 : rayonEnHauteur(rayonGlobe(reglages, !!lieu.limite, lieu.decor === 'pont'), solVu); // le Nexus reste plat : on voit l'horizon // en haut d'un sommet, on voit plus loin
     const rayon = enPirogue() ? rayonEnPirogue(rayonIci) : rayonIci; // en pirogue, le monde s'aplatit : on voit l'île du large
     courbe.centre.value.set(perso.x, perso.z);
     courbe.inv.value = rapprocher(courbe.inv.value, rayon ? 1 / rayon : 0, dt);
     if (maintenant - cielVu > 500) { cielVu = maintenant; reglerCiel(); }
     animerMer(maintenant / 1000, perso.x, perso.z);
+    animNexus?.(maintenant / 1000, perso.x, perso.z, marche(perso.x, perso.z));
     cielVivant.animer(maintenant / 1000, camera, dehors && vue !== 'haut', versAstre, Math.hypot(camera.position.x - perso.x, camera.position.z - perso.z), courbe.inv.value);
     if (scene.fog instanceof THREE.Fog) { // la brume commence au-delà du joueur, quelle que soit la place de la caméra
       const recul = Math.hypot(camera.position.x - perso.x, camera.position.y - SOL, camera.position.z - perso.z);

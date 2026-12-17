@@ -139,9 +139,12 @@ export interface Batiment {
 // (un marchand n'ouvre que son rayon). `evenement` : le choix n'existe que pendant cet événement.
 export type ActionMonde = 'visiteMonde' | 'metro' | 'areneDefi' | 'areneEquipe' | 'tourDuel' | 'tourDuelEquipe' | 'tourCombat' | 'tourEquipe' | 'tourAbandon' | 'hall' | 'montre' | 'lutteurPoints' | 'lutteurPlusTard' | 'rangementVu' | 'rangementSac' | 'presentoir' | 'equipe' | 'equipeTournois' | 'club' | 'quetes' | 'pass' | 'codeCreateur' | 'ramasser' | 'mamanRendre' | 'papaEcoute' | 'papaCadeau' | 'totoSuite' | 'toto' | 'vue' | 'brocanteurEchanger' | 'brocanteurTuyau' | 'cadeau' | 'recompenses' | 'defi' | 'parrainage' | 'son' | 'compte' | 'notifications' | 'nouveautes' | 'question' | 'probleme' | 'felicitation' | 'mystere' | 'mystereRecompense' | 'oeuf' | 'gardien' | 'rivalMonde' | 'rivalMondeEquipe' | 'cocoachBunker' | 'duelTraces' | 'coureur' | 'coureurEquipe' | 'anecdote' | 'bunkerRecompense' | 'tuto' | 'cadeauPerso' | 'mysterePlusTard' | 'malik' | 'fusionObjets' | 'nations' | 'arbitreReponse' | 'arbitreSujets' | 'arbitreLecon' | 'carte' | 'calendrier' | 'voyage' | 'gardienEquipe' | 'malikEquipe' | 'clubMettre' | 'clubPlusTard' | 'equipeMettre' | 'cartesRanger' | 'cartesPlusTard' | 'ileLutteurs' | 'ileLutteursEquipe' | 'tenues' | 'commentAvis' | 'commentPartage' | 'commentMoment'
   // La collection dans le monde ouvert (10/12/2026) : le Carnet des lutteurs, l'Album, l'avis de recherche, les lutteurs du Club.
-  | 'carnet' | 'album' | 'avisVoir' | 'avis' | 'avisEquipe' | 'clubEntrainer' | 'clubFiche'
+  | 'carnet' | 'album' | 'avisVoir' | 'avis' | 'avisEquipe' | 'clubEntrainer' | 'clubFiche' | 'duelPlage'
   // Le parachute (14/12/2026) : l'ascenseur du toit de New York, une quête annexe d'équipement, changer d'allure.
-  | 'toit' | 'equipementQuete' | 'equipementSkin';
+  | 'toit' | 'equipementQuete' | 'equipementSkin'
+  // Le Nexus WBC (16/12/2026) : la fiche d'un stand (`arg` : le stand). Ses bâtiments (17/12/2026) : les actions rapides
+  // et l'entrée dans la salle (`arg` : le bâtiment), la liste des skins du joueur.
+  | 'nexus' | 'nexusRapide' | 'nexusEntrer' | 'nexusSkins';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
 // `arg` : la précision d'une action (le rang d'une réponse ou d'une leçon de l'arbitre).
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string; arg?: string }
@@ -152,7 +155,7 @@ export interface Limite { l: number; p: number }
 // « montagne » : une île de roche).
 // `terrain` : la forme et le relief d'une île (src/moteur/relief.ts) ; sans lui, l'île est un disque plat.
 // `chemins` : ses chemins pavés (des suites de points) ; les arbres leur laissent la place.
-export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable' | 'ville'; /** une ville (New York) : ses pâtés de maisons, son parc, ses bords fermés (src/moteur/ville.ts) */ ville?: Ville; terrain?: Terrain; chemins?: readonly (readonly [number, number][])[]; /** une place pavée avec son tapis de lutte (l'îlet d'événement) */ place?: { x: number; z: number; rayon: number; tapis: number } }
+export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable' | 'ville' | 'nexus'; /** une ville (New York) : ses pâtés de maisons, son parc, ses bords fermés (src/moteur/ville.ts) */ ville?: Ville; terrain?: Terrain; chemins?: readonly (readonly [number, number][])[]; /** une place pavée avec son tapis de lutte (l'îlet d'événement) */ place?: { x: number; z: number; rayon: number; tapis: number } }
 // Le bord d'un lieu, pour les déplacements : les murs d'une salle, la côte d'une île en relief, sinon rien (le disque).
 export type Bord = Limite | Terrain | null;
 export const bordDe = (lieu: Pick<Lieu, 'limite' | 'terrain'>): Bord => lieu.limite ?? lieu.terrain ?? null;
@@ -208,6 +211,10 @@ export function decorDuLieu(lieu: Lieu): Decor[] {
   if (lieu.limite) return []; // une salle, un pont : pas de décor planté
   const D = REGLES.monde.decor, out: Decor[] = [];
   if (lieu.ville) return decorVille(lieu.ville); // une ville : les arbres et les lacs de ses parcs
+  if (lieu.decor === 'nexus') { // le Nexus WBC : pas d'arbres ; ses bancs et ses bornes sont solides
+    const X = REGLES.hall.online.nexus.decor;
+    return [...X.bancs.map((b) => ({ type: 'balise' as const, x: b.x, z: b.z, r: 0.9, taille: 1.8, haut: 0.5 })), ...X.bornes.map((b) => ({ type: 'balise' as const, x: b.x, z: b.z, r: 0.35, taille: 0.4, haut: 1.4 }))];
+  }
   if (lieu.terrain) return avecObjetsDeLutte(lieu, lieu.terrain, arbresDuTerrain(lieu, lieu.terrain));
   if (lieu.decor === 'montagne') { // une île de roche : un grand sommet au nord, des rochers en couronne
     out.push({ type: 'sommet', x: 0, z: -12, r: D.rayonSommet, taille: 11, haut: 20 });
@@ -546,7 +553,8 @@ export function humeurMontree(qui: string, humeur: HumeurMonde): HumeurMonde | n
 // La petite fenêtre remplace la bulle (Corentin, 07/12/2026) : elle apparaît toute seule quand le joueur arrive
 // devant un élément, sans figer le personnage, et propose ses choix ; un seul appui ouvre la section. Une porte
 // (Entrer) et un paillasson (Sortir) gardent la bulle, qui agit tout de suite.
-export const ouvreFenetre = (b: Batiment): boolean => !b.interieur && !b.sortie && !b.vers;
+// Un bâtiment du Nexus a un intérieur ET des choix (« Actions rapides », « Entrer ») : sa fenêtre s'ouvre d'abord.
+export const ouvreFenetre = (b: Batiment): boolean => (!b.interieur || !!b.choix?.length) && !b.sortie && !b.vers;
 
 // Les choix de la fenêtre d'un élément : sa liste (`choix`), sinon un seul choix vers son écran (son verbe comme nom).
 // Un personnage qui ne fait que parler, ou un lieu pas encore relié (le port), n'a aucun choix : la croix suffit.

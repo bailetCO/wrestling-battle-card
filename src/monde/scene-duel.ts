@@ -11,6 +11,7 @@ import type { Cible, SceneDuel } from '../moteur/duel-eclair';
 import { HAUTEUR_PERSONNAGE } from './modeles';
 import { bassinDe, creerLutteur, creerPoussiere, dureeDe, instantDe, poserLutteur, prechargerPrise, rendeur, viderScene, type Posture } from './lutteurs3d';
 import { creerPlage } from './plage-duel';
+import { creerClub } from './club-duel';
 
 /** Un point d'un lutteur à l'écran (pixels de la page, depuis le coin du conteneur), et la taille d'un mètre à cet endroit. */
 export interface PointEcran { x: number; y: number; metre: number }
@@ -59,16 +60,19 @@ function tempsReel(action: string, version: Version, but: number): number {
 export const momentDesPoints = (action: string, version: Version): number =>
   tempsReel(action, version, REGLES.combat3d.duel.points[action]?.[version] ?? instantsForts(action, version).at(-1) ?? dureeDe(action, version) * 0.75);
 
-export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversaire?: string; calme?: boolean } = {}): DuelLance {
+/** `decor` : la plage de l'Île du Sable, ou le tapis de la Maison du club (Malik, 17/12/2026). */
+export function lancerDuel(conteneur: HTMLElement, o: { joueur?: string; adversaire?: string; calme?: boolean; decor?: 'plage' | 'club' } = {}): DuelLance {
   const r = rendeur(), T = HAUTEUR_PERSONNAGE, scene = new THREE.Scene();
   conteneur.append(r.domElement);
   let fini = false;
   // Le cercle est à l'échelle des lutteurs (un corps de 1,75 m dans un cercle de 6 m) : au bord, le pied arrière touche la ligne.
-  const plage = creerPlage(scene, (REGLES.combat3d.styles[REGLES.combat3d.duel.style].cercleM / 2) * (T / 1.75), () => fini);
+  const rayon = (REGLES.combat3d.styles[REGLES.combat3d.duel.style].cercleM / 2) * (T / 1.75);
+  const plage = o.decor === 'club' ? creerClub(scene, rayon, () => fini) : creerPlage(scene, rayon, () => fini);
   const lutteurs = [creerLutteur(scene, o.joueur ?? 'aventurier-beach', 0xc8402f, () => fini), creerLutteur(scene, o.adversaire ?? 'malik', 0x2f62c8, () => fini)];
-  const poussiere = creerPoussiere(scene, 'sable', 0.085);
+  const poussiere = creerPoussiere(scene, o.decor === 'club' ? 'tapis' : 'sable', 0.085);
   const calme = o.calme ?? !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+  // Au club, un angle plus large : la caméra de côté reste plus près, à l'intérieur de la salle (sinon elle passe derrière un mur).
+  const camera = new THREE.PerspectiveCamera(o.decor === 'club' ? 58 : 40, 1, 0.1, 200);
   const cadrer = () => { const l = Math.max(1, conteneur.clientWidth), h = Math.max(1, conteneur.clientHeight); r.setSize(l, h, false); camera.aspect = l / h; camera.updateProjectionMatrix(); };
   const taille = new ResizeObserver(cadrer); taille.observe(conteneur); cadrer();
 
