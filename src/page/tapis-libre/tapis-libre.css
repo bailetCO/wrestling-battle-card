@@ -254,3 +254,5 @@ html.couche .tl.tl-jeu { inset: auto; left: 0; top: 0; }
 /* Le ✕ de la carte (jeu seulement) : rond émail serti or, comme celui du duel éclair. */
 .tl-quitter { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: var(--email) padding-box, var(--serti) border-box; box-shadow: var(--relief), var(--tranche); font: 800 18px/1 var(--police); z-index: 3; }
 .tl-quitter[hidden] { display: none; }
+/* Dans le jeu, le Tapis Libre se joue à l'horizontale : l'écran « Remets ton téléphone droit » (style.css, #tourner) ne le couvre pas. */
+html.tl-ouvert #tourner { display: none !important; }

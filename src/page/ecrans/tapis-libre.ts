@@ -23,12 +23,13 @@ export function ouvrirTapisLibre(mode: Mode = 'libre'): void {
   enCours?.arreter();
   S.tapisLigne = true; // le monde s'efface, comme pour un combat (ecrans/monde.ts)
   majAffichageMonde();
+  document.documentElement.classList.add('tl-ouvert'); // on joue à l'horizontale : pas de « Remets ton téléphone droit » (tapis-libre.css)
   app.innerHTML = GABARIT_TAPIS.replace('<main class="tl"', '<main class="tl tl-jeu"');
   const page = app.querySelector<HTMLElement>('main.tl')!;
   let jeu: { arreter: () => void } | null = null, ferme = false;
   const sortir = () => {
     if (ferme) return; ferme = true;
-    jeu?.arreter(); enCours = null; S.tapisLigne = false; window.removeEventListener('hashchange', sortir);
+    jeu?.arreter(); enCours = null; S.tapisLigne = false; document.documentElement.classList.remove('tl-ouvert'); window.removeEventListener('hashchange', sortir);
     if (app.querySelector('main.tl')) app.innerHTML = '';
     majAffichageMonde();
   };

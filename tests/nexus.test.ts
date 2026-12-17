@@ -140,6 +140,9 @@ test('le Tapis Libre : ouvert à tous, en lutte libre ou en Folkstyle ; un mode 
   assert.match(readFileSync('outils/tapis-libre/main.ts', 'utf8'), /demarrerTapisLibre/);
   assert.match(readFileSync('src/page/ecrans/tapis-libre.ts', 'utf8'), /demarrerTapisLibre/);
   assert.match(readFileSync('src/monde/scene.ts', 'utf8'), /export \{ lancerTapisLibre \}/, 'la scène part avec le module 3D du jeu');
+  // Téléphone tourné : l'écran « Remets ton téléphone droit » ne couvre pas le Tapis Libre.
+  assert.match(readFileSync('src/page/ecrans/tapis-libre.ts', 'utf8'), /classList\.add\('tl-ouvert'\)[\s\S]*classList\.remove\('tl-ouvert'\)/);
+  assert.match(readFileSync('src/page/tapis-libre/tapis-libre.css', 'utf8'), /html\.tl-ouvert #tourner \{ display: none !important; \}/);
 });
 
 test('un mode n’ouvre jamais un écran vide ; un stand ou un mode inconnu non plus', () => {
