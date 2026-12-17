@@ -1,0 +1,84 @@
+/* Le Nexus WBC (Corentin, 16/12/2026) : style « Minuit Doré », docs/studio/GUIDE-DE-STYLE.md § 9.
+   La nuit noire de l'arcade, un soleil d'or, et l'or de WBC partout où l'on touche. Ce style ne vaut que pour ce monde. */
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url(./polices/orbitron-latin-wght-normal.woff2) format('woff2');
+}
+:root {
+  --nx-fond: #07060f;
+  --nx-panneau: linear-gradient(#1a1626, #0b0912);
+  --nx-or: #e8b64c;
+  --nx-bord: rgba(232, 182, 76, .35);
+  --nx-doux: #cfc7b2;
+  --nx-chrome: linear-gradient(#ffffff 0%, #fff3c4 45%, #e8b64c 55%, #9a6a1f 100%);
+  --nx-action: linear-gradient(#fff3c4 0%, #f6d27a 35%, #e8902a 100%);
+  --nx-titre: 'Orbitron', 'Roboto Condensed', sans-serif;
+}
+
+/* Dans le Nexus : le bouton « Hall » en haut à gauche, à la place de la carte. */
+.monde-au-nexus .monde-plan,
+.monde-au-nexus .monde-objectif,
+.monde-au-nexus .monde-trottinette { display: none !important; } /* ni carte de voyage, ni mission de l'île, ni trottinette */
+.monde-nexus-hall {
+  position: absolute; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 12px;
+  min-width: 64px; min-height: 44px; padding: 0 14px; border-radius: 12px;
+  background: var(--nx-panneau); border: 1px solid var(--nx-or); color: #fff;
+  font: 800 13px/1 var(--nx-titre); letter-spacing: .1em; text-transform: uppercase;
+  box-shadow: 0 0 16px rgba(232, 182, 76, .35), 0 4px 0 rgba(0, 0, 0, .55);
+}
+.monde-nexus-hall[hidden] { display: none; }
+
+/* La fiche d'un stand, posée en bas de l'écran. */
+.nx-voile {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 12px); background: rgba(3, 2, 8, .45);
+}
+.nx-fiche {
+  position: relative; width: 100%; max-width: 420px; box-sizing: border-box; padding: 16px 14px 14px;
+  border-radius: 20px; background: var(--nx-panneau); border: 1px solid var(--nx-bord); color: #fff;
+  font-family: 'Roboto Condensed', sans-serif; box-shadow: 0 -10px 40px rgba(0, 0, 0, .6);
+  animation: nx-monte .22s ease-out;
+}
+@keyframes nx-monte { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .nx-fiche { animation: none; } }
+.nx-lisere {
+  position: absolute; top: 0; left: 24px; right: 24px; height: 3px; border-radius: 0 0 3px 3px;
+  background: var(--nx-or); box-shadow: 0 0 14px var(--nx-or); pointer-events: none;
+}
+.nx-croix {
+  position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border: 0; background: none;
+  color: var(--nx-doux); font-size: 18px; cursor: pointer;
+}
+.nx-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding-right: 40px; }
+.nx-sur { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--nx-or); }
+.nx-nom {
+  margin: 3px 0 0; font: 900 19px/1.15 var(--nx-titre); letter-spacing: .02em; text-transform: uppercase;
+  background: var(--nx-chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.nx-bientot {
+  flex: none; margin-top: 2px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--nx-or);
+  font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--nx-or);
+}
+.nx-chiffres { display: flex; gap: 6px; margin: 10px 0 0; }
+.nx-chiffres div { flex: 1; padding: 6px 0; border-radius: 9px; background: rgba(255, 255, 255, .06); text-align: center; }
+.nx-chiffres b { display: block; font: 800 16px/1.2 var(--nx-titre); }
+.nx-chiffres small { font-size: 11px; color: var(--nx-doux); }
+.nx-texte { margin: 10px 0; font-size: 14px; line-height: 1.4; color: var(--nx-doux); }
+.nx-modes { display: flex; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .5); margin-bottom: 10px; }
+.nx-mode {
+  flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--nx-doux);
+  font: 700 12px/1.1 'Roboto Condensed', sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer;
+}
+.nx-mode small { display: block; font-size: 11px; font-weight: 400; text-transform: none; opacity: .85; }
+.nx-mode[aria-checked='true'] { background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px var(--nx-or); color: #fff; font-weight: 800; }
+.nx-mode.nx-gris { opacity: .6; }
+.nx-entrer {
+  width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: var(--nx-action); color: #1a0f02;
+  font: 900 19px/1 var(--nx-titre); letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, .55), 0 0 24px rgba(232, 182, 76, .55);
+}
+.nx-entrer:disabled { background: rgba(255, 255, 255, .1); color: var(--nx-doux); box-shadow: none; cursor: default; }
+.nx-note { margin: 8px 0 0; font-size: 12px; text-align: center; color: var(--nx-doux); }

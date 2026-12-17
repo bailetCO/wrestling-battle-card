@@ -1033,3 +1033,21 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   dos du joueur cache le geste à lire.
 - **Validé par Corentin** (« Génial ! »), avec une dernière correction de la garde : le dos plus penché, les mains à la hauteur du bassin
   (un test le mesure). Suite, dans une nouvelle discussion : le duel dans le mode Online du Hall (`docs/monde-ouvert/prompt-duel-en-ligne.md`).
+
+### 17/12/2026 — Le Nexus WBC derrière la porte Online (discussion « Carte du mode Online dans le Hall »)
+
+- Choix de Corentin : la porte Online ouvre un **monde virtuel original**, le Nexus WBC (esprit « monde dans la machine », sans
+  copier aucun film ni jeu), avec un stand par mode. Style **« Minuit Doré »** choisi parmi 10 maquettes
+  (https://claude.ai/artifact/FGJkLuozW8ADed98Q9kKfY), ajouté au guide (§ 9) avant le code.
+- Fait : la place 3D (`src/monde/nexus.ts`, `nexus3d.ts`), 4 stands (Combat de cartes, Cercle de Poussière, D1 par équipe,
+  Classement), la fiche d'un stand (aperçu puis choix du mode : `src/page/ecrans/nexus-fiche.ts`, `nexus.css`), la porte du
+  Hall et un bouton « Hall ». Règles : `src/moteur/nexus.ts`, chiffres et textes : `REGLES.hall.online.nexus`, 5 tests.
+- **Le Cercle de Poussière reste « Bientôt »** : un mode sans adresse (`ecran: null`) est grisé et n'ouvre rien (test). La
+  discussion « Modes de combat 3D » donnera l'adresse du duel en ligne.
+- Une partie neuve (pas encore de coach dans le monde) garde l'ancienne fenêtre à 4 tuiles : le monde l'enverrait d'abord au
+  Hall. Le Nexus n'est pas noté comme place de reprise (au lancement, on ne se réveille pas dans le Nexus).
+- **Leçon (tests)** : un lieu avec `limite` est pris pour une salle par une dizaine de tests (meubles, sortie). Une place
+  « à ciel ouvert » (`limite: null`, décor `nexus` sans arbres) a évité de les tordre.
+- Leçon (3D) : une matière qui luit trop (`lueur` 1 et plus) devient un aplat jaune fluo en photo ; 0,25 à 0,45 garde l'or.
+- À revoir : la caméra du monde regarde vers le bas, le soleil rayé de l'horizon ne se voit presque pas ; les stands sont
+  en formes simples en attendant leurs illustrations.

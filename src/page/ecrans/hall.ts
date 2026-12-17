@@ -27,7 +27,7 @@ import { fenetreNouveautes, majsNonVues, noterMajsVues } from './beta';
 import { S, app, echap } from './commun';
 import { fenetreCompte } from './compte';
 import { dessinPicto, picto } from './hall-pictos';
-import { arriverParLaPiste, ouvrirDepuisHall } from './monde';
+import { arriverParLaPiste, arriverAuNexus, ouvrirDepuisHall } from './monde';
 import { accesMonde, majGuichets } from './mondes';
 import { aventureSortie, texteGuichetMonde } from '../../moteur';
 import { fenetreNotifications } from './notifications';
@@ -36,6 +36,7 @@ import { htmlPasseport } from './sac-passeport';
 import { championsPasseport } from '../traces';
 import { noterDepuisHall } from '../retour-hall';
 import { lancerClasseDirect } from './amis';
+import { nexusActif } from '../../moteur/nexus';
 import { championnatLu, dejaLuChamp, lireChampionnat } from '../championnat-en-ligne';
 import { phaseChampionnat } from '../championnat';
 import { compteActuel } from '../compte';
@@ -265,7 +266,9 @@ function dessiner(): void {
     if (quoi === 'passeport') return fenetrePasseport();
     if (quoi === 'jarvis') return fenetrePasseport(bienvenueHall());
     if (quoi === 'menus') return fenetreMenus();
-    if (quoi === 'online') return fenetreOnline();
+    // Le Nexus WBC (16/12/2026) : pour qui a déjà un coach dans le monde ; une partie neuve garde la fenêtre des tuiles
+    // (le monde l'enverrait d'abord au Hall, choisir son coach).
+    if (quoi === 'online') return nexusActif() && (aEmbarque(S.collection.hall) || !!S.collection.position) ? arriverAuNexus() : fenetreOnline();
   }));
 }
 

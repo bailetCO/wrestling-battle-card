@@ -141,7 +141,9 @@ export type ActionMonde = 'visiteMonde' | 'metro' | 'areneDefi' | 'areneEquipe' 
   // La collection dans le monde ouvert (10/12/2026) : le Carnet des lutteurs, l'Album, l'avis de recherche, les lutteurs du Club.
   | 'carnet' | 'album' | 'avisVoir' | 'avis' | 'avisEquipe' | 'clubEntrainer' | 'clubFiche'
   // Le parachute (14/12/2026) : l'ascenseur du toit de New York, une quête annexe d'équipement, changer d'allure.
-  | 'toit' | 'equipementQuete' | 'equipementSkin';
+  | 'toit' | 'equipementQuete' | 'equipementSkin'
+  // Le Nexus WBC (16/12/2026) : la fiche d'un stand (`arg` : le stand).
+  | 'nexus';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
 // `arg` : la précision d'une action (le rang d'une réponse ou d'une leçon de l'arbitre).
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string; arg?: string }
@@ -152,7 +154,7 @@ export interface Limite { l: number; p: number }
 // « montagne » : une île de roche).
 // `terrain` : la forme et le relief d'une île (src/moteur/relief.ts) ; sans lui, l'île est un disque plat.
 // `chemins` : ses chemins pavés (des suites de points) ; les arbres leur laissent la place.
-export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable' | 'ville'; /** une ville (New York) : ses pâtés de maisons, son parc, ses bords fermés (src/moteur/ville.ts) */ ville?: Ville; terrain?: Terrain; chemins?: readonly (readonly [number, number][])[]; /** une place pavée avec son tapis de lutte (l'îlet d'événement) */ place?: { x: number; z: number; rayon: number; tapis: number } }
+export interface Lieu { id: string; nom: string; limite: Limite | null; objets: Batiment[]; depart: Position; dehors?: { lieu: string; objet: string }; decor?: 'pont' | 'montagne' | 'sable' | 'ville' | 'nexus'; /** une ville (New York) : ses pâtés de maisons, son parc, ses bords fermés (src/moteur/ville.ts) */ ville?: Ville; terrain?: Terrain; chemins?: readonly (readonly [number, number][])[]; /** une place pavée avec son tapis de lutte (l'îlet d'événement) */ place?: { x: number; z: number; rayon: number; tapis: number } }
 // Le bord d'un lieu, pour les déplacements : les murs d'une salle, la côte d'une île en relief, sinon rien (le disque).
 export type Bord = Limite | Terrain | null;
 export const bordDe = (lieu: Pick<Lieu, 'limite' | 'terrain'>): Bord => lieu.limite ?? lieu.terrain ?? null;
@@ -219,6 +221,7 @@ export function decorDuLieu(lieu: Lieu): Decor[] {
     return out;
   }
   if (lieu.decor === 'sable') return out;
+  if (lieu.decor === 'nexus') return out; // le Nexus WBC : une place nue, quadrillée d'or
   for (let i = 0; i < 26; i++) { // arbres en couronne autour du village
     const a = (i / 26) * Math.PI * 2 + 0.11, r = 21 + (i % 3) * 2.2, x = Math.sin(a) * r, z = Math.cos(a) * r;
     if (z > 18 && Math.abs(x) < 9) continue;

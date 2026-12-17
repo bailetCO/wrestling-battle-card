@@ -56,6 +56,7 @@ import { couleursVehicule, peutRouler, reglerRoulant, vehiculeActuel, vehiculeRo
 import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle, fondSalle } from './meubles';
+import { dessinerNexus } from './nexus3d';
 import { dessinerBouche } from './metro3d';
 import { arbreDe, balisesDePiste, decorDe, pieceDuSol, rocherDe, zoneDecor } from '../moteur/decors-monde';
 import { NOMS_DECORS, chargerDecor, chargerPiece, piecesDecor } from './decors3d';
@@ -1087,6 +1088,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     });
   }
 
+  // Le Nexus WBC (16/12/2026 ; dessin : src/monde/nexus3d.ts) : une place fermée, éclairée comme une salle.
+  function construireNexus(lieu: Lieu) {
+    dehors = false;
+    dessinerNexus(lieu, { scene, sol: SOL, mat, poser, ajouter: (o) => decor.add(o), element: (id) => { courant = id; } }, visibles());
+  }
+
   // ---------- Personnage (provisoire : une capsule, et un petit repère qui montre où il regarde) ----------
   const corps = new THREE.Group();
   const capsule = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 1, 6, 12), new THREE.MeshStandardMaterial({ color: C.bleuCoin, roughness: 0.6 }));
@@ -1442,7 +1449,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     tetes = [];
     mer = null;
     nuitMonde.poser({ lampes: [], flaques: [] }, () => 0, () => {}); // les lampes du lieu d'avant sont parties avec son décor
-    if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
+    if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.decor === 'nexus') construireNexus(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
     // Le style du monde (réglage du joueur ; src/monde/style.ts) : posé par-dessus le lieu qu'on vient de dessiner.
     if (styleDessine(reglages, leger) === 'nouveau') poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol: SOL, haut, plantes: obstacles });
     else oterStyle(rendu, soleil);

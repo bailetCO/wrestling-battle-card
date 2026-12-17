@@ -4281,6 +4281,45 @@ export const REGLES = {
       sansCompte: 'Sans compte, tes points en ligne ne sont gardés que sur ce téléphone.',
       retours: ['#monde', '#menu', '#combat', '#accueil', '', '#'],
       place: { x: 118, y: 196, l: 64, h: 78 },
+      // Le Nexus WBC (Corentin, 16/12/2026 ; règles : src/moteur/nexus.ts ; style « Minuit Doré » : GUIDE-DE-STYLE § 9).
+      // La porte Online ouvre ce monde virtuel au lieu de la fenêtre des tuiles (`actif: false` : la fenêtre revient).
+      // Une place carrée (`taille`, en mètres, centrée en 0, 0) ; un stand par mode de combat ; la porte du Hall pour
+      // repartir. Chaque stand : sa fiche (`sur` : le petit titre or, `texte`, `chiffres` : ses cases), ses modes.
+      // Un mode dont `ecran` est null est « Bientôt » : grisé, il n'ouvre jamais rien. Le Cercle de Poussière le reste
+      // tant que le duel en ligne n'est pas sur main : la discussion « Modes de combat 3D » donnera son adresse.
+      nexus: {
+        actif: true,
+        lieu: 'nexus', nom: 'Nexus WBC',
+        taille: { l: 44, p: 44 },
+        arrivee: { x: 0, z: 14 },
+        sortie: { id: 'nexus-sortie', nom: 'Porte du Hall', x: -15, z: 15, l: 3.2, p: 1.2, h: 4.2, bouton: 'Retourner au Hall' },
+        stand: { l: 5, p: 3, h: 3 },
+        stands: [
+          { id: 'nexus-stand-cartes', nom: 'Combat de cartes', sur: 'Stand · Jeu de cartes', x: -11, z: -6,
+            texte: 'Le combat de cartes de WBC : contre un coach de ta division, un ami, ou l’ordinateur pour t’entraîner.', chiffres: [] as [string, string][],
+            modes: [
+              { id: 'classe', titre: 'Classé', ecran: '#amis' as string | null, direct: true },
+              { id: 'amis', titre: 'Entre amis', ecran: '#amis' as string | null, direct: false },
+              { id: 'ordi', titre: 'Ordinateur', ecran: '#rapide' as string | null, direct: false },
+            ] },
+          { id: 'nexus-stand-duel', nom: 'Cercle de Poussière', sur: 'Stand · Duel éclair', x: 0, z: -13, vedette: true,
+            texte: 'Le duel éclair sur la plage : touche la zone qui s’ouvre, la prise part. Le premier à 3 points.', chiffres: [['3', 'points'], ['45 s', 'chrono'], ['1 v 1', 'sur la plage']] as [string, string][],
+            modes: [
+              { id: 'classe', titre: 'Classé', ecran: null as string | null, direct: false },
+              { id: 'amis', titre: 'Entre amis', ecran: null as string | null, direct: false },
+              { id: 'ordi', titre: 'Ordinateur', ecran: null as string | null, direct: false },
+            ] },
+          { id: 'nexus-stand-d1', nom: 'D1 par équipe', sur: 'Stand · Championnat', x: 11, z: 3,
+            texte: 'Le championnat entre joueurs, par équipe de 5 : inscriptions, tours et classement des équipes.', chiffres: [['5', 'par équipe']] as [string, string][],
+            modes: [{ id: 'd1', titre: 'Championnat', ecran: '#championnat' as string | null, direct: false }] },
+          { id: 'nexus-stand-classement', nom: 'Classement', sur: 'Grand tableau', x: 11, z: -8,
+            texte: 'Tous les coachs, tes amis, ton pays et le Challenge du mois.', chiffres: [] as [string, string][],
+            modes: [{ id: 'voir', titre: 'Voir le classement', ecran: '#classement' as string | null, direct: false }] },
+        ] as { id: string; nom: string; sur: string; x: number; z: number; vedette?: boolean; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean }[] }[],
+        textes: { voir: 'Voir', bientot: 'Bientôt', entrer: 'Entrer', bientotTexte: 'Ce mode arrive bientôt dans le Nexus.', hall: 'Hall', hallAide: 'Retourner au Hall' },
+        // Les couleurs de la place (Minuit Doré) : fond, ciel, grille, soleil, lueur des stands.
+        couleurs: { fond: 0x07060f, ciel: 0x171032, horizon: 0x6b3a12, grille: 0xe8b64c, soleilHaut: '#fff3c4', soleilBas: '#e8902a', stand: 0x1a1626, or: 0xe8b64c },
+      },
     },
     // Le compteur « joueurs qui ont testé » (Corentin, 10/12/2026), en haut à droite du hall. Le chiffre vient du
     // vrai jeu, dans l'adresse (…/beta/?testeurs=123 ; `parametre` : le même nom que REGLES.betaTesteurs du vrai jeu) :
