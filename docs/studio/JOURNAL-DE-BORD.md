@@ -1443,3 +1443,17 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   hauteur nulle sans `flex:none` : à vérifier en capture, pas seulement au code ; (2) un message affiché derrière une
   fenêtre ouverte est invisible : l'afficher dans la fenêtre ; (3) 6 onglets tiennent sur un iPhone de 375 px en 10,5 px.
 - Rappel : main fusionné dans la branche (Le Tapis Libre), tests relancés : 2585 réussis, 0 échec.
+
+### 17/12/2026 (après-midi) · Studio WATW : le carnet de bord et les planches retrouvés par le père de Corentin
+- Reçus : le carnet de bord de Corentin tapé jour par jour (Europe 22/04-12/05/2014, Tachkent 09/2014, Tokyo 12/2014,
+  Canada-USA 03/2015, Dakar 10/2015) et 10 planches-photos (une par voyage, de 2014 à Brest 2016). Rangés en référence
+  privée dans studio-watw (`malle/sources-pere/`), jamais publiés tels quels.
+- Faits : `malle/CHRONOLOGIE.md` (dates croisées, qui était là) ; 37 fiches « carnet » dans la Malle de l'app (lues par
+  deux agents Sonnet, relues : aucun prénom, rien d'ajouté) ; la fiche Malle montre une citation exacte du carnet, que
+  Corentin valide une par une (« Je valide » / « Pas celle-là »).
+- Réglé : Bakou = bac de français ; lutte inuite et « Rocky Balboa » écrits sur les planches ; jeunes sumos avec les
+  filles confirmés. Corentin est passé à Lausanne le 24/04/2014 (la règle « jamais en Suisse » vise le Schwingen 2015).
+  À trancher : le coude (cassé en février d'après le carnet), l'argent en Ouzbékistan, le 26e pays (25 trouvés).
+- Leçons : (1) un agent a ajouté « ma ville » (Nice) qui n'est pas dans le carnet : relire chaque fiche contre la source,
+  même avec la consigne « rien d'inventé » ; (2) un nom de fichier peut mentir (« 15 » pour 2014) : se fier au document ;
+  (3) la fiche Malle affichait déjà « À vérifier » : capture d'écran avant d'ajouter un champ.
