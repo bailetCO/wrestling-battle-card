@@ -300,3 +300,7 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
 - 17/12/2026 : les Terrasses du Nexus (§ 9).
 - 17/12/2026 : chemins en lignes blanches, place agrandie, sol à grille autour du joueur et reflets (§ 9).
 - 17/12/2026 : intérieurs du Nexus, « Actions rapides » / « Entrer », club clandestin (§ 9).
+- 17/12/2026 (duel éclair en ligne, `src/page/duel/duel.css`) : l'écran du Cercle de Poussière est maintenant celui du jeu, rangé sous `.cp`.
+  Ajouts : le bouton ✕ rond (44 px, émail serti or ; retour sur la carte d'accueil, « quitter » pendant le duel, sous le score) ; le code
+  de salle en or (34 px, lettres espacées, contour émail) ; le champ du code (émail profond serti or, majuscules) ; l'éclat doré sur la
+  zone que l'autre prépare ; trois boutons sur la carte : le gros bouton orange prend toute la ligne du bas.

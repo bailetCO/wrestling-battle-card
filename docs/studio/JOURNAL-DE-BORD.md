@@ -1076,6 +1076,49 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   maintenant en douceur vers le sud de la place. **Leçon (texte)** : dans l'aperçu, une image chargée en 3D arrive d'abord
   vide puis remplacée : suivre chaque chargement de l'image, pas seulement le premier.
 - Le duel en ligne s'ouvrira par `ouvrirDuelEclair()` (pas une adresse #) : à brancher sur le stand quand il sera sur main.
+### 16/12/2026 — Le duel éclair à deux, étape A : les règles (discussion « Modes de combat 3D »)
+
+- Réponses de Corentin en QCM : le premier qui touche attaque, signe de 1 s, chaque toucher jugé chez celui qui touche, feinte = un
+  signe avec l'éclat doré, entre amis sans gain (le classé quand tous les nouveaux modes seront prêts), « Mon lutteur », largeur des
+  zones selon la division de chacun, fin de partie comme le combat au chrono. Adresse de l'écran : `ouvrirDuelEclair()`.
+- Fait sans copier la logique : les fonctions du duel prennent `qui` ; `vue(e, qui)` montre le duel à chacun comme s'il était le
+  joueur, pour que l'écran de la maquette serve tel quel. Le duel contre Malik ne change pas (ses 26 tests passent sans retouche).
+- **Leçon (robots)** : des robots trop parfaits mentent. Avec un doigt sans temps de réaction, deux bons joueurs se bloquaient sans fin
+  (une brillante bloquée 8 fois sur 10). Un robot doit avoir un temps pour toucher une zone qui apparaît n'importe où (≈ 0,4 s).
+- **Leçon (course)** : quand « le premier qui touche » gagne, tout ce qui accélère l'un est un avantage caché. Le niveau Redoutable
+  ouvrait ses zones plus vite : le Maître attaquait toujours le premier. Le rythme est maintenant le même pour les deux ; seule la
+  largeur suit la division.
+
+### 16/12/2026 — Le duel éclair à deux, étape B : le réseau (discussion « Modes de combat 3D »)
+
+- `duel-ligne.ts` sur le modèle du combat au chrono : l'hôte tranche, l'invité envoie ses gestes avec ce qu'il voyait. Aucun serveur.
+- **Leçon (mesurer à armes égales)** : un premier essai donnait l'invité gagnant 7 fois sur 10, et j'ai cru à un défaut du réseau. La
+  vraie cause : les deux robots n'avaient pas le même style (Contreur contre Technicien). Toujours comparer deux joueurs identiques.
+- **Leçon (la règle d'abord)** : j'ai essayé de corriger le retard du réseau dans les courses « premier qui touche » ; c'était contraire au
+  choix de Corentin (chacun est jugé sur ce qu'il voyait). Retiré. Ce qui manquait vraiment : laisser au geste le temps d'arriver (grâce
+  de 0,35 s, et 0,5 s pour rendre la main).
+
+### 17/12/2026 — Le duel éclair à deux, étape C : l'écran (discussion « Modes de combat 3D »)
+
+- La maquette contre Malik et le duel en ligne ont maintenant le même écran (`src/page/duel/`) ; chacun a son « pilote » (les règles
+  sur le téléphone, ou le réseau). La maquette ne garde que sa carte (style, niveau de Malik).
+- **Leçon (essayer seul ce qui se joue à deux)** : une page d'artifact ne peut joindre aucun relais. Pour que Corentin essaie le duel
+  en ligne sur un seul iPhone, l'hôte tourne dans la page, joué par un robot, derrière un faux réseau : c'est le vrai code du jeu.
+- **Leçon (essai par l'écran)** : le robot de l'essai touche la zone qui brille à l'écran (`.cp-zone[data-couleur="brillant"]`), comme
+  un doigt ; il trouve ce que l'état seul ne montre pas (une zone cachée, un bouton qui ne répond pas).
+- L'aperçu complet du jeu dépasse déjà 23 Mo (26,7 Mo avant ce lot) : il ne peut plus être publié en un seul artifact. À signaler.
+
+### 17/12/2026 — Le duel en ligne, retours du premier essai sur iPhone (discussion « Modes de combat 3D »)
+
+- Corentin : « l'ordinateur est trop rapide », « je n'ai pas le temps de défendre », « il faudrait une vibration ». Fait : robot humain par
+  niveau, défense en ligne +30 %, retour du toucher (vibration, éclair, son), toucher à côté ignoré, une ratée arrête la défense, contre à
+  2 zones, et sa nouvelle idée : la combinaison d'attaque (2 zones dorées après la première pour viser les deux épaules).
+- **Leçon (robots calés sur un vrai doigt)** : mes robots touchaient une zone qui apparaît en 0,38 s ; un pouce sur iPhone met plutôt
+  0,5 à 0,8 s. Les équilibres mesurés avant étaient trop optimistes. Les robots des tests ont maintenant 0,5 s.
+- **Leçon (une étape d'écran = une liste à tenir)** : la nouvelle étape « combo » manquait dans la liste des étapes où le temps avance :
+  le duel contre Malik se figeait. Trouvé par l'essai automatique (photo + état), pas par les tests des règles.
+- **Leçon (un toucher qui finit tout)** : la combinaison finie au toucher n'était jugée qu'au pas de temps suivant ; un essai qui avance
+  de 0 seconde tournait en rond. On juge maintenant au toucher même.
 
 ### 15/12/2026 — Mention « Publicité » et compteur des stands des marques (discussion « business club »)
 - Fait : mention « Publicité · marque » sur les stands, les forains, l'annonce Nemea, l'onglet Marques & Sponsors et les
