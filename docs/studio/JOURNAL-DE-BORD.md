@@ -1062,6 +1062,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   points de chaque prise à ce qu'on voit (le dos touche, ou non). Le tour de hanche contré fait tomber le marqueur le premier : pas joué.
 - **Leçon (caméra)** : fixe, l'un des deux finit devant l'autre et le cache. Elle tourne doucement autour d'eux pour les garder côte à
   côte, sans jamais changer de côté ; le joystick se lit dans le sens de l'écran.
+- **Leçon (téléphone à l'horizontale)** : une page qui exige l'horizontale bloque le joueur si l'application ne tourne pas. Tenu
+  debout, tout l'écran est couché d'un quart de tour (taille et rotation posées par la page, doigt recalculé, fenêtres tournées à part).
+- Maquette : https://claude.ai/artifact/BqJsbDmLo5aBAstSDc2cw3.
 - **Point fragile** : le retournement et le relevé au sol n'ont pas de mouvement filmé (les deux corps roulent ensemble). À tourner.
 - **À décider par Corentin après l'essai iPhone** : l'arraché (celui qui lance touche le tapis du dos avant l'autre : 4 points
   aujourd'hui, comme en lutte libre) ; la vitesse, la lisibilité des attaques, la taille des boutons.

@@ -205,7 +205,8 @@ boutons de gestes, barre d'équilibre), à notre façon, sans rien copier. Ses c
 Libre » ; les 7 gestes de la vidéo plus nos prises filmées, tous ouverts pour tester (ensuite : le type du lutteur ouvre des gestes,
 son niveau augmente ses chances) ; règles de la vraie lutte libre, Folkstyle à l'étape 2 ; lutte au sol, endurance, Grande Prise,
 ralenti sur les chutes, scènes 20 % plus rapides, bras levé puis scène du gagnant et du perdant.
-Étape 1 faite : maquette privée (`outils/tapis-libre/`, `node outils/tapis-libre/construire.mjs`), règles `src/moteur/tapis-libre.ts`,
+Étape 1 faite : maquette privée (https://claude.ai/artifact/BqJsbDmLo5aBAstSDc2cw3, même lien à chaque version ; `outils/tapis-libre/`,
+`node outils/tapis-libre/construire.mjs`, on ne publie que les fichiers utiles : le script, le style, les 6 modèles de la salle et les prises jouées), règles `src/moteur/tapis-libre.ts`,
 scène `src/monde/scene-tapis-libre.ts`, `tests/tapis-libre.test.ts`. L'ancien combat au chrono (`combat-chrono.ts`,
 `combat-tapis.ts`) n'est pas touché. Règles : CAHIER, « Tapis Libre ». À filmer un jour : le retournement et le relevé au sol.
 
