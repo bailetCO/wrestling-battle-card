@@ -1323,3 +1323,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   bien son corps, pas seulement son étiquette.
 - Visite de Darius : les autres boutons sont cachés pendant la visite (rien ne couvre sa bulle) et reviennent à la fin (classes
   `monde-visite` et `nexus-visite`, nexus.css).
+- Visite de Darius : sa bulle passe sous lui, à hauteur de la taille, la pointe vers le haut, texte en 14 px (`dire(…, dessous)`) :
+  le centre et le haut de l'écran restent libres pour voir ce qu'il montre.

@@ -170,3 +170,6 @@ body.nexus-visite :is(.bouton-bug, .monde-bulle, .monde-ciel, .monde-holo, .mond
   visibility: hidden !important; pointer-events: none !important;
 }
 #monde-scene .monde-replique { z-index: 40; }
+/* La bulle de Darius pendant la visite : sous lui, la pointe vers le haut ; texte un peu plus petit (le centre reste visible). */
+.monde-replique.dessous { max-width: min(300px, calc(100vw - 32px)); font-size: 14px; line-height: 1.3; }
+.monde-replique.dessous::after { top: -8px; bottom: auto; border: 8px solid transparent; border-top: 0; border-bottom-color: #fff8e6; }

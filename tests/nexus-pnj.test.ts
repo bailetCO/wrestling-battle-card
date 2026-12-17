@@ -30,7 +30,10 @@ test('Darius : sur la place, il propose sa visite ; chaque arrêt est un endroit
     assert.equal(hauteurNexus(d2.x, d2.z), hauteurNexus(e.x, e.z), 'Darius au même étage que le joueur');
   }
   // Il parle dans sa bulle (comme les personnages du monde), pas dans une fenêtre.
-  assert.match(readFileSync('src/page/ecrans/monde.ts', 'utf8'), /enCours\?\.amener\(D\.id, e\.x \+ D\.pres\.dx, e\.z \+ D\.pres\.dz\);\n  enCours\?\.dire\(D\.id, e\.texte, D\.bulleMs\)/);
+  assert.match(readFileSync('src/page/ecrans/monde.ts', 'utf8'), /enCours\?\.amener\(D\.id, e\.x \+ D\.pres\.dx, e\.z \+ D\.pres\.dz\);\n  enCours\?\.dire\(D\.id, e\.texte, D\.bulleMs, true\)/);
+  // Sa bulle passe sous lui, la pointe vers le haut : le centre de l'écran reste visible.
+  assert.match(readFileSync('src/monde/scene.ts', 'utf8'), /if \(repliqueDe\.dessous\)/);
+  assert.match(readFileSync('src/page/nexus.css', 'utf8'), /\.monde-replique\.dessous::after \{ top: -8px;/);
   // L'accueil et la visite sont branchés dans l'écran du monde.
   const monde = readFileSync('src/page/ecrans/monde.ts', 'utf8');
   assert.match(monde, /auNexus\(c, id\); setTimeout\(\(\) => accueilNexus\(id\)/);

@@ -4547,7 +4547,7 @@ export const REGLES = {
         // joueur est posé et Darius vient se placer devant lui (`pres`). Il reste ensuite près du socle pour la refaire.
         darius: {
           id: 'nexus-darius', nom: 'Darius', x: 4.6, z: 3.4, modele: 'darius',
-          pres: { dx: -1.6, dz: -2.2 }, bulleMs: 120000, // pendant la visite, il se tient là, devant le joueur ; sa bulle reste tant qu'on n'a pas touché « Suivant »
+          pres: { dx: -1.6, dz: -2.2 }, bulleMs: 120000, bulleBas: 196, // sa bulle, sous lui, s'arrête à `bulleBas` px du bas (au-dessus de ses boutons) // pendant la visite, il se tient là, devant le joueur ; sa bulle reste tant qu'on n'a pas touché « Suivant »
           texte: 'Bienvenue dans le Nexus, Coach ! C’est le monde en ligne de WBC : chaque mode de combat a son stand. Tu veux que je te fasse visiter ?',
           boutons: { visiter: 'Fais-moi visiter', plusTard: 'Plus tard', suivant: 'Suivant', fin: 'Merci, Darius' },
           visite: [

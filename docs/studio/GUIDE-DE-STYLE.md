@@ -276,6 +276,8 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   mannequins d'entraînement (rouge et bleu) enchaînent les prises en boucle.
   Pendant la visite de Darius, seuls le monde, sa bulle et sa barre de boutons (Minuit Doré, en bas) restent à l'écran : tous les
   autres boutons (cadeau, coffre, JARVIS, menus, gros bouton, bouton de test…) sont cachés et reviennent à la fin.
+  Sa bulle se place sous lui (à hauteur de la taille), la pointe vers le haut, texte 14 px, 300 px de large au plus : le centre de
+  l'écran reste libre pour ce qu'il montre.
 
 ---
 
