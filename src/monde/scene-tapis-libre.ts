@@ -191,14 +191,12 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     return { x: ((p3.x + 1) / 2) * conteneur.clientWidth, y: ((1 - p3.y) / 2) * conteneur.clientHeight };
   };
 
-  // Les éclats (Corentin, 17/12) : un anneau qui s'ouvre aux pieds du lutteur et son corps qui s'illumine un instant. Or : réussi ;
+  // Les éclats (Corentin, 17/12) : le corps du lutteur s'illumine un instant et un anneau s'ouvre à ses pieds (pas de rayon de lumière
+  // autour de lui : seul son avatar brille). Or : réussi ;
   // rouge : raté ou subi ; bleu : bloqué (le bouclier). Et l'anneau d'or sous l'adversaire à prendre maintenant (« il brille »).
   const TONS: Record<string, number> = { or: 0xffd166, rouge: 0xff4654, bleu: 0x6fb0ff };
   const anneauDe = (couleur: number) => { const a = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.66, 48), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); a.rotation.x = -Math.PI / 2; a.position.y = 0.02; a.renderOrder = 2; scene.add(a); return a; };
-  // L'aura : une colonne de lumière autour du corps, pleine en bas, qui s'efface vers le haut.
-  const degrade = toile(4, 64, (g) => { const d = g.createLinearGradient(0, 0, 0, 64); d.addColorStop(0, 'rgba(255,255,255,0)'); d.addColorStop(0.55, 'rgba(255,255,255,.35)'); d.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = d; g.fillRect(0, 0, 4, 64); });
-  const auraDe = () => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.5, 1.7, 28, 1, true), new THREE.MeshBasicMaterial({ map: degrade, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false })); a.renderOrder = 3; a.visible = false; scene.add(a); return a; };
-  const eclats = [0, 1].map(() => ({ anneau: anneauDe(0xffffff), aura: auraDe(), depuis: -9, couleur: 0xffffff, matieres: null as THREE.MeshStandardMaterial[] | null, origines: [] as { c: THREE.Color; i: number }[] }));
+  const eclats = [0, 1].map(() => ({ anneau: anneauDe(0xffffff), depuis: -9, couleur: 0xffffff, matieres: null as THREE.MeshStandardMaterial[] | null, origines: [] as { c: THREE.Color; i: number }[] }));
   const halo = anneauDe(0xffc23a); halo.geometry.dispose(); halo.geometry = new THREE.RingGeometry(0.56, 0.68, 48); (halo.material as THREE.MeshBasicMaterial).blending = THREE.NormalBlending; let brille: Qui | null = null;
   const ECLAT_S = 0.8;
   const animerEclats = () => {
@@ -207,8 +205,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
       if (!x.matieres && L.pantin) { const vus = new Set<THREE.MeshStandardMaterial>(); L.g.traverse((o) => { const mm = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && (mm as THREE.MeshStandardMaterial).emissive) vus.add(mm); }); x.matieres = [...vus]; x.origines = x.matieres.map((mm) => ({ c: mm.emissive.clone(), i: mm.emissiveIntensity })); }
       x.matieres?.forEach((mm, n) => { if (k > 0) { mm.emissive.setHex(x.couleur); mm.emissiveIntensity = 1.5 * k; } else { mm.emissive.copy(x.origines[n].c); mm.emissiveIntensity = x.origines[n].i; } });
       const mat = x.anneau.material as THREE.MeshBasicMaterial; mat.opacity = calme ? 0 : k * 0.9; x.anneau.visible = k > 0;
-      const aura = x.aura.material as THREE.MeshBasicMaterial; aura.opacity = calme ? 0 : k * 0.85; x.aura.visible = k > 0 && !calme;
-      if (k > 0 && montre[j]) { const b = bassinDe(montre[j]!), g = doux(age / ECLAT_S); x.anneau.position.set(b.x, 0.02, b.z); x.anneau.scale.setScalar((0.7 + 1.3 * g) * m); x.aura.position.set(b.x, 0.85 * m * (1 + 0.25 * g), b.z); x.aura.scale.set((1 + 0.35 * g) * m, (1 + 0.25 * g) * m, (1 + 0.35 * g) * m); }
+      if (k > 0 && montre[j]) { const b = bassinDe(montre[j]!), g = doux(age / ECLAT_S); x.anneau.position.set(b.x, 0.02, b.z); x.anneau.scale.setScalar((0.7 + 1.3 * g) * m); }
     });
     const hm = halo.material as THREE.MeshBasicMaterial; halo.visible = brille !== null && !!montre[brille ?? 0];
     if (halo.visible) { const b = bassinDe(montre[brille!]!); halo.position.set(b.x, 0.02, b.z); halo.scale.setScalar((1.05 + (calme ? 0 : 0.12 * Math.sin(heure * 7))) * m); hm.opacity = 0.75; }
@@ -224,7 +221,6 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   const GOUTTES = Math.max(...EF.gouttes), boule = new THREE.SphereGeometry(1, 8, 6), tache = new THREE.CircleGeometry(1, 14);
   const gouttes = Array.from({ length: GOUTTES }, () => { const g = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>(boule, new THREE.MeshBasicMaterial({ color: 0xffc23a, transparent: true, opacity: 0, depthWrite: false, fog: false })); g.visible = false; g.renderOrder = 2; scene.add(g); return { g, v: new THREE.Vector3(), pose: -1, taille: 0.05 }; });
   const projecteur = new THREE.SpotLight(0xfff1d0, 0, 0, 0.42, 0.55, 0); projecteur.position.set(0, 7 * m, 0); scene.add(projecteur, projecteur.target);
-  const faisceau = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * m, 2.3 * m, 7 * m, 32, 1, true), new THREE.MeshBasicMaterial({ map: degrade, color: 0xffe9b0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false })); faisceau.visible = false; faisceau.renderOrder = 3; scene.add(faisceau);
   const N_OR = 70, orPos = new Float32Array(N_OR * 3), orGeo = new THREE.BufferGeometry(); orGeo.setAttribute('position', new THREE.BufferAttribute(orPos, 3));
   const poudre = new THREE.Points(orGeo, new THREE.PointsMaterial({ color: 0xffd166, size: 0.06 * m, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); poudre.frustumCulled = false; poudre.visible = false; scene.add(poudre);
   /** L'enveloppe d'un effet : il monte vite, tient, puis s'en va (0 à 1). */
@@ -256,10 +252,9 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
         if (x.g.position.y <= 0.012) { x.pose = heure; x.g.position.y = 0.012 + (x.taille % 0.01); x.g.geometry = tache; x.g.rotation.x = -Math.PI / 2; x.g.scale.set(x.taille * 2.6, x.taille * (1.6 + (x.taille * 97) % 2), 1); x.g.rotation.z = x.taille * 400; }
       } else { const t = (heure - x.pose) / 2.4; mat.opacity = t < 0.5 ? 0.9 : Math.max(0, 0.9 * (1 - (t - 0.5) / 0.5)); if (t >= 1) x.g.visible = false; }
     }
-    // Le projecteur : son faisceau, sa lumière, la poussière d'or qui monte.
+    // Le projecteur : sa lumière sur les lutteurs (pas de faisceau visible : Corentin, 17/12), la poussière d'or qui monte.
     const scene3 = n >= 2 && EF.projecteur[n] ? enveloppe(age, EF.sombreS[n], 0.12, 0.5) : 0;
     projecteur.intensity = 5.5 * scene3; projecteur.position.set(coup.x, 7 * m, coup.z); projecteur.target.position.set(coup.x, 0, coup.z);
-    faisceau.visible = scene3 > 0 && !calme; if (faisceau.visible) { faisceau.position.set(coup.x, 3.5 * m, coup.z); (faisceau.material as THREE.MeshBasicMaterial).opacity = 0.16 * scene3; }
     poudre.visible = scene3 > 0 && !calme;
     if (poudre.visible) { for (let i = 0; i < N_OR; i++) orPos[i * 3 + 1] += (0.25 + (i % 5) * 0.08) * m * dt; (orGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true; (poudre.material as THREE.PointsMaterial).opacity = 0.9 * scene3; }
     return scene3;
@@ -366,7 +361,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   return {
     prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...GARDES.map(prechargerPrise)]).then(() => { for (const c of charger) void prechargerPrise(c); }),
     montrer: image,
-    effet: (qui, ton) => { if (TONS[ton] === undefined) return; const x = eclats[qui]; x.depuis = heure; x.couleur = TONS[ton]; (x.anneau.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); (x.aura.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); },
+    effet: (qui, ton) => { if (TONS[ton] === undefined) return; const x = eclats[qui]; x.depuis = heure; x.couleur = TONS[ton]; (x.anneau.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); },
     briller: (qui) => { brille = qui; },
     impact: frapper,
     lieuImpact: () => { p3.set(coup.x, 0.45 * m, coup.z).project(camera); return { x: ((p3.x + 1) / 2) * conteneur.clientWidth, y: ((1 - p3.y) / 2) * conteneur.clientHeight }; },

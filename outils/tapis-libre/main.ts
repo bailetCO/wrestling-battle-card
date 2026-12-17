@@ -60,7 +60,7 @@ const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu
 /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
 const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'] };
 // ---------- Une prise réussie : l'arrêt doré, l'éclaboussure, le coup de projecteur ----------
-const EF = C.effets, sceneEl = id('scene'), eclair = id('eclair'), traits = id('traits'), claque = id('claque');
+const EF = C.effets, sceneEl = id('scene'), eclair = id('eclair'), claque = id('claque');
 const calme = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 /** Secondes d'arrêt sur image encore à tenir : le combat ne bouge pas, les effets continuent. */
 let gel = 0, cinema = 0;
@@ -70,11 +70,10 @@ function frapper(qui: Qui, points: number, raison: string) {
   const n = niveauEffet(points, raison); if (!n) return;
   scene.impact(qui, n); gel = EF.arretS[n];
   const p = scene.lieuImpact(), X = `${p.x.toFixed(0)}px`, Y = `${p.y.toFixed(0)}px`;
-  for (const x of [eclair, traits]) { x.style.setProperty('--x', X); x.style.setProperty('--y', Y); }
+  eclair.style.setProperty('--x', X); eclair.style.setProperty('--y', Y);
   if (!calme) {
-    // L'éclair, les traits de vitesse, et l'image qui tremble : de plus en plus fort avec le niveau.
+    // L'éclair et l'image qui tremble : de plus en plus fort avec le niveau (pas de rayons : seul l'avatar du lutteur s'illumine).
     eclair.animate([{ opacity: 0.25 + 0.2 * n }, { opacity: 0 }], { duration: 160 + 90 * n, easing: 'ease-out' });
-    traits.animate([{ opacity: 0.35 + 0.2 * n, transform: 'scale(.55) rotate(0deg)' }, { opacity: 0, transform: 'scale(1.25) rotate(4deg)' }], { duration: 260 + 110 * n, easing: 'cubic-bezier(.2,.7,.3,1)' });
     const A = EF.secoussePx[n], pas = 9, images = Array.from({ length: pas + 1 }, (_, i) => { const k = 1 - i / pas, a = i * 2.4; return { transform: `translate(${(Math.sin(a) * A * k).toFixed(1)}px, ${(Math.cos(a * 1.3) * A * k * 0.8).toFixed(1)}px)` }; });
     sceneEl.animate(images, { duration: EF.secousseS[n] * 1000, easing: 'linear' });
   }

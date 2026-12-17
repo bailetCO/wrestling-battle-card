@@ -1125,3 +1125,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   ses chiffres sont dans `REGLES.combat3d.tapisLibre.effets` : on règle sans toucher au code.
 - **À faire un jour** : le son (un coup sourd à l'arrêt, une montée pour le projecteur) ; il pèse autant que l'image dans la sensation.
 
+### 17/12/2026 — Le Tapis Libre, version 6 : sans rayons de lumière
+
+- Corentin garde tous les effets de la version 5 sauf les rayons de lumière : la colonne autour du lutteur et le faisceau du
+  projecteur sont retirés. Seul l'avatar du lutteur s'illumine (or, rouge, bleu). **Leçon** : un effet qui entoure le lutteur le
+  cache ; ce qui doit briller, c'est lui.
+
