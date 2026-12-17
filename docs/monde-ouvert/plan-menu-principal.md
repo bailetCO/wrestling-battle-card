@@ -117,13 +117,15 @@ l'organisation montrée, mais à nous :
 - Les cartes WBC sont présentes partout : la carte du lutteur sur le menu, les boosters gagnés dans l'aventure.
 - L'aventure reste gratuite ; la boutique vend du style, pas l'histoire.
 - Tout en français, avec la voix de JARVIS et de Darius pour guider.
-- Le menu se tient debout, comme le reste du jeu (ou à l'horizontale si Corentin le choisit).
+- Le menu se joue à l'horizontale (choix de Corentin), comme Tapis Libre.
 
-## 4. Points à décider (QCM à poser à Corentin avant l'étape 1)
-- Le sens du téléphone pour le menu : debout (comme le jeu aujourd'hui) ou à l'horizontale (comme SKRAP et Tapis Libre).
-- Ce qu'on voit à l'ouverture : toujours le menu, ou le menu seulement à la première ouverture du jour.
-- Les 4 tuiles moyennes du menu.
-- L'ordre des étapes 2 à 5.
+## 4. Décisions de Corentin (17/12/2026)
+- **À l'horizontale** : le menu principal (et les écrans Aventure et En ligne) se jouent téléphone couché, comme
+  Tapis Libre : si le téléphone est tenu debout, la page se couche d'un quart de tour. Les tuiles sont côte à côte.
+- **À chaque ouverture** : le menu d'abord, avec un gros bouton « Reprendre l'aventure » (la mission en cours).
+- **Les 4 tuiles moyennes** : Ma collection, Boutique, Événements, Entraînement.
+- **Lancement plus tard**, quand les autres chantiers sont fusionnés. Reste à décider à ce moment-là : l'ordre des
+  étapes 2 à 5.
 
 ## 5. Publier sur l'App Store (question de Corentin)
 Oui, c'est possible quand le jeu sera abouti. Aujourd'hui, WBC est une application web (on l'ouvre dans le navigateur
