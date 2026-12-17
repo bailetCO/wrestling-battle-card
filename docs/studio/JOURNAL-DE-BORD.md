@@ -1069,3 +1069,23 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **À décider par Corentin après l'essai iPhone** : l'arraché (celui qui lance touche le tapis du dos avant l'autre : 4 points
   aujourd'hui, comme en lutte libre) ; la vitesse, la lisibilité des attaques, la taille des boutons.
 
+### 17/12/2026 — Le Tapis Libre, version 2 (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Essai de Corentin sur iPhone : on se déplace et les boutons répondent, mais « je me fais contrer ou bloquer à chaque fois » et le sol
+  n'était pas compris. Ses demandes et ses choix sont dans `plan-combats-3d.md` (lot 5) ; les règles dans le CAHIER (« Tapis Libre »).
+- **Erreur (réglage)** : une double jambe ne passait qu'une fois sur quatre sur un adversaire en équilibre, et rien à l'écran ne disait
+  qu'il fallait préparer. Les robots gagnaient parce qu'ils « savaient » ; un joueur qui découvre, non. **Réparation** : un robot
+  « débutant » et un robot « suit les conseils » sont devenus des tests (le débutant doit gagner au moins 3 fois sur 4 au niveau 1),
+  et l'écran dit quoi faire (voyants, bouton conseillé, phrase d'une ligne, adversaire qui brille).
+- **Leçon (interface)** : sept boutons et deux défenses à choisir en une demi-seconde, c'est trop pour une première partie. Trois
+  boutons dont le geste dépend de la distance, une défense automatique, et le même jeu en dessous : la profondeur reste (préparer,
+  enchaîner tirade de bras et ceinture arrière, gérer l'équilibre), la prise en main devient simple. La défense à la main est un réglage.
+- **Leçon (sol)** : deux boutons et une règle de moment cachée, personne ne comprend. Une jauge, un curseur, une zone dorée, un bouton.
+- **Leçon (jamais de téléportation)** : toute remise en place se joue (se relever, marcher, signe de l'arbitre), chrono arrêté. Un
+  test mesure qu'aucun lutteur ne saute d'une image à l'autre pendant un replacement.
+- **Compétence** : la marche des personnages du monde (`animations.ts`, `animateurDe`) sert aussi aux lutteurs et à l'arbitre ; on la
+  lance pendant la marche et on l'arrête pour rendre la main aux poses de lutte.
+- **Compétence** : les atouts (attaque, défense) d'un lutteur multiplient ses chances ; aujourd'hui le niveau de l'ordinateur, demain
+  la carte. L'ordinateur joue avec les mêmes boutons et la même défense que le joueur.
+- **Reste** : le premier combat guidé, quand Corentin aura validé ces commandes ; puis le Folkstyle.
+

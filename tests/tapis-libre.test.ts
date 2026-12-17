@@ -179,6 +179,8 @@ test('les atouts : l’attaque de l’un contre la défense de l’autre (le niv
 test('chaque geste coûte de l’endurance', () => {
   const e = face(); geste(e, 0, 'double-jambe'); assert.equal(e.l[0].endurance, 100 - C.attaques['double-jambe'].cout);
   const f = face(); geste(f, 0, 'feinte'); assert.equal(f.l[0].endurance, 100 - C.preparer.feinte.cout);
+  // Les pré-actions réussissent selon leur chance, les atouts et la fatigue.
+  assert.ok(Math.abs(chancePreparer(face(1), 0, 'snap') - C.preparer.snap.chance) < 1e-9); const g = face(1); g.l[0].endurance = 10; assert.ok(chancePreparer(g, 0, 'snap') < C.preparer.snap.chance);
 });
 
 // ---------- Préparer ----------

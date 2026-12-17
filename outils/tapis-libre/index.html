@@ -23,8 +23,6 @@
     </div>
   </header>
   <button type="button" class="tl-rond tl-pause" id="pause" aria-label="Pause"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="#f6d27a" stroke-width="4" stroke-linecap="round"/></svg></button>
-  <button type="button" class="tl-choix-prise" id="choix-prise" aria-label="Changer de projection"><small>Projection</small><b id="nom-prise">Tour de hanche</b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#f6d27a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-
   <!-- Au-dessus de chaque lutteur : son équilibre, et l'élan de son attaque (la fin dorée : le moment du contre). -->
   <div class="tl-tete tl-tete-toi" id="tete0" aria-hidden="true"><span class="tl-elan"><i></i><u></u></span><span class="tl-equilibre"><i></i></span><em>Équilibre</em></div>
   <div class="tl-tete tl-tete-lui" id="tete1" aria-hidden="true"><strong id="alerte"></strong><span class="tl-elan"><i></i><u></u></span><span class="tl-equilibre"><i></i></span></div>
@@ -34,18 +32,15 @@
   <div class="tl-manche" id="manche" aria-label="Déplacement"><div class="tl-socle" id="socle"><i id="pouce"></i></div></div>
 
   <div class="tl-gestes" id="gestes" role="group" aria-label="Gestes">
-    <button type="button" class="tl-geste tl-gros" data-geste="double-jambe" style="--a:0;--r:0"><span>Double<br>jambe</span></button>
-    <button type="button" class="tl-geste" data-geste="simple-jambe" style="--a:180;--r:1"><span>Simple<br>jambe</span></button>
-    <button type="button" class="tl-geste tl-def" data-geste="post" style="--a:135;--r:1"><span>Bloquer</span></button>
-    <button type="button" class="tl-geste tl-def" data-geste="sprawl" style="--a:90;--r:1"><span>Sprawl</span></button>
-    <button type="button" class="tl-geste" data-geste="feinte" style="--a:168;--r:2"><span>Feinte</span></button>
-    <button type="button" class="tl-geste" data-geste="snap" style="--a:142;--r:2"><span>Claquer<br>la tête</span></button>
-    <button type="button" class="tl-geste tl-proj" data-geste="projection" id="projection" style="--a:116;--r:2"><i></i><span>Projection</span></button>
+    <button type="button" class="tl-geste tl-gros" data-bouton="jambes" style="--a:0;--r:0"><u></u><small>Jambes</small><span></span></button>
+    <button type="button" class="tl-geste tl-gros" data-bouton="projection" id="projection" style="--a:90;--r:1"><i></i><u></u><small>Projection</small><span></span></button>
+    <button type="button" class="tl-geste tl-gros" data-bouton="preparer" style="--a:180;--r:1"><u></u><small>Pré-action</small><span></span></button>
+    <button type="button" class="tl-geste tl-def tl-expert" data-geste="post" style="--a:124;--r:2"><span>Bloquer</span></button>
+    <button type="button" class="tl-geste tl-def tl-expert" data-geste="sprawl" style="--a:146;--r:2"><span>Sprawl</span></button>
   </div>
-  <div class="tl-sol" id="sol" role="group" aria-label="Gestes au sol">
-    <span class="tl-elan tl-elan-sol" id="elan-sol"><i></i><u></u></span>
-    <button type="button" class="tl-geste tl-def tl-moyen" id="sol-defense"><span>Bloquer</span></button>
-    <button type="button" class="tl-geste tl-gros" id="sol-attaque"><span>Retourner</span></button>
+  <div class="tl-sol" id="sol" role="group" aria-label="Au sol">
+    <div class="tl-jauge" id="jauge" aria-hidden="true"><u id="jauge-zone"></u><i id="jauge-curseur"></i></div>
+    <button type="button" class="tl-geste tl-gros tl-sol-bouton" id="sol-bouton"><span>Retourner</span></button>
   </div>
   <p class="tl-aide" id="aide"></p>
 
@@ -54,8 +49,11 @@
     <p class="tl-sur" id="sur">Lutte libre</p>
     <h1 id="titre">Tapis Libre</h1>
     <p class="tl-texte" id="texte"></p>
-    <p class="tl-etiquette" id="nom-niveau">L’ordinateur</p>
-    <div class="tl-choix" id="niveaux" role="group" aria-labelledby="nom-niveau"></div>
+    <div class="tl-reglages">
+      <div><p class="tl-etiquette" id="nom-niveau">L’ordinateur</p><div class="tl-choix" id="niveaux" role="group" aria-labelledby="nom-niveau"></div></div>
+      <div><p class="tl-etiquette" id="nom-defense">Ta défense</p><div class="tl-choix tl-deux" id="defenses" role="group" aria-labelledby="nom-defense"></div></div>
+    </div>
+    <p class="tl-phrase" id="phrase-defense"></p>
     <div class="tl-boutons"><button type="button" class="tl-secondaire" id="ouvrir-regles">Règles</button><button type="button" class="tl-gemme" id="lancer">Lutter</button></div>
   </section>
   <dialog class="tl-fenetre" id="menu" aria-labelledby="titre-menu">
@@ -66,14 +64,14 @@
     <h2 id="titre-regles">Comment on gagne</h2>
     <ul>
       <li><b>Le combat.</b> Deux périodes de 3 minutes. 10 points d’écart : victoire tout de suite. Un tombé : victoire aussi.</li>
-      <li><b>Les jambes.</b> Simple jambe et double jambe, de loin : 2 points. Elles passent mieux quand l’autre a perdu l’équilibre.</li>
-      <li><b>Les projections.</b> De près : 4 points. Prépare-les : claque sa tête ou feinte d’abord.</li>
-      <li><b>Te défendre.</b> Il part aux jambes : <em>Sprawl</em>. Il vient te projeter : <em>Bloquer</em>. Au tout dernier moment (barre dorée) : tu le contres, 2 points.</li>
-      <li><b>La feinte.</b> S’il défend dans le vide, il perd l’équilibre : attaque tout de suite.</li>
-      <li><b>Au sol.</b> Dessus : retourne-le (2 points). Dessous : relève-toi. Chacun peut bloquer l’autre.</li>
-      <li><b>L’endurance.</b> Tout coûte. Fatigué, tu rates plus, et tu risques le tombé.</li>
+      <li><b>Les voyants.</b> Chaque bouton a une lumière : <em class="v">verte</em>, ça passe souvent ; <em class="o">orange</em>, une fois sur deux ; <em class="r">rouge</em>, rarement. Le bouton conseillé s’entoure d’or.</li>
+      <li><b>Pré-action.</b> Feinte de loin, tirade de bras de près, tête claquée au contact. Réussie, il est « ouvert » : attaque tout de suite.</li>
+      <li><b>Jambes.</b> Double jambe de près, simple jambe de plus loin : 2 points.</li>
+      <li><b>Projection.</b> De près : 4 points. Elle ne passe presque jamais sans pré-action.</li>
+      <li><b>La défense.</b> Elle est automatique : garde ton équilibre et ton endurance. Tu peux aussi t’écarter : il attaque dans le vide.</li>
+      <li><b>Au sol.</b> Touche quand le curseur passe dans la zone dorée. Dessus : tu le retournes (2 points). Dessous : tu te relèves.</li>
+      <li><b>Le tapis.</b> Un pied hors du cercle rouge : 1 point pour l’autre. 30 secondes sans attaquer : passivité.</li>
       <li><b>La Grande Prise.</b> Sa jauge monte avec tes réussites. Pleine : ta projection passe à coup sûr, 5 points.</li>
-      <li><b>La passivité.</b> 30 secondes sans attaquer : avertissement, puis 1 point pour l’autre. Poussé hors du tapis : 1 point.</li>
     </ul>
     <button type="button" class="tl-gemme" id="fermer-regles">Compris</button>
   </dialog>

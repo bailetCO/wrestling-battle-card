@@ -3214,39 +3214,56 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     Malik (Épique, Légendaire, Champion du Monde selon sa force).
   - Règles : `src/moteur/duel-eclair.ts` (écrites pour deux côtés : en ligne, les zones de défense seront celles de l'autre joueur),
     chiffres : `REGLES.combat3d.duel`.
-- **Tapis Libre, la lutte libre en déplacement libre** (lot 5, version 1 du 17/12/2026 ; maquette privée, pas encore dans le jeu ;
-  téléphone **à l'horizontale**). Inspiré d'un jeu mobile de lutte vu en vidéo : on en reprend la façon de jouer, rien d'autre.
+- **Tapis Libre, la lutte libre en déplacement libre** (lot 5, version 2 du 17/12/2026, d'après les retours de Corentin après son essai
+  sur iPhone ; maquette privée, pas encore dans le jeu ; téléphone **à l'horizontale**). Inspiré d'un jeu mobile de lutte vu en vidéo :
+  on en reprend la façon de jouer, rien d'autre.
   - **Le combat** : deux périodes de 3 minutes. **10 points d'écart** : victoire tout de suite. À la fin du temps : le plus de points ;
     à égalité, la plus grosse prise, puis le dernier point ; à 0-0, **point en or**. Un **tombé** : victoire.
-  - **Se déplacer** : un joystick (à gauche). Les deux lutteurs se font toujours face ; on ne se traverse pas, on ne sort pas du tapis
-    tout seul. Le tapis : 9 m, zone rouge de 1 m, cercle d'or au centre.
-  - **Attaquer** (boutons à droite) : chaque attaque a sa distance et un **élan** pendant lequel l'autre peut réagir.
-    Simple jambe et double jambe, de loin : **2 points** (amenée au sol). Projections, de près : tour de hanche, bras roulé, arraché,
-    soulevé : **4 points** (le dos de l'autre touche le tapis) ; ceinture arrière : 2 points (elle finit à plat ventre).
+  - **Se déplacer** : un joystick (à gauche). Les deux lutteurs se font toujours face ; on ne se traverse pas, et l'on ne pousse pas
+    l'autre en marchant sur lui. Le tapis : 9 m, zone rouge de 1 m, cercle d'or au centre.
+  - **La sortie** : un pied hors du cercle rouge : **1 point pour l'autre**.
+  - **Le replacement** (sortie, arbitre qui relève les lutteurs, nouvelle période, scène finie trop près du bord) : **le chrono s'arrête**,
+    les deux **reviennent au centre en marchant** (jamais de téléportation ; du sol, ils se relèvent d'abord), **l'arbitre fait signe de
+    lutter**, puis le chrono et les boutons repartent ensemble. Le coup d'envoi se fait de la même façon.
+  - **L'arbitre** : toujours sur le tapis, à 3 m des lutteurs, toujours derrière eux pour la caméra (jamais devant).
+  - **Trois gros boutons** (à droite), le geste dépend de la distance :
+    **Jambes** (double jambe de près, simple jambe de plus loin : **2 points**) ;
+    **Projection** (de près ; tour de hanche, bras roulé, soulevé, arraché, chacune à son tour : **4 points**, le dos de l'autre
+    touche le tapis ; après une tirade de bras réussie : la ceinture arrière, 2 points, elle finit à plat ventre) ;
+    **Pré-action** (tête claquée au contact, tirade de bras de près, feinte de loin).
+  - **La pré-action réussie** : l'autre perd de l'équilibre, reste figé un instant et « **ouvert** » deux secondes : l'attaque
+    suivante passe mieux (la ceinture arrière encore mieux après la tirade de bras). Ratée : on perd un peu d'équilibre.
   - **L'équilibre** (barre au-dessus de chaque lutteur) : une attaque passe mieux sur un lutteur déséquilibré, surtout les projections,
-    qui ne passent presque jamais sur un lutteur en équilibre. Il baisse quand on rate, quand on mord à une feinte, quand on se fait
-    claquer la tête ou repousser ; il remonte en garde.
-  - **Se défendre** : **Sprawl** contre les jambes (attaque écrasée, le défenseur passe dessus, sans point) ; **Bloquer** contre les
-    projections. Dans la dernière part de l'élan (barre dorée) : **contre, 2 points** (simple jambe, arraché : les seuls contres
-    filmés où celui qui marque ne tombe pas le premier sur le dos). La mauvaise défense n'arrête rien, ou une fois sur deux.
-    S'écarter pendant l'élan : l'attaque part dans le vide.
-  - **Préparer** : la **feinte** (si l'autre défend, il mord : il perd l'équilibre, reste figé, et l'attaque suivante passe mieux) ;
-    **claquer la tête** (de près : équilibre en moins, l'autre ne peut rien lancer un instant) ; **bloquer à vide**, de près, repousse
-    l'autre : poussé hors du tapis, **1 point**.
-  - **Au sol**, après une amenée, une projection, un contre ou un sprawl réussi : celui du dessus **retourne** l'autre (**2 points**, deux
-    fois au plus), celui du dessous **se relève** (pas de point). Chacun peut arrêter le geste de l'autre (au doré : à coup sûr).
-    Sans action, l'arbitre les relève après 9 secondes. **Tombé** : un retournement réussi sur un lutteur dans le rouge d'endurance
-    peut finir le combat.
+    qui ne passent presque jamais sans préparation. Il baisse quand on rate ou qu'on subit une pré-action ; il remonte en garde.
+  - **La défense est automatique** : une attaque qui ne passe pas est bloquée ; parfois écrasée (jambes : le défenseur passe dessus, sans
+    point), parfois **contrée (2 points)** si le défenseur est bien en équilibre (simple jambe, arraché : les seuls contres filmés où
+    celui qui marque ne tombe pas le premier sur le dos). On peut aussi s'écarter pendant l'élan : l'attaque part dans le vide.
+  - **Réglage « À la main » (experts)**, à choisir avant le combat : deux boutons de plus, **Sprawl** (contre les jambes) et **Bloquer**
+    (contre les projections). Le bon geste pendant l'élan arrête l'attaque à coup sûr ; au dernier moment (barre dorée) : contre.
+    Le bon bouton s'allume. Défendre sur une feinte, c'est mordre à coup sûr. Bloquer à vide, de près, repousse l'autre.
+  - **Les voyants** : chaque bouton porte la lumière de sa chance (**verte**, **orange**, **rouge** ; grise : impossible) et le nom du
+    geste qui partirait. Le **bouton conseillé s'entoure d'or**, une **phrase d'une ligne** dit quoi faire (« Feinte, puis attaque »,
+    « Il est ouvert : attaque ! », « Attention au bord »…), et **l'adversaire à prendre brille** (anneau d'or sous lui, « Attaque ! »).
+  - **Les éclats** : le corps s'illumine un instant dans une colonne de lumière : **or** quand on réussit ou qu'on marque, **rouge**
+    quand on rate ou qu'on subit, **bleu** (le bouclier) quand on bloque.
+  - **Au sol**, après une amenée, une projection, un contre ou une attaque écrasée : **une jauge**. Un curseur va et vient ; on touche
+    quand il passe dans sa zone dorée. Celui du dessus **retourne** l'autre (**2 points**, une fois, puis l'arbitre relève) ; celui du
+    dessous **se relève** (pas de point, on reprend debout sur place). La zone s'élargit quand l'autre est déséquilibré, rétrécit avec la
+    fatigue ; celle du dessous grandit avec le temps. Raté : un temps d'attente, et la zone change de place. Sans action, l'arbitre les
+    relève après 9 secondes. **Tombé** : un retournement sur un lutteur dans le rouge d'endurance peut finir le combat.
   - **Endurance** : trois zones de couleur ; chaque geste coûte, bouger aussi ; elle revient en garde. Fatigué, on va moins vite et on
     rate plus.
-  - **Grande Prise** : la jauge monte avec les réussites ; pleine, la prochaine projection passe à coup sûr, même défendue : **5 points**.
-  - **Passivité** : 30 secondes debout sans attaquer : avertissement ; 15 de plus : 1 point pour l'autre, puis l'avertissement revient
-    plus vite. Celui qui recule est compté plus vite ; celui qui court après un fuyard n'est pas compté.
+  - **Grande Prise** : la jauge monte avec les réussites (autour du bouton Projection) ; pleine, la projection (l'arraché) passe à coup
+    sûr : **5 points**.
+  - **Passivité** : 30 secondes debout sans attaquer : avertissement ; 15 de plus : 1 point pour l'autre, puis l'avertissement revient de
+    plus en plus vite. Celui qui recule est compté plus vite ; celui qui court après un fuyard n'est pas compté.
   - **Les scènes** : les prises filmées (lot 1), jouées **20 % plus vite**, avec un **ralenti quand le corps tombe**. À la fin, l'arbitre
     lève le bras du gagnant, puis le gagnant et le perdant jouent chacun leur scène (victoire, défaite).
-  - **L'ordinateur** : trois niveaux (il réagit plus souvent et mieux, attaque plus souvent, ses attaques sont moins lisibles).
-  - Pour l'essai, tous les boutons sont ouverts. Plus tard : le type du lutteur ouvrira certains gestes, son niveau augmentera ses
-    chances ; un mode Folkstyle (lutte universitaire des États-Unis) ; l'arrivée dans le monde, puis en ligne.
+  - **L'ordinateur** : trois niveaux. Il joue avec les mêmes trois boutons et la même défense automatique ; ses **atouts** (attaque,
+    défense) montent avec le niveau, il prépare plus souvent ses attaques et vise mieux la jauge. Le niveau 1 est fait pour apprendre.
+    Les atouts seront plus tard ceux de la carte du lutteur (son type ouvrira des gestes, son niveau augmentera ses chances).
+  - À venir : un premier combat guidé (entraînement), un mode Folkstyle (lutte universitaire des États-Unis), l'arrivée dans le monde,
+    puis en ligne.
   - Provisoire : le retournement et le relevé au sol n'ont pas encore leurs mouvements filmés (les corps roulent ensemble).
   - Règles : `src/moteur/tapis-libre.ts` (les deux côtés suivent les mêmes règles), ordinateur : `tapis-libre-ia.ts`, joueurs simulés :
     `tapis-libre-robots.ts` (`npx tsx scripts/tapis-libre.ts`), chiffres : `REGLES.combat3d.tapisLibre`.

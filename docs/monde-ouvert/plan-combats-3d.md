@@ -210,6 +210,14 @@ ralenti sur les chutes, scènes 20 % plus rapides, bras levé puis scène du gag
 scène `src/monde/scene-tapis-libre.ts`, `tests/tapis-libre.test.ts`. L'ancien combat au chrono (`combat-chrono.ts`,
 `combat-tapis.ts`) n'est pas touché. Règles : CAHIER, « Tapis Libre ». À filmer un jour : le retournement et le relevé au sol.
 
+**17/12/2026, version 2 après l'essai iPhone de Corentin.** Ses retours : un pied hors du cercle rouge = 1 point ; jamais de
+téléportation (retour au centre en marchant, chrono arrêté, l'arbitre fait signe) ; l'arbitre toujours visible, au fond ; il se faisait
+bloquer à chaque fois et ne comprenait pas le sol ; il veut des voyants, des couleurs, des éclats sur le lutteur. Ses choix (QCM) :
+défense automatique, avec un réglage « À la main » à deux boutons guidés pour les experts ; trois gros boutons (Jambes, Projection,
+Pré-action : feinte de loin, tirade de bras de près, tête claquée au contact) ; jauge à viser au sol ; un premier combat guidé,
+l'adversaire qui brille, un conseil en une ligne. Tout est fait dans la maquette, sauf le **premier combat guidé** (étape suivante,
+quand ces commandes seront validées). Ensuite : le Folkstyle.
+
 ## Lot 6 · Idée 5, Ciné-Lutte au tambour (5 à 7 soirées, plus la fabrication) : les combats des maîtres
 
 - On commence par une seule branche : le maître de laamb à Dakar, avec sa boucle de garde, 2 prises en 3 versions et le sabar.

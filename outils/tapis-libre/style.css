@@ -39,6 +39,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .tl-temps small { font: 700 11px/1 var(--police); color: #dbe6f7; letter-spacing: .03em; }
 .tl-temps.presse b { color: #ffb3ba; }
 .tl-temps.or b { color: #ffd166; }
+.tl-temps.arret b { opacity: .55; }
 .tl-souffle { height: 9px; border-radius: 5px; background: rgba(0, 0, 0, .45); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 0 0 1px rgba(246, 210, 122, .45); overflow: hidden; }
 .tl-souffle i { display: block; height: 100%; width: 100%; border-radius: 5px; transform-origin: left; background: linear-gradient(#8fe39b, #3fae55 60%, #2b8a3f); }
 .tl-souffle-lui i { transform-origin: right; }
@@ -49,11 +50,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .tl-rond { position: absolute; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: linear-gradient(#1d4f96, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--relief), var(--tranche); }
 .tl-rond svg { width: 24px; height: 24px; }
 .tl-pause { left: calc(12px + var(--g)); top: calc(8px + env(safe-area-inset-top)); }
-.tl-choix-prise { position: absolute; right: calc(12px + var(--d)); top: calc(8px + env(safe-area-inset-top)); display: grid; grid-template-columns: auto 20px; align-items: center; gap: 0 4px; min-height: 46px; padding: 4px 8px 4px 13px; border: 2px solid transparent; border-radius: 23px; background: linear-gradient(#17457f, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--tranche); text-align: left; }
-.tl-choix-prise small { grid-column: 1; font: 700 11px/1 var(--police); color: #f6d27a; letter-spacing: .04em; text-transform: uppercase; }
-.tl-choix-prise b { grid-column: 1; font: 800 15px/1.1 var(--police); white-space: nowrap; }
-.tl-choix-prise svg { grid-column: 2; grid-row: 1 / 3; width: 20px; height: 20px; }
-.tl-rond:active, .tl-choix-prise:active { filter: brightness(.88); scale: .97; }
+.tl-rond:active { filter: brightness(.88); scale: .97; }
 
 /* Au-dessus des têtes : l'équilibre (il baisse quand on est déséquilibré) et l'élan d'une attaque (la fin dorée : le contre). */
 .tl-tete { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; width: 86px; margin-left: -43px; pointer-events: none; will-change: transform; transition: opacity .2s; }
@@ -68,6 +65,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .tl-elan i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform-origin: left; background: rgba(229, 57, 74, .92); mix-blend-mode: normal; }
 .tl-elan.dore { box-shadow: 0 0 0 2px #ffd166, 0 0 14px 3px rgba(255, 209, 102, .9); }
 .tl-elan.dore i { background: rgba(255, 255, 255, .55); }
+.tl-tete.ouvert strong { color: #ffd166; }
+.tl-tete.ouvert .tl-equilibre { box-shadow: 0 0 0 2px #ffd166, 0 0 14px 3px rgba(255, 209, 102, .9); }
 .tl:not([data-etape="combat"]) .tl-tete { opacity: 0; }
 .tl:is([data-mode="scene"], [data-mode="sol"]) .tl-tete { opacity: 0; }
 
@@ -85,34 +84,55 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .tl-socle i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border: 3px solid transparent; border-radius: 50%; background: linear-gradient(#1d4f96, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--relief), 0 4px 0 #7a5416; will-change: transform; }
 .tl-socle.tenu { opacity: 1; }
 
-/* Les gestes, en arc autour du plus gros bouton, sous le pouce droit. */
-.tl-gestes, .tl-sol { position: absolute; right: calc(20px + var(--d)); bottom: calc(18px + var(--b)); width: 92px; height: 92px; transition: opacity .18s; }
-.tl-geste { position: absolute; display: grid; place-items: center; padding: 0; width: 62px; height: 62px; border: 3px solid transparent; border-radius: 50%; background: linear-gradient(#1d4f96, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--relief), var(--tranche); touch-action: none; }
-.tl-gestes .tl-geste { --rayon: calc(var(--r) * 78px + min(var(--r), 1) * 28px); left: calc(46px - 31px + cos(var(--a) * 1deg) * var(--rayon)); top: calc(46px - 31px - sin(var(--a) * 1deg) * var(--rayon)); }
+/* Les trois gros boutons, en arc sous le pouce droit : Jambes au coin, Projection au-dessus, Pré-action à gauche. Chacun porte un
+   voyant (la lumière de sa chance : verte, orange, rouge) et le nom du geste qui partirait ; le bouton conseillé s'entoure d'or. */
+.tl-gestes, .tl-sol { position: absolute; right: calc(20px + var(--d)); bottom: calc(18px + var(--b)); width: 88px; height: 88px; transition: opacity .18s; }
+.tl-geste { position: absolute; display: grid; place-items: center; align-content: center; gap: 2px; padding: 0; width: 60px; height: 60px; border: 3px solid transparent; border-radius: 50%; background: linear-gradient(#1d4f96, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--relief), var(--tranche); touch-action: none; }
+.tl-gestes .tl-geste { --rayon: calc(var(--r) * 102px); --demi: 30px; left: calc(44px - var(--demi) + cos(var(--a) * 1deg) * var(--rayon)); top: calc(44px - var(--demi) - sin(var(--a) * 1deg) * var(--rayon)); }
+.tl-gestes .tl-expert { --rayon: 190px; }
 .tl-geste span { position: relative; font: 800 12.5px/1.05 var(--police); letter-spacing: .01em; text-align: center; text-shadow: 0 2px 0 rgba(6, 18, 44, .7); }
-.tl-gestes .tl-gros, .tl-sol .tl-gros { left: 0; top: 0; width: 92px; height: 92px; background: var(--gemme) padding-box, var(--serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), var(--tranche); }
-.tl-gros span { font-size: 16px; text-transform: uppercase; letter-spacing: .03em; text-shadow: 0 2px 0 rgba(120, 40, 0, .6); }
+.tl-geste small { position: relative; font: 800 12.5px/1 var(--police); letter-spacing: .02em; text-transform: uppercase; text-shadow: var(--contour); }
+.tl-gestes .tl-gros, .tl-sol .tl-gros { --demi: 44px; width: 88px; height: 88px; }
+.tl-gros span { min-height: 2.1em; display: grid; place-items: center; padding: 0 5px; font-size: 11.5px; font-weight: 700; color: #dbe6f7; }
+/* Le voyant : une couronne de lumière autour du bouton et une lampe en haut. */
+.tl-geste > u { position: absolute; inset: -7px; border-radius: 50%; border: 4px solid var(--voyant, transparent); box-shadow: 0 0 12px 1px var(--voyant, transparent), inset 0 0 10px var(--voyant, transparent); pointer-events: none; transition: border-color .15s, box-shadow .15s; }
+.tl-geste[data-couleur="vert"] { --voyant: #59c06c; }
+.tl-geste[data-couleur="orange"] { --voyant: #f6922a; }
+.tl-geste[data-couleur="rouge"] { --voyant: #e5394a; }
+.tl-geste[data-couleur="vert"] small { color: #a8f0b4; }
+.tl-geste[data-couleur="rouge"] small { color: #ffb3ba; }
+.tl-geste.conseil:not(:disabled) { animation: appel .45s ease-in-out infinite alternate; box-shadow: var(--relief), var(--tranche), 0 0 0 11px rgba(255, 209, 102, .95), 0 0 26px 14px rgba(255, 209, 102, .7); z-index: 1; }
 .tl-def { background: linear-gradient(#2a66b8, #123a7c) padding-box, linear-gradient(160deg, #fff, #dbe6f7 40%, #8fa8cf) border-box; }
 .tl-geste:disabled { filter: saturate(.3) brightness(.62); }
 .tl-geste:not(:disabled):active, .tl-geste.presse { filter: brightness(.86); scale: .95; }
-/* La Grande Prise : la jauge fait le tour du bouton Projection ; pleine, il devient une gemme. */
-.tl-proj > i { position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(#ffd166 var(--grande, 0%), rgba(6, 18, 44, .55) 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); pointer-events: none; }
-.tl-proj.prete { background: var(--gemme) padding-box, var(--serti) border-box; animation: appel .7s ease-in-out infinite alternate; }
-.tl-geste.appel:not(:disabled) { animation: appel .28s ease-in-out infinite alternate; box-shadow: var(--relief), var(--tranche), 0 0 0 4px rgba(255, 255, 255, .85); }
+/* La Grande Prise : la jauge fait le tour du bouton Projection, à l'intérieur ; pleine, il devient une gemme. */
+#projection > i { position: absolute; inset: 1px; border-radius: 50%; background: conic-gradient(#ffd166 var(--grande, 0%), transparent 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); pointer-events: none; }
+#projection.prete { background: var(--gemme) padding-box, var(--serti) border-box; }
+/* La défense à la main (réglage « expert ») : deux boutons de plus ; le bon s'entoure de blanc quand l'autre attaque, puis d'or. */
+.tl:not([data-defense="expert"]) .tl-expert { display: none; }
+.tl-geste.appel:not(:disabled) { animation: appel .28s ease-in-out infinite alternate; box-shadow: var(--relief), var(--tranche), 0 0 0 4px rgba(255, 255, 255, .9); }
 .tl-geste.appel.dore:not(:disabled) { box-shadow: var(--relief), var(--tranche), 0 0 0 4px #ffd166, 0 0 20px 6px rgba(255, 209, 102, .9); }
-.tl-sol .tl-moyen { left: -86px; top: 22px; width: 70px; height: 70px; }
-.tl-sol .tl-moyen span { font-size: 14px; }
-.tl-elan-sol { position: absolute; right: 0; bottom: 104px; width: 178px; }
+/* Au sol : la jauge. Le curseur va et vient ; on touche quand il passe dans la zone dorée. */
+.tl-sol .tl-sol-bouton { left: 0; top: 0; background: var(--gemme) padding-box, var(--serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), var(--tranche); }
+.tl-sol-bouton span { min-height: 0; font-size: 15px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: .03em; text-shadow: 0 2px 0 rgba(120, 40, 0, .6); }
+.tl-sol-bouton.dans:not(:disabled) { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), var(--tranche), 0 0 0 5px #ffd166, 0 0 24px 8px rgba(255, 209, 102, .9); }
+.tl-jauge { position: absolute; right: 100px; bottom: 26px; width: min(300px, 36vw); height: 30px; border: 3px solid transparent; border-radius: 16px; background: linear-gradient(#0a2250, #08193a) padding-box, var(--serti) border-box; box-shadow: var(--tranche); overflow: hidden; }
+html.couche .tl-jauge { width: min(300px, 36vh); }
+.tl-jauge u { position: absolute; top: 0; bottom: 0; background: linear-gradient(#fff3c4, #ffd166 45%, #c8902e); box-shadow: 0 0 14px rgba(255, 209, 102, .9); }
+.tl-jauge i { position: absolute; top: -2px; bottom: -2px; left: 0; width: 6px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1.5px #0a2250, 0 0 10px #fff; will-change: transform; }
+.tl-jauge.dans i { background: #0a2250; box-shadow: 0 0 0 2px #fff; }
 .tl[data-mode="sol"] .tl-gestes, .tl:not([data-mode="sol"]) .tl-sol { opacity: 0; pointer-events: none; visibility: hidden; }
-.tl[data-mode="scene"] :is(.tl-gestes, .tl-manche, .tl-choix-prise, .tl-aide), .tl:not([data-etape="combat"]) :is(.tl-gestes, .tl-sol, .tl-manche, .tl-choix-prise, .tl-pause, .tl-aide) { opacity: 0; pointer-events: none; }
-.tl[data-mode="sol"] :is(.tl-manche, .tl-choix-prise) { opacity: 0; pointer-events: none; }
-.tl-manche, .tl-choix-prise, .tl-pause { transition: opacity .18s; }
-.tl-aide { position: absolute; left: 30%; right: 30%; bottom: calc(10px + var(--b)); text-align: center; font: 700 14px/1.2 var(--police); text-shadow: var(--contour); pointer-events: none; text-wrap: balance; transition: opacity .18s; }
+.tl[data-mode="scene"] :is(.tl-gestes, .tl-manche, .tl-aide), .tl:not([data-etape="combat"]) :is(.tl-gestes, .tl-sol, .tl-manche, .tl-pause, .tl-aide) { opacity: 0; pointer-events: none; }
+.tl[data-mode="sol"] .tl-manche { opacity: 0; pointer-events: none; }
+.tl-manche, .tl-pause { transition: opacity .18s; }
+.tl-aide { position: absolute; left: 50%; bottom: calc(10px + var(--b)); translate: -50% 0; max-width: 38%; padding: 6px 14px; border: 2px solid transparent; border-radius: 16px; background: linear-gradient(rgba(17, 55, 114, .92), rgba(10, 34, 80, .92)) padding-box, var(--serti) border-box; text-align: center; font: 700 14px/1.2 var(--police); pointer-events: none; text-wrap: balance; transition: opacity .18s; }
+.tl-aide:empty { opacity: 0; }
+.tl[data-mode="sol"] .tl-aide { left: auto; right: calc(120px + var(--d)); translate: none; bottom: calc(86px + var(--b)); max-width: min(300px, 40%); }
 .tl:is([data-etape="accueil"], [data-etape="charge"], [data-etape="fin"]) .tl-score { opacity: 0; translate: 0 -14px; }
 
 .tl-voile { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: rgba(6, 18, 44, .55); }
 .tl:is([data-etape="accueil"], [data-etape="fin"]) .tl-voile { opacity: 1; }
-.tl-carte { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(470px, calc(100% - 28px)); max-height: calc(100% - 16px); overflow: auto; display: grid; gap: 6px; justify-items: center; text-align: center; padding: 12px 18px 16px; border: 3px solid transparent; border-radius: 24px; background: linear-gradient(#17457f, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--tranche); transition: opacity .25s, scale .25s, visibility .25s; }
+.tl-carte { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(520px, calc(100% - 28px)); max-height: calc(100% - 16px); overflow: auto; display: grid; gap: 6px; justify-items: center; text-align: center; padding: 12px 18px 16px; border: 3px solid transparent; border-radius: 24px; background: linear-gradient(#17457f, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--tranche); transition: opacity .25s, scale .25s, visibility .25s; }
 .tl:not([data-etape="accueil"]):not([data-etape="fin"]) .tl-carte { opacity: 0; scale: .94; visibility: hidden; }
 .tl-sur { font: 800 13px/1.2 var(--police); letter-spacing: .05em; color: #f6d27a; text-transform: uppercase; }
 .tl-carte h1 { font: 800 30px/1 var(--police); letter-spacing: .03em; text-transform: uppercase; }
@@ -121,6 +141,10 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .tl-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; padding: 4px; border-radius: 16px; background: rgba(0, 0, 0, .32); }
 .tl-choix button { min-height: 44px; padding: 0 2px; border: 0; border-radius: 12px; background: none; color: #dbe6f7; font: 800 15px/1 var(--police); letter-spacing: .02em; }
 .tl-choix button[aria-pressed="true"] { background: var(--serti); color: #0a2250; }
+.tl-reglages { display: grid; grid-template-columns: 3fr 2.4fr; gap: 10px; width: 100%; }
+.tl-reglages > div { display: grid; gap: 5px; }
+.tl-choix.tl-deux { grid-template-columns: 1fr 1fr; }
+.tl-phrase { min-height: 1.3em; font: 400 14px/1.3 var(--police); color: #dbe6f7; }
 .tl-boutons { display: grid; grid-template-columns: auto 1fr; gap: 9px; width: 100%; margin-top: 5px; }
 .tl-gemme { width: 100%; min-height: 52px; padding: 0 18px; border: 3px solid transparent; border-radius: 18px; background: var(--gemme) padding-box, var(--serti) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), var(--tranche); font: 800 20px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(120, 40, 0, .6); }
 .tl-secondaire { min-height: 52px; padding: 0 18px; border: 3px solid transparent; border-radius: 18px; background: var(--email) padding-box, var(--serti) border-box; box-shadow: var(--relief), var(--tranche); font: 800 16px/1 var(--police); }
@@ -135,6 +159,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .tl-regles .tl-gemme { min-height: 46px; }
 @media (max-width: 760px) { .tl-regles ul { grid-template-columns: 1fr 1fr; } }
 .tl-regles b { color: #fff; } .tl-regles em { font-style: normal; font-weight: 800; color: #ffd166; }
+.tl-regles .v { color: #8fe39b; } .tl-regles .o { color: #ffb45e; } .tl-regles .r { color: #ff9aa2; }
 @media (max-width: 560px) { .tl-regles ul { grid-template-columns: 1fr; } }
 .tl-charge { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: linear-gradient(rgba(8, 25, 58, .72), rgba(8, 25, 58, .86)), url('../../public/ui/fonds/tapis.webp') center / cover #08193a; font: 800 19px/1.3 var(--police); }
 .tl-charge { transition: opacity .4s; }

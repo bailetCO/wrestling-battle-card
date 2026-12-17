@@ -1,12 +1,13 @@
 // La scène du Tapis Libre (combats 3D, lot 5 ; Corentin, 17/12/2026). Affichage seulement : le tapis de lutte dans une salle
 // d'entraînement, les deux lutteurs qui se déplacent en garde, les prises relevées sur les vidéos, la caméra en hauteur, de trois
-// quarts, qui suit les deux. Les règles : src/moteur/tapis-libre.ts ; l'écran (score, joystick, boutons) est fait par la page.
+// quarts, qui suit les deux, l'arbitre toujours au fond, les éclats sur les lutteurs. Les règles : src/moteur/tapis-libre.ts ; l'écran (score, joystick, boutons) est fait par la page.
 // La page appelle `montrer(etat, dt)` à chaque image : la scène pose les corps d'après l'état, en fondu d'un geste à l'autre.
 import * as THREE from 'three';
 import type { Version } from '../moteur/clip-a-deux';
 import { REGLES } from '../moteur/config';
 import { TAILLE_M, autre, capVers, elanClip, horlogeScene, type EtatTapis, type Qui, type Scene } from '../moteur/tapis-libre';
 import { instantsForts } from '../moteur/impact';
+import { animateurDe, type Animateur } from './animations';
 import { HAUTEUR_PERSONNAGE } from './modeles';
 import { bassinDe, creerLutteur, creerPoussiere, dureeDe, instantDe, poserLutteur, prechargerPrise, rendeur, viderScene, type Lutteur3D, type Posture } from './lutteurs3d';
 
@@ -17,6 +18,12 @@ export interface TapisLance {
   prets: () => Promise<void>;
   /** Montre le combat à cet instant, et dessine. `dt` : les secondes écoulées depuis la dernière image. */
   montrer: (e: EtatTapis, dt: number) => void;
+  /** Un éclat sur un lutteur : or (réussi), rouge (raté ou subi), bleu (bloqué). */
+  effet: (qui: Qui, ton: string) => void;
+  /** L'adversaire à prendre maintenant : un anneau d'or pulse sous lui (`null` : personne). */
+  briller: (qui: Qui | null) => void;
+  /** L'arbitre fait signe de lutter. */
+  signal: () => void;
   /** La fin : les deux au centre, l'arbitre lève le bras du gagnant, puis chacun joue sa scène (victoire, défaite). */
   finir: (gagnant: Qui) => void;
   /** Retour au début (revanche). */ recommencer: () => void;
@@ -123,13 +130,21 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   /** La dernière scène jouée (les corps y restent pendant le travail au sol). */
   let derniere: { s: Scene; t: number } | null = null;
   let finDepuis = -1, finAzimut = 0, gagnant: Qui = 0, danses = ['', ''];
+  // La marche (retour au centre, arbitre) : le mouvement « marche » commun aux modèles à squelette, quand il est là.
+  const marcheurs: (Animateur | null)[] = [null, null, null], MARCHE = REGLES.monde.animations.marche;
+  [...lutteurs, arbitre].forEach((L, k) => void L.charge.then(() => animateurDe(L.g)).then((a) => { if (!fini) marcheurs[k] = a; }, () => undefined));
+  const marcher = (k: number, vitesseMS: number, dt: number) => marcheurs[k]?.jouer({ clip: MARCHE.clip, cadence: Math.min(1.5, Math.max(0.7, vitesseMS / MARCHE.vitesse)) }, dt);
+  const capMarche = [0, 0], placeAvant: ({ x: number; z: number } | null)[] = [null, null];
+  const versAngle = (de: number, a: number, k: number) => de + (THREE.MathUtils.euclideanModulo(a - de + Math.PI, 2 * Math.PI) - Math.PI) * k;
+
   const poseGeste = (e: EtatTapis, j: Qui): { p: Posture | null; cle: string; fondu: number } | null => {
     const l = e.l[j], g = l.geste, cap = capVers(e, j); if (!g) return null;
     const part = Math.min(1, g.age / g.duree);
     if (C.attaques[g.id]) return { p: corps(g.id, 'reussie', elanClip(g.id) * doux(part), 0, l.pos, cap, 0), cle: `elan-${g.id}`, fondu: 0.12 };
     if (g.id === 'feinte') return { p: corps('double-jambe', 'reussie', 0.55 * Math.sin(Math.PI * part), 0, l.pos, cap, 0), cle: 'feinte', fondu: 0.1 };
     if (g.id === 'snap') return { p: corps('poussee-bas', 'reussie', 0.45 * part, 0, l.pos, cap, 0), cle: 'snap', fondu: 0.1 };
-    if (g.id === 'post') return { p: corps('poussee-repousser', 'reussie', 0.5 + 1.2 * Math.sin(Math.PI * part) , 0, l.pos, cap, 0.5), cle: 'post', fondu: 0.1 };
+    if (g.id === 'tirade') return { p: corps('poussee-bras', 'reussie', 0.5 * part, 0, l.pos, cap, 0), cle: 'tirade', fondu: 0.1 };
+    if (g.id === 'post') return { p: corps('poussee-repousser', 'reussie', 0.5 + 1.2 * Math.sin(Math.PI * part), 0, l.pos, cap, 0.5), cle: 'post', fondu: 0.1 };
     // Le sprawl : celui qui jette ses hanches en arrière est l'attaquant du clip « sprawl ».
     return { p: corps('sprawl', 'reussie', 0.5 + 0.95 * Math.sin((Math.PI / 2) * Math.min(1, part * 1.6)), 0, l.pos, cap, 0.5), cle: 'sprawl', fondu: 0.1 };
   };
@@ -167,15 +182,50 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     return { x: ((p3.x + 1) / 2) * conteneur.clientWidth, y: ((1 - p3.y) / 2) * conteneur.clientHeight };
   };
 
-  // Le fond : l'arbitre et l'entraîneur debout, deux lutteurs qui tournent en garde.
-  // L'arbitre suit le combat de près, toujours derrière les lutteurs (du côté opposé à la caméra) : il ne cache rien.
-  const lieuArbitre = { x: 0, z: -2.6 };
+  // Les éclats (Corentin, 17/12) : un anneau qui s'ouvre aux pieds du lutteur et son corps qui s'illumine un instant. Or : réussi ;
+  // rouge : raté ou subi ; bleu : bloqué (le bouclier). Et l'anneau d'or sous l'adversaire à prendre maintenant (« il brille »).
+  const TONS: Record<string, number> = { or: 0xffd166, rouge: 0xff4654, bleu: 0x6fb0ff };
+  const anneauDe = (couleur: number) => { const a = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.66, 48), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); a.rotation.x = -Math.PI / 2; a.position.y = 0.02; a.renderOrder = 2; scene.add(a); return a; };
+  // L'aura : une colonne de lumière autour du corps, pleine en bas, qui s'efface vers le haut.
+  const degrade = toile(4, 64, (g) => { const d = g.createLinearGradient(0, 0, 0, 64); d.addColorStop(0, 'rgba(255,255,255,0)'); d.addColorStop(0.55, 'rgba(255,255,255,.35)'); d.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = d; g.fillRect(0, 0, 4, 64); });
+  const auraDe = () => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.5, 1.7, 28, 1, true), new THREE.MeshBasicMaterial({ map: degrade, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false })); a.renderOrder = 3; a.visible = false; scene.add(a); return a; };
+  const eclats = [0, 1].map(() => ({ anneau: anneauDe(0xffffff), aura: auraDe(), depuis: -9, couleur: 0xffffff, matieres: null as THREE.MeshStandardMaterial[] | null, origines: [] as { c: THREE.Color; i: number }[] }));
+  const halo = anneauDe(0xffd166); halo.geometry.dispose(); halo.geometry = new THREE.RingGeometry(0.56, 0.68, 48); let brille: Qui | null = null;
+  const ECLAT_S = 0.8;
+  const animerEclats = () => {
+    eclats.forEach((x, j) => {
+      const L = lutteurs[j], age = heure - x.depuis, k = age < ECLAT_S ? 1 - age / ECLAT_S : 0;
+      if (!x.matieres && L.pantin) { const vus = new Set<THREE.MeshStandardMaterial>(); L.g.traverse((o) => { const mm = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && (mm as THREE.MeshStandardMaterial).emissive) vus.add(mm); }); x.matieres = [...vus]; x.origines = x.matieres.map((mm) => ({ c: mm.emissive.clone(), i: mm.emissiveIntensity })); }
+      x.matieres?.forEach((mm, n) => { if (k > 0) { mm.emissive.setHex(x.couleur); mm.emissiveIntensity = 1.5 * k; } else { mm.emissive.copy(x.origines[n].c); mm.emissiveIntensity = x.origines[n].i; } });
+      const mat = x.anneau.material as THREE.MeshBasicMaterial; mat.opacity = calme ? 0 : k * 0.9; x.anneau.visible = k > 0;
+      const aura = x.aura.material as THREE.MeshBasicMaterial; aura.opacity = calme ? 0 : k * 0.85; x.aura.visible = k > 0 && !calme;
+      if (k > 0 && montre[j]) { const b = bassinDe(montre[j]!), g = doux(age / ECLAT_S); x.anneau.position.set(b.x, 0.02, b.z); x.anneau.scale.setScalar((0.7 + 1.3 * g) * m); x.aura.position.set(b.x, 0.85 * m * (1 + 0.25 * g), b.z); x.aura.scale.set((1 + 0.35 * g) * m, (1 + 0.25 * g) * m, (1 + 0.35 * g) * m); }
+    });
+    const hm = halo.material as THREE.MeshBasicMaterial; halo.visible = brille !== null && !!montre[brille ?? 0];
+    if (halo.visible) { const b = bassinDe(montre[brille!]!); halo.position.set(b.x, 0.02, b.z); halo.scale.setScalar((1.05 + (calme ? 0 : 0.12 * Math.sin(heure * 7))) * m); hm.opacity = 0.75; }
+  };
+
+  // Le fond : l'entraîneur, deux lutteurs qui tournent en garde. Et l'arbitre : toujours sur le tapis, à distance des lutteurs,
+  // toujours derrière eux pour la caméra (jamais devant) ; il marche pour suivre le combat, et fait signe de lutter.
+  const lieuArbitre = { x: 0.8, z: -2.6 }; let capArbitre = 0, signalDepuis = -9;
+  const SIGNAL_S = C.replacement.signalS;
   const decor = (dt: number, milieu: { x: number; z: number }) => {
     if (finDepuis < 0) {
-      const bx = milieu.x / m - Math.sin(vue.azimut + 0.5) * 2.5, bz = milieu.z / m - Math.cos(vue.azimut + 0.5) * 2.5, c = collee ? 1 : 1 - Math.exp(-1.6 * dt);
-      lieuArbitre.x += (bx - lieuArbitre.x) * c; lieuArbitre.z += (bz - lieuArbitre.z) * c;
-      poserLutteur(arbitre, droit(lieuArbitre, Math.atan2(milieu.x / m - lieuArbitre.x, milieu.z / m - lieuArbitre.z), { ecarteBrasGauche: -0.45, ecarteBrasDroit: -0.45, buste: 0.12 }));
-    }
+      // Sa place : derrière les deux, de côté, à 3 m ; jamais hors du tapis.
+      let bx = milieu.x / m - Math.sin(vue.azimut + 0.7) * 3.1, bz = milieu.z / m - Math.cos(vue.azimut + 0.7) * 3.1;
+      const rr = Math.hypot(bx, bz), max = C.tapis.rayonM - 0.5; if (rr > max) { bx *= max / rr; bz *= max / rr; }
+      const dx = bx - lieuArbitre.x, dz = bz - lieuArbitre.z, d = Math.hypot(dx, dz), pas = Math.min(d, 2.6 * dt), bouge = d > 0.25 && dt > 0;
+      if (collee) { lieuArbitre.x = bx; lieuArbitre.z = bz; } else if (d > 0.05) { lieuArbitre.x += (dx / d) * pas; lieuArbitre.z += (dz / d) * pas; }
+      const face = Math.atan2(milieu.x / m - lieuArbitre.x, milieu.z / m - lieuArbitre.z), signe = heure - signalDepuis;
+      capArbitre = versAngle(capArbitre, bouge ? Math.atan2(dx, dz) : face, collee ? 1 : 1 - Math.exp(-8 * dt));
+      // Le signe de lutter : le bras levé, puis abattu entre les deux.
+      const bras: Record<string, number> = signe < SIGNAL_S ? { brasDroit: signe < SIGNAL_S * 0.6 ? 2.9 : 1.35, ecarteBrasDroit: 0.1 } : {};
+      poserLutteur(arbitre, droit(lieuArbitre, signe < SIGNAL_S ? face : capArbitre, { ecarteBrasGauche: -0.45, ecarteBrasDroit: -0.45, ...bras }));
+      if (bouge && signe >= SIGNAL_S) marcher(2, 2.2, dt); else marcheurs[2]?.arreter();
+      // S'il se retrouve du côté de la caméra (elle a tourné vite), on ne le montre pas tant qu'il n'est pas repassé derrière.
+      const devant = (lieuArbitre.x - milieu.x / m) * Math.sin(vue.azimut) + (lieuArbitre.z - milieu.z / m) * Math.cos(vue.azimut);
+      arbitre.g.visible = devant < 0.6;
+    } else marcheurs[2]?.arreter();
     poserLutteur(coach, droit({ x: -C.tapis.rayonM - 2.2, z: -1.5 }, 1.2, { ecarteBrasGauche: -0.5, ecarteBrasDroit: -0.5 }));
     const t = (heure * 0.8) % dureeDe('garde-tourner', 'reussie'), I = instantDe('garde-tourner', 'reussie', t);
     if (I) I.postures.forEach((p, k) => poserLutteur(fond[k], placer(p, I, 0.9, { x: (C.tapis.rayonM + 3.6) * m, z: -(C.tapis.rayonM + 1.2) * m })));
@@ -188,8 +238,9 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     // le sens de l'écran). Tant que l'un est devant l'autre, elle monte : celui de devant ne cache pas celui de derrière.
     const cap0 = Math.atan2(b.x - a.x, b.z - a.z), enFile = ecart > 0.05 ? Math.abs(((b.x - a.x) * Math.sin(vue.azimut) + (b.z - a.z) * Math.cos(vue.azimut)) * m) / ecart : 0;
     let but = { azimut: ecart > 0.3 * m ? deCote(cap0) + TROIS_QUARTS : vue.azimut, hauteur: 0.44 + 0.3 * enFile * enFile, loin: (5.5 * m + ecart * 0.9) * large(), x: milieu.x * 0.9, z: milieu.z * 0.9, y: 0.7 * m, zoom: 1 }, force = 0, tChoc = 0;
+    const marche = [false, false];
     if (finDepuis >= 0) {
-      // La fin : au centre, face à la caméra de base ; l'arbitre entre les deux lève le bras du gagnant, puis chacun sa scène.
+      // La fin : au centre, face à la caméra ; l'arbitre entre les deux lève le bras du gagnant, puis chacun sa scène.
       const t = heure - finDepuis, face = finAzimut, cote = (j: Qui) => ({ x: (j === 0 ? -1 : 1) * 0.95 * Math.cos(face), z: (j === 0 ? 1 : -1) * 0.95 * Math.sin(face) });
       const bras = (c: string) => ({ [`bras${c}`]: FIN.brasLeve, [`ecarteBras${c}`]: FIN.brasEcarte }), baisses = { ecarteBrasGauche: FIN.brasBaisse, ecarteBrasDroit: FIN.brasBaisse };
       const dedans = (j: Qui) => (j === 0 ? 'Gauche' : 'Droit'); // son bras du côté de l'arbitre
@@ -215,14 +266,20 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
         const tour = s.roule > 0 ? doux(1 - s.roule / C.sol.rouleS) * Math.PI * 2 : 0, dessous = deux[autre(s.dessus)], pivot = bassinDe(dessous);
         const axe = new THREE.Vector3(0, 1, 0).applyQuaternion(dessous.quat).setY(0); if (axe.lengthSq() < 0.01) axe.set(1, 0, 0); axe.normalize();
         const rot = new THREE.Quaternion().setFromAxisAngle(axe, tour), monte = 0.42 * m * Math.sin(tour / 2) ** 2;
-        for (const j of [0, 1]) {
-          const p = deux[j], pos = p.pos.clone().sub(pivot).applyQuaternion(rot).add(pivot); pos.y += monte;
-          // Celui qui tente quelque chose se soulève un peu : on voit qui agit.
-          const effort = s.geste?.qui === j ? 0.07 * m * Math.sin(Math.PI * Math.min(1, s.geste.age / s.geste.duree)) : 0; pos.y += effort;
-          poser(j, { ...p, pos, quat: rot.clone().multiply(p.quat) }, 'sol', 0.2);
-        }
+        for (const j of [0, 1]) { const p = deux[j], pos = p.pos.clone().sub(pivot).applyQuaternion(rot).add(pivot); pos.y += monte; poser(j, { ...p, pos, quat: rot.clone().multiply(p.quat) }, 'sol', 0.2); }
       }
       but = { azimut: deCote(derniere.s.cap), hauteur: 0.34, loin: 5.4 * m * large(), x: milieu.x, z: milieu.z, y: 0.4 * m, zoom: 1 };
+    } else if (e.phase === 'replace' && e.replace) {
+      // Le replacement : ils se relèvent s'il le faut, puis marchent vers leur marque (jamais de saut), et se font face en garde.
+      const R = e.replace;
+      for (const j of [0, 1] as Qui[]) {
+        const l = e.l[j], pa = placeAvant[j], dx = pa ? l.pos.x - pa.x : 0, dz = pa ? l.pos.z - pa.z : 0, bouge = l.allure > 0 && Math.hypot(dx, dz) > 1e-5;
+        if (R.attente > 0) { capMarche[j] = capVers(e, j); poser(j, droit(l.pos, capMarche[j], { ecarteBrasGauche: -0.45, ecarteBrasDroit: -0.45 }), 'leve', 0.75); continue; }
+        if (bouge) { capMarche[j] = versAngle(capMarche[j], Math.atan2(dx, dz), 1 - Math.exp(-9 * dt)); marche[j] = true; poser(j, droit(l.pos, capMarche[j], { ecarteBrasGauche: -0.45, ecarteBrasDroit: -0.45 }), 'marche', 0.3); continue; }
+        capMarche[j] = versAngle(capMarche[j], capVers(e, j), 1 - Math.exp(-9 * dt));
+        gardeT[j] = (gardeT[j] + dt) % dureeDe('garde-base', 'reussie'); poser(j, corps('garde-base', 'reussie', gardeT[j], j, l.pos, capMarche[j]), 'garde-base', 0.4);
+      }
+      but = { ...but, hauteur: 0.4, loin: (6.4 * m + ecart * 0.7) * large() };
     } else {
       // Debout : chacun en garde là où il est, tourné vers l'autre ; il marche s'il se déplace ; ses gestes par-dessus.
       for (const j of [0, 1] as Qui[]) {
@@ -232,20 +289,25 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
         poser(j, corps(clip, 'reussie', gardeT[j], j, l.pos, capVers(e, j)), clip, cle[j].startsWith('garde') ? 0.25 : 0.45);
       }
     }
+    for (const j of [0, 1]) { placeAvant[j] = { ...e.l[j].pos }; if (marche[j]) marcher(j, C.replacement.vitesseMS, dt); else marcheurs[j]?.arreter(); }
     lutteurs.forEach((l) => { l.g.visible = true; });
     decor(dt, milieu);
+    animerEclats();
     viser(but, dt, e.phase === 'scene' ? 5 : finDepuis >= 0 ? 3.2 : 2.2);
     salle.eclairer(milieu.x, milieu.z);
     poussiere(calme ? 0 : force, tChoc, milieu.x, milieu.z);
     r.render(scene, camera);
   };
 
-  const charger = [...GARDES, 'garde-tourner', ...Object.keys(C.attaques), 'sprawl', 'poussee-bas', 'poussee-repousser', ...VICTOIRES, ...DEFAITES];
+  const charger = [...GARDES, 'garde-tourner', ...Object.keys(C.attaques), 'sprawl', 'poussee-bas', 'poussee-bras', 'poussee-repousser', ...VICTOIRES, ...DEFAITES];
   return {
     prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...GARDES.map(prechargerPrise)]).then(() => { for (const c of charger) void prechargerPrise(c); }),
     montrer: image,
-    finir: (g) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); },
-    recommencer: () => { finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; },
+    effet: (qui, ton) => { if (TONS[ton] === undefined) return; const x = eclats[qui]; x.depuis = heure; x.couleur = TONS[ton]; (x.anneau.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); (x.aura.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); },
+    briller: (qui) => { brille = qui; },
+    signal: () => { signalDepuis = heure; },
+    finir: (g) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); },
+    recommencer: () => { finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
     tetes: () => [tete(0), tete(1)],
     avant: () => ({ x: -Math.sin(vue.azimut), z: -Math.cos(vue.azimut) }),
     arreter: () => { fini = true; taille.disconnect(); viderScene(scene); r.domElement.remove(); },

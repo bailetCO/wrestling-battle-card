@@ -253,7 +253,9 @@ function victoire(e: EtatTapis, ev: Evenement[]): boolean {
 }
 /** Le chrono s'arrête : les deux reviennent au centre en marchant (chacun vers la marque de son côté), puis l'arbitre fait signe. */
 function replacer(e: EtatTapis, ev: Evenement[], duSol = false) {
-  const marques = MARQUES(), inverse = e.l[0].pos.x > e.l[1].pos.x;
+  const marques = MARQUES();
+  ecarter(e, [true, true]); // ils se relèvent côte à côte, pas l'un dans l'autre
+  const inverse = e.l[0].pos.x > e.l[1].pos.x;
   e.phase = 'replace'; e.scene = null; e.sol = null; repos(e);
   e.replace = { cibles: inverse ? [marques[1], marques[0]] : marques, attente: duSol ? C.replacement.leverS : C.replacement.attenteS, signal: C.replacement.signalS, arrives: false };
   ev.push({ type: 'centre' });
