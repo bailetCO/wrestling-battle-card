@@ -43,6 +43,8 @@ import { niveauDe } from './accueil';
 import { miniCarteLutteur, notesChances } from './club';
 import { visuelPaquet } from './fin';
 import { icone } from './icones';
+import type { MarquePartenaire } from '../stats-marques';
+import { noterAchatStand } from './stats';
 
 /** Ce que donne l'appui sur le bouton d'un article : un refus (une phrase) ; ce qui s'ouvre comme une récompense ;
  * `suite` : un autre présentoir (étape suivante) ; `confirmer` : une question avant de faire (`oui`) ;
@@ -64,6 +66,8 @@ export interface Presentoir {
   classeur?: boolean;
   /** `voirEnGrand` : le présentoir s'ouvre en classeur, et toucher une case montre la carte en grand (le mur des amis). */
   voirEnGrand?: boolean;
+  /** `pub` : le stand d'une marque partenaire (mention « Publicité », visites et achats comptés). */
+  pub?: MarquePartenaire;
 }
 
 const R = REGLES;
@@ -145,6 +149,9 @@ const objetAchete = (pb: string | null, id: string): Achat => pb ?? { titre: 'Ob
 const AIDE_OBJET = '<p class="note">Un objet acheté va dans ton inventaire : pose-le depuis la fiche d’une carte (Collection).</p>';
 const dateCourte = (j: string) => new Date(`${j}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^1 /, '1er ');
 
+// Un achat au stand d'une marque partenaire : compté (avec l'accord du joueur).
+const objetMarqueAchete = (pb: string | null, id: string): Achat => { if (!pb) noterAchatStand(id); return objetAchete(pb, id); };
+
 // Les objets du jour, en pièces : un achat par objet (3 par jour, 6 avec le Pass Lutteur).
 function objets(): Presentoir {
   const jour = jourDe(), pass = passActif(S.collection), B = R.objets.boutique;
@@ -165,9 +172,9 @@ function standNemea(): Presentoir {
   const jour = jourDe();
   if (modeNemea(jour) !== 'stand') return { titre: 'Stand Nemea', articles: [], pastilles: '', aide: '', vide: 'Le stand Nemea est fermé pour l’instant.' };
   return {
-    titre: 'Stand Nemea',
+    titre: 'Stand Nemea', pub: 'nemea',
     articles: objetsAuStand().map((id) => ({ id, nom: nomObjet(id), sous: sousObjet(id), prix: prixObjetNemea(id)!, visuel: visuelObjet(id),
-      acheter: () => objetAchete(acheterObjetStand(S.collection, id, jour), id) })),
+      acheter: () => objetMarqueAchete(acheterObjetStand(S.collection, id, jour), id) })),
     pastilles: pastille('Jusqu’au', dateCourte(EVENEMENT_NEMEA.fin)) + pastille('Objets III', 'quêtes Nemea'),
     aide: `<h3>Stand Nemea</h3><p class="note">Ouvert jusqu'au ${dateCourte(EVENEMENT_NEMEA.fin)}. Bonus de série : ${reglesSerieNemea()}.</p><p class="note">Les objets III se gagnent avec les quêtes Nemea.</p>${AIDE_OBJET}`,
   };
@@ -178,12 +185,12 @@ function editionNemea(): Presentoir {
   const jour = jourDe(), E = EVENEMENT_NEMEA.objets.editionLimitee;
   if (modeNemea(jour) !== 'edition') return { titre: 'Édition limitée', articles: [], pastilles: '', aide: '', vide: 'L’édition limitée Nemea n’est pas ouverte pour l’instant.' };
   return {
-    titre: 'Édition limitée',
+    titre: 'Édition limitée', pub: 'nemea',
     articles: afficheNemea(jour).map((o) => {
       const achete = editionNemeaPrise(S.collection, jour, o.id);
       return { id: o.id, nom: nomObjet(o.id), sous: sousObjet(o.id), prix: prixEditionNemea(o.id) ?? 0, visuel: visuelObjet(o.id), pris: !o.enVente || achete,
         etiquette: !o.enVente ? 'En rupture' : achete ? 'Acheté' : undefined,
-        acheter: () => objetAchete(acheterEditionNemea(S.collection, o.id, jour, versionApercu), o.id) };
+        acheter: () => objetMarqueAchete(acheterEditionNemea(S.collection, o.id, jour, versionApercu), o.id) };
     }),
     pastilles: pastille('Par semaine', `${E.aLaffiche} objets`) + pastille('Prix', 'doublé', 'ch-legendaire') + pastille('Nouveaux objets', 'lundi'),
     aide: `<h3>Édition limitée Nemea</h3><p class="note">Les derniers objets de l'événement, ${E.aLaffiche} par semaine, au prix doublé. Certains sont en rupture selon les jours : repasse demain !</p><p class="note">Un exemplaire de chaque par semaine, nouveaux objets lundi.</p>${AIDE_OBJET}`,
@@ -194,9 +201,9 @@ function editionNemea(): Presentoir {
 function standYalouz(): Presentoir {
   const jour = jourDe();
   return {
-    titre: 'Stand Yalouz',
+    titre: 'Stand Yalouz', pub: 'yalouz',
     articles: objetsYalouz().map((id) => ({ id, nom: nomObjet(id), sous: sousObjet(id), prix: prixObjetYalouz(id)!, visuel: visuelObjet(id),
-      acheter: () => objetAchete(acheterObjetYalouz(S.collection, id, jour, versionApercu), id) })),
+      acheter: () => objetMarqueAchete(acheterObjetYalouz(S.collection, id, jour, versionApercu), id) })),
     pastilles: pastille('Du', dateCourte(STAND_YALOUZ.debut)) + pastille('Au', `${dateCourte(STAND_YALOUZ.fin)} inclus`),
     aide: `<h3>Stand Yalouz</h3><p class="note">Du ${dateCourte(STAND_YALOUZ.debut)} au ${dateCourte(STAND_YALOUZ.fin)} inclus. Bonus de série : ${reglesSerie('yalouz')}.</p>${AIDE_OBJET}`,
   };
