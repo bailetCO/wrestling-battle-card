@@ -5,7 +5,7 @@ import { ecranLegal } from './legal';
 import { ecranPass } from './pass';
 import { sauver } from '../collection';
 import { noterVisite } from '../menu';
-import { ecranAccueil, ecranMenu } from './accueil';
+import { ecranAccueil } from './accueil';
 import { ecranAmis } from './amis';
 import { ecranArene, ecranCombatMenu } from './carriere';
 import { ecranBoutique, ecranMonClub, ecranSocial, quitterEchange } from './club';
@@ -65,6 +65,8 @@ export function route() {
   const retour = adresseDuRetour(h, base, ouverture);
   ouverture = false;
   if (retour) { location.replace(retour); return; }
+  // L'ancien accueil du jeu de cartes n'existe plus (17/12/2026, étape 2) : son adresse mène à l'écran Aventure.
+  if (h === REGLES.primeTime.cartes) { location.replace(REGLES.primeTime.aventure.adresse); return; }
   base = baseApres(h, base);
   if (h !== '#hall') quitterHall(); // le Hall d'accueil s'efface dès qu'on demande une autre adresse
   if (h === '#hall' && mondeOuvert()) return ecranHall(); // Hall d'accueil (10/12/2026), avec le monde ouvert
@@ -110,5 +112,6 @@ export function route() {
   if (h === '#arene') { S.defiChoisi = null; S.ordiEnLigne = false; return ecranArene(); }
   // Combat terminé mais plus à l'écran (ex. Pass ouvert depuis l'annonce de fin) : retour à l'accueil.
   if (oublierCombatFini(S.partie, !!app.querySelector(ECRANS_DU_COMBAT))) S.partie = null;
-  if (!S.partie) ecranMenu();
+  // Adresse inconnue : la page d'avant (jamais elle-même : l'écran Aventure).
+  if (!S.partie) { const cible = base === REGLES.primeTime.cartes ? REGLES.primeTime.aventure.adresse : base; if (cible !== h) location.replace(cible); else ecranAventure(); }
 }

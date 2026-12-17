@@ -365,9 +365,28 @@ et deux boutons côte à côte : l'action sûre en orange (« Rester »), l'autr
 - **Un seul chemin vers le menu** : `ouvrirMenuPrincipal()` (`src/page/ecrans/menu-principal.ts`). Aucun mode n'écrit
   `#hall` ou `#monde` en dur pour revenir.
 - Une sous-page revient à la page d'avant ; « Menu principal » ramène toujours au menu, d'où qu'on vienne.
-- L'ancien accueil du jeu de cartes n'est plus un menu : il devient la sous-page **« Modes de cartes »** (`#menu`), ouverte
-  par le lien du bandeau, avec en haut une pastille encre « ‹ MENU PRINCIPAL · MODES DE CARTES » (Barlow 16 px, 44 px de haut).
-  Elle ne se pose jamais sur le monde.
+- L'ancien accueil du jeu de cartes **n'existe plus** (étape 2, Corentin, 17/12/2026) : son adresse `#menu` mène à l'écran
+  Aventure ; ses modes sont dans la rangée « Modes de cartes », ses messages dans le bandeau « En direct » du menu.
+- **Plus de barre du bas** (Boutique · Collection · Combat · Club · Social) sur les écrans de cartes : chacun garde son bouton
+  « Retour » (page d'avant). La barre des ressources du haut reste.
+
+### L'écran Aventure (`#aventure`, étape 2)
+Couché comme le menu. On l'ouvre en touchant la grande tuile Aventure (ailleurs que sur « Reprendre ») ou son lien
+« Tous les modes ▸ » (12 px, gris doux, souligné).
+- **En-tête** : « ‹ MENU PRINCIPAL » (panneau, Barlow 15 px, 44 px), le titre « AVENTURE » (Barlow 26 px), les pièces.
+- **Quatre cartes verticales** côte à côte (8 px d'écart) : illustration plein cadre assombrie par le bas, étiquette en haut,
+  titre (Barlow 20-28 px), une ou deux lignes (11 px, gris doux), bouton pleine largeur. **Histoire** (étiquette et bouton
+  orange : la seule action vive), **Tapis Libre**, **Lutte de plage**, **Défi du jour** (boutons en contour blanc). Une carte
+  fermée (défi réussi ou pas encore ouvert) se désature, son bouton à 55 %.
+- **Rangée « Modes de cartes »** : le titre en gris (Barlow 15 px), puis des tuiles qui défilent au doigt (172 × 52 px,
+  panneau, icône peinte du jeu 34 px, nom Barlow 15 px, ligne grise 10,5 px) ; une tuile verrouillée à 50 % avec son cadenas
+  et sa condition ; pastille rouge `--pt-direct` comme sur le menu.
+- **Bande « Les prises »** (bandeau du bas) : bloc gris foncé (au lieu du rouge « En direct »), la phrase, « BIENTÔT » à droite.
+
+### Le bandeau « En direct » : les messages à toucher
+En tête des nouvelles, jusqu'à deux messages qui attendent un geste, repris de l'ancien accueil, par ordre d'importance :
+combat entre amis à reprendre, progression non chargée, cadeau du jour, récompenses à ouvrir, installer le jeu, créer un
+compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'action en gras souligné ; un appui fait l'action.
 
 
 ---
@@ -421,3 +440,4 @@ et deux boutons côte à côte : l'action sûre en orange (« Rester »), l'autr
 - 17/12/2026 : Darius, les coachs en ligne et les robots d'entraînement du Nexus (§ 9).
 - 17/12/2026 (Fusion : tri et filtres) : le champ de recherche (§ 5), sous les filtres de l'ancienne page Fusion et de la Forge.
 - 17/12/2026 (menu principal) : direction « Prime Time » (§ 10) : couleurs, lettres (Barlow Condensed et Inter rangées dans le jeu), le menu principal, la Pause commune, la petite confirmation et la règle « un seul écran à la fois ». Prime Time deviendra à terme le style de tout le jeu (choix de Corentin).
+- 17/12/2026 (menu principal, étape 2) : l'écran Aventure (4 cartes, rangée des modes de cartes, bande « Les prises »), les messages du bandeau « En direct », la fin de l'ancien accueil des cartes et de la barre du bas (§ 10).

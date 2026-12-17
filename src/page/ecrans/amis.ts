@@ -29,7 +29,7 @@ import { ouvrirSalleTapis } from './tapis-ligne';
 import { NOM_RARETE, activerReflets } from '../carte';
 import { MAX_RECOMPENSES_EN_LIGNE, consoler, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe, objetsDe } from '../collection';
 import { noterAmi } from '../club';
-import { ecranMenu } from './accueil';
+import { revenir } from './menu-principal';
 import { ecouterReactionsAmi } from './reactions-combat';
 import { cartes } from './collection';
 import { autoDispo, boutonsActions, brancherStyle, chronoFenetre, demanderSpeciale, ecranCombat, fenetreDerniereAction, fermerFenetre, htmlTourAncien, ouvrirFenetre, quetesLigneComptees, reglagesStyle } from './combat';
@@ -454,7 +454,7 @@ export function ecranSalle(v: Vue) {
   app.querySelector('[data-sortir]')?.addEventListener('click', () => {
     oublierSession();
     quitterLigne();
-    ecranMenu();
+    revenir(); // la page d'avant (l'ancien accueil des cartes n'existe plus)
   });
 }
 
@@ -631,6 +631,6 @@ export function ecranFinLigne() {
   app.querySelector('[data-sortir]')?.addEventListener('click', () => {
     oublierSession();
     quitterLigne();
-    ecranMenu();
+    revenir(); // la page d'avant (l'ancien accueil des cartes n'existe plus)
   });
 }

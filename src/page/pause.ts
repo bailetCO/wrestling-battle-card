@@ -45,7 +45,7 @@ export function fermerPause(reprendre = false): void {
 const clavier = (e: KeyboardEvent) => { if (e.key === 'Escape') { jouer('clic'); fermerPause(true); } };
 
 /** Les réglages seuls (lien « Réglages » du menu principal) : le même panneau, « ‹ Retour » le referme. */
-export function ouvrirReglages(): void { ouvrirPause({ mode: REGLES.primeTime.textes.reglages }, true); }
+export function ouvrirReglages(reglages: ChoixPause[] = []): void { ouvrirPause({ mode: REGLES.primeTime.textes.reglages, reglages }, true); }
 
 /** Ouvre la Pause du mode. Une Pause déjà ouverte est remplacée (jamais deux à la fois). */
 export function ouvrirPause(o: OptionsPause, reglagesSeuls = false): void {

@@ -100,3 +100,14 @@ test('l’écran Aventure (étape 2) : une base, plein écran, quatre cartes et 
   assert.match(av, /ouvrirTapisLibre\('libre', undefined, revenirAventure\)/, 'le Tapis Libre ramène à l’écran Aventure');
   assert.match(av, /ouvrirDuelPlage\([\s\S]*revenirAventure\)/, 'la lutte de plage aussi');
 });
+
+test('l’ancien accueil des cartes n’existe plus (étape 2B) : son adresse mène à l’écran Aventure, sa barre du bas a disparu', () => {
+  const nav = lire('page/ecrans/navigation.ts');
+  assert.match(nav, /h === REGLES\.primeTime\.cartes\) \{ location\.replace\(REGLES\.primeTime\.aventure\.adresse\)/);
+  assert.ok(!/ecranMenu\(/.test(nav), 'la navigation ne dessine plus l’ancien accueil');
+  assert.ok(!/ecranMenu\(\)/.test(lire('page/ecrans/amis.ts')), 'la sortie d’un combat en ligne revient à la page d’avant');
+  assert.match(lire('page/ecrans/onglets.ts'), /const BARRE_DU_BAS = false/, 'choix de Corentin : la barre du bas est supprimée sans remplacement');
+  const menu = lire('page/ecrans/menu-principal.ts');
+  assert.ok(!menu.includes('data-pt="cartes"'), 'plus de lien « Modes de cartes » dans le bandeau');
+  for (const x of ['sessionLigne()', 'recompenseDisponible(', 'rechargerProgression()', 'fenetreInstaller()', 'verifierMiseAJour(', 'annoncerDeblocages()']) assert.ok(menu.includes(x), `le menu reprend ${x} de l’ancien accueil`);
+});

@@ -17,6 +17,20 @@ import { ouvrirTapisLibre } from './tapis-libre';
 import { fenetreJarvis } from './avis';
 import { visageJarvis } from '../support';
 import { pastilleChat } from '../chat-general';
+import { verifierMiseAJour } from '../mise-a-jour';
+import { rafraichirEnAttente } from '../rafraichir';
+import { majPeriode } from '../classement';
+import { enPriseEnMain } from '../prise-en-main';
+import { compteActuel } from '../compte';
+import { recompenseDisponible } from '../quotidien';
+import { jourDe } from '../club';
+import { histoire, quete, recompenseClub } from './progression';
+import { annoncerDeblocages } from './deblocage';
+import { connecter, sessionLigne } from './amis';
+import { bandeauCompte, etatSynchro, fenetreCompte, rechargerProgression } from './compte';
+import { reclamerQuotidien } from './quotidien';
+import { fenetreInstaller, jeuInstalle } from './beta';
+import { allerAuMenuPlus } from './profil';
 
 const P = REGLES.primeTime, T = P.textes;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -27,6 +41,12 @@ export function ouvrirMenuPrincipal(): void {
   oublierDepuisHall(); // « Menu principal » ne ramène jamais au Hall
   if (location.hash === P.adresse) window.dispatchEvent(new HashChangeEvent('hashchange')); // déjà là : on redessine
   else location.hash = P.adresse;
+}
+
+/** « Retour » : la page d'avant (règle de navigation.ts), même si l'adresse est déjà vide. */
+export function revenir(): void {
+  if (location.hash === '' || location.hash === '#') window.dispatchEvent(new HashChangeEvent('hashchange'));
+  else location.hash = '#';
 }
 
 /** L'aventure telle que la tuile la montre : le chapitre, la mission en cours et son avancement. */
@@ -54,8 +74,40 @@ function ligneTuile(id: string): string {
   return T.entrainement;
 }
 
+// Ce que l'ancien accueil du jeu de cartes disait dans son bandeau (17/12/2026, étape 2 : il n'existe plus), par ordre
+// d'importance : le combat entre amis à reprendre, la progression pas chargée, le cadeau du jour, les récompenses à ouvrir,
+// installer le jeu, créer un compte, retrouver un compte. Les deux premiers passent en tête du bandeau « En direct ».
+interface Alerte { html: string; faire: () => void }
+function alertes(): Alerte[] {
+  const c = S.collection, session = sessionLigne(), n = c.aOuvrir.length;
+  const liste: (Alerte | null)[] = [
+    session ? { html: `Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}) : <b>Reprendre</b>`, faire: () => connecter(session.code, session.role) } : null,
+    compteActuel() && etatSynchro === 'echec' ? { html: 'Ta progression n’a pas pu être chargée : <b>Recharger</b>', faire: () => void rechargerProgression() } : null,
+    recompenseDisponible(c, jourDe()) ? { html: 'Cadeau du jour : <b>à prendre</b>', faire: () => reclamerQuotidien() } : null,
+    n ? { html: `<b>${n} récompense${n > 1 ? 's' : ''}</b> à ouvrir`, faire: () => { location.hash = '#recompenses'; } } : null,
+    c.priseEnMain === 0 && !jeuInstalle() ? { html: '<b>Installer le jeu</b> sur ton téléphone', faire: () => fenetreInstaller() } : null,
+    bandeauCompte() ? { html: 'Ne perds jamais ta collection : <b>crée ton compte</b>', faire: () => fenetreCompte() } : null,
+    compteActuel() ? null : { html: 'Déjà un compte ? <b>Récupérer ma progression</b>', faire: () => fenetreCompte('', true) },
+  ];
+  return liste.filter((x): x is Alerte => !!x).slice(0, 2);
+}
+
+/** Les petites tâches que l'ancien accueil lançait à chaque passage (mise à jour, saison, club, histoire, quêtes). */
+function entretien(): void {
+  void verifierMiseAJour(() => (S.mode === 'ligne' ? 'enLigne' : 'libre'));
+  rafraichirEnAttente(); // fenêtre « Rafraîchir » restée en attente pendant un combat en ligne
+  majPeriode(S.collection);
+  recompenseClub();
+  histoire({ type: 'etat' });
+  quete({ type: 'etat' });
+  // Un mode qui vient de s'ouvrir : l'écran « Débloqué ! » (après les bulles et dialogues).
+  setTimeout(() => { if (!enPriseEnMain(S.collection) && location.hash === P.adresse) annoncerDeblocages(); }, 700);
+}
+
 export function ecranMenuPrincipal(): void {
+  entretien();
   const c = S.collection, a = aventure();
+  const lesAlertes = alertes();
   const div = DIVISIONS[c.classement.division];
   const defi = resumeDefiJour();
   const neuves = majsNonVues().length > 0;
@@ -101,9 +153,8 @@ export function ecranMenuPrincipal(): void {
     </div>
     <footer class="pt-bandeau">
       <span class="pt-titre pt-bloc-direct">${echap(T.direct)}</span>
-      <div class="pt-nouvelles">${nouvelles.map((n) => `<span>${n}</span>`).join('')}</div>
+      <div class="pt-nouvelles">${lesAlertes.map((x, i) => `<button type="button" class="pt-alerte" data-alerte="${i}"><i></i>${x.html}</button>`).join('')}${nouvelles.map((n) => `<span>${n}</span>`).join('')}</div>
       <nav class="pt-liens" aria-label="Plus">
-        <button type="button" data-pt="cartes">${echap(T.cartes)}</button>
         <button type="button" data-pt="classements">${echap(T.classements)}</button>
         <button type="button" data-pt="nouveautes">${echap(T.nouveautes)}${neuves ? '<i aria-label="nouveau"></i>' : ''}</button>
         <button type="button" data-pt="reglages">${echap(T.reglages)}</button>
@@ -111,7 +162,7 @@ export function ecranMenuPrincipal(): void {
     </footer>
   </main>`;
   const menu = app.querySelector<HTMLElement>('.pt-menu')!;
-  brancher(menu);
+  brancher(menu, lesAlertes);
   coucherEcran(menu);
 }
 
@@ -125,14 +176,13 @@ function htmlJarvis(): string {
   </button>`;
 }
 
-function brancher(menu: HTMLElement): void {
+function brancher(menu: HTMLElement, lesAlertes: Alerte[]): void {
   const sur = (q: string, f: () => void) => menu.querySelector(`[data-pt="${q}"]`)?.addEventListener('click', () => { jouer('clic'); f(); });
   sur('aventure', () => reprendreAventure());
   sur('modes', () => { location.hash = P.aventure.adresse; });
   // Toucher la grande tuile ailleurs que sur ses boutons : l'écran Aventure (tous les modes).
   menu.querySelector('.pt-aventure')?.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button')) { jouer('clic'); location.hash = P.aventure.adresse; } });
   sur('enligne', () => arriverAuNexus());
-  sur('cartes', () => { location.hash = P.cartes; });
   sur('classements', () => { location.hash = '#classement'; });
   sur('nouveautes', () => {
     const aLire = majsNonVues();
@@ -140,8 +190,9 @@ function brancher(menu: HTMLElement): void {
     fenetreNouveautes(aLire.length ? aLire : NOUVEAUTES.slice(0, 3), 'Les dernières nouveautés');
     menu.querySelector('.pt-liens i')?.remove();
   });
-  sur('reglages', () => ouvrirReglages());
+  sur('reglages', () => ouvrirReglages([{ nom: T.coach, faire: () => allerAuMenuPlus() }]));
   sur('jarvis', () => fenetreJarvis());
+  menu.querySelectorAll<HTMLElement>('[data-alerte]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); lesAlertes[Number(b.dataset.alerte)]?.faire(); }));
   menu.querySelectorAll<HTMLElement>('[data-tuile]').forEach((b) => b.addEventListener('click', () => {
     jouer('clic');
     const t = P.tuiles.find((x) => x.id === b.dataset.tuile);

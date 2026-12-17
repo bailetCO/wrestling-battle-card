@@ -125,7 +125,7 @@ const ANNONCES = {
 function annonceTournoi() {
   const t = tournoiNoel();
   const a = actionAFaire(uid());
-  if (!t || !a || !['', '#', '#menu'].includes(location.hash) || document.querySelector('.voile, .scene-dialogue')) return;
+  if (!t || !a || !['', '#', '#menu', '#accueil'].includes(location.hash) || document.querySelector('.voile, .scene-dialogue')) return;
   const cle = `wbc-tn-annonce-${t.id}-${a}`;
   try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch { return; }
   annoncer(ANNONCES[a][0], '#tournoi-noel', ANNONCES[a][1]);

@@ -196,3 +196,14 @@ html.pt-couche body > :is(.voile, .scene-dialogue) { inset: auto; left: 0; top: 
 .pt-bloc-gris { background: var(--pt-panneau-2); color: var(--pt-doux); }
 .pt-bientot { display: flex; align-items: center; padding: 0 calc(16px + env(safe-area-inset-right)) 0 12px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--pt-gris); }
 @media (max-height: 360px) { .pt-av-carte p { -webkit-line-clamp: 1; } .pt-mode { min-height: 46px; } }
+
+/* ---------- Sans la barre du bas des écrans de cartes (étape 2, 17/12/2026) ---------- */
+/* La classe avec-onglets reste pour la barre des ressources du haut ; la place réservée en bas aux onglets est rendue. */
+body.avec-onglets { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+body.avec-onglets .barre-bas.barre-fixe { bottom: 0; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bottom: calc(8px + env(safe-area-inset-bottom)); }
+
+/* Les messages du bandeau « En direct » qui attendent un geste (cadeau du jour, combat à reprendre…). */
+.pt-menu .pt-alerte { flex: none; display: flex; align-items: center; gap: 6px; min-height: 34px; color: #fff; font-weight: 600; white-space: nowrap; }
+.pt-menu .pt-alerte i { width: 6px; height: 6px; border-radius: 50%; background: var(--pt-orange); flex: none; }
+.pt-menu .pt-alerte b { color: #fff; text-decoration: underline; text-underline-offset: 3px; }

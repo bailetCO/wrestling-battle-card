@@ -4743,6 +4743,7 @@ export const REGLES = {
       entrainement: 'Les prises, en 3D, avec Cocoach',
       jarvis: 'Aide · signaler',
       tousModes: 'Tous les modes ▸',
+      coach: 'Coach, compte et aide',
       boutique: '{n} pièces',
       collection: '{n} cartes',
       evenementsAucun: 'Tournois et Défi du jour',
