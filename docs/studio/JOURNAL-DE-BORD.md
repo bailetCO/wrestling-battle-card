@@ -1055,3 +1055,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Leçon (la règle d'abord)** : j'ai essayé de corriger le retard du réseau dans les courses « premier qui touche » ; c'était contraire au
   choix de Corentin (chacun est jugé sur ce qu'il voyait). Retiré. Ce qui manquait vraiment : laisser au geste le temps d'arriver (grâce
   de 0,35 s, et 0,5 s pour rendre la main).
+
+### 17/12/2026 — Le duel éclair à deux, étape C : l'écran (discussion « Modes de combat 3D »)
+
+- La maquette contre Malik et le duel en ligne ont maintenant le même écran (`src/page/duel/`) ; chacun a son « pilote » (les règles
+  sur le téléphone, ou le réseau). La maquette ne garde que sa carte (style, niveau de Malik).
+- **Leçon (essayer seul ce qui se joue à deux)** : une page d'artifact ne peut joindre aucun relais. Pour que Corentin essaie le duel
+  en ligne sur un seul iPhone, l'hôte tourne dans la page, joué par un robot, derrière un faux réseau : c'est le vrai code du jeu.
+- **Leçon (essai par l'écran)** : le robot de l'essai touche la zone qui brille à l'écran (`.cp-zone[data-couleur="brillant"]`), comme
+  un doigt ; il trouve ce que l'état seul ne montre pas (une zone cachée, un bouton qui ne répond pas).
+- L'aperçu complet du jeu dépasse déjà 23 Mo (26,7 Mo avant ce lot) : il ne peut plus être publié en un seul artifact. À signaler.

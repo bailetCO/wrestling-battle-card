@@ -3222,4 +3222,5 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     et la vraie zone s'ouvre pour l'attaquant, déjà dorée. La Grande Prise passe à coup sûr. Chacun joue « Mon lutteur ». **Largeur des
     zones selon la division** de chacun (Bronze et Argent : Tranquille ; Or et Platine : Sérieux ; Diamant et Maître : Redoutable), même
     contre un joueur d'une autre division. Chaque toucher est jugé sur le téléphone de celui qui touche, l'hôte vérifie et tranche.
-    Déconnexion, abandon, revanche : comme le combat au chrono à deux.
+    Déconnexion, abandon, revanche : comme le combat au chrono à deux. Écran : `ouvrirDuelEclair()` (créer une salle de 5 lettres ou entrer le code
+    d'un ami, choisir son style ; ✕ pour quitter : l'autre gagne ; revanche quand les deux la demandent).

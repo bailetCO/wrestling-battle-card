@@ -212,6 +212,8 @@ export class HoteDuel {
     this.fermees = [null, null]; this.ouvertes = [null, null]; this.avantMoi = null;
   }
 
+  /** Qui veut une revanche (l'hôte, l'invité). */
+  revanchesVoulues(): [boolean, boolean] { return [...this.revanches]; }
   /** L'hôte veut une revanche (à la fin) : elle part quand l'invité en veut une aussi. */
   revanche() { if (this.phase === 'fin' && this.abandon === null) this.revanches[0] = true; }
 

@@ -187,6 +187,14 @@ Bronze bat un Maître 9 fois sur 10 (chacun garde la largeur de sa division : ch
 le juge à cet âge (jamais plus de 0,5 s de retard), attend encore 0,35 s un geste parti à temps (signe, défense), et rend la main à
 l'invité s'ils ont attaqué presque ensemble et qu'il avait touché le premier. Une prise attend la fin sur les deux écrans (9 s au plus).
 Mesure (robots de même niveau, 80 duels) : l'hôte gagne 53 à 61 % des duels jusqu'à 0,2 s de retard dans chaque sens.
+**Étape C faite le 17/12/2026** : l'écran du jeu `ouvrirDuelEclair()` (`src/page/ecrans/duel-eclair.ts`) : créer une salle (code de
+5 lettres) ou entrer un code, choisir son style, le duel, la fin, la revanche, le ✕ pour quitter. L'écran est partagé avec la maquette
+(`src/page/duel/ecran-duel.ts`, `duel.css`, pilotes `pilote-solo.ts` et `pilote-ligne.ts`) : la logique n'existe qu'une fois. La scène 3D
+part dans `monde.js` (`src/monde/scene.ts` exporte `lancerDuel`). Rien ne l'appelle encore dans le jeu : la tuile du Hall (autre
+discussion) le fera. Essai à deux navigateurs : `node outils/apercu-jeu/essai-duel.mjs` (l'aperçu charge l'écran, `window.__duelEclair`).
+Maquette mise à jour (même lien) avec un bouton « En ligne (essai) » : le téléphone joue l'invité, un robot l'hôte, à travers un faux
+réseau (0,12 s de retard, 1 message sur 20 perdu). Limites : l'ami apparaît avec le modèle de Malik ; il faut deux vrais téléphones et
+la version de test en ligne pour essayer les relais.
 
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 
