@@ -1143,3 +1143,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Fusion de main : le journal contient lui-même le texte « <<<<<<< » dans une entrée, donc chercher les marques de
   conflit ligne par ligne (`grep -n '^<<<<<<<'`) et ne jamais enchaîner `git add` après un script de réparation qui a pu
   échouer (`&&`, pas `;`). Une fusion a été enregistrée avec les marques, réparée avant l'envoi.
+
+### 17/12/2026 (nuit, suite) · Studio WATW : nouvelle voix du narrateur
+- Décision de Corentin : la voix clonée Coco 2 change de timbre d'une ligne à l'autre (« on entend 3 ou 4 personnes »).
+  Le récit est désormais lu par une voix française native stable (**Guillaume**, vidIQ / ElevenLabs) ; la voix de
+  Corentin ne sert plus qu'à son avatar. Une autre voix ne dit pas « je » à sa place : le narrateur raconte (« Coco »,
+  « il », « l'équipe »), seul l'avatar dit « je ».
+- Méthode : faire lire **un même extrait du script** à la voix candidate (14 crédits vidIQ) avant tout, puis toute la
+  narration en `scriptLines` (un fichier par ligne, 50 lignes au plus par appel, 14 crédits par tranche de 1 000 signes).
+- Leçon : mesurer le volume de chaque source de voix (avatar −25 LUFS contre narration −16 : 10 dB d'écart passés
+  inaperçus dans la première v2). Les répliques de l'avatar sont maintenant ramenées à −16 LUFS avant le mixage.
+- Les repères de pause (pN) dépendent de la voix : les recaler sur le texte (mot qui suit la pause) puis sur le silence
+  le plus proche, et contrôler la planche (outil `pauses_narrateur.py` côté studio-watw).
