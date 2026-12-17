@@ -1155,3 +1155,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   inaperçus dans la première v2). Les répliques de l'avatar sont maintenant ramenées à −16 LUFS avant le mixage.
 - Les repères de pause (pN) dépendent de la voix : les recaler sur le texte (mot qui suit la pause) puis sur le silence
   le plus proche, et contrôler la planche (outil `pauses_narrateur.py` côté studio-watw).
+
+### 17/12/2026 (nuit, fin) · Studio WATW : hors-série prêt sur YouTube, en privé
+- Envoyé en privé sur la chaîne (lien dans l'app Studio, Médias → montage v2) : titre « 9 luttes traditionnelles autour du
+  monde en 10 minutes », 12 chapitres, mention IA dans la description, miniature 1 ; miniatures 2 et 3 à tester
+  (« Tester et comparer », sur ordinateur). Décision de Corentin : rendu public le jour de l'épisode 1, car la fin dit
+  « l'épisode 1 est juste là ».
+- Points fragiles : vidIQ ne coche pas la case YouTube « contenu modifié ou synthétique » (à faire à la main avant de
+  rendre public) ; son adresse d'envoi d'images est bloquée depuis le conteneur (passer par un lien public Higgsfield).
+- Leçon : vérifier qu'une promesse du film (« il est juste là ») est vraie le jour de la sortie, et que le titre dit la
+  vraie durée (« 15 min » prévu, film de 9 min 32).
