@@ -265,6 +265,12 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   **Le club clandestin** : sous le village, par une trappe sombre au liseré d'or (une lueur bordeaux monte de dessous) ;
   en bas, une salle basse aux murs nuit, soubassement bordeaux, un tapis de lutte, le tableau des équipes et le bar.
 
+- **Les nouveaux modes dans le Nexus (17/12/2026)** : le Dojo de Malik prend le socle réservé de la terrasse sud-ouest (stand
+  normal, chemin principal) ; le Tapis Libre a ses deux modes (Lutte libre, Folkstyle), grisés « Bientôt » pour les joueurs tant qu'il
+  est réservé à l'administrateur. Les écrans lancés gardent leur propre style (Or & Émail) : duel éclair, Tapis Libre. Dans le jeu,
+  la carte d'accueil du Tapis Libre a un ✕ rond (44 px, émail serti or, coin haut droit, comme le duel) et la pause un bouton
+  « Quitter le tapis » : on revient devant le stand.
+
 ---
 
 ## Journal du guide
@@ -312,3 +318,4 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
 - 17/12/2026 (version 5 du Tapis Libre) : les effets d'une prise réussie, gradués : l'arrêt doré, l'éclaboussure, le coup de projecteur (§ 5).
 - 17/12/2026 (version 6 du Tapis Libre) : plus de rayons de lumière (colonne autour du lutteur, faisceau du projecteur) : seul l'avatar du lutteur s'illumine (§ 5).
 - 17/12/2026 (version 7 du Tapis Libre) : les éléments du Folkstyle (choix des règles, temps de contrôle, choix de la position, décompte de la mise en danger, cœur de la zone) (§ 5).
+- 17/12/2026 : Dojo de Malik et Tapis Libre dans le Nexus, ✕ du Tapis Libre dans le jeu (§ 9).

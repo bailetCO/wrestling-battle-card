@@ -12,6 +12,7 @@ export { lancerHologramme } from './hologramme'; // l'hologramme en pied du comb
 export { lancerTapis } from './tapis'; // le tapis du combat au chrono : publié dans le même fichier (monde.js)
 export { lancerDuel } from './scene-duel'; // le duel éclair, le Cercle de Poussière : publié dans le même fichier (monde.js)
 export { prechargerPrise } from './lutteurs3d';
+export { lancerTapisLibre } from './scene-tapis-libre'; // le Tapis Libre (lot 5) : publié dans le même fichier (monde.js)
 import { actionSolide, releveSolide, rendreSolide, type MemoireSolide } from '../moteur/corps-solides';
 import { aUnModele, chargerModele, chargerModeleNomme, grefferTete, HAUTEUR_PERSONNAGE, MODELE_JOUEUR, modelesLus, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { balancement, estObjetModele, hauteurModele } from '../moteur/modeles-monde';

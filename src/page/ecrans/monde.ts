@@ -101,7 +101,7 @@ import { fenetreNouveautes } from './beta';
 import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
 import { marqueDuPerso, marqueDuStand, mentionPub, textePub, type MarquePartenaire } from '../stats-marques';
 import { noterVisiteStand } from './stats';
-import { S, app, echap } from './commun';
+import { S, app, echap, nouvelleGraine } from './commun';
 import { passerCombatGagne } from './combat-passe';
 // La collection dans le monde ouvert (10/12/2026) : Carnet des lutteurs, Album, avis de recherche, lutteurs du Club.
 import { albumPourCarte, blocEnjeu, brancherCollectionMonde, montrerCarteGagnee, ouvrirAlbum, ouvrirAvis, ouvrirCarnet, ouvrirFicheCarnet, tropheeEnAttente } from './collection-monde';
@@ -114,7 +114,9 @@ import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { NIVEAUX_DUEL } from '../../moteur/duel-eclair';
 import { niveauDuelMalik } from '../../moteur/malik';
-import { ouvrirDuelMalik } from './malik-duel';
+import { duelMalikDuJour, ouvrirDuelMalik } from './malik-duel';
+import { ouvrirTapisLibre } from './tapis-libre';
+import { choisirParmi, creerHasard } from '../../moteur/hasard';
 import { ouvrirDuelPlage, proposePlage } from './duel-plage';
 import { lancerTour, lancerAreneQuartier, lancerDuelTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, lancerCocoachBunker, relancerDuelTraces, styleCombatMonde } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
@@ -521,9 +523,13 @@ function fenetreNexus(b: Batiment): boolean {
   petite = ouvrirFicheNexus(couche, b.id, {
     son: (q) => jouer(q),
     fermer: () => fermerPetite(),
+    admin: estAdmin() || versionApercu, // les modes réservés (Tapis Libre) : l'administrateur et l'aperçu d'essai
     lancer: (l) => {
       petite = null; signature = '';
       if (l.lance === 'duelEclair') return duelDepuisNexus(b); // le duel éclair en ligne (src/page/ecrans/duel-eclair.ts)
+      if (l.lance === 'duelPlage') return ouvrirDuelPlage(choisirParmi(creerHasard(nouvelleGraine()), Object.keys(REGLES.combat3d.duel.plageMonde))); // un des personnages du sable
+      if (l.lance === 'duelMalik') return malikDepuisNexus(b);
+      if (l.lance === 'tapisLibre') return ouvrirTapisLibre(l.arg === 'folk' ? 'folk' : 'libre'); // src/page/ecrans/tapis-libre.ts
       if (l.direct) lancerClasseDirect();
       ouvrirSection(l.titre, l.ecran);
     },
@@ -555,6 +561,11 @@ function fenetreRapideNexus(id: string): void {
     agir: (a) => { petite = null; signature = ''; const c = choixNexus(a); noterNexus(id, c); agir(c, a.nom); },
     entrer: () => { petite = null; signature = ''; entrerNexus(id); },
   });
+}
+/** Malik depuis le Dojo du Nexus : s'il a assez lutté aujourd'hui, une petite fenêtre le dit (le duel ne s'ouvrirait pas). */
+function malikDepuisNexus(b: Batiment): void {
+  if (!duelMalikDuJour()) { ouvrirPetite({ nom: b.nom, texte: REGLES.hall.online.nexus.textes.malikRince, choix: [] }); return; }
+  ouvrirDuelMalik();
 }
 /** Le duel éclair en ligne depuis son stand : son ✕ ramène au Hall ; on revient plutôt dans le Nexus, devant le stand. */
 function duelDepuisNexus(b: Batiment): void {

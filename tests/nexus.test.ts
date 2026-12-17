@@ -8,12 +8,12 @@ import { LIEUX } from '../src/monde/lieux';
 
 const N = REGLES.hall.online.nexus;
 
-test('les stands : 4 ouverts ou presque, les 3 modes à venir et 2 socles réservés, tous en « Bientôt » sauf les modes existants', () => {
-  assert.deepEqual(STANDS_NEXUS.map((s) => s.nom), ['Cercle de Poussière', 'Combat de cartes', 'Classement', 'D1 par équipe', 'Main à Main', 'Tapis Libre', 'Ciné-Lutte', 'Prochain mode', 'Prochain mode']);
+test('les stands : les modes ouverts, le Tapis Libre réservé, les modes à venir et un socle réservé en « Bientôt »', () => {
+  assert.deepEqual(STANDS_NEXUS.map((s) => s.nom), ['Cercle de Poussière', 'Combat de cartes', 'Classement', 'D1 par équipe', 'Main à Main', 'Tapis Libre', 'Ciné-Lutte', 'Dojo de Malik', 'Prochain mode']);
   assert.equal(nexusActif(), true, 'la porte Online ouvre le Nexus');
-  for (const id of ['nexus-stand-main-a-main', 'nexus-stand-tapis-libre', 'nexus-stand-cine-lutte', 'nexus-socle-1', 'nexus-socle-2']) {
+  for (const id of ['nexus-stand-main-a-main', 'nexus-stand-tapis-libre', 'nexus-stand-cine-lutte', 'nexus-socle-2']) {
     assert.equal(standOuvert(id), false, `${id} : « Bientôt »`);
-    assert.equal(modeDeDepart(id), null, `${id} : aucun mode à lancer`);
+    if (id !== 'nexus-stand-tapis-libre') assert.equal(modeDeDepart(id), null, `${id} : aucun mode à lancer`); // le Tapis Libre a ses modes, grisés
   }
   for (const s of STANDS_NEXUS) if (s.image) assert.ok(readFileSync(new URL(`../public/ui/nexus/${s.image}.webp`, import.meta.url)).length > 0, `illustration de ${s.nom}`);
 });
@@ -27,7 +27,7 @@ test('les Terrasses : chaque élément regarde le socle, à son étage ; rien ne
   const P = placesNexus(), E = N.etages;
   const etage = (id: string) => P.find((e) => e.id === id)?.y;
   assert.equal(etage('nexus-stand-duel'), E.arene.haut, 'l’arène en haut');
-  for (const id of ['nexus-stand-cartes', 'nexus-stand-classement', 'nexus-stand-d1', 'nexus-stand-main-a-main', 'nexus-stand-tapis-libre', 'nexus-stand-cine-lutte', 'nexus-socle-1', 'nexus-socle-2']) assert.equal(etage(id), E.terrasse.haut, `${id} sur la terrasse`);
+  for (const id of ['nexus-stand-cartes', 'nexus-stand-classement', 'nexus-stand-d1', 'nexus-stand-main-a-main', 'nexus-stand-tapis-libre', 'nexus-stand-cine-lutte', 'nexus-stand-dojo', 'nexus-socle-2']) assert.equal(etage(id), E.terrasse.haut, `${id} sur la terrasse`);
   for (const id of ['nexus-boutique', 'nexus-vestiaire', 'nexus-reglages', N.sortie.id]) assert.equal(etage(id), 0, `${id} au village`);
   const marge = 0.6, tapis = N.decor.tapis, socle = N.socle;
   for (const [i, a] of P.entries()) {
@@ -103,17 +103,41 @@ test('le combat de cartes : classé (recherche tout de suite), entre amis, contr
   assert.equal(lancementNexus(id, 'ordi')?.ecran, '#rapide', 'l’entraînement contre l’ordinateur');
 });
 
-test('Cercle de Poussière : « Entre amis » lance le duel éclair en ligne ; Classé et Ordinateur restent « Bientôt »', () => {
+test('Cercle de Poussière : « Entre amis » lance le duel en ligne, « Ordinateur » la lutte de plage ; Classé reste « Bientôt »', () => {
   const id = 'nexus-stand-duel';
   assert.equal(standOuvert(id), true);
-  assert.deepEqual(modesDuStand(id).map((m) => [m.mode.id, m.pret]), [['classe', false], ['amis', true], ['ordi', false]]);
+  assert.deepEqual(modesDuStand(id).map((m) => [m.mode.id, m.pret]), [['classe', false], ['amis', true], ['ordi', true]]);
   assert.deepEqual(lancementNexus(id, 'amis'), { ecran: '', direct: false, titre: 'Cercle de Poussière', lance: 'duelEclair' });
+  assert.equal(lancementNexus(id, 'ordi')?.lance, 'duelPlage');
   assert.equal(lancementNexus(id, 'classe'), null, 'le classé n’ouvre rien');
-  assert.equal(lancementNexus(id, 'ordi'), null, 'l’ordinateur n’ouvre rien');
-  assert.equal(modeDeDepart(id), 'amis', 'la fiche s’ouvre sur le mode prêt');
-  // L'écran lancé existe bien (src/page/ecrans/duel-eclair.ts) et la fiche le branche.
+  assert.equal(modeDeDepart(id), 'amis', 'la fiche s’ouvre sur le premier mode prêt');
+  // Les écrans lancés existent et la fiche les branche (src/page/ecrans/monde.ts).
+  const monde = readFileSync('src/page/ecrans/monde.ts', 'utf8');
   assert.match(readFileSync('src/page/ecrans/duel-eclair.ts', 'utf8'), /export function ouvrirDuelEclair\(/);
-  assert.match(readFileSync('src/page/ecrans/monde.ts', 'utf8'), /l\.lance === 'duelEclair'\) return duelDepuisNexus\(b\)[\s\S]*function duelDepuisNexus[\s\S]*?ouvrirDuelEclair\(\)/);
+  assert.match(monde, /l\.lance === 'duelEclair'\) return duelDepuisNexus\(b\)[\s\S]*function duelDepuisNexus[\s\S]*?ouvrirDuelEclair\(\)/);
+  assert.match(monde, /l\.lance === 'duelPlage'\) return ouvrirDuelPlage\(choisirParmi\(creerHasard\(nouvelleGraine\(\)\), Object\.keys\(REGLES\.combat3d\.duel\.plageMonde\)\)\)/);
+  assert.match(monde, /l\.lance === 'duelMalik'\) return malikDepuisNexus\(b\)/);
+  assert.match(monde, /l\.lance === 'tapisLibre'\) return ouvrirTapisLibre\(l\.arg === 'folk' \? 'folk' : 'libre'\)/);
+  assert.ok(Object.keys(REGLES.combat3d.duel.plageMonde).length >= 3, 'trois adversaires sur le sable');
+});
+
+test('le Dojo de Malik : un stand sur la terrasse, son duel du jour', () => {
+  assert.deepEqual(modesDuStand('nexus-stand-dojo').map((m) => [m.mode.id, m.pret]), [['malik', true]]);
+  assert.equal(lancementNexus('nexus-stand-dojo', 'malik')?.lance, 'duelMalik');
+});
+
+test('le Tapis Libre : « Bientôt » pour les joueurs, ouvert à l’administrateur (lutte libre ou Folkstyle)', () => {
+  const id = 'nexus-stand-tapis-libre';
+  assert.equal(standOuvert(id), false, 'réservé : les joueurs voient « Bientôt »');
+  for (const m of ['libre', 'folk']) assert.equal(lancementNexus(id, m), null);
+  assert.equal(standOuvert(id, true), true);
+  assert.deepEqual(lancementNexus(id, 'libre', true), { ecran: '', direct: false, titre: 'Tapis Libre', lance: 'tapisLibre', arg: 'libre' });
+  assert.equal(lancementNexus(id, 'folk', true)?.arg, 'folk');
+  assert.equal(modeDeDepart(id, true), 'libre');
+  // Une seule version de l'écran : la maquette et le jeu utilisent src/page/tapis-libre/.
+  assert.match(readFileSync('outils/tapis-libre/main.ts', 'utf8'), /demarrerTapisLibre/);
+  assert.match(readFileSync('src/page/ecrans/tapis-libre.ts', 'utf8'), /demarrerTapisLibre/);
+  assert.match(readFileSync('src/monde/scene.ts', 'utf8'), /export \{ lancerTapisLibre \}/, 'la scène part avec le module 3D du jeu');
 });
 
 test('un mode n’ouvre jamais un écran vide ; un stand ou un mode inconnu non plus', () => {
