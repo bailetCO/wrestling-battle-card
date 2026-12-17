@@ -12,7 +12,7 @@ import { equipeMonde } from '../../src/page/equipe-monde';
 import { donnerEquipeDepart } from '../../src/page/depart-beta';
 import { creerHasard } from '../../src/moteur/hasard';
 import { TUILES, deblocagesOuverts } from '../../src/page/menu';
-import { CARTES_NOEL, REGLES, ouvrirAventuresEssai } from '../../src/moteur';
+import { CARTES_BEACH, CARTES_CLASSIQUE, CARTES_NOEL, CARTES_NY, LUTTEURS, REGLES, ouvrirAventuresEssai } from '../../src/moteur';
 
 // Aperçu d'essai : les guichets des aventures en construction (USA Adventure) y sont ouverts ; jamais dans le vrai jeu.
 ouvrirAventuresEssai(true);
@@ -77,6 +77,19 @@ if (!lire(CLE_MERCATO)) {
     }
     ecrire(CLE, JSON.stringify(c));
     ecrire(CLE_MERCATO, '1');
+  } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
+}
+// Fusion : tri et filtres (signalement de Mathis, 17/12/2026) : des cartes de chaque série, à plusieurs raretés et en
+// doubles, une seule fois, pour essayer les filtres de la Forge (rareté, série, nom) et « Tout fusionner ».
+const CLE_FUSION = 'apercu-fusion-filtres-v1';
+if (!lire(CLE_FUSION)) {
+  try {
+    const c = JSON.parse(lire(CLE) ?? '') as Collection;
+    const lots = [LUTTEURS.slice(0, 18), CARTES_NOEL.slice(0, 4), CARTES_CLASSIQUE.slice(0, 4), CARTES_BEACH.slice(0, 4), CARTES_NY.slice(0, 4)];
+    lots.flat().forEach((l, i) => { c.exemplaires[l.id] = Math.max(c.exemplaires[l.id] ?? 0, 1 + (i % 6)); });
+    c.dollars = Math.max(c.dollars, 20000);
+    ecrire(CLE, JSON.stringify(c));
+    ecrire(CLE_FUSION, '1');
   } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
 }
 // Mon équipe : la partie fictive y met ses premières cartes (une seule fois), pour essayer le choix du lutteur devant

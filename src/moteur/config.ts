@@ -4494,7 +4494,8 @@ export const REGLES = {
               { id: 'classe', titre: 'Classé', ecran: null as string | null, direct: false },
               // Entre amis : le duel éclair en ligne (salle à code, sans gain), écran de la discussion « Modes de combat 3D ».
               { id: 'amis', titre: 'Entre amis', ecran: null as string | null, direct: false, lance: 'duelEclair' },
-              { id: 'ordi', titre: 'Ordinateur', ecran: null as string | null, direct: false },
+              // Ordinateur : la lutte de plage contre un des personnages du sable, tiré au sort (src/page/ecrans/duel-plage.ts).
+              { id: 'ordi', titre: 'Ordinateur', ecran: null as string | null, direct: false, lance: 'duelPlage' },
             ] },
           { id: 'nexus-stand-cartes', nom: 'Combat de cartes', sur: 'Stand · Jeu de cartes', x: -23, z: -9, image: 'stand-cartes', chemin: 'cartes',
             texte: 'Le combat de cartes de WBC : contre un coach de ta division, un ami, ou l’ordinateur pour t’entraîner.', chiffres: [] as [string, string][],
@@ -4511,15 +4512,23 @@ export const REGLES = {
             modes: [{ id: 'd1', titre: 'Championnat', ecran: '#championnat' as string | null, direct: false }] },
           { id: 'nexus-stand-main-a-main', nom: 'Main à Main', sur: 'Bientôt · Lot 4', x: -23, z: 9, chemin: 'futur',
             texte: 'Le sumo, le laamb et les luttes à la ceinture, main à main. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
-          { id: 'nexus-stand-tapis-libre', nom: 'Tapis Libre', sur: 'Bientôt · Lot 5', x: -14, z: -23, chemin: 'futur',
-            texte: 'Le combat au chrono sur le tapis, aussi en ligne entre amis. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
+          // Le Tapis Libre (lot 5, sur main le 17/12/2026) : contre l'ordinateur, en lutte libre ou en Folkstyle. Ouvert à tous
+          // (Corentin, 17/12/2026). `reserve: true` sur un mode le réserverait à l'administrateur et à l'aperçu d'essai.
+          { id: 'nexus-stand-tapis-libre', nom: 'Tapis Libre', sur: 'Stand · Lutte en 3D', x: -14, z: -23, image: 'stand-tapis-libre', chemin: 'tapis',
+            texte: 'Déplace ton lutteur sur le tapis, prépare, attaque, lutte au sol. Contre l’ordinateur, téléphone à l’horizontale.', chiffres: [['2 × 3 min', 'lutte libre'], ['3', 'périodes en Folkstyle']] as [string, string][],
+            modes: [
+              { id: 'libre', titre: 'Lutte libre', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'libre' },
+              { id: 'folk', titre: 'Folkstyle', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'folk' },
+            ] },
           { id: 'nexus-stand-cine-lutte', nom: 'Ciné-Lutte', sur: 'Bientôt · Lot 6', x: 14, z: -23, chemin: 'futur',
             texte: 'Les combats des maîtres, au rythme du tambour. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
-          { id: 'nexus-socle-1', nom: 'Prochain mode', sur: 'Emplacement réservé', x: -15, z: 22, petit: true, chemin: 'futur',
-            texte: 'Un nouveau mode de combat prendra bientôt cette place.', chiffres: [] as [string, string][], modes: [] },
+          // Le Dojo (17/12/2026) : le duel éclair contre Malik, en lutte olympique, avec ses gains du jour (src/page/ecrans/malik-duel.ts).
+          { id: 'nexus-stand-dojo', nom: 'Dojo de Malik', sur: 'Stand · Duel éclair', x: -15, z: 22, image: 'stand-dojo', chemin: 'dojo',
+            texte: 'Malik t’attend pour un duel éclair en lutte olympique : 10 points d’écart ou 1 min 30. 25 pièces par victoire, 5 fois par jour.', chiffres: [['25', 'pièces'], ['5', 'par jour']] as [string, string][],
+            modes: [{ id: 'malik', titre: 'Contre Malik', ecran: null as string | null, direct: false, lance: 'duelMalik' }] },
           { id: 'nexus-socle-2', nom: 'Prochain mode', sur: 'Emplacement réservé', x: 15, z: 22, petit: true, chemin: 'futur',
             texte: 'Un nouveau mode de combat prendra bientôt cette place.', chiffres: [] as [string, string][], modes: [] },
-        ] as { id: string; nom: string; sur: string; x: number; z: number; vedette?: boolean; petit?: boolean; image?: string; chemin: string; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean; lance?: 'duelEclair' }[] }[],
+        ] as { id: string; nom: string; sur: string; x: number; z: number; vedette?: boolean; petit?: boolean; image?: string; chemin: string; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean; lance?: 'duelEclair' | 'duelPlage' | 'duelMalik' | 'tapisLibre'; arg?: string; reserve?: boolean }[] }[],
         // Les petits bâtiments du village (Corentin, 17/12/2026) : devant chacun, deux boutons, « Actions rapides » et
         // « Entrer ». Ses actions : les `essentiels` premières sont toujours proposées ; les autres reviennent dans les
         // actions rapides quand le joueur s'en est servi récemment (src/moteur/nexus-interieurs.ts). Dedans, une salle
@@ -4533,6 +4542,46 @@ export const REGLES = {
         // Le club clandestin (Corentin, 17/12/2026) : sous le village, par une trappe à l'écart (pas de chemin, pas de
         // flèche au panneau) ; en bas, la salle où se regroupent les équipes de joueurs.
         club: { id: 'nexus-trappe', nom: 'Trappe', x: 11, z: 42.5, l: 2.6, p: 2.6, h: 0.4, salle: 'nexus-salle-club' },
+        // Darius présente le Nexus (Corentin, 17/12/2026) : à la première arrivée, il accueille le joueur sur la place et propose une
+        // visite en 6 arrêts. Il parle dans sa bulle, au-dessus de sa tête (comme les personnages du monde) : à chaque arrêt, le
+        // joueur est posé et Darius vient se placer devant lui (`pres`). Il reste ensuite près du socle pour la refaire.
+        darius: {
+          id: 'nexus-darius', nom: 'Darius', x: 4.6, z: 3.4, modele: 'darius',
+          pres: { dx: -1.6, dz: -2.2 }, bulleMs: 120000, bulleBas: 196, // sa bulle, sous lui, s'arrête à `bulleBas` px du bas (au-dessus de ses boutons) // pendant la visite, il se tient là, devant le joueur ; sa bulle reste tant qu'on n'a pas touché « Suivant »
+          texte: 'Bienvenue dans le Nexus, Coach ! C’est le monde en ligne de WBC : chaque mode de combat a son stand. Tu veux que je te fasse visiter ?',
+          boutons: { visiter: 'Fais-moi visiter', plusTard: 'Plus tard', suivant: 'Suivant', fin: 'Merci, Darius' },
+          visite: [
+            { x: 0, z: 3.2, texte: 'Ici, c’est la place. Tu apparais sur ce socle à chaque connexion. Les lignes blanches au sol mènent partout : suis-en une, elle s’allume et te guide.' },
+            { x: -19.6, z: -10.6, texte: 'Sur la terrasse, les stands : le combat de cartes, le classement des coachs et la D1 par équipe. Touche un stand pour voir sa fiche et choisir ton mode.' },
+            { x: 0, z: -35.4, texte: 'Tout en haut, l’arène du Cercle de Poussière : le duel éclair, entre amis en ligne ou sur le sable contre l’ordinateur. Derrière, la route de lumière file vers les piliers.' },
+            { x: -13.2, z: -18.6, texte: 'Le Tapis Libre : tu déplaces ton lutteur sur tout le tapis, téléphone à l’horizontale. Et au sud de la terrasse, le Dojo de Malik t’attend pour un duel en lutte olympique.' },
+            { x: 0, z: 35.2, texte: 'En bas, le village : la Boutique, le Vestiaire et les Réglages. Devant chaque bâtiment, « Actions rapides » pour aller vite, ou « Entrer » pour visiter.' },
+            { x: 0, z: 3.2, texte: 'Les coachs que tu croises ici te défieront volontiers, chacun dans son mode. Et le Nexus cache quelques secrets… À toi de jouer !' },
+          ],
+        },
+        // Les coachs en ligne (Corentin, 17/12/2026) : cinq avatars de joueurs qui se promènent sur la place, chacun défie dans son
+        // mode. `defi` : le mode (duel éclair : `reglement`, `niveau` 0 à 2, `style` ; Tapis Libre : `mode`, `niveau` 0 à 2 ;
+        // cartes : l'écran). La première victoire du jour contre chacun rapporte `gain` pièces.
+        promeneurs: {
+          gain: 10,
+          liste: [
+            { id: 'nexus-kai', nom: 'Kaï_Sprawl', modele: 'aventurier-sport', x: -12.6, z: 4.2, bouton: 'Tapis Libre',
+              texte: 'Yo ! Je suis sur le Tapis Libre depuis ce matin. Tu me fais un combat de lutte libre ?', defi: { type: 'tapis', mode: 'libre', niveau: 1 } },
+            { id: 'nexus-lena', nom: 'Léna.Folk', modele: 'aventuriere-sport', x: 12.6, z: -4.2, bouton: 'Folkstyle',
+              texte: 'Salut ! Le Folkstyle, c’est ma spécialité : tout se joue au sol. On essaie ?', defi: { type: 'tapis', mode: 'folk', niveau: 0 } },
+            { id: 'nexus-sable', nom: 'SableNoir', modele: 'aventuriere-beach', x: 5.2, z: -13, bouton: 'Lutte de plage',
+              texte: 'Pieds nus ou rien. Trois points sur le sable, tu tiens le coup ?', defi: { type: 'duel', reglement: 'plage', niveau: 1, style: 'contreur' } },
+            { id: 'nexus-olymp', nom: 'Mat_Olymp', modele: 'aventurier', x: -5.2, z: 13, bouton: 'Duel olympique',
+              texte: 'Dix points d’écart ou une minute trente : la vraie lutte olympique. Je t’attends.', defi: { type: 'duel', reglement: 'olympique', niveau: 1, style: 'attaquant' } },
+            { id: 'nexus-deck', nom: 'Deck_Inès', modele: 'aventuriere', x: -14, z: -3, bouton: 'Combat de cartes',
+              texte: 'Moi, je préfère les cartes. Un combat rapide pour voir ta collection ?', defi: { type: 'cartes', ecran: '#rapide' } },
+          ] as { id: string; nom: string; modele: string; x: number; z: number; bouton: string; texte: string;
+            defi: { type: 'tapis'; mode: 'libre' | 'folk'; niveau: number } | { type: 'duel'; reglement: 'plage' | 'olympique'; niveau: number; style: 'attaquant' | 'contreur' | 'technicien' } | { type: 'cartes'; ecran: string } }[],
+          gagne: 'Bien joué ! Tu as gagné {n} pièces, la prime du jour.', dejaGagne: 'Bien joué ! (la prime de {nom} est déjà prise aujourd’hui)', perdu: 'Je t’ai eu cette fois ! Reviens quand tu veux.',
+        },
+        // Les robots d'entraînement : deux mannequins sur chaque tapis de la place, qui enchaînent les prises en boucle (les vraies
+        // animations des combats 3D). `pauseS` : la garde entre deux prises.
+        robots: { modeles: ['mannequin-rouge', 'mannequin-bleu'] as [string, string], prises: ['double-jambe', 'simple-jambe', 'tour-de-hanche', 'ceinture-arriere', 'souleve', 'sprawl'], garde: 'garde-base', pauseS: 1.4 },
         interieurs: {
           essentiels: 2, recents: 3, garder: 8, // garder : combien d'actions récentes la sauvegarde retient par bâtiment
           mots: {
@@ -4588,7 +4637,7 @@ export const REGLES = {
         chemins: {
           // Des lignes blanches continues (Corentin, 17/12/2026), toutes de la même couleur : plus larges vers les lieux
           // principaux (`principaux` : les stands de combat ouverts, l'arène, la porte du Hall), plus fines ailleurs.
-          couleur: 0xf4efe0, opacite: 0.5, largeur: { principal: 0.34, secondaire: 0.14 }, principaux: ['duel', 'cartes', 'classement', 'd1', 'hall'],
+          couleur: 0xf4efe0, opacite: 0.5, largeur: { principal: 0.34, secondaire: 0.14 }, principaux: ['duel', 'cartes', 'classement', 'd1', 'dojo', 'tapis', 'hall'],
           // La lumière qui court (Corentin, 17/12/2026) : quand le joueur est sur un chemin ou à moins de `distance` m, des
           // éclats blancs filent sur la ligne vers la destination, espacés de `ecart` m, à `vitesse` m/s ; la ligne passe à
           // `opaciteActive`.
@@ -4600,7 +4649,8 @@ export const REGLES = {
         billet: { titre: 'Carte d’accès', vol: 'NX 001', depart: 'WBC', nomDepart: 'Hall WBC', arrivee: 'NXS', nomArrivee: 'Nexus WBC', porte: 'Online', siege: 'Libre', mode: 'En ligne', glisse: 'Glisse pour te connecter', sous: 'Le monde des combats en ligne' },
         tampon: { id: 'nexus', code: 'NXS', court: 'Online' },
         teleportation: { texte: 'Connexion au Nexus…', sous: 'Transfert du coach {coach}', dureeMs: 2600, fonduMs: 700 },
-        textes: { voir: 'Voir', bientot: 'Bientôt', entrer: 'Entrer', bientotTexte: 'Ce mode arrive bientôt dans le Nexus.', hall: 'Hall', hallAide: 'Retourner au Hall' },
+        textes: {
+          malikRince: 'Malik a assez lutté pour aujourd’hui. Reviens demain au Dojo : il t’attendra.', voir: 'Voir', bientot: 'Bientôt', entrer: 'Entrer', bientotTexte: 'Ce mode arrive bientôt dans le Nexus.', hall: 'Hall', hallAide: 'Retourner au Hall' },
         // Le relief et le décor de la place (Corentin, 17/12/2026). La place est le disque où l'on marche
         // (REGLES.monde.rayonIle) : un filet d'or en fait le tour, puis les gradins (`gradins` : premier rayon, marches,
         // largeur et hauteur d'une marche). `estrade` : les marches sous chaque stand (la vedette en a une de plus).

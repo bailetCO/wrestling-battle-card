@@ -15,35 +15,38 @@ export const STANDS_NEXUS: readonly StandNexus[] = N.stands;
 export const estStandNexus = (id: string): boolean => N.stands.some((s) => s.id === id);
 export const standNexus = (id: string): StandNexus | undefined => N.stands.find((s) => s.id === id);
 
-/** Les écrans qu'un mode peut lancer par leur nom (`lance`) : le duel éclair en ligne. */
-export const LANCEMENTS = ['duelEclair'] as const;
+/** Les écrans qu'un mode peut lancer par leur nom (`lance`) : le duel éclair en ligne, la lutte de plage, Malik, le Tapis Libre. */
+export const LANCEMENTS = ['duelEclair', 'duelPlage', 'duelMalik', 'tapisLibre'] as const;
 export type Lancement = (typeof LANCEMENTS)[number];
-/** Un mode est prêt quand il a un écran à ouvrir (une adresse, ou un écran lancé par son nom). */
-export const modePret = (m: ModeNexus): boolean =>
-  (typeof m.ecran === 'string' && m.ecran.startsWith('#') && m.ecran.length > 1) || (!!m.lance && (LANCEMENTS as readonly string[]).includes(m.lance));
+/**
+ * Un mode est prêt quand il a un écran à ouvrir (une adresse, ou un écran lancé par son nom). Un mode réservé (`reserve`) ne
+ * l'est que pour l'administrateur et l'aperçu d'essai (`admin`) : pour les autres, il reste « Bientôt ».
+ */
+export const modePret = (m: ModeNexus, admin = false): boolean =>
+  (!m.reserve || admin) && ((typeof m.ecran === 'string' && m.ecran.startsWith('#') && m.ecran.length > 1) || (!!m.lance && (LANCEMENTS as readonly string[]).includes(m.lance)));
 
 /** Les modes d'un stand, chacun avec son état : prêt, ou « Bientôt ». */
-export function modesDuStand(id: string): { mode: ModeNexus; pret: boolean }[] {
-  return (standNexus(id)?.modes ?? []).map((mode) => ({ mode, pret: modePret(mode) }));
+export function modesDuStand(id: string, admin = false): { mode: ModeNexus; pret: boolean }[] {
+  return (standNexus(id)?.modes ?? []).map((mode) => ({ mode, pret: modePret(mode, admin) }));
 }
 
 /** Le mode choisi à l'ouverture de la fiche : le premier prêt, sinon le premier (tout est « Bientôt »). */
-export function modeDeDepart(id: string): string | null {
-  const m = modesDuStand(id);
+export function modeDeDepart(id: string, admin = false): string | null {
+  const m = modesDuStand(id, admin);
   return (m.find((x) => x.pret) ?? m[0])?.mode.id ?? null;
 }
 
 /** Le stand a-t-il au moins un mode prêt ? Sinon toute sa fiche est « Bientôt ». */
-export const standOuvert = (id: string): boolean => modesDuStand(id).some((m) => m.pret);
+export const standOuvert = (id: string, admin = false): boolean => modesDuStand(id, admin).some((m) => m.pret);
 
 /**
- * Ce que lance « Entrer » : l'écran du mode et s'il faut chercher tout de suite un adversaire (le classé).
- * null : stand ou mode inconnu, ou mode « Bientôt » : rien ne s'ouvre.
+ * Ce que lance « Entrer » : l'écran du mode et s'il faut chercher tout de suite un adversaire (le classé), ou l'écran lancé
+ * par son nom (`lance`, avec sa précision `arg`). null : stand ou mode inconnu, ou mode « Bientôt » : rien ne s'ouvre.
  */
-export function lancementNexus(standId: string, modeId: string): { ecran: string; direct: boolean; titre: string; lance?: Lancement } | null {
+export function lancementNexus(standId: string, modeId: string, admin = false): { ecran: string; direct: boolean; titre: string; lance?: Lancement; arg?: string } | null {
   const s = standNexus(standId), m = s?.modes.find((x) => x.id === modeId);
-  if (!s || !m || !modePret(m)) return null;
-  if (m.lance) return { ecran: '', direct: false, titre: s.nom, lance: m.lance };
+  if (!s || !m || !modePret(m, admin)) return null;
+  if (m.lance) return { ecran: '', direct: false, titre: s.nom, lance: m.lance, ...(m.arg ? { arg: m.arg } : {}) };
   return { ecran: m.ecran as string, direct: m.direct, titre: s.nom };
 }
 

@@ -1457,3 +1457,53 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Leçons : (1) un agent a ajouté « ma ville » (Nice) qui n'est pas dans le carnet : relire chaque fiche contre la source,
   même avec la consigne « rien d'inventé » ; (2) un nom de fichier peut mentir (« 15 » pour 2014) : se fier au document ;
   (3) la fiche Malle affichait déjà « À vérifier » : capture d'écran avant d'ajouter un champ.
+
+### 17/12/2026 — Nexus : les nouveaux modes branchés (discussion « Carte du mode Online »)
+- Stand « Dojo de Malik » (à la place du socle réservé sud-ouest) : le duel éclair contre Malik, mêmes gains (25 pièces, 5 par jour) ;
+  s'il a assez lutté, une petite fenêtre le dit. Cercle de Poussière, « Ordinateur » : la lutte de plage contre un des trois
+  personnages du sable, tiré au sort (hasard du jeu). Le stand Tapis Libre lance le vrai Tapis Libre (lutte libre ou Folkstyle),
+  réservé à l'administrateur et à l'aperçu (`reserve` dans la config) tant que Corentin ne l'ouvre pas.
+- **Pour la discussion Tapis Libre** : l'écran et sa logique ont quitté la maquette pour `src/page/tapis-libre/` (`gabarit.ts`,
+  `jeu.ts` : `demarrerTapisLibre(page, { scene, mode, quitter })`, `tapis-libre.css` rangé sous `.tl`). `outils/tapis-libre/main.ts`
+  ne fait plus que poser l'écran et lancer ; `style.css` n'y garde que la page. Toute modification de l'écran se fait désormais dans
+  `src/page/tapis-libre/` : la maquette et le jeu suivent ensemble. Le jeu charge la scène par le module 3D (`scene.ts` réexporte
+  `lancerTapisLibre`).
+- À faire : les illustrations des stands Dojo et Tapis Libre (page Pièces à joindre, 2 nouvelles fiches) ; « Retour au club » reste
+  écrit sur le bouton du duel de Malik quand on vient du Nexus (fichier de la discussion des combats 3D).
+- Suite (Corentin) : le Tapis Libre est ouvert à tous les joueurs ; l'illustration du stand Dojo est intégrée (public/ui/nexus/stand-dojo.webp).
+  Celle du Tapis Libre viendra de Corentin (fiche sur la page Pièces à joindre).
+
+### 17/12/2026 — Nexus : Darius, les coachs en ligne, les robots (discussion « Carte du mode Online »)
+- Darius accueille le joueur à sa première arrivée (`nexusAccueil` dans la sauvegarde) et propose une visite en 6 arrêts ; il reste
+  près du socle pour la refaire. Cinq coachs en ligne (avatars de joueur, pseudos) se promènent sur la place : Tapis Libre (libre,
+  Folkstyle), duel éclair (plage, olympique), combat de cartes ; la première victoire du jour contre chacun rapporte 10 pièces
+  (`nexusPrimes`). Deux mannequins par tapis enchaînent les prises en boucle (vraies animations des combats 3D).
+- Le Tapis Libre accepte un adversaire choisi (`nom`, `niveau`, `fin` dans `demarrerTapisLibre`) : modèle 3D, licence, prime.
+- Les modèles des personnages du Nexus sont rangés avec eux (`modelePrevu` les lit dans REGLES.hall.online.nexus).
+- Retours de Corentin (même jour) : les coachs n'apparaissaient pas (le dessin du Nexus ne posait pas ses personnages : seule leur
+  étiquette s'affichait ; corrigé dans `construireNexus`, comme sur les îles). Darius parle maintenant dans sa bulle, au-dessus de sa
+  tête, et vient se placer devant le joueur à chaque arrêt (`amener` dans la scène) ; ses boutons sont une petite barre en bas.
+- Appris : un nouveau décor (`decor: 'nexus'`) doit dessiner lui-même ses personnages ; vérifier en 3D qu'un personnage ajouté a
+  bien son corps, pas seulement son étiquette.
+- Visite de Darius : les autres boutons sont cachés pendant la visite (rien ne couvre sa bulle) et reviennent à la fin (classes
+  `monde-visite` et `nexus-visite`, nexus.css).
+- Visite de Darius : sa bulle passe sous lui, à hauteur de la taille, la pointe vers le haut, texte en 14 px (`dire(…, dessous)`) :
+  le centre et le haut de l'écran restent libres pour voir ce qu'il montre.
+### 17/12/2026 — Fusion : tri et filtres (signalement de Mathis)
+
+- Mathis (Android, 10/12) n'arrivait pas à classer ses cartes dans la Fusion. **Constat** : il y a deux écrans Fusion, l'ancienne
+  page (`#fusion`, ouverte par les quêtes et l'histoire) et la Forge du monde (présentoir « fusion ») ; aucun n'avait de filtre.
+- Choix de Corentin (QCM) : filtres sur **les deux** écrans ; rareté actuelle, série, recherche par nom ; **« Tout fusionner »
+  ne fusionne que les cartes filtrées** (et le dit) ; la Forge montre aussi les cartes **New York** (oubliées).
+- Logique sans affichage : `src/page/fusion-filtres.ts` (tests `tests/fusion-filtres.test.ts`). L'ordre et les noms des séries
+  des filtres vivent maintenant dans `src/page/series.ts` (`SERIES_ORDRE`, `NOM_SERIE_FILTRE`), partagés avec Ma collection et
+  Mon équipe. Le présentoir sait afficher un champ de recherche (`recherche`, `chercher`) et rester ouvert quand les filtres ne
+  laissent rien (`videFiltres`). Guide de style : le champ de recherche (§ 5).
+- **Erreur réparée** : dans la Forge, la recherche se validait deux fois (en redessinant, le champ retiré perdait le focus et
+  relançait « change ») : « Oups, un problème ». **Leçon** : un champ qui redessine sa fenêtre ne doit réagir qu'une fois.
+- **Leçon (petit écran)** : sur iPhone (390 × 664), deux rangées de filtres + la recherche écrasaient les rangées et cachaient le bas
+  de la carte : rangées en `flex: none`, carte qui rétrécit avec la hauteur de l'écran. Vérifier aussi 664 px de haut, pas
+  seulement la largeur.
+- Aperçu à essayer : https://claude.ai/artifact/Lst7vHXjXMSnx4UkFYYdi5 (partie fictive avec des cartes de chaque série).
+- Séance iPhone (5 min) : Forge → filtre Rare, puis Noël, chercher un nom avec accent sans l'accent, effacer (✕), « Tout
+  fusionner » avec un filtre ; l'ancienne page Fusion (Quêtes → « Aller à la Fusion ») : les mêmes filtres.

@@ -2,11 +2,38 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.131.1';
+export const VERSION = '0.133.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.133.1',
+    date: '2026-12-17',
+    lignes: [
+      'Fusion : trie enfin tes cartes ! Filtre par rareté, par série (Base, Classique, Noël, Beach, New York) et cherche un lutteur par son nom.',
+      'Avec un filtre, « Tout fusionner » ne fusionne que les cartes affichées.',
+      'La Forge montre aussi tes cartes New York.',
+    ],
+  },
+  {
+    version: '0.133.0',
+    date: '2026-12-17',
+    lignes: [
+      'Dans le Nexus, Darius t’accueille et te fait visiter : il te montre les stands, l’arène, le Tapis Libre et le village.',
+      'Cinq coachs en ligne se promènent sur la place : chacun te défie dans son mode, et ta première victoire du jour contre chacun rapporte 10 pièces.',
+      'Sur les tapis de la place, des mannequins d’entraînement enchaînent les prises sous tes yeux.',
+    ],
+  },
+  {
+    version: '0.132.0',
+    date: '2026-12-17',
+    lignes: [
+      'Nouveau dans le Nexus : le Tapis Libre ! Déplace ton lutteur au joystick, téléphone à l’horizontale, en lutte libre ou en Folkstyle, contre l’ordinateur.',
+      'Le Dojo de Malik ouvre sur la terrasse : ton duel éclair contre Malik, avec les mêmes gains qu’au club.',
+      'Au Cercle de Poussière, « Ordinateur » te fait lutter sur le sable contre Christophe, le vieux pêcheur ou Enzo.',
+    ],
+  },
   {
     version: '0.131.1',
     date: '2026-12-17',
