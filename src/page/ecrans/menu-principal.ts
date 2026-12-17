@@ -11,7 +11,9 @@ import { fenetreNouveautes, majsNonVues, noterMajsVues } from './beta';
 import { DIVISIONS } from '../classement';
 import { S, app, echap } from './commun';
 import { resumeDefiJour } from './defi-jour';
-import { arriverAuNexus, reprendreAventure } from './monde';
+import { reprendreAventure } from './monde';
+import { chiffresConnus, chiffresEnLigne } from '../en-ligne-chiffres';
+import { nombreEnLigne, type ChiffresEnLigne } from '../../moteur/menu-principal';
 import { ouvrirReglages } from '../pause';
 import { ouvrirTapisLibre } from './tapis-libre';
 import { fenetreJarvis } from './avis';
@@ -138,7 +140,7 @@ export function ecranMenuPrincipal(): void {
       <section class="pt-tuile-image pt-enligne" style="--pt-img:${fond(P.images.enLigne)}" aria-label="En ligne">
         <div class="pt-direct-ligne"><span class="pt-point"></span>${echap(T.enLigne)}</div>
         <h2 class="pt-titre">${T.enLigneTitre.replace('&', '&amp;')}</h2>
-        <div class="pt-chiffres">
+        <div class="pt-chiffres" data-pt-chiffres>
           <div><b class="pt-titre">${c.classement.points}</b><small>points classés</small></div>
           <div><b class="pt-titre pt-vert">${echap(div?.nom ?? '—')}</b><small>ta division</small></div>
         </div>
@@ -182,7 +184,18 @@ function brancher(menu: HTMLElement, lesAlertes: Alerte[]): void {
   sur('modes', () => { location.hash = P.aventure.adresse; });
   // Toucher la grande tuile ailleurs que sur ses boutons : l'écran Aventure (tous les modes).
   menu.querySelector('.pt-aventure')?.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button')) { jouer('clic'); location.hash = P.aventure.adresse; } });
-  sur('enligne', () => arriverAuNexus());
+  sur('enligne', () => { location.hash = P.enLigne.adresse; });
+  // Toucher la tuile En ligne ailleurs que sur son bouton : l'écran En ligne aussi.
+  menu.querySelector('.pt-enligne')?.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button')) { jouer('clic'); location.hash = P.enLigne.adresse; } });
+  // Les chiffres vivants (joueurs et amis en ligne) remplacent les points quand le serveur répond.
+  const poserChiffres = (x: ChiffresEnLigne | null) => {
+    const z = menu.querySelector<HTMLElement>('[data-pt-chiffres]');
+    if (!z || !menu.isConnected || !x || !x.joueurs) return;
+    z.innerHTML = `<div><b class="pt-titre">${x.joueurs}</b><small>${echap(nombreEnLigne(P.enLigne.joueurs, x.joueurs).replace(/^\d+ /, ''))}</small></div>
+      <div><b class="pt-titre pt-vert">${x.amis}</b><small>${echap(T.amisEnLigne)}</small></div>`;
+  };
+  poserChiffres(chiffresConnus());
+  void chiffresEnLigne().then(poserChiffres);
   sur('classements', () => { location.hash = '#classement'; });
   sur('nouveautes', () => {
     const aLire = majsNonVues();

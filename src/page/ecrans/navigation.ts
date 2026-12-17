@@ -32,6 +32,7 @@ import { ecranChampionnat } from './championnat';
 import { ecranMonde, majAffichageMonde, mondeOuvert, quitterMondeSiBesoin, sortirDuMonde } from './monde';
 import { ecranMenuPrincipal } from './menu-principal';
 import { ecranAventure } from './aventure';
+import { ecranEnLigne } from './en-ligne';
 import { ecranHall, quitterHall } from './hall';
 import { annoncerBeta2 } from './beta2';
 import { REGLES, adresseDuRetour, baseApres, retourAuHall, type Base } from '../../moteur';
@@ -76,6 +77,7 @@ export function route() {
   // Le menu principal « Prime Time » : un seul écran, le monde s'arrête derrière (on retient où était le joueur).
   if (h === REGLES.primeTime.adresse) { sortirDuMonde(); return ecranMenuPrincipal(); }
   if (h === REGLES.primeTime.aventure.adresse) { sortirDuMonde(); return ecranAventure(); } // l'écran Aventure (étape 2)
+  if (h === REGLES.primeTime.enLigne.adresse) { sortirDuMonde(); return ecranEnLigne(); } // l'écran En ligne (étape 3)
   if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)
   if (noterVisite(S.collection, h)) sauver(S.collection); // la tuile ne porte plus « Nouveau »
   if (h === '#amis') { S.ordiEnLigne = false; return ecranAmis(); }

@@ -207,3 +207,12 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 .pt-menu .pt-alerte { flex: none; display: flex; align-items: center; gap: 6px; min-height: 34px; color: #fff; font-weight: 600; white-space: nowrap; }
 .pt-menu .pt-alerte i { width: 6px; height: 6px; border-radius: 50%; background: var(--pt-orange); flex: none; }
 .pt-menu .pt-alerte b { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- L'écran En ligne (#enligne, étape 3) : comme l'écran Aventure, une 5e carte plus étroite « À regarder » ---------- */
+.pt-el-cartes { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, .72fr); }
+.pt-el-chiffres { font-size: 10px; white-space: nowrap; }
+.pt-el-chiffres[hidden] { display: none; }
+.pt-menu .pt-enligne { cursor: pointer; }
+.pt-menu button.pt-mode { text-align: left; }
+.pt-menu .pt-bandeau button.pt-bloc-direct { min-height: 34px; }
+.pt-menu .pt-el-voir { cursor: pointer; }

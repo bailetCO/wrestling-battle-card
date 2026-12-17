@@ -383,6 +383,18 @@ Couché comme le menu. On l'ouvre en touchant la grande tuile Aventure (ailleurs
   et sa condition ; pastille rouge `--pt-direct` comme sur le menu.
 - **Bande « Les prises »** (bandeau du bas) : bloc gris foncé (au lieu du rouge « En direct »), la phrase, « BIENTÔT » à droite.
 
+### L'écran En ligne (`#enligne`, étape 3)
+Même patron que l'écran Aventure. On l'ouvre par « Jouer en ligne » ou en touchant la tuile En ligne du menu.
+- **En-tête** : « ‹ MENU PRINCIPAL », « EN LIGNE », puis le point rouge et les chiffres vivants en petite étiquette
+  (« 12 JOUEURS EN LIGNE · 3 AMIS ») ; sans réseau, l'étiquette entière se cache.
+- **Cinq cartes** : Combat classé (étiquette et bouton orange « Chercher »), Duel éclair, Nexus WBC (« Entrer »), Entre amis,
+  et **« À regarder »** plus étroite (72 %), fermée (désaturée, bouton « Bientôt » à 55 %) tant qu'on ne peut pas regarder.
+- **Rangée « Aussi en ligne »** : D1 par équipe, Mon Pôle Espoir, Tournoi de Noël (s'il est en cours), Mes amis, Joueurs en
+  ligne (même tuile que les modes de cartes).
+- **Bande « Classements »** : bloc gris foncé qui se touche, la division et les points, « VOIR ▸ » à droite.
+- Sur le menu, la tuile En ligne remplace « points classés / ta division » par les chiffres vivants dès qu'ils arrivent
+  (joueurs en blanc, amis en vert `--pt-ligne`).
+
 ### Le bandeau « En direct » : les messages à toucher
 En tête des nouvelles, jusqu'à deux messages qui attendent un geste, repris de l'ancien accueil, par ordre d'importance :
 combat entre amis à reprendre, progression non chargée, cadeau du jour, récompenses à ouvrir, installer le jeu, créer un
@@ -441,3 +453,4 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
 - 17/12/2026 (Fusion : tri et filtres) : le champ de recherche (§ 5), sous les filtres de l'ancienne page Fusion et de la Forge.
 - 17/12/2026 (menu principal) : direction « Prime Time » (§ 10) : couleurs, lettres (Barlow Condensed et Inter rangées dans le jeu), le menu principal, la Pause commune, la petite confirmation et la règle « un seul écran à la fois ». Prime Time deviendra à terme le style de tout le jeu (choix de Corentin).
 - 17/12/2026 (menu principal, étape 2) : l'écran Aventure (4 cartes, rangée des modes de cartes, bande « Les prises »), les messages du bandeau « En direct », la fin de l'ancien accueil des cartes et de la barre du bas (§ 10).
+- 17/12/2026 (menu principal, étape 3) : l'écran En ligne, sa carte « À regarder » (bientôt) et les chiffres vivants (§ 10).

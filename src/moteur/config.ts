@@ -4710,7 +4710,7 @@ export const REGLES = {
   primeTime: {
     adresse: '#accueil',
     cartes: '#menu',
-    bases: ['#accueil', '#monde', '#hall', '#menu', '#aventure'] as const,
+    bases: ['#accueil', '#monde', '#hall', '#menu', '#aventure', '#enligne'] as const,
     retours: ['', '#'] as readonly string[],
     couchee: 600,
     petitHaut: 360,
@@ -4769,6 +4769,25 @@ export const REGLES = {
       bientot: 'Bientôt',
       defiFait: 'Réussi aujourd’hui ✓',
       defiFerme: 'S’ouvre après tes premiers combats',
+    },
+    // L'écran En ligne (étape 3, 17/12/2026, choix de Corentin) : quatre cartes et « À regarder » (bientôt), la rangée des
+    // modes en ligne, la bande Classements. `relireS` : les chiffres vivants (joueurs et amis en ligne) ne sont relus qu'au
+    // plus toutes les `relireS` secondes (le serveur ne tourne pas pour rien) ; sans réseau, ils ne s'affichent pas.
+    enLigne: {
+      adresse: '#enligne',
+      titre: 'En ligne',
+      relireS: 120,
+      cartes: [
+        { id: 'classe', etiquette: 'Classé', titre: 'Combat classé', ligne: 'Un coach de ta division, ou l’ordinateur si personne ne répond', image: 'classement', jouer: 'Chercher' },
+        { id: 'duel', etiquette: 'Duel 3D', titre: 'Duel éclair', ligne: 'Toi contre un ami, chacun sur son téléphone', image: 'tapis', jouer: 'Jouer' },
+        { id: 'nexus', etiquette: 'Monde 3D', titre: 'Nexus WBC', ligne: 'La place des joueurs en ligne, ses stands et ses coachs', image: 'avenir', jouer: 'Entrer' },
+        { id: 'amis', etiquette: 'Privé', titre: 'Entre amis', ligne: 'Une salle de combat de cartes, avec un code', image: 'amis', jouer: 'Jouer' },
+        { id: 'regarder', etiquette: 'Bientôt', titre: 'À regarder', ligne: 'Les combats des pôles et des tournois, en direct', image: 'tournois', jouer: 'Bientôt', bientot: true },
+      ] as readonly { id: 'classe' | 'duel' | 'nexus' | 'amis' | 'regarder'; etiquette: string; titre: string; ligne: string; image: string; jouer: string; bientot?: boolean }[],
+      modes: 'Aussi en ligne',
+      joueurs: '{n} joueur(s) en ligne',
+      amis: '{n} ami(s)',
+      classements: 'Classements',
     },
     // La Pause, la même dans tous les modes (guide § 10).
     pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },

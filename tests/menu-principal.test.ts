@@ -111,3 +111,22 @@ test('l’ancien accueil des cartes n’existe plus (étape 2B) : son adresse m�
   assert.ok(!menu.includes('data-pt="cartes"'), 'plus de lien « Modes de cartes » dans le bandeau');
   for (const x of ['sessionLigne()', 'recompenseDisponible(', 'rechargerProgression()', 'fenetreInstaller()', 'verifierMiseAJour(', 'annoncerDeblocages()']) assert.ok(menu.includes(x), `le menu reprend ${x} de l’ancien accueil`);
 });
+
+test('l’écran En ligne (étape 3) : une base plein écran, 4 cartes et « À regarder » (bientôt), des chiffres relus au plus toutes les 2 minutes', async () => {
+  const E = P.enLigne;
+  assert.ok(estBase(E.adresse));
+  assert.equal(affichageMonde(E.adresse, false), 'plein');
+  assert.equal(adresseDuRetour('', E.adresse, false), E.adresse, 'Entre amis ou Classements ramènent ici');
+  assert.deepEqual(E.cartes.map((c) => c.id), ['classe', 'duel', 'nexus', 'amis', 'regarder']);
+  assert.deepEqual(E.cartes.filter((c) => c.bientot).map((c) => c.id), ['regarder'], 'choix de Corentin : « À regarder » annoncé, pas encore jouable');
+  for (const c of E.cartes) assert.ok(readFileSync(new URL(`../public/ui/fonds/${c.image}.webp`, import.meta.url)).length > 0, c.image);
+  const { amisConnectes, relireEnLigne, nombreEnLigne } = await import('../src/moteur/menu-principal');
+  const t = 10_000_000, min = REGLES.presence.actifMin * 60_000;
+  assert.equal(amisConnectes([{ vu: t - 1000 }, { vu: t - min - 1 }, { vu: t - min + 1000 }], t), 2, 'un ami vu il y a plus de 5 minutes n’est plus en ligne');
+  assert.equal(relireEnLigne(null, t), true);
+  assert.equal(relireEnLigne({ joueurs: 3, amis: 1, lu: t - 60_000 }, t), false, 'pas avant 2 minutes');
+  assert.equal(relireEnLigne({ joueurs: 3, amis: 1, lu: t - E.relireS * 1000 }, t), true);
+  assert.equal(nombreEnLigne(E.joueurs, 1), '1 joueur en ligne');
+  assert.equal(nombreEnLigne(E.joueurs, 12), '12 joueurs en ligne');
+  assert.match(lire('page/ecrans/menu-principal.ts'), /sur\('enligne', \(\) => \{ location\.hash = P\.enLigne\.adresse/, '« Jouer en ligne » mène à l’écran En ligne');
+});

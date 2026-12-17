@@ -46,3 +46,19 @@ const pourcent = (fait: number, total: number) => (total > 0 ? Math.max(0, Math.
 
 /** Couché d'un quart de tour : le téléphone est tenu debout (plus haut que large, et pas plus large que `couchee`). */
 export const menuCouche = (largeur: number, hauteur: number): boolean => largeur < hauteur && largeur <= P.couchee;
+
+// ---------- Les chiffres vivants du jeu en ligne (étape 3) ----------
+
+/** Les chiffres en direct : joueurs visibles en ligne (sans moi) et amis connectés ces dernières minutes. */
+export interface ChiffresEnLigne { joueurs: number; amis: number; lu: number }
+
+/** Les amis connectés : vus il y a moins de `REGLES.presence.actifMin` minutes. */
+export const amisConnectes = (vus: readonly { vu: number }[], maintenant: number): number =>
+  vus.filter((a) => maintenant - a.vu < REGLES.presence.actifMin * 60_000).length;
+
+/** Faut-il relire le serveur ? Jamais lu, ou lu il y a au moins `relireS` secondes. */
+export const relireEnLigne = (dernier: ChiffresEnLigne | null, maintenant: number): boolean =>
+  !dernier || maintenant - dernier.lu >= P.enLigne.relireS * 1000;
+
+/** « 12 joueurs en ligne », « 1 ami » : le nombre et son pluriel. */
+export const nombreEnLigne = (modele: string, n: number): string => modele.replace('{n}', String(n)).replace(/\(s\)/g, n > 1 ? 's' : '');
