@@ -3196,7 +3196,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   dans le jeu) : contre Malik, sur la plage de l'Île du Sable, en lutte de plage : le premier à **3 points**, ou **45 secondes** ; à
   égalité, **point en or**.
   - **Attaquer** : Malik découvre une zone, jamais deux fois de suite la même. Elle est **rouge** (trop tôt), puis **dorée** (la prise passe
-    souvent : de 85 à 56 % selon le niveau, moins si on est fatigué), puis **dorée brillante** (elle passe toujours). Tête → tour de
+    souvent : de 95 % en Tranquille (Corentin, 17/12/2026) à 56 % en Redoutable, moins si on est fatigué), puis **dorée brillante** (elle passe toujours). Tête → tour de
     hanche ; bras → bras roulé ; taille → soulevé ; jambes → double jambe, puis simple jambe.
   - **Le premier sur le dos perd le point** (Corentin) : aucune scène où celui qui marque tombe le premier sur le dos n'est jouée (un
     test le mesure). L'arraché et la ceinture arrière ne sont donc plus dans le duel ; le **soulevé** (fin de la simple jambe contrée,

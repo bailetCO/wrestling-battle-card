@@ -3613,8 +3613,10 @@ export const REGLES = {
         contreur: { nom: 'Contreur', phrase: 'Tu défends bien, puis tu punis.', defense: 1.25, contreDore: true, ascendant: 1.5 },
         technicien: { nom: 'Technicien', phrase: 'Tu places de grosses prises au bon moment.', parfait: 1.35, grosse: 0.85 },
       } as Record<'attaquant' | 'contreur' | 'technicien', { nom: string; phrase: string; pousse?: number; pression?: number; defense?: number; contreDore?: boolean; ascendant?: number; parfait?: number; grosse?: number }>,
+      // Tranquille (Corentin, 17/12/2026 : « encore trop fort au niveau facile ») : une prise dorée passe presque toujours (95 %, au lieu de
+      // 77 % contre la carte de Malik), et il ne contre plus qu'une attaque ratée sur dix.
       niveaux: [
-        { nom: 'Tranquille', grade: 1, ouvertureS: 2.2, entreS: [0.6, 1.1], parfaitS: 0.13, passe: 0.85, contre: 0.25, feinte: 0, attaqueS: [2.8, 4.6], signeS: 1.2, defenseS: 1.15, brillantS: 0.5, qualite: { parfait: 0.05, dore: 0.55 }, mord: 0.8, pivot: 0.2 },
+        { nom: 'Tranquille', grade: 1, ouvertureS: 2.2, entreS: [0.6, 1.1], parfaitS: 0.13, passe: 1.05, contre: 0.1, feinte: 0, attaqueS: [2.8, 4.6], signeS: 1.2, defenseS: 1.15, brillantS: 0.5, qualite: { parfait: 0.05, dore: 0.55 }, mord: 0.8, pivot: 0.2 },
         { nom: 'Sérieux', grade: 2, ouvertureS: 1.7, entreS: [0.5, 1], parfaitS: 0.09, passe: 0.7, contre: 0.4, feinte: 0.22, attaqueS: [1.6, 3], signeS: 1, defenseS: 0.92, brillantS: 0.55, qualite: { parfait: 0.14, dore: 0.61 }, mord: 0.65, pivot: 0.35 },
         { nom: 'Redoutable', grade: 3, ouvertureS: 1.28, entreS: [0.4, 0.9], parfaitS: 0.06, passe: 0.56, contre: 0.55, feinte: 0.4, attaqueS: [1, 2.2], signeS: 0.85, defenseS: 0.77, brillantS: 0.6, qualite: { parfait: 0.24, dore: 0.61 }, mord: 0.5, pivot: 0.5 },
       ],
