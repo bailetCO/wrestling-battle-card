@@ -1325,3 +1325,21 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   `monde-visite` et `nexus-visite`, nexus.css).
 - Visite de Darius : sa bulle passe sous lui, à hauteur de la taille, la pointe vers le haut, texte en 14 px (`dire(…, dessous)`) :
   le centre et le haut de l'écran restent libres pour voir ce qu'il montre.
+### 17/12/2026 — Fusion : tri et filtres (signalement de Mathis)
+
+- Mathis (Android, 10/12) n'arrivait pas à classer ses cartes dans la Fusion. **Constat** : il y a deux écrans Fusion, l'ancienne
+  page (`#fusion`, ouverte par les quêtes et l'histoire) et la Forge du monde (présentoir « fusion ») ; aucun n'avait de filtre.
+- Choix de Corentin (QCM) : filtres sur **les deux** écrans ; rareté actuelle, série, recherche par nom ; **« Tout fusionner »
+  ne fusionne que les cartes filtrées** (et le dit) ; la Forge montre aussi les cartes **New York** (oubliées).
+- Logique sans affichage : `src/page/fusion-filtres.ts` (tests `tests/fusion-filtres.test.ts`). L'ordre et les noms des séries
+  des filtres vivent maintenant dans `src/page/series.ts` (`SERIES_ORDRE`, `NOM_SERIE_FILTRE`), partagés avec Ma collection et
+  Mon équipe. Le présentoir sait afficher un champ de recherche (`recherche`, `chercher`) et rester ouvert quand les filtres ne
+  laissent rien (`videFiltres`). Guide de style : le champ de recherche (§ 5).
+- **Erreur réparée** : dans la Forge, la recherche se validait deux fois (en redessinant, le champ retiré perdait le focus et
+  relançait « change ») : « Oups, un problème ». **Leçon** : un champ qui redessine sa fenêtre ne doit réagir qu'une fois.
+- **Leçon (petit écran)** : sur iPhone (390 × 664), deux rangées de filtres + la recherche écrasaient les rangées et cachaient le bas
+  de la carte : rangées en `flex: none`, carte qui rétrécit avec la hauteur de l'écran. Vérifier aussi 664 px de haut, pas
+  seulement la largeur.
+- Aperçu à essayer : https://claude.ai/artifact/Lst7vHXjXMSnx4UkFYYdi5 (partie fictive avec des cartes de chaque série).
+- Séance iPhone (5 min) : Forge → filtre Rare, puis Noël, chercher un nom avec accent sans l'accent, effacer (✕), « Tout
+  fusionner » avec un filtre ; l'ancienne page Fusion (Quêtes → « Aller à la Fusion ») : les mêmes filtres.
