@@ -208,7 +208,8 @@ test('affichage : une section s\'ouvre dans la fenêtre, le retour à l\'accueil
   assert.equal(affichageMonde('', false), 'monde');
   assert.equal(affichageMonde('#', false), 'monde');
   assert.equal(affichageMonde('#boutique', false), 'fenetre');
-  assert.equal(affichageMonde('#menu', false), 'fenetre');
+  assert.equal(affichageMonde('#menu', false), 'plein', 'les modes de cartes ne se posent plus sur le monde (17/12/2026)');
+  assert.equal(affichageMonde('#accueil', false), 'plein', 'le menu principal non plus');
   assert.equal(affichageMonde('#arene', true), 'plein');
   assert.equal(affichageMonde('#monde', true), 'plein');
 });

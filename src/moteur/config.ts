@@ -4442,7 +4442,7 @@ export const REGLES = {
       ] as { id: string; titre: string; texte: string; ecran: string; icone: string; direct?: boolean }[],
       d1: { avant: 'Ouvre le {date}', inscriptions: 'Inscriptions ouvertes', tour: 'Championnat en cours', aucun: 'Pas de championnat en cours', fini: 'Championnat terminé', chargement: 'Recherche du championnat…' },
       sansCompte: 'Sans compte, tes points en ligne ne sont gardés que sur ce téléphone.',
-      retours: ['#monde', '#menu', '#combat', '#accueil', '', '#'],
+      retours: ['#monde', '#menu', '#combat', '', '#'], // jamais le menu principal (#accueil) : « Menu principal » y mène toujours
       place: { x: 118, y: 196, l: 64, h: 78 },
       // Le Nexus WBC (Corentin, 16/12/2026 ; règles : src/moteur/nexus.ts ; style « Minuit Doré » : GUIDE-DE-STYLE § 9).
       // La porte Online ouvre ce monde virtuel au lieu de la fenêtre des tuiles (`actif: false` : la fenêtre revient).
@@ -4699,6 +4699,58 @@ export const REGLES = {
       arrivee: { x: -37.2, z: -8.4 },
       acces: [[-31.5, 2.4], [-32.4, -1.2], [-33.7, -4.6]] as [number, number][],
     },
+  },
+  // Le menu principal « Prime Time » et la navigation unique (Corentin, 17/12/2026 ; guide de style § 10 ; plan :
+  // docs/monde-ouvert/plan-menu-principal.md § 4 et § 6 ; règles : src/moteur/menu-principal.ts).
+  // `adresse` : le menu ; `cartes` : la sous-page « Modes de cartes » (l'ancien accueil du jeu de cartes, qui n'est plus
+  // un menu). `bases` : les écrans d'où l'on part et où « Retour » ramène. `retours` : les adresses qui veulent dire
+  // « revenir » (boutons Retour des sections, fin d'un combat) : elles ramènent à la dernière base ; à l'ouverture du jeu,
+  // au menu. `couchee` : largeur au-delà de laquelle le menu n'est plus couché d'un quart de tour (téléphone debout).
+  // `petitHaut` : en dessous de cette hauteur (couché), les phrases des tuiles se cachent.
+  primeTime: {
+    adresse: '#accueil',
+    cartes: '#menu',
+    bases: ['#accueil', '#monde', '#hall', '#menu'] as const,
+    retours: ['', '#'] as readonly string[],
+    couchee: 600,
+    petitHaut: 360,
+    // Les illustrations des tuiles : provisoires (fonds existants, public/ui/fonds/) en attendant le lot
+    // outils/pieces-a-joindre/lots/menu-prime-time.json. Remplacer le nom suffit (chemin : ui/fonds/{nom}.webp).
+    images: { aventure: 'histoire', enLigne: 'arene', collection: 'club', boutique: 'pass', evenements: 'evenement-noel', entrainement: 'entrainement' },
+    // Les quatre tuiles numérotées, dans l'ordre (01 à 04) ; `ecran` : l'adresse ouverte, ou `action` : ce que fait le menu.
+    tuiles: [
+      { id: 'collection', titre: 'Ma collection', ecran: '#collection' },
+      { id: 'boutique', titre: 'Boutique', ecran: '#boutique' },
+      { id: 'evenements', titre: 'Événements', ecran: '#tournois' },
+      { id: 'entrainement', titre: 'Entraînement', action: 'tapis' },
+    ] as readonly { id: 'collection' | 'boutique' | 'evenements' | 'entrainement'; titre: string; ecran?: string; action?: 'tapis' }[],
+    textes: {
+      marque: 'Wrestling Battle Card',
+      aventure: 'Aventure',
+      reprendre: 'Reprendre',
+      commencer: 'Commencer',
+      enLigne: 'En ligne · en direct',
+      enLigneTitre: 'Classé & Nexus',
+      jouerEnLigne: 'Jouer en ligne',
+      amisEnLigne: 'amis en ligne',
+      lutteurs: 'lutteurs dans le Nexus',
+      direct: 'En direct',
+      classements: 'Classements',
+      nouveautes: 'Nouveautés',
+      reglages: 'Réglages',
+      cartes: 'Modes de cartes',
+      retourMenu: '‹ Menu principal',
+      entrainement: 'Les prises, en 3D, avec Cocoach',
+      boutique: '{n} pièces',
+      collection: '{n} cartes',
+      evenementsAucun: 'Tournois et Défi du jour',
+      chapitreSbh: 'Chapitre 1 · Saint-Barth',
+      chapitreUsa: 'Chapitre 2 · New York',
+      chapitreSuite: 'La Route des Nations',
+      missionSur: 'Mission {n} sur {total}.',
+    },
+    // La Pause, la même dans tous les modes (guide § 10).
+    pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },
   },
 } as const;
 

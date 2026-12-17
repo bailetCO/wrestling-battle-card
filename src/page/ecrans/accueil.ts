@@ -69,6 +69,7 @@ import { annoncer, histoire, mettreEnBoite, montrerScene, quete, recompenseClub,
 import { rattraperCartesCreateurs } from '../challenges';
 import { PRESENTATION_JARVIS, annonceJarvisAMontrer, jarvisDecouvert, noterJarvisDecouvert } from '../bouton-jarvis';
 import { poseJarvis } from '../support';
+import { ouvrirMenuPrincipal } from './menu-principal';
 
 // ---------- Accueil, menu principal ----------
 
@@ -483,9 +484,12 @@ export function ecranMenu() {
   const session = sessionLigne();
   app.innerHTML = `
     <main class="menu">
-      ${heroLobby()}
+      ${heroLobby().replace('<div class="lb-haut lb-place" aria-hidden="true"></div>', `<div class="lb-haut lb-place" aria-hidden="true"></div>
+      <button type="button" class="pt-retour-menu" data-menu-principal>${echap(R_.primeTime.textes.retourMenu)}<small>${echap(R_.primeTime.textes.cartes)}</small></button>`)}
       ${bandeauAccueil(session)}
     </main>`;
+  // Les modes de cartes ne sont plus un menu (17/12/2026) : on revient au menu principal par sa seule porte.
+  app.querySelector('[data-menu-principal]')?.addEventListener('click', () => ouvrirMenuPrincipal());
   app.querySelector('[data-modes]')?.addEventListener('click', () => fenetreModes());
   brancherPivot(app);
   // 0.70.0 : tuile ou mode qui vient de s'ouvrir → écran « Débloqué ! » (après les bulles et dialogues).

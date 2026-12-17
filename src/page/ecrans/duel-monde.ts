@@ -11,6 +11,7 @@ import { coachDe } from '../mon-equipe';
 import { S, app, nouvelleGraine } from './commun';
 import { charger, monProfil } from './duel-eclair';
 import { ecranMonde, majAffichageMonde } from './monde';
+import { ouvrirPause } from '../pause';
 
 const D = REGLES.combat3d.duel;
 
@@ -69,6 +70,8 @@ export function ouvrirDuelMonde(d: DuelDuMonde) {
     const hasard = creerHasard(nouvelleGraine());
     ecran = monterDuel(page, {
       adversaire: d.nom, scene: (c) => m.lancerDuel(c, { decor: d.decor, ...(d.modele ? { adversaire: d.modele } : {}) }), hasard,
+      // Le ✕ pendant le duel : la Pause commune ; « Retour au club » (ou au lieu) reste sur la carte de fin.
+      pause: (p) => ouvrirPause({ mode: `Duel · ${d.nom}`, phrase: p.phrase, sortie: { nom: 'Quitter le duel', faire: p.quitter } }),
       fin: (f: FinDuel) => {
         // Une erreur dans les gains ne doit pas laisser le joueur sans carte de fin (elle est signalée dans la console).
         let texte = '';

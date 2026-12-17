@@ -29,13 +29,20 @@ import { fondDe, poserFond } from '../fonds';
 import { retenirSortie } from './quitter-combat';
 import { ecranTournoiNoel } from './tournoi-noel';
 import { ecranChampionnat } from './championnat';
-import { ecranMonde, majAffichageMonde, mondeOuvert, quitterMondeSiBesoin, retourVersMonde } from './monde';
+import { ecranMonde, majAffichageMonde, mondeOuvert, quitterMondeSiBesoin, sortirDuMonde } from './monde';
+import { ecranMenuPrincipal } from './menu-principal';
 import { ecranHall, quitterHall } from './hall';
 import { annoncerBeta2 } from './beta2';
-import { retourAuHall } from '../../moteur';
+import { REGLES, adresseDuRetour, baseApres, retourAuHall, type Base } from '../../moteur';
 import { depuisHall, oublierDepuisHall } from '../retour-hall';
 
 // ---------- Navigation ----------
+
+// La navigation unique (Corentin, 17/12/2026 ; plan : docs/monde-ouvert/plan-menu-principal.md § 6 ; règles :
+// src/moteur/menu-principal.ts). `base` : l'écran où « Retour » ramène (le menu, le monde, le Hall ou les modes de
+// cartes) ; `ouverture` : le premier passage, où « Retour » mène au menu principal (le menu d'abord, à chaque ouverture).
+let base: Base = REGLES.primeTime.adresse;
+let ouverture = true;
 
 export function route() {
   setTimeout(majAffichageMonde, 0); // monde ouvert : fenêtre par-dessus le monde ou plein écran, une fois l'écran dessiné
@@ -53,12 +60,18 @@ export function route() {
   // Porte « Online » du Hall (14/12/2026) : sortir d'un mode en ligne ouvert depuis la porte ramène au Hall.
   if (h === '#hall') oublierDepuisHall();
   else if (retourAuHall(depuisHall(), h)) { oublierDepuisHall(); location.replace('#hall'); return; }
+  // « Retour » (adresse vide) : la page d'avant ; à l'ouverture du jeu, le menu principal.
+  const retour = adresseDuRetour(h, base, ouverture);
+  ouverture = false;
+  if (retour) { location.replace(retour); return; }
+  base = baseApres(h, base);
   if (h !== '#hall') quitterHall(); // le Hall d'accueil s'efface dès qu'on demande une autre adresse
   if (h === '#hall' && mondeOuvert()) return ecranHall(); // Hall d'accueil (10/12/2026), avec le monde ouvert
   if (h === '#monde') return ecranMonde(); // monde ouvert, en construction (administrateur et aperçu d'essai)
-  if (retourVersMonde(h)) return; // entré dans le monde : l'accueil du jeu ramène au monde
   // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
   if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('carriere'); return ecranCreationPersonnage(); }
+  // Le menu principal « Prime Time » : un seul écran, le monde s'arrête derrière (on retient où était le joueur).
+  if (h === REGLES.primeTime.adresse) { sortirDuMonde(); return ecranMenuPrincipal(); }
   if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)
   if (noterVisite(S.collection, h)) sauver(S.collection); // la tuile ne porte plus « Nouveau »
   if (h === '#amis') { S.ordiEnLigne = false; return ecranAmis(); }

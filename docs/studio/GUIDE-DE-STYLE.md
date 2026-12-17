@@ -328,7 +328,8 @@ Téléphone **couché** (comme le Tapis Libre : tenu debout, la page se couche d
      ligne » **en contour blanc** (2 px) : un seul bouton orange par écran.
   3. **Quatre tuiles numérotées** empilées (panneau `#151B28`) : le numéro **01 à 04** en orange (Barlow 22 px), le titre
      (Barlow 18 px) et une ligne vivante grise (10,5 px) : Ma collection (cartes, fusions prêtes), Boutique (l'offre du
-     moment), Événements (l'événement et son temps restant), Entraînement (les prises).
+     moment), Événements (l'événement et son temps restant), Entraînement (les prises). À droite de chaque tuile, une
+     vignette de son illustration (38 % de la largeur), fondue dans le panneau.
 - **Bandeau « En direct »** (34 px, toute la largeur, panneau) : à gauche le bloc rouge « EN DIRECT » (Barlow 14 px),
   au milieu les nouvelles qui défilent (scores des pôles, Défi du jour ; 11 px, chiffres en blanc), à droite les liens
   **Classements · Nouveautés · Réglages** (11 px, 700, majuscules) ; un point rouge de 6 px signale une nouveauté.
@@ -342,7 +343,12 @@ Le bouton « Menu » de chaque mode (aventure, Hall, Nexus, Tapis Libre, duel, d
   (Barlow 28 px, majuscules) ;
 - **trois boutons pleine largeur**, 52 px de haut, dans cet ordre : **Reprendre** (orange, texte encre : la seule action
   vive), **Réglages** (panneau clair `#1B2232`, texte blanc), **Menu principal** (contour blanc 2 px) ;
-- « Réglages » ouvre, dans le même panneau, le son, les commandes et les réglages propres au mode, avec « ‹ Retour ».
+- sous les trois boutons, quand le mode en a un, **le retour vers le lieu d'où l'on vient** en lien discret (13 px, gris doux,
+  souligné) : « Retour au stand », « Quitter le duel », « Retourner sur l'île » ;
+- « Réglages » ouvre, dans le même panneau, le son, les notifications, le compte et les réglages propres au mode (caméra du
+  monde, règles du combat…), avec « ‹ Retour ». Un réglage ferme la Pause avant d'ouvrir sa fenêtre (une seule couche), et
+  le mode repart quand elle se ferme. Le lien « Réglages » du menu principal ouvre directement ce panneau.
+- Couché (Tapis Libre, menu tenu debout), le panneau tourne avec l'écran.
 - Les choses propres au mode (carte, sac, quêtes de l'aventure) **ne vont pas** dans la Pause : elles restent dans le mode.
 
 ### Petite confirmation
@@ -355,7 +361,9 @@ et deux boutons côte à côte : l'action sûre en orange (« Rester »), l'autr
 - **Un seul chemin vers le menu** : `ouvrirMenuPrincipal()` (`src/page/ecrans/menu-principal.ts`). Aucun mode n'écrit
   `#hall` ou `#monde` en dur pour revenir.
 - Une sous-page revient à la page d'avant ; « Menu principal » ramène toujours au menu, d'où qu'on vienne.
-- L'ancien accueil du jeu de cartes n'est plus un menu : ses contenus passent par les tuiles.
+- L'ancien accueil du jeu de cartes n'est plus un menu : il devient la sous-page **« Modes de cartes »** (`#menu`), ouverte
+  par le lien du bandeau, avec en haut une pastille encre « ‹ MENU PRINCIPAL · MODES DE CARTES » (Barlow 16 px, 44 px de haut).
+  Elle ne se pose jamais sur le monde.
 
 
 ---

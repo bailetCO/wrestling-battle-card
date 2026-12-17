@@ -8,6 +8,7 @@ import { demarrerTapisLibre } from '../tapis-libre/jeu';
 import '../tapis-libre/tapis-libre.css';
 import { S, app } from './commun';
 import { ecranMonde, majAffichageMonde } from './monde';
+import { ouvrirPause } from '../pause';
 
 interface Module3D { lancerTapisLibre: (c: HTMLElement, o?: { adversaire?: string }) => TapisLance }
 // Le module 3D du monde (monde.js), comme pour le duel : le fichier source en développement et dans l'aperçu.
@@ -21,8 +22,11 @@ let enCours: { arreter: () => void } | null = null;
 /** Un adversaire choisi (un coach du Nexus) : son modèle 3D, son nom, son niveau, et ce que la fin du combat lui fait dire. */
 export interface AdversaireTapis { modele: string; nom: string; niveau: number; fin: (gagne: boolean) => string }
 
-/** Ouvre le Tapis Libre par-dessus le monde (`mode` : les règles proposées d'abord ; `contre` : un adversaire choisi). */
-export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis): void {
+/**
+ * Ouvre le Tapis Libre par-dessus le monde (`mode` : les règles proposées d'abord ; `contre` : un adversaire choisi ;
+ * `retour` : où l'on revient en le quittant, devant le stand par défaut, le menu principal depuis sa tuile Entraînement).
+ */
+export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis, retour?: () => void): void {
   enCours?.arreter();
   S.tapisLigne = true; // le monde s'efface, comme pour un combat (ecrans/monde.ts)
   majAffichageMonde();
@@ -37,12 +41,15 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis)
     majAffichageMonde();
   };
   // Le retour : le monde est resté derrière ; on le rouvre s'il le faut.
-  const rentrer = () => { sortir(); if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
+  const rentrer = () => { sortir(); if (retour) retour(); else if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
   enCours = { arreter: sortir };
   window.addEventListener('hashchange', sortir);
   void charger().then((m) => {
     if (ferme) return;
     jeu = demarrerTapisLibre(page, { scene: (c) => m.lancerTapisLibre(c, contre ? { adversaire: contre.modele } : {}), mode, quitter: rentrer,
+      // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.
+      pause: (p) => ouvrirPause({ mode: 'Tapis Libre', reprendre: p.reprendre, sortie: { nom: retour ? 'Quitter le tapis' : 'Retour au stand', faire: rentrer },
+        reglages: [{ nom: 'Règles du combat', faire: p.regles }, { nom: 'Recommencer', faire: p.recommencer }] }),
       ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: contre.fin } : {}) });
   }, () => rentrer());
 }

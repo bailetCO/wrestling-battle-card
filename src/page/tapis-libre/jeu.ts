@@ -27,6 +27,11 @@ export interface OptionsTapis {
   niveau?: number;
   /** La fin d'un combat (pas de l'entraînement) : rend une phrase ajoutée à la carte de fin (les gains, par exemple). */
   fin?: (gagne: boolean) => string | void;
+  /**
+   * Dans le jeu : la Pause commune (src/page/pause.ts) au lieu de la fenêtre de la maquette. Le combat est déjà figé ; elle
+   * reçoit de quoi le reprendre, montrer les règles (le combat reste figé jusqu'à leur fermeture) et recommencer.
+   */
+  pause?: (p: { reprendre: () => void; regles: () => void; recommencer: () => void }) => void;
 }
 
 /** Lance le Tapis Libre dans `page` (l'élément `main.tl` de ./gabarit.ts). Rend de quoi l'arrêter (la scène, les écoutes, la boucle). */
@@ -338,9 +343,19 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   id('guide-passer').addEventListener('click', () => { partie++; finGuide(); });
   const regles = id<HTMLDialogElement>('regles'), menu = id<HTMLDialogElement>('menu');
   id('ouvrir-regles').addEventListener('click', () => { montrerRegles(); regles.showModal(); }); id('fermer-regles').addEventListener('click', () => regles.close());
-  id('pause').addEventListener('click', () => { enPause = true; menu.showModal(); });
-  menu.addEventListener('close', () => { enPause = false; dernier = performance.now(); });
-  id('reprendre').addEventListener('click', () => menu.close()); id('regles-pause').addEventListener('click', () => { id('regles-libre').hidden = e.mode === 'folk'; id('regles-folk').hidden = e.mode !== 'folk'; regles.showModal(); });
+  const repartir = () => { enPause = false; dernier = performance.now(); };
+  const montrerReglesPause = () => { id('regles-libre').hidden = e.mode === 'folk'; id('regles-folk').hidden = e.mode !== 'folk'; regles.showModal(); };
+  id('pause').addEventListener('click', () => {
+    enPause = true;
+    if (!o.pause) return menu.showModal();
+    o.pause({
+      reprendre: repartir,
+      regles: () => { montrerReglesPause(); regles.addEventListener('close', repartir, { once: true }); },
+      recommencer: () => { repartir(); partie++; accueil(); },
+    });
+  });
+  menu.addEventListener('close', repartir);
+  id('reprendre').addEventListener('click', () => menu.close()); id('regles-pause').addEventListener('click', montrerReglesPause);
   id('abandon').addEventListener('click', () => { menu.close(); partie++; accueil(); });
   ecouter(document, 'visibilitychange', () => { dernier = performance.now(); });
   ecouter(window, 'contextmenu', (x: Event) => x.preventDefault());

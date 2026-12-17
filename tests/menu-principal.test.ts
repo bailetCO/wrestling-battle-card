@@ -1,0 +1,87 @@
+// Le menu principal « Prime Time » et la navigation unique (Corentin, 17/12/2026 ; plan : docs/monde-ouvert/plan-menu-principal.md § 6).
+// Règles : src/moteur/menu-principal.ts ; textes et chiffres : REGLES.primeTime.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { REGLES } from '../src/moteur/config';
+import { adresseDuRetour, baseApres, estBase, estRetour, menuCouche, vueAventure } from '../src/moteur/menu-principal';
+import { affichageMonde } from '../src/moteur/monde';
+import { retourAuHall } from '../src/moteur/hall';
+
+const P = REGLES.primeTime;
+const lire = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+
+test('à l’ouverture du jeu, le menu d’abord', () => {
+  assert.equal(adresseDuRetour('', '#monde', true), '#accueil');
+  assert.equal(adresseDuRetour('#', '#hall', true), '#accueil');
+  assert.equal(adresseDuRetour('#monde', '#accueil', true), null, 'une adresse précise s’ouvre telle quelle');
+});
+
+test('« Retour » ramène à la page d’avant (la dernière base)', () => {
+  assert.equal(adresseDuRetour('', '#monde', false), '#monde', 'une section ouverte depuis le monde y ramène');
+  assert.equal(adresseDuRetour('#', '#accueil', false), '#accueil', 'une tuile du menu ramène au menu');
+  assert.equal(adresseDuRetour('#', '#menu', false), '#menu', 'une section des modes de cartes ramène aux modes de cartes');
+  assert.equal(adresseDuRetour('#boutique', '#monde', false), null);
+  assert.equal(estRetour('#menu'), false, '#menu est la page des modes de cartes, plus un retour');
+});
+
+test('une base devient la page d’avant, une sous-page garde celle d’avant', () => {
+  let b = baseApres('#accueil', '#monde');
+  assert.equal(b, '#accueil');
+  b = baseApres('#collection', b);
+  assert.equal(b, '#accueil');
+  b = baseApres('#monde', b);
+  assert.equal(b, '#monde');
+  b = baseApres('#boutique', b);
+  assert.equal(b, '#monde');
+  for (const h of P.bases) assert.ok(estBase(h));
+  assert.equal(estBase('#boutique'), false);
+});
+
+test('un seul écran à la fois : le menu et les modes de cartes ne se posent jamais sur le monde', () => {
+  assert.equal(affichageMonde(P.adresse, false), 'plein');
+  assert.equal(affichageMonde(P.cartes, false), 'plein');
+  assert.equal(retourAuHall(true, P.adresse), false, '« Menu principal » ne ramène jamais au Hall');
+});
+
+test('la tuile Aventure : chapitre, mission et avancement', () => {
+  const debut = vueAventure(1, 20, 31, true);
+  assert.deepEqual([debut.chapitre, debut.numero, debut.total, debut.avancement, debut.neuve], [P.textes.chapitreSbh, 1, 20, 0, true]);
+  const sept = vueAventure(7, 20, 31);
+  assert.equal(sept.avancement, 30);
+  assert.equal(sept.numero, 7);
+  const ny = vueAventure(21, 20, 31);
+  assert.deepEqual([ny.chapitre, ny.numero, ny.total, ny.avancement], [P.textes.chapitreUsa, 1, 11, 0]);
+  const fin = vueAventure(40, 20, 31);
+  assert.deepEqual([fin.chapitre, fin.numero, fin.avancement], [P.textes.chapitreSuite, null, 100]);
+  assert.equal(vueAventure(0, 20, 31).numero, 1, 'jamais de mission 0');
+});
+
+test('le menu se couche d’un quart de tour quand le téléphone est tenu debout', () => {
+  assert.equal(menuCouche(390, 844), true);
+  assert.equal(menuCouche(844, 390), false);
+  assert.equal(menuCouche(800, 1200), false, 'une tablette debout garde le menu droit (trop large pour le coucher)');
+});
+
+test('quatre tuiles numérotées, une image pour chaque tuile, prises dans les fonds existants', () => {
+  assert.deepEqual(P.tuiles.map((t) => t.id), ['collection', 'boutique', 'evenements', 'entrainement']);
+  const fonds = lire('page/fonds.ts');
+  for (const nom of Object.values(P.images)) assert.ok(readFileSync(new URL(`../public/ui/fonds/${nom}.webp`, import.meta.url)).length > 0, nom);
+  assert.ok(fonds.length > 0);
+});
+
+test('une seule porte vers le menu : ouvrirMenuPrincipal, et le bouton Menu de chaque mode ouvre la même Pause', () => {
+  const menu = lire('page/ecrans/menu-principal.ts');
+  assert.match(menu, /export function ouvrirMenuPrincipal\(/);
+  const monde = lire('page/ecrans/monde.ts');
+  assert.ok(!monde.includes("ouvrirSection('Menus', '#menu')"), 'l’aventure n’ouvre plus l’ancien accueil des cartes par-dessus le monde');
+  assert.match(monde, /\[data-menus\][\s\S]{0,80}ouvrirPause\(/, 'le bouton Menus du monde (aventure, Nexus) ouvre la Pause');
+  assert.match(lire('page/ecrans/hall.ts'), /ouvrirPause\(/, 'le Hall aussi');
+  assert.match(lire('page/ecrans/tapis-libre.ts'), /ouvrirPause\(/, 'le Tapis Libre aussi');
+  assert.match(lire('page/ecrans/duel-eclair.ts'), /ouvrirPause\(/, 'le duel éclair aussi');
+  assert.match(lire('page/ecrans/duel-monde.ts'), /ouvrirPause\(/, 'Malik et la plage aussi');
+  // Personne n'écrit plus le menu principal à la main : tout passe par ouvrirMenuPrincipal.
+  for (const f of ['page/pause.ts', 'page/ecrans/hall.ts', 'page/ecrans/monde.ts', 'page/ecrans/duel-eclair.ts', 'page/ecrans/duel-monde.ts', 'page/ecrans/tapis-libre.ts']) {
+    assert.ok(!/location\.hash = '#accueil'/.test(lire(f)), f);
+  }
+});

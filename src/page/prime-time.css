@@ -1,0 +1,155 @@
+/* « Prime Time » (Corentin, 17/12/2026) : le menu principal et la Pause commune. docs/studio/GUIDE-DE-STYLE.md § 10.
+   L'encre d'un plateau télé, du blanc net, et un seul orange : celui du tapis. Tout est rangé sous .pt-… */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 800;
+  src: url(./polices/barlow-condensed-latin-800-italic.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 900;
+  src: url(./polices/barlow-condensed-latin-900-italic.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 900;
+  src: url(./polices/barlow-condensed-latin-ext-900-italic.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./polices/inter-latin-wght-normal.woff2) format('woff2');
+}
+
+:root {
+  --pt-encre: #0a0e17;
+  --pt-panneau: #151b28;
+  --pt-panneau-2: #1b2232;
+  --pt-doux: #c9d1e0;
+  --pt-gris: #9aa3b5;
+  --pt-orange: #ff6a1a;
+  --pt-direct: #ff3b47;
+  --pt-ligne: #4bd37b;
+  --pt-titre: 'Barlow Condensed', 'Roboto Condensed', sans-serif;
+  --pt-texte: 'Inter', system-ui, sans-serif;
+}
+.pt-titre { font-family: var(--pt-titre); font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: .01em; line-height: .95; }
+
+/* ---------- Le menu principal (#accueil) ---------- */
+/* Le menu se joue à l'horizontale : téléphone debout, il se couche d'un quart de tour (menu-principal.ts pose la taille). */
+html.pt-ouvert #tourner { display: none !important; }
+html.pt-ouvert, html.pt-ouvert body { background: var(--pt-encre); }
+.pt-menu {
+  position: fixed; left: 0; top: 0; width: 100vw; height: 100dvh; z-index: 40; overflow: hidden; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+  background: var(--pt-encre); color: #fff; font: 500 13px/1.35 var(--pt-texte); text-align: left;
+  transform-origin: 0 0;
+}
+.pt-menu *, .pt-pause * { box-sizing: border-box; }
+:where(.pt-menu) :where(button, a) { font: inherit; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+:where(.pt-menu) :where(button) { border: 0; margin: 0; padding: 0; background: none; cursor: pointer; text-align: inherit; box-shadow: none; text-shadow: none; }
+.pt-menu :focus-visible, .pt-pause :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.pt-entete { flex: none; display: flex; align-items: center; gap: 14px; min-height: 34px; }
+.pt-logo { font-size: 26px; line-height: 1; }
+.pt-logo i { font-style: inherit; color: var(--pt-orange); }
+.pt-marque { font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--pt-gris); white-space: nowrap; }
+.pt-vide { flex: 1; }
+.pt-coach { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; font-weight: 600; color: var(--pt-doux); white-space: nowrap; }
+.pt-coach i { width: 26px; height: 26px; border-radius: 50%; background: var(--pt-panneau-2); border: 2px solid var(--pt-orange); display: grid; place-items: center; font: 700 11px/1 var(--pt-texte); font-style: normal; color: #fff; }
+.pt-pieces { padding: 5px 10px; border-radius: 4px; background: var(--pt-panneau); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pt-pieces small { font-size: inherit; color: var(--pt-gris); font-weight: 600; }
+
+.pt-grille { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.55fr 1fr .95fr; gap: 8px; }
+.pt-tuile-image { position: relative; overflow: hidden; border-radius: 6px; background: var(--pt-panneau) center / cover no-repeat; display: flex; flex-direction: column; }
+.pt-etiquettes { display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.pt-etiquettes span { padding: 3px 8px; background: rgba(255, 255, 255, .12); }
+.pt-etiquettes .pt-vif { background: var(--pt-orange); color: var(--pt-encre); }
+
+.pt-aventure { padding: 14px 16px; justify-content: flex-end; gap: 6px;
+  background-image: linear-gradient(90deg, rgba(10, 14, 23, .96) 0%, rgba(10, 14, 23, .55) 55%, rgba(10, 14, 23, .1) 100%), linear-gradient(0deg, rgba(10, 14, 23, .9), rgba(10, 14, 23, 0) 45%), var(--pt-img);
+  background-position: center right; }
+.pt-aventure .pt-etiquettes { position: absolute; top: 14px; left: 16px; right: 16px; }
+.pt-mission { font-size: clamp(30px, 8.5vh, 44px); line-height: .9; max-width: 92%; overflow-wrap: anywhere; }
+.pt-phrase { font-size: 12px; color: var(--pt-doux); max-width: 280px; line-height: 1.4; margin: 0; }
+.pt-ligne-action { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.pt-vif-bouton { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; background: var(--pt-orange); color: var(--pt-encre) !important; font-size: 18px; border-radius: 3px; white-space: nowrap; }
+.pt-vif-bouton:active { filter: brightness(.9); }
+.pt-barre { flex: 1; max-width: 120px; height: 4px; background: rgba(255, 255, 255, .18); }
+.pt-barre i { display: block; height: 100%; background: #fff; }
+.pt-pourcent { font-size: 11px; font-weight: 700; color: var(--pt-doux); font-variant-numeric: tabular-nums; }
+
+.pt-enligne { padding: 12px 14px; gap: 6px;
+  background-image: linear-gradient(0deg, rgba(10, 14, 23, .97) 45%, rgba(10, 14, 23, .35)), var(--pt-img); }
+.pt-direct-ligne { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.pt-point { width: 8px; height: 8px; border-radius: 50%; background: var(--pt-direct); flex: none; }
+.pt-enligne h2 { margin: auto 0 0; font-size: 30px; line-height: .95; }
+.pt-chiffres { display: flex; gap: 14px; font-variant-numeric: tabular-nums; }
+.pt-chiffres b { display: block; font-size: 22px; line-height: 1; }
+.pt-chiffres .pt-vert { color: var(--pt-ligne); }
+.pt-chiffres small { display: block; font-size: 10px; color: var(--pt-gris); font-weight: 600; }
+.pt-contour-bouton { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 0 14px; border: 2px solid #fff !important; color: #fff; font-size: 16px; border-radius: 3px; white-space: nowrap; }
+
+.pt-tuiles { display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 6px; min-height: 0; }
+.pt-tuile { position: relative; overflow: hidden; min-height: 44px; border-radius: 6px; background: var(--pt-panneau); padding: 4px 12px; display: flex; align-items: center; gap: 10px; color: #fff; }
+.pt-tuile::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 38%; background: linear-gradient(90deg, var(--pt-panneau), rgba(21, 27, 40, .35)), var(--pt-img) center / cover no-repeat; pointer-events: none; }
+.pt-tuile:active, .pt-tuile:hover { background: var(--pt-panneau-2); }
+.pt-tuile > * { position: relative; z-index: 1; }
+.pt-num { font-size: 22px; color: var(--pt-orange); width: 24px; flex: none; }
+.pt-tuile span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.pt-tuile b { font-size: 18px; line-height: 1; }
+.pt-tuile small { font-size: 10.5px; color: var(--pt-gris); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pt-bandeau { flex: none; margin: 0 calc(-16px - env(safe-area-inset-right)) 0 calc(-16px - env(safe-area-inset-left)); min-height: 34px; display: flex; align-items: stretch; background: var(--pt-panneau); font-size: 11px; font-weight: 600; padding-bottom: env(safe-area-inset-bottom); }
+.pt-bloc-direct { display: flex; align-items: center; padding: 0 14px 0 calc(16px + env(safe-area-inset-left)); background: var(--pt-direct); color: #fff; font-size: 14px; }
+.pt-nouvelles { flex: 1; min-width: 0; display: flex; align-items: center; gap: 22px; padding: 0 14px; color: var(--pt-doux); white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.pt-nouvelles span { flex: none; }
+.pt-nouvelles b { color: #fff; }
+.pt-liens { display: flex; align-items: stretch; gap: 4px; padding: 0 calc(12px + env(safe-area-inset-right)) 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.pt-liens button { display: flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 8px; }
+.pt-liens i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--pt-direct); }
+
+@media (max-height: 360px) {
+  .pt-phrase, .pt-tuile small, .pt-marque { display: none; }
+  .pt-mission { font-size: 30px; }
+}
+/* Couché par la page (menu-principal.ts) : la hauteur est la largeur du téléphone. */
+.pt-menu.pt-couche .pt-mission { font-size: clamp(28px, 8.5vw, 44px); }
+
+/* La sous-page « Modes de cartes » (#menu) : une barre pour revenir au menu principal. */
+.pt-retour-menu { position: relative; z-index: 2; align-self: flex-start; display: flex; margin: 4px 12px 0; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--pt-encre); color: #fff; font: italic 900 16px/1 var(--pt-titre); text-transform: uppercase; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); cursor: pointer; }
+.pt-retour-menu small { font: 700 10px/1 var(--pt-texte); letter-spacing: .16em; color: var(--pt-gris); }
+
+/* ---------- La Pause, la même dans tous les modes ---------- */
+.pt-pause { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: rgba(10, 14, 23, .82); font: 500 13px/1.35 var(--pt-texte); color: #fff; text-align: left; animation: pt-apparait .16s ease-out; }
+@keyframes pt-apparait { from { opacity: 0; } }
+.pt-pause-panneau { width: min(320px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px; border-radius: 6px; background: var(--pt-panneau); box-shadow: 0 18px 40px rgba(0, 0, 0, .45); display: flex; flex-direction: column; gap: 10px; }
+.pt-pause-haut { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+.pt-pause-haut .pt-etiquettes span { padding: 3px 8px; }
+.pt-pause h2 { margin: 0; font-size: 28px; line-height: 1; }
+.pt-pause p { margin: 0; color: var(--pt-gris); font-size: 12px; }
+.pt-pause button { font: inherit; color: inherit; border: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pt-pause .pt-gros { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 3px; display: flex; align-items: center; font: italic 900 20px/1 var(--pt-titre); text-transform: uppercase; letter-spacing: .01em; }
+.pt-pause .pt-gros.vif { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-pause .pt-gros.clair { background: var(--pt-panneau-2); color: #fff; }
+.pt-pause .pt-gros.contour { background: none; border: 2px solid #fff; color: #fff; }
+.pt-pause .pt-gros:active { filter: brightness(.9); }
+.pt-pause .pt-sortie { align-self: center; min-height: 44px; padding: 0 10px; background: none; color: var(--pt-doux); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pt-pause .pt-liste { display: flex; flex-direction: column; gap: 6px; }
+.pt-pause .pt-liste button { min-height: 48px; padding: 0 14px; border-radius: 3px; background: var(--pt-panneau-2); color: #fff; font-weight: 600; text-align: left; }
+.pt-pause .pt-retour { align-self: flex-start; min-height: 44px; padding: 0 4px; background: none; color: var(--pt-doux); font-weight: 700; }
+/* Couché (Tapis Libre, menu principal tenu debout) : le panneau tourne avec l'écran. */
+html.couche .pt-pause-panneau, html.pt-couche .pt-pause-panneau { transform: rotate(90deg); max-height: calc(100vw - 32px); width: min(320px, calc(100dvh - 32px)); }
+html.pt-couche body > .voile > *, html.pt-couche body > .scene-dialogue > * { rotate: 90deg; }
+@media (prefers-reduced-motion: reduce) { .pt-pause { animation: none; } }
