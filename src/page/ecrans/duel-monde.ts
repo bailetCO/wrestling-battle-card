@@ -41,6 +41,7 @@ export interface DuelDuMonde {
   prochain: () => { niveau: number; atouts: Atouts; style: StyleDuel; texte: string } | null;
   /** Les gains de la fin du duel ; rend la phrase de la carte de fin. */ fin: (gagne: boolean, e: EtatDuel) => string;
   /** Le bouton pour rentrer (« Retour au club »). */ retour: string;
+  /** Où l'on rentre : le monde par défaut ; l'écran Aventure quand le duel y a été lancé (17/12/2026). */ sortie?: () => void;
 }
 
 let enCours: { arreter: () => void } | null = null;
@@ -62,7 +63,7 @@ export function ouvrirDuelMonde(d: DuelDuMonde) {
     majAffichageMonde();
   };
   // Le retour : on ferme le duel, et le monde revient (déjà là derrière ; sinon, on l'ouvre).
-  const rentrer = () => { sortir(); if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
+  const rentrer = () => { sortir(); if (d.sortie) d.sortie(); else if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
   enCours = { arreter: sortir };
   window.addEventListener('hashchange', sortir);
   void charger().then(async (m) => {

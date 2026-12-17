@@ -284,11 +284,26 @@ function boutonModes(): string {
   return `<button type="button" class="lb-cote violet lb-modes" data-modes aria-label="Tous les modes"><span class="lb-modes-grille">${icones}</span><span class="wbc-o">Modes</span></button>`;
 }
 
-interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string; pastille?: number }
+export interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string; pastille?: number }
 // Photos en attente (administrateur) : le même nombre sur le rond « Modes » et sur la tuile « Tableau de bord ».
 let photosEnAttente = 0;
 // Le Hall d'accueil (10/12/2026) : annonces, mises à jour, aventures. La pastille : ce qui reste à lire.
 const entreeHall = (): EntreeMode => ({ href: '#hall', nom: R_.hall.nom, ico: 'monde-navette', detail: 'Annonces et aventures', pastille: nonLusDuHall() || undefined });
+/**
+ * Les modes de cartes de l'écran Aventure (Prime Time, 17/12/2026) : ce que l'ancien accueil montrait (le combat, les quêtes
+ * du jour, le pass, le Hall) puis tous les modes de la fenêtre « Tous les modes », sauf le monde (il a sa carte Histoire).
+ */
+export function modesDeCartes(): { titre: string; entrees: EntreeMode[] }[] {
+  const c = S.collection, quetes = c.quetes.liste;
+  const aPrendrePass = (() => { const a = aPrendre(c, jourDe()); return a.gratuit.length + a.premium.length; })();
+  const quotidien: EntreeMode[] = [
+    { href: '#combat', nom: 'Combat de cartes', ico: 'combat', detail: 'Entraînement, en ligne, défis' },
+    { href: '#quetes', nom: 'Quêtes du jour', ico: 'quetes', detail: `${quetes.filter((q) => q.faite).length}/${quetes.length || 3} faites`, pastille: quetesNouvelles(c) ? 1 : undefined },
+    { href: '#pass', nom: R_.pass.nom, ico: passActif(c) ? 'pass' : 'pass-bronze', detail: `Palier ${palierDe(passDuMois(c, jourDe()).points)}`, pastille: aPrendrePass || undefined },
+    entreeHall(),
+  ];
+  return [{ titre: 'Au quotidien', entrees: quotidien }, ...entreesModes().filter((g) => g.titre !== 'Monde ouvert')];
+}
 function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
   const c = S.collection;
   const e = etapeArene(c);

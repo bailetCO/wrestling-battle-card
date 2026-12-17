@@ -163,3 +163,36 @@ html.couche .pt-pause-panneau, html.pt-couche .pt-pause-panneau { transform: rot
    pour se lire dans le même sens que le menu, avec la place de l'écran couché. */
 html.pt-couche body > :is(.voile, .scene-dialogue) { inset: auto; left: 0; top: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .pt-pause { animation: none; } }
+
+/* ---------- Le lien « Tous les modes » de la tuile Aventure du menu ---------- */
+.pt-menu .pt-lien-modes { margin-left: auto; min-height: 44px; padding: 0 4px; font-size: 12px; font-weight: 700; color: var(--pt-doux); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.pt-menu .pt-aventure { cursor: pointer; }
+
+/* ---------- L'écran Aventure (#aventure, étape 2) ---------- */
+.pt-menu .pt-retour-haut { min-height: 44px; padding: 0 12px; border-radius: 3px; background: var(--pt-panneau); font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; white-space: nowrap; }
+.pt-av-titre { margin: 0; font-size: 26px; }
+.pt-av-cartes { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pt-av-carte { position: relative; overflow: hidden; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+  background: linear-gradient(0deg, rgba(10, 14, 23, .97) 30%, rgba(10, 14, 23, .2) 75%), var(--pt-img) center / cover no-repeat, var(--pt-panneau); }
+.pt-av-carte .pt-etiquettes { position: absolute; top: 10px; left: 12px; right: 12px; }
+.pt-av-carte h2 { margin: 0; font-size: clamp(20px, 6.2vh, 28px); line-height: .95; overflow-wrap: anywhere; }
+.pt-av-carte p { margin: 0; font-size: 11px; line-height: 1.3; color: var(--pt-doux); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pt-av-carte .pt-vif-bouton, .pt-av-carte .pt-contour-bouton { align-self: stretch; justify-content: center; margin-top: 4px; font-size: 16px; }
+.pt-av-carte.ferme { filter: saturate(.35); }
+.pt-av-carte.ferme button { opacity: .55; cursor: default; }
+.pt-av-modes { flex: none; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pt-av-modes-titre { flex: none; font-size: 15px; width: 64px; line-height: 1; color: var(--pt-gris); }
+.pt-av-piste { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 2px; scrollbar-width: none; }
+.pt-av-piste::-webkit-scrollbar { display: none; }
+.pt-mode { position: relative; flex: none; scroll-snap-align: start; display: flex; align-items: center; gap: 8px; min-height: 52px; width: 172px; padding: 6px 10px 6px 6px; border-radius: 6px; background: var(--pt-panneau); color: #fff; text-decoration: none; }
+.pt-mode:active { background: var(--pt-panneau-2); }
+.pt-mode-ico { width: 34px; height: 34px; object-fit: contain; flex: none; }
+.pt-mode span { display: flex; flex-direction: column; min-width: 0; }
+.pt-mode b { font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-mode small { margin-top: 3px; font-size: 10.5px; font-weight: 600; color: var(--pt-gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 3px; }
+.pt-mode i { position: absolute; top: 4px; left: 30px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--pt-direct); color: #fff; font: 700 10px/16px var(--pt-texte); font-style: normal; text-align: center; }
+.pt-mode.verrou { opacity: .5; }
+.pt-mode-cadenas { width: 12px; height: 12px; }
+.pt-bloc-gris { background: var(--pt-panneau-2); color: var(--pt-doux); }
+.pt-bientot { display: flex; align-items: center; padding: 0 calc(16px + env(safe-area-inset-right)) 0 12px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--pt-gris); }
+@media (max-height: 360px) { .pt-av-carte p { -webkit-line-clamp: 1; } .pt-mode { min-height: 46px; } }

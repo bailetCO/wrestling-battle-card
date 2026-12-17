@@ -30,7 +30,7 @@ export function ouvrirMenuPrincipal(): void {
 }
 
 /** L'aventure telle que la tuile la montre : le chapitre, la mission en cours et son avancement. */
-function aventure() {
+export function aventure() {
   const c = S.collection, t = tracesDe(c);
   const v = vueTraces(t);
   const neuve = (t.mission ?? 0) === 0 && (t.pas ?? 0) === 0;
@@ -64,7 +64,7 @@ export function ecranMenuPrincipal(): void {
     div ? `${echap(div.nom)} · <b>${c.classement.points} pts</b>` : '',
     `${echap(a.chapitre)}${a.numero ? ` · mission <b>${a.numero}</b>` : ''}`,
   ].filter(Boolean);
-  app.innerHTML = `<main class="pt-menu" aria-label="Menu principal">
+  app.innerHTML = `<main class="pt-menu pt-ecran" aria-label="Menu principal">
     <header class="pt-entete">
       <span class="pt-titre pt-logo">WBC<i>.</i></span><span class="pt-marque">${echap(T.marque)}</span>
       <span class="pt-vide"></span>
@@ -80,6 +80,7 @@ export function ecranMenuPrincipal(): void {
         <div class="pt-ligne-action">
           <button type="button" class="pt-titre pt-vif-bouton" data-pt="aventure">${echap(a.neuve ? T.commencer : T.reprendre)} ▸</button>
           ${a.neuve ? '' : `<span class="pt-barre" aria-hidden="true"><i style="width:${a.avancement}%"></i></span><span class="pt-pourcent">${a.avancement} %</span>`}
+          <button type="button" class="pt-lien-modes" data-pt="modes">${echap(T.tousModes)}</button>
         </div>
       </section>
       <section class="pt-tuile-image pt-enligne" style="--pt-img:${fond(P.images.enLigne)}" aria-label="En ligne">
@@ -111,7 +112,7 @@ export function ecranMenuPrincipal(): void {
   </main>`;
   const menu = app.querySelector<HTMLElement>('.pt-menu')!;
   brancher(menu);
-  poserOrientation(menu);
+  coucherEcran(menu);
 }
 
 // JARVIS (Corentin, 17/12/2026) : sur le menu, plus de bouton flottant qui couvre les tuiles ; il prend sa place dans
@@ -127,6 +128,9 @@ function htmlJarvis(): string {
 function brancher(menu: HTMLElement): void {
   const sur = (q: string, f: () => void) => menu.querySelector(`[data-pt="${q}"]`)?.addEventListener('click', () => { jouer('clic'); f(); });
   sur('aventure', () => reprendreAventure());
+  sur('modes', () => { location.hash = P.aventure.adresse; });
+  // Toucher la grande tuile ailleurs que sur ses boutons : l'écran Aventure (tous les modes).
+  menu.querySelector('.pt-aventure')?.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button')) { jouer('clic'); location.hash = P.aventure.adresse; } });
   sur('enligne', () => arriverAuNexus());
   sur('cartes', () => { location.hash = P.cartes; });
   sur('classements', () => { location.hash = '#classement'; });
@@ -150,7 +154,8 @@ function brancher(menu: HTMLElement): void {
 // Téléphone tenu debout : le menu se couche d'un quart de tour (comme le Tapis Libre) ; les fenêtres posées dessus suivent
 // (prime-time.css, html.pt-couche). Tout se défait dès que le menu quitte l'écran.
 let veille: MutationObserver | null = null;
-function poserOrientation(menu: HTMLElement): void {
+/** Couche l'écran Prime Time `menu` (classe .pt-ecran) quand le téléphone est debout ; tout se défait quand il quitte l'écran. */
+export function coucherEcran(menu: HTMLElement): void {
   const html = document.documentElement;
   const orienter = () => {
     const L = document.documentElement.clientWidth, H = window.innerHeight;
@@ -169,7 +174,7 @@ function poserOrientation(menu: HTMLElement): void {
     if (menu.isConnected) return;
     veille?.disconnect(); veille = null;
     window.removeEventListener('resize', orienter);
-    if (!app.querySelector('.pt-menu')) html.classList.remove('pt-ouvert', 'pt-couche');
+    if (!app.querySelector('.pt-ecran')) html.classList.remove('pt-ouvert', 'pt-couche');
   });
   veille.observe(app, { childList: true });
 }

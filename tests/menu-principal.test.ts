@@ -87,3 +87,16 @@ test('une seule porte vers le menu : ouvrirMenuPrincipal, et le bouton Menu de c
     assert.ok(!/location\.hash = '#accueil'/.test(lire(f)), f);
   }
 });
+
+test('l’écran Aventure (étape 2) : une base, plein écran, quatre cartes et la rangée des modes de cartes', () => {
+  const A = P.aventure;
+  assert.ok(estBase(A.adresse));
+  assert.equal(affichageMonde(A.adresse, false), 'plein');
+  assert.equal(adresseDuRetour('#', A.adresse, false), A.adresse, 'un mode de cartes ouvert d’ici y ramène');
+  assert.deepEqual(A.cartes.map((c) => c.id), ['histoire', 'tapis', 'plage', 'defi'], 'choix de Corentin : la plage à la place de Malik, le Défi du jour en 4e');
+  for (const c of A.cartes) assert.ok(readFileSync(new URL(`../public/ui/fonds/${c.image}.webp`, import.meta.url)).length > 0, c.image);
+  const av = lire('page/ecrans/aventure.ts');
+  assert.match(av, /modesDeCartes\(\)/, 'la rangée reprend tous les modes de l’ancien accueil');
+  assert.match(av, /ouvrirTapisLibre\('libre', undefined, revenirAventure\)/, 'le Tapis Libre ramène à l’écran Aventure');
+  assert.match(av, /ouvrirDuelPlage\([\s\S]*revenirAventure\)/, 'la lutte de plage aussi');
+});

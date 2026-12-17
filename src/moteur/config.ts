@@ -4710,7 +4710,7 @@ export const REGLES = {
   primeTime: {
     adresse: '#accueil',
     cartes: '#menu',
-    bases: ['#accueil', '#monde', '#hall', '#menu'] as const,
+    bases: ['#accueil', '#monde', '#hall', '#menu', '#aventure'] as const,
     retours: ['', '#'] as readonly string[],
     couchee: 600,
     petitHaut: 360,
@@ -4742,6 +4742,7 @@ export const REGLES = {
       retourMenu: '‹ Menu principal',
       entrainement: 'Les prises, en 3D, avec Cocoach',
       jarvis: 'Aide · signaler',
+      tousModes: 'Tous les modes ▸',
       boutique: '{n} pièces',
       collection: '{n} cartes',
       evenementsAucun: 'Tournois et Défi du jour',
@@ -4749,6 +4750,24 @@ export const REGLES = {
       chapitreUsa: 'Chapitre 2 · New York',
       chapitreSuite: 'La Route des Nations',
       missionSur: 'Mission {n} sur {total}.',
+    },
+    // L'écran Aventure (étape 2, 17/12/2026, choix de Corentin) : quatre cartes de modes, la rangée des modes de cartes, la
+    // bande « Les prises » (bientôt). `image` : un fond provisoire de public/ui/fonds/ ; `jouer` : ce que lance la carte.
+    aventure: {
+      adresse: '#aventure',
+      titre: 'Aventure',
+      cartes: [
+        { id: 'histoire', etiquette: 'Histoire', image: 'histoire', jouer: 'Reprendre' },
+        { id: 'tapis', etiquette: 'Combat 3D', titre: 'Tapis Libre', ligne: 'Lutte libre ou Folkstyle, contre l’ordinateur', image: 'tapis', jouer: 'Jouer' },
+        { id: 'plage', etiquette: 'Sable', titre: 'Lutte de plage', ligne: 'Un duel sur le sable, contre un lutteur de l’île', image: 'evenement-beach', jouer: 'Jouer' },
+        { id: 'defi', etiquette: 'Aujourd’hui', titre: 'Défi du jour', image: 'arene', jouer: 'Jouer' },
+      ] as readonly { id: 'histoire' | 'tapis' | 'plage' | 'defi'; etiquette: string; titre?: string; ligne?: string; image: string; jouer: string }[],
+      modes: 'Modes de cartes',
+      prises: 'Les prises',
+      prisesTexte: 'Chaque prise expliquée, avec son animation en 3D',
+      bientot: 'Bientôt',
+      defiFait: 'Réussi aujourd’hui ✓',
+      defiFerme: 'S’ouvre après tes premiers combats',
     },
     // La Pause, la même dans tous les modes (guide § 10).
     pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },
