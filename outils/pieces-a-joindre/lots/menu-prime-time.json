@@ -1,0 +1,450 @@
+{
+  "titre": "Pièces à joindre — Menu principal Prime Time",
+  "cle": "wbc-pieces-menu-prime-time-v1",
+  "soustitre": "Les illustrations du nouveau menu principal (direction Prime Time, choisie le 17/12/2026) et de ses écrans Aventure, En ligne, Boutique et premier lancement. Une fiche par message ChatGPT : joins les images dans l'ordre, colle le prompt.",
+  "fiches": [
+    {
+      "id": "aventure",
+      "nom": "Aventure (grande tuile)",
+      "groupe": "1 · Menu principal",
+      "quoi": "Paysage, la tuile principale « Reprendre l'aventure »",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : paysage 3:2 (1536 × 1024). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS DROITS ; le TIERS GAUCHE reste sombre et calme (un titre blanc s'y posera). Le bas de l'image peut être plus sombre (un bouton s'y posera).\n\nSCÈNE : Saint-Barthélemy au coucher du soleil : un tapis de lutte bleu et orange posé sur le sable d'une plage, palmiers et mer turquoise derrière, des guirlandes d'ampoules au-dessus. Cocoach (image jointe, même visage, même tenue) se tient au bord du tapis, de trois quarts, regard vers l'horizon, prêt à partir à l'aventure ; un sac de sport à ses pieds. Lumière dorée rasante, projecteurs de plage qui s'allument.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier) ; 3. Cocoach (personnage du jeu).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ],
+        [
+          "Cocoach (personnage du jeu)",
+          "public/createurs/cocoach/champion.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/aventure.png"
+    },
+    {
+      "id": "en-ligne",
+      "nom": "En ligne (grande tuile)",
+      "groupe": "1 · Menu principal",
+      "quoi": "Paysage, la tuile « Classé et Nexus »",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : paysage 3:2 (1536 × 1024). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le tapis et les lutteurs au centre-droit ; le BAS de l'image sombre (chiffres et bouton s'y posent).\n\nSCÈNE : Une grande arène de lutte la nuit, vue d'en haut en plongée de trois quarts comme une caméra de télévision : le tapis bleu au cercle orange éclairé par des projecteurs, deux lutteurs (silhouettes anonymes, un en rouge, un en bleu) face à face au centre, arbitre au milieu, gradins pleins dans la pénombre avec des milliers de petites lumières de téléphones. Ambiance « finale en direct ».\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier) ; 3. La salle du jeu (illustration existante).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ],
+        [
+          "La salle du jeu (illustration existante)",
+          "public/ui/fonds/arene.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/en-ligne.png"
+    },
+    {
+      "id": "collection",
+      "nom": "Ma collection (tuile)",
+      "groupe": "1 · Menu principal",
+      "quoi": "Paysage, petite tuile",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : paysage 3:2 (1536 × 1024). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet à DROITE, le côté gauche plus sombre et simple (un titre et un numéro s'y posent). Lisible même tout petit.\n\nSCÈNE : Un éventail de cartes de lutteurs WBC (dos et faces illustrées, sans aucun texte lisible) posé sur une table sombre, une carte dorée qui se soulève et brille au centre, reflets des projecteurs.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier) ; 3. Une carte du jeu.",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ],
+        [
+          "Une carte du jeu",
+          "public/createurs/malik/champion.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/collection.png"
+    },
+    {
+      "id": "boutique",
+      "nom": "Boutique (tuile)",
+      "groupe": "1 · Menu principal",
+      "quoi": "Paysage, petite tuile",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : paysage 3:2 (1536 × 1024). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet à DROITE, le côté gauche plus sombre et simple (un titre et un numéro s'y posent). Lisible même tout petit.\n\nSCÈNE : Un booster de cartes WBC qui s'ouvre, des cartes qui jaillissent dans un faisceau de lumière orange et blanche, étincelles, fond nuit.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/boutique.png"
+    },
+    {
+      "id": "evenements",
+      "nom": "Événements (tuile)",
+      "groupe": "1 · Menu principal",
+      "quoi": "Paysage, petite tuile (version générique, hors Noël)",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : paysage 3:2 (1536 × 1024). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet à DROITE, le côté gauche plus sombre et simple (un titre et un numéro s'y posent). Lisible même tout petit.\n\nSCÈNE : Un podium de lutte sous les projecteurs : une coupe et une ceinture de champion posées sur la plus haute marche, confettis orange et blancs qui tombent, gradins flous derrière.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier).",
+      "note": "Pour Noël, on réutilise l'illustration existante du marché de Noël (public/ui/fonds/evenement-noel.webp).",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/evenements.png"
+    },
+    {
+      "id": "fond-menu",
+      "nom": "Fond du menu",
+      "groupe": "1 · Menu principal",
+      "quoi": "Paysage, derrière tout le menu (très sombre)",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : paysage 3:2 (1536 × 1024). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : rien d'important nulle part ; la lumière au centre, des bords presque noirs.\n\nSCÈNE : Une arène de lutte vide, les lumières baissées juste avant l'entrée des lutteurs : le tapis au centre à peine éclairé par un seul projecteur, gradins dans l'ombre, fumée légère au sol. Image TRÈS SOMBRE et calme (75 % de nuit), elle passe derrière des boutons.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier) ; 3. La salle du jeu (illustration existante).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ],
+        [
+          "La salle du jeu (illustration existante)",
+          "public/ui/fonds/arene.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/fond-menu.png"
+    },
+    {
+      "id": "carte-histoire",
+      "nom": "Histoire (carte)",
+      "groupe": "2 · Écran Aventure",
+      "quoi": "Portrait, carte du mode Histoire",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : portrait 2:3 (1024 × 1536). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS HAUTS ; le TIERS BAS reste sombre et simple (titre, sous-titre et bouton s'y posent).\n\nSCÈNE : L'aventurier (le héros du joueur, image jointe) de dos sur un ponton de Saint-Barthélemy, sac sur l'épaule, regarde une carte du monde lumineuse qui se déploie dans le ciel du soir (des traits orange relient des îles et des continents, sans aucun nom). Mer, voilier, coucher de soleil.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier) ; 3. L'aventurier, le héros du joueur (expressions).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ],
+        [
+          "L'aventurier, le héros du joueur (expressions)",
+          "public/createurs/aventurier/expressions/defi.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/carte-histoire.png"
+    },
+    {
+      "id": "carte-tapis-libre",
+      "nom": "Tapis Libre (carte)",
+      "groupe": "2 · Écran Aventure",
+      "quoi": "Portrait, carte du combat libre",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : portrait 2:3 (1024 × 1536). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS HAUTS ; le TIERS BAS reste sombre et simple (titre, sous-titre et bouton s'y posent).\n\nSCÈNE : Deux lutteurs en pleine action sur un tapis bleu et orange : l'un plonge sur les jambes de l'autre (double jambe), l'autre jette ses jambes en arrière (sprawl), sueur, muscles tendus, éclairage de projecteur venu d'en haut, gradins flous. Lutteurs anonymes, maillots rouge et bleu.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/carte-tapis-libre.png"
+    },
+    {
+      "id": "carte-duel",
+      "nom": "Duel éclair (carte)",
+      "groupe": "2 · Écran Aventure",
+      "quoi": "Portrait, carte du duel contre Malik",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : portrait 2:3 (1024 × 1536). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS HAUTS ; le TIERS BAS reste sombre et simple (titre, sous-titre et bouton s'y posent).\n\nSCÈNE : Malik (image jointe, même visage) dans un dojo de lutte au crépuscule, en garde basse (mains au niveau du bassin, dos penché), regard défiant vers le spectateur ; un cercle de poussière dorée tourbillonne autour de lui sur le tapis.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier) ; 3. Malik (personnage du jeu).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ],
+        [
+          "Malik (personnage du jeu)",
+          "public/createurs/malik/champion.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/carte-duel.png"
+    },
+    {
+      "id": "carte-defis",
+      "nom": "Défis (carte verrouillée)",
+      "groupe": "2 · Écran Aventure",
+      "quoi": "Portrait, mode verrouillé",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : portrait 2:3 (1024 × 1536). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS HAUTS ; le TIERS BAS reste sombre et simple (titre, sous-titre et bouton s'y posent). L'image sera affichée un peu grisée (mode à débloquer).\n\nSCÈNE : Une porte de vestiaire métallique entrouverte au fond d'un couloir sombre, un rai de lumière orange passe par l'ouverture ; au sol, un casque de lutte et une paire de chaussures de lutte. Mystère, envie d'entrer.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/carte-defis.png"
+    },
+    {
+      "id": "carte-modes-cartes",
+      "nom": "Modes de cartes (carte)",
+      "groupe": "2 · Écran Aventure",
+      "quoi": "Portrait, Carrière, tournois de cartes",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : portrait 2:3 (1024 × 1536). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS HAUTS ; le TIERS BAS reste sombre et simple (titre, sous-titre et bouton s'y posent).\n\nSCÈNE : Un entraîneur (silhouette de dos) devant une table où sont étalées des cartes de lutteurs WBC (sans texte lisible), une lampe au-dessus, un tableau de tournoi flou au mur derrière.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier) ; 3. Une carte du jeu.",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ],
+        [
+          "Une carte du jeu",
+          "public/createurs/malik/champion.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/carte-modes-cartes.png"
+    },
+    {
+      "id": "bande-prises",
+      "nom": "Les prises (bande)",
+      "groupe": "2 · Écran Aventure",
+      "quoi": "Bande horizontale en bas de l'écran Aventure",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : paysage 3:2 (1536 × 1024), mais seule la BANDE CENTRALE (un tiers de la hauteur) sera gardée : tout ce qui compte tient dans cette bande horizontale ; le haut et le bas ne sont que du décor qui se prolonge. \n\nSCÈNE : Une suite de 4 silhouettes de lutteurs qui décomposent une prise (double jambe), de gauche à droite, comme une planche d'entraînement, traits de mouvement orange, sur fond de tapis sombre.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/bande-prises.png"
+    },
+    {
+      "id": "carte-classe",
+      "nom": "Classé (carte)",
+      "groupe": "3 · Écran En ligne",
+      "quoi": "Portrait, combat classé",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : portrait 2:3 (1024 × 1536). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS HAUTS ; le TIERS BAS reste sombre et simple (titre, sous-titre et bouton s'y posent).\n\nSCÈNE : Deux lutteurs anonymes (rouge et bleu) se serrent la main au centre du tapis avant le combat, arbitre entre eux, vue de face au ras du tapis, projecteurs, gradins pleins.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/carte-classe.png"
+    },
+    {
+      "id": "carte-duel-ligne",
+      "nom": "Duel à deux (carte)",
+      "groupe": "3 · Écran En ligne",
+      "quoi": "Portrait, duel éclair en ligne",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : portrait 2:3 (1024 × 1536). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS HAUTS ; le TIERS BAS reste sombre et simple (titre, sous-titre et bouton s'y posent).\n\nSCÈNE : Deux lutteurs dans un cercle de poussière dorée sur la plage la nuit, chacun éclairé par la lumière bleutée d'un téléphone posé au bord du cercle, comme s'ils venaient de deux endroits du monde ; éclairs de lumière orange entre eux.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/carte-duel-ligne.png"
+    },
+    {
+      "id": "carte-nexus",
+      "nom": "Nexus (carte)",
+      "groupe": "3 · Écran En ligne",
+      "quoi": "Portrait, le monde en ligne",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : portrait 2:3 (1024 × 1536). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS HAUTS ; le TIERS BAS reste sombre et simple (titre, sous-titre et bouton s'y posent).\n\nSCÈNE : La place du Nexus WBC, monde virtuel en ligne : une grande place ronde la nuit, au centre un tapis de lutte holographique aux cercles d'or, des stands lumineux autour, un grand soleil rétro rayé sur l'horizon, silhouettes de joueurs qui se promènent.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier) ; 3. Le Nexus (stand du duel).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ],
+        [
+          "Le Nexus (stand du duel)",
+          "public/ui/nexus/stand-duel.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/carte-nexus.png"
+    },
+    {
+      "id": "carte-amis",
+      "nom": "Entre amis (carte)",
+      "groupe": "3 · Écran En ligne",
+      "quoi": "Portrait, salle privée",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : portrait 2:3 (1024 × 1536). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS HAUTS ; le TIERS BAS reste sombre et simple (titre, sous-titre et bouton s'y posent).\n\nSCÈNE : Une petite salle de club privée le soir : deux amis lutteurs rient en se tapant dans la main au bord d'un tapis, une porte avec un digicode lumineux (sans chiffres lisibles) derrière eux, lumière chaude.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/carte-amis.png"
+    },
+    {
+      "id": "carte-direct",
+      "nom": "À regarder en direct (carte)",
+      "groupe": "3 · Écran En ligne",
+      "quoi": "Portrait, combats à regarder",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : portrait 2:3 (1024 × 1536). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS HAUTS ; le TIERS BAS reste sombre et simple (titre, sous-titre et bouton s'y posent).\n\nSCÈNE : Une régie de télévision vue de dos : des écrans montrent des combats de lutte (images floues), un caméraman avec sa caméra au bord du tapis au premier plan, voyant rouge « en direct » (un simple point rouge, sans texte).\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/carte-direct.png"
+    },
+    {
+      "id": "bande-classements",
+      "nom": "Classements (bande)",
+      "groupe": "3 · Écran En ligne",
+      "quoi": "Bande horizontale en bas de l'écran En ligne",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : paysage 3:2 (1536 × 1024), mais seule la BANDE CENTRALE (un tiers de la hauteur) sera gardée : tout ce qui compte tient dans cette bande horizontale ; le haut et le bas ne sont que du décor qui se prolonge. \n\nSCÈNE : Un podium à trois marches vu de face sous les projecteurs, trois lutteurs anonymes en silhouette lèvent les bras, confettis orange.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/bande-classements.png"
+    },
+    {
+      "id": "banniere-boutique",
+      "nom": "Bannière de la boutique",
+      "groupe": "4 · Boutique et premier lancement",
+      "quoi": "Paysage, grande bannière d'événement",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : paysage 3:2 (1536 × 1024). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS DROITS ; le TIERS GAUCHE reste sombre et calme (un titre blanc s'y posera). Le bas de l'image peut être plus sombre (un bouton s'y posera).\n\nSCÈNE : Une vitrine de boutique de lutte le soir : des maillots, des chaussures de lutte et des boosters de cartes WBC exposés sous des spots, reflets sur la vitrine, lumière orange.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/banniere-boutique.png"
+    },
+    {
+      "id": "premier-lancement",
+      "nom": "Premier lancement (question)",
+      "groupe": "4 · Boutique et premier lancement",
+      "quoi": "Paysage, fond de la question « As-tu déjà fait de la lutte ? »",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : paysage 3:2 (1536 × 1024). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS DROITS ; le TIERS GAUCHE reste sombre et calme (un titre blanc s'y posera). Le bas de l'image peut être plus sombre (un bouton s'y posera).\n\nSCÈNE : Darius (image jointe, même visage) accueille le joueur à l'entrée d'une salle de lutte, bras ouverts, sourire bienveillant, la salle éclairée derrière lui.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier) ; 3. Darius (personnage du jeu).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ],
+        [
+          "Darius (personnage du jeu)",
+          "public/personnages/darius/champion.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/premier-lancement.png"
+    },
+    {
+      "id": "premier-match",
+      "nom": "Premier match (guidé)",
+      "groupe": "4 · Boutique et premier lancement",
+      "quoi": "Paysage, fond du premier match avec Cocoach",
+      "prompt": "Tu vas créer une illustration pour Wrestling Battle Card (WBC), un jeu mobile de lutte olympique. Elle servira dans le nouveau MENU PRINCIPAL du jeu, direction « PRIME TIME » : l'allure d'une retransmission sportive à la télévision (grands jeux de sport), sérieuse, lisible, internationale.\n\nSTYLE : illustration semi-réaliste PEINTE, celle des cartes du jeu (image jointe « style du jeu »), contours nets, couleurs riches. Éclairage de soirée de gala télévisée : projecteurs puissants, contre-jours, léger halo, profondeur de champ (fond un peu flou), une fine poussière dans la lumière. Palette : nuit d'encre (#0A0E17), bleu tapis (#1F3F8F), blanc, et l'ORANGE du tapis (#FF6A1A) comme seule couleur vive. Pas de dessin animé, pas de manga, pas de 3D lisse, pas de photo.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun drapeau, aucun anneau olympique, aucun visage de personne réelle (sauf les personnages du jeu joints).\n\nFORMAT : paysage 3:2 (1536 × 1024). L'image remplit tout le cadre, sans bord ni cadre. COMPOSITION : le sujet dans les DEUX TIERS DROITS ; le TIERS GAUCHE reste sombre et calme (un titre blanc s'y posera). Le bas de l'image peut être plus sombre (un bouton s'y posera).\n\nSCÈNE : Cocoach (image jointe, même visage) sur un tapis d'entraînement, en garde, qui montre un geste à l'aventurier (le héros du joueur, image jointe) face à lui ; ambiance de salle d'entraînement le soir, projecteur.\n\nImages jointes, dans l'ordre : 1. Style du jeu (une carte) ; 2. Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier) ; 3. Cocoach (personnage du jeu) ; 4. L'aventurier, le héros du joueur (expressions).",
+      "note": "",
+      "pieces": [
+        [
+          "Style du jeu (une carte)",
+          "public/cocoach/cartes/champion.webp"
+        ],
+        [
+          "Maquette du menu Prime Time (pour l'ambiance, ne pas la recopier)",
+          "outils/pieces-a-joindre/references/menu-prime-time.webp"
+        ],
+        [
+          "Cocoach (personnage du jeu)",
+          "public/createurs/cocoach/champion.webp"
+        ],
+        [
+          "L'aventurier, le héros du joueur (expressions)",
+          "public/createurs/aventurier/expressions/defi.webp"
+        ]
+      ],
+      "sortie": "generations/menu-prime-time/premier-match.png"
+    }
+  ]
+}

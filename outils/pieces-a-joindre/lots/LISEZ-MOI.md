@@ -225,3 +225,7 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   les autres personnes retirées), suivant `direction-artistique/photos/STUDIO_ILLUSTRATION_JOUEUR.md`. Photos `@page/` sur
   la page https://claude.ai/artifact/Pw2kxrfL499LKsR41awTaK. Sortie : `generations/joueurs/noa.png`. Corentin la dépose
   ensuite sur sa carte depuis le tableau de bord (« Déposer l'image stylisée » puis « Accepter »).
+- `menu-prime-time.json` (17/12/2026, branche `monde-ouvert`) : les 21 illustrations du nouveau menu principal, direction
+  « Prime Time » (retransmission sportive télévisée), et de ses écrans Aventure, En ligne, Boutique et premier lancement
+  (plan : `docs/monde-ouvert/plan-menu-principal.md`). Aucune photo de vraie personne. Page
+  https://claude.ai/artifact/FZZzbWTSvfStXGF7Jwo2aq. Sorties : `generations/menu-prime-time/<id>.png`.

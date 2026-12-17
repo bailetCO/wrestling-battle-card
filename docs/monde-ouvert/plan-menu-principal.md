@@ -124,6 +124,19 @@ l'organisation montrée, mais à nous :
   Tapis Libre : si le téléphone est tenu debout, la page se couche d'un quart de tour. Les tuiles sont côte à côte.
 - **À chaque ouverture** : le menu d'abord, avec un gros bouton « Reprendre l'aventure » (la mission en cours).
 - **Les 4 tuiles moyennes** : Ma collection, Boutique, Événements, Entraînement.
+- **Direction visuelle « Prime Time »** (choisie le 17/12/2026 parmi 3 maquettes : Or & Émail, Minuit Doré, Prime Time ;
+  page https://claude.ai/artifact/BQZD1VP4g1eJbZ6tVXqr6H) : l'allure d'une retransmission sportive télévisée. Fond encre
+  `#0A0E17`, panneaux `#151B28`, texte blanc et gris `#9AA3B5`, **une seule couleur vive : l'orange du tapis `#FF6A1A`**
+  (texte encre dessus), point « en direct » rouge `#FF3B47`, vert `#4BD37B` pour « en ligne ». Titres en **Barlow
+  Condensed** italique 800-900 en majuscules, texte en **Inter** ; chiffres tabulaires. Grande tuile Aventure à gauche
+  (titre de la mission, barre d'avancement, « Reprendre ▸ » orange), tuile En ligne avec chiffres vivants, 4 tuiles
+  numérotées 01 à 04, et un **bandeau « En direct »** en bas (scores des pôles, Défi du jour) avec Classements, Nouveautés,
+  Réglages. Avant de coder : l'ajouter à `docs/studio/GUIDE-DE-STYLE.md` (nouvelle section), et décider avec Corentin si
+  Prime Time s'étend ensuite au reste du jeu.
+- **Illustrations** : 21 à générer (lot `outils/pieces-a-joindre/lots/menu-prime-time.json`, page
+  https://claude.ai/artifact/FZZzbWTSvfStXGF7Jwo2aq), sorties dans `generations/menu-prime-time/`. On réutilise l'illustration
+  du marché de Noël (`public/ui/fonds/evenement-noel.webp`) pour la tuile Événements en décembre, et celle de l'entraînement
+  (`public/ui/fonds/entrainement.webp`) pour la tuile Entraînement.
 - **Lancement plus tard**, quand les autres chantiers sont fusionnés. Reste à décider à ce moment-là : l'ordre des
   étapes 2 à 5.
 
