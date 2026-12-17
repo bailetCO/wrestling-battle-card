@@ -4364,10 +4364,27 @@ export const REGLES = {
           { id: 'nexus-vestiaire', nom: 'Vestiaire', x: -11, z: 42, chemin: 'vestiaire', choix: [{ nom: 'Mes tenues', action: 'tenues' }, { nom: 'Mon personnage', ecran: '#personnage' }] },
           { id: 'nexus-reglages', nom: 'Réglages', x: 11, z: 34, chemin: 'reglages', choix: [{ nom: 'Le son', action: 'son' }, { nom: 'Mon compte', action: 'compte' }] }, // 2 choix au plus (REGLES.monde.choixMax) : les notifications restent dans Menus
         ] as { id: string; nom: string; x: number; z: number; chemin: string; choix: { nom: string; ecran?: string; action?: string; arg?: string }[] }[],
+        // Les lieux secrets (Corentin, 17/12/2026) : le Belvédère, tout en haut des gradins derrière un pilier (une
+        // plate-forme à `haut` m, son petit escalier caché) ; la Salle des archives, une porte dans le mur de la terrasse,
+        // côté place ; le terminal de JARVIS, caché derrière l'arène. Chacun parle quand on s'approche.
+        secrets: {
+          belvedere: { id: 'nexus-belvedere', nom: 'Belvédère', x: -39, z: -39, l: 4.4, p: 4.4, haut: 8.5, pilier: { x: -35.5, z: -35.5, h: 9 },
+            escalier: { de: [-34.4, -43.2] as [number, number], a: [-37.3, -40.2] as [number, number], large: 2.4, h0: 5, h1: 8.5 },
+            texte: 'Le Belvédère, le lieu secret le plus haut du Nexus. D’ici, tout se voit : la place, les terrasses, l’arène et la route de lumière qui file vers les piliers. Peu de coachs sont montés jusqu’ici.' },
+          archives: { id: 'nexus-archives', nom: 'Salle des archives', x: -14.4, z: -5.2,
+            texte: 'La Salle des archives, cachée sous la terrasse. Ici seront gardés les champions de chaque saison du Nexus, en hologrammes. Pour l’instant, le grand tableau garde leurs noms.',
+            choix: [{ nom: 'Voir le classement', ecran: '#classement' }] },
+          jarvis: { id: 'nexus-terminal', nom: 'Terminal de JARVIS', x: -17, z: -44,
+            texte: 'Tu m’as trouvé, Coach. Le Nexus, je l’ai bâti avec Corentin, ligne d’or après ligne d’or, pour que les lutteurs du monde entier se retrouvent au même endroit. Garde le secret… ou amène tes amis.' },
+        },
         // Les chemins du socle à chaque lieu, un motif par destination, légèrement transparents (`opacite`).
         // `forme` : grain (sable), carte, chevron, point, piece, tiret, fleche.
         chemins: {
           opacite: 0.55, pas: 1.1,
+          // La lumière qui court (Corentin, 17/12/2026) : quand le joueur est sur un chemin ou à moins de `distance` m, ses
+          // points s'allument l'un après l'autre vers la destination : des vagues espacées de `ecart` m qui avancent à
+          // `vitesse` m/s ; un point allumé grossit de `grossit` et le chemin passe à `opaciteActive`.
+          eclat: { distance: 1.8, hauteur: 1.5, vitesse: 7, ecart: 4, grossit: 0.9, opaciteActive: 0.95 },
           styles: {
             duel: { couleur: 0xf6d27a, forme: 'grain' }, cartes: { couleur: 0xb48cff, forme: 'carte' }, d1: { couleur: 0x59c06c, forme: 'chevron' },
             classement: { couleur: 0xfff3c4, forme: 'point' }, boutique: { couleur: 0xf6922a, forme: 'piece' }, vestiaire: { couleur: 0x3ee6ff, forme: 'tiret' },

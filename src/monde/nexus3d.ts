@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
 import type { Batiment, Lieu } from '../moteur/monde';
-import { hauteurNexus, imageStand, parcoursNexus, placesNexus } from '../moteur/nexus';
+import { cheminAllume, eclatPoint, hauteurNexus, imageStand, parcoursNexus, placesNexus } from '../moteur/nexus';
 
 export interface AtelierNexus {
   scene: THREE.Scene;
@@ -31,7 +31,8 @@ function toile(l: number, h: number, dessin: (g: CanvasRenderingContext2D) => vo
 }
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
-export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Batiment[]): void {
+/** Dessine le Nexus ; rend l'animation à appeler à chaque image (la lumière qui court sur les chemins). */
+export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Batiment[]): (t: number, x: number, z: number, y: number) => void {
   const N = REGLES.hall.online.nexus, C = N.couleurs, X = N.decor, S = a.sol, T0 = N.etages.terrasse.de;
   const or = (lueur = 0.25) => a.mat(C.or, 0.35, lueur);
   const boite = (l: number, h: number, p: number, m: THREE.Material, x: number, y: number, z: number, ombres = true) => a.poser(new THREE.Mesh(new THREE.BoxGeometry(l, h, p), m), x, y, z, ombres);
@@ -162,10 +163,10 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
   }
 
   // ---------- Les chemins : du socle jusque devant chaque lieu, un motif et une couleur par destination ----------
+  const traces: { pts: [number, number][]; mat: THREE.MeshBasicMaterial; points: { o: THREE.Mesh; d: number }[] }[] = [];
   {
     const H = N.chemins, places = placesNexus(), marge = N.socle.rayon + 0.6;
-    const matieres = new Map<string, THREE.Material>();
-    const matiere = (c: number) => { let m = matieres.get(String(c)); if (!m) { m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: H.opacite, depthWrite: false }); matieres.set(String(c), m); } return m; };
+    const matiere = (c: number) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: H.opacite, depthWrite: false }); // un par chemin : il s'allume seul
     // Les motifs, couchés au sol, pointe vers la destination (+z local).
     const motif = (forme: string): THREE.BufferGeometry => {
       if (forme === 'carte') return new THREE.PlaneGeometry(0.32, 0.46);
@@ -182,7 +183,9 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
       const st = H.styles[e.chemin] ?? H.styles.futur, b = visibles.find((o) => o.id === e.id);
       if (!b || !st) continue;
       // Le parcours passe par les escaliers ; chaque motif se pose à la hauteur du sol sous lui.
-      const pts = parcoursNexus(b.porte), geo = motif(st.forme), m = matiere(st.couleur);
+      const pts = parcoursNexus(b.porte), geo = motif(st.forme), m = matiere(st.couleur), trace = { pts, mat: m, points: [] as { o: THREE.Mesh; d: number }[] };
+      traces.push(trace);
+      let fait = 0; // la distance parcourue depuis le socle, au début de chaque morceau
       const pas = st.forme === 'grain' ? H.pas * 0.45 : st.forme === 'point' ? H.pas * 0.7 : H.pas;
       let reste = marge; // on part du bord du socle
       for (let i = 0; i < pts.length - 1; i++) {
@@ -196,9 +199,11 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
             const o = new THREE.Mesh(geo, m);
             o.rotation.order = 'YXZ'; o.rotation.y = Math.atan2(dx, dz) + Math.PI; o.rotation.x = -Math.PI / 2; // couché, pointe vers le lieu
             a.poser(o, x + ox, S + hauteurNexus(x + ox, z + oz) + 0.03, z + oz, false);
+            trace.points.push({ o, d: fait + d });
           }
         }
         reste = d - long; // le pas continue sur le morceau suivant
+        fait += long;
       }
     }
   }
@@ -321,5 +326,49 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
       continue;
     }
   }
+  // ---------- Les lieux secrets : le Belvédère, la Salle des archives, le terminal de JARVIS ----------
+  let tourne: THREE.Object3D | null = null; // l'hologramme du terminal de JARVIS
+  {
+    const Z = N.secrets, Bv = Z.belvedere, email = a.mat(C.stand, 0.6);
+    // Le Belvédère : une plate-forme sur pieds, rambarde d'or, son petit escalier caché derrière, un grand pilier devant.
+    boite(Bv.l, 0.4, Bv.p, email, Bv.x, S + Bv.haut - 0.2, Bv.z);
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) boite(0.3, Bv.haut - 0.4, 0.3, email, Bv.x + dx * (Bv.l / 2 - 0.3), S + (Bv.haut - 0.4) / 2, Bv.z + dz * (Bv.p / 2 - 0.3), false);
+    for (const k of [-1, 1]) { boite(Bv.l, 0.06, 0.06, or(0.6), Bv.x, S + Bv.haut + 0.9, Bv.z + k * Bv.p / 2, false); boite(0.06, 0.06, Bv.p, or(0.6), Bv.x + k * Bv.l / 2, S + Bv.haut + 0.9, Bv.z, false); }
+    const E = Bv.escalier, long = Math.hypot(E.a[0] - E.de[0], E.a[1] - E.de[1]), k = Math.ceil((E.h1 - E.h0) / 0.25), cap = Math.atan2(E.a[0] - E.de[0], E.a[1] - E.de[1]);
+    for (let i = 0; i < k; i++) {
+      const t = (i + 0.5) / k, h = E.h0 + (E.h1 - E.h0) * ((i + 1) / k), g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(E.large, 0.25, long / k + 0.02), email);
+      m.position.y = h - 0.125; g.add(m); g.position.set(E.de[0] + (E.a[0] - E.de[0]) * t, S, E.de[1] + (E.a[1] - E.de[1]) * t); g.rotation.y = cap; a.ajouter(g);
+    }
+    const P = Bv.pilier;
+    boite(1.4, P.h, 1.4, email, P.x, S + hauteurNexus(P.x, P.z) + P.h / 2, P.z);
+    boite(1.5, 0.12, 1.5, or(0.6), P.x, S + hauteurNexus(P.x, P.z) + P.h, P.z, false);
+    // La Salle des archives : une porte sombre dans le mur de la terrasse, un liseré d'or, une lueur au fond.
+    const Ar = Z.archives, cote = Math.atan2(-Ar.x, -Ar.z);
+    const porte = new THREE.Group();
+    const fond = new THREE.Mesh(new THREE.PlaneGeometry(2, 2.4), new THREE.MeshBasicMaterial({ color: 0x2a1a08 })); fond.position.set(0, 1.2, 0.02);
+    const lueurPorte = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.6), new THREE.MeshBasicMaterial({ color: C.or, transparent: true, opacity: 0.25 })); lueurPorte.position.set(0, 1, 0.03);
+    porte.add(fond, lueurPorte);
+    for (const kx of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.5, 0.08), or(0.5)); m.position.set(kx * 1.04, 1.25, 0.05); porte.add(m); }
+    const linteau = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.08, 0.08), or(0.5)); linteau.position.set(0, 2.48, 0.05); porte.add(linteau);
+    const r = Math.hypot(Ar.x, Ar.z), mur = N.etages.terrasse.de / r;
+    porte.position.set(Ar.x * mur, S, Ar.z * mur); porte.rotation.y = cote; a.ajouter(porte);
+    // Le terminal de JARVIS : une colonne sombre, un écran cyan, un petit hologramme qui tourne.
+    const J = Z.jarvis, yj = S + hauteurNexus(J.x, J.z);
+    boite(0.8, 1.3, 0.5, email, J.x, yj + 0.65, J.z);
+    const ecran = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.42), new THREE.MeshBasicMaterial({ color: 0x3ee6ff })); ecran.position.set(J.x, yj + 1.05, J.z + 0.26); a.ajouter(ecran);
+    const holo = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshBasicMaterial({ color: 0x3ee6ff, transparent: true, opacity: 0.7, wireframe: true })); holo.position.set(J.x, yj + 1.75, J.z); a.ajouter(holo);
+    tourne = holo;
+  }
   a.element(null);
+
+  // La lumière qui court : les chemins proches du joueur s'allument point après point vers leur destination.
+  const EC = N.chemins.eclat;
+  return (t, x, z, y) => {
+    if (tourne) tourne.rotation.y = t * 1.2;
+    for (const c of traces) {
+      const actif = cheminAllume(c.pts, x, z, y);
+      c.mat.opacity = actif ? EC.opaciteActive : N.chemins.opacite;
+      for (const p of c.points) { const e = actif ? eclatPoint(p.d, t) : 0; p.o.scale.setScalar(1 + e * EC.grossit); }
+    }
+  };
 }

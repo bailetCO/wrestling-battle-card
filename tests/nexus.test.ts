@@ -81,7 +81,7 @@ test('les chemins : du socle à chaque lieu par les escaliers, sans jamais monte
   const { hauteurNexus, parcoursNexus } = await import('../src/moteur/nexus');
   const lieu = LIEUX[N.lieu];
   for (const b of lieu.objets) {
-    if (b.id === N.decor.plan.id) continue;
+    if (b.id === N.decor.plan.id || Object.values(N.secrets).some((x) => x.id === b.id)) continue; // les secrets n'ont pas de chemin
     const pts = parcoursNexus(b.porte);
     assert.deepEqual(pts[0], [0, 0], `${b.nom} : part du socle`);
     assert.deepEqual(pts.at(-1), [b.porte.x, b.porte.z], `${b.nom} : finit devant`);
@@ -132,7 +132,7 @@ test('le lieu du Nexus : le socle, les stands, les bâtiments et la porte du Hal
   for (const s of STANDS_NEXUS) assert.ok(ids.includes(s.id), s.nom);
   const porte = lieu.objets.find((b) => b.id === N.sortie.id);
   assert.deepEqual(porte?.choix?.map((c) => c.action), ['hall'], 'la porte du Hall ramène au Hall');
-  for (const b of lieu.objets) assert.ok(Math.hypot(b.porte.x, b.porte.z) < N.etages.gradins.de, `${b.nom} : on peut arriver devant`);
+  for (const b of lieu.objets) if (b.id !== N.secrets.belvedere.id) assert.ok(Math.hypot(b.porte.x, b.porte.z) < N.etages.gradins.de, `${b.nom} : on peut arriver devant`);
   assert.deepEqual(lieu.depart, { x: 0, z: 0 }, 'on apparaît sur le socle du centre');
   const vest = lieu.objets.find((b) => b.id === 'nexus-vestiaire'), regl = lieu.objets.find((b) => b.id === 'nexus-reglages'), bout = lieu.objets.find((b) => b.id === 'nexus-boutique');
   assert.deepEqual(bout?.choix?.map((c) => c.arg), ['objets', 'pieces'], 'Boutique : ses présentoirs');
@@ -163,4 +163,42 @@ test('la porte Online est une destination ouverte à tous : billet puis télépo
   assert.ok(hall.includes('arriverAuNexus()') && hall.includes('nx-teleport'), 'la téléportation mène au Nexus');
   const monde = readFileSync(new URL('../src/page/ecrans/monde.ts', import.meta.url), 'utf8');
   assert.match(monde, /memo\?\.lieu !== REGLES\.hall\.online\.nexus\.lieu && passerParLeHall\(\)/, 'une partie neuve en route vers le Nexus n’est pas renvoyée au Hall');
+});
+
+test('les lieux secrets : le Belvédère se gravit depuis les gradins ; les archives et le terminal se trouvent à pied', async () => {
+  const { hauteurNexus, pasNexus } = await import('../src/moteur/nexus');
+  const Z = N.secrets, E = Z.belvedere.escalier;
+  let p = { x: E.de[0], z: E.de[1] };
+  assert.equal(hauteurNexus(p.x, p.z), E.h0, 'le petit escalier part du haut des gradins');
+  for (let k = 1; k <= 60; k++) p = pasNexus(p, { x: E.de[0] + (E.a[0] - E.de[0]) * k / 60, z: E.de[1] + (E.a[1] - E.de[1]) * k / 60 });
+  assert.deepEqual(p, { x: E.a[0], z: E.a[1] }, 'on monte au Belvédère');
+  assert.equal(hauteurNexus(Z.belvedere.x, Z.belvedere.z), Z.belvedere.haut, 'le plus haut du Nexus');
+  assert.ok(Z.belvedere.haut > N.etages.gradins.marches * N.etages.gradins.monte, 'plus haut que les gradins');
+  const lieu = LIEUX[N.lieu];
+  for (const id of [Z.belvedere.id, Z.archives.id, Z.jarvis.id]) {
+    const b = lieu.objets.find((o) => o.id === id);
+    assert.ok(b?.dialogue?.texte, `${id} parle`);
+    assert.ok(Math.hypot(b!.porte.x, b!.porte.z) < N.etages.bord, `${id} : dans le monde`);
+  }
+  const ar = lieu.objets.find((o) => o.id === Z.archives.id)!, je = lieu.objets.find((o) => o.id === Z.jarvis.id)!;
+  assert.equal(hauteurNexus(ar.porte.x, ar.porte.z), 0, 'la porte des archives donne sur la place');
+  assert.equal(hauteurNexus(je.porte.x, je.porte.z), 0, 'le terminal, au pied de l’arène, dehors');
+  assert.ok(je.x < N.etages.arene.x0, 'caché derrière le coin de l’arène');
+  assert.equal(lieu.objets.filter((o) => o.choix && o.choix.length > REGLES.monde.choixMax).length, 0, 'jamais plus de 2 choix');
+});
+
+test('la lumière des chemins : elle s’allume près du chemin, à son étage, et court vers la destination', async () => {
+  const { cheminAllume, eclatPoint, parcoursNexus } = await import('../src/moteur/nexus');
+  const vers = LIEUX[N.lieu].objets.find((o) => o.id === 'nexus-stand-duel')!.porte, pts = parcoursNexus(vers);
+  assert.equal(cheminAllume(pts, 0, -5, 0), true, 'sur la place, sur le chemin de l’arène');
+  assert.equal(cheminAllume(pts, 8, -5, 0), false, 'à 8 m du chemin');
+  const mx = (pts[2][0] + pts[3][0]) / 2, mz = (pts[2][1] + pts[3][1]) / 2; // le morceau du chemin qui traverse la terrasse
+  assert.equal(cheminAllume(pts, mx, mz, 3), true, 'sur la terrasse, sur son chemin');
+  assert.equal(cheminAllume(pts, mx, mz, 0), false, 'à un autre étage : il ne s’allume pas');
+  // La vague avance : le point le plus brillant est un peu plus loin un instant plus tard.
+  const pic = (t: number) => { let m = 0, d0 = 0; for (let d = 0; d < N.chemins.eclat.ecart; d += 0.05) { const e = eclatPoint(d, t); if (e > m) { m = e; d0 = d; } } return d0; };
+  const a = pic(0.1), b = pic(0.2);
+  assert.ok(b > a, `la tête de la vague avance (${a.toFixed(2)} → ${b.toFixed(2)})`);
+  assert.ok(eclatPoint(pic(0.1) + 0.5, 0.1) < 0.1, 'devant la tête : éteint');
+  assert.ok(eclatPoint(pic(0.1) - 0.3, 0.1) > 0.5, 'juste derrière : la traînée brille');
 });

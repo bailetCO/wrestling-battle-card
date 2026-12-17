@@ -1101,3 +1101,7 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Ajouts demandés après l'étape 1 : 6 escaliers sur le pourtour extérieur de la terrasse, et la **route de lumière** derrière
   l'arène (tout droit vers le nord, jusqu'à deux piliers bleutés qui encadrent le soleil). Le bord du monde fait une langue
   le long de la route (`contourNexus`) ; test : on va au bout à plat, et pas à côté.
+- **Étape 2** : la lumière qui court sur les chemins (`cheminAllume`, `eclatPoint` : vagues espacées de 4 m à 7 m/s, seulement
+  à l'étage du joueur) et les 3 lieux secrets (Belvédère à 8,5 m, Salle des archives, terminal de JARVIS), qui parlent quand
+  on s'approche. **Leçon (TypeScript)** : une variable `let` lue par la boucle de la scène doit être déclarée avant le premier
+  chargement du lieu, sinon le jeu plante au démarrage (vérifié : déclarée ligne 1101, premier chargement ligne 1716).

@@ -76,7 +76,9 @@ export const coteVersSocle = (x: number, z: number): Cote => (Math.abs(x) > Math
 const G = N.etages;
 /** La hauteur du sol du Nexus en (x, z), en mètres : place, terrasse, arène, village, extérieur, gradins, escaliers. */
 export function hauteurNexus(x: number, z: number): number {
-  for (const e of G.escaliers) { // un escalier : la hauteur monte d'un bout à l'autre
+  const Bv = N.secrets.belvedere;
+  if (Math.abs(x - Bv.x) <= Bv.l / 2 && Math.abs(z - Bv.z) <= Bv.p / 2) return Bv.haut; // le Belvédère, en haut des gradins
+  for (const e of [...G.escaliers, Bv.escalier]) { // un escalier : la hauteur monte d'un bout à l'autre
     const [ax, az] = e.de, [bx, bz] = e.a, lx = bx - ax, lz = bz - az, l2 = lx * lx + lz * lz;
     const t = ((x - ax) * lx + (z - az) * lz) / l2, ecart = Math.abs((x - ax) * lz - (z - az) * lx) / Math.sqrt(l2);
     if (t >= 0 && t <= 1 && ecart <= e.large / 2) return e.h0 + (e.h1 - e.h0) * t;
@@ -153,3 +155,36 @@ export function placesNexus(): PlaceNexus[] {
 }
 /** L'illustration d'un stand (public/ui/nexus/), s'il en a une. */
 export const imageStand = (id: string): string | null => standNexus(id)?.image ?? null;
+
+// ---------- La lumière qui court sur les chemins (Corentin, 17/12/2026) ----------
+const EC = N.chemins.eclat;
+/** La distance (à plat) entre un point et un parcours (une suite de points). */
+export function distanceAuParcours(pts: readonly (readonly [number, number])[], x: number, z: number): number {
+  let m = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1], lx = bx - ax, lz = bz - az, l2 = lx * lx + lz * lz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * lx + (z - az) * lz) / l2));
+    m = Math.min(m, Math.hypot(x - (ax + lx * t), z - (az + lz * t)));
+  }
+  return m;
+}
+/** Le joueur (x, z, à la hauteur y) est-il sur ce chemin ou tout près ? Un chemin sur un autre étage ne s'allume pas. */
+export function cheminAllume(pts: readonly (readonly [number, number])[], x: number, z: number, y: number): boolean {
+  if (distanceAuParcours(pts, x, z) > EC.distance) return false;
+  // le point du chemin le plus proche doit être à peu près à la même hauteur que le joueur
+  let best = Infinity, h = 0;
+  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k <= 20; k++) {
+    const t = k / 20, px = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pz = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t, d = Math.hypot(px - x, pz - z);
+    if (d < best) { best = d; h = hauteurNexus(px, pz); }
+  }
+  return Math.abs(h - y) <= EC.hauteur;
+}
+/**
+ * L'éclat d'un point du chemin (0 éteint, 1 au plus fort) : `d` sa distance depuis le socle le long du parcours, `t` le
+ * temps en secondes. Des vagues espacées de `ecart` avancent vers la destination : chaque point s'allume après le précédent.
+ */
+export function eclatPoint(d: number, t: number): number {
+  const phase = (((d - t * EC.vitesse) % EC.ecart) + EC.ecart) % EC.ecart; // 0 : la vague est sur le point
+  const x = ((EC.ecart - phase) % EC.ecart) / EC.ecart; // la distance derrière la tête de la vague : une traînée qui s'éteint
+  return Math.max(0, 1 - x * 3);
+}

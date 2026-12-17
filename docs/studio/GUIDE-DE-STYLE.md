@@ -242,6 +242,11 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   Six escaliers sur le pourtour extérieur de la terrasse. Derrière l'arène, la **route de lumière** (façon Tron) : un
   tablier sombre à +6 m, bordé de deux lignes cyan `#3ee6ff`, une ligne d'or pointillée au milieu, qui file tout droit vers
   le nord ; au bout, deux piliers lumineux cyan (halo transparent) qui encadrent le soleil.
+- **La lumière qui court (17/12/2026)** : quand le joueur est sur un chemin ou tout près (à son étage), le chemin passe
+  presque opaque et ses points grossissent l'un après l'autre, en vagues vers la destination (une tête, une traînée).
+- **Les lieux secrets** : le Belvédère (plate-forme à rambarde d'or au sommet des gradins, derrière un pilier, son petit
+  escalier caché), la Salle des archives (une porte sombre au liseré d'or dans le mur de la terrasse, une lueur au fond),
+  le terminal de JARVIS (colonne sombre, écran cyan, petit hologramme cyan qui tourne).
 
 ---
 

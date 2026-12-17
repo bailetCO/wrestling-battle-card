@@ -1098,9 +1098,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     return { x: vx + (c.x - vx) * K.recul, y: c.y * K.recul * (K.hauteur + (1 - K.hauteur) * k), z: vise.z + (c.z - vise.z) * K.recul };
   };
   // Le Nexus WBC (16/12/2026 ; dessin : src/monde/nexus3d.ts) : une place à ciel ouvert, éclairée comme une salle.
+  let animNexus: ((t: number, x: number, z: number, y: number) => void) | null = null; // la lumière qui court sur ses chemins
   function construireNexus(lieu: Lieu) {
     dehors = false;
-    dessinerNexus(lieu, { scene, sol: SOL, mat, poser, ajouter: (o) => decor.add(o), element: (id) => { courant = id; } }, visibles());
+    animNexus = dessinerNexus(lieu, { scene, sol: SOL, mat, poser, ajouter: (o) => decor.add(o), element: (id) => { courant = id; } }, visibles());
   }
 
   // ---------- Personnage (provisoire : une capsule, et un petit repère qui montre où il regarde) ----------
@@ -1458,6 +1459,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     tetes = [];
     mer = null;
     nuitMonde.poser({ lampes: [], flaques: [] }, () => 0, () => {}); // les lampes du lieu d'avant sont parties avec son décor
+    animNexus = null;
     if (lieu.decor === 'pont') construirePont(lieu); else if (lieu.decor === 'nexus') construireNexus(lieu); else if (lieu.limite) construireSalle(lieu); else construireIle(lieu);
     // Le style du monde (réglage du joueur ; src/monde/style.ts) : posé par-dessus le lieu qu'on vient de dessiner.
     if (styleDessine(reglages, leger) === 'nouveau') poserStyle({ rendu, soleil, decor, lieu, volumes, courber, sol: SOL, haut, plantes: obstacles });
@@ -1813,6 +1815,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     courbe.inv.value = rapprocher(courbe.inv.value, rayon ? 1 / rayon : 0, dt);
     if (maintenant - cielVu > 500) { cielVu = maintenant; reglerCiel(); }
     animerMer(maintenant / 1000, perso.x, perso.z);
+    animNexus?.(maintenant / 1000, perso.x, perso.z, marche(perso.x, perso.z));
     cielVivant.animer(maintenant / 1000, camera, dehors && vue !== 'haut', versAstre, Math.hypot(camera.position.x - perso.x, camera.position.z - perso.z), courbe.inv.value);
     if (scene.fog instanceof THREE.Fog) { // la brume commence au-delà du joueur, quelle que soit la place de la caméra
       const recul = Math.hypot(camera.position.x - perso.x, camera.position.y - SOL, camera.position.z - perso.z);
