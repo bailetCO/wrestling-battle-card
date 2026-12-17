@@ -27,9 +27,10 @@ import { ICONE } from '../textes';
 import { acheterVehicule, aLeQuad, equipementsVides, garageDe, garageEssai, lieuPermis, offreStand } from '../../moteur';
 import { histoire, quete } from './progression';
 import { ajouterEquipe, choisirCoach, coachDe, equipeDe, remplacerEquipe } from '../mon-equipe';
-import { serieDe, type IdSerie } from '../series';
+import { NOM_SERIE_FILTRE, SERIES_ORDRE, serieDe, type IdSerie } from '../series';
 import { cartes } from './collection';
 import { puissanceDe } from './filtres';
+import { FILTRES_FUSION, corrigerFiltres, filtreActif, filtrerFusion, raretesPresentes, seriesPresentes } from '../fusion-filtres';
 import { vignette } from './commun';
 import { NOM_RARETE } from '../carte';
 import { JETON } from './marche-noel';
@@ -64,6 +65,10 @@ export interface Presentoir {
   ruban?: boolean; retour?: string; sansSolde?: boolean; filtres?: FiltrePresentoir[]; filtrer?: (groupe: string, val: string) => void;
   /** `classeur` : un petit bouton montre les mêmes éléments en pages de classeur (monde.ts, fenetreClasseur). */
   classeur?: boolean;
+  /** `recherche` : un champ « Chercher un nom » sous les filtres (la Forge, 17/12/2026) ; `chercher` reçoit le texte quand on
+   * valide (touche « Rechercher » du clavier, ou en quittant le champ). `videFiltres` : les filtres ne laissent rien ;
+   * le présentoir s'ouvre quand même, avec cette phrase à la place des cartes, pour pouvoir changer de filtre. */
+  recherche?: string; chercher?: (texte: string) => void; videFiltres?: string;
   /** `voirEnGrand` : le présentoir s'ouvre en classeur, et toucher une case montre la carte en grand (le mur des amis). */
   voirEnGrand?: boolean;
   /** `pub` : le stand d'une marque partenaire (mention « Publicité », visites et achats comptés). */
@@ -280,8 +285,6 @@ let pourEquipe: PourEquipe = 'equipe';
 const FILTRE_EQ: { serie: IdSerie | 'toutes'; rarete: NiveauCarte | 'toutes' } = { serie: 'toutes', rarete: 'toutes' };
 /** À appeler avant d'ouvrir le présentoir « equipe-choix » : pour quoi on choisit. */
 export const preparerChoixEquipe = (pour: PourEquipe) => { pourEquipe = pour; };
-const SERIES_ORDRE: IdSerie[] = ['base', 'classique', 'createurs', 'noel', 'personnage', 'marques', 'beach', 'ny', 'grandchampion'];
-export const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'Mon lutteur', createurs: 'Créateurs', noel: 'Noël', classique: 'Classique', marques: 'Marques', beach: 'Beach', ny: 'New York', grandchampion: 'Grand Champion' };
 /** Toutes les cartes du jeu, toutes collections confondues, une fois chacune. */
 export const toutesLesCartes = (): DefLutteur[] => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_MARQUES, ...CARTES_BEACH, ...CARTES_NY, ...CARTES_GRAND_CHAMPION].map((l) => [l.id, l])).values()];
 const miniDe = (l: DefLutteur) => `<span class="vignette">${vignette(l, niveauDe(l.id))}</span>`;
@@ -543,7 +546,7 @@ function passPalier(): Presentoir {
 // Une carte au centre, ce qu'il lui faut pour monter (doubles et pièces), son bouton. Les cartes prêtes sont en tête.
 // « Tout fusionner » : seulement les montées de rareté que les pièces peuvent payer (comme sur l'ancienne page).
 // Une étoile (carte Champion du Monde) se pose en deux temps : on choisit l'action, puis on confirme.
-const cartesFusion = (): DefLutteur[] => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_BEACH].map((l) => [l.id, l])).values()].filter((l) => nbExemplaires(S.collection, l.id) > 0);
+const cartesFusion = (): DefLutteur[] => [...new Map([...cartes(), ...CARTES_NOEL, ...CARTES_CLASSIQUE, ...CARTES_BEACH, ...CARTES_NY].map((l) => [l.id, l])).values()].filter((l) => nbExemplaires(S.collection, l.id) > 0); // New York : 17/12/2026
 const doublesPrets = (id: string) => { const f = prochaineFusion(S.collection, id); return !!f && f.doublesDispo >= f.doublesNecessaires; };
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const recu = (titre: string, ids: string[], nouvelles: string[] = []): Achat => ({ titre, echange: true, boosters: [{ type: 'recompense', cartes: ids, nouvelles }] });
@@ -557,11 +560,17 @@ function aideFusion(): string {
 function fusion(): Presentoir {
   const c = S.collection, nb = (l: DefLutteur) => nbExemplaires(c, l.id);
   const miens = cartesFusion().sort((a, b) => Number(fusionPrete(c, b.id)) - Number(fusionPrete(c, a.id)) || Number(doublesPrets(b.id)) - Number(doublesPrets(a.id)) || nb(b) - nb(a));
-  const pretesGrade = () => cartesFusion().filter((l) => prochaineFusion(c, l.id)?.type === 'grade' && doublesPrets(l.id));
+  // Filtres (signalement de Mathis, 10/12/2026) : rareté actuelle, série, nom ; les mêmes que sur l'ancienne page Fusion.
+  const F = FILTRES_FUSION, niv_ = (l: DefLutteur) => niveauDe(l.id), serie_ = (l: DefLutteur) => serieDe(l.id);
+  const raretes = raretesPresentes(miens, niv_), series = seriesPresentes(miens, serie_);
+  corrigerFiltres(F, raretes, series);
+  const vues = filtrerFusion(miens, F, niv_, serie_), filtre = filtreActif(F);
+  // « Tout fusionner » : seulement les cartes gardées par les filtres (choix de Corentin, 17/12/2026).
+  const pretesGrade = (liste: DefLutteur[]) => liste.filter((l) => prochaineFusion(c, l.id)?.type === 'grade' && doublesPrets(l.id));
   let reste = c.dollars;
-  const lot = pretesGrade().filter((l) => { const p = prixFusion(prochaineFusion(c, l.id)); if (p > reste) return false; reste -= p; return true; });
+  const lot = pretesGrade(vues).filter((l) => { const p = prixFusion(prochaineFusion(c, l.id)); if (p > reste) return false; reste -= p; return true; });
   const prixLot = c.dollars - reste;
-  const articles: ArticlePresentoir[] = miens.map((l) => {
+  const articles: ArticlePresentoir[] = vues.map((l) => {
     const f = prochaineFusion(c, l.id), niv = niveauDe(l.id), assez = doublesPrets(l.id);
     const but = !f ? '' : f.type === 'grade' ? `Vers ${NOM_RARETE[f.niveau]}` : `Étoile (★${nbEtoiles(c, l.id)})`;
     return {
@@ -579,15 +588,15 @@ function fusion(): Presentoir {
     };
   });
   if (lot.length > 1) articles.unshift({
-    id: '@tout', nom: 'Tout fusionner', sous: `${pluriel(lot.length, 'carte')} prêtes à monter d’une rareté`, prix: prixLot,
+    id: '@tout', nom: 'Tout fusionner', sous: `${pluriel(lot.length, 'carte')} prêtes à monter d’une rareté${filtre ? ' · seulement les cartes de tes filtres' : ''}`, prix: prixLot,
     mini: `<span class="mp-tout-mini">×${lot.length}</span>`,
     visuel: `<span class="mp-pile">${lot.slice(0, 3).map((l) => miniCarteLutteur(l, '', '', niveauDe(l.id))).join('')}</span>`,
     acheter: () => ({
-      bouton: 'Tout fusionner', confirmer: `Fusionner ${pluriel(lot.length, 'carte')} pour ${prixLot} pièces ? Les étoiles se choisissent une par une.`,
+      bouton: 'Tout fusionner', confirmer: `Fusionner ${pluriel(lot.length, 'carte')} pour ${prixLot} pièces ?${filtre ? ' Seulement les cartes de tes filtres.' : ''} Les étoiles se choisissent une par une.`,
       oui: () => {
         const faites: string[] = [];
         for (let tour = 0; tour < 10; tour++) {
-          const prets = pretesGrade();
+          const prets = pretesGrade(vues); // les cartes filtrées à l'ouverture : une carte qui change de rareté en route continue de monter
           if (!prets.length) break;
           for (const l of prets) { if (fusionner(c, l.id)) continue; faites.push(l.id); quete({ type: 'fusion', etoile: false }); histoire({ type: 'fusion', id: l.id }); }
         }
@@ -598,9 +607,15 @@ function fusion(): Presentoir {
     }),
   });
   return {
-    titre: 'Fusion', ruban: true, articles, aide: aideFusion(),
+    titre: 'Fusion', ruban: true, articles, aide: aideFusion() + '<p class="note">Les filtres (rareté, série, nom) gardent seulement certaines cartes ; « Tout fusionner » ne fusionne alors que celles-là.</p>',
+    filtres: miens.length > 1 ? [
+      ...(raretes.length > 1 ? [{ groupe: 'rarete', nom: 'Rareté', choix: [{ val: 'toutes', nom: 'Toutes', on: F.rarete === 'toutes' }, ...raretes.map((n) => ({ val: n, nom: n === 'champion' ? 'Champion' : NOM_RARETE[n], on: F.rarete === n }))] }] : []),
+      ...(series.length > 1 ? [{ groupe: 'serie', nom: 'Série', choix: [{ val: 'toutes', nom: 'Toutes', on: F.serie === 'toutes' }, ...series.map((x) => ({ val: x, nom: NOM_SERIE_FILTRE[x] ?? x, on: F.serie === x }))] }] : [])] : [],
+    filtrer: (groupe, val) => { if (groupe === 'serie') F.serie = val as IdSerie | 'toutes'; else F.rarete = val as NiveauCarte | 'toutes'; },
+    ...(miens.length > 1 ? { recherche: F.recherche, chercher: (texte: string) => { F.recherche = texte; } } : {}),
+    videFiltres: miens.length && !vues.length ? 'Aucune carte avec ces filtres. Touche « Toutes » ou efface la recherche.' : undefined,
     vide: 'Tu n’as encore aucune carte. Ouvre des boosters à la Boutique, puis reviens à la Forge.',
-    pastilles: pastille('Prêtes', String(miens.filter((l) => fusionPrete(c, l.id)).length)) + pastille('Mes cartes', String(miens.length)),
+    pastilles: pastille('Prêtes', String(vues.filter((l) => fusionPrete(c, l.id)).length)) + pastille(filtre ? 'Affichées' : 'Mes cartes', filtre ? `${vues.length} / ${miens.length}` : String(miens.length)),
   };
 }
 function fusionEtoile(): Presentoir {

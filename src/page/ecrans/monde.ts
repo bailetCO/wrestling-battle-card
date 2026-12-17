@@ -1399,8 +1399,47 @@ const ICONE_CLASSEUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="cur
 const ICONE_RUBAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="7.5" y="3" width="9" height="13" rx="1.5"/><rect x="2" y="6" width="3.5" height="8" rx="1" opacity=".55"/><rect x="18.5" y="6" width="3.5" height="8" rx="1" opacity=".55"/><rect x="4" y="19" width="16" height="2" rx="1"/></g></svg>';
 const filtresPresentoir = (o: Presentoir) => (o.filtres ?? []).map((f) => `<div class="mp-filtres" role="group" aria-label="${echap(f.nom)}">${f.choix.map((c) => `<button type="button" class="${c.on ? 'on' : ''}" data-mp-filtre="${echap(f.groupe)}" data-val="${echap(c.val)}" aria-pressed="${c.on}">${echap(c.nom)}</button>`).join('')}</div>`).join('');
 
+// Le champ « Chercher un nom » d'un présentoir (la Forge) : il s'applique quand on valide, pour ne pas fermer le clavier à
+// chaque lettre (le présentoir se redessine).
+const recherchePresentoir = (o: Presentoir) => (o.chercher ? `<div class="mp-recherche"><input type="search" data-mp-recherche value="${echap(o.recherche ?? '')}" placeholder="Chercher un nom" aria-label="Chercher une carte par son nom" enterkeyhint="search" autocomplete="off" spellcheck="false">${o.recherche ? '<button type="button" data-mp-effacer aria-label="Effacer la recherche">✕</button>' : ''}</div>` : '');
+function brancherRecherche(o: PresentoirOuvert, boite: HTMLElement) {
+  const champ = boite.querySelector<HTMLInputElement>('[data-mp-recherche]');
+  // Une seule fois : en redessinant, le champ retiré perd le focus et « change » repartirait pendant le retrait.
+  let fait = false;
+  const valider = (texte: string) => { if (fait || texte === (o.recherche ?? '')) return; fait = true; o.chercher?.(texte); ouvrirPresentoir(o.cle, 0); };
+  champ?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); valider(champ.value); } });
+  champ?.addEventListener('change', () => valider(champ.value));
+  boite.querySelector('[data-mp-effacer]')?.addEventListener('click', () => { jouer('pop'); valider(''); });
+}
+// Des filtres qui ne laissent rien : le haut du présentoir (filtres, recherche) et une phrase, pour changer de filtre.
+function fenetrePresentoirVide(o: PresentoirOuvert) {
+  if (!couche) return;
+  oterPetite();
+  signature = `presentoir-${o.cle}`;
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const voile = document.createElement('div'), boite = document.createElement('div');
+  voile.className = 'monde-voile mp-voile';
+  boite.className = 'monde-presentoir';
+  boite.setAttribute('role', 'dialog');
+  boite.setAttribute('aria-label', o.titre);
+  boite.innerHTML = `
+    <div class="mp-haut"><h2>${echap(o.titre)}</h2>
+      <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
+    ${filtresPresentoir(o)}${recherchePresentoir(o)}
+    <p class="mp-vide-filtres">${echap(o.videFiltres ?? '')}</p>
+    <div class="mp-pastilles">${o.pastilles}</div>`;
+  boite.querySelector('[data-mp-fermer]')?.addEventListener('click', () => (o.retour ? ouvrirPresentoir(o.retour) : fermerPetite()));
+  boite.querySelectorAll<HTMLElement>('[data-mp-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); o.filtrer?.(b.dataset.mpFiltre!, b.dataset.val!); ouvrirPresentoir(o.cle, 0); }));
+  brancherRecherche(o, boite);
+  voile.append(boite);
+  couche.append(voile);
+  petite = voile;
+}
+
 function fenetrePresentoir(o: PresentoirOuvert) {
   if (!couche) return;
+  if (!o.articles.length) return fenetrePresentoirVide(o);
   oterPetite();
   signature = `presentoir-${o.cle}`;
   petiteModale = true;
@@ -1420,8 +1459,8 @@ function fenetrePresentoir(o: PresentoirOuvert) {
       ${o.classeur ? `<button type="button" class="mp-aide-bouton mp-mode" data-mp-classeur aria-label="Voir en classeur">${ICONE_CLASSEUR}</button>` : ''}
       <button type="button" class="mp-aide-bouton" data-mp-aide aria-label="Explications" aria-expanded="${o.aideOuverte ? 'true' : 'false'}">?</button>
       <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
-    ${o.pub ? mentionPub(o.pub) : ''}${filtresPresentoir(o)}
-    ${o.articles.length > 1 && !o.filtres?.length ? '<p class="mp-consigne">Glisse pour choisir</p>' : ''}
+    ${o.pub ? mentionPub(o.pub) : ''}${filtresPresentoir(o)}${recherchePresentoir(o)}
+    ${o.articles.length > 1 && !o.filtres?.length && !o.chercher ? '<p class="mp-consigne">Glisse pour choisir</p>' : ''}
     <div class="mp-scene" data-mp-scene>${cote(v.avant, 'mp-avant')}${cote(v.apres, 'mp-apres')}<div class="mp-centre">${a.visuel}</div>
       ${v.avant !== null ? `<button type="button" class="mp-fleche mp-f-avant" data-mp-aller="${v.avant}" aria-label="Précédent">‹</button>` : ''}
       ${v.apres !== null ? `<button type="button" class="mp-fleche mp-f-apres" data-mp-aller="${v.apres}" aria-label="Suivant">›</button>` : ''}</div>
@@ -1437,6 +1476,7 @@ function fenetrePresentoir(o: PresentoirOuvert) {
   boite.querySelectorAll<HTMLElement>('[data-mp-aide]').forEach((b) => b.addEventListener('click', () => aller(v.rang, !o.aideOuverte)));
   boite.querySelector('[data-mp-fermer]')?.addEventListener('click', () => (o.retour ? ouvrirPresentoir(o.retour) : fermerPetite()));
   boite.querySelectorAll<HTMLElement>('[data-mp-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); o.filtrer?.(b.dataset.mpFiltre!, b.dataset.val!); ouvrirPresentoir(o.cle, 0); }));
+  brancherRecherche(o, boite);
   boite.querySelector('[data-mp-acheter]')?.addEventListener('click', () => o.acheter(a, v.rang));
   boite.querySelector('[data-mp-classeur]')?.addEventListener('click', () => { jouer('pop'); enClasseur[o.cle] = true; fenetreClasseur({ ...o, rang: v.rang, aideOuverte: false }); });
   // Glisser le doigt sur la scène : au suivant ou au précédent.
@@ -1755,7 +1795,7 @@ function ouvrirPresentoir(cle: string, rang?: number) {
   montrerPresentoir(cle, P0, rang);
 }
 function montrerPresentoir(cle: string, P: Presentoir, rang?: number) {
-  if (!P.articles.length) return ouvrirPetite({ nom: P.titre, texte: P.vide ?? 'Rien à voir ici pour l’instant.', choix: P.retour ? [{ nom: 'Retour', action: 'presentoir', arg: P.retour }] : [], modale: true });
+  if (!P.articles.length && !P.videFiltres) return ouvrirPetite({ nom: P.titre, texte: P.vide ?? 'Rien à voir ici pour l’instant.', choix: P.retour ? [{ nom: 'Retour', action: 'presentoir', arg: P.retour }] : [], modale: true });
   if (P.pub) noterVisiteStand(P.pub, 'monde');
   const suite = (achat: Achat, r: number): void => {
     if (typeof achat === 'string') return ouvrirPetite({ nom: P.titre, texte: achat, choix: [{ nom: 'Retour', action: 'presentoir', arg: cle }], modale: true });
@@ -2919,6 +2959,7 @@ function assurerMonde() {
       // Aperçu seulement : se donner un booster (essais automatiques de la carte gagnée, Corentin, 08/12/2026).
       if (versionApercu) (window as unknown as { __booster?: () => void }).__booster = () => { const b = ouvrirBooster(S.collection, Math.random, 'classique'); sauver(S.collection); void recompenseSurPlace('paquet', { titre: 'Booster d’essai', boosters: [b] }); };
       // Aperçu seulement : ouvrir les fenêtres de la collection du monde (Carnet, fiche, Album, avis), pour les essais.
+      if (versionApercu) (window as unknown as { __presentoir?: (cle: string) => void }).__presentoir = (cle) => ouvrirPresentoir(cle); // essais de l'aperçu : la Forge…
       if (versionApercu) (window as unknown as { __collection?: unknown }).__collection = { carnet: ouvrirCarnet, fiche: ouvrirFicheCarnet, album: ouvrirAlbum, avis: ouvrirAvis, carte: () => ouvrirCarte('archipel'), etat: () => ({ carnet: S.collection.carnet, avis: S.collection.avis }) };
       // Aperçu seulement : faire avancer la quête mystère sans jouer les quêtes d'histoire (essais automatiques).
       if (versionApercu) (window as unknown as { __mystere?: (n: number) => unknown }).__mystere = (n) => { noterMystere(mystereDe(S.collection), 'histoireEpique', n); sauver(S.collection); rafraichirMonde(); return S.collection.mystere; };
