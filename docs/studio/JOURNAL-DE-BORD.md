@@ -1113,3 +1113,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   inversées et il sortait du tapis. Se déplacer se dit toujours « vers l'autre », jamais « vers un côté de l'écran ».
 - **Reste** : l'essai de Corentin, sa décision sur l'arraché, les vidéos du sol, puis le Folkstyle.
 
+### 17/12/2026 — Le Tapis Libre, version 5 : les effets d'une prise réussie (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Corentin : « presque parfait » ; il veut des effets plus surprenants et plus travaillés quand une prise passe, d'après ce qui se fait
+  de mieux. Recherche : l'arrêt sur image à l'impact des jeux de combat (plus long pour un coup fort, les deux figés), les giclées de
+  peinture aux couleurs de l'attaquant de Street Fighter 6 (seulement quand ça réussit), le ralenti de cinéma d'UFC 5. Trois idées
+  proposées en QCM, les trois retenues, dosage gradué : l'arrêt doré, l'éclaboussure, le coup de projecteur.
+- **Compétence (arrêt sur image)** : la page n'avance plus le combat pendant l'arrêt, mais la scène continue de dessiner : les corps
+  restent figés (ils se lisent dans l'état du combat), les effets vivent (ils ont leur propre horloge).
+- **Leçon (dosage)** : le même grand effet partout s'use en trois prises. La force des effets est une règle (`niveauEffet`, testée),
+  ses chiffres sont dans `REGLES.combat3d.tapisLibre.effets` : on règle sans toucher au code.
+- **À faire un jour** : le son (un coup sourd à l'arrêt, une montée pour le projecteur) ; il pèse autant que l'image dans la sensation.
+

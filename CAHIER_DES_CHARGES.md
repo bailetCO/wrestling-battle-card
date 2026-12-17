@@ -3249,6 +3249,14 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     « Il est ouvert : attaque ! », « Attention au bord »…), et **l'adversaire à prendre brille** (anneau d'or sous lui, « Attaque ! »).
   - **Les éclats** : le corps s'illumine un instant dans une colonne de lumière : **or** quand on réussit ou qu'on marque, **rouge**
     quand on rate ou qu'on subit, **bleu** (le bouclier) quand on bloque.
+  - **Une prise réussie se voit** (inspiré des jeux de combat : l'arrêt sur image à l'impact, les éclaboussures de couleur, le ralenti de
+    cinéma), en trois effets **gradués** : rien de plus pour 1 point ; petit pour 2 points ; fort pour 4 points ou un contre ; maximal
+    pour la Grande Prise et le tombé. **L'arrêt doré** : au moment où le corps touche le tapis, tout se fige un court instant (de 0,09
+    à 0,26 s), la salle s'assombrit, une onde d'or part du point de chute, des traits de vitesse rayonnent, l'image tremble.
+    **L'éclaboussure** : des giclées d'or et de la couleur de celui qui marque (rouge : toi ; bleu : lui) jaillissent et retombent en
+    taches sur le tapis ; les points claquent en grand au point de chute, puis filent vers sa licence. **Le coup de projecteur**
+    (4 points et plus) : un projecteur sur les deux lutteurs, deux bandes de cinéma, la caméra tourne autour de la chute au ras du
+    tapis, de la poussière d'or monte ; les boutons s'effacent le temps de regarder. Chiffres : `REGLES.combat3d.tapisLibre.effets`.
   - **Au sol**, après une amenée, une projection, un contre ou une attaque écrasée : **une jauge**. Un curseur va et vient ; on touche
     quand il passe dans sa zone dorée. Celui du dessus **retourne** l'autre (**2 points**, une fois, puis l'arbitre relève) ; celui du
     dessous **se relève** (pas de point, on reprend debout sur place). La zone s'élargit quand l'autre est déséquilibré, rétrécit avec la

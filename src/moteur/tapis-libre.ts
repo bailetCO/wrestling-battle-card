@@ -176,6 +176,15 @@ export function conseil(e: EtatTapis, j: Qui): Conseil {
   return rien(l.averti ? 'Passivité : attaque !' : '');
 }
 
+// ---------- Les effets ----------
+/** La force des effets d'une prise réussie (REGLES.combat3d.tapisLibre.effets) : 0 pour 1 point, 1 pour 2 points, 2 pour 4 points ou
+ *  un contre, 3 pour la Grande Prise ou le tombé. */
+export function niveauEffet(points: number, raison = ''): 0 | 1 | 2 | 3 {
+  if (raison === 'Grande Prise' || raison === 'Tombé' || points >= C.points.grande) return 3;
+  if (points >= 4 || raison === 'Contre') return 2;
+  return points >= 2 ? 1 : 0;
+}
+
 // ---------- Les scènes ----------
 /** La scène jouée pour une prise et son issue (le soulevé n'a que sa réussite : bloqué ou écrasé, c'est la double jambe). */
 export function clipPour(id: string, version: Version): string {

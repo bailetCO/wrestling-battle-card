@@ -8,7 +8,7 @@ import { boudins } from '../src/moteur/corps-solides';
 import { dureeClip, imageClip, versionsDe, type Version } from '../src/moteur/clip-a-deux';
 import {
   ATTAQUES, PROJECTIONS, avancer, bassinsClip, capVers, chanceAttaque, chancePreparer, chuteDe, clipPour, conseil, coupDEnvoi, curseurSol, dansLaZone, distance, dureeScene, elanClip, gesteDuBouton, grandePrete,
-  horlogeScene, margeBord, peutLancer, placesScene, tapisNeuf, zoneEndurance, zoneSol, type Commande, type EtatTapis, type Evenement, type Qui,
+  horlogeScene, margeBord, niveauEffet, peutLancer, placesScene, tapisNeuf, zoneEndurance, zoneSol, type Commande, type EtatTapis, type Evenement, type Qui,
 } from '../src/moteur/tapis-libre';
 import { atoutsIA, NIVEAUX_TAPIS } from '../src/moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, type Guide } from '../src/moteur/tapis-libre-guide';
@@ -427,6 +427,17 @@ test('les niveaux : un débutant gagne presque toujours au niveau 1, une fois su
   assert.ok(c[0].victoires >= 0.9, `conseils, niveau 1 : ${c[0].victoires}`);
   assert.ok(b[0].victoires >= 0.9 && b[1].victoires >= 0.7 && b[2].victoires >= 0.4 && b[2].victoires <= 0.8 && b[0].victoires >= b[2].victoires, `bon : ${b.map((x) => x.victoires)}`);
   for (const s of [...d, ...c]) assert.ok(s.dureeS >= 80, `durée ${s.dureeS}`);
+});
+
+// ---------- Les effets d'une prise réussie ----------
+test('les effets sont gradués : rien de plus pour 1 point, petit pour 2, fort pour 4 ou un contre, maximal pour la Grande Prise et le tombé', () => {
+  assert.equal(niveauEffet(1, 'Sortie du tapis'), 0); assert.equal(niveauEffet(1, 'Passivité'), 0);
+  assert.equal(niveauEffet(2, 'Amenée au sol'), 1); assert.equal(niveauEffet(2, 'Retournement'), 1);
+  assert.equal(niveauEffet(4, 'Projection'), 2); assert.equal(niveauEffet(2, 'Contre'), 2);
+  assert.equal(niveauEffet(5, 'Grande Prise'), 3); assert.equal(niveauEffet(0, 'Tombé'), 3);
+  const E = C.effets;
+  for (const k of ['arretS', 'sombre', 'sombreS', 'ondeM', 'secoussePx', 'secousseS', 'gouttes', 'tourDeg'] as const) { assert.equal(E[k].length, 4, k); assert.equal(E[k][0], 0, k); for (let n = 1; n < 4; n++) assert.ok(E[k][n] >= E[k][n - 1], `${k} monte avec le niveau`); }
+  assert.deepEqual(E.projecteur, [false, false, true, true]); assert.ok(E.arretS[3] <= 0.3, 'l’arrêt reste court : on ne coupe pas le combat');
 });
 
 // ---------- Le premier combat guidé ----------

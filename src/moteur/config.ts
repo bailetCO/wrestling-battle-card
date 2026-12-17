@@ -3681,6 +3681,15 @@ export const REGLES = {
       // La passivité : sans attaquer pendant `avertiS` secondes debout, un avertissement ; `pointS` de plus, 1 point pour l'autre ;
       // ensuite, l'avertissement suivant revient après `recidiveS` secondes seulement, puis de plus en plus vite (divisé par le nombre de passivités). Une pré-action rend `preparerS` secondes.
       passivite: { avertiS: 30, pointS: 15, recidiveS: 12, fuite: 1.8, loinM: 2.3, preparerS: 8 },
+      // Les effets d'une prise réussie (Corentin, 17/12 : « plus surprenant, plus travaillé »), gradués par niveau : 0 pour 1 point,
+      // 1 pour 2 points, 2 pour 4 points ou un contre, 3 pour la Grande Prise ou le tombé. L'arrêt doré : tout se fige `arretS`, la
+      // salle s'assombrit (`sombre` : la part de lumière en moins, pendant `sombreS`), une onde d'or s'ouvre jusqu'à `ondeM` mètres,
+      // l'écran tremble (`secoussePx`, `secousseS`). L'éclaboussure : `gouttes` giclées d'or et de la couleur de celui qui marque.
+      // Le coup de projecteur (`projecteur`) : un projecteur sur les lutteurs, des bandes de cinéma, la caméra tourne de `tourDeg`.
+      effets: {
+        arretS: [0, 0.09, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
+        gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
+      },
       // Les conseils (voyants des boutons) : la chance d'une attaque est « verte » à partir de `vert`, « orange » à partir de `orange`.
       conseil: { vert: 0.55, orange: 0.36, bordM: 1.1 },
       // L'ordinateur. `attaque`, `defense` : ses atouts (1 : comme le joueur ; une attaque réussit selon attaque de l'un / défense de

@@ -22,6 +22,10 @@ export interface TapisLance {
   effet: (qui: Qui, ton: string) => void;
   /** L'adversaire à prendre maintenant : un anneau d'or pulse sous lui (`null` : personne). */
   briller: (qui: Qui | null) => void;
+  /** Une prise réussie : l'arrêt doré, l'éclaboussure, le coup de projecteur, selon le niveau (1 à 3 ; `niveauEffet` des règles). */
+  impact: (qui: Qui, niveau: number) => void;
+  /** Là où la prise vient de tomber, à l'écran (pour les effets de la page). */
+  lieuImpact: () => PointEcran;
   /** L'arbitre fait signe de lutter. */
   signal: () => void;
   /** La fin : les deux au centre, l'arbitre lève le bras du gagnant, puis chacun joue sa scène (victoire, défaite). */
@@ -42,7 +46,7 @@ function toile(l: number, h: number, peindre: (g: CanvasRenderingContext2D) => v
 /** La salle : le tapis (bleu, zone rouge, cercle d'or au centre), son tour de protection, le parquet, les murs et leurs bannières. */
 function creerSalle(scene: THREE.Scene, R: number, m: number) {
   scene.background = new THREE.Color(0x0b1f45); scene.fog = new THREE.Fog(0x0b1f45, 30 * m, 70 * m);
-  scene.add(new THREE.HemisphereLight(0xe8f0ff, 0x30405e, 1.55));
+  const ciel = new THREE.HemisphereLight(0xe8f0ff, 0x30405e, 1.55); scene.add(ciel);
   const lampe = new THREE.DirectionalLight(0xfff1d6, 2.4);
   lampe.castShadow = true; lampe.shadow.mapSize.set(1024, 1024); lampe.shadow.bias = -0.0006; lampe.shadow.normalBias = 0.02;
   Object.assign(lampe.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 24 }); scene.add(lampe, lampe.target);
@@ -80,7 +84,12 @@ function creerSalle(scene: THREE.Scene, R: number, m: number) {
   // Des bancs et un râtelier de tapis roulés, pour habiller le fond.
   for (const x of [-9, 9]) { const banc = new THREE.Mesh(new THREE.BoxGeometry(4 * m, 0.45 * m, 0.5 * m), mat(0x6b4a2a)); banc.position.set(x * m, 0.2 * m, -D + 1.2 * m); banc.castShadow = true; scene.add(banc); }
   for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.35 * m, 0.35 * m, 2.2 * m, 14), mat([0x2467c4, 0xc8303f, 0xe8b64c, 0x2467c4][i])); r.rotation.z = Math.PI / 2; r.position.set(-D + 1.6 * m, (0.35 + (i >> 1) * 0.7) * m, (-4 + (i % 2) * 0.75) * m); r.rotation.y = Math.PI / 2; scene.add(r); }
-  return { eclairer: (x: number, z: number) => { lampe.position.set(x + 3.5, 9, z + 4.5); lampe.target.position.set(x, 0, z); } };
+  const FOND = new THREE.Color(0x0b1f45), NOIR = new THREE.Color(0x01040c);
+  return {
+    eclairer: (x: number, z: number) => { lampe.position.set(x + 3.5, 9, z + 4.5); lampe.target.position.set(x, 0, z); },
+    /** Baisse les lumières de la salle (0 : normales ; 1 : presque éteintes). */
+    assombrir: (k: number) => { ciel.intensity = 1.55 * (1 - 0.9 * k); lampe.intensity = 2.4 * (1 - 0.7 * k); (scene.background as THREE.Color).copy(FOND).lerp(NOIR, k); scene.fog!.color.copy(scene.background as THREE.Color); },
+  };
 }
 
 export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; adversaire?: string; calme?: boolean } = {}): TapisLance {
@@ -205,6 +214,57 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     if (halo.visible) { const b = bassinDe(montre[brille!]!); halo.position.set(b.x, 0.02, b.z); halo.scale.setScalar((1.05 + (calme ? 0 : 0.12 * Math.sin(heure * 7))) * m); hm.opacity = 0.75; }
   };
 
+  // ---------- Une prise réussie (Corentin, 17/12 : « plus surprenant, plus travaillé ») ----------
+  // L'arrêt doré : la salle s'assombrit, une onde d'or s'ouvre sur le tapis. L'éclaboussure : des giclées d'or et de la couleur de
+  // celui qui marque jaillissent et retombent en taches. Le coup de projecteur (grosses prises) : un projecteur, de la poussière d'or
+  // qui monte, la caméra qui tourne autour de la chute. Les chiffres : REGLES.combat3d.tapisLibre.effets.
+  const EF = C.effets, COULEURS = [0xe5394a, 0x3f86ea];
+  const coup = { depuis: -99, niveau: 0, qui: 0 as Qui, x: 0, z: 0 };
+  const ondes = [0, 1].map((k) => { const a = new THREE.Mesh(new THREE.RingGeometry(k ? 0.9 : 0.72, 1, 64), new THREE.MeshBasicMaterial({ color: k ? 0xfff3c4 : 0xffb82e, transparent: true, opacity: 0, depthWrite: false, blending: k ? THREE.AdditiveBlending : THREE.NormalBlending, fog: false })); a.rotation.x = -Math.PI / 2; a.position.y = 0.03; a.renderOrder = 2; a.visible = false; scene.add(a); return a; });
+  const GOUTTES = Math.max(...EF.gouttes), boule = new THREE.SphereGeometry(1, 8, 6), tache = new THREE.CircleGeometry(1, 14);
+  const gouttes = Array.from({ length: GOUTTES }, () => { const g = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>(boule, new THREE.MeshBasicMaterial({ color: 0xffc23a, transparent: true, opacity: 0, depthWrite: false, fog: false })); g.visible = false; g.renderOrder = 2; scene.add(g); return { g, v: new THREE.Vector3(), pose: -1, taille: 0.05 }; });
+  const projecteur = new THREE.SpotLight(0xfff1d0, 0, 0, 0.42, 0.55, 0); projecteur.position.set(0, 7 * m, 0); scene.add(projecteur, projecteur.target);
+  const faisceau = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * m, 2.3 * m, 7 * m, 32, 1, true), new THREE.MeshBasicMaterial({ map: degrade, color: 0xffe9b0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false })); faisceau.visible = false; faisceau.renderOrder = 3; scene.add(faisceau);
+  const N_OR = 70, orPos = new Float32Array(N_OR * 3), orGeo = new THREE.BufferGeometry(); orGeo.setAttribute('position', new THREE.BufferAttribute(orPos, 3));
+  const poudre = new THREE.Points(orGeo, new THREE.PointsMaterial({ color: 0xffd166, size: 0.06 * m, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); poudre.frustumCulled = false; poudre.visible = false; scene.add(poudre);
+  /** L'enveloppe d'un effet : il monte vite, tient, puis s'en va (0 à 1). */
+  const enveloppe = (age: number, duree: number, monte = 0.06, part = 0.45) => (age < 0 || age > duree ? 0 : age < monte ? age / monte : age > duree - part ? (duree - age) / part : 1);
+  const frapper = (qui: Qui, niveau: number) => {
+    const n = Math.max(1, Math.min(3, Math.round(niveau))), a = montre[0] ? bassinDe(montre[0]) : null, b = montre[1] ? bassinDe(montre[1]) : null;
+    coup.depuis = heure; coup.niveau = n; coup.qui = qui; coup.x = a && b ? (a.x + b.x) / 2 : 0; coup.z = a && b ? (a.z + b.z) / 2 : 0;
+    // Les giclées partent en gerbe du point de chute : moitié or, moitié de la couleur de celui qui marque.
+    gouttes.forEach((x, i) => {
+      if (i >= EF.gouttes[n] || calme) { x.g.visible = false; return; }
+      const cap = (i * 2.399) % (Math.PI * 2), elan = (1.6 + ((i * 37) % 17) / 17 * 2.6) * (0.7 + 0.2 * n) * m, haut = (2 + ((i * 53) % 13) / 13 * 2.8) * m;
+      x.v.set(Math.sin(cap) * elan, haut, Math.cos(cap) * elan); x.pose = -1; x.taille = (0.035 + ((i * 29) % 11) / 11 * 0.05) * m;
+      x.g.geometry = boule; x.g.rotation.set(0, 0, 0); x.g.position.set(coup.x, 0.25 * m, coup.z); x.g.scale.setScalar(x.taille); x.g.visible = true;
+      const mat = x.g.material as THREE.MeshBasicMaterial; mat.color.setHex(i % 2 ? COULEURS[qui] : i % 4 ? 0xffc23a : 0xfff3c4); mat.opacity = 1;
+    });
+    for (let i = 0; i < N_OR; i++) { const cap = i * 2.399, r = (0.3 + ((i * 31) % 19) / 19 * 1.7) * m; orPos.set([coup.x + Math.sin(cap) * r, ((i * 17) % 23) / 23 * 1.6 * m, coup.z + Math.cos(cap) * r], i * 3); }
+  };
+  const animerCoup = (dt: number) => {
+    const n = coup.niveau, age = heure - coup.depuis, sombre = n ? enveloppe(age, EF.sombreS[n]) : 0;
+    salle.assombrir(EF.sombre[n] * sombre);
+    // L'onde d'or : deux anneaux qui s'ouvrent, le second un peu en retard.
+    ondes.forEach((o, k) => { const t = (age - k * 0.07) / 0.55, vu = n > 0 && t > 0 && t < 1 && !calme; o.visible = vu; if (vu) { o.position.set(coup.x, 0.03, coup.z); o.scale.setScalar(0.3 * m + EF.ondeM[n] * m * (1 - (1 - t) ** 3)); (o.material as THREE.MeshBasicMaterial).opacity = (1 - t) * (k ? 0.6 : 0.95); } });
+    // Les giclées : en l'air, elles tombent ; au tapis, elles s'écrasent en taches qui sèchent.
+    for (const x of gouttes) {
+      if (!x.g.visible) continue;
+      const mat = x.g.material as THREE.MeshBasicMaterial;
+      if (x.pose < 0) {
+        x.v.y -= 11 * m * dt; x.g.position.addScaledVector(x.v, dt);
+        if (x.g.position.y <= 0.012) { x.pose = heure; x.g.position.y = 0.012 + (x.taille % 0.01); x.g.geometry = tache; x.g.rotation.x = -Math.PI / 2; x.g.scale.set(x.taille * 2.6, x.taille * (1.6 + (x.taille * 97) % 2), 1); x.g.rotation.z = x.taille * 400; }
+      } else { const t = (heure - x.pose) / 2.4; mat.opacity = t < 0.5 ? 0.9 : Math.max(0, 0.9 * (1 - (t - 0.5) / 0.5)); if (t >= 1) x.g.visible = false; }
+    }
+    // Le projecteur : son faisceau, sa lumière, la poussière d'or qui monte.
+    const scene3 = n >= 2 && EF.projecteur[n] ? enveloppe(age, EF.sombreS[n], 0.12, 0.5) : 0;
+    projecteur.intensity = 5.5 * scene3; projecteur.position.set(coup.x, 7 * m, coup.z); projecteur.target.position.set(coup.x, 0, coup.z);
+    faisceau.visible = scene3 > 0 && !calme; if (faisceau.visible) { faisceau.position.set(coup.x, 3.5 * m, coup.z); (faisceau.material as THREE.MeshBasicMaterial).opacity = 0.16 * scene3; }
+    poudre.visible = scene3 > 0 && !calme;
+    if (poudre.visible) { for (let i = 0; i < N_OR; i++) orPos[i * 3 + 1] += (0.25 + (i % 5) * 0.08) * m * dt; (orGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true; (poudre.material as THREE.PointsMaterial).opacity = 0.9 * scene3; }
+    return scene3;
+  };
+
   // Le fond : l'entraîneur, deux lutteurs qui tournent en garde. Et l'arbitre : toujours sur le tapis, à distance des lutteurs,
   // toujours derrière eux pour la caméra (jamais devant) ; il marche pour suivre le combat, et fait signe de lutter.
   const lieuArbitre = { x: 0.8, z: -2.6 }; let capArbitre = 0, signalDepuis = -9;
@@ -293,6 +353,9 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     lutteurs.forEach((l) => { l.g.visible = true; });
     decor(dt, milieu);
     animerEclats();
+    // Une grosse prise : la caméra tourne autour de la chute, au ras du tapis, tant que le projecteur est allumé.
+    const feu = animerCoup(dt);
+    if (feu > 0 && finDepuis < 0 && !calme) { const n = coup.niveau, t = Math.min(1, (heure - coup.depuis) / EF.sombreS[n]); but = { ...but, azimut: but.azimut + THREE.MathUtils.degToRad(EF.tourDeg[n]) * doux(t), hauteur: 0.12, loin: 4.4 * m * large(), y: 0.5 * m }; }
     viser(but, dt, e.phase === 'scene' ? 5 : finDepuis >= 0 ? 3.2 : 2.2);
     salle.eclairer(milieu.x, milieu.z);
     poussiere(calme ? 0 : force, tChoc, milieu.x, milieu.z);
@@ -305,9 +368,11 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     montrer: image,
     effet: (qui, ton) => { if (TONS[ton] === undefined) return; const x = eclats[qui]; x.depuis = heure; x.couleur = TONS[ton]; (x.anneau.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); (x.aura.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); },
     briller: (qui) => { brille = qui; },
+    impact: frapper,
+    lieuImpact: () => { p3.set(coup.x, 0.45 * m, coup.z).project(camera); return { x: ((p3.x + 1) / 2) * conteneur.clientWidth, y: ((1 - p3.y) / 2) * conteneur.clientHeight }; },
     signal: () => { signalDepuis = heure; },
     finir: (g) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); },
-    recommencer: () => { finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
+    recommencer: () => { coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
     tetes: () => [tete(0), tete(1)],
     avant: () => ({ x: -Math.sin(vue.azimut), z: -Math.cos(vue.azimut) }),
     arreter: () => { fini = true; taille.disconnect(); viderScene(scene); r.domElement.remove(); },

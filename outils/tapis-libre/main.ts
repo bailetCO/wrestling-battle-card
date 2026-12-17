@@ -7,7 +7,7 @@
 import { REGLES } from '../../src/moteur/config';
 import { creerHasard } from '../../src/moteur/hasard';
 import {
-  avancer, conseil, coupDEnvoi, curseurSol, dansLaZone, gesteDuBouton, grandePrete, peutLancer, tapisNeuf, zoneEndurance, zoneSol,
+  avancer, conseil, coupDEnvoi, curseurSol, dansLaZone, gesteDuBouton, grandePrete, niveauEffet, peutLancer, tapisNeuf, zoneEndurance, zoneSol,
   type Bouton, type Commande, type EtatTapis, type Evenement, type Qui,
 } from '../../src/moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_TAPIS, type MemoireIA } from '../../src/moteur/tapis-libre-ia';
@@ -43,7 +43,7 @@ const dire = (titre: string, sous = '', ton = '', duree = 1500) => {
   void annonce.offsetWidth; annonce.classList.add('montre');
   if (duree) setTimeout(() => { if (n === numero) dire(''); }, duree);
 };
-const actions = [id('action0'), id('action1')], numeros = [0, 0];
+const actions = [id('action0'), id('action1')], numeros = [0, 0], points_el = [id('points0'), id('points1')];
 /** Une action de ce lutteur, sous sa licence. `ton` : or (réussi), rouge (raté), bleu (bloqué), points, ou rien. */
 const agir = (qui: Qui, titre: string, ton = '', sous = '', duree = 1700) => {
   const x = actions[qui], n = ++numeros[qui];
@@ -59,11 +59,42 @@ const FINS: Record<string, string> = { ecart: '10 points d’écart', tombe: 'Pa
 const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
 /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
 const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'] };
+// ---------- Une prise réussie : l'arrêt doré, l'éclaboussure, le coup de projecteur ----------
+const EF = C.effets, sceneEl = id('scene'), eclair = id('eclair'), traits = id('traits'), claque = id('claque');
+const calme = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** Secondes d'arrêt sur image encore à tenir : le combat ne bouge pas, les effets continuent. */
+let gel = 0, cinema = 0;
+/** La place d'un élément dans la page (qu'elle soit couchée ou non). */
+const placeDe = (x: HTMLElement) => { let l = x.offsetWidth / 2, t = x.offsetHeight / 2; for (let o: HTMLElement | null = x; o && o !== page; o = o.offsetParent as HTMLElement | null) { l += o.offsetLeft; t += o.offsetTop; } return { x: l, y: t }; };
+function frapper(qui: Qui, points: number, raison: string) {
+  const n = niveauEffet(points, raison); if (!n) return;
+  scene.impact(qui, n); gel = EF.arretS[n];
+  const p = scene.lieuImpact(), X = `${p.x.toFixed(0)}px`, Y = `${p.y.toFixed(0)}px`;
+  for (const x of [eclair, traits]) { x.style.setProperty('--x', X); x.style.setProperty('--y', Y); }
+  if (!calme) {
+    // L'éclair, les traits de vitesse, et l'image qui tremble : de plus en plus fort avec le niveau.
+    eclair.animate([{ opacity: 0.25 + 0.2 * n }, { opacity: 0 }], { duration: 160 + 90 * n, easing: 'ease-out' });
+    traits.animate([{ opacity: 0.35 + 0.2 * n, transform: 'scale(.55) rotate(0deg)' }, { opacity: 0, transform: 'scale(1.25) rotate(4deg)' }], { duration: 260 + 110 * n, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    const A = EF.secoussePx[n], pas = 9, images = Array.from({ length: pas + 1 }, (_, i) => { const k = 1 - i / pas, a = i * 2.4; return { transform: `translate(${(Math.sin(a) * A * k).toFixed(1)}px, ${(Math.cos(a * 1.3) * A * k * 0.8).toFixed(1)}px)` }; });
+    sceneEl.animate(images, { duration: EF.secousseS[n] * 1000, easing: 'linear' });
+  }
+  if (EF.projecteur[n] && !calme) { cinema = EF.sombreS[n]; page.classList.add('cinema'); }
+  // Les points claquent en grand au point de chute, tiennent un instant, puis filent vers la licence de celui qui marque.
+  if (points > 0) {
+    const but = placeDe(points_el[qui]), taille = 0.62 + 0.19 * n;
+    claque.textContent = `+${points}`; claque.dataset.qui = String(qui);
+    const ici = (x: number, y: number, e: number) => `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) translate(-50%, -50%) scale(${e})`, y0 = Math.max(110, p.y - 70);
+    claque.animate([
+      { opacity: 0, transform: ici(p.x, y0, taille * 2.6), offset: 0 }, { opacity: 1, transform: ici(p.x, y0, taille * 0.9), offset: 0.13 }, { opacity: 1, transform: ici(p.x, y0, taille), offset: 0.2 },
+      { opacity: 1, transform: ici(p.x, y0 - 8, taille * 1.04), offset: 0.66 }, { opacity: 0.9, transform: ici(but.x, but.y, 0.3), offset: 0.97 }, { opacity: 0, transform: ici(but.x, but.y, 0.25), offset: 1 },
+    ], { duration: 1150 + 220 * n, easing: 'ease-in-out' });
+  }
+}
 function raconter(ev: Evenement[]) {
   for (const x of ev) {
     if (x.type === 'scene') { agir(x.qui!, x.texte ?? '', '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
-    else if (x.type === 'points') agir(x.qui!, `+${x.n}`, 'points', x.texte ?? '', 2400);
-    else if (x.type === 'annonce') { const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); }
+    else if (x.type === 'points') { agir(x.qui!, `+${x.n}`, 'points', x.texte ?? '', 2600); frapper(x.qui!, x.n ?? 0, x.texte ?? ''); }
+    else if (x.type === 'annonce') { if (x.texte === 'Tombé !') frapper(x.qui!, 0, 'Tombé'); const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); }
     else if (x.type === 'centre') dire('Au centre', '', '', 1400);
     else if (x.type === 'effet') scene.effet(x.qui!, x.ton ?? '');
     else if (x.type === 'signal') scene.signal();
@@ -170,7 +201,7 @@ function afficher() {
     jaugeCurseur.style.transform = `translateX(${(curseurSol(e.sol!) * jauge.clientWidth).toFixed(1)}px)`;
     jauge.classList.toggle('dans', dans && pret); bSol.classList.toggle('dans', dans && pret); bSol.classList.toggle('conseil', !!guide && ETAPES[guide.rang].bouton === 'sol' && dans && pret); bSol.disabled = !pret; jauge.style.opacity = roule ? '0.35' : pret ? '1' : '0.6';
     ecrire(bSol.querySelector('span')!, dessus ? 'Retourner' : 'Se relever');
-    ecrire(aide, roule ? '' : !pret ? 'Raté : attends un instant' : dessus ? 'Tu es dessus : touche dans le doré pour le retourner' : 'Tu es dessous : touche dans le doré pour te relever');
+    ecrire(aide, roule || (!pret && e.sol!.age < 0.8) ? '' : !pret ? 'Raté : attends un instant' : dessus ? 'Tu es dessus : touche dans le doré pour le retourner' : 'Tu es dessous : touche dans le doré pour te relever');
   } else ecrire(aide, guide ? '' : debout ? (menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? 'Retour au centre' : '');
   if (guide && e.phase === 'sol') ecrire(aide, '');
   socle.classList.toggle('conseil', !!guide && debout && ETAPES[guide.rang].bouton === 'joystick');
@@ -186,7 +217,10 @@ let reste = 0, dernier = performance.now();
 function image() {
   requestAnimationFrame(image);
   const maintenant = performance.now(), dt = Math.min(0.1, (maintenant - dernier) / 1000); dernier = maintenant;
-  if (page.dataset.etape === 'combat' && !enPause) {
+  if (cinema > 0 && !enPause) { cinema -= dt; if (cinema <= 0) page.classList.remove('cinema'); }
+  // L'arrêt doré : le combat se fige un court instant ; la scène, elle, continue de dessiner ses effets.
+  if (gel > 0 && !enPause) gel -= dt;
+  else if (page.dataset.etape === 'combat' && !enPause) {
     reste += dt;
     while (reste >= PAS && e.phase !== 'fin') {
       reste -= PAS;
@@ -225,7 +259,7 @@ function accueil(titre = 'Tapis Libre', sur = 'Lutte libre', texte = 'Déplace t
 }
 function depart(entrainement: boolean) {
   partie++; page.classList.remove('spectacle'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
-  e = neuf(); memoire = memoireIA(hasard, niveau); demande = null; reste = 0; enPause = false; agir(0, ''); agir(1, ''); dire('');
+  e = neuf(); memoire = memoireIA(hasard, niveau); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
   if (entrainement) e.manuel = [false, false];
   guide = entrainement ? guideNeuf(e) : null; page.classList.toggle('guide', entrainement); if (entrainement) bulle();
   id('nom-lui').textContent = entrainement ? 'Partenaire' : NIVEAUX_TAPIS[niveau].nom; page.dataset.defense = expert && !entrainement ? 'expert' : 'auto'; scene.recommencer();
