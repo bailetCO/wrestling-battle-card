@@ -167,6 +167,7 @@ export const SCENES: Scene[] = [
   { id: 'arbitre-lecons', nom: 'Devant l’arbitre de l’entraînement', detail: 'Les leçons du règlement.', lieu: 'club', objet: 'club-arbitre' },
   { id: 'arbitre-question', nom: 'Devant l’arbitre des tournois', detail: 'La question du jour (pas encore répondue).', lieu: 'competition', objet: 'competition-arbitre',
     regler: (c) => { ouvrir(c, 'pont-competition'); delete c.arbitre; } },
+  { id: 'nexus', nom: 'Nexus WBC · la place des stands (porte Online du Hall)', detail: 'Style Minuit Doré : sol noir quadrillé d’or, soleil rayé, quatre stands (le Cercle de Poussière en « Bientôt ») et la porte du Hall.', lieu: 'nexus', regler: montreDejaRecue },
   { id: 'newyork', nom: 'New York · l’héliport de Battery Park (carte USA)', detail: 'L’arrivée : l’hélicoptère et la borne du Hall WBC. Manhattan en volumes simples, Broadway, la trottinette (bouton en bas à droite).', lieu: 'newyork', regler: montreDejaRecue },
   { id: 'newyork-tour', nom: 'New York · devant la Tour des Champions universitaires', detail: 'À Midtown, devant le porche rouge : on entre dans le hall de la tour.', lieu: 'newyork', ou: { x: -31.5, z: 52.5 }, regler: montreDejaRecue },
   { id: 'tour', nom: 'Tour des Champions · le hall (partie neuve)', detail: 'Les quatre épreuves : le tableau, les 30 étages, sans filet, la grande montée (250 étages). On ressort à New York.', lieu: 'tour', depuis: 'newyork',

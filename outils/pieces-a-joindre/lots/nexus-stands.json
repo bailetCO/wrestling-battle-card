@@ -1,0 +1,99 @@
+{
+ "titre": "Pièces à joindre — Stands du Nexus WBC",
+ "soustitre": "4 illustrations en hologramme 3D (fond transparent), une par stand. Une image par message ChatGPT, dans l'ordre.",
+ "cle": "wbc-pieces-nexus-stands",
+ "fiches": [
+  {
+   "id": "stand-cartes",
+   "nom": "Combat de cartes",
+   "groupe": "Stands du Nexus",
+   "quoi": "Illustration du stand (fiche + écran du stand)",
+   "sortie": "public/ui/nexus/stand-cartes.webp",
+   "prompt": "Tu vas créer une illustration pour Wrestling Battle Card, un jeu mobile de lutte olympique. Elle sera posée en haut de la fiche d'un stand du « Nexus WBC », le monde virtuel des combats en ligne du jeu (style « Minuit Doré » : nuit noire, or, reflets chromés), et affichée sur l'écran lumineux du stand.\n\nSTYLE : HOLOGRAMME 3D. Une petite scène en volume, faite de lumière, comme projetée au-dessus d'un socle rond lumineux (le socle est un disque fin d'or brillant, vu légèrement de dessus). Rendu 3D propre et net, formes lisibles même en petit. Couleurs : or (#E8B64C, #FFF3C4, #E8902A) pour la lumière, un peu de violet nuit (#171032) dans les ombres, rien d'autre. Fines lignes de balayage horizontales, léger scintillement, contours lumineux, matière un peu translucide.\n\nCADRAGE : format paysage 3:2 (1536 × 1024), fond TRANSPARENT (PNG), pas de sol ni de décor autour du socle, sujet centré avec une marge vide d'environ 10 % sur chaque bord.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun visage de personne réelle.\n\nImages jointes : 1. la fiche d'un stand du Nexus (pour l'ambiance noir et or, ne pas la recopier) ; 2. l'écran de téléportation du Nexus (la grille d'or et la lumière) ; 3. l'icône du mode dans le jeu (pour l'idée du sujet, à transformer en hologramme).\n\nSUJET : le Combat de cartes. Trois cartes à collectionner de lutteurs, debout en éventail sur le socle, chacune avec un cadre d'or et une silhouette lumineuse de lutteur en garde (silhouettes génériques, sans visage détaillé). Devant les cartes, deux petits lutteurs holographiques face à face en garde de lutte olympique (dos penché, paumes vers le sol, mains à hauteur du bassin), en maillot de lutte.",
+   "note": "Demande un PNG à fond transparent. Si ChatGPT met un fond, redemande : « même image, fond transparent ». Ensuite, dépose l'image ici (je la découpe et je l'intègre).",
+   "pieces": [
+    [
+     "Fiche d'un stand du Nexus",
+     "outils/pieces-a-joindre/references/nexus-fiche.webp"
+    ],
+    [
+     "Téléportation du Nexus",
+     "outils/pieces-a-joindre/references/nexus-teleportation.webp"
+    ],
+    [
+     "Icône du mode (combat entre amis)",
+     "public/ui/icones/combat-amis.webp"
+    ]
+   ]
+  },
+  {
+   "id": "stand-duel",
+   "nom": "Cercle de Poussière",
+   "groupe": "Stands du Nexus",
+   "quoi": "Illustration du stand (fiche + écran du stand) — le duel éclair",
+   "sortie": "public/ui/nexus/stand-duel.webp",
+   "prompt": "Tu vas créer une illustration pour Wrestling Battle Card, un jeu mobile de lutte olympique. Elle sera posée en haut de la fiche d'un stand du « Nexus WBC », le monde virtuel des combats en ligne du jeu (style « Minuit Doré » : nuit noire, or, reflets chromés), et affichée sur l'écran lumineux du stand.\n\nSTYLE : HOLOGRAMME 3D. Une petite scène en volume, faite de lumière, comme projetée au-dessus d'un socle rond lumineux (le socle est un disque fin d'or brillant, vu légèrement de dessus). Rendu 3D propre et net, formes lisibles même en petit. Couleurs : or (#E8B64C, #FFF3C4, #E8902A) pour la lumière, un peu de violet nuit (#171032) dans les ombres, rien d'autre. Fines lignes de balayage horizontales, léger scintillement, contours lumineux, matière un peu translucide.\n\nCADRAGE : format paysage 3:2 (1536 × 1024), fond TRANSPARENT (PNG), pas de sol ni de décor autour du socle, sujet centré avec une marge vide d'environ 10 % sur chaque bord.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun visage de personne réelle.\n\nImages jointes : 1. la fiche d'un stand du Nexus (pour l'ambiance noir et or, ne pas la recopier) ; 2. l'écran de téléportation du Nexus (la grille d'or et la lumière) ; 3. l'icône du mode dans le jeu (pour l'idée du sujet, à transformer en hologramme).\n\nSUJET : le Cercle de Poussière, un duel éclair de lutte de plage. Deux lutteurs en maillot de lutte, en garde, vus de trois quarts, FACE À FACE au centre d'un cercle tracé dans le sable : le cercle est un anneau de lumière dorée posé sur le socle, avec un peu de sable lumineux à l'intérieur. De la poussière dorée vole autour de leurs pieds. Garde : dos bien penché vers l'avant, paumes vers le sol, mains à hauteur du bassin. Sur l'épaule du lutteur de droite, une petite zone ronde plus brillante, comme une cible dorée qui scintille (c'est la zone à toucher).",
+   "note": "Demande un PNG à fond transparent. Si ChatGPT met un fond, redemande : « même image, fond transparent ». Ensuite, dépose l'image ici (je la découpe et je l'intègre).",
+   "pieces": [
+    [
+     "Fiche d'un stand du Nexus",
+     "outils/pieces-a-joindre/references/nexus-fiche.webp"
+    ],
+    [
+     "Téléportation du Nexus",
+     "outils/pieces-a-joindre/references/nexus-teleportation.webp"
+    ],
+    [
+     "Icône (classement, pour l'esprit des lauriers d'or)",
+     "public/ui/icones/classement.webp"
+    ]
+   ]
+  },
+  {
+   "id": "stand-d1",
+   "nom": "D1 par équipe",
+   "groupe": "Stands du Nexus",
+   "quoi": "Illustration du stand (fiche + écran du stand)",
+   "sortie": "public/ui/nexus/stand-d1.webp",
+   "prompt": "Tu vas créer une illustration pour Wrestling Battle Card, un jeu mobile de lutte olympique. Elle sera posée en haut de la fiche d'un stand du « Nexus WBC », le monde virtuel des combats en ligne du jeu (style « Minuit Doré » : nuit noire, or, reflets chromés), et affichée sur l'écran lumineux du stand.\n\nSTYLE : HOLOGRAMME 3D. Une petite scène en volume, faite de lumière, comme projetée au-dessus d'un socle rond lumineux (le socle est un disque fin d'or brillant, vu légèrement de dessus). Rendu 3D propre et net, formes lisibles même en petit. Couleurs : or (#E8B64C, #FFF3C4, #E8902A) pour la lumière, un peu de violet nuit (#171032) dans les ombres, rien d'autre. Fines lignes de balayage horizontales, léger scintillement, contours lumineux, matière un peu translucide.\n\nCADRAGE : format paysage 3:2 (1536 × 1024), fond TRANSPARENT (PNG), pas de sol ni de décor autour du socle, sujet centré avec une marge vide d'environ 10 % sur chaque bord.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun visage de personne réelle.\n\nImages jointes : 1. la fiche d'un stand du Nexus (pour l'ambiance noir et or, ne pas la recopier) ; 2. l'écran de téléportation du Nexus (la grille d'or et la lumière) ; 3. l'icône du mode dans le jeu (pour l'idée du sujet, à transformer en hologramme).\n\nSUJET : la D1 par équipe, le championnat entre joueurs par équipes de cinq. Un grand trophée de championnat posé sur un petit podium à trois marches, au centre du socle ; autour, en arc de cercle, cinq petits lutteurs holographiques en maillot, debout côte à côte comme une équipe (un un peu devant, le capitaine). Derrière, une bannière lumineuse vierge.",
+   "note": "Demande un PNG à fond transparent. Si ChatGPT met un fond, redemande : « même image, fond transparent ». Ensuite, dépose l'image ici (je la découpe et je l'intègre).",
+   "pieces": [
+    [
+     "Fiche d'un stand du Nexus",
+     "outils/pieces-a-joindre/references/nexus-fiche.webp"
+    ],
+    [
+     "Téléportation du Nexus",
+     "outils/pieces-a-joindre/references/nexus-teleportation.webp"
+    ],
+    [
+     "Icône du mode (équipe)",
+     "public/ui/icones/equipe.webp"
+    ]
+   ]
+  },
+  {
+   "id": "stand-classement",
+   "nom": "Classement",
+   "groupe": "Stands du Nexus",
+   "quoi": "Illustration du stand (fiche + écran du stand)",
+   "sortie": "public/ui/nexus/stand-classement.webp",
+   "prompt": "Tu vas créer une illustration pour Wrestling Battle Card, un jeu mobile de lutte olympique. Elle sera posée en haut de la fiche d'un stand du « Nexus WBC », le monde virtuel des combats en ligne du jeu (style « Minuit Doré » : nuit noire, or, reflets chromés), et affichée sur l'écran lumineux du stand.\n\nSTYLE : HOLOGRAMME 3D. Une petite scène en volume, faite de lumière, comme projetée au-dessus d'un socle rond lumineux (le socle est un disque fin d'or brillant, vu légèrement de dessus). Rendu 3D propre et net, formes lisibles même en petit. Couleurs : or (#E8B64C, #FFF3C4, #E8902A) pour la lumière, un peu de violet nuit (#171032) dans les ombres, rien d'autre. Fines lignes de balayage horizontales, léger scintillement, contours lumineux, matière un peu translucide.\n\nCADRAGE : format paysage 3:2 (1536 × 1024), fond TRANSPARENT (PNG), pas de sol ni de décor autour du socle, sujet centré avec une marge vide d'environ 10 % sur chaque bord.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun visage de personne réelle.\n\nImages jointes : 1. la fiche d'un stand du Nexus (pour l'ambiance noir et or, ne pas la recopier) ; 2. l'écran de téléportation du Nexus (la grille d'or et la lumière) ; 3. l'icône du mode dans le jeu (pour l'idée du sujet, à transformer en hologramme).\n\nSUJET : le Classement mondial des coachs. Un grand tableau de classement holographique qui flotte au-dessus du socle : une colonne de 6 lignes lumineuses de longueurs différentes (sans aucun texte ni chiffre), chacune avec un petit rond à gauche (la place d'un avatar), la ligne du haut plus brillante. Derrière le tableau, un globe terrestre en fils de lumière qui tourne ; au-dessus, une couronne de laurier dorée.",
+   "note": "Demande un PNG à fond transparent. Si ChatGPT met un fond, redemande : « même image, fond transparent ». Ensuite, dépose l'image ici (je la découpe et je l'intègre).",
+   "pieces": [
+    [
+     "Fiche d'un stand du Nexus",
+     "outils/pieces-a-joindre/references/nexus-fiche.webp"
+    ],
+    [
+     "Téléportation du Nexus",
+     "outils/pieces-a-joindre/references/nexus-teleportation.webp"
+    ],
+    [
+     "Icône du mode (classement)",
+     "public/ui/icones/classement-tous.webp"
+    ]
+   ]
+  }
+ ]
+}
