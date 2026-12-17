@@ -1507,3 +1507,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Aperçu à essayer : https://claude.ai/artifact/Lst7vHXjXMSnx4UkFYYdi5 (partie fictive avec des cartes de chaque série).
 - Séance iPhone (5 min) : Forge → filtre Rare, puis Noël, chercher un nom avec accent sans l'accent, effacer (✕), « Tout
   fusionner » avec un filtre ; l'ancienne page Fusion (Quêtes → « Aller à la Fusion ») : les mêmes filtres.
+
+### 17/12/2026 (fin d'après-midi) · Studio WATW : 25 pays, revue de la saison 1, leçons des conteurs YouTube
+- Décision de Corentin : 25 pays (la France comptée une fois) pour tout ce qui vient ; les vidéos déjà faites gardent
+  « 26 ». Consignes de l'usine, plan stratégique et chronologie mis à jour (studio-watw).
+- Revue des 13 épisodes avec le carnet et les planches, et recherche web sur 13 chaînes de conteurs (2 agents Sonnet) :
+  page privée https://claude.ai/artifact/CJcxRixQHRxhj6hVeW6sCu, copie dans `plan/revue-saison1-2026-12-17/`. Rien
+  n'est appliqué aux fiches épisodes avant l'accord de Corentin.
+- Leçons : (1) depuis le conteneur, la recherche web marche mais beaucoup de pages refusent la lecture directe : les
+  agents l'ont dit au lieu d'inventer, garder cette consigne ; (2) aucune chaîne documentaire de lutte olympique
+  trouvée : le créneau est libre.
