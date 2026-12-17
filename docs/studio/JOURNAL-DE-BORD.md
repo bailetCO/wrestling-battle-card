@@ -1316,3 +1316,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (`nexusPrimes`). Deux mannequins par tapis enchaînent les prises en boucle (vraies animations des combats 3D).
 - Le Tapis Libre accepte un adversaire choisi (`nom`, `niveau`, `fin` dans `demarrerTapisLibre`) : modèle 3D, licence, prime.
 - Les modèles des personnages du Nexus sont rangés avec eux (`modelePrevu` les lit dans REGLES.hall.online.nexus).
+- Retours de Corentin (même jour) : les coachs n'apparaissaient pas (le dessin du Nexus ne posait pas ses personnages : seule leur
+  étiquette s'affichait ; corrigé dans `construireNexus`, comme sur les îles). Darius parle maintenant dans sa bulle, au-dessus de sa
+  tête, et vient se placer devant le joueur à chaque arrêt (`amener` dans la scène) ; ses boutons sont une petite barre en bas.
+- Appris : un nouveau décor (`decor: 'nexus'`) doit dessiner lui-même ses personnages ; vérifier en 3D qu'un personnage ajouté a
+  bien son corps, pas seulement son étiquette.

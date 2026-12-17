@@ -79,7 +79,7 @@ export interface MondeLance { arreter: () => void; placer: (x: number, z: number
    * personnage, commandes figées jusqu'à ce que le joueur soit relevé ; rend vrai quand le personnage est relevé lui aussi (faux : impossible). Avec `instant`
    * (essais et photos) : les deux restent posés à cet instant (action puis relevé), jusqu'à `lacherAction`. `parle` : appelée une fois, quand le personnage commence à se relever (sa phrase). `dire` : la phrase du personnage, au-dessus de lui.
    * `faireSemblant` : le personnage prend sa garde pour rire, face au joueur (règles : src/moteur/suite-action.ts ; `instant` : posée à cet instant, pour les photos). */
-  jouerAction: (action: string, pnj: string, instant?: number, parle?: () => void) => Promise<boolean>; lacherAction: () => void; etatAction: () => EtatAction; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string, instant?: number) => boolean;
+  jouerAction: (action: string, pnj: string, instant?: number, parle?: () => void) => Promise<boolean>; lacherAction: () => void; etatAction: () => EtatAction; /** Amène un personnage qui se promène ailleurs (Darius pendant sa visite du Nexus) : il s'y promène ensuite. */ amener: (pnj: string, x: number, z: number) => void; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string, instant?: number) => boolean;
   /** Le skin du joueur (règles : src/moteur/skins.ts). `habiller` : le joueur prend ce modèle 3D (son nom de fichier) ; `modelesRanges` : les modèles rangés dans le jeu. */
   habiller: (modele: string) => void; modelesRanges: () => readonly string[];
   /** L'hologramme de JARVIS (src/page/ecrans/holo-jarvis.ts) : la scène le tient à côté de l'élément `pres` (sinon du joueur) ; null : elle l'oublie. */
@@ -1105,6 +1105,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function construireNexus(lieu: Lieu) {
     dehors = false;
     animNexus = dessinerNexus(lieu, { scene, sol: SOL, mat, poser, ajouter: (o) => decor.add(o), element: (id) => { courant = id; }, rendu }, visibles());
+    // Ses personnages (Darius, les coachs en ligne) : leur modèle 3D, comme sur les îles.
+    for (const b of visibles()) if (b.dialogue && !b.objet) { courant = b.id; bonhomme(b.x, b.z, COULEURS[b.id] ?? C.rougeCoin, false, Math.atan2(b.porte.x - b.x, b.porte.z - b.z), b.id); }
+    courant = null;
   }
 
   // ---------- Personnage (provisoire : une capsule, et un petit repère qui montre où il regarde) ----------
@@ -2222,6 +2225,11 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
       return { cible: viseeAction, enCours: a?.action ?? null, phase: a ? phaseAction(a.action, quand) : null, jouees: actionsJouees, modeleJoueur: !!modeleJoueur, replique: repliqueDe ? replique.textContent : null, semblant: semblantDe?.tete.id ?? null,
         modeles: { lus: modelesLus(), poses: [...tetes.filter((t) => t.corps && t.pantin).map((t) => t.id), ...modelesObjets.keys()], marche: tetes.filter((t) => t.balance || t.allure).map((t) => t.id), joueur: nomModeleJoueur, tete: teteModeleJoueur },
         releve: { attaquant: r && !a?.libre ? temps(r.plan.attaquant) : null, defenseur: r ? temps(r.plan.defenseur) : null }, main: !tenu() && !fige, debout: { joueur: droit(corps, pantinJoueur) && Math.hypot(corps.position.x - (r && !a?.libre ? r.place : perso).x, corps.position.z - (r && !a?.libre ? r.place : perso).z) < 0.01, pnj: !dernierPnj || (droit(dernierPnj.corps, dernierPnj.pantin) && Math.hypot((dernierPnj.corps?.position.x ?? 0) - dernierPnj.x, (dernierPnj.corps?.position.z ?? 0) - dernierPnj.z) < 0.01) } };
+    },
+    amener(pnj: string, x: number, z: number) {
+      const t = tetes.find((o) => o.id === pnj);
+      if (!t || !t.zone || !t.etat) return;
+      t.zone = { ...t.zone, x, z }; t.etat = { ...t.etat, x, z, cx: x, cz: z, attente: 4, marche: false };
     },
     dire(pnj: string, texte: string, ms: number) {
       const tete = tetes.find((t) => t.id === pnj);

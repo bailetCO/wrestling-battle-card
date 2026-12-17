@@ -24,7 +24,13 @@ test('Darius : sur la place, il propose sa visite ; chaque arrêt est un endroit
     assert.ok(Math.abs(p.x - e.x) < 1e-9 && Math.abs(p.z - e.z) < 1e-9, `arrêt (${e.x}, ${e.z}) dans un élément`);
     assert.ok(Math.hypot(e.x, e.z) < N.etages.gradins.de, 'avant les gradins');
     assert.ok(e.texte.length > 40);
+    // Darius vient se placer devant le joueur, à un endroit libre, au même étage.
+    const d2 = { x: e.x + N.darius.pres.dx, z: e.z + N.darius.pres.dz }, q = collisionner(d2, lieu.objets.filter((o) => o.id !== N.darius.id), bordDe(lieu));
+    assert.ok(Math.abs(q.x - d2.x) < 1e-9 && Math.abs(q.z - d2.z) < 1e-9, `Darius (${d2.x}, ${d2.z}) dans un élément`);
+    assert.equal(hauteurNexus(d2.x, d2.z), hauteurNexus(e.x, e.z), 'Darius au même étage que le joueur');
   }
+  // Il parle dans sa bulle (comme les personnages du monde), pas dans une fenêtre.
+  assert.match(readFileSync('src/page/ecrans/monde.ts', 'utf8'), /enCours\?\.amener\(D\.id, e\.x \+ D\.pres\.dx, e\.z \+ D\.pres\.dz\);\n  enCours\?\.dire\(D\.id, e\.texte, D\.bulleMs\)/);
   // L'accueil et la visite sont branchés dans l'écran du monde.
   const monde = readFileSync('src/page/ecrans/monde.ts', 'utf8');
   assert.match(monde, /auNexus\(c, id\); setTimeout\(\(\) => accueilNexus\(id\)/);

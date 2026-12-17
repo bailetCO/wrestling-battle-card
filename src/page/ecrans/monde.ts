@@ -151,7 +151,7 @@ import { estStandNexus } from '../../moteur/nexus';
 import { lancerClasseDirect } from './amis';
 
 interface Ou { lieu: string; x: number; z: number; depuis?: string }
-interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
+interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; amener: (pnj: string, x: number, z: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; ouvrir?: (b: Batiment) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; ecrase?: () => void; ascenseur?: () => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -511,6 +511,7 @@ export function arriverAuNexus(): void {
 function auNexus(c: HTMLElement, lieu: string): void {
   const ici = lieuDuNexus(lieu); // la place et les salles de ses bâtiments
   c.classList.toggle('monde-au-nexus', ici);
+  if (lieu !== REGLES.hall.online.nexus.lieu) barreDarius([]); // la visite de Darius s'arrête si l'on quitte la place
   const h = c.querySelector<HTMLElement>('[data-nexus-hall]');
   if (h) h.hidden = !ici;
 }
@@ -569,17 +570,38 @@ function fenetreRapideNexus(id: string): void {
 function accueilNexus(lieu: string): void {
   if (lieu !== REGLES.hall.online.nexus.lieu || S.collection.nexusAccueil || !enCours) return;
   S.collection.nexusAccueil = true; sauver(S.collection);
-  const D = REGLES.hall.online.nexus.darius;
-  ouvrirPetite({ nom: D.nom, image: DARIUS, portrait: true, texte: D.texte, modale: true,
-    choix: [{ nom: D.boutons.visiter, action: 'nexusVisite', arg: '0' }, { nom: D.boutons.plusTard, action: 'nexusVisite', arg: 'fin' }] });
+  const D = REGLES.hall.online.nexus.darius, A = REGLES.hall.online.nexus.arrivee;
+  enCours.amener(D.id, A.x + D.pres.dx, A.z + D.pres.dz); // il vient se placer devant le joueur, sur la place
+  enCours.dire(D.id, D.texte, D.bulleMs);
+  barreDarius([{ nom: D.boutons.visiter, fait: () => etapeNexus(0) }, { nom: D.boutons.plusTard, fait: () => etapeNexus(-1) }]);
+}
+/** Les boutons sous la bulle de Darius (sa visite du Nexus) : une petite barre Minuit Doré en bas de l'écran (nexus.css). */
+let barreVisite: HTMLElement | null = null;
+function barreDarius(boutons: { nom: string; fait: () => void }[]): void {
+  barreVisite?.remove(); barreVisite = null;
+  if (!couche || !boutons.length) return;
+  const b = document.createElement('div');
+  b.className = 'nx-darius'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Visite de Darius');
+  boutons.forEach((x, i) => {
+    const e = document.createElement('button'); e.type = 'button'; e.textContent = x.nom; e.className = i === 0 ? 'nx-darius-oui' : 'nx-darius-non';
+    e.addEventListener('click', () => { jouer('clic'); x.fait(); });
+    b.append(e);
+  });
+  couche.append(b); barreVisite = b;
 }
 function etapeNexus(i: number): void {
   const D = REGLES.hall.online.nexus.darius, e = Number.isInteger(i) ? VISITE_NEXUS[i] : undefined;
-  if (!e) { oterPetite(); enCours?.figer(false); return; } // fin de la visite (ou « Plus tard »)
+  oterPetite();
+  if (!e) { // fin de la visite (ou « Plus tard ») : Darius retourne près du socle
+    barreDarius([]); enCours?.dire(D.id, '', 1); enCours?.amener(D.id, D.x, D.z); enCours?.figer(false);
+    return;
+  }
+  enCours?.figer(true);
   enCours?.placer(e.x, e.z);
+  enCours?.amener(D.id, e.x + D.pres.dx, e.z + D.pres.dz);
+  enCours?.dire(D.id, e.texte, D.bulleMs);
   const dernier = i === VISITE_NEXUS.length - 1;
-  ouvrirPetite({ nom: D.nom, image: DARIUS, portrait: true, texte: e.texte, modale: true, forcee: true,
-    choix: [{ nom: dernier ? D.boutons.fin : D.boutons.suivant, action: 'nexusVisite', arg: String(i + 1) }] });
+  barreDarius([{ nom: dernier ? D.boutons.fin : D.boutons.suivant, fait: () => etapeNexus(i + 1) }]);
 }
 // Les coachs en ligne du Nexus (17/12/2026) : chacun défie dans son mode ; la première victoire du jour contre lui rapporte la prime.
 function finDefiNexus(id: string, gagne: boolean): string {
