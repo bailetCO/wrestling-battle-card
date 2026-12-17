@@ -14,7 +14,8 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Nouveau menu principal, à l’horizontale : l’aventure et ta mission en cours, le jeu en ligne, ta collection, la boutique, les événements et l’entraînement.',
       'Le bouton Menu ouvre partout la même pause : Reprendre, Réglages ou Menu principal. Les menus ne s’empilent plus sur l’aventure.',
       'L’entraînement au Tapis Libre se lance directement depuis le menu.',
-      'Les modes de cartes (Carrière, tournois, quêtes…) sont toujours là : « Modes de cartes », en bas du menu.',
+      'Nouvel écran Aventure (« Tous les modes » sur la grande tuile) : l’histoire, le Tapis Libre, la lutte de plage et le Défi du jour, puis tous les modes de cartes (Carrière, quêtes, pass, tournois…).',
+      'Le cadeau du jour et les récompenses à ouvrir s’annoncent dans le bandeau en bas du menu.',
     ],
   },
   {
