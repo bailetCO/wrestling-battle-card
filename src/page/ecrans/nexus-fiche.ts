@@ -2,7 +2,9 @@
 // du mode (sur-titre or, nom, étiquette, cases de chiffres, texte), un seul bloc de choix du mode, puis le bouton
 // d'action or. Règles : src/moteur/nexus.ts ; styles : src/page/nexus.css. Un mode « Bientôt » est grisé et n'ouvre rien.
 import { REGLES } from '../../moteur/config';
-import { lancementNexus, modeDeDepart, modesDuStand, standNexus, standOuvert } from '../../moteur/nexus';
+import { imageStand, lancementNexus, modeDeDepart, modesDuStand, standNexus, standOuvert } from '../../moteur/nexus';
+
+const IMG = import.meta.env?.BASE_URL ?? './';
 import { echap } from './commun';
 
 export interface ActionsFiche {
@@ -20,6 +22,7 @@ export function htmlFicheNexus(standId: string, choisi: string | null): string {
   const pret = !!(choisi && lancementNexus(standId, choisi));
   return `<div class="nx-lisere" aria-hidden="true"></div>
     <button type="button" class="nx-croix" data-nx-fermer aria-label="Fermer">✕</button>
+    ${imageStand(standId) ? `<img class="nx-image" src="${IMG}ui/nexus/${echap(imageStand(standId)!)}.webp" alt="">` : ''}
     <div class="nx-tete"><div><p class="nx-sur">${echap(s.sur)}</p><h2 class="nx-nom">${echap(s.nom)}</h2></div>
     ${ouvert ? '' : `<span class="nx-bientot">${echap(T.bientot)}</span>`}</div>
     ${s.chiffres.length ? `<div class="nx-chiffres">${s.chiffres.map(([v, n]) => `<div><b>${echap(v)}</b><small>${echap(n)}</small></div>`).join('')}</div>` : ''}

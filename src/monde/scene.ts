@@ -1089,7 +1089,12 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   }
 
   // Dans le Nexus, la vue de haut se baisse un peu pour montrer l'horizon et le soleil (Corentin, 17/12/2026).
-  const cameraNexus = (c: { x: number; y: number; z: number }) => (lieu.decor === 'nexus' ? { ...c, y: c.y * REGLES.hall.online.nexus.decor.camera.hauteur } : c);
+  // Vers le sud de la place, elle remonte peu à peu à sa hauteur normale : sinon elle entrerait dans les petits bâtiments.
+  const cameraNexus = (c: { x: number; y: number; z: number }, vise: { z: number }) => {
+    if (lieu.decor !== 'nexus') return c;
+    const K = REGLES.hall.online.nexus.decor.camera, k = Math.min(1, Math.max(0, (vise.z - K.remonteDes) / K.remonteSur));
+    return { ...c, y: c.y * (K.hauteur + (1 - K.hauteur) * k) };
+  };
   // Le Nexus WBC (16/12/2026 ; dessin : src/monde/nexus3d.ts) : une place à ciel ouvert, éclairée comme une salle.
   function construireNexus(lieu: Lieu) {
     dehors = false;
@@ -1416,7 +1421,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function placer(x: number, z: number) {
     perso = { ...perso, x, z, vitesse: 0 };
     zoom = zoomVoulu(perso, presents, false, !!lieu.limite);
-    const t = cibleVue(x, z, zoom), c = cameraNexus(placeCamera(t, zoom));
+    const t = cibleVue(x, z, zoom), c = cameraNexus(placeCamera(t, zoom), t);
     camera.position.set(c.x, c.y, c.z);
     solVu = marche(x, z);
     camera.position.y += solVu;
@@ -1766,7 +1771,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     const vu = decalVue.x || decalVue.z ? { ...perso, x: perso.x + decalVue.x, z: perso.z + decalVue.z } : perso;
     if (vue === 'haut') {
-      const t = cibleVue(vu.x, vu.z - decalageVue(zoom), zoom), c = cameraNexus(placeCamera(t, zoom));
+      const t = cibleVue(vu.x, vu.z - decalageVue(zoom), zoom), c = cameraNexus(placeCamera(t, zoom), t);
       camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z, dt));
       vise.set(rapprocher(vise.x, t.x, dt), SOL + solVu, rapprocher(vise.z, t.z, dt));
     } else {

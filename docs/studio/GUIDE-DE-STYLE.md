@@ -226,6 +226,14 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   des tirets d'or vers chaque stand ; un panneau à flèches (émail sombre, filet or, nom crème) ; bancs et bornes à
   globe crème ; un tapis de lutte holographique (cercles d'or) au centre. Dans le Nexus, le monde reste plat et la vue
   de haut se baisse pour montrer l'horizon.
+- **La Place ronde (17/12/2026, plan A choisi par Corentin)** : on apparaît sur un socle d'or à deux étages au centre ; le
+  tapis holographique devant ; sur l'anneau, les stands face au socle (l'arène du Cercle de Poussière au nord, plus grande),
+  les emplacements des modes à venir (socle vide et anneau violet pâle, « Bientôt »), les petits bâtiments (murs d'émail
+  sombre, toit à deux pans, porte braise, fenêtres crème) au sud, la porte du Hall tout au sud. Chaque stand affiche son
+  illustration en hologramme (public/ui/nexus/), aussi en tête de sa fiche. Les chemins partent du socle, un motif par
+  destination, transparents à 55 % : grains de sable or (duel), petites cartes violettes (cartes), chevrons verts (D1),
+  points crème (classement), pièces orange (Boutique), tirets cyan (Vestiaire), points gris (Réglages), flèches or (Hall),
+  points violet pâle (modes à venir).
 
 ---
 
@@ -259,3 +267,4 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
 - 16/12/2026 : le Nexus WBC, monde Online, en style « Minuit Doré » (§ 9), choisi par Corentin parmi 10 maquettes ; ce style ne vaut que pour ce monde.
 - 17/12/2026 : départ vers le Nexus (§ 9) : carte d'accès, tampon « Online », téléportation.
 - 17/12/2026 : relief et décor du Nexus (§ 9).
+- 17/12/2026 : la Place ronde du Nexus (§ 9).

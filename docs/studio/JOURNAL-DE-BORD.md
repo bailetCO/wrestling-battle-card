@@ -1067,3 +1067,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   regarde le sol à ~40 m, rien de loin ne se voit sans baisser la caméra ; (3) une pancarte à deux faces ne se fait pas
   avec une échelle négative (texte en miroir) : dessiner l'envers avec la flèche dans l'autre sens.
 - Illustrations des stands en hologramme 3D : page https://claude.ai/artifact/1kFMAcLxcks39aFsMAjvtR (lot `nexus-stands.json`).
+- **Place ronde** (plan A parmi 3 maquettes, https://claude.ai/artifact/FGJkLuozW8ADed98Q9kKfY, 3e planche) : socle
+  d'apparition au centre, tapis holo devant, anneau des stands placés par leur angle (`placeSurAnneau`, tests de
+  non-chevauchement), Main à Main, Tapis Libre et Ciné-Lutte réservés en « Bientôt » (plan des combats 3D) avec 2 socles sans
+  nom, Boutique, Vestiaire (tenues, personnage) et Réglages (son, compte : 2 choix au plus, règle `choixMax`), chemins à
+  motif par destination. Les 4 illustrations des stands (générées sur `generations-chrome`) sont dans `public/ui/nexus/`.
+  **Leçon (caméra)** : baisser la vue de haut fait entrer la caméra dans ce qui est au sud du joueur ; elle remonte
+  maintenant en douceur vers le sud de la place. **Leçon (texte)** : dans l'aperçu, une image chargée en 3D arrive d'abord
+  vide puis remplacée : suivre chaque chargement de l'image, pas seulement le premier.
+- Le duel en ligne s'ouvrira par `ouvrirDuelEclair()` (pas une adresse #) : à brancher sur le stand quand il sera sur main.

@@ -8,9 +8,34 @@ import { LIEUX } from '../src/monde/lieux';
 
 const N = REGLES.hall.online.nexus;
 
-test('quatre stands : combat de cartes, Cercle de Poussière, D1 par équipe, classement', () => {
-  assert.deepEqual(STANDS_NEXUS.map((s) => s.nom), ['Combat de cartes', 'Cercle de Poussière', 'D1 par équipe', 'Classement']);
+test('les stands : 4 ouverts ou presque, les 3 modes à venir et 2 socles réservés, tous en « Bientôt » sauf les modes existants', () => {
+  assert.deepEqual(STANDS_NEXUS.map((s) => s.nom), ['Cercle de Poussière', 'Combat de cartes', 'Classement', 'D1 par équipe', 'Main à Main', 'Tapis Libre', 'Ciné-Lutte', 'Prochain mode', 'Prochain mode']);
   assert.equal(nexusActif(), true, 'la porte Online ouvre le Nexus');
+  for (const id of ['nexus-stand-main-a-main', 'nexus-stand-tapis-libre', 'nexus-stand-cine-lutte', 'nexus-socle-1', 'nexus-socle-2']) {
+    assert.equal(standOuvert(id), false, `${id} : « Bientôt »`);
+    assert.equal(modeDeDepart(id), null, `${id} : aucun mode à lancer`);
+  }
+  for (const s of STANDS_NEXUS) if (s.image) assert.ok(readFileSync(new URL(`../public/ui/nexus/${s.image}.webp`, import.meta.url)).length > 0, `illustration de ${s.nom}`);
+});
+
+test('la Place ronde : chaque élément sur l’anneau regarde le socle ; rien ne se chevauche', async () => {
+  const { placeSurAnneau, placesNexus } = await import('../src/moteur/nexus');
+  assert.deepEqual(placeSurAnneau(0, 10), { x: 0, z: -10, cote: 'sud' }, 'au nord, la porte regarde le sud (le socle)');
+  assert.deepEqual(placeSurAnneau(90, 10), { x: 10, z: -0, cote: 'ouest' });
+  assert.deepEqual(placeSurAnneau(-90, 10), { x: -10, z: -0, cote: 'est' });
+  assert.equal(placeSurAnneau(180, 10).cote, 'nord');
+  const P = placesNexus();
+  assert.equal(P.find((e) => e.genre === 'vedette')?.nom, 'Cercle de Poussière', 'l’arène principale');
+  assert.ok((P.find((e) => e.id === N.sortie.id)?.z ?? 0) > 20, 'la porte du Hall au sud');
+  const marge = 0.6, tapis = N.decor.tapis, socle = N.socle;
+  for (const [i, a] of P.entries()) {
+    for (const b of P.slice(i + 1)) {
+      const libre = Math.abs(a.x - b.x) >= (a.l + b.l) / 2 + marge || Math.abs(a.z - b.z) >= (a.p + b.p) / 2 + marge;
+      assert.ok(libre, `${a.nom} et ${b.nom} se chevauchent`);
+    }
+    assert.ok(Math.hypot(a.x, a.z) - Math.max(a.l, a.p) / 2 > tapis.rayon + socle.rayon, `${a.nom} : loin du centre`);
+    assert.ok(Math.hypot(a.x, a.z) + Math.max(a.l, a.p) / 2 <= REGLES.monde.rayonIle, `${a.nom} : dans le disque où l’on marche`);
+  }
 });
 
 test('le combat de cartes : classé (recherche tout de suite), entre amis, contre l’ordinateur', () => {
@@ -42,20 +67,21 @@ test('un mode n’ouvre jamais un écran vide ; un stand ou un mode inconnu non 
   }
 });
 
-test('le lieu du Nexus : une place à ciel ouvert, ses quatre stands et la porte du Hall, sans arbres', () => {
+test('le lieu du Nexus : le socle, les stands, les bâtiments et la porte du Hall, sans arbres', () => {
   const lieu = LIEUX[N.lieu];
   assert.ok(lieu, 'le Nexus est un lieu du monde');
   assert.equal(lieu.decor, 'nexus');
   assert.equal(lieu.limite, null, 'une place à ciel ouvert');
-  assert.ok(Math.hypot(N.taille.l / 2, N.taille.p / 2) <= REGLES.monde.rayonIle + 2, 'la place tient dans le disque où l’on marche');
   const ids = lieu.objets.map((b) => b.id);
   for (const s of STANDS_NEXUS) assert.ok(ids.includes(s.id), s.nom);
   const porte = lieu.objets.find((b) => b.id === N.sortie.id);
   assert.deepEqual(porte?.choix?.map((c) => c.action), ['hall'], 'la porte du Hall ramène au Hall');
-  for (const b of lieu.objets) {
-    assert.ok(Math.abs(b.porte.x) < N.taille.l / 2 - 1 && Math.abs(b.porte.z) < N.taille.p / 2 - 1, `${b.nom} : on peut arriver devant`);
-  }
-  assert.ok(Math.abs(lieu.depart.x) < N.taille.l / 2 && Math.abs(lieu.depart.z) < N.taille.p / 2, 'on arrive dans la place');
+  for (const b of lieu.objets) assert.ok(Math.hypot(b.porte.x, b.porte.z) < REGLES.monde.rayonIle - 0.5, `${b.nom} : on peut arriver devant`);
+  assert.deepEqual(lieu.depart, { x: 0, z: 0 }, 'on apparaît sur le socle du centre');
+  const vest = lieu.objets.find((b) => b.id === 'nexus-vestiaire'), regl = lieu.objets.find((b) => b.id === 'nexus-reglages'), bout = lieu.objets.find((b) => b.id === 'nexus-boutique');
+  assert.deepEqual(bout?.choix?.map((c) => c.arg), ['objets', 'pieces'], 'Boutique : ses présentoirs');
+  assert.deepEqual(vest?.choix?.map((c) => c.action ?? c.ecran), ['tenues', '#personnage'], 'Vestiaire : tenues et personnage');
+  assert.deepEqual(regl?.choix?.map((c) => c.action), ['son', 'compte']);
 });
 
 test('le départ vers le Nexus : un billet, et le tampon « Online » posé une fois, à part des six guichets', async () => {

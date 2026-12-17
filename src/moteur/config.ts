@@ -4283,39 +4283,74 @@ export const REGLES = {
       place: { x: 118, y: 196, l: 64, h: 78 },
       // Le Nexus WBC (Corentin, 16/12/2026 ; règles : src/moteur/nexus.ts ; style « Minuit Doré » : GUIDE-DE-STYLE § 9).
       // La porte Online ouvre ce monde virtuel au lieu de la fenêtre des tuiles (`actif: false` : la fenêtre revient).
-      // Une place carrée (`taille`, en mètres, centrée en 0, 0) ; un stand par mode de combat ; la porte du Hall pour
-      // repartir. Chaque stand : sa fiche (`sur` : le petit titre or, `texte`, `chiffres` : ses cases), ses modes.
-      // Un mode dont `ecran` est null est « Bientôt » : grisé, il n'ouvre jamais rien. Le Cercle de Poussière le reste
-      // tant que le duel en ligne n'est pas sur main : la discussion « Modes de combat 3D » donnera son adresse.
+      // Plan « Place ronde » (choix de Corentin, 17/12/2026) : on apparaît sur le socle du centre (`socle`) ; le tapis
+      // holographique juste devant ; autour, l'anneau (`anneau.rayon`, en mètres) des stands et des petits bâtiments,
+      // placés par leur `angle` (en degrés, 0 = le nord, en tournant vers l'est ; `rayon` : s'il n'est pas sur l'anneau) ;
+      // chacun regarde le socle. Le Cercle de Poussière au nord comme arène principale (`vedette`), la porte du Hall au sud.
+      // Chaque stand : sa fiche (`sur` : le petit titre or, `texte`, `chiffres` : ses cases, `image` : son illustration
+      // dans public/ui/nexus/), ses modes, et le motif de son chemin (`chemin`, voir `chemins`). Un mode dont `ecran` est
+      // null est « Bientôt » : grisé, il n'ouvre jamais rien. Les modes à venir (plan des combats 3D : Main à Main, Tapis
+      // Libre, Ciné-Lutte) et deux socles sans nom ont déjà leur place, en « Bientôt ». Le Cercle de Poussière le reste
+      // tant que le duel en ligne n'est pas sur main (il s'ouvrira par `ouvrirDuelEclair()`, discussion « Modes de combat 3D »).
       nexus: {
         actif: true,
         lieu: 'nexus', nom: 'Nexus WBC',
-        taille: { l: 44, p: 44 },
-        arrivee: { x: 0, z: 14 },
-        sortie: { id: 'nexus-sortie', nom: 'Porte du Hall', x: -15, z: 15, l: 3.2, p: 1.2, h: 4.2, bouton: 'Retourner au Hall' },
+        arrivee: { x: 0, z: 0 },
+        socle: { rayon: 3, hauteur: 0.22 },
+        anneau: { rayon: 22 },
+        sortie: { id: 'nexus-sortie', nom: 'Porte du Hall', angle: 180, rayon: 27, l: 3.2, p: 1.2, h: 4.2, bouton: 'Retourner au Hall', chemin: 'hall' },
         stand: { l: 5, p: 3, h: 3 },
+        vedette: { l: 7, p: 3.4, h: 3.6, rayon: 23 },
         stands: [
-          { id: 'nexus-stand-cartes', nom: 'Combat de cartes', sur: 'Stand · Jeu de cartes', x: -11, z: -6,
-            texte: 'Le combat de cartes de WBC : contre un coach de ta division, un ami, ou l’ordinateur pour t’entraîner.', chiffres: [] as [string, string][],
-            modes: [
-              { id: 'classe', titre: 'Classé', ecran: '#amis' as string | null, direct: true },
-              { id: 'amis', titre: 'Entre amis', ecran: '#amis' as string | null, direct: false },
-              { id: 'ordi', titre: 'Ordinateur', ecran: '#rapide' as string | null, direct: false },
-            ] },
-          { id: 'nexus-stand-duel', nom: 'Cercle de Poussière', sur: 'Stand · Duel éclair', x: 0, z: -13, vedette: true,
+          { id: 'nexus-stand-duel', nom: 'Cercle de Poussière', sur: 'Stand · Duel éclair', angle: 0, vedette: true, image: 'stand-duel', chemin: 'duel',
             texte: 'Le duel éclair sur la plage : touche la zone qui s’ouvre, la prise part. Le premier à 3 points.', chiffres: [['3', 'points'], ['45 s', 'chrono'], ['1 v 1', 'sur la plage']] as [string, string][],
             modes: [
               { id: 'classe', titre: 'Classé', ecran: null as string | null, direct: false },
               { id: 'amis', titre: 'Entre amis', ecran: null as string | null, direct: false },
               { id: 'ordi', titre: 'Ordinateur', ecran: null as string | null, direct: false },
             ] },
-          { id: 'nexus-stand-d1', nom: 'D1 par équipe', sur: 'Stand · Championnat', x: 11, z: 3,
-            texte: 'Le championnat entre joueurs, par équipe de 5 : inscriptions, tours et classement des équipes.', chiffres: [['5', 'par équipe']] as [string, string][],
-            modes: [{ id: 'd1', titre: 'Championnat', ecran: '#championnat' as string | null, direct: false }] },
-          { id: 'nexus-stand-classement', nom: 'Classement', sur: 'Grand tableau', x: 11, z: -8,
+          { id: 'nexus-stand-cartes', nom: 'Combat de cartes', sur: 'Stand · Jeu de cartes', angle: -30, image: 'stand-cartes', chemin: 'cartes',
+            texte: 'Le combat de cartes de WBC : contre un coach de ta division, un ami, ou l’ordinateur pour t’entraîner.', chiffres: [] as [string, string][],
+            modes: [
+              { id: 'classe', titre: 'Classé', ecran: '#amis' as string | null, direct: true },
+              { id: 'amis', titre: 'Entre amis', ecran: '#amis' as string | null, direct: false },
+              { id: 'ordi', titre: 'Ordinateur', ecran: '#rapide' as string | null, direct: false },
+            ] },
+          { id: 'nexus-stand-classement', nom: 'Classement', sur: 'Grand tableau', angle: 30, image: 'stand-classement', chemin: 'classement',
             texte: 'Tous les coachs, tes amis, ton pays et le Challenge du mois.', chiffres: [] as [string, string][],
             modes: [{ id: 'voir', titre: 'Voir le classement', ecran: '#classement' as string | null, direct: false }] },
-        ] as { id: string; nom: string; sur: string; x: number; z: number; vedette?: boolean; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean }[] }[],
+          { id: 'nexus-stand-d1', nom: 'D1 par équipe', sur: 'Stand · Championnat', angle: 55, image: 'stand-d1', chemin: 'd1',
+            texte: 'Le championnat entre joueurs, par équipe de 5 : inscriptions, tours et classement des équipes.', chiffres: [['5', 'par équipe']] as [string, string][],
+            modes: [{ id: 'd1', titre: 'Championnat', ecran: '#championnat' as string | null, direct: false }] },
+          { id: 'nexus-stand-main-a-main', nom: 'Main à Main', sur: 'Bientôt · Lot 4', angle: -55, chemin: 'futur',
+            texte: 'Le sumo, le laamb et les luttes à la ceinture, main à main. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
+          { id: 'nexus-stand-tapis-libre', nom: 'Tapis Libre', sur: 'Bientôt · Lot 5', angle: -80, chemin: 'futur',
+            texte: 'Le combat au chrono sur le tapis, aussi en ligne entre amis. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
+          { id: 'nexus-stand-cine-lutte', nom: 'Ciné-Lutte', sur: 'Bientôt · Lot 6', angle: 80, chemin: 'futur',
+            texte: 'Les combats des maîtres, au rythme du tambour. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
+          { id: 'nexus-socle-1', nom: 'Prochain mode', sur: 'Emplacement réservé', angle: -105, petit: true, chemin: 'futur',
+            texte: 'Un nouveau mode de combat prendra bientôt cette place.', chiffres: [] as [string, string][], modes: [] },
+          { id: 'nexus-socle-2', nom: 'Prochain mode', sur: 'Emplacement réservé', angle: 105, petit: true, chemin: 'futur',
+            texte: 'Un nouveau mode de combat prendra bientôt cette place.', chiffres: [] as [string, string][], modes: [] },
+        ] as { id: string; nom: string; sur: string; angle: number; vedette?: boolean; petit?: boolean; image?: string; chemin: string; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean }[] }[],
+        // Les petits bâtiments du village : ils ouvrent ce qui existe déjà dans le jeu (Boutique, personnage et tenues,
+        // réglages du son et du compte).
+        batiment: { l: 6, p: 5, h: 4.2 },
+        batiments: [
+          { id: 'nexus-boutique', nom: 'Boutique', angle: -130, chemin: 'boutique', choix: [{ nom: 'Objets', action: 'presentoir', arg: 'objets' }, { nom: 'Pièces', action: 'presentoir', arg: 'pieces' }] }, // les présentoirs de la Boutique du monde
+          { id: 'nexus-vestiaire', nom: 'Vestiaire', angle: -155, chemin: 'vestiaire', choix: [{ nom: 'Mes tenues', action: 'tenues' }, { nom: 'Mon personnage', ecran: '#personnage' }] },
+          { id: 'nexus-reglages', nom: 'Réglages', angle: 130, chemin: 'reglages', choix: [{ nom: 'Le son', action: 'son' }, { nom: 'Mon compte', action: 'compte' }] }, // 2 choix au plus (REGLES.monde.choixMax) : les notifications restent dans Menus
+        ] as { id: string; nom: string; angle: number; chemin: string; choix: { nom: string; ecran?: string; action?: string; arg?: string }[] }[],
+        // Les chemins du socle à chaque lieu, un motif par destination, légèrement transparents (`opacite`).
+        // `forme` : grain (sable), carte, chevron, point, piece, tiret, fleche.
+        chemins: {
+          opacite: 0.55, pas: 1.1,
+          styles: {
+            duel: { couleur: 0xf6d27a, forme: 'grain' }, cartes: { couleur: 0xb48cff, forme: 'carte' }, d1: { couleur: 0x59c06c, forme: 'chevron' },
+            classement: { couleur: 0xfff3c4, forme: 'point' }, boutique: { couleur: 0xf6922a, forme: 'piece' }, vestiaire: { couleur: 0x3ee6ff, forme: 'tiret' },
+            reglages: { couleur: 0xc9cfdc, forme: 'point' }, hall: { couleur: 0xe8b64c, forme: 'fleche' }, futur: { couleur: 0x8c7bb0, forme: 'point' },
+          } as Record<string, { couleur: number; forme: 'grain' | 'carte' | 'chevron' | 'point' | 'piece' | 'tiret' | 'fleche' }>,
+        },
         // Le départ (Corentin, 17/12/2026 : « une vraie destination, comme l'île SBH ») : la porte Online donne un billet,
         // un tampon « Online » se pose dans le passeport au premier départ (`tampon` : sa clé dans la sauvegarde, à part
         // des six guichets), puis la téléportation (`dureeMs`) et l'arrivée sur la place. Ouvert à tous.
@@ -4338,12 +4373,12 @@ export const REGLES = {
             { x: 26, z: -90, l: 18, h: 22, forme: 'pyramide' }, { x: -74, z: -20, l: 4, h: 20, forme: 'tour' }, { x: 74, z: -14, l: 5, h: 26, forme: 'tour' },
           ] as { x: number; z: number; l: number; h: number; forme: 'tour' | 'pyramide' }[],
           soleil: { z: -95, y: 7, rayon: 12 },
-          camera: { hauteur: 0.35 },
-          plan: { id: 'nexus-plan', nom: 'Plan du Nexus', x: -2.5, z: 11.5, h: 3.2,
-            texte: 'Plan du Nexus : le Cercle de Poussière droit devant, le Combat de cartes à gauche, la D1 par équipe et le Classement à droite. La porte du Hall est derrière toi, à gauche.' },
-          bancs: [{ x: -4.6, z: 0.5, angle: 1.5708 }, { x: 4.6, z: 0.5, angle: -1.5708 }] as { x: number; z: number; angle: number }[],
-          bornes: [{ x: -7.5, z: -11 }, { x: 7.5, z: -11 }, { x: -8, z: 12.2 }, { x: 8, z: 12.2 }] as { x: number; z: number }[],
-          tapis: { x: 0, z: 0.5, rayon: 2.6 },
+          camera: { hauteur: 0.35, remonteDes: 2, remonteSur: 9 }, // vers le sud (z de 2 à 11 m), la vue de haut remonte à sa hauteur normale
+          plan: { id: 'nexus-plan', nom: 'Plan du Nexus', x: 4, z: 4, h: 3.6,
+            texte: 'Plan du Nexus : le Cercle de Poussière droit devant, derrière le tapis. Le Combat de cartes et le Classement de chaque côté, puis les autres stands sur l’anneau. La Boutique, le Vestiaire et les Réglages en bas, la porte du Hall tout au sud.' },
+          bancs: [{ x: -6.5, z: -7.5, angle: 1.5708 }, { x: 6.5, z: -7.5, angle: -1.5708 }, { x: 9.3, z: 19.9, angle: -2.70 }] as { x: number; z: number; angle: number }[],
+          bornes: [{ x: -5.4, z: -20.3 }, { x: 5.4, z: -20.3 }, { x: -5, z: 25.5 }, { x: 5, z: 25.5 }] as { x: number; z: number }[],
+          tapis: { x: 0, z: -10, rayon: 4 },
         },
         // Les couleurs de la place (Minuit Doré) : fond, ciel, grille, soleil, lueur des stands.
         couleurs: { fond: 0x07060f, ciel: 0x171032, horizon: 0x6b3a12, grille: 0xe8b64c, soleilHaut: '#fff3c4', soleilBas: '#e8902a', stand: 0x1a1626, or: 0xe8b64c },
