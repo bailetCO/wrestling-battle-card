@@ -12,7 +12,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-17',
     lignes: [
       'En coulisses : le duel éclair sur la plage, à deux et chacun sur son téléphone, se prépare pour le mode Online.',
-      'Contre Malik aussi, il gagnera la combinaison : après ta prise, deux zones dorées à enchaîner pour viser les deux épaules.',
+      'Au programme : des prises en combinaison, et une petite vibration quand ton toucher est validé.',
     ],
   },
   {
