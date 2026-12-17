@@ -99,6 +99,8 @@ import { ECRANS_DU_COMBAT } from '../retour-accueil';
 import { jouer, vibrer } from '../son';
 import { fenetreNouveautes } from './beta';
 import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
+import { marqueDuPerso, marqueDuStand, mentionPub, textePub, type MarquePartenaire } from '../stats-marques';
+import { noterVisiteStand } from './stats';
 import { S, app, echap } from './commun';
 import { passerCombatGagne } from './combat-passe';
 // La collection dans le monde ouvert (10/12/2026) : Carnet des lutteurs, Album, avis de recherche, lutteurs du Club.
@@ -332,7 +334,7 @@ function chargerModule(): Promise<ModuleMonde> {
 // en touchant à côté. Sinon elle accompagne le joueur devant un élément, sans rien bloquer.
 // `forcee` : une fenêtre qu'on ne peut pas fermer (le défi d'un fantôme de pont) : ni croix, ni appui à côté.
 // `humeur` : l'expression du portrait, quand elle ne se déduit pas de la phrase (humeurDuTexte).
-interface Petite { theme?: ThemeFenetre | null; nom: string; image?: string | null; portrait?: boolean; visage?: string | null; visage2?: string | null; noms?: [string, string]; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean; enjeu?: { carte: string; source: SourceCombat } }
+interface Petite { pub?: MarquePartenaire | null; theme?: ThemeFenetre | null; nom: string; image?: string | null; portrait?: boolean; visage?: string | null; visage2?: string | null; noms?: [string, string]; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean; enjeu?: { carte: string; source: SourceCombat } }
 let petiteModale = false;
 
 // Le personnage dont le rôle est présenté en ce moment : sa bulle garde l'onglet tant qu'on ne parle pas à un autre.
@@ -1109,6 +1111,9 @@ function ouvrirPetite(f0: Petite) {
   }
   corps.append(nom);
   if (f.texte) { const t = document.createElement('p'); t.textContent = f.texte; corps.append(t); }
+  // Un forain, un comptoir ou un personnage d'une marque partenaire : la mention « Publicité » (15/12/2026).
+  const pub = f.pub ?? (devantMoi && f0.nom === devantMoi.nom ? marqueDuPerso(devantMoi.id) : null);
+  if (pub) { const m = document.createElement('span'); m.className = 'mention-pub'; m.textContent = textePub(pub); corps.append(m); }
   // Avant un combat du monde : le style de lutte de l'adversaire, un mot simple et une courte phrase (Corentin, 10/12/2026).
   const styleAdv = combat ? styleCombatMonde(combat, { gardien: defiGardien, ile: defiIle }) : null;
   if (styleAdv) {
@@ -1300,7 +1305,7 @@ function fenetrePresentoir(o: PresentoirOuvert) {
       ${o.classeur ? `<button type="button" class="mp-aide-bouton mp-mode" data-mp-classeur aria-label="Voir en classeur">${ICONE_CLASSEUR}</button>` : ''}
       <button type="button" class="mp-aide-bouton" data-mp-aide aria-label="Explications" aria-expanded="${o.aideOuverte ? 'true' : 'false'}">?</button>
       <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
-    ${filtresPresentoir(o)}
+    ${o.pub ? mentionPub(o.pub) : ''}${filtresPresentoir(o)}
     ${o.articles.length > 1 && !o.filtres?.length ? '<p class="mp-consigne">Glisse pour choisir</p>' : ''}
     <div class="mp-scene" data-mp-scene>${cote(v.avant, 'mp-avant')}${cote(v.apres, 'mp-apres')}<div class="mp-centre">${a.visuel}</div>
       ${v.avant !== null ? `<button type="button" class="mp-fleche mp-f-avant" data-mp-aller="${v.avant}" aria-label="Précédent">‹</button>` : ''}
@@ -1636,6 +1641,7 @@ function ouvrirPresentoir(cle: string, rang?: number) {
 }
 function montrerPresentoir(cle: string, P: Presentoir, rang?: number) {
   if (!P.articles.length) return ouvrirPetite({ nom: P.titre, texte: P.vide ?? 'Rien à voir ici pour l’instant.', choix: P.retour ? [{ nom: 'Retour', action: 'presentoir', arg: P.retour }] : [], modale: true });
+  if (P.pub) noterVisiteStand(P.pub, 'monde');
   const suite = (achat: Achat, r: number): void => {
     if (typeof achat === 'string') return ouvrirPetite({ nom: P.titre, texte: achat, choix: [{ nom: 'Retour', action: 'presentoir', arg: cle }], modale: true });
     if ('suite' in achat) return ouvrirPresentoir(achat.suite);
@@ -2384,7 +2390,7 @@ function fenetreDe(b: Batiment) {
     const texte = seulYalouz ? `Notre stand est fermé, Coach.${yalouz}`
       : (edition ? 'Il nous reste quelques pièces du dernier événement Nemea. Édition limitée : prix doublé, et tout n’est pas en stock tous les jours !'
         : 'Le stand est ouvert, Coach ! Profites-en, ça ne dure que le temps de l’événement.') + yalouz;
-    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: rappelMystere(b.id) || texte, choix });
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: rappelMystere(b.id) || texte, choix, pub: choix.map((c) => marqueDuStand(c.evenement)).find(Boolean) });
   }
   if (estCommentateur(b.id)) return fenetreCommentateur(b.nom);
   if (b.id === REGLES.arbitre.persoLecon) return fenetreLecons(b.nom);

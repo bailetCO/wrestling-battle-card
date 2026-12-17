@@ -83,13 +83,13 @@ import { FIREBASE, connexion } from './firebase';
 export class PasAdmin extends Error { constructor(public uid: string) { super('pas administrateur'); } }
 
 // Lit les fiches de parcours utiles (au plus `limite`). PasAdmin : le compte n'a pas le droit de les lire.
-export async function lireFiches(limite = 20_000): Promise<FicheLue[]> {
+export async function lireFiches(limite = 20_000, evenements: readonly string[] = ['ouverture', 'depart', 'quete_passee']): Promise<FicheLue[]> {
   const s = await connexion();
   const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents:runQuery`, {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` },
     body: JSON.stringify({ structuredQuery: {
       from: [{ collectionId: 'stats' }],
-      where: { fieldFilter: { field: { fieldPath: 'evenement' }, op: 'IN', value: { arrayValue: { values: ['ouverture', 'depart', 'quete_passee'].map((x) => ({ stringValue: x })) } } } },
+      where: { fieldFilter: { field: { fieldPath: 'evenement' }, op: 'IN', value: { arrayValue: { values: evenements.map((x) => ({ stringValue: x })) } } } },
       select: { fields: ['uid', 'jour', 'evenement', 'valeur'].map((fieldPath) => ({ fieldPath })) },
       limit: limite,
     } }),

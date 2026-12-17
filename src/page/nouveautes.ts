@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.129.1';
+export const VERSION = '0.129.2';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.129.2',
+    date: '2026-12-15',
+    lignes: [
+      'Les stands et les images des marques partenaires portent maintenant la mention « Publicité ».',
+      'Au premier stand que tu ouvres, une question, une seule fois : le jeu peut-il compter ta visite, sans ton nom ? Tu peux dire non.',
+    ],
+  },
   {
     version: '0.129.1',
     date: '2026-12-15',

@@ -617,7 +617,9 @@ export const REGLES = {
   // action : 10 s jusqu'au 06/12/2026, 15 s depuis (Corentin).
   // urgent, vibration (05/12/2026, refonte du combat) : les dernières secondes « frappent » (chrono rouge,
   // bords rouges, « Choisis vite ! »), avec une vibration de `vibration` millisecondes par seconde (Android).
-  chrono: { choixCarte: 30, action: 15, sequence: 20, fenetre: 5, combatsSansChrono: 3, urgent: 5, vibration: 40 },
+  // veille (15/12/2026) : combat en ligne, secondes sans activité au bout desquelles on considère que l'application
+  // dormait (téléphone verrouillé, autre application) : au réveil, elle laisse à l'ami tout son délai avant de le remplacer.
+  chrono: { choixCarte: 30, action: 15, sequence: 20, fenetre: 5, combatsSansChrono: 3, urgent: 5, vibration: 40, veille: 5 },
 
   // Combat : les événements d'un tour (action, tentative de tombé, insignes…) sont montrés l'un après
   // l'autre, chacun `evenementMs` millisecondes (un appui passe au suivant). 29/11/2026.
@@ -3526,6 +3528,227 @@ export const REGLES = {
         speciale: 'Spéciale', specialeRecharge: 'Recharge : {n} tour', specialeRecharges: 'Recharge : {n} tours', specialeTard: 'Trop tard dans le combat',
         sources: { feinte: 'une feinte', defense: 'une défense', contre: 'un contre', petiteAttaque: 'une petite attaque' } as Record<string, string>, ou: ' ou ',
       },
+    },
+  },
+  // Combats 3D, lot 0, étape 1 (Corentin, 14/12/2026 ; docs/monde-ouvert/plan-combats-3d.md) : les règles communes aux
+  // nouveaux combats, sans affichage (src/moteur/combat3d-regles.ts). La recharge par famille selon l'endurance existe
+  // déjà : combatChrono.rechargeParPoint.
+  // - styles : une règle par style. `cercleM` : diamètre de l'aire ; `jambes` : prises aux jambes permises ;
+  //   `victoirePoints` : le premier à ce score gagne (null : au temps) ; `ecart` : écart qui arrête le combat (null : aucun).
+  //   `sortie` / `chute` (celui qui sort, celui qui tombe) : 'point' (`points` à l'autre), 'perd' (l'autre gagne tout de
+  //   suite) ou 'rien'. `projection` : points de celui qui projette, selon les épaules au tapis (0, 1 ou 2) ; 'gagne' : il
+  //   gagne tout de suite (le tombé). Lutte de plage : règle de Corentin du 09/12/2026.
+  // - ascendant : la jauge (0 à `max`) qui ouvre la Grande Prise une fois pleine ; ce que rapporte chaque geste.
+  // - signal : quand l'autre attaque, l'anneau est or (contrer) ; il est rouge (seulement s'échapper) si le défenseur est
+  //   dans le rouge d'endurance et que son ascendant est sous `ascendantMin`. Une grosse prise (au moins `grossePrise`
+  //   points) ne se contre presque jamais : l'anneau n'est or qu'une fois sur `chanceOrGrosse` (QCM de Corentin, 14/12).
+  //   Libre et gréco : la projection les deux épaules au tapis vaut 5 points, sans tombé direct (QCM, 14/12) ;
+  //   laamb : sortir ne compte pas, on reprend.
+  // - passeport : un tampon par victoire ; `niveaux` : victoires d'un style pour chacun des 5 niveaux de maîtrise ;
+  //   `disciples` : adversaires d'un style à battre avant que son maître accepte le combat.
+  combat3d: {
+    styles: {
+      libre: { nom: 'Lutte libre', cercleM: 9, jambes: true, victoirePoints: null, ecart: 10, sortie: { type: 'point', points: 1 }, chute: { type: 'rien', points: 0 }, projection: [4, 4, 5] },
+      greco: { nom: 'Lutte gréco-romaine', cercleM: 9, jambes: false, victoirePoints: null, ecart: 8, sortie: { type: 'point', points: 1 }, chute: { type: 'rien', points: 0 }, projection: [4, 4, 5] },
+      plage: { nom: 'Lutte de plage', cercleM: 6, jambes: true, victoirePoints: 3, ecart: null, sortie: { type: 'point', points: 1 }, chute: { type: 'point', points: 1 }, projection: [1, 1, 3] },
+      sumo: { nom: 'Sumo', cercleM: 4.55, jambes: true, victoirePoints: null, ecart: null, sortie: { type: 'perd', points: 0 }, chute: { type: 'perd', points: 0 }, projection: ['gagne', 'gagne', 'gagne'] },
+      laamb: { nom: 'Laamb', cercleM: 12, jambes: true, victoirePoints: null, ecart: null, sortie: { type: 'rien', points: 0 }, chute: { type: 'perd', points: 0 }, projection: ['gagne', 'gagne', 'gagne'] },
+    } as Record<string, { nom: string; cercleM: number; jambes: boolean; victoirePoints: number | null; ecart: number | null; sortie: { type: 'point' | 'perd' | 'rien'; points: number }; chute: { type: 'point' | 'perd' | 'rien'; points: number }; projection: readonly (number | 'gagne')[] }>,
+    ascendant: { max: 100, priseReussie: 20, contreReussi: 30, priseSubie: -15, bakk: 15 },
+    signal: { ascendantMin: 50, grossePrise: 4, chanceOrGrosse: 0.15 },
+    passeport: { niveaux: [1, 3, 6, 10, 15], disciples: 5 },
+    // Le Cercle de Poussière (lot 2 ; src/moteur/duel-eclair.ts) : un combat éclair sur la plage, en 3 points ou `dureeS` secondes.
+    // Version 2, d'après les retours de Corentin (16/12/2026). Durées en secondes, endurance sur 100 (une carte moyenne).
+    // - Attaquer : l'adversaire découvre une zone pendant `ouvertureS` ; elle est rouge (trop tôt) jusqu'à `rouge` (part de
+    //   l'ouverture), puis dorée, et dorée brillante à `parfaitS` près autour de `pic` ; `presqueS` après la fermeture : simplement
+    //   bloqué. `feinte` : part des ouvertures qui se referment après un éclat doré de `eclatS`, puis la vraie, ailleurs.
+    // - Doré : la prise passe avec la chance `passe` du niveau, corrigée par la fatigue (`fatigue`) et la force des cartes.
+    //   Brillant : elle passe toujours contre l'ordinateur, et demande `defenses.parfait` zones à un joueur. Les deux épaules (3 points) :
+    //   seulement sur un lutteur qui n'est plus en zone verte (un lutteur frais protège son dos), ou par la Grande Prise ; sinon, 1 point. Ratée : `contre` (chance
+    //   que l'ordinateur en profite).
+    // - Se défendre : des zones à valider l'une après l'autre (`defenses`, selon la taille de la prise quand elle est dorée), chacune
+    //   pendant `defenseS` (contre un brillant, `brillantS` fois moins longtemps : presque impossible). `signeS` : il se prépare, on peut encore bouger ; dans les `videS` dernières secondes, il attaque dans le vide.
+    // - Prises : leur zone, leur taille, ce qu'elles coûtent. Les scènes où celui qui marque tombe le premier sur le dos ne sont
+    //   jamais jouées (Corentin : il perdrait le point). `scenes` : quand la version filmée ne convient pas, la scène qui la remplace
+    //   ([prise, version, départ en secondes, rôles échangés]) ; null : elle n'existe pas.
+    // - Terrain : de -1 (le joueur a le bord dans le dos) à 1 (l'adversaire) ; au-delà de `bord`, on peut sortir (1 point pour l'autre).
+    //   Bloqué, l'attaquant recule de `bloque` ; bloqué en force, c'est le défenseur (`force`) ; une prise qui passe fait gagner `gagne`.
+    // - Passivité (1 point pour l'autre) : `part` du temps du duel passée en garde sans attaquer, en cumulé, ou `defenses` attaques
+    //   subies de suite sans marquer.
+    // - Styles du joueur : mêmes noms que REGLES.cerveau.styles. Ascendant : la jauge de la Grande Prise (pleine à 100).
+    duel: {
+      style: 'plage', dureeS: 45, premiereS: 1, presqueS: 0.25, rouge: 0.36, pic: 0.68, eclatS: 0.16,
+      zones: { tete: ['tour-de-hanche'], bras: ['bras-roule'], taille: ['souleve'], jambes: ['double-jambe', 'simple-jambe'] } as Record<'tete' | 'bras' | 'taille' | 'jambes', readonly string[]>,
+      prises: {
+        'simple-jambe': { taille: 'petite', cout: 12 },
+        'double-jambe': { taille: 'moyenne', cout: 15, scenes: { contree: null } },
+        'bras-roule': { taille: 'moyenne', cout: 15, scenes: { contree: null } }, // contré, celui qui marque passe dessous, le dos vers le sable
+        'tour-de-hanche': { taille: 'grosse', cout: 19, scenes: { ecrasee: ['bras-roule', 'ecrasee', 1.2, false], contree: ['souleve', 'reussie', 0.5, true] } },
+        souleve: { taille: 'grosse', cout: 19, scenes: { bloquee: ['double-jambe', 'bloquee', 1.12, false], ecrasee: ['double-jambe', 'ecrasee', 1.12, false], contree: null } },
+      } as Record<string, { taille: 'petite' | 'moyenne' | 'grosse'; cout: number; scenes?: Partial<Record<'reussie' | 'bloquee' | 'ecrasee' | 'contree', readonly [string, 'reussie' | 'bloquee' | 'ecrasee' | 'contree', number, boolean] | null>> }>,
+      // Quand l'arbitre compte (secondes de clip : le corps touche le sable) ; sinon, au dernier choc de la prise.
+      points: { 'double-jambe': { reussie: 3.87 }, 'bras-roule': { ecrasee: 2.95 }, 'poussee-repousser': { reussie: 1.9 } } as Record<string, Partial<Record<string, number>>>,
+      fatigue: { verte: 1, orange: 0.85, rouge: 0.6 }, // la chance d'un doré, la largeur du brillant et le temps pour se défendre
+      endurance: { parS: 3.4, defense: 1, defenseRatee: 4, ratee: 4, subie: 12, bouger: 9, vide: 12, pression: 8, feinte: 7, grande: 10 },
+      defenses: { parfait: 4, petite: 1, moyenne: 2, grosse: 3, ratee: 0.6, entreS: 0.14, entreeS: 0.4, retardS: 0.3 }, // `ratee` : la chance d'une zone pour contrer une attaque ratée ; `entreeS` : la caméra se tourne avant la première zone ; `retardS` : un doigt en retard sur la zone d'avant ne fait pas rater la suivante
+      videS: 0.35, bougerS: 7, feinterS: 5, reposS: 0.5, apresFeinteS: 0.22,
+      initiative: { riposteS: 0.7, auMoinsS: 1.6 }, // après un échange : il riposte vite si le joueur vient d'attaquer sans marquer, ou s'il est mené
+      terrain: { bord: 0.65, bloque: 0.4, force: 0.5, passe: 0.7, gagne: 0.3, bouger: 0.5, pivot: 0.6, pression: 0.6, metres: 1.85 },
+      passivite: { part: 0.3, defenses: 3, graceS: 3 }, // `graceS` : après une attaque, ces secondes de garde ne comptent pas
+      ascendant: { parfait: 45, dore: 30, contre: 40, defense: 25, vide: 10, subie: 10 },
+      adaptation: { memoire: 3, parFois: 0.15 }, // il a compris : une zone attaquée souvent s'ouvre moins longtemps, et moins souvent
+      styles: {
+        attaquant: { nom: 'Presseur', phrase: 'Tu le fais reculer et tu le sors du cercle.', pousse: 1.6, pression: 0.5 },
+        contreur: { nom: 'Contreur', phrase: 'Tu défends bien, puis tu punis.', defense: 1.25, contreDore: true, ascendant: 1.5 },
+        technicien: { nom: 'Technicien', phrase: 'Tu places de grosses prises au bon moment.', parfait: 1.35, grosse: 0.85 },
+      } as Record<'attaquant' | 'contreur' | 'technicien', { nom: string; phrase: string; pousse?: number; pression?: number; defense?: number; contreDore?: boolean; ascendant?: number; parfait?: number; grosse?: number }>,
+      niveaux: [
+        { nom: 'Tranquille', grade: 1, ouvertureS: 2.2, entreS: [0.6, 1.1], parfaitS: 0.13, passe: 0.85, contre: 0.25, feinte: 0, attaqueS: [2.8, 4.6], signeS: 1.2, defenseS: 1.15, brillantS: 0.5, qualite: { parfait: 0.05, dore: 0.55 }, mord: 0.8, pivot: 0.2 },
+        { nom: 'Sérieux', grade: 2, ouvertureS: 1.7, entreS: [0.5, 1], parfaitS: 0.09, passe: 0.7, contre: 0.4, feinte: 0.22, attaqueS: [1.6, 3], signeS: 1, defenseS: 0.92, brillantS: 0.55, qualite: { parfait: 0.14, dore: 0.61 }, mord: 0.65, pivot: 0.35 },
+        { nom: 'Redoutable', grade: 3, ouvertureS: 1.28, entreS: [0.4, 0.9], parfaitS: 0.06, passe: 0.56, contre: 0.55, feinte: 0.4, attaqueS: [1, 2.2], signeS: 0.85, defenseS: 0.77, brillantS: 0.6, qualite: { parfait: 0.24, dore: 0.61 }, mord: 0.5, pivot: 0.5 },
+      ],
+    },
+    // La sensation d'impact (lot 0, étape 3 ; src/moteur/impact.ts ; mêmes repères que le pack d'impact de l'arène,
+    // orEmail.impact, et que combatChrono.ecran.impact) : à chaque instant fort d'un clip (`instants`, en secondes de
+    // clip, par prise et par version), l'image se fige `arretMs`, l'écran tremble `secousseMs` (`secoussePx` au plus, en
+    // `oscillations` allers-retours), la caméra se rapproche (`zoom` : part en plus, sur `zoomMs`) et la poussière
+    // monte (`poussiereMs`). `sols` : la couleur et la quantité de la poussière selon l'arène (tapis, sable, terre).
+    // Mouvements réduits (réglage du téléphone) : ni secousse ni zoom, l'arrêt sur image reste.
+    impact: {
+      arretMs: 90, secousseMs: 260, secoussePx: 7, oscillations: 3, zoom: 0.12, zoomMs: 420, poussiereMs: 700,
+      sols: { tapis: { couleur: 0xe9dcc4, quantite: 0.35 }, sable: { couleur: 0xe8cf94, quantite: 1 }, terre: { couleur: 0xa8774a, quantite: 0.8 } } as Record<string, { couleur: number; quantite: number }>,
+      // Par prise et par version, écrits d'après outils/clips/<prise>.ts :
+      // - instants : les impacts (secondes de clip) ;
+      // - ralentis (Corentin, 14/12) : [début, fin, vitesse] ; contrée : double jambe, ½ pendant qu'il le fait passer par-dessus
+      //   lui ; simple jambe, pendant la roue ;
+      // - vues : la vue plus large (15/12) quand un geste sort de l'écran d'un téléphone debout : [début, fin, largeur
+      //   (1 = normale)] ; `vueFonduS` : elle s'ouvre et se referme en douceur.
+      vueFonduS: 0.4,
+      // <effets : écrit par outils/clips/ecrire.ts>
+      instants: {
+        'double-jambe': { reussie: [1.42, 3.75], bloquee: [1.58], contree: [1.43, 3.4], ecrasee: [1.58] },
+        'simple-jambe': { reussie: [1.3, 5.2], bloquee: [2], contree: [4.9, 6.18], ecrasee: [3.25] },
+        'ceinture-arriere': { reussie: [2.1, 4.65], bloquee: [2], contree: [2.05, 4.3], ecrasee: [3.5, 5.7] },
+        'arrache': { reussie: [1.55, 4.3], bloquee: [1.55], contree: [1.55, 4.1], ecrasee: [1.55, 5.25] },
+        'tour-de-hanche': { reussie: [1, 3.9], bloquee: [1, 2], ecrasee: [1, 3.45, 3.75], contree: [1, 2.8, 4.45] },
+        'bras-roule': { reussie: [0.8, 3.95], bloquee: [2.05], ecrasee: [2.75], contree: [3.95] },
+        'sprawl': { reussie: [2.15], bloquee: [1.85], contree: [1.95, 3.5], ecrasee: [1.95] },
+        'poussee-tirer': { reussie: [] },
+        'poussee-rotation': { reussie: [] },
+        'poussee-repousser': { reussie: [] },
+        'poussee-subir': { reussie: [] },
+        'poussee-bras': { reussie: [] },
+        'poussee-bas': { reussie: [1.45] },
+        'souleve': { reussie: [0.9, 2.18] },
+        'garde-base': { reussie: [] },
+        'garde-avancer': { reussie: [] },
+        'garde-tourner': { reussie: [] },
+        'entree-salut': { reussie: [] },
+        'entree-bras': { reussie: [] },
+        'entree-doigt': { reussie: [] },
+        'entree-roue': { reussie: [] },
+        'entree-double-roue': { reussie: [] },
+        'victoire-bras': { reussie: [] },
+        'victoire-sol': { reussie: [] },
+        'victoire-poings': { reussie: [0.91] },
+        'victoire-appel': { reussie: [] },
+        'victoire-acrobatie': { reussie: [1.36] },
+        'defaite-dos': { reussie: [1.85, 4.9] },
+        'defaite-genoux': { reussie: [0.22, 0.62, 1.02, 1.4, 3.2] },
+        'defaite-effondre': { reussie: [2.2, 3, 6.15] },
+        'sumo-shiko': { reussie: [2.65, 4.95] },
+        'sumo-shiko-haut': { reussie: [2.65, 5.3] },
+        'sumo-depart': { reussie: [] },
+        'sumo-poussees': { reussie: [] },
+        'laamb-entree': { reussie: [] },
+        'laamb-danse': { reussie: [] },
+        'laamb-frappe': { reussie: [2.52] },
+      } as Record<string, Record<string, number[]>>,
+      ralentis: {
+        'double-jambe': { contree: [[2.7, 3.3, 0.5]] },
+        'simple-jambe': { contree: [[3.1, 3.9, 0.6]] },
+        'ceinture-arriere': { contree: [[1.4, 2, 0.6]] },
+      } as Record<string, Record<string, [number, number, number][]>>,
+      vues: {
+        'simple-jambe': { contree: [[3.3, 4.6, 1.25]] },
+        'ceinture-arriere': { reussie: [[3.8, 9, 1.2]], ecrasee: [[4.9, 9, 1.22]] },
+        'arrache': { reussie: [[3.6, 9, 1.25]], bloquee: [[3.1, 9, 1.12]] },
+        'bras-roule': { reussie: [[3.3, 7.5, 1.3]], bloquee: [[1.75, 4.5, 1.22]] },
+        'sprawl': { reussie: [[1.6, 3.1, 1.12]], contree: [[1.4, 4.4, 1.25]], bloquee: [[1.5, 3.3, 1.2]], ecrasee: [[1.5, 2.6, 1.08]] },
+        'poussee-tirer': { reussie: [[-1, 9, 1.04]] },
+        'poussee-rotation': { reussie: [[-1, 9, 1.04]] },
+        'poussee-repousser': { reussie: [[-1, 9, 1.04], [1.2, 9, 1.14]] },
+        'poussee-subir': { reussie: [[-1, 9, 1.04], [1.6, 9, 1.12]] },
+        'poussee-bras': { reussie: [[-1, 9, 1.04]] },
+        'poussee-bas': { reussie: [[-1, 9, 1.04]] },
+        'garde-base': { reussie: [[-1, 9, 1.2]] },
+        'garde-avancer': { reussie: [[-1, 9, 1.28]] },
+        'garde-tourner': { reussie: [[-1, 9, 1.2]] },
+        'entree-roue': { reussie: [[-1, 2.6, 1.14]] },
+        'entree-double-roue': { reussie: [[-1, 4.6, 1.16]] },
+        'victoire-appel': { reussie: [[2.2, 3.4, 1.1]] },
+        'victoire-acrobatie': { reussie: [[0.6, 1.6, 1.15]] },
+        'defaite-dos': { reussie: [[0.9, 9, 1.18]] },
+        'defaite-effondre': { reussie: [[1.3, 9, 1.2]] },
+        'sumo-shiko': { reussie: [[1.4, 2.7, 1.1], [3.5, 5, 1.1]] },
+        'sumo-shiko-haut': { reussie: [[0.1, 5.4, 1.12]] },
+      } as Record<string, Record<string, [number, number, number][]>>,
+      // </effets>
+    },
+    // Le lecteur de clips à deux (lot 0, étape 2 ; src/moteur/clip-a-deux.ts). Une prise jouée par les deux lutteurs, en
+    // 4 versions : réussie ; bloquée, contrée, écrasée (elles suivent la réussie jusqu'à `branche` secondes, puis leurs
+    // propres poses, en tailles et radians).
+    // - recalS : en combien de secondes l'attaquant se cale sur la place prévue par le clip (il part de là où il est) ;
+    // - mains : la main de qui va sur quelle pièce de l'autre (`part` : 0 au début de la pièce, 1 au bout), entre `de` et
+    //   `a` secondes (elle s'y pose et la quitte en `fondu` secondes) ; ik : les pas d'angle essayés, les tours, la
+    //   précision voulue (tailles) et les bornes des angles d'un bras ;
+    // Les fichiers de prises (lot 0, étape 4 du plan) : un fichier par prise (public/clips/<prise>.json), chargé seulement
+    // quand on la joue. `ips` : images par seconde gardées ; `decimales` : précision des angles ; `doigts` : les os qu'on
+    // jette (mots cherchés dans leur nom, pour les mouvements filmés du lot 1) ; `ecartDepart` : la garde de départ (en tailles).
+    fichiers: { ips: 20, decimales: 3, dossier: 'clips/', ecartDepart: 1.25, doigts: ['doigt', 'pouce', 'finger', 'thumb', 'index', 'middle', 'ring', 'pinky'] },
+    clips: {
+      recalS: 0.3,
+      ik: { pas: [0.4, 0.15, 0.05, 0.015], tours: 40, precision: 0.015, bornes: { bras: [-0.6, 3.1], avantBras: [0, 2.6], ecarteBras: [-1.4, 1.2] } },
+      couche: 1.0, // penché de plus que ça (radians), un corps est couché : s'il est dessous, l'autre repose sur lui
+      // Quelle version jouer selon l'issue du duel (Corentin, 14/12/2026) : l'attaque passe → réussie ; la défense
+      // gagne → écrasée (sprawl, puis planche sur lui) ; le contre gagne → contrée ; même famille et personne ne marque
+      // (CAHIER, « Même famille ») → bloquée (le plongeon stoppé, les deux en garde). Deux défenses : rien ne se joue.
+      versionParIssue: { attaque: 'reussie', defense: 'ecrasee', contre: 'contree', memeFamille: 'bloquee' } as Record<string, string>,
+      // Une scène d'un lutteur seul (entrée, victoire, défaite, rituel) : ce que la caméra montre, en largeur et en hauteur (mètres).
+      solo: { largeur: 3.4, hauteur: 4.9 },
+      // Corps solides : la poussée est lissée sur ± `fenetre` secondes (`pas` regards de chaque côté), pour ne jamais sauter.
+      solide: { fenetre: 0.3, pas: 9 },
+      // Prises relevées sur vidéo (lot 1) : les bras de chaque instant sont moyennés avec ceux des ± `fenetre` secondes (`pas` de chaque côté).
+      brasLisses: { fenetre: 0.15, pas: 3 },
+      // Les doigts (Corentin, 16/12/2026 : une main qui tient se ferme). De 0 (ouverts) à 1 (poing) : `garde` quand la main est
+      // libre, `serre` quand elle tient l'autre, `tapis` à plat au sol. `plis` : l'angle de chaque phalange au poing (radians),
+      // `pouce` : lui se couche en travers des doigts ; `vers` : où il pointe au poing (vers le corps, haut, avant, main pendante),
+      // `pli` : l'angle de ses deux dernières phalanges.
+      doigts: { garde: 0.35, serre: 0.85, tapis: 0, plis: [1.15, 1.35, 0.8], pouce: { vers: [0.3, -0.6, -0.7], pli: 0.3 } },
+      // Les pieds (Corentin, 15/12/2026 : « à plat, voire limite sur la pointe, plus que sur les talons » ; src/moteur/appuis.ts).
+      // Angles en radians, distances en tailles. `talon` : le talon décollé au repos ; `talonMax` : au plus ; `chevillePlie` : le
+      // tibia penché de plus que ça fait monter le talon ; `talonPart` : la part du jeu sous le pied rattrapée par le talon (le
+      // reste par la jambe, `jambeMax` au plus, jamais plus tendue que `jambeTendue`) ; un tibia plus droit que `tibiaDroit` (1 : vertical) porte, plus couché que
+      // `tibiaCouche` : à genoux ; jusqu'à `jeuPlein` au-dessus du tapis le pied se pose, au-delà de `jeuNul` il est en l'air ;
+      // `cotes` : ce que la cheville tourne sur les côtés, au plus ; un pied qui avance (entre `pasVite` tailles par seconde) pendant
+      // que l'autre porte se lève de `pasHaut` au plus, le talon `pasTalon` radians par taille de levée : un pas, pas une glissade.
+      // `pointeMax` : la cheville ne s'allonge pas plus (la jambe loin devant, il pose d'abord le talon) ;
+      // `piedCouche` : plus allongé que ça, un pied au tapis repose sur le cou-de-pied ; `lisse` : jambes moyennées sur ± tant de 60es de seconde.
+      appuis: { talon: 0.07, talonMax: 0.8, chevillePlie: 0.5, talonPart: 0.5, jambeMax: 0.16, jambeTendue: 0.985, tibiaDroit: 0.45, tibiaCouche: 0.2, jeuPlein: 0.09, jeuNul: 0.17, cotes: 0.6, piedCouche: -0.6, pointeMax: 1.15, lisse: 4, pasHaut: 0.045, pasTalon: 5, pasVite: [0.35, 0.95] },
+      // Porté et lâché (Corentin, 15/12/2026 : « un joueur porté suit le mouvement et subit la chute »). `retardS` : la tête et les
+      // membres d'un corps porté suivent avec ce retard ; `chuteMin` : au-dessus de cette hauteur (tailles), un corps lâché tombe en
+      // accélérant ; `rebond` (part de la hauteur, `rebondMax` au plus, `rebondS` secondes) ; `secousse` : le ballottement des
+      // pièces `ballotte` (radians par taille de chute, `secousseMax` au plus), qui se calme en `secousseS`.
+      physique: { retardS: 0.07, chuteMin: 0.12, rebond: 0.07, rebondMax: 0.035, rebondS: 0.2, secousse: 0.35, secousseMax: 0.2, secousseS: 0.16, periodeS: 0.32, ballotte: ['tete', 'avantBras', 'tibia'] },
+      // Les mesures des lutteurs à squelette (moyenne de l'aventurier et de Malik, relevées dans les modèles, en tailles).
+      // coudeX, poignetX : au repos, leurs bras sont écartés de 30° ; semelle : du talon à la cheville.
+      gabarit: {
+        pivots: { bassin: 0.559, taille: 0.634, cou: 0.85, epaule: { x: 0.102, y: 0.777, z: -0.023 }, coude: 0.114, poignet: 0.114, hanche: { x: 0.047, y: 0.506 }, genou: 0.202, cheville: 0.208,
+          coudeX: 0.067, poignetX: 0.087, chevilleX: 0.011, semelle: 0.069, semelleAvant: 0.032 },
+        rayons: { bassin: 0.06, buste: 0.07, epaules: 0.036, tete: 0.058, bras: 0.03, avantBras: 0.025, cuisse: 0.044, tibia: 0.032, pied: 0.027 },
+        longueurs: { bassin: 0.04, buste: 0.12, tete: 0.035, main: 0.048, pied: 0.09 },
+      },
+      // Les poses relevées de chaque prise : src/moteur/clips-releves.ts (à part : le jeu ne les télécharge pas).
     },
   },
   combatChrono: {
