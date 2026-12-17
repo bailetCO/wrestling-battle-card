@@ -64,6 +64,19 @@ test('les étages : un mur de terrasse ne se monte pas, un escalier si ; on peut
   assert.deepEqual(monte([40, 0], [E.gradins.de + E.gradins.marches * E.gradins.marche - 0.2, 0]), { x: E.gradins.de + E.gradins.marches * E.gradins.marche - 0.2, z: 0 }, 'les gradins');
 });
 
+test('la route de lumière : de l’arène jusqu’au fond du monde, à plat ; le bord la laisse passer', async () => {
+  const { contourNexus, hauteurNexus, pasNexus } = await import('../src/moteur/nexus');
+  const { surTerre } = await import('../src/moteur/relief');
+  const L = N.etages.route, A = N.etages.arene;
+  let p = { x: 0, z: A.z0 + 1 };
+  for (let z = A.z0; z >= L.fin + 1; z -= 0.5) p = pasNexus(p, { x: 0, z });
+  assert.deepEqual(p, { x: 0, z: L.fin + 1 }, 'on va au bout de la route');
+  assert.equal(hauteurNexus(0, L.fin + 1), A.haut, 'à la hauteur de l’arène');
+  const t = { contour: contourNexus(), reliefs: [] };
+  assert.ok(surTerre(t, 0, L.fin + 1), 'le bout de la route est dans le monde');
+  assert.ok(!surTerre(t, L.large, L.fin + 10), 'à côté de la route, au loin : hors du monde');
+});
+
 test('les chemins : du socle à chaque lieu par les escaliers, sans jamais monter un mur', async () => {
   const { hauteurNexus, parcoursNexus } = await import('../src/moteur/nexus');
   const lieu = LIEUX[N.lieu];

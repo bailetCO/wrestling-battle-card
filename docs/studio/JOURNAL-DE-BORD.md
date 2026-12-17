@@ -1098,3 +1098,6 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   hauteur d'un pas), posée seulement dans le Nexus. Le bord agrandi passe par un « terrain » rond sans relief, avec un quai.
 - Reste (étapes 2 et 3, accord de Corentin) : la lumière qui court sur les chemins, les lieux secrets (belvédère, archives,
   terminal JARVIS), le sol (grille autour du joueur, reflets).
+- Ajouts demandés après l'étape 1 : 6 escaliers sur le pourtour extérieur de la terrasse, et la **route de lumière** derrière
+  l'arène (tout droit vers le nord, jusqu'à deux piliers bleutés qui encadrent le soleil). Le bord du monde fait une langue
+  le long de la route (`contourNexus`) ; test : on va au bout à plat, et pas à côté.

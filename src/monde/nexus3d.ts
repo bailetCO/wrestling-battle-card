@@ -95,6 +95,27 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
     }
   }
 
+  // ---------- La route de lumière (façon Tron) : de l'arrière de l'arène, tout droit vers le nord ----------
+  {
+    const G = N.etages, L = G.route, A = G.arene, long = A.z0 - L.fin, cz = (A.z0 + L.fin) / 2, P = L.piliers;
+    boite(L.large, 0.5, long, a.mat(C.stand, 0.5), 0, S + A.haut - 0.25, cz); // le tablier, à la hauteur de l'arène
+    for (const k of [-1, 1]) { // ses deux bords de lumière bleue, et des piles fines jusqu'au sol
+      const bord = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, long), new THREE.MeshBasicMaterial({ color: P.couleur }));
+      a.poser(bord, k * (L.large / 2 - 0.08), S + A.haut + 0.04, cz, false);
+      for (let z = A.z0 - 8; z > L.fin; z -= 12) boite(0.3, A.haut - 0.5, 0.3, a.mat(C.stand, 0.5), k * (L.large / 2 - 0.4), S + (A.haut - 0.5) / 2, z, false);
+    }
+    const milieu = new THREE.MeshBasicMaterial({ color: C.or, transparent: true, opacity: 0.6 });
+    for (let z = A.z0 - 1; z > L.fin; z -= 2.2) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 1.1), milieu); a.poser(t, 0, S + A.haut + 0.02, z, false); }
+    // Les deux piliers bleutés, au bout : un fût lumineux, un halo autour.
+    for (const k of [-1, 1]) {
+      const fut = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1, P.h, 16), new THREE.MeshBasicMaterial({ color: P.couleur, fog: false }));
+      fut.position.set(k * P.x, S + P.h / 2, P.z); a.ajouter(fut);
+      const halo = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, P.h * 1.05, 24, 1, true), new THREE.MeshBasicMaterial({ color: P.couleur, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      halo.position.set(k * P.x, S + P.h / 2, P.z); a.ajouter(halo);
+      const socle = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.4, 0.6, 24), a.mat(C.stand, 0.5)); a.poser(socle, k * P.x, S + 0.3, P.z, false);
+    }
+  }
+
   // ---------- L'horizon, le soleil rayé, les monolithes ----------
   const D = X.soleil;
   const horizon = new THREE.Mesh(new THREE.BoxGeometry(600, 0.8, 0.8), new THREE.MeshBasicMaterial({ color: C.or, fog: false }));

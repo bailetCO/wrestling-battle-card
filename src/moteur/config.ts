@@ -4308,11 +4308,17 @@ export const REGLES = {
           village: { x0: -17, x1: 17, z0: 28, z1: 47 },
           gradins: { de: 48, marche: 0.8, monte: 0.5, marches: 12 },
           bord: 57.5, seuil: 0.7,
+          // La route de lumière (Corentin, 17/12/2026, « comme dans Tron ») : tout droit vers le nord, de l'arrière de
+          // l'arène jusqu'à `fin`, à la hauteur de l'arène, sur `large` m ; au bout, deux piliers bleutés (`piliers`).
+          route: { large: 5, fin: -105, piliers: { x: 8, z: -107, h: 28, couleur: 0x3ee6ff } },
           escaliers: [
             { de: [0, -12], a: [0, -15.2], large: 6, h0: 0, h1: 3 }, { de: [0, 12], a: [0, 15.2], large: 6, h0: 0, h1: 3 },
             { de: [-12, 0], a: [-15.2, 0], large: 6, h0: 0, h1: 3 }, { de: [12, 0], a: [15.2, 0], large: 6, h0: 0, h1: 3 },
             { de: [-9, -27.5], a: [-9, -31.2], large: 5, h0: 3, h1: 6 }, { de: [9, -27.5], a: [9, -31.2], large: 5, h0: 3, h1: 6 },
             { de: [0, 27.8], a: [0, 31.8], large: 6, h0: 3, h1: 0 },
+            // Les escaliers du pourtour (Corentin, 17/12/2026) : de l'extérieur (au pied des gradins) jusqu'à la terrasse.
+            { de: [24.47, -24.47], a: [21.92, -21.92], large: 5, h0: 0, h1: 3 }, { de: [34.6, 0], a: [31, 0], large: 5, h0: 0, h1: 3 }, { de: [24.47, 24.47], a: [21.92, 21.92], large: 5, h0: 0, h1: 3 },
+            { de: [-24.47, 24.47], a: [-21.92, 21.92], large: 5, h0: 0, h1: 3 }, { de: [-34.6, 0], a: [-31, 0], large: 5, h0: 0, h1: 3 }, { de: [-24.47, -24.47], a: [-21.92, -21.92], large: 5, h0: 0, h1: 3 },
           ] as { de: [number, number]; a: [number, number]; large: number; h0: number; h1: number }[],
         },
         sortie: { id: 'nexus-sortie', nom: 'Porte du Hall', x: 0, z: 46, l: 3.2, p: 1.2, h: 4.2, bouton: 'Retourner au Hall', chemin: 'hall' },

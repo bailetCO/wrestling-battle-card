@@ -239,6 +239,9 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   la terrasse en anneau (+3 m) avec les stands, l'arène du Cercle de Poussière au nord (+6 m) ; le village au sud au niveau
   de la place ; des escaliers à marches de 25 cm, nez d'or ; des gradins tout autour (marches de 50 cm) qu'on gravit pour
   voir tout le Nexus. Les chemins passent par les escaliers.
+  Six escaliers sur le pourtour extérieur de la terrasse. Derrière l'arène, la **route de lumière** (façon Tron) : un
+  tablier sombre à +6 m, bordé de deux lignes cyan `#3ee6ff`, une ligne d'or pointillée au milieu, qui file tout droit vers
+  le nord ; au bout, deux piliers lumineux cyan (halo transparent) qui encadrent le soleil.
 
 ---
 

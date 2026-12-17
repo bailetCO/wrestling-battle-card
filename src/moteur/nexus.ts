@@ -81,8 +81,9 @@ export function hauteurNexus(x: number, z: number): number {
     const t = ((x - ax) * lx + (z - az) * lz) / l2, ecart = Math.abs((x - ax) * lz - (z - az) * lx) / Math.sqrt(l2);
     if (t >= 0 && t <= 1 && ecart <= e.large / 2) return e.h0 + (e.h1 - e.h0) * t;
   }
-  const A = G.arene, V = G.village, T = G.terrasse, R = G.gradins;
+  const A = G.arene, V = G.village, T = G.terrasse, R = G.gradins, L = G.route;
   if (x >= A.x0 && x <= A.x1 && z >= A.z0 && z <= A.z1) return A.haut;
+  if (Math.abs(x) <= L.large / 2 && z < A.z0 && z >= L.fin) return A.haut; // la route de lumière, au-dessus des gradins
   if (x >= V.x0 && x <= V.x1 && z >= V.z0 && z <= V.z1) return 0;
   const r = Math.hypot(x, z);
   if (r < T.de) return 0;
@@ -101,9 +102,12 @@ export function pasNexus(avant: { x: number; z: number }, apres: { x: number; z:
   if (ok(avant.x, apres.z)) return { x: avant.x, z: apres.z };
   return { x: avant.x, z: avant.z };
 }
-/** Le bord du Nexus : un cercle (en points) au sommet des gradins. */
+/** Le bord du Nexus : un cercle (en points) au sommet des gradins, avec la route de lumière qui part vers le nord. */
 export function contourNexus(n = 72): [number, number][] {
-  return Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [Math.round(Math.cos(a) * G.bord * 100) / 100, Math.round(Math.sin(a) * G.bord * 100) / 100] as [number, number]; });
+  const r = G.bord, l = G.route.large / 2, d = Math.asin(l / r), debut = (3 * Math.PI) / 2 + d, fin = debut + Math.PI * 2 - 2 * d;
+  const arrondi = (v: number) => Math.round(v * 100) / 100;
+  const cercle = Array.from({ length: n + 1 }, (_, i) => { const a = debut + ((fin - debut) * i) / n; return [arrondi(Math.cos(a) * r), arrondi(Math.sin(a) * r)] as [number, number]; });
+  return [...cercle, [-l, G.route.fin], [l, G.route.fin]];
 }
 
 /**
@@ -111,8 +115,9 @@ export function contourNexus(n = 72): [number, number][] {
  * sur la terrasse ; l'escalier nord puis celui de l'arène ; l'escalier sud puis celui du village).
  */
 export function parcoursNexus(vers: { x: number; z: number }): [number, number][] {
+  // `monter` : les escaliers de la place vers la terrasse (pas ceux du pourtour extérieur).
   const E = G.escaliers, d = (p: readonly [number, number]) => Math.hypot(p[0] - vers.x, p[1] - vers.z);
-  const monter = E.filter((e) => e.h0 === 0 && e.h1 === G.terrasse.haut), arene = E.filter((e) => e.h1 === G.arene.haut), village = E.filter((e) => e.h1 === 0);
+  const monter = E.filter((e) => e.h0 === 0 && e.h1 === G.terrasse.haut && Math.hypot(e.de[0], e.de[1]) < G.terrasse.de), arene = E.filter((e) => e.h1 === G.arene.haut), village = E.filter((e) => e.h1 === 0);
   const h = hauteurNexus(vers.x, vers.z), A = G.arene, V = G.village, fin: [number, number] = [vers.x, vers.z];
   const par = (e: (typeof E)[number]): [number, number][] => [[e.de[0], e.de[1]], [e.a[0], e.a[1]]];
   const proche = <T extends (typeof E)[number]>(l: T[], cible: (e: T) => readonly [number, number]) => l.reduce((m, e) => (d(cible(e)) < d(cible(m)) ? e : m));
