@@ -95,3 +95,13 @@ test('les robots : deux mannequins par tapis, des prises qui existent', () => {
   assert.ok(R.pauseS > 0);
   assert.match(readFileSync('src/monde/nexus3d.ts', 'utf8'), /animerRobots\(t\)/);
 });
+
+test('pendant la visite de Darius, les autres boutons sont cachés, puis reviennent', () => {
+  const monde = readFileSync('src/page/ecrans/monde.ts', 'utf8'), css = readFileSync('src/page/nexus.css', 'utf8');
+  // La classe est posée tant que la barre de Darius a des boutons, et retirée avec elle (fin de visite, « Plus tard », départ du Nexus).
+  assert.match(monde, /couche\?\.classList\.toggle\('monde-visite', boutons\.length > 0\);\n  document\.body\.classList\.toggle\('nexus-visite', boutons\.length > 0\);/);
+  assert.match(monde, /if \(!e\) \{[^\n]*\n    barreDarius\(\[\]\)/);
+  for (const c of ['bouton-bug', 'monde-bulle', 'monde-ciel', 'monde-holo', 'monde-test-darius', 'monde-raccourcis', 'monde-menus-rond']) assert.ok(css.includes(`.${c}`), c);
+  assert.match(css, /\.monde-visite > :not\(#monde-scene\):not\(\.nx-darius\)/);
+});
+

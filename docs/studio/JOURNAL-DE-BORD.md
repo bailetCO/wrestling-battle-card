@@ -1321,3 +1321,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   tête, et vient se placer devant le joueur à chaque arrêt (`amener` dans la scène) ; ses boutons sont une petite barre en bas.
 - Appris : un nouveau décor (`decor: 'nexus'`) doit dessiner lui-même ses personnages ; vérifier en 3D qu'un personnage ajouté a
   bien son corps, pas seulement son étiquette.
+- Visite de Darius : les autres boutons sont cachés pendant la visite (rien ne couvre sa bulle) et reviennent à la fin (classes
+  `monde-visite` et `nexus-visite`, nexus.css).

@@ -579,6 +579,9 @@ function accueilNexus(lieu: string): void {
 let barreVisite: HTMLElement | null = null;
 function barreDarius(boutons: { nom: string; fait: () => void }[]): void {
   barreVisite?.remove(); barreVisite = null;
+  // Pendant la visite, les autres boutons de l'écran sont cachés (rien ne couvre la bulle de Darius) ; ils reviennent à la fin.
+  couche?.classList.toggle('monde-visite', boutons.length > 0);
+  document.body.classList.toggle('nexus-visite', boutons.length > 0);
   if (!couche || !boutons.length) return;
   const b = document.createElement('div');
   b.className = 'nx-darius'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Visite de Darius');

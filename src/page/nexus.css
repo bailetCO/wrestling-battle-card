@@ -164,3 +164,9 @@
 .nx-darius button { min-height: 48px; padding: 0 18px; white-space: nowrap; border-radius: 24px; font: 800 14px/1 var(--nx-titre); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .nx-darius-oui { border: 0; background: var(--nx-action); color: #1a0f02; box-shadow: 0 3px 0 #000; }
 .nx-darius-non { border: 1px solid var(--nx-or); background: var(--nx-panneau); color: #fff; }
+/* Pendant la visite : seuls le monde, la bulle de Darius et ses boutons restent ; tout le reste revient à la fin (monde.ts, barreDarius). */
+.monde-visite > :not(#monde-scene):not(.nx-darius),
+body.nexus-visite :is(.bouton-bug, .monde-bulle, .monde-ciel, .monde-holo, .monde-test-darius, .monde-raccourcis, .monde-menus-rond, .monde-action, .monde-actions, .monde-dock, .monde-plan, .monde-objectif, .monde-titre, .monde-nexus-hall) {
+  visibility: hidden !important; pointer-events: none !important;
+}
+#monde-scene .monde-replique { z-index: 40; }

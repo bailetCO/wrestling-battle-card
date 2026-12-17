@@ -274,6 +274,8 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   fait visiter ; les coachs en ligne sont des avatars de joueur (les modèles aventurier / aventurière du jeu, jamais le visage
   d'une vraie personne), avec un pseudo de joueur dans leur cartouche (« Kaï_Sprawl ») ; sur les tapis de la place, deux
   mannequins d'entraînement (rouge et bleu) enchaînent les prises en boucle.
+  Pendant la visite de Darius, seuls le monde, sa bulle et sa barre de boutons (Minuit Doré, en bas) restent à l'écran : tous les
+  autres boutons (cadeau, coffre, JARVIS, menus, gros bouton, bouton de test…) sont cachés et reviennent à la fin.
 
 ---
 
