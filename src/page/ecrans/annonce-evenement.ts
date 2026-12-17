@@ -22,6 +22,7 @@ import { convertirJetons } from '../noel';
 import { annoncer } from './progression';
 import { donnerObjetsNoel } from '../objets-noel';
 import { donnerObjetsNemea } from '../objets-nemea';
+import { mentionPub } from '../stats-marques';
 import { annoncerObjetsNouveaux } from './objets';
 import { S, echap } from './commun';
 import { puissanceDe } from './filtres';
@@ -100,7 +101,7 @@ export function annonceNemea(): boolean {
   const cartes = CARTES_MARQUES.map((d) => `<div class="ae-carte">${faceCarte(d, 'epique', { mini: true, puissance: puissanceDe(d, 'epique') })}<small>${quetesDeCarte(c, d.id).length} quêtes</small></div>`).join('');
   el.innerHTML = `
     <div class="ae-cadre">
-      <header class="ae-tete"><img src="${IMG}marques/nemea-logo.webp" alt=""><div><small>Événement · jusqu'au ${fin}</small><h2 class="wbc-o">Marques &amp; Sponsors : Nemea</h2></div></header>
+      <header class="ae-tete"><img src="${IMG}marques/nemea-logo.webp" alt=""><div><small>Événement · jusqu'au ${fin}</small><h2 class="wbc-o">Marques &amp; Sponsors : Nemea</h2>${mentionPub('nemea')}</div></header>
       <img class="ae-banniere" src="${IMG}ui/evenements/nemea-duo.webp" alt="Marwan et Johnny, fondateurs de Nemea, ouvrent le rideau du stand" decoding="async">
       <div class="scene-bulles ae-bulles">${repliquesNemea().map(bulle).join('')}</div>
       <h3 class="ae-sous-titre">À gagner : les 2 cartes Nemea</h3>

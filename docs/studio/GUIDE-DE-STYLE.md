@@ -91,6 +91,7 @@ Arrondis : 26 px (carte), 18-22 px (panneaux), 20 px (tuiles), rond pour les bou
 | Pastille | rouge `#e5394a`, bord or clair 2 px, chiffre blanc 12 px, en haut à droite (-6 px) |
 | Compteur de pièces | gélule émail bordée d'or, pièce peinte qui déborde à gauche, « + » vert |
 | Carte de mission | sertissage or 2 px, émail, médaillon étoile, « MISSION 1 » en or 11 px, distance en gélule orange, « +2 » |
+| Mention « Publicité » (15/12/2026) | partout où une marque partenaire se montre (stand, présentoir, dialogue d'un forain, annonce, Collection, fond de chargement) : gélule émail bordée d'or 1 px, « Publicité · Nemea » en blanc 12 px, près du titre (`.mention-pub`, `src/page/stats-marques.ts`) |
 | Étiquette de personnage | gélule émail bordée d'or, rond orange « ! » si quelque chose l'attend, petite flèche or dessous |
 | Message (Darius…) | bandeau émail serti d'or au centre de l'écran, portrait rond serti, point rouge « non lu » |
 | Écran de victoire | monde flouté et assombri, rayons or qui tournent (40 s), médaillon, **ruban orange** « MISSION ACCOMPLIE », carte de gains, bulle crème de Darius, « suite » en pointillés or, bouton CONTINUER gemme |
