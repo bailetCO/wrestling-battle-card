@@ -4,7 +4,7 @@
 // défense est automatique, comme la sienne. Aucun affichage. Les chiffres : REGLES.combat3d.tapisLibre.niveaux.
 import { REGLES } from './config';
 import type { Hasard } from './hasard';
-import { autre, capVers, dansLaZone, distance, gesteDuBouton, grandePrete, margeBord, peutLancer, type Atouts, type Bouton, type Commande, type EtatTapis, type Qui } from './tapis-libre';
+import { autre, capVers, distance, gesteDuBouton, grandePrete, margeBord, peutLancer, viseSol, type Atouts, type Bouton, type Commande, type EtatTapis, type Qui } from './tapis-libre';
 
 const C = REGLES.combat3d.tapisLibre;
 export const NIVEAUX_TAPIS = C.niveaux;
@@ -12,22 +12,29 @@ export const NIVEAUX_TAPIS = C.niveaux;
 export interface MemoireIA {
   /** Secondes avant sa prochaine attaque, le bouton qu'il prépare, et s'il a déjà fait sa pré-action. */ attaqueDans: number; projet: Bouton | null; prepare: boolean;
   /** Le sens dans lequel il tourne, et quand il en change. */ sens: 1 | -1; changeDans: number;
-  /** Au sol : il était dans sa zone à l'image d'avant, et quand il essaiera au hasard. */ dedans: boolean; solDans: number;
+  /** Au sol : il était dans sa zone à l'image d'avant, quand il essaiera au hasard, et s'il vise le cœur (Folkstyle : le renversement). */ dedans: boolean; solDans: number; coeur: boolean;
 }
 const entre = (h: Hasard, [a, b]: readonly number[]) => a + (b - a) * h();
-export const memoireIA = (h: Hasard, niveau: number): MemoireIA => ({ attaqueDans: entre(h, C.niveaux[niveau].attaqueS), projet: null, prepare: false, sens: h() < 0.5 ? 1 : -1, changeDans: 1.5, dedans: false, solDans: 1.5 });
+export const memoireIA = (h: Hasard, niveau: number): MemoireIA => ({ attaqueDans: entre(h, C.niveaux[niveau].attaqueS), projet: null, prepare: false, sens: h() < 0.5 ? 1 : -1, changeDans: 1.5, dedans: false, solDans: 1.5, coeur: false });
 /** L'élan des attaques de l'ordinateur et ses atouts, selon son niveau (à donner à `tapisNeuf`). */
 export const elanIA = (niveau: number): number => C.niveaux[niveau].elan;
 export const atoutsIA = (niveau: number): Atouts => ({ attaque: C.niveaux[niveau].attaque, defense: C.niveaux[niveau].defense });
 
 export function commandeIA(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, dt: number, h: Hasard): Commande {
   const N = C.niveaux[niveau], moi = e.l[j], lui = e.l[autre(j)], rien: Commande = { x: 0, z: 0 };
+  // Folkstyle : à lui de choisir sa position. Dessous le plus souvent (un échappement est vite pris), parfois debout ou dessus.
+  if (e.phase === 'choix') {
+    if (e.choix!.qui !== j || e.choix!.age < C.folk.choixIaS) return rien;
+    const x = h(); return { ...rien, geste: x < 0.5 ? 'choix-dessous' : x < 0.8 ? 'choix-debout' : 'choix-dessus' };
+  }
   if (e.phase === 'sol') {
     // Quand le curseur entre dans sa zone, il touche (selon sa précision) ; de temps en temps, il essaie au mauvais moment.
-    const dedans = dansLaZone(e, j), entree = dedans && !m.dedans; m.dedans = dedans; m.solDans -= dt;
+    // Folkstyle, dessous : il vise parfois le cœur de sa zone (le renversement), surtout aux niveaux élevés.
+    const vise = viseSol(e, j, dt), veutCoeur = m.coeur && e.mode === 'folk' && e.sol!.dessus !== j && e.sol!.danger === null;
+    const dedans = veutCoeur ? vise === 'coeur' : e.mode === 'folk' && e.sol!.dessus !== j ? vise === 'zone' : vise !== 'hors', entree = dedans && !m.dedans; m.dedans = dedans; m.solDans -= dt;
     if (!peutLancer(e, j, 'sol')) return rien;
-    if (entree && h() < N.sol) return { ...rien, geste: 'sol' };
-    if (m.solDans <= 0) { m.solDans = entre(h, [1.6, 3.2]); if (!dedans && h() < 0.5) return { ...rien, geste: 'sol' }; }
+    if (entree && h() < N.sol) { m.coeur = h() < N.sol * 0.3; return { ...rien, geste: 'sol' }; }
+    if (m.solDans <= 0) { m.solDans = entre(h, [1.6, 3.2]); if (vise === 'hors' && h() < 0.5) return { ...rien, geste: 'sol' }; }
     return rien;
   }
   m.dedans = false;

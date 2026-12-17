@@ -3690,6 +3690,26 @@ export const REGLES = {
         arretS: [0, 0.09, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
         gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
       },
+      // Le Folkstyle (lutte universitaire des États-Unis ; Corentin, 17/12/2026) : le même combat, les mêmes boutons, d'autres règles.
+      // Trois périodes courtes (`periodesS`) ; 15 points d'écart ; à égalité, une mort subite de `mortSubiteS` secondes.
+      // Toute amenée au sol vaut 3 points (un contre aussi). Au sol, on ne relève pas les lutteurs : celui du dessous s'échappe
+      // (1 point) ou renverse l'autre (2 points : toucher dans le cœur de sa zone, `coeur` : la part du milieu) ; celui du dessus
+      // met l'autre en danger : tenu `secondesS` secondes, 2, 3 ou 4 points. Une projection sur le dos met tout de suite en danger ;
+      // la Grande Prise aussi, avec `grandeS` secondes d'avance. Pendant le danger, la zone du dessous est réduite (`zone`) ; après
+      // chaque danger, celle du dessus rétrécit (`apres`). Tenu jusqu'au bout sur un lutteur dans le rouge : tombé (`tombe`).
+      // Le temps de contrôle : `controleS` secondes passées dessus de plus que l'autre : 1 point à la fin.
+      // Au début de la 2e période, un tirage au sort dit qui choisit sa position (debout, dessus, dessous) ; l'autre choisit en 3e.
+      // Dessus sans rien tenter `solPassif.avertiS` secondes : avertissement ; `pointS` de plus : 1 point pour l'autre.
+      // Sortir du tapis ne donne pas de point : un avertissement la première fois, puis 1 point (fuite du tapis).
+      folk: {
+        periodesS: [90, 60, 60], ecart: 15, mortSubiteS: 60,
+        points: { amenee: 3, contre: 3, echappement: 1, renversement: 2, danger: [2, 3, 4], controle: 1, passivite: 1, fuite: 1 },
+        danger: { secondesS: [2, 3, 4], grandeS: 2, zone: 0.75, apres: 0.6, tombe: 0.6 }, coeur: 0.3, controleS: 30,
+        // La jauge du sol : les zones sont plus étroites qu'en lutte libre au début (on ne s'échappe pas tout de suite) ; celle du
+        // dessous grandit de `parS` par seconde passée dessous.
+        largeur: { dessus: 0.12, dessous: 0.08, parS: 0.018 },
+        solPassif: { avertiS: 10, pointS: 6 }, choixIaS: 1.4,
+      },
       // Les conseils (voyants des boutons) : la chance d'une attaque est « verte » à partir de `vert`, « orange » à partir de `orange`.
       conseil: { vert: 0.55, orange: 0.36, bordM: 1.1 },
       // L'ordinateur. `attaque`, `defense` : ses atouts (1 : comme le joueur ; une attaque réussit selon attaque de l'un / défense de
