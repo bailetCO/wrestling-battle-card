@@ -1086,3 +1086,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Appris : les joueurs entrent par le Hall ; une fenêtre posée seulement dans le menu (`#menu`) n'est plus vue par tous.
   C'est encore le cas de l'accord des statistiques, hors stands. Le robot (`essai.mjs`, YALOUZ et ILE_EVENEMENT) date
   d'avant le gros bouton orange : il n'appuie pas sur « Ouvrir » et signale de faux défauts.
+
+### 17/12/2026 — Le Nexus à étages, étape 1 : les Terrasses (discussion « Carte du mode Online dans le Hall »)
+
+- Plan B « Les Terrasses » choisi parmi 3 maquettes (https://claude.ai/artifact/FGJkLuozW8ADed98Q9kKfY, 4e planche). Zone agrandie
+  (bord à 57,5 m), place, terrasse (+3 m), arène (+6 m), village au sud, gradins grimpables (12 marches de 50 cm).
+- `hauteurNexus` (la hauteur du sol), `pasNexus` (on ne monte pas plus de 70 cm d'un coup : un mur de terrasse se contourne
+  par l'escalier ; on peut sauter en bas ; on glisse le long d'un mur), `parcoursNexus` (les chemins passent par les
+  escaliers). Tests : chaque escalier et les gradins se montent à petits pas, chaque chemin va du socle au lieu sans mur.
+- **Leçon (moteur)** : le monde ne savait que des collines douces ; pour des étages, il fallait une règle de marche (la
+  hauteur d'un pas), posée seulement dans le Nexus. Le bord agrandi passe par un « terrain » rond sans relief, avec un quai.
+- Reste (étapes 2 et 3, accord de Corentin) : la lumière qui court sur les chemins, les lieux secrets (belvédère, archives,
+  terminal JARVIS), le sol (grille autour du joueur, reflets).

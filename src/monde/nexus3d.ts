@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
 import type { Batiment, Lieu } from '../moteur/monde';
-import { imageStand, placesNexus } from '../moteur/nexus';
+import { hauteurNexus, imageStand, parcoursNexus, placesNexus } from '../moteur/nexus';
 
 export interface AtelierNexus {
   scene: THREE.Scene;
@@ -32,7 +32,7 @@ function toile(l: number, h: number, dessin: (g: CanvasRenderingContext2D) => vo
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
 export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Batiment[]): void {
-  const N = REGLES.hall.online.nexus, C = N.couleurs, X = N.decor, S = a.sol, R = REGLES.monde.rayonIle;
+  const N = REGLES.hall.online.nexus, C = N.couleurs, X = N.decor, S = a.sol, T0 = N.etages.terrasse.de;
   const or = (lueur = 0.25) => a.mat(C.or, 0.35, lueur);
   const boite = (l: number, h: number, p: number, m: THREE.Material, x: number, y: number, z: number, ombres = true) => a.poser(new THREE.Mesh(new THREE.BoxGeometry(l, h, p), m), x, y, z, ombres);
   a.scene.background = new THREE.Color(C.ciel);
@@ -50,23 +50,48 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
     a.ajouter(g);
   };
   grille(300, 75, 0.3, 0.01);
-  grille(R * 2, R, 0.55, 0.02);
-  const filet = new THREE.Mesh(new THREE.TorusGeometry(R, 0.09, 6, 120), or(0.6));
-  filet.rotation.x = Math.PI / 2;
-  a.poser(filet, 0, S + 0.06, 0, false);
+  grille(T0 * 2, T0, 0.55, 0.02); // la place
 
-  // ---------- Les gradins tout autour : des marches noires serties d'or, qui montent vers l'horizon ----------
+  // ---------- Les étages (plan « Les Terrasses ») : terrasse en anneau, arène, escaliers, gradins ----------
   {
-    const G = X.gradins, profil: THREE.Vector2[] = [new THREE.Vector2(G.de, 0)];
-    for (let i = 0; i < G.marches; i++) profil.push(new THREE.Vector2(G.de + i * G.largeur, (i + 1) * G.hauteur), new THREE.Vector2(G.de + (i + 1) * G.largeur, (i + 1) * G.hauteur));
-    profil.push(new THREE.Vector2(G.de + G.marches * G.largeur, 0));
-    const gradins = new THREE.Mesh(new THREE.LatheGeometry(profil, 96), a.mat(C.stand, 0.7));
+    const G = N.etages, T = G.terrasse, A = G.arene, V = G.village, email = a.mat(C.stand, 0.7), filetOr = new THREE.LineBasicMaterial({ color: C.or });
+    // La terrasse : un anneau plein, coupé droit au sud par le village. Tracé à plat (x, -z), puis monté de `haut`.
+    const n = 96, dehors: THREE.Vector2[] = [];
+    for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2, x = Math.cos(t) * T.a, z = Math.min(Math.sin(t) * T.a, V.z0); dehors.push(new THREE.Vector2(x, -z)); }
+    const forme = new THREE.Shape(dehors), trou = new THREE.Path();
+    trou.absarc(0, 0, T.de, 0, Math.PI * 2, true);
+    forme.holes.push(trou);
+    const terrasse = new THREE.Mesh(new THREE.ExtrudeGeometry(forme, { depth: T.haut, bevelEnabled: false, curveSegments: 64 }), email);
+    terrasse.rotation.x = -Math.PI / 2;
+    a.poser(terrasse, 0, S, 0);
+    const ligne = (pts: THREE.Vector3[]) => a.ajouter(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), filetOr));
+    ligne(dehors.map((v) => new THREE.Vector3(v.x, S + T.haut + 0.03, -v.y)));
+    ligne(Array.from({ length: 96 }, (_, i) => { const t = (i / 96) * Math.PI * 2; return new THREE.Vector3(Math.cos(t) * T.de, S + T.haut + 0.03, Math.sin(t) * T.de); }));
+    // L'arène : un grand bloc d'émail sombre serti d'or, au nord.
+    const al = A.x1 - A.x0, ap = A.z1 - A.z0;
+    boite(al, A.haut, ap, email, (A.x0 + A.x1) / 2, S + A.haut / 2, (A.z0 + A.z1) / 2);
+    ligne([[A.x0, A.z0], [A.x1, A.z0], [A.x1, A.z1], [A.x0, A.z1]].map(([x, z]) => new THREE.Vector3(x, S + A.haut + 0.03, z)));
+    // Les escaliers : des marches de 25 cm, nez d'or.
+    for (const e of G.escaliers) {
+      const [ax, az] = e.de, [bx, bz] = e.a, long = Math.hypot(bx - ax, bz - az), k = Math.max(2, Math.ceil(Math.abs(e.h1 - e.h0) / 0.25)), cap = Math.atan2(bx - ax, bz - az);
+      for (let i = 0; i < k; i++) {
+        const t = (i + 0.5) / k, h = e.h0 + (e.h1 - e.h0) * ((i + 1) / k), x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+        const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(e.large, h, long / k + 0.02), email); m.position.y = h / 2; m.receiveShadow = true;
+        const nez = new THREE.Mesh(new THREE.BoxGeometry(e.large, 0.04, 0.06), or(0.45)); nez.position.set(0, h + 0.01, (e.h1 > e.h0 ? -1 : 1) * (long / k) / 2);
+        g.add(m, nez); g.position.set(x, S, z); g.rotation.y = cap; a.ajouter(g);
+      }
+    }
+    // Les gradins : des marches noires aux nez d'or, qu'on peut gravir pour voir tout le Nexus.
+    const R = G.gradins, profil: THREE.Vector2[] = [new THREE.Vector2(R.de, 0)];
+    for (let i = 0; i < R.marches; i++) profil.push(new THREE.Vector2(R.de + i * R.marche, (i + 1) * R.monte), new THREE.Vector2(R.de + (i + 1) * R.marche, (i + 1) * R.monte));
+    profil.push(new THREE.Vector2(R.de + R.marches * R.marche + 0.4, 0));
+    const gradins = new THREE.Mesh(new THREE.LatheGeometry(profil, 128), email);
     (gradins.material as THREE.Material).side = THREE.DoubleSide;
     a.poser(gradins, 0, S, 0, false);
-    for (let i = 0; i < G.marches; i++) {
-      const bord = new THREE.Mesh(new THREE.TorusGeometry(G.de + i * G.largeur, 0.05, 4, 96), or(i % 2 ? 0.3 : 0.6));
+    for (let i = 0; i < R.marches; i += 2) {
+      const bord = new THREE.Mesh(new THREE.TorusGeometry(R.de + i * R.marche, 0.04, 4, 128), or(0.35));
       bord.rotation.x = Math.PI / 2;
-      a.poser(bord, 0, S + (i + 1) * G.hauteur + 0.02, 0, false);
+      a.poser(bord, 0, S + (i + 1) * R.monte + 0.02, 0, false);
     }
   }
 
@@ -117,7 +142,7 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
 
   // ---------- Les chemins : du socle jusque devant chaque lieu, un motif et une couleur par destination ----------
   {
-    const H = N.chemins, places = placesNexus(), depart = lieu.depart, marge = N.socle.rayon + 0.6;
+    const H = N.chemins, places = placesNexus(), marge = N.socle.rayon + 0.6;
     const matieres = new Map<string, THREE.Material>();
     const matiere = (c: number) => { let m = matieres.get(String(c)); if (!m) { m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: H.opacite, depthWrite: false }); matieres.set(String(c), m); } return m; };
     // Les motifs, couchés au sol, pointe vers la destination (+z local).
@@ -135,19 +160,24 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
     for (const e of places) {
       const st = H.styles[e.chemin] ?? H.styles.futur, b = visibles.find((o) => o.id === e.id);
       if (!b || !st) continue;
-      const dx = b.porte.x - depart.x, dz = b.porte.z - depart.z, long = Math.hypot(dx, dz) - marge;
-      if (long < 1) continue;
-      const ux = dx / (long + marge), uz = dz / (long + marge), geo = motif(st.forme), m = matiere(st.couleur);
+      // Le parcours passe par les escaliers ; chaque motif se pose à la hauteur du sol sous lui.
+      const pts = parcoursNexus(b.porte), geo = motif(st.forme), m = matiere(st.couleur);
       const pas = st.forme === 'grain' ? H.pas * 0.45 : st.forme === 'point' ? H.pas * 0.7 : H.pas;
-      const n = Math.floor(long / pas);
-      for (let k = 0; k <= n; k++) {
-        const d = marge + k * pas;
-        const grains = st.forme === 'grain' ? [[-0.12, 0], [0.1, 0.08], [0.02, -0.1]] : [[0, 0]]; // le sable : trois grains un peu dispersés
-        for (const [ox, oz] of grains) {
-          const o = new THREE.Mesh(geo, m);
-          o.rotation.order = 'YXZ'; o.rotation.y = Math.atan2(dx, dz) + Math.PI; o.rotation.x = -Math.PI / 2; // couché, pointe vers le lieu
-          a.poser(o, depart.x + ux * d + ox, S + 0.03, depart.z + uz * d + oz, false);
+      let reste = marge; // on part du bord du socle
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, long = Math.hypot(dx, dz);
+        if (long < 0.01) continue;
+        let d = reste;
+        for (; d <= long; d += pas) {
+          const x = ax + (dx / long) * d, z = az + (dz / long) * d;
+          const grains = st.forme === 'grain' ? [[-0.12, 0], [0.1, 0.08], [0.02, -0.1]] : [[0, 0]]; // le sable : trois grains un peu dispersés
+          for (const [ox, oz] of grains) {
+            const o = new THREE.Mesh(geo, m);
+            o.rotation.order = 'YXZ'; o.rotation.y = Math.atan2(dx, dz) + Math.PI; o.rotation.x = -Math.PI / 2; // couché, pointe vers le lieu
+            a.poser(o, x + ox, S + hauteurNexus(x + ox, z + oz) + 0.03, z + oz, false);
+          }
         }
+        reste = d - long; // le pas continue sur le morceau suivant
       }
     }
   }
@@ -174,13 +204,14 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
     const lisere = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.05, 0.12), or(0.5)); lisere.position.set(0, 1.01, -0.25);
     g.add(assise, dossier, lisere);
     for (const k of [-1, 1]) { const pied = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.45, 0.5), or(0.2)); pied.position.set(k * 0.8, 0.22, 0); g.add(pied); }
-    g.position.set(b.x, S, b.z); g.rotation.y = b.angle;
+    g.position.set(b.x, S + hauteurNexus(b.x, b.z), b.z); g.rotation.y = b.angle;
     a.ajouter(g);
   }
   for (const b of X.bornes) {
-    boite(0.3, 1.2, 0.3, a.mat(C.stand, 0.5), b.x, S + 0.6, b.z);
+    const y = S + hauteurNexus(b.x, b.z);
+    boite(0.3, 1.2, 0.3, a.mat(C.stand, 0.5), b.x, y + 0.6, b.z);
     const tete = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff3c4 }));
-    a.poser(tete, b.x, S + 1.35, b.z, false);
+    a.poser(tete, b.x, y + 1.35, b.z, false);
   }
 
   // ---------- Les stands sur leurs estrades, les petits bâtiments, la porte du Hall, le panneau indicateur ----------
@@ -236,7 +267,7 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
           for (const k of [-1, 1]) piece(0.1, haut, 0.3, lueurOr, k * large * 0.425, leve + 0.9 + haut / 2, dos);
         }
       }
-      g.position.set(b.x, S, b.z);
+      g.position.set(b.x, S + e.y, b.z); // à la hauteur de son étage
       g.rotation.y = tourner[e.cote];
       a.ajouter(g);
       continue;

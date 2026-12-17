@@ -235,6 +235,10 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   destination, transparents à 55 % : grains de sable or (duel), petites cartes violettes (cartes), chevrons verts (D1),
   points crème (classement), pièces orange (Boutique), tirets cyan (Vestiaire), points gris (Réglages), flèches or (Hall),
   points violet pâle (modes à venir).
+- **Les Terrasses (17/12/2026, plan B choisi par Corentin)** : trois étages d'émail sombre aux arêtes d'or : la place (0 m),
+  la terrasse en anneau (+3 m) avec les stands, l'arène du Cercle de Poussière au nord (+6 m) ; le village au sud au niveau
+  de la place ; des escaliers à marches de 25 cm, nez d'or ; des gradins tout autour (marches de 50 cm) qu'on gravit pour
+  voir tout le Nexus. Les chemins passent par les escaliers.
 
 ---
 
@@ -269,3 +273,4 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
 - 17/12/2026 : départ vers le Nexus (§ 9) : carte d'accès, tampon « Online », téléportation.
 - 17/12/2026 : relief et décor du Nexus (§ 9).
 - 17/12/2026 : la Place ronde du Nexus (§ 9).
+- 17/12/2026 : les Terrasses du Nexus (§ 9).

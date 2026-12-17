@@ -60,7 +60,7 @@ export function embarquerNexus(hall: EtatHall | undefined, jour: string): { hall
 /** Le jour du tampon « Online » (null : jamais parti vers le Nexus). */
 export const tamponNexus = (hall: EtatHall | undefined): string | null => hall?.tampons[N.tampon.id] ?? null;
 
-// ---------- La Place ronde (Corentin, 17/12/2026) : où se trouve chaque élément ----------
+// ---------- Les Terrasses (Corentin, 17/12/2026) : où se trouve chaque élément, et à quelle hauteur ----------
 export type Cote = 'nord' | 'sud' | 'est' | 'ouest';
 /**
  * Un point de l'anneau : `angle` en degrés (0 = le nord, 90 = l'est), `rayon` en mètres depuis le socle. `cote` : le
@@ -68,26 +68,82 @@ export type Cote = 'nord' | 'sud' | 'est' | 'ouest';
  */
 export function placeSurAnneau(angle: number, rayon: number): { x: number; z: number; cote: Cote } {
   const a = (angle * Math.PI) / 180, x = Math.round(Math.sin(a) * rayon * 100) / 100, z = Math.round(-Math.cos(a) * rayon * 100) / 100;
-  const cote: Cote = Math.abs(x) > Math.abs(z) ? (x < 0 ? 'est' : 'ouest') : z < 0 ? 'sud' : 'nord';
-  return { x, z, cote };
+  return { x, z, cote: coteVersSocle(x, z) };
 }
+/** Le côté d'un élément placé en (x, z) qui regarde le socle (au centre). */
+export const coteVersSocle = (x: number, z: number): Cote => (Math.abs(x) > Math.abs(z) ? (x < 0 ? 'est' : 'ouest') : z < 0 ? 'sud' : 'nord');
+
+const G = N.etages;
+/** La hauteur du sol du Nexus en (x, z), en mètres : place, terrasse, arène, village, extérieur, gradins, escaliers. */
+export function hauteurNexus(x: number, z: number): number {
+  for (const e of G.escaliers) { // un escalier : la hauteur monte d'un bout à l'autre
+    const [ax, az] = e.de, [bx, bz] = e.a, lx = bx - ax, lz = bz - az, l2 = lx * lx + lz * lz;
+    const t = ((x - ax) * lx + (z - az) * lz) / l2, ecart = Math.abs((x - ax) * lz - (z - az) * lx) / Math.sqrt(l2);
+    if (t >= 0 && t <= 1 && ecart <= e.large / 2) return e.h0 + (e.h1 - e.h0) * t;
+  }
+  const A = G.arene, V = G.village, T = G.terrasse, R = G.gradins;
+  if (x >= A.x0 && x <= A.x1 && z >= A.z0 && z <= A.z1) return A.haut;
+  if (x >= V.x0 && x <= V.x1 && z >= V.z0 && z <= V.z1) return 0;
+  const r = Math.hypot(x, z);
+  if (r < T.de) return 0;
+  if (r <= T.a) return T.haut;
+  if (r < R.de) return 0;
+  return Math.min(R.marches, Math.floor((r - R.de) / R.marche) + 1) * R.monte;
+}
+/**
+ * Un pas dans le Nexus : on ne monte pas plus haut que `seuil` d'un coup (un mur de terrasse se contourne par
+ * l'escalier) ; on peut descendre, même de haut. Le long d'un mur, on glisse (on garde le mouvement possible).
+ */
+export function pasNexus(avant: { x: number; z: number }, apres: { x: number; z: number }): { x: number; z: number } {
+  const h0 = hauteurNexus(avant.x, avant.z), ok = (x: number, z: number) => hauteurNexus(x, z) - h0 <= G.seuil;
+  if (ok(apres.x, apres.z)) return apres;
+  if (ok(apres.x, avant.z)) return { x: apres.x, z: avant.z };
+  if (ok(avant.x, apres.z)) return { x: avant.x, z: apres.z };
+  return { x: avant.x, z: avant.z };
+}
+/** Le bord du Nexus : un cercle (en points) au sommet des gradins. */
+export function contourNexus(n = 72): [number, number][] {
+  return Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [Math.round(Math.cos(a) * G.bord * 100) / 100, Math.round(Math.sin(a) * G.bord * 100) / 100] as [number, number]; });
+}
+
+/**
+ * Le parcours d'un chemin, du socle jusque devant un lieu : il passe par les escaliers (le plus proche pour monter
+ * sur la terrasse ; l'escalier nord puis celui de l'arène ; l'escalier sud puis celui du village).
+ */
+export function parcoursNexus(vers: { x: number; z: number }): [number, number][] {
+  const E = G.escaliers, d = (p: readonly [number, number]) => Math.hypot(p[0] - vers.x, p[1] - vers.z);
+  const monter = E.filter((e) => e.h0 === 0 && e.h1 === G.terrasse.haut), arene = E.filter((e) => e.h1 === G.arene.haut), village = E.filter((e) => e.h1 === 0);
+  const h = hauteurNexus(vers.x, vers.z), A = G.arene, V = G.village, fin: [number, number] = [vers.x, vers.z];
+  const par = (e: (typeof E)[number]): [number, number][] => [[e.de[0], e.de[1]], [e.a[0], e.a[1]]];
+  const proche = <T extends (typeof E)[number]>(l: T[], cible: (e: T) => readonly [number, number]) => l.reduce((m, e) => (d(cible(e)) < d(cible(m)) ? e : m));
+  if (vers.x >= A.x0 && vers.x <= A.x1 && vers.z >= A.z0 && vers.z <= A.z1) { // l'arène
+    const nord = monter.reduce((m, e) => (e.a[1] < m.a[1] ? e : m)), e2 = proche(arene, (e) => e.a);
+    return [[0, 0], ...par(nord), ...par(e2), fin];
+  }
+  if (vers.x >= V.x0 && vers.x <= V.x1 && vers.z >= V.z0 && vers.z <= V.z1) { // le village
+    const sud = monter.reduce((m, e) => (e.a[1] > m.a[1] ? e : m));
+    return [[0, 0], ...par(sud), ...par(village[0]), fin];
+  }
+  if (h === G.terrasse.haut) return [[0, 0], ...par(proche(monter, (e) => e.a)), fin]; // la terrasse
+  return [[0, 0], fin]; // la place
+}
+
 /** Un élément de la place : sa place, sa taille (tournée selon son côté), son genre et le motif de son chemin. */
-export interface PlaceNexus { id: string; nom: string; genre: 'stand' | 'vedette' | 'socle' | 'batiment' | 'porte'; x: number; z: number; l: number; p: number; h: number; cote: Cote; chemin: string }
+export interface PlaceNexus { id: string; nom: string; genre: 'stand' | 'vedette' | 'socle' | 'batiment' | 'porte'; x: number; z: number; y: number; l: number; p: number; h: number; cote: Cote; chemin: string }
 const taille = (t: { l: number; p: number; h: number }, cote: Cote) => (cote === 'est' || cote === 'ouest' ? { l: t.p, p: t.l, h: t.h } : { l: t.l, p: t.p, h: t.h });
-/** Tous les éléments de l'anneau : stands (et emplacements réservés), petits bâtiments, porte du Hall. */
+/** Tous les éléments : stands (et emplacements réservés), petits bâtiments, porte du Hall. */
 export function placesNexus(): PlaceNexus[] {
-  const A = N.anneau.rayon, out: PlaceNexus[] = [];
+  const out: PlaceNexus[] = [];
   for (const s of N.stands) {
-    const genre = s.vedette ? 'vedette' : s.petit ? 'socle' : 'stand', t = s.vedette ? N.vedette : s.petit ? { l: 3, p: 3, h: 1.6 } : N.stand;
-    const p = placeSurAnneau(s.angle, s.vedette ? N.vedette.rayon : A);
-    out.push({ id: s.id, nom: s.nom, genre, x: p.x, z: p.z, ...taille(t, p.cote), cote: p.cote, chemin: s.chemin });
+    const genre = s.vedette ? 'vedette' : s.petit ? 'socle' : 'stand', t = s.vedette ? N.vedette : s.petit ? { l: 3, p: 3, h: 1.6 } : N.stand, cote = coteVersSocle(s.x, s.z);
+    out.push({ id: s.id, nom: s.nom, genre, x: s.x, z: s.z, y: hauteurNexus(s.x, s.z), ...taille(t, cote), cote, chemin: s.chemin });
   }
   for (const b of N.batiments) {
-    const p = placeSurAnneau(b.angle, A);
-    out.push({ id: b.id, nom: b.nom, genre: 'batiment', x: p.x, z: p.z, ...taille(N.batiment, p.cote), cote: p.cote, chemin: b.chemin });
+    const cote = coteVersSocle(b.x, b.z);
+    out.push({ id: b.id, nom: b.nom, genre: 'batiment', x: b.x, z: b.z, y: hauteurNexus(b.x, b.z), ...taille(N.batiment, cote), cote, chemin: b.chemin });
   }
-  const S = N.sortie, p = placeSurAnneau(S.angle, S.rayon);
-  out.push({ id: S.id, nom: S.nom, genre: 'porte', x: p.x, z: p.z, l: S.l, p: S.p, h: S.h, cote: p.cote, chemin: S.chemin });
+  const S = N.sortie;
+  out.push({ id: S.id, nom: S.nom, genre: 'porte', x: S.x, z: S.z, y: hauteurNexus(S.x, S.z), l: S.l, p: S.p, h: S.h, cote: coteVersSocle(S.x, S.z), chemin: S.chemin });
   return out;
 }
 /** L'illustration d'un stand (public/ui/nexus/), s'il en a une. */

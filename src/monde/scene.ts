@@ -57,6 +57,7 @@ import { origineApres, sortieVers } from '../moteur/position';
 import { dessinerVille } from './ville3d';
 import { dessinerSalle, fondSalle } from './meubles';
 import { dessinerNexus } from './nexus3d';
+import { hauteurNexus, pasNexus } from '../moteur/nexus';
 import { dessinerBouche } from './metro3d';
 import { arbreDe, balisesDePiste, decorDe, pieceDuSol, rocherDe, zoneDecor } from '../moteur/decors-monde';
 import { NOMS_DECORS, chargerDecor, chargerPiece, piecesDecor } from './decors3d';
@@ -378,10 +379,10 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   // `leve` : la hauteur du sol sous l'élément qu'on est en train de dessiner (île en relief) ; tout ce qui est posé
   // monte d'autant. `haut` : la hauteur du sol du lieu en un point (0 sur une île plate, un pont, une salle).
   let leve = 0;
-  const haut = (x: number, z: number) => hauteurSol(lieu.terrain, x, z);
+  const haut = (x: number, z: number) => (lieu.decor === 'nexus' ? hauteurNexus(x, z) : hauteurSol(lieu.terrain, x, z)); // le Nexus : ses étages
   // Là où l'on marche : le relief, et la pente de la plage jusqu'au bord de l'eau (le joueur, les cocotiers du sable).
   // Sur un pont ou un quai qui avance sur la mer, on reste à sa hauteur : on ne descend pas à travers ses planches.
-  const marche = (x: number, z: number) => (lieu.objets.some((b) => Math.abs(x - b.x) <= b.l / 2 && Math.abs(z - b.z) <= b.p / 2) ? haut(x, z) : hauteurMarche(lieu.terrain, x, z));
+  const marche = (x: number, z: number) => (lieu.decor === 'nexus' || lieu.objets.some((b) => Math.abs(x - b.x) <= b.l / 2 && Math.abs(z - b.z) <= b.p / 2) ? haut(x, z) : hauteurMarche(lieu.terrain, x, z));
   // Le vide sous le joueur en l'air, en regardant aussi quelques mètres devant lui (src/moteur/parachute.ts, videSous).
   const videDevant = (): number => {
     if (vert.etat !== 'air') return vert.y;
@@ -1093,7 +1094,8 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   const cameraNexus = (c: { x: number; y: number; z: number }, vise: { z: number }) => {
     if (lieu.decor !== 'nexus') return c;
     const K = REGLES.hall.online.nexus.decor.camera, k = Math.min(1, Math.max(0, (vise.z - K.remonteDes) / K.remonteSur));
-    return { ...c, y: c.y * (K.hauteur + (1 - K.hauteur) * k) };
+    const v = vise as { x?: number; z: number }, vx = v.x ?? c.x; // elle recule (dézoome) dans l'axe de la vue
+    return { x: vx + (c.x - vx) * K.recul, y: c.y * K.recul * (K.hauteur + (1 - K.hauteur) * k), z: vise.z + (c.z - vise.z) * K.recul };
   };
   // Le Nexus WBC (16/12/2026 ; dessin : src/monde/nexus3d.ts) : une place à ciel ouvert, éclairée comme une salle.
   function construireNexus(lieu: Lieu) {
@@ -1727,7 +1729,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     // est sous lui (src/moteur/parachute.ts) : il peut sauter dans le vide du haut d'un sommet ou d'un toit.
     const arrete = bloquants(vert.y, durs, obstacles), enVol = vert.etat === 'vol', solAvant = marche(perso.x, perso.z);
     const surLac = enPirogue() ? lacPirogue : null; // sur un lac : le lac ne l'arrête plus, la rive le garde dedans
+    const avantPas = perso;
     if (vert.etat !== 'grimpe') perso = avancerSurIle(perso, pas.dx, pas.dy, dt, arrete.batiments, enLAir(vert) ? bordEnLAir(bordDe(lieu)) : enPirogue() && !surLac ? bordEnMer(bordDe(lieu), lieu.id) : bordDe(lieu), surLac ? arrete.decor.filter((d) => d.x !== surLac.x || d.z !== surLac.z) : arrete.decor, enVol ? 'vol' : roule ? (court ? 'turbo' : true) : false);
+    if (lieu.decor === 'nexus' && vert.etat !== 'vol') { const q = pasNexus(avantPas, perso); perso = { ...perso, x: q.x, z: q.z }; } // un mur de terrasse : par l'escalier
     if (surLac) { const q = tenirDansLac(surLac, perso); perso = { ...perso, x: q.x, z: q.z }; }
     vert = garderAltitude(vert, solAvant, marche(perso.x, perso.z));
     if (enVol) { vert = avancerVol(vert, dt, appuiSous(perso, vert.y, perchoirs())).v; }

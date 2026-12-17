@@ -210,6 +210,10 @@ export function decorDuLieu(lieu: Lieu): Decor[] {
   if (lieu.limite) return []; // une salle, un pont : pas de décor planté
   const D = REGLES.monde.decor, out: Decor[] = [];
   if (lieu.ville) return decorVille(lieu.ville); // une ville : les arbres et les lacs de ses parcs
+  if (lieu.decor === 'nexus') { // le Nexus WBC : pas d'arbres ; ses bancs et ses bornes sont solides
+    const X = REGLES.hall.online.nexus.decor;
+    return [...X.bancs.map((b) => ({ type: 'balise' as const, x: b.x, z: b.z, r: 0.9, taille: 1.8, haut: 0.5 })), ...X.bornes.map((b) => ({ type: 'balise' as const, x: b.x, z: b.z, r: 0.35, taille: 0.4, haut: 1.4 }))];
+  }
   if (lieu.terrain) return avecObjetsDeLutte(lieu, lieu.terrain, arbresDuTerrain(lieu, lieu.terrain));
   if (lieu.decor === 'montagne') { // une île de roche : un grand sommet au nord, des rochers en couronne
     out.push({ type: 'sommet', x: 0, z: -12, r: D.rayonSommet, taille: 11, haut: 20 });
@@ -221,10 +225,6 @@ export function decorDuLieu(lieu: Lieu): Decor[] {
     return out;
   }
   if (lieu.decor === 'sable') return out;
-  if (lieu.decor === 'nexus') { // le Nexus WBC : pas d'arbres ; ses bancs et ses bornes sont solides
-    const X = REGLES.hall.online.nexus.decor;
-    return [...X.bancs.map((b) => ({ type: 'balise' as const, x: b.x, z: b.z, r: 0.9, taille: 1.8, haut: 0.5 })), ...X.bornes.map((b) => ({ type: 'balise' as const, x: b.x, z: b.z, r: 0.35, taille: 0.4, haut: 1.4 }))];
-  }
   for (let i = 0; i < 26; i++) { // arbres en couronne autour du village
     const a = (i / 26) * Math.PI * 2 + 0.11, r = 21 + (i % 3) * 2.2, x = Math.sin(a) * r, z = Math.cos(a) * r;
     if (z > 18 && Math.abs(x) < 9) continue;

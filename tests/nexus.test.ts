@@ -18,15 +18,17 @@ test('les stands : 4 ouverts ou presque, les 3 modes à venir et 2 socles réser
   for (const s of STANDS_NEXUS) if (s.image) assert.ok(readFileSync(new URL(`../public/ui/nexus/${s.image}.webp`, import.meta.url)).length > 0, `illustration de ${s.nom}`);
 });
 
-test('la Place ronde : chaque élément sur l’anneau regarde le socle ; rien ne se chevauche', async () => {
+test('les Terrasses : chaque élément regarde le socle, à son étage ; rien ne se chevauche', async () => {
   const { placeSurAnneau, placesNexus } = await import('../src/moteur/nexus');
   assert.deepEqual(placeSurAnneau(0, 10), { x: 0, z: -10, cote: 'sud' }, 'au nord, la porte regarde le sud (le socle)');
   assert.deepEqual(placeSurAnneau(90, 10), { x: 10, z: -0, cote: 'ouest' });
   assert.deepEqual(placeSurAnneau(-90, 10), { x: -10, z: -0, cote: 'est' });
   assert.equal(placeSurAnneau(180, 10).cote, 'nord');
-  const P = placesNexus();
-  assert.equal(P.find((e) => e.genre === 'vedette')?.nom, 'Cercle de Poussière', 'l’arène principale');
-  assert.ok((P.find((e) => e.id === N.sortie.id)?.z ?? 0) > 20, 'la porte du Hall au sud');
+  const P = placesNexus(), E = N.etages;
+  const etage = (id: string) => P.find((e) => e.id === id)?.y;
+  assert.equal(etage('nexus-stand-duel'), E.arene.haut, 'l’arène en haut');
+  for (const id of ['nexus-stand-cartes', 'nexus-stand-classement', 'nexus-stand-d1', 'nexus-stand-main-a-main', 'nexus-stand-tapis-libre', 'nexus-stand-cine-lutte', 'nexus-socle-1', 'nexus-socle-2']) assert.equal(etage(id), E.terrasse.haut, `${id} sur la terrasse`);
+  for (const id of ['nexus-boutique', 'nexus-vestiaire', 'nexus-reglages', N.sortie.id]) assert.equal(etage(id), 0, `${id} au village`);
   const marge = 0.6, tapis = N.decor.tapis, socle = N.socle;
   for (const [i, a] of P.entries()) {
     for (const b of P.slice(i + 1)) {
@@ -34,7 +36,48 @@ test('la Place ronde : chaque élément sur l’anneau regarde le socle ; rien n
       assert.ok(libre, `${a.nom} et ${b.nom} se chevauchent`);
     }
     assert.ok(Math.hypot(a.x, a.z) - Math.max(a.l, a.p) / 2 > tapis.rayon + socle.rayon, `${a.nom} : loin du centre`);
-    assert.ok(Math.hypot(a.x, a.z) + Math.max(a.l, a.p) / 2 <= REGLES.monde.rayonIle, `${a.nom} : dans le disque où l’on marche`);
+    assert.ok(Math.hypot(a.x, a.z) + Math.max(a.l, a.p) / 2 < E.gradins.de, `${a.nom} : avant les gradins`);
+  }
+});
+
+test('les étages : un mur de terrasse ne se monte pas, un escalier si ; on peut descendre ; les gradins se gravissent', async () => {
+  const { hauteurNexus, pasNexus } = await import('../src/moteur/nexus');
+  const E = N.etages;
+  assert.equal(hauteurNexus(0, 0), 0, 'la place');
+  assert.equal(hauteurNexus(-22, 0.5), E.terrasse.haut, 'la terrasse');
+  assert.equal(hauteurNexus(0, -40), E.arene.haut, 'l’arène');
+  assert.equal(hauteurNexus(0, 40), 0, 'le village');
+  assert.equal(hauteurNexus(40, 0), 0, 'l’extérieur');
+  assert.ok(hauteurNexus(E.gradins.de + E.gradins.marches * E.gradins.marche - 0.1, 0) >= E.arene.haut, 'en haut des gradins, plus haut que l’arène');
+  const mur = pasNexus({ x: 10.5, z: 10.5 }, { x: 11, z: 11 });
+  assert.equal(hauteurNexus(mur.x, mur.z), 0, 'le mur de la terrasse arrête (on glisse le long, en bas)');
+  assert.ok(Math.hypot(pasNexus({ x: 7.45, z: 12.9 }, { x: 7.75, z: 13.42 }).x, pasNexus({ x: 7.45, z: 12.9 }, { x: 7.75, z: 13.42 }).z) < N.etages.terrasse.de, 'droit dans le mur (hors escalier) : on reste en bas');
+  assert.deepEqual(pasNexus({ x: -22, z: 12 }, { x: -22.5, z: 12.5 }), { x: -22.5, z: 12.5 }, 'sur la terrasse, on marche');
+  const haut = { x: 10.9, z: 10.9 }, bas = { x: 10.4, z: 10.4 };
+  assert.deepEqual(pasNexus(haut, bas), bas, 'on saute de la terrasse');
+  // Monter chaque escalier et chaque marche des gradins par petits pas.
+  const monte = (de: [number, number], a: [number, number]) => { let p = { x: de[0], z: de[1] }; for (let k = 1; k <= 60; k++) { const q = { x: de[0] + (a[0] - de[0]) * k / 60, z: de[1] + (a[1] - de[1]) * k / 60 }; p = pasNexus(p, q); } return p; };
+  for (const e of E.escaliers) {
+    const [h0, h1] = [e.h0, e.h1], depuis: [number, number] = h0 < h1 ? e.de : e.a, vers: [number, number] = h0 < h1 ? e.a : e.de;
+    assert.deepEqual(monte(depuis, vers), { x: vers[0], z: vers[1] }, `escalier ${e.de} → ${e.a}`);
+  }
+  assert.deepEqual(monte([40, 0], [E.gradins.de + E.gradins.marches * E.gradins.marche - 0.2, 0]), { x: E.gradins.de + E.gradins.marches * E.gradins.marche - 0.2, z: 0 }, 'les gradins');
+});
+
+test('les chemins : du socle à chaque lieu par les escaliers, sans jamais monter un mur', async () => {
+  const { hauteurNexus, parcoursNexus } = await import('../src/moteur/nexus');
+  const lieu = LIEUX[N.lieu];
+  for (const b of lieu.objets) {
+    if (b.id === N.decor.plan.id) continue;
+    const pts = parcoursNexus(b.porte);
+    assert.deepEqual(pts[0], [0, 0], `${b.nom} : part du socle`);
+    assert.deepEqual(pts.at(-1), [b.porte.x, b.porte.z], `${b.nom} : finit devant`);
+    let h = 0;
+    for (let i = 0; i < pts.length - 1; i++) for (let k = 1; k <= 200; k++) {
+      const t = k / 200, x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, z = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t, y = hauteurNexus(x, z);
+      assert.ok(Math.abs(y - h) <= N.etages.seuil, `${b.nom} : marche de ${(y - h).toFixed(2)} m en (${x.toFixed(1)}, ${z.toFixed(1)})`);
+      h = y;
+    }
   }
 });
 
@@ -76,7 +119,7 @@ test('le lieu du Nexus : le socle, les stands, les bâtiments et la porte du Hal
   for (const s of STANDS_NEXUS) assert.ok(ids.includes(s.id), s.nom);
   const porte = lieu.objets.find((b) => b.id === N.sortie.id);
   assert.deepEqual(porte?.choix?.map((c) => c.action), ['hall'], 'la porte du Hall ramène au Hall');
-  for (const b of lieu.objets) assert.ok(Math.hypot(b.porte.x, b.porte.z) < REGLES.monde.rayonIle - 0.5, `${b.nom} : on peut arriver devant`);
+  for (const b of lieu.objets) assert.ok(Math.hypot(b.porte.x, b.porte.z) < N.etages.gradins.de, `${b.nom} : on peut arriver devant`);
   assert.deepEqual(lieu.depart, { x: 0, z: 0 }, 'on apparaît sur le socle du centre');
   const vest = lieu.objets.find((b) => b.id === 'nexus-vestiaire'), regl = lieu.objets.find((b) => b.id === 'nexus-reglages'), bout = lieu.objets.find((b) => b.id === 'nexus-boutique');
   assert.deepEqual(bout?.choix?.map((c) => c.arg), ['objets', 'pieces'], 'Boutique : ses présentoirs');

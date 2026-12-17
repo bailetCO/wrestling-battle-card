@@ -3,7 +3,7 @@
 // Chiffres et textes : REGLES.hall.online.nexus ; règles : src/moteur/nexus.ts ; dessin : src/monde/nexus3d.ts.
 import { REGLES } from '../moteur/config';
 import type { ActionMonde, Choix, Lieu } from '../moteur/monde';
-import { placesNexus } from '../moteur/nexus';
+import { contourNexus, placesNexus } from '../moteur/nexus';
 import { maison } from './ile-principale';
 
 export function construireNexus(): Lieu {
@@ -16,7 +16,9 @@ export function construireNexus(): Lieu {
   };
   return {
     id: N.lieu, nom: N.nom, decor: 'nexus',
-    limite: null, // une place à ciel ouvert (le disque plat d'une île) ; on en sort par la porte du Hall
+    limite: null, // à ciel ouvert ; on en sort par la porte du Hall
+    // Le bord : un cercle au sommet des gradins (un quai : on s'arrête au bord). Les étages : hauteurNexus.
+    terrain: { contour: contourNexus(), reliefs: [], quai: 0.4 },
     depart: { x: N.arrivee.x, z: N.arrivee.z }, // sur le socle du centre
     objets: [
       ...placesNexus().map((e) => maison(e.id, e.nom, null, e.x, e.z, e.l, e.p, e.h, e.cote, { choix: choixDe(e.id) })),
