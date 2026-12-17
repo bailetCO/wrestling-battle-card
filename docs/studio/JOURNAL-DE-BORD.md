@@ -1033,3 +1033,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   dos du joueur cache le geste à lire.
 - **Validé par Corentin** (« Génial ! »), avec une dernière correction de la garde : le dos plus penché, les mains à la hauteur du bassin
   (un test le mesure). Suite, dans une nouvelle discussion : le duel dans le mode Online du Hall (`docs/monde-ouvert/prompt-duel-en-ligne.md`).
+
+### 15/12/2026 — Mention « Publicité » et compteur des stands des marques (discussion « business club »)
+- Fait : mention « Publicité · marque » sur les stands, les forains, l'annonce Nemea, l'onglet Marques & Sponsors et les
+  fonds de chargement (`src/page/stats-marques.ts`) ; visites, achats et combats avec un objet de marque comptés ; bilan
+  dans le tableau de bord. La page Confidentialité ne promet plus « ni publicité ».
+- Accord à part : un oui aux statistiques d'équilibrage ne vaut pas oui pour un bilan de marque. La question est posée au
+  premier stand ouvert. Les totaux donnés à une marque sont donc un minimum, pas le total des joueurs.
+- Appris : les joueurs entrent par le Hall ; une fenêtre posée seulement dans le menu (`#menu`) n'est plus vue par tous.
+  C'est encore le cas de l'accord des statistiques, hors stands. Le robot (`essai.mjs`, YALOUZ et ILE_EVENEMENT) date
+  d'avant le gros bouton orange : il n'appuie pas sur « Ouvrir » et signale de faux défauts.

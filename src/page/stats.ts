@@ -14,7 +14,8 @@ export type Fiche = Record<string, string | number | boolean>;
 // ---------- Accord du joueur ----------
 
 const CLE_ACCORD = 'wbc-stats';
-type Accord = { choix: 'oui' | 'non' | null; age15: boolean };
+// `marques` (15/12/2026) : second accord, à part, pour compter les visites des stands des marques partenaires.
+type Accord = { choix: 'oui' | 'non' | null; age15: boolean; marques?: 'oui' | 'non' | null };
 
 const lire = <T>(k: string, defaut: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? defaut; } catch { return defaut; } };
 const ecrire = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* navigation privée */ } };
@@ -26,6 +27,15 @@ export const envoiPermis = () => { const a = accord(); return a.choix === 'oui' 
 export function choisirAccord(oui: boolean, age15: boolean) {
   ecrire(CLE_ACCORD, { choix: oui && age15 ? 'oui' : 'non', age15 });
   if (!(oui && age15)) ecrire(CLE_FILE, []); // refus : on oublie aussi ce qui attendait
+}
+
+// Stands des marques : il faut les deux accords (statistiques, puis marques).
+export const marquesADemander = () => envoiPermis() && !accord().marques;
+export const marquesPermises = () => envoiPermis() && accord().marques === 'oui';
+export function choisirMarques(oui: boolean) {
+  const a = accord();
+  ecrire(CLE_ACCORD, { ...a, marques: oui ? 'oui' : 'non' });
+  if (!oui) ecrire(CLE_FILE, lire<EnAttente[]>(CLE_FILE, []).filter((x) => !String(x.fiche.evenement ?? '').startsWith('marque_')));
 }
 
 // « Pratiques-tu la lutte ? » (réponse donnée dans un avis), pour comparer lutteurs et grand public.
