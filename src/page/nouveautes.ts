@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.131.0';
+export const VERSION = '0.131.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.131.1',
+    date: '2026-12-17',
+    lignes: [
+      'En coulisses : un nouveau combat en 3D se prépare, le Tapis Libre. Tu déplaceras ton lutteur au joystick, téléphone à l’horizontale.',
+      'Au programme : la lutte libre et le Folkstyle, un entraînement avec Cocoach, et le travail au sol.',
+      'Rien ne change encore dans le jeu : il arrivera par le Nexus.',
+    ],
+  },
   {
     version: '0.131.0',
     date: '2026-12-17',

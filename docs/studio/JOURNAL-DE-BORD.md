@@ -1281,3 +1281,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   environ 1 fois sur 2 au niveau 2.
 - **Provisoire** : la position de l'arbitre et la bascule de la mise en danger n'ont pas de vidéo (fin de la ceinture arrière, corps
   qui tournent ensemble). À tourner avec le retournement et le relevé.
+
+### 17/12/2026 — Le Tapis Libre rejoint main (version 0.131.1)
+
+- Corentin valide la version 7 (« C'est parfait ») et demande la fusion, pour l'intégrer depuis la discussion du Nexus. Rien ne change
+  pour les joueurs : les règles, la scène et la maquette sont dans le dépôt, sans porte dans le jeu.
+- Fusion de main avant la demande : trois conflits, tous dans des documents où deux discussions ajoutaient à la même place (cahier,
+  guide de style, journal). Les deux textes sont gardés. Aucun conflit dans le code.
+- **Pour la discussion du Nexus** : tout part de `src/moteur/tapis-libre.ts` (règles, `tapisNeuf({ mode })`, `avancer`),
+  `tapis-libre-ia.ts` (ordinateur), `tapis-libre-guide.ts` (entraînement), `src/monde/scene-tapis-libre.ts` (`lancerTapisLibre`) ;
+  la page de la maquette (`outils/tapis-libre/main.ts`, `style.css`, `index.html`) montre comment les relier à un écran.
+  L'écran se joue à l'horizontale ; tenu debout, la page se couche d'un quart de tour (`orienter`).
+
