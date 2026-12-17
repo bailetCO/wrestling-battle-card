@@ -253,6 +253,17 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   avec un fondu sur 1,6 m (elle reste calée sur le monde) ; ailleurs, un sol noir lisse et brillant qui reflète très
   légèrement le ciel, le soleil, les piliers et le décor (image des reflets prise une fois au chargement).
 
+- **Les intérieurs (17/12/2026)** : devant un petit bâtiment, la fenêtre a deux boutons : « Actions rapides » et
+  « Entrer ». **Actions rapides** : un panneau Minuit Doré (même fond et liseré que la fiche d'un stand), sur-titre or
+  « ACTIONS RAPIDES », nom du bâtiment, puis des tuiles de 56 px de haut (fond `#1a1626`, bord or 1 px à 35 %, pictogramme
+  rond or à gauche, nom blanc, une ligne crème `#cfc7b2` dessous) : d'abord les 2 essentielles, puis « UTILISÉES
+  RÉCEMMENT » (petit titre or) et jusqu'à 3 tuiles avec « il y a 2 h » ; tout en bas, le bouton or « Entrer ».
+  **Les salles** : murs nuit `#141226`, soubassement d'une couleur propre à chaque salle (or, or bruni, cyan, bordeaux),
+  sol noir `#0b0912` ; chaque meuble ouvre ce qu'il montre (présentoirs de la Boutique, miroir et penderie du Vestiaire,
+  pupitres de la salle de contrôle des Réglages).
+  **Le club clandestin** : sous le village, par une trappe sombre au liseré d'or (une lueur bordeaux monte de dessous) ;
+  en bas, une salle basse aux murs nuit, soubassement bordeaux, un tapis de lutte, le tableau des équipes et le bar.
+
 ---
 
 ## Journal du guide
@@ -288,3 +299,4 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
 - 17/12/2026 : la Place ronde du Nexus (§ 9).
 - 17/12/2026 : les Terrasses du Nexus (§ 9).
 - 17/12/2026 : chemins en lignes blanches, place agrandie, sol à grille autour du joueur et reflets (§ 9).
+- 17/12/2026 : intérieurs du Nexus, « Actions rapides » / « Entrer », club clandestin (§ 9).

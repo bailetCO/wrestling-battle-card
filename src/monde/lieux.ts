@@ -12,7 +12,7 @@ import { REGLES } from '../moteur/config';
 import { gardiensDuPont } from '../moteur/ponts';
 import { BATIMENTS, CHEMINS, DEPART, maison, perso } from './ile-principale';
 import { construireChambreTour, construireGares, construireHallTour, construireNewYork } from './new-york';
-import { construireNexus } from './nexus';
+import { construireNexus, construireSallesNexus } from './nexus';
 
 const sortie = (p: number): Batiment => maison('sortie', 'Sortie', null, 0, p / 2 - 0.2, 1.8, 0.4, 0.05, 'nord', { sortie: true, plat: true });
 // L'Île Montagne : un chemin en anneau fait le tour du volcan, à mi-chemin de la côte, et un bout de chemin y mène
@@ -401,6 +401,7 @@ export const VUES_SOMMETS: Record<string, Record<string, string>> = {
 // La carte « USA » du hall : New York (src/monde/new-york.ts), avec les lieux utiles repris de l'archipel. Ajoutée en
 // dernier : un élément repris garde son identifiant, et l'archipel reste le premier trouvé.
 LIEUX[REGLES.hall.online.nexus.lieu] = construireNexus(); // le Nexus WBC, derrière la porte Online du Hall
+for (const s of construireSallesNexus()) LIEUX[s.id] = s; // ses salles : Boutique, Vestiaire, Réglages, club clandestin
 LIEUX.newyork = construireNewYork(LIEUX);
 LIEUX.tour = construireHallTour();
 LIEUX[REGLES.tour.chambre.lieu] = construireChambreTour();

@@ -4356,14 +4356,57 @@ export const REGLES = {
           { id: 'nexus-socle-2', nom: 'Prochain mode', sur: 'Emplacement réservé', x: 15, z: 22, petit: true, chemin: 'futur',
             texte: 'Un nouveau mode de combat prendra bientôt cette place.', chiffres: [] as [string, string][], modes: [] },
         ] as { id: string; nom: string; sur: string; x: number; z: number; vedette?: boolean; petit?: boolean; image?: string; chemin: string; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean }[] }[],
-        // Les petits bâtiments du village : ils ouvrent ce qui existe déjà dans le jeu (Boutique, personnage et tenues,
-        // réglages du son et du compte).
+        // Les petits bâtiments du village (Corentin, 17/12/2026) : devant chacun, deux boutons, « Actions rapides » et
+        // « Entrer ». Ses actions : les `essentiels` premières sont toujours proposées ; les autres reviennent dans les
+        // actions rapides quand le joueur s'en est servi récemment (src/moteur/nexus-interieurs.ts). Dedans, une salle
+        // Minuit Doré (`salle`) où chaque meuble ouvre une de ces actions (src/monde/lieux.ts).
         batiment: { l: 6, p: 5, h: 4.2 },
         batiments: [
-          { id: 'nexus-boutique', nom: 'Boutique', x: -11, z: 34, chemin: 'boutique', choix: [{ nom: 'Objets', action: 'presentoir', arg: 'objets' }, { nom: 'Pièces', action: 'presentoir', arg: 'pieces' }] }, // les présentoirs de la Boutique du monde
-          { id: 'nexus-vestiaire', nom: 'Vestiaire', x: -11, z: 42, chemin: 'vestiaire', choix: [{ nom: 'Mes tenues', action: 'tenues' }, { nom: 'Mon personnage', ecran: '#personnage' }] },
-          { id: 'nexus-reglages', nom: 'Réglages', x: 11, z: 34, chemin: 'reglages', choix: [{ nom: 'Le son', action: 'son' }, { nom: 'Mon compte', action: 'compte' }] }, // 2 choix au plus (REGLES.monde.choixMax) : les notifications restent dans Menus
-        ] as { id: string; nom: string; x: number; z: number; chemin: string; choix: { nom: string; ecran?: string; action?: string; arg?: string }[] }[],
+          { id: 'nexus-boutique', nom: 'Boutique', x: -11, z: 34, chemin: 'boutique', salle: 'nexus-salle-boutique' },
+          { id: 'nexus-vestiaire', nom: 'Vestiaire', x: -11, z: 42, chemin: 'vestiaire', salle: 'nexus-salle-vestiaire' },
+          { id: 'nexus-reglages', nom: 'Réglages', x: 11, z: 34, chemin: 'reglages', salle: 'nexus-salle-reglages' },
+        ] as { id: string; nom: string; x: number; z: number; chemin: string; salle: string }[],
+        // Le club clandestin (Corentin, 17/12/2026) : sous le village, par une trappe à l'écart (pas de chemin, pas de
+        // flèche au panneau) ; en bas, la salle où se regroupent les équipes de joueurs.
+        club: { id: 'nexus-trappe', nom: 'Trappe', x: 11, z: 42.5, l: 2.6, p: 2.6, h: 0.4, salle: 'nexus-salle-club' },
+        interieurs: {
+          essentiels: 2, recents: 3, garder: 8, // garder : combien d'actions récentes la sauvegarde retient par bâtiment
+          mots: {
+            rapides: 'Actions rapides', entrer: 'Entrer', descendre: 'Descendre', sur: 'Actions rapides',
+            essentiels: 'Les essentiels', recents: 'Utilisées récemment', vide: 'Tes dernières actions ici s’afficheront sous les essentiels.',
+            instant: 'à l’instant', minutes: 'il y a {n} min', heures: 'il y a {n} h', jours: 'il y a {n} j',
+            sansSkin: 'Aucun skin pour l’instant : les quêtes d’équipement (parachute, véhicules) en donnent.', skins: 'Mes skins',
+          },
+          // Une salle par bâtiment (largeur l, profondeur p) ; `actions` : tout ce qu'on y fait, les essentiels d'abord.
+          // `ligne` : la petite ligne sous le nom, dans les actions rapides.
+          salles: {
+            'nexus-boutique': { lieu: 'nexus-salle-boutique', nom: 'Boutique du Nexus', l: 18, p: 13, actions: [
+              { id: 'objets', nom: 'Objets', ligne: 'Objets de lutteur', icone: 'objets', action: 'presentoir', arg: 'objets' },
+              { id: 'pieces', nom: 'Pièces', ligne: 'Recharger ma bourse', icone: 'pieces', action: 'presentoir', arg: 'pieces' },
+              { id: 'mercato', nom: 'Mercato', ligne: 'Échanger un double', icone: 'mercato', action: 'presentoir', arg: 'mercato' },
+              { id: 'boosters', nom: 'Boosters', ligne: 'Des cartes neuves', icone: 'boosters', action: 'presentoir', arg: 'boosters' },
+              { id: 'offre', nom: 'Offre du jour', ligne: 'Change à minuit', icone: 'offre', action: 'presentoir', arg: 'offre-jour' },
+              { id: 'buffs', nom: 'Buffs', ligne: 'Un coup de pouce sur le tapis', icone: 'buffs', action: 'presentoir', arg: 'buffs' },
+            ] },
+            'nexus-vestiaire': { lieu: 'nexus-salle-vestiaire', nom: 'Vestiaire du Nexus', l: 18, p: 13, actions: [
+              { id: 'tenues', nom: 'Mes tenues', ligne: 'Changer de tenue', icone: 'tenues', action: 'tenues' },
+              { id: 'perso', nom: 'Mon personnage', ligne: 'Son allure, son nom', icone: 'perso', ecran: '#personnage' },
+              { id: 'skins', nom: 'Mes skins', ligne: 'Parachute et véhicules', icone: 'skins', action: 'nexusSkins' },
+            ] },
+            'nexus-reglages': { lieu: 'nexus-salle-reglages', nom: 'Salle de contrôle', l: 18, p: 13, actions: [
+              { id: 'son', nom: 'Le son', ligne: 'Musique, bruitages, vibrations', icone: 'son', action: 'son' },
+              { id: 'compte', nom: 'Mon compte', ligne: 'Compte et sauvegarde', icone: 'compte', action: 'compte' },
+              { id: 'notifs', nom: 'Notifications', ligne: 'Ce qui me prévient', icone: 'notifs', action: 'notifications' },
+              { id: 'vue', nom: 'La vue', ligne: 'La caméra du monde', icone: 'vue', action: 'vue', arg: 'camera' },
+            ] },
+            'nexus-trappe': { lieu: 'nexus-salle-club', nom: 'Club clandestin', l: 18, p: 13, actions: [
+              { id: 'club', nom: 'Mon club', ligne: 'Gérer mon club', icone: 'club', action: 'club' },
+              { id: 'equipe', nom: 'Mon équipe', ligne: 'Mes lutteurs du monde', icone: 'equipe', action: 'equipe' },
+              { id: 'paliers', nom: 'Paliers du club', ligne: 'Les récompenses du club', icone: 'paliers', action: 'club', arg: 'paliers' },
+            ] },
+          } as Record<string, { lieu: string; nom: string; l: number; p: number; actions: { id: string; nom: string; ligne: string; icone: string; ecran?: string; action?: string; arg?: string }[] }>,
+          bar: 'Bienvenue au club clandestin, coach. Ici, sous le Nexus, les équipes de joueurs se retrouvent loin des regards. Bientôt, tu pourras y rejoindre une équipe en ligne et préparer vos combats ensemble.',
+        },
         // Les lieux secrets (Corentin, 17/12/2026) : le Belvédère, tout en haut des gradins derrière un pilier (une
         // plate-forme à `haut` m, son petit escalier caché) ; la Salle des archives, une porte dans le mur de la terrasse,
         // côté place ; le terminal de JARVIS, caché derrière l'arène. Chacun parle quand on s'approche.

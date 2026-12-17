@@ -137,3 +137,24 @@
 }
 .nx-tp-texte small { display: block; margin-top: 8px; font: 700 14px 'Roboto Condensed', sans-serif; color: var(--nx-doux); }
 @media (prefers-reduced-motion: reduce) { .nx-tunnel { animation: none; } .hp-nexus.pose { animation: none; } }
+
+/* Les actions rapides d'un bâtiment du Nexus (17/12/2026, GUIDE-DE-STYLE § 9) : tuiles de 56 px, rond d'or à gauche. */
+.nxr-fiche { max-height: calc(100% - 24px); overflow-y: auto; }
+.nxr-titre { margin: 12px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--nx-or); }
+.nxr-liste { display: flex; flex-direction: column; gap: 8px; }
+.nxr-tuile {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; width: 100%; box-sizing: border-box; padding: 8px 12px;
+  border-radius: 14px; border: 1px solid var(--nx-bord); background: #1a1626; color: #fff; font: inherit; text-align: left; cursor: pointer;
+}
+.nxr-tuile:active { border-color: var(--nx-or); box-shadow: 0 0 12px rgba(232, 182, 76, .35); }
+.nxr-picto {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(180deg, #fff3c4, #f6d27a 45%, #e8902a); box-shadow: 0 2px 0 #000;
+}
+.nxr-picto svg { width: 22px; height: 22px; fill: none; stroke: #1a0f02; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nxr-mots { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.nxr-mots b { font-size: 16px; font-weight: 700; }
+.nxr-mots small { font-size: 12px; color: var(--nx-doux); }
+.nxr-fleche { flex: none; font-size: 22px; color: var(--nx-or); }
+.nxr-vide { margin: 0; font-size: 13px; line-height: 1.4; color: var(--nx-doux); }
+.nxr-fiche .nx-entrer { margin-top: 14px; }

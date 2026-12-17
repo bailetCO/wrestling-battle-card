@@ -142,8 +142,9 @@ export type ActionMonde = 'visiteMonde' | 'metro' | 'areneDefi' | 'areneEquipe' 
   | 'carnet' | 'album' | 'avisVoir' | 'avis' | 'avisEquipe' | 'clubEntrainer' | 'clubFiche'
   // Le parachute (14/12/2026) : l'ascenseur du toit de New York, une quête annexe d'équipement, changer d'allure.
   | 'toit' | 'equipementQuete' | 'equipementSkin'
-  // Le Nexus WBC (16/12/2026) : la fiche d'un stand (`arg` : le stand).
-  | 'nexus';
+  // Le Nexus WBC (16/12/2026) : la fiche d'un stand (`arg` : le stand). Ses bâtiments (17/12/2026) : les actions rapides
+  // et l'entrée dans la salle (`arg` : le bâtiment), la liste des skins du joueur.
+  | 'nexus' | 'nexusRapide' | 'nexusEntrer' | 'nexusSkins';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
 // `arg` : la précision d'une action (le rang d'une réponse ou d'une leçon de l'arbitre).
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string; arg?: string }
@@ -552,7 +553,8 @@ export function humeurMontree(qui: string, humeur: HumeurMonde): HumeurMonde | n
 // La petite fenêtre remplace la bulle (Corentin, 07/12/2026) : elle apparaît toute seule quand le joueur arrive
 // devant un élément, sans figer le personnage, et propose ses choix ; un seul appui ouvre la section. Une porte
 // (Entrer) et un paillasson (Sortir) gardent la bulle, qui agit tout de suite.
-export const ouvreFenetre = (b: Batiment): boolean => !b.interieur && !b.sortie && !b.vers;
+// Un bâtiment du Nexus a un intérieur ET des choix (« Actions rapides », « Entrer ») : sa fenêtre s'ouvre d'abord.
+export const ouvreFenetre = (b: Batiment): boolean => (!b.interieur || !!b.choix?.length) && !b.sortie && !b.vers;
 
 // Les choix de la fenêtre d'un élément : sa liste (`choix`), sinon un seul choix vers son écran (son verbe comme nom).
 // Un personnage qui ne fait que parler, ou un lieu pas encore relié (le port), n'a aucun choix : la croix suffit.

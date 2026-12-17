@@ -136,9 +136,10 @@ test('le lieu du Nexus : le socle, les stands, les bâtiments et la porte du Hal
   for (const b of lieu.objets) if (b.id !== N.secrets.belvedere.id) assert.ok(Math.hypot(b.porte.x, b.porte.z) < N.etages.gradins.de, `${b.nom} : on peut arriver devant`);
   assert.deepEqual(lieu.depart, { x: 0, z: 0 }, 'on apparaît sur le socle du centre');
   const vest = lieu.objets.find((b) => b.id === 'nexus-vestiaire'), regl = lieu.objets.find((b) => b.id === 'nexus-reglages'), bout = lieu.objets.find((b) => b.id === 'nexus-boutique');
-  assert.deepEqual(bout?.choix?.map((c) => c.arg), ['objets', 'pieces'], 'Boutique : ses présentoirs');
-  assert.deepEqual(vest?.choix?.map((c) => c.action ?? c.ecran), ['tenues', '#personnage'], 'Vestiaire : tenues et personnage');
-  assert.deepEqual(regl?.choix?.map((c) => c.action), ['son', 'compte']);
+  for (const b of [bout, vest, regl]) {
+    assert.deepEqual(b?.choix?.map((c) => c.action), ['nexusRapide', 'nexusEntrer'], `${b?.nom} : « Actions rapides » et « Entrer »`);
+    assert.equal(b?.interieur, N.interieurs.salles[b!.id].lieu, `${b?.nom} : sa salle`);
+  }
 });
 
 test('le départ vers le Nexus : un billet, et le tampon « Online » posé une fois, à part des six guichets', async () => {

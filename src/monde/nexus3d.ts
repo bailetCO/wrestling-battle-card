@@ -309,6 +309,23 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
       a.ajouter(g);
       continue;
     }
+    if (b.id === N.club.id) { // la trappe du club clandestin : un cadre d'or au ras du sol, un trou noir, une lueur bordeaux
+      const T0 = S + hauteurNexus(b.x, b.z);
+      boite(b.l, 0.12, b.p, a.mat(C.stand, 0.6), b.x, T0 + 0.06, b.z);
+      for (const k of [-1, 1]) { boite(b.l, 0.08, 0.1, or(0.5), b.x, T0 + 0.16, b.z + k * (b.p / 2 - 0.05), false); boite(0.1, 0.08, b.p, or(0.5), b.x + k * (b.l / 2 - 0.05), T0 + 0.16, b.z, false); }
+      const trou = new THREE.Mesh(new THREE.PlaneGeometry(b.l - 0.5, b.p - 0.5), new THREE.MeshBasicMaterial({ color: 0x050308 }));
+      trou.rotation.x = -Math.PI / 2; a.poser(trou, b.x, T0 + 0.13, b.z, false);
+      const lueur = new THREE.Mesh(new THREE.PlaneGeometry(b.l - 0.9, b.p - 0.9), new THREE.MeshBasicMaterial({ color: 0x8e2436, transparent: true, opacity: 0.45 }));
+      lueur.rotation.x = -Math.PI / 2; a.poser(lueur, b.x, T0 + 0.135, b.z, false);
+      // Le battant relevé, à moitié ouvert : charnière du côté opposé à la porte.
+      const dx = b.porte.x - b.x, dz = b.porte.z - b.z, battant = new THREE.Group(), charniere = new THREE.Group();
+      const planche = new THREE.Mesh(new THREE.BoxGeometry(b.l - 0.4, 0.08, b.p * 0.5), a.mat(0x1a1626, 0.5)); planche.position.set(0, 0, b.p * 0.25);
+      const filet = new THREE.Mesh(new THREE.BoxGeometry(b.l - 0.4, 0.1, 0.06), or(0.5)); filet.position.set(0, 0, b.p * 0.5);
+      charniere.add(planche, filet); charniere.rotation.x = -0.9; charniere.position.z = -(b.p / 2 - 0.2);
+      battant.add(charniere); battant.rotation.y = Math.atan2(dx, dz); battant.position.set(b.x, T0 + 0.2, b.z);
+      a.ajouter(battant);
+      continue;
+    }
     if (b.id === X.plan.id) { // le panneau indicateur : un poteau, une flèche holographique vers chaque lieu
       boite(0.16, b.h, 0.16, a.mat(C.stand, 0.5), b.x, S + b.h / 2, b.z);
       boite(0.3, 0.1, 0.3, or(0.6), b.x, S + b.h + 0.05, b.z, false);
