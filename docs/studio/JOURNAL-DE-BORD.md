@@ -992,3 +992,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   rouge qui n'entoure rien ; préférer une illustration parlante à un schéma ; chaque image doit montrer ce que dit la voix.
 - Outils : `outils/vox-reel/modele-vox-169.html` (16:9, type `schema`, `data-a`), `caler.py` ; côté studio-watw,
   `montage/outils/construire.py` + `chapitres.py` fabriquent plan et son d'un chapitre à partir de repères (ligne, pause).
+
+### 17/12/2026 (nuit) · Studio WATW : hors-série v2 en un seul film
+- Fait : voix 100 % Coco 2 (lignes réécrites sans doute exprimé), avatar au début, après l'intro et à la fin (Intone,
+  91 crédits), 49 nouvelles illustrations faites dans des décors cohérents par pays (photos Facebook relevées par la
+  session JARVIS locale = références de dessin seulement), 12 clips animés, vols sur la carte entre les pays.
+- Erreur et réparation : le modèle Vox gardait tous les plans affichés (juste transparents). Au-delà de ~80 plans la
+  mémoire graphique du navigateur sature et l'écran devient vide. Réparé : `display:none` hors du temps du plan, et
+  `rendu.cjs` / `images.cjs` attendent le décodage des images visibles. À savoir pour tout long film Vox.
+- Vigilance mineurs : un extrait animé de la bande-annonce (sd_neige) finit en gros plan sur le postérieur d'une jeune
+  lutteuse ; associé à la phrase « on s'est pelé les miches », c'était inacceptable → remplacé. Regarder les clips
+  animés jusqu'à leur dernière image, pas seulement la première.
+- Rendu long : par morceaux de 60 s (images → segment mp4 → images effacées) pour ménager le disque.

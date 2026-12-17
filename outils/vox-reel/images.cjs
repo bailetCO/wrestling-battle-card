@@ -5,6 +5,6 @@ const { chromium } = require('playwright'); const { mkdirSync } = require('node:
   p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => m.type()==='error'&&console.log('CONSOLE', m.text()));
   await p.goto(url); await p.evaluate(() => window.pret);
   for (const t of ts.split(',').map(Number)) {
-    await p.evaluate(async (t) => { window.render(t); await Promise.all([...document.images].filter((im) => !im.complete).map((im) => im.decode().catch(() => {}))); }, t);
+    await p.evaluate(async (t) => { window.render(t); await Promise.all([...document.images].filter((im) => !im.complete || (im.checkVisibility && im.checkVisibility())).map((im) => im.decode().catch(() => {}))); }, t);
     await p.screenshot({ path: `${out}/t${t}.jpg`, type: 'jpeg', quality: 90 }); }
   await b.close(); })();

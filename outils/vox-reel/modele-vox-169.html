@@ -220,7 +220,7 @@ window.render=function(t){
  for(const p of PLAN.plans){
   const on=t>=p.a-0.001&&t<p.b, tl=t-p.a;
   const fin=p.reste?0:lin(t,p.b-.35,p.b);             // sortie (reste:true = pas de sortie)
-  const vis=k=>{if(p[k])p[k].style.opacity=on?1:0};
+  const vis=k=>{if(p[k]){p[k].style.opacity=on?1:0;p[k].style.display=on?'':'none'}};
   ['el','ti','pl','ta','an','ci'].forEach(vis);
   if(!on)continue;
   // photo / citation : arrivée en glissant + rotation, léger zoom de l'image
