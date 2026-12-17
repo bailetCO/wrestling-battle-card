@@ -1,6 +1,6 @@
 {
  "titre": "Pièces à joindre — Stands du Nexus WBC",
- "soustitre": "4 illustrations en hologramme 3D (fond transparent), une par stand. Une image par message ChatGPT, dans l'ordre.",
+ "soustitre": "6 illustrations en hologramme 3D (fond transparent), une par stand. Une image par message ChatGPT, dans l'ordre. Nouvelles (17/12) : Dojo de Malik et Tapis Libre.",
  "cle": "wbc-pieces-nexus-stands",
  "fiches": [
   {
@@ -92,6 +92,50 @@
     [
      "Icône du mode (classement)",
      "public/ui/icones/classement-tous.webp"
+    ]
+   ]
+  },
+  {
+   "id": "stand-dojo",
+   "nom": "Dojo de Malik",
+   "groupe": "Stands du Nexus (17/12)",
+   "quoi": "Illustration du stand (fiche + écran du stand)",
+   "sortie": "public/ui/nexus/stand-dojo.webp",
+   "prompt": "Tu vas créer une illustration pour Wrestling Battle Card, un jeu mobile de lutte olympique. Elle sera posée en haut de la fiche d'un stand du « Nexus WBC », le monde virtuel des combats en ligne du jeu (style « Minuit Doré » : nuit noire, or, reflets chromés), et affichée sur l'écran lumineux du stand.\n\nSTYLE : HOLOGRAMME 3D. Une petite scène en volume, faite de lumière, comme projetée au-dessus d'un socle rond lumineux (le socle est un disque fin d'or brillant, vu légèrement de dessus). Rendu 3D propre et net, formes lisibles même en petit. Couleurs : or (#E8B64C, #FFF3C4, #E8902A) pour la lumière, un peu de violet nuit (#171032) dans les ombres, rien d'autre. Fines lignes de balayage horizontales, léger scintillement, contours lumineux, matière un peu translucide.\n\nCADRAGE : format paysage 3:2 (1536 × 1024), fond TRANSPARENT (PNG), pas de sol ni de décor autour du socle, sujet centré avec une marge vide d'environ 10 % sur chaque bord.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun visage de personne réelle.\n\nImages jointes : 1. la fiche d'un stand du Nexus (pour l'ambiance noir et or, ne pas la recopier) ; 2. l'écran de téléportation du Nexus (la grille d'or et la lumière) ; 3. l'icône du mode dans le jeu (pour l'idée du sujet, à transformer en hologramme).\n\nSUJET : le Dojo de Malik, le duel éclair en lutte olympique. Sur le socle, un petit tapis de lutte rond vu légèrement de dessus (cercle central et bord marqués en lignes de lumière), et deux lutteurs holographiques face à face en garde de lutte olympique (dos penché, paumes vers le sol, mains à hauteur du bassin), en maillot de lutte, l'un prêt à attaquer les jambes. Derrière eux, en lumière plus douce, un portique de dojo simple et une petite pile de trois disques de poids. Silhouettes génériques, sans visage détaillé.",
+   "pieces": [
+    [
+     "Fiche d'un stand du Nexus",
+     "outils/pieces-a-joindre/references/nexus-fiche.webp"
+    ],
+    [
+     "Téléportation du Nexus",
+     "outils/pieces-a-joindre/references/nexus-teleportation.webp"
+    ],
+    [
+     "Icône du club (pour l'idée du dojo)",
+     "public/ui/icones/club.webp"
+    ]
+   ]
+  },
+  {
+   "id": "stand-tapis-libre",
+   "nom": "Tapis Libre",
+   "groupe": "Stands du Nexus (17/12)",
+   "quoi": "Illustration du stand (fiche + écran du stand)",
+   "sortie": "public/ui/nexus/stand-tapis-libre.webp",
+   "prompt": "Tu vas créer une illustration pour Wrestling Battle Card, un jeu mobile de lutte olympique. Elle sera posée en haut de la fiche d'un stand du « Nexus WBC », le monde virtuel des combats en ligne du jeu (style « Minuit Doré » : nuit noire, or, reflets chromés), et affichée sur l'écran lumineux du stand.\n\nSTYLE : HOLOGRAMME 3D. Une petite scène en volume, faite de lumière, comme projetée au-dessus d'un socle rond lumineux (le socle est un disque fin d'or brillant, vu légèrement de dessus). Rendu 3D propre et net, formes lisibles même en petit. Couleurs : or (#E8B64C, #FFF3C4, #E8902A) pour la lumière, un peu de violet nuit (#171032) dans les ombres, rien d'autre. Fines lignes de balayage horizontales, léger scintillement, contours lumineux, matière un peu translucide.\n\nCADRAGE : format paysage 3:2 (1536 × 1024), fond TRANSPARENT (PNG), pas de sol ni de décor autour du socle, sujet centré avec une marge vide d'environ 10 % sur chaque bord.\n\nINTERDIT : aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune marque, aucun visage de personne réelle.\n\nImages jointes : 1. la fiche d'un stand du Nexus (pour l'ambiance noir et or, ne pas la recopier) ; 2. l'écran de téléportation du Nexus (la grille d'or et la lumière) ; 3. l'icône du mode dans le jeu (pour l'idée du sujet, à transformer en hologramme).\n\nSUJET : le Tapis Libre, la lutte en déplacement libre sur un grand tapis. Sur le socle, un grand tapis de lutte carré aux coins arrondis, avec son grand cercle de zone de combat et son cercle central en lignes de lumière, vu légèrement de dessus. Au centre, deux lutteurs holographiques en pleine action : l'un plonge en double jambe, l'autre recule les hanches en sprawl pour se défendre. Des traces de mouvement lumineuses derrière leurs pieds montrent qu'ils se déplacent sur tout le tapis. Silhouettes génériques, sans visage détaillé.",
+   "pieces": [
+    [
+     "Fiche d'un stand du Nexus",
+     "outils/pieces-a-joindre/references/nexus-fiche.webp"
+    ],
+    [
+     "Téléportation du Nexus",
+     "outils/pieces-a-joindre/references/nexus-teleportation.webp"
+    ],
+    [
+     "Fond du tapis dans le jeu (pour l'idée du tapis)",
+     "public/ui/fonds/tapis.webp"
     ]
    ]
   }
