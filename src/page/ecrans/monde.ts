@@ -2539,7 +2539,7 @@ function fenetreDe(b: Batiment) {
     const M = REGLES.malik, n = M.parJour - restantsMalik(S.collection.malik, jourDe()), p = palierMalik(S.collection.malik, jourDe());
     // Le duel éclair (17/12/2026) : ses paliers deviennent les niveaux du duel (REGLES.combat3d.duel.malik).
     const force = p ? `${NIVEAUX_DUEL[niveauDuelMalik(S.collection.malik, jourDe())].nom.toLowerCase()}${p.grade > 1 ? `, carte ${p.grade === 2 ? 'Légendaire' : 'Champion du Monde'}` : ''}` : '';
-    const texte = p ? `Moi, c’est Malik, ton adversaire d’entraînement. Un duel éclair sur le tapis : ${REGLES.combat3d.styles[REGLES.combat3d.duel.style].victoirePoints} points ou ${REGLES.combat3d.duel.dureeS} secondes. Chaque victoire : ${M.pieces} pièces, ${M.parJour} fois par jour, et je monte en puissance à chaque fois. Affrontement ${n + 1} sur ${M.parJour} : je suis ${force}. Tu luttes avec ton lutteur.`
+    const texte = p ? `Moi, c’est Malik, ton adversaire d’entraînement. Un duel éclair sur le tapis, en lutte olympique (ou de plage, si tu préfères) : ${REGLES.combat3d.styles.libre.ecart} points d’écart ou ${Math.floor(REGLES.combat3d.duel.reglements.olympique.dureeS / 60)} min ${String(REGLES.combat3d.duel.reglements.olympique.dureeS % 60).padStart(2, '0')}. Chaque victoire : ${M.pieces} pièces, ${M.parJour} fois par jour, et je monte en puissance à chaque fois. Affrontement ${n + 1} sur ${M.parJour} : je suis ${force}. Tu luttes avec ton lutteur.`
       : `Cinq sur cinq, bravo Coach ! Je suis rincé pour aujourd’hui. Reviens demain, on repart de zéro.`;
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte, choix: choix.map((c) => ({ ...c, nom: `${c.nom} · ${n + 1}/${M.parJour}` })) });
   }

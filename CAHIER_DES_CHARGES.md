@@ -2257,6 +2257,10 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   gagne en rareté comme avant. **Mêmes gains** : 25 pièces, 5 victoires payées par jour, la Montre, l'objet rare, l'expérience de Mon
   lutteur, les quêtes (comme un combat rapide). Écran : `src/page/ecrans/malik-duel.ts`. « S'entraîner avec lui » (un lutteur du club)
   reste un combat de cartes contre Malik.
+  **Règlement** (Corentin, 17/12/2026) : au club, le duel se joue par défaut en **lutte olympique** (lutte libre) : mise au sol ou contre
+  2 points, sortie du cercle 1, les deux épaules 4, victoire à **10 points d'écart**, sinon le plus de points au bout d'**1 min 30**
+  (égalité : point en or). La **lutte de plage** (3 points pour gagner, 45 s) reste au choix sur la carte de Malik, et c'est la règle sur
+  le sable (`REGLES.combat3d.duel.reglements`).
 - **Quentin, le champion de la place** : en alerte tant que le joueur ne lui a pas parlé une première fois
   (`REGLES.mystere.premierContact`).
 - **Mercato saisonnier** (codé le 08/12/2026) : un double d'une carte de la collection la plus récente (aujourd'hui : Noël) contre une carte choisie dans la collection Classique (hors cartes cachées) ; on garde toujours au moins un exemplaire de la carte donnée ; la carte Classique arrive **au niveau du double** (Légendaire ou Champion du Monde) : nouvelle, elle arrive à ce niveau ; possédée plus bas, elle monte à ce niveau ; possédée à ce niveau ou plus haut, on reçoit un exemplaire en plus ; **un échange par jour** (`REGLES.mercato.parJour`). Règles : `src/moteur/mercato.ts`, tests : `tests/mercato.test.ts`. L'ancien transfert a disparu de la Boutique ; dans le monde, le marchand « Mercato saisonnier » ouvre ce rayon.

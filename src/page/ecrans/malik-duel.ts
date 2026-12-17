@@ -5,7 +5,7 @@
 // L'écran : ../duel/ecran-duel.ts (le même que la maquette et le duel en ligne).
 import { REGLES } from '../../moteur/config';
 import { creerHasard } from '../../moteur/hasard';
-import { atoutsDeCarte, duelNeuf, NIVEAUX_DUEL, STYLES_DUEL, type EtatDuel, type StyleDuel } from '../../moteur/duel-eclair';
+import { atoutsDeCarte, duelNeuf, NIVEAUX_DUEL, STYLES_DUEL, type EtatDuel, type Reglement, type StyleDuel } from '../../moteur/duel-eclair';
 import { defMalik, finMalik, niveauDuelMalik, palierMalik, restantsMalik } from '../../moteur/malik';
 import { debloquerTenues } from '../../moteur/tenues';
 import { sauver } from '../collection';
@@ -23,7 +23,7 @@ import { ecranMonde, majAffichageMonde } from './monde';
 import { jourDe } from '../club';
 
 const D = REGLES.combat3d.duel, M = REGLES.malik;
-let style: StyleDuel = 'technicien', enCours: { arreter: () => void } | null = null;
+let style: StyleDuel = 'technicien', reglement: Reglement = 'olympique', enCours: { arreter: () => void } | null = null;
 
 /** La carte de Malik pour le prochain duel du jour (ses atouts, son style), et le niveau du duel. null : il est rincé pour aujourd'hui. */
 export function duelMalikDuJour(): { niveau: number; atouts: ReturnType<typeof atoutsDeCarte>; style: StyleDuel; victoire: number } | null {
@@ -32,6 +32,8 @@ export function duelMalikDuJour(): { niveau: number; atouts: ReturnType<typeof a
   return { niveau: niveauDuelMalik(S.collection.malik, jour), atouts: atoutsDeCarte(defMalik(p.grade)), style: REGLES.cerveau.stylesMonde.personnages.malik as StyleDuel, victoire: M.parJour - restantsMalik(S.collection.malik, jour) + 1 };
 }
 
+/** Une durée lisible : « 1 min 30 », « 45 secondes ». */
+const minutes = (d: number) => (d < 60 ? `${d} secondes` : `${Math.floor(d / 60)} min${d % 60 ? ` ${String(d % 60).padStart(2, '0')}` : ''}`);
 /** Qui lutte au club : Mon lutteur, sinon le premier lutteur de l'équipe du monde, sinon le coach (comme les combats du monde). */
 const quiLutte = (): string | null => lutteurParDefaut(S.collection) ?? coachDe(S.collection);
 /** Ce que le joueur apporte au duel : les chiffres de sa carte telle qu'elle lutte dans le monde, et son style. */
@@ -100,17 +102,21 @@ export function ouvrirDuelMalik() {
       },
     });
     const montrerStyles = ecran.groupe('styles', STYLES_DUEL.map((s) => ({ nom: D.styles[s].nom, valeur: s })), () => style, (s) => { style = s; ecran!.el('phrase').textContent = D.styles[s].phrase; });
-    ecran.el('niveaux').hidden = true; ecran.el('nom-niveau').hidden = true;
+    // Le règlement (Corentin, 17/12/2026) : la lutte olympique par défaut au club, la lutte de plage en option.
+    ecran.el('nom-niveau').textContent = 'Le règlement';
+    const montrerReglements = ecran.groupe('niveaux', (['olympique', 'plage'] as Reglement[]).map((r) => ({ nom: r === 'olympique' ? 'Olympique' : 'Plage', valeur: r })), () => reglement, (r) => { reglement = r; accueil(); });
     const accueil = () => {
       const j = duelMalikDuJour(); if (!j) return auClub();
-      ecran!.carte({ sur: 'Maison du club · le dojo', titre: 'Malik', texte: `Un duel éclair : ${REGLES.combat3d.styles[D.style].victoirePoints} points ou ${D.dureeS} secondes. Victoire ${j.victoire} sur ${M.parJour} aujourd'hui : +${M.pieces} pièces. Malik est ${NIVEAUX_DUEL[j.niveau].nom.toLowerCase()}.`, bouton: 'Lutter', second: 'Retour au club' });
+      const R = D.reglements[reglement], regle = R.points ? `${R.nom} : ${REGLES.combat3d.styles[R.style].ecart} points d'écart ou ${minutes(R.dureeS)}` : `${R.nom} : ${REGLES.combat3d.styles[R.style].victoirePoints} points ou ${R.dureeS} secondes`;
+      ecran!.carte({ sur: 'Maison du club · le dojo', titre: 'Malik', texte: `${regle}. Victoire ${j.victoire} sur ${M.parJour} aujourd'hui : +${M.pieces} pièces. Malik est ${NIVEAUX_DUEL[j.niveau].nom.toLowerCase()}.`, bouton: 'Lutter', second: 'Retour au club' });
+      montrerReglements();
       ecran!.el('phrase').textContent = D.styles[style].phrase; montrerStyles();
       ecran!.quitter(auClub, null);
     };
     const lutter = () => {
       const j = duelMalikDuJour(); if (!j) return sortir();
       const moi = monProfilClub(style);
-      const pilote = piloteSolo(duelNeuf(hasard, { niveau: j.niveau, style, atouts: moi.atouts, adversaire: { atouts: j.atouts, style: j.style } }), hasard);
+      const pilote = piloteSolo(duelNeuf(hasard, { reglement, niveau: j.niveau, style, atouts: moi.atouts, adversaire: { atouts: j.atouts, style: j.style } }), hasard);
       ecran!.quitter(() => { pilote.mettre({ phase: 'fini' }); auClub(); }, 'Quitter le duel ? Il ne compte pas.');
       void ecran!.commencer(pilote, premier); premier = false;
     };

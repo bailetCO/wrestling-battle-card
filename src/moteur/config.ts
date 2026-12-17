@@ -3577,6 +3577,13 @@ export const REGLES = {
     //   subies de suite sans marquer.
     // - Styles du joueur : mêmes noms que REGLES.cerveau.styles. Ascendant : la jauge de la Grande Prise (pleine à 100).
     duel: {
+      // Les règlements (Corentin, 17/12/2026) : la lutte de plage (3 points pour gagner, 45 s ; le sable, et l'option de l'entraînement) et la
+      // lutte olympique (lutte libre : 2 points la mise au sol ou le contre, 1 la sortie, 4 les deux épaules, victoire à 10 d'écart, 1 min 30 ;
+      // le duel de Malik au club). `style` : les règles de victoire (REGLES.combat3d.styles) ; `points` : ce que vaut chaque événement.
+      reglements: {
+        plage: { nom: 'Lutte de plage', style: 'plage', dureeS: 45, points: null },
+        olympique: { nom: 'Lutte olympique', style: 'libre', dureeS: 90, points: { chute: 2, sortie: 1, plaque: 4 } },
+      } as Record<'plage' | 'olympique', { nom: string; style: string; dureeS: number; points: { chute: number; sortie: number; plaque: number } | null }>,
       style: 'plage', dureeS: 45, premiereS: 1, presqueS: 0.25, rouge: 0.36, pic: 0.68, eclatS: 0.16,
       zones: { tete: ['tour-de-hanche'], bras: ['bras-roule'], taille: ['souleve'], jambes: ['double-jambe', 'simple-jambe'] } as Record<'tete' | 'bras' | 'taille' | 'jambes', readonly string[]>,
       prises: {
