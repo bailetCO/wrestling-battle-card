@@ -46,11 +46,21 @@ function raconter(ev: Evenement[]) {
 
 // ---------- Le joystick et les boutons ----------
 const manche = id('manche'), socle = id('socle'), pouce = id('pouce'), baton = { x: 0, y: 0, doigt: -1, ox: 0, oy: 0 }, RAYON = 46;
-const poserSocle = (x: number, y: number) => { const b = manche.getBoundingClientRect(); socle.style.left = `${x - b.left - 56}px`; socle.style.bottom = 'auto'; socle.style.top = `${y - b.top - 56}px`; };
-manche.addEventListener('pointerdown', (x) => { if (baton.doigt !== -1) return; x.preventDefault(); baton.doigt = x.pointerId; baton.ox = x.clientX; baton.oy = x.clientY; baton.x = baton.y = 0; manche.setPointerCapture(x.pointerId); poserSocle(x.clientX, x.clientY); socle.classList.add('tenu'); });
+// Téléphone debout : la page est couchée d'un quart de tour (on joue toujours à l'horizontale, même si l'application ne tourne pas).
+let couche = false;
+function orienter() {
+  const L = document.body.clientWidth, H = document.body.clientHeight;
+  couche = L < H && L <= 600; document.documentElement.classList.toggle('couche', couche);
+  page.style.width = couche ? `${H}px` : ''; page.style.height = couche ? `${L}px` : ''; page.style.transform = couche ? `translateX(${L}px) rotate(90deg)` : '';
+}
+addEventListener('resize', orienter); orienter();
+/** Le doigt, dans le repère de la page (couchée ou non). */
+const lieu = (x: PointerEvent) => { const b = document.body.getBoundingClientRect(); return couche ? { x: x.clientY - b.top, y: document.body.clientWidth - (x.clientX - b.left) } : { x: x.clientX - b.left, y: x.clientY - b.top }; };
+const poserSocle = (x: number, y: number) => { socle.style.left = `${x - manche.offsetLeft - 56}px`; socle.style.bottom = 'auto'; socle.style.top = `${y - manche.offsetTop - 56}px`; };
+manche.addEventListener('pointerdown', (x) => { if (baton.doigt !== -1) return; x.preventDefault(); const p = lieu(x); baton.doigt = x.pointerId; baton.ox = p.x; baton.oy = p.y; baton.x = baton.y = 0; manche.setPointerCapture(x.pointerId); poserSocle(p.x, p.y); socle.classList.add('tenu'); });
 manche.addEventListener('pointermove', (x) => {
   if (x.pointerId !== baton.doigt) return;
-  let dx = x.clientX - baton.ox, dy = x.clientY - baton.oy; const d = Math.hypot(dx, dy);
+  const p = lieu(x); let dx = p.x - baton.ox, dy = p.y - baton.oy; const d = Math.hypot(dx, dy);
   if (d > RAYON) { dx *= RAYON / d; dy *= RAYON / d; }
   baton.x = dx / RAYON; baton.y = -dy / RAYON; pouce.style.transform = `translate(${dx}px, ${dy}px)`;
 });
