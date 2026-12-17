@@ -1101,7 +1101,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   let animNexus: ((t: number, x: number, z: number, y: number) => void) | null = null; // la lumière qui court sur ses chemins
   function construireNexus(lieu: Lieu) {
     dehors = false;
-    animNexus = dessinerNexus(lieu, { scene, sol: SOL, mat, poser, ajouter: (o) => decor.add(o), element: (id) => { courant = id; } }, visibles());
+    animNexus = dessinerNexus(lieu, { scene, sol: SOL, mat, poser, ajouter: (o) => decor.add(o), element: (id) => { courant = id; }, rendu }, visibles());
   }
 
   // ---------- Personnage (provisoire : une capsule, et un petit repère qui montre où il regarde) ----------

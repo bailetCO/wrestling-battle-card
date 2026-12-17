@@ -1105,3 +1105,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   à l'étage du joueur) et les 3 lieux secrets (Belvédère à 8,5 m, Salle des archives, terminal de JARVIS), qui parlent quand
   on s'approche. **Leçon (TypeScript)** : une variable `let` lue par la boucle de la scène doit être déclarée avant le premier
   chargement du lieu, sinon le jeu plante au démarrage (vérifié : déclarée ligne 1101, premier chargement ligne 1716).
+- Corrections de Corentin puis **étape 3** : place agrandie (rayon 20 m), deux tapis holo en diagonale, chemins en lignes
+  blanches continues (larges vers les lieux principaux, fines ailleurs) avec des éclats qui filent dessus, et le sol : grille
+  d'or seulement dans un cercle de 4 m autour du joueur (un disque qui le suit, dessiné par un petit programme de carte
+  graphique, calé sur le monde), sol noir lisse avec reflets légers (une image du décor prise une fois au chargement).
+  **Leçon (essais)** : un défaut vu sur une seule photo peut venir de l'endroit choisi (le bord d'une terrasse) : refaire la
+  photo ailleurs avant de corriger.

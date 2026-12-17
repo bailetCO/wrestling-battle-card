@@ -4415,6 +4415,11 @@ export const REGLES = {
           bornes: [{ x: -5.4, z: -20.3 }, { x: 5.4, z: -20.3 }, { x: -5, z: 25.5 }, { x: 5, z: 25.5 }] as { x: number; z: number }[],
           tapis: [{ x: -8.5, z: -8.5, rayon: 4 }, { x: 8.5, z: 8.5, rayon: 4 }] as { x: number; z: number; rayon: number }[], // deux tapis, en diagonale (Corentin, 17/12/2026)
         },
+        // Le sol (Corentin, 17/12/2026, étape 3) : la grille d'or n'apparaît que dans un cercle de `grille.rayon` m autour du
+        // joueur (fondu sur `fondu` m, une ligne tous les `pas` m) ; ailleurs, un sol noir lisse qui reflète très légèrement
+        // le ciel et le décor (`reflet` : métal, rugosité, force ; `taille` : la finesse de l'image des reflets, prise une
+        // fois au chargement depuis `hauteur` m au-dessus du socle).
+        sol: { grille: { rayon: 4, fondu: 1.6, pas: 1, opacite: 0.75 }, reflet: { metal: 0.85, rugosite: 0.12, force: 1.3, taille: 128, hauteur: 2 } },
         // Les couleurs de la place (Minuit Doré) : fond, ciel, grille, soleil, lueur des stands.
         couleurs: { fond: 0x07060f, ciel: 0x171032, horizon: 0x6b3a12, grille: 0xe8b64c, soleilHaut: '#fff3c4', soleilBas: '#e8902a', stand: 0x1a1626, or: 0xe8b64c },
       },

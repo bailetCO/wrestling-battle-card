@@ -15,6 +15,7 @@ export interface AtelierNexus {
   poser: (m: THREE.Mesh, x: number, y: number, z: number, ombres?: boolean) => THREE.Mesh;
   ajouter: (o: THREE.Object3D) => void; // dans le décor du lieu (retiré au prochain lieu)
   element: (id: string | null) => void;
+  rendu?: THREE.WebGLRenderer; // pour prendre l'image des reflets du sol (une fois)
 }
 
 /** Une petite toile dessinée une fois (soleil, flèches, tapis), en texture. */
@@ -33,25 +34,35 @@ const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
 /** Dessine le Nexus ; rend l'animation à appeler à chaque image (la lumière qui court sur les chemins). */
 export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Batiment[]): (t: number, x: number, z: number, y: number) => void {
-  const N = REGLES.hall.online.nexus, C = N.couleurs, X = N.decor, S = a.sol, T0 = N.etages.terrasse.de;
+  const N = REGLES.hall.online.nexus, C = N.couleurs, X = N.decor, S = a.sol;
   const or = (lueur = 0.25) => a.mat(C.or, 0.35, lueur);
   const boite = (l: number, h: number, p: number, m: THREE.Material, x: number, y: number, z: number, ombres = true) => a.poser(new THREE.Mesh(new THREE.BoxGeometry(l, h, p), m), x, y, z, ombres);
   a.scene.background = new THREE.Color(C.ciel);
   a.scene.fog = new THREE.Fog(C.fond, 70, 220);
 
   // ---------- Le sol, la grille, le bord de la place ----------
-  const sol = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), a.mat(C.fond, 0.95));
+  // Un sol noir lisse : il reflète le ciel et le décor (l'image des reflets est prise à la fin du dessin).
+  const R0 = N.sol.reflet, matSol = new THREE.MeshStandardMaterial({ color: C.fond, metalness: R0.metal, roughness: R0.rugosite, envMapIntensity: R0.force });
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), matSol);
   sol.rotation.x = -Math.PI / 2;
   a.poser(sol, 0, S - 0.01, 0, false);
-  const grille = (taille: number, cases: number, opacite: number, y: number) => {
-    const g = new THREE.GridHelper(taille, cases, C.grille, C.grille);
-    (g.material as THREE.LineBasicMaterial).transparent = true;
-    (g.material as THREE.LineBasicMaterial).opacity = opacite;
-    g.position.y = S + y;
-    a.ajouter(g);
-  };
-  grille(300, 75, 0.3, 0.01);
-  grille(T0 * 2, T0, 0.55, 0.02); // la place
+  // La grille d'or : seulement autour du joueur (un disque qui le suit, la grille reste calée sur le monde).
+  const GR = N.sol.grille, matGrille = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+    uniforms: { couleur: { value: new THREE.Color(C.grille) }, centre: { value: new THREE.Vector2() }, rayon: { value: GR.rayon }, fondu: { value: GR.fondu }, pas: { value: GR.pas }, opacite: { value: GR.opacite } },
+    vertexShader: 'varying vec3 vM; void main() { vec4 m = modelMatrix * vec4(position, 1.0); vM = m.xyz; gl_Position = projectionMatrix * viewMatrix * m; }',
+    fragmentShader: `uniform vec3 couleur; uniform vec2 centre; uniform float rayon, fondu, pas, opacite; varying vec3 vM;
+      void main() {
+        vec2 q = vM.xz / pas, g = abs(fract(q - 0.5) - 0.5) / fwidth(q);
+        float ligne = 1.0 - min(min(g.x, g.y), 1.0), d = distance(vM.xz, centre);
+        float a = ligne * (1.0 - smoothstep(rayon - fondu, rayon, d)) * opacite;
+        if (a < 0.01) discard;
+        gl_FragColor = vec4(couleur, a);
+      }`,
+  });
+  const disque = new THREE.Mesh(new THREE.CircleGeometry(GR.rayon + 0.2, 48), matGrille);
+  disque.rotation.x = -Math.PI / 2; disque.renderOrder = 2;
+  a.ajouter(disque);
 
   // ---------- Les étages (plan « Les Terrasses ») : terrasse en anneau, arène, escaliers, gradins ----------
   {
@@ -361,10 +372,21 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
   }
   a.element(null);
 
+  // Les reflets du sol : une image du décor tout autour, prise une fois depuis le socle (léger pour le téléphone).
+  if (a.rendu) {
+    const cible = new THREE.WebGLCubeRenderTarget(R0.taille), cam = new THREE.CubeCamera(0.5, 500, cible);
+    cam.position.set(0, S + R0.hauteur, 0);
+    sol.visible = false; disque.visible = false;
+    try { cam.update(a.rendu, a.scene); matSol.envMap = cible.texture; matSol.needsUpdate = true; } catch { /* pas de reflets : le sol reste lisse */ }
+    sol.visible = true; disque.visible = true;
+  }
+
   // La lumière qui court : les chemins proches du joueur s'allument point après point vers leur destination.
   const EC = N.chemins.eclat;
   return (t, x, z, y) => {
     if (tourne) tourne.rotation.y = t * 1.2;
+    disque.position.set(x, S + y + 0.05, z); // la grille suit le joueur, à son étage
+    matGrille.uniforms.centre.value.set(x, z);
     for (const c of traces) {
       const actif = cheminAllume(c.pts, x, z, y);
       c.mat.opacity = actif ? EC.opaciteActive : N.chemins.opacite;

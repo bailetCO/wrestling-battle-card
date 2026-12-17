@@ -249,6 +249,9 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
 - **Les lieux secrets** : le Belvédère (plate-forme à rambarde d'or au sommet des gradins, derrière un pilier, son petit
   escalier caché), la Salle des archives (une porte sombre au liseré d'or dans le mur de la terrasse, une lueur au fond),
   le terminal de JARVIS (colonne sombre, écran cyan, petit hologramme cyan qui tourne).
+- **Le sol (étape 3, 17/12/2026)** : la grille d'or n'apparaît que dans un cercle de 4 m autour du joueur, à son étage,
+  avec un fondu sur 1,6 m (elle reste calée sur le monde) ; ailleurs, un sol noir lisse et brillant qui reflète très
+  légèrement le ciel, le soleil, les piliers et le décor (image des reflets prise une fois au chargement).
 
 ---
 
@@ -284,3 +287,4 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
 - 17/12/2026 : relief et décor du Nexus (§ 9).
 - 17/12/2026 : la Place ronde du Nexus (§ 9).
 - 17/12/2026 : les Terrasses du Nexus (§ 9).
+- 17/12/2026 : chemins en lignes blanches, place agrandie, sol à grille autour du joueur et reflets (§ 9).
