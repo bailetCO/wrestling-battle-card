@@ -16,6 +16,7 @@ import { maintenant } from '../heure';
 import { ameliorationNoel, devoileeLe, etoileNoel, evenementNoelEnCours, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
 import { evenementNemeaEnCours, marquesVisibles, quetesDeCarte } from '../marques';
+import { mentionPub } from '../stats-marques';
 import { beachVisible, cartesBeachVisibles, evenementBeachEnCours, finBeach, quetesBeach } from '../beach';
 import { estAdmin } from '../dev';
 import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_BEACH, TOTAL_NY, TOTAL_CLASSIQUE, TOTAL_MARQUES, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
@@ -373,6 +374,7 @@ function contenuMarques(): string {
   return `
     <section class="groupe serie-marques">
       <h2><img class="titre-serie" src="${IMAGES_MARQUES}nemea-logo.webp" alt=""> Marques &amp; Sponsors <small>${n}/${CARTES_MARQUES.length} cartes</small></h2>
+      ${mentionPub('nemea')}
       <p class="note">Les cartes de nos marques partenaires. <b>Nemea</b> : ${etat} Chaque quête réussie donne un exemplaire de sa carte et un objet Nemea ; avec les 5, ta carte monte Champion du Monde par la fusion.</p>
       ${blocs}
       ${enCours || (avant && estAdmin()) ? `<div class="stand-nemea"><p><span class="badge-nemea">Nemea</span> <b>Stand Nemea</b> : objets Nemea I (${EVENEMENT_NEMEA.objets.stand[1]} pièces) et II (${EVENEMENT_NEMEA.objets.stand[2]} pièces), jusqu'au ${dateCourte(EVENEMENT_NEMEA.fin)}, dans la Boutique (Objets de lutteur, onglet Nemea). Chaque quête donne aussi un objet Nemea.${avant ? ' <small>(aperçu administrateur)</small>' : ''}</p><button class="achat" data-stand-nemea>Ouvrir le stand</button></div>` : ''}

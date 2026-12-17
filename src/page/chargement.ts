@@ -10,6 +10,7 @@ import { REGLES } from '../moteur';
 import { jourParis, prochainePhrase } from './phrases-chargement';
 import { evenementNemeaEnCours, evenementNemeaFini, marquesVisibles } from './marques';
 import { maintenant } from './heure';
+import { textePub } from './stats-marques';
 import { estAdmin } from './dev';
 
 const C = REGLES.chargement;
@@ -38,11 +39,24 @@ export function phaseNemeaDuJour(): PhaseNemea {
   try { admin = estAdmin(); } catch { /* pas encore de session */ }
   return phaseNemea(jourParis(maintenant()), admin);
 }
+// Mention « Publicité » (15/12/2026) : sur les fonds Nemea, et sur les trois de Corentin où l'on voit des chaussures Nemea.
+export const fondPublicitaire = (nom: string) => nom.startsWith('nemea-') || ['coach-salle', 'jeune-competition', 'cocoach-plage'].includes(nom);
+function majMention(ecran: HTMLElement, nom: string) {
+  let m = ecran.querySelector<HTMLElement>('.ch-pub');
+  if (!fondPublicitaire(nom)) { m?.remove(); return; }
+  if (m) return;
+  m = document.createElement('span');
+  m.className = 'ch-pub';
+  m.textContent = textePub('nemea');
+  ecran.append(m);
+}
 const adresseFond = (nom: string) => `${IMAGES}ui/chargement/${nom}.webp`;
 
 // Fait défiler les illustrations de l'écran (fondu entre deux images superposées).
 function defiler(ecran: HTMLElement, fonds: string[]): ReturnType<typeof setInterval> | null {
   const a = ecran.querySelector<HTMLImageElement>('#chargement-img');
+  const depart = a && fonds.find((f) => a.src.includes(`/${f}.webp`));
+  if (depart) majMention(ecran, depart);
   if (!a || fonds.length < 2) return null;
   const b = a.cloneNode() as HTMLImageElement;
   b.removeAttribute('id');
@@ -53,12 +67,13 @@ function defiler(ecran: HTMLElement, fonds: string[]): ReturnType<typeof setInte
   let visible = a, cache = b;
   return setInterval(() => {
     i = (i + 1) % fonds.length;
-    cache.src = adresseFond(fonds[i]);
+    const nom = fonds[i];
+    cache.src = adresseFond(nom);
     // Audit B7 (30/11/2026) : le fondu ne commence qu'une fois la nouvelle image prête (avant, il
     // pouvait montrer deux images à moitié, ou une image encore en chargement).
     const [entrant, sortant] = [cache, visible];
     [visible, cache] = [cache, visible];
-    void entrant.decode().catch(() => {}).then(() => { entrant.classList.remove('ch-cache'); sortant.classList.add('ch-cache'); });
+    void entrant.decode().catch(() => {}).then(() => { entrant.classList.remove('ch-cache'); sortant.classList.add('ch-cache'); majMention(ecran, nom); });
   }, C.defilementMs);
 }
 

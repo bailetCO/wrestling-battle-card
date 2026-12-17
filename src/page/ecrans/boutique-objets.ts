@@ -23,6 +23,8 @@ import { S, echap } from './commun';
 import { icone } from './icones';
 import { JETON } from './marche-noel';
 import { iconeObjet } from './objets';
+import { marqueDuStand, mentionPub } from '../stats-marques';
+import { noterAchatStand, noterVisiteStand } from './stats';
 
 export type OngletObjets = 'classique' | 'nemea' | 'noel' | 'yalouz';
 let onglet: OngletObjets = 'classique';
@@ -120,6 +122,7 @@ export function blocBoutiqueObjets(jour: string): string {
     <h2 class="ruban">Objets de lutteur</h2>
     <nav class="onglets-classement onglets-objets" role="tablist">${boutons}</nav>
     <p class="note">Un objet acheté va dans ton inventaire : pose-le depuis la fiche d'une carte (Collection).</p>
+    ${marqueDuStand(onglet) ? mentionPub(marqueDuStand(onglet)!) : ''}
     ${contenu}
   </section>`;
 }
@@ -129,8 +132,11 @@ export function brancherBoutiqueObjets(racine: ParentNode, jour: string, refaire
   const apres = (pb: string | null, id: string) => {
     if (pb) return refaire(`<p class="alerte marge">${echap(pb)}</p>`);
     sauver(S.collection);
+    if (marqueDuStand(onglet)) noterAchatStand(id);
     succes(id);
   };
+  const marque = marqueDuStand(onglet);
+  if (marque && ongletActif(onglet, jour)) noterVisiteStand(marque, 'boutique');
   racine.querySelectorAll<HTMLButtonElement>('[data-onglet-objets]').forEach((b) => b.addEventListener('click', () => {
     choisirOngletObjets(b.dataset.ongletObjets as OngletObjets);
     const y = window.scrollY; refaire(); window.scrollTo(0, y);

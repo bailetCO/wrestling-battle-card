@@ -8,6 +8,8 @@
 
 import { ouvrirFicheJoueur } from './fiche-joueur';
 import { ETAPES } from '../histoire';
+import { nomObjet } from '../objets';
+import { EVENEMENTS_MARQUES, MARQUES_PARTENAIRES, analyserMarques, type BilanMarque } from '../stats-marques';
 import { PasAdmin, analyser, lireFiches, type Tableau } from '../tableau';
 import { S, app, echap, enTete } from './commun';
 import { icone } from './icones';
@@ -577,6 +579,17 @@ function rendu(t: Tableau): string {
     ${liste('Tous les joueurs : quête en cours', 'Où en est chaque joueur à son dernier passage.', t.quetesActuelles, nomQuete)}`;
 }
 
+// Marques partenaires (15/12/2026) : les chiffres à donner dans un bilan de partenariat.
+function blocMarques(l: BilanMarque[]): string {
+  const n = (x: number, mot: string) => `<b>${x}</b> ${mot}${x > 1 ? 's' : ''}`;
+  return `<section class="bloc tb-bloc tb-marques"><h2>Stands des marques</h2>
+    <p class="note">Comptés depuis la version 0.129.2, seulement pour les joueurs de 15 ans ou plus qui ont dit oui : le vrai total est plus grand. Tes propres essais ne comptent pas.</p>
+    ${l.map((m) => `<h3>${MARQUES_PARTENAIRES[m.marque]}</h3>
+      <p>${n(m.visites, 'visite')} (${n(m.visiteurs, 'joueur')}) · ${n(m.achats, 'objet')} pris (${n(m.acheteurs, 'joueur')}) · ${n(m.combats, 'combat')} avec un objet porté (${n(m.porteurs, 'joueur')})</p>
+      ${m.objets.length ? `<p class="note">Objets les plus pris : ${m.objets.slice(0, 5).map(([id, k]) => `${echap(nomObjet(id))} (${k})`).join(', ')}.</p>` : ''}
+      ${m.jours.length ? `<p class="note">Visites par jour : ${m.jours.slice(-15).map(([j, k]) => `${j.slice(8)}/${j.slice(5, 7)} : ${k}`).join(' · ')}.</p>` : ''}`).join('')}</section>`;
+}
+
 export function ecranTableau() {
   S.partie = null;
   app.innerHTML = `<main class="sous-menu">${enTete('Tableau de bord', 'Abandons et retours des joueurs (statistiques anonymes).')}<div class="zone-publication"></div><div class="zone-questions-jarvis"></div><div class="zone-signalements"></div><div class="zone-alertes"></div><div class="zone-sujets"></div><div class="zone-photos"></div><div class="zone-photos-acceptees"></div><div class="zone-collection-photos"></div><div class="zone-noel"></div><div class="zone-dates-evenements"></div><div class="zone-beach"></div><div class="zone-tournoi-admin"></div><div class="zone-instagram-admin"></div><div class="zone-annonces-chat"></div><div class="zone-cadeaux-evt"></div><div class="zone-en-ligne"></div><div class="zone-classes"></div><div class="zone-visites"></div><div class="zone-joueurs"></div><div class="zone-tableau"><p class="note marge">Chargement…</p></div></main>`;
@@ -627,6 +640,9 @@ export function ecranTableau() {
   void pret.then(() => lirePhotosEnAttente()).then((p) => { if (zonePhotos.isConnected) remplirPhotos(zonePhotos, p); }).catch((e) => {
     if (zonePhotos.isConnected && !(e instanceof PasAdminPhotos)) zonePhotos.innerHTML = '<section class="bloc tb-bloc"><h2>Photos à vérifier</h2><p class="note">Lecture impossible pour le moment.</p></section>';
   });
+  const zoneMarques = document.createElement('div');
+  zone.after(zoneMarques);
+  void pret.then(() => lireFiches(20_000, EVENEMENTS_MARQUES)).then((f) => { if (zoneMarques.isConnected) zoneMarques.innerHTML = blocMarques(analyserMarques(f)); }).catch(() => { /* pas administrateur : déjà dit plus haut */ });
   const aujourdhui = new Date().toISOString().slice(0, 10);
   void pret.then(() => lireFiches()).then((f) => { if (zone.isConnected) zone.innerHTML = rendu(analyser(f, aujourdhui)); }).catch((e) => {
     if (!zone.isConnected) return;

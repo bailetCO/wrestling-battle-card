@@ -306,11 +306,25 @@ export class Duel {
   private dernierAmi: Presence | null = null;
   private debutTour: { t: number; m: number; quand: number } | null = null;
   private remplacementEnCours = '';
+  // Ne jamais remplacer un ami qui m'attend (15/12/2026) : quand il a déjà choisi, son délai repart de mon dernier
+  // geste (c'est à partir de là qu'il doit répondre) ; et il ne compte que si mon téléphone était éveillé et connecté
+  // (sinon je juge sur des informations périmées). `absentAuTour` : le délai est passé, le jeu joue ce tour à sa place.
+  private dernierGeste = 0;
+  private eveilleDepuis = 0;
+  private pouls: number | null = null;
+  private battement: ReturnType<typeof setInterval>;
+  private absentAuTour = '';
   private syncPrete = false;
   private syncMinuterie: ReturnType<typeof setTimeout> | undefined;
   private minuterie: ReturnType<typeof setTimeout> | undefined;
   horloge: () => number = () => Date.now();
-  delais = { premier: (REGLES.chrono.action + 10) * 1000, suivant: REGLES.chrono.action * 1000, facteurSequence: REGLES.chrono.sequence / REGLES.chrono.action, sync: 1500 };
+  delais = { premier: (REGLES.chrono.action + 10) * 1000, suivant: REGLES.chrono.action * 1000, facteurSequence: REGLES.chrono.sequence / REGLES.chrono.action, sync: 1500, veille: REGLES.chrono.veille * 1000 };
+  // Note si l'application dormait ou était hors ligne : le délai de l'ami repart alors de maintenant.
+  private prendrePouls() {
+    const maintenant = this.horloge();
+    if (!this.salle.connecte() || (this.pouls !== null && maintenant - this.pouls > this.delais.veille)) this.eveilleDepuis = maintenant;
+    this.pouls = maintenant;
+  }
   private reveiller(quand: number) {
     clearTimeout(this.minuterie);
     this.minuterie = setTimeout(() => this.avancer(), Math.max(0, quand - this.horloge()) + 20);
@@ -359,6 +373,8 @@ export class Duel {
     this.ident.au = this.moiP.au;
     this.vue = this.vueVide();
     this.arret = salle.surChangement(() => this.avancer());
+    this.battement = setInterval(() => this.prendrePouls(), 1000);
+    (this.battement as { unref?: () => void }).unref?.();
     this.publier();
     queueMicrotask(() => this.avancer());
   }
@@ -392,6 +408,8 @@ export class Duel {
 
   fermer() {
     this.arret();
+    clearInterval(this.battement);
+    clearTimeout(this.minuterie);
     this.salle.quitter();
   }
 
@@ -497,6 +515,7 @@ export class Duel {
 
   private maj(patch: Partial<Presence>) {
     this.moiP = { ...this.moiP, ...patch };
+    this.dernierGeste = this.horloge();
     this.publier();
     this.avancer();
   }
@@ -565,6 +584,7 @@ export class Duel {
 
   // Recalcule tout à partir des deux présences. Appelé à chaque changement.
   avancer(): void {
+    this.prendrePouls();
     if (this.enCours) return;
     this.corrigerRole();
     const v = this.vueVide();
@@ -816,18 +836,8 @@ export class Duel {
     const amiRev = amiFini ? { c: ami.h[t], s: '' } : ami.t === t ? ami.rev : null;
     const amiAp = ami.t === t ? ami.ap : null;
 
-    const bloque = !amiFini; // parti, ou présent mais qui ne joue plus (application en arrière-plan)
-    const dejaRemplace = moi.rmp?.[String(t - 1)] !== undefined && ami.h.length < t;
-    const finDelai = this.debutTour!.quand + (dejaRemplace ? this.delais.suivant : this.delais.premier) * (ench ? this.delais.facteurSequence : 1);
-    if (bloque && this.horloge() < finDelai) {
-      this.reveiller(finDelai); // on revient voir à la fin du délai
-      if (!amiEng) {
-        v.attente = amiParti ? 'Ton adversaire a quitté le combat : le jeu jouera à sa place…' : 'Ton ami choisit son action…';
-        return this.emettre(v);
-      }
-    }
-    if (bloque && this.horloge() >= finDelai) {
-      // Ami parti ou bloqué (01/12/2026) : à la fin du délai, le jeu joue à sa place (comme l'ordinateur).
+    // Ami parti ou bloqué (01/12/2026) : à la fin du délai, le jeu joue à sa place (comme l'ordinateur).
+    const jouerASaPlace = (): void => {
       const codeAmi = codeRemplacement(etat, amiJ, graine, t);
       if (initMoi && !moi.rev) {
         const choixAmi = ench ? decoderSequence(codeAmi) : [decoder(codeAmi)];
@@ -854,15 +864,31 @@ export class Duel {
       }
       this.secret = null;
       this.maj({ h: [...moi.h, monCode], rmp: { ...(moi.rmp ?? {}), [String(t)]: codeAmi } });
-      return;
-    }
+    };
+    // Le combat attend un geste de l'ami (parti, ou présent mais qui ne joue plus : application en arrière-plan).
+    // C'est le seul chemin qui mène au remplacement : un ami qui a fait sa part et qui m'attend n'est jamais remplacé.
+    const cleTour = `${moi.m}:${t}`;
+    const attendreAmi = (texte: string): void => {
+      if (!amiFini) {
+        const dejaRemplace = moi.rmp?.[String(t - 1)] !== undefined && ami.h.length < t;
+        const depuis = Math.max(this.debutTour!.quand, this.eveilleDepuis, amiEng && !amiParti ? this.dernierGeste : 0);
+        const finDelai = depuis + (dejaRemplace ? this.delais.suivant : this.delais.premier) * (ench ? this.delais.facteurSequence : 1);
+        if (this.horloge() >= finDelai) {
+          this.absentAuTour = cleTour;
+          return jouerASaPlace();
+        }
+        this.reveiller(finDelai); // on revient voir à la fin du délai
+      }
+      v.attente = texte;
+      return this.emettre(v);
+    };
+    // Délai déjà passé ce tour-ci (j'ai pu voir l'action calculée avec la Vision de jeu) : on va au bout.
+    if (this.absentAuTour === cleTour && !amiFini) return jouerASaPlace();
+    if (!amiEng) return attendreAmi(amiParti ? 'Ton adversaire a quitté le combat : le jeu jouera à sa place…' : 'Ton ami choisit son action…');
 
     // Initiative
     if (initMoi && !moi.rev) {
-      if (!amiAp) {
-        v.attente = 'Ton ami prépare ses deux actions possibles…';
-        return this.emettre(v);
-      }
+      if (!amiAp) return attendreAmi('Ton ami prépare ses deux actions possibles…');
       v.initiative = amiAp.map(actionDuCode);
       return this.emettre(v);
     }
@@ -872,18 +898,12 @@ export class Duel {
       this.maj({ ap: ap.map(codeAction) });
       return;
     }
-    if (initAmi && !moi.rev && !amiRev) {
-      v.attente = 'Ton ami a la Vision de jeu : il décide de garder ou de changer son action…';
-      return this.emettre(v);
-    }
+    if (initAmi && !moi.rev && !amiRev) return attendreAmi('Ton ami a la Vision de jeu : il décide de garder ou de changer son action…');
     if (!moi.rev) {
       this.maj({ rev: { c: secret.seq ? coderSequence(secret.seq) : coder(secret.choix), s: secret.sel } });
       return;
     }
-    if (!amiRev) {
-      v.attente = 'Ton ami dévoile son action…';
-      return this.emettre(v);
-    }
+    if (!amiRev) return attendreAmi('Ton ami dévoile son action…');
 
     // Vérification de l'empreinte de l'ami (sauf s'il avait la Vision de jeu : il pouvait changer).
     // Le calcul est asynchrone : pendant ce temps, l'ami peut publier du nouveau (pile ou face,
@@ -904,12 +924,13 @@ export class Duel {
       }
       if (!this.empreinteOk) this.noterDesaccord(v);
     }
-    this.resoudre(etat, hasard, t, moi, amiRev.c, v, jouerT);
+    this.resoudre(t, moi, amiRev.c, v, jouerT, attendreAmi);
   }
 
   private resoudre(
-    _etat: EtatCombat, _h: HasardRejouable, t: number, moi: Presence, codeAmi: number, v: Vue,
+    t: number, moi: Presence, codeAmi: number, v: Vue,
     jouerT: (t: number, code0: number, code1: number, garder?: boolean) => EtatCombat,
+    attendreAmi: (texte: string) => void,
   ) {
     const monCode = moi.rev!.c;
     try {
@@ -921,9 +942,7 @@ export class Duel {
           this.faceCle = err.cle;
           if (v.enchainement) v.maSequence = decoderSequence(monCode);
           else v.monChoix = decoder(monCode);
-        } else {
-          v.attente = 'Ton ami annonce pile ou face…';
-        }
+        } else return attendreAmi('Ton ami annonce pile ou face…');
         return this.emettre(v);
       }
       // Choix impossible (action que la carte n'a pas, par exemple) : on s'arrête là, sans planter.
