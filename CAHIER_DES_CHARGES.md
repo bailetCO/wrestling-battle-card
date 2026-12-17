@@ -3239,8 +3239,11 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     point), parfois **contrée (2 points)** si le défenseur est bien en équilibre (simple jambe, arraché : les seuls contres filmés où
     celui qui marque ne tombe pas le premier sur le dos). On peut aussi s'écarter pendant l'élan : l'attaque part dans le vide.
   - **Réglage « À la main » (experts)**, à choisir avant le combat : deux boutons de plus, **Sprawl** (contre les jambes) et **Bloquer**
-    (contre les projections). Le bon geste pendant l'élan arrête l'attaque à coup sûr ; au dernier moment (barre dorée) : contre.
-    Le bon bouton s'allume. Défendre sur une feinte, c'est mordre à coup sûr. Bloquer à vide, de près, repousse l'autre.
+    (contre les projections). **Ils n'apparaissent que pendant un assaut de l'adversaire**, feinte comprise (elle se montre comme une
+    attaque aux jambes : c'est le piège), et un court instant après. Le bon geste pendant l'élan arrête l'attaque à coup sûr ; au
+    dernier moment (barre dorée) : contre. Le bon bouton s'allume. Défendre sur une feinte, c'est mordre à coup sûr ; **sprawler sur
+    une feinte offre son dos** : la projection de l'autre devient la ceinture arrière, avec plus de chances (« Passe dans son dos ! »).
+    En échange, un lutteur qui défend à la main ne mord jamais tout seul à une feinte : seulement s'il défend dessus.
   - **Les voyants** : chaque bouton porte la lumière de sa chance (**verte**, **orange**, **rouge** ; grise : impossible) et le nom du
     geste qui partirait. Le **bouton conseillé s'entoure d'or**, une **phrase d'une ligne** dit quoi faire (« Feinte, puis attaque »,
     « Il est ouvert : attaque ! », « Attention au bord »…), et **l'adversaire à prendre brille** (anneau d'or sous lui, « Attaque ! »).
@@ -3262,8 +3265,13 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   - **L'ordinateur** : trois niveaux. Il joue avec les mêmes trois boutons et la même défense automatique ; ses **atouts** (attaque,
     défense) montent avec le niveau, il prépare plus souvent ses attaques et vise mieux la jauge. Le niveau 1 est fait pour apprendre.
     Les atouts seront plus tard ceux de la carte du lutteur (son type ouvrira des gestes, son niveau augmentera ses chances).
-  - À venir : un premier combat guidé (entraînement), un mode Folkstyle (lutte universitaire des États-Unis), l'arrivée dans le monde,
-    puis en ligne.
+  - **L'entraînement (premier combat guidé)**, proposé d'abord tant qu'il n'a pas été fait : l'entraîneur Cocoach explique dans une
+    bulle, en dix étapes, et le bouton à toucher s'entoure d'or : se déplacer ; la feinte ; l'attaque aux jambes sur un adversaire
+    ouvert ; la jauge du sol ; le retour au centre ; la pré-action de près ; la projection dans le dos ; encore le sol ; la défense
+    (le partenaire attaque) ; le bord du tapis. Le partenaire attend que le joueur réussisse ; les gestes du joueur passent à coup
+    sûr, l'attaque du partenaire est bloquée ; le chrono ne descend pas et l'entraînement ne se gagne pas. Un retournement raté ne
+    bloque pas : on reprend l'attaque. On peut le passer. Règles : `src/moteur/tapis-libre-guide.ts`.
+  - À venir : un mode Folkstyle (lutte universitaire des États-Unis), l'arrivée dans le monde, puis en ligne.
   - Provisoire : le retournement et le relevé au sol n'ont pas encore leurs mouvements filmés (les corps roulent ensemble).
   - Règles : `src/moteur/tapis-libre.ts` (les deux côtés suivent les mêmes règles), ordinateur : `tapis-libre-ia.ts`, joueurs simulés :
     `tapis-libre-robots.ts` (`npx tsx scripts/tapis-libre.ts`), chiffres : `REGLES.combat3d.tapisLibre`.

@@ -11,6 +11,7 @@ import {
   type Bouton, type Commande, type EtatTapis, type Evenement, type Qui,
 } from '../../src/moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_TAPIS, type MemoireIA } from '../../src/moteur/tapis-libre-ia';
+import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, type Guide } from '../../src/moteur/tapis-libre-guide';
 import { lancerTapisLibre } from '../../src/monde/scene-tapis-libre';
 
 const C = REGLES.combat3d.tapisLibre, PAS = 1 / 60;
@@ -22,7 +23,9 @@ type Etape = 'charge' | 'accueil' | 'combat' | 'fin';
 const etape = (x: Etape) => { page.dataset.etape = x; };
 
 let niveau = 0, expert = false, graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
-const neuf = () => tapisNeuf({ elan: [1, elanIA(niveau)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niveau)] });
+const neuf = () => tapisNeuf({ elan: [1, elanIA(niveau)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niveau)], manuel: [expert, false] });
+/** Le premier combat guidé (l'entraînement), quand il est en cours. */
+let guide: Guide | null = null;
 let e: EtatTapis = neuf(), memoire: MemoireIA = memoireIA(hasard, niveau);
 let demande: string | null = null, enPause = false, partie = 0;
 const essai = { ia: true }; // pour les essais : l'ordinateur peut être mis au repos
@@ -137,9 +140,12 @@ function afficher() {
   tetes.forEach((x, i) => {
     const l = e.l[i], p = lieux[i]; x.style.transform = `translate(${p.x.toFixed(1)}px, ${Math.max(8, p.y - 30).toFixed(1)}px)`;
     barre(x.querySelector<HTMLElement>('.tl-equilibre')!, l.equilibre / C.equilibre.max); x.classList.toggle('bas', l.equilibre < C.malus.equilibreBas);
-    const g = debout && l.geste && C.attaques[l.geste.id] ? l.geste : null, d = elan(x.querySelector<HTMLElement>('.tl-elan')!, g, C.defense.orPart);
-    if (i === 1 && g) { menace = true; dore = d; famille = l.geste!.grande ? 'grande' : C.attaques[g.id].famille; }
+    // Une feinte de l'adversaire se montre comme une attaque aux jambes : c'est le piège.
+    const feinte = i === 1 && debout && l.geste?.id === 'feinte', g = debout && l.geste && (C.attaques[l.geste.id] || feinte) ? l.geste : null, d = elan(x.querySelector<HTMLElement>('.tl-elan')!, g, C.defense.orPart);
+    if (i === 1 && g) { menace = true; dore = d && !feinte; famille = feinte ? 'jambes' : l.geste!.grande ? 'grande' : C.attaques[g.id].famille; }
   });
+  // Les boutons de défense (à la main) n'apparaissent que pendant un assaut de l'adversaire, feinte comprise, et un court instant après.
+  page.classList.toggle('assaut', debout && (menace || e.l[1].feinteS < C.defense.mordS));
   const ouverture = debout && K.ouverture && !menace;
   scene.briller(ouverture ? 1 : null); tetes[1].classList.toggle('ouvert', ouverture);
   page.classList.toggle('menace', menace);
@@ -148,7 +154,7 @@ function afficher() {
   const moi = e.l[0], prete = grandePrete(moi);
   for (const b of gros) {
     const bouton = b.dataset.bouton as Bouton, g = gesteDuBouton(e, 0, bouton);
-    b.disabled = !debout || !peutLancer(e, 0, g); b.dataset.couleur = debout ? K.couleurs[bouton] : 'gris'; b.classList.toggle('conseil', debout && K.bouton === bouton);
+    b.disabled = !debout || !peutLancer(e, 0, g); b.dataset.couleur = debout ? K.couleurs[bouton] : 'gris'; b.classList.toggle('conseil', debout && (guide ? ETAPES[guide.rang].bouton : K.bouton) === bouton);
     ecrire(b.querySelector('span')!, bouton === 'projection' && prete ? 'Grande Prise' : g ? NOMS[g] : 'Trop loin');
   }
   bProjection.style.setProperty('--grande', `${(moi.grande / C.grande.max) * 100}%`); bProjection.classList.toggle('prete', prete);
@@ -162,10 +168,12 @@ function afficher() {
     const dessus = e.sol!.dessus === 0, z = zoneSol(e, 0), dans = dansLaZone(e, 0), pret = peutLancer(e, 0, 'sol'), roule = e.sol!.roule > 0;
     jaugeZone.style.left = `${(z.centre - z.largeur / 2) * 100}%`; jaugeZone.style.width = `${z.largeur * 100}%`;
     jaugeCurseur.style.transform = `translateX(${(curseurSol(e.sol!) * jauge.clientWidth).toFixed(1)}px)`;
-    jauge.classList.toggle('dans', dans && pret); bSol.classList.toggle('dans', dans && pret); bSol.disabled = !pret; jauge.style.opacity = roule ? '0.35' : pret ? '1' : '0.6';
+    jauge.classList.toggle('dans', dans && pret); bSol.classList.toggle('dans', dans && pret); bSol.classList.toggle('conseil', !!guide && ETAPES[guide.rang].bouton === 'sol' && dans && pret); bSol.disabled = !pret; jauge.style.opacity = roule ? '0.35' : pret ? '1' : '0.6';
     ecrire(bSol.querySelector('span')!, dessus ? 'Retourner' : 'Se relever');
     ecrire(aide, roule ? '' : !pret ? 'Raté : attends un instant' : dessus ? 'Tu es dessus : touche dans le doré pour le retourner' : 'Tu es dessous : touche dans le doré pour te relever');
-  } else ecrire(aide, debout ? (menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? 'Retour au centre' : '');
+  } else ecrire(aide, guide ? '' : debout ? (menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? 'Retour au centre' : '');
+  if (guide && e.phase === 'sol') ecrire(aide, '');
+  socle.classList.toggle('conseil', !!guide && debout && ETAPES[guide.rang].bouton === 'joystick');
 }
 
 // ---------- Le combat ----------
@@ -180,7 +188,14 @@ function image() {
   const maintenant = performance.now(), dt = Math.min(0.1, (maintenant - dernier) / 1000); dernier = maintenant;
   if (page.dataset.etape === 'combat' && !enPause) {
     reste += dt;
-    while (reste >= PAS && e.phase !== 'fin') { reste -= PAS; raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niveau, memoire, PAS, hasard) : { x: 0, z: 0 }], hasard)); }
+    while (reste >= PAS && e.phase !== 'fin') {
+      reste -= PAS;
+      if (guide) {
+        // L'entraînement : le partenaire suit l'étape, les gestes du joueur passent à coup sûr.
+        const ev = avancer(e, PAS, [commandeJoueur(), commandePartenaire(guide, e)], hasardGuide(guide)); raconter(ev);
+        if (avancerGuide(guide, e, ev, PAS)) { if (guide.fini) { finGuide(); break; } bulle(); }
+      } else raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niveau, memoire, PAS, hasard) : { x: 0, z: 0 }], hasard));
+    }
   }
   scene.montrer(e, enPause ? 0 : dt);
   afficher();
@@ -197,18 +212,36 @@ function finir(gagnant: Qui, raison: string) {
   const tot = () => setTimeout(montrer, 50);
   setTimeout(() => addEventListener('pointerdown', tot, { once: true }), 1800); setTimeout(montrer, 9000);
 }
-function accueil() {
-  id('sur').textContent = 'Lutte libre'; id('titre').textContent = 'Tapis Libre';
-  id('texte').textContent = 'Déplace ton lutteur, prépare, attaque. 10 points d’écart, ou le plus de points après deux périodes de 3 minutes.';
-  id('lancer').textContent = 'Lutter';
-  etape('accueil');
+// L'entraînement est proposé d'abord tant qu'il n'a pas été fait sur ce téléphone (retenu par le navigateur, si c'est possible).
+const CLE = 'wbc-tapis-libre-entrainement';
+const dejaEntraine = () => { try { return localStorage.getItem(CLE) === 'fait'; } catch { return false; } };
+const bLancer = id<HTMLButtonElement>('lancer'), bEntrainer = id<HTMLButtonElement>('entrainer');
+function accueil(titre = 'Tapis Libre', sur = 'Lutte libre', texte = 'Déplace ton lutteur, prépare, attaque. 10 points d’écart, ou le plus de points après deux périodes de 3 minutes.') {
+  id('sur').textContent = sur; id('titre').textContent = titre; id('texte').textContent = texte;
+  bLancer.textContent = 'Lutter';
+  // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
+  const premier = !dejaEntraine(); bEntrainer.className = premier ? 'tl-gemme' : 'tl-secondaire'; bLancer.className = premier ? 'tl-secondaire' : 'tl-gemme'; id('boutons').classList.toggle('premier', premier);
+  guide = null; page.classList.remove('guide'); etape('accueil');
 }
-function lancer() {
+function depart(entrainement: boolean) {
   partie++; page.classList.remove('spectacle'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
   e = neuf(); memoire = memoireIA(hasard, niveau); demande = null; reste = 0; enPause = false; agir(0, ''); agir(1, ''); dire('');
-  id('nom-lui').textContent = NIVEAUX_TAPIS[niveau].nom; page.dataset.defense = expert ? 'expert' : 'auto'; scene.recommencer();
+  if (entrainement) e.manuel = [false, false];
+  guide = entrainement ? guideNeuf(e) : null; page.classList.toggle('guide', entrainement); if (entrainement) bulle();
+  id('nom-lui').textContent = entrainement ? 'Partenaire' : NIVEAUX_TAPIS[niveau].nom; page.dataset.defense = expert && !entrainement ? 'expert' : 'auto'; scene.recommencer();
   // Le coup d'envoi : l'arbitre fait signe, puis le chrono et les boutons partent ensemble.
   etape('combat'); raconter(coupDEnvoi(e));
+}
+const lancer = () => depart(false);
+/** La bulle de l'entraîneur : la phrase de l'étape, et où l'on en est. */
+function bulle() {
+  if (!guide) return;
+  const x = id('guide-texte'); x.textContent = ETAPES[guide.rang].texte; id('guide-rang').textContent = `${guide.rang + 1} / ${ETAPES.length}`;
+  const b = id('guide'); b.classList.remove('montre'); void b.offsetWidth; b.classList.add('montre');
+}
+function finGuide() {
+  try { localStorage.setItem(CLE, 'fait'); } catch { /* pas de mémoire : il sera proposé de nouveau */ }
+  partie++; accueil('Tu es prêt !', 'Entraînement terminé', 'Prépare, attaque quand il brille, vise le doré au sol, et reste dans le cercle. Choisis ton adversaire.');
 }
 
 /** Une rangée de choix (un seul allumé). */
@@ -223,7 +256,8 @@ const PHRASES_DEFENSE = ['Ton lutteur se défend seul : garde ton équilibre et 
 choix(id('niveaux'), NIVEAUX_TAPIS.map((n) => n.nom), niveau, (i) => { niveau = i; });
 choix(id('defenses'), ['Automatique', 'À la main'], 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
 id('phrase-defense').textContent = PHRASES_DEFENSE[0];
-id('lancer').addEventListener('click', lancer);
+bLancer.addEventListener('click', lancer); bEntrainer.addEventListener('click', () => depart(true));
+id('guide-passer').addEventListener('click', () => { partie++; finGuide(); });
 const regles = id<HTMLDialogElement>('regles'), menu = id<HTMLDialogElement>('menu');
 id('ouvrir-regles').addEventListener('click', () => regles.showModal()); id('fermer-regles').addEventListener('click', () => regles.close());
 id('pause').addEventListener('click', () => { enPause = true; menu.showModal(); });
@@ -234,6 +268,6 @@ document.addEventListener('visibilitychange', () => { dernier = performance.now(
 addEventListener('contextmenu', (x) => x.preventDefault());
 
 image();
-void scene.prets().then(accueil, accueil);
+void scene.prets().then(() => accueil(), () => accueil());
 // Pour les essais (robot, captures) : l'état du combat et la scène.
-Object.assign(window, { __tapis: { etat: () => e, scene, lancer, essai, hasard: (h: () => number) => { hasard = h; } } });
+Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, hasard: (h: () => number) => { hasard = h; } } });

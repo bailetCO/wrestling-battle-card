@@ -190,7 +190,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   const degrade = toile(4, 64, (g) => { const d = g.createLinearGradient(0, 0, 0, 64); d.addColorStop(0, 'rgba(255,255,255,0)'); d.addColorStop(0.55, 'rgba(255,255,255,.35)'); d.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = d; g.fillRect(0, 0, 4, 64); });
   const auraDe = () => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.5, 1.7, 28, 1, true), new THREE.MeshBasicMaterial({ map: degrade, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false })); a.renderOrder = 3; a.visible = false; scene.add(a); return a; };
   const eclats = [0, 1].map(() => ({ anneau: anneauDe(0xffffff), aura: auraDe(), depuis: -9, couleur: 0xffffff, matieres: null as THREE.MeshStandardMaterial[] | null, origines: [] as { c: THREE.Color; i: number }[] }));
-  const halo = anneauDe(0xffd166); halo.geometry.dispose(); halo.geometry = new THREE.RingGeometry(0.56, 0.68, 48); let brille: Qui | null = null;
+  const halo = anneauDe(0xffc23a); halo.geometry.dispose(); halo.geometry = new THREE.RingGeometry(0.56, 0.68, 48); (halo.material as THREE.MeshBasicMaterial).blending = THREE.NormalBlending; let brille: Qui | null = null;
   const ECLAT_S = 0.8;
   const animerEclats = () => {
     eclats.forEach((x, j) => {

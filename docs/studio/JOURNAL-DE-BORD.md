@@ -1099,3 +1099,17 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   place selon de qui elle parle (un lutteur : son coin ; le combat : le centre).
 - Les portraits existent déjà pour les deux modèles 3D (`public/ui/joueur-lutteur-sport.webp`, `public/createurs/rival/visage.webp`).
 
+### 17/12/2026 — Le Tapis Libre, version 4 : la défense pendant l'assaut et l'entraînement (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Demande de Corentin : les boutons Sprawl et Bloquer ne s'affichent que pendant un assaut de l'adversaire, feinte comprise ; si l'on
+  sprawle sur une feinte, l'autre peut passer dans le dos. Fait (`dos` dans les règles : la projection devient la ceinture arrière).
+  En échange, celui qui défend à la main ne mord plus « tout seul » à une feinte.
+- Le **premier combat guidé** est fait : dix étapes avec Cocoach, le partenaire attend, les gestes du joueur passent à coup sûr.
+  Les étapes et ce qui les valide sont des règles sans affichage (`tapis-libre-guide.ts`) : un test fait jouer un joueur qui suit la
+  bulle jusqu'au bout, un autre vérifie qu'un retournement raté ne bloque pas l'entraînement.
+- **Leçon (tutoriel)** : la bulle ne va pas sur les lutteurs. En bas au centre, entre le joystick et les boutons, elle ne cache rien ;
+  elle monte seulement quand la jauge du sol prend sa place.
+- **Leçon (test du tutoriel)** : le premier joueur simulé avançait « vers la droite » ; après un replacement les places étaient
+  inversées et il sortait du tapis. Se déplacer se dit toujours « vers l'autre », jamais « vers un côté de l'écran ».
+- **Reste** : l'essai de Corentin, sa décision sur l'arraché, les vidéos du sol, puis le Folkstyle.
+

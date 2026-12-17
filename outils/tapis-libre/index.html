@@ -34,6 +34,14 @@
 
   <p class="tl-annonce" id="annonce" aria-live="polite"></p>
 
+  <!-- L'entraînement : la bulle de l'entraîneur, sous le chrono. -->
+  <aside class="tl-guide" id="guide" aria-live="polite">
+    <span class="tl-guide-photo" aria-hidden="true"></span>
+    <p><b>Cocoach</b><span id="guide-texte"></span></p>
+    <small id="guide-rang">1 / 10</small>
+    <button type="button" id="guide-passer">Passer</button>
+  </aside>
+
   <div class="tl-manche" id="manche" aria-label="Déplacement"><div class="tl-socle" id="socle"><i id="pouce"></i></div></div>
 
   <div class="tl-gestes" id="gestes" role="group" aria-label="Gestes">
@@ -59,7 +67,7 @@
       <div><p class="tl-etiquette" id="nom-defense">Ta défense</p><div class="tl-choix tl-deux" id="defenses" role="group" aria-labelledby="nom-defense"></div></div>
     </div>
     <p class="tl-phrase" id="phrase-defense"></p>
-    <div class="tl-boutons"><button type="button" class="tl-secondaire" id="ouvrir-regles">Règles</button><button type="button" class="tl-gemme" id="lancer">Lutter</button></div>
+    <div class="tl-boutons" id="boutons"><button type="button" class="tl-secondaire" id="ouvrir-regles">Règles</button><button type="button" class="tl-secondaire" id="entrainer">Entraînement</button><button type="button" class="tl-gemme" id="lancer">Lutter</button></div>
   </section>
   <dialog class="tl-fenetre" id="menu" aria-labelledby="titre-menu">
     <h2 id="titre-menu">Pause</h2>

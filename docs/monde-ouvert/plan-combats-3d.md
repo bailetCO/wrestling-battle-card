@@ -218,6 +218,11 @@ Pré-action : feinte de loin, tirade de bras de près, tête claquée au contact
 l'adversaire qui brille, un conseil en une ligne. Tout est fait dans la maquette, sauf le **premier combat guidé** (étape suivante,
 quand ces commandes seront validées). Ensuite : le Folkstyle.
 
+**17/12/2026, versions 3 et 4.** Version 3 (validée : « C'est pas mal ») : le haut de l'écran en licences dans les coins, chrono seul
+au centre, actions sous la licence, infos du combat au milieu. Version 4, à sa demande : les boutons de défense à la main n'apparaissent
+que pendant un assaut de l'adversaire, feinte comprise, et sprawler sur une feinte offre son dos (ceinture arrière) ; puis le **premier
+combat guidé** (l'entraînement en dix étapes avec Cocoach, `src/moteur/tapis-libre-guide.ts`). Ensuite : le Folkstyle.
+
 ## Lot 6 · Idée 5, Ciné-Lutte au tambour (5 à 7 soirées, plus la fabrication) : les combats des maîtres
 
 - On commence par une seule branche : le maître de laamb à Dakar, avec sa boucle de garde, 2 prises en 3 versions et le sabar.
