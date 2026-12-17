@@ -3608,6 +3608,69 @@ export const REGLES = {
         { nom: 'Redoutable', grade: 3, ouvertureS: 1.28, entreS: [0.4, 0.9], parfaitS: 0.06, passe: 0.56, contre: 0.55, feinte: 0.4, attaqueS: [1, 2.2], signeS: 0.85, defenseS: 0.77, brillantS: 0.6, qualite: { parfait: 0.24, dore: 0.61 }, mord: 0.5, pivot: 0.5 },
       ],
     },
+    // Le Tapis Libre (lot 5 ; src/moteur/tapis-libre.ts ; Corentin, 17/12/2026) : la lutte libre en 3D, déplacement libre au joystick,
+    // gestes en boutons, contre l'ordinateur. Téléphone à l'horizontale. Distances en mètres (un lutteur mesure 1,75 m), temps en
+    // secondes, équilibre et endurance sur 100. Les points suivent la lutte libre (REGLES.combat3d.styles.libre : 10 points d'écart).
+    tapisLibre: {
+      style: 'libre', periodes: 2, periodeS: 180, entreDeuxS: 3, pointsEnOr: true,
+      // Le tapis : un cercle de 9 m (la zone rouge de passivité fait 1 m de large), le petit cercle d'or au centre.
+      tapis: { rayonM: 4.5, zoneRougeM: 1, centreM: 0.5, mur: 0.25 },
+      depart: { ecartM: 2.2 },
+      // Le corps : on ne se traverse pas ; on court moins vite fatigué.
+      distance: { minM: 0.95, maxM: 7 }, vitesseMS: 1.9, recul: { bloqueeM: 0.4, postM: 0.55 },
+      // L'équilibre (la barre au-dessus de chaque lutteur) : une attaque passe mieux sur un lutteur déséquilibré.
+      equilibre: { max: 100, remonteParS: 13, rateeVide: -22, bloquee: -15, projectionBloquee: -30, ecrasee: -30, sprawlVide: -16, postVide: -6, mordu: -35, snap: -30, pousse: -12, snapRate: -8, relever: -10 },
+      // L'endurance : trois zones de couleur, comme dans les autres combats ; elle revient en garde, immobile ou presque.
+      endurance: { max: 100, remonteParS: 4.5, bougerParS: 1.6, verte: 0.6, orange: 0.3, effet: { verte: 1, orange: 0.88, rouge: 0.68 } },
+      // Les gestes debout. `portee` : la distance (m) entre les deux bassins pour le lancer ; `elanS` : le temps où l'autre peut réagir ;
+      // `chance` : la réussite sans défense, sur un adversaire à l'équilibre plein ; `parEquilibre` : en plus, selon l'équilibre perdu.
+      attaques: {
+        'simple-jambe': { nom: 'Simple jambe', famille: 'jambes', portee: [0.9, 2.3], elanS: 0.5, cout: 10, chance: 0.3, parEquilibre: 0.4, points: 2 },
+        'double-jambe': { nom: 'Double jambe', famille: 'jambes', portee: [0.9, 2.2], elanS: 0.58, cout: 13, chance: 0.25, parEquilibre: 0.5, points: 2 },
+        'tour-de-hanche': { nom: 'Tour de hanche', famille: 'projection', portee: [0.8, 1.5], elanS: 0.62, cout: 16, chance: 0.14, parEquilibre: 0.6, points: 4 },
+        'bras-roule': { nom: 'Bras roulé', famille: 'projection', portee: [0.8, 1.5], elanS: 0.6, cout: 15, chance: 0.15, parEquilibre: 0.6, points: 4 },
+        arrache: { nom: 'Arraché', famille: 'projection', portee: [0.8, 1.4], elanS: 0.66, cout: 18, chance: 0.12, parEquilibre: 0.65, points: 4 },
+        // La ceinture arrière filmée finit l'adversaire à plat ventre : une amenée (2 points), pas une projection sur le dos.
+        'ceinture-arriere': { nom: 'Ceinture arrière', famille: 'projection', portee: [0.8, 1.4], elanS: 0.62, cout: 14, chance: 0.2, parEquilibre: 0.55, points: 2 },
+        souleve: { nom: 'Soulevé', famille: 'projection', portee: [0.8, 1.6], elanS: 0.6, cout: 16, chance: 0.14, parEquilibre: 0.6, points: 4 },
+      } as Record<string, { nom: string; famille: 'jambes' | 'projection'; portee: readonly [number, number]; elanS: number; cout: number; chance: number; parEquilibre: number; points: number }>,
+      // Les scènes jouées quand la prise n'a pas sa version filmée (le soulevé n'a que sa réussite).
+      scenes: { souleve: { bloquee: 'double-jambe', ecrasee: 'double-jambe' } } as Record<string, Partial<Record<'bloquee' | 'ecrasee' | 'contree', string>>>,
+      // Les contres joués : seulement ceux où celui qui marque ne tombe pas le premier sur le dos (un test le mesure).
+      contres: ['simple-jambe', 'arrache'] as readonly string[],
+      // Fatigué, on rate plus ; à l'équilibre très bas, on attaque mal. Bonus après une feinte mordue.
+      malus: { equilibreBas: 35, attaqueDesequilibree: 0.12 }, bonusFeinte: { dureeS: 1.6, chance: 0.22 },
+      // Les défenses. Le bon geste pendant l'élan de l'autre : sprawl contre les jambes, bloquer contre les projections. Dans la
+      // dernière part de l'élan (`orPart`), c'est un contre. Bloquer contre les jambes arrête l'attaque une fois sur `postJambes`.
+      defense: { orPart: 0.35, postJambes: 0.55, sprawlProjection: 0.12, sprawlS: 0.6, postS: 0.45 },
+      // La feinte : un faux départ. Si l'autre défend dans `mordS`, il mord : il perd l'équilibre et reste figé `figeS`.
+      feinte: { elanS: 0.3, mordS: 0.55, figeS: 0.55, cout: 3 },
+      // Claquer la tête vers le bas : à moins de `portee` m ; l'autre perd l'équilibre et ne peut rien lancer `figeS`.
+      snap: { portee: 1.5, elanS: 0.32, chance: 0.68, figeS: 0.85, cout: 5 },
+      // Bloquer à vide, de près : on repousse l'autre.
+      post: { portee: 1.4, cout: 4 },
+      couts: { sprawl: 5, post: 4, retourner: 9, relever: 7, tenir: 3, bloquer: 3 },
+      recharges: { attaque: 0.6, defense: 0.35, vide: 0.9 },
+      // Les scènes : 20 % plus vite que les vidéos (Corentin, 17/12), et un ralenti quand le corps tombe.
+      vitesse: 1.2, ralenti: { avantS: 0.22, apresS: 0.38, vitesse: 0.35 },
+      // Les points de la lutte libre. Contre : 2. Grande Prise : 5. Sortie du tapis : 1. Retournement au sol (exposition) : 2.
+      points: { contre: 2, grande: 5, sortie: 1, retournement: 2, passivite: 1 },
+      // Au sol, après une amenée : celui du dessus retourne (2 points), celui du dessous se relève. Sans rien, l'arbitre les remet
+      // debout après `maxS`. Tombé : sur un retournement réussi, si celui du dessous est dans le rouge d'endurance.
+      sol: { maxS: 9, elanS: 0.62, retourner: 0.24, relever: 0.42, releverParS: 0.04, parEquilibre: 0.25, orPart: 0.4, bloque: 0.35, tombe: 0.12, rouleS: 1.1, retournementsMax: 2 },
+      // La Grande Prise : la jauge monte avec les réussites ; pleine, la prochaine projection passe à coup sûr (5 points).
+      grande: { max: 100, amenee: 30, projection: 35, contre: 40, ecrasee: 25, retournement: 20, mordu: 15 },
+      // La passivité : sans attaquer pendant `avertiS` secondes debout, un avertissement ; `pointS` de plus, 1 point pour l'autre ;
+      // ensuite, l'avertissement suivant revient après `recidiveS` secondes seulement.
+      passivite: { avertiS: 30, pointS: 15, recidiveS: 12, fuite: 1.8, loinM: 2.3 },
+      // L'ordinateur. `reagit` : la part des attaques où il réagit ; `juste` : il choisit la bonne défense ; `reactionS` : son temps de
+      // réaction ; `elan` : ses attaques durent plus longtemps (lisibles) ; `attaqueS` : le temps entre deux attaques.
+      niveaux: [
+        { nom: 'Niveau 1', reagit: 0.4, juste: 0.6, reactionS: [0.28, 0.5], elan: 1.45, attaqueS: [2.6, 4.6], mord: 0.65, feinte: 0.08, snap: 0.12, sol: 0.35, distanceM: 1.9 },
+        { nom: 'Niveau 2', reagit: 0.62, juste: 0.76, reactionS: [0.22, 0.42], elan: 1.25, attaqueS: [1.9, 3.6], mord: 0.45, feinte: 0.16, snap: 0.2, sol: 0.5, distanceM: 1.8 },
+        { nom: 'Niveau 3', reagit: 0.8, juste: 0.88, reactionS: [0.18, 0.34], elan: 1.1, attaqueS: [1.3, 2.8], mord: 0.3, feinte: 0.25, snap: 0.28, sol: 0.65, distanceM: 1.7 },
+      ],
+    },
     // La sensation d'impact (lot 0, étape 3 ; src/moteur/impact.ts ; mêmes repères que le pack d'impact de l'arène,
     // orEmail.impact, et que combatChrono.ecran.impact) : à chaque instant fort d'un clip (`instants`, en secondes de
     // clip, par prise et par version), l'image se fige `arretMs`, l'écran tremble `secousseMs` (`secoussePx` au plus, en
