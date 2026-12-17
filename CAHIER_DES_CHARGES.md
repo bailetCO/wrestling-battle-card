@@ -2250,6 +2250,13 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   deux derniers il l'a déjà. Sa carte de collection ne change pas (`REGLES.malik.attaqueJambes`, `defMalik`).
   Ces combats ne comptent pas pour la Carrière ni pour les jetons (quêtes : comme un combat rapide). Malik et la
   Maison du club sont en alerte tant qu'il reste des affrontements à gagner aujourd'hui.
+  **Duel éclair** (Corentin, 17/12/2026, QCM) : son combat de cartes est **remplacé par le duel éclair** (Cercle de Poussière), pour tous.
+  Un seul bouton, « Lutter » : un fondu, puis le duel au **dojo de la Maison du club** (la vraie salle du monde, son tapis, trois membres
+  du club qui regardent). On lutte avec « Mon lutteur » (sinon le premier lutteur de l'équipe du monde). Ses 5 paliers deviennent les
+  niveaux du duel : 1re et 2e victoires du jour Tranquille, 3e et 4e Sérieux, 5e Redoutable (`REGLES.combat3d.duel.malik`), sa carte
+  gagne en rareté comme avant. **Mêmes gains** : 25 pièces, 5 victoires payées par jour, la Montre, l'objet rare, l'expérience de Mon
+  lutteur, les quêtes (comme un combat rapide). Écran : `src/page/ecrans/malik-duel.ts`. « S'entraîner avec lui » (un lutteur du club)
+  reste un combat de cartes contre Malik.
 - **Quentin, le champion de la place** : en alerte tant que le joueur ne lui a pas parlé une première fois
   (`REGLES.mystere.premierContact`).
 - **Mercato saisonnier** (codé le 08/12/2026) : un double d'une carte de la collection la plus récente (aujourd'hui : Noël) contre une carte choisie dans la collection Classique (hors cartes cachées) ; on garde toujours au moins un exemplaire de la carte donnée ; la carte Classique arrive **au niveau du double** (Légendaire ou Champion du Monde) : nouvelle, elle arrive à ce niveau ; possédée plus bas, elle monte à ce niveau ; possédée à ce niveau ou plus haut, on reçoit un exemplaire en plus ; **un échange par jour** (`REGLES.mercato.parJour`). Règles : `src/moteur/mercato.ts`, tests : `tests/mercato.test.ts`. L'ancien transfert a disparu de la Boutique ; dans le monde, le marchand « Mercato saisonnier » ouvre ce rayon.

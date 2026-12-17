@@ -208,6 +208,9 @@ le duel se joue **au club**, sur un décor du dojo. Étapes : 1) le décor du cl
 **Étape 1 faite le 17/12/2026** : `src/monde/club-duel.ts` (la vraie salle du dojo du monde, dessinée par `dessinerSalle`, le tapis bleu,
 le cercle d'or, Darius, l'arbitre et une lutteuse du club qui regardent), `lancerDuel(c, { decor: 'club' })`. Angle de vue plus large
 au club, et la salle tournée d'un quart de tour : la caméra de côté ne passe ni derrière un mur ni contre un meuble.
+**Étape 2 faite le 17/12/2026** : Malik branché (`ouvrirDuelMalik`, `src/page/ecrans/malik-duel.ts`) ; son bouton « Lutter », sa phrase
+(le duel, son niveau), ses gains d'avant ; `niveauDuelMalik` (`src/moteur/malik.ts`). Essai : `node outils/apercu-jeu/essai-malik.mjs`.
+Reste ouvert : « S'entraîner avec lui » (un lutteur du club contre Malik) est encore un combat de cartes.
 
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 

@@ -3599,6 +3599,9 @@ export const REGLES = {
       // première laissée passer sans la toucher : simple mise au sol ; une ratée : l'attaque est ratée. La qualité de l'attaque est la plus
       // basse de ses zones. `ordi` : la chance que Malik réussisse la sienne, selon son niveau.
       combo: { zones: 2, dureeS: 0.8, entreS: 0.15, ordi: [0.2, 0.35, 0.5] as readonly number[] },
+      // Malik au club (Corentin, 17/12/2026) : le duel remplace son combat de cartes. Le niveau du duel selon ses victoires du jour (ses
+      // 5 paliers, REGLES.malik.paliers, dont il garde la carte) : 1re et 2e : Tranquille, 3e et 4e : Sérieux, 5e : Redoutable.
+      malik: [0, 0, 1, 1, 2] as readonly number[],
       videS: 0.35, bougerS: 7, feinterS: 5, reposS: 0.5, apresFeinteS: 0.22,
       initiative: { riposteS: 0.7, auMoinsS: 1.6 }, // après un échange : il riposte vite si le joueur vient d'attaquer sans marquer, ou s'il est mené
       terrain: { bord: 0.65, bloque: 0.4, force: 0.5, passe: 0.7, gagne: 0.3, bouger: 0.5, pivot: 0.6, pression: 0.6, metres: 1.85 },
