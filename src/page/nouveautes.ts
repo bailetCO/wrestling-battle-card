@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.131.1';
+export const VERSION = '0.132.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.132.0',
+    date: '2026-12-17',
+    lignes: [
+      'Nouveau dans le Nexus : le Tapis Libre ! Déplace ton lutteur au joystick, téléphone à l’horizontale, en lutte libre ou en Folkstyle, contre l’ordinateur.',
+      'Le Dojo de Malik ouvre sur la terrasse : ton duel éclair contre Malik, avec les mêmes gains qu’au club.',
+      'Au Cercle de Poussière, « Ordinateur » te fait lutter sur le sable contre Christophe, le vieux pêcheur ou Enzo.',
+    ],
+  },
   {
     version: '0.131.1',
     date: '2026-12-17',
