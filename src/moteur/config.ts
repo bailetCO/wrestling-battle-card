@@ -3653,6 +3653,8 @@ export const REGLES = {
       recharges: { attaque: 0.6, defense: 0.35, vide: 0.9 },
       // Les scènes : 20 % plus vite que les vidéos (Corentin, 17/12), et un ralenti quand le corps tombe.
       vitesse: 1.2, ralenti: { avantS: 0.22, apresS: 0.38, vitesse: 0.35 },
+      // Pendant l'élan, l'attaquant joue le début de sa prise (`part` du tronc commun des issues, `maxS` secondes de clip au plus).
+      elan: { part: 0.7, maxS: 0.9 },
       // Les points de la lutte libre. Contre : 2. Grande Prise : 5. Sortie du tapis : 1. Retournement au sol (exposition) : 2.
       points: { contre: 2, grande: 5, sortie: 1, retournement: 2, passivite: 1 },
       // Au sol, après une amenée : celui du dessus retourne (2 points), celui du dessous se relève. Sans rien, l'arbitre les remet

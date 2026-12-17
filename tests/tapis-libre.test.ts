@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { creerHasard, type Hasard } from '../src/moteur/hasard';
+import type { Hasard } from '../src/moteur/hasard';
 import { boudins } from '../src/moteur/corps-solides';
 import { dureeClip, imageClip, versionsDe, type Version } from '../src/moteur/clip-a-deux';
 import {
-  ATTAQUES, PROJECTIONS, avancer, bassinsClip, chanceAttaque, chuteDe, clipPour, distance, dureeScene, grandePrete, horlogeScene, peutLancer, placesScene, tapisNeuf, zoneEndurance,
+  ATTAQUES, PROJECTIONS, avancer, bassinsClip, chanceAttaque, chuteDe, clipPour, distance, dureeScene, elanClip, grandePrete, horlogeScene, peutLancer, placesScene, tapisNeuf, zoneEndurance,
   type Commande, type EtatTapis, type Evenement, type Qui,
 } from '../src/moteur/tapis-libre';
 import { combatRobot, ROBOTS, serie } from '../src/moteur/tapis-libre-robots';
@@ -77,7 +77,7 @@ test('l’amenée au sol réussie : 2 points quand le corps tombe, puis le comba
     const e = face(), h = toujours(0);
     assert.deepEqual(points(echange(e, id, h)), []); assert.equal(e.phase, 'scene'); assert.equal(e.scene!.version, 'reussie'); assert.equal(e.scene!.action, id);
     const avant = jusqua(e, h, (x) => x.score[0] > 0), s = e.scene!;
-    assert.deepEqual(points(avant), ['0+2 Amenée au sol']); assert.ok(Math.abs(horlogeScene(s.action, s.version, s.age).tClip - chuteDe(s.action, s.version)!) < 0.05, 'au moment de la chute');
+    assert.deepEqual(points(avant), ['0+2 Amenée au sol']); assert.ok(Math.abs(horlogeScene(s.action, s.version, s.age, s.de, s.jusqua).tClip - chuteDe(s.action, s.version)!) < 0.05, 'au moment de la chute');
     finScene(e, h); assert.equal(e.phase, 'sol'); assert.equal(e.sol!.dessus, 0); assert.deepEqual(e.score, [2, 0]);
   }
 });
@@ -272,8 +272,9 @@ test('un contre n’est joué que si celui qui marque ne tombe pas le premier su
 test('la scène est posée entre les deux lutteurs, et ils en sortent là où elle finit', () => {
   const e = face(1.6), h = toujours(0); e.l[0].pos = { x: 1, z: -1 }; e.l[1].pos = { x: 1, z: 0.6 };
   echange(e, 'double-jambe', h);
-  const s = e.scene!, [a, d] = placesScene(s, 0), b = bassinsClip('double-jambe', 'reussie', 0), ecart = Math.hypot(b[1].x - b[0].x, b[1].z - b[0].z);
-  assert.ok(Math.abs((a.x + d.x) / 2 - 1) < 1e-6 && Math.abs((a.z + d.z) / 2 + 0.2) < 1e-6, 'même milieu'); assert.ok(Math.abs(a.x - d.x) < 1e-6 && d.z > a.z, 'même axe');
+  const s = e.scene!, [a, d] = placesScene(s, 0), b = bassinsClip('double-jambe', 'reussie', s.de), ecart = b[1].z - b[0].z;
+  assert.ok(Math.abs(s.de - elanClip('double-jambe')) < 1e-9 && s.de > 0.3, 'la scène repart de la fin de l’élan');
+  assert.ok(Math.abs((a.x + d.x) / 2 - 1) < 1e-6 && Math.abs((a.z + d.z) / 2 + 0.2) < 1e-6, 'même milieu'); assert.ok(Math.abs(a.x - d.x) < 0.15 && d.z > a.z, 'même axe');
   assert.ok(Math.abs(d.z - a.z - ecart) < 1e-6);
   finScene(e, h); const [fa, fd] = placesScene(s, s.duree); assert.deepEqual(e.l[0].pos, fa); assert.deepEqual(e.l[1].pos, fd);
   // Quand c'est l'autre qui attaque, les places sont rendues dans l'ordre des lutteurs.

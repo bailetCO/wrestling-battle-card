@@ -199,6 +199,16 @@ le duel dans le mode Online du Hall** (prompt de lancement : `docs/monde-ouvert/
   marche dans la version de test qu'après la publication du soir.
 - Puis la lutte au sol (ta demande du 09/12) et le folkstyle « dessus / dessous ».
 
+**17/12/2026 : nouvelle direction pour le Tapis Libre** (discussion « Nouveau mode : combat libre sur le tapis », branche
+`claude/mode-tapis-libre`). Corentin a envoyé la vidéo d'un jeu mobile de lutte libre : on en reprend la façon de jouer (joystick,
+boutons de gestes, barre d'équilibre), à notre façon, sans rien copier. Ses choix (QCM) : téléphone à l'horizontale ; nom « Tapis
+Libre » ; les 7 gestes de la vidéo plus nos prises filmées, tous ouverts pour tester (ensuite : le type du lutteur ouvre des gestes,
+son niveau augmente ses chances) ; règles de la vraie lutte libre, Folkstyle à l'étape 2 ; lutte au sol, endurance, Grande Prise,
+ralenti sur les chutes, scènes 20 % plus rapides, bras levé puis scène du gagnant et du perdant.
+Étape 1 faite : maquette privée (`outils/tapis-libre/`, `node outils/tapis-libre/construire.mjs`), règles `src/moteur/tapis-libre.ts`,
+scène `src/monde/scene-tapis-libre.ts`, `tests/tapis-libre.test.ts`. L'ancien combat au chrono (`combat-chrono.ts`,
+`combat-tapis.ts`) n'est pas touché. Règles : CAHIER, « Tapis Libre ». À filmer un jour : le retournement et le relevé au sol.
+
 ## Lot 6 · Idée 5, Ciné-Lutte au tambour (5 à 7 soirées, plus la fabrication) : les combats des maîtres
 
 - On commence par une seule branche : le maître de laamb à Dakar, avec sa boucle de garde, 2 prises en 3 versions et le sabar.

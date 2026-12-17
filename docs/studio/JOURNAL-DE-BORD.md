@@ -1043,3 +1043,26 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Appris : les joueurs entrent par le Hall ; une fenêtre posée seulement dans le menu (`#menu`) n'est plus vue par tous.
   C'est encore le cas de l'accord des statistiques, hors stands. Le robot (`essai.mjs`, YALOUZ et ILE_EVENEMENT) date
   d'avant le gros bouton orange : il n'appuie pas sur « Ouvrir » et signale de faux défauts.
+
+### 17/12/2026 — Le Tapis Libre, étape 1 : la maquette (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Corentin a montré la vidéo d'un jeu mobile de lutte libre : on en reprend la façon de jouer (joystick, gestes en boutons, barre
+  d'équilibre), jamais le nom, l'écran, les images ni les textes. Ses choix sont dans `plan-combats-3d.md` (lot 5).
+- Fait en maquette privée, téléphone à l'horizontale : règles sans affichage (`tapis-libre.ts`), ordinateur à 3 niveaux
+  (`tapis-libre-ia.ts`), scène (`scene-tapis-libre.ts`), page (`outils/tapis-libre/`). Rien dans le jeu. Le duel éclair, le Hall et
+  l'ancien combat au chrono ne sont pas touchés ; `lutteurs3d.ts` est réutilisé tel quel.
+- **Compétence (jouer un seul corps d'un clip à deux)** : chaque lutteur se déplace seul, mais les gardes et les prises sont filmées à
+  deux. On prend le corps voulu du clip, on le pose sur le bassin du lutteur, tourné vers l'autre. Une prise qui part : son début
+  est joué par l'attaquant seul pendant l'élan, puis la scène à deux reprend au même instant, posée entre les deux (les règles et
+  la scène utilisent le même calcul : `placesScene`).
+- **Leçon (simuler avant de montrer), encore** : avec les premiers chiffres, un combat durait 1 min 30 ; le joueur qui ne fait que
+  des projections gagnait 78 % du temps ; celui qui fuit marquait des points de passivité à l'ordinateur qui lui courait après ;
+  celui qui n'attaque jamais faisait jeu égal au niveau 3. Dix joueurs simulés (`tapis-libre-robots.ts`) sont devenus des tests.
+- **Leçon (arbitre), encore** : la ceinture arrière filmée finit l'adversaire à plat ventre : 2 points, pas 4. Un test compare les
+  points de chaque prise à ce qu'on voit (le dos touche, ou non). Le tour de hanche contré fait tomber le marqueur le premier : pas joué.
+- **Leçon (caméra)** : fixe, l'un des deux finit devant l'autre et le cache. Elle tourne doucement autour d'eux pour les garder côte à
+  côte, sans jamais changer de côté ; le joystick se lit dans le sens de l'écran.
+- **Point fragile** : le retournement et le relevé au sol n'ont pas de mouvement filmé (les deux corps roulent ensemble). À tourner.
+- **À décider par Corentin après l'essai iPhone** : l'arraché (celui qui lance touche le tapis du dos avant l'autre : 4 points
+  aujourd'hui, comme en lutte libre) ; la vitesse, la lisibilité des attaques, la taille des boutons.
+

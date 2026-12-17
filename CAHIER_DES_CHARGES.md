@@ -3214,3 +3214,39 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     Malik (Épique, Légendaire, Champion du Monde selon sa force).
   - Règles : `src/moteur/duel-eclair.ts` (écrites pour deux côtés : en ligne, les zones de défense seront celles de l'autre joueur),
     chiffres : `REGLES.combat3d.duel`.
+- **Tapis Libre, la lutte libre en déplacement libre** (lot 5, version 1 du 17/12/2026 ; maquette privée, pas encore dans le jeu ;
+  téléphone **à l'horizontale**). Inspiré d'un jeu mobile de lutte vu en vidéo : on en reprend la façon de jouer, rien d'autre.
+  - **Le combat** : deux périodes de 3 minutes. **10 points d'écart** : victoire tout de suite. À la fin du temps : le plus de points ;
+    à égalité, la plus grosse prise, puis le dernier point ; à 0-0, **point en or**. Un **tombé** : victoire.
+  - **Se déplacer** : un joystick (à gauche). Les deux lutteurs se font toujours face ; on ne se traverse pas, on ne sort pas du tapis
+    tout seul. Le tapis : 9 m, zone rouge de 1 m, cercle d'or au centre.
+  - **Attaquer** (boutons à droite) : chaque attaque a sa distance et un **élan** pendant lequel l'autre peut réagir.
+    Simple jambe et double jambe, de loin : **2 points** (amenée au sol). Projections, de près : tour de hanche, bras roulé, arraché,
+    soulevé : **4 points** (le dos de l'autre touche le tapis) ; ceinture arrière : 2 points (elle finit à plat ventre).
+  - **L'équilibre** (barre au-dessus de chaque lutteur) : une attaque passe mieux sur un lutteur déséquilibré, surtout les projections,
+    qui ne passent presque jamais sur un lutteur en équilibre. Il baisse quand on rate, quand on mord à une feinte, quand on se fait
+    claquer la tête ou repousser ; il remonte en garde.
+  - **Se défendre** : **Sprawl** contre les jambes (attaque écrasée, le défenseur passe dessus, sans point) ; **Bloquer** contre les
+    projections. Dans la dernière part de l'élan (barre dorée) : **contre, 2 points** (simple jambe, arraché : les seuls contres
+    filmés où celui qui marque ne tombe pas le premier sur le dos). La mauvaise défense n'arrête rien, ou une fois sur deux.
+    S'écarter pendant l'élan : l'attaque part dans le vide.
+  - **Préparer** : la **feinte** (si l'autre défend, il mord : il perd l'équilibre, reste figé, et l'attaque suivante passe mieux) ;
+    **claquer la tête** (de près : équilibre en moins, l'autre ne peut rien lancer un instant) ; **bloquer à vide**, de près, repousse
+    l'autre : poussé hors du tapis, **1 point**.
+  - **Au sol**, après une amenée, une projection, un contre ou un sprawl réussi : celui du dessus **retourne** l'autre (**2 points**, deux
+    fois au plus), celui du dessous **se relève** (pas de point). Chacun peut arrêter le geste de l'autre (au doré : à coup sûr).
+    Sans action, l'arbitre les relève après 9 secondes. **Tombé** : un retournement réussi sur un lutteur dans le rouge d'endurance
+    peut finir le combat.
+  - **Endurance** : trois zones de couleur ; chaque geste coûte, bouger aussi ; elle revient en garde. Fatigué, on va moins vite et on
+    rate plus.
+  - **Grande Prise** : la jauge monte avec les réussites ; pleine, la prochaine projection passe à coup sûr, même défendue : **5 points**.
+  - **Passivité** : 30 secondes debout sans attaquer : avertissement ; 15 de plus : 1 point pour l'autre, puis l'avertissement revient
+    plus vite. Celui qui recule est compté plus vite ; celui qui court après un fuyard n'est pas compté.
+  - **Les scènes** : les prises filmées (lot 1), jouées **20 % plus vite**, avec un **ralenti quand le corps tombe**. À la fin, l'arbitre
+    lève le bras du gagnant, puis le gagnant et le perdant jouent chacun leur scène (victoire, défaite).
+  - **L'ordinateur** : trois niveaux (il réagit plus souvent et mieux, attaque plus souvent, ses attaques sont moins lisibles).
+  - Pour l'essai, tous les boutons sont ouverts. Plus tard : le type du lutteur ouvrira certains gestes, son niveau augmentera ses
+    chances ; un mode Folkstyle (lutte universitaire des États-Unis) ; l'arrivée dans le monde, puis en ligne.
+  - Provisoire : le retournement et le relevé au sol n'ont pas encore leurs mouvements filmés (les corps roulent ensemble).
+  - Règles : `src/moteur/tapis-libre.ts` (les deux côtés suivent les mêmes règles), ordinateur : `tapis-libre-ia.ts`, joueurs simulés :
+    `tapis-libre-robots.ts` (`npx tsx scripts/tapis-libre.ts`), chiffres : `REGLES.combat3d.tapisLibre`.

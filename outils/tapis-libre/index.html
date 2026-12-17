@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>WBC — Tapis Libre</title>
+<meta name="claude:search" content="Un jeu de lutte libre en 3D sur un tapis, téléphone à l’horizontale : on déplace son lutteur au joystick, on attaque aux jambes, on projette, on sprawle, on feinte, on lutte au sol. 10 points d’écart ou deux périodes de 3 minutes. Boutons or et émail.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="tl" id="page" data-etape="charge" data-mode="debout">
+  <div class="tl-scene" id="scene"></div>
+  <div class="tl-danger" id="danger"></div>
+
+  <header class="tl-score" aria-label="Score">
+    <div class="tl-cadre">
+      <p class="tl-cote tl-toi"><span>Toi</span><b id="points0">0</b></p>
+      <p class="tl-temps"><b id="temps">3:00</b><small id="periode">1re période</small></p>
+      <p class="tl-cote tl-lui"><b id="points1">0</b><span id="nom-lui">Niveau 1</span></p>
+      <div class="tl-souffle" id="souffle0" role="meter" aria-label="Ton endurance" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <span class="tl-regle">10 points d’écart</span>
+      <div class="tl-souffle tl-souffle-lui" id="souffle1" role="meter" aria-label="Endurance de l’adversaire" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    </div>
+  </header>
+  <button type="button" class="tl-rond tl-pause" id="pause" aria-label="Pause"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="#f6d27a" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <button type="button" class="tl-choix-prise" id="choix-prise" aria-label="Changer de projection"><small>Projection</small><b id="nom-prise">Tour de hanche</b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#f6d27a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+  <!-- Au-dessus de chaque lutteur : son équilibre, et l'élan de son attaque (la fin dorée : le moment du contre). -->
+  <div class="tl-tete tl-tete-toi" id="tete0" aria-hidden="true"><span class="tl-elan"><i></i><u></u></span><span class="tl-equilibre"><i></i></span><em>Équilibre</em></div>
+  <div class="tl-tete tl-tete-lui" id="tete1" aria-hidden="true"><strong id="alerte"></strong><span class="tl-elan"><i></i><u></u></span><span class="tl-equilibre"><i></i></span></div>
+
+  <p class="tl-annonce" id="annonce" aria-live="polite"></p>
+
+  <div class="tl-manche" id="manche" aria-label="Déplacement"><div class="tl-socle" id="socle"><i id="pouce"></i></div></div>
+
+  <div class="tl-gestes" id="gestes" role="group" aria-label="Gestes">
+    <button type="button" class="tl-geste tl-gros" data-geste="double-jambe" style="--a:0;--r:0"><span>Double<br>jambe</span></button>
+    <button type="button" class="tl-geste" data-geste="simple-jambe" style="--a:180;--r:1"><span>Simple<br>jambe</span></button>
+    <button type="button" class="tl-geste tl-def" data-geste="post" style="--a:135;--r:1"><span>Bloquer</span></button>
+    <button type="button" class="tl-geste tl-def" data-geste="sprawl" style="--a:90;--r:1"><span>Sprawl</span></button>
+    <button type="button" class="tl-geste" data-geste="feinte" style="--a:168;--r:2"><span>Feinte</span></button>
+    <button type="button" class="tl-geste" data-geste="snap" style="--a:142;--r:2"><span>Claquer<br>la tête</span></button>
+    <button type="button" class="tl-geste tl-proj" data-geste="projection" id="projection" style="--a:116;--r:2"><i></i><span>Projection</span></button>
+  </div>
+  <div class="tl-sol" id="sol" role="group" aria-label="Gestes au sol">
+    <span class="tl-elan tl-elan-sol" id="elan-sol"><i></i><u></u></span>
+    <button type="button" class="tl-geste tl-def tl-moyen" id="sol-defense"><span>Bloquer</span></button>
+    <button type="button" class="tl-geste tl-gros" id="sol-attaque"><span>Retourner</span></button>
+  </div>
+  <p class="tl-aide" id="aide"></p>
+
+  <div class="tl-voile" id="voile"></div>
+  <section class="tl-carte" id="carte">
+    <p class="tl-sur" id="sur">Lutte libre</p>
+    <h1 id="titre">Tapis Libre</h1>
+    <p class="tl-texte" id="texte"></p>
+    <p class="tl-etiquette" id="nom-niveau">L’ordinateur</p>
+    <div class="tl-choix" id="niveaux" role="group" aria-labelledby="nom-niveau"></div>
+    <div class="tl-boutons"><button type="button" class="tl-secondaire" id="ouvrir-regles">Règles</button><button type="button" class="tl-gemme" id="lancer">Lutter</button></div>
+  </section>
+  <dialog class="tl-fenetre" id="menu" aria-labelledby="titre-menu">
+    <h2 id="titre-menu">Pause</h2>
+    <div class="tl-pile"><button type="button" class="tl-gemme" id="reprendre">Reprendre</button><button type="button" class="tl-secondaire" id="regles-pause">Règles</button><button type="button" class="tl-secondaire" id="abandon">Recommencer</button></div>
+  </dialog>
+  <dialog class="tl-fenetre tl-regles" id="regles" aria-labelledby="titre-regles">
+    <h2 id="titre-regles">Comment on gagne</h2>
+    <ul>
+      <li><b>Le combat.</b> Deux périodes de 3 minutes. 10 points d’écart : victoire tout de suite. Un tombé : victoire aussi.</li>
+      <li><b>Les jambes.</b> Simple jambe et double jambe, de loin : 2 points. Elles passent mieux quand l’autre a perdu l’équilibre.</li>
+      <li><b>Les projections.</b> De près : 4 points. Prépare-les : claque sa tête ou feinte d’abord.</li>
+      <li><b>Te défendre.</b> Il part aux jambes : <em>Sprawl</em>. Il vient te projeter : <em>Bloquer</em>. Au tout dernier moment (barre dorée) : tu le contres, 2 points.</li>
+      <li><b>La feinte.</b> S’il défend dans le vide, il perd l’équilibre : attaque tout de suite.</li>
+      <li><b>Au sol.</b> Dessus : retourne-le (2 points). Dessous : relève-toi. Chacun peut bloquer l’autre.</li>
+      <li><b>L’endurance.</b> Tout coûte. Fatigué, tu rates plus, et tu risques le tombé.</li>
+      <li><b>La Grande Prise.</b> Sa jauge monte avec tes réussites. Pleine : ta projection passe à coup sûr, 5 points.</li>
+      <li><b>La passivité.</b> 30 secondes sans attaquer : avertissement, puis 1 point pour l’autre. Poussé hors du tapis : 1 point.</li>
+    </ul>
+    <button type="button" class="tl-gemme" id="fermer-regles">Compris</button>
+  </dialog>
+  <p class="tl-tourne"><span>Tourne ton téléphone :<br>le Tapis Libre se joue à l’horizontale.</span></p>
+  <p class="tl-charge" id="charge"><span>Le tapis se déroule…</span></p>
+</main>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

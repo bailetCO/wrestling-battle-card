@@ -7,6 +7,7 @@
 // `avancer` modifie l'état sur place (un combat simulé fait des milliers de pas) : pour garder un instant, le copier avant.
 import { avanceesAction } from './action-monde';
 import { dureeClip, imageClip, versionsDe, type Version } from './clip-a-deux';
+import { ACTIONS } from './clips-releves';
 import { REGLES } from './config';
 import type { Hasard } from './hasard';
 import { instantsForts } from './impact';
@@ -105,6 +106,8 @@ export function clipPour(id: string, version: Version): string {
   const a = C.scenes[id]?.[version] ?? id;
   return versionsDe(a).includes(version) ? a : 'double-jambe';
 }
+/** Pendant l'élan, on voit le début de la prise, jusqu'à cette seconde du clip ; la scène repart de là (les issues sont les mêmes jusque-là). */
+export const elanClip = (id: string): number => Math.min(C.elan.maxS, (ACTIONS[id]?.branche ?? 0) * C.elan.part);
 /** L'instant du clip où le corps tombe (le dernier choc), pour les issues où quelqu'un va au sol. */
 export const chuteDe = (action: string, version: Version): number | null => (version === 'bloquee' ? null : instantsForts(action, version).at(-1) ?? null);
 /** Les tranches d'une scène : [début, fin, vitesse], en secondes de clip. 20 % plus vite que la vidéo, et un ralenti sur la chute. */
@@ -203,7 +206,7 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
     suite = { type: 'sol', dessus: o }; d.grande = Math.min(C.grande.max, d.grande + C.grande.ecrasee); a.equilibre = Math.max(0, a.equilibre + C.equilibre.ecrasee);
   } else a.equilibre = Math.max(0, a.equilibre + (A.famille === 'projection' ? C.equilibre.projectionBloquee : C.equilibre.bloquee));
   a.bonus = 0;
-  lancerScene(e, ev, { action, version, meneur: j, titre: g.grande ? 'Grande Prise' : A.nom, points, suite });
+  lancerScene(e, ev, { action, version, meneur: j, titre: g.grande ? 'Grande Prise' : A.nom, points, suite, de: action === g.id ? elanClip(g.id) : 0 });
 }
 
 /** Un geste demandé debout. */
