@@ -3194,11 +3194,16 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   - **Le premier sur le dos perd le point** (Corentin) : aucune scène où celui qui marque tombe le premier sur le dos n'est jouée (un
     test le mesure). L'arraché et la ceinture arrière ne sont donc plus dans le duel ; le **soulevé** (fin de la simple jambe contrée,
     rôles échangés) les remplace.
-  - **Points** : mis au sol, contré ou sorti du cercle : 1. Les deux épaules plaquées : 3, avec une brillante sur un lutteur qui n'est plus
-    en zone verte d'endurance, ou avec la Grande Prise (un lutteur frais protège son dos).
+  - **Points** : mis au sol, contré ou sorti du cercle : 1. Les deux épaules plaquées : 3, avec la **combinaison réussie** sur un lutteur qui
+    n'est plus en zone verte d'endurance, ou avec la Grande Prise (un lutteur frais protège son dos).
+  - **La combinaison** (Corentin, 17/12/2026) : après la zone qui lance la prise, 2 zones dorées s'allument sur l'autre, l'une après l'autre.
+    Toutes validées : la prise vise les deux épaules. La première laissée passer sans la toucher : simple mise au sol. Une touchée trop tôt,
+    ou laissée passer après la première : l'attaque est ratée. Une autre zone touchée ne compte pas. La qualité de l'attaque est la plus
+    basse de ses zones. En ligne, l'autre voit le signe pendant toute la combinaison ; Malik fait aussi les siennes, selon son niveau.
   - **Se défendre** : Malik se prépare (l'écran rougit), puis des zones apparaissent l'une après l'autre sur le joueur : **4** contre une
-    attaque brillante, **1 à 3** contre une dorée (petite, moyenne, grosse prise), **1 ou 0** s'il a raté. Toutes validées : bloqué ;
-    toutes brillantes : contré. Une ratée sur deux ou trois : bloqué, mais on recule. Sinon, sa prise passe.
+    attaque brillante, **1 à 3** contre une dorée (petite, moyenne, grosse prise), **2 ou 0** s'il a raté (pour le contrer, au moins
+    2 zones : Corentin, 17/12/2026). Toutes validées : bloqué ; toutes brillantes : contré. Une autre zone touchée ne compte pas ; **une
+    zone ratée** (trop tôt, ou laissée passer) **arrête la défense : sa prise passe** (contre une attaque ratée : simplement bloquée).
   - **Tourner** : les deux se déplacent. Pendant qu'il se prépare, son attaque est annulée ; au tout dernier moment, elle part dans le vide. Puis il faut attendre (7 s de garde) avant de tourner de nouveau.
   - **Le bord** : bloquer et réussir ses prises fait reculer l'autre. Au bord, le cercle rougit : une zone « Pousse ! » pour le sortir
     (1 point), ou « Pivote ! » pour se sauver et échanger les places.
@@ -3214,3 +3219,15 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     Malik (Épique, Légendaire, Champion du Monde selon sa force).
   - Règles : `src/moteur/duel-eclair.ts` (écrites pour deux côtés : en ligne, les zones de défense seront celles de l'autre joueur),
     chiffres : `REGLES.combat3d.duel`.
+  - **À deux, en ligne** (Corentin, QCM du 16/12/2026 ; règles faites, réseau et écran à venir ; entre amis, sans gain ; le classé viendra
+    quand tous les nouveaux modes seront prêts) : chacun voit des zones s'ouvrir sur l'autre, au même rythme ; **le premier qui touche
+    attaque**. L'autre voit le signe **1 seconde** (il peut tourner : l'attaque est annulée, ou part dans le vide au dernier moment), puis
+    valide ses zones (4 contre une brillante, encore plus courtes qu'avec l'ordinateur ; 1 à 3 contre une dorée ; 0 ou 1 contre une
+    ratée). **Feinte** : l'autre voit un signe et l'éclat doré ; s'il réagit (il touche ou tourne), il mord : il perd son tour pour tourner,
+    et la vraie zone s'ouvre pour l'attaquant, déjà dorée. La Grande Prise passe à coup sûr. Chacun joue « Mon lutteur ». **Largeur des
+    zones selon la division** de chacun (Bronze et Argent : Tranquille ; Or et Platine : Sérieux ; Diamant et Maître : Redoutable), même
+    contre un joueur d'une autre division. Chaque toucher est jugé sur le téléphone de celui qui touche, l'hôte vérifie et tranche.
+    Déconnexion, abandon, revanche : comme le combat au chrono à deux. En ligne, chaque zone de défense dure 30 % de plus (Corentin,
+    17/12/2026). Chaque toucher compté donne un retour : vibration (Android ; petit « tic » sur iPhone avec iOS 18), éclair vert (validé),
+    or (parfait) ou rouge (raté) sur la zone, et un petit son. Écran : `ouvrirDuelEclair()` (créer une salle de 5 lettres ou entrer le code
+    d'un ami, choisir son style ; ✕ pour quitter : l'autre gagne ; revanche quand les deux la demandent).

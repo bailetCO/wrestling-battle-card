@@ -3419,7 +3419,7 @@ if (SEUL) { // un seul lieu
   // La sauvegarde d'essai commence avant le choix du personnage : on le fait, sinon sa fenêtre cache les bulles.
   if (await p.$('.monde-carte [data-avatar]')) { await p.tap('.monde-carte [data-avatar]'); await pause(700); }
   if (SEUL === 'ile') await essayerLieu(ile);
-  else if (SEUL === 'newyork' || SEUL === 'tour') {
+  else if (SEUL === 'newyork' || SEUL === 'tour' || SEUL === 'nexus') {
     // La carte USA (New York) et le hall de sa tour : on y arrive par leur scène d'essai, puis on essaie chaque élément.
     await p.goto('about:blank'); await p.goto(`${ADRESSE}#scene=${SEUL}`);
     await p.waitForFunction(() => !!window.__monde, null, { timeout: 90000 }); await pause(2500);

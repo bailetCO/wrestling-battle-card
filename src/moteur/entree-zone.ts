@@ -17,7 +17,8 @@ export interface EtatZone {
 export const zoneVide = (): EtatZone => ({ porte: null, charge: 0, desarmee: null });
 
 /** Cet élément a-t-il une zone d'entrée ? Les portes des bâtiments et les sorties des salles (pas les ponts ni les bateaux). */
-export const aUneZone = (b: Pick<Batiment, 'interieur' | 'sortie'>): boolean => !!b.interieur || !!b.sortie;
+// Un bâtiment qui ouvre d'abord sa fenêtre (Nexus : « Actions rapides » / « Entrer ») n'a pas de zone : on n'y entre pas en marchant.
+export const aUneZone = (b: Pick<Batiment, 'interieur' | 'sortie' | 'choix'>): boolean => (!!b.interieur && !b.choix?.length) || !!b.sortie;
 
 /** La porte dont le rond est sous les pieds du joueur (la plus proche, à moins de `rayon`), sinon null. */
 export function porteSousLesPieds(pos: Position, batiments: readonly Batiment[], rayon: number = Z.rayon): Batiment | null {
@@ -62,4 +63,4 @@ export function avancerZone(e: EtatZone, pos: Position, batiments: readonly Bati
 export const jaugeZone = (e: EtatZone): number => Math.min(1, Math.max(0, e.charge / Z.duree));
 
 /** La porte dont il faut montrer le rond au sol : celle devant laquelle est le joueur (bouton affiché), si elle est armée. */
-export const zoneMontree = (e: EtatZone, devant: Pick<Batiment, 'id' | 'interieur' | 'sortie'> | null): string | null => (devant && aUneZone(devant) && devant.id !== e.desarmee ? devant.id : null);
+export const zoneMontree = (e: EtatZone, devant: Pick<Batiment, 'id' | 'interieur' | 'sortie' | 'choix'> | null): string | null => (devant && aUneZone(devant) && devant.id !== e.desarmee ? devant.id : null);

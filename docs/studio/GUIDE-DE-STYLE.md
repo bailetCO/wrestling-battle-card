@@ -188,6 +188,82 @@ permise que dans la dernière** ; `var(--email) padding-box, var(--oe-serti) bor
 
 Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante.
 
+## 9. Le Nexus WBC (monde Online) : « Minuit Doré »
+
+Choix de Corentin le 16/12/2026, parmi 10 maquettes (https://claude.ai/artifact/FGJkLuozW8ADed98Q9kKfY, planche
+« Arcade Rétro Premium », mélange A). Le Nexus WBC est le monde virtuel où se retrouvent les joueurs en ligne : un lieu
+original, « dans la machine », avec un stand par mode de combat. **Seul ce monde** prend ce style ; le reste du jeu reste
+Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'or de WBC partout où l'on touche.**
+
+| Rôle | Valeur |
+|---|---|
+| Fond (sol, nuit) | `#07060f` |
+| Ciel (du haut vers l'horizon) | `#05040b` → `#171032` → `#6b3a12`, coupé net à l'horizon |
+| Soleil | dégradé `#fff3c4` → `#f6d27a` → `#e8902a`, rayé de bandes du fond en bas, lueur or autour |
+| Grille du sol | lignes or `rgba(232,182,76,.45)`, en perspective, une ligne d'horizon or lumineuse |
+| Accent (liseré, onglet choisi, barre de niveau) | `#e8b64c` |
+| Panneaux | dégradé `#1a1626` → `#0b0912`, bord 1 px or à 35 % ; le stand choisi : bord or 2 px + lueur |
+| Bouton d'action (un seul) | dégradé or `#fff3c4` → `#f6d27a` → `#e8902a`, texte `#1a0f02`, ombre dure noire dessous |
+| Texte | blanc ; secondaire `#cfc7b2` ; « + » et « en ligne » en vert `--gain` |
+
+- **Titres** : police à l'allure « arcade » (Orbitron, à embarquer comme Roboto Condensed, pas depuis Internet) en
+  majuscules, remplie d'un dégradé chromé doré (`#fff` → `#fff3c4` → `#e8b64c` → `#9a6a1f`). Le texte courant reste
+  Roboto Condensed.
+- **Écran** : en haut, niveau (barre or) et pièces avec « + » ; au centre, le titre NEXUS et le nombre de lutteurs
+  connectés ; sur le sol, les stands (nom + une ligne : joueurs en jeu, « Bientôt »…) ; à gauche, une colonne Chat · Émote ·
+  Amis ; en bas, la fiche du stand.
+- **Fiche d'un stand** : liseré or lumineux en haut, petit sur-titre or (« STAND · DUEL ÉCLAIR »), nom, étiquette
+  (« BIENTÔT »), 3 cases de chiffres, un seul bloc de choix du mode (Classé · Entre amis · Ordinateur ; un mode absent est
+  grisé), puis le bouton d'action or.
+- Règles du guide qui restent vraies : boutons d'au moins 44 px, textes d'au moins 11 px, un seul bouton d'action visible.
+- **Le départ (17/12/2026)** : la porte Online du Hall ouvre une fenêtre Minuit Doré (titre chromé or, fond `#1a1626` →
+  `#0b0912`), le passeport, puis la **carte d'accès** (billet noir, bandeau braise → violet nuit, codes WBC → NXS chromés
+  or) et « Glisse pour te connecter » (rond or). Le tampon « Online » se pose à part des six cases du passeport (bandeau
+  noir serti or). Puis la **téléportation** : plein écran nuit, grille d'or qui fonce vers l'horizon, « Connexion au
+  Nexus… » chromé or au-dessus de l'horizon, fondu sur la place.
+- **Le relief et le décor (17/12/2026)** : la place est un disque noir quadrillé d'or, cerclé d'un filet d'or ; autour,
+  des gradins noirs aux arêtes d'or ; au loin, des tours et des pyramides noires aux arêtes d'or, le soleil rayé et un
+  ciel violet nuit. Chaque stand sur une estrade (marches noires, nez d'or ; la vedette a une marche de plus). Au sol,
+  des tirets d'or vers chaque stand ; un panneau à flèches (émail sombre, filet or, nom crème) ; bancs et bornes à
+  globe crème ; un tapis de lutte holographique (cercles d'or) au centre. Dans le Nexus, le monde reste plat et la vue
+  de haut se baisse pour montrer l'horizon.
+- **La Place ronde (17/12/2026, plan A choisi par Corentin)** : on apparaît sur un socle d'or à deux étages au centre ; le
+  tapis holographique devant ; sur l'anneau, les stands face au socle (l'arène du Cercle de Poussière au nord, plus grande),
+  les emplacements des modes à venir (socle vide et anneau violet pâle, « Bientôt »), les petits bâtiments (murs d'émail
+  sombre, toit à deux pans, porte braise, fenêtres crème) au sud, la porte du Hall tout au sud. Chaque stand affiche son
+  illustration en hologramme (public/ui/nexus/), aussi en tête de sa fiche. Les chemins partent du socle, un motif par
+  destination, transparents à 55 % : grains de sable or (duel), petites cartes violettes (cartes), chevrons verts (D1),
+  points crème (classement), pièces orange (Boutique), tirets cyan (Vestiaire), points gris (Réglages), flèches or (Hall),
+  points violet pâle (modes à venir).
+- **Les Terrasses (17/12/2026, plan B choisi par Corentin)** : trois étages d'émail sombre aux arêtes d'or : la place (0 m),
+  la terrasse en anneau (+3 m) avec les stands, l'arène du Cercle de Poussière au nord (+6 m) ; le village au sud au niveau
+  de la place ; des escaliers à marches de 25 cm, nez d'or ; des gradins tout autour (marches de 50 cm) qu'on gravit pour
+  voir tout le Nexus. Les chemins passent par les escaliers.
+  Six escaliers sur le pourtour extérieur de la terrasse. Derrière l'arène, la **route de lumière** (façon Tron) : un
+  tablier sombre à +6 m, bordé de deux lignes cyan `#3ee6ff`, une ligne d'or pointillée au milieu, qui file tout droit vers
+  le nord ; au bout, deux piliers lumineux cyan (halo transparent) qui encadrent le soleil.
+- **Les chemins (17/12/2026, 2e version)** : des lignes blanches continues `#f4efe0` à 50 %, toutes de la même couleur, plus
+  larges (34 cm) vers les lieux principaux (stands de combat ouverts, arène, porte du Hall), fines (14 cm) ailleurs ; elles
+  suivent le sol et les escaliers. Le chemin du joueur (ou tout proche, à son étage) passe à 85 % et des éclats blancs filent
+  dessus vers la destination. La place est agrandie (20 m de rayon) avec deux tapis holographiques en diagonale.
+- **Les lieux secrets** : le Belvédère (plate-forme à rambarde d'or au sommet des gradins, derrière un pilier, son petit
+  escalier caché), la Salle des archives (une porte sombre au liseré d'or dans le mur de la terrasse, une lueur au fond),
+  le terminal de JARVIS (colonne sombre, écran cyan, petit hologramme cyan qui tourne).
+- **Le sol (étape 3, 17/12/2026)** : la grille d'or n'apparaît que dans un cercle de 4 m autour du joueur, à son étage,
+  avec un fondu sur 1,6 m (elle reste calée sur le monde) ; ailleurs, un sol noir lisse et brillant qui reflète très
+  légèrement le ciel, le soleil, les piliers et le décor (image des reflets prise une fois au chargement).
+
+- **Les intérieurs (17/12/2026)** : devant un petit bâtiment, la fenêtre a deux boutons : « Actions rapides » et
+  « Entrer ». **Actions rapides** : un panneau Minuit Doré (même fond et liseré que la fiche d'un stand), sur-titre or
+  « ACTIONS RAPIDES », nom du bâtiment, puis des tuiles de 56 px de haut (fond `#1a1626`, bord or 1 px à 35 %, pictogramme
+  rond or à gauche, nom blanc, une ligne crème `#cfc7b2` dessous) : d'abord les 2 essentielles, puis « UTILISÉES
+  RÉCEMMENT » (petit titre or) et jusqu'à 3 tuiles avec « il y a 2 h » ; tout en bas, le bouton or « Entrer ».
+  **Les salles** : murs nuit `#141226`, soubassement d'une couleur propre à chaque salle (or, or bruni, cyan, bordeaux),
+  sol noir `#0b0912` ; chaque meuble ouvre ce qu'il montre (présentoirs de la Boutique, miroir et penderie du Vestiaire,
+  pupitres de la salle de contrôle des Réglages).
+  **Le club clandestin** : sous le village, par une trappe sombre au liseré d'or (une lueur bordeaux monte de dessous) ;
+  en bas, une salle basse aux murs nuit, soubassement bordeaux, un tapis de lutte, le tableau des équipes et le bar.
+
 ---
 
 ## Journal du guide
@@ -217,3 +293,14 @@ Chaque étape : tests, robot, photos téléphone, avant de passer à la suivante
 - 14/12/2026 : bouton de test réservé à l'administrateur et à l'aperçu (« TEST », vers Darius à New York) : même médaillon rond serti que le bouton Menus (48 px), le visage du personnage dedans, une petite étiquette or en majuscules dessous ; à gauche, à la hauteur des raccourcis. Tout futur raccourci de test suit ce modèle (`.monde-test-darius`, `or-email.css`).
 - 14/12/2026 : bouton des toits de New York (`.monde-toit`, « Toit » / « Ascenseur ») : même médaillon que COURIR (60 px, émail, serti or, étiquette or en majuscules), juste au-dessus de lui. Il n'apparaît que devant un grand immeuble ou sur son toit. Icônes provisoires : `grimper.webp` (monter) et `redescendre.webp` (descendre). Remplacées le jour même par `toit.webp` et `ascenseur.webp` (Higgsfield, trottinette du jeu en référence, fond retiré).
 - 14/12/2026 : cartouche des personnages (prénom en or + rôle) au-dessus des têtes, et JARVIS en hologramme 3D (son modèle, translucide, lueur cyan, socle lumineux).
+- 16/12/2026 : le Nexus WBC, monde Online, en style « Minuit Doré » (§ 9), choisi par Corentin parmi 10 maquettes ; ce style ne vaut que pour ce monde.
+- 17/12/2026 : départ vers le Nexus (§ 9) : carte d'accès, tampon « Online », téléportation.
+- 17/12/2026 : relief et décor du Nexus (§ 9).
+- 17/12/2026 : la Place ronde du Nexus (§ 9).
+- 17/12/2026 : les Terrasses du Nexus (§ 9).
+- 17/12/2026 : chemins en lignes blanches, place agrandie, sol à grille autour du joueur et reflets (§ 9).
+- 17/12/2026 : intérieurs du Nexus, « Actions rapides » / « Entrer », club clandestin (§ 9).
+- 17/12/2026 (duel éclair en ligne, `src/page/duel/duel.css`) : l'écran du Cercle de Poussière est maintenant celui du jeu, rangé sous `.cp`.
+  Ajouts : le bouton ✕ rond (44 px, émail serti or ; retour sur la carte d'accueil, « quitter » pendant le duel, sous le score) ; le code
+  de salle en or (34 px, lettres espacées, contour émail) ; le champ du code (émail profond serti or, majuscules) ; l'éclat doré sur la
+  zone que l'autre prépare ; trois boutons sur la carte : le gros bouton orange prend toute la ligne du bas.
