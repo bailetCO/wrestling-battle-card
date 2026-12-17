@@ -1167,3 +1167,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   maintenant sur main. Classé et Ordinateur restent « Bientôt ». Un mode peut lancer un écran par son nom (`lance`),
   pas seulement par une adresse. Le ✕ du duel ramène devant le stand, dans le Nexus (au lieu du Hall), sans toucher au
   fichier du duel de l'autre discussion.
+
+### 17/12/2026 — Malik au club en duel éclair (discussion « Modes de combat 3D »)
+
+- Décisions de Corentin (QCM) : le duel remplace le combat de cartes de Malik, pour tous ; au dojo du club ; mêmes gains ; ses paliers
+  deviennent les niveaux ; Mon lutteur seulement. Le décor réutilise la vraie salle du monde (`dessinerSalle`), sans rien recopier.
+- **Leçon (« personnage » n'est pas une carte)** : le duel notait la victoire avec l'identifiant de Mon lutteur, et le jeu cherchait cette
+  « carte » : erreur, et plus de carte de fin. Les combats du monde font `lutteurParDefaut` puis `defCombattantMonde` : on fait pareil.
+  Trouvé par l'essai automatique, qui lit maintenant aussi les erreurs de la console.
+- **Leçon (caméra dans une salle)** : une caméra de côté calculée pour la plage passe derrière les murs d'une salle. Angle plus large au
+  club, et on a essayé les 4 sens de la salle en photo avant d'en garder un.

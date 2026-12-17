@@ -8,7 +8,7 @@
 import { ACTIONS } from '../../moteur/clips-releves';
 import { REGLES } from '../../moteur/config';
 import {
-  anneau, auBord, couleurDe, dureeDefense, gain, grandePrete, marquer, peutBouger, peutFeinter, toleranceAttaque, toleranceDefense, ZONES, zoneEnduranceDuel,
+  anneau, auBord, couleurDe, dureeDefense, dureeDuel, gain, grandePrete, marquer, peutBouger, peutFeinter, toleranceAttaque, toleranceDefense, ZONES, zoneEnduranceDuel,
   type Cible, type Echange, type EtatDuel, type Fait,
 } from '../../moteur/duel-eclair';
 import type { GesteDuel } from '../../moteur/duel-ligne';
@@ -119,7 +119,7 @@ export function monterDuel(page: HTMLElement, o: OptionsEcran): EcranDuel {
   const afficherJauges = () => {
     if (!e) return;
     const s = Math.ceil(e.temps), boite = temps.parentElement!;
-    ecrire(temps, e.enOr ? 'Point en or' : `0:${String(s).padStart(2, '0')}`); boite.classList.toggle('presse', !e.enOr && s <= 10); boite.classList.toggle('or', e.enOr);
+    ecrire(temps, e.enOr ? 'Point en or' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); boite.classList.toggle('presse', !e.enOr && s <= 10); boite.classList.toggle('or', e.enOr);
     souffles.forEach((x, i) => { const l = e!.lutteurs[i], k = l.endurance / l.atouts.endurance; (x.firstElementChild as HTMLElement).style.transform = `scaleX(${k.toFixed(3)})`; x.dataset.zone = zoneEnduranceDuel(l); x.setAttribute('aria-valuenow', String(Math.round(k * 100))); });
     const a = e.lutteurs[0].ascendant, prete = grandePrete(e);
     (bGrande.firstElementChild as HTMLElement).style.transform = `scaleX(${(a / 100).toFixed(3)})`; bGrande.classList.toggle('prete', prete); bGrande.disabled = !prete || e.phase !== 'garde';
@@ -204,7 +204,7 @@ export function monterDuel(page: HTMLElement, o: OptionsEcran): EcranDuel {
   };
 
   // ---------- Ce que disent les règles ----------
-  const limite = D.dureeS * D.passivite.part;
+  const limite = () => (e ? dureeDuel(e) : D.dureeS) * D.passivite.part;
   let passivites = 0, dernierePassivite: 'temps' | 'defenses' | null = null;
   const lui = () => adversaire;
   const FAITS: Record<Fait['type'], (f: Fait) => void> = {
@@ -223,7 +223,7 @@ export function monterDuel(page: HTMLElement, o: OptionsEcran): EcranDuel {
     },
     or: () => dire('Point en or !', 'Le premier qui marque gagne', 'or', 1600),
     grandePrete: (f) => { if (e?.phase === 'garde') dire(f.qui === 0 ? 'Grande Prise prête !' : `${lui()} prépare sa Grande Prise`, '', f.qui === 0 ? 'or' : 'bleu', 1200); },
-    attentionPassivite: (f) => { if (f.qui === 0) dire('Attaque !', `Passivité dans ${Math.round(limite * 0.3)} secondes`, 'rouge', 1500); },
+    attentionPassivite: (f) => { if (f.qui === 0) dire('Attaque !', `Passivité dans ${Math.round(limite() * 0.3)} secondes`, 'rouge', 1500); },
     bord: (f) => { if (e?.phase === 'garde') dire(f.qui === 0 ? 'Attention au bord !' : 'Il est au bord !', f.qui === 0 ? 'Tourne pour te recentrer' : 'Pousse-le dehors', f.qui === 0 ? 'rouge' : 'or', 1300); },
     passivite: (f) => { if (f.type === 'passivite') { if (f.qui === 0) passivites++; dernierePassivite = f.raison; afficherScore(); dire('Passivité', `${f.qui === 0 ? `1 point pour ${lui()}` : '1 point pour toi'}. ${f.raison === 'temps' ? 'Trop de temps sans attaquer' : 'Trois attaques subies de suite'}`, f.qui === 0 ? 'bleu' : 'or', 2200); } },
   };

@@ -3580,6 +3580,13 @@ export const REGLES = {
     //   subies de suite sans marquer.
     // - Styles du joueur : mêmes noms que REGLES.cerveau.styles. Ascendant : la jauge de la Grande Prise (pleine à 100).
     duel: {
+      // Les règlements (Corentin, 17/12/2026) : la lutte de plage (3 points pour gagner, 45 s ; le sable, et l'option de l'entraînement) et la
+      // lutte olympique (lutte libre : 2 points la mise au sol ou le contre, 1 la sortie, 4 les deux épaules, victoire à 10 d'écart, 1 min 30 ;
+      // le duel de Malik au club). `style` : les règles de victoire (REGLES.combat3d.styles) ; `points` : ce que vaut chaque événement.
+      reglements: {
+        plage: { nom: 'Lutte de plage', style: 'plage', dureeS: 45, points: null },
+        olympique: { nom: 'Lutte olympique', style: 'libre', dureeS: 90, points: { chute: 2, sortie: 1, plaque: 4 } },
+      } as Record<'plage' | 'olympique', { nom: string; style: string; dureeS: number; points: { chute: number; sortie: number; plaque: number } | null }>,
       style: 'plage', dureeS: 45, premiereS: 1, presqueS: 0.25, rouge: 0.36, pic: 0.68, eclatS: 0.16,
       zones: { tete: ['tour-de-hanche'], bras: ['bras-roule'], taille: ['souleve'], jambes: ['double-jambe', 'simple-jambe'] } as Record<'tete' | 'bras' | 'taille' | 'jambes', readonly string[]>,
       prises: {
@@ -3602,6 +3609,17 @@ export const REGLES = {
       // première laissée passer sans la toucher : simple mise au sol ; une ratée : l'attaque est ratée. La qualité de l'attaque est la plus
       // basse de ses zones. `ordi` : la chance que Malik réussisse la sienne, selon son niveau.
       combo: { zones: 2, dureeS: 0.8, entreS: 0.15, ordi: [0.2, 0.35, 0.5] as readonly number[] },
+      // Malik au club (Corentin, 17/12/2026) : le duel remplace son combat de cartes. Le niveau du duel selon ses victoires du jour (ses
+      // 5 paliers, REGLES.malik.paliers, dont il garde la carte) : 1re et 2e : Tranquille, 3e et 4e : Sérieux, 5e : Redoutable.
+      malik: [0, 0, 1, 1, 2] as readonly number[],
+      // La lutte de plage près du sable (Corentin, 17/12/2026, QCM) : des personnages déjà là proposent un duel de plage (3 points pour gagner),
+      // sans gain pour l'instant. `niveau` : index dans `niveaux` ; `modele` : son modèle 3D (le pêcheur n'en a pas encore : l'aventurier) ;
+      // `style` : sa façon de lutter ; `lieu` : écrit sur la carte ; `phrase` : ce qu'il dit à la fin.
+      plageMonde: {
+        'sable-christophe': { niveau: 0, modele: 'christophe', style: 'technicien', lieu: 'Île du Sable · la plage', gagne: 'Bien joué, Coach ! Sur le sable, tu es chez toi.', perdu: 'Le sable, ça s’apprend. On remet ça ?' },
+        'port-pecheur': { niveau: 0, modele: 'aventurier', style: 'contreur', lieu: 'Saint-Barth · le port', gagne: 'Hé, pas mal ! Je n’ai plus mes jambes de vingt ans…', perdu: 'Le vieux a encore de la ressource, hein ?' },
+        'rival-sable': { niveau: 1, modele: 'rival', style: 'technicien', lieu: 'Île du Sable', gagne: 'Hmpf. Sur le sable, d’accord. Mais ça ne compte pas.', perdu: 'Trop facile. Reviens quand tu sauras lutter pieds nus.' },
+      } as Record<string, { niveau: number; modele: string; style: 'attaquant' | 'contreur' | 'technicien'; lieu: string; gagne: string; perdu: string }>,
       videS: 0.35, bougerS: 7, feinterS: 5, reposS: 0.5, apresFeinteS: 0.22,
       initiative: { riposteS: 0.7, auMoinsS: 1.6 }, // après un échange : il riposte vite si le joueur vient d'attaquer sans marquer, ou s'il est mené
       terrain: { bord: 0.65, bloque: 0.4, force: 0.5, passe: 0.7, gagne: 0.3, bouger: 0.5, pivot: 0.6, pression: 0.6, metres: 1.85 },
@@ -3613,8 +3631,10 @@ export const REGLES = {
         contreur: { nom: 'Contreur', phrase: 'Tu défends bien, puis tu punis.', defense: 1.25, contreDore: true, ascendant: 1.5 },
         technicien: { nom: 'Technicien', phrase: 'Tu places de grosses prises au bon moment.', parfait: 1.35, grosse: 0.85 },
       } as Record<'attaquant' | 'contreur' | 'technicien', { nom: string; phrase: string; pousse?: number; pression?: number; defense?: number; contreDore?: boolean; ascendant?: number; parfait?: number; grosse?: number }>,
+      // Tranquille (Corentin, 17/12/2026 : « encore trop fort au niveau facile ») : une prise dorée passe presque toujours (95 %, au lieu de
+      // 77 % contre la carte de Malik), et il ne contre plus qu'une attaque ratée sur dix.
       niveaux: [
-        { nom: 'Tranquille', grade: 1, ouvertureS: 2.2, entreS: [0.6, 1.1], parfaitS: 0.13, passe: 0.85, contre: 0.25, feinte: 0, attaqueS: [2.8, 4.6], signeS: 1.2, defenseS: 1.15, brillantS: 0.5, qualite: { parfait: 0.05, dore: 0.55 }, mord: 0.8, pivot: 0.2 },
+        { nom: 'Tranquille', grade: 1, ouvertureS: 2.2, entreS: [0.6, 1.1], parfaitS: 0.13, passe: 1.05, contre: 0.1, feinte: 0, attaqueS: [2.8, 4.6], signeS: 1.2, defenseS: 1.15, brillantS: 0.5, qualite: { parfait: 0.05, dore: 0.55 }, mord: 0.8, pivot: 0.2 },
         { nom: 'Sérieux', grade: 2, ouvertureS: 1.7, entreS: [0.5, 1], parfaitS: 0.09, passe: 0.7, contre: 0.4, feinte: 0.22, attaqueS: [1.6, 3], signeS: 1, defenseS: 0.92, brillantS: 0.55, qualite: { parfait: 0.14, dore: 0.61 }, mord: 0.65, pivot: 0.35 },
         { nom: 'Redoutable', grade: 3, ouvertureS: 1.28, entreS: [0.4, 0.9], parfaitS: 0.06, passe: 0.56, contre: 0.55, feinte: 0.4, attaqueS: [1, 2.2], signeS: 0.85, defenseS: 0.77, brillantS: 0.6, qualite: { parfait: 0.24, dore: 0.61 }, mord: 0.5, pivot: 0.5 },
       ],
