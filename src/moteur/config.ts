@@ -4542,6 +4542,44 @@ export const REGLES = {
         // Le club clandestin (Corentin, 17/12/2026) : sous le village, par une trappe à l'écart (pas de chemin, pas de
         // flèche au panneau) ; en bas, la salle où se regroupent les équipes de joueurs.
         club: { id: 'nexus-trappe', nom: 'Trappe', x: 11, z: 42.5, l: 2.6, p: 2.6, h: 0.4, salle: 'nexus-salle-club' },
+        // Darius présente le Nexus (Corentin, 17/12/2026) : à la première arrivée, il accueille le joueur sur la place et propose une
+        // visite en 6 arrêts (le joueur est posé à chaque arrêt). Il reste ensuite près du socle pour la refaire.
+        darius: {
+          id: 'nexus-darius', nom: 'Darius', x: 4.6, z: 3.4, modele: 'darius',
+          texte: 'Bienvenue dans le Nexus, Coach ! C’est le monde en ligne de WBC : chaque mode de combat a son stand. Tu veux que je te fasse visiter ?',
+          boutons: { visiter: 'Fais-moi visiter', plusTard: 'Plus tard', suivant: 'Suivant', fin: 'Merci, Darius' },
+          visite: [
+            { x: 0, z: 3.2, texte: 'Ici, c’est la place. Tu apparais sur ce socle à chaque connexion. Les lignes blanches au sol mènent partout : suis-en une, elle s’allume et te guide.' },
+            { x: -19.6, z: -10.6, texte: 'Sur la terrasse, les stands : le combat de cartes, le classement des coachs et la D1 par équipe. Touche un stand pour voir sa fiche et choisir ton mode.' },
+            { x: 0, z: -35.4, texte: 'Tout en haut, l’arène du Cercle de Poussière : le duel éclair, entre amis en ligne ou sur le sable contre l’ordinateur. Derrière, la route de lumière file vers les piliers.' },
+            { x: -13.2, z: -18.6, texte: 'Le Tapis Libre : tu déplaces ton lutteur sur tout le tapis, téléphone à l’horizontale. Et au sud de la terrasse, le Dojo de Malik t’attend pour un duel en lutte olympique.' },
+            { x: 0, z: 31, texte: 'En bas, le village : la Boutique, le Vestiaire et les Réglages. Devant chaque bâtiment, « Actions rapides » pour aller vite, ou « Entrer » pour visiter.' },
+            { x: 0, z: 3.2, texte: 'Les coachs que tu croises ici te défieront volontiers, chacun dans son mode. Et le Nexus cache quelques secrets… À toi de jouer !' },
+          ],
+        },
+        // Les coachs en ligne (Corentin, 17/12/2026) : cinq avatars de joueurs qui se promènent sur la place, chacun défie dans son
+        // mode. `defi` : le mode (duel éclair : `reglement`, `niveau` 0 à 2, `style` ; Tapis Libre : `mode`, `niveau` 0 à 2 ;
+        // cartes : l'écran). La première victoire du jour contre chacun rapporte `gain` pièces.
+        promeneurs: {
+          gain: 10,
+          liste: [
+            { id: 'nexus-kai', nom: 'Kaï_Sprawl', modele: 'aventurier-sport', x: -12.6, z: 4.2, bouton: 'Tapis Libre',
+              texte: 'Yo ! Je suis sur le Tapis Libre depuis ce matin. Tu me fais un combat de lutte libre ?', defi: { type: 'tapis', mode: 'libre', niveau: 1 } },
+            { id: 'nexus-lena', nom: 'Léna.Folk', modele: 'aventuriere-sport', x: 12.6, z: -4.2, bouton: 'Folkstyle',
+              texte: 'Salut ! Le Folkstyle, c’est ma spécialité : tout se joue au sol. On essaie ?', defi: { type: 'tapis', mode: 'folk', niveau: 0 } },
+            { id: 'nexus-sable', nom: 'SableNoir', modele: 'aventuriere-beach', x: 5.2, z: -13, bouton: 'Lutte de plage',
+              texte: 'Pieds nus ou rien. Trois points sur le sable, tu tiens le coup ?', defi: { type: 'duel', reglement: 'plage', niveau: 1, style: 'contreur' } },
+            { id: 'nexus-olymp', nom: 'Mat_Olymp', modele: 'aventurier', x: -5.2, z: 13, bouton: 'Duel olympique',
+              texte: 'Dix points d’écart ou une minute trente : la vraie lutte olympique. Je t’attends.', defi: { type: 'duel', reglement: 'olympique', niveau: 1, style: 'attaquant' } },
+            { id: 'nexus-deck', nom: 'Deck_Inès', modele: 'aventuriere', x: -14, z: -3, bouton: 'Combat de cartes',
+              texte: 'Moi, je préfère les cartes. Un combat rapide pour voir ta collection ?', defi: { type: 'cartes', ecran: '#rapide' } },
+          ] as { id: string; nom: string; modele: string; x: number; z: number; bouton: string; texte: string;
+            defi: { type: 'tapis'; mode: 'libre' | 'folk'; niveau: number } | { type: 'duel'; reglement: 'plage' | 'olympique'; niveau: number; style: 'attaquant' | 'contreur' | 'technicien' } | { type: 'cartes'; ecran: string } }[],
+          gagne: 'Bien joué ! Tu as gagné {n} pièces, la prime du jour.', dejaGagne: 'Bien joué ! (la prime de {nom} est déjà prise aujourd’hui)', perdu: 'Je t’ai eu cette fois ! Reviens quand tu veux.',
+        },
+        // Les robots d'entraînement : deux mannequins sur chaque tapis de la place, qui enchaînent les prises en boucle (les vraies
+        // animations des combats 3D). `pauseS` : la garde entre deux prises.
+        robots: { modeles: ['mannequin-rouge', 'mannequin-bleu'] as [string, string], prises: ['double-jambe', 'simple-jambe', 'tour-de-hanche', 'ceinture-arriere', 'souleve', 'sprawl'], garde: 'garde-base', pauseS: 1.4 },
         interieurs: {
           essentiels: 2, recents: 3, garder: 8, // garder : combien d'actions récentes la sauvegarde retient par bâtiment
           mots: {

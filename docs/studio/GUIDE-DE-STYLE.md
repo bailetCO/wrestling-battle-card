@@ -270,6 +270,11 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   la carte d'accueil du Tapis Libre a un ✕ rond (44 px, émail serti or, coin haut droit, comme le duel) et la pause un bouton
   « Quitter le tapis » : on revient devant le stand.
 
+- **Les personnages du Nexus (17/12/2026)** : Darius (son modèle 3D, sa fenêtre habituelle avec son portrait) accueille et
+  fait visiter ; les coachs en ligne sont des avatars de joueur (les modèles aventurier / aventurière du jeu, jamais le visage
+  d'une vraie personne), avec un pseudo de joueur dans leur cartouche (« Kaï_Sprawl ») ; sur les tapis de la place, deux
+  mannequins d'entraînement (rouge et bleu) enchaînent les prises en boucle.
+
 ---
 
 ## Journal du guide
@@ -318,3 +323,4 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
 - 17/12/2026 (version 6 du Tapis Libre) : plus de rayons de lumière (colonne autour du lutteur, faisceau du projecteur) : seul l'avatar du lutteur s'illumine (§ 5).
 - 17/12/2026 (version 7 du Tapis Libre) : les éléments du Folkstyle (choix des règles, temps de contrôle, choix de la position, décompte de la mise en danger, cœur de la zone) (§ 5).
 - 17/12/2026 : Dojo de Malik et Tapis Libre dans le Nexus, ✕ du Tapis Libre dans le jeu (§ 9).
+- 17/12/2026 : Darius, les coachs en ligne et les robots d'entraînement du Nexus (§ 9).

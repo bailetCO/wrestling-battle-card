@@ -112,7 +112,9 @@ import { carteGrande } from './carte-monde';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { NIVEAUX_DUEL } from '../../moteur/duel-eclair';
+import { ATOUTS_MOYENS, NIVEAUX_DUEL } from '../../moteur/duel-eclair';
+import { phraseFin, primeNexus, promeneur, VISITE_NEXUS } from '../../moteur/nexus-pnj';
+import { ouvrirDuelMonde } from './duel-monde';
 import { niveauDuelMalik } from '../../moteur/malik';
 import { duelMalikDuJour, ouvrirDuelMalik } from './malik-duel';
 import { ouvrirTapisLibre } from './tapis-libre';
@@ -561,6 +563,40 @@ function fenetreRapideNexus(id: string): void {
     agir: (a) => { petite = null; signature = ''; const c = choixNexus(a); noterNexus(id, c); agir(c, a.nom); },
     entrer: () => { petite = null; signature = ''; entrerNexus(id); },
   });
+}
+// Darius présente le Nexus (17/12/2026) : à la première arrivée, il accueille le joueur et propose sa visite (une seule fois ;
+// ensuite, on lui parle près du socle). La visite pose le joueur à chaque arrêt (REGLES.hall.online.nexus.darius).
+function accueilNexus(lieu: string): void {
+  if (lieu !== REGLES.hall.online.nexus.lieu || S.collection.nexusAccueil || !enCours) return;
+  S.collection.nexusAccueil = true; sauver(S.collection);
+  const D = REGLES.hall.online.nexus.darius;
+  ouvrirPetite({ nom: D.nom, image: DARIUS, portrait: true, texte: D.texte, modale: true,
+    choix: [{ nom: D.boutons.visiter, action: 'nexusVisite', arg: '0' }, { nom: D.boutons.plusTard, action: 'nexusVisite', arg: 'fin' }] });
+}
+function etapeNexus(i: number): void {
+  const D = REGLES.hall.online.nexus.darius, e = Number.isInteger(i) ? VISITE_NEXUS[i] : undefined;
+  if (!e) { oterPetite(); enCours?.figer(false); return; } // fin de la visite (ou « Plus tard »)
+  enCours?.placer(e.x, e.z);
+  const dernier = i === VISITE_NEXUS.length - 1;
+  ouvrirPetite({ nom: D.nom, image: DARIUS, portrait: true, texte: e.texte, modale: true, forcee: true,
+    choix: [{ nom: dernier ? D.boutons.fin : D.boutons.suivant, action: 'nexusVisite', arg: String(i + 1) }] });
+}
+// Les coachs en ligne du Nexus (17/12/2026) : chacun défie dans son mode ; la première victoire du jour contre lui rapporte la prime.
+function finDefiNexus(id: string, gagne: boolean): string {
+  const p = promeneur(id), r = primeNexus(S.collection.nexusPrimes, id, jourDe(), gagne);
+  S.collection.nexusPrimes = r.etat; S.collection.dollars += r.pieces; sauver(S.collection);
+  return `${p?.nom ?? ''} : « ${phraseFin(id, gagne, r.pieces)} »`;
+}
+function defiNexus(id: string): void {
+  const p = promeneur(id), P = REGLES.hall.online.nexus.promeneurs;
+  if (!p) return;
+  oterPetite(); enCours?.figer(false);
+  const prime = () => (S.collection.nexusPrimes?.[id] === jourDe() ? 'Pour le plaisir : sa prime est prise aujourd’hui.' : `Première victoire du jour : +${P.gain} pièces.`);
+  const d = p.defi;
+  if (d.type === 'cartes') return ouvrirSection(p.bouton, d.ecran);
+  if (d.type === 'tapis') return ouvrirTapisLibre(d.mode, { modele: p.modele, nom: p.nom, niveau: d.niveau, fin: (g) => finDefiNexus(id, g) });
+  ouvrirDuelMonde({ nom: p.nom, modele: p.modele, decor: d.reglement === 'plage' ? 'plage' : 'club', lieu: 'Nexus WBC · coach en ligne', reglements: [d.reglement], retour: 'Retour au Nexus',
+    prochain: () => ({ niveau: d.niveau, atouts: ATOUTS_MOYENS, style: d.style, texte: prime() }), fin: (g) => finDefiNexus(id, g) });
 }
 /** Malik depuis le Dojo du Nexus : s'il a assez lutté aujourd'hui, une petite fenêtre le dit (le duel ne s'ouvrirait pas). */
 function malikDepuisNexus(b: Batiment): void {
@@ -1034,6 +1070,8 @@ function agir(c: Choix, titre: string) {
     case 'nexusRapide': if (c.arg) fenetreRapideNexus(c.arg); return;
     case 'nexusEntrer': if (c.arg) entrerNexus(c.arg); return;
     case 'nexusSkins': return fenetreSkinsNexus();
+    case 'nexusVisite': return etapeNexus(Number(c.arg));
+    case 'nexusDefi': if (c.arg) defiNexus(c.arg); return;
     case 'nexus': if (c.arg && couche) { const b = LIEUX[REGLES.hall.online.nexus.lieu]?.objets.find((o) => o.id === c.arg); if (b) fenetreNexus(b); } return;
     case 'hall': oterPetite(); location.hash = '#hall'; return; // la piste de l'Île principale : retour au Hall d'accueil
     // Le parachute (14/12/2026) : l'ascenseur du toit de New York ; une quête annexe d'équipement ; changer de toile.
@@ -2893,7 +2931,7 @@ function assurerMonde() {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
         ecrase: () => { jouer('pop'); noteMonde(REGLES.monde.toits.chute.mot); },
         ascenseur: () => jouer('pop'),
-        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); auNexus(c, id); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
+        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); auNexus(c, id); setTimeout(() => accueilNexus(id), 900); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         ouvrir: ouvrirDevant,
         action: surAction,

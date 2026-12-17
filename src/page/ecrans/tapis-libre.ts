@@ -9,7 +9,7 @@ import '../tapis-libre/tapis-libre.css';
 import { S, app } from './commun';
 import { ecranMonde, majAffichageMonde } from './monde';
 
-interface Module3D { lancerTapisLibre: (c: HTMLElement) => TapisLance }
+interface Module3D { lancerTapisLibre: (c: HTMLElement, o?: { adversaire?: string }) => TapisLance }
 // Le module 3D du monde (monde.js), comme pour le duel : le fichier source en développement et dans l'aperçu.
 function charger(): Promise<Module3D> {
   if (import.meta.env.DEV || (typeof __CANAL__ !== 'undefined' && __CANAL__ === 'apercu')) return import('../../monde/scene') as Promise<Module3D>;
@@ -18,8 +18,11 @@ function charger(): Promise<Module3D> {
 
 let enCours: { arreter: () => void } | null = null;
 
-/** Ouvre le Tapis Libre par-dessus le monde (`mode` : les règles proposées d'abord). */
-export function ouvrirTapisLibre(mode: Mode = 'libre'): void {
+/** Un adversaire choisi (un coach du Nexus) : son modèle 3D, son nom, son niveau, et ce que la fin du combat lui fait dire. */
+export interface AdversaireTapis { modele: string; nom: string; niveau: number; fin: (gagne: boolean) => string }
+
+/** Ouvre le Tapis Libre par-dessus le monde (`mode` : les règles proposées d'abord ; `contre` : un adversaire choisi). */
+export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis): void {
   enCours?.arreter();
   S.tapisLigne = true; // le monde s'efface, comme pour un combat (ecrans/monde.ts)
   majAffichageMonde();
@@ -39,6 +42,7 @@ export function ouvrirTapisLibre(mode: Mode = 'libre'): void {
   window.addEventListener('hashchange', sortir);
   void charger().then((m) => {
     if (ferme) return;
-    jeu = demarrerTapisLibre(page, { scene: (c) => m.lancerTapisLibre(c), mode, quitter: rentrer });
+    jeu = demarrerTapisLibre(page, { scene: (c) => m.lancerTapisLibre(c, contre ? { adversaire: contre.modele } : {}), mode, quitter: rentrer,
+      ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: contre.fin } : {}) });
   }, () => rentrer());
 }
