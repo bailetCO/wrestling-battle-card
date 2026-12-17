@@ -4316,6 +4316,12 @@ export const REGLES = {
             texte: 'Tous les coachs, tes amis, ton pays et le Challenge du mois.', chiffres: [] as [string, string][],
             modes: [{ id: 'voir', titre: 'Voir le classement', ecran: '#classement' as string | null, direct: false }] },
         ] as { id: string; nom: string; sur: string; x: number; z: number; vedette?: boolean; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean }[] }[],
+        // Le départ (Corentin, 17/12/2026 : « une vraie destination, comme l'île SBH ») : la porte Online donne un billet,
+        // un tampon « Online » se pose dans le passeport au premier départ (`tampon` : sa clé dans la sauvegarde, à part
+        // des six guichets), puis la téléportation (`dureeMs`) et l'arrivée sur la place. Ouvert à tous.
+        billet: { titre: 'Carte d’accès', vol: 'NX 001', depart: 'WBC', nomDepart: 'Hall WBC', arrivee: 'NXS', nomArrivee: 'Nexus WBC', porte: 'Online', siege: 'Libre', mode: 'En ligne', glisse: 'Glisse pour te connecter', sous: 'Le monde des combats en ligne' },
+        tampon: { id: 'nexus', code: 'NXS', court: 'Online' },
+        teleportation: { texte: 'Connexion au Nexus…', sous: 'Transfert du coach {coach}', dureeMs: 2600, fonduMs: 700 },
         textes: { voir: 'Voir', bientot: 'Bientôt', entrer: 'Entrer', bientotTexte: 'Ce mode arrive bientôt dans le Nexus.', hall: 'Hall', hallAide: 'Retourner au Hall' },
         // Les couleurs de la place (Minuit Doré) : fond, ciel, grille, soleil, lueur des stands.
         couleurs: { fond: 0x07060f, ciel: 0x171032, horizon: 0x6b3a12, grille: 0xe8b64c, soleilHaut: '#fff3c4', soleilBas: '#e8902a', stand: 0x1a1626, or: 0xe8b64c },

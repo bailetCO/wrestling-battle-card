@@ -215,6 +215,11 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   (« BIENTÔT »), 3 cases de chiffres, un seul bloc de choix du mode (Classé · Entre amis · Ordinateur ; un mode absent est
   grisé), puis le bouton d'action or.
 - Règles du guide qui restent vraies : boutons d'au moins 44 px, textes d'au moins 11 px, un seul bouton d'action visible.
+- **Le départ (17/12/2026)** : la porte Online du Hall ouvre une fenêtre Minuit Doré (titre chromé or, fond `#1a1626` →
+  `#0b0912`), le passeport, puis la **carte d'accès** (billet noir, bandeau braise → violet nuit, codes WBC → NXS chromés
+  or) et « Glisse pour te connecter » (rond or). Le tampon « Online » se pose à part des six cases du passeport (bandeau
+  noir serti or). Puis la **téléportation** : plein écran nuit, grille d'or qui fonce vers l'horizon, « Connexion au
+  Nexus… » chromé or au-dessus de l'horizon, fondu sur la place.
 
 ---
 
@@ -246,3 +251,4 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
 - 14/12/2026 : bouton des toits de New York (`.monde-toit`, « Toit » / « Ascenseur ») : même médaillon que COURIR (60 px, émail, serti or, étiquette or en majuscules), juste au-dessus de lui. Il n'apparaît que devant un grand immeuble ou sur son toit. Icônes provisoires : `grimper.webp` (monter) et `redescendre.webp` (descendre). Remplacées le jour même par `toit.webp` et `ascenseur.webp` (Higgsfield, trottinette du jeu en référence, fond retiré).
 - 14/12/2026 : cartouche des personnages (prénom en or + rôle) au-dessus des têtes, et JARVIS en hologramme 3D (son modèle, translucide, lueur cyan, socle lumineux).
 - 16/12/2026 : le Nexus WBC, monde Online, en style « Minuit Doré » (§ 9), choisi par Corentin parmi 10 maquettes ; ce style ne vaut que pour ce monde.
+- 17/12/2026 : départ vers le Nexus (§ 9) : carte d'accès, tampon « Online », téléportation.

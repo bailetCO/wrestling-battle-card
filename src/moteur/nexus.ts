@@ -3,6 +3,7 @@
 // - Un stand montre sa fiche (aperçu), puis le joueur choisit son mode : Classé, Entre amis, Ordinateur…
 // - Un mode sans adresse (`ecran: null`) est « Bientôt » : il est grisé et n'ouvre jamais un écran vide.
 import { REGLES } from './config';
+import { hallVide, type EtatHall } from './hall';
 
 const N = REGLES.hall.online.nexus;
 export type StandNexus = (typeof N.stands)[number];
@@ -40,3 +41,21 @@ export function lancementNexus(standId: string, modeId: string): { ecran: string
   if (!s || !m || !modePret(m)) return null;
   return { ecran: m.ecran as string, direct: m.direct, titre: s.nom };
 }
+
+// ---------- Le départ vers le Nexus (Corentin, 17/12/2026) : billet, tampon « Online », téléportation ----------
+const B = N.billet;
+/** Le billet du Nexus : tout ce que le jeu écrit dessus. */
+export function billetNexus(coach: string): { vol: string; depart: string; nomDepart: string; arrivee: string; nomArrivee: string; coach: string; porte: string; siege: string; mode: string; talon: string } {
+  return { vol: B.vol, depart: B.depart, nomDepart: B.nomDepart, arrivee: B.arrivee, nomArrivee: B.nomArrivee, coach: coach || 'Coach', porte: B.porte, siege: B.siege, mode: B.mode, talon: `${B.arrivee} · ${B.vol.replace(/\D/g, '')}` };
+}
+/**
+ * Partir vers le Nexus : le tampon « Online » se pose au premier départ, daté du jour. Il est rangé à part des six
+ * guichets : il ne compte pas comme un embarquement d'aventure (le joueur n'est pas « parti » à SBH).
+ */
+export function embarquerNexus(hall: EtatHall | undefined, jour: string): { hall: EtatHall; pose: boolean } {
+  const h = hall ?? hallVide(), id = N.tampon.id;
+  if (h.tampons[id]) return { hall: h, pose: false };
+  return { hall: { ...h, tampons: { ...h.tampons, [id]: jour } }, pose: true };
+}
+/** Le jour du tampon « Online » (null : jamais parti vers le Nexus). */
+export const tamponNexus = (hall: EtatHall | undefined): string | null => hall?.tampons[N.tampon.id] ?? null;

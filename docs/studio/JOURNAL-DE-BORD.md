@@ -1055,3 +1055,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   https://claude.ai/artifact/WAiXyr6VyYeSrVNBQCWP3y. **Leçon (publication)** : une page d'artifact ne passe plus au-dessus de
   23 Mo, et l'aperçu fait 26,8 Mo (modèles 3D intégrés). `outils/apercu-jeu/decouper.py` sort les modèles dans `modeles.js`
   (22,7 Mo) sur une copie ; publier en deux envois (64 Mo au plus par envoi). Vérifié au robot avant (personnage 3D affiché).
+- **Correction (17/12, après l'essai de Corentin)** : « on s'est mal compris ». Il avait essayé avec une partie neuve, et je lui
+  avais gardé l'ancienne fenêtre à 4 tuiles : il n'était pas transporté. Le Nexus est maintenant **une destination comme SBH,
+  ouverte à tous** : carte d'accès Minuit Doré, tampon « Online » (à part des six guichets, il ne compte pas comme un départ à
+  SBH), téléportation (tunnel d'or), arrivée sur la place ; une partie neuve n'est plus renvoyée au Hall en route vers le
+  Nexus. **Leçon** : ne pas réserver une nouveauté à une partie du public sans le demander ; essayer aussi avec une partie
+  neuve (scène d'aperçu `neuf`), c'est souvent ainsi que Corentin teste.

@@ -2939,7 +2939,8 @@ export function ecranMonde() {
       <a class="principal lien-bouton" href="#">Retour</a></main>`;
     return;
   }
-  if (passerParLeHall()) return; // nouvelle partie : d'abord le Hall d'accueil
+  // Nouvelle partie : d'abord le Hall d'accueil ; sauf en route vers le Nexus (porte Online, ouverte à tous).
+  if (memo?.lieu !== REGLES.hall.online.nexus.lieu && passerParLeHall()) return;
   dedans = true;
   app.innerHTML = ''; // la section affichée dans la fenêtre s'efface, le monde reste
   majAffichageMonde();

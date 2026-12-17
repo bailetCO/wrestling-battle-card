@@ -57,3 +57,28 @@ test('le lieu du Nexus : une place à ciel ouvert, ses quatre stands et la porte
   }
   assert.ok(Math.abs(lieu.depart.x) < N.taille.l / 2 && Math.abs(lieu.depart.z) < N.taille.p / 2, 'on arrive dans la place');
 });
+
+test('le départ vers le Nexus : un billet, et le tampon « Online » posé une fois, à part des six guichets', async () => {
+  const { billetNexus, embarquerNexus, tamponNexus } = await import('../src/moteur/nexus');
+  const { aEmbarque, hallVide, lireHall, nbTampons } = await import('../src/moteur/hall');
+  const b = billetNexus('Cocoach');
+  assert.equal(b.arrivee, N.billet.arrivee);
+  assert.equal(b.coach, 'Cocoach');
+  assert.equal(billetNexus('').coach, 'Coach');
+  const r = embarquerNexus(hallVide(), '2026-12-17');
+  assert.equal(r.pose, true, 'premier départ : le tampon se pose');
+  assert.equal(tamponNexus(r.hall), '2026-12-17');
+  assert.equal(embarquerNexus(r.hall, '2026-12-18').pose, false, 'ensuite, il reste à sa première date');
+  assert.equal(aEmbarque(r.hall), false, 'partir au Nexus n’est pas partir à SBH');
+  assert.equal(nbTampons(r.hall), 0, 'les six cases du passeport ne changent pas');
+  assert.equal(r.hall.vu, false, 'le passeport n’est pas remis pour autant');
+  assert.equal(tamponNexus(lireHall(JSON.parse(JSON.stringify(r.hall)))), '2026-12-17', 'la sauvegarde garde le tampon');
+});
+
+test('la porte Online est une destination ouverte à tous : billet puis téléportation, même avant SBH', () => {
+  const hall = readFileSync(new URL('../src/page/ecrans/hall.ts', import.meta.url), 'utf8');
+  assert.match(hall, /quoi === 'online'\) return nexusActif\(\) \? fenetreDepartNexus\(\) : fenetreOnline\(\)/, 'aucune condition d’embarquement');
+  assert.ok(hall.includes('arriverAuNexus()') && hall.includes('nx-teleport'), 'la téléportation mène au Nexus');
+  const monde = readFileSync(new URL('../src/page/ecrans/monde.ts', import.meta.url), 'utf8');
+  assert.match(monde, /memo\?\.lieu !== REGLES\.hall\.online\.nexus\.lieu && passerParLeHall\(\)/, 'une partie neuve en route vers le Nexus n’est pas renvoyée au Hall');
+});
