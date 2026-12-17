@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.133.2';
+export const VERSION = '0.134.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.134.0',
+    date: '2026-12-17',
+    lignes: [
+      'Nouveau menu principal, à l’horizontale : l’aventure et ta mission en cours, le jeu en ligne, ta collection, la boutique, les événements et l’entraînement.',
+      'Le bouton Menu ouvre partout la même pause : Reprendre, Réglages ou Menu principal. Les menus ne s’empilent plus sur l’aventure.',
+      'L’entraînement au Tapis Libre se lance directement depuis le menu.',
+      'Les modes de cartes (Carrière, tournois, quêtes…) sont toujours là : « Modes de cartes », en bas du menu.',
+    ],
+  },
   {
     version: '0.133.2',
     date: '2026-12-17',
