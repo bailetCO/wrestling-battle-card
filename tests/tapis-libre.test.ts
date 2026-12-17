@@ -586,3 +586,35 @@ test('Folkstyle : fuir, attendre, foncer ou sortir du tapis fait perdre ; un dé
   for (const nom of ['jambesSansArret', 'projectionSansArret', 'preparerSansArret', 'feinteJambes']) assert.ok(S(nom, 2).victoires <= 0.6, `${nom}, niveau 3`);
   for (const s of d) assert.ok(s.dureeS >= 90 && s.dureeS <= 330, `durée ${s.dureeS}`);
 });
+
+// ---------- Les sons (Corentin, 17/12/2026 : sifflet, impacts et chutes, public) ----------
+test('Tapis Libre, sons : l’arbitre siffle pour lancer, arrêter et finir le combat', async () => {
+  const { sonsDe } = await import('../src/moteur/tapis-libre-sons');
+  for (const type of ['signal', 'centre', 'fin'] as const) assert.deepEqual(sonsDe([{ type, qui: 0 }]).map((x) => x.nom), ['sifflet']);
+  assert.deepEqual(sonsDe([{ type: 'annonce', texte: 'Passivité', qui: 0 }]).map((x) => x.nom), ['sifflet']);
+  // Un seul coup de sifflet, même si deux événements le demandent dans le même pas.
+  assert.equal(sonsDe([{ type: 'centre' }, { type: 'signal' }]).length, 1);
+});
+test('Tapis Libre, sons : mes points sonnent clair, ceux que j’encaisse sonnent lourd ; le public réagit aux belles prises', async () => {
+  const { sonsDe } = await import('../src/moteur/tapis-libre-sons');
+  const noms = (n: number, qui: 0 | 1, texte = '') => sonsDe([{ type: 'points', qui, n, texte }]).map((x) => x.nom);
+  assert.deepEqual(noms(1, 0), ['marque']);
+  assert.deepEqual(noms(2, 1), ['encaisse']);
+  assert.deepEqual(noms(4, 0), ['marque', 'foule']);
+  assert.deepEqual(noms(2, 1, 'Contre'), ['encaisse', 'foule']);
+  assert.deepEqual(noms(REGLES.combat3d.tapisLibre.points.grande, 0), ['marque', 'foule', 'tombe']);
+  // Le public arrive un instant après l'impact.
+  assert.ok(sonsDe([{ type: 'points', qui: 0, n: 4 }]).find((x) => x.nom === 'foule')!.apres > 0);
+});
+test('Tapis Libre, sons : une prise part, une prise est arrêtée, une prise est ratée, un tombé, une nouvelle période', async () => {
+  const { sonsDe } = await import('../src/moteur/tapis-libre-sons');
+  const un = (x: Parameters<typeof sonsDe>[0][number]) => sonsDe([x]).map((y) => y.nom);
+  assert.deepEqual(un({ type: 'scene', qui: 0, sous: 'reussie' }), ['action']);
+  assert.deepEqual(un({ type: 'scene', qui: 0, sous: 'bloquee' }), ['bloque']);
+  assert.deepEqual(un({ type: 'scene', qui: 0, sous: 'ecrasee' }), ['bloque']);
+  assert.deepEqual(un({ type: 'annonce', texte: 'Raté', qui: 0 }), ['rate']);
+  assert.deepEqual(un({ type: 'annonce', texte: 'Tombé !', qui: 0 }), ['tombe', 'foule']);
+  assert.deepEqual(un({ type: 'annonce', texte: '2e période' }), ['periode']);
+  assert.deepEqual(un({ type: 'annonce', texte: 'Luttez !' }), []);
+  assert.deepEqual(un({ type: 'effet', qui: 0, ton: 'or' }), []);
+});
