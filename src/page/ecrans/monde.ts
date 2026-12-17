@@ -115,6 +115,7 @@ import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { NIVEAUX_DUEL } from '../../moteur/duel-eclair';
 import { niveauDuelMalik } from '../../moteur/malik';
 import { ouvrirDuelMalik } from './malik-duel';
+import { ouvrirDuelPlage, proposePlage } from './duel-plage';
 import { lancerTour, lancerAreneQuartier, lancerDuelTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, lancerCocoachBunker, relancerDuelTraces, styleCombatMonde } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
@@ -810,7 +811,8 @@ function agir(c: Choix, titre: string) {
   switch (c.action) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
     case 'defi': oterPetite(); return lancerDefiJour();
-    case 'malik': oterPetite(); return ouvrirDuelMalik(); // le duel éclair au dojo (Corentin, 17/12/2026 : il remplace son combat de cartes)
+    case 'malik': oterPetite(); return ouvrirDuelMalik();
+    case 'duelPlage': oterPetite(); return c.arg ? ouvrirDuelPlage(c.arg) : undefined; // la lutte de plage près du sable (17/12/2026) // le duel éclair au dojo (Corentin, 17/12/2026 : il remplace son combat de cartes)
     // La Tour des Champions universitaires (New York) : `arg` est l'épreuve (tableau, etages, sansFilet).
     case 'metro': { const de = stationDeGare(idLieu), vers = c.arg; oterPetite(); if (de && vers && trajetPermis(S.collection.metro, de, vers)) trajetMetro(vers); return; }
     case 'areneDefi': oterPetite(); if (c.arg) lancerAreneQuartier(c.arg); return;
@@ -2443,7 +2445,7 @@ function fenetreDe(b: Batiment) {
     const d = defiRival(S.collection.rivalMonde);
     const equipe: Choix[] = aLEquipe() ? [{ nom: 'Faire intervenir mon équipe', action: 'rivalMondeEquipe' }] : [];
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${texteRival(S.collection.rivalMonde)} (À gagner : ${d.pieces} pièces et un objet.)`,
-      choix: [{ nom: equipe.length ? 'Commencer avec mon lutteur' : 'Combattre', action: 'rivalMonde' }, ...equipe] });
+      choix: [{ nom: equipe.length ? 'Commencer avec mon lutteur' : 'Combattre', action: 'rivalMonde' }, ...equipe, ...(proposePlage(b.id) ? [{ nom: 'Lutte de plage', action: 'duelPlage' as const, arg: b.id }] : [])] });
   }
   // Un fantôme de pont : son dialogue, puis le combat, impossible à refuser (Corentin, 08/12/2026).
   if (b.gardien) {

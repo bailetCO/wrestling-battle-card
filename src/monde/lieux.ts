@@ -211,7 +211,7 @@ export const LIEUX: Record<string, Lieu> = {
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-sable', 'Le Coureur', 18, -10.5, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
     { ...maison('sable-panneau', 'Lutte sur sable', null, 3, 0, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Lutte sur sable', texte: 'Arrive bientôt ! La lutte sur sable se prépare sur cette île.' } },
-    perso('sable-christophe', 'Christophe, le guide', 9, -2.2, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois gardiens du pont : chapeau. Ici, on préparera bientôt la lutte sur sable. Reviens me voir, je te ferai visiter.'),
+    perso('sable-christophe', 'Christophe, le guide', 9, -2.2, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois gardiens du pont : chapeau. Ici, on lutte sur le sable : trois points et c’est gagné. Un petit duel de plage ?', [{ nom: 'Lutte de plage', action: 'duelPlage', arg: 'sable-christophe' }]),
     panneau('sable-chantier-panneau', 'Chantier de l’arène', 36, -11.2, 'Chantier de l’arène. Ici, face à la mer, on montera bientôt l’arène de lutte sur sable.'),
     panneau('sable-pointe-panneau', 'La pointe de l’île', 57, -15.8, 'La pointe de l’île. On raconte qu’au lever du soleil, les anciens venaient s’y entraîner, pieds nus dans le sable.'),
   ] },

@@ -3609,6 +3609,14 @@ export const REGLES = {
       // Malik au club (Corentin, 17/12/2026) : le duel remplace son combat de cartes. Le niveau du duel selon ses victoires du jour (ses
       // 5 paliers, REGLES.malik.paliers, dont il garde la carte) : 1re et 2e : Tranquille, 3e et 4e : Sérieux, 5e : Redoutable.
       malik: [0, 0, 1, 1, 2] as readonly number[],
+      // La lutte de plage près du sable (Corentin, 17/12/2026, QCM) : des personnages déjà là proposent un duel de plage (3 points pour gagner),
+      // sans gain pour l'instant. `niveau` : index dans `niveaux` ; `modele` : son modèle 3D (le pêcheur n'en a pas encore : l'aventurier) ;
+      // `style` : sa façon de lutter ; `lieu` : écrit sur la carte ; `phrase` : ce qu'il dit à la fin.
+      plageMonde: {
+        'sable-christophe': { niveau: 0, modele: 'christophe', style: 'technicien', lieu: 'Île du Sable · la plage', gagne: 'Bien joué, Coach ! Sur le sable, tu es chez toi.', perdu: 'Le sable, ça s’apprend. On remet ça ?' },
+        'port-pecheur': { niveau: 0, modele: 'aventurier', style: 'contreur', lieu: 'Saint-Barth · le port', gagne: 'Hé, pas mal ! Je n’ai plus mes jambes de vingt ans…', perdu: 'Le vieux a encore de la ressource, hein ?' },
+        'rival-sable': { niveau: 1, modele: 'rival', style: 'technicien', lieu: 'Île du Sable', gagne: 'Hmpf. Sur le sable, d’accord. Mais ça ne compte pas.', perdu: 'Trop facile. Reviens quand tu sauras lutter pieds nus.' },
+      } as Record<string, { niveau: number; modele: string; style: 'attaquant' | 'contreur' | 'technicien'; lieu: string; gagne: string; perdu: string }>,
       videS: 0.35, bougerS: 7, feinterS: 5, reposS: 0.5, apresFeinteS: 0.22,
       initiative: { riposteS: 0.7, auMoinsS: 1.6 }, // après un échange : il riposte vite si le joueur vient d'attaquer sans marquer, ou s'il est mené
       terrain: { bord: 0.65, bloque: 0.4, force: 0.5, passe: 0.7, gagne: 0.3, bouger: 0.5, pivot: 0.6, pression: 0.6, metres: 1.85 },

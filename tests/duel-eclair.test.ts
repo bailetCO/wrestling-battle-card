@@ -322,3 +322,15 @@ test('lutte olympique : 2 points la mise au sol ou le contre, 1 la sortie, 4 les
   const au = avancer({ ...o(), temps: 0.01, score: { points: [3, 2], vainqueur: null, raison: null } }, PAS, creerHasard(2));
   assert.equal(au.phase, 'fini'); assert.equal(au.score.vainqueur, 0, 'au temps, le plus de points gagne');
 });
+
+// La lutte de plage près du sable (Corentin, 17/12/2026) : trois personnages déjà là la proposent.
+import { LIEUX } from '../src/monde/lieux';
+test('lutte de plage dans le monde : Christophe, le vieux pêcheur et Enzo Varga la proposent ; chacun a un modèle et ses phrases', () => {
+  const P = D.plageMonde, tous = Object.values(LIEUX).flatMap((l) => l.objets);
+  assert.deepEqual(Object.keys(P).sort(), ['port-pecheur', 'rival-sable', 'sable-christophe']);
+  for (const [id, p] of Object.entries(P)) {
+    assert.ok(tous.some((b) => b.id === id), `${id} est dans le monde`);
+    assert.ok(p.modele && p.gagne && p.perdu && p.niveau >= 0 && p.niveau < NIVEAUX_DUEL.length, id);
+  }
+  for (const id of ['sable-christophe', 'port-pecheur']) assert.deepEqual(tous.find((b) => b.id === id)!.choix?.map((c) => [c.action, c.arg]), [['duelPlage', id]]);
+});

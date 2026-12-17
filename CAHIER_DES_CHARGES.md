@@ -2261,6 +2261,9 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   2 points, sortie du cercle 1, les deux épaules 4, victoire à **10 points d'écart**, sinon le plus de points au bout d'**1 min 30**
   (égalité : point en or). La **lutte de plage** (3 points pour gagner, 45 s) reste au choix sur la carte de Malik, et c'est la règle sur
   le sable (`REGLES.combat3d.duel.reglements`).
+  **Lutte de plage près du sable** (Corentin, 17/12/2026) : Christophe (Île du Sable), le vieux pêcheur (port de Saint-Barth ; modèle
+  « aventurier » en attendant le sien) et Enzo Varga (quand il est sur l'Île du Sable) proposent « Lutte de plage » : un duel éclair de plage
+  sur le décor de plage, sans gain pour l'instant, chacun avec sa phrase de fin (`REGLES.combat3d.duel.plageMonde`, `duel-plage.ts`).
 - **Quentin, le champion de la place** : en alerte tant que le joueur ne lui a pas parlé une première fois
   (`REGLES.mystere.premierContact`).
 - **Mercato saisonnier** (codé le 08/12/2026) : un double d'une carte de la collection la plus récente (aujourd'hui : Noël) contre une carte choisie dans la collection Classique (hors cartes cachées) ; on garde toujours au moins un exemplaire de la carte donnée ; la carte Classique arrive **au niveau du double** (Légendaire ou Champion du Monde) : nouvelle, elle arrive à ce niveau ; possédée plus bas, elle monte à ce niveau ; possédée à ce niveau ou plus haut, on reçoit un exemplaire en plus ; **un échange par jour** (`REGLES.mercato.parJour`). Règles : `src/moteur/mercato.ts`, tests : `tests/mercato.test.ts`. L'ancien transfert a disparu de la Boutique ; dans le monde, le marchand « Mercato saisonnier » ouvre ce rayon.

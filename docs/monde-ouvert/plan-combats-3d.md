@@ -214,6 +214,9 @@ Reste ouvert : « S'entraîner avec lui » (un lutteur du club contre Malik) est
 **Règlements (Corentin, 17/12/2026, QCM)** : lutte olympique par défaut au club (2 / 1 / 4 points, 10 d'écart, 1 min 30), plage en option ;
 sur le sable, Christophe, le vieux pêcheur (modèle « aventurier » en attendant le sien) et Enzo Varga proposent la lutte de plage, sans
 gain pour l'instant. **Étape A faite** : `reglement` dans `duel-eclair.ts`, `REGLES.combat3d.duel.reglements`, le choix chez Malik.
+**Étape B faite (17/12/2026)** : `duel-monde.ts` (l'écran d'un duel contre un personnage du monde, partagé par Malik et la plage),
+`duel-plage.ts`, choix « Lutte de plage » chez Christophe, le pêcheur, Enzo (`rival-sable`). Essai : `PLAGE=port-pecheur node
+outils/apercu-jeu/essai-malik.mjs`.
 
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 
