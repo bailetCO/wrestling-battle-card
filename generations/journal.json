@@ -622,5 +622,6 @@
   {"id": "joueur-noa", "niveau": "noa", "fichier": "generations/joueurs/noa.png", "date": "2026-12-17T09:38"},
   {"id": "menu-aventure", "niveau": "aventure", "fichier": "generations/menu-prime-time/aventure.png", "date": "2026-12-17T18:31"},
   {"id": "menu-boutique", "niveau": "boutique", "fichier": "generations/menu-prime-time/boutique.png", "date": "2026-12-17T18:31"},
-  {"id": "menu-collection", "niveau": "collection", "fichier": "generations/menu-prime-time/collection.png", "date": "2026-12-17T18:31"}
+  {"id": "menu-collection", "niveau": "collection", "fichier": "generations/menu-prime-time/collection.png", "date": "2026-12-17T18:31"},
+  {"id": "menu-en-ligne", "niveau": "en-ligne", "fichier": "generations/menu-prime-time/en-ligne.png", "date": "2026-12-17T18:31"}
 ]
