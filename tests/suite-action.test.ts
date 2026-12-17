@@ -206,8 +206,8 @@ test('Semblant : la pose (six pièces rigides) : bras levés, une jambe devant ;
 
 test('Suite : la double jambe sur Malik lance le combat tout de suite avec « Mon lutteur », sans la fenêtre de choix (Corentin, 10/12/2026)', () => {
   const fenetre = LIEUX.club.objets.find((o) => o.id === M.perso)!.choix!.map((c) => c.action);
-  assert.deepEqual(fenetre, ['malik', 'malikEquipe'], 'sa fenêtre a les deux choix');
-  assert.equal(choixDirect(fenetre), null, 'deux choix : sans cette règle, la fenêtre resterait');
+  assert.deepEqual(fenetre, ['malik'], 'un seul choix : le duel éclair (17/12/2026)');
+  assert.equal(choixDirect(fenetre), 'malik', 'un seul choix : il part tout de suite');
   assert.equal(departDirect(fenetre), 'malik', 'le combat part tout de suite');
   assert.deepEqual(A.suite.avecMonLutteur, A.suite.choixDirects, 'tous les combattants (Corentin, 11/12/2026)');
 });

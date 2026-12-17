@@ -20,7 +20,7 @@ let graine = Date.now() % 2 ** 31, hasard = creerHasard(graine), niveau = 0, sty
 let pilote: PiloteSolo | null = null;
 
 const ecran = monterDuel(document.getElementById('page')!, {
-  adversaire: 'Malik', scene: (c) => lancerDuel(c), hasard: () => hasard(),
+  adversaire: 'Malik', scene: (c) => lancerDuel(c, { decor: location.hash === '#plage' ? 'plage' : 'club' }), hasard: () => hasard(), // Malik au club (17/12/2026) ; « #plage » : la plage
   fin: (f) => {
     if (enLigne) { enLigne.revancheProposee = true; return ecran.carte({ sur: `Toi ${f.e.score.points[0]} – ${f.e.score.points[1]} Robot`, titre: f.gagne ? 'Victoire' : 'Défaite', texte: f.gagne ? 'Tu as battu le robot, en ligne.' : conseilApresDefaite(f), bouton: 'Revanche', second: 'Contre Malik', regles: false }); }
     const plusFort = f.gagne && niveau < NIVEAUX_DUEL.length - 1;
@@ -90,10 +90,10 @@ function essayerEnLigne() {
   image = requestAnimationFrame(tic);
 }
 ecran.surSecond(() => {
-  if (enLigne) { enLigne.arreter(); enLigne = null; ecran.nommer('Malik'); carte('Malik', `Un combat éclair : ${REGLES.combat3d.styles[D.style].victoirePoints} points ou ${D.dureeS} secondes.`, 'Défier', 'Lutte de plage · Île du Sable'); return; }
+  if (enLigne) { enLigne.arreter(); enLigne = null; ecran.nommer('Malik'); carte('Malik', `Un combat éclair : ${REGLES.combat3d.styles[D.style].victoirePoints} points ou ${D.dureeS} secondes.`, 'Défier', location.hash === '#plage' ? 'Lutte de plage · Île du Sable' : 'Maison du club · le dojo'); return; }
   essayerEnLigne();
 });
-carte('Malik', `Un combat éclair : ${REGLES.combat3d.styles[D.style].victoirePoints} points ou ${D.dureeS} secondes.`, 'Défier', 'Lutte de plage · Île du Sable');
+carte('Malik', `Un combat éclair : ${REGLES.combat3d.styles[D.style].victoirePoints} points ou ${D.dureeS} secondes.`, 'Défier', location.hash === '#plage' ? 'Lutte de plage · Île du Sable' : 'Maison du club · le dojo');
 void ecran.scene.prets().then(async () => {
   ecran.etape('accueil');
   // Les prises arrivent ensuite, une par une : la première part sans attendre.

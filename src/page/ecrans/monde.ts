@@ -112,6 +112,10 @@ import { carteGrande } from './carte-monde';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
+import { NIVEAUX_DUEL } from '../../moteur/duel-eclair';
+import { niveauDuelMalik } from '../../moteur/malik';
+import { ouvrirDuelMalik } from './malik-duel';
+import { ouvrirDuelPlage, proposePlage } from './duel-plage';
 import { lancerTour, lancerAreneQuartier, lancerDuelTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, lancerCocoachBunker, relancerDuelTraces, styleCombatMonde } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
@@ -807,7 +811,8 @@ function agir(c: Choix, titre: string) {
   switch (c.action) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
     case 'defi': oterPetite(); return lancerDefiJour();
-    case 'malik': oterPetite(); return lancerMalik();
+    case 'malik': oterPetite(); return ouvrirDuelMalik();
+    case 'duelPlage': oterPetite(); return c.arg ? ouvrirDuelPlage(c.arg) : undefined; // la lutte de plage près du sable (17/12/2026) // le duel éclair au dojo (Corentin, 17/12/2026 : il remplace son combat de cartes)
     // La Tour des Champions universitaires (New York) : `arg` est l'épreuve (tableau, etages, sansFilet).
     case 'metro': { const de = stationDeGare(idLieu), vers = c.arg; oterPetite(); if (de && vers && trajetPermis(S.collection.metro, de, vers)) trajetMetro(vers); return; }
     case 'areneDefi': oterPetite(); if (c.arg) lancerAreneQuartier(c.arg); return;
@@ -825,7 +830,7 @@ function agir(c: Choix, titre: string) {
       return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${fantomesDeLaSemaine(lundiDe(jourDe()))[i].pseudo} ? Touche une carte de ton équipe.`, (l) => lancerFantomeIle(i, l || undefined));
     }
     // Avant un combat du monde : le coach, ou un membre de l'équipe (Corentin, 08/12/2026).
-    case 'malikEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', 'Qui affrontera Malik ? Touche une carte de ton équipe.', (l) => lancerMalik(l || undefined));
+    case 'malikEquipe': oterPetite(); return ouvrirDuelMalik(); // ancien choix (une sauvegarde, un lien) : le duel, avec Mon lutteur
     case 'gardienEquipe': {
       const id = defiGardien, g = id ? gardienDe(id) : null;
       oterPetite();
@@ -2440,7 +2445,7 @@ function fenetreDe(b: Batiment) {
     const d = defiRival(S.collection.rivalMonde);
     const equipe: Choix[] = aLEquipe() ? [{ nom: 'Faire intervenir mon équipe', action: 'rivalMondeEquipe' }] : [];
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${texteRival(S.collection.rivalMonde)} (À gagner : ${d.pieces} pièces et un objet.)`,
-      choix: [{ nom: equipe.length ? 'Commencer avec mon lutteur' : 'Combattre', action: 'rivalMonde' }, ...equipe] });
+      choix: [{ nom: equipe.length ? 'Commencer avec mon lutteur' : 'Combattre', action: 'rivalMonde' }, ...equipe, ...(proposePlage(b.id) ? [{ nom: 'Lutte de plage', action: 'duelPlage' as const, arg: b.id }] : [])] });
   }
   // Un fantôme de pont : son dialogue, puis le combat, impossible à refuser (Corentin, 08/12/2026).
   if (b.gardien) {
@@ -2534,8 +2539,9 @@ function fenetreDe(b: Batiment) {
   }
   if (b.id === REGLES.malik.perso) { // Malik annonce l'affrontement du jour : ce qu'il rapporte, et sa force
     const M = REGLES.malik, n = M.parJour - restantsMalik(S.collection.malik, jourDe()), p = palierMalik(S.collection.malik, jourDe());
-    const force = p ? `${p.niveau === 'facile' ? 'tranquille' : p.niveau === 'normal' ? 'sérieux' : 'à fond'}${p.grade > 1 ? `, carte ${p.grade === 2 ? 'Légendaire' : 'Champion du Monde'}` : ''}` : '';
-    const texte = p ? `Moi, c’est Malik, ton adversaire d’entraînement. Chaque victoire : ${M.pieces} pièces, ${M.parJour} fois par jour, et je monte en puissance à chaque fois. Affrontement ${n + 1} sur ${M.parJour} : je suis ${force}. Tu joues avec ton lutteur.`
+    // Le duel éclair (17/12/2026) : ses paliers deviennent les niveaux du duel (REGLES.combat3d.duel.malik).
+    const force = p ? `${NIVEAUX_DUEL[niveauDuelMalik(S.collection.malik, jourDe())].nom.toLowerCase()}${p.grade > 1 ? `, carte ${p.grade === 2 ? 'Légendaire' : 'Champion du Monde'}` : ''}` : '';
+    const texte = p ? `Moi, c’est Malik, ton adversaire d’entraînement. Un duel éclair sur le tapis, en lutte olympique (ou de plage, si tu préfères) : ${REGLES.combat3d.styles.libre.ecart} points d’écart ou ${Math.floor(REGLES.combat3d.duel.reglements.olympique.dureeS / 60)} min ${String(REGLES.combat3d.duel.reglements.olympique.dureeS % 60).padStart(2, '0')}. Chaque victoire : ${M.pieces} pièces, ${M.parJour} fois par jour, et je monte en puissance à chaque fois. Affrontement ${n + 1} sur ${M.parJour} : je suis ${force}. Tu luttes avec ton lutteur.`
       : `Cinq sur cinq, bravo Coach ! Je suis rincé pour aujourd’hui. Reviens demain, on repart de zéro.`;
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte, choix: choix.map((c) => ({ ...c, nom: `${c.nom} · ${n + 1}/${M.parJour}` })) });
   }
