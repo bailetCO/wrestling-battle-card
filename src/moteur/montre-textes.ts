@@ -141,7 +141,7 @@ export const MESSAGES_MONTRE: Record<string, readonly SceneMontre[]> = {
     [de('malik', 'Salut Coach ! Le tapis est libre et je suis chaud. Un combat d’entraînement, sans pression : tu viens ?'),
       de('malik', 'Chaque victoire te rapporte des pièces. Et à chaque fois que tu me bats, je me relève plus fort.')],
     [de('malik', 'Coach, le tapis de la Maison du club est libre. Viens voir où tu en es : je t’attends !')],
-    [de('malik', 'Je t’attends à la Maison du club. Essaie une nouvelle action sur moi : c’est fait pour ça, l’entraînement.')],
+    [de('malik', 'Je t’attends à la Maison du club. Viens tenter tes prises sur moi, en duel éclair : c’est fait pour ça, l’entraînement.')],
     [de('malik', 'Le tapis s’ennuie sans toi. Moi aussi, un peu. Quelques combats aujourd’hui, comme d’habitude ?')],
   ],
   // Le Rival provoque, devant la dernière nouveauté.
@@ -492,7 +492,7 @@ export const OBJECTIFS_MONTRE = {
 export const GUIDES_MONTRE: Record<string, string> = {
   carriere: 'Va à l’entrée de la Route des Nations, au bout du village. Cocoach teste ton équipe, puis la Carrière commence.',
   deck: 'Aux Casiers du Vestiaire, touche une de tes cartes, puis règle les actions qu’elle emportera en combat.',
-  entrainement: 'Malik t’attend au tapis de la Maison du club : l’idéal pour essayer une action. Gagne un combat.',
+  entrainement: 'Malik t’attend au tapis de la Maison du club : un duel éclair, l’idéal pour essayer tes prises. Gagne un combat.',
   'quete-jour': 'Le Tableau des quêtes est sur la place : trois quêtes par jour, des pièces et des boosters. Réussis-en une.',
   club: 'Chaque victoire rapporte des médailles. À 10 médailles, le Bureau du club s’ouvre, dans la Maison du club.',
   'nations-1': 'Sur la Route des Nations, chaque nation a 5 adversaires. Le dernier, son champion, joue au niveau fort.',
