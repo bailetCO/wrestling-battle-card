@@ -1,6 +1,5 @@
 // Le Tapis Libre dans le jeu (combats 3D, lot 5 ; Corentin, 17/12/2026) : lancé par son stand du Nexus, en lutte libre ou en Folkstyle,
-// contre l'ordinateur. Réservé à l'administrateur et à l'aperçu d'essai tant que Corentin ne l'ouvre pas (REGLES.hall.online.nexus,
-// `reserve`). L'écran et sa logique sont ceux de la maquette (src/page/tapis-libre/) ; le monde s'efface derrière, comme pour un duel,
+// contre l'ordinateur, ouvert à tous (Corentin, 17/12/2026). L'écran et sa logique sont ceux de la maquette (src/page/tapis-libre/) ; le monde s'efface derrière, comme pour un duel,
 // et « Retour » ramène devant le stand. Sans gain pour l'instant.
 import type { Mode } from '../../moteur/tapis-libre';
 import type { TapisLance } from '../../monde/scene-tapis-libre';

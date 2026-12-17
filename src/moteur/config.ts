@@ -4512,18 +4512,18 @@ export const REGLES = {
             modes: [{ id: 'd1', titre: 'Championnat', ecran: '#championnat' as string | null, direct: false }] },
           { id: 'nexus-stand-main-a-main', nom: 'Main à Main', sur: 'Bientôt · Lot 4', x: -23, z: 9, chemin: 'futur',
             texte: 'Le sumo, le laamb et les luttes à la ceinture, main à main. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
-          // Le Tapis Libre (lot 5, sur main le 17/12/2026) : contre l'ordinateur, en lutte libre ou en Folkstyle. `reserve` : seul
-          // l'administrateur (et l'aperçu d'essai) peut y entrer, tant que Corentin ne l'ouvre pas aux joueurs.
+          // Le Tapis Libre (lot 5, sur main le 17/12/2026) : contre l'ordinateur, en lutte libre ou en Folkstyle. Ouvert à tous
+          // (Corentin, 17/12/2026). `reserve: true` sur un mode le réserverait à l'administrateur et à l'aperçu d'essai.
           { id: 'nexus-stand-tapis-libre', nom: 'Tapis Libre', sur: 'Stand · Lutte en 3D', x: -14, z: -23, chemin: 'tapis',
             texte: 'Déplace ton lutteur sur le tapis, prépare, attaque, lutte au sol. Contre l’ordinateur, téléphone à l’horizontale.', chiffres: [['2 × 3 min', 'lutte libre'], ['3', 'périodes en Folkstyle']] as [string, string][],
             modes: [
-              { id: 'libre', titre: 'Lutte libre', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'libre', reserve: true },
-              { id: 'folk', titre: 'Folkstyle', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'folk', reserve: true },
+              { id: 'libre', titre: 'Lutte libre', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'libre' },
+              { id: 'folk', titre: 'Folkstyle', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'folk' },
             ] },
           { id: 'nexus-stand-cine-lutte', nom: 'Ciné-Lutte', sur: 'Bientôt · Lot 6', x: 14, z: -23, chemin: 'futur',
             texte: 'Les combats des maîtres, au rythme du tambour. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
           // Le Dojo (17/12/2026) : le duel éclair contre Malik, en lutte olympique, avec ses gains du jour (src/page/ecrans/malik-duel.ts).
-          { id: 'nexus-stand-dojo', nom: 'Dojo de Malik', sur: 'Stand · Duel éclair', x: -15, z: 22, chemin: 'dojo',
+          { id: 'nexus-stand-dojo', nom: 'Dojo de Malik', sur: 'Stand · Duel éclair', x: -15, z: 22, image: 'stand-dojo', chemin: 'dojo',
             texte: 'Malik t’attend pour un duel éclair en lutte olympique : 10 points d’écart ou 1 min 30. 25 pièces par victoire, 5 fois par jour.', chiffres: [['25', 'pièces'], ['5', 'par jour']] as [string, string][],
             modes: [{ id: 'malik', titre: 'Contre Malik', ecran: null as string | null, direct: false, lance: 'duelMalik' }] },
           { id: 'nexus-socle-2', nom: 'Prochain mode', sur: 'Emplacement réservé', x: 15, z: 22, petit: true, chemin: 'futur',
@@ -4597,7 +4597,7 @@ export const REGLES = {
         chemins: {
           // Des lignes blanches continues (Corentin, 17/12/2026), toutes de la même couleur : plus larges vers les lieux
           // principaux (`principaux` : les stands de combat ouverts, l'arène, la porte du Hall), plus fines ailleurs.
-          couleur: 0xf4efe0, opacite: 0.5, largeur: { principal: 0.34, secondaire: 0.14 }, principaux: ['duel', 'cartes', 'classement', 'd1', 'dojo', 'hall'],
+          couleur: 0xf4efe0, opacite: 0.5, largeur: { principal: 0.34, secondaire: 0.14 }, principaux: ['duel', 'cartes', 'classement', 'd1', 'dojo', 'tapis', 'hall'],
           // La lumière qui court (Corentin, 17/12/2026) : quand le joueur est sur un chemin ou à moins de `distance` m, des
           // éclats blancs filent sur la ligne vers la destination, espacés de `ecart` m, à `vitesse` m/s ; la ligne passe à
           // `opaciteActive`.

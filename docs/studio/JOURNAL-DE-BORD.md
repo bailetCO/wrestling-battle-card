@@ -1306,3 +1306,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   `lancerTapisLibre`).
 - À faire : les illustrations des stands Dojo et Tapis Libre (page Pièces à joindre, 2 nouvelles fiches) ; « Retour au club » reste
   écrit sur le bouton du duel de Malik quand on vient du Nexus (fichier de la discussion des combats 3D).
+- Suite (Corentin) : le Tapis Libre est ouvert à tous les joueurs ; l'illustration du stand Dojo est intégrée (public/ui/nexus/stand-dojo.webp).
+  Celle du Tapis Libre viendra de Corentin (fiche sur la page Pièces à joindre).

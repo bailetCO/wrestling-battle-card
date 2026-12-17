@@ -266,8 +266,7 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   en bas, une salle basse aux murs nuit, soubassement bordeaux, un tapis de lutte, le tableau des équipes et le bar.
 
 - **Les nouveaux modes dans le Nexus (17/12/2026)** : le Dojo de Malik prend le socle réservé de la terrasse sud-ouest (stand
-  normal, chemin principal) ; le Tapis Libre a ses deux modes (Lutte libre, Folkstyle), grisés « Bientôt » pour les joueurs tant qu'il
-  est réservé à l'administrateur. Les écrans lancés gardent leur propre style (Or & Émail) : duel éclair, Tapis Libre. Dans le jeu,
+  normal, chemin principal) ; le Tapis Libre a ses deux modes (Lutte libre, Folkstyle), ouverts à tous. Les écrans lancés gardent leur propre style (Or & Émail) : duel éclair, Tapis Libre. Dans le jeu,
   la carte d'accueil du Tapis Libre a un ✕ rond (44 px, émail serti or, coin haut droit, comme le duel) et la pause un bouton
   « Quitter le tapis » : on revient devant le stand.
 

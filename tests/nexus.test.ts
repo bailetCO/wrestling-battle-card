@@ -3,17 +3,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
-import { lancementNexus, modeDeDepart, modesDuStand, nexusActif, standOuvert, STANDS_NEXUS } from '../src/moteur/nexus';
+import { lancementNexus, modeDeDepart, modePret, modesDuStand, nexusActif, standOuvert, STANDS_NEXUS } from '../src/moteur/nexus';
 import { LIEUX } from '../src/monde/lieux';
 
 const N = REGLES.hall.online.nexus;
 
-test('les stands : les modes ouverts, le Tapis Libre réservé, les modes à venir et un socle réservé en « Bientôt »', () => {
+test('les stands : les modes ouverts, les modes à venir et un socle réservé en « Bientôt »', () => {
   assert.deepEqual(STANDS_NEXUS.map((s) => s.nom), ['Cercle de Poussière', 'Combat de cartes', 'Classement', 'D1 par équipe', 'Main à Main', 'Tapis Libre', 'Ciné-Lutte', 'Dojo de Malik', 'Prochain mode']);
   assert.equal(nexusActif(), true, 'la porte Online ouvre le Nexus');
-  for (const id of ['nexus-stand-main-a-main', 'nexus-stand-tapis-libre', 'nexus-stand-cine-lutte', 'nexus-socle-2']) {
+  for (const id of ['nexus-stand-main-a-main', 'nexus-stand-cine-lutte', 'nexus-socle-2']) {
     assert.equal(standOuvert(id), false, `${id} : « Bientôt »`);
-    if (id !== 'nexus-stand-tapis-libre') assert.equal(modeDeDepart(id), null, `${id} : aucun mode à lancer`); // le Tapis Libre a ses modes, grisés
+    assert.equal(modeDeDepart(id), null, `${id} : aucun mode à lancer`);
   }
   for (const s of STANDS_NEXUS) if (s.image) assert.ok(readFileSync(new URL(`../public/ui/nexus/${s.image}.webp`, import.meta.url)).length > 0, `illustration de ${s.nom}`);
 });
@@ -126,14 +126,16 @@ test('le Dojo de Malik : un stand sur la terrasse, son duel du jour', () => {
   assert.equal(lancementNexus('nexus-stand-dojo', 'malik')?.lance, 'duelMalik');
 });
 
-test('le Tapis Libre : « Bientôt » pour les joueurs, ouvert à l’administrateur (lutte libre ou Folkstyle)', () => {
+test('le Tapis Libre : ouvert à tous, en lutte libre ou en Folkstyle ; un mode réservé reste à l’administrateur', () => {
   const id = 'nexus-stand-tapis-libre';
-  assert.equal(standOuvert(id), false, 'réservé : les joueurs voient « Bientôt »');
-  for (const m of ['libre', 'folk']) assert.equal(lancementNexus(id, m), null);
-  assert.equal(standOuvert(id, true), true);
-  assert.deepEqual(lancementNexus(id, 'libre', true), { ecran: '', direct: false, titre: 'Tapis Libre', lance: 'tapisLibre', arg: 'libre' });
-  assert.equal(lancementNexus(id, 'folk', true)?.arg, 'folk');
-  assert.equal(modeDeDepart(id, true), 'libre');
+  assert.equal(standOuvert(id), true, 'ouvert aux joueurs (Corentin, 17/12/2026)');
+  assert.deepEqual(lancementNexus(id, 'libre'), { ecran: '', direct: false, titre: 'Tapis Libre', lance: 'tapisLibre', arg: 'libre' });
+  assert.equal(lancementNexus(id, 'folk')?.arg, 'folk');
+  assert.equal(modeDeDepart(id), 'libre');
+  // La règle du mode réservé : « Bientôt » pour les joueurs, ouvert pour l'administrateur et l'aperçu.
+  const reserve = { id: 'x', titre: 'X', ecran: null, direct: false, lance: 'tapisLibre' as const, reserve: true };
+  assert.equal(modePret(reserve), false);
+  assert.equal(modePret(reserve, true), true);
   // Une seule version de l'écran : la maquette et le jeu utilisent src/page/tapis-libre/.
   assert.match(readFileSync('outils/tapis-libre/main.ts', 'utf8'), /demarrerTapisLibre/);
   assert.match(readFileSync('src/page/ecrans/tapis-libre.ts', 'utf8'), /demarrerTapisLibre/);
