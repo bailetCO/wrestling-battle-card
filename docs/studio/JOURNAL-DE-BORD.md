@@ -1034,6 +1034,48 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Validé par Corentin** (« Génial ! »), avec une dernière correction de la garde : le dos plus penché, les mains à la hauteur du bassin
   (un test le mesure). Suite, dans une nouvelle discussion : le duel dans le mode Online du Hall (`docs/monde-ouvert/prompt-duel-en-ligne.md`).
 
+### 17/12/2026 — Le Nexus WBC derrière la porte Online (discussion « Carte du mode Online dans le Hall »)
+
+- Choix de Corentin : la porte Online ouvre un **monde virtuel original**, le Nexus WBC (esprit « monde dans la machine », sans
+  copier aucun film ni jeu), avec un stand par mode. Style **« Minuit Doré »** choisi parmi 10 maquettes
+  (https://claude.ai/artifact/FGJkLuozW8ADed98Q9kKfY), ajouté au guide (§ 9) avant le code.
+- Fait : la place 3D (`src/monde/nexus.ts`, `nexus3d.ts`), 4 stands (Combat de cartes, Cercle de Poussière, D1 par équipe,
+  Classement), la fiche d'un stand (aperçu puis choix du mode : `src/page/ecrans/nexus-fiche.ts`, `nexus.css`), la porte du
+  Hall et un bouton « Hall ». Règles : `src/moteur/nexus.ts`, chiffres et textes : `REGLES.hall.online.nexus`, 5 tests.
+- **Le Cercle de Poussière reste « Bientôt »** : un mode sans adresse (`ecran: null`) est grisé et n'ouvre rien (test). La
+  discussion « Modes de combat 3D » donnera l'adresse du duel en ligne.
+- Une partie neuve (pas encore de coach dans le monde) garde l'ancienne fenêtre à 4 tuiles : le monde l'enverrait d'abord au
+  Hall. Le Nexus n'est pas noté comme place de reprise (au lancement, on ne se réveille pas dans le Nexus).
+- **Leçon (tests)** : un lieu avec `limite` est pris pour une salle par une dizaine de tests (meubles, sortie). Une place
+  « à ciel ouvert » (`limite: null`, décor `nexus` sans arbres) a évité de les tordre.
+- Leçon (3D) : une matière qui luit trop (`lueur` 1 et plus) devient un aplat jaune fluo en photo ; 0,25 à 0,45 garde l'or.
+- À revoir : la caméra du monde regarde vers le bas, le soleil rayé de l'horizon ne se voit presque pas ; les stands sont
+  en formes simples en attendant leurs illustrations.
+- Aperçu du Nexus (page à part, choix de Corentin, pour ne pas écraser l'aperçu partagé) :
+  https://claude.ai/artifact/WAiXyr6VyYeSrVNBQCWP3y. **Leçon (publication)** : une page d'artifact ne passe plus au-dessus de
+  23 Mo, et l'aperçu fait 26,8 Mo (modèles 3D intégrés). `outils/apercu-jeu/decouper.py` sort les modèles dans `modeles.js`
+  (22,7 Mo) sur une copie ; publier en deux envois (64 Mo au plus par envoi). Vérifié au robot avant (personnage 3D affiché).
+- **Correction (17/12, après l'essai de Corentin)** : « on s'est mal compris ». Il avait essayé avec une partie neuve, et je lui
+  avais gardé l'ancienne fenêtre à 4 tuiles : il n'était pas transporté. Le Nexus est maintenant **une destination comme SBH,
+  ouverte à tous** : carte d'accès Minuit Doré, tampon « Online » (à part des six guichets, il ne compte pas comme un départ à
+  SBH), téléportation (tunnel d'or), arrivée sur la place ; une partie neuve n'est plus renvoyée au Hall en route vers le
+  Nexus. **Leçon** : ne pas réserver une nouveauté à une partie du public sans le demander ; essayer aussi avec une partie
+  neuve (scène d'aperçu `neuf`), c'est souvent ainsi que Corentin teste.
+- Relief et décor du Nexus (choix de Corentin, tout coché) : estrades, gradins, monolithes, ciel visible, chemins
+  lumineux, panneau indicateur, bancs et bornes (solides), tapis holographique. **Leçons (3D)** : (1) le monde « en boule »
+  fait plonger tout ce qui est loin sous l'horizon : dans le Nexus, monde plat ; (2) vue de haut : le haut de l'écran
+  regarde le sol à ~40 m, rien de loin ne se voit sans baisser la caméra ; (3) une pancarte à deux faces ne se fait pas
+  avec une échelle négative (texte en miroir) : dessiner l'envers avec la flèche dans l'autre sens.
+- Illustrations des stands en hologramme 3D : page https://claude.ai/artifact/1kFMAcLxcks39aFsMAjvtR (lot `nexus-stands.json`).
+- **Place ronde** (plan A parmi 3 maquettes, https://claude.ai/artifact/FGJkLuozW8ADed98Q9kKfY, 3e planche) : socle
+  d'apparition au centre, tapis holo devant, anneau des stands placés par leur angle (`placeSurAnneau`, tests de
+  non-chevauchement), Main à Main, Tapis Libre et Ciné-Lutte réservés en « Bientôt » (plan des combats 3D) avec 2 socles sans
+  nom, Boutique, Vestiaire (tenues, personnage) et Réglages (son, compte : 2 choix au plus, règle `choixMax`), chemins à
+  motif par destination. Les 4 illustrations des stands (générées sur `generations-chrome`) sont dans `public/ui/nexus/`.
+  **Leçon (caméra)** : baisser la vue de haut fait entrer la caméra dans ce qui est au sud du joueur ; elle remonte
+  maintenant en douceur vers le sud de la place. **Leçon (texte)** : dans l'aperçu, une image chargée en 3D arrive d'abord
+  vide puis remplacée : suivre chaque chargement de l'image, pas seulement le premier.
+- Le duel en ligne s'ouvrira par `ouvrirDuelEclair()` (pas une adresse #) : à brancher sur le stand quand il sera sur main.
 ### 16/12/2026 — Le duel éclair à deux, étape A : les règles (discussion « Modes de combat 3D »)
 
 - Réponses de Corentin en QCM : le premier qui touche attaque, signe de 1 s, chaque toucher jugé chez celui qui touche, feinte = un
@@ -1087,3 +1129,41 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Appris : les joueurs entrent par le Hall ; une fenêtre posée seulement dans le menu (`#menu`) n'est plus vue par tous.
   C'est encore le cas de l'accord des statistiques, hors stands. Le robot (`essai.mjs`, YALOUZ et ILE_EVENEMENT) date
   d'avant le gros bouton orange : il n'appuie pas sur « Ouvrir » et signale de faux défauts.
+
+### 17/12/2026 — Le Nexus à étages, étape 1 : les Terrasses (discussion « Carte du mode Online dans le Hall »)
+
+- Plan B « Les Terrasses » choisi parmi 3 maquettes (https://claude.ai/artifact/FGJkLuozW8ADed98Q9kKfY, 4e planche). Zone agrandie
+  (bord à 57,5 m), place, terrasse (+3 m), arène (+6 m), village au sud, gradins grimpables (12 marches de 50 cm).
+- `hauteurNexus` (la hauteur du sol), `pasNexus` (on ne monte pas plus de 70 cm d'un coup : un mur de terrasse se contourne
+  par l'escalier ; on peut sauter en bas ; on glisse le long d'un mur), `parcoursNexus` (les chemins passent par les
+  escaliers). Tests : chaque escalier et les gradins se montent à petits pas, chaque chemin va du socle au lieu sans mur.
+- **Leçon (moteur)** : le monde ne savait que des collines douces ; pour des étages, il fallait une règle de marche (la
+  hauteur d'un pas), posée seulement dans le Nexus. Le bord agrandi passe par un « terrain » rond sans relief, avec un quai.
+- Reste (étapes 2 et 3, accord de Corentin) : la lumière qui court sur les chemins, les lieux secrets (belvédère, archives,
+  terminal JARVIS), le sol (grille autour du joueur, reflets).
+- Ajouts demandés après l'étape 1 : 6 escaliers sur le pourtour extérieur de la terrasse, et la **route de lumière** derrière
+  l'arène (tout droit vers le nord, jusqu'à deux piliers bleutés qui encadrent le soleil). Le bord du monde fait une langue
+  le long de la route (`contourNexus`) ; test : on va au bout à plat, et pas à côté.
+- **Étape 2** : la lumière qui court sur les chemins (`cheminAllume`, `eclatPoint` : vagues espacées de 4 m à 7 m/s, seulement
+  à l'étage du joueur) et les 3 lieux secrets (Belvédère à 8,5 m, Salle des archives, terminal de JARVIS), qui parlent quand
+  on s'approche. **Leçon (TypeScript)** : une variable `let` lue par la boucle de la scène doit être déclarée avant le premier
+  chargement du lieu, sinon le jeu plante au démarrage (vérifié : déclarée ligne 1101, premier chargement ligne 1716).
+- Corrections de Corentin puis **étape 3** : place agrandie (rayon 20 m), deux tapis holo en diagonale, chemins en lignes
+  blanches continues (larges vers les lieux principaux, fines ailleurs) avec des éclats qui filent dessus, et le sol : grille
+  d'or seulement dans un cercle de 4 m autour du joueur (un disque qui le suit, dessiné par un petit programme de carte
+  graphique, calé sur le monde), sol noir lisse avec reflets légers (une image du décor prise une fois au chargement).
+  **Leçon (essais)** : un défaut vu sur une seule photo peut venir de l'endroit choisi (le bord d'une terrasse) : refaire la
+  photo ailleurs avant de corriger.
+
+### 17/12/2026 — Nexus : intérieurs des bâtiments, actions rapides, club clandestin (discussion « Carte du mode Online »)
+- Devant la Boutique, le Vestiaire et les Réglages : « Actions rapides » (2 essentielles + 3 récentes avec « il y a 2 h »,
+  gardées dans la sauvegarde, champ `nexusRecents`) et « Entrer » (une salle Minuit Doré, un meuble par action).
+  Le club clandestin s'ouvre par une trappe dans le village (salle sous la place).
+- Appris : un bâtiment qui a à la fois un intérieur et des choix ouvre sa fenêtre et n'a pas de zone d'entrée
+  (`ouvreFenetre`, `aUneZone`) ; le reste du monde ne change pas.
+- Point fragile : les salles réutilisent les meubles en bois de l'île (teintés) ; des présentoirs vraiment holographiques
+  demanderaient de nouveaux meubles dessinés.
+- Suite : le stand du Cercle de Poussière ouvre le vrai duel éclair en ligne (« Entre amis », salle à code, sans gain),
+  maintenant sur main. Classé et Ordinateur restent « Bientôt ». Un mode peut lancer un écran par son nom (`lance`),
+  pas seulement par une adresse. Le ✕ du duel ramène devant le stand, dans le Nexus (au lieu du Hall), sans toucher au
+  fichier du duel de l'autre discussion.

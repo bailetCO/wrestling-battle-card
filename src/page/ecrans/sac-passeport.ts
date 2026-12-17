@@ -4,6 +4,7 @@
 // Les tampons sont dessinés en code en attendant leurs images (voir docs/monde-ouvert/decisions-suite.md).
 import { AVENTURES, REGLES, casesPasseport, dateTampon, nbTampons, type EtatHall } from '../../moteur';
 import { echap } from './commun';
+import { tamponNexus } from '../../moteur/nexus';
 import { picto } from './hall-pictos';
 
 /** La page du passeport : son titre, le nom du coach, le compte des tampons, puis les six cases. `pose` : le tampon
@@ -14,7 +15,15 @@ export function htmlPasseport(hall: EtatHall | undefined, coach: string | null |
   return `<section class="hp-passeport" data-passeport aria-label="Passeport de coach : ${n} tampon${n > 1 ? 's' : ''} sur ${AVENTURES.length}">
     <h5>Passeport de coach<small>${echap(coach || 'Coach')} · ${n} / ${AVENTURES.length}</small></h5>
     <div class="hp-tampons">${casesPasseport(hall).map(({ aventure: a, jour }) => `<div class="hp-tp${jour ? ' fait' : ''}${pose === a.id ? ' pose' : ''}${champions.includes(a.id) ? ' champion' : ''}" data-tampon="${a.id}" style="--g:${a.couleur};--g2:${a.fonce}"><span>${picto(a.picto)}${champions.includes(a.id) ? '<i class="hp-champion" aria-label="Champion">★</i>' : ''}</span>${jour ? `${echap(a.code)} · ${echap(dateTampon(jour))}` : echap(a.court)}${champions.includes(a.id) ? '<b class="hp-champion-mot">Champion</b>' : ''}</div>`).join('')}</div>
+    ${htmlTamponNexus(hall, pose)}
   </section>`;
+}
+
+/** Le tampon « Online » du Nexus WBC (17/12/2026), à part des six guichets : seulement une fois parti vers le Nexus. */
+function htmlTamponNexus(hall: EtatHall | undefined, pose: string | null): string {
+  const jour = tamponNexus(hall), T = REGLES.hall.online.nexus.tampon;
+  if (!jour) return '';
+  return `<div class="hp-nexus${pose === T.id ? ' pose' : ''}" data-tampon="${T.id}"><span>${echap(T.court)}</span>${echap(T.code)} · ${echap(dateTampon(jour))}</div>`;
 }
 
 /** Le bloc « Passeport de coach » de la fenêtre du Sac. */

@@ -4314,6 +4314,192 @@ export const REGLES = {
       sansCompte: 'Sans compte, tes points en ligne ne sont gardés que sur ce téléphone.',
       retours: ['#monde', '#menu', '#combat', '#accueil', '', '#'],
       place: { x: 118, y: 196, l: 64, h: 78 },
+      // Le Nexus WBC (Corentin, 16/12/2026 ; règles : src/moteur/nexus.ts ; style « Minuit Doré » : GUIDE-DE-STYLE § 9).
+      // La porte Online ouvre ce monde virtuel au lieu de la fenêtre des tuiles (`actif: false` : la fenêtre revient).
+      // Plan « Les Terrasses » (choix de Corentin, 17/12/2026, après la « Place ronde ») : on apparaît sur le socle du
+      // centre (`socle`) ; le tapis holographique juste devant ; les stands sur la terrasse (+3 m), l'arène du Cercle de
+      // Poussière au nord (+6 m), le village et la porte du Hall au sud, au niveau de la place ; les gradins tout autour.
+      // Chaque élément a sa place (`x`, `z`, en mètres) et regarde le socle (le côté le plus proche des quatre).
+      // Chaque stand : sa fiche (`sur` : le petit titre or, `texte`, `chiffres` : ses cases, `image` : son illustration
+      // dans public/ui/nexus/), ses modes, et le motif de son chemin (`chemin`, voir `chemins`). Un mode dont `ecran` est
+      // null est « Bientôt » : grisé, il n'ouvre jamais rien. Les modes à venir (plan des combats 3D : Main à Main, Tapis
+      // Libre, Ciné-Lutte) et deux socles sans nom ont déjà leur place, en « Bientôt ». Un mode peut aussi lancer un écran
+      // du jeu par son nom (`lance`) : « Entre amis » du Cercle de Poussière ouvre le duel éclair en ligne (`ouvrirDuelEclair()`).
+      nexus: {
+        actif: true,
+        lieu: 'nexus', nom: 'Nexus WBC',
+        arrivee: { x: 0, z: 0 },
+        socle: { rayon: 3, hauteur: 0.22 },
+        // Les étages (plan « Les Terrasses », Corentin, 17/12/2026), en mètres. La place en bas (jusqu'à `terrasse.de`),
+        // la terrasse en anneau (`haut`), l'arène au nord (rectangle, `haut`), le village au sud (rectangle, au niveau de
+        // la place), l'extérieur au pied des gradins, les gradins (`marches` de `monte` m tous les `marche` m) jusqu'au
+        // `bord`. Les escaliers : de `de` à `a` (la hauteur passe de `h0` à `h1`), sur `large` m. On ne monte pas une
+        // marche de plus de `seuil` m : il faut prendre l'escalier ; on peut sauter en bas.
+        etages: {
+          terrasse: { de: 20, a: 31, haut: 3 },
+          arene: { x0: -14, x1: 14, z0: -46, z1: -31, haut: 6 },
+          village: { x0: -17, x1: 17, z0: 28, z1: 47 },
+          gradins: { de: 48, marche: 0.8, monte: 0.5, marches: 12 },
+          bord: 57.5, seuil: 0.7,
+          // La route de lumière (Corentin, 17/12/2026, « comme dans Tron ») : tout droit vers le nord, de l'arrière de
+          // l'arène jusqu'à `fin`, à la hauteur de l'arène, sur `large` m ; au bout, deux piliers bleutés (`piliers`).
+          route: { large: 5, fin: -105, piliers: { x: 8, z: -107, h: 28, couleur: 0x3ee6ff } },
+          escaliers: [
+            { de: [0, -17], a: [0, -20.2], large: 6, h0: 0, h1: 3 }, { de: [0, 17], a: [0, 20.2], large: 6, h0: 0, h1: 3 },
+            { de: [-17, 0], a: [-20.2, 0], large: 6, h0: 0, h1: 3 }, { de: [17, 0], a: [20.2, 0], large: 6, h0: 0, h1: 3 },
+            { de: [-9, -27.5], a: [-9, -31.2], large: 5, h0: 3, h1: 6 }, { de: [9, -27.5], a: [9, -31.2], large: 5, h0: 3, h1: 6 },
+            { de: [0, 27.8], a: [0, 31.8], large: 6, h0: 3, h1: 0 },
+            // Les escaliers du pourtour (Corentin, 17/12/2026) : de l'extérieur (au pied des gradins) jusqu'à la terrasse.
+            { de: [24.47, -24.47], a: [21.92, -21.92], large: 5, h0: 0, h1: 3 }, { de: [34.6, 0], a: [31, 0], large: 5, h0: 0, h1: 3 }, { de: [24.47, 24.47], a: [21.92, 21.92], large: 5, h0: 0, h1: 3 },
+            { de: [-24.47, 24.47], a: [-21.92, 21.92], large: 5, h0: 0, h1: 3 }, { de: [-34.6, 0], a: [-31, 0], large: 5, h0: 0, h1: 3 }, { de: [-24.47, -24.47], a: [-21.92, -21.92], large: 5, h0: 0, h1: 3 },
+          ] as { de: [number, number]; a: [number, number]; large: number; h0: number; h1: number }[],
+        },
+        sortie: { id: 'nexus-sortie', nom: 'Porte du Hall', x: 0, z: 46, l: 3.2, p: 1.2, h: 4.2, bouton: 'Retourner au Hall', chemin: 'hall' },
+        stand: { l: 5, p: 3, h: 3 },
+        vedette: { l: 7, p: 3.4, h: 3.6 },
+        stands: [
+          { id: 'nexus-stand-duel', nom: 'Cercle de Poussière', sur: 'Stand · Duel éclair', x: 0, z: -40, vedette: true, image: 'stand-duel', chemin: 'duel',
+            texte: 'Le duel éclair sur la plage : touche la zone qui s’ouvre, la prise part. Le premier à 3 points.', chiffres: [['3', 'points'], ['45 s', 'chrono'], ['1 v 1', 'sur la plage']] as [string, string][],
+            modes: [
+              { id: 'classe', titre: 'Classé', ecran: null as string | null, direct: false },
+              // Entre amis : le duel éclair en ligne (salle à code, sans gain), écran de la discussion « Modes de combat 3D ».
+              { id: 'amis', titre: 'Entre amis', ecran: null as string | null, direct: false, lance: 'duelEclair' },
+              { id: 'ordi', titre: 'Ordinateur', ecran: null as string | null, direct: false },
+            ] },
+          { id: 'nexus-stand-cartes', nom: 'Combat de cartes', sur: 'Stand · Jeu de cartes', x: -23, z: -9, image: 'stand-cartes', chemin: 'cartes',
+            texte: 'Le combat de cartes de WBC : contre un coach de ta division, un ami, ou l’ordinateur pour t’entraîner.', chiffres: [] as [string, string][],
+            modes: [
+              { id: 'classe', titre: 'Classé', ecran: '#amis' as string | null, direct: true },
+              { id: 'amis', titre: 'Entre amis', ecran: '#amis' as string | null, direct: false },
+              { id: 'ordi', titre: 'Ordinateur', ecran: '#rapide' as string | null, direct: false },
+            ] },
+          { id: 'nexus-stand-classement', nom: 'Classement', sur: 'Grand tableau', x: 23, z: -9, image: 'stand-classement', chemin: 'classement',
+            texte: 'Tous les coachs, tes amis, ton pays et le Challenge du mois.', chiffres: [] as [string, string][],
+            modes: [{ id: 'voir', titre: 'Voir le classement', ecran: '#classement' as string | null, direct: false }] },
+          { id: 'nexus-stand-d1', nom: 'D1 par équipe', sur: 'Stand · Championnat', x: 23, z: 9, image: 'stand-d1', chemin: 'd1',
+            texte: 'Le championnat entre joueurs, par équipe de 5 : inscriptions, tours et classement des équipes.', chiffres: [['5', 'par équipe']] as [string, string][],
+            modes: [{ id: 'd1', titre: 'Championnat', ecran: '#championnat' as string | null, direct: false }] },
+          { id: 'nexus-stand-main-a-main', nom: 'Main à Main', sur: 'Bientôt · Lot 4', x: -23, z: 9, chemin: 'futur',
+            texte: 'Le sumo, le laamb et les luttes à la ceinture, main à main. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
+          { id: 'nexus-stand-tapis-libre', nom: 'Tapis Libre', sur: 'Bientôt · Lot 5', x: -14, z: -23, chemin: 'futur',
+            texte: 'Le combat au chrono sur le tapis, aussi en ligne entre amis. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
+          { id: 'nexus-stand-cine-lutte', nom: 'Ciné-Lutte', sur: 'Bientôt · Lot 6', x: 14, z: -23, chemin: 'futur',
+            texte: 'Les combats des maîtres, au rythme du tambour. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
+          { id: 'nexus-socle-1', nom: 'Prochain mode', sur: 'Emplacement réservé', x: -15, z: 22, petit: true, chemin: 'futur',
+            texte: 'Un nouveau mode de combat prendra bientôt cette place.', chiffres: [] as [string, string][], modes: [] },
+          { id: 'nexus-socle-2', nom: 'Prochain mode', sur: 'Emplacement réservé', x: 15, z: 22, petit: true, chemin: 'futur',
+            texte: 'Un nouveau mode de combat prendra bientôt cette place.', chiffres: [] as [string, string][], modes: [] },
+        ] as { id: string; nom: string; sur: string; x: number; z: number; vedette?: boolean; petit?: boolean; image?: string; chemin: string; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean; lance?: 'duelEclair' }[] }[],
+        // Les petits bâtiments du village (Corentin, 17/12/2026) : devant chacun, deux boutons, « Actions rapides » et
+        // « Entrer ». Ses actions : les `essentiels` premières sont toujours proposées ; les autres reviennent dans les
+        // actions rapides quand le joueur s'en est servi récemment (src/moteur/nexus-interieurs.ts). Dedans, une salle
+        // Minuit Doré (`salle`) où chaque meuble ouvre une de ces actions (src/monde/lieux.ts).
+        batiment: { l: 6, p: 5, h: 4.2 },
+        batiments: [
+          { id: 'nexus-boutique', nom: 'Boutique', x: -11, z: 34, chemin: 'boutique', salle: 'nexus-salle-boutique' },
+          { id: 'nexus-vestiaire', nom: 'Vestiaire', x: -11, z: 42, chemin: 'vestiaire', salle: 'nexus-salle-vestiaire' },
+          { id: 'nexus-reglages', nom: 'Réglages', x: 11, z: 34, chemin: 'reglages', salle: 'nexus-salle-reglages' },
+        ] as { id: string; nom: string; x: number; z: number; chemin: string; salle: string }[],
+        // Le club clandestin (Corentin, 17/12/2026) : sous le village, par une trappe à l'écart (pas de chemin, pas de
+        // flèche au panneau) ; en bas, la salle où se regroupent les équipes de joueurs.
+        club: { id: 'nexus-trappe', nom: 'Trappe', x: 11, z: 42.5, l: 2.6, p: 2.6, h: 0.4, salle: 'nexus-salle-club' },
+        interieurs: {
+          essentiels: 2, recents: 3, garder: 8, // garder : combien d'actions récentes la sauvegarde retient par bâtiment
+          mots: {
+            rapides: 'Actions rapides', entrer: 'Entrer', descendre: 'Descendre', sur: 'Actions rapides',
+            essentiels: 'Les essentiels', recents: 'Utilisées récemment', vide: 'Tes dernières actions ici s’afficheront sous les essentiels.',
+            instant: 'à l’instant', minutes: 'il y a {n} min', heures: 'il y a {n} h', jours: 'il y a {n} j',
+            sansSkin: 'Aucun skin pour l’instant : les quêtes d’équipement (parachute, véhicules) en donnent.', skins: 'Mes skins',
+          },
+          // Une salle par bâtiment (largeur l, profondeur p) ; `actions` : tout ce qu'on y fait, les essentiels d'abord.
+          // `ligne` : la petite ligne sous le nom, dans les actions rapides.
+          salles: {
+            'nexus-boutique': { lieu: 'nexus-salle-boutique', nom: 'Boutique du Nexus', l: 18, p: 13, actions: [
+              { id: 'objets', nom: 'Objets', ligne: 'Objets de lutteur', icone: 'objets', action: 'presentoir', arg: 'objets' },
+              { id: 'pieces', nom: 'Pièces', ligne: 'Recharger ma bourse', icone: 'pieces', action: 'presentoir', arg: 'pieces' },
+              { id: 'mercato', nom: 'Mercato', ligne: 'Échanger un double', icone: 'mercato', action: 'presentoir', arg: 'mercato' },
+              { id: 'boosters', nom: 'Boosters', ligne: 'Des cartes neuves', icone: 'boosters', action: 'presentoir', arg: 'boosters' },
+              { id: 'offre', nom: 'Offre du jour', ligne: 'Change à minuit', icone: 'offre', action: 'presentoir', arg: 'offre-jour' },
+              { id: 'buffs', nom: 'Buffs', ligne: 'Un coup de pouce sur le tapis', icone: 'buffs', action: 'presentoir', arg: 'buffs' },
+            ] },
+            'nexus-vestiaire': { lieu: 'nexus-salle-vestiaire', nom: 'Vestiaire du Nexus', l: 18, p: 13, actions: [
+              { id: 'tenues', nom: 'Mes tenues', ligne: 'Changer de tenue', icone: 'tenues', action: 'tenues' },
+              { id: 'perso', nom: 'Mon personnage', ligne: 'Son allure, son nom', icone: 'perso', ecran: '#personnage' },
+              { id: 'skins', nom: 'Mes skins', ligne: 'Parachute et véhicules', icone: 'skins', action: 'nexusSkins' },
+            ] },
+            'nexus-reglages': { lieu: 'nexus-salle-reglages', nom: 'Salle de contrôle', l: 18, p: 13, actions: [
+              { id: 'son', nom: 'Le son', ligne: 'Musique, bruitages, vibrations', icone: 'son', action: 'son' },
+              { id: 'compte', nom: 'Mon compte', ligne: 'Compte et sauvegarde', icone: 'compte', action: 'compte' },
+              { id: 'notifs', nom: 'Notifications', ligne: 'Ce qui me prévient', icone: 'notifs', action: 'notifications' },
+              { id: 'vue', nom: 'La vue', ligne: 'La caméra du monde', icone: 'vue', action: 'vue', arg: 'camera' },
+            ] },
+            'nexus-trappe': { lieu: 'nexus-salle-club', nom: 'Club clandestin', l: 18, p: 13, actions: [
+              { id: 'club', nom: 'Mon club', ligne: 'Gérer mon club', icone: 'club', action: 'club' },
+              { id: 'equipe', nom: 'Mon équipe', ligne: 'Mes lutteurs du monde', icone: 'equipe', action: 'equipe' },
+              { id: 'paliers', nom: 'Paliers du club', ligne: 'Les récompenses du club', icone: 'paliers', action: 'club', arg: 'paliers' },
+            ] },
+          } as Record<string, { lieu: string; nom: string; l: number; p: number; actions: { id: string; nom: string; ligne: string; icone: string; ecran?: string; action?: string; arg?: string }[] }>,
+          bar: 'Bienvenue au club clandestin, coach. Ici, sous le Nexus, les équipes de joueurs se retrouvent loin des regards. Bientôt, tu pourras y rejoindre une équipe en ligne et préparer vos combats ensemble.',
+        },
+        // Les lieux secrets (Corentin, 17/12/2026) : le Belvédère, tout en haut des gradins derrière un pilier (une
+        // plate-forme à `haut` m, son petit escalier caché) ; la Salle des archives, une porte dans le mur de la terrasse,
+        // côté place ; le terminal de JARVIS, caché derrière l'arène. Chacun parle quand on s'approche.
+        secrets: {
+          belvedere: { id: 'nexus-belvedere', nom: 'Belvédère', x: -39, z: -39, l: 4.4, p: 4.4, haut: 8.5, pilier: { x: -35.5, z: -35.5, h: 9 },
+            escalier: { de: [-34.4, -43.2] as [number, number], a: [-37.3, -40.2] as [number, number], large: 2.4, h0: 5, h1: 8.5 },
+            texte: 'Le Belvédère, le lieu secret le plus haut du Nexus. D’ici, tout se voit : la place, les terrasses, l’arène et la route de lumière qui file vers les piliers. Peu de coachs sont montés jusqu’ici.' },
+          archives: { id: 'nexus-archives', nom: 'Salle des archives', x: -19.15, z: -6.8,
+            texte: 'La Salle des archives, cachée sous la terrasse. Ici seront gardés les champions de chaque saison du Nexus, en hologrammes. Pour l’instant, le grand tableau garde leurs noms.',
+            choix: [{ nom: 'Voir le classement', ecran: '#classement' }] },
+          jarvis: { id: 'nexus-terminal', nom: 'Terminal de JARVIS', x: -17, z: -44,
+            texte: 'Tu m’as trouvé, Coach. Le Nexus, je l’ai bâti avec Corentin, ligne d’or après ligne d’or, pour que les lutteurs du monde entier se retrouvent au même endroit. Garde le secret… ou amène tes amis.' },
+        },
+        // Les chemins du socle à chaque lieu.
+        chemins: {
+          // Des lignes blanches continues (Corentin, 17/12/2026), toutes de la même couleur : plus larges vers les lieux
+          // principaux (`principaux` : les stands de combat ouverts, l'arène, la porte du Hall), plus fines ailleurs.
+          couleur: 0xf4efe0, opacite: 0.5, largeur: { principal: 0.34, secondaire: 0.14 }, principaux: ['duel', 'cartes', 'classement', 'd1', 'hall'],
+          // La lumière qui court (Corentin, 17/12/2026) : quand le joueur est sur un chemin ou à moins de `distance` m, des
+          // éclats blancs filent sur la ligne vers la destination, espacés de `ecart` m, à `vitesse` m/s ; la ligne passe à
+          // `opaciteActive`.
+          eclat: { distance: 1.8, hauteur: 1.5, vitesse: 7, ecart: 4, longueur: 0.9, opaciteActive: 0.85 },
+        },
+        // Le départ (Corentin, 17/12/2026 : « une vraie destination, comme l'île SBH ») : la porte Online donne un billet,
+        // un tampon « Online » se pose dans le passeport au premier départ (`tampon` : sa clé dans la sauvegarde, à part
+        // des six guichets), puis la téléportation (`dureeMs`) et l'arrivée sur la place. Ouvert à tous.
+        billet: { titre: 'Carte d’accès', vol: 'NX 001', depart: 'WBC', nomDepart: 'Hall WBC', arrivee: 'NXS', nomArrivee: 'Nexus WBC', porte: 'Online', siege: 'Libre', mode: 'En ligne', glisse: 'Glisse pour te connecter', sous: 'Le monde des combats en ligne' },
+        tampon: { id: 'nexus', code: 'NXS', court: 'Online' },
+        teleportation: { texte: 'Connexion au Nexus…', sous: 'Transfert du coach {coach}', dureeMs: 2600, fonduMs: 700 },
+        textes: { voir: 'Voir', bientot: 'Bientôt', entrer: 'Entrer', bientotTexte: 'Ce mode arrive bientôt dans le Nexus.', hall: 'Hall', hallAide: 'Retourner au Hall' },
+        // Le relief et le décor de la place (Corentin, 17/12/2026). La place est le disque où l'on marche
+        // (REGLES.monde.rayonIle) : un filet d'or en fait le tour, puis les gradins (`gradins` : premier rayon, marches,
+        // largeur et hauteur d'une marche). `estrade` : les marches sous chaque stand (la vedette en a une de plus).
+        // `monolithes` : tours et pyramides lumineuses au loin. `soleil` : où il se lève, au nord. `camera` : dans le
+        // Nexus, le monde reste plat (pas de boule) et la vue de haut se baisse (`hauteur` : part de sa hauteur) pour
+        // qu'on voie l'horizon. `plan` : le panneau indicateur ; `bancs`, `bornes` : décor solide ; `tapis` : les deux tapis
+        // holographiques de la place, en diagonale (on marche dessus).
+        decor: {
+          estrade: { marches: 2, hauteur: 0.16, deborde: 1.4 },
+          monolithes: [
+            { x: -48, z: -62, l: 5, h: 30, forme: 'tour' }, { x: 46, z: -58, l: 6, h: 24, forme: 'tour' }, { x: -20, z: -84, l: 14, h: 18, forme: 'pyramide' },
+            { x: 26, z: -90, l: 18, h: 22, forme: 'pyramide' }, { x: -74, z: -20, l: 4, h: 20, forme: 'tour' }, { x: 74, z: -14, l: 5, h: 26, forme: 'tour' },
+          ] as { x: number; z: number; l: number; h: number; forme: 'tour' | 'pyramide' }[],
+          soleil: { z: -95, y: 7, rayon: 12 },
+          camera: { hauteur: 0.4, recul: 1.25, remonteDes: 20, remonteSur: 10 }, // `recul` : la vue de haut s'éloigne (dézoome) ; vers le village (z de 20 à 30 m), elle remonte à sa hauteur normale
+          plan: { id: 'nexus-plan', nom: 'Plan du Nexus', x: 4, z: 4, h: 3.6,
+            texte: 'Plan du Nexus : le Cercle de Poussière droit devant, derrière le tapis. Le Combat de cartes et le Classement de chaque côté, puis les autres stands sur l’anneau. La Boutique, le Vestiaire et les Réglages en bas, la porte du Hall tout au sud.' },
+          bancs: [{ x: -3.4, z: -13.6, angle: -0.9 }, { x: 3.4, z: 13.6, angle: 2.25 }, { x: 9.3, z: 21.5, angle: -2.70 }] as { x: number; z: number; angle: number }[],
+          bornes: [{ x: -5.4, z: -20.3 }, { x: 5.4, z: -20.3 }, { x: -5, z: 25.5 }, { x: 5, z: 25.5 }] as { x: number; z: number }[],
+          tapis: [{ x: -8.5, z: -8.5, rayon: 4 }, { x: 8.5, z: 8.5, rayon: 4 }] as { x: number; z: number; rayon: number }[], // deux tapis, en diagonale (Corentin, 17/12/2026)
+        },
+        // Le sol (Corentin, 17/12/2026, étape 3) : la grille d'or n'apparaît que dans un cercle de `grille.rayon` m autour du
+        // joueur (fondu sur `fondu` m, une ligne tous les `pas` m) ; ailleurs, un sol noir lisse qui reflète très légèrement
+        // le ciel et le décor (`reflet` : métal, rugosité, force ; `taille` : la finesse de l'image des reflets, prise une
+        // fois au chargement depuis `hauteur` m au-dessus du socle).
+        sol: { grille: { rayon: 4, fondu: 1.6, pas: 1, opacite: 0.75 }, reflet: { metal: 0.85, rugosite: 0.12, force: 1.3, taille: 128, hauteur: 2 } },
+        // Les couleurs de la place (Minuit Doré) : fond, ciel, grille, soleil, lueur des stands.
+        couleurs: { fond: 0x07060f, ciel: 0x171032, horizon: 0x6b3a12, grille: 0xe8b64c, soleilHaut: '#fff3c4', soleilBas: '#e8902a', stand: 0x1a1626, or: 0xe8b64c },
+      },
     },
     // Le compteur « joueurs qui ont testé » (Corentin, 10/12/2026), en haut à droite du hall. Le chiffre vient du
     // vrai jeu, dans l'adresse (…/beta/?testeurs=123 ; `parametre` : le même nom que REGLES.betaTesteurs du vrai jeu) :
