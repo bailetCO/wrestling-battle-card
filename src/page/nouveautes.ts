@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.129.3';
+export const VERSION = '0.130.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.130.0',
+    date: '2026-12-17',
+    lignes: [
+      'Nouveau : la porte Online du Hall t’emmène dans le Nexus WBC, un monde virtuel noir et or où chaque mode de combat a son stand.',
+      'Billet, tampon « Online » dans ton passeport, puis téléportation : grimpe les terrasses, suis les lignes de lumière, trouve les lieux secrets.',
+      'Le Cercle de Poussière s’y joue entre amis, en ligne : crée une salle et donne le code à ton ami.',
+      'Boutique, Vestiaire et Réglages : « Actions rapides » pour aller droit au but, ou « Entrer » pour visiter. Et cherche la trappe du club clandestin…',
+    ],
+  },
   {
     version: '0.129.3',
     date: '2026-12-17',
