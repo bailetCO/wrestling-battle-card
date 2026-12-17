@@ -1375,5 +1375,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Appris : une remise à zéro des boutons écrite `.pt-menu button` écrase les classes des boutons (le bouton orange et le fond des
   tuiles disparaissaient) : l'écrire avec `:where()`. Le plan du menu (`docs/monde-ouvert/plan-menu-principal.md`) n'est pas
   encore sur main (branche monde-ouvert) : on ne le modifie pas d'ici ; son tableau des 7 modes est fait, voir ci-dessus.
+- Demande de Corentin (même jour) : le bouton flottant de JARVIS couvrait la tuile Aventure. Sur le menu, il se retire et JARVIS
+  prend place dans l'en-tête (gélule visage + « Aide · signaler », pastille du chat). Réparé au passage : les fenêtres du jeu sur
+  le menu couché (téléphone debout) étaient coupées : elles se couchent maintenant en entier.
 - Pas encore fait : chiffres vraiment vivants de la tuile En ligne (amis connectés : étape 3), le duel contre Malik ne se fige pas
   pendant la Pause (« Reprendre » referme seulement).

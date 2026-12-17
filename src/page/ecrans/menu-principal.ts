@@ -14,6 +14,9 @@ import { resumeDefiJour } from './defi-jour';
 import { arriverAuNexus, reprendreAventure } from './monde';
 import { ouvrirReglages } from '../pause';
 import { ouvrirTapisLibre } from './tapis-libre';
+import { fenetreJarvis } from './avis';
+import { visageJarvis } from '../support';
+import { pastilleChat } from '../chat-general';
 
 const P = REGLES.primeTime, T = P.textes;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -65,6 +68,7 @@ export function ecranMenuPrincipal(): void {
     <header class="pt-entete">
       <span class="pt-titre pt-logo">WBC<i>.</i></span><span class="pt-marque">${echap(T.marque)}</span>
       <span class="pt-vide"></span>
+      ${htmlJarvis()}
       <a class="pt-coach" href="#profil" aria-label="Mon profil"><i>${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</i>${echap(c.coach ?? '')}</a>
       <span class="pt-pieces">${c.dollars ?? 0} <small>pièces</small></span>
     </header>
@@ -110,6 +114,16 @@ export function ecranMenuPrincipal(): void {
   poserOrientation(menu);
 }
 
+// JARVIS (Corentin, 17/12/2026) : sur le menu, plus de bouton flottant qui couvre les tuiles ; il prend sa place dans
+// l'en-tête, comme un invité du plateau : son visage, son nom, « Aide · signaler », et le point rouge des messages du chat.
+function htmlJarvis(): string {
+  const n = pastilleChat();
+  return `<button type="button" class="pt-jarvis" data-pt="jarvis" aria-label="JARVIS : aide, questions et signaler un problème${n ? ` (${n} nouveaux messages)` : ''}">
+    <img src="${IMG}${visageJarvis('sourire')}" alt="" draggable="false">
+    <span><b class="pt-titre">JARVIS</b><small>${echap(T.jarvis)}</small></span>${n ? `<i>${n > 9 ? '9+' : n}</i>` : ''}
+  </button>`;
+}
+
 function brancher(menu: HTMLElement): void {
   const sur = (q: string, f: () => void) => menu.querySelector(`[data-pt="${q}"]`)?.addEventListener('click', () => { jouer('clic'); f(); });
   sur('aventure', () => reprendreAventure());
@@ -123,6 +137,7 @@ function brancher(menu: HTMLElement): void {
     menu.querySelector('.pt-liens i')?.remove();
   });
   sur('reglages', () => ouvrirReglages());
+  sur('jarvis', () => fenetreJarvis());
   menu.querySelectorAll<HTMLElement>('[data-tuile]').forEach((b) => b.addEventListener('click', () => {
     jouer('clic');
     const t = P.tuiles.find((x) => x.id === b.dataset.tuile);

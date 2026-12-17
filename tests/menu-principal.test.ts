@@ -73,6 +73,8 @@ test('quatre tuiles numérotées, une image pour chaque tuile, prises dans les f
 test('une seule porte vers le menu : ouvrirMenuPrincipal, et le bouton Menu de chaque mode ouvre la même Pause', () => {
   const menu = lire('page/ecrans/menu-principal.ts');
   assert.match(menu, /export function ouvrirMenuPrincipal\(/);
+  assert.match(menu, /data-pt="jarvis"[\s\S]*fenetreJarvis\(\)/, 'JARVIS a sa place dans l’en-tête du menu');
+  assert.match(lire('page/prime-time.css'), /html\.pt-ouvert \.bouton-bug \{ visibility: hidden/, 'le bouton flottant se retire sur le menu');
   const monde = lire('page/ecrans/monde.ts');
   assert.ok(!monde.includes("ouvrirSection('Menus', '#menu')"), 'l’aventure n’ouvre plus l’ancien accueil des cartes par-dessus le monde');
   assert.match(monde, /\[data-menus\][\s\S]{0,80}ouvrirPause\(/, 'le bouton Menus du monde (aventure, Nexus) ouvre la Pause');

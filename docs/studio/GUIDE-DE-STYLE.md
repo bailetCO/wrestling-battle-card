@@ -317,7 +317,11 @@ Pas de dégradé décoratif, pas d'or, pas de sertissage : des aplats et des coi
 ### Le menu principal (`#accueil`)
 Téléphone **couché** (comme le Tapis Libre : tenu debout, la page se couche d'un quart de tour). Plan pour 844 × 390 :
 - **En-tête** (34 px) : « WBC. » (Barlow 26 px, le point en orange), « WRESTLING BATTLE CARD » en petite étiquette grise ;
-  à droite, le rond du niveau (26 px, bord orange 2 px, chiffre blanc), le nom du coach, et les pièces dans un panneau.
+  à droite, **JARVIS** (gélule panneau de 44 px : son visage rond de 34 px bordé de cyan `#5FE0FF` avec une lueur, « JARVIS »
+  en Barlow 15 px, « Aide · signaler » en gris 10 px, pastille rouge `--pt-direct` des messages du chat), puis le rond du
+  coach (26 px, bord orange 2 px), son nom, et les pièces dans un panneau. Sur le menu, le bouton flottant de JARVIS se
+  retire (comme dans le Hall, où JARVIS est dans la scène) : un appui sur la gélule ouvre la même fenêtre JARVIS.
+- Les fenêtres du jeu ouvertes sur le menu couché (JARVIS, compte, nouveautés) se couchent en entier avec lui.
 - **Trois colonnes** (1,55 / 1 / 0,95), 8 px d'écart :
   1. **Tuile Aventure** (la grande) : illustration plein cadre, assombrie à gauche et en bas ; en haut, l'étiquette orange
      « AVENTURE » et une étiquette translucide (« Chapitre 1 · Saint-Barth ») ; en bas, le titre de la mission (Barlow 44 px),

@@ -68,6 +68,14 @@ html.pt-ouvert, html.pt-ouvert body { background: var(--pt-encre); }
 .pt-vide { flex: 1; }
 .pt-coach { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; font-weight: 600; color: var(--pt-doux); white-space: nowrap; }
 .pt-coach i { width: 26px; height: 26px; border-radius: 50%; background: var(--pt-panneau-2); border: 2px solid var(--pt-orange); display: grid; place-items: center; font: 700 11px/1 var(--pt-texte); font-style: normal; color: #fff; }
+.pt-jarvis { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 4px; border-radius: 22px; background: var(--pt-panneau); }
+.pt-jarvis img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: center 20%; background: #0e2a44; border: 2px solid #5fe0ff; box-shadow: 0 0 10px rgba(95, 224, 255, .45); }
+.pt-jarvis span { display: flex; flex-direction: column; line-height: 1; }
+.pt-jarvis b { font-size: 15px; }
+.pt-jarvis small { font-size: 10px; font-weight: 600; color: var(--pt-gris); margin-top: 2px; white-space: nowrap; }
+.pt-jarvis i { position: absolute; top: 2px; left: 28px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--pt-direct); color: #fff; font: 700 10px/16px var(--pt-texte); font-style: normal; text-align: center; }
+/* Sur le menu, le bouton flottant de JARVIS se retire : JARVIS est dans l'en-tête (comme dans le Hall, où il est dans la scène). */
+html.pt-ouvert .bouton-bug { visibility: hidden !important; }
 .pt-pieces { padding: 5px 10px; border-radius: 4px; background: var(--pt-panneau); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pt-pieces small { font-size: inherit; color: var(--pt-gris); font-weight: 600; }
 
@@ -151,5 +159,7 @@ html.pt-ouvert, html.pt-ouvert body { background: var(--pt-encre); }
 .pt-pause .pt-retour { align-self: flex-start; min-height: 44px; padding: 0 4px; background: none; color: var(--pt-doux); font-weight: 700; }
 /* Couché (Tapis Libre, menu principal tenu debout) : le panneau tourne avec l'écran. */
 html.couche .pt-pause-panneau, html.pt-couche .pt-pause-panneau { transform: rotate(90deg); max-height: calc(100vw - 32px); width: min(320px, calc(100dvh - 32px)); }
-html.pt-couche body > .voile > *, html.pt-couche body > .scene-dialogue > * { rotate: 90deg; }
+/* Menu couché (téléphone debout) : les fenêtres du jeu posées dessus (JARVIS, compte, nouveautés…) se couchent en entier,
+   pour se lire dans le même sens que le menu, avec la place de l'écran couché. */
+html.pt-couche body > :is(.voile, .scene-dialogue) { inset: auto; left: 0; top: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .pt-pause { animation: none; } }

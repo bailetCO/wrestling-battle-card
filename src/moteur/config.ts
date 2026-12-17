@@ -4741,6 +4741,7 @@ export const REGLES = {
       cartes: 'Modes de cartes',
       retourMenu: '‹ Menu principal',
       entrainement: 'Les prises, en 3D, avec Cocoach',
+      jarvis: 'Aide · signaler',
       boutique: '{n} pièces',
       collection: '{n} cartes',
       evenementsAucun: 'Tournois et Défi du jour',
