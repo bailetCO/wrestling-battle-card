@@ -103,14 +103,17 @@ test('le combat de cartes : classé (recherche tout de suite), entre amis, contr
   assert.equal(lancementNexus(id, 'ordi')?.ecran, '#rapide', 'l’entraînement contre l’ordinateur');
 });
 
-test('Cercle de Poussière : tant que le duel en ligne n’est pas sur main, tout est « Bientôt » et rien ne s’ouvre', () => {
+test('Cercle de Poussière : « Entre amis » lance le duel éclair en ligne ; Classé et Ordinateur restent « Bientôt »', () => {
   const id = 'nexus-stand-duel';
-  assert.equal(standOuvert(id), false);
-  for (const m of modesDuStand(id)) {
-    assert.equal(m.pret, false, `${m.mode.titre} est « Bientôt »`);
-    assert.equal(lancementNexus(id, m.mode.id), null, `${m.mode.titre} n’ouvre aucun écran`);
-  }
-  assert.equal(modeDeDepart(id), 'classe', 'la fiche s’ouvre quand même, sur le premier mode, grisé');
+  assert.equal(standOuvert(id), true);
+  assert.deepEqual(modesDuStand(id).map((m) => [m.mode.id, m.pret]), [['classe', false], ['amis', true], ['ordi', false]]);
+  assert.deepEqual(lancementNexus(id, 'amis'), { ecran: '', direct: false, titre: 'Cercle de Poussière', lance: 'duelEclair' });
+  assert.equal(lancementNexus(id, 'classe'), null, 'le classé n’ouvre rien');
+  assert.equal(lancementNexus(id, 'ordi'), null, 'l’ordinateur n’ouvre rien');
+  assert.equal(modeDeDepart(id), 'amis', 'la fiche s’ouvre sur le mode prêt');
+  // L'écran lancé existe bien (src/page/ecrans/duel-eclair.ts) et la fiche le branche.
+  assert.match(readFileSync('src/page/ecrans/duel-eclair.ts', 'utf8'), /export function ouvrirDuelEclair\(/);
+  assert.match(readFileSync('src/page/ecrans/monde.ts', 'utf8'), /l\.lance === 'duelEclair'\) return duelDepuisNexus\(b\)[\s\S]*function duelDepuisNexus[\s\S]*?ouvrirDuelEclair\(\)/);
 });
 
 test('un mode n’ouvre jamais un écran vide ; un stand ou un mode inconnu non plus', () => {
@@ -119,7 +122,7 @@ test('un mode n’ouvre jamais un écran vide ; un stand ou un mode inconnu non 
   const nav = readFileSync(new URL('../src/page/ecrans/navigation.ts', import.meta.url), 'utf8');
   for (const s of STANDS_NEXUS) for (const m of s.modes) {
     const l = lancementNexus(s.id, m.id);
-    if (!l) continue;
+    if (!l || l.lance) continue; // un écran lancé par son nom : vérifié plus haut
     assert.ok(nav.includes(`h === '${l.ecran}'`), `${s.nom} · ${m.titre} : ${l.ecran} est une adresse du jeu`);
   }
 });

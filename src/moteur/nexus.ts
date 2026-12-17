@@ -15,8 +15,12 @@ export const STANDS_NEXUS: readonly StandNexus[] = N.stands;
 export const estStandNexus = (id: string): boolean => N.stands.some((s) => s.id === id);
 export const standNexus = (id: string): StandNexus | undefined => N.stands.find((s) => s.id === id);
 
-/** Un mode est prêt quand il a un écran à ouvrir. */
-export const modePret = (m: ModeNexus): boolean => typeof m.ecran === 'string' && m.ecran.startsWith('#') && m.ecran.length > 1;
+/** Les écrans qu'un mode peut lancer par leur nom (`lance`) : le duel éclair en ligne. */
+export const LANCEMENTS = ['duelEclair'] as const;
+export type Lancement = (typeof LANCEMENTS)[number];
+/** Un mode est prêt quand il a un écran à ouvrir (une adresse, ou un écran lancé par son nom). */
+export const modePret = (m: ModeNexus): boolean =>
+  (typeof m.ecran === 'string' && m.ecran.startsWith('#') && m.ecran.length > 1) || (!!m.lance && (LANCEMENTS as readonly string[]).includes(m.lance));
 
 /** Les modes d'un stand, chacun avec son état : prêt, ou « Bientôt ». */
 export function modesDuStand(id: string): { mode: ModeNexus; pret: boolean }[] {
@@ -36,9 +40,10 @@ export const standOuvert = (id: string): boolean => modesDuStand(id).some((m) =>
  * Ce que lance « Entrer » : l'écran du mode et s'il faut chercher tout de suite un adversaire (le classé).
  * null : stand ou mode inconnu, ou mode « Bientôt » : rien ne s'ouvre.
  */
-export function lancementNexus(standId: string, modeId: string): { ecran: string; direct: boolean; titre: string } | null {
+export function lancementNexus(standId: string, modeId: string): { ecran: string; direct: boolean; titre: string; lance?: Lancement } | null {
   const s = standNexus(standId), m = s?.modes.find((x) => x.id === modeId);
   if (!s || !m || !modePret(m)) return null;
+  if (m.lance) return { ecran: '', direct: false, titre: s.nom, lance: m.lance };
   return { ecran: m.ecran as string, direct: m.direct, titre: s.nom };
 }
 

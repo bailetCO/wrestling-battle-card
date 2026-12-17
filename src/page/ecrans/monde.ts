@@ -137,6 +137,7 @@ import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
 import { ouvrirFicheNexus } from './nexus-fiche';
 import { ouvrirActionsRapides } from './nexus-rapide';
+import { ouvrirDuelEclair } from './duel-eclair';
 import { actionDuChoix, auNexus as lieuDuNexus, batimentDeSalle, noterRecent, salleNexus, type ActionNexus } from '../../moteur/nexus-interieurs';
 import { estStandNexus } from '../../moteur/nexus';
 import { lancerClasseDirect } from './amis';
@@ -516,7 +517,12 @@ function fenetreNexus(b: Batiment): boolean {
   petite = ouvrirFicheNexus(couche, b.id, {
     son: (q) => jouer(q),
     fermer: () => fermerPetite(),
-    lancer: (l) => { petite = null; signature = ''; if (l.direct) lancerClasseDirect(); ouvrirSection(l.titre, l.ecran); },
+    lancer: (l) => {
+      petite = null; signature = '';
+      if (l.lance === 'duelEclair') return duelDepuisNexus(b); // le duel éclair en ligne (src/page/ecrans/duel-eclair.ts)
+      if (l.direct) lancerClasseDirect();
+      ouvrirSection(l.titre, l.ecran);
+    },
   });
   return true;
 }
@@ -545,6 +551,18 @@ function fenetreRapideNexus(id: string): void {
     agir: (a) => { petite = null; signature = ''; const c = choixNexus(a); noterNexus(id, c); agir(c, a.nom); },
     entrer: () => { petite = null; signature = ''; entrerNexus(id); },
   });
+}
+/** Le duel éclair en ligne depuis son stand : son ✕ ramène au Hall ; on revient plutôt dans le Nexus, devant le stand. */
+function duelDepuisNexus(b: Batiment): void {
+  const dx = b.porte.x - b.x, dz = b.porte.z - b.z, d = Math.hypot(dx, dz) || 1;
+  const ici = { lieu: REGLES.hall.online.nexus.lieu, x: b.porte.x + (dx / d) * 1.2, z: b.porte.z + (dz / d) * 1.2 };
+  const retour = () => {
+    window.removeEventListener('hashchange', retour);
+    if (location.hash !== '#hall') return; // une autre destination (le menu…) : on la laisse faire
+    memo = ici; dedans = true; location.replace('#monde');
+  };
+  ouvrirDuelEclair();
+  setTimeout(() => window.addEventListener('hashchange', retour), 0); // après le nettoyage de l'adresse par le duel
 }
 /** Entrer dans la salle d'un bâtiment du Nexus (on arrive près de la porte, la sortie ramène devant le bâtiment). */
 function entrerNexus(id: string): void {

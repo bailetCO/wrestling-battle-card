@@ -4320,8 +4320,8 @@ export const REGLES = {
       // Chaque stand : sa fiche (`sur` : le petit titre or, `texte`, `chiffres` : ses cases, `image` : son illustration
       // dans public/ui/nexus/), ses modes, et le motif de son chemin (`chemin`, voir `chemins`). Un mode dont `ecran` est
       // null est « Bientôt » : grisé, il n'ouvre jamais rien. Les modes à venir (plan des combats 3D : Main à Main, Tapis
-      // Libre, Ciné-Lutte) et deux socles sans nom ont déjà leur place, en « Bientôt ». Le Cercle de Poussière le reste
-      // tant que le duel en ligne n'est pas sur main (il s'ouvrira par `ouvrirDuelEclair()`, discussion « Modes de combat 3D »).
+      // Libre, Ciné-Lutte) et deux socles sans nom ont déjà leur place, en « Bientôt ». Un mode peut aussi lancer un écran
+      // du jeu par son nom (`lance`) : « Entre amis » du Cercle de Poussière ouvre le duel éclair en ligne (`ouvrirDuelEclair()`).
       nexus: {
         actif: true,
         lieu: 'nexus', nom: 'Nexus WBC',
@@ -4359,7 +4359,8 @@ export const REGLES = {
             texte: 'Le duel éclair sur la plage : touche la zone qui s’ouvre, la prise part. Le premier à 3 points.', chiffres: [['3', 'points'], ['45 s', 'chrono'], ['1 v 1', 'sur la plage']] as [string, string][],
             modes: [
               { id: 'classe', titre: 'Classé', ecran: null as string | null, direct: false },
-              { id: 'amis', titre: 'Entre amis', ecran: null as string | null, direct: false },
+              // Entre amis : le duel éclair en ligne (salle à code, sans gain), écran de la discussion « Modes de combat 3D ».
+              { id: 'amis', titre: 'Entre amis', ecran: null as string | null, direct: false, lance: 'duelEclair' },
               { id: 'ordi', titre: 'Ordinateur', ecran: null as string | null, direct: false },
             ] },
           { id: 'nexus-stand-cartes', nom: 'Combat de cartes', sur: 'Stand · Jeu de cartes', x: -23, z: -9, image: 'stand-cartes', chemin: 'cartes',
@@ -4385,7 +4386,7 @@ export const REGLES = {
             texte: 'Un nouveau mode de combat prendra bientôt cette place.', chiffres: [] as [string, string][], modes: [] },
           { id: 'nexus-socle-2', nom: 'Prochain mode', sur: 'Emplacement réservé', x: 15, z: 22, petit: true, chemin: 'futur',
             texte: 'Un nouveau mode de combat prendra bientôt cette place.', chiffres: [] as [string, string][], modes: [] },
-        ] as { id: string; nom: string; sur: string; x: number; z: number; vedette?: boolean; petit?: boolean; image?: string; chemin: string; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean }[] }[],
+        ] as { id: string; nom: string; sur: string; x: number; z: number; vedette?: boolean; petit?: boolean; image?: string; chemin: string; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean; lance?: 'duelEclair' }[] }[],
         // Les petits bâtiments du village (Corentin, 17/12/2026) : devant chacun, deux boutons, « Actions rapides » et
         // « Entrer ». Ses actions : les `essentiels` premières sont toujours proposées ; les autres reviennent dans les
         // actions rapides quand le joueur s'en est servi récemment (src/moteur/nexus-interieurs.ts). Dedans, une salle

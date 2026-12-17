@@ -1163,3 +1163,7 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (`ouvreFenetre`, `aUneZone`) ; le reste du monde ne change pas.
 - Point fragile : les salles réutilisent les meubles en bois de l'île (teintés) ; des présentoirs vraiment holographiques
   demanderaient de nouveaux meubles dessinés.
+- Suite : le stand du Cercle de Poussière ouvre le vrai duel éclair en ligne (« Entre amis », salle à code, sans gain),
+  maintenant sur main. Classé et Ordinateur restent « Bientôt ». Un mode peut lancer un écran par son nom (`lance`),
+  pas seulement par une adresse. Le ✕ du duel ramène devant le stand, dans le Nexus (au lieu du Hall), sans toucher au
+  fichier du duel de l'autre discussion.

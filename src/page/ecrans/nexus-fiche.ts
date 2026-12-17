@@ -9,7 +9,7 @@ import { echap } from './commun';
 
 export interface ActionsFiche {
   /** Ouvrir l'écran du mode choisi (`direct` : le classé cherche tout de suite un adversaire). */
-  lancer: (l: { ecran: string; direct: boolean; titre: string }) => void;
+  lancer: (l: { ecran: string; direct: boolean; titre: string; lance?: 'duelEclair' }) => void;
   fermer: () => void;
   son: (quoi: 'clic' | 'pop') => void;
 }
