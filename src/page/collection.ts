@@ -1,3 +1,4 @@
+import { lirePrimesNexus, type PrimesNexus } from '../moteur/nexus-pnj';
 import { lireRecentsNexus, type RecentsNexus } from '../moteur/nexus-interieurs';
 import { lireReglagesMonde, type ReglagesMonde } from '../moteur/camera-suivi';
 import { createurValide, enregistrerCreateur, type Createur } from './createurs';
@@ -84,6 +85,8 @@ export interface Collection {
   equipeChampionnat?: number; // numéro de l'équipe inscrite au championnat (seule celle-ci est verrouillée)
   reactionsMuettes?: boolean; // réactions de l'adversaire coupées en combat (0.97.0, src/page/reactions.ts)
   editions?: Record<string, EtatEdition>; // stands « édition limitée » : achats de la semaine, par marque (src/moteur/edition-limitee.ts)
+  nexusPrimes?: PrimesNexus; // les coachs en ligne du Nexus : le jour de la dernière prime gagnée contre chacun (src/moteur/nexus-pnj.ts)
+  nexusAccueil?: boolean; // Darius a accueilli le joueur dans le Nexus (sa visite proposée une fois)
   nexusRecents?: RecentsNexus; // les actions rapides du Nexus : par bâtiment, les dernières servies (src/moteur/nexus-interieurs.ts)
   mercato?: EtatMercato; // échanges du Mercato saisonnier faits aujourd'hui (src/moteur/mercato.ts)
   routeNations?: number; // nations déjà félicitées par Cocoach sur la Route des Nations (src/moteur/route-nations.ts)
@@ -1030,6 +1033,8 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (b.routeNations) c.routeNations = lireRouteNations(b.routeNations);
   if (b.mercato) c.mercato = lireMercato(b.mercato);
   if (b.nexusRecents) c.nexusRecents = lireRecentsNexus(b.nexusRecents);
+  if (b.nexusPrimes) c.nexusPrimes = lirePrimesNexus(b.nexusPrimes);
+  if (b.nexusAccueil === true) c.nexusAccueil = true;
   if (b.editions && typeof b.editions === 'object') c.editions = Object.fromEntries(Object.entries(b.editions as Record<string, unknown>).slice(0, 20).map(([k, v]) => [k, lireEdition(v)]));
   const dj = lireDefiJour(b.defiJour);
   if (dj) c.defiJour = dj;
