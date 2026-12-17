@@ -19,7 +19,8 @@ const toujours = (v: number): Hasard => () => v;
 const ouverte = (e: EtatDuel, q: Cote, cible: Cible, part: number): EtatDuel => {
   const d = [...e.deux!] as typeof e.deux & object; d[q] = { ...d[q], ouverture: { cible, age: part * 2, duree: 2, feinte: false } }; return { ...e, deux: d };
 };
-const finSigne = (e: EtatDuel, h: Hasard = toujours(0.5)) => avancer(e, e.signe!.duree + L2.graceS - e.signe!.age + 1e-6, h); // grâce comprise
+/** Le signe va au bout (grâce comprise) ; la combinaison, s'il y en a une, est laissée passer. */
+const finSigne = (e: EtatDuel, h: Hasard = toujours(0.5)) => { while (e.phase === 'signe') e = avancer(e, e.signe!.duree + L2.graceS - e.signe!.age + 1e-6, h); return e; };
 
 test('la division donne le niveau : 2 divisions par niveau, chacun garde le sien', () => {
   assert.deepEqual(['bronze', 'argent', 'or', 'platine', 'diamant', 'maitre'].map(niveauDeDivision), [0, 0, 1, 1, 2, 2]);
@@ -38,7 +39,7 @@ test('les deux voient des zones s\'ouvrir sur l\'autre, en même temps', () => {
 test('le premier qui touche attaque ; l\'autre ne peut plus attaquer pendant le signe', () => {
   let e = ouverte(ouverte(neuf(), 0, 'jambes', 0.68), 1, 'bras', 0.68);
   e = toucher(e, 'jambes', toujours(0.5), 0);
-  assert.equal(e.phase, 'signe'); assert.equal(e.signe!.qui, 0); assert.equal(e.signe!.qualite, 'parfaite'); assert.equal(e.signe!.duree, L2.signeS);
+  assert.equal(e.phase, 'signe'); assert.equal(e.signe!.qui, 0); assert.equal(e.signe!.qualite, 'parfaite'); assert.equal(e.signe!.duree, L2.signeS + D.combo.zones * (D.combo.entreS + D.combo.dureeS), 'le signe dure le temps de la combinaison');
   assert.equal(toucher(e, 'bras', toujours(0.5), 1), e, 'trop tard : il est attaqué');
   assert.ok(e.lutteurs[0].endurance < ATOUTS_MOYENS.endurance, 'l\'attaque coûte');
 });
@@ -70,7 +71,9 @@ test('tourner pendant le signe annule l\'attaque ; au dernier moment, elle part 
   const b = bouger(a, toujours(0.5), 1);
   assert.equal(b.phase, 'garde'); assert.ok(b.faits.some((f) => f.type === 'annule' && f.qui === 1));
   assert.ok(!peutBouger(b, 1), 'puis il faut attendre pour tourner de nouveau');
-  const c = bouger(avancer(a, L2.signeS - D.videS / 2, toujours(0.5)), toujours(0.5), 1);
+  const sautee = avancer(a, D.combo.entreS + D.combo.dureeS + L2.graceS + 0.01, toujours(0.5)); // la combinaison laissée passer : il lance
+  assert.equal(sautee.signe!.combo!.fin, 'sautee');
+  const c = bouger(avancer(sautee, sautee.signe!.duree - sautee.signe!.age - D.videS / 2, toujours(0.5)), toujours(0.5), 1);
   assert.equal(c.phase, 'scene'); assert.equal(c.echange!.issue, 'vide'); assert.equal(c.echange!.qui, 0);
 });
 
@@ -108,13 +111,14 @@ test('la vue de l\'invité : il est le côté 0 de son écran', () => {
 
 // `reflexe` : l'écart au bon moment quand on voit l'anneau venir (attaque) ; `reaction` : le temps pour toucher une zone de défense
 // qui apparaît n'importe où (moyenne, écart), comme un doigt humain.
-interface Robot { nom: string; reflexe: number; reaction: [number, number]; attaque: boolean; tourne: number; feinte: number; mordu: number }
-const BON: Robot = { nom: 'bon', reflexe: 0.05, reaction: [0.38, 0.07], attaque: true, tourne: 0.35, feinte: 0.05, mordu: 0.3 };
-const DEBUTANT: Robot = { nom: 'débutant', reflexe: 0.14, reaction: [0.5, 0.12], attaque: true, tourne: 0.1, feinte: 0, mordu: 0.5 };
-const PRESSE: Robot = { nom: 'pressé', reflexe: 0.05, reaction: [0.38, 0.07], attaque: true, tourne: 0.1, feinte: 0, mordu: 0.3 }; // touche dès que ça s'ouvre
-const TOURNEUR: Robot = { nom: 'tourneur', reflexe: 0.05, reaction: [0.38, 0.07], attaque: true, tourne: 1, feinte: 0, mordu: 1 };
-const ATTENTISTE: Robot = { nom: 'attentiste', reflexe: 0.05, reaction: [0.38, 0.07], attaque: false, tourne: 0.35, feinte: 0, mordu: 0.3 };
-const FEINTEUR: Robot = { nom: 'feinteur', reflexe: 0.05, reaction: [0.38, 0.07], attaque: true, tourne: 0.35, feinte: 1, mordu: 0.3 };
+// `combo` : la part des attaques où il tente la combinaison (les zones dorées qui suivent la première).
+interface Robot { nom: string; reflexe: number; reaction: [number, number]; attaque: boolean; tourne: number; feinte: number; mordu: number; combo?: number }
+const BON: Robot = { nom: 'bon', reflexe: 0.05, reaction: [0.5, 0.1], attaque: true, tourne: 0.35, feinte: 0.05, mordu: 0.3 };
+const DEBUTANT: Robot = { nom: 'débutant', reflexe: 0.14, reaction: [0.65, 0.15], attaque: true, tourne: 0.1, feinte: 0, mordu: 0.5 };
+const PRESSE: Robot = { nom: 'pressé', reflexe: 0.05, reaction: [0.5, 0.1], attaque: true, tourne: 0.1, feinte: 0, mordu: 0.3 }; // touche dès que ça s'ouvre
+const TOURNEUR: Robot = { nom: 'tourneur', reflexe: 0.05, reaction: [0.5, 0.1], attaque: true, tourne: 1, feinte: 0, mordu: 1 };
+const ATTENTISTE: Robot = { nom: 'attentiste', reflexe: 0.05, reaction: [0.5, 0.1], attaque: false, tourne: 0.35, feinte: 0, mordu: 0.3 };
+const FEINTEUR: Robot = { nom: 'feinteur', reflexe: 0.05, reaction: [0.5, 0.1], attaque: true, tourne: 0.35, feinte: 1, mordu: 0.3 };
 
 /** Un duel complet entre deux robots : le vainqueur et la durée (secondes). */
 function duel(r: [Robot, Robot], graine: number, niveaux: [number, number] = [1, 1]): { vainqueur: Cote | null; duree: number } {
@@ -130,6 +134,10 @@ function duel(r: [Robot, Robot], graine: number, niveaux: [number, number] = [1,
         const d = e.defense!, cle = `d${e.echanges.length}-${d.rang}`;
         if (vise[q][0] !== cle) vise[q] = [cle, Math.max(R.reaction[0] + gauss(R.reaction[1]), d.duree * D.pic + gauss(R.reflexe))];
         if (d.age >= 0 && d.age >= vise[q][1]) e = toucher(e, d.cibles[d.rang], h, q);
+      } else if (e.phase === 'signe' && e.signe!.qui === q && e.signe!.combo && !e.signe!.combo.fin) {
+        const c = e.signe!.combo, cle = `c${e.echanges.length}-${c.rang}`;
+        if (vise[q][0] !== cle) vise[q] = [cle, c.rang === 0 && b() >= (R.combo ?? 0.5) ? Infinity : Math.max(R.reaction[0] + gauss(R.reaction[1]), c.duree * D.pic + gauss(R.reflexe))];
+        if (c.age >= 0 && c.age >= vise[q][1]) e = toucher(e, c.cibles[c.rang], h, q);
       } else if (e.phase === 'signe' && e.signe!.qui !== q) {
         const cle = `s${t.toFixed(0)}${e.signe!.plan.cible}${e.echanges.length}`;
         if (signeVu[q] !== cle && e.signe!.age > 0.25) { signeVu[q] = cle; const p = e.signe!.feinte ? R.mordu : R.tourne; if (b() < p && peutBouger(e, q)) e = bouger(e, h, q); }

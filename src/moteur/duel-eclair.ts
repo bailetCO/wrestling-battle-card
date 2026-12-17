@@ -67,11 +67,15 @@ export interface SceneDuel { action: string; version: Version; meneur: Cote; de:
 export type Issue = 'passe' | 'plaque' | 'bloque' | 'contre' | 'vide' | 'sortie' | 'pivot';
 export interface Echange {
   qui: Cote; cible: Cible; prise: string; qualite: Qualite; grande: boolean; issue: Issue | null; scene: SceneDuel | null; evenement: Evenement | null;
-  /** Il a perdu du terrain : bloqué en force (une zone de défense ratée). */ recule: Cote | null;
+  /** Il a perdu du terrain : bloqué. */ recule: Cote | null;
+  /** La combinaison réussie : la prise vise les deux épaules. */ combo?: boolean;
 }
+/** La combinaison de l'attaquant (Corentin, 17/12/2026) : les zones dorées qui suivent la première, sur l'autre. `fin` : réussie
+ *  (toutes validées), sautée (la première laissée passer), ratée (une touchée trop tôt, ou laissée passer après la première). */
+export interface Combo { cibles: Zone[]; rang: number; age: number; duree: number; notes: Couleur[]; fin: 'reussie' | 'sautee' | 'ratee' | null }
 export type Fait = { type: 'souffle' | 'feinte' | 'compris' | 'mord' | 'pasMordu' | 'bouge' | 'annule' | 'signe' | 'or' | 'grandePrete' | 'attentionPassivite' | 'bord' } & { qui: Cote } | { type: 'passivite'; qui: Cote; raison: 'temps' | 'defenses' };
 /** L'attaque que l'adversaire prépare. */
-export interface Plan { cible: Zone | 'pression'; prise: string; grande: boolean }
+export interface Plan { cible: Zone | 'pression'; prise: string; grande: boolean; /** Malik : sa combinaison réussira. */ combo?: boolean }
 export interface EtatDuel {
   niveau: number;
   /** garde ; signe : l'adversaire se prépare ; defense : on valide ses zones ; scene : la prise se joue ; fini. */
@@ -82,7 +86,7 @@ export interface EtatDuel {
   repos: number; derniere: { cible: Cible; depuis: number } | null;
   /** L'adversaire se prépare : son âge, sa durée (secondes), et la prise qu'il va lancer (son corps la trahit). À deux : `qui` attaque,
    *  avec la qualité de son toucher ; `feinte` : ce n'est qu'une feinte (jamais montré à l'autre, voir `vue`). */
-  signe: { age: number; duree: number; plan: Plan; qui?: Cote; qualite?: Qualite; feinte?: boolean } | null;
+  signe: { age: number; duree: number; plan: Plan; qui?: Cote; qualite?: Qualite; feinte?: boolean; combo?: Combo | null } | null;
   defense: Defense | null;
   echange: Echange | null; marque: boolean; echanges: Echange[];
   /** -1 : le joueur a le bord dans le dos ; 1 : l'adversaire. */ terrain: number;
@@ -141,7 +145,7 @@ export const coutPrise = (l: LutteurDuel, prise: string): number => { const p = 
 export const chanceDoree = (e: EtatDuel, qui: Cote = 0): number => borner(D.niveaux[e.niveau].passe * fatigue(e.lutteurs[qui]) * Math.sqrt(e.lutteurs[qui].atouts.force / e.lutteurs[autre(qui)].atouts.force) / (zoneEnduranceDuel(e.lutteurs[autre(qui)]) === 'rouge' ? 0.8 : 1), 0.3, 0.95);
 /** Combien de zones l'autre doit valider : beaucoup contre une prise brillante, selon sa taille si elle est dorée, une ou aucune si elle est ratée. */
 export const zonesADefendre = (qualite: Qualite, prise: string, hasard: Hasard): number =>
-  qualite === 'parfaite' ? D.defenses.parfait : qualite === 'doree' ? D.defenses[D.prises[prise].taille] : hasard() < D.defenses.ratee ? 1 : 0;
+  qualite === 'parfaite' ? D.defenses.parfait : qualite === 'doree' ? D.defenses[D.prises[prise].taille] : hasard() < D.defenses.ratee ? D.defenses.contre : 0;
 
 // ---------- Les scènes ----------
 
@@ -168,6 +172,11 @@ export function avancer(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
   // En garde, on récupère, et on pourra de nouveau bouger et feinter.
   x = { ...x, bougerDans: Math.max(0, e.bougerDans - dt), feinterDans: Math.max(0, e.feinterDans - dt) };
   for (const q of [0, 1] as const) x = depenser(x, q, -D.endurance.parS * x.lutteurs[q].atouts.recuperation * dt);
+  if (e.phase === 'signe' && e.signe!.qui === JOUEUR) {
+    // La combinaison du joueur : Malik attend ; finie, l'attaque est jugée.
+    const combo = avancerCombo(e.signe!.combo!, dt), y = { ...x, signe: { ...e.signe!, combo } };
+    return combo.fin ? jugerCombo(y, hasard) : y;
+  }
   if (e.phase === 'signe') {
     const age = e.signe!.age + dt;
     return age < e.signe!.duree ? { ...x, signe: { ...e.signe!, age } } : attaqueAdverse(x, hasard);
@@ -235,6 +244,7 @@ const enScene = (e: EtatDuel, echange: Echange): EtatDuel => ({ ...e, phase: 'sc
 export function toucher(e: EtatDuel, cible: Cible, hasard: Hasard, qui: Cote = JOUEUR): EtatDuel {
   if (e.deux) return toucherDeux(e, qui, cible, hasard);
   if (e.phase === 'defense') return valider(e, cible, hasard);
+  if (e.phase === 'signe' && e.signe?.qui === JOUEUR) { const x = toucherCombo(e, cible, toleranceAttaque(e)); return x.signe?.combo?.fin ? jugerCombo(x, hasard) : x; }
   if (e.phase !== 'garde') return e;
   const o = e.ouverture?.cible === cible ? e.ouverture : null;
   if (cible === 'pivot' || (cible === 'pression' && !o)) return e;
@@ -247,16 +257,57 @@ export function toucher(e: EtatDuel, cible: Cible, hasard: Hasard, qui: Cote = J
   if (x.lutteurs[0].zones.filter((z) => z === cible).length === 2) x = dire(x, { type: 'compris', qui: 1 });
   if (o?.feinte) x = dire(x, { type: 'feinte', qui: 1 });
   const presque = !o && e.derniere?.cible === cible && e.derniere.depuis <= D.presqueS;
-  const passe = qualite === 'parfaite' || (qualite === 'doree' && hasard() < chanceDoree(e));
-  return resoudre(x, JOUEUR, cible, prise, qualite, false, passe ? 'passe' : qualite === 'ratee' && !presque && hasard() < D.niveaux[e.niveau].contre ? 'contre' : 'bloque', null, hasard);
+  // Une prise touchée à temps : la combinaison s'allume sur lui (Malik attend) ; ratée : elle est jugée tout de suite.
+  if (qualite !== 'ratee') return { ...x, phase: 'signe', ouverture: null, signe: { age: 0, duree: Infinity, plan: { cible, prise, grande: false }, qui: JOUEUR, qualite, combo: comboNeuf(cible, hasard) } };
+  return juger(x, JOUEUR, cible, prise, qualite, false, presque, hasard);
 }
-/** L'attaque est jugée : la scène à jouer, les points, le terrain. `force` : la défense a cédé un peu (une zone ratée). */
-function resoudre(e: EtatDuel, qui: Cote, cible: Zone, prise: string, qualite: Qualite, grande: boolean, issue: 'passe' | 'bloque' | 'contre', force: Cote | null, hasard: Hasard): EtatDuel {
+/** La combinaison du joueur est finie : son attaque est jugée, avec la qualité de toutes ses zones. */
+function jugerCombo(e: EtatDuel, hasard: Hasard): EtatDuel {
+  const s = e.signe!, c = s.combo!;
+  return juger({ ...e, signe: null }, JOUEUR, s.plan.cible as Zone, s.plan.prise, qualiteAvecCombo(s.qualite!, c), c.fin === 'reussie', false, hasard);
+}
+/** Contre l'ordinateur, une attaque du joueur est jugée aux dés : dorée, elle passe souvent ; ratée, il peut la contrer. */
+function juger(e: EtatDuel, qui: Cote, cible: Zone, prise: string, qualite: Qualite, combo: boolean, presque: boolean, hasard: Hasard): EtatDuel {
+  const passe = qualite === 'parfaite' || (qualite === 'doree' && hasard() < chanceDoree(e));
+  return resoudre(e, qui, cible, prise, qualite, false, passe ? 'passe' : qualite === 'ratee' && !presque && hasard() < D.niveaux[e.niveau].contre ? 'contre' : 'bloque', hasard, combo);
+}
+
+// ---------- La combinaison (Corentin, 17/12/2026) ----------
+
+const C = D.combo;
+/** Les zones dorées qui suivent la première : jamais deux fois de suite la même. */
+function comboNeuf(premiere: Zone, hasard: Hasard): Combo {
+  const cibles: Zone[] = [];
+  while (cibles.length < C.zones) cibles.push(choisirParmi(hasard, ZONES.filter((z) => z !== (cibles.at(-1) ?? premiere))));
+  return { cibles, rang: 0, age: -C.entreS, duree: C.dureeS, notes: [], fin: null };
+}
+/** Le temps passe sur la combinaison : la première laissée passer, elle est sautée ; une suivante, elle est ratée. */
+function avancerCombo(c: Combo, dt: number, grace = 0): Combo {
+  if (c.fin) return c;
+  const age = c.age + dt;
+  return age < c.duree + grace ? { ...c, age } : { ...c, age, fin: c.rang === 0 ? 'sautee' : 'ratee' };
+}
+/** Un toucher pendant la combinaison : une autre zone ne compte pas ; trop tôt (rouge), elle est ratée. */
+function toucherCombo(e: EtatDuel, cible: Cible, tolerance: number): EtatDuel {
+  const s = e.signe!, c = s.combo;
+  if (!c || c.fin || c.age < 0 || cible !== c.cibles[c.rang]) return e;
+  const note = c.age >= c.duree ? 'rouge' : couleurDe(c, tolerance), notes = [...c.notes, note]; // à deux, arrivé pendant la grâce mais touché trop tard : ratée
+  const combo: Combo = note === 'rouge' ? { ...c, notes, fin: 'ratee' } : notes.length >= c.cibles.length ? { ...c, notes, fin: 'reussie' } : { ...c, notes, rang: c.rang + 1, age: -C.entreS };
+  return { ...e, signe: { ...s, combo } };
+}
+/** La qualité finale d'une attaque avec sa combinaison : la plus basse de ses zones ; ratée si la combinaison l'est. */
+export function qualiteAvecCombo(q: Qualite, c: Combo | null | undefined): Qualite {
+  if (!c || c.fin === 'sautee' || c.fin === null) return q;
+  if (c.fin === 'ratee') return 'ratee';
+  return q === 'parfaite' && c.notes.every((n) => n === 'brillant') ? 'parfaite' : 'doree';
+}
+/** L'attaque est jugée : la scène à jouer, les points, le terrain. `combo` : la combinaison est réussie (elle vise les deux épaules). */
+function resoudre(e: EtatDuel, qui: Cote, cible: Zone, prise: string, qualite: Qualite, grande: boolean, issue: 'passe' | 'bloque' | 'contre', hasard: Hasard, combo = false): EtatDuel {
   const lui = autre(qui), A = D.ascendant, T = D.terrain;
   let x = e, scene: SceneDuel | null, evenement: Evenement | null = null, vraie: Issue = issue;
   if (issue === 'passe') {
-    // Les deux épaules : une prise brillante sur un lutteur fatigué (un lutteur frais protège son dos), ou la Grande Prise.
-    const plaque = qualite === 'parfaite' && (grande || zoneEnduranceDuel(x.lutteurs[lui]) !== 'verte'); vraie = plaque ? 'plaque' : 'passe';
+    // Les deux épaules : la combinaison réussie sur un lutteur fatigué (un lutteur frais protège son dos), ou la Grande Prise.
+    const plaque = grande || (combo && zoneEnduranceDuel(x.lutteurs[lui]) !== 'verte'); vraie = plaque ? 'plaque' : 'passe';
     evenement = plaque ? { type: 'projection', auteur: qui, epaules: 2 } : { type: 'chute', qui: lui };
     scene = scenePour(prise, 'reussie', qui); x = { ...monter(monter(depenser(x, lui, D.endurance.subie), qui, qualite === 'parfaite' ? A.parfait : A.dore), lui, A.subie), terrain: x.terrain * T.passe };
     x = reculer(x, lui, T.gagne);
@@ -268,11 +319,11 @@ function resoudre(e: EtatDuel, qui: Cote, cible: Zone, prise: string, qualite: Q
     x = reculer(x, qui, T.gagne);
   } else {
     if (qui === JOUEUR && !e.deux) x = monter(x, lui, A.defense); // à deux, la défense est jugée par jugerDefense
-    scene = scenePour(prise, 'bloquee', qui); x = reculer(depenser(x, qui, D.endurance.ratee), force ?? qui, force !== null ? T.force : T.bloque);
+    scene = scenePour(prise, 'bloquee', qui); x = reculer(depenser(x, qui, D.endurance.ratee), qui, T.bloque);
   }
   // Attaqué pour de bon, sans marquer : il subit.
   if (qualite !== 'ratee') x = changer(x, lui, { subies: issue === 'contre' ? 0 : x.lutteurs[lui].subies + 1 });
-  return enScene(x, { qui, cible, prise, qualite, grande, issue: vraie, scene, evenement, recule: issue === 'bloque' ? force ?? qui : null });
+  return enScene(x, { qui, cible, prise, qualite, grande, issue: vraie, scene, evenement, recule: issue === 'bloque' ? qui : null, combo });
 }
 /** Près du bord, le joueur le pousse dehors (ou l'autre pivote, et les places s'échangent). */
 function presser(e: EtatDuel, qualite: Qualite, hasard: Hasard): EtatDuel {
@@ -293,14 +344,14 @@ const GROSSES = ZONES.filter((z) => D.zones[z].some((p) => D.prises[p].taille ==
 export function grandePrise(e: EtatDuel, hasard: Hasard, qui: Cote = JOUEUR): EtatDuel {
   if (e.phase !== 'garde' || !grandePrete(e, qui) || (!e.deux && qui !== JOUEUR)) return e;
   const zone = choisirParmi(hasard, GROSSES);
-  return resoudre(changer(lancer(e, qui, null, D.endurance.grande), qui, { ascendant: 0 }), qui, zone, D.zones[zone][0], 'parfaite', true, 'passe', null, hasard);
+  return resoudre(changer(lancer(e, qui, null, D.endurance.grande), qui, { ascendant: 0 }), qui, zone, D.zones[zone][0], 'parfaite', true, 'passe', hasard);
 }
 
 // ---------- Bouger et feinter ----------
 
 export const peutBouger = (e: EtatDuel, qui: Cote = JOUEUR): boolean => e.deux
   ? (e.phase === 'garde' || (e.phase === 'signe' && e.signe!.qui !== qui)) && e.deux[qui].bougerDans <= 0 && e.lutteurs[qui].endurance >= D.endurance.bouger
-  : (e.phase === 'garde' || e.phase === 'signe') && e.bougerDans <= 0 && e.lutteurs[0].endurance >= D.endurance.bouger;
+  : (e.phase === 'garde' || (e.phase === 'signe' && e.signe!.qui !== JOUEUR)) && e.bougerDans <= 0 && e.lutteurs[0].endurance >= D.endurance.bouger;
 /** Le joueur tourne : les deux se déplacent. Si l'autre se préparait, son attaque est annulée ; au dernier moment, elle part dans le vide. */
 export function bouger(e: EtatDuel, hasard: Hasard, qui: Cote = JOUEUR): EtatDuel {
   if (e.deux) return bougerDeux(e, qui, hasard);
@@ -335,21 +386,23 @@ function preparer(e: EtatDuel, hasard: Hasard): Plan | null {
   const lui = e.lutteurs[1], grande = grandePrete(e, 1), payable = (p: string) => coutPrise(lui, p) <= lui.endurance, possibles = ZONES.filter((z) => (grande ? GROSSES.includes(z) : D.zones[z].some(payable)));
   if (!possibles.length) return null;
   const neuves = possibles.filter((z) => z !== lui.zones.at(-1)), cible = choisirParmi(hasard, neuves.length ? neuves : possibles);
-  return { cible, prise: choisirParmi(hasard, grande ? D.zones[cible].slice(0, 1) : D.zones[cible].filter(payable)), grande };
+  return { cible, prise: choisirParmi(hasard, grande ? D.zones[cible].slice(0, 1) : D.zones[cible].filter(payable)), grande, combo: !grande && hasard() < C.ordi[e.niveau] * fatigue(lui) };
 }
 /** L'attaque préparée part : sa qualité est tirée (elle baisse avec la fatigue), puis le joueur a ses zones à valider. */
 function attaqueAdverse(e: EtatDuel, hasard: Hasard): EtatDuel {
-  const N = D.niveaux[e.niveau], lui = e.lutteurs[1], { cible, prise, grande } = e.signe!.plan, suivante = { ...e, attaqueDans: entre(N.attaqueS, hasard) };
+  const N = D.niveaux[e.niveau], lui = e.lutteurs[1], { cible, prise, grande, combo } = e.signe!.plan, suivante = { ...e, attaqueDans: entre(N.attaqueS, hasard) };
   if (cible === 'pression') return defendre(lancer(suivante, ADVERSAIRE, null, D.endurance.pression), { cible, prise, qualite: 'doree', grande }, ['pivot'], 1.2);
   const n = hasard(), parfait = N.qualite.parfait * fatigue(lui), dore = N.qualite.dore * Math.sqrt(fatigue(lui)), qualite: Qualite = grande || n < parfait ? 'parfaite' : n < parfait + dore ? 'doree' : 'ratee';
   const x = changer(lancer(suivante, ADVERSAIRE, cible, grande ? D.endurance.grande : coutPrise(lui, prise)), ADVERSAIRE, grande ? { ascendant: 0 } : {});
   const combien = zonesADefendre(qualite, prise, hasard), cibles: Cible[] = [];
   while (cibles.length < combien) cibles.push(choisirParmi(hasard, ZONES.filter((z) => z !== cibles.at(-1))));
   // Ratée et rien à contrer : simplement bloquée.
-  return cibles.length ? defendre(x, { cible, prise, qualite, grande }, cibles, qualite === 'parfaite' ? N.brillantS : 1) : resoudre(x, ADVERSAIRE, cible, prise, qualite, grande, 'bloque', null, hasard);
+  const reussie = !!combo && qualite !== 'ratee';
+  return cibles.length ? defendre(x, { cible, prise, qualite, grande, combo: reussie }, cibles, qualite === 'parfaite' ? N.brillantS : 1) : resoudre(x, ADVERSAIRE, cible, prise, qualite, grande, 'bloque', hasard);
 }
-function defendre(e: EtatDuel, a: Pick<Echange, 'cible' | 'prise' | 'qualite' | 'grande'>, cibles: Cible[], k: number, defenseur: Cote = JOUEUR): EtatDuel {
-  const l = e.lutteurs[defenseur], duree = niv(e, defenseur).defenseS * k * Math.sqrt(fatigue(l)) * (S(l).defense ?? 1);
+function defendre(e: EtatDuel, a: Pick<Echange, 'cible' | 'prise' | 'qualite' | 'grande' | 'combo'>, cibles: Cible[], k: number, defenseur: Cote = JOUEUR): EtatDuel {
+  // En ligne, chaque zone dure un peu plus (Corentin, 17/12/2026).
+  const l = e.lutteurs[defenseur], duree = niv(e, defenseur).defenseS * k * Math.sqrt(fatigue(l)) * (S(l).defense ?? 1) * (e.deux ? L2.defense : 1);
   return { ...e, phase: 'defense', signe: null, ouverture: null, derniere: null, defense: { cibles, rang: 0, age: -D.defenses.entreeS, duree, notes: [] }, echange: { qui: autre(defenseur), ...a, issue: null, scene: null, evenement: null, recule: null }, marque: false };
 }
 /** Combien de temps dure la défense, au plus (secondes) : l'écran ralentit l'attaque d'autant. */
@@ -360,33 +413,30 @@ function avancerDefense(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
   const d = e.defense!, age = d.age + dt;
   return age < d.duree + (e.deux ? L2.graceS : 0) ? { ...e, defense: { ...d, age } } : noter(e, 'ratee', hasard);
 }
-/** Une zone de défense touchée : au bon endroit et pas trop tôt, elle est validée. */
+/** Une zone de défense touchée : la bonne zone, pas trop tôt, elle est validée. Une autre zone ne compte pas (Corentin, 17/12/2026). */
 function valider(e: EtatDuel, cible: Cible, hasard: Hasard): EtatDuel {
   const d = e.defense!;
-  if (d.age < 0) return e; // entre deux zones
+  if (d.age < 0 || d.cibles[d.rang] !== cible) return e; // entre deux zones, ou le doigt à côté
   if (d.age >= d.duree) return noter(e, 'ratee', hasard); // à deux : arrivé pendant la grâce, mais touché trop tard
-  // Un doigt en retard sur la zone d'avant, déjà ratée : on ne compte pas une deuxième faute.
-  if (d.rang > 0 && d.notes[d.rang - 1] === 'ratee' && cible === d.cibles[d.rang - 1] && d.age < D.defenses.retardS) return e;
-  const c = d.cibles[d.rang] === cible ? couleurDe(d, toleranceDefense(e, defenseurDe(e))) : 'rouge';
+  const c = couleurDe(d, toleranceDefense(e, defenseurDe(e)));
   return noter(e, c === 'rouge' ? 'ratee' : c, hasard);
 }
+/** Une zone notée. Ratée (trop tôt, ou le temps passé) : la défense s'arrête là (Corentin, 17/12/2026). */
 function noter(e: EtatDuel, note: Couleur | 'ratee', hasard: Hasard): EtatDuel {
-  const d = e.defense!, notes = [...d.notes, note], x = depenser(e, defenseurDe(e), note === 'ratee' ? D.endurance.defenseRatee : D.endurance.defense), fini = notes.length >= d.cibles.length;
+  const d = e.defense!, notes = [...d.notes, note], x = depenser(e, defenseurDe(e), note === 'ratee' ? D.endurance.defenseRatee : D.endurance.defense), fini = note === 'ratee' || notes.length >= d.cibles.length;
   return fini ? jugerDefense({ ...x, defense: { ...d, notes } }, hasard) : { ...x, defense: { ...d, notes, rang: d.rang + 1, age: -D.defenses.entreS } };
 }
-/** La défense est finie. Toutes validées : bloqué (toutes brillantes : contré). Une ratée sur deux ou trois : bloqué, mais on recule. Sinon, la prise passe. */
+/** La défense est finie. Toutes validées : bloqué (toutes brillantes contre une dorée : contré). Une ratée : la prise passe ; contre une
+ *  attaque ratée, il ne contre pas, simplement bloquée. */
 function jugerDefense(e: EtatDuel, hasard: Hasard): EtatDuel {
-  const { notes } = e.defense!, a = e.echange!, ratees = notes.filter((n) => n === 'ratee').length, def = autre(a.qui), moi = S(e.lutteurs[def]);
-  if (a.cible === 'pression') return bordJoue(e, a.qui, a.qualite, ratees > 0);
-  const regler = (issue: 'passe' | 'bloque' | 'contre', force: Cote | null, x = e) => resoudre(x, a.qui, a.cible as Zone, a.prise, a.qualite, a.grande, issue, force, hasard);
+  const { notes } = e.defense!, a = e.echange!, ratee = notes.includes('ratee'), def = autre(a.qui), moi = S(e.lutteurs[def]);
+  if (a.cible === 'pression') return bordJoue(e, a.qui, a.qualite, ratee);
+  const regler = (issue: 'passe' | 'bloque' | 'contre', x = e) => resoudre(x, a.qui, a.cible as Zone, a.prise, a.qualite, a.grande, issue, hasard, !!a.combo);
   const brillantes = notes.filter((n) => n === 'brillant').length;
-  // Une attaque ratée : la seule zone sert à contrer.
-  if (a.qualite === 'ratee') return regler(ratees ? 'bloque' : 'contre', null);
-  if (ratees === 0) {
-    if (a.qualite === 'doree' && (brillantes === notes.length || (moi.contreDore && brillantes > 0))) return regler('contre', null);
-    return regler('bloque', null, monter(e, def, D.ascendant.defense * (moi.ascendant ?? 1)));
-  }
-  return a.qualite === 'doree' && notes.length > 1 && ratees === 1 ? regler('bloque', def) : regler('passe', null);
+  if (a.qualite === 'ratee') return regler(ratee ? 'bloque' : 'contre');
+  if (ratee) return regler('passe');
+  if (a.qualite === 'doree' && (brillantes === notes.length || (moi.contreDore && brillantes > 0))) return regler('contre');
+  return regler('bloque', monter(e, def, D.ascendant.defense * (moi.ascendant ?? 1)));
 }
 
 // ---------- La scène se joue ----------
@@ -441,8 +491,10 @@ function avancerDeux(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
     x = changerCote(depenser(x, q, -D.endurance.parS * x.lutteurs[q].atouts.recuperation * dt), q, { bougerDans: Math.max(0, c.bougerDans - dt), feinterDans: Math.max(0, c.feinterDans - dt) });
   }
   if (e.phase === 'signe') {
-    const age = e.signe!.age + dt;
-    return age < e.signe!.duree + L2.graceS ? { ...x, signe: { ...e.signe!, age } } : signeFini(x, hasard); // la grâce : un geste de l'autre téléphone, parti à temps, arrive encore
+    // L'attaquant fait sa combinaison pendant que l'autre voit le signe ; finie plus tôt, le signe s'arrête plus tôt (jamais avant `signeS`).
+    const s = e.signe!, age = s.age + dt, avant = s.combo, combo = avant && avancerCombo(avant, dt, L2.graceS);
+    const duree = combo?.fin && !avant!.fin ? Math.max(L2.signeS, age + D.videS) : s.duree; // l'autre garde un dernier instant pour tourner
+    return age < duree + L2.graceS ? { ...x, signe: { ...s, age, duree, combo } } : signeFini(x, hasard); // la grâce : un geste de l'autre téléphone, parti à temps, arrive encore
   }
   // La passivité, comme contre l'ordinateur.
   const limite = D.dureeS * D.passivite.part;
@@ -469,16 +521,17 @@ function avancerDeux(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
 function signeFini(e: EtatDuel, hasard: Hasard): EtatDuel {
   const s = e.signe!, att = s.qui!, def = autre(att), garde: EtatDuel = { ...e, phase: 'garde', signe: null };
   if (s.feinte) return dire(garde, { type: 'pasMordu', qui: def });
-  const { cible, prise, grande } = s.plan, qualite = s.qualite!, a = { cible, prise, qualite, grande };
+  const { cible, prise, grande } = s.plan, qualite = qualiteAvecCombo(s.qualite!, s.combo), a = { cible, prise, qualite, grande, combo: s.combo?.fin === 'reussie' };
   if (cible === 'pression') return qualite === 'ratee' ? bordJoue(garde, att, qualite, false) : defendre(e, a, ['pivot'], qualite === 'parfaite' ? niv(e, def).brillantS * L2.brillant : 1.2, def);
   const combien = zonesADefendre(qualite, prise, hasard), cibles: Cible[] = [];
   while (cibles.length < combien) cibles.push(choisirParmi(hasard, ZONES.filter((z) => z !== cibles.at(-1))));
-  return cibles.length ? defendre(e, a, cibles, qualite === 'parfaite' ? niv(e, def).brillantS * L2.brillant : 1, def) : resoudre(garde, att, cible, prise, qualite, grande, 'bloque', null, hasard);
+  return cibles.length ? defendre(e, a, cibles, qualite === 'parfaite' ? niv(e, def).brillantS * L2.brillant : 1, def) : resoudre(garde, att, cible, prise, qualite, grande, 'bloque', hasard);
 }
 /** `qui` touche : en garde, il attaque (le premier qui touche) ; en défense, il valide sa zone ; pendant une feinte de l'autre, il mord. */
 function toucherDeux(e: EtatDuel, qui: Cote, cible: Cible, hasard: Hasard): EtatDuel {
   if (e.phase === 'defense') return defenseurDe(e) === qui ? valider(e, cible, hasard) : e;
-  if (e.phase === 'signe') return e.signe!.feinte && e.signe!.qui !== qui && e.signe!.age < e.signe!.duree ? mordre(e, qui, hasard) : e;
+  if (e.phase === 'signe' && e.signe!.qui === qui) return toucherCombo(e, cible, toleranceAttaque(e, qui));
+  if (e.phase === 'signe') return e.signe!.feinte && e.signe!.age < e.signe!.duree ? mordre(e, qui, hasard) : e;
   if (e.phase !== 'garde') return e;
   const c = e.deux![qui], o = c.ouverture?.cible === cible ? c.ouverture : null;
   if (cible === 'pivot' || (cible === 'pression' && !o)) return e;
@@ -488,7 +541,10 @@ function toucherDeux(e: EtatDuel, qui: Cote, cible: Cible, hasard: Hasard): Etat
   const couleur = o ? couleurDe(o, toleranceAttaque(e, qui)) : null, qualite: Qualite = !o || couleur === 'rouge' ? 'ratee' : couleur === 'brillant' ? 'parfaite' : 'doree';
   let x = changerCote(lancer(e, qui, cible === 'pression' ? null : cible, cout), qui, { ouverture: null, derniere: { cible, depuis: 0 } });
   if (cible !== 'pression' && x.lutteurs[qui].zones.filter((z) => z === cible).length === 2) x = dire(x, { type: 'compris', qui: autre(qui) });
-  return dire({ ...x, phase: 'signe', signe: { age: 0, duree: L2.signeS, plan: { cible, prise, grande: false }, qui, qualite } }, { type: 'signe', qui });
+  // Touchée à temps (pas la pression) : la combinaison s'allume, et le signe dure le temps qu'il faut pour la jouer.
+  const combo = qualite !== 'ratee' && cible !== 'pression' ? comboNeuf(cible, hasard) : null;
+  const duree = combo ? L2.signeS + C.zones * (C.entreS + C.dureeS) : L2.signeS;
+  return dire({ ...x, phase: 'signe', signe: { age: 0, duree, plan: { cible, prise, grande: false }, qui, qualite, combo } }, { type: 'signe', qui });
 }
 /** Il a réagi à une feinte : il perd son tour pour bouger, et la vraie zone s'ouvre pour l'attaquant, déjà dorée. */
 function mordre(e: EtatDuel, qui: Cote, hasard: Hasard): EtatDuel {

@@ -16,6 +16,8 @@ export const GABARIT = `
   <div class="cp-zones" data-cp="zones"></div>
   <div class="cp-noms" data-cp="noms" aria-hidden="true"><b class="rouge">Toi</b><b class="bleu">{ADV}</b></div>
   <i class="cp-eclat" data-cp="eclat" aria-hidden="true"></i>
+  <i class="cp-retour" data-cp="retour" aria-hidden="true"><b></b></i>
+  <label class="cp-vibreur" data-cp="vibreur" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
   <ol class="cp-suite" data-cp="suite" aria-label="Zones à défendre"></ol>
   <p class="cp-annonce" data-cp="annonce" aria-live="polite"></p>
   <div class="cp-bas" data-cp="bas">

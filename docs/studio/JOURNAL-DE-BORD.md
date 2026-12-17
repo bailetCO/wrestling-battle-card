@@ -1065,3 +1065,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Leçon (essai par l'écran)** : le robot de l'essai touche la zone qui brille à l'écran (`.cp-zone[data-couleur="brillant"]`), comme
   un doigt ; il trouve ce que l'état seul ne montre pas (une zone cachée, un bouton qui ne répond pas).
 - L'aperçu complet du jeu dépasse déjà 23 Mo (26,7 Mo avant ce lot) : il ne peut plus être publié en un seul artifact. À signaler.
+
+### 17/12/2026 — Le duel en ligne, retours du premier essai sur iPhone (discussion « Modes de combat 3D »)
+
+- Corentin : « l'ordinateur est trop rapide », « je n'ai pas le temps de défendre », « il faudrait une vibration ». Fait : robot humain par
+  niveau, défense en ligne +30 %, retour du toucher (vibration, éclair, son), toucher à côté ignoré, une ratée arrête la défense, contre à
+  2 zones, et sa nouvelle idée : la combinaison d'attaque (2 zones dorées après la première pour viser les deux épaules).
+- **Leçon (robots calés sur un vrai doigt)** : mes robots touchaient une zone qui apparaît en 0,38 s ; un pouce sur iPhone met plutôt
+  0,5 à 0,8 s. Les équilibres mesurés avant étaient trop optimistes. Les robots des tests ont maintenant 0,5 s.
+- **Leçon (une étape d'écran = une liste à tenir)** : la nouvelle étape « combo » manquait dans la liste des étapes où le temps avance :
+  le duel contre Malik se figeait. Trouvé par l'essai automatique (photo + état), pas par les tests des règles.
+- **Leçon (un toucher qui finit tout)** : la combinaison finie au toucher n'était jugée qu'au pas de temps suivant ; un essai qui avance
+  de 0 seconde tournait en rond. On juge maintenant au toucher même.

@@ -3590,7 +3590,15 @@ export const REGLES = {
       points: { 'double-jambe': { reussie: 3.87 }, 'bras-roule': { ecrasee: 2.95 }, 'poussee-repousser': { reussie: 1.9 } } as Record<string, Partial<Record<string, number>>>,
       fatigue: { verte: 1, orange: 0.85, rouge: 0.6 }, // la chance d'un doré, la largeur du brillant et le temps pour se défendre
       endurance: { parS: 3.4, defense: 1, defenseRatee: 4, ratee: 4, subie: 12, bouger: 9, vide: 12, pression: 8, feinte: 7, grande: 10 },
-      defenses: { parfait: 4, petite: 1, moyenne: 2, grosse: 3, ratee: 0.6, entreS: 0.14, entreeS: 0.4, retardS: 0.3 }, // `ratee` : la chance d'une zone pour contrer une attaque ratée ; `entreeS` : la caméra se tourne avant la première zone ; `retardS` : un doigt en retard sur la zone d'avant ne fait pas rater la suivante
+      // `ratee` : la chance de pouvoir contrer une attaque ratée, avec `contre` zones à valider (au moins 2 : Corentin, 17/12) ; `entreeS` : la
+      // caméra se tourne avant la première zone. Un toucher sur une autre zone ne compte pas ; une zone ratée (trop tôt, ou le temps passé)
+      // arrête la défense : l'attaque passe (Corentin, 17/12/2026).
+      defenses: { parfait: 4, petite: 1, moyenne: 2, grosse: 3, ratee: 0.6, contre: 2, entreS: 0.14, entreeS: 0.4 },
+      // La combinaison (Corentin, 17/12/2026) : après la zone qui lance la prise, `zones` zones dorées s'allument sur l'autre, chacune
+      // pendant `dureeS`. Toutes validées : la prise vise les deux épaules (3 points, sur un lutteur qui n'est plus en zone verte) ; la
+      // première laissée passer sans la toucher : simple mise au sol ; une ratée : l'attaque est ratée. La qualité de l'attaque est la plus
+      // basse de ses zones. `ordi` : la chance que Malik réussisse la sienne, selon son niveau.
+      combo: { zones: 2, dureeS: 0.8, entreS: 0.15, ordi: [0.2, 0.35, 0.5] as readonly number[] },
       videS: 0.35, bougerS: 7, feinterS: 5, reposS: 0.5, apresFeinteS: 0.22,
       initiative: { riposteS: 0.7, auMoinsS: 1.6 }, // après un échange : il riposte vite si le joueur vient d'attaquer sans marquer, ou s'il est mené
       terrain: { bord: 0.65, bloque: 0.4, force: 0.5, passe: 0.7, gagne: 0.3, bouger: 0.5, pivot: 0.6, pression: 0.6, metres: 1.85 },
@@ -3614,6 +3622,7 @@ export const REGLES = {
       // index dans `niveaux` ; un joueur garde celui de sa propre division). La Grande Prise passe à coup sûr, sans signe.
       deux: {
         signeS: 1, feinteS: 0.6, mordDuree: 1.3,
+        defense: 1.3, // en ligne, chaque zone de défense dure 30 % de plus qu'avec l'ordinateur (Corentin, 17/12/2026 : « ça va trop vite »)
         brillant: 0.9, // contre une brillante, chaque zone dure encore moins qu'avec l'ordinateur : presque impossible (Corentin)
         graceS: 0.35, // le réseau : à deux, un signe ou une zone de défense attend encore ce temps un toucher parti à temps de l'autre téléphone
         rythme: 1, // le rythme des zones qui s'ouvrent (index dans `niveaux`) est le même pour les deux : sinon le plus fort ouvre plus vite et attaque le premier

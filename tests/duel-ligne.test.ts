@@ -49,12 +49,13 @@ test('sa zone s\'est refermée chez l\'hôte pendant que son geste voyageait : i
 
 test('se défendre de loin : une zone touchée à temps chez lui, arrivée pendant la grâce, est validée', () => {
   let e = jouerGeste(avecZone(neuf(), 0, 2 * D.pic), 0, { g: 't', c: 'jambes' }, null, toujours(0.5));
-  e = avancer(e, G.signeS + G.graceS + 0.01, toujours(0.5));
+  while (e.phase === 'signe') e = avancer(e, e.signe!.duree + G.graceS - e.signe!.age + 0.01, toujours(0.5));
   assert.equal(e.phase, 'defense'); assert.equal(e.echange!.qui, 0);
   const d = e.defense!, vu = { k: `d${e.echanges.length}-0`, a: d.duree * D.pic };
   const tard = { ...e, defense: { ...d, age: d.duree + G.graceS * 0.8 } };
   assert.equal(jouerGeste(tard, 1, { g: 't', c: d.cibles[0] }, vu, toujours(0.5)).defense!.notes[0], 'brillant');
-  assert.equal(jouerGeste(tard, 1, { g: 't', c: d.cibles[0] }, { ...vu, a: d.duree + 0.05 }, toujours(0.5)).defense!.notes[0], 'ratee', 'touché après la fin de la zone : ratée');
+  const rate = jouerGeste(tard, 1, { g: 't', c: d.cibles[0] }, { ...vu, a: d.duree + 0.05 }, toujours(0.5));
+  assert.equal(rate.echange!.issue, 'passe', 'touché après la fin de la zone : ratée, la défense s\'arrête et la prise passe');
 });
 
 test('l\'invité ne voit ni la zone que l\'hôte vise, ni sa feinte', () => {
@@ -90,7 +91,7 @@ test('les messages : aller-retour, rien d\'illisible ni de trop fort n\'est cru'
 // ---------- Un duel complet sur un fil simulé ----------
 
 interface Robot { reflexe: number; reaction: number; tourne: number }
-const BON: Robot = { reflexe: 0.04, reaction: 0.38, tourne: 0.3 };
+const BON: Robot = { reflexe: 0.04, reaction: 0.5, tourne: 0.3 }; // un doigt réel (essai de Corentin, 17/12) : 0,5 s pour toucher une zone qui apparaît
 
 /** Deux robots, chacun sur son « téléphone », reliés par un fil : `retard` secondes (aller), `perte` de 0 à 1. */
 function partie(retard: number, perte: number, graine = 3, quitter?: { qui: Cote; a: number }) {
@@ -104,7 +105,7 @@ function partie(retard: number, perte: number, graine = 3, quitter?: { qui: Cote
     if (!e) return null;
     if (e.phase === 'defense' && e.echange!.qui !== q) {
       const d = e.defense!, k = `d${e.echanges.length}-${d.rang}`;
-      if (vise[q][0] !== k) vise[q] = [k, Math.max(BON.reaction + gauss(0.07), d.duree * D.pic + gauss(BON.reflexe))];
+      if (vise[q][0] !== k) vise[q] = [k, Math.max(BON.reaction + gauss(0.1), d.duree * D.pic + gauss(BON.reflexe))];
       return d.age >= 0 && d.age >= vise[q][1] ? { g: 't', c: d.cibles[d.rang] } : null;
     }
     if (e.phase === 'signe' && e.signe!.qui !== q) {

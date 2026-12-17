@@ -195,6 +195,11 @@ discussion) le fera. Essai à deux navigateurs : `node outils/apercu-jeu/essai-d
 Maquette mise à jour (même lien) avec un bouton « En ligne (essai) » : le téléphone joue l'invité, un robot l'hôte, à travers un faux
 réseau (0,12 s de retard, 1 message sur 20 perdu). Limites : l'ami apparaît avec le modèle de Malik ; il faut deux vrais téléphones et
 la version de test en ligne pour essayer les relais.
+**Retours de Corentin sur l'essai en ligne (17/12/2026)** : le robot était trop rapide, la défense trop courte, pas de retour au toucher.
+Fait le même jour (QCM) : robot « humain » selon le niveau ; défense en ligne +30 % ; vibration, éclair de couleur et son ; un toucher à
+côté ne compte pas, une zone ratée arrête la défense ; contrer demande 2 zones ; la **combinaison d'attaque** (2 zones après la première,
+pour les deux épaules, partout). Mesures (robots au temps de réaction d'un vrai doigt, 0,5 s) : deux bons joueurs, 45 s en moyenne,
+une brillante bloquée 1 fois sur 4 ; « tourner à chaque signe » 49 %, « feinter dès que possible » 59 %.
 
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 

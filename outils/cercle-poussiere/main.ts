@@ -49,15 +49,26 @@ function essayerEnLigne() {
   const hote = new HoteDuel({ atouts: MOI, style: 'technicien', niveau }, creerHasard(graine + 3), 'Robot'), invite = new InviteDuel({ atouts: MOI, style, niveau }, 'Toi');
   const file: { a: number; vers: 'h' | 'i'; texte: string }[] = [];
   const poster = (vers: 'h' | 'i', texte: string, t: number) => { if (hasardRobot() > 0.05) file.push({ a: t + 0.12 * (0.6 + 0.8 * hasardRobot()), vers, texte }); };
+  // Un robot « humain », selon le niveau choisi (Corentin, 17/12/2026 : il était trop rapide) : son temps pour toucher une zone qui
+  // apparaît, sa justesse sur l'anneau, s'il laisse passer des zones, s'il tente la combinaison, s'il tourne.
+  const R = [
+    { reaction: 0.78, ecart: 0.16, vise: 0.2, passe: 0.45, combo: 0.15, tourne: 0.1 },
+    { reaction: 0.62, ecart: 0.12, vise: 0.12, passe: 0.25, combo: 0.35, tourne: 0.2 },
+    { reaction: 0.5, ecart: 0.09, vise: 0.07, passe: 0.1, combo: 0.55, tourne: 0.3 },
+  ][niveau];
   let vise = ['', 0] as [string, number], scene = -1, image = 0;
+  const bruit = (s: number) => (hasardRobot() + hasardRobot() + hasardRobot() - 1.5) * s * 2;
   const robot = (e: EtatDuel | null, t: number): GesteDuel | null => {
     if (!e) return null;
-    const bruit = () => (hasardRobot() + hasardRobot() - 1) * 0.1;
     if (e.phase === 'scene') { if (scene < 0) scene = t; if (t - scene > 2.2) hote.sceneFinie(); return null; } scene = -1;
-    if (e.phase === 'defense' && e.echange!.qui !== 0) { const d = e.defense!, k = `d${e.echanges.length}-${d.rang}`; if (vise[0] !== k) vise = [k, 0.42 + bruit()]; return d.age >= vise[1] ? { g: 't', c: d.cibles[d.rang] } : null; }
-    if (e.phase === 'signe' && e.signe!.qui !== 0) { const k = `s${e.echanges.length}`; if (vise[0] !== k && e.signe!.age > 0.35) { vise = [k, 0]; if (hasardRobot() < 0.25) return { g: 'b' }; } return null; }
+    // Se défendre : le temps de voir la zone et d'y poser le doigt.
+    if (e.phase === 'defense' && e.echange!.qui !== 0) { const d = e.defense!, k = `d${e.echanges.length}-${d.rang}`; if (vise[0] !== k) vise = [k, Math.max(R.reaction + bruit(R.ecart), d.duree * D.pic + bruit(R.vise))]; return d.age >= 0 && d.age >= vise[1] ? { g: 't', c: d.cibles[d.rang] } : null; }
+    // Sa combinaison : il la tente parfois, avec le même temps de réaction.
+    const c = e.phase === 'signe' && e.signe!.qui === 0 ? e.signe!.combo : null;
+    if (c && !c.fin) { const k = `c${e.echanges.length}-${c.rang}`; if (vise[0] !== k) vise = [k, c.rang === 0 && hasardRobot() > R.combo ? Infinity : Math.max(R.reaction + bruit(R.ecart), c.duree * D.pic + bruit(R.vise))]; return c.age >= 0 && c.age >= vise[1] ? { g: 't', c: c.cibles[c.rang] } : null; }
+    if (e.phase === 'signe' && e.signe!.qui !== 0) { const k = `s${e.echanges.length}`; if (vise[0] !== k && e.signe!.age > 0.45) { vise = [k, 0]; if (hasardRobot() < R.tourne) return { g: 'b' }; } return null; }
     const o = e.phase === 'garde' ? e.deux![0].ouverture : null; if (!o) return null;
-    const k = `o${e.deux![0].n}`; if (vise[0] !== k) vise = [k, o.duree * (0.68 + bruit())];
+    const k = `o${e.deux![0].n}`; if (vise[0] !== k) vise = [k, hasardRobot() < R.passe ? Infinity : o.duree * D.pic + bruit(R.vise)];
     return o.age >= vise[1] ? { g: 't', c: o.cible } : null;
   };
   const tic = () => {

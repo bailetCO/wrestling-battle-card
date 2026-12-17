@@ -35,6 +35,8 @@ export interface ActeDuel { id: number; geste: GesteDuel; vu: Vu | null }
 export function vuPour(e: EtatDuel, qui: Cote, geste: GesteDuel): Vu | null {
   if (e.phase === 'defense' && e.echange && e.echange.qui !== qui && e.defense) return { k: `d${e.echanges.length}-${e.defense.rang}`, a: e.defense.age };
   if (e.phase === 'signe' && e.signe && e.signe.qui !== qui) return { k: `s${e.echanges.length}`, a: e.signe.age };
+  const c = e.signe?.combo;
+  if (e.phase === 'signe' && e.signe?.qui === qui && c && !c.fin) return { k: `c${e.echanges.length}-${c.rang}`, a: c.age };
   const o = e.deux?.[qui].ouverture;
   if (e.phase === 'garde' && geste.g === 't' && o && o.cible === geste.c) return { k: `o${e.deux![qui].n}`, a: o.age };
   return null;
@@ -46,7 +48,7 @@ export function extrapoler(e: EtatDuel, dt: number): EtatDuel {
   if (dt <= 0 || e.phase === 'fini') return e;
   const G = D.deux.graceS, temps = e.enOr ? e.temps : Math.max(0, e.temps - dt);
   let x: EtatDuel = { ...e, temps };
-  if (e.phase === 'signe' && e.signe) x = { ...x, signe: { ...e.signe, age: Math.min(e.signe.age + dt, e.signe.duree + G) } };
+  if (e.phase === 'signe' && e.signe) { const c = e.signe.combo; x = { ...x, signe: { ...e.signe, age: Math.min(e.signe.age + dt, e.signe.duree + G), combo: c && !c.fin ? { ...c, age: Math.min(c.age + dt, c.duree) } : c } }; }
   if (e.phase === 'defense' && e.defense) x = { ...x, defense: { ...e.defense, age: Math.min(e.defense.age + dt, e.defense.duree + G) } };
   if (e.phase === 'garde' && e.deux) {
     const vieillir = (o: Ouverture | null) => o && { ...o, age: Math.min(o.age + dt, o.duree) };
@@ -69,6 +71,7 @@ export function jouerGeste(e: EtatDuel, qui: Cote, geste: GesteDuel, vu: Vu | nu
     const c = e.deux![qui];
     if (e.phase === 'defense' && e.defense && vu.k === `d${e.echanges.length}-${e.defense.rang}`) x = { ...e, defense: { ...e.defense, age: plausible(vu.a, e.defense.age) } };
     else if (e.phase === 'signe' && e.signe && vu.k === `s${e.echanges.length}`) x = { ...e, signe: { ...e.signe, age: plausible(vu.a, e.signe.age) } };
+    else if (e.phase === 'signe' && e.signe?.combo && vu.k === `c${e.echanges.length}-${e.signe.combo.rang}`) { const co = e.signe.combo; x = { ...e, signe: { ...e.signe, combo: { ...co, age: plausible(vu.a, co.age) } } }; }
     else if (e.phase === 'garde' && vu.k === `o${c.n}`) {
       // Sa zone : encore ouverte (on la remet à l'âge qu'il voyait), ou refermée chez l'hôte pendant que son geste voyageait.
       const o = c.ouverture ?? (fermee?.n === c.n && vu.a < fermee.o.duree && fermee.o.duree - vu.a <= L.decalageMax ? { ...fermee.o, age: fermee.o.duree } : null);

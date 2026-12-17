@@ -52,7 +52,7 @@ export interface OptionsEcran {
   fin: (f: FinDuel) => void;
   hasard?: () => number;
 }
-export type Etape = 'charge' | 'accueil' | 'depart' | 'garde' | 'signe' | 'attaque' | 'defense' | 'prise' | 'fin';
+export type Etape = 'charge' | 'accueil' | 'depart' | 'garde' | 'signe' | 'combo' | 'attaque' | 'defense' | 'prise' | 'fin';
 export interface EcranDuel {
   page: HTMLElement;
   scene: DuelLance;
@@ -131,11 +131,13 @@ export function monterDuel(page: HTMLElement, o: OptionsEcran): EcranDuel {
     if (e.score.points.some((p, i) => p > montre[i])) afficherScore();
   };
   const jeDefends = () => !!e && e.phase === 'defense' && e.echange?.qui !== 0;
+  /** Ma combinaison est en cours : ses zones s'allument sur lui (Corentin, 17/12/2026). */
+  const maCombo = () => (e?.phase === 'signe' && e.signe?.qui === 0 && e.signe.combo && !e.signe.combo.fin ? e.signe.combo : null);
   /** Les zones suivent le corps visé ; elles gardent au moins un doigt d'écart entre elles et restent dans l'écran. */
   const placerZones = () => {
     if (!e) return;
-    const defense = jeDefends(), P = scene.zones(defense ? 0 : 1), larg = page.clientWidth, haut = page.clientHeight, ECART = 62;
-    const visee = defense ? e.defense!.cibles[e.defense!.rang] : e.ouverture?.cible, ou = defense ? e.defense! : e.ouverture, tol = defense ? toleranceDefense(e) : toleranceAttaque(e);
+    const defense = jeDefends(), combo = maCombo(), P = scene.zones(defense ? 0 : 1), larg = page.clientWidth, haut = page.clientHeight, ECART = 62;
+    const visee = defense ? e.defense!.cibles[e.defense!.rang] : combo ? combo.cibles[combo.rang] : e.ouverture?.cible, ou = defense ? e.defense! : combo ?? e.ouverture, tol = defense ? toleranceDefense(e) : toleranceAttaque(e);
     // La pression et le pivot ne se montrent que lorsqu'on peut les toucher, à la place de ce qu'ils couvrent.
     const montrees = CIBLES.filter((z) => (z === 'pression' || z === 'pivot' ? z === visee : !(visee === 'pivot') && !(visee === 'pression' && z === 'bras')));
     const xy = montrees.map((z) => ({ z, x: P[z].x, y: P[z].y, k: Math.min(1.25, Math.max(0.94, P[z].metre / 190)) })), n = xy.length;
@@ -160,6 +162,41 @@ export function monterDuel(page: HTMLElement, o: OptionsEcran): EcranDuel {
   };
   const noms = [...el('noms').children] as HTMLElement[];
   const placerNoms = () => scene.tetes().forEach((p, i) => { noms[i].style.transform = `translate(-50%, -100%) translate(${Math.min(page.clientWidth - 40, Math.max(40, p.x)).toFixed(1)}px, ${Math.max(60, p.y).toFixed(1)}px)`; });
+  // ---------- Le retour du toucher (Corentin, 17/12/2026) : vibration, éclair de couleur, petit son ----------
+  const retour = el('retour'), vibreur = el<HTMLLabelElement>('vibreur');
+  let son: AudioContext | null = null;
+  const sonner = (note: 'dore' | 'brillant' | 'ratee') => {
+    try {
+      son ??= new AudioContext(); if (son.state === 'suspended') void son.resume();
+      const t = son.currentTime, o = son.createOscillator(), g = son.createGain();
+      o.type = note === 'ratee' ? 'square' : 'triangle'; o.frequency.setValueAtTime(note === 'ratee' ? 150 : note === 'brillant' ? 1320 : 880, t);
+      if (note === 'ratee') o.frequency.exponentialRampToValueAtTime(90, t + 0.14);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(note === 'ratee' ? 0.08 : 0.12, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + (note === 'ratee' ? 0.16 : 0.09));
+      o.connect(g).connect(son.destination); o.start(t); o.stop(t + 0.2);
+    } catch { /* pas de son : tant pis */ }
+  };
+  /** Vibre : Android le fait ; sur iPhone (iOS 18), un interrupteur caché donne un petit « tic » au doigt. */
+  const vibrer = (note: 'dore' | 'brillant' | 'ratee') => {
+    if (typeof navigator.vibrate === 'function') { navigator.vibrate(note === 'ratee' ? [35, 45, 35] : note === 'brillant' ? 28 : 15); return; }
+    vibreur.click();
+  };
+  const NOTE_MOT = { dore: 'Validé', brillant: 'Parfait', ratee: 'Raté' } as const;
+  /** Ce que donne un toucher, d'après ce que le joueur voit : la zone, son moment. null : il ne compte pas (une autre zone, entre deux). */
+  const noteDuToucher = (z: Cible): 'dore' | 'brillant' | 'ratee' | null => {
+    if (!e) return null;
+    const combo = maCombo(), d = jeDefends() ? e.defense! : null;
+    if (d || combo) { const x = (d ?? combo)!, c = d ? d.cibles[d.rang] : combo!.cibles[combo!.rang]; if (z !== c || x.age < 0) return null; const k = x.age >= x.duree ? 'rouge' : couleurDe(x, d ? toleranceDefense(e) : toleranceAttaque(e)); return k === 'rouge' ? 'ratee' : k; }
+    if (e.phase !== 'garde') return null;
+    const o = e.ouverture?.cible === z ? e.ouverture : null, k = o && !o.feinte ? couleurDe(o, toleranceAttaque(e)) : 'rouge';
+    return k === 'rouge' ? 'ratee' : k;
+  };
+  const montrerRetour = (z: Cible, note: 'dore' | 'brillant' | 'ratee') => {
+    const b = boutons[z], r = b.getBoundingClientRect(), p = page.getBoundingClientRect();
+    retour.style.transform = `translate(${(r.left + r.width / 2 - p.left).toFixed(1)}px, ${(r.top + r.height / 2 - p.top).toFixed(1)}px)`;
+    retour.dataset.note = note; (retour.firstElementChild as HTMLElement).textContent = NOTE_MOT[note];
+    retour.classList.remove('montre'); void retour.offsetWidth; retour.classList.add('montre');
+    vibrer(note); sonner(note);
+  };
   /** L'éclat doré sur la zone que l'autre prépare (il se voit aussi quand ce n'est qu'une feinte). */
   const eclater = (z: Cible) => {
     const p = scene.zones(0)[z]; if (!p) return;
@@ -209,7 +246,8 @@ export function monterDuel(page: HTMLElement, o: OptionsEcran): EcranDuel {
   /** Le doigt touche une zone : j'attaque, ou je valide une zone de ma défense. */
   function viser(z: Cible) {
     const ou = page.dataset.etape;
-    if (!pilote || (ou !== 'garde' && ou !== 'defense') || page.classList.contains('arrive')) return;
+    if (!pilote || (ou !== 'garde' && ou !== 'defense' && ou !== 'combo') || page.classList.contains('arrive')) return;
+    const note = noteDuToucher(z); if (note) montrerRetour(z, note);
     const avant = e!; pilote.geste({ g: 't', c: z }); e = pilote.etat();
     if (e !== avant) suivre(avant);
   }
@@ -229,8 +267,22 @@ export function monterDuel(page: HTMLElement, o: OptionsEcran): EcranDuel {
     if (x.phase === 'fini' && avant.phase !== 'fini' && avant.phase !== 'scene') return void terminer(faits.some((f) => f.type === 'passivite'));
     if (x.phase === 'signe' && (avant.phase !== 'signe' || avant.signe?.qui !== x.signe?.qui)) {
       const s = x.signe!, p = s.plan.prise;
-      if (s.qui === 0) { etape('attaque'); if (s.feinte) dire('Feinte…', 'Va-t-il mordre ?', 'or'); else { annoncerMonAttaque({ ...s.plan, qualite: s.qualite ?? 'doree' }, avant, faits); scene.ralentir(p, 0, finDuDebut(p) * 0.4, s.duree); } }
+      if (s.qui === 0) {
+        if (s.feinte) { etape('attaque'); dire('Feinte…', 'Va-t-il mordre ?', 'or'); }
+        else {
+          annoncerMonAttaque({ ...s.plan, qualite: s.qualite ?? 'doree' }, avant, faits);
+          if (s.combo && !s.combo.fin) { etape('combo'); const t = annonce.querySelector('em'); if (t) t.textContent = `Enchaîne ${s.combo.cibles.length} zones : les deux épaules`; } else etape('attaque');
+          scene.ralentir(p, 0, finDuDebut(p) * 0.4, Number.isFinite(s.duree) ? s.duree : 2);
+        }
+      }
       else { etape('signe'); scene.ralentir(p, 1, finDuDebut(p) * 0.4, s.duree); }
+    }
+    // Ma combinaison est finie : on le dit, et l'attaque attend sa suite.
+    const avantCombo = avant.phase === 'signe' && avant.signe?.qui === 0 ? avant.signe.combo : null;
+    if (avantCombo && !avantCombo.fin && page.dataset.etape === 'combo' && !maCombo()) {
+      const fin = x.phase === 'signe' ? x.signe?.combo?.fin : x.echange?.combo ? 'reussie' : null;
+      etape('attaque');
+      if (fin === 'reussie') dire('Combinaison !', 'Il est fatigué ? Les deux épaules', 'or'); else if (fin === 'ratee') dire('Combinaison ratée', 'Ton attaque est ratée', 'rouge');
     }
     if (x.phase === 'defense' && avant.phase !== 'defense') {
       const d = x.defense!, a = x.echange!;
@@ -252,8 +304,8 @@ export function monterDuel(page: HTMLElement, o: OptionsEcran): EcranDuel {
     const moi = x.qui === 0, nom = PRISE[x.prise] ?? '', compris = faits.some((f) => f.type === 'compris');
     if (x.issue === 'vide') { dire('Dans le vide !', moi ? 'Il a tourné au dernier moment' : 'Il est emporté par son élan', moi ? 'bleu' : 'or'); return () => {}; }
     if (moi) {
-      // Contre Malik, la prise part au toucher ; en ligne, elle a déjà été annoncée au départ de l'attaque.
-      if (!pilote?.enLigne || x.grande) annoncerMonAttaque(x, avant, faits);
+      // Une attaque ratée part au toucher (on dit pourquoi) ; les autres ont été annoncées au départ (signe, combinaison).
+      if (x.grande || (avant.phase !== 'signe' && avant.phase !== 'defense')) annoncerMonAttaque(x, avant, faits);
       else if (x.issue === 'contre') dire('Il te contre !', nom, 'bleu'); else if (x.issue === 'bloque') dire('Bloqué !', nom); else dire(x.issue === 'sortie' ? 'Dehors !' : 'Ça passe !', nom, 'or');
     } else if (x.qualite === 'ratee' && x.issue === 'bloque') dire('Il s’est raté !', nom, 'or');
     else { const r = x.issue; dire(r === 'contre' ? 'Contre !' : r === 'bloque' ? (x.recule === 0 ? 'Tu résistes !' : 'Bien défendu !') : r === 'pivot' ? 'Bien pivoté !' : r === 'sortie' ? 'Il te pousse dehors…' : 'Sa prise passe…', nom, r === 'contre' || r === 'bloque' || r === 'pivot' ? 'or' : 'bleu'); }
@@ -341,13 +393,13 @@ export function monterDuel(page: HTMLElement, o: OptionsEcran): EcranDuel {
     if (ou === 'accueil' || ou === 'depart' || ou === 'charge') placerNoms();
     if (!pilote || regles.open) return;
     // En ligne, le réseau tourne toujours ; contre Malik, le duel s'arrête sur les cartes et pendant qu'une prise se charge.
-    const enJeu = ou === 'garde' || ou === 'signe' || ou === 'attaque' || ou === 'defense' || (ou === 'prise' && partieEnScene && e!.phase === 'scene');
+    const enJeu = ou === 'garde' || ou === 'signe' || ou === 'combo' || ou === 'attaque' || ou === 'defense' || (ou === 'prise' && partieEnScene && e!.phase === 'scene');
     if (!pilote.enLigne && !enJeu) return;
     const avant = e!; pilote.avancer(dt); e = pilote.etat();
     if (ou === 'depart' || ou === 'fin') return;
     if (ou === 'prise' && !apres && e.phase === 'scene') { afficherJauges(); return; }
     suivre(avant); conseiller();
-    if (e.phase === 'garde' || jeDefends()) placerZones();
+    if (e.phase === 'garde' || jeDefends() || maCombo()) placerZones();
   };
   void scene.prets().then(() => { if (!arrete) { scene.vue('cote'); scene.garde(0, true); scene.cercle(0); requestAnimationFrame(tic); } });
 
