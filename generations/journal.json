@@ -620,5 +620,6 @@
   {"id": "stand-dojo", "niveau": "stand-dojo", "fichier": "generations/nexus-stands/stand-dojo.png", "date": "2026-12-17T07:20"},
   {"id": "stand-tapis-libre", "niveau": "stand-tapis-libre", "fichier": "generations/nexus-stands/stand-tapis-libre.png", "date": "2026-12-17T07:20"},
   {"id": "joueur-noa", "niveau": "noa", "fichier": "generations/joueurs/noa.png", "date": "2026-12-17T09:38"},
-  {"id": "menu-aventure", "niveau": "aventure", "fichier": "generations/menu-prime-time/aventure.png", "date": "2026-12-17T18:31"}
+  {"id": "menu-aventure", "niveau": "aventure", "fichier": "generations/menu-prime-time/aventure.png", "date": "2026-12-17T18:31"},
+  {"id": "menu-boutique", "niveau": "boutique", "fichier": "generations/menu-prime-time/boutique.png", "date": "2026-12-17T18:31"}
 ]
