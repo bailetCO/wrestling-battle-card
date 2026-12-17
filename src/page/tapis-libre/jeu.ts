@@ -22,6 +22,11 @@ export interface OptionsTapis {
   mode?: Mode;
   /** Dans le jeu : rentrer (les boutons « Retour » et « Quitter le tapis » apparaissent). */
   quitter?: () => void;
+  /** L'adversaire : son nom sur la licence (sinon le niveau de l'ordinateur) et le niveau proposé d'abord (0 à 2). */
+  nom?: string;
+  niveau?: number;
+  /** La fin d'un combat (pas de l'entraînement) : rend une phrase ajoutée à la carte de fin (les gains, par exemple). */
+  fin?: (gagne: boolean) => string | void;
 }
 
 /** Lance le Tapis Libre dans `page` (l'élément `main.tl` de ./gabarit.ts). Rend de quoi l'arrêter (la scène, les écoutes, la boucle). */
@@ -37,7 +42,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   type Etape = 'charge' | 'accueil' | 'combat' | 'fin';
   const etape = (x: Etape) => { page.dataset.etape = x; };
 
-  let niveau = 0, expert = false, mode: Mode = o.mode ?? 'libre', graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
+  let niveau = Math.min(Math.max(o.niveau ?? 0, 0), NIVEAUX_TAPIS.length - 1), expert = false, mode: Mode = o.mode ?? 'libre', graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
   const neuf = (m: Mode = mode) => tapisNeuf({ elan: [1, elanIA(niveau)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niveau)], manuel: [expert, false], mode: m });
   /** Le premier combat guidé (l'entraînement), quand il est en cours. */
   let guide: Guide | null = null;
@@ -270,6 +275,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     dire(gagnant === 0 ? 'Victoire !' : 'Défaite', comment, gagnant === 0 ? 'or' : 'bleu', 0);
     id('sur').textContent = comment; id('titre').textContent = gagnant === 0 ? 'Victoire !' : 'Défaite';
     id('texte').textContent = `${e.score[0]} à ${e.score[1]}. ${gagnant === 0 ? 'L’arbitre lève ton bras.' : 'Il lève le bras de ton adversaire. Demande ta revanche.'}`;
+    const plus = o.fin?.(gagnant === 0); if (plus) id('texte').textContent += ` ${plus}`;
     id('lancer').textContent = 'Revanche';
     page.classList.add('spectacle');
     // La carte de fin arrive après la scène (bras levé, puis les deux danses) ; un toucher l'appelle plus tôt.
@@ -286,7 +292,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     folk: 'La lutte universitaire des États-Unis : amenée 3 points, puis tout se joue au sol. Trois périodes courtes, 15 points d’écart.',
   };
   let texteFixe = false;
-  function accueil(titre = 'Tapis Libre', sur = '', texte = '') {
+  function accueil(titre = o.nom ? `Contre ${o.nom}` : 'Tapis Libre', sur = '', texte = '') {
     texteFixe = !!texte; id('sur').textContent = sur || (mode === 'folk' ? 'Folkstyle' : 'Lutte libre'); id('titre').textContent = titre; id('texte').textContent = texte || TEXTES[mode];
     bLancer.textContent = 'Lutter';
     // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
@@ -298,7 +304,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     e = neuf(entrainement ? 'libre' : mode); memoire = memoireIA(hasard, niveau); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
     if (entrainement) e.manuel = [false, false];
     guide = entrainement ? guideNeuf(e) : null; page.classList.toggle('guide', entrainement); if (entrainement) bulle();
-    id('nom-lui').textContent = entrainement ? 'Partenaire' : NIVEAUX_TAPIS[niveau].nom; page.dataset.defense = expert && !entrainement ? 'expert' : 'auto'; scene.recommencer();
+    id('nom-lui').textContent = entrainement ? 'Partenaire' : o.nom ?? NIVEAUX_TAPIS[niveau].nom; page.dataset.defense = expert && !entrainement ? 'expert' : 'auto'; scene.recommencer();
     // Le coup d'envoi : l'arbitre fait signe, puis le chrono et les boutons partent ensemble.
     etape('combat'); raconter(coupDEnvoi(e));
   }

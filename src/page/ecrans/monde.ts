@@ -112,7 +112,9 @@ import { carteGrande } from './carte-monde';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { NIVEAUX_DUEL } from '../../moteur/duel-eclair';
+import { ATOUTS_MOYENS, NIVEAUX_DUEL } from '../../moteur/duel-eclair';
+import { phraseFin, primeNexus, promeneur, VISITE_NEXUS } from '../../moteur/nexus-pnj';
+import { ouvrirDuelMonde } from './duel-monde';
 import { niveauDuelMalik } from '../../moteur/malik';
 import { duelMalikDuJour, ouvrirDuelMalik } from './malik-duel';
 import { ouvrirTapisLibre } from './tapis-libre';
@@ -149,7 +151,7 @@ import { estStandNexus } from '../../moteur/nexus';
 import { lancerClasseDirect } from './amis';
 
 interface Ou { lieu: string; x: number; z: number; depuis?: string }
-interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
+interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number, dessous?: boolean) => void; amener: (pnj: string, x: number, z: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; ouvrir?: (b: Batiment) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; ecrase?: () => void; ascenseur?: () => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -509,6 +511,7 @@ export function arriverAuNexus(): void {
 function auNexus(c: HTMLElement, lieu: string): void {
   const ici = lieuDuNexus(lieu); // la place et les salles de ses bâtiments
   c.classList.toggle('monde-au-nexus', ici);
+  if (lieu !== REGLES.hall.online.nexus.lieu) barreDarius([]); // la visite de Darius s'arrête si l'on quitte la place
   const h = c.querySelector<HTMLElement>('[data-nexus-hall]');
   if (h) h.hidden = !ici;
 }
@@ -561,6 +564,64 @@ function fenetreRapideNexus(id: string): void {
     agir: (a) => { petite = null; signature = ''; const c = choixNexus(a); noterNexus(id, c); agir(c, a.nom); },
     entrer: () => { petite = null; signature = ''; entrerNexus(id); },
   });
+}
+// Darius présente le Nexus (17/12/2026) : à la première arrivée, il accueille le joueur et propose sa visite (une seule fois ;
+// ensuite, on lui parle près du socle). La visite pose le joueur à chaque arrêt (REGLES.hall.online.nexus.darius).
+function accueilNexus(lieu: string): void {
+  if (lieu !== REGLES.hall.online.nexus.lieu || S.collection.nexusAccueil || !enCours) return;
+  S.collection.nexusAccueil = true; sauver(S.collection);
+  const D = REGLES.hall.online.nexus.darius, A = REGLES.hall.online.nexus.arrivee;
+  enCours.amener(D.id, A.x + D.pres.dx, A.z + D.pres.dz); // il vient se placer devant le joueur, sur la place
+  enCours.dire(D.id, D.texte, D.bulleMs, true);
+  barreDarius([{ nom: D.boutons.visiter, fait: () => etapeNexus(0) }, { nom: D.boutons.plusTard, fait: () => etapeNexus(-1) }]);
+}
+/** Les boutons sous la bulle de Darius (sa visite du Nexus) : une petite barre Minuit Doré en bas de l'écran (nexus.css). */
+let barreVisite: HTMLElement | null = null;
+function barreDarius(boutons: { nom: string; fait: () => void }[]): void {
+  barreVisite?.remove(); barreVisite = null;
+  // Pendant la visite, les autres boutons de l'écran sont cachés (rien ne couvre la bulle de Darius) ; ils reviennent à la fin.
+  couche?.classList.toggle('monde-visite', boutons.length > 0);
+  document.body.classList.toggle('nexus-visite', boutons.length > 0);
+  if (!couche || !boutons.length) return;
+  const b = document.createElement('div');
+  b.className = 'nx-darius'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Visite de Darius');
+  boutons.forEach((x, i) => {
+    const e = document.createElement('button'); e.type = 'button'; e.textContent = x.nom; e.className = i === 0 ? 'nx-darius-oui' : 'nx-darius-non';
+    e.addEventListener('click', () => { jouer('clic'); x.fait(); });
+    b.append(e);
+  });
+  couche.append(b); barreVisite = b;
+}
+function etapeNexus(i: number): void {
+  const D = REGLES.hall.online.nexus.darius, e = Number.isInteger(i) ? VISITE_NEXUS[i] : undefined;
+  oterPetite();
+  if (!e) { // fin de la visite (ou « Plus tard ») : Darius retourne près du socle
+    barreDarius([]); enCours?.dire(D.id, '', 1); enCours?.amener(D.id, D.x, D.z); enCours?.figer(false);
+    return;
+  }
+  enCours?.figer(true);
+  enCours?.placer(e.x, e.z);
+  enCours?.amener(D.id, e.x + D.pres.dx, e.z + D.pres.dz);
+  enCours?.dire(D.id, e.texte, D.bulleMs, true);
+  const dernier = i === VISITE_NEXUS.length - 1;
+  barreDarius([{ nom: dernier ? D.boutons.fin : D.boutons.suivant, fait: () => etapeNexus(i + 1) }]);
+}
+// Les coachs en ligne du Nexus (17/12/2026) : chacun défie dans son mode ; la première victoire du jour contre lui rapporte la prime.
+function finDefiNexus(id: string, gagne: boolean): string {
+  const p = promeneur(id), r = primeNexus(S.collection.nexusPrimes, id, jourDe(), gagne);
+  S.collection.nexusPrimes = r.etat; S.collection.dollars += r.pieces; sauver(S.collection);
+  return `${p?.nom ?? ''} : « ${phraseFin(id, gagne, r.pieces)} »`;
+}
+function defiNexus(id: string): void {
+  const p = promeneur(id), P = REGLES.hall.online.nexus.promeneurs;
+  if (!p) return;
+  oterPetite(); enCours?.figer(false);
+  const prime = () => (S.collection.nexusPrimes?.[id] === jourDe() ? 'Pour le plaisir : sa prime est prise aujourd’hui.' : `Première victoire du jour : +${P.gain} pièces.`);
+  const d = p.defi;
+  if (d.type === 'cartes') return ouvrirSection(p.bouton, d.ecran);
+  if (d.type === 'tapis') return ouvrirTapisLibre(d.mode, { modele: p.modele, nom: p.nom, niveau: d.niveau, fin: (g) => finDefiNexus(id, g) });
+  ouvrirDuelMonde({ nom: p.nom, modele: p.modele, decor: d.reglement === 'plage' ? 'plage' : 'club', lieu: 'Nexus WBC · coach en ligne', reglements: [d.reglement], retour: 'Retour au Nexus',
+    prochain: () => ({ niveau: d.niveau, atouts: ATOUTS_MOYENS, style: d.style, texte: prime() }), fin: (g) => finDefiNexus(id, g) });
 }
 /** Malik depuis le Dojo du Nexus : s'il a assez lutté aujourd'hui, une petite fenêtre le dit (le duel ne s'ouvrirait pas). */
 function malikDepuisNexus(b: Batiment): void {
@@ -1034,6 +1095,8 @@ function agir(c: Choix, titre: string) {
     case 'nexusRapide': if (c.arg) fenetreRapideNexus(c.arg); return;
     case 'nexusEntrer': if (c.arg) entrerNexus(c.arg); return;
     case 'nexusSkins': return fenetreSkinsNexus();
+    case 'nexusVisite': return etapeNexus(Number(c.arg));
+    case 'nexusDefi': if (c.arg) defiNexus(c.arg); return;
     case 'nexus': if (c.arg && couche) { const b = LIEUX[REGLES.hall.online.nexus.lieu]?.objets.find((o) => o.id === c.arg); if (b) fenetreNexus(b); } return;
     case 'hall': oterPetite(); location.hash = '#hall'; return; // la piste de l'Île principale : retour au Hall d'accueil
     // Le parachute (14/12/2026) : l'ascenseur du toit de New York ; une quête annexe d'équipement ; changer de toile.
@@ -1399,8 +1462,47 @@ const ICONE_CLASSEUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="cur
 const ICONE_RUBAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="7.5" y="3" width="9" height="13" rx="1.5"/><rect x="2" y="6" width="3.5" height="8" rx="1" opacity=".55"/><rect x="18.5" y="6" width="3.5" height="8" rx="1" opacity=".55"/><rect x="4" y="19" width="16" height="2" rx="1"/></g></svg>';
 const filtresPresentoir = (o: Presentoir) => (o.filtres ?? []).map((f) => `<div class="mp-filtres" role="group" aria-label="${echap(f.nom)}">${f.choix.map((c) => `<button type="button" class="${c.on ? 'on' : ''}" data-mp-filtre="${echap(f.groupe)}" data-val="${echap(c.val)}" aria-pressed="${c.on}">${echap(c.nom)}</button>`).join('')}</div>`).join('');
 
+// Le champ « Chercher un nom » d'un présentoir (la Forge) : il s'applique quand on valide, pour ne pas fermer le clavier à
+// chaque lettre (le présentoir se redessine).
+const recherchePresentoir = (o: Presentoir) => (o.chercher ? `<div class="mp-recherche"><input type="search" data-mp-recherche value="${echap(o.recherche ?? '')}" placeholder="Chercher un nom" aria-label="Chercher une carte par son nom" enterkeyhint="search" autocomplete="off" spellcheck="false">${o.recherche ? '<button type="button" data-mp-effacer aria-label="Effacer la recherche">✕</button>' : ''}</div>` : '');
+function brancherRecherche(o: PresentoirOuvert, boite: HTMLElement) {
+  const champ = boite.querySelector<HTMLInputElement>('[data-mp-recherche]');
+  // Une seule fois : en redessinant, le champ retiré perd le focus et « change » repartirait pendant le retrait.
+  let fait = false;
+  const valider = (texte: string) => { if (fait || texte === (o.recherche ?? '')) return; fait = true; o.chercher?.(texte); ouvrirPresentoir(o.cle, 0); };
+  champ?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); valider(champ.value); } });
+  champ?.addEventListener('change', () => valider(champ.value));
+  boite.querySelector('[data-mp-effacer]')?.addEventListener('click', () => { jouer('pop'); valider(''); });
+}
+// Des filtres qui ne laissent rien : le haut du présentoir (filtres, recherche) et une phrase, pour changer de filtre.
+function fenetrePresentoirVide(o: PresentoirOuvert) {
+  if (!couche) return;
+  oterPetite();
+  signature = `presentoir-${o.cle}`;
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const voile = document.createElement('div'), boite = document.createElement('div');
+  voile.className = 'monde-voile mp-voile';
+  boite.className = 'monde-presentoir';
+  boite.setAttribute('role', 'dialog');
+  boite.setAttribute('aria-label', o.titre);
+  boite.innerHTML = `
+    <div class="mp-haut"><h2>${echap(o.titre)}</h2>
+      <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
+    ${filtresPresentoir(o)}${recherchePresentoir(o)}
+    <p class="mp-vide-filtres">${echap(o.videFiltres ?? '')}</p>
+    <div class="mp-pastilles">${o.pastilles}</div>`;
+  boite.querySelector('[data-mp-fermer]')?.addEventListener('click', () => (o.retour ? ouvrirPresentoir(o.retour) : fermerPetite()));
+  boite.querySelectorAll<HTMLElement>('[data-mp-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); o.filtrer?.(b.dataset.mpFiltre!, b.dataset.val!); ouvrirPresentoir(o.cle, 0); }));
+  brancherRecherche(o, boite);
+  voile.append(boite);
+  couche.append(voile);
+  petite = voile;
+}
+
 function fenetrePresentoir(o: PresentoirOuvert) {
   if (!couche) return;
+  if (!o.articles.length) return fenetrePresentoirVide(o);
   oterPetite();
   signature = `presentoir-${o.cle}`;
   petiteModale = true;
@@ -1420,8 +1522,8 @@ function fenetrePresentoir(o: PresentoirOuvert) {
       ${o.classeur ? `<button type="button" class="mp-aide-bouton mp-mode" data-mp-classeur aria-label="Voir en classeur">${ICONE_CLASSEUR}</button>` : ''}
       <button type="button" class="mp-aide-bouton" data-mp-aide aria-label="Explications" aria-expanded="${o.aideOuverte ? 'true' : 'false'}">?</button>
       <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
-    ${o.pub ? mentionPub(o.pub) : ''}${filtresPresentoir(o)}
-    ${o.articles.length > 1 && !o.filtres?.length ? '<p class="mp-consigne">Glisse pour choisir</p>' : ''}
+    ${o.pub ? mentionPub(o.pub) : ''}${filtresPresentoir(o)}${recherchePresentoir(o)}
+    ${o.articles.length > 1 && !o.filtres?.length && !o.chercher ? '<p class="mp-consigne">Glisse pour choisir</p>' : ''}
     <div class="mp-scene" data-mp-scene>${cote(v.avant, 'mp-avant')}${cote(v.apres, 'mp-apres')}<div class="mp-centre">${a.visuel}</div>
       ${v.avant !== null ? `<button type="button" class="mp-fleche mp-f-avant" data-mp-aller="${v.avant}" aria-label="Précédent">‹</button>` : ''}
       ${v.apres !== null ? `<button type="button" class="mp-fleche mp-f-apres" data-mp-aller="${v.apres}" aria-label="Suivant">›</button>` : ''}</div>
@@ -1437,6 +1539,7 @@ function fenetrePresentoir(o: PresentoirOuvert) {
   boite.querySelectorAll<HTMLElement>('[data-mp-aide]').forEach((b) => b.addEventListener('click', () => aller(v.rang, !o.aideOuverte)));
   boite.querySelector('[data-mp-fermer]')?.addEventListener('click', () => (o.retour ? ouvrirPresentoir(o.retour) : fermerPetite()));
   boite.querySelectorAll<HTMLElement>('[data-mp-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); o.filtrer?.(b.dataset.mpFiltre!, b.dataset.val!); ouvrirPresentoir(o.cle, 0); }));
+  brancherRecherche(o, boite);
   boite.querySelector('[data-mp-acheter]')?.addEventListener('click', () => o.acheter(a, v.rang));
   boite.querySelector('[data-mp-classeur]')?.addEventListener('click', () => { jouer('pop'); enClasseur[o.cle] = true; fenetreClasseur({ ...o, rang: v.rang, aideOuverte: false }); });
   // Glisser le doigt sur la scène : au suivant ou au précédent.
@@ -1755,7 +1858,7 @@ function ouvrirPresentoir(cle: string, rang?: number) {
   montrerPresentoir(cle, P0, rang);
 }
 function montrerPresentoir(cle: string, P: Presentoir, rang?: number) {
-  if (!P.articles.length) return ouvrirPetite({ nom: P.titre, texte: P.vide ?? 'Rien à voir ici pour l’instant.', choix: P.retour ? [{ nom: 'Retour', action: 'presentoir', arg: P.retour }] : [], modale: true });
+  if (!P.articles.length && !P.videFiltres) return ouvrirPetite({ nom: P.titre, texte: P.vide ?? 'Rien à voir ici pour l’instant.', choix: P.retour ? [{ nom: 'Retour', action: 'presentoir', arg: P.retour }] : [], modale: true });
   if (P.pub) noterVisiteStand(P.pub, 'monde');
   const suite = (achat: Achat, r: number): void => {
     if (typeof achat === 'string') return ouvrirPetite({ nom: P.titre, texte: achat, choix: [{ nom: 'Retour', action: 'presentoir', arg: cle }], modale: true });
@@ -2893,7 +2996,7 @@ function assurerMonde() {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
         ecrase: () => { jouer('pop'); noteMonde(REGLES.monde.toits.chute.mot); },
         ascenseur: () => jouer('pop'),
-        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); auNexus(c, id); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
+        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); auNexus(c, id); setTimeout(() => accueilNexus(id), 900); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         ouvrir: ouvrirDevant,
         action: surAction,
@@ -2919,6 +3022,7 @@ function assurerMonde() {
       // Aperçu seulement : se donner un booster (essais automatiques de la carte gagnée, Corentin, 08/12/2026).
       if (versionApercu) (window as unknown as { __booster?: () => void }).__booster = () => { const b = ouvrirBooster(S.collection, Math.random, 'classique'); sauver(S.collection); void recompenseSurPlace('paquet', { titre: 'Booster d’essai', boosters: [b] }); };
       // Aperçu seulement : ouvrir les fenêtres de la collection du monde (Carnet, fiche, Album, avis), pour les essais.
+      if (versionApercu) (window as unknown as { __presentoir?: (cle: string) => void }).__presentoir = (cle) => ouvrirPresentoir(cle); // essais de l'aperçu : la Forge…
       if (versionApercu) (window as unknown as { __collection?: unknown }).__collection = { carnet: ouvrirCarnet, fiche: ouvrirFicheCarnet, album: ouvrirAlbum, avis: ouvrirAvis, carte: () => ouvrirCarte('archipel'), etat: () => ({ carnet: S.collection.carnet, avis: S.collection.avis }) };
       // Aperçu seulement : faire avancer la quête mystère sans jouer les quêtes d'histoire (essais automatiques).
       if (versionApercu) (window as unknown as { __mystere?: (n: number) => unknown }).__mystere = (n) => { noterMystere(mystereDe(S.collection), 'histoireEpique', n); sauver(S.collection); rafraichirMonde(); return S.collection.mystere; };

@@ -4,6 +4,9 @@
 import { REGLES } from './config';
 
 const M = REGLES.monde.modeles;
+// Les personnages du Nexus WBC (Darius, les coachs en ligne) : leur modèle est rangé avec eux (REGLES.hall.online.nexus).
+const NX = REGLES.hall.online.nexus;
+const modeleNexus = (id: string): string | null => (id === NX.darius.id ? NX.darius.modele : NX.promeneurs.liste.find((p) => p.id === id)?.modele ?? null);
 
 /** L'identifiant réservé au joueur (ce n'est pas un personnage d'un lieu). */
 export const MODELE_JOUEUR = '@joueur';
@@ -22,7 +25,7 @@ export const PIECES_OBJET = ['Body', 'Door'] as const;
 /** Le modèle prévu pour un personnage, un objet ou le joueur ; null : il n'en a pas. */
 export function modelePrevu(id: string): string | null {
   if (id === MODELE_JOUEUR) return M.joueur;
-  return M.personnages[id] ?? M.objets[id]?.modele ?? null;
+  return M.personnages[id] ?? M.objets[id]?.modele ?? modeleNexus(id);
 }
 
 /**

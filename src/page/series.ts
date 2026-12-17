@@ -13,6 +13,9 @@ import { CARTES_NY, CARTES_SPECIALES, CHAMPIONS, LUTTEURS, RARETES_BEACH, SERIE_
 import { ID_ADVERSE, ID_PERSONNAGE } from './personnage';
 
 export type IdSerie = 'base' | 'personnage' | 'createurs' | 'noel' | 'classique' | 'marques' | 'grandchampion' | 'beach' | 'ny';
+// Ordre et noms courts des séries dans les boutons de filtre (Ma collection, Mon équipe, Fusion).
+export const SERIES_ORDRE: IdSerie[] = ['base', 'classique', 'createurs', 'noel', 'personnage', 'marques', 'beach', 'ny', 'grandchampion'];
+export const NOM_SERIE_FILTRE: Record<IdSerie, string> = { base: 'Base', personnage: 'Mon lutteur', createurs: 'Créateurs', noel: 'Noël', classique: 'Classique', marques: 'Marques', beach: 'Beach', ny: 'New York', grandchampion: 'Grand Champion' };
 export type IdStyle = 'noel';
 export const STYLES: IdStyle[] = ['noel'];
 export const SERIE_DU_STYLE: Record<IdStyle, IdSerie> = { noel: 'noel' };
