@@ -1289,3 +1289,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   rendre public) ; son adresse d'envoi d'images est bloquée depuis le conteneur (passer par un lien public Higgsfield).
 - Leçon : vérifier qu'une promesse du film (« il est juste là ») est vraie le jour de la sortie, et que le titre dit la
   vraie durée (« 15 min » prévu, film de 9 min 32).
+
+### 17/12/2026 (matin) · Studio WATW : modèles « court » et « carrousel »
+- Le modèle Vox 16:9 fait aussi le 9:16 (`format: 'vertical'`), sans changer le hors-série (vérifié au pixel près ;
+  seul un décalage de moins d'un pixel sur la carte). Option `glisse` (panoramique dans l'image).
+- Côté studio-watw : `modeles/court/court.py` (recette JSON → court vertical avec sous-titres automatiques calés sur les
+  pauses de la voix) et `modeles/carrousel/` (3 styles : fiche, carnet, planche ; JPEG 1080×1350). Premiers contenus :
+  2 courts (sumos, « tomber ») et 3 carrousels, tirés du hors-série, rien de programmé.
+- Leçons : en 9:16, garder le bas de l'écran libre (interface des réseaux) ; tampon à fond papier sinon illisible sur
+  photo ; titres de 18 signes par ligne au plus ; le script ne donne pas de règle pour la lutte inuite : pas inventée.

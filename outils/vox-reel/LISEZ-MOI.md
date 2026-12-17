@@ -112,3 +112,11 @@ pour faire tomber les images et les sous-titres pile sur les mots.
 - `caler.py voix.m4a <n° de bloc> TEXTE-A-LIRE.txt` : donne l'instant de début de chaque phrase d'un bloc, calé sur les
   pauses de la voix (sans transcription automatique). À affiner à l'écoute.
 - Exemple : `studio-watw/episodes/hs-luttes-du-monde/montage/ch02-turquie.js` (+ `-sons.json`).
+
+## Format vertical avec le modèle 16:9 (17/12/2026)
+`modele-vox-169.html` sait aussi faire du 9:16 : `format: 'vertical'` dans le plan (1080×1920 ; rendu avec
+`VOX_W=1080 VOX_H=1920`, valeurs par défaut de `rendu.cjs`). Titres, sous-titres, tampons et plaques sont replacés pour
+laisser libres le haut et le bas de l'écran (interface des Shorts / Reels / TikTok). Option `glisse: [x0, x1]` :
+panoramique horizontal dans l'image (utile pour parcourir une illustration 16:9 dans un cadre vertical).
+Sans `format`, rien ne change (hors-série vérifié au pixel près). Les courts du Studio WATW sont fabriqués par
+`studio-watw/modeles/court/court.py`, qui écrit le plan à partir d'une recette.

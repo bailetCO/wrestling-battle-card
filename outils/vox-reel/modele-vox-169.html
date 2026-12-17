@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
-<!-- Modèle « explainer » façon Vox, horizontal 1920×1080 (YouTube). Toute la vidéo est décrite par un plan (plans/xxx.js,
+<!-- Modèle « explainer » façon Vox : horizontal 1920×1080 (YouTube) par défaut, vertical 1080×1920 (Shorts, Reels,
+     TikTok) avec PLAN.format='vertical'. Toute la vidéo est décrite par un plan (plans/xxx.js,
      passé par ?plan=) ; window.render(t) dessine l'instant t (rendu image par image par rendre.cjs). -->
 <style>
 @font-face{font-family:Titre;src:url(fonts/archivo-black-latin-400-normal.woff2) format('woff2')}
@@ -16,12 +17,12 @@
 @font-face{font-family:Mono;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');font-weight:500}
 :root{--papier:#ece3cf;--encre:#151412;--jaune:#ffd23f;--rouge:#d23a2c;--mer:#c9dcdf}
 *{box-sizing:border-box;margin:0}
-html,body{width:1920px;height:1080px;overflow:hidden;background:var(--papier)}
+html,body{width:var(--W,1920px);height:var(--H,1080px);overflow:hidden;background:var(--papier)}
 #monde{position:absolute;inset:0;overflow:hidden}
 #fond,#grain,#vignette{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #grain{mix-blend-mode:multiply;opacity:.55}
 #vignette{background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(60,40,10,.28) 100%)}
-.calque{position:absolute;left:0;top:0;width:1920px;height:1080px;will-change:transform,opacity}
+.calque{position:absolute;left:0;top:0;width:var(--W,1920px);height:var(--H,1080px);will-change:transform,opacity}
 /* carte */
 #carte{position:absolute;left:0;top:0;transform-origin:0 0}
 #carte .pays,#carte .vu{fill:#d9ceb4}#carte .vu.allume{fill:#f2c53d}#carte .vu.ici{fill:var(--jaune)}
@@ -47,7 +48,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--papier)}
 .cite{position:absolute;left:80px;right:80px;font:italic 400 66px/1.32 Cite;color:var(--encre)}
 .cite .g{font-family:Titre;font-style:normal;font-size:180px;line-height:.6;color:var(--rouge);display:block;height:90px}
 .auteur{position:absolute;left:80px;font:700 34px Texte;color:#5b5243;letter-spacing:1px;text-transform:uppercase}
-.annot{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible}
+.annot{position:absolute;left:0;top:0;width:var(--W,1920px);height:var(--H,1080px);overflow:visible}
 .annot path{fill:none;stroke:var(--rouge);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
 .main{position:absolute;font:700 64px Main;color:var(--rouge);white-space:nowrap}
 #compteur{position:absolute;right:60px;top:120px;text-align:right;font:600 34px Mono;color:var(--encre);letter-spacing:2px}
@@ -73,19 +74,27 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--papier)}
 .schema text{font:400 46px Titre;fill:var(--encre);text-transform:uppercase}.schema text.m{font:700 58px Main;fill:var(--rouge);text-transform:none}.schema text.mo{font:600 34px Mono;fill:#5b5243;letter-spacing:3px}
 .schema .ent{position:absolute;left:50px;top:30px;font:600 30px Mono;letter-spacing:3px;color:#5b5243}
 /* vol d'un pays à l'autre */
-.vol{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible}
+.vol{position:absolute;left:0;top:0;width:var(--W,1920px);height:var(--H,1080px);overflow:visible}
 .vol path{fill:none;stroke:var(--rouge);stroke-width:7;stroke-linecap:round}
 .avion{position:absolute;font:400 64px Texte;color:var(--encre);transform:translate(-50%,-50%)}
 .etq2{position:absolute;font:600 34px Mono;color:#fff;background:var(--encre);padding:8px 16px 6px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-160%)}
 /* sous-titres */
 #st{position:absolute;left:200px;right:200px;top:950px;text-align:center;font:800 40px/1.42 Texte;color:#fff}
 #st span{background:rgba(21,20,18,.86);padding:2px 16px 6px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* vertical 9:16 : marges hautes et basses laissées libres pour l'interface des Shorts / Reels / TikTok */
+body.vertical .titre{left:60px;right:50px;top:250px;font-size:76px}
+body.vertical #st{left:60px;right:60px;top:1430px;font:800 54px/1.4 Texte}
+body.vertical .plaque{font-size:32px}
+body.vertical .tampon{font-size:66px;border-width:10px;padding:14px 30px;background:rgba(250,247,240,.92);-webkit-mask-image:none!important;mask-image:none!important}
+body.vertical .tampon small{font-size:30px}
 </style></head><body>
 <div id="monde"><canvas id="fond" width="1920" height="1080"></canvas><div id="scene"></div><canvas id="grain" width="960" height="540"></canvas><div id="vignette"></div><div id="st"></div></div>
 <script>document.write('<script src="'+(new URLSearchParams(location.search).get('plan')||'plans/essai.js')+'"><\/script>')</script>
 <script>if(window.PLAN&&PLAN.carte)document.write('<script src="'+PLAN.carte+'"><\/script>')</script>
 <script>
-const W=1920,H=1080,FPS=30;
+const V=(window.PLAN&&window.PLAN.format)==='vertical', W=V?1080:1920, H=V?1920:1080, FPS=30;
+document.documentElement.style.setProperty('--W',W+'px');document.documentElement.style.setProperty('--H',H+'px');if(V)document.body.classList.add('vertical');
+{const f=document.getElementById('fond');f.width=W;f.height=H;const g=document.getElementById('grain');g.width=W/2;g.height=H/2}
 const q=new URLSearchParams(location.search);
 // ---------- outils ----------
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lin=(t,a,b)=>cl((t-a)/(b-a));
@@ -100,7 +109,7 @@ const bruit=(t,f,s)=>Math.sin(t*f+s)*.6+Math.sin(t*f*2.3+s*1.7)*.4;
  for(let i=0;i<260;i++){const ox=r()*W,oy=r()*H,g=x.createRadialGradient(ox,oy,0,ox,oy,60+r()*260);const a=r()*.04;g.addColorStop(0,`rgba(${r()<.5?'120,95,55':'255,250,235'},${a})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
  for(let i=0;i<5200;i++){x.strokeStyle=`rgba(90,70,40,${.03+r()*.06})`;x.lineWidth=.6+r()*.9;const px=r()*W,py=r()*H,a=r()*Math.PI,l=4+r()*22;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*l*.5+r()*4,py+Math.sin(a)*l*.5+r()*4,px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}
  const im=x.getImageData(0,0,W,H),d=im.data;for(let i=0;i<d.length;i+=4){const n=(r()-.5)*14;d[i]+=n;d[i+1]+=n;d[i+2]+=n}x.putImageData(im,0,0)})();
-const GRAINS=[0,1,2,3].map(k=>{const c=document.createElement('canvas');c.width=960;c.height=540;const x=c.getContext('2d'),im=x.createImageData(960,540),d=im.data,r=rng(100+k);
+const GRAINS=[0,1,2,3].map(k=>{const c=document.createElement('canvas');c.width=W/2;c.height=H/2;const x=c.getContext('2d'),im=x.createImageData(W/2,H/2),d=im.data,r=rng(100+k);
  for(let i=0;i<d.length;i+=4){const v=200+r()*55;d[i]=v;d[i+1]=v*.98;d[i+2]=v*.94;d[i+3]=255}x.putImageData(im,0,0);return c});
 const encre=(()=>{const c=document.createElement('canvas');c.width=400;c.height=200;const x=c.getContext('2d'),r=rng(3);x.fillStyle='rgba(0,0,0,.92)';x.fillRect(0,0,400,200);x.globalCompositeOperation='destination-out';
  for(let i=0;i<500;i++){x.fillStyle=`rgba(0,0,0,${.5+r()*.5})`;x.beginPath();x.arc(r()*400,r()*200,.4+r()*1.6,0,7);x.fill()}x.globalCompositeOperation='xor';return c.toDataURL()})();
@@ -118,14 +127,14 @@ for(const p of PLAN.plans){
  const r=rng(p.a*1000|0);
  p.rot=p.rot??((r()-.5)*3.2);
  if(p.type==='photo'||p.type==='citation'){
-  const w=p.w||1180,h=p.h||Math.round(w*9/16),y=p.y||(p.type==='citation'?120:250),x0=p.x!=null?p.x-w/2:(W-w)/2;
+  const w=p.w||(V?W-140:1180),h=p.h||Math.round(w*9/16),y=p.y||(p.type==='citation'?120:(V?560:250)),x0=p.x!=null?p.x-w/2:(W-w)/2;
   p.el=el(`<div class="photo" style="left:${x0-16}px;top:${y}px;width:${w+32}px;height:${h+32}px">${cadreHTML(p)}
    <div class="scotch" style="left:-50px;top:-22px;transform:rotate(-28deg)"></div><div class="scotch" style="right:-52px;top:-18px;transform:rotate(31deg)"></div></div>`);
   p.ph=p.el.querySelector('.photo');p.im=p.el.querySelector('img');p.box={x:x0,y:y+16,w,h};
  }
- if(p.type==='liste'){const y=p.y||560;
-  p.el=el(`<div class="fiche" style="left:${(W-1180)/2}px;top:${y}px;width:1180px"><div class="ent">${p.entete}</div>${p.items.map(it=>`<div class="li"><span>${it}${it===p.barre?'<svg class="trait" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0,13 C25,9 55,15 100,7"/></svg>':''}</span></div>`).join('')}</div>`);
-  p.ph=p.el.querySelector('.fiche');p.lis=[...p.el.querySelectorAll('.li')];p.box={x:(W-1180)/2,y,w:1180,h:640};
+ if(p.type==='liste'){const y=p.y||560,FW=V?W-120:1180;
+  p.el=el(`<div class="fiche" style="left:${(W-FW)/2}px;top:${y}px;width:${FW}px"><div class="ent">${p.entete}</div>${p.items.map(it=>`<div class="li"><span>${it}${it===p.barre?'<svg class="trait" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0,13 C25,9 55,15 100,7"/></svg>':''}</span></div>`).join('')}</div>`);
+  p.ph=p.el.querySelector('.fiche');p.lis=[...p.el.querySelectorAll('.li')];p.box={x:(W-FW)/2,y,w:FW,h:640};
   p.tr=p.el.querySelector('.trait path');if(p.tr){p.trL=100;p.tr.style.strokeDasharray=112;p.tr.style.strokeDashoffset=112}}
  if(p.type==='carnet'){p.el=el(`<div class="carnet" style="top:${p.y||600}px"><div class="page"><div class="marge"></div><div class="date">${p.date||''}</div><div class="ecrit"><span class="t"></span><span class="ajout"></span></div></div></div>`);
   p.ph=p.el.querySelector('.carnet');p.ct=p.el.querySelector('.t');p.ca=p.el.querySelector('.ajout');p.box={x:90,y:p.y||600,w:900,h:760}}
@@ -138,12 +147,12 @@ for(const p of PLAN.plans){
  if(p.tampon){const [tx,an]=p.tampon;p.ta=el(`<div class="tampon" style="right:${p.tamponX??70}px;top:${p.tamponY??((p.box?p.box.y:300)-50)}px;-webkit-mask-image:url(${encre});mask-image:url(${encre});mask-size:cover">${tx}<small>${an}</small></div>`);p.taEl=p.ta.querySelector('.tampon')}
  if(p.annot){const A=p.annot,cx=p.box.x+A.x*p.box.w,cy=p.box.y+A.y*p.box.h,rx=A.r*p.box.w,ry=A.r*p.box.w*.82;
   const d=`M${cx+rx*.9},${cy-ry*.55} C${cx+rx*1.25},${cy+ry*.6} ${cx+rx*.2},${cy+ry*1.12} ${cx-rx*.55},${cy+ry*.92} C${cx-rx*1.3},${cy+ry*.6} ${cx-rx*1.05},${cy-ry*.9} ${cx-rx*.1},${cy-ry*1.05} C${cx+rx*.6},${cy-ry*1.15} ${cx+rx*1.15},${cy-ry*.7} ${cx+rx*.98},${cy-ry*.12}`;
-  p.an=el(`<svg class="annot" viewBox="0 0 1920 1080"><path d="${d}"/></svg><div class="main" style="left:${A.tx??cx+rx*.7}px;top:${A.ty??cy-ry*1.1-110}px;transform:rotate(-6deg)">${A.txt}</div>`);
+  p.an=el(`<svg class="annot" viewBox="0 0 ${W} ${H}"><path d="${d}"/></svg><div class="main" style="left:${A.tx??cx+rx*.7}px;top:${A.ty??cy-ry*1.1-110}px;transform:rotate(-6deg)">${A.txt}</div>`);
   p.anPath=p.an.querySelector('path');p.anL=p.anPath.getTotalLength();p.anPath.style.strokeDasharray=p.anL;p.anTxt=p.an.querySelector('.main')}
  if(p.type==='citation'){p.ci=el(`<div class="cite" style="top:${p.box.y+p.box.h+70}px"><span class="g">“</span>${p.texte.replace(/\[(.+?)\]/g,'<span class="hl"><i></i>$1</span>')}</div>
    <div class="auteur" style="top:${p.box.y+p.box.h+80+p.hTexte}px">${p.auteur||''}</div>`)}
  if(p.type==='vol'){if(!CARTE)CARTE=el(`<div id="fondcarte"></div><div id="carte"></div><div id="etiqs"></div><div id="compteur"><b>0</b>PAYS</div>`);
-  p.el=el(`<svg class="vol" viewBox="0 0 1920 1080"><path d=""/></svg><div class="avion">✈</div><div class="etq2 e1"></div><div class="etq2 e2"></div>`);
+  p.el=el(`<svg class="vol" viewBox="0 0 ${W} ${H}"><path d=""/></svg><div class="avion">✈</div><div class="etq2 e1"></div><div class="etq2 e2"></div>`);
   p.vp=p.el.querySelector('path');p.av=p.el.querySelector('.avion');p.e1=p.el.querySelector('.e1');p.e2=p.el.querySelector('.e2')}
  if(p.type==='carte'&&!CARTE){CARTE=el(`<div id="fondcarte"></div><div id="carte"></div><div id="etiqs"></div><div id="compteur"><b>0</b>PAYS</div>`)}
  if(p.type==='fin'){p.el=el(`<div style="position:absolute;left:70px;right:70px;top:${p.finY||560}px">
@@ -166,15 +175,15 @@ function rendCarte(p,t){
  let cx=a.x+(b.x-a.x)*e, cy=a.y+(b.y-a.y)*e;
  if(Math.abs(b.x-a.x)>CJ.W*.55){cx=e<.5?a.x+(CJ.W-a.x)*e*2:b.x-(b.x)*(1-e)*2}
  let s=p.zoom||1.9; if(p.dezoom){const z=eio(lin(t,p.b-p.dezoom-.6,p.b-.4));s=s+(0.34-s)*z;cx=cx+(CJ.W*.47-cx)*z;cy=cy+(CJ.H*.5-cy)*z}
- const yc=p.centreY||560;
- c.style.transform=`translate(${960-cx*s}px,${yc-cy*s}px) scale(${s})`;
+ const yc=p.centreY||(V?860:560);
+ c.style.transform=`translate(${W/2-cx*s}px,${yc-cy*s}px) scale(${s})`;
  c.querySelectorAll('.seg').forEach((sg,j)=>{const jj=j-k[0];const v=jj<0?1:jj>i?0:jj<i?1:cl(fr*1.15);sg.style.strokeDashoffset=SEGL[j]*(1-v);sg.style.strokeWidth=9/Math.max(s,.6)*1.6});
  const allumes=new Set(),ici=new Set();
  CJ.pts.forEach((pt,j)=>{const ep=c.querySelector('#e'+j),et=document.getElementById('t'+j);const jj=j-k[0];
   const arr=jj<0?1:jj===0?lin(t,p.a,p.a+.4):jj<=i?1:jj===i+1?lin(fr,.82,1):0;
   ep.style.opacity=arr>0?1:0;ep.setAttribute('transform',`translate(${pt.x},${pt.y}) scale(${back(cl(arr))*(1.4/Math.max(s,.6))})`);
   const vis=(jj===i+1&&fr>.85)||(jj===i&&fr<.55);
-  et.style.opacity=vis&&!p.dezoomActif?1:0;et.style.left=(960-cx*s+pt.x*s)+'px';et.style.top=(yc-cy*s+pt.y*s)+'px';
+  et.style.opacity=vis&&!p.dezoomActif?1:0;et.style.left=(W/2-cx*s+pt.x*s)+'px';et.style.top=(yc-cy*s+pt.y*s)+'px';
   if(arr>=.5&&pt.id){allumes.add(pt.id);if(jj===i+1||(jj===i&&fr<.55))ici.add(pt.id)}});
  let zf=p.dezoom?eio(lin(t,p.b-p.dezoom-.6,p.b-.4)):0;
  const autres=[...c.querySelectorAll('.vu')].filter(x=>!allumes.has(x.dataset.id));
@@ -190,14 +199,14 @@ function rendVol(p,t){
  const u=eio(lin(t,p.a+.2,p.b-.5));
  const d=Math.hypot(B.x-A.x,B.y-A.y), sMax=p.zoom||1.8, sMin=Math.max(.42,Math.min(sMax,1300/(d+250)));
  const s=sMax+(sMin-sMax)*Math.sin(Math.PI*u);
- const cx=A.x+(B.x-A.x)*u, cy=A.y+(B.y-A.y)*u, yc=p.centreY||600;
- c.style.transform=`translate(${960-cx*s}px,${yc-cy*s}px) scale(${s})`;
+ const cx=A.x+(B.x-A.x)*u, cy=A.y+(B.y-A.y)*u, yc=p.centreY||(V?860:600);
+ c.style.transform=`translate(${W/2-cx*s}px,${yc-cy*s}px) scale(${s})`;
  c.querySelectorAll('.seg').forEach((sg,j)=>{sg.style.strokeDashoffset=SEGL[j]});
  c.querySelectorAll('.ep').forEach(e=>e.style.opacity=0);
  c.querySelectorAll('.vu').forEach(x=>{x.classList.toggle('allume',x.dataset.id===A.id||(x.dataset.id===B.id&&u>.6));x.classList.toggle('ici',x.dataset.id===B.id&&u>.85)});
  document.querySelectorAll('.etiq').forEach(e=>e.style.opacity=0);
  const cpt=document.querySelector('#compteur');if(cpt)cpt.style.opacity=0;document.getElementById('fondcarte').style.opacity=1;
- const P=q=>[960-cx*s+q.x*s, yc-cy*s+q.y*s], [ax,ay]=P(A), [bx,by]=P(B);
+ const P=q=>[W/2-cx*s+q.x*s, yc-cy*s+q.y*s], [ax,ay]=P(A), [bx,by]=P(B);
  const mx=(ax+bx)/2, my=Math.min(ay,by)-Math.max(120,Math.hypot(bx-ax,by-ay)*.25);
  p.vp.setAttribute('d',`M${ax},${ay} Q${mx},${my} ${bx},${by}`);
  const L=p.vp.getTotalLength(), prog=eio(lin(t,p.a+.3,p.b-.4)), pt=p.vp.getPointAtLength(L*prog);
@@ -234,6 +243,7 @@ window.render=function(t){
    if(p.im){const z=p.zoom||[1,1.08],zz=z[0]+(z[1]-z[0])*lin(t,p.a,p.zoomFin||p.b);const fx=p.foyer?p.foyer[0]*100:50,fy=p.foyer?p.foyer[1]*100:50;
    if(p.frames){const k=Math.min(p.frames.length-1,Math.floor(tl*FPS));const u=p.frames[k];if(p.im.getAttribute('src')!==u)p.im.setAttribute('src',u)}
    const pan=p.pan?(p.pan[0]+(p.pan[1]-p.pan[0])*eio(lin(t,p.a,p.b))):0;
+   if(p.glisse){p.im.style.objectPosition=`${p.glisse[0]+(p.glisse[1]-p.glisse[0])*eio(lin(t,p.a,p.b))}% ${fy}%`}  // panoramique dans l'image (format vertical)
    p.im.style.transformOrigin=`${fx}% ${fy}%`;p.im.style.transform=`translateX(${pan}%) scale(${zz})`}}
   if(p.traits){const n=p.traits.length;p.traits.forEach(([x,L],i)=>{const a0=x.dataset.a!=null?p.a+ +x.dataset.a:p.a+.45+(p.traceD??1.6)*i/Math.max(1,n);x.style.strokeDashoffset=L*(1-eo(entree(t,a0,.5)))});
    p.morceaux.forEach(m=>{const a0=+(m.dataset.a||0);m.style.opacity=entree(t,p.a+.5+a0,.25)})}
