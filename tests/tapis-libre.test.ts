@@ -7,10 +7,11 @@ import type { Hasard } from '../src/moteur/hasard';
 import { boudins } from '../src/moteur/corps-solides';
 import { dureeClip, imageClip, versionsDe, type Version } from '../src/moteur/clip-a-deux';
 import {
-  ATTAQUES, PROJECTIONS, avancer, bassinsClip, chanceAttaque, chancePreparer, chuteDe, clipPour, conseil, coupDEnvoi, curseurSol, dansLaZone, distance, dureeScene, elanClip, gesteDuBouton, grandePrete,
+  ATTAQUES, PROJECTIONS, avancer, bassinsClip, capVers, chanceAttaque, chancePreparer, chuteDe, clipPour, conseil, coupDEnvoi, curseurSol, dansLaZone, distance, dureeScene, elanClip, gesteDuBouton, grandePrete,
   horlogeScene, margeBord, peutLancer, placesScene, tapisNeuf, zoneEndurance, zoneSol, type Commande, type EtatTapis, type Evenement, type Qui,
 } from '../src/moteur/tapis-libre';
 import { atoutsIA, NIVEAUX_TAPIS } from '../src/moteur/tapis-libre-ia';
+import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, type Guide } from '../src/moteur/tapis-libre-guide';
 import { combatRobot, ROBOTS, serie } from '../src/moteur/tapis-libre-robots';
 
 const C = REGLES.combat3d.tapisLibre, PAS = 1 / 60, RIEN: Commande = { x: 0, z: 0 };
@@ -113,7 +114,7 @@ test('le bouton Projection : chaque projection à son tour ; la ceinture arrièr
   const e = face(1.2), h = toujours(0.99), vues: string[] = [];
   for (let n = 0; n < C.boutons.projections.length; n++) { const g = gesteDuBouton(e, 0, 'projection')!; vues.push(g); echange(e, g, h); finScene(e, h); e.l[0].pos = { x: -0.6, z: 0 }; e.l[1].pos = { x: 0.6, z: 0 }; e.l[0].recharge = 0; e.l[0].equilibre = 100; e.phase = 'debout'; e.replace = null; }
   assert.deepEqual(vues, [...C.boutons.projections]); assert.equal(gesteDuBouton(e, 0, 'projection'), C.boutons.projections[0]);
-  e.l[1].ouvert = 1; e.l[1].ouvertPar = 'tirade'; assert.equal(gesteDuBouton(e, 0, 'projection'), 'ceinture-arriere');
+  e.l[1].ouvert = 1; e.l[1].ouvertPar = 'tirade'; e.l[1].dos = true; assert.equal(gesteDuBouton(e, 0, 'projection'), 'ceinture-arriere');
   e.l[0].grande = C.grande.max; assert.equal(gesteDuBouton(e, 0, 'projection'), 'arrache');
   for (const p of PROJECTIONS) assert.ok(peutLancer(face(1.2), 0, p) && !peutLancer(face(2), 0, p), p);
 });
@@ -197,8 +198,9 @@ test('la feinte réussie : l’autre mord, il perd l’équilibre, reste figé e
 test('la tirade de bras, de près : l’autre passe devant, déséquilibré ; la ceinture arrière suit, avec plus de chances', () => {
   const e = face(1.4), h = toujours(0);
   geste(e, 0, 'tirade', h); jusqua(e, h, (x) => x.phase === 'scene'); assert.equal(e.scene!.action, 'poussee-bras'); assert.equal(e.l[1].equilibre, 100 + C.equilibre.tirade);
+  assert.ok(e.l[1].dos && e.l[1].ouvert > 0, 'on peut passer dans son dos');
   finScene(e, h); assert.ok(e.phase === 'debout' || e.phase === 'replace'); assert.deepEqual(e.score, [0, 0]);
-  const f = face(1.2), sans = chanceAttaque(f, 0, 'ceinture-arriere'); f.l[1].ouvert = 1; f.l[1].ouvertPar = 'tirade';
+  const f = face(1.2), sans = chanceAttaque(f, 0, 'ceinture-arriere'); f.l[1].ouvert = 1; f.l[1].ouvertPar = 'tirade'; f.l[1].dos = true;
   assert.ok(Math.abs(chanceAttaque(f, 0, 'ceinture-arriere') - sans - C.ouvert.chance - C.ouvert.enchainement) < 1e-9);
   assert.ok(Math.abs(chanceAttaque(f, 0, 'tour-de-hanche') - C.attaques['tour-de-hanche'].chance - C.ouvert.chance) < 1e-9);
 });
@@ -233,7 +235,7 @@ test('les voyants : chaque bouton a la couleur de sa chance ; gris quand le gest
 test('les conseils : préparer d’abord, attaquer quand il est ouvert, la Grande Prise, le bord, la fatigue', () => {
   const e = face(1.4); assert.equal(conseil(e, 0).bouton, 'preparer'); assert.equal(conseil(e, 0).phrase, 'Tire son bras, puis attaque');
   assert.equal(conseil(face(1), 0).phrase, 'Claque sa tête, puis attaque'); assert.equal(conseil(face(2.2), 0).phrase, 'Feinte, puis attaque');
-  e.l[1].equilibre = 40; e.l[1].ouvert = 1; e.l[1].ouvertPar = 'tirade'; const c = conseil(e, 0); assert.ok(c.bouton === 'jambes' || c.bouton === 'projection'); assert.equal(c.phrase, 'Il est ouvert : attaque !');
+  e.l[1].equilibre = 40; e.l[1].ouvert = 1; e.l[1].ouvertPar = 'tirade'; e.l[1].dos = true; const c = conseil(e, 0); assert.ok(c.bouton === 'jambes' || c.bouton === 'projection'); assert.equal(c.phrase, c.bouton === 'projection' ? 'Passe dans son dos !' : 'Il est ouvert : attaque !');
   const g = face(1.2); g.l[0].grande = C.grande.max; assert.equal(conseil(g, 0).bouton, 'projection'); const g2 = face(2.5); g2.l[0].grande = C.grande.max; assert.equal(conseil(g2, 0).phrase, 'Grande Prise prête : approche-toi');
   const b = face(1.4); b.l[0].pos = { x: 3.6, z: 0 }; b.l[1].pos = { x: 2.2, z: 0 }; assert.ok(margeBord(b.l[0]) < C.conseil.bordM); assert.match(conseil(b, 0).phrase, /bord/);
   const f = face(1.4); f.l[0].endurance = 10; assert.match(conseil(f, 0).phrase, /souffle/);
@@ -255,6 +257,22 @@ test('expert : bloquer arrête une projection ; au dernier moment : contre ; la 
   const g = face(1.2); echange(g, 'tour-de-hanche', h, 'sprawl'); assert.equal(g.scene!.version, 'reussie');
   const i = face(); echange(i, 'double-jambe', toujours(C.defense.postJambes - 0.01), 'post'); assert.equal(i.scene!.version, 'bloquee');
   const k = face(); echange(k, 'double-jambe', suite(0.9, 0), 'post'); assert.equal(k.scene!.version, 'reussie');
+});
+test('expert : sprawler sur une feinte offre son dos (la projection de l’autre devient la ceinture arrière) ; bloquer dessus, non', () => {
+  const e = face(2), h = toujours(0.99);
+  geste(e, 0, 'feinte', h); const ev = geste(e, 1, 'sprawl', h); assert.ok(ev.some((x) => x.texte === 'Feinte !'));
+  assert.ok(e.l[1].dos && e.l[1].ouvert > 0); assert.equal(gesteDuBouton(e, 0, 'projection'), 'ceinture-arriere');
+  e.l[0].pos = { x: -0.2, z: 0 }; jusqua(e, h, (x) => x.l[0].recharge <= 0); assert.equal(conseil(e, 0).phrase, 'Passe dans son dos !'); assert.equal(conseil(e, 0).bouton, 'projection');
+  jusqua(e, h, (x) => x.l[1].ouvert === 0); assert.ok(!e.l[1].dos);
+  const f = face(2); geste(f, 0, 'feinte', h); geste(f, 1, 'post', h); assert.ok(f.l[1].ouvert > 0 && !f.l[1].dos);
+  // Après la feinte aussi, pendant un court instant.
+  const g = face(2); geste(g, 0, 'feinte', h); jusqua(g, h, (x) => !x.l[0].geste); geste(g, 1, 'sprawl', h); assert.ok(g.l[1].dos);
+});
+test('expert : un lutteur qui défend à la main ne mord à une feinte que s’il défend dessus', () => {
+  const e = tapisNeuf({ manuel: [false, true] }), h = toujours(0); e.l[0].pos = { x: -1, z: 0 }; e.l[1].pos = { x: 1, z: 0 };
+  geste(e, 0, 'feinte', h); jusqua(e, h, (x) => !x.l[0].geste); assert.equal(e.l[1].ouvert, 0); assert.equal(e.l[1].equilibre, 100);
+  // Les autres pré-actions, elles, passent selon leur chance.
+  const f = tapisNeuf({ manuel: [false, true] }); f.l[0].pos = { x: -0.5, z: 0 }; f.l[1].pos = { x: 0.5, z: 0 }; geste(f, 0, 'snap', h); jusqua(f, h, (x) => x.phase === 'scene'); assert.ok(f.l[1].ouvert > 0);
 });
 test('expert : défendre sur une feinte, c’est mordre à coup sûr ; le sprawl à vide coûte de l’équilibre ; bloquer de près repousse', () => {
   const e = face(2), h = toujours(0.99);
@@ -409,4 +427,45 @@ test('les niveaux : un débutant gagne presque toujours au niveau 1, une fois su
   assert.ok(c[0].victoires >= 0.9, `conseils, niveau 1 : ${c[0].victoires}`);
   assert.ok(b[0].victoires >= 0.9 && b[1].victoires >= 0.7 && b[2].victoires >= 0.4 && b[2].victoires <= 0.8 && b[0].victoires >= b[2].victoires, `bon : ${b.map((x) => x.victoires)}`);
   for (const s of [...d, ...c]) assert.ok(s.dureeS >= 80, `durée ${s.dureeS}`);
+});
+
+// ---------- Le premier combat guidé ----------
+test('l’entraînement : dix étapes, chacune avec sa phrase courte et son bouton', () => {
+  assert.equal(ETAPES.length, 10); assert.deepEqual(ETAPES.map((x) => x.id), ['bouger', 'preparer', 'jambes', 'sol', 'retour', 'pres', 'projection', 'sol2', 'defense', 'fin']);
+  for (const x of ETAPES) assert.ok(x.texte.length >= 30 && x.texte.length <= 125, `${x.id} : ${x.texte.length} lettres`);
+  assert.deepEqual(ETAPES.filter((x) => x.bouton === null).map((x) => x.id), ['retour', 'fin']);
+});
+/** Un joueur qui fait ce que la bulle demande : il touche le bouton entouré d'or, s'approche s'il le faut, vise la jauge. */
+function suivreLeGuide(e: EtatTapis, g: Guide, max = 200, precision = 1) {
+  const vues: string[] = [ETAPES[g.rang].id]; let t = 0, dedans = false;
+  for (; t < max && !g.fini; t += PAS) {
+    const b = ETAPES[g.rang].bouton, d = distance(e), c: Commande = { x: 0, z: 0 };
+    if (e.phase === 'sol') { const z = dansLaZone(e, 0), entree = z && !dedans; dedans = z; if (b === 'sol' && entree && precision > 0 && peutLancer(e, 0, 'sol')) c.geste = 'sol'; }
+    else if (e.phase === 'debout') {
+      const veut = b === 'projection' || ETAPES[g.rang].id === 'pres' ? 1.4 : 2.1, pas = Math.max(-1, Math.min(1, (d - veut) * 2)), cap = capVers(e, 0); c.x = Math.sin(cap) * pas; c.z = Math.cos(cap) * pas;
+      if (b === 'jambes' || b === 'projection' || b === 'preparer') { const id = gesteDuBouton(e, 0, b); if (Math.abs(d - veut) < 0.3 && peutLancer(e, 0, id)) c.geste = id; }
+    }
+    const h = hasardGuide(g), ev = avancer(e, PAS, [c, commandePartenaire(g, e)], h);
+    if (avancerGuide(g, e, ev, PAS) && !g.fini) vues.push(ETAPES[g.rang].id);
+    assert.notEqual(e.phase, 'fin', 'un entraînement ne se gagne pas');
+  }
+  return { vues, t };
+}
+test('l’entraînement : un joueur qui suit la bulle va au bout, dans l’ordre, en moins de deux minutes ; le chrono ne descend pas', () => {
+  const e = tapisNeuf(), g = guideNeuf(e); coupDEnvoi(e);
+  assert.ok(distance(e) > 3, 'ils partent loin l’un de l’autre : il faut marcher');
+  const { vues, t } = suivreLeGuide(e, g);
+  assert.ok(g.fini, `arrêté à « ${ETAPES[g.rang].id} »`); assert.deepEqual(vues, ETAPES.map((x) => x.id)); assert.ok(t < 120, `${t} s`);
+  assert.equal(e.temps, 180); assert.ok(e.score[0] >= 4 && e.score[1] === 0);
+});
+test('l’entraînement : le partenaire attend ; ses gestes ne passent pas, ceux du joueur passent', () => {
+  const e = tapisNeuf(), g = guideNeuf(e);
+  for (const id of ['bouger', 'preparer', 'jambes', 'pres', 'projection']) { g.rang = ETAPES.findIndex((x) => x.id === id); assert.deepEqual(commandePartenaire(g, e), { x: 0, z: 0 }, id); assert.equal(hasardGuide(g)(), 0, id); }
+  g.rang = ETAPES.findIndex((x) => x.id === 'defense'); assert.equal(hasardGuide(g)(), 0.99); g.depuis = 3; g.attaqueDans = 0; e.l[0].pos = { x: -0.9, z: 0 }; e.l[1].pos = { x: 0.9, z: 0 };
+  assert.ok(commandePartenaire(g, e).geste, 'à l’étape de la défense, il attaque');
+});
+test('l’entraînement : un retournement raté au sol ne bloque pas : on reprend l’attaque', () => {
+  const e = tapisNeuf(), g = guideNeuf(e); coupDEnvoi(e);
+  const { vues } = suivreLeGuide(e, g, 60, 0);
+  assert.ok(vues.filter((x) => x === 'jambes').length >= 2 && vues.includes('sol') && !vues.includes('retour'), vues.join(' '));
 });

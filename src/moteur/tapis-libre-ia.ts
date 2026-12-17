@@ -42,6 +42,7 @@ export function commandeIA(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, d
     // Il choisit son bouton : la Grande Prise s'il l'a, une projection quand l'autre est très déséquilibré, sinon les jambes le plus
     // souvent. Il s'approche à sa distance ; il prépare d'abord (selon son niveau), puis il part.
     if (!m.projet) { m.projet = grandePrete(moi) || h() < (lui.equilibre < 55 ? 0.55 : 0.2) ? 'projection' : 'jambes'; m.prepare = !occasion && !grandePrete(moi) && h() < N.prepare; }
+    if (lui.ouvert > 0 && lui.dos) m.projet = 'projection'; // il peut passer dans le dos : la ceinture arrière
     veut = m.projet === 'projection' ? 1.3 : 1.75;
     if (m.prepare) {
       const g = gesteDuBouton(e, j, 'preparer');
