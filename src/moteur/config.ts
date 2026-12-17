@@ -2579,6 +2579,9 @@ export const REGLES = {
       } as Record<string, { lutteur: string; lutteuse: string }>,
       tenueDefaut: 'base',
       tenueParAventure: { sbh: 'plage', usa: 'sport', jap: 'base' } as Record<string, string>,
+      // Le casier « Mes tenues » reprend la main (Corentin, QCM du 17/12/2026) : une tenue choisie au casier s'impose
+      // partout ; la tenue d'aventure du casier (celle du début, absente d'ici) veut dire « rien choisi » : la tenue suit le monde.
+      tenueDuCasier: { sport: 'sport', beach: 'plage' } as Record<string, string>,
       aventureParCarte: { newyork: 'usa' } as Record<string, string>,
       aventureDefaut: 'sbh',
       personnages: {

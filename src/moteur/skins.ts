@@ -59,8 +59,8 @@ export function porterSkin(sauve: string | undefined, id: string | null, c: Cont
 }
 
 /** Le modèle 3D du joueur : celui de son skin, sinon l'aventurier ou l'aventurière dans la tenue de la carte (`carte` : carteDuLieu). */
-export const modeleDuJoueur = (sauve: string | undefined, c: ContexteSkins, carte?: string | null): string =>
-  skinPorte(sauve, c)?.modele ?? modeleAventurier(c.avatar, carte);
+export const modeleDuJoueur = (sauve: string | undefined, c: ContexteSkins, carte?: string | null, casier?: string | null): string =>
+  skinPorte(sauve, c)?.modele ?? modeleAventurier(c.avatar, carte, casier);
 
 /** L'image du skin à l'écran (dossier public) : le visage peint de la personne. */
 export const imageSkin = (s: Skin): string => S.images[s.personne] ?? S.image.replace('{personne}', s.personne);

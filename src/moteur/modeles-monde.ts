@@ -45,9 +45,10 @@ export function carteDuLieu(id: string | null | undefined, lieux: Readonly<Recor
  * Le personnage du joueur sans skin : l'aventurier ou l'aventurière (son choix du début ; pas encore choisi : l'aventurier),
  * dans la tenue de l'aventure où il se trouve (`carte` : voir carteDuLieu ; l'archipel par défaut), sinon la tenue de base.
  */
-export function modeleAventurier(avatar: 'lutteur' | 'lutteuse' | undefined, carte?: string | null): string {
+export function modeleAventurier(avatar: 'lutteur' | 'lutteuse' | undefined, carte?: string | null, casier?: string | null): string {
   const aventure = M.aventureParCarte[carte ?? ''] ?? M.aventureDefaut;
-  const tenue = M.tenues[M.tenueParAventure[aventure] ?? M.tenueDefaut] ?? M.tenues[M.tenueDefaut];
+  // La tenue choisie au casier « Mes tenues » s'impose partout ; sans choix, celle de l'aventure.
+  const tenue = M.tenues[M.tenueDuCasier[casier ?? ''] ?? M.tenueParAventure[aventure] ?? M.tenueDefaut] ?? M.tenues[M.tenueDefaut];
   return tenue[avatar === 'lutteuse' ? 'lutteuse' : 'lutteur'];
 }
 

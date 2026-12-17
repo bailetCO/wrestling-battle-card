@@ -1341,7 +1341,7 @@ function fenetreTenues() {
     titre.textContent = T.noms[t];
     detail.textContent = e.portee === t ? 'Portée' : gagnee ? 'Mettre' : `🔒 ${T.conditions[t]}`;
     b.append(img, titre, detail);
-    b.addEventListener('click', () => { S.collection.tenues = porterTenue(S.collection.tenues, t).etat; sauver(S.collection); jouer('pop'); fenetreTenues(); });
+    b.addEventListener('click', () => { S.collection.tenues = porterTenue(S.collection.tenues, t).etat; sauver(S.collection); jouer('pop'); if (S.lieuMonde) habillerPourLeLieu(S.lieuMonde); fenetreTenues(); });
     liste.append(b);
   }
   carte.append(croix, nom, liste);
