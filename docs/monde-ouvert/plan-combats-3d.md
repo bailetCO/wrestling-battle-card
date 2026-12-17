@@ -201,6 +201,14 @@ côté ne compte pas, une zone ratée arrête la défense ; contrer demande 2 zo
 pour les deux épaules, partout). Mesures (robots au temps de réaction d'un vrai doigt, 0,5 s) : deux bons joueurs, 45 s en moyenne,
 une brillante bloquée 1 fois sur 4 ; « tourner à chaque signe » 49 %, « feinter dès que possible » 59 %.
 
+**« Défier » dans le monde, plan validé par Corentin (17/12/2026, QCM)** : le duel éclair **remplace le combat de cartes de Malik** au
+club, ouvert à tous ; fondu puis la scène du duel ; mêmes gains qu'avant (25 pièces, 5 victoires payées par jour, la Montre) ; ses
+5 paliers deviennent les niveaux (1re et 2e victoires : Tranquille, 3e et 4e : Sérieux, 5e : Redoutable) ; « Mon lutteur » seulement ;
+le duel se joue **au club**, sur un décor du dojo. Étapes : 1) le décor du club ; 2) brancher Malik ; 3) essai complet, aperçu iPhone.
+**Étape 1 faite le 17/12/2026** : `src/monde/club-duel.ts` (la vraie salle du dojo du monde, dessinée par `dessinerSalle`, le tapis bleu,
+le cercle d'or, Darius, l'arbitre et une lutteuse du club qui regardent), `lancerDuel(c, { decor: 'club' })`. Angle de vue plus large
+au club, et la salle tournée d'un quart de tour : la caméra de côté ne passe ni derrière un mur ni contre un meuble.
+
 ## Lot 3 · Idée 4, le Tapis-Échiquier (6 à 9 soirées) : remplace l'affichage du combat BD
 
 - Ajouter la **position** aux règles du combat (debout au centre, au bord, débordé, au sol). C'est un vrai changement du
