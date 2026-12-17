@@ -221,7 +221,10 @@ export function decorDuLieu(lieu: Lieu): Decor[] {
     return out;
   }
   if (lieu.decor === 'sable') return out;
-  if (lieu.decor === 'nexus') return out; // le Nexus WBC : une place nue, quadrillée d'or
+  if (lieu.decor === 'nexus') { // le Nexus WBC : pas d'arbres ; ses bancs et ses bornes sont solides
+    const X = REGLES.hall.online.nexus.decor;
+    return [...X.bancs.map((b) => ({ type: 'balise' as const, x: b.x, z: b.z, r: 0.9, taille: 1.8, haut: 0.5 })), ...X.bornes.map((b) => ({ type: 'balise' as const, x: b.x, z: b.z, r: 0.35, taille: 0.4, haut: 1.4 }))];
+  }
   for (let i = 0; i < 26; i++) { // arbres en couronne autour du village
     const a = (i / 26) * Math.PI * 2 + 0.11, r = 21 + (i % 3) * 2.2, x = Math.sin(a) * r, z = Math.cos(a) * r;
     if (z > 18 && Math.abs(x) < 9) continue;

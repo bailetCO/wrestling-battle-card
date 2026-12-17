@@ -1061,3 +1061,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   SBH), téléportation (tunnel d'or), arrivée sur la place ; une partie neuve n'est plus renvoyée au Hall en route vers le
   Nexus. **Leçon** : ne pas réserver une nouveauté à une partie du public sans le demander ; essayer aussi avec une partie
   neuve (scène d'aperçu `neuf`), c'est souvent ainsi que Corentin teste.
+- Relief et décor du Nexus (choix de Corentin, tout coché) : estrades, gradins, monolithes, ciel visible, chemins
+  lumineux, panneau indicateur, bancs et bornes (solides), tapis holographique. **Leçons (3D)** : (1) le monde « en boule »
+  fait plonger tout ce qui est loin sous l'horizon : dans le Nexus, monde plat ; (2) vue de haut : le haut de l'écran
+  regarde le sol à ~40 m, rien de loin ne se voit sans baisser la caméra ; (3) une pancarte à deux faces ne se fait pas
+  avec une échelle négative (texte en miroir) : dessiner l'envers avec la flèche dans l'autre sens.
+- Illustrations des stands en hologramme 3D : page https://claude.ai/artifact/1kFMAcLxcks39aFsMAjvtR (lot `nexus-stands.json`).

@@ -4323,6 +4323,28 @@ export const REGLES = {
         tampon: { id: 'nexus', code: 'NXS', court: 'Online' },
         teleportation: { texte: 'Connexion au Nexus…', sous: 'Transfert du coach {coach}', dureeMs: 2600, fonduMs: 700 },
         textes: { voir: 'Voir', bientot: 'Bientôt', entrer: 'Entrer', bientotTexte: 'Ce mode arrive bientôt dans le Nexus.', hall: 'Hall', hallAide: 'Retourner au Hall' },
+        // Le relief et le décor de la place (Corentin, 17/12/2026). La place est le disque où l'on marche
+        // (REGLES.monde.rayonIle) : un filet d'or en fait le tour, puis les gradins (`gradins` : premier rayon, marches,
+        // largeur et hauteur d'une marche). `estrade` : les marches sous chaque stand (la vedette en a une de plus).
+        // `monolithes` : tours et pyramides lumineuses au loin. `soleil` : où il se lève, au nord. `camera` : dans le
+        // Nexus, le monde reste plat (pas de boule) et la vue de haut se baisse (`hauteur` : part de sa hauteur) pour
+        // qu'on voie l'horizon. `plan` : le panneau indicateur ; `bancs`, `bornes` : décor solide ; `tapis` : le tapis
+        // holographique du centre (on marche dessus).
+        decor: {
+          gradins: { de: 31, marches: 6, largeur: 1.8, hauteur: 0.8 },
+          estrade: { marches: 2, hauteur: 0.16, deborde: 1.4 },
+          monolithes: [
+            { x: -48, z: -62, l: 5, h: 30, forme: 'tour' }, { x: 46, z: -58, l: 6, h: 24, forme: 'tour' }, { x: -20, z: -84, l: 14, h: 18, forme: 'pyramide' },
+            { x: 26, z: -90, l: 18, h: 22, forme: 'pyramide' }, { x: -74, z: -20, l: 4, h: 20, forme: 'tour' }, { x: 74, z: -14, l: 5, h: 26, forme: 'tour' },
+          ] as { x: number; z: number; l: number; h: number; forme: 'tour' | 'pyramide' }[],
+          soleil: { z: -95, y: 7, rayon: 12 },
+          camera: { hauteur: 0.35 },
+          plan: { id: 'nexus-plan', nom: 'Plan du Nexus', x: -2.5, z: 11.5, h: 3.2,
+            texte: 'Plan du Nexus : le Cercle de Poussière droit devant, le Combat de cartes à gauche, la D1 par équipe et le Classement à droite. La porte du Hall est derrière toi, à gauche.' },
+          bancs: [{ x: -4.6, z: 0.5, angle: 1.5708 }, { x: 4.6, z: 0.5, angle: -1.5708 }] as { x: number; z: number; angle: number }[],
+          bornes: [{ x: -7.5, z: -11 }, { x: 7.5, z: -11 }, { x: -8, z: 12.2 }, { x: 8, z: 12.2 }] as { x: number; z: number }[],
+          tapis: { x: 0, z: 0.5, rayon: 2.6 },
+        },
         // Les couleurs de la place (Minuit Doré) : fond, ciel, grille, soleil, lueur des stands.
         couleurs: { fond: 0x07060f, ciel: 0x171032, horizon: 0x6b3a12, grille: 0xe8b64c, soleilHaut: '#fff3c4', soleilBas: '#e8902a', stand: 0x1a1626, or: 0xe8b64c },
       },

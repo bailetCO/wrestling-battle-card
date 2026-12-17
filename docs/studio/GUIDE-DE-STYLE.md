@@ -220,6 +220,12 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   or) et « Glisse pour te connecter » (rond or). Le tampon « Online » se pose à part des six cases du passeport (bandeau
   noir serti or). Puis la **téléportation** : plein écran nuit, grille d'or qui fonce vers l'horizon, « Connexion au
   Nexus… » chromé or au-dessus de l'horizon, fondu sur la place.
+- **Le relief et le décor (17/12/2026)** : la place est un disque noir quadrillé d'or, cerclé d'un filet d'or ; autour,
+  des gradins noirs aux arêtes d'or ; au loin, des tours et des pyramides noires aux arêtes d'or, le soleil rayé et un
+  ciel violet nuit. Chaque stand sur une estrade (marches noires, nez d'or ; la vedette a une marche de plus). Au sol,
+  des tirets d'or vers chaque stand ; un panneau à flèches (émail sombre, filet or, nom crème) ; bancs et bornes à
+  globe crème ; un tapis de lutte holographique (cercles d'or) au centre. Dans le Nexus, le monde reste plat et la vue
+  de haut se baisse pour montrer l'horizon.
 
 ---
 
@@ -252,3 +258,4 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
 - 14/12/2026 : cartouche des personnages (prénom en or + rôle) au-dessus des têtes, et JARVIS en hologramme 3D (son modèle, translucide, lueur cyan, socle lumineux).
 - 16/12/2026 : le Nexus WBC, monde Online, en style « Minuit Doré » (§ 9), choisi par Corentin parmi 10 maquettes ; ce style ne vaut que pour ce monde.
 - 17/12/2026 : départ vers le Nexus (§ 9) : carte d'accès, tampon « Online », téléportation.
+- 17/12/2026 : relief et décor du Nexus (§ 9).

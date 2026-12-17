@@ -1088,7 +1088,9 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     });
   }
 
-  // Le Nexus WBC (16/12/2026 ; dessin : src/monde/nexus3d.ts) : une place fermée, éclairée comme une salle.
+  // Dans le Nexus, la vue de haut se baisse un peu pour montrer l'horizon et le soleil (Corentin, 17/12/2026).
+  const cameraNexus = (c: { x: number; y: number; z: number }) => (lieu.decor === 'nexus' ? { ...c, y: c.y * REGLES.hall.online.nexus.decor.camera.hauteur } : c);
+  // Le Nexus WBC (16/12/2026 ; dessin : src/monde/nexus3d.ts) : une place à ciel ouvert, éclairée comme une salle.
   function construireNexus(lieu: Lieu) {
     dehors = false;
     dessinerNexus(lieu, { scene, sol: SOL, mat, poser, ajouter: (o) => decor.add(o), element: (id) => { courant = id; } }, visibles());
@@ -1414,7 +1416,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
   function placer(x: number, z: number) {
     perso = { ...perso, x, z, vitesse: 0 };
     zoom = zoomVoulu(perso, presents, false, !!lieu.limite);
-    const t = cibleVue(x, z, zoom), c = placeCamera(t, zoom);
+    const t = cibleVue(x, z, zoom), c = cameraNexus(placeCamera(t, zoom));
     camera.position.set(c.x, c.y, c.z);
     solVu = marche(x, z);
     camera.position.y += solVu;
@@ -1764,7 +1766,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     const vu = decalVue.x || decalVue.z ? { ...perso, x: perso.x + decalVue.x, z: perso.z + decalVue.z } : perso;
     if (vue === 'haut') {
-      const t = cibleVue(vu.x, vu.z - decalageVue(zoom), zoom), c = placeCamera(t, zoom);
+      const t = cibleVue(vu.x, vu.z - decalageVue(zoom), zoom), c = cameraNexus(placeCamera(t, zoom));
       camera.position.set(rapprocher(camera.position.x, c.x, dt), c.y + solVu, rapprocher(camera.position.z, c.z, dt));
       vise.set(rapprocher(vise.x, t.x, dt), SOL + solVu, rapprocher(vise.z, t.z, dt));
     } else {
@@ -1796,7 +1798,7 @@ export function lancerMonde(conteneur: HTMLElement, options: OptionsMonde = {}):
     }
     camera.lookAt(vise);
     // Le monde en boule suit le joueur ; sa courbure change en douceur d'un lieu à l'autre.
-    const rayonIci = rayonEnHauteur(rayonGlobe(reglages, !!lieu.limite, lieu.decor === 'pont'), solVu); // en haut d'un sommet, on voit plus loin
+    const rayonIci = lieu.decor === 'nexus' ? 0 : rayonEnHauteur(rayonGlobe(reglages, !!lieu.limite, lieu.decor === 'pont'), solVu); // le Nexus reste plat : on voit l'horizon // en haut d'un sommet, on voit plus loin
     const rayon = enPirogue() ? rayonEnPirogue(rayonIci) : rayonIci; // en pirogue, le monde s'aplatit : on voit l'île du large
     courbe.centre.value.set(perso.x, perso.z);
     courbe.inv.value = rapprocher(courbe.inv.value, rayon ? 1 / rayon : 0, dt);
