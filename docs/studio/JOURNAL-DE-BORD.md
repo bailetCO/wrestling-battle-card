@@ -1343,3 +1343,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Aperçu à essayer : https://claude.ai/artifact/Lst7vHXjXMSnx4UkFYYdi5 (partie fictive avec des cartes de chaque série).
 - Séance iPhone (5 min) : Forge → filtre Rare, puis Noël, chercher un nom avec accent sans l'accent, effacer (✕), « Tout
   fusionner » avec un filtre ; l'ancienne page Fusion (Quêtes → « Aller à la Fusion ») : les mêmes filtres.
+
+### 17/12/2026 — Pilotage du monde ouvert : fin de la discussion « Monde ouvert – principal »
+- Fait : Tapis Libre (lancé d'après une vidéo d'un jeu de lutte), duel éclair en ligne, Nexus, filtres de la Fusion
+  (signalement de Mathis), carte Personnage de Noa, analyse du concurrent SKRAP → plan du menu principal
+  (`docs/monde-ouvert/plan-menu-principal.md`), direction **Prime Time** choisie parmi 3 maquettes, lot de 21 illustrations
+  (`menu-prime-time.json`) confié à JARVIS sur le Mac. Joueurs en 0.133.1.
+- Leçon : une discussion du cloud ne peut pas écrire à une session qui tourne sur le Mac ; donner à Corentin le texte à
+  coller. Une discussion trop longue ne peut même plus faire compter une autorisation : changer de discussion plus tôt
+  (après 2 ou 3 gros chantiers).
