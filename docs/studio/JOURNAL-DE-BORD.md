@@ -1154,3 +1154,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   graphique, calé sur le monde), sol noir lisse avec reflets légers (une image du décor prise une fois au chargement).
   **Leçon (essais)** : un défaut vu sur une seule photo peut venir de l'endroit choisi (le bord d'une terrasse) : refaire la
   photo ailleurs avant de corriger.
+
+### 17/12/2026 — Nexus : intérieurs des bâtiments, actions rapides, club clandestin (discussion « Carte du mode Online »)
+- Devant la Boutique, le Vestiaire et les Réglages : « Actions rapides » (2 essentielles + 3 récentes avec « il y a 2 h »,
+  gardées dans la sauvegarde, champ `nexusRecents`) et « Entrer » (une salle Minuit Doré, un meuble par action).
+  Le club clandestin s'ouvre par une trappe dans le village (salle sous la place).
+- Appris : un bâtiment qui a à la fois un intérieur et des choix ouvre sa fenêtre et n'a pas de zone d'entrée
+  (`ouvreFenetre`, `aUneZone`) ; le reste du monde ne change pas.
+- Point fragile : les salles réutilisent les meubles en bois de l'île (teintés) ; des présentoirs vraiment holographiques
+  demanderaient de nouveaux meubles dessinés.
