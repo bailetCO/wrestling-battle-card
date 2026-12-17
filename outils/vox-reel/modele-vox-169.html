@@ -72,6 +72,11 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--papier)}
 .schema .plein{stroke:none}.schema .plein.r{fill:var(--rouge)}.schema .plein.n{fill:var(--encre)}.schema .plein.v{fill:#2e8b57}.schema .plein.b{fill:#2f5fb3}.schema .plein.j{fill:var(--jaune)}.schema .plein.g{fill:#9a9184}
 .schema text{font:400 46px Titre;fill:var(--encre);text-transform:uppercase}.schema text.m{font:700 58px Main;fill:var(--rouge);text-transform:none}.schema text.mo{font:600 34px Mono;fill:#5b5243;letter-spacing:3px}
 .schema .ent{position:absolute;left:50px;top:30px;font:600 30px Mono;letter-spacing:3px;color:#5b5243}
+/* vol d'un pays à l'autre */
+.vol{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible}
+.vol path{fill:none;stroke:var(--rouge);stroke-width:7;stroke-linecap:round}
+.avion{position:absolute;font:400 64px Texte;color:var(--encre);transform:translate(-50%,-50%)}
+.etq2{position:absolute;font:600 34px Mono;color:#fff;background:var(--encre);padding:8px 16px 6px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-160%)}
 /* sous-titres */
 #st{position:absolute;left:200px;right:200px;top:950px;text-align:center;font:800 40px/1.42 Texte;color:#fff}
 #st span{background:rgba(21,20,18,.86);padding:2px 16px 6px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -108,6 +113,7 @@ const src=(n)=>n.startsWith('/')||n.startsWith('http')?n:M+n;
 function cadreHTML(p){return `<div class="cadre"><img src="${p.img?src(p.img):''}"></div>`}
 // ---------- construction des plans ----------
 let CARTE=null;
+if(PLAN.plans.some(p=>p.type==='carte'||p.type==='vol'))CARTE=el(`<div id="fondcarte"></div><div id="carte"></div><div id="etiqs"></div><div id="compteur"><b>0</b>PAYS</div>`);
 for(const p of PLAN.plans){
  const r=rng(p.a*1000|0);
  p.rot=p.rot??((r()-.5)*3.2);
@@ -136,6 +142,9 @@ for(const p of PLAN.plans){
   p.anPath=p.an.querySelector('path');p.anL=p.anPath.getTotalLength();p.anPath.style.strokeDasharray=p.anL;p.anTxt=p.an.querySelector('.main')}
  if(p.type==='citation'){p.ci=el(`<div class="cite" style="top:${p.box.y+p.box.h+70}px"><span class="g">“</span>${p.texte.replace(/\[(.+?)\]/g,'<span class="hl"><i></i>$1</span>')}</div>
    <div class="auteur" style="top:${p.box.y+p.box.h+80+p.hTexte}px">${p.auteur||''}</div>`)}
+ if(p.type==='vol'){if(!CARTE)CARTE=el(`<div id="fondcarte"></div><div id="carte"></div><div id="etiqs"></div><div id="compteur"><b>0</b>PAYS</div>`);
+  p.el=el(`<svg class="vol" viewBox="0 0 1920 1080"><path d=""/></svg><div class="avion">✈</div><div class="etq2 e1"></div><div class="etq2 e2"></div>`);
+  p.vp=p.el.querySelector('path');p.av=p.el.querySelector('.avion');p.e1=p.el.querySelector('.e1');p.e2=p.el.querySelector('.e2')}
  if(p.type==='carte'&&!CARTE){CARTE=el(`<div id="fondcarte"></div><div id="carte"></div><div id="etiqs"></div><div id="compteur"><b>0</b>PAYS</div>`)}
  if(p.type==='fin'){p.el=el(`<div style="position:absolute;left:70px;right:70px;top:${p.finY||560}px">
   <div style="font:600 40px Mono;letter-spacing:4px;color:#5b5243">${p.sur}</div>
@@ -175,6 +184,30 @@ function rendCarte(p,t){
  document.getElementById('fondcarte').style.opacity=1-zf;const sph=c.querySelector('svg > path');if(sph)sph.style.opacity=zf;
  document.querySelectorAll('.etiq').forEach(e=>{if(zf>.15)e.style.opacity=0});
 }
+// ---------- vol : de l'étape p.de à l'étape p.vers (numéros d'ETAPES), arc rouge + avion ----------
+function rendVol(p,t){
+ const c=CARTE.querySelector('#carte'),A=CJ.pts[p.de],B=CJ.pts[p.vers];
+ const u=eio(lin(t,p.a+.2,p.b-.5));
+ const d=Math.hypot(B.x-A.x,B.y-A.y), sMax=p.zoom||1.8, sMin=Math.max(.42,Math.min(sMax,1300/(d+250)));
+ const s=sMax+(sMin-sMax)*Math.sin(Math.PI*u);
+ const cx=A.x+(B.x-A.x)*u, cy=A.y+(B.y-A.y)*u, yc=p.centreY||600;
+ c.style.transform=`translate(${960-cx*s}px,${yc-cy*s}px) scale(${s})`;
+ c.querySelectorAll('.seg').forEach((sg,j)=>{sg.style.strokeDashoffset=SEGL[j]});
+ c.querySelectorAll('.ep').forEach(e=>e.style.opacity=0);
+ c.querySelectorAll('.vu').forEach(x=>{x.classList.toggle('allume',x.dataset.id===A.id||(x.dataset.id===B.id&&u>.6));x.classList.toggle('ici',x.dataset.id===B.id&&u>.85)});
+ document.querySelectorAll('.etiq').forEach(e=>e.style.opacity=0);
+ const cpt=document.querySelector('#compteur');if(cpt)cpt.style.opacity=0;document.getElementById('fondcarte').style.opacity=1;
+ const P=q=>[960-cx*s+q.x*s, yc-cy*s+q.y*s], [ax,ay]=P(A), [bx,by]=P(B);
+ const mx=(ax+bx)/2, my=Math.min(ay,by)-Math.max(120,Math.hypot(bx-ax,by-ay)*.25);
+ p.vp.setAttribute('d',`M${ax},${ay} Q${mx},${my} ${bx},${by}`);
+ const L=p.vp.getTotalLength(), prog=eio(lin(t,p.a+.3,p.b-.4)), pt=p.vp.getPointAtLength(L*prog);
+ p.vp.setAttribute('stroke-dasharray',`${L*prog} ${L+10}`);
+ const pt2=p.vp.getPointAtLength(Math.min(L,L*prog+3));
+ p.av.style.left=pt.x+'px';p.av.style.top=pt.y+'px';
+ p.av.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI+45}deg)`;p.av.style.opacity=prog<.99?1:0;
+ p.e1.textContent=(p.nomDe||A.nom).toUpperCase();p.e1.style.left=ax+'px';p.e1.style.top=ay+'px';p.e1.style.opacity=1-lin(u,.5,.7);
+ p.e2.textContent=(p.nomVers||B.nom).toUpperCase();p.e2.style.left=bx+'px';p.e2.style.top=by+'px';p.e2.style.opacity=lin(u,.75,.9);
+}
 // ---------- sous-titres ----------
 function rendST(t){const s=(PLAN.st||[]).find(x=>t>=x[0]&&t<x[1]);document.getElementById('st').innerHTML=s?`<span>${s[2]}</span>`:''}
 // ---------- rendu ----------
@@ -191,11 +224,17 @@ window.render=function(t){
   ['el','ti','pl','ta','an','ci'].forEach(vis);
   if(!on)continue;
   // photo / citation : arrivée en glissant + rotation, léger zoom de l'image
-  if(p.ph){const e=p.coupe?1:eo(entree(t,p.a,.45)),dy=(1-e)*160+fin*-60,r=p.rot+(1-e)*6;
-   p.ph.style.transform=`translateY(${dy}px) rotate(${r}deg) scale(${.94+.06*e})`;p.el.style.opacity=e*(1-fin);
+  if(p.ph){const e=p.coupe?1:eo(entree(t,p.a,.45)),E=p.entree||'bas';
+   let dx=0,dy=(1-e)*160+fin*-60,r=p.rot+(1-e)*6,sc=.94+.06*e;
+   if(E==='gauche'){dx=-(1-e)*900;dy=fin*-60;r=p.rot-(1-e)*8}
+   if(E==='droite'){dx=(1-e)*900;dy=fin*-60;r=p.rot+(1-e)*8}
+   if(E==='zoom'){dy=fin*-60;sc=.6+.4*back(e);r=p.rot}
+   if(E==='chute'){dy=-(1-e)*700+fin*-60;r=p.rot-(1-e)*14}
+   p.ph.style.transform=`translate(${dx}px,${dy}px) rotate(${r}deg) scale(${sc})`;p.el.style.opacity=(E==='zoom'?Math.min(1,e*2):e)*(1-fin);
    if(p.im){const z=p.zoom||[1,1.08],zz=z[0]+(z[1]-z[0])*lin(t,p.a,p.zoomFin||p.b);const fx=p.foyer?p.foyer[0]*100:50,fy=p.foyer?p.foyer[1]*100:50;
    if(p.frames){const k=Math.min(p.frames.length-1,Math.floor(tl*FPS));const u=p.frames[k];if(p.im.getAttribute('src')!==u)p.im.setAttribute('src',u)}
-   p.im.style.transformOrigin=`${fx}% ${fy}%`;p.im.style.transform=`scale(${zz})`}}
+   const pan=p.pan?(p.pan[0]+(p.pan[1]-p.pan[0])*eio(lin(t,p.a,p.b))):0;
+   p.im.style.transformOrigin=`${fx}% ${fy}%`;p.im.style.transform=`translateX(${pan}%) scale(${zz})`}}
   if(p.traits){const n=p.traits.length;p.traits.forEach(([x,L],i)=>{const a0=x.dataset.a!=null?p.a+ +x.dataset.a:p.a+.45+(p.traceD??1.6)*i/Math.max(1,n);x.style.strokeDashoffset=L*(1-eo(entree(t,a0,.5)))});
    p.morceaux.forEach(m=>{const a0=+(m.dataset.a||0);m.style.opacity=entree(t,p.a+.5+a0,.25)})}
   if(p.ct){const n=Math.round(p.texte.length*lin(pas12(t),p.a+.4,p.a+Math.max(.45,p.ecritD||3)));p.ct.textContent=p.texte.slice(0,n);
@@ -209,9 +248,10 @@ window.render=function(t){
   if(p.an){const e=entree(t,p.a+(p.annot.a??1),.5);p.an.style.opacity=1-fin;p.anPath.style.strokeDashoffset=p.anL*(1-eo(e));p.anTxt.style.opacity=lin(e,.6,1)}
   if(p.ci){const e=eo(entree(t,p.a+.5,.5));p.ci.style.opacity=e*(1-fin);p.ci.querySelectorAll('.hl i').forEach(h=>h.style.transform=`scaleX(${eo(entree(t,p.a+(p.hlA??1.6),.5))})`)}
   if(p.type==='carte'&&CJ){CARTE.style.opacity=1;rendCarte(p,t)}
+  if(p.type==='vol'&&CJ){CARTE.style.opacity=1;rendVol(p,t)}
   if(p.type==='fin'){const e=eo(entree(t,p.a,.5));p.el.style.opacity=e;p.el.querySelectorAll('.hl i').forEach(h=>h.style.transform=`scaleX(${eo(entree(t,p.a+.8,.5))})`)}
  }
- if(CARTE)CARTE.style.opacity=PLAN.plans.some(p=>p.type==='carte'&&t>=p.a&&t<p.b)?1:0;
+ if(CARTE)CARTE.style.opacity=PLAN.plans.some(p=>(p.type==='carte'||p.type==='vol')&&t>=p.a&&t<p.b)?1:0;
  rendST(t);
 };
 window.DUREE=PLAN.duree;
