@@ -156,3 +156,61 @@ et on l'ajoute à l'écran d'accueil). Pour l'App Store et Google Play :
   pour le contenu, mais les grosses mises à jour de l'application passeraient par Apple.
 - Conseil : en faire un lot à part quand la bêta est stable, en commençant par Google Play (plus simple), puis l'App
   Store.
+
+## 6. Version finale avant lancement : une seule navigation (Corentin, 17/12/2026, soir)
+Corentin veut que le menu Prime Time soit **la version finale avant le lancement**. Exigence : les menus ne se croisent
+plus et ne s'empilent plus. Chaque rappel de menu, dans chaque mode, suit le menu principal.
+
+### Le défaut aujourd'hui (relevé du code, 17/12/2026)
+- Il n'y a pas de menu principal unique. Il y a 6 façons de naviguer qui se font concurrence : l'adresse `#…` et `route()`
+  (`src/page/ecrans/navigation.ts`), la couche du monde qui ouvre les écrans de cartes **en fenêtre par-dessus**
+  (`affichageMonde`, `ouvrirSection`), le Hall et son drapeau « depuis le Hall », les états globaux (`S.tapisLigne`…),
+  les fenêtres posées les unes sur les autres, et des retours **écrits en dur** dans chaque mode.
+- **Le bouton « Menus » de l'aventure** (`src/page/ecrans/monde.ts`, `data-menus`) ouvre `#menu`, c'est-à-dire **l'ancien
+  accueil du jeu de cartes** (`ecranMenu`, `accueil.ts`) dans une fenêtre sur le monde, avec sa barre du bas
+  Boutique / Collection / Combat / Club / Social. C'est le défaut signalé par Corentin.
+- Le Hall a **son propre** « Menus » (`fenetreMenus`, réglages + « Retourner sur l'île ») : un deuxième menu différent.
+- Les sorties ne vont pas au même endroit : duel éclair → Hall ; Malik, lutte de plage, Tapis Libre → île ;
+  « Retour » des écrans de cartes → île.
+
+### La règle de la version finale (décidée : « Pause, puis menu »)
+1. **Un seul menu principal** : le menu Prime Time. Il a son adresse (`#accueil` ou `#menu`, à choisir au codage) et
+   **une seule fonction pour y aller** (`ouvrirMenuPrincipal()`). Plus aucun mode n'écrit `#hall` ou `#monde` en dur
+   pour « revenir au menu ».
+2. **Dans chaque mode, le bouton « Menu » ouvre une Pause**, la même partout (même fenêtre Prime Time) :
+   **Reprendre** · **Réglages** (son, commandes, et les réglages propres au mode) · **Menu principal**.
+   Les choses propres au mode (carte, sac, quêtes de l'aventure) restent dans le mode, pas dans la Pause.
+3. **Une seule couche à la fois** : ouvrir un écran ferme le précédent. On ne pose plus l'ancien accueil des cartes
+   par-dessus le monde 3D. Seules la Pause et les petites confirmations (« Quitter le duel ? ») se posent au-dessus, et
+   jamais deux à la fois.
+4. **Le retour arrière est simple** : une sous-page (ex. Aventure → Histoire) revient à la page d'avant ; la Pause
+   « Menu principal » revient toujours au menu Prime Time, quel que soit le chemin d'arrivée.
+5. **L'ancien accueil du jeu de cartes disparaît comme menu** : ses contenus vont dans les tuiles (Ma collection,
+   Boutique, Événements, et la ligne « Modes de cartes » de l'écran Aventure). Sa barre du bas aussi.
+6. **Le Hall** devient un lieu de l'aventure (ou de l'En ligne), plus un menu : son « Menus » devient la même Pause.
+
+### Tableau des modes à mettre au pas (à cocher par la discussion qui code)
+| Mode | Bouton aujourd'hui | Va aujourd'hui vers | Version finale |
+|---|---|---|---|
+| Aventure Saint-Barth / New York | « Menus » rond | ancien accueil des cartes en fenêtre | Pause → Menu principal |
+| Hall | « Menus » du Hall | réglages + île | Pause → Menu principal |
+| Nexus WBC | bouton du monde + « Hall » | ancien accueil / Hall | Pause → Menu principal |
+| Tapis Libre | « Retour », « Quitter le tapis » | île | Pause → Menu principal (ou le mode d'où on venait) |
+| Duel éclair à deux | ✕, « Quitter » | Hall | Pause → Menu principal |
+| Malik au dojo, lutte de plage | ✕, « Retour au club » | île | « Retour au club » reste ; Pause → Menu principal |
+| Écrans de cartes (collection, boutique, tournois…) | « Retour » | île | page d'avant, puis Menu principal |
+
+Une liste de retours existe aussi dans `src/moteur/config.ts` (`retours` du Hall) : à remplacer par la règle ci-dessus.
+
+### Les tests qui garantissent « pas d'empilement »
+- Pour chaque mode : entrer, toucher Menu, puis Menu principal → on est sur le menu Prime Time, **une seule couche**
+  à l'écran, la 3D arrêtée.
+- Le même parcours dans les deux sens (aventure → En ligne → aventure) ne laisse aucune fenêtre ouverte derrière.
+- Le robot de photos (`/captures`) photographie la Pause de chaque mode.
+- Le duel et le Tapis Libre (`main.cp`, `S.tapisLigne`) reviennent bien (point 7 de `prompt-suite-combats-3d.md`).
+
+### Ordre proposé des étapes (à valider en QCM au lancement de la discussion)
+- **Étape 0 : guide de style** : ajouter Prime Time à `docs/studio/GUIDE-DE-STYLE.md` (menu, tuiles, Pause).
+- **Étape 1 : le menu principal + la navigation unique** (cette section 6) : c'est le socle, tout le reste s'y branche.
+- Puis les étapes 2 à 5 (Aventure, En ligne, premier lancement, boutique), dans l'ordre choisi par Corentin.
+- **Après le menu** (décidé par Corentin) : les 3 outils 3D (Recast, Effekseer, allègement des modèles), voir `IDEES.md`.
