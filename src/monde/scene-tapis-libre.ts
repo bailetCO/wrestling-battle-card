@@ -137,7 +137,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   let heure = 0;
   const gardeT = [0, 1.3], montre: (Posture | null)[] = [null, null], avant: (Posture | null)[] = [null, null], cle = ['', ''], fonduDe = [0, 0], fonduS = [0.3, 0.3];
   /** La dernière scène jouée (les corps y restent pendant le travail au sol). */
-  let derniere: { s: Scene; t: number } | null = null;
+  let derniere: { s: Pick<Scene, 'action' | 'version' | 'meneur' | 'milieu' | 'cap' | 'de'>; t: number } | null = null, solVu: object | null = null;
   let finDepuis = -1, finAzimut = 0, gagnant: Qui = 0, danses = ['', ''];
   // La marche (retour au centre, arbitre) : le mouvement « marche » commun aux modèles à squelette, quand il est là.
   const marcheurs: (Animateur | null)[] = [null, null, null], MARCHE = REGLES.monde.animations.marche;
@@ -314,19 +314,26 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
       but = { azimut: deCote(s.cap), hauteur: h.lent ? 0.1 : 0.3, loin: (h.lent ? 4.6 : 6) * m * large(), x: milieu.x, z: milieu.z, y: (h.lent ? 0.55 : 0.75) * m, zoom: 1 };
       const forts = instantsForts(s.action, s.version).filter((x) => x <= h.tClip && x > s.de);
       if (forts.length) { tChoc = forts.at(-1)!; force = Math.max(0, 1 - (h.tClip - tChoc) / 0.6); }
-    } else if (e.phase === 'sol' && e.sol && derniere) {
+    } else if (e.phase === 'sol' && e.sol && (derniere || e.sol.depart)) {
       // Au sol : les corps restent où la prise les a laissés ; un retournement les fait rouler ensemble.
-      const deux = duo(derniere.s, derniere.t), s = e.sol;
+      const s = e.sol;
+      // Folkstyle, période commencée au sol : la fin de la ceinture arrière tient lieu de position de l'arbitre (provisoire).
+      if (s.depart && solVu !== s) { solVu = s; const fin = dureeDe('ceinture-arriere', 'reussie'); derniere = { s: { action: 'ceinture-arriere', version: 'reussie', meneur: s.dessus, milieu: { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, cap: capVers(e, s.dessus), de: fin }, t: fin }; }
+      // Après un renversement, les deux ont échangé leurs places.
+      let deux = duo(derniere!.s, derniere!.t); if (deux && s.inverse) deux = [deux[1], deux[0]];
       if (deux) {
-        const tour = s.roule > 0 ? doux(1 - s.roule / C.sol.rouleS) * Math.PI * 2 : 0, dessous = deux[autre(s.dessus)], pivot = bassinDe(dessous);
+        // Une mise en danger (Folkstyle) : celui du dessus bascule l'autre et le tient, le dos vers le tapis.
+        const bascule = s.danger !== null ? 1.25 * doux(Math.min(1, s.danger / 0.35)) : 0;
+        const tour = (s.roule > 0 ? doux(1 - s.roule / C.sol.rouleS) * Math.PI * 2 : 0) + bascule, dessous = deux[autre(s.dessus)], pivot = bassinDe(dessous);
         const axe = new THREE.Vector3(0, 1, 0).applyQuaternion(dessous.quat).setY(0); if (axe.lengthSq() < 0.01) axe.set(1, 0, 0); axe.normalize();
         const rot = new THREE.Quaternion().setFromAxisAngle(axe, tour), monte = 0.42 * m * Math.sin(tour / 2) ** 2;
-        for (const j of [0, 1]) { const p = deux[j], pos = p.pos.clone().sub(pivot).applyQuaternion(rot).add(pivot); pos.y += monte; poser(j, { ...p, pos, quat: rot.clone().multiply(p.quat) }, 'sol', 0.2); }
+        for (const j of [0, 1]) { const p = deux[j], pos = p.pos.clone().sub(pivot).applyQuaternion(rot).add(pivot); pos.y += monte; poser(j, { ...p, pos, quat: rot.clone().multiply(p.quat) }, s.danger !== null ? 'sol-danger' : s.inverse ? 'sol-inverse' : 'sol', 0.25); }
       }
-      but = { azimut: deCote(derniere.s.cap), hauteur: 0.34, loin: 5.4 * m * large(), x: milieu.x, z: milieu.z, y: 0.4 * m, zoom: 1 };
-    } else if (e.phase === 'replace' && e.replace) {
+      but = { azimut: deCote(derniere!.s.cap), hauteur: 0.34, loin: 5.4 * m * large(), x: milieu.x, z: milieu.z, y: 0.4 * m, zoom: 1 };
+    } else if ((e.phase === 'replace' && e.replace) || e.phase === 'choix') {
       // Le replacement : ils se relèvent s'il le faut, puis marchent vers leur marque (jamais de saut), et se font face en garde.
-      const R = e.replace;
+      // Folkstyle, le choix de la position : ils attendent debout.
+      const R = e.replace ?? { attente: 1 };
       for (const j of [0, 1] as Qui[]) {
         const l = e.l[j], pa = placeAvant[j], dx = pa ? l.pos.x - pa.x : 0, dz = pa ? l.pos.z - pa.z : 0, bouge = l.allure > 0 && Math.hypot(dx, dz) > 1e-5;
         if (R.attente > 0) { capMarche[j] = capVers(e, j); poser(j, droit(l.pos, capMarche[j], { ecarteBrasGauche: -0.45, ecarteBrasDroit: -0.45 }), 'leve', 0.75); continue; }
@@ -367,7 +374,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     lieuImpact: () => { p3.set(coup.x, 0.45 * m, coup.z).project(camera); return { x: ((p3.x + 1) / 2) * conteneur.clientWidth, y: ((1 - p3.y) / 2) * conteneur.clientHeight }; },
     signal: () => { signalDepuis = heure; },
     finir: (g) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); },
-    recommencer: () => { coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
+    recommencer: () => { solVu = null; coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
     tetes: () => [tete(0), tete(1)],
     avant: () => ({ x: -Math.sin(vue.azimut), z: -Math.cos(vue.azimut) }),
     arreter: () => { fini = true; taille.disconnect(); viderScene(scene); r.domElement.remove(); },

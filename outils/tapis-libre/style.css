@@ -79,6 +79,9 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .tl-temps.presse b { color: #ffb3ba; }
 .tl-temps.or b { color: #ffd166; }
 .tl-temps.arret b { opacity: .55; }
+/* Folkstyle : le temps de contrôle, de la couleur de celui qui est en avance. */
+.tl-controle:empty { display: none; }
+.tl-controle[data-qui="0"] { color: #ff9aa2; } .tl-controle[data-qui="1"] { color: #a9cdff; }
 
 /* Au-dessus des têtes : l'équilibre (il baisse quand on est déséquilibré) et l'élan d'une attaque (la fin dorée : le contre). */
 .tl-tete { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; width: 86px; margin-left: -43px; pointer-events: none; will-change: transform; transition: opacity .2s; }
@@ -153,6 +156,24 @@ html.couche .tl-jauge { width: min(300px, 36vh); }
 .tl-jauge u { position: absolute; top: 0; bottom: 0; background: linear-gradient(#fff3c4, #ffd166 45%, #c8902e); box-shadow: 0 0 14px rgba(255, 209, 102, .9); }
 .tl-jauge i { position: absolute; top: -2px; bottom: -2px; left: 0; width: 6px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1.5px #0a2250, 0 0 10px #fff; will-change: transform; }
 .tl-jauge.dans i { background: #0a2250; box-shadow: 0 0 0 2px #fff; }
+/* Folkstyle, dessous : le cœur de la zone (une bande blanche) : le renversement. */
+.tl-jauge b { position: absolute; top: 0; bottom: 0; display: none; background: linear-gradient(#fff, #fff3c4); box-shadow: 0 0 10px #fff; }
+.tl-jauge.coeur b { display: block; }
+/* Folkstyle : le décompte de la mise en danger, au centre ; le choix de la position, trois boutons émail sertis d'or. */
+.tl-compte { position: absolute; left: 0; right: 0; top: 17%; display: grid; justify-items: center; gap: 2px; text-align: center; pointer-events: none; }
+.tl-compte:empty { display: none; }
+.tl-compte strong { font: 800 62px/1 var(--police); text-shadow: var(--contour), 0 0 30px rgba(255, 209, 102, .8); color: #ffd166; font-variant-numeric: tabular-nums; }
+.tl-compte[data-qui="1"] strong { color: #ff9aa2; text-shadow: var(--contour), 0 0 30px rgba(229, 57, 74, .8); }
+.tl-compte em { font: 800 17px/1.2 var(--police); font-style: normal; text-shadow: var(--contour); }
+.tl-position { position: absolute; left: 50%; top: 56%; translate: -50% -50%; display: none; gap: 9px; justify-items: center; padding: 12px 16px 16px; border: 3px solid transparent; border-radius: 22px; background: linear-gradient(#17457f, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--tranche); }
+.tl.choisir .tl-position { display: grid; animation: monte .3s ease-out; }
+.tl-position p { font: 800 17px/1 var(--police); letter-spacing: .04em; text-transform: uppercase; color: #f6d27a; }
+.tl-position div { display: grid; grid-template-columns: repeat(3, 132px); gap: 10px; }
+.tl-position button { display: grid; gap: 4px; align-content: center; min-height: 66px; padding: 4px 6px; border: 3px solid transparent; border-radius: 16px; background: var(--email) padding-box, var(--serti) border-box; box-shadow: var(--relief), var(--tranche); }
+.tl-position button b { font: 800 18px/1 var(--police); text-transform: uppercase; letter-spacing: .04em; }
+.tl-position button small { font: 600 12px/1.15 var(--police); color: #dbe6f7; }
+.tl-position button:active { filter: brightness(.88); scale: .97; }
+.tl-modes { margin-bottom: 2px; }
 .tl[data-mode="sol"] .tl-gestes, .tl:not([data-mode="sol"]) .tl-sol { opacity: 0; pointer-events: none; visibility: hidden; }
 .tl[data-mode="scene"] :is(.tl-gestes, .tl-manche, .tl-aide), .tl:not([data-etape="combat"]) :is(.tl-gestes, .tl-sol, .tl-manche, .tl-aide) { opacity: 0; pointer-events: none; }
 .tl[data-mode="sol"] .tl-manche { opacity: 0; pointer-events: none; }
@@ -203,6 +224,7 @@ html.couche .tl-jauge { width: min(300px, 36vh); }
 .tl-pile { display: grid; gap: 12px; padding-bottom: 6px; }
 .tl-regles { width: min(800px, calc(100% - 24px)); }
 .tl-regles ul { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px 16px; margin: 0 0 12px; padding: 0; list-style: none; font: 400 14px/1.28 var(--police); color: #dbe6f7; }
+.tl-regles ul[hidden] { display: none; }
 .tl-regles h2 { margin-bottom: 7px; font-size: 21px; }
 .tl-regles .tl-gemme { min-height: 46px; }
 @media (max-width: 760px) { .tl-regles ul { grid-template-columns: 1fr 1fr; } }

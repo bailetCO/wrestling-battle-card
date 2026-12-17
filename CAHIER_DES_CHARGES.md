@@ -3279,7 +3279,28 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     (le partenaire attaque) ; le bord du tapis. Le partenaire attend que le joueur réussisse ; les gestes du joueur passent à coup
     sûr, l'attaque du partenaire est bloquée ; le chrono ne descend pas et l'entraînement ne se gagne pas. Un retournement raté ne
     bloque pas : on reprend l'attaque. On peut le passer. Règles : `src/moteur/tapis-libre-guide.ts`.
-  - À venir : un mode Folkstyle (lutte universitaire des États-Unis), l'arrivée dans le monde, puis en ligne.
+  - **Le Folkstyle** (lutte universitaire des États-Unis ; choix « Lutte libre / Folkstyle » sur l'accueil ; mêmes boutons, même jauge,
+    autres règles ; la lutte libre ne change pas) :
+    - **Le combat** : trois périodes courtes (1 min 30, 1 min, 1 min). **15 points d'écart** : victoire. À égalité à la fin : **mort
+      subite** d'une minute (le premier qui marque) ; encore à égalité : le temps de contrôle, puis le dernier point.
+    - **Toute amenée au sol vaut 3 points** (jambes ou projection ; un contre aussi). Une **projection sur le dos** met en plus l'autre
+      **en danger tout de suite** ; la Grande Prise aussi, avec 2 secondes d'avance (au moins 2 points de plus, 4 si elle est tenue).
+    - **Au sol, on ne relève pas les lutteurs.** Celui du **dessus** touche dans le doré pour **basculer** l'autre, puis le tient :
+      **2 secondes : 2 points ; 3 secondes : 3 ; 4 secondes : 4** (la mise en danger). Tenue jusqu'au bout sur un lutteur dans le rouge
+      d'endurance : **tombé**. Après chaque mise en danger, sa zone rétrécit.
+    - Celui du **dessous** touche dans le doré : il **s'échappe**, **1 point**, on reprend debout sur place. Au **cœur** du doré (une
+      bande blanche, un tiers de la zone) : il **renverse** l'autre, **2 points**, et passe dessus. **En danger**, toucher dans le doré
+      le **dégage** : l'autre ne marque que ce qu'il a déjà tenu. Sa zone part petite et grandit avec le temps passé dessous.
+    - **Le temps de contrôle** : le temps passé dessus est compté (affiché sous le chrono). **30 secondes de plus que l'autre : 1 point**
+      à la fin du combat.
+    - **La position** : avant la 2e période, un **tirage au sort** dit qui choisit : **debout, dessus ou dessous** ; l'autre choisit
+      avant la 3e. Le chrono attend. Dessus ou dessous : les deux se rejoignent au centre en marchant, et la période commence au sol.
+    - **Passivité au sol** : dessus sans rien tenter 10 secondes : avertissement ; 6 de plus : 1 point pour l'autre.
+    - **Sortir du tapis** ne donne pas de point : un avertissement la première fois, puis **1 point** à chaque fois (fuite du tapis).
+    - Une mise en danger en cours à la fin d'une période compte pour ce qui a été tenu.
+    - Provisoire : la position de l'arbitre (un lutteur à quatre pattes, l'autre derrière) n'a pas de vidéo ; la fin de la ceinture
+      arrière en tient lieu. Chiffres : `REGLES.combat3d.tapisLibre.folk`.
+  - À venir : l'arrivée dans le monde, puis en ligne.
   - Provisoire : le retournement et le relevé au sol n'ont pas encore leurs mouvements filmés (les corps roulent ensemble).
   - Règles : `src/moteur/tapis-libre.ts` (les deux côtés suivent les mêmes règles), ordinateur : `tapis-libre-ia.ts`, joueurs simulés :
     `tapis-libre-robots.ts` (`npx tsx scripts/tapis-libre.ts`), chiffres : `REGLES.combat3d.tapisLibre`.

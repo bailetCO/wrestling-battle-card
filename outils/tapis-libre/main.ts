@@ -7,8 +7,8 @@
 import { REGLES } from '../../src/moteur/config';
 import { creerHasard } from '../../src/moteur/hasard';
 import {
-  avancer, conseil, coupDEnvoi, curseurSol, dansLaZone, gesteDuBouton, grandePrete, niveauEffet, peutLancer, tapisNeuf, zoneEndurance, zoneSol,
-  type Bouton, type Commande, type EtatTapis, type Evenement, type Qui,
+  avancer, conseil, coupDEnvoi, curseurSol, dansLaZone, dansLeCoeur, gesteDuBouton, grandePrete, niveauEffet, peutLancer, pointsDanger, tapisNeuf, zoneEndurance, zoneSol,
+  type Bouton, type Commande, type EtatTapis, type Evenement, type Mode, type Qui,
 } from '../../src/moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_TAPIS, type MemoireIA } from '../../src/moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, type Guide } from '../../src/moteur/tapis-libre-guide';
@@ -22,8 +22,8 @@ const scene = lancerTapisLibre(id('scene'));
 type Etape = 'charge' | 'accueil' | 'combat' | 'fin';
 const etape = (x: Etape) => { page.dataset.etape = x; };
 
-let niveau = 0, expert = false, graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
-const neuf = () => tapisNeuf({ elan: [1, elanIA(niveau)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niveau)], manuel: [expert, false] });
+let niveau = 0, expert = false, mode: Mode = 'libre', graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
+const neuf = (m: Mode = mode) => tapisNeuf({ elan: [1, elanIA(niveau)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niveau)], manuel: [expert, false], mode: m });
 /** Le premier combat guidé (l'entraînement), quand il est en cours. */
 let guide: Guide | null = null;
 let e: EtatTapis = neuf(), memoire: MemoireIA = memoireIA(hasard, niveau);
@@ -54,11 +54,12 @@ const agir = (qui: Qui, titre: string, ton = '', sous = '', duree = 1700) => {
   void x.offsetWidth; x.classList.add('montre');
   setTimeout(() => { if (n === numeros[qui]) agir(qui, ''); }, duree);
 };
+const FK = C.folk, FINS_FOLK: Record<string, string> = { ecart: '15 points d’écart', criteres: 'À égalité : le temps de contrôle, puis le dernier point', or: 'En mort subite' };
 const FINS: Record<string, string> = { ecart: '10 points d’écart', tombe: 'Par tombé', temps: 'Aux points', criteres: 'À égalité : la plus grosse prise, puis le dernier point', or: 'Au point en or' };
 /** La réponse du défenseur à une prise, selon son issue. */
 const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
 /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
-const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'] };
+const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'], 'Dégagé !': ['Dégagé !', 'bleu'], 'Fuite du tapis': ['Fuite du tapis', 'rouge'], 'En danger !': ['Bascule !', 'or'] };
 // ---------- Une prise réussie : l'arrêt doré, l'éclaboussure, le coup de projecteur ----------
 const EF = C.effets, sceneEl = id('scene'), eclair = id('eclair'), claque = id('claque');
 const calme = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -128,6 +129,7 @@ const CLAVIER: Record<string, Bouton> = { k: 'jambes', l: 'projection', j: 'prep
 addEventListener('keydown', (x) => {
   if (x.repeat) return; const t = x.key.length === 1 ? x.key.toLowerCase() : x.key; touches.add(t);
   if (page.dataset.etape !== 'combat') return;
+  if (e.phase === 'choix') { const p = ({ 1: 'debout', 2: 'dessus', 3: 'dessous' } as Record<string, string>)[t]; if (p) demander(`choix-${p}`); return; }
   if (e.phase === 'sol') { if (t === 'k' || t === ' ') demander('sol'); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) demander(CLAVIER_EXPERT[t]);
 });
 addEventListener('keyup', (x) => { touches.delete(x.key.length === 1 ? x.key.toLowerCase() : x.key); });
@@ -143,7 +145,8 @@ const gros = [...document.querySelectorAll<HTMLButtonElement>('#gestes [data-bou
 // Au premier contact du doigt (pas au relâché) : c'est une question de moment.
 for (const b of gros) b.addEventListener('pointerdown', (x) => { x.preventDefault(); toucher(b.dataset.bouton as Bouton); });
 for (const b of defenses) b.addEventListener('pointerdown', (x) => { x.preventDefault(); demander(b.dataset.geste!); });
-const bSol = id<HTMLButtonElement>('sol-bouton'), jauge = id('jauge'), jaugeZone = id('jauge-zone'), jaugeCurseur = id('jauge-curseur');
+const bSol = id<HTMLButtonElement>('sol-bouton'), jauge = id('jauge'), jaugeZone = id('jauge-zone'), jaugeCurseur = id('jauge-curseur'), jaugeCoeur = id('jauge-coeur'), controle = id('controle'), compte = id('compte');
+for (const b of document.querySelectorAll<HTMLButtonElement>('#position button')) b.addEventListener('click', () => demander(`choix-${b.dataset.position}`));
 bSol.addEventListener('pointerdown', (x) => { x.preventDefault(); demander('sol'); });
 
 // ---------- L'écran ----------
@@ -159,8 +162,14 @@ function elan(x: HTMLElement, g: { age: number; duree: number } | null | undefin
 function afficher() {
   points.forEach((p, i) => { const v = String(e.score[i]); if (p.textContent !== v) { p.textContent = v; p.classList.remove('gagne'); void p.offsetWidth; if (v !== '0') p.classList.add('gagne'); } });
   const s = Math.ceil(e.temps), boite = temps.parentElement!, replace = e.phase === 'replace';
-  ecrire(temps, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); ecrire(periode, replace ? 'Chrono arrêté' : e.orPoint ? 'Point en or' : e.periode === 1 ? '1re période' : '2e période');
-  boite.classList.toggle('presse', s <= 10 && !e.orPoint); boite.classList.toggle('or', e.orPoint); boite.classList.toggle('arret', replace);
+  ecrire(temps, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); ecrire(periode, replace || e.phase === 'choix' ? 'Chrono arrêté' : e.orPoint ? (e.mode === 'folk' ? 'Mort subite' : 'Point en or') : e.periode === 1 ? '1re période' : `${e.periode}e période`);
+  // Folkstyle : le temps de contrôle d'avance, de la couleur de celui qui mène ; le choix de la position ; le décompte du danger.
+  const avance = e.controle[0] - e.controle[1], sec = Math.floor(Math.abs(avance));
+  ecrire(controle, e.mode === 'folk' && sec >= 1 ? `Contrôle ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : ''); controle.dataset.qui = avance >= 0 ? '0' : '1';
+  page.classList.toggle('choisir', e.phase === 'choix' && e.choix!.qui === 0 && page.dataset.etape === 'combat');
+  const danger = e.phase === 'sol' ? e.sol!.danger : null;
+  if (danger === null) compte.replaceChildren(); else { const n = pointsDanger(danger), t = `${Math.min(4, Math.floor(danger) + 1)}`; if (compte.dataset.t !== t + n) { compte.dataset.t = t + n; compte.dataset.qui = String(e.sol!.dessus); compte.innerHTML = `<strong>${t}</strong><em>${n ? `Mise en danger : ${n} points` : 'Mise en danger'}</em>`; } }
+  boite.classList.toggle('presse', s <= 10 && !e.orPoint); boite.classList.toggle('or', e.orPoint); boite.classList.toggle('arret', replace || e.phase === 'choix');
   souffles.forEach((x, i) => { barre(x, e.l[i].endurance / C.endurance.max); x.dataset.zone = zoneEndurance(e.l[i].endurance); x.setAttribute('aria-valuenow', String(Math.round(e.l[i].endurance))); });
   page.dataset.mode = e.phase === 'sol' ? 'sol' : e.phase === 'debout' ? 'debout' : 'scene';
   const debout = e.phase === 'debout', K = conseil(e, 0);
@@ -199,8 +208,14 @@ function afficher() {
     jaugeZone.style.left = `${(z.centre - z.largeur / 2) * 100}%`; jaugeZone.style.width = `${z.largeur * 100}%`;
     jaugeCurseur.style.transform = `translateX(${(curseurSol(e.sol!) * jauge.clientWidth).toFixed(1)}px)`;
     jauge.classList.toggle('dans', dans && pret); bSol.classList.toggle('dans', dans && pret); bSol.classList.toggle('conseil', !!guide && ETAPES[guide.rang].bouton === 'sol' && dans && pret); bSol.disabled = !pret; jauge.style.opacity = roule ? '0.35' : pret ? '1' : '0.6';
-    ecrire(bSol.querySelector('span')!, dessus ? 'Retourner' : 'Se relever');
-    ecrire(aide, roule || (!pret && e.sol!.age < 0.8) ? '' : !pret ? 'Raté : attends un instant' : dessus ? 'Tu es dessus : touche dans le doré pour le retourner' : 'Tu es dessous : touche dans le doré pour te relever');
+    const folk = e.mode === 'folk', tenu = danger !== null, coeur = folk && !dessus && !tenu;
+    // Folkstyle, dessous : le cœur de la zone (la bande blanche) donne le renversement.
+    jauge.classList.toggle('coeur', coeur); if (coeur) { const l = z.largeur * FK.coeur; jaugeCoeur.style.left = `${(z.centre - l / 2) * 100}%`; jaugeCoeur.style.width = `${l * 100}%`; }
+    jauge.classList.toggle('renverse', coeur && pret && dansLeCoeur(e, 0));
+    ecrire(bSol.querySelector('span')!, !folk ? (dessus ? 'Retourner' : 'Se relever') : dessus ? (tenu ? 'Tiens !' : 'Basculer') : tenu ? 'Se dégager' : 'S’échapper');
+    const attente = roule || (!pret && e.sol!.age < 0.8) ? '' : !pret && !(folk && dessus && tenu) ? 'Raté : attends un instant' : null;
+    ecrire(aide, attente ?? (!folk ? (dessus ? 'Tu es dessus : touche dans le doré pour le retourner' : 'Tu es dessous : touche dans le doré pour te relever')
+      : dessus ? (tenu ? 'Tu le tiens : 2, 3, 4 secondes…' : 'Dessus : touche dans le doré pour le basculer') : tenu ? 'En danger : touche dans le doré pour te dégager !' : 'Dessous : le doré t’échappe (1), le blanc le renverse (2)'));
   } else ecrire(aide, guide ? '' : debout ? (menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? 'Retour au centre' : '');
   if (guide && e.phase === 'sol') ecrire(aide, '');
   socle.classList.toggle('conseil', !!guide && debout && ETAPES[guide.rang].bouton === 'joystick');
@@ -235,8 +250,9 @@ function image() {
 }
 function finir(gagnant: Qui, raison: string) {
   const n = ++partie; etape('fin'); scene.finir(gagnant);
-  dire(gagnant === 0 ? 'Victoire !' : 'Défaite', FINS[raison] ?? '', gagnant === 0 ? 'or' : 'bleu', 0);
-  id('sur').textContent = FINS[raison] ?? ''; id('titre').textContent = gagnant === 0 ? 'Victoire !' : 'Défaite';
+  const comment = (e.mode === 'folk' ? FINS_FOLK[raison] : undefined) ?? FINS[raison] ?? '';
+  dire(gagnant === 0 ? 'Victoire !' : 'Défaite', comment, gagnant === 0 ? 'or' : 'bleu', 0);
+  id('sur').textContent = comment; id('titre').textContent = gagnant === 0 ? 'Victoire !' : 'Défaite';
   id('texte').textContent = `${e.score[0]} à ${e.score[1]}. ${gagnant === 0 ? 'L’arbitre lève ton bras.' : 'Il lève le bras de ton adversaire. Demande ta revanche.'}`;
   id('lancer').textContent = 'Revanche';
   page.classList.add('spectacle');
@@ -249,8 +265,13 @@ function finir(gagnant: Qui, raison: string) {
 const CLE = 'wbc-tapis-libre-entrainement';
 const dejaEntraine = () => { try { return localStorage.getItem(CLE) === 'fait'; } catch { return false; } };
 const bLancer = id<HTMLButtonElement>('lancer'), bEntrainer = id<HTMLButtonElement>('entrainer');
-function accueil(titre = 'Tapis Libre', sur = 'Lutte libre', texte = 'Déplace ton lutteur, prépare, attaque. 10 points d’écart, ou le plus de points après deux périodes de 3 minutes.') {
-  id('sur').textContent = sur; id('titre').textContent = titre; id('texte').textContent = texte;
+const TEXTES: Record<Mode, string> = {
+  libre: 'Déplace ton lutteur, prépare, attaque. 10 points d’écart, ou le plus de points après deux périodes de 3 minutes.',
+  folk: 'La lutte universitaire des États-Unis : amenée 3 points, puis tout se joue au sol. Trois périodes courtes, 15 points d’écart.',
+};
+let texteFixe = false;
+function accueil(titre = 'Tapis Libre', sur = '', texte = '') {
+  texteFixe = !!texte; id('sur').textContent = sur || (mode === 'folk' ? 'Folkstyle' : 'Lutte libre'); id('titre').textContent = titre; id('texte').textContent = texte || TEXTES[mode];
   bLancer.textContent = 'Lutter';
   // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
   const premier = !dejaEntraine(); bEntrainer.className = premier ? 'tl-gemme' : 'tl-secondaire'; bLancer.className = premier ? 'tl-secondaire' : 'tl-gemme'; id('boutons').classList.toggle('premier', premier);
@@ -258,7 +279,7 @@ function accueil(titre = 'Tapis Libre', sur = 'Lutte libre', texte = 'Déplace t
 }
 function depart(entrainement: boolean) {
   partie++; page.classList.remove('spectacle'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
-  e = neuf(); memoire = memoireIA(hasard, niveau); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
+  e = neuf(entrainement ? 'libre' : mode); memoire = memoireIA(hasard, niveau); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
   if (entrainement) e.manuel = [false, false];
   guide = entrainement ? guideNeuf(e) : null; page.classList.toggle('guide', entrainement); if (entrainement) bulle();
   id('nom-lui').textContent = entrainement ? 'Partenaire' : NIVEAUX_TAPIS[niveau].nom; page.dataset.defense = expert && !entrainement ? 'expert' : 'auto'; scene.recommencer();
@@ -286,16 +307,18 @@ function choix(boite: HTMLElement, noms: readonly string[], depart: number, choi
   });
 }
 const PHRASES_DEFENSE = ['Ton lutteur se défend seul : garde ton équilibre et ton endurance.', 'Pour les experts : Sprawl contre les jambes, Bloquer contre les projections.'];
+const montrerRegles = () => { id('regles-libre').hidden = mode === 'folk'; id('regles-folk').hidden = mode !== 'folk'; };
+choix(id('modes'), ['Lutte libre', 'Folkstyle'], 0, (i) => { mode = i === 1 ? 'folk' : 'libre'; montrerRegles(); if (!texteFixe) { id('sur').textContent = mode === 'folk' ? 'Folkstyle' : 'Lutte libre'; id('texte').textContent = TEXTES[mode]; } });
 choix(id('niveaux'), NIVEAUX_TAPIS.map((n) => n.nom), niveau, (i) => { niveau = i; });
 choix(id('defenses'), ['Automatique', 'À la main'], 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
 id('phrase-defense').textContent = PHRASES_DEFENSE[0];
 bLancer.addEventListener('click', lancer); bEntrainer.addEventListener('click', () => depart(true));
 id('guide-passer').addEventListener('click', () => { partie++; finGuide(); });
 const regles = id<HTMLDialogElement>('regles'), menu = id<HTMLDialogElement>('menu');
-id('ouvrir-regles').addEventListener('click', () => regles.showModal()); id('fermer-regles').addEventListener('click', () => regles.close());
+id('ouvrir-regles').addEventListener('click', () => { montrerRegles(); regles.showModal(); }); id('fermer-regles').addEventListener('click', () => regles.close());
 id('pause').addEventListener('click', () => { enPause = true; menu.showModal(); });
 menu.addEventListener('close', () => { enPause = false; dernier = performance.now(); });
-id('reprendre').addEventListener('click', () => menu.close()); id('regles-pause').addEventListener('click', () => regles.showModal());
+id('reprendre').addEventListener('click', () => menu.close()); id('regles-pause').addEventListener('click', () => { id('regles-libre').hidden = e.mode === 'folk'; id('regles-folk').hidden = e.mode !== 'folk'; regles.showModal(); });
 id('abandon').addEventListener('click', () => { menu.close(); partie++; accueil(); });
 document.addEventListener('visibilitychange', () => { dernier = performance.now(); });
 addEventListener('contextmenu', (x) => x.preventDefault());

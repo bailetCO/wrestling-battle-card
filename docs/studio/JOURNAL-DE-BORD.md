@@ -1131,3 +1131,20 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   projecteur sont retirés. Seul l'avatar du lutteur s'illumine (or, rouge, bleu). **Leçon** : un effet qui entoure le lutteur le
   cache ; ce qui doit briller, c'est lui.
 
+### 17/12/2026 — Le Tapis Libre, version 7 : le Folkstyle (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Le Folkstyle est jouable dans la maquette (choix sur l'accueil), avec les choix de Corentin (voir `plan-combats-3d.md`). Les mêmes
+  trois boutons et la même jauge : seules les règles changent, dans le même moteur (`mode`), et la lutte libre reste telle quelle
+  (ses tests n'ont pas bougé).
+- **Compétence (deux règlements, un moteur)** : ce qui diffère est rangé à part (les points, le sol, la fin de période, la sortie) ;
+  le reste est commun. Une période peut maintenant commencer au sol, et un replacement finir au sol.
+- **Erreur (simulation)** : au sol, les joueurs simulés touchaient « à l'entrée du curseur dans la zone » ; avec un pas de simulation
+  long, le toucher tombait au milieu de la zone, donc dans le cœur : douze renversements par combat, des scores de 30 à 25.
+  **Réparation** : ils visent ce qu'ils veulent d'après la place du curseur au pas suivant (`viseSol`), quelle que soit la longueur
+  du pas. **Leçon** : un joueur simulé ne doit pas dépendre du pas de la simulation ; sinon on règle le jeu pour un défaut de l'outil.
+- **Point fragile** : les scores du Folkstyle restent hauts (autour de 20 à 18 dans un combat serré) : il se passe quelque chose toutes
+  les 15 secondes. À régler avec Corentin après son essai (zones du sol, points). Attaquer les jambes sans réfléchir gagne encore
+  environ 1 fois sur 2 au niveau 2.
+- **Provisoire** : la position de l'arbitre et la bascule de la mise en danger n'ont pas de vidéo (fin de la ceinture arrière, corps
+  qui tournent ensemble). À tourner avec le retournement et le relevé.
+

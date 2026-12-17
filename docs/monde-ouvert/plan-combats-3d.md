@@ -223,6 +223,12 @@ au centre, actions sous la licence, infos du combat au milieu. Version 4, à sa 
 que pendant un assaut de l'adversaire, feinte comprise, et sprawler sur une feinte offre son dos (ceinture arrière) ; puis le **premier
 combat guidé** (l'entraînement en dix étapes avec Cocoach, `src/moteur/tapis-libre-guide.ts`). Ensuite : le Folkstyle.
 
+**17/12/2026, versions 5 à 7.** Versions 5 et 6 : les effets d'une prise réussie, gradués (l'arrêt doré, l'éclaboussure, le coup de
+projecteur), puis sans rayons de lumière (seul l'avatar du lutteur s'illumine). Version 7 : le **Folkstyle** (choix de Corentin en
+QCM : périodes courtes 1 min 30 / 1 min / 1 min ; sol complet : échappement 1, renversement 2, mise en danger 2-3-4, temps de
+contrôle ; tirage au sort pour le choix de la position ; toute amenée à 3 points, la projection met tout de suite en danger). Dans le
+même moteur (`mode: 'folk'`), chiffres dans `REGLES.combat3d.tapisLibre.folk`. Ensuite : les cartes, le monde, le son, le jeu en ligne.
+
 ## Lot 6 · Idée 5, Ciné-Lutte au tambour (5 à 7 soirées, plus la fabrication) : les combats des maîtres
 
 - On commence par une seule branche : le maître de laamb à Dakar, avec sa boucle de garde, 2 prises en 3 versions et le sabar.
