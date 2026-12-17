@@ -1309,6 +1309,22 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Suite (Corentin) : le Tapis Libre est ouvert à tous les joueurs ; l'illustration du stand Dojo est intégrée (public/ui/nexus/stand-dojo.webp).
   Celle du Tapis Libre viendra de Corentin (fiche sur la page Pièces à joindre).
 
+### 17/12/2026 — Nexus : Darius, les coachs en ligne, les robots (discussion « Carte du mode Online »)
+- Darius accueille le joueur à sa première arrivée (`nexusAccueil` dans la sauvegarde) et propose une visite en 6 arrêts ; il reste
+  près du socle pour la refaire. Cinq coachs en ligne (avatars de joueur, pseudos) se promènent sur la place : Tapis Libre (libre,
+  Folkstyle), duel éclair (plage, olympique), combat de cartes ; la première victoire du jour contre chacun rapporte 10 pièces
+  (`nexusPrimes`). Deux mannequins par tapis enchaînent les prises en boucle (vraies animations des combats 3D).
+- Le Tapis Libre accepte un adversaire choisi (`nom`, `niveau`, `fin` dans `demarrerTapisLibre`) : modèle 3D, licence, prime.
+- Les modèles des personnages du Nexus sont rangés avec eux (`modelePrevu` les lit dans REGLES.hall.online.nexus).
+- Retours de Corentin (même jour) : les coachs n'apparaissaient pas (le dessin du Nexus ne posait pas ses personnages : seule leur
+  étiquette s'affichait ; corrigé dans `construireNexus`, comme sur les îles). Darius parle maintenant dans sa bulle, au-dessus de sa
+  tête, et vient se placer devant le joueur à chaque arrêt (`amener` dans la scène) ; ses boutons sont une petite barre en bas.
+- Appris : un nouveau décor (`decor: 'nexus'`) doit dessiner lui-même ses personnages ; vérifier en 3D qu'un personnage ajouté a
+  bien son corps, pas seulement son étiquette.
+- Visite de Darius : les autres boutons sont cachés pendant la visite (rien ne couvre sa bulle) et reviennent à la fin (classes
+  `monde-visite` et `nexus-visite`, nexus.css).
+- Visite de Darius : sa bulle passe sous lui, à hauteur de la taille, la pointe vers le haut, texte en 14 px (`dire(…, dessous)`) :
+  le centre et le haut de l'écran restent libres pour voir ce qu'il montre.
 ### 17/12/2026 — Fusion : tri et filtres (signalement de Mathis)
 
 - Mathis (Android, 10/12) n'arrivait pas à classer ses cartes dans la Fusion. **Constat** : il y a deux écrans Fusion, l'ancienne

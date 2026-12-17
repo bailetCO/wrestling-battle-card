@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
 import type { Batiment, Lieu } from '../moteur/monde';
+import { creerLutteur, dureeDe, instantDe, poserLutteur, prechargerPrise } from './lutteurs3d';
 import { cheminAllume, eclatsChemin, hauteurNexus, imageStand, parcoursNexus, placesNexus } from '../moteur/nexus';
 
 export interface AtelierNexus {
@@ -233,6 +234,31 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
     }
   }
 
+  // ---------- Les robots d'entraînement : deux mannequins par tapis, qui enchaînent les prises en boucle ----------
+  // (les vraies animations des combats 3D ; Corentin, 17/12/2026). Une garde, une prise, une garde… ; l'attaquant change à chaque
+  // prise. Tant qu'une prise n'est pas chargée, ils restent en garde.
+  const RB = N.robots, robots = X.tapis.map((T, k) => {
+    const g = new THREE.Group(); g.position.set(T.x, S + 0.04, T.z); g.rotation.y = 0.6 + k * 2.2; a.ajouter(g);
+    const L = [creerLutteur(g, RB.modeles[0], 0xc8402f, () => false), creerLutteur(g, RB.modeles[1], 0x2f62c8, () => false)];
+    return { L, rang: k * 3, debut: 0, enGarde: true };
+  });
+  for (const action of new Set([RB.garde, ...RB.prises])) void prechargerPrise(action);
+  const animerRobots = (t: number) => {
+    for (const r of robots) {
+      const action = r.enGarde ? RB.garde : RB.prises[r.rang % RB.prises.length];
+      const duree = r.enGarde ? RB.pauseS : dureeDe(action, 'reussie');
+      let ici = t - r.debut;
+      if (ici > duree || !(duree > 0)) { // au suivant : une prise après la garde, une garde après la prise
+        if (!r.enGarde) r.rang++;
+        r.enGarde = !r.enGarde; r.debut = t; ici = 0;
+      }
+      const I = r.enGarde ? instantDe(RB.garde, 'reussie', ici % Math.max(0.1, dureeDe(RB.garde, 'reussie'))) : instantDe(action, 'reussie', ici);
+      if (!I) { if (!r.enGarde) { r.enGarde = true; r.debut = t; } continue; } // prise pas encore chargée : on reste en garde
+      const attaquant = r.rang % 2; // l'attaquant change à chaque prise
+      r.L.forEach((l, j) => { poserLutteur(l, I.postures[j === attaquant ? 0 : 1]); l.g.visible = !I.seul || j === attaquant; });
+    }
+  };
+
   // ---------- Bancs et bornes ----------
   for (const b of X.bancs) {
     const g = new THREE.Group();
@@ -402,6 +428,7 @@ export function dessinerNexus(lieu: Lieu, a: AtelierNexus, visibles: readonly Ba
   const EC = N.chemins.eclat;
   return (t, x, z, y) => {
     if (tourne) tourne.rotation.y = t * 1.2;
+    animerRobots(t);
     disque.position.set(x, S + y + 0.05, z); // la grille suit le joueur, à son étage
     matGrille.uniforms.centre.value.set(x, z);
     for (const c of traces) {

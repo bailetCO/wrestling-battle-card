@@ -4,10 +4,10 @@
 import { REGLES } from '../moteur/config';
 import type { ActionMonde, Batiment, Choix, Lieu } from '../moteur/monde';
 import { contourNexus, coteVersSocle, placesNexus } from '../moteur/nexus';
-import { maison } from './ile-principale';
+import { maison, perso } from './ile-principale';
 
 export function construireNexus(): Lieu {
-  const N = REGLES.hall.online.nexus, P = N.decor.plan, Z = N.secrets, I = N.interieurs, C = N.club;
+  const N = REGLES.hall.online.nexus, P = N.decor.plan, Z = N.secrets, I = N.interieurs, C = N.club, D = N.darius;
   const choixDe = (id: string): Choix[] => {
     if (id === N.sortie.id) return [{ nom: N.sortie.bouton, action: 'hall' }];
     // Un bâtiment : deux boutons, « Actions rapides » et « Entrer » (src/page/ecrans/nexus-rapide.ts, salles : lieux.ts).
@@ -29,6 +29,9 @@ export function construireNexus(): Lieu {
       maison(Z.belvedere.id, Z.belvedere.nom, null, Z.belvedere.x, Z.belvedere.z, 0.6, 0.6, 1, coteVersSocle(Z.belvedere.x, Z.belvedere.z), { objet: true, dialogue: { qui: Z.belvedere.nom, texte: Z.belvedere.texte } }),
       maison(Z.archives.id, Z.archives.nom, null, Z.archives.x, Z.archives.z, 0.6, 2.4, 2.5, coteVersSocle(Z.archives.x, Z.archives.z), { objet: true, dialogue: { qui: Z.archives.nom, texte: Z.archives.texte }, choix: Z.archives.choix.map((c) => ({ nom: c.nom, ecran: c.ecran })) }),
       maison(Z.jarvis.id, Z.jarvis.nom, null, Z.jarvis.x, Z.jarvis.z, 0.8, 0.5, 1.3, coteVersSocle(Z.jarvis.x, Z.jarvis.z), { objet: true, dialogue: { qui: 'JARVIS', texte: Z.jarvis.texte } }),
+      // Darius, près du socle : il présente le Nexus et refait la visite quand on veut. Les coachs en ligne se promènent sur la place.
+      perso(D.id, D.nom, D.x, D.z, coteVersSocle(D.x, D.z), D.texte, [{ nom: D.boutons.visiter, action: 'nexusVisite', arg: '0' }]),
+      ...N.promeneurs.liste.map((p) => perso(p.id, p.nom, p.x, p.z, coteVersSocle(p.x, p.z), p.texte, [{ nom: p.bouton, action: 'nexusDefi', arg: p.id }])),
       // Le panneau indicateur : un poteau, des flèches vers chaque lieu ; il dit où tout se trouve.
       maison(P.id, P.nom, null, P.x, P.z, 0.6, 0.6, P.h, 'sud', { objet: true, dialogue: { qui: P.nom, texte: P.texte } }),
     ],

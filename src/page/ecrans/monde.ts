@@ -112,7 +112,9 @@ import { carteGrande } from './carte-monde';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
-import { NIVEAUX_DUEL } from '../../moteur/duel-eclair';
+import { ATOUTS_MOYENS, NIVEAUX_DUEL } from '../../moteur/duel-eclair';
+import { phraseFin, primeNexus, promeneur, VISITE_NEXUS } from '../../moteur/nexus-pnj';
+import { ouvrirDuelMonde } from './duel-monde';
 import { niveauDuelMalik } from '../../moteur/malik';
 import { duelMalikDuJour, ouvrirDuelMalik } from './malik-duel';
 import { ouvrirTapisLibre } from './tapis-libre';
@@ -149,7 +151,7 @@ import { estStandNexus } from '../../moteur/nexus';
 import { lancerClasseDirect } from './amis';
 
 interface Ou { lieu: string; x: number; z: number; depuis?: string }
-interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
+interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number, dessous?: boolean) => void; amener: (pnj: string, x: number, z: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; ouvrir?: (b: Batiment) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; ecrase?: () => void; ascenseur?: () => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -509,6 +511,7 @@ export function arriverAuNexus(): void {
 function auNexus(c: HTMLElement, lieu: string): void {
   const ici = lieuDuNexus(lieu); // la place et les salles de ses bâtiments
   c.classList.toggle('monde-au-nexus', ici);
+  if (lieu !== REGLES.hall.online.nexus.lieu) barreDarius([]); // la visite de Darius s'arrête si l'on quitte la place
   const h = c.querySelector<HTMLElement>('[data-nexus-hall]');
   if (h) h.hidden = !ici;
 }
@@ -561,6 +564,64 @@ function fenetreRapideNexus(id: string): void {
     agir: (a) => { petite = null; signature = ''; const c = choixNexus(a); noterNexus(id, c); agir(c, a.nom); },
     entrer: () => { petite = null; signature = ''; entrerNexus(id); },
   });
+}
+// Darius présente le Nexus (17/12/2026) : à la première arrivée, il accueille le joueur et propose sa visite (une seule fois ;
+// ensuite, on lui parle près du socle). La visite pose le joueur à chaque arrêt (REGLES.hall.online.nexus.darius).
+function accueilNexus(lieu: string): void {
+  if (lieu !== REGLES.hall.online.nexus.lieu || S.collection.nexusAccueil || !enCours) return;
+  S.collection.nexusAccueil = true; sauver(S.collection);
+  const D = REGLES.hall.online.nexus.darius, A = REGLES.hall.online.nexus.arrivee;
+  enCours.amener(D.id, A.x + D.pres.dx, A.z + D.pres.dz); // il vient se placer devant le joueur, sur la place
+  enCours.dire(D.id, D.texte, D.bulleMs, true);
+  barreDarius([{ nom: D.boutons.visiter, fait: () => etapeNexus(0) }, { nom: D.boutons.plusTard, fait: () => etapeNexus(-1) }]);
+}
+/** Les boutons sous la bulle de Darius (sa visite du Nexus) : une petite barre Minuit Doré en bas de l'écran (nexus.css). */
+let barreVisite: HTMLElement | null = null;
+function barreDarius(boutons: { nom: string; fait: () => void }[]): void {
+  barreVisite?.remove(); barreVisite = null;
+  // Pendant la visite, les autres boutons de l'écran sont cachés (rien ne couvre la bulle de Darius) ; ils reviennent à la fin.
+  couche?.classList.toggle('monde-visite', boutons.length > 0);
+  document.body.classList.toggle('nexus-visite', boutons.length > 0);
+  if (!couche || !boutons.length) return;
+  const b = document.createElement('div');
+  b.className = 'nx-darius'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Visite de Darius');
+  boutons.forEach((x, i) => {
+    const e = document.createElement('button'); e.type = 'button'; e.textContent = x.nom; e.className = i === 0 ? 'nx-darius-oui' : 'nx-darius-non';
+    e.addEventListener('click', () => { jouer('clic'); x.fait(); });
+    b.append(e);
+  });
+  couche.append(b); barreVisite = b;
+}
+function etapeNexus(i: number): void {
+  const D = REGLES.hall.online.nexus.darius, e = Number.isInteger(i) ? VISITE_NEXUS[i] : undefined;
+  oterPetite();
+  if (!e) { // fin de la visite (ou « Plus tard ») : Darius retourne près du socle
+    barreDarius([]); enCours?.dire(D.id, '', 1); enCours?.amener(D.id, D.x, D.z); enCours?.figer(false);
+    return;
+  }
+  enCours?.figer(true);
+  enCours?.placer(e.x, e.z);
+  enCours?.amener(D.id, e.x + D.pres.dx, e.z + D.pres.dz);
+  enCours?.dire(D.id, e.texte, D.bulleMs, true);
+  const dernier = i === VISITE_NEXUS.length - 1;
+  barreDarius([{ nom: dernier ? D.boutons.fin : D.boutons.suivant, fait: () => etapeNexus(i + 1) }]);
+}
+// Les coachs en ligne du Nexus (17/12/2026) : chacun défie dans son mode ; la première victoire du jour contre lui rapporte la prime.
+function finDefiNexus(id: string, gagne: boolean): string {
+  const p = promeneur(id), r = primeNexus(S.collection.nexusPrimes, id, jourDe(), gagne);
+  S.collection.nexusPrimes = r.etat; S.collection.dollars += r.pieces; sauver(S.collection);
+  return `${p?.nom ?? ''} : « ${phraseFin(id, gagne, r.pieces)} »`;
+}
+function defiNexus(id: string): void {
+  const p = promeneur(id), P = REGLES.hall.online.nexus.promeneurs;
+  if (!p) return;
+  oterPetite(); enCours?.figer(false);
+  const prime = () => (S.collection.nexusPrimes?.[id] === jourDe() ? 'Pour le plaisir : sa prime est prise aujourd’hui.' : `Première victoire du jour : +${P.gain} pièces.`);
+  const d = p.defi;
+  if (d.type === 'cartes') return ouvrirSection(p.bouton, d.ecran);
+  if (d.type === 'tapis') return ouvrirTapisLibre(d.mode, { modele: p.modele, nom: p.nom, niveau: d.niveau, fin: (g) => finDefiNexus(id, g) });
+  ouvrirDuelMonde({ nom: p.nom, modele: p.modele, decor: d.reglement === 'plage' ? 'plage' : 'club', lieu: 'Nexus WBC · coach en ligne', reglements: [d.reglement], retour: 'Retour au Nexus',
+    prochain: () => ({ niveau: d.niveau, atouts: ATOUTS_MOYENS, style: d.style, texte: prime() }), fin: (g) => finDefiNexus(id, g) });
 }
 /** Malik depuis le Dojo du Nexus : s'il a assez lutté aujourd'hui, une petite fenêtre le dit (le duel ne s'ouvrirait pas). */
 function malikDepuisNexus(b: Batiment): void {
@@ -1034,6 +1095,8 @@ function agir(c: Choix, titre: string) {
     case 'nexusRapide': if (c.arg) fenetreRapideNexus(c.arg); return;
     case 'nexusEntrer': if (c.arg) entrerNexus(c.arg); return;
     case 'nexusSkins': return fenetreSkinsNexus();
+    case 'nexusVisite': return etapeNexus(Number(c.arg));
+    case 'nexusDefi': if (c.arg) defiNexus(c.arg); return;
     case 'nexus': if (c.arg && couche) { const b = LIEUX[REGLES.hall.online.nexus.lieu]?.objets.find((o) => o.id === c.arg); if (b) fenetreNexus(b); } return;
     case 'hall': oterPetite(); location.hash = '#hall'; return; // la piste de l'Île principale : retour au Hall d'accueil
     // Le parachute (14/12/2026) : l'ascenseur du toit de New York ; une quête annexe d'équipement ; changer de toile.
@@ -2933,7 +2996,7 @@ function assurerMonde() {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
         ecrase: () => { jouer('pop'); noteMonde(REGLES.monde.toits.chute.mot); },
         ascenseur: () => jouer('pop'),
-        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); auNexus(c, id); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
+        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); auNexus(c, id); setTimeout(() => accueilNexus(id), 900); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         ouvrir: ouvrirDevant,
         action: surAction,
