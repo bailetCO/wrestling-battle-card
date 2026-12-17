@@ -13,7 +13,9 @@ import {
 } from '../../moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, type Guide } from '../../moteur/tapis-libre-guide';
+import { sonsDe } from '../../moteur/tapis-libre-sons';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
+import { jouer, sonFin, vibrer } from '../son';
 
 export interface OptionsTapis {
   /** La scène 3D, posée dans le conteneur donné. */
@@ -111,6 +113,9 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     }
   }
   function raconter(ev: Evenement[]) {
+    // Le son (sifflet, impacts, public : src/moteur/tapis-libre-sons.ts) et la vibration des points.
+    for (const x of sonsDe(ev)) jouer(x.nom, x.apres);
+    for (const x of ev) if (x.type === 'points') vibrer(x.qui === 0 ? 'marque' : 'encaisse'); else if (x.type === 'annonce' && x.texte === 'Tombé !') vibrer('tombe');
     for (const x of ev) {
       if (x.type === 'scene') { agir(x.qui!, x.texte ?? '', '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
       else if (x.type === 'points') { agir(x.qui!, `+${x.n}`, 'points', x.texte ?? '', 2600); frapper(x.qui!, x.n ?? 0, x.texte ?? ''); }
@@ -271,6 +276,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   }
   function finir(gagnant: Qui, raison: string) {
     const n = ++partie; etape('fin'); scene.finir(gagnant);
+    // La musique du combat se tait (le chef d'orchestre lit `tl-combat`) ; le public puis la fanfare pour une victoire.
+    page.classList.remove('tl-combat'); sonFin(`tapis-libre-${Date.now()}`, gagnant === 0, raison === 'tombe');
     const comment = (e.mode === 'folk' ? FINS_FOLK[raison] : undefined) ?? FINS[raison] ?? '';
     dire(gagnant === 0 ? 'Victoire !' : 'Défaite', comment, gagnant === 0 ? 'or' : 'bleu', 0);
     id('sur').textContent = comment; id('titre').textContent = gagnant === 0 ? 'Victoire !' : 'Défaite';
@@ -293,14 +300,14 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   };
   let texteFixe = false;
   function accueil(titre = o.nom ? `Contre ${o.nom}` : 'Tapis Libre', sur = '', texte = '') {
-    texteFixe = !!texte; id('sur').textContent = sur || (mode === 'folk' ? 'Folkstyle' : 'Lutte libre'); id('titre').textContent = titre; id('texte').textContent = texte || TEXTES[mode];
+    page.classList.remove('tl-combat'); texteFixe = !!texte; id('sur').textContent = sur || (mode === 'folk' ? 'Folkstyle' : 'Lutte libre'); id('titre').textContent = titre; id('texte').textContent = texte || TEXTES[mode];
     bLancer.textContent = 'Lutter';
     // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
     const premier = !dejaEntraine(); bEntrainer.className = premier ? 'tl-gemme' : 'tl-secondaire'; bLancer.className = premier ? 'tl-secondaire' : 'tl-gemme'; id('boutons').classList.toggle('premier', premier);
     guide = null; page.classList.remove('guide'); etape('accueil');
   }
   function depart(entrainement: boolean) {
-    partie++; page.classList.remove('spectacle'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
+    partie++; page.classList.remove('spectacle'); page.classList.add('tl-combat'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
     e = neuf(entrainement ? 'libre' : mode); memoire = memoireIA(hasard, niveau); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
     if (entrainement) e.manuel = [false, false];
     guide = entrainement ? guideNeuf(e) : null; page.classList.toggle('guide', entrainement); if (entrainement) bulle();
