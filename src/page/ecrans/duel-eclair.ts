@@ -24,9 +24,9 @@ const D = REGLES.combat3d.duel;
 const maintenant = () => performance.now() / 1000;
 const SUJET = 'duel';
 
-interface Module3D { lancerDuel: (c: HTMLElement, o?: { joueur?: string; adversaire?: string }) => DuelLance; prechargerPrise: (a: string) => Promise<boolean> }
+export interface Module3D { lancerDuel: (c: HTMLElement, o?: { joueur?: string; adversaire?: string; decor?: 'plage' | 'club' }) => DuelLance; prechargerPrise: (a: string) => Promise<boolean> }
 // Le module 3D du monde (monde.js), comme pour le tapis : le fichier source en développement et dans l'aperçu.
-function charger(): Promise<Module3D> {
+export function charger(): Promise<Module3D> {
   if (import.meta.env.DEV || (typeof __CANAL__ !== 'undefined' && __CANAL__ === 'apercu')) return import('../../monde/scene') as Promise<Module3D>;
   return import(/* @vite-ignore */ new URL('./monde.js', document.baseURI).href) as Promise<Module3D>;
 }

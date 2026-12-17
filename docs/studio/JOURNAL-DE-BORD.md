@@ -1168,6 +1168,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   pas seulement par une adresse. Le ✕ du duel ramène devant le stand, dans le Nexus (au lieu du Hall), sans toucher au
   fichier du duel de l'autre discussion.
 
+### 17/12/2026 — Malik au club en duel éclair (discussion « Modes de combat 3D »)
+
+- Décisions de Corentin (QCM) : le duel remplace le combat de cartes de Malik, pour tous ; au dojo du club ; mêmes gains ; ses paliers
+  deviennent les niveaux ; Mon lutteur seulement. Le décor réutilise la vraie salle du monde (`dessinerSalle`), sans rien recopier.
+- **Leçon (« personnage » n'est pas une carte)** : le duel notait la victoire avec l'identifiant de Mon lutteur, et le jeu cherchait cette
+  « carte » : erreur, et plus de carte de fin. Les combats du monde font `lutteurParDefaut` puis `defCombattantMonde` : on fait pareil.
+  Trouvé par l'essai automatique, qui lit maintenant aussi les erreurs de la console.
+- **Leçon (caméra dans une salle)** : une caméra de côté calculée pour la plage passe derrière les murs d'une salle. Angle plus large au
+  club, et on a essayé les 4 sens de la salle en photo avant d'en garder un.
+
 ### 16/12/2026 — Studio WATW, étape 1 : la malle aux souvenirs (branche claude/awesome-ramanujan-tdz938)
 - Fait : inventaire des sources ; marche à suivre pour l'export Facebook (sans Messenger, au choix de Corentin) et
   les photos du carnet ; malle choisie : originaux sur le Mac, fiches dans le dépôt privé `studio-watw` (`malle/`).
@@ -1298,3 +1308,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   2 courts (sumos, « tomber ») et 3 carrousels, tirés du hors-série, rien de programmé.
 - Leçons : en 9:16, garder le bas de l'écran libre (interface des réseaux) ; tampon à fond papier sinon illisible sur
   photo ; titres de 18 signes par ligne au plus ; le script ne donne pas de règle pour la lutte inuite : pas inventée.
+
+### 17/12/2026 (matin, suite) · Studio WATW : corrections de Corentin et présentation de la série
+- Corrections : tombé « maintenu au tapis » (le règlement UWW ne chiffre pas la durée ; « 3 secondes » proposé par
+  Corentin, remplacé avec son accord par « maintenues au sol ») ; « la danse traditionnelle, au Sénégal » sur le lutteur
+  qui danse. Hors-série re-rendu sur ses deux derniers morceaux seulement, renvoyé en privé sur YouTube.
+- Vidéo de présentation de la série (50 s, 16:9 + 9:16) : avatar dans 8 décors, 3 passages face caméra Intone.
+- Leçons : (1) Higgsfield Intone coûte ~7 crédits/s de vidéo (voix + 2,5 s) et allonge les pauses : passages courts,
+  coupes sur les changements de cadrage ; (2) la voix Coco 2 générée d'un bloc a sauté la fin (~400 signes max) :
+  vérifier la durée attendue (≈ 15 signes/s) et compter les syllabes ; (3) deux rendus en parallèle ne doivent jamais
+  partager un dossier d'images (court.py : un dossier par format).

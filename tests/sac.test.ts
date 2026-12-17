@@ -144,8 +144,8 @@ test('Plusieurs cartes gagnées d’un coup : l’équipe d’abord, puis le Clu
   assert.deepEqual(rangementNouvelles(c, connues).map((p) => p.ou), ['collection', 'collection'], 'plus aucune place');
 });
 
-test('Combats du monde : Malik se joue avec le coach ou avec un membre de l’équipe', () => {
+test('Combats du monde : Malik se joue en duel éclair, avec Mon lutteur (17/12/2026)', () => {
   const malik = LIEUX.club.objets.find((b) => b.id === REGLES.malik.perso)!;
-  assert.deepEqual(choixDe(malik).map((x) => x.action), ['malik', 'malikEquipe']);
-  assert.deepEqual(choixDisponibles(malik, { cadeau: false, aOuvrir: 0, malik: 0 }), [], 'journée finie : plus aucun des deux');
+  assert.deepEqual(choixDe(malik).map((x) => x.action), ['malik']);
+  assert.deepEqual(choixDisponibles(malik, { cadeau: false, aOuvrir: 0, malik: 0 }), [], 'journée finie : plus de duel');
 });

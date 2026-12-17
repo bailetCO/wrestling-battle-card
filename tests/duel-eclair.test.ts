@@ -307,3 +307,30 @@ test('équilibre : regarder et bien défendre fait gagner, plus dur à chaque ni
     assert.ok(Math.max(...s.map((b) => b.v)) - Math.min(...s.map((b) => b.v)) < 0.2, 'styles équilibrés'); assert.ok(debut.v < s[2].v - 0.15, `débutant ${debut.v}`);
   }
 });
+
+// La lutte olympique (Corentin, 17/12/2026) : la lutte de plage reste pour le sable et en option ; au club, Malik lutte en olympique.
+test('lutte olympique : 2 points la mise au sol ou le contre, 1 la sortie, 4 les deux épaules ; victoire à 10 d\'écart ; 1 min 30', () => {
+  const o = (x: Partial<EtatDuel> = {}) => ({ ...neuf({ reglement: 'olympique' }), ...x });
+  assert.equal(o().temps, 90); assert.equal(neuf().temps, 45, 'la plage ne change pas');
+  const passe = frapper(ouverte(o(), 'jambes', D.pic), 'jambes', toujours(0.999)); assert.deepEqual(reprendre(passe).score.points, [2, 0]);
+  const contre = frapper(ouverte(o(), 'bras', 0.2), 'bras', toujours(0)); assert.equal(contre.echange!.issue, 'contre'); assert.deepEqual(reprendre(contre).score.points, [0, 2]);
+  const plaque = frapper(ouverte(fatigue(o()), 'jambes', D.pic), 'jambes', toujours(0.999), 'brillante'); assert.deepEqual(reprendre(plaque).score.points, [4, 0]);
+  assert.equal(reprendre(plaque).phase, 'garde', 'en olympique, 4 points ne suffisent pas pour gagner');
+  const dehors = { ...o(), score: { points: [8, 0] as [number, number], vainqueur: null, raison: null } };
+  const fin = reprendre(frapper(ouverte(dehors, 'jambes', D.pic), 'jambes', toujours(0.999)));
+  assert.equal(fin.phase, 'fini'); assert.equal(fin.score.vainqueur, 0); assert.equal(fin.score.raison, 'ecart');
+  const au = avancer({ ...o(), temps: 0.01, score: { points: [3, 2], vainqueur: null, raison: null } }, PAS, creerHasard(2));
+  assert.equal(au.phase, 'fini'); assert.equal(au.score.vainqueur, 0, 'au temps, le plus de points gagne');
+});
+
+// La lutte de plage près du sable (Corentin, 17/12/2026) : trois personnages déjà là la proposent.
+import { LIEUX } from '../src/monde/lieux';
+test('lutte de plage dans le monde : Christophe, le vieux pêcheur et Enzo Varga la proposent ; chacun a un modèle et ses phrases', () => {
+  const P = D.plageMonde, tous = Object.values(LIEUX).flatMap((l) => l.objets);
+  assert.deepEqual(Object.keys(P).sort(), ['port-pecheur', 'rival-sable', 'sable-christophe']);
+  for (const [id, p] of Object.entries(P)) {
+    assert.ok(tous.some((b) => b.id === id), `${id} est dans le monde`);
+    assert.ok(p.modele && p.gagne && p.perdu && p.niveau >= 0 && p.niveau < NIVEAUX_DUEL.length, id);
+  }
+  for (const id of ['sable-christophe', 'port-pecheur']) assert.deepEqual(tous.find((b) => b.id === id)!.choix?.map((c) => [c.action, c.arg]), [['duelPlage', id]]);
+});

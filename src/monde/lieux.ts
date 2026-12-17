@@ -211,7 +211,7 @@ export const LIEUX: Record<string, Lieu> = {
     // Le personnage d'événement (src/moteur/coureur.ts) : il court autour de l'île pendant son événement.
     { ...perso('coureur-sable', 'Le Coureur', 18, -10.5, 'ouest', 'Ouf… tu m’as rattrapé !', [{ nom: 'Combattre', action: 'coureur' }]), coureur: true },
     { ...maison('sable-panneau', 'Lutte sur sable', null, 3, 0, 3.2, 0.5, 2.4, 'sud', {}), objet: true, dialogue: { qui: 'Lutte sur sable', texte: 'Arrive bientôt ! La lutte sur sable se prépare sur cette île.' } },
-    perso('sable-christophe', 'Christophe, le guide', 9, -2.2, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois gardiens du pont : chapeau. Ici, on préparera bientôt la lutte sur sable. Reviens me voir, je te ferai visiter.'),
+    perso('sable-christophe', 'Christophe, le guide', 9, -2.2, 'ouest', 'Bienvenue sur l’Île du Sable, Coach ! Moi, c’est Christophe, le guide de l’île. Tu as battu les trois gardiens du pont : chapeau. Ici, on lutte sur le sable : trois points et c’est gagné. Un petit duel de plage ?', [{ nom: 'Lutte de plage', action: 'duelPlage', arg: 'sable-christophe' }]),
     panneau('sable-chantier-panneau', 'Chantier de l’arène', 36, -11.2, 'Chantier de l’arène. Ici, face à la mer, on montera bientôt l’arène de lutte sur sable.'),
     panneau('sable-pointe-panneau', 'La pointe de l’île', 57, -15.8, 'La pointe de l’île. On raconte qu’au lever du soleil, les anciens venaient s’y entraîner, pieds nus dans le sable.'),
   ] },
@@ -262,7 +262,7 @@ export const LIEUX: Record<string, Lieu> = {
       { nom: 'Combat au chrono avec un ami (essai)', ecran: '#amis', evenement: 'tapis-ami' }] }),
     maison('club-tableau', 'Tableau du club', null, -13.8, 0, 0.4, 4, 3.2, 'est', { choix: [{ nom: 'Voir les paliers du club', action: 'club', arg: 'paliers' }] }),
     // Malik, l'adversaire d'entraînement (règles : src/moteur/malik.ts) ; son texte est écrit par l'écran du monde.
-    perso('club-malik', 'Malik, l’entraînement', 3.8, -4.4, 'est', 'Moi, c’est Malik. Monte sur le tapis quand tu veux, Coach.', [{ nom: 'Affronter Malik avec mon coach', action: 'malik' }, { nom: 'Faire intervenir mon équipe', action: 'malikEquipe' }]),
+    perso('club-malik', 'Malik, l’entraînement', 3.8, -4.4, 'est', 'Moi, c’est Malik. Monte sur le tapis quand tu veux, Coach.', [{ nom: 'Lutter', action: 'malik' }]),
     // L'arbitre de l'entraînement apprend le règlement de la lutte (sujets : src/moteur/reglement-lutte.ts).
     perso('club-arbitre', 'L’arbitre du club', -3.4, -3, 'est', 'Je suis l’arbitre du club. Quel point du règlement de la lutte veux-tu apprendre ?'),
     // Toto (src/moteur/toto.ts) : il n'est là que pour son duel de la semaine, quand le joueur a retrouvé l'affaire de Coco.

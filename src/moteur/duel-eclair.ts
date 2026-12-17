@@ -19,6 +19,9 @@ export type Zone = keyof typeof D.zones;
 /** Ce qu'on peut toucher : une zone du corps, ou près du bord, la pression (le sortir) et le pivot (se recentrer). */
 export type Cible = Zone | 'pression' | 'pivot';
 export type StyleDuel = keyof typeof D.styles;
+/** Le règlement du duel : la lutte de plage, ou la lutte olympique (Corentin, 17/12/2026). */
+export type Reglement = keyof typeof D.reglements;
+export const REGLEMENTS = Object.keys(D.reglements) as Reglement[];
 export const ZONES = Object.keys(D.zones) as Zone[];
 export const STYLES_DUEL = Object.keys(D.styles) as StyleDuel[];
 export const NIVEAUX_DUEL = D.niveaux;
@@ -78,6 +81,7 @@ export type Fait = { type: 'souffle' | 'feinte' | 'compris' | 'mord' | 'pasMordu
 export interface Plan { cible: Zone | 'pression'; prise: string; grande: boolean; /** Malik : sa combinaison réussira. */ combo?: boolean }
 export interface EtatDuel {
   niveau: number;
+  /** Lutte de plage (3 points pour gagner) ou lutte olympique (10 points d'écart). */ reglement: Reglement;
   /** garde ; signe : l'adversaire se prépare ; defense : on valide ses zones ; scene : la prise se joue ; fini. */
   phase: 'garde' | 'signe' | 'defense' | 'scene' | 'fini';
   temps: number; enOr: boolean; score: Score; lutteurs: [LutteurDuel, LutteurDuel];
@@ -98,12 +102,12 @@ export interface EtatDuel {
 }
 /** Un côté du duel à deux : son niveau (celui de sa division), la zone ouverte sur l'autre, ses délais. */
 export interface CoteDeux { niveau: number; /** Combien de zones se sont ouvertes pour lui (le numéro de la dernière). */ n: number; ouverture: Ouverture | null; repos: number; derniere: { cible: Cible; depuis: number } | null; bougerDans: number; feinterDans: number }
-export interface OptionsDuel { niveau?: number; style?: StyleDuel; atouts?: Atouts; adversaire?: { atouts: Atouts; style: StyleDuel } }
+export interface OptionsDuel { reglement?: Reglement; niveau?: number; style?: StyleDuel; atouts?: Atouts; adversaire?: { atouts: Atouts; style: StyleDuel } }
 const lutteur = (atouts: Atouts, style: StyleDuel): LutteurDuel => ({ atouts, style, endurance: atouts.endurance, ascendant: 0, inactif: 0, depuis: 0, subies: 0, zones: [] });
 export function duelNeuf(hasard: Hasard, o: OptionsDuel = {}): EtatDuel {
   const niveau = borner(o.niveau ?? 0, 0, D.niveaux.length - 1);
   return {
-    niveau, phase: 'garde', temps: D.dureeS, enOr: false, score: scoreDepart(),
+    niveau, reglement: o.reglement ?? 'plage', phase: 'garde', temps: D.reglements[o.reglement ?? 'plage'].dureeS, enOr: false, score: scoreDepart(),
     lutteurs: [lutteur(o.atouts ?? ATOUTS_MOYENS, o.style ?? 'technicien'), lutteur(o.adversaire?.atouts ?? ATOUTS_MOYENS, o.adversaire?.style ?? 'attaquant')],
     ouverture: null, vraie: false, repos: D.premiereS, derniere: null, signe: null, defense: null, echange: null, marque: false, echanges: [], terrain: 0,
     attaqueDans: entre(D.niveaux[niveau].attaqueS, hasard), bougerDans: 0, feinterDans: 0, faits: [], deux: null,
@@ -182,7 +186,7 @@ export function avancer(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
     return age < e.signe!.duree ? { ...x, signe: { ...e.signe!, age } } : attaqueAdverse(x, hasard);
   }
   // La passivité : trop de temps en garde sans attaquer, en cumulé.
-  const limite = D.dureeS * D.passivite.part;
+  const limite = dureeDuel(x) * D.passivite.part;
   for (const q of [0, 1] as const) {
     const l = x.lutteurs[q], depuis = l.depuis + dt, avant = l.inactif, inactif = depuis > D.passivite.graceS ? avant + dt : avant; x = changer(x, q, { inactif, depuis });
     if (avant < limite * 0.7 && inactif >= limite * 0.7) x = dire(x, { type: 'attentionPassivite', qui: q });
@@ -221,9 +225,15 @@ function auTemps(e: EtatDuel): EtatDuel {
   return s.vainqueur === null ? dire({ ...e, enOr: true, temps: 0 }, { type: 'or', qui: 0 }) : finir(e, s);
 }
 const finir = (e: EtatDuel, score: Score): EtatDuel => ({ ...e, score, phase: 'fini', ouverture: null, signe: null, defense: null });
+/** La durée du duel (secondes) : celle de son règlement. */
+export const dureeDuel = (e: Pick<EtatDuel, 'reglement'>): number => D.reglements[e.reglement ?? 'plage'].dureeS;
 /** Un événement de l'arbitre ; au point en or, le premier qui marque a gagné. */
 function compter(e: EtatDuel, v: Evenement): Score {
-  const score = appliquer(D.style, e.score, v), s = e.enOr ? finAuTemps(score) : score;
+  const R = D.reglements[e.reglement ?? 'plage'], p = R.points, lui = (c: Cote) => autre(c);
+  // En lutte olympique, chaque événement vaut ses points (la mise au sol 2, la sortie 1, les deux épaules 4).
+  const ev: Evenement = !p ? v : v.type === 'sortie' ? { type: 'points', auteur: lui(v.qui), points: p.sortie } : v.type === 'chute' ? { type: 'points', auteur: lui(v.qui), points: p.chute }
+    : v.type === 'projection' ? { type: 'points', auteur: v.auteur, points: v.epaules === 2 ? p.plaque : p.chute } : v;
+  const score = appliquer(R.style as Parameters<typeof appliquer>[0], e.score, ev), s = e.enOr ? finAuTemps(score) : score;
   return e.enOr && s.vainqueur !== null ? { ...s, raison: 'or' } : s;
 }
 function passivite(e: EtatDuel, qui: Cote, raison: 'temps' | 'defenses'): EtatDuel {
@@ -497,7 +507,7 @@ function avancerDeux(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
     return age < duree + L2.graceS ? { ...x, signe: { ...s, age, duree, combo } } : signeFini(x, hasard); // la grâce : un geste de l'autre téléphone, parti à temps, arrive encore
   }
   // La passivité, comme contre l'ordinateur.
-  const limite = D.dureeS * D.passivite.part;
+  const limite = dureeDuel(x) * D.passivite.part;
   for (const q of [0, 1] as const) {
     const l = x.lutteurs[q], depuis = l.depuis + dt, avant = l.inactif, inactif = depuis > D.passivite.graceS ? avant + dt : avant; x = changer(x, q, { inactif, depuis });
     if (avant < limite * 0.7 && inactif >= limite * 0.7) x = dire(x, { type: 'attentionPassivite', qui: q });
