@@ -248,6 +248,7 @@ Uniquement des erreurs réelles retrouvées dans les sources. « Journal conv. �
 | 22 | 10/12/2026 | Des marques de conflit étaient restées dans le cahier des charges ; deux blocs du robot collés après une fusion. | Fusions d'agents sur les mêmes fichiers. | Nettoyé ; tests et robot relancés avant d'enregistrer. | Après chaque fusion : chercher les marques de conflit, puis tests + robot, puis seulement pousser. | journal conv. |
 | 23 | 10/12/2026 | Un agent lancé sur un `main` déjà dépassé (bannière retirée entre-temps). | `main` avait avancé pendant le lancement. | Message à l'agent pour repartir du `main` à jour. | Rafraîchir GitHub juste avant de lancer un agent. | journal conv. |
 | 24 | 10/12/2026 | Le lot 3D de l'île n'avait jamais été annoncé à la session locale : rien n'avait été généré. | Page publiée sans prévenir sur le fil de suivi (n° 244). | Inventaire complet écrit (`modeles-3d-etat.md`), lots relancés. | Une demande à une autre session n'existe que si elle est annoncée là où cette session regarde. | `decisions-suite.md` |
+| 25 | 08–09/12/2026 | Les notes de version 0.124.0 annonçaient 20 / 40 / 55 % de chances de carte Classique ; le jeu donnait 25 / 50 / 75 %. | Chiffres repris d'un commentaire périmé de `config.ts`, pas de la valeur réelle `CHANCES_CLASSIQUE`. | Version 0.124.1 : notes, annonce JARVIS du chat et réplique de Darius corrigées ; commentaire remis à jour. | Un chiffre affiché aux joueurs se relit dans la valeur de `config.ts`, jamais dans un commentaire ; un commentaire qui cite un chiffre se met à jour avec lui. | commit `5f214dd`, [bailetCO/wrestling-battle-card#246](https://github.com/bailetCO/wrestling-battle-card/pull/246) |
 
 ---
 
@@ -276,6 +277,10 @@ Seulement ce que les sources disent, au 10/12/2026.
   faibles (mesure du 30/11 ; la refonte du 09/12 a recalé les endurances — état actuel à vérifier).
 - **Règles du monde qui changent le jeu hors du monde** (25 places au Club…) : à relire au moment de la fusion, et à annoncer.
 - **Poids des modèles 3D** : compression mesurée (357 Ko → 108 Ko sur un modèle), pas encore généralisée — à vérifier.
+- **« Publier maintenant »** (09/12/2026) : le bouton a validé la 0.124.1 sans lancer la publication, car la clé
+  `JETON_PUBLICATION` manquait dans GitHub (journal de « Mettre en ligne le serveur »). Contournement : lancer « Publier le jeu »
+  à la main (`workflow_dispatch`, `publier=oui`), qui publie la dernière version **validée par Corentin**. Des lancements à la main
+  ont eu lieu le 14/12 : clé rangée depuis ou non, **à vérifier** (`firebase/LISEZ-MOI.md`).
 - **Historique git** : la copie de travail ne remonte qu'au 05/12/2026 ; les erreurs plus anciennes viennent des documents.
 
 ---
@@ -715,6 +720,26 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Appris : mesurer une seule carte comme `npm run puissance` (même graine, ~1 min) : script `.equilibrage/mesure-noel.ts`
   (hors dépôt), recopié de `scripts/puissance.ts`.
 
+### 14/12/2026 — Combats 3D, lot 0 : le socle (lecteur, impact, preuve, fichiers)
+- Fait sur la branche, sans toucher au jeu ni publier (une autre discussion finit les cartes de Noël) : lecteur de clips à
+  deux avec mains posées (IK) et pieds au sol, sensation d'impact, page « preuve en une prise » (double jambe en 3
+  versions), prises rangées dans un petit fichier chargé à la demande, un seul moteur 3D gardé d'une ouverture à l'autre.
+- Appris : une planche de photos (6 instants × 3 versions) montre en une image ce qui cloche : cadrage trop serré,
+  lutteurs hors champ, corps couchés enfoncés dans le tapis. La caméra recule maintenant selon la largeur de l'écran
+  (téléphone debout compris), et un corps couché est remonté au ras du tapis (mais peut rester en l'air, porté).
+- Appris : la page de preuve se construit en plusieurs fichiers (un par modèle 3D) pour que l'iPhone ne télécharge que
+  les deux lutteurs (`assetsInclude: ['**/*.glb']`, `assetsInlineLimit: 0`).
+- Retour de Corentin sur la planche : la défense doit stopper le plongeon puis remettre les deux en garde ; le contre
+  ralentit, contourne et finit à genoux, mains sur le dos ; et surtout « les corps ne peuvent pas se fusionner ».
+  Appris : une poussée calculée image par image saute quand le contact change de forme ; on la lisse en regardant les
+  instants voisins (le plus fort, atténué), puis une petite correction finale garantit qu'aucun corps ne traverse.
+  Changer de « meneur » au milieu d'une prise fait aussi sauter : un seul meneur par version (celui qui gagne l'échange).
+  Erreur évitée : bien vérifier qui est qui sur les photos (la caméra est de côté, l'attaquant apparaît à droite).
+- Décision de Corentin (14/12) : les 4 versions de la double jambe lui plaisent. L'« écrasée » (sprawl puis planche, mains
+  sur les épaules) devient la défense ; la « bloquée » sert quand les deux jouent la même famille et que personne ne marque
+  (`versionDuDuel`). Fiche de tournage passée à 4 versions par prise (8 vidéos). Appris : deux corps qui peuvent chacun
+  soulever l'autre s'envolent en chaîne ; une seule montée par contact.
+
 ### 14/12/2026 — Le ruban de mission se range dans son étoile
 - Demande de Corentin (notée dans les idées de la discussion monde ouvert) : la bande de la mission principale prenait
   trop de place. L'étoile est maintenant un bouton à elle seule : elle range le ruban ou le déplie ; le reste du ruban
@@ -857,6 +882,157 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - 15/12/2026 : Corentin prend Meshy Pro (trimestriel) et range la clé API dans l'environnement (hôte `api.meshy.ai`) : les
   prochains personnages 3D pourront passer par l'API Meshy directement. Les 11 habitants de New York reçoivent un prénom
   qui salue une lutte traditionnelle (liste dans `REGLES.monde.newYork.habitants`).
+
+### 09/12/2026 — Dates de fin des événements, sachets Beach et version 0.124.1 (discussion « Intégration mondiale WBC », branche `amelioration-personnage`)
+- Fait : dates de fin modifiables au tableau de bord pour tous les événements (Beach : `reglages/beach.fin` = premier jour
+  terminé ; Noël et Nemea : `reglages/evenements.{noel,nemea}` = dernier jour inclus, règle Firestore réservée à l'administrateur) ;
+  sachets peints des boosters Beach (classique, rare, épique), icône de l'onglet et fond de l'événement ; version 0.124.1
+  (vraies chances Classique 25 / 50 / 75 %, 17 cartes Épiques). Publié pour les joueurs le 09/12 (demandes n° 245 et 246).
+- Relève silencieuse des signalements : tâche planifiée « /signalement — relève silencieuse » (4 fois par jour, 8 h, 13 h, 18 h,
+  22 h, heure de Paris) qui note chaque passage sur la page « Journal des signalements »
+  (https://claude.ai/artifact/4ZyCgmrw1KoKcdx4kYqoNe) et ne prévient le téléphone que s'il y a du nouveau. La version
+  « soir et nuit » est éteinte.
+- Appris : un correctif décrit dans un document du projet J.A.R.V.I.S n'est pas lisible depuis une discussion du dépôt ; le
+  refaire à la main d'après sa description. Et voir l'erreur n° 25 et le point fragile « Publier maintenant ».
+
+### 16/12/2026 — Premier Reel « style Vox » : le tour du monde de la lutte (WATW), branche claude/festive-albattani-cg8856
+- Fait : bande-annonce de 1 min 54 pour @cocoach_wrestling, tirée du documentaire WATW (2014-2016), style Vox : papier
+  crème, photos scotchées, carte du trajet qui se dessine (26 pays), tampons, cercles au marqueur, carnet manuscrit, chute
+  « le carnet rouge… c'était le mien ». Outil réutilisable : `outils/vox-reel/` (modèle, carte, rendu, mixage, mode d'emploi).
+- Fait : script en 3 versions + 2 jurys + vérification des faits ; visages redessinés façon film d'animation (Higgsfield,
+  Nano Banana Pro, style B choisi par Corentin) ; narrateur vidIQ « Nicolas » ; bruitages Epidemic ; son à -14 LUFS.
+- Appris : pour un dialogue en français, faire lire la phrase par le narrateur puis changer le timbre (vidIQ
+  `change_voice`) : l'accent reste français, la voix change. Les voix françaises de vidIQ sont peu nombreuses (Guillaume
+  est déjà la voix de JARVIS : à éviter pour ne pas mélanger).
+- Appris : les hôtes à autoriser dans l'environnement pour cette chaîne : assets.vidiq.com (fichiers voix), pdn.epidemicsound.com
+  (bruitages). La bibliothèque de bruitages de vidIQ manque de sons de nature (pluie, mouton, vent) : passer par Epidemic.
+- Erreurs réparées : le portrait en buste avait perdu les lunettes de Corentin (redemandé en joignant le portrait en pied
+  comme modèle) ; le logo Rinkage avait été retiré par prudence alors que Corentin le voulait (demander avant d'enlever
+  une marque) ; un mot écrit à la main posé sur la photo ne se lit pas : il va sur le papier, à côté (`annot.tx/ty`).
+- Points fragiles : les images du documentaire appartiennent à ses auteurs (François Lassuye, Titouan Yhuel) : leur
+  accord avant publication. Ne jamais nommer les jeunes ; le passage « famille » du carnet ne se publie pas. Rio : en
+  spectateurs, jamais « participants ».
+- Idées : cloner la voix de Corentin pour les épisodes ; remplacer le carnet dessiné par des photos du vrai carnet.
+- Correction (même jour, remarque de Corentin) : le trajet animé sautait de la Bulgarie à l'Ouzbékistan ; la boucle
+  Europe de 2014 (Serbie, Hongrie, Slovaquie, Pologne, Lituanie, Lettonie, Estonie, Finlande, Suède, Allemagne) y est
+  maintenant (28 étapes dans `carte.mjs`). Liste des pays validée par Corentin (25 pays allumés, « 26 » comme le film).
+  Appris : vérifier que le trajet dessiné suit bien toute la liste des pays, pas seulement ceux que la voix cite.
+- Bande-annonce validée par Corentin (« j'aime vraiment beaucoup »). Ses médias (≈ 150 Mo) sont sauvegardés dans un
+  dépôt privé à part, `bailetCO/studio-watw` (`episodes/00-bande-annonce/`), pour garder le dépôt du jeu léger. Prompt de
+  lancement du futur « Studio WATW » (sources Facebook et carnet, plan d'attaque, interface) :
+  `docs/studio/PROMPT-STUDIO-WATW.md`. Appris : le dossier de travail d'une discussion s'efface à sa fermeture ;
+  sauvegarder les médias d'une vidéo dès qu'elle est validée.
+- Clôture de la discussion « Reel Vox WATW » (session_01GpDkw4Ybb9ycNbY4gwCm5q, branche claude/festive-albattani-cg8856) :
+  fusionnée par la demande n° 263 (outil `outils/vox-reel/`, prompt du Studio WATW, journal ; rien ne change dans le
+  jeu). Rangement fait à la demande de Corentin : brouillon vidé, branche supprimée, discussion archivée. À garder :
+  le dépôt privé `bailetCO/studio-watw` (médias) et `docs/studio/PROMPT-STUDIO-WATW.md` (prochaine discussion).
+  Questions ouvertes : accord de François Lassuye et Titouan Yhuel avant publication ; prononciation de « Lassuye ».
+
+### 15/12/2026 — Lot 1 des combats 3D : vidéos tournées, prompt de lancement prêt
+- Corentin a tourné les vidéos au club (dépôt sur son Drive en cours ; German suplex non filmé). Le prompt de la
+  discussion suivante est dans `docs/monde-ouvert/prompt-lot1-videos.md` : reconnaître chaque vidéo d'abord (l'ordre
+  d'envoi n'est qu'un indice), puis la planche 3D prise par prise, puis la maquette à valider sur iPhone.
+- Le script de planche, resté jusque-là dans un dossier temporaire, est rangé dans le dépôt
+  (`outils/preuve-prise/planche.mjs` et `planche.py`). Appris : un outil qui sert deux fois va dans le dépôt.
+
+### 15/12/2026 — Lot 1 des combats 3D : la double jambe relevée sur la vidéo
+- Les 4 versions sont refaites d'après les vidéos 7708 (profil) et 1111 (face) ; méthode dans `plan-combats-3d.md`.
+- **Erreur trouvée et réparée** : les mains paraissaient posées dans les calculs mais restaient dans le vide à l'écran. Le
+  calcul utilisait les mesures de l'ancien pantin, alors que les modèles à squelette ont des bras plus courts, écartés de 30°
+  au repos. Réparé : `REGLES.combat3d.clips.gabarit` (mesures relevées dans les modèles). Appris : superposer le squelette de
+  calcul au vrai modèle avant de régler des poses, et refaire la mesure pour tout nouveau modèle.
+- La caméra montre maintenant un lutteur porté sur l'épaule en entier.
+- **Corentin a validé les 4 versions le jour même** : la méthode est bonne pour les autres prises.
+
+### 15/12/2026 — Lot 1 des combats 3D : la simple jambe relevée sur la vidéo
+
+- Les 4 versions sont en 3D (`outils/clips/simple-jambe.ts`), **validées par Corentin le jour même** et ajoutées à la maquette. Les outils communs aux prises
+  sont dans `outils/clips/releve.ts` ; `ecrire.ts` range toutes les prises d'un coup.
+- Appris : quand le début commun oblige à prendre la même jambe, jouer la version en **miroir** (gauche et droite échangées)
+  garde le geste de la vidéo sans casser la branche.
+- Appris : un corps qui pivote jambe tenue a besoin d'une pose de passage (la jambe s'ouvre sur le côté) ; sans elle, le pied
+  quitte les mains pendant un dixième de seconde, invisible sur les poses clés et visible en mouvement.
+- Appris : une main peut changer de prise si l'autre tient ; le test vérifie donc « jamais les deux mains lâchées ».
+- Les tests de base (sauts, corps traversés, flottement, branche) tournent maintenant sur **toutes** les prises relevées.
+- Appris : mesurer par le calcul si un corps sort de l'écran d'un téléphone debout (la roue sortait, les planches carrées ne le
+  montraient pas).
+- **Point fragile trouvé en passant (combat en ligne, pas corrigé)** : `tests/enligne.test.ts`, « joueur parti : le jeu joue à sa
+  place… », échoue environ une fois sur trois (10 sur 30, déjà avant ce lot, commit `bbdea6ad`). Ligne 550 : l'hôte, qui n'est
+  pas parti, est parfois marqué « remplacé ». À vérifier : délai trop court du test, ou vrai défaut.
+
+### 15/12/2026 — Combat en ligne : un joueur resté en ligne pouvait être marqué « remplacé »
+
+- **Vrai défaut, réparé** (le point fragile noté plus haut, `tests/enligne.test.ts`). Le délai avant de jouer à la place de l'ami
+  partait du début du tour, sans regarder qui on attendait. Un joueur lent, ou dont le téléphone se réveillait ou avait perdu
+  le réseau, remplaçait donc l'ami qui avait déjà joué : action perdue, et moitié des points en cas de victoire classée.
+- Réparé dans `src/page/enligne.ts` : le remplacement ne part plus que d'un endroit, `attendreAmi`, quand le combat attend
+  vraiment un geste de l'ami. 4 tests à horloge simulée, avec les vrais délais du jeu.
+- Il restait ensuite 3 à 5 échecs sur 60, dus au test seul : délai de 40 ms, plus court qu'un calcul sur un ordinateur chargé.
+- Appris : un test qui échoue « de temps en temps » peut cacher un vrai défaut ; le rejouer avec une horloge simulée et les
+  vrais délais avant de conclure que c'est le test.
+
+### 16/12/2026 — Toutes les prises du lot 1 en 3D (discussion « Combats 3D, lot 1 »)
+- Façon de travailler qui marche : un modèle validé par Corentin d'abord (double puis simple jambe), puis un agent par prise
+  dans son propre dossier, avec une consigne écrite et des outils de contrôle ; ensuite un relecteur neuf par prise, chargé de
+  trouver ce qui ne va pas face à la vidéo (138 défauts relevés), puis un correcteur. Les relecteurs voient ce que les
+  auteurs ne voient plus.
+- Erreur : les pieds posés sur les talons (vu par Corentin). Cause : la semelle des modèles rebique ; corrigé dans le moteur
+  (`src/moteur/appuis.ts`), pas prise par prise.
+- Erreur : le tapis suivait les lutteurs, on ne les voyait ni avancer ni reculer. Trouvé par un relecteur ; la caméra suit
+  maintenant, le tapis reste.
+- Erreur : tous les agents ont écrit « les mains des modèles ne se ferment pas ». Faux : chaque phalange a son os. Leçon :
+  ouvrir le fichier du modèle avant d'écrire qu'une chose est impossible.
+- Appris : les photos 3D par la carte graphique (`--use-angle=metal`) au lieu du calcul par le processeur chargent beaucoup
+  moins le Mac quand plusieurs agents travaillent.
+
+### 16/12/2026 — Les scènes d'un lutteur seul en 3D (discussion « Combats 3D, lot 1 »)
+
+- 22 scènes d'après les vidéos de Corentin : entrées, victoires, défaites, sumo, laamb. Nouveaux mouvements possibles : buste et
+  tête qui tournent et s'inclinent, coudes et genoux qui s'ouvrent, poing, index tendu.
+- **Leçon** : le pouce se pliait sur le même axe que les doigts et dépassait de tous les poings. Les relecteurs l'ont tous signalé
+  sans pouvoir le corriger : un défaut vu par toutes les familles est un défaut du moteur, à réparer une seule fois, au centre.
+- **Leçon** : un test « personne ne flotte » écrit pour deux lutteurs refuse un vrai bond. On ne l'a pas assoupli : les solos ont
+  leurs propres limites (trois scènes seulement peuvent quitter le tapis, moins de 0,45 s).
+- **Panne** : sur le Mac, les programmes non signés (`esbuild`, donc `tsx` et `npm test`, `ffmpeg`, le Chromium de Playwright)
+  restaient figés au démarrage, même recopiés. Contourné sans toucher au système : Node
+  lit le TypeScript avec le traducteur de `rolldown`, déjà là pour vite (`~/Projects/wbc-lot1-travail/kit/ts.mjs` : suite complète 2433
+  sur 2433, en 9 minutes), et les photos passent par Chrome. Cause à vérifier ; un redémarrage du Mac est à essayer.
+- **Validé par Corentin le jour même**, avec une correction : les « danses 1, 2, 3 » du laamb n'en faisaient qu'une. On avait coupé un
+  plan filmé d'une traite. **Leçon** : un plan sans coupure dans la vidéo est une seule scène, sauf si Corentin dit le contraire.
+- **Essai sur iPhone réussi** (Corentin, 16/12 : « ça rend très bien »). Puis la garde, qu'il a décrite mot à mot : immobile en
+  boucle, avancer et reculer, tourner. **Leçon** : une scène qui tourne en boucle dans la page recouvrait les photos d'essai ; un
+  essai doit d'abord arrêter ce qui joue tout seul, sinon il photographie autre chose.
+
+### 16/12/2026 — Le Cercle de Poussière, étape 1 : le duel éclair (discussion « Combats 3D, lot 2 »)
+
+- Plan du lot 2 validé par Corentin. Étape 1 faite en maquette privée : un duel contre Malik sur la plage, 3 points ou 45 secondes ;
+  on touche la zone qu'il découvre, la prise filmée part. Règles sans affichage (`duel-eclair.ts`), scène (`scene-duel.ts`,
+  `plage-duel.ts`), et le commun aux deux scènes sorti dans `lutteurs3d.ts` (la maquette des prises est restée la même au pixel près).
+- Garde corrigée par Corentin : **paumes vers le sol**, un peu vers les jambes de l'autre. L'avant-bras et la main tournent
+  maintenant sur eux-mêmes (`vrilleAvantBras…`, `vrilleMain…`).
+- **Leçon (toucher)** : un anneau transparent posé dans un bouton agrandit la zone touchable, même invisible. Tout décor d'un bouton
+  prend `pointer-events: none`.
+- **Leçon (caméra)** : rester toujours du même côté des deux lutteurs, et tourner autour d'eux ; une caméra qui glisse tout droit
+  les traverse.
+- **Leçon (arbitre)** : ce qu'on écrit doit se voir. « Les deux épaules plaquées » n'est permis qu'aux prises qui finissent sur le
+  dos (pas la ceinture arrière), et un test le mesure sur le corps.
+- **À proposer** : sur la double jambe, l'arrêt sur image tombe un peu avant que le corps touche le sol (0,1 s réussie, 0,5 s
+  contrée). Le duel compte déjà les points au bon moment ; la prise validée n'a pas été touchée.
+- Les outils bloqués du Mac (ffmpeg, esbuild) remarchent depuis la fin d'après-midi, sans redémarrage ; cause inconnue.
+
+### 16/12/2026 — Le duel éclair, version 2 (discussion « Combats 3D, lot 2 »)
+
+- Retours de Corentin après essai : le premier sur le dos perd le point, zones rouge / dorée / brillante, feintes, l'adversaire attaque,
+  sortie du cercle, passivité, endurance, stratégies. Tout est dans la maquette (règles : CAHIER, « Cercle de Poussière »).
+- **Leçon (simuler avant de montrer)** : la première version des règles finissait un duel en 4 secondes (une brillante valait toujours
+  3 points), puis « tourner à chaque attaque » gagnait 100 % des duels. Aucun des deux ne se voyait en lisant le code. Des robots
+  simples (celui qui tourne, celui qui attend, le débutant, le bon joueur) sont maintenant des tests.
+- **Leçon (arbitre)** : avant de choisir une prise pour un jeu qui compte des points, mesurer qui touche le sol en premier. Un contre filmé
+  peut faire passer le gagnant dessous.
+- **Leçon (caméra)** : l'attaque qui arrive se montre de trois quarts, les deux corps entiers ; la défense, de face. Derrière l'épaule, le
+  dos du joueur cache le geste à lire.
+- **Validé par Corentin** (« Génial ! »), avec une dernière correction de la garde : le dos plus penché, les mains à la hauteur du bassin
+  (un test le mesure). Suite, dans une nouvelle discussion : le duel dans le mode Online du Hall (`docs/monde-ouvert/prompt-duel-en-ligne.md`).
 
 ### 15/12/2026 — Mention « Publicité » et compteur des stands des marques (discussion « business club »)
 - Fait : mention « Publicité · marque » sur les stands, les forains, l'annonce Nemea, l'onglet Marques & Sponsors et les
