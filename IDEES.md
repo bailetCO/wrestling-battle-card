@@ -27,6 +27,21 @@ mission 4 « Le premier pont » sur le pont de l'Île Montagne.
   sans passer par l'histoire, comme dans les jeux où le mode en ligne et le mode histoire sont indépendants. À relier
   au guidage : les quêtes en ligne restent secondaires dans l'histoire.
 
+### Outils 3D à essayer : performance et vie du monde (Corentin, 17/12/2026) — rappel vendredi 18/12, 20 h (heure de SBH)
+Tirés du Short « Claude Code crée des jeux triple A avec ces 10 dépôts GitHub » (@damyx_ai, 14/12/2026). La vidéo nomme 5 dépôts
+sur 10 ; la plupart sont pour Godot ou en C++, donc on ne garde que ceux qui ont une version web compatible avec Three.js.
+On ne change pas de moteur.
+- **Recast Navigation** (github.com/recastnavigation/recastnavigation ; version web : recast-navigation-js) : les habitants
+  (New York, Hall, îles) trouvent leur chemin, contournent les murs et ne se cognent pas en foule ; des personnages qui suivent
+  le joueur. La piste la plus utile. À tester d'abord sur une seule carte, en mesurant le poids ajouté.
+- **Effekseer** (github.com/effekseer/Effekseer ; version web : EffekseerForWebGL) : effets spéciaux (Grande Prise, chutes,
+  étoiles, récompenses). Les effets se créent dans un logiciel sur ordinateur. À comparer avec un outil plus léger avant de choisir.
+- **Allègement des modèles 3D** (gltfpack et meshoptimizer ; textures compressées KTX2) : des personnages et décors qui chargent
+  plus vite et prennent moins de mémoire sur iPhone. Ce n'est pas un des 5 dépôts nommés : c'est l'équivalent web du thème
+  « modèles 3D plus rapides » qu'elle ne nomme pas.
+- Écartés : Terrain3D et Voxel Tools (Godot seulement, et pas notre style). Jolt Physics (version web JoltPhysics.js) : seulement
+  si les chutes enregistrées de Tapis Libre ne suffisent pas, car elle est lourde pour un téléphone.
+
 ### Jouer en paysage (Corentin, 14/12/2026) — plus tard
 - **Mode paysage au choix** : un réglage dans les paramètres (« Portrait / Paysage ») ; le jeu adapte ses écrans au
   téléphone couché. Aujourd'hui le jeu se joue en portrait seulement (écran « Remets ton téléphone droit », corrigé le
