@@ -5,7 +5,7 @@ import type { Mode } from '../../moteur/tapis-libre';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { GABARIT_TAPIS } from '../tapis-libre/gabarit';
 import { demarrerTapisLibre, type OptionsTapis } from '../tapis-libre/jeu';
-import { reglagesExperience } from '../../moteur/premier-lancement';
+import { niveauTapisLibre } from '../../moteur/premier-lancement';
 import '../tapis-libre/tapis-libre.css';
 import { S, app } from './commun';
 import { ecranMonde, majAffichageMonde } from './monde';
@@ -52,7 +52,7 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
       pause: (p) => ouvrirPause({ mode: 'Tapis Libre', reprendre: p.reprendre, sortie: { nom: retour ? 'Quitter le tapis' : 'Retour au stand', faire: rentrer },
         reglages: [{ nom: 'Règles du combat', faire: p.regles }, { nom: 'Recommencer', faire: p.recommencer }] }),
       // Le niveau proposé d'abord : celui de l'adversaire choisi, sinon celui de la réponse du premier lancement.
-      ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: contre.fin } : { niveau: reglagesExperience(S.collection.experienceLutte).niveau }),
+      ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: contre.fin } : { niveau: niveauTapisLibre(S.collection.experienceLutte, S.collection.duels3d ?? 0) }),
       ...(guideDirect ? { guideDirect: { court: guideDirect.court, fini: () => { sortir(); guideDirect.fini(); } } } : {}) }); // le tapis s'arrête, la page prend la suite
   }, () => rentrer());
 }

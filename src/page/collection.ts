@@ -89,6 +89,7 @@ export interface Collection {
   nexusPrimes?: PrimesNexus; // les coachs en ligne du Nexus : le jour de la dernière prime gagnée contre chacun (src/moteur/nexus-pnj.ts)
   nexusAccueil?: boolean; // Darius a accueilli le joueur dans le Nexus (sa visite proposée une fois)
   experienceLutte?: IdExperience; // la réponse à « As-tu déjà fait de la lutte ? » (premier lancement, src/moteur/premier-lancement.ts)
+  duels3d?: number; // duels 3D finis (plage, Malik, Nexus) : la prise en main règle leur niveau (18/12/2026)
   premierEntrainement?: boolean; // le premier entraînement guidé du Tapis Libre est fini (ou passé) : sa récompense est donnée
   nexusRecents?: RecentsNexus; // les actions rapides du Nexus : par bâtiment, les dernières servies (src/moteur/nexus-interieurs.ts)
   mercato?: EtatMercato; // échanges du Mercato saisonnier faits aujourd'hui (src/moteur/mercato.ts)
@@ -1041,6 +1042,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   const experience = lireExperience(b.experienceLutte);
   if (experience) c.experienceLutte = experience;
   if (b.premierEntrainement === true) c.premierEntrainement = true;
+  if (typeof b.duels3d === 'number' && b.duels3d > 0) c.duels3d = Math.floor(b.duels3d);
   if (b.editions && typeof b.editions === 'object') c.editions = Object.fromEntries(Object.entries(b.editions as Record<string, unknown>).slice(0, 20).map(([k, v]) => [k, lireEdition(v)]));
   const dj = lireDefiJour(b.defiJour);
   if (dj) c.defiJour = dj;

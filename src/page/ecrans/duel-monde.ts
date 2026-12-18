@@ -3,6 +3,8 @@
 // règlement quand il y a le choix), le duel contre l'ordinateur, la carte de fin, et le retour dans le monde, là où on était.
 import { REGLES } from '../../moteur/config';
 import { creerHasard } from '../../moteur/hasard';
+import { niveauDuel3d } from '../../moteur/premier-lancement';
+import { sauver } from '../collection';
 import { atoutsDeCarte, duelNeuf, STYLES_DUEL, type Atouts, type EtatDuel, type Reglement, type StyleDuel } from '../../moteur/duel-eclair';
 import { conseilApresDefaite, monterDuel, PRISES_DU_DUEL, type EcranDuel, type FinDuel } from '../duel/ecran-duel';
 import { piloteSolo } from '../duel/pilote-solo';
@@ -76,6 +78,7 @@ export function ouvrirDuelMonde(d: DuelDuMonde) {
       fin: (f: FinDuel) => {
         // Une erreur dans les gains ne doit pas laisser le joueur sans carte de fin (elle est signalée dans la console).
         let texte = '';
+        S.collection.duels3d = (S.collection.duels3d ?? 0) + 1; sauver(S.collection); // la prise en main (niveauDuel3d)
         try { texte = d.fin(f.gagne, f.e); } catch (erreur) { console.error(erreur); }
         ecran!.carte({ sur: `Toi ${f.e.score.points[0]} – ${f.e.score.points[1]} ${d.nom}`, titre: f.gagne ? 'Victoire' : 'Défaite', texte: f.gagne ? texte : `${texte} ${conseilApresDefaite(f)}`.trim(), bouton: d.prochain() ? 'Revanche' : null, second: d.retour, regles: false });
         ecran!.surSecond(rentrer); ecran!.quitter(null);
@@ -97,7 +100,7 @@ export function ouvrirDuelMonde(d: DuelDuMonde) {
     const lutter = () => {
       const j = d.prochain(); if (!j) return rentrer();
       const moi = monProfilMonde(style);
-      const pilote = piloteSolo(duelNeuf(hasard, { reglement, niveau: j.niveau, style, atouts: moi.atouts, adversaire: { atouts: j.atouts, style: j.style } }), hasard);
+      const pilote = piloteSolo(duelNeuf(hasard, { reglement, niveau: niveauDuel3d(j.niveau, S.collection.experienceLutte, S.collection.duels3d ?? 0, REGLES.combat3d.duel.niveaux.length - 1), style, atouts: moi.atouts, adversaire: { atouts: j.atouts, style: j.style } }), hasard);
       ecran!.quitter(() => { pilote.mettre({ phase: 'fini' }); rentrer(); }, 'Quitter le duel ? Il ne compte pas.');
       void ecran!.commencer(pilote, premier); premier = false;
     };

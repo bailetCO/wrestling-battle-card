@@ -293,6 +293,11 @@ En ligne. **À terme, il devient la direction de tout le jeu** : chaque écran r
 ici à chaque fois. En attendant, les écrans pas encore repris gardent Or & Émail (§ 1 à § 8) ; le Nexus garde Minuit
 Doré (§ 9) à l'intérieur de son monde.
 
+**Répartition des styles** (Corentin, 18/12/2026, remplace « à terme » ci-dessus) : **Or & Émail seulement pendant qu'on
+joue au mode histoire** (le monde, ses dialogues, ses scènes). Dès que le joueur revient au menu et parcourt les onglets,
+tout est en **Prime Time** : menus, écrans, fenêtres (JARVIS, Nouveautés…), ouverture des boosters, récompenses. Le
+**Nexus** garde Minuit Doré dans son monde et sur sa petite étiquette. Plan : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md`.
+
 ### Couleurs (variables `--pt-…`, `src/page/prime-time.css`)
 
 | Rôle | Valeur |
@@ -501,3 +506,4 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
 - 18/12/2026 (menu principal, illustrations) : le lot `menu-prime-time` branché (fond, tuiles, cartes, bandes) (§ 10).
 - 18/12/2026 (menu principal, illustrations, groupe 4) : bannière de la boutique, fonds du premier lancement (§ 10).
 - 18/12/2026 (menu principal) : la gélule « Admin » de l'en-tête (§ 10).
+- 18/12/2026 (Corentin) : répartition des styles, Or & Émail seulement pendant le mode histoire ; marges de l'encoche qui tournent avec l'écran couché (§ 10).
