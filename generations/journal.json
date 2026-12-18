@@ -630,5 +630,6 @@
   {"id": "menu-carte-defis", "niveau": "carte-defis", "fichier": "generations/menu-prime-time/carte-defis.png", "date": "2026-12-17T20:14"},
   {"id": "menu-carte-duel", "niveau": "carte-duel", "fichier": "generations/menu-prime-time/carte-duel.png", "date": "2026-12-17T20:14"},
   {"id": "menu-carte-histoire", "niveau": "carte-histoire", "fichier": "generations/menu-prime-time/carte-histoire.png", "date": "2026-12-17T20:14"},
-  {"id": "menu-carte-modes-cartes", "niveau": "carte-modes-cartes", "fichier": "generations/menu-prime-time/carte-modes-cartes.png", "date": "2026-12-17T20:14"}
+  {"id": "menu-carte-modes-cartes", "niveau": "carte-modes-cartes", "fichier": "generations/menu-prime-time/carte-modes-cartes.png", "date": "2026-12-17T20:14"},
+  {"id": "menu-carte-tapis-libre", "niveau": "carte-tapis-libre", "fichier": "generations/menu-prime-time/carte-tapis-libre.png", "date": "2026-12-17T20:14"}
 ]
