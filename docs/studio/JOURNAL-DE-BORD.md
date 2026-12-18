@@ -1779,6 +1779,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   de la dernière phrase d'un plan finit trop tard (le modèle ajoute 0,5 s) : avancer le repère ; (3) rendre en
   morceaux : ce qui n'attend pas d'images tourne pendant que JARVIS génère, le reste est rendu à l'arrivée.
 
+### 18/12/2026 (nuit) · Erreur : la v2 de l'épisode 1 cachée sous la v1 dans la Médiathèque
+- Corentin a rechargé l'app et voyait encore l'ancienne vidéo : la Médiathèque trie par `ordre` décroissant, et la v2
+  avait reçu un `ordre` plus petit que la v1. Réparé (v2 en tête, v1 renommée « ancienne version, remplacée par la v2 »).
+- Règle (demandée par Corentin) : une nouvelle version prend l'`ordre` le plus grand, l'ancienne est renommée et
+  descend, la fiche de l'épisode pointe sur la nouvelle, et on vérifie l'ordre réel (db_list) avant d'annoncer.
+  Détail dans `studio-watw/app/LISEZ-MOI.md`.
+
 ### 18/12/2026 — Prime Time partout, famille Combat de cartes : le combat se couche
 - Corentin a répondu « ne pas y toucher », puis s'est ravisé : le combat de cartes passe à l'horizontale. Maquette faite **sur
   le vrai écran** (une mise en page d'essai posée au robot sur un combat réel), validée telle quelle.
