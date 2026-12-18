@@ -149,3 +149,10 @@ test('Illustrations du groupe 4 (18/12/2026) : bannière de la boutique, fonds d
   for (const nom of [P.boutique.banniere.image, P.premier.image, P.premier.imageFin])
     assert.ok(readFileSync(new URL(`../public/${cheminImage(nom)}`, import.meta.url)).length > 0, nom);
 });
+
+test('Gélule « Admin » (18/12/2026) : le tableau de bord visible dans l’en-tête du menu, pour l’administrateur seul', () => {
+  const src = readFileSync(new URL('../src/page/ecrans/menu-principal.ts', import.meta.url), 'utf8');
+  assert.match(src, /if \(!adminConnu\(\)\) return '';/);
+  assert.match(src, /href="#tableau"/);
+  assert.ok(REGLES.primeTime.textes.admin && REGLES.primeTime.textes.adminDetail);
+});

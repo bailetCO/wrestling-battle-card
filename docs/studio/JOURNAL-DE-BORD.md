@@ -1452,3 +1452,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (`carte-duel` n’a plus de place).
 - Piège : un bloc dans une colonne flexible qui défile se fait écraser (`flex-shrink`) et son haut est coupé par
   `overflow: hidden` : lui donner `flex: none`.
+- Erreur et réparation (même jour, signalé par Corentin sur son nouveau téléphone) : avec le menu Prime Time, le bouton
+  « Tableau de bord » de l'ancien accueil avait disparu ; il ne restait qu'au bout de la rangée « Modes de cartes » de
+  l'écran Aventure, introuvable. Réparé : gélule « Admin » dans l'en-tête du menu (choix de Corentin). **Leçon** : quand on
+  remplace un écran, lister tout ce qu'il affichait, y compris ce qui n'apparaît que pour l'administrateur.
+- Constaté au passage : la version de test ne s'ouvre que dans le navigateur où la version normale a déjà reconnu le
+  compte administrateur (mémoire du téléphone propre à chaque navigateur) ; un lien ouvert depuis une autre app (Claude,
+  Chrome au lieu de Safari) montre « Version de test réservée ». Le compte de Corentin est bien reconnu (« Créditer un joueur »).

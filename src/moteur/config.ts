@@ -4746,6 +4746,8 @@ export const REGLES = {
       retourMenu: '‹ Menu principal',
       entrainement: 'Les prises, en 3D, avec Cocoach',
       jarvis: 'Aide · signaler',
+      // La gélule « Admin » de l'en-tête (Corentin, 18/12/2026) : le tableau de bord, pour l'administrateur seul.
+      admin: 'Admin', adminDetail: 'Tableau de bord', adminPhotos: '{n} photo(s) à vérifier',
       tousModes: 'Tous les modes ▸',
       coach: 'Coach, compte et aide',
       boutique: '{n} pièces',

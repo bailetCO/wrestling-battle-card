@@ -419,6 +419,11 @@ de pièces dans une gélule panneau (à droite).
 - **À gagner** : les skins (véhicules, parachutes) en cartes, avec l'endroit où on les gagne ; rien ne s'achète. Un skin déjà
   gagné le dit (« Gagné ✓ ») et prend un bord vert de 2 px.
 
+### La gélule « Admin » (18/12/2026, choix de Corentin)
+Pour l'administrateur seul, dans l'en-tête du menu, à gauche de JARVIS : même gélule que JARVIS (panneau, 44 px) avec un
+bord orange de 2 px, « ADMIN » (Barlow) et « Tableau de bord » en petit ; elle devient « N photos à vérifier » avec une
+pastille rouge quand des photos attendent. Elle mène à `#tableau`. Quand elle est là, « WRESTLING BATTLE CARD » se cache.
+
 ### Les illustrations du menu (lot `menu-prime-time`, 18/12/2026)
 - Rangées dans `public/ui/prime-time/` en .webp (tuiles 1024 × 683, cartes 640 × 960, bandes 1280 × 853, fond 1536 × 1024),
   nommées dans `REGLES.primeTime` (`prime-time/{nom}`). Une image pas encore livrée garde un fond de `public/ui/fonds/` (nom seul).
@@ -495,3 +500,4 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
 - 18/12/2026 (menu principal, étape 5) : la boutique couchée, 9 onglets, « À la une » et « À gagner » (§ 10).
 - 18/12/2026 (menu principal, illustrations) : le lot `menu-prime-time` branché (fond, tuiles, cartes, bandes) (§ 10).
 - 18/12/2026 (menu principal, illustrations, groupe 4) : bannière de la boutique, fonds du premier lancement (§ 10).
+- 18/12/2026 (menu principal) : la gélule « Admin » de l'en-tête (§ 10).
