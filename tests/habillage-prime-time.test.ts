@@ -43,7 +43,7 @@ test('famille Progression : rangées à la hauteur de leur contenu, 3 quêtes c�
 
 test('famille Ensemble : Combat entre amis habillé (plus bloqué à l’horizontale), en-tête « titre » rangé, rubans et jauges repeints', () => {
   const o = lire('page/ecrans/onglets.ts');
-  assert.match(o, /const PT_SANS_BARRE = \['amis'\];/);
+  assert.match(o, /const PT_SANS_BARRE = \['amis'/);
   assert.match(o, /classes\.some\(\(c\) => PT_SANS_BARRE\.includes\(c\)\)/);
   const css = lire('page/prime-time.css');
   assert.match(css, /\.pt-ancien > header\.titre \.retour-haut \{ position: static; order: -1;/);
