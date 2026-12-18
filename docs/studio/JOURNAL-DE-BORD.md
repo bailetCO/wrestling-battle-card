@@ -1436,8 +1436,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   empreintes md5 vérifiées, converties en .webp dans `public/ui/prime-time/` (moins de 1 Mo en tout).
 - Placées : le fond du menu, les 5 tuiles (sauf Entraînement, pas dans le lot), Histoire, Tapis Libre et Défi du jour (Aventure),
   Classé et Entre amis (En ligne), les bandes Les prises, Modes de cartes et Classements.
-- Choix provisoires : `carte-duel` (prévue pour le duel contre Malik, remplacé par la plage) sert au Duel éclair en attendant
+- Choix provisoires : `carte-duel` (prévue pour le duel contre Malik, remplacé par la plage) a servi au Duel éclair en attendant
   `carte-duel-ligne` ; la Lutte de plage garde son fond de plage. En décembre, la tuile Événements garde le marché de Noël
   (consigne du lot), par `imageTuile` (src/moteur/menu-principal.ts).
 - Restent à placer à leur arrivée : carte-duel-ligne, carte-nexus, carte-direct, banniere-boutique, premier-lancement,
   premier-match.
+- Complément (même jour) : carte-duel-ligne, carte-nexus et carte-direct arrivées et placées (Duel éclair, Nexus WBC,
+  À regarder) ; l'écran En ligne est entièrement illustré. `carte-duel` (duel contre Malik) n'a plus de place : non gardée
+  dans le jeu. Reste le groupe 4 (banniere-boutique, premier-lancement, premier-match).

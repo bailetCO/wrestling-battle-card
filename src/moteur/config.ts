@@ -4784,10 +4784,10 @@ export const REGLES = {
       relireS: 120,
       cartes: [
         { id: 'classe', etiquette: 'Classé', titre: 'Combat classé', ligne: 'Un coach de ta division, ou l’ordinateur si personne ne répond', image: 'prime-time/carte-classe', jouer: 'Chercher' },
-        { id: 'duel', etiquette: 'Duel 3D', titre: 'Duel éclair', ligne: 'Toi contre un ami, chacun sur son téléphone', image: 'prime-time/carte-duel', jouer: 'Jouer' },
-        { id: 'nexus', etiquette: 'Monde 3D', titre: 'Nexus WBC', ligne: 'La place des joueurs en ligne, ses stands et ses coachs', image: 'avenir', jouer: 'Entrer' },
+        { id: 'duel', etiquette: 'Duel 3D', titre: 'Duel éclair', ligne: 'Toi contre un ami, chacun sur son téléphone', image: 'prime-time/carte-duel-ligne', jouer: 'Jouer' },
+        { id: 'nexus', etiquette: 'Monde 3D', titre: 'Nexus WBC', ligne: 'La place des joueurs en ligne, ses stands et ses coachs', image: 'prime-time/carte-nexus', jouer: 'Entrer' },
         { id: 'amis', etiquette: 'Privé', titre: 'Entre amis', ligne: 'Une salle de combat de cartes, avec un code', image: 'prime-time/carte-amis', jouer: 'Jouer' },
-        { id: 'regarder', etiquette: 'Bientôt', titre: 'À regarder', ligne: 'Les combats des pôles et des tournois, en direct', image: 'tournois', jouer: 'Bientôt', bientot: true },
+        { id: 'regarder', etiquette: 'Bientôt', titre: 'À regarder', ligne: 'Les combats des pôles et des tournois, en direct', image: 'prime-time/carte-direct', jouer: 'Bientôt', bientot: true },
       ] as readonly { id: 'classe' | 'duel' | 'nexus' | 'amis' | 'regarder'; etiquette: string; titre: string; ligne: string; image: string; jouer: string; bientot?: boolean }[],
       modes: 'Aussi en ligne',
       joueurs: '{n} joueur(s) en ligne',
