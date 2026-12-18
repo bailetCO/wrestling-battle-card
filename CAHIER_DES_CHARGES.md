@@ -3316,8 +3316,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     référence (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`), jamais de ses visuels, de ses textes ni de ses sons. Choix de Corentin (QCM) :
     8 boutons ; on garde l'endurance, la Grande Prise et le conseil d'une ligne ; le sol en option. **Boutons, noms et rôles fixés par
     Corentin le 18/12 après son essai sur iPhone.**
-    - **Le combat** : 2 périodes de 2 minutes, 10 points d'écart, les points de la lutte libre. Compte à rebours 3, 2, 1 au départ.
-      Après une amenée, **pas de sol** : les points, puis retour au centre en marchant (le sol s'activera en option, étape 3).
+    - **Le combat** (Corentin, 18/12) : **le premier à 10 points gagne la période** ; une période dure 2 minutes au plus, et à la fin
+      du temps celui qui mène la gagne (à égalité : 30 secondes où le premier point la donne, puis la meilleure endurance). Les
+      scores repartent de zéro à chaque période. **Deux périodes gagnées sur trois : le combat est gagné.** Pas d'écart de points.
+      Compte à rebours 3, 2, 1 au départ. Après une amenée, **pas de sol** : les points, puis retour au centre en marchant (le sol s'activera en option, étape 3).
     - **La règle** : une attaque passe si l'autre ne l'a pas défendue. Le joueur défend lui-même, au signal ; l'ordinateur défend
       selon une chance (son niveau, sa barre d'équilibre, s'il est tenu).
     - **Huit boutons toujours là, en arc autour du pouce droit** (demande de Corentin) ; le joystick est fixe :

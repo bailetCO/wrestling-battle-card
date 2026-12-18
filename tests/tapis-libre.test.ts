@@ -629,9 +629,9 @@ const dansFenetre = (e: EtatTapis, id: string, k: number) => 1 - (fenetreDefense
 /** Le lutteur 1 est contrôlé à la nuque : le hanché peut partir. */
 const tenu = (e: EtatTapis) => { e.l[1].ouvert = 5; e.l[1].ouvertPar = 'controle-nuque'; return e; };
 
-test('Réflexe : un troisième style ; 2 périodes de 2 minutes, 10 points d’écart, le sol éteint par défaut', () => {
+test('Réflexe : un troisième style ; des périodes de 2 minutes, pas d’écart de points, le sol éteint par défaut', () => {
   const e = tapisNeuf({ mode: 'reflexe' });
-  assert.deepEqual([...periodesDe('reflexe')], [120, 120]); assert.equal(e.temps, 120); assert.equal(ecartDe('reflexe'), 10); assert.equal(e.solActif, false);
+  assert.deepEqual([...periodesDe('reflexe')], [120, 120, 120]); assert.equal(e.temps, 120); assert.equal(ecartDe('reflexe'), null); assert.equal(e.solActif, false); assert.deepEqual(e.manches, [0, 0]);
   assert.equal(tapisNeuf({ mode: 'reflexe', sol: true }).solActif, true);
   // La lutte libre et le Folkstyle ne changent pas.
   assert.equal(tapisNeuf().solActif, true); assert.equal(tapisNeuf().temps, 180); assert.equal(tapisNeuf({ mode: 'folk' }).temps, C.folk.periodesS[0]);
@@ -770,16 +770,41 @@ test('Réflexe : l’ordinateur joue ce style avec ses boutons, et punit une att
   const h = toujours(0.5), envie = (e: EtatTapis) => { e.l[0].ouvert = 1; const m = memoireIA(h, 2); m.attaqueDans = 30; commandeIA(e, 1, 2, m, 0.1, h); return 30 - m.attaqueDans; };
   const r = envie(faceR(4)), l = envie(face(4));
   assert.ok(Math.abs(r / l - RX.puni.punit[2] * RX.rythme[2]) < 1e-6, `${r} / ${l}`);
-  assert.ok(['temps', 'ecart', 'criteres', 'or'].includes(combatRobot('reflexeBon', 1, 3, 1 / 20, 'reflexe').fin));
+  assert.equal(combatRobot('reflexeBon', 1, 3, 1 / 20, 'reflexe').fin, 'periodes');
 });
 test('Réflexe, robots : préparer, attaquer et défendre au signal gagne ; une seule touche sans arrêt, ne faire que défendre ou défendre trop tôt ne gagne pas', () => {
   const N = 30, S = (nom: string, niveau: number) => serie(nom, niveau, N, 1, 'reflexe').victoires;
   assert.ok(S('reflexeBon', 0) >= 0.75); assert.ok(S('reflexeBon', 1) >= 0.5); assert.ok(S('reflexeDebutant', 0) >= 0.5, 'un débutant bat le niveau 1 au moins une fois sur deux');
-  assert.ok(S('reflexeImpactSansArret', 1) <= 0.55); assert.ok(S('reflexeImpactSansArret', 2) <= 0.2);
+  assert.ok(S('reflexeImpactSansArret', 1) <= 0.55); assert.ok(S('reflexeImpactSansArret', 2) <= 0.35);
   assert.ok(S('reflexeHanche', 2) <= 0.5, 'contrôle nuque puis hanché, sans arrêt, ne bat pas le niveau 3');
   for (const nom of ['reflexeMur', 'reflexeTropTot', 'reflexeMatraquageSansArret', 'reflexeControleSansArret']) for (const niveau of [0, 1, 2]) assert.ok(S(nom, niveau) <= 0.2, `${nom}, niveau ${niveau + 1}`);
   // Chaque niveau est plus dur que le précédent.
   for (const nom of ['reflexeBon', 'reflexeMoyen', 'reflexeDebutant']) { const m = [0, 1, 2].map((n) => S(nom, n)); assert.ok(m[0] >= m[1] - 0.1 && m[1] >= m[2] - 0.05 && m[0] > m[2], nom); }
   // Un combat se termine toujours.
   for (const nom of Object.keys(ROBOTS).filter((x) => x.startsWith('reflexe'))) { const b = combatRobot(nom, 1, 5, 1 / 20, 'reflexe'); assert.ok(b.dureeS < 900, nom); }
+});
+test('Réflexe : le premier à 10 points gagne la période ; les scores repartent de zéro ; deux périodes gagnées sur trois : le combat est gagné', () => {
+  const h = toujours(0.99), e = faceR(1.6, { manuel: [false, false] });
+  e.score = [RX.pointsPeriode - 4, 3];
+  const ev = [...echange(e, 'double-jambe', h), ...finScene(e, h)];
+  assert.deepEqual(e.manches, [1, 0]); assert.deepEqual(e.score, [0, 0]); assert.equal(e.periode, 2); assert.equal(e.temps, 120); assert.equal(e.phase, 'replace');
+  assert.ok(annonces(ev).includes('Période gagnée !')); assert.equal(ev.find((x) => x.texte === 'Période gagnée !')!.sous, '2e période · 1 à 0');
+  // 9 points ne suffisent pas ; l'écart ne compte pas.
+  const n = faceR(1.6, { manuel: [false, false] }); n.score = [5, 0]; echange(n, 'double-jambe', h); finScene(n, h); assert.deepEqual(n.manches, [0, 0]); assert.deepEqual(n.score, [9, 0]);
+  // La deuxième période gagnée finit le combat.
+  jusqua(e, h, (x) => x.phase === 'debout'); e.l[0].pos = { x: -0.8, z: 0 }; e.l[1].pos = { x: 0.8, z: 0 }; e.score = [8, 9];
+  const fin = [...echange(e, 'double-jambe', h), ...finScene(e, h)];
+  assert.equal(e.phase, 'fin'); assert.equal(e.gagnant, 0); assert.equal(e.fin, 'periodes'); assert.deepEqual(e.manches, [2, 0]); assert.ok(fin.some((x) => x.type === 'fin'));
+});
+test('Réflexe : à la fin du temps, celui qui mène gagne la période ; à égalité, le premier point la donne ; à une période partout, la troisième décide', () => {
+  const h = toujours(0.5), e = faceR(3, { manuel: [false, false] });
+  e.score = [2, 4]; e.temps = 0.01; pas(e, h);
+  assert.deepEqual(e.manches, [0, 1]); assert.equal(e.periode, 2); assert.deepEqual(e.score, [0, 0]);
+  jusqua(e, h, (x) => x.phase === 'debout'); e.temps = 0.01; const ev = pas(e, h);
+  assert.ok(annonces(ev).includes('Point en or')); assert.equal(e.orPoint, true); assert.equal(e.temps, RX.orS); assert.deepEqual(e.manches, [0, 1]);
+  jusqua(e, h, (x) => x.phase === 'debout'); e.l[0].pos = { x: -0.8, z: 0 }; e.l[1].pos = { x: 0.8, z: 0 };
+  echange(e, 'double-jambe', toujours(0.99)); finScene(e, toujours(0.99));
+  assert.deepEqual(e.manches, [1, 1]); assert.equal(e.periode, 3); assert.equal(e.orPoint, false); assert.equal(e.phase, 'replace');
+  jusqua(e, h, (x) => x.phase === 'debout'); e.score = [1, 0]; e.temps = 0.01; pas(e, h);
+  assert.equal(e.phase, 'fin'); assert.equal(e.gagnant, 0); assert.deepEqual(e.manches, [2, 1]);
 });

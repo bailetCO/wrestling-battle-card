@@ -106,7 +106,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>La Grande Prise.</b> Sa jauge monte avec tes réussites. Pleine : ta projection passe à coup sûr, 5 points.</li>
     </ul>
     <ul id="regles-reflexe" hidden>
-      <li><b>Le combat.</b> Deux périodes de 2 minutes. 10 points d’écart : victoire tout de suite.</li>
+      <li><b>Le combat.</b> Le premier à 10 points gagne la période (2 minutes au plus, sinon celui qui mène). Deux périodes gagnées sur trois : victoire.</li>
       <li><b>La règle.</b> Une attaque passe si l’autre ne l’a pas défendue. Tout se joue au bon moment.</li>
       <li><b>Impact 2 jambes.</b> De près comme de loin : il tombe sur le dos, 4 points, s’il ne sprawle pas. <b>Single leg</b> : 2 points, d’un peu plus loin.</li>
       <li><b>Sprawl.</b> Il attaque tes jambes : touche Sprawl au signal <em class="o">« Maintenant »</em>. Trop tôt, ça ne marche pas.</li>

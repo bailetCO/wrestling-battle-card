@@ -1514,4 +1514,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   Sprawl empêche aussi le Hanché (le défenseur est trop bas), avec le risque que l'attaquant passe dans son dos une fois sur deux.
   **Effet mesuré par les robots** : avec l'Impact à 4 points, trois Impacts suffisent pour les 10 points d'écart ; les combats durent 1 à
   2 minutes et finissent presque tous par l'écart. À décider avec lui : monter l'écart, ou laisser ce rythme court.
+- **Réponse de Corentin sur l'écart (18/12)** : pas d'écart ; le premier à 10 points gagne la période, deux périodes gagnées sur trois
+  gagnent le combat. Fait (`manches`, `gagnerPeriode`). Choix pris par défaut, à lui confirmer : une période dure 2 minutes au plus et
+  celui qui mène la gagne ; à égalité, 30 secondes où le premier point la donne. « Premier à 10 » favorise celui qui attaque sans
+  arrêt : la défense de l'ordinateur sur un adversaire non préparé a été montée (`auto.base` 0,72).
 

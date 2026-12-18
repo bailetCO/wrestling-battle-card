@@ -77,7 +77,7 @@ export interface Sol {
 /** Le replacement : chrono arrêté, les deux marchent vers leur marque ; puis l'arbitre fait signe (`signal` : secondes qui restent). */
 export interface Replace { cibles: [Point, Point]; attente: number; signal: number; arrives: boolean; /** Style Réflexe : le compte à rebours du départ. */ rebours?: boolean; /** Folkstyle : on reprend au sol, dans la position choisie. */ sol: Qui | null }
 export type Phase = 'debout' | 'scene' | 'sol' | 'replace' | 'choix' | 'fin';
-export type RaisonFin = 'ecart' | 'tombe' | 'temps' | 'criteres' | 'or';
+export type RaisonFin = 'ecart' | 'tombe' | 'temps' | 'criteres' | 'or' | 'periodes';
 export type Ton = 'or' | 'rouge' | 'bleu' | '';
 /** Ce qui vient de se passer. `effet` : un éclat sur un lutteur (or : réussi ; rouge : raté ou subi ; bleu : bloqué). `signal` : l'arbitre fait signe de lutter. `scene` : une prise part (`texte` : son nom, `qui` : celui qui la lance, `sous` : son issue). */
 export interface Evenement { type: 'annonce' | 'points' | 'fin' | 'scene' | 'centre' | 'effet' | 'signal' | 'erreur'; texte?: string; sous?: string; qui?: Qui; n?: number; ton?: Ton }
@@ -94,6 +94,7 @@ export interface EtatTapis {
   atouts: [Atouts, Atouts];
   /** Qui défend à la main (réglage « expert ») : il ne mord à une feinte que s'il défend dessus. */ manuel: [boolean, boolean];
   /** Le combat continue au sol après une amenée (style Réflexe : en option). `erreur` : secondes avant le prochain message d'erreur de chacun. */ solActif: boolean; erreur: [number, number];
+  /** Style Réflexe : les périodes gagnées par chacun (2 sur 3 pour gagner le combat). */ manches: [number, number];
 }
 
 const lutteurNeuf = (x: number): Lutteur => ({ pos: { x, z: 0 }, equilibre: C.equilibre.max, endurance: C.endurance.max, grande: 0, geste: null, fige: 0, recharge: 0, feinteS: Infinity, ouvert: 0, ouvertPar: null, dos: false, calme: 0, averti: false, passivites: 0, fuites: 0, allure: 0, vers: 0, rang: 0, repli: 0 });
@@ -102,7 +103,7 @@ export function tapisNeuf(o: { elan?: [number, number]; atouts?: [Atouts, Atouts
   const [a, b] = MARQUES(), mode = o.mode ?? 'libre';
   return {
     mode, controle: [0, 0], choix: null, choisi: null, compte: false,
-    solActif: o.sol ?? (mode === 'reflexe' ? RX.sol : true), erreur: [0, 0],
+    solActif: o.sol ?? (mode === 'reflexe' ? RX.sol : true), erreur: [0, 0], manches: [0, 0],
     phase: 'debout', temps: periodesDe(mode)[0], periode: 1, orPoint: false, score: [0, 0], plusGrosse: [0, 0], dernier: null,
     l: [lutteurNeuf(a.x), lutteurNeuf(b.x)], scene: null, sol: null, replace: null, gagnant: null, fin: null, elan: o.elan ?? [1, 1],
     atouts: o.atouts ?? [{ attaque: 1, defense: 1 }, { attaque: 1, defense: 1 }], manuel: o.manuel ?? [false, false],
@@ -124,7 +125,7 @@ const effet = (l: Lutteur) => C.endurance.effet[zoneEndurance(l.endurance)];
 export const grandePrete = (l: Lutteur) => l.grande >= C.grande.max;
 /** Les périodes du combat (secondes), et l'écart de points qui donne la victoire, selon les règles. */
 export function periodesDe(mode: Mode): readonly number[] { return mode === 'folk' ? FK.periodesS : mode === 'reflexe' ? RX.periodesS : Array.from({ length: C.periodes }, () => C.periodeS); }
-export const ecartDe = (mode: Mode): number | null => (mode === 'folk' ? FK.ecart : mode === 'reflexe' ? RX.ecart : STYLE.ecart);
+export const ecartDe = (mode: Mode): number | null => (mode === 'folk' ? FK.ecart : mode === 'reflexe' ? null : STYLE.ecart);
 const borne = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const libre = (l: Lutteur) => !l.geste && l.fige <= 0 && l.recharge <= 0;
 const perdre = (l: Lutteur, equilibre: number) => { l.equilibre = borne(l.equilibre + equilibre, 0, C.equilibre.max); };
@@ -358,9 +359,25 @@ function marquer(e: EtatTapis, ev: Evenement[], qui: Qui, n: number, raison: str
 /** Après des points : la victoire par l'écart, ou le point en or. Rend vrai si le combat est fini. */
 function victoire(e: EtatTapis, ev: Evenement[]): boolean {
   const ecart = e.score[0] - e.score[1], max = ecartDe(e.mode);
+  // Style Réflexe : le premier à 10 points gagne la période (ou le premier point, à égalité à la fin du temps).
+  if (e.mode === 'reflexe') {
+    const q = e.score[0] >= RX.pointsPeriode ? 0 : e.score[1] >= RX.pointsPeriode ? 1 : e.orPoint && ecart !== 0 ? (ecart > 0 ? 0 : 1) : null;
+    if (q === null) return false;
+    gagnerPeriode(e, ev, q); return true;
+  }
   if (max !== null && Math.abs(ecart) >= max) { finir(e, ev, ecart > 0 ? 0 : 1, 'ecart'); return true; }
   if (e.orPoint && ecart !== 0) { finir(e, ev, ecart > 0 ? 0 : 1, 'or'); return true; }
   return false;
+}
+/** Style Réflexe : `q` gagne la période. Deux périodes gagnées : le combat est fini ; sinon la suivante repart de 0 à 0, au centre. */
+function gagnerPeriode(e: EtatTapis, ev: Evenement[], q: Qui) {
+  e.manches[q]++;
+  if (e.manches[q] >= RX.periodesGagnantes || e.periode >= RX.periodesS.length) return finir(e, ev, e.manches[0] !== e.manches[1] ? (e.manches[0] > e.manches[1] ? 0 : 1) : q, 'periodes');
+  const duSol = e.phase === 'sol';
+  e.periode++; e.temps = RX.periodesS[e.periode - 1]; e.score = [0, 0]; e.plusGrosse = [0, 0]; e.orPoint = false;
+  for (const l of e.l) { l.calme = 0; l.averti = false; }
+  dire(ev, q === 0 ? 'Période gagnée !' : 'Période perdue', `${e.periode}e période · ${e.manches[0]} à ${e.manches[1]}`, q === 0 ? 'or' : 'bleu');
+  replacer(e, ev, duSol);
 }
 /** Le chrono s'arrête : les deux reviennent au centre en marchant (chacun vers la marque de son côté), puis l'arbitre fait signe. */
 function replacer(e: EtatTapis, ev: Evenement[], duSol = false, sol: Qui | null = null) {
@@ -748,6 +765,13 @@ function finDePeriodeFolk(e: EtatTapis, ev: Evenement[], h: Hasard) {
 /** La fin d'une période : la suivante, ou la décision. À égalité : la plus grosse prise, puis le dernier point ; à 0-0, le point en or. */
 function finDePeriode(e: EtatTapis, ev: Evenement[], h: Hasard, duSol = e.phase === 'sol') {
   if (e.mode === 'folk') return finDePeriodeFolk(e, ev, h);
+  // Style Réflexe : à la fin du temps, celui qui mène gagne la période ; à égalité, le premier point la donne, puis la meilleure endurance.
+  if (e.mode === 'reflexe') {
+    const [a, b] = e.score;
+    if (a !== b) return gagnerPeriode(e, ev, a > b ? 0 : 1);
+    if (e.orPoint) return gagnerPeriode(e, ev, e.l[0].endurance >= e.l[1].endurance ? 0 : 1);
+    e.orPoint = true; e.temps = RX.orS; dire(ev, 'Point en or', 'Le premier qui marque gagne la période', 'or'); return replacer(e, ev, duSol);
+  }
   const P = periodesDe(e.mode);
   if (e.periode < P.length) {
     e.periode++; e.temps = P[e.periode - 1];

@@ -3767,11 +3767,14 @@ export const REGLES = {
       // Plus tard (Corentin, 18/12) : d'autres prises se débloquent avec le niveau du joueur, qui pourra changer ses touches (même
       // action, autre animation).
       reflexe: {
-        periodesS: [120, 120], ecart: 10, sol: false, reboursS: 3,
+        // Les périodes (Corentin, 18/12/2026) : le premier à `pointsPeriode` points gagne la période ; à la fin du temps, celui qui
+        // mène la gagne ; à égalité, `orS` secondes où le premier point la donne (puis la meilleure endurance). Les scores repartent
+        // de zéro à chaque période. `periodesGagnantes` périodes gagnées : le combat est gagné (2 sur 3).
+        periodesS: [120, 120, 120], pointsPeriode: 10, periodesGagnantes: 2, orS: 30, sol: false, reboursS: 3,
         elan: 1.5, fenetreS: 0.45, fenetreMin: 0.4, parfait: 0.4, sprawlDos: 0.5, impactM: 2.9, seuilBas: 60, erreurS: 0.8, contactM: 1.25,
         // Les points propres à ce style : l'Impact 2 jambes renverse l'autre sur le dos, 4 points (Corentin, 18/12/2026).
         points: { 'double-jambe': 4 } as Record<string, number>,
-        auto: { base: 0.62, min: 0.3, ouvert: 0.5, max: 0.92 },
+        auto: { base: 0.72, min: 0.3, ouvert: 0.45, max: 0.94 },
         puni: { ouvertS: 1.9, figeS: 0.3, repliS: 1.9, parfaitS: 2.6, parfaitEquilibre: -20, punit: [2, 10, 18], controleRate: 0.7 },
         // L'ordinateur attaque moins souvent aux petits niveaux : ici, une attaque non défendue marque toujours.
         rythme: [0.5, 0.85, 1],

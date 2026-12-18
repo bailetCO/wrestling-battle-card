@@ -88,7 +88,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     setTimeout(() => { if (n === numeros[qui]) agir(qui, ''); }, duree);
   };
   const FK = C.folk, FINS_FOLK: Record<string, string> = { ecart: '15 points d’écart', criteres: 'À égalité : le temps de contrôle, puis le dernier point', or: 'En mort subite' };
-  const FINS: Record<string, string> = { ecart: '10 points d’écart', tombe: 'Par tombé', temps: 'Aux points', criteres: 'À égalité : la plus grosse prise, puis le dernier point', or: 'Au point en or' };
+  const FINS: Record<string, string> = { periodes: 'Deux périodes gagnées', ecart: '10 points d’écart', tombe: 'Par tombé', temps: 'Aux points', criteres: 'À égalité : la plus grosse prise, puis le dernier point', or: 'Au point en or' };
   /** La réponse du défenseur à une prise, selon son issue. */
   const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
   /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
@@ -206,7 +206,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   function afficher() {
     points.forEach((p, i) => { const v = String(e.score[i]); if (p.textContent !== v) { p.textContent = v; p.classList.remove('gagne'); void p.offsetWidth; if (v !== '0') p.classList.add('gagne'); } });
     const s = Math.ceil(e.temps), boite = temps.parentElement!, replace = e.phase === 'replace';
-    ecrire(temps, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); ecrire(periode, replace || e.phase === 'choix' ? 'Chrono arrêté' : e.orPoint ? (e.mode === 'folk' ? 'Mort subite' : 'Point en or') : e.periode === 1 ? '1re période' : `${e.periode}e période`);
+    ecrire(temps, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); ecrire(periode, replace || e.phase === 'choix' ? 'Chrono arrêté' : e.orPoint ? (e.mode === 'folk' ? 'Mort subite' : 'Point en or') : (e.periode === 1 ? '1re période' : `${e.periode}e période`) + (e.mode === 'reflexe' ? ` · ${e.manches[0]}-${e.manches[1]}` : ''));
     // Folkstyle : le temps de contrôle d'avance, de la couleur de celui qui mène ; le choix de la position ; le décompte du danger.
     const avance = e.controle[0] - e.controle[1], sec = Math.floor(Math.abs(avance));
     ecrire(controle, e.mode === 'folk' && sec >= 1 ? `Contrôle ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : ''); controle.dataset.qui = avance >= 0 ? '0' : '1';
@@ -319,7 +319,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const comment = (e.mode === 'folk' ? FINS_FOLK[raison] : undefined) ?? FINS[raison] ?? '';
     dire(gagnant === 0 ? 'Victoire !' : 'Défaite', comment, gagnant === 0 ? 'or' : 'bleu', 0);
     id('sur').textContent = comment; id('titre').textContent = gagnant === 0 ? 'Victoire !' : 'Défaite';
-    id('texte').textContent = `${e.score[0]} à ${e.score[1]}. ${gagnant === 0 ? 'L’arbitre lève ton bras.' : 'Il lève le bras de ton adversaire. Demande ta revanche.'}`;
+    id('texte').textContent = `${e.mode === 'reflexe' ? `${e.manches[0]} période${e.manches[0] > 1 ? 's' : ''} à ${e.manches[1]}` : `${e.score[0]} à ${e.score[1]}`}. ${gagnant === 0 ? 'L’arbitre lève ton bras.' : 'Il lève le bras de ton adversaire. Demande ta revanche.'}`;
     const plus = o.fin?.(gagnant === 0); if (plus) id('texte').textContent += ` ${plus}`;
     id('lancer').textContent = 'Revanche';
     page.classList.add('spectacle');
@@ -335,7 +335,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const TEXTES: Record<Mode, string> = {
     libre: 'Déplace ton lutteur, prépare, attaque. 10 points d’écart, ou le plus de points après deux périodes de 3 minutes.',
     folk: 'La lutte universitaire des États-Unis : amenée 3 points, puis tout se joue au sol. Trois périodes courtes, 15 points d’écart.',
-    reflexe: 'Fais baisser sa barre (tête, feinte), puis attaque. Défends au signal « Maintenant ». Deux périodes de 2 minutes, 10 points d’écart.',
+    reflexe: 'Fais baisser sa barre, puis attaque. Défends au signal « Maintenant ». 10 points pour gagner une période, 2 périodes sur 3 pour gagner.',
   };
   let texteFixe = false;
   function accueil(titre = o.nom ? `Contre ${o.nom}` : 'Tapis Libre', sur = '', texte = '') {
