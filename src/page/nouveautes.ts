@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.134.0';
+export const VERSION = '0.134.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.134.1',
+    date: '2026-12-18',
+    lignes: [
+      'Ouverture des boosters dans le nouveau style, à l’horizontale : le même sachet à déchirer, les mêmes cartes à retourner.',
+      'Récompenses : « Tout ouvrir » ouvre toutes tes récompenses à la suite, sans revenir à la liste entre deux.',
+      'À la fin, un résumé en 3 colonnes : tes cartes, tes objets, tes pièces et médailles.',
+    ],
+  },
   {
     version: '0.134.0',
     date: '2026-12-17',

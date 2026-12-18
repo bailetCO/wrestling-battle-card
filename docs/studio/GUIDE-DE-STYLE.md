@@ -424,6 +424,24 @@ de pièces dans une gélule panneau (à droite).
 - **À gagner** : les skins (véhicules, parachutes) en cartes, avec l'endroit où on les gagne ; rien ne s'achète. Un skin déjà
   gagné le dit (« Gagné ✓ ») et prend un bord vert de 2 px.
 
+### Boosters et récompenses (`#recompenses` et l'ouverture, étape C du plan Prime Time partout, 18/12/2026)
+QCM de Corentin : les médailles vont avec les pièces ; tout le reste (styles, cadres, badges, buffs, fragments, pass) dans
+« Objets » ; le même résumé après toute ouverture (boîte, boutique, fin de combat).
+- **L'ouverture** (`revelerPaquet`, `src/page/ecrans/fin.ts`) garde le sachet, sa déchirure et les cartes de dos puis de face.
+  Autour : fond encre avec un halo panneau au centre (pas de rayons dorés), en-tête en petite étiquette grise (« BOOSTER RARE ·
+  5 CARTES ») précédée, quand plusieurs récompenses s'enchaînent, de l'étiquette orange « RÉCOMPENSE 2/5 » ; « PASSER » en
+  contour blanc (Barlow 16 px, 44 px) ; la consigne dans un panneau (Inter 12 px). Couchée comme le menu (téléphone debout).
+  Le sachet et la carte se règlent sur la hauteur utile (`--rev-h`). **Dans le monde du mode histoire, l'ouverture garde Or & Émail.**
+- **Le résumé final** : étiquette orange « TES GAINS », le titre (Barlow 26 px), « CONTINUER ▸ » orange (la seule action
+  vive) ; dessous, **3 colonnes** (1,5 / 1 / 0,8) en panneaux : **Cartes** (compteur orange, « 2 nouvelles · 6 doubles »,
+  mini-cartes marquées « NOUVELLE » en orange ou « DOUBLE » en panneau clair), **Objets** (icône 28 px, nom, ligne grise),
+  **Pièces et médailles** (chiffres Barlow 34 px, le total en bas en gris). Une colonne vide le dit en gris.
+- **La boîte** (`#recompenses`) : couchée, en-tête Prime Time (« ‹ Retour », « RÉCOMPENSES », pièces). À gauche, la prochaine
+  récompense en grand (sachet qui se balance, « À OUVRIR » orange + sa source, son titre en Barlow 30 px, son contenu, bouton
+  « TOUT OUVRIR (3) ▸ ») ; à droite, la liste numérotée 01, 02… (source, titre, contenu). Tout s'ouvre à la suite, sans
+  revenir à la boîte entre deux, puis un seul résumé ; « Continuer » ramène à la page d'avant. Vide : le cadeau, « RIEN À
+  OUVRIR », une phrase et « JOUER ▸ ».
+
 ### La gélule « Admin » (18/12/2026, choix de Corentin)
 Pour l'administrateur seul, dans l'en-tête du menu, à gauche de JARVIS : même gélule que JARVIS (panneau, 44 px) avec un
 bord orange de 2 px, « ADMIN » (Barlow) et « Tableau de bord » en petit ; elle devient « N photos à vérifier » avec une

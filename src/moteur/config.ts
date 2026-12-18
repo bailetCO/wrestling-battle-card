@@ -4859,6 +4859,24 @@ export const REGLES = {
       gagnerLutteurs: 'Skins de lutteurs : avoir une carte de la personne, puis la choisir au Vestiaire.',
       gagne: 'Gagné ✓',
     },
+    // Boosters et récompenses (étape C de docs/studio/PLAN-PRIME-TIME-PARTOUT.md, Corentin, 18/12/2026) : l'ouverture garde
+    // le sachet et son animation, habillée en Prime Time et couchée ; les récompenses s'ouvrent toutes à la suite ; un
+    // résumé final en 3 colonnes. QCM : médailles avec les pièces, tout le reste (styles, cadres, buffs…) dans « objets ».
+    recompenses: {
+      adresse: '#recompenses',
+      titre: 'Récompenses',
+      aOuvrir: 'À ouvrir',
+      toutOuvrir: 'Tout ouvrir',
+      ouvrir: 'Ouvrir',
+      rien: 'Rien à ouvrir',
+      rienTexte: 'Le mode histoire, les quêtes du jour, la saison sportive et Mon Club déposent leurs récompenses ici. Reviens après tes prochains combats !',
+      jouer: 'Jouer',
+      passer: 'Passer',
+      resume: 'Tes gains',
+      colonnes: { cartes: 'Cartes', objets: 'Objets', pieces: 'Pièces et médailles' },
+      vide: { cartes: 'Pas de carte cette fois', objets: 'Pas d’objet cette fois', pieces: 'Pas de pièces cette fois' },
+      continuer: 'Continuer',
+    },
     // La Pause, la même dans tous les modes (guide § 10).
     pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },
   },

@@ -61,6 +61,8 @@ import { reperesLutteur, texteGain } from '../mon-lutteur';
 import { finCombatEquipeMonde, type GainEquipeMonde } from '../equipe-monde';
 import { blocGainsMonde } from './equipe-monde';
 import { galonCombat } from './mon-lutteur';
+import { menuCouche } from '../../moteur/menu-principal';
+import { rangRecompense, resumerGains } from '../../moteur/resume-gains';
 
 // ---------- Écran 3 : fin du combat ----------
 
@@ -73,6 +75,8 @@ export interface Paquet {
   ouvert: boolean;
   sansRecap?: boolean; // pas de récapitulatif des cartes à la fin (récompenses des modes histoire)
   note?: string; // ligne sous le paquet (0.69.6 : « Boosters du jour en classé : 2/5 »)
+  rang?: [number, number]; // « Récompense 2/5 » quand plusieurs récompenses s'ouvrent à la suite (étape C Prime Time)
+  resumeSeul?: boolean; // ouvre directement le résumé (la fin d'une file de récompenses déjà révélées)
 }
 
 // Moment à partager à l'ouverture d'un booster : une carte légendaire, ou une carte secrète
@@ -172,6 +176,51 @@ export function recapPaquet(p: Paquet): string {
     <p class="note">${compteur()} · tes doubles servent à la fusion et aux transferts.</p>`;
 }
 
+// Le résumé final en Prime Time (étape C, Corentin, 18/12/2026) : l'écran coupé en 3 colonnes, cartes / objets / pièces
+// et médailles. Les cartes gardent leur ordre de révélation (la plus rare en dernier). Après toute ouverture hors du monde.
+export function resumePrimeTime(p: Paquet): string {
+  const T = REGLES.primeTime.recompenses;
+  const r = resumerGains(p.boosters);
+  const cartes = cartesDuPaquet(p);
+  const vide = (k: keyof typeof T.vide) => `<p class="pt-rs-vide">${echap(T.vide[k])}</p>`;
+  const tete = (k: keyof typeof T.colonnes, n?: number) => `<h3 class="pt-rs-tete"><span>${echap(T.colonnes[k])}</span>${n ? `<b>${n}</b>` : ''}</h3>`;
+  const colCartes = `<section class="pt-rs-col pt-rs-cartes">${tete('cartes', cartes.length)}
+    ${cartes.length ? `<p class="pt-rs-ligne"><b>${r.nouvelles}</b> nouvelle${r.nouvelles > 1 ? 's' : ''} · <b>${r.doubles}</b> double${r.doubles > 1 ? 's' : ''}</p>
+    <div class="pt-rs-grille">${cartes.map((c) => `<div class="pt-rs-carte">${miniCarteLutteur(trouverLutteur(c.id), NOM_RARETE[trouverLutteur(c.id).rarete])}<span class="pt-rs-marque${c.nouvelle ? ' neuve' : ''}">${c.nouvelle ? 'Nouvelle' : 'Double'}</span></div>`).join('')}</div>` : vide('cartes')}
+  </section>`;
+  const colObjets = `<section class="pt-rs-col pt-rs-objets">${tete('objets', r.objets.length)}
+    ${r.objets.length ? `<ul>${r.objets.map((o) => `<li>${icone(o.icone, 'pt-rs-ico')}<span><b>${echap(o.titre)}</b>${o.texte ? `<small>${echap(o.texte)}</small>` : ''}</span></li>`).join('')}</ul>` : vide('objets')}
+  </section>`;
+  const colPieces = `<section class="pt-rs-col pt-rs-pieces">${tete('pieces')}
+    ${r.pieces || r.medailles ? `
+      ${r.pieces ? `<p class="pt-rs-gros">${icone('piece', 'pt-rs-ico')}<b>+${r.pieces}</b><span>pièces</span></p>` : ''}
+      ${r.medailles ? `<p class="pt-rs-gros">${ICONE_MEDAILLE}<b>+${r.medailles}</b><span>médaille${r.medailles > 1 ? 's' : ''}</span></p>` : ''}` : vide('pieces')}
+    <p class="pt-rs-total">Tu as <b>${S.collection.dollars}</b> pièces et <b>${S.collection.medailles}</b> médaille${S.collection.medailles > 1 ? 's' : ''}</p>
+  </section>`;
+  return `<div class="pt-resume">
+    <header class="pt-rs-entete"><span class="pt-rs-etiquette">${echap(T.resume)}</span><h2 class="pt-titre">${echap(p.titre)}</h2>
+      <button type="button" class="pt-vif-bouton pt-titre" data-fin>${echap(T.continuer)} ▸</button></header>
+    <div class="pt-rs-colonnes">${colCartes}${colObjets}${colPieces}</div>
+  </div>`;
+}
+
+// L'ouverture se joue couchée comme le menu (guide § 10) : téléphone debout, le calque tourne d'un quart de tour. La hauteur
+// utile (--rev-h) règle la taille du sachet et des cartes. Renvoie de quoi tout défaire à la fermeture.
+function coucherCalque(el: HTMLElement): () => void {
+  const orienter = () => {
+    const L = document.documentElement.clientWidth, H = window.innerHeight;
+    const couche = menuCouche(L, H);
+    el.classList.toggle('pt-couche', couche);
+    el.style.width = couche ? `${H}px` : '';
+    el.style.height = couche ? `${L}px` : '';
+    el.style.transform = couche ? `translateX(${L}px) rotate(90deg)` : '';
+    el.style.setProperty('--rev-h', `${couche ? L : H}px`);
+  };
+  orienter();
+  window.addEventListener('resize', orienter);
+  return () => window.removeEventListener('resize', orienter);
+}
+
 // Section de l'écran de fin : le booster fermé à ouvrir, ou le récapitulatif une fois ouvert.
 export function sectionPaquet(p: Paquet | null, message = ''): string {
   if (!p) return message ? `<section class="booster">${message.startsWith('<') ? message : `<p>${message}</p>`}</section>` : '';
@@ -209,14 +258,24 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
   let phase = 2; // carte en cours : 0 de dos, 1 lueur de la rareté, 2 de face
   let aideFace = '';
   const el = document.createElement('div');
-  el.className = 'revelation';
+  // Prime Time partout (Corentin, 18/12/2026) : sauf dans le monde du mode histoire, qui garde Or & Émail.
+  const primeTime = !document.body.classList.contains('dans-monde');
+  el.className = primeTime ? 'revelation pt-revelation' : 'revelation';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', 'Ouverture du booster');
   el.tabIndex = -1;
   document.body.appendChild(el);
+  const defaire = primeTime ? coucherCalque(el) : () => {};
+  if (p.resumeSeul) i = etapes.length - 1;
   const plusieurs = p.boosters.length > 1;
+  const rangFile = p.rang ? rangRecompense(p.rang[0], p.rang[1]) : '';
+  // La consigne du dernier geste : la récompense suivante, le résumé de la file, ou la fin.
+  const aideDerniere = p.rang && p.rang[1] > 1
+    ? (p.rang[0] < p.rang[1] ? 'Touche l\'écran pour la récompense suivante' : 'Touche l\'écran pour voir le résumé')
+    : p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif';
   const terminer = () => {
+    defaire();
     el.remove();
     p.ouvert = true;
     fin();
@@ -226,6 +285,13 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
     delete el.dataset.lueur; // la lueur de la rareté sur tout l'écran (audit 9B) : seulement carte de dos, avant de la retourner (jamais sur le récapitulatif)
     if (e.type === 'recap') {
       if (p.sansRecap) return terminer();
+      if (primeTime) {
+        el.innerHTML = resumePrimeTime(p);
+        el.querySelector('[data-fin]')!.addEventListener('click', () => { jouer('clic'); terminer(); });
+        activerReflets(el);
+        (el.querySelector('[data-fin]') as HTMLElement).focus();
+        return;
+      }
       el.innerHTML = `
         <div class="rev-recap">
           <h2>${echap(p.titre)} : ${cartes.length ? 'tes cartes' : 'tes gains'}</h2>
@@ -253,11 +319,11 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       const bo = p.boosters[b];
       jouer('gain');
       scene = `<div class="rev-carte rev-gain"><div class="rev-eclat" aria-hidden="true"></div>${jetonGain(e.quoi, (e.quoi === 'medailles' ? bo.medailles : bo.dollars) ?? 0, bo.motifDollars)}</div>`;
-      aide = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la suite';
+      aide = derniere ? aideDerniere : 'Touche l\'écran pour la suite';
     } else if (e.type === 'objet') {
       jouer('gain');
       scene = `<div class="rev-carte rev-gain"><div class="rev-eclat" aria-hidden="true"></div>${jetonObjet(p.boosters[b].objets![e.o])}</div>`;
-      aide = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la suite';
+      aide = derniere ? aideDerniere : 'Touche l\'écran pour la suite';
     } else {
       const c = cartes[e.k];
       const def = trouverLutteur(c.id);
@@ -279,10 +345,10 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
         </div>
         ${restantes > 0 ? `<div class="rev-pile" aria-label="${restantes} carte${restantes > 1 ? 's' : ''} encore à révéler">${dansBooster.slice(rang, rang + 5).reverse().map((x, k) => `<img src="${IMAGES_UI}${dosDe(x.id)}" alt="" style="--k:${k}">`).join('')}<b>${restantes}</b></div>` : ''}`;
       aide = 'Touche la carte pour découvrir sa rareté';
-      aideFace = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la carte suivante';
+      aideFace = derniere ? aideDerniere : 'Touche l\'écran pour la carte suivante';
     }
     el.innerHTML = `
-      <header class="rev-tete"><span>${info}</span><button class="lien" data-tout aria-label="Passer : voir toutes les cartes d'un coup">Passer</button></header>
+      <header class="rev-tete"><span class="rev-info">${rangFile ? `<b class="rev-rang">${rangFile}</b>` : ''}<span>${info}</span></span><button class="lien rev-passer" data-tout aria-label="Passer : voir toutes les cartes d'un coup">${echap(REGLES.primeTime.recompenses.passer)}</button></header>
       <p class="rev-aide">${aide}</p>
       <div class="rev-scene">${scene}</div>`;
     el.querySelector('[data-tout]')!.addEventListener('click', (ev) => {

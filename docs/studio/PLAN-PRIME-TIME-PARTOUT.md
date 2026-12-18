@@ -36,6 +36,11 @@ Demandé :
 3. **Un résumé final en Prime Time**, une fois tout ouvert : l'écran coupé en **3 colonnes : cartes / objets / pièces**.
    À demander à Corentin en QCM : où vont les médailles, les styles et les autres gains (dans « objets » ?).
 
+**Fait le 18/12/2026** (branche `claude/prime-time-recompenses`) : guide de style § 10 « Boosters et récompenses ».
+QCM de Corentin : médailles avec les pièces, tout le reste dans « objets », le même résumé après toute ouverture. Pas repris :
+la bannière d'un événement cadeau en tête de la boîte (l'ancienne page la montrait) ; l'écran de fin de combat autour du
+sachet fermé reste dans l'ancien style (étape D, combat de cartes).
+
 ### Étape B : fenêtres communes
 
 - **JARVIS** (`fenetreJarvis`, `src/page/ecrans/avis.ts`) : sa fenêtre et ses sous-fenêtres (signaler, discuter, chat

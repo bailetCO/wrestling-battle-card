@@ -1471,3 +1471,19 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Règle de Corentin : Or & Émail seulement pendant le mode histoire, Prime Time partout ailleurs, le Nexus garde son style.
   Plan pour une nouvelle discussion : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md` (ordre : boosters et récompenses, fenêtres
   communes, puis tous les écrans).
+
+### 18/12/2026 — Prime Time partout, étape C : boosters et récompenses
+- QCM de Corentin : médailles avec les pièces ; styles, cadres, badges, buffs, fragments et pass dans « objets » ; le même
+  résumé après toute ouverture (boîte, boutique, fin de combat).
+- L'ouverture (`revelerPaquet`) garde le sachet et l'animation, habillée en Prime Time (`.pt-revelation`) et couchée par
+  elle-même (`coucherCalque`, fin.ts), même posée sur un écran pas encore repris. Dans le monde (`body.dans-monde`), elle
+  garde Or & Émail (règle de Corentin : Or & Émail pendant le mode histoire).
+- `#recompenses` refait en écran Prime Time couché ; « Tout ouvrir » enchaîne toutes les récompenses
+  (`ouvrirRecompensesALaSuite(fin, true)`, « Récompense 2/5 »), puis un seul résumé en 3 colonnes (`resumePrimeTime`, règle
+  `src/moteur/resume-gains.ts` et ses tests). Le monde garde son résumé par récompense.
+- Pièges : `or-email.css` habille aussi `.revelation` (rayons dorés en `::before`, gélules de l'en-tête) : il faut le
+  neutraliser sous `.pt-revelation` avec un sélecteur aussi précis (prime-time.css est chargé après). Dans `revelerPaquet`,
+  une variable `rang` existe déjà (le rang de la carte) : ne pas la masquer.
+- Robot : pour injecter une sauvegarde, fermer la page d'abord (elle sauvegarde en partant), puis écrire dans
+  `addInitScript` d'une nouvelle page, une seule fois (`sessionStorage`). Les photos d'un écran couché se lisent tournées.
+- Pas repris : la bannière d'un événement cadeau en tête de la boîte ; l'écran de fin de combat autour du sachet fermé (étape D).
