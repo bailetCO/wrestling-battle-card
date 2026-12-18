@@ -55,3 +55,20 @@ export function lireFavorisCasier(x: unknown): string[] {
   if (!Array.isArray(x)) return [];
   return [...new Set(x.filter((v): v is string => typeof v === 'string' && /^(tenue|skin)-[a-z0-9-]{1,40}$/.test(v)))].slice(0, 60);
 }
+
+/** Étape 3 : le modèle 3D de l'aperçu pour l'objet porté (le skin, sinon le personnage dans la tenue du modèle 3D). */
+export function modeleApercu(porte: ObjetCasier | undefined, avatar: 'lutteur' | 'lutteuse', modeleSkin?: string): string {
+  if (porte?.skin && modeleSkin) return modeleSkin;
+  const M = REGLES.monde.modeles, A = REGLES.primeTime.lutteur.apercu;
+  const t = M.tenues[A.modeleTenue[porte?.tenue ?? REGLES.tenues.defaut] ?? M.tenueDefaut] ?? M.tenues[M.tenueDefaut];
+  return t[avatar];
+}
+
+/** « Aléatoire » : un objet gagné, autre que celui porté, tiré parmi les favoris s'il y en a au moins deux, sinon parmi
+ *  tous les objets gagnés. `hasard` : la fonction de hasard du jeu (un nombre dans [0, 1[). Rien à tirer : null. */
+export function tirerAleatoire(objets: readonly ObjetCasier[], hasard: () => number): ObjetCasier | null {
+  const gagnes = objets.filter((o) => o.etat !== 'bloque');
+  const favoris = gagnes.filter((o) => o.favori);
+  const pioche = (favoris.length >= 2 ? favoris : gagnes).filter((o) => o.etat !== 'porte');
+  return pioche.length ? pioche[Math.min(pioche.length - 1, Math.floor(hasard() * pioche.length))] : null;
+}

@@ -2,7 +2,7 @@
 // (maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf). Couché, en Prime Time, 4 onglets : Apparence, Tenues,
 // Célébrations, Profil. On y range ce qui existe déjà : le personnage (lutteur ou lutteuse), ses tenues, les skins des
 // personnes réelles, la carte Personnage. Règles : src/moteur/casier.ts ; textes : REGLES.primeTime.lutteur.
-import { NATIONS, REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, imageJoueur, imageSkin, objetPorte, objetsCasier, porterSkin, porterTenue,
+import { NATIONS, REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, modeleApercu, tirerAleatoire, imageJoueur, imageSkin, objetPorte, objetsCasier, porterSkin, porterTenue,
   skinPorte, skinsProposes, trouverSkin, type FiltreCasier, type ObjetCasier } from '../../moteur';
 import { lireAvatar } from '../../moteur/monde';
 import { niveauCompte, sauver } from '../collection';
@@ -19,6 +19,50 @@ let onglet: Onglet = 'apparence';
 let filtre: FiltreCasier = 'tout';
 let possede = false; // étape 2 : « Possédé » (seulement ce qui est gagné) ou « Tout »
 let depuisVestiaire = false; // ouvert par le casier du Vestiaire du monde : « Retour » y ramène
+
+// ---------- Étape 3 : l'aperçu 3D en direct (Corentin, 18/12/2026) ----------
+// Le moteur de l'hologramme du combat BD (src/monde/apercu-lutteur.ts, publié dans monde.js). La scène 3D vit dans un
+// support qui passe d'un affichage de l'écran au suivant : elle ne se relance que si le modèle change (tenue, skin).
+type Cadre = 'entier' | 'zoom';
+type Pose = 'match' | 'entrainement';
+interface Apercu { charge: () => boolean; regler: (r: { cadre: Cadre; pose: Pose }) => void; arreter: () => void }
+interface ModuleApercu { lancerApercuLutteur: (c: HTMLElement, nom: string | null, r: { cadre: Cadre; pose: Pose }) => Apercu }
+let cadre: Cadre = 'entier';
+let pose: Pose = 'match';
+let apercu: { nom: string; scene: Apercu } | null = null;
+let hote: HTMLDivElement | null = null;
+let ecoute = false;
+function chargerApercu(): Promise<ModuleApercu> {
+  if (import.meta.env?.DEV || (typeof __CANAL__ !== 'undefined' && __CANAL__ === 'apercu')) return import('../../monde/scene');
+  return import(/* @vite-ignore */ new URL('./monde.js', document.baseURI).href) as Promise<ModuleApercu>;
+}
+function arreterApercu(): void { apercu?.scene.arreter(); apercu = null; }
+/** Pour le robot d'essai : le modèle de l'aperçu et s'il est chargé. */
+export const apercuLutteur = () => (apercu ? { nom: apercu.nom, charge: apercu.scene.charge() } : null);
+
+function brancherApercu(page: HTMLElement, porte: ObjetCasier | undefined): void {
+  const place = page.querySelector<HTMLElement>('.pt-ml-3d');
+  if (!place) return;
+  hote ??= document.createElement('div');
+  hote.className = 'pt-ml-3d-hote';
+  place.append(hote);
+  const skin = porte?.skin ? trouverSkin(porte.skin) : undefined;
+  const nom = modeleApercu(porte, avatar(), skin?.modele);
+  const scene = page.querySelector<HTMLElement>('.pt-ml-scene')!;
+  if (apercu?.nom === nom) { apercu.scene.regler({ cadre, pose }); scene.classList.add('en-3d'); return; }
+  arreterApercu();
+  void chargerApercu().then((m) => {
+    if (!hote?.isConnected || location.hash !== L.adresse) return;
+    arreterApercu();
+    apercu = { nom, scene: m.lancerApercuLutteur(hote, nom, { cadre, pose }) };
+    hote.closest('.pt-ml-scene')?.classList.add('en-3d');
+  }, () => { /* pas de 3D : l'image reste */ });
+  // On quitte l'écran : la 3D s'arrête.
+  if (!ecoute) {
+    ecoute = true;
+    window.addEventListener('hashchange', () => { if (location.hash !== L.adresse) arreterApercu(); });
+  }
+}
 
 /** Le casier « Mes tenues » du Vestiaire (monde) ouvre Mon lutteur sur l'onglet Tenues (Corentin, 18/12/2026). */
 export function ouvrirLutteurDepuisVestiaire(): void {
@@ -102,6 +146,20 @@ function vueProfil(): string {
     </div>`;
 }
 
+/** Mettre une tenue ou un skin gagné (un appui sur l'objet, ou « Aléatoire »). */
+function mettre(o: ObjetCasier | undefined): void {
+  if (!o || o.etat !== 'gagne') return;
+  if (o.tenue) {
+    S.collection.tenues = porterTenue(S.collection.tenues, o.tenue).etat;
+    delete S.collection.skin; // mettre une tenue, c'est retrouver son propre personnage
+  } else if (o.skin) {
+    const r = porterSkin(S.collection.skin, o.skin, ctx());
+    if (!r.mis) return;
+    S.collection.skin = r.skin;
+  }
+  sauver(S.collection); jouer('pop'); ecranLutteur();
+}
+
 export function ecranLutteur(): void {
   S.partie = null;
   const liste = objets(), porte = objetPorte(liste), n = compteCasier(liste);
@@ -117,6 +175,12 @@ export function ecranLutteur(): void {
       <section class="pt-ml-scene" style="--pt-img:url(${IMG}${L.fond})">
         <div class="pt-ml-haut"><span>${echap(L.niveau)} <b>${niveauCompte(S.collection)}</b></span><span>${n.gagnes} / ${n.total} ${echap(L.objets)}</span></div>
         ${sceneLutteur(porte)}
+        <div class="pt-ml-3d" aria-hidden="true"></div>
+        <div class="pt-ml-reglages">
+          <div class="pt-ml-bascule" role="group">${(['entier', 'zoom'] as const).map((x) => `<button type="button" aria-pressed="${x === cadre}" data-cadre="${x}">${echap(L.apercu.cadres[x])}</button>`).join('')}</div>
+          <div class="pt-ml-bascule" role="group">${(['match', 'entrainement'] as const).map((x) => `<button type="button" aria-pressed="${x === pose}" data-pose="${x}">${echap(L.apercu.poses[x])}</button>`).join('')}</div>
+          <button type="button" class="pt-ml-aleatoire" data-aleatoire>${echap(L.apercu.aleatoire)}</button>
+        </div>
         <p class="pt-titre pt-ml-nom">${echap(moiNom())}</p>
         <p class="pt-ml-sous">${echap(porte?.nom ?? '')}</p>
       </section>
@@ -152,18 +216,10 @@ export function ecranLutteur(): void {
     if (S.collection.skin && !skinPorte(S.collection.skin, c)) delete S.collection.skin;
     sauver(S.collection); jouer('pop'); ecranLutteur();
   }));
-  page.querySelectorAll<HTMLElement>('[data-objet]').forEach((b) => b.addEventListener('click', () => {
-    const o = liste.find((x) => x.id === b.dataset.objet);
-    if (!o || o.etat !== 'gagne') return;
-    if (o.tenue) {
-      S.collection.tenues = porterTenue(S.collection.tenues, o.tenue).etat;
-      delete S.collection.skin; // mettre une tenue, c'est retrouver son propre personnage
-    } else if (o.skin) {
-      const r = porterSkin(S.collection.skin, o.skin, ctx());
-      if (!r.mis) return;
-      S.collection.skin = r.skin;
-    }
-    sauver(S.collection); jouer('pop'); ecranLutteur();
-  }));
+  page.querySelectorAll<HTMLElement>('[data-objet]').forEach((b) => b.addEventListener('click', () => mettre(liste.find((x) => x.id === b.dataset.objet))));
+  page.querySelectorAll<HTMLElement>('[data-cadre]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); cadre = b.dataset.cadre as Cadre; ecranLutteur(); }));
+  page.querySelectorAll<HTMLElement>('[data-pose]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); pose = b.dataset.pose as Pose; ecranLutteur(); }));
+  page.querySelector('[data-aleatoire]')?.addEventListener('click', () => mettre(tirerAleatoire(liste, Math.random) ?? undefined));
+  brancherApercu(page, porte);
   coucherEcran(page);
 }

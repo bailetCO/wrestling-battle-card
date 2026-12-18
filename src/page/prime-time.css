@@ -855,3 +855,15 @@ body .combat.pt-combat .grille .action .a-nom { font-family: var(--pt-titre); fo
 .pt-ml-vide { display: grid; justify-items: start; gap: 10px; padding: 14px; border-radius: 5px; background: var(--pt-panneau-2); }
 .pt-ml-vide p { margin: 0; color: var(--pt-doux); font-size: 13px; line-height: 1.45; max-width: 46ch; }
 .pt-ml-vide .pt-contour-bouton { min-height: 40px; padding: 0 16px; }
+
+/* Mon lutteur, étape 3 : l'aperçu 3D en direct. La toile 3D remplit la scène derrière le nom ; tant qu'elle n'est pas
+   prête (ou sans 3D), l'image du lutteur reste. Les réglages (Entier / Zoom, Match / Entraînement, Aléatoire) en haut, sous le niveau : ils ne cachent pas les pieds. */
+.pt-ml-3d { position: absolute; inset: 66px 0 54px; }
+.pt-ml-3d-hote, .pt-ml-toile { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pt-ml-scene.en-3d .pt-ml-perso { visibility: hidden; }
+.pt-ml-reglages { position: absolute; z-index: 1; top: 30px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.pt-ml-bascule { display: inline-flex; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px #2a3348; background: rgba(10, 14, 23, .7); }
+.pt-ml-bascule button { min-height: 30px; padding: 0 8px; font-size: 10px; font-weight: 700; color: var(--pt-doux); background: transparent; }
+.pt-ml-bascule button[aria-pressed='true'] { background: #fff; color: var(--pt-encre); }
+.pt-ml-aleatoire { min-height: 30px; padding: 0 10px; border-radius: 3px; background: rgba(10, 14, 23, .7); box-shadow: inset 0 0 0 1px var(--pt-orange); color: #fff; font-size: 10px; font-weight: 700; }
+.pt-ml-scene .pt-ml-nom, .pt-ml-scene .pt-ml-sous { position: relative; z-index: 1; }
