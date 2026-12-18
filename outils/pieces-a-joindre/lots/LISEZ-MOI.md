@@ -220,7 +220,7 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   Sortie : `generations/modeles-3d/quad.glb` (session locale, annoncé sur le fil n° 244).
 - `nexus-stands.json` : les 4 stands du Nexus WBC en hologramme 3D, fond transparent (17/12/2026), page
   https://claude.ai/artifact/1kFMAcLxcks39aFsMAjvtR. Sorties : `public/ui/nexus/stand-*.webp` (fiche du stand + écran du stand en 3D).
-- `joueur-noa.json` (17/12/2026, branche `monde-ouvert`) : carte Personnage d'un joueur, Noa (accord donné, 15 ans ou plus) :
+- `joueur-noa.json` (17/12/2026, branche `monde-ouvert`) : carte Personnage d'un joueur, Noa (accord donné, majeur) :
   une illustration Winter Collection fidèle à ses photos (scène de la photo 2 : pose et salle ; visage de la photo 1 ; partenaire de dos,
   les autres personnes retirées), suivant `direction-artistique/photos/STUDIO_ILLUSTRATION_JOUEUR.md`. Photos `@page/` sur
   la page https://claude.ai/artifact/Pw2kxrfL499LKsR41awTaK. Sortie : `generations/joueurs/noa.png`. Corentin la dépose
