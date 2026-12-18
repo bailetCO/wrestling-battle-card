@@ -1596,4 +1596,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Erreur de procédure** : j'ai lancé la fusion de main et mes modifications dans la même commande ; la fusion s'est arrêtée sur un
   conflit (journal de bord, les deux textes gardés) et mes modifications se sont écrites par-dessus. Sans dégât, mais le commit de
   fusion contient aussi les 13 niveaux. Désormais : fusionner main seul, vérifier, puis travailler.
+- **Provocation et glossaire des prises (18/12)** : la Provocation est un geste des règles (`'provocation'`), pas un effet d'écran : on
+  ne peut ni bouger ni défendre pendant qu'on la joue, et l'ordinateur ne la défend pas non plus. Le glossaire vit dans
+  `src/moteur/tapis-libre-glossaire.ts` (fiches, partenaire d'essai, tests) ; l'écran ne fait que l'afficher.
+  **Limites** : le partenaire d'essai garde le modèle 3D de l'adversaire (pas un mannequin) ; la défense du Hanché ne s'essaie pas
+  encore (le partenaire n'attaque que les jambes) ; la célébration choisie par le joueur n'existe pas encore dans sa sauvegarde, la
+  maquette joue les trois à tour de rôle (`celebration` dans les options de `demarrerTapisLibre` quand elle existera).
+- Séance iPhone (10 min), maquette 14 : style Réflexe ; choisir un niveau et lire sa phrase ; « Prises » → lire une fiche de chaque
+  thème → « Essayer » l'Impact, puis le Hanché (Contrôle nuque d'abord), puis le Sprawl (attendre « Maintenant ») → « Quitter
+  l'essai » ; en combat, toucher « Provoc » loin de lui, puis près de lui (il doit en profiter) ; la fiche d'essai gêne-t-elle la vue ?
 

@@ -3785,6 +3785,9 @@ export const REGLES = {
         // ne peut ni bouger, ni attaquer, ni défendre. S'il va au bout sans être pris, sa jauge de Grande Prise gagne `grande`.
         // `rechargeS` : le temps avant de pouvoir recommencer.
         provocation: { dureeS: 1.8, grande: 15, rechargeS: 6 },
+        // L'essai d'une prise du glossaire, contre un partenaire d'entraînement : il ne défend presque pas (`defense`), ses attaques
+        // sont lentes (`elan`) et reviennent toutes les `attaqueS` secondes dans les fiches de défense. Pas de score ni de chrono.
+        essai: { defense: 0.02, elan: 1.5, attaqueS: 3.4 },
         niveauDepart: 1, niveauxDuJeu: [2, 6, 10],
         niveaux: [
           { nom: 'Niveau 0', phrase: 'Il attend : découvre tes boutons.', attaque: 0.60, defense: 0.50, elan: 1.50, attaqueS: [4.6, 7.0], prepare: 0.08, sol: 0.20, distanceM: 1.90, punit: 1.0, rythme: 0.12 },

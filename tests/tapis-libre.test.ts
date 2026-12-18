@@ -835,3 +835,38 @@ test('Réflexe : la Provocation joue la célébration, sans défense ; menée au
   const p = faceR(1.6, { manuel: [false, false] }); geste(p, 1, 'provocation', h); assert.equal(chanceDefenseAuto(p, 1), 0);
   echange(p, 'double-jambe', toujours(0)); assert.equal(p.scene!.version, 'reussie'); finScene(p); assert.equal(p.l[1].grande, 0);
 });
+
+// ---------- Le glossaire des prises du style Réflexe, et l'essai contre le partenaire ----------
+test('Glossaire : une fiche par bouton, rangée dans un thème, avec ses étapes et comment s’en défendre', async () => {
+  const { FICHES, THEMES, ficheDe } = await import('../src/moteur/tapis-libre-glossaire');
+  assert.deepEqual([...FICHES.map((f) => f.id)].sort(), [...BOUTONS_REFLEXE].sort());
+  assert.deepEqual(THEMES.map((t) => t.nom), ['Attaquer', 'Préparer', 'Défendre']);
+  for (const t of THEMES) assert.ok(FICHES.some((f) => f.theme === t.id), t.nom);
+  for (const f of FICHES) {
+    assert.equal(f.etapes.length, 3, f.nom); assert.ok(f.resume.length >= 30 && f.resume.length <= 110, f.nom); assert.ok(f.defendre.length >= 30 && f.defendre.length <= 130, `${f.nom} ${f.defendre.length}`);
+    for (const x of f.etapes) assert.ok(x.length <= 90, x);
+    // Le nom de la fiche est celui du bouton dans le jeu.
+    const g = gesteReflexe(faceR(1.1), 0, f.id); assert.equal(f.nom, RX.noms[g] ?? RX.controles[g]?.nom, f.id);
+  }
+  assert.equal(ficheDe('impact').nom, 'Impact 2 jambes');
+});
+test('Glossaire, l’essai : le partenaire ne défend presque pas ; ni score, ni chrono, ni fin ; dans la fiche du Sprawl, il attaque les jambes', async () => {
+  const { commandePartenaireEssai, entretenirEssai, essaiNeuf, ficheDe } = await import('../src/moteur/tapis-libre-glossaire');
+  const e = essaiNeuf(), h = toujours(0.5);
+  assert.equal(e.mode, 'reflexe'); assert.deepEqual(e.manuel, [true, false]); assert.ok(chanceDefenseAuto(e, 1) < 0.05);
+  // Trois Impacts de suite : toujours 0 à 0, toujours 2 minutes, jamais de fin.
+  for (let n = 0; n < 3; n++) {
+    e.l[0].pos = { x: -0.8, z: 0 }; e.l[1].pos = { x: 0.8, z: 0 }; e.l[0].recharge = 0; e.l[0].repli = 0;
+    geste(e, 0, 'double-jambe', h); let vu = false;
+    for (let t = 0; t < 16 && !(vu && e.phase === 'debout'); t += PAS) { pas(e, h); entretenirEssai(e); if (e.phase === 'scene') vu = true; }
+    assert.ok(vu, 'l’Impact est passé');
+    assert.equal(e.phase, 'debout', `essai ${n}`); assert.deepEqual(e.score, [0, 0]); assert.deepEqual(e.manches, [0, 0]); assert.equal(e.temps, 120);
+  }
+  // Immobile dans une fiche d'attaque ; dans celle du Sprawl, il s'approche puis attaque les jambes, et recommence.
+  const m = { dans: 0 }, loin = essaiNeuf(); loin.l[0].pos = { x: -2, z: 0 }; loin.l[1].pos = { x: 2, z: 0 };
+  assert.deepEqual(commandePartenaireEssai(loin, 1, ficheDe('impact'), m, PAS), { x: 0, z: 0 });
+  const c = commandePartenaireEssai(loin, 1, ficheDe('sprawl'), m, PAS); assert.ok(c.x < -0.5 && !c.geste, 'il vient vers le joueur');
+  const pres = essaiNeuf(); pres.l[0].pos = { x: -0.8, z: 0 }; pres.l[1].pos = { x: 0.8, z: 0 }; m.dans = 0;
+  assert.equal(commandePartenaireEssai(pres, 1, ficheDe('sprawl'), m, PAS).geste, 'double-jambe'); assert.equal(m.dans, RX.essai.attaqueS);
+  assert.equal(commandePartenaireEssai(pres, 1, ficheDe('sprawl'), m, PAS).geste, undefined, 'pas deux attaques de suite');
+});

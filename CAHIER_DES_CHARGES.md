@@ -3353,9 +3353,18 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       adversaire du jeu réglé sur 3 niveaux (coach du Nexus) prend ici les niveaux 2, 6 et 10. Robots (24 combats) : un débutant
       gagne toujours au niveau 0, 3 fois sur 4 au niveau 1, presque jamais au-delà du 6 ; un très bon joueur gagne encore 2 fois sur
       3 au niveau 12.
+    - **La Provocation** (Corentin, 18/12 ; `reflexe.provocation`) : un petit bouton sous la licence du joueur. Le lutteur joue sa
+      célébration (une de `REGLES.primeTime.lutteur.celebrations` ; la maquette les joue à tour de rôle) pendant 1,8 s, sans pouvoir
+      bouger, attaquer ni défendre. Menée au bout : sa jauge de Grande Prise gagne 15. Une fois toutes les 6 secondes.
+    - **Le glossaire des prises** (Corentin, 18/12 ; `src/moteur/tapis-libre-glossaire.ts`) : le bouton « Prises » de l'accueil ouvre
+      une fenêtre à trois thèmes (Attaquer, Préparer, Défendre), une fiche par bouton : ce qu'il fait, trois étapes, comment s'en
+      défendre. **« Essayer »** lance la prise contre un partenaire d'entraînement : il ne défend presque pas, il n'y a ni score ni
+      chrono, et **la fiche reste affichée** à gauche de l'écran. Dans la fiche du Sprawl, le partenaire attaque les jambes toutes les
+      3,4 s pour qu'on s'exerce au signal. « Quitter l'essai » ramène à la fiche. En style Réflexe, « Prises » remplace
+      « Entraînement » (qui reste l'entraînement de la lutte libre).
     - **Plus tard** (Corentin, 18/12) : les autres prises (bras roulé, soulevé, arraché…) se débloquent quand le joueur monte de niveau ;
       il pourra changer ses touches : même action, autre animation.
-    - À venir : dispositions de boutons, sol en option, bouton Provocation, glossaire des prises. Le Contrôle
+    - À venir : dispositions de boutons, sol en option, les autres styles sur ce moteur. Le Contrôle
       jambe, le Contrôle nuque et le Matraquage n'ont pas encore de prise filmée.
   - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
     de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la

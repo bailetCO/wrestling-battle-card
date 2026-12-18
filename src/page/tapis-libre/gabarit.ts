@@ -90,12 +90,20 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <div><p class="tl-etiquette" id="nom-defense">Ta défense</p><div class="tl-choix tl-deux" id="defenses" role="group" aria-labelledby="nom-defense"></div></div>
     </div>
     <p class="tl-phrase" id="phrase-defense"></p>
-    <div class="tl-boutons" id="boutons"><button type="button" class="tl-secondaire" id="ouvrir-regles">Règles</button><button type="button" class="tl-secondaire" id="entrainer">Entraînement</button><button type="button" class="tl-gemme" id="lancer">Lutter</button></div>
+    <div class="tl-boutons" id="boutons"><button type="button" class="tl-secondaire" id="ouvrir-regles">Règles</button><button type="button" class="tl-secondaire" id="entrainer">Entraînement</button><button type="button" class="tl-secondaire" id="ouvrir-prises">Prises</button><button type="button" class="tl-gemme" id="lancer">Lutter</button></div>
   </section>
   <dialog class="tl-fenetre" id="menu" aria-labelledby="titre-menu">
     <h2 id="titre-menu">Pause</h2>
     <div class="tl-pile"><button type="button" class="tl-gemme" id="reprendre">Reprendre</button><button type="button" class="tl-secondaire" id="regles-pause">Règles</button><button type="button" class="tl-secondaire" id="abandon">Recommencer</button><button type="button" class="tl-secondaire" id="quitter-pause" hidden>Quitter le tapis</button></div>
   </dialog>
+  <!-- Style Réflexe : le glossaire des prises (une fiche par bouton, par thème), et la fiche qui reste affichée pendant l'essai. -->
+  <dialog class="tl-fenetre tl-prises" id="prises" aria-labelledby="titre-prises">
+    <h2 id="titre-prises">Les prises</h2>
+    <div class="tl-choix" id="themes" role="group" aria-label="Thèmes"></div>
+    <div class="tl-prises-corps"><div class="tl-prises-liste" id="liste-prises" role="group" aria-label="Prises"></div><article class="tl-fiche-prise" id="fiche-prise"></article></div>
+    <div class="tl-boutons"><button type="button" class="tl-secondaire" id="fermer-prises">Fermer</button><span></span><button type="button" class="tl-gemme" id="essayer">Essayer</button></div>
+  </dialog>
+  <aside class="tl-essai" id="essai" aria-live="polite"><p class="tl-essai-titre"><b id="essai-nom"></b><button type="button" id="essai-quitter">Quitter l’essai</button></p><ol id="essai-etapes"></ol></aside>
   <dialog class="tl-fenetre tl-regles" id="regles" aria-labelledby="titre-regles">
     <h2 id="titre-regles">Comment on gagne</h2>
     <ul id="regles-libre">

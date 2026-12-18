@@ -14,6 +14,7 @@ import {
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
 import { sonsDe } from '../../moteur/tapis-libre-sons';
+import { commandePartenaireEssai, entretenirEssai, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { jouer, sonFin, vibrer } from '../son';
 
@@ -316,7 +317,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
           // L'entraînement : le partenaire suit l'étape, les gestes du joueur passent à coup sûr.
           const ev = avancer(e, PAS, [commandeJoueur(), commandePartenaire(guide, e)], hasardGuide(guide)); raconter(ev);
           if (avancerGuide(guide, e, ev, PAS)) { if (guide.fini) { finGuide(); break; } bulle(); }
-        } else raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niv(e.mode), memoire, PAS, hasard) : { x: 0, z: 0 }], hasard));
+        } else if (ficheEssai) { raconter(avancer(e, PAS, [commandeJoueur(), commandePartenaireEssai(e, 1, ficheEssai, memoireEssai, PAS)], hasard)); entretenirEssai(e); }
+        else raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niv(e.mode), memoire, PAS, hasard) : { x: 0, z: 0 }], hasard));
       }
     }
     scene.montrer(e, enPause ? 0 : dt);
@@ -353,9 +355,10 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     bLancer.textContent = 'Lutter';
     // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
     const premier = !dejaEntraine(); bEntrainer.className = premier ? 'tl-gemme' : 'tl-secondaire'; bLancer.className = premier ? 'tl-secondaire' : 'tl-gemme'; id('boutons').classList.toggle('premier', premier);
-    guide = null; page.classList.remove('guide'); etape('accueil');
+    guide = null; ficheEssai = null; page.classList.remove('guide', 'essai'); page.dataset.choix = mode; etape('accueil');
   }
   function depart(entrainement: boolean) {
+    ficheEssai = null; page.classList.remove('essai');
     partie++; page.classList.remove('spectacle'); page.classList.add('tl-combat'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
     e = neuf(entrainement ? 'libre' : mode); memoire = memoireIA(hasard, niv(e.mode), e.mode); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
     if (entrainement) e.manuel = [false, false];
@@ -366,6 +369,33 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     etape('combat'); raconter(coupDEnvoi(e));
   }
   const lancer = () => depart(false);
+  // ---------- Le glossaire des prises (style Réflexe) et l'essai d'une prise contre le partenaire ----------
+  let ficheEssai: Fiche | null = null, ficheVue: Fiche = FICHES[0]; const memoireEssai = { dans: 2 };
+  const prises = id<HTMLDialogElement>('prises');
+  function montrerFiche(f: Fiche) {
+    ficheVue = f;
+    const liste = id('liste-prises'); liste.replaceChildren();
+    for (const x of FICHES.filter((y) => y.theme === f.theme)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.nom; b.setAttribute('aria-pressed', String(x === f)); b.addEventListener('click', () => montrerFiche(x)); liste.append(b); }
+    [...id('themes').children].forEach((b, i) => b.setAttribute('aria-pressed', String(THEMES[i].id === f.theme)));
+    const a = id('fiche-prise'); a.replaceChildren();
+    const el = (balise: string, texte: string) => { const x = document.createElement(balise); x.textContent = texte; return x; };
+    const ol = document.createElement('ol'); for (const t of f.etapes) ol.append(el('li', t));
+    const d = document.createElement('p'); d.append(el('b', 'Comment s’en défendre. '), f.defendre);
+    a.append(el('h3', f.nom), el('p', f.resume), ol, d);
+  }
+  choix(id('themes'), THEMES.map((t) => t.nom), 0, (i) => montrerFiche(FICHES.find((f) => f.theme === THEMES[i].id)!));
+  id('ouvrir-prises').addEventListener('click', () => { montrerFiche(ficheVue); prises.showModal(); });
+  id('fermer-prises').addEventListener('click', () => prises.close());
+  /** L'essai : la fiche reste affichée ; le partenaire ne défend presque pas ; ni score ni chrono. */
+  function essayer(f: Fiche) {
+    prises.close(); partie++; page.classList.remove('spectacle', 'guide'); page.classList.add('tl-combat', 'essai');
+    e = essaiNeuf(); ficheEssai = f; memoireEssai.dans = 2; guide = null; demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
+    page.dataset.style = 'reflexe'; page.dataset.defense = 'auto'; dernierRebours = ''; id('nom-lui').textContent = 'Partenaire'; scene.recommencer();
+    id('essai-nom').textContent = f.nom; const ol = id('essai-etapes'); ol.replaceChildren(); for (const t of f.etapes) { const li = document.createElement('li'); li.textContent = t; ol.append(li); }
+    etape('combat'); raconter(coupDEnvoi(e));
+  }
+  id('essayer').addEventListener('click', () => essayer(ficheVue));
+  id('essai-quitter').addEventListener('click', () => { partie++; accueil(); montrerFiche(ficheVue); prises.showModal(); });
   /** La bulle de l'entraîneur : la phrase de l'étape, et où l'on en est. */
   function bulle() {
     if (!guide) return;
@@ -392,7 +422,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const montrerRegles = () => reglesDe(mode);
   // Style Réflexe : la défense est toujours à la main, le choix « Ta défense » ne sert pas.
   const reglerDefense = () => { id('defenses').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('niveaux').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('boite-niveaux-r').style.display = mode === 'reflexe' ? '' : 'none'; id('phrase-defense').textContent = mode === 'reflexe' ? 'Huit boutons. Tu défends toi-même, au signal « Maintenant ».' : PHRASES_DEFENSE[expert ? 1 : 0]; };
-  choix(id('modes'), MODES.map((m) => NOMS_MODES[m]), MODES.indexOf(mode), (i) => { mode = MODES[i]; montrerRegles(); reglerDefense(); if (!texteFixe) { id('sur').textContent = NOMS_MODES[mode]; id('texte').textContent = TEXTES[mode]; } });
+  choix(id('modes'), MODES.map((m) => NOMS_MODES[m]), MODES.indexOf(mode), (i) => { mode = MODES[i]; page.dataset.choix = mode; montrerRegles(); reglerDefense(); if (!texteFixe) { id('sur').textContent = NOMS_MODES[mode]; id('texte').textContent = TEXTES[mode]; } });
   choix(id('niveaux'), NIVEAUX_TAPIS.map((n) => n.nom), niveau, (i) => { niveau = i; });
   const direNiveauR = () => { id('niveau-r').textContent = String(niveauR); id('phrase-niveau').textContent = NIVEAUX_REFLEXE[niveauR].phrase; };
   choix(id('niveaux-r'), NIVEAUX_REFLEXE.map((_, i) => String(i)), niveauR, (i) => { niveauR = i; direNiveauR(); });
