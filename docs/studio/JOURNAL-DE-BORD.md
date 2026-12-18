@@ -1459,3 +1459,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Constaté au passage : la version de test ne s'ouvre que dans le navigateur où la version normale a déjà reconnu le
   compte administrateur (mémoire du téléphone propre à chaque navigateur) ; un lien ouvert depuis une autre app (Claude,
   Chrome au lieu de Safari) montre « Version de test réservée ». Le compte de Corentin est bien reconnu (« Créditer un joueur »).
+
+### 18/12/2026 — Menu Prime Time : premiers retours iPhone de Corentin
+- Coupure en portrait (menu couché, jeu installé) : les marges de l'encoche restaient « en haut » du contenu, qui est
+  tourné ; l'heure et la batterie mangeaient le bord gauche du menu. Réparé : variables `--pt-sa-…` qui tournent avec
+  l'écran couché (`prime-time.css`). **Leçon** : un contenu tourné de 90° doit tourner aussi ses marges de sécurité ; le
+  robot ne simule pas l'encoche, il faut forcer les variables pour le voir.
+- Une page web ne peut pas bloquer la rotation de l'iPhone : le verrou de rotation de l'iPhone le fait (Centre de contrôle).
+- Niveau des duels 3D selon la réponse du premier lancement (`niveauDuel3d`, `niveauTapisLibre`) : prise en main douce
+  pour tous (Corentin : « il leur faut une prise en main avant de prendre du plaisir ») ; compteur `duels3d` dans la sauvegarde.
+- Règle de Corentin : Or & Émail seulement pendant le mode histoire, Prime Time partout ailleurs, le Nexus garde son style.
+  Plan pour une nouvelle discussion : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md` (ordre : boosters et récompenses, fenêtres
+  communes, puis tous les écrans).

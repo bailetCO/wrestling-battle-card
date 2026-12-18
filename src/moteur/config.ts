@@ -4816,6 +4816,10 @@ export const REGLES = {
       ] as readonly { id: 'jamais' | 'fan' | 'proches' | 'combat' | 'lutte' | 'lutteur'; titre: string; ligne: string; niveau: number; court: boolean }[],
       recompense: { pieces: 50, booster: 'classique' as const, titre: 'Ton premier entraînement' },
       fin: { sur: 'Premier entraînement', titre: 'Tu es prêt !', bouton: 'On lutte !' },
+      // Les duels 3D (plage, Malik, coachs du Nexus) suivent la réponse (Corentin, 18/12/2026), en douceur : pendant la prise
+      // en main (`priseEnMain` premiers duels 3D), un débutant (réponse de niveau 0) a l'adversaire un cran plus facile et les
+      // autres son niveau propre ; ensuite, seul un lutteur en club (niveau 2) l'a un cran plus fort (jamais au-delà du dernier).
+      duels: { priseEnMain: 5, debutantMoins: 1, lutteurPlus: 1 },
       // Illustrations du lot menu-prime-time (18/12/2026) : Darius derrière la question, Cocoach derrière la fin.
       image: 'prime-time/premier-lancement', imageFin: 'prime-time/premier-match',
       // Le rappel des commandes, à la fin du premier entraînement.

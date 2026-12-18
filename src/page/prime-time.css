@@ -50,9 +50,12 @@
 html.pt-ouvert #tourner { display: none !important; }
 html.pt-ouvert, html.pt-ouvert body { background: var(--pt-encre); }
 .pt-menu {
+  /* Les marges de l'encoche et de la barre du bas, côté écran : couché (téléphone debout), elles tournent avec lui
+     (18/12/2026 : en portrait, l'heure et la batterie mangeaient le bord gauche du menu). */
+  --pt-sa-haut: env(safe-area-inset-top); --pt-sa-droite: env(safe-area-inset-right); --pt-sa-bas: env(safe-area-inset-bottom); --pt-sa-gauche: env(safe-area-inset-left);
   position: fixed; left: 0; top: 0; width: 100vw; height: 100dvh; z-index: 40; overflow: hidden; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 8px;
-  padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+  padding: calc(8px + var(--pt-sa-haut)) calc(16px + var(--pt-sa-droite)) 0 calc(16px + var(--pt-sa-gauche));
   background: var(--pt-encre); color: #fff; font: 500 13px/1.35 var(--pt-texte); text-align: left;
   transform-origin: 0 0;
 }
@@ -123,12 +126,12 @@ html.pt-ouvert .bouton-bug { visibility: hidden !important; }
 .pt-tuile b { font-size: 18px; line-height: 1; }
 .pt-tuile small { font-size: 10.5px; color: var(--pt-gris); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.pt-bandeau { flex: none; margin: 0 calc(-16px - env(safe-area-inset-right)) 0 calc(-16px - env(safe-area-inset-left)); min-height: 34px; display: flex; align-items: stretch; background: var(--pt-panneau); font-size: 11px; font-weight: 600; padding-bottom: env(safe-area-inset-bottom); }
-.pt-bloc-direct { display: flex; align-items: center; padding: 0 14px 0 calc(16px + env(safe-area-inset-left)); background: var(--pt-direct); color: #fff; font-size: 14px; }
+.pt-bandeau { flex: none; margin: 0 calc(-16px - var(--pt-sa-droite)) 0 calc(-16px - var(--pt-sa-gauche)); min-height: 34px; display: flex; align-items: stretch; background: var(--pt-panneau); font-size: 11px; font-weight: 600; padding-bottom: var(--pt-sa-bas); }
+.pt-bloc-direct { display: flex; align-items: center; padding: 0 14px 0 calc(16px + var(--pt-sa-gauche)); background: var(--pt-direct); color: #fff; font-size: 14px; }
 .pt-nouvelles { flex: 1; min-width: 0; display: flex; align-items: center; gap: 22px; padding: 0 14px; color: var(--pt-doux); white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
 .pt-nouvelles span { flex: none; }
 .pt-nouvelles b { color: #fff; }
-.pt-liens { display: flex; align-items: stretch; gap: 4px; padding: 0 calc(12px + env(safe-area-inset-right)) 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.pt-liens { display: flex; align-items: stretch; gap: 4px; padding: 0 calc(12px + var(--pt-sa-droite)) 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .pt-liens button { display: flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 8px; }
 .pt-liens i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--pt-direct); }
 
@@ -137,6 +140,7 @@ html.pt-ouvert .bouton-bug { visibility: hidden !important; }
   .pt-mission { font-size: 30px; }
 }
 /* Couché par la page (menu-principal.ts) : la hauteur est la largeur du téléphone. */
+.pt-menu.pt-couche { --pt-sa-haut: env(safe-area-inset-right); --pt-sa-droite: env(safe-area-inset-bottom); --pt-sa-bas: env(safe-area-inset-left); --pt-sa-gauche: env(safe-area-inset-top); }
 .pt-menu.pt-couche .pt-mission { font-size: clamp(28px, 8.5vw, 44px); }
 
 /* La sous-page « Modes de cartes » (#menu) : une barre pour revenir au menu principal. */
@@ -203,7 +207,7 @@ html.pt-couche body > :is(.voile, .scene-dialogue, .revelation) { inset: auto; l
 .pt-mode.verrou { opacity: .5; }
 .pt-mode-cadenas { width: 12px; height: 12px; }
 .pt-bloc-gris { background: var(--pt-panneau-2); color: var(--pt-doux); }
-.pt-bientot { display: flex; align-items: center; padding: 0 calc(16px + env(safe-area-inset-right)) 0 12px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-bientot { display: flex; align-items: center; padding: 0 calc(16px + var(--pt-sa-droite)) 0 12px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--pt-gris); }
 @media (max-height: 360px) { .pt-av-carte p { -webkit-line-clamp: 1; } .pt-mode { min-height: 46px; } }
 
 /* ---------- Sans la barre du bas des écrans de cartes (étape 2, 17/12/2026) ---------- */
@@ -230,13 +234,13 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 .pt-pr-question { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .pt-pr-question h1 { margin: 0; font-size: clamp(28px, 9vh, 42px); line-height: .95; }
 .pt-pr-question p { margin: 0; font-size: 12px; color: var(--pt-doux); max-width: 520px; }
-.pt-pr-reponses { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(52px, 1fr); gap: 8px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.pt-pr-reponses { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(52px, 1fr); gap: 8px; padding-bottom: calc(12px + var(--pt-sa-bas)); }
 .pt-menu .pt-pr-reponse { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 14px; border-radius: 6px; background: var(--pt-panneau); border: 2px solid transparent; }
 .pt-menu .pt-pr-reponse:active, .pt-menu .pt-pr-reponse:hover { background: var(--pt-panneau-2); }
 .pt-menu .pt-pr-reponse.choisie { border-color: var(--pt-orange); }
 .pt-pr-reponse b { font-size: 20px; line-height: 1; }
 .pt-pr-reponse small { font-size: 11px; color: var(--pt-gris); font-weight: 600; }
-.pt-pr-fin { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: center; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.pt-pr-fin { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: center; padding-bottom: calc(12px + var(--pt-sa-bas)); }
 .pt-pr-fin .pt-pr-question { gap: 10px; }
 .pt-pr-gains { display: flex; gap: 10px; }
 .pt-pr-gains span { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px 12px 8px 8px; border-radius: 6px; background: var(--pt-panneau); }
@@ -253,7 +257,7 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 .pt-bt-onglets::-webkit-scrollbar { display: none; }
 .pt-menu .pt-bt-onglets button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 3px; background: var(--pt-panneau); color: var(--pt-doux); font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; white-space: nowrap; }
 .pt-menu .pt-bt-onglets button[aria-selected="true"] { background: #fff; color: var(--pt-encre); }
-.pt-bt-contenu { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.pt-bt-contenu { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px calc(14px + var(--pt-sa-bas)); display: flex; flex-direction: column; gap: 10px; }
 .pt-bt-titre { margin: 4px 0 0; font-size: 18px; color: var(--pt-gris); }
 .pt-bt-rangee { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .pt-bt-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }

@@ -57,9 +57,33 @@ test('après le pseudo : la question, puis le Tapis Libre guidé, avant la carte
   assert.ok(nav.indexOf('primeTime.premier.adresse') < nav.indexOf('doitCreerPersonnage()'), 'la question passe avant la création de la carte Personnage');
   assert.match(lire('page/ecrans/premier-lancement.ts'), /ouvrirTapisLibre\('libre', undefined, ouvrirMenuPrincipal, \{ court, fini: ecranFinPremier \}\)/);
   assert.match(lire('page/ecrans/menu-principal.ts'), /P\.premier\.modifier/, 'Réglages : « Mon expérience de la lutte »');
-  assert.match(lire('page/ecrans/tapis-libre.ts'), /reglagesExperience\(S\.collection\.experienceLutte\)\.niveau/, 'le Tapis Libre propose d’abord le niveau de la réponse');
+  assert.match(lire('page/ecrans/tapis-libre.ts'), /niveauTapisLibre\(S\.collection\.experienceLutte, S\.collection\.duels3d \?\? 0\)/, 'le Tapis Libre propose d’abord le niveau de la réponse (prise en main douce)');
   const fin = lire('page/ecrans/premier-lancement.ts');
   assert.match(fin, /premiereFois = !c\.premierEntrainement/, 'la récompense n’est donnée qu’une fois');
   assert.equal(P.recompense.pieces, 50);
   assert.equal(P.recompense.booster, 'classique');
+});
+
+import { niveauDuel3d, niveauTapisLibre } from '../src/moteur/premier-lancement';
+
+test('Duels 3D : prise en main douce pour tous, puis un cran de plus seulement pour qui lutte en club (18/12/2026)', () => {
+  const n = REGLES.primeTime.premier.duels.priseEnMain;
+  // Pendant la prise en main : un débutant a l'adversaire un cran plus facile, les autres son niveau propre (jamais plus fort).
+  assert.equal(niveauDuel3d(1, 'jamais', 0), 0);
+  assert.equal(niveauDuel3d(0, 'jamais', 0), 0, 'jamais en dessous de Tranquille');
+  assert.equal(niveauDuel3d(1, 'lutteur', 0), 1, 'même un lutteur en club n’a pas plus fort au début');
+  assert.equal(niveauDuel3d(1, 'combat', n - 1), 1);
+  // Après la prise en main : le débutant retrouve le niveau de l'adversaire ; le lutteur en club, un cran de plus, plafonné.
+  assert.equal(niveauDuel3d(1, 'jamais', n), 1);
+  assert.equal(niveauDuel3d(1, 'lutteur', n), 2);
+  assert.equal(niveauDuel3d(2, 'lutteur', n), 2, 'jamais au-delà du dernier niveau');
+  assert.equal(niveauDuel3d(1, 'lutte', n), 1, 'qui a arrêté la lutte garde le niveau de l’adversaire');
+  assert.equal(niveauDuel3d(1, undefined, 0), 0, 'sans réponse : traité en débutant');
+});
+
+test('Tapis Libre : un lutteur en club n’a pas le niveau le plus fort proposé d’emblée', () => {
+  const n = REGLES.primeTime.premier.duels.priseEnMain;
+  assert.equal(niveauTapisLibre('lutteur', 0), 1);
+  assert.equal(niveauTapisLibre('lutteur', n), 2);
+  assert.equal(niveauTapisLibre('jamais', 0), 0);
 });
