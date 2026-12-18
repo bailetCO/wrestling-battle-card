@@ -3740,32 +3740,43 @@ export const REGLES = {
         arretS: [0, 0.09, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
         gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
       },
-      // Le style Réflexe (Corentin, 18/12/2026 ; étape 1 : le combat debout). Un troisième style à côté de la lutte libre et du
-      // Folkstyle : mêmes prises, mêmes points que la lutte libre, d'autres commandes. Huit boutons toujours là (Double jambe, Sprawl,
-      // Tête, Feinte, Simple jambe, Cheville, Projection, Main posée) ; la barre d'équilibre est au centre du jeu : on la fait
-      // baisser (tête, feinte), puis on attaque. La défense est un réflexe : le signal « Maintenant » s'allume pendant les
-      // `fenetreS` dernières secondes de l'élan adverse ; le bon bouton à ce moment-là arrête l'attaque (dans la dernière part
-      // `parfait` de la fenêtre : une défense parfaite, sans point, mais l'attaquant est grand ouvert) ; plus tôt, c'est « Trop tôt » et l'attaque passe mieux
-      // (`tropTot`). Les élans sont plus longs (`elan`) pour qu'on voie l'attaque partir. Sur un adversaire en équilibre qui ne
-      // vient pas, une attaque passe mal (`chance` multiplie sa chance de base) ; elle passe mieux s'il avance (`avance`, quand il
-      // marche vers nous plus vite que `avanceVers`). La cheville demande un angle : il avance, il est ouvert, ou son équilibre est
-      // sous `angle.equilibre`. Un bouton touché au mauvais moment dit pourquoi (« Trop loin », « Pas d'angle »), `erreurS` secondes
-      // au plus souvent. Le compte à rebours du départ : `reboursS`. Le sol est en option (`sol` : éteint par défaut) : après une
-      // amenée, on revient au centre. `attaques` : les prises propres à ce style ; `clips` : la scène jouée en attendant la leur.
+      // Le style Réflexe (Corentin, 18/12/2026 ; étape 1 : le combat debout ; boutons et rôles revus par Corentin le même jour après
+      // essai sur iPhone). Un troisième style à côté de la lutte libre et du Folkstyle : mêmes points que la lutte libre, d'autres
+      // commandes. Huit boutons toujours là : Impact 2 jambes, Sprawl, Matraquage, Feinte, Single leg, Contrôle jambe, Hanché,
+      // Contrôle nuque (`noms`). La règle : UNE ATTAQUE PASSE SI L'AUTRE NE L'A PAS DÉFENDUE.
+      // - La défense est un réflexe : le signal « Maintenant » s'allume à la fin de l'élan adverse ; le bon bouton à ce moment-là
+      //   arrête l'attaque (Sprawl contre les jambes, Contrôle nuque contre le hanché). La fenêtre dure `fenetreS` à l'équilibre
+      //   plein et rétrécit quand la barre baisse (jusqu'à `fenetreMin` × la fenêtre, barre vide) : on fait baisser sa barre,
+      //   puis on attaque. Dans la dernière part `parfait` de la fenêtre : défense parfaite, l'attaquant est grand ouvert.
+      //   Sprawler sur un hanché : une fois sur `sprawlDos`, l'attaquant passe dans le dos (ceinture arrière) ; sinon le hanché passe.
+      // - L'ordinateur (défense automatique) défend avec la chance `auto.base` × sa défense ÷ l'attaque de l'autre, × sa barre (de
+      //   `auto.min` barre vide à 1 barre pleine), × `auto.ouvert` s'il est contrôlé ou ouvert ; figé, il ne défend pas.
+      // - L'Impact 2 jambes part de près comme de loin (`impactM` : sa portée) ; plus loin, le jeu répond « Trop loin ».
+      // - Le Hanché ne part que sur un adversaire contrôlé à la nuque (ou dans son dos, ou avec la Grande Prise) : « Pas de contrôle ».
+      // - Les contrôles (`controles`) ne marquent pas : le Contrôle jambe (on tient sa jambe) prépare les attaques aux jambes, le
+      //   Contrôle nuque (une main sur la nuque, l'autre sur le poignet) prépare le haut du corps. `portee`, `elanS`, `chance`,
+      //   `tenuS` : le temps où l'autre reste contrôlé, `figeS`, `cout`, `equilibre` : ce qu'il perd.
+      // - Le Matraquage (tête et bras tirés fort vers le bas, au contact) et la Feinte allument le signal de sprawl chez
+      //   l'adversaire, comme une vraie attaque : s'il sprawle, il a mordu (on peut passer dans son dos).
+      // - Les élans sont plus longs (`elan`). Une attaque arrêtée se paie (`puni`) : l'attaquant reste ouvert `ouvertS` secondes
+      //   (figé `figeS` ; il ne peut plus attaquer pendant `repliS`, mais il peut défendre), et l'ordinateur en profite plus ou moins
+      //   vite selon son niveau (`punit`). Un contrôle raté se paie aussi, `controleRate` fois moins longtemps. Défense parfaite : `parfaitS`, `parfaitEquilibre`.
+      // - `seuilBas` : sous cet équilibre, le conseil dit d'attaquer. `erreurS` : un message d'échec au plus toutes les `erreurS`.
+      //   `reboursS` : le compte à rebours du départ. `sol` : le sol est en option (éteint : après une amenée, retour au centre).
+      // Plus tard (Corentin, 18/12) : d'autres prises se débloquent avec le niveau du joueur, qui pourra changer ses touches (même
+      // action, autre animation).
       reflexe: {
         periodesS: [120, 120], ecart: 10, sol: false, reboursS: 3,
-        elan: 1.5, fenetreS: 0.42, parfait: 0.4, tropTot: 0.2, chance: 0.4, avance: 0.1, avanceVers: 0.5,
-        angle: { equilibre: 60 }, erreurS: 0.8,
-        // Une attaque arrêtée se paie : l'attaquant reste « ouvert » `puni.ouvertS` secondes (figé `figeS` ; il ne peut plus
-        // attaquer pendant `repliS`, mais il peut défendre), et l'ordinateur en
-        // profite plus ou moins vite selon son niveau (`punit` : son envie d'attaquer est multipliée). Une défense parfaite
-        // l'ouvre plus longtemps (`parfaitS`) et lui coûte de l'équilibre (`parfaitEquilibre`) : pas de point, mais une occasion.
-        puni: { ouvertS: 1.9, figeS: 0.3, repliS: 1.9, parfaitS: 2.6, parfaitEquilibre: -20, punit: [2, 10, 18] },
-        attaques: {
-          cheville: { nom: 'Cheville', famille: 'jambes', portee: [1.3, 2.7], elanS: 0.46, cout: 12, chance: 0.14, parEquilibre: 0.4, points: 2 },
-        } as Record<string, { nom: string; famille: 'jambes' | 'projection'; portee: readonly [number, number]; elanS: number; cout: number; chance: number; parEquilibre: number; points: number }>,
-        clips: { cheville: 'simple-jambe' } as Record<string, string>,
-        contactM: 1.25,
+        elan: 1.5, fenetreS: 0.45, fenetreMin: 0.4, parfait: 0.4, sprawlDos: 0.5, impactM: 2.9, seuilBas: 60, erreurS: 0.8, contactM: 1.25,
+        auto: { base: 0.62, min: 0.3, ouvert: 0.5, max: 0.92 },
+        puni: { ouvertS: 1.9, figeS: 0.3, repliS: 1.9, parfaitS: 2.6, parfaitEquilibre: -20, punit: [2, 10, 18], controleRate: 0.7 },
+        // L'ordinateur attaque moins souvent aux petits niveaux : ici, une attaque non défendue marque toujours.
+        rythme: [0.5, 0.85, 1],
+        noms: { 'double-jambe': 'Impact 2 jambes', 'simple-jambe': 'Single leg', 'tour-de-hanche': 'Hanché', snap: 'Matraquage', feinte: 'Feinte', 'controle-jambe': 'Contrôle jambe', 'controle-nuque': 'Contrôle nuque', sprawl: 'Sprawl' } as Record<string, string>,
+        controles: {
+          'controle-jambe': { nom: 'Contrôle jambe', portee: 2.3, elanS: 0.4, chance: 0.55, tenuS: 2.2, figeS: 0.55, cout: 6, equilibre: -16 },
+          'controle-nuque': { nom: 'Contrôle nuque', portee: 1.5, elanS: 0.36, chance: 0.45, tenuS: 1.9, figeS: 0.5, cout: 5, equilibre: -14 },
+        } as Record<string, { nom: string; portee: number; elanS: number; chance: number; tenuS: number; figeS: number; cout: number; equilibre: number }>,
       },
       // Le Folkstyle (lutte universitaire des États-Unis ; Corentin, 17/12/2026) : le même combat, les mêmes boutons, d'autres règles.
       // Trois périodes courtes (`periodesS`) ; 15 points d'écart ; à égalité, une mort subite de `mortSubiteS` secondes.

@@ -151,20 +151,23 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   ecouter(window, 'resize', orienter); orienter();
   /** Le doigt, dans le repère de la page (couchée ou non). */
   const lieu = (x: PointerEvent) => { const b = document.body.getBoundingClientRect(); return couche ? { x: x.clientY - b.top, y: document.body.clientWidth - (x.clientX - b.left) } : { x: x.clientX - b.left, y: x.clientY - b.top }; };
-  const poserSocle = (x: number, y: number) => { socle.style.left = `${x - manche.offsetLeft - 56}px`; socle.style.bottom = 'auto'; socle.style.top = `${y - manche.offsetTop - 56}px`; };
-  manche.addEventListener('pointerdown', (x) => { if (baton.doigt !== -1) return; x.preventDefault(); const p = lieu(x); baton.doigt = x.pointerId; baton.ox = p.x; baton.oy = p.y; baton.x = baton.y = 0; manche.setPointerCapture(x.pointerId); poserSocle(p.x, p.y); socle.classList.add('tenu'); });
-  manche.addEventListener('pointermove', (x) => {
-    if (x.pointerId !== baton.doigt) return;
-    const p = lieu(x); let dx = p.x - baton.ox, dy = p.y - baton.oy; const d = Math.hypot(dx, dy);
+  /** Le centre du joystick, dans le repère de la page. */
+  const centreSocle = () => { let l = socle.offsetWidth / 2, t = socle.offsetHeight / 2; for (let o: HTMLElement | null = socle; o && o !== page; o = o.offsetParent as HTMLElement | null) { l += o.offsetLeft; t += o.offsetTop; } return { x: l, y: t }; };
+  manche.addEventListener('pointerdown', (x) => { if (baton.doigt !== -1) return; x.preventDefault(); const p = lieu(x); baton.doigt = x.pointerId; baton.ox = p.x; baton.oy = p.y; baton.x = baton.y = 0; manche.setPointerCapture(x.pointerId);
+    // Le joystick reste à sa place (Corentin, 18/12/2026) : le pouce part de son centre, où qu'il se pose.
+    const c = centreSocle(); baton.ox = c.x; baton.oy = c.y; bouger(p); socle.classList.add('tenu'); });
+  const bouger = (p: { x: number; y: number }) => {
+    let dx = p.x - baton.ox, dy = p.y - baton.oy; const d = Math.hypot(dx, dy);
     if (d > RAYON) { dx *= RAYON / d; dy *= RAYON / d; }
     baton.x = dx / RAYON; baton.y = -dy / RAYON; pouce.style.transform = `translate(${dx}px, ${dy}px)`;
-  });
-  const lacher = (x: PointerEvent) => { if (x.pointerId !== baton.doigt) return; baton.doigt = -1; baton.x = baton.y = 0; pouce.style.transform = ''; socle.classList.remove('tenu'); socle.style.left = socle.style.top = socle.style.bottom = ''; };
+  };
+  manche.addEventListener('pointermove', (x) => { if (x.pointerId === baton.doigt) bouger(lieu(x)); });
+  const lacher = (x: PointerEvent) => { if (x.pointerId !== baton.doigt) return; baton.doigt = -1; baton.x = baton.y = 0; pouce.style.transform = ''; socle.classList.remove('tenu'); };
   manche.addEventListener('pointerup', lacher); manche.addEventListener('pointercancel', lacher);
   const touches = new Set<string>();
   const CLAVIER: Record<string, Bouton> = { k: 'jambes', l: 'projection', j: 'preparer' }, CLAVIER_EXPERT: Record<string, string> = { u: 'sprawl', i: 'post' };
-  // Style Réflexe : K double jambe, O simple jambe, P cheville, L projection, J tête, H feinte, U sprawl, I main posée.
-  const CLAVIER_R: Record<string, BoutonReflexe> = { k: 'double', o: 'simple', p: 'cheville', l: 'projection', j: 'tete', h: 'feinte', u: 'sprawl', i: 'main' };
+  // Style Réflexe : K impact 2 jambes, O single leg, P contrôle jambe, L hanché, J matraquage, H feinte, U sprawl, I contrôle nuque.
+  const CLAVIER_R: Record<string, BoutonReflexe> = { k: 'impact', o: 'single', p: 'jambe', l: 'hanche', j: 'matraquage', h: 'feinte', u: 'sprawl', i: 'nuque' };
   ecouter(window, 'keydown', (x: KeyboardEvent) => {
     if (x.repeat) return; const t = x.key.length === 1 ? x.key.toLowerCase() : x.key; touches.add(t);
     if (page.dataset.etape !== 'combat') return;
@@ -245,18 +248,17 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // Style Réflexe : les huit boutons. Le voyant d'une attaque dit sa chance ; le bon bouton de défense s'entoure de blanc quand il
     // attaque, puis d'or avec « Maintenant » dans la fenêtre ; le bouton conseillé s'entoure d'or.
     const S = reflexe && debout ? signalDefense(e, 0) : null, KR = reflexe ? conseilReflexe(e, 0) : null;
-    page.classList.toggle('maintenant', !!S?.maintenant && peutLancer(e, 0, S.bouton === 'main' ? 'post' : 'sprawl'));
-    if (S) ecrire(maintenantBouton, S.bouton === 'sprawl' ? 'Sprawl' : 'Main posée');
+    page.classList.toggle('maintenant', !!S?.maintenant && peutLancer(e, 0, S.bouton === 'nuque' ? 'post' : 'sprawl'));
+    if (S) ecrire(maintenantBouton, S.bouton === 'sprawl' ? 'Sprawl' : 'Contrôle nuque');
     if (reflexe) for (const b of huit) {
-      const r = b.dataset.r as BoutonReflexe, g = gesteReflexe(e, 0, r), A = attaqueDe(g), defense = r === 'sprawl' || r === 'main', ok = debout && peutLancer(e, 0, g);
+      const r = b.dataset.r as BoutonReflexe, g = gesteReflexe(e, 0, r), A = attaqueDe(g), defense = r === 'sprawl' || g === 'post', ok = debout && peutLancer(e, 0, g);
       // Un bouton hors de portée reste touchable : le jeu répond « Trop loin ». Il ne s'éteint que quand le lutteur est occupé.
       b.disabled = !debout || !!moi.geste || moi.fige > 0 || (!defense && moi.repli > 0);
-      const p = !ok || defense ? -1 : A ? (r === 'projection' && prete ? 1 : chanceAttaque(e, 0, g)) : chancePreparer(e, 0, g as 'feinte');
+      const p = !ok || defense ? -1 : A ? (r === 'hanche' && prete ? 1 : chanceAttaque(e, 0, g)) : C.reflexe.controles[g] ? C.reflexe.controles[g].chance : chancePreparer(e, 0, g as 'feinte');
       b.dataset.couleur = p < 0 ? 'gris' : p >= C.conseil.vert ? 'vert' : p >= C.conseil.orange ? 'orange' : 'rouge';
       b.classList.toggle('appel', !!S && S.bouton === r); b.classList.toggle('dore', !!S && S.bouton === r && S.maintenant);
       b.classList.toggle('conseil', !S && KR!.bouton === r);
-      if (r === 'tete') ecrire(b.querySelector('span')!, g === 'snap' ? 'Tête' : 'Bras');
-      if (r === 'projection') ecrire(b.querySelector('span')!, prete ? 'Grande Prise' : NOMS[g] ?? 'Projection');
+      if (r === 'hanche') ecrire(b.querySelector('span')!, prete ? 'Grande Prise' : g === 'tour-de-hanche' ? 'Hanché' : NOMS[g] ?? 'Hanché');
     }
     bProjectionR.style.setProperty('--grande', `${(moi.grande / C.grande.max) * 100}%`); bProjectionR.classList.toggle('prete', prete);
     for (const b of defenses) {

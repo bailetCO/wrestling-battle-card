@@ -4,7 +4,7 @@
 // défense est automatique, comme la sienne. Aucun affichage. Les chiffres : REGLES.combat3d.tapisLibre.niveaux.
 import { REGLES } from './config';
 import type { Hasard } from './hasard';
-import { autre, capVers, distance, gesteDuBouton, grandePrete, margeBord, peutLancer, viseSol, type Atouts, type Bouton, type Commande, type EtatTapis, type Qui } from './tapis-libre';
+import { autre, capVers, distance, gesteDuBouton, gesteReflexe, grandePrete, hancheOuvert, margeBord, peutLancer, viseSol, type Atouts, type Bouton, type Commande, type EtatTapis, type Qui } from './tapis-libre';
 
 const C = REGLES.combat3d.tapisLibre;
 export const NIVEAUX_TAPIS = C.niveaux;
@@ -44,19 +44,23 @@ export function commandeIA(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, d
   m.changeDans -= dt; if (m.changeDans <= 0) { m.changeDans = entre(h, [1.2, 3.2]); if (h() < 0.5) m.sens = m.sens === 1 ? -1 : 1; }
   const occasion = lui.ouvert > 0 || lui.fige > 0 || lui.equilibre < 50;
   // Style Réflexe : il punit une attaque arrêtée (l'autre est resté ouvert), plus ou moins vite selon son niveau.
-  m.attaqueDans -= dt * (occasion ? 2.5 : 1) * (moi.averti ? 2 : 1) * (e.mode === 'reflexe' && lui.ouvert > 0 ? C.reflexe.puni.punit[niveau] : 1);
+  m.attaqueDans -= dt * (occasion ? 2.5 : 1) * (moi.averti ? 2 : 1) * (e.mode === 'reflexe' ? C.reflexe.rythme[niveau] * (lui.ouvert > 0 ? C.reflexe.puni.punit[niveau] : 1) : 1);
   let veut: number = N.distanceM, geste: string | null = null;
   if (m.attaqueDans <= 0) {
     // Il choisit son bouton : la Grande Prise s'il l'a, une projection quand l'autre est très déséquilibré, sinon les jambes le plus
     // souvent. Il s'approche à sa distance ; il prépare d'abord (selon son niveau), puis il part.
     if (!m.projet) { m.projet = grandePrete(moi) || h() < (lui.equilibre < 55 ? 0.55 : 0.2) ? 'projection' : 'jambes'; m.prepare = !occasion && !grandePrete(moi) && h() < N.prepare; }
     if (lui.ouvert > 0 && lui.dos) m.projet = 'projection'; // il peut passer dans le dos : la ceinture arrière
+    // Style Réflexe : ses huit boutons. Le hanché demande d'abord le contrôle de la nuque ; avant les jambes, il matraque au contact,
+    // attrape la jambe ou feinte de plus loin.
+    const rx = e.mode === 'reflexe';
+    if (rx && m.projet === 'projection' && !hancheOuvert(e, j)) m.prepare = true;
     veut = m.projet === 'projection' ? 1.3 : 1.75;
     if (m.prepare) {
-      const g = gesteDuBouton(e, j, 'preparer');
+      const g = !rx ? gesteDuBouton(e, j, 'preparer') : m.projet === 'projection' ? 'controle-nuque' : d <= C.reflexe.contactM ? 'snap' : m.sens === 1 ? 'controle-jambe' : 'feinte';
       if (d <= veut + 0.25 && peutLancer(e, j, g)) { geste = g; m.prepare = false; m.attaqueDans = 0; }
     } else {
-      const g = gesteDuBouton(e, j, m.projet);
+      const g = !rx ? gesteDuBouton(e, j, m.projet) : m.projet === 'projection' ? gesteReflexe(e, j, 'hanche') : d <= 1.7 ? 'double-jambe' : 'simple-jambe';
       if (d <= veut + 0.15 && peutLancer(e, j, g)) { geste = g; m.projet = null; m.attaqueDans = entre(h, N.attaqueS); }
     }
   }

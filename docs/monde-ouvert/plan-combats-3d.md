@@ -292,7 +292,12 @@ Grande Prise, le conseil d'une ligne ; le sol en option ; on commence par le com
 6. Le glossaire des prises, avec « Essayer » contre un mannequin.
 7. Ensuite : lutte libre, Folkstyle et les autres styles posés sur ce moteur.
 
-À filmer en plus : la cheville et la main posée (gestes provisoires).
+**18/12, après l'essai de Corentin** : boutons en arc, joystick fixe, et les huit boutons renommés et redéfinis par lui : Impact 2
+jambes, Sprawl, Single leg, Contrôle jambe, Matraquage, Feinte, Contrôle nuque (prépare et défend), Hanché. Règle : une attaque passe si
+l'autre ne l'a pas défendue ; la barre d'équilibre raccourcit le signal. Plus tard : des prises débloquées par le niveau du joueur, qui
+choisit l'animation de chaque touche.
+
+À filmer en plus : le contrôle jambe, le contrôle nuque et le matraquage (gestes provisoires ou absents).
 
 ### Fiche de tournage : les gestes au sol du Tapis Libre (17/12/2026, à filmer par Corentin)
 

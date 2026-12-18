@@ -3,7 +3,7 @@
 // les « experts » défendent aussi à la main. Aucun affichage.
 import { REGLES } from './config';
 import { creerHasard, type Hasard } from './hasard';
-import { attaqueDe, autre, avancer, capVers, conseil, distance, gesteDuBouton, gesteReflexe, type BoutonReflexe, margeBord, peutLancer, tapisNeuf, type Bouton, type Commande, type EtatTapis, type Mode, type Position, type Qui, type RaisonFin, viseSol } from './tapis-libre';
+import { attaqueDe, autre, avancer, fenetreDefense, capVers, conseil, distance, gesteDuBouton, gesteReflexe, type BoutonReflexe, margeBord, peutLancer, tapisNeuf, type Bouton, type Commande, type EtatTapis, type Mode, type Position, type Qui, type RaisonFin, viseSol } from './tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA } from './tapis-libre-ia';
 
 const C = REGLES.combat3d.tapisLibre;
@@ -38,12 +38,13 @@ export const ROBOTS: Record<string, Robot> = {
   expertParfait: { distanceM: 1.5, boutons: ['conseil'], entreS: 0.9, sol: 1, reagit: 1, juste: 1, reactionS: 'or' },
   expertTortue: { distanceM: 2.4, boutons: [], entreS: 99, sol: 0, reagit: 1, juste: 1, reactionS: 0.3 },
   // Style Réflexe : ils jouent avec les huit boutons et défendent au signal.
-  reflexeBon: { distanceM: 1.5, boutons: [], reflexe: ['double', 'simple', 'projection', 'cheville'], patient: true, entreS: 0.35, sol: 0.8, reagit: 0.8, juste: 0.9 },
-  reflexeMoyen: { distanceM: 1.7, boutons: [], reflexe: ['double', 'simple'], patient: true, entreS: 1.4, sol: 0.5, reagit: 0.5, juste: 0.8 },
-  reflexeDebutant: { distanceM: 1.8, boutons: [], reflexe: ['double', 'simple', 'projection'], entreS: 3.5, sol: 0.3, reagit: 0.2, juste: 0.7 },
-  reflexeDoubleSansArret: { distanceM: 1.6, boutons: [], reflexe: ['double'], entreS: 0, sol: 0.5 },
-  reflexeChevilleSansArret: { distanceM: 2, boutons: [], reflexe: ['cheville'], entreS: 0, sol: 0.5 },
-  reflexeTeteSansArret: { distanceM: 1.1, boutons: [], reflexe: ['tete'], entreS: 0, sol: 0.5 },
+  reflexeBon: { distanceM: 1.5, boutons: [], reflexe: ['impact', 'single', 'impact'], patient: true, entreS: 0.35, sol: 0.8, reagit: 0.8, juste: 0.9 },
+  reflexeHanche: { distanceM: 1.2, boutons: [], reflexe: ['nuque', 'hanche'], entreS: 0.2, sol: 0.8, reagit: 0.8, juste: 0.9 },
+  reflexeMoyen: { distanceM: 1.7, boutons: [], reflexe: ['impact', 'single'], patient: true, entreS: 1.4, sol: 0.5, reagit: 0.5, juste: 0.8 },
+  reflexeDebutant: { distanceM: 1.8, boutons: [], reflexe: ['impact', 'single', 'jambe'], entreS: 3.5, sol: 0.3, reagit: 0.45, juste: 0.8 },
+  reflexeImpactSansArret: { distanceM: 1.6, boutons: [], reflexe: ['impact'], entreS: 0, sol: 0.5 },
+  reflexeControleSansArret: { distanceM: 2, boutons: [], reflexe: ['jambe'], entreS: 0, sol: 0.5 },
+  reflexeMatraquageSansArret: { distanceM: 1.1, boutons: [], reflexe: ['matraquage'], entreS: 0, sol: 0.5 },
   reflexeMur: { distanceM: 2.4, boutons: [], reflexe: [], entreS: 99, sol: 0, reagit: 1, juste: 1, reactionS: 'or' },
   reflexeTropTot: { distanceM: 2.4, boutons: [], reflexe: [], entreS: 99, sol: 0, reagit: 1, juste: 1, tot: true },
 };
@@ -60,11 +61,11 @@ function commandeRobot(e: EtatTapis, j: Qui, R: Robot, m: MemoireRobot, dt: numb
   if (e.phase !== 'debout') { m.reponse = null; m.vu = null; return rien; }
   // L'expert défend à la main : il voit l'attaque (ou la feinte) partir, et répond après son temps de réaction.
   const g = lui.geste;
-  if (R.reagit && g && m.vu !== g && (attaqueDe(g.id) || g.id === 'feinte')) {
+  if (R.reagit && g && m.vu !== g && (attaqueDe(g.id) || g.id === 'feinte' || (e.mode === 'reflexe' && g.id === 'snap'))) {
     m.vu = g;
     if (attaqueDe(g.id) && h() < R.reagit) {
       const bonne = attaqueDe(g.id)!.famille === 'jambes' ? 'sprawl' : 'post';
-      const F = C.reflexe.fenetreS;
+      const F = fenetreDefense(e, j);
       m.reponse = { dans: e.mode === 'reflexe' ? (R.tot ? 0 : Math.max(0, g.duree - g.age - F * (R.reactionS === 'or' ? C.reflexe.parfait * 0.5 : 0.25 + 0.6 * h()))) : R.reactionS === 'or' ? g.duree * (1 - C.defense.orPart + 0.05) : (R.reactionS ?? 0.3) * (0.8 + 0.4 * h()), id: h() < (R.juste ?? 1) ? bonne : bonne === 'sprawl' ? 'post' : 'sprawl' };
     } else m.reponse = null;
   }
@@ -78,7 +79,7 @@ function commandeRobot(e: EtatTapis, j: Qui, R: Robot, m: MemoireRobot, dt: numb
   m.dans -= dt;
   if (m.dans <= 0 && R.reflexe?.length) {
     const pret = lui.ouvert > 0 || lui.fige > 0 || lui.equilibre < 60;
-    const id = gesteReflexe(e, j, R.patient && !pret ? (d <= C.reflexe.contactM + 0.2 ? 'tete' : 'feinte') : R.reflexe[m.rang % R.reflexe.length]);
+    const id = gesteReflexe(e, j, R.patient && !pret ? (d <= C.reflexe.contactM + 0.2 ? 'matraquage' : m.rang % 2 ? 'feinte' : 'jambe') : R.reflexe[m.rang % R.reflexe.length]);
     if (peutLancer(e, j, id)) { geste = id; m.dans = R.entreS; }
     m.rang++; // un bouton qui ne part pas (trop loin, pas d'angle) : il passe au suivant
   } else if (m.dans <= 0 && R.boutons.length) {

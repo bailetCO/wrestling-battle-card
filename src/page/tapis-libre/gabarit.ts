@@ -59,14 +59,14 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
        deux petits sur l'arc intérieur, quatre sur l'arc extérieur ; le signal « Maintenant » à gauche de l'arc. -->
   <div class="tl-reflexe" id="gestes-r" role="group" aria-label="Gestes">
     <p class="tl-maintenant" id="maintenant" aria-live="assertive"><strong>Maintenant !</strong><em id="maintenant-bouton"></em></p>
-    <button type="button" class="tl-geste tl-gros" data-r="double" style="--a:0;--r:0"><u></u><span>Double jambe</span></button>
+    <button type="button" class="tl-geste tl-gros" data-r="impact" style="--a:0;--r:0"><u></u><span>Impact 2 jambes</span></button>
     <button type="button" class="tl-geste tl-moyen tl-def" data-r="sprawl" style="--a:172;--r:1"><u></u><span>Sprawl</span></button>
-    <button type="button" class="tl-geste" data-r="tete" style="--a:128;--r:1"><u></u><span>Tête</span></button>
-    <button type="button" class="tl-geste" data-r="feinte" style="--a:86;--r:1"><u></u><span>Feinte</span></button>
-    <button type="button" class="tl-geste" data-r="cheville" style="--a:178;--r:2"><u></u><span>Cheville</span></button>
-    <button type="button" class="tl-geste" data-r="simple" style="--a:152;--r:2"><u></u><span>Simple jambe</span></button>
-    <button type="button" class="tl-geste" data-r="projection" id="projection-r" style="--a:126;--r:2"><i></i><u></u><span>Projection</span></button>
-    <button type="button" class="tl-geste tl-def" data-r="main" style="--a:100;--r:2"><u></u><span>Main posée</span></button>
+    <button type="button" class="tl-geste" data-r="feinte" style="--a:128;--r:1"><u></u><span>Feinte</span></button>
+    <button type="button" class="tl-geste" data-r="matraquage" style="--a:86;--r:1"><u></u><span>Matra&shy;quage</span></button>
+    <button type="button" class="tl-geste" data-r="jambe" style="--a:178;--r:2"><u></u><span>Contrôle jambe</span></button>
+    <button type="button" class="tl-geste" data-r="single" style="--a:152;--r:2"><u></u><span>Single leg</span></button>
+    <button type="button" class="tl-geste" data-r="hanche" id="projection-r" style="--a:126;--r:2"><i></i><u></u><span>Hanché</span></button>
+    <button type="button" class="tl-geste tl-def" data-r="nuque" style="--a:100;--r:2"><u></u><span>Contrôle nuque</span></button>
   </div>
   <div class="tl-sol" id="sol" role="group" aria-label="Au sol">
     <div class="tl-jauge" id="jauge" aria-hidden="true"><u id="jauge-zone"></u><b id="jauge-coeur"></b><i id="jauge-curseur"></i></div>
@@ -107,14 +107,14 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     </ul>
     <ul id="regles-reflexe" hidden>
       <li><b>Le combat.</b> Deux périodes de 2 minutes. 10 points d’écart : victoire tout de suite.</li>
-      <li><b>Sa barre.</b> Au-dessus de chaque lutteur, la barre d’équilibre. Pleine, il tient debout : ton attaque passe mal. Fais-la baisser, puis attaque.</li>
-      <li><b>Tête et Feinte.</b> Tête : tu tires sa tête, de près. Feinte : de plus loin, il « mord ». Les deux font baisser sa barre.</li>
-      <li><b>Les jambes.</b> Double jambe à longueur de bras, Simple jambe d’un peu plus loin, Cheville quand il avance sur toi : 2 points.</li>
-      <li><b>Projection.</b> Au contact : 4 points. Presque jamais sur une barre pleine.</li>
-      <li><b>La défense.</b> Il attaque : attends le signal <em class="o">« Maintenant »</em>. Sprawl contre les jambes, Main posée contre une projection. Trop tôt, ça ne marche pas.</li>
+      <li><b>La règle.</b> Une attaque passe si l’autre ne l’a pas défendue. Tout se joue au bon moment.</li>
+      <li><b>Impact 2 jambes.</b> De près comme de loin : 2 points s’il ne sprawle pas. <b>Single leg</b> : pareil, d’un peu plus loin.</li>
+      <li><b>Sprawl.</b> Il attaque tes jambes : touche Sprawl au signal <em class="o">« Maintenant »</em>. Trop tôt, ça ne marche pas.</li>
+      <li><b>Sa barre.</b> Plus sa barre d’équilibre est basse, plus son signal est court : il défend mal. Fais-la baisser, puis attaque.</li>
+      <li><b>Matraquage et Feinte.</b> Ils font baisser sa barre et allument son signal de sprawl : s’il sprawle, il a mordu.</li>
+      <li><b>Contrôle jambe.</b> Tu tiens sa jambe sans le faire tomber : enchaîne avec une attaque aux jambes.</li>
+      <li><b>Contrôle nuque et Hanché.</b> Prends sa nuque, puis Hanché : 4 points. Contre son Hanché : Contrôle nuque au signal.</li>
       <li><b>Attaque arrêtée.</b> Celui qui se fait arrêter reste ouvert un instant et ne peut plus attaquer : à l’autre d’en profiter.</li>
-      <li><b>Le jeu te dit pourquoi.</b> « Trop loin », « Pas d’angle », « Trop tôt » : lis la ligne du dessous, elle dit quoi faire.</li>
-      <li><b>Le tapis.</b> Après une amenée, on revient au centre. Un pied hors du cercle rouge : 1 point pour l’autre. Sans attaquer : passivité.</li>
     </ul>
     <ul id="regles-folk" hidden>
       <li><b>Le combat.</b> Trois périodes : 1 min 30, 1 min, 1 min. 15 points d’écart : victoire tout de suite. Un tombé : victoire aussi.</li>

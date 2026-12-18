@@ -1498,4 +1498,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   `env(safe-area-inset-top)` pour le haut du jeu, alors que le haut du jeu est alors le bord DROIT du téléphone ; dans l'application,
   cette marge vaut la hauteur de sa barre (une centaine de pixels). Réparation : `--t`, qui vaut `safe-area-inset-right` quand la page
   est couchée (`html.couche .tl`). Non vérifiable au robot (pas de marge de sécurité en navigateur de test) : à confirmer sur l'iPhone.
+- **Deuxième retour de Corentin (18/12)** : le haut de l'écran est bien recalé (confirmé sur sa capture). Il fixe lui-même les huit
+  boutons : Impact 2 jambes, Sprawl, Single leg, Contrôle jambe, Matraquage, Feinte, Contrôle nuque, Hanché ; joystick fixe. QCM : le
+  Contrôle nuque défend aussi le Hanché ; la barre d'équilibre ralentit le sprawl ; le bouton Hanché lance toujours le hanché, les
+  autres prises se débloqueront avec le niveau du joueur (même action, autre animation).
+- **Changement de règle** : dans ce style, une attaque passe si l'autre ne l'a pas défendue (plus de tirage de chance pour
+  l'attaquant). L'ordinateur défend selon `chanceDefenseAuto`. La cheville disparaît (remplacée par le Contrôle jambe, qui ne marque pas).
+- **Ce que les robots ont appris** : « Contrôle nuque puis Hanché » en boucle gagnait 100 % jusqu'au niveau 3. Réparation : un contrôle
+  raté se paie (ouvert, sans attaque), sa chance et sa durée baissent. Un débutant perdait contre le niveau 1 (chaque attaque non
+  défendue marque) : l'ordinateur attaque moins souvent aux petits niveaux (`rythme`).
+- **Point fragile** : les scores montent (autour de 20 à 17 entre un bon joueur et le niveau 2). Le Contrôle jambe, le Contrôle nuque
+  et le Matraquage n'ont pas de prise filmée (le contrôle n'a qu'une annonce, le matraquage joue la tête claquée).
+- **À savoir pour l'essai au robot** : une photo prend plus de temps que la fenêtre de défense ; toucher le bouton AVANT la photo.
 
