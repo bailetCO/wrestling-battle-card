@@ -583,3 +583,28 @@ html.pt-ouvert .annonce-evt .lien { color: var(--pt-doux); font: 600 13px var(--
 .pt-ancien .eq-onglets button { min-height: 40px; border-radius: 3px; border: 0; background: var(--pt-panneau-2); color: var(--pt-doux); box-shadow: none; }
 .pt-ancien .eq-onglets button.on { background: var(--pt-orange); color: var(--pt-encre); }
 .pt-ancien .place-vide { border-radius: 6px; border: 2px dashed #2f3a52; background: var(--pt-panneau); color: var(--pt-doux); box-shadow: none; }
+
+/* ---------- Famille Collection (étape D, 18/12/2026) : mises en page couchées ---------- */
+/* Mon équipe compacte : les onglets et le titre, puis les 5 places et le coach côte à côte, le bonus en dessous. */
+.pt-ancien .mon-equipe { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 8px; align-items: start; }
+.pt-ancien .mon-equipe > :not(.eq-places):not(.eq-coach) { grid-column: 1 / -1; }
+.pt-ancien .mon-equipe .eq-places { grid-template-columns: repeat(5, 92px); }
+.pt-ancien .mon-equipe .eq-coach { grid-template-columns: 92px minmax(0, 1fr); padding: 8px; align-self: stretch; align-items: center; }
+.pt-ancien .mon-equipe .eq-coach h3 { margin: 0 0 4px; }
+.pt-ancien .mon-equipe .eq-onglets button { min-height: 36px; }
+.pt-ancien .mon-equipe .eq-bonus { border-radius: 6px; background: var(--pt-panneau-2); }
+/* Fusion : 6 cartes par rangée (au lieu de 3, trop grandes couché). */
+.pt-ancien .fusion-grille { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; }
+.pt-ancien .fusion-ligne { border-radius: 6px; border: 2px solid #232b3d; background: var(--pt-panneau); box-shadow: none; }
+.pt-ancien .fusion-ligne.pret { border-color: var(--pt-orange); }
+/* Mon lutteur (carte Personnage) : la carte à gauche, ses blocs à droite. */
+.pt-menu.pt-ancien.perso-ecran { grid-template-columns: 290px minmax(0, 530px); column-gap: 14px; }
+.pt-ancien.perso-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; }
+.pt-ancien.perso-ecran > .fenetre-carte { grid-column: 1; grid-row: 2 / span 20; align-self: start; position: sticky; top: 66px; margin: 0; padding: 0; }
+.pt-ancien.perso-ecran > .fenetre-carte .carte-l { width: 100%; }
+.pt-ancien.perso-ecran > :not(.entete):not(.fenetre-carte):not(header) { grid-column: 2; }
+/* Les onglets des séries de cartes (Base, Créateurs, Noël, Beach…) : gélules Prime Time, celle ouverte en blanc. */
+.pt-ancien .onglets-series { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pt-ancien .onglets-series button { flex: none; min-height: 44px; padding: 4px 14px; border: 0; border-radius: 3px; background: var(--pt-panneau-2); color: var(--pt-doux); box-shadow: none; text-shadow: none; font: 800 12px/1.1 var(--pt-texte); letter-spacing: .06em; text-transform: uppercase; }
+.pt-ancien .onglets-series button :is(small, span) { text-transform: none; letter-spacing: 0; }
+.pt-ancien .onglets-series button:is(.actif, [aria-pressed='true'], [aria-selected='true']) { background: #fff; color: var(--pt-encre); }

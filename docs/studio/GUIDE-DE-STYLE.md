@@ -499,6 +499,10 @@ et du Hall (Or & Émail).
   alertes avec un trait rouge à gauche.
 - **Collection** (Corentin : « si beaucoup de cartes, sur deux lignes ») : les cartes par pages de **2 rangées de 6** (12),
   qu'on fait glisser de côté (`CARTES_PAR_PAGE_PT`, glissant.ts) ; Mon équipe en cartes de 118 px sur une ligne.
+- **Famille Collection, mises en page couchées** : Mon équipe compacte (onglets et titre, puis les 5 places de 92 px et le coach
+  côte à côte, le bonus dessous ; la collection est ouverte d'emblée) ; Fusion sur 6 colonnes ; la page de la carte Personnage
+  en deux colonnes (la carte à gauche, collée en haut ; les blocs à droite) ; les onglets des séries en gélules (l'ouverte en
+  blanc).
 - Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
 
 ### La gélule « Admin » (18/12/2026, choix de Corentin)

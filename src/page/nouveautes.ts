@@ -13,6 +13,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Tous les écrans passent au nouveau style, à l’horizontale : collection, quêtes, pass, club, classements, profil, règles…',
       'Ta collection se feuillette par pages de 12 cartes, sur deux rangées : fais glisser pour voir la suite.',
+      'Collection, Fusion et la page de ton lutteur sont mieux rangées à l’horizontale : ton équipe tient sur une ligne, ta collection est ouverte tout de suite.',
     ],
   },
   {

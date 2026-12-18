@@ -147,3 +147,7 @@ tous les anciens écrans habillés en Prime Time d'un coup (onglets.ts, `.pt-anc
 2 × 6 cartes ; Mon équipe compacte. **Reste**, famille par famille : refaire la mise en page (Collection et fiche d'une carte,
 puis Progression, Ensemble, Compétitions, Combat de cartes, Compte et aide) ; vérifier sur iPhone le défilement au doigt dans
 un écran couché ; les éléments encore dorés (rubans, onglets de séries) à repeindre au fil des familles.
+
+**Famille Collection (18/12/2026, branche `claude/prime-time-collection`)** : Mon équipe compacte, collection ouverte d'emblée,
+Fusion sur 6 colonnes, carte Personnage en deux colonnes, onglets des séries repeints. À noter : deux écrans s'appellent
+« Mon lutteur » (`#lutteur`, l'avatar ; `#personnage`, la carte Personnage) : à réunir à l'étape 7 de Mon lutteur (profil).
