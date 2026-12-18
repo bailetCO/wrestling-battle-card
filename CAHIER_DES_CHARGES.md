@@ -3393,7 +3393,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       - Les gestes au sol n'ont pas d'animation : les corps restent où la prise les a laissés (vidéos n° 1 à 7 et 16 à 20).
     - **Dans le Nexus** (Corentin, 18/12) : le style Réflexe est le troisième mode du stand du Tapis Libre (fiche du stand et phrase
       de Darius mises à jour). **Règle des fiches de stand** : jusqu'à trois modes, ils tiennent côte à côte ; au-delà, ils passent
-      en **menu glissant** (on voit les deux premiers et le bord du suivant, on glisse sur le côté pour les autres).
+      en **menu glissant** (sur une seule ligne, on ne voit que deux modes entiers à la fois, rien ne dépasse ; on fait défiler sur le côté pour les autres (Corentin, 18/12/2026)).
     - **Plus tard** (Corentin, 18/12) : les autres prises (bras roulé, soulevé, arraché…) se débloquent quand le joueur monte de niveau ;
       il pourra changer ses touches : même action, autre animation.
     - À venir : les vraies prises au sol (vidéos), les autres styles sur ce moteur. Le Contrôle
