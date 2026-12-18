@@ -311,7 +311,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
       poserLutteur(arbitre, droit({ x: -Math.sin(face) * 0.35, z: -Math.cos(face) * 0.35 }, face, t > 1 && t < 3.4 ? { ...baisses, ...bras(dedans(autre(gagnant))) } : baisses));
       but = { azimut: face, hauteur: 0.16, loin: 6.2 * m * large(), x: 0, z: 0, y: 0.95 * m, zoom: 1 };
     } else if (e.phase === 'scene' && e.scene) {
-      const s = e.scene, h = horlogeScene(s.action, s.version, s.age, s.de, s.jusqua), deux = duo(s, h.tClip);
+      const s = e.scene, h = horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false), deux = duo(s, h.tClip);
       derniere = { s, t: h.tClip };
       if (deux) for (const j of [0, 1]) poser(j, deux[j], `scene-${s.action}-${s.version}-${s.meneur}`, 0.22);
       // La caméra passe de côté, plus près ; pendant le ralenti de la chute, au ras du tapis.

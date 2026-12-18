@@ -3716,7 +3716,13 @@ export const REGLES = {
       post: { portee: 1.4, cout: 4 }, couts: { sprawl: 5, post: 4, sol: 6 },
       recharges: { attaque: 0.6, defense: 0.35, vide: 0.9 },
       // Les scènes : 20 % plus vite que les vidéos (Corentin, 17/12), et un ralenti quand le corps tombe.
-      vitesse: 1.2, ralenti: { avantS: 0.22, apresS: 0.38, vitesse: 0.35 },
+      // Le ralenti est réservé aux grosses prises (Corentin, 18/12/2026, pour la fluidité) : à partir du niveau d'effet `niveauMin` (2 :
+      // 4 points, un contre, la Grande Prise).
+      vitesse: 1.2, ralenti: { avantS: 0.22, apresS: 0.38, vitesse: 0.35, niveauMin: 2 },
+      // L'entrée dans une prise (fluidité, 18/12/2026) : pendant son élan, l'attaquant fonce vers l'autre pour arriver à la distance où
+      // la scène filmée commence (au plus `vitesseMS`) ; la prise part de là, sans saut. Si l'autre s'est écarté de plus de
+      // `margeM` au-delà de cette distance, l'attaque tombe dans le vide.
+      entree: { vitesseMS: 5, margeM: 0.7 },
       // Pendant l'élan, l'attaquant joue le début de sa prise (`part` du tronc commun des issues, `maxS` secondes de clip au plus).
       elan: { part: 0.7, maxS: 0.9 },
       // Les points de la lutte libre. Contre : 2. Grande Prise : 5. Sortie du tapis : 1. Retournement au sol (exposition) : 2.
@@ -3737,7 +3743,7 @@ export const REGLES = {
       // l'écran tremble (`secoussePx`, `secousseS`). L'éclaboussure : `gouttes` giclées d'or et de la couleur de celui qui marque.
       // Le coup de projecteur (`projecteur`) : un projecteur sur les lutteurs, des bandes de cinéma, la caméra tourne de `tourDeg`.
       effets: {
-        arretS: [0, 0.09, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
+        arretS: [0, 0, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
         gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
       },
       // Le style Réflexe (Corentin, 18/12/2026 ; étape 1 : le combat debout ; boutons et rôles revus par Corentin le même jour après

@@ -43,7 +43,7 @@ export interface Commande { x: number; z: number; geste?: string | null }
 /** Les atouts d'un lutteur : une attaque réussit selon l'attaque de l'un divisée par la défense de l'autre (1 : neutre). Plus tard : sa carte. */
 export interface Atouts { attaque: number; defense: number }
 
-export interface Geste { id: string; age: number; duree: number; /** La défense à la main de l'autre, et à quel moment de l'élan (0 à 1). */ reaction: { id: string; part: number } | null; grande: boolean }
+export interface Geste { /** L'avancée de l'attaquant pendant son élan (m/s, vers l'autre) : il arrive à la distance où la scène commence. */ avance?: number; id: string; age: number; duree: number; /** La défense à la main de l'autre, et à quel moment de l'élan (0 à 1). */ reaction: { id: string; part: number } | null; grande: boolean }
 export interface Lutteur {
   pos: Point; equilibre: number; endurance: number; /** La jauge de Grande Prise. */ grande: number;
   /** Ce qu'il fait : une attaque en élan, une pré-action, un sprawl ou un blocage. */ geste: Geste | null;
@@ -63,6 +63,7 @@ export interface Scene {
   /** Là où le clip est posé : le milieu des deux au départ, et la direction de l'attaquant vers le défenseur. */ milieu: Point; cap: number;
   /** Le morceau du clip (secondes de clip), le temps réel passé et la durée réelle. */ de: number; jusqua: number; age: number; duree: number;
   points: { qui: Qui; n: number; raison: string; /** L'instant réel où ils tombent. */ a: number; faits: boolean } | null;
+  /** Le ralenti sur la chute : seulement pour les grosses prises. */ lent?: boolean;
   /** `danger` (Folkstyle) : la prise met tout de suite l'autre en danger ; le décompte part de ces secondes. */
   suite: { type: 'debout' } | { type: 'sol'; dessus: Qui; danger?: number };
 }
@@ -287,23 +288,23 @@ export const elanClip = (id: string): number => Math.min(C.elan.maxS, (ACTIONS[i
 /** L'instant du clip où le corps tombe (le dernier choc), pour les issues où quelqu'un va au sol. */
 export const chuteDe = (action: string, version: Version): number | null => (version === 'bloquee' ? null : instantsForts(action, version).at(-1) ?? null);
 /** Les tranches d'une scène : [début, fin, vitesse], en secondes de clip. 20 % plus vite que la vidéo, et un ralenti sur la chute. */
-function tranches(action: string, version: Version, de: number, jusqua: number): [number, number, number][] {
+function tranches(action: string, version: Version, de: number, jusqua: number, lent = true): [number, number, number][] {
   const c = chuteDe(action, version), V = C.vitesse;
-  if (c === null || c <= de || c >= jusqua) return [[de, jusqua, V]];
+  if (!lent || c === null || c <= de || c >= jusqua) return [[de, jusqua, V]];
   const a = Math.max(de, c - C.ralenti.avantS * V), b = Math.min(jusqua, c + C.ralenti.apresS * C.ralenti.vitesse);
   return ([[de, a, V], [a, b, C.ralenti.vitesse], [b, jusqua, V]] as [number, number, number][]).filter(([x, y]) => y > x);
 }
-export const dureeScene = (action: string, version: Version, de = 0, jusqua = dureeClip(action, version)): number => tranches(action, version, de, jusqua).reduce((t, [a, b, v]) => t + (b - a) / v, 0);
+export const dureeScene = (action: string, version: Version, de = 0, jusqua = dureeClip(action, version), lent = true): number => tranches(action, version, de, jusqua, lent).reduce((t, [a, b, v]) => t + (b - a) / v, 0);
 /** La seconde du clip affichée après `tReel` secondes de scène, et si c'est le ralenti de la chute. */
-export function horlogeScene(action: string, version: Version, tReel: number, de = 0, jusqua = dureeClip(action, version)): { tClip: number; lent: boolean } {
+export function horlogeScene(action: string, version: Version, tReel: number, de = 0, jusqua = dureeClip(action, version), lent = true): { tClip: number; lent: boolean } {
   let r = 0;
-  for (const [a, b, v] of tranches(action, version, de, jusqua)) { const long = (b - a) / v; if (tReel < r + long) return { tClip: a + (tReel - r) * v, lent: v < 1 }; r += long; }
+  for (const [a, b, v] of tranches(action, version, de, jusqua, lent)) { const long = (b - a) / v; if (tReel < r + long) return { tClip: a + (tReel - r) * v, lent: v < 1 }; r += long; }
   return { tClip: jusqua, lent: false };
 }
 /** Le temps réel où la scène atteint la seconde `but` du clip. */
-function tempsReel(action: string, version: Version, but: number, de: number, jusqua: number): number {
+function tempsReel(action: string, version: Version, but: number, de: number, jusqua: number, lent = true): number {
   let r = 0;
-  for (const [a, b, v] of tranches(action, version, de, jusqua)) { if (but <= b) return r + Math.max(0, but - a) / v; r += (b - a) / v; }
+  for (const [a, b, v] of tranches(action, version, de, jusqua, lent)) { if (but <= b) return r + Math.max(0, but - a) / v; r += (b - a) / v; }
   return r;
 }
 /** Les deux bassins (attaquant, défenseur) à la seconde `t` d'un clip, en mètres, dans le repère du clip (l'attaquant regarde +z). */
@@ -316,8 +317,16 @@ const tourner = (p: Point, cap: number): Point => ({ x: p.x * Math.cos(cap) + p.
 /** Où sont les deux lutteurs (0 puis 1) à l'instant réel `age` d'une scène, sur le tapis. */
 export function placesScene(s: Scene, age = s.age): [Point, Point] {
   const d = bassinsClip(s.action, s.version, s.de), m0 = { x: (d[0].x + d[1].x) / 2, z: (d[0].z + d[1].z) / 2 };
-  const ici = bassinsClip(s.action, s.version, horlogeScene(s.action, s.version, age, s.de, s.jusqua).tClip).map((b) => { const r = tourner({ x: b.x - m0.x, z: b.z - m0.z }, s.cap); return { x: s.milieu.x + r.x, z: s.milieu.z + r.z }; }) as [Point, Point];
+  const ici = bassinsClip(s.action, s.version, horlogeScene(s.action, s.version, age, s.de, s.jusqua, s.lent !== false).tClip).map((b) => { const r = tourner({ x: b.x - m0.x, z: b.z - m0.z }, s.cap); return { x: s.milieu.x + r.x, z: s.milieu.z + r.z }; }) as [Point, Point];
   return s.meneur === 0 ? ici : [ici[1], ici[0]];
+}
+
+/** La distance entre les deux bassins (m) là où la scène d'une prise commence, à la fin de l'élan. */
+const entrees = new Map<string, number>();
+export function distanceEntree(id: string): number {
+  let d = entrees.get(id);
+  if (d === undefined) { const [a, b] = bassinsClip(clipPour(id, 'reussie'), 'reussie', elanClip(id)); d = Math.hypot(b.x - a.x, b.z - a.z); entrees.set(id, d); }
+  return d;
 }
 
 // ---------- Le sol ----------
@@ -409,8 +418,14 @@ function ecarter(e: EtatTapis, avance: [boolean, boolean]) {
 }
 function lancerScene(e: EtatTapis, ev: Evenement[], s: Omit<Scene, 'age' | 'duree' | 'milieu' | 'cap' | 'de' | 'jusqua'> & { de?: number; jusqua?: number }) {
   const a = e.l[s.meneur].pos, d = e.l[autre(s.meneur)].pos, de = s.de ?? 0, jusqua = s.jusqua ?? dureeClip(s.action, s.version);
-  e.scene = { ...s, de, jusqua, age: 0, duree: dureeScene(s.action, s.version, de, jusqua), milieu: { x: (a.x + d.x) / 2, z: (a.z + d.z) / 2 }, cap: Math.atan2(d.x - a.x, d.z - a.z) };
-  if (e.scene.points) e.scene.points.a = tempsReel(s.action, s.version, chuteDe(s.action, s.version) ?? de + (jusqua - de) * 0.75, de, jusqua);
+  // Le ralenti sur la chute : seulement pour les grosses prises (4 points, contre, Grande Prise).
+  const lent = !!s.points && niveauEffet(s.points.n, s.points.raison) >= C.ralenti.niveauMin;
+  // La scène est posée sur le défenseur, dans l'axe réel des deux : il reste exactement à sa place, et l'attaquant, arrivé à la bonne
+  // distance pendant son élan, aussi (pas de saut au départ de la prise).
+  const [ba, bd] = bassinsClip(s.action, s.version, de), m0 = { x: (ba.x + bd.x) / 2, z: (ba.z + bd.z) / 2 };
+  const cap = Math.atan2(d.x - a.x, d.z - a.z) - Math.atan2(bd.x - ba.x, bd.z - ba.z), ecartDef = tourner({ x: bd.x - m0.x, z: bd.z - m0.z }, cap);
+  e.scene = { ...s, lent, de, jusqua, age: 0, duree: dureeScene(s.action, s.version, de, jusqua, lent), milieu: { x: d.x - ecartDef.x, z: d.z - ecartDef.z }, cap };
+  if (e.scene.points) e.scene.points.a = tempsReel(s.action, s.version, chuteDe(s.action, s.version) ?? de + (jusqua - de) * 0.75, de, jusqua, lent);
   e.phase = 'scene'; repos(e);
   ev.push({ type: 'scene', texte: s.titre, qui: s.meneur, sous: s.version });
 }
@@ -431,7 +446,7 @@ function sortie(e: EtatTapis, ev: Evenement[], j: Qui) {
 function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
   const a = e.l[j], o = autre(j), d = e.l[o], g = a.geste!, rx = e.mode === 'reflexe'; let A = ATT[g.id];
   a.geste = null; a.recharge = C.recharges.attaque;
-  if (distance(e) > (rx && g.id === 'double-jambe' ? RX.impactM : A.portee[1]) + 0.35) { perdre(a, C.equilibre.rateeVide); a.fige = C.recharges.vide; eclat(ev, j, 'rouge'); dire(ev, 'Dans le vide', '', j === 0 ? 'rouge' : 'bleu', j); return; }
+  if (distance(e) > distanceEntree(g.id) + C.entree.margeM) { perdre(a, C.equilibre.rateeVide); a.fige = C.recharges.vide; eclat(ev, j, 'rouge'); dire(ev, 'Dans le vide', '', j === 0 ? 'rouge' : 'bleu', j); return; }
   const chance = chanceAttaque(e, j, g.id), r = g.reaction, jambes = A.famille === 'jambes', contre = C.contres.includes(g.id), defenseAuto = rx ? chanceDefenseAuto(e, o) : 0;
   // Sans défense à la main : l'attaque passe selon sa chance ; sinon le défenseur la bloque, l'écrase (jambes) ou la contre.
   const auto = (p: number): Version => {
@@ -554,7 +569,9 @@ function demander(e: EtatTapis, ev: Evenement[], j: Qui, id: string) {
   const neuf = (duree: number, grande = false): Geste => ({ id, age: 0, duree, reaction: null, grande });
   if (A) {
     const grande = A.famille === 'projection' && grandePrete(l);
-    l.geste = neuf(A.elanS * e.elan[j] * (e.mode === 'reflexe' ? RX.elan : 1), grande); payer(l, A.cout); l.calme = 0; l.averti = false; l.feinteS = Infinity;
+    l.geste = neuf(A.elanS * e.elan[j] * (e.mode === 'reflexe' ? RX.elan : 1), grande); payer(l, A.cout);
+    // Il fonce vers l'autre pendant son élan, pour arriver là où la scène filmée commence.
+    l.geste.avance = borne((distance(e) - distanceEntree(id)) / l.geste.duree, -C.entree.vitesseMS, C.entree.vitesseMS); l.calme = 0; l.averti = false; l.feinteS = Infinity;
     return;
   }
   // La Provocation : il joue sa célébration, sans défense.
@@ -611,6 +628,7 @@ function pasDebout(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande]
   for (const j of Q) {
     const l = e.l[j], g = l.geste;
     if (!g || e.phase !== 'debout') continue;
+    if (g.avance) { const cap = capVers(e, j), pas = g.avance * Math.min(dt, g.duree - g.age); l.pos = { x: l.pos.x + Math.sin(cap) * pas, z: l.pos.z + Math.cos(cap) * pas }; }
     g.age += dt;
     if (g.age < g.duree) continue;
     if (ATT[g.id]) resoudreAttaque(e, ev, j, h);

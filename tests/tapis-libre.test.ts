@@ -7,7 +7,7 @@ import type { Hasard } from '../src/moteur/hasard';
 import { boudins } from '../src/moteur/corps-solides';
 import { dureeClip, imageClip, versionsDe, type Version } from '../src/moteur/clip-a-deux';
 import {
-  ATTAQUES, BOUTONS_REFLEXE, PROJECTIONS, avancer, chanceDefenseAuto, conseilReflexe, fenetreDefense, gesteReflexe, pourquoiPas, signalDefense, bassinsClip, capVers, chanceAttaque, chancePreparer, chuteDe, clipPour, conseil, coupDEnvoi, curseurSol, dansLaZone, distance, dureeScene, elanClip, gesteDuBouton, grandePrete,
+  ATTAQUES, BOUTONS_REFLEXE, PROJECTIONS, avancer, chanceDefenseAuto, conseilReflexe, distanceEntree, fenetreDefense, gesteReflexe, pourquoiPas, signalDefense, bassinsClip, capVers, chanceAttaque, chancePreparer, chuteDe, clipPour, conseil, coupDEnvoi, curseurSol, dansLaZone, distance, dureeScene, elanClip, gesteDuBouton, grandePrete,
   horlogeScene, margeBord, niveauEffet, periodesDe, ecartDe, peutLancer, pointsDanger, viseSol, placesScene, tapisNeuf, zoneEndurance, zoneSol, type Commande, type EtatTapis, type Evenement, type Qui,
 } from '../src/moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, niveauxDe } from '../src/moteur/tapis-libre-ia';
@@ -125,7 +125,7 @@ test('l’amenée au sol réussie : 2 points quand le corps tombe, puis le comba
     const e = face(), h = toujours(0);
     assert.deepEqual(points(echange(e, id, h)), []); assert.equal(e.phase, 'scene'); assert.equal(e.scene!.version, 'reussie'); assert.equal(e.scene!.action, id);
     const avant = jusqua(e, h, (x) => x.score[0] > 0), s = e.scene!;
-    assert.deepEqual(points(avant), ['0+2 Amenée au sol']); assert.ok(Math.abs(horlogeScene(s.action, s.version, s.age, s.de, s.jusqua).tClip - chuteDe(s.action, s.version)!) < 0.05, 'au moment de la chute');
+    assert.deepEqual(points(avant), ['0+2 Amenée au sol']); assert.ok(Math.abs(horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent).tClip - chuteDe(s.action, s.version)!) < 0.05, 'au moment de la chute');
     assert.deepEqual(effets(avant), ['0 or', '1 rouge'], 'un éclat doré sur celui qui marque, rouge sur l’autre');
     finScene(e, h); assert.equal(e.phase, 'sol'); assert.equal(e.sol!.dessus, 0); assert.deepEqual(e.score, [2, 0]);
   }
@@ -400,11 +400,14 @@ test('un contre n’est joué que si celui qui marque ne tombe pas le premier su
 });
 test('la scène est posée entre les deux lutteurs, et ils en sortent là où elle finit', () => {
   const e = face(1.6), h = toujours(0); e.l[0].pos = { x: 1, z: -1 }; e.l[1].pos = { x: 1, z: 0.6 };
-  echange(e, 'double-jambe', h);
+  geste(e, 0, 'double-jambe', h); let avantA = { ...e.l[0].pos }; while (e.phase === 'debout') { avantA = { ...e.l[0].pos }; pas(e, h); }
   const s = e.scene!, [a, d] = placesScene(s, 0), b = bassinsClip('double-jambe', 'reussie', s.de), ecart = b[1].z - b[0].z;
   assert.ok(Math.abs(s.de - elanClip('double-jambe')) < 1e-9 && s.de > 0.3, 'la scène repart de la fin de l’élan');
-  assert.ok(Math.abs((a.x + d.x) / 2 - 1) < 1e-6 && Math.abs((a.z + d.z) / 2 + 0.2) < 1e-6, 'même milieu'); assert.ok(Math.abs(a.x - d.x) < 0.15 && d.z > a.z, 'même axe');
-  assert.ok(Math.abs(d.z - a.z - ecart) < 1e-6);
+  // L'attaquant a foncé pendant son élan : la scène commence sans saut, le défenseur n'a pas bougé de sa place.
+  assert.ok(Math.abs(d.x - 1) < 0.07 && Math.abs(d.z - 0.6) < 0.07, `le défenseur reste à sa place : ${d.x} ${d.z}`); assert.ok(Math.abs(a.x - d.x) < 0.15 && d.z > a.z, 'même axe');
+  assert.ok(Math.abs(Math.hypot(d.x - a.x, d.z - a.z) - Math.hypot(b[1].x - b[0].x, ecart)) < 1e-6, 'le même écart que dans la scène filmée');
+  // Ni l'un ni l'autre ne saute au départ de la prise.
+  assert.ok(Math.hypot(d.x - 1, d.z - 0.6) < 1e-6, 'le défenseur exactement à sa place'); assert.ok(Math.hypot(a.x - avantA.x, a.z - avantA.z) < 0.02, 'l’attaquant aussi');
   finScene(e, h); const [fa, fd] = placesScene(s, s.duree); assert.deepEqual(e.l[0].pos, fa); assert.deepEqual(e.l[1].pos, fd);
   // Quand c'est l'autre qui attaque, les places sont rendues dans l'ordre des lutteurs.
   const f = face(1.6); geste(f, 1, 'double-jambe', h); jusqua(f, h, (x) => x.phase === 'scene'); const [p0, p1] = placesScene(f.scene!, 0); assert.ok(p0.x < p1.x);
@@ -426,7 +429,7 @@ test('les niveaux : un débutant gagne presque toujours au niveau 1, une fois su
   assert.ok(d[0].victoires >= 0.75, `débutant, niveau 1 : ${d[0].victoires}`); assert.ok(d[1].victoires >= 0.25 && d[1].victoires <= 0.65, `débutant, niveau 2 : ${d[1].victoires}`); assert.ok(d[2].victoires <= 0.4, `débutant, niveau 3 : ${d[2].victoires}`);
   assert.ok(c[0].victoires >= 0.9, `conseils, niveau 1 : ${c[0].victoires}`);
   assert.ok(b[0].victoires >= 0.9 && b[1].victoires >= 0.7 && b[2].victoires >= 0.4 && b[2].victoires <= 0.8 && b[0].victoires >= b[2].victoires, `bon : ${b.map((x) => x.victoires)}`);
-  for (const s of [...d, ...c]) assert.ok(s.dureeS >= 80, `durée ${s.dureeS}`);
+  for (const s of [...d, ...c]) assert.ok(s.dureeS >= 60, `durée ${s.dureeS}`);
 });
 
 // ---------- Les effets d'une prise réussie ----------
@@ -869,4 +872,32 @@ test('Glossaire, l’essai : le partenaire ne défend presque pas ; ni score, ni
   const pres = essaiNeuf(); pres.l[0].pos = { x: -0.8, z: 0 }; pres.l[1].pos = { x: 0.8, z: 0 }; m.dans = 0;
   assert.equal(commandePartenaireEssai(pres, 1, ficheDe('sprawl'), m, PAS).geste, 'double-jambe'); assert.equal(m.dans, RX.essai.attaqueS);
   assert.equal(commandePartenaireEssai(pres, 1, ficheDe('sprawl'), m, PAS).geste, undefined, 'pas deux attaques de suite');
+});
+
+// ---------- La fluidité (Corentin, 18/12/2026) ----------
+test('Fluidité : pendant son élan, l’attaquant fonce vers l’autre et arrive à la distance où la scène commence ; le défenseur ne bouge pas', () => {
+  for (const [id, d0] of [['double-jambe', 2.1], ['simple-jambe', 2.3], ['tour-de-hanche', 1.5]] as const) {
+    const e = face(d0), h = toujours(0), lui = { ...e.l[1].pos };
+    geste(e, 0, id, h); assert.ok(e.l[0].geste!.avance! > 0, id);
+    jusqua(e, h, (x) => x.phase === 'scene');
+    const [a, d] = placesScene(e.scene!, 0);
+    assert.ok(Math.abs(Math.hypot(d.x - a.x, d.z - a.z) - distanceEntree(id)) < 0.03, `${id} : ${Math.hypot(d.x - a.x, d.z - a.z)}`);
+    assert.ok(Math.hypot(d.x - lui.x, d.z - lui.z) < 0.08, `${id} : le défenseur n’a pas sauté (${Math.hypot(d.x - lui.x, d.z - lui.z)})`);
+  }
+  // Il ne fonce pas plus vite que la vitesse permise.
+  const loin = faceR(2.9); geste(loin, 0, 'double-jambe'); assert.ok(loin.l[0].geste!.avance! <= C.entree.vitesseMS);
+});
+test('Fluidité : si l’autre s’écarte pendant l’élan, l’attaque tombe dans le vide', () => {
+  const e = face(1.8), h = toujours(0); geste(e, 0, 'double-jambe', h);
+  const ev: Evenement[] = []; for (let t = 0; t < 2 && e.l[0].geste; t += PAS) ev.push(...pas(e, h, RIEN, { x: 1, z: 0 }));
+  assert.ok(ev.some((x) => x.texte === 'Dans le vide')); assert.equal(e.phase, 'debout');
+});
+test('Fluidité : le ralenti sur la chute est réservé aux grosses prises (4 points, contre, Grande Prise)', () => {
+  const petit = face(1.6); echange(petit, 'simple-jambe', toujours(0)); assert.equal(petit.scene!.lent, false);
+  assert.ok(Math.abs(petit.scene!.duree - dureeScene('simple-jambe', 'reussie', petit.scene!.de, petit.scene!.jusqua, false)) < 1e-9);
+  assert.ok(dureeScene('simple-jambe', 'reussie', 0, undefined, false) < dureeScene('simple-jambe', 'reussie'));
+  const gros = face(1.2); echange(gros, 'tour-de-hanche', toujours(0)); assert.equal(gros.scene!.lent, true);
+  const bloque = face(1.2); echange(bloque, 'tour-de-hanche', suite(0.99, 0.99)); assert.equal(bloque.scene!.lent, false);
+  // Plus d'arrêt sur image pour une prise à 2 points.
+  assert.equal(C.effets.arretS[1], 0); assert.ok(C.effets.arretS[2] > 0);
 });
