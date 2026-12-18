@@ -41,8 +41,12 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
 ## 3. La check-list pas à pas
 
 ### Étape A : avant de s'inscrire (1 à 2 semaines)
-- [ ] Relire son **contrat de travail** (clause d'exclusivité ?). En cas de doute, demander l'accord écrit de l'employeur.
-- [ ] Regarder son **revenu fiscal de référence 2025** (avis d'impôt reçu en 2026, case « revenu fiscal de référence ») :
+- [x] Contrat de travail relu : **pas de clause d'exclusivité** (Corentin, 18/12/2026). Rester loyal : ne pas concurrencer
+  l'employeur, ne pas travailler pour la micro-entreprise pendant ses heures de travail.
+- [ ] Regarder son **revenu fiscal de référence 2025** : sur impots.gouv.fr → Espace particulier → Documents →
+  « Avis d'impôt 2026 sur les revenus 2025 » → page 1, encadré « Vos références » (ou en haut à droite selon les
+  versions), ligne « Revenu fiscal de référence », à côté du « Nombre de parts ». Si Corentin était **rattaché au foyer
+  de ses parents** en 2025, c'est sans doute le revenu de leur foyer qui compte (à vérifier avec la CPS ou le comptable).
   pour opter en 2027, il doit être **inférieur à 29 579 € par part**. Le chiffre reste hors du dépôt. [À COMPLÉTER]
 - [ ] Coaching de lutte : Corentin a un **brevet fédéral 2e degré (BF2) Lutte et disciplines associées** (18/12/2026).
   Un brevet fédéral sert à encadrer dans un club de la fédération, en principe **bénévolement** ; il ne figure pas
@@ -53,7 +57,11 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
 - [x] Date de création : **janvier 2027** (décision de Corentin, 18/12/2026). Demander à la CEM si la CFAE 2027 est due
   dès le 31 mars 2027 ou seulement l'année suivante.
 - [ ] Prendre rendez-vous à la **CEM** et à la **CPS** (questions en partie 5).
-- [ ] Choisir une **adresse professionnelle** affichable (Apple, Google, mentions légales) : domiciliation ou boîte postale ? [À COMPLÉTER]
+- [ ] Adresse professionnelle : Corentin pense utiliser **son logement lié à son emploi** (adresse gardée hors du dépôt).
+  Possible pour un entrepreneur individuel, mais : (1) si le logement est fourni ou loué par l'employeur, demander son
+  **accord écrit** ; (2) l'adresse sera **publique** (répertoire des entreprises, App Store, Google Play, mentions
+  légales du jeu) ; (3) en quittant cet emploi, il faudra déclarer un changement d'adresse partout. Alternative :
+  boîte postale ou domiciliation (à demander à la CEM). [À COMPLÉTER]
 - [ ] Ouvrir un **compte bancaire dédié** (obligatoire au-delà de 10 000 € de chiffre d'affaires deux années de suite ; conseillé dès le début).
 
 ### Étape B : s'inscrire (1 à 3 semaines)
