@@ -9,7 +9,7 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
 ## 1. Les choix de Corentin (18/12/2026)
 
 - Activités à déclarer : **vente du jeu numérique** (achats dans le jeu, pass), **création de contenu** (réseaux,
-  partenariats), **coaching de lutte** (diplôme : brevet fédéral 2e degré seulement, voir étape A), **vente d'objets**
+  partenariats), ~~coaching de lutte~~ **retiré pour l'instant** (décision de Corentin, 18/12/2026 : à ajouter plus tard avec un diplôme professionnel), **vente d'objets**
   (cartes imprimées, goodies).
 - Situation : **salarié** en parallèle.
 - Impôt : **versement libératoire** souhaité.
@@ -56,7 +56,7 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
 
 ### Étape B : s'inscrire (1 à 3 semaines)
 - [ ] Déclarer la micro-entreprise (guichet unique ou CEM, selon ce que dit la CEM). Documents : pièce d'identité, justificatif de domicile, déclaration de non-condamnation, éventuel diplôme sportif.
-- [ ] Activité principale : à choisir avec la CEM (sans doute **l'édition et la vente du jeu**), activités secondaires : contenu, objets, coaching.
+- [ ] Activité principale : à choisir avec la CEM (sans doute **l'édition et la vente du jeu**), activités secondaires : contenu, objets (pas de coaching payé pour l'instant).
 - [ ] Cocher le **versement libératoire** dès l'inscription (ou au plus tard dans les 3 mois).
 - [ ] Recevoir le **SIRET** (et le code APE) → le noter hors dépôt. [À COMPLÉTER]
 - [ ] Créer son espace en ligne **CPS** pour déclarer le chiffre d'affaires.
@@ -98,7 +98,7 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
 4. Montant exact de la **CFAE 2027**, date d'exigibilité, exonération si je crée en décembre ?
 5. Quelle **adresse professionnelle** puis-je utiliser (domiciliation, boîte postale) pour ne pas afficher mon domicile ?
 6. Pour vendre des objets imprimés : droits d'importation (droit de quai) et règles pour les envois depuis Saint-Barth ?
-7. Le coaching de lutte payant : quel diplôme et quelle carte professionnelle à Saint-Barth, et à qui m'adresser ?
+7. (Pour plus tard) Le coaching de lutte payant : quel diplôme et quelle carte professionnelle à Saint-Barth ?
 8. Y a-t-il des aides à la création (ACRE ou équivalent local) ?
 
 ### À la CPS (Caisse de prévoyance sociale)
