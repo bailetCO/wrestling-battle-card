@@ -206,7 +206,9 @@ let ongletSerie: IdSerie | 'objets' | null = null;
 export function choisirSerie(s: IdSerie) { ongletSerie = s; collectionOuverte = true; }
 surOuvrirObjets(() => { ongletSerie = 'objets'; collectionOuverte = true; });
 // Mon équipe en haut (étape 3, 04/12/2026) : la collection se dévoile avec un bouton sous l'équipe et le coach.
-let collectionOuverte = false;
+// Prime Time (famille Collection, 18/12/2026) : couché, Mon équipe tient sur une ligne ; la collection est ouverte d'emblée.
+// Dans le monde et le Hall (Or & Émail), elle reste repliée sous Mon équipe comme avant.
+let collectionOuverte = typeof document !== 'undefined' && !document.body.classList.contains('dans-monde') && !document.body.classList.contains('dans-hall');
 const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base' && !baseClassique(l.id));
 // Illustrations obtenues d'une liste de cartes : de la rareté de départ à la rareté atteinte.
 function illustrationsObtenues(liste: DefLutteur[]): number {

@@ -344,6 +344,17 @@ versions à la suite dans la même vidéo, en annonçant la version à voix haut
 | 14 | **Attaque dans le vide** | l'attaquant | une double jambe qui ne trouve personne (l'autre a reculé), puis retour en garde |
 | 15 | **Feinte** | l'attaquant | une fausse entrée aux jambes, courte, puis retour en garde ; puis avec l'autre qui sprawle pour rien |
 
+**Vidéos en plus pour le sol aux boutons du style Réflexe (18/12/2026)** : au sol, départ en position de l'arbitre (le dessous à
+quatre pattes, le dessus contre lui).
+
+| N° | Geste | Qui est en blanc | Versions à filmer |
+|---|---|---|---|
+| 16 | **Aplatir** | celui du dessus | il écrase le dessous à plat ventre et le tient 2 s ; puis le dessous se remet à quatre pattes |
+| 17 | **Demi-nelson** | celui du dessus | réussie : il retourne le dessous sur le dos ; contrée : le dessous serre le coude et reste à plat ventre |
+| 18 | **Feinte de relevé** | celui du dessous | il fait mine de se relever et revient à quatre pattes ; puis la même chose avec le dessus qui se jette pour le ramener |
+| 19 | **Renversement, hanches en arrière** | celui du dessous | il tente de renverser, le dessus recule ses hanches et garde le dessus |
+| 20 | **Pont et sortie** | celui du dessous | sur le dos, il fait le pont, roule sur un côté et revient à plat ventre ; une fois à gauche, une fois à droite |
+
 Ensuite : déposer les vidéos dans le même dossier que celles du lot 1 et dire « vidéos du sol prêtes ». Même méthode qu'au lot 1 pour
 les passer en 3D (`outils/clips/`). En attendant, le jeu garde les gestes provisoires.
 

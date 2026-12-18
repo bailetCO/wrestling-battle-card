@@ -1541,6 +1541,21 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   comparés à ceux annoncés avant de convertir. Les 11 placées le même jour (`public/ui/luttes/`, tuile
   `public/ui/prime-time/luttes-du-monde.webp`) ; réserve de la synchro : rendu plus « peint réaliste » que les cartes.
 
+### 18/12/2026 — Prime Time partout, étape D (3e lot) : l'habillage commun des anciens écrans
+- QCM de Corentin : habillage commun d'abord, listes couchées partout, Collection « sur deux lignes » si beaucoup de cartes.
+- Comme pour les fenêtres, une porte commune existait : `maj()` de onglets.ts surveille déjà chaque ancien écran pour sa barre
+  des ressources. Il habille maintenant le `<main>` (`.pt-ancien`), ajoute les pièces à l'en-tête et le couche.
+- `coucherEcran` défait l'écran couché précédent à chaque appel (sinon une écoute `resize` par écran redessiné).
+- À vérifier sur iPhone : le défilement au doigt dans un écran couché (point fragile déjà noté), et les écrans qui faisaient
+  `window.scrollTo` (la page ne défile plus : c'est le `<main>` qui défile).
+- (Suite, famille Collection) Mon équipe compacte, collection ouverte d'emblée, Fusion sur 6 colonnes, carte Personnage en
+  deux colonnes. **Piège** : deux écrans portent le titre « Mon lutteur » (`#lutteur` et `#personnage`) : à réunir.
+- (Suite, famille Progression) Quêtes du jour sur 3 colonnes, Pass et saison repeints. **Leçon** : dans une grille de hauteur
+  fixe qui déborde, les rangées « auto » se tassent jusqu'à la taille minimale de leur contenu ; un bloc qui défile ou rogne
+  (`overflow`) a une taille minimale presque nulle : la bannière du Pass passait sous les récompenses et ses onglets
+  faisaient 10 px. Réparé pour tous les anciens écrans d'un coup (`grid-auto-rows: max-content`). Toujours mesurer les
+  boîtes au robot (getBoundingClientRect) quand une photo montre un chevauchement.
+
 ### 18/12/2026 — Tapis Libre : le style Réflexe, étape 1 (le combat debout)
 
 - Demande venue de la discussion « Prime Time partout » : un nouveau système de combat d'après l'analyse d'un jeu de référence

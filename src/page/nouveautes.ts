@@ -2,11 +2,28 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.134.3';
+export const VERSION = '0.134.5';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.134.5',
+    date: '2026-12-18',
+    lignes: [
+      'Quêtes du jour : tes trois quêtes côte à côte, plus faciles à lire à l’horizontale.',
+      'Le Pass Lutteur et la saison passent au nouveau style ; la bannière du pass ne cache plus les récompenses.',
+    ],
+  },
+  {
+    version: '0.134.4',
+    date: '2026-12-18',
+    lignes: [
+      'Tous les écrans passent au nouveau style, à l’horizontale : collection, quêtes, pass, club, classements, profil, règles…',
+      'Ta collection se feuillette par pages de 12 cartes, sur deux rangées : fais glisser pour voir la suite.',
+      'Collection, Fusion et la page de ton lutteur sont mieux rangées à l’horizontale : ton équipe tient sur une ligne, ta collection est ouverte tout de suite.',
+    ],
+  },
   {
     version: '0.134.3',
     date: '2026-12-18',
