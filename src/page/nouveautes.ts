@@ -12,7 +12,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-18',
     lignes: [
       'Nouvel écran Tapis Libre (touche la grande tuile du menu) : contre l’ordinateur, l’entraînement avec Cocoach et le Défi du jour, réunis au même endroit.',
-      'Les Luttes du monde prennent leurs couleurs : lutte à l’huile, bökh, lutte à la culotte, gouren, kurash et chidaoba ont leur illustration.',
+      'Les Luttes du monde prennent leurs couleurs : les 10 luttes traditionnelles (laamb, sambo, sumo, gouren…) ont leur illustration.',
     ],
   },
   {

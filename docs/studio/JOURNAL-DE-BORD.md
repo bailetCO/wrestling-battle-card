@@ -1538,4 +1538,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   `test/version.json` par Corentin.
 - `#tapis` : quatre cartes sur le patron de l'écran Aventure ; l'entraînement guidé part tout de suite (`guideDirect`).
 - Lot `luttes-du-monde` : généré par la session du Mac, poussé une image à la fois par la session de synchronisation ; md5
-  comparés à ceux annoncés avant de convertir (6 sur 11 placées ce jour-là).
+  comparés à ceux annoncés avant de convertir. Les 11 placées le même jour (`public/ui/luttes/`, tuile
+  `public/ui/prime-time/luttes-du-monde.webp`) ; réserve de la synchro : rendu plus « peint réaliste » que les cartes.
