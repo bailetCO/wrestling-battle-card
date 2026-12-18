@@ -3354,8 +3354,9 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       gagne toujours au niveau 0, 3 fois sur 4 au niveau 1, presque jamais au-delà du 6 ; un très bon joueur gagne encore 2 fois sur
       3 au niveau 12.
     - **La Provocation** (Corentin, 18/12 ; `reflexe.provocation`) : un petit bouton sous la licence du joueur. Le lutteur joue sa
-      célébration (une de `REGLES.primeTime.lutteur.celebrations` ; la maquette les joue à tour de rôle) pendant 1,8 s, sans pouvoir
-      bouger, attaquer ni défendre. Menée au bout : sa jauge de Grande Prise gagne 15. Une fois toutes les 6 secondes.
+      célébration (une de `REGLES.primeTime.lutteur.celebrations` ; la maquette les joue à tour de rôle) pendant 1,8 s. Il ne bouge pas
+      et ne défend pas pendant ce temps, **sauf s'il touche une autre action** (un Sprawl au signal, une attaque) : elle interrompt la
+      provocation et part aussitôt. Menée au bout sans l'interrompre : sa jauge de Grande Prise gagne 15. Une fois toutes les 6 secondes.
     - **Le glossaire des prises** (Corentin, 18/12 ; `src/moteur/tapis-libre-glossaire.ts`) : le bouton « Prises » de l'accueil ouvre
       une fenêtre à trois thèmes (Attaquer, Préparer, Défendre), une fiche par bouton : ce qu'il fait, trois étapes, comment s'en
       défendre. **« Essayer »** lance la prise contre un partenaire d'entraînement : il ne défend presque pas, il n'y a ni score ni

@@ -1617,4 +1617,6 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   règles, le lutteur aurait avancé deux fois. Le corps suit maintenant la place des règles. **Limite** : je ne peux pas juger un
   mouvement sur des photos ; seul l'essai de Corentin dira si c'est assez fluide. Le « dans le vide » dépend maintenant de l'écart à
   la distance d'entrée, plus de la portée : les robots fuyards passent toujours leurs tests.
+- **Provocation, précision de Corentin (18/12)** : on ne défend pas pendant sa provocation, sauf si l'on touche une autre action : elle
+  l'interrompt et part aussitôt (le Sprawl au signal défend donc encore). Le gain de Grande Prise n'est donné que si elle va au bout.
 

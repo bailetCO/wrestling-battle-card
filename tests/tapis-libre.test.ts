@@ -831,7 +831,7 @@ test('Réflexe : la Provocation joue la célébration, sans défense ; menée au
   assert.ok(peutLancer(e, 0, 'provocation')); assert.ok(!peutLancer(face(3), 0, 'provocation'), 'pas en lutte libre');
   const ev = geste(e, 0, 'provocation', h);
   assert.equal(e.l[0].geste!.id, 'provocation'); assert.equal(e.l[0].geste!.duree, P.dureeS); assert.ok(annonces(ev).includes('Provocation'));
-  assert.ok(!peutLancer(e, 0, 'sprawl'), 'il ne peut pas défendre'); const x0 = e.l[0].pos.x; pas(e, h, { x: 1, z: 0 }); assert.equal(e.l[0].pos.x, x0, 'ni bouger');
+  const x0 = e.l[0].pos.x; pas(e, h, { x: 1, z: 0 }); assert.equal(e.l[0].pos.x, x0, 'il ne bouge pas'); assert.ok(!peutLancer(e, 0, 'provocation'), 'pas deux à la fois');
   jusqua(e, h, (x) => !x.l[0].geste); assert.equal(e.l[0].grande, P.grande);
   e.l[0].recharge = 0; assert.ok(!peutLancer(e, 0, 'provocation')); for (let t = 0; t < P.rechargeS; t += PAS) pas(e, h); assert.ok(peutLancer(e, 0, 'provocation'));
   // Pris pendant sa provocation : l'ordinateur ne défend pas, et la jauge ne monte pas.
@@ -900,4 +900,19 @@ test('Fluidité : le ralenti sur la chute est réservé aux grosses prises (4 po
   const bloque = face(1.2); echange(bloque, 'tour-de-hanche', suite(0.99, 0.99)); assert.equal(bloque.scene!.lent, false);
   // Plus d'arrêt sur image pour une prise à 2 points.
   assert.equal(C.effets.arretS[1], 0); assert.ok(C.effets.arretS[2] > 0);
+});
+test('Réflexe : une autre action interrompt la Provocation ; un Sprawl touché au signal défend, mais la Grande Prise ne monte pas', () => {
+  const h = toujours(0), e = tapisNeuf({ mode: 'reflexe', manuel: [true, false] }); e.l[0].pos = { x: -0.8, z: 0 }; e.l[1].pos = { x: 0.8, z: 0 };
+  geste(e, 0, 'provocation', h); assert.ok(peutLancer(e, 0, 'sprawl'), 'il peut l’interrompre');
+  // L'autre attaque pendant la provocation : sans rien faire, l'attaque passe ; avec un Sprawl au signal, elle est arrêtée.
+  geste(e, 1, 'double-jambe', h); const g = e.l[1].geste!;
+  while ((g.duree - g.age) > fenetreDefense(e, 0) * 0.7) pas(e, h);
+  assert.equal(e.l[0].geste?.id, 'provocation'); geste(e, 0, 'sprawl', h); assert.equal(e.l[0].geste?.id, 'sprawl');
+  jusqua(e, h, (x) => x.phase === 'scene'); assert.equal(e.scene!.version, 'ecrasee'); assert.equal(e.l[0].grande, C.grande.ecrasee, 'le gain de la défense, pas celui de la provocation');
+  const s = tapisNeuf({ mode: 'reflexe', manuel: [true, false] }); s.l[0].pos = { x: -0.8, z: 0 }; s.l[1].pos = { x: 0.8, z: 0 };
+  geste(s, 0, 'provocation', h); geste(s, 1, 'double-jambe', h); jusqua(s, h, (x) => x.phase === 'scene'); assert.equal(s.scene!.version, 'reussie');
+  // Une attaque l'interrompt aussi.
+  const a = faceR(1.6); geste(a, 0, 'provocation', h); geste(a, 0, 'double-jambe', h); assert.equal(a.l[0].geste?.id, 'double-jambe');
+  // Un bouton qui ne peut pas partir (trop loin) ne l'interrompt pas.
+  const l = faceR(4); geste(l, 0, 'provocation', h); geste(l, 0, 'controle-nuque', h); assert.equal(l.l[0].geste?.id, 'provocation');
 });

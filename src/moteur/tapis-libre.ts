@@ -129,7 +129,8 @@ export const grandePrete = (l: Lutteur) => l.grande >= C.grande.max;
 export function periodesDe(mode: Mode): readonly number[] { return mode === 'folk' ? FK.periodesS : mode === 'reflexe' ? RX.periodesS : Array.from({ length: C.periodes }, () => C.periodeS); }
 export const ecartDe = (mode: Mode): number | null => (mode === 'folk' ? FK.ecart : mode === 'reflexe' ? null : STYLE.ecart);
 const borne = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-const libre = (l: Lutteur) => !l.geste && l.fige <= 0 && l.recharge <= 0;
+// Une provocation s'interrompt par n'importe quelle autre action (Corentin, 18/12/2026) : pendant qu'il la joue, il reste libre d'agir.
+const libre = (l: Lutteur) => (!l.geste || l.geste.id === 'provocation') && l.fige <= 0 && l.recharge <= 0;
 const perdre = (l: Lutteur, equilibre: number) => { l.equilibre = borne(l.equilibre + equilibre, 0, C.equilibre.max); };
 const payer = (l: Lutteur, cout: number) => { l.endurance = Math.max(0, l.endurance - cout); };
 const monter = (l: Lutteur, grande: number) => { l.grande = Math.min(C.grande.max, l.grande + grande); };
@@ -164,7 +165,7 @@ export function peutLancer(e: EtatTapis, j: Qui, id: string | null): boolean {
   if (e.phase === 'sol') return id === 'sol' && e.sol!.roule <= 0 && l.recharge <= 0 && !(e.sol!.danger !== null && e.sol!.dessus === j);
   if (e.phase !== 'debout' || !libre(l)) return false;
   const A = ATT[id], d = distance(e);
-  if (id === 'provocation') return e.mode === 'reflexe' && l.provoc <= 0;
+  if (id === 'provocation') return e.mode === 'reflexe' && l.provoc <= 0 && !l.geste;
   if (l.repli > 0 && id !== 'sprawl' && id !== 'post') return false;
   if (e.mode === 'reflexe') {
     if (RX.controles[id]) return d <= RX.controles[id].portee;
@@ -559,6 +560,8 @@ export function pourquoiPas(e: EtatTapis, j: Qui, id: string): { titre: string; 
 }
 /** Un geste demandé debout. */
 function demander(e: EtatTapis, ev: Evenement[], j: Qui, id: string) {
+  // Une autre action pendant sa provocation : il l'interrompt (sans le gain de Grande Prise) et agit.
+  if (e.l[j].geste?.id === 'provocation' && id !== 'provocation' && peutLancer(e, j, id)) e.l[j].geste = null;
   if (!peutLancer(e, j, id)) {
     // Style Réflexe : le jeu dit pourquoi le geste ne part pas.
     const p = e.mode === 'reflexe' && e.erreur[j] <= 0 ? pourquoiPas(e, j, id) : null;

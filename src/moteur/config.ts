@@ -3788,7 +3788,8 @@ export const REGLES = {
         // attaque non défendue marque toujours). Le niveau 0 attend presque sans attaquer. `niveauDepart` : celui proposé d'abord ;
         // `niveauxDuJeu` : les niveaux donnés aux adversaires du jeu réglés sur 3 niveaux (coachs du Nexus…).
         // La Provocation (Corentin, 18/12/2026) : le lutteur joue sa célébration en plein combat, `dureeS` secondes. Pendant ce temps il
-        // ne peut ni bouger, ni attaquer, ni défendre. S'il va au bout sans être pris, sa jauge de Grande Prise gagne `grande`.
+        // ne bouge pas et ne défend pas ; toucher une autre action (un Sprawl, une attaque) l'interrompt aussitôt et lance cette
+        // action. S'il va au bout sans être pris ni l'interrompre, sa jauge de Grande Prise gagne `grande`.
         // `rechargeS` : le temps avant de pouvoir recommencer.
         provocation: { dureeS: 1.8, grande: 15, rechargeS: 6 },
         // L'essai d'une prise du glossaire, contre un partenaire d'entraînement : il ne défend presque pas (`defense`), ses attaques
