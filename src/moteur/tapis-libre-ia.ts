@@ -16,6 +16,7 @@ export const niveauxDe = (mode: Mode = 'libre'): readonly Niveau[] => (mode === 
 export interface MemoireIA {
   /** Secondes avant sa prochaine attaque, le bouton qu'il prépare, et s'il a déjà fait sa pré-action. */ attaqueDans: number; projet: Bouton | null; prepare: boolean;
   /** Le sens dans lequel il tourne, et quand il en change. */ sens: 1 | -1; changeDans: number;
+  /** Style Réflexe, sur le dos : la flèche qu'il a vue, son temps de réaction, et s'il la suit bien. */ fleche?: object; flecheDans?: number; flecheJuste?: boolean;
   /** Au sol : il était dans sa zone à l'image d'avant, quand il essaiera au hasard, et s'il vise le cœur (Folkstyle : le renversement). */ dedans: boolean; solDans: number; coeur: boolean;
 }
 const entre = (h: Hasard, [a, b]: readonly number[]) => a + (b - a) * h();
@@ -30,6 +31,22 @@ export function commandeIA(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, d
   if (e.phase === 'choix') {
     if (e.choix!.qui !== j || e.choix!.age < C.folk.choixIaS) return rien;
     const x = h(); return { ...rien, geste: x < 0.5 ? 'choix-dessous' : x < 0.8 ? 'choix-debout' : 'choix-dessus' };
+  }
+  if (e.phase === 'sol' && e.mode === 'reflexe') {
+    // Le sol aux boutons. Sur le dos : il suit sa flèche, plus ou moins vite et plus ou moins juste selon son niveau.
+    const s = e.sol!, dessus = s.dessus === j;
+    if (s.danger !== null && s.fleches) {
+      if (m.fleche !== s.fleches[j]) { m.fleche = s.fleches[j]; m.flecheDans = (1 - N.sol) * 0.7; m.flecheJuste = h() < 0.35 + 0.65 * N.sol; }
+      m.flecheDans = (m.flecheDans ?? 0) - dt;
+      return m.flecheDans > 0 || !m.flecheJuste ? rien : { x: s.fleches[j].x, z: s.fleches[j].z };
+    }
+    if (moi.geste || moi.fige > 0) return rien;
+    m.solDans -= dt * (N.rythme ?? 1) * (lui.ouvert > 0 || lui.equilibre < 50 ? 2.5 : 1);
+    if (m.solDans > 0) return rien;
+    // Dessus : il presse d'abord (selon son niveau), puis il bascule. Dessous : il feinte parfois, puis il s'échappe ou tente le Switch.
+    const id = dessus ? (lui.equilibre >= 60 && h() < N.prepare ? 'sol-pression' : 'sol-bascule') : h() < N.prepare * 0.5 ? 'sol-feinte' : h() < 0.55 ? 'sol-echapper' : 'sol-switch';
+    if (!peutLancer(e, j, id)) return rien;
+    m.solDans = entre(h, N.attaqueS) * 0.7; return { ...rien, geste: id };
   }
   if (e.phase === 'sol') {
     // Quand le curseur entre dans sa zone, il touche (selon sa précision) ; de temps en temps, il essaie au mauvais moment.

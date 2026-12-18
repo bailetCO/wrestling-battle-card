@@ -53,6 +53,19 @@ interface MemoireRobot { dans: number; rang: number; vu: object | null; reponse:
 function commandeRobot(e: EtatTapis, j: Qui, R: Robot, m: MemoireRobot, dt: number, h: Hasard): Commande {
   const rien: Commande = { x: 0, z: 0 }, o = autre(j), lui = e.l[o], moi = e.l[j];
   if (e.phase === 'choix') return e.choix!.qui === j ? { ...rien, geste: `choix-${R.choix ?? 'debout'}` } : rien;
+  if (e.phase === 'sol' && e.mode === 'reflexe') {
+    // Le sol aux boutons : il défend au signal (comme debout), suit sa flèche sur le dos, et tente ses actions l'une après l'autre.
+    const s = e.sol!, dessus = s.dessus === j, g = lui.geste;
+    if (s.danger !== null && s.fleches) return h() < R.sol ? { x: s.fleches[j].x, z: s.fleches[j].z } : rien;
+    const parade: Record<string, string> = { 'sol-echapper': 'sol-retenir', 'sol-switch': 'sol-recul', 'sol-bascule': 'sol-verrou' };
+    if (R.reagit && g && m.vu !== g && parade[g.id]) { m.vu = g; m.reponse = h() < R.reagit ? { dans: R.tot ? 0 : Math.max(0, g.duree - g.age - fenetreDefense(e, j) * (0.25 + 0.6 * h())), id: h() < (R.juste ?? 1) ? parade[g.id] : 'sol-recul' } : null; }
+    if (m.reponse) { m.reponse.dans -= dt; if (m.reponse.dans <= 0) { const id = m.reponse.id; m.reponse = null; if (peutLancer(e, j, id)) return { ...rien, geste: id }; } }
+    if (moi.geste || moi.fige > 0 || !R.sol) return rien;
+    m.dans -= dt; if (m.dans > 0) return rien;
+    const suite = dessus ? ['sol-pression', 'sol-bascule'] : ['sol-feinte', 'sol-echapper', 'sol-switch'], id = suite[m.rang % suite.length]; m.rang++;
+    if (!peutLancer(e, j, id)) return rien;
+    m.dans = Math.max(0.4, R.entreS); return { ...rien, geste: id };
+  }
   if (e.phase === 'sol') {
     const vise = viseSol(e, j, dt), dessous = e.mode === 'folk' && e.sol!.dessus !== j && e.sol!.danger === null, dedans = R.coeur && dessous ? vise === 'coeur' : dessous ? vise === 'zone' : vise !== 'hors', entree = dedans && !m.dedans; m.dedans = dedans;
     return entree && peutLancer(e, j, 'sol') && h() < R.sol ? { ...rien, geste: 'sol' } : rien;

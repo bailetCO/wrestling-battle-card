@@ -3787,6 +3787,28 @@ export const REGLES = {
         // d'attaquer est multipliée quand l'autre est ouvert) et `rythme` (il attaque moins souvent aux petits niveaux : ici, une
         // attaque non défendue marque toujours). Le niveau 0 attend presque sans attaquer. `niveauDepart` : celui proposé d'abord ;
         // `niveauxDuJeu` : les niveaux donnés aux adversaires du jeu réglés sur 3 niveaux (coachs du Nexus…).
+        // Le sol aux boutons (Corentin, 18/12/2026 ; noms choisis par lui) : en style Réflexe, quand le sol est activé, il se joue avec
+        // les mêmes boutons que debout, et la même règle : une action passe si l'autre ne l'a pas défendue au signal.
+        // DESSOUS : Échapper (bouton Impact : il se relève, aucun point, on reprend debout), Switch (bouton Matraquage : il passe
+        // dessus, `points.switch`), Feinte (elle allume le signal « Retenir » de l'autre : s'il mord, il est ouvert), Verrou (bouton
+        // Sprawl : au signal, il bloque la Bascule). DESSUS : Bascule (bouton Hanché : elle met l'autre sur le dos, `points.bascule`,
+        // puis le tombé se joue à la flèche), Pression (bouton Matraquage : la barre de l'autre baisse de `pression.equilibre`, chance
+        // `pression.chance`), Recul (bouton Sprawl : au signal, il bloque le Switch), Retenir (bouton Contrôle nuque : au signal, il
+        // bloque l'Échappée). `elanS` : l'élan de chaque action ; `cout` : son endurance ; `videS` : une défense dans le vide dure
+        // `videS` et coûte `videEquilibre`. Sans rien pendant `maxS` secondes, l'arbitre relève les lutteurs.
+        // Sur le dos (après une Bascule) : une flèche pour chacun, qui change toutes les `flecheS` secondes. Celui du dessus pousse son
+        // joystick dans le sens de la sienne (à `viseCos` près) pour tenir : `tombeS` secondes tenues, c'est le tombé, qui gagne le
+        // combat ; sans viser, il tient quand même `tenirSans` fois moins vite. Celui du dessous pousse dans le sens de la sienne
+        // pour faire le pont : `pontS` secondes, il est dégagé. Au bout de `dangerMaxS` secondes, l'arbitre arrête la mise en danger.
+        // Dégagé ou arrêté par l'arbitre : les lutteurs sont relevés et reviennent au centre (une seule mise sur le dos par passage au sol).
+        solBoutons: {
+          maxS: 12, elanS: { 'sol-echapper': 0.8, 'sol-switch': 0.75, 'sol-bascule': 0.85, 'sol-feinte': 0.35, 'sol-pression': 0.4 } as Record<string, number>,
+          cout: { 'sol-echapper': 8, 'sol-switch': 10, 'sol-bascule': 11, 'sol-feinte': 3, 'sol-pression': 5 } as Record<string, number>,
+          points: { switch: 2, bascule: 2 }, pression: { chance: 0.65, equilibre: -30, figeS: 0.5 }, feinte: { ouvertS: 1.8, equilibre: -22 },
+          videS: 0.5, videEquilibre: -8, puniS: 1.6,
+          flecheS: 0.9, viseCos: 0.6, tombeS: 2.6, tenirSans: 0.1, pontS: 0.8, dangerMaxS: 5,
+          noms: { 'sol-echapper': 'Échapper', 'sol-switch': 'Switch', 'sol-feinte': 'Feinte', 'sol-verrou': 'Verrou', 'sol-bascule': 'Bascule', 'sol-pression': 'Pression', 'sol-recul': 'Recul', 'sol-retenir': 'Retenir' } as Record<string, string>,
+        },
         // La Provocation (Corentin, 18/12/2026) : le lutteur joue sa célébration en plein combat, `dureeS` secondes. Pendant ce temps il
         // ne bouge pas et ne défend pas ; toucher une autre action (un Sprawl, une attaque) l'interrompt aussitôt et lance cette
         // action. S'il va au bout sans être pris ni l'interrompre, sa jauge de Grande Prise gagne `grande`.

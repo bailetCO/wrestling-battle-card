@@ -7,7 +7,7 @@ import type { Hasard } from '../src/moteur/hasard';
 import { boudins } from '../src/moteur/corps-solides';
 import { dureeClip, imageClip, versionsDe, type Version } from '../src/moteur/clip-a-deux';
 import {
-  ATTAQUES, BOUTONS_REFLEXE, PROJECTIONS, avancer, chanceDefenseAuto, conseilReflexe, distanceEntree, fenetreDefense, gesteReflexe, pourquoiPas, signalDefense, bassinsClip, capVers, chanceAttaque, chancePreparer, chuteDe, clipPour, conseil, coupDEnvoi, curseurSol, dansLaZone, distance, dureeScene, elanClip, gesteDuBouton, grandePrete,
+  ATTAQUES, BOUTONS_REFLEXE, PROJECTIONS, avancer, chanceDefenseAuto, conseilReflexe, distanceEntree, fenetreDefense, gesteReflexe, pourquoiPas, signalDefense, viseFleche, bassinsClip, capVers, chanceAttaque, chancePreparer, chuteDe, clipPour, conseil, coupDEnvoi, curseurSol, dansLaZone, distance, dureeScene, elanClip, gesteDuBouton, grandePrete,
   horlogeScene, margeBord, niveauEffet, periodesDe, ecartDe, peutLancer, pointsDanger, viseSol, placesScene, tapisNeuf, zoneEndurance, zoneSol, type Commande, type EtatTapis, type Evenement, type Qui,
 } from '../src/moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, niveauxDe } from '../src/moteur/tapis-libre-ia';
@@ -916,16 +916,91 @@ test('Réflexe : une autre action interrompt la Provocation ; un Sprawl touché 
   // Un bouton qui ne peut pas partir (trop loin) ne l'interrompt pas.
   const l = faceR(4); geste(l, 0, 'provocation', h); geste(l, 0, 'controle-nuque', h); assert.equal(l.l[0].geste?.id, 'provocation');
 });
-test('Réflexe, le sol en option : après l’Impact on lutte au sol avec la jauge ; le retournement compte pour la période ; les combats se terminent', () => {
-  const h = toujours(0.99), e = faceR(1.6, { manuel: [false, false], sol: true });
-  e.score = [4, 0]; echange(e, 'double-jambe', h); finScene(e, h);
-  assert.equal(e.phase, 'sol'); assert.equal(e.sol!.dessus, 0); assert.deepEqual(e.score, [8, 0]);
-  // Celui du dessus touche dans sa zone dorée : 2 points, la période est gagnée (10 points), on repart debout au centre.
-  for (let t = 0; t < 6 && !(peutLancer(e, 0, 'sol') && dansLaZone(e, 0)); t += PAS) pas(e, h);
-  const ev = [...geste(e, 0, 'sol', h), ...jusqua(e, h, (x) => x.phase !== 'sol', 5)];
-  assert.ok(points(ev).includes('0+2 Retournement'), points(ev).join()); assert.deepEqual(e.manches, [1, 0]); assert.equal(e.phase, 'replace'); assert.deepEqual(e.score, [0, 0]);
-  // Des combats entiers avec le sol : ils finissent par les périodes ou par un tombé, et les niveaux montent toujours.
-  const fins = new Set<string>(); for (const nom of ['reflexeBon', 'reflexeDebutant', 'reflexeImpactSansArret']) for (const g of [1, 2, 3]) { const b = combatRobot(nom, 6, g, 1 / 20, 'reflexe', true); assert.ok(b.dureeS < 900, nom); fins.add(b.fin); }
+// ---------- Le sol aux boutons du style Réflexe (Corentin, 18/12/2026) ----------
+const SB = RX.solBoutons;
+/** Un combat Réflexe au sol : le lutteur `dessus` est dessus ; les deux défendent à la main sauf indication. */
+function solR(dessus: Qui, o: Parameters<typeof tapisNeuf>[0] = {}): EtatTapis {
+  const e = faceR(1.6, { manuel: [false, false], sol: true, ...o }); e.l[0].pos = { x: -0.8, z: 0 }; e.l[1].pos = { x: 0.8, z: 0 };
+  echange(e, 'double-jambe', toujours(0.99)); finScene(e, toujours(0.99)); assert.equal(e.phase, 'sol');
+  e.sol!.dessus = dessus; e.score = [0, 0]; for (const l of e.l) { l.recharge = 0; l.fige = 0; l.repli = 0; l.equilibre = 100; l.grande = 0; }
+  return e;
+}
+/** Le lutteur `j` lance `id` au sol ; l'autre répond par `defense` à cette part de la fenêtre ; puis l'élan se termine. */
+function echangeSol(e: EtatTapis, j: Qui, id: string, h: Hasard, defense?: string, k = 0.8): Evenement[] {
+  const o = (1 - j) as Qui, ev = geste(e, j, id, h), g = e.l[j].geste!; assert.ok(g, `${id} est parti`);
+  if (defense) { const part = 1 - (fenetreDefense(e, o) / g.duree) * k; while (g.age / g.duree < part) ev.push(...pas(e, h)); ev.push(...geste(e, o, defense, h)); }
+  for (let t = 0; t < 3 && e.l[j].geste === g && e.phase === 'sol'; t += PAS) ev.push(...pas(e, h));
+  return ev;
+}
+test('Sol aux boutons : avec le sol, l’Impact mène au sol ; chaque bouton y a son rôle et son nom, dessous et dessus', () => {
+  const e = solR(0), g = (j: Qui, b: (typeof BOUTONS_REFLEXE)[number]) => gesteReflexe(e, j, b);
+  assert.deepEqual([g(0, 'hanche'), g(0, 'matraquage'), g(0, 'sprawl'), g(0, 'nuque')], ['sol-bascule', 'sol-pression', 'sol-recul', 'sol-retenir']);
+  assert.deepEqual([g(1, 'impact'), g(1, 'matraquage'), g(1, 'feinte'), g(1, 'sprawl')], ['sol-echapper', 'sol-switch', 'sol-feinte', 'sol-verrou']);
+  assert.deepEqual([g(0, 'impact'), g(0, 'single'), g(1, 'hanche'), g(1, 'jambe')], ['rien', 'rien', 'rien', 'rien']);
+  assert.deepEqual(['sol-echapper', 'sol-switch', 'sol-feinte', 'sol-verrou', 'sol-bascule', 'sol-pression', 'sol-recul', 'sol-retenir'].map((x) => SB.noms[x]), ['Échapper', 'Switch', 'Feinte', 'Verrou', 'Bascule', 'Pression', 'Recul', 'Retenir']);
+  // Chacun ne lance que les actions de sa place ; la jauge de la lutte libre ne sert pas ici.
+  assert.ok(peutLancer(e, 0, 'sol-bascule') && !peutLancer(e, 0, 'sol-echapper') && peutLancer(e, 1, 'sol-echapper') && !peutLancer(e, 1, 'sol-bascule')); assert.ok(!peutLancer(e, 0, 'sol'));
+  // En lutte libre, le sol reste à la jauge.
+  const l = face(1.6); echange(l, 'double-jambe', toujours(0)); finScene(l); l.l[0].recharge = 0; assert.ok(peutLancer(l, 0, 'sol') && !peutLancer(l, 0, 'sol-bascule'));
+});
+test('Sol aux boutons : Échapper sans être retenu, on se relève, aucun point ; Retenir au signal l’arrête', () => {
+  const h = toujours(0.99), e = solR(0), ev = echangeSol(e, 1, 'sol-echapper', h);
+  assert.equal(e.phase, 'debout'); assert.deepEqual(e.score, [0, 0]); assert.ok(annonces(ev).includes('Échappé !'));
+  const r = solR(0, { manuel: [true, false] }); assert.equal(signalDefense(r, 0), null);
+  geste(r, 1, 'sol-echapper', h); assert.equal(signalDefense(r, 0)!.bouton, 'nuque'); r.l[1].geste = null;
+  const ev2 = echangeSol(r, 1, 'sol-echapper', h, 'sol-retenir');
+  assert.equal(r.phase, 'sol'); assert.ok(annonces(ev2).includes('Retenir')); assert.equal(r.l[1].repli, SB.puniS);
+  // Trop tôt, ou le mauvais bouton : il s'échappe, et le jeu dit pourquoi.
+  const t = solR(0, { manuel: [true, false] }), ev3 = echangeSol(t, 1, 'sol-echapper', h, 'sol-retenir', 3); assert.equal(t.phase, 'debout'); assert.ok(annonces(ev3).includes('Trop tôt'));
+  const f = solR(0, { manuel: [true, false] }), ev4 = echangeSol(f, 1, 'sol-echapper', h, 'sol-recul'); assert.equal(f.phase, 'debout'); assert.ok(annonces(ev4).includes('Mauvais bouton'));
+});
+test('Sol aux boutons : le Switch fait passer dessus, 2 points ; le Recul au signal l’arrête', () => {
+  const h = toujours(0.99), e = solR(0), ev = echangeSol(e, 1, 'sol-switch', h);
+  assert.deepEqual(points(ev), ['1+2 Switch']); assert.equal(e.sol!.dessus, 1); assert.equal(e.phase, 'sol'); assert.ok(peutLancer(e, 0, 'sol-echapper') || e.l[0].recharge > 0);
+  const r = solR(0, { manuel: [true, false] }), ev2 = echangeSol(r, 1, 'sol-switch', h, 'sol-recul');
+  assert.deepEqual(points(ev2), []); assert.equal(r.sol!.dessus, 0); assert.ok(annonces(ev2).includes('Recul'));
+});
+test('Sol aux boutons : la Feinte allume le signal « Retenir » ; s’il mord, il est ouvert ; la Pression fait baisser la barre', () => {
+  const h = toujours(0.5), e = solR(0, { manuel: [true, false] });
+  geste(e, 1, 'sol-feinte', h); const s = signalDefense(e, 0)!; assert.equal(s.bouton, 'nuque'); assert.equal(s.faux, true);
+  const ev = geste(e, 0, 'sol-retenir', h); assert.ok(annonces(ev).includes('Feinte !')); assert.ok(e.l[0].ouvert > 0 && e.l[0].equilibre < 100);
+  const p = solR(0), ev2 = echangeSol(p, 0, 'sol-pression', toujours(0));
+  assert.ok(annonces(ev2).includes('Pression')); assert.equal(p.l[1].equilibre, 100 + SB.pression.equilibre); assert.deepEqual(p.score, [0, 0]);
+  const rate = solR(0); echangeSol(rate, 0, 'sol-pression', toujours(0.99)); assert.equal(rate.l[1].equilibre, 100);
+});
+test('Sol aux boutons : la Bascule met sur le dos, 2 points ; le Verrou au signal l’arrête', () => {
+  const h = toujours(0.99), e = solR(0), ev = echangeSol(e, 0, 'sol-bascule', h);
+  assert.deepEqual(points(ev), ['0+2 Bascule']); assert.equal(e.sol!.danger, 0); assert.ok(e.sol!.fleches); assert.ok(annonces(ev).includes('Sur le dos !'));
+  assert.ok(!peutLancer(e, 0, 'sol-pression') && !peutLancer(e, 1, 'sol-echapper'), 'sur le dos, plus de boutons : le joystick');
+  const v = solR(0, { manuel: [false, true] }), ev2 = echangeSol(v, 0, 'sol-bascule', h, 'sol-verrou');
+  assert.deepEqual(points(ev2), []); assert.equal(v.sol!.danger, null); assert.ok(annonces(ev2).includes('Verrou'));
+});
+test('Sol aux boutons, sur le dos : celui du dessus suit sa flèche 2,6 secondes, c’est le tombé, qui gagne le combat ; celui du dessous suit la sienne 0,8 seconde, il est dégagé', () => {
+  const h = toujours(0.99), vers = (e: EtatTapis, j: Qui): Commande => ({ x: e.sol!.fleches![j].x, z: e.sol!.fleches![j].z });
+  const e = solR(0); echangeSol(e, 0, 'sol-bascule', h); let t = 0;
+  while (e.phase === 'sol' && t < 10) { pas(e, h, vers(e, 0)); t += PAS; }
+  assert.equal(e.phase, 'fin'); assert.equal(e.fin, 'tombe'); assert.equal(e.gagnant, 0); assert.ok(Math.abs(t - SB.tombeS) < 0.1, `tombé en ${t} s`);
+  // Le pont : dégagé avant le tombé, l'arbitre relève les lutteurs, le score garde les 2 points de la Bascule.
+  const p = solR(0); echangeSol(p, 0, 'sol-bascule', h); const ev: Evenement[] = []; t = 0;
+  while (p.phase === 'sol' && t < 10) { ev.push(...pas(p, h, vers(p, 0), vers(p, 1))); t += PAS; }
+  assert.equal(p.phase, 'replace'); assert.ok(annonces(ev).includes('Dégagé !')); assert.ok(Math.abs(t - SB.pontS) < 0.1); assert.deepEqual(p.score, [2, 0]);
+  // Sans viser sa flèche, celui du dessus tient très lentement : l'arbitre arrête la mise en danger avant le tombé.
+  const s = solR(0); echangeSol(s, 0, 'sol-bascule', h); t = 0; while (s.phase === 'sol' && t < 10) { pas(s, h); t += PAS; }
+  assert.equal(s.phase, 'replace'); assert.ok(Math.abs(t - SB.dangerMaxS) < 0.1);
+  // La flèche change, et viser à côté ne compte pas.
+  assert.ok(viseFleche({ x: 1, z: 0 }, { x: 1, z: 0 }) && viseFleche({ x: 0.9, z: 0.4 }, { x: 1, z: 0 }) && !viseFleche({ x: 0, z: 1 }, { x: 1, z: 0 }) && !viseFleche({ x: 0.1, z: 0 }, { x: 1, z: 0 }));
+});
+test('Sol aux boutons : sans rien tenter, l’arbitre relève les lutteurs ; le conseil dit quoi faire', () => {
+  const h = toujours(0.5), e = solR(0); let t = 0; while (e.phase === 'sol' && t < 30) { pas(e, h); t += PAS; }
+  assert.equal(e.phase, 'replace'); assert.ok(Math.abs(t - SB.maxS) < 0.1);
+  const c = solR(0); assert.equal(conseilReflexe(c, 0).bouton, 'matraquage'); assert.equal(conseilReflexe(c, 1).bouton, 'feinte');
+  c.l[1].equilibre = 30; assert.equal(conseilReflexe(c, 0).bouton, 'hanche'); c.l[0].equilibre = 30; assert.equal(conseilReflexe(c, 1).bouton, 'impact');
+  geste(c, 1, 'sol-switch', h); assert.equal(conseilReflexe(c, 0).bouton, 'sprawl'); assert.match(conseilReflexe(c, 0).phrase, /Recul au signal/);
+});
+test('Sol aux boutons, robots : les combats se terminent, par les périodes ou par un tombé ; les niveaux montent toujours', () => {
+  const fins = new Set<string>(); for (const nom of ['reflexeBon', 'reflexeDebutant', 'reflexeImpactSansArret', 'reflexeMur']) for (const g of [1, 2, 3]) { const b = combatRobot(nom, 6, g, 1 / 20, 'reflexe', true); assert.ok(b.dureeS < 900, nom); fins.add(b.fin); }
   for (const f of fins) assert.ok(f === 'periodes' || f === 'tombe', f);
   assert.ok(serie('reflexeDebutant', 1, 20, 1, 'reflexe', true).victoires > serie('reflexeDebutant', 10, 20, 1, 'reflexe', true).victoires + 0.3);
+  // Le tombé ne décide pas de tout : face au niveau 6, un bon joueur finit le plus souvent aux périodes.
+  assert.ok((serie('reflexeBon', 6, 20, 1, 'reflexe', true).fins.periodes ?? 0) >= 12);
 });
