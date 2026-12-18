@@ -27,7 +27,14 @@ mission 4 « Le premier pont » sur le pont de l'Île Montagne.
   sans passer par l'histoire, comme dans les jeux où le mode en ligne et le mode histoire sont indépendants. À relier
   au guidage : les quêtes en ligne restent secondaires dans l'histoire.
 
+### Menu principal, modes rangés en cartes, premier match (Corentin, 17/12/2026) — à lancer quand les autres chantiers sont fusionnés
+Plan complet : `docs/monde-ouvert/plan-menu-principal.md` (analyse du jeu concurrent SKRAP, 5 étapes, publication sur l'App Store).
+Décidé : menu à l'horizontale, affiché à chaque ouverture avec « Reprendre l'aventure » ; tuiles Aventure et En ligne,
+puis Ma collection, Boutique, Événements, Entraînement. À décider au lancement : l'ordre des étapes 2 à 5.
+Version finale avant lancement : une seule navigation, « Menu » = Pause puis menu principal partout (plan, section 6).
+
 ### Outils 3D à essayer : performance et vie du monde (Corentin, 17/12/2026) — rappel vendredi 18/12, 20 h (heure de SBH)
+**Décidé (Corentin, 17/12/2026, soir) : on les installe après le menu principal Prime Time** (moins de conflits).
 Tirés du Short « Claude Code crée des jeux triple A avec ces 10 dépôts GitHub » (@damyx_ai, 14/12/2026). La vidéo nomme 5 dépôts
 sur 10 ; la plupart sont pour Godot ou en C++, donc on ne garde que ceux qui ont une version web compatible avec Three.js.
 On ne change pas de moteur.
