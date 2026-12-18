@@ -71,7 +71,10 @@ function habiller(main: HTMLElement): void {
 
 // Écrans habillés en Prime Time sans avoir jamais eu la barre des ressources (famille Ensemble, 18/12/2026 : « Combat entre
 // amis » affichait « Remets ton téléphone droit » à l'horizontale, faute d'être un écran Prime Time).
-const PT_SANS_BARRE = ['amis'];
+// Famille Combat de cartes (Corentin, 18/12/2026 : le combat lui-même reste debout, « ne pas y toucher ») : les écrans de
+// choix avant le combat (Entraînement, Carrière : main.choix) et la fin de combat (main.fin) se couchent comme les autres.
+// Ils s'habillent même avec une partie en mémoire ou en ligne : le combat lui-même est un main.combat, jamais habillé.
+const PT_SANS_BARRE = ['amis', 'choix', 'fin'];
 
 function maj() {
   const main = app.querySelector('main');
@@ -79,7 +82,8 @@ function maj() {
   const base = !!main && !S.partie && S.mode !== 'ligne' && !!S.collection.coach;
   const ancien = base && ecranAvecOnglets(classes);
   const horsMonde = !document.body.classList.contains('dans-monde') && !document.body.classList.contains('dans-hall');
-  const pt = (ancien || (base && classes.some((c) => PT_SANS_BARRE.includes(c)))) && horsMonde;
+  const autour = !!main && !!S.collection.coach && classes.some((c) => PT_SANS_BARRE.includes(c));
+  const pt = (ancien || autour) && horsMonde;
   if (pt) habiller(main!);
   const visible = ancien && !pt;
   document.body.classList.toggle('avec-onglets', visible);
