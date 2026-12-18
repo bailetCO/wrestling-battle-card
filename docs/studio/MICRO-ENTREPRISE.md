@@ -45,7 +45,7 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
   l'employeur, ne pas travailler pour la micro-entreprise pendant ses heures de travail.
 - [x] Revenu fiscal de référence 2025 vérifié (18/12/2026) : **en dessous du seuil** → versement libératoire possible
   en 2027 (chiffre gardé hors du dépôt).
-- [ ] **Adresse fiscale à mettre à jour** : l'avis 2026 est encore à l'adresse en métropole et rattaché à un service des
+- [x] **Adresse fiscale mise à jour** le 18/12/2026 (message envoyé pour connaître le service compétent ; réponse à noter ici) : l'avis 2026 est encore à l'adresse en métropole et rattaché à un service des
   impôts de métropole. Déclarer le déménagement à Saint-Barthélemy (impots.gouv.fr → Espace particulier → « Gérer mon
   profil » → adresse, ou messagerie sécurisée) et demander quel service gère désormais le dossier. Préciser la **date
   d'arrivée** à Saint-Barth : c'est elle qui fait courir les 5 ans.
