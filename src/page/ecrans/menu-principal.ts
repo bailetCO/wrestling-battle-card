@@ -2,7 +2,7 @@
 // Le seul menu du jeu : on y arrive à chaque ouverture, et « Menu principal » (la Pause de chaque mode) y ramène toujours.
 // Un seul écran à la fois : le monde est arrêté derrière (navigation.ts, sortirDuMonde). Tenu debout, il se couche d'un
 // quart de tour, comme le Tapis Libre. Textes, tuiles et images : REGLES.primeTime ; règles : src/moteur/menu-principal.ts.
-import { REGLES, FIN_SBH, FIN_USA, menuCouche, vueAventure, missionPrincipale, vueTraces } from '../../moteur';
+import { REGLES, FIN_SBH, FIN_USA, cheminImage, imageTuile, menuCouche, vueAventure, missionPrincipale, vueTraces } from '../../moteur';
 import { NOUVEAUTES } from '../nouveautes';
 import { oublierDepuisHall } from '../retour-hall';
 import { jouer } from '../son';
@@ -36,7 +36,7 @@ import { allerAuMenuPlus } from './profil';
 
 const P = REGLES.primeTime, T = P.textes;
 const IMG = import.meta.env?.BASE_URL ?? './';
-const fond = (nom: string) => `url(${IMG}ui/fonds/${nom}.webp)`;
+const fond = (nom: string) => `url(${IMG}${cheminImage(nom)})`;
 
 /** La seule porte vers le menu principal : la Pause de chaque mode, la fin d'un mode, la sous-page des modes de cartes. */
 export function ouvrirMenuPrincipal(): void {
@@ -118,7 +118,7 @@ export function ecranMenuPrincipal(): void {
     div ? `${echap(div.nom)} · <b>${c.classement.points} pts</b>` : '',
     `${echap(a.chapitre)}${a.numero ? ` · mission <b>${a.numero}</b>` : ''}`,
   ].filter(Boolean);
-  app.innerHTML = `<main class="pt-menu pt-ecran" aria-label="Menu principal">
+  app.innerHTML = `<main class="pt-menu pt-ecran pt-menu-principal" style="--pt-fond:${fond(P.fond)}" aria-label="Menu principal">
     <header class="pt-entete">
       <span class="pt-titre pt-logo">WBC<i>.</i></span><span class="pt-marque">${echap(T.marque)}</span>
       <span class="pt-vide"></span>
@@ -127,7 +127,7 @@ export function ecranMenuPrincipal(): void {
       <span class="pt-pieces">${c.dollars ?? 0} <small>pièces</small></span>
     </header>
     <div class="pt-grille">
-      <section class="pt-tuile-image pt-aventure" style="--pt-img:${fond(P.images.aventure)}" aria-label="${echap(T.aventure)}">
+      <section class="pt-tuile-image pt-aventure" style="--pt-img:${fond(imageTuile('aventure', jourDe()))}" aria-label="${echap(T.aventure)}">
         <div class="pt-etiquettes"><span class="pt-vif">${echap(T.aventure)}</span><span>${echap(a.chapitre)}</span></div>
         <h1 class="pt-titre pt-mission">${echap(a.titre)}</h1>
         <p class="pt-phrase">${echap(a.phrase)}</p>
@@ -137,7 +137,7 @@ export function ecranMenuPrincipal(): void {
           <button type="button" class="pt-lien-modes" data-pt="modes">${echap(T.tousModes)}</button>
         </div>
       </section>
-      <section class="pt-tuile-image pt-enligne" style="--pt-img:${fond(P.images.enLigne)}" aria-label="En ligne">
+      <section class="pt-tuile-image pt-enligne" style="--pt-img:${fond(imageTuile('enLigne', jourDe()))}" aria-label="En ligne">
         <div class="pt-direct-ligne"><span class="pt-point"></span>${echap(T.enLigne)}</div>
         <h2 class="pt-titre">${T.enLigneTitre.replace('&', '&amp;')}</h2>
         <div class="pt-chiffres" data-pt-chiffres>
@@ -147,7 +147,7 @@ export function ecranMenuPrincipal(): void {
         <button type="button" class="pt-titre pt-contour-bouton" data-pt="enligne">${echap(T.jouerEnLigne)}</button>
       </section>
       <nav class="pt-tuiles" aria-label="Collection, boutique, événements, entraînement">
-        ${P.tuiles.map((t, i) => `<button type="button" class="pt-tuile" data-tuile="${t.id}" style="--pt-img:${fond(P.images[t.id])}">
+        ${P.tuiles.map((t, i) => `<button type="button" class="pt-tuile" data-tuile="${t.id}" style="--pt-img:${fond(imageTuile(t.id, jourDe()))}">
           <span class="pt-titre pt-num">${String(i + 1).padStart(2, '0')}</span>
           <span><b class="pt-titre">${echap(t.titre)}</b><small>${echap(ligneTuile(t.id))}</small></span>
         </button>`).join('')}

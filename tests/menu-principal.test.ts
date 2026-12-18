@@ -66,7 +66,7 @@ test('le menu se couche d’un quart de tour quand le téléphone est tenu debou
 test('quatre tuiles numérotées, une image pour chaque tuile, prises dans les fonds existants', () => {
   assert.deepEqual(P.tuiles.map((t) => t.id), ['collection', 'boutique', 'evenements', 'entrainement']);
   const fonds = lire('page/fonds.ts');
-  for (const nom of Object.values(P.images)) assert.ok(readFileSync(new URL(`../public/ui/fonds/${nom}.webp`, import.meta.url)).length > 0, nom);
+  for (const nom of Object.values(P.images)) assert.ok(readFileSync(new URL(`../public/${cheminImage(nom)}`, import.meta.url)).length > 0, nom);
   assert.ok(fonds.length > 0);
 });
 
@@ -94,7 +94,7 @@ test('l’écran Aventure (étape 2) : une base, plein écran, quatre cartes et 
   assert.equal(affichageMonde(A.adresse, false), 'plein');
   assert.equal(adresseDuRetour('#', A.adresse, false), A.adresse, 'un mode de cartes ouvert d’ici y ramène');
   assert.deepEqual(A.cartes.map((c) => c.id), ['histoire', 'tapis', 'plage', 'defi'], 'choix de Corentin : la plage à la place de Malik, le Défi du jour en 4e');
-  for (const c of A.cartes) assert.ok(readFileSync(new URL(`../public/ui/fonds/${c.image}.webp`, import.meta.url)).length > 0, c.image);
+  for (const c of A.cartes) assert.ok(readFileSync(new URL(`../public/${cheminImage(c.image)}`, import.meta.url)).length > 0, c.image);
   const av = lire('page/ecrans/aventure.ts');
   assert.match(av, /modesDeCartes\(\)/, 'la rangée reprend tous les modes de l’ancien accueil');
   assert.match(av, /ouvrirTapisLibre\('libre', undefined, revenirAventure\)/, 'le Tapis Libre ramène à l’écran Aventure');
@@ -119,7 +119,7 @@ test('l’écran En ligne (étape 3) : une base plein écran, 4 cartes et « À 
   assert.equal(adresseDuRetour('', E.adresse, false), E.adresse, 'Entre amis ou Classements ramènent ici');
   assert.deepEqual(E.cartes.map((c) => c.id), ['classe', 'duel', 'nexus', 'amis', 'regarder']);
   assert.deepEqual(E.cartes.filter((c) => c.bientot).map((c) => c.id), ['regarder'], 'choix de Corentin : « À regarder » annoncé, pas encore jouable');
-  for (const c of E.cartes) assert.ok(readFileSync(new URL(`../public/ui/fonds/${c.image}.webp`, import.meta.url)).length > 0, c.image);
+  for (const c of E.cartes) assert.ok(readFileSync(new URL(`../public/${cheminImage(c.image)}`, import.meta.url)).length > 0, c.image);
   const { amisConnectes, relireEnLigne, nombreEnLigne } = await import('../src/moteur/menu-principal');
   const t = 10_000_000, min = REGLES.presence.actifMin * 60_000;
   assert.equal(amisConnectes([{ vu: t - 1000 }, { vu: t - min - 1 }, { vu: t - min + 1000 }], t), 2, 'un ami vu il y a plus de 5 minutes n’est plus en ligne');
@@ -129,4 +129,17 @@ test('l’écran En ligne (étape 3) : une base plein écran, 4 cartes et « À 
   assert.equal(nombreEnLigne(E.joueurs, 1), '1 joueur en ligne');
   assert.equal(nombreEnLigne(E.joueurs, 12), '12 joueurs en ligne');
   assert.match(lire('page/ecrans/menu-principal.ts'), /sur\('enligne', \(\) => \{ location\.hash = P\.enLigne\.adresse/, '« Jouer en ligne » mène à l’écran En ligne');
+});
+
+import { cheminImage, imageTuile } from '../src/moteur/menu-principal';
+
+test('Illustrations du lot (18/12/2026) : chemin, fond du menu, bandes, et le marché de Noël gardé en décembre', () => {
+  assert.equal(cheminImage('prime-time/aventure'), 'ui/prime-time/aventure.webp');
+  assert.equal(cheminImage('entrainement'), 'ui/fonds/entrainement.webp');
+  const P = REGLES.primeTime;
+  for (const nom of [P.fond, P.aventure.imagePrises, P.aventure.imageModes, P.enLigne.imageClassements, ...Object.values(P.noel.images)])
+    assert.ok(readFileSync(new URL(`../public/${cheminImage(nom)}`, import.meta.url)).length > 0, nom);
+  assert.equal(imageTuile('evenements', '2026-12-18'), 'evenement-noel');
+  assert.equal(imageTuile('evenements', '2027-01-05'), 'prime-time/evenements');
+  assert.equal(imageTuile('aventure', '2026-12-18'), 'prime-time/aventure');
 });
