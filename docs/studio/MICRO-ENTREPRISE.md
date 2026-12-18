@@ -43,11 +43,12 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
 ### Étape A : avant de s'inscrire (1 à 2 semaines)
 - [x] Contrat de travail relu : **pas de clause d'exclusivité** (Corentin, 18/12/2026). Rester loyal : ne pas concurrencer
   l'employeur, ne pas travailler pour la micro-entreprise pendant ses heures de travail.
-- [ ] Regarder son **revenu fiscal de référence 2025** : sur impots.gouv.fr → Espace particulier → Documents →
-  « Avis d'impôt 2026 sur les revenus 2025 » → page 1, encadré « Vos références » (ou en haut à droite selon les
-  versions), ligne « Revenu fiscal de référence », à côté du « Nombre de parts ». Si Corentin était **rattaché au foyer
-  de ses parents** en 2025, c'est sans doute le revenu de leur foyer qui compte (à vérifier avec la CPS ou le comptable).
-  pour opter en 2027, il doit être **inférieur à 29 579 € par part**. Le chiffre reste hors du dépôt. [À COMPLÉTER]
+- [x] Revenu fiscal de référence 2025 vérifié (18/12/2026) : **en dessous du seuil** → versement libératoire possible
+  en 2027 (chiffre gardé hors du dépôt).
+- [ ] **Adresse fiscale à mettre à jour** : l'avis 2026 est encore à l'adresse en métropole et rattaché à un service des
+  impôts de métropole. Déclarer le déménagement à Saint-Barthélemy (impots.gouv.fr → Espace particulier → « Gérer mon
+  profil » → adresse, ou messagerie sécurisée) et demander quel service gère désormais le dossier. Préciser la **date
+  d'arrivée** à Saint-Barth : c'est elle qui fait courir les 5 ans.
 - [ ] Coaching de lutte : Corentin a un **brevet fédéral 2e degré (BF2) Lutte et disciplines associées** (18/12/2026).
   Un brevet fédéral sert à encadrer dans un club de la fédération, en principe **bénévolement** ; il ne figure pas
   parmi les diplômes qui donnent la carte professionnelle (BPJEPS, DEJEPS, CQP…). Donc pas de coaching **payé** en
