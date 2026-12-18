@@ -104,3 +104,16 @@ https://claude.ai/artifact/KPTUGQdeScckpfutD7pQQo
   après victoire, bouton Provocation en combat) ; 6 piste des déblocages et boutique datée, pass avec date de fin ;
   7 profil et tag de Mon Club.
 - Plus tard (modèles 3D lourds) : coiffures, visage, carrure, tatouages ; effets de takedown ; mode spectateur ; coach d'analyse.
+
+## Idée de Corentin du 18/12/2026 : la lutte olympique par défaut, puis les luttes du monde (à garder en tête)
+
+- Le **Tapis Libre** (lutte olympique) devient **le mode par défaut** du jeu ; il reprendra le nouveau système de combat
+  (`docs/monde-ouvert/prompt-tapis-libre-nouveau-combat.md`).
+- Tous les autres modes à venir représentent **les luttes traditionnelles du monde**, chacune avec son gameplay sur ce même
+  moteur. C'est le petit plus de WBC. On les retrouve dans l'aventure (défis) et dans le menu Prime Time.
+- Chaque lutte a **une fiche** (histoire, comment on gagne, ce qui change dans le jeu) et des **liens vers les épisodes du
+  studio WATW** : épisode long YouTube, formats courts (Reels, TikTok, Shorts), carrousel Instagram.
+- Maquette (proposition, en attente de validation) : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc (menu avec la grande
+  tuile Tapis Libre et la tuile « Luttes du monde », écran Luttes du monde, fiche d'une lutte). Liste de départ : lutte
+  olympique, universitaire, sumo, laamb, lutte à la culotte, gouren, lutte à l'huile, bökh, kurash, chidaoba, sambo, lutte
+  de plage (d'après le carnet WATW du jeu et `docs/monde-ouvert/vision-grande-aventure.md`).
