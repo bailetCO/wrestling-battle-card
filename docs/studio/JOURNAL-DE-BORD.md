@@ -1493,4 +1493,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   Feinte puis Double jambe quand sa barre est rouge ; attendre son attaque et toucher Sprawl au signal « Maintenant » ; toucher Sprawl
   trop tôt exprès (« Trop tôt ») ; attaquer deux fois de suite (la 2e ne part pas : attaque arrêtée) ; les 8 boutons tombent-ils
   bien sous le pouce ? ; vérifier que Lutte libre et Folkstyle n'ont pas changé.
+- **Retour iPhone de Corentin (18/12)** : il veut les boutons disposés comme dans le jeu étudié (en arc autour du pouce), fait ; et le
+  chrono et les fiches étaient trop bas, téléphone tenu debout. **Erreur trouvée** : la page couchée d'un quart de tour gardait
+  `env(safe-area-inset-top)` pour le haut du jeu, alors que le haut du jeu est alors le bord DROIT du téléphone ; dans l'application,
+  cette marge vaut la hauteur de sa barre (une centaine de pixels). Réparation : `--t`, qui vaut `safe-area-inset-right` quand la page
+  est couchée (`html.couche .tl`). Non vérifiable au robot (pas de marge de sécurité en navigateur de test) : à confirmer sur l'iPhone.
 

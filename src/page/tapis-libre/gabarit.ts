@@ -55,17 +55,18 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     <button type="button" class="tl-geste tl-def tl-expert" data-geste="post" style="--a:124;--r:2"><span>Bloquer</span></button>
     <button type="button" class="tl-geste tl-def tl-expert" data-geste="sprawl" style="--a:146;--r:2"><span>Sprawl</span></button>
   </div>
-  <!-- Style Réflexe : huit boutons toujours là. En bas, les deux gros (Double jambe, Sprawl) ; le signal « Maintenant » au-dessus. -->
+  <!-- Style Réflexe : huit boutons toujours là, en arc autour du pouce droit (Corentin, 18/12/2026) : Double jambe au coin, Sprawl à côté,
+       deux petits sur l'arc intérieur, quatre sur l'arc extérieur ; le signal « Maintenant » à gauche de l'arc. -->
   <div class="tl-reflexe" id="gestes-r" role="group" aria-label="Gestes">
     <p class="tl-maintenant" id="maintenant" aria-live="assertive"><strong>Maintenant !</strong><em id="maintenant-bouton"></em></p>
-    <button type="button" class="tl-geste" data-r="tete"><u></u><span>Tête</span></button>
-    <button type="button" class="tl-geste" data-r="feinte"><u></u><span>Feinte</span></button>
-    <button type="button" class="tl-geste" data-r="projection" id="projection-r"><i></i><u></u><span>Projection</span></button>
-    <button type="button" class="tl-geste tl-def" data-r="main"><u></u><span>Main posée</span></button>
-    <button type="button" class="tl-geste" data-r="cheville"><u></u><span>Cheville</span></button>
-    <button type="button" class="tl-geste" data-r="simple"><u></u><span>Simple jambe</span></button>
-    <button type="button" class="tl-geste tl-gros tl-def" data-r="sprawl"><u></u><span>Sprawl</span></button>
-    <button type="button" class="tl-geste tl-gros" data-r="double"><u></u><span>Double jambe</span></button>
+    <button type="button" class="tl-geste tl-gros" data-r="double" style="--a:0;--r:0"><u></u><span>Double jambe</span></button>
+    <button type="button" class="tl-geste tl-moyen tl-def" data-r="sprawl" style="--a:172;--r:1"><u></u><span>Sprawl</span></button>
+    <button type="button" class="tl-geste" data-r="tete" style="--a:128;--r:1"><u></u><span>Tête</span></button>
+    <button type="button" class="tl-geste" data-r="feinte" style="--a:86;--r:1"><u></u><span>Feinte</span></button>
+    <button type="button" class="tl-geste" data-r="cheville" style="--a:178;--r:2"><u></u><span>Cheville</span></button>
+    <button type="button" class="tl-geste" data-r="simple" style="--a:152;--r:2"><u></u><span>Simple jambe</span></button>
+    <button type="button" class="tl-geste" data-r="projection" id="projection-r" style="--a:126;--r:2"><i></i><u></u><span>Projection</span></button>
+    <button type="button" class="tl-geste tl-def" data-r="main" style="--a:100;--r:2"><u></u><span>Main posée</span></button>
   </div>
   <div class="tl-sol" id="sol" role="group" aria-label="Au sol">
     <div class="tl-jauge" id="jauge" aria-hidden="true"><u id="jauge-zone"></u><b id="jauge-coeur"></b><i id="jauge-curseur"></i></div>
