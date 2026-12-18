@@ -74,6 +74,10 @@ html.pt-ouvert, html.pt-ouvert body { background: var(--pt-encre); }
 .pt-jarvis b { font-size: 15px; }
 .pt-jarvis small { font-size: 10px; font-weight: 600; color: var(--pt-gris); margin-top: 2px; white-space: nowrap; }
 .pt-jarvis i { position: absolute; top: 2px; left: 28px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--pt-direct); color: #fff; font: 700 10px/16px var(--pt-texte); font-style: normal; text-align: center; }
+.pt-admin { padding: 0 14px; color: #fff; text-decoration: none; border: 2px solid var(--pt-orange); } /* l'administrateur seul (18/12/2026) */
+.pt-admin i { left: auto; right: -4px; top: -4px; }
+.pt-entete:has(.pt-admin) .pt-marque { display: none; } /* de la place pour la gélule Admin */
+.pt-coach i { flex: none; }
 /* Sur le menu, le bouton flottant de JARVIS se retire : JARVIS est dans l'en-tête (comme dans le Hall, où il est dans la scène). */
 html.pt-ouvert .bouton-bug { visibility: hidden !important; }
 .pt-pieces { padding: 5px 10px; border-radius: 4px; background: var(--pt-panneau); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }

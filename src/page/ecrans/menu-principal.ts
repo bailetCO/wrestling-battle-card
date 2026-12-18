@@ -10,6 +10,8 @@ import { tracesDe } from '../traces';
 import { fenetreNouveautes, majsNonVues, noterMajsVues } from './beta';
 import { DIVISIONS } from '../classement';
 import { S, app, echap } from './commun';
+import { adminConnu } from '../admin';
+import { lirePhotosEnAttente } from '../photos';
 import { resumeDefiJour } from './defi-jour';
 import { reprendreAventure } from './monde';
 import { chiffresConnus, chiffresEnLigne } from '../en-ligne-chiffres';
@@ -122,7 +124,7 @@ export function ecranMenuPrincipal(): void {
     <header class="pt-entete">
       <span class="pt-titre pt-logo">WBC<i>.</i></span><span class="pt-marque">${echap(T.marque)}</span>
       <span class="pt-vide"></span>
-      ${htmlJarvis()}
+      ${htmlAdmin()}${htmlJarvis()}
       <a class="pt-coach" href="#profil" aria-label="Mon profil"><i>${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</i>${echap(c.coach ?? '')}</a>
       <span class="pt-pieces">${c.dollars ?? 0} <small>pièces</small></span>
     </header>
@@ -166,10 +168,29 @@ export function ecranMenuPrincipal(): void {
   const menu = app.querySelector<HTMLElement>('.pt-menu')!;
   brancher(menu, lesAlertes);
   coucherEcran(menu);
+  photosAdmin(menu);
 }
 
 // JARVIS (Corentin, 17/12/2026) : sur le menu, plus de bouton flottant qui couvre les tuiles ; il prend sa place dans
 // l'en-tête, comme un invité du plateau : son visage, son nom, « Aide · signaler », et le point rouge des messages du chat.
+// La gélule « Admin » (Corentin, 18/12/2026 : le tableau de bord avait perdu sa place visible avec l'ancien accueil) :
+// seulement pour l'administrateur reconnu sur ce téléphone ; le nombre de photos à vérifier arrive après coup.
+function htmlAdmin(): string {
+  if (!adminConnu()) return '';
+  return `<a class="pt-jarvis pt-admin" href="#tableau" aria-label="${echap(T.adminDetail)}">
+    <span><b class="pt-titre">${echap(T.admin)}</b><small data-pt-admin>${echap(T.adminDetail)}</small></span>
+  </a>`;
+}
+function photosAdmin(page: HTMLElement): void {
+  if (!adminConnu()) return;
+  void lirePhotosEnAttente().then((l) => {
+    const el = page.querySelector<HTMLElement>('[data-pt-admin]');
+    if (!l.length || !el?.isConnected) return;
+    el.textContent = nombreEnLigne(T.adminPhotos, l.length);
+    el.insertAdjacentHTML('afterend', `<i>${l.length > 9 ? '9+' : l.length}</i>`);
+  }).catch(() => {});
+}
+
 function htmlJarvis(): string {
   const n = pastilleChat();
   return `<button type="button" class="pt-jarvis" data-pt="jarvis" aria-label="JARVIS : aide, questions et signaler un problème${n ? ` (${n} nouveaux messages)` : ''}">
