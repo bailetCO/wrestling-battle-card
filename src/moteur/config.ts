@@ -5023,6 +5023,27 @@ export const REGLES = {
         champ: 28, margeEntier: 1.1, zoomHauteur: 0.46, zoomCentre: 0.78, tourVitesse: 0.35, tourDoigt: 0.012,
         detente: { ecarteBrasGauche: -0.5, ecarteBrasDroit: -0.5, tete: -0.05 } as Record<string, number>,
       },
+      // Étape 4, le teint et les couleurs (essai, Corentin, 18/12/2026) : les modèles 3D n'ont qu'une texture ; une zone se
+      // reconnaît à sa couleur d'origine (teinte en degrés, saturation et clarté de 0 à 1), puis prend la couleur choisie
+      // en gardant ses ombres (sa clarté relative). `palette` : les couleurs proposées (partagées plus tard avec Mon Club).
+      couleurs: {
+        zones: {
+          singlet: { teinte: [200, 250], saturation: [0.35, 1], clarte: [0, 0.4], reference: 0.16 },
+          bande: { teinte: [28, 45], saturation: [0.75, 1], clarte: [0.3, 0.7], reference: 0.5 },
+          chaussures: { teinte: [345, 372], saturation: [0.5, 1], clarte: [0.12, 0.55], reference: 0.36 },
+          peau: { teinte: [12, 35], saturation: [0.25, 0.85], clarte: [0.45, 0.92], reference: 0.7 },
+        } as Record<'singlet' | 'bande' | 'chaussures' | 'peau', { teinte: [number, number]; saturation: [number, number]; clarte: [number, number]; reference: number }>,
+        palette: [
+          { id: 'marine', nom: 'Marine', hex: '#16264d' }, { id: 'rouge', nom: 'Rouge', hex: '#c0262d' }, { id: 'orange', nom: 'Orange', hex: '#ff6a1a' },
+          { id: 'or', nom: 'Or', hex: '#e0a92e' }, { id: 'vert', nom: 'Vert', hex: '#1f8a4c' }, { id: 'ciel', nom: 'Ciel', hex: '#3d8bff' },
+          { id: 'violet', nom: 'Violet', hex: '#6b3fc4' }, { id: 'rose', nom: 'Rose', hex: '#e0559a' }, { id: 'noir', nom: 'Noir', hex: '#1a1a1f' },
+          { id: 'blanc', nom: 'Blanc', hex: '#f2f2f2' }, { id: 'gris', nom: 'Gris', hex: '#8a919e' }, { id: 'turquoise', nom: 'Turquoise', hex: '#1fb5b0' },
+        ],
+        teints: [
+          { id: 't1', nom: 'Très clair', hex: '#f3d2b6' }, { id: 't2', nom: 'Clair', hex: '#e3b48f' }, { id: 't3', nom: 'Mat', hex: '#c68a5e' },
+          { id: 't4', nom: 'Foncé', hex: '#8d5a3b' }, { id: 't5', nom: 'Très foncé', hex: '#5a3826' },
+        ],
+      },
       conditionSkin: 'Tu as sa carte',
       porte: 'Porté', gagne: 'Gagné', bloque: 'À gagner', mettre: 'Mettre',
       aideSkins: 'Un skin de personne réelle se gagne avec une de ses cartes. Il change ton lutteur en 3D dans le monde.',

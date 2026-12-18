@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
+import { repeindreImage, type CouleursLutteur } from '../moteur/couleurs-lutteur';
 import { chargerModeleNomme, HAUTEUR_PERSONNAGE, pantinDe, poserPantin } from './modeles';
 
 const A = REGLES.primeTime.lutteur.apercu, GARDE = REGLES.combatChrono.ecran.garde;
@@ -21,7 +22,29 @@ export interface ApercuLance {
 }
 
 /** Ouvre l'aperçu dans `conteneur` avec le modèle `nom` (null : la silhouette de secours). */
-export function lancerApercuLutteur(conteneur: HTMLElement, nom: string | null, depart: ReglagesApercu): ApercuLance {
+/** Étape 4 : repeint la texture du modèle selon le choix du joueur (sur une copie du matériau : le monde garde l'original). */
+function repeindreModele(m: THREE.Object3D, couleurs: CouleursLutteur): void {
+  m.traverse((x) => {
+    const mesh = x as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const mat = (mesh.material as THREE.MeshStandardMaterial).clone(), map = mat.map;
+    const image = map?.image as (CanvasImageSource & { width: number; height: number }) | undefined;
+    if (!map || !image?.width) return;
+    const toile = document.createElement('canvas');
+    toile.width = image.width; toile.height = image.height;
+    const ctx = toile.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.drawImage(image, 0, 0);
+    const donnees = ctx.getImageData(0, 0, toile.width, toile.height);
+    if (!repeindreImage(donnees.data, couleurs)) return;
+    ctx.putImageData(donnees, 0, 0);
+    const t = new THREE.CanvasTexture(toile);
+    t.flipY = map.flipY; t.colorSpace = map.colorSpace; t.wrapS = map.wrapS; t.wrapT = map.wrapT;
+    mat.map = t; mesh.material = mat;
+  });
+}
+
+export function lancerApercuLutteur(conteneur: HTMLElement, nom: string | null, depart: ReglagesApercu, couleurs: CouleursLutteur = {}): ApercuLance {
   const leger = !!(window as unknown as { __robot?: boolean }).__robot;
   const rendu = new THREE.WebGLRenderer({ antialias: !leger, alpha: true });
   rendu.setPixelRatio(leger ? 1 : Math.min(window.devicePixelRatio || 1, 2));
@@ -51,6 +74,7 @@ export function lancerApercuLutteur(conteneur: HTMLElement, nom: string | null, 
     if (h > 0.01) m.scale.multiplyScalar(HAUTEUR_PERSONNAGE / h);
     m.position.y = -new THREE.Box3().setFromObject(m).min.y;
     m.traverse((x) => { if ((x as THREE.Mesh).isMesh) x.frustumCulled = false; });
+    repeindreModele(m, couleurs);
     modele = m;
     poser();
     g.remove(secours);

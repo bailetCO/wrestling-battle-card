@@ -5,6 +5,7 @@
 import { NATIONS, REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, modeleApercu, tirerAleatoire, imageJoueur, imageSkin, objetPorte, objetsCasier, porterSkin, porterTenue,
   skinPorte, skinsProposes, trouverSkin, type FiltreCasier, type ObjetCasier } from '../../moteur';
 import { lireAvatar } from '../../moteur/monde';
+import type { CouleursLutteur } from '../../moteur';
 import { niveauCompte, sauver } from '../collection';
 import { jouer } from '../son';
 import { contexteSkins } from './skins';
@@ -26,7 +27,7 @@ let depuisVestiaire = false; // ouvert par le casier du Vestiaire du monde : « 
 type Cadre = 'entier' | 'zoom';
 type Pose = 'match' | 'entrainement';
 interface Apercu { charge: () => boolean; regler: (r: { cadre: Cadre; pose: Pose }) => void; arreter: () => void }
-interface ModuleApercu { lancerApercuLutteur: (c: HTMLElement, nom: string | null, r: { cadre: Cadre; pose: Pose }) => Apercu }
+interface ModuleApercu { lancerApercuLutteur: (c: HTMLElement, nom: string | null, r: { cadre: Cadre; pose: Pose }, couleurs?: CouleursLutteur) => Apercu }
 let cadre: Cadre = 'entier';
 let pose: Pose = 'match';
 let apercu: { nom: string; scene: Apercu } | null = null;
@@ -47,14 +48,16 @@ function brancherApercu(page: HTMLElement, porte: ObjetCasier | undefined): void
   hote.className = 'pt-ml-3d-hote';
   place.append(hote);
   const skin = porte?.skin ? trouverSkin(porte.skin) : undefined;
-  const nom = modeleApercu(porte, avatar(), skin?.modele);
+  const modele = modeleApercu(porte, avatar(), skin?.modele);
+  const couleurs = S.collection.couleursLutteur ?? {};
+  const nom = `${modele}|${JSON.stringify(couleurs)}`; // la scène se relance si le modèle ou les couleurs changent
   const scene = page.querySelector<HTMLElement>('.pt-ml-scene')!;
   if (apercu?.nom === nom) { apercu.scene.regler({ cadre, pose }); scene.classList.add('en-3d'); return; }
   arreterApercu();
   void chargerApercu().then((m) => {
     if (!hote?.isConnected || location.hash !== L.adresse) return;
     arreterApercu();
-    apercu = { nom, scene: m.lancerApercuLutteur(hote, nom, { cadre, pose }) };
+    apercu = { nom, scene: m.lancerApercuLutteur(hote, modele, { cadre, pose }, couleurs) };
     hote.closest('.pt-ml-scene')?.classList.add('en-3d');
   }, () => { /* pas de 3D : l'image reste */ });
   // On quitte l'écran : la 3D s'arrête.
