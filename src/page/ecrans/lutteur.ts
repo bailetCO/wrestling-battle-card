@@ -2,7 +2,7 @@
 // (maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf). Couché, en Prime Time, 4 onglets : Apparence, Tenues,
 // Célébrations, Profil. On y range ce qui existe déjà : le personnage (lutteur ou lutteuse), ses tenues, les skins des
 // personnes réelles, la carte Personnage. Règles : src/moteur/casier.ts ; textes : REGLES.primeTime.lutteur.
-import { NATIONS, REGLES, compteCasier, filtrerCasier, imageJoueur, imageSkin, objetPorte, objetsCasier, porterSkin, porterTenue,
+import { NATIONS, REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, imageJoueur, imageSkin, objetPorte, objetsCasier, porterSkin, porterTenue,
   skinPorte, skinsProposes, trouverSkin, type FiltreCasier, type ObjetCasier } from '../../moteur';
 import { lireAvatar } from '../../moteur/monde';
 import { niveauCompte, sauver } from '../collection';
@@ -17,13 +17,24 @@ const IMG = import.meta.env?.BASE_URL ?? './';
 type Onglet = (typeof L.onglets)[number]['id'];
 let onglet: Onglet = 'apparence';
 let filtre: FiltreCasier = 'tout';
+let possede = false; // étape 2 : « Possédé » (seulement ce qui est gagné) ou « Tout »
+let depuisVestiaire = false; // ouvert par le casier du Vestiaire du monde : « Retour » y ramène
+
+/** Le casier « Mes tenues » du Vestiaire (monde) ouvre Mon lutteur sur l'onglet Tenues (Corentin, 18/12/2026). */
+export function ouvrirLutteurDepuisVestiaire(): void {
+  onglet = 'tenues'; depuisVestiaire = true;
+  // Quitté autrement que par « Retour » : la prochaine ouverture depuis le menu revient au menu.
+  const sortie = () => { if (location.hash !== L.adresse) { depuisVestiaire = false; window.removeEventListener('hashchange', sortie); } };
+  window.addEventListener('hashchange', sortie);
+  location.hash = L.adresse;
+}
 
 const avatar = () => lireAvatar(S.collection.avatar) ?? 'lutteur';
 const ctx = () => contexteSkins(NOMS_MODELES_JEU);
 
 function objets(): ObjetCasier[] {
   const c = ctx();
-  return objetsCasier(S.collection.tenues, skinsProposes(c), skinPorte(S.collection.skin, c)?.id ?? null);
+  return objetsCasier(S.collection.tenues, skinsProposes(c), skinPorte(S.collection.skin, c)?.id ?? null, S.collection.casierFavoris);
 }
 
 /** L'image d'un objet : le buste du joueur dans la tenue, ou la personne du skin. */
@@ -49,16 +60,24 @@ function vueApparence(): string {
 }
 
 function vueTenues(liste: ObjetCasier[]): string {
-  const f = (['tout', 'tenues', 'personnes'] as const);
-  const nb = (x: FiltreCasier) => filtrerCasier(liste, x).length;
-  return `<div class="pt-ml-filtres" role="group">${f.map((x) => `<button type="button" aria-pressed="${x === filtre}" data-filtre="${x}">${echap(L.filtres[x])} · ${nb(x)}</button>`).join('')}</div>
-  ${filtre === 'personnes' && !nb('personnes') ? `<p class="pt-ml-bientot">${echap(L.aideSkins)}</p>` : ''}
-  <div class="pt-ml-grille">${filtrerCasier(liste, filtre).map((o) => `
-    <button type="button" class="pt-ml-objet ${o.etat}" data-objet="${o.id}" ${o.etat === 'bloque' ? 'aria-disabled="true"' : ''}>
-      <span class="pt-ml-etq">${echap(o.etat === 'porte' ? L.porte : o.etat === 'gagne' ? L.gagne : L.bloque)}</span>
-      <img src="${imageObjet(o)}" alt="">
-      <b>${echap(o.nom)}</b><small>${echap(o.condition)}</small>
-    </button>`).join('')}</div>`;
+  const f = (['tout', 'tenues', 'personnes', 'favoris'] as const);
+  const nb = (x: FiltreCasier) => filtrerCasier(liste, x, possede).length;
+  const montres = filtrerCasier(liste, filtre, possede);
+  const vide = casierVide(filtre);
+  return `<div class="pt-ml-barre-filtres">
+    <div class="pt-ml-filtres" role="group">${f.map((x) => `<button type="button" aria-pressed="${x === filtre}" data-filtre="${x}">${x === 'favoris' ? '★ ' : ''}${echap(L.filtres[x])} · ${nb(x)}</button>`).join('')}</div>
+    <div class="pt-ml-possede" role="group">${([true, false] as const).map((x) => `<button type="button" aria-pressed="${x === possede}" data-possede="${x ? 1 : 0}">${echap(x ? L.possede.possede : L.possede.tout)}</button>`).join('')}</div>
+  </div>
+  ${montres.length ? `<div class="pt-ml-grille">${montres.map((o) => `
+    <div class="pt-ml-objet ${o.etat}${o.favori ? ' favori' : ''}">
+      <button type="button" class="pt-ml-objet-main" data-objet="${o.id}" ${o.etat === 'bloque' ? 'aria-disabled="true"' : ''}>
+        <span class="pt-ml-etq">${o.etat === 'porte' ? '✓ ' : ''}${echap(o.etat === 'porte' ? L.porte : o.etat === 'gagne' ? L.gagne : L.bloque)}</span>
+        <img src="${imageObjet(o)}" alt="">
+        <b>${echap(o.nom)}</b><small>${echap(o.condition)}</small>
+      </button>
+      ${o.etat !== 'bloque' ? `<button type="button" class="pt-ml-etoile" data-favori="${o.id}" aria-pressed="${o.favori}" aria-label="${echap(o.favori ? L.retirerFavori : L.ajouterFavori)}">${o.favori ? '★' : '☆'}</button>` : ''}
+    </div>`).join('')}</div>`
+  : `<div class="pt-ml-vide"><p>${echap(vide.texte)}</p>${vide.boutique ? `<a class="pt-contour-bouton pt-titre" href="#boutique">${echap(L.boutique)} ▸</a>` : ''}</div>`}`;
 }
 
 function vueCelebrations(): string {
@@ -89,7 +108,7 @@ export function ecranLutteur(): void {
   const vue = onglet === 'apparence' ? vueApparence() : onglet === 'tenues' ? vueTenues(liste) : onglet === 'celebrations' ? vueCelebrations() : vueProfil();
   app.innerHTML = `<main class="pt-menu pt-lutteur pt-ecran" aria-label="${echap(L.titre)}">
     <header class="pt-entete">
-      <button type="button" class="pt-retour-haut" data-ml="retour">‹ Retour</button>
+      <button type="button" class="pt-retour-haut" data-ml="retour">‹ ${echap(depuisVestiaire ? L.retourVestiaire : 'Retour')}</button>
       <h1 class="pt-titre pt-av-titre">${echap(L.titre)}</h1>
       <span class="pt-vide"></span>
       <span class="pt-pieces">${S.collection.dollars ?? 0} <small>pièces</small></span>
@@ -111,7 +130,17 @@ export function ecranLutteur(): void {
   // Une image pas encore livrée : le repli (le buste), ou rien.
   page.querySelectorAll<HTMLImageElement>('img[data-repli]').forEach((img) => img.addEventListener('error', () => { if (img.src !== img.dataset.repli) img.src = img.dataset.repli!; }, { once: true }));
   page.querySelectorAll<HTMLImageElement>('img[data-cache-si-absent]').forEach((img) => img.addEventListener('error', () => img.remove(), { once: true }));
-  page.querySelector('[data-ml="retour"]')!.addEventListener('click', () => { jouer('clic'); revenir(); });
+  page.querySelector('[data-ml="retour"]')!.addEventListener('click', () => {
+    jouer('clic');
+    if (depuisVestiaire) { depuisVestiaire = false; location.hash = '#monde'; } else revenir();
+  });
+  page.querySelectorAll<HTMLElement>('[data-possede]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); possede = b.dataset.possede === '1'; ecranLutteur(); }));
+  page.querySelectorAll<HTMLElement>('[data-favori]').forEach((b) => b.addEventListener('click', () => {
+    const o = liste.find((x) => x.id === b.dataset.favori);
+    if (!o) return;
+    S.collection.casierFavoris = basculerFavori(S.collection.casierFavoris, o);
+    sauver(S.collection); jouer('pop'); ecranLutteur();
+  }));
   page.querySelectorAll<HTMLElement>('[data-onglet]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); onglet = b.dataset.onglet as Onglet; ecranLutteur(); }));
   page.querySelectorAll<HTMLElement>('[data-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); filtre = b.dataset.filtre as FiltreCasier; ecranLutteur(); }));
   page.querySelectorAll<HTMLElement>('[data-avatar]').forEach((b) => b.addEventListener('click', () => {

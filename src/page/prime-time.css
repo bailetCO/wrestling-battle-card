@@ -836,3 +836,22 @@ body .combat.pt-combat .grille .action .a-nom { font-family: var(--pt-titre); fo
 .pt-ancien .db-texte { border-radius: 4px; background: var(--pt-panneau); color: #fff; box-shadow: inset 3px 0 0 var(--pt-orange); }
 .pt-ancien .db-texte::before { border-right-color: var(--pt-panneau); }
 .pt-ancien .db-texte b { font: italic 900 16px var(--pt-titre); text-transform: uppercase; color: var(--pt-orange); }
+
+/* Mon lutteur, étape 2 : le casier (Corentin, 18/12/2026). Une rangée de filtres (Tout, Tenues, Personnes réelles,
+   ★ Favoris) et la bascule « Possédé / Tout » ; chaque objet : le bouton principal (mettre), la coche « ✓ Porté », l'étoile
+   des favoris en bas à droite ; un onglet vide propose la Boutique. */
+.pt-ml-barre-filtres { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.pt-ml-possede { display: inline-flex; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px #2a3348; }
+.pt-ml-possede button { min-height: 32px; padding: 0 12px; background: transparent; font-size: 11px; font-weight: 700; color: var(--pt-doux); }
+.pt-ml-possede button[aria-pressed='true'] { background: #fff; color: var(--pt-encre); }
+.pt-ml-objet-main { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; background: none; text-align: left; color: inherit; }
+.pt-ml-objet.bloque .pt-ml-objet-main { cursor: default; }
+.pt-ml-etoile { position: absolute; right: 4px; bottom: 4px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 3px;
+  background: var(--pt-encre); color: var(--pt-gris); font-size: 18px; line-height: 1; }
+.pt-ml-etoile[aria-pressed='true'] { color: var(--pt-orange); }
+.pt-ml-objet.favori { box-shadow: inset 0 -3px 0 var(--pt-orange); }
+.pt-ml-objet.favori.porte { box-shadow: inset 0 0 0 2px var(--pt-orange); }
+.pt-ml-objet small { padding-right: 34px; }
+.pt-ml-vide { display: grid; justify-items: start; gap: 10px; padding: 14px; border-radius: 5px; background: var(--pt-panneau-2); }
+.pt-ml-vide p { margin: 0; color: var(--pt-doux); font-size: 13px; line-height: 1.45; max-width: 46ch; }
+.pt-ml-vide .pt-contour-bouton { min-height: 40px; padding: 0 16px; }
