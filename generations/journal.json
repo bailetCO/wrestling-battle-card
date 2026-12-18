@@ -647,5 +647,6 @@
   {"id": "monlutteur-pied-lutteur-sport", "niveau": "pied-lutteur-sport", "fichier": "generations/mon-lutteur/pied-lutteur-sport.png", "date": "2026-12-18T00:39"},
   {"id": "monlutteur-pied-lutteuse-aventure", "niveau": "pied-lutteuse-aventure", "fichier": "generations/mon-lutteur/pied-lutteuse-aventure.png", "date": "2026-12-18T00:43"},
   {"id": "monlutteur-pied-lutteuse-beach", "niveau": "pied-lutteuse-beach", "fichier": "generations/mon-lutteur/pied-lutteuse-beach.png", "date": "2026-12-18T00:47"},
-  {"id": "monlutteur-pied-lutteuse-sport", "niveau": "pied-lutteuse-sport", "fichier": "generations/mon-lutteur/pied-lutteuse-sport.png", "date": "2026-12-18T00:45"}
+  {"id": "monlutteur-pied-lutteuse-sport", "niveau": "pied-lutteuse-sport", "fichier": "generations/mon-lutteur/pied-lutteuse-sport.png", "date": "2026-12-18T00:45"},
+  {"id": "monlutteur-celebration-victoire-appel", "niveau": "celebration-victoire-appel", "fichier": "generations/mon-lutteur/celebration-victoire-appel.png", "date": "2026-12-18T00:54"}
 ]
