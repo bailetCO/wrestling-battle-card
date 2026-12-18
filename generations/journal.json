@@ -638,5 +638,6 @@
   {"id": "menu-carte-direct", "niveau": "carte-direct", "fichier": "generations/menu-prime-time/carte-direct.png", "date": "2026-12-17T20:39"},
   {"id": "menu-carte-duel-ligne", "niveau": "carte-duel-ligne", "fichier": "generations/menu-prime-time/carte-duel-ligne.png", "date": "2026-12-17T20:39"},
   {"id": "menu-carte-nexus", "niveau": "carte-nexus", "fichier": "generations/menu-prime-time/carte-nexus.png", "date": "2026-12-17T20:39"},
-  {"id": "menu-banniere-boutique", "niveau": "banniere-boutique", "fichier": "generations/menu-prime-time/banniere-boutique.png", "date": "2026-12-17T21:03"}
+  {"id": "menu-banniere-boutique", "niveau": "banniere-boutique", "fichier": "generations/menu-prime-time/banniere-boutique.png", "date": "2026-12-17T21:03"},
+  {"id": "menu-premier-lancement", "niveau": "premier-lancement", "fichier": "generations/menu-prime-time/premier-lancement.png", "date": "2026-12-17T21:03"}
 ]
