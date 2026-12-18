@@ -1620,3 +1620,7 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Provocation, précision de Corentin (18/12)** : on ne défend pas pendant sa provocation, sauf si l'on touche une autre action : elle
   l'interrompt et part aussitôt (le Sprawl au signal défend donc encore). Le gain de Grande Prise n'est donné que si elle va au bout.
 
+- **Erreur réparée (18/12, signalée par Corentin sur iPhone)** : le bouton Provocation ne se touchait pas, le joystick s'activait à la place.
+  La zone du joystick (`.tl-manche`, 46 % de la largeur, 72 % de la hauteur) passait par-dessus : elle vient après le haut de l'écran
+  dans la page. Réparation : `.tl-haut { z-index: 2 }`. **Leçon** : mes essais au robot utilisaient le clavier (touche G), jamais le
+  doigt ; tout nouveau bouton se vérifie avec un vrai toucher (`p.tap`) et `elementFromPoint` à sa place.

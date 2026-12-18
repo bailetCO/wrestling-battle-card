@@ -320,3 +320,6 @@ html.tl-ouvert #tourner { display: none !important; }
 .tl:not([data-choix="reflexe"]) #ouvrir-prises { display: none; }
 .tl[data-choix="reflexe"] #ouvrir-prises { display: block; }
 @media (max-height: 400px) { .tl-fiche-prise { font-size: 13px; } }
+/* Le haut de l'écran passe au-dessus de la zone du joystick (elle monte jusque sous les licences) : le bouton Provocation se touche.
+   Le haut ne prend pas les doigts lui-même, seuls ses boutons les prennent. */
+.tl-haut { z-index: 2; }
