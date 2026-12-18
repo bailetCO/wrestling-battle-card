@@ -42,14 +42,16 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
 
 ### Étape A : avant de s'inscrire (1 à 2 semaines)
 - [ ] Relire son **contrat de travail** (clause d'exclusivité ?). En cas de doute, demander l'accord écrit de l'employeur.
-- [ ] Regarder son **revenu fiscal de référence** (avis d'impôt 2025 sur les revenus 2024 ; avis 2026 si la création a lieu en 2027) : il conditionne le versement libératoire. [À COMPLÉTER, hors dépôt]
+- [ ] Regarder son **revenu fiscal de référence 2025** (avis d'impôt reçu en 2026, case « revenu fiscal de référence ») :
+  pour opter en 2027, il doit être **inférieur à 29 579 € par part**. Le chiffre reste hors du dépôt. [À COMPLÉTER]
 - [ ] Coaching de lutte : Corentin a un **brevet fédéral 2e degré (BF2) Lutte et disciplines associées** (18/12/2026).
   Un brevet fédéral sert à encadrer dans un club de la fédération, en principe **bénévolement** ; il ne figure pas
   parmi les diplômes qui donnent la carte professionnelle (BPJEPS, DEJEPS, CQP…). Donc pas de coaching **payé** en
   micro-entreprise pour l'instant, sauf confirmation contraire (fédération, service des sports de la Collectivité).
   Pistes : passer le BPJEPS Lutte (une équivalence ou une VAE existe peut-être grâce au BF2), ou garder le coaching
   bénévole au club.
-- [ ] Choisir la **date de création** : en décembre, la CFAE de l'année serait peut-être exonérée (à confirmer), mais le versement libératoire se joue alors sur le RFR 2024 ; en janvier 2027, première CFAE au 31 mars 2028 (à confirmer).
+- [x] Date de création : **janvier 2027** (décision de Corentin, 18/12/2026). Demander à la CEM si la CFAE 2027 est due
+  dès le 31 mars 2027 ou seulement l'année suivante.
 - [ ] Prendre rendez-vous à la **CEM** et à la **CPS** (questions en partie 5).
 - [ ] Choisir une **adresse professionnelle** affichable (Apple, Google, mentions légales) : domiciliation ou boîte postale ? [À COMPLÉTER]
 - [ ] Ouvrir un **compte bancaire dédié** (obligatoire au-delà de 10 000 € de chiffre d'affaires deux années de suite ; conseillé dès le début).
@@ -75,6 +77,19 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
 - [ ] Tenir un **livre des recettes** (date, client ou plateforme, montant, moyen de paiement) et, pour les objets, un **registre des achats**.
 - [ ] Ne compter que l'argent **réellement reçu** (ce qu'Apple, Google ou Xsolla versent, après leur commission ❓ à confirmer : brut ou net ?).
 - [ ] Chaque année : **CFAE avant le 31 mars** ; déclaration de revenus en mai (chiffre d'affaires à reporter même avec le versement libératoire).
+
+### Versement libératoire : est-ce intéressant pour Corentin ? (18/12/2026)
+
+- Corentin est salarié à temps plein depuis décembre 2026. Avec un salaire de ce niveau, une personne seule est en
+  général dans la **tranche à 11 %**, voire 30 % si la micro-entreprise rapporte bien.
+- Sans versement libératoire, l'impôt sur la micro-entreprise vaut environ : vente 29 % du CA × 11 % ≈ **3,2 %**,
+  services commerciaux 50 % × 11 % ≈ **5,5 %**, activités libérales 66 % × 11 % ≈ **7,3 %** (beaucoup plus à 30 %).
+- Avec le versement libératoire : **1 %**, **1,7 %**, **2,2 %**. → **Il est avantageux**, à faire confirmer par le
+  comptable.
+- **Attention aux années suivantes** : le droit se recalcule chaque année sur l'avant-dernière année. 2028 → revenus
+  2026 (un seul mois de salaire, a priori bon). 2029 → revenus 2027 (une année pleine de salaire + la micro-entreprise) :
+  si cela dépasse le seuil (≈ 29 600 € par part), le versement libératoire **s'arrête** automatiquement et l'impôt
+  repasse au barème. Le prévoir dans le budget.
 
 ## 4. Coûts et délais (estimation)
 
