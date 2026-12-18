@@ -3311,6 +3311,29 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     (le partenaire attaque) ; le bord du tapis. Le partenaire attend que le joueur réussisse ; les gestes du joueur passent à coup
     sûr, l'attaque du partenaire est bloquée ; le chrono ne descend pas et l'entraînement ne se gagne pas. Un retournement raté ne
     bloque pas : on reprend l'attaque. On peut le passer. Règles : `src/moteur/tapis-libre-guide.ts`.
+  - **Le style Réflexe** (Corentin, 18/12/2026 ; étape 1 : le combat debout ; chiffres : `REGLES.combat3d.tapisLibre.reflexe`). Un
+    **troisième style** à côté de la lutte libre et du Folkstyle, qui ne changent pas. On s'inspire du fonctionnement d'un combat de
+    référence (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`), jamais de ses visuels, de ses noms ni de ses sons. Choix de Corentin (QCM) :
+    8 boutons ; on garde l'endurance, la Grande Prise et le conseil d'une ligne ; le sol en option.
+    - **Le combat** : 2 périodes de 2 minutes, 10 points d'écart, les points de la lutte libre. Compte à rebours 3, 2, 1 au départ.
+      Après une amenée, **pas de sol** : les points, puis retour au centre en marchant (le sol s'activera en option, étape 3).
+    - **Huit boutons toujours là** : Double jambe et Sprawl (les deux gros), Tête (tête claquée au contact, tirade de bras d'un peu plus
+      loin), Feinte, Simple jambe, Cheville, Projection (la suivante de la liste, la ceinture arrière dans le dos, la Grande Prise),
+      Main posée. Notre propre disposition (deux rangées, les gros sous le pouce), pas celle du jeu de référence.
+    - **La barre d'équilibre au centre du jeu** : sur un adversaire en équilibre qui ne vient pas, une attaque passe mal (sa chance de
+      base × 0,4) ; elle passe mieux s'il avance, bien mieux barre basse. On prépare (Tête, Feinte), puis on attaque.
+    - **La cheville** (nouvelle prise, 2 points) demande un angle : il avance sur nous, il est ouvert, ou sa barre est sous 60. En
+      attendant sa prise filmée, elle joue la scène de la simple jambe.
+    - **Le jeu dit pourquoi** : un bouton touché au mauvais moment répond « Trop loin », « Trop près » ou « Pas d'angle », avec une
+      ligne qui dit quoi faire. Une attaque prise : « Trop tôt » (avec le temps d'avance), « Mauvais bouton » ou « Pas de sprawl ».
+    - **La défense est un réflexe** : quand il attaque, le bon bouton s'entoure de blanc (Sprawl contre les jambes, Main posée contre
+      une projection) ; dans les 0,42 dernières secondes de son élan, le signal **« Maintenant »** s'allume : le bon bouton à ce
+      moment-là arrête l'attaque. Trop tôt : elle passe mieux. Tout à la fin de la fenêtre : défense parfaite, pas de point, mais
+      l'attaquant est grand ouvert. Les élans sont 1,5 fois plus longs pour qu'on voie l'attaque partir.
+    - **Une attaque arrêtée se paie** : l'attaquant reste ouvert 1,9 s et ne peut plus attaquer pendant ce temps (il peut défendre).
+      L'ordinateur en profite plus ou moins vite selon son niveau. Attaquer sans arrêt ne gagne donc pas (robots, tests).
+    - À venir : commandes (joystick, dispositions), sol en option, ordinateur en 13 niveaux, bouton Provocation, glossaire des prises.
+      La main posée et la cheville n'ont pas encore de prise filmée.
   - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
     de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
     fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que

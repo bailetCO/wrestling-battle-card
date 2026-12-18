@@ -278,6 +278,22 @@ QCM : périodes courtes 1 min 30 / 1 min / 1 min ; sol complet : échappement 1,
 contrôle ; tirage au sort pour le choix de la position ; toute amenée à 3 points, la projection met tout de suite en danger). Dans le
 même moteur (`mode: 'folk'`), chiffres dans `REGLES.combat3d.tapisLibre.folk`. Ensuite : les cartes, le monde, le son, le jeu en ligne.
 
+### Le style Réflexe (18/12/2026) : un nouveau système de combat, base des styles traditionnels
+
+Demande : `docs/monde-ouvert/prompt-tapis-libre-nouveau-combat.md` ; analyse : `docs/studio/ANALYSE-COMBAT-REFERENCE.md` (branche
+`claude/mon-lutteur`). Choix de Corentin (QCM du 18/12) : troisième style à côté des deux autres ; 8 boutons ; on garde l'endurance, la
+Grande Prise, le conseil d'une ligne ; le sol en option ; on commence par le combat debout.
+
+1. **Le combat debout** : fait le 18/12 (maquette 8, https://claude.ai/artifact/BqJsbDmLo5aBAstSDc2cw3), à essayer sur iPhone.
+2. Les commandes : joystick qui suit le pouce ou fixe, deux dispositions de boutons.
+3. Le sol en option et les points (avec les vidéos du sol).
+4. L'ordinateur en 13 niveaux, une phrase par niveau.
+5. Le bouton Provocation.
+6. Le glossaire des prises, avec « Essayer » contre un mannequin.
+7. Ensuite : lutte libre, Folkstyle et les autres styles posés sur ce moteur.
+
+À filmer en plus : la cheville et la main posée (gestes provisoires).
+
 ### Fiche de tournage : les gestes au sol du Tapis Libre (17/12/2026, à filmer par Corentin)
 
 Mêmes conditions qu'au lot 1 : deux téléphones en même temps (un de profil, un de face), sur le tapis, **celui qui agit est en blanc**,

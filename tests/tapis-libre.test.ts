@@ -745,3 +745,14 @@ test('Réflexe, robots : préparer puis attaquer et défendre au signal gagne ; 
   // Un combat se termine toujours.
   for (const nom of Object.keys(ROBOTS).filter((x) => x.startsWith('reflexe'))) { const b = combatRobot(nom, 1, 5, 1 / 20, 'reflexe'); assert.ok(b.dureeS < 900, nom); }
 });
+test('Réflexe : le conseil d’une ligne dit de préparer, puis d’attaquer quand sa barre est basse, et quel bouton défend', async () => {
+  const { conseilReflexe } = await import('../src/moteur/tapis-libre');
+  const h = toujours(0.5);
+  assert.equal(conseilReflexe(faceR(5), 0).phrase, 'Approche-toi');
+  assert.equal(conseilReflexe(faceR(2.4), 0).bouton, 'feinte'); assert.equal(conseilReflexe(faceR(1.2), 0).bouton, 'tete');
+  const e = faceR(1.6); e.l[1].equilibre = 40; assert.deepEqual(conseilReflexe(e, 0), { bouton: 'double', phrase: 'Sa barre est basse : attaque !' });
+  const loin = faceR(2.35); loin.l[1].equilibre = 40; assert.equal(conseilReflexe(loin, 0).bouton, 'simple');
+  const d = faceR(1.6); geste(d, 0, 'double-jambe', h); assert.equal(conseilReflexe(d, 1).bouton, 'sprawl');
+  const p = faceR(1.2); geste(p, 0, 'bras-roule', h); assert.equal(conseilReflexe(p, 1).bouton, 'main');
+  const r = faceR(1.6); r.l[0].repli = 1; assert.equal(conseilReflexe(r, 0).bouton, null); assert.match(conseilReflexe(r, 0).phrase, /arrêtée/);
+});

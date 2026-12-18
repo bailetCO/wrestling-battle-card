@@ -1471,3 +1471,26 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Règle de Corentin : Or & Émail seulement pendant le mode histoire, Prime Time partout ailleurs, le Nexus garde son style.
   Plan pour une nouvelle discussion : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md` (ordre : boosters et récompenses, fenêtres
   communes, puis tous les écrans).
+
+### 18/12/2026 — Tapis Libre : le style Réflexe, étape 1 (le combat debout)
+
+- Demande venue de la discussion « Prime Time partout » : un nouveau système de combat d'après l'analyse d'un jeu de référence
+  (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`). Choix de Corentin par QCM : troisième style à côté, 8 boutons, endurance, Grande Prise et
+  conseil gardés, sol en option, combat debout d'abord.
+- **Façon de faire** : le style est un `Mode` de plus (`'reflexe'`) dans `src/moteur/tapis-libre.ts`, pas un second moteur. Tout ce qui
+  le distingue est gardé derrière `e.mode === 'reflexe'` et chiffré dans `REGLES.combat3d.tapisLibre.reflexe`. Les 71 tests de la lutte
+  libre et du Folkstyle passent sans retouche.
+- **Erreur évitée** : une prise nouvelle (la cheville) ajoutée à `C.attaques` aurait cassé les tests qui parcourent `ATTAQUES` (chaque
+  prise doit avoir ses scènes filmées). Elle vit dans `reflexe.attaques`, avec `reflexe.clips` pour la scène jouée en attendant ; les
+  écrans passent par `attaqueDe(id)` au lieu de lire `C.attaques`.
+- **Ce que les robots ont appris** : avec des élans plus longs, attaquer sans arrêt était la meilleure défense (l'attaque de l'autre
+  n'avait jamais le temps de partir : 100 % de victoires). Réparation : une attaque arrêtée laisse l'attaquant ouvert et sans attaque
+  1,9 s (`repli` : il peut défendre), et l'ordinateur punit. La défense parfaite ne donne pas de point : un mur qui ne fait que
+  défendre gagnait 80 % au niveau 3 avec des contres à 2 points.
+- **Point fragile** : la cheville répétée gagne encore 60 % au niveau 2 (30 combats) ; un débutant fait jeu égal au niveau 1. À revoir
+  avec les 13 niveaux (étape 4). La cheville et la main posée n'ont pas de prise filmée.
+- Séance iPhone (10 min), maquette 8 : choisir « Réflexe » ; le compte à rebours ; toucher Projection de loin (« Trop loin ») ;
+  Feinte puis Double jambe quand sa barre est rouge ; attendre son attaque et toucher Sprawl au signal « Maintenant » ; toucher Sprawl
+  trop tôt exprès (« Trop tôt ») ; attaquer deux fois de suite (la 2e ne part pas : attaque arrêtée) ; les 8 boutons tombent-ils
+  bien sous le pouce ? ; vérifier que Lutte libre et Folkstyle n'ont pas changé.
+

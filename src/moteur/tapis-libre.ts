@@ -196,6 +196,26 @@ export function signalDefense(e: EtatTapis, j: Qui): { bouton: 'sprawl' | 'main'
   return { bouton: A.famille === 'jambes' ? 'sprawl' : 'main', maintenant: reste <= RX.fenetreS, reste };
 }
 
+/** Style Réflexe : le bouton conseillé parmi les huit, et la phrase d'une ligne. */
+export function conseilReflexe(e: EtatTapis, j: Qui): { bouton: BoutonReflexe | null; phrase: string } {
+  const l = e.l[j], lui = e.l[autre(j)], d = distance(e), rien = (phrase: string) => ({ bouton: null, phrase });
+  if (e.phase !== 'debout') return rien('');
+  const s = signalDefense(e, j);
+  if (s) return { bouton: s.bouton, phrase: s.bouton === 'sprawl' ? 'Il attaque : Sprawl au signal' : 'Projection : Main posée au signal' };
+  if (l.fige > 0 || l.geste) return rien('');
+  if (l.repli > 0) return rien('Ton attaque est arrêtée : défends, puis repars');
+  if (margeBord(l) < C.conseil.bordM) return rien('Attention au bord : reviens vers le centre');
+  if (grandePrete(l)) return d <= ATT[C.boutons.grande].portee[1] ? { bouton: 'projection', phrase: 'Grande Prise : vas-y !' } : rien('Grande Prise prête : viens au contact');
+  if (zoneEndurance(l.endurance) === 'rouge') return rien('Tu es épuisé : recule et souffle');
+  if (d > C.boutons.feinteM) return rien('Approche-toi');
+  if (lui.ouvert > 0 || lui.fige > 0 || lui.equilibre < RX.angle.equilibre) {
+    if (lui.ouvert > 0 && lui.dos && d <= ATT[C.boutons.apresTirade].portee[1]) return { bouton: 'projection', phrase: 'Passe dans son dos !' };
+    if (d <= ATT['double-jambe'].portee[1]) return { bouton: 'double', phrase: 'Sa barre est basse : attaque !' };
+    return { bouton: 'simple', phrase: 'Sa barre est basse : attaque !' };
+  }
+  return d <= RX.contactM + 0.3 ? { bouton: 'tete', phrase: 'Tire sa tête pour faire baisser sa barre' } : { bouton: 'feinte', phrase: 'Feinte pour faire baisser sa barre' };
+}
+
 // ---------- Les conseils ----------
 export type Couleur = 'vert' | 'orange' | 'rouge' | 'gris';
 export interface Conseil {

@@ -55,6 +55,18 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     <button type="button" class="tl-geste tl-def tl-expert" data-geste="post" style="--a:124;--r:2"><span>Bloquer</span></button>
     <button type="button" class="tl-geste tl-def tl-expert" data-geste="sprawl" style="--a:146;--r:2"><span>Sprawl</span></button>
   </div>
+  <!-- Style Réflexe : huit boutons toujours là. En bas, les deux gros (Double jambe, Sprawl) ; le signal « Maintenant » au-dessus. -->
+  <div class="tl-reflexe" id="gestes-r" role="group" aria-label="Gestes">
+    <p class="tl-maintenant" id="maintenant" aria-live="assertive"><strong>Maintenant !</strong><em id="maintenant-bouton"></em></p>
+    <button type="button" class="tl-geste" data-r="tete"><u></u><span>Tête</span></button>
+    <button type="button" class="tl-geste" data-r="feinte"><u></u><span>Feinte</span></button>
+    <button type="button" class="tl-geste" data-r="projection" id="projection-r"><i></i><u></u><span>Projection</span></button>
+    <button type="button" class="tl-geste tl-def" data-r="main"><u></u><span>Main posée</span></button>
+    <button type="button" class="tl-geste" data-r="cheville"><u></u><span>Cheville</span></button>
+    <button type="button" class="tl-geste" data-r="simple"><u></u><span>Simple jambe</span></button>
+    <button type="button" class="tl-geste tl-gros tl-def" data-r="sprawl"><u></u><span>Sprawl</span></button>
+    <button type="button" class="tl-geste tl-gros" data-r="double"><u></u><span>Double jambe</span></button>
+  </div>
   <div class="tl-sol" id="sol" role="group" aria-label="Au sol">
     <div class="tl-jauge" id="jauge" aria-hidden="true"><u id="jauge-zone"></u><b id="jauge-coeur"></b><i id="jauge-curseur"></i></div>
     <button type="button" class="tl-geste tl-gros tl-sol-bouton" id="sol-bouton"><span>Retourner</span></button>
@@ -67,7 +79,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     <p class="tl-sur" id="sur">Lutte libre</p>
     <h1 id="titre">Tapis Libre</h1>
     <p class="tl-texte" id="texte"></p>
-    <div class="tl-choix tl-deux tl-modes" id="modes" role="group" aria-label="Les règles"></div>
+    <div class="tl-choix tl-modes" id="modes" role="group" aria-label="Les règles"></div>
     <div class="tl-reglages">
       <div><p class="tl-etiquette" id="nom-niveau">L’ordinateur</p><div class="tl-choix" id="niveaux" role="group" aria-labelledby="nom-niveau"></div></div>
       <div><p class="tl-etiquette" id="nom-defense">Ta défense</p><div class="tl-choix tl-deux" id="defenses" role="group" aria-labelledby="nom-defense"></div></div>
@@ -91,6 +103,17 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Au sol.</b> Touche quand le curseur passe dans la zone dorée. Dessus : tu le retournes (2 points). Dessous : tu te relèves.</li>
       <li><b>Le tapis.</b> Un pied hors du cercle rouge : 1 point pour l’autre. 30 secondes sans attaquer : passivité.</li>
       <li><b>La Grande Prise.</b> Sa jauge monte avec tes réussites. Pleine : ta projection passe à coup sûr, 5 points.</li>
+    </ul>
+    <ul id="regles-reflexe" hidden>
+      <li><b>Le combat.</b> Deux périodes de 2 minutes. 10 points d’écart : victoire tout de suite.</li>
+      <li><b>Sa barre.</b> Au-dessus de chaque lutteur, la barre d’équilibre. Pleine, il tient debout : ton attaque passe mal. Fais-la baisser, puis attaque.</li>
+      <li><b>Tête et Feinte.</b> Tête : tu tires sa tête, de près. Feinte : de plus loin, il « mord ». Les deux font baisser sa barre.</li>
+      <li><b>Les jambes.</b> Double jambe à longueur de bras, Simple jambe d’un peu plus loin, Cheville quand il avance sur toi : 2 points.</li>
+      <li><b>Projection.</b> Au contact : 4 points. Presque jamais sur une barre pleine.</li>
+      <li><b>La défense.</b> Il attaque : attends le signal <em class="o">« Maintenant »</em>. Sprawl contre les jambes, Main posée contre une projection. Trop tôt, ça ne marche pas.</li>
+      <li><b>Attaque arrêtée.</b> Celui qui se fait arrêter reste ouvert un instant et ne peut plus attaquer : à l’autre d’en profiter.</li>
+      <li><b>Le jeu te dit pourquoi.</b> « Trop loin », « Pas d’angle », « Trop tôt » : lis la ligne du dessous, elle dit quoi faire.</li>
+      <li><b>Le tapis.</b> Après une amenée, on revient au centre. Un pied hors du cercle rouge : 1 point pour l’autre. Sans attaquer : passivité.</li>
     </ul>
     <ul id="regles-folk" hidden>
       <li><b>Le combat.</b> Trois périodes : 1 min 30, 1 min, 1 min. 15 points d’écart : victoire tout de suite. Un tombé : victoire aussi.</li>

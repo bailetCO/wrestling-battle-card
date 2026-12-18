@@ -259,3 +259,26 @@ html.tl-ouvert #tourner { display: none !important; }
 /* Premier lancement (17/12/2026) : « Passer l'étape » à gauche de « Passer le tuto », dans la bulle de Cocoach. */
 .tl-guide #guide-etape { right: 118px; }
 .tl-guide #guide-etape[hidden] { display: none; }
+
+/* Le style Réflexe (18/12/2026) : huit boutons toujours là, en deux rangées ; les deux gros en bas à droite, sous le pouce. */
+.tl-reflexe { position: absolute; right: calc(14px + var(--d)); bottom: calc(12px + var(--b)); display: grid; grid-template-columns: repeat(4, auto); justify-items: center; align-items: end; gap: 9px 10px; transition: opacity .18s; }
+.tl-reflexe .tl-geste { position: relative; width: 58px; height: 58px; }
+.tl-reflexe .tl-gros { width: 78px; height: 78px; }
+.tl-reflexe .tl-geste span { font-size: 11.5px; padding: 0 3px; text-wrap: balance; }
+.tl-reflexe .tl-gros span { font-size: 13.5px; }
+.tl-reflexe .tl-def { background: linear-gradient(#2a7a8c, #0c3a4a) padding-box, var(--serti) border-box; }
+.tl-reflexe #projection-r > i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#ffd166 var(--grande, 0%), transparent 0); opacity: .45; pointer-events: none; }
+.tl-reflexe #projection-r.prete { box-shadow: var(--relief), var(--tranche), 0 0 0 4px #ffd166, 0 0 18px 6px rgba(255, 209, 102, .85); }
+.tl:not([data-style="reflexe"]) .tl-reflexe, .tl[data-style="reflexe"] .tl-gestes { display: none; }
+.tl[data-mode="sol"] .tl-reflexe { opacity: 0; pointer-events: none; visibility: hidden; }
+.tl[data-mode="scene"] .tl-reflexe, .tl:not([data-etape="combat"]) .tl-reflexe, .tl.cinema .tl-reflexe { opacity: 0; pointer-events: none; }
+/* Le signal de défense : une plaque au-dessus des boutons, le temps de la fenêtre. */
+.tl-maintenant { position: absolute; right: 0; bottom: calc(100% + 10px); margin: 0; display: grid; justify-items: center; gap: 1px; padding: 6px 18px 7px; border: 3px solid transparent; border-radius: 16px; background: linear-gradient(#0f6a7c, #083845) padding-box, var(--serti) border-box; box-shadow: 0 0 22px 6px rgba(255, 209, 102, .75); white-space: nowrap; pointer-events: none; opacity: 0; scale: .8; transform-origin: 100% 100%; transition: opacity .06s, scale .06s; }
+.tl-maintenant strong { font: 800 22px/1 var(--police); letter-spacing: .05em; text-transform: uppercase; color: #ffd166; text-shadow: var(--contour); }
+.tl-maintenant em { font: 800 13px/1 var(--police); font-style: normal; letter-spacing: .03em; }
+.tl.maintenant .tl-maintenant { opacity: 1; scale: 1; }
+/* Le conseil d'une ligne se range entre le joystick et les boutons. */
+.tl[data-style="reflexe"]:not([data-mode="sol"]) .tl-aide { left: 37%; max-width: 30%; }
+/* Le compte à rebours et les messages d'échec : au centre, comme les annonces. */
+.tl-annonce[data-ton="rebours"] strong { font-size: 76px; color: #ffd166; }
+@media (max-height: 360px) { .tl-reflexe { scale: .9; transform-origin: 100% 100%; } }
