@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { REGLES, compteCasier, filtrerCasier, objetPorte, objetsCasier, trouverSkin, type Skin } from '../src/moteur';
+import { REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, lireFavorisCasier, objetPorte, objetsCasier, trouverSkin, type Skin } from '../src/moteur';
 
 const L = REGLES.primeTime.lutteur;
 const lire = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
@@ -50,4 +50,49 @@ test('l’écran est branché : adresse, Prime Time couché, entrée par le rond
 test('le Menu du mode histoire ouvre la Pause, qui mène au menu Prime Time', () => {
   assert.match(lire('page/ecrans/monde.ts'), /\[data-menus\][^\n]*ouvrirPause\(pauseDuMonde\(\)\)/);
   assert.match(lire('page/pause.ts'), /ouvrirMenuPrincipal\(\)/);
+});
+
+// Étape 2, le casier (Corentin, 18/12/2026) : Possédé / Tout, coche, favoris rangés en premier, onglet vide → Boutique,
+// le casier du Vestiaire ouvre Mon lutteur.
+const deux = { debloquees: ['aventure', 'sport'] as const, portee: 'aventure' as const, aAnnoncer: [] };
+
+test('les favoris passent en tête du casier, dans l’ordre du casier, et ont leur filtre', () => {
+  const o = objetsCasier({ ...deux, debloquees: [...deux.debloquees] }, [cocoach], null, ['skin-cocoach', 'tenue-sport']);
+  assert.deepEqual(o.slice(0, 2).map((x) => x.id), ['tenue-sport', 'skin-cocoach']);
+  assert.deepEqual(filtrerCasier(o, 'favoris').map((x) => x.id), ['tenue-sport', 'skin-cocoach']);
+  assert.ok(o.slice(2).every((x) => !x.favori));
+});
+
+test('« Possédé » ne garde que ce qui est gagné, quel que soit le filtre', () => {
+  const o = objetsCasier({ ...deux, debloquees: [...deux.debloquees] }, [cocoach], null);
+  assert.equal(filtrerCasier(o, 'tout', true).length, 3);
+  assert.equal(filtrerCasier(o, 'tenues', true).length, 2);
+  assert.ok(filtrerCasier(o, 'tout', true).every((x) => x.etat !== 'bloque'));
+});
+
+test('l’étoile ajoute ou retire un favori ; un objet à gagner ne peut pas en devenir un', () => {
+  const o = objetsCasier({ ...deux, debloquees: [...deux.debloquees] }, [], null);
+  const sport = o.find((x) => x.tenue === 'sport')!, bloque = o.find((x) => x.etat === 'bloque')!;
+  assert.deepEqual(basculerFavori(undefined, sport), ['tenue-sport']);
+  assert.deepEqual(basculerFavori(['tenue-sport'], sport), []);
+  assert.deepEqual(basculerFavori([], bloque), []);
+});
+
+test('un onglet vide dit pourquoi, et propose la Boutique sauf pour les favoris', () => {
+  assert.deepEqual(casierVide('favoris'), { texte: L.vide.favoris, boutique: false });
+  assert.equal(casierVide('personnes').boutique, true);
+  assert.equal(casierVide('tout').boutique, true);
+});
+
+test('la sauvegarde des favoris ne garde que des identifiants sains, sans doublon', () => {
+  assert.deepEqual(lireFavorisCasier(['tenue-sport', 'tenue-sport', 'skin-cocoach', 42, '<img>', 'autre-x']), ['tenue-sport', 'skin-cocoach']);
+  assert.deepEqual(lireFavorisCasier('nope'), []);
+  assert.match(lire('page/collection.ts'), /c\.casierFavoris = lireFavorisCasier\(b\.casierFavoris\)/);
+});
+
+test('le casier « Mes tenues » du Vestiaire ouvre Mon lutteur sur Tenues, et « Retour » y ramène', () => {
+  assert.match(lire('page/ecrans/monde.ts'), /function fenetreTenues\(\) \{\n  if \(!couche\) return;\n  oterPetite\(\);\n  ouvrirLutteurDepuisVestiaire\(\);/);
+  const page = lire('page/ecrans/lutteur.ts');
+  assert.match(page, /onglet = 'tenues'; depuisVestiaire = true;/);
+  assert.match(page, /if \(depuisVestiaire\) \{ depuisVestiaire = false; location\.hash = '#monde'; \}/);
 });

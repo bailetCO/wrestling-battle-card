@@ -1707,6 +1707,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   de l'arbitre provisoire) et y revient. Un tombé pendant un essai ne finit rien : on recommence à la même place. Le glossaire ne
   couvre pas encore la Provocation.
 
+### 18/12/2026 — Mon lutteur, étape 2 : le casier
+- QCM : le Vestiaire du monde ouvre Mon lutteur (un seul casier dans le jeu) ; les favoris sont rangés en premier.
+- Le casier du Vestiaire était une fenêtre à part (monde.ts, `fenetreTenues`) : remplacée par l'ouverture de Mon lutteur,
+  avec un « Retour au Vestiaire » qui s'efface si le joueur part autrement (écoute `hashchange`).
+- Un objet du casier est devenu un cadre qui tient deux boutons (mettre, étoile) : un bouton dans un bouton n'est pas permis.
+
 
 - **Le Réflexe dans le Nexus (18/12, demande de Corentin)** : troisième mode du stand du Tapis Libre, cité dans sa fiche et par Darius.
   Règle nouvelle de la fiche d'un stand : au-delà de trois modes, ils passent en menu glissant (deux visibles et le bord du suivant,
