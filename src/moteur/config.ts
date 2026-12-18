@@ -4814,6 +4814,8 @@ export const REGLES = {
       ] as readonly { id: 'jamais' | 'fan' | 'proches' | 'combat' | 'lutte' | 'lutteur'; titre: string; ligne: string; niveau: number; court: boolean }[],
       recompense: { pieces: 50, booster: 'classique' as const, titre: 'Ton premier entraînement' },
       fin: { sur: 'Premier entraînement', titre: 'Tu es prêt !', bouton: 'On lutte !' },
+      // Illustrations du lot menu-prime-time (18/12/2026) : Darius derrière la question, Cocoach derrière la fin.
+      image: 'prime-time/premier-lancement', imageFin: 'prime-time/premier-match',
       // Le rappel des commandes, à la fin du premier entraînement.
       commandes: [
         { geste: 'Pouce gauche', texte: 'Glisse pour te déplacer' },
@@ -4843,6 +4845,8 @@ export const REGLES = {
         { id: 'gagner', nom: 'À gagner' },
       ] as readonly { id: 'une' | 'jour' | 'boosters' | 'objets' | 'buffs' | 'pieces' | 'champions' | 'mercato' | 'gagner'; nom: string }[],
       sections: { '.boutique-jour': 'jour', '[data-boutique-objets]': 'objets', 'section.bloc.boutique': 'boosters', '.boutique-buffs': 'buffs', '.boutique-pieces': 'pieces', '.boutique-champions': 'champions', '.boutique-transferts': 'mercato' } as Record<string, string>,
+      // La bannière d'« À la une » (illustration du lot, 18/12/2026) : cachée quand le Marché de Noël est ouvert à sa place.
+      banniere: { image: 'prime-time/banniere-boutique', etiquette: 'Chaque jour', titre: 'Nouveautés en boutique', ligne: 'Une offre du jour, des objets qui changent, des boosters à ouvrir.', bouton: 'Voir les boosters' },
       populaires: 'Les plus populaires',
       gagner: 'À gagner',
       gagnerTexte: 'Ces skins ne s’achètent pas : ils se gagnent dans l’aventure.',

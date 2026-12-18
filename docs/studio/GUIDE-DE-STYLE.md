@@ -426,6 +426,11 @@ de pièces dans une gélule panneau (à droite).
 - **Bandes illustrées** (Les prises, Modes de cartes, Classements) : l'image en couverture, centrée, sous un voile nuit qui
   s'éclaircit vers la droite (92 % → 45 %) ; le texte reste au-dessus.
 - **Événements** : en décembre, la tuile garde l'illustration du marché de Noël ; le reste de l'année, celle du lot.
+- **Bannière de la boutique** (en tête de « À la une ») : 128 px de haut au moins, l'image à droite sous un voile qui part
+  de la gauche (95 % → 0 à 70 %) ; étiquette orange, titre Barlow 26 px, une ligne grise, bouton orange « Voir les boosters ▸ ».
+  Quand le Marché de Noël est ouvert, il prend sa place.
+- **Premier lancement** : Darius derrière la question (calé en haut, pour garder son visage), Cocoach derrière l'écran de fin ;
+  voile nuit sur la gauche et en bas (`.pt-fond-image`).
 
 ### Le bandeau « En direct » : les messages à toucher
 En tête des nouvelles, jusqu'à deux messages qui attendent un geste, repris de l'ancien accueil, par ordre d'importance :
@@ -489,3 +494,4 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
 - 18/12/2026 (menu principal, étape 4) : le premier lancement (question, premier entraînement guidé, fin et rappel des commandes) (§ 10).
 - 18/12/2026 (menu principal, étape 5) : la boutique couchée, 9 onglets, « À la une » et « À gagner » (§ 10).
 - 18/12/2026 (menu principal, illustrations) : le lot `menu-prime-time` branché (fond, tuiles, cartes, bandes) (§ 10).
+- 18/12/2026 (menu principal, illustrations, groupe 4) : bannière de la boutique, fonds du premier lancement (§ 10).
