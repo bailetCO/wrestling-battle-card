@@ -503,6 +503,11 @@ et du Hall (Or & Émail).
   côte à côte, le bonus dessous ; la collection est ouverte d'emblée) ; Fusion sur 6 colonnes ; la page de la carte Personnage
   en deux colonnes (la carte à gauche, collée en haut ; les blocs à droite) ; les onglets des séries en gélules (l'ouverte en
   blanc).
+- **Famille Progression** : les quêtes en panneaux (bord gauche orange pour celle en cours, pastille numérotée orange, verte
+  une fois faite) ; les 3 quêtes du jour côte à côte ; boutons d'une quête en contour (le seul orange plein reste l'action
+  principale de l'écran) ; le Pass garde ses deux rangées (gratuite en panneau, payante en brun orangé), sa bannière fait
+  140 px de haut ; les onglets (Récompenses / Quêtes du pass, classements) en plaques, l'ouvert en blanc.
+- Une grille d'ancien écran plus haute que la page : `grid-auto-rows: max-content` (sinon un bloc qui défile s'écrase).
 - Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
 
 ### La gélule « Admin » (18/12/2026, choix de Corentin)

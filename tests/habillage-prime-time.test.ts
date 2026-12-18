@@ -32,3 +32,11 @@ test('famille Collection : Mon équipe compacte, collection ouverte, Fusion sur 
   assert.match(css, /\.pt-menu\.pt-ancien\.perso-ecran \{ grid-template-columns: 290px/);
   assert.match(lire('page/ecrans/collection.ts'), /let collectionOuverte = typeof document !== 'undefined' && !document\.body\.classList\.contains\('dans-monde'\)/);
 });
+
+test('famille Progression : rangées à la hauteur de leur contenu, 3 quêtes côte à côte, bannière du pass à hauteur fixe', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-menu\.pt-ancien \{ grid-auto-rows: max-content; \}/);
+  assert.match(css, /\.pt-ancien \.quetes-jour \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(230px, 1fr\)\)/);
+  assert.match(css, /\.pt-ancien\.pass \.ps-banniere \{ aspect-ratio: auto; height: 140px/);
+  assert.match(lire('page/ecrans/progression.ts'), /<ol class="etapes-histoire quetes-jour">/);
+});

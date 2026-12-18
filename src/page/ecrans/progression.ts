@@ -406,7 +406,7 @@ export function ecranQuetes(message = '') {
       ${message}
       ${calendrierSemaine()}
       ${lienBoite()}
-      <ol class="etapes-histoire">${lignes}</ol>
+      <ol class="etapes-histoire quetes-jour">${lignes}</ol>
       <section class="bloc"><p class="note">${icone('cadeau')} Les 3 quêtes réussies : ${S.collection.quetes.bonus ? 'bonus reçu ✓' : S.collection.quetes.semaineEpique === semaineDe(jour) ? '1 booster rare en bonus' : '1 booster épique en bonus (1re fois de la semaine, ensuite un rare)'}.
         ${S.collection.quetes.change ? 'Tu as déjà changé une quête aujourd\'hui.' : `Tu peux changer une quête par jour (${P} pièces), sauf une quête unique.`}
         Les quêtes uniques (★) ne reviennent jamais une fois réussies.</p></section>
