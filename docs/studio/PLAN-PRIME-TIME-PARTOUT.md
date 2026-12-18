@@ -187,3 +187,9 @@ Contrôlé au robot sur 390×844 (debout, couché par le jeu), 667×375, 844×39
 bout. Corrigés au passage (retours iPhone) : la tuile Aventure du menu (titre sous les étiquettes) et la carte de Mon lutteur
 (rognée en bas). Reste : la salle d'attente entre amis (`S.mode === 'ligne'`) et le combat dans le monde, à voir sur iPhone.
 
+**Famille Compte et aide (18/12/2026, branche `claude/prime-time-compte-aide`)** : profil (statistiques, badges, bouton du
+compte), Règles (bandeaux droits au liseré rouge, bleu, orange), bulle de Darius (tutoriel, histoire), support, mentions
+légales et tableau de bord repeints. Robot : 29 écrans × 2 sens, rien de coupé. **Toutes les familles de l'étape D sont
+faites.** Restent hors robot, à voir sur iPhone : salle d'attente entre amis, combat dans le monde, Tournoi de Noël, D1,
+pôle ouvert, tableau de bord avec ses données.
+

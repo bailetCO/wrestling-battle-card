@@ -1578,6 +1578,23 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Retours iPhone de Corentin corrigés au passage : tuile Aventure du menu (le titre sur deux lignes passait sous les
   étiquettes), carte de Mon lutteur rognée (sa largeur suit maintenant la hauteur visible).
 
+### 18/12/2026 — Prime Time partout, étape D terminée (toutes les familles) ; séance iPhone
+- Familles faites dans la journée : Collection, Progression, Ensemble, Compétitions, Combat de cartes (le combat lui-même
+  couché), Compte et aide. Chaque famille : photos au robot, repeint, puis contrôle « rien de coupé » (descendre tout en bas,
+  largeur, téléphone dans les deux sens) : 29 écrans × 2 sens à la fin.
+- Demande de Corentin à garder : **aucun élément coupé ou caché à cause du mode horizontal**. Le robot `bas.mjs` (scratchpad)
+  est la vérification ; elle ne voit pas ce qui demande le serveur.
+- **Séance iPhone (10 minutes)**, dans la version de test :
+  1. Menu : la tuile Aventure (titre, « Reprendre », « Tous les modes ») ; toucher chaque tuile.
+  2. Lancer un Entraînement, jouer 3 tours téléphone debout, puis couché ; ouvrir « Détails » et la bulle « ? ».
+  3. Finir le combat : la fin de combat et l'ouverture des récompenses.
+  4. Mon lutteur : la carte entière ; faire défiler la colonne de droite au doigt.
+  5. Collection : faire glisser les pages de 12 cartes ; ouvrir une carte.
+  6. Quêtes, Pass, Classement, Tournois : descendre jusqu'en bas de chaque page au doigt.
+  7. Combat entre amis : créer une salle (la salle d'attente n'a pas été vue au robot).
+  8. Tournoi de Noël et D1 par équipe (demandent le serveur) ; le pôle ouvert.
+  9. Tableau de bord avec ses vraies données.
+
 
 ### 18/12/2026 — Tapis Libre : le style Réflexe, étape 1 (le combat debout)
 

@@ -75,3 +75,10 @@ test('famille Combat de cartes : le combat se couche partout, repeint en Prime T
   assert.match(css, /container-type: size; display: grid; grid-template-columns: minmax\(0, 1\.1fr\) minmax\(0, 1fr\);/);
   assert.match(css, /\.pt-combat-couche > \.pave \{ grid-column: 2; grid-row: 2;/);
 });
+
+test('famille Compte et aide : statistiques et badges en panneaux, Règles droites à liseré, bulle de Darius en panneau', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-ancien \.grille-stats div, \.pt-ancien \.badge-profil \{ border-radius: 4px; background: var\(--pt-panneau-2\);/);
+  assert.match(css, /\.pt-ancien \.rp \{ transform: none; border-radius: 4px;/);
+  assert.match(css, /\.pt-ancien \.db-texte \{ border-radius: 4px; background: var\(--pt-panneau\);/);
+});
