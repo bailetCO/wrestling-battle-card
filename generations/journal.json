@@ -626,5 +626,6 @@
   {"id": "menu-en-ligne", "niveau": "en-ligne", "fichier": "generations/menu-prime-time/en-ligne.png", "date": "2026-12-17T18:31"},
   {"id": "menu-evenements", "niveau": "evenements", "fichier": "generations/menu-prime-time/evenements.png", "date": "2026-12-17T18:31"},
   {"id": "menu-fond-menu", "niveau": "fond-menu", "fichier": "generations/menu-prime-time/fond-menu.png", "date": "2026-12-17T18:31"},
-  {"id": "menu-bande-prises", "niveau": "bande-prises", "fichier": "generations/menu-prime-time/bande-prises.png", "date": "2026-12-17T20:14"}
+  {"id": "menu-bande-prises", "niveau": "bande-prises", "fichier": "generations/menu-prime-time/bande-prises.png", "date": "2026-12-17T20:14"},
+  {"id": "menu-carte-defis", "niveau": "carte-defis", "fichier": "generations/menu-prime-time/carte-defis.png", "date": "2026-12-17T20:14"}
 ]
