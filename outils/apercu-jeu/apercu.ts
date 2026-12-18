@@ -12,7 +12,7 @@ import { equipeMonde } from '../../src/page/equipe-monde';
 import { donnerEquipeDepart } from '../../src/page/depart-beta';
 import { creerHasard } from '../../src/moteur/hasard';
 import { TUILES, deblocagesOuverts } from '../../src/page/menu';
-import { CARTES_NOEL, REGLES, ouvrirAventuresEssai } from '../../src/moteur';
+import { CARTES_BEACH, CARTES_CLASSIQUE, CARTES_NOEL, CARTES_NY, LUTTEURS, REGLES, ouvrirAventuresEssai } from '../../src/moteur';
 
 // Aperçu d'essai : les guichets des aventures en construction (USA Adventure) y sont ouverts ; jamais dans le vrai jeu.
 ouvrirAventuresEssai(true);
@@ -79,6 +79,19 @@ if (!lire(CLE_MERCATO)) {
     ecrire(CLE_MERCATO, '1');
   } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
 }
+// Fusion : tri et filtres (signalement de Mathis, 17/12/2026) : des cartes de chaque série, à plusieurs raretés et en
+// doubles, une seule fois, pour essayer les filtres de la Forge (rareté, série, nom) et « Tout fusionner ».
+const CLE_FUSION = 'apercu-fusion-filtres-v1';
+if (!lire(CLE_FUSION)) {
+  try {
+    const c = JSON.parse(lire(CLE) ?? '') as Collection;
+    const lots = [LUTTEURS.slice(0, 18), CARTES_NOEL.slice(0, 4), CARTES_CLASSIQUE.slice(0, 4), CARTES_BEACH.slice(0, 4), CARTES_NY.slice(0, 4)];
+    lots.flat().forEach((l, i) => { c.exemplaires[l.id] = Math.max(c.exemplaires[l.id] ?? 0, 1 + (i % 6)); });
+    c.dollars = Math.max(c.dollars, 20000);
+    ecrire(CLE, JSON.stringify(c));
+    ecrire(CLE_FUSION, '1');
+  } catch { /* sauvegarde illisible : le jeu s'en occupe */ }
+}
 // Mon équipe : la partie fictive y met ses premières cartes (une seule fois), pour essayer le choix du lutteur devant
 // Cocoach, sur la Route des Nations.
 const CLE_EQUIPE = 'apercu-equipe-v1';
@@ -130,7 +143,9 @@ window.addEventListener('hashchange', () => { if (location.hash === '#scenes') o
 
 (window as unknown as { __scenes?: unknown }).__scenes = SCENES.map((s) => ({ id: s.id, lieu: s.lieu ?? null, objet: s.objet ?? null, apres: s.apres ?? null }));
 
-void demarrerPaquets().then(() => import('../../src/page/main')).then(() => import('../../src/page/ecrans/personnage')).then((p) => p.remettreCreationPersonnage()).then(() => {
+// Le duel éclair en ligne (src/page/ecrans/duel-eclair.ts) : tant que la tuile du Hall n'est pas sur main, l'aperçu le charge lui-même
+// (window.__duelEclair l'ouvre).
+void demarrerPaquets().then(() => import('../../src/page/main')).then(() => import('../../src/page/ecrans/duel-eclair')).then(() => import('../../src/page/ecrans/personnage')).then((p) => p.remettreCreationPersonnage()).then(() => {
   if (listeDemandee) ouvrirScenes();
   // Scène « carte gagnée » : un booster d'essai s'ouvre dès que le monde est prêt.
   if (scene?.apres !== 'booster') return;

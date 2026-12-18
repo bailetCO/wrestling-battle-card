@@ -116,6 +116,7 @@ const murs = (l: number, p: number) => {
 // Deux plantes de part et d'autre de la porte : l'entrée se repère de loin.
 const entree = (p: number): Pose[] => [pose('plante', -3.2, p / 2 - 0.75), pose('plante', 3.2, p / 2 - 0.75)];
 
+const NX = { cyan: 0x3ee6ff, bordeaux: 0x8e2436 }; // les accents des salles du Nexus
 const T = { bleu: 0x17396f, bleuClair: 0x5fb0ff, rouge: 0xe5394a, vert: 0x3fae6b, or: 0xe8b64c, orange: 0xf2a33a, violet: 0x7a5cc9, creme: 0xf4e3c1, sarcelle: 0x2a9d8f, gris: 0x6b7280 };
 
 // La décoration de chaque salle, d'après sa taille (l, p). Le fond est au nord (z négatif), la sortie au sud.
@@ -208,6 +209,29 @@ const SALLES: Record<string, (l: number, p: number) => DecoSalle> = {
     pose('caisses', -l / 2 + 1.5, -p / 2 + 0.9), pose('tonneau', l / 2 - 0.9, -p / 2 + 0.9, 'sud', { teinte: T.gris }),
     M.nord('lampe-murale', 0), M.ouest('lampe-murale', 0), M.est('lampe-murale', 0),
   ] }; },
+  // Les salles du Nexus WBC (Corentin, 17/12/2026), style Minuit Doré : murs nuit, sol noir, un soubassement par salle
+  // (src/monde/nexus.ts, GUIDE-DE-STYLE § 9). La Boutique : étagères d'or au fond, vitrine, tapis d'or.
+  'nexus-salle-boutique': (l, p) => { const M = murs(l, p); return { mur: 0x141226, bas: 0xd4a43c, sol: 0x0b0912, poses: [
+    M.nord('etagere', -5.4, { teinte: T.or }), M.nord('etagere', 5.4, { teinte: T.or }), M.nord('banderole', 0, { teinte: T.or, alt: 2.6 }),
+    M.est('vitrine-trophees', 1.5, { teinte: T.or }), M.est('lampe-murale', -3), M.ouest('lampe-murale', -3), M.ouest('affiche', -3, { teinte: NX.cyan }),
+    pose('tapis-sol', 0, 0.4, 'sud', { e: 1.3, teinte: T.or }), ...entree(p),
+  ] }; },
+  // Le Vestiaire : bancs face à face, patères, tapis cyan.
+  'nexus-salle-vestiaire': (l, p) => { const M = murs(l, p); return { mur: 0x141226, bas: 0x9a6a1f, sol: 0x0b0912, poses: [
+    pose('banc', -3.5, 0.2, 'est'), pose('banc', 3.5, 0.2, 'ouest'), M.ouest('pateres', 0), M.est('pateres', 0),
+    pose('tapis-sol', 0, -1.5, 'sud', { teinte: NX.cyan }), M.ouest('lampe-murale', -4), M.est('lampe-murale', -4), ...entree(p),
+  ] }; },
+  // La salle de contrôle des Réglages : le grand écran au fond, les pupitres devant.
+  'nexus-salle-reglages': (l, p) => { const M = murs(l, p); return { mur: 0x141226, bas: 0x2fc9e0, sol: 0x0b0912, poses: [
+    M.nord('tableau-noir', 0, { teinte: 0x0d2a36, alt: 1.3 }), M.nord('horloge', -5.4, { alt: 2.7 }), M.ouest('etagere-murale', 0),
+    M.ouest('bibliotheque', 2.5, { teinte: T.gris }), M.est('lampe-murale', -3), M.ouest('lampe-murale', -3),
+    pose('tapis-sol', 0, 0, 'sud', { teinte: NX.cyan }), ...entree(p),
+  ] }; },
+  // Le club clandestin : salle basse, canapé et table, tonneau et caisses, banderole bordeaux.
+  'nexus-salle-club': (l, p) => { const M = murs(l, p); return { mur: 0x141226, bas: NX.bordeaux, sol: 0x0b0912, poses: [
+    pose('canape', -4.5, -5.6, 'sud', { teinte: NX.bordeaux }), pose('table-basse', -4.5, -3.6, 'est'), pose('tonneau', 8.2, -2),
+    pose('caisses', 7.6, -5.6), M.nord('banderole', 2.4, { teinte: NX.bordeaux }), M.nord('lampe-murale', -4.5), M.ouest('affiche', 3, { teinte: T.or }), ...entree(p),
+  ] }; },
 };
 
 // Une salle sans décoration écrite : des murs clairs, un parquet.
@@ -248,6 +272,11 @@ export const MEUBLE_DE: Record<string, { m: IdMeuble; teinte?: number }> = {
   'vestiaire-casiers': { m: 'casiers' }, 'vestiaire-casier-iles': { m: 'casiers', teinte: 0x2f6fb5 }, 'vestiaire-coffre': { m: 'coffre' }, 'vestiaire-tenues': { m: 'penderie' }, 'vestiaire-carnet': { m: 'lutrin' },
   'forge-enclume': { m: 'enclume' }, 'forge-ratelier': { m: 'ratelier' },
   'corentin-camera': { m: 'trepied-photo', teinte: 0xc8102e },
+  // Les salles du Nexus WBC : présentoirs, miroir et casiers, pupitres de contrôle, tableau et bar du club.
+  'nxb-boosters': { m: 'table-presentoir', teinte: 0xe8b64c }, 'nxb-objets': { m: 'table-presentoir', teinte: 0x3ee6ff }, 'nxb-pieces': { m: 'table-presentoir', teinte: 0xf6d27a }, 'nxb-mercato': { m: 'comptoir', teinte: 0x7a5cc9 },
+  'nxv-miroir': { m: 'miroir' }, 'nxv-penderie': { m: 'penderie' }, 'nxv-casiers': { m: 'casiers', teinte: 0x3ee6ff },
+  'nxr-son': { m: 'poste-creation' }, 'nxr-compte': { m: 'poste-creation' }, 'nxr-notifs': { m: 'bureau' }, 'nxr-vue': { m: 'trepied-photo', teinte: 0x3ee6ff },
+  'nxc-tableau': { m: 'tableau-affichage' }, 'nxc-bar': { m: 'comptoir', teinte: 0x8e2436 },
   // Le hall de la Tour des Champions universitaires : une épreuve par meuble.
   'tour-tableau': { m: 'tableau-affichage' }, 'tour-etages': { m: 'vitrine-trophees', teinte: 0xf2a93b }, 'tour-filet': { m: 'podium', teinte: 0x8c1d2b }, 'tour-montee': { m: 'lutrin' }, 'tour-chambre-lit': { m: 'lit', teinte: 0x4b3a78 }, 'tour-chambre-carnet': { m: 'lutrin' },
 };

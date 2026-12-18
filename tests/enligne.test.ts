@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { actionsJouables } from '../src/moteur/combat';
 import { creerHasard } from '../src/moteur/hasard';
-import { trouverLutteur } from '../src/moteur/config';
+import { REGLES, trouverLutteur } from '../src/moteur/config';
 import { Duel, coder, coderSequence, decoder, decoderSequence, resume, type Presence, type Salle } from '../src/page/enligne';
 import { sequenceOrdinateur } from '../src/moteur/enchainement';
 
@@ -515,7 +515,7 @@ test('Salle : le responsable change les règles avant le choix des lutteurs, pas
 });
 
 // ---------- Joueur parti en plein combat (01/12/2026) ----------
-const delaisCourts = { premier: 40, suivant: 10, facteurSequence: 2, sync: 30 };
+const delaisCourts = { premier: 40, suivant: 10, facteurSequence: 2, sync: 30, veille: 5000 };
 
 test('joueur parti : le jeu joue à sa place ; à son retour il reprend au tour en cours, même combat des deux côtés', async () => {
   const salle = salleMemoire();
@@ -536,7 +536,9 @@ test('joueur parti : le jeu joue à sa place ; à son retour il reprend au tour 
   assert.equal(a.vue.amiRemplace, true);
   // Il revient (même sauvegarde que s'il rouvrait l'application).
   const b2 = new Duel(salle('b'), 'invite', sauvegardeB);
-  b2.delais = delaisCourts;
+  // Seul le message de synchronisation est raccourci. Pour juger l'hôte absent, il garde les vrais délais du jeu : l'hôte
+  // est là, et sur un ordinateur chargé un simple calcul dépasse parfois 40 ms (15/12/2026).
+  b2.delais = { ...b2.delais, sync: delaisCourts.sync };
   await attendreQue(() => b2.vue.attente === 'En attente de synchronisation…', 3000);
   assert.equal(b2.vue.attente, 'En attente de synchronisation…', 'le message s\'affiche au retour');
   joueurAuto(b2, 13);
@@ -632,3 +634,101 @@ test('joueur parti : un tour joué à sa place et falsifié est détecté à son
   assert.equal(b2.vue.desaccord, true, 'la triche est détectée');
 });
 const LUTTE_CODE = coder({ action: 'lutte' });
+
+// ---------- Un joueur resté en ligne n'est jamais « remplacé » (15/12/2026) ----------
+// Avant, le délai partait du début du tour sans regarder qui on attendait : un joueur lent (ou dont l'application
+// se réveillait) remplaçait l'ami qui avait déjà joué et qui l'attendait. L'ami perdait son action et, en combat
+// classé, la moitié des points de sa victoire. Ici : les vrais délais du jeu, avec une horloge simulée.
+async function duelHorloge(surSalleB: (s: Salle) => Salle = (s) => s) {
+  const temps = { t: 0 };
+  const salle = salleMemoire();
+  const a = new Duel(salle('a'), 'hote');
+  const b = new Duel(surSalleB(salle('b')), 'invite');
+  for (const d of [a, b]) d.horloge = () => temps.t;
+  await attendreQue(() => a.vue.amiPresent && b.vue.amiPresent);
+  a.choisirLutteur('usa', undefined);
+  b.choisirLutteur('japon', undefined);
+  await attendreQue(() => a.vue.aChoisir && b.vue.aChoisir);
+  const joue = (d: Duel) => d.jouer({ action: actionsJouables(d.vue.etat!, d.moi)[0] });
+  return { temps, a, b, joue };
+}
+const delaiReel = (REGLES.chrono.action + 10) * 1000;
+
+test('joueur lent : l\'ami qui a déjà joué et qui attend n\'est pas remplacé', async () => {
+  const { temps, a, b, joue } = await duelHorloge();
+  b.delais = { ...b.delais, veille: Infinity }; // son application ne dort pas : il est seulement lent
+  temps.t = 5000;
+  await joue(a);
+  await attendre(10);
+  temps.t = delaiReel + 1000;
+  await joue(b);
+  await attendreQue(() => a.vue.tours.length === 1 && b.vue.tours.length === 1, 3000);
+  assert.equal(a.vue.remplace, false, 'l\'hôte avait joué : il garde son action et tous ses points');
+  assert.equal(a.vue.tours.length, 1, 'le tour est joué normalement');
+  assert.deepEqual(a.vue.etat!.journal, b.vue.etat!.journal);
+  a.fermer(); b.fermer();
+});
+
+test('téléphone qui se réveille : pas de remplacement sur des informations périmées', async () => {
+  let dort = false;
+  let vu: ReturnType<Salle['pairs']> = [];
+  const { temps, a, b, joue } = await duelHorloge((s) => ({ ...s, pairs: () => (dort ? vu : (vu = s.pairs())) }));
+  temps.t = 3000;
+  await joue(b); // il choisit, puis verrouille son téléphone
+  dort = true;
+  temps.t = 5000;
+  await joue(a); // l'ami joue aussi, mais l'application endormie ne le sait pas
+  temps.t = 60000;
+  b.avancer(); // réveil : la minuterie part avant que le réseau ait donné des nouvelles
+  await attendre(10);
+  assert.equal(a.vue.remplace, false, 'l\'ami resté en ligne n\'est pas remplacé');
+  dort = false;
+  b.avancer();
+  await attendreQue(() => a.vue.tours.length >= 1 && b.vue.tours.length >= 1, 3000);
+  assert.equal(a.vue.remplace, false);
+  assert.ok(a.vue.tours.length >= 1, 'le combat reprend');
+  a.fermer(); b.fermer();
+});
+
+test('réseau perdu : celui qui n\'a plus de connexion ne remplace pas son ami', async () => {
+  let enLigne = true;
+  const { temps, a, b, joue } = await duelHorloge((s) => ({ ...s, connecte: () => enLigne }));
+  b.delais = { ...b.delais, veille: Infinity };
+  await joue(b);
+  enLigne = false;
+  temps.t = delaiReel + 1000;
+  b.avancer();
+  await attendre(10);
+  assert.equal(a.vue.remplace, false);
+  // Connexion revenue : l'ami a de nouveau tout son délai ; s'il ne joue toujours pas, le jeu joue à sa place.
+  enLigne = true;
+  temps.t += delaiReel - 1000;
+  b.avancer();
+  await attendre(10);
+  assert.equal(a.vue.remplace, false);
+  temps.t += 1000;
+  b.avancer();
+  await attendreQue(() => a.vue.remplace, 3000);
+  assert.equal(a.vue.remplace, true);
+  a.fermer(); b.fermer();
+});
+
+test('ami qui choisit puis ne répond plus : le jeu joue à sa place, un délai après mon choix', async () => {
+  let muet = false; // l'application de l'ami est figée : elle ne publie plus rien
+  const { temps, a, b, joue } = await duelHorloge((s) => ({ ...s, publier: (p) => { if (!muet) s.publier(p); } }));
+  for (const d of [a, b]) d.delais = { ...d.delais, veille: Infinity };
+  await joue(b);
+  await attendre(10);
+  muet = true;
+  temps.t = 10000;
+  await joue(a);
+  await attendre(10);
+  temps.t = 10000 + delaiReel - 1;
+  a.avancer();
+  assert.equal(a.vue.tours.length, 0, 'il a tout son délai pour répondre');
+  temps.t = 10000 + delaiReel;
+  a.avancer();
+  await attendreQue(() => a.vue.tours.length === 1, 3000);
+  assert.equal(a.vue.tours.length, 1, 'le combat continue sans lui');
+  a.fermer(); b.fermer();
+});

@@ -22,6 +22,7 @@ const ONGLETS: Onglet[] = [
   { id: 'social', nom: 'Social', icone: 'social', adresse: '#social', tuile: 'social', actifSur: ['#social', '#amis'] },
 ];
 
+const BARRE_DU_BAS = false as boolean;
 // Écrans qui portent la barre (classe de leur <main>).
 const AVEC_ONGLETS = ['menu', 'sous-menu', 'galerie'];
 export const ecranAvecOnglets = (classes: string[]) => classes.some((c) => AVEC_ONGLETS.includes(c));
@@ -60,7 +61,9 @@ function maj() {
   const visible = !!main && ecranAvecOnglets([...main.classList]) && !S.partie && S.mode !== 'ligne' && !!S.collection.coach;
   document.body.classList.toggle('avec-onglets', visible);
   majHaut(visible);
-  if (!visible) { nav?.remove(); nav = null; return; }
+  // La barre du bas (Boutique · Collection · Combat · Club · Social) n'existe plus (Corentin, 17/12/2026, menu Prime Time) :
+  // chaque écran garde son bouton « Retour », le menu principal mène au reste. La barre des ressources du haut reste.
+  if (!visible || !BARRE_DU_BAS) { nav?.remove(); nav = null; return; }
   if (!nav) {
     nav = document.createElement('nav');
     nav.className = 'barre-onglets';

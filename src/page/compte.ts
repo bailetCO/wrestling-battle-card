@@ -283,5 +283,5 @@ export function ouvertureParLien(adresse = location.search): boolean {
 // premierJour (06/12/2026) : pas de rappel à chaque ouverture le premier jour de jeu (prise-en-main.ts).
 export function doitAccueillirRetour(o: { coach: string | null; neuve: boolean; parLien: boolean; tuto: boolean; enLigne: boolean; hash: string; premierJour?: boolean }): boolean {
   if (!o.coach || o.neuve || o.parLien || o.tuto || o.enLigne || o.premierJour) return false;
-  return ['', '#', '#menu'].includes(o.hash);
+  return ['', '#', '#menu', '#accueil'].includes(o.hash);
 }

@@ -88,7 +88,7 @@ export function grefferTete(corps: THREE.Object3D, donneur: THREE.Object3D): boo
 // la main monte vers l'avant), les tibias (positif : le genou plie, le pied part en arrière), les mains et les pieds.
 // `axe` 'z' : la pièce s'écarte sur le côté (positif : loin du corps) au lieu de partir vers l'avant ; le même bras a donc
 // deux réglages, `brasGauche` (vers l'avant) et `ecarteBrasGauche` (sur le côté), l'écart étant appliqué d'abord.
-const PIECES: Record<string, { noeud: string; sens: number; avec?: string; axe?: 'z' }> = {
+const PIECES: Record<string, { noeud: string; sens: number; avec?: string; axe?: 'y' | 'z' }> = {
   tete: { noeud: 'Head', sens: 1 },
   brasGauche: { noeud: 'LeftArm', sens: -1 }, brasDroit: { noeud: 'RightArm', sens: -1 },
   jambeGauche: { noeud: 'LeftLeg', sens: -1 }, jambeDroite: { noeud: 'RightLeg', sens: -1 },
@@ -99,8 +99,19 @@ const PIECES: Record<string, { noeud: string; sens: number; avec?: string; axe?:
   tibiaGauche: { noeud: 'LeftShin', sens: 1 }, tibiaDroit: { noeud: 'RightShin', sens: 1 },
   mainGauche: { noeud: 'LeftHand', sens: -1 }, mainDroite: { noeud: 'RightHand', sens: -1 },
   piedGauche: { noeud: 'LeftFoot', sens: -1 }, piedDroit: { noeud: 'RightFoot', sens: -1 },
+  // La cheville tourne aussi de côté (y) et sur la tranche (z) : la semelle reste à plat quand la jambe s'écarte (clips à deux).
+  tournePiedGauche: { noeud: 'LeftFoot', sens: 1, axe: 'y' }, tournePiedDroit: { noeud: 'RightFoot', sens: 1, axe: 'y' },
+  // Le buste et la tête tournent (y) et s'inclinent (z) ; un bras ou une jambe tourne sur lui-même (y, après l'écart : le coude ou le genou s'ouvre).
+  tourneBuste: { noeud: 'Body', sens: 1, avec: 'Hips', axe: 'y' }, inclineBuste: { noeud: 'Body', sens: 1, avec: 'Hips', axe: 'z' },
+  tourneTete: { noeud: 'Head', sens: 1, axe: 'y' }, inclineTete: { noeud: 'Head', sens: 1, axe: 'z' },
+  vrilleBrasGauche: { noeud: 'LeftArm', sens: 1, axe: 'y' }, vrilleBrasDroit: { noeud: 'RightArm', sens: -1, axe: 'y' },
+  // L'avant-bras et la main tournent sur eux-mêmes (positif : la paume passe vers le sol), chacun sa part : la peau du poignet ne se tord pas.
+  vrilleAvantBrasGauche: { noeud: 'LeftForeArm', sens: -1, axe: 'y' }, vrilleAvantBrasDroit: { noeud: 'RightForeArm', sens: 1, axe: 'y' },
+  vrilleMainGauche: { noeud: 'LeftHand', sens: -1, axe: 'y' }, vrilleMainDroite: { noeud: 'RightHand', sens: 1, axe: 'y' },
+  vrilleJambeGauche: { noeud: 'LeftLeg', sens: 1, axe: 'y' }, vrilleJambeDroite: { noeud: 'RightLeg', sens: -1, axe: 'y' },
+  roulePiedGauche: { noeud: 'LeftFoot', sens: 1, axe: 'z' }, roulePiedDroit: { noeud: 'RightFoot', sens: 1, axe: 'z' },
 };
-export interface Pantin { pieces: Record<string, { o: THREE.Object3D; repos: number; sens: number; axe: 'x' | 'z' }> }
+export interface Pantin { pieces: Record<string, { o: THREE.Object3D; repos: number; sens: number; axe: 'x' | 'y' | 'z' }> }
 
 /** La pièce d'un modèle par son nom. Sur un modèle à squelette, un maillage peut porter le même nom qu'un os (« Head ») :
  *  c'est l'os qui bouge, on le préfère. */
@@ -115,6 +126,7 @@ export function pantinDe(modele: THREE.Object3D): Pantin {
   const pieces: Pantin['pieces'] = {};
   for (const [nom, p] of Object.entries(PIECES)) {
     const o = p.avec && !noeudDe(modele, p.avec) ? undefined : noeudDe(modele, p.noeud), axe = p.axe ?? 'x';
+    if (o && nom.startsWith('vrille') && Math.abs(o.rotation.y) < 1e-4) o.rotation.order = 'XZY'; // sans vrille, rien ne change
     if (o) pieces[nom] = { o, repos: o.rotation[axe], sens: p.sens, axe };
   }
   return { pieces };

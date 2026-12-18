@@ -218,3 +218,5 @@ Retouche : republier la page avec un nouvel id suffixé -v2, -v3.
   https://claude.ai/artifact/6jmviSP1sERj8xFW8fYAo3 (aucune photo). Sorties : `generations/histoire-sbh/`.
 - `3d-quad.json` (12/12/2026) : le quad de Cocoach en 3D, à fabriquer **après** la fiche `histoire-quad-fiche`.
   Sortie : `generations/modeles-3d/quad.glb` (session locale, annoncé sur le fil n° 244).
+- `nexus-stands.json` : les 4 stands du Nexus WBC en hologramme 3D, fond transparent (17/12/2026), page
+  https://claude.ai/artifact/1kFMAcLxcks39aFsMAjvtR. Sorties : `public/ui/nexus/stand-*.webp` (fiche du stand + écran du stand en 3D).

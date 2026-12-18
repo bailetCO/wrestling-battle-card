@@ -31,7 +31,7 @@ export async function verifierPortefeuille(forcer = false) {
   if (gagnes.length) { sauver(S.collection); annoncer(`🏆 Classement : tu gagnes ${gagnes.join(', ')} !`, '#recompenses', 'Ta place dans le top de la semaine te rapporte un créateur : ouvre ta récompense.'); }
   if (!nouveaux.length && passAvant === S.collection.passJusqua) return;
   sauver(S.collection);
-  if (['', '#', '#menu', '#profil'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) route();
+  if (['', '#', '#menu', '#accueil', '#profil'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) route();
   if (!nouveaux.length) return;
   // Achats en euros (30/11/2026) : la fenêtre « ACHAT RÉUSSI ! » avec le résumé ; les cadeaux gardent l'annonce.
   const achats = nouveaux.map(achatDe).filter((x): x is NonNullable<typeof x> => !!x);

@@ -2,11 +2,102 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.129.1';
+export const VERSION = '0.134.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.134.0',
+    date: '2026-12-17',
+    lignes: [
+      'Nouveau menu principal, à l’horizontale : l’aventure et ta mission en cours, le jeu en ligne, ta collection, la boutique, les événements et l’entraînement.',
+      'Le bouton Menu ouvre partout la même pause : Reprendre, Réglages ou Menu principal. Les menus ne s’empilent plus sur l’aventure.',
+      'Nouvel écran Aventure (« Tous les modes » sur la grande tuile) : l’histoire, le Tapis Libre, la lutte de plage et le Défi du jour, puis tous les modes de cartes (Carrière, quêtes, pass, tournois…).',
+      'Le cadeau du jour et les récompenses à ouvrir s’annoncent dans le bandeau en bas du menu.',
+      'Nouvel écran En ligne : combat classé, duel éclair, Nexus et combat entre amis, avec le nombre de joueurs et d’amis connectés.',
+    ],
+  },
+  {
+    version: '0.133.2',
+    date: '2026-12-17',
+    lignes: [
+      'Tapis Libre : le combat a maintenant du son. L’arbitre siffle, les prises claquent et le public réagit aux belles prises.',
+      'La musique du combat joue pendant le Tapis Libre. Tu peux la couper dans les réglages (« Musique »).',
+    ],
+  },
+  {
+    version: '0.133.1',
+    date: '2026-12-17',
+    lignes: [
+      'Fusion : trie enfin tes cartes ! Filtre par rareté, par série (Base, Classique, Noël, Beach, New York) et cherche un lutteur par son nom.',
+      'Avec un filtre, « Tout fusionner » ne fusionne que les cartes affichées.',
+      'La Forge montre aussi tes cartes New York.',
+    ],
+  },
+  {
+    version: '0.133.0',
+    date: '2026-12-17',
+    lignes: [
+      'Dans le Nexus, Darius t’accueille et te fait visiter : il te montre les stands, l’arène, le Tapis Libre et le village.',
+      'Cinq coachs en ligne se promènent sur la place : chacun te défie dans son mode, et ta première victoire du jour contre chacun rapporte 10 pièces.',
+      'Sur les tapis de la place, des mannequins d’entraînement enchaînent les prises sous tes yeux.',
+    ],
+  },
+  {
+    version: '0.132.0',
+    date: '2026-12-17',
+    lignes: [
+      'Nouveau dans le Nexus : le Tapis Libre ! Déplace ton lutteur au joystick, téléphone à l’horizontale, en lutte libre ou en Folkstyle, contre l’ordinateur.',
+      'Le Dojo de Malik ouvre sur la terrasse : ton duel éclair contre Malik, avec les mêmes gains qu’au club.',
+      'Au Cercle de Poussière, « Ordinateur » te fait lutter sur le sable contre Christophe, le vieux pêcheur ou Enzo.',
+    ],
+  },
+  {
+    version: '0.131.1',
+    date: '2026-12-17',
+    lignes: [
+      'En coulisses : un nouveau combat en 3D se prépare, le Tapis Libre. Tu déplaceras ton lutteur au joystick, téléphone à l’horizontale.',
+      'Au programme : la lutte libre et le Folkstyle, un entraînement avec Cocoach, et le travail au sol.',
+      'Rien ne change encore dans le jeu : il arrivera par le Nexus.',
+    ],
+  },
+  {
+    version: '0.131.0',
+    date: '2026-12-17',
+    lignes: [
+      'Malik t’attend au dojo pour un duel éclair en 3D : touche ses zones dorées au bon moment, défends-toi, enchaîne tes combinaisons.',
+      'Au club, le duel se joue en lutte olympique (10 points d’écart ou 1 min 30) ; la lutte de plage reste au choix.',
+      'Sur le sable, Christophe, le vieux pêcheur et Enzo te proposent une lutte de plage : 3 points pour gagner.',
+      'Tes gains contre Malik ne changent pas : 25 pièces par victoire, 5 fois par jour.',
+    ],
+  },
+  {
+    version: '0.130.0',
+    date: '2026-12-17',
+    lignes: [
+      'Nouveau : la porte Online du Hall t’emmène dans le Nexus WBC, un monde virtuel noir et or où chaque mode de combat a son stand.',
+      'Billet, tampon « Online » dans ton passeport, puis téléportation : grimpe les terrasses, suis les lignes de lumière, trouve les lieux secrets.',
+      'Le Cercle de Poussière s’y joue entre amis, en ligne : crée une salle et donne le code à ton ami.',
+      'Boutique, Vestiaire et Réglages : « Actions rapides » pour aller droit au but, ou « Entrer » pour visiter. Et cherche la trappe du club clandestin…',
+    ],
+  },
+  {
+    version: '0.129.3',
+    date: '2026-12-17',
+    lignes: [
+      'En coulisses : le duel éclair sur la plage, à deux et chacun sur son téléphone, se prépare pour le mode Online.',
+      'Au programme : des prises en combinaison, et une petite vibration quand ton toucher est validé.',
+    ],
+  },
+  {
+    version: '0.129.2',
+    date: '2026-12-15',
+    lignes: [
+      'Les stands et les images des marques partenaires portent maintenant la mention « Publicité ».',
+      'Au premier stand que tu ouvres, une question, une seule fois : le jeu peut-il compter ta visite, sans ton nom ? Tu peux dire non.',
+    ],
+  },
   {
     version: '0.129.1',
     date: '2026-12-15',

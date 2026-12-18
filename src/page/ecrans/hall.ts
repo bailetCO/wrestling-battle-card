@@ -27,15 +27,15 @@ import { fenetreNouveautes, majsNonVues, noterMajsVues } from './beta';
 import { S, app, echap } from './commun';
 import { fenetreCompte } from './compte';
 import { dessinPicto, picto } from './hall-pictos';
-import { arriverParLaPiste, ouvrirDepuisHall } from './monde';
+import { arriverParLaPiste, arriverAuNexus, ouvrirDepuisHall } from './monde';
 import { accesMonde, majGuichets } from './mondes';
 import { aventureSortie, texteGuichetMonde } from '../../moteur';
-import { fenetreNotifications } from './notifications';
-import { fenetreReglagesSon } from './reglages-son';
+import { ouvrirPause } from '../pause';
 import { htmlPasseport } from './sac-passeport';
 import { championsPasseport } from '../traces';
 import { noterDepuisHall } from '../retour-hall';
 import { lancerClasseDirect } from './amis';
+import { billetNexus, embarquerNexus, nexusActif } from '../../moteur/nexus';
 import { championnatLu, dejaLuChamp, lireChampionnat } from '../championnat-en-ligne';
 import { phaseChampionnat } from '../championnat';
 import { compteActuel } from '../compte';
@@ -265,7 +265,8 @@ function dessiner(): void {
     if (quoi === 'passeport') return fenetrePasseport();
     if (quoi === 'jarvis') return fenetrePasseport(bienvenueHall());
     if (quoi === 'menus') return fenetreMenus();
-    if (quoi === 'online') return fenetreOnline();
+    // Le Nexus WBC : une destination comme SBH (Corentin, 17/12/2026), ouverte à tous : billet, tampon, téléportation.
+    if (quoi === 'online') return nexusActif() ? fenetreDepartNexus() : fenetreOnline();
   }));
 }
 
@@ -400,6 +401,56 @@ function partir(a: Aventure, f: HTMLElement): void {
   }, r.pose ? H.embarquement.tamponMs : H.embarquement.departMs);
 }
 
+// ---------- Le départ vers le Nexus WBC (Corentin, 17/12/2026 ; règles : src/moteur/nexus.ts ; style : GUIDE § 9) ----------
+// La porte Online donne une carte d'accès « Minuit Doré » ; glissée, le tampon « Online » se pose au premier départ, le
+// talon se déchire, puis la téléportation (un tunnel d'or dans la nuit) et l'arrivée sur la place du Nexus.
+function fenetreDepartNexus(): void {
+  const N = H.online.nexus, B = N.billet, c = billetNexus(S.collection.coach ?? '');
+  const f = ouvrir(N.nom, `<div data-passeport-boite>${htmlPasseport(S.collection.hall, S.collection.coach, null, championsPasseport(S.collection))}</div>
+    <div class="hall-ticket nx-billet">
+      <div class="bandeau">${picto('joueurs')}${echap(B.titre)}<small>${echap(c.vol)}</small></div>
+      <div class="trajet"><div><b>${echap(c.depart)}</b><small>${echap(c.nomDepart)}</small></div>${picto('fleche')}<div><b>${echap(c.arrivee)}</b><small>${echap(c.nomArrivee)}</small></div></div>
+      <div class="cases"><div>Coach<b>${echap(c.coach)}</b></div><div>Porte<b>${echap(c.porte)}</b></div><div>Place<b>${echap(c.siege)}</b></div><div>Combats<b>${echap(c.mode)}</b></div></div>
+      <div class="talon"><i></i><small>${echap(c.talon)}</small></div>
+    </div>
+    <div class="hall-glisse nx-glisse" data-glisse role="button" tabindex="0" aria-label="${echap(B.glisse)} : ${echap(N.nom)}"><i>${picto('fleche')}</i><span>${echap(B.glisse)}</span></div>`, { classe: 'hall-fen-nexus', sous: B.sous, icone: 'joueurs' });
+  brancherGlisse(f.querySelector<HTMLElement>('[data-glisse]')!, () => partirNexus(f));
+}
+function partirNexus(f: HTMLElement): void {
+  const r = embarquerNexus(S.collection.hall, jourDe());
+  if (r.pose) {
+    S.collection.hall = r.hall;
+    sauver(S.collection);
+    const boite = f.querySelector('[data-passeport-boite]');
+    if (boite) boite.innerHTML = htmlPasseport(r.hall, S.collection.coach, H.online.nexus.tampon.id, championsPasseport(S.collection));
+    f.scrollTop = 0;
+    jouer('marque');
+  } else jouer('pop');
+  f.querySelector('.hall-ticket')?.classList.add('dechire');
+  const ici = couche;
+  window.setTimeout(() => {
+    if (couche !== ici || location.hash !== '#hall') return; // le joueur est déjà reparti
+    teleporterVersNexus();
+  }, r.pose ? H.embarquement.tamponMs : H.embarquement.departMs);
+}
+/** La téléportation : un tunnel d'or dans la nuit, puis le monde s'ouvre sur la place (le voile se fond quand il est là). */
+function teleporterVersNexus(): void {
+  const T = H.online.nexus.teleportation;
+  document.querySelector('.nx-teleport')?.remove();
+  const v = document.createElement('div');
+  v.className = 'nx-teleport';
+  v.setAttribute('role', 'status');
+  v.innerHTML = `<div class="nx-tunnel" aria-hidden="true"></div><div class="nx-tp-texte"><b>${echap(T.texte)}</b><small>${echap(T.sous.replace('{coach}', S.collection.coach || 'Coach'))}</small></div>`;
+  document.body.append(v);
+  jouer('pop');
+  window.setTimeout(() => {
+    fermer();
+    arriverAuNexus();
+    v.classList.add('fin');
+    window.setTimeout(() => v.remove(), T.fonduMs);
+  }, T.dureeMs);
+}
+
 /** Le passeport, seul ou remis par JARVIS (première visite). */
 function fenetrePasseport(mot = '', equipe = ''): void {
   const f = ouvrir('Passeport de coach', `${mot ? dit(mot) : ''}
@@ -441,24 +492,16 @@ function fenetreJournal(versMajs = false): void {
   if (lu && lu !== S.collection.hall) { S.collection.hall = lu; sauver(S.collection); dessiner(); }
 }
 
-/** Les menus du hall : les réglages utiles ici, et le retour sur l'île quand on y est déjà allé. */
+/**
+ * Le bouton « Menus » du hall (17/12/2026, version finale avant le lancement) : la Pause commune (Reprendre · Réglages ·
+ * Menu principal), la même que dans les autres modes. Le retour sur l'île reste, en lien discret, quand on y est déjà allé.
+ */
 function fenetreMenus(): void {
-  const embarque = aEmbarque(S.collection.hall);
-  const f = ouvrir('Menus', `<p>${embarque ? 'Tes modes de jeu t’attendent sur l’île : reprends là où tu étais, ou glisse ta carte au guichet pour arriver par la piste.' : `Les modes de jeu s’ouvrent une fois arrivé sur l’île : passe d’abord au guichet ${echap(aventureOuverte().nom)}.`}</p>
-    <div class="hall-choix">
-      ${embarque ? '<button type="button" data-menu="ile">Retourner sur l’île</button>' : ''}
-      <button type="button" class="sec" data-menu="son">Réglages du son</button>
-      <button type="button" class="sec" data-menu="notifications">Notifications</button>
-      ${versionApercu ? '' : '<button type="button" class="sec" data-menu="compte">Mon compte</button>'}
-    </div>`, { icone: 'menus', sous: H.nom });
-  f.querySelectorAll<HTMLElement>('[data-menu]').forEach((b) => b.addEventListener('click', () => {
-    const quoi = b.dataset.menu;
-    fermer();
-    if (quoi === 'ile') location.hash = '#monde';
-    else if (quoi === 'son') void fenetreReglagesSon();
-    else if (quoi === 'notifications') void fenetreNotifications();
-    else if (quoi === 'compte') void fenetreCompte();
-  }));
+  fermer(); // une seule couche : la fenêtre du hall ouverte (passeport, annonces…) se ferme avant la Pause
+  ouvrirPause({
+    mode: H.nom,
+    ...(aEmbarque(S.collection.hall) ? { sortie: { nom: 'Retourner sur l’île', faire: () => { location.hash = '#monde'; } } } : {}),
+  });
 }
 
 // ---------- La porte « Online » (Corentin, 14/12/2026 ; règles : src/moteur/hall.ts, textes : REGLES.hall.online) ----------
