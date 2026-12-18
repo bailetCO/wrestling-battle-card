@@ -246,6 +246,6 @@ test('un stand avec plus de trois modes les montre dans un menu glissant : deux 
   assert.equal(MODES_VISIBLES, 2);
   assert.deepEqual([1, 2, 3, 4, 5].map(modesGlissants), [false, false, false, true, true]);
   const css = readFileSync('src/page/nexus.css', 'utf8'), fiche = readFileSync('src/page/ecrans/nexus-fiche.ts', 'utf8');
-  assert.match(css, /\.nx-modes\.nx-glisse \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory/); assert.match(css, /\.nx-glisse \.nx-mode \{ flex: 0 0 calc\(41% - 3px\); scroll-snap-align: start; \}/);
+  assert.match(css, /\.nx-modes\.nx-glisse \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory/); assert.match(css, /\.nx-glisse \.nx-mode \{ flex: 0 0 calc\(\(100% - 3px\) \/ 2\); scroll-snap-align: start;/);
   assert.match(fiche, /modesGlissants\(modes\.length\) \? ' nx-glisse' : ''/);
 });
