@@ -16,6 +16,8 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <div class="tl-fiche"><span class="tl-photo" aria-hidden="true"></span><p><small>Licence WBC</small><b id="nom-toi">Toi</b><span class="tl-souffle" id="souffle0" role="meter" aria-label="Ton endurance" aria-valuemin="0" aria-valuemax="100"><i></i></span></p></div>
       <b class="tl-points" id="points0" aria-label="Tes points">0</b>
       <p class="tl-action" id="action0" aria-live="polite"></p>
+      <!-- Style Réflexe : la Provocation (la célébration du joueur, en plein combat). -->
+      <button type="button" class="tl-provoc" id="provoc" aria-label="Provocation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20v-6l4-3V6a2 2 0 0 1 4 0v4l4-2a2 2 0 0 1 2 3l-4 4v5z" fill="none" stroke="#f6d27a" stroke-width="2" stroke-linejoin="round"/></svg><span>Provoc</span></button>
     </div>
     <div class="tl-chrono"><button type="button" class="tl-pause" id="pause" aria-label="Pause"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="#f6d27a" stroke-width="4" stroke-linecap="round"/></svg></button><p class="tl-temps"><b id="temps">3:00</b><small id="periode">1re période</small><small class="tl-controle" id="controle"></small></p></div>
     <div class="tl-licence tl-lui">
@@ -55,6 +57,23 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     <button type="button" class="tl-geste tl-def tl-expert" data-geste="post" style="--a:124;--r:2"><span>Bloquer</span></button>
     <button type="button" class="tl-geste tl-def tl-expert" data-geste="sprawl" style="--a:146;--r:2"><span>Sprawl</span></button>
   </div>
+  <!-- Style Réflexe : huit boutons toujours là, en arc autour du pouce droit, rangés par classe (Corentin, 18/12/2026) : l'Impact 2 jambes
+       au coin ; sur l'arc intérieur, ceux qui défendent ou contrôlent (Sprawl, Contrôle nuque, Contrôle jambe) ; sur l'arc extérieur, les
+       attaques et les feintes (Single leg, Hanché, Feinte, Matraquage).
+       Le signal « Maintenant » à gauche de l'arc. -->
+  <div class="tl-reflexe" id="gestes-r" role="group" aria-label="Gestes">
+    <p class="tl-maintenant" id="maintenant" aria-live="assertive"><strong>Maintenant !</strong><em id="maintenant-bouton"></em></p>
+    <button type="button" class="tl-geste tl-gros" data-r="impact" data-classe="attaquer" style="--a:0;--r:0"><u></u><span>Impact 2 jambes</span></button>
+    <button type="button" class="tl-geste tl-moyen tl-def" data-r="sprawl" data-classe="controler" style="--a:172;--r:1"><u></u><span>Sprawl</span></button>
+    <button type="button" class="tl-geste" data-r="nuque" data-classe="controler" style="--a:128;--r:1"><u></u><span>Contrôle nuque</span></button>
+    <button type="button" class="tl-geste" data-r="jambe" data-classe="controler" style="--a:86;--r:1"><u></u><span>Contrôle jambe</span></button>
+    <button type="button" class="tl-geste" data-r="single" data-classe="attaquer" style="--a:178;--r:2"><u></u><span>Single leg</span></button>
+    <button type="button" class="tl-geste" data-r="hanche" data-classe="attaquer" id="projection-r" style="--a:152;--r:2"><i></i><u></u><span>Hanché</span></button>
+    <button type="button" class="tl-geste" data-r="feinte" data-classe="feinter" style="--a:126;--r:2"><u></u><span>Feinte</span></button>
+    <button type="button" class="tl-geste" data-r="matraquage" data-classe="feinter" style="--a:100;--r:2"><u></u><span>Matra&shy;quage</span></button>
+  </div>
+  <!-- Style Réflexe, sur le dos : la flèche à suivre au joystick, et la barre du tombé (dessus) ou du pont (dessous). -->
+  <div class="tl-fleche" id="fleche" aria-live="polite"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M32 6 54 30H40v28H24V30H10z" fill="#ffd166" stroke="#0a2250" stroke-width="3" stroke-linejoin="round"/></svg><b id="fleche-texte"></b><span><i id="fleche-barre"></i></span></div>
   <div class="tl-sol" id="sol" role="group" aria-label="Au sol">
     <div class="tl-jauge" id="jauge" aria-hidden="true"><u id="jauge-zone"></u><b id="jauge-coeur"></b><i id="jauge-curseur"></i></div>
     <button type="button" class="tl-geste tl-gros tl-sol-bouton" id="sol-bouton"><span>Retourner</span></button>
@@ -67,18 +86,29 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     <p class="tl-sur" id="sur">Lutte libre</p>
     <h1 id="titre">Tapis Libre</h1>
     <p class="tl-texte" id="texte"></p>
-    <div class="tl-choix tl-deux tl-modes" id="modes" role="group" aria-label="Les règles"></div>
+    <div class="tl-choix tl-modes" id="modes" role="group" aria-label="Les règles"></div>
     <div class="tl-reglages">
       <div><p class="tl-etiquette" id="nom-niveau">L’ordinateur</p><div class="tl-choix" id="niveaux" role="group" aria-labelledby="nom-niveau"></div></div>
+      <!-- Style Réflexe : 13 niveaux, de 0 à 12, et la phrase du niveau choisi. -->
+      <div class="tl-niveaux-r" id="boite-niveaux-r"><p class="tl-etiquette tl-niveau-ligne" id="nom-niveau-r"><span>L’ordinateur · niveau <b id="niveau-r">1</b></span><em id="phrase-niveau"></em></p><div class="tl-choix tl-treize" id="niveaux-r" role="group" aria-labelledby="nom-niveau-r"></div>
+        <div class="tl-disposition"><p class="tl-etiquette" id="nom-sol">Le sol</p><div class="tl-choix tl-deux" id="sols" role="group" aria-labelledby="nom-sol"></div></div></div>
       <div><p class="tl-etiquette" id="nom-defense">Ta défense</p><div class="tl-choix tl-deux" id="defenses" role="group" aria-labelledby="nom-defense"></div></div>
     </div>
     <p class="tl-phrase" id="phrase-defense"></p>
-    <div class="tl-boutons" id="boutons"><button type="button" class="tl-secondaire" id="ouvrir-regles">Règles</button><button type="button" class="tl-secondaire" id="entrainer">Entraînement</button><button type="button" class="tl-gemme" id="lancer">Lutter</button></div>
+    <div class="tl-boutons" id="boutons"><button type="button" class="tl-secondaire" id="ouvrir-regles">Règles</button><button type="button" class="tl-secondaire" id="entrainer">Entraînement</button><button type="button" class="tl-secondaire" id="ouvrir-prises">Prises</button><button type="button" class="tl-gemme" id="lancer">Lutter</button></div>
   </section>
   <dialog class="tl-fenetre" id="menu" aria-labelledby="titre-menu">
     <h2 id="titre-menu">Pause</h2>
     <div class="tl-pile"><button type="button" class="tl-gemme" id="reprendre">Reprendre</button><button type="button" class="tl-secondaire" id="regles-pause">Règles</button><button type="button" class="tl-secondaire" id="abandon">Recommencer</button><button type="button" class="tl-secondaire" id="quitter-pause" hidden>Quitter le tapis</button></div>
   </dialog>
+  <!-- Style Réflexe : le glossaire des prises (une fiche par bouton, par thème), et la fiche qui reste affichée pendant l'essai. -->
+  <dialog class="tl-fenetre tl-prises" id="prises" aria-labelledby="titre-prises">
+    <h2 id="titre-prises">Les prises</h2>
+    <div class="tl-choix" id="themes" role="group" aria-label="Thèmes"></div>
+    <div class="tl-prises-corps"><div class="tl-prises-liste" id="liste-prises" role="group" aria-label="Prises"></div><article class="tl-fiche-prise" id="fiche-prise"></article></div>
+    <div class="tl-boutons"><button type="button" class="tl-secondaire" id="fermer-prises">Fermer</button><span></span><button type="button" class="tl-gemme" id="essayer">Essayer</button></div>
+  </dialog>
+  <aside class="tl-essai" id="essai" aria-live="polite"><p class="tl-essai-titre"><b id="essai-nom"></b><button type="button" id="essai-quitter">Quitter l’essai</button></p><ol id="essai-etapes"></ol></aside>
   <dialog class="tl-fenetre tl-regles" id="regles" aria-labelledby="titre-regles">
     <h2 id="titre-regles">Comment on gagne</h2>
     <ul id="regles-libre">
@@ -91,6 +121,20 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Au sol.</b> Touche quand le curseur passe dans la zone dorée. Dessus : tu le retournes (2 points). Dessous : tu te relèves.</li>
       <li><b>Le tapis.</b> Un pied hors du cercle rouge : 1 point pour l’autre. 30 secondes sans attaquer : passivité.</li>
       <li><b>La Grande Prise.</b> Sa jauge monte avec tes réussites. Pleine : ta projection passe à coup sûr, 5 points.</li>
+    </ul>
+    <ul id="regles-reflexe" hidden>
+      <li><b>Le combat.</b> Le premier à 10 points gagne la période (2 minutes au plus, sinon celui qui mène). Deux périodes gagnées sur trois : victoire.</li>
+      <li><b>La règle.</b> Une attaque passe si l’autre ne l’a pas défendue. Tout se joue au bon moment.</li>
+      <li><b>Impact 2 jambes.</b> De près comme de loin : il tombe sur le dos, 4 points, s’il ne sprawle pas. <b>Single leg</b> : 2 points, d’un peu plus loin.</li>
+      <li><b>Sprawl.</b> Il attaque tes jambes : touche Sprawl au signal <em class="o">« Maintenant »</em>. Trop tôt, ça ne marche pas.</li>
+      <li><b>Sa barre.</b> Plus sa barre d’équilibre est basse, plus son signal est court : il défend mal. Fais-la baisser, puis attaque.</li>
+      <li><b>Matraquage et Feinte.</b> Ils font baisser sa barre et allument son signal de sprawl : s’il sprawle, il a mordu.</li>
+      <li><b>Contrôle jambe.</b> Tu tiens sa jambe sans le faire tomber : enchaîne avec une attaque aux jambes.</li>
+      <li><b>Contrôle nuque et Hanché.</b> Prends sa nuque, puis Hanché : 4 points. Contre son Hanché : Contrôle nuque au signal (le Sprawl l’empêche aussi, mais il peut passer dans ton dos).</li>
+      <li><b>Le sol, en option.</b> « Le sol : Oui » sur l’accueil. Tes boutons changent de nom. Dessous : Échapper (tu te relèves), Switch (2 points), Feinte, Verrou. Dessus : Bascule (2 points), Pression, Recul, Retenir.</li>
+      <li><b>Sur le dos.</b> Après une Bascule, une flèche s’affiche : pousse ton joystick dans son sens. Dessus, tu tiens : 2,6 secondes, c’est le tombé, tu gagnes le combat. Dessous, tu fais le pont pour sortir.</li>
+      <li><b>Provocation.</b> Le bouton sous ta licence : tu joues ta célébration. Tu ne défends pas pendant ce temps, sauf si tu touches une autre action : elle l’interrompt. Au bout, ta Grande Prise monte.</li>
+      <li><b>Attaque arrêtée.</b> Celui qui se fait arrêter reste ouvert un instant et ne peut plus attaquer : à l’autre d’en profiter.</li>
     </ul>
     <ul id="regles-folk" hidden>
       <li><b>Le combat.</b> Trois périodes : 1 min 30, 1 min, 1 min. 15 points d’écart : victoire tout de suite. Un tombé : victoire aussi.</li>

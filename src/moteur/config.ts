@@ -3716,7 +3716,13 @@ export const REGLES = {
       post: { portee: 1.4, cout: 4 }, couts: { sprawl: 5, post: 4, sol: 6 },
       recharges: { attaque: 0.6, defense: 0.35, vide: 0.9 },
       // Les scènes : 20 % plus vite que les vidéos (Corentin, 17/12), et un ralenti quand le corps tombe.
-      vitesse: 1.2, ralenti: { avantS: 0.22, apresS: 0.38, vitesse: 0.35 },
+      // Le ralenti est réservé aux grosses prises (Corentin, 18/12/2026, pour la fluidité) : à partir du niveau d'effet `niveauMin` (2 :
+      // 4 points, un contre, la Grande Prise).
+      vitesse: 1.2, ralenti: { avantS: 0.22, apresS: 0.38, vitesse: 0.35, niveauMin: 2 },
+      // L'entrée dans une prise (fluidité, 18/12/2026) : pendant son élan, l'attaquant fonce vers l'autre pour arriver à la distance où
+      // la scène filmée commence (au plus `vitesseMS`) ; la prise part de là, sans saut. Si l'autre s'est écarté de plus de
+      // `margeM` au-delà de cette distance, l'attaque tombe dans le vide.
+      entree: { vitesseMS: 5, margeM: 0.7 },
       // Pendant l'élan, l'attaquant joue le début de sa prise (`part` du tronc commun des issues, `maxS` secondes de clip au plus).
       elan: { part: 0.7, maxS: 0.9 },
       // Les points de la lutte libre. Contre : 2. Grande Prise : 5. Sortie du tapis : 1. Retournement au sol (exposition) : 2.
@@ -3737,8 +3743,101 @@ export const REGLES = {
       // l'écran tremble (`secoussePx`, `secousseS`). L'éclaboussure : `gouttes` giclées d'or et de la couleur de celui qui marque.
       // Le coup de projecteur (`projecteur`) : un projecteur sur les lutteurs, des bandes de cinéma, la caméra tourne de `tourDeg`.
       effets: {
-        arretS: [0, 0.09, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
+        arretS: [0, 0, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
         gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
+      },
+      // Le style Réflexe (Corentin, 18/12/2026 ; étape 1 : le combat debout ; boutons et rôles revus par Corentin le même jour après
+      // essai sur iPhone). Un troisième style à côté de la lutte libre et du Folkstyle : mêmes points que la lutte libre, d'autres
+      // commandes. Huit boutons toujours là : Impact 2 jambes, Sprawl, Matraquage, Feinte, Single leg, Contrôle jambe, Hanché,
+      // Contrôle nuque (`noms`). La règle : UNE ATTAQUE PASSE SI L'AUTRE NE L'A PAS DÉFENDUE.
+      // - La défense est un réflexe : le signal « Maintenant » s'allume à la fin de l'élan adverse ; le bon bouton à ce moment-là
+      //   arrête l'attaque (Sprawl contre les jambes, Contrôle nuque contre le hanché). La fenêtre dure `fenetreS` à l'équilibre
+      //   plein et rétrécit quand la barre baisse (jusqu'à `fenetreMin` × la fenêtre, barre vide) : on fait baisser sa barre,
+      //   puis on attaque. Dans la dernière part `parfait` de la fenêtre : défense parfaite, l'attaquant est grand ouvert.
+      //   Sprawler sur un hanché (Corentin, 18/12) : le hanché ne part pas, le défenseur est trop bas ; mais une fois sur `sprawlDos`,
+      //   l'attaquant passe dans son dos (ceinture arrière). Le Contrôle nuque, lui, bloque net et punit l'attaquant.
+      // - L'ordinateur (défense automatique) défend avec la chance `auto.base` × sa défense ÷ l'attaque de l'autre, × sa barre (de
+      //   `auto.min` barre vide à 1 barre pleine), × `auto.ouvert` s'il est contrôlé ou ouvert ; figé, il ne défend pas.
+      // - L'Impact 2 jambes part de près comme de loin (`impactM` : sa portée) ; plus loin, le jeu répond « Trop loin ».
+      // - Le Hanché ne part que sur un adversaire contrôlé à la nuque (ou dans son dos, ou avec la Grande Prise) : « Pas de contrôle ».
+      // - Les contrôles (`controles`) ne marquent pas : le Contrôle jambe (on tient sa jambe) prépare les attaques aux jambes, le
+      //   Contrôle nuque (une main sur la nuque, l'autre sur le poignet) prépare le haut du corps. `portee`, `elanS`, `chance`,
+      //   `tenuS` : le temps où l'autre reste contrôlé, `figeS`, `cout`, `equilibre` : ce qu'il perd.
+      // - Le Matraquage (tête et bras tirés fort vers le bas, au contact) et la Feinte allument le signal de sprawl chez
+      //   l'adversaire, comme une vraie attaque : s'il sprawle, il a mordu (on peut passer dans son dos).
+      // - Les élans sont plus longs (`elan`). Une attaque arrêtée se paie (`puni`) : l'attaquant reste ouvert `ouvertS` secondes
+      //   (figé `figeS` ; il ne peut plus attaquer pendant `repliS`, mais il peut défendre), et l'ordinateur en profite plus ou moins
+      //   vite selon son niveau (`niveaux[].punit`). Un contrôle raté se paie aussi, `controleRate` fois moins longtemps. Défense parfaite : `parfaitS`, `parfaitEquilibre`.
+      // - `seuilBas` : sous cet équilibre, le conseil dit d'attaquer. `erreurS` : un message d'échec au plus toutes les `erreurS`.
+      //   `reboursS` : le compte à rebours du départ. `sol` : le sol est en option (éteint : après une amenée, retour au centre).
+      // Plus tard (Corentin, 18/12) : d'autres prises se débloquent avec le niveau du joueur, qui pourra changer ses touches (même
+      // action, autre animation).
+      reflexe: {
+        // Les périodes (Corentin, 18/12/2026) : le premier à `pointsPeriode` points gagne la période ; à la fin du temps, celui qui
+        // mène la gagne ; à égalité, `orS` secondes où le premier point la donne (puis la meilleure endurance). Les scores repartent
+        // de zéro à chaque période. `periodesGagnantes` périodes gagnées : le combat est gagné (2 sur 3).
+        periodesS: [120, 120, 120], pointsPeriode: 10, periodesGagnantes: 2, orS: 30, sol: false, reboursS: 3,
+        elan: 1.5, fenetreS: 0.45, fenetreMin: 0.4, parfait: 0.4, sprawlDos: 0.5, impactM: 2.9, seuilBas: 60, erreurS: 0.8, contactM: 1.25,
+        // Les points propres à ce style : l'Impact 2 jambes renverse l'autre sur le dos, 4 points (Corentin, 18/12/2026).
+        points: { 'double-jambe': 4 } as Record<string, number>,
+        auto: { base: 0.72, min: 0.3, ouvert: 0.45, max: 0.94 },
+        puni: { ouvertS: 1.9, figeS: 0.3, repliS: 1.9, parfaitS: 2.6, parfaitEquilibre: -20, controleRate: 0.7 },
+        // L'ordinateur de ce style : 13 niveaux, de 0 à 12 (Corentin, 18/12/2026), une phrase par niveau. Mêmes réglages que les trois
+        // niveaux de la lutte libre (`attaque`, `defense`, `elan`, `attaqueS`, `prepare`, `sol`, `distanceM`), plus `punit` (son envie
+        // d'attaquer est multipliée quand l'autre est ouvert) et `rythme` (il attaque moins souvent aux petits niveaux : ici, une
+        // attaque non défendue marque toujours). Le niveau 0 attend presque sans attaquer. `niveauDepart` : celui proposé d'abord ;
+        // `niveauxDuJeu` : les niveaux donnés aux adversaires du jeu réglés sur 3 niveaux (coachs du Nexus…).
+        // Le sol aux boutons (Corentin, 18/12/2026 ; noms choisis par lui) : en style Réflexe, quand le sol est activé, il se joue avec
+        // les mêmes boutons que debout, et la même règle : une action passe si l'autre ne l'a pas défendue au signal.
+        // DESSOUS : Échapper (bouton Impact : il se relève, aucun point, on reprend debout), Switch (bouton Matraquage : il passe
+        // dessus, `points.switch`), Feinte (elle allume le signal « Retenir » de l'autre : s'il mord, il est ouvert), Verrou (bouton
+        // Sprawl : au signal, il bloque la Bascule). DESSUS : Bascule (bouton Hanché : elle met l'autre sur le dos, `points.bascule`,
+        // puis le tombé se joue à la flèche), Pression (bouton Matraquage : la barre de l'autre baisse de `pression.equilibre`, chance
+        // `pression.chance`), Recul (bouton Sprawl : au signal, il bloque le Switch), Retenir (bouton Contrôle nuque : au signal, il
+        // bloque l'Échappée). `elanS` : l'élan de chaque action ; `cout` : son endurance ; `videS` : une défense dans le vide dure
+        // `videS` et coûte `videEquilibre`. Sans rien pendant `maxS` secondes, l'arbitre relève les lutteurs.
+        // Sur le dos (après une Bascule) : une flèche pour chacun, qui change toutes les `flecheS` secondes. Celui du dessus pousse son
+        // joystick dans le sens de la sienne (à `viseCos` près) pour tenir : `tombeS` secondes tenues, c'est le tombé, qui gagne le
+        // combat ; sans viser, il tient quand même `tenirSans` fois moins vite. Celui du dessous pousse dans le sens de la sienne
+        // pour faire le pont : `pontS` secondes, il est dégagé. Au bout de `dangerMaxS` secondes, l'arbitre arrête la mise en danger.
+        // Dégagé ou arrêté par l'arbitre : les lutteurs sont relevés et reviennent au centre (une seule mise sur le dos par passage au sol).
+        solBoutons: {
+          maxS: 12, elanS: { 'sol-echapper': 0.8, 'sol-switch': 0.75, 'sol-bascule': 0.85, 'sol-feinte': 0.35, 'sol-pression': 0.4 } as Record<string, number>,
+          cout: { 'sol-echapper': 8, 'sol-switch': 10, 'sol-bascule': 11, 'sol-feinte': 3, 'sol-pression': 5 } as Record<string, number>,
+          points: { switch: 2, bascule: 2 }, pression: { chance: 0.65, equilibre: -30, figeS: 0.5 }, feinte: { ouvertS: 1.8, equilibre: -22 },
+          videS: 0.5, videEquilibre: -8, puniS: 1.6,
+          flecheS: 0.9, viseCos: 0.6, tombeS: 2.6, tenirSans: 0.1, pontS: 0.8, dangerMaxS: 5,
+          noms: { 'sol-echapper': 'Échapper', 'sol-switch': 'Switch', 'sol-feinte': 'Feinte', 'sol-verrou': 'Verrou', 'sol-bascule': 'Bascule', 'sol-pression': 'Pression', 'sol-recul': 'Recul', 'sol-retenir': 'Retenir' } as Record<string, string>,
+        },
+        // La Provocation (Corentin, 18/12/2026) : le lutteur joue sa célébration en plein combat, `dureeS` secondes. Pendant ce temps il
+        // ne bouge pas et ne défend pas ; toucher une autre action (un Sprawl, une attaque) l'interrompt aussitôt et lance cette
+        // action. S'il va au bout sans être pris ni l'interrompre, sa jauge de Grande Prise gagne `grande`.
+        // `rechargeS` : le temps avant de pouvoir recommencer.
+        provocation: { dureeS: 1.8, grande: 15, rechargeS: 6 },
+        // L'essai d'une prise du glossaire, contre un partenaire d'entraînement : il ne défend presque pas (`defense`), ses attaques
+        // sont lentes (`elan`) et reviennent toutes les `attaqueS` secondes dans les fiches de défense. Pas de score ni de chrono.
+        essai: { defense: 0.02, elan: 1.5, attaqueS: 3.4 },
+        niveauDepart: 1, niveauxDuJeu: [2, 6, 10],
+        niveaux: [
+          { nom: 'Niveau 0', phrase: 'Il attend : découvre tes boutons.', attaque: 0.60, defense: 0.50, elan: 1.50, attaqueS: [4.6, 7.0], prepare: 0.08, sol: 0.20, distanceM: 1.90, punit: 1.0, rythme: 0.12 },
+          { nom: 'Niveau 1', phrase: 'Il attaque rarement, et lentement.', attaque: 0.67, defense: 0.71, elan: 1.45, attaqueS: [4.3, 6.7], prepare: 0.14, sol: 0.25, distanceM: 1.88, punit: 5.4, rythme: 0.44 },
+          { nom: 'Niveau 2', phrase: 'Il commence à défendre.', attaque: 0.74, defense: 0.82, elan: 1.41, attaqueS: [4.1, 6.3], prepare: 0.21, sol: 0.31, distanceM: 1.86, punit: 8.1, rythme: 0.50 },
+          { nom: 'Niveau 3', phrase: 'Il attaque un peu plus souvent.', attaque: 0.81, defense: 0.91, elan: 1.36, attaqueS: [3.8, 6.0], prepare: 0.27, sol: 0.36, distanceM: 1.84, punit: 10.5, rythme: 0.56 },
+          { nom: 'Niveau 4', phrase: 'Il prépare parfois ses attaques.', attaque: 0.88, defense: 0.99, elan: 1.32, attaqueS: [3.6, 5.6], prepare: 0.34, sol: 0.42, distanceM: 1.82, punit: 12.6, rythme: 0.62 },
+          { nom: 'Niveau 5', phrase: 'Il punit tes attaques arrêtées.', attaque: 0.95, defense: 1.06, elan: 1.27, attaqueS: [3.3, 5.2], prepare: 0.40, sol: 0.47, distanceM: 1.80, punit: 14.5, rythme: 0.68 },
+          { nom: 'Niveau 6', phrase: 'Un vrai lutteur de club.', attaque: 1.02, defense: 1.13, elan: 1.23, attaqueS: [3.0, 4.9], prepare: 0.47, sol: 0.52, distanceM: 1.77, punit: 16.4, rythme: 0.74 },
+          { nom: 'Niveau 7', phrase: 'Il défend bien : prépare avant d’attaquer.', attaque: 1.10, defense: 1.19, elan: 1.18, attaqueS: [2.8, 4.5], prepare: 0.53, sol: 0.58, distanceM: 1.75, punit: 18.1, rythme: 0.80 },
+          { nom: 'Niveau 8', phrase: 'Ses attaques partent vite.', attaque: 1.17, defense: 1.24, elan: 1.13, attaqueS: [2.5, 4.2], prepare: 0.59, sol: 0.63, distanceM: 1.73, punit: 19.8, rythme: 0.86 },
+          { nom: 'Niveau 9', phrase: 'Il ne te laisse plus souffler.', attaque: 1.24, defense: 1.30, elan: 1.09, attaqueS: [2.3, 3.8], prepare: 0.66, sol: 0.69, distanceM: 1.71, punit: 21.4, rythme: 0.92 },
+          { nom: 'Niveau 10', phrase: 'Niveau national.', attaque: 1.31, defense: 1.35, elan: 1.04, attaqueS: [2.0, 3.5], prepare: 0.72, sol: 0.74, distanceM: 1.69, punit: 23.0, rythme: 0.98 },
+          { nom: 'Niveau 11', phrase: 'Presque sans faute.', attaque: 1.38, defense: 1.40, elan: 1.00, attaqueS: [1.8, 3.1], prepare: 0.79, sol: 0.80, distanceM: 1.67, punit: 24.5, rythme: 1.04 },
+          { nom: 'Niveau 12', phrase: 'Le champion : chaque erreur se paie.', attaque: 1.45, defense: 1.45, elan: 0.95, attaqueS: [1.5, 2.8], prepare: 0.85, sol: 0.85, distanceM: 1.65, punit: 26.0, rythme: 1.10 },
+        ],
+        noms: { 'double-jambe': 'Impact 2 jambes', 'simple-jambe': 'Single leg', 'tour-de-hanche': 'Hanché', snap: 'Matraquage', feinte: 'Feinte', 'controle-jambe': 'Contrôle jambe', 'controle-nuque': 'Contrôle nuque', sprawl: 'Sprawl' } as Record<string, string>,
+        controles: {
+          'controle-jambe': { nom: 'Contrôle jambe', portee: 2.3, elanS: 0.4, chance: 0.55, tenuS: 2.2, figeS: 0.55, cout: 6, equilibre: -16 },
+          'controle-nuque': { nom: 'Contrôle nuque', portee: 1.5, elanS: 0.36, chance: 0.45, tenuS: 1.9, figeS: 0.5, cout: 5, equilibre: -14 },
+        } as Record<string, { nom: string; portee: number; elanS: number; chance: number; tenuS: number; figeS: number; cout: number; equilibre: number }>,
       },
       // Le Folkstyle (lutte universitaire des États-Unis ; Corentin, 17/12/2026) : le même combat, les mêmes boutons, d'autres règles.
       // Trois périodes courtes (`periodesS`) ; 15 points d'écart ; à égalité, une mort subite de `mortSubiteS` secondes.
