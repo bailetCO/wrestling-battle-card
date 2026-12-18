@@ -1510,3 +1510,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Façon de travailler apprise** : pour faire voir des fichiers du Mac à une discussion du cloud, Corentin les dépose dans un
   dossier hors git, la session du Mac les lit et renvoie un texte par `send_message`.
 - Choix de Corentin et nouvel ordre : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md`, « Mise à jour du 18/12/2026 ».
+
+### 18/12/2026 — Prime Time partout, étape B : les fenêtres communes (branche claude/prime-time-fenetres)
+- Toutes les fenêtres passent par `ouvrirFenetre` (combat.ts, une centaine d'appels) : une classe `pt-fenetre` (sauf
+  `body.dans-monde`) et un seul bloc de CSS ont suffi pour JARVIS, Nouveautés, cadeau du jour, compte, installer le jeu…
+  **Leçon** : chercher la porte commune avant de reprendre les écrans un par un.
+- Annonces d'événements (`.annonce-evt`) : cadre Prime Time, illustration gardée, tournent avec l'écran couché.
+- Pas fait (question à Corentin) : supprimer son compte (fonction serveur à écrire) et les connexions liées.
+- Le même jour : prompt pour la discussion du Tapis Libre (`docs/monde-ouvert/prompt-tapis-libre-nouveau-combat.md`) et
+  analyse du combat du jeu de référence (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`), faite par la session du Mac.

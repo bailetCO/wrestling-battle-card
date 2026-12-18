@@ -169,7 +169,7 @@ html.pt-ouvert .bouton-bug { visibility: hidden !important; }
 html.couche .pt-pause-panneau, html.pt-couche .pt-pause-panneau { transform: rotate(90deg); max-height: calc(100vw - 32px); width: min(320px, calc(100dvh - 32px)); }
 /* Menu couché (téléphone debout) : les fenêtres du jeu posées dessus (JARVIS, compte, nouveautés…) se couchent en entier,
    pour se lire dans le même sens que le menu, avec la place de l'écran couché. */
-html.pt-couche body > :is(.voile, .scene-dialogue, .revelation) { inset: auto; left: 0; top: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
+html.pt-couche body > :is(.voile, .scene-dialogue, .revelation, .annonce-evt) { inset: auto; left: 0; top: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .pt-pause { animation: none; } }
 
 /* ---------- Le lien « Tous les modes » de la tuile Aventure du menu ---------- */
@@ -420,3 +420,50 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 .pt-ml-celeb img { aspect-ratio: 1; }
 .pt-ml-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 .pt-ml-actions .pt-vif-bouton, .pt-ml-actions .pt-contour-bouton { font-size: 15px; }
+
+/* ---------- Les fenêtres communes (étape B, Corentin, 18/12/2026 ; ouvrirFenetre, combat.ts) ----------
+   JARVIS, Nouveautés, cadeau du jour, compte, installer le jeu… : toutes les fenêtres hors du monde du mode histoire.
+   Même panneau que la Pause : voile encre, panneau #151B28, coins 6 px, titres Barlow, un seul bouton orange. */
+.voile.pt-fenetre { background: rgba(10, 14, 23, .82); align-items: center; padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); }
+.pt-fenetre .fenetre { max-width: 560px; max-height: 100%; border: 0; border-radius: 6px; background: var(--pt-panneau); box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+  padding: 18px 18px 16px; color: #fff; font: 500 14px/1.45 var(--pt-texte); text-align: left; animation: pt-fenetre .18s ease-out; }
+@keyframes pt-fenetre { from { transform: translateY(12px); opacity: 0; } }
+.pt-fenetre .fenetre h2 { margin: 0 0 8px; font: italic 900 28px/.95 var(--pt-titre); text-transform: uppercase; letter-spacing: .01em; color: #fff; text-shadow: none; }
+.pt-fenetre .fenetre h3 { font: italic 900 19px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-fenetre .fenetre p { color: var(--pt-doux); }
+.pt-fenetre .fenetre .note, .pt-fenetre .fenetre small { color: var(--pt-gris); }
+.pt-fenetre .fenetre a:not([class]) { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+/* Les boutons : l'action principale en orange (texte encre), les autres en panneau clair, les liens en gris souligné. */
+.pt-fenetre .fenetre :is(.principal, .secondaire, .achat) { min-height: 48px; border: 0; border-radius: 3px; box-shadow: none; text-shadow: none;
+  font: italic 900 18px/1 var(--pt-titre); letter-spacing: .02em; text-transform: uppercase; }
+.pt-fenetre .fenetre .principal { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-fenetre .fenetre .secondaire, .pt-fenetre .fenetre .achat { background: var(--pt-panneau-2); color: #fff; }
+.pt-fenetre .fenetre :is(.principal, .secondaire, .achat):active:not(:disabled) { transform: none; filter: brightness(.9); box-shadow: none; }
+.pt-fenetre .fenetre .lien { color: var(--pt-doux); font: 600 13px var(--pt-texte); text-underline-offset: 3px; }
+.pt-fenetre .fenetre :is(input, textarea, select) { border: 1px solid #2a3348; border-radius: 3px; background: var(--pt-encre); color: #fff; font: 500 16px var(--pt-texte); }
+.pt-fenetre .fenetre :is(input, textarea, select):focus { outline: 2px solid var(--pt-orange); outline-offset: 0; }
+.pt-fenetre .fermer-croix { border: 0; border-radius: 3px; background: var(--pt-panneau-2); color: #fff; box-shadow: none; }
+.pt-fenetre.voile-carte .fenetre { border: 0; padding-top: 44px; }
+@media (prefers-reduced-motion: reduce) { .pt-fenetre .fenetre { animation: none; } }
+/* Les fenêtres qui avaient leur propre cadre ou leurs propres couleurs. */
+.pt-fenetre:has(.nv-fenetre) .fenetre { border: 0; border-radius: 6px; }
+.pt-fenetre .nv-version { font: italic 900 18px/1 var(--pt-titre); text-transform: uppercase; }
+.pt-fenetre .nv-version small { font: 600 11px var(--pt-texte); letter-spacing: .08em; color: var(--pt-gris); text-transform: uppercase; }
+.pt-fenetre .nv-anciennes summary { color: var(--pt-doux); }
+.pt-fenetre .onglets-compte button { min-height: 44px; border: 0; border-radius: 3px; background: var(--pt-panneau-2); color: var(--pt-doux); font: 800 12px var(--pt-texte); letter-spacing: .1em; text-transform: uppercase; }
+.pt-fenetre .onglets-compte button.actif { background: #fff; color: var(--pt-encre); }
+.pt-fenetre .separateur { color: var(--pt-gris); }
+.pt-fenetre .separateur::before, .pt-fenetre .separateur::after { border-top-color: #2a3348; }
+.pt-fenetre .guide-connexion { border-radius: 4px; background: var(--pt-panneau-2); }
+.pt-fenetre .case-age input { accent-color: var(--pt-orange); }
+
+/* Les annonces d'événements (Noël, Nemea, Beach : annonce-evenement.ts) : elles gardent l'illustration de leur événement,
+   avec le cadre Prime Time (fond encre, titres Barlow, un seul bouton orange). */
+html.pt-ouvert .annonce-evt { background: linear-gradient(180deg, rgba(10, 14, 23, .6), rgba(10, 14, 23, .94) 65%), var(--fond-annonce) center / cover no-repeat, var(--pt-encre); font-family: var(--pt-texte); }
+html.pt-ouvert .annonce-evt .ae-tete small { color: var(--pt-orange); font: 800 11px var(--pt-texte); letter-spacing: .14em; text-transform: uppercase; }
+html.pt-ouvert .annonce-evt .ae-tete h2 { font: italic 900 32px/.95 var(--pt-titre); text-transform: uppercase; }
+html.pt-ouvert .annonce-evt .ae-sous-titre { font: italic 900 19px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+html.pt-ouvert .annonce-evt .ae-banniere { border-radius: 6px; box-shadow: 0 8px 18px rgba(0, 0, 0, .55); }
+html.pt-ouvert .annonce-evt .principal { min-height: 48px; border: 0; border-radius: 3px; box-shadow: none; text-shadow: none; background: var(--pt-orange); color: var(--pt-encre);
+  font: italic 900 18px/1 var(--pt-titre); text-transform: uppercase; display: flex; align-items: center; justify-content: center; }
+html.pt-ouvert .annonce-evt .lien { color: var(--pt-doux); font: 600 13px var(--pt-texte); }

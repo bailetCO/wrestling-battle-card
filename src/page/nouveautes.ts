@@ -14,6 +14,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Nouvel écran Mon lutteur : touche ton nom en haut du menu.',
       'Ton lutteur en pied dans le vestiaire, avec ses tenues et les skins que tu as gagnés : un appui pour les mettre.',
       'Découvre tes célébrations de victoire et ton profil. Bientôt : le teint, les couleurs et le choix de ta célébration.',
+      'Toutes les fenêtres (JARVIS, Nouveautés, ton compte, le cadeau du jour…) passent au nouveau style.',
     ],
   },
   {

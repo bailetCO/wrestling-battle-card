@@ -455,6 +455,15 @@ Maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf. On l'ouvre en touc
   et « MON COMPTE » en contour.
 - Ce qui n'est pas encore là s'annonce dans un bandeau panneau clair (« Bientôt : … »).
 
+### Les fenêtres communes (étape B, 18/12/2026)
+Toutes les fenêtres du jeu passent par `ouvrirFenetre` (combat.ts) : hors du monde du mode histoire, elles prennent la classe
+`pt-fenetre` (dans le monde, elles gardent Or & Émail). Même panneau que la Pause : voile encre à 82 %, panneau `#151B28`
+centré (560 px au plus, coins 6 px), titre Barlow 28 px blanc, texte Inter 14 px gris doux ; boutons de 48 px : l'action
+principale orange (texte encre), les autres en panneau clair, les liens gris soulignés ; champs encre avec un contour orange au
+focus ; croix en panneau clair. Les fenêtres qui avaient leur cadre (Nouveautés : bord orange arrondi ; Compte : onglets
+colorés) sont ramenées à ce panneau. Les annonces d'événements gardent leur illustration avec le cadre Prime Time. Sur un
+écran couché, la fenêtre tourne avec lui (`html.pt-couche`).
+
 ### La gélule « Admin » (18/12/2026, choix de Corentin)
 Pour l'administrateur seul, dans l'en-tête du menu, à gauche de JARVIS : même gélule que JARVIS (panneau, 44 px) avec un
 bord orange de 2 px, « ADMIN » (Barlow) et « Tableau de bord » en petit ; elle devient « N photos à vérifier » avec une

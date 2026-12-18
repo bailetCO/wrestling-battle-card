@@ -49,6 +49,12 @@ sachet fermé reste dans l'ancien style (étape D, combat de cartes).
 - Les autres fenêtres qui s'ouvrent depuis le menu : cadeau du jour, compte, installer le jeu, annonces d'événements.
 - Fenêtre posée sur un écran couché : elle tourne déjà avec lui (`html.pt-couche body > .voile`) ; garder ce comportement.
 
+**Fait le 18/12/2026** (branche `claude/prime-time-fenetres`) : un seul habillage dans `ouvrirFenetre` couvre JARVIS et ses
+sous-fenêtres, Nouveautés, cadeau du jour, compte, installer le jeu et toutes les autres fenêtres ; les annonces d'événements
+ont le cadre Prime Time. **Pas fait, à décider par Corentin** : la suppression du compte (le jeu n'en a pas aujourd'hui ; il
+faut une fonction serveur, qui ne marchera qu'après la publication du soir) et les connexions liées (le jeu n'a que Google et
+e-mail).
+
 ### Étape D : tous les écrans
 
 Adresses encore dans l'ancien style (relevé du 18/12/2026, `src/page/ecrans/navigation.ts`) :
