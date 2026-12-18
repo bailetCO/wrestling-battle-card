@@ -24,3 +24,11 @@ test('la Collection : 2 rangées de 6 cartes par page en Prime Time, 6 ailleurs'
 test('coucherEcran défait l’écran couché précédent (pas d’écoutes qui s’accumulent)', () => {
   assert.match(lire('page/ecrans/menu-principal.ts'), /defaireCouche\?\.\(\); defaireCouche = null;/);
 });
+
+test('famille Collection : Mon équipe compacte, collection ouverte, Fusion sur 6 colonnes, Mon lutteur en deux colonnes', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-ancien \.mon-equipe \.eq-places \{ grid-template-columns: repeat\(5, 92px\)/);
+  assert.match(css, /\.pt-ancien \.fusion-grille \{ grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.pt-menu\.pt-ancien\.perso-ecran \{ grid-template-columns: 290px/);
+  assert.match(lire('page/ecrans/collection.ts'), /let collectionOuverte = typeof document !== 'undefined' && !document\.body\.classList\.contains\('dans-monde'\)/);
+});

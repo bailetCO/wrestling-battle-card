@@ -1548,3 +1548,5 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - `coucherEcran` défait l'écran couché précédent à chaque appel (sinon une écoute `resize` par écran redessiné).
 - À vérifier sur iPhone : le défilement au doigt dans un écran couché (point fragile déjà noté), et les écrans qui faisaient
   `window.scrollTo` (la page ne défile plus : c'est le `<main>` qui défile).
+- (Suite, famille Collection) Mon équipe compacte, collection ouverte d'emblée, Fusion sur 6 colonnes, carte Personnage en
+  deux colonnes. **Piège** : deux écrans portent le titre « Mon lutteur » (`#lutteur` et `#personnage`) : à réunir.
