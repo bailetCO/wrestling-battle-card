@@ -1707,3 +1707,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   de l'arbitre provisoire) et y revient. Un tombé pendant un essai ne finit rien : on recommence à la même place. Le glossaire ne
   couvre pas encore la Provocation.
 
+
+- **Le Réflexe dans le Nexus (18/12, demande de Corentin)** : troisième mode du stand du Tapis Libre, cité dans sa fiche et par Darius.
+  Règle nouvelle de la fiche d'un stand : au-delà de trois modes, ils passent en menu glissant (deux visibles et le bord du suivant,
+  `modesGlissants`, `.nx-glisse`). Aucun stand n'a encore quatre modes : la règle est testée, pas encore vue en jeu. Fichiers du Nexus
+  touchés à sa demande (`config.ts` stand et phrase de Darius, `nexus.ts`, `nexus-fiche.ts`, `nexus.css`, `monde.ts` une ligne).

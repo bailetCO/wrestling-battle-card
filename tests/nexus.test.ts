@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
-import { lancementNexus, modeDeDepart, modePret, modesDuStand, nexusActif, standOuvert, STANDS_NEXUS } from '../src/moteur/nexus';
+import { lancementNexus, modeDeDepart, modePret, modesDuStand, modesGlissants, MODES_VISIBLES, nexusActif, standNexus, standOuvert, STANDS_NEXUS } from '../src/moteur/nexus';
 import { LIEUX } from '../src/monde/lieux';
 
 const N = REGLES.hall.online.nexus;
@@ -117,7 +117,7 @@ test('Cercle de Poussière : « Entre amis » lance le duel en ligne, « Ordinat
   assert.match(monde, /l\.lance === 'duelEclair'\) return duelDepuisNexus\(b\)[\s\S]*function duelDepuisNexus[\s\S]*?ouvrirDuelEclair\(\)/);
   assert.match(monde, /l\.lance === 'duelPlage'\) return ouvrirDuelPlage\(choisirParmi\(creerHasard\(nouvelleGraine\(\)\), Object\.keys\(REGLES\.combat3d\.duel\.plageMonde\)\)\)/);
   assert.match(monde, /l\.lance === 'duelMalik'\) return malikDepuisNexus\(b\)/);
-  assert.match(monde, /l\.lance === 'tapisLibre'\) return ouvrirTapisLibre\(l\.arg === 'folk' \? 'folk' : 'libre'\)/);
+  assert.match(monde, /l\.lance === 'tapisLibre'\) return ouvrirTapisLibre\(l\.arg === 'folk' \? 'folk' : l\.arg === 'reflexe' \? 'reflexe' : 'libre'\)/);
   assert.ok(Object.keys(REGLES.combat3d.duel.plageMonde).length >= 3, 'trois adversaires sur le sable');
 });
 
@@ -131,6 +131,10 @@ test('le Tapis Libre : ouvert à tous, en lutte libre ou en Folkstyle ; un mode 
   assert.equal(standOuvert(id), true, 'ouvert aux joueurs (Corentin, 17/12/2026)');
   assert.deepEqual(lancementNexus(id, 'libre'), { ecran: '', direct: false, titre: 'Tapis Libre', lance: 'tapisLibre', arg: 'libre' });
   assert.equal(lancementNexus(id, 'folk')?.arg, 'folk');
+  // Le style Réflexe (18/12/2026) : un troisième mode du stand, cité dans sa fiche et par Darius.
+  assert.equal(lancementNexus(id, 'reflexe')?.arg, 'reflexe'); assert.deepEqual(modesDuStand(id).map((m) => m.mode.titre), ['Lutte libre', 'Folkstyle', 'Réflexe']);
+  assert.match(standNexus(id)!.texte, /Réflexe/); assert.match(readFileSync('src/moteur/config.ts', 'utf8'), /Trois styles t’y attendent : la lutte libre, le Folkstyle et le Réflexe/);
+  assert.match(readFileSync('src/page/ecrans/monde.ts', 'utf8'), /l\.arg === 'reflexe' \? 'reflexe'/);
   assert.equal(modeDeDepart(id), 'libre');
   // La règle du mode réservé : « Bientôt » pour les joueurs, ouvert pour l'administrateur et l'aperçu.
   const reserve = { id: 'x', titre: 'X', ecran: null, direct: false, lance: 'tapisLibre' as const, reserve: true };
@@ -236,4 +240,12 @@ test('la lumière des chemins : elle s’allume près du chemin, à son étage, 
   assert.ok(Math.abs(a[1] - a[0] - E.ecart) < 1e-9, 'espacés régulièrement');
   assert.ok(a.every((d) => d >= 0 && d <= 30), 'sur le chemin seulement');
   assert.equal(a.length, Math.floor((30 - a[0]) / E.ecart) + 1);
+});
+
+test('un stand avec plus de trois modes les montre dans un menu glissant : deux visibles, on glisse pour les autres', () => {
+  assert.equal(MODES_VISIBLES, 2);
+  assert.deepEqual([1, 2, 3, 4, 5].map(modesGlissants), [false, false, false, true, true]);
+  const css = readFileSync('src/page/nexus.css', 'utf8'), fiche = readFileSync('src/page/ecrans/nexus-fiche.ts', 'utf8');
+  assert.match(css, /\.nx-modes\.nx-glisse \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory/); assert.match(css, /\.nx-glisse \.nx-mode \{ flex: 0 0 calc\(41% - 3px\); scroll-snap-align: start; \}/);
+  assert.match(fiche, /modesGlissants\(modes\.length\) \? ' nx-glisse' : ''/);
 });

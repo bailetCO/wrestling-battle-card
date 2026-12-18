@@ -76,6 +76,11 @@
 .nx-mode small { display: block; font-size: 11px; font-weight: 400; text-transform: none; opacity: .85; }
 .nx-mode[aria-checked='true'] { background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px var(--nx-or); color: #fff; font-weight: 800; }
 .nx-mode.nx-gris { opacity: .6; }
+/* Plus de trois modes (Corentin, 18/12/2026) : un menu glissant. On voit les deux premiers et le bord du suivant ; on glisse sur le
+   côté pour les autres. */
+.nx-modes.nx-glisse { gap: 3px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x; }
+.nx-modes.nx-glisse::-webkit-scrollbar { display: none; }
+.nx-glisse .nx-mode { flex: 0 0 calc(41% - 3px); scroll-snap-align: start; }
 .nx-entrer {
   width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: var(--nx-action); color: #1a0f02;
   font: 900 19px/1 var(--nx-titre); letter-spacing: .14em; text-transform: uppercase; cursor: pointer;

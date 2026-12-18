@@ -548,7 +548,7 @@ function fenetreNexus(b: Batiment): boolean {
       if (l.lance === 'duelEclair') return duelDepuisNexus(b); // le duel éclair en ligne (src/page/ecrans/duel-eclair.ts)
       if (l.lance === 'duelPlage') return ouvrirDuelPlage(choisirParmi(creerHasard(nouvelleGraine()), Object.keys(REGLES.combat3d.duel.plageMonde))); // un des personnages du sable
       if (l.lance === 'duelMalik') return malikDepuisNexus(b);
-      if (l.lance === 'tapisLibre') return ouvrirTapisLibre(l.arg === 'folk' ? 'folk' : 'libre'); // src/page/ecrans/tapis-libre.ts
+      if (l.lance === 'tapisLibre') return ouvrirTapisLibre(l.arg === 'folk' ? 'folk' : l.arg === 'reflexe' ? 'reflexe' : 'libre'); // src/page/ecrans/tapis-libre.ts
       if (l.direct) lancerClasseDirect();
       ouvrirSection(l.titre, l.ecran);
     },
