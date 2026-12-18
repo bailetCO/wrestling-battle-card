@@ -37,7 +37,7 @@ export function garderPlace(p: Place, largeur: number, hauteur: number) {
 }
 
 // L'accueil (seul écran où le bouton se déplace).
-export const estAccueil = (hash: string) => hash === '' || hash === '#' || hash === '#menu';
+export const estAccueil = (hash: string) => hash === '' || hash === '#' || hash === '#menu' || hash === '#accueil'; // #accueil : le menu principal (17/12/2026)
 
 // ---------- Annonce : JARVIS se présente ----------
 

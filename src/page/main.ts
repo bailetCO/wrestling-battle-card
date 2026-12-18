@@ -10,6 +10,7 @@ import './trottinette.css';
 import './or-email.css'; // « Or & Émail » : en dernier, il l'emporte (docs/studio/GUIDE-DE-STYLE.md)
 import './nexus.css'; // le Nexus WBC, « Minuit Doré » (GUIDE-DE-STYLE § 9)
 import './or-email-arene.css'; // le combat de l'arène en Or & Émail (audit premium 8A, 8C)
+import './prime-time.css'; // « Prime Time » : le menu principal et la Pause commune (GUIDE-DE-STYLE § 10)
 import { S } from './ecrans/commun';
 import { route } from './ecrans/navigation';
 import { chargerTournoi } from './ecrans/tournois';

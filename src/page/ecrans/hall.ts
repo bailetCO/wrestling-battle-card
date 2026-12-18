@@ -30,8 +30,7 @@ import { dessinPicto, picto } from './hall-pictos';
 import { arriverParLaPiste, arriverAuNexus, ouvrirDepuisHall } from './monde';
 import { accesMonde, majGuichets } from './mondes';
 import { aventureSortie, texteGuichetMonde } from '../../moteur';
-import { fenetreNotifications } from './notifications';
-import { fenetreReglagesSon } from './reglages-son';
+import { ouvrirPause } from '../pause';
 import { htmlPasseport } from './sac-passeport';
 import { championsPasseport } from '../traces';
 import { noterDepuisHall } from '../retour-hall';
@@ -493,24 +492,16 @@ function fenetreJournal(versMajs = false): void {
   if (lu && lu !== S.collection.hall) { S.collection.hall = lu; sauver(S.collection); dessiner(); }
 }
 
-/** Les menus du hall : les réglages utiles ici, et le retour sur l'île quand on y est déjà allé. */
+/**
+ * Le bouton « Menus » du hall (17/12/2026, version finale avant le lancement) : la Pause commune (Reprendre · Réglages ·
+ * Menu principal), la même que dans les autres modes. Le retour sur l'île reste, en lien discret, quand on y est déjà allé.
+ */
 function fenetreMenus(): void {
-  const embarque = aEmbarque(S.collection.hall);
-  const f = ouvrir('Menus', `<p>${embarque ? 'Tes modes de jeu t’attendent sur l’île : reprends là où tu étais, ou glisse ta carte au guichet pour arriver par la piste.' : `Les modes de jeu s’ouvrent une fois arrivé sur l’île : passe d’abord au guichet ${echap(aventureOuverte().nom)}.`}</p>
-    <div class="hall-choix">
-      ${embarque ? '<button type="button" data-menu="ile">Retourner sur l’île</button>' : ''}
-      <button type="button" class="sec" data-menu="son">Réglages du son</button>
-      <button type="button" class="sec" data-menu="notifications">Notifications</button>
-      ${versionApercu ? '' : '<button type="button" class="sec" data-menu="compte">Mon compte</button>'}
-    </div>`, { icone: 'menus', sous: H.nom });
-  f.querySelectorAll<HTMLElement>('[data-menu]').forEach((b) => b.addEventListener('click', () => {
-    const quoi = b.dataset.menu;
-    fermer();
-    if (quoi === 'ile') location.hash = '#monde';
-    else if (quoi === 'son') void fenetreReglagesSon();
-    else if (quoi === 'notifications') void fenetreNotifications();
-    else if (quoi === 'compte') void fenetreCompte();
-  }));
+  fermer(); // une seule couche : la fenêtre du hall ouverte (passeport, annonces…) se ferme avant la Pause
+  ouvrirPause({
+    mode: H.nom,
+    ...(aEmbarque(S.collection.hall) ? { sortie: { nom: 'Retourner sur l’île', faire: () => { location.hash = '#monde'; } } } : {}),
+  });
 }
 
 // ---------- La porte « Online » (Corentin, 14/12/2026 ; règles : src/moteur/hall.ts, textes : REGLES.hall.online) ----------

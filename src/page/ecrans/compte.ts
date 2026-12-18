@@ -52,7 +52,7 @@ async function synchroniser(connexion: boolean, dejaLu?: SauvegardeEnLigne | nul
   else try { enLigne = await lireEnLigne(); } catch {
     // Hors ligne ou session expirée : l'accueil et le profil proposent « Recharger ma progression ».
     etatSynchro = 'echec';
-    if (['', '#', '#menu', '#profil'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) route();
+    if (['', '#', '#menu', '#accueil', '#profil'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) route();
     return;
   }
   etatSynchro = 'ok';

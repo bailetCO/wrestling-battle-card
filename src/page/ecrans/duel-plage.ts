@@ -13,12 +13,12 @@ export const proposePlage = (id: string): boolean => id in P;
 const nomDe = (id: string): string => (Object.values(LIEUX).flatMap((l) => l.objets).find((b) => b.id === id)?.nom ?? 'Ton adversaire').split(',')[0];
 
 /** « Lutte de plage » près d'un de ces personnages : le duel sur le sable. */
-export function ouvrirDuelPlage(id: string) {
+export function ouvrirDuelPlage(id: string, sortie?: () => void) {
   const p = P[id];
   if (!p) return;
   const nom = nomDe(id);
   ouvrirDuelMonde({
-    nom, modele: p.modele, decor: 'plage', lieu: p.lieu, reglements: ['plage'], retour: 'Retour',
+    nom, modele: p.modele, decor: 'plage', lieu: p.lieu, reglements: ['plage'], retour: 'Retour', ...(sortie ? { sortie } : {}),
     prochain: () => ({ niveau: p.niveau, atouts: ATOUTS_MOYENS, style: p.style, texte: `Pour le plaisir : ${nom.replace(/^Le /, "le ")} lutte sur le sable.` }),
     fin: (gagne: boolean, _e: EtatDuel) => `${nom} : « ${gagne ? p.gagne : p.perdu} »`,
   });

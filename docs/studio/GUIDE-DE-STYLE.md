@@ -9,6 +9,8 @@ planches « 1 · Or & Émail » et « 0 · Le plan de l'écran »).
 
 En une phrase : **de l'émail bleu nuit serti d'or, et un seul bouton orange qui appelle le pouce.**
 
+**17/12/2026** : le menu principal et la navigation passent en « Prime Time » (§ 10), qui deviendra à terme le style de tout le jeu.
+
 ---
 
 ## 1. Disposition de l'écran du monde (figée)
@@ -280,6 +282,149 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
   Sa bulle se place sous lui (à hauteur de la taille), la pointe vers le haut, texte 14 px, 300 px de large au plus : le centre de
   l'écran reste libre pour ce qu'il montre.
 
+## 10. Le menu principal et la navigation : « Prime Time »
+
+Choix de Corentin le 17/12/2026, parmi 3 maquettes (https://claude.ai/artifact/BQZD1VP4g1eJbZ6tVXqr6H, planche
+« Prime Time ») ; plan complet : `docs/monde-ouvert/plan-menu-principal.md` (§ 4 et § 6). L'allure d'une **retransmission
+sportive télévisée**. En une phrase : **l'encre d'un plateau télé, du blanc net, et un seul orange : celui du tapis.**
+
+**Étendue** (Corentin, 17/12/2026) : Prime Time habille d'abord le menu principal, la Pause et les écrans Aventure et
+En ligne. **À terme, il devient la direction de tout le jeu** : chaque écran repris passe en Prime Time, une entrée datée
+ici à chaque fois. En attendant, les écrans pas encore repris gardent Or & Émail (§ 1 à § 8) ; le Nexus garde Minuit
+Doré (§ 9) à l'intérieur de son monde.
+
+### Couleurs (variables `--pt-…`, `src/page/prime-time.css`)
+
+| Rôle | Valeur |
+|---|---|
+| Fond (encre) | `#0A0E17` (`--pt-encre`) |
+| Panneau, tuile | `#151B28` (`--pt-panneau`) ; survol / appui `#1B2232` (`--pt-panneau-2`) |
+| Texte | blanc `#FFFFFF` ; doux `#C9D1E0` (`--pt-doux`) ; secondaire `#9AA3B5` (`--pt-gris`) |
+| **La seule couleur vive** | orange du tapis `#FF6A1A` (`--pt-orange`), **texte encre dessus** : le bouton d'action, les numéros 01 à 04, l'étiquette de section |
+| En direct | rouge `#FF3B47` (`--pt-direct`) : le point « en direct », le bloc « EN DIRECT », le point « nouveau » |
+| En ligne | vert `#4BD37B` (`--pt-ligne`) : les amis connectés, rien d'autre |
+
+Pas de dégradé décoratif, pas d'or, pas de sertissage : des aplats et des coins à peine arrondis (6 px pour une tuile,
+3 px pour un bouton). Les images sont assombries par un dégradé encre pour que le texte reste lisible (4,5:1).
+
+### Lettres
+- **Titres** : **Barlow Condensed**, italique, 800 ou 900, MAJUSCULES, interligne 0,9 à 1 (classe `.pt-titre`).
+- **Texte** : **Inter**, 500 à 700. Petites étiquettes : 10-11 px, 700, MAJUSCULES, lettres espacées (+ 0,16 em).
+- **Chiffres** : toujours tabulaires (`font-variant-numeric: tabular-nums`) : scores, pièces, compteurs.
+- Les deux polices sont rangées dans le jeu (`src/page/polices/`, licence libre OFL), jamais chargées depuis Internet.
+- Plus petit texte : 10 px pour une étiquette en majuscules, 11 px sinon.
+
+### Le menu principal (`#accueil`)
+Téléphone **couché** (comme le Tapis Libre : tenu debout, la page se couche d'un quart de tour). Plan pour 844 × 390 :
+- **En-tête** (34 px) : « WBC. » (Barlow 26 px, le point en orange), « WRESTLING BATTLE CARD » en petite étiquette grise ;
+  à droite, **JARVIS** (gélule panneau de 44 px : son visage rond de 34 px bordé de cyan `#5FE0FF` avec une lueur, « JARVIS »
+  en Barlow 15 px, « Aide · signaler » en gris 10 px, pastille rouge `--pt-direct` des messages du chat), puis le rond du
+  coach (26 px, bord orange 2 px), son nom, et les pièces dans un panneau. Sur le menu, le bouton flottant de JARVIS se
+  retire (comme dans le Hall, où JARVIS est dans la scène) : un appui sur la gélule ouvre la même fenêtre JARVIS.
+- Les fenêtres du jeu ouvertes sur le menu couché (JARVIS, compte, nouveautés) se couchent en entier avec lui.
+- **Trois colonnes** (1,55 / 1 / 0,95), 8 px d'écart :
+  1. **Tuile Aventure** (la grande) : illustration plein cadre, assombrie à gauche et en bas ; en haut, l'étiquette orange
+     « AVENTURE » et une étiquette translucide (« Chapitre 1 · Saint-Barth ») ; en bas, le titre de la mission (Barlow 44 px),
+     une phrase (12 px, 260 px de large au plus), puis le bouton **« Reprendre ▸ »** (orange, texte encre, Barlow 18 px),
+     une barre d'avancement fine (4 px, blanc sur blanc 18 %) et le pourcentage. Le premier jour : « Commencer ▸ ».
+  2. **Tuile En ligne** : illustration assombrie par le bas ; en haut, le point rouge et « EN LIGNE · EN DIRECT » ; en bas,
+     le titre (Barlow 30 px), **deux chiffres vivants** (Barlow 22 px ; les amis en ligne en vert) et le bouton « Jouer en
+     ligne » **en contour blanc** (2 px) : un seul bouton orange par écran.
+  3. **Quatre tuiles numérotées** empilées (panneau `#151B28`) : le numéro **01 à 04** en orange (Barlow 22 px), le titre
+     (Barlow 18 px) et une ligne vivante grise (10,5 px) : Ma collection (cartes, fusions prêtes), Boutique (l'offre du
+     moment), Événements (l'événement et son temps restant), Entraînement (les prises). À droite de chaque tuile, une
+     vignette de son illustration (38 % de la largeur), fondue dans le panneau.
+- **Bandeau « En direct »** (34 px, toute la largeur, panneau) : à gauche le bloc rouge « EN DIRECT » (Barlow 14 px),
+  au milieu les nouvelles qui défilent (scores des pôles, Défi du jour ; 11 px, chiffres en blanc), à droite les liens
+  **Classements · Nouveautés · Réglages** (11 px, 700, majuscules) ; un point rouge de 6 px signale une nouveauté.
+- Sur un petit téléphone (moins de 360 px de haut) : la phrase de la mission et la ligne grise des tuiles se cachent.
+- Les touches font au moins 44 px de haut (les tuiles numérotées en ont plus) ; tout est un vrai bouton.
+
+### La Pause (la même dans tous les modes)
+Le bouton « Menu » de chaque mode (aventure, Hall, Nexus, Tapis Libre, duel, dojo) ouvre **la même Pause** :
+- voile encre à 82 %, le jeu figé derrière (la 3D en pause) ;
+- au centre, un panneau `#151B28` de 320 px au plus, coins 6 px ; en haut l'étiquette orange « PAUSE » et le nom du mode
+  (Barlow 28 px, majuscules) ;
+- **trois boutons pleine largeur**, 52 px de haut, dans cet ordre : **Reprendre** (orange, texte encre : la seule action
+  vive), **Réglages** (panneau clair `#1B2232`, texte blanc), **Menu principal** (contour blanc 2 px) ;
+- sous les trois boutons, quand le mode en a un, **le retour vers le lieu d'où l'on vient** en lien discret (13 px, gris doux,
+  souligné) : « Retour au stand », « Quitter le duel », « Retourner sur l'île » ;
+- « Réglages » ouvre, dans le même panneau, le son, les notifications, le compte et les réglages propres au mode (caméra du
+  monde, règles du combat…), avec « ‹ Retour ». Un réglage ferme la Pause avant d'ouvrir sa fenêtre (une seule couche), et
+  le mode repart quand elle se ferme. Le lien « Réglages » du menu principal ouvre directement ce panneau.
+- Couché (Tapis Libre, menu tenu debout), le panneau tourne avec l'écran.
+- Les choses propres au mode (carte, sac, quêtes de l'aventure) **ne vont pas** dans la Pause : elles restent dans le mode.
+
+### Petite confirmation
+Pour « Quitter le duel ? » et ses semblables : le même panneau que la Pause, une question (Barlow 24 px), une phrase grise,
+et deux boutons côte à côte : l'action sûre en orange (« Rester »), l'autre en contour blanc (« Quitter »).
+
+### La règle de navigation (version finale avant le lancement)
+- **Un seul écran à la fois.** Ouvrir un écran ferme le précédent. Seules la Pause et une petite confirmation se posent
+  au-dessus, et jamais deux à la fois.
+- **Un seul chemin vers le menu** : `ouvrirMenuPrincipal()` (`src/page/ecrans/menu-principal.ts`). Aucun mode n'écrit
+  `#hall` ou `#monde` en dur pour revenir.
+- Une sous-page revient à la page d'avant ; « Menu principal » ramène toujours au menu, d'où qu'on vienne.
+- L'ancien accueil du jeu de cartes **n'existe plus** (étape 2, Corentin, 17/12/2026) : son adresse `#menu` mène à l'écran
+  Aventure ; ses modes sont dans la rangée « Modes de cartes », ses messages dans le bandeau « En direct » du menu.
+- **Plus de barre du bas** (Boutique · Collection · Combat · Club · Social) sur les écrans de cartes : chacun garde son bouton
+  « Retour » (page d'avant). La barre des ressources du haut reste.
+
+### L'écran Aventure (`#aventure`, étape 2)
+Couché comme le menu. On l'ouvre en touchant la grande tuile Aventure (ailleurs que sur « Reprendre ») ou son lien
+« Tous les modes ▸ » (12 px, gris doux, souligné).
+- **En-tête** : « ‹ MENU PRINCIPAL » (panneau, Barlow 15 px, 44 px), le titre « AVENTURE » (Barlow 26 px), les pièces.
+- **Quatre cartes verticales** côte à côte (8 px d'écart) : illustration plein cadre assombrie par le bas, étiquette en haut,
+  titre (Barlow 20-28 px), une ou deux lignes (11 px, gris doux), bouton pleine largeur. **Histoire** (étiquette et bouton
+  orange : la seule action vive), **Tapis Libre**, **Lutte de plage**, **Défi du jour** (boutons en contour blanc). Une carte
+  fermée (défi réussi ou pas encore ouvert) se désature, son bouton à 55 %.
+- **Rangée « Modes de cartes »** : le titre en gris (Barlow 15 px), puis des tuiles qui défilent au doigt (172 × 52 px,
+  panneau, icône peinte du jeu 34 px, nom Barlow 15 px, ligne grise 10,5 px) ; une tuile verrouillée à 50 % avec son cadenas
+  et sa condition ; pastille rouge `--pt-direct` comme sur le menu.
+- **Bande « Les prises »** (bandeau du bas) : bloc gris foncé (au lieu du rouge « En direct »), la phrase, « BIENTÔT » à droite.
+
+### L'écran En ligne (`#enligne`, étape 3)
+Même patron que l'écran Aventure. On l'ouvre par « Jouer en ligne » ou en touchant la tuile En ligne du menu.
+- **En-tête** : « ‹ MENU PRINCIPAL », « EN LIGNE », puis le point rouge et les chiffres vivants en petite étiquette
+  (« 12 JOUEURS EN LIGNE · 3 AMIS ») ; sans réseau, l'étiquette entière se cache.
+- **Cinq cartes** : Combat classé (étiquette et bouton orange « Chercher »), Duel éclair, Nexus WBC (« Entrer »), Entre amis,
+  et **« À regarder »** plus étroite (72 %), fermée (désaturée, bouton « Bientôt » à 55 %) tant qu'on ne peut pas regarder.
+- **Rangée « Aussi en ligne »** : D1 par équipe, Mon Pôle Espoir, Tournoi de Noël (s'il est en cours), Mes amis, Joueurs en
+  ligne (même tuile que les modes de cartes).
+- **Bande « Classements »** : bloc gris foncé qui se touche, la division et les points, « VOIR ▸ » à droite.
+- Sur le menu, la tuile En ligne remplace « points classés / ta division » par les chiffres vivants dès qu'ils arrivent
+  (joueurs en blanc, amis en vert `--pt-ligne`).
+
+### Le premier lancement (`#premier`, étape 4)
+Juste après le pseudo, couché comme le menu.
+- **La question** : en-tête « WBC. », étiquette orange « BIENVENUE, COACH », « AS-TU DÉJÀ FAIT DE LA LUTTE ? » (Barlow 28-42 px),
+  une phrase grise, puis **6 réponses** en grille 3 × 2 (panneau, réponse en Barlow 20 px, une ligne grise 11 px) ; la
+  réponse déjà choisie porte un bord orange de 2 px (quand on la change depuis Réglages : `#experience`, avec « ‹ Menu principal »).
+- **Le premier entraînement** : le Tapis Libre guidé par Cocoach, sans carte d'accueil ; dans sa bulle, « Passer l'étape »
+  à gauche de « Passer le tuto » (mêmes gélules que « Passer »).
+- **La fin** : à gauche, étiquette « PREMIER ENTRAÎNEMENT », « TU ES PRÊT ! », les gains (booster, pièces) en petits panneaux
+  avec leur icône peinte, et le bouton orange « ON LUTTE ! ▸ » ; à droite, le rappel des commandes en 6 panneaux (geste en
+  orange, Barlow 16 px ; une ligne en gris doux).
+
+### La boutique (`#boutique`, étape 5)
+Couchée comme le menu, sur fond nuit uni. En-tête : « ‹ Retour » (à gauche), « BOUTIQUE » (Barlow 900 italique), le solde
+de pièces dans une gélule panneau (à droite).
+- **9 onglets** en rangée : À la une, Offre du jour, Boosters, Objets, Buffs, Pièces, Champions, Mercato, À gagner. Onglet
+  actif : fond blanc, texte nuit ; les autres : panneau, texte blanc (Barlow 900 italique 18 px). Un seul rayon visible à la fois.
+- **À la une** : « LES PLUS POPULAIRES » puis 5 grandes cartes (panneau, étiquette en haut à gauche, visuel de 92 px de haut,
+  titre Barlow 20 px, une ligne grise 11 px, bouton contour blanc avec le prix et l'icône pièce, ou « Voir ▸ »).
+  Les boosters montrent leur vrai sachet peint (61 px de large).
+- **Les autres rayons** : les rayons d'avant (Or & Émail) repeints sous `.pt-boutique` : titre de rayon blanc aligné à gauche,
+  sans ruban, panneaux nuit.
+- **À gagner** : les skins (véhicules, parachutes) en cartes, avec l'endroit où on les gagne ; rien ne s'achète. Un skin déjà
+  gagné le dit (« Gagné ✓ ») et prend un bord vert de 2 px.
+
+### Le bandeau « En direct » : les messages à toucher
+En tête des nouvelles, jusqu'à deux messages qui attendent un geste, repris de l'ancien accueil, par ordre d'importance :
+combat entre amis à reprendre, progression non chargée, cadeau du jour, récompenses à ouvrir, installer le jeu, créer un
+compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'action en gras souligné ; un appui fait l'action.
+
+
 ---
 
 ## Journal du guide
@@ -330,3 +475,8 @@ Or & Émail. En une phrase : **la nuit noire de l'arcade, un soleil d'or, et l'o
 - 17/12/2026 : Dojo de Malik et Tapis Libre dans le Nexus, ✕ du Tapis Libre dans le jeu (§ 9).
 - 17/12/2026 : Darius, les coachs en ligne et les robots d'entraînement du Nexus (§ 9).
 - 17/12/2026 (Fusion : tri et filtres) : le champ de recherche (§ 5), sous les filtres de l'ancienne page Fusion et de la Forge.
+- 17/12/2026 (menu principal) : direction « Prime Time » (§ 10) : couleurs, lettres (Barlow Condensed et Inter rangées dans le jeu), le menu principal, la Pause commune, la petite confirmation et la règle « un seul écran à la fois ». Prime Time deviendra à terme le style de tout le jeu (choix de Corentin).
+- 17/12/2026 (menu principal, étape 2) : l'écran Aventure (4 cartes, rangée des modes de cartes, bande « Les prises »), les messages du bandeau « En direct », la fin de l'ancien accueil des cartes et de la barre du bas (§ 10).
+- 17/12/2026 (menu principal, étape 3) : l'écran En ligne, sa carte « À regarder » (bientôt) et les chiffres vivants (§ 10).
+- 18/12/2026 (menu principal, étape 4) : le premier lancement (question, premier entraînement guidé, fin et rappel des commandes) (§ 10).
+- 18/12/2026 (menu principal, étape 5) : la boutique couchée, 9 onglets, « À la une » et « À gagner » (§ 10).
