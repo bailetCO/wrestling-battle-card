@@ -4614,10 +4614,12 @@ export const REGLES = {
           // Le Tapis Libre (lot 5, sur main le 17/12/2026) : contre l'ordinateur, en lutte libre ou en Folkstyle. Ouvert à tous
           // (Corentin, 17/12/2026). `reserve: true` sur un mode le réserverait à l'administrateur et à l'aperçu d'essai.
           { id: 'nexus-stand-tapis-libre', nom: 'Tapis Libre', sur: 'Stand · Lutte en 3D', x: -14, z: -23, image: 'stand-tapis-libre', chemin: 'tapis',
-            texte: 'Déplace ton lutteur sur le tapis, prépare, attaque, lutte au sol. Contre l’ordinateur, téléphone à l’horizontale.', chiffres: [['2 × 3 min', 'lutte libre'], ['3', 'périodes en Folkstyle']] as [string, string][],
+            texte: 'Déplace ton lutteur sur le tapis, prépare, attaque, lutte au sol. Trois styles : la lutte libre, le Folkstyle, et le Réflexe, où tu défends toi-même au signal. Contre l’ordinateur, téléphone à l’horizontale.', chiffres: [['2 × 3 min', 'lutte libre'], ['3', 'périodes en Folkstyle'], ['10 pts', 'la période en Réflexe']] as [string, string][],
             modes: [
               { id: 'libre', titre: 'Lutte libre', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'libre' },
               { id: 'folk', titre: 'Folkstyle', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'folk' },
+              // Le style Réflexe (Corentin, 18/12/2026) : huit boutons, la défense au signal, 13 niveaux.
+              { id: 'reflexe', titre: 'Réflexe', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'reflexe' },
             ] },
           { id: 'nexus-stand-cine-lutte', nom: 'Ciné-Lutte', sur: 'Bientôt · Lot 6', x: 14, z: -23, chemin: 'futur',
             texte: 'Les combats des maîtres, au rythme du tambour. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
@@ -4653,7 +4655,7 @@ export const REGLES = {
             { x: 0, z: 3.2, texte: 'Ici, c’est la place. Tu apparais sur ce socle à chaque connexion. Les lignes blanches au sol mènent partout : suis-en une, elle s’allume et te guide.' },
             { x: -19.6, z: -10.6, texte: 'Sur la terrasse, les stands : le combat de cartes, le classement des coachs et la D1 par équipe. Touche un stand pour voir sa fiche et choisir ton mode.' },
             { x: 0, z: -35.4, texte: 'Tout en haut, l’arène du Cercle de Poussière : le duel éclair, entre amis en ligne ou sur le sable contre l’ordinateur. Derrière, la route de lumière file vers les piliers.' },
-            { x: -13.2, z: -18.6, texte: 'Le Tapis Libre : tu déplaces ton lutteur sur tout le tapis, téléphone à l’horizontale. Et au sud de la terrasse, le Dojo de Malik t’attend pour un duel en lutte olympique.' },
+            { x: -13.2, z: -18.6, texte: 'Le Tapis Libre : tu déplaces ton lutteur sur tout le tapis, téléphone à l’horizontale. Trois styles t’y attendent : la lutte libre, le Folkstyle et le Réflexe, où tu défends toi-même au signal. Et au sud de la terrasse, le Dojo de Malik t’attend pour un duel en lutte olympique.' },
             { x: 0, z: 35.2, texte: 'En bas, le village : la Boutique, le Vestiaire et les Réglages. Devant chaque bâtiment, « Actions rapides » pour aller vite, ou « Entrer » pour visiter.' },
             { x: 0, z: 3.2, texte: 'Les coachs que tu croises ici te défieront volontiers, chacun dans son mode. Et le Nexus cache quelques secrets… À toi de jouer !' },
           ],

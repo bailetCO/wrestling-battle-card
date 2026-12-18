@@ -16,6 +16,10 @@ export const estStandNexus = (id: string): boolean => N.stands.some((s) => s.id 
 export const standNexus = (id: string): StandNexus | undefined => N.stands.find((s) => s.id === id);
 
 /** Les écrans qu'un mode peut lancer par leur nom (`lance`) : le duel éclair en ligne, la lutte de plage, Malik, le Tapis Libre. */
+/** Un stand qui propose plus de `MODES_VISIBLES + 1` modes les montre dans un menu glissant : on en voit `MODES_VISIBLES`, on glisse
+ *  sur le côté pour les autres (Corentin, 18/12/2026). Jusqu'à trois modes, ils tiennent côte à côte. */
+export const MODES_VISIBLES = 2;
+export const modesGlissants = (nombre: number): boolean => nombre > MODES_VISIBLES + 1;
 export const LANCEMENTS = ['duelEclair', 'duelPlage', 'duelMalik', 'tapisLibre'] as const;
 export type Lancement = (typeof LANCEMENTS)[number];
 /**

@@ -1728,3 +1728,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   montrer les limites (2D inchangée, teint discret, selon la tenue) avant de construire l'écran a évité un réglage décevant.
 - L'essai reste sur `claude/mon-lutteur-etape-4` (non fusionné) ; à reprendre quand les modèles à pièces séparées existeront.
 
+
+
+- **Le Réflexe dans le Nexus (18/12, demande de Corentin)** : troisième mode du stand du Tapis Libre, cité dans sa fiche et par Darius.
+  Règle nouvelle de la fiche d'un stand : au-delà de trois modes, ils passent en menu glissant (deux visibles et le bord du suivant,
+  `modesGlissants`, `.nx-glisse`). Aucun stand n'a encore quatre modes : la règle est testée, pas encore vue en jeu. Fichiers du Nexus
+  touchés à sa demande (`config.ts` stand et phrase de Darius, `nexus.ts`, `nexus-fiche.ts`, `nexus.css`, `monde.ts` une ligne).
+
+### 18/12/2026 — Menu glissant des stands : deux modes entiers, rien qui dépasse (session Tapis Libre)
+- Corentin, sur photo : les modes restent sur une seule ligne et un mode n'apparaît que s'il est dans la partie affichée ; on fait
+  défiler pour les autres. Le « bord du troisième » qui dépassait est retiré : chaque mode prend la moitié de la ligne (`nexus.css`).
+- Vérifié sur une photo d'essai avec cinq modes fictifs (deux entiers, puis les suivants en glissant). Pas vu sur un vrai iPhone.
