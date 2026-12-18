@@ -10,7 +10,7 @@ import {
   ATTAQUES, BOUTONS_REFLEXE, PROJECTIONS, avancer, chanceDefenseAuto, conseilReflexe, fenetreDefense, gesteReflexe, pourquoiPas, signalDefense, bassinsClip, capVers, chanceAttaque, chancePreparer, chuteDe, clipPour, conseil, coupDEnvoi, curseurSol, dansLaZone, distance, dureeScene, elanClip, gesteDuBouton, grandePrete,
   horlogeScene, margeBord, niveauEffet, periodesDe, ecartDe, peutLancer, pointsDanger, viseSol, placesScene, tapisNeuf, zoneEndurance, zoneSol, type Commande, type EtatTapis, type Evenement, type Qui,
 } from '../src/moteur/tapis-libre';
-import { atoutsIA, commandeIA, memoireIA, NIVEAUX_TAPIS } from '../src/moteur/tapis-libre-ia';
+import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, niveauxDe } from '../src/moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, type Guide } from '../src/moteur/tapis-libre-guide';
 import { combatRobot, ROBOTS, serie } from '../src/moteur/tapis-libre-robots';
 
@@ -769,19 +769,34 @@ test('Réflexe : le conseil d’une ligne dit de préparer, d’attaquer quand s
 test('Réflexe : l’ordinateur joue ce style avec ses boutons, et punit une attaque arrêtée', () => {
   const h = toujours(0.5), envie = (e: EtatTapis) => { e.l[0].ouvert = 1; const m = memoireIA(h, 2); m.attaqueDans = 30; commandeIA(e, 1, 2, m, 0.1, h); return 30 - m.attaqueDans; };
   const r = envie(faceR(4)), l = envie(face(4));
-  assert.ok(Math.abs(r / l - RX.puni.punit[2] * RX.rythme[2]) < 1e-6, `${r} / ${l}`);
+  assert.ok(Math.abs(r / l - RX.niveaux[2].punit * RX.niveaux[2].rythme) < 1e-6, `${r} / ${l}`);
   assert.equal(combatRobot('reflexeBon', 1, 3, 1 / 20, 'reflexe').fin, 'periodes');
 });
+test('Réflexe : l’ordinateur a 13 niveaux, de 0 à 12, une phrase chacun ; il défend et attaque de mieux en mieux', () => {
+  const N = NIVEAUX_REFLEXE;
+  assert.equal(N.length, 13); assert.deepEqual(N.map((n) => n.nom), Array.from({ length: 13 }, (_, i) => `Niveau ${i}`));
+  assert.equal(new Set(N.map((n) => n.phrase)).size, 13); for (const n of N) assert.ok(n.phrase.length >= 12 && n.phrase.length <= 48, n.phrase);
+  for (let i = 1; i < 13; i++) {
+    assert.ok(N[i].defense > N[i - 1].defense && N[i].attaque > N[i - 1].attaque && N[i].punit > N[i - 1].punit && N[i].rythme > N[i - 1].rythme, `niveau ${i}`);
+    assert.ok(N[i].elan < N[i - 1].elan && N[i].attaqueS[0] < N[i - 1].attaqueS[0], `niveau ${i} : plus vite`);
+  }
+  assert.equal(niveauxDe('reflexe'), N); assert.equal(niveauxDe('libre').length, 3); assert.equal(niveauxDe('folk').length, 3);
+  assert.equal(atoutsIA(12, 'reflexe').defense, N[12].defense); assert.equal(elanIA(0, 'reflexe'), N[0].elan); assert.equal(atoutsIA(2).defense, NIVEAUX_TAPIS[2].defense);
+  assert.ok(RX.niveauDepart >= 0 && RX.niveauDepart <= 3); assert.deepEqual(RX.niveauxDuJeu.map((n) => n >= 0 && n <= 12), [true, true, true]);
+  // Le niveau 0 attend : il attaque très rarement.
+  assert.ok(N[0].rythme < N[1].rythme / 2);
+});
 test('Réflexe, robots : préparer, attaquer et défendre au signal gagne ; une seule touche sans arrêt, ne faire que défendre ou défendre trop tôt ne gagne pas', () => {
-  const N = 30, S = (nom: string, niveau: number) => serie(nom, niveau, N, 1, 'reflexe').victoires;
-  assert.ok(S('reflexeBon', 0) >= 0.75); assert.ok(S('reflexeBon', 1) >= 0.5); assert.ok(S('reflexeDebutant', 0) >= 0.5, 'un débutant bat le niveau 1 au moins une fois sur deux');
-  assert.ok(S('reflexeImpactSansArret', 1) <= 0.55); assert.ok(S('reflexeImpactSansArret', 2) <= 0.35);
-  assert.ok(S('reflexeHanche', 2) <= 0.5, 'contrôle nuque puis hanché, sans arrêt, ne bat pas le niveau 3');
-  for (const nom of ['reflexeMur', 'reflexeTropTot', 'reflexeMatraquageSansArret', 'reflexeControleSansArret']) for (const niveau of [0, 1, 2]) assert.ok(S(nom, niveau) <= 0.2, `${nom}, niveau ${niveau + 1}`);
-  // Chaque niveau est plus dur que le précédent.
-  for (const nom of ['reflexeBon', 'reflexeMoyen', 'reflexeDebutant']) { const m = [0, 1, 2].map((n) => S(nom, n)); assert.ok(m[0] >= m[1] - 0.1 && m[1] >= m[2] - 0.05 && m[0] > m[2], nom); }
+  const N = 24, S = (nom: string, niveau: number) => serie(nom, niveau, N, 1, 'reflexe').victoires;
+  assert.ok(S('reflexeDebutant', 0) >= 0.9, 'un débutant bat le niveau 0'); assert.ok(S('reflexeDebutant', 1) >= 0.5, 'et le niveau 1 au moins une fois sur deux'); assert.ok(S('reflexeDebutant', 12) <= 0.2, 'pas le niveau 12');
+  assert.ok(S('reflexeBon', 2) >= 0.75); assert.ok(S('reflexeBon', 6) >= 0.6); assert.ok(S('reflexeBon', 12) <= 0.85, 'le niveau 12 résiste même à un très bon joueur');
+  assert.ok(S('reflexeImpactSansArret', 6) <= 0.55); assert.ok(S('reflexeImpactSansArret', 10) <= 0.3);
+  assert.ok(S('reflexeHanche', 6) <= 0.5); assert.ok(S('reflexeHanche', 10) <= 0.3);
+  for (const nom of ['reflexeMur', 'reflexeTropTot', 'reflexeMatraquageSansArret', 'reflexeControleSansArret']) for (const niveau of [3, 6, 12]) assert.ok(S(nom, niveau) <= 0.2, `${nom}, niveau ${niveau}`);
+  // Les niveaux montent : pour un joueur moyen ou débutant, le 2 est nettement plus facile que le 6 et que le 10.
+  for (const nom of ['reflexeMoyen', 'reflexeDebutant']) { const m = [2, 6, 10].map((n) => S(nom, n)); assert.ok(m[0] > m[1] + 0.2 && m[0] > m[2] + 0.3, `${nom} ${m}`); }
   // Un combat se termine toujours.
-  for (const nom of Object.keys(ROBOTS).filter((x) => x.startsWith('reflexe'))) { const b = combatRobot(nom, 1, 5, 1 / 20, 'reflexe'); assert.ok(b.dureeS < 900, nom); }
+  for (const nom of Object.keys(ROBOTS).filter((x) => x.startsWith('reflexe'))) { const b = combatRobot(nom, 6, 5, 1 / 20, 'reflexe'); assert.ok(b.dureeS < 900, nom); }
 });
 test('Réflexe : le premier à 10 points gagne la période ; les scores repartent de zéro ; deux périodes gagnées sur trois : le combat est gagné', () => {
   const h = toujours(0.99), e = faceR(1.6, { manuel: [false, false] });

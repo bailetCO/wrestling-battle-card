@@ -2,11 +2,39 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.134.0';
+export const VERSION = '0.134.3';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.134.3',
+    date: '2026-12-18',
+    lignes: [
+      'Nouvel écran Tapis Libre (touche la grande tuile du menu) : contre l’ordinateur, l’entraînement avec Cocoach et le Défi du jour, réunis au même endroit.',
+      'Les Luttes du monde prennent leurs couleurs : les 10 luttes traditionnelles (laamb, sambo, sumo, gouren…) ont leur illustration.',
+    ],
+  },
+  {
+    version: '0.134.2',
+    date: '2026-12-18',
+    lignes: [
+      'Nouvel écran Mon lutteur : touche ton nom en haut du menu.',
+      'Ton lutteur en pied dans le vestiaire, avec ses tenues et les skins que tu as gagnés : un appui pour les mettre.',
+      'Découvre tes célébrations de victoire et ton profil. Bientôt : le teint, les couleurs et le choix de ta célébration.',
+      'Toutes les fenêtres (JARVIS, Nouveautés, ton compte, le cadeau du jour…) passent au nouveau style.',
+      'Nouveau menu : le Tapis Libre en grand pour lutter tout de suite, et les Luttes du monde à découvrir (sumo, laamb, gouren…).',
+    ],
+  },
+  {
+    version: '0.134.1',
+    date: '2026-12-18',
+    lignes: [
+      'Ouverture des boosters dans le nouveau style, à l’horizontale : le même sachet à déchirer, les mêmes cartes à retourner.',
+      'Récompenses : « Tout ouvrir » ouvre toutes tes récompenses à la suite, sans revenir à la liste entre deux.',
+      'À la fin, un résumé en 3 colonnes : tes cartes, tes objets, tes pièces et médailles.',
+    ],
+  },
   {
     version: '0.134.0',
     date: '2026-12-17',

@@ -4,10 +4,14 @@
 // défense est automatique, comme la sienne. Aucun affichage. Les chiffres : REGLES.combat3d.tapisLibre.niveaux.
 import { REGLES } from './config';
 import type { Hasard } from './hasard';
-import { autre, capVers, distance, gesteDuBouton, gesteReflexe, grandePrete, hancheOuvert, margeBord, peutLancer, viseSol, type Atouts, type Bouton, type Commande, type EtatTapis, type Qui } from './tapis-libre';
+import { autre, type Mode, capVers, distance, gesteDuBouton, gesteReflexe, grandePrete, hancheOuvert, margeBord, peutLancer, viseSol, type Atouts, type Bouton, type Commande, type EtatTapis, type Qui } from './tapis-libre';
 
 const C = REGLES.combat3d.tapisLibre;
 export const NIVEAUX_TAPIS = C.niveaux;
+/** Les niveaux de l'ordinateur selon les règles : 3 en lutte libre et en Folkstyle, 13 (de 0 à 12) dans le style Réflexe. */
+export const NIVEAUX_REFLEXE = C.reflexe.niveaux;
+interface Niveau { nom: string; phrase?: string; attaque: number; defense: number; elan: number; attaqueS: readonly number[]; prepare: number; sol: number; distanceM: number; punit?: number; rythme?: number }
+export const niveauxDe = (mode: Mode = 'libre'): readonly Niveau[] => (mode === 'reflexe' ? C.reflexe.niveaux : C.niveaux);
 /** Ce que l'ordinateur retient d'un instant à l'autre. */
 export interface MemoireIA {
   /** Secondes avant sa prochaine attaque, le bouton qu'il prépare, et s'il a déjà fait sa pré-action. */ attaqueDans: number; projet: Bouton | null; prepare: boolean;
@@ -15,13 +19,13 @@ export interface MemoireIA {
   /** Au sol : il était dans sa zone à l'image d'avant, quand il essaiera au hasard, et s'il vise le cœur (Folkstyle : le renversement). */ dedans: boolean; solDans: number; coeur: boolean;
 }
 const entre = (h: Hasard, [a, b]: readonly number[]) => a + (b - a) * h();
-export const memoireIA = (h: Hasard, niveau: number): MemoireIA => ({ attaqueDans: entre(h, C.niveaux[niveau].attaqueS), projet: null, prepare: false, sens: h() < 0.5 ? 1 : -1, changeDans: 1.5, dedans: false, solDans: 1.5, coeur: false });
+export const memoireIA = (h: Hasard, niveau: number, mode: Mode = 'libre'): MemoireIA => ({ attaqueDans: entre(h, niveauxDe(mode)[niveau].attaqueS), projet: null, prepare: false, sens: h() < 0.5 ? 1 : -1, changeDans: 1.5, dedans: false, solDans: 1.5, coeur: false });
 /** L'élan des attaques de l'ordinateur et ses atouts, selon son niveau (à donner à `tapisNeuf`). */
-export const elanIA = (niveau: number): number => C.niveaux[niveau].elan;
-export const atoutsIA = (niveau: number): Atouts => ({ attaque: C.niveaux[niveau].attaque, defense: C.niveaux[niveau].defense });
+export const elanIA = (niveau: number, mode: Mode = 'libre'): number => niveauxDe(mode)[niveau].elan;
+export const atoutsIA = (niveau: number, mode: Mode = 'libre'): Atouts => ({ attaque: niveauxDe(mode)[niveau].attaque, defense: niveauxDe(mode)[niveau].defense });
 
 export function commandeIA(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, dt: number, h: Hasard): Commande {
-  const N = C.niveaux[niveau], moi = e.l[j], lui = e.l[autre(j)], rien: Commande = { x: 0, z: 0 };
+  const N = niveauxDe(e.mode)[niveau], moi = e.l[j], lui = e.l[autre(j)], rien: Commande = { x: 0, z: 0 };
   // Folkstyle : à lui de choisir sa position. Dessous le plus souvent (un échappement est vite pris), parfois debout ou dessus.
   if (e.phase === 'choix') {
     if (e.choix!.qui !== j || e.choix!.age < C.folk.choixIaS) return rien;
@@ -44,7 +48,7 @@ export function commandeIA(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, d
   m.changeDans -= dt; if (m.changeDans <= 0) { m.changeDans = entre(h, [1.2, 3.2]); if (h() < 0.5) m.sens = m.sens === 1 ? -1 : 1; }
   const occasion = lui.ouvert > 0 || lui.fige > 0 || lui.equilibre < 50;
   // Style Réflexe : il punit une attaque arrêtée (l'autre est resté ouvert), plus ou moins vite selon son niveau.
-  m.attaqueDans -= dt * (occasion ? 2.5 : 1) * (moi.averti ? 2 : 1) * (e.mode === 'reflexe' ? C.reflexe.rythme[niveau] * (lui.ouvert > 0 ? C.reflexe.puni.punit[niveau] : 1) : 1);
+  m.attaqueDans -= dt * (occasion ? 2.5 : 1) * (moi.averti ? 2 : 1) * (e.mode === 'reflexe' ? (N.rythme ?? 1) * (lui.ouvert > 0 ? N.punit ?? 1 : 1) : 1);
   let veut: number = N.distanceM, geste: string | null = null;
   if (m.attaqueDans <= 0) {
     // Il choisit son bouton : la Grande Prise s'il l'a, une projection quand l'autre est très déséquilibré, sinon les jambes le plus

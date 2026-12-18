@@ -11,7 +11,7 @@ import {
   avancer, attaqueDe, chanceAttaque, chancePreparer, conseil, conseilReflexe, coupDEnvoi, gesteReflexe, signalDefense, type BoutonReflexe, curseurSol, dansLaZone, dansLeCoeur, gesteDuBouton, grandePrete, niveauEffet, peutLancer, pointsDanger, tapisNeuf, zoneEndurance, zoneSol,
   type Bouton, type Commande, type EtatTapis, type Evenement, type Mode, type Qui,
 } from '../../moteur/tapis-libre';
-import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
+import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
 import { sonsDe } from '../../moteur/tapis-libre-sons';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
@@ -54,12 +54,15 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   type Etape = 'charge' | 'accueil' | 'combat' | 'fin';
   const etape = (x: Etape) => { page.dataset.etape = x; };
 
+  // Style Réflexe : 13 niveaux (0 à 12). Un adversaire du jeu réglé sur 3 niveaux (coach du Nexus…) prend le niveau correspondant.
+  let niveauR: number = o.niveau === undefined ? C.reflexe.niveauDepart : C.reflexe.niveauxDuJeu[Math.min(Math.max(o.niveau, 0), 2)];
+  const niv = (m: Mode) => (m === 'reflexe' ? niveauR : niveau);
   let niveau = Math.min(Math.max(o.niveau ?? 0, 0), NIVEAUX_TAPIS.length - 1), expert = false, mode: Mode = o.mode ?? 'libre', graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
   // Style Réflexe : la défense est toujours à la main (au signal).
-  const neuf = (m: Mode = mode) => tapisNeuf({ elan: [1, elanIA(niveau)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niveau)], manuel: [expert || m === 'reflexe', false], mode: m });
+  const neuf = (m: Mode = mode) => tapisNeuf({ elan: [1, elanIA(niv(m), m)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niv(m), m)], manuel: [expert || m === 'reflexe', false], mode: m });
   /** Le premier combat guidé (l'entraînement), quand il est en cours. */
   let guide: Guide | null = null;
-  let e: EtatTapis = neuf(), memoire: MemoireIA = memoireIA(hasard, niveau);
+  let e: EtatTapis = neuf(), memoire: MemoireIA = memoireIA(hasard, niv(mode), mode);
   let demande: string | null = null, enPause = false, partie = 0;
   const essai = { ia: true }; // pour les essais : l'ordinateur peut être mis au repos
 
@@ -306,7 +309,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
           // L'entraînement : le partenaire suit l'étape, les gestes du joueur passent à coup sûr.
           const ev = avancer(e, PAS, [commandeJoueur(), commandePartenaire(guide, e)], hasardGuide(guide)); raconter(ev);
           if (avancerGuide(guide, e, ev, PAS)) { if (guide.fini) { finGuide(); break; } bulle(); }
-        } else raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niveau, memoire, PAS, hasard) : { x: 0, z: 0 }], hasard));
+        } else raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niv(e.mode), memoire, PAS, hasard) : { x: 0, z: 0 }], hasard));
       }
     }
     scene.montrer(e, enPause ? 0 : dt);
@@ -347,11 +350,11 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   }
   function depart(entrainement: boolean) {
     partie++; page.classList.remove('spectacle'); page.classList.add('tl-combat'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
-    e = neuf(entrainement ? 'libre' : mode); memoire = memoireIA(hasard, niveau); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
+    e = neuf(entrainement ? 'libre' : mode); memoire = memoireIA(hasard, niv(e.mode), e.mode); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
     if (entrainement) e.manuel = [false, false];
     guide = entrainement ? guideNeuf(e) : null; page.classList.toggle('guide', entrainement); if (entrainement) bulle();
     page.dataset.style = e.mode; dernierRebours = '';
-    id('nom-lui').textContent = entrainement ? 'Partenaire' : o.nom ?? NIVEAUX_TAPIS[niveau].nom; page.dataset.defense = expert && !entrainement ? 'expert' : 'auto'; scene.recommencer();
+    id('nom-lui').textContent = entrainement ? 'Partenaire' : o.nom ?? (e.mode === 'reflexe' ? NIVEAUX_REFLEXE[niveauR].nom : NIVEAUX_TAPIS[niveau].nom); page.dataset.defense = expert && !entrainement ? 'expert' : 'auto'; scene.recommencer();
     // Le coup d'envoi : l'arbitre fait signe, puis le chrono et les boutons partent ensemble.
     etape('combat'); raconter(coupDEnvoi(e));
   }
@@ -381,9 +384,12 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const reglesDe = (m: Mode) => { for (const x of MODES) id(`regles-${x}`).hidden = x !== m; };
   const montrerRegles = () => reglesDe(mode);
   // Style Réflexe : la défense est toujours à la main, le choix « Ta défense » ne sert pas.
-  const reglerDefense = () => { id('defenses').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('phrase-defense').textContent = mode === 'reflexe' ? 'Huit boutons. Tu défends toi-même, au signal « Maintenant ».' : PHRASES_DEFENSE[expert ? 1 : 0]; };
+  const reglerDefense = () => { id('defenses').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('niveaux').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('boite-niveaux-r').style.display = mode === 'reflexe' ? '' : 'none'; id('phrase-defense').textContent = mode === 'reflexe' ? 'Huit boutons. Tu défends toi-même, au signal « Maintenant ».' : PHRASES_DEFENSE[expert ? 1 : 0]; };
   choix(id('modes'), MODES.map((m) => NOMS_MODES[m]), MODES.indexOf(mode), (i) => { mode = MODES[i]; montrerRegles(); reglerDefense(); if (!texteFixe) { id('sur').textContent = NOMS_MODES[mode]; id('texte').textContent = TEXTES[mode]; } });
   choix(id('niveaux'), NIVEAUX_TAPIS.map((n) => n.nom), niveau, (i) => { niveau = i; });
+  const direNiveauR = () => { id('niveau-r').textContent = String(niveauR); id('phrase-niveau').textContent = NIVEAUX_REFLEXE[niveauR].phrase; };
+  choix(id('niveaux-r'), NIVEAUX_REFLEXE.map((_, i) => String(i)), niveauR, (i) => { niveauR = i; direNiveauR(); });
+  direNiveauR();
   choix(id('defenses'), ['Automatique', 'À la main'], 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
   reglerDefense();
   bLancer.addEventListener('click', lancer); bEntrainer.addEventListener('click', () => depart(true));

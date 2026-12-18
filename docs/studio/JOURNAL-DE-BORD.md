@@ -1472,6 +1472,75 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   Plan pour une nouvelle discussion : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md` (ordre : boosters et récompenses, fenêtres
   communes, puis tous les écrans).
 
+### 18/12/2026 — Prime Time partout, étape C : boosters et récompenses
+- QCM de Corentin : médailles avec les pièces ; styles, cadres, badges, buffs, fragments et pass dans « objets » ; le même
+  résumé après toute ouverture (boîte, boutique, fin de combat).
+- L'ouverture (`revelerPaquet`) garde le sachet et l'animation, habillée en Prime Time (`.pt-revelation`) et couchée par
+  elle-même (`coucherCalque`, fin.ts), même posée sur un écran pas encore repris. Dans le monde (`body.dans-monde`), elle
+  garde Or & Émail (règle de Corentin : Or & Émail pendant le mode histoire).
+- `#recompenses` refait en écran Prime Time couché ; « Tout ouvrir » enchaîne toutes les récompenses
+  (`ouvrirRecompensesALaSuite(fin, true)`, « Récompense 2/5 »), puis un seul résumé en 3 colonnes (`resumePrimeTime`, règle
+  `src/moteur/resume-gains.ts` et ses tests). Le monde garde son résumé par récompense.
+- Pièges : `or-email.css` habille aussi `.revelation` (rayons dorés en `::before`, gélules de l'en-tête) : il faut le
+  neutraliser sous `.pt-revelation` avec un sélecteur aussi précis (prime-time.css est chargé après). Dans `revelerPaquet`,
+  une variable `rang` existe déjà (le rang de la carte) : ne pas la masquer.
+- Robot : pour injecter une sauvegarde, fermer la page d'abord (elle sauvegarde en partant), puis écrire dans
+  `addInitScript` d'une nouvelle page, une seule fois (`sessionStorage`). Les photos d'un écran couché se lisent tournées.
+- Pas repris : la bannière d'un événement cadeau en tête de la boîte ; l'écran de fin de combat autour du sachet fermé (étape D).
+
+### 18/12/2026 — Mon lutteur, étape 1 : l'écran (branche claude/mon-lutteur, partie de claude/prime-time-recompenses)
+- Corentin veut refaire la création du lutteur comme un jeu complet : avatar à personnaliser, tenues et célébrations à
+  débloquer par niveaux et quêtes, profil. Maquette validée : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf (5 étapes :
+  écran, apparence, célébrations, piste des déblocages, profil).
+- Étape 1 : `#lutteur` (`src/page/ecrans/lutteur.ts`, règles `src/moteur/casier.ts`, textes `REGLES.primeTime.lutteur`), ouvert par
+  le rond du coach du menu (il menait à `#profil`, qui reste joignable par « Mon compte »). On y range l'existant : personnage
+  lutteur/lutteuse, tenues (aventure, sport, beach), skins des personnes réelles, carte Personnage. Les 3 gestes de victoire du
+  Tapis Libre (`victoire-poings`, `-bras`, `-appel`) sont montrés comme célébrations ; leur choix viendra à l'étape 3.
+- Images : lot `outils/pieces-a-joindre/lots/mon-lutteur.json` (10 images), généré par la session locale du Mac (déjà reçu
+  par JARVIS · Synchronisation avant ma demande), md5 vérifiés, convertis en .webp dans `public/ui/prime-time/`.
+  **Leçon** : écrire à une session du Mac depuis le cloud demande l'accord de Corentin (carte de confiance), une seule fois.
+- Piège : hors du monde, la scène 3D n'est pas lancée, donc `contexteSkins()` ne connaît aucun modèle et ne propose aucun
+  skin. `src/page/noms-modeles.ts` liste les modèles rangés sans charger la 3D.
+- Pas fait : le casier « Mes tenues » du Vestiaire (monde) garde sa fenêtre ; il ouvrira Mon lutteur plus tard.
+
+### 18/12/2026 — Analyse d'un jeu concurrent, plan réordonné
+- Corentin a déposé un zip de captures et vidéos d'un concurrent dans `/Users/coco/Documents/WBC-analyse/` (hors git) ; la
+  session locale « JARVIS · Génération automatique prompts » l'a analysé (compte rendu complet sur le Mac, même dossier) et
+  m'a envoyé ses notes en 4 messages. Règle suivie : on reprend des mécaniques, jamais leurs visuels, noms ou textes.
+- **Façon de travailler apprise** : pour faire voir des fichiers du Mac à une discussion du cloud, Corentin les dépose dans un
+  dossier hors git, la session du Mac les lit et renvoie un texte par `send_message`.
+- Choix de Corentin et nouvel ordre : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md`, « Mise à jour du 18/12/2026 ».
+
+### 18/12/2026 — Prime Time partout, étape B : les fenêtres communes (branche claude/prime-time-fenetres)
+- Toutes les fenêtres passent par `ouvrirFenetre` (combat.ts, une centaine d'appels) : une classe `pt-fenetre` (sauf
+  `body.dans-monde`) et un seul bloc de CSS ont suffi pour JARVIS, Nouveautés, cadeau du jour, compte, installer le jeu…
+  **Leçon** : chercher la porte commune avant de reprendre les écrans un par un.
+- Annonces d'événements (`.annonce-evt`) : cadre Prime Time, illustration gardée, tournent avec l'écran couché.
+- Pas fait (question à Corentin) : supprimer son compte (fonction serveur à écrire) et les connexions liées.
+- Le même jour : prompt pour la discussion du Tapis Libre (`docs/monde-ouvert/prompt-tapis-libre-nouveau-combat.md`) et
+  analyse du combat du jeu de référence (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`), faite par la session du Mac.
+
+### 18/12/2026 — Prime Time partout, étape D (1er lot) : menu « Tapis Libre par défaut » et Luttes du monde
+- Idée de Corentin : la lutte olympique (Tapis Libre) par défaut, et les luttes traditionnelles du monde à côté, chacune avec
+  son gameplay, sa fiche et ses épisodes WATW ; c'est le petit plus de WBC. Première maquette refusée (« ce n'est pas le menu
+  principal ») : **leçon**, toujours partir du vrai écran (capture du robot, vraies illustrations) et montrer « avant / après »
+  quand on change un écran existant. Maquette v2 validée : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc.
+- Fait : la grille du menu (Tapis Libre en grand, seul bouton orange ; Aventure et En ligne au milieu ; 01 Luttes du monde),
+  `#luttes` (`src/page/ecrans/luttes.ts`, règles `src/moteur/luttes-monde.ts`, `REGLES.primeTime.luttes`) et sa fiche.
+- QCM : les 12 luttes gardées ; laamb et sambo ouverts dès le début (« le sympa » compris comme le sambo, à confirmer).
+- Piège : une classe CSS nue (`.bientot`) existait déjà dans style.css : préfixer toujours les classes d'un nouvel écran.
+- Lot d'images `luttes-du-monde` (11) demandé à la session du Mac. Une autre discussion travaille le Tapis Libre (branche
+  `claude/mode-tapis-libre`, style Réflexe) : elle touche aussi config.ts, le guide et le journal.
+
+### 18/12/2026 — Prime Time partout, étape D (2e lot) : l'écran Tapis Libre et les premières illustrations des luttes
+- La demande n° 280 (étape C, B, D 1er lot, Mon lutteur) est fusionnée par Claude à la demande de Corentin ; « Publier le
+  jeu » a réussi (version de test 0.134.2). Le site du jeu n'est pas joignable depuis le conteneur cloud : faire vérifier
+  `test/version.json` par Corentin.
+- `#tapis` : quatre cartes sur le patron de l'écran Aventure ; l'entraînement guidé part tout de suite (`guideDirect`).
+- Lot `luttes-du-monde` : généré par la session du Mac, poussé une image à la fois par la session de synchronisation ; md5
+  comparés à ceux annoncés avant de convertir. Les 11 placées le même jour (`public/ui/luttes/`, tuile
+  `public/ui/prime-time/luttes-du-monde.webp`) ; réserve de la synchro : rendu plus « peint réaliste » que les cartes.
+
 ### 18/12/2026 — Tapis Libre : le style Réflexe, étape 1 (le combat debout)
 
 - Demande venue de la discussion « Prime Time partout » : un nouveau système de combat d'après l'analyse d'un jeu de référence
@@ -1518,4 +1587,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   gagnent le combat. Fait (`manches`, `gagnerPeriode`). Choix pris par défaut, à lui confirmer : une période dure 2 minutes au plus et
   celui qui mène la gagne ; à égalité, 30 secondes où le premier point la donne. « Premier à 10 » favorise celui qui attaque sans
   arrêt : la défense de l'ordinateur sur un adversaire non préparé a été montée (`auto.base` 0,72).
+- **L'ordinateur en 13 niveaux (18/12)** : `reflexe.niveaux` (0 à 12, une phrase chacun), `niveauxDe(mode)` ; la lutte libre et le
+  Folkstyle gardent leurs 3 niveaux. **Compétence** : une table de 13 lignes se règle d'abord par une courbe (ici la défense monte vite
+  au début, en puissance 0,6), on regarde les robots niveau par niveau, puis on écrit les 13 lignes en clair dans `config.ts`.
+  **Point fragile** : un très bon robot (80 % de défenses) gagne encore 2 fois sur 3 au niveau 12 ; l'Impact répété bat les niveaux 0 à
+  5 plus d'une fois sur deux. À régler avec les essais de Corentin. Au niveau 0, l'ordinateur ne fait presque rien : un robot qui ne
+  marque jamais peut y gagner à l'endurance.
+- **Erreur de procédure** : j'ai lancé la fusion de main et mes modifications dans la même commande ; la fusion s'est arrêtée sur un
+  conflit (journal de bord, les deux textes gardés) et mes modifications se sont écrites par-dessus. Sans dégât, mais le commit de
+  fusion contient aussi les 13 niveaux. Désormais : fusionner main seul, vérifier, puis travailler.
 

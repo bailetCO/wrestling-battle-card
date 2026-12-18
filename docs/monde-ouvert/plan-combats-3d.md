@@ -287,7 +287,7 @@ Grande Prise, le conseil d'une ligne ; le sol en option ; on commence par le com
 1. **Le combat debout** : fait le 18/12 (maquette 8, https://claude.ai/artifact/BqJsbDmLo5aBAstSDc2cw3), à essayer sur iPhone.
 2. Les commandes : joystick qui suit le pouce ou fixe, deux dispositions de boutons.
 3. Le sol en option et les points (avec les vidéos du sol).
-4. L'ordinateur en 13 niveaux, une phrase par niveau.
+4. **L'ordinateur en 13 niveaux**, une phrase par niveau : fait le 18/12 (maquette 13).
 5. Le bouton Provocation.
 6. Le glossaire des prises, avec « Essayer » contre un mannequin.
 7. Ensuite : lutte libre, Folkstyle et les autres styles posés sur ce moteur.

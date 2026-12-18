@@ -3761,7 +3761,7 @@ export const REGLES = {
       //   l'adversaire, comme une vraie attaque : s'il sprawle, il a mordu (on peut passer dans son dos).
       // - Les élans sont plus longs (`elan`). Une attaque arrêtée se paie (`puni`) : l'attaquant reste ouvert `ouvertS` secondes
       //   (figé `figeS` ; il ne peut plus attaquer pendant `repliS`, mais il peut défendre), et l'ordinateur en profite plus ou moins
-      //   vite selon son niveau (`punit`). Un contrôle raté se paie aussi, `controleRate` fois moins longtemps. Défense parfaite : `parfaitS`, `parfaitEquilibre`.
+      //   vite selon son niveau (`niveaux[].punit`). Un contrôle raté se paie aussi, `controleRate` fois moins longtemps. Défense parfaite : `parfaitS`, `parfaitEquilibre`.
       // - `seuilBas` : sous cet équilibre, le conseil dit d'attaquer. `erreurS` : un message d'échec au plus toutes les `erreurS`.
       //   `reboursS` : le compte à rebours du départ. `sol` : le sol est en option (éteint : après une amenée, retour au centre).
       // Plus tard (Corentin, 18/12) : d'autres prises se débloquent avec le niveau du joueur, qui pourra changer ses touches (même
@@ -3775,9 +3775,28 @@ export const REGLES = {
         // Les points propres à ce style : l'Impact 2 jambes renverse l'autre sur le dos, 4 points (Corentin, 18/12/2026).
         points: { 'double-jambe': 4 } as Record<string, number>,
         auto: { base: 0.72, min: 0.3, ouvert: 0.45, max: 0.94 },
-        puni: { ouvertS: 1.9, figeS: 0.3, repliS: 1.9, parfaitS: 2.6, parfaitEquilibre: -20, punit: [2, 10, 18], controleRate: 0.7 },
-        // L'ordinateur attaque moins souvent aux petits niveaux : ici, une attaque non défendue marque toujours.
-        rythme: [0.5, 0.85, 1],
+        puni: { ouvertS: 1.9, figeS: 0.3, repliS: 1.9, parfaitS: 2.6, parfaitEquilibre: -20, controleRate: 0.7 },
+        // L'ordinateur de ce style : 13 niveaux, de 0 à 12 (Corentin, 18/12/2026), une phrase par niveau. Mêmes réglages que les trois
+        // niveaux de la lutte libre (`attaque`, `defense`, `elan`, `attaqueS`, `prepare`, `sol`, `distanceM`), plus `punit` (son envie
+        // d'attaquer est multipliée quand l'autre est ouvert) et `rythme` (il attaque moins souvent aux petits niveaux : ici, une
+        // attaque non défendue marque toujours). Le niveau 0 attend presque sans attaquer. `niveauDepart` : celui proposé d'abord ;
+        // `niveauxDuJeu` : les niveaux donnés aux adversaires du jeu réglés sur 3 niveaux (coachs du Nexus…).
+        niveauDepart: 1, niveauxDuJeu: [2, 6, 10],
+        niveaux: [
+          { nom: 'Niveau 0', phrase: 'Il attend : découvre tes boutons.', attaque: 0.60, defense: 0.50, elan: 1.50, attaqueS: [4.6, 7.0], prepare: 0.08, sol: 0.20, distanceM: 1.90, punit: 1.0, rythme: 0.12 },
+          { nom: 'Niveau 1', phrase: 'Il attaque rarement, et lentement.', attaque: 0.67, defense: 0.71, elan: 1.45, attaqueS: [4.3, 6.7], prepare: 0.14, sol: 0.25, distanceM: 1.88, punit: 5.4, rythme: 0.44 },
+          { nom: 'Niveau 2', phrase: 'Il commence à défendre.', attaque: 0.74, defense: 0.82, elan: 1.41, attaqueS: [4.1, 6.3], prepare: 0.21, sol: 0.31, distanceM: 1.86, punit: 8.1, rythme: 0.50 },
+          { nom: 'Niveau 3', phrase: 'Il attaque un peu plus souvent.', attaque: 0.81, defense: 0.91, elan: 1.36, attaqueS: [3.8, 6.0], prepare: 0.27, sol: 0.36, distanceM: 1.84, punit: 10.5, rythme: 0.56 },
+          { nom: 'Niveau 4', phrase: 'Il prépare parfois ses attaques.', attaque: 0.88, defense: 0.99, elan: 1.32, attaqueS: [3.6, 5.6], prepare: 0.34, sol: 0.42, distanceM: 1.82, punit: 12.6, rythme: 0.62 },
+          { nom: 'Niveau 5', phrase: 'Il punit tes attaques arrêtées.', attaque: 0.95, defense: 1.06, elan: 1.27, attaqueS: [3.3, 5.2], prepare: 0.40, sol: 0.47, distanceM: 1.80, punit: 14.5, rythme: 0.68 },
+          { nom: 'Niveau 6', phrase: 'Un vrai lutteur de club.', attaque: 1.02, defense: 1.13, elan: 1.23, attaqueS: [3.0, 4.9], prepare: 0.47, sol: 0.52, distanceM: 1.77, punit: 16.4, rythme: 0.74 },
+          { nom: 'Niveau 7', phrase: 'Il défend bien : prépare avant d’attaquer.', attaque: 1.10, defense: 1.19, elan: 1.18, attaqueS: [2.8, 4.5], prepare: 0.53, sol: 0.58, distanceM: 1.75, punit: 18.1, rythme: 0.80 },
+          { nom: 'Niveau 8', phrase: 'Ses attaques partent vite.', attaque: 1.17, defense: 1.24, elan: 1.13, attaqueS: [2.5, 4.2], prepare: 0.59, sol: 0.63, distanceM: 1.73, punit: 19.8, rythme: 0.86 },
+          { nom: 'Niveau 9', phrase: 'Il ne te laisse plus souffler.', attaque: 1.24, defense: 1.30, elan: 1.09, attaqueS: [2.3, 3.8], prepare: 0.66, sol: 0.69, distanceM: 1.71, punit: 21.4, rythme: 0.92 },
+          { nom: 'Niveau 10', phrase: 'Niveau national.', attaque: 1.31, defense: 1.35, elan: 1.04, attaqueS: [2.0, 3.5], prepare: 0.72, sol: 0.74, distanceM: 1.69, punit: 23.0, rythme: 0.98 },
+          { nom: 'Niveau 11', phrase: 'Presque sans faute.', attaque: 1.38, defense: 1.40, elan: 1.00, attaqueS: [1.8, 3.1], prepare: 0.79, sol: 0.80, distanceM: 1.67, punit: 24.5, rythme: 1.04 },
+          { nom: 'Niveau 12', phrase: 'Le champion : chaque erreur se paie.', attaque: 1.45, defense: 1.45, elan: 0.95, attaqueS: [1.5, 2.8], prepare: 0.85, sol: 0.85, distanceM: 1.65, punit: 26.0, rythme: 1.10 },
+        ],
         noms: { 'double-jambe': 'Impact 2 jambes', 'simple-jambe': 'Single leg', 'tour-de-hanche': 'Hanché', snap: 'Matraquage', feinte: 'Feinte', 'controle-jambe': 'Contrôle jambe', 'controle-nuque': 'Contrôle nuque', sprawl: 'Sprawl' } as Record<string, string>,
         controles: {
           'controle-jambe': { nom: 'Contrôle jambe', portee: 2.3, elanS: 0.4, chance: 0.55, tenuS: 2.2, figeS: 0.55, cout: 6, equilibre: -16 },
@@ -4762,16 +4781,20 @@ export const REGLES = {
     // dans public/ui/prime-time/. Un nom avec « / » se lit sous public/ui/ ({nom}.webp) ; un nom seul, sous public/ui/fonds/
     // (fonds provisoires des images pas encore livrées : l'entraînement). `noel` : du `du` au `au` (mois-jour), la tuile
     // Événements garde l'illustration du marché de Noël (consigne du lot). `fond` : derrière tout le menu, très sombre.
-    images: { aventure: 'prime-time/aventure', enLigne: 'prime-time/en-ligne', collection: 'prime-time/collection', boutique: 'prime-time/boutique', evenements: 'prime-time/evenements', entrainement: 'entrainement' },
+    // `tapis` : la grande tuile Tapis Libre ; `luttes` : la tuile Luttes du monde (lot luttes-du-monde, 18/12/2026).
+    images: { aventure: 'prime-time/aventure', enLigne: 'prime-time/en-ligne', tapis: 'prime-time/carte-tapis-libre', luttes: 'prime-time/luttes-du-monde', collection: 'prime-time/collection', boutique: 'prime-time/boutique', evenements: 'prime-time/evenements' },
     noel: { du: '12-01', au: '12-31', images: { evenements: 'evenement-noel' } as Record<string, string> },
     fond: 'prime-time/fond-menu',
     // Les quatre tuiles numérotées, dans l'ordre (01 à 04) ; `ecran` : l'adresse ouverte, ou `action` : ce que fait le menu.
+    // Menu validé par Corentin le 18/12/2026 (https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc) : le Tapis Libre devient la
+    // grande tuile (mode par défaut), l'Aventure et En ligne s'empilent au milieu, et « Luttes du monde » prend la place 01.
+    // L'Entraînement (les prises avec Cocoach) se lance depuis le Tapis Libre.
     tuiles: [
+      { id: 'luttes', titre: 'Luttes du monde', ecran: '#luttes' },
       { id: 'collection', titre: 'Ma collection', ecran: '#collection' },
       { id: 'boutique', titre: 'Boutique', ecran: '#boutique' },
       { id: 'evenements', titre: 'Événements', ecran: '#tournois' },
-      { id: 'entrainement', titre: 'Entraînement', action: 'tapis' },
-    ] as readonly { id: 'collection' | 'boutique' | 'evenements' | 'entrainement'; titre: string; ecran?: string; action?: 'tapis' }[],
+    ] as readonly { id: 'luttes' | 'collection' | 'boutique' | 'evenements'; titre: string; ecran?: string }[],
     textes: {
       marque: 'Wrestling Battle Card',
       aventure: 'Aventure',
@@ -4789,6 +4812,10 @@ export const REGLES = {
       cartes: 'Modes de cartes',
       retourMenu: '‹ Menu principal',
       entrainement: 'Les prises, en 3D, avec Cocoach',
+      tapisTitre: 'Tapis Libre', tapisEtiquette: 'Lutte olympique', tapisDefaut: 'Mode par défaut',
+      tapisPhrase: 'Un combat tout de suite, contre l’ordinateur, ou pour apprendre les prises avec Cocoach.',
+      lutter: 'Lutter',
+      luttes: '{n} luttes · {j} jouables',
       jarvis: 'Aide · signaler',
       // La gélule « Admin » de l'en-tête (Corentin, 18/12/2026) : le tableau de bord, pour l'administrateur seul.
       admin: 'Admin', adminDetail: 'Tableau de bord', adminPhotos: '{n} photo(s) à vérifier',
@@ -4902,6 +4929,125 @@ export const REGLES = {
       gagnerTexte: 'Ces skins ne s’achètent pas : ils se gagnent dans l’aventure.',
       gagnerLutteurs: 'Skins de lutteurs : avoir une carte de la personne, puis la choisir au Vestiaire.',
       gagne: 'Gagné ✓',
+    },
+    // Boosters et récompenses (étape C de docs/studio/PLAN-PRIME-TIME-PARTOUT.md, Corentin, 18/12/2026) : l'ouverture garde
+    // le sachet et son animation, habillée en Prime Time et couchée ; les récompenses s'ouvrent toutes à la suite ; un
+    // résumé final en 3 colonnes. QCM : médailles avec les pièces, tout le reste (styles, cadres, buffs…) dans « objets ».
+    recompenses: {
+      adresse: '#recompenses',
+      titre: 'Récompenses',
+      aOuvrir: 'À ouvrir',
+      toutOuvrir: 'Tout ouvrir',
+      ouvrir: 'Ouvrir',
+      rien: 'Rien à ouvrir',
+      rienTexte: 'Le mode histoire, les quêtes du jour, la saison sportive et Mon Club déposent leurs récompenses ici. Reviens après tes prochains combats !',
+      jouer: 'Jouer',
+      passer: 'Passer',
+      resume: 'Tes gains',
+      colonnes: { cartes: 'Cartes', objets: 'Objets', pieces: 'Pièces et médailles' },
+      vide: { cartes: 'Pas de carte cette fois', objets: 'Pas d’objet cette fois', pieces: 'Pas de pièces cette fois' },
+      continuer: 'Continuer',
+    },
+    // L'écran « Mon lutteur » (#lutteur, étape 1 du chantier « Mon lutteur », maquette validée par Corentin le 18/12/2026) :
+    // couché, 4 onglets. Étape 1 : on y range ce qui existe (personnage, tenues, skins, carte Personnage) ; le teint, les
+    // couleurs (étape 2) et le choix de la célébration (étape 3) arrivent ensuite. Règles : src/moteur/casier.ts.
+    lutteur: {
+      adresse: '#lutteur',
+      titre: 'Mon lutteur',
+      onglets: [
+        { id: 'apparence', nom: 'Apparence' },
+        { id: 'tenues', nom: 'Tenues' },
+        { id: 'celebrations', nom: 'Célébrations' },
+        { id: 'profil', nom: 'Profil' },
+      ],
+      personnage: 'Personnage',
+      avatars: { lutteur: 'Lutteur', lutteuse: 'Lutteuse' },
+      bientotApparence: 'Bientôt : le teint, la coiffure et les couleurs de ton singlet et de tes chaussures.',
+      filtres: { tout: 'Tout', tenues: 'Tenues', personnes: 'Personnes réelles' },
+      conditionSkin: 'Tu as sa carte',
+      porte: 'Porté', gagne: 'Gagné', bloque: 'À gagner', mettre: 'Mettre',
+      aideSkins: 'Un skin de personne réelle se gagne avec une de ses cartes. Il change ton lutteur en 3D dans le monde.',
+      // Les gestes de victoire déjà animés dans le Tapis Libre (src/monde/scene-tapis-libre.ts, VICTOIRES) : les premières célébrations.
+      celebrations: [
+        { id: 'victoire-poings', nom: 'Les poings serrés', texte: 'Les deux poings levés, tu cries ta joie.' },
+        { id: 'victoire-bras', nom: 'Le bras levé', texte: 'Un bras vers le ciel, fier et calme.' },
+        { id: 'victoire-appel', nom: 'L’appel au public', texte: 'Bras ouverts, tu fais lever la salle.' },
+      ],
+      bientotCelebrations: 'Elles jouent à la fin de tes victoires au Tapis Libre. Bientôt, tu choisiras la tienne et tu en gagneras d’autres.',
+      niveau: 'Niveau',
+      objets: 'objets',
+      carte: 'Ma carte Personnage',
+      compte: 'Mon compte',
+      pasDeCarte: 'Pas encore de carte Personnage',
+      victoires: 'avec ta carte Personnage',
+      quete: 'Quête',
+      // Lot « Mon lutteur » (generations/mon-lutteur/, 18/12/2026) : le lutteur en pied par tenue (un skin garde son image),
+      // le fond du vestiaire ; les vignettes des célébrations sont ui/prime-time/celebration-<id>.webp.
+      pied: 'ui/prime-time/pied-{avatar}-{tenue}.webp',
+      fond: 'ui/prime-time/fond-mon-lutteur.webp',
+    },
+    // L'écran Tapis Libre (#tapis, étape D, maquette validée par Corentin le 18/12/2026) : quatre cartes comme l'écran Aventure.
+    // « Lutter ▸ » du menu lance le combat tout de suite ; toucher la tuile (ou « Entraînement et défis ▸ ») ouvre cet écran.
+    // `bientot` : la carte est montrée, son bouton éteint (le Tapis Libre à deux n'existe pas encore).
+    tapis: {
+      adresse: '#tapis',
+      titre: 'Tapis Libre',
+      lienMenu: 'Entraînement et défis',
+      cartes: [
+        { id: 'ordi', etiquette: 'Lutte olympique', titre: 'Contre l’ordinateur', ligne: 'Choisis son niveau et tes règles : lutte libre ou Folkstyle', image: 'prime-time/carte-tapis-libre', jouer: 'Lutter' },
+        { id: 'amis', etiquette: 'Bientôt', titre: 'Entre amis', ligne: 'Le Tapis Libre à deux, chacun sur son téléphone', image: 'prime-time/carte-duel-ligne', jouer: 'Bientôt', bientot: true },
+        { id: 'entrainement', etiquette: 'Avec Cocoach', titre: 'Entraînement', ligne: 'Les gestes du combat, pas à pas, avec Cocoach', image: 'prime-time/bande-prises', jouer: 'S’entraîner' },
+        { id: 'defi', etiquette: 'Aujourd’hui', titre: 'Défi du jour', ligne: '', image: 'prime-time/carte-defis', jouer: 'Relever' },
+      ] as readonly { id: 'ordi' | 'amis' | 'entrainement' | 'defi'; etiquette: string; titre: string; ligne: string; image: string; jouer: string; bientot?: boolean }[],
+    },
+    // Les Luttes du monde (#luttes, validées par Corentin le 18/12/2026 ; maquette https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc).
+    // La lutte olympique (Tapis Libre) est le mode par défaut ; chaque lutte traditionnelle aura son gameplay sur le même moteur
+    // (discussion du Tapis Libre). `acces` : 'jeu' déjà jouable ; 'depart' jouable dès le début, gratuitement (laamb et sambo,
+    // choix de Corentin) ; 'aventure' débloquée par son premier défi dans l'aventure ; `mode` : ce qui la lance aujourd'hui (rien :
+    // son gameplay n'existe pas encore, « Bientôt jouable »). `episodes` : les liens des vidéos du studio WATW (YouTube long,
+    // format court, carrousel), ajoutés épisode après épisode ; vides tant que l'épisode n'est pas sorti. Règles :
+    // src/moteur/luttes-monde.ts.
+    luttes: {
+      adresse: '#luttes',
+      titre: 'Luttes du monde',
+      intro: 'La lutte olympique, et toutes les luttes traditionnelles rencontrées pendant le tour du monde WATW.',
+      filtres: { tout: 'Toutes', jouables: 'Jouables', decouvrir: 'À découvrir' },
+      etats: { jouable: 'Jouable', bientot: 'Bientôt jouable', aventure: 'Dans l’aventure', plusTard: 'À venir' },
+      compte: '{j} / {n} jouables',
+      gagne: 'Comment on gagne', jeu: 'Dans le jeu', debloquer: 'Pour la débloquer',
+      jouer: 'Jouer', defis: 'Défis dans l’aventure', bloquee: 'Pas encore jouable',
+      debloquerJeu: 'Déjà jouable.', debloquerDepart: 'Jouable dès le début, gratuitement : son combat arrive bientôt.',
+      debloquerAventure: 'Réussis son premier défi dans l’aventure ({ou}).', debloquerPlusTard: 'Elle arrive dans une prochaine mise à jour.',
+      episodes: 'Épisodes WATW', episodesSous: 'Le tour du monde de la lutte, 2014-2016',
+      episode: { long: 'L’épisode du pays', court: 'Le format court', carrousel: 'Le carrousel' },
+      plateformes: { long: 'YouTube · épisode long', court: 'Reels · TikTok · Shorts', carrousel: 'Instagram' },
+      bientotEpisode: 'Bientôt',
+      liste: [
+        { id: 'olympique', nom: 'Lutte olympique', pays: 'Le monde entier', acces: 'jeu', mode: 'tapis', ou: '', fond: 'prime-time/carte-tapis-libre',
+          gagne: 'Le tombé, ou le plus de points à la fin du combat', jeu: 'Le Tapis Libre : debout, transitions, sol' },
+        { id: 'plage', nom: 'Lutte de plage', pays: 'Brésil', acces: 'jeu', mode: 'plage', ou: '', fond: 'evenement-beach',
+          gagne: 'Sortir l’autre du cercle de sable, ou le faire tomber', jeu: 'Un cercle de sable, un combat court' },
+        { id: 'laamb', fond: 'luttes/laamb', nom: 'Laamb', pays: 'Sénégal', acces: 'depart', ou: 'Afrique',
+          gagne: 'Faire toucher le sol au dos de l’autre, ou à ses quatre appuis', jeu: 'Lutte sur sable, entrée en danse et en musique' },
+        { id: 'sambo', fond: 'luttes/sambo', nom: 'Sambo', pays: 'Russie', acces: 'depart', ou: 'Russie',
+          gagne: 'Une projection parfaite, ou une clé au sol', jeu: 'Veste, projections et clés aux jambes' },
+        { id: 'universitaire', fond: 'luttes/universitaire', nom: 'Lutte universitaire', pays: 'USA', acces: 'aventure', ou: 'New York',
+          gagne: '15 points d’écart, ou le tombé', jeu: 'Le sol compte : temps de contrôle, choix de position' },
+        { id: 'sumo', fond: 'luttes/sumo', nom: 'Sumo', pays: 'Japon', acces: 'aventure', ou: 'Japon',
+          gagne: 'Sortir l’autre du cercle, ou lui faire toucher le sol', jeu: 'Un cercle, des poussées, une manche très courte' },
+        { id: 'huile', fond: 'luttes/huile', nom: 'Lutte à l’huile', pays: 'Turquie', acces: 'aventure', ou: 'Turquie et Mongolie',
+          gagne: 'Mettre l’autre sur le dos, le ventre vers le ciel', jeu: 'Les prises glissent : il faut saisir au bon moment' },
+        { id: 'bokh', fond: 'luttes/bokh', nom: 'Bökh', pays: 'Mongolie', acces: 'aventure', ou: 'Turquie et Mongolie',
+          gagne: 'Faire toucher le sol au dos, au genou ou au coude de l’autre', jeu: 'Ni cercle ni chrono, la danse de l’aigle' },
+        { id: 'culotte', fond: 'luttes/culotte', nom: 'Lutte à la culotte', pays: 'Suisse', acces: 'aventure', ou: 'Suisse et Bretagne',
+          gagne: 'Mettre les deux épaules de l’autre dans la sciure', jeu: 'Chacun tient l’autre par la culotte' },
+        { id: 'gouren', fond: 'luttes/gouren', nom: 'Gouren', pays: 'Bretagne', acces: 'aventure', ou: 'Suisse et Bretagne',
+          gagne: 'Les deux épaules de l’autre au sol en même temps', jeu: 'Prise à la chemise, combat debout seulement' },
+        { id: 'kurash', fond: 'luttes/kurash', nom: 'Kurash', pays: 'Ouzbékistan', acces: 'aventure', ou: 'Asie centrale',
+          gagne: 'Une projection nette sur le dos', jeu: 'Prise à la veste, tout se joue debout' },
+        { id: 'chidaoba', fond: 'luttes/chidaoba', nom: 'Chidaoba', pays: 'Caucase', acces: 'aventure', ou: 'Caucase',
+          gagne: 'Une projection, au rythme de la musique', jeu: 'Prise à la veste, des musiciens donnent la cadence' },
+      ] as readonly { id: string; nom: string; pays: string; acces: 'jeu' | 'depart' | 'aventure'; mode?: 'tapis' | 'plage'; ou: string; fond?: string; gagne: string; jeu: string; episodes?: { long?: string; court?: string; carrousel?: string } }[],
     },
     // La Pause, la même dans tous les modes (guide § 10).
     pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },

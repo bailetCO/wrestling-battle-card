@@ -92,8 +92,8 @@ function commandeRobot(e: EtatTapis, j: Qui, R: Robot, m: MemoireRobot, dt: numb
 export interface Bilan { gagnant: Qui; fin: RaisonFin; score: [number, number]; dureeS: number }
 /** Un combat entier : le robot (lutteur 0) contre l'ordinateur du niveau donné. `dureeS` : le temps de jeu, replacements compris. */
 export function combatRobot(nom: string, niveau: number, graine: number, pas = 1 / 20, mode: Mode = 'libre'): Bilan {
-  const h = creerHasard(graine), e = tapisNeuf({ elan: [1, elanIA(niveau)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niveau)], mode, manuel: [mode === 'reflexe', false] }), R = ROBOTS[nom];
-  const mr: MemoireRobot = { dans: 1, rang: 0, vu: null, reponse: null, dedans: false }, mi = memoireIA(h, niveau);
+  const h = creerHasard(graine), e = tapisNeuf({ elan: [1, elanIA(niveau, mode)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niveau, mode)], mode, manuel: [mode === 'reflexe', false] }), R = ROBOTS[nom];
+  const mr: MemoireRobot = { dans: 1, rang: 0, vu: null, reponse: null, dedans: false }, mi = memoireIA(h, niveau, mode);
   let t = 0;
   while (e.phase !== 'fin' && t < 1500) { avancer(e, pas, [commandeRobot(e, 0, R, mr, pas, h), commandeIA(e, 1, niveau, mi, pas, h)], h); t += pas; }
   // Style Réflexe : le score est celui des périodes gagnées.

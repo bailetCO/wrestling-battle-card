@@ -285,3 +285,8 @@ html.tl-ouvert #tourner { display: none !important; }
 /* Le compte à rebours et les messages d'échec : au centre, comme les annonces. */
 .tl-annonce[data-ton="rebours"] strong { font-size: 76px; color: #ffd166; }
 @media (max-height: 360px) { .tl-reflexe { scale: .9; } }
+/* Style Réflexe : les 13 niveaux de l'ordinateur sur une rangée, sur toute la largeur de la carte. */
+.tl-niveaux-r { grid-column: 1 / -1; display: grid; gap: 4px; }
+.tl-choix.tl-treize { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; }
+.tl-choix.tl-treize button { min-height: 40px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tl-niveaux-r .tl-phrase { margin: 0; }
