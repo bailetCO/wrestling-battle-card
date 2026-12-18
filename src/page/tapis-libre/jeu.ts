@@ -14,7 +14,7 @@ import {
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
 import { sonsDe } from '../../moteur/tapis-libre-sons';
-import { commandePartenaireEssai, entretenirEssai, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
+import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { jouer, sonFin, vibrer } from '../son';
 
@@ -143,7 +143,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       else if (x.type === 'erreur') { if (x.qui === 0) dire(x.texte ?? '', x.sous ?? '', 'rouge', 1300); }
       else if (x.type === 'effet') scene.effet(x.qui!, x.ton ?? '');
       else if (x.type === 'signal') scene.signal();
-      else if (x.type === 'fin') finir(x.qui!, x.texte ?? '');
+      // Pendant l'essai d'une prise, un tombé ne finit rien : on recommence à la même place.
+      else if (x.type === 'fin') { if (ficheEssai) { e = essaiNeuf(ficheEssai, hasard); dire('Tombé !', 'On recommence', 'or', 1400); } else finir(x.qui!, x.texte ?? ''); }
     }
   }
 
@@ -340,7 +341,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
           // L'entraînement : le partenaire suit l'étape, les gestes du joueur passent à coup sûr.
           const ev = avancer(e, PAS, [commandeJoueur(), commandePartenaire(guide, e)], hasardGuide(guide)); raconter(ev);
           if (avancerGuide(guide, e, ev, PAS)) { if (guide.fini) { finGuide(); break; } bulle(); }
-        } else if (ficheEssai) { raconter(avancer(e, PAS, [commandeJoueur(), commandePartenaireEssai(e, 1, ficheEssai, memoireEssai, PAS)], hasard)); entretenirEssai(e); }
+        } else if (ficheEssai) { raconter(avancer(e, PAS, [commandeJoueur(), commandePartenaireEssai(e, 1, ficheEssai, memoireEssai, PAS)], hasard)); if (ficheEssai) { entretenirEssai(e); entretenirEssaiSol(e, ficheEssai, hasard); } }
         else raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niv(e.mode), memoire, PAS, hasard) : { x: 0, z: 0 }], hasard));
       }
     }
@@ -404,8 +405,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const prises = id<HTMLDialogElement>('prises');
   function montrerFiche(f: Fiche) {
     ficheVue = f;
-    const liste = id('liste-prises'); liste.replaceChildren();
-    for (const x of FICHES.filter((y) => y.theme === f.theme)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.nom; b.setAttribute('aria-pressed', String(x === f)); b.addEventListener('click', () => montrerFiche(x)); liste.append(b); }
+    const liste = id('liste-prises'); liste.replaceChildren(); liste.parentElement!.dataset.theme = f.theme;
+    for (const x of FICHES.filter((y) => y.theme === f.theme)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.sol ? `${x.sol === 'dessus' ? 'Dessus' : 'Dessous'} · ${x.nom}` : x.nom; b.setAttribute('aria-pressed', String(x === f)); b.addEventListener('click', () => montrerFiche(x)); liste.append(b); }
     [...id('themes').children].forEach((b, i) => b.setAttribute('aria-pressed', String(THEMES[i].id === f.theme)));
     const a = id('fiche-prise'); a.replaceChildren();
     const el = (balise: string, texte: string) => { const x = document.createElement(balise); x.textContent = texte; return x; };
@@ -419,10 +420,10 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   /** L'essai : la fiche reste affichée ; le partenaire ne défend presque pas ; ni score ni chrono. */
   function essayer(f: Fiche) {
     prises.close(); partie++; page.classList.remove('spectacle', 'guide'); page.classList.add('tl-combat', 'essai');
-    e = essaiNeuf(); ficheEssai = f; memoireEssai.dans = 2; guide = null; demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
+    e = essaiNeuf(f, hasard); ficheEssai = f; memoireEssai.dans = 2; guide = null; demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
     page.dataset.style = 'reflexe'; page.dataset.defense = 'auto'; dernierRebours = ''; id('nom-lui').textContent = 'Partenaire'; scene.recommencer();
     id('essai-nom').textContent = f.nom; const ol = id('essai-etapes'); ol.replaceChildren(); for (const t of f.etapes) { const li = document.createElement('li'); li.textContent = t; ol.append(li); }
-    etape('combat'); raconter(coupDEnvoi(e));
+    etape('combat'); if (!f.sol) raconter(coupDEnvoi(e));
   }
   id('essayer').addEventListener('click', () => essayer(ficheVue));
   id('essai-quitter').addEventListener('click', () => { partie++; accueil(); montrerFiche(ficheVue); prises.showModal(); });

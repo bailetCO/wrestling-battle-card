@@ -3361,7 +3361,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       une fenêtre à trois thèmes (Attaquer, Préparer, Défendre), une fiche par bouton : ce qu'il fait, trois étapes, comment s'en
       défendre. **« Essayer »** lance la prise contre un partenaire d'entraînement : il ne défend presque pas, il n'y a ni score ni
       chrono, et **la fiche reste affichée** à gauche de l'écran. Dans la fiche du Sprawl, le partenaire attaque les jambes toutes les
-      3,4 s pour qu'on s'exerce au signal. « Quitter l'essai » ramène à la fiche. En style Réflexe, « Prises » remplace
+      3,4 s pour qu'on s'exerce au signal. « Quitter l'essai » ramène à la fiche. **Un quatrième thème, « Au sol »** (18/12) : huit fiches, quatre dessous
+      (Échapper, Switch, Feinte, Verrou) et quatre dessus (Bascule, Pression, Recul, Retenir). Leur essai commence directement au
+      sol, à la bonne place, et y revient après chaque essai (échappée, tombé, arbitre) ; dans les fiches Verrou, Recul et Retenir,
+      le partenaire tente l'action à défendre. En style Réflexe, « Prises » remplace
       « Entraînement » (qui reste l'entraînement de la lutte libre).
     - **Les boutons rangés par classe** (Corentin, 18/12, après avoir essayé deux dispositions : une seule est gardée). L'**Impact 2
       jambes**, le plus gros, au coin. Arc intérieur, juste après lui : ceux qui défendent ou contrôlent, **Sprawl**, **Contrôle

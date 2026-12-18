@@ -745,6 +745,12 @@ function pasSolFolk(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande
   else if (s.averti && s.calme >= FK.solPassif.avertiS + FK.solPassif.pointS) { s.calme = 0; s.averti = false; marquer(e, ev, autre(s.dessus), FK.points.passivite, 'Passivité'); victoire(e, ev); }
 }
 
+/** Met le combat au sol tout de suite, `dessus` dessus (l'essai d'une prise au sol, dans le glossaire). */
+export function mettreAuSol(e: EtatTapis, dessus: Qui, h: Hasard): void {
+  e.phase = 'sol'; e.scene = null; e.replace = null; e.choix = null; repos(e); e.sol = solNeuf(dessus, h, null, true);
+  e.l[0].pos = { x: -0.45, z: 0 }; e.l[1].pos = { x: 0.45, z: 0 };
+  for (const l of e.l) { l.recharge = 0.4; l.fige = 0; l.repli = 0; l.ouvert = 0; l.ouvertPar = null; l.dos = false; l.equilibre = C.equilibre.max; }
+}
 /** Une des quatre flèches du tapis, au hasard. */
 const flecheAuHasard = (h: Hasard): Point => { const a = Math.floor(h() * 4) * (Math.PI / 2); return { x: Math.round(Math.sin(a)), z: Math.round(Math.cos(a)) }; };
 /** Le joystick de ce lutteur vise-t-il sa flèche ? */

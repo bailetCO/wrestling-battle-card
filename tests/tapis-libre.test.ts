@@ -842,13 +842,14 @@ test('Réflexe : la Provocation joue la célébration, sans défense ; menée au
 // ---------- Le glossaire des prises du style Réflexe, et l'essai contre le partenaire ----------
 test('Glossaire : une fiche par bouton, rangée dans un thème, avec ses étapes et comment s’en défendre', async () => {
   const { FICHES, THEMES, ficheDe } = await import('../src/moteur/tapis-libre-glossaire');
-  assert.deepEqual([...FICHES.map((f) => f.id)].sort(), [...BOUTONS_REFLEXE].sort());
-  assert.deepEqual(THEMES.map((t) => t.nom), ['Attaquer', 'Préparer', 'Défendre']);
+  assert.deepEqual([...FICHES.filter((f) => !f.sol).map((f) => f.id)].sort(), [...BOUTONS_REFLEXE].sort());
+  assert.deepEqual(THEMES.map((t) => t.nom), ['Attaquer', 'Préparer', 'Défendre', 'Au sol']);
   for (const t of THEMES) assert.ok(FICHES.some((f) => f.theme === t.id), t.nom);
   for (const f of FICHES) {
     assert.equal(f.etapes.length, 3, f.nom); assert.ok(f.resume.length >= 30 && f.resume.length <= 110, f.nom); assert.ok(f.defendre.length >= 30 && f.defendre.length <= 130, `${f.nom} ${f.defendre.length}`);
     for (const x of f.etapes) assert.ok(x.length <= 90, x);
     // Le nom de la fiche est celui du bouton dans le jeu.
+    if (f.sol) { const s = solR(f.sol === 'dessus' ? 0 : 1); assert.equal(f.nom, SB.noms[gesteReflexe(s, 0, f.id)], `${f.sol} ${f.id}`); assert.equal(f.theme, 'sol'); continue; }
     const g = gesteReflexe(faceR(1.1), 0, f.id); assert.equal(f.nom, RX.noms[g] ?? RX.controles[g]?.nom, f.id);
   }
   assert.equal(ficheDe('impact').nom, 'Impact 2 jambes');
@@ -1003,4 +1004,20 @@ test('Sol aux boutons, robots : les combats se terminent, par les périodes ou p
   assert.ok(serie('reflexeDebutant', 1, 20, 1, 'reflexe', true).victoires > serie('reflexeDebutant', 10, 20, 1, 'reflexe', true).victoires + 0.3);
   // Le tombé ne décide pas de tout : face au niveau 6, un bon joueur finit le plus souvent aux périodes.
   assert.ok((serie('reflexeBon', 6, 20, 1, 'reflexe', true).fins.periodes ?? 0) >= 12);
+});
+test('Glossaire, le sol : huit fiches (quatre dessous, quatre dessus) ; l’essai commence au sol à la bonne place et y revient', async () => {
+  const { FICHES, commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, ficheDe } = await import('../src/moteur/tapis-libre-glossaire');
+  const sol = FICHES.filter((f) => f.sol); assert.equal(sol.length, 8); assert.equal(sol.filter((f) => f.sol === 'dessous').length, 4);
+  assert.deepEqual(sol.map((f) => f.nom), ['Échapper', 'Switch', 'Feinte', 'Verrou', 'Bascule', 'Pression', 'Recul', 'Retenir']);
+  const h = toujours(0.99);
+  for (const f of sol) { const e = essaiNeuf(f, h); assert.equal(e.phase, 'sol'); assert.equal(e.sol!.dessus, f.sol === 'dessus' ? 0 : 1, f.nom); assert.ok(peutLancer(e, 0, gesteReflexe(e, 0, f.id)) || e.l[0].recharge > 0, f.nom); }
+  // Échapper : on se retrouve debout, puis l'essai remet au sol, dessous.
+  const f = ficheDe('impact', 'dessous'), e = essaiNeuf(f, h); e.l[0].recharge = 0;
+  geste(e, 0, 'sol-echapper', h); for (let t = 0; t < 3 && e.phase === 'sol'; t += PAS) pas(e, h);
+  assert.equal(e.phase, 'debout'); entretenirEssai(e); entretenirEssaiSol(e, f, h); assert.equal(e.phase, 'sol'); assert.equal(e.sol!.dessus, 1);
+  // Dans les fiches de défense du sol, le partenaire tente son action ; dans les autres, il ne fait rien.
+  const m = { dans: 0 }, v = essaiNeuf(ficheDe('sprawl', 'dessous'), h); v.l[1].recharge = 0;
+  assert.equal(commandePartenaireEssai(v, 1, ficheDe('sprawl', 'dessous'), m, PAS).geste, 'sol-bascule');
+  const r = essaiNeuf(ficheDe('nuque', 'dessus'), h); r.l[1].recharge = 0; m.dans = 0; assert.equal(commandePartenaireEssai(r, 1, ficheDe('nuque', 'dessus'), m, PAS).geste, 'sol-echapper');
+  const b = essaiNeuf(ficheDe('hanche', 'dessus'), h); m.dans = 0; assert.equal(commandePartenaireEssai(b, 1, ficheDe('hanche', 'dessus'), m, PAS).geste, undefined);
 });

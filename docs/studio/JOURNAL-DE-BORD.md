@@ -1663,4 +1663,7 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   Contrôle jambe) ; arc extérieur, les attaques et les feintes (Single leg, Hanché, Feinte, Matraquage). Trois couleurs par classe.
 - **Visibilité (18/12, Corentin valide la disposition des boutons)** : les boutons qui ne servent pas maintenant s'estompent (classe
   `repos`), seuls les utilisables restent pleins ; les pures défenses ne s'allument que sur une attaque.
+- **Les fiches du sol dans le glossaire (18/12)** : thème « Au sol », huit fiches ; l'essai commence au sol (`mettreAuSol`, position
+  de l'arbitre provisoire) et y revient. Un tombé pendant un essai ne finit rien : on recommence à la même place. Le glossaire ne
+  couvre pas encore la Provocation.
 

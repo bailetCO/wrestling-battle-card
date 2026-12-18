@@ -358,3 +358,8 @@ html.tl-ouvert #tourner { display: none !important; }
 .tl-reflexe .tl-geste.repos:not(.vide) { opacity: .3; filter: saturate(.25) brightness(.8); }
 .tl-reflexe .tl-geste.repos:not(.vide) > u { opacity: 0; }
 .tl-reflexe .tl-geste:disabled:not(.vide) { filter: saturate(.25) brightness(.8); }
+/* Le glossaire : quatre thèmes ; celui du sol a huit fiches, rangées sur deux colonnes (dessous, dessus). */
+.tl-prises #themes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tl-prises-corps[data-theme="sol"] { grid-template-columns: minmax(250px, 310px) 1fr; }
+.tl-prises-corps[data-theme="sol"] .tl-prises-liste { grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(4, auto); }
+.tl-prises-corps[data-theme="sol"] .tl-prises-liste button { min-height: 36px; padding: 0 7px; font-size: 12.5px; }
