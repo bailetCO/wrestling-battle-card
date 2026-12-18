@@ -72,6 +72,7 @@ html,body{width:var(--W,1920px);height:var(--H,1080px);overflow:hidden;backgroun
 .schema .tr.r{stroke:var(--rouge)}.schema .tr.v{stroke:#2e8b57}.schema .tr.b{stroke:#2f5fb3}.schema .tr.j{stroke:#c99a1e}
 .schema .plein{stroke:none}.schema .plein.r{fill:var(--rouge)}.schema .plein.n{fill:var(--encre)}.schema .plein.v{fill:#2e8b57}.schema .plein.b{fill:#2f5fb3}.schema .plein.j{fill:var(--jaune)}.schema .plein.g{fill:#9a9184}
 .schema text{font:400 46px Titre;fill:var(--encre);text-transform:uppercase}.schema text.m{font:700 58px Main;fill:var(--rouge);text-transform:none}.schema text.mo{font:600 34px Mono;fill:#5b5243;letter-spacing:3px}
+.schema .gris{filter:grayscale(1) opacity(.5)}
 .schema .ent{position:absolute;left:50px;top:30px;font:600 30px Mono;letter-spacing:3px;color:#5b5243}
 /* vol d'un pays à l'autre */
 .vol{position:absolute;left:0;top:0;width:var(--W,1920px);height:var(--H,1080px);overflow:visible}
@@ -99,6 +100,8 @@ const q=new URLSearchParams(location.search);
 // ---------- outils ----------
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lin=(t,a,b)=>cl((t-a)/(b-a));
 const eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const rebond=x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375};  // chute qui rebondit
+const depasse=x=>{const c1=1.70158,c3=c1+1;return x<=0?0:1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};  // apparition qui gonfle un peu trop puis se pose
 const back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 const pas12=t=>Math.floor(t*12)/12;                     // graphisme à 12 i/s (effet « papier déplacé à la main »)
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -141,7 +144,7 @@ for(const p of PLAN.plans){
   if(p.type==='schema'){p.el=el(`<div class="schema" style="${p.y?`top:${p.y}px`:''}"><div class="ent">${p.entete||''}</div><svg viewBox="0 0 1600 760">${p.svg}</svg></div>`);
    p.ph=p.el.querySelector('.schema');p.box={x:160,y:p.y||230,w:1600,h:760};
    p.traits=[...p.el.querySelectorAll('.tr')].map(x=>{const L=x.getTotalLength?x.getTotalLength():500;x.style.strokeDasharray=L;x.style.strokeDashoffset=L;return [x,L]});
-   p.morceaux=[...p.el.querySelectorAll('text,.plein')]}
+   p.morceaux=[...p.el.querySelectorAll('text,.plein,image,.pop,.chute')]}
  if(p.titre){p.ti=el(`<div class="titre" style="${p.titreY?`top:${p.titreY}px`:''}">${p.titre.map(l=>`<span class="l">${l.replace(/\[(.+?)\]/g,'<span class="hl"><i></i>$1</span>')}</span>`).join('')}</div>`)}
  if(p.plaque){p.pl=el(`<div class="plaque" style="left:70px;top:${p.plaqueY||160}px">${p.plaque}</div>`)}
  if(p.tampon){const [tx,an]=p.tampon;p.ta=el(`<div class="tampon" style="right:${p.tamponX??70}px;top:${p.tamponY??((p.box?p.box.y:300)-50)}px;-webkit-mask-image:url(${encre});mask-image:url(${encre});mask-size:cover">${tx}<small>${an}</small></div>`);p.taEl=p.ta.querySelector('.tampon')}
@@ -152,7 +155,7 @@ for(const p of PLAN.plans){
  if(p.type==='citation'){p.ci=el(`<div class="cite" style="top:${p.box.y+p.box.h+70}px"><span class="g">“</span>${p.texte.replace(/\[(.+?)\]/g,'<span class="hl"><i></i>$1</span>')}</div>
    <div class="auteur" style="top:${p.box.y+p.box.h+80+p.hTexte}px">${p.auteur||''}</div>`)}
  if(p.type==='vol'){if(!CARTE)CARTE=el(`<div id="fondcarte"></div><div id="carte"></div><div id="etiqs"></div><div id="compteur"><b>0</b>PAYS</div>`);
-  p.el=el(`<svg class="vol" viewBox="0 0 ${W} ${H}"><path d=""/></svg><div class="avion">✈</div><div class="etq2 e1"></div><div class="etq2 e2"></div>`);
+  p.el=el(`<svg class="vol" viewBox="0 0 ${W} ${H}"><path d=""/></svg><div class="avion">${p.icone?`<img src="${M+p.icone}" style="width:${p.iconeL||200}px;display:block">`:'✈'}</div><div class="etq2 e1"></div><div class="etq2 e2"></div>`);
   p.vp=p.el.querySelector('path');p.av=p.el.querySelector('.avion');p.e1=p.el.querySelector('.e1');p.e2=p.el.querySelector('.e2')}
  if(p.type==='carte'&&!CARTE){CARTE=el(`<div id="fondcarte"></div><div id="carte"></div><div id="etiqs"></div><div id="compteur"><b>0</b>PAYS</div>`)}
  if(p.type==='fin'){p.el=el(`<div style="position:absolute;left:70px;right:70px;top:${p.finY||560}px">
@@ -213,7 +216,7 @@ function rendVol(p,t){
  p.vp.setAttribute('stroke-dasharray',`${L*prog} ${L+10}`);
  const pt2=p.vp.getPointAtLength(Math.min(L,L*prog+3));
  p.av.style.left=pt.x+'px';p.av.style.top=pt.y+'px';
- p.av.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI+45}deg)`;p.av.style.opacity=prog<.99?1:0;
+ p.av.style.transform=p.icone?`translate(-50%,-60%) ${pt2.x<pt.x?'scaleX(-1)':''}`:`translate(-50%,-50%) rotate(${Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI+45}deg)`;  // icone (minibus, ferry) : pas de rotationp.av.style.opacity=prog<.99?1:0;
  p.e1.textContent=(p.nomDe||A.nom).toUpperCase();p.e1.style.left=ax+'px';p.e1.style.top=ay+'px';p.e1.style.opacity=1-lin(u,.5,.7);
  p.e2.textContent=(p.nomVers||B.nom).toUpperCase();p.e2.style.left=bx+'px';p.e2.style.top=by+'px';p.e2.style.opacity=lin(u,.75,.9);
 }
@@ -246,7 +249,10 @@ window.render=function(t){
    if(p.glisse){p.im.style.objectPosition=`${p.glisse[0]+(p.glisse[1]-p.glisse[0])*eio(lin(t,p.a,p.b))}% ${fy}%`}  // panoramique dans l'image (format vertical)
    p.im.style.transformOrigin=`${fx}% ${fy}%`;p.im.style.transform=`translateX(${pan}%) scale(${zz})`}}
   if(p.traits){const n=p.traits.length;p.traits.forEach(([x,L],i)=>{const a0=x.dataset.a!=null?p.a+ +x.dataset.a:p.a+.45+(p.traceD??1.6)*i/Math.max(1,n);x.style.strokeDashoffset=L*(1-eo(entree(t,a0,.5)))});
-   p.morceaux.forEach(m=>{const a0=+(m.dataset.a||0);m.style.opacity=entree(t,p.a+.5+a0,.25)})}
+   p.morceaux.forEach(m=>{const a0=+(m.dataset.a||0),k=p.a+.5+a0;
+    if(m.classList.contains('chute')){const e=entree(t,k,.7);m.style.opacity=e>0?1:0;m.style.transform=`translateY(${(1-rebond(e))*-300}px)`}  // tombe d'en haut et rebondit
+    else if(m.classList.contains('pop')){const e=entree(t,k,.5);m.style.opacity=Math.min(1,e*3);m.style.transformBox='fill-box';m.style.transformOrigin='center';m.style.transform=`scale(${depasse(e)})`}  // apparaît en rebondissant
+    else m.style.opacity=entree(t,k,.25)})}
   if(p.ct){const n=Math.round(p.texte.length*lin(pas12(t),p.a+.4,p.a+Math.max(.45,p.ecritD||3)));p.ct.textContent=p.texte.slice(0,n);
    if(p.ajout){const m=Math.round(p.ajout.length*lin(pas12(t),p.a+p.ajoutA,p.a+p.ajoutA+1.2));p.ca.textContent=m?'\n'+p.ajout.slice(0,m):''}}
   if(p.lis){p.lis.forEach((l,i)=>{const e=entree(t,p.a+.35+i*.14,.12);l.style.opacity=e});

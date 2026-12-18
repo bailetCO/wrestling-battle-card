@@ -120,3 +120,10 @@ laisser libres le haut et le bas de l'écran (interface des Shorts / Reels / Tik
 panoramique horizontal dans l'image (utile pour parcourir une illustration 16:9 dans un cadre vertical).
 Sans `format`, rien ne change (hors-série vérifié au pixel près). Les courts du Studio WATW sont fabriqués par
 `studio-watw/modeles/court/court.py`, qui écrit le plan à partir d'une recette.
+
+## Ajouts du 18/12/2026 (épisode 1 du Studio WATW)
+- Dans un `schema`, des images : `<image href="file://…png" x y width height data-a="2.5"/>` (fond transparent) ;
+  classe `pop` = apparaît en gonflant puis se pose ; classe `chute` = tombe d'en haut et rebondit ; classe `gris` =
+  grisée (une médaille pas encore gagnée). Les classes `pop` et `chute` marchent aussi sur `text` et `rect`.
+- Dans un `vol`, `icone: 'chemin/vers/image.png'` (et `iconeL`, largeur en px) remplace l'avion : un minibus, un
+  ferry… L'image ne tourne pas ; elle se retourne quand le trajet va vers la gauche.
