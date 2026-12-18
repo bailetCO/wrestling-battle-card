@@ -650,5 +650,6 @@
   {"id": "monlutteur-pied-lutteuse-sport", "niveau": "pied-lutteuse-sport", "fichier": "generations/mon-lutteur/pied-lutteuse-sport.png", "date": "2026-12-18T00:45"},
   {"id": "monlutteur-celebration-victoire-appel", "niveau": "celebration-victoire-appel", "fichier": "generations/mon-lutteur/celebration-victoire-appel.png", "date": "2026-12-18T00:54"},
   {"id": "monlutteur-celebration-victoire-bras", "niveau": "celebration-victoire-bras", "fichier": "generations/mon-lutteur/celebration-victoire-bras.png", "date": "2026-12-18T00:52"},
-  {"id": "monlutteur-celebration-victoire-poings", "niveau": "celebration-victoire-poings", "fichier": "generations/mon-lutteur/celebration-victoire-poings.png", "date": "2026-12-18T00:49"}
+  {"id": "monlutteur-celebration-victoire-poings", "niveau": "celebration-victoire-poings", "fichier": "generations/mon-lutteur/celebration-victoire-poings.png", "date": "2026-12-18T00:49"},
+  {"id": "luttesdumonde-bokh", "niveau": "bokh", "fichier": "generations/luttes-du-monde/bokh.png", "date": "2026-12-18T07:59"}
 ]
