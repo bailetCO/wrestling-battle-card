@@ -30,6 +30,7 @@ export interface TapisLance {
   signal: () => void;
   /** La fin : les deux au centre, l'arbitre lève le bras du gagnant, puis chacun joue sa scène (victoire, défaite). */
   finir: (gagnant: Qui) => void;
+  /** La célébration que joue ce lutteur quand il provoque (une des scènes de victoire). */ celebrer?: (qui: Qui, clip: string) => void;
   /** Retour au début (revanche). */ recommencer: () => void;
   /** Au-dessus de la tête de chacun, à l'écran. */ tetes: () => [PointEcran, PointEcran];
   /** Sur le tapis, la direction du haut de l'écran : le joystick se lit dans le sens de la caméra. */ avant: () => { x: number; z: number };
@@ -146,10 +147,13 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   const capMarche = [0, 0], placeAvant: ({ x: number; z: number } | null)[] = [null, null];
   const versAngle = (de: number, a: number, k: number) => de + (THREE.MathUtils.euclideanModulo(a - de + Math.PI, 2 * Math.PI) - Math.PI) * k;
 
+  const provocs = [VICTOIRES[0], VICTOIRES[0]];
   const poseGeste = (e: EtatTapis, j: Qui): { p: Posture | null; cle: string; fondu: number } | null => {
     const l = e.l[j], g = l.geste, cap = capVers(e, j); if (!g) return null;
     const part = Math.min(1, g.age / g.duree);
     if (attaqueDe(g.id)) return { p: corps(clipPour(g.id, 'reussie'), 'reussie', elanClip(g.id) * doux(part), 0, l.pos, cap, 0), cle: `elan-${g.id}`, fondu: 0.12 };
+    // La Provocation : sa célébration, depuis le début.
+    if (g.id === 'provocation') return { p: corps(provocs[j], 'reussie', Math.min(g.age, dureeDe(provocs[j], 'reussie')), 0, l.pos, cap, 0), cle: 'provocation', fondu: 0.18 };
     if (g.id === 'feinte') return { p: corps('double-jambe', 'reussie', 0.55 * Math.sin(Math.PI * part), 0, l.pos, cap, 0), cle: 'feinte', fondu: 0.1 };
     if (g.id === 'snap') return { p: corps('poussee-bas', 'reussie', 0.45 * part, 0, l.pos, cap, 0), cle: 'snap', fondu: 0.1 };
     if (g.id === 'tirade') return { p: corps('poussee-bras', 'reussie', 0.5 * part, 0, l.pos, cap, 0), cle: 'tirade', fondu: 0.1 };
@@ -373,6 +377,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     impact: frapper,
     lieuImpact: () => { p3.set(coup.x, 0.45 * m, coup.z).project(camera); return { x: ((p3.x + 1) / 2) * conteneur.clientWidth, y: ((1 - p3.y) / 2) * conteneur.clientHeight }; },
     signal: () => { signalDepuis = heure; },
+    celebrer: (qui, clip) => { if (VICTOIRES.includes(clip)) provocs[qui] = clip; },
     finir: (g) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); },
     recommencer: () => { solVu = null; coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
     tetes: () => [tete(0), tete(1)],

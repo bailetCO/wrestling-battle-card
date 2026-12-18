@@ -56,6 +56,7 @@ export interface Lutteur {
   /** Il se déplace (0 à 1), pour l'affichage ; `vers` : vers l'autre (1) ou en reculant (-1). */ allure: number; vers: number;
   /** Le rang de sa prochaine projection dans la liste. */ rang: number;
   /** Style Réflexe : secondes sans pouvoir attaquer (son attaque vient d'être arrêtée) ; il peut défendre. */ repli: number;
+  /** Style Réflexe : secondes avant de pouvoir provoquer de nouveau. */ provoc: number;
 }
 export interface Scene {
   action: string; version: Version; /** Celui qui joue l'attaquant du clip. */ meneur: Qui; titre: string;
@@ -97,7 +98,7 @@ export interface EtatTapis {
   /** Style Réflexe : les périodes gagnées par chacun (2 sur 3 pour gagner le combat). */ manches: [number, number];
 }
 
-const lutteurNeuf = (x: number): Lutteur => ({ pos: { x, z: 0 }, equilibre: C.equilibre.max, endurance: C.endurance.max, grande: 0, geste: null, fige: 0, recharge: 0, feinteS: Infinity, ouvert: 0, ouvertPar: null, dos: false, calme: 0, averti: false, passivites: 0, fuites: 0, allure: 0, vers: 0, rang: 0, repli: 0 });
+const lutteurNeuf = (x: number): Lutteur => ({ pos: { x, z: 0 }, equilibre: C.equilibre.max, endurance: C.endurance.max, grande: 0, geste: null, fige: 0, recharge: 0, feinteS: Infinity, ouvert: 0, ouvertPar: null, dos: false, calme: 0, averti: false, passivites: 0, fuites: 0, allure: 0, vers: 0, rang: 0, repli: 0, provoc: 0 });
 const MARQUES = (): [Point, Point] => [{ x: -C.depart.ecartM / 2, z: 0 }, { x: C.depart.ecartM / 2, z: 0 }];
 export function tapisNeuf(o: { elan?: [number, number]; atouts?: [Atouts, Atouts]; manuel?: [boolean, boolean]; mode?: Mode; sol?: boolean } = {}): EtatTapis {
   const [a, b] = MARQUES(), mode = o.mode ?? 'libre';
@@ -150,7 +151,7 @@ export const fenetreDefense = (e: EtatTapis, j: Qui): number => RX.fenetreS * (R
 /** Style Réflexe : la chance que `j`, qui se défend tout seul (l'ordinateur), arrête une attaque maintenant. */
 export function chanceDefenseAuto(e: EtatTapis, j: Qui): number {
   const l = e.l[j], o = autre(j), K = RX.auto;
-  if (l.fige > 0) return 0;
+  if (l.fige > 0 || l.geste?.id === 'provocation') return 0;
   return borne(((K.base * e.atouts[j].defense) / e.atouts[o].attaque) * (K.min + (1 - K.min) * (l.equilibre / C.equilibre.max)) * (l.ouvert > 0 ? K.ouvert : 1) * effet(l), 0, K.max);
 }
 /** Ce lutteur peut-il lancer ce geste maintenant ? (L'écran grise le bouton sinon.) */
@@ -162,6 +163,7 @@ export function peutLancer(e: EtatTapis, j: Qui, id: string | null): boolean {
   if (e.phase === 'sol') return id === 'sol' && e.sol!.roule <= 0 && l.recharge <= 0 && !(e.sol!.danger !== null && e.sol!.dessus === j);
   if (e.phase !== 'debout' || !libre(l)) return false;
   const A = ATT[id], d = distance(e);
+  if (id === 'provocation') return e.mode === 'reflexe' && l.provoc <= 0;
   if (l.repli > 0 && id !== 'sprawl' && id !== 'post') return false;
   if (e.mode === 'reflexe') {
     if (RX.controles[id]) return d <= RX.controles[id].portee;
@@ -555,6 +557,8 @@ function demander(e: EtatTapis, ev: Evenement[], j: Qui, id: string) {
     l.geste = neuf(A.elanS * e.elan[j] * (e.mode === 'reflexe' ? RX.elan : 1), grande); payer(l, A.cout); l.calme = 0; l.averti = false; l.feinteS = Infinity;
     return;
   }
+  // La Provocation : il joue sa célébration, sans défense.
+  if (id === 'provocation') { l.geste = neuf(RX.provocation.dureeS); l.provoc = RX.provocation.rechargeS; dire(ev, 'Provocation', '', j === 0 ? 'or' : 'bleu', j); return; }
   if (RX.controles[id]) { const K = RX.controles[id]; l.geste = neuf(K.elanS * e.elan[j]); payer(l, K.cout); l.calme = Math.max(0, l.calme - C.passivite.preparerS); return; }
   if (estPreparation(id)) { l.geste = neuf(C.preparer[id].elanS * e.elan[j]); payer(l, C.preparer[id].cout); l.calme = Math.max(0, l.calme - C.passivite.preparerS); return; }
   // La défense à la main (expert) : sprawl ou bloquer.
@@ -583,7 +587,7 @@ function pasDebout(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande]
   const Q: Qui[] = [0, 1];
   for (const j of Q) {
     const l = e.l[j];
-    l.recharge = Math.max(0, l.recharge - dt); l.fige = Math.max(0, l.fige - dt); l.feinteS += dt; e.erreur[j] = Math.max(0, e.erreur[j] - dt); l.repli = Math.max(0, l.repli - dt);
+    l.recharge = Math.max(0, l.recharge - dt); l.fige = Math.max(0, l.fige - dt); l.feinteS += dt; e.erreur[j] = Math.max(0, e.erreur[j] - dt); l.repli = Math.max(0, l.repli - dt); l.provoc = Math.max(0, l.provoc - dt);
     if (l.ouvert > 0) { l.ouvert = Math.max(0, l.ouvert - dt); if (l.ouvert <= 0) { l.ouvertPar = null; l.dos = false; } }
     if (!l.geste) l.equilibre = Math.min(C.equilibre.max, l.equilibre + C.equilibre.remonteParS * dt);
   }
@@ -612,6 +616,7 @@ function pasDebout(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande]
     if (ATT[g.id]) resoudreAttaque(e, ev, j, h);
     else if (RX.controles[g.id]) resoudreControle(e, ev, j, g.id, h);
     else if (estPreparation(g.id)) resoudrePreparer(e, ev, j, g.id, h);
+    else if (g.id === 'provocation') { l.geste = null; l.recharge = C.recharges.defense; monter(l, RX.provocation.grande); eclat(ev, j, 'or'); }
     else { l.geste = null; l.recharge = C.recharges.defense; }
   }
   if (e.phase !== 'debout') return;

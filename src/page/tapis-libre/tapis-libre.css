@@ -290,3 +290,9 @@ html.tl-ouvert #tourner { display: none !important; }
 .tl-choix.tl-treize { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; }
 .tl-choix.tl-treize button { min-height: 40px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .tl-niveaux-r .tl-phrase { margin: 0; }
+/* Style Réflexe : la Provocation, un petit bouton sous la licence du joueur. */
+.tl-provoc { grid-column: 1 / -1; justify-self: start; display: none; align-items: center; gap: 5px; margin-top: 4px; padding: 4px 11px 4px 6px; border: 2px solid transparent; border-radius: 18px; background: linear-gradient(#1d4f96, #0a2250) padding-box, var(--serti) border-box; color: inherit; font: 800 12px/1 var(--police); letter-spacing: .04em; text-transform: uppercase; pointer-events: auto; touch-action: none; }
+.tl-provoc svg { width: 20px; height: 20px; }
+.tl-provoc:disabled { filter: saturate(.3) brightness(.62); }
+.tl-provoc:not(:disabled):active { filter: brightness(.88); scale: .96; }
+.tl[data-style="reflexe"][data-etape="combat"]:not(.guide) .tl-provoc { display: flex; }

@@ -823,3 +823,15 @@ test('Réflexe : à la fin du temps, celui qui mène gagne la période ; à éga
   jusqua(e, h, (x) => x.phase === 'debout'); e.score = [1, 0]; e.temps = 0.01; pas(e, h);
   assert.equal(e.phase, 'fin'); assert.equal(e.gagnant, 0); assert.deepEqual(e.manches, [2, 1]);
 });
+test('Réflexe : la Provocation joue la célébration, sans défense ; menée au bout, la Grande Prise monte ; pas deux de suite', () => {
+  const P = RX.provocation, h = toujours(0.5), e = faceR(3);
+  assert.ok(peutLancer(e, 0, 'provocation')); assert.ok(!peutLancer(face(3), 0, 'provocation'), 'pas en lutte libre');
+  const ev = geste(e, 0, 'provocation', h);
+  assert.equal(e.l[0].geste!.id, 'provocation'); assert.equal(e.l[0].geste!.duree, P.dureeS); assert.ok(annonces(ev).includes('Provocation'));
+  assert.ok(!peutLancer(e, 0, 'sprawl'), 'il ne peut pas défendre'); const x0 = e.l[0].pos.x; pas(e, h, { x: 1, z: 0 }); assert.equal(e.l[0].pos.x, x0, 'ni bouger');
+  jusqua(e, h, (x) => !x.l[0].geste); assert.equal(e.l[0].grande, P.grande);
+  e.l[0].recharge = 0; assert.ok(!peutLancer(e, 0, 'provocation')); for (let t = 0; t < P.rechargeS; t += PAS) pas(e, h); assert.ok(peutLancer(e, 0, 'provocation'));
+  // Pris pendant sa provocation : l'ordinateur ne défend pas, et la jauge ne monte pas.
+  const p = faceR(1.6, { manuel: [false, false] }); geste(p, 1, 'provocation', h); assert.equal(chanceDefenseAuto(p, 1), 0);
+  echange(p, 'double-jambe', toujours(0)); assert.equal(p.scene!.version, 'reussie'); finScene(p); assert.equal(p.l[1].grande, 0);
+});

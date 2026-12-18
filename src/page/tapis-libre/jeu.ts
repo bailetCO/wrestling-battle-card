@@ -39,6 +39,8 @@ export interface OptionsTapis {
    * l'étape » et « Passer le tuto » ; `court` : les phrases courtes de Cocoach ; `fini` : à la fin du guide (fini ou passé).
    */
   guideDirect?: { court: boolean; fini: () => void };
+  /** La célébration du joueur, jouée par le bouton Provocation (une de REGLES.primeTime.lutteur.celebrations). Sans elle : chacune à son tour. */
+  celebration?: string;
 }
 
 /** Lance le Tapis Libre dans `page` (l'élément `main.tl` de ./gabarit.ts). Rend de quoi l'arrêter (la scène, les écoutes, la boucle). */
@@ -95,7 +97,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   /** La réponse du défenseur à une prise, selon son issue. */
   const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
   /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
-  const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'], 'Dégagé !': ['Dégagé !', 'bleu'], 'Fuite du tapis': ['Fuite du tapis', 'rouge'], 'En danger !': ['Bascule !', 'or'] };
+  const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'], 'Dégagé !': ['Dégagé !', 'bleu'], 'Fuite du tapis': ['Fuite du tapis', 'rouge'], 'En danger !': ['Bascule !', 'or'], 'Provocation': ['Provocation !', 'or'] };
   // ---------- Une prise réussie : l'arrêt doré, l'éclaboussure, le coup de projecteur ----------
   const EF = C.effets, sceneEl = id('scene'), eclair = id('eclair'), claque = id('claque');
   const calme = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -175,7 +177,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (x.repeat) return; const t = x.key.length === 1 ? x.key.toLowerCase() : x.key; touches.add(t);
     if (page.dataset.etape !== 'combat') return;
     if (e.phase === 'choix') { const p = ({ 1: 'debout', 2: 'dessus', 3: 'dessous' } as Record<string, string>)[t]; if (p) demander(`choix-${p}`); return; }
-    if (e.phase === 'sol') { if (t === 'k' || t === ' ') demander('sol'); } else if (e.mode === 'reflexe') { if (CLAVIER_R[t]) demander(gesteReflexe(e, 0, CLAVIER_R[t])); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) demander(CLAVIER_EXPERT[t]);
+    if (e.phase === 'sol') { if (t === 'k' || t === ' ') demander('sol'); } else if (e.mode === 'reflexe') { if (t === 'g') provoquer(); else if (CLAVIER_R[t]) demander(gesteReflexe(e, 0, CLAVIER_R[t])); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) demander(CLAVIER_EXPERT[t]);
   });
   ecouter(window, 'keyup', (x: KeyboardEvent) => { touches.delete(x.key.length === 1 ? x.key.toLowerCase() : x.key); });
   const direction = (): { x: number; y: number } => {
@@ -188,6 +190,10 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const toucher = (b: Bouton) => demander(gesteDuBouton(e, 0, b));
   const gros = [...page.querySelectorAll<HTMLButtonElement>('#gestes [data-bouton]')], defenses = [...page.querySelectorAll<HTMLButtonElement>('#gestes [data-geste]')], bProjection = id<HTMLButtonElement>('projection');
   const huit = [...page.querySelectorAll<HTMLButtonElement>('#gestes-r [data-r]')], bProjectionR = id<HTMLButtonElement>('projection-r'), maintenantBouton = id('maintenant-bouton');
+  // La Provocation : la célébration choisie du joueur ; dans la maquette, les trois à tour de rôle.
+  const bProvoc = id<HTMLButtonElement>('provoc'), CELEBRATIONS = REGLES.primeTime.lutteur.celebrations.map((c) => c.id); let rangProvoc = 0;
+  const provoquer = () => { if (!peutLancer(e, 0, 'provocation')) return; scene.celebrer?.(0, o.celebration ?? CELEBRATIONS[rangProvoc++ % CELEBRATIONS.length]); demander('provocation'); };
+  bProvoc.addEventListener('pointerdown', (x) => { x.preventDefault(); provoquer(); });
   for (const b of huit) b.addEventListener('pointerdown', (x) => { x.preventDefault(); demander(gesteReflexe(e, 0, b.dataset.r as BoutonReflexe)); });
   // Au premier contact du doigt (pas au relâché) : c'est une question de moment.
   for (const b of gros) b.addEventListener('pointerdown', (x) => { x.preventDefault(); toucher(b.dataset.bouton as Bouton); });
@@ -263,6 +269,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       b.classList.toggle('conseil', !S && KR!.bouton === r);
       if (r === 'hanche') ecrire(b.querySelector('span')!, prete ? 'Grande Prise' : g === 'tour-de-hanche' ? 'Hanché' : NOMS[g] ?? 'Hanché');
     }
+    bProvoc.disabled = !reflexe || !peutLancer(e, 0, 'provocation');
     bProjectionR.style.setProperty('--grande', `${(moi.grande / C.grande.max) * 100}%`); bProjectionR.classList.toggle('prete', prete);
     for (const b of defenses) {
       const g = b.dataset.geste!, bon = menace && ((famille === 'jambes' && g === 'sprawl') || (famille === 'projection' && g === 'post'));

@@ -16,6 +16,8 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <div class="tl-fiche"><span class="tl-photo" aria-hidden="true"></span><p><small>Licence WBC</small><b id="nom-toi">Toi</b><span class="tl-souffle" id="souffle0" role="meter" aria-label="Ton endurance" aria-valuemin="0" aria-valuemax="100"><i></i></span></p></div>
       <b class="tl-points" id="points0" aria-label="Tes points">0</b>
       <p class="tl-action" id="action0" aria-live="polite"></p>
+      <!-- Style Réflexe : la Provocation (la célébration du joueur, en plein combat). -->
+      <button type="button" class="tl-provoc" id="provoc" aria-label="Provocation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20v-6l4-3V6a2 2 0 0 1 4 0v4l4-2a2 2 0 0 1 2 3l-4 4v5z" fill="none" stroke="#f6d27a" stroke-width="2" stroke-linejoin="round"/></svg><span>Provoc</span></button>
     </div>
     <div class="tl-chrono"><button type="button" class="tl-pause" id="pause" aria-label="Pause"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="#f6d27a" stroke-width="4" stroke-linecap="round"/></svg></button><p class="tl-temps"><b id="temps">3:00</b><small id="periode">1re période</small><small class="tl-controle" id="controle"></small></p></div>
     <div class="tl-licence tl-lui">
@@ -116,6 +118,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Matraquage et Feinte.</b> Ils font baisser sa barre et allument son signal de sprawl : s’il sprawle, il a mordu.</li>
       <li><b>Contrôle jambe.</b> Tu tiens sa jambe sans le faire tomber : enchaîne avec une attaque aux jambes.</li>
       <li><b>Contrôle nuque et Hanché.</b> Prends sa nuque, puis Hanché : 4 points. Contre son Hanché : Contrôle nuque au signal (le Sprawl l’empêche aussi, mais il peut passer dans ton dos).</li>
+      <li><b>Provocation.</b> Le bouton sous ta licence : tu joues ta célébration, sans défense. Si tu vas au bout, ta Grande Prise monte.</li>
       <li><b>Attaque arrêtée.</b> Celui qui se fait arrêter reste ouvert un instant et ne peut plus attaquer : à l’autre d’en profiter.</li>
     </ul>
     <ul id="regles-folk" hidden>

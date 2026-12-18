@@ -3781,6 +3781,10 @@ export const REGLES = {
         // d'attaquer est multipliée quand l'autre est ouvert) et `rythme` (il attaque moins souvent aux petits niveaux : ici, une
         // attaque non défendue marque toujours). Le niveau 0 attend presque sans attaquer. `niveauDepart` : celui proposé d'abord ;
         // `niveauxDuJeu` : les niveaux donnés aux adversaires du jeu réglés sur 3 niveaux (coachs du Nexus…).
+        // La Provocation (Corentin, 18/12/2026) : le lutteur joue sa célébration en plein combat, `dureeS` secondes. Pendant ce temps il
+        // ne peut ni bouger, ni attaquer, ni défendre. S'il va au bout sans être pris, sa jauge de Grande Prise gagne `grande`.
+        // `rechargeS` : le temps avant de pouvoir recommencer.
+        provocation: { dureeS: 1.8, grande: 15, rechargeS: 6 },
         niveauDepart: 1, niveauxDuJeu: [2, 6, 10],
         niveaux: [
           { nom: 'Niveau 0', phrase: 'Il attend : découvre tes boutons.', attaque: 0.60, defense: 0.50, elan: 1.50, attaqueS: [4.6, 7.0], prepare: 0.08, sol: 0.20, distanceM: 1.90, punit: 1.0, rythme: 0.12 },
