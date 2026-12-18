@@ -1519,3 +1519,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Pas fait (question à Corentin) : supprimer son compte (fonction serveur à écrire) et les connexions liées.
 - Le même jour : prompt pour la discussion du Tapis Libre (`docs/monde-ouvert/prompt-tapis-libre-nouveau-combat.md`) et
   analyse du combat du jeu de référence (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`), faite par la session du Mac.
+
+### 18/12/2026 — Prime Time partout, étape D (1er lot) : menu « Tapis Libre par défaut » et Luttes du monde
+- Idée de Corentin : la lutte olympique (Tapis Libre) par défaut, et les luttes traditionnelles du monde à côté, chacune avec
+  son gameplay, sa fiche et ses épisodes WATW ; c'est le petit plus de WBC. Première maquette refusée (« ce n'est pas le menu
+  principal ») : **leçon**, toujours partir du vrai écran (capture du robot, vraies illustrations) et montrer « avant / après »
+  quand on change un écran existant. Maquette v2 validée : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc.
+- Fait : la grille du menu (Tapis Libre en grand, seul bouton orange ; Aventure et En ligne au milieu ; 01 Luttes du monde),
+  `#luttes` (`src/page/ecrans/luttes.ts`, règles `src/moteur/luttes-monde.ts`, `REGLES.primeTime.luttes`) et sa fiche.
+- QCM : les 12 luttes gardées ; laamb et sambo ouverts dès le début (« le sympa » compris comme le sambo, à confirmer).
+- Piège : une classe CSS nue (`.bientot`) existait déjà dans style.css : préfixer toujours les classes d'un nouvel écran.
+- Lot d'images `luttes-du-monde` (11) demandé à la session du Mac. Une autre discussion travaille le Tapis Libre (branche
+  `claude/mode-tapis-libre`, style Réflexe) : elle touche aussi config.ts, le guide et le journal.

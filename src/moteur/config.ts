@@ -4718,16 +4718,20 @@ export const REGLES = {
     // dans public/ui/prime-time/. Un nom avec « / » se lit sous public/ui/ ({nom}.webp) ; un nom seul, sous public/ui/fonds/
     // (fonds provisoires des images pas encore livrées : l'entraînement). `noel` : du `du` au `au` (mois-jour), la tuile
     // Événements garde l'illustration du marché de Noël (consigne du lot). `fond` : derrière tout le menu, très sombre.
-    images: { aventure: 'prime-time/aventure', enLigne: 'prime-time/en-ligne', collection: 'prime-time/collection', boutique: 'prime-time/boutique', evenements: 'prime-time/evenements', entrainement: 'entrainement' },
+    // `tapis` : la grande tuile Tapis Libre ; `luttes` : la tuile Luttes du monde (illustration provisoire en attendant la sienne).
+    images: { aventure: 'prime-time/aventure', enLigne: 'prime-time/en-ligne', tapis: 'prime-time/carte-tapis-libre', luttes: 'prime-time/carte-defis', collection: 'prime-time/collection', boutique: 'prime-time/boutique', evenements: 'prime-time/evenements' },
     noel: { du: '12-01', au: '12-31', images: { evenements: 'evenement-noel' } as Record<string, string> },
     fond: 'prime-time/fond-menu',
     // Les quatre tuiles numérotées, dans l'ordre (01 à 04) ; `ecran` : l'adresse ouverte, ou `action` : ce que fait le menu.
+    // Menu validé par Corentin le 18/12/2026 (https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc) : le Tapis Libre devient la
+    // grande tuile (mode par défaut), l'Aventure et En ligne s'empilent au milieu, et « Luttes du monde » prend la place 01.
+    // L'Entraînement (les prises avec Cocoach) se lance depuis le Tapis Libre.
     tuiles: [
+      { id: 'luttes', titre: 'Luttes du monde', ecran: '#luttes' },
       { id: 'collection', titre: 'Ma collection', ecran: '#collection' },
       { id: 'boutique', titre: 'Boutique', ecran: '#boutique' },
       { id: 'evenements', titre: 'Événements', ecran: '#tournois' },
-      { id: 'entrainement', titre: 'Entraînement', action: 'tapis' },
-    ] as readonly { id: 'collection' | 'boutique' | 'evenements' | 'entrainement'; titre: string; ecran?: string; action?: 'tapis' }[],
+    ] as readonly { id: 'luttes' | 'collection' | 'boutique' | 'evenements'; titre: string; ecran?: string }[],
     textes: {
       marque: 'Wrestling Battle Card',
       aventure: 'Aventure',
@@ -4745,6 +4749,10 @@ export const REGLES = {
       cartes: 'Modes de cartes',
       retourMenu: '‹ Menu principal',
       entrainement: 'Les prises, en 3D, avec Cocoach',
+      tapisTitre: 'Tapis Libre', tapisEtiquette: 'Lutte olympique', tapisDefaut: 'Mode par défaut',
+      tapisPhrase: 'Un combat tout de suite, contre l’ordinateur, ou pour apprendre les prises avec Cocoach.',
+      lutter: 'Lutter',
+      luttes: '{n} luttes · {j} jouables',
       jarvis: 'Aide · signaler',
       // La gélule « Admin » de l'en-tête (Corentin, 18/12/2026) : le tableau de bord, pour l'administrateur seul.
       admin: 'Admin', adminDetail: 'Tableau de bord', adminPhotos: '{n} photo(s) à vérifier',
@@ -4914,6 +4922,55 @@ export const REGLES = {
       // le fond du vestiaire ; les vignettes des célébrations sont ui/prime-time/celebration-<id>.webp.
       pied: 'ui/prime-time/pied-{avatar}-{tenue}.webp',
       fond: 'ui/prime-time/fond-mon-lutteur.webp',
+    },
+    // Les Luttes du monde (#luttes, validées par Corentin le 18/12/2026 ; maquette https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc).
+    // La lutte olympique (Tapis Libre) est le mode par défaut ; chaque lutte traditionnelle aura son gameplay sur le même moteur
+    // (discussion du Tapis Libre). `acces` : 'jeu' déjà jouable ; 'depart' jouable dès le début, gratuitement (laamb et sambo,
+    // choix de Corentin) ; 'aventure' débloquée par son premier défi dans l'aventure ; `mode` : ce qui la lance aujourd'hui (rien :
+    // son gameplay n'existe pas encore, « Bientôt jouable »). `episodes` : les liens des vidéos du studio WATW (YouTube long,
+    // format court, carrousel), ajoutés épisode après épisode ; vides tant que l'épisode n'est pas sorti. Règles :
+    // src/moteur/luttes-monde.ts.
+    luttes: {
+      adresse: '#luttes',
+      titre: 'Luttes du monde',
+      intro: 'La lutte olympique, et toutes les luttes traditionnelles rencontrées pendant le tour du monde WATW.',
+      filtres: { tout: 'Toutes', jouables: 'Jouables', decouvrir: 'À découvrir' },
+      etats: { jouable: 'Jouable', bientot: 'Bientôt jouable', aventure: 'Dans l’aventure', plusTard: 'À venir' },
+      compte: '{j} / {n} jouables',
+      gagne: 'Comment on gagne', jeu: 'Dans le jeu', debloquer: 'Pour la débloquer',
+      jouer: 'Jouer', defis: 'Défis dans l’aventure', bloquee: 'Pas encore jouable',
+      debloquerJeu: 'Déjà jouable.', debloquerDepart: 'Jouable dès le début, gratuitement : son combat arrive bientôt.',
+      debloquerAventure: 'Réussis son premier défi dans l’aventure ({ou}).', debloquerPlusTard: 'Elle arrive dans une prochaine mise à jour.',
+      episodes: 'Épisodes WATW', episodesSous: 'Le tour du monde de la lutte, 2014-2016',
+      episode: { long: 'L’épisode du pays', court: 'Le format court', carrousel: 'Le carrousel' },
+      plateformes: { long: 'YouTube · épisode long', court: 'Reels · TikTok · Shorts', carrousel: 'Instagram' },
+      bientotEpisode: 'Bientôt',
+      liste: [
+        { id: 'olympique', nom: 'Lutte olympique', pays: 'Le monde entier', acces: 'jeu', mode: 'tapis', ou: '', fond: 'prime-time/carte-tapis-libre',
+          gagne: 'Le tombé, ou le plus de points à la fin du combat', jeu: 'Le Tapis Libre : debout, transitions, sol' },
+        { id: 'plage', nom: 'Lutte de plage', pays: 'Brésil', acces: 'jeu', mode: 'plage', ou: '', fond: 'evenement-beach',
+          gagne: 'Sortir l’autre du cercle de sable, ou le faire tomber', jeu: 'Un cercle de sable, un combat court' },
+        { id: 'laamb', fond: 'luttes/laamb', nom: 'Laamb', pays: 'Sénégal', acces: 'depart', ou: 'Afrique',
+          gagne: 'Faire toucher le sol au dos de l’autre, ou à ses quatre appuis', jeu: 'Lutte sur sable, entrée en danse et en musique' },
+        { id: 'sambo', fond: 'luttes/sambo', nom: 'Sambo', pays: 'Russie', acces: 'depart', ou: 'Russie',
+          gagne: 'Une projection parfaite, ou une clé au sol', jeu: 'Veste, projections et clés aux jambes' },
+        { id: 'universitaire', fond: 'luttes/universitaire', nom: 'Lutte universitaire', pays: 'USA', acces: 'aventure', ou: 'New York',
+          gagne: '15 points d’écart, ou le tombé', jeu: 'Le sol compte : temps de contrôle, choix de position' },
+        { id: 'sumo', fond: 'luttes/sumo', nom: 'Sumo', pays: 'Japon', acces: 'aventure', ou: 'Japon',
+          gagne: 'Sortir l’autre du cercle, ou lui faire toucher le sol', jeu: 'Un cercle, des poussées, une manche très courte' },
+        { id: 'huile', fond: 'luttes/huile', nom: 'Lutte à l’huile', pays: 'Turquie', acces: 'aventure', ou: 'Turquie et Mongolie',
+          gagne: 'Mettre l’autre sur le dos, le ventre vers le ciel', jeu: 'Les prises glissent : il faut saisir au bon moment' },
+        { id: 'bokh', fond: 'luttes/bokh', nom: 'Bökh', pays: 'Mongolie', acces: 'aventure', ou: 'Turquie et Mongolie',
+          gagne: 'Faire toucher le sol au dos, au genou ou au coude de l’autre', jeu: 'Ni cercle ni chrono, la danse de l’aigle' },
+        { id: 'culotte', fond: 'luttes/culotte', nom: 'Lutte à la culotte', pays: 'Suisse', acces: 'aventure', ou: 'Suisse et Bretagne',
+          gagne: 'Mettre les deux épaules de l’autre dans la sciure', jeu: 'Chacun tient l’autre par la culotte' },
+        { id: 'gouren', fond: 'luttes/gouren', nom: 'Gouren', pays: 'Bretagne', acces: 'aventure', ou: 'Suisse et Bretagne',
+          gagne: 'Les deux épaules de l’autre au sol en même temps', jeu: 'Prise à la chemise, combat debout seulement' },
+        { id: 'kurash', fond: 'luttes/kurash', nom: 'Kurash', pays: 'Ouzbékistan', acces: 'aventure', ou: 'Asie centrale',
+          gagne: 'Une projection nette sur le dos', jeu: 'Prise à la veste, tout se joue debout' },
+        { id: 'chidaoba', fond: 'luttes/chidaoba', nom: 'Chidaoba', pays: 'Caucase', acces: 'aventure', ou: 'Caucase',
+          gagne: 'Une projection, au rythme de la musique', jeu: 'Prise à la veste, des musiciens donnent la cadence' },
+      ] as readonly { id: string; nom: string; pays: string; acces: 'jeu' | 'depart' | 'aventure'; mode?: 'tapis' | 'plage'; ou: string; fond?: string; gagne: string; jeu: string; episodes?: { long?: string; court?: string; carrousel?: string } }[],
     },
     // La Pause, la même dans tous les modes (guide § 10).
     pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },

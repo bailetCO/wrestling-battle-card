@@ -64,7 +64,8 @@ test('le menu se couche d’un quart de tour quand le téléphone est tenu debou
 });
 
 test('quatre tuiles numérotées, une image pour chaque tuile, prises dans les fonds existants', () => {
-  assert.deepEqual(P.tuiles.map((t) => t.id), ['collection', 'boutique', 'evenements', 'entrainement']);
+  // Menu validé par Corentin le 18/12/2026 : 01 Luttes du monde ; l'Entraînement se lance depuis le Tapis Libre.
+  assert.deepEqual(P.tuiles.map((t) => t.id), ['luttes', 'collection', 'boutique', 'evenements']);
   const fonds = lire('page/fonds.ts');
   for (const nom of Object.values(P.images)) assert.ok(readFileSync(new URL(`../public/${cheminImage(nom)}`, import.meta.url)).length > 0, nom);
   assert.ok(fonds.length > 0);

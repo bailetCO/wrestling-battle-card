@@ -467,3 +467,62 @@ html.pt-ouvert .annonce-evt .ae-banniere { border-radius: 6px; box-shadow: 0 8px
 html.pt-ouvert .annonce-evt .principal { min-height: 48px; border: 0; border-radius: 3px; box-shadow: none; text-shadow: none; background: var(--pt-orange); color: var(--pt-encre);
   font: italic 900 18px/1 var(--pt-titre); text-transform: uppercase; display: flex; align-items: center; justify-content: center; }
 html.pt-ouvert .annonce-evt .lien { color: var(--pt-doux); font: 600 13px var(--pt-texte); }
+
+/* ---------- Le menu « Tapis Libre par défaut » (étape D, validé par Corentin le 18/12/2026) ----------
+   Grande tuile Tapis Libre à gauche (le seul bouton orange), Aventure et En ligne empilées au milieu, 01 Luttes du monde. */
+.pt-grille.pt-grille-tapis { grid-template-columns: 1.3fr 1.05fr .95fr; }
+.pt-tapis { padding: 14px 16px; justify-content: flex-end; gap: 6px; cursor: pointer;
+  background-image: linear-gradient(90deg, rgba(10, 14, 23, .95) 0%, rgba(10, 14, 23, .4) 60%, rgba(10, 14, 23, .05) 100%), linear-gradient(0deg, rgba(10, 14, 23, .9), rgba(10, 14, 23, 0) 50%), var(--pt-img);
+  background-position: center; }
+.pt-tapis .pt-etiquettes { position: absolute; top: 14px; left: 16px; right: 16px; }
+.pt-milieu { display: grid; grid-template-rows: 1.15fr 1fr; gap: 8px; min-height: 0; }
+.pt-milieu .pt-aventure { padding: 10px 12px; gap: 4px; }
+.pt-milieu .pt-aventure .pt-etiquettes { top: 10px; left: 12px; right: 12px; }
+.pt-milieu .pt-mission { font-size: clamp(20px, 5.4vh, 28px); max-width: 100%; }
+.pt-menu.pt-couche .pt-milieu .pt-mission { font-size: clamp(20px, 5.4vw, 28px); }
+.pt-milieu .pt-contour-bouton { margin-top: 0; min-height: 40px; font-size: 15px; }
+.pt-milieu .pt-ligne-action { gap: 8px; flex-wrap: wrap; }
+.pt-milieu .pt-barre { max-width: 60px; }
+.pt-milieu .pt-enligne { padding: 10px 12px; gap: 4px; }
+.pt-milieu .pt-enligne h2 { font-size: 22px; }
+.pt-milieu .pt-chiffres b { font-size: 18px; }
+.pt-tuile-neuve { box-shadow: inset 0 0 0 2px var(--pt-orange); }
+
+/* ---------- Luttes du monde (#luttes) : la rangée, puis la fiche d'une lutte ---------- */
+.pt-lm-haut { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pt-lm-filtres { display: flex; gap: 6px; }
+.pt-lm-filtres button { min-height: 36px; padding: 0 12px; border-radius: 3px; background: var(--pt-panneau-2); font-size: 12px; font-weight: 700; color: var(--pt-doux); }
+.pt-lm-filtres button[aria-pressed='true'] { background: #fff; color: var(--pt-encre); }
+.pt-lm-compte { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-lm-rangee { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: calc(8px + var(--pt-sa-bas)); }
+.pt-lm-lutte { position: relative; scroll-snap-align: start; overflow: hidden; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; text-align: left;
+  background: linear-gradient(0deg, rgba(10, 14, 23, .97) 38%, rgba(10, 14, 23, .15)), var(--pt-img) center / cover no-repeat, linear-gradient(160deg, #24304a, var(--pt-panneau)); }
+.pt-lm-lutte.pt-lm-aventure { filter: saturate(.4); }
+.pt-lm-lutte.pt-lm-aventure > * { opacity: .8; }
+.pt-lm-pays { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--pt-doux); }
+.pt-lm-lutte b { font-size: 22px; line-height: .95; }
+.pt-lm-lutte small { font-size: 11px; color: var(--pt-gris); line-height: 1.3; }
+.pt-lm-etat { position: absolute; top: 8px; left: 8px; padding: 2px 7px; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: var(--pt-encre); color: var(--pt-doux); }
+.pt-lm-etat.pt-lm-jouable { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-lm-etat.pt-lm-bientot { background: #fff; color: var(--pt-encre); }
+.pt-lm-video { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(10, 14, 23, .8); display: grid; place-items: center; }
+.pt-lm-video svg { width: 12px; fill: #fff; }
+.pt-lm-fiche { flex: 1; min-height: 0; display: grid; grid-template-columns: .95fr 1.35fr .9fr; gap: 8px; padding-bottom: calc(8px + var(--pt-sa-bas)); }
+.pt-lm-visuel { position: relative; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+  background: linear-gradient(0deg, rgba(10, 14, 23, .95) 20%, rgba(10, 14, 23, .1) 70%), var(--pt-img) center / cover no-repeat, linear-gradient(160deg, #24304a, var(--pt-panneau)); }
+.pt-lm-nom { margin: 0; font-size: 28px; }
+.pt-lm-col { min-height: 0; overflow-y: auto; border-radius: 6px; background: var(--pt-panneau); padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
+.pt-lm-col p { margin: 0 0 4px; font-size: 12.5px; color: var(--pt-doux); line-height: 1.4; }
+.pt-lm-lab { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-lm-actions { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+.pt-lm-actions .pt-vif-bouton, .pt-lm-actions .pt-contour-bouton { align-self: stretch; justify-content: center; margin: 0; font-size: 16px; }
+.pt-lm-bloquee { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 3px; background: var(--pt-panneau-2); color: var(--pt-gris); font-size: 12px; font-weight: 700; }
+.pt-lm-epi { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 4px; background: var(--pt-panneau-2); color: #fff; text-decoration: none; }
+.pt-lm-epi-vide { opacity: .6; }
+.pt-lm-epi span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.pt-lm-epi b { font-size: 12px; }
+.pt-lm-epi small { font-size: 10.5px; color: var(--pt-gris); }
+.pt-lm-vign { flex: none; width: 48px; aspect-ratio: 16 / 9; border-radius: 3px; background: linear-gradient(135deg, #f4ecd8, #d9c9a3); display: grid; place-items: center; }
+.pt-lm-vign.court, .pt-lm-vign.carrousel { width: 26px; aspect-ratio: 9 / 16; }
+.pt-lm-vign svg { width: 12px; fill: #8a5a12; }
+.pt-lm-sous { margin-top: auto !important; font-size: 11px !important; color: var(--pt-gris) !important; }

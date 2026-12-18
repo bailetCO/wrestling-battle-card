@@ -464,6 +464,25 @@ focus ; croix en panneau clair. Les fenêtres qui avaient leur cadre (Nouveauté
 colorés) sont ramenées à ce panneau. Les annonces d'événements gardent leur illustration avec le cadre Prime Time. Sur un
 écran couché, la fenêtre tourne avec lui (`html.pt-couche`).
 
+### Le menu « Tapis Libre par défaut » et les Luttes du monde (étape D, 18/12/2026, validé par Corentin)
+Maquette : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc. **Remplace** la grille du menu décrite plus haut (colonnes
+1,3 / 1,05 / 0,95) :
+1. **Tuile Tapis Libre** (la grande) : illustration `carte-tapis-libre`, étiquettes « LUTTE OLYMPIQUE » (orange) et « MODE PAR
+   DÉFAUT », titre Barlow 44 px, une phrase, **« LUTTER ▸ »**, le seul bouton orange du menu. Toucher la tuile lance aussi le combat.
+2. **Au milieu, deux tuiles empilées** (1,15 / 1) : l'**Aventure** (étiquettes grises, titre de la mission Barlow 20-28 px,
+   « REPRENDRE ▸ » ou « COMMENCER ▸ » en contour blanc, la barre d'avancement, « Tous les modes ▸ ») ; **En ligne** (point rouge,
+   titre Barlow 22 px, les chiffres vivants ; toucher la tuile ouvre l'écran En ligne).
+3. **Tuiles numérotées** : **01 Luttes du monde** (cerclée d'orange tant qu'elle est nouvelle), 02 Ma collection, 03 Boutique,
+   04 Événements. L'ancienne 04 Entraînement se lance depuis le Tapis Libre.
+- **Luttes du monde** (`#luttes`, couché) : filtres en gélules (Toutes · Jouables · À découvrir), compteur « 2 / 12 JOUABLES » à
+  droite, puis une rangée de cartes verticales qui défile au doigt (illustration plein cadre assombrie par le bas, pays en
+  petite étiquette, nom Barlow 22 px, « comment on gagne » en gris ; étiquette d'état en haut à gauche : JOUABLE orange, BIENTÔT
+  JOUABLE blanche, DANS L'AVENTURE encre, carte désaturée ; pastille vidéo ronde en haut à droite quand un épisode WATW existe).
+- **Fiche d'une lutte** : trois colonnes (0,95 / 1,35 / 0,9) : le visuel avec ses étiquettes et son nom ; « Comment on gagne »,
+  « Dans le jeu », « Pour la débloquer », puis « JOUER ▸ » orange (ou « Pas encore jouable » en panneau) et « DÉFIS DANS
+  L'AVENTURE » en contour ; les **épisodes WATW** (épisode long 16:9, format court et carrousel 9:16, « Bientôt » tant qu'ils
+  ne sont pas sortis).
+
 ### La gélule « Admin » (18/12/2026, choix de Corentin)
 Pour l'administrateur seul, dans l'en-tête du menu, à gauche de JARVIS : même gélule que JARVIS (panneau, 44 px) avec un
 bord orange de 2 px, « ADMIN » (Barlow) et « Tableau de bord » en petit ; elle devient « N photos à vérifier » avec une

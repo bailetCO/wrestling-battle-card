@@ -130,3 +130,10 @@ https://claude.ai/artifact/KPTUGQdeScckpfutD7pQQo
 - Chaque lutte : une fiche (comment on gagne, ce qui change dans le jeu, comment la débloquer, Jouer, Défis dans l'aventure)
   et les épisodes WATW (épisode long YouTube, format court, carrousel), liens rangés dans `config.ts`.
 - À faire passer à la discussion du Tapis Libre : le moteur commun doit porter ces luttes ; le laamb et le sambo d'abord.
+
+**Étape D, premier lot fait le 18/12/2026** (branche `claude/prime-time-fenetres`) : le nouveau menu (Tapis Libre en grande
+tuile, Aventure et En ligne au milieu, 01 Luttes du monde), l'écran `#luttes` et la fiche d'une lutte. Jouables aujourd'hui :
+la lutte olympique (Tapis Libre) et la lutte de plage. Le laamb et le sambo sont ouverts mais leur combat n'existe pas encore
+(« Bientôt jouable », discussion du Tapis Libre). Illustrations des 10 luttes et de la tuile demandées à la session du Mac
+(lot `luttes-du-monde`). **Reste** : l'écran Tapis Libre à 4 cartes (Contre l'ordinateur, Entre amis, Entraînement, Défi du
+jour), le suivi des premiers défis réussis dans l'aventure, les liens des épisodes WATW, puis les écrans par familles.
