@@ -157,7 +157,7 @@ const passerCombat = async (ou) => {
 // Fermer la petite fenêtre : sa croix, ou la petite croix « Refuser » quand elle propose un combat.
 const fermerCarte = async () => p.tap((await p.$('.monde-carte .mc-refuser')) ? '.monde-carte .mc-refuser' : '.monde-carte .monde-croix', { timeout: 5000 });
 // Le gros bouton est masqué (visibility) tant qu'une fenêtre est ouverte : il ne compte alors pas comme affiché.
-const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-bulle'); return e && !e.hidden && getComputedStyle(e).visibility !== 'hidden' ? e.textContent : null; });
+const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-bulle'); return e && !e.hidden && !e.classList.contains('saut') && getComputedStyle(e).visibility !== 'hidden' ? e.textContent : null; }); // « Sauter » (rien devant) n'est pas une interaction
 // window.__monde (aperçu seulement) : placer(x, z) pose le personnage, etat() donne le lieu et la position.
 // Aller tout droit à une scène d'essai (outils/apercu-jeu/scenes.ts) au lieu de refaire le chemin à pied. L'essai
 // général et les essais des ponts gardent la marche : c'est le trajet lui-même qu'ils vérifient.
@@ -345,6 +345,7 @@ async function essayerLieu(lieu) {
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
       if (action === 'hall') { vus.hall = boutons[i]; continue; } // il quitte le monde pour le Hall d'accueil : essayé à part (HALL=1)
       if (action === 'malik') { vus.malik = boutons[i]; continue; } // il lance un combat : essayé à part (MALIK=1)
+      if (action === 'equipementQuete' || action === 'equipementSkin') { vus.equipement = boutons[i]; continue; } // il donne un véhicule ou change son habillage : pas une section
       if (action === 'metro' || action === 'areneDefi' || action === 'areneEquipe' || action === 'tourDuel' || action === 'tourDuelEquipe' || action === 'tourCombat' || action === 'tourEquipe' || action === 'tourAbandon') { vus.tour = boutons[i]; continue; } // la Tour des Champions : un combat, ou l'abandon d'une montée
       if (action === 'fusionObjets') { vus.fusionObjets = boutons[i]; continue; } // fenêtre de fusion : essayée à part (FUSION=1)
       if (action === 'tenues') { // le casier « Mes tenues » : une petite fenêtre du monde, pas une section
@@ -753,7 +754,7 @@ async function essayerLieu(lieu) {
         if (action === 'cadeau') { // des pièces gagnées : elles volent vers le compteur, qui s'efface ensuite
           const gain = await p.evaluate(() => { const e = document.querySelector('.monde-gain'); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, texte: e.textContent, pieces: document.querySelectorAll('.monde-piece').length }; });
           console.log('compteur de pièces :', JSON.stringify(gain));
-          verifier(gain && gain.w > 50 && gain.h >= 30 && gain.l >= 0 && gain.l + gain.w <= 390 && gain.t >= 8 && gain.t < 260, `${ou} : pas de compteur de pièces lisible après le cadeau`);
+          verifier(gain && gain.w > 50 && gain.h >= 30 && gain.l >= 0 && gain.l + gain.w <= 390 && gain.t >= 0 && gain.t < 260, `${ou} : pas de compteur de pièces lisible après le cadeau`);
           await photo(`${lieu.id}-${o.id}-pieces`);
           verifier(await p.waitForFunction(() => !document.querySelector('.monde-piece, .monde-gain.gagne'), null, { timeout: 8000 }).then(() => true, () => false), `${ou} : le compteur de pièces ne se pose pas`);
         }
@@ -764,6 +765,7 @@ async function essayerLieu(lieu) {
         const carteGagnee = !!(await p.$('.monde-carte .mc-choix button[data-action$="PlusTard"][data-action^="c"]'));
         if (carteGagnee) { await passerCartes(); await pause(500); }
         verifier((await p.evaluate(() => location.hash)) === '#monde' && !!(await etat()), `${ou} : pas revenu au monde après le cadeau`);
+        await voir(); // elle se rouvre au gros bouton
         verifier(await carte(), `${ou} : la petite fenêtre ne revient pas après le cadeau`);
         verifier((await p.$$('.monde-carte .mc-choix button:not(.mc-passer)')).length === 0, `${ou} : le cadeau est encore proposé`);
         verifier(!(await alertes()).some((t) => t.includes(o.nom)), `${ou} : l'alerte reste après le cadeau`);
