@@ -857,3 +857,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - 15/12/2026 : Corentin prend Meshy Pro (trimestriel) et range la clé API dans l'environnement (hôte `api.meshy.ai`) : les
   prochains personnages 3D pourront passer par l'API Meshy directement. Les 11 habitants de New York reçoivent un prénom
   qui salue une lutte traditionnelle (liste dans `REGLES.monde.newYork.habitants`).
+
+### 18/12/2026 — Reel « Les véhicules arrivent » envoyé
+- Envoyé à @wrestlingbattlecard le vendredi 18/12 à 7 h (heure de Saint-Barth), avec la description validée le 14/12 et le
+  « oui » de Corentin le jour même (post vidIQ ea8e9115…). Lien à ajouter une fois la mise en ligne confirmée.
+- Appris : l'outil vidIQ `vidiq_instagram_publish_reel` a disparu entre la programmation et le jour J ; il est remplacé par
+  `vidiq_video_upload` (la vidéo entre dans la bibliothèque) → `vidiq_social_post_draft_create` → `vidiq_social_post_publish`,
+  qui demande l'accord de Corentin sur le brouillon lui-même. Une publication programmée doit donc prévoir un « oui » le jour J.
