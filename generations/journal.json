@@ -633,5 +633,6 @@
   {"id": "menu-carte-modes-cartes", "niveau": "carte-modes-cartes", "fichier": "generations/menu-prime-time/carte-modes-cartes.png", "date": "2026-12-17T20:14"},
   {"id": "menu-carte-tapis-libre", "niveau": "carte-tapis-libre", "fichier": "generations/menu-prime-time/carte-tapis-libre.png", "date": "2026-12-17T20:14"},
   {"id": "menu-bande-classements", "niveau": "bande-classements", "fichier": "generations/menu-prime-time/bande-classements.png", "date": "2026-12-17T20:39"},
-  {"id": "menu-carte-amis", "niveau": "carte-amis", "fichier": "generations/menu-prime-time/carte-amis.png", "date": "2026-12-17T20:39"}
+  {"id": "menu-carte-amis", "niveau": "carte-amis", "fichier": "generations/menu-prime-time/carte-amis.png", "date": "2026-12-17T20:39"},
+  {"id": "menu-carte-classe", "niveau": "carte-classe", "fichier": "generations/menu-prime-time/carte-classe.png", "date": "2026-12-17T20:39"}
 ]
