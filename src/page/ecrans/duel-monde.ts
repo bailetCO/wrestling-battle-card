@@ -3,6 +3,8 @@
 // règlement quand il y a le choix), le duel contre l'ordinateur, la carte de fin, et le retour dans le monde, là où on était.
 import { REGLES } from '../../moteur/config';
 import { creerHasard } from '../../moteur/hasard';
+import { niveauDuel3d } from '../../moteur/premier-lancement';
+import { sauver } from '../collection';
 import { atoutsDeCarte, duelNeuf, STYLES_DUEL, type Atouts, type EtatDuel, type Reglement, type StyleDuel } from '../../moteur/duel-eclair';
 import { conseilApresDefaite, monterDuel, PRISES_DU_DUEL, type EcranDuel, type FinDuel } from '../duel/ecran-duel';
 import { piloteSolo } from '../duel/pilote-solo';
@@ -11,6 +13,7 @@ import { coachDe } from '../mon-equipe';
 import { S, app, nouvelleGraine } from './commun';
 import { charger, monProfil } from './duel-eclair';
 import { ecranMonde, majAffichageMonde } from './monde';
+import { ouvrirPause } from '../pause';
 
 const D = REGLES.combat3d.duel;
 
@@ -40,6 +43,7 @@ export interface DuelDuMonde {
   prochain: () => { niveau: number; atouts: Atouts; style: StyleDuel; texte: string } | null;
   /** Les gains de la fin du duel ; rend la phrase de la carte de fin. */ fin: (gagne: boolean, e: EtatDuel) => string;
   /** Le bouton pour rentrer (« Retour au club »). */ retour: string;
+  /** Où l'on rentre : le monde par défaut ; l'écran Aventure quand le duel y a été lancé (17/12/2026). */ sortie?: () => void;
 }
 
 let enCours: { arreter: () => void } | null = null;
@@ -61,7 +65,7 @@ export function ouvrirDuelMonde(d: DuelDuMonde) {
     majAffichageMonde();
   };
   // Le retour : on ferme le duel, et le monde revient (déjà là derrière ; sinon, on l'ouvre).
-  const rentrer = () => { sortir(); if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
+  const rentrer = () => { sortir(); if (d.sortie) d.sortie(); else if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
   enCours = { arreter: sortir };
   window.addEventListener('hashchange', sortir);
   void charger().then(async (m) => {
@@ -69,9 +73,12 @@ export function ouvrirDuelMonde(d: DuelDuMonde) {
     const hasard = creerHasard(nouvelleGraine());
     ecran = monterDuel(page, {
       adversaire: d.nom, scene: (c) => m.lancerDuel(c, { decor: d.decor, ...(d.modele ? { adversaire: d.modele } : {}) }), hasard,
+      // Le ✕ pendant le duel : la Pause commune ; « Retour au club » (ou au lieu) reste sur la carte de fin.
+      pause: (p) => ouvrirPause({ mode: `Duel · ${d.nom}`, phrase: p.phrase, sortie: { nom: 'Quitter le duel', faire: p.quitter } }),
       fin: (f: FinDuel) => {
         // Une erreur dans les gains ne doit pas laisser le joueur sans carte de fin (elle est signalée dans la console).
         let texte = '';
+        S.collection.duels3d = (S.collection.duels3d ?? 0) + 1; sauver(S.collection); // la prise en main (niveauDuel3d)
         try { texte = d.fin(f.gagne, f.e); } catch (erreur) { console.error(erreur); }
         ecran!.carte({ sur: `Toi ${f.e.score.points[0]} – ${f.e.score.points[1]} ${d.nom}`, titre: f.gagne ? 'Victoire' : 'Défaite', texte: f.gagne ? texte : `${texte} ${conseilApresDefaite(f)}`.trim(), bouton: d.prochain() ? 'Revanche' : null, second: d.retour, regles: false });
         ecran!.surSecond(rentrer); ecran!.quitter(null);
@@ -93,7 +100,7 @@ export function ouvrirDuelMonde(d: DuelDuMonde) {
     const lutter = () => {
       const j = d.prochain(); if (!j) return rentrer();
       const moi = monProfilMonde(style);
-      const pilote = piloteSolo(duelNeuf(hasard, { reglement, niveau: j.niveau, style, atouts: moi.atouts, adversaire: { atouts: j.atouts, style: j.style } }), hasard);
+      const pilote = piloteSolo(duelNeuf(hasard, { reglement, niveau: niveauDuel3d(j.niveau, S.collection.experienceLutte, S.collection.duels3d ?? 0, REGLES.combat3d.duel.niveaux.length - 1), style, atouts: moi.atouts, adversaire: { atouts: j.atouts, style: j.style } }), hasard);
       ecran!.quitter(() => { pilote.mettre({ phase: 'fini' }); rentrer(); }, 'Quitter le duel ? Il ne compte pas.');
       void ecran!.commencer(pilote, premier); premier = false;
     };

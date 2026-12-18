@@ -39,7 +39,7 @@ export async function montrerCommunaute() {
   const { montrer, fete } = aMontrer(jour, palier, lireVu());
   if (!montrer) return;
   quandLibre(() => {
-    if (S.partie || S.mode === 'ligne' || !['', '#', '#menu'].includes(location.hash)) return; // pas pendant un combat
+    if (S.partie || S.mode === 'ligne' || !['', '#', '#menu', '#accueil'].includes(location.hash)) return; // pas pendant un combat
     noterVu({ jour, palier });
     const r = REPLIQUES_COMMUNAUTE[Math.min(palier, REPLIQUES_COMMUNAUTE.length - 1)];
     const seuil = REGLES.communaute.paliers[palier];

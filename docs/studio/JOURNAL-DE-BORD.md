@@ -1517,3 +1517,142 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Leçons : (1) depuis le conteneur, la recherche web marche mais beaucoup de pages refusent la lecture directe : les
   agents l'ont dit au lieu d'inventer, garder cette consigne ; (2) aucune chaîne documentaire de lutte olympique
   trouvée : le créneau est libre.
+### 17/12/2026 — Tapis Libre : le son, et les dernières décisions
+
+- QCM de Corentin : l'arraché reste à 4 points ; le Folkstyle n'est pas réglé pour l'instant ; les gestes au sol seront filmés (fiche de
+  tournage dans `docs/monde-ouvert/plan-combats-3d.md`, lot 5) ; le son = sifflet, impacts et chutes, public, musique selon le réglage.
+- **Compétence** : le son d'un mode se branche sans rien inventer. Les règles disent quoi jouer (`src/moteur/tapis-libre-sons.ts`,
+  testées), la page appelle `jouer` (`src/page/son.ts`), et la musique vient du chef d'orchestre : il suffit que l'écran porte une classe
+  de combat (`.tl.tl-combat`, ajoutée à `COMBAT` dans `src/page/orchestre.ts`) et la retire à la fin. Le réglage « Musique » existait déjà.
+- **Point fragile** : le sifflet et le public sont fabriqués par le navigateur (sons d'arcade ajoutés à `son.ts`). De vrais fichiers
+  `public/sons/sifflet.mp3` et `foule.mp3` les remplaceront dès qu'ils existent : les ajouter à `REGLES.son.effets` et au test de `son.ts`.
+- Fichiers partagés touchés (ajouts seulement) : `src/page/son.ts` (2 sons), `src/page/orchestre.ts` (1 sélecteur), `src/page/tapis-libre/jeu.ts`.
+- Séance iPhone (5 min) : Nexus → stand du Tapis Libre → un combat avec le son du téléphone activé : le sifflet au départ et aux sorties,
+  le bruit des prises, le public sur une prise à 4 points, la musique ; couper « Musique » dans les réglages et vérifier qu'elle se tait
+  mais que les bruitages restent ; gagner un combat pour entendre la fanfare.
+
+
+### 17/12/2026 — Menu principal « Prime Time » : étapes 0 et 1 (discussion « Menu Prime Time », branche claude/menu-prime-time)
+- Étape 0 : guide de style § 10 « Prime Time » (couleurs, Barlow Condensed et Inter rangées dans `src/page/polices/`, menu,
+  Pause, petite confirmation, règle « un seul écran à la fois »). Choix de Corentin : Prime Time deviendra à terme le style de
+  tout le jeu.
+- Étape 1 : le menu `#accueil` (`src/page/ecrans/menu-principal.ts`), à chaque ouverture du jeu, couché d'un quart de tour quand
+  le téléphone est debout ; la Pause commune (`src/page/pause.ts` : Reprendre · Réglages · Menu principal, et un lien discret
+  vers le lieu d'où l'on vient) branchée sur l'aventure, le Nexus, le Hall, le Tapis Libre, le duel éclair, Malik et la plage ;
+  une seule porte vers le menu, `ouvrirMenuPrincipal()`. « Retour » (adresse vide) ramène à la page d'avant (`base` dans
+  navigation.ts, règle `src/moteur/menu-principal.ts`, tests `tests/menu-principal.test.ts`). Le bouton « Menus » de l'aventure
+  n'ouvre plus l'ancien accueil des cartes par-dessus le monde (le défaut signalé par Corentin).
+- L'ancien accueil des cartes reste à `#menu`, sous-page « Modes de cartes » (lien du bandeau), plein écran, jamais sur le monde.
+  Tuile Entraînement : le Tapis Libre lancé depuis le menu (« Quitter le tapis » y ramène). « Jouer en ligne » : le Nexus.
+- Illustrations provisoires prises dans `public/ui/fonds/` (`REGLES.primeTime.images`) en attendant le lot menu-prime-time.
+- Appris : une remise à zéro des boutons écrite `.pt-menu button` écrase les classes des boutons (le bouton orange et le fond des
+  tuiles disparaissaient) : l'écrire avec `:where()`. Le plan du menu (`docs/monde-ouvert/plan-menu-principal.md`) n'est pas
+  encore sur main (branche monde-ouvert) : on ne le modifie pas d'ici ; son tableau des 7 modes est fait, voir ci-dessus.
+- Demande de Corentin (même jour) : le bouton flottant de JARVIS couvrait la tuile Aventure. Sur le menu, il se retire et JARVIS
+  prend place dans l'en-tête (gélule visage + « Aide · signaler », pastille du chat). Réparé au passage : les fenêtres du jeu sur
+  le menu couché (téléphone debout) étaient coupées : elles se couchent maintenant en entier.
+- Pas encore fait : chiffres vraiment vivants de la tuile En ligne (amis connectés : étape 3), le duel contre Malik ne se fige pas
+  pendant la Pause (« Reprendre » referme seulement).
+
+### 17/12/2026 — Menu Prime Time, étape 2 : l'écran Aventure et la fin de l'ancien accueil des cartes
+- QCM de Corentin : 4 cartes Histoire · Tapis Libre · Lutte de plage (à la place de Malik) · Défi du jour ; bande « Les prises »
+  « Bientôt » ; l'ancien accueil des cartes **supprimé**, ses contenus intégrés en Prime Time ; la barre du bas des écrans de
+  cartes **supprimée sans remplacement**.
+- `#aventure` (`src/page/ecrans/aventure.ts`) : les 4 cartes, la rangée « Modes de cartes » (`modesDeCartes()` dans accueil.ts :
+  combat de cartes, quêtes du jour, pass, Hall, puis tous les modes de l'ancienne fenêtre « Tous les modes », verrous et
+  pastilles compris), la bande « Les prises ». Tapis Libre et plage y ramènent (`revenirAventure`, `sortie` du duel du monde).
+- `#menu` mène à l'écran Aventure ; une adresse inconnue ramène à la page d'avant. Les messages de l'ancien bandeau (combat entre
+  amis à reprendre, progression non chargée, cadeau du jour, récompenses, installer, compte) passent en tête du bandeau « En direct »
+  du menu ; ses tâches automatiques (mise à jour, saison, club…) sont lancées par le menu ; les annonces (Noël, communauté…)
+  s'ouvrent sur le menu (`#accueil` ajouté à leurs listes d'adresses).
+- Appris : un nouveau joueur qui touche « Carrière » part directement dans le combat d'initiation (normal) : pour un robot,
+  prendre un écran sans combat (Quêtes).
+- À surveiller : la quête « Récompense du jour » dit encore « à récupérer sur l'accueil » (c'est maintenant le bandeau du menu).
+
+### 17/12/2026 — Menu Prime Time, étape 3 : l'écran En ligne
+- QCM de Corentin : « Jouer en ligne » mène à l'écran En ligne (le Nexus devient une carte) ; une 5e carte « À regarder »
+  annoncée « Bientôt ».
+- `#enligne` (`src/page/ecrans/en-ligne.ts`) : Combat classé (recherche directe), Duel éclair (« Quitter » ramène ici), Nexus WBC,
+  Entre amis, À regarder (fermée) ; rangée « Aussi en ligne » (D1, Pôle, Tournoi de Noël s'il est affiché, amis, joueurs en
+  ligne) ; bande Classements.
+- Chiffres vivants (`src/page/en-ligne-chiffres.ts`, règles dans `src/moteur/menu-principal.ts`) : joueurs visibles en ligne
+  et amis connectés (moins de `REGLES.presence.actifMin` minutes), relus au plus toutes les `REGLES.primeTime.enLigne.relireS`
+  secondes ; rien dans l'aperçu ni sans réseau. Le nombre de joueurs « en recherche » en classé n'existe pas : pas inventé.
+- Piège : `display: flex` dans une classe l'emporte sur l'attribut `hidden` : ajouter `[hidden] { display: none }`.
+
+### 18/12/2026 — Menu Prime Time, étape 4 : le premier lancement
+- QCM de Corentin : le Tapis Libre d'abord (le combat de cartes guidé de Darius et la carte Personnage viennent plus tard, avec
+  le premier écran de cartes) ; la réponse règle le niveau de l'ordinateur et la longueur des explications ; récompense : un
+  booster et 50 pièces.
+- Après le pseudo : `#premier` (`src/page/ecrans/premier-lancement.ts`) → la question (6 réponses, `REGLES.primeTime.premier`)
+  → le Tapis Libre guidé tout de suite (`guideDirect` dans `demarrerTapisLibre` : phrases courtes `court` des étapes, « Passer
+  l'étape » avec `sauterEtape`, « Passer le tuto ») → la fin (récompense une seule fois, rappel des commandes) → « On lutte ! » :
+  le menu. Sauvegarde : `experienceLutte`, `premierEntrainement`. La réponse se change dans Réglages (`#experience`).
+- Le Tapis Libre propose d'abord le niveau de la réponse (sauf contre un coach choisi). Les écrans Prime Time passent désormais
+  avant la création de la carte Personnage dans `route()`.
+- Pas fait : le niveau des duels (plage, Malik) ne suit pas la réponse : chaque adversaire garde le sien.
+
+### 18/12/2026 — Menu Prime Time, étape 5 : la boutique
+- QCM de Corentin : couchée ; tout refaire ; les skins montrés « à gagner ».
+- `#boutique` (`src/page/ecrans/boutique.ts`) : 9 onglets, « À la une » (offre du jour, boosters rare et épique, pièces, skins),
+  les rayons d'avant repeints en Prime Time, « À gagner » lu dans `REGLES.equipements.objets[].skins`.
+- Les rayons et tous les achats sont sortis de `ecranSocialOuBoutique` (club.ts) : `blocBoosters`, `blocBuffs`, `blocPieces`,
+  `blocChampions`, `blocMercato` et un seul `brancherBoutique(racine, refaire)` ; l'écran Social ne garde que le social.
+- Pièges : `visuelPaquet` renvoie du HTML qui commence par un saut de ligne (tester `trim().startsWith('<')`) ; le `.ruban`
+  d'avant se découpe avec `clip-path` (le neutraliser sous un autre style) ; un robot qui donne des pièces doit le faire
+  après la création de la carte Personnage, puis recharger.
+- Vérifié au robot : achat d'un booster rare (2000 → 1975 pièces, la révélation s'ouvre).
+
+### 18/12/2026 — Menu Prime Time : les illustrations du lot branchées
+- QCM de Corentin : placer tout de suite les images déjà livrées, dans une nouvelle demande de fusion après la n° 275.
+- 15 images reçues de la discussion JARVIS · Synchronisation (branche `generations-chrome`, `generations/menu-prime-time/`),
+  empreintes md5 vérifiées, converties en .webp dans `public/ui/prime-time/` (moins de 1 Mo en tout).
+- Placées : le fond du menu, les 5 tuiles (sauf Entraînement, pas dans le lot), Histoire, Tapis Libre et Défi du jour (Aventure),
+  Classé et Entre amis (En ligne), les bandes Les prises, Modes de cartes et Classements.
+- Choix provisoires : `carte-duel` (prévue pour le duel contre Malik, remplacé par la plage) a servi au Duel éclair en attendant
+  `carte-duel-ligne` ; la Lutte de plage garde son fond de plage. En décembre, la tuile Événements garde le marché de Noël
+  (consigne du lot), par `imageTuile` (src/moteur/menu-principal.ts).
+- Restent à placer à leur arrivée : carte-duel-ligne, carte-nexus, carte-direct, banniere-boutique, premier-lancement,
+  premier-match.
+- Complément (même jour) : carte-duel-ligne, carte-nexus et carte-direct arrivées et placées (Duel éclair, Nexus WBC,
+  À regarder) ; l'écran En ligne est entièrement illustré. `carte-duel` (duel contre Malik) n'a plus de place : non gardée
+  dans le jeu. Reste le groupe 4 (banniere-boutique, premier-lancement, premier-match).
+
+### 18/12/2026 — Menu Prime Time : le lot d'illustrations est complet (groupe 4)
+- banniere-boutique, premier-lancement et premier-match reçues (md5 conformes) et placées : une bannière en tête de
+  « À la une » (cachée quand le Marché de Noël est ouvert, par CSS : `.pt-bt-banniere:not(:empty) + .pt-bt-une`), Darius
+  derrière la question du premier lancement, Cocoach derrière l’écran de fin. 20 des 21 images du lot sont dans le jeu
+  (`carte-duel` n’a plus de place).
+- Piège : un bloc dans une colonne flexible qui défile se fait écraser (`flex-shrink`) et son haut est coupé par
+  `overflow: hidden` : lui donner `flex: none`.
+- Erreur et réparation (même jour, signalé par Corentin sur son nouveau téléphone) : avec le menu Prime Time, le bouton
+  « Tableau de bord » de l'ancien accueil avait disparu ; il ne restait qu'au bout de la rangée « Modes de cartes » de
+  l'écran Aventure, introuvable. Réparé : gélule « Admin » dans l'en-tête du menu (choix de Corentin). **Leçon** : quand on
+  remplace un écran, lister tout ce qu'il affichait, y compris ce qui n'apparaît que pour l'administrateur.
+- Constaté au passage : la version de test ne s'ouvre que dans le navigateur où la version normale a déjà reconnu le
+  compte administrateur (mémoire du téléphone propre à chaque navigateur) ; un lien ouvert depuis une autre app (Claude,
+  Chrome au lieu de Safari) montre « Version de test réservée ». Le compte de Corentin est bien reconnu (« Créditer un joueur »).
+
+### 18/12/2026 — Menu Prime Time : premiers retours iPhone de Corentin
+- Coupure en portrait (menu couché, jeu installé) : les marges de l'encoche restaient « en haut » du contenu, qui est
+  tourné ; l'heure et la batterie mangeaient le bord gauche du menu. Réparé : variables `--pt-sa-…` qui tournent avec
+  l'écran couché (`prime-time.css`). **Leçon** : un contenu tourné de 90° doit tourner aussi ses marges de sécurité ; le
+  robot ne simule pas l'encoche, il faut forcer les variables pour le voir.
+- Une page web ne peut pas bloquer la rotation de l'iPhone : le verrou de rotation de l'iPhone le fait (Centre de contrôle).
+- Niveau des duels 3D selon la réponse du premier lancement (`niveauDuel3d`, `niveauTapisLibre`) : prise en main douce
+  pour tous (Corentin : « il leur faut une prise en main avant de prendre du plaisir ») ; compteur `duels3d` dans la sauvegarde.
+- Règle de Corentin : Or & Émail seulement pendant le mode histoire, Prime Time partout ailleurs, le Nexus garde son style.
+  Plan pour une nouvelle discussion : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md` (ordre : boosters et récompenses, fenêtres
+  communes, puis tous les écrans).
+
+### 18/12/2026 · Studio WATW : correction, Corentin était en Suisse et à Brest
+- Erreur du 17/12 : la Suisse (Schwingen, août 2015) et Brest (avril 2016) notés « sans Corentin » dans la chronologie,
+  la revue de la saison 1 et deux idées de courts « pendant ce temps ». Corentin y était. Corrigé partout (chronologie,
+  page de revue, fiches de l'app, plan stratégique, règle du script du hors-série). Les vidéos déjà faites ne disaient
+  rien de faux (elles ne le montraient simplement pas là-bas).
+- Cause : une ancienne consigne « Corentin absent ou à confirmer » et l'absence de pages dans le carnet ont été prises
+  pour une preuve ; la planche Suisse disait pourtant « nous nous essayons à ce style de lutte ».
+- Leçon : un « à confirmer » reste une question pour Corentin (QCM), jamais un fait ; l'absence d'une source ne prouve
+  pas l'absence d'une personne.
+- Aussi : Corentin a changé de téléphone. Sur iPhone, l'app Studio ne s'ouvre pas dans Chrome (« Ce navigateur n'est pas
+  pris en charge ») : passer par l'app Claude ou Safari, avec le compte « Continuer avec Apple » qui possède le Studio.

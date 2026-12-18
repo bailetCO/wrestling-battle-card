@@ -12,8 +12,10 @@ import {
   type Bouton, type Commande, type EtatTapis, type Evenement, type Mode, type Qui,
 } from '../../moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
-import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, type Guide } from '../../moteur/tapis-libre-guide';
+import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
+import { sonsDe } from '../../moteur/tapis-libre-sons';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
+import { jouer, sonFin, vibrer } from '../son';
 
 export interface OptionsTapis {
   /** La scène 3D, posée dans le conteneur donné. */
@@ -27,6 +29,16 @@ export interface OptionsTapis {
   niveau?: number;
   /** La fin d'un combat (pas de l'entraînement) : rend une phrase ajoutée à la carte de fin (les gains, par exemple). */
   fin?: (gagne: boolean) => string | void;
+  /**
+   * Dans le jeu : la Pause commune (src/page/pause.ts) au lieu de la fenêtre de la maquette. Le combat est déjà figé ; elle
+   * reçoit de quoi le reprendre, montrer les règles (le combat reste figé jusqu'à leur fermeture) et recommencer.
+   */
+  pause?: (p: { reprendre: () => void; regles: () => void; recommencer: () => void }) => void;
+  /**
+   * Le premier lancement (17/12/2026) : l'entraînement guidé part tout de suite, sans la carte d'accueil, avec « Passer
+   * l'étape » et « Passer le tuto » ; `court` : les phrases courtes de Cocoach ; `fini` : à la fin du guide (fini ou passé).
+   */
+  guideDirect?: { court: boolean; fini: () => void };
 }
 
 /** Lance le Tapis Libre dans `page` (l'élément `main.tl` de ./gabarit.ts). Rend de quoi l'arrêter (la scène, les écoutes, la boucle). */
@@ -111,6 +123,9 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     }
   }
   function raconter(ev: Evenement[]) {
+    // Le son (sifflet, impacts, public : src/moteur/tapis-libre-sons.ts) et la vibration des points.
+    for (const x of sonsDe(ev)) jouer(x.nom, x.apres);
+    for (const x of ev) if (x.type === 'points') vibrer(x.qui === 0 ? 'marque' : 'encaisse'); else if (x.type === 'annonce' && x.texte === 'Tombé !') vibrer('tombe');
     for (const x of ev) {
       if (x.type === 'scene') { agir(x.qui!, x.texte ?? '', '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
       else if (x.type === 'points') { agir(x.qui!, `+${x.n}`, 'points', x.texte ?? '', 2600); frapper(x.qui!, x.n ?? 0, x.texte ?? ''); }
@@ -271,6 +286,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   }
   function finir(gagnant: Qui, raison: string) {
     const n = ++partie; etape('fin'); scene.finir(gagnant);
+    // La musique du combat se tait (le chef d'orchestre lit `tl-combat`) ; le public puis la fanfare pour une victoire.
+    page.classList.remove('tl-combat'); sonFin(`tapis-libre-${Date.now()}`, gagnant === 0, raison === 'tombe');
     const comment = (e.mode === 'folk' ? FINS_FOLK[raison] : undefined) ?? FINS[raison] ?? '';
     dire(gagnant === 0 ? 'Victoire !' : 'Défaite', comment, gagnant === 0 ? 'or' : 'bleu', 0);
     id('sur').textContent = comment; id('titre').textContent = gagnant === 0 ? 'Victoire !' : 'Défaite';
@@ -293,14 +310,14 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   };
   let texteFixe = false;
   function accueil(titre = o.nom ? `Contre ${o.nom}` : 'Tapis Libre', sur = '', texte = '') {
-    texteFixe = !!texte; id('sur').textContent = sur || (mode === 'folk' ? 'Folkstyle' : 'Lutte libre'); id('titre').textContent = titre; id('texte').textContent = texte || TEXTES[mode];
+    page.classList.remove('tl-combat'); texteFixe = !!texte; id('sur').textContent = sur || (mode === 'folk' ? 'Folkstyle' : 'Lutte libre'); id('titre').textContent = titre; id('texte').textContent = texte || TEXTES[mode];
     bLancer.textContent = 'Lutter';
     // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
     const premier = !dejaEntraine(); bEntrainer.className = premier ? 'tl-gemme' : 'tl-secondaire'; bLancer.className = premier ? 'tl-secondaire' : 'tl-gemme'; id('boutons').classList.toggle('premier', premier);
     guide = null; page.classList.remove('guide'); etape('accueil');
   }
   function depart(entrainement: boolean) {
-    partie++; page.classList.remove('spectacle'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
+    partie++; page.classList.remove('spectacle'); page.classList.add('tl-combat'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
     e = neuf(entrainement ? 'libre' : mode); memoire = memoireIA(hasard, niveau); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
     if (entrainement) e.manuel = [false, false];
     guide = entrainement ? guideNeuf(e) : null; page.classList.toggle('guide', entrainement); if (entrainement) bulle();
@@ -312,11 +329,12 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   /** La bulle de l'entraîneur : la phrase de l'étape, et où l'on en est. */
   function bulle() {
     if (!guide) return;
-    const x = id('guide-texte'); x.textContent = ETAPES[guide.rang].texte; id('guide-rang').textContent = `${guide.rang + 1} / ${ETAPES.length}`;
+    const x = id('guide-texte'); x.textContent = texteEtape(guide.rang, !!o.guideDirect?.court); id('guide-rang').textContent = `${guide.rang + 1} / ${ETAPES.length}`;
     const b = id('guide'); b.classList.remove('montre'); void b.offsetWidth; b.classList.add('montre');
   }
   function finGuide() {
     try { localStorage.setItem(CLE, 'fait'); } catch { /* pas de mémoire : il sera proposé de nouveau */ }
+    if (o.guideDirect) { partie++; guide = null; page.classList.remove('guide'); return o.guideDirect.fini(); } // premier lancement : la page prend la suite
     partie++; accueil('Tu es prêt !', 'Entraînement terminé', 'Prépare, attaque quand il brille, vise le doré au sol, et reste dans le cercle. Choisis ton adversaire.');
   }
 
@@ -338,9 +356,19 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   id('guide-passer').addEventListener('click', () => { partie++; finGuide(); });
   const regles = id<HTMLDialogElement>('regles'), menu = id<HTMLDialogElement>('menu');
   id('ouvrir-regles').addEventListener('click', () => { montrerRegles(); regles.showModal(); }); id('fermer-regles').addEventListener('click', () => regles.close());
-  id('pause').addEventListener('click', () => { enPause = true; menu.showModal(); });
-  menu.addEventListener('close', () => { enPause = false; dernier = performance.now(); });
-  id('reprendre').addEventListener('click', () => menu.close()); id('regles-pause').addEventListener('click', () => { id('regles-libre').hidden = e.mode === 'folk'; id('regles-folk').hidden = e.mode !== 'folk'; regles.showModal(); });
+  const repartir = () => { enPause = false; dernier = performance.now(); };
+  const montrerReglesPause = () => { id('regles-libre').hidden = e.mode === 'folk'; id('regles-folk').hidden = e.mode !== 'folk'; regles.showModal(); };
+  id('pause').addEventListener('click', () => {
+    enPause = true;
+    if (!o.pause) return menu.showModal();
+    o.pause({
+      reprendre: repartir,
+      regles: () => { montrerReglesPause(); regles.addEventListener('close', repartir, { once: true }); },
+      recommencer: () => { repartir(); partie++; accueil(); },
+    });
+  });
+  menu.addEventListener('close', repartir);
+  id('reprendre').addEventListener('click', () => menu.close()); id('regles-pause').addEventListener('click', montrerReglesPause);
   id('abandon').addEventListener('click', () => { menu.close(); partie++; accueil(); });
   ecouter(document, 'visibilitychange', () => { dernier = performance.now(); });
   ecouter(window, 'contextmenu', (x: Event) => x.preventDefault());
@@ -353,7 +381,14 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     id('quitter-pause').addEventListener('click', () => { menu.close(); q(); });
   }
   image();
-  void scene.prets().then(() => accueil(), () => accueil());
+  // Premier lancement : l'entraînement guidé part dès que la scène est prête ; ailleurs, la carte d'accueil.
+  const ouvrir = () => (o.guideDirect ? depart(true) : accueil());
+  if (o.guideDirect) {
+    const bEtape = id<HTMLButtonElement>('guide-etape');
+    bEtape.hidden = false; id('guide-passer').textContent = 'Passer le tuto';
+    bEtape.addEventListener('click', () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
+  }
+  void scene.prets().then(ouvrir, ouvrir);
   // Pour les essais (robot, captures) : l'état du combat et la scène.
   Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, hasard: (h: () => number) => { hasard = h; } } });
   return {

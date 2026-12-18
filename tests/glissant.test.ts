@@ -48,9 +48,10 @@ test('menu glissant, étape 2 : page de départ, listes et réglages (Histoire, 
   assert.ok((regles.match(/glissant-page liste-regles mode-page/g) ?? []).length >= 8);
 });
 
-test('Boutique : barre de raccourcis collée, un bouton par partie', () => {
-  const src = readFileSync('src/page/ecrans/club.ts', 'utf8');
-  for (const c of ['.boutique-jour', '[data-boutique-objets]', 'section.bloc.boutique', '.boutique-buffs', '.boutique-pieces', '.boutique-champions', '.boutique-transferts']) assert.ok(src.includes(`'${c}'`), c);
-  assert.ok(src.includes('class="bloc boutique-transferts"'));
-  assert.match(src, /brancherRaccourcis\(app\)/);
+test('Boutique : un onglet par partie (Prime Time, étape 5, 18/12/2026 : les onglets remplacent la barre de raccourcis)', () => {
+  const club = readFileSync('src/page/ecrans/club.ts', 'utf8');
+  const config = readFileSync('src/moteur/config.ts', 'utf8');
+  for (const c of ['.boutique-jour', '[data-boutique-objets]', 'section.bloc.boutique', '.boutique-buffs', '.boutique-pieces', '.boutique-champions', '.boutique-transferts']) assert.ok(config.includes(`'${c}'`), c);
+  assert.ok(club.includes('class="bloc boutique-transferts"'));
+  assert.match(readFileSync('src/page/ecrans/boutique.ts', 'utf8'), /brancherBoutique\(/);
 });

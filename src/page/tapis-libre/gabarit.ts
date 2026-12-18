@@ -42,6 +42,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     <span class="tl-guide-photo" aria-hidden="true"></span>
     <p><b>Cocoach</b><span id="guide-texte"></span></p>
     <small id="guide-rang">1 / 10</small>
+    <button type="button" id="guide-etape" hidden>Passer l’étape</button>
     <button type="button" id="guide-passer">Passer</button>
   </aside>
 

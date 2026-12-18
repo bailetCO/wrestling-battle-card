@@ -30,6 +30,7 @@ import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTE
   lireHall, type EtatHall, lireMondes, type EtatMondes, lireTour, type EtatTourChampions, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireMontre, type EtatMontre, lireMissions, type EtatMissions, lireTraces, convertirTraces, tracesVides, type EtatTraces, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireEquipements, type EtatEquipements, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lireSkin, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
 } from '../moteur';
 import { lireMetro } from '../moteur/metro';
+import { lireExperience, type IdExperience } from '../moteur/premier-lancement';
 
 export interface Collection {
   version: 2;
@@ -87,6 +88,9 @@ export interface Collection {
   editions?: Record<string, EtatEdition>; // stands « édition limitée » : achats de la semaine, par marque (src/moteur/edition-limitee.ts)
   nexusPrimes?: PrimesNexus; // les coachs en ligne du Nexus : le jour de la dernière prime gagnée contre chacun (src/moteur/nexus-pnj.ts)
   nexusAccueil?: boolean; // Darius a accueilli le joueur dans le Nexus (sa visite proposée une fois)
+  experienceLutte?: IdExperience; // la réponse à « As-tu déjà fait de la lutte ? » (premier lancement, src/moteur/premier-lancement.ts)
+  duels3d?: number; // duels 3D finis (plage, Malik, Nexus) : la prise en main règle leur niveau (18/12/2026)
+  premierEntrainement?: boolean; // le premier entraînement guidé du Tapis Libre est fini (ou passé) : sa récompense est donnée
   nexusRecents?: RecentsNexus; // les actions rapides du Nexus : par bâtiment, les dernières servies (src/moteur/nexus-interieurs.ts)
   mercato?: EtatMercato; // échanges du Mercato saisonnier faits aujourd'hui (src/moteur/mercato.ts)
   routeNations?: number; // nations déjà félicitées par Cocoach sur la Route des Nations (src/moteur/route-nations.ts)
@@ -1035,6 +1039,10 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (b.nexusRecents) c.nexusRecents = lireRecentsNexus(b.nexusRecents);
   if (b.nexusPrimes) c.nexusPrimes = lirePrimesNexus(b.nexusPrimes);
   if (b.nexusAccueil === true) c.nexusAccueil = true;
+  const experience = lireExperience(b.experienceLutte);
+  if (experience) c.experienceLutte = experience;
+  if (b.premierEntrainement === true) c.premierEntrainement = true;
+  if (typeof b.duels3d === 'number' && b.duels3d > 0) c.duels3d = Math.floor(b.duels3d);
   if (b.editions && typeof b.editions === 'object') c.editions = Object.fromEntries(Object.entries(b.editions as Record<string, unknown>).slice(0, 20).map(([k, v]) => [k, lireEdition(v)]));
   const dj = lireDefiJour(b.defiJour);
   if (dj) c.defiJour = dj;

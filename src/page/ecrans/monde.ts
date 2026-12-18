@@ -149,6 +149,8 @@ import { ouvrirDuelEclair } from './duel-eclair';
 import { actionDuChoix, auNexus as lieuDuNexus, batimentDeSalle, noterRecent, salleNexus, type ActionNexus } from '../../moteur/nexus-interieurs';
 import { estStandNexus } from '../../moteur/nexus';
 import { lancerClasseDirect } from './amis';
+import { ouvrirPause } from '../pause';
+import { demanderSection } from './defiler';
 
 interface Ou { lieu: string; x: number; z: number; depuis?: string }
 interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number, dessous?: boolean) => void; amener: (pnj: string, x: number, z: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
@@ -323,18 +325,32 @@ export function arreterMonde() {
   document.body.classList.remove('dans-monde', 'monde-fenetre');
 }
 
+// La Pause du monde (aventure et Nexus) : ses réglages propres sont la caméra, la forme et le style du monde.
+function pauseDuMonde() {
+  const ici = enCours?.etat().lieu ?? idLieu;
+  return {
+    mode: lieuDuNexus(ici) ? 'Nexus WBC' : 'Aventure',
+    reglages: [
+      { nom: 'Caméra', faire: () => agir({ nom: '', action: 'vue', arg: 'camera' }, '') },
+      { nom: 'Forme et style du monde', faire: () => agir({ nom: '', action: 'vue', arg: 'monde' }, '') },
+    ],
+  };
+}
+/** « Reprendre l'aventure » (menu principal) : là où il était dans l'aventure, jamais dans le Nexus (on y va par « En ligne »). */
+export function reprendreAventure(): void {
+  if (memo && lieuDuNexus(memo.lieu)) memo = null;
+  location.hash = '#monde';
+}
+/** Le joueur quitte le monde pour le menu principal : la 3D s'arrête, on retient où il était (« Reprendre » l'y ramène). */
+export function sortirDuMonde(): void {
+  oterPetite();
+  arreterMonde();
+  dedans = false;
+}
+
 // À chaque changement d'adresse : le monde ne s'arrête que si le joueur n'y est pas entré, ou pour un combat.
 export function quitterMondeSiBesoin(h: string) {
   if (!actif() || affichageMonde(h, enCombat()) === 'plein') arreterMonde();
-}
-
-// Dans le monde, l'accueil du jeu n'existe plus : y revenir (bouton « Retour » d'une section, fin d'un combat) ramène
-// au monde.
-export function retourVersMonde(h: string): boolean {
-  // Bêta 2.0 : le jeu s'ouvre sur le monde, même avant d'y être entré (l'accueil du jeu de cartes est dans Menus).
-  if (h === '#monde' || !mondeOuvert() || !S.collection.coach || affichageMonde(h, enCombat()) !== 'monde') return false;
-  location.replace('#monde');
-  return true;
 }
 
 function chargerModule(): Promise<ModuleMonde> {
@@ -2945,9 +2961,10 @@ function assurerMonde() {
     <p class="monde-charge" id="monde-charge">Chargement du monde…</p>`;
   document.body.append(c);
   couche = c;
-  c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));
+  // « Menus » (17/12/2026, version finale avant le lancement) : la Pause commune, plus l'ancien accueil des cartes par-dessus le monde.
+  c.querySelector('[data-menus]')!.addEventListener('click', () => { oterPetite(); ouvrirPause(pauseDuMonde()); });
   c.querySelector('[data-nexus-hall]')!.addEventListener('click', () => { jouer('clic'); oterPetite(); location.hash = '#hall'; }); // le Nexus : retour au Hall
-  c.querySelector('[data-boutique]')!.addEventListener('click', () => ouvrirSection('Boutique', '#boutique'));
+  c.querySelector('[data-boutique]')!.addEventListener('click', () => { demanderSection('.boutique-pieces'); ouvrirSection('Boutique', '#boutique'); }); // le « + » des pièces : l'onglet Pièces
   // COURIR : un appui l'allume (le moindre glissement fait courir, turbo sur la trottinette), un autre l'éteint. Il
   // bascule dès que le doigt le touche, même si l'autre pouce fait déjà marcher le coach (appuiBascule).
   const courir = c.querySelector<HTMLButtonElement>('[data-courir]')!;
@@ -3060,7 +3077,7 @@ let adresseVue = '';
 const recompenseOuverte = () => !!document.querySelector('body > .revelation');
 const recompenseEnCours = () => ouverture || recompenseOuverte();
 // Une petite fenêtre du jeu (réglages, compte, invitation, annonce…) est ouverte par-dessus le monde.
-const fenetreDuJeu = () => !!document.querySelector('body > .voile, body > .scene-dialogue');
+const fenetreDuJeu = () => !!document.querySelector('body > .voile, body > .scene-dialogue, body > .pt-pause'); // la Pause aussi (17/12/2026)
 export function majAffichageMonde() {
   if (!surveille) {
     surveille = true;

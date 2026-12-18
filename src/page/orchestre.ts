@@ -11,8 +11,8 @@ import { fondDuLieu, musiqueVoulue, pisteMusique, type EcranSonore } from '../mo
 import { REGLES } from '../moteur/config';
 import { chargerSon, prechargerBoucle, quandDebloque, reglages, reglerCanal } from './son';
 
-// Les écrans de combat (combat de cartes, arbitre, combat BD, combat sur le tapis) et l'écran de fin.
-const COMBAT = '.combat, .moment-arbitre, .combat-bd, .combat-tapis';
+// Les écrans de combat (combat de cartes, arbitre, combat BD, combat sur le tapis, Tapis Libre pendant un combat) et l'écran de fin.
+const COMBAT = '.combat, .moment-arbitre, .combat-bd, .combat-tapis, .tl.tl-combat';
 function ecranSonore(): EcranSonore {
   const m = document.querySelector('#app > main');
   return { combat: !!m?.matches(COMBAT), fin: !!m?.matches('.fin') };

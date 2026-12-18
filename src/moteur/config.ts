@@ -4442,7 +4442,7 @@ export const REGLES = {
       ] as { id: string; titre: string; texte: string; ecran: string; icone: string; direct?: boolean }[],
       d1: { avant: 'Ouvre le {date}', inscriptions: 'Inscriptions ouvertes', tour: 'Championnat en cours', aucun: 'Pas de championnat en cours', fini: 'Championnat terminé', chargement: 'Recherche du championnat…' },
       sansCompte: 'Sans compte, tes points en ligne ne sont gardés que sur ce téléphone.',
-      retours: ['#monde', '#menu', '#combat', '#accueil', '', '#'],
+      retours: ['#monde', '#menu', '#combat', '', '#'], // jamais le menu principal (#accueil) : « Menu principal » y mène toujours
       place: { x: 118, y: 196, l: 64, h: 78 },
       // Le Nexus WBC (Corentin, 16/12/2026 ; règles : src/moteur/nexus.ts ; style « Minuit Doré » : GUIDE-DE-STYLE § 9).
       // La porte Online ouvre ce monde virtuel au lieu de la fenêtre des tuiles (`actif: false` : la fenêtre revient).
@@ -4699,6 +4699,168 @@ export const REGLES = {
       arrivee: { x: -37.2, z: -8.4 },
       acces: [[-31.5, 2.4], [-32.4, -1.2], [-33.7, -4.6]] as [number, number][],
     },
+  },
+  // Le menu principal « Prime Time » et la navigation unique (Corentin, 17/12/2026 ; guide de style § 10 ; plan :
+  // docs/monde-ouvert/plan-menu-principal.md § 4 et § 6 ; règles : src/moteur/menu-principal.ts).
+  // `adresse` : le menu ; `cartes` : la sous-page « Modes de cartes » (l'ancien accueil du jeu de cartes, qui n'est plus
+  // un menu). `bases` : les écrans d'où l'on part et où « Retour » ramène. `retours` : les adresses qui veulent dire
+  // « revenir » (boutons Retour des sections, fin d'un combat) : elles ramènent à la dernière base ; à l'ouverture du jeu,
+  // au menu. `couchee` : largeur au-delà de laquelle le menu n'est plus couché d'un quart de tour (téléphone debout).
+  // `petitHaut` : en dessous de cette hauteur (couché), les phrases des tuiles se cachent.
+  primeTime: {
+    adresse: '#accueil',
+    cartes: '#menu',
+    bases: ['#accueil', '#monde', '#hall', '#menu', '#aventure', '#enligne'] as const,
+    retours: ['', '#'] as readonly string[],
+    couchee: 600,
+    petitHaut: 360,
+    // Les illustrations des tuiles : celles du lot outils/pieces-a-joindre/lots/menu-prime-time.json (18/12/2026), rangées
+    // dans public/ui/prime-time/. Un nom avec « / » se lit sous public/ui/ ({nom}.webp) ; un nom seul, sous public/ui/fonds/
+    // (fonds provisoires des images pas encore livrées : l'entraînement). `noel` : du `du` au `au` (mois-jour), la tuile
+    // Événements garde l'illustration du marché de Noël (consigne du lot). `fond` : derrière tout le menu, très sombre.
+    images: { aventure: 'prime-time/aventure', enLigne: 'prime-time/en-ligne', collection: 'prime-time/collection', boutique: 'prime-time/boutique', evenements: 'prime-time/evenements', entrainement: 'entrainement' },
+    noel: { du: '12-01', au: '12-31', images: { evenements: 'evenement-noel' } as Record<string, string> },
+    fond: 'prime-time/fond-menu',
+    // Les quatre tuiles numérotées, dans l'ordre (01 à 04) ; `ecran` : l'adresse ouverte, ou `action` : ce que fait le menu.
+    tuiles: [
+      { id: 'collection', titre: 'Ma collection', ecran: '#collection' },
+      { id: 'boutique', titre: 'Boutique', ecran: '#boutique' },
+      { id: 'evenements', titre: 'Événements', ecran: '#tournois' },
+      { id: 'entrainement', titre: 'Entraînement', action: 'tapis' },
+    ] as readonly { id: 'collection' | 'boutique' | 'evenements' | 'entrainement'; titre: string; ecran?: string; action?: 'tapis' }[],
+    textes: {
+      marque: 'Wrestling Battle Card',
+      aventure: 'Aventure',
+      reprendre: 'Reprendre',
+      commencer: 'Commencer',
+      enLigne: 'En ligne · en direct',
+      enLigneTitre: 'Classé & Nexus',
+      jouerEnLigne: 'Jouer en ligne',
+      amisEnLigne: 'amis en ligne',
+      lutteurs: 'lutteurs dans le Nexus',
+      direct: 'En direct',
+      classements: 'Classements',
+      nouveautes: 'Nouveautés',
+      reglages: 'Réglages',
+      cartes: 'Modes de cartes',
+      retourMenu: '‹ Menu principal',
+      entrainement: 'Les prises, en 3D, avec Cocoach',
+      jarvis: 'Aide · signaler',
+      // La gélule « Admin » de l'en-tête (Corentin, 18/12/2026) : le tableau de bord, pour l'administrateur seul.
+      admin: 'Admin', adminDetail: 'Tableau de bord', adminPhotos: '{n} photo(s) à vérifier',
+      tousModes: 'Tous les modes ▸',
+      coach: 'Coach, compte et aide',
+      boutique: '{n} pièces',
+      collection: '{n} cartes',
+      evenementsAucun: 'Tournois et Défi du jour',
+      chapitreSbh: 'Chapitre 1 · Saint-Barth',
+      chapitreUsa: 'Chapitre 2 · New York',
+      chapitreSuite: 'La Route des Nations',
+      missionSur: 'Mission {n} sur {total}.',
+    },
+    // L'écran Aventure (étape 2, 17/12/2026, choix de Corentin) : quatre cartes de modes, la rangée des modes de cartes, la
+    // bande « Les prises » (bientôt). `image` : un fond provisoire de public/ui/fonds/ ; `jouer` : ce que lance la carte.
+    aventure: {
+      adresse: '#aventure',
+      titre: 'Aventure',
+      cartes: [
+        { id: 'histoire', etiquette: 'Histoire', image: 'prime-time/carte-histoire', jouer: 'Reprendre' },
+        { id: 'tapis', etiquette: 'Combat 3D', titre: 'Tapis Libre', ligne: 'Lutte libre ou Folkstyle, contre l’ordinateur', image: 'prime-time/carte-tapis-libre', jouer: 'Jouer' },
+        { id: 'plage', etiquette: 'Sable', titre: 'Lutte de plage', ligne: 'Un duel sur le sable, contre un lutteur de l’île', image: 'evenement-beach', jouer: 'Jouer' },
+        { id: 'defi', etiquette: 'Aujourd’hui', titre: 'Défi du jour', image: 'prime-time/carte-defis', jouer: 'Jouer' },
+      ] as readonly { id: 'histoire' | 'tapis' | 'plage' | 'defi'; etiquette: string; titre?: string; ligne?: string; image: string; jouer: string }[],
+      modes: 'Modes de cartes',
+      prises: 'Les prises',
+      imagePrises: 'prime-time/bande-prises', imageModes: 'prime-time/carte-modes-cartes', // illustrations du lot (18/12/2026)
+      prisesTexte: 'Chaque prise expliquée, avec son animation en 3D',
+      bientot: 'Bientôt',
+      defiFait: 'Réussi aujourd’hui ✓',
+      defiFerme: 'S’ouvre après tes premiers combats',
+    },
+    // L'écran En ligne (étape 3, 17/12/2026, choix de Corentin) : quatre cartes et « À regarder » (bientôt), la rangée des
+    // modes en ligne, la bande Classements. `relireS` : les chiffres vivants (joueurs et amis en ligne) ne sont relus qu'au
+    // plus toutes les `relireS` secondes (le serveur ne tourne pas pour rien) ; sans réseau, ils ne s'affichent pas.
+    enLigne: {
+      adresse: '#enligne',
+      titre: 'En ligne',
+      relireS: 120,
+      cartes: [
+        { id: 'classe', etiquette: 'Classé', titre: 'Combat classé', ligne: 'Un coach de ta division, ou l’ordinateur si personne ne répond', image: 'prime-time/carte-classe', jouer: 'Chercher' },
+        { id: 'duel', etiquette: 'Duel 3D', titre: 'Duel éclair', ligne: 'Toi contre un ami, chacun sur son téléphone', image: 'prime-time/carte-duel-ligne', jouer: 'Jouer' },
+        { id: 'nexus', etiquette: 'Monde 3D', titre: 'Nexus WBC', ligne: 'La place des joueurs en ligne, ses stands et ses coachs', image: 'prime-time/carte-nexus', jouer: 'Entrer' },
+        { id: 'amis', etiquette: 'Privé', titre: 'Entre amis', ligne: 'Une salle de combat de cartes, avec un code', image: 'prime-time/carte-amis', jouer: 'Jouer' },
+        { id: 'regarder', etiquette: 'Bientôt', titre: 'À regarder', ligne: 'Les combats des pôles et des tournois, en direct', image: 'prime-time/carte-direct', jouer: 'Bientôt', bientot: true },
+      ] as readonly { id: 'classe' | 'duel' | 'nexus' | 'amis' | 'regarder'; etiquette: string; titre: string; ligne: string; image: string; jouer: string; bientot?: boolean }[],
+      modes: 'Aussi en ligne',
+      joueurs: '{n} joueur(s) en ligne',
+      amis: '{n} ami(s)',
+      classements: 'Classements',
+      imageClassements: 'prime-time/bande-classements', // illustration du lot (18/12/2026)
+    },
+    // Le premier lancement (étape 4, Corentin, 17/12/2026) : une question, puis le premier entraînement guidé du Tapis Libre
+    // avec Cocoach, puis la récompense et le rappel des commandes. Chaque réponse règle le niveau de l'ordinateur proposé
+    // d'abord au Tapis Libre (`niveau` : 0 facile, 1 moyen, 2 difficile) et la longueur des explications de Cocoach
+    // (`court` : la phrase courte de chaque étape). `recompense` : à la fin du premier entraînement (fini ou passé).
+    premier: {
+      adresse: '#premier',
+      modifier: '#experience',
+      question: 'As-tu déjà fait de la lutte ?',
+      sous: 'Cocoach adapte ton entraînement à ta réponse. Tu pourras la changer dans Réglages.',
+      reponses: [
+        { id: 'jamais', titre: 'Jamais', ligne: 'Je découvre la lutte', niveau: 0, court: false },
+        { id: 'fan', titre: 'Je suis fan', ligne: 'Je regarde, je ne lutte pas', niveau: 0, court: false },
+        { id: 'proches', titre: 'Mes proches', ligne: 'De la famille ou des amis luttent', niveau: 0, court: false },
+        { id: 'combat', titre: 'Autre sport de combat', ligne: 'Judo, jiu-jitsu, MMA, boxe…', niveau: 1, court: false },
+        { id: 'lutte', titre: 'J’ai lutté', ligne: 'J’ai pratiqué, j’ai arrêté', niveau: 1, court: true },
+        { id: 'lutteur', titre: 'Je lutte', ligne: 'Je m’entraîne en club', niveau: 2, court: true },
+      ] as readonly { id: 'jamais' | 'fan' | 'proches' | 'combat' | 'lutte' | 'lutteur'; titre: string; ligne: string; niveau: number; court: boolean }[],
+      recompense: { pieces: 50, booster: 'classique' as const, titre: 'Ton premier entraînement' },
+      fin: { sur: 'Premier entraînement', titre: 'Tu es prêt !', bouton: 'On lutte !' },
+      // Les duels 3D (plage, Malik, coachs du Nexus) suivent la réponse (Corentin, 18/12/2026), en douceur : pendant la prise
+      // en main (`priseEnMain` premiers duels 3D), un débutant (réponse de niveau 0) a l'adversaire un cran plus facile et les
+      // autres son niveau propre ; ensuite, seul un lutteur en club (niveau 2) l'a un cran plus fort (jamais au-delà du dernier).
+      duels: { priseEnMain: 5, debutantMoins: 1, lutteurPlus: 1 },
+      // Illustrations du lot menu-prime-time (18/12/2026) : Darius derrière la question, Cocoach derrière la fin.
+      image: 'prime-time/premier-lancement', imageFin: 'prime-time/premier-match',
+      // Le rappel des commandes, à la fin du premier entraînement.
+      commandes: [
+        { geste: 'Pouce gauche', texte: 'Glisse pour te déplacer' },
+        { geste: 'Pré-action', texte: 'Prépare : feinte de loin, tirade de près' },
+        { geste: 'Jambes', texte: 'Attaque aux jambes quand il brille' },
+        { geste: 'Projection', texte: 'Le gros coup, après une pré-action' },
+        { geste: 'Au sol', texte: 'Touche quand le curseur est dans le doré' },
+        { geste: 'Défense', texte: 'Automatique : garde ta barre d’équilibre haute' },
+      ] as readonly { geste: string; texte: string }[],
+      changer: 'Mon expérience de la lutte',
+    },
+    // La boutique (étape 5, Corentin, 17/12/2026 : couchée, refaite en onglets, les skins « à gagner »). Les achats et les
+    // prix ne changent pas (REGLES.economie, boutiqueEuros…). `sections` : une partie demandée par un autre écran (le « + » des
+    // pièces du monde, le stand Nemea…) ouvre son onglet.
+    boutique: {
+      adresse: '#boutique',
+      titre: 'Boutique',
+      onglets: [
+        { id: 'une', nom: 'À la une' },
+        { id: 'jour', nom: 'Offre du jour' },
+        { id: 'boosters', nom: 'Boosters' },
+        { id: 'objets', nom: 'Objets' },
+        { id: 'buffs', nom: 'Buffs' },
+        { id: 'pieces', nom: 'Pièces' },
+        { id: 'champions', nom: 'Champions' },
+        { id: 'mercato', nom: 'Mercato' },
+        { id: 'gagner', nom: 'À gagner' },
+      ] as readonly { id: 'une' | 'jour' | 'boosters' | 'objets' | 'buffs' | 'pieces' | 'champions' | 'mercato' | 'gagner'; nom: string }[],
+      sections: { '.boutique-jour': 'jour', '[data-boutique-objets]': 'objets', 'section.bloc.boutique': 'boosters', '.boutique-buffs': 'buffs', '.boutique-pieces': 'pieces', '.boutique-champions': 'champions', '.boutique-transferts': 'mercato' } as Record<string, string>,
+      // La bannière d'« À la une » (illustration du lot, 18/12/2026) : cachée quand le Marché de Noël est ouvert à sa place.
+      banniere: { image: 'prime-time/banniere-boutique', etiquette: 'Chaque jour', titre: 'Nouveautés en boutique', ligne: 'Une offre du jour, des objets qui changent, des boosters à ouvrir.', bouton: 'Voir les boosters' },
+      populaires: 'Les plus populaires',
+      gagner: 'À gagner',
+      gagnerTexte: 'Ces skins ne s’achètent pas : ils se gagnent dans l’aventure.',
+      gagnerLutteurs: 'Skins de lutteurs : avoir une carte de la personne, puis la choisir au Vestiaire.',
+      gagne: 'Gagné ✓',
+    },
+    // La Pause, la même dans tous les modes (guide § 10).
+    pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },
   },
 } as const;
 

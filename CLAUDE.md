@@ -29,6 +29,11 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
 ## Rendu visuel (Corentin, 13/12/2026)
 - Direction artistique bloquée : « Or & Émail ». Tout nouvel écran, fenêtre ou bouton suit `docs/studio/GUIDE-DE-STYLE.md`
   (à lire avant de toucher à l'affichage). Un besoin non couvert s'ajoute d'abord au guide.
+- Menu principal et navigation (Corentin, 17/12/2026) : « Prime Time » (guide § 10), qui deviendra à terme le style de tout
+  le jeu. Un seul écran à la fois ; « Menu » ouvre partout la même Pause ; un seul chemin vers le menu (`ouvrirMenuPrincipal()`).
+- Répartition des styles (Corentin, 18/12/2026) : Or & Émail seulement pendant qu'on joue au mode histoire (le monde, ses
+  dialogues et ses scènes) ; tout le reste (menus, onglets, fenêtres, boosters, récompenses, JARVIS) en Prime Time ; le
+  Nexus garde son style dans son monde et sur son étiquette. Plan : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md`.
 
 ## Patron des cartes (Corentin, 02/12/2026)
 - Le patron retenu pour les cartes est celui de la collection Noël : illustration sur toute la carte, mise en
