@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import type { Version } from '../moteur/clip-a-deux';
 import { REGLES } from '../moteur/config';
-import { TAILLE_M, autre, capVers, elanClip, horlogeScene, type EtatTapis, type Qui, type Scene } from '../moteur/tapis-libre';
+import { TAILLE_M, attaqueDe, autre, capVers, clipPour, elanClip, horlogeScene, type EtatTapis, type Qui, type Scene } from '../moteur/tapis-libre';
 import { instantsForts } from '../moteur/impact';
 import { animateurDe, type Animateur } from './animations';
 import { HAUTEUR_PERSONNAGE } from './modeles';
@@ -149,7 +149,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   const poseGeste = (e: EtatTapis, j: Qui): { p: Posture | null; cle: string; fondu: number } | null => {
     const l = e.l[j], g = l.geste, cap = capVers(e, j); if (!g) return null;
     const part = Math.min(1, g.age / g.duree);
-    if (C.attaques[g.id]) return { p: corps(g.id, 'reussie', elanClip(g.id) * doux(part), 0, l.pos, cap, 0), cle: `elan-${g.id}`, fondu: 0.12 };
+    if (attaqueDe(g.id)) return { p: corps(clipPour(g.id, 'reussie'), 'reussie', elanClip(g.id) * doux(part), 0, l.pos, cap, 0), cle: `elan-${g.id}`, fondu: 0.12 };
     if (g.id === 'feinte') return { p: corps('double-jambe', 'reussie', 0.55 * Math.sin(Math.PI * part), 0, l.pos, cap, 0), cle: 'feinte', fondu: 0.1 };
     if (g.id === 'snap') return { p: corps('poussee-bas', 'reussie', 0.45 * part, 0, l.pos, cap, 0), cle: 'snap', fondu: 0.1 };
     if (g.id === 'tirade') return { p: corps('poussee-bras', 'reussie', 0.5 * part, 0, l.pos, cap, 0), cle: 'tirade', fondu: 0.1 };

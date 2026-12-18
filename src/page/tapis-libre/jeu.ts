@@ -307,6 +307,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const TEXTES: Record<Mode, string> = {
     libre: 'Déplace ton lutteur, prépare, attaque. 10 points d’écart, ou le plus de points après deux périodes de 3 minutes.',
     folk: 'La lutte universitaire des États-Unis : amenée 3 points, puis tout se joue au sol. Trois périodes courtes, 15 points d’écart.',
+    reflexe: 'Fais baisser sa barre (tête, feinte), puis attaque. Défends au signal « Maintenant ». Deux périodes de 2 minutes, 10 points d’écart.',
   };
   let texteFixe = false;
   function accueil(titre = o.nom ? `Contre ${o.nom}` : 'Tapis Libre', sur = '', texte = '') {

@@ -43,7 +43,8 @@ export function commandeIA(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, d
   const d = distance(e), cap = capVers(e, j), vers = { x: Math.sin(cap), z: Math.cos(cap) }, cote = { x: vers.z * m.sens, z: -vers.x * m.sens };
   m.changeDans -= dt; if (m.changeDans <= 0) { m.changeDans = entre(h, [1.2, 3.2]); if (h() < 0.5) m.sens = m.sens === 1 ? -1 : 1; }
   const occasion = lui.ouvert > 0 || lui.fige > 0 || lui.equilibre < 50;
-  m.attaqueDans -= dt * (occasion ? 2.5 : 1) * (moi.averti ? 2 : 1);
+  // Style Réflexe : il punit une attaque arrêtée (l'autre est resté ouvert), plus ou moins vite selon son niveau.
+  m.attaqueDans -= dt * (occasion ? 2.5 : 1) * (moi.averti ? 2 : 1) * (e.mode === 'reflexe' && lui.ouvert > 0 ? C.reflexe.puni.punit[niveau] : 1);
   let veut: number = N.distanceM, geste: string | null = null;
   if (m.attaqueDans <= 0) {
     // Il choisit son bouton : la Grande Prise s'il l'a, une projection quand l'autre est très déséquilibré, sinon les jambes le plus

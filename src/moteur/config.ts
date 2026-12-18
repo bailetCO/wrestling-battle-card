@@ -3740,6 +3740,33 @@ export const REGLES = {
         arretS: [0, 0.09, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
         gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
       },
+      // Le style Réflexe (Corentin, 18/12/2026 ; étape 1 : le combat debout). Un troisième style à côté de la lutte libre et du
+      // Folkstyle : mêmes prises, mêmes points que la lutte libre, d'autres commandes. Huit boutons toujours là (Double jambe, Sprawl,
+      // Tête, Feinte, Simple jambe, Cheville, Projection, Main posée) ; la barre d'équilibre est au centre du jeu : on la fait
+      // baisser (tête, feinte), puis on attaque. La défense est un réflexe : le signal « Maintenant » s'allume pendant les
+      // `fenetreS` dernières secondes de l'élan adverse ; le bon bouton à ce moment-là arrête l'attaque (dans la dernière part
+      // `parfait` de la fenêtre : une défense parfaite, sans point, mais l'attaquant est grand ouvert) ; plus tôt, c'est « Trop tôt » et l'attaque passe mieux
+      // (`tropTot`). Les élans sont plus longs (`elan`) pour qu'on voie l'attaque partir. Sur un adversaire en équilibre qui ne
+      // vient pas, une attaque passe mal (`chance` multiplie sa chance de base) ; elle passe mieux s'il avance (`avance`, quand il
+      // marche vers nous plus vite que `avanceVers`). La cheville demande un angle : il avance, il est ouvert, ou son équilibre est
+      // sous `angle.equilibre`. Un bouton touché au mauvais moment dit pourquoi (« Trop loin », « Pas d'angle »), `erreurS` secondes
+      // au plus souvent. Le compte à rebours du départ : `reboursS`. Le sol est en option (`sol` : éteint par défaut) : après une
+      // amenée, on revient au centre. `attaques` : les prises propres à ce style ; `clips` : la scène jouée en attendant la leur.
+      reflexe: {
+        periodesS: [120, 120], ecart: 10, sol: false, reboursS: 3,
+        elan: 1.5, fenetreS: 0.42, parfait: 0.4, tropTot: 0.2, chance: 0.4, avance: 0.1, avanceVers: 0.5,
+        angle: { equilibre: 60 }, erreurS: 0.8,
+        // Une attaque arrêtée se paie : l'attaquant reste « ouvert » `puni.ouvertS` secondes (figé `figeS` ; il ne peut plus
+        // attaquer pendant `repliS`, mais il peut défendre), et l'ordinateur en
+        // profite plus ou moins vite selon son niveau (`punit` : son envie d'attaquer est multipliée). Une défense parfaite
+        // l'ouvre plus longtemps (`parfaitS`) et lui coûte de l'équilibre (`parfaitEquilibre`) : pas de point, mais une occasion.
+        puni: { ouvertS: 1.9, figeS: 0.3, repliS: 1.9, parfaitS: 2.6, parfaitEquilibre: -20, punit: [2, 10, 18] },
+        attaques: {
+          cheville: { nom: 'Cheville', famille: 'jambes', portee: [1.3, 2.7], elanS: 0.46, cout: 12, chance: 0.14, parEquilibre: 0.4, points: 2 },
+        } as Record<string, { nom: string; famille: 'jambes' | 'projection'; portee: readonly [number, number]; elanS: number; cout: number; chance: number; parEquilibre: number; points: number }>,
+        clips: { cheville: 'simple-jambe' } as Record<string, string>,
+        contactM: 1.25,
+      },
       // Le Folkstyle (lutte universitaire des États-Unis ; Corentin, 17/12/2026) : le même combat, les mêmes boutons, d'autres règles.
       // Trois périodes courtes (`periodesS`) ; 15 points d'écart ; à égalité, une mort subite de `mortSubiteS` secondes.
       // Toute amenée au sol vaut 3 points (un contre aussi). Au sol, on ne relève pas les lutteurs : celui du dessous s'échappe
