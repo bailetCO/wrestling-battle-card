@@ -7,18 +7,18 @@ import { capVers, distance, gesteDuBouton, peutLancer, type Bouton, type Command
 
 const C = REGLES.combat3d.tapisLibre;
 /** Une étape : ce que dit l'entraîneur, et ce qu'il faut toucher (entouré d'or à l'écran). */
-export interface EtapeGuide { id: string; texte: string; bouton: Bouton | 'sol' | 'joystick' | null }
+export interface EtapeGuide { id: string; texte: string; bouton: Bouton | 'sol' | 'joystick' | null; /** La phrase courte, pour ceux qui ont déjà lutté (premier lancement, 17/12/2026). */ court?: string }
 export const ETAPES: readonly EtapeGuide[] = [
-  { id: 'bouger', texte: 'Glisse ton pouce gauche sur l’écran pour te déplacer. Approche-toi de ton partenaire.', bouton: 'joystick' },
-  { id: 'preparer', texte: 'On n’attaque pas sans préparer. Touche Pré-action : de loin, c’est une feinte.', bouton: 'preparer' },
-  { id: 'jambes', texte: 'Il a mordu : il brille, il est ouvert. Touche Jambes tout de suite !', bouton: 'jambes' },
-  { id: 'sol', texte: 'Au sol, tu es dessus. Touche Retourner quand le curseur passe dans le doré : 2 points.', bouton: 'sol' },
-  { id: 'retour', texte: 'L’arbitre relève les lutteurs. Le chrono s’arrête, on revient au centre, il fait signe, et on repart.', bouton: null },
-  { id: 'pres', texte: 'De près, la Pré-action change : tirade de bras, puis tête claquée au contact. Approche-toi et touche-la.', bouton: 'preparer' },
-  { id: 'projection', texte: 'Tu peux passer dans son dos : touche Projection ! Une projection ne passe presque jamais sans pré-action.', bouton: 'projection' },
-  { id: 'sol2', texte: 'Encore au sol. Retourne-le si tu peux ; sinon l’arbitre vous relève. Dessous, le même bouton te relève.', bouton: 'sol' },
-  { id: 'defense', texte: 'À lui d’attaquer. Ta défense est automatique : elle tient si ta barre d’équilibre est haute. Tu peux aussi t’écarter.', bouton: 'joystick' },
-  { id: 'fin', texte: 'Dernière chose : un pied hors du cercle rouge donne 1 point à l’autre. Tu es prêt. Bon combat !', bouton: null },
+  { id: 'bouger', texte: 'Glisse ton pouce gauche sur l’écran pour te déplacer. Approche-toi de ton partenaire.', bouton: 'joystick', court: 'Pouce gauche : approche-toi.' },
+  { id: 'preparer', texte: 'On n’attaque pas sans préparer. Touche Pré-action : de loin, c’est une feinte.', bouton: 'preparer', court: 'Pré-action : feinte de loin.' },
+  { id: 'jambes', texte: 'Il a mordu : il brille, il est ouvert. Touche Jambes tout de suite !', bouton: 'jambes', court: 'Il brille : Jambes !' },
+  { id: 'sol', texte: 'Au sol, tu es dessus. Touche Retourner quand le curseur passe dans le doré : 2 points.', bouton: 'sol', court: 'Retourner dans le doré : 2 points.' },
+  { id: 'retour', texte: 'L’arbitre relève les lutteurs. Le chrono s’arrête, on revient au centre, il fait signe, et on repart.', bouton: null, court: 'L’arbitre vous relève, on repart du centre.' },
+  { id: 'pres', texte: 'De près, la Pré-action change : tirade de bras, puis tête claquée au contact. Approche-toi et touche-la.', bouton: 'preparer', court: 'De près : la Pré-action devient tirade de bras.' },
+  { id: 'projection', texte: 'Tu peux passer dans son dos : touche Projection ! Une projection ne passe presque jamais sans pré-action.', bouton: 'projection', court: 'Dans son dos : Projection !' },
+  { id: 'sol2', texte: 'Encore au sol. Retourne-le si tu peux ; sinon l’arbitre vous relève. Dessous, le même bouton te relève.', bouton: 'sol', court: 'Au sol : retourne-le, ou relève-toi dessous.' },
+  { id: 'defense', texte: 'À lui d’attaquer. Ta défense est automatique : elle tient si ta barre d’équilibre est haute. Tu peux aussi t’écarter.', bouton: 'joystick', court: 'Défense automatique : garde ton équilibre.' },
+  { id: 'fin', texte: 'Dernière chose : un pied hors du cercle rouge donne 1 point à l’autre. Tu es prêt. Bon combat !', bouton: null, court: 'Pied hors du cercle : 1 point pour lui. Bon combat !' },
 ];
 export interface Guide { rang: number; /** Secondes passées dans l'étape. */ depuis: number; fini: boolean; /** Ce que l'étape a déjà vu (le sol, son attaque). */ vu: boolean; attaqueDans: number }
 const rangDe = (id: string) => ETAPES.findIndex((x) => x.id === id);
@@ -63,3 +63,12 @@ export function avancerGuide(g: Guide, e: EtatTapis, ev: readonly Evenement[], d
   } else if (g.depuis >= 5) g.fini = true;
   return g.rang !== avant || g.fini;
 }
+
+/** « Passer l'étape » (premier lancement) : l'étape suivante, ou la fin du guide après la dernière. */
+export function sauterEtape(g: Guide): void {
+  if (g.fini) return;
+  if (g.rang >= ETAPES.length - 1) { g.fini = true; return; }
+  g.rang++; g.depuis = 0; g.vu = false;
+}
+/** La phrase de l'étape : la courte pour ceux qui ont déjà lutté, s'il y en a une. */
+export const texteEtape = (rang: number, court: boolean): string => (court && ETAPES[rang].court) || ETAPES[rang].texte;

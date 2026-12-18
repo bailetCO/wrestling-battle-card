@@ -51,6 +51,11 @@ export interface OptionsEcran {
   /** La fin du duel, après la scène de victoire ou de défaite : l'appelant montre sa carte. */
   fin: (f: FinDuel) => void;
   hasard?: () => number;
+  /**
+   * Dans le jeu (17/12/2026) : le ✕ pendant le duel ouvre la Pause commune (src/page/pause.ts) au lieu de la question du
+   * navigateur ; elle reçoit la phrase (« Quitter le duel ? Malik gagne. ») et de quoi quitter.
+   */
+  pause?: (p: { phrase: string; quitter: () => void }) => void;
 }
 export type Etape = 'charge' | 'accueil' | 'depart' | 'garde' | 'signe' | 'combo' | 'attaque' | 'defense' | 'prise' | 'fin';
 export interface EcranDuel {
@@ -377,7 +382,13 @@ export function monterDuel(page: HTMLElement, o: OptionsEcran): EcranDuel {
   };
   gesteBas(bTourner, { g: 'b' }); gesteBas(bFeinter, { g: 'f' }); gesteBas(bGrande, { g: 'g' });
   let surQuitter: (() => void) | null = null, question: string | null | undefined;
-  bQuitter.addEventListener('click', () => { if (surQuitter && (question === null || confirm(question ?? `Quitter le duel ? ${lui()} gagne.`))) surQuitter(); });
+  bQuitter.addEventListener('click', () => {
+    if (!surQuitter) return;
+    if (question === null) return surQuitter(); // sur la carte d'accueil, le ✕ est un simple retour
+    const phrase = question ?? `Quitter le duel ? ${lui()} gagne.`;
+    if (o.pause) o.pause({ phrase, quitter: surQuitter });
+    else if (confirm(phrase)) surQuitter();
+  });
 
   const conseiller = () => {
     if (!e) return;

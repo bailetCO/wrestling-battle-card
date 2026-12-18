@@ -19,6 +19,7 @@ import { piloteLigne } from '../duel/pilote-ligne';
 import { acces, relaisPerso } from './amis';
 import { S, app, moiNom, nouvelleGraine } from './commun';
 import { majAffichageMonde } from './monde';
+import { ouvrirPause } from '../pause';
 
 const D = REGLES.combat3d.duel;
 const maintenant = () => performance.now() / 1000;
@@ -38,6 +39,8 @@ export function monProfil(style: StyleDuel): ProfilDuel {
 }
 
 let enCours: { arreter: () => void } | null = null, salleCourante: Salle | null = null;
+// Où l'on revient en quittant le duel : l'écran d'où on l'a ouvert (le Nexus, dans le monde), sinon le Hall.
+let retourDuel = '#hall';
 let style: StyleDuel = 'technicien';
 
 /** Ouvre l'écran du duel éclair en ligne : créer une salle, ou entrer le code d'un ami. */
@@ -45,6 +48,7 @@ export function ouvrirDuelEclair() {
   enCours?.arreter();
   S.tapisLigne = true; // le monde ouvert s'efface, comme pour un combat (ecrans/monde.ts)
   majAffichageMonde();
+  retourDuel = location.hash && location.hash !== '#' ? location.hash : '#hall';
   if (location.hash) history.replaceState(null, '', location.pathname);
   app.innerHTML = '<main class="cp" data-etape="charge"></main>';
   const page = app.querySelector<HTMLElement>('main.cp')!;
@@ -52,14 +56,16 @@ export function ouvrirDuelEclair() {
   const sortir = () => {
     if (ferme) return; ferme = true;
     salle?.fermer(); ecran?.arreter(); enCours = null; S.tapisLigne = false; window.removeEventListener('hashchange', sortir);
-    if (!location.hash) location.hash = '#hall';
+    if (!location.hash) location.hash = retourDuel;
   };
   enCours = { arreter: sortir };
   window.addEventListener('hashchange', sortir);
 
   void charger().then(async (m) => {
     if (ferme) return;
-    ecran = monterDuel(page, { adversaire: 'Ton ami', scene: (c) => m.lancerDuel(c), fin: (f) => salle?.fin(f) });
+    ecran = monterDuel(page, { adversaire: 'Ton ami', scene: (c) => m.lancerDuel(c), fin: (f) => salle?.fin(f),
+      // Le ✕ pendant le duel : la Pause commune (le duel en ligne continue derrière : « Reprendre » referme).
+      pause: (p) => ouvrirPause({ mode: 'Duel éclair', phrase: p.phrase, sortie: { nom: 'Quitter le duel', faire: p.quitter } }) });
     const montrerStyles = ecran.groupe('styles', STYLES_DUEL.map((s) => ({ nom: D.styles[s].nom, valeur: s })), () => style, (s) => { style = s; ecran!.el('phrase').textContent = D.styles[s].phrase; });
     ecran.el('niveaux').hidden = true; ecran.el('nom-niveau').hidden = true;
     const accueil = (message = '') => {
@@ -67,7 +73,7 @@ export function ouvrirDuelEclair() {
       ecran!.carte({ sur: 'Duel éclair · entre amis', titre: 'Cercle de Poussière', texte: message || `Toi contre un ami, chacun sur son téléphone : ${REGLES.combat3d.styles[D.style].victoirePoints} points ou ${D.dureeS} secondes. Sans gain : pour le plaisir.`, bouton: 'Créer une salle', second: 'Rejoindre' });
       ecran!.el('phrase').textContent = D.styles[style].phrase; montrerStyles();
       ecran!.el('extra').hidden = true;
-      ecran!.quitter(sortir, null); // le ✕ : retour au Hall
+      ecran!.quitter(sortir, null); // le ✕ : retour là d'où l'on vient (le Nexus, ou le Hall)
       ecran!.surBouton(() => ouvrir(nouveauCodeTapis(), 'hote'));
       ecran!.surSecond(saisir);
       ecran!.etape('accueil');
@@ -181,7 +187,7 @@ class Salle {
     const jeQuitte = (this.hote ? this.hote.abandon : this.invite!.abandon) === this.moi;
     this.ecran.quitter(null); this.ecran.etape('fin'); this.ecran.dire('');
     this.ecran.carte({ sur: 'Duel éclair · entre amis', titre: perdu ? 'Connexion perdue' : jeQuitte ? 'Duel quitté' : 'Victoire', texte: perdu ? `${this.nomAdverse} ne répond plus : le duel s'arrête là.` : jeQuitte ? 'Tu as quitté le duel.' : `${this.nomAdverse} a quitté le duel.`, bouton: 'Nouvelle salle', second: 'Quitter', regles: false });
-    this.ecran.surBouton(() => this.retour()); this.ecran.surSecond(() => { this.fermer(); location.hash = '#hall'; });
+    this.ecran.surBouton(() => this.retour()); this.ecran.surSecond(() => { this.fermer(); location.hash = retourDuel; });
   }
 
   private quitter() {
@@ -190,7 +196,7 @@ class Salle {
       if (this.hote) { this.hote.quitter(); const m = this.hote.message(t, true); if (m) for (let i = 0; i < 3; i++) this.fil.envoyer(encoderMessageDuel(m)); }
       else { this.invite!.quitter(); const m = encoderMessageDuel(this.invite!.message(t, true)!); for (let i = 0; i < 3; i++) this.fil.envoyer(m); }
     }
-    this.fermer(); location.hash = '#hall';
+    this.fermer(); location.hash = retourDuel;
   }
 
   fermer() { if (this.fini) return; this.fini = true; cancelAnimationFrame(this.image); setTimeout(() => this.fil.fermer(), 500); }

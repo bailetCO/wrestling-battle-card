@@ -11,6 +11,7 @@ import { coachDe } from '../mon-equipe';
 import { S, app, nouvelleGraine } from './commun';
 import { charger, monProfil } from './duel-eclair';
 import { ecranMonde, majAffichageMonde } from './monde';
+import { ouvrirPause } from '../pause';
 
 const D = REGLES.combat3d.duel;
 
@@ -40,6 +41,7 @@ export interface DuelDuMonde {
   prochain: () => { niveau: number; atouts: Atouts; style: StyleDuel; texte: string } | null;
   /** Les gains de la fin du duel ; rend la phrase de la carte de fin. */ fin: (gagne: boolean, e: EtatDuel) => string;
   /** Le bouton pour rentrer (« Retour au club »). */ retour: string;
+  /** Où l'on rentre : le monde par défaut ; l'écran Aventure quand le duel y a été lancé (17/12/2026). */ sortie?: () => void;
 }
 
 let enCours: { arreter: () => void } | null = null;
@@ -61,7 +63,7 @@ export function ouvrirDuelMonde(d: DuelDuMonde) {
     majAffichageMonde();
   };
   // Le retour : on ferme le duel, et le monde revient (déjà là derrière ; sinon, on l'ouvre).
-  const rentrer = () => { sortir(); if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
+  const rentrer = () => { sortir(); if (d.sortie) d.sortie(); else if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
   enCours = { arreter: sortir };
   window.addEventListener('hashchange', sortir);
   void charger().then(async (m) => {
@@ -69,6 +71,8 @@ export function ouvrirDuelMonde(d: DuelDuMonde) {
     const hasard = creerHasard(nouvelleGraine());
     ecran = monterDuel(page, {
       adversaire: d.nom, scene: (c) => m.lancerDuel(c, { decor: d.decor, ...(d.modele ? { adversaire: d.modele } : {}) }), hasard,
+      // Le ✕ pendant le duel : la Pause commune ; « Retour au club » (ou au lieu) reste sur la carte de fin.
+      pause: (p) => ouvrirPause({ mode: `Duel · ${d.nom}`, phrase: p.phrase, sortie: { nom: 'Quitter le duel', faire: p.quitter } }),
       fin: (f: FinDuel) => {
         // Une erreur dans les gains ne doit pas laisser le joueur sans carte de fin (elle est signalée dans la console).
         let texte = '';
