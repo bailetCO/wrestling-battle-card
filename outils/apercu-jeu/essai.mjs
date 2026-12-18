@@ -3499,7 +3499,7 @@ verifier(!(await p.$('.pt-pause')) && (await p.evaluate(() => location.hash)) ==
 
 // Un bouton « Retour » d'une section (adresse de l'accueil) ramène aussi au monde.
 await p.evaluate(() => { location.hash = '#boutique'; }); await pause(1500);
-verifier(await fenetreOuverte(), 'Adresse #boutique : pas dans la fenêtre');
+verifier(await p.$('#app > .pt-boutique'), 'Adresse #boutique : la boutique ne s\'ouvre pas'); // menu Prime Time (0.134.0) : la boutique couchée, en plein écran, plus dans la fenêtre du monde
 await p.evaluate(() => { location.hash = '#'; }); await pause(1200);
 verifier(await p.evaluate(() => location.hash === '#monde' && !document.body.classList.contains('monde-fenetre')), 'Retour (#) : ne ramène pas au monde');
 
