@@ -137,3 +137,7 @@ la lutte olympique (Tapis Libre) et la lutte de plage. Le laamb et le sambo sont
 (« Bientôt jouable », discussion du Tapis Libre). Illustrations des 10 luttes et de la tuile demandées à la session du Mac
 (lot `luttes-du-monde`). **Reste** : l'écran Tapis Libre à 4 cartes (Contre l'ordinateur, Entre amis, Entraînement, Défi du
 jour), le suivi des premiers défis réussis dans l'aventure, les liens des épisodes WATW, puis les écrans par familles.
+
+**Étape D, 2e lot (18/12/2026)** : l'écran Tapis Libre à 4 cartes (`#tapis`, `src/page/ecrans/tapis-accueil.ts`,
+`REGLES.primeTime.tapis`) ; « Entre amis » reste « Bientôt » tant que le Tapis Libre à deux n'existe pas. Illustrations des
+luttes placées au fur et à mesure de leur arrivée (`public/ui/luttes/`, md5 vérifiés).

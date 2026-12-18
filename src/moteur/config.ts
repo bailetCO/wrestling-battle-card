@@ -4718,8 +4718,8 @@ export const REGLES = {
     // dans public/ui/prime-time/. Un nom avec « / » se lit sous public/ui/ ({nom}.webp) ; un nom seul, sous public/ui/fonds/
     // (fonds provisoires des images pas encore livrées : l'entraînement). `noel` : du `du` au `au` (mois-jour), la tuile
     // Événements garde l'illustration du marché de Noël (consigne du lot). `fond` : derrière tout le menu, très sombre.
-    // `tapis` : la grande tuile Tapis Libre ; `luttes` : la tuile Luttes du monde (illustration provisoire en attendant la sienne).
-    images: { aventure: 'prime-time/aventure', enLigne: 'prime-time/en-ligne', tapis: 'prime-time/carte-tapis-libre', luttes: 'prime-time/carte-defis', collection: 'prime-time/collection', boutique: 'prime-time/boutique', evenements: 'prime-time/evenements' },
+    // `tapis` : la grande tuile Tapis Libre ; `luttes` : la tuile Luttes du monde (lot luttes-du-monde, 18/12/2026).
+    images: { aventure: 'prime-time/aventure', enLigne: 'prime-time/en-ligne', tapis: 'prime-time/carte-tapis-libre', luttes: 'prime-time/luttes-du-monde', collection: 'prime-time/collection', boutique: 'prime-time/boutique', evenements: 'prime-time/evenements' },
     noel: { du: '12-01', au: '12-31', images: { evenements: 'evenement-noel' } as Record<string, string> },
     fond: 'prime-time/fond-menu',
     // Les quatre tuiles numérotées, dans l'ordre (01 à 04) ; `ecran` : l'adresse ouverte, ou `action` : ce que fait le menu.
@@ -4922,6 +4922,20 @@ export const REGLES = {
       // le fond du vestiaire ; les vignettes des célébrations sont ui/prime-time/celebration-<id>.webp.
       pied: 'ui/prime-time/pied-{avatar}-{tenue}.webp',
       fond: 'ui/prime-time/fond-mon-lutteur.webp',
+    },
+    // L'écran Tapis Libre (#tapis, étape D, maquette validée par Corentin le 18/12/2026) : quatre cartes comme l'écran Aventure.
+    // « Lutter ▸ » du menu lance le combat tout de suite ; toucher la tuile (ou « Entraînement et défis ▸ ») ouvre cet écran.
+    // `bientot` : la carte est montrée, son bouton éteint (le Tapis Libre à deux n'existe pas encore).
+    tapis: {
+      adresse: '#tapis',
+      titre: 'Tapis Libre',
+      lienMenu: 'Entraînement et défis',
+      cartes: [
+        { id: 'ordi', etiquette: 'Lutte olympique', titre: 'Contre l’ordinateur', ligne: 'Choisis son niveau et tes règles : lutte libre ou Folkstyle', image: 'prime-time/carte-tapis-libre', jouer: 'Lutter' },
+        { id: 'amis', etiquette: 'Bientôt', titre: 'Entre amis', ligne: 'Le Tapis Libre à deux, chacun sur son téléphone', image: 'prime-time/carte-duel-ligne', jouer: 'Bientôt', bientot: true },
+        { id: 'entrainement', etiquette: 'Avec Cocoach', titre: 'Entraînement', ligne: 'Les gestes du combat, pas à pas, avec Cocoach', image: 'prime-time/bande-prises', jouer: 'S’entraîner' },
+        { id: 'defi', etiquette: 'Aujourd’hui', titre: 'Défi du jour', ligne: '', image: 'prime-time/carte-defis', jouer: 'Relever' },
+      ] as readonly { id: 'ordi' | 'amis' | 'entrainement' | 'defi'; etiquette: string; titre: string; ligne: string; image: string; jouer: string; bientot?: boolean }[],
     },
     // Les Luttes du monde (#luttes, validées par Corentin le 18/12/2026 ; maquette https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc).
     // La lutte olympique (Tapis Libre) est le mode par défaut ; chaque lutte traditionnelle aura son gameplay sur le même moteur

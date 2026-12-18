@@ -474,6 +474,10 @@ Maquette : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc. **Remplace** la gr
    titre Barlow 22 px, les chiffres vivants ; toucher la tuile ouvre l'écran En ligne).
 3. **Tuiles numérotées** : **01 Luttes du monde** (cerclée d'orange tant qu'elle est nouvelle), 02 Ma collection, 03 Boutique,
    04 Événements. L'ancienne 04 Entraînement se lance depuis le Tapis Libre.
+- **Écran Tapis Libre** (`#tapis`, couché) : le patron de l'écran Aventure (« ‹ Retour », titre, pièces ; quatre cartes
+  verticales) : **Contre l'ordinateur** (étiquette et bouton « LUTTER ▸ » orange), **Entre amis** (étiquette « BIENTÔT », carte
+  désaturée, bouton éteint), **Entraînement** (« Avec Cocoach », lance l'entraînement guidé), **Défi du jour**. On l'ouvre en
+  touchant la grande tuile du menu ou son lien « Entraînement et défis ▸ » ; « Lutter ▸ » lance le combat sans passer par lui.
 - **Luttes du monde** (`#luttes`, couché) : filtres en gélules (Toutes · Jouables · À découvrir), compteur « 2 / 12 JOUABLES » à
   droite, puis une rangée de cartes verticales qui défile au doigt (illustration plein cadre assombrie par le bas, pays en
   petite étiquette, nom Barlow 22 px, « comment on gagne » en gris ; étiquette d'état en haut à gauche : JOUABLE orange, BIENTÔT
