@@ -4,7 +4,8 @@
 import type { Mode } from '../../moteur/tapis-libre';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { GABARIT_TAPIS } from '../tapis-libre/gabarit';
-import { demarrerTapisLibre } from '../tapis-libre/jeu';
+import { demarrerTapisLibre, type OptionsTapis } from '../tapis-libre/jeu';
+import { reglagesExperience } from '../../moteur/premier-lancement';
 import '../tapis-libre/tapis-libre.css';
 import { S, app } from './commun';
 import { ecranMonde, majAffichageMonde } from './monde';
@@ -26,7 +27,7 @@ export interface AdversaireTapis { modele: string; nom: string; niveau: number; 
  * Ouvre le Tapis Libre par-dessus le monde (`mode` : les règles proposées d'abord ; `contre` : un adversaire choisi ;
  * `retour` : où l'on revient en le quittant, devant le stand par défaut, le menu principal depuis sa tuile Entraînement).
  */
-export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis, retour?: () => void): void {
+export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis, retour?: () => void, guideDirect?: OptionsTapis['guideDirect']): void {
   enCours?.arreter();
   S.tapisLigne = true; // le monde s'efface, comme pour un combat (ecrans/monde.ts)
   majAffichageMonde();
@@ -50,6 +51,8 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
       // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.
       pause: (p) => ouvrirPause({ mode: 'Tapis Libre', reprendre: p.reprendre, sortie: { nom: retour ? 'Quitter le tapis' : 'Retour au stand', faire: rentrer },
         reglages: [{ nom: 'Règles du combat', faire: p.regles }, { nom: 'Recommencer', faire: p.recommencer }] }),
-      ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: contre.fin } : {}) });
+      // Le niveau proposé d'abord : celui de l'adversaire choisi, sinon celui de la réponse du premier lancement.
+      ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: contre.fin } : { niveau: reglagesExperience(S.collection.experienceLutte).niveau }),
+      ...(guideDirect ? { guideDirect: { court: guideDirect.court, fini: () => { sortir(); guideDirect.fini(); } } } : {}) }); // le tapis s'arrête, la page prend la suite
   }, () => rentrer());
 }

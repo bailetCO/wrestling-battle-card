@@ -4789,6 +4789,36 @@ export const REGLES = {
       amis: '{n} ami(s)',
       classements: 'Classements',
     },
+    // Le premier lancement (étape 4, Corentin, 17/12/2026) : une question, puis le premier entraînement guidé du Tapis Libre
+    // avec Cocoach, puis la récompense et le rappel des commandes. Chaque réponse règle le niveau de l'ordinateur proposé
+    // d'abord au Tapis Libre (`niveau` : 0 facile, 1 moyen, 2 difficile) et la longueur des explications de Cocoach
+    // (`court` : la phrase courte de chaque étape). `recompense` : à la fin du premier entraînement (fini ou passé).
+    premier: {
+      adresse: '#premier',
+      modifier: '#experience',
+      question: 'As-tu déjà fait de la lutte ?',
+      sous: 'Cocoach adapte ton entraînement à ta réponse. Tu pourras la changer dans Réglages.',
+      reponses: [
+        { id: 'jamais', titre: 'Jamais', ligne: 'Je découvre la lutte', niveau: 0, court: false },
+        { id: 'fan', titre: 'Je suis fan', ligne: 'Je regarde, je ne lutte pas', niveau: 0, court: false },
+        { id: 'proches', titre: 'Mes proches', ligne: 'De la famille ou des amis luttent', niveau: 0, court: false },
+        { id: 'combat', titre: 'Autre sport de combat', ligne: 'Judo, jiu-jitsu, MMA, boxe…', niveau: 1, court: false },
+        { id: 'lutte', titre: 'J’ai lutté', ligne: 'J’ai pratiqué, j’ai arrêté', niveau: 1, court: true },
+        { id: 'lutteur', titre: 'Je lutte', ligne: 'Je m’entraîne en club', niveau: 2, court: true },
+      ] as readonly { id: 'jamais' | 'fan' | 'proches' | 'combat' | 'lutte' | 'lutteur'; titre: string; ligne: string; niveau: number; court: boolean }[],
+      recompense: { pieces: 50, booster: 'classique' as const, titre: 'Ton premier entraînement' },
+      fin: { sur: 'Premier entraînement', titre: 'Tu es prêt !', bouton: 'On lutte !' },
+      // Le rappel des commandes, à la fin du premier entraînement.
+      commandes: [
+        { geste: 'Pouce gauche', texte: 'Glisse pour te déplacer' },
+        { geste: 'Pré-action', texte: 'Prépare : feinte de loin, tirade de près' },
+        { geste: 'Jambes', texte: 'Attaque aux jambes quand il brille' },
+        { geste: 'Projection', texte: 'Le gros coup, après une pré-action' },
+        { geste: 'Au sol', texte: 'Touche quand le curseur est dans le doré' },
+        { geste: 'Défense', texte: 'Automatique : garde ta barre d’équilibre haute' },
+      ] as readonly { geste: string; texte: string }[],
+      changer: 'Mon expérience de la lutte',
+    },
     // La Pause, la même dans tous les modes (guide § 10).
     pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },
   },

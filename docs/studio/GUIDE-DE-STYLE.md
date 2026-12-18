@@ -395,6 +395,17 @@ Même patron que l'écran Aventure. On l'ouvre par « Jouer en ligne » ou en to
 - Sur le menu, la tuile En ligne remplace « points classés / ta division » par les chiffres vivants dès qu'ils arrivent
   (joueurs en blanc, amis en vert `--pt-ligne`).
 
+### Le premier lancement (`#premier`, étape 4)
+Juste après le pseudo, couché comme le menu.
+- **La question** : en-tête « WBC. », étiquette orange « BIENVENUE, COACH », « AS-TU DÉJÀ FAIT DE LA LUTTE ? » (Barlow 28-42 px),
+  une phrase grise, puis **6 réponses** en grille 3 × 2 (panneau, réponse en Barlow 20 px, une ligne grise 11 px) ; la
+  réponse déjà choisie porte un bord orange de 2 px (quand on la change depuis Réglages : `#experience`, avec « ‹ Menu principal »).
+- **Le premier entraînement** : le Tapis Libre guidé par Cocoach, sans carte d'accueil ; dans sa bulle, « Passer l'étape »
+  à gauche de « Passer le tuto » (mêmes gélules que « Passer »).
+- **La fin** : à gauche, étiquette « PREMIER ENTRAÎNEMENT », « TU ES PRÊT ! », les gains (booster, pièces) en petits panneaux
+  avec leur icône peinte, et le bouton orange « ON LUTTE ! ▸ » ; à droite, le rappel des commandes en 6 panneaux (geste en
+  orange, Barlow 16 px ; une ligne en gris doux).
+
 ### Le bandeau « En direct » : les messages à toucher
 En tête des nouvelles, jusqu'à deux messages qui attendent un geste, repris de l'ancien accueil, par ordre d'importance :
 combat entre amis à reprendre, progression non chargée, cadeau du jour, récompenses à ouvrir, installer le jeu, créer un
@@ -454,3 +465,4 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
 - 17/12/2026 (menu principal) : direction « Prime Time » (§ 10) : couleurs, lettres (Barlow Condensed et Inter rangées dans le jeu), le menu principal, la Pause commune, la petite confirmation et la règle « un seul écran à la fois ». Prime Time deviendra à terme le style de tout le jeu (choix de Corentin).
 - 17/12/2026 (menu principal, étape 2) : l'écran Aventure (4 cartes, rangée des modes de cartes, bande « Les prises »), les messages du bandeau « En direct », la fin de l'ancien accueil des cartes et de la barre du bas (§ 10).
 - 17/12/2026 (menu principal, étape 3) : l'écran En ligne, sa carte « À regarder » (bientôt) et les chiffres vivants (§ 10).
+- 18/12/2026 (menu principal, étape 4) : le premier lancement (question, premier entraînement guidé, fin et rappel des commandes) (§ 10).

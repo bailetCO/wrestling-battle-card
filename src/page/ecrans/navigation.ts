@@ -33,6 +33,7 @@ import { ecranMonde, majAffichageMonde, mondeOuvert, quitterMondeSiBesoin, sorti
 import { ecranMenuPrincipal } from './menu-principal';
 import { ecranAventure } from './aventure';
 import { ecranEnLigne } from './en-ligne';
+import { ecranPremierLancement } from './premier-lancement';
 import { ecranHall, quitterHall } from './hall';
 import { annoncerBeta2 } from './beta2';
 import { REGLES, adresseDuRetour, baseApres, retourAuHall, type Base } from '../../moteur';
@@ -72,12 +73,16 @@ export function route() {
   if (h !== '#hall') quitterHall(); // le Hall d'accueil s'efface dès qu'on demande une autre adresse
   if (h === '#hall' && mondeOuvert()) return ecranHall(); // Hall d'accueil (10/12/2026), avec le monde ouvert
   if (h === '#monde') return ecranMonde(); // monde ouvert, en construction (administrateur et aperçu d'essai)
-  // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
-  if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('carriere'); return ecranCreationPersonnage(); }
+  // Les écrans Prime Time (menu, Aventure, En ligne, premier lancement) passent avant la création de la carte Personnage :
+  // elle vient avec le jeu de cartes, la première fois qu'on en ouvre un écran (Corentin, 17/12/2026, étape 4).
   // Le menu principal « Prime Time » : un seul écran, le monde s'arrête derrière (on retient où était le joueur).
   if (h === REGLES.primeTime.adresse) { sortirDuMonde(); return ecranMenuPrincipal(); }
   if (h === REGLES.primeTime.aventure.adresse) { sortirDuMonde(); return ecranAventure(); } // l'écran Aventure (étape 2)
   if (h === REGLES.primeTime.enLigne.adresse) { sortirDuMonde(); return ecranEnLigne(); } // l'écran En ligne (étape 3)
+  if (h === REGLES.primeTime.premier.adresse) { sortirDuMonde(); return ecranPremierLancement(); } // premier lancement (étape 4)
+  if (h === REGLES.primeTime.premier.modifier) { sortirDuMonde(); return ecranPremierLancement(true); } // la réponse, changée dans Réglages
+  // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
+  if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('carriere'); return ecranCreationPersonnage(); }
   if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)
   if (noterVisite(S.collection, h)) sauver(S.collection); // la tuile ne porte plus « Nouveau »
   if (h === '#amis') { S.ordiEnLigne = false; return ecranAmis(); }

@@ -203,7 +203,7 @@ function brancher(menu: HTMLElement, lesAlertes: Alerte[]): void {
     fenetreNouveautes(aLire.length ? aLire : NOUVEAUTES.slice(0, 3), 'Les dernières nouveautés');
     menu.querySelector('.pt-liens i')?.remove();
   });
-  sur('reglages', () => ouvrirReglages([{ nom: T.coach, faire: () => allerAuMenuPlus() }]));
+  sur('reglages', () => ouvrirReglages([{ nom: P.premier.changer, faire: () => { location.hash = P.premier.modifier; } }, { nom: T.coach, faire: () => allerAuMenuPlus() }]));
   sur('jarvis', () => fenetreJarvis());
   menu.querySelectorAll<HTMLElement>('[data-alerte]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); lesAlertes[Number(b.dataset.alerte)]?.faire(); }));
   menu.querySelectorAll<HTMLElement>('[data-tuile]').forEach((b) => b.addEventListener('click', () => {

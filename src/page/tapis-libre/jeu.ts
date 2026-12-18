@@ -12,7 +12,7 @@ import {
   type Bouton, type Commande, type EtatTapis, type Evenement, type Mode, type Qui,
 } from '../../moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
-import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, type Guide } from '../../moteur/tapis-libre-guide';
+import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
 import { sonsDe } from '../../moteur/tapis-libre-sons';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { jouer, sonFin, vibrer } from '../son';
@@ -34,6 +34,11 @@ export interface OptionsTapis {
    * reçoit de quoi le reprendre, montrer les règles (le combat reste figé jusqu'à leur fermeture) et recommencer.
    */
   pause?: (p: { reprendre: () => void; regles: () => void; recommencer: () => void }) => void;
+  /**
+   * Le premier lancement (17/12/2026) : l'entraînement guidé part tout de suite, sans la carte d'accueil, avec « Passer
+   * l'étape » et « Passer le tuto » ; `court` : les phrases courtes de Cocoach ; `fini` : à la fin du guide (fini ou passé).
+   */
+  guideDirect?: { court: boolean; fini: () => void };
 }
 
 /** Lance le Tapis Libre dans `page` (l'élément `main.tl` de ./gabarit.ts). Rend de quoi l'arrêter (la scène, les écoutes, la boucle). */
@@ -324,11 +329,12 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   /** La bulle de l'entraîneur : la phrase de l'étape, et où l'on en est. */
   function bulle() {
     if (!guide) return;
-    const x = id('guide-texte'); x.textContent = ETAPES[guide.rang].texte; id('guide-rang').textContent = `${guide.rang + 1} / ${ETAPES.length}`;
+    const x = id('guide-texte'); x.textContent = texteEtape(guide.rang, !!o.guideDirect?.court); id('guide-rang').textContent = `${guide.rang + 1} / ${ETAPES.length}`;
     const b = id('guide'); b.classList.remove('montre'); void b.offsetWidth; b.classList.add('montre');
   }
   function finGuide() {
     try { localStorage.setItem(CLE, 'fait'); } catch { /* pas de mémoire : il sera proposé de nouveau */ }
+    if (o.guideDirect) { partie++; guide = null; page.classList.remove('guide'); return o.guideDirect.fini(); } // premier lancement : la page prend la suite
     partie++; accueil('Tu es prêt !', 'Entraînement terminé', 'Prépare, attaque quand il brille, vise le doré au sol, et reste dans le cercle. Choisis ton adversaire.');
   }
 
@@ -375,7 +381,14 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     id('quitter-pause').addEventListener('click', () => { menu.close(); q(); });
   }
   image();
-  void scene.prets().then(() => accueil(), () => accueil());
+  // Premier lancement : l'entraînement guidé part dès que la scène est prête ; ailleurs, la carte d'accueil.
+  const ouvrir = () => (o.guideDirect ? depart(true) : accueil());
+  if (o.guideDirect) {
+    const bEtape = id<HTMLButtonElement>('guide-etape');
+    bEtape.hidden = false; id('guide-passer').textContent = 'Passer le tuto';
+    bEtape.addEventListener('click', () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
+  }
+  void scene.prets().then(ouvrir, ouvrir);
   // Pour les essais (robot, captures) : l'état du combat et la scène.
   Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, hasard: (h: () => number) => { hasard = h; } } });
   return {

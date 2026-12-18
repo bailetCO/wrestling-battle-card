@@ -256,3 +256,6 @@ html.couche .tl.tl-jeu { inset: auto; left: 0; top: 0; }
 .tl-quitter[hidden] { display: none; }
 /* Dans le jeu, le Tapis Libre se joue à l'horizontale : l'écran « Remets ton téléphone droit » (style.css, #tourner) ne le couvre pas. */
 html.tl-ouvert #tourner { display: none !important; }
+/* Premier lancement (17/12/2026) : « Passer l'étape » à gauche de « Passer le tuto », dans la bulle de Cocoach. */
+.tl-guide #guide-etape { right: 118px; }
+.tl-guide #guide-etape[hidden] { display: none; }

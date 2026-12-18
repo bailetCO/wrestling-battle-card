@@ -201,7 +201,8 @@ export function ecranAccueil(message = '') {
     if (location.hash) history.replaceState(null, '', location.pathname);
     // Nouveau joueur (06/12/2026) : Darius cherche du renfort, une période guidée, puis il crée son lutteur.
     // Bêta 2.0 (13/12/2026) : un nouveau joueur va droit dans le monde ouvert, au début de l'histoire (le Hall).
-    location.replace('#monde');
+    // Menu Prime Time, étape 4 (17/12/2026) : d'abord « As-tu déjà fait de la lutte ? » et le premier entraînement guidé.
+    location.replace(R_.primeTime.premier.adresse);
     if (bonus) afficherBandeauTest(bonus);
   });
   app.querySelector<HTMLInputElement>('#pseudo')!.focus();
