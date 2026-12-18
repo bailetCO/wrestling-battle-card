@@ -1487,3 +1487,18 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Robot : pour injecter une sauvegarde, fermer la page d'abord (elle sauvegarde en partant), puis écrire dans
   `addInitScript` d'une nouvelle page, une seule fois (`sessionStorage`). Les photos d'un écran couché se lisent tournées.
 - Pas repris : la bannière d'un événement cadeau en tête de la boîte ; l'écran de fin de combat autour du sachet fermé (étape D).
+
+### 18/12/2026 — Mon lutteur, étape 1 : l'écran (branche claude/mon-lutteur, partie de claude/prime-time-recompenses)
+- Corentin veut refaire la création du lutteur comme un jeu complet : avatar à personnaliser, tenues et célébrations à
+  débloquer par niveaux et quêtes, profil. Maquette validée : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf (5 étapes :
+  écran, apparence, célébrations, piste des déblocages, profil).
+- Étape 1 : `#lutteur` (`src/page/ecrans/lutteur.ts`, règles `src/moteur/casier.ts`, textes `REGLES.primeTime.lutteur`), ouvert par
+  le rond du coach du menu (il menait à `#profil`, qui reste joignable par « Mon compte »). On y range l'existant : personnage
+  lutteur/lutteuse, tenues (aventure, sport, beach), skins des personnes réelles, carte Personnage. Les 3 gestes de victoire du
+  Tapis Libre (`victoire-poings`, `-bras`, `-appel`) sont montrés comme célébrations ; leur choix viendra à l'étape 3.
+- Images : lot `outils/pieces-a-joindre/lots/mon-lutteur.json` (10 images), généré par la session locale du Mac (déjà reçu
+  par JARVIS · Synchronisation avant ma demande), md5 vérifiés, convertis en .webp dans `public/ui/prime-time/`.
+  **Leçon** : écrire à une session du Mac depuis le cloud demande l'accord de Corentin (carte de confiance), une seule fois.
+- Piège : hors du monde, la scène 3D n'est pas lancée, donc `contexteSkins()` ne connaît aucun modèle et ne propose aucun
+  skin. `src/page/noms-modeles.ts` liste les modèles rangés sans charger la 3D.
+- Pas fait : le casier « Mes tenues » du Vestiaire (monde) garde sa fenêtre ; il ouvrira Mon lutteur plus tard.

@@ -125,7 +125,7 @@ export function ecranMenuPrincipal(): void {
       <span class="pt-titre pt-logo">WBC<i>.</i></span><span class="pt-marque">${echap(T.marque)}</span>
       <span class="pt-vide"></span>
       ${htmlAdmin()}${htmlJarvis()}
-      <a class="pt-coach" href="#profil" aria-label="Mon profil"><i>${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</i>${echap(c.coach ?? '')}</a>
+      <a class="pt-coach" href="${REGLES.primeTime.lutteur.adresse}" aria-label="${echap(REGLES.primeTime.lutteur.titre)}"><i>${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</i>${echap(c.coach ?? '')}</a>
       <span class="pt-pieces">${c.dollars ?? 0} <small>pièces</small></span>
     </header>
     <div class="pt-grille">

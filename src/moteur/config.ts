@@ -4877,6 +4877,44 @@ export const REGLES = {
       vide: { cartes: 'Pas de carte cette fois', objets: 'Pas d’objet cette fois', pieces: 'Pas de pièces cette fois' },
       continuer: 'Continuer',
     },
+    // L'écran « Mon lutteur » (#lutteur, étape 1 du chantier « Mon lutteur », maquette validée par Corentin le 18/12/2026) :
+    // couché, 4 onglets. Étape 1 : on y range ce qui existe (personnage, tenues, skins, carte Personnage) ; le teint, les
+    // couleurs (étape 2) et le choix de la célébration (étape 3) arrivent ensuite. Règles : src/moteur/casier.ts.
+    lutteur: {
+      adresse: '#lutteur',
+      titre: 'Mon lutteur',
+      onglets: [
+        { id: 'apparence', nom: 'Apparence' },
+        { id: 'tenues', nom: 'Tenues' },
+        { id: 'celebrations', nom: 'Célébrations' },
+        { id: 'profil', nom: 'Profil' },
+      ],
+      personnage: 'Personnage',
+      avatars: { lutteur: 'Lutteur', lutteuse: 'Lutteuse' },
+      bientotApparence: 'Bientôt : le teint, la coiffure et les couleurs de ton singlet et de tes chaussures.',
+      filtres: { tout: 'Tout', tenues: 'Tenues', personnes: 'Personnes réelles' },
+      conditionSkin: 'Tu as sa carte',
+      porte: 'Porté', gagne: 'Gagné', bloque: 'À gagner', mettre: 'Mettre',
+      aideSkins: 'Un skin de personne réelle se gagne avec une de ses cartes. Il change ton lutteur en 3D dans le monde.',
+      // Les gestes de victoire déjà animés dans le Tapis Libre (src/monde/scene-tapis-libre.ts, VICTOIRES) : les premières célébrations.
+      celebrations: [
+        { id: 'victoire-poings', nom: 'Les poings serrés', texte: 'Les deux poings levés, tu cries ta joie.' },
+        { id: 'victoire-bras', nom: 'Le bras levé', texte: 'Un bras vers le ciel, fier et calme.' },
+        { id: 'victoire-appel', nom: 'L’appel au public', texte: 'Bras ouverts, tu fais lever la salle.' },
+      ],
+      bientotCelebrations: 'Elles jouent à la fin de tes victoires au Tapis Libre. Bientôt, tu choisiras la tienne et tu en gagneras d’autres.',
+      niveau: 'Niveau',
+      objets: 'objets',
+      carte: 'Ma carte Personnage',
+      compte: 'Mon compte',
+      pasDeCarte: 'Pas encore de carte Personnage',
+      victoires: 'avec ta carte Personnage',
+      quete: 'Quête',
+      // Lot « Mon lutteur » (generations/mon-lutteur/, 18/12/2026) : le lutteur en pied par tenue (un skin garde son image),
+      // le fond du vestiaire ; les vignettes des célébrations sont ui/prime-time/celebration-<id>.webp.
+      pied: 'ui/prime-time/pied-{avatar}-{tenue}.webp',
+      fond: 'ui/prime-time/fond-mon-lutteur.webp',
+    },
     // La Pause, la même dans tous les modes (guide § 10).
     pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },
   },

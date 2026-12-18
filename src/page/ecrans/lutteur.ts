@@ -1,0 +1,140 @@
+// L'écran « Mon lutteur » (#lutteur), étape 1 du chantier validé par Corentin le 18/12/2026
+// (maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf). Couché, en Prime Time, 4 onglets : Apparence, Tenues,
+// Célébrations, Profil. On y range ce qui existe déjà : le personnage (lutteur ou lutteuse), ses tenues, les skins des
+// personnes réelles, la carte Personnage. Règles : src/moteur/casier.ts ; textes : REGLES.primeTime.lutteur.
+import { NATIONS, REGLES, compteCasier, filtrerCasier, imageJoueur, imageSkin, objetPorte, objetsCasier, porterSkin, porterTenue,
+  skinPorte, skinsProposes, trouverSkin, type FiltreCasier, type ObjetCasier } from '../../moteur';
+import { lireAvatar } from '../../moteur/monde';
+import { niveauCompte, sauver } from '../collection';
+import { jouer } from '../son';
+import { contexteSkins } from './skins';
+import { NOMS_MODELES_JEU } from '../noms-modeles';
+import { coucherEcran, revenir } from './menu-principal';
+import { S, app, echap, moiNom } from './commun';
+
+const L = REGLES.primeTime.lutteur;
+const IMG = import.meta.env?.BASE_URL ?? './';
+type Onglet = (typeof L.onglets)[number]['id'];
+let onglet: Onglet = 'apparence';
+let filtre: FiltreCasier = 'tout';
+
+const avatar = () => lireAvatar(S.collection.avatar) ?? 'lutteur';
+const ctx = () => contexteSkins(NOMS_MODELES_JEU);
+
+function objets(): ObjetCasier[] {
+  const c = ctx();
+  return objetsCasier(S.collection.tenues, skinsProposes(c), skinPorte(S.collection.skin, c)?.id ?? null);
+}
+
+/** L'image d'un objet : le buste du joueur dans la tenue, ou la personne du skin. */
+function imageObjet(o: ObjetCasier): string {
+  const s = o.skin ? trouverSkin(o.skin) : undefined;
+  return s ? `${IMG}${imageSkin(s)}` : `${IMG}${imageJoueur(avatar(), o.tenue ?? REGLES.tenues.defaut)}`;
+}
+
+// Le lutteur de la scène : en pied quand l'image du lot « Mon lutteur » est livrée, sinon le buste du jeu.
+function sceneLutteur(porte: ObjetCasier | undefined): string {
+  const buste = porte ? imageObjet(porte) : `${IMG}${imageJoueur(avatar(), REGLES.tenues.defaut)}`;
+  const pied = porte?.tenue ? `${IMG}${L.pied.replace('{avatar}', avatar()).replace('{tenue}', porte.tenue)}` : '';
+  return `<img class="pt-ml-perso" src="${pied || buste}" data-repli="${buste}" alt="">`;
+}
+
+function vueApparence(): string {
+  const a = avatar();
+  return `<div class="pt-ml-ligne"><span class="pt-ml-lab">${echap(L.personnage)}</span><div class="pt-ml-choix">
+    ${(['lutteur', 'lutteuse'] as const).map((x) => `<button type="button" class="pt-ml-avatar" aria-pressed="${x === a}" data-avatar="${x}">
+      <img src="${IMG}${imageJoueur(x, REGLES.tenues.defaut)}" alt=""><span>${echap(L.avatars[x])}</span></button>`).join('')}
+  </div></div>
+  <p class="pt-ml-bientot">${echap(L.bientotApparence)}</p>`;
+}
+
+function vueTenues(liste: ObjetCasier[]): string {
+  const f = (['tout', 'tenues', 'personnes'] as const);
+  const nb = (x: FiltreCasier) => filtrerCasier(liste, x).length;
+  return `<div class="pt-ml-filtres" role="group">${f.map((x) => `<button type="button" aria-pressed="${x === filtre}" data-filtre="${x}">${echap(L.filtres[x])} · ${nb(x)}</button>`).join('')}</div>
+  ${filtre === 'personnes' && !nb('personnes') ? `<p class="pt-ml-bientot">${echap(L.aideSkins)}</p>` : ''}
+  <div class="pt-ml-grille">${filtrerCasier(liste, filtre).map((o) => `
+    <button type="button" class="pt-ml-objet ${o.etat}" data-objet="${o.id}" ${o.etat === 'bloque' ? 'aria-disabled="true"' : ''}>
+      <span class="pt-ml-etq">${echap(o.etat === 'porte' ? L.porte : o.etat === 'gagne' ? L.gagne : L.bloque)}</span>
+      <img src="${imageObjet(o)}" alt="">
+      <b>${echap(o.nom)}</b><small>${echap(o.condition)}</small>
+    </button>`).join('')}</div>`;
+}
+
+function vueCelebrations(): string {
+  return `<div class="pt-ml-grille">${L.celebrations.map((c) => `
+    <div class="pt-ml-objet gagne pt-ml-celeb">
+      <img src="${IMG}ui/prime-time/celebration-${c.id}.webp" alt="" data-cache-si-absent>
+      <b>${echap(c.nom)}</b><small>${echap(c.texte)}</small>
+    </div>`).join('')}</div>
+  <p class="pt-ml-bientot">${echap(L.bientotCelebrations)}</p>`;
+}
+
+function vueProfil(): string {
+  const p = S.collection.personnage;
+  const nation = p ? NATIONS.find((n) => n.id === p.nation)?.nom ?? p.nation : '';
+  const ligne = (lab: string, val: string) => `<div class="pt-ml-ligne"><span class="pt-ml-lab">${echap(lab)}</span><b>${echap(val)}</b></div>`;
+  return `${ligne('Pseudo', moiNom())}
+    ${ligne(L.niveau, String(niveauCompte(S.collection)))}
+    ${p ? `${ligne('Nation', nation)}${ligne(L.quete, `${Math.min(p.quete + 1, 25)} / 25`)}${ligne('Victoires', `${p.victoires} ${L.victoires}`)}` : `<p class="pt-ml-bientot">${echap(L.pasDeCarte)}</p>`}
+    <div class="pt-ml-actions">
+      <a class="pt-vif-bouton pt-titre" href="#personnage">${echap(L.carte)} ▸</a>
+      <a class="pt-contour-bouton pt-titre" href="#profil">${echap(L.compte)}</a>
+    </div>`;
+}
+
+export function ecranLutteur(): void {
+  S.partie = null;
+  const liste = objets(), porte = objetPorte(liste), n = compteCasier(liste);
+  const vue = onglet === 'apparence' ? vueApparence() : onglet === 'tenues' ? vueTenues(liste) : onglet === 'celebrations' ? vueCelebrations() : vueProfil();
+  app.innerHTML = `<main class="pt-menu pt-lutteur pt-ecran" aria-label="${echap(L.titre)}">
+    <header class="pt-entete">
+      <button type="button" class="pt-retour-haut" data-ml="retour">‹ Retour</button>
+      <h1 class="pt-titre pt-av-titre">${echap(L.titre)}</h1>
+      <span class="pt-vide"></span>
+      <span class="pt-pieces">${S.collection.dollars ?? 0} <small>pièces</small></span>
+    </header>
+    <div class="pt-ml-corps">
+      <section class="pt-ml-scene" style="--pt-img:url(${IMG}${L.fond})">
+        <div class="pt-ml-haut"><span>${echap(L.niveau)} <b>${niveauCompte(S.collection)}</b></span><span>${n.gagnes} / ${n.total} ${echap(L.objets)}</span></div>
+        ${sceneLutteur(porte)}
+        <p class="pt-titre pt-ml-nom">${echap(moiNom())}</p>
+        <p class="pt-ml-sous">${echap(porte?.nom ?? '')}</p>
+      </section>
+      <section class="pt-ml-droite">
+        <nav class="pt-ml-onglets" role="tablist">${L.onglets.map((o) => `<button type="button" role="tab" aria-selected="${o.id === onglet}" data-onglet="${o.id}">${echap(o.nom)}</button>`).join('')}</nav>
+        <div class="pt-ml-panneau" role="tabpanel">${vue}</div>
+      </section>
+    </div>
+  </main>`;
+  const page = app.querySelector<HTMLElement>('.pt-lutteur')!;
+  // Une image pas encore livrée : le repli (le buste), ou rien.
+  page.querySelectorAll<HTMLImageElement>('img[data-repli]').forEach((img) => img.addEventListener('error', () => { if (img.src !== img.dataset.repli) img.src = img.dataset.repli!; }, { once: true }));
+  page.querySelectorAll<HTMLImageElement>('img[data-cache-si-absent]').forEach((img) => img.addEventListener('error', () => img.remove(), { once: true }));
+  page.querySelector('[data-ml="retour"]')!.addEventListener('click', () => { jouer('clic'); revenir(); });
+  page.querySelectorAll<HTMLElement>('[data-onglet]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); onglet = b.dataset.onglet as Onglet; ecranLutteur(); }));
+  page.querySelectorAll<HTMLElement>('[data-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); filtre = b.dataset.filtre as FiltreCasier; ecranLutteur(); }));
+  page.querySelectorAll<HTMLElement>('[data-avatar]').forEach((b) => b.addEventListener('click', () => {
+    const a = lireAvatar(b.dataset.avatar);
+    if (!a || a === S.collection.avatar) return;
+    S.collection.avatar = a;
+    // Un skin réservé à l'autre personnage n'est plus permis : on retrouve son personnage.
+    const c = ctx();
+    if (S.collection.skin && !skinPorte(S.collection.skin, c)) delete S.collection.skin;
+    sauver(S.collection); jouer('pop'); ecranLutteur();
+  }));
+  page.querySelectorAll<HTMLElement>('[data-objet]').forEach((b) => b.addEventListener('click', () => {
+    const o = liste.find((x) => x.id === b.dataset.objet);
+    if (!o || o.etat !== 'gagne') return;
+    if (o.tenue) {
+      S.collection.tenues = porterTenue(S.collection.tenues, o.tenue).etat;
+      delete S.collection.skin; // mettre une tenue, c'est retrouver son propre personnage
+    } else if (o.skin) {
+      const r = porterSkin(S.collection.skin, o.skin, ctx());
+      if (!r.mis) return;
+      S.collection.skin = r.skin;
+    }
+    sauver(S.collection); jouer('pop'); ecranLutteur();
+  }));
+  coucherEcran(page);
+}

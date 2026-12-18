@@ -442,6 +442,19 @@ QCM de Corentin : les médailles vont avec les pièces ; tout le reste (styles, 
   revenir à la boîte entre deux, puis un seul résumé ; « Continuer » ramène à la page d'avant. Vide : le cadeau, « RIEN À
   OUVRIR », une phrase et « JOUER ▸ ».
 
+### Mon lutteur (`#lutteur`, étape 1, 18/12/2026, maquette validée par Corentin)
+Maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf. On l'ouvre en touchant le rond du coach dans l'en-tête du menu.
+- Couché, en-tête Prime Time (« ‹ Retour », « MON LUTTEUR », pièces). Deux colonnes (0,95 / 2).
+- **À gauche, la scène** : le fond du vestiaire (`fond-mon-lutteur`, assombri par le bas), le lutteur **en pied** dans sa tenue
+  portée (`pied-<lutteur|lutteuse>-<tenue>` ; un skin garde son image), en haut « NIVEAU 1 » (chiffre orange Barlow 22 px) et
+  « 3 / 4 OBJETS », en bas le pseudo (Barlow 24 px) et l'objet porté (gris 11 px).
+- **À droite** : 4 onglets (40 px, l'actif orange) et un panneau qui défile. **Apparence** : lutteur ou lutteuse (deux
+  vignettes rondes, la choisie cerclée d'orange) ; **Tenues** : filtres en gélules blanches (Tout · Tenues · Personnes réelles)
+  et grille de vignettes (étiquette PORTÉ orange, GAGNÉ encre, À GAGNER grisée avec sa condition) ; **Célébrations** : les
+  3 gestes de victoire en vignettes ; **Profil** : lignes étiquette grise / valeur blanche, « MA CARTE PERSONNAGE ▸ » orange
+  et « MON COMPTE » en contour.
+- Ce qui n'est pas encore là s'annonce dans un bandeau panneau clair (« Bientôt : … »).
+
 ### La gélule « Admin » (18/12/2026, choix de Corentin)
 Pour l'administrateur seul, dans l'en-tête du menu, à gauche de JARVIS : même gélule que JARVIS (panneau, 44 px) avec un
 bord orange de 2 px, « ADMIN » (Barlow) et « Tableau de bord » en petit ; elle devient « N photos à vérifier » avec une
