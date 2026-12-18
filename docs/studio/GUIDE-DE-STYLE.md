@@ -406,6 +406,19 @@ Juste après le pseudo, couché comme le menu.
   avec leur icône peinte, et le bouton orange « ON LUTTE ! ▸ » ; à droite, le rappel des commandes en 6 panneaux (geste en
   orange, Barlow 16 px ; une ligne en gris doux).
 
+### La boutique (`#boutique`, étape 5)
+Couchée comme le menu, sur fond nuit uni. En-tête : « ‹ Retour » (à gauche), « BOUTIQUE » (Barlow 900 italique), le solde
+de pièces dans une gélule panneau (à droite).
+- **9 onglets** en rangée : À la une, Offre du jour, Boosters, Objets, Buffs, Pièces, Champions, Mercato, À gagner. Onglet
+  actif : fond blanc, texte nuit ; les autres : panneau, texte blanc (Barlow 900 italique 18 px). Un seul rayon visible à la fois.
+- **À la une** : « LES PLUS POPULAIRES » puis 5 grandes cartes (panneau, étiquette en haut à gauche, visuel de 92 px de haut,
+  titre Barlow 20 px, une ligne grise 11 px, bouton contour blanc avec le prix et l'icône pièce, ou « Voir ▸ »).
+  Les boosters montrent leur vrai sachet peint (61 px de large).
+- **Les autres rayons** : les rayons d'avant (Or & Émail) repeints sous `.pt-boutique` : titre de rayon blanc aligné à gauche,
+  sans ruban, panneaux nuit.
+- **À gagner** : les skins (véhicules, parachutes) en cartes, avec l'endroit où on les gagne ; rien ne s'achète. Un skin déjà
+  gagné le dit (« Gagné ✓ ») et prend un bord vert de 2 px.
+
 ### Le bandeau « En direct » : les messages à toucher
 En tête des nouvelles, jusqu'à deux messages qui attendent un geste, repris de l'ancien accueil, par ordre d'importance :
 combat entre amis à reprendre, progression non chargée, cadeau du jour, récompenses à ouvrir, installer le jeu, créer un
@@ -466,3 +479,4 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
 - 17/12/2026 (menu principal, étape 2) : l'écran Aventure (4 cartes, rangée des modes de cartes, bande « Les prises »), les messages du bandeau « En direct », la fin de l'ancien accueil des cartes et de la barre du bas (§ 10).
 - 17/12/2026 (menu principal, étape 3) : l'écran En ligne, sa carte « À regarder » (bientôt) et les chiffres vivants (§ 10).
 - 18/12/2026 (menu principal, étape 4) : le premier lancement (question, premier entraînement guidé, fin et rappel des commandes) (§ 10).
+- 18/12/2026 (menu principal, étape 5) : la boutique couchée, 9 onglets, « À la une » et « À gagner » (§ 10).

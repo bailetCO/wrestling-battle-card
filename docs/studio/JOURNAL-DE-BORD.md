@@ -1418,3 +1418,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Le Tapis Libre propose d'abord le niveau de la réponse (sauf contre un coach choisi). Les écrans Prime Time passent désormais
   avant la création de la carte Personnage dans `route()`.
 - Pas fait : le niveau des duels (plage, Malik) ne suit pas la réponse : chaque adversaire garde le sien.
+
+### 18/12/2026 — Menu Prime Time, étape 5 : la boutique
+- QCM de Corentin : couchée ; tout refaire ; les skins montrés « à gagner ».
+- `#boutique` (`src/page/ecrans/boutique.ts`) : 9 onglets, « À la une » (offre du jour, boosters rare et épique, pièces, skins),
+  les rayons d'avant repeints en Prime Time, « À gagner » lu dans `REGLES.equipements.objets[].skins`.
+- Les rayons et tous les achats sont sortis de `ecranSocialOuBoutique` (club.ts) : `blocBoosters`, `blocBuffs`, `blocPieces`,
+  `blocChampions`, `blocMercato` et un seul `brancherBoutique(racine, refaire)` ; l'écran Social ne garde que le social.
+- Pièges : `visuelPaquet` renvoie du HTML qui commence par un saut de ligne (tester `trim().startsWith('<')`) ; le `.ruban`
+  d'avant se découpe avec `clip-path` (le neutraliser sous un autre style) ; un robot qui donne des pièces doit le faire
+  après la création de la carte Personnage, puis recharger.
+- Vérifié au robot : achat d'un booster rare (2000 → 1975 pièces, la révélation s'ouvre).

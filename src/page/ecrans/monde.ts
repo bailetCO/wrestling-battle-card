@@ -150,6 +150,7 @@ import { actionDuChoix, auNexus as lieuDuNexus, batimentDeSalle, noterRecent, sa
 import { estStandNexus } from '../../moteur/nexus';
 import { lancerClasseDirect } from './amis';
 import { ouvrirPause } from '../pause';
+import { demanderSection } from './defiler';
 
 interface Ou { lieu: string; x: number; z: number; depuis?: string }
 interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number, dessous?: boolean) => void; amener: (pnj: string, x: number, z: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
@@ -2963,7 +2964,7 @@ function assurerMonde() {
   // « Menus » (17/12/2026, version finale avant le lancement) : la Pause commune, plus l'ancien accueil des cartes par-dessus le monde.
   c.querySelector('[data-menus]')!.addEventListener('click', () => { oterPetite(); ouvrirPause(pauseDuMonde()); });
   c.querySelector('[data-nexus-hall]')!.addEventListener('click', () => { jouer('clic'); oterPetite(); location.hash = '#hall'; }); // le Nexus : retour au Hall
-  c.querySelector('[data-boutique]')!.addEventListener('click', () => ouvrirSection('Boutique', '#boutique'));
+  c.querySelector('[data-boutique]')!.addEventListener('click', () => { demanderSection('.boutique-pieces'); ouvrirSection('Boutique', '#boutique'); }); // le « + » des pièces : l'onglet Pièces
   // COURIR : un appui l'allume (le moindre glissement fait courir, turbo sur la trottinette), un autre l'éteint. Il
   // bascule dès que le doigt le touche, même si l'autre pouce fait déjà marcher le coach (appuiBascule).
   const courir = c.querySelector<HTMLButtonElement>('[data-courir]')!;

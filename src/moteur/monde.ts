@@ -573,7 +573,7 @@ export type AffichageMonde = 'monde' | 'fenetre' | 'plein';
 export function affichageMonde(adresse: string, combat: boolean): AffichageMonde {
   if (combat || adresse === '#hall') return 'plein'; // le Hall d'accueil prend tout l'écran, comme un combat (src/moteur/hall.ts)
   // Le menu principal et les modes de cartes (17/12/2026) : jamais par-dessus le monde, qui s'arrête (un seul écran à la fois).
-  if (adresse === REGLES.primeTime.adresse || adresse === REGLES.primeTime.cartes || adresse === REGLES.primeTime.aventure.adresse || adresse === REGLES.primeTime.enLigne.adresse) return 'plein';
+  if (adresse === REGLES.primeTime.adresse || adresse === REGLES.primeTime.cartes || adresse === REGLES.primeTime.aventure.adresse || adresse === REGLES.primeTime.enLigne.adresse || adresse === REGLES.primeTime.boutique.adresse) return 'plein'; // la boutique aussi (étape 5)
   return adresse === '#monde' || adresse === '' || adresse === '#' ? 'monde' : 'fenetre';
 }
 

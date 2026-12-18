@@ -4819,6 +4819,30 @@ export const REGLES = {
       ] as readonly { geste: string; texte: string }[],
       changer: 'Mon expérience de la lutte',
     },
+    // La boutique (étape 5, Corentin, 17/12/2026 : couchée, refaite en onglets, les skins « à gagner »). Les achats et les
+    // prix ne changent pas (REGLES.economie, boutiqueEuros…). `sections` : une partie demandée par un autre écran (le « + » des
+    // pièces du monde, le stand Nemea…) ouvre son onglet.
+    boutique: {
+      adresse: '#boutique',
+      titre: 'Boutique',
+      onglets: [
+        { id: 'une', nom: 'À la une' },
+        { id: 'jour', nom: 'Offre du jour' },
+        { id: 'boosters', nom: 'Boosters' },
+        { id: 'objets', nom: 'Objets' },
+        { id: 'buffs', nom: 'Buffs' },
+        { id: 'pieces', nom: 'Pièces' },
+        { id: 'champions', nom: 'Champions' },
+        { id: 'mercato', nom: 'Mercato' },
+        { id: 'gagner', nom: 'À gagner' },
+      ] as readonly { id: 'une' | 'jour' | 'boosters' | 'objets' | 'buffs' | 'pieces' | 'champions' | 'mercato' | 'gagner'; nom: string }[],
+      sections: { '.boutique-jour': 'jour', '[data-boutique-objets]': 'objets', 'section.bloc.boutique': 'boosters', '.boutique-buffs': 'buffs', '.boutique-pieces': 'pieces', '.boutique-champions': 'champions', '.boutique-transferts': 'mercato' } as Record<string, string>,
+      populaires: 'Les plus populaires',
+      gagner: 'À gagner',
+      gagnerTexte: 'Ces skins ne s’achètent pas : ils se gagnent dans l’aventure.',
+      gagnerLutteurs: 'Skins de lutteurs : avoir une carte de la personne, puis la choisir au Vestiaire.',
+      gagne: 'Gagné ✓',
+    },
     // La Pause, la même dans tous les modes (guide § 10).
     pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },
   },

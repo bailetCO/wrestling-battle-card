@@ -161,7 +161,7 @@ html.pt-ouvert .bouton-bug { visibility: hidden !important; }
 html.couche .pt-pause-panneau, html.pt-couche .pt-pause-panneau { transform: rotate(90deg); max-height: calc(100vw - 32px); width: min(320px, calc(100dvh - 32px)); }
 /* Menu couché (téléphone debout) : les fenêtres du jeu posées dessus (JARVIS, compte, nouveautés…) se couchent en entier,
    pour se lire dans le même sens que le menu, avec la place de l'écran couché. */
-html.pt-couche body > :is(.voile, .scene-dialogue) { inset: auto; left: 0; top: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
+html.pt-couche body > :is(.voile, .scene-dialogue, .revelation) { inset: auto; left: 0; top: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .pt-pause { animation: none; } }
 
 /* ---------- Le lien « Tous les modes » de la tuile Aventure du menu ---------- */
@@ -238,3 +238,36 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 .pt-pr-commandes li { display: flex; flex-direction: column; gap: 3px; padding: 8px 12px; border-radius: 6px; background: var(--pt-panneau); }
 .pt-pr-commandes b { font-size: 16px; line-height: 1; color: var(--pt-orange); }
 .pt-pr-commandes small { font-size: 11px; color: var(--pt-doux); font-weight: 600; }
+
+/* ---------- La boutique (#boutique, étape 5) : couchée, en onglets ; les rayons d'avant repeints en Prime Time ---------- */
+.pt-bt-onglets { flex: none; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 0 4px; }
+.pt-bt-onglets::-webkit-scrollbar { display: none; }
+.pt-menu .pt-bt-onglets button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 3px; background: var(--pt-panneau); color: var(--pt-doux); font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; white-space: nowrap; }
+.pt-menu .pt-bt-onglets button[aria-selected="true"] { background: #fff; color: var(--pt-encre); }
+.pt-bt-contenu { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.pt-bt-titre { margin: 4px 0 0; font-size: 18px; color: var(--pt-gris); }
+.pt-bt-rangee { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.pt-bt-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pt-bt-carte { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 200px; padding: 10px 12px 12px; border-radius: 6px; background: var(--pt-panneau); overflow: hidden; }
+.pt-bt-carte > img, .pt-bt-paquet { height: 92px; margin-top: 24px; align-self: center; object-fit: contain; display: grid; place-items: center; }
+.pt-bt-paquet .sachet { width: 61px; }
+.pt-bt-carte .pt-etiquettes { position: absolute; top: 8px; left: 10px; }
+.pt-bt-carte h3 { margin: auto 0 0; font-size: 20px; line-height: 1; }
+.pt-bt-carte p { margin: 0; font-size: 11px; color: var(--pt-doux); line-height: 1.3; }
+.pt-bt-carte .pt-contour-bouton { align-self: stretch; justify-content: center; margin-top: 6px; font-size: 16px; gap: 4px; }
+.pt-bt-carte .prix-ico { width: 16px; height: 16px; vertical-align: -2px; }
+.pt-bt-skin.gagne { outline: 2px solid var(--pt-ligne); outline-offset: -2px; }
+.pt-bt-note { margin: 0; font-size: 12px; color: var(--pt-gris); }
+.pt-bt-banniere:empty { display: none; }
+/* Les rayons d'avant, dans la boutique Prime Time : panneaux encre, titres Barlow, prix orange. */
+.pt-boutique .bloc { margin: 0; padding: 12px 14px; border: 0; border-radius: 6px; background: var(--pt-panneau); box-shadow: none; color: #fff; }
+.pt-boutique .bloc h2::before, .pt-boutique .bloc h2::after { content: none; display: none; }
+.pt-boutique .bloc h2, .pt-boutique .bloc h2.ruban { margin: 0 0 8px; padding: 0; width: auto; min-width: 0; clip-path: none; mask: none; transform: none; background: none; border: 0; box-shadow: none; font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; color: #fff; text-shadow: none; text-align: left; }
+.pt-boutique .bloc h3 { font: italic 800 16px/1.1 var(--pt-titre); text-transform: uppercase; color: var(--pt-doux); }
+.pt-boutique .bloc p, .pt-boutique .note { color: var(--pt-doux); font-family: var(--pt-texte); }
+.pt-boutique .prix-bouton { border-radius: 3px; box-shadow: none; text-shadow: none; font: italic 900 16px/1 var(--pt-titre); }
+.pt-boutique .prix-bouton.achat { background: var(--pt-orange); color: var(--pt-encre); border: 0; }
+.pt-boutique .prix-bouton.indispo { background: var(--pt-panneau-2); color: var(--pt-gris); border: 0; }
+.pt-boutique .boutique-offres, .pt-boutique .cartes-jour, .pt-boutique .buffs-offres, .pt-boutique .pieces-offres { display: flex; flex-wrap: wrap; gap: 8px; }
+.pt-boutique .boutique-offre, .pt-boutique .buff-offre, .pt-boutique .pieces-offre { background: var(--pt-panneau-2); border: 0; border-radius: 6px; box-shadow: none; color: #fff; }
+.pt-boutique .alerte, .pt-boutique .succes { margin: 0; padding: 8px 12px; border-radius: 4px; background: var(--pt-panneau-2); font-family: var(--pt-texte); }
