@@ -210,13 +210,14 @@ function rendVol(p,t){
  document.querySelectorAll('.etiq').forEach(e=>e.style.opacity=0);
  const cpt=document.querySelector('#compteur');if(cpt)cpt.style.opacity=0;document.getElementById('fondcarte').style.opacity=1;
  const P=q=>[W/2-cx*s+q.x*s, yc-cy*s+q.y*s], [ax,ay]=P(A), [bx,by]=P(B);
- const mx=(ax+bx)/2, my=Math.min(ay,by)-Math.max(120,Math.hypot(bx-ax,by-ay)*.25);
+ const hA=Math.max(120,Math.hypot(bx-ax,by-ay)*.25), mx=(ax+bx)/2, my=p.arcBas?Math.max(ay,by)+hA*.5:Math.min(ay,by)-hA;   // arcBas : trajet qui creuse vers le bas (bateau par la mer)
  p.vp.setAttribute('d',`M${ax},${ay} Q${mx},${my} ${bx},${by}`);
  const L=p.vp.getTotalLength(), prog=eio(lin(t,p.a+.3,p.b-.4)), pt=p.vp.getPointAtLength(L*prog);
  p.vp.setAttribute('stroke-dasharray',`${L*prog} ${L+10}`);
  const pt2=p.vp.getPointAtLength(Math.min(L,L*prog+3));
  p.av.style.left=pt.x+'px';p.av.style.top=pt.y+'px';
- p.av.style.transform=p.icone?`translate(-50%,-60%) ${pt2.x<pt.x?'scaleX(-1)':''}`:`translate(-50%,-50%) rotate(${Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI+45}deg)`;  // icone (minibus, ferry) : pas de rotationp.av.style.opacity=prog<.99?1:0;
+ p.av.style.transform=p.icone?`translate(-50%,-60%) ${pt2.x<pt.x?'scaleX(-1)':''}`:`translate(-50%,-50%) rotate(${Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI+45}deg)`;  // icone (minibus, ferry) : pas de rotation
+ p.av.style.opacity=p.icone?1-lin(u,.8,.95):(prog<.99?1:0);   // le véhicule s'efface quand l'étiquette d'arrivée apparaît
  p.e1.textContent=(p.nomDe||A.nom).toUpperCase();p.e1.style.left=ax+'px';p.e1.style.top=ay+'px';p.e1.style.opacity=1-lin(u,.5,.7);
  p.e2.textContent=(p.nomVers||B.nom).toUpperCase();p.e2.style.left=bx+'px';p.e2.style.top=by+'px';p.e2.style.opacity=lin(u,.75,.9);
 }

@@ -127,3 +127,5 @@ Sans `format`, rien ne change (hors-série vérifié au pixel près). Les courts
   grisée (une médaille pas encore gagnée). Les classes `pop` et `chute` marchent aussi sur `text` et `rect`.
 - Dans un `vol`, `icone: 'chemin/vers/image.png'` (et `iconeL`, largeur en px) remplace l'avion : un minibus, un
   ferry… L'image ne tourne pas ; elle se retourne quand le trajet va vers la gauche.
+- Dans un `vol` : l'icône s'efface quand l'étiquette d'arrivée apparaît ; `arcBas: true` fait creuser le trajet vers le bas
+  (un bateau qui passe par la mer au lieu de survoler la terre).
