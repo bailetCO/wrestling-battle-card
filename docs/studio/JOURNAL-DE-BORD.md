@@ -1720,3 +1720,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   à l'autre, pour ne pas recharger le modèle ; elle s'arrête à la sortie (écoute `hashchange`).
 - Photo du robot : les bascules en bas cachaient les pieds en mode Entier ; remontées en haut de la scène.
 
+
+- **Le Réflexe dans le Nexus (18/12, demande de Corentin)** : troisième mode du stand du Tapis Libre, cité dans sa fiche et par Darius.
+  Règle nouvelle de la fiche d'un stand : au-delà de trois modes, ils passent en menu glissant (deux visibles et le bord du suivant,
+  `modesGlissants`, `.nx-glisse`). Aucun stand n'a encore quatre modes : la règle est testée, pas encore vue en jeu. Fichiers du Nexus
+  touchés à sa demande (`config.ts` stand et phrase de Darius, `nexus.ts`, `nexus-fiche.ts`, `nexus.css`, `monde.ts` une ligne).
+
+### 18/12/2026 — Menu glissant des stands : deux modes entiers, rien qui dépasse (session Tapis Libre)
+- Corentin, sur photo : les modes restent sur une seule ligne et un mode n'apparaît que s'il est dans la partie affichée ; on fait
+  défiler pour les autres. Le « bord du troisième » qui dépassait est retiré : chaque mode prend la moitié de la ligne (`nexus.css`).
+- Vérifié sur une photo d'essai avec cinq modes fictifs (deux entiers, puis les suivants en glissant). Pas vu sur un vrai iPhone.

@@ -2,7 +2,7 @@
 // du mode (sur-titre or, nom, étiquette, cases de chiffres, texte), un seul bloc de choix du mode, puis le bouton
 // d'action or. Règles : src/moteur/nexus.ts ; styles : src/page/nexus.css. Un mode « Bientôt » est grisé et n'ouvre rien.
 import { REGLES } from '../../moteur/config';
-import { imageStand, lancementNexus, modeDeDepart, modesDuStand, standNexus, standOuvert, type Lancement } from '../../moteur/nexus';
+import { imageStand, lancementNexus, modeDeDepart, modesDuStand, modesGlissants, standNexus, standOuvert, type Lancement } from '../../moteur/nexus';
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 import { echap } from './commun';
@@ -29,7 +29,7 @@ export function htmlFicheNexus(standId: string, choisi: string | null, admin = f
     ${ouvert ? '' : `<span class="nx-bientot">${echap(T.bientot)}</span>`}</div>
     ${s.chiffres.length ? `<div class="nx-chiffres">${s.chiffres.map(([v, n]) => `<div><b>${echap(v)}</b><small>${echap(n)}</small></div>`).join('')}</div>` : ''}
     <p class="nx-texte">${echap(s.texte)}</p>
-    ${modes.length > 1 ? `<div class="nx-modes" role="radiogroup" aria-label="Choisis ton mode">${modes.map((m) => `<button type="button" role="radio" class="nx-mode${m.pret ? '' : ' nx-gris'}" data-nx-mode="${echap(m.mode.id)}" aria-checked="${m.mode.id === choisi}">${echap(m.mode.titre)}${m.pret ? '' : `<small>${echap(T.bientot)}</small>`}</button>`).join('')}</div>` : ''}
+    ${modes.length > 1 ? `<div class="nx-modes${modesGlissants(modes.length) ? ' nx-glisse' : ''}" role="radiogroup" aria-label="Choisis ton mode">${modes.map((m) => `<button type="button" role="radio" class="nx-mode${m.pret ? '' : ' nx-gris'}" data-nx-mode="${echap(m.mode.id)}" aria-checked="${m.mode.id === choisi}">${echap(m.mode.titre)}${m.pret ? '' : `<small>${echap(T.bientot)}</small>`}</button>`).join('')}</div>` : ''}
     <button type="button" class="nx-entrer" data-nx-entrer ${pret ? '' : 'disabled'}>${echap(pret ? T.entrer : T.bientot)}</button>
     ${pret ? '' : `<p class="nx-note">${echap(T.bientotTexte)}</p>`}`;
 }
@@ -49,7 +49,10 @@ export function ouvrirFicheNexus(parent: HTMLElement, standId: string, a: Action
   let choisi = modeDeDepart(standId, admin);
   const fermer = () => { voile.remove(); a.fermer(); };
   const dessiner = () => {
+    const glisse = fiche.querySelector<HTMLElement>('.nx-glisse')?.scrollLeft ?? 0;
     fiche.innerHTML = htmlFicheNexus(standId, choisi, admin);
+    // Le menu glissant garde sa place quand la fiche se redessine.
+    const menu = fiche.querySelector<HTMLElement>('.nx-glisse'); if (menu) menu.scrollLeft = glisse;
     fiche.querySelector('[data-nx-fermer]')?.addEventListener('click', () => { a.son('clic'); fermer(); });
     fiche.querySelectorAll<HTMLElement>('[data-nx-mode]').forEach((b) => b.addEventListener('click', () => { a.son('clic'); choisi = b.dataset.nxMode ?? choisi; dessiner(); }));
     fiche.querySelector('[data-nx-entrer]')?.addEventListener('click', () => {
