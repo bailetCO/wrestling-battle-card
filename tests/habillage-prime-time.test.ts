@@ -57,3 +57,11 @@ test('famille Compétitions : bulle « ? » en contour, pastilles en plaques, po
   assert.match(css, /\.pt-ancien \.podium-tuiles li \{ border-radius: 4px; background: var\(--pt-panneau-2\); box-shadow: inset 0 4px 0 var\(--pod/);
   assert.match(css, /\.pt-ancien \.dt-col i\.moi \{ background: var\(--pt-orange\); \}/);
 });
+
+test('retours iPhone : tuile Aventure sans chevauchement, carte de Mon lutteur entière dans la hauteur', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-milieu \.pt-aventure \.pt-etiquettes \{ position: static; flex-wrap: nowrap; overflow: hidden; \}/);
+  assert.match(css, /\.pt-milieu \.pt-aventure \.pt-ligne-action \{ flex-wrap: nowrap; align-items: center; \}/);
+  assert.match(css, /\.pt-ancien\.perso-ecran > \.fenetre-carte \{ width: min\(290px, calc\(\(100cqh - 92px\) \/ 1\.75\)\); \}/);
+  assert.match(lire('page/ecrans/onglets.ts'), /const PT_SANS_BARRE = \['amis', 'choix', 'fin'\];/);
+});

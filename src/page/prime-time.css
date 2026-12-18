@@ -726,3 +726,31 @@ html.pt-ouvert .annonce-evt .lien { color: var(--pt-doux); font: 600 13px var(--
 .pt-ancien .pastilles-info .pi-rouge { color: #ff8a8f; }
 .pt-ancien .pastilles-info .pi-bleu { color: #9cc8ff; }
 .pt-ancien .pastilles-info .pi-violet { color: #d9bcff; }
+
+/* Retours de Corentin sur iPhone (18/12/2026).
+   1. Menu : la tuile Aventure en cours (titre sur deux lignes, « Reprendre », barre, « Tous les modes ») passait sous ses
+      étiquettes. Étiquettes dans le flux sur une ligne, titre limité à deux lignes, actions sur une seule ligne. */
+.pt-milieu .pt-aventure { justify-content: space-between; }
+.pt-milieu .pt-aventure .pt-etiquettes { position: static; flex-wrap: nowrap; overflow: hidden; }
+.pt-milieu .pt-aventure .pt-etiquettes span { flex: none; white-space: nowrap; }
+.pt-milieu .pt-aventure .pt-etiquettes span:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pt-milieu .pt-aventure .pt-mission { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: .95; }
+.pt-milieu .pt-aventure .pt-ligne-action { flex-wrap: nowrap; align-items: center; }
+.pt-milieu .pt-aventure .pt-contour-bouton { flex: none; padding: 0 12px; }
+.pt-milieu .pt-aventure .pt-barre { flex: 1 1 40px; min-width: 24px; }
+.pt-milieu .pt-aventure .pt-pourcent { flex: none; }
+/* « Tous les modes » au bout de la ligne d'action ; l'avancement devient un filet orange au pied de la tuile (le « % » reste à
+   côté du bouton tant qu'il y a la place : container query sur la tuile). */
+.pt-milieu .pt-aventure { container-type: inline-size; }
+.pt-milieu .pt-aventure .pt-lien-modes { flex: none; margin-left: auto; white-space: nowrap; }
+.pt-milieu .pt-aventure .pt-barre { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; height: 3px; border-radius: 0; }
+@container (max-width: 270px) { .pt-milieu .pt-aventure .pt-pourcent { display: none; } }
+/* 2. Mon lutteur : la carte Personnage (hauteur = 1,6 × largeur) dépassait de l'écran. Elle prend la largeur qui la fait
+      tenir entière dans la hauteur visible, sous l'en-tête (le <main> sert de repère : container-type). */
+.pt-menu.pt-ancien.perso-ecran { container-type: size; grid-template-columns: auto minmax(0, 530px); }
+.pt-ancien.perso-ecran > .fenetre-carte { width: min(290px, calc((100cqh - 92px) / 1.75)); }
+@container (max-width: 230px) {
+  .pt-milieu .pt-aventure .pt-contour-bouton { padding: 0 8px; font-size: 13px; min-height: 36px; }
+  .pt-milieu .pt-aventure .pt-lien-modes { font-size: 11px; }
+  .pt-milieu .pt-aventure .pt-ligne-action { gap: 6px; }
+}
