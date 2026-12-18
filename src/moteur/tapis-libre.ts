@@ -420,7 +420,7 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
     const x = h();
     return contre && x < C.auto.contre * (d.equilibre / C.equilibre.max) ? 'contree' : jambes && x < C.auto.contre + C.auto.ecrasee ? 'ecrasee' : 'bloquee';
   };
-  let version: Version, parfait = false;
+  let version: Version, parfait = false, sansPunir = false;
   if (g.grande) version = 'reussie';
   else if (rx) {
     // Style Réflexe : l'attaque passe si l'autre ne l'a pas défendue. À la main : le bon bouton dans la fenêtre du signal (elle
@@ -435,8 +435,9 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
         else if (r) dire(ev, 'Mauvais bouton', jambes ? 'Contre les jambes : Sprawl' : 'Contre un hanché : Contrôle nuque', 'rouge', o);
         else dire(ev, jambes ? 'Pas de sprawl' : 'Pas de contrôle nuque', `Touche ${nomBon} au signal « Maintenant »`, 'rouge', o);
       }
-      // Sprawler sur un hanché : l'attaquant peut passer dans le dos (la ceinture arrière, 2 points).
-      if (!jambes && r?.id === 'sprawl' && h() < RX.sprawlDos) { g.id = C.boutons.apresTirade; A = ATT[g.id]; }
+      // Sprawler sur un hanché : il est trop bas, le hanché ne part pas ; mais une fois sur deux l'attaquant passe dans son dos
+      // (la ceinture arrière, 2 points). Sinon rien : bloqué, sans punir l'attaquant.
+      if (!jambes && r?.id === 'sprawl' && r.part >= 1 - fen) { if (h() < RX.sprawlDos) { g.id = C.boutons.apresTirade; A = ATT[g.id]; } else { version = 'bloquee'; sansPunir = true; } }
     }
   }
   else if (!r) version = auto(chance);
@@ -447,8 +448,8 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
   let points: Scene['points'] = null, suite: Scene['suite'] = { type: 'debout' };
   if (version === 'reussie') {
     // Folkstyle : toute amenée vaut 3 points ; une projection sur le dos met tout de suite l'autre en danger.
-    const folk = e.mode === 'folk', n = folk ? FK.points.amenee : g.grande ? C.points.grande : A.points;
-    points = { qui: j, n, raison: g.grande ? 'Grande Prise' : A.points >= 4 && !folk ? 'Projection' : 'Amenée au sol', a: 0, faits: false };
+    const folk = e.mode === 'folk', n = folk ? FK.points.amenee : g.grande ? C.points.grande : (rx ? RX.points[g.id] : undefined) ?? A.points;
+    points = { qui: j, n, raison: g.grande ? 'Grande Prise' : rx && g.id === 'double-jambe' ? 'Sur le dos' : A.points >= 4 && !folk ? 'Projection' : 'Amenée au sol', a: 0, faits: false };
     suite = { type: 'sol', dessus: j, ...(folk && (g.grande || A.points >= 4) ? { danger: g.grande ? FK.danger.grandeS : 0 } : {}) };
     a.grande = g.grande ? 0 : Math.min(C.grande.max, a.grande + (jambes ? C.grande.amenee : C.grande.projection));
   } else if (version === 'contree') {
@@ -459,7 +460,7 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
   } else { perdre(a, jambes ? C.equilibre.bloquee : C.equilibre.projectionBloquee); eclat(ev, o, 'bleu'); eclat(ev, j, 'rouge'); }
   d.ouvert = 0; d.ouvertPar = null; d.dos = false;
   // Style Réflexe : une attaque arrêtée se paie, l'attaquant reste ouvert ; une défense parfaite l'ouvre davantage.
-  if (e.mode === 'reflexe' && (version === 'bloquee' || version === 'ecrasee')) {
+  if (e.mode === 'reflexe' && (version === 'bloquee' || version === 'ecrasee') && !sansPunir) {
     a.ouvert = parfait ? RX.puni.parfaitS : RX.puni.ouvertS; a.ouvertPar = null; a.dos = false; a.fige = Math.max(a.fige, RX.puni.figeS); a.repli = RX.puni.repliS;
     if (parfait) { perdre(a, RX.puni.parfaitEquilibre); dire(ev, jambes ? 'Sprawl parfait' : 'Blocage parfait', o === 0 ? 'Il est grand ouvert : attaque !' : '', o === 0 ? 'or' : 'bleu', o); }
     else if (e.manuel[o] && r) dire(ev, 'Défendu', '', o === 0 ? 'or' : 'bleu', o);

@@ -1510,4 +1510,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Point fragile** : les scores montent (autour de 20 à 17 entre un bon joueur et le niveau 2). Le Contrôle jambe, le Contrôle nuque
   et le Matraquage n'ont pas de prise filmée (le contrôle n'a qu'une annonce, le matraquage joue la tête claquée).
 - **À savoir pour l'essai au robot** : une photo prend plus de temps que la fenêtre de défense ; toucher le bouton AVANT la photo.
+- **Troisième retour de Corentin (18/12)** : l'Impact 2 jambes vaut 4 points (l'autre tombe sur le dos) ; et, sur sa suggestion, le
+  Sprawl empêche aussi le Hanché (le défenseur est trop bas), avec le risque que l'attaquant passe dans son dos une fois sur deux.
+  **Effet mesuré par les robots** : avec l'Impact à 4 points, trois Impacts suffisent pour les 10 points d'écart ; les combats durent 1 à
+  2 minutes et finissent presque tous par l'écart. À décider avec lui : monter l'écart, ou laisser ce rythme court.
 

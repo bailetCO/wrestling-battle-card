@@ -108,12 +108,12 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     <ul id="regles-reflexe" hidden>
       <li><b>Le combat.</b> Deux périodes de 2 minutes. 10 points d’écart : victoire tout de suite.</li>
       <li><b>La règle.</b> Une attaque passe si l’autre ne l’a pas défendue. Tout se joue au bon moment.</li>
-      <li><b>Impact 2 jambes.</b> De près comme de loin : 2 points s’il ne sprawle pas. <b>Single leg</b> : pareil, d’un peu plus loin.</li>
+      <li><b>Impact 2 jambes.</b> De près comme de loin : il tombe sur le dos, 4 points, s’il ne sprawle pas. <b>Single leg</b> : 2 points, d’un peu plus loin.</li>
       <li><b>Sprawl.</b> Il attaque tes jambes : touche Sprawl au signal <em class="o">« Maintenant »</em>. Trop tôt, ça ne marche pas.</li>
       <li><b>Sa barre.</b> Plus sa barre d’équilibre est basse, plus son signal est court : il défend mal. Fais-la baisser, puis attaque.</li>
       <li><b>Matraquage et Feinte.</b> Ils font baisser sa barre et allument son signal de sprawl : s’il sprawle, il a mordu.</li>
       <li><b>Contrôle jambe.</b> Tu tiens sa jambe sans le faire tomber : enchaîne avec une attaque aux jambes.</li>
-      <li><b>Contrôle nuque et Hanché.</b> Prends sa nuque, puis Hanché : 4 points. Contre son Hanché : Contrôle nuque au signal.</li>
+      <li><b>Contrôle nuque et Hanché.</b> Prends sa nuque, puis Hanché : 4 points. Contre son Hanché : Contrôle nuque au signal (le Sprawl l’empêche aussi, mais il peut passer dans ton dos).</li>
       <li><b>Attaque arrêtée.</b> Celui qui se fait arrêter reste ouvert un instant et ne peut plus attaquer : à l’autre d’en profiter.</li>
     </ul>
     <ul id="regles-folk" hidden>

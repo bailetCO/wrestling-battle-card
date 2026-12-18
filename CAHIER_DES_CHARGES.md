@@ -3321,10 +3321,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     - **La règle** : une attaque passe si l'autre ne l'a pas défendue. Le joueur défend lui-même, au signal ; l'ordinateur défend
       selon une chance (son niveau, sa barre d'équilibre, s'il est tenu).
     - **Huit boutons toujours là, en arc autour du pouce droit** (demande de Corentin) ; le joystick est fixe :
-      - **Impact 2 jambes** (le plus gros, au coin) : part de près comme de loin (jusqu'à 2,9 m) ; 2 points si l'autre ne sprawle pas ;
+      - **Impact 2 jambes** (le plus gros, au coin) : part de près comme de loin (jusqu'à 2,9 m) ; l'autre tombe sur le dos, **4 points**, s'il ne sprawle pas ;
         plus loin, le jeu répond « Trop loin ».
-      - **Sprawl** : il arrête une attaque aux jambes, touché au signal. Sur un Hanché, il ne l'arrête pas, et une fois sur deux
-        l'attaquant passe dans le dos (ceinture arrière, 2 points).
+      - **Sprawl** : il arrête une attaque aux jambes, touché au signal. Sur un Hanché, touché au signal, il l'empêche aussi (le défenseur
+        est trop bas), sans punir l'attaquant ; mais une fois sur deux celui-ci passe dans le dos (ceinture arrière, 2 points).
       - **Single leg** : la simple jambe, d'un peu plus loin, 2 points.
       - **Contrôle jambe** : on attrape la jambe et on la tient sans faire tomber ; aucun point ; l'autre est tenu 2,2 s, il défend
         moins bien : on enchaîne avec une attaque aux jambes.

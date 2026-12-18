@@ -3748,7 +3748,8 @@ export const REGLES = {
       //   arrête l'attaque (Sprawl contre les jambes, Contrôle nuque contre le hanché). La fenêtre dure `fenetreS` à l'équilibre
       //   plein et rétrécit quand la barre baisse (jusqu'à `fenetreMin` × la fenêtre, barre vide) : on fait baisser sa barre,
       //   puis on attaque. Dans la dernière part `parfait` de la fenêtre : défense parfaite, l'attaquant est grand ouvert.
-      //   Sprawler sur un hanché : une fois sur `sprawlDos`, l'attaquant passe dans le dos (ceinture arrière) ; sinon le hanché passe.
+      //   Sprawler sur un hanché (Corentin, 18/12) : le hanché ne part pas, le défenseur est trop bas ; mais une fois sur `sprawlDos`,
+      //   l'attaquant passe dans son dos (ceinture arrière). Le Contrôle nuque, lui, bloque net et punit l'attaquant.
       // - L'ordinateur (défense automatique) défend avec la chance `auto.base` × sa défense ÷ l'attaque de l'autre, × sa barre (de
       //   `auto.min` barre vide à 1 barre pleine), × `auto.ouvert` s'il est contrôlé ou ouvert ; figé, il ne défend pas.
       // - L'Impact 2 jambes part de près comme de loin (`impactM` : sa portée) ; plus loin, le jeu répond « Trop loin ».
@@ -3768,6 +3769,8 @@ export const REGLES = {
       reflexe: {
         periodesS: [120, 120], ecart: 10, sol: false, reboursS: 3,
         elan: 1.5, fenetreS: 0.45, fenetreMin: 0.4, parfait: 0.4, sprawlDos: 0.5, impactM: 2.9, seuilBas: 60, erreurS: 0.8, contactM: 1.25,
+        // Les points propres à ce style : l'Impact 2 jambes renverse l'autre sur le dos, 4 points (Corentin, 18/12/2026).
+        points: { 'double-jambe': 4 } as Record<string, number>,
         auto: { base: 0.62, min: 0.3, ouvert: 0.5, max: 0.92 },
         puni: { ouvertS: 1.9, figeS: 0.3, repliS: 1.9, parfaitS: 2.6, parfaitEquilibre: -20, punit: [2, 10, 18], controleRate: 0.7 },
         // L'ordinateur attaque moins souvent aux petits niveaux : ici, une attaque non défendue marque toujours.
