@@ -136,6 +136,7 @@ export function ecranMenuPrincipal(): void {
         <p class="pt-phrase">${echap(T.tapisPhrase)}</p>
         <div class="pt-ligne-action">
           <button type="button" class="pt-titre pt-vif-bouton" data-pt="tapis">${echap(T.lutter)} ▸</button>
+          <button type="button" class="pt-lien-modes" data-pt="tapis-ecran">${echap(REGLES.primeTime.tapis.lienMenu)} ▸</button>
         </div>
       </section>
       <div class="pt-milieu">
@@ -211,8 +212,9 @@ function htmlJarvis(): string {
 function brancher(menu: HTMLElement, lesAlertes: Alerte[]): void {
   const sur = (q: string, f: () => void) => menu.querySelector(`[data-pt="${q}"]`)?.addEventListener('click', () => { jouer('clic'); f(); });
   sur('tapis', () => ouvrirTapisLibre('libre', undefined, ouvrirMenuPrincipal));
-  // Toucher la grande tuile Tapis Libre ailleurs que sur son bouton : le combat aussi (le mode par défaut).
-  menu.querySelector('.pt-tapis')?.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button')) { jouer('clic'); ouvrirTapisLibre('libre', undefined, ouvrirMenuPrincipal); } });
+  // « Entraînement et défis ▸ », ou toucher la grande tuile ailleurs que sur ses boutons : l'écran Tapis Libre (4 cartes).
+  sur('tapis-ecran', () => { location.hash = REGLES.primeTime.tapis.adresse; });
+  menu.querySelector('.pt-tapis')?.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button')) { jouer('clic'); location.hash = REGLES.primeTime.tapis.adresse; } });
   sur('aventure', () => reprendreAventure());
   sur('modes', () => { location.hash = P.aventure.adresse; });
   // Toucher la grande tuile ailleurs que sur ses boutons : l'écran Aventure (tous les modes).

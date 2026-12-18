@@ -1531,3 +1531,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Piège : une classe CSS nue (`.bientot`) existait déjà dans style.css : préfixer toujours les classes d'un nouvel écran.
 - Lot d'images `luttes-du-monde` (11) demandé à la session du Mac. Une autre discussion travaille le Tapis Libre (branche
   `claude/mode-tapis-libre`, style Réflexe) : elle touche aussi config.ts, le guide et le journal.
+
+### 18/12/2026 — Prime Time partout, étape D (2e lot) : l'écran Tapis Libre et les premières illustrations des luttes
+- La demande n° 280 (étape C, B, D 1er lot, Mon lutteur) est fusionnée par Claude à la demande de Corentin ; « Publier le
+  jeu » a réussi (version de test 0.134.2). Le site du jeu n'est pas joignable depuis le conteneur cloud : faire vérifier
+  `test/version.json` par Corentin.
+- `#tapis` : quatre cartes sur le patron de l'écran Aventure ; l'entraînement guidé part tout de suite (`guideDirect`).
+- Lot `luttes-du-monde` : généré par la session du Mac, poussé une image à la fois par la session de synchronisation ; md5
+  comparés à ceux annoncés avant de convertir (6 sur 11 placées ce jour-là).

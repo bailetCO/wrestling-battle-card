@@ -4923,6 +4923,20 @@ export const REGLES = {
       pied: 'ui/prime-time/pied-{avatar}-{tenue}.webp',
       fond: 'ui/prime-time/fond-mon-lutteur.webp',
     },
+    // L'écran Tapis Libre (#tapis, étape D, maquette validée par Corentin le 18/12/2026) : quatre cartes comme l'écran Aventure.
+    // « Lutter ▸ » du menu lance le combat tout de suite ; toucher la tuile (ou « Entraînement et défis ▸ ») ouvre cet écran.
+    // `bientot` : la carte est montrée, son bouton éteint (le Tapis Libre à deux n'existe pas encore).
+    tapis: {
+      adresse: '#tapis',
+      titre: 'Tapis Libre',
+      lienMenu: 'Entraînement et défis',
+      cartes: [
+        { id: 'ordi', etiquette: 'Lutte olympique', titre: 'Contre l’ordinateur', ligne: 'Choisis son niveau et tes règles : lutte libre ou Folkstyle', image: 'prime-time/carte-tapis-libre', jouer: 'Lutter' },
+        { id: 'amis', etiquette: 'Bientôt', titre: 'Entre amis', ligne: 'Le Tapis Libre à deux, chacun sur son téléphone', image: 'prime-time/carte-duel-ligne', jouer: 'Bientôt', bientot: true },
+        { id: 'entrainement', etiquette: 'Avec Cocoach', titre: 'Entraînement', ligne: 'Les gestes du combat, pas à pas, avec Cocoach', image: 'prime-time/bande-prises', jouer: 'S’entraîner' },
+        { id: 'defi', etiquette: 'Aujourd’hui', titre: 'Défi du jour', ligne: '', image: 'prime-time/carte-defis', jouer: 'Relever' },
+      ] as readonly { id: 'ordi' | 'amis' | 'entrainement' | 'defi'; etiquette: string; titre: string; ligne: string; image: string; jouer: string; bientot?: boolean }[],
+    },
     // Les Luttes du monde (#luttes, validées par Corentin le 18/12/2026 ; maquette https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc).
     // La lutte olympique (Tapis Libre) est le mode par défaut ; chaque lutte traditionnelle aura son gameplay sur le même moteur
     // (discussion du Tapis Libre). `acces` : 'jeu' déjà jouable ; 'depart' jouable dès le début, gratuitement (laamb et sambo,

@@ -43,3 +43,15 @@ test('le menu : Tapis Libre en grande tuile (seul bouton orange), Luttes du mond
   assert.match(lire('page/ecrans/navigation.ts'), /REGLES\.primeTime\.luttes\.adresse\) return ecranLuttes\(\)/);
   assert.match(lire('page/ecrans/luttes.ts'), /coucherEcran\(page\)/);
 });
+
+test('l’écran Tapis Libre : quatre cartes, Contre l’ordinateur en orange, Entre amis bientôt', () => {
+  const TL = REGLES.primeTime.tapis;
+  assert.equal(TL.adresse, '#tapis');
+  assert.deepEqual(TL.cartes.map((c) => c.id), ['ordi', 'amis', 'entrainement', 'defi']);
+  assert.equal(TL.cartes.find((c) => c.id === 'amis')?.bientot, true, 'le Tapis Libre à deux n’existe pas encore');
+  const page = lire('page/ecrans/tapis-accueil.ts');
+  assert.match(page, /coucherEcran\(page\)/);
+  assert.match(page, /id === 'entrainement'\) return ouvrirTapisLibre\('libre', undefined, revenirTapis, \{ court: false/, 'l’entraînement guidé part tout de suite');
+  assert.match(lire('page/ecrans/navigation.ts'), /REGLES\.primeTime\.tapis\.adresse\) return ecranTapis\(\)/);
+  assert.match(lire('page/ecrans/menu-principal.ts'), /data-pt="tapis-ecran"/, 'le menu mène à l’écran Tapis Libre');
+});
