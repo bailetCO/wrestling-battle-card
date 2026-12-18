@@ -143,3 +143,9 @@ test('Illustrations du lot (18/12/2026) : chemin, fond du menu, bandes, et le ma
   assert.equal(imageTuile('evenements', '2027-01-05'), 'prime-time/evenements');
   assert.equal(imageTuile('aventure', '2026-12-18'), 'prime-time/aventure');
 });
+
+test('Illustrations du groupe 4 (18/12/2026) : bannière de la boutique, fonds du premier lancement', () => {
+  const P = REGLES.primeTime;
+  for (const nom of [P.boutique.banniere.image, P.premier.image, P.premier.imageFin])
+    assert.ok(readFileSync(new URL(`../public/${cheminImage(nom)}`, import.meta.url)).length > 0, nom);
+});

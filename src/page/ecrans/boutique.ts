@@ -3,6 +3,7 @@
 // Pièces, Champions, Mercato, À gagner. Les rayons et leurs achats sont ceux d'avant (club.ts : blocBoosters…, brancherBoutique) :
 // mêmes prix, mêmes vérifications. Textes : REGLES.primeTime.boutique.
 import { REGLES } from '../../moteur/config';
+import { cheminImage } from '../../moteur/menu-principal';
 import { jouer } from '../son';
 import { S, app, echap } from './commun';
 import { blocBoosters, blocBoostersBeach, blocBoutiqueDuJour, blocBuffs, blocChampions, blocMercato, blocPieces, brancherBoutique } from './club';
@@ -64,6 +65,11 @@ function contenu(o: Onglet): string {
   const jour = jourDe();
   switch (o) {
     case 'une': return `<div data-boutique-noel class="pt-bt-banniere"></div>
+      <section class="pt-bt-une" style="--pt-img:url(${IMG}${cheminImage(B.banniere.image)})" aria-label="${echap(B.banniere.titre)}">
+        <div class="pt-etiquettes"><span class="pt-vif">${echap(B.banniere.etiquette)}</span></div>
+        <h2 class="pt-titre">${echap(B.banniere.titre)}</h2><p>${echap(B.banniere.ligne)}</p>
+        <button type="button" class="pt-titre pt-vif-bouton" data-bt-onglet="boosters">${echap(B.banniere.bouton)} ▸</button>
+      </section>
       <h2 class="pt-titre pt-bt-titre">${echap(B.populaires)}</h2><div class="pt-bt-rangee">${populaires()}</div>`;
     case 'jour': return blocBoutiqueDuJour();
     case 'boosters': return blocBoosters() + blocBoostersBeach(jour);

@@ -1444,3 +1444,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Complément (même jour) : carte-duel-ligne, carte-nexus et carte-direct arrivées et placées (Duel éclair, Nexus WBC,
   À regarder) ; l'écran En ligne est entièrement illustré. `carte-duel` (duel contre Malik) n'a plus de place : non gardée
   dans le jeu. Reste le groupe 4 (banniere-boutique, premier-lancement, premier-match).
+
+### 18/12/2026 — Menu Prime Time : le lot d'illustrations est complet (groupe 4)
+- banniere-boutique, premier-lancement et premier-match reçues (md5 conformes) et placées : une bannière en tête de
+  « À la une » (cachée quand le Marché de Noël est ouvert, par CSS : `.pt-bt-banniere:not(:empty) + .pt-bt-une`), Darius
+  derrière la question du premier lancement, Cocoach derrière l’écran de fin. 20 des 21 images du lot sont dans le jeu
+  (`carte-duel` n’a plus de place).
+- Piège : un bloc dans une colonne flexible qui défile se fait écraser (`flex-shrink`) et son haut est coupé par
+  `overflow: hidden` : lui donner `flex: none`.

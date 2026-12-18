@@ -264,6 +264,13 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 .pt-bt-skin.gagne { outline: 2px solid var(--pt-ligne); outline-offset: -2px; }
 .pt-bt-note { margin: 0; font-size: 12px; color: var(--pt-gris); }
 .pt-bt-banniere:empty { display: none; }
+.pt-bt-banniere:not(:empty) + .pt-bt-une { display: none; } /* le Marché de Noël ouvert prend la place de la bannière */
+.pt-bt-une { flex: none; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 4px; min-height: 128px; margin-bottom: 10px; padding: 12px 16px; border-radius: 6px; overflow: hidden;
+  background: linear-gradient(90deg, rgba(10, 14, 23, .95) 0%, rgba(10, 14, 23, .7) 38%, rgba(10, 14, 23, 0) 70%), var(--pt-img) right 35% / cover no-repeat, var(--pt-panneau); }
+.pt-bt-une .pt-etiquettes { position: static; margin-bottom: 2px; }
+.pt-bt-une h2 { margin: 0; font-size: 26px; line-height: 1; }
+.pt-bt-une p { margin: 0; max-width: 60%; font-size: 12px; color: var(--pt-doux); }
+.pt-bt-une .pt-vif-bouton { margin-top: 4px; min-height: 36px; font-size: 15px; }
 /* Les rayons d'avant, dans la boutique Prime Time : panneaux encre, titres Barlow, prix orange. */
 .pt-boutique .bloc { margin: 0; padding: 12px 14px; border: 0; border-radius: 6px; background: var(--pt-panneau); box-shadow: none; color: #fff; }
 .pt-boutique .bloc h2::before, .pt-boutique .bloc h2::after { content: none; display: none; }
@@ -276,3 +283,6 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 .pt-boutique .boutique-offres, .pt-boutique .cartes-jour, .pt-boutique .buffs-offres, .pt-boutique .pieces-offres { display: flex; flex-wrap: wrap; gap: 8px; }
 .pt-boutique .boutique-offre, .pt-boutique .buff-offre, .pt-boutique .pieces-offre { background: var(--pt-panneau-2); border: 0; border-radius: 6px; box-shadow: none; color: #fff; }
 .pt-boutique .alerte, .pt-boutique .succes { margin: 0; padding: 8px 12px; border-radius: 4px; background: var(--pt-panneau-2); font-family: var(--pt-texte); }
+
+/* Fond illustré d'un écran entier (premier lancement, 18/12/2026) : l'image à droite, le texte sur la gauche assombrie. */
+.pt-fond-image { background: linear-gradient(90deg, rgba(10, 14, 23, .94) 0%, rgba(10, 14, 23, .74) 40%, rgba(10, 14, 23, .35) 100%), linear-gradient(0deg, rgba(10, 14, 23, .85), rgba(10, 14, 23, 0) 50%), var(--pt-fond) right var(--pt-fond-y, center) / cover no-repeat, var(--pt-encre); }
