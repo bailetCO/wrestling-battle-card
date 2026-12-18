@@ -157,3 +157,23 @@ de quête en panneaux sobres (bord orange pour celle en cours, boutons « Aller 
 repeints ; Pass : bannière à hauteur fixe (elle passait sous les récompenses), diamants et rangée du pass en orange, onglets
 repeints ; saison verrouillée centrée. Correction commune : les rangées d'un ancien écran gardent la hauteur de leur contenu
 (`grid-auto-rows: max-content`), sinon les blocs qui défilent ou rognent s'écrasaient.
+
+**Famille Ensemble (18/12/2026, branche `claude/prime-time-ensemble`)** : « Combat entre amis » (`#amis`) habillé : il affichait
+« Remets ton téléphone droit » à l'horizontale (onglets.ts, `PT_SANS_BARRE`) ; son en-tête rangé comme les autres ; club, pôle,
+social repeints (rubans et jauges dorés devenus titres et jauges orange, pour tous les anciens écrans). Contrôle au robot : 16
+écrans descendus tout en bas, à l'horizontale et couchés, rien de coupé. **Restent bloqués à l'horizontale**, pour la famille
+Combat de cartes : les écrans de choix avant combat (`#rapide`, `#arene`, `main.choix`) et la salle d'attente entre amis
+(`S.mode === 'ligne'`). Le pôle ouvert n'a pas pu être photographié (il faut un compte connecté) : à voir sur iPhone.
+
+**Famille Compétitions (18/12/2026, branche `claude/prime-time-competitions`)** : bulle « ? » en rond à contour, pastilles
+d'information en plaques à liseré de couleur, podium des tournois en panneaux à liseré (or, argent, bronze), double tableau en
+barres plates (le joueur en orange, la finale en blanc). Robot : 20 écrans × 2 sens, rien de coupé. Tournoi de Noël et D1 par
+équipe demandent le serveur : non photographiés ouverts (à voir sur iPhone).
+
+**Décision du 18/12/2026 (Corentin, maquette https://claude.ai/artifact/7eXcS4VoinzjqTnmCBZr88) : combat en ligne, plan B
+« garder et mettre à jour ».** Le combat de cartes en ligne (classé, salles entre amis, invitations, bouton ⚔️ Défier, classement
+« En ligne », quêtes en ligne) **reste en place** tant que son remplaçant n'existe pas. Le jour où le Tapis Libre à deux est prêt
+(codé par cette discussion, après Prime Time), chaque porte bascule dessus : « Entre amis » avec son personnage, le style choisi
+parmi ceux **débloqués par le créateur de la salle** ; le classé avec son personnage **en lutte olympique** ; classement, quêtes
+(histoire Argent, Or, Entre amis ; quête du jour ; événements Noël, Néméa, Beach, pôle) et invitations comptent alors le nouveau
+combat ; les choix de cartes (« Avec nos collections », « Cartes de base ») disparaissent ce jour-là, en une fois.

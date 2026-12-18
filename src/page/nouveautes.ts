@@ -2,11 +2,38 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.134.5';
+export const VERSION = '0.135.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.135.0',
+    date: '2026-12-18',
+    lignes: [
+      'Tapis Libre : un troisième style de combat, le Réflexe. Huit boutons, et tu défends toi-même au signal « Maintenant ».',
+      'Fais baisser la barre de ton adversaire, puis attaque : Impact 2 jambes, Single leg, Hanché. 10 points pour une période, 2 périodes sur 3.',
+      'Treize niveaux d’ordinateur, de 0 à 12, et le glossaire « Prises » pour essayer chaque bouton contre un partenaire.',
+      'En option : le sol aux boutons (Échapper, Switch, Bascule…) et le tombé à tenir au joystick.',
+      'Tous les combats du Tapis Libre sont plus fluides : l’attaquant fonce vraiment, la caméra reste stable.',
+    ],
+  },
+  {
+    version: '0.134.7',
+    date: '2026-12-18',
+    lignes: [
+      'Tournois, classements et challenges passent au nouveau style.',
+      'Le podium, le tableau du tournoi et les bulles d’aide « ? » sont redessinés.',
+    ],
+  },
+  {
+    version: '0.134.6',
+    date: '2026-12-18',
+    lignes: [
+      'Combat entre amis s’ouvre aussi à l’horizontale, au nouveau style.',
+      'Mon Club, le pôle et le Social passent au nouveau style.',
+    ],
+  },
   {
     version: '0.134.5',
     date: '2026-12-18',
