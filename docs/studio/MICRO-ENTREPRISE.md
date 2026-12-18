@@ -57,7 +57,8 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
 - [x] Date de création : **janvier 2027** (décision de Corentin, 18/12/2026). Demander à la CEM si la CFAE 2027 est due
   dès le 31 mars 2027 ou seulement l'année suivante.
 - [ ] Prendre rendez-vous à la **CEM** et à la **CPS** (questions en partie 5).
-- [ ] Adresse professionnelle : Corentin pense utiliser **son logement lié à son emploi** (adresse gardée hors du dépôt).
+- [ ] Adresse professionnelle : **choix fait** (18/12/2026), le logement lié à son emploi (adresse gardée hors du dépôt),
+  avec l'**accord écrit de l'employeur** à obtenir (modèle de lettre en annexe A).
   Possible pour un entrepreneur individuel, mais : (1) si le logement est fourni ou loué par l'employeur, demander son
   **accord écrit** ; (2) l'adresse sera **publique** (répertoire des entreprises, App Store, Google Play, mentions
   légales du jeu) ; (3) en quittant cet emploi, il faudra déclarer un changement d'adresse partout. Alternative :
@@ -154,6 +155,22 @@ adresse professionnelle, e-mail et téléphone de contact, formule TVA exacte (v
 
 La discussion du jeu qui s'en charge remplace les « [À COMPLÉTER] » des mentions légales et des CGV (un test bloque
 tant qu'il en reste) : voir `A_FAIRE.md`, ligne « Avant les vrais paiements ». Ensuite seulement : paiements réels.
+
+## Annexe A : modèle d'accord de l'employeur pour l'adresse
+
+À recopier sur papier libre (ou dans un e-mail), signé par l'employeur, à garder avec ses papiers (pas dans le dépôt).
+Le donner si la CEM le demande au moment de l'inscription.
+
+> Je soussigné(e) [NOM, PRÉNOM DE L'EMPLOYEUR], [qualité : propriétaire / locataire / gérant de la société NOM],
+> autorise [NOM, PRÉNOM DE CORENTIN] à déclarer l'adresse [ADRESSE DU LOGEMENT] comme adresse de son entreprise
+> individuelle (micro-entreprise), pour la création et la vente du jeu Wrestling Battle Card.
+> Cette autorisation vaut tant qu'il occupe ce logement. Je suis informé(e) que cette adresse sera publique
+> (répertoire des entreprises, boutiques d'applications, site du jeu).
+>
+> Fait à Saint-Barthélemy, le [DATE].     Signature :
+
+Joindre la copie d'une pièce d'identité de l'employeur et, si le logement est loué, vérifier que le bail ne l'interdit
+pas (sinon l'accord du propriétaire est aussi nécessaire).
 
 ## 7. Sources
 
