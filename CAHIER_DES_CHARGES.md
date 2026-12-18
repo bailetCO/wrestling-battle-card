@@ -3442,3 +3442,11 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     `tapis-libre-robots.ts` (`npx tsx scripts/tapis-libre.ts`), chiffres : `REGLES.combat3d.tapisLibre`.
 
 - **Combat en ligne : garder et mettre à jour** (Corentin, 18/12/2026) : le combat de cartes en ligne (classé, salles entre amis, invitations, bouton ⚔️ Défier, classement « En ligne », quêtes en ligne) **reste en place** tant que son remplaçant n'existe pas. Le jour où le Tapis Libre à deux est prêt (codé par cette discussion, après Prime Time), chaque porte bascule dessus : « Entre amis » avec son personnage, le style choisi parmi ceux **débloqués par le créateur de la salle** ; le classé avec son personnage **en lutte olympique** ; classement, quêtes (histoire Argent, Or, Entre amis ; quête du jour ; événements Noël, Néméa, Beach, pôle) et invitations comptent alors le nouveau combat ; les choix de cartes (« Avec nos collections », « Cartes de base ») disparaissent ce jour-là, en une fois. 
+
+- **Mon lutteur, étape 2 : le casier** (Corentin, 18/12/2026). Onglet Tenues : filtres Tout, Tenues, Personnes réelles,
+  ★ Favoris ; bascule « Possédé / Tout » (Possédé : seulement ce qui est gagné) ; l'objet porté a sa coche « ✓ Porté » ;
+  une étoile sur chaque objet gagné le met en favori (les favoris passent en tête du casier ; un objet à gagner ne peut pas
+  être favori) ; un onglet vide dit pourquoi et propose la Boutique (sauf Favoris). Les favoris sont gardés dans la
+  sauvegarde (`casierFavoris`, 60 au plus). Le casier « Mes tenues » du Vestiaire du monde ouvre cet écran sur l'onglet
+  Tenues ; « Retour au Vestiaire » y ramène.
+

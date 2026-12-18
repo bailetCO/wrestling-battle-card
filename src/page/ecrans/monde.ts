@@ -74,9 +74,9 @@ import { raccourciDarius } from '../../moteur/parachute';
 import { partager, type Moment } from '../partage';
 import { NOM_RARETE } from '../carte';
 import { gradeDe, nbExemplaires, niveauCompte } from '../collection';
-import { imageSkin, skinPorte, skinsProposes } from '../../moteur';
-import { contexteSkins, habillerPourLeLieu, mettreSkin, modeleJoueurAuDepart, noterSceneSkins } from './skins';
-import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
+import { ouvrirLutteurDepuisVestiaire } from './lutteur';
+import { habillerPourLeLieu, modeleJoueurAuDepart, noterSceneSkins } from './skins';
+import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
 import { MOTS_MISSIONS, MOTS_MONTRE, basculerRubanMission, lireRubanMission, voirRubanMission, vueRubanMission, type RubanMission, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, reglerGarage, garageDe, garageEssai, tousLesVehicules, vehiculesDebloques, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, duelTraces, FIN_SBH, FIN_USA, type MissionFinie } from '../../moteur';
@@ -1408,63 +1408,12 @@ function busteJoueur(img: HTMLImageElement, tenue = tenuePortee(S.collection.ten
   img.src = `${IMG}${imageJoueur(avatar, tenue)}`;
 }
 
-// Le casier « Mes tenues » du Vestiaire : les tenues gagnées se mettent d'un appui, les autres disent comment les gagner.
-// En dessous, les skins : l'apparence 3D des personnes dont le joueur possède une carte (rien si aucun n'est proposé).
+// Le casier « Mes tenues » du Vestiaire ouvre Mon lutteur sur l'onglet Tenues (Mon lutteur, étape 2, Corentin 18/12/2026 :
+// un seul casier dans tout le jeu) ; « Retour au Vestiaire » ramène ici.
 function fenetreTenues() {
   if (!couche) return;
   oterPetite();
-  signature = 'tenues';
-  petiteModale = true;
-  clearTimeout(minuteur); enCours?.figer(true);
-  const e = lireTenues(S.collection.tenues), T = REGLES.tenues;
-  const voile = document.createElement('div'), carte = document.createElement('div'), croix = document.createElement('button');
-  voile.className = 'monde-voile';
-  carte.className = 'monde-carte mc-sans-image mc-tenues';
-  carte.setAttribute('role', 'dialog');
-  carte.setAttribute('aria-label', 'Mes tenues');
-  croix.type = 'button'; croix.className = 'monde-croix'; croix.setAttribute('aria-label', 'Fermer'); croix.textContent = '✕';
-  croix.addEventListener('click', fermerPetite);
-  const nom = document.createElement('h2'), liste = document.createElement('div');
-  nom.textContent = 'Mes tenues';
-  liste.className = 'mc-choix mc-avatars';
-  for (const t of T.liste) {
-    const b = document.createElement('button'), img = document.createElement('img'), titre = document.createElement('span'), detail = document.createElement('small');
-    const gagnee = e.debloquees.includes(t);
-    b.type = 'button'; b.dataset.tenue = t; b.disabled = !gagnee;
-    b.classList.toggle('on', e.portee === t);
-    busteJoueur(img, t);
-    titre.textContent = T.noms[t];
-    detail.textContent = e.portee === t ? 'Portée' : gagnee ? 'Mettre' : `🔒 ${T.conditions[t]}`;
-    b.append(img, titre, detail);
-    b.addEventListener('click', () => { S.collection.tenues = porterTenue(S.collection.tenues, t).etat; sauver(S.collection); jouer('pop'); fenetreTenues(); });
-    liste.append(b);
-  }
-  carte.append(croix, nom, liste);
-  const ctx = contexteSkins(), skins = skinsProposes(ctx), TS = REGLES.skins.textes;
-  if (skins.length) {
-    const titre = document.createElement('h3'), aide = document.createElement('p'), rangee = document.createElement('div');
-    const porte = skinPorte(S.collection.skin, ctx)?.id ?? null;
-    titre.className = 'mc-skins-titre'; titre.textContent = TS.titre;
-    aide.className = 'mc-skins-aide'; aide.textContent = TS.aide;
-    rangee.className = 'mc-skins';
-    const bouton = (id: string | null, nomSkin: string, image: (img: HTMLImageElement) => void) => {
-      const b = document.createElement('button'), img = document.createElement('img'), t = document.createElement('span'), d = document.createElement('small');
-      b.type = 'button'; b.dataset.skin = id ?? 'aucun';
-      b.classList.toggle('on', porte === id);
-      img.alt = ''; image(img);
-      t.textContent = nomSkin;
-      d.textContent = porte === id ? TS.porte : TS.mettre;
-      b.append(img, t, d);
-      b.addEventListener('click', () => { if (mettreSkin(id)) fenetreTenues(); });
-      rangee.append(b);
-    };
-    bouton(null, TS.aucun, (img) => busteJoueur(img, e.portee));
-    for (const s of skins) bouton(s.id, s.nom, (img) => { img.src = `${IMG}${imageSkin(s)}`; });
-    carte.append(titre, aide, rangee);
-  }
-  voile.append(carte);
-  couche.append(voile);
-  petite = voile;
+  ouvrirLutteurDepuisVestiaire();
 }
 
 // ---------- Le présentoir (étape C de la refonte, Corentin 10/12/2026) : une section affichée dans le monde ----------

@@ -4999,7 +4999,18 @@ export const REGLES = {
       personnage: 'Personnage',
       avatars: { lutteur: 'Lutteur', lutteuse: 'Lutteuse' },
       bientotApparence: 'Bientôt : le teint, la coiffure et les couleurs de ton singlet et de tes chaussures.',
-      filtres: { tout: 'Tout', tenues: 'Tenues', personnes: 'Personnes réelles' },
+      filtres: { tout: 'Tout', tenues: 'Tenues', personnes: 'Personnes réelles', favoris: 'Favoris' },
+      // Étape 2, le casier (Corentin, 18/12/2026) : « Possédé / Tout », la coche de l'objet porté, l'étoile des favoris
+      // (rangés en premier), un onglet vide qui mène à la Boutique ; le casier du Vestiaire du monde ouvre cet onglet.
+      possede: { possede: 'Possédé', tout: 'Tout' },
+      favori: 'Favori', ajouterFavori: 'Ajouter aux favoris', retirerFavori: 'Retirer des favoris',
+      vide: {
+        favoris: 'Touche l’étoile d’une tenue ou d’un skin gagné pour le ranger ici.',
+        personnes: 'Un skin de personne réelle se gagne avec une de ses cartes : ouvre des boosters à la Boutique.',
+        autre: 'Rien à montrer ici pour l’instant. Gagne de nouvelles cartes et tenues en jouant, ou passe à la Boutique.',
+      },
+      boutique: 'Boutique',
+      retourVestiaire: 'Retour au Vestiaire',
       conditionSkin: 'Tu as sa carte',
       porte: 'Porté', gagne: 'Gagné', bloque: 'À gagner', mettre: 'Mettre',
       aideSkins: 'Un skin de personne réelle se gagne avec une de ses cartes. Il change ton lutteur en 3D dans le monde.',

@@ -193,3 +193,10 @@ légales et tableau de bord repeints. Robot : 29 écrans × 2 sens, rien de coup
 faites.** Restent hors robot, à voir sur iPhone : salle d'attente entre amis, combat dans le monde, Tournoi de Noël, D1,
 pôle ouvert, tableau de bord avec ses données.
 
+**Mon lutteur, étape 2 : le casier (18/12/2026, branche `claude/mon-lutteur-etape-2`)**. QCM de Corentin : le casier
+« Mes tenues » du Vestiaire du monde **ouvre Mon lutteur** sur l'onglet Tenues (« ‹ Retour au Vestiaire » y ramène) ; les
+**favoris sont rangés en premier**, avec leur filtre « ★ Favoris ». Fait : filtres Tout / Tenues / Personnes réelles /
+Favoris, bascule « Possédé / Tout », coche « ✓ Porté », étoile sur chaque objet gagné, onglet vide qui dit pourquoi et
+propose la Boutique (les skins se gagnent avec des cartes). Règles : `src/moteur/casier.ts` ; sauvegarde : `casierFavoris`.
+Prochaine : étape 3, l'aperçu 3D en direct.
+
