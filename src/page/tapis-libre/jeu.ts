@@ -286,6 +286,11 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       b.dataset.couleur = p < 0 ? 'gris' : p >= C.conseil.vert ? 'vert' : p >= C.conseil.orange ? 'orange' : 'rouge';
       b.classList.toggle('appel', !!S && S.bouton === r); b.classList.toggle('dore', !!S && S.bouton === r && S.maintenant);
       b.classList.toggle('conseil', !S && KR!.bouton === r);
+      // Visibilité (Corentin, 18/12/2026) : seuls les boutons utilisables maintenant sont bien affichés ; les autres (trop loin, pas de
+      // contrôle, lutteur occupé, attaque arrêtée) s'estompent pour laisser voir le tapis. Une pure défense (Sprawl ; au sol Verrou,
+      // Recul, Retenir) ne s'affiche en plein que lorsqu'il y a quelque chose à défendre.
+      const pureDefense = solR ? defense : r === 'sprawl';
+      b.classList.toggle('repos', !ok || b.disabled || (pureDefense && !(S && S.bouton === r)));
       if (r === 'hanche' && !solR) ecrire(b.querySelector('span')!, prete ? 'Grande Prise' : g === 'tour-de-hanche' ? 'Hanché' : NOMS[g] ?? 'Hanché');
     }
     bProvoc.disabled = !reflexe || !peutLancer(e, 0, 'provocation');

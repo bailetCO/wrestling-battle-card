@@ -1661,4 +1661,6 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   disposition « Défense » est retirée : une seule disposition, rangée par classe et colorée par classe.
 - **Rangement des boutons, précisé par Corentin (18/12)** : arc intérieur, ceux qui défendent ou contrôlent (Sprawl, Contrôle nuque,
   Contrôle jambe) ; arc extérieur, les attaques et les feintes (Single leg, Hanché, Feinte, Matraquage). Trois couleurs par classe.
+- **Visibilité (18/12, Corentin valide la disposition des boutons)** : les boutons qui ne servent pas maintenant s'estompent (classe
+  `repos`), seuls les utilisables restent pleins ; les pures défenses ne s'allument que sur une attaque.
 

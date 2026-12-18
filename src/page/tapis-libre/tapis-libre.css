@@ -352,3 +352,9 @@ html.tl-ouvert #tourner { display: none !important; }
 .tl-fleche span { display: block; width: 150px; height: 12px; border: 2px solid #fff3c4; border-radius: 7px; background: rgba(6, 18, 44, .7); overflow: hidden; }
 .tl-fleche i { display: block; height: 100%; transform-origin: left; background: linear-gradient(#ffe9a8, #e8b64c); }
 .tl-fleche[data-role="dessous"] i { background: linear-gradient(#a9cdff, #3f86ea); }
+/* Visibilité (Corentin, 18/12/2026) : un bouton qui ne sert pas maintenant s'estompe et se grise ; il reste touchable (le jeu répond
+   « Trop loin », « Pas de contrôle »). Les boutons utilisables restent pleins. */
+.tl-reflexe .tl-geste { transition: opacity .16s, filter .16s; }
+.tl-reflexe .tl-geste.repos:not(.vide) { opacity: .3; filter: saturate(.25) brightness(.8); }
+.tl-reflexe .tl-geste.repos:not(.vide) > u { opacity: 0; }
+.tl-reflexe .tl-geste:disabled:not(.vide) { filter: saturate(.25) brightness(.8); }

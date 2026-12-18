@@ -3366,7 +3366,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     - **Les boutons rangés par classe** (Corentin, 18/12, après avoir essayé deux dispositions : une seule est gardée). L'**Impact 2
       jambes**, le plus gros, au coin. Arc intérieur, juste après lui : ceux qui défendent ou contrôlent, **Sprawl**, **Contrôle
       nuque**, **Contrôle jambe** (émail turquoise). Arc extérieur : les attaques, **Single leg** et **Hanché** (émail bleu, comme
-      l'Impact), et les feintes, **Feinte** et **Matraquage** (émail violet). **Le même écran téléphone debout ou couché** : la taille de
+      l'Impact), et les feintes, **Feinte** et **Matraquage** (émail violet). **Seuls les boutons utilisables sont bien affichés** (Corentin, 18/12) : un bouton qui ne sert pas maintenant (trop loin,
+      pas de contrôle, lutteur occupé, attaque arrêtée) s'estompe à 30 % et se grise, pour laisser voir le tapis et les lutteurs ;
+      il reste touchable, le jeu répond pourquoi. Le Sprawl (et au sol Verrou, Recul, Retenir) ne s'affiche en plein que lorsqu'une
+      attaque arrive. **Le même écran téléphone debout ou couché** : la taille de
       l'arc suit la hauteur de l'écran (de 66 % à 100 %), les boutons ne montent jamais sur les licences.
     - **Le sol en option, aux boutons** (Corentin, 18/12 ; `reflexe.solBoutons` ; noms choisis par lui). « Le sol : Non / Oui » sur
       l'accueil (Non par défaut, retenu sur le téléphone). La jauge reste le sol de la **lutte libre** ; en style Réflexe, le sol se
