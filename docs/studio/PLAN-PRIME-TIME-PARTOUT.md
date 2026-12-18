@@ -164,3 +164,11 @@ social repeints (rubans et jauges dorés devenus titres et jauges orange, pour t
 écrans descendus tout en bas, à l'horizontale et couchés, rien de coupé. **Restent bloqués à l'horizontale**, pour la famille
 Combat de cartes : les écrans de choix avant combat (`#rapide`, `#arene`, `main.choix`) et la salle d'attente entre amis
 (`S.mode === 'ligne'`). Le pôle ouvert n'a pas pu être photographié (il faut un compte connecté) : à voir sur iPhone.
+
+**Décision du 18/12/2026 (Corentin, maquette https://claude.ai/artifact/7eXcS4VoinzjqTnmCBZr88) : combat en ligne, plan B
+« garder et mettre à jour ».** Le combat de cartes en ligne (classé, salles entre amis, invitations, bouton ⚔️ Défier, classement
+« En ligne », quêtes en ligne) **reste en place** tant que son remplaçant n'existe pas. Le jour où le Tapis Libre à deux est prêt
+(codé par cette discussion, après Prime Time), chaque porte bascule dessus : « Entre amis » avec son personnage, le style choisi
+parmi ceux **débloqués par le créateur de la salle** ; le classé avec son personnage **en lutte olympique** ; classement, quêtes
+(histoire Argent, Or, Entre amis ; quête du jour ; événements Noël, Néméa, Beach, pôle) et invitations comptent alors le nouveau
+combat ; les choix de cartes (« Avec nos collections », « Cartes de base ») disparaissent ce jour-là, en une fois.
