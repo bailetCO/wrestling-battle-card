@@ -660,5 +660,6 @@
   {"id": "luttesdumonde-laamb", "niveau": "laamb", "fichier": "generations/luttes-du-monde/laamb.png", "date": "2026-12-18T07:49"},
   {"id": "luttesdumonde-sambo", "niveau": "sambo", "fichier": "generations/luttes-du-monde/sambo.png", "date": "2026-12-18T07:52"},
   {"id": "luttesdumonde-sumo", "niveau": "sumo", "fichier": "generations/luttes-du-monde/sumo.png", "date": "2026-12-18T07:55"},
-  {"id": "luttesdumonde-tuile-luttes-du-monde", "niveau": "tuile-luttes-du-monde", "fichier": "generations/luttes-du-monde/tuile-luttes-du-monde.png", "date": "2026-12-18T08:05"}
+  {"id": "luttesdumonde-tuile-luttes-du-monde", "niveau": "tuile-luttes-du-monde", "fichier": "generations/luttes-du-monde/tuile-luttes-du-monde.png", "date": "2026-12-18T08:05"},
+  {"id": "luttesdumonde-universitaire", "niveau": "universitaire", "fichier": "generations/luttes-du-monde/universitaire.png", "date": "2026-12-18T08:07"}
 ]
