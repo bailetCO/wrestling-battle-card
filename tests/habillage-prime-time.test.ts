@@ -65,3 +65,13 @@ test('retours iPhone : tuile Aventure sans chevauchement, carte de Mon lutteur e
   assert.match(css, /\.pt-ancien\.perso-ecran > \.fenetre-carte \{ width: min\(290px, calc\(\(100cqh - 92px\) \/ 1\.75\)\); \}/);
   assert.match(lire('page/ecrans/onglets.ts'), /const PT_SANS_BARRE = \['amis', 'choix', 'fin'\];/);
 });
+
+test('famille Combat de cartes : le combat se couche partout, repeint en Prime Time hors du monde du mode histoire', () => {
+  const o = lire('page/ecrans/onglets.ts');
+  assert.match(o, /main\.classList\.add\('pt-ecran', 'pt-combat-couche'\);/);
+  assert.match(o, /if \(horsMonde\) main\.classList\.add\('pt-combat'\);/);
+  const css = lire('page/prime-time.css');
+  assert.match(css, /main\.combat\.pt-combat-couche \{ position: fixed;/);
+  assert.match(css, /container-type: size; display: grid; grid-template-columns: minmax\(0, 1\.1fr\) minmax\(0, 1fr\);/);
+  assert.match(css, /\.pt-combat-couche > \.pave \{ grid-column: 2; grid-row: 2;/);
+});

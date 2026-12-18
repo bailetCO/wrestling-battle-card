@@ -82,6 +82,13 @@ function maj() {
   const base = !!main && !S.partie && S.mode !== 'ligne' && !!S.collection.coach;
   const ancien = base && ecranAvecOnglets(classes);
   const horsMonde = !document.body.classList.contains('dans-monde') && !document.body.classList.contains('dans-hall');
+  // Le combat de cartes couché (Corentin, 18/12/2026, maquette validée) : partout ; repeint en Prime Time hors du monde du
+  // mode histoire (là, il garde Or & Émail, seule la disposition change).
+  if (main && classes.includes('combat') && !classes.includes('pt-ecran')) {
+    main.classList.add('pt-ecran', 'pt-combat-couche');
+    if (horsMonde) main.classList.add('pt-combat');
+    coucherEcran(main);
+  }
   const autour = !!main && !!S.collection.coach && classes.some((c) => PT_SANS_BARRE.includes(c));
   const pt = (ancien || autour) && horsMonde;
   if (pt) habiller(main!);

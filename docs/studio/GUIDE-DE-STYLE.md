@@ -513,6 +513,10 @@ et du Hall (Or & Émail).
   orange ; les choix de réglage (Durée…) en plaques, le choisi bordé d'orange ; boutons au texte centré.
 - **Famille Compétitions** : la bulle d'aide « ? » est un rond de 30 px en contour gris ; les pastilles d'information sont des
   plaques au liseré gauche de leur couleur ; un podium garde or / argent / bronze en liseré du haut et sur le rang, sur panneau.
+- **Combat de cartes couché** : grille en deux colonnes sous un bandeau (coins rouge et bleu en panneaux au liseré de leur
+  couleur, score en case encre, tour au centre ; jauges d'endurance dessous) ; à gauche les cartes et « Choisis ton action »
+  (liseré orange), à droite les actions en panneau. Les tailles se règlent sur le <main> (container-type : size) car, couché,
+  vw et vh sont inversés. Dans le monde du mode histoire, seule la disposition change (Or & Émail garde ses couleurs).
 - Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
 
 ### La gélule « Admin » (18/12/2026, choix de Corentin)
