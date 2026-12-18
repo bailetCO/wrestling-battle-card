@@ -1,0 +1,26 @@
+// Prime Time partout, étape D (Corentin, 18/12/2026 : « habillage commun d'abord ») : les anciens écrans passent tous en Prime
+// Time d'un coup (onglets.ts) ; la Collection en pages de 2 rangées de 6 cartes (glissant.ts).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { CARTES_PAR_PAGE, CARTES_PAR_PAGE_PT } from '../src/page/ecrans/glissant';
+
+const lire = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+
+test('les anciens écrans sont habillés en Prime Time et couchés, sauf dans le monde et le Hall', () => {
+  const o = lire('page/ecrans/onglets.ts');
+  assert.match(o, /main\.classList\.add\('pt-menu', 'pt-ecran', 'pt-ancien'\)/);
+  assert.match(o, /coucherEcran\(main\)/);
+  assert.match(o, /!document\.body\.classList\.contains\('dans-monde'\) && !document\.body\.classList\.contains\('dans-hall'\)/);
+  assert.match(lire('page/prime-time.css'), /\.pt-menu\.pt-ancien \{/);
+});
+
+test('la Collection : 2 rangées de 6 cartes par page en Prime Time, 6 ailleurs', () => {
+  assert.equal(CARTES_PAR_PAGE, 6);
+  assert.equal(CARTES_PAR_PAGE_PT, 12);
+  assert.match(lire('page/prime-time.css'), /grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
+});
+
+test('coucherEcran défait l’écran couché précédent (pas d’écoutes qui s’accumulent)', () => {
+  assert.match(lire('page/ecrans/menu-principal.ts'), /defaireCouche\?\.\(\); defaireCouche = null;/);
+});

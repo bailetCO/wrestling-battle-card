@@ -1540,3 +1540,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Lot `luttes-du-monde` : généré par la session du Mac, poussé une image à la fois par la session de synchronisation ; md5
   comparés à ceux annoncés avant de convertir. Les 11 placées le même jour (`public/ui/luttes/`, tuile
   `public/ui/prime-time/luttes-du-monde.webp`) ; réserve de la synchro : rendu plus « peint réaliste » que les cartes.
+
+### 18/12/2026 — Prime Time partout, étape D (3e lot) : l'habillage commun des anciens écrans
+- QCM de Corentin : habillage commun d'abord, listes couchées partout, Collection « sur deux lignes » si beaucoup de cartes.
+- Comme pour les fenêtres, une porte commune existait : `maj()` de onglets.ts surveille déjà chaque ancien écran pour sa barre
+  des ressources. Il habille maintenant le `<main>` (`.pt-ancien`), ajoute les pièces à l'en-tête et le couche.
+- `coucherEcran` défait l'écran couché précédent à chaque appel (sinon une écoute `resize` par écran redessiné).
+- À vérifier sur iPhone : le défilement au doigt dans un écran couché (point fragile déjà noté), et les écrans qui faisaient
+  `window.scrollTo` (la page ne défile plus : c'est le `<main>` qui défile).

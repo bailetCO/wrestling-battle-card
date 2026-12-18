@@ -141,3 +141,9 @@ jour), le suivi des premiers défis réussis dans l'aventure, les liens des épi
 **Étape D, 2e lot (18/12/2026)** : l'écran Tapis Libre à 4 cartes (`#tapis`, `src/page/ecrans/tapis-accueil.ts`,
 `REGLES.primeTime.tapis`) ; « Entre amis » reste « Bientôt » tant que le Tapis Libre à deux n'existe pas. Illustrations des
 luttes placées au fur et à mesure de leur arrivée (`public/ui/luttes/`, md5 vérifiés).
+
+**Étape D, 3e lot (18/12/2026, QCM de Corentin : « habillage commun d'abord », listes couchées, Collection sur deux lignes)** :
+tous les anciens écrans habillés en Prime Time d'un coup (onglets.ts, `.pt-ancien`), couchés ; la Collection en pages de
+2 × 6 cartes ; Mon équipe compacte. **Reste**, famille par famille : refaire la mise en page (Collection et fiche d'une carte,
+puis Progression, Ensemble, Compétitions, Combat de cartes, Compte et aide) ; vérifier sur iPhone le défilement au doigt dans
+un écran couché ; les éléments encore dorés (rubans, onglets de séries) à repeindre au fil des familles.

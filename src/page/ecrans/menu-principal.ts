@@ -252,8 +252,10 @@ function brancher(menu: HTMLElement, lesAlertes: Alerte[]): void {
 // Téléphone tenu debout : le menu se couche d'un quart de tour (comme le Tapis Libre) ; les fenêtres posées dessus suivent
 // (prime-time.css, html.pt-couche). Tout se défait dès que le menu quitte l'écran.
 let veille: MutationObserver | null = null;
+let defaireCouche: (() => void) | null = null; // l'écoute de l'écran couché précédent (étape D : les anciens écrans habillés)
 /** Couche l'écran Prime Time `menu` (classe .pt-ecran) quand le téléphone est debout ; tout se défait quand il quitte l'écran. */
 export function coucherEcran(menu: HTMLElement): void {
+  defaireCouche?.(); defaireCouche = null;
   const html = document.documentElement;
   const orienter = () => {
     const L = document.documentElement.clientWidth, H = window.innerHeight;
@@ -267,11 +269,12 @@ export function coucherEcran(menu: HTMLElement): void {
   html.classList.add('pt-ouvert');
   orienter();
   window.addEventListener('resize', orienter);
+  defaireCouche = () => window.removeEventListener('resize', orienter);
   veille?.disconnect();
   veille = new MutationObserver(() => {
     if (menu.isConnected) return;
     veille?.disconnect(); veille = null;
-    window.removeEventListener('resize', orienter);
+    window.removeEventListener('resize', orienter); defaireCouche = null;
     if (!app.querySelector('.pt-ecran')) html.classList.remove('pt-ouvert', 'pt-couche');
   });
   veille.observe(app, { childList: true });

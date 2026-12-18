@@ -487,6 +487,20 @@ Maquette : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc. **Remplace** la gr
   L'AVENTURE » en contour ; les **épisodes WATW** (épisode long 16:9, format court et carrousel 9:16, « Bientôt » tant qu'ils
   ne sont pas sortis).
 
+### Les anciens écrans habillés (étape D, 18/12/2026, choix de Corentin : « habillage commun d'abord »)
+Collection, quêtes, pass, saison, club, classements, tournois, profil, règles, histoire des cartes… : leur `<main>` (classes
+`sous-menu`, `menu`, `galerie`) prend `.pt-menu .pt-ecran .pt-ancien` (onglets.ts) et se couche comme le menu. Hors du monde
+et du Hall (Or & Émail).
+- Une colonne centrée de 820 px au plus, qui défile ; l'**en-tête Prime Time** collé en haut : « ‹ RETOUR » (panneau, Barlow
+  15 px), le titre en Barlow 26 px majuscules, le sous-titre gris 12 px à côté, les pièces à droite. La barre des ressources
+  d'avant disparaît sur ces écrans.
+- Blocs en panneaux `#151B28` (bord `#232B3D`, coins 6 px, sans sertissage doré ; les blocs illustrés gardent leur image),
+  titres Barlow ; action principale orange (texte encre), boutons secondaires en panneau clair, liens gris soulignés ;
+  alertes avec un trait rouge à gauche.
+- **Collection** (Corentin : « si beaucoup de cartes, sur deux lignes ») : les cartes par pages de **2 rangées de 6** (12),
+  qu'on fait glisser de côté (`CARTES_PAR_PAGE_PT`, glissant.ts) ; Mon équipe en cartes de 118 px sur une ligne.
+- Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
+
 ### La gélule « Admin » (18/12/2026, choix de Corentin)
 Pour l'administrateur seul, dans l'en-tête du menu, à gauche de JARVIS : même gélule que JARVIS (panneau, 44 px) avec un
 bord orange de 2 px, « ADMIN » (Barlow) et « Tableau de bord » en petit ; elle devient « N photos à vérifier » avec une
