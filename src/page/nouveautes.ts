@@ -2,11 +2,72 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.134.0';
+export const VERSION = '0.134.7';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.134.7',
+    date: '2026-12-18',
+    lignes: [
+      'Tournois, classements et challenges passent au nouveau style.',
+      'Le podium, le tableau du tournoi et les bulles d’aide « ? » sont redessinés.',
+    ],
+  },
+  {
+    version: '0.134.6',
+    date: '2026-12-18',
+    lignes: [
+      'Combat entre amis s’ouvre aussi à l’horizontale, au nouveau style.',
+      'Mon Club, le pôle et le Social passent au nouveau style.',
+    ],
+  },
+  {
+    version: '0.134.5',
+    date: '2026-12-18',
+    lignes: [
+      'Quêtes du jour : tes trois quêtes côte à côte, plus faciles à lire à l’horizontale.',
+      'Le Pass Lutteur et la saison passent au nouveau style ; la bannière du pass ne cache plus les récompenses.',
+    ],
+  },
+  {
+    version: '0.134.4',
+    date: '2026-12-18',
+    lignes: [
+      'Tous les écrans passent au nouveau style, à l’horizontale : collection, quêtes, pass, club, classements, profil, règles…',
+      'Ta collection se feuillette par pages de 12 cartes, sur deux rangées : fais glisser pour voir la suite.',
+      'Collection, Fusion et la page de ton lutteur sont mieux rangées à l’horizontale : ton équipe tient sur une ligne, ta collection est ouverte tout de suite.',
+    ],
+  },
+  {
+    version: '0.134.3',
+    date: '2026-12-18',
+    lignes: [
+      'Nouvel écran Tapis Libre (touche la grande tuile du menu) : contre l’ordinateur, l’entraînement avec Cocoach et le Défi du jour, réunis au même endroit.',
+      'Les Luttes du monde prennent leurs couleurs : les 10 luttes traditionnelles (laamb, sambo, sumo, gouren…) ont leur illustration.',
+    ],
+  },
+  {
+    version: '0.134.2',
+    date: '2026-12-18',
+    lignes: [
+      'Nouvel écran Mon lutteur : touche ton nom en haut du menu.',
+      'Ton lutteur en pied dans le vestiaire, avec ses tenues et les skins que tu as gagnés : un appui pour les mettre.',
+      'Découvre tes célébrations de victoire et ton profil. Bientôt : le teint, les couleurs et le choix de ta célébration.',
+      'Toutes les fenêtres (JARVIS, Nouveautés, ton compte, le cadeau du jour…) passent au nouveau style.',
+      'Nouveau menu : le Tapis Libre en grand pour lutter tout de suite, et les Luttes du monde à découvrir (sumo, laamb, gouren…).',
+    ],
+  },
+  {
+    version: '0.134.1',
+    date: '2026-12-18',
+    lignes: [
+      'Ouverture des boosters dans le nouveau style, à l’horizontale : le même sachet à déchirer, les mêmes cartes à retourner.',
+      'Récompenses : « Tout ouvrir » ouvre toutes tes récompenses à la suite, sans revenir à la liste entre deux.',
+      'À la fin, un résumé en 3 colonnes : tes cartes, tes objets, tes pièces et médailles.',
+    ],
+  },
   {
     version: '0.134.0',
     date: '2026-12-17',

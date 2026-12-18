@@ -3,6 +3,10 @@
 // page vue est gardée quand l'écran se redessine (choix d'une carte, fusion…).
 
 export const CARTES_PAR_PAGE = 6;
+// Prime Time (Corentin, 18/12/2026) : l'écran est couché ; une page de cartes fait 2 rangées de 6 (12 cartes), qu'on fait
+// glisser de côté. Le monde du mode histoire et le Hall gardent les pages de 6 (Or & Émail, téléphone debout).
+export const CARTES_PAR_PAGE_PT = 12;
+const enPrimeTime = () => typeof document !== 'undefined' && !document.body.classList.contains('dans-monde') && !document.body.classList.contains('dans-hall');
 
 // Découpe une liste en pages (la dernière peut être incomplète).
 export function pages<T>(liste: T[], parPage = CARTES_PAR_PAGE): T[][] {
@@ -17,7 +21,8 @@ const position = new Map<string, number>(); // clé de la bande -> page vue
 // depart : page montrée la première fois (ex. la quête en cours) ; ensuite, la dernière page vue est gardée.
 // balise : 'ol' ou 'ul' quand les éléments sont des <li> (Histoire, Pass Lutteur, Règles).
 export function glissant(cle: string, elements: string[], opts: { parPage?: number; classe?: string; depart?: number; balise?: 'div' | 'ol' | 'ul' } = {}): string {
-  const { parPage = CARTES_PAR_PAGE, classe = 'grille-mini miniatures', depart = 0, balise = 'div' } = opts;
+  const { classe = 'grille-mini miniatures', depart = 0, balise = 'div' } = opts;
+  const parPage = opts.parPage ?? (classe === 'grille-mini miniatures' && enPrimeTime() ? CARTES_PAR_PAGE_PT : CARTES_PAR_PAGE);
   const pp = pages(elements, parPage);
   if (pp.length <= 1) return `<${balise} class="${classe}">${elements.join('')}</${balise}>`;
   const cleH = cle.replace(/"/g, '&quot;');

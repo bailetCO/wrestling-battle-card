@@ -1,0 +1,59 @@
+// Prime Time partout, étape D (Corentin, 18/12/2026 : « habillage commun d'abord ») : les anciens écrans passent tous en Prime
+// Time d'un coup (onglets.ts) ; la Collection en pages de 2 rangées de 6 cartes (glissant.ts).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { CARTES_PAR_PAGE, CARTES_PAR_PAGE_PT } from '../src/page/ecrans/glissant';
+
+const lire = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+
+test('les anciens écrans sont habillés en Prime Time et couchés, sauf dans le monde et le Hall', () => {
+  const o = lire('page/ecrans/onglets.ts');
+  assert.match(o, /main\.classList\.add\('pt-menu', 'pt-ecran', 'pt-ancien'\)/);
+  assert.match(o, /coucherEcran\(main\)/);
+  assert.match(o, /!document\.body\.classList\.contains\('dans-monde'\) && !document\.body\.classList\.contains\('dans-hall'\)/);
+  assert.match(lire('page/prime-time.css'), /\.pt-menu\.pt-ancien \{/);
+});
+
+test('la Collection : 2 rangées de 6 cartes par page en Prime Time, 6 ailleurs', () => {
+  assert.equal(CARTES_PAR_PAGE, 6);
+  assert.equal(CARTES_PAR_PAGE_PT, 12);
+  assert.match(lire('page/prime-time.css'), /grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
+});
+
+test('coucherEcran défait l’écran couché précédent (pas d’écoutes qui s’accumulent)', () => {
+  assert.match(lire('page/ecrans/menu-principal.ts'), /defaireCouche\?\.\(\); defaireCouche = null;/);
+});
+
+test('famille Collection : Mon équipe compacte, collection ouverte, Fusion sur 6 colonnes, Mon lutteur en deux colonnes', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-ancien \.mon-equipe \.eq-places \{ grid-template-columns: repeat\(5, 92px\)/);
+  assert.match(css, /\.pt-ancien \.fusion-grille \{ grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.pt-menu\.pt-ancien\.perso-ecran \{ grid-template-columns: 290px/);
+  assert.match(lire('page/ecrans/collection.ts'), /let collectionOuverte = typeof document !== 'undefined' && !document\.body\.classList\.contains\('dans-monde'\)/);
+});
+
+test('famille Progression : rangées à la hauteur de leur contenu, 3 quêtes côte à côte, bannière du pass à hauteur fixe', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-menu\.pt-ancien \{ grid-auto-rows: max-content; \}/);
+  assert.match(css, /\.pt-ancien \.quetes-jour \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(230px, 1fr\)\)/);
+  assert.match(css, /\.pt-ancien\.pass \.ps-banniere \{ aspect-ratio: auto; height: 140px/);
+  assert.match(lire('page/ecrans/progression.ts'), /<ol class="etapes-histoire quetes-jour">/);
+});
+
+test('famille Ensemble : Combat entre amis habillé (plus bloqué à l’horizontale), en-tête « titre » rangé, rubans et jauges repeints', () => {
+  const o = lire('page/ecrans/onglets.ts');
+  assert.match(o, /const PT_SANS_BARRE = \['amis'\];/);
+  assert.match(o, /classes\.some\(\(c\) => PT_SANS_BARRE\.includes\(c\)\)/);
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-ancien > header\.titre \.retour-haut \{ position: static; order: -1;/);
+  assert.match(css, /\.pt-ancien \.ruban \{ margin: 0 0 8px; padding: 0; background: none;/);
+  assert.match(css, /\.pt-ancien :is\(\.jauge-club i, \.jauge i, \.jauge-histoire i, \.jauge-don span\) \{ border-radius: 2px; background: var\(--pt-orange\); \}/);
+});
+
+test('famille Compétitions : bulle « ? » en contour, pastilles en plaques, podium à liseré, double tableau plat', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-ancien \.aide-rond \{ width: 30px; height: 30px; border-radius: 50%; background: transparent;/);
+  assert.match(css, /\.pt-ancien \.podium-tuiles li \{ border-radius: 4px; background: var\(--pt-panneau-2\); box-shadow: inset 0 4px 0 var\(--pod/);
+  assert.match(css, /\.pt-ancien \.dt-col i\.moi \{ background: var\(--pt-orange\); \}/);
+});
