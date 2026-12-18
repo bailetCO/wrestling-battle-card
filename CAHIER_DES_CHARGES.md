@@ -3367,9 +3367,15 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       **Classique** (l'Impact 2 jambes au coin, le Sprawl à sa gauche) et **Défense** (le Sprawl au coin, en plus gros ; le Contrôle
       nuque, l'autre bouton qui défend, juste à sa gauche ; l'Impact et la Feinte sur l'arc intérieur ; le Matraquage sur l'arc
       extérieur). Les boutons font la même chose dans les deux.
+    - **Le sol en option** (Corentin, 18/12) : « Le sol : Non / Oui » sur l'accueil (Non par défaut, retenu sur le téléphone). Avec le
+      sol, après une amenée on continue au sol avec la jauge de la lutte libre : dessus, toucher dans le doré retourne l'autre
+      (2 points, comptés pour la période) ; dessous, on se relève ; sans rien, l'arbitre relève les lutteurs ; un retournement sur un
+      lutteur épuisé est un tombé, qui gagne le combat. Robots : avec le sol, les combats sont plus courts (un Impact puis un
+      retournement font 6 points) et les tombés arrivent. Les gestes au sol restent provisoires jusqu'aux vidéos de Corentin ; un sol
+      joué avec les huit boutons (s'échapper, renverser, aplatir…) reste à décider.
     - **Plus tard** (Corentin, 18/12) : les autres prises (bras roulé, soulevé, arraché…) se débloquent quand le joueur monte de niveau ;
       il pourra changer ses touches : même action, autre animation.
-    - À venir : sol en option, les autres styles sur ce moteur. Le Contrôle
+    - À venir : les vraies prises au sol (vidéos), les autres styles sur ce moteur. Le Contrôle
       jambe, le Contrôle nuque et le Matraquage n'ont pas encore de prise filmée.
   - **La fluidité** (Corentin, 18/12/2026, après son essai : « encore saccadé » ; pour les trois styles). **L'entrée dans une prise** :
     pendant son élan, l'attaquant fonce vers l'autre (5 m/s au plus) et arrive à la distance où la scène filmée commence ; la scène

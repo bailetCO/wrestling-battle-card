@@ -916,3 +916,16 @@ test('Réflexe : une autre action interrompt la Provocation ; un Sprawl touché 
   // Un bouton qui ne peut pas partir (trop loin) ne l'interrompt pas.
   const l = faceR(4); geste(l, 0, 'provocation', h); geste(l, 0, 'controle-nuque', h); assert.equal(l.l[0].geste?.id, 'provocation');
 });
+test('Réflexe, le sol en option : après l’Impact on lutte au sol avec la jauge ; le retournement compte pour la période ; les combats se terminent', () => {
+  const h = toujours(0.99), e = faceR(1.6, { manuel: [false, false], sol: true });
+  e.score = [4, 0]; echange(e, 'double-jambe', h); finScene(e, h);
+  assert.equal(e.phase, 'sol'); assert.equal(e.sol!.dessus, 0); assert.deepEqual(e.score, [8, 0]);
+  // Celui du dessus touche dans sa zone dorée : 2 points, la période est gagnée (10 points), on repart debout au centre.
+  for (let t = 0; t < 6 && !(peutLancer(e, 0, 'sol') && dansLaZone(e, 0)); t += PAS) pas(e, h);
+  const ev = [...geste(e, 0, 'sol', h), ...jusqua(e, h, (x) => x.phase !== 'sol', 5)];
+  assert.ok(points(ev).includes('0+2 Retournement'), points(ev).join()); assert.deepEqual(e.manches, [1, 0]); assert.equal(e.phase, 'replace'); assert.deepEqual(e.score, [0, 0]);
+  // Des combats entiers avec le sol : ils finissent par les périodes ou par un tombé, et les niveaux montent toujours.
+  const fins = new Set<string>(); for (const nom of ['reflexeBon', 'reflexeDebutant', 'reflexeImpactSansArret']) for (const g of [1, 2, 3]) { const b = combatRobot(nom, 6, g, 1 / 20, 'reflexe', true); assert.ok(b.dureeS < 900, nom); fins.add(b.fin); }
+  for (const f of fins) assert.ok(f === 'periodes' || f === 'tombe', f);
+  assert.ok(serie('reflexeDebutant', 1, 20, 1, 'reflexe', true).victoires > serie('reflexeDebutant', 10, 20, 1, 'reflexe', true).victoires + 0.3);
+});

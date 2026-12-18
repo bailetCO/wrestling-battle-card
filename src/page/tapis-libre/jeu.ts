@@ -60,9 +60,11 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   // Style Réflexe : 13 niveaux (0 à 12). Un adversaire du jeu réglé sur 3 niveaux (coach du Nexus…) prend le niveau correspondant.
   let niveauR: number = o.niveau === undefined ? C.reflexe.niveauDepart : C.reflexe.niveauxDuJeu[Math.min(Math.max(o.niveau, 0), 2)];
   const niv = (m: Mode) => (m === 'reflexe' ? niveauR : niveau);
+  // Style Réflexe : le sol est en option (éteint par défaut), retenu sur ce téléphone si c'est possible.
+  const CLE_SOL = 'wbc-tapis-libre-sol'; let solR: boolean = C.reflexe.sol; try { const v = localStorage.getItem(CLE_SOL); if (v) solR = v === 'oui'; } catch { /* pas de mémoire */ }
   let niveau = Math.min(Math.max(o.niveau ?? 0, 0), NIVEAUX_TAPIS.length - 1), expert = false, mode: Mode = o.mode ?? 'libre', graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
   // Style Réflexe : la défense est toujours à la main (au signal).
-  const neuf = (m: Mode = mode) => tapisNeuf({ elan: [1, elanIA(niv(m), m)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niv(m), m)], manuel: [expert || m === 'reflexe', false], mode: m });
+  const neuf = (m: Mode = mode) => tapisNeuf({ elan: [1, elanIA(niv(m), m)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niv(m), m)], manuel: [expert || m === 'reflexe', false], mode: m, ...(m === 'reflexe' ? { sol: solR } : {}) });
   /** Le premier combat guidé (l'entraînement), quand il est en cours. */
   let guide: Guide | null = null;
   let e: EtatTapis = neuf(), memoire: MemoireIA = memoireIA(hasard, niv(mode), mode);
@@ -439,6 +441,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   let dispo = 0; try { dispo = Math.max(0, DISPOSITIONS.indexOf(localStorage.getItem(CLE_DISPO) as 'defense')); } catch { /* pas de mémoire */ }
   const poserDispo = (i: number) => { dispo = i; page.dataset.disposition = DISPOSITIONS[i]; try { localStorage.setItem(CLE_DISPO, DISPOSITIONS[i]); } catch { /* tant pis */ } };
   choix(id('dispositions'), ['Classique', 'Défense'], dispo, poserDispo); poserDispo(dispo);
+  choix(id('sols'), ['Non', 'Oui'], solR ? 1 : 0, (i) => { solR = i === 1; try { localStorage.setItem(CLE_SOL, solR ? 'oui' : 'non'); } catch { /* tant pis */ } });
   choix(id('defenses'), ['Automatique', 'À la main'], 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
   reglerDefense();
   bLancer.addEventListener('click', lancer); bEntrainer.addEventListener('click', () => depart(true));

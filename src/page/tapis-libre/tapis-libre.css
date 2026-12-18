@@ -339,3 +339,4 @@ html.tl-ouvert #tourner { display: none !important; }
 .tl[data-choix="reflexe"] #phrase-defense { display: none; }
 .tl-niveau-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0; }
 .tl-niveau-ligne em { font: 400 13px/1.1 var(--police); font-style: normal; letter-spacing: 0; text-transform: none; color: #dbe6f7; text-align: right; }
+.tl-disposition { grid-template-columns: auto minmax(0, 190px) auto minmax(0, 130px); }

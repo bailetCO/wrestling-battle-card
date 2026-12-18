@@ -1627,4 +1627,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Deuxième disposition de boutons (18/12)** : « Défense », en CSS seulement (`data-disposition`, les angles de l'arc sont repris par
   bouton), retenue dans le navigateur. La carte d'accueil débordait en bas à 390 px de haut avec une rangée de plus : la phrase du
   niveau est passée sur la ligne de son titre. En style Réflexe, « Lutter » est le bouton orange (pas d'entraînement guidé à proposer).
+- **Le sol en option (18/12)** : un réglage de l'accueil, le sol joué est celui de la lutte libre (la jauge), les règles existaient déjà
+  (`solActif`). **Erreur de procédure** : un script de remplacements s'est arrêté au premier texte introuvable sans rien écrire, et j'ai
+  lu des chiffres de robots identiques « avec » et « sans » le sol avant de comprendre. Des résultats identiques là où l'on attend une
+  différence sont un signal : vérifier que le changement est bien appliqué.
 

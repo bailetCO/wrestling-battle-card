@@ -286,7 +286,7 @@ Grande Prise, le conseil d'une ligne ; le sol en option ; on commence par le com
 
 1. **Le combat debout** : fait le 18/12 (maquette 8, https://claude.ai/artifact/BqJsbDmLo5aBAstSDc2cw3), à essayer sur iPhone.
 2. **Les commandes** : fait le 18/12. Le joystick est fixe (choix de Corentin) ; deux dispositions de boutons, Classique et Défense (maquette 18).
-3. Le sol en option et les points (avec les vidéos du sol).
+3. **Le sol en option** : fait le 18/12 avec la jauge actuelle (maquette 19). Les gestes filmés et un sol aux huit boutons : à faire avec les vidéos.
 4. **L'ordinateur en 13 niveaux**, une phrase par niveau : fait le 18/12 (maquette 13).
 5. **Le bouton Provocation** : fait le 18/12.
 6. **Le glossaire des prises**, avec « Essayer » contre un partenaire : fait le 18/12 (maquette 14).

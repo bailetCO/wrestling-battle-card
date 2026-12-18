@@ -91,8 +91,8 @@ function commandeRobot(e: EtatTapis, j: Qui, R: Robot, m: MemoireRobot, dt: numb
 
 export interface Bilan { gagnant: Qui; fin: RaisonFin; score: [number, number]; dureeS: number }
 /** Un combat entier : le robot (lutteur 0) contre l'ordinateur du niveau donné. `dureeS` : le temps de jeu, replacements compris. */
-export function combatRobot(nom: string, niveau: number, graine: number, pas = 1 / 20, mode: Mode = 'libre'): Bilan {
-  const h = creerHasard(graine), e = tapisNeuf({ elan: [1, elanIA(niveau, mode)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niveau, mode)], mode, manuel: [mode === 'reflexe', false] }), R = ROBOTS[nom];
+export function combatRobot(nom: string, niveau: number, graine: number, pas = 1 / 20, mode: Mode = 'libre', sol?: boolean): Bilan {
+  const h = creerHasard(graine), e = tapisNeuf({ elan: [1, elanIA(niveau, mode)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niveau, mode)], mode, manuel: [mode === 'reflexe', false], ...(sol === undefined ? {} : { sol }) }), R = ROBOTS[nom];
   const mr: MemoireRobot = { dans: 1, rang: 0, vu: null, reponse: null, dedans: false }, mi = memoireIA(h, niveau, mode);
   let t = 0;
   while (e.phase !== 'fin' && t < 1500) { avancer(e, pas, [commandeRobot(e, 0, R, mr, pas, h), commandeIA(e, 1, niveau, mi, pas, h)], h); t += pas; }
@@ -100,8 +100,8 @@ export function combatRobot(nom: string, niveau: number, graine: number, pas = 1
   return { gagnant: e.gagnant ?? 1, fin: e.fin ?? 'temps', score: mode === 'reflexe' ? e.manches : e.score, dureeS: t };
 }
 /** Sur `n` combats : la part de victoires du robot, la durée moyenne, les points moyens, et comment ils finissent. */
-export function serie(nom: string, niveau: number, n: number, graine = 1, mode: Mode = 'libre') {
+export function serie(nom: string, niveau: number, n: number, graine = 1, mode: Mode = 'libre', sol?: boolean) {
   let gagnes = 0, duree = 0; const points = [0, 0], fins: Record<string, number> = {};
-  for (let i = 0; i < n; i++) { const b = combatRobot(nom, niveau, graine + i * 7919, 1 / 20, mode); if (b.gagnant === 0) gagnes++; duree += b.dureeS; points[0] += b.score[0]; points[1] += b.score[1]; fins[b.fin] = (fins[b.fin] ?? 0) + 1; }
+  for (let i = 0; i < n; i++) { const b = combatRobot(nom, niveau, graine + i * 7919, 1 / 20, mode, sol); if (b.gagnant === 0) gagnes++; duree += b.dureeS; points[0] += b.score[0]; points[1] += b.score[1]; fins[b.fin] = (fins[b.fin] ?? 0) + 1; }
   return { victoires: gagnes / n, dureeS: duree / n, points: [points[0] / n, points[1] / n], fins };
 }

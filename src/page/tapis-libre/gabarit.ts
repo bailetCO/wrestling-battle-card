@@ -88,7 +88,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <!-- Style Réflexe : 13 niveaux, de 0 à 12, et la phrase du niveau choisi. -->
       <div class="tl-niveaux-r" id="boite-niveaux-r"><p class="tl-etiquette tl-niveau-ligne" id="nom-niveau-r"><span>L’ordinateur · niveau <b id="niveau-r">1</b></span><em id="phrase-niveau"></em></p><div class="tl-choix tl-treize" id="niveaux-r" role="group" aria-labelledby="nom-niveau-r"></div>
         <!-- La disposition des huit boutons : classique (l'Impact au coin) ou défense (le Sprawl au coin, le Contrôle nuque à côté). -->
-        <div class="tl-disposition"><p class="tl-etiquette" id="nom-disposition">Tes boutons</p><div class="tl-choix tl-deux" id="dispositions" role="group" aria-labelledby="nom-disposition"></div></div></div>
+        <div class="tl-disposition"><p class="tl-etiquette" id="nom-disposition">Tes boutons</p><div class="tl-choix tl-deux" id="dispositions" role="group" aria-labelledby="nom-disposition"></div><p class="tl-etiquette" id="nom-sol">Le sol</p><div class="tl-choix tl-deux" id="sols" role="group" aria-labelledby="nom-sol"></div></div></div>
       <div><p class="tl-etiquette" id="nom-defense">Ta défense</p><div class="tl-choix tl-deux" id="defenses" role="group" aria-labelledby="nom-defense"></div></div>
     </div>
     <p class="tl-phrase" id="phrase-defense"></p>
@@ -128,6 +128,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Matraquage et Feinte.</b> Ils font baisser sa barre et allument son signal de sprawl : s’il sprawle, il a mordu.</li>
       <li><b>Contrôle jambe.</b> Tu tiens sa jambe sans le faire tomber : enchaîne avec une attaque aux jambes.</li>
       <li><b>Contrôle nuque et Hanché.</b> Prends sa nuque, puis Hanché : 4 points. Contre son Hanché : Contrôle nuque au signal (le Sprawl l’empêche aussi, mais il peut passer dans ton dos).</li>
+      <li><b>Le sol, en option.</b> « Le sol : Oui » sur l’accueil : après une amenée, on continue au sol. Touche dans le doré : dessus, tu le retournes (2 points) ; dessous, tu te relèves.</li>
       <li><b>Provocation.</b> Le bouton sous ta licence : tu joues ta célébration. Tu ne défends pas pendant ce temps, sauf si tu touches une autre action : elle l’interrompt. Au bout, ta Grande Prise monte.</li>
       <li><b>Attaque arrêtée.</b> Celui qui se fait arrêter reste ouvert un instant et ne peut plus attaquer : à l’autre d’en profiter.</li>
     </ul>
