@@ -1555,3 +1555,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (`overflow`) a une taille minimale presque nulle : la bannière du Pass passait sous les récompenses et ses onglets
   faisaient 10 px. Réparé pour tous les anciens écrans d'un coup (`grid-auto-rows: max-content`). Toujours mesurer les
   boîtes au robot (getBoundingClientRect) quand une photo montre un chevauchement.
+- (Suite, famille Ensemble) **Écran oublié** : « Combat entre amis » n'était pas dans la liste des anciens écrans habillés ;
+  hors Prime Time, tourner le téléphone affichait « Remets ton téléphone droit ». Leçon : faire l'inventaire de **toutes** les
+  routes au robot (écran bloqué ou non) plutôt que de se fier à la liste du code. Restent bloqués : choix avant combat
+  (`#rapide`, `#arene`) et salle entre amis, pour la famille Combat de cartes. Corentin : « aucun élément coupé ou caché à
+  cause du mode horizontal » → contrôle au robot à chaque famille (descendre tout en bas, largeur, deux sens).
