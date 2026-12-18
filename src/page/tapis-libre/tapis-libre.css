@@ -323,3 +323,19 @@ html.tl-ouvert #tourner { display: none !important; }
 /* Le haut de l'écran passe au-dessus de la zone du joystick (elle monte jusque sous les licences) : le bouton Provocation se touche.
    Le haut ne prend pas les doigts lui-même, seuls ses boutons les prennent. */
 .tl-haut { z-index: 2; }
+/* Style Réflexe : la disposition « défense » (18/12/2026). Le Sprawl prend le coin, sous le pouce, en plus gros ; le Contrôle nuque, l'autre
+   bouton qui défend, est juste à sa gauche : on enchaîne les deux défenses sans déplacer le pouce. L'Impact et la Feinte passent sur
+   l'arc intérieur, le Matraquage rejoint l'arc extérieur. */
+.tl[data-disposition="defense"] .tl-reflexe [data-r="sprawl"] { --a: 0 !important; --r: 0 !important; --demi: 44px; }
+.tl[data-disposition="defense"] .tl-reflexe [data-r="nuque"] { --a: 172 !important; --r: 1 !important; --demi: 37px; }
+.tl[data-disposition="defense"] .tl-reflexe [data-r="impact"] { --a: 128 !important; --r: 1 !important; --demi: 33px; }
+.tl[data-disposition="defense"] .tl-reflexe [data-r="feinte"] { --a: 86 !important; --r: 1 !important; }
+.tl[data-disposition="defense"] .tl-reflexe [data-r="matraquage"] { --a: 100 !important; --r: 2 !important; }
+.tl[data-disposition="defense"] .tl-reflexe :is([data-r="sprawl"], [data-r="nuque"]) span { font-size: 13.5px; }
+.tl[data-disposition="defense"] .tl-reflexe [data-r="impact"] span { font-size: 11.5px; }
+.tl-disposition { display: grid; grid-template-columns: auto minmax(0, 260px); justify-content: center; align-items: center; gap: 10px; }
+.tl-disposition .tl-etiquette { margin: 0; }
+.tl-disposition .tl-choix button { min-height: 36px; }
+.tl[data-choix="reflexe"] #phrase-defense { display: none; }
+.tl-niveau-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0; }
+.tl-niveau-ligne em { font: 400 13px/1.1 var(--police); font-style: normal; letter-spacing: 0; text-transform: none; color: #dbe6f7; text-align: right; }

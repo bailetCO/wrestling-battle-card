@@ -285,7 +285,7 @@ Demande : `docs/monde-ouvert/prompt-tapis-libre-nouveau-combat.md` ; analyse : `
 Grande Prise, le conseil d'une ligne ; le sol en option ; on commence par le combat debout.
 
 1. **Le combat debout** : fait le 18/12 (maquette 8, https://claude.ai/artifact/BqJsbDmLo5aBAstSDc2cw3), à essayer sur iPhone.
-2. Les commandes : joystick qui suit le pouce ou fixe, deux dispositions de boutons.
+2. **Les commandes** : fait le 18/12. Le joystick est fixe (choix de Corentin) ; deux dispositions de boutons, Classique et Défense (maquette 18).
 3. Le sol en option et les points (avec les vidéos du sol).
 4. **L'ordinateur en 13 niveaux**, une phrase par niveau : fait le 18/12 (maquette 13).
 5. **Le bouton Provocation** : fait le 18/12.

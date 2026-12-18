@@ -3363,9 +3363,13 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       chrono, et **la fiche reste affichée** à gauche de l'écran. Dans la fiche du Sprawl, le partenaire attaque les jambes toutes les
       3,4 s pour qu'on s'exerce au signal. « Quitter l'essai » ramène à la fiche. En style Réflexe, « Prises » remplace
       « Entraînement » (qui reste l'entraînement de la lutte libre).
+    - **Deux dispositions des huit boutons** (Corentin, 18/12), choisies sur l'accueil (« Tes boutons ») et retenues sur le téléphone :
+      **Classique** (l'Impact 2 jambes au coin, le Sprawl à sa gauche) et **Défense** (le Sprawl au coin, en plus gros ; le Contrôle
+      nuque, l'autre bouton qui défend, juste à sa gauche ; l'Impact et la Feinte sur l'arc intérieur ; le Matraquage sur l'arc
+      extérieur). Les boutons font la même chose dans les deux.
     - **Plus tard** (Corentin, 18/12) : les autres prises (bras roulé, soulevé, arraché…) se débloquent quand le joueur monte de niveau ;
       il pourra changer ses touches : même action, autre animation.
-    - À venir : dispositions de boutons, sol en option, les autres styles sur ce moteur. Le Contrôle
+    - À venir : sol en option, les autres styles sur ce moteur. Le Contrôle
       jambe, le Contrôle nuque et le Matraquage n'ont pas encore de prise filmée.
   - **La fluidité** (Corentin, 18/12/2026, après son essai : « encore saccadé » ; pour les trois styles). **L'entrée dans une prise** :
     pendant son élan, l'attaquant fonce vers l'autre (5 m/s au plus) et arrive à la distance où la scène filmée commence ; la scène

@@ -86,7 +86,9 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     <div class="tl-reglages">
       <div><p class="tl-etiquette" id="nom-niveau">L’ordinateur</p><div class="tl-choix" id="niveaux" role="group" aria-labelledby="nom-niveau"></div></div>
       <!-- Style Réflexe : 13 niveaux, de 0 à 12, et la phrase du niveau choisi. -->
-      <div class="tl-niveaux-r" id="boite-niveaux-r"><p class="tl-etiquette" id="nom-niveau-r">L’ordinateur · niveau <b id="niveau-r">1</b></p><div class="tl-choix tl-treize" id="niveaux-r" role="group" aria-labelledby="nom-niveau-r"></div><p class="tl-phrase" id="phrase-niveau"></p></div>
+      <div class="tl-niveaux-r" id="boite-niveaux-r"><p class="tl-etiquette tl-niveau-ligne" id="nom-niveau-r"><span>L’ordinateur · niveau <b id="niveau-r">1</b></span><em id="phrase-niveau"></em></p><div class="tl-choix tl-treize" id="niveaux-r" role="group" aria-labelledby="nom-niveau-r"></div>
+        <!-- La disposition des huit boutons : classique (l'Impact au coin) ou défense (le Sprawl au coin, le Contrôle nuque à côté). -->
+        <div class="tl-disposition"><p class="tl-etiquette" id="nom-disposition">Tes boutons</p><div class="tl-choix tl-deux" id="dispositions" role="group" aria-labelledby="nom-disposition"></div></div></div>
       <div><p class="tl-etiquette" id="nom-defense">Ta défense</p><div class="tl-choix tl-deux" id="defenses" role="group" aria-labelledby="nom-defense"></div></div>
     </div>
     <p class="tl-phrase" id="phrase-defense"></p>

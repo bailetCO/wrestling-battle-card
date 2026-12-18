@@ -1624,3 +1624,7 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   La zone du joystick (`.tl-manche`, 46 % de la largeur, 72 % de la hauteur) passait par-dessus : elle vient après le haut de l'écran
   dans la page. Réparation : `.tl-haut { z-index: 2 }`. **Leçon** : mes essais au robot utilisaient le clavier (touche G), jamais le
   doigt ; tout nouveau bouton se vérifie avec un vrai toucher (`p.tap`) et `elementFromPoint` à sa place.
+- **Deuxième disposition de boutons (18/12)** : « Défense », en CSS seulement (`data-disposition`, les angles de l'arc sont repris par
+  bouton), retenue dans le navigateur. La carte d'accueil débordait en bas à 390 px de haut avec une rangée de plus : la phrase du
+  niveau est passée sur la ligne de son titre. En style Réflexe, « Lutter » est le bouton orange (pas d'entraînement guidé à proposer).
+

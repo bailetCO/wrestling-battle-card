@@ -355,11 +355,13 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     reflexe: 'Fais baisser sa barre, puis attaque. Défends au signal « Maintenant ». 10 points pour gagner une période, 2 périodes sur 3 pour gagner.',
   };
   let texteFixe = false;
+  // Style Réflexe : pas d'entraînement guidé (le bouton « Prises » le remplace), « Lutter » est le bouton orange.
+  function boutonsAccueil() { const premier = !dejaEntraine() && mode !== 'reflexe'; bEntrainer.className = premier ? 'tl-gemme' : 'tl-secondaire'; bLancer.className = premier ? 'tl-secondaire' : 'tl-gemme'; id('boutons').classList.toggle('premier', premier); }
   function accueil(titre = o.nom ? `Contre ${o.nom}` : 'Tapis Libre', sur = '', texte = '') {
     page.classList.remove('tl-combat'); texteFixe = !!texte; id('sur').textContent = sur || { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Réflexe' }[mode]; id('titre').textContent = titre; id('texte').textContent = texte || TEXTES[mode];
     bLancer.textContent = 'Lutter';
     // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
-    const premier = !dejaEntraine(); bEntrainer.className = premier ? 'tl-gemme' : 'tl-secondaire'; bLancer.className = premier ? 'tl-secondaire' : 'tl-gemme'; id('boutons').classList.toggle('premier', premier);
+    boutonsAccueil();
     guide = null; ficheEssai = null; page.classList.remove('guide', 'essai'); page.dataset.choix = mode; etape('accueil');
   }
   function depart(entrainement: boolean) {
@@ -427,11 +429,16 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const montrerRegles = () => reglesDe(mode);
   // Style Réflexe : la défense est toujours à la main, le choix « Ta défense » ne sert pas.
   const reglerDefense = () => { id('defenses').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('niveaux').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('boite-niveaux-r').style.display = mode === 'reflexe' ? '' : 'none'; id('phrase-defense').textContent = mode === 'reflexe' ? 'Huit boutons. Tu défends toi-même, au signal « Maintenant ».' : PHRASES_DEFENSE[expert ? 1 : 0]; };
-  choix(id('modes'), MODES.map((m) => NOMS_MODES[m]), MODES.indexOf(mode), (i) => { mode = MODES[i]; page.dataset.choix = mode; montrerRegles(); reglerDefense(); if (!texteFixe) { id('sur').textContent = NOMS_MODES[mode]; id('texte').textContent = TEXTES[mode]; } });
+  choix(id('modes'), MODES.map((m) => NOMS_MODES[m]), MODES.indexOf(mode), (i) => { mode = MODES[i]; page.dataset.choix = mode; boutonsAccueil(); montrerRegles(); reglerDefense(); if (!texteFixe) { id('sur').textContent = NOMS_MODES[mode]; id('texte').textContent = TEXTES[mode]; } });
   choix(id('niveaux'), NIVEAUX_TAPIS.map((n) => n.nom), niveau, (i) => { niveau = i; });
   const direNiveauR = () => { id('niveau-r').textContent = String(niveauR); id('phrase-niveau').textContent = NIVEAUX_REFLEXE[niveauR].phrase; };
   choix(id('niveaux-r'), NIVEAUX_REFLEXE.map((_, i) => String(i)), niveauR, (i) => { niveauR = i; direNiveauR(); });
   direNiveauR();
+  // La disposition des huit boutons, retenue sur ce téléphone si c'est possible.
+  const CLE_DISPO = 'wbc-tapis-libre-disposition', DISPOSITIONS = ['classique', 'defense'] as const;
+  let dispo = 0; try { dispo = Math.max(0, DISPOSITIONS.indexOf(localStorage.getItem(CLE_DISPO) as 'defense')); } catch { /* pas de mémoire */ }
+  const poserDispo = (i: number) => { dispo = i; page.dataset.disposition = DISPOSITIONS[i]; try { localStorage.setItem(CLE_DISPO, DISPOSITIONS[i]); } catch { /* tant pis */ } };
+  choix(id('dispositions'), ['Classique', 'Défense'], dispo, poserDispo); poserDispo(dispo);
   choix(id('defenses'), ['Automatique', 'À la main'], 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
   reglerDefense();
   bLancer.addEventListener('click', lancer); bEntrainer.addEventListener('click', () => depart(true));
