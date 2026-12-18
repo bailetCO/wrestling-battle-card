@@ -169,7 +169,14 @@ const allerScene = async (id) => { await p.evaluate((h) => { location.hash = h; 
 const voir = async () => {
   if (await p.$('.monde-carte')) return;
   if (!(await p.evaluate(() => window.__devant?.() ?? null))) return;
-  await p.evaluate(() => document.querySelector('.monde-bulle:not([hidden])')?.click()); await pause(400);
+  const appuyer = async () => { await p.evaluate(() => document.querySelector('.monde-bulle:not([hidden])')?.click()); await pause(400); };
+  await appuyer();
+  // L'appui peut accomplir une mission (« Va voir Quentin ») : la fête passe d'abord, puis on rappuie si la fenêtre n'est pas là.
+  if (await p.$('.oe-fete')) {
+    await p.waitForFunction(() => !document.querySelector('.oe-fete'), null, { timeout: 8000 }).catch(() => {});
+    await pause(300);
+    if (!(await p.$('.monde-carte')) && (await p.evaluate(() => window.__devant?.() ?? null))) await appuyer();
+  }
 };
 const va = async (pt) => { await p.evaluate(([a, b]) => window.__monde.placer(a, b), [pt.x, pt.z]); await pause(500); await voir(); };
 const etat = () => p.evaluate(() => window.__monde ? window.__monde.etat() : null);
