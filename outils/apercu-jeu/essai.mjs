@@ -338,6 +338,7 @@ async function essayerLieu(lieu) {
       // Une carte achetée juste avant peut être proposée à l'équipe ou au Club : « Plus tard », puis on revient devant l'élément.
       if (await p.$('.monde-carte .mc-choix button[data-action$="PlusTard"][data-action^="c"]')) { await passerCartes(); await va(loin); await va(o.porte); await pause(300); }
       const avant = await etat();
+      await voir(); // revenu d'un choix, la fenêtre se rouvre au gros bouton
       verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
       const action = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (b, k) => b[k]?.dataset.action ?? '', i);
       const cadeau = action === 'cadeau' || action === 'recompenses'; // la récompense s'ouvre par-dessus le monde
