@@ -200,3 +200,10 @@ Favoris, bascule « Possédé / Tout », coche « ✓ Porté », étoile sur cha
 propose la Boutique (les skins se gagnent avec des cartes). Règles : `src/moteur/casier.ts` ; sauvegarde : `casierFavoris`.
 Prochaine : étape 3, l'aperçu 3D en direct.
 
+**Mon lutteur, étape 3 : l'aperçu 3D en direct (18/12/2026, branche `claude/mon-lutteur-etape-3`)**. Le lutteur en 3D
+dans la scène de gauche (moteur de l'hologramme du combat BD : `src/monde/apercu-lutteur.ts`, publié dans monde.js) : il
+tourne doucement, le doigt le fait tourner ; bascules Entier / Zoom (caméra) et Match / Entraînement (en garde, ou détendu) ;
+« Aléatoire » met une tenue ou un skin gagné au hasard (parmi les favoris s'il y en a deux ou plus). La 3D reste vivante
+d'un affichage à l'autre et ne se relance que si le modèle change ; elle s'arrête en quittant l'écran ; sans 3D, l'image
+reste. Chiffres : `REGLES.primeTime.lutteur.apercu`. Prochaine : étape 4, teint et couleurs.
+

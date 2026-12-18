@@ -5013,6 +5013,18 @@ export const REGLES = {
       },
       boutique: 'Boutique',
       retourVestiaire: 'Retour au Vestiaire',
+      // Étape 3, l'aperçu 3D en direct (Corentin, 18/12/2026) : le lutteur en 3D dans la scène de gauche, avec le moteur de
+      // l'hologramme du combat BD (src/monde/apercu-lutteur.ts). Bascules Entier / Zoom (la caméra) et Match / Entraînement
+      // (la pose : en garde, ou détendu bras le long du corps) ; « Aléatoire » met une tenue ou un skin gagné au hasard
+      // (parmi les favoris s'il y en a deux ou plus). `modeleTenue` : tenue du jeu → tenue du modèle 3D (REGLES.monde).
+      apercu: {
+        cadres: { entier: 'Entier', zoom: 'Zoom' },
+        poses: { match: 'Match', entrainement: 'Entraînement' },
+        aleatoire: 'Aléatoire',
+        modeleTenue: { aventure: 'base', sport: 'sport', beach: 'plage' } as Record<string, string>,
+        champ: 28, margeEntier: 1.1, zoomHauteur: 0.46, zoomCentre: 0.78, tourVitesse: 0.35, tourDoigt: 0.012,
+        detente: { ecarteBrasGauche: -0.5, ecarteBrasDroit: -0.5, tete: -0.05 } as Record<string, number>,
+      },
       conditionSkin: 'Tu as sa carte',
       porte: 'Porté', gagne: 'Gagné', bloque: 'À gagner', mettre: 'Mettre',
       aideSkins: 'Un skin de personne réelle se gagne avec une de ses cartes. Il change ton lutteur en 3D dans le monde.',

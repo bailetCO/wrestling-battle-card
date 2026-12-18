@@ -1713,6 +1713,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   avec un « Retour au Vestiaire » qui s'efface si le joueur part autrement (écoute `hashchange`).
 - Un objet du casier est devenu un cadre qui tient deux boutons (mettre, étoile) : un bouton dans un bouton n'est pas permis.
 
+### 18/12/2026 — Mon lutteur, étape 3 : l'aperçu 3D en direct
+- Réutilisé : le moteur de l'hologramme du combat BD (chargement des modèles, pantins et poses) ; nouveau module à un seul
+  lutteur, `src/monde/apercu-lutteur.ts`, exporté par scene.ts pour être publié dans monde.js.
+- **Technique** : l'écran se redessine à chaque touche (innerHTML) ; la toile 3D vit dans un support déplacé d'un affichage
+  à l'autre, pour ne pas recharger le modèle ; elle s'arrête à la sortie (écoute `hashchange`).
+- Photo du robot : les bascules en bas cachaient les pieds en mode Entier ; remontées en haut de la scène.
+
 
 - **Le Réflexe dans le Nexus (18/12, demande de Corentin)** : troisième mode du stand du Tapis Libre, cité dans sa fiche et par Darius.
   Règle nouvelle de la fiche d'un stand : au-delà de trois modes, ils passent en menu glissant (deux visibles et le bord du suivant,

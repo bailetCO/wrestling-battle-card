@@ -2,18 +2,27 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.3';
+export const VERSION = '0.135.4';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
   {
-    version: '0.135.3',
+    version: '0.135.4',
     date: '2026-12-18',
     lignes: [
       'Nexus : le stand du Tapis Libre propose maintenant le style Réflexe, à côté de la lutte libre et du Folkstyle.',
       'Darius te présente les trois styles du Tapis Libre.',
       'Un stand qui a plus de trois modes les range sur une ligne à faire défiler, deux à la fois.',
+    ],
+  },
+  {
+    version: '0.135.3',
+    date: '2026-12-18',
+    lignes: [
+      'Mon lutteur : ton lutteur en 3D, qui tourne sur lui-même ; fais-le tourner du doigt.',
+      'Regarde-le en entier ou de près, en garde ou détendu.',
+      'Le bouton « Aléatoire » te met une tenue au hasard, parmi tes favoris.',
     ],
   },
   {
