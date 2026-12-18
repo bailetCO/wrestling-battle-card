@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.4';
+export const VERSION = '0.135.5';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.135.5',
+    date: '2026-12-18',
+    lignes: [
+      'Fusion : les filtres de rareté et de série trient à nouveau tes cartes.',
+      'Ma collection n’affiche plus que tes cartes ; ton équipe est derrière le lien « Mon équipe ».',
+    ],
+  },
   {
     version: '0.135.4',
     date: '2026-12-18',

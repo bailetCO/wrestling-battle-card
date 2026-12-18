@@ -867,3 +867,10 @@ body .combat.pt-combat .grille .action .a-nom { font-family: var(--pt-titre); fo
 .pt-ml-bascule button[aria-pressed='true'] { background: #fff; color: var(--pt-encre); }
 .pt-ml-aleatoire { min-height: 30px; padding: 0 10px; border-radius: 3px; background: rgba(10, 14, 23, .7); box-shadow: inset 0 0 0 1px var(--pt-orange); color: #fff; font-size: 10px; font-weight: 700; }
 .pt-ml-scene .pt-ml-nom, .pt-ml-scene .pt-ml-sous { position: relative; z-index: 1; }
+
+/* Retours de Corentin (18/12/2026). Collection : le lien « Mon équipe ▸ » dans l'en-tête (l'équipe n'est plus montrée
+   d'office). Fusion : un filtre cache les cartes avec l'attribut hidden, que la grille réaffichait (display: grid). */
+.pt-ancien .lien-equipe { justify-self: start; min-height: 40px; padding: 0 14px; border-radius: 3px; background: var(--pt-panneau-2); color: #fff;
+  font: italic 900 15px var(--pt-titre); text-transform: uppercase; }
+.pt-ancien .lien-equipe[aria-expanded='true'] { background: #fff; color: var(--pt-encre); }
+.fusion-ligne[hidden] { display: none; }

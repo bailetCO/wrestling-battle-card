@@ -1739,3 +1739,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Corentin, sur photo : les modes restent sur une seule ligne et un mode n'apparaît que s'il est dans la partie affichée ; on fait
   défiler pour les autres. Le « bord du troisième » qui dépassait est retiré : chaque mode prend la moitié de la ligne (`nexus.css`).
 - Vérifié sur une photo d'essai avec cinq modes fictifs (deux entiers, puis les suivants en glissant). Pas vu sur un vrai iPhone.
+
+### 18/12/2026 — Retours iPhone de Corentin (lot du soir)
+- Fusion : les filtres ne cachaient rien. Le code met l'attribut `hidden` sur les cartes, mais `.fusion-ligne` a
+  `display: grid`, qui l'emporte sur `hidden`. **Leçon** : un élément caché par `hidden` qui a son propre `display` doit
+  avoir sa règle `[hidden] { display: none; }` (déjà fait pour d'autres blocs).
+- Collection : Mon équipe passe derrière un lien « Mon équipe ▸ » (elle sert au coach et au Tournoi par équipe : on ne la
+  supprime pas). Dans le monde et le Hall, rien ne change.
+- Demandes à suivre (QCM) : combat de cartes sur une seule page, avec le bouton d'action coupé en deux (base / ★ spéciale) ;
+  mode histoire en chemin sur deux colonnes ; refonte « une page » de chaque écran ; Mon lutteur étape 5 côté Mon lutteur
+  seulement (le branchement dans le Tapis Libre est demandé à sa discussion).
+
