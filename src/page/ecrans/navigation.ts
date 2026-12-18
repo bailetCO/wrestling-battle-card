@@ -10,6 +10,8 @@ import { ecranAmis } from './amis';
 import { ecranArene, ecranCombatMenu } from './carriere';
 import { ecranMonClub, ecranSocial, quitterEchange } from './club';
 import { ecranBoutique } from './boutique';
+import { ecranLutteur } from './lutteur';
+import { ecranLuttes } from './luttes';
 import { choisirSerie, ecranCollection, ecranFusion } from './collection';
 import { fermerFenetre } from './combat';
 import { S, app } from './commun';
@@ -94,6 +96,8 @@ export function route() {
   if (h === '#social') return ecranSocial();
   // Onglet Boutique : sa propre page depuis le 29/11/2026 (avant, une partie de Social).
   if (h === '#boutique') return ecranBoutique();
+  if (h === REGLES.primeTime.lutteur.adresse) return ecranLutteur();
+  if (h === REGLES.primeTime.luttes.adresse) return ecranLuttes();
   if (h === '#club') return ecranMonClub();
   if (h === '#histoire') return ecranHistoire();
   if (h === '#personnage') return ecranPersonnage();

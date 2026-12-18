@@ -36,6 +36,11 @@ Demandé :
 3. **Un résumé final en Prime Time**, une fois tout ouvert : l'écran coupé en **3 colonnes : cartes / objets / pièces**.
    À demander à Corentin en QCM : où vont les médailles, les styles et les autres gains (dans « objets » ?).
 
+**Fait le 18/12/2026** (branche `claude/prime-time-recompenses`) : guide de style § 10 « Boosters et récompenses ».
+QCM de Corentin : médailles avec les pièces, tout le reste dans « objets », le même résumé après toute ouverture. Pas repris :
+la bannière d'un événement cadeau en tête de la boîte (l'ancienne page la montrait) ; l'écran de fin de combat autour du
+sachet fermé reste dans l'ancien style (étape D, combat de cartes).
+
 ### Étape B : fenêtres communes
 
 - **JARVIS** (`fenetreJarvis`, `src/page/ecrans/avis.ts`) : sa fenêtre et ses sous-fenêtres (signaler, discuter, chat
@@ -43,6 +48,12 @@ Demandé :
 - **Nouveautés** (`fenetreNouveautes`, `src/page/ecrans/beta.ts`).
 - Les autres fenêtres qui s'ouvrent depuis le menu : cadeau du jour, compte, installer le jeu, annonces d'événements.
 - Fenêtre posée sur un écran couché : elle tourne déjà avec lui (`html.pt-couche body > .voile`) ; garder ce comportement.
+
+**Fait le 18/12/2026** (branche `claude/prime-time-fenetres`) : un seul habillage dans `ouvrirFenetre` couvre JARVIS et ses
+sous-fenêtres, Nouveautés, cadeau du jour, compte, installer le jeu et toutes les autres fenêtres ; les annonces d'événements
+ont le cadre Prime Time. **Pas fait, à décider par Corentin** : la suppression du compte (le jeu n'en a pas aujourd'hui ; il
+faut une fonction serveur, qui ne marchera qu'après la publication du soir) et les connexions liées (le jeu n'a que Google et
+e-mail).
 
 ### Étape D : tous les écrans
 
@@ -68,3 +79,61 @@ ressources d'avant retirée là où l'en-tête Prime Time la remplace.
 - Le duel contre Malik ne se fige pas pendant la Pause.
 - La quête « Récompense du jour » parle encore de « l'accueil ».
 - Le défilement au doigt dans un écran couché reste à vérifier sur iPhone.
+
+## Mise à jour du 18/12/2026 : analyse d'un jeu concurrent et nouvel ordre
+
+Corentin a fourni des captures et vidéos d'un jeu concurrent (gardées sur son Mac, hors git). La session locale en a relevé
+l'organisation et les mécaniques, sans visuel, nom ni texte. Plan illustré et maquette v2 de « Mon lutteur » :
+https://claude.ai/artifact/KPTUGQdeScckpfutD7pQQo
+
+**Choix de Corentin (QCM)** :
+- **Finir Prime Time d'abord** : étape B (fenêtres communes), puis D (tous les écrans), puis la suite de Mon lutteur.
+- Boutique : rareté **par le temps et par la rareté** (objets « jusqu'au… » renouvelés chaque semaine, et nos raretés gardées).
+- Tag de club devant le pseudo : celui de **Mon Club** (sigle de 3 à 5 lettres choisi par le joueur).
+- Célébrations : après chaque victoire **et aussi pendant le combat** (bouton « Provocation »).
+
+**Ajouts tirés de l'analyse, à glisser dans les étapes** :
+- B : compte avec les connexions liées cochées et une suppression sûre (ce qui sera perdu, un mot à taper, proposer plutôt
+  de se déconnecter).
+- D : carte de fin de combat (type de victoire, compteur avant la prochaine récompense, Rejouer / Continuer / Menu) ; fiche
+  de l'adversaire avant le match (portrait, club contre club, enjeu en une phrase) ; classements (rang, tag, pseudo,
+  division, victoires-défaites, filtre Tout / Amis) ; réglages en onglets avec un glossaire des prises et « Essayer ».
+- Mon lutteur, ensuite : 2 casier (Possédé / Tout, coche équipé, étoile favori, onglet vide → boutique, casier du Vestiaire) ;
+  3 aperçu 3D en direct (moteur de l'hologramme du combat BD, bascules Entier / Zoom et Match / Entraînement, Aléatoire) ;
+  4 teint et couleurs (singlet en deux couleurs, chaussures, palette partagée avec Mon Club) ; 5 célébrations (Essayer,
+  après victoire, bouton Provocation en combat) ; 6 piste des déblocages et boutique datée, pass avec date de fin ;
+  7 profil et tag de Mon Club.
+- Plus tard (modèles 3D lourds) : coiffures, visage, carrure, tatouages ; effets de takedown ; mode spectateur ; coach d'analyse.
+
+## Idée de Corentin du 18/12/2026 : la lutte olympique par défaut, puis les luttes du monde (à garder en tête)
+
+- Le **Tapis Libre** (lutte olympique) devient **le mode par défaut** du jeu ; il reprendra le nouveau système de combat
+  (`docs/monde-ouvert/prompt-tapis-libre-nouveau-combat.md`).
+- Tous les autres modes à venir représentent **les luttes traditionnelles du monde**, chacune avec son gameplay sur ce même
+  moteur. C'est le petit plus de WBC. On les retrouve dans l'aventure (défis) et dans le menu Prime Time.
+- Chaque lutte a **une fiche** (histoire, comment on gagne, ce qui change dans le jeu) et des **liens vers les épisodes du
+  studio WATW** : épisode long YouTube, formats courts (Reels, TikTok, Shorts), carrousel Instagram.
+- Maquette (proposition, en attente de validation) : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc (menu avec la grande
+  tuile Tapis Libre et la tuile « Luttes du monde », écran Luttes du monde, fiche d'une lutte). Liste de départ : lutte
+  olympique, universitaire, sumo, laamb, lutte à la culotte, gouren, lutte à l'huile, bökh, kurash, chidaoba, sambo, lutte
+  de plage (d'après le carnet WATW du jeu et `docs/monde-ouvert/vision-grande-aventure.md`).
+
+**Validé par Corentin le 18/12/2026** (maquette complète v2, même lien : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc) :
+- Menu principal : **le Tapis Libre en grande tuile à gauche** (« Lutter ▸ », le seul bouton orange, lien « Entraînement ▸ ») ;
+  au milieu, l'Aventure (« Reprendre ▸ » en contour, « Tous les modes ▸ ») au-dessus d'En ligne ; à droite, **01 Luttes du
+  monde** (nouvelle), 02 Ma collection, 03 Boutique, 04 Événements. En-tête et bandeau « En direct » inchangés. L'Entraînement
+  (les prises avec Cocoach) passe dans l'écran Tapis Libre (Contre l'ordinateur, Entre amis, Entraînement, Défi du jour).
+- Luttes du monde : **toutes les luttes proposées sont gardées** : lutte olympique et lutte de plage (déjà dans le jeu),
+  lutte universitaire, sumo, sambo, laamb, lutte à l'huile, bökh, lutte à la culotte, gouren, kurash, chidaoba.
+- Déblocage : **le laamb et le sambo sont jouables dès le début, gratuitement et sans condition** (les deux premiers modes
+  traditionnels) ; les autres se débloquent en réussissant **leur premier défi dans l'aventure**.
+- Chaque lutte : une fiche (comment on gagne, ce qui change dans le jeu, comment la débloquer, Jouer, Défis dans l'aventure)
+  et les épisodes WATW (épisode long YouTube, format court, carrousel), liens rangés dans `config.ts`.
+- À faire passer à la discussion du Tapis Libre : le moteur commun doit porter ces luttes ; le laamb et le sambo d'abord.
+
+**Étape D, premier lot fait le 18/12/2026** (branche `claude/prime-time-fenetres`) : le nouveau menu (Tapis Libre en grande
+tuile, Aventure et En ligne au milieu, 01 Luttes du monde), l'écran `#luttes` et la fiche d'une lutte. Jouables aujourd'hui :
+la lutte olympique (Tapis Libre) et la lutte de plage. Le laamb et le sambo sont ouverts mais leur combat n'existe pas encore
+(« Bientôt jouable », discussion du Tapis Libre). Illustrations des 10 luttes et de la tuile demandées à la session du Mac
+(lot `luttes-du-monde`). **Reste** : l'écran Tapis Libre à 4 cartes (Contre l'ordinateur, Entre amis, Entraînement, Défi du
+jour), le suivi des premiers défis réussis dans l'aventure, les liens des épisodes WATW, puis les écrans par familles.

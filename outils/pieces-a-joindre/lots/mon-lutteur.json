@@ -1,0 +1,167 @@
+{
+ "titre": "Pièces à joindre — Mon lutteur",
+ "soustitre": "Écran « Mon lutteur » (étape 1) : le fond du vestiaire, le lutteur et la lutteuse en pied dans leurs 3 tenues, et les 3 célébrations de victoire. Une fiche par discussion ChatGPT, une image par fiche.",
+ "cle": "wbc-pieces-mon-lutteur",
+ "fiches": [
+  {
+   "id": "fond-mon-lutteur",
+   "nom": "Fond de l'écran Mon lutteur",
+   "groupe": "Décor",
+   "quoi": "Fond horizontal 1536 × 1024",
+   "prompt": "Tu vas peindre le fond de l'écran « Mon lutteur » de Wrestling Battle Card, un jeu mobile de lutte olympique : un vestiaire de lutte moderne, de nuit, vu de face. Des casiers métalliques sombres alignés, un banc au centre, un singlet suspendu, une paire de chaussures de lutte posée sur le banc, un tapis de lutte qu'on devine au sol. Lumière : une seule douche de lumière blanche au centre (là où se tiendra le lutteur), le reste dans l'ombre bleu nuit très sombre (#0A0E17), avec un seul reflet orange vif (#FF6A1A) discret sur un casier. Le centre doit rester assez vide et sombre pour qu'on y pose un personnage. Ambiance retransmission sportive télévisée, image sobre et premium. Format horizontal 1536 × 1024. Style : même illustration peinte que l'image jointe du personnage (traits nets, couleurs franches, lumière de stade), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo (pas d'anneaux olympiques).",
+   "pieces": [
+    [
+     "Style du menu (référence)",
+     "public/ui/prime-time/fond-menu.webp"
+    ]
+   ],
+   "sorties": {
+    "fond": "generations/mon-lutteur/fond-mon-lutteur.png"
+   }
+  },
+  {
+   "id": "pied-lutteur-aventure",
+   "nom": "Le lutteur en pied · tenue d'aventure",
+   "groupe": "Le lutteur du joueur, en pied",
+   "quoi": "Personnage en pied, fond transparent, vertical 1024 × 1536",
+   "prompt": "Tu vas dessiner le lutteur du joueur de Wrestling Battle Card, un jeu mobile de lutte olympique, EN PIED (de la tête aux chaussures), pour l'écran « Mon lutteur ». La première image jointe est son buste déjà dans le jeu : garde exactement le même visage, la même coiffure, le même teint, la même carrure et la même tenue (tenue d'aventure), et complète le bas du corps de façon cohérente (chaussures de lutte). Pose : debout de face, en garde de lutte légère, genoux un peu fléchis, bras devant, regard confiant vers nous. Cadrage : tout le corps visible, centré, un peu d'espace au-dessus de la tête et sous les pieds. Fond transparent (PNG), aucune ombre portée au sol. Style : même illustration peinte que l'image jointe du personnage (traits nets, couleurs franches, lumière de stade), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo (pas d'anneaux olympiques).",
+   "pieces": [
+    [
+     "Buste du personnage (référence)",
+     "public/ui/joueur-lutteur.webp"
+    ]
+   ],
+   "sorties": {
+    "pied": "generations/mon-lutteur/pied-lutteur-aventure.png"
+   }
+  },
+  {
+   "id": "pied-lutteur-sport",
+   "nom": "Le lutteur en pied · tenue de sport",
+   "groupe": "Le lutteur du joueur, en pied",
+   "quoi": "Personnage en pied, fond transparent, vertical 1024 × 1536",
+   "prompt": "Tu vas dessiner le lutteur du joueur de Wrestling Battle Card, un jeu mobile de lutte olympique, EN PIED (de la tête aux chaussures), pour l'écran « Mon lutteur ». La première image jointe est son buste déjà dans le jeu : garde exactement le même visage, la même coiffure, le même teint, la même carrure et la même tenue (tenue de sport), et complète le bas du corps de façon cohérente (chaussures de lutte). Pose : debout de face, en garde de lutte légère, genoux un peu fléchis, bras devant, regard confiant vers nous. Cadrage : tout le corps visible, centré, un peu d'espace au-dessus de la tête et sous les pieds. Fond transparent (PNG), aucune ombre portée au sol. Style : même illustration peinte que l'image jointe du personnage (traits nets, couleurs franches, lumière de stade), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo (pas d'anneaux olympiques).",
+   "pieces": [
+    [
+     "Buste du personnage (référence)",
+     "public/ui/joueur-lutteur-sport.webp"
+    ]
+   ],
+   "sorties": {
+    "pied": "generations/mon-lutteur/pied-lutteur-sport.png"
+   }
+  },
+  {
+   "id": "pied-lutteur-beach",
+   "nom": "Le lutteur en pied · tenue Beach Wrestling",
+   "groupe": "Le lutteur du joueur, en pied",
+   "quoi": "Personnage en pied, fond transparent, vertical 1024 × 1536",
+   "prompt": "Tu vas dessiner le lutteur du joueur de Wrestling Battle Card, un jeu mobile de lutte olympique, EN PIED (de la tête aux chaussures), pour l'écran « Mon lutteur ». La première image jointe est son buste déjà dans le jeu : garde exactement le même visage, la même coiffure, le même teint, la même carrure et la même tenue (tenue Beach Wrestling), et complète le bas du corps de façon cohérente (chaussures de lutte). Pose : debout de face, en garde de lutte légère, genoux un peu fléchis, bras devant, regard confiant vers nous. Cadrage : tout le corps visible, centré, un peu d'espace au-dessus de la tête et sous les pieds. Fond transparent (PNG), aucune ombre portée au sol. Style : même illustration peinte que l'image jointe du personnage (traits nets, couleurs franches, lumière de stade), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo (pas d'anneaux olympiques).",
+   "pieces": [
+    [
+     "Buste du personnage (référence)",
+     "public/ui/joueur-lutteur-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "pied": "generations/mon-lutteur/pied-lutteur-beach.png"
+   }
+  },
+  {
+   "id": "pied-lutteuse-aventure",
+   "nom": "La lutteuse en pied · tenue d'aventure",
+   "groupe": "Le lutteur du joueur, en pied",
+   "quoi": "Personnage en pied, fond transparent, vertical 1024 × 1536",
+   "prompt": "Tu vas dessiner la lutteuse du joueur de Wrestling Battle Card, un jeu mobile de lutte olympique, EN PIED (de la tête aux chaussures), pour l'écran « Mon lutteur ». La première image jointe est son buste déjà dans le jeu : garde exactement le même visage, la même coiffure, le même teint, la même carrure et la même tenue (tenue d'aventure), et complète le bas du corps de façon cohérente (chaussures de lutte). Pose : debout de face, en garde de lutte légère, genoux un peu fléchis, bras devant, regard confiant vers nous. Cadrage : tout le corps visible, centré, un peu d'espace au-dessus de la tête et sous les pieds. Fond transparent (PNG), aucune ombre portée au sol. Style : même illustration peinte que l'image jointe du personnage (traits nets, couleurs franches, lumière de stade), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo (pas d'anneaux olympiques).",
+   "pieces": [
+    [
+     "Buste du personnage (référence)",
+     "public/ui/joueur-lutteuse.webp"
+    ]
+   ],
+   "sorties": {
+    "pied": "generations/mon-lutteur/pied-lutteuse-aventure.png"
+   }
+  },
+  {
+   "id": "pied-lutteuse-sport",
+   "nom": "La lutteuse en pied · tenue de sport",
+   "groupe": "Le lutteur du joueur, en pied",
+   "quoi": "Personnage en pied, fond transparent, vertical 1024 × 1536",
+   "prompt": "Tu vas dessiner la lutteuse du joueur de Wrestling Battle Card, un jeu mobile de lutte olympique, EN PIED (de la tête aux chaussures), pour l'écran « Mon lutteur ». La première image jointe est son buste déjà dans le jeu : garde exactement le même visage, la même coiffure, le même teint, la même carrure et la même tenue (tenue de sport), et complète le bas du corps de façon cohérente (chaussures de lutte). Pose : debout de face, en garde de lutte légère, genoux un peu fléchis, bras devant, regard confiant vers nous. Cadrage : tout le corps visible, centré, un peu d'espace au-dessus de la tête et sous les pieds. Fond transparent (PNG), aucune ombre portée au sol. Style : même illustration peinte que l'image jointe du personnage (traits nets, couleurs franches, lumière de stade), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo (pas d'anneaux olympiques).",
+   "pieces": [
+    [
+     "Buste du personnage (référence)",
+     "public/ui/joueur-lutteuse-sport.webp"
+    ]
+   ],
+   "sorties": {
+    "pied": "generations/mon-lutteur/pied-lutteuse-sport.png"
+   }
+  },
+  {
+   "id": "pied-lutteuse-beach",
+   "nom": "La lutteuse en pied · tenue Beach Wrestling",
+   "groupe": "Le lutteur du joueur, en pied",
+   "quoi": "Personnage en pied, fond transparent, vertical 1024 × 1536",
+   "prompt": "Tu vas dessiner la lutteuse du joueur de Wrestling Battle Card, un jeu mobile de lutte olympique, EN PIED (de la tête aux chaussures), pour l'écran « Mon lutteur ». La première image jointe est son buste déjà dans le jeu : garde exactement le même visage, la même coiffure, le même teint, la même carrure et la même tenue (tenue Beach Wrestling), et complète le bas du corps de façon cohérente (chaussures de lutte). Pose : debout de face, en garde de lutte légère, genoux un peu fléchis, bras devant, regard confiant vers nous. Cadrage : tout le corps visible, centré, un peu d'espace au-dessus de la tête et sous les pieds. Fond transparent (PNG), aucune ombre portée au sol. Style : même illustration peinte que l'image jointe du personnage (traits nets, couleurs franches, lumière de stade), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo (pas d'anneaux olympiques).",
+   "pieces": [
+    [
+     "Buste du personnage (référence)",
+     "public/ui/joueur-lutteuse-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "pied": "generations/mon-lutteur/pied-lutteuse-beach.png"
+   }
+  },
+  {
+   "id": "celebration-victoire-poings",
+   "nom": "Célébration · Les poings serrés",
+   "groupe": "Célébrations de victoire",
+   "quoi": "Vignette carrée 1024 × 1024",
+   "prompt": "Tu vas peindre une vignette de célébration de victoire pour Wrestling Battle Card, un jeu mobile de lutte olympique. Le lutteur de l'image jointe (même visage, même coiffure, même teint), en singlet de lutte rouge, au centre d'un tapis de lutte, juste après avoir gagné : les deux poings serrés levés à hauteur des épaules, le torse en avant, il crie sa joie. Cadrage en pied, un peu en contre-plongée. Fond : salle de compétition dans la pénombre bleu nuit (#0A0E17), un projecteur blanc sur lui, quelques étincelles orange (#FF6A1A). Format carré 1024 × 1024. Style : même illustration peinte que l'image jointe du personnage (traits nets, couleurs franches, lumière de stade), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo (pas d'anneaux olympiques).",
+   "pieces": [
+    [
+     "Le lutteur du joueur (visage)",
+     "public/ui/joueur-lutteur.webp"
+    ]
+   ],
+   "sorties": {
+    "vignette": "generations/mon-lutteur/celebration-victoire-poings.png"
+   }
+  },
+  {
+   "id": "celebration-victoire-bras",
+   "nom": "Célébration · Le bras levé",
+   "groupe": "Célébrations de victoire",
+   "quoi": "Vignette carrée 1024 × 1024",
+   "prompt": "Tu vas peindre une vignette de célébration de victoire pour Wrestling Battle Card, un jeu mobile de lutte olympique. Le lutteur de l'image jointe (même visage, même coiffure, même teint), en singlet de lutte rouge, au centre d'un tapis de lutte, juste après avoir gagné : un seul bras levé bien droit vers le ciel, l'autre le long du corps, fier et calme. Cadrage en pied, un peu en contre-plongée. Fond : salle de compétition dans la pénombre bleu nuit (#0A0E17), un projecteur blanc sur lui, quelques étincelles orange (#FF6A1A). Format carré 1024 × 1024. Style : même illustration peinte que l'image jointe du personnage (traits nets, couleurs franches, lumière de stade), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo (pas d'anneaux olympiques).",
+   "pieces": [
+    [
+     "Le lutteur du joueur (visage)",
+     "public/ui/joueur-lutteur.webp"
+    ]
+   ],
+   "sorties": {
+    "vignette": "generations/mon-lutteur/celebration-victoire-bras.png"
+   }
+  },
+  {
+   "id": "celebration-victoire-appel",
+   "nom": "Célébration · L'appel au public",
+   "groupe": "Célébrations de victoire",
+   "quoi": "Vignette carrée 1024 × 1024",
+   "prompt": "Tu vas peindre une vignette de célébration de victoire pour Wrestling Battle Card, un jeu mobile de lutte olympique. Le lutteur de l'image jointe (même visage, même coiffure, même teint), en singlet de lutte rouge, au centre d'un tapis de lutte, juste après avoir gagné : les deux bras ouverts vers le public pour l'appeler à applaudir, le menton levé. Cadrage en pied, un peu en contre-plongée. Fond : salle de compétition dans la pénombre bleu nuit (#0A0E17), un projecteur blanc sur lui, quelques étincelles orange (#FF6A1A). Format carré 1024 × 1024. Style : même illustration peinte que l'image jointe du personnage (traits nets, couleurs franches, lumière de stade), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo (pas d'anneaux olympiques).",
+   "pieces": [
+    [
+     "Le lutteur du joueur (visage)",
+     "public/ui/joueur-lutteur.webp"
+    ]
+   ],
+   "sorties": {
+    "vignette": "generations/mon-lutteur/celebration-victoire-appel.png"
+   }
+  }
+ ]
+}
