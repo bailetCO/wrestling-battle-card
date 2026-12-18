@@ -1502,3 +1502,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Piège : hors du monde, la scène 3D n'est pas lancée, donc `contexteSkins()` ne connaît aucun modèle et ne propose aucun
   skin. `src/page/noms-modeles.ts` liste les modèles rangés sans charger la 3D.
 - Pas fait : le casier « Mes tenues » du Vestiaire (monde) garde sa fenêtre ; il ouvrira Mon lutteur plus tard.
+
+### 18/12/2026 — Analyse d'un jeu concurrent, plan réordonné
+- Corentin a déposé un zip de captures et vidéos d'un concurrent dans `/Users/coco/Documents/WBC-analyse/` (hors git) ; la
+  session locale « JARVIS · Génération automatique prompts » l'a analysé (compte rendu complet sur le Mac, même dossier) et
+  m'a envoyé ses notes en 4 messages. Règle suivie : on reprend des mécaniques, jamais leurs visuels, noms ou textes.
+- **Façon de travailler apprise** : pour faire voir des fichiers du Mac à une discussion du cloud, Corentin les dépose dans un
+  dossier hors git, la session du Mac les lit et renvoie un texte par `send_message`.
+- Choix de Corentin et nouvel ordre : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md`, « Mise à jour du 18/12/2026 ».

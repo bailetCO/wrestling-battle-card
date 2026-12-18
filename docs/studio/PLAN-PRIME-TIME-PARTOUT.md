@@ -73,3 +73,28 @@ ressources d'avant retirée là où l'en-tête Prime Time la remplace.
 - Le duel contre Malik ne se fige pas pendant la Pause.
 - La quête « Récompense du jour » parle encore de « l'accueil ».
 - Le défilement au doigt dans un écran couché reste à vérifier sur iPhone.
+
+## Mise à jour du 18/12/2026 : analyse d'un jeu concurrent et nouvel ordre
+
+Corentin a fourni des captures et vidéos d'un jeu concurrent (gardées sur son Mac, hors git). La session locale en a relevé
+l'organisation et les mécaniques, sans visuel, nom ni texte. Plan illustré et maquette v2 de « Mon lutteur » :
+https://claude.ai/artifact/KPTUGQdeScckpfutD7pQQo
+
+**Choix de Corentin (QCM)** :
+- **Finir Prime Time d'abord** : étape B (fenêtres communes), puis D (tous les écrans), puis la suite de Mon lutteur.
+- Boutique : rareté **par le temps et par la rareté** (objets « jusqu'au… » renouvelés chaque semaine, et nos raretés gardées).
+- Tag de club devant le pseudo : celui de **Mon Club** (sigle de 3 à 5 lettres choisi par le joueur).
+- Célébrations : après chaque victoire **et aussi pendant le combat** (bouton « Provocation »).
+
+**Ajouts tirés de l'analyse, à glisser dans les étapes** :
+- B : compte avec les connexions liées cochées et une suppression sûre (ce qui sera perdu, un mot à taper, proposer plutôt
+  de se déconnecter).
+- D : carte de fin de combat (type de victoire, compteur avant la prochaine récompense, Rejouer / Continuer / Menu) ; fiche
+  de l'adversaire avant le match (portrait, club contre club, enjeu en une phrase) ; classements (rang, tag, pseudo,
+  division, victoires-défaites, filtre Tout / Amis) ; réglages en onglets avec un glossaire des prises et « Essayer ».
+- Mon lutteur, ensuite : 2 casier (Possédé / Tout, coche équipé, étoile favori, onglet vide → boutique, casier du Vestiaire) ;
+  3 aperçu 3D en direct (moteur de l'hologramme du combat BD, bascules Entier / Zoom et Match / Entraînement, Aléatoire) ;
+  4 teint et couleurs (singlet en deux couleurs, chaussures, palette partagée avec Mon Club) ; 5 célébrations (Essayer,
+  après victoire, bouton Provocation en combat) ; 6 piste des déblocages et boutique datée, pass avec date de fin ;
+  7 profil et tag de Mon Club.
+- Plus tard (modèles 3D lourds) : coiffures, visage, carrure, tatouages ; effets de takedown ; mode spectateur ; coach d'analyse.
