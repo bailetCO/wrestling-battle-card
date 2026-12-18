@@ -156,14 +156,22 @@ const passerCombat = async (ou) => {
 };
 // Fermer la petite fenêtre : sa croix, ou la petite croix « Refuser » quand elle propose un combat.
 const fermerCarte = async () => p.tap((await p.$('.monde-carte .mc-refuser')) ? '.monde-carte .mc-refuser' : '.monde-carte .monde-croix', { timeout: 5000 });
-const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-bulle'); return e && !e.hidden ? e.textContent : null; });
+// Le gros bouton est masqué (visibility) tant qu'une fenêtre est ouverte : il ne compte alors pas comme affiché.
+const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-bulle'); return e && !e.hidden && getComputedStyle(e).visibility !== 'hidden' ? e.textContent : null; });
 // window.__monde (aperçu seulement) : placer(x, z) pose le personnage, etat() donne le lieu et la position.
 // Aller tout droit à une scène d'essai (outils/apercu-jeu/scenes.ts) au lieu de refaire le chemin à pied. L'essai
 // général et les essais des ponts gardent la marche : c'est le trajet lui-même qu'ils vérifient.
 // Recharge la page en effaçant (`effacer` : des noms) et en posant (`poser`) des champs de la sauvegarde fictive.
 const reglerAuChargement = async (effacer, poser = {}) => { await p.evaluate((r) => sessionStorage.setItem('__reglerAuChargement', r), JSON.stringify({ effacer, poser })); await p.reload(); };
 const allerScene = async (id) => { await p.evaluate((h) => { location.hash = h; }, `#scene=${id}`); await p.reload(); await attendreMonde(60000); await pause(1500); };
-const va = async (pt) => { await p.evaluate(([a, b]) => window.__monde.placer(a, b), [pt.x, pt.z]); await pause(500); };
+// Depuis l'écran du monde au plan complet (14/12/2026), une fenêtre ne s'ouvre plus toute seule : devant un personnage
+// ou un objet, le joueur appuie sur le gros bouton orange (Parler, Ouvrir, Voir…). Le robot fait pareil en arrivant.
+const voir = async () => {
+  if (await p.$('.monde-carte')) return;
+  if (!(await p.evaluate(() => window.__devant?.() ?? null))) return;
+  await p.evaluate(() => document.querySelector('.monde-bulle:not([hidden])')?.click()); await pause(400);
+};
+const va = async (pt) => { await p.evaluate(([a, b]) => window.__monde.placer(a, b), [pt.x, pt.z]); await pause(500); await voir(); };
 const etat = () => p.evaluate(() => window.__monde ? window.__monde.etat() : null);
 const note = (quoi) => { defauts.push(quoi); console.error('DÉFAUT : ' + quoi); if (!TOUTES_PHOTOS) cliche('defaut'); };
 const verifier = (ok, quoi) => { if (!ok) note(quoi); };
@@ -307,6 +315,7 @@ async function essayerLieu(lieu) {
     if (!(await carte())) continue;
     await ecarterMystere(ou);
     await ecarterNouvelles(); // un cadeau vient d'être pris : ses nouvelles cartes sont proposées l'une après l'autre
+    await voir(); // le cadeau pris, la fenêtre de l'élément se rouvre au gros bouton
     verifier(await carte(), `${ou} : plus de fenêtre après le cadeau ou la quête mystère`);
     verifier(!(await bulle()), `${ou} : la bulle est encore là en plus de la fenêtre`);
     { const h2 = await p.evaluate(() => document.querySelector('.monde-carte h2')?.textContent ?? ''); // lu tout de suite : pas d'attente de 30 s quand la fenêtre n'a pas de titre
@@ -3467,7 +3476,7 @@ await p.tap('.mt-montre [data-mp-fermer]'); await pause(300);
 verifier(!(await p.$('.mt-montre')), 'Montre : sa croix ne la ferme pas');
 
 // Le bouton Menus : les menus du jeu dans la fenêtre, puis une rubrique, puis la croix.
-await p.tap('.monde-menus'); await pause(1800);
+await p.tap('.monde-menus-rond'); await pause(1800);
 verifier(await fenetreOuverte(), 'Menus : pas dans la fenêtre');
 await controle('Menus'); await photo('menus');
 await fermerAnnonces('Menus'); await controle('Menus'); await photo('menus-sans-annonce');
@@ -3507,7 +3516,7 @@ verifier(f1.z > f0.z + 0.5, 'Doigt : la petite fenêtre empêche de repartir');
 await va(LOIN.ile);
 verifier(!(await carte()), 'Doigt : la petite fenêtre reste après être parti');
 // Section ouverte : le personnage ne bouge pas, même en glissant sur la bande de monde du haut.
-await p.tap('.monde-menus'); await pause(1500); await fermerAnnonces('Menus');
+await p.tap('.monde-menus-rond'); await pause(1500); await fermerAnnonces('Menus');
 const g0 = await etat();
 await glisser(195, 30, 300, 30);
 const g1 = await etat();
