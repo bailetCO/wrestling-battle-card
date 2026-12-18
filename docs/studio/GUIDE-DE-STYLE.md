@@ -419,6 +419,14 @@ de pièces dans une gélule panneau (à droite).
 - **À gagner** : les skins (véhicules, parachutes) en cartes, avec l'endroit où on les gagne ; rien ne s'achète. Un skin déjà
   gagné le dit (« Gagné ✓ ») et prend un bord vert de 2 px.
 
+### Les illustrations du menu (lot `menu-prime-time`, 18/12/2026)
+- Rangées dans `public/ui/prime-time/` en .webp (tuiles 1024 × 683, cartes 640 × 960, bandes 1280 × 853, fond 1536 × 1024),
+  nommées dans `REGLES.primeTime` (`prime-time/{nom}`). Une image pas encore livrée garde un fond de `public/ui/fonds/` (nom seul).
+- **Fond du menu** : derrière tout le menu, sous un voile nuit (55 % en haut, 80 % en bas).
+- **Bandes illustrées** (Les prises, Modes de cartes, Classements) : l'image en couverture, centrée, sous un voile nuit qui
+  s'éclaircit vers la droite (92 % → 45 %) ; le texte reste au-dessus.
+- **Événements** : en décembre, la tuile garde l'illustration du marché de Noël ; le reste de l'année, celle du lot.
+
 ### Le bandeau « En direct » : les messages à toucher
 En tête des nouvelles, jusqu'à deux messages qui attendent un geste, repris de l'ancien accueil, par ordre d'importance :
 combat entre amis à reprendre, progression non chargée, cadeau du jour, récompenses à ouvrir, installer le jeu, créer un
@@ -480,3 +488,4 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
 - 17/12/2026 (menu principal, étape 3) : l'écran En ligne, sa carte « À regarder » (bientôt) et les chiffres vivants (§ 10).
 - 18/12/2026 (menu principal, étape 4) : le premier lancement (question, premier entraînement guidé, fin et rappel des commandes) (§ 10).
 - 18/12/2026 (menu principal, étape 5) : la boutique couchée, 9 onglets, « À la une » et « À gagner » (§ 10).
+- 18/12/2026 (menu principal, illustrations) : le lot `menu-prime-time` branché (fond, tuiles, cartes, bandes) (§ 10).

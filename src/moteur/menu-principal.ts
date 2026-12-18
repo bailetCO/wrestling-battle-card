@@ -62,3 +62,16 @@ export const relireEnLigne = (dernier: ChiffresEnLigne | null, maintenant: numbe
 
 /** « 12 joueurs en ligne », « 1 ami » : le nombre et son pluriel. */
 export const nombreEnLigne = (modele: string, n: number): string => modele.replace('{n}', String(n)).replace(/\(s\)/g, n > 1 ? 's' : '');
+
+// ---------- Illustrations (lot menu-prime-time, 18/12/2026) ----------
+
+// Le chemin d'une illustration, sous public/ : « prime-time/aventure » → ui/prime-time/aventure.webp ; un nom seul
+// (fond provisoire) → ui/fonds/{nom}.webp.
+export const cheminImage = (nom: string): string => (nom.includes('/') ? `ui/${nom}.webp` : `ui/fonds/${nom}.webp`);
+
+// L'illustration d'une tuile du menu le jour `jour` (AAAA-MM-JJ) : en décembre, la tuile Événements garde le marché de Noël.
+export function imageTuile(id: keyof typeof P.images, jour: string): string {
+  const md = jour.slice(5, 10);
+  const noel = P.noel.images[id];
+  return noel && md >= P.noel.du && md <= P.noel.au ? noel : P.images[id];
+}
