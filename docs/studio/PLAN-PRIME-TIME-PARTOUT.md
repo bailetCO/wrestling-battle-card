@@ -117,3 +117,16 @@ https://claude.ai/artifact/KPTUGQdeScckpfutD7pQQo
   tuile Tapis Libre et la tuile « Luttes du monde », écran Luttes du monde, fiche d'une lutte). Liste de départ : lutte
   olympique, universitaire, sumo, laamb, lutte à la culotte, gouren, lutte à l'huile, bökh, kurash, chidaoba, sambo, lutte
   de plage (d'après le carnet WATW du jeu et `docs/monde-ouvert/vision-grande-aventure.md`).
+
+**Validé par Corentin le 18/12/2026** (maquette complète v2, même lien : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc) :
+- Menu principal : **le Tapis Libre en grande tuile à gauche** (« Lutter ▸ », le seul bouton orange, lien « Entraînement ▸ ») ;
+  au milieu, l'Aventure (« Reprendre ▸ » en contour, « Tous les modes ▸ ») au-dessus d'En ligne ; à droite, **01 Luttes du
+  monde** (nouvelle), 02 Ma collection, 03 Boutique, 04 Événements. En-tête et bandeau « En direct » inchangés. L'Entraînement
+  (les prises avec Cocoach) passe dans l'écran Tapis Libre (Contre l'ordinateur, Entre amis, Entraînement, Défi du jour).
+- Luttes du monde : **toutes les luttes proposées sont gardées** : lutte olympique et lutte de plage (déjà dans le jeu),
+  lutte universitaire, sumo, sambo, laamb, lutte à l'huile, bökh, lutte à la culotte, gouren, kurash, chidaoba.
+- Déblocage : **le laamb et le sambo sont jouables dès le début, gratuitement et sans condition** (les deux premiers modes
+  traditionnels) ; les autres se débloquent en réussissant **leur premier défi dans l'aventure**.
+- Chaque lutte : une fiche (comment on gagne, ce qui change dans le jeu, comment la débloquer, Jouer, Défis dans l'aventure)
+  et les épisodes WATW (épisode long YouTube, format court, carrousel), liens rangés dans `config.ts`.
+- À faire passer à la discussion du Tapis Libre : le moteur commun doit porter ces luttes ; le laamb et le sambo d'abord.

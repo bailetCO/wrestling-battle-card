@@ -56,7 +56,11 @@ partir des vidéos par la session du Mac. Elle est rangée dans `docs/studio/ANA
    - f. **Le bouton Provocation**, qui joue la célébration choisie du joueur (aujourd'hui les 3 gestes de victoire :
      `REGLES.primeTime.lutteur.celebrations`). Corentin l'a validé le 18/12/2026.
    - g. **Le glossaire des prises** avec « Essayer » contre un mannequin, la fiche restant affichée pendant l'essai.
-   - h. Ensuite seulement, les autres styles traditionnels sur ce moteur.
+   - h. Ensuite seulement, les autres styles traditionnels sur ce moteur. **Validé par Corentin le 18/12/2026** : le Tapis
+     Libre devient le mode par défaut du menu, et les « Luttes du monde » s'ajoutent à côté. Les deux premières, jouables dès
+     le début : **le laamb (Sénégal) et le sambo (Russie)**. Puis la lutte universitaire, le sumo, la lutte à l'huile, le bökh,
+     la lutte à la culotte, le gouren, le kurash et le chidaoba, débloqués par leur premier défi dans l'aventure. Détails et
+     maquette : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md` (fin du fichier).
 4. **Les images et animations** qui manquent (prises nouvelles, poses, mannequin) : prépare le lot et demande-le à la
    session du Mac, comme d'habitude (`outils/pieces-a-joindre/lots/`, branche `generations-chrome`).
 
