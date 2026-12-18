@@ -171,6 +171,7 @@ const voir = async () => {
   if (!(await p.evaluate(() => window.__devant?.() ?? null))) return;
   const appuyer = async () => { await p.evaluate(() => document.querySelector('.monde-bulle:not([hidden])')?.click()); await pause(400); };
   await appuyer();
+  await p.waitForFunction(() => !!document.querySelector('.monde-carte, .oe-fete'), null, { timeout: 1500 }).catch(() => {}); // la fenêtre, ou la fête d'une mission
   // L'appui peut accomplir une mission (« Va voir Quentin ») : la fête passe d'abord, puis on rappuie si la fenêtre n'est pas là.
   if (await p.$('.oe-fete')) {
     await p.waitForFunction(() => !document.querySelector('.oe-fete'), null, { timeout: 8000 }).catch(() => {});
@@ -3485,14 +3486,16 @@ await controleMontre('Objectif'); await photo('objectif-montre');
 await p.tap('.mt-montre [data-mp-fermer]'); await pause(300);
 verifier(!(await p.$('.mt-montre')), 'Montre : sa croix ne la ferme pas');
 
-// Le bouton Menus : les menus du jeu dans la fenêtre, puis une rubrique, puis la croix.
-await p.tap('.monde-menus-rond'); await pause(1800);
-verifier(await fenetreOuverte(), 'Menus : pas dans la fenêtre');
-await controle('Menus'); await photo('menus');
-await fermerAnnonces('Menus'); await controle('Menus'); await photo('menus-sans-annonce');
-await p.evaluate(() => { const a = document.getElementById('app'); a.scrollTop = a.scrollHeight; }); await pause(300); await photo('menus-bas');
-await croixSection();
-verifier((await p.evaluate(() => location.hash)) === '#monde', 'Menus : la croix ne ramène pas au monde');
+// Le bouton Menus (menu Prime Time, 0.134.0) : il ouvre la pause du monde (Reprendre, Réglages, Menu principal) ;
+// ses boutons sont assez grands et dans l'écran, et « Reprendre » ramène au monde.
+await p.tap('.monde-menus-rond'); await pause(800);
+verifier(await p.$('.pt-pause [data-pause="reprendre"]') && await p.$('.pt-pause [data-pause="reglages"]') && await p.$('.pt-pause [data-pause="menu"]'), 'Menus : la pause du monde ne s\'ouvre pas avec ses trois boutons');
+{ const mal = await p.evaluate(([l, h]) => [...document.querySelectorAll('.pt-pause button')].map((b) => ({ n: b.dataset.pause ?? b.className, r: b.getBoundingClientRect() }))
+    .filter((x) => x.r.width < 43.5 || x.r.height < 43.5 || x.r.left < -1 || x.r.right > l + 1 || x.r.top < -1 || x.r.bottom > h + 1).map((x) => `${x.n} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`), [L, H]);
+  verifier(!mal.length, `Menus : bouton de la pause trop petit ou hors de l'écran (${mal.join(', ')})`); }
+await photo('menus');
+if (await p.$('.pt-pause [data-pause="reprendre"]')) { await p.tap('.pt-pause [data-pause="reprendre"]'); await pause(500); }
+verifier(!(await p.$('.pt-pause')) && (await p.evaluate(() => location.hash)) === '#monde', 'Menus : « Reprendre » ne ramène pas au monde');
 
 // Un bouton « Retour » d'une section (adresse de l'accueil) ramène aussi au monde.
 await p.evaluate(() => { location.hash = '#boutique'; }); await pause(1500);
@@ -3526,12 +3529,12 @@ verifier(f1.z > f0.z + 0.5, 'Doigt : la petite fenêtre empêche de repartir');
 await va(LOIN.ile);
 verifier(!(await carte()), 'Doigt : la petite fenêtre reste après être parti');
 // Section ouverte : le personnage ne bouge pas, même en glissant sur la bande de monde du haut.
-await p.tap('.monde-menus-rond'); await pause(1500); await fermerAnnonces('Menus');
+await p.evaluate(() => { location.hash = '#boutique'; }); await pause(1500);
 const g0 = await etat();
 await glisser(195, 30, 300, 30);
 const g1 = await etat();
 verifier(Math.abs(g1.x - g0.x) < 0.01 && Math.abs(g1.z - g0.z) < 0.01, 'Doigt : le personnage bouge alors qu\'une section est ouverte');
-await croixSection('Menus');
+await p.evaluate(() => { location.hash = '#'; }); await pause(1200);
 
 // Le coup de pouce (après un moment sans toucher l'écran) : JARVIS vient à côté de la montre, la flèche se pose.
 await va({ x: 0, z: 4 });
