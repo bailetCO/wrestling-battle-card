@@ -3,7 +3,7 @@
 // ligne ; la bande Classements ; les chiffres vivants (joueurs et amis en ligne). À l'horizontale, comme le menu.
 // Textes et images : REGLES.primeTime.enLigne.
 import { REGLES } from '../../moteur/config';
-import { nombreEnLigne, type ChiffresEnLigne } from '../../moteur/menu-principal';
+import { cheminImage, nombreEnLigne, type ChiffresEnLigne } from '../../moteur/menu-principal';
 import { DIVISIONS } from '../classement';
 import { chiffresConnus, chiffresEnLigne } from '../en-ligne-chiffres';
 import { jouer } from '../son';
@@ -18,7 +18,7 @@ import { tournoiNoelAffiche } from './tournoi-noel';
 
 const E = REGLES.primeTime.enLigne, T = REGLES.primeTime.textes;
 const IMG = import.meta.env?.BASE_URL ?? './';
-const fond = (nom: string) => `url(${IMG}ui/fonds/${nom}.webp)`;
+const fond = (nom: string) => `url(${IMG}${cheminImage(nom)})`;
 
 /** « 12 joueurs en ligne · 3 amis » ; vide sans chiffres (pas de réseau, aperçu). */
 export function texteChiffres(c: ChiffresEnLigne | null): string {
@@ -62,7 +62,7 @@ export function ecranEnLigne(): void {
         ? `<a class="pt-mode" href="${m.href}">${icone(m.ico, 'pt-mode-ico')}<span><b>${echap(m.nom)}</b><small>${echap(m.detail)}</small></span></a>`
         : `<button type="button" class="pt-mode" data-mode="${i}">${icone(m.ico, 'pt-mode-ico')}<span><b>${echap(m.nom)}</b><small>${echap(m.detail)}</small></span></button>`).join('')}</div>
     </nav>
-    <footer class="pt-bandeau">
+    <footer class="pt-bandeau pt-bande-image" style="--pt-img:${fond(E.imageClassements)}">
       <button type="button" class="pt-titre pt-bloc-direct pt-bloc-gris" data-el="classements">${echap(E.classements)}</button>
       <div class="pt-nouvelles"><span>${echap(div?.nom ?? '')} · <b>${c.classement.points} pts</b></span><span>Classement Tous, Amis, Pays et Challenge du mois</span></div>
       <button type="button" class="pt-bientot pt-el-voir" data-el="classements">Voir ▸</button>

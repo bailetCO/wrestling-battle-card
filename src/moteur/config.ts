@@ -4714,9 +4714,13 @@ export const REGLES = {
     retours: ['', '#'] as readonly string[],
     couchee: 600,
     petitHaut: 360,
-    // Les illustrations des tuiles : provisoires (fonds existants, public/ui/fonds/) en attendant le lot
-    // outils/pieces-a-joindre/lots/menu-prime-time.json. Remplacer le nom suffit (chemin : ui/fonds/{nom}.webp).
-    images: { aventure: 'histoire', enLigne: 'arene', collection: 'club', boutique: 'pass', evenements: 'evenement-noel', entrainement: 'entrainement' },
+    // Les illustrations des tuiles : celles du lot outils/pieces-a-joindre/lots/menu-prime-time.json (18/12/2026), rangées
+    // dans public/ui/prime-time/. Un nom avec « / » se lit sous public/ui/ ({nom}.webp) ; un nom seul, sous public/ui/fonds/
+    // (fonds provisoires des images pas encore livrées : l'entraînement). `noel` : du `du` au `au` (mois-jour), la tuile
+    // Événements garde l'illustration du marché de Noël (consigne du lot). `fond` : derrière tout le menu, très sombre.
+    images: { aventure: 'prime-time/aventure', enLigne: 'prime-time/en-ligne', collection: 'prime-time/collection', boutique: 'prime-time/boutique', evenements: 'prime-time/evenements', entrainement: 'entrainement' },
+    noel: { du: '12-01', au: '12-31', images: { evenements: 'evenement-noel' } as Record<string, string> },
+    fond: 'prime-time/fond-menu',
     // Les quatre tuiles numérotées, dans l'ordre (01 à 04) ; `ecran` : l'adresse ouverte, ou `action` : ce que fait le menu.
     tuiles: [
       { id: 'collection', titre: 'Ma collection', ecran: '#collection' },
@@ -4758,13 +4762,14 @@ export const REGLES = {
       adresse: '#aventure',
       titre: 'Aventure',
       cartes: [
-        { id: 'histoire', etiquette: 'Histoire', image: 'histoire', jouer: 'Reprendre' },
-        { id: 'tapis', etiquette: 'Combat 3D', titre: 'Tapis Libre', ligne: 'Lutte libre ou Folkstyle, contre l’ordinateur', image: 'tapis', jouer: 'Jouer' },
+        { id: 'histoire', etiquette: 'Histoire', image: 'prime-time/carte-histoire', jouer: 'Reprendre' },
+        { id: 'tapis', etiquette: 'Combat 3D', titre: 'Tapis Libre', ligne: 'Lutte libre ou Folkstyle, contre l’ordinateur', image: 'prime-time/carte-tapis-libre', jouer: 'Jouer' },
         { id: 'plage', etiquette: 'Sable', titre: 'Lutte de plage', ligne: 'Un duel sur le sable, contre un lutteur de l’île', image: 'evenement-beach', jouer: 'Jouer' },
-        { id: 'defi', etiquette: 'Aujourd’hui', titre: 'Défi du jour', image: 'arene', jouer: 'Jouer' },
+        { id: 'defi', etiquette: 'Aujourd’hui', titre: 'Défi du jour', image: 'prime-time/carte-defis', jouer: 'Jouer' },
       ] as readonly { id: 'histoire' | 'tapis' | 'plage' | 'defi'; etiquette: string; titre?: string; ligne?: string; image: string; jouer: string }[],
       modes: 'Modes de cartes',
       prises: 'Les prises',
+      imagePrises: 'prime-time/bande-prises', imageModes: 'prime-time/carte-modes-cartes', // illustrations du lot (18/12/2026)
       prisesTexte: 'Chaque prise expliquée, avec son animation en 3D',
       bientot: 'Bientôt',
       defiFait: 'Réussi aujourd’hui ✓',
@@ -4778,16 +4783,17 @@ export const REGLES = {
       titre: 'En ligne',
       relireS: 120,
       cartes: [
-        { id: 'classe', etiquette: 'Classé', titre: 'Combat classé', ligne: 'Un coach de ta division, ou l’ordinateur si personne ne répond', image: 'classement', jouer: 'Chercher' },
-        { id: 'duel', etiquette: 'Duel 3D', titre: 'Duel éclair', ligne: 'Toi contre un ami, chacun sur son téléphone', image: 'tapis', jouer: 'Jouer' },
+        { id: 'classe', etiquette: 'Classé', titre: 'Combat classé', ligne: 'Un coach de ta division, ou l’ordinateur si personne ne répond', image: 'prime-time/carte-classe', jouer: 'Chercher' },
+        { id: 'duel', etiquette: 'Duel 3D', titre: 'Duel éclair', ligne: 'Toi contre un ami, chacun sur son téléphone', image: 'prime-time/carte-duel', jouer: 'Jouer' },
         { id: 'nexus', etiquette: 'Monde 3D', titre: 'Nexus WBC', ligne: 'La place des joueurs en ligne, ses stands et ses coachs', image: 'avenir', jouer: 'Entrer' },
-        { id: 'amis', etiquette: 'Privé', titre: 'Entre amis', ligne: 'Une salle de combat de cartes, avec un code', image: 'amis', jouer: 'Jouer' },
+        { id: 'amis', etiquette: 'Privé', titre: 'Entre amis', ligne: 'Une salle de combat de cartes, avec un code', image: 'prime-time/carte-amis', jouer: 'Jouer' },
         { id: 'regarder', etiquette: 'Bientôt', titre: 'À regarder', ligne: 'Les combats des pôles et des tournois, en direct', image: 'tournois', jouer: 'Bientôt', bientot: true },
       ] as readonly { id: 'classe' | 'duel' | 'nexus' | 'amis' | 'regarder'; etiquette: string; titre: string; ligne: string; image: string; jouer: string; bientot?: boolean }[],
       modes: 'Aussi en ligne',
       joueurs: '{n} joueur(s) en ligne',
       amis: '{n} ami(s)',
       classements: 'Classements',
+      imageClassements: 'prime-time/bande-classements', // illustration du lot (18/12/2026)
     },
     // Le premier lancement (étape 4, Corentin, 17/12/2026) : une question, puis le premier entraînement guidé du Tapis Libre
     // avec Cocoach, puis la récompense et le rappel des commandes. Chaque réponse règle le niveau de l'ordinateur proposé

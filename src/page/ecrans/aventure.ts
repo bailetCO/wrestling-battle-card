@@ -4,6 +4,7 @@
 // comme le menu. Quitter un mode lancé d'ici y ramène. Textes et images : REGLES.primeTime.aventure.
 import { REGLES } from '../../moteur/config';
 import { choisirParmi, creerHasard } from '../../moteur/hasard';
+import { cheminImage } from '../../moteur/menu-principal';
 import { jouer } from '../son';
 import { S, app, echap, nouvelleGraine } from './commun';
 import { modesDeCartes } from './accueil';
@@ -16,7 +17,7 @@ import { ouvrirTapisLibre } from './tapis-libre';
 
 const A = REGLES.primeTime.aventure, T = REGLES.primeTime.textes;
 const IMG = import.meta.env?.BASE_URL ?? './';
-const fond = (nom: string) => `url(${IMG}ui/fonds/${nom}.webp)`;
+const fond = (nom: string) => `url(${IMG}${cheminImage(nom)})`;
 
 /** Revenir sur l'écran Aventure (fin d'un mode lancé d'ici) : redessiné s'il est déjà à l'adresse. */
 export function revenirAventure(): void {
@@ -56,13 +57,13 @@ export function ecranAventure(): void {
         <button type="button" class="pt-titre ${k.vif ? 'pt-vif-bouton' : 'pt-contour-bouton'}" data-carte="${k.id}"${k.ferme ? ' disabled' : ''}>${echap(k.jouer)} ▸</button>
       </section>`).join('')}
     </div>
-    <nav class="pt-av-modes" aria-label="${echap(A.modes)}">
+    <nav class="pt-av-modes pt-bande-image" style="--pt-img:${fond(A.imageModes)}" aria-label="${echap(A.modes)}">
       <span class="pt-titre pt-av-modes-titre">${echap(A.modes)}</span>
       <div class="pt-av-piste">${groupes.flatMap((g) => g.entrees).map((m) => m.verrou
         ? `<span class="pt-mode verrou">${icone(m.ico, 'pt-mode-ico')}<span><b>${echap(m.nom)}</b><small>${icone('cadenas', 'pt-mode-cadenas')}${echap(m.verrou)}</small></span></span>`
         : `<a class="pt-mode" href="${m.href}">${icone(m.ico, 'pt-mode-ico')}<span><b>${echap(m.nom)}</b><small>${m.detail}</small></span>${m.pastille ? `<i>${m.pastille > 9 ? '9+' : m.pastille}</i>` : ''}</a>`).join('')}</div>
     </nav>
-    <footer class="pt-bandeau pt-av-prises" aria-label="${echap(A.prises)}">
+    <footer class="pt-bandeau pt-av-prises pt-bande-image" style="--pt-img:${fond(A.imagePrises)}" aria-label="${echap(A.prises)}">
       <span class="pt-titre pt-bloc-direct pt-bloc-gris">${echap(A.prises)}</span>
       <div class="pt-nouvelles"><span>${echap(A.prisesTexte)}</span></div>
       <span class="pt-bientot">${echap(A.bientot)}</span>
