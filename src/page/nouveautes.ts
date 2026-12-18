@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.134.7';
+export const VERSION = '0.134.8';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.134.8',
+    date: '2026-12-18',
+    lignes: [
+      'Le combat de cartes se joue à l’horizontale : le score en haut, les cartes à gauche, tes actions à droite.',
+      'Entraînement, Carrière et la fin du combat passent aussi au nouveau style.',
+      'Menu : la tuile Aventure ne se chevauche plus ; Mon lutteur : ta carte s’affiche en entier.',
+    ],
+  },
   {
     version: '0.134.7',
     date: '2026-12-18',

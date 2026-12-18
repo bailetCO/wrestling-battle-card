@@ -726,3 +726,89 @@ html.pt-ouvert .annonce-evt .lien { color: var(--pt-doux); font: 600 13px var(--
 .pt-ancien .pastilles-info .pi-rouge { color: #ff8a8f; }
 .pt-ancien .pastilles-info .pi-bleu { color: #9cc8ff; }
 .pt-ancien .pastilles-info .pi-violet { color: #d9bcff; }
+
+/* Retours de Corentin sur iPhone (18/12/2026).
+   1. Menu : la tuile Aventure en cours (titre sur deux lignes, « Reprendre », barre, « Tous les modes ») passait sous ses
+      étiquettes. Étiquettes dans le flux sur une ligne, titre limité à deux lignes, actions sur une seule ligne. */
+.pt-milieu .pt-aventure { justify-content: space-between; }
+.pt-milieu .pt-aventure .pt-etiquettes { position: static; flex-wrap: nowrap; overflow: hidden; }
+.pt-milieu .pt-aventure .pt-etiquettes span { flex: none; white-space: nowrap; }
+.pt-milieu .pt-aventure .pt-etiquettes span:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pt-milieu .pt-aventure .pt-mission { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: .95; }
+.pt-milieu .pt-aventure .pt-ligne-action { flex-wrap: nowrap; align-items: center; }
+.pt-milieu .pt-aventure .pt-contour-bouton { flex: none; padding: 0 12px; }
+.pt-milieu .pt-aventure .pt-barre { flex: 1 1 40px; min-width: 24px; }
+.pt-milieu .pt-aventure .pt-pourcent { flex: none; }
+/* « Tous les modes » au bout de la ligne d'action ; l'avancement devient un filet orange au pied de la tuile (le « % » reste à
+   côté du bouton tant qu'il y a la place : container query sur la tuile). */
+.pt-milieu .pt-aventure { container-type: inline-size; }
+.pt-milieu .pt-aventure .pt-lien-modes { flex: none; margin-left: auto; white-space: nowrap; }
+.pt-milieu .pt-aventure .pt-barre { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; height: 3px; border-radius: 0; }
+@container (max-width: 270px) { .pt-milieu .pt-aventure .pt-pourcent { display: none; } }
+/* 2. Mon lutteur : la carte Personnage (hauteur = 1,6 × largeur) dépassait de l'écran. Elle prend la largeur qui la fait
+      tenir entière dans la hauteur visible, sous l'en-tête (le <main> sert de repère : container-type). */
+.pt-menu.pt-ancien.perso-ecran { container-type: size; grid-template-columns: auto minmax(0, 530px); }
+.pt-ancien.perso-ecran > .fenetre-carte { width: min(290px, calc((100cqh - 92px) / 1.75)); }
+@container (max-width: 230px) {
+  .pt-milieu .pt-aventure .pt-contour-bouton { padding: 0 8px; font-size: 13px; min-height: 36px; }
+  .pt-milieu .pt-aventure .pt-lien-modes { font-size: 11px; }
+  .pt-milieu .pt-aventure .pt-ligne-action { gap: 6px; }
+}
+
+/* ==========================================================================================================
+   Le combat de cartes couché (Corentin, 18/12/2026, maquette https://claude.ai/artifact/SGXNh3TA6ZMweLjyEZeBU4).
+   onglets.ts pose .pt-ecran .pt-combat-couche sur main.combat (et .pt-combat hors du monde du mode histoire) puis le
+   couche comme les autres écrans. En haut : les coins (coach, score) et le centre (tour) sur une ligne, les jauges
+   d'endurance dessous ; à gauche : les deux cartes et « Choisis ton action » ; à droite : les actions. Le <main> est le
+   repère des tailles (container-type) : une fois couché, vw et vh sont inversés, cqw et cqh non.
+   ========================================================================================================== */
+main.combat.pt-combat-couche { position: fixed; left: 0; top: 0; width: 100vw; height: 100dvh; z-index: 40; transform-origin: 0 0; box-sizing: border-box;
+  --pt-sa-haut: env(safe-area-inset-top); --pt-sa-droite: env(safe-area-inset-right); --pt-sa-bas: env(safe-area-inset-bottom); --pt-sa-gauche: env(safe-area-inset-left);
+  container-type: size; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px 14px; max-width: none; margin: 0; overflow: hidden;
+  padding: calc(6px + var(--pt-sa-haut)) calc(14px + var(--pt-sa-droite)) calc(6px + var(--pt-sa-bas)) calc(14px + var(--pt-sa-gauche)); }
+main.combat.pt-combat-couche.pt-couche { --pt-sa-haut: env(safe-area-inset-right); --pt-sa-droite: env(safe-area-inset-bottom); --pt-sa-bas: env(safe-area-inset-left); --pt-sa-gauche: env(safe-area-inset-top); }
+.pt-combat-couche > .haut-combat { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 4px 10px; margin: 0; padding: 0; background: none; position: static; }
+.pt-combat-couche .tableau { display: contents; }
+body .combat.pt-combat-couche .tableau .coin { grid-row: 1; height: auto; min-height: 54px; padding: 4px 8px; }
+body .combat.pt-combat-couche .tableau .coin.rouge { grid-column: 1; grid-template: "tete per score" 1fr / minmax(0, 1fr) auto auto; }
+body .combat.pt-combat-couche .tableau .coin.bleu { grid-column: 3; grid-template: "score per tete" 1fr / auto auto minmax(0, 1fr); }
+body .combat.pt-combat-couche .tableau .coin .score { min-width: 40px; height: 40px; font-size: 28px; }
+.pt-combat-couche .tableau .centre { grid-column: 2; grid-row: 1; height: auto; min-height: 54px; padding: 2px 14px; }
+.pt-combat-couche .jauges { grid-column: 1 / -1; grid-row: 2; margin: 0; padding: 0 2px; background: none; }
+.pt-combat-couche .badges-ligne { grid-column: 1 / -1; grid-row: 3; min-height: 0; margin: 0; }
+.pt-combat-couche .badges-ligne .reac-rond { position: absolute; left: 4px; bottom: 4px; }
+.pt-combat-couche > .case { grid-column: 1; grid-row: 2; margin: 0; min-height: 0; overflow: hidden; }
+.pt-combat-couche > .case.cartes-vs { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; row-gap: 6px; padding: 0; }
+.pt-combat-couche .cartes-vs .vs-carte { width: min(132px, 17cqw, 36cqh); }
+.pt-combat-couche .cartes-vs .vs-ico { width: 52px; height: 52px; }
+.pt-combat-couche .cartes-vs .ar-regle { grid-column: 1 / -1; margin: 0; width: 100%; }
+.pt-combat-couche > .pave { grid-column: 2; grid-row: 2; margin: 0; padding: 8px 10px; align-self: stretch; display: flex; flex-direction: column; min-height: 0; overflow: auto; position: static; }
+.pt-combat-couche > .pave .actions-zone { flex: 1; }
+.pt-combat-couche > .pave .graine { margin: 4px 0 0; }
+/* Repeint Prime Time (hors du monde du mode histoire). */
+main.combat.pt-combat { background: radial-gradient(ellipse at 30% 60%, #1b2232 0%, var(--pt-encre) 70%); color: #fff; }
+body .combat.pt-combat .tableau .coin { border-radius: 4px; border: 0; background: var(--pt-panneau); box-shadow: none; }
+body .combat.pt-combat .tableau .coin.rouge { box-shadow: inset 4px 0 0 #ff3b47; }
+body .combat.pt-combat .tableau .coin.bleu { box-shadow: inset -4px 0 0 #3d8bff; }
+body .combat.pt-combat .tableau .vignette { border-color: #2a3348; background: var(--pt-panneau-2); box-shadow: none; }
+body .combat.pt-combat .tableau .qui { font: italic 900 15px/1.1 var(--pt-titre); text-transform: uppercase; text-shadow: none; }
+body .combat.pt-combat .tableau .qui small { font: 600 11px/1.2 var(--pt-texte); text-transform: none; }
+body .combat.pt-combat .tableau .coin .score { border: 0; border-radius: 4px; background: var(--pt-encre); box-shadow: inset 0 0 0 2px #2a3348; color: #fff;
+  font: italic 900 28px/1 var(--pt-titre); text-shadow: none; }
+body .combat.pt-combat .tableau .centre { border-radius: 4px; border: 2px solid #232b3d; background: var(--pt-encre); box-shadow: none; }
+body .combat.pt-combat .ar-regle summary, body .combat.pt-combat .ar-regle > summary { border-radius: 4px; border: 0; background: var(--pt-panneau); box-shadow: inset 4px 0 0 var(--pt-orange); }
+body .combat.pt-combat > .pave { border-radius: 6px; border: 2px solid #232b3d; background: var(--pt-panneau); box-shadow: none; }
+body .combat.pt-combat .grille button { border-radius: 3px; border: 0; box-shadow: none; }
+body .combat.pt-combat .grille .action .a-nom { font-family: var(--pt-titre); font-style: italic; font-weight: 900; text-transform: uppercase; text-shadow: none; }
+@container (max-width: 760px) {
+  body .combat.pt-combat-couche .grille .action .a-nom { font-size: 13px; }
+  body .combat.pt-combat-couche .grille .action .ico { display: none; }
+}
+@container (max-height: 385px) {
+  .pt-combat-couche > .pave { padding: 6px 8px; }
+  .pt-combat-couche > .pave .barre-details { font-size: 11px; min-height: 0; margin: 0 0 2px; }
+  body .combat.pt-combat-couche .grille { gap: 5px; }
+  body main.combat.pt-combat-couche .grille .action { min-height: 38px; height: auto; padding-block: 3px; }
+  .pt-combat-couche > .pave .graine { font-size: 11px; }
+}
