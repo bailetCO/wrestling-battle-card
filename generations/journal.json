@@ -658,5 +658,6 @@
   {"id": "luttesdumonde-huile", "niveau": "huile", "fichier": "generations/luttes-du-monde/huile.png", "date": "2026-12-18T07:57"},
   {"id": "luttesdumonde-kurash", "niveau": "kurash", "fichier": "generations/luttes-du-monde/kurash.png", "date": "2026-12-18T08:03"},
   {"id": "luttesdumonde-laamb", "niveau": "laamb", "fichier": "generations/luttes-du-monde/laamb.png", "date": "2026-12-18T07:49"},
-  {"id": "luttesdumonde-sambo", "niveau": "sambo", "fichier": "generations/luttes-du-monde/sambo.png", "date": "2026-12-18T07:52"}
+  {"id": "luttesdumonde-sambo", "niveau": "sambo", "fichier": "generations/luttes-du-monde/sambo.png", "date": "2026-12-18T07:52"},
+  {"id": "luttesdumonde-sumo", "niveau": "sumo", "fichier": "generations/luttes-du-monde/sumo.png", "date": "2026-12-18T07:55"}
 ]
