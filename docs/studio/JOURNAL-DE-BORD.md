@@ -1550,3 +1550,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   `window.scrollTo` (la page ne défile plus : c'est le `<main>` qui défile).
 - (Suite, famille Collection) Mon équipe compacte, collection ouverte d'emblée, Fusion sur 6 colonnes, carte Personnage en
   deux colonnes. **Piège** : deux écrans portent le titre « Mon lutteur » (`#lutteur` et `#personnage`) : à réunir.
+- (Suite, famille Progression) Quêtes du jour sur 3 colonnes, Pass et saison repeints. **Leçon** : dans une grille de hauteur
+  fixe qui déborde, les rangées « auto » se tassent jusqu'à la taille minimale de leur contenu ; un bloc qui défile ou rogne
+  (`overflow`) a une taille minimale presque nulle : la bannière du Pass passait sous les récompenses et ses onglets
+  faisaient 10 px. Réparé pour tous les anciens écrans d'un coup (`grid-auto-rows: max-content`). Toujours mesurer les
+  boîtes au robot (getBoundingClientRect) quand une photo montre un chevauchement.

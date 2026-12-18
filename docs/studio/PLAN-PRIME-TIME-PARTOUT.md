@@ -151,3 +151,9 @@ un écran couché ; les éléments encore dorés (rubans, onglets de séries) à
 **Famille Collection (18/12/2026, branche `claude/prime-time-collection`)** : Mon équipe compacte, collection ouverte d'emblée,
 Fusion sur 6 colonnes, carte Personnage en deux colonnes, onglets des séries repeints. À noter : deux écrans s'appellent
 « Mon lutteur » (`#lutteur`, l'avatar ; `#personnage`, la carte Personnage) : à réunir à l'étape 7 de Mon lutteur (profil).
+
+**Famille Progression (18/12/2026, branche `claude/prime-time-progression`)** : quêtes du jour côte à côte (3 colonnes), cartes
+de quête en panneaux sobres (bord orange pour celle en cours, boutons « Aller » en contour), calendrier et lien des récompenses
+repeints ; Pass : bannière à hauteur fixe (elle passait sous les récompenses), diamants et rangée du pass en orange, onglets
+repeints ; saison verrouillée centrée. Correction commune : les rangées d'un ancien écran gardent la hauteur de leur contenu
+(`grid-auto-rows: max-content`), sinon les blocs qui défilent ou rognent s'écrasaient.
