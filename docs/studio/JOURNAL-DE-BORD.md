@@ -1720,3 +1720,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   à l'autre, pour ne pas recharger le modèle ; elle s'arrête à la sortie (écoute `hashchange`).
 - Photo du robot : les bascules en bas cachaient les pieds en mode Entier ; remontées en haut de la scène.
 
+### 18/12/2026 — Mon lutteur, étape 4 : essai de couleurs, mis de côté
+- Les modèles Meshy du joueur n'ont qu'un matériau et une texture : pas de pièce « singlet » ou « chaussures ». Essai :
+  ranger chaque pixel de la texture dans une zone d'après sa couleur, puis le repeindre en gardant les ombres. Rendus du
+  robot sur le vrai lutteur 3D, montrés en maquette avant toute interface.
+- Corentin préfère attendre des modèles faits pour ça (pièces séparées). **Compétence** : prototyper sur le vrai rendu et
+  montrer les limites (2D inchangée, teint discret, selon la tenue) avant de construire l'écran a évité un réglage décevant.
+- L'essai reste sur `claude/mon-lutteur-etape-4` (non fusionné) ; à reprendre quand les modèles à pièces séparées existeront.
+

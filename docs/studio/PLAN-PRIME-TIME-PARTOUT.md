@@ -207,3 +207,10 @@ tourne doucement, le doigt le fait tourner ; bascules Entier / Zoom (caméra) et
 d'un affichage à l'autre et ne se relance que si le modèle change ; elle s'arrête en quittant l'écran ; sans 3D, l'image
 reste. Chiffres : `REGLES.primeTime.lutteur.apercu`. Prochaine : étape 4, teint et couleurs.
 
+**Mon lutteur, étape 4 (teint et couleurs) : mise de côté (Corentin, 18/12/2026, QCM après la maquette
+https://claude.ai/artifact/9iZTBUMud6kDHJyNDth2Yy).** Essai fait : repeindre la texture 3D par zones reconnues à leur
+couleur (singlet, bandes, chaussures, peau) ; net sur la tenue de sport du lutteur, moins sur la lutteuse, teint discret,
+images 2D inchangées. Décision : **attendre de meilleurs modèles 3D** (pièces séparées : singlet, bandes, chaussures,
+peau), **pas de teint pour l'instant**, couleurs de Mon Club à l'**étape 7** (avec le tag). L'essai est gardé, non fusionné,
+sur la branche `claude/mon-lutteur-etape-4` (règles `src/moteur/couleurs-lutteur.ts`, repeint dans `apercu-lutteur.ts`).
+
