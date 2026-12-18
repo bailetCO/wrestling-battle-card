@@ -9,7 +9,8 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
 ## 1. Les choix de Corentin (18/12/2026)
 
 - Activités à déclarer : **vente du jeu numérique** (achats dans le jeu, pass), **création de contenu** (réseaux,
-  partenariats), **coaching de lutte**, **vente d'objets** (cartes imprimées, goodies).
+  partenariats), **coaching de lutte** (diplôme : brevet fédéral 2e degré seulement, voir étape A), **vente d'objets**
+  (cartes imprimées, goodies).
 - Situation : **salarié** en parallèle.
 - Impôt : **versement libératoire** souhaité.
 - Ventes : App Store, Google Play **et** paiements sur le site, préparés en même temps.
@@ -42,7 +43,12 @@ Légende : ✅ confirmé par une source officielle · 🟡 source secondaire ou 
 ### Étape A : avant de s'inscrire (1 à 2 semaines)
 - [ ] Relire son **contrat de travail** (clause d'exclusivité ?). En cas de doute, demander l'accord écrit de l'employeur.
 - [ ] Regarder son **revenu fiscal de référence** (avis d'impôt 2025 sur les revenus 2024 ; avis 2026 si la création a lieu en 2027) : il conditionne le versement libératoire. [À COMPLÉTER, hors dépôt]
-- [ ] Coaching de lutte : vérifier son **diplôme** (BPJEPS, DEJEPS, CQP…) et la **carte pro**. Sans diplôme : on retire le coaching payant de la déclaration pour l'instant.
+- [ ] Coaching de lutte : Corentin a un **brevet fédéral 2e degré (BF2) Lutte et disciplines associées** (18/12/2026).
+  Un brevet fédéral sert à encadrer dans un club de la fédération, en principe **bénévolement** ; il ne figure pas
+  parmi les diplômes qui donnent la carte professionnelle (BPJEPS, DEJEPS, CQP…). Donc pas de coaching **payé** en
+  micro-entreprise pour l'instant, sauf confirmation contraire (fédération, service des sports de la Collectivité).
+  Pistes : passer le BPJEPS Lutte (une équivalence ou une VAE existe peut-être grâce au BF2), ou garder le coaching
+  bénévole au club.
 - [ ] Choisir la **date de création** : en décembre, la CFAE de l'année serait peut-être exonérée (à confirmer), mais le versement libératoire se joue alors sur le RFR 2024 ; en janvier 2027, première CFAE au 31 mars 2028 (à confirmer).
 - [ ] Prendre rendez-vous à la **CEM** et à la **CPS** (questions en partie 5).
 - [ ] Choisir une **adresse professionnelle** affichable (Apple, Google, mentions légales) : domiciliation ou boîte postale ? [À COMPLÉTER]
@@ -141,6 +147,7 @@ tant qu'il en reste) : voir `A_FAIRE.md`, ligne « Avant les vrais paiements ».
   [Sénat, CFAE](https://www.senat.fr/rap/l10-273/l10-27317.html),
   [Journal de Saint-Barth, CFAE 2026](https://www.journaldesaintbarth.com/en/actualites/economie-entreprise/jusquau-31-mars-pour-sacquitter-de-la-cfae-202601091657.html).
 - Inscription : [INPI, entreprise individuelle](https://www.inpi.fr/creer-son-entreprise-individuelle-ei).
+- Fédération : [brevet fédéral 2e degré (BF2)](https://www.fflutte.com//content/uploads/2020/01/Texte-BF2-21-novembre-20152142540549.pdf).
 - Sport : [éducateur sportif, Bpifrance](https://bpifrance-creation.fr/activites-reglementees/educateur-sportif),
   [sports.gouv.fr](https://www.sports.gouv.fr/se-declarer-educateur-sportif).
 - Apple : [inscription](https://developer.apple.com/help/account/membership/program-enrollment/),
