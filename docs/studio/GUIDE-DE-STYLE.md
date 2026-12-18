@@ -511,6 +511,8 @@ et du Hall (Or & Émail).
 - **Famille Ensemble** : l'en-tête « titre » (Retour en haut à droite dans l'ancien style) prend la forme commune (Retour à
   gauche, titre, sous-titre, pièces) ; les rubans dorés deviennent des titres de bloc ; les jauges : fond encre, remplissage
   orange ; les choix de réglage (Durée…) en plaques, le choisi bordé d'orange ; boutons au texte centré.
+- **Famille Compétitions** : la bulle d'aide « ? » est un rond de 30 px en contour gris ; les pastilles d'information sont des
+  plaques au liseré gauche de leur couleur ; un podium garde or / argent / bronze en liseré du haut et sur le rang, sur panneau.
 - Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
 
 ### La gélule « Admin » (18/12/2026, choix de Corentin)

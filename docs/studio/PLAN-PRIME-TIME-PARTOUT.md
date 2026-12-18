@@ -165,6 +165,11 @@ social repeints (rubans et jauges dorés devenus titres et jauges orange, pour t
 Combat de cartes : les écrans de choix avant combat (`#rapide`, `#arene`, `main.choix`) et la salle d'attente entre amis
 (`S.mode === 'ligne'`). Le pôle ouvert n'a pas pu être photographié (il faut un compte connecté) : à voir sur iPhone.
 
+**Famille Compétitions (18/12/2026, branche `claude/prime-time-competitions`)** : bulle « ? » en rond à contour, pastilles
+d'information en plaques à liseré de couleur, podium des tournois en panneaux à liseré (or, argent, bronze), double tableau en
+barres plates (le joueur en orange, la finale en blanc). Robot : 20 écrans × 2 sens, rien de coupé. Tournoi de Noël et D1 par
+équipe demandent le serveur : non photographiés ouverts (à voir sur iPhone).
+
 **Décision du 18/12/2026 (Corentin, maquette https://claude.ai/artifact/7eXcS4VoinzjqTnmCBZr88) : combat en ligne, plan B
 « garder et mettre à jour ».** Le combat de cartes en ligne (classé, salles entre amis, invitations, bouton ⚔️ Défier, classement
 « En ligne », quêtes en ligne) **reste en place** tant que son remplaçant n'existe pas. Le jour où le Tapis Libre à deux est prêt
