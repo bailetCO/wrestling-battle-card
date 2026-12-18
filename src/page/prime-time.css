@@ -526,3 +526,60 @@ html.pt-ouvert .annonce-evt .lien { color: var(--pt-doux); font: 600 13px var(--
 .pt-lm-vign.court, .pt-lm-vign.carrousel { width: 26px; aspect-ratio: 9 / 16; }
 .pt-lm-vign svg { width: 12px; fill: #8a5a12; }
 .pt-lm-sous { margin-top: auto !important; font-size: 11px !important; color: var(--pt-gris) !important; }
+
+/* ---------- L'habillage commun des anciens écrans (étape D, Corentin, 18/12/2026 : « habillage commun d'abord ») ----------
+   onglets.ts : le <main> d'un ancien écran (sous-menu, galerie…) prend .pt-menu .pt-ecran .pt-ancien et se couche. Une colonne
+   centrée qui défile, l'en-tête Prime Time collé en haut, les blocs en panneaux, un bouton principal orange. Les familles sont
+   ensuite refaites une par une (Collection d'abord). */
+.pt-menu.pt-ancien { display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; align-content: start; gap: 12px;
+  max-width: none; margin: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 0 calc(16px + var(--pt-sa-droite)) calc(24px + var(--pt-sa-bas)) calc(16px + var(--pt-sa-gauche)); }
+.pt-ancien > * { margin-left: 0; margin-right: 0; min-width: 0; }
+.pt-ancien :is(h1, h2, h3, p) { text-shadow: none; }
+/* L'en-tête : « ‹ Retour », le titre, les pièces ; collé en haut quand on fait défiler. */
+.pt-ancien > :is(.entete, header.titre) { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin: 0 calc(-16px - var(--pt-sa-droite)) 0 calc(-16px - var(--pt-sa-gauche)); padding: calc(8px + var(--pt-sa-haut)) calc(16px + var(--pt-sa-droite)) 8px calc(16px + var(--pt-sa-gauche));
+  background: var(--pt-encre); }
+.pt-ancien > .entete > div { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pt-ancien > .entete h1 { margin: 0; font: italic 900 26px/1 var(--pt-titre); text-transform: uppercase; letter-spacing: .01em; color: #fff; }
+.pt-ancien > .entete h1 * { font: inherit; }
+.pt-ancien > .entete p { margin: 0; font-size: 12px; color: var(--pt-gris); }
+.pt-ancien > .entete .retour { flex: none; display: inline-flex; align-items: center; justify-content: center; width: auto; height: auto; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 3px; background: var(--pt-panneau); box-shadow: none; color: #fff; font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; text-decoration: none; }
+.pt-ancien > .entete .retour::after { content: ' Retour'; white-space: pre; }
+.pt-ancien > .entete .pt-pieces { margin-left: auto; }
+/* Les blocs : des panneaux, sans le sertissage doré (les blocs illustrés gardent leur image). */
+.pt-ancien .bloc { margin: 0; border-radius: 6px; border: 2px solid #232b3d; box-shadow: none; }
+.pt-ancien .bloc:not(.tuile-mode):not(.quetes-jetons):not(.marche-noel):not(.boutique-noel):not(.defi-jour):not(.prochain-combat):not(.admin) { background: var(--pt-panneau); }
+.pt-ancien .bloc > h2, .pt-ancien .bloc h2 { font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien .bloc h3 { font: italic 900 17px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien .bloc p, .pt-ancien .note { color: var(--pt-doux); }
+.pt-ancien .note { color: var(--pt-gris); }
+.pt-ancien .alerte { margin: 0; border-radius: 4px; border: 0; border-left: 4px solid var(--pt-direct); background: #2a1218; }
+/* Les boutons : l'action en orange, les autres en panneau clair, les liens en gris souligné. */
+.pt-ancien :is(.principal, .secondaire, .achat) { min-height: 46px; border: 0; border-radius: 3px; box-shadow: none; text-shadow: none;
+  font: italic 900 17px/1.05 var(--pt-titre); letter-spacing: .02em; text-transform: uppercase; }
+.pt-ancien .principal { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-ancien :is(.secondaire, .achat) { background: var(--pt-panneau-2); color: #fff; }
+.pt-ancien :is(.principal, .secondaire, .achat):active:not(:disabled) { transform: none; box-shadow: none; filter: brightness(.9); }
+.pt-ancien .lien { color: var(--pt-doux); text-underline-offset: 3px; }
+.pt-ancien :is(input, select, textarea) { border: 1px solid #2a3348; border-radius: 3px; background: var(--pt-encre); color: #fff; }
+/* La Collection (famille 1) : les cartes en pages de 2 rangées de 6 (glissant.ts), qu'on fait glisser de côté ; en-dessous de
+   6 cartes, une seule rangée. Les flèches et le compteur en Prime Time. */
+.pt-ancien :is(.glissant-page.grille-mini.miniatures, .grille-mini.miniatures) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.pt-ancien .groupe > h2 { font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien .groupe > h2 small { font: 700 12px var(--pt-texte); letter-spacing: .08em; color: var(--pt-gris); }
+.pt-ancien .glissant-fleche { width: 44px; height: 44px; border-radius: 3px; background: var(--pt-panneau-2); box-shadow: none; color: #fff; font-size: 24px; }
+.pt-ancien .glissant-fleche:active { transform: none; box-shadow: none; filter: brightness(.9); }
+.pt-ancien .glissant-fleche:disabled { background: var(--pt-panneau); box-shadow: none; opacity: .5; }
+.pt-ancien .glissant-compte { font: 700 13px var(--pt-texte); color: var(--pt-doux); font-variant-numeric: tabular-nums; }
+.pt-ancien .puce { border-radius: 3px; border: 0; background: var(--pt-panneau-2); color: var(--pt-doux); box-shadow: none; }
+.pt-ancien .puce.actif, .pt-ancien .puce[aria-pressed='true'] { background: #fff; color: var(--pt-encre); }
+/* Mon équipe, en haut de la Collection : les 5 places et le coach en cartes de 118 px (couché, tout tient sur une ligne). */
+.pt-ancien .eq-places { grid-template-columns: repeat(5, minmax(0, 118px)); justify-content: start; gap: 8px; }
+.pt-ancien .eq-coach { grid-template-columns: 118px 1fr; border: 0; border-radius: 6px; background: var(--pt-panneau-2); box-shadow: none; }
+.pt-ancien .eq-titre { font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien .eq-titre small { font: 700 12px var(--pt-texte); letter-spacing: .08em; color: var(--pt-gris); text-transform: none; }
+.pt-ancien .eq-onglets button { min-height: 40px; border-radius: 3px; border: 0; background: var(--pt-panneau-2); color: var(--pt-doux); box-shadow: none; }
+.pt-ancien .eq-onglets button.on { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-ancien .place-vide { border-radius: 6px; border: 2px dashed #2f3a52; background: var(--pt-panneau); color: var(--pt-doux); box-shadow: none; }
