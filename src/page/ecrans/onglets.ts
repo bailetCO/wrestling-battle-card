@@ -4,6 +4,7 @@
 // pendant un combat, en fin de combat, au choix du lutteur ni sur les écrans de départ.
 // Un onglet pas encore ouvert par le mode histoire porte un cadenas et dit quand il s'ouvre.
 
+import { coucherEcran } from './menu-principal';
 import { REGLES } from '../../moteur';
 import { tuileVisible, type IdTuile } from '../menu';
 import { S, app } from './commun';
@@ -56,9 +57,31 @@ function majHaut(visible: boolean) {
   if (haut.dataset.html !== html) { haut.innerHTML = html; haut.dataset.html = html; }
 }
 
+// Prime Time partout, étape D (Corentin, 18/12/2026 : « habillage commun d'abord ») : les anciens écrans (collection, quêtes,
+// club, classements, profil…) passent tous en Prime Time d'un coup : couchés comme le menu, l'en-tête Prime Time (« ‹ Retour »,
+// titre, pièces) à la place de la barre des ressources, couleurs et boutons repeints (prime-time.css, .pt-ancien). Hors du
+// monde du mode histoire et du Hall, qui gardent Or & Émail. Les familles sont ensuite refaites une par une.
+function habiller(main: HTMLElement): void {
+  if (main.classList.contains('pt-ancien')) return;
+  main.classList.add('pt-menu', 'pt-ecran', 'pt-ancien');
+  const entete = main.querySelector<HTMLElement>(':scope > .entete, :scope > header.titre');
+  if (entete && !entete.querySelector('.pt-pieces')) entete.insertAdjacentHTML('beforeend', `<span class="pt-pieces">${S.collection.dollars ?? 0} <small>pièces</small></span>`);
+  coucherEcran(main);
+}
+
+// Écrans habillés en Prime Time sans avoir jamais eu la barre des ressources (famille Ensemble, 18/12/2026 : « Combat entre
+// amis » affichait « Remets ton téléphone droit » à l'horizontale, faute d'être un écran Prime Time).
+const PT_SANS_BARRE = ['amis'];
+
 function maj() {
   const main = app.querySelector('main');
-  const visible = !!main && ecranAvecOnglets([...main.classList]) && !S.partie && S.mode !== 'ligne' && !!S.collection.coach;
+  const classes = main ? [...main.classList] : [];
+  const base = !!main && !S.partie && S.mode !== 'ligne' && !!S.collection.coach;
+  const ancien = base && ecranAvecOnglets(classes);
+  const horsMonde = !document.body.classList.contains('dans-monde') && !document.body.classList.contains('dans-hall');
+  const pt = (ancien || (base && classes.some((c) => PT_SANS_BARRE.includes(c)))) && horsMonde;
+  if (pt) habiller(main!);
+  const visible = ancien && !pt;
   document.body.classList.toggle('avec-onglets', visible);
   majHaut(visible);
   // La barre du bas (Boutique · Collection · Combat · Club · Social) n'existe plus (Corentin, 17/12/2026, menu Prime Time) :

@@ -6,7 +6,6 @@ import { noterPole } from '../entrainement-pole-en-ligne';
 import { noterMarques } from '../marques';
 import { noterBeach } from '../beach';
 import { noterNoel } from '../noel';
-import { banniereRecompense } from './evenements';
 import { noterPass, semaineDe } from '../pass';
 import { noterPersonnage } from '../personnage-quetes';
 import { chargementAvantCombat } from '../chargement';
@@ -34,7 +33,9 @@ import { lancer } from './combat';
 import { S, app, echap, enTete, nouvelleGraine } from './commun';
 import { boutonAide } from './aide-ecran';
 import { vitrine } from './vitrine';
-import { revelerPaquet, sectionPaquet } from './fin';
+import { revelerPaquet, texteGains, visuelPaquet } from './fin';
+import { coucherEcran, revenir } from './menu-principal';
+import { jouer } from '../son';
 import { ecranTournoiEnCours, sauverTournoi } from './tournois';
 import { noterParcours } from './stats';
 import { icone } from './icones';
@@ -55,12 +56,24 @@ export function mettreEnBoite(titre: string, source: SourceRecompense, boosters:
 
 // Monde ouvert (Corentin, 08/12/2026) : les récompenses de la boîte s'ouvrent à la suite, l'une après l'autre, chacune
 // retirée de la boîte dès son ouverture (elle ne peut pas être découverte deux fois). `fin` : quand il n'en reste plus.
-export function ouvrirRecompensesALaSuite(fin: () => void) {
+// `resumeFinal` (étape C Prime Time, Corentin, 18/12/2026) : pas de résumé entre deux récompenses (« Récompense 2/5 » en
+// tête), un seul résumé à la fin, en 3 colonnes, pour tout ce qui a été ouvert. Le monde garde un résumé par récompense.
+export function ouvrirRecompensesALaSuite(fin: () => void, resumeFinal = false) {
   S.paquetBoite = null;
-  const r = S.collection.aOuvrir.shift();
-  if (!r) return fin();
-  sauver(S.collection);
-  revelerPaquet({ titre: r.titre, boosters: r.boosters, ouvert: false }, () => ouvrirRecompensesALaSuite(fin));
+  const total = S.collection.aOuvrir.length;
+  const ouverts: Booster[] = [];
+  const suivante = (k: number) => {
+    const r = S.collection.aOuvrir.shift();
+    if (!r) {
+      if (!resumeFinal || !ouverts.length) return fin();
+      const titre = k > 2 ? `${k - 1} récompenses ouvertes` : 'Récompense ouverte';
+      return revelerPaquet({ titre, boosters: ouverts, ouvert: true, resumeSeul: true }, fin);
+    }
+    sauver(S.collection);
+    ouverts.push(...r.boosters);
+    revelerPaquet({ titre: r.titre, boosters: r.boosters, ouvert: false, sansRecap: resumeFinal, rang: resumeFinal ? [k, total] : undefined }, () => suivante(k + 1));
+  };
+  suivante(1);
 }
 
 // Petit lien vers la boîte, en haut des écrans qui donnent des récompenses.
@@ -69,34 +82,57 @@ export function lienBoite(): string {
   return n ? `<a class="lien-boite" href="#recompenses">${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '';
 }
 
+// La boîte à récompenses en Prime Time (étape C, Corentin, 18/12/2026) : couchée, la prochaine récompense en grand avec
+// « Tout ouvrir », la liste à droite. Tout s'ouvre à la suite, puis un seul résumé ; « Continuer » ramène d'où l'on vient.
 export function ecranRecompenses() {
   S.partie = null;
+  S.paquetBoite = null;
   document.querySelector('.bulle-histoire')?.remove();
+  const T = R_.primeTime.recompenses;
   const liste = S.collection.aOuvrir;
-  if (!S.paquetBoite && liste.length) S.paquetBoite = { titre: liste[0].titre, boosters: liste[0].boosters, ouvert: false };
-  const nbCartes = (r: RecompenseAOuvrir) => r.boosters.reduce((n, b) => n + b.cartes.length, 0);
-  const reste = liste.slice(1).map((r) => `<li><small>${NOM_SOURCE[r.source]}</small><b>${echap(r.titre)}</b><span>${nbCartes(r)} carte${nbCartes(r) > 1 ? 's' : ''}</span></li>`).join('');
-  app.innerHTML = `
-    <main class="sous-menu">
-      ${enTete('Récompenses', liste.length ? `${liste.length} à ouvrir` : 'Rien à ouvrir pour l\'instant')}
-      ${S.paquetBoite ? `${liste[0]?.source === 'evenement' ? banniereRecompense(liste[0].cadeau) : ''}<p class="note marge">${NOM_SOURCE[liste[0]?.source ?? 'histoire']}</p>${sectionPaquet(S.paquetBoite)}` : vitrine({
-        titre: 'Rien à ouvrir',
-        phrase: 'Les étapes du mode histoire, les quêtes du jour, la saison sportive et Mon Club déposent leurs récompenses ici. Reviens après tes prochains combats !',
-        apercu: [['histoire', 'Mode histoire'], ['quetes', 'Quêtes du jour'], ['saison', 'Saison sportive']],
-        bouton: { href: '#combat', texte: 'Combattre' },
-        embleme: 'cadeau',
-      })}
-      ${reste ? `<section class="bloc"><h2>Ensuite</h2><ol class="liste-boite">${reste}</ol></section>` : ''}
-    </main>`;
-  activerReflets(app);
-  app.querySelector('[data-ouvrir-paquet]')?.addEventListener('click', () => {
-    if (!S.paquetBoite) return;
-    // Retirée de la boîte dès l'ouverture : elle ne peut pas être découverte deux fois.
-    S.collection.aOuvrir.shift();
-    sauver(S.collection);
-    revelerPaquet(S.paquetBoite, () => { S.paquetBoite = null; ecranRecompenses(); });
-  });
-  window.scrollTo(0, 0);
+  const contenu = (r: RecompenseAOuvrir) => {
+    const somme = (f: (b: Booster) => number | undefined) => r.boosters.reduce((x, b) => x + (f(b) ?? 0), 0);
+    const n = somme((b) => b.cartes.length);
+    const g = texteGains({ medailles: somme((b) => b.medailles), dollars: somme((b) => b.dollars), objets: r.boosters.flatMap((b) => b.objets ?? []) });
+    return [n ? `${n} carte${n > 1 ? 's' : ''}` : '', g].filter(Boolean).join(' · ');
+  };
+  const premiere = liste[0];
+  app.innerHTML = `<main class="pt-menu pt-recompenses pt-ecran" aria-label="${echap(T.titre)}">
+    <header class="pt-entete">
+      <button type="button" class="pt-retour-haut" data-rc="retour">‹ Retour</button>
+      <h1 class="pt-titre pt-av-titre">${echap(T.titre)}</h1>
+      <span class="pt-vide"></span>
+      <span class="pt-pieces">${S.collection.dollars ?? 0} <small>pièces</small></span>
+    </header>
+    ${premiere ? `<div class="pt-rc-grille">
+      <section class="pt-rc-une">
+        <button type="button" class="pt-rc-sachet" data-rc="ouvrir" aria-label="${echap(T.toutOuvrir)}">${visuelPaquet(premiere.boosters[0], liste.length > 1 ? `<span class="paquet-x">×${liste.length}</span>` : '')}</button>
+        <div class="pt-rc-texte">
+          <div class="pt-etiquettes"><span class="pt-vif">${echap(T.aOuvrir)}</span><span>${echap(NOM_SOURCE[premiere.source])}</span></div>
+          <p class="pt-titre pt-rc-nom">${echap(premiere.titre)}</p>
+          <p class="pt-phrase">${echap(contenu(premiere))}</p>
+          <button type="button" class="pt-vif-bouton pt-titre" data-rc="ouvrir">${echap(liste.length > 1 ? `${T.toutOuvrir} (${liste.length})` : T.ouvrir)} ▸</button>
+        </div>
+      </section>
+      <section class="pt-rc-liste" aria-label="${echap(T.aOuvrir)}">
+        <h2 class="pt-rc-tete">${echap(T.aOuvrir)} <b>${liste.length}</b></h2>
+        <ol>${liste.map((r, k) => `<li><i>${String(k + 1).padStart(2, '0')}</i><span><small>${echap(NOM_SOURCE[r.source])}</small><b>${echap(r.titre)}</b><em>${echap(contenu(r))}</em></span></li>`).join('')}</ol>
+      </section>
+    </div>` : `<section class="pt-rc-rien">
+      ${icone('cadeau', 'pt-rc-embleme')}
+      <h2 class="pt-titre">${echap(T.rien)}</h2>
+      <p class="pt-phrase">${echap(T.rienTexte)}</p>
+      <button type="button" class="pt-vif-bouton pt-titre" data-rc="retour">${echap(T.jouer)} ▸</button>
+    </section>`}
+  </main>`;
+  const page = app.querySelector<HTMLElement>('.pt-recompenses')!;
+  page.querySelectorAll('[data-rc="retour"]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); revenir(); }));
+  page.querySelectorAll('[data-rc="ouvrir"]').forEach((b) => b.addEventListener('click', () => {
+    if (!S.collection.aOuvrir.length || document.querySelector('.revelation')) return;
+    jouer('clic');
+    ouvrirRecompensesALaSuite(() => { if (location.hash === T.adresse) revenir(); }, true);
+  }));
+  coucherEcran(page);
 }
 
 // Note un événement du jeu ; une étape validée est annoncée par une bulle.
@@ -370,7 +406,7 @@ export function ecranQuetes(message = '') {
       ${message}
       ${calendrierSemaine()}
       ${lienBoite()}
-      <ol class="etapes-histoire">${lignes}</ol>
+      <ol class="etapes-histoire quetes-jour">${lignes}</ol>
       <section class="bloc"><p class="note">${icone('cadeau')} Les 3 quêtes réussies : ${S.collection.quetes.bonus ? 'bonus reçu ✓' : S.collection.quetes.semaineEpique === semaineDe(jour) ? '1 booster rare en bonus' : '1 booster épique en bonus (1re fois de la semaine, ensuite un rare)'}.
         ${S.collection.quetes.change ? 'Tu as déjà changé une quête aujourd\'hui.' : `Tu peux changer une quête par jour (${P} pièces), sauf une quête unique.`}
         Les quêtes uniques (★) ne reviennent jamais une fois réussies.</p></section>

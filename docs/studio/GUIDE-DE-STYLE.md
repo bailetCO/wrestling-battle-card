@@ -293,6 +293,11 @@ En ligne. **À terme, il devient la direction de tout le jeu** : chaque écran r
 ici à chaque fois. En attendant, les écrans pas encore repris gardent Or & Émail (§ 1 à § 8) ; le Nexus garde Minuit
 Doré (§ 9) à l'intérieur de son monde.
 
+**Répartition des styles** (Corentin, 18/12/2026, remplace « à terme » ci-dessus) : **Or & Émail seulement pendant qu'on
+joue au mode histoire** (le monde, ses dialogues, ses scènes). Dès que le joueur revient au menu et parcourt les onglets,
+tout est en **Prime Time** : menus, écrans, fenêtres (JARVIS, Nouveautés…), ouverture des boosters, récompenses. Le
+**Nexus** garde Minuit Doré dans son monde et sur sa petite étiquette. Plan : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md`.
+
 ### Couleurs (variables `--pt-…`, `src/page/prime-time.css`)
 
 | Rôle | Valeur |
@@ -419,6 +424,102 @@ de pièces dans une gélule panneau (à droite).
 - **À gagner** : les skins (véhicules, parachutes) en cartes, avec l'endroit où on les gagne ; rien ne s'achète. Un skin déjà
   gagné le dit (« Gagné ✓ ») et prend un bord vert de 2 px.
 
+### Boosters et récompenses (`#recompenses` et l'ouverture, étape C du plan Prime Time partout, 18/12/2026)
+QCM de Corentin : les médailles vont avec les pièces ; tout le reste (styles, cadres, badges, buffs, fragments, pass) dans
+« Objets » ; le même résumé après toute ouverture (boîte, boutique, fin de combat).
+- **L'ouverture** (`revelerPaquet`, `src/page/ecrans/fin.ts`) garde le sachet, sa déchirure et les cartes de dos puis de face.
+  Autour : fond encre avec un halo panneau au centre (pas de rayons dorés), en-tête en petite étiquette grise (« BOOSTER RARE ·
+  5 CARTES ») précédée, quand plusieurs récompenses s'enchaînent, de l'étiquette orange « RÉCOMPENSE 2/5 » ; « PASSER » en
+  contour blanc (Barlow 16 px, 44 px) ; la consigne dans un panneau (Inter 12 px). Couchée comme le menu (téléphone debout).
+  Le sachet et la carte se règlent sur la hauteur utile (`--rev-h`). **Dans le monde du mode histoire, l'ouverture garde Or & Émail.**
+- **Le résumé final** : étiquette orange « TES GAINS », le titre (Barlow 26 px), « CONTINUER ▸ » orange (la seule action
+  vive) ; dessous, **3 colonnes** (1,5 / 1 / 0,8) en panneaux : **Cartes** (compteur orange, « 2 nouvelles · 6 doubles »,
+  mini-cartes marquées « NOUVELLE » en orange ou « DOUBLE » en panneau clair), **Objets** (icône 28 px, nom, ligne grise),
+  **Pièces et médailles** (chiffres Barlow 34 px, le total en bas en gris). Une colonne vide le dit en gris.
+- **La boîte** (`#recompenses`) : couchée, en-tête Prime Time (« ‹ Retour », « RÉCOMPENSES », pièces). À gauche, la prochaine
+  récompense en grand (sachet qui se balance, « À OUVRIR » orange + sa source, son titre en Barlow 30 px, son contenu, bouton
+  « TOUT OUVRIR (3) ▸ ») ; à droite, la liste numérotée 01, 02… (source, titre, contenu). Tout s'ouvre à la suite, sans
+  revenir à la boîte entre deux, puis un seul résumé ; « Continuer » ramène à la page d'avant. Vide : le cadeau, « RIEN À
+  OUVRIR », une phrase et « JOUER ▸ ».
+
+### Mon lutteur (`#lutteur`, étape 1, 18/12/2026, maquette validée par Corentin)
+Maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf. On l'ouvre en touchant le rond du coach dans l'en-tête du menu.
+- Couché, en-tête Prime Time (« ‹ Retour », « MON LUTTEUR », pièces). Deux colonnes (0,95 / 2).
+- **À gauche, la scène** : le fond du vestiaire (`fond-mon-lutteur`, assombri par le bas), le lutteur **en pied** dans sa tenue
+  portée (`pied-<lutteur|lutteuse>-<tenue>` ; un skin garde son image), en haut « NIVEAU 1 » (chiffre orange Barlow 22 px) et
+  « 3 / 4 OBJETS », en bas le pseudo (Barlow 24 px) et l'objet porté (gris 11 px).
+- **À droite** : 4 onglets (40 px, l'actif orange) et un panneau qui défile. **Apparence** : lutteur ou lutteuse (deux
+  vignettes rondes, la choisie cerclée d'orange) ; **Tenues** : filtres en gélules blanches (Tout · Tenues · Personnes réelles)
+  et grille de vignettes (étiquette PORTÉ orange, GAGNÉ encre, À GAGNER grisée avec sa condition) ; **Célébrations** : les
+  3 gestes de victoire en vignettes ; **Profil** : lignes étiquette grise / valeur blanche, « MA CARTE PERSONNAGE ▸ » orange
+  et « MON COMPTE » en contour.
+- Ce qui n'est pas encore là s'annonce dans un bandeau panneau clair (« Bientôt : … »).
+
+### Les fenêtres communes (étape B, 18/12/2026)
+Toutes les fenêtres du jeu passent par `ouvrirFenetre` (combat.ts) : hors du monde du mode histoire, elles prennent la classe
+`pt-fenetre` (dans le monde, elles gardent Or & Émail). Même panneau que la Pause : voile encre à 82 %, panneau `#151B28`
+centré (560 px au plus, coins 6 px), titre Barlow 28 px blanc, texte Inter 14 px gris doux ; boutons de 48 px : l'action
+principale orange (texte encre), les autres en panneau clair, les liens gris soulignés ; champs encre avec un contour orange au
+focus ; croix en panneau clair. Les fenêtres qui avaient leur cadre (Nouveautés : bord orange arrondi ; Compte : onglets
+colorés) sont ramenées à ce panneau. Les annonces d'événements gardent leur illustration avec le cadre Prime Time. Sur un
+écran couché, la fenêtre tourne avec lui (`html.pt-couche`).
+
+### Le menu « Tapis Libre par défaut » et les Luttes du monde (étape D, 18/12/2026, validé par Corentin)
+Maquette : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc. **Remplace** la grille du menu décrite plus haut (colonnes
+1,3 / 1,05 / 0,95) :
+1. **Tuile Tapis Libre** (la grande) : illustration `carte-tapis-libre`, étiquettes « LUTTE OLYMPIQUE » (orange) et « MODE PAR
+   DÉFAUT », titre Barlow 44 px, une phrase, **« LUTTER ▸ »**, le seul bouton orange du menu. Toucher la tuile lance aussi le combat.
+2. **Au milieu, deux tuiles empilées** (1,15 / 1) : l'**Aventure** (étiquettes grises, titre de la mission Barlow 20-28 px,
+   « REPRENDRE ▸ » ou « COMMENCER ▸ » en contour blanc, la barre d'avancement, « Tous les modes ▸ ») ; **En ligne** (point rouge,
+   titre Barlow 22 px, les chiffres vivants ; toucher la tuile ouvre l'écran En ligne).
+3. **Tuiles numérotées** : **01 Luttes du monde** (cerclée d'orange tant qu'elle est nouvelle), 02 Ma collection, 03 Boutique,
+   04 Événements. L'ancienne 04 Entraînement se lance depuis le Tapis Libre.
+- **Écran Tapis Libre** (`#tapis`, couché) : le patron de l'écran Aventure (« ‹ Retour », titre, pièces ; quatre cartes
+  verticales) : **Contre l'ordinateur** (étiquette et bouton « LUTTER ▸ » orange), **Entre amis** (étiquette « BIENTÔT », carte
+  désaturée, bouton éteint), **Entraînement** (« Avec Cocoach », lance l'entraînement guidé), **Défi du jour**. On l'ouvre en
+  touchant la grande tuile du menu ou son lien « Entraînement et défis ▸ » ; « Lutter ▸ » lance le combat sans passer par lui.
+- **Luttes du monde** (`#luttes`, couché) : filtres en gélules (Toutes · Jouables · À découvrir), compteur « 2 / 12 JOUABLES » à
+  droite, puis une rangée de cartes verticales qui défile au doigt (illustration plein cadre assombrie par le bas, pays en
+  petite étiquette, nom Barlow 22 px, « comment on gagne » en gris ; étiquette d'état en haut à gauche : JOUABLE orange, BIENTÔT
+  JOUABLE blanche, DANS L'AVENTURE encre, carte désaturée ; pastille vidéo ronde en haut à droite quand un épisode WATW existe).
+- **Fiche d'une lutte** : trois colonnes (0,95 / 1,35 / 0,9) : le visuel avec ses étiquettes et son nom ; « Comment on gagne »,
+  « Dans le jeu », « Pour la débloquer », puis « JOUER ▸ » orange (ou « Pas encore jouable » en panneau) et « DÉFIS DANS
+  L'AVENTURE » en contour ; les **épisodes WATW** (épisode long 16:9, format court et carrousel 9:16, « Bientôt » tant qu'ils
+  ne sont pas sortis).
+
+### Les anciens écrans habillés (étape D, 18/12/2026, choix de Corentin : « habillage commun d'abord »)
+Collection, quêtes, pass, saison, club, classements, tournois, profil, règles, histoire des cartes… : leur `<main>` (classes
+`sous-menu`, `menu`, `galerie`) prend `.pt-menu .pt-ecran .pt-ancien` (onglets.ts) et se couche comme le menu. Hors du monde
+et du Hall (Or & Émail).
+- Une colonne centrée de 820 px au plus, qui défile ; l'**en-tête Prime Time** collé en haut : « ‹ RETOUR » (panneau, Barlow
+  15 px), le titre en Barlow 26 px majuscules, le sous-titre gris 12 px à côté, les pièces à droite. La barre des ressources
+  d'avant disparaît sur ces écrans.
+- Blocs en panneaux `#151B28` (bord `#232B3D`, coins 6 px, sans sertissage doré ; les blocs illustrés gardent leur image),
+  titres Barlow ; action principale orange (texte encre), boutons secondaires en panneau clair, liens gris soulignés ;
+  alertes avec un trait rouge à gauche.
+- **Collection** (Corentin : « si beaucoup de cartes, sur deux lignes ») : les cartes par pages de **2 rangées de 6** (12),
+  qu'on fait glisser de côté (`CARTES_PAR_PAGE_PT`, glissant.ts) ; Mon équipe en cartes de 118 px sur une ligne.
+- **Famille Collection, mises en page couchées** : Mon équipe compacte (onglets et titre, puis les 5 places de 92 px et le coach
+  côte à côte, le bonus dessous ; la collection est ouverte d'emblée) ; Fusion sur 6 colonnes ; la page de la carte Personnage
+  en deux colonnes (la carte à gauche, collée en haut ; les blocs à droite) ; les onglets des séries en gélules (l'ouverte en
+  blanc).
+- **Famille Progression** : les quêtes en panneaux (bord gauche orange pour celle en cours, pastille numérotée orange, verte
+  une fois faite) ; les 3 quêtes du jour côte à côte ; boutons d'une quête en contour (le seul orange plein reste l'action
+  principale de l'écran) ; le Pass garde ses deux rangées (gratuite en panneau, payante en brun orangé), sa bannière fait
+  140 px de haut ; les onglets (Récompenses / Quêtes du pass, classements) en plaques, l'ouvert en blanc.
+- Une grille d'ancien écran plus haute que la page : `grid-auto-rows: max-content` (sinon un bloc qui défile s'écrase).
+- **Famille Ensemble** : l'en-tête « titre » (Retour en haut à droite dans l'ancien style) prend la forme commune (Retour à
+  gauche, titre, sous-titre, pièces) ; les rubans dorés deviennent des titres de bloc ; les jauges : fond encre, remplissage
+  orange ; les choix de réglage (Durée…) en plaques, le choisi bordé d'orange ; boutons au texte centré.
+- **Famille Compétitions** : la bulle d'aide « ? » est un rond de 30 px en contour gris ; les pastilles d'information sont des
+  plaques au liseré gauche de leur couleur ; un podium garde or / argent / bronze en liseré du haut et sur le rang, sur panneau.
+- Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
+
+### La gélule « Admin » (18/12/2026, choix de Corentin)
+Pour l'administrateur seul, dans l'en-tête du menu, à gauche de JARVIS : même gélule que JARVIS (panneau, 44 px) avec un
+bord orange de 2 px, « ADMIN » (Barlow) et « Tableau de bord » en petit ; elle devient « N photos à vérifier » avec une
+pastille rouge quand des photos attendent. Elle mène à `#tableau`. Quand elle est là, « WRESTLING BATTLE CARD » se cache.
+
 ### Les illustrations du menu (lot `menu-prime-time`, 18/12/2026)
 - Rangées dans `public/ui/prime-time/` en .webp (tuiles 1024 × 683, cartes 640 × 960, bandes 1280 × 853, fond 1536 × 1024),
   nommées dans `REGLES.primeTime` (`prime-time/{nom}`). Une image pas encore livrée garde un fond de `public/ui/fonds/` (nom seul).
@@ -426,6 +527,11 @@ de pièces dans une gélule panneau (à droite).
 - **Bandes illustrées** (Les prises, Modes de cartes, Classements) : l'image en couverture, centrée, sous un voile nuit qui
   s'éclaircit vers la droite (92 % → 45 %) ; le texte reste au-dessus.
 - **Événements** : en décembre, la tuile garde l'illustration du marché de Noël ; le reste de l'année, celle du lot.
+- **Bannière de la boutique** (en tête de « À la une ») : 128 px de haut au moins, l'image à droite sous un voile qui part
+  de la gauche (95 % → 0 à 70 %) ; étiquette orange, titre Barlow 26 px, une ligne grise, bouton orange « Voir les boosters ▸ ».
+  Quand le Marché de Noël est ouvert, il prend sa place.
+- **Premier lancement** : Darius derrière la question (calé en haut, pour garder son visage), Cocoach derrière l'écran de fin ;
+  voile nuit sur la gauche et en bas (`.pt-fond-image`).
 
 ### Le bandeau « En direct » : les messages à toucher
 En tête des nouvelles, jusqu'à deux messages qui attendent un geste, repris de l'ancien accueil, par ordre d'importance :
@@ -489,3 +595,6 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
 - 18/12/2026 (menu principal, étape 4) : le premier lancement (question, premier entraînement guidé, fin et rappel des commandes) (§ 10).
 - 18/12/2026 (menu principal, étape 5) : la boutique couchée, 9 onglets, « À la une » et « À gagner » (§ 10).
 - 18/12/2026 (menu principal, illustrations) : le lot `menu-prime-time` branché (fond, tuiles, cartes, bandes) (§ 10).
+- 18/12/2026 (menu principal, illustrations, groupe 4) : bannière de la boutique, fonds du premier lancement (§ 10).
+- 18/12/2026 (menu principal) : la gélule « Admin » de l'en-tête (§ 10).
+- 18/12/2026 (Corentin) : répartition des styles, Or & Émail seulement pendant le mode histoire ; marges de l'encoche qui tournent avec l'écran couché (§ 10).

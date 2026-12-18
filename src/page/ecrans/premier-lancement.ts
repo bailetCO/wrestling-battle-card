@@ -5,6 +5,7 @@
 // elle se change dans Réglages (#experience). Textes et chiffres : REGLES.primeTime.premier.
 import { REGLES } from '../../moteur/config';
 import { reglagesExperience, type IdExperience } from '../../moteur/premier-lancement';
+import { cheminImage } from '../../moteur/menu-principal';
 import { ouvrirBooster, sauver } from '../collection';
 import { jouer } from '../son';
 import { S, app, echap } from './commun';
@@ -18,7 +19,7 @@ const IMG = import.meta.env?.BASE_URL ?? './';
 /** La question. `changer` : depuis Réglages (la réponse change, puis retour au menu, sans entraînement). */
 export function ecranPremierLancement(changer = false): void {
   const choisie = S.collection.experienceLutte;
-  app.innerHTML = `<main class="pt-menu pt-premier pt-ecran" aria-label="${echap(P.question)}">
+  app.innerHTML = `<main class="pt-menu pt-premier pt-ecran pt-fond-image" style="--pt-fond:url(${IMG}${cheminImage(P.image)});--pt-fond-y:top" aria-label="${echap(P.question)}">
     <header class="pt-entete">
       <span class="pt-titre pt-logo">WBC<i>.</i></span><span class="pt-marque">${echap(REGLES.primeTime.textes.marque)}</span>
       <span class="pt-vide"></span>
@@ -62,7 +63,7 @@ export function ecranFinPremier(): void {
     mettreEnBoite(R.titre, 'quetes', [ouvrirBooster(c, Math.random, R.booster)]);
     sauver(c);
   }
-  app.innerHTML = `<main class="pt-menu pt-premier pt-ecran" aria-label="${echap(P.fin.titre)}">
+  app.innerHTML = `<main class="pt-menu pt-premier pt-ecran pt-fond-image" style="--pt-fond:url(${IMG}${cheminImage(P.imageFin)})" aria-label="${echap(P.fin.titre)}">
     <header class="pt-entete"><span class="pt-titre pt-logo">WBC<i>.</i></span><span class="pt-marque">${echap(REGLES.primeTime.textes.marque)}</span></header>
     <div class="pt-pr-fin">
       <section class="pt-pr-question">

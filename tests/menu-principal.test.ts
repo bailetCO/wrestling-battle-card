@@ -64,7 +64,8 @@ test('le menu se couche d’un quart de tour quand le téléphone est tenu debou
 });
 
 test('quatre tuiles numérotées, une image pour chaque tuile, prises dans les fonds existants', () => {
-  assert.deepEqual(P.tuiles.map((t) => t.id), ['collection', 'boutique', 'evenements', 'entrainement']);
+  // Menu validé par Corentin le 18/12/2026 : 01 Luttes du monde ; l'Entraînement se lance depuis le Tapis Libre.
+  assert.deepEqual(P.tuiles.map((t) => t.id), ['luttes', 'collection', 'boutique', 'evenements']);
   const fonds = lire('page/fonds.ts');
   for (const nom of Object.values(P.images)) assert.ok(readFileSync(new URL(`../public/${cheminImage(nom)}`, import.meta.url)).length > 0, nom);
   assert.ok(fonds.length > 0);
@@ -142,4 +143,17 @@ test('Illustrations du lot (18/12/2026) : chemin, fond du menu, bandes, et le ma
   assert.equal(imageTuile('evenements', '2026-12-18'), 'evenement-noel');
   assert.equal(imageTuile('evenements', '2027-01-05'), 'prime-time/evenements');
   assert.equal(imageTuile('aventure', '2026-12-18'), 'prime-time/aventure');
+});
+
+test('Illustrations du groupe 4 (18/12/2026) : bannière de la boutique, fonds du premier lancement', () => {
+  const P = REGLES.primeTime;
+  for (const nom of [P.boutique.banniere.image, P.premier.image, P.premier.imageFin])
+    assert.ok(readFileSync(new URL(`../public/${cheminImage(nom)}`, import.meta.url)).length > 0, nom);
+});
+
+test('Gélule « Admin » (18/12/2026) : le tableau de bord visible dans l’en-tête du menu, pour l’administrateur seul', () => {
+  const src = readFileSync(new URL('../src/page/ecrans/menu-principal.ts', import.meta.url), 'utf8');
+  assert.match(src, /if \(!adminConnu\(\)\) return '';/);
+  assert.match(src, /href="#tableau"/);
+  assert.ok(REGLES.primeTime.textes.admin && REGLES.primeTime.textes.adminDetail);
 });

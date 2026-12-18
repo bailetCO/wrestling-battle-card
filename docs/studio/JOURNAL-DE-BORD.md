@@ -1465,3 +1465,127 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Vrai défaut trouvé au passage** : le « + » des pièces faisait 26 × 26 au doigt ; zone à toucher portée à 44 × 44.
 - **Règle proposée** : qui change un écran du monde repasse le tour complet du robot avant de fusionner, et l'adapte
   dans la même demande de fusion.
+### 18/12/2026 — Menu Prime Time : le lot d'illustrations est complet (groupe 4)
+- banniere-boutique, premier-lancement et premier-match reçues (md5 conformes) et placées : une bannière en tête de
+  « À la une » (cachée quand le Marché de Noël est ouvert, par CSS : `.pt-bt-banniere:not(:empty) + .pt-bt-une`), Darius
+  derrière la question du premier lancement, Cocoach derrière l’écran de fin. 20 des 21 images du lot sont dans le jeu
+  (`carte-duel` n’a plus de place).
+- Piège : un bloc dans une colonne flexible qui défile se fait écraser (`flex-shrink`) et son haut est coupé par
+  `overflow: hidden` : lui donner `flex: none`.
+- Erreur et réparation (même jour, signalé par Corentin sur son nouveau téléphone) : avec le menu Prime Time, le bouton
+  « Tableau de bord » de l'ancien accueil avait disparu ; il ne restait qu'au bout de la rangée « Modes de cartes » de
+  l'écran Aventure, introuvable. Réparé : gélule « Admin » dans l'en-tête du menu (choix de Corentin). **Leçon** : quand on
+  remplace un écran, lister tout ce qu'il affichait, y compris ce qui n'apparaît que pour l'administrateur.
+- Constaté au passage : la version de test ne s'ouvre que dans le navigateur où la version normale a déjà reconnu le
+  compte administrateur (mémoire du téléphone propre à chaque navigateur) ; un lien ouvert depuis une autre app (Claude,
+  Chrome au lieu de Safari) montre « Version de test réservée ». Le compte de Corentin est bien reconnu (« Créditer un joueur »).
+
+### 18/12/2026 — Menu Prime Time : premiers retours iPhone de Corentin
+- Coupure en portrait (menu couché, jeu installé) : les marges de l'encoche restaient « en haut » du contenu, qui est
+  tourné ; l'heure et la batterie mangeaient le bord gauche du menu. Réparé : variables `--pt-sa-…` qui tournent avec
+  l'écran couché (`prime-time.css`). **Leçon** : un contenu tourné de 90° doit tourner aussi ses marges de sécurité ; le
+  robot ne simule pas l'encoche, il faut forcer les variables pour le voir.
+- Une page web ne peut pas bloquer la rotation de l'iPhone : le verrou de rotation de l'iPhone le fait (Centre de contrôle).
+- Niveau des duels 3D selon la réponse du premier lancement (`niveauDuel3d`, `niveauTapisLibre`) : prise en main douce
+  pour tous (Corentin : « il leur faut une prise en main avant de prendre du plaisir ») ; compteur `duels3d` dans la sauvegarde.
+- Règle de Corentin : Or & Émail seulement pendant le mode histoire, Prime Time partout ailleurs, le Nexus garde son style.
+  Plan pour une nouvelle discussion : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md` (ordre : boosters et récompenses, fenêtres
+  communes, puis tous les écrans).
+
+### 18/12/2026 — Prime Time partout, étape C : boosters et récompenses
+- QCM de Corentin : médailles avec les pièces ; styles, cadres, badges, buffs, fragments et pass dans « objets » ; le même
+  résumé après toute ouverture (boîte, boutique, fin de combat).
+- L'ouverture (`revelerPaquet`) garde le sachet et l'animation, habillée en Prime Time (`.pt-revelation`) et couchée par
+  elle-même (`coucherCalque`, fin.ts), même posée sur un écran pas encore repris. Dans le monde (`body.dans-monde`), elle
+  garde Or & Émail (règle de Corentin : Or & Émail pendant le mode histoire).
+- `#recompenses` refait en écran Prime Time couché ; « Tout ouvrir » enchaîne toutes les récompenses
+  (`ouvrirRecompensesALaSuite(fin, true)`, « Récompense 2/5 »), puis un seul résumé en 3 colonnes (`resumePrimeTime`, règle
+  `src/moteur/resume-gains.ts` et ses tests). Le monde garde son résumé par récompense.
+- Pièges : `or-email.css` habille aussi `.revelation` (rayons dorés en `::before`, gélules de l'en-tête) : il faut le
+  neutraliser sous `.pt-revelation` avec un sélecteur aussi précis (prime-time.css est chargé après). Dans `revelerPaquet`,
+  une variable `rang` existe déjà (le rang de la carte) : ne pas la masquer.
+- Robot : pour injecter une sauvegarde, fermer la page d'abord (elle sauvegarde en partant), puis écrire dans
+  `addInitScript` d'une nouvelle page, une seule fois (`sessionStorage`). Les photos d'un écran couché se lisent tournées.
+- Pas repris : la bannière d'un événement cadeau en tête de la boîte ; l'écran de fin de combat autour du sachet fermé (étape D).
+
+### 18/12/2026 — Mon lutteur, étape 1 : l'écran (branche claude/mon-lutteur, partie de claude/prime-time-recompenses)
+- Corentin veut refaire la création du lutteur comme un jeu complet : avatar à personnaliser, tenues et célébrations à
+  débloquer par niveaux et quêtes, profil. Maquette validée : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf (5 étapes :
+  écran, apparence, célébrations, piste des déblocages, profil).
+- Étape 1 : `#lutteur` (`src/page/ecrans/lutteur.ts`, règles `src/moteur/casier.ts`, textes `REGLES.primeTime.lutteur`), ouvert par
+  le rond du coach du menu (il menait à `#profil`, qui reste joignable par « Mon compte »). On y range l'existant : personnage
+  lutteur/lutteuse, tenues (aventure, sport, beach), skins des personnes réelles, carte Personnage. Les 3 gestes de victoire du
+  Tapis Libre (`victoire-poings`, `-bras`, `-appel`) sont montrés comme célébrations ; leur choix viendra à l'étape 3.
+- Images : lot `outils/pieces-a-joindre/lots/mon-lutteur.json` (10 images), généré par la session locale du Mac (déjà reçu
+  par JARVIS · Synchronisation avant ma demande), md5 vérifiés, convertis en .webp dans `public/ui/prime-time/`.
+  **Leçon** : écrire à une session du Mac depuis le cloud demande l'accord de Corentin (carte de confiance), une seule fois.
+- Piège : hors du monde, la scène 3D n'est pas lancée, donc `contexteSkins()` ne connaît aucun modèle et ne propose aucun
+  skin. `src/page/noms-modeles.ts` liste les modèles rangés sans charger la 3D.
+- Pas fait : le casier « Mes tenues » du Vestiaire (monde) garde sa fenêtre ; il ouvrira Mon lutteur plus tard.
+
+### 18/12/2026 — Analyse d'un jeu concurrent, plan réordonné
+- Corentin a déposé un zip de captures et vidéos d'un concurrent dans `/Users/coco/Documents/WBC-analyse/` (hors git) ; la
+  session locale « JARVIS · Génération automatique prompts » l'a analysé (compte rendu complet sur le Mac, même dossier) et
+  m'a envoyé ses notes en 4 messages. Règle suivie : on reprend des mécaniques, jamais leurs visuels, noms ou textes.
+- **Façon de travailler apprise** : pour faire voir des fichiers du Mac à une discussion du cloud, Corentin les dépose dans un
+  dossier hors git, la session du Mac les lit et renvoie un texte par `send_message`.
+- Choix de Corentin et nouvel ordre : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md`, « Mise à jour du 18/12/2026 ».
+
+### 18/12/2026 — Prime Time partout, étape B : les fenêtres communes (branche claude/prime-time-fenetres)
+- Toutes les fenêtres passent par `ouvrirFenetre` (combat.ts, une centaine d'appels) : une classe `pt-fenetre` (sauf
+  `body.dans-monde`) et un seul bloc de CSS ont suffi pour JARVIS, Nouveautés, cadeau du jour, compte, installer le jeu…
+  **Leçon** : chercher la porte commune avant de reprendre les écrans un par un.
+- Annonces d'événements (`.annonce-evt`) : cadre Prime Time, illustration gardée, tournent avec l'écran couché.
+- Pas fait (question à Corentin) : supprimer son compte (fonction serveur à écrire) et les connexions liées.
+- Le même jour : prompt pour la discussion du Tapis Libre (`docs/monde-ouvert/prompt-tapis-libre-nouveau-combat.md`) et
+  analyse du combat du jeu de référence (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`), faite par la session du Mac.
+
+### 18/12/2026 — Prime Time partout, étape D (1er lot) : menu « Tapis Libre par défaut » et Luttes du monde
+- Idée de Corentin : la lutte olympique (Tapis Libre) par défaut, et les luttes traditionnelles du monde à côté, chacune avec
+  son gameplay, sa fiche et ses épisodes WATW ; c'est le petit plus de WBC. Première maquette refusée (« ce n'est pas le menu
+  principal ») : **leçon**, toujours partir du vrai écran (capture du robot, vraies illustrations) et montrer « avant / après »
+  quand on change un écran existant. Maquette v2 validée : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc.
+- Fait : la grille du menu (Tapis Libre en grand, seul bouton orange ; Aventure et En ligne au milieu ; 01 Luttes du monde),
+  `#luttes` (`src/page/ecrans/luttes.ts`, règles `src/moteur/luttes-monde.ts`, `REGLES.primeTime.luttes`) et sa fiche.
+- QCM : les 12 luttes gardées ; laamb et sambo ouverts dès le début (« le sympa » compris comme le sambo, à confirmer).
+- Piège : une classe CSS nue (`.bientot`) existait déjà dans style.css : préfixer toujours les classes d'un nouvel écran.
+- Lot d'images `luttes-du-monde` (11) demandé à la session du Mac. Une autre discussion travaille le Tapis Libre (branche
+  `claude/mode-tapis-libre`, style Réflexe) : elle touche aussi config.ts, le guide et le journal.
+
+### 18/12/2026 — Prime Time partout, étape D (2e lot) : l'écran Tapis Libre et les premières illustrations des luttes
+- La demande n° 280 (étape C, B, D 1er lot, Mon lutteur) est fusionnée par Claude à la demande de Corentin ; « Publier le
+  jeu » a réussi (version de test 0.134.2). Le site du jeu n'est pas joignable depuis le conteneur cloud : faire vérifier
+  `test/version.json` par Corentin.
+- `#tapis` : quatre cartes sur le patron de l'écran Aventure ; l'entraînement guidé part tout de suite (`guideDirect`).
+- Lot `luttes-du-monde` : généré par la session du Mac, poussé une image à la fois par la session de synchronisation ; md5
+  comparés à ceux annoncés avant de convertir. Les 11 placées le même jour (`public/ui/luttes/`, tuile
+  `public/ui/prime-time/luttes-du-monde.webp`) ; réserve de la synchro : rendu plus « peint réaliste » que les cartes.
+
+### 18/12/2026 — Prime Time partout, étape D (3e lot) : l'habillage commun des anciens écrans
+- QCM de Corentin : habillage commun d'abord, listes couchées partout, Collection « sur deux lignes » si beaucoup de cartes.
+- Comme pour les fenêtres, une porte commune existait : `maj()` de onglets.ts surveille déjà chaque ancien écran pour sa barre
+  des ressources. Il habille maintenant le `<main>` (`.pt-ancien`), ajoute les pièces à l'en-tête et le couche.
+- `coucherEcran` défait l'écran couché précédent à chaque appel (sinon une écoute `resize` par écran redessiné).
+- À vérifier sur iPhone : le défilement au doigt dans un écran couché (point fragile déjà noté), et les écrans qui faisaient
+  `window.scrollTo` (la page ne défile plus : c'est le `<main>` qui défile).
+- (Suite, famille Collection) Mon équipe compacte, collection ouverte d'emblée, Fusion sur 6 colonnes, carte Personnage en
+  deux colonnes. **Piège** : deux écrans portent le titre « Mon lutteur » (`#lutteur` et `#personnage`) : à réunir.
+- (Suite, famille Progression) Quêtes du jour sur 3 colonnes, Pass et saison repeints. **Leçon** : dans une grille de hauteur
+  fixe qui déborde, les rangées « auto » se tassent jusqu'à la taille minimale de leur contenu ; un bloc qui défile ou rogne
+  (`overflow`) a une taille minimale presque nulle : la bannière du Pass passait sous les récompenses et ses onglets
+  faisaient 10 px. Réparé pour tous les anciens écrans d'un coup (`grid-auto-rows: max-content`). Toujours mesurer les
+  boîtes au robot (getBoundingClientRect) quand une photo montre un chevauchement.
+- (Suite, famille Ensemble) **Écran oublié** : « Combat entre amis » n'était pas dans la liste des anciens écrans habillés ;
+  hors Prime Time, tourner le téléphone affichait « Remets ton téléphone droit ». Leçon : faire l'inventaire de **toutes** les
+  routes au robot (écran bloqué ou non) plutôt que de se fier à la liste du code. Restent bloqués : choix avant combat
+  (`#rapide`, `#arene`) et salle entre amis, pour la famille Combat de cartes. Corentin : « aucun élément coupé ou caché à
+  cause du mode horizontal » → contrôle au robot à chaque famille (descendre tout en bas, largeur, deux sens).
+
+### 18/12/2026 — Combat en ligne : garder et mettre à jour plutôt que supprimer
+- Corentin : entre amis, on combattra avec son personnage, dans un style choisi ; plus besoin des choix de cartes. J'avais proposé
+  de tout retirer tout de suite. Sa question (« supprimer puis réintégrer, ou garder et mettre à jour ? ») a montré l'erreur :
+  je retirais des **portes** (classé, classement, invitations, Défier, quêtes) qui resservent telles quelles avec le nouveau combat.
+- Maquette avant / après sur les vrais écrans (https://claude.ai/artifact/7eXcS4VoinzjqTnmCBZr88) ; plan B validé : rien ne
+  disparaît avant que le remplaçant existe ; tout bascule en une fois le jour du Tapis Libre à deux.
+- **Leçon** : avant de retirer une fonction, se demander si elle n'est qu'une porte vers un mode qui change. Une porte se
+  rebranche, elle ne se supprime pas. Et montrer la maquette avant / après dès qu'un plan retire quelque chose aux joueurs.

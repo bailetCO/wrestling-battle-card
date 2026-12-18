@@ -1394,7 +1394,10 @@ export function ouvrirFenetre(html: string, fermable = false): HTMLElement {
   // Fenêtre d'une carte en grand : centrée à l'écran, avec une croix toujours visible en haut
   // (retours de Corentin du 28/11/2026 : carte trop haute, on restait coincé sur une carte grisée).
   const carte = fermable && html.includes('fenetre-carte');
-  f.className = carte ? 'voile voile-carte' : 'voile';
+  // Prime Time partout (étape B, Corentin, 18/12/2026) : toutes les fenêtres en Prime Time, sauf dans le monde du mode
+  // histoire, qui garde Or & Émail (guide de style § 10, « Répartition des styles »).
+  const pt = !document.body.classList.contains('dans-monde');
+  f.className = `${carte ? 'voile voile-carte' : 'voile'}${pt ? ' pt-fenetre' : ''}`;
   f.innerHTML = `<div class="fenetre" role="dialog" aria-modal="true">${carte ? '<button class="fermer-croix" data-fermer aria-label="Fermer">✕</button>' : ''}${html}</div>`;
   document.body.appendChild(f);
   if (fermable) {
