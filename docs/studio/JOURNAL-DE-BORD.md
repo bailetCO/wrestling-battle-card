@@ -1560,3 +1560,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   routes au robot (écran bloqué ou non) plutôt que de se fier à la liste du code. Restent bloqués : choix avant combat
   (`#rapide`, `#arene`) et salle entre amis, pour la famille Combat de cartes. Corentin : « aucun élément coupé ou caché à
   cause du mode horizontal » → contrôle au robot à chaque famille (descendre tout en bas, largeur, deux sens).
+
+### 18/12/2026 — Combat en ligne : garder et mettre à jour plutôt que supprimer
+- Corentin : entre amis, on combattra avec son personnage, dans un style choisi ; plus besoin des choix de cartes. J'avais proposé
+  de tout retirer tout de suite. Sa question (« supprimer puis réintégrer, ou garder et mettre à jour ? ») a montré l'erreur :
+  je retirais des **portes** (classé, classement, invitations, Défier, quêtes) qui resservent telles quelles avec le nouveau combat.
+- Maquette avant / après sur les vrais écrans (https://claude.ai/artifact/7eXcS4VoinzjqTnmCBZr88) ; plan B validé : rien ne
+  disparaît avant que le remplaçant existe ; tout bascule en une fois le jour du Tapis Libre à deux.
+- **Leçon** : avant de retirer une fonction, se demander si elle n'est qu'une porte vers un mode qui change. Une porte se
+  rebranche, elle ne se supprime pas. Et montrer la maquette avant / après dès qu'un plan retire quelque chose aux joueurs.

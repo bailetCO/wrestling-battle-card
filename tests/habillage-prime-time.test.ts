@@ -50,3 +50,10 @@ test('famille Ensemble : Combat entre amis habillé (plus bloqué à l’horizon
   assert.match(css, /\.pt-ancien \.ruban \{ margin: 0 0 8px; padding: 0; background: none;/);
   assert.match(css, /\.pt-ancien :is\(\.jauge-club i, \.jauge i, \.jauge-histoire i, \.jauge-don span\) \{ border-radius: 2px; background: var\(--pt-orange\); \}/);
 });
+
+test('famille Compétitions : bulle « ? » en contour, pastilles en plaques, podium à liseré, double tableau plat', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-ancien \.aide-rond \{ width: 30px; height: 30px; border-radius: 50%; background: transparent;/);
+  assert.match(css, /\.pt-ancien \.podium-tuiles li \{ border-radius: 4px; background: var\(--pt-panneau-2\); box-shadow: inset 0 4px 0 var\(--pod/);
+  assert.match(css, /\.pt-ancien \.dt-col i\.moi \{ background: var\(--pt-orange\); \}/);
+});

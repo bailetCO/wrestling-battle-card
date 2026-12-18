@@ -702,3 +702,27 @@ html.pt-ouvert .annonce-evt .lien { color: var(--pt-doux); font: 600 13px var(--
 /* Les jauges : fond encre, remplissage orange (au lieu de l'or). */
 .pt-ancien :is(.jauge-club, .jauge, .jauge-histoire, .jauge-don) { border-radius: 2px; background: var(--pt-encre); }
 .pt-ancien :is(.jauge-club i, .jauge i, .jauge-histoire i, .jauge-don span) { border-radius: 2px; background: var(--pt-orange); }
+
+/* Famille Compétitions (Prime Time partout, Corentin, 18/12/2026) : classements, tournois, Noël, D1, challenges.
+   La bulle « ? » dorée devient un rond en contour ; les pastilles d'information en plaques ; le podium des tournois en
+   panneaux à liseré (or, argent, bronze gardent leur sens) ; le double tableau en barres plates. */
+.pt-ancien .aide-rond { width: 30px; height: 30px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 2px var(--pt-gris); color: #fff;
+  font: italic 900 17px/1 var(--pt-titre); text-shadow: none; }
+.pt-ancien .pastilles-info li { border-radius: 3px; border: 0; background: var(--pt-panneau-2); color: var(--pt-doux); font: 600 13px/1.25 var(--pt-texte); }
+.pt-ancien .pastilles-info :is(.pi-or, .pi-vert, .pi-rouge, .pi-bleu, .pi-violet) { background: var(--pt-panneau-2); border: 0; box-shadow: inset 3px 0 0 currentColor; padding-left: 12px; }
+.pt-ancien .pastilles-info .pi-or { color: #ffc25a; }
+.pt-ancien .podium-tuiles li { border-radius: 4px; background: var(--pt-panneau-2); box-shadow: inset 0 4px 0 var(--pod, var(--pt-gris)); text-shadow: none; color: #fff; font: 600 14px var(--pt-texte); }
+.pt-ancien .podium-tuiles li b { font: italic 900 26px/1 var(--pt-titre); color: var(--pod); }
+.pt-ancien .podium-tuiles .pt-or { --pod: #ffc25a; }
+.pt-ancien .podium-tuiles .pt-argent { --pod: #c9d1e0; }
+.pt-ancien .podium-tuiles .pt-bronze { --pod: #d98a52; }
+.pt-ancien .double-tableau { border-radius: 4px; background: var(--pt-encre); box-shadow: none; border: 1px solid #232b3d; }
+.pt-ancien .double-tableau figcaption { font: 700 12px var(--pt-texte); color: var(--pt-gris); }
+.pt-ancien .dt-col i { border-radius: 2px; background: #2a3348; box-shadow: none; }
+.pt-ancien .dt-col i.moi { background: var(--pt-orange); }
+.pt-ancien .dt-col i.finale { background: #fff; }
+.pt-ancien .aide-rond { display: inline-grid; place-items: center; padding: 0; text-indent: 0; letter-spacing: 0; }
+.pt-ancien .pastilles-info .pi-vert { color: #7fdc9a; }
+.pt-ancien .pastilles-info .pi-rouge { color: #ff8a8f; }
+.pt-ancien .pastilles-info .pi-bleu { color: #9cc8ff; }
+.pt-ancien .pastilles-info .pi-violet { color: #d9bcff; }
