@@ -1570,6 +1570,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Leçon** : avant de retirer une fonction, se demander si elle n'est qu'une porte vers un mode qui change. Une porte se
   rebranche, elle ne se supprime pas. Et montrer la maquette avant / après dès qu'un plan retire quelque chose aux joueurs.
 
+### 18/12/2026 — Prime Time partout, famille Combat de cartes : le combat se couche
+- Corentin a répondu « ne pas y toucher », puis s'est ravisé : le combat de cartes passe à l'horizontale. Maquette faite **sur
+  le vrai écran** (une mise en page d'essai posée au robot sur un combat réel), validée telle quelle.
+- **Technique** : un écran couché a ses unités vw et vh inversées ; les tailles du combat se règlent en unités du <main>
+  (container-type : size, cqw / cqh), et les petits écrans par des container queries.
+- Retours iPhone de Corentin corrigés au passage : tuile Aventure du menu (le titre sur deux lignes passait sous les
+  étiquettes), carte de Mon lutteur rognée (sa largeur suit maintenant la hauteur visible).
+
 
 ### 18/12/2026 — Tapis Libre : le style Réflexe, étape 1 (le combat debout)
 

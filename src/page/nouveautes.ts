@@ -19,6 +19,15 @@ export const NOUVEAUTES: Nouveautes[] = [
     ],
   },
   {
+    version: '0.134.8',
+    date: '2026-12-18',
+    lignes: [
+      'Le combat de cartes se joue à l’horizontale : le score en haut, les cartes à gauche, tes actions à droite.',
+      'Entraînement, Carrière et la fin du combat passent aussi au nouveau style.',
+      'Menu : la tuile Aventure ne se chevauche plus ; Mon lutteur : ta carte s’affiche en entier.',
+    ],
+  },
+  {
     version: '0.134.7',
     date: '2026-12-18',
     lignes: [
