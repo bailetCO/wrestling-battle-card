@@ -304,6 +304,8 @@ Grande Prise, le conseil d'une ligne ; le sol en option ; on commence par le com
    défenseur ; b) une caméra large et stable pendant les échanges ; c) le relevé et le retour en garde sans pose raide ; d) la garde
    qui recule et qui tourne (clip joué à l'envers, cadence réglée sur la vitesse) ; e) le lissage entre deux pas des règles ;
    f) ralentis et arrêts réservés aux grosses prises, ou déplacés dans un replay. Le reste demande les vidéos ci-dessous.
+   **Fait le 18/12 (maquette 15), sans nouvelle vidéo** : a, b, c, d (la garde recule ; tourner attend sa vidéo), e, f (grosses
+   prises seulement). À juger par Corentin sur iPhone : le mouvement ne se vérifie pas sur des photos.
 8. Ensuite : lutte libre, Folkstyle et les autres styles posés sur ce moteur.
 
 **18/12, après l'essai de Corentin** : boutons en arc, joystick fixe, et les huit boutons renommés et redéfinis par lui : Impact 2

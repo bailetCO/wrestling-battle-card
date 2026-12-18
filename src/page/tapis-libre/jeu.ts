@@ -301,7 +301,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const c: Commande = { x: dr.x * d.x + av.x * d.y, z: dr.z * d.x + av.z * d.y, geste: demande };
     demande = null; return c;
   }
-  let reste = 0, dernier = performance.now(), dernierRebours = '';
+  let reste = 0, dernier = performance.now(), dernierRebours = '', placesAvant = [e.l[0].pos, e.l[1].pos];
   function image() {
     if (fini) return;
     boucle = requestAnimationFrame(image);
@@ -312,7 +312,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     else if (page.dataset.etape === 'combat' && !enPause) {
       reste += dt;
       while (reste >= PAS && e.phase !== 'fin') {
-        reste -= PAS;
+        reste -= PAS; placesAvant = [e.l[0].pos, e.l[1].pos];
         if (guide) {
           // L'entraînement : le partenaire suit l'étape, les gestes du joueur passent à coup sûr.
           const ev = avancer(e, PAS, [commandeJoueur(), commandePartenaire(guide, e)], hasardGuide(guide)); raconter(ev);
@@ -321,8 +321,13 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
         else raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niv(e.mode), memoire, PAS, hasard) : { x: 0, z: 0 }], hasard));
       }
     }
+    // Fluidité (18/12/2026) : les règles avancent par pas de 1/60 s ; entre deux pas, on montre les lutteurs à la place qu'ils
+    // auraient à cet instant (entre celle d'avant le dernier pas et la nouvelle), puis on remet la vraie.
+    const vraies = [e.l[0].pos, e.l[1].pos], k = Math.min(1, reste / PAS);
+    if (!enPause && gel <= 0 && (e.phase === 'debout' || e.phase === 'replace')) e.l.forEach((l, j) => { const p = placesAvant[j], d = Math.hypot(l.pos.x - p.x, l.pos.z - p.z); if (d > 1e-6 && d < 0.2) l.pos = { x: p.x + (l.pos.x - p.x) * k, z: p.z + (l.pos.z - p.z) * k }; });
     scene.montrer(e, enPause ? 0 : dt);
     afficher();
+    e.l[0].pos = vraies[0]; e.l[1].pos = vraies[1];
   }
   function finir(gagnant: Qui, raison: string) {
     const n = ++partie; etape('fin'); scene.finir(gagnant);

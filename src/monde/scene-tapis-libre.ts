@@ -144,14 +144,15 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   const marcheurs: (Animateur | null)[] = [null, null, null], MARCHE = REGLES.monde.animations.marche;
   [...lutteurs, arbitre].forEach((L, k) => void L.charge.then(() => animateurDe(L.g)).then((a) => { if (!fini) marcheurs[k] = a; }, () => undefined));
   const marcher = (k: number, vitesseMS: number, dt: number) => marcheurs[k]?.jouer({ clip: MARCHE.clip, cadence: Math.min(1.5, Math.max(0.7, vitesseMS / MARCHE.vitesse)) }, dt);
-  const capMarche = [0, 0], placeAvant: ({ x: number; z: number } | null)[] = [null, null];
+  const bougeait = [false, false], capMarche = [0, 0], placeAvant: ({ x: number; z: number } | null)[] = [null, null];
   const versAngle = (de: number, a: number, k: number) => de + (THREE.MathUtils.euclideanModulo(a - de + Math.PI, 2 * Math.PI) - Math.PI) * k;
 
   const provocs = [VICTOIRES[0], VICTOIRES[0]];
   const poseGeste = (e: EtatTapis, j: Qui): { p: Posture | null; cle: string; fondu: number } | null => {
     const l = e.l[j], g = l.geste, cap = capVers(e, j); if (!g) return null;
     const part = Math.min(1, g.age / g.duree);
-    if (attaqueDe(g.id)) return { p: corps(clipPour(g.id, 'reussie'), 'reussie', elanClip(g.id) * doux(part), 0, l.pos, cap, 0), cle: `elan-${g.id}`, fondu: 0.12 };
+    // L'élan : le début de la prise ; c'est la place donnée par les règles qui avance (l'attaquant fonce), pas le clip.
+    if (attaqueDe(g.id)) return { p: corps(clipPour(g.id, 'reussie'), 'reussie', elanClip(g.id) * part, 0, l.pos, cap), cle: `elan-${g.id}`, fondu: 0.14 };
     // La Provocation : sa célébration, depuis le début.
     if (g.id === 'provocation') return { p: corps(provocs[j], 'reussie', Math.min(g.age, dureeDe(provocs[j], 'reussie')), 0, l.pos, cap, 0), cle: 'provocation', fondu: 0.18 };
     if (g.id === 'feinte') return { p: corps('double-jambe', 'reussie', 0.55 * Math.sin(Math.PI * part), 0, l.pos, cap, 0), cle: 'feinte', fondu: 0.1 };
@@ -171,7 +172,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   };
 
   // La caméra : en hauteur, de trois quarts, toujours du même côté ; elle tourne autour de ce qu'elle regarde.
-  const BASE = 0.28, TROIS_QUARTS = 0.28; // le trois-quarts : un peu de biais par rapport à la ligne des deux lutteurs
+  const ZONE_MORTE = 0.32, BASE = 0.28, TROIS_QUARTS = 0.28; // le trois-quarts : un peu de biais par rapport à la ligne des deux lutteurs
   const vue = { azimut: BASE, hauteur: 0.44, loin: 9 * m, x: 0, z: 0, y: 0.8 * m, zoom: 1 }; let collee = true;
   const viser = (but: typeof vue, dt: number, vite = 4) => {
     const c = collee || calme ? 1 : 1 - Math.exp(-vite * dt); collee = false;
@@ -296,7 +297,9 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     // Debout, la caméra tourne doucement autour des deux pour les garder côte à côte, un peu de trois quarts (le joystick suit toujours
     // le sens de l'écran). Tant que l'un est devant l'autre, elle monte : celui de devant ne cache pas celui de derrière.
     const cap0 = Math.atan2(b.x - a.x, b.z - a.z), enFile = ecart > 0.05 ? Math.abs(((b.x - a.x) * Math.sin(vue.azimut) + (b.z - a.z) * Math.cos(vue.azimut)) * m) / ecart : 0;
-    let but = { azimut: ecart > 0.3 * m ? deCote(cap0) + TROIS_QUARTS : vue.azimut, hauteur: 0.44 + 0.3 * enFile * enFile, loin: (5.5 * m + ecart * 0.9) * large(), x: milieu.x * 0.9, z: milieu.z * 0.9, y: 0.7 * m, zoom: 1 }, force = 0, tChoc = 0;
+    // Fluidité (18/12/2026) : la caméra ne tourne que si les deux sortent d'une zone de `ZONE_MORTE` radians ; elle ne se balance plus à chaque pas.
+    const voulu = deCote(cap0) + TROIS_QUARTS, dAz = THREE.MathUtils.euclideanModulo(voulu - vue.azimut + Math.PI, 2 * Math.PI) - Math.PI;
+    let but = { azimut: ecart > 0.3 * m && Math.abs(dAz) > ZONE_MORTE ? voulu - Math.sign(dAz) * ZONE_MORTE : vue.azimut, hauteur: 0.44 + 0.3 * enFile * enFile, loin: (5.5 * m + ecart * 0.9) * large(), x: milieu.x * 0.9, z: milieu.z * 0.9, y: 0.7 * m, zoom: 1 }, force = 0, tChoc = 0;
     const marche = [false, false];
     if (finDepuis >= 0) {
       // La fin : au centre, face à la caméra ; l'arbitre entre les deux lève le bras du gagnant, puis chacun sa scène.
@@ -315,7 +318,10 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
       derniere = { s, t: h.tClip };
       if (deux) for (const j of [0, 1]) poser(j, deux[j], `scene-${s.action}-${s.version}-${s.meneur}`, 0.22);
       // La caméra passe de côté, plus près ; pendant le ralenti de la chute, au ras du tapis.
-      but = { azimut: deCote(s.cap), hauteur: h.lent ? 0.1 : 0.3, loin: (h.lent ? 4.6 : 6) * m * large(), x: milieu.x, z: milieu.z, y: (h.lent ? 0.55 : 0.75) * m, zoom: 1 };
+      // La caméra reste large et à sa place pendant une prise ordinaire ; pour une grosse prise (4 points, contre, Grande Prise), elle
+      // passe de côté, plus près, et au ras du tapis pendant le ralenti de la chute.
+      if (s.lent !== false) but = { azimut: deCote(s.cap), hauteur: h.lent ? 0.1 : 0.3, loin: (h.lent ? 4.6 : 6) * m * large(), x: milieu.x, z: milieu.z, y: (h.lent ? 0.55 : 0.75) * m, zoom: 1 };
+      else but = { ...but, loin: Math.min(but.loin, 6.6 * m * large()) };
       const forts = instantsForts(s.action, s.version).filter((x) => x <= h.tClip && x > s.de);
       if (forts.length) { tChoc = forts.at(-1)!; force = Math.max(0, 1 - (h.tClip - tChoc) / 0.6); }
     } else if (e.phase === 'sol' && e.sol && (derniere || e.sol.depart)) {
@@ -340,8 +346,9 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
       const R = e.replace ?? { attente: 1 };
       for (const j of [0, 1] as Qui[]) {
         const l = e.l[j], pa = placeAvant[j], dx = pa ? l.pos.x - pa.x : 0, dz = pa ? l.pos.z - pa.z : 0, bouge = l.allure > 0 && Math.hypot(dx, dz) > 1e-5;
-        if (R.attente > 0) { capMarche[j] = capVers(e, j); poser(j, droit(l.pos, capMarche[j], { ecarteBrasGauche: -0.45, ecarteBrasDroit: -0.45 }), 'leve', 0.75); continue; }
-        if (bouge) { capMarche[j] = versAngle(capMarche[j], Math.atan2(dx, dz), 1 - Math.exp(-9 * dt)); marche[j] = true; poser(j, droit(l.pos, capMarche[j], { ecarteBrasGauche: -0.45, ecarteBrasDroit: -0.45 }), 'marche', 0.3); continue; }
+        // Il se relève en passant par sa garde (jambes fléchies), pas par une pose debout raide.
+        if (R.attente > 0) { capMarche[j] = capVers(e, j); gardeT[j] = (gardeT[j] + dt) % dureeDe('garde-base', 'reussie'); poser(j, corps('garde-base', 'reussie', gardeT[j], j, l.pos, capMarche[j]), 'leve', 0.8); continue; }
+        if (bouge) { capMarche[j] = versAngle(capMarche[j], Math.atan2(dx, dz), 1 - Math.exp(-9 * dt)); marche[j] = true; poser(j, droit(l.pos, capMarche[j], { ecarteBrasGauche: -0.45, ecarteBrasDroit: -0.45 }), 'marche', 0.5); continue; }
         capMarche[j] = versAngle(capMarche[j], capVers(e, j), 1 - Math.exp(-9 * dt));
         gardeT[j] = (gardeT[j] + dt) % dureeDe('garde-base', 'reussie'); poser(j, corps('garde-base', 'reussie', gardeT[j], j, l.pos, capMarche[j]), 'garde-base', 0.4);
       }
@@ -351,8 +358,12 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
       for (const j of [0, 1] as Qui[]) {
         const l = e.l[j], g = poseGeste(e, j);
         if (g) { poser(j, g.p, g.cle, g.fondu); continue; }
-        const clip = GARDES[l.allure > 0.15 ? 1 : 0]; gardeT[j] = (gardeT[j] + dt * (l.allure > 0.15 ? 0.7 + l.allure * 0.9 : 1)) % dureeDe(clip, 'reussie');
-        poser(j, corps(clip, 'reussie', gardeT[j], j, l.pos, capVers(e, j)), clip, cle[j].startsWith('garde') ? 0.25 : 0.45);
+        // Il se déplace : la garde qui avance ; en reculant, elle est jouée à l'envers (les pieds reculent) ; sa cadence suit sa vitesse.
+        // Un petit seuil d'arrêt différent du seuil de départ : la garde ne clignote pas entre deux clips.
+        bougeait[j] = l.allure > (bougeait[j] ? 0.08 : 0.18);
+        const clip = GARDES[bougeait[j] ? 1 : 0], long = dureeDe(clip, 'reussie'), sens = bougeait[j] && l.vers < -0.25 * l.allure ? -1 : 1;
+        gardeT[j] = THREE.MathUtils.euclideanModulo(gardeT[j] + dt * sens * (bougeait[j] ? 0.55 + l.allure * 1.05 : 1), long);
+        poser(j, corps(clip, 'reussie', gardeT[j], j, l.pos, capVers(e, j)), clip, cle[j].startsWith('garde') ? 0.3 : 0.5);
       }
     }
     for (const j of [0, 1]) { placeAvant[j] = { ...e.l[j].pos }; if (marche[j]) marcher(j, C.replacement.vitesseMS, dt); else marcheurs[j]?.arreter(); }
@@ -362,7 +373,8 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     // Une grosse prise : la caméra tourne autour de la chute, au ras du tapis, tant que le projecteur est allumé.
     const feu = animerCoup(dt);
     if (feu > 0 && finDepuis < 0 && !calme) { const n = coup.niveau, t = Math.min(1, (heure - coup.depuis) / EF.sombreS[n]); but = { ...but, azimut: but.azimut + THREE.MathUtils.degToRad(EF.tourDeg[n]) * doux(t), hauteur: 0.12, loin: 4.4 * m * large(), y: 0.5 * m }; }
-    viser(but, dt, e.phase === 'scene' ? 5 : finDepuis >= 0 ? 3.2 : 2.2);
+    // La caméra suit doucement debout ; elle ne va vite que pour une grosse prise.
+    viser(but, dt, e.phase === 'scene' ? (e.scene?.lent !== false ? 5 : 1.6) : finDepuis >= 0 ? 3.2 : 1.5);
     salle.eclairer(milieu.x, milieu.z);
     poussiere(calme ? 0 : force, tChoc, milieu.x, milieu.z);
     r.render(scene, camera);

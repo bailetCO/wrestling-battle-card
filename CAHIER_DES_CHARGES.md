@@ -3366,6 +3366,16 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       il pourra changer ses touches : même action, autre animation.
     - À venir : dispositions de boutons, sol en option, les autres styles sur ce moteur. Le Contrôle
       jambe, le Contrôle nuque et le Matraquage n'ont pas encore de prise filmée.
+  - **La fluidité** (Corentin, 18/12/2026, après son essai : « encore saccadé » ; pour les trois styles). **L'entrée dans une prise** :
+    pendant son élan, l'attaquant fonce vers l'autre (5 m/s au plus) et arrive à la distance où la scène filmée commence ; la scène
+    est posée sur le défenseur, dans l'axe réel des deux : plus de saut au départ. Si l'autre s'est écarté de plus de 0,7 m au-delà
+    de cette distance, l'attaque tombe dans le vide (`entree`). **Le ralenti sur la chute et l'arrêt sur image** sont réservés aux
+    grosses prises (4 points, contre, Grande Prise, tombé) ; une prise à 2 points se joue d'une traite. **La caméra** reste large et
+    à sa place pendant une prise ordinaire, ne tourne debout que si les deux sortent d'une zone de 0,32 radian, et suit doucement ;
+    elle ne passe de côté et au ras du tapis que pour une grosse prise. **Les déplacements** : la garde qui avance est jouée à
+    l'envers quand le lutteur recule, sa cadence suit sa vitesse. **Après une prise** : le lutteur se relève en passant par sa garde,
+    plus par une pose debout raide. **L'affichage** : entre deux pas des règles (1/60 s), les lutteurs sont montrés à leur place du
+    moment. Reste à filmer pour aller plus loin : les déplacements en garde, le relevé, les contrôles (fiche de tournage, n° 8 à 15).
   - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
     de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
     fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que

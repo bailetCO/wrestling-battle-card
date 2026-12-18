@@ -1609,4 +1609,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   saccadé. Étape « fluidité » ajoutée au plan (`docs/monde-ouvert/plan-combats-3d.md`, lot 5, point 7), avec les causes relevées dans
   la scène et 8 vidéos de plus dans la fiche de tournage (n° 8 à 15). **Limite** : je ne peux pas regarder les vidéos du jeu étudié
   (elles sont sur le Mac) ; l'analyse écrite dit seulement « caméra fixe et large, pas de ralenti pendant l'action, replay après ».
+- **Fluidité, première passe (18/12)** : QCM de Corentin : les quatre chantiers (entrée dans les prises, caméra, déplacements, après la
+  prise), ralentis pour les grosses prises seulement. **Compétence** : la saccade au départ d'une prise venait de deux repères qui ne
+  coïncidaient pas (la place réelle des lutteurs, celle de la scène filmée). On ne la cache pas avec un fondu : on fait coïncider les
+  repères. Les règles amènent l'attaquant à la distance du clip pendant l'élan (`distanceEntree`, `avance`), et la scène s'ancre sur
+  le défenseur (`lancerScene`). **Erreur évitée** : le clip d'élan avançait déjà tout seul (ancré sur son départ) ; avec l'avancée des
+  règles, le lutteur aurait avancé deux fois. Le corps suit maintenant la place des règles. **Limite** : je ne peux pas juger un
+  mouvement sur des photos ; seul l'essai de Corentin dira si c'est assez fluide. Le « dans le vide » dépend maintenant de l'écart à
+  la distance d'entrée, plus de la portée : les robots fuyards passent toujours leurs tests.
 
