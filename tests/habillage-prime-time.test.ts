@@ -40,3 +40,13 @@ test('famille Progression : rangées à la hauteur de leur contenu, 3 quêtes c�
   assert.match(css, /\.pt-ancien\.pass \.ps-banniere \{ aspect-ratio: auto; height: 140px/);
   assert.match(lire('page/ecrans/progression.ts'), /<ol class="etapes-histoire quetes-jour">/);
 });
+
+test('famille Ensemble : Combat entre amis habillé (plus bloqué à l’horizontale), en-tête « titre » rangé, rubans et jauges repeints', () => {
+  const o = lire('page/ecrans/onglets.ts');
+  assert.match(o, /const PT_SANS_BARRE = \['amis'\];/);
+  assert.match(o, /classes\.some\(\(c\) => PT_SANS_BARRE\.includes\(c\)\)/);
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-ancien > header\.titre \.retour-haut \{ position: static; order: -1;/);
+  assert.match(css, /\.pt-ancien \.ruban \{ margin: 0 0 8px; padding: 0; background: none;/);
+  assert.match(css, /\.pt-ancien :is\(\.jauge-club i, \.jauge i, \.jauge-histoire i, \.jauge-don span\) \{ border-radius: 2px; background: var\(--pt-orange\); \}/);
+});

@@ -157,3 +157,10 @@ de quête en panneaux sobres (bord orange pour celle en cours, boutons « Aller 
 repeints ; Pass : bannière à hauteur fixe (elle passait sous les récompenses), diamants et rangée du pass en orange, onglets
 repeints ; saison verrouillée centrée. Correction commune : les rangées d'un ancien écran gardent la hauteur de leur contenu
 (`grid-auto-rows: max-content`), sinon les blocs qui défilent ou rognent s'écrasaient.
+
+**Famille Ensemble (18/12/2026, branche `claude/prime-time-ensemble`)** : « Combat entre amis » (`#amis`) habillé : il affichait
+« Remets ton téléphone droit » à l'horizontale (onglets.ts, `PT_SANS_BARRE`) ; son en-tête rangé comme les autres ; club, pôle,
+social repeints (rubans et jauges dorés devenus titres et jauges orange, pour tous les anciens écrans). Contrôle au robot : 16
+écrans descendus tout en bas, à l'horizontale et couchés, rien de coupé. **Restent bloqués à l'horizontale**, pour la famille
+Combat de cartes : les écrans de choix avant combat (`#rapide`, `#arene`, `main.choix`) et la salle d'attente entre amis
+(`S.mode === 'ligne'`). Le pôle ouvert n'a pas pu être photographié (il faut un compte connecté) : à voir sur iPhone.

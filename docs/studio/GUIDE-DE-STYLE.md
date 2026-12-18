@@ -508,6 +508,9 @@ et du Hall (Or & Émail).
   principale de l'écran) ; le Pass garde ses deux rangées (gratuite en panneau, payante en brun orangé), sa bannière fait
   140 px de haut ; les onglets (Récompenses / Quêtes du pass, classements) en plaques, l'ouvert en blanc.
 - Une grille d'ancien écran plus haute que la page : `grid-auto-rows: max-content` (sinon un bloc qui défile s'écrase).
+- **Famille Ensemble** : l'en-tête « titre » (Retour en haut à droite dans l'ancien style) prend la forme commune (Retour à
+  gauche, titre, sous-titre, pièces) ; les rubans dorés deviennent des titres de bloc ; les jauges : fond encre, remplissage
+  orange ; les choix de réglage (Durée…) en plaques, le choisi bordé d'orange ; boutons au texte centré.
 - Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
 
 ### La gélule « Admin » (18/12/2026, choix de Corentin)
