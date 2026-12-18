@@ -3450,3 +3450,9 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   sauvegarde (`casierFavoris`, 60 au plus). Le casier « Mes tenues » du Vestiaire du monde ouvre cet écran sur l'onglet
   Tenues ; « Retour au Vestiaire » y ramène.
 
+- **Mon lutteur, étape 3 : l'aperçu 3D en direct** (Corentin, 18/12/2026). Dans la scène de Mon lutteur, le lutteur du
+  joueur en 3D (son skin, sinon son personnage dans la tenue portée), qui tourne lentement ; on le tourne au doigt.
+  Bascules : Entier / Zoom (tout le corps, ou le haut du corps) et Match / Entraînement (en garde, ou bras le long du corps).
+  « Aléatoire » met au hasard une tenue ou un skin gagné, autre que celui porté, parmi les favoris s'il y en a au moins
+  deux, sinon parmi tout ce qui est gagné. Sans 3D (appareil trop ancien), l'image du lutteur reste.
+

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, lireFavorisCasier, objetPorte, objetsCasier, trouverSkin, type Skin } from '../src/moteur';
+import { REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, lireFavorisCasier, modeleApercu, objetPorte, objetsCasier, tirerAleatoire, trouverSkin, type Skin } from '../src/moteur';
 
 const L = REGLES.primeTime.lutteur;
 const lire = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
@@ -95,4 +95,37 @@ test('le casier « Mes tenues » du Vestiaire ouvre Mon lutteur sur Tenues, et �
   const page = lire('page/ecrans/lutteur.ts');
   assert.match(page, /onglet = 'tenues'; depuisVestiaire = true;/);
   assert.match(page, /if \(depuisVestiaire\) \{ depuisVestiaire = false; location\.hash = '#monde'; \}/);
+});
+
+// Étape 3, l'aperçu 3D en direct (Corentin, 18/12/2026).
+test('l’aperçu 3D montre le skin porté, sinon le personnage dans la tenue du modèle 3D', () => {
+  const M = REGLES.monde.modeles;
+  const o = objetsCasier({ debloquees: ['aventure', 'sport', 'beach'], portee: 'beach', aAnnoncer: [] }, [cocoach], null);
+  assert.equal(modeleApercu(objetPorte(o), 'lutteuse'), M.tenues.plage.lutteuse);
+  assert.equal(modeleApercu(o.find((x) => x.tenue === 'sport'), 'lutteur'), M.tenues.sport.lutteur);
+  assert.equal(modeleApercu(undefined, 'lutteur'), M.tenues.base.lutteur);
+  const avecSkin = objetsCasier(undefined, [cocoach], 'cocoach');
+  assert.equal(modeleApercu(objetPorte(avecSkin), 'lutteur', cocoach.modele), cocoach.modele);
+  for (const t of REGLES.tenues.liste) assert.ok(M.tenues[L.apercu.modeleTenue[t]], `la tenue ${t} a son modèle 3D`);
+});
+
+test('« Aléatoire » tire un objet gagné autre que celui porté, parmi les favoris s’il y en a deux', () => {
+  const etat = { debloquees: ['aventure', 'sport', 'beach'] as ('aventure' | 'sport' | 'beach')[], portee: 'aventure' as const, aAnnoncer: [] };
+  const tous = objetsCasier(etat, [cocoach], null);
+  for (const h of [0, 0.5, 0.999]) {
+    const x = tirerAleatoire(tous, () => h)!;
+    assert.notEqual(x.etat, 'porte'); assert.notEqual(x.etat, 'bloque');
+  }
+  const fav = objetsCasier(etat, [cocoach], null, ['tenue-beach', 'skin-cocoach']);
+  for (const h of [0, 0.999]) assert.ok(['tenue-beach', 'skin-cocoach'].includes(tirerAleatoire(fav, () => h)!.id));
+  assert.equal(tirerAleatoire(objetsCasier(undefined, [], null), () => 0.3), null, 'rien de gagné à part ce qui est porté');
+});
+
+test('l’aperçu 3D est branché : module publié avec le monde, bascules, arrêt en quittant l’écran', () => {
+  assert.match(lire('monde/scene.ts'), /export \{ lancerApercuLutteur \} from '\.\/apercu-lutteur'/);
+  const page = lire('page/ecrans/lutteur.ts');
+  assert.match(page, /data-cadre="\$\{x\}"/);
+  assert.match(page, /data-pose="\$\{x\}"/);
+  assert.match(page, /tirerAleatoire\(liste, Math\.random\)/);
+  assert.match(page, /if \(location\.hash !== L\.adresse\) arreterApercu\(\)/);
 });
