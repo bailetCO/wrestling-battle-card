@@ -1453,3 +1453,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Complément (même jour) : carte-duel-ligne, carte-nexus et carte-direct arrivées et placées (Duel éclair, Nexus WBC,
   À regarder) ; l'écran En ligne est entièrement illustré. `carte-duel` (duel contre Malik) n'a plus de place : non gardée
   dans le jeu. Reste le groupe 4 (banniere-boutique, premier-lancement, premier-match).
+
+### 18/12/2026 — Le robot du monde remis à niveau après trois refontes d'écran (discussion secondaire du monde ouvert)
+
+- **Erreur d'équipe** : l'écran du monde au plan complet (gros bouton orange), puis le menu Prime Time (pause du monde,
+  boutique couchée) ont été fusionnés sans repasser `outils/apercu-jeu/essai.mjs` : il donnait environ 70 faux défauts et
+  s'arrêtait en route. Un robot en retard ne garde plus rien.
+- **Réparé** : le robot appuie sur le gros bouton comme un joueur (`voir()`, appelé par `va()` ; l'aperçu expose
+  `window.__devant`), attend la fête « Mission accomplie », ignore le bouton « Sauter », contrôle la pause du monde et
+  la boutique couchée. Tour complet : 0 défaut sur la 0.134.0.
+- **Vrai défaut trouvé au passage** : le « + » des pièces faisait 26 × 26 au doigt ; zone à toucher portée à 44 × 44.
+- **Règle proposée** : qui change un écran du monde repasse le tour complet du robot avant de fusionner, et l'adapte
+  dans la même demande de fusion.
