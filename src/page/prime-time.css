@@ -812,3 +812,27 @@ body .combat.pt-combat .grille .action .a-nom { font-family: var(--pt-titre); fo
   body main.combat.pt-combat-couche .grille .action { min-height: 38px; height: auto; padding-block: 3px; }
   .pt-combat-couche > .pave .graine { font-size: 11px; }
 }
+
+/* Famille Compte et aide (Prime Time partout, Corentin, 18/12/2026) : profil, règles, support, mentions, tutoriel.
+   Les tuiles bleu nuit des statistiques et des badges deviennent des panneaux ; le bouton du compte, une plaque à liseré ;
+   les trois bandeaux inclinés des Règles, des panneaux droits au liseré de leur couleur ; la bulle de Darius, un panneau. */
+.pt-ancien .grille-stats div, .pt-ancien .badge-profil { border-radius: 4px; background: var(--pt-panneau-2); box-shadow: none; }
+.pt-ancien .grille-stats small { color: var(--pt-gris); font: 600 12px var(--pt-texte); }
+.pt-ancien .grille-stats b { font: italic 900 22px/1.1 var(--pt-titre); }
+.pt-ancien .badge-profil span { font: 600 11px/1.2 var(--pt-texte); }
+.pt-ancien .pf-badges h2 small { color: var(--pt-orange); }
+.pt-ancien .pf-tete .bouton-compte { border: 0; border-radius: 3px; background: var(--pt-panneau-2); box-shadow: inset 3px 0 0 var(--pt-orange); }
+.pt-ancien .pf-tete .bouton-compte span { color: var(--pt-doux); }
+.pt-ancien .pf-tete .bouton-compte.connecte { box-shadow: inset 3px 0 0 var(--pt-ligne); }
+.pt-ancien .pf-interrupteur, .pt-ancien .pf-ligne { border-radius: 4px; border: 0; background: var(--pt-panneau-2); }
+.pt-ancien .rp { transform: none; border-radius: 4px; background: var(--pt-panneau); box-shadow: inset 4px 0 0 var(--rp, var(--pt-orange)); }
+.pt-ancien .rp-1 { --rp: #ff3b47; }
+.pt-ancien .rp-2 { --rp: #3d8bff; }
+.pt-ancien .rp-3 { --rp: var(--pt-orange); }
+.pt-ancien .rp b { font: italic 900 22px/1.05 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien .rp p { color: var(--pt-doux); }
+.pt-ancien .darius-bulle { margin: 0; }
+.pt-ancien .db-medaillon { box-shadow: 0 0 0 2px #2a3348; }
+.pt-ancien .db-texte { border-radius: 4px; background: var(--pt-panneau); color: #fff; box-shadow: inset 3px 0 0 var(--pt-orange); }
+.pt-ancien .db-texte::before { border-right-color: var(--pt-panneau); }
+.pt-ancien .db-texte b { font: italic 900 16px var(--pt-titre); text-transform: uppercase; color: var(--pt-orange); }

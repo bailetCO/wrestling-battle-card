@@ -517,6 +517,8 @@ et du Hall (Or & Émail).
   couleur, score en case encre, tour au centre ; jauges d'endurance dessous) ; à gauche les cartes et « Choisis ton action »
   (liseré orange), à droite les actions en panneau. Les tailles se règlent sur le <main> (container-type : size) car, couché,
   vw et vh sont inversés. Dans le monde du mode histoire, seule la disposition change (Or & Émail garde ses couleurs).
+- **Famille Compte et aide** : tuiles de chiffres et de badges en panneaux ; un message d'un personnage (Darius) est un panneau
+  au liseré orange, son nom en orange ; les étapes illustrées des Règles sont droites, au liseré de leur couleur.
 - Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
 
 ### La gélule « Admin » (18/12/2026, choix de Corentin)
