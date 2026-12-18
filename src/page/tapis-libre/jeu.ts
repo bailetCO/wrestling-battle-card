@@ -155,6 +155,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const L = document.body.clientWidth, H = document.body.clientHeight;
     couche = L < H && L <= 600; document.documentElement.classList.toggle('couche', couche);
     page.style.width = couche ? `${H}px` : ''; page.style.height = couche ? `${L}px` : ''; page.style.transform = couche ? `translateX(${L}px) rotate(90deg)` : '';
+    // L'arc des huit boutons tient dans la hauteur de l'écran (sous les licences) : il rétrécit sur un écran bas, téléphone couché.
+    const haut = couche ? L : H; page.style.setProperty('--echelle', String(Math.max(0.66, Math.min(1, (haut - 146) / 218))));
   }
   ecouter(window, 'resize', orienter); orienter();
   /** Le doigt, dans le repère de la page (couchée ou non). */
@@ -450,11 +452,6 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const direNiveauR = () => { id('niveau-r').textContent = String(niveauR); id('phrase-niveau').textContent = NIVEAUX_REFLEXE[niveauR].phrase; };
   choix(id('niveaux-r'), NIVEAUX_REFLEXE.map((_, i) => String(i)), niveauR, (i) => { niveauR = i; direNiveauR(); });
   direNiveauR();
-  // La disposition des huit boutons, retenue sur ce téléphone si c'est possible.
-  const CLE_DISPO = 'wbc-tapis-libre-disposition', DISPOSITIONS = ['classique', 'defense'] as const;
-  let dispo = 0; try { dispo = Math.max(0, DISPOSITIONS.indexOf(localStorage.getItem(CLE_DISPO) as 'defense')); } catch { /* pas de mémoire */ }
-  const poserDispo = (i: number) => { dispo = i; page.dataset.disposition = DISPOSITIONS[i]; try { localStorage.setItem(CLE_DISPO, DISPOSITIONS[i]); } catch { /* tant pis */ } };
-  choix(id('dispositions'), ['Classique', 'Défense'], dispo, poserDispo); poserDispo(dispo);
   choix(id('sols'), ['Non', 'Oui'], solR ? 1 : 0, (i) => { solR = i === 1; try { localStorage.setItem(CLE_SOL, solR ? 'oui' : 'non'); } catch { /* tant pis */ } });
   choix(id('defenses'), ['Automatique', 'À la main'], 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
   reglerDefense();

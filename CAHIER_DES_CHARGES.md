@@ -3363,10 +3363,11 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       chrono, et **la fiche reste affichée** à gauche de l'écran. Dans la fiche du Sprawl, le partenaire attaque les jambes toutes les
       3,4 s pour qu'on s'exerce au signal. « Quitter l'essai » ramène à la fiche. En style Réflexe, « Prises » remplace
       « Entraînement » (qui reste l'entraînement de la lutte libre).
-    - **Deux dispositions des huit boutons** (Corentin, 18/12), choisies sur l'accueil (« Tes boutons ») et retenues sur le téléphone :
-      **Classique** (l'Impact 2 jambes au coin, le Sprawl à sa gauche) et **Défense** (le Sprawl au coin, en plus gros ; le Contrôle
-      nuque, l'autre bouton qui défend, juste à sa gauche ; l'Impact et la Feinte sur l'arc intérieur ; le Matraquage sur l'arc
-      extérieur). Les boutons font la même chose dans les deux.
+    - **Les boutons rangés par classe** (Corentin, 18/12, après avoir essayé deux dispositions : une seule est gardée). L'**Impact 2
+      jambes**, le plus gros, au coin. Arc intérieur : le **Sprawl** (défendre, émail turquoise), puis les deux autres attaques,
+      **Single leg** et **Hanché** (émail bleu, comme l'Impact). Arc extérieur : les quatre préparations, **Contrôle jambe**,
+      **Feinte**, **Matraquage**, **Contrôle nuque** (émail violet). **Le même écran téléphone debout ou couché** : la taille de
+      l'arc suit la hauteur de l'écran (de 66 % à 100 %), les boutons ne montent jamais sur les licences.
     - **Le sol en option, aux boutons** (Corentin, 18/12 ; `reflexe.solBoutons` ; noms choisis par lui). « Le sol : Non / Oui » sur
       l'accueil (Non par défaut, retenu sur le téléphone). La jauge reste le sol de la **lutte libre** ; en style Réflexe, le sol se
       joue avec les mêmes boutons que debout, qui changent de nom, et la même règle : une action passe si l'autre ne l'a pas

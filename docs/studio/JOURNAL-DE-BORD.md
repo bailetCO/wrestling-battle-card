@@ -1653,4 +1653,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   conseil marchent sans second jeu de commandes. **Ce que les robots ont appris** : avec un tombé en 2 secondes, les combats duraient
   20 secondes ; il faut 2,6 s tenues, le pont sort en 0,8 s, et l'arbitre relève après une mise sur le dos. **Limites** : aucune
   animation au sol ; un très bon robot fait tomber le niveau 1 à chaque combat ; le glossaire n'a pas encore les fiches du sol.
+- **Retour de Corentin (18/12)** : téléphone couché, les boutons se superposaient ; il veut le même écran debout ou couché, l'Impact 2
+  jambes en gros bouton, et les autres rangés par classe. **Erreur trouvée** : l'arc des huit boutons a une taille fixe (270 px de
+  haut) ; dans l'application, téléphone couché, l'écran ne fait qu'environ 290 px de haut et l'arc montait sur la licence de
+  l'adversaire. Mes photos étaient toutes prises à 390 px de haut. Réparation : `--echelle`, calculée par la page selon sa hauteur.
+  **Leçon** : vérifier chaque écran à 844 × 390, 740 × 290 et 393 × 760, avec un contrôle des chevauchements par le robot. La
+  disposition « Défense » est retirée : une seule disposition, rangée par classe et colorée par classe.
 

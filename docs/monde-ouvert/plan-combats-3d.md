@@ -285,7 +285,7 @@ Demande : `docs/monde-ouvert/prompt-tapis-libre-nouveau-combat.md` ; analyse : `
 Grande Prise, le conseil d'une ligne ; le sol en option ; on commence par le combat debout.
 
 1. **Le combat debout** : fait le 18/12 (maquette 8, https://claude.ai/artifact/BqJsbDmLo5aBAstSDc2cw3), à essayer sur iPhone.
-2. **Les commandes** : fait le 18/12. Le joystick est fixe (choix de Corentin) ; deux dispositions de boutons, Classique et Défense (maquette 18).
+2. **Les commandes** : fait le 18/12. Le joystick est fixe (choix de Corentin) ; une seule disposition, rangée par classe (maquette 21 ; la disposition « Défense » essayée le 18/12 est retirée).
 3. **Le sol en option, aux boutons** : fait le 18/12 (maquette 20). Dessous : Échapper, Switch, Feinte, Verrou ; dessus : Bascule, Pression, Recul, Retenir ; le tombé à la flèche. La jauge reste le sol de la lutte libre. Les gestes filmés : à faire avec les vidéos.
 4. **L'ordinateur en 13 niveaux**, une phrase par niveau : fait le 18/12 (maquette 13).
 5. **Le bouton Provocation** : fait le 18/12.
@@ -349,10 +349,10 @@ quatre pattes, le dessus contre lui).
 
 | N° | Geste | Qui est en blanc | Versions à filmer |
 |---|---|---|---|
-| 16 | **Aplatir** | celui du dessus | il écrase le dessous à plat ventre et le tient 2 s ; puis le dessous se remet à quatre pattes |
-| 17 | **Demi-nelson** | celui du dessus | réussie : il retourne le dessous sur le dos ; contrée : le dessous serre le coude et reste à plat ventre |
-| 18 | **Feinte de relevé** | celui du dessous | il fait mine de se relever et revient à quatre pattes ; puis la même chose avec le dessus qui se jette pour le ramener |
-| 19 | **Renversement, hanches en arrière** | celui du dessous | il tente de renverser, le dessus recule ses hanches et garde le dessus |
+| 16 | **Pression** (aplatir) | celui du dessus | il écrase le dessous à plat ventre et le tient 2 s ; puis le dessous se remet à quatre pattes |
+| 17 | **Bascule** (demi-nelson) | celui du dessus | réussie : il retourne le dessous sur le dos ; contrée : le dessous serre le coude et reste à plat ventre |
+| 18 | **Feinte** au sol (feinte de relevé) | celui du dessous | il fait mine de se relever et revient à quatre pattes ; puis la même chose avec le dessus qui se jette pour le ramener |
+| 19 | **Switch arrêté par le Recul** | celui du dessous | il tente de renverser, le dessus recule ses hanches et garde le dessus |
 | 20 | **Pont et sortie** | celui du dessous | sur le dos, il fait le pont, roule sur un côté et revient à plat ventre ; une fois à gauche, une fois à droite |
 
 Ensuite : déposer les vidéos dans le même dossier que celles du lot 1 et dire « vidéos du sol prêtes ». Même méthode qu'au lot 1 pour
