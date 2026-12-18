@@ -1605,4 +1605,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Séance iPhone (10 min), maquette 14 : style Réflexe ; choisir un niveau et lire sa phrase ; « Prises » → lire une fiche de chaque
   thème → « Essayer » l'Impact, puis le Hanché (Contrôle nuque d'abord), puis le Sprawl (attendre « Maintenant ») → « Quitter
   l'essai » ; en combat, toucher « Provoc » loin de lui, puis près de lui (il doit en profiter) ; la fiche d'essai gêne-t-elle la vue ?
+- **Retour de Corentin (18/12)** : « le combat est vraiment pas mal, les prises correspondent à ce que je veux » ; mais il est encore
+  saccadé. Étape « fluidité » ajoutée au plan (`docs/monde-ouvert/plan-combats-3d.md`, lot 5, point 7), avec les causes relevées dans
+  la scène et 8 vidéos de plus dans la fiche de tournage (n° 8 à 15). **Limite** : je ne peux pas regarder les vidéos du jeu étudié
+  (elles sont sur le Mac) ; l'analyse écrite dit seulement « caméra fixe et large, pas de ralenti pendant l'action, replay après ».
 

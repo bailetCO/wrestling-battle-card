@@ -290,7 +290,21 @@ Grande Prise, le conseil d'une ligne ; le sol en option ; on commence par le com
 4. **L'ordinateur en 13 niveaux**, une phrase par niveau : fait le 18/12 (maquette 13).
 5. **Le bouton Provocation** : fait le 18/12.
 6. **Le glossaire des prises**, avec « Essayer » contre un partenaire : fait le 18/12 (maquette 14).
-7. Ensuite : lutte libre, Folkstyle et les autres styles posés sur ce moteur.
+7. **La fluidité** (demande de Corentin du 18/12 après essai : « le combat est encore saccadé »). D'où viennent les saccades,
+   relevées dans `src/monde/scene-tapis-libre.ts` :
+   - **l'entrée dans une prise** : la scène filmée part d'un écart fixe entre les deux ; les corps « sautent » de leur vraie place à
+     celle du clip en 0,22 s (très visible pour un Impact lancé de loin) ;
+   - **la caméra** change de place à chaque prise (de trois quarts à de côté, plus près), puis revient ;
+   - **les changements de vitesse** : arrêt sur image, scène 20 % plus vite, ralenti sur la chute ;
+   - **après une prise** : le lutteur passe du sol à une pose debout raide, puis marche bras le long du corps, puis reprend sa garde ;
+   - **les déplacements** : deux clips de garde seulement (sur place, en avançant) ; reculer et tourner jouent l'avancée, les pieds glissent ;
+   - **les gestes sans animation** : Contrôle jambe, Contrôle nuque (une annonce seulement) ; le Matraquage est une scène coupée ;
+   - **l'affichage** : les règles avancent par pas de 1/60 s sans lissage entre deux pas (visible sur un écran à 120 images par seconde).
+   Ce qui se fait sans nouvelle vidéo : a) l'attaquant fonce vraiment vers le défenseur pendant l'élan, et la scène s'ancre sur le
+   défenseur ; b) une caméra large et stable pendant les échanges ; c) le relevé et le retour en garde sans pose raide ; d) la garde
+   qui recule et qui tourne (clip joué à l'envers, cadence réglée sur la vitesse) ; e) le lissage entre deux pas des règles ;
+   f) ralentis et arrêts réservés aux grosses prises, ou déplacés dans un replay. Le reste demande les vidéos ci-dessous.
+8. Ensuite : lutte libre, Folkstyle et les autres styles posés sur ce moteur.
 
 **18/12, après l'essai de Corentin** : boutons en arc, joystick fixe, et les huit boutons renommés et redéfinis par lui : Impact 2
 jambes, Sprawl, Single leg, Contrôle jambe, Matraquage, Feinte, Contrôle nuque (prépare et défend), Hanché. Règle : une attaque passe si
@@ -314,6 +328,19 @@ versions à la suite dans la même vidéo, en annonçant la version à voix haut
 | 5 | **Mise en danger tenue** | celui du dessus | tenue 5 secondes dos au tapis ; puis le dessous se dégage (pont, retour à plat ventre) |
 | 6 | **Tombé** | celui du dessus | les deux épaules au tapis, tenues 2 secondes |
 | 7 | **L'arbitre relève les lutteurs** | les deux | du sol, les deux se relèvent et se remettent en garde face à face |
+
+**Vidéos en plus pour le style Réflexe et pour la fluidité (18/12/2026)** : mêmes conditions.
+
+| N° | Geste | Qui est en blanc | Versions à filmer |
+|---|---|---|---|
+| 8 | **Contrôle jambe** | celui qui attrape | il attrape une jambe et la tient 2 s sans faire tomber, puis lâche ; puis la même chose enchaînée avec une double jambe |
+| 9 | **Contrôle nuque** | celui qui contrôle | une main sur la nuque, l'autre sur le poignet, tenu 2 s, puis lâche ; puis enchaîné avec un tour de hanche |
+| 10 | **Matraquage** | celui qui tire | tête et bras tirés fort vers le bas, l'autre se redresse ; puis la même chose avec l'autre qui sprawle pour rien |
+| 11 | **Impact de loin** | l'attaquant | départ à 3 m : deux pas d'élan, puis la double jambe qui renverse sur le dos ; une fois réussie, une fois sprawlée |
+| 12 | **Déplacements en garde** | les deux | seul puis à deux, 5 s chacun : reculer, pas chassés à gauche, pas chassés à droite, tourner autour de l'autre dans les deux sens |
+| 13 | **Se relever** | les deux | du ventre puis du dos : se relever et revenir en garde face à l'autre, sans s'arrêter debout |
+| 14 | **Attaque dans le vide** | l'attaquant | une double jambe qui ne trouve personne (l'autre a reculé), puis retour en garde |
+| 15 | **Feinte** | l'attaquant | une fausse entrée aux jambes, courte, puis retour en garde ; puis avec l'autre qui sprawle pour rien |
 
 Ensuite : déposer les vidéos dans le même dossier que celles du lot 1 et dire « vidéos du sol prêtes ». Même méthode qu'au lot 1 pour
 les passer en 3D (`outils/clips/`). En attendant, le jeu garde les gestes provisoires.
