@@ -1646,4 +1646,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (`solActif`). **Erreur de procédure** : un script de remplacements s'est arrêté au premier texte introuvable sans rien écrire, et j'ai
   lu des chiffres de robots identiques « avec » et « sans » le sol avant de comprendre. Des résultats identiques là où l'on attend une
   différence sont un signal : vérifier que le changement est bien appliqué.
+- **Le sol aux boutons du style Réflexe (18/12)** : Corentin garde la jauge pour la lutte libre et veut, en Réflexe, le sol joué aux
+  boutons comme dans le jeu étudié. Rôles tirés de l'analyse, validés par QCM ; noms choisis par lui, bouton par bouton (il a demandé
+  un QCM avec une proposition et un champ libre : à refaire ainsi pour tout nouveau nom). Le tombé se joue à la flèche et gagne le
+  combat. **Façon de faire** : `gesteReflexe` rend l'action du sol quand on est au sol, donc les boutons, le clavier, le signal et le
+  conseil marchent sans second jeu de commandes. **Ce que les robots ont appris** : avec un tombé en 2 secondes, les combats duraient
+  20 secondes ; il faut 2,6 s tenues, le pont sort en 0,8 s, et l'arbitre relève après une mise sur le dos. **Limites** : aucune
+  animation au sol ; un très bon robot fait tomber le niveau 1 à chaque combat ; le glossaire n'a pas encore les fiches du sol.
 

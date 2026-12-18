@@ -70,6 +70,8 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     <button type="button" class="tl-geste" data-r="hanche" id="projection-r" style="--a:126;--r:2"><i></i><u></u><span>Hanché</span></button>
     <button type="button" class="tl-geste tl-def" data-r="nuque" style="--a:100;--r:2"><u></u><span>Contrôle nuque</span></button>
   </div>
+  <!-- Style Réflexe, sur le dos : la flèche à suivre au joystick, et la barre du tombé (dessus) ou du pont (dessous). -->
+  <div class="tl-fleche" id="fleche" aria-live="polite"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M32 6 54 30H40v28H24V30H10z" fill="#ffd166" stroke="#0a2250" stroke-width="3" stroke-linejoin="round"/></svg><b id="fleche-texte"></b><span><i id="fleche-barre"></i></span></div>
   <div class="tl-sol" id="sol" role="group" aria-label="Au sol">
     <div class="tl-jauge" id="jauge" aria-hidden="true"><u id="jauge-zone"></u><b id="jauge-coeur"></b><i id="jauge-curseur"></i></div>
     <button type="button" class="tl-geste tl-gros tl-sol-bouton" id="sol-bouton"><span>Retourner</span></button>
@@ -128,7 +130,8 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Matraquage et Feinte.</b> Ils font baisser sa barre et allument son signal de sprawl : s’il sprawle, il a mordu.</li>
       <li><b>Contrôle jambe.</b> Tu tiens sa jambe sans le faire tomber : enchaîne avec une attaque aux jambes.</li>
       <li><b>Contrôle nuque et Hanché.</b> Prends sa nuque, puis Hanché : 4 points. Contre son Hanché : Contrôle nuque au signal (le Sprawl l’empêche aussi, mais il peut passer dans ton dos).</li>
-      <li><b>Le sol, en option.</b> « Le sol : Oui » sur l’accueil : après une amenée, on continue au sol. Touche dans le doré : dessus, tu le retournes (2 points) ; dessous, tu te relèves.</li>
+      <li><b>Le sol, en option.</b> « Le sol : Oui » sur l’accueil. Tes boutons changent de nom. Dessous : Échapper (tu te relèves), Switch (2 points), Feinte, Verrou. Dessus : Bascule (2 points), Pression, Recul, Retenir.</li>
+      <li><b>Sur le dos.</b> Après une Bascule, une flèche s’affiche : pousse ton joystick dans son sens. Dessus, tu tiens : 2,6 secondes, c’est le tombé, tu gagnes le combat. Dessous, tu fais le pont pour sortir.</li>
       <li><b>Provocation.</b> Le bouton sous ta licence : tu joues ta célébration. Tu ne défends pas pendant ce temps, sauf si tu touches une autre action : elle l’interrompt. Au bout, ta Grande Prise monte.</li>
       <li><b>Attaque arrêtée.</b> Celui qui se fait arrêter reste ouvert un instant et ne peut plus attaquer : à l’autre d’en profiter.</li>
     </ul>

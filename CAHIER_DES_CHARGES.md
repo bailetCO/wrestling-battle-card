@@ -3367,12 +3367,23 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       **Classique** (l'Impact 2 jambes au coin, le Sprawl à sa gauche) et **Défense** (le Sprawl au coin, en plus gros ; le Contrôle
       nuque, l'autre bouton qui défend, juste à sa gauche ; l'Impact et la Feinte sur l'arc intérieur ; le Matraquage sur l'arc
       extérieur). Les boutons font la même chose dans les deux.
-    - **Le sol en option** (Corentin, 18/12) : « Le sol : Non / Oui » sur l'accueil (Non par défaut, retenu sur le téléphone). Avec le
-      sol, après une amenée on continue au sol avec la jauge de la lutte libre : dessus, toucher dans le doré retourne l'autre
-      (2 points, comptés pour la période) ; dessous, on se relève ; sans rien, l'arbitre relève les lutteurs ; un retournement sur un
-      lutteur épuisé est un tombé, qui gagne le combat. Robots : avec le sol, les combats sont plus courts (un Impact puis un
-      retournement font 6 points) et les tombés arrivent. Les gestes au sol restent provisoires jusqu'aux vidéos de Corentin ; un sol
-      joué avec les huit boutons (s'échapper, renverser, aplatir…) reste à décider.
+    - **Le sol en option, aux boutons** (Corentin, 18/12 ; `reflexe.solBoutons` ; noms choisis par lui). « Le sol : Non / Oui » sur
+      l'accueil (Non par défaut, retenu sur le téléphone). La jauge reste le sol de la **lutte libre** ; en style Réflexe, le sol se
+      joue avec les mêmes boutons que debout, qui changent de nom, et la même règle : une action passe si l'autre ne l'a pas
+      défendue au signal « Maintenant ».
+      - **Dessous** : **Échapper** (bouton Impact : il se relève, aucun point, on reprend debout), **Switch** (bouton Matraquage : il
+        passe dessus, 2 points), **Feinte** (elle allume le signal « Retenir » de l'autre : s'il mord, il est ouvert), **Verrou**
+        (bouton Sprawl : au signal, il bloque la Bascule).
+      - **Dessus** : **Bascule** (bouton Hanché : elle met l'autre sur le dos, 2 points), **Pression** (bouton Matraquage : la barre
+        de l'autre baisse), **Recul** (bouton Sprawl : au signal, il bloque le Switch), **Retenir** (bouton Contrôle nuque : au
+        signal, il bloque l'Échappée). Les boutons sans rôle s'effacent.
+      - **Sur le dos** (après une Bascule) : une flèche s'affiche pour chacun et change toutes les 0,9 s. Celui du dessus pousse son
+        joystick dans le sens de la sienne pour tenir : **2,6 secondes tenues, c'est le tombé, qui gagne le combat**. Celui du
+        dessous pousse dans le sens de la sienne pour faire le pont : 0,8 seconde, il est dégagé. Au bout de 5 secondes, l'arbitre
+        arrête. Dégagé ou arrêté : les lutteurs sont relevés et reviennent au centre.
+      - Une action arrêtée se paie (1,6 s sans attaquer). Sans rien tenter pendant 12 secondes, l'arbitre relève les lutteurs.
+      - L'ordinateur joue le sol avec les mêmes boutons et suit sa flèche plus ou moins bien selon son niveau.
+      - Les gestes au sol n'ont pas d'animation : les corps restent où la prise les a laissés (vidéos n° 1 à 7 et 16 à 20).
     - **Plus tard** (Corentin, 18/12) : les autres prises (bras roulé, soulevé, arraché…) se débloquent quand le joueur monte de niveau ;
       il pourra changer ses touches : même action, autre animation.
     - À venir : les vraies prises au sol (vidéos), les autres styles sur ce moteur. Le Contrôle

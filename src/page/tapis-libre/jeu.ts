@@ -180,7 +180,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (x.repeat) return; const t = x.key.length === 1 ? x.key.toLowerCase() : x.key; touches.add(t);
     if (page.dataset.etape !== 'combat') return;
     if (e.phase === 'choix') { const p = ({ 1: 'debout', 2: 'dessus', 3: 'dessous' } as Record<string, string>)[t]; if (p) demander(`choix-${p}`); return; }
-    if (e.phase === 'sol') { if (t === 'k' || t === ' ') demander('sol'); } else if (e.mode === 'reflexe') { if (t === 'g') provoquer(); else if (CLAVIER_R[t]) demander(gesteReflexe(e, 0, CLAVIER_R[t])); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) demander(CLAVIER_EXPERT[t]);
+    if (e.phase === 'sol' && e.mode !== 'reflexe') { if (t === 'k' || t === ' ') demander('sol'); } else if (e.mode === 'reflexe') { if (t === 'g') provoquer(); else if (CLAVIER_R[t]) demander(gesteReflexe(e, 0, CLAVIER_R[t])); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) demander(CLAVIER_EXPERT[t]);
   });
   ecouter(window, 'keyup', (x: KeyboardEvent) => { touches.delete(x.key.length === 1 ? x.key.toLowerCase() : x.key); });
   const direction = (): { x: number; y: number } => {
@@ -197,6 +197,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const bProvoc = id<HTMLButtonElement>('provoc'), CELEBRATIONS = REGLES.primeTime.lutteur.celebrations.map((c) => c.id); let rangProvoc = 0;
   const provoquer = () => { if (!peutLancer(e, 0, 'provocation')) return; scene.celebrer?.(0, o.celebration ?? CELEBRATIONS[rangProvoc++ % CELEBRATIONS.length]); demander('provocation'); };
   bProvoc.addEventListener('pointerdown', (x) => { x.preventDefault(); provoquer(); });
+  const fleche = id('fleche'), flecheTexte = id('fleche-texte'), flecheBarre = id('fleche-barre');
   for (const b of huit) b.addEventListener('pointerdown', (x) => { x.preventDefault(); demander(gesteReflexe(e, 0, b.dataset.r as BoutonReflexe)); });
   // Au premier contact du doigt (pas au relâché) : c'est une question de moment.
   for (const b of gros) b.addEventListener('pointerdown', (x) => { x.preventDefault(); toucher(b.dataset.bouton as Bouton); });
@@ -223,7 +224,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const avance = e.controle[0] - e.controle[1], sec = Math.floor(Math.abs(avance));
     ecrire(controle, e.mode === 'folk' && sec >= 1 ? `Contrôle ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : ''); controle.dataset.qui = avance >= 0 ? '0' : '1';
     page.classList.toggle('choisir', e.phase === 'choix' && e.choix!.qui === 0 && page.dataset.etape === 'combat');
-    const danger = e.phase === 'sol' ? e.sol!.danger : null;
+    const danger = e.phase === 'sol' && e.mode !== 'reflexe' ? e.sol!.danger : null;
     if (danger === null) compte.replaceChildren(); else { const n = pointsDanger(danger), t = `${Math.min(4, Math.floor(danger) + 1)}`; if (compte.dataset.t !== t + n) { compte.dataset.t = t + n; compte.dataset.qui = String(e.sol!.dessus); compte.innerHTML = `<strong>${t}</strong><em>${n ? `Mise en danger : ${n} points` : 'Mise en danger'}</em>`; } }
     boite.classList.toggle('presse', s <= 10 && !e.orPoint); boite.classList.toggle('or', e.orPoint); boite.classList.toggle('arret', replace || e.phase === 'choix');
     souffles.forEach((x, i) => { barre(x, e.l[i].endurance / C.endurance.max); x.dataset.zone = zoneEndurance(e.l[i].endurance); x.setAttribute('aria-valuenow', String(Math.round(e.l[i].endurance))); });
@@ -259,18 +260,31 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // La défense à la main : le bon bouton s'entoure de blanc quand il attaque, puis d'or au moment du contre.
     // Style Réflexe : les huit boutons. Le voyant d'une attaque dit sa chance ; le bon bouton de défense s'entoure de blanc quand il
     // attaque, puis d'or avec « Maintenant » dans la fenêtre ; le bouton conseillé s'entoure d'or.
-    const S = reflexe && debout ? signalDefense(e, 0) : null, KR = reflexe ? conseilReflexe(e, 0) : null;
-    page.classList.toggle('maintenant', !!S?.maintenant && peutLancer(e, 0, S.bouton === 'nuque' ? 'post' : 'sprawl'));
-    if (S) ecrire(maintenantBouton, S.bouton === 'sprawl' ? 'Sprawl' : 'Contrôle nuque');
+    // Au sol (sol aux boutons), les mêmes boutons changent de nom et de rôle ; sur le dos, il ne reste que le joystick et la flèche.
+    const solR = reflexe && e.phase === 'sol', actif = debout || solR, SBn = C.reflexe.solBoutons.noms;
+    const S = reflexe && actif ? signalDefense(e, 0) : null, KR = reflexe ? conseilReflexe(e, 0) : null, parade = S ? (solR ? gesteReflexe(e, 0, S.bouton) : S.bouton === 'nuque' ? 'post' : 'sprawl') : '';
+    page.classList.toggle('maintenant', !!S?.maintenant && peutLancer(e, 0, parade));
+    if (S) ecrire(maintenantBouton, solR ? SBn[parade] ?? '' : S.bouton === 'sprawl' ? 'Sprawl' : 'Contrôle nuque');
+    const dos = solR && e.sol!.danger !== null && !!e.sol!.fleches; page.classList.toggle('dos', dos);
+    if (dos) {
+      // La flèche du joueur, tournée dans le sens de l'écran, et sa barre : le tombé qui monte (dessus) ou le pont (dessous).
+      const f = e.sol!.fleches![0], av = scene.avant(), dessus = e.sol!.dessus === 0, K = C.reflexe.solBoutons;
+      fleche.style.setProperty('--tour', `${Math.atan2(f.x * -av.z + f.z * av.x, f.x * av.x + f.z * av.z)}rad`);
+      ecrire(flecheTexte, dessus ? 'Tiens-le !' : 'Le pont !'); fleche.dataset.role = dessus ? 'dessus' : 'dessous';
+      flecheBarre.style.transform = `scaleX(${Math.min(1, dessus ? (e.sol!.tenu ?? 0) / K.tombeS : (e.sol!.pont ?? 0) / K.pontS)})`;
+    }
     if (reflexe) for (const b of huit) {
-      const r = b.dataset.r as BoutonReflexe, g = gesteReflexe(e, 0, r), A = attaqueDe(g), defense = r === 'sprawl' || g === 'post', ok = debout && peutLancer(e, 0, g);
+      const r = b.dataset.r as BoutonReflexe, g = gesteReflexe(e, 0, r), A = attaqueDe(g), defense = solR ? ['sol-verrou', 'sol-recul', 'sol-retenir'].includes(g) : r === 'sprawl' || g === 'post', ok = actif && peutLancer(e, 0, g);
+      // Au sol : le nom du rôle ; un bouton sans rôle s'efface.
+      b.dataset.nom ??= b.querySelector('span')!.textContent ?? ''; b.classList.toggle('vide', solR && g === 'rien');
+      if (r !== 'hanche' || solR) ecrire(b.querySelector('span')!, solR ? SBn[g] ?? '' : b.dataset.nom);
       // Un bouton hors de portée reste touchable : le jeu répond « Trop loin ». Il ne s'éteint que quand le lutteur est occupé.
-      b.disabled = !debout || (!!moi.geste && moi.geste.id !== 'provocation') || moi.fige > 0 || (!defense && moi.repli > 0);
-      const p = !ok || defense ? -1 : A ? (r === 'hanche' && prete ? 1 : chanceAttaque(e, 0, g)) : C.reflexe.controles[g] ? C.reflexe.controles[g].chance : chancePreparer(e, 0, g as 'feinte');
+      b.disabled = !actif || (solR && (g === 'rien' || dos)) || (!!moi.geste && moi.geste.id !== 'provocation') || moi.fige > 0 || (!defense && moi.repli > 0);
+      const p = !ok || defense ? -1 : solR ? (g === 'sol-pression' ? C.reflexe.solBoutons.pression.chance : g === 'sol-feinte' ? 0.6 : chanceAttaque(e, 0, g)) : A ? (r === 'hanche' && prete ? 1 : chanceAttaque(e, 0, g)) : C.reflexe.controles[g] ? C.reflexe.controles[g].chance : chancePreparer(e, 0, g as 'feinte');
       b.dataset.couleur = p < 0 ? 'gris' : p >= C.conseil.vert ? 'vert' : p >= C.conseil.orange ? 'orange' : 'rouge';
       b.classList.toggle('appel', !!S && S.bouton === r); b.classList.toggle('dore', !!S && S.bouton === r && S.maintenant);
       b.classList.toggle('conseil', !S && KR!.bouton === r);
-      if (r === 'hanche') ecrire(b.querySelector('span')!, prete ? 'Grande Prise' : g === 'tour-de-hanche' ? 'Hanché' : NOMS[g] ?? 'Hanché');
+      if (r === 'hanche' && !solR) ecrire(b.querySelector('span')!, prete ? 'Grande Prise' : g === 'tour-de-hanche' ? 'Hanché' : NOMS[g] ?? 'Hanché');
     }
     bProvoc.disabled = !reflexe || !peutLancer(e, 0, 'provocation');
     bProjectionR.style.setProperty('--grande', `${(moi.grande / C.grande.max) * 100}%`); bProjectionR.classList.toggle('prete', prete);
@@ -278,7 +292,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       const g = b.dataset.geste!, bon = menace && ((famille === 'jambes' && g === 'sprawl') || (famille === 'projection' && g === 'post'));
       b.disabled = !peutLancer(e, 0, g); b.classList.toggle('appel', bon); b.classList.toggle('dore', bon && dore);
     }
-    if (e.phase === 'sol') {
+    if (e.phase === 'sol' && !reflexe) {
       // La jauge : la zone dorée du joueur, le curseur qui va et vient ; le bouton s'illumine quand c'est le moment.
       const dessus = e.sol!.dessus === 0, z = zoneSol(e, 0), dans = dansLaZone(e, 0), pret = peutLancer(e, 0, 'sol'), roule = e.sol!.roule > 0;
       jaugeZone.style.left = `${(z.centre - z.largeur / 2) * 100}%`; jaugeZone.style.width = `${z.largeur * 100}%`;
@@ -292,7 +306,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       const attente = roule || (!pret && e.sol!.age < 0.8) ? '' : !pret && !(folk && dessus && tenu) ? 'Raté : attends un instant' : null;
       ecrire(aide, attente ?? (!folk ? (dessus ? 'Tu es dessus : touche dans le doré pour le retourner' : 'Tu es dessous : touche dans le doré pour te relever')
         : dessus ? (tenu ? 'Tu le tiens : 2, 3, 4 secondes…' : 'Dessus : touche dans le doré pour le basculer') : tenu ? 'En danger : touche dans le doré pour te dégager !' : 'Dessous : le doré t’échappe (1), le blanc le renverse (2)'));
-    } else ecrire(aide, guide ? '' : debout ? (KR ? KR.phrase : menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? (rebours ? '' : 'Retour au centre') : '');
+    } else ecrire(aide, guide ? '' : debout || solR ? (KR ? KR.phrase : menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? (rebours ? '' : 'Retour au centre') : '');
     if (guide && e.phase === 'sol') ecrire(aide, '');
     socle.classList.toggle('conseil', !!guide && debout && ETAPES[guide.rang].bouton === 'joystick');
   }

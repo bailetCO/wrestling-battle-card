@@ -340,3 +340,19 @@ html.tl-ouvert #tourner { display: none !important; }
 .tl-niveau-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0; }
 .tl-niveau-ligne em { font: 400 13px/1.1 var(--police); font-style: normal; letter-spacing: 0; text-transform: none; color: #dbe6f7; text-align: right; }
 .tl-disposition { grid-template-columns: auto minmax(0, 190px) auto minmax(0, 130px); }
+/* Style Réflexe, le sol aux boutons : les huit boutons restent (la jauge de la lutte libre ne sert pas), ceux qui n'ont pas de rôle s'effacent. */
+.tl[data-style="reflexe"][data-mode="sol"] .tl-reflexe { opacity: 1; pointer-events: auto; visibility: visible; }
+.tl[data-style="reflexe"][data-mode="sol"] .tl-sol { opacity: 0; pointer-events: none; visibility: hidden; }
+.tl[data-style="reflexe"][data-mode="sol"] .tl-aide { left: 37%; right: auto; translate: -50% 0; bottom: calc(10px + var(--b)); max-width: 30%; }
+.tl.dos .tl-aide { opacity: 0; }
+.tl-reflexe .tl-geste.vide { opacity: 0; pointer-events: none; }
+.tl.dos .tl-reflexe .tl-geste:not(.vide) { opacity: .25; }
+/* Sur le dos : le joystick revient, et la flèche à suivre s'affiche au milieu. */
+.tl.dos[data-mode="sol"] .tl-manche { opacity: 1; pointer-events: auto; }
+.tl-fleche { position: absolute; left: 31%; top: 62%; translate: -50% -50%; display: none; justify-items: center; gap: 4px; pointer-events: none; }
+.tl.dos[data-etape="combat"] .tl-fleche { display: grid; }
+.tl-fleche svg { width: 84px; height: 84px; rotate: var(--tour, 0rad); filter: drop-shadow(0 3px 0 rgba(6, 18, 44, .7)); transition: rotate .12s; }
+.tl-fleche b { font: 800 20px/1 var(--police); letter-spacing: .05em; text-transform: uppercase; text-shadow: var(--contour); color: #ffd166; }
+.tl-fleche span { display: block; width: 150px; height: 12px; border: 2px solid #fff3c4; border-radius: 7px; background: rgba(6, 18, 44, .7); overflow: hidden; }
+.tl-fleche i { display: block; height: 100%; transform-origin: left; background: linear-gradient(#ffe9a8, #e8b64c); }
+.tl-fleche[data-role="dessous"] i { background: linear-gradient(#a9cdff, #3f86ea); }
