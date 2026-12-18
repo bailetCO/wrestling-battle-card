@@ -3661,6 +3661,119 @@ export const REGLES = {
         divisions: { bronze: 0, argent: 0, or: 1, platine: 1, diamant: 2, maitre: 2 } as Record<string, number>,
       },
     },
+    // Le Tapis Libre (lot 5 ; src/moteur/tapis-libre.ts ; Corentin, 17/12/2026) : la lutte libre en 3D, déplacement libre au joystick,
+    // trois gros boutons (Jambes, Projection, Pré-action), contre l'ordinateur. Téléphone à l'horizontale. Distances en mètres (un
+    // lutteur mesure 1,75 m), temps en secondes, équilibre et endurance sur 100. Les points suivent la lutte libre
+    // (REGLES.combat3d.styles.libre : 10 points d'écart). Version 2 du 17/12 (retours de Corentin après son essai sur iPhone).
+    tapisLibre: {
+      style: 'libre', periodes: 2, periodeS: 180,
+      // Le tapis : un cercle de 9 m (la zone rouge de passivité fait 1 m de large), le petit cercle d'or au centre. Un pied hors du
+      // cercle rouge (le bassin à moins de `piedM` du bord) : 1 point pour l'autre.
+      tapis: { rayonM: 4.5, zoneRougeM: 1, centreM: 0.5, piedM: 0.2 },
+      depart: { ecartM: 2.2 },
+      // Le replacement (sortie, arbitre qui relève, nouvelle période) : le chrono s'arrête, les deux reviennent au centre en marchant
+      // (`leverS` : le temps de se relever du sol d'abord), l'arbitre fait signe (`signalS`), puis le chrono et les boutons repartent.
+      replacement: { vitesseMS: 1.7, leverS: 0.9, attenteS: 0.35, signalS: 1.1 },
+      // Le corps : on ne se traverse pas ; on court moins vite fatigué.
+      distance: { minM: 0.95, maxM: 7 }, vitesseMS: 1.9, recul: { postM: 0.55 },
+      // Les trois boutons. Jambes : double jambe jusqu'à `doubleM`, simple jambe au-delà. Pré-action : claquer la tête au contact
+      // (jusqu'à `contactM`), tirade de bras de près (jusqu'à `presM`), feinte de loin (jusqu'à `feinteM`). Projection : la suivante
+      // de la liste ; après une tirade de bras réussie, la ceinture arrière (il est passé derrière) ; la Grande Prise : `grande`.
+      boutons: { doubleM: 1.55, contactM: 1.2, presM: 1.6, feinteM: 3.2, projections: ['tour-de-hanche', 'bras-roule', 'souleve', 'arrache'], apresTirade: 'ceinture-arriere', grande: 'arrache' },
+      // L'équilibre (la barre au-dessus de chaque lutteur) : une attaque passe mieux sur un lutteur déséquilibré.
+      equilibre: { max: 100, remonteParS: 9, rateeVide: -22, bloquee: -15, projectionBloquee: -28, ecrasee: -30, sprawlVide: -16, postVide: -6, mordu: -32, feinte: -24, tirade: -26, snap: -32, pousse: -12, prepRatee: -8, relever: -10 },
+      // L'endurance : trois zones de couleur, comme dans les autres combats ; elle revient en garde, immobile ou presque.
+      endurance: { max: 100, remonteParS: 4.5, bougerParS: 1.6, verte: 0.6, orange: 0.3, effet: { verte: 1, orange: 0.88, rouge: 0.68 } },
+      // Les attaques. `portee` : la distance (m) entre les deux bassins pour la lancer ; `elanS` : le temps où l'on voit l'attaque
+      // partir ; `chance` : la réussite sur un adversaire à l'équilibre plein ; `parEquilibre` : en plus, selon l'équilibre perdu.
+      attaques: {
+        'simple-jambe': { nom: 'Simple jambe', famille: 'jambes', portee: [0.9, 2.4], elanS: 0.5, cout: 10, chance: 0.24, parEquilibre: 0.45, points: 2 },
+        'double-jambe': { nom: 'Double jambe', famille: 'jambes', portee: [0.9, 2.2], elanS: 0.58, cout: 13, chance: 0.22, parEquilibre: 0.5, points: 2 },
+        'tour-de-hanche': { nom: 'Tour de hanche', famille: 'projection', portee: [0.8, 1.6], elanS: 0.62, cout: 16, chance: 0.1, parEquilibre: 0.6, points: 4 },
+        'bras-roule': { nom: 'Bras roulé', famille: 'projection', portee: [0.8, 1.6], elanS: 0.6, cout: 15, chance: 0.1, parEquilibre: 0.6, points: 4 },
+        arrache: { nom: 'Arraché', famille: 'projection', portee: [0.8, 1.6], elanS: 0.66, cout: 18, chance: 0.08, parEquilibre: 0.65, points: 4 },
+        // La ceinture arrière filmée finit l'adversaire à plat ventre : une amenée (2 points), pas une projection sur le dos.
+        'ceinture-arriere': { nom: 'Ceinture arrière', famille: 'projection', portee: [0.8, 1.6], elanS: 0.62, cout: 14, chance: 0.16, parEquilibre: 0.5, points: 2 },
+        souleve: { nom: 'Soulevé', famille: 'projection', portee: [0.8, 1.6], elanS: 0.6, cout: 16, chance: 0.1, parEquilibre: 0.6, points: 4 },
+      } as Record<string, { nom: string; famille: 'jambes' | 'projection'; portee: readonly [number, number]; elanS: number; cout: number; chance: number; parEquilibre: number; points: number }>,
+      // Les scènes jouées quand la prise n'a pas sa version filmée (le soulevé n'a que sa réussite).
+      scenes: { souleve: { bloquee: 'double-jambe', ecrasee: 'double-jambe' } } as Record<string, Partial<Record<'bloquee' | 'ecrasee' | 'contree', string>>>,
+      // Les contres joués : seulement ceux où celui qui marque ne tombe pas le premier sur le dos (un test le mesure).
+      contres: ['simple-jambe', 'arrache'] as readonly string[],
+      // Un lutteur « ouvert » (il a mordu à la feinte, son bras a été tiré, sa tête claquée) : l'attaque suivante passe mieux pendant
+      // quelques secondes ; la ceinture arrière encore mieux après la tirade. Très déséquilibré soi-même, on attaque mal.
+      ouvert: { chance: 0.15, enchainement: 0.15 }, malus: { equilibreBas: 35, attaqueDesequilibree: 0.12 },
+      // La défense automatique (par défaut) : quand l'attaque ne passe pas, le défenseur la bloque ; parfois il l'écrase (jambes), ou
+      // la contre s'il est bien en équilibre (2 points).
+      auto: { contre: 0.14, ecrasee: 0.3 },
+      // La défense à la main (réglage « expert ») : le bon geste pendant l'élan arrête l'attaque (sprawl contre les jambes, bloquer
+      // contre les projections) ; dans la dernière part de l'élan (`orPart`), c'est un contre. Bloquer contre les jambes ne
+      // l'arrête qu'une fois sur `postJambes`. Mordre à une feinte (défendre dans `mordS`) coûte plus cher.
+      defense: { orPart: 0.35, postJambes: 0.55, sprawlProjection: 0.12, sprawlS: 0.6, postS: 0.45, mordS: 0.55, figeS: 0.55 },
+      // Les pré-actions : `chance` de réussir, `ouvertS` : le temps où l'autre reste ouvert, `figeS` : il ne peut rien lancer.
+      preparer: {
+        feinte: { nom: 'Feinte', elanS: 0.3, chance: 0.55, ouvertS: 1.8, figeS: 0.5, cout: 3 },
+        tirade: { nom: 'Tirade de bras', elanS: 0.32, chance: 0.62, ouvertS: 2, figeS: 0.5, cout: 5 },
+        snap: { nom: 'Tête claquée', elanS: 0.32, chance: 0.68, ouvertS: 2, figeS: 0.85, cout: 5 },
+      },
+      post: { portee: 1.4, cout: 4 }, couts: { sprawl: 5, post: 4, sol: 6 },
+      recharges: { attaque: 0.6, defense: 0.35, vide: 0.9 },
+      // Les scènes : 20 % plus vite que les vidéos (Corentin, 17/12), et un ralenti quand le corps tombe.
+      vitesse: 1.2, ralenti: { avantS: 0.22, apresS: 0.38, vitesse: 0.35 },
+      // Pendant l'élan, l'attaquant joue le début de sa prise (`part` du tronc commun des issues, `maxS` secondes de clip au plus).
+      elan: { part: 0.7, maxS: 0.9 },
+      // Les points de la lutte libre. Contre : 2. Grande Prise : 5. Sortie du tapis : 1. Retournement au sol (exposition) : 2.
+      points: { contre: 2, grande: 5, sortie: 1, retournement: 2, passivite: 1 },
+      // Au sol : une jauge, un curseur qui va et vient (`vitesse` : allers par seconde), une zone dorée par lutteur. Toucher quand le
+      // curseur est dans sa zone : celui du dessus retourne l'autre (2 points), celui du dessous se relève. La zone s'élargit quand
+      // l'autre est déséquilibré, rétrécit avec la fatigue ; celle du dessous grandit avec le temps. Raté : `rateS` d'attente.
+      // Sans rien, l'arbitre relève les lutteurs après `maxS`. Tombé : un retournement sur un lutteur dans le rouge d'endurance.
+      sol: { maxS: 9, vitesse: 0.95, largeur: { dessus: 0.16, dessous: 0.22 }, releverParS: 0.015, parEquilibre: 0.5, apresRetournement: 0.7, min: 0.07, max: 0.5, rateS: 0.9, tombe: 0.3, rouleS: 1.1, retournementsMax: 1 },
+      // La Grande Prise : la jauge monte avec les réussites ; pleine, la prochaine projection passe à coup sûr (5 points).
+      grande: { max: 100, amenee: 30, projection: 35, contre: 40, ecrasee: 25, retournement: 20, preparer: 12 },
+      // La passivité : sans attaquer pendant `avertiS` secondes debout, un avertissement ; `pointS` de plus, 1 point pour l'autre ;
+      // ensuite, l'avertissement suivant revient après `recidiveS` secondes seulement, puis de plus en plus vite (divisé par le nombre de passivités). Une pré-action rend `preparerS` secondes.
+      passivite: { avertiS: 30, pointS: 15, recidiveS: 12, fuite: 1.8, loinM: 2.3, preparerS: 8 },
+      // Les effets d'une prise réussie (Corentin, 17/12 : « plus surprenant, plus travaillé »), gradués par niveau : 0 pour 1 point,
+      // 1 pour 2 points, 2 pour 4 points ou un contre, 3 pour la Grande Prise ou le tombé. L'arrêt doré : tout se fige `arretS`, la
+      // salle s'assombrit (`sombre` : la part de lumière en moins, pendant `sombreS`), une onde d'or s'ouvre jusqu'à `ondeM` mètres,
+      // l'écran tremble (`secoussePx`, `secousseS`). L'éclaboussure : `gouttes` giclées d'or et de la couleur de celui qui marque.
+      // Le coup de projecteur (`projecteur`) : un projecteur sur les lutteurs, des bandes de cinéma, la caméra tourne de `tourDeg`.
+      effets: {
+        arretS: [0, 0.09, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
+        gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
+      },
+      // Le Folkstyle (lutte universitaire des États-Unis ; Corentin, 17/12/2026) : le même combat, les mêmes boutons, d'autres règles.
+      // Trois périodes courtes (`periodesS`) ; 15 points d'écart ; à égalité, une mort subite de `mortSubiteS` secondes.
+      // Toute amenée au sol vaut 3 points (un contre aussi). Au sol, on ne relève pas les lutteurs : celui du dessous s'échappe
+      // (1 point) ou renverse l'autre (2 points : toucher dans le cœur de sa zone, `coeur` : la part du milieu) ; celui du dessus
+      // met l'autre en danger : tenu `secondesS` secondes, 2, 3 ou 4 points. Une projection sur le dos met tout de suite en danger ;
+      // la Grande Prise aussi, avec `grandeS` secondes d'avance. Pendant le danger, la zone du dessous est réduite (`zone`) ; après
+      // chaque danger, celle du dessus rétrécit (`apres`). Tenu jusqu'au bout sur un lutteur dans le rouge : tombé (`tombe`).
+      // Le temps de contrôle : `controleS` secondes passées dessus de plus que l'autre : 1 point à la fin.
+      // Au début de la 2e période, un tirage au sort dit qui choisit sa position (debout, dessus, dessous) ; l'autre choisit en 3e.
+      // Dessus sans rien tenter `solPassif.avertiS` secondes : avertissement ; `pointS` de plus : 1 point pour l'autre.
+      // Sortir du tapis ne donne pas de point : un avertissement la première fois, puis 1 point (fuite du tapis).
+      folk: {
+        periodesS: [90, 60, 60], ecart: 15, mortSubiteS: 60,
+        points: { amenee: 3, contre: 3, echappement: 1, renversement: 2, danger: [2, 3, 4], controle: 1, passivite: 1, fuite: 1 },
+        danger: { secondesS: [2, 3, 4], grandeS: 2, zone: 0.75, apres: 0.6, tombe: 0.6 }, coeur: 0.3, controleS: 30,
+        // La jauge du sol : les zones sont plus étroites qu'en lutte libre au début (on ne s'échappe pas tout de suite) ; celle du
+        // dessous grandit de `parS` par seconde passée dessous.
+        largeur: { dessus: 0.12, dessous: 0.08, parS: 0.018 },
+        solPassif: { avertiS: 10, pointS: 6 }, choixIaS: 1.4,
+      },
+      // Les conseils (voyants des boutons) : la chance d'une attaque est « verte » à partir de `vert`, « orange » à partir de `orange`.
+      conseil: { vert: 0.55, orange: 0.36, bordM: 1.1 },
+      // L'ordinateur. `attaque`, `defense` : ses atouts (1 : comme le joueur ; une attaque réussit selon attaque de l'un / défense de
+      // l'autre ; plus tard, la carte du lutteur) ; `elan` : ses attaques partent plus lentement (lisibles) ; `attaqueS` : le temps
+      // entre deux attaques ; `prepare` : la part des attaques qu'il prépare ; `sol` : sa précision à la jauge.
+      niveaux: [
+        { nom: 'Niveau 1', attaque: 0.7, defense: 0.7, elan: 1.4, attaqueS: [3.5, 6], prepare: 0.25, sol: 0.3, distanceM: 1.9 },
+        { nom: 'Niveau 2', attaque: 1.1, defense: 1.08, elan: 1.2, attaqueS: [2.8, 4.8], prepare: 0.5, sol: 0.55, distanceM: 1.8 },
+        { nom: 'Niveau 3', attaque: 1.35, defense: 1.3, elan: 1.05, attaqueS: [2.2, 4], prepare: 0.7, sol: 0.75, distanceM: 1.7 },
+      ],
+    },
     // La sensation d'impact (lot 0, étape 3 ; src/moteur/impact.ts ; mêmes repères que le pack d'impact de l'arène,
     // orEmail.impact, et que combatChrono.ecran.impact) : à chaque instant fort d'un clip (`instants`, en secondes de
     // clip, par prise et par version), l'image se fige `arretMs`, l'écran tremble `secousseMs` (`secoussePx` au plus, en
@@ -4384,7 +4497,8 @@ export const REGLES = {
               { id: 'classe', titre: 'Classé', ecran: null as string | null, direct: false },
               // Entre amis : le duel éclair en ligne (salle à code, sans gain), écran de la discussion « Modes de combat 3D ».
               { id: 'amis', titre: 'Entre amis', ecran: null as string | null, direct: false, lance: 'duelEclair' },
-              { id: 'ordi', titre: 'Ordinateur', ecran: null as string | null, direct: false },
+              // Ordinateur : la lutte de plage contre un des personnages du sable, tiré au sort (src/page/ecrans/duel-plage.ts).
+              { id: 'ordi', titre: 'Ordinateur', ecran: null as string | null, direct: false, lance: 'duelPlage' },
             ] },
           { id: 'nexus-stand-cartes', nom: 'Combat de cartes', sur: 'Stand · Jeu de cartes', x: -23, z: -9, image: 'stand-cartes', chemin: 'cartes',
             texte: 'Le combat de cartes de WBC : contre un coach de ta division, un ami, ou l’ordinateur pour t’entraîner.', chiffres: [] as [string, string][],
@@ -4401,15 +4515,23 @@ export const REGLES = {
             modes: [{ id: 'd1', titre: 'Championnat', ecran: '#championnat' as string | null, direct: false }] },
           { id: 'nexus-stand-main-a-main', nom: 'Main à Main', sur: 'Bientôt · Lot 4', x: -23, z: 9, chemin: 'futur',
             texte: 'Le sumo, le laamb et les luttes à la ceinture, main à main. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
-          { id: 'nexus-stand-tapis-libre', nom: 'Tapis Libre', sur: 'Bientôt · Lot 5', x: -14, z: -23, chemin: 'futur',
-            texte: 'Le combat au chrono sur le tapis, aussi en ligne entre amis. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
+          // Le Tapis Libre (lot 5, sur main le 17/12/2026) : contre l'ordinateur, en lutte libre ou en Folkstyle. Ouvert à tous
+          // (Corentin, 17/12/2026). `reserve: true` sur un mode le réserverait à l'administrateur et à l'aperçu d'essai.
+          { id: 'nexus-stand-tapis-libre', nom: 'Tapis Libre', sur: 'Stand · Lutte en 3D', x: -14, z: -23, image: 'stand-tapis-libre', chemin: 'tapis',
+            texte: 'Déplace ton lutteur sur le tapis, prépare, attaque, lutte au sol. Contre l’ordinateur, téléphone à l’horizontale.', chiffres: [['2 × 3 min', 'lutte libre'], ['3', 'périodes en Folkstyle']] as [string, string][],
+            modes: [
+              { id: 'libre', titre: 'Lutte libre', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'libre' },
+              { id: 'folk', titre: 'Folkstyle', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'folk' },
+            ] },
           { id: 'nexus-stand-cine-lutte', nom: 'Ciné-Lutte', sur: 'Bientôt · Lot 6', x: 14, z: -23, chemin: 'futur',
             texte: 'Les combats des maîtres, au rythme du tambour. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
-          { id: 'nexus-socle-1', nom: 'Prochain mode', sur: 'Emplacement réservé', x: -15, z: 22, petit: true, chemin: 'futur',
-            texte: 'Un nouveau mode de combat prendra bientôt cette place.', chiffres: [] as [string, string][], modes: [] },
+          // Le Dojo (17/12/2026) : le duel éclair contre Malik, en lutte olympique, avec ses gains du jour (src/page/ecrans/malik-duel.ts).
+          { id: 'nexus-stand-dojo', nom: 'Dojo de Malik', sur: 'Stand · Duel éclair', x: -15, z: 22, image: 'stand-dojo', chemin: 'dojo',
+            texte: 'Malik t’attend pour un duel éclair en lutte olympique : 10 points d’écart ou 1 min 30. 25 pièces par victoire, 5 fois par jour.', chiffres: [['25', 'pièces'], ['5', 'par jour']] as [string, string][],
+            modes: [{ id: 'malik', titre: 'Contre Malik', ecran: null as string | null, direct: false, lance: 'duelMalik' }] },
           { id: 'nexus-socle-2', nom: 'Prochain mode', sur: 'Emplacement réservé', x: 15, z: 22, petit: true, chemin: 'futur',
             texte: 'Un nouveau mode de combat prendra bientôt cette place.', chiffres: [] as [string, string][], modes: [] },
-        ] as { id: string; nom: string; sur: string; x: number; z: number; vedette?: boolean; petit?: boolean; image?: string; chemin: string; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean; lance?: 'duelEclair' }[] }[],
+        ] as { id: string; nom: string; sur: string; x: number; z: number; vedette?: boolean; petit?: boolean; image?: string; chemin: string; texte: string; chiffres: [string, string][]; modes: { id: string; titre: string; ecran: string | null; direct: boolean; lance?: 'duelEclair' | 'duelPlage' | 'duelMalik' | 'tapisLibre'; arg?: string; reserve?: boolean }[] }[],
         // Les petits bâtiments du village (Corentin, 17/12/2026) : devant chacun, deux boutons, « Actions rapides » et
         // « Entrer ». Ses actions : les `essentiels` premières sont toujours proposées ; les autres reviennent dans les
         // actions rapides quand le joueur s'en est servi récemment (src/moteur/nexus-interieurs.ts). Dedans, une salle
@@ -4423,6 +4545,46 @@ export const REGLES = {
         // Le club clandestin (Corentin, 17/12/2026) : sous le village, par une trappe à l'écart (pas de chemin, pas de
         // flèche au panneau) ; en bas, la salle où se regroupent les équipes de joueurs.
         club: { id: 'nexus-trappe', nom: 'Trappe', x: 11, z: 42.5, l: 2.6, p: 2.6, h: 0.4, salle: 'nexus-salle-club' },
+        // Darius présente le Nexus (Corentin, 17/12/2026) : à la première arrivée, il accueille le joueur sur la place et propose une
+        // visite en 6 arrêts. Il parle dans sa bulle, au-dessus de sa tête (comme les personnages du monde) : à chaque arrêt, le
+        // joueur est posé et Darius vient se placer devant lui (`pres`). Il reste ensuite près du socle pour la refaire.
+        darius: {
+          id: 'nexus-darius', nom: 'Darius', x: 4.6, z: 3.4, modele: 'darius',
+          pres: { dx: -1.6, dz: -2.2 }, bulleMs: 120000, bulleBas: 196, // sa bulle, sous lui, s'arrête à `bulleBas` px du bas (au-dessus de ses boutons) // pendant la visite, il se tient là, devant le joueur ; sa bulle reste tant qu'on n'a pas touché « Suivant »
+          texte: 'Bienvenue dans le Nexus, Coach ! C’est le monde en ligne de WBC : chaque mode de combat a son stand. Tu veux que je te fasse visiter ?',
+          boutons: { visiter: 'Fais-moi visiter', plusTard: 'Plus tard', suivant: 'Suivant', fin: 'Merci, Darius' },
+          visite: [
+            { x: 0, z: 3.2, texte: 'Ici, c’est la place. Tu apparais sur ce socle à chaque connexion. Les lignes blanches au sol mènent partout : suis-en une, elle s’allume et te guide.' },
+            { x: -19.6, z: -10.6, texte: 'Sur la terrasse, les stands : le combat de cartes, le classement des coachs et la D1 par équipe. Touche un stand pour voir sa fiche et choisir ton mode.' },
+            { x: 0, z: -35.4, texte: 'Tout en haut, l’arène du Cercle de Poussière : le duel éclair, entre amis en ligne ou sur le sable contre l’ordinateur. Derrière, la route de lumière file vers les piliers.' },
+            { x: -13.2, z: -18.6, texte: 'Le Tapis Libre : tu déplaces ton lutteur sur tout le tapis, téléphone à l’horizontale. Et au sud de la terrasse, le Dojo de Malik t’attend pour un duel en lutte olympique.' },
+            { x: 0, z: 35.2, texte: 'En bas, le village : la Boutique, le Vestiaire et les Réglages. Devant chaque bâtiment, « Actions rapides » pour aller vite, ou « Entrer » pour visiter.' },
+            { x: 0, z: 3.2, texte: 'Les coachs que tu croises ici te défieront volontiers, chacun dans son mode. Et le Nexus cache quelques secrets… À toi de jouer !' },
+          ],
+        },
+        // Les coachs en ligne (Corentin, 17/12/2026) : cinq avatars de joueurs qui se promènent sur la place, chacun défie dans son
+        // mode. `defi` : le mode (duel éclair : `reglement`, `niveau` 0 à 2, `style` ; Tapis Libre : `mode`, `niveau` 0 à 2 ;
+        // cartes : l'écran). La première victoire du jour contre chacun rapporte `gain` pièces.
+        promeneurs: {
+          gain: 10,
+          liste: [
+            { id: 'nexus-kai', nom: 'Kaï_Sprawl', modele: 'aventurier-sport', x: -12.6, z: 4.2, bouton: 'Tapis Libre',
+              texte: 'Yo ! Je suis sur le Tapis Libre depuis ce matin. Tu me fais un combat de lutte libre ?', defi: { type: 'tapis', mode: 'libre', niveau: 1 } },
+            { id: 'nexus-lena', nom: 'Léna.Folk', modele: 'aventuriere-sport', x: 12.6, z: -4.2, bouton: 'Folkstyle',
+              texte: 'Salut ! Le Folkstyle, c’est ma spécialité : tout se joue au sol. On essaie ?', defi: { type: 'tapis', mode: 'folk', niveau: 0 } },
+            { id: 'nexus-sable', nom: 'SableNoir', modele: 'aventuriere-beach', x: 5.2, z: -13, bouton: 'Lutte de plage',
+              texte: 'Pieds nus ou rien. Trois points sur le sable, tu tiens le coup ?', defi: { type: 'duel', reglement: 'plage', niveau: 1, style: 'contreur' } },
+            { id: 'nexus-olymp', nom: 'Mat_Olymp', modele: 'aventurier', x: -5.2, z: 13, bouton: 'Duel olympique',
+              texte: 'Dix points d’écart ou une minute trente : la vraie lutte olympique. Je t’attends.', defi: { type: 'duel', reglement: 'olympique', niveau: 1, style: 'attaquant' } },
+            { id: 'nexus-deck', nom: 'Deck_Inès', modele: 'aventuriere', x: -14, z: -3, bouton: 'Combat de cartes',
+              texte: 'Moi, je préfère les cartes. Un combat rapide pour voir ta collection ?', defi: { type: 'cartes', ecran: '#rapide' } },
+          ] as { id: string; nom: string; modele: string; x: number; z: number; bouton: string; texte: string;
+            defi: { type: 'tapis'; mode: 'libre' | 'folk'; niveau: number } | { type: 'duel'; reglement: 'plage' | 'olympique'; niveau: number; style: 'attaquant' | 'contreur' | 'technicien' } | { type: 'cartes'; ecran: string } }[],
+          gagne: 'Bien joué ! Tu as gagné {n} pièces, la prime du jour.', dejaGagne: 'Bien joué ! (la prime de {nom} est déjà prise aujourd’hui)', perdu: 'Je t’ai eu cette fois ! Reviens quand tu veux.',
+        },
+        // Les robots d'entraînement : deux mannequins sur chaque tapis de la place, qui enchaînent les prises en boucle (les vraies
+        // animations des combats 3D). `pauseS` : la garde entre deux prises.
+        robots: { modeles: ['mannequin-rouge', 'mannequin-bleu'] as [string, string], prises: ['double-jambe', 'simple-jambe', 'tour-de-hanche', 'ceinture-arriere', 'souleve', 'sprawl'], garde: 'garde-base', pauseS: 1.4 },
         interieurs: {
           essentiels: 2, recents: 3, garder: 8, // garder : combien d'actions récentes la sauvegarde retient par bâtiment
           mots: {
@@ -4478,7 +4640,7 @@ export const REGLES = {
         chemins: {
           // Des lignes blanches continues (Corentin, 17/12/2026), toutes de la même couleur : plus larges vers les lieux
           // principaux (`principaux` : les stands de combat ouverts, l'arène, la porte du Hall), plus fines ailleurs.
-          couleur: 0xf4efe0, opacite: 0.5, largeur: { principal: 0.34, secondaire: 0.14 }, principaux: ['duel', 'cartes', 'classement', 'd1', 'hall'],
+          couleur: 0xf4efe0, opacite: 0.5, largeur: { principal: 0.34, secondaire: 0.14 }, principaux: ['duel', 'cartes', 'classement', 'd1', 'dojo', 'tapis', 'hall'],
           // La lumière qui court (Corentin, 17/12/2026) : quand le joueur est sur un chemin ou à moins de `distance` m, des
           // éclats blancs filent sur la ligne vers la destination, espacés de `ecart` m, à `vitesse` m/s ; la ligne passe à
           // `opaciteActive`.
@@ -4490,7 +4652,8 @@ export const REGLES = {
         billet: { titre: 'Carte d’accès', vol: 'NX 001', depart: 'WBC', nomDepart: 'Hall WBC', arrivee: 'NXS', nomArrivee: 'Nexus WBC', porte: 'Online', siege: 'Libre', mode: 'En ligne', glisse: 'Glisse pour te connecter', sous: 'Le monde des combats en ligne' },
         tampon: { id: 'nexus', code: 'NXS', court: 'Online' },
         teleportation: { texte: 'Connexion au Nexus…', sous: 'Transfert du coach {coach}', dureeMs: 2600, fonduMs: 700 },
-        textes: { voir: 'Voir', bientot: 'Bientôt', entrer: 'Entrer', bientotTexte: 'Ce mode arrive bientôt dans le Nexus.', hall: 'Hall', hallAide: 'Retourner au Hall' },
+        textes: {
+          malikRince: 'Malik a assez lutté pour aujourd’hui. Reviens demain au Dojo : il t’attendra.', voir: 'Voir', bientot: 'Bientôt', entrer: 'Entrer', bientotTexte: 'Ce mode arrive bientôt dans le Nexus.', hall: 'Hall', hallAide: 'Retourner au Hall' },
         // Le relief et le décor de la place (Corentin, 17/12/2026). La place est le disque où l'on marche
         // (REGLES.monde.rayonIle) : un filet d'or en fait le tour, puis les gradins (`gradins` : premier rayon, marches,
         // largeur et hauteur d'une marche). `estrade` : les marches sous chaque stand (la vedette en a une de plus).

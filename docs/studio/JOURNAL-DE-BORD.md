@@ -1177,3 +1177,184 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   Trouvé par l'essai automatique, qui lit maintenant aussi les erreurs de la console.
 - **Leçon (caméra dans une salle)** : une caméra de côté calculée pour la plage passe derrière les murs d'une salle. Angle plus large au
   club, et on a essayé les 4 sens de la salle en photo avant d'en garder un.
+
+### 17/12/2026 — Le Tapis Libre, étape 1 : la maquette (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Corentin a montré la vidéo d'un jeu mobile de lutte libre : on en reprend la façon de jouer (joystick, gestes en boutons, barre
+  d'équilibre), jamais le nom, l'écran, les images ni les textes. Ses choix sont dans `plan-combats-3d.md` (lot 5).
+- Fait en maquette privée, téléphone à l'horizontale : règles sans affichage (`tapis-libre.ts`), ordinateur à 3 niveaux
+  (`tapis-libre-ia.ts`), scène (`scene-tapis-libre.ts`), page (`outils/tapis-libre/`). Rien dans le jeu. Le duel éclair, le Hall et
+  l'ancien combat au chrono ne sont pas touchés ; `lutteurs3d.ts` est réutilisé tel quel.
+- **Compétence (jouer un seul corps d'un clip à deux)** : chaque lutteur se déplace seul, mais les gardes et les prises sont filmées à
+  deux. On prend le corps voulu du clip, on le pose sur le bassin du lutteur, tourné vers l'autre. Une prise qui part : son début
+  est joué par l'attaquant seul pendant l'élan, puis la scène à deux reprend au même instant, posée entre les deux (les règles et
+  la scène utilisent le même calcul : `placesScene`).
+- **Leçon (simuler avant de montrer), encore** : avec les premiers chiffres, un combat durait 1 min 30 ; le joueur qui ne fait que
+  des projections gagnait 78 % du temps ; celui qui fuit marquait des points de passivité à l'ordinateur qui lui courait après ;
+  celui qui n'attaque jamais faisait jeu égal au niveau 3. Dix joueurs simulés (`tapis-libre-robots.ts`) sont devenus des tests.
+- **Leçon (arbitre), encore** : la ceinture arrière filmée finit l'adversaire à plat ventre : 2 points, pas 4. Un test compare les
+  points de chaque prise à ce qu'on voit (le dos touche, ou non). Le tour de hanche contré fait tomber le marqueur le premier : pas joué.
+- **Leçon (caméra)** : fixe, l'un des deux finit devant l'autre et le cache. Elle tourne doucement autour d'eux pour les garder côte à
+  côte, sans jamais changer de côté ; le joystick se lit dans le sens de l'écran.
+- **Leçon (téléphone à l'horizontale)** : une page qui exige l'horizontale bloque le joueur si l'application ne tourne pas. Tenu
+  debout, tout l'écran est couché d'un quart de tour (taille et rotation posées par la page, doigt recalculé, fenêtres tournées à part).
+- Maquette : https://claude.ai/artifact/BqJsbDmLo5aBAstSDc2cw3.
+- **Point fragile** : le retournement et le relevé au sol n'ont pas de mouvement filmé (les deux corps roulent ensemble). À tourner.
+- **À décider par Corentin après l'essai iPhone** : l'arraché (celui qui lance touche le tapis du dos avant l'autre : 4 points
+  aujourd'hui, comme en lutte libre) ; la vitesse, la lisibilité des attaques, la taille des boutons.
+
+### 17/12/2026 — Le Tapis Libre, version 2 (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Essai de Corentin sur iPhone : on se déplace et les boutons répondent, mais « je me fais contrer ou bloquer à chaque fois » et le sol
+  n'était pas compris. Ses demandes et ses choix sont dans `plan-combats-3d.md` (lot 5) ; les règles dans le CAHIER (« Tapis Libre »).
+- **Erreur (réglage)** : une double jambe ne passait qu'une fois sur quatre sur un adversaire en équilibre, et rien à l'écran ne disait
+  qu'il fallait préparer. Les robots gagnaient parce qu'ils « savaient » ; un joueur qui découvre, non. **Réparation** : un robot
+  « débutant » et un robot « suit les conseils » sont devenus des tests (le débutant doit gagner au moins 3 fois sur 4 au niveau 1),
+  et l'écran dit quoi faire (voyants, bouton conseillé, phrase d'une ligne, adversaire qui brille).
+- **Leçon (interface)** : sept boutons et deux défenses à choisir en une demi-seconde, c'est trop pour une première partie. Trois
+  boutons dont le geste dépend de la distance, une défense automatique, et le même jeu en dessous : la profondeur reste (préparer,
+  enchaîner tirade de bras et ceinture arrière, gérer l'équilibre), la prise en main devient simple. La défense à la main est un réglage.
+- **Leçon (sol)** : deux boutons et une règle de moment cachée, personne ne comprend. Une jauge, un curseur, une zone dorée, un bouton.
+- **Leçon (jamais de téléportation)** : toute remise en place se joue (se relever, marcher, signe de l'arbitre), chrono arrêté. Un
+  test mesure qu'aucun lutteur ne saute d'une image à l'autre pendant un replacement.
+- **Compétence** : la marche des personnages du monde (`animations.ts`, `animateurDe`) sert aussi aux lutteurs et à l'arbitre ; on la
+  lance pendant la marche et on l'arrête pour rendre la main aux poses de lutte.
+- **Compétence** : les atouts (attaque, défense) d'un lutteur multiplient ses chances ; aujourd'hui le niveau de l'ordinateur, demain
+  la carte. L'ordinateur joue avec les mêmes boutons et la même défense que le joueur.
+- **Reste** : le premier combat guidé, quand Corentin aura validé ces commandes ; puis le Folkstyle.
+
+### 17/12/2026 — Le Tapis Libre, version 3 : le haut de l'écran (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Corentin valide la version 2 (« C'est très bien ! ») et demande de dégager la vue du tapis : la plaque du score au centre cachait le
+  combat. Fait : une **licence** par lutteur dans chaque coin (portrait, nom, endurance), son score accroché à côté, le chrono seul
+  au centre (avec la pause et l'état de la manche, sans « 10 points d'écart »), les **actions sous la licence** de celui qui les fait
+  (prise, points, « Raté », « Bloque ! »), les **infos du combat au milieu de l'écran**, un peu transparentes.
+- **Leçon (écran de combat)** : ce qui se lit d'un coup d'œil va dans les coins ; le milieu appartient aux lutteurs. Une info a une
+  place selon de qui elle parle (un lutteur : son coin ; le combat : le centre).
+- Les portraits existent déjà pour les deux modèles 3D (`public/ui/joueur-lutteur-sport.webp`, `public/createurs/rival/visage.webp`).
+
+### 17/12/2026 — Le Tapis Libre, version 4 : la défense pendant l'assaut et l'entraînement (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Demande de Corentin : les boutons Sprawl et Bloquer ne s'affichent que pendant un assaut de l'adversaire, feinte comprise ; si l'on
+  sprawle sur une feinte, l'autre peut passer dans le dos. Fait (`dos` dans les règles : la projection devient la ceinture arrière).
+  En échange, celui qui défend à la main ne mord plus « tout seul » à une feinte.
+- Le **premier combat guidé** est fait : dix étapes avec Cocoach, le partenaire attend, les gestes du joueur passent à coup sûr.
+  Les étapes et ce qui les valide sont des règles sans affichage (`tapis-libre-guide.ts`) : un test fait jouer un joueur qui suit la
+  bulle jusqu'au bout, un autre vérifie qu'un retournement raté ne bloque pas l'entraînement.
+- **Leçon (tutoriel)** : la bulle ne va pas sur les lutteurs. En bas au centre, entre le joystick et les boutons, elle ne cache rien ;
+  elle monte seulement quand la jauge du sol prend sa place.
+- **Leçon (test du tutoriel)** : le premier joueur simulé avançait « vers la droite » ; après un replacement les places étaient
+  inversées et il sortait du tapis. Se déplacer se dit toujours « vers l'autre », jamais « vers un côté de l'écran ».
+- **Reste** : l'essai de Corentin, sa décision sur l'arraché, les vidéos du sol, puis le Folkstyle.
+
+### 17/12/2026 — Le Tapis Libre, version 5 : les effets d'une prise réussie (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Corentin : « presque parfait » ; il veut des effets plus surprenants et plus travaillés quand une prise passe, d'après ce qui se fait
+  de mieux. Recherche : l'arrêt sur image à l'impact des jeux de combat (plus long pour un coup fort, les deux figés), les giclées de
+  peinture aux couleurs de l'attaquant de Street Fighter 6 (seulement quand ça réussit), le ralenti de cinéma d'UFC 5. Trois idées
+  proposées en QCM, les trois retenues, dosage gradué : l'arrêt doré, l'éclaboussure, le coup de projecteur.
+- **Compétence (arrêt sur image)** : la page n'avance plus le combat pendant l'arrêt, mais la scène continue de dessiner : les corps
+  restent figés (ils se lisent dans l'état du combat), les effets vivent (ils ont leur propre horloge).
+- **Leçon (dosage)** : le même grand effet partout s'use en trois prises. La force des effets est une règle (`niveauEffet`, testée),
+  ses chiffres sont dans `REGLES.combat3d.tapisLibre.effets` : on règle sans toucher au code.
+- **À faire un jour** : le son (un coup sourd à l'arrêt, une montée pour le projecteur) ; il pèse autant que l'image dans la sensation.
+
+### 17/12/2026 — Le Tapis Libre, version 6 : sans rayons de lumière
+
+- Corentin garde tous les effets de la version 5 sauf les rayons de lumière : la colonne autour du lutteur et le faisceau du
+  projecteur sont retirés. Seul l'avatar du lutteur s'illumine (or, rouge, bleu). **Leçon** : un effet qui entoure le lutteur le
+  cache ; ce qui doit briller, c'est lui.
+
+### 17/12/2026 — Le Tapis Libre, version 7 : le Folkstyle (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Le Folkstyle est jouable dans la maquette (choix sur l'accueil), avec les choix de Corentin (voir `plan-combats-3d.md`). Les mêmes
+  trois boutons et la même jauge : seules les règles changent, dans le même moteur (`mode`), et la lutte libre reste telle quelle
+  (ses tests n'ont pas bougé).
+- **Compétence (deux règlements, un moteur)** : ce qui diffère est rangé à part (les points, le sol, la fin de période, la sortie) ;
+  le reste est commun. Une période peut maintenant commencer au sol, et un replacement finir au sol.
+- **Erreur (simulation)** : au sol, les joueurs simulés touchaient « à l'entrée du curseur dans la zone » ; avec un pas de simulation
+  long, le toucher tombait au milieu de la zone, donc dans le cœur : douze renversements par combat, des scores de 30 à 25.
+  **Réparation** : ils visent ce qu'ils veulent d'après la place du curseur au pas suivant (`viseSol`), quelle que soit la longueur
+  du pas. **Leçon** : un joueur simulé ne doit pas dépendre du pas de la simulation ; sinon on règle le jeu pour un défaut de l'outil.
+- **Point fragile** : les scores du Folkstyle restent hauts (autour de 20 à 18 dans un combat serré) : il se passe quelque chose toutes
+  les 15 secondes. À régler avec Corentin après son essai (zones du sol, points). Attaquer les jambes sans réfléchir gagne encore
+  environ 1 fois sur 2 au niveau 2.
+- **Provisoire** : la position de l'arbitre et la bascule de la mise en danger n'ont pas de vidéo (fin de la ceinture arrière, corps
+  qui tournent ensemble). À tourner avec le retournement et le relevé.
+
+### 17/12/2026 — Le Tapis Libre rejoint main (version 0.131.1)
+
+- Corentin valide la version 7 (« C'est parfait ») et demande la fusion, pour l'intégrer depuis la discussion du Nexus. Rien ne change
+  pour les joueurs : les règles, la scène et la maquette sont dans le dépôt, sans porte dans le jeu.
+- Fusion de main avant la demande : trois conflits, tous dans des documents où deux discussions ajoutaient à la même place (cahier,
+  guide de style, journal). Les deux textes sont gardés. Aucun conflit dans le code.
+- **Pour la discussion du Nexus** : tout part de `src/moteur/tapis-libre.ts` (règles, `tapisNeuf({ mode })`, `avancer`),
+  `tapis-libre-ia.ts` (ordinateur), `tapis-libre-guide.ts` (entraînement), `src/monde/scene-tapis-libre.ts` (`lancerTapisLibre`) ;
+  la page de la maquette (`outils/tapis-libre/main.ts`, `style.css`, `index.html`) montre comment les relier à un écran.
+  L'écran se joue à l'horizontale ; tenu debout, la page se couche d'un quart de tour (`orienter`).
+
+
+### 17/12/2026 — Nexus : les nouveaux modes branchés (discussion « Carte du mode Online »)
+- Stand « Dojo de Malik » (à la place du socle réservé sud-ouest) : le duel éclair contre Malik, mêmes gains (25 pièces, 5 par jour) ;
+  s'il a assez lutté, une petite fenêtre le dit. Cercle de Poussière, « Ordinateur » : la lutte de plage contre un des trois
+  personnages du sable, tiré au sort (hasard du jeu). Le stand Tapis Libre lance le vrai Tapis Libre (lutte libre ou Folkstyle),
+  réservé à l'administrateur et à l'aperçu (`reserve` dans la config) tant que Corentin ne l'ouvre pas.
+- **Pour la discussion Tapis Libre** : l'écran et sa logique ont quitté la maquette pour `src/page/tapis-libre/` (`gabarit.ts`,
+  `jeu.ts` : `demarrerTapisLibre(page, { scene, mode, quitter })`, `tapis-libre.css` rangé sous `.tl`). `outils/tapis-libre/main.ts`
+  ne fait plus que poser l'écran et lancer ; `style.css` n'y garde que la page. Toute modification de l'écran se fait désormais dans
+  `src/page/tapis-libre/` : la maquette et le jeu suivent ensemble. Le jeu charge la scène par le module 3D (`scene.ts` réexporte
+  `lancerTapisLibre`).
+- À faire : les illustrations des stands Dojo et Tapis Libre (page Pièces à joindre, 2 nouvelles fiches) ; « Retour au club » reste
+  écrit sur le bouton du duel de Malik quand on vient du Nexus (fichier de la discussion des combats 3D).
+- Suite (Corentin) : le Tapis Libre est ouvert à tous les joueurs ; l'illustration du stand Dojo est intégrée (public/ui/nexus/stand-dojo.webp).
+  Celle du Tapis Libre viendra de Corentin (fiche sur la page Pièces à joindre).
+
+### 17/12/2026 — Nexus : Darius, les coachs en ligne, les robots (discussion « Carte du mode Online »)
+- Darius accueille le joueur à sa première arrivée (`nexusAccueil` dans la sauvegarde) et propose une visite en 6 arrêts ; il reste
+  près du socle pour la refaire. Cinq coachs en ligne (avatars de joueur, pseudos) se promènent sur la place : Tapis Libre (libre,
+  Folkstyle), duel éclair (plage, olympique), combat de cartes ; la première victoire du jour contre chacun rapporte 10 pièces
+  (`nexusPrimes`). Deux mannequins par tapis enchaînent les prises en boucle (vraies animations des combats 3D).
+- Le Tapis Libre accepte un adversaire choisi (`nom`, `niveau`, `fin` dans `demarrerTapisLibre`) : modèle 3D, licence, prime.
+- Les modèles des personnages du Nexus sont rangés avec eux (`modelePrevu` les lit dans REGLES.hall.online.nexus).
+- Retours de Corentin (même jour) : les coachs n'apparaissaient pas (le dessin du Nexus ne posait pas ses personnages : seule leur
+  étiquette s'affichait ; corrigé dans `construireNexus`, comme sur les îles). Darius parle maintenant dans sa bulle, au-dessus de sa
+  tête, et vient se placer devant le joueur à chaque arrêt (`amener` dans la scène) ; ses boutons sont une petite barre en bas.
+- Appris : un nouveau décor (`decor: 'nexus'`) doit dessiner lui-même ses personnages ; vérifier en 3D qu'un personnage ajouté a
+  bien son corps, pas seulement son étiquette.
+- Visite de Darius : les autres boutons sont cachés pendant la visite (rien ne couvre sa bulle) et reviennent à la fin (classes
+  `monde-visite` et `nexus-visite`, nexus.css).
+- Visite de Darius : sa bulle passe sous lui, à hauteur de la taille, la pointe vers le haut, texte en 14 px (`dire(…, dessous)`) :
+  le centre et le haut de l'écran restent libres pour voir ce qu'il montre.
+### 17/12/2026 — Fusion : tri et filtres (signalement de Mathis)
+
+- Mathis (Android, 10/12) n'arrivait pas à classer ses cartes dans la Fusion. **Constat** : il y a deux écrans Fusion, l'ancienne
+  page (`#fusion`, ouverte par les quêtes et l'histoire) et la Forge du monde (présentoir « fusion ») ; aucun n'avait de filtre.
+- Choix de Corentin (QCM) : filtres sur **les deux** écrans ; rareté actuelle, série, recherche par nom ; **« Tout fusionner »
+  ne fusionne que les cartes filtrées** (et le dit) ; la Forge montre aussi les cartes **New York** (oubliées).
+- Logique sans affichage : `src/page/fusion-filtres.ts` (tests `tests/fusion-filtres.test.ts`). L'ordre et les noms des séries
+  des filtres vivent maintenant dans `src/page/series.ts` (`SERIES_ORDRE`, `NOM_SERIE_FILTRE`), partagés avec Ma collection et
+  Mon équipe. Le présentoir sait afficher un champ de recherche (`recherche`, `chercher`) et rester ouvert quand les filtres ne
+  laissent rien (`videFiltres`). Guide de style : le champ de recherche (§ 5).
+- **Erreur réparée** : dans la Forge, la recherche se validait deux fois (en redessinant, le champ retiré perdait le focus et
+  relançait « change ») : « Oups, un problème ». **Leçon** : un champ qui redessine sa fenêtre ne doit réagir qu'une fois.
+- **Leçon (petit écran)** : sur iPhone (390 × 664), deux rangées de filtres + la recherche écrasaient les rangées et cachaient le bas
+  de la carte : rangées en `flex: none`, carte qui rétrécit avec la hauteur de l'écran. Vérifier aussi 664 px de haut, pas
+  seulement la largeur.
+- Aperçu à essayer : https://claude.ai/artifact/Lst7vHXjXMSnx4UkFYYdi5 (partie fictive avec des cartes de chaque série).
+- Séance iPhone (5 min) : Forge → filtre Rare, puis Noël, chercher un nom avec accent sans l'accent, effacer (✕), « Tout
+  fusionner » avec un filtre ; l'ancienne page Fusion (Quêtes → « Aller à la Fusion ») : les mêmes filtres.
+
+### 17/12/2026 — Tapis Libre : le son, et les dernières décisions
+
+- QCM de Corentin : l'arraché reste à 4 points ; le Folkstyle n'est pas réglé pour l'instant ; les gestes au sol seront filmés (fiche de
+  tournage dans `docs/monde-ouvert/plan-combats-3d.md`, lot 5) ; le son = sifflet, impacts et chutes, public, musique selon le réglage.
+- **Compétence** : le son d'un mode se branche sans rien inventer. Les règles disent quoi jouer (`src/moteur/tapis-libre-sons.ts`,
+  testées), la page appelle `jouer` (`src/page/son.ts`), et la musique vient du chef d'orchestre : il suffit que l'écran porte une classe
+  de combat (`.tl.tl-combat`, ajoutée à `COMBAT` dans `src/page/orchestre.ts`) et la retire à la fin. Le réglage « Musique » existait déjà.
+- **Point fragile** : le sifflet et le public sont fabriqués par le navigateur (sons d'arcade ajoutés à `son.ts`). De vrais fichiers
+  `public/sons/sifflet.mp3` et `foule.mp3` les remplaceront dès qu'ils existent : les ajouter à `REGLES.son.effets` et au test de `son.ts`.
+- Fichiers partagés touchés (ajouts seulement) : `src/page/son.ts` (2 sons), `src/page/orchestre.ts` (1 sélecteur), `src/page/tapis-libre/jeu.ts`.
+- Séance iPhone (5 min) : Nexus → stand du Tapis Libre → un combat avec le son du téléphone activé : le sifflet au départ et aux sorties,
+  le bruit des prises, le public sur une prise à 4 points, la musique ; couper « Musique » dans les réglages et vérifier qu'elle se tait
+  mais que les bruitages restent ; gagner un combat pour entendre la fanfare.
+

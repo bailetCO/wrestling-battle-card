@@ -12,7 +12,8 @@ import { niveauFondu, refermerBoucle, transition, type Piste } from '../moteur/a
 export type NomSon =
   | 'clic' | 'action' | 'marque' | 'encaisse' | 'bloque' | 'rate' | 'periode' | 'alerte'
   | 'tombe' | 'victoire' | 'defaite' | 'niveau' | 'palier'
-  | 'booster' | 'gain' | 'pop' | 'commune' | 'rare' | 'epique' | 'legendaire' | 'champion';
+  | 'booster' | 'gain' | 'pop' | 'commune' | 'rare' | 'epique' | 'legendaire' | 'champion'
+  | 'sifflet' | 'foule'; // le Tapis Libre (17/12/2026) : sons fabriqués par le navigateur, en attendant de vrais fichiers
 
 export type NomVibration = 'marque' | 'encaisse' | 'tombe' | 'victoire' | 'defaite' | 'carteRare';
 
@@ -267,6 +268,10 @@ const SONS: Record<NomSon, (Note | Bruit)[]> = {
   gain: [{ f: NOTE(88), t: 0, d: 0.06, forme: 'square', v: 0.15 }, { f: NOTE(93), t: 0.07, d: 0.18, forme: 'square', v: 0.15 }],
   // Bulle de réaction (audit du 05/12/2026, fiche 6) : un petit « pop » court et doux.
   pop: [{ f: 420, t: 0, d: 0.07, forme: 'sine', v: 0.22, vers: 900 }],
+  // Le sifflet de l'arbitre : deux notes aiguës très proches qui battent (la bille), un souffle par-dessus.
+  sifflet: [{ f: 2850, t: 0, d: 0.34, forme: 'sine', v: 0.2 }, { f: 2910, t: 0, d: 0.34, forme: 'sine', v: 0.16 }, { bruit: true, t: 0, d: 0.3, v: 0.05, filtre: 6000 }],
+  // Le public : une clameur qui monte puis retombe (souffles graves et médiums superposés).
+  foule: [{ bruit: true, t: 0, d: 1.3, v: 0.16, filtre: 900 }, { bruit: true, t: 0.12, d: 1.0, v: 0.12, filtre: 1800 }, { bruit: true, t: 0.3, d: 0.7, v: 0.07, filtre: 3200 }],
   commune: [{ f: NOTE(79), t: 0, d: 0.15, forme: 'triangle', v: 0.2 }],
   rare: [...arpege(79, [0, 7], 0.08, 0.2, 'triangle', 0.22)],
   epique: [...arpege(76, [0, 4, 7, 11], 0.07, 0.25, 'triangle', 0.22)],

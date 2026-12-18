@@ -144,7 +144,9 @@ export type ActionMonde = 'visiteMonde' | 'metro' | 'areneDefi' | 'areneEquipe' 
   | 'toit' | 'equipementQuete' | 'equipementSkin'
   // Le Nexus WBC (16/12/2026) : la fiche d'un stand (`arg` : le stand). Ses bâtiments (17/12/2026) : les actions rapides
   // et l'entrée dans la salle (`arg` : le bâtiment), la liste des skins du joueur.
-  | 'nexus' | 'nexusRapide' | 'nexusEntrer' | 'nexusSkins';
+  | 'nexus' | 'nexusRapide' | 'nexusEntrer' | 'nexusSkins'
+  // Darius et les coachs en ligne du Nexus (17/12/2026) : un arrêt de la visite (`arg` : son rang), un défi (`arg` : le coach).
+  | 'nexusVisite' | 'nexusDefi';
 // `tuto` : avec l'action « tuto », le tutoriel court à ouvrir (École des lutteurs).
 // `arg` : la précision d'une action (le rang d'une réponse ou d'une leçon de l'arbitre).
 export interface Choix { nom: string; ecran?: string; partie?: string; action?: ActionMonde; evenement?: string; tuto?: string; arg?: string }

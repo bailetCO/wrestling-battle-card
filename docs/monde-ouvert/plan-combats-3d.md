@@ -248,6 +248,55 @@ outils/apercu-jeu/essai-malik.mjs`.
   marche dans la version de test qu'après la publication du soir.
 - Puis la lutte au sol (ta demande du 09/12) et le folkstyle « dessus / dessous ».
 
+**17/12/2026 : nouvelle direction pour le Tapis Libre** (discussion « Nouveau mode : combat libre sur le tapis », branche
+`claude/mode-tapis-libre`). Corentin a envoyé la vidéo d'un jeu mobile de lutte libre : on en reprend la façon de jouer (joystick,
+boutons de gestes, barre d'équilibre), à notre façon, sans rien copier. Ses choix (QCM) : téléphone à l'horizontale ; nom « Tapis
+Libre » ; les 7 gestes de la vidéo plus nos prises filmées, tous ouverts pour tester (ensuite : le type du lutteur ouvre des gestes,
+son niveau augmente ses chances) ; règles de la vraie lutte libre, Folkstyle à l'étape 2 ; lutte au sol, endurance, Grande Prise,
+ralenti sur les chutes, scènes 20 % plus rapides, bras levé puis scène du gagnant et du perdant.
+Étape 1 faite : maquette privée (https://claude.ai/artifact/BqJsbDmLo5aBAstSDc2cw3, même lien à chaque version ; `outils/tapis-libre/`,
+`node outils/tapis-libre/construire.mjs`, on ne publie que les fichiers utiles : le script, le style, les 6 modèles de la salle et les prises jouées), règles `src/moteur/tapis-libre.ts`,
+scène `src/monde/scene-tapis-libre.ts`, `tests/tapis-libre.test.ts`. L'ancien combat au chrono (`combat-chrono.ts`,
+`combat-tapis.ts`) n'est pas touché. Règles : CAHIER, « Tapis Libre ». À filmer un jour : le retournement et le relevé au sol.
+
+**17/12/2026, version 2 après l'essai iPhone de Corentin.** Ses retours : un pied hors du cercle rouge = 1 point ; jamais de
+téléportation (retour au centre en marchant, chrono arrêté, l'arbitre fait signe) ; l'arbitre toujours visible, au fond ; il se faisait
+bloquer à chaque fois et ne comprenait pas le sol ; il veut des voyants, des couleurs, des éclats sur le lutteur. Ses choix (QCM) :
+défense automatique, avec un réglage « À la main » à deux boutons guidés pour les experts ; trois gros boutons (Jambes, Projection,
+Pré-action : feinte de loin, tirade de bras de près, tête claquée au contact) ; jauge à viser au sol ; un premier combat guidé,
+l'adversaire qui brille, un conseil en une ligne. Tout est fait dans la maquette, sauf le **premier combat guidé** (étape suivante,
+quand ces commandes seront validées). Ensuite : le Folkstyle.
+
+**17/12/2026, versions 3 et 4.** Version 3 (validée : « C'est pas mal ») : le haut de l'écran en licences dans les coins, chrono seul
+au centre, actions sous la licence, infos du combat au milieu. Version 4, à sa demande : les boutons de défense à la main n'apparaissent
+que pendant un assaut de l'adversaire, feinte comprise, et sprawler sur une feinte offre son dos (ceinture arrière) ; puis le **premier
+combat guidé** (l'entraînement en dix étapes avec Cocoach, `src/moteur/tapis-libre-guide.ts`). Ensuite : le Folkstyle.
+
+**17/12/2026, versions 5 à 7.** Versions 5 et 6 : les effets d'une prise réussie, gradués (l'arrêt doré, l'éclaboussure, le coup de
+projecteur), puis sans rayons de lumière (seul l'avatar du lutteur s'illumine). Version 7 : le **Folkstyle** (choix de Corentin en
+QCM : périodes courtes 1 min 30 / 1 min / 1 min ; sol complet : échappement 1, renversement 2, mise en danger 2-3-4, temps de
+contrôle ; tirage au sort pour le choix de la position ; toute amenée à 3 points, la projection met tout de suite en danger). Dans le
+même moteur (`mode: 'folk'`), chiffres dans `REGLES.combat3d.tapisLibre.folk`. Ensuite : les cartes, le monde, le son, le jeu en ligne.
+
+### Fiche de tournage : les gestes au sol du Tapis Libre (17/12/2026, à filmer par Corentin)
+
+Mêmes conditions qu'au lot 1 : deux téléphones en même temps (un de profil, un de face), sur le tapis, **celui qui agit est en blanc**,
+l'autre en rouge. Pour chaque prise : rester immobile 2 secondes, faire le geste, tenir la fin 2 secondes. Une vidéo par ligne, les
+versions à la suite dans la même vidéo, en annonçant la version à voix haute.
+
+| N° | Geste | Qui est en blanc | Versions à filmer |
+|---|---|---|---|
+| 1 | **Position de l'arbitre** (départ du Folkstyle) | celui du dessus | la mise en place (le dessous à quatre pattes, le dessus se place), 3 s immobiles, puis le départ au sifflet |
+| 2 | **Relevé** (échappée) | celui du dessous | réussi (il se relève et fait face) ; retenu (le dessus le ramène au sol) |
+| 3 | **Retournement** (renversement) | celui du dessous | réussi (il passe dessus) ; raté (le dessus garde le contrôle) |
+| 4 | **Bascule** (lutte libre, 2 points) | celui du dessus | réussie (le dos de l'autre passe face au tapis) ; bloquée (le dessous s'aplatit) |
+| 5 | **Mise en danger tenue** | celui du dessus | tenue 5 secondes dos au tapis ; puis le dessous se dégage (pont, retour à plat ventre) |
+| 6 | **Tombé** | celui du dessus | les deux épaules au tapis, tenues 2 secondes |
+| 7 | **L'arbitre relève les lutteurs** | les deux | du sol, les deux se relèvent et se remettent en garde face à face |
+
+Ensuite : déposer les vidéos dans le même dossier que celles du lot 1 et dire « vidéos du sol prêtes ». Même méthode qu'au lot 1 pour
+les passer en 3D (`outils/clips/`). En attendant, le jeu garde les gestes provisoires.
+
 ## Lot 6 · Idée 5, Ciné-Lutte au tambour (5 à 7 soirées, plus la fabrication) : les combats des maîtres
 
 - On commence par une seule branche : le maître de laamb à Dakar, avec sa boucle de garde, 2 prises en 3 versions et le sabar.

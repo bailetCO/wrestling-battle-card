@@ -2,24 +2,26 @@
 // du mode (sur-titre or, nom, étiquette, cases de chiffres, texte), un seul bloc de choix du mode, puis le bouton
 // d'action or. Règles : src/moteur/nexus.ts ; styles : src/page/nexus.css. Un mode « Bientôt » est grisé et n'ouvre rien.
 import { REGLES } from '../../moteur/config';
-import { imageStand, lancementNexus, modeDeDepart, modesDuStand, standNexus, standOuvert } from '../../moteur/nexus';
+import { imageStand, lancementNexus, modeDeDepart, modesDuStand, standNexus, standOuvert, type Lancement } from '../../moteur/nexus';
 
 const IMG = import.meta.env?.BASE_URL ?? './';
 import { echap } from './commun';
 
 export interface ActionsFiche {
   /** Ouvrir l'écran du mode choisi (`direct` : le classé cherche tout de suite un adversaire). */
-  lancer: (l: { ecran: string; direct: boolean; titre: string; lance?: 'duelEclair' }) => void;
+  lancer: (l: { ecran: string; direct: boolean; titre: string; lance?: Lancement; arg?: string }) => void;
+  /** L'administrateur ou l'aperçu d'essai : les modes réservés sont ouverts. */
+  admin?: boolean;
   fermer: () => void;
   son: (quoi: 'clic' | 'pop') => void;
 }
 
 /** Le contenu de la fiche, pour le mode choisi. */
-export function htmlFicheNexus(standId: string, choisi: string | null): string {
+export function htmlFicheNexus(standId: string, choisi: string | null, admin = false): string {
   const s = standNexus(standId);
   if (!s) return '';
-  const T = REGLES.hall.online.nexus.textes, modes = modesDuStand(standId), ouvert = standOuvert(standId);
-  const pret = !!(choisi && lancementNexus(standId, choisi));
+  const T = REGLES.hall.online.nexus.textes, modes = modesDuStand(standId, admin), ouvert = standOuvert(standId, admin);
+  const pret = !!(choisi && lancementNexus(standId, choisi, admin));
   return `<div class="nx-lisere" aria-hidden="true"></div>
     <button type="button" class="nx-croix" data-nx-fermer aria-label="Fermer">✕</button>
     ${imageStand(standId) ? `<img class="nx-image" src="${IMG}ui/nexus/${echap(imageStand(standId)!)}.webp" alt="">` : ''}
@@ -43,14 +45,15 @@ export function ouvrirFicheNexus(parent: HTMLElement, standId: string, a: Action
   fiche.setAttribute('role', 'dialog');
   fiche.setAttribute('aria-label', s.nom);
   voile.append(fiche);
-  let choisi = modeDeDepart(standId);
+  const admin = !!a.admin;
+  let choisi = modeDeDepart(standId, admin);
   const fermer = () => { voile.remove(); a.fermer(); };
   const dessiner = () => {
-    fiche.innerHTML = htmlFicheNexus(standId, choisi);
+    fiche.innerHTML = htmlFicheNexus(standId, choisi, admin);
     fiche.querySelector('[data-nx-fermer]')?.addEventListener('click', () => { a.son('clic'); fermer(); });
     fiche.querySelectorAll<HTMLElement>('[data-nx-mode]').forEach((b) => b.addEventListener('click', () => { a.son('clic'); choisi = b.dataset.nxMode ?? choisi; dessiner(); }));
     fiche.querySelector('[data-nx-entrer]')?.addEventListener('click', () => {
-      const l = choisi ? lancementNexus(standId, choisi) : null;
+      const l = choisi ? lancementNexus(standId, choisi, admin) : null;
       if (!l) return; // « Bientôt » : rien ne s'ouvre
       a.son('pop');
       voile.remove();
