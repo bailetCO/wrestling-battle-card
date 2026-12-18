@@ -177,3 +177,19 @@ barres plates (le joueur en orange, la finale en blanc). Robot : 20 écrans × 2
 parmi ceux **débloqués par le créateur de la salle** ; le classé avec son personnage **en lutte olympique** ; classement, quêtes
 (histoire Argent, Or, Entre amis ; quête du jour ; événements Noël, Néméa, Beach, pôle) et invitations comptent alors le nouveau
 combat ; les choix de cartes (« Avec nos collections », « Cartes de base ») disparaissent ce jour-là, en une fois.
+
+**Famille Combat de cartes (18/12/2026, branche `claude/prime-time-combat-cartes`)** : Corentin a d'abord choisi « ne pas y
+toucher », puis s'est ravisé : **le combat de cartes se couche, au style Prime Time** (maquette validée :
+https://claude.ai/artifact/SGXNh3TA6ZMweLjyEZeBU4). En haut les coins (coach, score) et le tour, les jauges dessous ; à gauche
+les cartes (puis le résultat du tour) et « Choisis ton action » ; à droite les actions. Partout couché ; repeint seulement hors
+du monde du mode histoire (là, Or & Émail). Écrans de choix (Entraînement, Carrière) et fin de combat couchés aussi.
+Contrôlé au robot sur 390×844 (debout, couché par le jeu), 667×375, 844×390 et 932×430, plus un combat rapide joué jusqu'au
+bout. Corrigés au passage (retours iPhone) : la tuile Aventure du menu (titre sous les étiquettes) et la carte de Mon lutteur
+(rognée en bas). Reste : la salle d'attente entre amis (`S.mode === 'ligne'`) et le combat dans le monde, à voir sur iPhone.
+
+**Famille Compte et aide (18/12/2026, branche `claude/prime-time-compte-aide`)** : profil (statistiques, badges, bouton du
+compte), Règles (bandeaux droits au liseré rouge, bleu, orange), bulle de Darius (tutoriel, histoire), support, mentions
+légales et tableau de bord repeints. Robot : 29 écrans × 2 sens, rien de coupé. **Toutes les familles de l'étape D sont
+faites.** Restent hors robot, à voir sur iPhone : salle d'attente entre amis, combat dans le monde, Tournoi de Noël, D1,
+pôle ouvert, tableau de bord avec ses données.
+

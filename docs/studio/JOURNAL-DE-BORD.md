@@ -1765,3 +1765,154 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   8 min de film, sans remplir le disque ; (2) vérifier chaque repère de pause contre les vraies pauses de la voix avant
   de construire (deux repères visaient une pause inexistante) ; (3) images de référence sans chiffres ni lettres (le
   podium « 1 2 3 » écarté) ; (4) `tail -1` sur plusieurs fichiers échoue et fait croire à un rendu raté : lire les journaux.
+
+### 18/12/2026 (nuit) · Studio WATW : épisode 1, montage v2 (corrections de Corentin)
+- Escalier des podiums plus vivant : médailles de bronze qui tombent et rebondissent dans les marches, vignettes de
+  Coco à 12, 13 et 14 ans, cartable (« en 5e »), médailles d'argent et d'or grisées avec « ? » sur les marches vides.
+  9 badges ChatGPT via JARVIS (lot 58, 0 crédit). Modèle Vox 16:9 : classes `chute` et `pop` dans les schémas.
+- Carte : minibus pour la boucle d'Europe, ferry (avec le minibus à bord) d'Ancône à la Grèce, par la mer (`arcBas`).
+- L'avatar parle : Higgsfield Intone (84 crédits, accord de Corentin), une seule prise pour les deux phrases,
+  coupée dans le grand silence et jouée en images à 30 i/s (`preparer_avatar.py`).
+- Titres superposés corrigés (plaque du club de Nice, tampon RÉTABLI).
+- Leçons : (1) un commentaire ajouté en fin de ligne JS avait avalé l'instruction suivante (le véhicule ne
+  disparaissait plus) : toujours aller à la ligne après un commentaire `//` ; (2) une animation qui démarre au repère
+  de la dernière phrase d'un plan finit trop tard (le modèle ajoute 0,5 s) : avancer le repère ; (3) rendre en
+  morceaux : ce qui n'attend pas d'images tourne pendant que JARVIS génère, le reste est rendu à l'arrivée.
+
+### 18/12/2026 — Prime Time partout, famille Combat de cartes : le combat se couche
+- Corentin a répondu « ne pas y toucher », puis s'est ravisé : le combat de cartes passe à l'horizontale. Maquette faite **sur
+  le vrai écran** (une mise en page d'essai posée au robot sur un combat réel), validée telle quelle.
+- **Technique** : un écran couché a ses unités vw et vh inversées ; les tailles du combat se règlent en unités du <main>
+  (container-type : size, cqw / cqh), et les petits écrans par des container queries.
+- Retours iPhone de Corentin corrigés au passage : tuile Aventure du menu (le titre sur deux lignes passait sous les
+  étiquettes), carte de Mon lutteur rognée (sa largeur suit maintenant la hauteur visible).
+
+### 18/12/2026 — Prime Time partout, étape D terminée (toutes les familles) ; séance iPhone
+- Familles faites dans la journée : Collection, Progression, Ensemble, Compétitions, Combat de cartes (le combat lui-même
+  couché), Compte et aide. Chaque famille : photos au robot, repeint, puis contrôle « rien de coupé » (descendre tout en bas,
+  largeur, téléphone dans les deux sens) : 29 écrans × 2 sens à la fin.
+- Demande de Corentin à garder : **aucun élément coupé ou caché à cause du mode horizontal**. Le robot `bas.mjs` (scratchpad)
+  est la vérification ; elle ne voit pas ce qui demande le serveur.
+- **Séance iPhone (10 minutes)**, dans la version de test :
+  1. Menu : la tuile Aventure (titre, « Reprendre », « Tous les modes ») ; toucher chaque tuile.
+  2. Lancer un Entraînement, jouer 3 tours téléphone debout, puis couché ; ouvrir « Détails » et la bulle « ? ».
+  3. Finir le combat : la fin de combat et l'ouverture des récompenses.
+  4. Mon lutteur : la carte entière ; faire défiler la colonne de droite au doigt.
+  5. Collection : faire glisser les pages de 12 cartes ; ouvrir une carte.
+  6. Quêtes, Pass, Classement, Tournois : descendre jusqu'en bas de chaque page au doigt.
+  7. Combat entre amis : créer une salle (la salle d'attente n'a pas été vue au robot).
+  8. Tournoi de Noël et D1 par équipe (demandent le serveur) ; le pôle ouvert.
+  9. Tableau de bord avec ses vraies données.
+
+
+### 18/12/2026 — Tapis Libre : le style Réflexe, étape 1 (le combat debout)
+
+- Demande venue de la discussion « Prime Time partout » : un nouveau système de combat d'après l'analyse d'un jeu de référence
+  (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`). Choix de Corentin par QCM : troisième style à côté, 8 boutons, endurance, Grande Prise et
+  conseil gardés, sol en option, combat debout d'abord.
+- **Façon de faire** : le style est un `Mode` de plus (`'reflexe'`) dans `src/moteur/tapis-libre.ts`, pas un second moteur. Tout ce qui
+  le distingue est gardé derrière `e.mode === 'reflexe'` et chiffré dans `REGLES.combat3d.tapisLibre.reflexe`. Les 71 tests de la lutte
+  libre et du Folkstyle passent sans retouche.
+- **Erreur évitée** : une prise nouvelle (la cheville) ajoutée à `C.attaques` aurait cassé les tests qui parcourent `ATTAQUES` (chaque
+  prise doit avoir ses scènes filmées). Elle vit dans `reflexe.attaques`, avec `reflexe.clips` pour la scène jouée en attendant ; les
+  écrans passent par `attaqueDe(id)` au lieu de lire `C.attaques`.
+- **Ce que les robots ont appris** : avec des élans plus longs, attaquer sans arrêt était la meilleure défense (l'attaque de l'autre
+  n'avait jamais le temps de partir : 100 % de victoires). Réparation : une attaque arrêtée laisse l'attaquant ouvert et sans attaque
+  1,9 s (`repli` : il peut défendre), et l'ordinateur punit. La défense parfaite ne donne pas de point : un mur qui ne fait que
+  défendre gagnait 80 % au niveau 3 avec des contres à 2 points.
+- **Point fragile** : la cheville répétée gagne encore 60 % au niveau 2 (30 combats) ; un débutant fait jeu égal au niveau 1. À revoir
+  avec les 13 niveaux (étape 4). La cheville et la main posée n'ont pas de prise filmée.
+- Séance iPhone (10 min), maquette 8 : choisir « Réflexe » ; le compte à rebours ; toucher Projection de loin (« Trop loin ») ;
+  Feinte puis Double jambe quand sa barre est rouge ; attendre son attaque et toucher Sprawl au signal « Maintenant » ; toucher Sprawl
+  trop tôt exprès (« Trop tôt ») ; attaquer deux fois de suite (la 2e ne part pas : attaque arrêtée) ; les 8 boutons tombent-ils
+  bien sous le pouce ? ; vérifier que Lutte libre et Folkstyle n'ont pas changé.
+- **Retour iPhone de Corentin (18/12)** : il veut les boutons disposés comme dans le jeu étudié (en arc autour du pouce), fait ; et le
+  chrono et les fiches étaient trop bas, téléphone tenu debout. **Erreur trouvée** : la page couchée d'un quart de tour gardait
+  `env(safe-area-inset-top)` pour le haut du jeu, alors que le haut du jeu est alors le bord DROIT du téléphone ; dans l'application,
+  cette marge vaut la hauteur de sa barre (une centaine de pixels). Réparation : `--t`, qui vaut `safe-area-inset-right` quand la page
+  est couchée (`html.couche .tl`). Non vérifiable au robot (pas de marge de sécurité en navigateur de test) : à confirmer sur l'iPhone.
+- **Deuxième retour de Corentin (18/12)** : le haut de l'écran est bien recalé (confirmé sur sa capture). Il fixe lui-même les huit
+  boutons : Impact 2 jambes, Sprawl, Single leg, Contrôle jambe, Matraquage, Feinte, Contrôle nuque, Hanché ; joystick fixe. QCM : le
+  Contrôle nuque défend aussi le Hanché ; la barre d'équilibre ralentit le sprawl ; le bouton Hanché lance toujours le hanché, les
+  autres prises se débloqueront avec le niveau du joueur (même action, autre animation).
+- **Changement de règle** : dans ce style, une attaque passe si l'autre ne l'a pas défendue (plus de tirage de chance pour
+  l'attaquant). L'ordinateur défend selon `chanceDefenseAuto`. La cheville disparaît (remplacée par le Contrôle jambe, qui ne marque pas).
+- **Ce que les robots ont appris** : « Contrôle nuque puis Hanché » en boucle gagnait 100 % jusqu'au niveau 3. Réparation : un contrôle
+  raté se paie (ouvert, sans attaque), sa chance et sa durée baissent. Un débutant perdait contre le niveau 1 (chaque attaque non
+  défendue marque) : l'ordinateur attaque moins souvent aux petits niveaux (`rythme`).
+- **Point fragile** : les scores montent (autour de 20 à 17 entre un bon joueur et le niveau 2). Le Contrôle jambe, le Contrôle nuque
+  et le Matraquage n'ont pas de prise filmée (le contrôle n'a qu'une annonce, le matraquage joue la tête claquée).
+- **À savoir pour l'essai au robot** : une photo prend plus de temps que la fenêtre de défense ; toucher le bouton AVANT la photo.
+- **Troisième retour de Corentin (18/12)** : l'Impact 2 jambes vaut 4 points (l'autre tombe sur le dos) ; et, sur sa suggestion, le
+  Sprawl empêche aussi le Hanché (le défenseur est trop bas), avec le risque que l'attaquant passe dans son dos une fois sur deux.
+  **Effet mesuré par les robots** : avec l'Impact à 4 points, trois Impacts suffisent pour les 10 points d'écart ; les combats durent 1 à
+  2 minutes et finissent presque tous par l'écart. À décider avec lui : monter l'écart, ou laisser ce rythme court.
+- **Réponse de Corentin sur l'écart (18/12)** : pas d'écart ; le premier à 10 points gagne la période, deux périodes gagnées sur trois
+  gagnent le combat. Fait (`manches`, `gagnerPeriode`). Choix pris par défaut, à lui confirmer : une période dure 2 minutes au plus et
+  celui qui mène la gagne ; à égalité, 30 secondes où le premier point la donne. « Premier à 10 » favorise celui qui attaque sans
+  arrêt : la défense de l'ordinateur sur un adversaire non préparé a été montée (`auto.base` 0,72).
+- **L'ordinateur en 13 niveaux (18/12)** : `reflexe.niveaux` (0 à 12, une phrase chacun), `niveauxDe(mode)` ; la lutte libre et le
+  Folkstyle gardent leurs 3 niveaux. **Compétence** : une table de 13 lignes se règle d'abord par une courbe (ici la défense monte vite
+  au début, en puissance 0,6), on regarde les robots niveau par niveau, puis on écrit les 13 lignes en clair dans `config.ts`.
+  **Point fragile** : un très bon robot (80 % de défenses) gagne encore 2 fois sur 3 au niveau 12 ; l'Impact répété bat les niveaux 0 à
+  5 plus d'une fois sur deux. À régler avec les essais de Corentin. Au niveau 0, l'ordinateur ne fait presque rien : un robot qui ne
+  marque jamais peut y gagner à l'endurance.
+- **Erreur de procédure** : j'ai lancé la fusion de main et mes modifications dans la même commande ; la fusion s'est arrêtée sur un
+  conflit (journal de bord, les deux textes gardés) et mes modifications se sont écrites par-dessus. Sans dégât, mais le commit de
+  fusion contient aussi les 13 niveaux. Désormais : fusionner main seul, vérifier, puis travailler.
+- **Provocation et glossaire des prises (18/12)** : la Provocation est un geste des règles (`'provocation'`), pas un effet d'écran : on
+  ne peut ni bouger ni défendre pendant qu'on la joue, et l'ordinateur ne la défend pas non plus. Le glossaire vit dans
+  `src/moteur/tapis-libre-glossaire.ts` (fiches, partenaire d'essai, tests) ; l'écran ne fait que l'afficher.
+  **Limites** : le partenaire d'essai garde le modèle 3D de l'adversaire (pas un mannequin) ; la défense du Hanché ne s'essaie pas
+  encore (le partenaire n'attaque que les jambes) ; la célébration choisie par le joueur n'existe pas encore dans sa sauvegarde, la
+  maquette joue les trois à tour de rôle (`celebration` dans les options de `demarrerTapisLibre` quand elle existera).
+- Séance iPhone (10 min), maquette 14 : style Réflexe ; choisir un niveau et lire sa phrase ; « Prises » → lire une fiche de chaque
+  thème → « Essayer » l'Impact, puis le Hanché (Contrôle nuque d'abord), puis le Sprawl (attendre « Maintenant ») → « Quitter
+  l'essai » ; en combat, toucher « Provoc » loin de lui, puis près de lui (il doit en profiter) ; la fiche d'essai gêne-t-elle la vue ?
+- **Retour de Corentin (18/12)** : « le combat est vraiment pas mal, les prises correspondent à ce que je veux » ; mais il est encore
+  saccadé. Étape « fluidité » ajoutée au plan (`docs/monde-ouvert/plan-combats-3d.md`, lot 5, point 7), avec les causes relevées dans
+  la scène et 8 vidéos de plus dans la fiche de tournage (n° 8 à 15). **Limite** : je ne peux pas regarder les vidéos du jeu étudié
+  (elles sont sur le Mac) ; l'analyse écrite dit seulement « caméra fixe et large, pas de ralenti pendant l'action, replay après ».
+- **Fluidité, première passe (18/12)** : QCM de Corentin : les quatre chantiers (entrée dans les prises, caméra, déplacements, après la
+  prise), ralentis pour les grosses prises seulement. **Compétence** : la saccade au départ d'une prise venait de deux repères qui ne
+  coïncidaient pas (la place réelle des lutteurs, celle de la scène filmée). On ne la cache pas avec un fondu : on fait coïncider les
+  repères. Les règles amènent l'attaquant à la distance du clip pendant l'élan (`distanceEntree`, `avance`), et la scène s'ancre sur
+  le défenseur (`lancerScene`). **Erreur évitée** : le clip d'élan avançait déjà tout seul (ancré sur son départ) ; avec l'avancée des
+  règles, le lutteur aurait avancé deux fois. Le corps suit maintenant la place des règles. **Limite** : je ne peux pas juger un
+  mouvement sur des photos ; seul l'essai de Corentin dira si c'est assez fluide. Le « dans le vide » dépend maintenant de l'écart à
+  la distance d'entrée, plus de la portée : les robots fuyards passent toujours leurs tests.
+- **Provocation, précision de Corentin (18/12)** : on ne défend pas pendant sa provocation, sauf si l'on touche une autre action : elle
+  l'interrompt et part aussitôt (le Sprawl au signal défend donc encore). Le gain de Grande Prise n'est donné que si elle va au bout.
+
+- **Erreur réparée (18/12, signalée par Corentin sur iPhone)** : le bouton Provocation ne se touchait pas, le joystick s'activait à la place.
+  La zone du joystick (`.tl-manche`, 46 % de la largeur, 72 % de la hauteur) passait par-dessus : elle vient après le haut de l'écran
+  dans la page. Réparation : `.tl-haut { z-index: 2 }`. **Leçon** : mes essais au robot utilisaient le clavier (touche G), jamais le
+  doigt ; tout nouveau bouton se vérifie avec un vrai toucher (`p.tap`) et `elementFromPoint` à sa place.
+- **Deuxième disposition de boutons (18/12)** : « Défense », en CSS seulement (`data-disposition`, les angles de l'arc sont repris par
+  bouton), retenue dans le navigateur. La carte d'accueil débordait en bas à 390 px de haut avec une rangée de plus : la phrase du
+  niveau est passée sur la ligne de son titre. En style Réflexe, « Lutter » est le bouton orange (pas d'entraînement guidé à proposer).
+- **Le sol en option (18/12)** : un réglage de l'accueil, le sol joué est celui de la lutte libre (la jauge), les règles existaient déjà
+  (`solActif`). **Erreur de procédure** : un script de remplacements s'est arrêté au premier texte introuvable sans rien écrire, et j'ai
+  lu des chiffres de robots identiques « avec » et « sans » le sol avant de comprendre. Des résultats identiques là où l'on attend une
+  différence sont un signal : vérifier que le changement est bien appliqué.
+- **Le sol aux boutons du style Réflexe (18/12)** : Corentin garde la jauge pour la lutte libre et veut, en Réflexe, le sol joué aux
+  boutons comme dans le jeu étudié. Rôles tirés de l'analyse, validés par QCM ; noms choisis par lui, bouton par bouton (il a demandé
+  un QCM avec une proposition et un champ libre : à refaire ainsi pour tout nouveau nom). Le tombé se joue à la flèche et gagne le
+  combat. **Façon de faire** : `gesteReflexe` rend l'action du sol quand on est au sol, donc les boutons, le clavier, le signal et le
+  conseil marchent sans second jeu de commandes. **Ce que les robots ont appris** : avec un tombé en 2 secondes, les combats duraient
+  20 secondes ; il faut 2,6 s tenues, le pont sort en 0,8 s, et l'arbitre relève après une mise sur le dos. **Limites** : aucune
+  animation au sol ; un très bon robot fait tomber le niveau 1 à chaque combat ; le glossaire n'a pas encore les fiches du sol.
+- **Retour de Corentin (18/12)** : téléphone couché, les boutons se superposaient ; il veut le même écran debout ou couché, l'Impact 2
+  jambes en gros bouton, et les autres rangés par classe. **Erreur trouvée** : l'arc des huit boutons a une taille fixe (270 px de
+  haut) ; dans l'application, téléphone couché, l'écran ne fait qu'environ 290 px de haut et l'arc montait sur la licence de
+  l'adversaire. Mes photos étaient toutes prises à 390 px de haut. Réparation : `--echelle`, calculée par la page selon sa hauteur.
+  **Leçon** : vérifier chaque écran à 844 × 390, 740 × 290 et 393 × 760, avec un contrôle des chevauchements par le robot. La
+  disposition « Défense » est retirée : une seule disposition, rangée par classe et colorée par classe.
+- **Rangement des boutons, précisé par Corentin (18/12)** : arc intérieur, ceux qui défendent ou contrôlent (Sprawl, Contrôle nuque,
+  Contrôle jambe) ; arc extérieur, les attaques et les feintes (Single leg, Hanché, Feinte, Matraquage). Trois couleurs par classe.
+- **Visibilité (18/12, Corentin valide la disposition des boutons)** : les boutons qui ne servent pas maintenant s'estompent (classe
+  `repos`), seuls les utilisables restent pleins ; les pures défenses ne s'allument que sur une attaque.
+- **Les fiches du sol dans le glossaire (18/12)** : thème « Au sol », huit fiches ; l'essai commence au sol (`mettreAuSol`, position
+  de l'arbitre provisoire) et y revient. Un tombé pendant un essai ne finit rien : on recommence à la même place. Le glossaire ne
+  couvre pas encore la Provocation.
+

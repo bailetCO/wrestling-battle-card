@@ -3313,6 +3313,98 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     (le partenaire attaque) ; le bord du tapis. Le partenaire attend que le joueur réussisse ; les gestes du joueur passent à coup
     sûr, l'attaque du partenaire est bloquée ; le chrono ne descend pas et l'entraînement ne se gagne pas. Un retournement raté ne
     bloque pas : on reprend l'attaque. On peut le passer. Règles : `src/moteur/tapis-libre-guide.ts`.
+  - **Le style Réflexe** (Corentin, 18/12/2026 ; étape 1 : le combat debout ; chiffres : `REGLES.combat3d.tapisLibre.reflexe`). Un
+    **troisième style** à côté de la lutte libre et du Folkstyle, qui ne changent pas. On s'inspire du fonctionnement d'un combat de
+    référence (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`), jamais de ses visuels, de ses textes ni de ses sons. Choix de Corentin (QCM) :
+    8 boutons ; on garde l'endurance, la Grande Prise et le conseil d'une ligne ; le sol en option. **Boutons, noms et rôles fixés par
+    Corentin le 18/12 après son essai sur iPhone.**
+    - **Le combat** (Corentin, 18/12) : **le premier à 10 points gagne la période** ; une période dure 2 minutes au plus, et à la fin
+      du temps celui qui mène la gagne (à égalité : 30 secondes où le premier point la donne, puis la meilleure endurance). Les
+      scores repartent de zéro à chaque période. **Deux périodes gagnées sur trois : le combat est gagné.** Pas d'écart de points.
+      Compte à rebours 3, 2, 1 au départ. Après une amenée, **pas de sol** : les points, puis retour au centre en marchant (le sol s'activera en option, étape 3).
+    - **La règle** : une attaque passe si l'autre ne l'a pas défendue. Le joueur défend lui-même, au signal ; l'ordinateur défend
+      selon une chance (son niveau, sa barre d'équilibre, s'il est tenu).
+    - **Huit boutons toujours là, en arc autour du pouce droit** (demande de Corentin) ; le joystick est fixe :
+      - **Impact 2 jambes** (le plus gros, au coin) : part de près comme de loin (jusqu'à 2,9 m) ; l'autre tombe sur le dos, **4 points**, s'il ne sprawle pas ;
+        plus loin, le jeu répond « Trop loin ».
+      - **Sprawl** : il arrête une attaque aux jambes, touché au signal. Sur un Hanché, touché au signal, il l'empêche aussi (le défenseur
+        est trop bas), sans punir l'attaquant ; mais une fois sur deux celui-ci passe dans le dos (ceinture arrière, 2 points).
+      - **Single leg** : la simple jambe, d'un peu plus loin, 2 points.
+      - **Contrôle jambe** : on attrape la jambe et on la tient sans faire tomber ; aucun point ; l'autre est tenu 2,2 s, il défend
+        moins bien : on enchaîne avec une attaque aux jambes.
+      - **Matraquage** (au contact) : on s'accroche à la tête et au bras et on tire fort vers le bas ; sa barre baisse beaucoup.
+      - **Feinte** : sa barre baisse s'il mord. Le Matraquage et la Feinte **allument le signal de sprawl chez l'adversaire**, comme
+        une vraie attaque : s'il sprawle, il a mordu, et on peut passer dans son dos.
+      - **Contrôle nuque** : une main sur la nuque, l'autre sur le poignet ; aucun point ; il prépare le haut du corps (l'autre est
+        tenu 1,9 s). **Il défend aussi** : touché au signal pendant le Hanché de l'autre, il le bloque.
+      - **Hanché** (le tour de hanche, 4 points) : il ne part que sur un adversaire contrôlé à la nuque (« Pas de contrôle »), dans son
+        dos (la ceinture arrière) ou avec la Grande Prise.
+    - **La barre d'équilibre ralentit la défense** : le signal « Maintenant » dure 0,45 s barre pleine, et jusqu'à 0,18 s barre vide.
+      On fait baisser sa barre (Matraquage, Feinte, contrôles), puis on attaque.
+    - **Le signal** : quand il attaque, le bon bouton s'entoure de blanc, puis « Maintenant » s'allume. Trop tôt, mauvais bouton ou rien :
+      l'attaque passe, et le jeu dit pourquoi (« Trop tôt », avec le temps d'avance). Tout à la fin de la fenêtre : défense parfaite,
+      pas de point, mais l'attaquant est grand ouvert. Les élans sont 1,5 fois plus longs pour qu'on voie l'attaque partir.
+    - **Une attaque arrêtée se paie** : l'attaquant reste ouvert 1,9 s et ne peut plus attaquer pendant ce temps (il peut défendre).
+      Un contrôle raté aussi, un peu moins longtemps. L'ordinateur en profite plus ou moins vite selon son niveau.
+    - **L'ordinateur en 13 niveaux, de 0 à 12** (Corentin, 18/12 ; `reflexe.niveaux`), une phrase par niveau, choisi sur l'accueil
+      (une rangée de 13 chiffres, la phrase dessous ; le niveau 1 est proposé d'abord). D'un niveau à l'autre : il défend mieux,
+      attaque plus souvent et plus vite, prépare davantage, et punit plus vite une attaque arrêtée. Le niveau 0 attend presque sans
+      attaquer (pour découvrir les boutons) ; le 12 est « le champion ». La lutte libre et le Folkstyle gardent leurs 3 niveaux. Un
+      adversaire du jeu réglé sur 3 niveaux (coach du Nexus) prend ici les niveaux 2, 6 et 10. Robots (24 combats) : un débutant
+      gagne toujours au niveau 0, 3 fois sur 4 au niveau 1, presque jamais au-delà du 6 ; un très bon joueur gagne encore 2 fois sur
+      3 au niveau 12.
+    - **La Provocation** (Corentin, 18/12 ; `reflexe.provocation`) : un petit bouton sous la licence du joueur. Le lutteur joue sa
+      célébration (une de `REGLES.primeTime.lutteur.celebrations` ; la maquette les joue à tour de rôle) pendant 1,8 s. Il ne bouge pas
+      et ne défend pas pendant ce temps, **sauf s'il touche une autre action** (un Sprawl au signal, une attaque) : elle interrompt la
+      provocation et part aussitôt. Menée au bout sans l'interrompre : sa jauge de Grande Prise gagne 15. Une fois toutes les 6 secondes.
+    - **Le glossaire des prises** (Corentin, 18/12 ; `src/moteur/tapis-libre-glossaire.ts`) : le bouton « Prises » de l'accueil ouvre
+      une fenêtre à trois thèmes (Attaquer, Préparer, Défendre), une fiche par bouton : ce qu'il fait, trois étapes, comment s'en
+      défendre. **« Essayer »** lance la prise contre un partenaire d'entraînement : il ne défend presque pas, il n'y a ni score ni
+      chrono, et **la fiche reste affichée** à gauche de l'écran. Dans la fiche du Sprawl, le partenaire attaque les jambes toutes les
+      3,4 s pour qu'on s'exerce au signal. « Quitter l'essai » ramène à la fiche. **Un quatrième thème, « Au sol »** (18/12) : huit fiches, quatre dessous
+      (Échapper, Switch, Feinte, Verrou) et quatre dessus (Bascule, Pression, Recul, Retenir). Leur essai commence directement au
+      sol, à la bonne place, et y revient après chaque essai (échappée, tombé, arbitre) ; dans les fiches Verrou, Recul et Retenir,
+      le partenaire tente l'action à défendre. En style Réflexe, « Prises » remplace
+      « Entraînement » (qui reste l'entraînement de la lutte libre).
+    - **Les boutons rangés par classe** (Corentin, 18/12, après avoir essayé deux dispositions : une seule est gardée). L'**Impact 2
+      jambes**, le plus gros, au coin. Arc intérieur, juste après lui : ceux qui défendent ou contrôlent, **Sprawl**, **Contrôle
+      nuque**, **Contrôle jambe** (émail turquoise). Arc extérieur : les attaques, **Single leg** et **Hanché** (émail bleu, comme
+      l'Impact), et les feintes, **Feinte** et **Matraquage** (émail violet). **Seuls les boutons utilisables sont bien affichés** (Corentin, 18/12) : un bouton qui ne sert pas maintenant (trop loin,
+      pas de contrôle, lutteur occupé, attaque arrêtée) s'estompe à 30 % et se grise, pour laisser voir le tapis et les lutteurs ;
+      il reste touchable, le jeu répond pourquoi. Le Sprawl (et au sol Verrou, Recul, Retenir) ne s'affiche en plein que lorsqu'une
+      attaque arrive. **Le même écran téléphone debout ou couché** : la taille de
+      l'arc suit la hauteur de l'écran (de 66 % à 100 %), les boutons ne montent jamais sur les licences.
+    - **Le sol en option, aux boutons** (Corentin, 18/12 ; `reflexe.solBoutons` ; noms choisis par lui). « Le sol : Non / Oui » sur
+      l'accueil (Non par défaut, retenu sur le téléphone). La jauge reste le sol de la **lutte libre** ; en style Réflexe, le sol se
+      joue avec les mêmes boutons que debout, qui changent de nom, et la même règle : une action passe si l'autre ne l'a pas
+      défendue au signal « Maintenant ».
+      - **Dessous** : **Échapper** (bouton Impact : il se relève, aucun point, on reprend debout), **Switch** (bouton Matraquage : il
+        passe dessus, 2 points), **Feinte** (elle allume le signal « Retenir » de l'autre : s'il mord, il est ouvert), **Verrou**
+        (bouton Sprawl : au signal, il bloque la Bascule).
+      - **Dessus** : **Bascule** (bouton Hanché : elle met l'autre sur le dos, 2 points), **Pression** (bouton Matraquage : la barre
+        de l'autre baisse), **Recul** (bouton Sprawl : au signal, il bloque le Switch), **Retenir** (bouton Contrôle nuque : au
+        signal, il bloque l'Échappée). Les boutons sans rôle s'effacent.
+      - **Sur le dos** (après une Bascule) : une flèche s'affiche pour chacun et change toutes les 0,9 s. Celui du dessus pousse son
+        joystick dans le sens de la sienne pour tenir : **2,6 secondes tenues, c'est le tombé, qui gagne le combat**. Celui du
+        dessous pousse dans le sens de la sienne pour faire le pont : 0,8 seconde, il est dégagé. Au bout de 5 secondes, l'arbitre
+        arrête. Dégagé ou arrêté : les lutteurs sont relevés et reviennent au centre.
+      - Une action arrêtée se paie (1,6 s sans attaquer). Sans rien tenter pendant 12 secondes, l'arbitre relève les lutteurs.
+      - L'ordinateur joue le sol avec les mêmes boutons et suit sa flèche plus ou moins bien selon son niveau.
+      - Les gestes au sol n'ont pas d'animation : les corps restent où la prise les a laissés (vidéos n° 1 à 7 et 16 à 20).
+    - **Plus tard** (Corentin, 18/12) : les autres prises (bras roulé, soulevé, arraché…) se débloquent quand le joueur monte de niveau ;
+      il pourra changer ses touches : même action, autre animation.
+    - À venir : les vraies prises au sol (vidéos), les autres styles sur ce moteur. Le Contrôle
+      jambe, le Contrôle nuque et le Matraquage n'ont pas encore de prise filmée.
+  - **La fluidité** (Corentin, 18/12/2026, après son essai : « encore saccadé » ; pour les trois styles). **L'entrée dans une prise** :
+    pendant son élan, l'attaquant fonce vers l'autre (5 m/s au plus) et arrive à la distance où la scène filmée commence ; la scène
+    est posée sur le défenseur, dans l'axe réel des deux : plus de saut au départ. Si l'autre s'est écarté de plus de 0,7 m au-delà
+    de cette distance, l'attaque tombe dans le vide (`entree`). **Le ralenti sur la chute et l'arrêt sur image** sont réservés aux
+    grosses prises (4 points, contre, Grande Prise, tombé) ; une prise à 2 points se joue d'une traite. **La caméra** reste large et
+    à sa place pendant une prise ordinaire, ne tourne debout que si les deux sortent d'une zone de 0,32 radian, et suit doucement ;
+    elle ne passe de côté et au ras du tapis que pour une grosse prise. **Les déplacements** : la garde qui avance est jouée à
+    l'envers quand le lutteur recule, sa cadence suit sa vitesse. **Après une prise** : le lutteur se relève en passant par sa garde,
+    plus par une pose debout raide. **L'affichage** : entre deux pas des règles (1/60 s), les lutteurs sont montrés à leur place du
+    moment. Reste à filmer pour aller plus loin : les déplacements en garde, le relevé, les contrôles (fiche de tournage, n° 8 à 15).
   - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
     de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
     fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que
