@@ -58,18 +58,19 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     <button type="button" class="tl-geste tl-def tl-expert" data-geste="sprawl" style="--a:146;--r:2"><span>Sprawl</span></button>
   </div>
   <!-- Style Réflexe : huit boutons toujours là, en arc autour du pouce droit, rangés par classe (Corentin, 18/12/2026) : l'Impact 2 jambes
-       au coin ; sur l'arc intérieur, le Sprawl (défendre) puis les deux autres attaques ; sur l'arc extérieur, les quatre préparations.
+       au coin ; sur l'arc intérieur, ceux qui défendent ou contrôlent (Sprawl, Contrôle nuque, Contrôle jambe) ; sur l'arc extérieur, les
+       attaques et les feintes (Single leg, Hanché, Feinte, Matraquage).
        Le signal « Maintenant » à gauche de l'arc. -->
   <div class="tl-reflexe" id="gestes-r" role="group" aria-label="Gestes">
     <p class="tl-maintenant" id="maintenant" aria-live="assertive"><strong>Maintenant !</strong><em id="maintenant-bouton"></em></p>
     <button type="button" class="tl-geste tl-gros" data-r="impact" data-classe="attaquer" style="--a:0;--r:0"><u></u><span>Impact 2 jambes</span></button>
-    <button type="button" class="tl-geste tl-moyen tl-def" data-r="sprawl" data-classe="defendre" style="--a:172;--r:1"><u></u><span>Sprawl</span></button>
-    <button type="button" class="tl-geste" data-r="single" data-classe="attaquer" style="--a:128;--r:1"><u></u><span>Single leg</span></button>
-    <button type="button" class="tl-geste" data-r="hanche" data-classe="attaquer" id="projection-r" style="--a:86;--r:1"><i></i><u></u><span>Hanché</span></button>
-    <button type="button" class="tl-geste" data-r="jambe" data-classe="preparer" style="--a:178;--r:2"><u></u><span>Contrôle jambe</span></button>
-    <button type="button" class="tl-geste" data-r="feinte" data-classe="preparer" style="--a:152;--r:2"><u></u><span>Feinte</span></button>
-    <button type="button" class="tl-geste" data-r="matraquage" data-classe="preparer" style="--a:126;--r:2"><u></u><span>Matra&shy;quage</span></button>
-    <button type="button" class="tl-geste" data-r="nuque" data-classe="preparer" style="--a:100;--r:2"><u></u><span>Contrôle nuque</span></button>
+    <button type="button" class="tl-geste tl-moyen tl-def" data-r="sprawl" data-classe="controler" style="--a:172;--r:1"><u></u><span>Sprawl</span></button>
+    <button type="button" class="tl-geste" data-r="nuque" data-classe="controler" style="--a:128;--r:1"><u></u><span>Contrôle nuque</span></button>
+    <button type="button" class="tl-geste" data-r="jambe" data-classe="controler" style="--a:86;--r:1"><u></u><span>Contrôle jambe</span></button>
+    <button type="button" class="tl-geste" data-r="single" data-classe="attaquer" style="--a:178;--r:2"><u></u><span>Single leg</span></button>
+    <button type="button" class="tl-geste" data-r="hanche" data-classe="attaquer" id="projection-r" style="--a:152;--r:2"><i></i><u></u><span>Hanché</span></button>
+    <button type="button" class="tl-geste" data-r="feinte" data-classe="feinter" style="--a:126;--r:2"><u></u><span>Feinte</span></button>
+    <button type="button" class="tl-geste" data-r="matraquage" data-classe="feinter" style="--a:100;--r:2"><u></u><span>Matra&shy;quage</span></button>
   </div>
   <!-- Style Réflexe, sur le dos : la flèche à suivre au joystick, et la barre du tombé (dessus) ou du pont (dessous). -->
   <div class="tl-fleche" id="fleche" aria-live="polite"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M32 6 54 30H40v28H24V30H10z" fill="#ffd166" stroke="#0a2250" stroke-width="3" stroke-linejoin="round"/></svg><b id="fleche-texte"></b><span><i id="fleche-barre"></i></span></div>

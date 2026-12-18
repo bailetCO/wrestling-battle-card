@@ -322,9 +322,10 @@ html.tl-ouvert #tourner { display: none !important; }
 /* Le haut de l'écran passe au-dessus de la zone du joystick (elle monte jusque sous les licences) : le bouton Provocation se touche.
    Le haut ne prend pas les doigts lui-même, seuls ses boutons les prennent. */
 .tl-haut { z-index: 2; }
-/* Les huit boutons rangés par classe (Corentin, 18/12/2026) : attaquer en émail bleu, préparer en émail violet, défendre en émail turquoise. */
-.tl-reflexe [data-classe="preparer"] { background: linear-gradient(#6a4bb0, #2a1763) padding-box, var(--serti) border-box; }
-.tl-reflexe [data-classe="defendre"] { background: linear-gradient(#2a7a8c, #0c3a4a) padding-box, var(--serti) border-box; }
+/* Les huit boutons rangés par classe (Corentin, 18/12/2026) : attaquer en émail bleu, défendre ou contrôler en émail turquoise, feinter en
+   émail violet. */
+.tl-reflexe [data-classe="controler"] { background: linear-gradient(#2a7a8c, #0c3a4a) padding-box, var(--serti) border-box; }
+.tl-reflexe [data-classe="feinter"] { background: linear-gradient(#6a4bb0, #2a1763) padding-box, var(--serti) border-box; }
 /* La taille de l'arc suit la hauteur de l'écran (`--echelle`, posée par la page) : le même écran, téléphone debout ou couché, sans
    que les boutons montent sur les licences. */
 .tl-reflexe { scale: var(--echelle, 1); }

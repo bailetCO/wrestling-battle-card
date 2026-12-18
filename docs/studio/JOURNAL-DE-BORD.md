@@ -1659,4 +1659,6 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   l'adversaire. Mes photos étaient toutes prises à 390 px de haut. Réparation : `--echelle`, calculée par la page selon sa hauteur.
   **Leçon** : vérifier chaque écran à 844 × 390, 740 × 290 et 393 × 760, avec un contrôle des chevauchements par le robot. La
   disposition « Défense » est retirée : une seule disposition, rangée par classe et colorée par classe.
+- **Rangement des boutons, précisé par Corentin (18/12)** : arc intérieur, ceux qui défendent ou contrôlent (Sprawl, Contrôle nuque,
+  Contrôle jambe) ; arc extérieur, les attaques et les feintes (Single leg, Hanché, Feinte, Matraquage). Trois couleurs par classe.
 
