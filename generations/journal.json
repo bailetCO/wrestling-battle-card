@@ -653,5 +653,6 @@
   {"id": "monlutteur-celebration-victoire-poings", "niveau": "celebration-victoire-poings", "fichier": "generations/mon-lutteur/celebration-victoire-poings.png", "date": "2026-12-18T00:49"},
   {"id": "luttesdumonde-bokh", "niveau": "bokh", "fichier": "generations/luttes-du-monde/bokh.png", "date": "2026-12-18T07:59"},
   {"id": "luttesdumonde-chidaoba", "niveau": "chidaoba", "fichier": "generations/luttes-du-monde/chidaoba.png", "date": "2026-12-18T08:05"},
-  {"id": "luttesdumonde-culotte", "niveau": "culotte", "fichier": "generations/luttes-du-monde/culotte.png", "date": "2026-12-18T08:00"}
+  {"id": "luttesdumonde-culotte", "niveau": "culotte", "fichier": "generations/luttes-du-monde/culotte.png", "date": "2026-12-18T08:00"},
+  {"id": "luttesdumonde-gouren", "niveau": "gouren", "fichier": "generations/luttes-du-monde/gouren.png", "date": "2026-12-18T08:02"}
 ]
