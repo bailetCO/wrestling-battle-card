@@ -217,7 +217,7 @@ sur la branche `claude/mon-lutteur-etape-4` (règles `src/moteur/couleurs-lutteu
 **Refonte « une page » (Corentin, 19/12/2026, règles et maquette validées : https://claude.ai/artifact/Q2zjCWbR7XbPcrYyG4AGz9).**
 Faits : combat de cartes, mode histoire en chemin, Carrière (trois colonnes), Classement (onglets à gauche, division et liste
 au centre, semaine à droite), Entraînement (réglages sur l'illustration à gauche, tutoriels, coach et « Combattre » à
-droite), Quêtes du jour (3 quêtes côte à côte + bandeau des boosters du jour ; récompense du jour, boîtes et règles à
+droite ; puis, le 19/12, les 5 styles de combat à gauche, réglages au centre, règles à droite), Quêtes du jour (3 quêtes côte à côte + bandeau des boosters du jour ; récompense du jour, boîtes et règles à
 droite), Pass (bannière, palier et onglets à gauche ; échelle couchée de 6 paliers à droite). Suivants, dans l'ordre : Tournois, Collection, Fusion, Club,
 Saison, Social, Challenges, Profil, Règles. Puis Mon lutteur, étape 5 (célébrations, côté Mon lutteur seulement).
 

@@ -40,6 +40,14 @@ export interface OptionsTapis {
    * l'étape » et « Passer le tuto » ; `court` : les phrases courtes de Cocoach ; `fini` : à la fin du guide (fini ou passé).
    */
   guideDirect?: { court: boolean; fini: () => void };
+  /**
+   * Lancé de l'Entraînement (19/12/2026) : le combat part tout de suite, sans la carte d'accueil, avec ces réglages
+   * (`niveauReflexe` : de 0 à 12 ; `expert` : la défense à la main ; `sol` : le sol du style Réflexe).
+   */
+  direct?: boolean;
+  niveauReflexe?: number;
+  expert?: boolean;
+  sol?: boolean;
   /** La célébration du joueur, jouée par le bouton Provocation (une de REGLES.primeTime.lutteur.celebrations). Sans elle : chacune à son tour. */
   celebration?: string;
 }
@@ -58,11 +66,13 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const etape = (x: Etape) => { page.dataset.etape = x; };
 
   // Style Réflexe : 13 niveaux (0 à 12). Un adversaire du jeu réglé sur 3 niveaux (coach du Nexus…) prend le niveau correspondant.
-  let niveauR: number = o.niveau === undefined ? C.reflexe.niveauDepart : C.reflexe.niveauxDuJeu[Math.min(Math.max(o.niveau, 0), 2)];
+  let niveauR: number = o.niveauReflexe !== undefined ? Math.min(Math.max(Math.round(o.niveauReflexe), 0), NIVEAUX_REFLEXE.length - 1)
+    : o.niveau === undefined ? C.reflexe.niveauDepart : C.reflexe.niveauxDuJeu[Math.min(Math.max(o.niveau, 0), 2)];
   const niv = (m: Mode) => (m === 'reflexe' ? niveauR : niveau);
   // Style Réflexe : le sol est en option (éteint par défaut), retenu sur ce téléphone si c'est possible.
   const CLE_SOL = 'wbc-tapis-libre-sol'; let solR: boolean = C.reflexe.sol; try { const v = localStorage.getItem(CLE_SOL); if (v) solR = v === 'oui'; } catch { /* pas de mémoire */ }
-  let niveau = Math.min(Math.max(o.niveau ?? 0, 0), NIVEAUX_TAPIS.length - 1), expert = false, mode: Mode = o.mode ?? 'libre', graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
+  if (o.sol !== undefined) solR = o.sol;
+  let niveau = Math.min(Math.max(o.niveau ?? 0, 0), NIVEAUX_TAPIS.length - 1), expert = !!o.expert, mode: Mode = o.mode ?? 'libre', graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
   // Style Réflexe : la défense est toujours à la main (au signal).
   const neuf = (m: Mode = mode) => tapisNeuf({ elan: [1, elanIA(niv(m), m)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niv(m), m)], manuel: [expert || m === 'reflexe', false], mode: m, ...(m === 'reflexe' ? { sol: solR } : {}) });
   /** Le premier combat guidé (l'entraînement), quand il est en cours. */
@@ -459,7 +469,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   choix(id('niveaux-r'), NIVEAUX_REFLEXE.map((_, i) => String(i)), niveauR, (i) => { niveauR = i; direNiveauR(); });
   direNiveauR();
   choix(id('sols'), ['Non', 'Oui'], solR ? 1 : 0, (i) => { solR = i === 1; try { localStorage.setItem(CLE_SOL, solR ? 'oui' : 'non'); } catch { /* tant pis */ } });
-  choix(id('defenses'), ['Automatique', 'À la main'], 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
+  choix(id('defenses'), ['Automatique', 'À la main'], expert ? 1 : 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
   reglerDefense();
   bLancer.addEventListener('click', lancer); bEntrainer.addEventListener('click', () => depart(true));
   id('guide-passer').addEventListener('click', () => { partie++; finGuide(); });
@@ -491,7 +501,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   }
   image();
   // Premier lancement : l'entraînement guidé part dès que la scène est prête ; ailleurs, la carte d'accueil.
-  const ouvrir = () => (o.guideDirect ? depart(true) : accueil());
+  const ouvrir = () => (o.guideDirect ? depart(true) : o.direct ? depart(false) : accueil());
   if (o.guideDirect) {
     const bEtape = id<HTMLButtonElement>('guide-etape');
     bEtape.hidden = false; id('guide-passer').textContent = 'Passer le tuto';
