@@ -939,3 +939,61 @@ body .combat .action-duo > .action .ico { display: grid; }
 body .combat .action-duo > .action .a-nom { font-size: inherit; white-space: normal; }
 body .combat .action-duo > .action .a-cout { width: 30px; height: 30px; font-size: 14px; }
 @container (max-height: 385px) { body main.combat.pt-combat-couche .grille .action-duo > .action { min-height: 38px; } }
+
+/* Une page (refonte, Corentin, 19/12/2026) — la Carrière : trois colonnes. À gauche la nation, ses 5 adversaires, l'adversaire
+   à battre et ses chiffres ; au centre son portrait (à la hauteur de l'écran) ; à droite ton coach, « Combattre » et l'auto. */
+.pt-menu.pt-ancien.choix:has(.arene-nation) { grid-template-rows: auto minmax(0, 1fr) auto; overflow-y: auto; }
+.pt-ancien.choix:has(.arene-nation) > .marge:has(.arene-nation) { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+.pt-ancien .car-glisse, .pt-ancien .car-panneau { min-height: 0; height: 100%; }
+.pt-ancien .arene-nation { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .85fr) minmax(0, 1fr); grid-auto-rows: max-content;
+  align-content: start; column-gap: 16px; row-gap: 6px; height: 100%; min-height: 0; padding: 12px 14px; }
+.pt-ancien .arene-nation > * { grid-column: 1; margin: 0; }
+.pt-ancien .arene-nation > .presentation-adv { grid-column: 2; grid-row: 1 / span 12; align-self: stretch; margin: 0; min-height: 0; height: 100%; }
+.pt-ancien .arene-nation > .presentation-adv img { width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 6px; }
+.pt-ancien .arene-nation > :is(.bloc-coach, .carte-adv) { grid-column: 3; grid-row: 1 / span 12; align-self: center; }
+.pt-ancien .arene-nation > .carte-adv { grid-column: 2; }
+.pt-ancien .arene-nation .etapes-arene { display: flex; justify-content: space-between; gap: 4px; padding: 0; margin: 4px 0; }
+.pt-ancien .arene-nation .etapes-arene .vignette { width: 40px; height: 40px; }
+.pt-ancien .arene-nation .prochain { font-size: 13px; }
+.pt-ancien .arene-nation .stats-adv { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; justify-content: flex-start; }
+.pt-ancien .arene-nation .bloc-coach { display: grid; gap: 8px; }
+.pt-ancien .arene-nation .bloc-coach .gros { min-height: 52px; }
+.pt-ancien.choix:has(.arene-nation) > .marge:has(.arene-nation) { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+.pt-ancien.choix > .marge > :is(.arene-nation, .car-glisse) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.choix > .marge:has(.arene-nation) > .bandeau-bonus { grid-column: 1; grid-row: 2; margin: 0; font-size: 12px; padding: 6px 10px; }
+.pt-ancien.choix > .marge:has(.arene-nation) > .tutos-ligne { grid-column: 2; grid-row: 2; margin: 0; }
+.pt-ancien.choix > .marge:has(.arene-nation) > .tutos-ligne button { min-height: 36px; font-size: 13px; }
+.pt-ancien .arene-nation { overflow: hidden; }
+.pt-ancien .arene-nation > .presentation-adv { width: 100%; max-width: none; overflow: hidden; border-radius: 6px; }
+.pt-ancien .arene-nation .bloc-coach .coach-rappel { grid-template-columns: auto minmax(0, 1fr) auto; }
+@container (max-width: 700px) { .pt-ancien .arene-nation { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); column-gap: 10px; } }
+.pt-ancien .arene-nation { overflow-y: auto; }
+.pt-ancien .arene-nation .coach-rappel { display: grid; align-items: center; gap: 4px 8px; padding: 8px; }
+.pt-ancien .arene-nation .coach-rappel small { display: block; }
+@container (max-height: 385px) {
+  .pt-ancien .arene-nation { padding: 8px 10px; row-gap: 4px; }
+  .pt-ancien .arene-nation .etapes-arene .vignette { width: 32px; height: 32px; }
+  .pt-ancien .arene-nation .prochain, .pt-ancien .arene-nation .stats-adv { font-size: 12px; }
+  .pt-ancien .arene-nation .bloc-coach .gros { min-height: 44px; }
+  .pt-ancien .arene-nation .coach-rappel small { display: none; }
+}
+.pt-menu.pt-ancien.choix:has(.arene-nation) { container-type: size; }
+
+/* Une page — le Classement (Corentin, 19/12/2026) : les onglets en colonne à gauche ; au centre ta division, puis la liste
+   (ou la création de compte), qui défile seule ; à droite la semaine (bannière et scores) et « Comment ça marche ? ». */
+.pt-menu.pt-ancien.classement { grid-template-columns: 172px minmax(0, 1fr) minmax(0, 280px); grid-template-rows: auto minmax(0, 1fr); column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.classement > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.classement > .onglets-classement { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 6px; align-self: start; overflow: visible; margin: 0; }
+.pt-ancien.classement > .onglets-classement button { flex: none; justify-content: flex-start; min-height: 42px; padding: 0 12px; text-align: left; }
+.pt-ancien.classement > .cl-centre { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.classement > .cl-cote { grid-column: 3; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.classement > [data-classement-clans] { grid-column: 2 / -1; grid-row: 2; min-height: 0; overflow-y: auto; }
+.pt-ancien.classement .cl-cote .semaine-bloc { margin: 0; padding: 10px; }
+.pt-ancien.classement .cl-cote .semaine-banniere { min-height: 0; height: 96px; }
+.pt-ancien.classement .cl-cote .semaine-bloc > p { margin: 6px 0 0; font-size: 11px; line-height: 1.35; }
+.pt-ancien.classement .cl-cote .tb-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+.pt-ancien.classement .cl-cote .tb-chiffre { padding: 6px 4px; border-radius: 4px; background: var(--pt-panneau-2); text-align: center; }
+.pt-ancien.classement .cl-cote .tb-chiffre small { font-size: 9.5px; line-height: 1.2; }
+.pt-ancien.classement .cl-cote .tb-chiffre b { font: italic 900 20px/1.1 var(--pt-titre); }
+.pt-ancien.classement .cl-cote .regles-classement { margin: 0; padding: 10px; }
+.pt-ancien.classement .cl-centre > * { margin: 0; }

@@ -239,7 +239,7 @@ export function ecranClassement() {
     <main class="sous-menu classement">
       ${enTete('Classement', 'Tes classements du mois et à vie.')}
       ${types}
-      ${blocSemaine()}
+      <div class="cl-centre">
       <div class="zone-moi">${blocMoi()}</div>
       ${compte ? `
         <div class="onglets-classement" role="tablist">${onglet('monde', `${icone('classement-tous')} Tous`)}${onglet('amis', `${icone('classement-amis')} Amis`)}${onglet('pays', `${drapeau(S.collection.pays) || icone('classement-pays')} Pays`)}</div>
@@ -248,7 +248,8 @@ export function ecranClassement() {
           <p>${icone('cadenas')} <b>Crée ton compte pour entrer dans les classements.</b> Ce que tu fais déjà compte : tu apparaîtras dès que ton compte sera créé.</p>
           <button class="principal" data-creer-compte>Créer mon compte</button>
         </section>`}
-      ${blocRegles()}
+      </div>
+      <aside class="cl-cote">${blocSemaine()}${blocRegles()}</aside>
     </main>`;
   app.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => b.addEventListener('click', () => {
     vue = b.dataset.vue as Vue;
