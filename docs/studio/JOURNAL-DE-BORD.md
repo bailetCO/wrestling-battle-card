@@ -1800,3 +1800,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   la position de cette zone est gardée quand l'écran se redessine (`rafraichirSurPlace`).
 - **Astuce** : les deux zones (`.col-nav`, `.col-contenu`) sont en `display: contents` hors de ce mode (monde, mode
   « utiliser une carte ») : l'ancienne mise en page reste intacte sans dupliquer le HTML.
+
+### 19/12/2026 — Une page, lot 4 : Fusion, Club, Saison, Social, Profil, Règles (fin de la refonte)
+- **Fait** : tous les écrans de la liste tiennent dans l'écran couché (932×430 et 667×375 vérifiés au robot). Seules les longues
+  listes défilent dans leur zone (cartes de la Fusion, rubriques longues du Profil, blocs du Social).
+- **Appris** : un `sed -n` sur une variable vide attend l'entrée standard et bloque la commande : toujours vérifier que le
+  fichier trouvé existe avant de le lire. `column-count` dans une zone de hauteur fixe déborde *de côté* : préférer une grille
+  avec des cases qui s'étendent sur deux rangées. Le Profil, trop long (3 750 px), a été rangé en rubriques plutôt que serré.

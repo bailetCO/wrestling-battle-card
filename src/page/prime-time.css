@@ -1430,3 +1430,20 @@ body .combat .grille .action.conseil-coach::after { content: "Conseil"; position
   .pt-ancien.profil .pf-nav button { min-height: 32px; font-size: 13px; }
   .pt-ancien.profil > .pf-rub { gap: 8px; }
 }
+
+/* Règles (une page, 19/12/2026) : les trois panneaux à gauche ; « Qui bat qui » à droite, puis « Toutes les règles en détail »
+   (une fenêtre qui défile) et « Essayer avec le tutoriel ». */
+.pt-menu.pt-ancien.regles { container-type: size; grid-template-columns: min(300px, 36%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.regles > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.regles > .regles-panneaux { grid-column: 1; grid-row: 2 / span 2; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; margin: 0; }
+.pt-ancien.regles > .regles-panneaux > * { margin: 0; padding: 8px 10px; }
+.pt-ancien.regles > .regles-panneaux p { margin: 2px 0 0; font-size: 12px; line-height: 1.35; }
+.pt-ancien.regles > .qui-bat-qui { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; margin: 0; padding: 10px; }
+.pt-ancien.regles .qui-bat-qui ul { margin: 4px 0; gap: 4px; }
+.pt-ancien.regles .qui-bat-qui li { min-height: 0; padding: 0; }
+.pt-ancien.regles .qui-bat-qui .qbq-fam { padding: 3px 12px; font-size: 12.5px; }
+.pt-ancien.regles .qui-bat-qui .note { margin: 0; font-size: 11px; }
+.pt-ancien.regles > .regles-actions { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pt-ancien.regles > .regles-actions > * { margin: 0; min-height: 44px; }
+.regles-fenetre { max-height: 62vh; overflow-y: auto; text-align: left; }

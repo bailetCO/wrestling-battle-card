@@ -218,6 +218,9 @@ sur la branche `claude/mon-lutteur-etape-4` (règles `src/moteur/couleurs-lutteu
 Faits : combat de cartes, mode histoire en chemin, Carrière (trois colonnes), Classement (onglets à gauche, division et liste
 au centre, semaine à droite), Entraînement (réglages sur l'illustration à gauche, tutoriels, coach et « Combattre » à
 droite ; puis, le 19/12, les 5 styles de combat à gauche, réglages au centre, règles à droite), Quêtes du jour (3 quêtes côte à côte + bandeau des boosters du jour ; récompense du jour, boîtes et règles à
-droite), Pass (bannière, palier et onglets à gauche ; échelle couchée de 6 paliers à droite). Tournois (les deux tournois côte à côte, podium à plat, schéma du double tableau dans l'aide « ? »). Collection (séries à gauche, cartes à droite, seule zone qui défile). Suivants, dans l'ordre : Fusion, Club,
-Saison, Social, Challenges, Profil, Règles. Puis Mon lutteur, étape 5 (célébrations, côté Mon lutteur seulement).
+droite), Pass (bannière, palier et onglets à gauche ; échelle couchée de 6 paliers à droite). Tournois (les deux tournois côte à côte, podium à plat, schéma du double tableau dans l'aide « ? »). Collection (séries à gauche, cartes à droite, seule zone qui défile). Fusion (filtres à gauche, cartes à droite),
+Club (niveau et paliers à gauche, lutteurs à droite), Saison (route des paliers en deux rangées, du palier 1 en haut à
+gauche aux Jeux), Social (onglets à gauche, blocs en deux colonnes), Challenges (tenait déjà), Profil (rubriques : Mes
+chiffres, Mes réactions, Compte, Réglages, Plus), Règles (détail dans une fenêtre). **Refonte « une page » terminée le
+19/12/2026.** Suite : Mon lutteur, étape 5 (célébrations, côté Mon lutteur seulement).
 

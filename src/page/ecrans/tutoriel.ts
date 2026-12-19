@@ -17,7 +17,7 @@ import { creerHasard } from '../../moteur';
 import { montrerScene } from './progression';
 import { niveauDe } from './accueil';
 import { cartes } from './collection';
-import { ecranCombat, lancerArene } from './combat';
+import { ecranCombat, lancerArene, ouvrirFenetre } from './combat';
 import { tourGuideEssai } from './tutos-courts';
 import { S, app, echap, enTete } from './commun';
 import { portraitPersonnage } from '../portrait';
@@ -60,11 +60,16 @@ export function ecranRegles() {
     <main class="sous-menu regles">
       ${enTete('Règles', 'Le combat en quelques minutes', '#combat')}
       ${resumeRegles()}
-      <details class="bloc regles-detail"><summary>Toutes les règles en détail</summary>
-        <div class="regles-corps">${reglesHTML()}</div>
-      </details>
-      <a class="principal lien-bouton marge" href="#tutoriel">Essayer avec le tutoriel</a>
+      <div class="regles-actions">
+        <button type="button" class="secondaire" data-regles-detail>Toutes les règles en détail</button>
+        <a class="principal lien-bouton" href="#tutoriel">Essayer avec le tutoriel</a>
+      </div>
     </main>`;
+  // Une page (19/12/2026) : le détail s'ouvre dans une fenêtre qui défile, au lieu d'allonger l'écran.
+  app.querySelector('[data-regles-detail]')?.addEventListener('click', () => {
+    const f = ouvrirFenetre(`<h2>Toutes les règles</h2><div class="regles-corps regles-fenetre">${reglesHTML()}</div><button class="secondaire" data-fermer>Fermer</button>`, true);
+    brancherGlissants(f);
+  });
   brancherGlissants(app);
   window.scrollTo(0, 0);
 }

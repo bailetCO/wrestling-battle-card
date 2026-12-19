@@ -155,3 +155,15 @@ test('une page : Collection, les séries à gauche, les cartes à droite (seule 
   assert.match(c, /<div class="col-contenu">/);
   assert.match(c, /c\.scrollTop = z/);
 });
+
+test('une page, lot 4 : Fusion, Club, Saison, Social, Profil en rubriques, Règles', () => {
+  const css = lire('page/prime-time.css');
+  for (const c of ['fusion-ecran', 'club-ecran', 'saison-ecran', 'social-ecran', 'profil', 'regles']) assert.match(css, new RegExp(`\\.pt-menu\\.pt-ancien\\.${c} \\{ container-type: size;`), c);
+  assert.match(lire('page/ecrans/collection.ts'), /<div class="fu-cote">/);
+  assert.match(lire('page/ecrans/club.ts'), /<div class="club-gauche">/);
+  assert.match(lire('page/ecrans/club.ts'), /<div class="soc-contenu">/);
+  const pf = lire('page/ecrans/profil.ts');
+  assert.match(pf, /const RUBRIQUES: \[string, string\]\[\] = \[\['chiffres'/);
+  assert.match(pf, /data-pf-rub=/);
+  assert.match(lire('page/ecrans/tutoriel.ts'), /data-regles-detail/);
+});
