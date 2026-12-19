@@ -1577,3 +1577,14 @@ main.tl .tl-licence .tag-club { font-size: .7em; margin-right: 4px; }
 .liste-classement.cl-enrichi .cl-vd { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--pt-doux, #c9d1e0); }
 .liste-classement.cl-enrichi .cl-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @container (max-width: 760px) { .cl-entete, .liste-classement.cl-enrichi > li { grid-template-columns: 1.8em minmax(0, 1fr) 5em 4em 3.6em; gap: 4px; } }
+
+/* Mon compte (19/12/2026) : les connexions liées, et la suppression sûre (discrète, en rouge). */
+.compte-liees { display: grid; gap: 4px; margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: var(--pt-panneau-2, #1b2232); text-align: left; }
+.compte-liees h3 { margin: 0 0 2px; font-size: 12px; color: var(--pt-gris, #8b94a7); text-transform: uppercase; letter-spacing: .05em; }
+.compte-liees .cl-ligne { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.compte-liees .cl-ligne b { color: var(--pt-gris, #8b94a7); }
+.compte-liees .cl-ligne b.ok { color: #4bd37b; }
+.compte-supprimer, .compte-danger { color: #e5394a !important; }
+.compte-perdus { margin: 4px 0 8px; padding-left: 18px; text-align: left; font-size: 13px; }
+.compte-mot { display: grid; gap: 4px; font-size: 12px; text-align: left; }
+.compte-mot input { min-height: 40px; padding: 0 10px; letter-spacing: .12em; text-transform: uppercase; }

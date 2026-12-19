@@ -5,10 +5,11 @@ import { brancherPays, choixPays } from './classement';
 // garder si le téléphone et le compte en ont deux différentes, proposition après quelques victoires,
 // indicateur « Sauvegardé ».
 
-import { ajouterMotDePasse, fournisseursDuCompte, appareilPerime, collectionEnLigne, compteActuel, etaitPerime, quandConflit, signalerConflit, vientDAilleurs, connexionEmail, connexionGoogle, creerCompteEmail, decision, deconnexion, ecrireEnLigne, lireEnLigne, messageErreur, motDePasseOublie, programmerEnregistrement, resumeDe, surEtatSauvegarde, type Resume, type SauvegardeEnLigne } from '../compte';
+import { ceQuiSeraPerdu, supprimerMonCompte, ajouterMotDePasse, fournisseursDuCompte, appareilPerime, collectionEnLigne, compteActuel, etaitPerime, quandConflit, signalerConflit, vientDAilleurs, connexionEmail, connexionGoogle, creerCompteEmail, decision, deconnexion, ecrireEnLigne, lireEnLigne, messageErreur, motDePasseOublie, programmerEnregistrement, resumeDe, surEtatSauvegarde, type Resume, type SauvegardeEnLigne } from '../compte';
 import { exporterSauvegarde } from '../beta';
 import { accorderInvitation, invitationOk } from './beta';
-import { nouvelleCollection, sauver, surSauvegarde } from '../collection';
+import { effacerCollectionLocale, nouvelleCollection, sauver, surSauvegarde } from '../collection';
+import { REGLES } from '../../moteur/config';
 import { FIREBASE } from '../firebase';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
@@ -120,6 +121,32 @@ function fenetreChoix(enLigne: SauvegardeEnLigne) {
 // `retour` : le joueur ouvre le jeu sur un nouvel appareil et a déjà un compte (écran du code
 // d'invitation ou du pseudo) : seulement « se connecter », pas de création de compte.
 let modeRetour = false;
+const K = REGLES.primeTime.compte;
+/** La suppression sûre (19/12/2026) : d'abord « plutôt me déconnecter », ce qui sera perdu, puis un mot à taper. */
+function fenetreSuppression(): void {
+  const f = ouvrirFenetre(`
+    <h2 class="compte-danger">${echap(K.titreSuppression)}</h2>
+    <p>${echap(K.perdus)}</p>
+    <ul class="compte-perdus">${ceQuiSeraPerdu(S.collection).map((x) => `<li>${echap(x)}</li>`).join('')}</ul>
+    <button class="principal" data-plutot>${echap(K.plutot)}</button>
+    <label class="compte-mot">${echap(K.taper.replace('{mot}', K.mot))}<input data-mot autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <button class="secondaire compte-danger" data-supprimer disabled>${echap(K.confirmer)}</button>
+    <p class="etat-compte" role="status"></p>
+    <button class="lien" data-fermer>Fermer</button>`, true);
+  const bouton = f.querySelector<HTMLButtonElement>('[data-supprimer]')!, etat = f.querySelector<HTMLElement>('.etat-compte')!;
+  f.querySelector<HTMLInputElement>('[data-mot]')!.addEventListener('input', (ev) => { bouton.disabled = (ev.target as HTMLInputElement).value.trim().toUpperCase() !== K.mot; });
+  f.querySelector('[data-plutot]')!.addEventListener('click', () => { deconnexion(); fenetreCompte(''); });
+  bouton.addEventListener('click', async () => {
+    bouton.disabled = true; etat.textContent = K.enCours; etat.className = 'etat-compte';
+    try {
+      await supprimerMonCompte();
+      effacerCollectionLocale();
+      etat.textContent = K.fait;
+      setTimeout(() => location.reload(), 1500);
+    } catch (err) { etat.textContent = messageErreur(err); etat.className = 'etat-compte erreur'; bouton.disabled = false; }
+  });
+}
+
 export function fenetreCompte(message = '', retour = false, erreur = false) {
   modeRetour = retour;
   const compte = compteActuel();
@@ -139,9 +166,20 @@ export function fenetreCompte(message = '', retour = false, erreur = false) {
         <label>Nouveau mot de passe<input type="password" name="mdp" autocomplete="new-password" minlength="6" required><small>6 caractères au moins</small></label>
         <button class="principal" type="submit">Ajouter ce mot de passe</button>
       </form><button class="lien" type="button" data-mot-de-passe hidden>Ajouter un mot de passe à ce compte</button>` : ''}
+      <section class="compte-liees" data-liees><h3>${echap(K.liees)}</h3>
+        <div class="cl-ligne"><span>${echap(K.google)}</span><b data-lie="google.com">…</b></div>
+        <div class="cl-ligne"><span>${echap(K.email)}</span><b data-lie="password">…</b></div>
+        <div class="cl-ligne"><span>${echap(K.apple)}</span><b class="cl-bientot">${echap(K.bientot)}</b></div>
+      </section>
       <p class="etat-compte" role="status"></p>
       <button class="secondaire" data-deconnexion>Se déconnecter</button>
+      <button class="lien compte-supprimer" data-supprimer-compte>${echap(K.supprimer)}</button>
       <button class="lien" data-fermer>Fermer</button>`, true);
+    // Connexions liées (19/12/2026) : cochées d'après Firebase.
+    void fournisseursDuCompte().then((l) => f.querySelectorAll<HTMLElement>('[data-lie]').forEach((x) => {
+      const ok = l.includes(x.dataset.lie!); x.textContent = ok ? K.liee : K.ajouter; x.classList.toggle('ok', ok);
+    })).catch(() => f.querySelectorAll<HTMLElement>('[data-lie]').forEach((x) => { x.textContent = '—'; }));
+    f.querySelector('[data-supprimer-compte]')!.addEventListener('click', () => fenetreSuppression());
     brancherPays(f, () => {});
     const etat = (t: string, err = false) => { const p = f.querySelector('.etat-compte')!; p.textContent = t; p.className = `etat-compte ${err ? 'erreur' : ''}`; };
     f.querySelector('[data-recharger]')?.addEventListener('click', () => { fermerFenetre(); void rechargerProgression(); });

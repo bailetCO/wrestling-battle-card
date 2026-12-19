@@ -1848,3 +1848,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   seule, la suite passe entière. Ne pas lancer la suite complète pendant qu'un agent teste.
 - **Point fragile** : les victoires–défaites ont besoin des règles du serveur (publication du soir) ; avant, l'envoi repart sans.
 - **À valider par Corentin** : le fond `entrainement.webp` derrière la fiche de l'onglet Prises.
+
+### 19/12/2026 — Ajouts Prime Time, paire 3 : compte (connexions liées, suppression sûre)
+- **Ordre de la suppression** : sauvegarde en ligne d'abord, compte de connexion ensuite ; un échec au milieu ne laisse jamais
+  un compte vide sans sauvegarde ni l'inverse sans retour possible. La règle `allow delete` des comptes existait déjà.
+- **Point fragile** : le robot ne sait pas se connecter (Firebase bloqué ici) ; la fenêtre n'a pas été photographiée. À tester
+  par Corentin sur un compte d'essai, jamais sur son vrai compte. Les lignes déjà publiées dans les classements restent sur le serveur.

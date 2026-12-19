@@ -32,3 +32,19 @@ test('Classements enrichis : la règle du serveur accepte victoires et défaites
   assert.match(regles, /'enLigne', 'victoires', 'defaites', 'maj'\]/);
   assert.match(regles, /nouveau\(\)\.victoires \+ nouveau\(\)\.defaites <= nouveau\(\)\.enLigne/);
 });
+
+test('Mon compte : ce qui sera perdu est montré, la suppression efface la sauvegarde en ligne avant le compte', async () => {
+  const fs = await import('node:fs');
+  const { ceQuiSeraPerdu } = await import('../src/page/compte');
+  const c = nouvelleCollection(); c.dollars = 1240;
+  const l = ceQuiSeraPerdu(c);
+  assert.equal(l.length, 4);
+  assert.match(l[1], /1\s240 pièces/);
+  const src = fs.readFileSync('src/page/compte.ts', 'utf8');
+  const i = src.indexOf("method: 'DELETE'"), j = src.indexOf(':delete?key=');
+  assert.ok(i > 0 && j > i, 'la sauvegarde part d’abord, puis le compte');
+  const ecran = fs.readFileSync('src/page/ecrans/compte.ts', 'utf8');
+  assert.match(ecran, /bouton\.disabled = \(ev\.target as HTMLInputElement\)\.value\.trim\(\)\.toUpperCase\(\) !== K\.mot/);
+  assert.match(ecran, /data-plutot/);
+  assert.equal(REGLES.primeTime.compte.mot, 'SUPPRIMER');
+});
