@@ -9,7 +9,7 @@ import { blocInvitation, brancherInvitation } from './parrainage';
 import { scorePerso, textePerso } from '../personnage-quetes';
 import { REGLES } from '../../moteur';
 import {
-  DIVISIONS, PAYS, badgeDe, barreDe, cloturerMois, dansLeTop, drapeau, joursRestants, lireClassement, maValeur, majPeriode, nomDivision, nomMois, finDeSaison,
+  DIVISIONS, PAYS, divisionDePoints, type Ligne, badgeDe, barreDe, cloturerMois, dansLeTop, drapeau, joursRestants, lireClassement, maValeur, majPeriode, nomDivision, nomMois, finDeSaison,
   moisUTC, nationsCarriere, numeroSaison, programmerPublication, scoreSaison, texteSaison, type Resultat, type TypeClassement, type Vue,
 } from '../classement';
 import { tuileVisible } from '../menu';
@@ -172,15 +172,23 @@ function lignesHTML(r: Resultat): string {
       ? '<p class="note">Aucun ami classé ici. Invite tes amis pour te mesurer à eux : ils apparaissent quand ils ont un compte.</p>'
       : `<p class="note">${type === 'enLigne' ? 'Personne n\'a encore joué en ligne ce mois-ci : sois le premier !' : 'Personne n\'est encore classé : sois le premier !'}</p>`;
   }
+  // Classements enrichis (19/12/2026) : en division en ligne, la division et les victoires – défaites de chacun.
+  const enrichi = type === 'enLigne';
+  const vd = (l: Ligne) => {
+    const v = l.moi ? S.collection.classement.victoires : l.victoires, d = l.moi ? S.collection.classement.defaites : l.defaites;
+    return v === undefined ? '—' : `${v} – ${d ?? 0}`;
+  };
   const lignes = r.lignes.map((l, i) => `
     <li class="${l.moi ? 'moi' : ''} ${i < 3 ? `podium-${i + 1}` : ''}">
       <span class="cl-rang">${i + 1}</span>
       <span class="cl-nom">${drapeau(l.pays)} ${badgeTag(l.tag, l.tagCouleurs)}${echap(l.pseudo)} ${pastilleBadge(l.badge)}</span>
+      ${enrichi ? `<span class="cl-division">${echap(DIVISIONS[divisionDePoints(l.points)]?.nom ?? '')}</span><span class="cl-vd" title="Victoires – défaites">${vd(l)}</span>` : ''}
       <span class="cl-points">${type === 'saison' ? texteSaison(l.points, l.departage ?? 0) : type === 'perso' ? textePerso(l.points) : l.points}</span>
     </li>`).join('');
   const horsListe = vue === 'monde' && r.maPlace && !r.lignes.some((l) => l.moi)
     ? `<p class="ma-place">Ta place : <b>${r.maPlace}e</b> avec ${type === 'saison' ? texteSaison(maValeur(S.collection, type), nationsCarriere(S.collection)) : type === 'perso' ? textePerso(maValeur(S.collection, type)) : `${maValeur(S.collection, type)} ${type === 'fort' ? 'victoires' : 'points'}`}</p>` : '';
-  return `<ol class="liste-classement">${lignes}</ol>${horsListe}`;
+  const tete = enrichi ? `<div class="cl-entete" aria-hidden="true"><span>#</span><span>Coach</span><span>Division</span><span>V – D</span><span>Points</span></div>` : '';
+  return `${tete}<ol class="liste-classement${enrichi ? ' cl-enrichi' : ''}">${lignes}</ol>${horsListe}`;
 }
 
 async function chargerListe() {

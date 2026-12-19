@@ -175,6 +175,7 @@ export interface Classement {
   mois: string; // « 2026-11 » (heure universelle)
   points: number; // score en ligne du mois (barres des divisions passées + barre en cours) : sert à classer
   enLigne: number; // combats en ligne joués ce mois (au moins 1 : récompense de fin de saison)
+  victoires?: number; defaites?: number; // victoires et défaites en ligne du mois (classements enrichis, 19/12/2026)
   badge: { palier: string | null; top: boolean; mois: string } | null; // résultat du dernier mois terminé
   enAttente: { mois: string; points: number; division: number }[]; // mois terminés pas encore récompensés (Top 10 à vérifier en ligne)
   division: number; // division en ligne de la saison en cours (0 = Bronze … 5 = Maître)
@@ -584,6 +585,8 @@ function lireClassement(x: unknown): Classement {
   // division et compte comme joué (récompense de fin de saison), puis tout le monde repart en Bronze.
   v.enLigne = typeof o.enLigne === 'number' ? n('enLigne') : v.points > 0 ? 1 : 0;
   v.derniereEnLigne = n('derniereEnLigne');
+  // Classements enrichis (19/12/2026) : victoires et défaites du mois, jamais plus que les combats joués.
+  if (typeof o.victoires === 'number') { v.victoires = Math.min(n('victoires'), v.enLigne); v.defaites = Math.min(n('defaites'), v.enLigne - v.victoires); }
   const b = o.badge as Classement['badge'];
   if (b && typeof b === 'object' && mois(b.mois) && typeof b.top === 'boolean') v.badge = { palier: typeof b.palier === 'string' ? b.palier : null, top: b.top, mois: b.mois };
   if (Array.isArray(o.enAttente)) v.enAttente = (o.enAttente as { mois: unknown; points: unknown; division?: unknown }[]).filter((e) => e && mois(e.mois) && typeof e.points === 'number').slice(-3).map((e) => ({ mois: e.mois as string, points: e.points as number, division: typeof e.division === 'number' ? Math.max(0, Math.min(5, Math.floor(e.division))) : -1 }));
