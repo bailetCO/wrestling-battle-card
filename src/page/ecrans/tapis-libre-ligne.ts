@@ -211,7 +211,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
           envoyer(x, z);
           return { etat: i.etat(t), faits: i.evenements(), phase: i.hotePerdu(t) ? 'fin' : i.phase, dans: Math.max(0, i.dans - i.silence(t)), partie: i.partie, muet: i.phase !== 'fin' && i.silence(t) > L.alerteS };
         })();
-        if (r.phase === 'combat' && r.partie !== partieVue) { partieVue = r.partie; debut = t; }
+        if (r.phase === 'combat' && r.partie !== partieVue) { partieVue = r.partie; debut = t; if (classe) marquerClasseTapis(`${cleTapisDeux(code, partieVue)}-classe`, false); }
         return r;
       },
       resultat: () => {
@@ -276,6 +276,7 @@ function queteTapis(gagne: boolean, mode: 'enLigne' | 'rapide', info?: { score: 
  */
 function compterClasse(gagne: boolean, raison: RaisonFinLigne, dureeS: number, demi: boolean, cle: string, info?: { score: [number, number]; raison: string }): string {
   const c = S.collection;
+  effacerMarqueClasse(cle);
   if (c.recompensesEnLigne.includes(cle)) return '';
   c.recompensesEnLigne = [...c.recompensesEnLigne, cle].slice(-MAX_RECOMPENSES_EN_LIGNE);
   const r = issueClasseTapis({ gagne, raison, dureeS });
@@ -293,6 +294,25 @@ function compterClasse(gagne: boolean, raison: RaisonFinLigne, dureeS: number, d
   sauver(c);
   if (r.quetes) queteTapis(gagne, demi ? 'rapide' : 'enLigne', info);
   return texteFinClasse(r.issue, S.pointsFin ?? 0);
+}
+
+// Faille d'abandon (Corentin, 19/12/2026, comme la faille T3 des cartes) : un combat classé sur le tapis commencé est noté sur le
+// téléphone ; fermer l'appli avant sa fin le laisse noté, et le prochain lancement le compte comme un abandon.
+const CLE_CLASSE = 'wbc-classe-tapis';
+/** Un combat classé sur le tapis commence (sa clé de comptage, et s'il est contre l'ordinateur). */
+export function marquerClasseTapis(cle: string, demi: boolean): void {
+  try { localStorage.setItem(CLE_CLASSE, JSON.stringify({ cle, demi })); } catch { /* pas de sauvegarde possible */ }
+}
+function effacerMarqueClasse(cle: string): void {
+  try { const x = JSON.parse(localStorage.getItem(CLE_CLASSE) ?? 'null') as { cle?: string } | null; if (x?.cle === cle) localStorage.removeItem(CLE_CLASSE); } catch { /* rien */ }
+}
+/** Au lancement : un combat classé sur le tapis resté ouvert (appli fermée en plein combat) compte comme un abandon. */
+export function abandonClasseTapisEnSuspens(): boolean {
+  let x: { cle?: unknown; demi?: unknown } | null = null;
+  try { x = JSON.parse(localStorage.getItem(CLE_CLASSE) ?? 'null'); localStorage.removeItem(CLE_CLASSE); } catch { return false; }
+  if (!x || typeof x.cle !== 'string') return false;
+  compterClasse(false, 'abandon', 0, x.demi === true, x.cle);
+  return true;
 }
 
 /** Le classé contre l'ordinateur (personne trouvé), sur le tapis : appelé par ecrans/recherche-tapis.ts. */

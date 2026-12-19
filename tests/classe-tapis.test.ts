@@ -50,3 +50,13 @@ test('Classé sur le tapis : sa propre file sur le serveur (code de 5 lettres), 
   assert.match(salle, /if \(classe && partieVue >= 0 && partieVue !== partieComptee\)/);
   assert.match(salle, /combatEnLigneClassement\(true, demi, false, false, baremeTapis\(demi\)\)/);
 });
+
+test('Classé sur le tapis : fermer l’appli en plein combat compte un abandon au lancement suivant (comme la faille T3 des cartes)', () => {
+  const salle = readFileSync('src/page/ecrans/tapis-libre-ligne.ts', 'utf8');
+  assert.match(salle, /if \(classe\) marquerClasseTapis\(`\$\{cleTapisDeux\(code, partieVue\)\}-classe`, false\)/); // noté au départ du combat
+  assert.match(salle, /effacerMarqueClasse\(cle\);\n  if \(c\.recompensesEnLigne\.includes\(cle\)\) return '';/); // effacé dès que le combat est compté
+  assert.match(salle, /compterClasse\(false, 'abandon', 0, x\.demi === true, x\.cle\)/);
+  const ordi = readFileSync('src/page/ecrans/recherche-tapis.ts', 'utf8');
+  assert.match(ordi, /marquerClasseTapis\(`\$\{S\.idClasse\}-tapis`, true\)/);
+  assert.match(readFileSync('src/page/main.ts', 'utf8'), /abandonClasseTapisEnSuspens\(\);/);
+});

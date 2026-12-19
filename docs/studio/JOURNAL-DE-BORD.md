@@ -2117,3 +2117,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Robot** : recherche de 15 s (premier classé), l'ordinateur sur le tapis, puis « Quitter le tapis » : abandon compté
   (1 combat en ligne, 1 défaite). Pas essayé : deux vrais joueurs (serveur bloqué ici, file permise après la publication du soir).
 - **Point fragile** : fermer l'appli en plein combat classé sur le tapis ne compte pas d'abandon (aux cartes, oui : faille T3).
+
+### 19/12/2026 — Classé sur le tapis : la faille d'abandon réparée (correction de l'entrée précédente)
+- Le point fragile noté à l'étape 3b est réparé : au départ d'un combat classé sur le tapis, une marque est posée sur le téléphone
+  (`wbc-classe-tapis`) ; elle s'efface dès que le combat est compté. Appli fermée en plein combat : le lancement suivant compte
+  l'abandon (`abandonClasseTapisEnSuspens`, main.ts). Contre l'ordinateur, changer de page compte l'abandon tout de suite.
+- Robot : combat contre l'ordinateur, page rechargée en plein combat : 1 combat en ligne, 1 défaite, marque effacée.
