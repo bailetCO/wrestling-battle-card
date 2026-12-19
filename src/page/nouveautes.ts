@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.8';
+export const VERSION = '0.135.9';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.135.9',
+    date: '2026-12-19',
+    lignes: [
+      'Entraînement : choisis ton style à gauche (cartes, lutte libre, Folkstyle, Réflexe, lutte de plage), règle le combat au centre, lis l’essentiel des règles à droite.',
+      'Combat de cartes : tu peux maintenant choisir ton adversaire.',
+      'Les combats 3D lancés de l’Entraînement partent tout de suite avec tes réglages, et le jeu s’en souvient.',
+    ],
+  },
   {
     version: '0.135.8',
     date: '2026-12-19',

@@ -5053,6 +5053,39 @@ export const REGLES = {
     // L'écran Tapis Libre (#tapis, étape D, maquette validée par Corentin le 18/12/2026) : quatre cartes comme l'écran Aventure.
     // « Lutter ▸ » du menu lance le combat tout de suite ; toucher la tuile (ou « Entraînement et défis ▸ ») ouvre cet écran.
     // `bientot` : la carte est montrée, son bouton éteint (le Tapis Libre à deux n'existe pas encore).
+    // L'Entraînement (Corentin, 19/12/2026, maquette validée : https://claude.ai/artifact/FN8mDYogdkdRYxstfrEz7V) : les styles de
+    // combat à gauche, les réglages du style choisi sur son illustration (fond : une des illustrations de public/ui/fonds/), le
+    // résumé des règles et « Combattre » à droite. Les réglages sont retenus (src/moteur/entrainement-styles.ts).
+    entrainement: {
+      groupes: { cartes: 'Cartes', tapis: 'Sur le tapis · 3D', plage: 'Sur le sable · 3D' } as Record<'cartes' | 'tapis' | 'plage', string>,
+      styles: [
+        { id: 'cartes', nom: 'Combat de cartes', sous: 'Lutte olympique', groupe: 'cartes', fond: 'entrainement' },
+        { id: 'libre', nom: 'Lutte libre', sous: 'Tapis Libre', groupe: 'tapis', fond: 'tapis' },
+        { id: 'folk', nom: 'Folkstyle', sous: 'Tapis Libre', groupe: 'tapis', fond: 'tapis' },
+        { id: 'reflexe', nom: 'Réflexe', sous: 'Tapis Libre', groupe: 'tapis', fond: 'tapis' },
+        { id: 'plage', nom: 'Lutte de plage', sous: 'Le cercle de sable', groupe: 'plage', fond: 'evenement-beach' },
+      ] as readonly { id: 'cartes' | 'libre' | 'folk' | 'reflexe' | 'plage'; nom: string; sous: string; groupe: 'cartes' | 'tapis' | 'plage'; fond: string }[],
+      // L'essentiel des règles de chaque style 3D (les règles complètes : la fiche du Tapis Libre, src/page/tapis-libre/gabarit.ts).
+      // Celles du combat de cartes sont écrites avec les chiffres du jeu (src/page/ecrans/entrainement.ts).
+      regles: {
+        libre: ['Deux périodes de 3 minutes ; 10 points d’écart ou un tombé : victoire.', 'Jambes : 2 points. Projection : 4 points, presque jamais sans pré-action.', 'Pré-action (feinte, tirade de bras, tête claquée) : il est ouvert, attaque !', 'Un pied hors du cercle rouge : 1 point pour l’autre.'],
+        folk: ['Trois périodes : 1 min 30, 1 min, 1 min ; 15 points d’écart ou un tombé.', 'Amener au sol : toujours 3 points.', 'Dessous : t’échapper, 1 point ; le renverser, 2 points.', 'Le temps passé dessus compte : 30 secondes de plus, 1 point.'],
+        reflexe: ['Le premier à 10 points gagne la période ; 2 périodes sur 3 pour gagner.', 'Une attaque passe si l’autre ne l’a pas défendue.', 'Tu défends toi-même : Sprawl au signal « Maintenant ».', 'Plus le niveau monte, plus son signal de défense est bon.'],
+        plage: ['Un combat court dans un cercle de sable.', 'Attaque quand sa zone devient dorée ; brillante, elle passe à coup sûr.', 'Le sortir du cercle ou le faire tomber : des points.', 'Choisis ton style sur la carte du combat avant de lutter.'],
+      } as Record<'libre' | 'folk' | 'reflexe' | 'plage', readonly string[]>,
+      libelles: {
+        difficulte: 'Difficulté', niveaux: ['Facile', 'Normal', 'Fort'] as readonly string[], niveauReflexe: 'Niveau',
+        format: 'Format', duree: 'Durée', adversaire: 'Adversaire', hasard: 'Au hasard', choisir: 'Choisir…',
+        defense: 'Ta défense', defenses: ['Automatique', 'À la main'] as readonly string[],
+        sol: 'Le sol', sols: ['Sans', 'Avec'] as readonly string[],
+        aide: 'Aide', aides: ['Sans aide', 'Guidé par Cocoach'] as readonly string[],
+        essentiel: '{style} : l’essentiel', completes: 'Règles complètes', combattre: 'Combattre · {style}',
+        choisirTitre: 'Choisis ton adversaire', choisirNote: 'Il joue avec l’ordinateur du niveau choisi.',
+        gainsTroisD: 'Pour le plaisir : ce combat ne rapporte rien.',
+      },
+      // Les adversaires de la plage (des personnages du sable, REGLES.combat3d.duel.plageMonde) et leurs noms.
+      plage: [['sable-christophe', 'Christophe'], ['port-pecheur', 'Le pêcheur'], ['rival-sable', 'Le rival']] as readonly (readonly [string, string])[],
+    },
     tapis: {
       adresse: '#tapis',
       titre: 'Tapis Libre',

@@ -25,9 +25,11 @@ export interface AdversaireTapis { modele: string; nom: string; niveau: number; 
 
 /**
  * Ouvre le Tapis Libre par-dessus le monde (`mode` : les règles proposées d'abord ; `contre` : un adversaire choisi ;
- * `retour` : où l'on revient en le quittant, devant le stand par défaut, le menu principal depuis sa tuile Entraînement).
+ * `retour` : où l'on revient en le quittant, devant le stand par défaut, le menu principal depuis sa tuile Entraînement ;
+ * `reglages` : ceux de l'écran Entraînement, et le combat part sans la carte d'accueil).
  */
-export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis, retour?: () => void, guideDirect?: OptionsTapis['guideDirect']): void {
+export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis, retour?: () => void, guideDirect?: OptionsTapis['guideDirect'],
+  reglages?: Pick<OptionsTapis, 'niveau' | 'niveauReflexe' | 'expert' | 'sol' | 'direct'>): void {
   enCours?.arreter();
   S.tapisLigne = true; // le monde s'efface, comme pour un combat (ecrans/monde.ts)
   majAffichageMonde();
@@ -53,6 +55,7 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
         reglages: [{ nom: 'Règles du combat', faire: p.regles }, { nom: 'Recommencer', faire: p.recommencer }] }),
       // Le niveau proposé d'abord : celui de l'adversaire choisi, sinon celui de la réponse du premier lancement.
       ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: contre.fin } : { niveau: niveauTapisLibre(S.collection.experienceLutte, S.collection.duels3d ?? 0) }),
+      ...(reglages ?? {}), // l'Entraînement (19/12/2026) : ses réglages passent avant le niveau proposé
       ...(guideDirect ? { guideDirect: { court: guideDirect.court, fini: () => { sortir(); guideDirect.fini(); } } } : {}) }); // le tapis s'arrête, la page prend la suite
   }, () => rentrer());
 }

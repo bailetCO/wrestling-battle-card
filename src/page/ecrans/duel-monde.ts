@@ -44,6 +44,7 @@ export interface DuelDuMonde {
   /** Les gains de la fin du duel ; rend la phrase de la carte de fin. */ fin: (gagne: boolean, e: EtatDuel) => string;
   /** Le bouton pour rentrer (« Retour au club »). */ retour: string;
   /** Où l'on rentre : le monde par défaut ; l'écran Aventure quand le duel y a été lancé (17/12/2026). */ sortie?: () => void;
+  /** Le niveau de `prochain` est pris tel quel (choisi à l'Entraînement, 19/12/2026), sans l'ajuster à la prise en main. */ niveauFixe?: boolean;
 }
 
 let enCours: { arreter: () => void } | null = null;
@@ -100,7 +101,7 @@ export function ouvrirDuelMonde(d: DuelDuMonde) {
     const lutter = () => {
       const j = d.prochain(); if (!j) return rentrer();
       const moi = monProfilMonde(style);
-      const pilote = piloteSolo(duelNeuf(hasard, { reglement, niveau: niveauDuel3d(j.niveau, S.collection.experienceLutte, S.collection.duels3d ?? 0, REGLES.combat3d.duel.niveaux.length - 1), style, atouts: moi.atouts, adversaire: { atouts: j.atouts, style: j.style } }), hasard);
+      const pilote = piloteSolo(duelNeuf(hasard, { reglement, niveau: d.niveauFixe ? j.niveau : niveauDuel3d(j.niveau, S.collection.experienceLutte, S.collection.duels3d ?? 0, REGLES.combat3d.duel.niveaux.length - 1), style, atouts: moi.atouts, adversaire: { atouts: j.atouts, style: j.style } }), hasard);
       ecran!.quitter(() => { pilote.mettre({ phase: 'fini' }); rentrer(); }, 'Quitter le duel ? Il ne compte pas.');
       void ecran!.commencer(pilote, premier); premier = false;
     };

@@ -112,11 +112,18 @@ test('une page : Carrière en trois colonnes, Classement avec ses colonnes qui d
 
 test('une page, lot 2 : Entraînement, Quêtes du jour et Pass en colonnes, sans défiler', () => {
   const css = lire('page/prime-time.css');
-  // Entraînement : réglages sur l'illustration à gauche, tutoriels, coach et « Combattre » à droite.
-  assert.match(css, /\.pt-menu\.pt-ancien\.entrainement:not\(:has\(\.defile\)\) \{ grid-template-columns: minmax\(0, 1fr\) min\(320px, 36%\);/);
+  // Entraînement (19/12/2026) : les styles à gauche, les réglages sur l'illustration au centre, règles et « Combattre » à droite.
+  assert.match(css, /\.pt-menu\.pt-ancien\.entrainement:not\(:has\(\.defile\)\) \{ grid-template-columns: min\(190px, 21%\) minmax\(0, 1fr\) min\(300px, 32%\);/);
   const car = lire('page/ecrans/carriere.ts');
-  assert.match(car, /<main class="choix\$\{rapide \? ' entrainement' : ''\}"/);
-  assert.match(car, /ui\/fonds\/entrainement\.webp/);
+  assert.match(car, /<main class="choix\$\{rapide \? ` entrainement ent-\$\{styleEnt\}` : ''\}"/);
+  assert.match(car, /\$\{navStyles\(\)\}/);
+  assert.match(car, /adversaireCartesChoisi\(id\)/);
+  const ent = lire('page/ecrans/entrainement.ts');
+  assert.match(ent, /ui\/fonds\/\$\{defStyle\(reglagesEnt\(\)\.style\)\.fond\}\.webp/);
+  // Les combats 3D partent sans leur carte d'accueil, avec les réglages ; la plage prend le niveau choisi tel quel.
+  assert.match(ent, /direct: true/);
+  assert.match(lire('page/tapis-libre/jeu.ts'), /o\.direct \? depart\(false\) : accueil\(\)/);
+  assert.match(lire('page/ecrans/duel-monde.ts'), /niveau: d\.niveauFixe \? j\.niveau :/);
   // Quêtes : les 3 quêtes côte à côte, colonne de droite (récompense du jour, boîtes, règles).
   assert.match(css, /\.pt-ancien\.quetes-ecran \.quetes-jour \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
   const pr = lire('page/ecrans/progression.ts');

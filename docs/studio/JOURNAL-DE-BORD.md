@@ -1770,3 +1770,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   régler les colonnes du `<main>` selon sa taille, utiliser des pourcentages (`min(270px, 30%)`) ; garder `@container`
   pour ce qui est dedans. Une colonne alignée en bas (`align-content: end`) rogne le haut quand elle déborde : écrire
   `safe end`. Avec le texte des quêtes tiré au hasard (certaines font 4 lignes), tester plusieurs tirages.
+
+### 19/12/2026 — Entraînement à plusieurs styles (étape 1)
+- **Fait** : l'Entraînement propose 5 styles (cartes, lutte libre, Folkstyle, Réflexe, plage) avec leurs réglages, l'essentiel des
+  règles et les règles complètes ; les combats 3D partent sans leur carte d'accueil (`direct` dans le Tapis Libre, `niveauFixe`
+  pour la plage). Réglages retenus dans la sauvegarde (`entrainement`, src/moteur/entrainement-styles.ts).
+- **Appris** : `--pt-ligne` est le vert « en ligne », pas une couleur de bordure : pour un trait discret, `#2a3348`. Les
+  règles complètes du Tapis Libre sont lues dans son propre gabarit (DOMParser) plutôt que recopiées : un seul texte à tenir.
+- **Reste (étape 2)** : durée et périodes réglables pour les combats 3D (le moteur les prend aujourd'hui dans la config),
+  conseils du coach aux cartes, signal ralenti au Réflexe, choix d'un coach du Nexus comme adversaire sur le tapis.

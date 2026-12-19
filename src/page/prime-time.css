@@ -1150,36 +1150,75 @@ body .combat .action-duo > .action .a-cout { width: 30px; height: 30px; font-siz
   .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li > :is(.progres, small) { grid-column: 1 / -1; margin: 0; }
 }
 
-/* Entraînement (une page) : les réglages à gauche, le coach et « Combattre » à droite, sous le pouce. */
-.pt-menu.pt-ancien.entrainement:not(:has(.defile)) { grid-template-columns: minmax(0, 1fr) min(320px, 36%); grid-template-rows: auto minmax(0, 1fr);
-  justify-content: stretch; column-gap: 14px; row-gap: 8px; overflow: hidden; }
-.pt-ancien.entrainement:not(:has(.defile)) > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
-.pt-ancien.entrainement:not(:has(.defile)) > .marge { grid-row: 2; min-height: 0; margin: 0; }
-.pt-ancien.entrainement:not(:has(.defile)) > .marge:first-of-type { grid-column: 1; overflow-y: auto; display: grid; align-content: start; gap: 10px; }
-.pt-ancien.entrainement:not(:has(.defile)) > .marge:last-of-type { grid-column: 2; display: grid; align-content: end; }
-.pt-ancien.entrainement:not(:has(.defile)) > .marge:first-of-type > * { margin: 0; }
-.pt-ancien.entrainement .bloc-coach { display: grid; gap: 10px; padding: 12px; border-radius: 6px; background: var(--pt-panneau); }
-.pt-ancien.entrainement .bloc-coach .coach-rappel { margin: 0; }
-.pt-ancien.entrainement .bloc-coach .gros { min-height: 56px; }
-.pt-ancien.entrainement:not(:has(.defile)) > .marge:first-of-type { padding: 12px; border-radius: 6px; align-content: end;
-  background: linear-gradient(180deg, rgba(11, 14, 20, .15), rgba(11, 14, 20, .85) 75%), var(--fond-entrainement) center 30% / cover no-repeat, var(--pt-panneau); }
-.pt-ancien.entrainement:not(:has(.defile)) > .marge:first-of-type { align-content: safe end; }
-.pt-ancien.entrainement .bloc-coach .coach-rappel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding: 8px; }
-.pt-ancien.entrainement .bloc-coach .coach-rappel small { display: block; }
-@container (max-width: 760px) { .pt-ancien.entrainement .bloc-coach .coach-rappel { grid-template-columns: auto minmax(0, 1fr); }
-  .pt-ancien.entrainement .bloc-coach .coach-rappel > .lien { grid-column: 1 / -1; justify-self: end; } }
+/* Entraînement (une page, Corentin, 19/12/2026 ; maquette https://claude.ai/artifact/FN8mDYogdkdRYxstfrEz7V) : les styles de
+   combat à gauche, les réglages du style sur son illustration au centre, l'essentiel des règles et « Combattre » à droite. */
 .pt-menu.pt-ancien.entrainement { container-type: size; }
-.pt-ancien.entrainement:not(:has(.defile)) > .marge:first-of-type {
-  background: linear-gradient(180deg, rgba(11, 14, 20, .35), rgba(11, 14, 20, .9) 70%), var(--fond-entrainement) center 30% / cover no-repeat, var(--pt-panneau); }
-.pt-ancien.entrainement:not(:has(.defile)) > .marge:last-of-type { gap: 8px; }
-.pt-ancien.entrainement .marge:last-of-type .tutos-ligne { display: grid; gap: 6px; margin: 0; }
-.pt-ancien.entrainement .marge:last-of-type .tutos-ligne > * { min-height: 36px; margin: 0; padding: 4px 10px; font-size: 12px; }
-.pt-ancien.entrainement:not(:has(.defile)) > .marge:last-of-type { align-content: safe end; overflow-y: auto; }
-@container (max-width: 760px) { .pt-ancien.entrainement .marge:last-of-type .tutos-ligne > * { min-height: 32px; font-size: 11px; }
-  .pt-ancien.entrainement .bloc-coach { padding: 8px; gap: 6px; } .pt-ancien.entrainement .bloc-coach .gros { min-height: 48px; } }
+.pt-menu.pt-ancien.entrainement:not(:has(.defile)) { grid-template-columns: min(190px, 21%) minmax(0, 1fr) min(300px, 32%); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 10px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.entrainement:not(:has(.defile)) > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.entrainement:not(:has(.defile)) > :is(.ent-styles, .marge) { grid-row: 2; min-height: 0; margin: 0; }
+.pt-ancien.entrainement > .ent-styles { grid-column: 1; display: grid; align-content: start; gap: 5px; overflow-y: auto; }
+.pt-ancien .ent-styles .ent-groupe { margin-top: 3px; font: 700 10.5px var(--pt-texte); letter-spacing: .06em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-ancien .ent-styles button { display: grid; gap: 1px; min-height: 40px; padding: 5px 10px; border: 0; border-radius: 3px; background: var(--pt-panneau-2);
+  box-shadow: none; color: var(--pt-doux); text-align: left; font: italic 900 15px/1.05 var(--pt-titre); text-transform: uppercase; }
+.pt-ancien .ent-styles button small { font: 400 11px/1.2 var(--pt-texte); text-transform: none; color: var(--pt-gris); }
+.pt-ancien .ent-styles button[aria-pressed="true"] { background: #fff; color: var(--pt-encre); }
+.pt-ancien .ent-styles button[aria-pressed="true"] small { color: #4a5366; }
+/* Le centre : l'illustration du style, les réglages par-dessus, en bas. */
+.pt-ancien.entrainement > .ent-centre { grid-column: 2; overflow-y: auto; display: grid; align-content: safe end; gap: 8px; padding: 12px; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(11, 14, 20, .3), rgba(11, 14, 20, .92) 65%), var(--fond-entrainement) center 30% / cover no-repeat, var(--pt-panneau); }
+.pt-ancien.entrainement > .ent-centre > * { margin: 0; }
+.pt-ancien .ent-reglage { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 8px; }
+.pt-ancien .ent-reglage > span { font: 700 10.5px var(--pt-texte); letter-spacing: .05em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-ancien .ent-choix { display: flex; flex-wrap: wrap; gap: 5px; }
+.pt-ancien .ent-choix button { min-height: 36px; padding: 4px 12px; border: 0; border-radius: 3px; background: rgba(27, 34, 50, .92); box-shadow: inset 0 0 0 1px #2a3348;
+  color: #fff; font: 600 13px var(--pt-texte); text-transform: none; }
+.pt-ancien .ent-choix button[aria-pressed="true"] { background: rgba(255, 106, 26, .18); box-shadow: inset 0 0 0 2px var(--pt-orange); }
+.pt-ancien .ent-choix button:disabled { opacity: .45; }
+.pt-ancien .ent-choix.ent-treize { gap: 3px; }
+.pt-ancien .ent-choix.ent-treize button { min-width: 30px; padding: 4px 6px; }
+.pt-ancien .ent-phrase { font-size: 12px; color: var(--pt-doux); }
+/* La droite : l'essentiel des règles (et les tutoriels des cartes), puis le coach et « Combattre ». */
+.pt-ancien.entrainement > .ent-droite { grid-column: 3; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
+.pt-ancien .ent-regles { min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 5px; padding: 10px 12px; border-radius: 6px; background: var(--pt-panneau); }
+.pt-ancien .ent-regles h2 { margin: 0; font: italic 900 17px/1 var(--pt-titre); text-transform: uppercase; color: var(--pt-orange); }
+.pt-ancien .ent-regles ul { margin: 0; padding-left: 16px; color: var(--pt-doux); font-size: 12px; line-height: 1.35; }
+.pt-ancien .ent-regles li { margin: 2px 0; }
+.pt-ancien .ent-regles .ent-completes { justify-self: start; min-height: 32px; padding: 0; background: none; box-shadow: none; color: #fff; font: 600 13px var(--pt-texte); text-decoration: underline; text-underline-offset: 3px; }
+.pt-ancien .ent-regles .tutos-ligne { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
+.pt-ancien .ent-regles .tutos-ligne > * { min-height: 32px; margin: 0; padding: 3px 9px; font-size: 11px; }
+.pt-ancien.entrainement :is(.bloc-coach, .ent-combat) { display: grid; gap: 8px; padding: 10px; border-radius: 6px; background: var(--pt-panneau); }
+.pt-ancien.entrainement .ent-combat .note { margin: 0; font-size: 11px; color: var(--pt-gris); }
+.pt-ancien.entrainement .bloc-coach .coach-rappel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; margin: 0; padding: 6px 8px; }
+.pt-ancien.entrainement .bloc-coach .coach-rappel small { display: block; }
+.pt-ancien.entrainement :is(.bloc-coach, .ent-combat) .gros { min-height: 52px; }
 @container (max-width: 760px) {
-  .pt-ancien.entrainement .bloc-coach .coach-rappel { grid-template-columns: auto minmax(0, 1fr) auto; padding: 6px; }
-  .pt-ancien.entrainement .bloc-coach .coach-rappel > .lien { grid-column: auto; }
+  .pt-ancien .ent-styles button { min-height: 34px; font-size: 13px; padding: 4px 8px; }
+  .pt-ancien .ent-styles button small { display: none; }
+  .pt-ancien .ent-reglage { grid-template-columns: 70px minmax(0, 1fr); gap: 6px; }
+  .pt-ancien .ent-choix button { min-height: 32px; padding: 3px 8px; font-size: 12px; }
   .pt-ancien.entrainement .bloc-coach .coach-rappel small { display: none; }
   .pt-ancien.entrainement .bloc-coach .coach-rappel b { font-size: 12px; line-height: 1.2; }
+  .pt-ancien.entrainement :is(.bloc-coach, .ent-combat) .gros { min-height: 44px; }
+}
+/* La liste des adversaires (fenêtre « Choisis ton adversaire ») et la fiche des règles complètes. */
+.ent-fenetre .ent-liste { display: grid; gap: 10px; max-height: 60vh; overflow-y: auto; }
+.ent-fenetre .ent-liste h3 { margin: 0 0 4px; font-size: 13px; color: var(--pt-gris, #8b94a7); }
+.ent-fenetre .ent-liste div { display: flex; flex-wrap: wrap; gap: 5px; }
+.ent-fenetre .ent-liste button { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+.ent-fenetre .ent-liste button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--pt-orange, #ff6a1a); }
+.ent-fiche { max-height: 60vh; overflow-y: auto; text-align: left; }
+.ent-fiche ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; }
+.ent-fiche li { margin: 4px 0; }
+/* Combat de cartes : les tutoriels en petites étiquettes sous les règles ; la case du coach sur une ligne. */
+.pt-ancien.ent-cartes .ent-regles .tutos-ligne > * { min-height: 28px; padding: 2px 8px; font-size: 10.5px; }
+.pt-ancien.ent-cartes .bloc-coach .coach-rappel small { display: none; }
+.pt-ancien.ent-cartes .bloc-coach .coach-rappel b { font-size: 12.5px; line-height: 1.2; }
+@container (max-width: 760px) {
+  .pt-ancien.ent-cartes .ent-centre { gap: 5px; padding: 8px; }
+  .pt-ancien.ent-cartes .ent-centre :is(.niveau button, .choix-style) small { display: none; }
+  .pt-ancien.ent-cartes .ent-centre .niveau button { min-height: 34px; padding: 4px 8px; }
+  .pt-ancien.ent-cartes .ent-centre .choix-style > span { min-height: 34px; padding: 4px 8px; }
+  .pt-ancien.ent-cartes .ent-centre fieldset.style-combat { margin: 0; padding: 0; }
+  .pt-ancien.ent-cartes .ent-centre fieldset.style-combat legend { margin: 0; padding: 0; font-size: 10.5px; }
 }

@@ -32,6 +32,7 @@ import { coachDe } from '../mon-equipe';
 import { noterDerniereCarte, type ModeCombat } from '../engagement';
 import { combatEnLigneClassement } from './fin';
 import { lancerClasseDirect } from './amis';
+import { adversaireCartesChoisi, blocRegles, brancherEntrainement, droite3D, fondEntrainement, ligneAdversaireCartes, navStyles, reglages3D, reglagesEnt } from './entrainement';
 
 export function ecranCombatMenu() {
   S.partie = null;
@@ -245,22 +246,29 @@ export function ecranArene(rapide = false) {
   const blocCombat = coach ? `<div class="bloc-coach">${blocCoach(coach)}<button class="principal gros" data-combattre>Combattre avec ${echap(trouverLutteur(coach).nom)}</button>${!rapide && !defi && !ordiLigne && advListe ? boutonAuto('data-lutteur-auto', coach, 'carriere', coach, advListe) : ''}</div>`
     : `<div><button class="principal gros" data-combattre>Combattre</button><p class="note">Après « Combattre », ${carriereSeule ? 'un écran s\'ouvre : ' : ''}tu as 30 secondes pour choisir ta carte.</p></div>`;
   const combatDansArene = carriereSeule && !engage && !!advListe;
+  // L'Entraînement à plusieurs styles (19/12/2026) : le style choisi et l'adversaire du combat de cartes (entrainement.ts).
+  const styleEnt = rapide ? reglagesEnt().style : 'cartes';
+  const advChoisi = rapide && !S.infiniChoisi && coach ? adversaireCartesChoisi(coach) : null;
   const nations = NATIONS.filter((n) => miens.some((l) => l.nation === n.id));
   const puces = nations.map((n) => `<button class="puce" data-aller="${n.id}">${n.nom}</button>`).join('');
   app.innerHTML = `
-    <main class="choix${rapide ? ' entrainement' : ''}"${rapide ? ` style="--fond-entrainement:url('${import.meta.env?.BASE_URL ?? './'}ui/fonds/entrainement.webp')"` : ''}>
+    <main class="choix${rapide ? ` entrainement ent-${styleEnt}` : ''}"${rapide ? ` style="--fond-entrainement:url('${fondEntrainement()}')"` : ''}>
       ${rapide
-        ? `${enTete('Entraînement', `Ordinateur ${niveauOrdi(S.collection.niveau)} · l'adversaire est tiré au hasard parmi les lutteurs de la série de base.`, '#combat')}
-           <div class="marge">${choixNiveau(S.collection.niveau, fonctionVisible(S.collection, 'fort'))}
+        ? `${enTete('Entraînement', styleEnt !== 'cartes' ? 'Contre l\'ordinateur, en 3D. Règle le combat, puis lutte.'
+            : `Ordinateur ${niveauOrdi(S.collection.niveau)} · ${advChoisi ? `contre ${echap(trouverLutteur(advChoisi).nom)}` : 'l\'adversaire est tiré au hasard'}.`, '#combat')}
+           ${navStyles()}
+           <div class="marge ent-centre">${styleEnt !== 'cartes' ? reglages3D() : `${choixNiveau(S.collection.niveau, fonctionVisible(S.collection, 'fort'))}
              ${reglagesStyle('solo', S.enchainementChoisi ? 'enchainement' : 'normal', S.infiniChoisi ? 'infinie' : 'normale', [['normale', 'Normale', 'Une période'], ['infinie', 'Infinie', 'Jusqu\'au tombé contre Cocoach']])}
-             ${encartRival()}</div>`
+             ${ligneAdversaireCartes(S.infiniChoisi)}
+             ${encartRival()}`}</div>`
         : ordiLigne ? `${enTete('Personne pour l\'instant', 'Combat contre l\'ordinateur, en 3 périodes.', '#amis')}<div class="marge"><p class="bandeau-bonus">${texteOrdiEnLigne()}</p></div>`
         : defi ? `${enTete(`Défi de ${echap(defi.nom)}`, 'Combat complet contre sa carte Champion du Monde, jouée par l\'ordinateur fort. À jouer toi-même.', '#challenges')}<div class="marge">${blocDefi(defi.code)}</div>`
         : engage ? `${enTete('Choisis ta carte', advCarriere ? `Contre ${echap(advCarriere.nom)} · ${NOM_RARETE[advCarriere.rarete]}${S.bossChoisi ? ' (revanche, ordinateur fort)' : ''}` : 'Carrière')}<div class="marge">${bandeauPerso()}</div>`
         : `${enTete('Carrière', 'Bats les nations une à une.', '#combat')}<div class="marge">${blocArene(combatDansArene ? blocCombat : '')}${bandeauPerso()}<div class="tutos-ligne">${boutonTuto('arene')}</div></div>`}
       ${S.collection.bonusTutoriel && !rapide ? '<p class="bandeau-bonus marge">Bonus du tutoriel : 2 boosters en plus si tu gagnes ce combat.</p>' : ''}
       ${engage ? '<p class="bandeau-bonus marge">Choisis ta carte : à la fin du chronomètre, ta dernière carte jouée dans ce mode part au combat.</p>'
-        : combatDansArene ? '' : `<div class="marge">${rapide ? `<div class="tutos-ligne">${boutonTuto('combos')}${boutonTuto('enchainement')}${boutonTuto('infini')}</div>` : ''}${blocCombat}</div>`}
+        : combatDansArene ? '' : rapide ? `<div class="marge ent-droite">${styleEnt !== 'cartes' ? droite3D() : `${blocRegles(`<div class="tutos-ligne">${boutonTuto('combos')}${boutonTuto('enchainement')}${boutonTuto('infini')}</div>`)}${blocCombat}`}</div>`
+        : `<div class="marge">${blocCombat}</div>`}
       ${avecCartes ? `<div class="marge">${barreFiltres(miens.map((l) => niveauDe(l.id)))}</div>
       <nav class="puces" aria-label="Aller à une nation">${puces}</nav>
       <div class="defile" tabindex="0" aria-label="Tes lutteurs">${cartes}</div>
@@ -300,7 +308,8 @@ export function ecranArene(rapide = false) {
     if (!rapide) return lancerArene(id, auto);
     const autres = LUTTEURS.filter((l) => l.id !== id);
     // En auto (hors Cocoach), l'adversaire est tiré parmi les lutteurs déjà battus à la main.
-    const ordi = (auto && !S.infiniChoisi ? adversaireAuto(S.collection, Math.random, (x) => x === id) : null) ?? autres[Math.floor(Math.random() * autres.length)].id;
+    const choisi = S.infiniChoisi ? null : adversaireCartesChoisi(id); // choisi à l'Entraînement (19/12/2026)
+    const ordi = choisi ?? (auto && !S.infiniChoisi ? adversaireAuto(S.collection, Math.random, (x) => x === id) : null) ?? autres[Math.floor(Math.random() * autres.length)].id;
     lancer(id, ordi, nouvelleGraine(), rapide, S.collection.niveau, auto);
   };
   // Carte Personnage : nation commencée avec lui, à finir avec lui pour qu'elle compte. Pas de fenêtre
@@ -329,6 +338,7 @@ export function ecranArene(rapide = false) {
     else { S.infiniChoisi = v === 'infinie'; ecranArene(true); if (S.infiniChoisi) tutoAuto('infini'); } // l'adversaire change (Cocoach) : boutons auto à jour
   });
   brancherTutos();
+  if (rapide) brancherEntrainement(app, () => ecranArene(true));
   app.querySelectorAll<HTMLButtonElement>('[data-voir-carte-adv]').forEach((b) =>
     b.addEventListener('click', () => { ouvrirFenetre(`<div class="fenetre-carte">${carteHTML(defCarriere(b.dataset.voirCarteAdv!))}</div>`, true); activerReflets(document.body); }),
   );
@@ -359,5 +369,5 @@ export function ecranArene(rapide = false) {
   if (areneTerminee(S.collection) && !S.bossChoisi && !rapide && !defi && !ordiLigne) app.querySelector('.defile')?.closest('main')?.classList.add('arene-finie');
   activerReflets(app);
   window.scrollTo(0, 0);
-  if (!defi && !ordiLigne) tutoAuto(rapide ? 'combos' : 'arene');
+  if (!defi && !ordiLigne && styleEnt === 'cartes') tutoAuto(rapide ? 'combos' : 'arene'); // pas de tutoriel des cartes sur un style 3D
 }
