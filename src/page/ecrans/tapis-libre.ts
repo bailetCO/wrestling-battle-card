@@ -12,9 +12,9 @@ import { S, app } from './commun';
 import { ecranMonde, majAffichageMonde } from './monde';
 import { ouvrirPause } from '../pause';
 
-interface Module3D { lancerTapisLibre: (c: HTMLElement, o?: { adversaire?: string }) => TapisLance }
+export interface Module3D { lancerTapisLibre: (c: HTMLElement, o?: { joueur?: string; adversaire?: string }) => TapisLance }
 // Le module 3D du monde (monde.js), comme pour le duel : le fichier source en développement et dans l'aperçu.
-function charger(): Promise<Module3D> {
+export function charger(): Promise<Module3D> {
   if (import.meta.env.DEV || (typeof __CANAL__ !== 'undefined' && __CANAL__ === 'apercu')) return import('../../monde/scene') as Promise<Module3D>;
   return import(/* @vite-ignore */ new URL('./monde.js', document.baseURI).href) as Promise<Module3D>;
 }
@@ -22,7 +22,7 @@ function charger(): Promise<Module3D> {
 let enCours: { arreter: () => void } | null = null;
 
 /** Mon lutteur, étape 7 : ton tag de Mon Club et sa couleur sur ta licence (rien sans tag). */
-function tagLicence(): { tag?: { badge: string; couleur: string } } {
+export function tagLicence(): { tag?: { badge: string; couleur: string } } {
   const id = S.collection.identiteClub;
   return id?.tag ? { tag: { badge: monBadge(), couleur: id.couleurs[0] } } : {};
 }

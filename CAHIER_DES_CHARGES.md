@@ -3409,6 +3409,33 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     l'envers quand le lutteur recule, sa cadence suit sa vitesse. **Après une prise** : le lutteur se relève en passant par sa garde,
     plus par une pose debout raide. **L'affichage** : entre deux pas des règles (1/60 s), les lutteurs sont montrés à leur place du
     moment. Reste à filmer pour aller plus loin : les déplacements en garde, le relevé, les contrôles (fiche de tournage, n° 8 à 15).
+  - **Le Tapis Libre à deux, en ligne** (Corentin, QCM du 19/12/2026 ; étape 1 : le moteur, sans écran ; règles :
+    `src/moteur/tapis-libre-ligne.ts`, chiffres : `REGLES.combat3d.tapisLibre.ligne`, tests : `tests/tapis-libre-ligne.test.ts`).
+    - **Qui fait quoi.** Le téléphone qui crée la salle (l'hôte) fait tourner les règles du Tapis Libre et tire seul le hasard.
+      L'invité envoie son joystick et ses boutons ; chaque bouton est numéroté et répété jusqu'à réception, et n'est joué qu'une fois.
+      L'hôte renvoie l'état complet du combat 10 fois par seconde, avec les 24 derniers événements (annonces, points, sons).
+    - **Chacun se voit à gauche.** L'invité regarde le combat en miroir : son lutteur est à gauche, son joystick va dans le sens de son
+      écran, et les annonces lui parlent à lui (« Tu as mordu » pour l'un, « Il a mordu » pour l'autre, avec la bonne couleur).
+    - **Le style** est choisi par le créateur (lutte libre, Folkstyle ou Réflexe, avec ou sans sol). À deux, tout le monde est à
+      égalité (mêmes atouts, même élan). En lutte libre et en Folkstyle la défense est automatique ; en Réflexe chacun défend au signal.
+    - **Le départ** : compte à rebours de 3 secondes une fois les deux joueurs là ; rien ne se joue avant.
+    - **Le retard du réseau.** En Réflexe, le retard mesuré de l'invité est rendu à sa fenêtre de défense (0,45 s au plus) : son signal
+      s'allume plus tôt. Au sol (jauge à viser), c'est ce que l'invité a visé sur son écran qui compte.
+    - **Les coupures** : invité muet 1,5 s, l'écran le dit ; 3 s, son lutteur ne bouge plus ; 10 s, il a quitté et l'autre gagne. Si
+      c'est l'hôte qui se tait 10 s, l'invité lit « connexion perdue ». Celui qui quitte pendant le combat perd.
+    - **La revanche** part quand les deux la demandent (nouveau compte à rebours) ; jamais après un départ.
+    - **Rien n'est cru sur parole** : un message trop long, un bouton inconnu ou un état mal formé est ignoré ; les noms sont coupés.
+    - **Gains** : rien pendant l'essai (pour le plaisir).
+    - **La salle (étape 2, 19/12/2026 ; `src/page/ecrans/tapis-libre-ligne.ts`).** La carte « Entre amis » de l'écran Tapis Libre
+      est ouverte à tous : elle mène au **salon**, deux cartes côte à côte. « Créer une salle » : on choisit le style (lutte libre,
+      Folkstyle, Réflexe ; en Réflexe, une case « le combat continue au sol »), puis le code de 5 lettres s'affiche en grand, à
+      donner à son ami. « Rejoindre » : on écrit le code. Dès que les deux se voient, le tapis s'ouvre chez chacun, avec **son
+      lutteur de Mon lutteur** (tenue ou skin), le tag de son club sur sa licence et sa célébration ; le compte à rebours (3, 2, 1,
+      « Luttez ! ») part quand les deux écrans sont prêts. Pas de pause à deux : le bouton pause propose les règles et « Quitter le
+      combat (ton ami gagne) ». **Carte de fin** : Victoire, Défaite ou Connexion perdue, « Sur abandon » si l'un a quitté, et le
+      bouton « Revanche » (« Revanche demandée… », « Ton ami veut sa revanche ! ») ; elle part quand les deux l'ont touché. Les
+      messages passent par les relais publics déjà utilisés par le combat entre amis (rien sur notre serveur).
+      Reste à faire : le branchement des autres entrées « en ligne » (étape 3, discussion Prime Time).
   - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
     de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
     fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que

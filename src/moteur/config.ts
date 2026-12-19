@@ -3663,6 +3663,24 @@ export const REGLES = {
     // lutteur mesure 1,75 m), temps en secondes, équilibre et endurance sur 100. Les points suivent la lutte libre
     // (REGLES.combat3d.styles.libre : 10 points d'écart). Version 2 du 17/12 (retours de Corentin après son essai sur iPhone).
     tapisLibre: {
+      // À deux, en ligne (Corentin, 19/12/2026) : le téléphone qui crée la salle (l'hôte) fait tourner les règles, l'invité envoie
+      // son joystick et ses boutons. Règles : src/moteur/tapis-libre-ligne.ts.
+      ligne: {
+        envoiHoteHz: 10, // états du combat envoyés par seconde à l'invité
+        envoiInviteHz: 15, // messages de l'invité par seconde (son joystick, ses boutons)
+        pasS: 1 / 60, // le combat avance par pas de cette durée (comme contre l'ordinateur)
+        retardMax: 0.5, // secondes : un téléphone qui a gelé ne rattrape pas plus que ça d'un coup
+        alerteS: 1.5, // sans nouvelles de l'autre depuis ce temps : l'écran le dit (« ne répond plus »)
+        silenceS: 3, // sans nouvelles de l'invité depuis ce temps : son lutteur ne bouge plus
+        absenceS: 10, // … depuis ce temps : il a quitté le combat, l'autre gagne
+        departS: 3, // compte à rebours une fois les deux joueurs là
+        actesMax: 8, // boutons en attente dans un message, au plus
+        faitsMax: 24, // derniers événements du combat joints à chaque état (annonces, points, sons)
+        tailleMax: 9000, // caractères : un message plus long est ignoré
+        fenetrePlusMaxS: 0.45, // style Réflexe : le retard du réseau rendu à la fenêtre de défense de l'invité, au plus
+        avanceMaxS: 0.3, // l'invité fait avancer les chronos de l'image reçue de ce temps au plus, en attendant la suivante
+        nomMax: 24, texteMax: 40, // longueur des noms et des autres textes venus de l'autre téléphone
+      },
       style: 'libre', periodes: 2, periodeS: 180,
       // Le tapis : un cercle de 9 m (la zone rouge de passivité fait 1 m de large), le petit cercle d'or au centre. Un pied hors du
       // cercle rouge (le bassin à moins de `piedM` du bord) : 1 point pour l'autre.
@@ -5225,7 +5243,7 @@ export const REGLES = {
       lienMenu: 'Entraînement et défis',
       cartes: [
         { id: 'ordi', etiquette: 'Lutte olympique', titre: 'Contre l’ordinateur', ligne: 'Choisis son niveau et tes règles : lutte libre ou Folkstyle', image: 'prime-time/carte-tapis-libre', jouer: 'Lutter' },
-        { id: 'amis', etiquette: 'Bientôt', titre: 'Entre amis', ligne: 'Le Tapis Libre à deux, chacun sur son téléphone', image: 'prime-time/carte-duel-ligne', jouer: 'Bientôt', bientot: true },
+        { id: 'amis', etiquette: 'À deux', titre: 'Entre amis', ligne: 'Le Tapis Libre à deux, chacun sur son téléphone, avec son lutteur', image: 'prime-time/carte-duel-ligne', jouer: 'Inviter' }, // ouvert à tous (Corentin, 19/12/2026)
         { id: 'entrainement', etiquette: 'Avec Cocoach', titre: 'Entraînement', ligne: 'Les gestes du combat, pas à pas, avec Cocoach', image: 'prime-time/bande-prises', jouer: 'S’entraîner' },
         { id: 'defi', etiquette: 'Aujourd’hui', titre: 'Défi du jour', ligne: '', image: 'prime-time/carte-defis', jouer: 'Relever' },
       ] as readonly { id: 'ordi' | 'amis' | 'entrainement' | 'defi'; etiquette: string; titre: string; ligne: string; image: string; jouer: string; bientot?: boolean }[],

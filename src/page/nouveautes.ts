@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.20';
+export const VERSION = '0.136.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.136.0',
+    date: '2026-12-19',
+    lignes: [
+      'Tapis Libre entre amis : crée une salle, donne le code de 5 lettres à ton ami, et luttez chacun sur votre téléphone.',
+      'Choisis le style : lutte libre, Folkstyle ou Réflexe. Chacun vient avec son lutteur, sa tenue et sa célébration.',
+      'À la fin, demandez la revanche. Combat d’essai : rien n’est gagné, rien n’est compté.',
+    ],
+  },
   {
     version: '0.135.20',
     date: '2026-12-19',

@@ -1026,7 +1026,7 @@ test('Glossaire, le sol : huit fiches (quatre dessous, quatre dessus) ; l’essa
 test('la célébration choisie dans Mon lutteur est jouée à la victoire du joueur et par la Provocation ; sans choix, rien ne change', () => {
   const ecran = readFileSync('src/page/ecrans/tapis-libre.ts', 'utf8'), jeu = readFileSync('src/page/tapis-libre/jeu.ts', 'utf8'), scene = readFileSync('src/monde/scene-tapis-libre.ts', 'utf8');
   assert.match(ecran, /S\.collection\.celebration \? \{ celebration: S\.collection\.celebration \} : \{\}/);
-  assert.match(jeu, /scene\.finir\(gagnant, gagnant === 0 \? o\.celebration : undefined\)/);
+  assert.match(jeu, /scene\.finir\(gagnant, gagnant === 0 \? o\.celebration : o\.ligne\?\.celebrationAdverse\)/); // à deux : celle de l'ami quand il gagne
   assert.match(jeu, /o\.celebration \?\? CELEBRATIONS\[/);
   assert.match(scene, /if \(choisie && VICTOIRES\.includes\(choisie\)\) danses\[g\] = choisie;/);
 });

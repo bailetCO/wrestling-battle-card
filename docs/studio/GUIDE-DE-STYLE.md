@@ -625,3 +625,8 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
 - 18/12/2026 (menu principal, illustrations, groupe 4) : bannière de la boutique, fonds du premier lancement (§ 10).
 - 18/12/2026 (menu principal) : la gélule « Admin » de l'en-tête (§ 10).
 - 18/12/2026 (Corentin) : répartition des styles, Or & Émail seulement pendant le mode histoire ; marges de l'encoche qui tournent avec l'écran couché (§ 10).
+- 19/12/2026 (Tapis Libre entre amis, § 10) : le salon et l'attente reprennent l'écran Tapis Libre (en-tête, cartes `pt-av-carte`,
+  deux cartes au lieu de quatre, illustration `prime-time/carte-duel-ligne`). Ajouts : le choix à trois boutons d'une carte
+  (`.tll-choix` : contour blanc, orange quand il est choisi), le champ du code (`.tll-code` : Barlow 26 px, lettres espacées,
+  contour orange quand on écrit, rouge si le code est faux) et le code de la salle en très grand (`.tll-grand`), avec l'état en
+  orange dessous. Zones à toucher de 44 px au moins. Styles : fin de `src/page/tapis-libre/tapis-libre.css`.

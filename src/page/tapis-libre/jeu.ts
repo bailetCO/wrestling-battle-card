@@ -8,17 +8,40 @@
 import { REGLES } from '../../moteur/config';
 import { creerHasard } from '../../moteur/hasard';
 import {
-  avancer, attaqueDe, chanceAttaque, chancePreparer, conseil, conseilReflexe, coupDEnvoi, gesteReflexe, signalDefense, type BoutonReflexe, curseurSol, dansLaZone, dansLeCoeur, gesteDuBouton, grandePrete, niveauEffet, peutLancer, pointsDanger, tapisNeuf, zoneEndurance, zoneSol,
+  avancer, attaqueDe, chanceAttaque, chancePreparer, conseil, conseilReflexe, coupDEnvoi, gesteReflexe, signalDefense, type BoutonReflexe, curseurSol, dansLaZone, dansLeCoeur, gesteDuBouton, grandePrete, viseSol, niveauEffet, peutLancer, pointsDanger, tapisNeuf, zoneEndurance, zoneSol,
   type Bouton, type Commande, type EtatTapis, type Evenement, type Mode, type Qui,
 } from '../../moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
 import { sonsDe } from '../../moteur/tapis-libre-sons';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
+import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { jouer, sonFin, vibrer } from '../son';
 
+/** Le combat à deux, en ligne (19/12/2026) : l'écran ne fait plus tourner les règles ni l'ordinateur, il suit ce meneur
+ *  (src/page/ecrans/tapis-libre-ligne.ts, qui tient le fil entre les deux téléphones). */
+export interface MeneurLigne {
+  /** Ce téléphone est l'invité (il regarde le combat en miroir, que le meneur lui donne déjà retourné). */
+  invite: boolean;
+  nomAdverse: string;
+  /** La célébration de l'adversaire (sa victoire, sa provocation). */
+  celebrationAdverse?: string;
+  /** Le tag de son club, en badge déjà prêt (HTML sûr : src/page/ecrans/tag-club.ts). */
+  badgeAdverse?: string;
+  /** L'écran est prêt (la scène 3D est chargée). */
+  pret: () => void;
+  /** À chaque image : le joystick (dans la vue du joueur) et les boutons touchés ; rend où en est le combat. `muet` : l'autre ne répond plus. */
+  image: (x: number, z: number, touches: string[]) => { etat: EtatTapis | null; faits: Evenement[]; phase: PhaseLigne; dans: number; partie: number; muet: boolean };
+  /** Le combat est fini : qui a gagné, et comment (`abandon` : l'un des deux a quitté ; `coupure` : la connexion est perdue). */
+  resultat: () => { gagne: boolean; raison: 'combat' | 'abandon' | 'coupure' };
+  /** Qui demande la revanche (moi, lui), et si elle est encore possible. */
+  revanche: () => { moi: boolean; lui: boolean; possible: boolean };
+}
+
 export interface OptionsTapis {
+  /** À deux, en ligne. */
+  ligne?: MeneurLigne;
   /** La scène 3D, posée dans le conteneur donné. */
   scene: (conteneur: HTMLElement) => TapisLance;
   /** Les règles proposées d'abord (lutte libre ou Folkstyle). */
@@ -113,7 +136,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     setTimeout(() => { if (n === numeros[qui]) agir(qui, ''); }, duree);
   };
   const FK = C.folk, FINS_FOLK: Record<string, string> = { ecart: '15 points d’écart', criteres: 'À égalité : le temps de contrôle, puis le dernier point', or: 'En mort subite' };
-  const FINS: Record<string, string> = { periodes: 'Deux périodes gagnées', ecart: '10 points d’écart', tombe: 'Par tombé', temps: 'Aux points', criteres: 'À égalité : la plus grosse prise, puis le dernier point', or: 'Au point en or' };
+  const FINS: Record<string, string> = { abandon: 'Sur abandon', coupure: 'Le combat s’arrête là', periodes: 'Deux périodes gagnées', ecart: '10 points d’écart', tombe: 'Par tombé', temps: 'Aux points', criteres: 'À égalité : la plus grosse prise, puis le dernier point', or: 'Au point en or' };
   /** La réponse du défenseur à une prise, selon son issue. */
   const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
   /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
@@ -199,8 +222,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   ecouter(window, 'keydown', (x: KeyboardEvent) => {
     if (x.repeat) return; const t = x.key.length === 1 ? x.key.toLowerCase() : x.key; touches.add(t);
     if (page.dataset.etape !== 'combat') return;
-    if (e.phase === 'choix') { const p = ({ 1: 'debout', 2: 'dessus', 3: 'dessous' } as Record<string, string>)[t]; if (p) demander(`choix-${p}`); return; }
-    if (e.phase === 'sol' && e.mode !== 'reflexe') { if (t === 'k' || t === ' ') demander('sol'); } else if (e.mode === 'reflexe') { if (t === 'g') provoquer(); else if (CLAVIER_R[t]) demander(gesteReflexe(e, 0, CLAVIER_R[t])); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) demander(CLAVIER_EXPERT[t]);
+    if (e.phase === 'choix') { const p = ({ 1: 'debout', 2: 'dessus', 3: 'dessous' } as Record<string, string>)[t]; if (p) appuyer(`g:choix-${p}`); return; }
+    if (e.phase === 'sol' && e.mode !== 'reflexe') { if (t === 'k' || t === ' ') appuyer('g:sol'); } else if (e.mode === 'reflexe') { if (t === 'g') provoquer(); else if (CLAVIER_R[t]) appuyer(`r:${CLAVIER_R[t]}`); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) appuyer(`g:${CLAVIER_EXPERT[t]}`);
   });
   ecouter(window, 'keyup', (x: KeyboardEvent) => { touches.delete(x.key.length === 1 ? x.key.toLowerCase() : x.key); });
   const direction = (): { x: number; y: number } => {
@@ -210,21 +233,28 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   };
   const demander = (g: string | null) => { if (g && page.dataset.etape === 'combat' && !enPause) demande = g; };
   /** Un des trois boutons : le geste qui part dépend de la distance. */
-  const toucher = (b: Bouton) => demander(gesteDuBouton(e, 0, b));
+  /** Un bouton, par son nom (`r:impact`, `b:jambes`, `g:sol`… : src/moteur/tapis-libre-ligne.ts). Contre l'ordinateur, il devient
+   *  tout de suite le geste de la situation ; à deux, il part chez le meneur (l'invité joint ce qu'il a visé sur sa jauge du sol). */
+  const touchesLigne: string[] = [];
+  const appuyer = (cle: string) => {
+    if (!o.ligne) return demander(commandeDeCle(e, 0, cle).geste ?? null);
+    if (page.dataset.etape === 'combat' && touchesLigne.length < 8) touchesLigne.push(cle === 'g:sol' && o.ligne.invite ? `s:${viseSol(e, 0, 0)}` : cle);
+  };
+  const toucher = (b: Bouton) => appuyer(`b:${b}`);
   const gros = [...page.querySelectorAll<HTMLButtonElement>('#gestes [data-bouton]')], defenses = [...page.querySelectorAll<HTMLButtonElement>('#gestes [data-geste]')], bProjection = id<HTMLButtonElement>('projection');
   const huit = [...page.querySelectorAll<HTMLButtonElement>('#gestes-r [data-r]')], bProjectionR = id<HTMLButtonElement>('projection-r'), maintenantBouton = id('maintenant-bouton');
   // La Provocation : la célébration choisie du joueur ; dans la maquette, les trois à tour de rôle.
   const bProvoc = id<HTMLButtonElement>('provoc'), CELEBRATIONS = REGLES.primeTime.lutteur.celebrations.map((c) => c.id); let rangProvoc = 0;
-  const provoquer = () => { if (!peutLancer(e, 0, 'provocation')) return; scene.celebrer?.(0, o.celebration ?? CELEBRATIONS[rangProvoc++ % CELEBRATIONS.length]); demander('provocation'); };
+  const provoquer = () => { if (!peutLancer(e, 0, 'provocation')) return; scene.celebrer?.(0, o.celebration ?? CELEBRATIONS[rangProvoc++ % CELEBRATIONS.length]); appuyer('g:provocation'); };
   bProvoc.addEventListener('pointerdown', (x) => { x.preventDefault(); provoquer(); });
   const fleche = id('fleche'), flecheTexte = id('fleche-texte'), flecheBarre = id('fleche-barre');
-  for (const b of huit) b.addEventListener('pointerdown', (x) => { x.preventDefault(); demander(gesteReflexe(e, 0, b.dataset.r as BoutonReflexe)); });
+  for (const b of huit) b.addEventListener('pointerdown', (x) => { x.preventDefault(); appuyer(`r:${b.dataset.r}`); });
   // Au premier contact du doigt (pas au relâché) : c'est une question de moment.
   for (const b of gros) b.addEventListener('pointerdown', (x) => { x.preventDefault(); toucher(b.dataset.bouton as Bouton); });
-  for (const b of defenses) b.addEventListener('pointerdown', (x) => { x.preventDefault(); demander(b.dataset.geste!); });
+  for (const b of defenses) b.addEventListener('pointerdown', (x) => { x.preventDefault(); appuyer(`g:${b.dataset.geste}`); });
   const bSol = id<HTMLButtonElement>('sol-bouton'), jauge = id('jauge'), jaugeZone = id('jauge-zone'), jaugeCurseur = id('jauge-curseur'), jaugeCoeur = id('jauge-coeur'), controle = id('controle'), compte = id('compte');
-  for (const b of page.querySelectorAll<HTMLButtonElement>('#position button')) b.addEventListener('click', () => demander(`choix-${b.dataset.position}`));
-  bSol.addEventListener('pointerdown', (x) => { x.preventDefault(); demander('sol'); });
+  for (const b of page.querySelectorAll<HTMLButtonElement>('#position button')) b.addEventListener('click', () => appuyer(`g:choix-${b.dataset.position}`));
+  bSol.addEventListener('pointerdown', (x) => { x.preventDefault(); appuyer('g:sol'); });
 
   // ---------- L'écran ----------
   const ecrire = (x: HTMLElement, t: string) => { if (x.textContent !== t) x.textContent = t; };
@@ -349,7 +379,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const maintenant = performance.now(), dt = Math.min(0.1, (maintenant - dernier) / 1000); dernier = maintenant;
     if (cinema > 0 && !enPause) { cinema -= dt; if (cinema <= 0) page.classList.remove('cinema'); }
     // L'arrêt doré : le combat se fige un court instant ; la scène, elle, continue de dessiner ses effets.
-    if (gel > 0 && !enPause) gel -= dt;
+    if (o.ligne) { if (gel > 0) gel -= dt; imageLigne(dt); } // à deux : le combat ne s'arrête jamais sur un seul téléphone
+    else if (gel > 0 && !enPause) gel -= dt;
     else if (page.dataset.etape === 'combat' && !enPause) {
       reste += dt;
       while (reste >= PAS && e.phase !== 'fin') {
@@ -365,19 +396,52 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // Fluidité (18/12/2026) : les règles avancent par pas de 1/60 s ; entre deux pas, on montre les lutteurs à la place qu'ils
     // auraient à cet instant (entre celle d'avant le dernier pas et la nouvelle), puis on remet la vraie.
     const vraies = [e.l[0].pos, e.l[1].pos], k = Math.min(1, reste / PAS);
-    if (!enPause && gel <= 0 && (e.phase === 'debout' || e.phase === 'replace')) e.l.forEach((l, j) => { const p = placesAvant[j], d = Math.hypot(l.pos.x - p.x, l.pos.z - p.z); if (d > 1e-6 && d < 0.2) l.pos = { x: p.x + (l.pos.x - p.x) * k, z: p.z + (l.pos.z - p.z) * k }; });
+    if (!o.ligne && !enPause && gel <= 0 && (e.phase === 'debout' || e.phase === 'replace')) e.l.forEach((l, j) => { const p = placesAvant[j], d = Math.hypot(l.pos.x - p.x, l.pos.z - p.z); if (d > 1e-6 && d < 0.2) l.pos = { x: p.x + (l.pos.x - p.x) * k, z: p.z + (l.pos.z - p.z) * k }; });
     scene.montrer(e, enPause ? 0 : dt);
     afficher();
     e.l[0].pos = vraies[0]; e.l[1].pos = vraies[1];
   }
+  // ---------- À deux, en ligne : l'écran suit le meneur ----------
+  let partieLigne = -1, muetVu = false, lisse: [{ x: number; z: number }, { x: number; z: number }] | null = null;
+  /** Un nouveau combat dans la salle (le premier, ou une revanche) : l'écran repart de zéro. */
+  function departLigne() {
+    partie++; page.classList.remove('spectacle', 'cinema'); page.classList.add('tl-combat'); demande = null; gel = 0; cinema = 0; lisse = null;
+    compte.replaceChildren(); agir(0, ''); agir(1, ''); dire(''); dernierRebours = ''; bLancer.hidden = false; scene.recommencer(); etape('combat');
+  }
+  function imageLigne(dt: number) {
+    const M = o.ligne!, c = commandeJoueur(), r = M.image(c.x, c.z, touchesLigne.splice(0));
+    if (page.dataset.etape === 'charge') return; // la scène charge encore
+    if (r.partie !== partieLigne && r.phase !== 'attente') { partieLigne = r.partie; departLigne(); }
+    if (r.etat && !M.invite) e = r.etat;
+    else if (r.etat) {
+      // L'invité reçoit l'état dix fois par seconde : debout, les lutteurs glissent vers la place reçue au lieu de sauter.
+      const k = Math.min(1, dt * 14), libre = r.etat.phase === 'debout' || r.etat.phase === 'replace';
+      lisse = r.etat.l.map((l, j) => { const d = lisse?.[j], p = l.pos; return !d || !libre || Math.hypot(p.x - d.x, p.z - d.z) > 1.2 ? p : { x: d.x + (p.x - d.x) * k, z: d.z + (p.z - d.z) * k }; }) as typeof lisse;
+      e = { ...r.etat, l: [{ ...r.etat.l[0], pos: lisse![0] }, { ...r.etat.l[1], pos: lisse![1] }] };
+    }
+    raconter(r.faits);
+    // Le compte à rebours de la salle, au centre.
+    if (r.phase === 'depart') { const t = String(Math.max(1, Math.ceil(r.dans))); if (t !== dernierRebours) { dernierRebours = t; dire(t, '', 'rebours', 950); } }
+    // L'autre ne répond plus : on le dit tant que ça dure (le combat reprend tout seul si le lien revient).
+    if (r.muet !== muetVu && page.dataset.etape === 'combat') { muetVu = r.muet; dire(r.muet ? `${M.nomAdverse} ne répond plus…` : '', r.muet ? 'On attend' : '', '', 0); }
+    // La fin sans dernière prise : un départ, une connexion perdue (ou l'annonce de la fin s'est perdue en route).
+    if (r.phase === 'fin' && page.dataset.etape === 'combat') { const x = M.resultat(); finir(x.gagne ? 0 : 1, x.raison === 'combat' ? e.fin ?? '' : x.raison); }
+    if (page.dataset.etape === 'fin') {
+      const v = M.revanche(); bLancer.hidden = !v.possible;
+      ecrire(bLancer, v.moi ? 'Revanche demandée…' : v.lui ? `${M.nomAdverse} veut sa revanche !` : 'Revanche');
+    }
+  }
   function finir(gagnant: Qui, raison: string) {
-    const n = ++partie; etape('fin'); scene.finir(gagnant, gagnant === 0 ? o.celebration : undefined);
+    const n = ++partie; etape('fin'); scene.finir(gagnant, gagnant === 0 ? o.celebration : o.ligne?.celebrationAdverse);
     // La musique du combat se tait (le chef d'orchestre lit `tl-combat`) ; le public puis la fanfare pour une victoire.
     page.classList.remove('tl-combat'); sonFin(`tapis-libre-${Date.now()}`, gagnant === 0, raison === 'tombe');
     const comment = (e.mode === 'folk' ? FINS_FOLK[raison] : undefined) ?? FINS[raison] ?? '';
-    dire(gagnant === 0 ? 'Victoire !' : 'Défaite', comment, gagnant === 0 ? 'or' : 'bleu', 0);
-    id('sur').textContent = comment; id('titre').textContent = gagnant === 0 ? 'Victoire !' : 'Défaite';
+    const titre = raison === 'coupure' ? 'Connexion perdue' : gagnant === 0 ? 'Victoire !' : 'Défaite';
+    dire(titre, comment, gagnant === 0 ? 'or' : 'bleu', 0);
+    id('sur').textContent = comment; id('titre').textContent = titre;
     id('texte').textContent = `${e.mode === 'reflexe' ? `${e.manches[0]} période${e.manches[0] > 1 ? 's' : ''} à ${e.manches[1]}` : `${e.score[0]} à ${e.score[1]}`}. ${gagnant === 0 ? 'L’arbitre lève ton bras.' : 'Il lève le bras de ton adversaire. Demande ta revanche.'}`;
+    if (o.ligne && raison === 'abandon') id('texte').textContent = gagnant === 0 ? `${o.ligne.nomAdverse} a quitté le combat.` : 'Tu as quitté le combat.';
+    if (o.ligne && raison === 'coupure') id('texte').textContent = `${o.ligne.nomAdverse} ne répond plus.`;
     const plus = o.fin?.(gagnant === 0); if (plus) id('texte').textContent += ` ${plus}`;
     id('lancer').textContent = 'Revanche';
     page.classList.add('spectacle');
@@ -416,7 +480,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // Le coup d'envoi : l'arbitre fait signe, puis le chrono et les boutons partent ensemble.
     etape('combat'); raconter(coupDEnvoi(e));
   }
-  const lancer = () => depart(false);
+  // À deux : « Revanche » la demande (ou la retire) ; elle part quand les deux la veulent.
+  const lancer = () => (o.ligne ? void touchesLigne.push(CLE_REVANCHE) : depart(false));
   // ---------- Le glossaire des prises (style Réflexe) et l'essai d'une prise contre le partenaire ----------
   let ficheEssai: Fiche | null = null, ficheVue: Fiche = FICHES[0]; const memoireEssai = { dans: 2 };
   const prises = id<HTMLDialogElement>('prises');
@@ -485,6 +550,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const repartir = () => { enPause = false; dernier = performance.now(); };
   const montrerReglesPause = () => { reglesDe(e.mode); regles.showModal(); };
   id('pause').addEventListener('click', () => {
+    // À deux, pas de pause : le combat continue ; la fenêtre propose les règles et de quitter.
+    if (o.ligne) { o.pause?.({ reprendre: () => undefined, regles: montrerReglesPause, recommencer: () => undefined }); return; }
     enPause = true;
     if (!o.pause) return menu.showModal();
     o.pause({
@@ -508,7 +575,14 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   }
   image();
   // Premier lancement : l'entraînement guidé part dès que la scène est prête ; ailleurs, la carte d'accueil.
-  const ouvrir = () => (o.guideDirect ? depart(true) : o.direct ? depart(false) : accueil());
+  /** À deux : la scène est prête, on le dit au meneur ; le tapis s'affiche en attendant le compte à rebours. */
+  function attendreLigne() {
+    const M = o.ligne!;
+    page.classList.add('tl-ligne', 'tl-combat'); page.dataset.style = mode; page.dataset.defense = 'auto'; id('nom-lui').textContent = M.nomAdverse; if (M.badgeAdverse) id('nom-lui').insertAdjacentHTML('afterbegin', M.badgeAdverse);
+    if (M.celebrationAdverse) scene.celebrer?.(1, M.celebrationAdverse);
+    scene.recommencer(); etape('combat'); dire('Prêt ?', `On attend ${M.nomAdverse}`, '', 0); M.pret();
+  }
+  const ouvrir = () => (o.ligne ? attendreLigne() : o.guideDirect ? depart(true) : o.direct ? depart(false) : accueil());
   if (o.guideDirect) {
     const bEtape = id<HTMLButtonElement>('guide-etape');
     bEtape.hidden = false; id('guide-passer').textContent = 'Passer le tuto';
