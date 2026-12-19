@@ -1345,3 +1345,13 @@ body .combat .grille .action.conseil-coach::after { content: "Conseil"; position
 .pt-ancien.fusion-ecran .fu-liste .fusion-grille { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
 .pt-ancien.fusion-ecran .fu-liste .fusion-ligne .petit-bouton { width: 100%; min-width: 0; white-space: normal; }
 .pt-ancien.fusion-ecran .fu-cote .pastilles > * { padding: 3px 8px; }
+
+/* Mon Club (une page, 19/12/2026) : à gauche le niveau, les boîtes, le clan et les paliers ; à droite « Mes lutteurs ». */
+.pt-menu.pt-ancien.club-ecran { container-type: size; grid-template-columns: min(320px, 38%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.club-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.club-ecran > .club-gauche { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.club-ecran > .club-gauche > * { margin: 0; }
+.pt-ancien.club-ecran > .club-lutteurs { grid-column: 2; grid-row: 2; min-height: 0; margin: 0; overflow-y: auto; }
+.pt-ancien.club-ecran .club-gauche .bloc { padding: 10px; }
+.pt-ancien.club-ecran .club-lutteurs .club-places { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
