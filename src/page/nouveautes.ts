@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.17';
+export const VERSION = '0.135.18';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.135.18',
+    date: '2026-12-19',
+    lignes: [
+      'Avant chaque combat de cartes : ta carte face à celle de l’adversaire, et l’enjeu du combat en une phrase.',
+      'Fin de combat sur un seul écran : le résultat, tes gains et tes prochaines récompenses, puis Menu, Continuer ou Rejouer.',
+      'Le combat tour par tour s’ouvre dans une fenêtre.',
+    ],
+  },
   {
     version: '0.135.17',
     date: '2026-12-19',
