@@ -3447,7 +3447,17 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       deux (l'ancien essai « salle chrono » de l'administrateur n'y est plus). « Défier » un ami demande : sur le tapis (Lutte libre)
       ou aux cartes ; l'appel porte alors un code de 5 lettres (règle de la base élargie à 4 ou 5 lettres : effective après la
       publication du soir). Le style reste choisi par le créateur de la salle (aucun style n'est à débloquer aujourd'hui).
-      Le classé en lutte olympique (file d'attente, ordinateur, points) : étape 3b.
+      Le classé en lutte olympique : étape 3b, ci-dessous.
+    - **Le classé sur le tapis (étape 3b, Corentin, QCM du 19/12/2026** ; `src/moteur/classe-tapis.ts`, `REGLES.classement.tapis`,
+      écran `src/page/ecrans/recherche-tapis.ts`). Dans « Combat classé » (#amis), deux boutons côte à côte : « Classé sur le tapis »
+      (la lutte olympique, en Lutte libre, avec son lutteur de Mon lutteur) et « Classé aux cartes » ; un seul classement. Barème
+      « plus généreux au début » : victoire +30 (+15 contre l'ordinateur), défaite −4, abandon −7 (contre l'ordinateur −7 et −10,
+      comme aux cartes) ; boosters du classé (8 par jour, partagés avec les cartes) et consolation (booster rare toutes les 2
+      défaites). Recherche : la même durée et la même mise en relation que les cartes, dans sa propre file (`attenteTapis`, règle de
+      la base : effective après la publication du soir ; avant, la recherche finit contre l'ordinateur). Personne : l'ordinateur du
+      Tapis Libre, niveau 1 en Bronze et Argent, 2 en Or et Platine, 3 en Diamant et Maître ; les quêtes comptent alors comme
+      contre l'ordinateur (comme aux cartes). Quitter un combat commencé : un abandon. Connexion perdue : rien ne compte. Victoire
+      par abandon de l'autre : seulement après 60 s de combat. La version de test ne met jamais en relation avec les joueurs.
   - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
     de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
     fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que

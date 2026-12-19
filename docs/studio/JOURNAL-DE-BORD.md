@@ -2109,3 +2109,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   sur le tapis ne marche qu'après la publication du soir (avant : message clair sur le bouton).
 - **Retiré** : l'essai « salle chrono » de l'administrateur dans #amis (son code de 5 lettres entrait en collision).
 - **Point fragile** : une partie compte sur chaque téléphone séparément (pas d'arbitre serveur) ; plafond du jour par ami.
+
+### 19/12/2026 — Tapis Libre à deux, étape 3b : le classé sur le tapis
+- **Décisions (QCM)** : tapis et cartes côte à côte dans le classé ; victoire +30 ; l'ordinateur selon la division.
+- **Réutilisé** : la mise en relation du classé aux cartes (`decider`, ../recherche.ts) sur une file à part (`attenteTapis`) ;
+  `combatEnLigneClassement` reçoit un barème. L'ordinateur porte enfin le lutteur de Mon lutteur (option `joueur`).
+- **Robot** : recherche de 15 s (premier classé), l'ordinateur sur le tapis, puis « Quitter le tapis » : abandon compté
+  (1 combat en ligne, 1 défaite). Pas essayé : deux vrais joueurs (serveur bloqué ici, file permise après la publication du soir).
+- **Point fragile** : fermer l'appli en plein combat classé sur le tapis ne compte pas d'abandon (aux cartes, oui : faille T3).

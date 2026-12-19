@@ -453,10 +453,11 @@ let gainsMonde: GainEquipeMonde | null = null;
 // contre l'ordinateur quand personne n'est trouvé).
 // `moitieVictoire` (01/12/2026) : le jeu a joué à la place du joueur parti pendant le combat ; s'il gagne,
 // il ne reçoit que la moitié des points.
-export function combatEnLigneClassement(gagne: boolean, demi = false, abandon = false, moitieVictoire = false) {
+// `bareme` (classé sur le tapis, 19/12/2026) : son propre barème (src/moteur/classe-tapis.ts) à la place de celui des cartes.
+export function combatEnLigneClassement(gagne: boolean, demi = false, abandon = false, moitieVictoire = false, bareme?: { victoire: number; defaite: number; abandon: number }) {
   const R = REGLES.classement, O = R.ordiSiPersonne;
-  const perte = pertesClassement(demi);
-  const victoire = demi ? O.victoire : R.victoireEnLigne;
+  const perte = bareme ?? pertesClassement(demi);
+  const victoire = bareme ? bareme.victoire : demi ? O.victoire : R.victoireEnLigne;
   divisionFin = combatEnLigne(S.collection, gagne, Date.now(), { victoire: moitieVictoire ? Math.floor(victoire / 2) : victoire, defaite: abandon ? perte.abandon : perte.defaite });
   S.pointsFin = divisionFin.gain;
   // D1 par équipe (04/12/2026) : une victoire contre un joueur compte pour le coach.

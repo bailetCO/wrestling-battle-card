@@ -230,3 +230,7 @@ chiffres, Mes réactions, Compte, Réglages, Plus), Règles (détail dans une fe
 lutteur de Mon lutteur (tenue ou skin, tag de Mon Club, célébration). **Codé par la discussion Tapis Libre** (plan transmis :
 moteur à deux sur le modèle de tapis-ligne.ts et duel-ligne.ts, puis la salle à 5 lettres). Cette discussion fera ensuite le
 branchement des entrées en ligne (plan B) et des quêtes liées.
+
+**Tapis Libre à deux, étape 3 (19/12/2026, QCM de Corentin)** : 3a (PR #310) : quêtes + récompenses, tapis et cartes côte à côte
+entre amis, « Défier » sur le tapis ; 3b : le classé sur le tapis à côté du classé aux cartes (+30), l'ordinateur selon la division.
+Les cartes restent partout (choix « côte à côte ») : leur retrait éventuel sera une décision à part.

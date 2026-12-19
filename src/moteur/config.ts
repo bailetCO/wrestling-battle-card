@@ -735,6 +735,24 @@ export const REGLES = {
     abandonEnLigne: 7,
     // Recherche d'adversaire sans personne de disponible : combat contre l'ordinateur, compté à moitié.
     ordiSiPersonne: { victoire: 12, defaite: 7, abandon: 10 },
+    // Le classé sur le tapis (Tapis Libre à deux, étape 3b, Corentin, QCM du 19/12/2026) : la lutte olympique avec son lutteur, à côté
+    // du classé aux cartes, même classement. « Plus généreux au début » : victoire +30 (+15 contre l'ordinateur) ; défaites, abandons,
+    // boosters du jour et consolation comme aux cartes. Sa propre file d'attente (attenteTapis, règles de la base). Personne après
+    // la recherche : l'ordinateur, de plus en plus fort selon la division (`niveauOrdi[division]`, niveaux 0 à 2 du Tapis Libre).
+    // src/moteur/classe-tapis.ts.
+    tapis: {
+      victoire: 30, victoireOrdi: 15,
+      niveauOrdi: [0, 0, 1, 1, 2, 2],
+      nomOrdi: 'Ordinateur',
+      bouton: 'Classé sur le tapis',
+      detail: 'La lutte olympique avec ton lutteur · victoire +30',
+      recherche: 'Recherche d’un lutteur sur le tapis…',
+      rechercheTexte: 'Un joueur de ta division, puis de plus en plus large. Personne après {s} secondes ? Tu luttes contre l’ordinateur (points à moitié).',
+      ordiTexte: 'Personne sur le tapis pour l’instant : tu luttes contre l’ordinateur. Victoire +{v}, défaite −{d}.',
+      finVictoire: 'Combat classé : +{n} au classement.',
+      finDefaite: 'Combat classé : −{n} au classement.',
+      finRien: 'Ce combat classé ne compte pas (connexion perdue, ou trop court).',
+    },
     // Tout premier combat classé du joueur (Corentin, 02/12/2026) : recherche d'adversaire raccourcie à
     // 15 secondes (au lieu de 30) pour lancer plus vite son premier combat, puis l'ordinateur si personne.
     premiereRechercheS: 15,

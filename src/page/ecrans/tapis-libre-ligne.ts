@@ -25,7 +25,10 @@ import { ouvrirPause } from '../pause';
 import { contexteSkins } from './skins';
 import { badgeTag } from './tag-club';
 import { bilanTapisDeux, cleTapisDeux, type RaisonFinLigne } from '../../moteur/tapis-deux-compte';
-import { MAX_RECOMPENSES_EN_LIGNE, recompenser, sauver } from '../collection';
+import { MAX_RECOMPENSES_EN_LIGNE, consoler, recompenser, sauver } from '../collection';
+import { baremeTapis, issueClasseTapis, texteFinClasse } from '../../moteur/classe-tapis';
+import { noterFin } from '../combats-classes';
+import { combatEnLigneClassement } from './fin';
 import { histoire, mettreEnBoite, quete } from './progression';
 import { charger, tagLicence } from './tapis-libre';
 
@@ -37,7 +40,7 @@ const NOMS_MODES: Record<Mode, string> = { libre: 'Lutte libre', folk: 'Folkstyl
 const SUJET = 'tapislibre';
 
 /** Le modèle 3D de mon lutteur : le skin porté, sinon mon personnage dans sa tenue (comme l'aperçu de Mon lutteur). */
-function monModele(): string {
+export function monModele(): string {
   const c = contexteSkins(NOMS_MODELES_JEU);
   const porte = objetPorte(objetsCasier(S.collection.tenues, skinsProposes(c), skinPorte(S.collection.skin, c)?.id ?? null, S.collection.casierFavoris));
   return modeleApercu(porte, lireAvatar(S.collection.avatar) ?? 'lutteur', porte?.skin ? trouverSkin(porte.skin)?.modele : undefined);
@@ -109,8 +112,11 @@ export function ecranSalonTapisLibre(retour?: () => void, message = ''): void {
 
 // ---------- La salle ----------
 
-/** Ouvre (hôte) ou rejoint (invité) la salle de ce code. L'attente se passe ici ; le tapis s'ouvre dès que les deux se voient. */
-export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: ReglageLigne = { mode: 'libre' }): void {
+/**
+ * Ouvre (hôte) ou rejoint (invité) la salle de ce code. L'attente se passe ici ; le tapis s'ouvre dès que les deux se voient.
+ * `classe` (étape 3b) : un combat classé trouvé par la recherche (ecrans/recherche-tapis.ts) : il compte au classement.
+ */
+export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: ReglageLigne = { mode: 'libre' }, classe = false): void {
   enCours?.arreter();
   const a = acces();
   if (a === 'ailleurs') return ecranSalonTapisLibre();
@@ -125,6 +131,8 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     if (invite) { const m = lireMessageHoteLibre(texte); if (m) invite.recevoir(m, maintenant()); }
   });
   let ferme = false, battement = 0, jeu: { arreter: () => void } | null = null, surTapis = false;
+  // La partie en cours (revanches comprises) et l'heure de son départ : pour ne compter chaque partie qu'une fois, et la durée.
+  let partieVue = -1, partieComptee = -1, debut = maintenant();
   const envoyer = (x: number, z: number, force = false) => {
     const t = maintenant(), m = hote ? hote.message(t, force) : invite!.message(t, x, z, force);
     if (m) fil.envoyer(encoderLigne(m));
@@ -132,6 +140,8 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
   /** Tout arrêter : le fil se ferme un instant plus tard, le temps que le dernier message parte. */
   const arreter = () => {
     if (ferme) return; ferme = true;
+    // Classé : quitter un combat commencé et pas encore compté est un abandon (comme aux cartes).
+    if (classe && partieVue >= 0 && partieVue !== partieComptee) { partieComptee = partieVue; compterClasse(false, 'abandon', maintenant() - debut, false, `${cleTapisDeux(code, partieVue)}-classe`); }
     clearInterval(battement); window.removeEventListener('hashchange', partir);
     if (hote) hote.quitter(); else invite!.quitter();
     for (let i = 0; i < 3; i++) envoyer(0, 0, true);
@@ -140,7 +150,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     if (surTapis) { S.tapisLigne = false; document.documentElement.classList.remove('tl-ouvert'); if (app.querySelector('main.tl')) app.innerHTML = ''; majAffichageMonde(); }
   };
   /** Quitter la salle et revenir au salon. */
-  const quitter = (message = '') => { arreter(); ecranSalonTapisLibre(undefined, message); };
+  const quitter = (message = '') => { arreter(); if (classe) { location.hash = '#amis'; return; } ecranSalonTapisLibre(undefined, message); };
   /** Une autre page s'ouvre : la salle s'arrête, sans rien redessiner. */
   const partir = () => arreter();
   enCours = { arreter };
@@ -151,12 +161,12 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
   app.innerHTML = `<main class="pt-menu pt-ecran-aventure pt-ecran-tapis pt-ecran tll" aria-label="Salle ${echap(CODE)}">
     <header class="pt-entete">
       <button type="button" class="pt-retour-haut" data-tll="annuler">‹ Annuler</button>
-      <h1 class="pt-titre pt-av-titre">${hote ? 'Ta salle' : 'Salle'}</h1>
+      <h1 class="pt-titre pt-av-titre">${classe ? echap(REGLES.classement.tapis.bouton) : hote ? 'Ta salle' : 'Salle'}</h1>
       <span class="pt-vide"></span>
     </header>
     <div class="tll-attente">
-      <p class="tll-sur">${hote ? `Donne ce code à ton ami · ${echap(NOMS_MODES[reglage.mode])}${reglage.sol ? ' avec le sol' : ''}` : 'Tu rejoins la salle'}</p>
-      <p class="pt-titre tll-grand" aria-label="Code ${echap(CODE.split('').join(' '))}">${echap(CODE)}</p>
+      <p class="tll-sur">${classe ? 'Adversaire trouvé : la salle s’ouvre…' : hote ? `Donne ce code à ton ami · ${echap(NOMS_MODES[reglage.mode])}${reglage.sol ? ' avec le sol' : ''}` : 'Tu rejoins la salle'}</p>
+      ${classe ? '' : `<p class="pt-titre tll-grand" aria-label="Code ${echap(CODE.split('').join(' '))}">${echap(CODE)}</p>`}
       <p class="tll-etat" data-tll="etat" role="status">Connexion…</p>
     </div>
   </main>`;
@@ -177,15 +187,13 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
   /** Les deux se voient : le tapis s'ouvre ; le compte à rebours part quand les deux écrans sont prêts. */
   function ouvrirTapis() {
     const adverse = hote ? hote.profilInvite! : invite!.profils[1], style = hote ? reglage : invite!.reglage!;
-    const nomAdverse = adverse.nom && adverse.nom !== 'Toi' ? adverse.nom : 'Ton ami'; // sans nom de coach, le jeu dit « Toi » : ce serait trompeur ici
+    const nomAdverse = adverse.nom && adverse.nom !== 'Toi' ? adverse.nom : classe ? 'Ton adversaire' : 'Ton ami'; // sans nom de coach, le jeu dit « Toi » : ce serait trompeur ici
     surTapis = true; S.tapisLigne = true; majAffichageMonde(); // le monde s'efface, comme pour un combat
     document.documentElement.classList.add('tl-ouvert');
     app.innerHTML = GABARIT_TAPIS.replace('<main class="tl"', '<main class="tl tl-jeu"');
     const page = app.querySelector<HTMLElement>('main.tl')!;
     // Pendant le chargement de la scène, la salle continue de se parler (sinon l'autre nous croirait parti).
     battement = window.setInterval(() => { if (hote) hote.avancer(maintenant(), { x: 0, z: 0, touches: [] }); envoyer(0, 0); }, 60);
-    // La partie en cours (revanches comprises) et l'heure de son départ : pour ne compter chaque partie qu'une fois, et la durée.
-    let partieVue = -1, debut = maintenant();
     const meneur: MeneurLigne = {
       invite: !!invite, nomAdverse,
       ...(adverse.celebration ? { celebrationAdverse: adverse.celebration } : {}),
@@ -224,9 +232,11 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
         scene: (c) => m.lancerTapisLibre(c, { joueur: profil.modele, ...(adverse.modele ? { adversaire: adverse.modele } : {}) }),
         ...(profil.celebration ? { celebration: profil.celebration } : {}),
         // Pas de pause à deux : la fenêtre propose les règles, et de quitter (l'ami gagne).
-        pause: (p) => ouvrirPause({ mode: 'Tapis Libre entre amis', reprendre: p.reprendre, sortie: { nom: 'Quitter le combat (ton ami gagne)', faire: () => quitter() }, reglages: [{ nom: 'Règles du combat', faire: p.regles }] }),
+        pause: (p) => ouvrirPause({ mode: 'Tapis Libre entre amis', reprendre: p.reprendre, sortie: { nom: classe ? `Abandonner (−${REGLES.classement.abandonEnLigne} au classement)` : 'Quitter le combat (ton ami gagne)', faire: () => quitter() }, reglages: [{ nom: 'Règles du combat', faire: p.regles }] }),
         fin: (_gagne, info) => {
           const x = meneur.resultat();
+          partieComptee = partieVue;
+          if (classe) return compterClasse(x.gagne, x.raison, maintenant() - debut, false, `${cleTapisDeux(code, partieVue)}-classe`, info);
           return compterFin(code, partieVue, x.gagne, x.raison, maintenant() - debut, nomAdverse, info);
         },
       });
@@ -249,13 +259,45 @@ function compterFin(code: string, partie: number, gagne: boolean, raison: Raison
     mettreEnBoite(`Victoire contre ${nomAdverse}`, 'amis', recompenser(c, 'enLigne', Math.random, 1, true, { type: 'ami', id: nomAdverse.toLowerCase() }));
   }
   sauver(c);
-  if (b.quetes) {
-    const [moi, lui] = info?.score ?? [0, 0];
-    // Pas de carte dans ce combat : les quêtes qui demandent une nation ou un niveau de carte ne bougent pas.
-    quete({ type: 'combat', mode: 'enLigne', gagne, niveau: null, auto: false, tombe: info?.raison === 'tombe', ecart: moi - lui, points: moi, nation: '', niveauCarte: '', feintes: 0, contres: 0, champion: false });
-    histoire({ type: 'combat', gagne, combos: 0, enchainement: false, infini: false, auto: false });
-  }
+  if (b.quetes) queteTapis(gagne, 'enLigne', info);
   return b.texte;
+}
+
+/** Le combat compte pour les quêtes. Pas de carte dans ce combat : les quêtes qui demandent une nation ou un niveau de carte ne bougent pas. */
+function queteTapis(gagne: boolean, mode: 'enLigne' | 'rapide', info?: { score: [number, number]; raison: string }): void {
+  const [moi, lui] = info?.score ?? [0, 0];
+  quete({ type: 'combat', mode, gagne, niveau: null, auto: false, tombe: info?.raison === 'tombe', ecart: moi - lui, points: moi, nation: '', niveauCarte: '', feintes: 0, contres: 0, champion: false });
+  histoire({ type: 'combat', gagne, combos: 0, enchainement: false, infini: false, auto: false });
+}
+
+/**
+ * Le classé sur le tapis (étape 3b) : classement (barème du tapis), boosters du classé, consolation, quêtes. Une fois par clé.
+ * `demi` : contre l'ordinateur (personne trouvé) : compté à moitié, et ses quêtes comme un combat contre l'ordinateur (comme aux cartes).
+ */
+function compterClasse(gagne: boolean, raison: RaisonFinLigne, dureeS: number, demi: boolean, cle: string, info?: { score: [number, number]; raison: string }): string {
+  const c = S.collection;
+  if (c.recompensesEnLigne.includes(cle)) return '';
+  c.recompensesEnLigne = [...c.recompensesEnLigne, cle].slice(-MAX_RECOMPENSES_EN_LIGNE);
+  const r = issueClasseTapis({ gagne, raison, dureeS });
+  S.pointsFin = 0;
+  if (r.issue === 'victoire') {
+    histoire({ type: 'enLigne' });
+    mettreEnBoite('Victoire classée sur le tapis', 'classement', recompenser(c, 'enLigne', Math.random, 1, true, { type: 'classe' }));
+    combatEnLigneClassement(true, demi, false, false, baremeTapis(demi));
+  } else if (r.issue) {
+    combatEnLigneClassement(false, demi, r.issue === 'abandon', false, baremeTapis(demi));
+    const conso = r.consolation ? consoler(c, Math.random) : null;
+    if (conso) mettreEnBoite('Booster rare de consolation', 'classement', [conso]);
+  }
+  noterFin(S.idClasse, raison === 'abandon' ? 'abandon' : 'fin');
+  sauver(c);
+  if (r.quetes) queteTapis(gagne, demi ? 'rapide' : 'enLigne', info);
+  return texteFinClasse(r.issue, S.pointsFin ?? 0);
+}
+
+/** Le classé contre l'ordinateur (personne trouvé), sur le tapis : appelé par ecrans/recherche-tapis.ts. */
+export function compterClasseOrdi(gagne: boolean, raison: RaisonFinLigne, dureeS: number): string {
+  return compterClasse(gagne, raison, dureeS, true, `${S.idClasse ?? 'ordi'}-tapis`);
 }
 
 // Essais automatiques de l'aperçu : ouvrir une salle sans passer par les menus.
