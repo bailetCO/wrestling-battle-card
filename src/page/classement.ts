@@ -36,6 +36,8 @@ export function majPeriode(c: Collection, maintenant = Date.now()) {
   k.mois = mois;
   k.points = 0;
   k.enLigne = 0;
+  k.victoires = 0;
+  k.defaites = 0;
   k.division = 0;
   k.progression = 0;
 }
@@ -50,6 +52,12 @@ export const estMaitre = (c: Collection) => c.classement.division >= DIVISIONS.l
 export const barreDe = (division: number): number | null => R.barres[division] ?? null;
 // Score du mois : barres des divisions passées + barre en cours (sert à classer les joueurs).
 export const scoreEnLigne = (division: number, progression: number) => R.barres.slice(0, division).reduce((n, b) => n + b, 0) + progression;
+/** La division d'un score du mois (classements enrichis, 19/12/2026) : l'inverse de `scoreEnLigne`, pour les lignes des autres joueurs. */
+export function divisionDePoints(points: number): number {
+  let d = 0, seuil = 0;
+  while (d < R.divisions.length - 1 && d < R.barres.length && points >= seuil + R.barres[d]) { seuil += R.barres[d]; d++; }
+  return d;
+}
 
 // Remplit la barre ; passe à la division suivante quand elle est pleine.
 export function progresser(c: Collection, gain: number): { monte: boolean } {
@@ -69,6 +77,7 @@ export function combatEnLigne(c: Collection, gagne: boolean, maintenant = Date.n
   if (maintenant - k.derniereEnLigne < R.secondesParCombatEnLigne * 1000) return { gain: 0, monte: null }; // anti-triche
   k.enLigne++;
   k.derniereEnLigne = maintenant;
+  if (gagne) k.victoires = (k.victoires ?? 0) + 1; else k.defaites = (k.defaites ?? 0) + 1; // classements enrichis (19/12/2026)
   if (gagne) {
     const { monte } = progresser(c, gains.victoire);
     noterSemaine(c, 'enLigne', gains.victoire, maintenant); // classement de la semaine
@@ -178,7 +187,7 @@ const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}
 const entete = (s: Session) => ({ 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` });
 
 export type TypeClassement = 'enLigne' | 'fort' | 'saison' | 'challenge' | 'perso'; // perso : progression de la carte Personnage (1er/12/2026)
-export interface Ligne { uid: string; idCoach: string; pseudo: string; pays: string; points: number; badge: string; moi: boolean; departage?: number; tag?: string; tagCouleurs?: string[] } // departage : nations de la Carrière en cours (classement de saison, 1er/12/2026)
+export interface Ligne { uid: string; idCoach: string; pseudo: string; pays: string; points: number; badge: string; moi: boolean; departage?: number; tag?: string; tagCouleurs?: string[]; victoires?: number; defaites?: number } // departage : nations de la Carrière en cours (classement de saison, 1er/12/2026)
 
 // Badge affiché : « top » ou la division de la dernière saison terminée.
 export const badgeDe = (c: Collection) => (c.classement.badge ? (c.classement.badge.top ? 'top' : c.classement.badge.palier ?? '') : '');
@@ -202,8 +211,8 @@ export async function publier(c: Collection): Promise<boolean> {
   const envoyer = async (w: ReturnType<typeof ecrire>) => {
     if (await envoyer1(w)) return true;
     const f = w.update.fields as Record<string, unknown>;
-    if (!('tag' in f)) return false;
-    const { tag: _t, tagCouleurs: _c, ...sans } = f;
+    if (!('tag' in f) && !('victoires' in f)) return false;
+    const { tag: _t, tagCouleurs: _c, victoires: _v, defaites: _d, ...sans } = f;
     return envoyer1({ ...w, update: { ...w.update, fields: sans } });
   };
   // Carrières terminées (2e critère de la saison, 28/11/2026). Si les règles Firebase ne connaissent pas
@@ -217,7 +226,9 @@ export async function publier(c: Collection): Promise<boolean> {
   majChallenges(c, k.mois);
   const ch = c.challenges;
   const okCh = ch.points > 0 ? await envoyer(ecrire(`challenges/${ch.mois}/joueurs/${s.uid}`, { ...ident(c), points: { integerValue: String(ch.points) } })) : true;
-  const okMois = k.enLigne === 0 ? true : await envoyer(ecrire(`classements/${k.mois}/joueurs/${s.uid}`, { ...ident(c), points: { integerValue: String(k.points) }, enLigne: { integerValue: String(k.enLigne) } }));
+  const okMois = k.enLigne === 0 ? true : await envoyer(ecrire(`classements/${k.mois}/joueurs/${s.uid}`, { ...ident(c), points: { integerValue: String(k.points) }, enLigne: { integerValue: String(k.enLigne) },
+    // Classements enrichis (19/12/2026) : victoires et défaites du mois (refusées par les règles du serveur avant la publication du soir : la ligne repart sans elles).
+    ...(k.victoires !== undefined ? { victoires: { integerValue: String(k.victoires) }, defaites: { integerValue: String(k.defaites ?? 0) } } : {}) }));
   // Classements de la semaine (02/12/2026) : publiés dès qu'un score est positif (après les autres lignes).
   const sem = scoresSemaine(c);
   if (sem.enLigne + sem.challenge + sem.perso > 0) await envoyer(ecrire(`semaines/${sem.id}/joueurs/${s.uid}`, { ...ident(c), enLigne: { integerValue: String(sem.enLigne) }, challenge: { integerValue: String(sem.challenge) }, perso: { integerValue: String(sem.perso) } }));
@@ -241,6 +252,7 @@ function ligneDe(d: Doc, monUid: string, champ: string): Ligne {
     uid, idCoach: f.idCoach?.stringValue ?? '', pseudo: pseudoAffichable(f.pseudo?.stringValue ?? 'Coach'), pays: f.pays?.stringValue ?? '',
     points: Number(f[champ]?.integerValue ?? 0), badge: f.badge?.stringValue ?? '', moi: uid === monUid,
     ...(f.tag?.stringValue ? { tag: f.tag.stringValue, tagCouleurs: (f.tagCouleurs?.stringValue ?? '').split(',') } : {}),
+    ...(f.victoires?.integerValue !== undefined ? { victoires: Number(f.victoires.integerValue), defaites: Number(f.defaites?.integerValue ?? 0) } : {}),
     ...(champ === 'saison' ? { departage: Number(f.nations?.integerValue ?? 0) } : {}),
   };
 }

@@ -1569,3 +1569,11 @@ main.tl .tl-licence .tag-club { font-size: .7em; margin-right: 4px; }
   .pt-ancien.fin-une-page > .verdict .verdict-arbitre { display: none; }
   .pt-ancien.fin-une-page > .fin-boutons > * { min-height: 40px; }
 }
+
+/* Classements enrichis (19/12/2026) : en division en ligne, rang · coach (tag) · division · victoires – défaites · points. */
+.cl-entete, .liste-classement.cl-enrichi > li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) 6.5em 5em 4.5em; align-items: center; gap: 6px; }
+.cl-entete { padding: 0 10px 2px; font-size: 10.5px; color: var(--pt-gris, #8b94a7); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+.liste-classement.cl-enrichi .cl-division { font-size: 12px; color: var(--pt-doux, #c9d1e0); }
+.liste-classement.cl-enrichi .cl-vd { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--pt-doux, #c9d1e0); }
+.liste-classement.cl-enrichi .cl-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (max-width: 760px) { .cl-entete, .liste-classement.cl-enrichi > li { grid-template-columns: 1.8em minmax(0, 1fr) 5em 4em 3.6em; gap: 4px; } }

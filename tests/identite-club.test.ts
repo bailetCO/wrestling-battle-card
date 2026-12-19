@@ -48,7 +48,7 @@ test('Tag de Mon Club : branché sur le profil, le menu, la licence du Tapis Lib
   assert.match(lire('src/page/ecrans/club.ts'), /--club-1:\$\{monIdentite\(\)\.couleurs\[0\]\}/);
   const cl = lire('src/page/classement.ts');
   assert.match(cl, /tag: \{ stringValue: c\.identiteClub\.tag \}/);
-  assert.match(cl, /const \{ tag: _t, tagCouleurs: _c, \.\.\.sans \} = f;/, 'sans les règles du soir, la ligne repart sans tag');
+  assert.match(cl, /const \{ tag: _t, tagCouleurs: _c, victoires: _v, defaites: _d, \.\.\.sans \} = f;/, 'sans les règles du soir, la ligne repart sans tag ni victoires–défaites');
   const regles = lire('firebase/firestore.rules');
   assert.equal((regles.match(/'badge', 'tag', 'tagCouleurs'/g) ?? []).length, 4);
   assert.equal((regles.match(/&& tagClub\(\)/g) ?? []).length, 4);
