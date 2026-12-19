@@ -2,6 +2,7 @@
 // Le seul menu du jeu : on y arrive à chaque ouverture, et « Menu principal » (la Pause de chaque mode) y ramène toujours.
 // Un seul écran à la fois : le monde est arrêté derrière (navigation.ts, sortirDuMonde). Tenu debout, il se couche d'un
 // quart de tour, comme le Tapis Libre. Textes, tuiles et images : REGLES.primeTime ; règles : src/moteur/menu-principal.ts.
+import { tempsRestant } from '../pass';
 import { REGLES, FIN_SBH, FIN_USA, cheminImage, imageTuile, menuCouche, vueAventure, missionPrincipale, vueTraces, nbJouables } from '../../moteur';
 import { NOUVEAUTES } from '../nouveautes';
 import { oublierDepuisHall } from '../retour-hall';
@@ -70,7 +71,7 @@ const nbCartes = () => Object.values(S.collection.exemplaires).filter((n) => n >
 function ligneTuile(id: string): string {
   const c = S.collection;
   if (id === 'collection') return T.collection.replace('{n}', String(nbCartes()));
-  if (id === 'boutique') return T.boutique.replace('{n}', String(c.dollars ?? 0));
+  if (id === 'boutique') return T.boutiquePass.replace('{n}', String(c.dollars ?? 0)).replace('{reste}', tempsRestant().split(' ').slice(0, 2).join(' '));
   if (id === 'evenements') {
     const d = resumeDefiJour();
     return d.etat === 'neuf' || d.etat === 'encours' ? `Défi du jour · ${d.adversaire}` : T.evenementsAucun;

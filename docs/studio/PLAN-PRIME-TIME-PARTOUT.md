@@ -222,5 +222,5 @@ droite), Pass (bannière, palier et onglets à gauche ; échelle couchée de 6 p
 Club (niveau et paliers à gauche, lutteurs à droite), Saison (route des paliers en deux rangées, du palier 1 en haut à
 gauche aux Jeux), Social (onglets à gauche, blocs en deux colonnes), Challenges (tenait déjà), Profil (rubriques : Mes
 chiffres, Mes réactions, Compte, Réglages, Plus), Règles (détail dans une fenêtre). **Refonte « une page » terminée le
-19/12/2026.** Suite : Mon lutteur, étape 5 (célébrations, côté Mon lutteur seulement).
+19/12/2026.** Mon lutteur : étape 5 (célébrations, #302) et étape 6 (piste, boutique de la semaine, fin du pass) faites le 19/12 ; suite : étape 7 (profil et tag de Mon Club, couleurs du club).
 

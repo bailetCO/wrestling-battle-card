@@ -39,7 +39,7 @@ test('les célébrations sont les gestes de victoire déjà animés du Tapis Lib
 
 test('l’écran est branché : adresse, Prime Time couché, entrée par le rond du coach', () => {
   assert.equal(L.adresse, '#lutteur');
-  assert.deepEqual(L.onglets.map((o) => o.id), ['apparence', 'tenues', 'celebrations', 'profil']);
+  assert.deepEqual(L.onglets.map((o) => o.id), ['apparence', 'tenues', 'celebrations', 'piste', 'boutique', 'profil']);
   const page = lire('page/ecrans/lutteur.ts');
   assert.match(page, /pt-lutteur pt-ecran/);
   assert.match(page, /coucherEcran\(page\)/);
