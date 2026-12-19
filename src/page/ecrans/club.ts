@@ -1,3 +1,4 @@
+import { monBadge, monIdentite } from './tag-club';
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
 // Mon Club, Social (amis, transferts entre amis) et la Boutique.
 
@@ -86,7 +87,7 @@ export function ecranMonClub(message = '') {
     return `<div class="place-vide place-verrou">${icone('cadenas')} Niveau ${nivPlace}</div>`;
   }).join('');
   app.innerHTML = `
-    <main class="sous-menu club-ecran">
+    <main class="sous-menu club-ecran" style="--club-1:${monIdentite().couleurs[0]};--club-2:${monIdentite().couleurs[1]}">
       ${enTete('Mon Club', `Club de ${echap(S.collection.coach ?? '')}`)}
       <div class="club-gauche">
       ${message}
@@ -94,7 +95,7 @@ export function ecranMonClub(message = '') {
       <section class="bloc">
         <div class="club-niveau">
           <span class="club-blason" aria-hidden="true">${icone('club', 'cb-ecu')}<b>${niv}</b></span>
-          <b>Niveau ${niv}/${K.niveauPlafond} · ${S.collection.club.length}/${places} lutteur${places > 1 ? 's' : ''}</b>
+          <b>${monBadge()}Niveau ${niv}/${K.niveauPlafond} · ${S.collection.club.length}/${places} lutteur${places > 1 ? 's' : ''}</b>
           <div>
             <div class="jauge-club" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progression)}"><i style="width:${progression}%"></i></div>
             <small>${suivant === null ? `Niveau maximum : tes ${medaillesPourNiveau(K.niveauPlafond)} médailles comptent toutes pour la puissance de ton pôle.` : `Niveau ${niv + 1} à ${suivant} médailles (encore ${suivant - S.collection.medailles})${niv + 1 <= K.niveauMax && niv + 1 >= K.niveauBooster ? ' · 1 booster rare' : ''}${niv + 1 === K.niveauSaison ? ' · saison sportive' : ''}${niv >= K.niveauMax ? ' · puissance de ton pôle' : ''}.`}</small>

@@ -1,6 +1,7 @@
 // Profil du joueur (28/11/2026) : en touchant son pseudo dans l'accueil. Compte (sauvegarde en
 // ligne, connexion), pseudo, statistiques, pays et créateur soutenu.
 
+import { monBadge } from './tag-club';
 import { blocMesReactions } from '../reactions';
 import { DIVISIONS, nationsCarriere, scoreSaison, texteSaison } from '../classement';
 import { niveauClub, niveauCompte, sauver } from '../collection';
@@ -59,7 +60,7 @@ export function ecranProfil() {
       <div class="pf-gauche">
       <section class="bloc pf-tete">
         <span class="avatar" aria-hidden="true">${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</span>
-        <div><small>Coach</small><b class="pf-nom">${echap(c.coach ?? '')}</b>
+        <div><small>Coach</small><b class="pf-nom">${monBadge()}${echap(c.coach ?? '')}</b>
           <span>${pastilleNiveau(niveauCompte(c))}${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</span>
           ${indicateurCompte()}</div>
       </section>

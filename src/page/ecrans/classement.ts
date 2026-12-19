@@ -1,3 +1,4 @@
+import { badgeTag } from './tag-club';
 import { scoresSemaine } from '../semaine';
 import { icone } from './icones';
 import { blocInvitation, brancherInvitation } from './parrainage';
@@ -174,7 +175,7 @@ function lignesHTML(r: Resultat): string {
   const lignes = r.lignes.map((l, i) => `
     <li class="${l.moi ? 'moi' : ''} ${i < 3 ? `podium-${i + 1}` : ''}">
       <span class="cl-rang">${i + 1}</span>
-      <span class="cl-nom">${drapeau(l.pays)} ${echap(l.pseudo)} ${pastilleBadge(l.badge)}</span>
+      <span class="cl-nom">${drapeau(l.pays)} ${badgeTag(l.tag, l.tagCouleurs)}${echap(l.pseudo)} ${pastilleBadge(l.badge)}</span>
       <span class="cl-points">${type === 'saison' ? texteSaison(l.points, l.departage ?? 0) : type === 'perso' ? textePerso(l.points) : l.points}</span>
     </li>`).join('');
   const horsListe = vue === 'monde' && r.maPlace && !r.lignes.some((l) => l.moi)

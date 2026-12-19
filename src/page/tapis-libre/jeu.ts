@@ -52,6 +52,8 @@ export interface OptionsTapis {
   niveauReflexe?: number;
   expert?: boolean;
   sol?: boolean;
+  /** Mon lutteur, étape 7 : le tag de Mon Club sur ta licence (badge déjà prêt) et la couleur de son liseré. */
+  tag?: { badge: string; couleur: string };
   /** La célébration du joueur, jouée à sa victoire et par le bouton Provocation (une de REGLES.primeTime.lutteur.celebrations). Sans elle : chacune à son tour. */
   celebration?: string;
 }
@@ -512,6 +514,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     bEtape.hidden = false; id('guide-passer').textContent = 'Passer le tuto';
     bEtape.addEventListener('click', () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
   }
+  if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
   void scene.prets().then(ouvrir, ouvrir);
   // Pour les essais (robot, captures) : l'état du combat et la scène.
   Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, hasard: (h: () => number) => { hasard = h; } } });

@@ -1823,3 +1823,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Branchement demandé par la discussion « Mon lutteur » (étape 5) : `S.collection.celebration` passe à l'option `celebration` du
   Tapis Libre. Elle est jouée à la victoire du joueur (à la place du geste au hasard) et par le bouton Provocation. Sans choix :
   comportement d'avant. Un test le garde. Pas vu sur un vrai iPhone.
+
+### 19/12/2026 — Mon lutteur, étape 7 : profil, tag et couleurs de Mon Club
+- **Fait** (QCM de Corentin) : tag de Mon Club (3 à 5 lettres, une fois par semaine, gros mots refusés), 2 couleurs, badge
+  partout (Mon lutteur, profil, menu, licence du Tapis Libre, Mon Club, classements) ; la carte Personnage devient l'onglet
+  Profil de Mon lutteur (son écran découpé en `contenuPersonnage()` + `brancherPersonnage()`, l'ancien écran y renvoie).
+- **Serveur** : les règles Firestore acceptent `tag` et `tagCouleurs` (fonction `tagClub()`) ; tant qu'elles ne sont pas
+  publiées (le soir), le classement réessaie sans le tag : rien ne casse, le tag apparaît chez les autres après la publication.
+- **À vérifier sur iPhone** : l'aperçu 3D de Mon lutteur paraît parfois couché ou en plein saut sur les photos du robot
+  (rendu logiciel) : à regarder en vrai.

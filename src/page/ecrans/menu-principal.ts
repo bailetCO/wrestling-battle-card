@@ -2,6 +2,7 @@
 // Le seul menu du jeu : on y arrive à chaque ouverture, et « Menu principal » (la Pause de chaque mode) y ramène toujours.
 // Un seul écran à la fois : le monde est arrêté derrière (navigation.ts, sortirDuMonde). Tenu debout, il se couche d'un
 // quart de tour, comme le Tapis Libre. Textes, tuiles et images : REGLES.primeTime ; règles : src/moteur/menu-principal.ts.
+import { monBadge } from './tag-club';
 import { tempsRestant } from '../pass';
 import { REGLES, FIN_SBH, FIN_USA, cheminImage, imageTuile, menuCouche, vueAventure, missionPrincipale, vueTraces, nbJouables } from '../../moteur';
 import { NOUVEAUTES } from '../nouveautes';
@@ -127,7 +128,7 @@ export function ecranMenuPrincipal(): void {
       <span class="pt-titre pt-logo">WBC<i>.</i></span><span class="pt-marque">${echap(T.marque)}</span>
       <span class="pt-vide"></span>
       ${htmlAdmin()}${htmlJarvis()}
-      <a class="pt-coach" href="${REGLES.primeTime.lutteur.adresse}" aria-label="${echap(REGLES.primeTime.lutteur.titre)}"><i>${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</i>${echap(c.coach ?? '')}</a>
+      <a class="pt-coach" href="${REGLES.primeTime.lutteur.adresse}" aria-label="${echap(REGLES.primeTime.lutteur.titre)}"><i>${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</i>${monBadge()}${echap(c.coach ?? '')}</a>
       <span class="pt-pieces">${c.dollars ?? 0} <small>pièces</small></span>
     </header>
     <div class="pt-grille pt-grille-tapis">

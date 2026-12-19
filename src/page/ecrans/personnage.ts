@@ -1,6 +1,7 @@
 // Écrans de la carte Personnage (29/11/2026) : création guidée par Darius (illustration et nation ;
 // depuis le 06/12/2026, ses 4 actions sont données d'office). La logique est dans ../personnage.ts.
 
+import { ouvrirLutteurProfil } from './lutteur';
 import { ACTIONS, NATIONS, REGLES, nomLocal, trouverLutteur, type DefLutteur, type Famille, type IdAction } from '../../moteur';
 import { nbExemplaires, prochaineFusion, sauver } from '../collection';
 import { jourDe } from '../club';
@@ -177,6 +178,13 @@ export function ecranPersonnage() {
     app.querySelector('[data-creer-perso]')!.addEventListener('click', () => { creationRemise = false; etat.etape = 'accueil'; ecranCreationPersonnage(); });
     return;
   }
+  ouvrirLutteurProfil(); // Étape 7 (Corentin, 19/12/2026) : la carte Personnage est l'onglet Profil de Mon lutteur
+}
+
+/** La carte Personnage, ses quêtes et sa progression : le contenu de l'onglet Profil de Mon lutteur (étape 7). */
+export function contenuPersonnage(): string {
+  const c = S.collection;
+  const p = c.personnage!;
   const def = trouverLutteur(ID_PERSONNAGE);
   const niv = niveauDe(ID_PERSONNAGE);
   const f = prochaineFusion(c, ID_PERSONNAGE);
@@ -190,9 +198,8 @@ export function ecranPersonnage() {
   const P = REGLES.personnage;
   const jourOk = p.jour.jour === jourDe();
   const semaineOk = p.semaine.semaine === semaineDe(jourDe());
-  app.innerHTML = `
-    <main class="sous-menu perso-ecran">
-      ${enTete('Mon lutteur', `${p.quete}/${NB_QUETES_PERSO} quêtes · ${p.nations.length}/${NATIONS.length} nations · ${p.victoires} victoire${p.victoires > 1 ? 's' : ''}`)}
+  return `
+      <p class="perso-resume">${p.quete}/${NB_QUETES_PERSO} quêtes · ${p.nations.length}/${NATIONS.length} nations · ${p.victoires} victoire${p.victoires > 1 ? 's' : ''}</p>
       ${aChoisir ? `<section class="bloc marge perso-alerte"><p><strong>Nouvelle action à apprendre !</strong> Ton lutteur passe au niveau ${NOM_RARETE[niv]} : choisis l'action qu'il débloque.</p><button class="principal" data-nouvelle-action>Choisir sa nouvelle action</button></section>` : ''}
       <div class="fenetre-carte marge">${carteJoueur(def)}</div>
       ${blocStylePerso()}
@@ -230,7 +237,12 @@ export function ecranPersonnage() {
         <p class="note">Un buff améliore une carte de ce pourcentage (endurance, force, récupération), pour toujours, jusqu'à +${String(REGLES.buffs.plafond).replace('.', ',')} % par carte. Ils se gagnent avec les quêtes de ton lutteur et ses nations, ou s'achètent dans la Boutique. Pour en poser un, touche une carte dans la Collection. Ils comptent contre l'ordinateur, jamais en ligne.</p>
       </section>
       <div class="fin-boutons marge"><a class="secondaire lien-bouton" href="#arene">Aller en Carrière</a></div>
-    </main>`;
+`;
+}
+
+/** Les boutons de la carte Personnage, une fois l'onglet Profil dessiné. */
+export function brancherPersonnage(): void {
+  const c = S.collection;
   brancherBlocPhoto();
   brancherStylePerso();
   app.querySelector('[data-nouvelle-action]')?.addEventListener('click', () => ecranNouvelleAction());
@@ -250,7 +262,6 @@ export function ecranPersonnage() {
     sauver(c);
     lancerRejeuPerso();
   }));
-  window.scrollTo(0, 0);
 }
 
 // Mini-saison du Personnage (1er/12/2026) : après les 12 nations du cycle, 4 tournois avec lui seul,

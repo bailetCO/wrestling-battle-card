@@ -22,6 +22,7 @@ export * from './tenues';
 export * from './skins';
 export * from './casier';
 export * from './piste-lutteur';
+export * from './identite-club';
 export * from './luttes-monde';
 export * from './pnj';
 export * from './rival';

@@ -2,7 +2,7 @@
 // (maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf). Couché, en Prime Time, 4 onglets : Apparence, Tenues,
 // Célébrations, Profil. On y range ce qui existe déjà : le personnage (lutteur ou lutteuse), ses tenues, les skins des
 // personnes réelles, la carte Personnage. Règles : src/moteur/casier.ts ; textes : REGLES.primeTime.lutteur.
-import { NATIONS, REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, modeleApercu, tirerAleatoire, imageJoueur, imageSkin, objetPorte, objetsCasier, porterSkin, porterTenue,
+import { REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, modeleApercu, tirerAleatoire, imageJoueur, imageSkin, objetPorte, objetsCasier, porterSkin, porterTenue,
   skinPorte, skinsProposes, trouverSkin, type FiltreCasier, type ObjetCasier } from '../../moteur';
 import { lireAvatar } from '../../moteur/monde';
 import { niveauCompte, sauver } from '../collection';
@@ -16,6 +16,9 @@ import { tenuesVides } from '../../moteur/tenues';
 import { jourDe } from '../club';
 import { semaineDe, tempsRestant } from '../pass';
 import { icone } from './icones';
+import { changerCouleur, changerTag, joursAvantChangement } from '../../moteur/identite-club';
+import { monBadge, monIdentite } from './tag-club';
+import { brancherPersonnage, contenuPersonnage } from './personnage';
 import { ouvrirFenetre } from './combat';
 
 const L = REGLES.primeTime.lutteur;
@@ -195,17 +198,33 @@ function essayerCelebration(id: string): void {
   }, () => { hote.textContent = '—'; });
 }
 
+// Étape 7 (Corentin, 19/12/2026, QCM) : le profil réunit l'identité de Mon Club (tag et couleurs) et la carte Personnage
+// (ses quêtes, sa progression ; l'ancien écran #personnage renvoie ici).
+let messageProfil = '';
 function vueProfil(): string {
-  const p = S.collection.personnage;
-  const nation = p ? NATIONS.find((n) => n.id === p.nation)?.nom ?? p.nation : '';
-  const ligne = (lab: string, val: string) => `<div class="pt-ml-ligne"><span class="pt-ml-lab">${echap(lab)}</span><b>${echap(val)}</b></div>`;
-  return `${ligne('Pseudo', moiNom())}
-    ${ligne(L.niveau, String(niveauCompte(S.collection)))}
-    ${p ? `${ligne('Nation', nation)}${ligne(L.quete, `${Math.min(p.quete + 1, 25)} / 25`)}${ligne('Victoires', `${p.victoires} ${L.victoires}`)}` : `<p class="pt-ml-bientot">${echap(L.pasDeCarte)}</p>`}
-    <div class="pt-ml-actions">
-      <a class="pt-vif-bouton pt-titre" href="#personnage">${echap(L.carte)} ▸</a>
-      <a class="pt-contour-bouton pt-titre" href="#profil">${echap(L.compte)}</a>
-    </div>`;
+  const I = L.identite, id = monIdentite(), attente = joursAvantChangement(id, jourDe());
+  const palette = (rang: 0 | 1) => `<div class="pt-ml-palette" role="group" aria-label="${echap(rang ? I.couleur2 : I.couleur1)}">${I.palette.map(([c, nom]) =>
+    `<button type="button" style="--c:${c}" data-couleur-club="${rang}:${c}" aria-pressed="${id.couleurs[rang] === c}" aria-label="${echap(nom)}" title="${echap(nom)}"></button>`).join('')}</div>`;
+  return `${messageProfil}<section class="pt-ml-identite">
+      <h3 class="pt-titre">${echap(I.titre)}</h3>
+      <p class="pt-ml-apercu-tag">${monBadge()}<b>${echap(moiNom())}</b> <small>· ${echap(L.niveau)} ${niveauCompte(S.collection)}</small></p>
+      <form class="pt-ml-tag" data-tag-club>
+        <label for="tag-club">${echap(I.tag)}</label>
+        <input id="tag-club" maxlength="${I.tagMax}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${echap(I.placeholder)}" value="${echap(id.tag ?? '')}">
+        <button type="submit">${echap(I.valider)}</button>
+      </form>
+      <p class="pt-ml-aide">${echap(attente ? I.erreurs.attendre.replace('{n}', String(attente)).replace('{s}', attente > 1 ? 's' : '') : I.aide)}</p>
+      <div class="pt-ml-couleurs"><span>${echap(I.couleur1)}</span>${palette(0)}<span>${echap(I.couleur2)}</span>${palette(1)}</div>
+    </section>
+    ${S.collection.personnage ? `<section class="pt-ml-perso">${contenuPersonnage()}</section>`
+      : `<p class="pt-ml-bientot">${echap(L.pasDeCarte)}</p><div class="pt-ml-actions"><a class="pt-vif-bouton pt-titre" href="#personnage">${echap(L.carte)} ▸</a></div>`}
+    <div class="pt-ml-actions"><a class="pt-contour-bouton pt-titre" href="#profil">${echap(L.compte)}</a></div>`;
+}
+
+/** L'ancien écran de la carte Personnage (et ses boutons qui le redessinent) : Mon lutteur, onglet Profil. */
+export function ouvrirLutteurProfil(): void {
+  onglet = 'profil';
+  if (location.hash === L.adresse) ecranLutteur(); else location.hash = L.adresse;
 }
 
 /** Mettre une tenue ou un skin gagné (un appui sur l'objet, ou « Aléatoire »). */
@@ -247,7 +266,7 @@ export function ecranLutteur(): void {
           <div class="pt-ml-bascule" role="group">${(['match', 'entrainement'] as const).map((x) => `<button type="button" aria-pressed="${x === pose}" data-pose="${x}">${echap(L.apercu.poses[x])}</button>`).join('')}</div>
           <button type="button" class="pt-ml-aleatoire" data-aleatoire>${echap(L.apercu.aleatoire)}</button>
         </div>
-        <p class="pt-titre pt-ml-nom">${echap(moiNom())}</p>
+        <p class="pt-titre pt-ml-nom">${monBadge()}${echap(moiNom())}</p>
         <p class="pt-ml-sous">${echap(porte?.nom ?? '')}</p>
       </section>
       <section class="pt-ml-droite">
@@ -298,6 +317,19 @@ export function ecranLutteur(): void {
     S.collection.tenues = r.tenues; S.collection.dollars = r.pieces; sauver(S.collection); jouer('pop');
     messageBoutique = `<p class="pt-ml-message ok">${echap(L.boutiqueSemaine.achetee)}</p>`; ecranLutteur();
   });
+  // Étape 7 : le tag et les couleurs de Mon Club, puis les boutons de la carte Personnage.
+  page.querySelector<HTMLFormElement>('[data-tag-club]')?.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const r = changerTag(monIdentite(), page.querySelector<HTMLInputElement>('#tag-club')!.value, jourDe());
+    if (typeof r === 'string') messageProfil = `<p class="pt-ml-message">${echap(r)}</p>`;
+    else { S.collection.identiteClub = r; sauver(S.collection); jouer('pop'); messageProfil = `<p class="pt-ml-message ok">${echap(L.identite.enregistre.replace('{tag}', r.tag ?? ''))}</p>`; }
+    ecranLutteur(); messageProfil = '';
+  });
+  page.querySelectorAll<HTMLElement>('[data-couleur-club]').forEach((b) => b.addEventListener('click', () => {
+    const [rang, c] = b.dataset.couleurClub!.split(':');
+    S.collection.identiteClub = changerCouleur(monIdentite(), rang === '1' ? 1 : 0, c); sauver(S.collection); jouer('clic'); ecranLutteur();
+  }));
+  if (onglet === 'profil' && S.collection.personnage) brancherPersonnage();
   page.querySelectorAll<HTMLElement>('[data-essayer-celeb]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); essayerCelebration(b.dataset.essayerCeleb!); }));
   brancherApercu(page, porte);
   coucherEcran(page);

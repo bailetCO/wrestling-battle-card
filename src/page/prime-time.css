@@ -1493,3 +1493,45 @@ html.pt-couche .pt-ml-essai { width: min(420px, 70vh); height: min(300px, 52vw);
 .pt-ml-message { margin: 0 0 8px; padding: 6px 10px; border-radius: 4px; background: var(--pt-panneau-2); font-size: 12px; }
 .pt-ml-message.ok { box-shadow: inset 3px 0 0 #4bd37b; }
 .pt-ml-acheter { display: grid; place-items: center; text-align: center; }
+
+/* Le tag de Mon Club (étape 7) : un petit badge aux deux couleurs du club, devant le pseudo. */
+.tag-club { display: inline-grid; place-items: center; min-width: 0; margin-right: 6px; padding: 1px 6px; border-radius: 3px; vertical-align: middle;
+  background: var(--tag-fond); box-shadow: inset 0 0 0 2px var(--tag-bord); color: var(--tag-texte);
+  font: italic 900 .78em/1.25 var(--pt-titre, 'Barlow Condensed', sans-serif); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+
+/* Mon lutteur, étape 7 : l'onglet Profil (identité de Mon Club, puis la carte Personnage et ses quêtes). */
+.pt-ml-identite { display: grid; gap: 6px; padding: 10px; border-radius: 6px; background: var(--pt-panneau-2); margin-bottom: 10px; }
+.pt-ml-identite h3 { margin: 0; font-size: 16px; color: var(--pt-orange); }
+.pt-ml-apercu-tag { margin: 0; font-size: 16px; }
+.pt-ml-apercu-tag small { color: var(--pt-gris); font-size: 12px; }
+.pt-ml-tag { display: grid; grid-template-columns: auto minmax(0, 120px) auto; align-items: center; gap: 8px; }
+.pt-ml-tag label { font-size: 11px; color: var(--pt-gris); text-transform: uppercase; letter-spacing: .05em; }
+.pt-ml-tag input { min-height: 38px; padding: 0 10px; border: 0; border-radius: 3px; background: var(--pt-encre); box-shadow: inset 0 0 0 1px #2a3348; color: #fff;
+  font: italic 900 18px var(--pt-titre); letter-spacing: .08em; text-transform: uppercase; }
+.pt-ml-tag button { min-height: 38px; padding: 0 12px; border: 0; border-radius: 3px; background: var(--pt-orange); color: var(--pt-encre); font: italic 900 13px var(--pt-titre); text-transform: uppercase; }
+.pt-ml-aide { margin: 0; font-size: 11px; color: var(--pt-gris); }
+.pt-ml-couleurs { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 10px; }
+.pt-ml-couleurs > span { font-size: 11px; color: var(--pt-gris); }
+.pt-ml-palette { display: flex; flex-wrap: wrap; gap: 5px; }
+.pt-ml-palette button { width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25); }
+.pt-ml-palette button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--pt-encre), 0 0 0 4px #fff; }
+.pt-ml-perso { display: grid; gap: 8px; }
+.pt-ml-perso .bloc, .pt-ml-perso .marge { margin: 0; }
+.pt-ml-perso .fenetre-carte { max-width: 200px; margin: 0 auto; }
+.pt-ml-perso .perso-resume { margin: 0; font-size: 12px; color: var(--pt-doux); }
+.pt-ml-perso .bloc { padding: 10px; border: 0; border-radius: 6px; background: var(--pt-panneau-2); box-shadow: none; color: #fff; }
+.pt-ml-perso .bloc h2 { margin: 0 0 6px; font: italic 900 16px/1.1 var(--pt-titre); text-transform: uppercase; color: #fff; text-shadow: none; }
+.pt-ml-perso .bloc :is(p, li, .note) { font-size: 12px; color: var(--pt-doux); text-shadow: none; }
+.pt-ml-perso :is(.principal, .secondaire, .puce) { border-radius: 3px; box-shadow: none; text-shadow: none; }
+.pt-ml-perso .principal { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-ml-perso :is(.secondaire, .puce) { background: var(--pt-panneau); color: #fff; }
+.pt-ml-perso .puce.actif { background: #fff; color: var(--pt-encre); }
+.pt-ml-perso .styles-carte, .pt-ml-perso .perso-alerte { background: var(--pt-panneau-2); }
+.pt-ml-perso .perso-alerte { box-shadow: inset 3px 0 0 var(--pt-orange); }
+/* La licence du Tapis Libre aux couleurs de Mon Club (étape 7). */
+main.tl.avec-club .tl-licence.tl-toi .tl-fiche { box-shadow: inset 0 0 0 2px var(--licence-club); }
+main.tl .tl-licence .tag-club { font-size: .7em; margin-right: 4px; }
+/* Mon Club aux couleurs du club (étape 7) : un liseré sur le niveau et sur « Mes lutteurs ». */
+.pt-ancien.club-ecran .club-gauche > .bloc:has(.club-niveau) { box-shadow: inset 4px 0 0 var(--club-1), inset 0 -3px 0 var(--club-2); }
+.pt-ancien.club-ecran > .club-lutteurs { box-shadow: inset 0 3px 0 var(--club-1); }
+.pt-ancien.club-ecran .club-niveau .jauge-club i { background: var(--club-1); }

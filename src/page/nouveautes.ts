@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.16';
+export const VERSION = '0.135.17';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.135.17',
+    date: '2026-12-19',
+    lignes: [
+      'Mon Club a son tag : 3 à 5 lettres devant ton pseudo, à choisir dans Mon lutteur › Profil (un changement par semaine).',
+      'Choisis les 2 couleurs de ton club : elles habillent ton tag, ta licence au Tapis Libre et l’écran Mon Club.',
+      'Ta carte Personnage, ses quêtes et sa progression sont maintenant dans Mon lutteur, onglet Profil.',
+    ],
+  },
   {
     version: '0.135.16',
     date: '2026-12-19',
