@@ -29,7 +29,7 @@ test('l’état d’une lutte : jouable, bientôt jouable, ou dans l’aventure'
   assert.equal(nbJouables(), 2);
   assert.equal(filtrerLuttes('jouables').length, 2);
   assert.equal(filtrerLuttes('decouvrir').length, L.liste.length - 2);
-  assert.match(phraseDeblocage(l('sumo')), /premier défi/);
+  assert.match(phraseDeblocage(l('sumo')), /classé sur le tapis.*mode histoire/); // deux chemins (19/12/2026)
 });
 
 test('les épisodes WATW sont des liens rangés dans la configuration (vides tant qu’ils ne sont pas sortis)', () => {

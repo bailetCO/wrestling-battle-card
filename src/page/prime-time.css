@@ -507,6 +507,8 @@ html.pt-ouvert .annonce-evt .lien { color: var(--pt-doux); font: 600 13px var(--
 .pt-lm-etat.pt-lm-bientot { background: #fff; color: var(--pt-encre); }
 .pt-lm-video { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(10, 14, 23, .8); display: grid; place-items: center; }
 .pt-lm-video svg { width: 12px; fill: #fff; }
+/* « Nouveau » : une lutte débloquée dont la fiche n'a pas encore été ouverte (19/12/2026). */
+.pt-lm-nouveau { position: absolute; top: 30px; left: 8px; padding: 2px 7px; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: var(--pt-orange); color: var(--pt-encre); }
 .pt-lm-fiche { flex: 1; min-height: 0; display: grid; grid-template-columns: .95fr 1.35fr .9fr; gap: 8px; padding-bottom: calc(8px + var(--pt-sa-bas)); }
 .pt-lm-visuel { position: relative; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
   background: linear-gradient(0deg, rgba(10, 14, 23, .95) 20%, rgba(10, 14, 23, .1) 70%), var(--pt-img) center / cover no-repeat, linear-gradient(160deg, #24304a, var(--pt-panneau)); }

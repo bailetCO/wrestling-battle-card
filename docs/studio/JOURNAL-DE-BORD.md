@@ -2123,3 +2123,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (`wbc-classe-tapis`) ; elle s'efface dès que le combat est compté. Appli fermée en plein combat : le lancement suivant compte
   l'abandon (`abandonClasseTapisEnSuspens`, main.ts). Contre l'ordinateur, changer de page compte l'abandon tout de suite.
 - Robot : combat contre l'ordinateur, page rechargée en plein combat : 1 combat en ligne, 1 défaite, marque effacée.
+
+### 19/12/2026 — Déblocage des Luttes du monde (0.137.0)
+- **Décisions (QCM)** : deux chemins, le premier atteint ouvre la lutte pour toujours ; seule une montée gagnée au classé sur
+  le tapis compte ; bulle + fiche + « Nouveau ». Le « premier défi dans l'aventure » n'existait pas encore : remplacé par les
+  quêtes du mode histoire.
+- **Robot** : joueur très avancé : les 8 luttes s'ouvrent au lancement, 7 « Nouveau » (la 8e, ouverte d'office, est vue) ;
+  débutant : la fiche du gouren montre les deux chemins. Le badge « Nouveau » cachait « Bientôt jouable » : descendu dessous.
+- **À savoir** : les joueurs déjà avancés verront toutes leurs luttes s'ouvrir d'un coup (une seule bulle « N nouvelles luttes »).

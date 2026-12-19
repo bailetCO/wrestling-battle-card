@@ -75,7 +75,7 @@ function ligneTuile(id: string): string {
     const d = resumeDefiJour();
     return d.etat === 'neuf' || d.etat === 'encours' ? `Défi du jour · ${d.adversaire}` : T.evenementsAucun;
   }
-  if (id === 'luttes') return T.luttes.replace('{n}', String(REGLES.primeTime.luttes.liste.length)).replace('{j}', String(nbJouables()));
+  if (id === 'luttes') return T.luttes.replace('{n}', String(REGLES.primeTime.luttes.liste.length)).replace('{j}', String(nbJouables(S.collection.luttesOuvertes ?? [])));
   return '';
 }
 
