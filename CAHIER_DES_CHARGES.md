@@ -3459,6 +3459,17 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       contre l'ordinateur (comme aux cartes). Quitter un combat commencé : un abandon ; fermer l'appli en plein combat aussi (noté sur le
       téléphone au départ du combat, compté au lancement suivant, comme la faille T3 des cartes ; 0.136.3). Connexion perdue : rien ne compte. Victoire
       par abandon de l'autre : seulement après 60 s de combat. La version de test ne met jamais en relation avec les joueurs.
+- **Déblocage des Luttes du monde (Corentin, QCM du 19/12/2026, 0.137.0** ; `src/moteur/luttes-monde.ts`, `src/page/luttes-deblocage.ts`,
+  `REGLES.primeTime.luttes`). Les 8 luttes « de l'aventure » s'ouvrent par le **premier des deux chemins** atteint, pour toujours
+  (redescendre de division ne les referme pas ; sauvegarde : `luttesOuvertes`, `luttesVues`). **Classé sur le tapis** (seule une
+  montée de division gagnée au classé sur le tapis compte) : Argent = lutte universitaire ; Or = sumo et kurash ; Platine = lutte
+  à l'huile et bökh ; Diamant = lutte à la culotte et gouren ; Maître = chidaoba. **Mode histoire** : Première nation =
+  universitaire ; Premier tournoi = sumo ; Conquête = huile ; Champion du tournoi = bökh ; Mi-parcours = culotte ; Un grand club =
+  gouren ; Presque au bout (9 nations) = kurash ; Tour du monde = chidaoba. Vérifié après chaque quête du mode histoire, après une
+  montée au classé sur le tapis et au lancement du jeu (joueurs déjà avancés). Annonce : une bulle « Nouvelle lutte débloquée »
+  qui mène à sa fiche ; « Nouveau » sur sa carte tant que sa fiche n'a pas été ouverte. Débloquée, une lutte passe « Bientôt
+  jouable » jusqu'à ce que son combat existe. Fiche d'une lutte fermée : les deux chemins, et les liens « Classé sur le tapis »
+  et « Mode histoire ».
   - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
     de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
     fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que

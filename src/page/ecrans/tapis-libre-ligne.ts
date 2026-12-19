@@ -30,6 +30,7 @@ import { baremeTapis, issueClasseTapis, texteFinClasse } from '../../moteur/clas
 import { noterFin } from '../combats-classes';
 import { combatEnLigneClassement } from './fin';
 import { histoire, mettreEnBoite, quete } from './progression';
+import { verifierLuttes } from '../luttes-deblocage';
 import { charger, tagLicence } from './tapis-libre';
 
 const L = REGLES.combat3d.tapisLibre.ligne, TL = REGLES.primeTime.tapis;
@@ -284,7 +285,10 @@ function compterClasse(gagne: boolean, raison: RaisonFinLigne, dureeS: number, d
   if (r.issue === 'victoire') {
     histoire({ type: 'enLigne' });
     mettreEnBoite('Victoire classée sur le tapis', 'classement', recompenser(c, 'enLigne', Math.random, 1, true, { type: 'classe' }));
+    const avant = c.classement.division;
     combatEnLigneClassement(true, demi, false, false, baremeTapis(demi));
+    // Une montée de division au classé sur le tapis débloque des Luttes du monde (19/12/2026), après la carte de fin.
+    if (c.classement.division > avant) verifierLuttes(c.classement.division, 9500);
   } else if (r.issue) {
     combatEnLigneClassement(false, demi, r.issue === 'abandon', false, baremeTapis(demi));
     const conso = r.consolation ? consoler(c, Math.random) : null;

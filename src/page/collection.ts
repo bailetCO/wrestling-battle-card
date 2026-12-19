@@ -105,6 +105,8 @@ export interface Collection {
   skin?: string; // le skin porté par le joueur dans le monde (src/moteur/skins.ts) ; rien : son personnage
   casierFavoris?: string[]; // Mon lutteur, étape 2 : les objets du casier en favori (« tenue-sport », « skin-cocoach »…)
   identiteClub?: IdentiteClub; // Mon lutteur, étape 7 : le tag de Mon Club et ses 2 couleurs
+  luttesOuvertes?: string[]; // Luttes du monde débloquées (classé sur le tapis ou mode histoire, 19/12/2026), pour toujours
+  luttesVues?: string[]; // … dont la fiche a été ouverte (sinon « Nouveau » sur sa carte)
   celebration?: string; // Mon lutteur, étape 5 : la célébration choisie (sans elle : à tour de rôle) ; jouée par le Tapis Libre
   entrainement?: ReglagesEntrainement; // l'Entraînement : le style choisi et les réglages de chaque style (19/12/2026)
   objetsCollection?: EtatObjetsCollection; // les objets à collectionner (src/moteur/objets-collection.ts) : le Sac (10 places pour les objets à échanger ; souvenirs à part, dans la même liste), le coffre-fort, le compte des objets rares gagnés en combat
@@ -1039,6 +1041,8 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (lireSkin(b.skin)) c.skin = lireSkin(b.skin);
   if (b.casierFavoris) c.casierFavoris = lireFavorisCasier(b.casierFavoris);
   if (lireCelebration(b.celebration)) c.celebration = lireCelebration(b.celebration);
+  if (Array.isArray(b.luttesOuvertes)) c.luttesOuvertes = lireIdsLuttes(b.luttesOuvertes);
+  if (Array.isArray(b.luttesVues)) c.luttesVues = lireIdsLuttes(b.luttesVues);
   if (b.identiteClub) c.identiteClub = lireIdentiteClub(b.identiteClub);
   if (b.entrainement) c.entrainement = lireReglagesEntrainement(b.entrainement);
   if (lireDerniereVictoire(b.derniereVictoire)) c.derniereVictoire = lireDerniereVictoire(b.derniereVictoire)!;
@@ -1270,3 +1274,6 @@ export function sauver(c: Collection) {
   }
   apresSauvegarde?.(c);
 }
+
+/** Identifiants de luttes lus de la sauvegarde (19/12/2026) : des textes courts, sans doublon, 40 au plus. */
+export const lireIdsLuttes = (x: unknown[]): string[] => [...new Set(x.filter((v): v is string => typeof v === 'string' && /^[a-z]{2,20}$/.test(v)))].slice(0, 40);

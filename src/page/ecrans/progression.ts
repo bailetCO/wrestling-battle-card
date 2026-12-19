@@ -39,6 +39,7 @@ import { jouer } from '../son';
 import { ecranTournoiEnCours, sauverTournoi } from './tournois';
 import { noterParcours } from './stats';
 import { icone } from './icones';
+import { verifierLuttes } from '../luttes-deblocage';
 
 // ---------- Modes histoire (histoire et saison) ----------
 
@@ -155,6 +156,7 @@ export function etapesValidees(r: ReturnType<typeof noterHistoire>) {
   const suite = objectifEnCours();
   annoncer(`Quête ${der + 1} réussie : ${ETAPES[der].titre} !`, r.some((x) => x.boosters.length) ? '#recompenses' : '#histoire', r.some((x) => x.boosters.length) ? 'Touche ici pour ta récompense' : `+${gains} pièces`,
     suite ? `Prochain objectif : ${suite.texte}` : '');
+  verifierLuttes(-1, 5200); // une quête du mode histoire peut débloquer une Lutte du monde (19/12/2026), après cette bulle
 }
 
 // Note un événement de la saison sportive.
