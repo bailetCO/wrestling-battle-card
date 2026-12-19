@@ -1789,3 +1789,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Appris** : un réglage qui doit suivre un combat se pose *avant* `lancer()` (drapeau `S.conseilsAVenir`, repris à la
   création de la partie), pas après : le premier affichage du combat a lieu pendant `lancer()`. Et le test « pas de $ affiché »
   attrape aussi `$1` dans un remplacement d'expression régulière : passer une fonction.
+
+### 19/12/2026 — Une page : Tournois
+- **Fait** : individuel et par équipe côte à côte, l'illustration des tournois en fond de carte, podium à plat, boutons en bas.
+- **Piège retrouvé** : la règle « panneau » des blocs (`.pt-ancien .bloc:not(...)` × 7) pèse plus que tout fond posé ensuite ;
+  ajouter la classe à sa liste de `:not()` (`tn-carte`) plutôt que d'empiler les sélecteurs.

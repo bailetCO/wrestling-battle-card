@@ -550,7 +550,7 @@ html.pt-ouvert .annonce-evt .lien { color: var(--pt-doux); font: 600 13px var(--
 .pt-ancien > .entete .pt-pieces { margin-left: auto; }
 /* Les blocs : des panneaux, sans le sertissage doré (les blocs illustrés gardent leur image). */
 .pt-ancien .bloc { margin: 0; border-radius: 6px; border: 2px solid #232b3d; box-shadow: none; }
-.pt-ancien .bloc:not(.tuile-mode):not(.quetes-jetons):not(.marche-noel):not(.boutique-noel):not(.defi-jour):not(.prochain-combat):not(.admin) { background: var(--pt-panneau); }
+.pt-ancien .bloc:not(.tuile-mode):not(.quetes-jetons):not(.marche-noel):not(.boutique-noel):not(.defi-jour):not(.prochain-combat):not(.admin):not(.tn-carte) { background: var(--pt-panneau); }
 .pt-ancien .bloc > h2, .pt-ancien .bloc h2 { font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
 .pt-ancien .bloc h3 { font: italic 900 17px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
 .pt-ancien .bloc p, .pt-ancien .note { color: var(--pt-doux); }
@@ -1254,4 +1254,48 @@ body .combat .grille .action.conseil-coach::after { content: "Conseil"; position
   .pt-ancien.entrainement .ent-reglage .ent-choix.ent-serre { flex-wrap: wrap; }
   .pt-ancien.entrainement .ent-reglage .ent-choix.ent-serre button { flex: 1 1 auto; min-height: 26px; }
   .pt-ancien.entrainement > .ent-centre { padding: 8px; }
+}
+
+/* Tournois (une page, 19/12/2026) : les deux tournois côte à côte, chacun en carte avec l'illustration des tournois en bandeau ;
+   le schéma du double tableau en petit, les boutons en bas de la carte. */
+.pt-menu.pt-ancien.tournois-ecran { container-type: size; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.tournois-ecran > :not(.tn-carte) { grid-column: 1 / -1; margin: 0; }
+.pt-ancien.tournois-ecran > .tn-carte { grid-row: 3; min-height: 0; margin: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+  background: linear-gradient(180deg, rgba(21, 27, 40, .55), var(--pt-panneau) 70px), var(--fond-tournois) center 35% / 100% auto no-repeat, var(--pt-panneau); }
+.pt-ancien.tournois-ecran > .tn-carte > * { margin: 0; }
+.pt-ancien.tournois-ecran > .tn-carte > p { font-size: 12.5px; line-height: 1.35; }
+.pt-ancien.tournois-ecran .double-tableau { padding: 6px 8px; }
+.pt-ancien.tournois-ecran .double-tableau > p { display: none; }
+.pt-ancien.tournois-ecran .double-tableau i { height: 6px; }
+.pt-ancien.tournois-ecran .double-tableau .dt-ceinture { width: 22px; height: 22px; }
+.pt-ancien.tournois-ecran .podium-tuiles { margin: 0; gap: 6px; }
+.pt-ancien.tournois-ecran .podium-tuiles li { padding: 4px 6px; }
+.pt-ancien.tournois-ecran .tn-actions { margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pt-ancien.tournois-ecran .tn-actions > * { margin: 0; min-height: 40px; font-size: 13px; }
+.pt-ancien.tournois-ecran .tn-actions > .principal:first-child { grid-column: 2; grid-row: 1; }
+.pt-ancien.tournois-ecran .tn-actions > :is(.bouton-tuto, .note, [data-championnat-d1], .championnat) { grid-column: 1 / -1; }
+.pt-ancien.tournois-ecran .tn-actions .bouton-tuto { min-height: 32px; font-size: 11.5px; }
+/* Le podium à plat (une rangée de trois tuiles basses), le schéma du double tableau caché (il est dans l'aide « ? »). */
+.pt-ancien.tournois-ecran .double-tableau { display: none; }
+.pt-ancien.tournois-ecran .podium-tuiles { align-items: stretch; }
+.pt-ancien.tournois-ecran .podium-tuiles li { min-height: 0 !important; height: auto !important; margin: 0 !important; display: flex; flex-wrap: wrap; justify-content: center;
+  align-items: center; gap: 2px 8px; padding: 8px 6px 6px; font-size: 13px; }
+.pt-ancien.tournois-ecran .podium-tuiles li b { flex: 1 0 100%; text-align: center; font-size: 20px; }
+.pt-ancien.tournois-ecran .podium-tuiles li small { flex: 1 0 100%; text-align: center; font-size: 10.5px; }
+@container (max-width: 760px) {
+  .pt-ancien.tournois-ecran .tn-carte h2 { font-size: 18px; }
+  .pt-ancien.tournois-ecran .tn-carte > p { font-size: 11.5px; }
+  .pt-ancien.tournois-ecran .tn-carte :is(.alerte-douce, .pastilles) { font-size: 11px; }
+  .pt-ancien.tournois-ecran .tn-actions > * { min-height: 36px; font-size: 11.5px; }
+}
+.pt-ancien.tournois-ecran > .tn-carte { background: linear-gradient(180deg, rgba(21, 27, 40, .55), rgba(21, 27, 40, .94) 55%), var(--fond-tournois) center 30% / cover no-repeat, var(--pt-panneau); }
+@container (max-width: 760px) {
+  .pt-ancien.tournois-ecran > .tn-carte { gap: 4px; padding: 8px 10px; }
+  .pt-ancien.tournois-ecran .podium-tuiles li { gap: 0 6px; padding: 5px 4px 4px; font-size: 11.5px; }
+  .pt-ancien.tournois-ecran .podium-tuiles li b { font-size: 16px; }
+  .pt-ancien.tournois-ecran .podium-tuiles li small { display: none; }
+  .pt-ancien.tournois-ecran .podium-tuiles .pt-ico { width: 15px; height: 15px; }
+  .pt-ancien.tournois-ecran .tn-carte .alerte-douce { padding: 5px 8px; font-size: 10.5px; line-height: 1.3; }
+  .pt-ancien.tournois-ecran .tn-actions .bouton-tuto { min-height: 28px; font-size: 10.5px; }
 }

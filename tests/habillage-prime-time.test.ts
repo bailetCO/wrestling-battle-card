@@ -135,3 +135,13 @@ test('une page, lot 2 : Entraînement, Quêtes du jour et Pass en colonnes, sans
   assert.match(ps, /<div class="ps-gauche">/);
   assert.match(ps, /<div class="ps-droite">/);
 });
+
+test('une page : Tournois, les deux tournois côte à côte, boutons en bas de chaque carte', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-menu\.pt-ancien\.tournois-ecran \{ container-type: size; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(css, /:not\(\.admin\):not\(\.tn-carte\) \{ background: var\(--pt-panneau\); \}/);
+  const t = lire('page/ecrans/tournois.ts');
+  assert.match(t, /<main class="sous-menu tournois-ecran"/);
+  assert.match(t, /ui\/fonds\/tournois\.webp/);
+  assert.equal((t.match(/<div class="tn-actions">/g) ?? []).length, 2);
+});
