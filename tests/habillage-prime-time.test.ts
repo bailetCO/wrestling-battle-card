@@ -89,3 +89,14 @@ test('retours du 18/12 : Fusion — un filtre cache vraiment les cartes ; Collec
   assert.match(c, /data-voir-equipe/);
   assert.match(c, /!horsMonde\(\) \|\| utilisation \|\| voirEquipe \? blocMonEquipe\(collectionOuverte, utilisation\) : ''/);
 });
+
+test('combat couché sur une page : bouton coupé en deux (base / ★ Spéciale), plus de question cachée derrière le combat', () => {
+  const c = lire('page/ecrans/combat.ts');
+  assert.match(c, /<div class="action-duo fam-\$\{f\}">\$\{base\}/);
+  assert.match(c, /data-direct="1" data-speciale="1"/);
+  assert.match(c, /if \(b\.dataset\.direct === '1' && c\.action !== 'lutte' && c\.action !== 'souffle'\)/);
+  const css = lire('page/prime-time.css');
+  assert.match(css, /body \.combat \.grille > \.action-duo \{ grid-column: 1 \/ -1; \}/);
+  assert.match(css, /\.choix-spe \{ z-index: 60; \}/);
+  assert.match(css, /body \.combat\.pt-combat-couche \.tableau \.centre \{ height: 46px;/);
+});
