@@ -84,13 +84,15 @@ test('« Débloqué ! » : une sauvegarde d\'avant la 0.70.0 n\'annonce pas ce q
   assert.ok(deblocagesOuverts(relu).length > 5);
 });
 
-test('Quêtes du jour : bloc « Boosters du jour » (Carrière, classé, consolation) à la fin', () => {
+test('Quêtes du jour : bloc « Boosters du jour » (Carrière, classé, consolation) en bandeau sous les quêtes', () => {
   const c = nouvelleCollection();
   prendreBoostersDuJour(c, { type: 'classe' }, 3, '2026-12-03');
   const l = lignesBoostersDuJour(c, '2026-12-03');
   assert.deepEqual(l.map((x) => [x.pris, x.plafond]), [[0, 5], [3, 8], [0, 3]]);
   const src = lire('ecrans/progression.ts');
-  assert.match(src, /\$\{blocBoostersDuJour\(\)\}\s*<\/main>/, 'en fin de section');
+  // Une page (19/12/2026) : le bandeau suit les 3 quêtes, sa règle passe dans la colonne de droite.
+  assert.match(src, /quetes-jour">\$\{lignes\}<\/ol>\s*\$\{blocBoostersDuJour\(\)\}/, 'sous les quêtes');
+  assert.match(src, /\$\{noteBoostersDuJour\(\)\}<\/section>/, 'règle à droite');
 });
 
 test('écrans : buff acheté, style Noël, fragment, pass débloqué et transfert s\'ouvrent avec l\'animation', () => {

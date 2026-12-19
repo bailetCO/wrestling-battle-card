@@ -396,21 +396,25 @@ export function ecranQuetes(message = '') {
         ${d.but > 1 ? `<p class="progres">${jauge([q.progres, d.but])} ${q.progres}/${d.but}</p>` : ''}
         <small class="gain">${icone('cadeau')} ${texteRecompense(d)}</small>
         ${!q.faite && destinationQuete(q.id) ? `<button class="principal bouton-aller" data-aller-quete="${q.id}">${echap(destinationQuete(q.id)!.bouton)} →</button>` : ''}
-        ${peutChanger ? `<button class="secondaire bouton-changer" data-changer="${i}" ${S.collection.dollars >= P ? '' : 'disabled'}>Changer cette quête (${P} pièces)</button>` : ''}
+        ${peutChanger ? `<button class="secondaire bouton-changer" data-changer="${i}" ${S.collection.dollars >= P ? '' : 'disabled'} title="Changer cette quête (${P} pièces)">Changer (${P} pièces)</button>` : ''}
       </div></li>`;
   }).join('');
   app.innerHTML = `
-    <main class="sous-menu">
+    <main class="sous-menu quetes-ecran">
       ${enTete('Quêtes du jour', 'Trois nouvelles quêtes chaque jour à minuit. Celles qui ne sont pas finies disparaissent.')}
+      <div class="qj-centre">
       ${blocMystere()}
       ${message}
+      <ol class="etapes-histoire quetes-jour">${lignes}</ol>
+      ${blocBoostersDuJour()}
+      </div>
+      <div class="qj-cote">
       ${calendrierSemaine()}
       ${lienBoite()}
-      <ol class="etapes-histoire quetes-jour">${lignes}</ol>
       <section class="bloc"><p class="note">${icone('cadeau')} Les 3 quêtes réussies : ${S.collection.quetes.bonus ? 'bonus reçu ✓' : S.collection.quetes.semaineEpique === semaineDe(jour) ? '1 booster rare en bonus' : '1 booster épique en bonus (1re fois de la semaine, ensuite un rare)'}.
         ${S.collection.quetes.change ? 'Tu as déjà changé une quête aujourd\'hui.' : `Tu peux changer une quête par jour (${P} pièces), sauf une quête unique.`}
-        Les quêtes uniques (★) ne reviennent jamais une fois réussies.</p></section>
-      ${blocBoostersDuJour()}
+        Les quêtes uniques (★) ne reviennent jamais une fois réussies.</p>${noteBoostersDuJour()}</section>
+      </div>
     </main>`;
   activerReflets(app);
   // « Aller à la quête » : l'écran où la faire, avec le bon réglage déjà choisi à l'Entraînement.
@@ -765,5 +769,10 @@ function blocBoostersDuJour(): string {
     <li><span>${echap(l.nom)}</span> <b>${l.pris}/${l.plafond}</b>${l.pris >= l.plafond ? ' <small>(les suivants demain)</small>' : ''}
       <p class="progres">${jauge([l.pris, l.plafond])}</p></li>`).join('');
   return `<section class="bloc boosters-jour"><h2>${icone('cadeau')} Boosters du jour</h2><ul class="liste-regles boosters-jour-liste">${lignes}</ul>
-    <p class="note">Entre amis : ${R_.collection.boostersParJour.parAmi} boosters par jour contre un même ami. Après 5 victoires de Carrière : +${R_.collection.dollarsApresPlafondCarriere} pièces par victoire. Remis à zéro chaque jour à minuit (heure de Paris).</p></section>`;
+</section>`;
+}
+
+// La règle des boosters du jour : sous la règle des quêtes, dans la colonne de droite (écran « une page », 19/12/2026).
+function noteBoostersDuJour(): string {
+  return `<p class="note">${icone('cadeau')} Boosters du jour : entre amis, ${R_.collection.boostersParJour.parAmi} boosters par jour contre un même ami. Après 5 victoires de Carrière : +${R_.collection.dollarsApresPlafondCarriere} pièces par victoire. Remis à zéro chaque jour à minuit (heure de Paris).</p>`;
 }

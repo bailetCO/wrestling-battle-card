@@ -1762,3 +1762,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   dans `:where()` quand elle sert de valeur par défaut. Des colonnes qui doivent défiler séparément ont besoin d'un
   conteneur chacune (ajouté dans le HTML du Classement : `.cl-centre`, `.cl-cote`).
 
+
+### 19/12/2026 — Une page, lot 2 : Entraînement, Quêtes du jour, Pass
+- **Fait** : les trois écrans tiennent sans défiler sur 932×430, 667×375 et téléphone debout (robot : hauteur du `<main>`
+  et photos, y compris avec un joueur avancé qui a toutes les options de l'Entraînement).
+- **Appris** : une requête `@container` ne s'applique pas à l'élément conteneur lui-même, seulement à ses enfants. Pour
+  régler les colonnes du `<main>` selon sa taille, utiliser des pourcentages (`min(270px, 30%)`) ; garder `@container`
+  pour ce qui est dedans. Une colonne alignée en bas (`align-content: end`) rogne le haut quand elle déborde : écrire
+  `safe end`. Avec le texte des quêtes tiré au hasard (certaines font 4 lignes), tester plusieurs tirages.

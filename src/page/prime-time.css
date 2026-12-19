@@ -1040,3 +1040,146 @@ body .combat .action-duo > .action .a-cout { width: 30px; height: 30px; font-siz
 .histoire-chemin .hc-liens { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .histoire-chemin .hc-liens .lien { min-height: 32px; font-size: 12px; }
 .histoire-chemin > .lien-boite { display: none; }
+
+/* Une page, lot 2 (Corentin, 19/12/2026) : Quêtes du jour et Pass tiennent dans l'écran couché, sans défiler.
+   Quêtes : les 3 quêtes côte à côte au centre ; à droite la récompense du jour, les boîtes, les boosters du jour et la règle. */
+.pt-menu.pt-ancien.quetes-ecran { container-type: size; grid-template-columns: minmax(0, 1fr) minmax(0, 270px); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.quetes-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.quetes-ecran > :is(.qj-centre, .qj-cote) { grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.quetes-ecran > .qj-centre { grid-column: 1; }
+.pt-ancien.quetes-ecran > .qj-cote { grid-column: 2; }
+.pt-ancien.quetes-ecran :is(.qj-centre, .qj-cote) > * { margin: 0; }
+.pt-ancien.quetes-ecran .qj-cote > .bloc { padding: 10px; }
+.pt-ancien.quetes-ecran .calendrier-semaine .cal-7 { gap: 3px; }
+.pt-ancien.quetes-ecran .qj-cote .note { font-size: 11px; line-height: 1.35; }
+
+/* Pass : bannière, palier et onglets à gauche ; à droite l'échelle couchée, 6 paliers côte à côte (gratuit en haut,
+   numéro au milieu, pass en bas), qu'on fait glisser de côté. */
+.pt-menu.pt-ancien.pass { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.pass > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.pass > :is(.ps-gauche, .ps-droite) { grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.pass > .ps-gauche { grid-column: 1; }
+.pt-ancien.pass > .ps-droite { grid-column: 2; }
+.pt-ancien.pass :is(.ps-gauche, .ps-droite) > * { margin: 0; }
+.pt-ancien.pass .ps-banniere { height: 96px; }
+.pt-ancien.pass .ps-banniere h2 { font-size: 24px; }
+.pt-ancien.pass .ps-entete { gap: 8px; padding: 0; }
+.pt-ancien.pass .ps-onglets { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.pt-ancien.pass .ps-onglets button { min-height: 42px; justify-content: flex-start; padding: 0 12px; text-align: left; }
+.pt-ancien.pass .ps-droite .ps-colonnes { display: none; }
+.pt-ancien.pass .ps-droite .ps-echelle { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.pt-ancien.pass .ps-droite .ps-ligne { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+.pt-ancien.pass .ps-droite .ps-case { min-height: 0; padding: 6px 4px; }
+.pt-ancien.pass .ps-droite .ps-case small { font-size: 10.5px; }
+.pt-ancien.pass .ps-droite .ps-visuel { width: 38px; height: 38px; }
+.pt-ancien.pass .ps-droite .ps-prendre { min-height: 32px; padding: 2px 8px; font-size: 12px; }
+.pt-ancien.pass .ps-droite .ps-numero { width: 28px; height: 28px; }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case:is(.gratuit, .premium)::before { position: absolute; top: 4px; left: 6px;
+  font: italic 900 11px/1 var(--pt-titre); text-transform: uppercase; color: var(--pt-doux); }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case.gratuit::before { content: "Gratuit"; }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case.premium::before { content: "Pass"; color: var(--pt-orange); }
+.pt-ancien.quetes-ecran .quetes-jour { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 6px; }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire > div { align-content: start; }
+.pt-ancien.quetes-ecran .quetes-jour :is(.bouton-aller, .bouton-changer) { width: auto; min-height: 34px; padding: 4px 10px; margin-top: 2px; font-size: 12px; }
+.pt-ancien.pass .ps-entete { gap: 8px; padding: 0; }
+.pt-ancien.pass .ps-onglets { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.pt-ancien.pass .ps-onglets button { min-height: 42px; justify-content: flex-start; padding: 0 12px; text-align: left; }
+.pt-ancien.pass .ps-droite .ps-colonnes { display: none; }
+.pt-ancien.pass .ps-droite .ps-echelle { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.pt-ancien.pass .ps-droite .ps-ligne { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+.pt-ancien.pass .ps-droite .ps-case { min-height: 0; padding: 6px 4px; }
+.pt-ancien.pass .ps-droite .ps-case small { font-size: 10.5px; }
+.pt-ancien.pass .ps-droite .ps-visuel { width: 38px; height: 38px; }
+.pt-ancien.pass .ps-droite .ps-prendre { min-height: 32px; padding: 2px 8px; font-size: 12px; }
+.pt-ancien.pass .ps-droite .ps-numero { width: 28px; height: 28px; }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case:is(.gratuit, .premium)::before { position: absolute; top: 4px; left: 6px;
+  font: italic 900 11px/1 var(--pt-titre); text-transform: uppercase; color: var(--pt-doux); }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case.gratuit::before { content: "Gratuit"; }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case.premium::before { content: "Pass"; color: var(--pt-orange); }
+.pt-ancien.pass .ps-entete { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; }
+.pt-ancien.pass .ps-entete > :is(.ps-debloquer, .ps-actif) { grid-column: 1 / -1; }
+.pt-ancien.pass .ps-entete .ps-progres small { font-size: 11px; }
+.pt-ancien.pass .ps-droite .ps-case:not(.vide) { min-height: 104px; }
+.pt-ancien.pass .ps-droite .ps-visuel { width: 46px; height: 46px; }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child > .ps-case:first-child::before { content: "Gratuit"; position: absolute; top: 4px; left: 6px;
+  font: italic 900 11px/1 var(--pt-titre); text-transform: uppercase; color: var(--pt-doux); }
+.pt-ancien.quetes-ecran .quetes-jour .etape-n { width: 30px; height: 30px; }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire > div { display: flex; flex-direction: column; gap: 4px; height: 100%; }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire > div > * { margin: 0; }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire > div > button:first-of-type { margin-top: auto; }
+/* Petit téléphone (667 × 375) : la colonne de droite se resserre, les textes des quêtes rapetissent avec l'écran. */
+.pt-menu.pt-ancien.quetes-ecran { grid-template-columns: minmax(0, 1fr) min(270px, 30%); }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire b { font-size: clamp(11.5px, 1.55cqw, 14px); }
+.pt-ancien.quetes-ecran .quetes-jour :is(.gain, .progres, .q-diff) { font-size: clamp(10.5px, 1.4cqw, 13px); }
+.pt-ancien.quetes-ecran .quetes-jour :is(.bouton-aller, .bouton-changer) { font-size: clamp(10px, 1.3cqw, 12px); padding-inline: 6px; }
+/* Pass sur petit téléphone : bannière et cases à la hauteur de l'écran. */
+.pt-menu.pt-ancien.pass { container-type: size; }
+.pt-ancien.pass .ps-banniere { height: clamp(60px, 19cqh, 96px); }
+.pt-ancien.pass .ps-droite .ps-case:not(.vide) { min-height: clamp(78px, 24cqh, 104px); }
+.pt-ancien.pass .ps-debloquer { min-height: 44px; padding-block: 4px; }
+.pt-ancien.pass .ps-onglets button { min-height: clamp(36px, 10cqh, 42px); }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire { grid-template-rows: auto minmax(0, 1fr); }
+/* Boosters du jour : un bandeau sous les quêtes, les 3 compteurs côte à côte. */
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour { padding: 8px 10px; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour h2 { font-size: 15px; margin: 0 0 4px; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li { margin: 0; font-size: 12px; line-height: 1.25; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour .note { margin: 4px 0 0; font-size: 10.5px; line-height: 1.3; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour h2 { margin: 0; }
+.pt-ancien.quetes-ecran .qj-cote .note + .note { margin-top: 6px; }
+/* Le numéro de la quête passe dans le coin haut droit : la carte gagne une ligne. */
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire { position: relative; grid-template-rows: minmax(0, 1fr); }
+.pt-ancien.quetes-ecran .quetes-jour .etape-n { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; font-size: 14px; }
+.pt-ancien.quetes-ecran .quetes-jour .q-diff { min-height: 26px; display: flex; align-items: center; padding-right: 30px; }
+@container (max-width: 760px) {
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour { grid-template-columns: minmax(0, 1fr); row-gap: 2px; padding: 6px 8px; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour h2 { font-size: 12px; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li { font-size: 10.5px; line-height: 1.2; }
+  .pt-ancien.quetes-ecran .quetes-jour .etape-histoire { padding: 8px; }
+}
+@container (max-width: 760px) {
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour { grid-template-columns: 70px minmax(0, 1fr); column-gap: 8px; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour h2 { font-size: 11px; line-height: 1.15; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste { gap: 8px; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 4px; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li > :is(.progres, small) { grid-column: 1 / -1; margin: 0; }
+}
+
+/* Entraînement (une page) : les réglages à gauche, le coach et « Combattre » à droite, sous le pouce. */
+.pt-menu.pt-ancien.entrainement:not(:has(.defile)) { grid-template-columns: minmax(0, 1fr) min(320px, 36%); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 14px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.entrainement:not(:has(.defile)) > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.entrainement:not(:has(.defile)) > .marge { grid-row: 2; min-height: 0; margin: 0; }
+.pt-ancien.entrainement:not(:has(.defile)) > .marge:first-of-type { grid-column: 1; overflow-y: auto; display: grid; align-content: start; gap: 10px; }
+.pt-ancien.entrainement:not(:has(.defile)) > .marge:last-of-type { grid-column: 2; display: grid; align-content: end; }
+.pt-ancien.entrainement:not(:has(.defile)) > .marge:first-of-type > * { margin: 0; }
+.pt-ancien.entrainement .bloc-coach { display: grid; gap: 10px; padding: 12px; border-radius: 6px; background: var(--pt-panneau); }
+.pt-ancien.entrainement .bloc-coach .coach-rappel { margin: 0; }
+.pt-ancien.entrainement .bloc-coach .gros { min-height: 56px; }
+.pt-ancien.entrainement:not(:has(.defile)) > .marge:first-of-type { padding: 12px; border-radius: 6px; align-content: end;
+  background: linear-gradient(180deg, rgba(11, 14, 20, .15), rgba(11, 14, 20, .85) 75%), var(--fond-entrainement) center 30% / cover no-repeat, var(--pt-panneau); }
+.pt-ancien.entrainement:not(:has(.defile)) > .marge:first-of-type { align-content: safe end; }
+.pt-ancien.entrainement .bloc-coach .coach-rappel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding: 8px; }
+.pt-ancien.entrainement .bloc-coach .coach-rappel small { display: block; }
+@container (max-width: 760px) { .pt-ancien.entrainement .bloc-coach .coach-rappel { grid-template-columns: auto minmax(0, 1fr); }
+  .pt-ancien.entrainement .bloc-coach .coach-rappel > .lien { grid-column: 1 / -1; justify-self: end; } }
+.pt-menu.pt-ancien.entrainement { container-type: size; }
+.pt-ancien.entrainement:not(:has(.defile)) > .marge:first-of-type {
+  background: linear-gradient(180deg, rgba(11, 14, 20, .35), rgba(11, 14, 20, .9) 70%), var(--fond-entrainement) center 30% / cover no-repeat, var(--pt-panneau); }
+.pt-ancien.entrainement:not(:has(.defile)) > .marge:last-of-type { gap: 8px; }
+.pt-ancien.entrainement .marge:last-of-type .tutos-ligne { display: grid; gap: 6px; margin: 0; }
+.pt-ancien.entrainement .marge:last-of-type .tutos-ligne > * { min-height: 36px; margin: 0; padding: 4px 10px; font-size: 12px; }
+.pt-ancien.entrainement:not(:has(.defile)) > .marge:last-of-type { align-content: safe end; overflow-y: auto; }
+@container (max-width: 760px) { .pt-ancien.entrainement .marge:last-of-type .tutos-ligne > * { min-height: 32px; font-size: 11px; }
+  .pt-ancien.entrainement .bloc-coach { padding: 8px; gap: 6px; } .pt-ancien.entrainement .bloc-coach .gros { min-height: 48px; } }
+@container (max-width: 760px) {
+  .pt-ancien.entrainement .bloc-coach .coach-rappel { grid-template-columns: auto minmax(0, 1fr) auto; padding: 6px; }
+  .pt-ancien.entrainement .bloc-coach .coach-rappel > .lien { grid-column: auto; }
+  .pt-ancien.entrainement .bloc-coach .coach-rappel small { display: none; }
+  .pt-ancien.entrainement .bloc-coach .coach-rappel b { font-size: 12px; line-height: 1.2; }
+}
