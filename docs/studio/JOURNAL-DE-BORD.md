@@ -1794,3 +1794,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Fait** : individuel et par équipe côte à côte, l'illustration des tournois en fond de carte, podium à plat, boutons en bas.
 - **Piège retrouvé** : la règle « panneau » des blocs (`.pt-ancien .bloc:not(...)` × 7) pèse plus que tout fond posé ensuite ;
   ajouter la classe à sa liste de `:not()` (`tn-carte`) plutôt que d'empiler les sélecteurs.
+
+### 19/12/2026 — Une page : Collection
+- **Fait** : séries en colonne à gauche (avec « Mon équipe » et le tri), cartes à droite dans une zone qui défile seule ;
+  la position de cette zone est gardée quand l'écran se redessine (`rafraichirSurPlace`).
+- **Astuce** : les deux zones (`.col-nav`, `.col-contenu`) sont en `display: contents` hors de ce mode (monde, mode
+  « utiliser une carte ») : l'ancienne mise en page reste intacte sans dupliquer le HTML.

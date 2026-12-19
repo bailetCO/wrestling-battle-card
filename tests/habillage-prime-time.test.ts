@@ -145,3 +145,13 @@ test('une page : Tournois, les deux tournois côte à côte, boutons en bas de c
   assert.match(t, /ui\/fonds\/tournois\.webp/);
   assert.equal((t.match(/<div class="tn-actions">/g) ?? []).length, 2);
 });
+
+test('une page : Collection, les séries à gauche, les cartes à droite (seule zone qui défile)', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.galerie > :is\(\.col-nav, \.col-contenu\) \{ display: contents; \}/);
+  assert.match(css, /\.pt-menu\.pt-ancien\.galerie\.col-une-page \{ container-type: size; grid-template-columns: min\(200px, 23%\) minmax\(0, 1fr\);/);
+  const c = lire('page/ecrans/collection.ts');
+  assert.match(c, /<div class="col-nav">/);
+  assert.match(c, /<div class="col-contenu">/);
+  assert.match(c, /c\.scrollTop = z/);
+});
