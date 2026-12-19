@@ -1,6 +1,6 @@
 // L'écran Tapis Libre (#tapis), étape D du plan « Prime Time partout » (maquette validée par Corentin le 18/12/2026 :
 // https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc). Couché, quatre cartes comme l'écran Aventure : Contre l'ordinateur,
-// Entre amis (bientôt), Entraînement avec Cocoach, Défi du jour. Textes et images : REGLES.primeTime.tapis.
+// Entre amis (le Tapis Libre à deux, en ligne), Entraînement avec Cocoach, Défi du jour. Textes et images : REGLES.primeTime.tapis.
 import { REGLES } from '../../moteur/config';
 import { cheminImage } from '../../moteur/menu-principal';
 import { jouer } from '../son';
@@ -8,6 +8,7 @@ import { S, app, echap } from './commun';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
 import { coucherEcran, revenir } from './menu-principal';
 import { ouvrirTapisLibre } from './tapis-libre';
+import { ecranSalonTapisLibre } from './tapis-libre-ligne';
 
 const TL = REGLES.primeTime.tapis, A = REGLES.primeTime.aventure;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -33,6 +34,8 @@ function lancer(id: string): void {
   // L'entraînement guidé part tout de suite (comme au premier lancement), puis on revient ici.
   if (id === 'entrainement') return ouvrirTapisLibre('libre', undefined, revenirTapis, { court: false, fini: revenirTapis });
   if (id === 'defi') return lancerDefiJour();
+  // Entre amis : le salon du Tapis Libre à deux (créer une salle ou en rejoindre une), puis on revient ici.
+  if (id === 'amis') return ecranSalonTapisLibre(revenirTapis);
 }
 
 export function ecranTapis(): void {

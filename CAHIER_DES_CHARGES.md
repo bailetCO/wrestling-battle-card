@@ -3425,7 +3425,17 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       c'est l'hôte qui se tait 10 s, l'invité lit « connexion perdue ». Celui qui quitte pendant le combat perd.
     - **La revanche** part quand les deux la demandent (nouveau compte à rebours) ; jamais après un départ.
     - **Rien n'est cru sur parole** : un message trop long, un bouton inconnu ou un état mal formé est ignoré ; les noms sont coupés.
-    - **Gains** : rien pendant l'essai (pour le plaisir). Reste à faire : la salle (étape 2), puis le branchement des entrées en ligne.
+    - **Gains** : rien pendant l'essai (pour le plaisir).
+    - **La salle (étape 2, 19/12/2026 ; `src/page/ecrans/tapis-libre-ligne.ts`).** La carte « Entre amis » de l'écran Tapis Libre
+      est ouverte à tous : elle mène au **salon**, deux cartes côte à côte. « Créer une salle » : on choisit le style (lutte libre,
+      Folkstyle, Réflexe ; en Réflexe, une case « le combat continue au sol »), puis le code de 5 lettres s'affiche en grand, à
+      donner à son ami. « Rejoindre » : on écrit le code. Dès que les deux se voient, le tapis s'ouvre chez chacun, avec **son
+      lutteur de Mon lutteur** (tenue ou skin), le tag de son club sur sa licence et sa célébration ; le compte à rebours (3, 2, 1,
+      « Luttez ! ») part quand les deux écrans sont prêts. Pas de pause à deux : le bouton pause propose les règles et « Quitter le
+      combat (ton ami gagne) ». **Carte de fin** : Victoire, Défaite ou Connexion perdue, « Sur abandon » si l'un a quitté, et le
+      bouton « Revanche » (« Revanche demandée… », « Ton ami veut sa revanche ! ») ; elle part quand les deux l'ont touché. Les
+      messages passent par les relais publics déjà utilisés par le combat entre amis (rien sur notre serveur).
+      Reste à faire : le branchement des autres entrées « en ligne » (étape 3, discussion Prime Time).
   - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
     de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
     fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que

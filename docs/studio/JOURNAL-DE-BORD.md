@@ -1866,3 +1866,21 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   vu tout de suite. Après un remplacement en masse : types, puis les tests du fichier, avant d'aller plus loin.
 - Point fragile : le retard du réseau en Réflexe (fenêtre de défense de l'invité allongée du retard mesuré, 0,45 s au plus) est
   réglé sur simulation seulement. À vérifier sur deux vrais téléphones à l'étape 2.
+
+### 19/12/2026 — Tapis Libre à deux, en ligne : étape 2, la salle (session Tapis Libre)
+- Fait : le salon « Entre amis » (créer une salle avec son style, ou rejoindre par un code de 5 lettres), l'attente, le tapis à
+  deux (`src/page/ecrans/tapis-libre-ligne.ts`), le branchement de l'écran de combat sur un « meneur » (`o.ligne` dans
+  `src/page/tapis-libre/jeu.ts`) : les boutons partent par leur nom (`appuyer`), l'écran ne fait plus tourner les règles.
+  La carte « Entre amis » de #tapis est ouverte à tous. Le départ attend que les deux scènes 3D soient chargées.
+- Essayé : deux navigateurs séparés reliés par le fil du robot (réseau bloqué, seul localhost passe) : salon, code, compte à
+  rebours 3-2-1, déplacement et attaque de l'invité vus des deux côtés, fin, revanche, départ par la pause. Aucune erreur.
+- Appris : deux onglets du même navigateur ne peuvent pas servir d'essai (le jeu affiche « Reprendre ici » sur le second) ; il
+  faut deux navigateurs séparés et le fil du robot (`window.__filEnvoyer` / `__filRecu`), accepté sur localhost.
+- Pas essayé : les vrais relais publics (bloqués ici) ni deux vrais téléphones. Le retard réel du réseau, surtout en Réflexe et
+  sur la jauge du sol, reste à juger sur deux iPhone.
+- Séance iPhone (10 minutes, à deux téléphones) : 1) Tapis Libre, « Entre amis », créer en Lutte libre, donner le code ;
+  2) l'ami rejoint : le tapis s'ouvre des deux côtés, chacun à gauche, avec sa tenue ; 3) compte à rebours, puis chacun avance et
+  attaque : l'autre le voit sans gros retard ; 4) au sol, viser la jauge des deux côtés ; 5) finir un combat, demander la revanche
+  des deux côtés ; 6) refaire une salle en Réflexe : le signal « Maintenant » laisse-t-il le temps de défendre à l'invité ?
+  7) couper le Wi-Fi d'un téléphone 5 secondes (« ne répond plus »), puis 15 secondes (« Connexion perdue ») ; 8) quitter par la
+  pause : l'autre lit « a quitté le combat ».

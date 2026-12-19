@@ -400,6 +400,8 @@ const solNeuf = (dessus: Qui, h: Hasard, danger: number | null = null, depart = 
 let tonAutre: Ton | null = null;
 /** Pareil pour un texte qui dépend de celui qui regarde (« Tu as mordu » / « Il a mordu ») : `texte1`, `sous1`. */
 const vuAutre = new Map<string, string>();
+/** Un conseil adressé au seul lutteur `j` (« Touche Sprawl au signal ») : à deux en ligne (les deux défendent à la main), l'autre ne le lit pas. */
+const aLui = (e: EtatTapis, j: Qui, texte: string): string => (e.manuel[0] && e.manuel[1] ? vu(j, texte, '') : texte);
 const vu = (j: Qui, pourLui: string, pourLAutre: string): string => { const a = j === 0 ? pourLui : pourLAutre; vuAutre.set(a, j === 1 ? pourLui : pourLAutre); return a; };
 const tonDe = (j: Qui, pourLui: Ton, pourLAutre: Ton): Ton => { tonAutre = j === 1 ? pourLui : pourLAutre; return j === 0 ? pourLui : pourLAutre; };
 const dire = (ev: Evenement[], texte: string, sous = '', ton: Ton = '', qui?: Qui) => { const t1 = vuAutre.get(texte), s1 = vuAutre.get(sous); ev.push({ type: 'annonce', texte, sous, ton, qui, ...(tonAutre !== null && tonAutre !== ton ? { ton1: tonAutre } : {}), ...(t1 !== undefined && t1 !== texte ? { texte1: t1 } : {}), ...(s1 !== undefined && s1 !== sous ? { sous1: s1 } : {}) }); tonAutre = null; vuAutre.clear(); };
@@ -511,9 +513,9 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
     else {
       version = 'reussie';
       if (e.manuel[o]) {
-        if (r && r.id === bon) dire(ev, 'Trop tôt', `${nomBon} parti ${((1 - fen - r.part) * g.duree).toFixed(1).replace('.', ',')} s trop tôt`, tonDe(o, 'rouge', 'bleu'), o);
-        else if (r) dire(ev, 'Mauvais bouton', jambes ? 'Contre les jambes : Sprawl' : 'Contre un hanché : Contrôle nuque', tonDe(o, 'rouge', 'bleu'), o);
-        else dire(ev, jambes ? 'Pas de sprawl' : 'Pas de contrôle nuque', `Touche ${nomBon} au signal « Maintenant »`, tonDe(o, 'rouge', 'bleu'), o);
+        if (r && r.id === bon) dire(ev, 'Trop tôt', aLui(e, o, `${nomBon} parti ${((1 - fen - r.part) * g.duree).toFixed(1).replace('.', ',')} s trop tôt`), tonDe(o, 'rouge', 'bleu'), o);
+        else if (r) dire(ev, 'Mauvais bouton', aLui(e, o, jambes ? 'Contre les jambes : Sprawl' : 'Contre un hanché : Contrôle nuque'), tonDe(o, 'rouge', 'bleu'), o);
+        else dire(ev, jambes ? 'Pas de sprawl' : 'Pas de contrôle nuque', aLui(e, o, `Touche ${nomBon} au signal « Maintenant »`), tonDe(o, 'rouge', 'bleu'), o);
       }
       // Sprawler sur un hanché : il est trop bas, le hanché ne part pas ; mais une fois sur deux l'attaquant passe dans son dos
       // (la ceinture arrière, 2 points). Sinon rien : bloqué, sans punir l'attaquant.
@@ -826,7 +828,7 @@ function pasSolReflexe(e: EtatTapis, dt: number, cmds: readonly [Commande, Comma
       l.ouvert = SB.puniS; l.ouvertPar = null; l.repli = SB.puniS; perdre(l, C.equilibre.bloquee); eclat(ev, o, 'bleu'); eclat(ev, j, 'rouge');
       dire(ev, SB.noms[P.id], vu(j, `Ton ${nom} est arrêté`, 'Défendu'), tonDe(o, 'or', 'bleu'), o); continue;
     }
-    if (e.manuel[o]) dire(ev, r && r.id === P.id ? 'Trop tôt' : r ? 'Mauvais bouton' : `Pas de ${SB.noms[P.id].toLowerCase()}`, `Contre ${nom === 'Échapper' ? 'son Échappée' : nom === 'Switch' ? 'son Switch' : 'sa Bascule'} : ${SB.noms[P.id]} au signal`, tonDe(o, 'rouge', 'bleu'), o);
+    if (e.manuel[o]) dire(ev, r && r.id === P.id ? 'Trop tôt' : r ? 'Mauvais bouton' : `Pas de ${SB.noms[P.id].toLowerCase()}`, aLui(e, o, `Contre ${nom === 'Échapper' ? 'son Échappée' : nom === 'Switch' ? 'son Switch' : 'sa Bascule'} : ${SB.noms[P.id]} au signal`), tonDe(o, 'rouge', 'bleu'), o);
     lui.geste = null; lui.ouvert = 0; lui.ouvertPar = null;
     if (g.id === 'sol-echapper') { eclat(ev, j, 'or'); dire(ev, 'Échappé !', vu(j, 'Tu t’es relevé', 'Il s’est relevé'), tonDe(j, 'or', 'bleu'), j); perdre(lui, C.equilibre.relever); debout(e, ev); return; }
     if (g.id === 'sol-switch') { s.dessus = j; s.inverse = !s.inverse; s.depuis = s.age; marquer(e, ev, j, SB.points.switch, 'Switch'); if (victoire(e, ev)) return; continue; }

@@ -11,7 +11,7 @@ import {
 } from '../src/moteur/tapis-libre-ligne';
 
 const L = REGLES.combat3d.tapisLibre.ligne;
-const profil = (nom: string): Profil => ({ nom, modele: 'tenue-base', tag: 'WBC', celebration: 'victoire-poings' });
+const profil = (nom: string): Profil => ({ nom, modele: 'aventurier-sport', tag: 'WBC', couleurs: ['#102040', '#f6d27a'], celebration: 'victoire-poings' });
 
 /** Un joueur simulé : il regarde SON écran (il est le lutteur 0), avance vers l'autre et touche ses boutons. */
 function robot(h: Hasard, invite: boolean) {
@@ -37,9 +37,10 @@ function robot(h: Hasard, invite: boolean) {
 }
 
 /** Deux téléphones reliés par un fil qui retarde (`delai`) et perd (`perte`) des messages. */
-function salle(mode: Mode, o: { delai?: number; perte?: number; graine?: number; sol?: boolean } = {}) {
+function salle(mode: Mode, o: { delai?: number; perte?: number; graine?: number; sol?: boolean; prets?: boolean } = {}) {
   const graine = o.graine ?? 1, delai = o.delai ?? 0.08, perte = o.perte ?? 0, bruit = creerHasard(graine + 5);
   const hote = new HoteLibre(profil('Hôte'), creerHasard(graine), { mode, sol: o.sol }), invite = new InviteLibre(profil('Invité'));
+  if (o.prets !== false) { hote.pret(); invite.pret = true; }
   const rH = robot(creerHasard(graine + 1), false), rI = robot(creerHasard(graine + 2), true);
   const versHote: { a: number; texte: string }[] = [], versInvite: { a: number; texte: string }[] = [];
   const vusHote: Evenement[] = [], vusInvite: Evenement[] = [];
@@ -251,10 +252,11 @@ test('la revanche part quand les deux la demandent : nouveau combat, compte à r
 });
 
 test('rien n’est cru sur parole : messages trop longs, boutons inconnus, joystick trop fort, noms à rallonge', () => {
-  const inv = new InviteLibre({ nom: `Zed\u0007${'x'.repeat(80)}`, modele: 'm', tag: 't', celebration: 'c' });
+  const inv = new InviteLibre({ nom: `Zed\u0007${'x'.repeat(80)}`, modele: '../../secret', tag: 'TROPLONGTAG', couleurs: ['rouge', '#12ab9F'], celebration: 'c' });
   const bon = inv.message(0, 3, 4, true)!;
   const lu = lireMessageInviteLibre(encoderLigne(bon))!;
   assert.ok(Math.abs(Math.hypot(lu.x, lu.z) - 1) < 1e-6); assert.equal(lu.moi.nom.length, L.nomMax); assert.ok(!lu.moi.nom.includes('\u0007'));
+  assert.equal(lu.moi.modele, ''); assert.equal(lu.moi.tag.length, 8); assert.deepEqual(lu.moi.couleurs, ['', '#12ab9F']);
   assert.equal(lireMessageInviteLibre(JSON.stringify({ ...bon, actes: [{ id: 1, cle: 'g:double-jambe' }] })), null);
   assert.equal(lireMessageInviteLibre(JSON.stringify({ ...bon, actes: Array.from({ length: L.actesMax + 1 }, (_, i) => ({ id: i + 1, cle: 'r:impact' })) })), null);
   assert.equal(lireMessageInviteLibre(JSON.stringify({ ...bon, x: 'gauche' })), null);
@@ -272,4 +274,44 @@ test('rien n’est cru sur parole : messages trop longs, boutons inconnus, joyst
   assert.equal(textePropre('  <b>Zed</b>\n '), '<b>Zed</b>'); // l'écran échappe ; ici on coupe et on nettoie seulement
   // Un nombre « sans fin » du moteur (jamais feinté) fait l'aller et retour sans casser l'état.
   assert.ok(lireMessageHoteLibre(texte)!.e!.l[0].feinteS > 1e6);
+});
+
+test('le compte à rebours ne part que lorsque les deux écrans sont prêts (la scène 3D de chacun est chargée)', () => {
+  const p = salle('reflexe', { prets: false, sol: true }); p.s.robots = false;
+  for (let i = 0; i < 120; i++) p.image();
+  assert.equal(p.hote.phase, 'attente'); assert.equal(p.hote.profilInvite?.nom, 'Invité'); // ils se voient déjà
+  assert.deepEqual(p.invite.reglage, { mode: 'reflexe', sol: true }); assert.equal(p.invite.profils[1].nom, 'Hôte'); // l'invité connaît le style et son adversaire
+  p.hote.pret();
+  for (let i = 0; i < 60; i++) p.image();
+  assert.equal(p.hote.phase, 'attente');
+  p.invite.pret = true;
+  assert.ok(p.jusqua(() => p.hote.phase === 'depart', 1));
+});
+
+test('un conseil de défense (« Touche Sprawl au signal ») n’est lu que par celui qui devait défendre', () => {
+  let conseils = 0;
+  for (const graine of [21, 22, 23]) {
+    const p = salle('reflexe', { graine }); p.jusqua(() => p.hote.phase === 'fin' && p.invite.phase === 'fin', 900);
+    p.vusHote.forEach((x, i) => {
+      const y = p.vusInvite[i];
+      if (!y || x.type !== 'annonce' || !/^(Pas de |Trop tôt|Mauvais bouton)/.test(x.texte ?? '')) return;
+      conseils++;
+      // `qui` : celui qui devait défendre. Lui lit le conseil ; l'autre lit seulement le titre.
+      assert.equal(!!x.sous, x.qui === 0, `${x.texte} / ${x.sous}`); assert.equal(!!y.sous, y.qui === 0, `${y.texte} / ${y.sous}`);
+    });
+  }
+  assert.ok(conseils > 0);
+});
+
+test('l’écran à deux : les boutons partent par leur nom, l’invité joint ce qu’il a visé au sol, la salle ouvre « Entre amis »', async () => {
+  const { readFileSync } = await import('node:fs');
+  const jeu = readFileSync('src/page/tapis-libre/jeu.ts', 'utf8'), salon = readFileSync('src/page/ecrans/tapis-libre-ligne.ts', 'utf8');
+  assert.match(jeu, /if \(!o\.ligne\) return demander\(commandeDeCle\(e, 0, cle\)\.geste \?\? null\);/); // contre l'ordinateur : rien ne change
+  assert.match(jeu, /cle === 'g:sol' && o\.ligne\.invite \? `s:\$\{viseSol\(e, 0, 0\)\}` : cle/);
+  assert.match(jeu, /if \(o\.ligne\) \{ if \(gel > 0\) gel -= dt; imageLigne\(dt\); \}/); // à deux, le combat ne se fige jamais sur un seul téléphone
+  assert.match(jeu, /const lancer = \(\) => \(o\.ligne \? void touchesLigne\.push\(CLE_REVANCHE\) : depart\(false\)\);/);
+  assert.doesNotMatch(jeu, /demander\((?!commandeDeCle)/); // plus aucun bouton ne court-circuite `appuyer`
+  assert.match(salon, /filRelais\(code, role, perso \? \[perso\] : undefined, SUJET\)/); assert.match(salon, /const SUJET = 'tapislibre'/);
+  assert.match(salon, /joueur: profil\.modele/); assert.match(salon, /fin: \(\) => 'Combat d’essai entre amis : rien n’est compté\.'/);
+  assert.match(salon, /adverse\.nom && adverse\.nom !== 'Toi' \? adverse\.nom : 'Ton ami'/);
 });

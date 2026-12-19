@@ -5243,7 +5243,7 @@ export const REGLES = {
       lienMenu: 'Entraînement et défis',
       cartes: [
         { id: 'ordi', etiquette: 'Lutte olympique', titre: 'Contre l’ordinateur', ligne: 'Choisis son niveau et tes règles : lutte libre ou Folkstyle', image: 'prime-time/carte-tapis-libre', jouer: 'Lutter' },
-        { id: 'amis', etiquette: 'Bientôt', titre: 'Entre amis', ligne: 'Le Tapis Libre à deux, chacun sur son téléphone', image: 'prime-time/carte-duel-ligne', jouer: 'Bientôt', bientot: true },
+        { id: 'amis', etiquette: 'À deux', titre: 'Entre amis', ligne: 'Le Tapis Libre à deux, chacun sur son téléphone, avec son lutteur', image: 'prime-time/carte-duel-ligne', jouer: 'Inviter' }, // ouvert à tous (Corentin, 19/12/2026)
         { id: 'entrainement', etiquette: 'Avec Cocoach', titre: 'Entraînement', ligne: 'Les gestes du combat, pas à pas, avec Cocoach', image: 'prime-time/bande-prises', jouer: 'S’entraîner' },
         { id: 'defi', etiquette: 'Aujourd’hui', titre: 'Défi du jour', ligne: '', image: 'prime-time/carte-defis', jouer: 'Relever' },
       ] as readonly { id: 'ordi' | 'amis' | 'entrainement' | 'defi'; etiquette: string; titre: string; ligne: string; image: string; jouer: string; bientot?: boolean }[],
