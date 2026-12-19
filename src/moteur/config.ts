@@ -5137,6 +5137,45 @@ export const REGLES = {
       // Les adversaires de la plage (des personnages du sable, REGLES.combat3d.duel.plageMonde) et leurs noms.
       plage: [['sable-christophe', 'Christophe'], ['port-pecheur', 'Le pêcheur'], ['rival-sable', 'Le rival']] as readonly (readonly [string, string])[],
     },
+    // La fiche de l'adversaire avant le match (Corentin, 19/12/2026, maquette validée : https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5,
+    // section 2) : juste avant un combat de cartes, les deux portraits face à face, le badge du club et le pseudo de chacun,
+    // le mode sous le « VS », et l'enjeu en une phrase. Le combat part seul au bout de `dureeMs` (ou tout de suite avec
+    // « Lutter »). Pas pendant un tutoriel, une partie d'essai, un combat auto ni un combat du monde ouvert.
+    // Règles : src/moteur/avant-match.ts ; écran : src/page/ecrans/avant-match.ts.
+    avantMatch: {
+      dureeMs: 3000,
+      vs: 'VS', titreEnjeu: 'L’enjeu', lutter: 'Lutter ▸', ordinateur: 'Ordi', ami: 'Ami',
+      // L'ordinateur porte le blason de sa nation : son code à 3 lettres, et son nom pour les phrases (« finir la Turquie »).
+      nations: {
+        usa: ['USA', 'les USA'], russie: ['RUS', 'la Russie'], japon: ['JPN', 'le Japon'], iran: ['IRI', 'l’Iran'],
+        georgie: ['GEO', 'la Géorgie'], azerbaidjan: ['AZE', 'l’Azerbaïdjan'], turquie: ['TUR', 'la Turquie'],
+        ouzbekistan: ['UZB', 'l’Ouzbékistan'], kazakhstan: ['KAZ', 'le Kazakhstan'], kirghizistan: ['KGZ', 'le Kirghizistan'],
+        afrique: ['AFR', 'l’Afrique'], europe: ['EUR', 'l’Europe'],
+      } as Record<string, readonly [string, string]>,
+      // Le mode, sous le « VS ». {nation} : le nom court de la nation (« Turquie »).
+      modes: {
+        carriere: 'Carrière · {nation}', revanche: 'Revanche · {nation}', perso: 'Personnage · {nation}', entrainement: 'Entraînement',
+        classe: 'Classé', amis: 'Entre amis', defiCreateur: 'Défi du créateur', defiJour: 'Défi du jour', interclub: 'Championnat par équipe',
+        combat: 'Combat',
+      },
+      // L'enjeu, en une phrase. {nation} : « la Turquie » ; {reste} : les adversaires encore à battre après lui ;
+      // {chance} : « 1 chance sur 5 » (REGLES.arene.chanceCarteBoss).
+      enjeux: {
+        boss: 'Bats-le pour finir {nation}',
+        carriere: 'Bats-le : encore {reste} après lui pour finir {nation}',
+        revanche: 'Revanche : {chance} de gagner sa carte',
+        perso: 'Ta carte Personnage refait {nation} : bats-le pour avancer',
+        entrainement: 'Entraînement : pour progresser',
+        classe: 'Combat classé : des points de classement en jeu',
+        amis: 'Entre amis : pour l’honneur',
+        defiCreateur: 'Défi du créateur : bats sa carte',
+        defiJour: 'Défi du jour : réussis-le pour sa récompense',
+        interclub: 'Championnat par équipe : chaque victoire compte pour ton club',
+        combat: 'Bats-le !',
+      },
+      // La ligne d'info sous chaque pseudo.
+      infos: { niveau: 'Niv. {n}', style: 'style {style}' },
+    },
     tapis: {
       adresse: '#tapis',
       titre: 'Tapis Libre',
