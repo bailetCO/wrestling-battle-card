@@ -3459,3 +3459,9 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   « Aléatoire » met au hasard une tenue ou un skin gagné, autre que celui porté, parmi les favoris s'il y en a au moins
   deux, sinon parmi tout ce qui est gagné. Sans 3D (appareil trop ancien), l'image du lutteur reste.
 
+- **Mode histoire en chemin** (Corentin, 19/12/2026, maquette https://claude.ai/artifact/N9ETJPt2pTsGn43kLSFMmq). Hors du
+  monde et du Hall, l'écran du mode histoire tient sur une page : 6 quêtes par page sur deux colonnes, reliées par une flèche
+  qui part en haut à gauche, va à droite, descend, repart à gauche, descend (orange sur le chemin parcouru) ; à droite, Darius
+  et la quête choisie (celle en cours au départ) : objectif, progression, bouton, récompense, « Revoir la scène », « Passer ».
+  « ‹ Quêtes 7 à 12 › » change de page. Règles : `src/moteur/chemin-histoire.ts` ; chiffres : `REGLES.primeTime.histoire`.
+

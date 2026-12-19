@@ -997,3 +997,46 @@ body .combat .action-duo > .action .a-cout { width: 30px; height: 30px; font-siz
 .pt-ancien.classement .cl-cote .tb-chiffre b { font: italic 900 20px/1.1 var(--pt-titre); }
 .pt-ancien.classement .cl-cote .regles-classement { margin: 0; padding: 10px; }
 .pt-ancien.classement .cl-centre > * { margin: 0; }
+
+/* Le mode histoire en chemin (maquette, Corentin, 19/12/2026) : une seule page. À gauche, 6 quêtes sur deux colonnes reliées
+   par une flèche qui serpente de haut en bas (orange sur le chemin déjà parcouru) ; à droite, Darius et la quête choisie. */
+.pt-menu.pt-ancien.histoire-chemin { grid-template-rows: auto minmax(0, 1fr); grid-auto-rows: auto; overflow: hidden; padding-bottom: calc(8px + var(--pt-sa-bas)); }
+.histoire-chemin .hc-corps { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; min-height: 0; }
+.histoire-chemin .hc-chemin { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; min-height: 0; }
+.histoire-chemin .hc-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); column-gap: 34px; row-gap: 22px; padding: 8px 4px; min-height: 0; }
+.histoire-chemin .hc-quete { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 0; padding: 6px 10px;
+  border-radius: 6px; background: var(--pt-panneau); box-shadow: inset 0 0 0 2px #232b3d; text-align: left; color: #fff; }
+.histoire-chemin .hc-quete.choisie { box-shadow: inset 0 0 0 2px #fff; }
+.histoire-chemin .hc-quete.en-cours { box-shadow: inset 4px 0 0 var(--pt-orange), inset 0 0 0 2px #232b3d; }
+.histoire-chemin .hc-quete.en-cours.choisie { box-shadow: inset 4px 0 0 var(--pt-orange), inset 0 0 0 2px #fff; }
+.histoire-chemin .hc-quete.verrouillee { opacity: .55; }
+.histoire-chemin .hc-quete.passee { box-shadow: inset 0 0 0 2px var(--pt-gris); }
+.histoire-chemin .hc-n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--pt-panneau-2); font: italic 900 17px var(--pt-titre); }
+.histoire-chemin .hc-quete.faite .hc-n { background: var(--pt-ligne); color: var(--pt-encre); }
+.histoire-chemin .hc-quete.en-cours .hc-n { background: var(--pt-orange); color: var(--pt-encre); }
+.histoire-chemin .hc-quete.q-principale:not(.faite):not(.en-cours) .hc-n { box-shadow: inset 0 0 0 2px var(--pt-orange); }
+.histoire-chemin .hc-txt { display: grid; min-width: 0; }
+.histoire-chemin .hc-txt small { font: 700 10px var(--pt-texte); letter-spacing: .08em; text-transform: uppercase; color: var(--pt-gris); }
+.histoire-chemin .hc-quete.en-cours .hc-txt small { color: var(--pt-orange); }
+.histoire-chemin .hc-txt b { font-size: 13px; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* Les flèches, dans l'espace entre deux cases : orange sur le chemin parcouru, gris devant. */
+.histoire-chemin .hc-quete[data-fleche]::after { position: absolute; z-index: 1; display: grid; place-items: center; font: 900 20px/1 var(--pt-texte); color: #3a4560; pointer-events: none; }
+.histoire-chemin .hc-quete:is(.faite, .passee)[data-fleche]::after { color: var(--pt-orange); }
+.histoire-chemin .hc-quete[data-fleche='droite']::after { content: '→'; right: -30px; top: 50%; transform: translateY(-50%); }
+.histoire-chemin .hc-quete[data-fleche='gauche']::after { content: '←'; left: -30px; top: 50%; transform: translateY(-50%); }
+.histoire-chemin .hc-quete[data-fleche='bas']::after { content: '↓'; bottom: -21px; left: 50%; transform: translateX(-50%); }
+.histoire-chemin .hc-pages { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.histoire-chemin .hc-cote { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.histoire-chemin .hc-cote .darius-bulle { margin: 0; }
+.histoire-chemin .hc-cote .db-medaillon { width: 52px; height: 52px; }
+.histoire-chemin .hc-cote .db-texte { font-size: 13px; }
+.histoire-chemin .hc-detail-quete { display: grid; gap: 6px; padding: 12px; border-radius: 6px; background: var(--pt-panneau); box-shadow: inset 0 0 0 2px #232b3d; }
+.histoire-chemin .hc-detail-quete.en-cours { box-shadow: inset 4px 0 0 var(--pt-orange), inset 0 0 0 2px #232b3d; }
+.histoire-chemin .hc-type { font: 700 10px var(--pt-texte); letter-spacing: .1em; text-transform: uppercase; color: var(--pt-orange); }
+.histoire-chemin .hc-detail-quete h2 { margin: 0; font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; }
+.histoire-chemin .hc-detail-quete p { margin: 0; color: var(--pt-doux); font-size: 13px; }
+.histoire-chemin .hc-detail-quete .lien-bouton { text-align: center; text-decoration: none; display: grid; place-items: center; }
+.histoire-chemin .hc-detail-quete .gain { color: var(--pt-doux); font-size: 12px; }
+.histoire-chemin .hc-liens { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.histoire-chemin .hc-liens .lien { min-height: 32px; font-size: 12px; }
+.histoire-chemin > .lien-boite { display: none; }
