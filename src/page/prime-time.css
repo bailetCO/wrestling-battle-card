@@ -1447,3 +1447,16 @@ body .combat .grille .action.conseil-coach::after { content: "Conseil"; position
 .pt-ancien.regles > .regles-actions { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pt-ancien.regles > .regles-actions > * { margin: 0; min-height: 44px; }
 .regles-fenetre { max-height: 62vh; overflow-y: auto; text-align: left; }
+
+/* Mon lutteur, étape 5 : les célébrations se choisissent (« Mettre » / « Porté ») et s'essaient en 3D dans une fenêtre. */
+.pt-ml-celeb .pt-ml-choisir { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.pt-ml-celeb .pt-ml-choisir:focus-visible { outline: 2px solid var(--pt-orange); outline-offset: 2px; }
+.pt-ml-celeb .pt-ml-tour { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 4px; background: #0e1626; margin-bottom: 4px;
+  font-size: 44px; color: var(--pt-gris); }
+.pt-ml-celeb .pt-ml-etat { margin-top: 2px; font: italic 900 11px/1.2 var(--pt-titre); text-transform: uppercase; color: var(--pt-gris); }
+.pt-ml-celeb.porte .pt-ml-etat { color: var(--pt-orange); }
+.pt-ml-celeb .pt-ml-essayer { margin-top: 4px; min-height: 30px; padding: 2px 8px; border: 0; border-radius: 3px; background: var(--pt-panneau); box-shadow: inset 0 0 0 1px #2a3348;
+  color: #fff; font: 600 12px var(--pt-texte); }
+.pt-ml-essai { width: min(420px, 70vw); height: min(300px, 52vh); margin: 8px auto; border-radius: 6px; overflow: hidden; background: #0b1226; }
+.pt-ml-essai canvas { display: block; width: 100% !important; height: 100% !important; }
+html.pt-couche .pt-ml-essai { width: min(420px, 70vh); height: min(300px, 52vw); }

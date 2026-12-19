@@ -3460,6 +3460,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   « Aléatoire » met au hasard une tenue ou un skin gagné, autre que celui porté, parmi les favoris s'il y en a au moins
   deux, sinon parmi tout ce qui est gagné. Sans 3D (appareil trop ancien), l'image du lutteur reste.
 
+- **Mon lutteur, étape 5 : les célébrations** (Corentin, 19/12/2026, côté Mon lutteur seulement). Onglet Célébrations : « À tour de rôle » (par défaut) et les trois gestes de victoire du Tapis Libre (les poings serrés, le bras levé, l'appel au public) ; toucher une carte la met (« Porté »), « ▶ Essayer » ouvre une fenêtre où le lutteur porté la joue en 3D, en boucle, jusqu'à « Fermer ». Le choix est gardé dans la sauvegarde (`celebration`, absent = à tour de rôle). Le Tapis Libre la jouera au bouton Provocation : branchement à faire côté Tapis Libre (option `celebration` de `demarrerTapisLibre`, déjà prête).
 - **Mode histoire en chemin** (Corentin, 19/12/2026, maquette https://claude.ai/artifact/N9ETJPt2pTsGn43kLSFMmq). Hors du
   monde et du Hall, l'écran du mode histoire tient sur une page : 6 quêtes par page sur deux colonnes, reliées par une flèche
   qui part en haut à gauche, va à droite, descend, repart à gauche, descend (orange sur le chemin parcouru) ; à droite, Darius

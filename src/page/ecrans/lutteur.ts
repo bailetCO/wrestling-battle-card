@@ -11,6 +11,7 @@ import { contexteSkins } from './skins';
 import { NOMS_MODELES_JEU } from '../noms-modeles';
 import { coucherEcran, revenir } from './menu-principal';
 import { S, app, echap, moiNom } from './commun';
+import { ouvrirFenetre } from './combat';
 
 const L = REGLES.primeTime.lutteur;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -124,13 +125,40 @@ function vueTenues(liste: ObjetCasier[]): string {
   : `<div class="pt-ml-vide"><p>${echap(vide.texte)}</p>${vide.boutique ? `<a class="pt-contour-bouton pt-titre" href="#boutique">${echap(L.boutique)} ▸</a>` : ''}</div>`}`;
 }
 
+// Étape 5 (Corentin, 19/12/2026) : choisir sa célébration (ou « à tour de rôle ») et l'essayer en 3D. Le Tapis Libre la jouera
+// au bouton Provocation (branchement côté Tapis Libre : S.collection.celebration).
 function vueCelebrations(): string {
-  return `<div class="pt-ml-grille">${L.celebrations.map((c) => `
-    <div class="pt-ml-objet gagne pt-ml-celeb">
-      <img src="${IMG}ui/prime-time/celebration-${c.id}.webp" alt="" data-cache-si-absent>
-      <b>${echap(c.nom)}</b><small>${echap(c.texte)}</small>
-    </div>`).join('')}</div>
-  <p class="pt-ml-bientot">${echap(L.bientotCelebrations)}</p>`;
+  const choisie = S.collection.celebration ?? '';
+  const carte = (id: string, nom: string, texte: string, image: boolean) => `
+    <div class="pt-ml-objet gagne pt-ml-celeb${id === choisie ? ' porte' : ''}">
+      <button type="button" class="pt-ml-choisir" data-celebration="${id}" aria-pressed="${id === choisie}">
+        ${image ? `<img src="${IMG}ui/prime-time/celebration-${id}.webp" alt="" data-cache-si-absent>` : '<span class="pt-ml-tour" aria-hidden="true">↻</span>'}
+        <b>${echap(nom)}</b><small>${echap(texte)}</small>
+        <em class="pt-ml-etat">${echap(id === choisie ? L.porte : L.mettre)}</em>
+      </button>
+      ${image ? `<button type="button" class="pt-ml-essayer" data-essayer-celeb="${id}">▶ ${echap(L.essayer)}</button>` : ''}
+    </div>`;
+  return `<div class="pt-ml-grille">${carte('', L.celebrationTour.nom, L.celebrationTour.texte, false)}${L.celebrations.map((c) => carte(c.id, c.nom, c.texte, true)).join('')}</div>
+  <p class="pt-ml-bientot">${echap(L.choixCelebrations)}</p>`;
+}
+
+/** « Essayer » : une fenêtre où ton lutteur joue la célébration en 3D, en boucle, jusqu'à « Fermer ». */
+interface ModuleClip { lancerClip: (c: HTMLElement, o?: { attaquant?: string; calme?: boolean }) => { jouer: (a: string, v: 'reussie') => Promise<void>; prets: () => Promise<void>; arreter: () => void } }
+function essayerCelebration(id: string): void {
+  const c = L.celebrations.find((x) => x.id === id);
+  if (!c) return;
+  const f = ouvrirFenetre(`<h2>${echap(L.essaiTitre)} · ${echap(c.nom)}</h2><div class="pt-ml-essai" data-essai-3d></div><button class="secondaire" data-fermer>${echap(L.fermer)}</button>`, true);
+  const hote = f.querySelector<HTMLElement>('[data-essai-3d]')!;
+  const porte = objetPorte(objets());
+  const nom = modeleApercu(porte, avatar(), porte?.skin ? trouverSkin(porte.skin)?.modele : undefined);
+  void (chargerApercu() as unknown as Promise<ModuleClip>).then(async (m) => {
+    if (!hote.isConnected) return;
+    const clip = m.lancerClip(hote, { attaquant: nom, calme: true });
+    const fin = () => { clearInterval(veille); clip.arreter(); };
+    const veille = setInterval(() => { if (!hote.isConnected) fin(); }, 400); // la fenêtre fermée : la 3D s'arrête
+    await clip.prets().catch(() => {});
+    while (hote.isConnected) { await clip.jouer(id, 'reussie'); await new Promise((r) => setTimeout(r, 700)); }
+  }, () => { hote.textContent = '—'; });
 }
 
 function vueProfil(): string {
@@ -220,6 +248,12 @@ export function ecranLutteur(): void {
   page.querySelectorAll<HTMLElement>('[data-cadre]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); cadre = b.dataset.cadre as Cadre; ecranLutteur(); }));
   page.querySelectorAll<HTMLElement>('[data-pose]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); pose = b.dataset.pose as Pose; ecranLutteur(); }));
   page.querySelector('[data-aleatoire]')?.addEventListener('click', () => mettre(tirerAleatoire(liste, Math.random) ?? undefined));
+  page.querySelectorAll<HTMLElement>('[data-celebration]').forEach((b) => b.addEventListener('click', () => {
+    jouer('clic'); const id = b.dataset.celebration!;
+    if (id) S.collection.celebration = id; else delete S.collection.celebration;
+    sauver(S.collection); ecranLutteur();
+  }));
+  page.querySelectorAll<HTMLElement>('[data-essayer-celeb]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); essayerCelebration(b.dataset.essayerCeleb!); }));
   brancherApercu(page, porte);
   coucherEcran(page);
 }
