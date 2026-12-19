@@ -1813,3 +1813,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (`lancerClip`, qui sait montrer un lutteur seul) plutôt que l'aperçu de Mon lutteur : les clips de victoire sont faits
   pour le squelette des lutteurs 3D. `lancerClip` est désormais exporté par scene.ts (monde.js).
 - **Reste** : le branchement côté Tapis Libre (passer `S.collection.celebration` à `demarrerTapisLibre`), signalé à sa discussion.
+
+### 19/12/2026 — Tapis Libre : la célébration choisie dans Mon lutteur (session Tapis Libre)
+- Branchement demandé par la discussion « Mon lutteur » (étape 5) : `S.collection.celebration` passe à l'option `celebration` du
+  Tapis Libre. Elle est jouée à la victoire du joueur (à la place du geste au hasard) et par le bouton Provocation. Sans choix :
+  comportement d'avant. Un test le garde. Pas vu sur un vrai iPhone.
