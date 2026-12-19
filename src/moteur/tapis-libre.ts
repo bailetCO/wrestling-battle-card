@@ -39,7 +39,7 @@ export type Defense = 'sprawl' | 'post';
 /** Ce qu'un lutteur demande à cet instant : une direction (longueur 1 au plus, repère du tapis) et, parfois, un geste. Debout : une
  *  attaque (ATTAQUES), une pré-action (PREPARATIONS), ou, pour l'expert, 'sprawl' et 'post'. Au sol : 'sol' (toucher la jauge).
  *  Folkstyle, au choix de la position : 'choix-debout', 'choix-dessus', 'choix-dessous'. */
-export interface Commande { x: number; z: number; geste?: string | null }
+export interface Commande { x: number; z: number; geste?: string | null; /** À deux en ligne : ce que l'invité a visé sur SA jauge du sol (son écran a du retard sur celui de l'hôte). */ vise?: 'hors' | 'zone' | 'coeur' }
 /** Les atouts d'un lutteur : une attaque réussit selon l'attaque de l'un divisée par la défense de l'autre (1 : neutre). Plus tard : sa carte. */
 export interface Atouts { attaque: number; defense: number }
 
@@ -85,13 +85,16 @@ export type Phase = 'debout' | 'scene' | 'sol' | 'replace' | 'choix' | 'fin';
 export type RaisonFin = 'ecart' | 'tombe' | 'temps' | 'criteres' | 'or' | 'periodes';
 export type Ton = 'or' | 'rouge' | 'bleu' | '';
 /** Ce qui vient de se passer. `effet` : un éclat sur un lutteur (or : réussi ; rouge : raté ou subi ; bleu : bloqué). `signal` : l'arbitre fait signe de lutter. `scene` : une prise part (`texte` : son nom, `qui` : celui qui la lance, `sous` : son issue). */
-export interface Evenement { type: 'annonce' | 'points' | 'fin' | 'scene' | 'centre' | 'effet' | 'signal' | 'erreur'; texte?: string; sous?: string; qui?: Qui; n?: number; ton?: Ton }
+export interface Evenement { type: 'annonce' | 'points' | 'fin' | 'scene' | 'centre' | 'effet' | 'signal' | 'erreur'; texte?: string; sous?: string; qui?: Qui; n?: number; ton?: Ton; /** Le ton de l'annonce vu par le lutteur 1 (à deux en ligne), s'il diffère. */ ton1?: Ton; /** Pareil pour le texte et la ligne du dessous. */ texte1?: string; sous1?: string }
 export interface EtatTapis {
   phase: Phase; /** Secondes qui restent dans la période (le chrono s'arrête pendant un replacement). */ temps: number; periode: number; orPoint: boolean;
   score: [number, number]; plusGrosse: [number, number]; dernier: Qui | null;
   l: [Lutteur, Lutteur]; scene: Scene | null; sol: Sol | null; replace: Replace | null;
   gagnant: Qui | null; fin: RaisonFin | null;
   mode: Mode;
+  /** Les durées des périodes choisies à l'Entraînement (19/12/2026) ; sans elles, celles du style (`periodesDe`). */ periodesS?: readonly number[];
+  /** Style Réflexe, aide de l'Entraînement : la fenêtre de défense du joueur est multipliée par ce nombre (signal ralenti). */ aideSignal?: number;
+  /** À deux en ligne, style Réflexe : les secondes ajoutées à la fenêtre de défense de chacun (le retard de son réseau). */ fenetrePlus?: [number, number];
   /** Folkstyle. `controle` : les secondes passées dessus par chacun ; `choix` : celui qui choisit sa position (chrono arrêté) ;
    *  `choisi` : celui qui a choisi en 2e période (l'autre choisit en 3e) ; `compte` : le point du temps de contrôle est donné. */
   controle: [number, number]; choix: { qui: Qui; age: number } | null; choisi: Qui | null; compte: boolean;
@@ -104,12 +107,14 @@ export interface EtatTapis {
 
 const lutteurNeuf = (x: number): Lutteur => ({ pos: { x, z: 0 }, equilibre: C.equilibre.max, endurance: C.endurance.max, grande: 0, geste: null, fige: 0, recharge: 0, feinteS: Infinity, ouvert: 0, ouvertPar: null, dos: false, calme: 0, averti: false, passivites: 0, fuites: 0, allure: 0, vers: 0, rang: 0, repli: 0, provoc: 0 });
 const MARQUES = (): [Point, Point] => [{ x: -C.depart.ecartM / 2, z: 0 }, { x: C.depart.ecartM / 2, z: 0 }];
-export function tapisNeuf(o: { elan?: [number, number]; atouts?: [Atouts, Atouts]; manuel?: [boolean, boolean]; mode?: Mode; sol?: boolean } = {}): EtatTapis {
+export function tapisNeuf(o: { elan?: [number, number]; atouts?: [Atouts, Atouts]; manuel?: [boolean, boolean]; mode?: Mode; sol?: boolean; periodesS?: readonly number[]; aideSignal?: number } = {}): EtatTapis {
   const [a, b] = MARQUES(), mode = o.mode ?? 'libre';
+  const periodesS = o.periodesS?.length ? o.periodesS.map((x) => Math.max(10, x)) : undefined;
   return {
+    ...(periodesS ? { periodesS } : {}), ...(o.aideSignal && o.aideSignal > 1 ? { aideSignal: o.aideSignal } : {}),
     mode, controle: [0, 0], choix: null, choisi: null, compte: false,
     solActif: o.sol ?? (mode === 'reflexe' ? RX.sol : true), erreur: [0, 0], manches: [0, 0],
-    phase: 'debout', temps: periodesDe(mode)[0], periode: 1, orPoint: false, score: [0, 0], plusGrosse: [0, 0], dernier: null,
+    phase: 'debout', temps: (periodesS ?? periodesDe(mode))[0], periode: 1, orPoint: false, score: [0, 0], plusGrosse: [0, 0], dernier: null,
     l: [lutteurNeuf(a.x), lutteurNeuf(b.x)], scene: null, sol: null, replace: null, gagnant: null, fin: null, elan: o.elan ?? [1, 1],
     atouts: o.atouts ?? [{ attaque: 1, defense: 1 }, { attaque: 1, defense: 1 }], manuel: o.manuel ?? [false, false],
   };
@@ -129,6 +134,8 @@ export const zoneEndurance = (endurance: number): Zone => { const p = endurance 
 const effet = (l: Lutteur) => C.endurance.effet[zoneEndurance(l.endurance)];
 export const grandePrete = (l: Lutteur) => l.grande >= C.grande.max;
 /** Les périodes du combat (secondes), et l'écart de points qui donne la victoire, selon les règles. */
+/** Les durées des périodes de ce combat : celles choisies à l'Entraînement, sinon celles du style. */
+export const periodesDuCombat = (e: Pick<EtatTapis, 'mode' | 'periodesS'>): readonly number[] => e.periodesS ?? periodesDe(e.mode);
 export function periodesDe(mode: Mode): readonly number[] { return mode === 'folk' ? FK.periodesS : mode === 'reflexe' ? RX.periodesS : Array.from({ length: C.periodes }, () => C.periodeS); }
 export const ecartDe = (mode: Mode): number | null => (mode === 'folk' ? FK.ecart : mode === 'reflexe' ? null : STYLE.ecart);
 const borne = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -152,7 +159,9 @@ export function gesteDuBouton(e: EtatTapis, j: Qui, bouton: Bouton): string | nu
 /** Style Réflexe : le hanché ne part que sur un adversaire contrôlé à la nuque, ou dans son dos, ou avec la Grande Prise. */
 export function hancheOuvert(e: EtatTapis, j: Qui): boolean { const lui = e.l[autre(j)]; return grandePrete(e.l[j]) || (lui.ouvert > 0 && (lui.dos || lui.ouvertPar === 'controle-nuque')); }
 /** Style Réflexe : la fenêtre de défense de `j` (secondes) : elle rétrécit quand sa barre d'équilibre baisse. */
-export const fenetreDefense = (e: EtatTapis, j: Qui): number => RX.fenetreS * (RX.fenetreMin + (1 - RX.fenetreMin) * (e.l[j].equilibre / C.equilibre.max));
+export const fenetreDefense = (e: EtatTapis, j: Qui): number => RX.fenetreS * (RX.fenetreMin + (1 - RX.fenetreMin) * (e.l[j].equilibre / C.equilibre.max))
+  * (j === 0 && e.aideSignal ? e.aideSignal : 1) // l'aide « signal ralenti » de l'Entraînement : pour le joueur seulement
+  + (e.fenetrePlus?.[j] ?? 0); // à deux en ligne : le retard du réseau de chacun est rendu à sa fenêtre
 /** Style Réflexe : la chance que `j`, qui se défend tout seul (l'ordinateur), arrête une attaque maintenant. */
 export function chanceDefenseAuto(e: EtatTapis, j: Qui): number {
   const l = e.l[j], o = autre(j), K = RX.auto;
@@ -386,7 +395,16 @@ export const pointsDanger = (s: number): number => { let p = 0; FK.danger.second
 const solNeuf = (dessus: Qui, h: Hasard, danger: number | null = null, depart = false): Sol => ({ dessus, age: 0, centres: [0.25 + 0.5 * h(), 0.25 + 0.5 * h()], retournements: 0, roule: 0, depuis: 0, danger, dangers: 0, calme: 0, averti: false, inverse: false, depart });
 
 // ---------- Le combat ----------
-const dire = (ev: Evenement[], texte: string, sous = '', ton: Ton = '', qui?: Qui) => { ev.push({ type: 'annonce', texte, sous, ton, qui }); };
+/** Le ton d'une annonce dépend de celui qui regarde : `tonDe` rend celui du lutteur 0 et garde celui du lutteur 1 (`ton1`) pour le
+ *  combat à deux en ligne, où l'invité voit le combat de son côté. */
+let tonAutre: Ton | null = null;
+/** Pareil pour un texte qui dépend de celui qui regarde (« Tu as mordu » / « Il a mordu ») : `texte1`, `sous1`. */
+const vuAutre = new Map<string, string>();
+/** Un conseil adressé au seul lutteur `j` (« Touche Sprawl au signal ») : à deux en ligne (les deux défendent à la main), l'autre ne le lit pas. */
+const aLui = (e: EtatTapis, j: Qui, texte: string): string => (e.manuel[0] && e.manuel[1] ? vu(j, texte, '') : texte);
+const vu = (j: Qui, pourLui: string, pourLAutre: string): string => { const a = j === 0 ? pourLui : pourLAutre; vuAutre.set(a, j === 1 ? pourLui : pourLAutre); return a; };
+const tonDe = (j: Qui, pourLui: Ton, pourLAutre: Ton): Ton => { tonAutre = j === 1 ? pourLui : pourLAutre; return j === 0 ? pourLui : pourLAutre; };
+const dire = (ev: Evenement[], texte: string, sous = '', ton: Ton = '', qui?: Qui) => { const t1 = vuAutre.get(texte), s1 = vuAutre.get(sous); ev.push({ type: 'annonce', texte, sous, ton, qui, ...(tonAutre !== null && tonAutre !== ton ? { ton1: tonAutre } : {}), ...(t1 !== undefined && t1 !== texte ? { texte1: t1 } : {}), ...(s1 !== undefined && s1 !== sous ? { sous1: s1 } : {}) }); tonAutre = null; vuAutre.clear(); };
 const eclat = (ev: Evenement[], qui: Qui, ton: Ton) => { ev.push({ type: 'effet', qui, ton }); };
 const repos = (e: EtatTapis) => { for (const l of e.l) { l.geste = null; l.allure = 0; l.vers = 0; l.feinteS = Infinity; } };
 function finir(e: EtatTapis, ev: Evenement[], gagnant: Qui, raison: RaisonFin) {
@@ -413,11 +431,11 @@ function victoire(e: EtatTapis, ev: Evenement[]): boolean {
 /** Style Réflexe : `q` gagne la période. Deux périodes gagnées : le combat est fini ; sinon la suivante repart de 0 à 0, au centre. */
 function gagnerPeriode(e: EtatTapis, ev: Evenement[], q: Qui) {
   e.manches[q]++;
-  if (e.manches[q] >= RX.periodesGagnantes || e.periode >= RX.periodesS.length) return finir(e, ev, e.manches[0] !== e.manches[1] ? (e.manches[0] > e.manches[1] ? 0 : 1) : q, 'periodes');
+  if (e.manches[q] >= RX.periodesGagnantes || e.periode >= periodesDuCombat(e).length) return finir(e, ev, e.manches[0] !== e.manches[1] ? (e.manches[0] > e.manches[1] ? 0 : 1) : q, 'periodes');
   const duSol = e.phase === 'sol';
-  e.periode++; e.temps = RX.periodesS[e.periode - 1]; e.score = [0, 0]; e.plusGrosse = [0, 0]; e.orPoint = false;
+  e.periode++; e.temps = periodesDuCombat(e)[e.periode - 1]; e.score = [0, 0]; e.plusGrosse = [0, 0]; e.orPoint = false;
   for (const l of e.l) { l.calme = 0; l.averti = false; }
-  dire(ev, q === 0 ? 'Période gagnée !' : 'Période perdue', `${e.periode}e période · ${e.manches[0]} à ${e.manches[1]}`, q === 0 ? 'or' : 'bleu');
+  dire(ev, vu(q, 'Période gagnée !', 'Période perdue'), vu(0, `${e.periode}e période · ${e.manches[0]} à ${e.manches[1]}`, `${e.periode}e période · ${e.manches[1]} à ${e.manches[0]}`), tonDe(q, 'or', 'bleu'));
   replacer(e, ev, duSol);
 }
 /** Le chrono s'arrête : les deux reviennent au centre en marchant (chacun vers la marque de son côté), puis l'arbitre fait signe. */
@@ -463,7 +481,7 @@ function lancerScene(e: EtatTapis, ev: Evenement[], s: Omit<Scene, 'age' | 'dure
 function sortie(e: EtatTapis, ev: Evenement[], j: Qui) {
   // Folkstyle : pas de point pour une sortie ; un avertissement la première fois, puis 1 point (fuite du tapis).
   if (e.mode === 'folk') {
-    if (++e.l[j].fuites === 1) { eclat(ev, j, 'rouge'); dire(ev, 'Fuite du tapis', 'Avertissement', j === 0 ? 'rouge' : 'bleu', j); return replacer(e, ev); }
+    if (++e.l[j].fuites === 1) { eclat(ev, j, 'rouge'); dire(ev, 'Fuite du tapis', 'Avertissement', tonDe(j, 'rouge', 'bleu'), j); return replacer(e, ev); }
     marquer(e, ev, autre(j), FK.points.fuite, 'Fuite du tapis');
     if (!victoire(e, ev)) replacer(e, ev);
     return;
@@ -476,7 +494,7 @@ function sortie(e: EtatTapis, ev: Evenement[], j: Qui) {
 function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
   const a = e.l[j], o = autre(j), d = e.l[o], g = a.geste!, rx = e.mode === 'reflexe'; let A = ATT[g.id];
   a.geste = null; a.recharge = C.recharges.attaque;
-  if (distance(e) > distanceEntree(g.id) + C.entree.margeM) { perdre(a, C.equilibre.rateeVide); a.fige = C.recharges.vide; eclat(ev, j, 'rouge'); dire(ev, 'Dans le vide', '', j === 0 ? 'rouge' : 'bleu', j); return; }
+  if (distance(e) > distanceEntree(g.id) + C.entree.margeM) { perdre(a, C.equilibre.rateeVide); a.fige = C.recharges.vide; eclat(ev, j, 'rouge'); dire(ev, 'Dans le vide', '', tonDe(j, 'rouge', 'bleu'), j); return; }
   const chance = chanceAttaque(e, j, g.id), r = g.reaction, jambes = A.famille === 'jambes', contre = C.contres.includes(g.id), defenseAuto = rx ? chanceDefenseAuto(e, o) : 0;
   // Sans défense à la main : l'attaque passe selon sa chance ; sinon le défenseur la bloque, l'écrase (jambes) ou la contre.
   const auto = (p: number): Version => {
@@ -495,9 +513,9 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
     else {
       version = 'reussie';
       if (e.manuel[o]) {
-        if (r && r.id === bon) dire(ev, 'Trop tôt', `${nomBon} parti ${((1 - fen - r.part) * g.duree).toFixed(1).replace('.', ',')} s trop tôt`, 'rouge', o);
-        else if (r) dire(ev, 'Mauvais bouton', jambes ? 'Contre les jambes : Sprawl' : 'Contre un hanché : Contrôle nuque', 'rouge', o);
-        else dire(ev, jambes ? 'Pas de sprawl' : 'Pas de contrôle nuque', `Touche ${nomBon} au signal « Maintenant »`, 'rouge', o);
+        if (r && r.id === bon) dire(ev, 'Trop tôt', aLui(e, o, `${nomBon} parti ${((1 - fen - r.part) * g.duree).toFixed(1).replace('.', ',')} s trop tôt`), tonDe(o, 'rouge', 'bleu'), o);
+        else if (r) dire(ev, 'Mauvais bouton', aLui(e, o, jambes ? 'Contre les jambes : Sprawl' : 'Contre un hanché : Contrôle nuque'), tonDe(o, 'rouge', 'bleu'), o);
+        else dire(ev, jambes ? 'Pas de sprawl' : 'Pas de contrôle nuque', aLui(e, o, `Touche ${nomBon} au signal « Maintenant »`), tonDe(o, 'rouge', 'bleu'), o);
       }
       // Sprawler sur un hanché : il est trop bas, le hanché ne part pas ; mais une fois sur deux l'attaquant passe dans son dos
       // (la ceinture arrière, 2 points). Sinon rien : bloqué, sans punir l'attaquant.
@@ -526,8 +544,8 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
   // Style Réflexe : une attaque arrêtée se paie, l'attaquant reste ouvert ; une défense parfaite l'ouvre davantage.
   if (e.mode === 'reflexe' && (version === 'bloquee' || version === 'ecrasee') && !sansPunir) {
     a.ouvert = parfait ? RX.puni.parfaitS : RX.puni.ouvertS; a.ouvertPar = null; a.dos = false; a.fige = Math.max(a.fige, RX.puni.figeS); a.repli = RX.puni.repliS;
-    if (parfait) { perdre(a, RX.puni.parfaitEquilibre); dire(ev, jambes ? 'Sprawl parfait' : 'Blocage parfait', o === 0 ? 'Il est grand ouvert : attaque !' : '', o === 0 ? 'or' : 'bleu', o); }
-    else if (e.manuel[o] && r) dire(ev, 'Défendu', '', o === 0 ? 'or' : 'bleu', o);
+    if (parfait) { perdre(a, RX.puni.parfaitEquilibre); dire(ev, jambes ? 'Sprawl parfait' : 'Blocage parfait', vu(o, 'Il est grand ouvert : attaque !', ''), tonDe(o, 'or', 'bleu'), o); }
+    else if (e.manuel[o] && r) dire(ev, 'Défendu', '', tonDe(o, 'or', 'bleu'), o);
   }
   if (!g.grande && A.famille === 'projection') a.rang++;
   lancerScene(e, ev, { action, version, meneur: j, titre: g.grande ? 'Grande Prise' : (rx ? RX.noms[g.id] : undefined) ?? A.nom, points, suite, de: action === g.id ? elanClip(g.id) : 0 });
@@ -551,7 +569,7 @@ function resoudrePreparer(e: EtatTapis, ev: Evenement[], j: Qui, id: Preparation
     return;
   }
   ouvrir(e, ev, j, id, C.equilibre[id]);
-  if (id === 'feinte') return dire(ev, 'Feinte !', j === 0 ? 'Il a mordu : attaque !' : 'Tu as mordu', j === 0 ? 'or' : 'rouge', j);
+  if (id === 'feinte') return dire(ev, 'Feinte !', vu(j, 'Il a mordu : attaque !', 'Tu as mordu'), tonDe(j, 'or', 'rouge'), j);
   lancerScene(e, ev, id === 'snap' ? { action: 'poussee-bas', version: 'reussie', meneur: j, titre: e.mode === 'reflexe' ? RX.noms.snap : C.preparer.snap.nom, points: null, suite: { type: 'debout' }, de: 0.45, jusqua: 2.1 }
     : { action: 'poussee-bras', version: 'reussie', meneur: j, titre: C.preparer.tirade.nom, points: null, suite: { type: 'debout' }, de: 0.5, jusqua: 2.3 });
 }
@@ -564,11 +582,11 @@ function resoudreControle(e: EtatTapis, ev: Evenement[], j: Qui, id: string, h: 
   if (distance(e) > K.portee + 0.4 || (lui.geste && ATT[lui.geste.id]) || h() >= chance) {
     // Raté : il s'est découvert. Il reste ouvert et ne peut plus attaquer un moment.
     perdre(l, C.equilibre.prepRatee); l.ouvert = RX.puni.ouvertS * RX.puni.controleRate; l.ouvertPar = null; l.dos = false; l.repli = RX.puni.repliS * RX.puni.controleRate;
-    eclat(ev, j, 'rouge'); dire(ev, 'Raté', '', j === 0 ? 'rouge' : 'bleu', j); return;
+    eclat(ev, j, 'rouge'); dire(ev, 'Raté', '', tonDe(j, 'rouge', 'bleu'), j); return;
   }
   perdre(lui, K.equilibre); lui.ouvert = K.tenuS; lui.ouvertPar = id; lui.dos = false; lui.fige = Math.max(lui.fige, K.figeS); lui.geste = null;
   monter(l, C.grande.preparer); eclat(ev, j, 'or'); eclat(ev, o, 'rouge');
-  dire(ev, K.nom, j === 0 ? (id === 'controle-nuque' ? 'Tu le tiens : Hanché !' : 'Tu tiens sa jambe : attaque !') : 'Il te tient : dégage-toi', j === 0 ? 'or' : 'rouge', j);
+  dire(ev, K.nom, vu(j, id === 'controle-nuque' ? 'Tu le tiens : Hanché !' : 'Tu tiens sa jambe : attaque !', 'Il te tient : dégage-toi'), tonDe(j, 'or', 'rouge'), j);
 }
 /** Style Réflexe : pourquoi ce geste ne part pas (rien à dire s'il est seulement occupé). */
 export function pourquoiPas(e: EtatTapis, j: Qui, id: string): { titre: string; conseil: string } | null {
@@ -607,7 +625,7 @@ function demander(e: EtatTapis, ev: Evenement[], j: Qui, id: string) {
     return;
   }
   // La Provocation : il joue sa célébration, sans défense.
-  if (id === 'provocation') { l.geste = neuf(RX.provocation.dureeS); l.provoc = RX.provocation.rechargeS; dire(ev, 'Provocation', '', j === 0 ? 'or' : 'bleu', j); return; }
+  if (id === 'provocation') { l.geste = neuf(RX.provocation.dureeS); l.provoc = RX.provocation.rechargeS; dire(ev, 'Provocation', '', tonDe(j, 'or', 'bleu'), j); return; }
   if (RX.controles[id]) { const K = RX.controles[id]; l.geste = neuf(K.elanS * e.elan[j]); payer(l, K.cout); l.calme = Math.max(0, l.calme - C.passivite.preparerS); return; }
   if (estPreparation(id)) { l.geste = neuf(C.preparer[id].elanS * e.elan[j]); payer(l, C.preparer[id].cout); l.calme = Math.max(0, l.calme - C.passivite.preparerS); return; }
   // La défense à la main (expert) : sprawl ou bloquer.
@@ -621,7 +639,7 @@ function demander(e: EtatTapis, ev: Evenement[], j: Qui, id: string) {
     const duree = l.geste.duree; lui.feinteS = Infinity; if (sien) { lui.geste = null; lui.recharge = C.recharges.defense; }
     // Un sprawl sur une feinte : les hanches sont parties en arrière, l'autre peut passer dans le dos (ceinture arrière).
     ouvrir(e, ev, o, 'feinte', C.equilibre.mordu, D === 'sprawl'); l.fige = C.defense.figeS + duree; l.geste = neuf(duree);
-    dire(ev, 'Feinte !', j === 0 ? 'Tu as mordu' : 'Il a mordu : attaque !', j === 0 ? 'rouge' : 'or', o); return;
+    dire(ev, 'Feinte !', vu(j, 'Tu as mordu', 'Il a mordu : attaque !'), tonDe(j, 'rouge', 'or'), o); return;
   }
   // À vide. Le sprawl déséquilibre ; bloquer, de près, repousse l'autre (un pied dehors : 1 point).
   if (D === 'sprawl') { perdre(l, C.equilibre.sprawlVide); return; }
@@ -675,7 +693,7 @@ function pasDebout(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande]
   for (const j of Q) {
     const l = e.l[j];
     l.calme += dt * (l.vers < -0.3 ? C.passivite.fuite : l.vers > 0.3 && loin ? 0 : 1);
-    if (!l.averti && l.calme >= C.passivite.avertiS) { l.averti = true; dire(ev, 'Passivité', j === 0 ? 'Attaque !' : 'Il doit attaquer', j === 0 ? 'rouge' : 'bleu', j); }
+    if (!l.averti && l.calme >= C.passivite.avertiS) { l.averti = true; dire(ev, 'Passivité', vu(j, 'Attaque !', 'Il doit attaquer'), tonDe(j, 'rouge', 'bleu'), j); }
     else if (l.averti && l.calme >= C.passivite.avertiS + C.passivite.pointS) { l.passivites++; l.calme = C.passivite.avertiS - C.passivite.recidiveS / l.passivites; l.averti = false; marquer(e, ev, autre(j), C.points.passivite, 'Passivité'); if (victoire(e, ev)) return; }
   }
 }
@@ -694,12 +712,12 @@ function pasScene(e: EtatTapis, dt: number, h: Hasard, ev: Evenement[]) {
   // Le sol en option (style Réflexe) : après des points, on revient au centre ; sinon on reprend debout, là où l'on est.
   if (s.suite.type === 'sol' && !e.solActif) { if (s.points) replacer(e, ev, true); else debout(e, ev); return; }
   if (s.suite.type === 'sol') {
-    const danger = s.suite.danger ?? null, moi = s.suite.dessus === 0;
+    const danger = s.suite.danger ?? null;
     e.phase = 'sol'; e.scene = null; e.sol = solNeuf(s.suite.dessus, h, danger);
     for (const l of e.l) { l.recharge = 0.6; l.feinteS = Infinity; l.ouvert = 0; l.ouvertPar = null; l.dos = false; }
-    if (danger !== null) dire(ev, 'En danger !', moi ? 'Tu le tiens sur le dos' : 'Dégage-toi !', moi ? 'or' : 'rouge', s.suite.dessus);
-    else if (e.mode === 'folk') dire(ev, 'Au sol', moi ? 'Bascule-le !' : 'Échappe-toi !', moi ? 'or' : 'bleu', s.suite.dessus);
-    else dire(ev, 'Au sol', moi ? 'Retourne-le !' : 'Relève-toi !', moi ? 'or' : 'bleu', s.suite.dessus);
+    if (danger !== null) dire(ev, 'En danger !', vu(s.suite.dessus, 'Tu le tiens sur le dos', 'Dégage-toi !'), tonDe(s.suite.dessus, 'or', 'rouge'), s.suite.dessus);
+    else if (e.mode === 'folk') dire(ev, 'Au sol', vu(s.suite.dessus, 'Bascule-le !', 'Échappe-toi !'), tonDe(s.suite.dessus, 'or', 'bleu'), s.suite.dessus);
+    else dire(ev, 'Au sol', vu(s.suite.dessus, 'Retourne-le !', 'Relève-toi !'), tonDe(s.suite.dessus, 'or', 'bleu'), s.suite.dessus);
   } else debout(e, ev);
 }
 
@@ -708,8 +726,8 @@ function finDanger(e: EtatTapis, ev: Evenement[], h: Hasard, auBout: boolean): b
   const s = e.sol!, dessous = autre(s.dessus), n = pointsDanger(s.danger ?? 0);
   s.danger = null; s.dangers++; s.calme = 0; s.averti = false; e.l[s.dessus].recharge = 0.8;
   if (n) { marquer(e, ev, s.dessus, n, 'Mise en danger'); monter(e.l[s.dessus], C.grande.retournement); if (victoire(e, ev)) return true; }
-  if (auBout && zoneEndurance(e.l[dessous].endurance) === 'rouge' && h() < FK.danger.tombe) { dire(ev, 'Tombé !', '', 'or', s.dessus); finir(e, ev, s.dessus, 'tombe'); return true; }
-  if (!auBout) { eclat(ev, dessous, 'bleu'); dire(ev, 'Dégagé !', '', dessous === 0 ? 'or' : 'bleu', dessous); }
+  if (auBout && zoneEndurance(e.l[dessous].endurance) === 'rouge' && h() < FK.danger.tombe) { dire(ev, 'Tombé !', '', tonDe(s.dessus, 'or', 'rouge'), s.dessus); finir(e, ev, s.dessus, 'tombe'); return true; }
+  if (!auBout) { eclat(ev, dessous, 'bleu'); dire(ev, 'Dégagé !', '', tonDe(dessous, 'or', 'bleu'), dessous); }
   return false;
 }
 /** Le sol du Folkstyle : on ne relève pas les lutteurs. Celui du dessus accumule du temps de contrôle et met l'autre en danger
@@ -722,11 +740,11 @@ function pasSolFolk(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande
   if (s.danger !== null) { s.danger += dt; if (s.danger >= FK.danger.secondesS.at(-1)! && finDanger(e, ev, h, true)) return; }
   for (const j of [0, 1] as Qui[]) {
     if (cmds[j].geste !== 'sol' || !peutLancer(e, j, 'sol') || e.phase !== 'sol') continue;
-    const l = e.l[j], o = autre(j), touche = dansLaZone(e, j), coeur = touche && dansLeCoeur(e, j);
+    const l = e.l[j], o = autre(j), touche = cmds[j].vise ? cmds[j].vise !== 'hors' : dansLaZone(e, j), coeur = touche && (cmds[j].vise ? cmds[j].vise === 'coeur' : dansLeCoeur(e, j));
     payer(l, C.couts.sol); s.centres[j] = 0.15 + 0.7 * h();
     if (s.dessus === j) s.calme = 0, s.averti = false; // il a tenté quelque chose
-    if (!touche) { l.recharge = K.rateS; eclat(ev, j, 'rouge'); dire(ev, 'Raté', '', j === 0 ? 'rouge' : 'bleu', j); continue; }
-    if (s.dessus === j) { s.danger = 0; eclat(ev, j, 'or'); eclat(ev, o, 'rouge'); dire(ev, 'En danger !', j === 0 ? 'Tu le tiens sur le dos' : 'Dégage-toi !', j === 0 ? 'or' : 'rouge', j); continue; }
+    if (!touche) { l.recharge = K.rateS; eclat(ev, j, 'rouge'); dire(ev, 'Raté', '', tonDe(j, 'rouge', 'bleu'), j); continue; }
+    if (s.dessus === j) { s.danger = 0; eclat(ev, j, 'or'); eclat(ev, o, 'rouge'); dire(ev, 'En danger !', vu(j, 'Tu le tiens sur le dos', 'Dégage-toi !'), tonDe(j, 'or', 'rouge'), j); continue; }
     if (s.danger !== null) { if (finDanger(e, ev, h, false)) return; continue; }
     if (coeur) {
       // Le renversement : il passe dessus ; les places s'échangent.
@@ -741,7 +759,7 @@ function pasSolFolk(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande
   // Celui du dessus doit travailler : sans rien tenter, un avertissement, puis 1 point pour l'autre.
   if (s.danger !== null) return;
   s.calme += dt;
-  if (!s.averti && s.calme >= FK.solPassif.avertiS) { s.averti = true; dire(ev, 'Passivité', s.dessus === 0 ? 'Bascule-le !' : 'Il doit travailler', s.dessus === 0 ? 'rouge' : 'bleu', s.dessus); }
+  if (!s.averti && s.calme >= FK.solPassif.avertiS) { s.averti = true; dire(ev, 'Passivité', vu(s.dessus, 'Bascule-le !', 'Il doit travailler'), tonDe(s.dessus, 'rouge', 'bleu'), s.dessus); }
   else if (s.averti && s.calme >= FK.solPassif.avertiS + FK.solPassif.pointS) { s.calme = 0; s.averti = false; marquer(e, ev, autre(s.dessus), FK.points.passivite, 'Passivité'); victoire(e, ev); }
 }
 
@@ -771,9 +789,9 @@ function pasSolReflexe(e: EtatTapis, dt: number, cmds: readonly [Commande, Comma
     if (s.pont! >= SB.pontS || s.danger >= SB.dangerMaxS) {
       const sorti = s.pont! >= SB.pontS; s.danger = null; s.fleches = undefined; s.tenu = 0; s.pont = 0; s.sansAction = 0; for (const l of e.l) l.recharge = 0.5;
       if (sorti) eclat(ev, dessous, 'bleu');
-      dire(ev, 'Dégagé !', sorti ? '' : 'L’arbitre arrête la mise en danger', dessous === 0 ? 'or' : 'bleu', dessous); replacer(e, ev, true); return;
+      dire(ev, 'Dégagé !', sorti ? '' : 'L’arbitre arrête la mise en danger', tonDe(dessous, 'or', 'bleu'), dessous); replacer(e, ev, true); return;
     }
-    if (s.tenu >= SB.tombeS) { dire(ev, 'Tombé !', '', 'or', dessus); finir(e, ev, dessus, 'tombe'); }
+    if (s.tenu >= SB.tombeS) { dire(ev, 'Tombé !', '', tonDe(dessus, 'or', 'rouge'), dessus); finir(e, ev, dessus, 'tombe'); }
     return;
   }
   // Les demandes : une attaque ou une préparation part avec son élan ; une défense est notée sur l'attaque en cours.
@@ -786,7 +804,7 @@ function pasSolReflexe(e: EtatTapis, dt: number, cmds: readonly [Commande, Comma
     const sien = lui.geste;
     if (sien && PARADES_SOL[sien.id]) { if (!sien.reaction) sien.reaction = { id, part: sien.age / sien.duree }; continue; }
     // Il feintait : on a mordu.
-    if (sien?.id === 'sol-feinte' || lui.feinteS < C.defense.mordS) { lui.geste = null; lui.feinteS = Infinity; perdre(l, SB.feinte.equilibre); l.ouvert = SB.feinte.ouvertS; l.ouvertPar = 'feinte'; l.fige = SB.videS; eclat(ev, o, 'or'); eclat(ev, j, 'rouge'); dire(ev, 'Feinte !', j === 0 ? 'Tu as mordu' : 'Il a mordu : pars !', j === 0 ? 'rouge' : 'or', o); continue; }
+    if (sien?.id === 'sol-feinte' || lui.feinteS < C.defense.mordS) { lui.geste = null; lui.feinteS = Infinity; perdre(l, SB.feinte.equilibre); l.ouvert = SB.feinte.ouvertS; l.ouvertPar = 'feinte'; l.fige = SB.videS; eclat(ev, o, 'or'); eclat(ev, j, 'rouge'); dire(ev, 'Feinte !', vu(j, 'Tu as mordu', 'Il a mordu : pars !'), tonDe(j, 'rouge', 'or'), o); continue; }
     perdre(l, SB.videEquilibre);
   }
   // Les gestes avancent ; au bout de l'élan, ils se décident.
@@ -799,8 +817,8 @@ function pasSolReflexe(e: EtatTapis, dt: number, cmds: readonly [Commande, Comma
     if (g.id === 'sol-feinte') { l.feinteS = 0; continue; }
     if (g.id === 'sol-pression') {
       const p = borne((SB.pression.chance * effet(l) * e.atouts[j].attaque) / e.atouts[o].defense, 0.05, 0.95);
-      if (h() < p) { perdre(lui, SB.pression.equilibre); lui.fige = Math.max(lui.fige, SB.pression.figeS); lui.geste = null; eclat(ev, j, 'or'); eclat(ev, o, 'rouge'); dire(ev, 'Pression', j === 0 ? 'Sa barre baisse : Bascule !' : 'Il t’écrase', j === 0 ? 'or' : 'rouge', j); }
-      else { eclat(ev, j, 'rouge'); dire(ev, 'Raté', '', j === 0 ? 'rouge' : 'bleu', j); }
+      if (h() < p) { perdre(lui, SB.pression.equilibre); lui.fige = Math.max(lui.fige, SB.pression.figeS); lui.geste = null; eclat(ev, j, 'or'); eclat(ev, o, 'rouge'); dire(ev, 'Pression', vu(j, 'Sa barre baisse : Bascule !', 'Il t’écrase'), tonDe(j, 'or', 'rouge'), j); }
+      else { eclat(ev, j, 'rouge'); dire(ev, 'Raté', '', tonDe(j, 'rouge', 'bleu'), j); }
       continue;
     }
     // Une attaque au sol : elle passe si l'autre ne l'a pas défendue (à la main : le bon bouton dans la fenêtre du signal).
@@ -808,16 +826,16 @@ function pasSolReflexe(e: EtatTapis, dt: number, cmds: readonly [Commande, Comma
     const defendu = e.manuel[o] ? !!r && r.id === P.id && r.part >= 1 - fen : h() < chanceDefenseAuto(e, o);
     if (defendu) {
       l.ouvert = SB.puniS; l.ouvertPar = null; l.repli = SB.puniS; perdre(l, C.equilibre.bloquee); eclat(ev, o, 'bleu'); eclat(ev, j, 'rouge');
-      dire(ev, SB.noms[P.id], j === 0 ? `Ton ${nom} est arrêté` : 'Défendu', o === 0 ? 'or' : 'bleu', o); continue;
+      dire(ev, SB.noms[P.id], vu(j, `Ton ${nom} est arrêté`, 'Défendu'), tonDe(o, 'or', 'bleu'), o); continue;
     }
-    if (e.manuel[o]) dire(ev, r && r.id === P.id ? 'Trop tôt' : r ? 'Mauvais bouton' : `Pas de ${SB.noms[P.id].toLowerCase()}`, `Contre ${nom === 'Échapper' ? 'son Échappée' : nom === 'Switch' ? 'son Switch' : 'sa Bascule'} : ${SB.noms[P.id]} au signal`, 'rouge', o);
+    if (e.manuel[o]) dire(ev, r && r.id === P.id ? 'Trop tôt' : r ? 'Mauvais bouton' : `Pas de ${SB.noms[P.id].toLowerCase()}`, aLui(e, o, `Contre ${nom === 'Échapper' ? 'son Échappée' : nom === 'Switch' ? 'son Switch' : 'sa Bascule'} : ${SB.noms[P.id]} au signal`), tonDe(o, 'rouge', 'bleu'), o);
     lui.geste = null; lui.ouvert = 0; lui.ouvertPar = null;
-    if (g.id === 'sol-echapper') { eclat(ev, j, 'or'); dire(ev, 'Échappé !', j === 0 ? 'Tu t’es relevé' : 'Il s’est relevé', j === 0 ? 'or' : 'bleu', j); perdre(lui, C.equilibre.relever); debout(e, ev); return; }
+    if (g.id === 'sol-echapper') { eclat(ev, j, 'or'); dire(ev, 'Échappé !', vu(j, 'Tu t’es relevé', 'Il s’est relevé'), tonDe(j, 'or', 'bleu'), j); perdre(lui, C.equilibre.relever); debout(e, ev); return; }
     if (g.id === 'sol-switch') { s.dessus = j; s.inverse = !s.inverse; s.depuis = s.age; marquer(e, ev, j, SB.points.switch, 'Switch'); if (victoire(e, ev)) return; continue; }
     // La Bascule : sur le dos, 2 points, puis le tombé à la flèche.
     marquer(e, ev, j, SB.points.bascule, 'Bascule'); if (victoire(e, ev)) return;
     s.danger = 0; s.tenu = 0; s.pont = 0; s.fleches = [flecheAuHasard(h), flecheAuHasard(h)]; s.flecheDans = SB.flecheS; for (const x of e.l) x.geste = null;
-    dire(ev, 'Sur le dos !', j === 0 ? 'Tiens-le : suis ta flèche' : 'Le pont : suis ta flèche', j === 0 ? 'or' : 'rouge', j); return;
+    dire(ev, 'Sur le dos !', vu(j, 'Tiens-le : suis ta flèche', 'Le pont : suis ta flèche'), tonDe(j, 'or', 'rouge'), j); return;
   }
   if (e.phase === 'sol' && s.sansAction >= SB.maxS) { dire(ev, 'Debout !', 'L’arbitre relève les lutteurs'); replacer(e, ev, true); }
 }
@@ -831,17 +849,17 @@ function pasSol(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande], h
   if (s.roule > 0) { s.roule -= dt; if (s.roule <= 0 && s.retournements >= K.retournementsMax) { dire(ev, 'Debout !', 'L’arbitre relève les lutteurs'); replacer(e, ev, true); } return; }
   for (const j of [0, 1] as Qui[]) {
     if (cmds[j].geste !== 'sol' || !peutLancer(e, j, 'sol') || e.phase !== 'sol') continue;
-    const l = e.l[j], o = autre(j), dessus = s.dessus === j, touche = dansLaZone(e, j);
+    const l = e.l[j], o = autre(j), dessus = s.dessus === j, touche = cmds[j].vise ? cmds[j].vise !== 'hors' : dansLaZone(e, j);
     payer(l, C.couts.sol); s.centres[j] = 0.15 + 0.7 * h(); // la zone change de place à chaque essai
-    if (!touche) { l.recharge = K.rateS; eclat(ev, j, 'rouge'); dire(ev, 'Raté', '', j === 0 ? 'rouge' : 'bleu', j); continue; }
+    if (!touche) { l.recharge = K.rateS; eclat(ev, j, 'rouge'); dire(ev, 'Raté', '', tonDe(j, 'rouge', 'bleu'), j); continue; }
     if (dessus) {
       s.retournements++; s.roule = K.rouleS; l.recharge = K.rouleS; monter(l, C.grande.retournement);
       marquer(e, ev, j, C.points.retournement, 'Retournement');
       if (victoire(e, ev)) return;
-      if (zoneEndurance(e.l[o].endurance) === 'rouge' && h() < K.tombe) { dire(ev, 'Tombé !', '', 'or', j); finir(e, ev, j, 'tombe'); return; }
+      if (zoneEndurance(e.l[o].endurance) === 'rouge' && h() < K.tombe) { dire(ev, 'Tombé !', '', tonDe(j, 'or', 'rouge'), j); finir(e, ev, j, 'tombe'); return; }
       return;
     }
-    eclat(ev, j, 'or'); dire(ev, 'Debout !', j === 0 ? 'Tu t’es relevé' : 'Il s’est relevé', j === 0 ? 'or' : 'bleu', j); perdre(e.l[o], C.equilibre.relever); debout(e, ev); return;
+    eclat(ev, j, 'or'); dire(ev, 'Debout !', vu(j, 'Tu t’es relevé', 'Il s’est relevé'), tonDe(j, 'or', 'bleu'), j); perdre(e.l[o], C.equilibre.relever); debout(e, ev); return;
   }
   if (s.age >= K.maxS) { dire(ev, 'Debout !', 'L’arbitre relève les lutteurs'); replacer(e, ev, true); }
 }
@@ -862,7 +880,7 @@ function pasReplace(e: EtatTapis, dt: number, h: Hasard, ev: Evenement[]) {
   if (r.signal > 0) return;
   for (const l of e.l) { l.equilibre = Math.max(l.equilibre, C.equilibre.max * 0.6); l.fige = 0; l.recharge = 0; l.ouvert = 0; l.ouvertPar = null; l.dos = false; l.allure = 0; }
   // Folkstyle : la période commence au sol, dans la position choisie.
-  if (r.sol !== null) { e.phase = 'sol'; e.replace = null; e.sol = solNeuf(r.sol, h, null, true); for (const l of e.l) l.recharge = 0.5; dire(ev, 'Luttez !', r.sol === 0 ? 'Tu es dessus' : 'Tu es dessous', 'or'); return; }
+  if (r.sol !== null) { e.phase = 'sol'; e.replace = null; e.sol = solNeuf(r.sol, h, null, true); for (const l of e.l) l.recharge = 0.5; dire(ev, 'Luttez !', vu(r.sol, 'Tu es dessus', 'Tu es dessous'), 'or'); return; }
   e.phase = 'debout'; e.replace = null; dire(ev, 'Luttez !', '', 'or');
 }
 
@@ -871,18 +889,18 @@ function pasChoix(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande],
   const c = e.choix!, g = cmds[c.qui].geste, position = POSITIONS.find((x) => g === `choix-${x}`);
   c.age += dt;
   if (!position) return;
-  dire(ev, position === 'debout' ? 'Debout' : position === 'dessus' ? 'Dessus' : 'Dessous', c.qui === 0 ? 'Ton choix' : 'Son choix', c.qui === 0 ? 'or' : 'bleu');
+  dire(ev, position === 'debout' ? 'Debout' : position === 'dessus' ? 'Dessus' : 'Dessous', vu(c.qui, 'Ton choix', 'Son choix'), tonDe(c.qui, 'or', 'bleu'));
   replacer(e, ev, false, position === 'debout' ? null : position === 'dessus' ? c.qui : autre(c.qui));
 }
 /** Folkstyle : la fin d'une période. Une mise en danger en cours compte pour ce qui a été tenu ; un tirage au sort dit qui choisit sa
  *  position en 2e période, l'autre choisit en 3e. Après la 3e : le point du temps de contrôle, puis la mort subite à égalité. */
 function finDePeriodeFolk(e: EtatTapis, ev: Evenement[], h: Hasard) {
   if (e.sol?.danger != null) { const n = pointsDanger(e.sol.danger); e.sol.danger = null; if (n) { marquer(e, ev, e.sol.dessus, n, 'Mise en danger'); if (victoire(e, ev)) return; } }
-  if (e.periode < FK.periodesS.length) {
-    e.periode++; e.temps = FK.periodesS[e.periode - 1];
+  if (e.periode < periodesDuCombat(e).length) {
+    e.periode++; e.temps = periodesDuCombat(e)[e.periode - 1];
     for (const l of e.l) { l.calme = 0; l.averti = false; }
     const qui: Qui = e.choisi === null ? (h() < 0.5 ? 0 : 1) : autre(e.choisi);
-    dire(ev, `${e.periode}e période`, e.choisi === null ? (qui === 0 ? 'Tirage au sort : tu choisis ta position' : 'Tirage au sort : il choisit sa position') : qui === 0 ? 'À toi de choisir ta position' : 'À lui de choisir sa position', 'or');
+    dire(ev, `${e.periode}e période`, e.choisi === null ? (vu(qui, 'Tirage au sort : tu choisis ta position', 'Tirage au sort : il choisit sa position')) : vu(qui, 'À toi de choisir ta position', 'À lui de choisir sa position'), 'or');
     e.choisi ??= qui; e.phase = 'choix'; e.choix = { qui, age: 0 }; e.scene = null; e.sol = null; repos(e); return;
   }
   // Le temps de contrôle : 1 point à celui qui est resté dessus `controleS` secondes de plus que l'autre.
@@ -905,7 +923,7 @@ function finDePeriode(e: EtatTapis, ev: Evenement[], h: Hasard, duSol = e.phase 
     if (e.orPoint) return gagnerPeriode(e, ev, e.l[0].endurance >= e.l[1].endurance ? 0 : 1);
     e.orPoint = true; e.temps = RX.orS; dire(ev, 'Point en or', 'Le premier qui marque gagne la période', 'or'); return replacer(e, ev, duSol);
   }
-  const P = periodesDe(e.mode);
+  const P = periodesDuCombat(e);
   if (e.periode < P.length) {
     e.periode++; e.temps = P[e.periode - 1];
     for (const l of e.l) { l.calme = 0; l.averti = false; }

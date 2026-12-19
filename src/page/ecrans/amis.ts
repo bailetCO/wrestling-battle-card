@@ -9,6 +9,7 @@ import { coachDe, monBonusEquipe } from '../mon-equipe';
 import { ID_PERSONNAGE, fichePersonnage } from '../personnage';
 import { sonFin } from '../son';
 import { chargementAvantCombat } from '../chargement';
+import { montrerAvantMatch } from './avant-match';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 // Combat entre amis (en ligne).
 
@@ -23,9 +24,8 @@ import { noterFinCombat } from './avis';
 import { noterParcours, noterStatsCombat } from './stats';
 import { ADRESSE_PUBLIQUE, Duel, RELAIS, codeValide, nouveauCode, salleLocale, salleRelais, type ModeSalle, type Presence, type Role, type Salle, type Vue } from '../enligne';
 import { ICONE } from '../textes';
-import { estAdmin } from '../dev';
-import { codeTapisValide, nouveauCodeTapis } from '../tapis-fil';
-import { ouvrirSalleTapis } from './tapis-ligne';
+import { codeTapisValide } from '../tapis-fil';
+import { ecranSalonTapisLibre, ouvrirSalleTapisLibre } from './tapis-libre-ligne';
 import { NOM_RARETE, activerReflets } from '../carte';
 import { MAX_RECOMPENSES_EN_LIGNE, consoler, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe, objetsDe } from '../collection';
 import { noterAmi } from '../club';
@@ -139,22 +139,22 @@ export function ecranAmis(message = '') {
         <p class="note">${texteBoostersDuJour(S.collection, { type: 'classe' })}</p>
         <button class="principal" data-chercher>Lancer la recherche</button>
       </section>
+      <section class="bloc tapis-deux">
+        <h2>${echap(TD.titre)}</h2>
+        <p>${echap(TD.texte)}</p>
+        <button class="principal" data-tapis-deux>${echap(TD.bouton)}</button>
+      </section>
       <section class="bloc">
-        <h2>Créer une salle</h2>
+        <h2>${echap(TD.cartes)}</h2>
         <p>Entre amis : pour le plaisir et les récompenses, sans points de classement. Choisis comment vous jouez :</p>
         ${reglagesStyle('ligne', 'normal', 'periodes', [['periodes', '3 périodes', 'Le combat complet'], ['rapide', 'Rapide', 'Une période, sans booster'], ['infinie', 'Infinie', 'Jusqu\'au tombé, sans booster']])}
         <button class="principal" data-creer="collection">Avec nos collections<small>Vos cartes fusionnées · 2 boosters et 2 médailles par victoire</small></button>
         <button class="secondaire" data-creer="base">Cartes de base<small>Toutes les cartes, sans fusion · 2 médailles par victoire, pas de booster</small></button>
       </section>
-      ${estAdmin() || acces() === 'local' ? `<section class="bloc">
-        <h2>Combat au chrono sur le tapis (essai)</h2>
-        <p>Le nouveau combat en 3D, à deux. Cartes de base, pas de récompense. Seul l'administrateur voit ce bloc ; ton ami tape le code de <b>5 lettres</b> dans « Rejoindre ton ami ».</p>
-        <button class="secondaire" data-creer-tapis>Créer une salle chrono</button>
-      </section>` : ''}
       <section class="bloc">
         <h2>Rejoindre ton ami</h2>
         <form class="rejoindre">
-          <label for="code">Code de la salle (4 lettres)</label>
+          <label for="code">${echap(TD.code)}</label>
           <input id="code" name="code" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="5" placeholder="ABCD">
           <button class="principal" type="submit">Rejoindre</button>
         </form>
@@ -176,11 +176,11 @@ export function ecranAmis(message = '') {
       connecter(nouveauCode(), 'hote', b.dataset.creer === 'collection' ? 'collection' : 'base', duree === 'rapide', format === 'enchainement', duree === 'infinie');
     }),
   );
-  app.querySelector('[data-creer-tapis]')?.addEventListener('click', () => ouvrirSalleTapis(nouveauCodeTapis(), 'hote'));
+  app.querySelector('[data-tapis-deux]')?.addEventListener('click', () => ecranSalonTapisLibre(() => ecranAmis()));
   app.querySelector('form')!.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const code = (app.querySelector<HTMLInputElement>('#code')!.value || '').trim().toLowerCase();
-    if (codeTapisValide(code)) return ouvrirSalleTapis(code, 'invite'); // 5 lettres : une salle chrono (mode caché)
+    if (codeTapisValide(code)) return ouvrirSalleTapisLibre(code, 'invite'); // 5 lettres : le Tapis Libre à deux (étape 3, 19/12/2026)
     if (!codeValide(code)) return ecranAmis('Le code fait 4 lettres, sans chiffres.');
     S.adversaireInconnu = false;
     connecter(code, 'invite');
@@ -238,6 +238,9 @@ export function quitterLigne() {
   fermerFenetre();
 }
 
+/** Textes de l'écran « Combat entre amis » pour le Tapis Libre à deux (étape 3, Corentin, 19/12/2026 : tapis et cartes côte à côte). */
+const TD = R_.primeTime.tapis.entreAmis;
+
 // Écran de chargement au début d'un combat en ligne (29/11/2026) : une fois par manche, quand le
 // combat commence (pas à la reprise d'un combat déjà entamé, après un rechargement de la page).
 let enCombatLigne = false;
@@ -245,7 +248,7 @@ let enCombatLigne = false;
 export function rafraichirLigne(v: Vue) {
   S.vueLigne = v;
   if (S.mode !== 'ligne') return;
-  if (v.phase === 'combat' && !enCombatLigne && v.tours.length === 0) chargementAvantCombat();
+  if (v.phase === 'combat' && !enCombatLigne && v.tours.length === 0 && !montrerAvantMatch(v.auto)) chargementAvantCombat(); // la fiche de l'adversaire (19/12/2026)
   enCombatLigne = v.phase === 'combat';
   if (S.adversaireInconnu && (v.phase === 'combat' || v.phase === 'fin')) noterCombatSession(v.phase === 'combat');
   // Le rôle peut changer (ami revenu dans la salle avec le code) : on suit le duel.

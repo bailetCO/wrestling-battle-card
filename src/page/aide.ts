@@ -43,6 +43,35 @@ export function schemaFamilles(): string {
     </figure>`;
 }
 
+// Le caractère de chaque action (règles « Chaque action a son caractère ») : les actions concernées et leur phrase. Lu aussi
+// par le glossaire des prises (onglet « Prises » des Réglages, 19/12/2026).
+export function caracteres(): [IdAction[], string][] {
+  return [
+    [['attaque_base'], `<b>Attaque</b> (2 pts) : réussie, l'adversaire perd ${R.attaqueBase.perteEnduranceAdverse} d'endurance.`],
+    [['simple_jambe'], `<b>Simple jambe</b> (2 pts) : réussie, l'adversaire ne peut pas jouer le Matraquage au tour suivant.`],
+    [['ceinture_arriere'], `<b>Ceinture arrière</b> (${ACTIONS.ceinture_arriere.points} pts) : l'adversaire ne peut pas contrer au tour suivant, et tentative de tombé 1 fois sur ${Math.round(1 / R.ceintureArriere.chanceTombe)}.`],
+    [['bras_roule'], `<b>Bras roulé</b> (${ACTIONS.bras_roule.points} pts) : si l'adversaire est dans le rouge, +${R.brasRoule.points} points 2 fois sur 3.`],
+    [['grande_projection', 'german_suplex'], `<b>Grosses attaques</b> (1 jambe 2 jambe, German suplex) : bloquées par une défense, elles coûtent ${R.grosseAttaqueBloquee.perte} d'endurance de plus ; contrées, ${pct(R.grosseAttaqueContree)} d'endurance en moins.`],
+    [['grande_projection'], `<b>1 jambe 2 jambe</b> (${ACTIONS.grande_projection.points} pts) : +${R.unDeuxJambes.pointsSurFeinte} points si l'adversaire feinte.`],
+    [['german_suplex'], `<b>German suplex</b> (${ACTIONS.german_suplex.points} pts) : une défense ne le bloque que si le défenseur a plus d'endurance que toi. Tentative de tombé ${Math.round(R.germanSuplex.chanceTombe * 10)} fois sur 10.`],
+    [['bras_tire'], `<b>Tirade de bras</b> (2 pts) : l'attaque du tour suivant coûte ${R.brasTire.reductionCout} de moins.`],
+    [['sortie_zone'], `<b>Sortie de zone</b> (1 pt) : un contre ne la prend qu'une fois sur ${Math.round(1 / R.sortieZone.chanceContre)}. Après un Tricotage réussi, elle coûte 1 de moins.`],
+    [['tour_hanche'], `<b>Tour de hanche</b> (4 pts) : ne rate jamais si tu es plus fort que l'adversaire, et l'étourdit (${R.tourHanche.perteEnduranceAdverse} d'endurance en moins).`],
+    [['parade'], `<b>Parade</b> : ${ACTIONS.parade.points} point dès qu'elle réussit ; face à une attaque, elle la bloque et l'attaquant perd ${R.parade.perteAttaquant} d'endurance.`],
+    [['esquive'], `<b>Esquive</b> : ne fait pas récupérer, mais une attaque esquivée donne la Vision de jeu 1 fois sur ${Math.round(1 / R.esquive.chanceInitiative)}, et l'adversaire ne peut jouer ni Défense ni Parade au tour suivant.`],
+    [['sprawl'], `<b>Sprawl</b> (coût ${ACTIONS.sprawl.cout}) : bloque et marque ${ACTIONS.sprawl.points} points ; ${ACTIONS.sprawl.points + R.sprawlSurDoubleJambe} sur une Double jambe ou sur l'attaque d'un combo, mais il te coûte alors ${R.sprawlPerteEndurance} d'endurance de plus.`],
+    [['contre'], `<b>Contre</b> : réussi, l'adversaire ne peut jouer ni contre ni Relance au tour suivant.`],
+    [['relance'], `<b>Relance</b> (coût ${ACTIONS.relance.cout}) : face à une défense, marque ${R.relance.pointsSurDefense} points ; face à une attaque, ne renvoie que la moitié des points.`],
+    [['cravate'], `<b>Raffut</b> (contre) : sur une attaque aux jambes, l'attaquant perd ${R.cravate.perteEndurance} d'endurance de plus. ${Math.round(R.cravate.chanceDos * 10)} fois sur 10, tu passes dans le dos (+${R.cravate.pointsDos} points) ; 1 fois sur ${Math.round(1 / R.cravate.chanceAttaqueRatee)}, sa prochaine attaque échoue.`],
+    [['matraquage'], `<b>Matraquage</b> (coût ${ACTIONS.matraquage.cout}) : l'adversaire perd ${pct(R.matraquage.perteEndurance)} d'endurance et ${pct(R.matraquage.malusPrecision)} de précision sur ses attaques pendant ${R.matraquage.tours} tours. Il bat le Tricotage.`],
+    [['changement_niveau'], `<b>Changement de niveau</b> (feinte) : pas de bonus de points, mais il donne la Vision de jeu et ton attaque du tour suivant ne peut pas être contrée.`],
+    [['tricotage'], `<b>Tricotage</b> (feinte, coût ${ACTIONS.tricotage.cout}, pour tous) : deux réussites d'affilée marquent ${R.tricotage.points} point. Chaque réussite t'use (${R.tricotage.pertes.join(', puis ')} d'endurance) et, après un point, il coûte ${R.tricotage.surcout} de plus jusqu'à la fin de la période.`],
+    [['fuite'], `<b>Fuite stratégique</b> (gratuite, pour tous) : tu évites tout, sans marquer. Dans une même période : à la ${R.fuite.point}e, tu perds ${R.fuite.pointsPerdus} point ; à la ${R.fuite.avertissement}e, avertissement ; à la ${R.fuite.periodePerdue}e, période perdue. À la ${R.fuite.matchPerdu}e du combat : combat perdu.`],
+  ];
+}
+/** Les phrases du caractère d'une action (souvent une seule ; aucune pour les actions sans particularité). */
+export const caractereDe = (id: IdAction): string[] => caracteres().filter(([ids]) => ids.includes(id)).map(([, html]) => html);
+
 export function reglesHTML(): string {
   return `
     <section class="regle">
@@ -68,26 +97,7 @@ export function reglesHTML(): string {
     <section class="regle">
       <h2>Chaque action a son caractère</h2>
       <ul class="liste-regles">
-        <li><b>Attaque</b> (2 pts) : réussie, l'adversaire perd ${R.attaqueBase.perteEnduranceAdverse} d'endurance.</li>
-        <li><b>Simple jambe</b> (2 pts) : réussie, l'adversaire ne peut pas jouer le Matraquage au tour suivant.</li>
-        <li><b>Ceinture arrière</b> (${ACTIONS.ceinture_arriere.points} pts) : l'adversaire ne peut pas contrer au tour suivant, et tentative de tombé 1 fois sur ${Math.round(1 / R.ceintureArriere.chanceTombe)}.</li>
-        <li><b>Bras roulé</b> (${ACTIONS.bras_roule.points} pts) : si l'adversaire est dans le rouge, +${R.brasRoule.points} points 2 fois sur 3.</li>
-        <li><b>Grosses attaques</b> (1 jambe 2 jambe, German suplex) : bloquées par une défense, elles coûtent ${R.grosseAttaqueBloquee.perte} d'endurance de plus ; contrées, ${pct(R.grosseAttaqueContree)} d'endurance en moins.</li>
-        <li><b>1 jambe 2 jambe</b> (${ACTIONS.grande_projection.points} pts) : +${R.unDeuxJambes.pointsSurFeinte} points si l'adversaire feinte.</li>
-        <li><b>German suplex</b> (${ACTIONS.german_suplex.points} pts) : une défense ne le bloque que si le défenseur a plus d'endurance que toi. Tentative de tombé ${Math.round(R.germanSuplex.chanceTombe * 10)} fois sur 10.</li>
-        <li><b>Tirade de bras</b> (2 pts) : l'attaque du tour suivant coûte ${R.brasTire.reductionCout} de moins.</li>
-        <li><b>Sortie de zone</b> (1 pt) : un contre ne la prend qu'une fois sur ${Math.round(1 / R.sortieZone.chanceContre)}. Après un Tricotage réussi, elle coûte 1 de moins.</li>
-        <li><b>Tour de hanche</b> (4 pts) : ne rate jamais si tu es plus fort que l'adversaire, et l'étourdit (${R.tourHanche.perteEnduranceAdverse} d'endurance en moins).</li>
-        <li><b>Parade</b> : ${ACTIONS.parade.points} point dès qu'elle réussit ; face à une attaque, elle la bloque et l'attaquant perd ${R.parade.perteAttaquant} d'endurance.</li>
-        <li><b>Esquive</b> : ne fait pas récupérer, mais une attaque esquivée donne la Vision de jeu 1 fois sur ${Math.round(1 / R.esquive.chanceInitiative)}, et l'adversaire ne peut jouer ni Défense ni Parade au tour suivant.</li>
-        <li><b>Sprawl</b> (coût ${ACTIONS.sprawl.cout}) : bloque et marque ${ACTIONS.sprawl.points} points ; ${ACTIONS.sprawl.points + R.sprawlSurDoubleJambe} sur une Double jambe ou sur l'attaque d'un combo, mais il te coûte alors ${R.sprawlPerteEndurance} d'endurance de plus.</li>
-        <li><b>Contre</b> : réussi, l'adversaire ne peut jouer ni contre ni Relance au tour suivant.</li>
-        <li><b>Relance</b> (coût ${ACTIONS.relance.cout}) : face à une défense, marque ${R.relance.pointsSurDefense} points ; face à une attaque, ne renvoie que la moitié des points.</li>
-        <li><b>Raffut</b> (contre) : sur une attaque aux jambes, l'attaquant perd ${R.cravate.perteEndurance} d'endurance de plus. ${Math.round(R.cravate.chanceDos * 10)} fois sur 10, tu passes dans le dos (+${R.cravate.pointsDos} points) ; 1 fois sur ${Math.round(1 / R.cravate.chanceAttaqueRatee)}, sa prochaine attaque échoue.</li>
-        <li><b>Matraquage</b> (coût ${ACTIONS.matraquage.cout}) : l'adversaire perd ${pct(R.matraquage.perteEndurance)} d'endurance et ${pct(R.matraquage.malusPrecision)} de précision sur ses attaques pendant ${R.matraquage.tours} tours. Il bat le Tricotage.</li>
-        <li><b>Changement de niveau</b> (feinte) : pas de bonus de points, mais il donne la Vision de jeu et ton attaque du tour suivant ne peut pas être contrée.</li>
-        <li><b>Tricotage</b> (feinte, coût ${ACTIONS.tricotage.cout}, pour tous) : deux réussites d'affilée marquent ${R.tricotage.points} point. Chaque réussite t'use (${R.tricotage.pertes.join(', puis ')} d'endurance) et, après un point, il coûte ${R.tricotage.surcout} de plus jusqu'à la fin de la période.</li>
-        <li><b>Fuite stratégique</b> (gratuite, pour tous) : tu évites tout, sans marquer. Dans une même période : à la ${R.fuite.point}e, tu perds ${R.fuite.pointsPerdus} point ; à la ${R.fuite.avertissement}e, avertissement ; à la ${R.fuite.periodePerdue}e, période perdue. À la ${R.fuite.matchPerdu}e du combat : combat perdu.</li>
+        ${caracteres().map(([, html]) => `<li>${html}</li>`).join('\n        ')}
       </ul>
     </section>
     <section class="regle">

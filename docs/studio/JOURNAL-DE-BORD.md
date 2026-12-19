@@ -1923,3 +1923,189 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   de l'arbitre provisoire) et y revient. Un tombé pendant un essai ne finit rien : on recommence à la même place. Le glossaire ne
   couvre pas encore la Provocation.
 
+### 18/12/2026 — Mon lutteur, étape 2 : le casier
+- QCM : le Vestiaire du monde ouvre Mon lutteur (un seul casier dans le jeu) ; les favoris sont rangés en premier.
+- Le casier du Vestiaire était une fenêtre à part (monde.ts, `fenetreTenues`) : remplacée par l'ouverture de Mon lutteur,
+  avec un « Retour au Vestiaire » qui s'efface si le joueur part autrement (écoute `hashchange`).
+- Un objet du casier est devenu un cadre qui tient deux boutons (mettre, étoile) : un bouton dans un bouton n'est pas permis.
+
+### 18/12/2026 — Mon lutteur, étape 3 : l'aperçu 3D en direct
+- Réutilisé : le moteur de l'hologramme du combat BD (chargement des modèles, pantins et poses) ; nouveau module à un seul
+  lutteur, `src/monde/apercu-lutteur.ts`, exporté par scene.ts pour être publié dans monde.js.
+- **Technique** : l'écran se redessine à chaque touche (innerHTML) ; la toile 3D vit dans un support déplacé d'un affichage
+  à l'autre, pour ne pas recharger le modèle ; elle s'arrête à la sortie (écoute `hashchange`).
+- Photo du robot : les bascules en bas cachaient les pieds en mode Entier ; remontées en haut de la scène.
+
+### 18/12/2026 — Mon lutteur, étape 4 : essai de couleurs, mis de côté
+- Les modèles Meshy du joueur n'ont qu'un matériau et une texture : pas de pièce « singlet » ou « chaussures ». Essai :
+  ranger chaque pixel de la texture dans une zone d'après sa couleur, puis le repeindre en gardant les ombres. Rendus du
+  robot sur le vrai lutteur 3D, montrés en maquette avant toute interface.
+- Corentin préfère attendre des modèles faits pour ça (pièces séparées). **Compétence** : prototyper sur le vrai rendu et
+  montrer les limites (2D inchangée, teint discret, selon la tenue) avant de construire l'écran a évité un réglage décevant.
+- L'essai reste sur `claude/mon-lutteur-etape-4` (non fusionné) ; à reprendre quand les modèles à pièces séparées existeront.
+
+
+
+- **Le Réflexe dans le Nexus (18/12, demande de Corentin)** : troisième mode du stand du Tapis Libre, cité dans sa fiche et par Darius.
+  Règle nouvelle de la fiche d'un stand : au-delà de trois modes, ils passent en menu glissant (deux visibles et le bord du suivant,
+  `modesGlissants`, `.nx-glisse`). Aucun stand n'a encore quatre modes : la règle est testée, pas encore vue en jeu. Fichiers du Nexus
+  touchés à sa demande (`config.ts` stand et phrase de Darius, `nexus.ts`, `nexus-fiche.ts`, `nexus.css`, `monde.ts` une ligne).
+
+### 18/12/2026 — Menu glissant des stands : deux modes entiers, rien qui dépasse (session Tapis Libre)
+- Corentin, sur photo : les modes restent sur une seule ligne et un mode n'apparaît que s'il est dans la partie affichée ; on fait
+  défiler pour les autres. Le « bord du troisième » qui dépassait est retiré : chaque mode prend la moitié de la ligne (`nexus.css`).
+- Vérifié sur une photo d'essai avec cinq modes fictifs (deux entiers, puis les suivants en glissant). Pas vu sur un vrai iPhone.
+
+### 18/12/2026 — Retours iPhone de Corentin (lot du soir)
+- Fusion : les filtres ne cachaient rien. Le code met l'attribut `hidden` sur les cartes, mais `.fusion-ligne` a
+  `display: grid`, qui l'emporte sur `hidden`. **Leçon** : un élément caché par `hidden` qui a son propre `display` doit
+  avoir sa règle `[hidden] { display: none; }` (déjà fait pour d'autres blocs).
+- Collection : Mon équipe passe derrière un lien « Mon équipe ▸ » (elle sert au coach et au Tournoi par équipe : on ne la
+  supprime pas). Dans le monde et le Hall, rien ne change.
+- Demandes à suivre (QCM) : combat de cartes sur une seule page, avec le bouton d'action coupé en deux (base / ★ spéciale) ;
+  mode histoire en chemin sur deux colonnes ; refonte « une page » de chaque écran ; Mon lutteur étape 5 côté Mon lutteur
+  seulement (le branchement dans le Tapis Libre est demandé à sa discussion).
+
+### 19/12/2026 — Mode histoire en chemin
+- Maquette faite sur la vraie version de l'écran ; Corentin a corrigé le sens : le chemin part **en haut** à gauche et
+  descend (j'avais lu « de bas en haut »). **Leçon** : quand un sens de lecture est décrit, le dessiner en une ligne dans la
+  question (« 1 en haut à gauche → 2 → ↓ 3… ») avant de coder, plutôt que de choisir.
+
+### 19/12/2026 — Refonte « une page » : règles et deux premiers écrans
+- Retour de Corentin : tout est à l'horizontale, mais il faut défiler partout. Règles posées (guide § 10) et validées sur la
+  Carrière et le Classement.
+- **Pièges retrouvés** : une règle `:not(a):not(b)` pèse plus lourd qu'elle n'en a l'air (chaque `:not` compte) ; la mettre
+  dans `:where()` quand elle sert de valeur par défaut. Des colonnes qui doivent défiler séparément ont besoin d'un
+  conteneur chacune (ajouté dans le HTML du Classement : `.cl-centre`, `.cl-cote`).
+
+
+### 19/12/2026 — Une page, lot 2 : Entraînement, Quêtes du jour, Pass
+- **Fait** : les trois écrans tiennent sans défiler sur 932×430, 667×375 et téléphone debout (robot : hauteur du `<main>`
+  et photos, y compris avec un joueur avancé qui a toutes les options de l'Entraînement).
+- **Appris** : une requête `@container` ne s'applique pas à l'élément conteneur lui-même, seulement à ses enfants. Pour
+  régler les colonnes du `<main>` selon sa taille, utiliser des pourcentages (`min(270px, 30%)`) ; garder `@container`
+  pour ce qui est dedans. Une colonne alignée en bas (`align-content: end`) rogne le haut quand elle déborde : écrire
+  `safe end`. Avec le texte des quêtes tiré au hasard (certaines font 4 lignes), tester plusieurs tirages.
+
+### 19/12/2026 — Entraînement à plusieurs styles (étape 1)
+- **Fait** : l'Entraînement propose 5 styles (cartes, lutte libre, Folkstyle, Réflexe, plage) avec leurs réglages, l'essentiel des
+  règles et les règles complètes ; les combats 3D partent sans leur carte d'accueil (`direct` dans le Tapis Libre, `niveauFixe`
+  pour la plage). Réglages retenus dans la sauvegarde (`entrainement`, src/moteur/entrainement-styles.ts).
+- **Appris** : `--pt-ligne` est le vert « en ligne », pas une couleur de bordure : pour un trait discret, `#2a3348`. Les
+  règles complètes du Tapis Libre sont lues dans son propre gabarit (DOMParser) plutôt que recopiées : un seul texte à tenir.
+- **Reste (étape 2)** : durée et périodes réglables pour les combats 3D (le moteur les prend aujourd'hui dans la config),
+  conseils du coach aux cartes, signal ralenti au Réflexe, choix d'un coach du Nexus comme adversaire sur le tapis.
+
+### 19/12/2026 — Entraînement, étape 2 : durées, adversaires du tapis, aides
+- **Fait** : durée réglable des combats 3D (`periodesS` dans l'état du Tapis Libre, `dureeS` dans le duel de plage, les durées
+  officielles restent dans la config), adversaire du tapis parmi les coachs du Nexus, « Conseils du coach » aux cartes
+  (src/moteur/conseil-coach.ts : le choix de l'ordinateur Fort, hasard tiré du numéro du tour pour qu'il ne bouge pas) et
+  « Signal ralenti » au Réflexe (fenêtre de défense du joueur seul × 1,6). Vérifié au robot : conseil affiché, sprint d'1 min
+  contre Kaï_Sprawl.
+- **Appris** : un réglage qui doit suivre un combat se pose *avant* `lancer()` (drapeau `S.conseilsAVenir`, repris à la
+  création de la partie), pas après : le premier affichage du combat a lieu pendant `lancer()`. Et le test « pas de $ affiché »
+  attrape aussi `$1` dans un remplacement d'expression régulière : passer une fonction.
+
+### 19/12/2026 — Une page : Tournois
+- **Fait** : individuel et par équipe côte à côte, l'illustration des tournois en fond de carte, podium à plat, boutons en bas.
+- **Piège retrouvé** : la règle « panneau » des blocs (`.pt-ancien .bloc:not(...)` × 7) pèse plus que tout fond posé ensuite ;
+  ajouter la classe à sa liste de `:not()` (`tn-carte`) plutôt que d'empiler les sélecteurs.
+
+### 19/12/2026 — Une page : Collection
+- **Fait** : séries en colonne à gauche (avec « Mon équipe » et le tri), cartes à droite dans une zone qui défile seule ;
+  la position de cette zone est gardée quand l'écran se redessine (`rafraichirSurPlace`).
+- **Astuce** : les deux zones (`.col-nav`, `.col-contenu`) sont en `display: contents` hors de ce mode (monde, mode
+  « utiliser une carte ») : l'ancienne mise en page reste intacte sans dupliquer le HTML.
+
+### 19/12/2026 — Une page, lot 4 : Fusion, Club, Saison, Social, Profil, Règles (fin de la refonte)
+- **Fait** : tous les écrans de la liste tiennent dans l'écran couché (932×430 et 667×375 vérifiés au robot). Seules les longues
+  listes défilent dans leur zone (cartes de la Fusion, rubriques longues du Profil, blocs du Social).
+- **Appris** : un `sed -n` sur une variable vide attend l'entrée standard et bloque la commande : toujours vérifier que le
+  fichier trouvé existe avant de le lire. `column-count` dans une zone de hauteur fixe déborde *de côté* : préférer une grille
+  avec des cases qui s'étendent sur deux rangées. Le Profil, trop long (3 750 px), a été rangé en rubriques plutôt que serré.
+
+### 19/12/2026 — Mon lutteur, étape 5 : les célébrations
+- **Fait** : choisir sa célébration (ou « à tour de rôle ») et l'essayer en 3D. « Essayer » réutilise le lecteur de prises
+  (`lancerClip`, qui sait montrer un lutteur seul) plutôt que l'aperçu de Mon lutteur : les clips de victoire sont faits
+  pour le squelette des lutteurs 3D. `lancerClip` est désormais exporté par scene.ts (monde.js).
+- **Reste** : le branchement côté Tapis Libre (passer `S.collection.celebration` à `demarrerTapisLibre`), signalé à sa discussion.
+
+### 19/12/2026 — Mon lutteur, étape 6 : piste, boutique de la semaine, fin du pass
+- **Fait** (QCM de Corentin : « les deux », « vendre l'existant », fin du pass dans Mon lutteur et sur la tuile) : onglet Piste,
+  onglet Boutique (une tenue non gagnée par semaine, jusqu'au dimanche), bandeau de fin du pass, tuile Boutique du menu.
+- **À savoir** : le pass n'a pas de tuile dans le menu Prime Time ; sa fin est donc écrite sur la tuile Boutique. Avec 3 tenues,
+  la boutique s'épuise vite : elle attend de nouveaux objets (la piste par niveau aussi).
+### 19/12/2026 — Tapis Libre : la célébration choisie dans Mon lutteur (session Tapis Libre)
+- Branchement demandé par la discussion « Mon lutteur » (étape 5) : `S.collection.celebration` passe à l'option `celebration` du
+  Tapis Libre. Elle est jouée à la victoire du joueur (à la place du geste au hasard) et par le bouton Provocation. Sans choix :
+  comportement d'avant. Un test le garde. Pas vu sur un vrai iPhone.
+
+### 19/12/2026 — Mon lutteur, étape 7 : profil, tag et couleurs de Mon Club
+- **Fait** (QCM de Corentin) : tag de Mon Club (3 à 5 lettres, une fois par semaine, gros mots refusés), 2 couleurs, badge
+  partout (Mon lutteur, profil, menu, licence du Tapis Libre, Mon Club, classements) ; la carte Personnage devient l'onglet
+  Profil de Mon lutteur (son écran découpé en `contenuPersonnage()` + `brancherPersonnage()`, l'ancien écran y renvoie).
+- **Serveur** : les règles Firestore acceptent `tag` et `tagCouleurs` (fonction `tagClub()`) ; tant qu'elles ne sont pas
+  publiées (le soir), le classement réessaie sans le tag : rien ne casse, le tag apparaît chez les autres après la publication.
+- **À vérifier sur iPhone** : l'aperçu 3D de Mon lutteur paraît parfois couché ou en plein saut sur les photos du robot
+  (rendu logiciel) : à regarder en vrai.
+
+### 19/12/2026 — Ajouts Prime Time, paire 1 : fin de combat et fiche d'avant-match
+- **Organisation** : deux chantiers en parallèle sans conflit. Un sous-agent (copie séparée du dépôt) a fait la fiche
+  d'avant-match dans ses propres fichiers (src/moteur/avant-match.ts, src/page/ecrans/avant-match.ts, src/page/avant-match.css,
+  un bloc `avantMatch` à un endroit précis de config.ts, une ligne dans combat.ts et amis.ts) ; pendant ce temps, la fin de
+  combat ici (fin.ts, prime-time.css). Fusion sans conflit. À refaire : donner à l'agent des emplacements distincts dans config.ts.
+- **Astuce du sous-agent** : la fiche remplace l'écran de chargement des 3 s qui existait déjà ; le combat est prêt dessous.
+- **Pas couvert** : les duels de tournoi (tournois, Championnat, Noël) ne passent pas par `lancer()`.
+
+### 19/12/2026 — Ajouts Prime Time, paire 2 : réglages en onglets et classement enrichi
+- **Organisation** : le sous-agent a fait l'écran Réglages (nouveaux fichiers, bloc `reglagesEcran` à un endroit distinct de
+  config.ts) pendant que le classement se faisait ici ; fusion sans conflit. Leçon de la paire 1 appliquée.
+- **Erreur évitée** : 2 tests « en échec » venaient de deux suites de tests lancées en même temps (l'agent et moi) ; relancée
+  seule, la suite passe entière. Ne pas lancer la suite complète pendant qu'un agent teste.
+- **Point fragile** : les victoires–défaites ont besoin des règles du serveur (publication du soir) ; avant, l'envoi repart sans.
+- **À valider par Corentin** : le fond `entrainement.webp` derrière la fiche de l'onglet Prises.
+
+### 19/12/2026 — Ajouts Prime Time, paire 3 : compte (connexions liées, suppression sûre)
+- **Ordre de la suppression** : sauvegarde en ligne d'abord, compte de connexion ensuite ; un échec au milieu ne laisse jamais
+  un compte vide sans sauvegarde ni l'inverse sans retour possible. La règle `allow delete` des comptes existait déjà.
+- **Point fragile** : le robot ne sait pas se connecter (Firebase bloqué ici) ; la fenêtre n'a pas été photographiée. À tester
+  par Corentin sur un compte d'essai, jamais sur son vrai compte. Les lignes déjà publiées dans les classements restent sur le serveur.
+
+### 19/12/2026 — Tapis Libre à deux, en ligne : étape 1, le moteur sans écran (session Tapis Libre)
+- Fait : `src/moteur/tapis-libre-ligne.ts` (hôte, invité, miroir, messages vérifiés champ par champ), sur le modèle de
+  `tapis-ligne.ts` sans le modifier. 16 tests simulent les deux téléphones avec retard et messages perdus (combats entiers dans
+  les trois styles, coupures, revanche, messages falsifiés).
+- Appris : les annonces du moteur étaient écrites du point de vue du lutteur 0 (« Tu… », couleur or ou rouge). Pour l'invité,
+  chaque annonce porte maintenant sa version « vue par l'autre » (`ton1`, `texte1`, `sous1`, posés par `tonDe` et `vu`). Toute
+  nouvelle annonce qui dit « Tu » doit passer par `vu(…)`, sinon l'invité lira la phrase de l'autre.
+- Erreur évitée de justesse : un remplacement automatique a cassé deux lignes (`s.dessus`, `c.qui`) ; le contrôle des types l'a
+  vu tout de suite. Après un remplacement en masse : types, puis les tests du fichier, avant d'aller plus loin.
+- Point fragile : le retard du réseau en Réflexe (fenêtre de défense de l'invité allongée du retard mesuré, 0,45 s au plus) est
+  réglé sur simulation seulement. À vérifier sur deux vrais téléphones à l'étape 2.
+
+### 19/12/2026 — Tapis Libre à deux, en ligne : étape 2, la salle (session Tapis Libre)
+- Fait : le salon « Entre amis » (créer une salle avec son style, ou rejoindre par un code de 5 lettres), l'attente, le tapis à
+  deux (`src/page/ecrans/tapis-libre-ligne.ts`), le branchement de l'écran de combat sur un « meneur » (`o.ligne` dans
+  `src/page/tapis-libre/jeu.ts`) : les boutons partent par leur nom (`appuyer`), l'écran ne fait plus tourner les règles.
+  La carte « Entre amis » de #tapis est ouverte à tous. Le départ attend que les deux scènes 3D soient chargées.
+- Essayé : deux navigateurs séparés reliés par le fil du robot (réseau bloqué, seul localhost passe) : salon, code, compte à
+  rebours 3-2-1, déplacement et attaque de l'invité vus des deux côtés, fin, revanche, départ par la pause. Aucune erreur.
+- Appris : deux onglets du même navigateur ne peuvent pas servir d'essai (le jeu affiche « Reprendre ici » sur le second) ; il
+  faut deux navigateurs séparés et le fil du robot (`window.__filEnvoyer` / `__filRecu`), accepté sur localhost.
+- Pas essayé : les vrais relais publics (bloqués ici) ni deux vrais téléphones. Le retard réel du réseau, surtout en Réflexe et
+  sur la jauge du sol, reste à juger sur deux iPhone.
+- Séance iPhone (10 minutes, à deux téléphones) : 1) Tapis Libre, « Entre amis », créer en Lutte libre, donner le code ;
+  2) l'ami rejoint : le tapis s'ouvre des deux côtés, chacun à gauche, avec sa tenue ; 3) compte à rebours, puis chacun avance et
+  attaque : l'autre le voit sans gros retard ; 4) au sol, viser la jauge des deux côtés ; 5) finir un combat, demander la revanche
+  des deux côtés ; 6) refaire une salle en Réflexe : le signal « Maintenant » laisse-t-il le temps de défendre à l'invité ?
+  7) couper le Wi-Fi d'un téléphone 5 secondes (« ne répond plus »), puis 15 secondes (« Connexion perdue ») ; 8) quitter par la
+  pause : l'autre lit « a quitté le combat ».
+
+### 19/12/2026 — Tapis Libre à deux, étape 3a : ce qui compte et les portes entre amis
+- **Décisions (QCM de Corentin)** : quêtes + récompenses ; classé en lutte olympique fait maintenant (étape 3b, à suivre) ;
+  tapis et cartes côte à côte ; le style reste au créateur.
+- **Trouvé** : il n'existe aucun déblocage des styles (Lutte libre, Folkstyle, Réflexe sont ouverts à tous) : « les styles
+  du créateur » = les trois. Les invitations d'amis n'acceptaient que 4 lettres (règle de la base) : élargie à 4 ou 5 ; le défi
+  sur le tapis ne marche qu'après la publication du soir (avant : message clair sur le bouton).
+- **Retiré** : l'essai « salle chrono » de l'administrateur dans #amis (son code de 5 lettres entrait en collision).
+- **Point fragile** : une partie compte sur chaque téléphone séparément (pas d'arbitre serveur) ; plafond du jour par ami.

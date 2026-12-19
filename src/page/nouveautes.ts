@@ -2,11 +2,191 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.1';
+export const VERSION = '0.136.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.136.1',
+    date: '2026-12-19',
+    lignes: [
+      'Tapis Libre entre amis : une victoire rapporte maintenant médailles et boosters, et chaque combat fait avancer tes quêtes.',
+      'Combat entre amis : « Sur le tapis, avec ton lutteur » à côté des salles de cartes.',
+      '« Défier » un ami : choisis sur le tapis ou aux cartes.',
+    ],
+  },
+  {
+    version: '0.136.0',
+    date: '2026-12-19',
+    lignes: [
+      'Tapis Libre entre amis : crée une salle, donne le code de 5 lettres à ton ami, et luttez chacun sur votre téléphone.',
+      'Choisis le style : lutte libre, Folkstyle ou Réflexe. Chacun vient avec son lutteur, sa tenue et sa célébration.',
+      'À la fin, demandez la revanche. Combat d’essai : rien n’est gagné, rien n’est compté.',
+    ],
+  },
+  {
+    version: '0.135.20',
+    date: '2026-12-19',
+    lignes: [
+      'Compte : tes connexions liées (Google, e-mail) d’un coup d’œil.',
+      'Suppression du compte plus sûre : ce que tu perdrais, le mot SUPPRIMER à écrire, ou simplement te déconnecter.',
+    ],
+  },
+  {
+    version: '0.135.19',
+    date: '2026-12-19',
+    lignes: [
+      'Un vrai écran Réglages en onglets : Son, Affichage, Jeu, Compte et Prises.',
+      'Onglet Prises : chaque action expliquée (coût, ce qu’elle bat, ce qui la bat), avec un bouton « Essayer ».',
+      'Classement en ligne : ta division et tes victoires–défaites de la saison à côté de chaque nom.',
+    ],
+  },
+  {
+    version: '0.135.18',
+    date: '2026-12-19',
+    lignes: [
+      'Avant chaque combat de cartes : ta carte face à celle de l’adversaire, et l’enjeu du combat en une phrase.',
+      'Fin de combat sur un seul écran : le résultat, tes gains et tes prochaines récompenses, puis Menu, Continuer ou Rejouer.',
+      'Le combat tour par tour s’ouvre dans une fenêtre.',
+    ],
+  },
+  {
+    version: '0.135.17',
+    date: '2026-12-19',
+    lignes: [
+      'Mon Club a son tag : 3 à 5 lettres devant ton pseudo, à choisir dans Mon lutteur › Profil (un changement par semaine).',
+      'Choisis les 2 couleurs de ton club : elles habillent ton tag, ta licence au Tapis Libre et l’écran Mon Club.',
+      'Ta carte Personnage, ses quêtes et sa progression sont maintenant dans Mon lutteur, onglet Profil.',
+    ],
+  },
+  {
+    version: '0.135.16',
+    date: '2026-12-19',
+    lignes: [
+      'Mon lutteur : l’onglet Piste montre tout ce que ton lutteur peut gagner, et ce qu’il a déjà.',
+      'Nouvelle boutique de la semaine : une tenue pas encore gagnée, à acheter en pièces jusqu’au dimanche.',
+      'La fin du Pass Lutteur s’affiche en haut de Mon lutteur et sur la tuile Boutique du menu.',
+    ],
+  },
+  {
+    version: '0.135.15',
+    date: '2026-12-19',
+    lignes: [
+      'Tapis Libre : à ta victoire, ton lutteur joue la célébration choisie dans Mon lutteur.',
+      'Le bouton Provocation joue aussi cette célébration.',
+    ],
+  },
+  {
+    version: '0.135.14',
+    date: '2026-12-19',
+    lignes: [
+      'Mon lutteur : choisis ta célébration (les poings serrés, le bras levé, l’appel au public, ou à tour de rôle).',
+      '« Essayer » : ton lutteur la joue en 3D, en boucle, avant de la choisir.',
+    ],
+  },
+  {
+    version: '0.135.13',
+    date: '2026-12-19',
+    lignes: [
+      'Fusion, Mon Club, Saison et Social : chaque écran tient sur une page, l’essentiel à gauche, le contenu à droite.',
+      'Mon profil se range en rubriques (Mes chiffres, Mes réactions, Compte, Réglages, Plus).',
+      'Règles : tout sur un écran ; « Toutes les règles en détail » s’ouvre dans une fenêtre.',
+    ],
+  },
+  {
+    version: '0.135.12',
+    date: '2026-12-19',
+    lignes: [
+      'Collection : les séries rangées à gauche, les cartes à droite ; seule la liste des cartes défile.',
+      '« Mon équipe » s’ouvre au-dessus des cartes, sans quitter la série choisie.',
+    ],
+  },
+  {
+    version: '0.135.11',
+    date: '2026-12-19',
+    lignes: [
+      'Tournois : le tournoi individuel et le tournoi par équipe côte à côte, sur un seul écran, sans défiler.',
+      'Chaque tournoi garde ses gains, ses boutons « Contre l’ordinateur » et « En ligne », et son tutoriel en bas de sa carte.',
+    ],
+  },
+  {
+    version: '0.135.10',
+    date: '2026-12-19',
+    lignes: [
+      'Entraînement : règle la durée de tes combats 3D (du sprint d’1 minute au combat officiel) et choisis ton adversaire sur le tapis parmi les coachs du Nexus.',
+      'Nouvelles aides : « Conseils du coach » au combat de cartes (l’action conseillée s’entoure d’or) et « Signal ralenti » en Réflexe.',
+    ],
+  },
+  {
+    version: '0.135.9',
+    date: '2026-12-19',
+    lignes: [
+      'Entraînement : choisis ton style à gauche (cartes, lutte libre, Folkstyle, Réflexe, lutte de plage), règle le combat au centre, lis l’essentiel des règles à droite.',
+      'Combat de cartes : tu peux maintenant choisir ton adversaire.',
+      'Les combats 3D lancés de l’Entraînement partent tout de suite avec tes réglages, et le jeu s’en souvient.',
+    ],
+  },
+  {
+    version: '0.135.8',
+    date: '2026-12-19',
+    lignes: [
+      'Entraînement : les réglages sur l’illustration de la salle, ton coach et « Combattre » à droite, sous le pouce.',
+      'Quêtes du jour : les trois quêtes côte à côte et les boosters du jour juste dessous, sans défiler.',
+      'Pass Lutteur : la bannière à gauche, les paliers rangés de gauche à droite (gratuit en haut, pass en bas).',
+    ],
+  },
+  {
+    version: '0.135.7',
+    date: '2026-12-19',
+    lignes: [
+      'Carrière : tout sur un écran, l’adversaire à gauche, son portrait au centre, ton coach et « Combattre » à droite.',
+      'Classement : les onglets à gauche, ta division au centre, la semaine et tes scores à droite, sans défiler.',
+    ],
+  },
+  {
+    version: '0.135.6',
+    date: '2026-12-19',
+    lignes: [
+      'Mode histoire : tes quêtes en chemin, six par page, de la première à la dernière en suivant la flèche.',
+      'Touche une quête du chemin pour la voir en détail à droite, avec Darius.',
+    ],
+  },
+  {
+    version: '0.135.5',
+    date: '2026-12-18',
+    lignes: [
+      'Fusion : les filtres de rareté et de série trient à nouveau tes cartes.',
+      'Ma collection n’affiche plus que tes cartes ; ton équipe est derrière le lien « Mon équipe ».',
+    ],
+  },
+  {
+    version: '0.135.4',
+    date: '2026-12-18',
+    lignes: [
+      'Nexus : le stand du Tapis Libre propose maintenant le style Réflexe, à côté de la lutte libre et du Folkstyle.',
+      'Darius te présente les trois styles du Tapis Libre.',
+      'Un stand qui a plus de trois modes les range sur une ligne à faire défiler, deux à la fois.',
+    ],
+  },
+  {
+    version: '0.135.3',
+    date: '2026-12-18',
+    lignes: [
+      'Mon lutteur : ton lutteur en 3D, qui tourne sur lui-même ; fais-le tourner du doigt.',
+      'Regarde-le en entier ou de près, en garde ou détendu.',
+      'Le bouton « Aléatoire » te met une tenue au hasard, parmi tes favoris.',
+    ],
+  },
+  {
+    version: '0.135.2',
+    date: '2026-12-18',
+    lignes: [
+      'Mon lutteur, onglet Tenues : touche l’étoile d’une tenue ou d’un skin pour le mettre en favori, il passe en tête.',
+      'Filtre « Possédé » pour ne voir que ce que tu as gagné, et la coche sur ce que tu portes.',
+      'Au Vestiaire du mode histoire, le casier ouvre maintenant Mon lutteur.',
+    ],
+  },
   {
     version: '0.135.1',
     date: '2026-12-18',

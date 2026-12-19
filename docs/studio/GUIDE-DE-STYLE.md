@@ -520,7 +520,27 @@ et du Hall (Or & Émail).
   vw et vh sont inversés. Dans le monde du mode histoire, seule la disposition change (Or & Émail garde ses couleurs).
 - **Famille Compte et aide** : tuiles de chiffres et de badges en panneaux ; un message d'un personnage (Darius) est un panneau
   au liseré orange, son nom en orange ; les étapes illustrées des Règles sont droites, au liseré de leur couleur.
+- **Une page (règles validées par Corentin, 19/12/2026, https://claude.ai/artifact/Q2zjCWbR7XbPcrYyG4AGz9)** : rien ne
+  défile (seule une liste longue défile dans sa zone) ; trois colonnes : navigation à gauche (onglets, étapes), contenu au
+  centre, actions et infos secondaires à droite ; le bouton orange à droite, sous le pouce ; images à la hauteur de l'écran ;
+  chaque écran testé sur 932×430, 667×375 et téléphone debout. Les tailles se règlent sur le <main> (container-type : size).
 - Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
+
+### L'écran Réglages (`#reglages`, 19/12/2026, maquette validée par Corentin)
+Maquette : https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5 (section 4). Couché, en-tête « ‹ Retour » et « RÉGLAGES ».
+Le même écran depuis Mon profil (rubrique Réglages : un lien), le lien « Réglages » du menu principal et la Pause hors combat
+(dans le monde, « Tous les réglages » en tête du panneau, puis ceux du monde ; en combat, le panneau du combat ne change pas).
+- **Trois colonnes** (17 % / 30 % / le reste, 8 px d'écart). À gauche, **5 onglets** empilés : Son · Affichage · Jeu ·
+  Compte · Prises (Barlow 17 px ; l'onglet ouvert en blanc, texte encre ; les autres en panneau clair, texte doux).
+- **Son, Affichage, Jeu, Compte** : un panneau sur les deux autres colonnes, les réglages en lignes de 48 px sur deux colonnes
+  (panneau clair, coins 4 px). **Interrupteur** : éteint, piste panneau et rond gris ; allumé, piste blanche et rond encre
+  (pas d'orange : il reste au seul bouton d'action). Une phrase d'aide (11 px, gris) se met à côté de sa ligne.
+- **Prises** (le glossaire du combat de cartes) : au milieu la liste, **seule zone qui défile**, rangée par famille (petite
+  étiquette grise : Attaques, Défenses, Contres, Feintes, Hors famille), chaque prise sur une ligne de 40 px avec son coût
+  (« −4 », gris, chiffres tabulaires) ; la prise choisie porte un trait orange de 3 px à gauche. À droite la **fiche** sur
+  l'illustration de l'entraînement (`ui/fonds/entrainement.webp`) assombrie : nom (Barlow 22-30 px), étiquette orange
+  « Famille · N points », un tableau (coût, elle bat, battue par), son caractère (11-11,5 px, gris doux), puis le bouton
+  orange pleine largeur « ▶ Essayer » et, dessous, ce qu'il ouvre (10,5 px, gris).
 
 ### La gélule « Admin » (18/12/2026, choix de Corentin)
 Pour l'administrateur seul, dans l'en-tête du menu, à gauche de JARVIS : même gélule que JARVIS (panneau, 44 px) avec un
@@ -605,3 +625,8 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
 - 18/12/2026 (menu principal, illustrations, groupe 4) : bannière de la boutique, fonds du premier lancement (§ 10).
 - 18/12/2026 (menu principal) : la gélule « Admin » de l'en-tête (§ 10).
 - 18/12/2026 (Corentin) : répartition des styles, Or & Émail seulement pendant le mode histoire ; marges de l'encoche qui tournent avec l'écran couché (§ 10).
+- 19/12/2026 (Tapis Libre entre amis, § 10) : le salon et l'attente reprennent l'écran Tapis Libre (en-tête, cartes `pt-av-carte`,
+  deux cartes au lieu de quatre, illustration `prime-time/carte-duel-ligne`). Ajouts : le choix à trois boutons d'une carte
+  (`.tll-choix` : contour blanc, orange quand il est choisi), le champ du code (`.tll-code` : Barlow 26 px, lettres espacées,
+  contour orange quand on écrit, rouge si le code est faux) et le code de la salle en très grand (`.tll-grand`), avec l'état en
+  orange dessous. Zones à toucher de 44 px au moins. Styles : fin de `src/page/tapis-libre/tapis-libre.css`.

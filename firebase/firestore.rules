@@ -15,6 +15,11 @@ service cloud.firestore {
     function joursDepuisOuverture() { return (request.time.toMillis() - timestamp.date(2026, 11, 1).toMillis()) / 86400000 + 1; }
     function joursDeSemaine() { return request.time.dayOfWeek() + 1; } // 1 = lundi ; +1 de marge (fuseaux)
     function a(champ) { return champ in request.resource.data; }
+    // Mon lutteur, étape 7 (19/12/2026) : le tag de Mon Club (3 à 5 lettres ou chiffres) et ses 2 couleurs, facultatifs.
+    function tagClub() {
+      return (!('tag' in request.resource.data) || (request.resource.data.tag is string && request.resource.data.tag.matches('^[A-Z0-9]{3,5}$')))
+        && (!('tagCouleurs' in request.resource.data) || (request.resource.data.tagCouleurs is string && request.resource.data.tagCouleurs.matches('^#[0-9a-f]{6},#[0-9a-f]{6}$')));
+    }
     function texte(champ, max) {
       return !a(champ) || (request.resource.data[champ] is string && request.resource.data[champ].size() <= max);
     }
@@ -244,11 +249,14 @@ service cloud.firestore {
       function nouveau() { return request.resource.data; }
       function ligneValide() {
         return mois.matches('^[0-9]{4}-[0-9]{2}$')
-          && nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'points', 'enLigne', 'maj'])
+          && nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'tag', 'tagCouleurs', 'points', 'enLigne', 'victoires', 'defaites', 'maj'])
           && nouveau().keys().hasAll(['idCoach', 'pseudo', 'points', 'enLigne', 'maj'])
-          && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10)
+          && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10) && tagClub()
           && nouveau().points is int && nouveau().points >= 0
           && nouveau().enLigne is int && nouveau().enLigne >= 0
+          // Classements enrichis (19/12/2026) : victoires et défaites du mois, facultatives, jamais plus que les combats joués.
+          && (!('victoires' in nouveau()) || (nouveau().victoires is int && nouveau().defaites is int && nouveau().victoires >= 0 && nouveau().defaites >= 0
+              && nouveau().victoires + nouveau().defaites <= nouveau().enLigne))
           && nouveau().maj == request.time;
       }
       function combats() { return nouveau().enLigne - resource.data.get('enLigne', 0); }
@@ -279,9 +287,9 @@ service cloud.firestore {
       function nouveau() { return request.resource.data; }
       function ligneValide() {
         return semaine.matches('^[0-9]{4}-S[0-9]{2}$')
-          && nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'enLigne', 'challenge', 'perso', 'maj'])
+          && nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'tag', 'tagCouleurs', 'enLigne', 'challenge', 'perso', 'maj'])
           && nouveau().keys().hasAll(['idCoach', 'pseudo', 'enLigne', 'challenge', 'perso', 'maj'])
-          && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10)
+          && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10) && tagClub()
           && nouveau().enLigne is int && nouveau().enLigne >= 0 && nouveau().enLigne <= 6000
           && nouveau().challenge is int && nouveau().challenge >= 0 && nouveau().challenge <= 300
           && nouveau().perso is int && nouveau().perso >= 0 && nouveau().perso <= 1000
@@ -305,9 +313,9 @@ service cloud.firestore {
       function nouveau() { return request.resource.data; }
       function ligneValide() {
         return mois.matches('^[0-9]{4}-[0-9]{2}$')
-          && nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'points', 'maj'])
+          && nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'tag', 'tagCouleurs', 'points', 'maj'])
           && nouveau().keys().hasAll(['idCoach', 'pseudo', 'points', 'maj'])
-          && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10)
+          && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10) && tagClub()
           && nouveau().points is int && nouveau().points >= 0
           && nouveau().maj == request.time;
       }
@@ -330,9 +338,9 @@ service cloud.firestore {
       }
       function nouveau() { return request.resource.data; }
       function ligneValide() {
-        return nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'fort', 'saison', 'carrieres', 'nations', 'perso', 'maj'])
+        return nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'tag', 'tagCouleurs', 'fort', 'saison', 'carrieres', 'nations', 'perso', 'maj'])
           && nouveau().keys().hasAll(['idCoach', 'pseudo', 'fort', 'saison', 'maj'])
-          && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10)
+          && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10) && tagClub()
           && nouveau().fort is int && nouveau().fort >= 0
           && nouveau().saison is int && nouveau().saison >= 0
           // T6 (0.70.2) : par jour depuis l'ouverture du jeu, 150 victoires contre l'ordinateur fort, 50 points de

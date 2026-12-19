@@ -2,6 +2,8 @@
 // Le seul menu du jeu : on y arrive à chaque ouverture, et « Menu principal » (la Pause de chaque mode) y ramène toujours.
 // Un seul écran à la fois : le monde est arrêté derrière (navigation.ts, sortirDuMonde). Tenu debout, il se couche d'un
 // quart de tour, comme le Tapis Libre. Textes, tuiles et images : REGLES.primeTime ; règles : src/moteur/menu-principal.ts.
+import { monBadge } from './tag-club';
+import { tempsRestant } from '../pass';
 import { REGLES, FIN_SBH, FIN_USA, cheminImage, imageTuile, menuCouche, vueAventure, missionPrincipale, vueTraces, nbJouables } from '../../moteur';
 import { NOUVEAUTES } from '../nouveautes';
 import { oublierDepuisHall } from '../retour-hall';
@@ -16,7 +18,6 @@ import { resumeDefiJour } from './defi-jour';
 import { reprendreAventure } from './monde';
 import { chiffresConnus, chiffresEnLigne } from '../en-ligne-chiffres';
 import { nombreEnLigne, type ChiffresEnLigne } from '../../moteur/menu-principal';
-import { ouvrirReglages } from '../pause';
 import { ouvrirTapisLibre } from './tapis-libre';
 import { fenetreJarvis } from './avis';
 import { visageJarvis } from '../support';
@@ -34,7 +35,6 @@ import { connecter, sessionLigne } from './amis';
 import { bandeauCompte, etatSynchro, fenetreCompte, rechargerProgression } from './compte';
 import { reclamerQuotidien } from './quotidien';
 import { fenetreInstaller, jeuInstalle } from './beta';
-import { allerAuMenuPlus } from './profil';
 
 const P = REGLES.primeTime, T = P.textes;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -70,7 +70,7 @@ const nbCartes = () => Object.values(S.collection.exemplaires).filter((n) => n >
 function ligneTuile(id: string): string {
   const c = S.collection;
   if (id === 'collection') return T.collection.replace('{n}', String(nbCartes()));
-  if (id === 'boutique') return T.boutique.replace('{n}', String(c.dollars ?? 0));
+  if (id === 'boutique') return T.boutiquePass.replace('{n}', String(c.dollars ?? 0)).replace('{reste}', tempsRestant().split(' ').slice(0, 2).join(' '));
   if (id === 'evenements') {
     const d = resumeDefiJour();
     return d.etat === 'neuf' || d.etat === 'encours' ? `Défi du jour · ${d.adversaire}` : T.evenementsAucun;
@@ -126,7 +126,7 @@ export function ecranMenuPrincipal(): void {
       <span class="pt-titre pt-logo">WBC<i>.</i></span><span class="pt-marque">${echap(T.marque)}</span>
       <span class="pt-vide"></span>
       ${htmlAdmin()}${htmlJarvis()}
-      <a class="pt-coach" href="${REGLES.primeTime.lutteur.adresse}" aria-label="${echap(REGLES.primeTime.lutteur.titre)}"><i>${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</i>${echap(c.coach ?? '')}</a>
+      <a class="pt-coach" href="${REGLES.primeTime.lutteur.adresse}" aria-label="${echap(REGLES.primeTime.lutteur.titre)}"><i>${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</i>${monBadge()}${echap(c.coach ?? '')}</a>
       <span class="pt-pieces">${c.dollars ?? 0} <small>pièces</small></span>
     </header>
     <div class="pt-grille pt-grille-tapis">
@@ -238,7 +238,7 @@ function brancher(menu: HTMLElement, lesAlertes: Alerte[]): void {
     fenetreNouveautes(aLire.length ? aLire : NOUVEAUTES.slice(0, 3), 'Les dernières nouveautés');
     menu.querySelector('.pt-liens i')?.remove();
   });
-  sur('reglages', () => ouvrirReglages([{ nom: P.premier.changer, faire: () => { location.hash = P.premier.modifier; } }, { nom: T.coach, faire: () => allerAuMenuPlus() }]));
+  sur('reglages', () => { location.hash = P.reglagesEcran.adresse; }); // l'écran Réglages en onglets (19/12/2026)
   sur('jarvis', () => fenetreJarvis());
   menu.querySelectorAll<HTMLElement>('[data-alerte]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); lesAlertes[Number(b.dataset.alerte)]?.faire(); }));
   menu.querySelectorAll<HTMLElement>('[data-tuile]').forEach((b) => b.addEventListener('click', () => {

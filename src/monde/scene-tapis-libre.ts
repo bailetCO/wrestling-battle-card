@@ -29,7 +29,7 @@ export interface TapisLance {
   /** L'arbitre fait signe de lutter. */
   signal: () => void;
   /** La fin : les deux au centre, l'arbitre lève le bras du gagnant, puis chacun joue sa scène (victoire, défaite). */
-  finir: (gagnant: Qui) => void;
+  finir: (gagnant: Qui, choisie?: string) => void;
   /** La célébration que joue ce lutteur quand il provoque (une des scènes de victoire). */ celebrer?: (qui: Qui, clip: string) => void;
   /** Retour au début (revanche). */ recommencer: () => void;
   /** Au-dessus de la tête de chacun, à l'écran. */ tetes: () => [PointEcran, PointEcran];
@@ -390,7 +390,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     lieuImpact: () => { p3.set(coup.x, 0.45 * m, coup.z).project(camera); return { x: ((p3.x + 1) / 2) * conteneur.clientWidth, y: ((1 - p3.y) / 2) * conteneur.clientHeight }; },
     signal: () => { signalDepuis = heure; },
     celebrer: (qui, clip) => { if (VICTOIRES.includes(clip)) provocs[qui] = clip; },
-    finir: (g) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); },
+    finir: (g, choisie) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); if (choisie && VICTOIRES.includes(choisie)) danses[g] = choisie; },
     recommencer: () => { solVu = null; coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
     tetes: () => [tete(0), tete(1)],
     avant: () => ({ x: -Math.sin(vue.azimut), z: -Math.cos(vue.azimut) }),

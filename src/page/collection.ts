@@ -1,3 +1,5 @@
+import { lireReglagesEntrainement, type ReglagesEntrainement } from '../moteur/entrainement-styles';
+import { lireIdentiteClub, type IdentiteClub } from '../moteur/identite-club';
 import { lirePrimesNexus, type PrimesNexus } from '../moteur/nexus-pnj';
 import { lireRecentsNexus, type RecentsNexus } from '../moteur/nexus-interieurs';
 import { lireReglagesMonde, type ReglagesMonde } from '../moteur/camera-suivi';
@@ -27,7 +29,7 @@ import { gagnerObjet, imageObjet, nomObjet } from './objets';
 import type { Rarete } from '../moteur';
 import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_BEACH, CARTES_MARQUES, CARTES_NOEL, CARTES_NY, beachCachee, CHANCES_CLASSIQUE, GROUPES_NOEL, SERIE_CLASSIQUE, SERIE_NOEL,
   CARTES_SPECIALES, CHAMPIONS, ID_LUTTEUR_TEST, LUTTEURS, NATIONS, NIVEAUX, OBJETS_CLASSIQUES, EMPLACEMENT_DE, REGLES, avecDeck, avecGrade, avecObjets, lireObjet, objetsCarteValides, etoilesPossibles, exemplairesPourGrade, gradeMaxDe, niveauCarte, stylesDebloques, trouverLutteur, verifierDeck,
-  lireHall, type EtatHall, lireMondes, type EtatMondes, lireTour, type EtatTourChampions, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireMontre, type EtatMontre, lireMissions, type EtatMissions, lireTraces, convertirTraces, tracesVides, type EtatTraces, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireEquipements, type EtatEquipements, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lireSkin, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
+  lireHall, type EtatHall, lireMondes, type EtatMondes, lireTour, type EtatTourChampions, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireMontre, type EtatMontre, lireMissions, type EtatMissions, lireTraces, convertirTraces, tracesVides, type EtatTraces, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireEquipements, type EtatEquipements, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lireSkin, lireFavorisCasier, lireCelebration, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
 } from '../moteur';
 import { lireMetro } from '../moteur/metro';
 import { lireExperience, type IdExperience } from '../moteur/premier-lancement';
@@ -101,6 +103,10 @@ export interface Collection {
   arbitre?: EtatArbitre; // l'arbitre des tournois du monde ouvert (src/moteur/arbitre.ts) : dernier jour répondu, série
   tenues?: EtatTenues; // les tenues du personnage du joueur dans le monde (src/moteur/tenues.ts) : débloquées, portée
   skin?: string; // le skin porté par le joueur dans le monde (src/moteur/skins.ts) ; rien : son personnage
+  casierFavoris?: string[]; // Mon lutteur, étape 2 : les objets du casier en favori (« tenue-sport », « skin-cocoach »…)
+  identiteClub?: IdentiteClub; // Mon lutteur, étape 7 : le tag de Mon Club et ses 2 couleurs
+  celebration?: string; // Mon lutteur, étape 5 : la célébration choisie (sans elle : à tour de rôle) ; jouée par le Tapis Libre
+  entrainement?: ReglagesEntrainement; // l'Entraînement : le style choisi et les réglages de chaque style (19/12/2026)
   objetsCollection?: EtatObjetsCollection; // les objets à collectionner (src/moteur/objets-collection.ts) : le Sac (10 places pour les objets à échanger ; souvenirs à part, dans la même liste), le coffre-fort, le compte des objets rares gagnés en combat
   vueMonde?: ReglagesMonde; // la caméra et la forme du monde choisies (src/moteur/camera-suivi.ts)
   equipements?: EtatEquipements; // parachute et véhicules, leurs allures et les quêtes annexes faites (src/moteur/equipements.ts)
@@ -169,6 +175,7 @@ export interface Classement {
   mois: string; // « 2026-11 » (heure universelle)
   points: number; // score en ligne du mois (barres des divisions passées + barre en cours) : sert à classer
   enLigne: number; // combats en ligne joués ce mois (au moins 1 : récompense de fin de saison)
+  victoires?: number; defaites?: number; // victoires et défaites en ligne du mois (classements enrichis, 19/12/2026)
   badge: { palier: string | null; top: boolean; mois: string } | null; // résultat du dernier mois terminé
   enAttente: { mois: string; points: number; division: number }[]; // mois terminés pas encore récompensés (Top 10 à vérifier en ligne)
   division: number; // division en ligne de la saison en cours (0 = Bronze … 5 = Maître)
@@ -202,7 +209,7 @@ export function lireDerniereVictoire(x: unknown): DerniereVictoire | null {
   const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
   return { lutteur: b.lutteur, adversaire: b.adversaire.slice(0, 40), moi: n(b.moi), lui: n(b.lui), tombe: b.tombe === true };
 }
-export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass' | 'personnage' | 'clan' | 'evenement';
+export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass' | 'personnage' | 'clan' | 'evenement' | 'amis';
 // evenement / cadeau (0.62.1) : récompense d'un événement cadeau (identifiant de l'événement, cadeau : sa bannière).
 export interface RecompenseAOuvrir { titre: string; source: SourceRecompense; boosters: Booster[]; evenement?: string; cadeau?: string }
 
@@ -578,6 +585,8 @@ function lireClassement(x: unknown): Classement {
   // division et compte comme joué (récompense de fin de saison), puis tout le monde repart en Bronze.
   v.enLigne = typeof o.enLigne === 'number' ? n('enLigne') : v.points > 0 ? 1 : 0;
   v.derniereEnLigne = n('derniereEnLigne');
+  // Classements enrichis (19/12/2026) : victoires et défaites du mois, jamais plus que les combats joués.
+  if (typeof o.victoires === 'number') { v.victoires = Math.min(n('victoires'), v.enLigne); v.defaites = Math.min(n('defaites'), v.enLigne - v.victoires); }
   const b = o.badge as Classement['badge'];
   if (b && typeof b === 'object' && mois(b.mois) && typeof b.top === 'boolean') v.badge = { palier: typeof b.palier === 'string' ? b.palier : null, top: b.top, mois: b.mois };
   if (Array.isArray(o.enAttente)) v.enAttente = (o.enAttente as { mois: unknown; points: unknown; division?: unknown }[]).filter((e) => e && mois(e.mois) && typeof e.points === 'number').slice(-3).map((e) => ({ mois: e.mois as string, points: e.points as number, division: typeof e.division === 'number' ? Math.max(0, Math.min(5, Math.floor(e.division))) : -1 }));
@@ -1028,6 +1037,10 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (b.corentin) c.corentin = lireCorentin(b.corentin);
   if (b.tenues) c.tenues = lireTenues(b.tenues);
   if (lireSkin(b.skin)) c.skin = lireSkin(b.skin);
+  if (b.casierFavoris) c.casierFavoris = lireFavorisCasier(b.casierFavoris);
+  if (lireCelebration(b.celebration)) c.celebration = lireCelebration(b.celebration);
+  if (b.identiteClub) c.identiteClub = lireIdentiteClub(b.identiteClub);
+  if (b.entrainement) c.entrainement = lireReglagesEntrainement(b.entrainement);
   if (lireDerniereVictoire(b.derniereVictoire)) c.derniereVictoire = lireDerniereVictoire(b.derniereVictoire)!;
   if (b.ponts) c.ponts = lirePonts(b.ponts);
   if (b.monLutteur) c.monLutteur = lireMonLutteur(b.monLutteur, ilesFinies(c.ponts)); // après les ponts : l'expérience des îles en dépend
@@ -1191,6 +1204,10 @@ function garderInconnus(b: Record<string, unknown>, c: Collection) {
 // l'ancienne sous CLE_SECOURS (sinon la prochaine sauvegarde l'écraserait pour toujours) et on
 // prévient le joueur (sauvegardeAbimee). Avec un compte, la collection en ligne est reprise.
 export const CLE_SECOURS = 'wbc-collection-secours';
+/** Compte supprimé (19/12/2026) : la collection de cet appareil est effacée, le jeu repart de zéro au prochain lancement. */
+export function effacerCollectionLocale(): void {
+  try { localStorage.removeItem(CLE); localStorage.removeItem(CLE_SECOURS); } catch { /* navigation privée */ }
+}
 export let sauvegardeAbimee = false;
 export function chargerDepuis(brut: string | null, garderSecours: (copie: string) => void): Collection {
   try {

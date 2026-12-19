@@ -102,7 +102,7 @@
             ".validate": "newData.isString() && newData.val().matches(/^(combat|echange|message|refus)$/)"
           },
           "code": {
-            ".validate": "newData.isString() && newData.val().matches(/^[a-z]{4}$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z]{4,5}$/)"
           },
           "pseudo": {
             ".validate": "newData.isString() && newData.val().length <= 24"

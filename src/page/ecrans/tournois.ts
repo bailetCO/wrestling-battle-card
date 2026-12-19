@@ -112,11 +112,11 @@ export function ecranTournois(message = '') {
   const noelEnLigne = tournoiNoelAffiche();
   const equipeEnLigne = tournoiEquipeEnLigne(maintenant());
   app.innerHTML = `
-    <main class="sous-menu">
+    <main class="sous-menu tournois-ecran" style="--fond-tournois:url('${import.meta.env?.BASE_URL ?? './'}ui/fonds/tournois.webp')">
       ${enTete('Tournois', 'Inscription en pièces, médailles à chaque combat gagné.')}
       ${message}
       ${enCours ? `<section class="bloc reprise-tournoi"><h2>Tournoi en cours</h2><p>${NOM_TOURNOI[S.tournoi!.type]} : reprends là où tu t'es arrêté.</p><button class="principal" data-reprendre-tournoi>Reprendre</button></section>` : ''}
-      <section class="bloc">
+      <section class="bloc tn-carte tn-individuel">
         ${titreBloc(`Tournoi individuel <small>${C.inscription} pièces</small>`, boutonAide('tournoi-individuel', 'Tournoi individuel', `<p>Ton lutteur contre ${C.minimum - 1} à ${C.maximum - 1} adversaires, en double tableau : tu avances tant que tu gagnes ; une première défaite avant les 1/2 finales t'envoie dans le tableau des perdants ; une deuxième t'élimine. +${R_.tournoi.medaillesParCombatGagne} médaille par combat gagné.</p>`))}
         <p>Ton lutteur contre ${C.minimum - 1} à ${C.maximum - 1} adversaires : 2 défaites et tu sors.</p>
         ${schemaDoubleTableau()}
@@ -126,19 +126,23 @@ export function ecranTournois(message = '') {
           <li class="pt-argent"><b>2e</b><span>${C.medailles[2]} ${icone('medaille', 'pt-ico')}</span><span>${C.dollars[2]} ${icone('piece', 'pt-ico')}</span></li>
           <li class="pt-bronze"><b>3e</b><span>${C.medailles[3]} ${icone('medaille', 'pt-ico')}</span><span>${C.dollars[3]} ${icone('piece', 'pt-ico')}</span></li>
         </ul>
+        <div class="tn-actions">
         <button class="principal" data-individuel ${enCours ? 'disabled' : ''}>Contre l'ordinateur</button>
         ${noelEnLigne ? '<a class="secondaire lien-bouton" href="#tournoi-noel">En ligne · Tournoi de Noël</a>' : '<button class="secondaire" disabled>En ligne · pendant un événement</button>'}
         ${boutonTuto('individuel')}
+        </div>
       </section>
-      <section class="bloc">
+      <section class="bloc tn-carte tn-equipe">
         ${titreBloc(`Tournoi par équipe <small>${Q.inscription} pièces</small>`, boutonAide('tournoi-equipe', 'Tournoi par équipe', `<p>Les 5 lutteurs de Mon équipe (Collection) contre 5 lutteurs d'un club adverse, un duel chacun. La première équipe à ${Q.victoiresPourGagner} victoires gagne : ${Q.medailles} médailles, ${Q.dollars} pièces et un booster épique.</p>`))}
         <p>Mon équipe contre un club adverse, un duel par lutteur.</p>
         ${pastilles([{ texte: `${Q.victoiresPourGagner} victoires pour gagner`, ton: 'bleu' }, { texte: `${Q.medailles} médailles`, ton: 'or' }, { texte: `${Q.dollars} pièces`, ton: 'or' }, { texte: 'Booster épique', ton: 'violet' }])}
         ${equipeOk ? '' : `<p class="alerte-douce">${icone('cadenas')} Il faut Mon Club au niveau ${R_.club.niveauTournoiEquipe} et ${Q.duels} lutteurs dans Mon équipe (Collection) : club ${niv ? `niveau ${niv}` : 'fermé'}, équipe ${equipeDe(S.collection).length}/${Q.duels}.</p>`}
+        <div class="tn-actions">
         <button class="principal" data-equipe ${equipeOk && !enCours ? '' : 'disabled'}>Contre l'ordinateur</button>
         ${equipeEnLigne ? '<a class="secondaire lien-bouton" href="#clan" data-championnat>En ligne · Championnat par équipe</a>' : '<button class="secondaire" disabled>En ligne · pendant le Championnat</button>'}
         ${boutonChampionnat()}
         ${boutonTuto('equipe', false)}
+        </div>
       </section>
     </main>`;
   brancherTutos();

@@ -28,7 +28,7 @@ export function appelValable(x: unknown, maintenant: number): x is Appel {
   const a = x as Partial<Appel> | null;
   if (!a || typeof a.t !== 'number' || typeof a.pseudo !== 'string') return false;
   if (!['combat', 'echange', 'message', 'refus'].includes(a.type as string)) return false;
-  if ((a.type === 'combat' || a.type === 'echange') && !(typeof a.code === 'string' && /^[a-z]{4}$/.test(a.code))) return false;
+  if ((a.type === 'combat' || a.type === 'echange') && !(typeof a.code === 'string' && (/^[a-z]{4}$/.test(a.code) || (a.type === 'combat' && /^[a-z]{5}$/.test(a.code))))) return false;
   return maintenant - a.t >= -5000 && maintenant - a.t < REGLES.amisEnLigne.appelS * 1000;
 }
 

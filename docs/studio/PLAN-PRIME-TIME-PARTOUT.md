@@ -193,3 +193,40 @@ légales et tableau de bord repeints. Robot : 29 écrans × 2 sens, rien de coup
 faites.** Restent hors robot, à voir sur iPhone : salle d'attente entre amis, combat dans le monde, Tournoi de Noël, D1,
 pôle ouvert, tableau de bord avec ses données.
 
+**Mon lutteur, étape 2 : le casier (18/12/2026, branche `claude/mon-lutteur-etape-2`)**. QCM de Corentin : le casier
+« Mes tenues » du Vestiaire du monde **ouvre Mon lutteur** sur l'onglet Tenues (« ‹ Retour au Vestiaire » y ramène) ; les
+**favoris sont rangés en premier**, avec leur filtre « ★ Favoris ». Fait : filtres Tout / Tenues / Personnes réelles /
+Favoris, bascule « Possédé / Tout », coche « ✓ Porté », étoile sur chaque objet gagné, onglet vide qui dit pourquoi et
+propose la Boutique (les skins se gagnent avec des cartes). Règles : `src/moteur/casier.ts` ; sauvegarde : `casierFavoris`.
+Prochaine : étape 3, l'aperçu 3D en direct.
+
+**Mon lutteur, étape 3 : l'aperçu 3D en direct (18/12/2026, branche `claude/mon-lutteur-etape-3`)**. Le lutteur en 3D
+dans la scène de gauche (moteur de l'hologramme du combat BD : `src/monde/apercu-lutteur.ts`, publié dans monde.js) : il
+tourne doucement, le doigt le fait tourner ; bascules Entier / Zoom (caméra) et Match / Entraînement (en garde, ou détendu) ;
+« Aléatoire » met une tenue ou un skin gagné au hasard (parmi les favoris s'il y en a deux ou plus). La 3D reste vivante
+d'un affichage à l'autre et ne se relance que si le modèle change ; elle s'arrête en quittant l'écran ; sans 3D, l'image
+reste. Chiffres : `REGLES.primeTime.lutteur.apercu`. Prochaine : étape 4, teint et couleurs.
+
+**Mon lutteur, étape 4 (teint et couleurs) : mise de côté (Corentin, 18/12/2026, QCM après la maquette
+https://claude.ai/artifact/9iZTBUMud6kDHJyNDth2Yy).** Essai fait : repeindre la texture 3D par zones reconnues à leur
+couleur (singlet, bandes, chaussures, peau) ; net sur la tenue de sport du lutteur, moins sur la lutteuse, teint discret,
+images 2D inchangées. Décision : **attendre de meilleurs modèles 3D** (pièces séparées : singlet, bandes, chaussures,
+peau), **pas de teint pour l'instant**, couleurs de Mon Club à l'**étape 7** (avec le tag). L'essai est gardé, non fusionné,
+sur la branche `claude/mon-lutteur-etape-4` (règles `src/moteur/couleurs-lutteur.ts`, repeint dans `apercu-lutteur.ts`).
+
+**Refonte « une page » (Corentin, 19/12/2026, règles et maquette validées : https://claude.ai/artifact/Q2zjCWbR7XbPcrYyG4AGz9).**
+Faits : combat de cartes, mode histoire en chemin, Carrière (trois colonnes), Classement (onglets à gauche, division et liste
+au centre, semaine à droite), Entraînement (réglages sur l'illustration à gauche, tutoriels, coach et « Combattre » à
+droite ; puis, le 19/12, les 5 styles de combat à gauche, réglages au centre, règles à droite), Quêtes du jour (3 quêtes côte à côte + bandeau des boosters du jour ; récompense du jour, boîtes et règles à
+droite), Pass (bannière, palier et onglets à gauche ; échelle couchée de 6 paliers à droite). Tournois (les deux tournois côte à côte, podium à plat, schéma du double tableau dans l'aide « ? »). Collection (séries à gauche, cartes à droite, seule zone qui défile). Fusion (filtres à gauche, cartes à droite),
+Club (niveau et paliers à gauche, lutteurs à droite), Saison (route des paliers en deux rangées, du palier 1 en haut à
+gauche aux Jeux), Social (onglets à gauche, blocs en deux colonnes), Challenges (tenait déjà), Profil (rubriques : Mes
+chiffres, Mes réactions, Compte, Réglages, Plus), Règles (détail dans une fenêtre). **Refonte « une page » terminée le
+19/12/2026.** Mon lutteur : étape 5 (célébrations, #302) et étape 6 (piste, boutique de la semaine, fin du pass) faites le 19/12 ; étape 7 (profil, tag et couleurs de Mon Club ; la carte Personnage dans l'onglet Profil) faite le 19/12. Reste l'étape 4 (teint et couleurs du lutteur 3D), en attente de meilleurs modèles.
+
+
+
+**Tapis Libre à deux (Corentin, 19/12/2026, QCM)** : ouvert à tous dès la fusion, rien de compté pendant l'essai, chacun avec son
+lutteur de Mon lutteur (tenue ou skin, tag de Mon Club, célébration). **Codé par la discussion Tapis Libre** (plan transmis :
+moteur à deux sur le modèle de tapis-ligne.ts et duel-ligne.ts, puis la salle à 5 lettres). Cette discussion fera ensuite le
+branchement des entrées en ligne (plan B) et des quêtes liées.

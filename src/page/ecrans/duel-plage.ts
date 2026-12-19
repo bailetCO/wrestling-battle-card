@@ -13,13 +13,15 @@ export const proposePlage = (id: string): boolean => id in P;
 const nomDe = (id: string): string => (Object.values(LIEUX).flatMap((l) => l.objets).find((b) => b.id === id)?.nom ?? 'Ton adversaire').split(',')[0];
 
 /** « Lutte de plage » près d'un de ces personnages : le duel sur le sable. */
-export function ouvrirDuelPlage(id: string, sortie?: () => void) {
+/** `niveau` : celui choisi à l'Entraînement (19/12/2026), pris tel quel ; sinon celui du personnage, ajusté à la prise en main. */
+export function ouvrirDuelPlage(id: string, sortie?: () => void, niveau?: number, dureeS?: number) {
   const p = P[id];
   if (!p) return;
   const nom = nomDe(id);
   ouvrirDuelMonde({
     nom, modele: p.modele, decor: 'plage', lieu: p.lieu, reglements: ['plage'], retour: 'Retour', ...(sortie ? { sortie } : {}),
-    prochain: () => ({ niveau: p.niveau, atouts: ATOUTS_MOYENS, style: p.style, texte: `Pour le plaisir : ${nom.replace(/^Le /, "le ")} lutte sur le sable.` }),
+    ...(niveau !== undefined ? { niveauFixe: true } : {}), ...(dureeS ? { dureeS } : {}),
+    prochain: () => ({ niveau: niveau ?? p.niveau, atouts: ATOUTS_MOYENS, style: p.style, texte: `Pour le plaisir : ${nom.replace(/^Le /, "le ")} lutte sur le sable.` }),
     fin: (gagne: boolean, _e: EtatDuel) => `${nom} : « ${gagne ? p.gagne : p.perdu} »`,
   });
 }

@@ -13,6 +13,8 @@ import { ouvrirEchange } from './club';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { ouvrirFicheJoueur } from './fiche-joueur';
 import { nouveauCode } from '../enligne';
+import { nouveauCodeTapis } from '../tapis-fil';
+import { ouvrirSalleTapisLibre } from './tapis-libre-ligne';
 import { sauver } from '../collection';
 import { sessionActuelle } from '../firebase';
 import { ageChat } from '../clan';
@@ -76,7 +78,7 @@ export function brancherAmisEnLigne() {
   app.querySelector('.amis-liste')?.addEventListener('click', (ev) => {
     const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('.icone-ami');
     if (!b) return;
-    if (b.dataset.amiCombat) void inviter(b.dataset.amiCombat, 'combat', b);
+    if (b.dataset.amiCombat) choisirDefi(b.dataset.amiCombat, b);
     else if (b.dataset.amiEchange) void inviter(b.dataset.amiEchange, 'echange', b);
     else if (b.dataset.amiMessage) ouvrirConversation(b.dataset.amiMessage);
     else if (b.dataset.amiProfil) ouvrirProfilAmi(b.dataset.amiProfil);
@@ -85,15 +87,37 @@ export function brancherAmisEnLigne() {
   minuteurListe = window.setInterval(() => void remplir(), REGLES.amisEnLigne.rafraichirS * 1000);
 }
 
-async function inviter(idCoach: string, type: 'combat' | 'echange', b: HTMLButtonElement) {
+// « Défier » (Tapis Libre à deux, étape 3, Corentin, 19/12/2026 : les deux côte à côte) : sur le tapis avec son lutteur, ou aux cartes.
+function choisirDefi(idCoach: string, b: HTMLButtonElement) {
+  const a = S.collection.amis[idCoach];
+  if (!a?.uid) return;
+  const T = REGLES.primeTime.tapis.defi;
+  const f = ouvrirFenetre(`<div class="defi-choix">
+    <h2>${echap(T.titre.replace('{nom}', pseudoAffichable(a.pseudo) || 'ton ami'))}</h2>
+    <button class="principal" data-defi="tapis">${echap(T.tapis)}<small>${echap(T.tapisDetail)}</small></button>
+    <button class="secondaire" data-defi="cartes">${echap(T.cartes)}<small>${echap(T.cartesDetail)}</small></button>
+  </div>`, true);
+  f.querySelectorAll<HTMLButtonElement>('[data-defi]').forEach((x) => x.addEventListener('click', () => {
+    fermerFenetre();
+    void inviter(idCoach, x.dataset.defi === 'tapis' ? 'tapis' : 'combat', b);
+  }));
+}
+
+async function inviter(idCoach: string, type: 'combat' | 'tapis' | 'echange', b: HTMLButtonElement) {
   const a = S.collection.amis[idCoach];
   if (!a?.uid) return;
   b.disabled = true;
-  const code = nouveauCode();
-  const ok = await appeler(a.uid, type, S.collection.coach ?? '', code).catch(() => false);
-  if (!ok) { b.disabled = false; b.textContent = '⚠️'; b.title = 'Invitation impossible : vous devez être amis tous les deux.'; return; }
+  const code = type === 'tapis' ? nouveauCodeTapis() : nouveauCode();
+  const ok = await appeler(a.uid, type === 'tapis' ? 'combat' : type, S.collection.coach ?? '', code).catch(() => false);
+  if (!ok) {
+    b.disabled = false; b.textContent = '⚠️';
+    // Le code de 5 lettres du tapis n'est accepté par le serveur qu'après la publication du soir (règles de la base).
+    b.title = type === 'tapis' ? REGLES.primeTime.tapis.defi.pasEncore : 'Invitation impossible : vous devez être amis tous les deux.';
+    return;
+  }
   clearInterval(minuteurListe);
-  if (type === 'combat') { S.adversaireInconnu = false; void connecter(code, 'hote', 'collection'); }
+  if (type === 'tapis') ouvrirSalleTapisLibre(code, 'hote');
+  else if (type === 'combat') { S.adversaireInconnu = false; void connecter(code, 'hote', 'collection'); }
   else ouvrirEchange(code);
 }
 
@@ -107,7 +131,7 @@ const libre = () => joueurLibre({
   activees: true,
   accesEnLigne: acces() !== 'ailleurs' && fonctionVisible(S.collection, 'amis'),
   enCombat: !!S.partie,
-  enSalle: S.mode === 'ligne' || !!S.duel || !!S.echange,
+  enSalle: S.mode === 'ligne' || !!S.duel || !!S.echange || !!S.tapisLigne || !!document.querySelector('.tll'),
   enRecherche: !!document.querySelector('.recherche'),
   tuto: S.tuto || !S.collection.tutorielFini,
   dialogue: !!document.querySelector('.scene-dialogue'),
@@ -144,7 +168,9 @@ function afficher() {
 
 function montrer(de: string, appel: Appel, cle: string) {
   const nom = `<b>${echap(pseudoAffichable(appel.pseudo) || 'Ton ami')}</b>`;
-  const texte = appel.type === 'combat' ? `⚔️ ${nom} te défie en combat amical !`
+  const surTapis = appel.type === 'combat' && appel.code?.length === 5; // un défi sur le tapis (Tapis Libre à deux)
+  const texte = surTapis ? `🤼 ${nom} te défie sur le tapis !`
+    : appel.type === 'combat' ? `⚔️ ${nom} te défie en combat amical !`
     : appel.type === 'echange' ? `🔄 ${nom} te propose un échange de doubles !`
     : appel.type === 'message' ? `💬 ${nom} t'a écrit un message.`
     : `${nom} ne peut pas maintenant.`;
@@ -164,7 +190,8 @@ function montrer(de: string, appel: Appel, cle: string) {
   });
   el.querySelector('[data-appel-oui]')?.addEventListener('click', () => {
     fini();
-    if (appel.type === 'combat') { S.adversaireInconnu = false; void connecter(appel.code!, 'invite'); }
+    if (surTapis) ouvrirSalleTapisLibre(appel.code!, 'invite');
+    else if (appel.type === 'combat') { S.adversaireInconnu = false; void connecter(appel.code!, 'invite'); }
     else if (appel.type === 'echange') ouvrirEchange(appel.code!);
     else {
       const id = Object.entries(S.collection.amis).find(([, a]) => a.uid === de)?.[0];

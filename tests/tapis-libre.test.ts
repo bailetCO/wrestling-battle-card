@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // Le Tapis Libre (combats 3D, lot 5 ; Corentin, 17/12/2026 ; version 2 après son essai sur iPhone) : la lutte libre en déplacement
 // libre, trois boutons, défense automatique, jauge au sol, sortie du tapis et replacement en marchant. Une règle, un test.
 import { test } from 'node:test';
@@ -1020,4 +1021,12 @@ test('Glossaire, le sol : huit fiches (quatre dessous, quatre dessus) ; l’essa
   assert.equal(commandePartenaireEssai(v, 1, ficheDe('sprawl', 'dessous'), m, PAS).geste, 'sol-bascule');
   const r = essaiNeuf(ficheDe('nuque', 'dessus'), h); r.l[1].recharge = 0; m.dans = 0; assert.equal(commandePartenaireEssai(r, 1, ficheDe('nuque', 'dessus'), m, PAS).geste, 'sol-echapper');
   const b = essaiNeuf(ficheDe('hanche', 'dessus'), h); m.dans = 0; assert.equal(commandePartenaireEssai(b, 1, ficheDe('hanche', 'dessus'), m, PAS).geste, undefined);
+});
+
+test('la célébration choisie dans Mon lutteur est jouée à la victoire du joueur et par la Provocation ; sans choix, rien ne change', () => {
+  const ecran = readFileSync('src/page/ecrans/tapis-libre.ts', 'utf8'), jeu = readFileSync('src/page/tapis-libre/jeu.ts', 'utf8'), scene = readFileSync('src/monde/scene-tapis-libre.ts', 'utf8');
+  assert.match(ecran, /S\.collection\.celebration \? \{ celebration: S\.collection\.celebration \} : \{\}/);
+  assert.match(jeu, /scene\.finir\(gagnant, gagnant === 0 \? o\.celebration : o\.ligne\?\.celebrationAdverse\)/); // à deux : celle de l'ami quand il gagne
+  assert.match(jeu, /o\.celebration \?\? CELEBRATIONS\[/);
+  assert.match(scene, /if \(choisie && VICTOIRES\.includes\(choisie\)\) danses\[g\] = choisie;/);
 });

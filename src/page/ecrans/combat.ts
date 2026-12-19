@@ -1,3 +1,4 @@
+import { conseilDuCoach } from '../../moteur/conseil-coach';
 import { defiToto, totoDefie } from '../../moteur/toto';
 import { ficheStyle, styleAdversaireMonde } from '../../moteur/styles';
 import { niveauCerveauMonde } from '../../moteur/cerveau';
@@ -52,6 +53,7 @@ import { combatEnLigneClassement, ecranFin } from './fin';
 import { arreterChrono, chrono } from './chrono';
 import { gagnerTout, outilsTestVisibles } from '../test';
 import { chargementAvantCombat } from '../chargement';
+import { montrerAvantMatch } from './avant-match';
 import { finCombatTournoi } from './tournois';
 import { combatNoelEnCours, etapeCombatNoel } from './tournoi-noel';
 import { combatChampionnatEnCours, etapeCombatChampionnat } from './championnat';
@@ -184,6 +186,14 @@ export function chanceAction(e: EtatCombat, a: IdAction): number {
   return chanceDuTour(l.endurance, l.def, ACTIONS[a].famille, malus);
 }
 
+// L'aide « Conseils du coach » de l'Entraînement (19/12/2026) : le bouton de l'action conseillée s'entoure d'or (pas pendant un tour guidé).
+function marquerConseil(e: EtatCombat, mode: 'tour' | 'initiative', html: string): string {
+  if (mode !== 'tour' || !S.partie?.conseils || S.mode !== 'solo' || etapeGuidee() || e.termine) return html;
+  const a = conseilDuCoach(e, S.HUMAIN).action;
+  const titre = echap(R_.primeTime.entrainement.libelles.conseil);
+  return html.replace(new RegExp(`<button class="action (?!action-spe)([^"]*)" data-action="${a}"`), (_, classes: string) => `<button class="action conseil-coach ${classes}" data-action="${a}" title="${titre}"`);
+}
+
 export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): string {
   const l = e.joueurs[S.HUMAIN];
   const jouables = actionsJouables(e, S.HUMAIN);
@@ -205,8 +215,8 @@ export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): stri
         <span class="a-cout">0</span>
       </button>${boutonsPourTous(e, mode, jouables)}${souffle}</div>`;
   }
-  // Action spéciale : pas de bouton à part ; l'action qui peut être jouée en spéciale brille, et le
-  // jeu demande au moment du choix si on active la spéciale (voir demanderSpeciale).
+  // Action spéciale (retour de Corentin, 18/12/2026) : le bouton se coupe en deux, l'action de base à gauche et
+  // « ★ Spéciale » à droite ; un seul appui pour l'une ou l'autre (plus de fenêtre de question). data-direct : sans question.
   const normales = l.def.actions.map((a) => {
     const ok = jouables.includes(a);
     const f = ACTIONS[a].famille;
@@ -216,9 +226,8 @@ export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): stri
     const cout = coutDuTour(e, S.HUMAIN, a);
     const moinsCher = cout < coutAction(l.def, a);
     const bloquee = estInterdite(l, a);
-    return `
-      <button class="action fam-${f} ${spe ? 'peut-speciale' : ''} ${combo ? 'combo' : ''} ${bloquee ? 'bloquee' : ''}" data-action="${a}" data-mode="${mode}" ${spe ? 'data-spe="1"' : ''} ${ok || spe ? '' : 'disabled'}>
-        ${spe ? '<span class="badge-spe" aria-label="Action spéciale possible">★</span>' : ''}
+    const base = `
+      <button class="action fam-${f} ${spe ? 'avec-speciale' : ''} ${combo ? 'combo' : ''} ${bloquee ? 'bloquee' : ''}" data-action="${a}" data-mode="${mode}" ${spe ? 'data-direct="1" data-speciale="0"' : ''} ${ok ? '' : 'disabled'}>
         ${bloquee ? '<span class="badge-bloquee" title="Bloquée ce tour-ci par l\'action adverse du tour d\'avant">🚫 Bloquée</span>' : ''}
         ${combo ? `<span class="badge-combo" title="${echap(combo)}">Combo !</span>` : ''}
         ${chance < 1 ? `<span class="a-chance ${chance >= 0.7 ? 'moyenne' : 'faible'}" title="Chance de réussite">${pct(chance)}</span>` : ''}
@@ -227,11 +236,18 @@ export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): stri
         <span class="a-fr">${nomLocal(l.def.nation, a) !== ACTIONS[a].nom ? `${echap(ACTIONS[a].nom)} · ` : ''}<b class="a-effet">${effetAction(a, { feinte: l.bonusFeinte > 0, enchainement: l.bonusEnchainement, combo: pointsCombo(l, a) })}</b></span>${combo ? `<span class="a-combo">${echap(combo)}</span>` : ''}
         <span class="a-cout ${moinsCher ? 'moins-cher' : ''}">−${fmt(cout)}</span>
       </button>`;
+    if (!spe) return base;
+    return `<div class="action-duo fam-${f}">${base}
+      <button class="action action-spe fam-${f}" data-action="${a}" data-mode="${mode}" data-direct="1" data-speciale="1" aria-label="${echap(nomLocal(l.def.nation, a))} spéciale">
+        <span class="a-nom">★ Spéciale</span>
+        <span class="a-fr"><b class="a-effet">${EFFET_SPECIALE[f]}</b></span>
+        <span class="a-cout">−${fmt(coutSpeciale(e, S.HUMAIN, a))}</span>
+      </button></div>`;
   }).join('');
   // Fenêtre d'initiative : détails toujours visibles (pas d'appui long dans une fenêtre).
   const tous = boutonsPourTous(e, mode, jouables);
   if (mode === 'initiative') return `<div class="grille details">${normales}${tous}${souffle}</div>`;
-  return `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}">${normales}${tous}${souffle}</div>`;
+  return marquerConseil(e, mode, `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}">${normales}${tous}${souffle}</div>`);
 }
 
 const TEXTE_LUTTE = `À bout de forces : ${Math.round(R_.lutte.chance * 10)} chances sur 10 de marquer 1 ou 2 points. ${R_.lutte.toursAvantTombe} Luttes d'affilée : l'adversaire peut tenter le tombé.`;
@@ -1298,6 +1314,12 @@ export function lireChoix(b: HTMLButtonElement): Choix {
 // si on active l'action spéciale, dans une petite bulle par-dessus l'écran.
 export function demanderSpeciale(b: HTMLButtonElement, suite: (c: Choix) => void) {
   const c = lireChoix(b);
+  // Bouton coupé en deux : le joueur a déjà choisi (base ou ★ Spéciale). Un tour guidé impose son conseil.
+  if (b.dataset.direct === '1' && c.action !== 'lutte' && c.action !== 'souffle') {
+    if (S.mode === 'solo' && tourGuideEssai()) return suite({ action: c.action, speciale: false });
+    const guide = etapeGuidee();
+    return suite(guide ? { action: c.action, speciale: !!guide.conseil.speciale } : c);
+  }
   if (b.dataset.spe !== '1' || c.action === 'lutte' || c.action === 'souffle') return suite(c);
   if (S.mode === 'solo' && tourGuideEssai()) return suite({ action: c.action, speciale: false }); // tour guidé d'un essai : action normale
   if (etapeGuidee() && !etapeGuidee()!.conseil.speciale) return suite({ action: c.action, speciale: false }); // tour guidé sans spéciale : pas de question inutile
@@ -1794,6 +1816,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf, undefined, combatMondePret && !essai,
     combatMondePret && !essai ? styleAdversaireMonde(quiMondePret, defOrdi ?? trouverLutteur(idOrdi)) : null,
     combatMondePret && !essai && niveauCerveauMonde(quiMondePret, niveau) === 'expert');
+  S.partie.conseils = S.conseilsAVenir && !auto && !essai; S.conseilsAVenir = false; // l'aide de l'Entraînement (19/12/2026)
   combatMondePret = false; quiMondePret = null;
   sansBuff = false;
   humainImpose = undefined;
@@ -1820,6 +1843,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
     S.recompenseDonnee = true; // partie d'essai : ni progression, ni quête ; un booster si elle est gagnée (voir ecranFin)
     S.messageSolo = '';
   }
-  if (!essai) chargementAvantCombat(); // écran de chargement juste avant le combat (29/11/2026)
+  // La fiche de l'adversaire (19/12/2026) à la place de l'écran de chargement, quand le combat en a une.
+  if (!essai && !montrerAvantMatch(auto)) chargementAvantCombat(); // écran de chargement juste avant le combat (29/11/2026)
   demarrer(auto);
 }
