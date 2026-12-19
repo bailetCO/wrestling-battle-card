@@ -71,3 +71,4 @@ export * from './touches-tapis';
 export * from './combat-bd';
 export * from './menu-principal';
 export * from './premier-lancement';
+export * from './chemin-histoire';

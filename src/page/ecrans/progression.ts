@@ -20,7 +20,7 @@ import { recompenseDisponible } from '../quotidien';
 import { payerInscription } from '../tournoi';
 import { changerQuete, destinationQuete, noterQuete, queteDe, quetesDuJour, quetesNouvelles, quetesVues, texteRecompense, type EvenementQuete } from '../quetes';
 import { noterMystereHistoire, noterMystereSaison, mystereDe } from '../mystere';
-import { progresMystere, queteEnCours, queteReussie } from '../../moteur';
+import { progresMystere, queteEnCours, queteReussie, placeChemin, pageDeQuete, nbPagesHistoire } from '../../moteur';
 import { ETAPES, NB_ETAPES, histoireFinie, noterHistoire, passerEtape, passerQuete, progression, recompenseDe, texteRecompense as texteRecompenseHistoire, type EvenementHistoire } from '../histoire';
 import { areneTerminee, etapeArene, nationsArene } from '../arene';
 import { palierBloque, PALIERS, creerCompetitionSaison, nbPaliers, noterSaison, nouvelleSaison, passerPalier, saisonOlympique, objectifPalier, recompensePalier, saisonFinie, saisonOuverte, type EvenementSaison } from '../saison';
@@ -492,10 +492,94 @@ export function montrerScene(cles: string[], propres?: Ligne[], apres?: () => vo
   rendre();
 }
 
+// ---------- Le mode histoire en chemin (maquette, Corentin, 19/12/2026) ----------
+// Hors du monde et du Hall : 6 quêtes par page sur deux colonnes, reliées par une flèche qui serpente de bas en haut
+// (règles : src/moteur/chemin-histoire.ts) ; à droite, la quête choisie en détail (celle en cours au départ), avec Darius.
+let pageHistoire: number | null = null;
+let queteChoisie: number | null = null;
+const PH = R_.primeTime.histoire;
+
+function ecranHistoireChemin() {
+  const cours = S.collection.histoire.etape;
+  const nbPages = nbPagesHistoire(NB_ETAPES);
+  if (pageHistoire === null || pageHistoire >= nbPages) pageHistoire = pageDeQuete(Math.min(cours, NB_ETAPES - 1));
+  const debut = pageHistoire * PH.parPage, fin = Math.min(NB_ETAPES, debut + PH.parPage);
+  const choisie = queteChoisie ?? Math.min(cours, NB_ETAPES - 1);
+  const etatDe = (i: number) => S.collection.histoire.passees.includes(ETAPES[i].id) ? 'passee' : i < cours ? 'faite' : i === cours ? 'en-cours' : 'verrouillee';
+  const cases = ETAPES.slice(debut, fin).map((e, k) => {
+    const i = debut + k, etat = etatDe(i), pl = placeChemin(k, fin - debut);
+    const derniere = i === NB_ETAPES - 1;
+    return `<button type="button" class="hc-quete ${etat} q-${e.type}${i === choisie ? ' choisie' : ''}" data-hc="${i}" data-fleche="${derniere ? '' : (pl.fleche ?? '')}" style="grid-row:${pl.ligne};grid-column:${pl.colonne + 1}">
+      <span class="hc-n">${etat === 'faite' ? '✓' : etat === 'passee' ? '⏭' : i + 1}</span>
+      <span class="hc-txt"><small>${e.type === 'principale' ? '★ ' : ''}${echap(etat === 'en-cours' ? PH.enCours : etat === 'faite' ? PH.faite : etat === 'passee' ? PH.passee : PH.verrou)}</small><b>${echap(e.titre)}</b></span>
+    </button>`;
+  }).join('');
+  const e = ETAPES[choisie], i = choisie, etat = etatDe(i), p = i === cours ? progression(S.collection) : null;
+  const detail = `<section class="hc-detail-quete ${etat}">
+      <span class="hc-type">${echap(e.type === 'principale' ? PH.principale : PH.secondaire)} · ${i + 1} / ${NB_ETAPES}</span>
+      <h2>${echap(e.titre)}</h2>
+      <p>${echap(e.objectif)}</p>
+      ${p ? `<p class="progres">${jauge(p)} ${p[0]}/${p[1]}</p>` : ''}
+      ${i === cours ? `<a class="principal lien-bouton" href="${e.lien}">${echap(e.bouton)}</a>` : ''}
+      ${etat === 'passee' ? `<a class="secondaire lien-bouton" href="${e.lien}">${echap(e.bouton)}</a>` : ''}
+      <small class="gain">${icone('cadeau')} ${texteRecompenseHistoire(i)}</small>
+      <div class="hc-liens">
+        ${i <= cours ? `<button class="lien revoir-scene" data-scene="h${i}">${icone('chat')} Revoir la scène</button>` : ''}
+        ${i === cours && e.passable ? '<button class="lien" data-passer-quete>Passer cette quête</button>' : ''}
+        ${i === cours && DEV ? '<button class="lien" data-passer-etape>⏭ Étape suivante (test)</button>' : ''}
+      </div>
+    </section>`;
+  app.innerHTML = `
+    <main class="sous-menu histoire-chemin">
+      ${enTete('Mode histoire', histoireFinie(S.collection) ? 'Toutes les quêtes sont validées. Bravo, coach !' : `Quête ${cours + 1} sur ${NB_ETAPES}`, '#', boutonAide('histoire', 'Mode histoire', `<p>★ Les quêtes principales te font avancer dans le jeu ; les quêtes secondaires te font découvrir ses fonctions. Touche une quête du chemin pour la voir à droite. La saison sportive est un mode à part, ouvert au niveau ${R_.club.niveauSaison} de Mon Club.</p>`))}
+      <div class="hc-corps">
+        <section class="hc-chemin">
+          <div class="hc-grille">${cases}</div>
+          <nav class="hc-pages">
+            <button type="button" class="glissant-fleche" data-hc-page="-1" ${pageHistoire === 0 ? 'disabled' : ''} aria-label="Quêtes précédentes">‹</button>
+            <span class="glissant-compte">${PH.page.replace('{a}', String(debut + 1)).replace('{b}', String(fin))}</span>
+            <button type="button" class="glissant-fleche" data-hc-page="1" ${pageHistoire >= nbPages - 1 ? 'disabled' : ''} aria-label="Quêtes suivantes">›</button>
+          </nav>
+        </section>
+        <aside class="hc-cote">
+          <section class="darius-bulle">
+            <span class="db-medaillon">${portraitPersonnage('darius', histoireFinie(S.collection) ? 'vainqueur' : 'content')}</span>
+            <p class="db-texte"><b>Darius</b>${histoireFinie(S.collection) ? 'Tu as tout appris, Coach. Maintenant, à toi d\'écrire ta légende !' : echap(ETAPES[cours]?.guide ?? '')}</p>
+          </section>
+          ${detail}
+          ${lienBoite()}
+        </aside>
+      </div>
+    </main>`;
+  app.querySelectorAll<HTMLElement>('[data-hc]').forEach((b) => b.addEventListener('click', () => { queteChoisie = Number(b.dataset.hc); ecranHistoireChemin(); }));
+  app.querySelectorAll<HTMLElement>('[data-hc-page]').forEach((b) => b.addEventListener('click', () => {
+    pageHistoire = Math.max(0, Math.min(nbPages - 1, (pageHistoire ?? 0) + Number(b.dataset.hcPage)));
+    queteChoisie = Math.min(NB_ETAPES - 1, pageHistoire * PH.parPage + (cours >= pageHistoire * PH.parPage && cours < (pageHistoire + 1) * PH.parPage ? cours - pageHistoire * PH.parPage : 0));
+    ecranHistoireChemin();
+  }));
+  app.querySelectorAll<HTMLButtonElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => montrerScene([b.dataset.scene!])));
+  app.querySelector('[data-passer-quete]')?.addEventListener('click', () => {
+    noterParcours('quete_passee', ETAPES[S.collection.histoire.etape]?.id ?? '');
+    const r = passerQuete(S.collection, Math.random);
+    sauver(S.collection);
+    if (r) etapesValidees(r);
+    queteChoisie = null; pageHistoire = null;
+    ecranHistoire();
+  });
+  app.querySelector('[data-passer-etape]')?.addEventListener('click', () => {
+    etapesValidees(passerEtape(S.collection, Math.random));
+    document.querySelector('.bulle-histoire')?.remove();
+    queteChoisie = null; pageHistoire = null;
+    ecranHistoire();
+  });
+  scenesAuto();
+}
+
 export function ecranHistoire() {
   S.partie = null;
   document.querySelector('.bulle-histoire')?.remove();
   histoire({ type: 'etat' });
+  if (!document.body.classList.contains('dans-monde') && !document.body.classList.contains('dans-hall')) return ecranHistoireChemin();
   const cours = S.collection.histoire.etape;
   const p = progression(S.collection);
   const lignes = ETAPES.map((e, i) => {
