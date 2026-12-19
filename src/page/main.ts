@@ -49,6 +49,7 @@ import { brancherCompteurBeta } from './ecrans/beta-testeurs';
 import { surveillerQuestionsJarvis } from './ecrans/questions-jarvis';
 import { surveillerInvitations } from './ecrans/invitations-classe';
 import { surveillerAppelsAmis } from './ecrans/amis-en-ligne';
+import { abandonClasseTapisEnSuspens } from './ecrans/tapis-libre-ligne';
 import { surveillerOrientation } from './orientation';
 const adminAvant = adminConnu();
 
@@ -108,6 +109,7 @@ void verifierAdmin().then((oui) => { if (oui !== adminAvant) redessinerSiPossibl
 surveillerQuestionsJarvis(); // administrateur : questions de JARVIS et modifications en ligne (03/12/2026)
 surveillerInvitations(); // invitations au combat classé des autres joueurs (03/12/2026)
 surveillerAppelsAmis(); // invitations et messages de mes amis mutuels (04/12/2026)
+abandonClasseTapisEnSuspens(); // classé sur le tapis quitté en fermant l'appli : abandon (19/12/2026)
 finirChargement(); // retire l'écran de chargement (au moins 1,5 s après l'ouverture)
 void accueillirRetour(parLien).finally(() => annoncerDecisionPhoto(quandLibre)); // « Bon retour » : état de la connexion et de la sauvegarde (30/11/2026) ; puis décision sur la photo du joueur
 retourPaiement(); // retour de la page de paiement Stripe (?paiement=ok) : les achats arrivent

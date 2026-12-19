@@ -12,7 +12,7 @@ import { jouer } from '../son';
 import { S, app, echap } from './commun';
 import { coucherEcran } from './menu-principal';
 import { ecranAmis } from './amis';
-import { compterClasseOrdi, monModele, ouvrirSalleTapisLibre } from './tapis-libre-ligne';
+import { compterClasseOrdi, marquerClasseTapis, monModele, ouvrirSalleTapisLibre } from './tapis-libre-ligne';
 import { ouvrirTapisLibre } from './tapis-libre';
 import '../tapis-libre/tapis-libre.css';
 
@@ -35,11 +35,16 @@ function contreOrdinateur(): void {
   const debut = performance.now();
   let fini = false;
   const duree = () => (performance.now() - debut) / 1000;
+  marquerClasseTapis(`${S.idClasse}-tapis`, true); // appli fermée en plein combat : abandon compté au prochain lancement
+  // Une autre page s'ouvre (menu, lien) avant la fin : l'abandon tout de suite.
+  const ailleurs = () => { if (!fini) { fini = true; compterClasseOrdi(false, 'abandon', duree()); } };
+  window.addEventListener('hashchange', ailleurs, { once: true });
   ouvrirTapisLibre('libre', {
     modele: 'rival', joueur: monModele(), nom: T.nomOrdi, niveau,
-    fin: (gagne, raison) => { fini = true; return compterClasseOrdi(gagne, raison === 'abandon' || raison === 'coupure' ? raison : 'combat', duree()); },
+    fin: (gagne, raison) => { fini = true; window.removeEventListener('hashchange', ailleurs); return compterClasseOrdi(gagne, raison === 'abandon' || raison === 'coupure' ? raison : 'combat', duree()); },
   }, () => {
     // Quitter le tapis avant la fin d'un combat classé : un abandon (comme aux cartes).
+    window.removeEventListener('hashchange', ailleurs);
     if (!fini) { fini = true; compterClasseOrdi(false, 'abandon', duree()); }
     ecranAmis();
   }, undefined, { direct: true, niveau });

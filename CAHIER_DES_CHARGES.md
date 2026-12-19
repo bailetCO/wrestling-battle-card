@@ -3456,7 +3456,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       défaites). Recherche : la même durée et la même mise en relation que les cartes, dans sa propre file (`attenteTapis`, règle de
       la base : effective après la publication du soir ; avant, la recherche finit contre l'ordinateur). Personne : l'ordinateur du
       Tapis Libre, niveau 1 en Bronze et Argent, 2 en Or et Platine, 3 en Diamant et Maître ; les quêtes comptent alors comme
-      contre l'ordinateur (comme aux cartes). Quitter un combat commencé : un abandon. Connexion perdue : rien ne compte. Victoire
+      contre l'ordinateur (comme aux cartes). Quitter un combat commencé : un abandon ; fermer l'appli en plein combat aussi (noté sur le
+      téléphone au départ du combat, compté au lancement suivant, comme la faille T3 des cartes ; 0.136.3). Connexion perdue : rien ne compte. Victoire
       par abandon de l'autre : seulement après 60 s de combat. La version de test ne met jamais en relation avec les joueurs.
   - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
     de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
