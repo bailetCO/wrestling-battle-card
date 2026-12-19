@@ -27,9 +27,9 @@ export function monProfilMonde(style: StyleDuel): { atouts: Atouts; style: Style
 /** Une durée lisible : « 1 min 30 », « 45 secondes ». */
 export const minutes = (d: number) => (d < 60 ? `${d} secondes` : `${Math.floor(d / 60)} min${d % 60 ? ` ${String(d % 60).padStart(2, '0')}` : ''}`);
 /** Le règlement en une phrase : « Lutte olympique : 10 points d'écart ou 1 min 30 ». */
-export function texteReglement(r: Reglement): string {
-  const R = D.reglements[r], S2 = REGLES.combat3d.styles[R.style];
-  return R.points ? `${R.nom} : ${S2.ecart} points d'écart ou ${minutes(R.dureeS)}` : `${R.nom} : ${S2.victoirePoints} points ou ${minutes(R.dureeS)}`;
+export function texteReglement(r: Reglement, dureeS?: number): string {
+  const R = D.reglements[r], S2 = REGLES.combat3d.styles[R.style], d = dureeS ?? R.dureeS;
+  return R.points ? `${R.nom} : ${S2.ecart} points d'écart ou ${minutes(d)}` : `${R.nom} : ${S2.victoirePoints} points ou ${minutes(d)}`;
 }
 
 /** Ce qu'il faut savoir d'un adversaire du monde pour lui proposer un duel. */
@@ -44,6 +44,7 @@ export interface DuelDuMonde {
   /** Les gains de la fin du duel ; rend la phrase de la carte de fin. */ fin: (gagne: boolean, e: EtatDuel) => string;
   /** Le bouton pour rentrer (« Retour au club »). */ retour: string;
   /** Où l'on rentre : le monde par défaut ; l'écran Aventure quand le duel y a été lancé (17/12/2026). */ sortie?: () => void;
+  /** La durée choisie à l'Entraînement (19/12/2026), en secondes. */ dureeS?: number;
   /** Le niveau de `prochain` est pris tel quel (choisi à l'Entraînement, 19/12/2026), sans l'ajuster à la prise en main. */ niveauFixe?: boolean;
 }
 
@@ -94,14 +95,14 @@ export function ouvrirDuelMonde(d: DuelDuMonde) {
     } else { ecran.el('niveaux').hidden = true; ecran.el('nom-niveau').hidden = true; }
     const accueil = () => {
       const j = d.prochain(); if (!j) return rentrer();
-      ecran!.carte({ sur: d.lieu, titre: d.nom, texte: `${texteReglement(reglement)}. ${j.texte}`.trim(), bouton: 'Lutter', second: d.retour });
+      ecran!.carte({ sur: d.lieu, titre: d.nom, texte: `${texteReglement(reglement, d.dureeS)}. ${j.texte}`.trim(), bouton: 'Lutter', second: d.retour });
       montrerReglements(); ecran!.el('phrase').textContent = D.styles[style].phrase; montrerStyles();
       ecran!.quitter(rentrer, null);
     };
     const lutter = () => {
       const j = d.prochain(); if (!j) return rentrer();
       const moi = monProfilMonde(style);
-      const pilote = piloteSolo(duelNeuf(hasard, { reglement, niveau: d.niveauFixe ? j.niveau : niveauDuel3d(j.niveau, S.collection.experienceLutte, S.collection.duels3d ?? 0, REGLES.combat3d.duel.niveaux.length - 1), style, atouts: moi.atouts, adversaire: { atouts: j.atouts, style: j.style } }), hasard);
+      const pilote = piloteSolo(duelNeuf(hasard, { reglement, ...(d.dureeS ? { dureeS: d.dureeS } : {}), niveau: d.niveauFixe ? j.niveau : niveauDuel3d(j.niveau, S.collection.experienceLutte, S.collection.duels3d ?? 0, REGLES.combat3d.duel.niveaux.length - 1), style, atouts: moi.atouts, adversaire: { atouts: j.atouts, style: j.style } }), hasard);
       ecran!.quitter(() => { pilote.mettre({ phase: 'fini' }); rentrer(); }, 'Quitter le duel ? Il ne compte pas.');
       void ecran!.commencer(pilote, premier); premier = false;
     };

@@ -55,22 +55,34 @@ export function ligneAdversaireCartes(bloque: boolean): string {
 /** Les réglages d'un style 3D (le combat de cartes a les siens, dessinés par carriere.ts). */
 export function reglages3D(): string {
   const r = reglagesEnt();
+  // Étape 2 (19/12/2026) : la durée, l'adversaire du tapis (un coach du Nexus) et les aides.
+  const duree = (cle: 'dureeLibre' | 'dureeFolk' | 'dureeReflexe', m: 'libre' | 'folk' | 'reflexe') => ligne(L.duree, cle, E.durees[m].map(([t], i) => [i, t] as const));
+  const advTapis = ligne(L.adversaire, 'adversaireTapis', E.adversairesTapis.map(([m, n]) => [m, n] as const), 'ent-serre');
   if (r.style === 'libre' || r.style === 'folk') return [
     ligne(L.difficulte, 'tapisNiveau', trois),
+    r.style === 'libre' ? duree('dureeLibre', 'libre') : duree('dureeFolk', 'folk'),
+    advTapis,
     ligne(L.defense, 'defenseMain', L.defenses.map((t, i) => [i === 1, t] as const)),
     r.style === 'libre' ? ligne(L.aide, 'guide', L.aides.map((t, i) => [i === 1, t] as const)) : '',
   ].join('');
   if (r.style === 'reflexe') return [
     ligne(L.niveauReflexe, 'reflexeNiveau', NIVEAUX_REFLEXE.map((_, i) => [i, String(i)] as const), 'ent-treize'),
     `<p class="ent-phrase">${echap(NIVEAUX_REFLEXE[r.reflexeNiveau].nom)} · ${echap(NIVEAUX_REFLEXE[r.reflexeNiveau].phrase ?? '')}</p>`,
+    duree('dureeReflexe', 'reflexe'),
+    advTapis,
     ligne(L.sol, 'reflexeSol', L.sols.map((t, i) => [i === 1, t] as const)),
+    ligne(L.aide, 'aideSignal', L.aidesReflexe.map((t, i) => [i === 1, t] as const)),
   ].join('');
   if (r.style === 'plage') return [
     ligne(L.adversaire, 'plageAdversaire', E.plage),
     ligne(L.difficulte, 'plageNiveau', trois),
+    ligne(L.duree, 'dureePlage', E.dureesPlage.map(([t], i) => [i, t] as const)),
   ].join('');
   return '';
 }
+
+/** Combat de cartes : l'aide « Conseils du coach » (l'action conseillée s'entoure d'or pendant le combat). */
+export const ligneConseils = () => ligne(L.aide, 'conseils', L.aides3.map((t, i) => [i === 1, t] as const));
 
 /** L'essentiel des règles du style choisi (le combat de cartes : avec les chiffres du jeu). */
 function essentiel(style: StyleEntrainement): readonly string[] {
@@ -101,12 +113,15 @@ function revenir(): void {
 }
 function lancer3D(): void {
   const l = lancementEntrainement(reglagesEnt());
-  if (l.type === 'plage') return ouvrirDuelPlage(l.adversaire, revenir, l.niveau);
+  if (l.type === 'plage') return ouvrirDuelPlage(l.adversaire, revenir, l.niveau, l.dureeS ?? undefined);
   if (l.type !== 'tapis') return;
   if (l.guide) return ouvrirTapisLibre('libre', undefined, revenir, { court: false, fini: revenir });
-  ouvrirTapisLibre(l.mode, undefined, revenir, undefined, l.mode === 'reflexe'
-    ? { niveauReflexe: l.niveau, expert: true, sol: l.sol, direct: true }
-    : { niveau: l.niveau, expert: l.defenseMain, direct: true });
+  // Un coach du Nexus : son visage et son nom sur la licence ; sans prime (« Pour le plaisir »).
+  const contre = l.adversaire ? { modele: l.adversaire.modele, nom: l.adversaire.nom, niveau: l.mode === 'reflexe' ? 1 : l.niveau, fin: () => L.gainsTroisD } : undefined;
+  const commun = { direct: true, ...(l.periodesS ? { periodesS: l.periodesS } : {}) };
+  ouvrirTapisLibre(l.mode, contre, revenir, undefined, l.mode === 'reflexe'
+    ? { ...commun, niveauReflexe: l.niveau, expert: true, sol: l.sol, ...(l.aideSignal > 1 ? { aideSignal: l.aideSignal } : {}) }
+    : { ...commun, niveau: l.niveau, expert: l.defenseMain });
 }
 
 /** Les règles complètes : l'écran Règles pour les cartes, la fiche du Tapis Libre, ou celle de la plage. */

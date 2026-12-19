@@ -32,7 +32,7 @@ import { coachDe } from '../mon-equipe';
 import { noterDerniereCarte, type ModeCombat } from '../engagement';
 import { combatEnLigneClassement } from './fin';
 import { lancerClasseDirect } from './amis';
-import { adversaireCartesChoisi, blocRegles, brancherEntrainement, droite3D, fondEntrainement, ligneAdversaireCartes, navStyles, reglages3D, reglagesEnt } from './entrainement';
+import { adversaireCartesChoisi, blocRegles, brancherEntrainement, droite3D, fondEntrainement, ligneAdversaireCartes, ligneConseils, navStyles, reglages3D, reglagesEnt } from './entrainement';
 
 export function ecranCombatMenu() {
   S.partie = null;
@@ -260,6 +260,7 @@ export function ecranArene(rapide = false) {
            <div class="marge ent-centre">${styleEnt !== 'cartes' ? reglages3D() : `${choixNiveau(S.collection.niveau, fonctionVisible(S.collection, 'fort'))}
              ${reglagesStyle('solo', S.enchainementChoisi ? 'enchainement' : 'normal', S.infiniChoisi ? 'infinie' : 'normale', [['normale', 'Normale', 'Une période'], ['infinie', 'Infinie', 'Jusqu\'au tombé contre Cocoach']])}
              ${ligneAdversaireCartes(S.infiniChoisi)}
+             ${ligneConseils()}
              ${encartRival()}`}</div>`
         : ordiLigne ? `${enTete('Personne pour l\'instant', 'Combat contre l\'ordinateur, en 3 périodes.', '#amis')}<div class="marge"><p class="bandeau-bonus">${texteOrdiEnLigne()}</p></div>`
         : defi ? `${enTete(`Défi de ${echap(defi.nom)}`, 'Combat complet contre sa carte Champion du Monde, jouée par l\'ordinateur fort. À jouer toi-même.', '#challenges')}<div class="marge">${blocDefi(defi.code)}</div>`
@@ -310,6 +311,7 @@ export function ecranArene(rapide = false) {
     // En auto (hors Cocoach), l'adversaire est tiré parmi les lutteurs déjà battus à la main.
     const choisi = S.infiniChoisi ? null : adversaireCartesChoisi(id); // choisi à l'Entraînement (19/12/2026)
     const ordi = choisi ?? (auto && !S.infiniChoisi ? adversaireAuto(S.collection, Math.random, (x) => x === id) : null) ?? autres[Math.floor(Math.random() * autres.length)].id;
+    S.conseilsAVenir = reglagesEnt().conseils; // l'aide de l'Entraînement (19/12/2026)
     lancer(id, ordi, nouvelleGraine(), rapide, S.collection.niveau, auto);
   };
   // Carte Personnage : nation commencée avec lui, à finir avec lui pour qu'elle compte. Pas de fenêtre

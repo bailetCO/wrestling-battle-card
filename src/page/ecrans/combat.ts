@@ -1,3 +1,4 @@
+import { conseilDuCoach } from '../../moteur/conseil-coach';
 import { defiToto, totoDefie } from '../../moteur/toto';
 import { ficheStyle, styleAdversaireMonde } from '../../moteur/styles';
 import { niveauCerveauMonde } from '../../moteur/cerveau';
@@ -184,6 +185,14 @@ export function chanceAction(e: EtatCombat, a: IdAction): number {
   return chanceDuTour(l.endurance, l.def, ACTIONS[a].famille, malus);
 }
 
+// L'aide « Conseils du coach » de l'Entraînement (19/12/2026) : le bouton de l'action conseillée s'entoure d'or (pas pendant un tour guidé).
+function marquerConseil(e: EtatCombat, mode: 'tour' | 'initiative', html: string): string {
+  if (mode !== 'tour' || !S.partie?.conseils || S.mode !== 'solo' || etapeGuidee() || e.termine) return html;
+  const a = conseilDuCoach(e, S.HUMAIN).action;
+  const titre = echap(R_.primeTime.entrainement.libelles.conseil);
+  return html.replace(new RegExp(`<button class="action (?!action-spe)([^"]*)" data-action="${a}"`), (_, classes: string) => `<button class="action conseil-coach ${classes}" data-action="${a}" title="${titre}"`);
+}
+
 export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): string {
   const l = e.joueurs[S.HUMAIN];
   const jouables = actionsJouables(e, S.HUMAIN);
@@ -237,7 +246,7 @@ export function boutonsActions(e: EtatCombat, mode: 'tour' | 'initiative'): stri
   // Fenêtre d'initiative : détails toujours visibles (pas d'appui long dans une fenêtre).
   const tous = boutonsPourTous(e, mode, jouables);
   if (mode === 'initiative') return `<div class="grille details">${normales}${tous}${souffle}</div>`;
-  return `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}">${normales}${tous}${souffle}</div>`;
+  return marquerConseil(e, mode, `${barreDetails()}<div class="grille ${detailsActions() ? 'details' : ''}">${normales}${tous}${souffle}</div>`);
 }
 
 const TEXTE_LUTTE = `À bout de forces : ${Math.round(R_.lutte.chance * 10)} chances sur 10 de marquer 1 ou 2 points. ${R_.lutte.toursAvantTombe} Luttes d'affilée : l'adversaire peut tenter le tombé.`;
@@ -1806,6 +1815,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
   S.partie = new Partie(idHumain, idOrdi, graine, niveau, essai?.def ?? humainImpose ?? avecBonusEquipe(defJouee(S.collection, idHumain, !sansBuff), bonusCoach), essai?.script ?? [], rapide, defOrdi, ench, inf, undefined, combatMondePret && !essai,
     combatMondePret && !essai ? styleAdversaireMonde(quiMondePret, defOrdi ?? trouverLutteur(idOrdi)) : null,
     combatMondePret && !essai && niveauCerveauMonde(quiMondePret, niveau) === 'expert');
+  S.partie.conseils = S.conseilsAVenir && !auto && !essai; S.conseilsAVenir = false; // l'aide de l'Entraînement (19/12/2026)
   combatMondePret = false; quiMondePret = null;
   sansBuff = false;
   humainImpose = undefined;
