@@ -1,7 +1,8 @@
 // Le Tapis Libre à deux, en ligne (Corentin, 19/12/2026) : le salon (créer une salle ou en rejoindre une) et la salle, vue d'un
 // téléphone. Le dialogue est dans src/moteur/tapis-libre-ligne.ts, le fil dans ../tapis-fil.ts (relais publics, rien chez nous),
 // l'écran du combat dans ../tapis-libre/jeu.ts (on lui donne un meneur). Chacun vient avec son lutteur de Mon lutteur (tenue ou
-// skin, tag du club, célébration). Combat d'essai : rien n'est gagné, rien n'est compté (QCM du 19/12/2026).
+// skin, tag du club, célébration). Étape 3 (QCM du 19/12/2026, « quêtes + récompenses ») : la fin d'une partie compte une fois
+// (src/moteur/tapis-deux-compte.ts) : médailles et boosters du jour, quêtes « en ligne », quête du jour, événements, histoire.
 import { REGLES, modeleApercu, objetPorte, objetsCasier, skinPorte, skinsProposes, trouverSkin } from '../../moteur';
 import { creerHasard } from '../../moteur/hasard';
 import { lireAvatar } from '../../moteur/monde';
@@ -23,6 +24,9 @@ import { majAffichageMonde } from './monde';
 import { ouvrirPause } from '../pause';
 import { contexteSkins } from './skins';
 import { badgeTag } from './tag-club';
+import { bilanTapisDeux, cleTapisDeux, type RaisonFinLigne } from '../../moteur/tapis-deux-compte';
+import { MAX_RECOMPENSES_EN_LIGNE, recompenser, sauver } from '../collection';
+import { histoire, mettreEnBoite, quete } from './progression';
 import { charger, tagLicence } from './tapis-libre';
 
 const L = REGLES.combat3d.tapisLibre.ligne, TL = REGLES.primeTime.tapis;
@@ -79,7 +83,7 @@ export function ecranSalonTapisLibre(retour?: () => void, message = ''): void {
         <button type="button" class="pt-titre pt-contour-bouton" data-tll="rejoindre"${ailleurs ? ' disabled' : ''}>Rejoindre ▸</button>
       </section>
     </div>
-    <p class="tll-note">${ailleurs ? 'Le combat entre amis se joue sur le jeu en ligne.' : 'Chacun sur son téléphone, avec son lutteur. Combat d’essai : rien n’est gagné, rien n’est compté.'}</p>
+    <p class="tll-note">${ailleurs ? 'Le combat entre amis se joue sur le jeu en ligne.' : 'Chacun sur son téléphone, avec son lutteur. Une victoire rapporte des médailles, des boosters et fait avancer tes quêtes.'}</p>
   </main>`;
   const page = app.querySelector<HTMLElement>('.tll')!;
   const q = <T extends HTMLElement>(nom: string) => page.querySelector<T>(`[data-tll="${nom}"]`)!;
@@ -180,6 +184,8 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     const page = app.querySelector<HTMLElement>('main.tl')!;
     // Pendant le chargement de la scène, la salle continue de se parler (sinon l'autre nous croirait parti).
     battement = window.setInterval(() => { if (hote) hote.avancer(maintenant(), { x: 0, z: 0, touches: [] }); envoyer(0, 0); }, 60);
+    // La partie en cours (revanches comprises) et l'heure de son départ : pour ne compter chaque partie qu'une fois, et la durée.
+    let partieVue = -1, debut = maintenant();
     const meneur: MeneurLigne = {
       invite: !!invite, nomAdverse,
       ...(adverse.celebration ? { celebrationAdverse: adverse.celebration } : {}),
@@ -187,14 +193,18 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
       pret: () => { clearInterval(battement); if (hote) hote.pret(); else invite!.pret = true; },
       image: (x, z, touches) => {
         const t = maintenant();
-        if (hote) {
-          const faits = hote.avancer(t, { x, z, touches }); envoyer(0, 0);
-          return { etat: hote.etat, faits, phase: hote.phase, dans: hote.dans(t), partie: hote.partie, muet: hote.phase === 'combat' && hote.silence(t) > L.alerteS };
-        }
-        const i = invite!;
-        for (const cle of touches) i.jouer(cle);
-        envoyer(x, z);
-        return { etat: i.etat(t), faits: i.evenements(), phase: i.hotePerdu(t) ? 'fin' : i.phase, dans: Math.max(0, i.dans - i.silence(t)), partie: i.partie, muet: i.phase !== 'fin' && i.silence(t) > L.alerteS };
+        const r = (() => {
+          if (hote) {
+            const faits = hote.avancer(t, { x, z, touches }); envoyer(0, 0);
+            return { etat: hote.etat, faits, phase: hote.phase, dans: hote.dans(t), partie: hote.partie, muet: hote.phase === 'combat' && hote.silence(t) > L.alerteS };
+          }
+          const i = invite!;
+          for (const cle of touches) i.jouer(cle);
+          envoyer(x, z);
+          return { etat: i.etat(t), faits: i.evenements(), phase: i.hotePerdu(t) ? 'fin' : i.phase, dans: Math.max(0, i.dans - i.silence(t)), partie: i.partie, muet: i.phase !== 'fin' && i.silence(t) > L.alerteS };
+        })();
+        if (r.phase === 'combat' && r.partie !== partieVue) { partieVue = r.partie; debut = t; }
+        return r;
       },
       resultat: () => {
         if (hote) return { gagne: hote.vainqueur() === 0, raison: hote.abandon === null ? 'combat' : hote.inviteParti || hote.abandon === 0 ? 'abandon' : 'coupure' };
@@ -215,10 +225,37 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
         ...(profil.celebration ? { celebration: profil.celebration } : {}),
         // Pas de pause à deux : la fenêtre propose les règles, et de quitter (l'ami gagne).
         pause: (p) => ouvrirPause({ mode: 'Tapis Libre entre amis', reprendre: p.reprendre, sortie: { nom: 'Quitter le combat (ton ami gagne)', faire: () => quitter() }, reglages: [{ nom: 'Règles du combat', faire: p.regles }] }),
-        fin: () => 'Combat d’essai entre amis : rien n’est compté.',
+        fin: (_gagne, info) => {
+          const x = meneur.resultat();
+          return compterFin(code, partieVue, x.gagne, x.raison, maintenant() - debut, nomAdverse, info);
+        },
       });
     }, () => quitter('Le tapis n’a pas pu s’ouvrir. Réessaie.'));
   }
+}
+
+// ---------- Ce que compte la fin d'une partie (étape 3) ----------
+
+/** Applique le bilan d'une partie une seule fois (clé par salle et par partie) ; renvoie la phrase de la carte de fin. */
+function compterFin(code: string, partie: number, gagne: boolean, raison: RaisonFinLigne, dureeS: number, nomAdverse: string, info?: { score: [number, number]; raison: string }): string {
+  const b = bilanTapisDeux({ gagne, raison, dureeS });
+  const cle = cleTapisDeux(code, partie);
+  if (!b.recompense && !b.quetes) return b.texte;
+  const c = S.collection;
+  if (c.recompensesEnLigne.includes(cle)) return b.texte;
+  c.recompensesEnLigne = [...c.recompensesEnLigne, cle].slice(-MAX_RECOMPENSES_EN_LIGNE);
+  if (b.recompense) {
+    histoire({ type: 'enLigne' }); // la quête d'histoire « Entre amis »
+    mettreEnBoite(`Victoire contre ${nomAdverse}`, 'amis', recompenser(c, 'enLigne', Math.random, 1, true, { type: 'ami', id: nomAdverse.toLowerCase() }));
+  }
+  sauver(c);
+  if (b.quetes) {
+    const [moi, lui] = info?.score ?? [0, 0];
+    // Pas de carte dans ce combat : les quêtes qui demandent une nation ou un niveau de carte ne bougent pas.
+    quete({ type: 'combat', mode: 'enLigne', gagne, niveau: null, auto: false, tombe: info?.raison === 'tombe', ecart: moi - lui, points: moi, nation: '', niveauCarte: '', feintes: 0, contres: 0, champion: false });
+    histoire({ type: 'combat', gagne, combos: 0, enchainement: false, infini: false, auto: false });
+  }
+  return b.texte;
 }
 
 // Essais automatiques de l'aperçu : ouvrir une salle sans passer par les menus.

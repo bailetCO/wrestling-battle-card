@@ -52,7 +52,7 @@ export interface OptionsTapis {
   nom?: string;
   niveau?: number;
   /** La fin d'un combat (pas de l'entraînement) : rend une phrase ajoutée à la carte de fin (les gains, par exemple). */
-  fin?: (gagne: boolean) => string | void;
+  fin?: (gagne: boolean, info?: { score: [number, number]; raison: string }) => string | void;
   /**
    * Dans le jeu : la Pause commune (src/page/pause.ts) au lieu de la fenêtre de la maquette. Le combat est déjà figé ; elle
    * reçoit de quoi le reprendre, montrer les règles (le combat reste figé jusqu'à leur fermeture) et recommencer.
@@ -442,7 +442,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     id('texte').textContent = `${e.mode === 'reflexe' ? `${e.manches[0]} période${e.manches[0] > 1 ? 's' : ''} à ${e.manches[1]}` : `${e.score[0]} à ${e.score[1]}`}. ${gagnant === 0 ? 'L’arbitre lève ton bras.' : 'Il lève le bras de ton adversaire. Demande ta revanche.'}`;
     if (o.ligne && raison === 'abandon') id('texte').textContent = gagnant === 0 ? `${o.ligne.nomAdverse} a quitté le combat.` : 'Tu as quitté le combat.';
     if (o.ligne && raison === 'coupure') id('texte').textContent = `${o.ligne.nomAdverse} ne répond plus.`;
-    const plus = o.fin?.(gagnant === 0); if (plus) id('texte').textContent += ` ${plus}`;
+    const plus = o.fin?.(gagnant === 0, { score: [e.score[0], e.score[1]], raison }); if (plus) id('texte').textContent += ` ${plus}`;
     id('lancer').textContent = 'Revanche';
     page.classList.add('spectacle');
     // La carte de fin arrive après la scène (bras levé, puis les deux danses) ; un toucher l'appelle plus tôt.

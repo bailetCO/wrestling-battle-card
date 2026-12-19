@@ -3425,7 +3425,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       c'est l'hôte qui se tait 10 s, l'invité lit « connexion perdue ». Celui qui quitte pendant le combat perd.
     - **La revanche** part quand les deux la demandent (nouveau compte à rebours) ; jamais après un départ.
     - **Rien n'est cru sur parole** : un message trop long, un bouton inconnu ou un état mal formé est ignoré ; les noms sont coupés.
-    - **Gains** : rien pendant l'essai (pour le plaisir).
+    - **Gains** : rien pendant l'essai (étapes 1 et 2) ; depuis l'étape 3a, voir « Ce qui compte » plus bas.
     - **La salle (étape 2, 19/12/2026 ; `src/page/ecrans/tapis-libre-ligne.ts`).** La carte « Entre amis » de l'écran Tapis Libre
       est ouverte à tous : elle mène au **salon**, deux cartes côte à côte. « Créer une salle » : on choisit le style (lutte libre,
       Folkstyle, Réflexe ; en Réflexe, une case « le combat continue au sol »), puis le code de 5 lettres s'affiche en grand, à
@@ -3436,6 +3436,18 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       bouton « Revanche » (« Revanche demandée… », « Ton ami veut sa revanche ! ») ; elle part quand les deux l'ont touché. Les
       messages passent par les relais publics déjà utilisés par le combat entre amis (rien sur notre serveur).
       Reste à faire : le branchement des autres entrées « en ligne » (étape 3, discussion Prime Time).
+    - **Ce qui compte (étape 3a, Corentin, QCM du 19/12/2026 : « quêtes + récompenses »** ; `src/moteur/tapis-deux-compte.ts`,
+      `REGLES.combat3d.tapisLibre.ligne.compte`). Chaque partie (revanches comprises) compte une fois. Victoire : les médailles et
+      boosters d'une victoire en ligne (plafond du jour par ami, dans la boîte « Entre amis »), la quête d'histoire « Entre amis ».
+      Victoire ou défaite : quêtes « en ligne », quête du jour, Pass, événements (Noël, Néméa, Beach) et pôle. Victoire par abandon :
+      seulement après 60 s de combat, et pas pour les quêtes. Connexion perdue : rien ne compte. Pas de carte dans ce combat : les
+      quêtes qui demandent une nation ou un niveau de carte ne bougent pas.
+    - **Les portes (étape 3a, QCM : « les deux côte à côte »).** « Combat entre amis » (#amis) propose « Sur le tapis, avec ton
+      lutteur » (le salon du Tapis à deux) au-dessus des salles de cartes, qui restent ; un code de 5 lettres y ouvre le Tapis à
+      deux (l'ancien essai « salle chrono » de l'administrateur n'y est plus). « Défier » un ami demande : sur le tapis (Lutte libre)
+      ou aux cartes ; l'appel porte alors un code de 5 lettres (règle de la base élargie à 4 ou 5 lettres : effective après la
+      publication du soir). Le style reste choisi par le créateur de la salle (aucun style n'est à débloquer aujourd'hui).
+      Le classé en lutte olympique (file d'attente, ordinateur, points) : étape 3b.
   - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
     de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
     fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que
