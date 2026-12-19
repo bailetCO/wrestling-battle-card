@@ -86,11 +86,11 @@ export function ecranMonClub(message = '') {
     return `<div class="place-vide place-verrou">${icone('cadenas')} Niveau ${nivPlace}</div>`;
   }).join('');
   app.innerHTML = `
-    <main class="sous-menu">
+    <main class="sous-menu club-ecran">
       ${enTete('Mon Club', `Club de ${echap(S.collection.coach ?? '')}`)}
+      <div class="club-gauche">
       ${message}
       ${lienBoite()}
-      ${blocClanClub()}
       <section class="bloc">
         <div class="club-niveau">
           <span class="club-blason" aria-hidden="true">${icone('club', 'cb-ecu')}<b>${niv}</b></span>
@@ -102,12 +102,14 @@ export function ecranMonClub(message = '') {
           </div>
         </div>
       </section>
-      <section class="bloc">
+      ${blocClanClub()}
+      ${paliersClub(niv)}
+      </div>
+      <section class="bloc club-lutteurs">
         <h2>Mes lutteurs</h2>
         <p>Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe.</p>
         <div class="club-places">${cases}</div>
       </section>
-      ${paliersClub(niv)}
     </main>`;
   activerReflets(app);
   void remplirClanClub(app);
@@ -298,9 +300,10 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     : '<p class="note">Affronte un ami en ligne ou fais un transfert avec lui : il apparaîtra ici.</p>';
   const enLigne = acces() !== 'ailleurs';
   app.innerHTML = `
-    <main class="sous-menu">
+    <main class="sous-menu${page === 'social' ? ` social-ecran social-${ongletSocial}` : ''}">
       ${page === 'boutique' ? enTete('Boutique', 'Boosters, buffs, pièces et transferts de lutteurs.') : enTete('Social', 'Tes amis, ton pôle et le chat de tous les coachs.')}
       ${page === 'social' ? ongletsSocial() : ''}
+      <div class="soc-contenu">
       ${message}
       ${page === 'social' && ongletSocial === 'chat' ? blocChatGeneral() : ''}
       ${page === 'social' && ongletSocial === 'amis' ? `<section class="bloc mes-amis">
@@ -321,6 +324,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
           </form>`
         : `<p>Les transferts se font sur la version du jeu ouverte à tous.</p><a class="principal lien-bouton" href="${ADRESSE_PUBLIQUE}" target="_blank" rel="noopener">Ouvrir la version ouverte à tous</a>`}
       </section>` : ''}
+      </div>
     </main>`;
   brancherInvitation(app);
   // Onglets Amis | Chat (chat général tenu par JARVIS, 04/12/2026).

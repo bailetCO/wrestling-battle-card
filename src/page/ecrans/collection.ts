@@ -1088,8 +1088,9 @@ export function ecranFusion(message = '') {
       <p class="note filtres-vide" hidden>Aucune carte avec ces filtres.</p>
     </div>` : '';
   app.innerHTML = `
-    <main class="sous-menu">
+    <main class="sous-menu fusion-ecran">
       ${enTete('Fusion', 'Monte tes cartes d\'une rareté, puis gagne des étoiles.', '#', boutonAide('fusion', 'La fusion', `<p>Chaque fusion fait monter la carte d'une rareté, jusqu'à Champion du Monde. Plus la carte est commune, plus il faut d'exemplaires : ${E.commune} pour passer de Commune à Rare, ${E.rare} de Rare à Épique, ${E.epique} d'Épique à Légendaire, ${E.legendaire} de Légendaire à Champion du Monde. Chaque niveau gagné : +${Math.round(R_.fusion.bonus[2] * 100)} % sur les stats (+${Math.round((R_.fusion.bonus[5] - R_.fusion.bonus[4]) * 100)} % pour le 4e) et une action débloquée ; Champion du Monde, toutes les actions sont ouvertes. Ensuite, ${R_.fusion.doublesParEtoile + 1} exemplaires (${R_.fusion.doublesParEtoile} doubles) pour une étoile (−1 d'endurance sur l'action choisie, 3 par action) ; chaque quart des étoiles débloque un style de carte. Chaque fusion coûte aussi des pièces : ${R_.fusion.prixPieces.rare} vers Rare, ${R_.fusion.prixPieces.epique} vers Épique, ${R_.fusion.prixPieces.legendaire} vers Légendaire, ${R_.fusion.prixPieces.champion} vers Champion du Monde, ${R_.fusion.prixPieces.etoile} pour une étoile.</p><p>Les filtres (nom, rareté, série) gardent seulement certaines cartes ; « Tout fusionner » ne fusionne alors que celles-là.</p>`))}
+      <div class="fu-cote">
       <div class="marge">${pastilles([
         { texte: `Rare · ${E.commune} cartes · ${R_.fusion.prixPieces.rare} pièces` },
         { texte: `Épique · ${E.rare} · ${R_.fusion.prixPieces.epique} pièces`, ton: 'bleu' },
@@ -1097,11 +1098,14 @@ export function ecranFusion(message = '') {
         { texte: `Champion · ${E.legendaire} · ${R_.fusion.prixPieces.champion} pièces`, ton: 'or' },
         { texte: `★ Étoile · ${R_.fusion.doublesParEtoile} doubles · ${R_.fusion.prixPieces.etoile} pièces`, ton: 'vert' },
       ])}</div>
-      ${message}
       ${barre}
+      ${sectionFragments()}
+      </div>
+      <div class="fu-liste">
+      ${message}
       <div data-zone-tout></div>
       ${miens.length ? `<ul class="fusion-liste fusion-grille">${lignes}</ul>` : '<p class="note marge">Tu n\'as encore aucune carte.</p>'}
-      ${sectionFragments()}
+      </div>
     </main>`;
   // Montre les cartes gardées par les filtres et refait le bouton « Tout fusionner » pour elles, sans redessiner l'écran
   // (le clavier du téléphone reste ouvert pendant la recherche).

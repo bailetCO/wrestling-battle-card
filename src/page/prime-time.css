@@ -1325,3 +1325,125 @@ body .combat .grille .action.conseil-coach::after { content: "Conseil"; position
   .pt-ancien.col-une-page .mon-equipe .eq-coach { grid-column: 1 / -1; }
   .pt-ancien.col-une-page .onglets-series button { min-height: 36px; font-size: 13px; }
 }
+
+/* Fusion (une page, 19/12/2026) : à gauche les prix, la recherche, les filtres et les fragments ; à droite la liste des cartes,
+   qui défile seule. */
+.pt-menu.pt-ancien.fusion-ecran { container-type: size; grid-template-columns: min(260px, 30%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.fusion-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.fusion-ecran > :is(.fu-cote, .fu-liste) { grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.fusion-ecran > .fu-cote { grid-column: 1; }
+.pt-ancien.fusion-ecran > .fu-liste { grid-column: 2; }
+.pt-ancien.fusion-ecran :is(.fu-cote, .fu-liste) > * { margin: 0; }
+.pt-ancien.fusion-ecran .fu-cote .pastilles { display: flex; flex-wrap: wrap; gap: 4px; }
+.pt-ancien.fusion-ecran .fu-cote .pastilles > * { font-size: 11px; }
+.pt-ancien.fusion-ecran .fu-cote .barre-filtres { display: grid; gap: 6px; }
+.pt-ancien.fusion-ecran .fu-cote .puces { display: flex; flex-wrap: wrap; gap: 4px; }
+.pt-ancien.fusion-ecran .fu-cote .puce { min-height: 34px; padding: 4px 9px; font-size: 12px; }
+.pt-ancien.fusion-ecran .fu-cote .fusion-recherche { min-height: 38px; }
+.pt-ancien.fusion-ecran .fu-cote .bloc { padding: 10px; }
+.pt-ancien.fusion-ecran .fu-liste .fusion-grille { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+.pt-ancien.fusion-ecran .fu-liste .fusion-ligne .petit-bouton { width: 100%; min-width: 0; white-space: normal; }
+.pt-ancien.fusion-ecran .fu-cote .pastilles > * { padding: 3px 8px; }
+
+/* Mon Club (une page, 19/12/2026) : à gauche le niveau, les boîtes, le clan et les paliers ; à droite « Mes lutteurs ». */
+.pt-menu.pt-ancien.club-ecran { container-type: size; grid-template-columns: min(320px, 38%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.club-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.club-ecran > .club-gauche { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.club-ecran > .club-gauche > * { margin: 0; }
+.pt-ancien.club-ecran > .club-lutteurs { grid-column: 2; grid-row: 2; min-height: 0; margin: 0; overflow-y: auto; }
+.pt-ancien.club-ecran .club-gauche .bloc { padding: 10px; }
+.pt-ancien.club-ecran .club-lutteurs .club-places { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+
+/* Saison (une page, 19/12/2026) : à gauche les boîtes et le mot de la saison ; à droite la route des paliers en deux rangées,
+   du palier 1 (en haut à gauche) aux Jeux (en bas à droite), comme le chemin du mode histoire. */
+.pt-menu.pt-ancien.saison-ecran { container-type: size; grid-template-columns: min(240px, 28%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.saison-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.saison-ecran > .saison-cote { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.saison-ecran > .saison-cote > * { margin: 0; }
+.pt-ancien.saison-ecran > .saison-cote .bloc { padding: 10px; font-size: 12px; }
+.pt-ancien.saison-ecran > .route-saison { grid-column: 2; grid-row: 2; min-height: 0; margin: 0; padding: 0; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 8px; }
+.pt-ancien.saison-ecran > .route-saison > li { margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 4px;
+  grid-template-columns: none; font-size: 12px; }
+.pt-ancien.saison-ecran > .route-saison > li::before, .pt-ancien.saison-ecran > .route-saison > li::after { display: none; }
+.pt-ancien.saison-ecran > .route-saison > li > div { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.pt-ancien.saison-ecran > .route-saison > li :is(button, .principal, .secondaire) { margin-top: auto; min-height: 34px; font-size: 12px; padding: 4px 6px; }
+.pt-ancien.saison-ecran > .route-saison .etape-n { width: 28px; height: 28px; }
+.pt-ancien.saison-ecran > .route-saison > li :is(p, small, span) { font-size: 11.5px; line-height: 1.3; }
+.pt-ancien.saison-ecran > .route-saison > li b { font-size: 12.5px; }
+/* Le palier en cours prend deux rangées (il a sa jauge et ses boutons) ; les autres restent courts. */
+.pt-ancien.saison-ecran > .route-saison { grid-auto-flow: dense; }
+.pt-ancien.saison-ecran > .route-saison > li.en-cours { grid-row: span 2; }
+.pt-ancien.saison-ecran > .route-saison > li:not(.en-cours) :is(p, small) { font-size: 10.5px; }
+.pt-ancien.saison-ecran > .route-saison > li { padding: 6px 8px; gap: 2px; }
+.pt-ancien.saison-ecran > .route-saison .etape-n { width: 22px; height: 22px; font-size: 11px; }
+.pt-ancien.saison-ecran > .route-saison > li :is(button, .principal, .secondaire) { min-height: 30px; }
+@container (max-width: 760px) { .pt-ancien.saison-ecran > .route-saison { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .pt-ancien.saison-ecran > .route-saison > li:not(.en-cours) p { display: none; } }
+
+/* Social (une page, 19/12/2026) : les onglets Amis / Chat à gauche ; à droite les blocs en deux colonnes (Amis), ou le chat. */
+.galerie > .soc-contenu, .sous-menu:not(.social-ecran) > .soc-contenu { display: contents; }
+.pt-menu.pt-ancien.social-ecran { container-type: size; grid-template-columns: min(180px, 21%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.social-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.social-ecran > nav { grid-column: 1; grid-row: 2; align-self: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; }
+.pt-ancien.social-ecran > nav button { width: 100%; min-height: 44px; justify-content: flex-start; padding: 0 12px; }
+.pt-ancien.social-ecran > .soc-contenu { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; }
+.pt-ancien.social-amis > .soc-contenu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; align-content: start; gap: 10px; }
+.pt-ancien.social-amis > .soc-contenu > * { margin: 0; }
+.pt-ancien.social-chat > .soc-contenu { display: grid; }
+/* Deux colonnes sans trou : Mes amis puis le pôle à gauche ; l'invitation puis le transfert à droite. */
+.pt-ancien.social-amis > .soc-contenu > .mes-amis { grid-column: 1; grid-row: 1; }
+.pt-ancien.social-amis > .soc-contenu > .invitation { grid-column: 2; grid-row: 1 / span 2; }
+.pt-ancien.social-amis > .soc-contenu > .clan-social { grid-column: 1; grid-row: 2 / span 2; }
+.pt-ancien.social-amis > .soc-contenu > .invitation ~ .bloc:last-child { grid-column: 2; grid-row: 3 / span 2; }
+
+/* Profil (une page, 19/12/2026) : à gauche l'identité et les rubriques ; à droite la rubrique choisie, en deux colonnes. */
+.pt-menu.pt-ancien.profil { container-type: size; grid-template-columns: min(250px, 30%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.profil > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.profil > .pf-gauche { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.profil > .pf-gauche > * { margin: 0; }
+.pt-ancien.profil .pf-nav { display: grid; gap: 5px; }
+.pt-ancien.profil .pf-nav button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 3px; background: var(--pt-panneau-2); box-shadow: none; color: var(--pt-doux);
+  text-align: left; font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; }
+.pt-ancien.profil .pf-nav button[aria-pressed="true"] { background: #fff; color: var(--pt-encre); }
+.pt-ancien.profil > .pf-rub { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start; align-content: start; gap: 10px; }
+.pt-ancien.profil > .pf-rub[hidden] { display: none; }
+.pt-ancien.profil > .pf-rub > * { margin: 0; }
+.pt-ancien.profil > .pf-rub > :only-child, .pt-ancien.profil > .pf-rub[data-rub="plus"] > *, .pt-ancien.profil > .pf-rub[data-rub="reglages"] > .pf-reglages { grid-column: 1 / -1; }
+.pt-ancien.profil > .pf-rub > .pf-reglages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pt-ancien.profil > .pf-rub > .pf-reglages > h2 { grid-column: 1 / -1; }
+.pt-ancien.profil .pf-tete { padding: 10px; }
+.pt-ancien.profil .pf-nav button { min-height: 34px; }
+.pt-ancien.profil .pf-tete { overflow: hidden; }
+.pt-ancien.profil .pf-tete > div { min-width: 0; }
+.pt-ancien.profil .pf-tete :is(a, button, span, small) { white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
+@container (max-width: 760px) {
+  .pt-ancien.profil .pf-tete { grid-template-columns: 40px minmax(0, 1fr); gap: 8px; padding: 8px; }
+  .pt-ancien.profil .pf-tete .avatar { width: 40px; height: 40px; font-size: 18px; }
+  .pt-ancien.profil .pf-tete .pf-nom { font-size: 18px; overflow-wrap: anywhere; }
+  .pt-ancien.profil .pf-nav button { min-height: 32px; font-size: 13px; }
+  .pt-ancien.profil > .pf-rub { gap: 8px; }
+}
+
+/* Règles (une page, 19/12/2026) : les trois panneaux à gauche ; « Qui bat qui » à droite, puis « Toutes les règles en détail »
+   (une fenêtre qui défile) et « Essayer avec le tutoriel ». */
+.pt-menu.pt-ancien.regles { container-type: size; grid-template-columns: min(300px, 36%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.regles > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.regles > .regles-panneaux { grid-column: 1; grid-row: 2 / span 2; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; margin: 0; }
+.pt-ancien.regles > .regles-panneaux > * { margin: 0; padding: 8px 10px; }
+.pt-ancien.regles > .regles-panneaux p { margin: 2px 0 0; font-size: 12px; line-height: 1.35; }
+.pt-ancien.regles > .qui-bat-qui { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; margin: 0; padding: 10px; }
+.pt-ancien.regles .qui-bat-qui ul { margin: 4px 0; gap: 4px; }
+.pt-ancien.regles .qui-bat-qui li { min-height: 0; padding: 0; }
+.pt-ancien.regles .qui-bat-qui .qbq-fam { padding: 3px 12px; font-size: 12.5px; }
+.pt-ancien.regles .qui-bat-qui .note { margin: 0; font-size: 11px; }
+.pt-ancien.regles > .regles-actions { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pt-ancien.regles > .regles-actions > * { margin: 0; min-height: 44px; }
+.regles-fenetre { max-height: 62vh; overflow-y: auto; text-align: left; }
