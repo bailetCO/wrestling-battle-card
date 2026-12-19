@@ -1819,3 +1819,7 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   onglet Boutique (une tenue non gagnée par semaine, jusqu'au dimanche), bandeau de fin du pass, tuile Boutique du menu.
 - **À savoir** : le pass n'a pas de tuile dans le menu Prime Time ; sa fin est donc écrite sur la tuile Boutique. Avec 3 tenues,
   la boutique s'épuise vite : elle attend de nouveaux objets (la piste par niveau aussi).
+### 19/12/2026 — Tapis Libre : la célébration choisie dans Mon lutteur (session Tapis Libre)
+- Branchement demandé par la discussion « Mon lutteur » (étape 5) : `S.collection.celebration` passe à l'option `celebration` du
+  Tapis Libre. Elle est jouée à la victoire du joueur (à la place du geste au hasard) et par le bouton Provocation. Sans choix :
+  comportement d'avant. Un test le garde. Pas vu sur un vrai iPhone.

@@ -52,7 +52,7 @@ export interface OptionsTapis {
   niveauReflexe?: number;
   expert?: boolean;
   sol?: boolean;
-  /** La célébration du joueur, jouée par le bouton Provocation (une de REGLES.primeTime.lutteur.celebrations). Sans elle : chacune à son tour. */
+  /** La célébration du joueur, jouée à sa victoire et par le bouton Provocation (une de REGLES.primeTime.lutteur.celebrations). Sans elle : chacune à son tour. */
   celebration?: string;
 }
 
@@ -369,7 +369,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     e.l[0].pos = vraies[0]; e.l[1].pos = vraies[1];
   }
   function finir(gagnant: Qui, raison: string) {
-    const n = ++partie; etape('fin'); scene.finir(gagnant);
+    const n = ++partie; etape('fin'); scene.finir(gagnant, gagnant === 0 ? o.celebration : undefined);
     // La musique du combat se tait (le chef d'orchestre lit `tl-combat`) ; le public puis la fanfare pour une victoire.
     page.classList.remove('tl-combat'); sonFin(`tapis-libre-${Date.now()}`, gagnant === 0, raison === 'tombe');
     const comment = (e.mode === 'folk' ? FINS_FOLK[raison] : undefined) ?? FINS[raison] ?? '';
