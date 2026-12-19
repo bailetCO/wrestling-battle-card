@@ -5088,6 +5088,9 @@ export const REGLES = {
     // L'écran Tapis Libre (#tapis, étape D, maquette validée par Corentin le 18/12/2026) : quatre cartes comme l'écran Aventure.
     // « Lutter ▸ » du menu lance le combat tout de suite ; toucher la tuile (ou « Entraînement et défis ▸ ») ouvre cet écran.
     // `bientot` : la carte est montrée, son bouton éteint (le Tapis Libre à deux n'existe pas encore).
+    // La carte de fin de combat sur une page (Corentin, 19/12/2026, maquette https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5) :
+    // le résultat à gauche, les gains au milieu, les progrès (prochaines récompenses) à droite, Menu / Continuer / Rejouer en bas.
+    fin: { menu: 'Menu', continuer: 'Continuer', rejouer: 'Rejouer', continuerCarriere: 'Continuer la Carrière', journal: 'Le combat tour par tour' },
     // L'Entraînement (Corentin, 19/12/2026, maquette validée : https://claude.ai/artifact/FN8mDYogdkdRYxstfrEz7V) : les styles de
     // combat à gauche, les réglages du style choisi sur son illustration (fond : une des illustrations de public/ui/fonds/), le
     // résumé des règles et « Combattre » à droite. Les réglages sont retenus (src/moteur/entrainement-styles.ts).
