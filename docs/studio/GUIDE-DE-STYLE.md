@@ -520,6 +520,10 @@ et du Hall (Or & Émail).
   vw et vh sont inversés. Dans le monde du mode histoire, seule la disposition change (Or & Émail garde ses couleurs).
 - **Famille Compte et aide** : tuiles de chiffres et de badges en panneaux ; un message d'un personnage (Darius) est un panneau
   au liseré orange, son nom en orange ; les étapes illustrées des Règles sont droites, au liseré de leur couleur.
+- **Une page (règles validées par Corentin, 19/12/2026, https://claude.ai/artifact/Q2zjCWbR7XbPcrYyG4AGz9)** : rien ne
+  défile (seule une liste longue défile dans sa zone) ; trois colonnes : navigation à gauche (onglets, étapes), contenu au
+  centre, actions et infos secondaires à droite ; le bouton orange à droite, sous le pouce ; images à la hauteur de l'écran ;
+  chaque écran testé sur 932×430, 667×375 et téléphone debout. Les tailles se règlent sur le <main> (container-type : size).
 - Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
 
 ### La gélule « Admin » (18/12/2026, choix de Corentin)

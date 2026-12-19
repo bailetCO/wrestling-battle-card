@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.6';
+export const VERSION = '0.135.7';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.135.7',
+    date: '2026-12-19',
+    lignes: [
+      'Carrière : tout sur un écran, l’adversaire à gauche, son portrait au centre, ton coach et « Combattre » à droite.',
+      'Classement : les onglets à gauche, ta division au centre, la semaine et tes scores à droite, sans défiler.',
+    ],
+  },
   {
     version: '0.135.6',
     date: '2026-12-19',

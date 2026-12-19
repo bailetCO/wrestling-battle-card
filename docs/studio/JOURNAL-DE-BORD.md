@@ -1755,3 +1755,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   descend (j'avais lu « de bas en haut »). **Leçon** : quand un sens de lecture est décrit, le dessiner en une ligne dans la
   question (« 1 en haut à gauche → 2 → ↓ 3… ») avant de coder, plutôt que de choisir.
 
+### 19/12/2026 — Refonte « une page » : règles et deux premiers écrans
+- Retour de Corentin : tout est à l'horizontale, mais il faut défiler partout. Règles posées (guide § 10) et validées sur la
+  Carrière et le Classement.
+- **Pièges retrouvés** : une règle `:not(a):not(b)` pèse plus lourd qu'elle n'en a l'air (chaque `:not` compte) ; la mettre
+  dans `:where()` quand elle sert de valeur par défaut. Des colonnes qui doivent défiler séparément ont besoin d'un
+  conteneur chacune (ajouté dans le HTML du Classement : `.cl-centre`, `.cl-cote`).
+
