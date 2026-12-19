@@ -1383,3 +1383,20 @@ body .combat .grille .action.conseil-coach::after { content: "Conseil"; position
 .pt-ancien.saison-ecran > .route-saison > li :is(button, .principal, .secondaire) { min-height: 30px; }
 @container (max-width: 760px) { .pt-ancien.saison-ecran > .route-saison { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
   .pt-ancien.saison-ecran > .route-saison > li:not(.en-cours) p { display: none; } }
+
+/* Social (une page, 19/12/2026) : les onglets Amis / Chat à gauche ; à droite les blocs en deux colonnes (Amis), ou le chat. */
+.galerie > .soc-contenu, .sous-menu:not(.social-ecran) > .soc-contenu { display: contents; }
+.pt-menu.pt-ancien.social-ecran { container-type: size; grid-template-columns: min(180px, 21%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.social-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.social-ecran > nav { grid-column: 1; grid-row: 2; align-self: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; }
+.pt-ancien.social-ecran > nav button { width: 100%; min-height: 44px; justify-content: flex-start; padding: 0 12px; }
+.pt-ancien.social-ecran > .soc-contenu { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; }
+.pt-ancien.social-amis > .soc-contenu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; align-content: start; gap: 10px; }
+.pt-ancien.social-amis > .soc-contenu > * { margin: 0; }
+.pt-ancien.social-chat > .soc-contenu { display: grid; }
+/* Deux colonnes sans trou : Mes amis puis le pôle à gauche ; l'invitation puis le transfert à droite. */
+.pt-ancien.social-amis > .soc-contenu > .mes-amis { grid-column: 1; grid-row: 1; }
+.pt-ancien.social-amis > .soc-contenu > .invitation { grid-column: 2; grid-row: 1 / span 2; }
+.pt-ancien.social-amis > .soc-contenu > .clan-social { grid-column: 1; grid-row: 2 / span 2; }
+.pt-ancien.social-amis > .soc-contenu > .invitation ~ .bloc:last-child { grid-column: 2; grid-row: 3 / span 2; }
