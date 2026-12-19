@@ -26,6 +26,7 @@ import { ADRESSE_PUBLIQUE, Duel, RELAIS, codeValide, nouveauCode, salleLocale, s
 import { ICONE } from '../textes';
 import { codeTapisValide } from '../tapis-fil';
 import { ecranSalonTapisLibre, ouvrirSalleTapisLibre } from './tapis-libre-ligne';
+import { ecranRechercheTapis } from './recherche-tapis';
 import { NOM_RARETE, activerReflets } from '../carte';
 import { MAX_RECOMPENSES_EN_LIGNE, consoler, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe, objetsDe } from '../collection';
 import { noterAmi } from '../club';
@@ -137,7 +138,8 @@ export function ecranAmis(message = '') {
           { texte: `Jusqu'à ${R_.collection.boostersParJour.classe} boosters / jour`, ton: 'bleu' },
         ])}
         <p class="note">${texteBoostersDuJour(S.collection, { type: 'classe' })}</p>
-        <button class="principal" data-chercher>Lancer la recherche</button>
+        <button class="principal" data-chercher-tapis>${echap(R_.classement.tapis.bouton)}<small>${echap(R_.classement.tapis.detail)}</small></button>
+        <button class="secondaire" data-chercher>Classé aux cartes<small>Avec ta collection · victoire +${R_.classement.victoireEnLigne}</small></button>
       </section>
       <section class="bloc tapis-deux">
         <h2>${echap(TD.titre)}</h2>
@@ -166,6 +168,7 @@ export function ecranAmis(message = '') {
   brancherStyle('ligne', () => undefined);
   tutoAuto('amis');
   app.querySelector('[data-chercher]')?.addEventListener('click', () => ecranRecherche());
+  app.querySelector('[data-chercher-tapis]')?.addEventListener('click', () => ecranRechercheTapis()); // étape 3b du Tapis Libre à deux
   // « Combat classé » de l'écran Combat (02/12/2026) : la recherche se lance directement.
   if (classeDirect) { classeDirect = false; if (app.querySelector('[data-chercher]')) { ecranRecherche(); return; } }
   app.querySelectorAll<HTMLButtonElement>('[data-creer]').forEach((b) =>
