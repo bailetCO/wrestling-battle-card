@@ -1,0 +1,275 @@
+// Le Tapis Libre à deux, en ligne : les règles du dialogue entre les deux téléphones (src/moteur/tapis-libre-ligne.ts).
+// Les deux téléphones sont simulés ici, avec un fil qui retarde et perd des messages. Aucun réseau.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { REGLES } from '../src/moteur/config';
+import { creerHasard, type Hasard } from '../src/moteur/hasard';
+import { distance, peutLancer, signalDefense, viseSol, type EtatTapis, type Evenement, type Mode } from '../src/moteur/tapis-libre';
+import {
+  CLE_REVANCHE, cleValide, commandeDeCle, encoderLigne, faitInvite, HoteLibre, InviteLibre, lireMessageHoteLibre, lireMessageInviteLibre, miroir, textePropre,
+  type Profil,
+} from '../src/moteur/tapis-libre-ligne';
+
+const L = REGLES.combat3d.tapisLibre.ligne;
+const profil = (nom: string): Profil => ({ nom, modele: 'tenue-base', tag: 'WBC', celebration: 'victoire-poings' });
+
+/** Un joueur simulé : il regarde SON écran (il est le lutteur 0), avance vers l'autre et touche ses boutons. */
+function robot(h: Hasard, invite: boolean) {
+  let repos = 0;
+  return (e: EtatTapis | null, dt: number): { x: number; z: number; cle?: string } => {
+    repos -= dt;
+    if (!e) return { x: 0, z: 0 };
+    const a = e.l[0].pos, b = e.l[1].pos, d = distance(e), x = d > 1.1 ? (b.x - a.x) / d : 0, z = d > 1.1 ? (b.z - a.z) / d : 0;
+    const toucher = (cle: string) => { repos = 0.2; return { x, z, cle }; };
+    if (repos > 0) return { x, z };
+    if (e.phase === 'choix') return e.choix?.qui === 0 ? toucher('g:choix-debout') : { x, z };
+    if (e.mode === 'reflexe') {
+      const s = signalDefense(e, 0);
+      if (s?.maintenant && !s.faux) return toucher(`r:${s.bouton}`);
+      if (e.phase === 'sol') return h() < 0.1 ? toucher(h() < 0.5 ? 'r:impact' : 'r:single') : { x, z };
+      if (e.phase === 'debout' && d <= 2.6 && peutLancer(e, 0, 'double-jambe') && h() < 0.08) return toucher('r:impact');
+      return { x, z };
+    }
+    if (e.phase === 'sol') { const v = viseSol(e, 0, 0); return v !== 'hors' && peutLancer(e, 0, 'sol') ? toucher(invite ? `s:${v}` : 'g:sol') : { x, z }; }
+    if (e.phase === 'debout' && d <= 2 && h() < 0.05) return toucher(h() < 0.7 ? 'b:jambes' : 'b:projection');
+    return { x, z };
+  };
+}
+
+/** Deux téléphones reliés par un fil qui retarde (`delai`) et perd (`perte`) des messages. */
+function salle(mode: Mode, o: { delai?: number; perte?: number; graine?: number; sol?: boolean } = {}) {
+  const graine = o.graine ?? 1, delai = o.delai ?? 0.08, perte = o.perte ?? 0, bruit = creerHasard(graine + 5);
+  const hote = new HoteLibre(profil('Hôte'), creerHasard(graine), { mode, sol: o.sol }), invite = new InviteLibre(profil('Invité'));
+  const rH = robot(creerHasard(graine + 1), false), rI = robot(creerHasard(graine + 2), true);
+  const versHote: { a: number; texte: string }[] = [], versInvite: { a: number; texte: string }[] = [];
+  const vusHote: Evenement[] = [], vusInvite: Evenement[] = [];
+  const s = { t: 0, hote, invite, vusHote, vusInvite, tailleMax: 0, inviteMuet: false, hoteMuet: false, robots: true };
+  const passe = () => bruit() >= perte;
+  const image = (dt = 1 / 60) => {
+    s.t += dt;
+    while (versHote.length && versHote[0].a <= s.t) { const m = lireMessageInviteLibre(versHote.shift()!.texte); assert.ok(m, 'message de l’invité lisible'); hote.recevoir(m, s.t); }
+    while (versInvite.length && versInvite[0].a <= s.t) { const m = lireMessageHoteLibre(versInvite.shift()!.texte); assert.ok(m, 'message de l’hôte lisible'); invite.recevoir(m, s.t); }
+    const ci = s.robots ? rI(invite.phase === 'combat' ? invite.etat(s.t) : null, dt) : { x: 0, z: 0 };
+    if (ci.cle) invite.jouer(ci.cle);
+    vusInvite.push(...invite.evenements());
+    const mi = invite.message(s.t, ci.x, ci.z);
+    if (mi && !s.inviteMuet && passe()) versHote.push({ a: s.t + delai, texte: encoderLigne(mi) });
+    const ch = s.robots ? rH(hote.phase === 'combat' ? hote.etat : null, dt) : { x: 0, z: 0 };
+    vusHote.push(...hote.avancer(s.t, { x: ch.x, z: ch.z, touches: ch.cle ? [ch.cle] : [] }));
+    const mh = hote.message(s.t);
+    if (mh && !s.hoteMuet && passe()) { const texte = encoderLigne(mh); s.tailleMax = Math.max(s.tailleMax, texte.length); versInvite.push({ a: s.t + delai, texte }); }
+  };
+  const jusqua = (fini: () => boolean, maxS: number) => { const fin = s.t + maxS; while (!fini() && s.t < fin) image(); return fini(); };
+  return { ...s, s, image, jusqua };
+}
+
+test('les boutons : seuls les noms connus passent ; un bouton devient le geste de la situation', () => {
+  for (const cle of ['r:impact', 'r:sprawl', 'b:jambes', 'b:preparer', 'g:sol', 'g:provocation', 'g:choix-dessus', 's:zone', 's:coeur', CLE_REVANCHE]) assert.ok(cleValide(cle), cle);
+  for (const cle of ['', 'impact', 'r:', 'r:inconnu', 'g:double-jambe', 'g:fin', 's:partout', 'x:autre', 'r:impact:1', '__proto__:x']) assert.ok(!cleValide(cle), cle);
+  const p = salle('reflexe'); p.jusqua(() => p.hote.phase === 'combat' && p.hote.etat?.phase === 'debout', 10);
+  const e = p.hote.etat!;
+  assert.equal(commandeDeCle(e, 0, 'r:impact').geste, 'double-jambe');
+  assert.deepEqual(commandeDeCle(e, 1, 's:coeur'), { geste: 'sol', vise: 'coeur' });
+  assert.deepEqual(commandeDeCle(e, 1, 'g:double-jambe'), {});
+});
+
+test('le miroir : l’invité se voit à gauche ; deux miroirs rendent le combat d’origine ; ce qu’il lit est ce que vit son lutteur', () => {
+  for (const mode of ['libre', 'folk', 'reflexe'] as Mode[]) {
+    const p = salle(mode, { graine: 3, sol: true }); let vus = 0;
+    for (let i = 0; i < 60 * 90; i++) {
+      p.image();
+      const e = p.hote.etat;
+      if (!e || i % 7) continue;
+      const m = miroir(e); vus++;
+      const rond = (x: unknown) => JSON.parse(JSON.stringify(x, (_, v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 1e9) / 1e9 : v))) as unknown;
+      assert.deepEqual(rond(miroir(m)), rond(e));
+      assert.ok(Math.abs(distance(m) - distance(e)) < 1e-9);
+      assert.deepEqual(m.score, [e.score[1], e.score[0]]);
+      assert.ok(Math.abs(m.l[0].pos.x + e.l[1].pos.x) < 1e-9 && Math.abs(m.l[0].pos.z + e.l[1].pos.z) < 1e-9);
+      assert.deepEqual(signalDefense(m, 0), signalDefense(e, 1));
+      for (const g of ['double-jambe', 'feinte', 'sol', 'provocation']) assert.equal(peutLancer(m, 0, g), peutLancer(e, 1, g), g);
+    }
+    assert.ok(vus > 100);
+  }
+});
+
+test('une annonce parle à celui qui la lit : « Tu » pour l’un, « Il » pour l’autre, et le ton suit', () => {
+  const f = faitInvite({ type: 'annonce', texte: 'Feinte !', sous: 'Il a mordu : attaque !', sous1: 'Tu as mordu', ton: 'or', ton1: 'rouge', qui: 0 });
+  assert.deepEqual(f, { type: 'annonce', texte: 'Feinte !', sous: 'Tu as mordu', ton: 'rouge', qui: 1 });
+  assert.deepEqual(faitInvite({ type: 'points', qui: 1, n: 4, texte: 'Sur le dos' }), { type: 'points', qui: 0, n: 4, texte: 'Sur le dos' });
+  // Dans un vrai combat : ce que l'invité lit n'est jamais adressé à l'autre.
+  const tu = (x: Evenement) => /\b(Tu|Ton|Ta|toi)\b/.test(`${x.texte ?? ''} ${x.sous ?? ''}`);
+  let tuHote = 0, tuInvite = 0;
+  for (const mode of ['folk', 'reflexe'] as Mode[]) for (const graine of [11, 12]) {
+    const p = salle(mode, { graine, sol: true }); p.jusqua(() => p.hote.phase === 'fin' && p.invite.phase === 'fin', 900);
+    tuHote += p.vusHote.filter(tu).length; tuInvite += p.vusInvite.filter(tu).length;
+    for (const x of p.vusHote) assert.ok(!('ton1' in x) && !('texte1' in x) && !('sous1' in x));
+    // Une même annonce n'est jamais « Tu » pour les deux à la fois.
+    p.vusHote.forEach((x, i) => { const y = p.vusInvite[i]; if (y && x.type === 'annonce' && x.texte === y.texte && x.sous === y.sous) assert.ok(!tu(x) || /Touche|Contre/.test(x.sous ?? ''), `${x.texte} / ${x.sous}`); });
+  }
+  assert.ok(tuHote > 0 && tuInvite > 0, `${tuHote} ${tuInvite}`);
+});
+
+for (const mode of ['libre', 'folk', 'reflexe'] as Mode[]) {
+  test(`un combat entier à deux en ${mode}, avec du retard et des messages perdus : il se termine, les deux lisent le même résultat`, () => {
+    for (const graine of [1, 2, 3]) {
+      const p = salle(mode, { graine, delai: 0.12, perte: 0.15, sol: graine === 2 });
+      assert.ok(p.jusqua(() => p.hote.phase === 'fin' && p.invite.phase === 'fin', 900), `fini (graine ${graine})`);
+      const e = p.hote.etat!, g = p.hote.vainqueur();
+      assert.ok(g === 0 || g === 1); assert.equal(p.hote.abandon, null);
+      assert.equal(p.invite.vainqueur(), g === 0 ? 1 : 0); // chacun dans sa vue
+      const vue = p.invite.etat(p.s.t)!;
+      assert.deepEqual(vue.score, [e.score[1], e.score[0]]);
+      // Les événements : la fin est lue une seule fois par l'invité, et il a vu des points tomber.
+      assert.equal(p.vusInvite.filter((x) => x.type === 'fin').length, 1);
+      assert.equal(p.vusInvite.find((x) => x.type === 'fin')!.qui, g === 0 ? 1 : 0);
+      if (e.score[0] + e.score[1] > 0) assert.ok(p.vusInvite.some((x) => x.type === 'points'));
+      assert.ok(p.s.tailleMax < L.tailleMax, `message de ${p.s.tailleMax} caractères`);
+    }
+  });
+}
+
+test('sans perte, l’invité lit exactement les mêmes événements que l’hôte, dans l’ordre, chacun de son côté', () => {
+  const p = salle('reflexe', { graine: 4, delai: 0.05 });
+  assert.ok(p.jusqua(() => p.hote.phase === 'fin' && p.invite.phase === 'fin', 900));
+  for (let i = 0; i < 30; i++) p.image();
+  assert.equal(p.vusInvite.length, p.vusHote.length);
+  p.vusHote.forEach((x, i) => { const y = p.vusInvite[i]; assert.equal(y.type, x.type); if (x.qui !== undefined) assert.equal(y.qui, x.qui === 0 ? 1 : 0); if (x.n !== undefined) assert.equal(y.n, x.n); });
+});
+
+test('le compte à rebours : rien ne se joue avant le signal ; le style est celui choisi par le créateur', () => {
+  const p = salle('folk'); p.s.robots = false;
+  assert.equal(p.hote.phase, 'attente'); assert.equal(p.hote.message(0, true), null); // personne à qui parler
+  p.jusqua(() => p.hote.phase === 'depart', 2);
+  assert.equal(p.hote.etat!.mode, 'folk'); assert.deepEqual(p.hote.etat!.manuel, [false, false]);
+  const d0 = p.hote.dans(p.s.t); assert.ok(d0 > L.departS - 0.3 && d0 <= L.departS);
+  p.invite.jouer('b:jambes'); const avant = JSON.stringify(p.hote.etat);
+  for (let i = 0; i < 60; i++) p.image();
+  assert.equal(JSON.stringify(p.hote.etat), avant); assert.ok(p.hote.dans(p.s.t) < d0 - 0.9);
+  assert.ok(p.jusqua(() => p.hote.phase === 'combat', L.departS + 1));
+  assert.ok(p.jusqua(() => p.invite.phase === 'combat', 1));
+  assert.deepEqual(p.invite.profils.map((x) => x.nom), ['Invité', 'Hôte']);
+  const r = salle('reflexe', { sol: true }); r.jusqua(() => r.hote.phase === 'combat', 10);
+  assert.deepEqual(r.hote.etat!.manuel, [true, true]); assert.equal(r.hote.etat!.solActif, true);
+  assert.notEqual(r.hote.etat!.replace?.rebours, true); // pas de second compte à rebours
+});
+
+test('un bouton répété dix fois par le réseau n’est joué qu’une fois ; un vieux message est ignoré', () => {
+  const p = salle('reflexe'); p.s.robots = false;
+  p.jusqua(() => p.hote.phase === 'combat' && p.hote.etat?.phase === 'debout', 10);
+  p.invite.jouer('g:provocation');
+  const m = lireMessageInviteLibre(encoderLigne(p.invite.message(p.s.t, 0, 0, true)!))!;
+  let provocations = 0;
+  for (let i = 0; i < 10; i++) { p.hote.recevoir({ ...m, n: m.n + i }, p.s.t); provocations += p.hote.avancer(p.s.t += 1 / 60, { x: 0, z: 0, touches: [] }).filter((x) => x.texte === 'Provocation').length; }
+  assert.equal(provocations, 1);
+  const x0 = p.hote.etat!.l[1].pos.x;
+  p.hote.recevoir({ ...m, n: 1, x: 1, z: 0, actes: [] }, p.s.t); // en retard : son joystick d'alors ne compte plus
+  for (let i = 0; i < 30; i++) p.hote.avancer(p.s.t += 1 / 60, { x: 0, z: 0, touches: [] });
+  assert.ok(Math.abs(p.hote.etat!.l[1].pos.x - x0) < 0.05);
+});
+
+test('le joystick de l’invité est dans sa vue : « vers l’autre » le rapproche bien de l’hôte', () => {
+  const p = salle('libre'); p.s.robots = false;
+  p.jusqua(() => p.hote.phase === 'combat' && p.hote.etat?.phase === 'debout', 10);
+  const d0 = distance(p.hote.etat!), vue = p.invite.etat(p.s.t)!;
+  assert.ok(vue.l[0].pos.x < vue.l[1].pos.x); // il se voit à gauche
+  for (let i = 0; i < 40; i++) { p.s.t += 1 / 60; p.hote.recevoir(lireMessageInviteLibre(encoderLigne(p.invite.message(p.s.t, 1, 0, true)!))!, p.s.t); p.hote.avancer(p.s.t, { x: 0, z: 0, touches: [] }); }
+  assert.ok(distance(p.hote.etat!) < d0 - 0.3);
+});
+
+test('coupure : invité muet 3 s, son lutteur ne bouge plus ; 10 s, il a quitté et l’hôte gagne', () => {
+  const p = salle('libre'); p.s.robots = false;
+  p.jusqua(() => p.hote.phase === 'combat' && p.hote.etat?.phase === 'debout', 10);
+  // Il avançait quand la connexion a coupé.
+  p.hote.recevoir(lireMessageInviteLibre(encoderLigne(p.invite.message(p.s.t, 1, 0, true)!))!, p.s.t);
+  p.s.inviteMuet = true;
+  for (let i = 0; i < 60 * (L.silenceS + 0.2); i++) p.image();
+  assert.equal(p.hote.phase, 'combat'); assert.ok(p.hote.silence(p.s.t) > L.alerteS);
+  const x = p.hote.etat!.l[1].pos.x;
+  for (let i = 0; i < 120; i++) p.image();
+  assert.ok(Math.abs(p.hote.etat!.l[1].pos.x - x) < 1e-6);
+  for (let i = 0; i < 60 * (L.absenceS - L.silenceS); i++) p.image();
+  assert.equal(p.hote.phase, 'fin'); assert.equal(p.hote.abandon, 1); assert.equal(p.hote.vainqueur(), 0);
+  // L'invité, lui, continue de recevoir l'hôte : il apprend qu'il a été compté absent.
+  assert.equal(p.invite.abandon, 0); assert.equal(p.invite.vainqueur(), 1);
+});
+
+test('coupure côté hôte : l’invité le voit (« ne répond plus »), puis la connexion est perdue', () => {
+  const p = salle('reflexe'); p.jusqua(() => p.invite.phase === 'combat', 10);
+  p.s.hoteMuet = true;
+  for (let i = 0; i < 60 * 2; i++) p.image();
+  assert.ok(p.invite.silence(p.s.t) > L.alerteS); assert.ok(!p.invite.hotePerdu(p.s.t));
+  // L'image se fige : les chronos n'avancent pas plus que prévu, les positions ne sont pas inventées.
+  const a = p.invite.etat(p.s.t)!, b = p.invite.etat(p.s.t + 5)!;
+  assert.deepEqual(a.l.map((l) => l.pos), b.l.map((l) => l.pos)); assert.ok(a.temps - b.temps <= 1e-9);
+  for (let i = 0; i < 60 * L.absenceS; i++) p.image();
+  assert.ok(p.invite.hotePerdu(p.s.t));
+});
+
+test('quitter : celui qui quitte pendant le combat perd, dans la vue de chacun', () => {
+  const a = salle('libre'); a.jusqua(() => a.invite.phase === 'combat', 10);
+  a.invite.quitter(); assert.equal(a.invite.vainqueur(), 1);
+  a.jusqua(() => a.hote.phase === 'fin', 2);
+  assert.equal(a.hote.abandon, 1); assert.equal(a.hote.vainqueur(), 0); assert.ok(a.hote.inviteParti);
+  const b = salle('libre'); b.jusqua(() => b.invite.phase === 'combat', 10);
+  b.hote.quitter(); assert.equal(b.hote.vainqueur(), 1);
+  b.jusqua(() => b.invite.phase === 'fin', 2);
+  assert.equal(b.invite.abandon, 1); assert.equal(b.invite.vainqueur(), 0);
+});
+
+test('style Réflexe : le retard du réseau est rendu à la fenêtre de défense de l’invité, jamais plus que le plafond', () => {
+  const vite = salle('reflexe', { delai: 0.02 }); vite.jusqua(() => vite.hote.phase === 'combat' && vite.hote.etat?.phase === 'debout', 10);
+  const lent = salle('reflexe', { delai: 0.1 }); lent.jusqua(() => lent.hote.phase === 'combat' && lent.hote.etat?.phase === 'debout', 10);
+  const tresLent = salle('reflexe', { delai: 0.6 }); tresLent.jusqua(() => tresLent.hote.phase === 'combat' && tresLent.hote.etat?.phase === 'debout', 15);
+  const pv = vite.hote.fenetrePlusInvite(), pl = lent.hote.fenetrePlusInvite();
+  assert.ok(pv > 0.1 && pv < 0.2, String(pv)); // un aller et retour de 0,04 s, plus l'attente entre deux états
+  assert.ok(pl > 0.25 && pl < 0.4, String(pl)); // 0,2 s d'aller et retour
+  assert.equal(tresLent.hote.fenetrePlusInvite(), L.fenetrePlusMaxS);
+  assert.deepEqual(lent.hote.etat!.fenetrePlus, [0, pl]); // l'hôte, lui, n'a pas de retard
+  assert.equal(miroir(lent.hote.etat!).fenetrePlus![0], pl); // l'invité voit son signal s'allumer plus tôt
+  assert.equal(salle('libre').hote.fenetrePlusInvite(), 0);
+});
+
+test('la revanche part quand les deux la demandent : nouveau combat, compte à rebours, événements remis à zéro ; jamais après un départ', () => {
+  const p = salle('reflexe', { graine: 6 });
+  assert.ok(p.jusqua(() => p.hote.phase === 'fin' && p.invite.phase === 'fin', 900));
+  p.s.robots = false; const lus = p.vusInvite.length;
+  p.hote.avancer(p.s.t, { x: 0, z: 0, touches: [CLE_REVANCHE] });
+  for (let i = 0; i < 30; i++) p.image();
+  assert.equal(p.hote.phase, 'fin'); assert.deepEqual(p.invite.revanche, [false, true]); // l'invité voit que l'hôte la demande
+  p.invite.jouer(CLE_REVANCHE);
+  assert.ok(p.jusqua(() => p.hote.phase === 'depart', 2)); assert.equal(p.hote.partie, 2);
+  assert.deepEqual(p.hote.etat!.score, [0, 0]);
+  assert.ok(p.jusqua(() => p.invite.phase === 'combat', L.departS + 2)); assert.equal(p.invite.partie, 2);
+  assert.equal(p.vusInvite.slice(lus).filter((x) => x.type === 'fin').length, 0); // la fin du premier combat n'est pas rejouée
+  // Après un départ : pas de revanche.
+  const q = salle('libre'); q.jusqua(() => q.invite.phase === 'combat', 10); q.s.robots = false;
+  q.invite.quitter(); q.jusqua(() => q.hote.phase === 'fin', 2);
+  q.hote.avancer(q.s.t, { x: 0, z: 0, touches: [CLE_REVANCHE] });
+  for (let i = 0; i < 60; i++) q.image();
+  assert.equal(q.hote.phase, 'fin'); assert.equal(q.hote.partie, 1);
+});
+
+test('rien n’est cru sur parole : messages trop longs, boutons inconnus, joystick trop fort, noms à rallonge', () => {
+  const inv = new InviteLibre({ nom: `Zed\u0007${'x'.repeat(80)}`, modele: 'm', tag: 't', celebration: 'c' });
+  const bon = inv.message(0, 3, 4, true)!;
+  const lu = lireMessageInviteLibre(encoderLigne(bon))!;
+  assert.ok(Math.abs(Math.hypot(lu.x, lu.z) - 1) < 1e-6); assert.equal(lu.moi.nom.length, L.nomMax); assert.ok(!lu.moi.nom.includes('\u0007'));
+  assert.equal(lireMessageInviteLibre(JSON.stringify({ ...bon, actes: [{ id: 1, cle: 'g:double-jambe' }] })), null);
+  assert.equal(lireMessageInviteLibre(JSON.stringify({ ...bon, actes: Array.from({ length: L.actesMax + 1 }, (_, i) => ({ id: i + 1, cle: 'r:impact' })) })), null);
+  assert.equal(lireMessageInviteLibre(JSON.stringify({ ...bon, x: 'gauche' })), null);
+  assert.equal(lireMessageInviteLibre(`${' '.repeat(L.tailleMax)}{}`), null);
+  for (const t of ['', 'null', '[]', '{"t":"h"}', '{"t":"i"}']) { assert.equal(lireMessageInviteLibre(t), null); assert.equal(lireMessageHoteLibre(t), null); }
+  const p = salle('folk'); p.jusqua(() => p.hote.phase === 'combat', 10);
+  const m = p.hote.message(p.s.t, true)!, texte = encoderLigne(m);
+  assert.ok(lireMessageHoteLibre(texte));
+  const casse = (f: (o: Record<string, unknown>) => void) => { const o = JSON.parse(texte) as Record<string, unknown>; f(o); return lireMessageHoteLibre(JSON.stringify(o)); };
+  assert.equal(casse((o) => { o.phase = 'ailleurs'; }), null);
+  assert.equal(casse((o) => { (o.e as { l: unknown[] }).l.pop(); }), null);
+  assert.equal(casse((o) => { (o.e as { mode: string }).mode = 'catch'; }), null);
+  assert.equal(casse((o) => { o.f = [{ type: 'script' }]; }), null);
+  assert.equal(casse((o) => { o.f = [{ type: 'annonce', texte: 'x'.repeat(500), ton: 'vert' }]; })!.f[0].texte!.length, 80);
+  assert.equal(textePropre('  <b>Zed</b>\n '), '<b>Zed</b>'); // l'écran échappe ; ici on coupe et on nettoie seulement
+  // Un nombre « sans fin » du moteur (jamais feinté) fait l'aller et retour sans casser l'état.
+  assert.ok(lireMessageHoteLibre(texte)!.e!.l[0].feinteS > 1e6);
+});

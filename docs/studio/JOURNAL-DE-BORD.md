@@ -1832,3 +1832,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   publiées (le soir), le classement réessaie sans le tag : rien ne casse, le tag apparaît chez les autres après la publication.
 - **À vérifier sur iPhone** : l'aperçu 3D de Mon lutteur paraît parfois couché ou en plein saut sur les photos du robot
   (rendu logiciel) : à regarder en vrai.
+
+### 19/12/2026 — Tapis Libre à deux, en ligne : étape 1, le moteur sans écran (session Tapis Libre)
+- Fait : `src/moteur/tapis-libre-ligne.ts` (hôte, invité, miroir, messages vérifiés champ par champ), sur le modèle de
+  `tapis-ligne.ts` sans le modifier. 16 tests simulent les deux téléphones avec retard et messages perdus (combats entiers dans
+  les trois styles, coupures, revanche, messages falsifiés).
+- Appris : les annonces du moteur étaient écrites du point de vue du lutteur 0 (« Tu… », couleur or ou rouge). Pour l'invité,
+  chaque annonce porte maintenant sa version « vue par l'autre » (`ton1`, `texte1`, `sous1`, posés par `tonDe` et `vu`). Toute
+  nouvelle annonce qui dit « Tu » doit passer par `vu(…)`, sinon l'invité lira la phrase de l'autre.
+- Erreur évitée de justesse : un remplacement automatique a cassé deux lignes (`s.dessus`, `c.qui`) ; le contrôle des types l'a
+  vu tout de suite. Après un remplacement en masse : types, puis les tests du fichier, avant d'aller plus loin.
+- Point fragile : le retard du réseau en Réflexe (fenêtre de défense de l'invité allongée du retard mesuré, 0,45 s au plus) est
+  réglé sur simulation seulement. À vérifier sur deux vrais téléphones à l'étape 2.
