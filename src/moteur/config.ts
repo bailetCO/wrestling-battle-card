@@ -5052,6 +5052,23 @@ export const REGLES = {
         rien: 'Tu as déjà toutes les tenues. De nouveaux objets arriveront ici bientôt.', mettre: 'La mettre' },
       prixTenues: { sport: 250, beach: 400 } as Partial<Record<'aventure' | 'sport' | 'beach', number>>,
       finPass: '{nom} · fin dans {reste}', voirPass: 'Voir le pass',
+      // Étape 7 (Corentin, 19/12/2026, QCM) : le tag de Mon Club devant le pseudo (3 à 5 lettres ou chiffres, gratuit, un
+      // changement par semaine, gros mots refusés) et les 2 couleurs du club (badge du tag, licence du Tapis Libre, écran Mon
+      // Club). Règles : src/moteur/identite-club.ts. La carte Personnage devient l'onglet Profil.
+      identite: {
+        tagMin: 3, tagMax: 5, joursEntreChangements: 7,
+        palette: [
+          ['#ff6a1a', 'Orange'], ['#e5394a', 'Rouge'], ['#ffc25a', 'Or'], ['#4bd37b', 'Vert'], ['#3f8ce0', 'Bleu'],
+          ['#8f5be8', 'Violet'], ['#f2f4f8', 'Blanc'], ['#1b2232', 'Nuit'],
+        ] as readonly (readonly [string, string])[],
+        couleursDepart: ['#ff6a1a', '#1b2232'] as readonly [string, string],
+        titre: 'Mon Club', tag: 'Tag du club', placeholder: 'ABC', valider: 'Valider le tag',
+        aide: 'De 3 à 5 lettres ou chiffres, devant ton pseudo. Tu peux le changer une fois par semaine.',
+        couleur1: 'Couleur principale', couleur2: 'Couleur du bord',
+        erreurs: { longueur: 'Le tag fait de 3 à 5 lettres ou chiffres.', caracteres: 'Seulement des lettres (sans accent) et des chiffres.',
+          mot: 'Ce tag n’est pas accepté.', attendre: 'Tu pourras le changer à nouveau dans {n} jour{s}.' },
+        enregistre: 'Tag enregistré : [{tag}].',
+      },
       choixCelebrations: 'Choisis ta célébration et essaie-la : ton lutteur la jouera au Tapis Libre, au bouton Provocation. D’autres se gagneront bientôt.',
       niveau: 'Niveau',
       objets: 'objets',

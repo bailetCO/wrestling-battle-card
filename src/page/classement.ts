@@ -178,13 +178,15 @@ const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}
 const entete = (s: Session) => ({ 'content-type': 'application/json', authorization: `Bearer ${s.jeton}` });
 
 export type TypeClassement = 'enLigne' | 'fort' | 'saison' | 'challenge' | 'perso'; // perso : progression de la carte Personnage (1er/12/2026)
-export interface Ligne { uid: string; idCoach: string; pseudo: string; pays: string; points: number; badge: string; moi: boolean; departage?: number } // departage : nations de la Carrière en cours (classement de saison, 1er/12/2026)
+export interface Ligne { uid: string; idCoach: string; pseudo: string; pays: string; points: number; badge: string; moi: boolean; departage?: number; tag?: string; tagCouleurs?: string[] } // departage : nations de la Carrière en cours (classement de saison, 1er/12/2026)
 
 // Badge affiché : « top » ou la division de la dernière saison terminée.
 export const badgeDe = (c: Collection) => (c.classement.badge ? (c.classement.badge.top ? 'top' : c.classement.badge.palier ?? '') : '');
 
 const CHEMIN = BASE.replace('https://firestore.googleapis.com/v1/', '');
-const ident = (c: Collection) => ({ idCoach: { stringValue: c.idCoach }, pseudo: { stringValue: c.coach ?? '' }, pays: { stringValue: c.pays }, badge: { stringValue: badgeDe(c) } });
+const ident = (c: Collection) => ({ idCoach: { stringValue: c.idCoach }, pseudo: { stringValue: c.coach ?? '' }, pays: { stringValue: c.pays }, badge: { stringValue: badgeDe(c) },
+  // Mon lutteur, étape 7 (19/12/2026) : le tag de Mon Club et ses couleurs, vus par les autres joueurs.
+  ...(c.identiteClub?.tag ? { tag: { stringValue: c.identiteClub.tag }, tagCouleurs: { stringValue: c.identiteClub.couleurs.join(',') } } : {}) });
 
 // Publie la ligne du mois (seulement si on a joué en ligne) et le palmarès à vie.
 export async function publier(c: Collection): Promise<boolean> {
@@ -195,7 +197,15 @@ export async function publier(c: Collection): Promise<boolean> {
   const k = c.classement;
   const ecrire = (nom: string, fields: Record<string, unknown>) => ({ update: { name: `${CHEMIN}/${nom}`, fields }, updateTransforms: [{ fieldPath: 'maj', setToServerValue: 'REQUEST_TIME' }] });
   // Deux envois séparés : si l'un est refusé (anti-triche), l'autre passe quand même.
-  const envoyer = (w: ReturnType<typeof ecrire>) => fetch(`${BASE}:commit`, { method: 'POST', headers: entete(s), body: JSON.stringify({ writes: [w] }) }).then((r) => r.ok);
+  const envoyer1 = (w: ReturnType<typeof ecrire>) => fetch(`${BASE}:commit`, { method: 'POST', headers: entete(s), body: JSON.stringify({ writes: [w] }) }).then((r) => r.ok);
+  // Le tag (étape 7) : tant que les règles du serveur (publiées le soir) ne le connaissent pas, la ligne repart sans lui.
+  const envoyer = async (w: ReturnType<typeof ecrire>) => {
+    if (await envoyer1(w)) return true;
+    const f = w.update.fields as Record<string, unknown>;
+    if (!('tag' in f)) return false;
+    const { tag: _t, tagCouleurs: _c, ...sans } = f;
+    return envoyer1({ ...w, update: { ...w.update, fields: sans } });
+  };
   // Carrières terminées (2e critère de la saison, 28/11/2026). Si les règles Firebase ne connaissent pas
   // encore ce champ, on renvoie la ligne sans lui.
   const palmares = { ...ident(c), fort: { integerValue: String(c.palmares.fort) }, saison: { integerValue: String(scoreSaison(c)) } };
@@ -230,6 +240,7 @@ function ligneDe(d: Doc, monUid: string, champ: string): Ligne {
   return {
     uid, idCoach: f.idCoach?.stringValue ?? '', pseudo: pseudoAffichable(f.pseudo?.stringValue ?? 'Coach'), pays: f.pays?.stringValue ?? '',
     points: Number(f[champ]?.integerValue ?? 0), badge: f.badge?.stringValue ?? '', moi: uid === monUid,
+    ...(f.tag?.stringValue ? { tag: f.tag.stringValue, tagCouleurs: (f.tagCouleurs?.stringValue ?? '').split(',') } : {}),
     ...(champ === 'saison' ? { departage: Number(f.nations?.integerValue ?? 0) } : {}),
   };
 }

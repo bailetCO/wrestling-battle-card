@@ -1,6 +1,7 @@
 // Le Tapis Libre dans le jeu (combats 3D, lot 5 ; Corentin, 17/12/2026) : lancé par son stand du Nexus, en lutte libre ou en Folkstyle,
 // contre l'ordinateur, ouvert à tous (Corentin, 17/12/2026). L'écran et sa logique sont ceux de la maquette (src/page/tapis-libre/) ; le monde s'efface derrière, comme pour un duel,
 // et « Retour » ramène devant le stand. Sans gain pour l'instant.
+import { monBadge } from './tag-club';
 import type { Mode } from '../../moteur/tapis-libre';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { GABARIT_TAPIS } from '../tapis-libre/gabarit';
@@ -19,6 +20,12 @@ function charger(): Promise<Module3D> {
 }
 
 let enCours: { arreter: () => void } | null = null;
+
+/** Mon lutteur, étape 7 : ton tag de Mon Club et sa couleur sur ta licence (rien sans tag). */
+function tagLicence(): { tag?: { badge: string; couleur: string } } {
+  const id = S.collection.identiteClub;
+  return id?.tag ? { tag: { badge: monBadge(), couleur: id.couleurs[0] } } : {};
+}
 
 /** Un adversaire choisi (un coach du Nexus) : son modèle 3D, son nom, son niveau, et ce que la fin du combat lui fait dire. */
 export interface AdversaireTapis { modele: string; nom: string; niveau: number; fin: (gagne: boolean) => string }
@@ -49,7 +56,7 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
   window.addEventListener('hashchange', sortir);
   void charger().then((m) => {
     if (ferme) return;
-    jeu = demarrerTapisLibre(page, { scene: (c) => m.lancerTapisLibre(c, contre ? { adversaire: contre.modele } : {}), mode, quitter: rentrer,
+    jeu = demarrerTapisLibre(page, { ...tagLicence(), scene: (c) => m.lancerTapisLibre(c, contre ? { adversaire: contre.modele } : {}), mode, quitter: rentrer,
       // La célébration choisie dans Mon lutteur (absente : chacune à son tour) : jouée à la victoire et par le bouton Provocation.
       ...(S.collection.celebration ? { celebration: S.collection.celebration } : {}),
       // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.
