@@ -100,3 +100,12 @@ test('combat couché sur une page : bouton coupé en deux (base / ★ Spéciale)
   assert.match(css, /\.choix-spe \{ z-index: 60; \}/);
   assert.match(css, /body \.combat\.pt-combat-couche \.tableau \.centre \{ height: 46px;/);
 });
+
+test('une page : Carrière en trois colonnes, Classement avec ses colonnes qui défilent chacune', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-ancien \.arene-nation \{ display: grid; grid-template-columns: minmax\(0, 1\.1fr\) minmax\(0, \.85fr\) minmax\(0, 1fr\);/);
+  assert.match(css, /\.pt-menu\.pt-ancien\.classement \{ grid-template-columns: 172px minmax\(0, 1fr\) minmax\(0, 280px\);/);
+  const c = lire('page/ecrans/classement.ts');
+  assert.match(c, /<div class="cl-centre">/);
+  assert.match(c, /<aside class="cl-cote">\$\{blocSemaine\(\)\}\$\{blocRegles\(\)\}<\/aside>/);
+});

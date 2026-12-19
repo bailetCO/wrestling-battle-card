@@ -214,3 +214,8 @@ images 2D inchangées. Décision : **attendre de meilleurs modèles 3D** (pièce
 peau), **pas de teint pour l'instant**, couleurs de Mon Club à l'**étape 7** (avec le tag). L'essai est gardé, non fusionné,
 sur la branche `claude/mon-lutteur-etape-4` (règles `src/moteur/couleurs-lutteur.ts`, repeint dans `apercu-lutteur.ts`).
 
+**Refonte « une page » (Corentin, 19/12/2026, règles et maquette validées : https://claude.ai/artifact/Q2zjCWbR7XbPcrYyG4AGz9).**
+Faits : combat de cartes, mode histoire en chemin, Carrière (trois colonnes), Classement (onglets à gauche, division et liste
+au centre, semaine à droite). Suivants, dans l'ordre : Entraînement, Quêtes du jour, Pass, Tournois, Collection, Fusion, Club,
+Saison, Social, Challenges, Profil, Règles. Puis Mon lutteur, étape 5 (célébrations, côté Mon lutteur seulement).
+
