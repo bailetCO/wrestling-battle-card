@@ -1,0 +1,49 @@
+/* La fiche de l'adversaire avant le match (Corentin, 19/12/2026), en Prime Time (docs/studio/GUIDE-DE-STYLE.md § 10) :
+   fond encre, panneau --pt-panneau, un seul orange (le « VS » et « Lutter ▸ »), titres Barlow Condensed italique 900.
+   Couchée quand le téléphone est tenu debout (avant-match.ts) : les tailles suivent la fiche (unités cqw / cqh). */
+.am-fiche {
+  --am-sa-haut: env(safe-area-inset-top); --am-sa-droite: env(safe-area-inset-right); --am-sa-bas: env(safe-area-inset-bottom); --am-sa-gauche: env(safe-area-inset-left);
+  position: fixed; inset: 0; z-index: 10001; box-sizing: border-box; overflow: hidden; container-type: size;
+  transform-origin: 0 0;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px;
+  padding: calc(12px + var(--am-sa-haut)) calc(16px + var(--am-sa-droite)) calc(12px + var(--am-sa-bas)) calc(16px + var(--am-sa-gauche));
+  background: radial-gradient(ellipse at 50% 40%, #2a1a10 0%, var(--pt-encre, #0a0e17) 65%);
+  color: #fff; font: 500 13px/1.35 var(--pt-texte, 'Inter', system-ui, sans-serif); text-align: left;
+  animation: am-apparait .18s ease-out;
+}
+.am-fiche.am-couche { inset: auto; left: 0; top: 0; --am-sa-haut: env(safe-area-inset-right); --am-sa-droite: env(safe-area-inset-bottom); --am-sa-bas: env(safe-area-inset-left); --am-sa-gauche: env(safe-area-inset-top); }
+.am-fiche.am-fin { opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.am-fiche * { box-sizing: border-box; min-width: 0; }
+@keyframes am-apparait { from { opacity: 0; } to { opacity: 1; } }
+
+.am-face { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 2cqw; min-height: 0; }
+.am-cote { display: grid; justify-items: center; align-content: center; gap: 1cqh; min-height: 0; text-align: center; }
+.am-carte { width: min(40cqh, 24cqw); }
+.am-carte .cf-face { border-radius: 8px; }
+.am-moi .am-carte { animation: am-glisse-g .35s ease-out; }
+.am-lui .am-carte { animation: am-glisse-d .35s ease-out; }
+@keyframes am-glisse-g { from { transform: translateX(-24px); opacity: 0; } }
+@keyframes am-glisse-d { from { transform: translateX(24px); opacity: 0; } }
+.am-pseudo { color: #fff; display: flex; align-items: center; justify-content: center; max-width: 100%; font: 700 clamp(13px, 4.4cqh, 18px)/1.2 var(--pt-texte, 'Inter', sans-serif); }
+.am-pseudo > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-pseudo .tag-club { flex: none; }
+.am-info { font-size: clamp(11px, 3.3cqh, 13px); color: var(--pt-doux, #c9d1e0); }
+
+.am-milieu { display: grid; justify-items: center; gap: 1.4cqh; text-align: center; }
+.am-vs { font: italic 900 clamp(36px, 15cqh, 72px)/.9 var(--pt-titre, 'Barlow Condensed', sans-serif); text-transform: uppercase; color: var(--pt-orange, #ff6a1a); }
+.am-mode { max-width: 22cqw; font: 700 10.5px/1.3 var(--pt-texte, 'Inter', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: var(--pt-gris, #9aa3b5); }
+
+.am-bas { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.4cqw; align-items: stretch; }
+.am-enjeu { display: grid; gap: 2px; margin: 0; padding: 10px 14px; border-radius: 6px; background: var(--pt-panneau, #151b28); font-size: clamp(13px, 4.2cqh, 17px); line-height: 1.25; }
+.am-enjeu small { font: 700 10px/1.2 var(--pt-texte, 'Inter', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: var(--pt-gris, #9aa3b5); }
+.am-enjeu b { font-weight: 700; color: #fff; }
+.am-lutter { display: flex; align-items: center; justify-content: center; gap: .5em; min-height: 44px; padding: 0 5cqw; border: 0; border-radius: 3px; cursor: pointer;
+  background: var(--pt-orange, #ff6a1a); color: var(--pt-encre, #0a0e17);
+  font: italic 900 clamp(20px, 6.5cqh, 28px)/1 var(--pt-titre, 'Barlow Condensed', sans-serif); text-transform: uppercase; }
+.am-lutter small { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; background: rgba(10, 14, 23, .16); font-size: .7em; font-variant-numeric: tabular-nums; }
+.am-lutter:active { filter: brightness(.92); }
+.am-lutter:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Petit téléphone : la ligne d'info se cache. */
+@container (max-height: 340px) { .am-info { display: none; } }
+@media (prefers-reduced-motion: reduce) { .am-fiche, .am-carte { animation: none !important; } }
