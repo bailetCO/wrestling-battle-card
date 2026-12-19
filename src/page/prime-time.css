@@ -1400,3 +1400,33 @@ body .combat .grille .action.conseil-coach::after { content: "Conseil"; position
 .pt-ancien.social-amis > .soc-contenu > .invitation { grid-column: 2; grid-row: 1 / span 2; }
 .pt-ancien.social-amis > .soc-contenu > .clan-social { grid-column: 1; grid-row: 2 / span 2; }
 .pt-ancien.social-amis > .soc-contenu > .invitation ~ .bloc:last-child { grid-column: 2; grid-row: 3 / span 2; }
+
+/* Profil (une page, 19/12/2026) : à gauche l'identité et les rubriques ; à droite la rubrique choisie, en deux colonnes. */
+.pt-menu.pt-ancien.profil { container-type: size; grid-template-columns: min(250px, 30%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.profil > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.profil > .pf-gauche { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.profil > .pf-gauche > * { margin: 0; }
+.pt-ancien.profil .pf-nav { display: grid; gap: 5px; }
+.pt-ancien.profil .pf-nav button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 3px; background: var(--pt-panneau-2); box-shadow: none; color: var(--pt-doux);
+  text-align: left; font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; }
+.pt-ancien.profil .pf-nav button[aria-pressed="true"] { background: #fff; color: var(--pt-encre); }
+.pt-ancien.profil > .pf-rub { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start; align-content: start; gap: 10px; }
+.pt-ancien.profil > .pf-rub[hidden] { display: none; }
+.pt-ancien.profil > .pf-rub > * { margin: 0; }
+.pt-ancien.profil > .pf-rub > :only-child, .pt-ancien.profil > .pf-rub[data-rub="plus"] > *, .pt-ancien.profil > .pf-rub[data-rub="reglages"] > .pf-reglages { grid-column: 1 / -1; }
+.pt-ancien.profil > .pf-rub > .pf-reglages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pt-ancien.profil > .pf-rub > .pf-reglages > h2 { grid-column: 1 / -1; }
+.pt-ancien.profil .pf-tete { padding: 10px; }
+.pt-ancien.profil .pf-nav button { min-height: 34px; }
+.pt-ancien.profil .pf-tete { overflow: hidden; }
+.pt-ancien.profil .pf-tete > div { min-width: 0; }
+.pt-ancien.profil .pf-tete :is(a, button, span, small) { white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
+@container (max-width: 760px) {
+  .pt-ancien.profil .pf-tete { grid-template-columns: 40px minmax(0, 1fr); gap: 8px; padding: 8px; }
+  .pt-ancien.profil .pf-tete .avatar { width: 40px; height: 40px; font-size: 18px; }
+  .pt-ancien.profil .pf-tete .pf-nom { font-size: 18px; overflow-wrap: anywhere; }
+  .pt-ancien.profil .pf-nav button { min-height: 32px; font-size: 13px; }
+  .pt-ancien.profil > .pf-rub { gap: 8px; }
+}

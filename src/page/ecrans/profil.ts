@@ -42,6 +42,11 @@ let viserPlus = false;
 export function allerAuMenuPlus() { viserPlus = true; location.hash = '#profil'; }
 
 
+// Une page (19/12/2026) : le profil en rubriques ; à gauche l'identité et la liste des rubriques, à droite la rubrique choisie.
+const RUBRIQUES: [string, string][] = [['chiffres', 'Mes chiffres'], ['reactions', 'Mes réactions'], ['compte', 'Compte'], ['reglages', 'Réglages'], ['plus', 'Plus']];
+let rubrique = 'chiffres';
+const rub = (id: string) => `<div class="pf-rub" data-rub="${id}"${id === rubrique ? '' : ' hidden'}>`;
+
 export function ecranProfil() {
   const c = S.collection;
   noterDivision(c);
@@ -51,16 +56,41 @@ export function ecranProfil() {
   app.innerHTML = `
     <main class="sous-menu profil">
       ${enTete('Mon profil', 'Ton compte, ton pseudo et tes chiffres.', '#')}
-      ${bandeauAvis()}
+      <div class="pf-gauche">
       <section class="bloc pf-tete">
         <span class="avatar" aria-hidden="true">${echap((c.coach ?? '?').slice(0, 1).toUpperCase())}</span>
         <div><small>Coach</small><b class="pf-nom">${echap(c.coach ?? '')}</b>
           <span>${pastilleNiveau(niveauCompte(c))}${pastilleSaisons(c.saison.terminees)}${pastilleMonBadge()}</span>
           ${indicateurCompte()}</div>
       </section>
+      ${bandeauAvis()}
+      <nav class="pf-nav" aria-label="Rubriques du profil">${RUBRIQUES.map(([id, nom]) => `<button type="button" data-pf-rub="${id}" aria-pressed="${id === rubrique}">${nom}</button>`).join('')}</nav>
+      </div>
+      ${rub('chiffres')}
       ${blocStats(statsPubliques(c))}
       ${blocBadges(badgesGagnes(c), 'Badges', prochainBadge(c))}
+      <section class="bloc">
+        <h2>Statistiques</h2>
+        <div class="pf-stats">
+          ${ligne('Niveau de compte', String(niveauCompte(c)))}
+          ${(() => { const l = compteCollections(); const n = l.reduce((a, x) => a + x.n, 0), t = l.reduce((a, x) => a + x.total, 0);
+            return ligne('Cartes (toutes collections)', `${n}/${t} · ${pluriel(doublesToutes(), 'double')}`) + l.map((x) => ligne(`· ${x.nom}`, `${x.n}/${x.total}`)).join(''); })()}
+          ${ligne('Victoires', String(c.victoires))}
+          ${ligne('Médailles', String(c.medailles))}
+          ${ligne('Mon Club', `niveau ${niveauClub(c)}`)}
+          ${ligne('Division en ligne', `${ICONE_DIVISION[div?.id ?? ''] ?? ''} ${echap(div?.nom ?? '')} · ${c.classement.points} pts ce mois`)}
+          ${ligne('Victoires contre l\'ordinateur fort', String(c.palmares.fort))}
+          ${ligne('Saison sportive', texteSaison(scoreSaison(c), nationsCarriere(c)))}
+          ${ligne('Carrières terminées', String(c.carrieres))}
+          ${ligne('Challenges ce mois', pluriel(c.challenges.points, 'point'))}
+          ${ligne('Mode histoire', `quête ${Math.min(c.histoire.etape + 1, 33)} sur 33`)}
+        </div>
+      </section>
+      </div>
+      ${rub('reactions')}
       ${blocMesReactions(c)}
+      </div>
+      ${rub('compte')}
       <section class="bloc">
         <h2>Compte</h2>
         ${compte
@@ -83,32 +113,17 @@ export function ecranProfil() {
         <a class="secondaire lien-bouton" href="#pseudo">Changer de pseudo</a>
       </section>
       <section class="bloc">
-        <h2>Invitations au combat classé</h2>
-        ${bascule('data-pf-invitations', '⚔️ Me prévenir quand un joueur cherche un adversaire classé', invitationsActivees())}
-        <p class="note">Une petite fenêtre « Combattre » s'affiche en haut de l'écran (jamais pendant un combat, un dialogue ou une récompense). Le premier qui la touche affronte ce joueur.</p>
-      </section>
-      <section class="bloc">
-        <h2>Statistiques</h2>
-        <div class="pf-stats">
-          ${ligne('Niveau de compte', String(niveauCompte(c)))}
-          ${(() => { const l = compteCollections(); const n = l.reduce((a, x) => a + x.n, 0), t = l.reduce((a, x) => a + x.total, 0);
-            return ligne('Cartes (toutes collections)', `${n}/${t} · ${pluriel(doublesToutes(), 'double')}`) + l.map((x) => ligne(`· ${x.nom}`, `${x.n}/${x.total}`)).join(''); })()}
-          ${ligne('Victoires', String(c.victoires))}
-          ${ligne('Médailles', String(c.medailles))}
-          ${ligne('Mon Club', `niveau ${niveauClub(c)}`)}
-          ${ligne('Division en ligne', `${ICONE_DIVISION[div?.id ?? ''] ?? ''} ${echap(div?.nom ?? '')} · ${c.classement.points} pts ce mois`)}
-          ${ligne('Victoires contre l\'ordinateur fort', String(c.palmares.fort))}
-          ${ligne('Saison sportive', texteSaison(scoreSaison(c), nationsCarriere(c)))}
-          ${ligne('Carrières terminées', String(c.carrieres))}
-          ${ligne('Challenges ce mois', pluriel(c.challenges.points, 'point'))}
-          ${ligne('Mode histoire', `quête ${Math.min(c.histoire.etape + 1, 33)} sur 33`)}
-        </div>
-      </section>
-      <section class="bloc">
         <h2>Pays</h2>
         <div data-pf-pays>${choixPays()}</div>
         <p class="note">Pour le classement par pays.</p>
       </section>
+      <section class="bloc">
+        <h2>Créateur soutenu</h2>
+        <p>${soutenu ? `${icone('createur')} Tu soutiens <b>${echap(soutenu.nom)}</b>.` : 'Tu ne soutiens encore aucun créateur.'}</p>
+        <a class="secondaire lien-bouton" href="#challenges">${soutenu ? 'Voir ses défis' : 'Entrer un code créateur'}</a>
+      </section>
+      </div>
+      ${rub('reglages')}
       <section class="bloc pf-reglages">
         <h2>Réglages</h2>
         ${bascule('data-pf-son', `${icone('son', 'pf-ico')} Son`, reglages().son)}
@@ -125,11 +140,14 @@ export function ecranProfil() {
         <button type="button" class="pf-interrupteur" data-pf-avis><span>${icone('parrainage', 'pf-ico')} Contact : donner mon avis</span><i aria-hidden="true">›</i></button>
       </section>
       <section class="bloc">
-        <h2>Créateur soutenu</h2>
-        <p>${soutenu ? `${icone('createur')} Tu soutiens <b>${echap(soutenu.nom)}</b>.` : 'Tu ne soutiens encore aucun créateur.'}</p>
-        <a class="secondaire lien-bouton" href="#challenges">${soutenu ? 'Voir ses défis' : 'Entrer un code créateur'}</a>
+        <h2>Invitations au combat classé</h2>
+        ${bascule('data-pf-invitations', '⚔️ Me prévenir quand un joueur cherche un adversaire classé', invitationsActivees())}
+        <p class="note">Une petite fenêtre « Combattre » s'affiche en haut de l'écran (jamais pendant un combat, un dialogue ou une récompense). Le premier qui la touche affronte ce joueur.</p>
       </section>
+      </div>
+      ${rub('plus')}
       ${piedMenu()}
+      </div>
     </main>`;
   brancherPays(app.querySelector('[data-pf-pays]')!, () => {});
   brancherBadges(app, badgesGagnes(c));
@@ -139,7 +157,16 @@ export function ecranProfil() {
   brancherAdminEvenement(app);
   brancherAdminTournoi(app);
   brancherAdminChampionnat(app);
+  // Les rubriques : on change de rubrique sans redessiner l'écran.
+  app.querySelectorAll<HTMLButtonElement>('[data-pf-rub]').forEach((b) => b.addEventListener('click', () => {
+    rubrique = b.dataset.pfRub!;
+    app.querySelectorAll<HTMLElement>('.pf-rub').forEach((r) => { r.hidden = r.dataset.rub !== rubrique; });
+    app.querySelectorAll<HTMLButtonElement>('[data-pf-rub]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
   if (viserPlus) {
+    rubrique = 'plus';
+    app.querySelectorAll<HTMLElement>('.pf-rub').forEach((r) => { r.hidden = r.dataset.rub !== 'plus'; });
+    app.querySelectorAll<HTMLButtonElement>('[data-pf-rub]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.pfRub === 'plus')));
     viserPlus = false;
     const plus = app.querySelector<HTMLDetailsElement>('.pied-plus');
     if (plus) { plus.open = true; requestAnimationFrame(() => plus.scrollIntoView({ behavior: 'smooth', block: 'start' })); }
