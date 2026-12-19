@@ -3680,6 +3680,15 @@ export const REGLES = {
         fenetrePlusMaxS: 0.45, // style Réflexe : le retard du réseau rendu à la fenêtre de défense de l'invité, au plus
         avanceMaxS: 0.3, // l'invité fait avancer les chronos de l'image reçue de ce temps au plus, en attendant la suivante
         nomMax: 24, texteMax: 40, // longueur des noms et des autres textes venus de l'autre téléphone
+        // Ce qui compte (étape 3, Corentin, QCM du 19/12/2026 : quêtes + récompenses ; src/moteur/tapis-deux-compte.ts). Une
+        // victoire donne les médailles et les boosters d'une victoire en ligne (plafond du jour par ami), fait avancer les quêtes
+        // « en ligne », la quête du jour, les événements et la quête d'histoire « Entre amis ». Connexion perdue : rien ne compte.
+        compte: {
+          abandonMinS: 60, // une victoire par abandon ne compte qu'après ce temps de combat (sinon : quitter tout de suite = cadeau)
+          texteVictoire: 'Victoire comptée : médailles, quêtes, et tes boosters du jour dans ta boîte.',
+          texteDefaite: 'Défaite comptée pour tes quêtes.',
+          texteRien: 'Ce combat ne compte pas (trop court, ou connexion perdue).',
+        },
       },
       style: 'libre', periodes: 2, periodeS: 180,
       // Le tapis : un cercle de 9 m (la zone rouge de passivité fait 1 m de large), le petit cercle d'or au centre. Un pied hors du
@@ -5240,6 +5249,21 @@ export const REGLES = {
     tapis: {
       adresse: '#tapis',
       titre: 'Tapis Libre',
+      // L'écran « Combat entre amis » (étape 3) : le tapis d'abord, les salles de cartes ensuite.
+      entreAmis: {
+        titre: 'Sur le tapis, avec ton lutteur',
+        texte: 'Le combat en 3D à deux : Lutte libre, Folkstyle ou Réflexe. Une victoire rapporte médailles et boosters, et fait avancer tes quêtes.',
+        bouton: 'Créer ou rejoindre une salle ▸',
+        cartes: 'Aux cartes : créer une salle',
+        code: 'Code de la salle (4 lettres pour les cartes, 5 pour le tapis)',
+      },
+      // « Défier » un ami (étape 3 du Tapis Libre à deux, Corentin, 19/12/2026 : tapis et cartes côte à côte).
+      defi: {
+        titre: 'Défier {nom}',
+        tapis: 'Sur le tapis', tapisDetail: 'Avec ton lutteur, en Lutte libre',
+        cartes: 'Aux cartes', cartesDetail: 'Avec vos collections',
+        pasEncore: 'Le défi sur le tapis arrive avec la mise à jour de ce soir. En attendant : crée une salle et donne le code.',
+      },
       lienMenu: 'Entraînement et défis',
       cartes: [
         { id: 'ordi', etiquette: 'Lutte olympique', titre: 'Contre l’ordinateur', ligne: 'Choisis son niveau et tes règles : lutte libre ou Folkstyle', image: 'prime-time/carte-tapis-libre', jouer: 'Lutter' },

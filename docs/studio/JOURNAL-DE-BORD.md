@@ -1884,3 +1884,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   des deux côtés ; 6) refaire une salle en Réflexe : le signal « Maintenant » laisse-t-il le temps de défendre à l'invité ?
   7) couper le Wi-Fi d'un téléphone 5 secondes (« ne répond plus »), puis 15 secondes (« Connexion perdue ») ; 8) quitter par la
   pause : l'autre lit « a quitté le combat ».
+
+### 19/12/2026 — Tapis Libre à deux, étape 3a : ce qui compte et les portes entre amis
+- **Décisions (QCM de Corentin)** : quêtes + récompenses ; classé en lutte olympique fait maintenant (étape 3b, à suivre) ;
+  tapis et cartes côte à côte ; le style reste au créateur.
+- **Trouvé** : il n'existe aucun déblocage des styles (Lutte libre, Folkstyle, Réflexe sont ouverts à tous) : « les styles
+  du créateur » = les trois. Les invitations d'amis n'acceptaient que 4 lettres (règle de la base) : élargie à 4 ou 5 ; le défi
+  sur le tapis ne marche qu'après la publication du soir (avant : message clair sur le bouton).
+- **Retiré** : l'essai « salle chrono » de l'administrateur dans #amis (son code de 5 lettres entrait en collision).
+- **Point fragile** : une partie compte sur chaque téléphone séparément (pas d'arbitre serveur) ; plafond du jour par ami.
