@@ -36,7 +36,7 @@ import { rivalBattu } from '../rival';
 import { ICONE_MEDAILLE, compteur } from './accueil';
 import { ecranArene } from './carriere';
 import { miniCarteLutteur } from './club';
-import { boutonAuto, htmlTourAncien, lancer, lancerArene, lancerDefi, lancerGardien, lancerMalik, lancerTour, lancerRivalMonde, lancerCoureur, lancerCocoachBunker, relancerDuelTraces, lancerRejeuPerso, texteAuto } from './combat';
+import { boutonAuto, htmlTourAncien, ouvrirFenetre, lancer, lancerArene, lancerDefi, lancerGardien, lancerMalik, lancerTour, lancerRivalMonde, lancerCoureur, lancerCocoachBunker, relancerDuelTraces, lancerRejeuPerso, texteAuto } from './combat';
 import { avisFinCombat, carnetFinCombat } from './collection-monde';
 import { S, app, echap, moiNom, nouvelleGraine } from './commun';
 import { route } from './navigation';
@@ -530,6 +530,7 @@ export function ecranFin() {
   // La dernière victoire : un moment fort à partager chez le commentateur du monde ouvert.
   if (gagne) S.collection.derniereVictoire = { lutteur: h.def.id, adversaire: o.def.nom, moi: e.rapide ? h.score : h.periodesGagnees, lui: e.rapide ? o.score : o.periodesGagnees, tombe: e.finPar === 'tombe' };
   sonFin(`solo-${S.partie.debut}`, gagne, e.finPar === 'tombe');
+  const FIN = R_.primeTime.fin;
   const anciens = S.tours.slice().reverse().map((t) => htmlTourAncien(t, e)).join('');
   const { idHumain, idOrdi } = S.partie;
   const enArene = !e.rapide && S.areneCtx !== null;
@@ -784,7 +785,7 @@ export function ecranFin() {
   }
   const booster = sectionPaquet(S.paquetSolo, S.messageSolo);
   app.innerHTML = `
-    <main class="fin">
+    <main class="fin fin-une-page">
       <section class="verdict ${gagne ? 'rouge' : 'bleu'}">
         <div class="rayons" aria-hidden="true"></div>
         <h1 class="ruban fin-ruban ${gagne ? 'or' : ''}">${gagne ? (e.finPar === 'tombe' ? 'VICTOIRE PAR TOMBÉ' : 'VICTOIRE AUX POINTS') : 'DÉFAITE'}</h1>
@@ -804,9 +805,11 @@ export function ecranFin() {
         ${S.ordiEnLigne ? '<div class="fin-relance"><button class="principal" data-rechercher>Relancer ?</button></div>' : ''}
       </section>
       ${S.tuto || S.essaiSolo ? '' : blocProgres()}
+      <div class="fin-gains">
       ${booster}
       ${blocGainsMonde(gainsMonde)}
       ${S.tuto || S.essaiSolo ? '' : blocObjectif()}
+      </div>
       <div class="fin-boutons">
         ${momentFin() ? boutonPartage('Partager ce moment') : ''}
         ${enArene && gagne && S.areneCtx?.type === 'progression'
@@ -823,11 +826,11 @@ export function ecranFin() {
           : S.malik ? (restantsMalik(S.collection.malik, jourDe()) ? '<button class="principal" data-revanche>Affronter Malik à nouveau</button>' : '')
           : S.defiJour ? (S.paquetSolo ? '<a class="principal lien-bouton" href="#combat">Retour au Combat</a>' : '<button class="principal" data-revanche>Retenter le défi</button>')
           : S.defiCreateur ? (prochainDefi(S.collection, S.defiCreateur, moisUTC(Date.now())) === null ? '<a class="principal lien-bouton" href="#challenges">Retour aux challenges</a>' : `<button class="principal" data-revanche>${S.paquetSolo ? 'Défi suivant' : `Retenter avec ${echap(h.def.nom)}`}</button>`)
-          : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : 'Revanche'}</button>${enArene && !S.tuto && !S.essaiSolo ? boutonAuto('data-revanche-auto', '', 'carriere', idHumain, idOrdi) : ''}`}
-        ${enArene ? '<button class="secondaire" data-changer>Retour à la Carrière</button><button class="lien" data-menu>Accueil</button>'
-          : '<button class="secondaire" data-menu>Accueil</button><button class="lien" data-changer>Changer de lutteur</button>'}
+          : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : echap(FIN.rejouer)}</button>${enArene && !S.tuto && !S.essaiSolo ? boutonAuto('data-revanche-auto', '', 'carriere', idHumain, idOrdi) : ''}`}
+        ${enArene ? `<button class="secondaire" data-changer>${echap(FIN.continuerCarriere)}</button><button class="secondaire fin-menu" data-menu>${echap(FIN.menu)}</button>`
+          : `<button class="secondaire fin-menu" data-menu>${echap(FIN.menu)}</button><button class="secondaire" data-changer>${echap(FIN.continuer)}</button>`}
+        ${anciens ? `<button class="lien fin-journal-bouton" data-journal>${echap(FIN.journal)}</button>` : ''}
       </div>
-      <section class="journal"><h2>Le combat tour par tour</h2>${anciens}</section>
     </main>`;
   activerReflets(app);
   brancherPartage(app, momentFin);
@@ -876,5 +879,7 @@ export function ecranFin() {
     else route();
   });
   app.querySelector('[data-ouvrir-paquet]')?.addEventListener('click', () => S.paquetSolo && revelerPaquet(S.paquetSolo, ecranFin));
+  // Une page (19/12/2026) : le combat tour par tour s'ouvre dans une fenêtre qui défile, au lieu d'allonger l'écran.
+  app.querySelector('[data-journal]')?.addEventListener('click', () => ouvrirFenetre(`<h2>${echap(FIN.journal)}</h2><section class="journal fin-journal">${anciens}</section><button class="secondaire" data-fermer>Fermer</button>`, true));
   window.scrollTo(0, 0);
 }

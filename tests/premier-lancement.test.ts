@@ -56,7 +56,7 @@ test('après le pseudo : la question, puis le Tapis Libre guidé, avant la carte
   const nav = lire('page/ecrans/navigation.ts');
   assert.ok(nav.indexOf('primeTime.premier.adresse') < nav.indexOf('doitCreerPersonnage()'), 'la question passe avant la création de la carte Personnage');
   assert.match(lire('page/ecrans/premier-lancement.ts'), /ouvrirTapisLibre\('libre', undefined, ouvrirMenuPrincipal, \{ court, fini: ecranFinPremier \}\)/);
-  assert.match(lire('page/ecrans/menu-principal.ts'), /P\.premier\.modifier/, 'Réglages : « Mon expérience de la lutte »');
+  assert.match(lire('page/ecrans/reglages.ts'), /REGLES\.primeTime\.premier\.modifier/, 'Réglages (onglet Jeu, 19/12/2026) : « Mon expérience de la lutte »');
   assert.match(lire('page/ecrans/tapis-libre.ts'), /niveauTapisLibre\(S\.collection\.experienceLutte, S\.collection\.duels3d \?\? 0\)/, 'le Tapis Libre propose d’abord le niveau de la réponse (prise en main douce)');
   const fin = lire('page/ecrans/premier-lancement.ts');
   assert.match(fin, /premiereFois = !c\.premierEntrainement/, 'la récompense n’est donnée qu’une fois');

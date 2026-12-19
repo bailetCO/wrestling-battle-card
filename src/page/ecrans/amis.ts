@@ -9,6 +9,7 @@ import { coachDe, monBonusEquipe } from '../mon-equipe';
 import { ID_PERSONNAGE, fichePersonnage } from '../personnage';
 import { sonFin } from '../son';
 import { chargementAvantCombat } from '../chargement';
+import { montrerAvantMatch } from './avant-match';
 import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe } from './filtres';
 // Combat entre amis (en ligne).
 
@@ -245,7 +246,7 @@ let enCombatLigne = false;
 export function rafraichirLigne(v: Vue) {
   S.vueLigne = v;
   if (S.mode !== 'ligne') return;
-  if (v.phase === 'combat' && !enCombatLigne && v.tours.length === 0) chargementAvantCombat();
+  if (v.phase === 'combat' && !enCombatLigne && v.tours.length === 0 && !montrerAvantMatch(v.auto)) chargementAvantCombat(); // la fiche de l'adversaire (19/12/2026)
   enCombatLigne = v.phase === 'combat';
   if (S.adversaireInconnu && (v.phase === 'combat' || v.phase === 'fin')) noterCombatSession(v.phase === 'combat');
   // Le rôle peut changer (ami revenu dans la salle avec le code) : on suit le duel.

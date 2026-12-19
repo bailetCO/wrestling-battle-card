@@ -1833,6 +1833,28 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **À vérifier sur iPhone** : l'aperçu 3D de Mon lutteur paraît parfois couché ou en plein saut sur les photos du robot
   (rendu logiciel) : à regarder en vrai.
 
+### 19/12/2026 — Ajouts Prime Time, paire 1 : fin de combat et fiche d'avant-match
+- **Organisation** : deux chantiers en parallèle sans conflit. Un sous-agent (copie séparée du dépôt) a fait la fiche
+  d'avant-match dans ses propres fichiers (src/moteur/avant-match.ts, src/page/ecrans/avant-match.ts, src/page/avant-match.css,
+  un bloc `avantMatch` à un endroit précis de config.ts, une ligne dans combat.ts et amis.ts) ; pendant ce temps, la fin de
+  combat ici (fin.ts, prime-time.css). Fusion sans conflit. À refaire : donner à l'agent des emplacements distincts dans config.ts.
+- **Astuce du sous-agent** : la fiche remplace l'écran de chargement des 3 s qui existait déjà ; le combat est prêt dessous.
+- **Pas couvert** : les duels de tournoi (tournois, Championnat, Noël) ne passent pas par `lancer()`.
+
+### 19/12/2026 — Ajouts Prime Time, paire 2 : réglages en onglets et classement enrichi
+- **Organisation** : le sous-agent a fait l'écran Réglages (nouveaux fichiers, bloc `reglagesEcran` à un endroit distinct de
+  config.ts) pendant que le classement se faisait ici ; fusion sans conflit. Leçon de la paire 1 appliquée.
+- **Erreur évitée** : 2 tests « en échec » venaient de deux suites de tests lancées en même temps (l'agent et moi) ; relancée
+  seule, la suite passe entière. Ne pas lancer la suite complète pendant qu'un agent teste.
+- **Point fragile** : les victoires–défaites ont besoin des règles du serveur (publication du soir) ; avant, l'envoi repart sans.
+- **À valider par Corentin** : le fond `entrainement.webp` derrière la fiche de l'onglet Prises.
+
+### 19/12/2026 — Ajouts Prime Time, paire 3 : compte (connexions liées, suppression sûre)
+- **Ordre de la suppression** : sauvegarde en ligne d'abord, compte de connexion ensuite ; un échec au milieu ne laisse jamais
+  un compte vide sans sauvegarde ni l'inverse sans retour possible. La règle `allow delete` des comptes existait déjà.
+- **Point fragile** : le robot ne sait pas se connecter (Firebase bloqué ici) ; la fenêtre n'a pas été photographiée. À tester
+  par Corentin sur un compte d'essai, jamais sur son vrai compte. Les lignes déjà publiées dans les classements restent sur le serveur.
+
 ### 19/12/2026 — Tapis Libre à deux, en ligne : étape 1, le moteur sans écran (session Tapis Libre)
 - Fait : `src/moteur/tapis-libre-ligne.ts` (hôte, invité, miroir, messages vérifiés champ par champ), sur le modèle de
   `tapis-ligne.ts` sans le modifier. 16 tests simulent les deux téléphones avec retard et messages perdus (combats entiers dans

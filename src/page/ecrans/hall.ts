@@ -500,6 +500,7 @@ function fenetreMenus(): void {
   fermer(); // une seule couche : la fenêtre du hall ouverte (passeport, annonces…) se ferme avant la Pause
   ouvrirPause({
     mode: H.nom,
+    horsCombat: true, // « Réglages » : l'écran Réglages (19/12/2026)
     ...(aEmbarque(S.collection.hall) ? { sortie: { nom: 'Retourner sur l’île', faire: () => { location.hash = '#monde'; } } } : {}),
   });
 }

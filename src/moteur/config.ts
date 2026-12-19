@@ -5103,9 +5103,55 @@ export const REGLES = {
     // Le mode histoire en chemin (maquette, Corentin, 19/12/2026) : 6 quêtes par page sur deux colonnes, reliées par une
     // flèche de haut en bas ; à droite, la quête choisie (celle en cours au départ) en détail, avec Darius.
     histoire: { parPage: 6, page: 'Quêtes {a} à {b}', enCours: 'En cours', faite: 'Réussie', passee: 'Passée', verrou: 'À venir', principale: '★ Quête principale', secondaire: 'Quête secondaire' },
+    // L'écran Réglages (#reglages, Corentin, 19/12/2026 ; maquette : https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5, section 4) :
+    // couché, les onglets à gauche ; le même écran depuis Mon profil, la Pause (hors combat) et le menu principal. L'onglet
+    // Prises : le glossaire des actions du combat de cartes (src/moteur/glossaire-cartes.ts). `essaiTutos` : les tutoriels
+    // courts que « Essayer » ouvre, dans l'ordre de préférence (le premier ouvert qui fait jouer l'action) ; sans tutoriel,
+    // un combat d'Entraînement au niveau Facile. `fond` : l'illustration derrière la fiche (public/ui/fonds/).
+    reglagesEcran: {
+      adresse: '#reglages',
+      titre: 'Réglages',
+      onglets: [
+        { id: 'son', nom: 'Son' },
+        { id: 'affichage', nom: 'Affichage' },
+        { id: 'jeu', nom: 'Jeu' },
+        { id: 'compte', nom: 'Compte' },
+        { id: 'prises', nom: 'Prises' },
+      ] as readonly { id: 'son' | 'affichage' | 'jeu' | 'compte' | 'prises'; nom: string }[],
+      son: 'Son', vibrations: 'Vibrations', volume: 'Volume et essai du son',
+      bulles: 'Bulles de dialogue en couleurs vives', styleCarte: 'Style de la carte', avatar: 'Mon personnage',
+      avatars: { lutteur: 'Lutteur', lutteuse: 'Lutteuse', aucun: 'À choisir' },
+      conseils: 'Conseils de Darius', invitations: 'Invitations au combat classé',
+      invitationsNote: 'Une petite fenêtre « Combattre » s’affiche quand un joueur cherche un adversaire classé (jamais pendant un combat, un dialogue ou une récompense).',
+      notifications: 'Notifications', langue: 'Langue', francais: 'Français', anglais: 'English · bientôt',
+      experience: 'Mon expérience de la lutte',
+      version: 'Version', versionTexte: 'Bêta {v}', support: 'Aide et support (JARVIS)', avis: 'Contact : donner mon avis',
+      profil: 'Mon profil › Compte', profilNote: 'Connexion, sauvegarde en ligne, pseudo, pays et créateur soutenu.',
+      ouvrir: 'Ouvrir les réglages', resumeProfil: 'Son, affichage, jeu, compte, et le glossaire des prises.',
+      groupes: { attaque: 'Attaques', defense: 'Défenses', contre: 'Contres', feinte: 'Feintes', hors: 'Hors famille' } as Record<'attaque' | 'defense' | 'contre' | 'feinte' | 'hors', string>,
+      familles: { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' } as Record<'attaque' | 'defense' | 'contre' | 'feinte', string>,
+      hors: 'Hors famille',
+      cout: 'Coût en endurance', bat: 'Elle bat', battuePar: 'Battue par', pourTous: 'Pour tous les lutteurs',
+      rien: 'Rien', aucune: 'Aucune', evite: 'Elle évite tout, sans marquer : elle ne bat rien et rien ne la bat.',
+      memeFamille: 'Contre une action de sa famille : elles s’annulent, sauf si l’un est bien plus frais.',
+      essayer: '▶ Essayer', essaiTuto: 'Ouvre le tutoriel « {t} »', essaiCombat: 'Un combat d’Entraînement, niveau Facile',
+      essaiTutos: ['arene', 'combos', 'infini', 'enchainement'] as readonly string[],
+      fond: 'entrainement',
+      tous: 'Tous les réglages',
+    },
     // L'écran Tapis Libre (#tapis, étape D, maquette validée par Corentin le 18/12/2026) : quatre cartes comme l'écran Aventure.
     // « Lutter ▸ » du menu lance le combat tout de suite ; toucher la tuile (ou « Entraînement et défis ▸ ») ouvre cet écran.
     // `bientot` : la carte est montrée, son bouton éteint (le Tapis Libre à deux n'existe pas encore).
+    // La carte de fin de combat sur une page (Corentin, 19/12/2026, maquette https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5) :
+    // le résultat à gauche, les gains au milieu, les progrès (prochaines récompenses) à droite, Menu / Continuer / Rejouer en bas.
+    // Mon compte (19/12/2026, maquette https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5) : les connexions liées et la suppression sûre.
+    compte: {
+      liees: 'Connexions liées', google: 'Google', email: 'E-mail et mot de passe', apple: 'Apple', liee: '✓ Liée', ajouter: 'Ajouter', bientot: 'Bientôt',
+      supprimer: 'Supprimer mon compte', titreSuppression: 'Supprimer ton compte ?', perdus: 'Tu perdras pour toujours :',
+      plutot: 'Plutôt me déconnecter', mot: 'SUPPRIMER', taper: 'Tape {mot} pour confirmer', confirmer: 'Supprimer définitivement',
+      enCours: 'Suppression…', fait: 'Ton compte est supprimé. Le jeu repart de zéro.',
+    },
+    fin: { menu: 'Menu', continuer: 'Continuer', rejouer: 'Rejouer', continuerCarriere: 'Continuer la Carrière', journal: 'Le combat tour par tour' },
     // L'Entraînement (Corentin, 19/12/2026, maquette validée : https://claude.ai/artifact/FN8mDYogdkdRYxstfrEz7V) : les styles de
     // combat à gauche, les réglages du style choisi sur son illustration (fond : une des illustrations de public/ui/fonds/), le
     // résumé des règles et « Combattre » à droite. Les réglages sont retenus (src/moteur/entrainement-styles.ts).
@@ -5151,6 +5197,45 @@ export const REGLES = {
       adversairesTapis: [['', 'L’ordinateur'], ['aventurier-sport', 'Kaï_Sprawl'], ['aventuriere-sport', 'Léna.Folk'], ['aventuriere-beach', 'SableNoir'], ['aventurier', 'Mat_Olymp']] as readonly (readonly [string, string])[],
       // Les adversaires de la plage (des personnages du sable, REGLES.combat3d.duel.plageMonde) et leurs noms.
       plage: [['sable-christophe', 'Christophe'], ['port-pecheur', 'Le pêcheur'], ['rival-sable', 'Le rival']] as readonly (readonly [string, string])[],
+    },
+    // La fiche de l'adversaire avant le match (Corentin, 19/12/2026, maquette validée : https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5,
+    // section 2) : juste avant un combat de cartes, les deux portraits face à face, le badge du club et le pseudo de chacun,
+    // le mode sous le « VS », et l'enjeu en une phrase. Le combat part seul au bout de `dureeMs` (ou tout de suite avec
+    // « Lutter »). Pas pendant un tutoriel, une partie d'essai, un combat auto ni un combat du monde ouvert.
+    // Règles : src/moteur/avant-match.ts ; écran : src/page/ecrans/avant-match.ts.
+    avantMatch: {
+      dureeMs: 3000,
+      vs: 'VS', titreEnjeu: 'L’enjeu', lutter: 'Lutter ▸', ordinateur: 'Ordi', ami: 'Ami',
+      // L'ordinateur porte le blason de sa nation : son code à 3 lettres, et son nom pour les phrases (« finir la Turquie »).
+      nations: {
+        usa: ['USA', 'les USA'], russie: ['RUS', 'la Russie'], japon: ['JPN', 'le Japon'], iran: ['IRI', 'l’Iran'],
+        georgie: ['GEO', 'la Géorgie'], azerbaidjan: ['AZE', 'l’Azerbaïdjan'], turquie: ['TUR', 'la Turquie'],
+        ouzbekistan: ['UZB', 'l’Ouzbékistan'], kazakhstan: ['KAZ', 'le Kazakhstan'], kirghizistan: ['KGZ', 'le Kirghizistan'],
+        afrique: ['AFR', 'l’Afrique'], europe: ['EUR', 'l’Europe'],
+      } as Record<string, readonly [string, string]>,
+      // Le mode, sous le « VS ». {nation} : le nom court de la nation (« Turquie »).
+      modes: {
+        carriere: 'Carrière · {nation}', revanche: 'Revanche · {nation}', perso: 'Personnage · {nation}', entrainement: 'Entraînement',
+        classe: 'Classé', amis: 'Entre amis', defiCreateur: 'Défi du créateur', defiJour: 'Défi du jour', interclub: 'Championnat par équipe',
+        combat: 'Combat',
+      },
+      // L'enjeu, en une phrase. {nation} : « la Turquie » ; {reste} : les adversaires encore à battre après lui ;
+      // {chance} : « 1 chance sur 5 » (REGLES.arene.chanceCarteBoss).
+      enjeux: {
+        boss: 'Bats-le pour finir {nation}',
+        carriere: 'Bats-le : encore {reste} après lui pour finir {nation}',
+        revanche: 'Revanche : {chance} de gagner sa carte',
+        perso: 'Ta carte Personnage refait {nation} : bats-le pour avancer',
+        entrainement: 'Entraînement : pour progresser',
+        classe: 'Combat classé : des points de classement en jeu',
+        amis: 'Entre amis : pour l’honneur',
+        defiCreateur: 'Défi du créateur : bats sa carte',
+        defiJour: 'Défi du jour : réussis-le pour sa récompense',
+        interclub: 'Championnat par équipe : chaque victoire compte pour ton club',
+        combat: 'Bats-le !',
+      },
+      // La ligne d'info sous chaque pseudo.
+      infos: { niveau: 'Niv. {n}', style: 'style {style}' },
     },
     tapis: {
       adresse: '#tapis',

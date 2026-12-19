@@ -2,11 +2,37 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.17';
+export const VERSION = '0.135.20';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.135.20',
+    date: '2026-12-19',
+    lignes: [
+      'Compte : tes connexions liées (Google, e-mail) d’un coup d’œil.',
+      'Suppression du compte plus sûre : ce que tu perdrais, le mot SUPPRIMER à écrire, ou simplement te déconnecter.',
+    ],
+  },
+  {
+    version: '0.135.19',
+    date: '2026-12-19',
+    lignes: [
+      'Un vrai écran Réglages en onglets : Son, Affichage, Jeu, Compte et Prises.',
+      'Onglet Prises : chaque action expliquée (coût, ce qu’elle bat, ce qui la bat), avec un bouton « Essayer ».',
+      'Classement en ligne : ta division et tes victoires–défaites de la saison à côté de chaque nom.',
+    ],
+  },
+  {
+    version: '0.135.18',
+    date: '2026-12-19',
+    lignes: [
+      'Avant chaque combat de cartes : ta carte face à celle de l’adversaire, et l’enjeu du combat en une phrase.',
+      'Fin de combat sur un seul écran : le résultat, tes gains et tes prochaines récompenses, puis Menu, Continuer ou Rejouer.',
+      'Le combat tour par tour s’ouvre dans une fenêtre.',
+    ],
+  },
   {
     version: '0.135.17',
     date: '2026-12-19',

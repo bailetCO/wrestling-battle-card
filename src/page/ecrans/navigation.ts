@@ -23,6 +23,7 @@ import { ecranHistoire, ecranQuetes, ecranRecompenses, ecranSaison } from './pro
 import { ecranTournois } from './tournois';
 import { ecranTableau } from './tableau';
 import { ecranProfil } from './profil';
+import { ecranReglages } from './reglages';
 import { ecranChallenges } from './createurs';
 import { ecranRegles, ecranTutoriel } from './tutoriel';
 import { ecranPhoto } from './photo';
@@ -85,6 +86,8 @@ export function route() {
   if (h === REGLES.primeTime.enLigne.adresse) { sortirDuMonde(); return ecranEnLigne(); } // l'écran En ligne (étape 3)
   if (h === REGLES.primeTime.premier.adresse) { sortirDuMonde(); return ecranPremierLancement(); } // premier lancement (étape 4)
   if (h === REGLES.primeTime.premier.modifier) { sortirDuMonde(); return ecranPremierLancement(true); } // la réponse, changée dans Réglages
+  // L'écran Réglages en onglets (19/12/2026) : ouvert à tout moment, même avant la création de la carte Personnage.
+  if (h === REGLES.primeTime.reglagesEcran.adresse) { sortirDuMonde(); return ecranReglages(); }
   // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
   if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('carriere'); return ecranCreationPersonnage(); }
   if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)

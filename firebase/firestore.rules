@@ -249,11 +249,14 @@ service cloud.firestore {
       function nouveau() { return request.resource.data; }
       function ligneValide() {
         return mois.matches('^[0-9]{4}-[0-9]{2}$')
-          && nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'tag', 'tagCouleurs', 'points', 'enLigne', 'maj'])
+          && nouveau().keys().hasOnly(['idCoach', 'pseudo', 'pays', 'badge', 'tag', 'tagCouleurs', 'points', 'enLigne', 'victoires', 'defaites', 'maj'])
           && nouveau().keys().hasAll(['idCoach', 'pseudo', 'points', 'enLigne', 'maj'])
           && texte('idCoach', 40) && texte('pseudo', 16) && texte('pays', 2) && texte('badge', 10) && tagClub()
           && nouveau().points is int && nouveau().points >= 0
           && nouveau().enLigne is int && nouveau().enLigne >= 0
+          // Classements enrichis (19/12/2026) : victoires et défaites du mois, facultatives, jamais plus que les combats joués.
+          && (!('victoires' in nouveau()) || (nouveau().victoires is int && nouveau().defaites is int && nouveau().victoires >= 0 && nouveau().defaites >= 0
+              && nouveau().victoires + nouveau().defaites <= nouveau().enLigne))
           && nouveau().maj == request.time;
       }
       function combats() { return nouveau().enLigne - resource.data.get('enLigne', 0); }
