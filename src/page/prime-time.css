@@ -1299,3 +1299,29 @@ body .combat .grille .action.conseil-coach::after { content: "Conseil"; position
   .pt-ancien.tournois-ecran .tn-carte .alerte-douce { padding: 5px 8px; font-size: 10.5px; line-height: 1.3; }
   .pt-ancien.tournois-ecran .tn-actions .bouton-tuto { min-height: 28px; font-size: 10.5px; }
 }
+
+/* Collection (une page, 19/12/2026) : à gauche « Mon équipe », les séries en colonne et le tri ; à droite les cartes de la série,
+   seule zone qui défile. Hors de ce mode (monde, mode « utiliser »), les deux zones s'effacent (display: contents). */
+.galerie > :is(.col-nav, .col-contenu) { display: contents; }
+.pt-menu.pt-ancien.galerie.col-une-page { container-type: size; grid-template-columns: min(200px, 23%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.col-une-page > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.col-une-page > .col-nav { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 6px; }
+.pt-ancien.col-une-page > .col-contenu { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 10px; }
+.pt-ancien.col-une-page :is(.col-nav, .col-contenu) > * { margin: 0; }
+.pt-ancien.col-une-page .onglets-series { display: grid; gap: 5px; overflow: visible; }
+.pt-ancien.col-une-page .onglets-series button { min-height: 40px; justify-content: flex-start; text-align: left; padding: 4px 10px; }
+.pt-ancien.col-une-page .col-nav .lien-equipe { width: 100%; }
+.pt-ancien.col-une-page .col-nav .tri { display: flex; flex-wrap: wrap; gap: 4px; }
+.pt-ancien.col-une-page .col-contenu > .note { font-size: 12px; }
+.pt-ancien.col-une-page .reglages:not(:has(.note, button)) { display: none; }
+.pt-ancien.col-une-page .col-nav .onglets-series { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }
+.pt-ancien.col-une-page .col-nav .onglets-series button { width: 100%; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pt-ancien.col-une-page .col-nav .onglets-series button small { margin-left: auto; }
+.pt-ancien.col-une-page .col-contenu .eq-places { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+.pt-ancien.col-une-page .col-contenu .eq-places > * { width: auto; min-width: 0; }
+@container (max-width: 760px) {
+  .pt-ancien.col-une-page .mon-equipe { grid-template-columns: minmax(0, 1fr); }
+  .pt-ancien.col-une-page .mon-equipe .eq-coach { grid-column: 1 / -1; }
+  .pt-ancien.col-une-page .onglets-series button { min-height: 36px; font-size: 13px; }
+}

@@ -583,7 +583,12 @@ function barreUtilisation(): string {
     <div class="bu-texte"><b>${echap(l.nom)}</b><small>Touche une place de ton équipe ou ton coach.</small>
     <button class="secondaire petit-bouton" data-utiliser-annuler>Annuler</button></div></div>`;
 }
-function rafraichirSurPlace() { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }
+// La liste des cartes défile dans sa zone (une page, 19/12/2026) : on garde aussi sa position.
+function rafraichirSurPlace() {
+  const y = window.scrollY, z = app.querySelector<HTMLElement>('.col-contenu')?.scrollTop ?? 0;
+  ecranCollection(); window.scrollTo(0, y);
+  const c = app.querySelector<HTMLElement>('.col-contenu'); if (c) c.scrollTop = z;
+}
 function commencerEchange(ancien: string) {
   fermerFenetre();
   echangeEquipe = { ancien, choisi: null, message: '' };
@@ -645,13 +650,16 @@ export function ecranCollection() {
     : ongletSerie === 'personnage' ? `${groupes}${blocCartesAmis()}` : groupes; // code créateur sous les cartes (Corentin, 02/12/2026)
   const tris = TRIS.map((t) => `<button class="puce ${S.collection.tri === t.id ? 'actif' : ''}" data-tri="${t.id}" aria-pressed="${S.collection.tri === t.id}">${t.nom}</button>`).join('');
   app.innerHTML = `
-    <main class="galerie">
+    <main class="galerie${horsMonde() && collectionOuverte && !utilisation ? ' col-une-page' : ''}">
       ${enTete('Collection', compteur())}
+      <div class="col-nav">
       ${horsMonde() && !utilisation ? `<button type="button" class="lien-equipe" data-voir-equipe aria-expanded="${voirEquipe}">${voirEquipe ? 'Masquer mon équipe' : 'Mon équipe ▸'}</button>` : ''}
+      ${collectionOuverte && !utilisation ? `${onglets}
+      ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}` : ''}
+      </div>
+      <div class="col-contenu">
       ${!horsMonde() || utilisation || voirEquipe ? blocMonEquipe(collectionOuverte, utilisation) : ''}
       ${collectionOuverte && !utilisation ? `<p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
-      ${onglets}
-      ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}
       ${groupesTexte}` : ''}
       <section class="groupe reglages">
         <h2>Réglages</h2>
@@ -665,6 +673,7 @@ export function ecranCollection() {
         <button class="secondaire" data-doubles-test>Doubles pour tout monter au maximum (test)</button>
         <button class="secondaire" data-test>${S.collection.toutDebloque ? 'Revenir à ma vraie collection' : 'Débloquer toutes les cartes (mode test)'}</button>` : ''}
       </section>
+      </div>
       ${echangeEquipe ? bandeauEchange() : ''}
       ${utilisation ? barreUtilisation() : ''}
     </main>`;
