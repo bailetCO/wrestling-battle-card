@@ -493,7 +493,7 @@ export function montrerScene(cles: string[], propres?: Ligne[], apres?: () => vo
 }
 
 // ---------- Le mode histoire en chemin (maquette, Corentin, 19/12/2026) ----------
-// Hors du monde et du Hall : 6 quêtes par page sur deux colonnes, reliées par une flèche qui serpente de bas en haut
+// Hors du monde et du Hall : 6 quêtes par page sur deux colonnes, reliées par une flèche qui serpente de haut en bas
 // (règles : src/moteur/chemin-histoire.ts) ; à droite, la quête choisie en détail (celle en cours au départ), avec Darius.
 let pageHistoire: number | null = null;
 let queteChoisie: number | null = null;

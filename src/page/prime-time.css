@@ -941,7 +941,7 @@ body .combat .action-duo > .action .a-cout { width: 30px; height: 30px; font-siz
 @container (max-height: 385px) { body main.combat.pt-combat-couche .grille .action-duo > .action { min-height: 38px; } }
 
 /* Le mode histoire en chemin (maquette, Corentin, 19/12/2026) : une seule page. À gauche, 6 quêtes sur deux colonnes reliées
-   par une flèche qui serpente de bas en haut (orange sur le chemin déjà parcouru) ; à droite, Darius et la quête choisie. */
+   par une flèche qui serpente de haut en bas (orange sur le chemin déjà parcouru) ; à droite, Darius et la quête choisie. */
 .pt-menu.pt-ancien.histoire-chemin { grid-template-rows: auto minmax(0, 1fr); grid-auto-rows: auto; overflow: hidden; padding-bottom: calc(8px + var(--pt-sa-bas)); }
 .histoire-chemin .hc-corps { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; min-height: 0; }
 .histoire-chemin .hc-chemin { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; min-height: 0; }
@@ -966,7 +966,7 @@ body .combat .action-duo > .action .a-cout { width: 30px; height: 30px; font-siz
 .histoire-chemin .hc-quete:is(.faite, .passee)[data-fleche]::after { color: var(--pt-orange); }
 .histoire-chemin .hc-quete[data-fleche='droite']::after { content: '→'; right: -30px; top: 50%; transform: translateY(-50%); }
 .histoire-chemin .hc-quete[data-fleche='gauche']::after { content: '←'; left: -30px; top: 50%; transform: translateY(-50%); }
-.histoire-chemin .hc-quete[data-fleche='haut']::after { content: '↑'; top: -21px; left: 50%; transform: translateX(-50%); }
+.histoire-chemin .hc-quete[data-fleche='bas']::after { content: '↓'; bottom: -21px; left: 50%; transform: translateX(-50%); }
 .histoire-chemin .hc-pages { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .histoire-chemin .hc-cote { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
 .histoire-chemin .hc-cote .darius-bulle { margin: 0; }

@@ -5048,7 +5048,7 @@ export const REGLES = {
       fond: 'ui/prime-time/fond-mon-lutteur.webp',
     },
     // Le mode histoire en chemin (maquette, Corentin, 19/12/2026) : 6 quêtes par page sur deux colonnes, reliées par une
-    // flèche de bas en haut ; à droite, la quête choisie (celle en cours au départ) en détail, avec Darius.
+    // flèche de haut en bas ; à droite, la quête choisie (celle en cours au départ) en détail, avec Darius.
     histoire: { parPage: 6, page: 'Quêtes {a} à {b}', enCours: 'En cours', faite: 'Réussie', passee: 'Passée', verrou: 'À venir', principale: '★ Quête principale', secondaire: 'Quête secondaire' },
     // L'écran Tapis Libre (#tapis, étape D, maquette validée par Corentin le 18/12/2026) : quatre cartes comme l'écran Aventure.
     // « Lutter ▸ » du menu lance le combat tout de suite ; toucher la tuile (ou « Entraînement et défis ▸ ») ouvre cet écran.
