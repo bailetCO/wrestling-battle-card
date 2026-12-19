@@ -1779,3 +1779,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   règles complètes du Tapis Libre sont lues dans son propre gabarit (DOMParser) plutôt que recopiées : un seul texte à tenir.
 - **Reste (étape 2)** : durée et périodes réglables pour les combats 3D (le moteur les prend aujourd'hui dans la config),
   conseils du coach aux cartes, signal ralenti au Réflexe, choix d'un coach du Nexus comme adversaire sur le tapis.
+
+### 19/12/2026 — Entraînement, étape 2 : durées, adversaires du tapis, aides
+- **Fait** : durée réglable des combats 3D (`periodesS` dans l'état du Tapis Libre, `dureeS` dans le duel de plage, les durées
+  officielles restent dans la config), adversaire du tapis parmi les coachs du Nexus, « Conseils du coach » aux cartes
+  (src/moteur/conseil-coach.ts : le choix de l'ordinateur Fort, hasard tiré du numéro du tour pour qu'il ne bouge pas) et
+  « Signal ralenti » au Réflexe (fenêtre de défense du joueur seul × 1,6). Vérifié au robot : conseil affiché, sprint d'1 min
+  contre Kaï_Sprawl.
+- **Appris** : un réglage qui doit suivre un combat se pose *avant* `lancer()` (drapeau `S.conseilsAVenir`, repris à la
+  création de la partie), pas après : le premier affichage du combat a lieu pendant `lancer()`. Et le test « pas de $ affiché »
+  attrape aussi `$1` dans un remplacement d'expression régulière : passer une fonction.

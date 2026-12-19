@@ -92,6 +92,8 @@ export interface EtatTapis {
   l: [Lutteur, Lutteur]; scene: Scene | null; sol: Sol | null; replace: Replace | null;
   gagnant: Qui | null; fin: RaisonFin | null;
   mode: Mode;
+  /** Les durées des périodes choisies à l'Entraînement (19/12/2026) ; sans elles, celles du style (`periodesDe`). */ periodesS?: readonly number[];
+  /** Style Réflexe, aide de l'Entraînement : la fenêtre de défense du joueur est multipliée par ce nombre (signal ralenti). */ aideSignal?: number;
   /** Folkstyle. `controle` : les secondes passées dessus par chacun ; `choix` : celui qui choisit sa position (chrono arrêté) ;
    *  `choisi` : celui qui a choisi en 2e période (l'autre choisit en 3e) ; `compte` : le point du temps de contrôle est donné. */
   controle: [number, number]; choix: { qui: Qui; age: number } | null; choisi: Qui | null; compte: boolean;
@@ -104,12 +106,14 @@ export interface EtatTapis {
 
 const lutteurNeuf = (x: number): Lutteur => ({ pos: { x, z: 0 }, equilibre: C.equilibre.max, endurance: C.endurance.max, grande: 0, geste: null, fige: 0, recharge: 0, feinteS: Infinity, ouvert: 0, ouvertPar: null, dos: false, calme: 0, averti: false, passivites: 0, fuites: 0, allure: 0, vers: 0, rang: 0, repli: 0, provoc: 0 });
 const MARQUES = (): [Point, Point] => [{ x: -C.depart.ecartM / 2, z: 0 }, { x: C.depart.ecartM / 2, z: 0 }];
-export function tapisNeuf(o: { elan?: [number, number]; atouts?: [Atouts, Atouts]; manuel?: [boolean, boolean]; mode?: Mode; sol?: boolean } = {}): EtatTapis {
+export function tapisNeuf(o: { elan?: [number, number]; atouts?: [Atouts, Atouts]; manuel?: [boolean, boolean]; mode?: Mode; sol?: boolean; periodesS?: readonly number[]; aideSignal?: number } = {}): EtatTapis {
   const [a, b] = MARQUES(), mode = o.mode ?? 'libre';
+  const periodesS = o.periodesS?.length ? o.periodesS.map((x) => Math.max(10, x)) : undefined;
   return {
+    ...(periodesS ? { periodesS } : {}), ...(o.aideSignal && o.aideSignal > 1 ? { aideSignal: o.aideSignal } : {}),
     mode, controle: [0, 0], choix: null, choisi: null, compte: false,
     solActif: o.sol ?? (mode === 'reflexe' ? RX.sol : true), erreur: [0, 0], manches: [0, 0],
-    phase: 'debout', temps: periodesDe(mode)[0], periode: 1, orPoint: false, score: [0, 0], plusGrosse: [0, 0], dernier: null,
+    phase: 'debout', temps: (periodesS ?? periodesDe(mode))[0], periode: 1, orPoint: false, score: [0, 0], plusGrosse: [0, 0], dernier: null,
     l: [lutteurNeuf(a.x), lutteurNeuf(b.x)], scene: null, sol: null, replace: null, gagnant: null, fin: null, elan: o.elan ?? [1, 1],
     atouts: o.atouts ?? [{ attaque: 1, defense: 1 }, { attaque: 1, defense: 1 }], manuel: o.manuel ?? [false, false],
   };
@@ -129,6 +133,8 @@ export const zoneEndurance = (endurance: number): Zone => { const p = endurance 
 const effet = (l: Lutteur) => C.endurance.effet[zoneEndurance(l.endurance)];
 export const grandePrete = (l: Lutteur) => l.grande >= C.grande.max;
 /** Les périodes du combat (secondes), et l'écart de points qui donne la victoire, selon les règles. */
+/** Les durées des périodes de ce combat : celles choisies à l'Entraînement, sinon celles du style. */
+export const periodesDuCombat = (e: Pick<EtatTapis, 'mode' | 'periodesS'>): readonly number[] => e.periodesS ?? periodesDe(e.mode);
 export function periodesDe(mode: Mode): readonly number[] { return mode === 'folk' ? FK.periodesS : mode === 'reflexe' ? RX.periodesS : Array.from({ length: C.periodes }, () => C.periodeS); }
 export const ecartDe = (mode: Mode): number | null => (mode === 'folk' ? FK.ecart : mode === 'reflexe' ? null : STYLE.ecart);
 const borne = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -152,7 +158,8 @@ export function gesteDuBouton(e: EtatTapis, j: Qui, bouton: Bouton): string | nu
 /** Style Réflexe : le hanché ne part que sur un adversaire contrôlé à la nuque, ou dans son dos, ou avec la Grande Prise. */
 export function hancheOuvert(e: EtatTapis, j: Qui): boolean { const lui = e.l[autre(j)]; return grandePrete(e.l[j]) || (lui.ouvert > 0 && (lui.dos || lui.ouvertPar === 'controle-nuque')); }
 /** Style Réflexe : la fenêtre de défense de `j` (secondes) : elle rétrécit quand sa barre d'équilibre baisse. */
-export const fenetreDefense = (e: EtatTapis, j: Qui): number => RX.fenetreS * (RX.fenetreMin + (1 - RX.fenetreMin) * (e.l[j].equilibre / C.equilibre.max));
+export const fenetreDefense = (e: EtatTapis, j: Qui): number => RX.fenetreS * (RX.fenetreMin + (1 - RX.fenetreMin) * (e.l[j].equilibre / C.equilibre.max))
+  * (j === 0 && e.aideSignal ? e.aideSignal : 1); // l'aide « signal ralenti » de l'Entraînement : pour le joueur seulement
 /** Style Réflexe : la chance que `j`, qui se défend tout seul (l'ordinateur), arrête une attaque maintenant. */
 export function chanceDefenseAuto(e: EtatTapis, j: Qui): number {
   const l = e.l[j], o = autre(j), K = RX.auto;
@@ -413,9 +420,9 @@ function victoire(e: EtatTapis, ev: Evenement[]): boolean {
 /** Style Réflexe : `q` gagne la période. Deux périodes gagnées : le combat est fini ; sinon la suivante repart de 0 à 0, au centre. */
 function gagnerPeriode(e: EtatTapis, ev: Evenement[], q: Qui) {
   e.manches[q]++;
-  if (e.manches[q] >= RX.periodesGagnantes || e.periode >= RX.periodesS.length) return finir(e, ev, e.manches[0] !== e.manches[1] ? (e.manches[0] > e.manches[1] ? 0 : 1) : q, 'periodes');
+  if (e.manches[q] >= RX.periodesGagnantes || e.periode >= periodesDuCombat(e).length) return finir(e, ev, e.manches[0] !== e.manches[1] ? (e.manches[0] > e.manches[1] ? 0 : 1) : q, 'periodes');
   const duSol = e.phase === 'sol';
-  e.periode++; e.temps = RX.periodesS[e.periode - 1]; e.score = [0, 0]; e.plusGrosse = [0, 0]; e.orPoint = false;
+  e.periode++; e.temps = periodesDuCombat(e)[e.periode - 1]; e.score = [0, 0]; e.plusGrosse = [0, 0]; e.orPoint = false;
   for (const l of e.l) { l.calme = 0; l.averti = false; }
   dire(ev, q === 0 ? 'Période gagnée !' : 'Période perdue', `${e.periode}e période · ${e.manches[0]} à ${e.manches[1]}`, q === 0 ? 'or' : 'bleu');
   replacer(e, ev, duSol);
@@ -878,8 +885,8 @@ function pasChoix(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande],
  *  position en 2e période, l'autre choisit en 3e. Après la 3e : le point du temps de contrôle, puis la mort subite à égalité. */
 function finDePeriodeFolk(e: EtatTapis, ev: Evenement[], h: Hasard) {
   if (e.sol?.danger != null) { const n = pointsDanger(e.sol.danger); e.sol.danger = null; if (n) { marquer(e, ev, e.sol.dessus, n, 'Mise en danger'); if (victoire(e, ev)) return; } }
-  if (e.periode < FK.periodesS.length) {
-    e.periode++; e.temps = FK.periodesS[e.periode - 1];
+  if (e.periode < periodesDuCombat(e).length) {
+    e.periode++; e.temps = periodesDuCombat(e)[e.periode - 1];
     for (const l of e.l) { l.calme = 0; l.averti = false; }
     const qui: Qui = e.choisi === null ? (h() < 0.5 ? 0 : 1) : autre(e.choisi);
     dire(ev, `${e.periode}e période`, e.choisi === null ? (qui === 0 ? 'Tirage au sort : tu choisis ta position' : 'Tirage au sort : il choisit sa position') : qui === 0 ? 'À toi de choisir ta position' : 'À lui de choisir sa position', 'or');
@@ -905,7 +912,7 @@ function finDePeriode(e: EtatTapis, ev: Evenement[], h: Hasard, duSol = e.phase 
     if (e.orPoint) return gagnerPeriode(e, ev, e.l[0].endurance >= e.l[1].endurance ? 0 : 1);
     e.orPoint = true; e.temps = RX.orS; dire(ev, 'Point en or', 'Le premier qui marque gagne la période', 'or'); return replacer(e, ev, duSol);
   }
-  const P = periodesDe(e.mode);
+  const P = periodesDuCombat(e);
   if (e.periode < P.length) {
     e.periode++; e.temps = P[e.periode - 1];
     for (const l of e.l) { l.calme = 0; l.averti = false; }

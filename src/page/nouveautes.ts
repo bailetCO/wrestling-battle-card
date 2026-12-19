@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.9';
+export const VERSION = '0.135.10';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.135.10',
+    date: '2026-12-19',
+    lignes: [
+      'Entraînement : règle la durée de tes combats 3D (du sprint d’1 minute au combat officiel) et choisis ton adversaire sur le tapis parmi les coachs du Nexus.',
+      'Nouvelles aides : « Conseils du coach » au combat de cartes (l’action conseillée s’entoure d’or) et « Signal ralenti » en Réflexe.',
+    ],
+  },
   {
     version: '0.135.9',
     date: '2026-12-19',

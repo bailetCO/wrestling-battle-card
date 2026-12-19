@@ -16,6 +16,11 @@ export interface ReglagesEntrainement {
   /** Réflexe : avec la lutte au sol. */ reflexeSol: boolean;
   /** Lutte de plage : le personnage du sable. */ plageAdversaire: string;
   /** Lutte de plage : 0 facile, 1 normal, 2 fort. */ plageNiveau: number;
+  /** Étape 2 : la durée choisie (rang dans REGLES.primeTime.entrainement.durees / dureesPlage ; 0 : l'officielle). */
+  dureeLibre: number; dureeFolk: number; dureeReflexe: number; dureePlage: number;
+  /** Combat de cartes : les conseils du coach (l'action conseillée surlignée). */ conseils: boolean;
+  /** Réflexe : le signal ralenti. */ aideSignal: boolean;
+  /** Le tapis : le coach du Nexus contre qui lutter ('' : l'ordinateur). */ adversaireTapis: string;
 }
 
 const T = REGLES.combat3d.tapisLibre;
@@ -25,7 +30,10 @@ const PLAGE = REGLES.primeTime.entrainement.plage.map(([id]) => id);
 export const REGLAGES_DEPART: ReglagesEntrainement = {
   style: 'cartes', adversaireCartes: null, tapisNiveau: 0, defenseMain: false, guide: false,
   reflexeNiveau: T.reflexe.niveauDepart, reflexeSol: T.reflexe.sol, plageAdversaire: PLAGE[0], plageNiveau: 1,
+  dureeLibre: 0, dureeFolk: 0, dureeReflexe: 0, dureePlage: 0, conseils: false, aideSignal: false, adversaireTapis: '',
 };
+const EN = REGLES.primeTime.entrainement;
+const TAPIS_ADV = EN.adversairesTapis.map(([m]) => m);
 
 const entier = (v: unknown, min: number, max: number, defaut: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.round(v))) : defaut;
@@ -44,22 +52,35 @@ export function lireReglagesEntrainement(brut: unknown): ReglagesEntrainement {
     reflexeSol: booleen(b.reflexeSol, d.reflexeSol),
     plageAdversaire: PLAGE.includes(b.plageAdversaire as string) ? (b.plageAdversaire as string) : d.plageAdversaire,
     plageNiveau: entier(b.plageNiveau, 0, REGLES.combat3d.duel.niveaux.length - 1, d.plageNiveau),
+    dureeLibre: entier(b.dureeLibre, 0, EN.durees.libre.length - 1, 0),
+    dureeFolk: entier(b.dureeFolk, 0, EN.durees.folk.length - 1, 0),
+    dureeReflexe: entier(b.dureeReflexe, 0, EN.durees.reflexe.length - 1, 0),
+    dureePlage: entier(b.dureePlage, 0, EN.dureesPlage.length - 1, 0),
+    conseils: booleen(b.conseils, d.conseils),
+    aideSignal: booleen(b.aideSignal, d.aideSignal),
+    adversaireTapis: TAPIS_ADV.includes(b.adversaireTapis as string) ? (b.adversaireTapis as string) : d.adversaireTapis,
   };
 }
 
 /** Ce que « Combattre » lance avec ces réglages. */
 export type LancementEntrainement =
-  | { type: 'cartes'; adversaire: string | null }
-  | { type: 'tapis'; mode: 'libre' | 'folk' | 'reflexe'; niveau: number; defenseMain: boolean; sol: boolean; guide: boolean }
-  | { type: 'plage'; adversaire: string; niveau: number };
+  | { type: 'cartes'; adversaire: string | null; conseils: boolean }
+  | { type: 'tapis'; mode: 'libre' | 'folk' | 'reflexe'; niveau: number; defenseMain: boolean; sol: boolean; guide: boolean;
+      /** null : la durée officielle du style. */ periodesS: readonly number[] | null; /** 1 : sans aide. */ aideSignal: number;
+      /** Le modèle du coach du Nexus et son nom (null : l'ordinateur). */ adversaire: { modele: string; nom: string } | null }
+  | { type: 'plage'; adversaire: string; niveau: number; /** null : la durée officielle. */ dureeS: number | null };
 
 export function lancementEntrainement(r: ReglagesEntrainement): LancementEntrainement {
-  if (r.style === 'cartes') return { type: 'cartes', adversaire: r.adversaireCartes };
-  if (r.style === 'plage') return { type: 'plage', adversaire: r.plageAdversaire, niveau: r.plageNiveau };
+  if (r.style === 'cartes') return { type: 'cartes', adversaire: r.adversaireCartes, conseils: r.conseils };
+  if (r.style === 'plage') return { type: 'plage', adversaire: r.plageAdversaire, niveau: r.plageNiveau, dureeS: EN.dureesPlage[r.dureePlage][1] };
   const reflexe = r.style === 'reflexe';
+  const rang = r.style === 'libre' ? r.dureeLibre : r.style === 'folk' ? r.dureeFolk : r.dureeReflexe;
+  const adv = EN.adversairesTapis.find(([m]) => m === r.adversaireTapis && m);
   return {
     type: 'tapis', mode: r.style, niveau: reflexe ? r.reflexeNiveau : r.tapisNiveau,
     // Réflexe : la défense est toujours à la main ; l'entraînement guidé n'existe qu'en lutte libre.
     defenseMain: reflexe || r.defenseMain, sol: reflexe ? r.reflexeSol : true, guide: r.style === 'libre' && r.guide,
+    periodesS: EN.durees[r.style][rang][1], aideSignal: reflexe && r.aideSignal ? EN.aideSignal : 1,
+    adversaire: adv ? { modele: adv[0], nom: adv[1] } : null,
   };
 }

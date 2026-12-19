@@ -1222,3 +1222,36 @@ body .combat .action-duo > .action .a-cout { width: 30px; height: 30px; font-siz
   .pt-ancien.ent-cartes .ent-centre fieldset.style-combat { margin: 0; padding: 0; }
   .pt-ancien.ent-cartes .ent-centre fieldset.style-combat legend { margin: 0; padding: 0; font-size: 10.5px; }
 }
+/* L'aide « Conseils du coach » (Entraînement, combat de cartes) : l'action conseillée s'entoure d'or, avec une étiquette. */
+body .combat .grille .action.conseil-coach { position: relative; box-shadow: 0 0 0 3px #ffd76a, 0 0 14px rgba(255, 215, 106, .55); }
+body .combat .grille .action.conseil-coach::after { content: "Conseil"; position: absolute; top: -8px; right: 6px; padding: 1px 6px; border-radius: 3px;
+  background: #ffd76a; color: #120800; font: italic 900 10px/1.3 var(--pt-titre, sans-serif); text-transform: uppercase; pointer-events: none; }
+.pt-ancien .ent-choix.ent-serre { gap: 4px; }
+.pt-ancien .ent-choix.ent-serre button { padding: 4px 8px; font-size: 12px; }
+/* Étape 2 : plus de réglages. Ils se rangent sur deux colonnes, l'intitulé au-dessus des choix ; les longues rangées
+   (niveaux du Réflexe, adversaires) prennent toute la largeur. */
+.pt-ancien.entrainement > .ent-centre { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-items: end; }
+.pt-ancien.entrainement > .ent-centre > * { grid-column: 1 / -1; }
+.pt-ancien.entrainement > .ent-centre > .ent-reglage { grid-column: auto; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.pt-ancien.entrainement > .ent-centre > .ent-reglage:has(.ent-treize, .ent-serre) { grid-column: 1 / -1; }
+@container (max-width: 760px) {
+  .pt-ancien.entrainement > .ent-centre { row-gap: 4px; }
+  .pt-ancien .ent-choix button { min-height: 30px; padding: 2px 7px; font-size: 11.5px; }
+  .pt-ancien .ent-choix.ent-treize button { min-width: 24px; padding: 2px 4px; }
+  .pt-ancien .ent-phrase { font-size: 11px; }
+}
+/* Les choix d'une ligne restent sur une rangée (le texte d'un bouton passe à la ligne s'il le faut) ; 13 niveaux du Réflexe sur une rangée. */
+.pt-ancien.entrainement .ent-reglage .ent-choix { flex-wrap: nowrap; }
+.pt-ancien.entrainement .ent-reglage .ent-choix button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.15; }
+.pt-ancien.entrainement .ent-choix.ent-treize { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); }
+.pt-ancien.entrainement .ent-choix.ent-treize button { min-width: 0; padding: 4px 0; }
+/* Combat de cartes : ses trois réglages d'origine, plus serrés pour laisser la place à l'adversaire et aux conseils. */
+.pt-ancien.ent-cartes .ent-centre .niveau button small { display: none; }
+.pt-ancien.ent-cartes .ent-centre .niveau button { min-height: 38px; padding-block: 4px; }
+.pt-ancien.ent-cartes .ent-centre .choix-style > span { padding-block: 4px; }
+.pt-ancien.ent-cartes .ent-centre fieldset.style-combat { margin: 0; padding: 0; }
+@container (max-width: 760px) {
+  .pt-ancien.entrainement .ent-reglage .ent-choix.ent-serre { flex-wrap: wrap; }
+  .pt-ancien.entrainement .ent-reglage .ent-choix.ent-serre button { flex: 1 1 auto; min-height: 26px; }
+  .pt-ancien.entrainement > .ent-centre { padding: 8px; }
+}

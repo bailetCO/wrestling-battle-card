@@ -45,6 +45,10 @@ export interface OptionsTapis {
    * (`niveauReflexe` : de 0 à 12 ; `expert` : la défense à la main ; `sol` : le sol du style Réflexe).
    */
   direct?: boolean;
+  /** Les durées des périodes choisies à l'Entraînement (pour le style `mode` seulement). */
+  periodesS?: readonly number[];
+  /** Style Réflexe : l'aide « signal ralenti » (la fenêtre de défense du joueur multipliée). */
+  aideSignal?: number;
   niveauReflexe?: number;
   expert?: boolean;
   sol?: boolean;
@@ -74,7 +78,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   if (o.sol !== undefined) solR = o.sol;
   let niveau = Math.min(Math.max(o.niveau ?? 0, 0), NIVEAUX_TAPIS.length - 1), expert = !!o.expert, mode: Mode = o.mode ?? 'libre', graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
   // Style Réflexe : la défense est toujours à la main (au signal).
-  const neuf = (m: Mode = mode) => tapisNeuf({ elan: [1, elanIA(niv(m), m)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niv(m), m)], manuel: [expert || m === 'reflexe', false], mode: m, ...(m === 'reflexe' ? { sol: solR } : {}) });
+  const neuf = (m: Mode = mode) => tapisNeuf({ elan: [1, elanIA(niv(m), m)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niv(m), m)], manuel: [expert || m === 'reflexe', false], mode: m, ...(m === 'reflexe' ? { sol: solR } : {}),
+    ...(o.periodesS && m === o.mode ? { periodesS: o.periodesS } : {}), ...(o.aideSignal && m === 'reflexe' ? { aideSignal: o.aideSignal } : {}) }); // la durée choisie à l'Entraînement, pour son style seulement
   /** Le premier combat guidé (l'entraînement), quand il est en cours. */
   let guide: Guide | null = null;
   let e: EtatTapis = neuf(), memoire: MemoireIA = memoireIA(hasard, niv(mode), mode);

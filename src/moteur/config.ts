@@ -5082,7 +5082,20 @@ export const REGLES = {
         essentiel: '{style} : l’essentiel', completes: 'Règles complètes', combattre: 'Combattre · {style}',
         choisirTitre: 'Choisis ton adversaire', choisirNote: 'Il joue avec l’ordinateur du niveau choisi.',
         gainsTroisD: 'Pour le plaisir : ce combat ne rapporte rien.',
+        conseil: 'Conseil du coach', aides3: ['Sans aide', 'Conseils du coach'] as readonly string[],
+        aidesReflexe: ['Normal', 'Signal ralenti'] as readonly string[],
       },
+      // Étape 2 (19/12/2026) : les durées proposées pour chaque style 3D (null : la durée officielle du style, dans
+      // REGLES.combat3d), l'aide « signal ralenti » du Réflexe (la fenêtre de défense du joueur multipliée) et les adversaires
+      // du tapis (les coachs du Nexus, REGLES.hall.online.nexus.promeneurs ; '' : l'ordinateur, sans visage choisi).
+      durees: {
+        libre: [['2 × 3 min', null], ['1 × 3 min', [180]], ['Sprint · 1 min', [60]]],
+        folk: [['3 périodes', null], ['3 × 1 min', [60, 60, 60]], ['1 × 2 min', [120]]],
+        reflexe: [['2 manches sur 3', null], ['1 manche', [120]]],
+      } as Record<'libre' | 'folk' | 'reflexe', readonly (readonly [string, readonly number[] | null])[]>,
+      dureesPlage: [['45 s', null], ['1 min 30', 90], ['3 min', 180]] as readonly (readonly [string, number | null])[],
+      aideSignal: 1.6,
+      adversairesTapis: [['', 'L’ordinateur'], ['aventurier-sport', 'Kaï_Sprawl'], ['aventuriere-sport', 'Léna.Folk'], ['aventuriere-beach', 'SableNoir'], ['aventurier', 'Mat_Olymp']] as readonly (readonly [string, string])[],
       // Les adversaires de la plage (des personnages du sable, REGLES.combat3d.duel.plageMonde) et leurs noms.
       plage: [['sable-christophe', 'Christophe'], ['port-pecheur', 'Le pêcheur'], ['rival-sable', 'Le rival']] as readonly (readonly [string, string])[],
     },
