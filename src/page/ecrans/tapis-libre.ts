@@ -50,6 +50,8 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
   void charger().then((m) => {
     if (ferme) return;
     jeu = demarrerTapisLibre(page, { scene: (c) => m.lancerTapisLibre(c, contre ? { adversaire: contre.modele } : {}), mode, quitter: rentrer,
+      // La célébration choisie dans Mon lutteur (absente : chacune à son tour) : jouée à la victoire et par le bouton Provocation.
+      ...(S.collection.celebration ? { celebration: S.collection.celebration } : {}),
       // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.
       pause: (p) => ouvrirPause({ mode: 'Tapis Libre', reprendre: p.reprendre, sortie: { nom: retour ? 'Quitter le tapis' : 'Retour au stand', faire: rentrer },
         reglages: [{ nom: 'Règles du combat', faire: p.regles }, { nom: 'Recommencer', faire: p.recommencer }] }),
