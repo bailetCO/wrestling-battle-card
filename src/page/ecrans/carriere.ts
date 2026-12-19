@@ -248,20 +248,19 @@ export function ecranArene(rapide = false) {
   const nations = NATIONS.filter((n) => miens.some((l) => l.nation === n.id));
   const puces = nations.map((n) => `<button class="puce" data-aller="${n.id}">${n.nom}</button>`).join('');
   app.innerHTML = `
-    <main class="choix">
+    <main class="choix${rapide ? ' entrainement' : ''}"${rapide ? ` style="--fond-entrainement:url('${import.meta.env?.BASE_URL ?? './'}ui/fonds/entrainement.webp')"` : ''}>
       ${rapide
         ? `${enTete('Entraînement', `Ordinateur ${niveauOrdi(S.collection.niveau)} · l'adversaire est tiré au hasard parmi les lutteurs de la série de base.`, '#combat')}
            <div class="marge">${choixNiveau(S.collection.niveau, fonctionVisible(S.collection, 'fort'))}
              ${reglagesStyle('solo', S.enchainementChoisi ? 'enchainement' : 'normal', S.infiniChoisi ? 'infinie' : 'normale', [['normale', 'Normale', 'Une période'], ['infinie', 'Infinie', 'Jusqu\'au tombé contre Cocoach']])}
-             ${encartRival()}
-             <div class="tutos-ligne">${boutonTuto('combos')}${boutonTuto('enchainement')}${boutonTuto('infini')}</div></div>`
+             ${encartRival()}</div>`
         : ordiLigne ? `${enTete('Personne pour l\'instant', 'Combat contre l\'ordinateur, en 3 périodes.', '#amis')}<div class="marge"><p class="bandeau-bonus">${texteOrdiEnLigne()}</p></div>`
         : defi ? `${enTete(`Défi de ${echap(defi.nom)}`, 'Combat complet contre sa carte Champion du Monde, jouée par l\'ordinateur fort. À jouer toi-même.', '#challenges')}<div class="marge">${blocDefi(defi.code)}</div>`
         : engage ? `${enTete('Choisis ta carte', advCarriere ? `Contre ${echap(advCarriere.nom)} · ${NOM_RARETE[advCarriere.rarete]}${S.bossChoisi ? ' (revanche, ordinateur fort)' : ''}` : 'Carrière')}<div class="marge">${bandeauPerso()}</div>`
         : `${enTete('Carrière', 'Bats les nations une à une.', '#combat')}<div class="marge">${blocArene(combatDansArene ? blocCombat : '')}${bandeauPerso()}<div class="tutos-ligne">${boutonTuto('arene')}</div></div>`}
       ${S.collection.bonusTutoriel && !rapide ? '<p class="bandeau-bonus marge">Bonus du tutoriel : 2 boosters en plus si tu gagnes ce combat.</p>' : ''}
       ${engage ? '<p class="bandeau-bonus marge">Choisis ta carte : à la fin du chronomètre, ta dernière carte jouée dans ce mode part au combat.</p>'
-        : combatDansArene ? '' : `<div class="marge">${blocCombat}</div>`}
+        : combatDansArene ? '' : `<div class="marge">${rapide ? `<div class="tutos-ligne">${boutonTuto('combos')}${boutonTuto('enchainement')}${boutonTuto('infini')}</div>` : ''}${blocCombat}</div>`}
       ${avecCartes ? `<div class="marge">${barreFiltres(miens.map((l) => niveauDe(l.id)))}</div>
       <nav class="puces" aria-label="Aller à une nation">${puces}</nav>
       <div class="defile" tabindex="0" aria-label="Tes lutteurs">${cartes}</div>

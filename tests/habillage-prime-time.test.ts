@@ -109,3 +109,22 @@ test('une page : Carrière en trois colonnes, Classement avec ses colonnes qui d
   assert.match(c, /<div class="cl-centre">/);
   assert.match(c, /<aside class="cl-cote">\$\{blocSemaine\(\)\}\$\{blocRegles\(\)\}<\/aside>/);
 });
+
+test('une page, lot 2 : Entraînement, Quêtes du jour et Pass en colonnes, sans défiler', () => {
+  const css = lire('page/prime-time.css');
+  // Entraînement : réglages sur l'illustration à gauche, tutoriels, coach et « Combattre » à droite.
+  assert.match(css, /\.pt-menu\.pt-ancien\.entrainement:not\(:has\(\.defile\)\) \{ grid-template-columns: minmax\(0, 1fr\) min\(320px, 36%\);/);
+  const car = lire('page/ecrans/carriere.ts');
+  assert.match(car, /<main class="choix\$\{rapide \? ' entrainement' : ''\}"/);
+  assert.match(car, /ui\/fonds\/entrainement\.webp/);
+  // Quêtes : les 3 quêtes côte à côte, colonne de droite (récompense du jour, boîtes, règles).
+  assert.match(css, /\.pt-ancien\.quetes-ecran \.quetes-jour \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+  const pr = lire('page/ecrans/progression.ts');
+  assert.match(pr, /<main class="sous-menu quetes-ecran">/);
+  assert.match(pr, /<div class="qj-cote">/);
+  // Pass : bannière et onglets à gauche, échelle couchée de 6 paliers à droite.
+  assert.match(css, /\.pt-ancien\.pass \.ps-droite \.ps-echelle \{ grid-template-columns: repeat\(6, minmax\(0, 1fr\)\);/);
+  const ps = lire('page/ecrans/pass.ts');
+  assert.match(ps, /<div class="ps-gauche">/);
+  assert.match(ps, /<div class="ps-droite">/);
+});
