@@ -236,5 +236,7 @@ entre amis, « Défier » sur le tapis ; 3b : le classé sur le tapis à côté 
 Les cartes restent partout (choix « côte à côte ») : leur retrait éventuel sera une décision à part.
 
 **Luttes du monde, déblocage (19/12/2026, 0.137.0)** : le premier des deux chemins (division au classé sur le tapis, ou quête du
-mode histoire) ouvre la lutte pour toujours ; remplace « le premier défi dans l'aventure ». **Reste** : les liens des épisodes WATW,
-et le combat de chaque lutte (laamb et sambo d'abord, discussion du Tapis Libre).
+mode histoire) ouvre la lutte pour toujours ; remplace « le premier défi dans l'aventure ». **Reste** : le combat de chaque lutte (laamb et sambo d'abord, discussion du Tapis Libre).
+
+**Épisodes WATW (19/12/2026, 0.137.1)** : documentaire sur toutes les fiches, liens par lutte (`episodes`, `watw`), « Nouvel épisode »,
+alerte du soir si un épisode publié manque.

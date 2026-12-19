@@ -2131,3 +2131,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Robot** : joueur très avancé : les 8 luttes s'ouvrent au lancement, 7 « Nouveau » (la 8e, ouverte d'office, est vue) ;
   débutant : la fiche du gouren montre les deux chemins. Le badge « Nouveau » cachait « Bientôt jouable » : descendu dessous.
 - **À savoir** : les joueurs déjà avancés verront toutes leurs luttes s'ouvrir d'un coup (une seule bulle « N nouvelles luttes »).
+
+### 19/12/2026 — Épisodes WATW sur les fiches des Luttes du monde (0.137.1)
+- **Décisions (QCM)** : le documentaire sur toutes les fiches ; les liens ajoutés par la discussion WATW ou sur demande ;
+  « Nouvel épisode » ; une alerte si un épisode publié n'a pas son lien (notification le soir + ligne dans le point de JARVIS).
+- **Trouvé** : l'app Studio WATW garde les liens publics d'un épisode dans `reseaux` (vide partout aujourd'hui) ; c'est ce que
+  compare la tâche planifiée « Épisodes WATW : liens dans le jeu » (tous les soirs 21 h 13, Sonnet, notification seulement
+  s'il manque un lien). Marche à suivre pour la discussion WATW : PROMPT-STUDIO-WATW.md, « Après une publication ».

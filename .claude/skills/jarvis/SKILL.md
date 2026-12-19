@@ -37,6 +37,11 @@ Sur demande (« fais le point », « brief », « récap ») :
 - **Brief** (le matin) : état de la dernière publication du jeu (programmes GitHub « Publier le jeu » et
   « Mettre en ligne le serveur » sur `main`), nouveaux signalements, actions de la file, rendez-vous du jour
   (calendrier de l'Avent : publication de 18 h dans le Kit communication).
+  **Épisodes WATW sans lien dans le jeu** (Corentin, 19/12/2026) : lire les épisodes de l'app Studio WATW
+  (https://claude.ai/artifact/YansBoprmqxSFMzVUXBVDw, collection `episodes`, outil ArtifactData) ; pour chaque épisode dont
+  `reseaux` contient un lien, vérifier que son identifiant (e01…e12, hs) est dans `REGLES.primeTime.luttes` (`episodes.watw`
+  d'une lutte, ou `watwSansLutte`) de `src/moteur/config.ts` sur `main`. Sinon, une ligne : « Épisode eXX publié : son lien
+  n'est pas encore dans le jeu » (l'ajouter se fait par une demande de fusion, voir docs/studio/PROMPT-STUDIO-WATW.md).
 - **Récap** (le soir) : ce qui a été fait, publié, signalé ; ce qui attend Monsieur.
 
 ## Signalements des joueurs (bouton 🐞)

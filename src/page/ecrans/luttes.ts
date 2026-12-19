@@ -2,7 +2,7 @@
 // Couché, en Prime Time : une rangée de luttes à faire défiler (filtres Toutes / Jouables / À découvrir), puis la fiche d'une
 // lutte (comment on gagne, ce qui change dans le jeu, comment la débloquer, Jouer, épisodes du studio WATW).
 // Règles : src/moteur/luttes-monde.ts ; liste et textes : REGLES.primeTime.luttes.
-import { REGLES, estNouvelle, etatLutte, filtrerLuttes, nbJouables, phraseDeblocage, trouverLutte, type FiltreLuttes, type Lutte } from '../../moteur';
+import { REGLES, aNouvelEpisode, estNouvelle, etatLutte, liensLutte, filtrerLuttes, nbJouables, phraseDeblocage, trouverLutte, type FiltreLuttes, type Lutte } from '../../moteur';
 import { sauver } from '../collection';
 import { ficheAOuvrir, ficheOuverte } from '../luttes-deblocage';
 import { cheminImage } from '../../moteur/menu-principal';
@@ -41,9 +41,9 @@ function vueListe(): string {
     <span class="pt-lm-compte">${echap(L.compte.replace('{j}', String(nbJouables(ouvertes()))).replace('{n}', String(L.liste.length)))}</span>
   </div>
   <div class="pt-lm-rangee">${filtrerLuttes(filtre, ouvertes()).map((l) => {
-    const e = etatLutte(l, ouvertes()), nouveau = estNouvelle(l.id, ouvertes(), S.collection.luttesVues ?? []), video = !!(l.episodes?.long || l.episodes?.court || l.episodes?.carrousel);
+    const e = etatLutte(l, ouvertes()), nouveau = estNouvelle(l.id, ouvertes(), S.collection.luttesVues ?? []), episode = !nouveau && aNouvelEpisode(l, S.collection.episodesVus ?? []), video = !!(l.episodes?.long || l.episodes?.court || l.episodes?.carrousel);
     return `<button type="button" class="pt-lm-lutte pt-lm-${e}" data-lutte="${l.id}" style="--pt-img:${fondLutte(l)}">
-      <span class="pt-lm-etat pt-lm-${e}">${echap(nomEtat(l))}</span>${nouveau ? `<span class="pt-lm-nouveau">${echap(L.nouveau)}</span>` : ''}${video ? `<span class="pt-lm-video" aria-label="${echap(L.episodes)}">${PLAY}</span>` : ''}
+      <span class="pt-lm-etat pt-lm-${e}">${echap(nomEtat(l))}</span>${nouveau ? `<span class="pt-lm-nouveau">${echap(L.nouveau)}</span>` : episode ? `<span class="pt-lm-nouveau">${echap(L.nouvelEpisode)}</span>` : ''}${video ? `<span class="pt-lm-video" aria-label="${echap(L.episodes)}">${PLAY}</span>` : ''}
       <span class="pt-lm-pays">${echap(l.pays)}</span><b class="pt-titre">${echap(l.nom)}</b><small>${echap(l.gagne)}</small>
     </button>`;
   }).join('')}</div>`;
@@ -73,6 +73,7 @@ function vueFiche(l: Lutte): string {
     </section>
     <section class="pt-lm-col">
       <span class="pt-lm-lab">${echap(L.episodes)}</span>
+      <a class="pt-lm-epi pt-lm-doc" href="${echap(L.documentaire.lien)}" target="_blank" rel="noopener"><span class="pt-lm-vign long">${PLAY}</span><span><b>${echap(L.documentaire.titre)}</b><small>${echap(L.documentaire.sous)}</small></span></a>
       ${epi('long')}${epi('court')}${epi('carrousel')}
       <p class="pt-lm-sous">${echap(L.episodesSous)}</p>
     </section>
@@ -90,6 +91,8 @@ export function ecranLuttes(): void {
   const l = trouverLutte(ouverte ?? undefined);
   // Sa fiche est vue : plus de « Nouveau » sur sa carte.
   if (l && (S.collection.luttesOuvertes ?? []).includes(l.id) && !(S.collection.luttesVues ?? []).includes(l.id)) { S.collection.luttesVues = [...(S.collection.luttesVues ?? []), l.id]; sauver(S.collection); }
+  // Ses épisodes sont vus : plus de « Nouvel épisode » sur sa carte.
+  if (l && aNouvelEpisode(l, S.collection.episodesVus ?? [])) { S.collection.episodesVus = [...(S.collection.episodesVus ?? []), ...liensLutte(l)].slice(-100); sauver(S.collection); }
   app.innerHTML = `<main class="pt-menu pt-luttes pt-ecran" aria-label="${echap(L.titre)}">${l ? vueFiche(l) : vueListe()}</main>`;
   const page = app.querySelector<HTMLElement>('.pt-luttes')!;
   page.querySelector('[data-lm="retour"]')?.addEventListener('click', () => { jouer('clic'); ouverte = null; revenir(); });

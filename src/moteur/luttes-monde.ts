@@ -54,3 +54,20 @@ export function nouvellesLuttes(ouvertes: readonly string[], p: ProgresLuttes): 
 
 /** « Nouveau » sur sa carte : débloquée, mais sa fiche n'a pas encore été ouverte. */
 export const estNouvelle = (id: string, ouvertes: readonly string[], vues: readonly string[]) => ouvertes.includes(id) && !vues.includes(id);
+
+// ---------- Les épisodes WATW (19/12/2026) ----------
+
+/** Une adresse de vidéo acceptée sur une fiche : https, YouTube, Instagram ou TikTok. */
+export function lienVideoValide(lien: string): boolean {
+  try {
+    const u = new URL(lien);
+    return u.protocol === 'https:' && /^(www\.|m\.)?(youtube\.com|youtu\.be|instagram\.com|tiktok\.com)$/.test(u.hostname);
+  } catch { return false; }
+}
+
+/** Les liens d'épisodes d'une lutte (sans le documentaire, commun à toutes). */
+export const liensLutte = (l: Lutte): string[] => [l.episodes?.long, l.episodes?.court, l.episodes?.carrousel].filter((x): x is string => !!x);
+
+/** « Nouvel épisode » : un lien de cette lutte que le joueur n'a pas encore vu sur sa fiche. */
+export const aNouvelEpisode = (l: Lutte, vus: readonly string[]): boolean => liensLutte(l).some((x) => !vus.includes(x));
+
