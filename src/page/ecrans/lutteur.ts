@@ -11,6 +11,11 @@ import { contexteSkins } from './skins';
 import { NOMS_MODELES_JEU } from '../noms-modeles';
 import { coucherEcran, revenir } from './menu-principal';
 import { S, app, echap, moiNom } from './commun';
+import { acheterTenueSemaine, finDeSemaine, pisteLutteur, tenueDeLaSemaine } from '../../moteur/piste-lutteur';
+import { tenuesVides } from '../../moteur/tenues';
+import { jourDe } from '../club';
+import { semaineDe, tempsRestant } from '../pass';
+import { icone } from './icones';
 import { ouvrirFenetre } from './combat';
 
 const L = REGLES.primeTime.lutteur;
@@ -142,6 +147,35 @@ function vueCelebrations(): string {
   <p class="pt-ml-bientot">${echap(L.choixCelebrations)}</p>`;
 }
 
+// Étape 6 (Corentin, 19/12/2026, QCM) : la piste de tout ce qui se gagne, et la boutique de la semaine (src/moteur/piste-lutteur.ts).
+function vuePiste(liste: ObjetCasier[]): string {
+  const p = pisteLutteur(liste), T = L.piste;
+  return `<div class="pt-ml-piste-tete"><b class="pt-titre">${echap(T.titre)}</b><span>${echap(T.compte.replace('{g}', String(p.gagnes)).replace('{t}', String(p.total)))}</span>
+    <i class="pt-ml-piste-jauge"><u style="width:${Math.round((p.gagnes / Math.max(1, p.total)) * 100)}%"></u></i></div>
+  <ol class="pt-ml-piste">${p.elements.map((e) => `<li class="${e.gagne ? 'gagne' : 'a-gagner'}">
+    <span class="pt-ml-piste-point" aria-hidden="true">${e.gagne ? '✓' : ''}</span>
+    <small>${echap(T.types[e.type])}</small><b>${echap(e.nom)}</b>
+    <em>${echap(e.gagne ? T.gagne : e.condition)}</em></li>`).join('')}</ol>
+  <p class="pt-ml-bientot">${echap(T.bientot)}</p>`;
+}
+
+const dateLongue = (j: string) => new Date(`${j}T12:00:00Z`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+function vueBoutique(liste: ObjetCasier[], message: string): string {
+  const B = L.boutiqueSemaine, jour = jourDe(), offre = tenueDeLaSemaine(semaineDe(jour), S.collection.tenues ?? tenuesVides());
+  if (!offre) return `${message}<div class="pt-ml-vide"><p>${echap(B.rien)}</p></div>`;
+  const o = liste.find((x) => x.tenue === offre.tenue);
+  const manque = (S.collection.dollars ?? 0) < offre.prix;
+  return `${message}<div class="pt-ml-offre">
+    <img src="${o ? imageObjet(o) : ''}" alt="">
+    <div><small class="pt-ml-date">${echap(B.jusqua.replace('{date}', dateLongue(finDeSemaine(jour))))}</small>
+      <b class="pt-titre">${echap(REGLES.tenues.noms[offre.tenue])}</b>
+      <p>${echap(B.aussi.replace('{condition}', ((x: string) => x.charAt(0).toLowerCase() + x.slice(1))(REGLES.tenues.conditions[offre.tenue].replace(/\.$/, ''))))}.</p>
+      <button type="button" class="pt-ml-acheter" data-acheter-tenue ${manque ? 'disabled' : ''}>${echap(B.acheter.replace('{prix}', offre.prix.toLocaleString('fr-FR')))}</button>
+      ${manque ? `<small class="pt-ml-manque">${echap(B.manque.replace('{n}', String(offre.prix - (S.collection.dollars ?? 0))))}</small>` : ''}
+    </div></div>`;
+}
+let messageBoutique = '';
+
 /** « Essayer » : une fenêtre où ton lutteur joue la célébration en 3D, en boucle, jusqu'à « Fermer ». */
 interface ModuleClip { lancerClip: (c: HTMLElement, o?: { attaquant?: string; calme?: boolean }) => { jouer: (a: string, v: 'reussie') => Promise<void>; prets: () => Promise<void>; arreter: () => void } }
 function essayerCelebration(id: string): void {
@@ -191,7 +225,11 @@ function mettre(o: ObjetCasier | undefined): void {
 export function ecranLutteur(): void {
   S.partie = null;
   const liste = objets(), porte = objetPorte(liste), n = compteCasier(liste);
-  const vue = onglet === 'apparence' ? vueApparence() : onglet === 'tenues' ? vueTenues(liste) : onglet === 'celebrations' ? vueCelebrations() : vueProfil();
+  const vue = onglet === 'apparence' ? vueApparence() : onglet === 'tenues' ? vueTenues(liste) : onglet === 'celebrations' ? vueCelebrations()
+    : onglet === 'piste' ? vuePiste(liste) : onglet === 'boutique' ? vueBoutique(liste, messageBoutique) : vueProfil();
+  messageBoutique = '';
+  // La fin du pass (étape 6) : rappelée en haut de Mon lutteur tant que le pass du mois court.
+  const finPass = `<a class="pt-ml-pass" href="#pass">${icone('pass', 'pt-ml-pass-ico')}<span>${echap(L.finPass.replace('{nom}', REGLES.pass.nom).replace('{reste}', tempsRestant()))}</span><b>${echap(L.voirPass)} ›</b></a>`;
   app.innerHTML = `<main class="pt-menu pt-lutteur pt-ecran" aria-label="${echap(L.titre)}">
     <header class="pt-entete">
       <button type="button" class="pt-retour-haut" data-ml="retour">‹ ${echap(depuisVestiaire ? L.retourVestiaire : 'Retour')}</button>
@@ -213,6 +251,7 @@ export function ecranLutteur(): void {
         <p class="pt-ml-sous">${echap(porte?.nom ?? '')}</p>
       </section>
       <section class="pt-ml-droite">
+        ${finPass}
         <nav class="pt-ml-onglets" role="tablist">${L.onglets.map((o) => `<button type="button" role="tab" aria-selected="${o.id === onglet}" data-onglet="${o.id}">${echap(o.nom)}</button>`).join('')}</nav>
         <div class="pt-ml-panneau" role="tabpanel">${vue}</div>
       </section>
@@ -253,6 +292,12 @@ export function ecranLutteur(): void {
     if (id) S.collection.celebration = id; else delete S.collection.celebration;
     sauver(S.collection); ecranLutteur();
   }));
+  page.querySelector('[data-acheter-tenue]')?.addEventListener('click', () => {
+    const r = acheterTenueSemaine(semaineDe(jourDe()), S.collection.tenues ?? tenuesVides(), S.collection.dollars ?? 0);
+    if (typeof r === 'string') { messageBoutique = `<p class="pt-ml-message">${echap(r)}</p>`; ecranLutteur(); return; }
+    S.collection.tenues = r.tenues; S.collection.dollars = r.pieces; sauver(S.collection); jouer('pop');
+    messageBoutique = `<p class="pt-ml-message ok">${echap(L.boutiqueSemaine.achetee)}</p>`; ecranLutteur();
+  });
   page.querySelectorAll<HTMLElement>('[data-essayer-celeb]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); essayerCelebration(b.dataset.essayerCeleb!); }));
   brancherApercu(page, porte);
   coucherEcran(page);

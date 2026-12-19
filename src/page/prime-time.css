@@ -1460,3 +1460,36 @@ body .combat .grille .action.conseil-coach::after { content: "Conseil"; position
 .pt-ml-essai { width: min(420px, 70vw); height: min(300px, 52vh); margin: 8px auto; border-radius: 6px; overflow: hidden; background: #0b1226; }
 .pt-ml-essai canvas { display: block; width: 100% !important; height: 100% !important; }
 html.pt-couche .pt-ml-essai { width: min(420px, 70vh); height: min(300px, 52vw); }
+
+/* Mon lutteur, étape 6 : la fin du pass, la piste (une frise de tout ce qui se gagne) et la boutique de la semaine. */
+.pt-ml-pass { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 10px; border-radius: 4px; background: var(--pt-panneau-2);
+  box-shadow: inset 3px 0 0 var(--pt-orange); color: #fff; font-size: 12px; text-decoration: none; }
+.pt-ml-pass .pt-ml-pass-ico { width: 20px; height: 20px; }
+.pt-ml-pass b { margin-left: auto; color: var(--pt-orange); font: italic 900 12px var(--pt-titre); text-transform: uppercase; white-space: nowrap; }
+.pt-ml-piste-tete { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; margin-bottom: 8px; }
+.pt-ml-piste-tete b { font-size: 18px; }
+.pt-ml-piste-tete span { justify-self: end; font-size: 12px; color: var(--pt-doux); }
+.pt-ml-piste-jauge { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--pt-encre); overflow: hidden; }
+.pt-ml-piste-jauge u { display: block; height: 100%; background: var(--pt-orange); }
+.pt-ml-piste { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.pt-ml-piste li { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 5px; background: var(--pt-panneau-2); }
+.pt-ml-piste li.a-gagner { opacity: .72; box-shadow: inset 0 0 0 1px #2a3348; }
+.pt-ml-piste-point { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--pt-encre); box-shadow: inset 0 0 0 2px #2a3348;
+  color: var(--pt-encre); font: 900 12px var(--pt-texte); }
+.pt-ml-piste li.gagne .pt-ml-piste-point { background: var(--pt-orange); box-shadow: none; }
+.pt-ml-piste small { font-size: 10px; color: var(--pt-gris); text-transform: uppercase; letter-spacing: .04em; }
+.pt-ml-piste b { font-size: 12px; line-height: 1.2; }
+.pt-ml-piste em { font-style: normal; font-size: 10.5px; line-height: 1.25; color: var(--pt-doux); }
+.pt-ml-piste li.gagne em { color: var(--pt-orange); font-weight: 700; }
+.pt-ml-offre { display: grid; grid-template-columns: min(150px, 36%) minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border-radius: 6px; background: var(--pt-panneau-2); }
+.pt-ml-offre img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 18%; border-radius: 4px; background: #0e1626; }
+.pt-ml-offre > div { display: flex; flex-direction: column; gap: 6px; }
+.pt-ml-offre .pt-ml-date { color: var(--pt-orange); font: italic 900 12px var(--pt-titre); text-transform: uppercase; }
+.pt-ml-offre b { font-size: 20px; }
+.pt-ml-offre p { margin: 0; font-size: 12px; color: var(--pt-doux); }
+.pt-ml-acheter { min-height: 44px; border: 0; border-radius: 3px; background: var(--pt-orange); color: var(--pt-encre); font: italic 900 15px var(--pt-titre); text-transform: uppercase; }
+.pt-ml-acheter:disabled { background: var(--pt-panneau); color: var(--pt-gris); }
+.pt-ml-manque { font-size: 11px; color: var(--pt-gris); }
+.pt-ml-message { margin: 0 0 8px; padding: 6px 10px; border-radius: 4px; background: var(--pt-panneau-2); font-size: 12px; }
+.pt-ml-message.ok { box-shadow: inset 3px 0 0 #4bd37b; }
+.pt-ml-acheter { display: grid; place-items: center; text-align: center; }

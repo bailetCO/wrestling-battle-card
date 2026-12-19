@@ -4860,6 +4860,8 @@ export const REGLES = {
       tousModes: 'Tous les modes ▸',
       coach: 'Coach, compte et aide',
       boutique: '{n} pièces',
+      // Mon lutteur, étape 6 (Corentin, 19/12/2026) : la fin du pass du mois sur la tuile Boutique (le pass n'a pas de tuile).
+      boutiquePass: '{n} pièces · Pass : fin dans {reste}',
       collection: '{n} cartes',
       evenementsAucun: 'Tournois et Défi du jour',
       chapitreSbh: 'Chapitre 1 · Saint-Barth',
@@ -4996,6 +4998,8 @@ export const REGLES = {
         { id: 'apparence', nom: 'Apparence' },
         { id: 'tenues', nom: 'Tenues' },
         { id: 'celebrations', nom: 'Célébrations' },
+        { id: 'piste', nom: 'Piste' },
+        { id: 'boutique', nom: 'Boutique' },
         { id: 'profil', nom: 'Profil' },
       ],
       personnage: 'Personnage',
@@ -5038,6 +5042,16 @@ export const REGLES = {
       // Étape 5 (Corentin, 19/12/2026) : choisir sa célébration et l'essayer (côté Mon lutteur ; le Tapis Libre la jouera au bouton Provocation).
       celebrationTour: { nom: 'À tour de rôle', texte: 'Chacune son tour, à chaque provocation.' },
       essayer: 'Essayer', essaiTitre: 'Ta célébration', fermer: 'Fermer',
+      // Étape 6 (Corentin, 19/12/2026, QCM) : la piste de tout ce qui se gagne (la piste par niveau viendra avec de nouveaux
+      // objets), la boutique de la semaine (les tenues pas encore gagnées, une par semaine, jusqu'au dimanche soir) et la fin du pass.
+      piste: { titre: 'Ta piste', compte: '{g} / {t} gagnés', gagne: 'Gagné', aGagner: 'À gagner', offerte: 'Offerte',
+        types: { tenue: 'Tenue', skin: 'Personne réelle', celebration: 'Célébration' },
+        bientot: 'Bientôt : une piste par niveau de compte, avec de nouveaux objets à chaque palier.' },
+      boutiqueSemaine: { titre: 'La boutique de la semaine', jusqua: 'Jusqu’au {date}', acheter: 'Acheter · {prix} pièces',
+        manque: 'Il te manque {n} pièces.', achetee: 'Tenue achetée : elle est dans ton casier.', aussi: 'Elle se gagne aussi : {condition}',
+        rien: 'Tu as déjà toutes les tenues. De nouveaux objets arriveront ici bientôt.', mettre: 'La mettre' },
+      prixTenues: { sport: 250, beach: 400 } as Partial<Record<'aventure' | 'sport' | 'beach', number>>,
+      finPass: '{nom} · fin dans {reste}', voirPass: 'Voir le pass',
       choixCelebrations: 'Choisis ta célébration et essaie-la : ton lutteur la jouera au Tapis Libre, au bouton Provocation. D’autres se gagneront bientôt.',
       niveau: 'Niveau',
       objets: 'objets',

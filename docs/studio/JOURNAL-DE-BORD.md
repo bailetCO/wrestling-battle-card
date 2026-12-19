@@ -1813,3 +1813,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (`lancerClip`, qui sait montrer un lutteur seul) plutôt que l'aperçu de Mon lutteur : les clips de victoire sont faits
   pour le squelette des lutteurs 3D. `lancerClip` est désormais exporté par scene.ts (monde.js).
 - **Reste** : le branchement côté Tapis Libre (passer `S.collection.celebration` à `demarrerTapisLibre`), signalé à sa discussion.
+
+### 19/12/2026 — Mon lutteur, étape 6 : piste, boutique de la semaine, fin du pass
+- **Fait** (QCM de Corentin : « les deux », « vendre l'existant », fin du pass dans Mon lutteur et sur la tuile) : onglet Piste,
+  onglet Boutique (une tenue non gagnée par semaine, jusqu'au dimanche), bandeau de fin du pass, tuile Boutique du menu.
+- **À savoir** : le pass n'a pas de tuile dans le menu Prime Time ; sa fin est donc écrite sur la tuile Boutique. Avec 3 tenues,
+  la boutique s'épuise vite : elle attend de nouveaux objets (la piste par niveau aussi).
