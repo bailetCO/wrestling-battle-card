@@ -1204,6 +1204,10 @@ function garderInconnus(b: Record<string, unknown>, c: Collection) {
 // l'ancienne sous CLE_SECOURS (sinon la prochaine sauvegarde l'écraserait pour toujours) et on
 // prévient le joueur (sauvegardeAbimee). Avec un compte, la collection en ligne est reprise.
 export const CLE_SECOURS = 'wbc-collection-secours';
+/** Compte supprimé (19/12/2026) : la collection de cet appareil est effacée, le jeu repart de zéro au prochain lancement. */
+export function effacerCollectionLocale(): void {
+  try { localStorage.removeItem(CLE); localStorage.removeItem(CLE_SECOURS); } catch { /* navigation privée */ }
+}
 export let sauvegardeAbimee = false;
 export function chargerDepuis(brut: string | null, garderSecours: (copie: string) => void): Collection {
   try {

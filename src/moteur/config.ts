@@ -5126,6 +5126,13 @@ export const REGLES = {
     // `bientot` : la carte est montrée, son bouton éteint (le Tapis Libre à deux n'existe pas encore).
     // La carte de fin de combat sur une page (Corentin, 19/12/2026, maquette https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5) :
     // le résultat à gauche, les gains au milieu, les progrès (prochaines récompenses) à droite, Menu / Continuer / Rejouer en bas.
+    // Mon compte (19/12/2026, maquette https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5) : les connexions liées et la suppression sûre.
+    compte: {
+      liees: 'Connexions liées', google: 'Google', email: 'E-mail et mot de passe', apple: 'Apple', liee: '✓ Liée', ajouter: 'Ajouter', bientot: 'Bientôt',
+      supprimer: 'Supprimer mon compte', titreSuppression: 'Supprimer ton compte ?', perdus: 'Tu perdras pour toujours :',
+      plutot: 'Plutôt me déconnecter', mot: 'SUPPRIMER', taper: 'Tape {mot} pour confirmer', confirmer: 'Supprimer définitivement',
+      enCours: 'Suppression…', fait: 'Ton compte est supprimé. Le jeu repart de zéro.',
+    },
     fin: { menu: 'Menu', continuer: 'Continuer', rejouer: 'Rejouer', continuerCarriere: 'Continuer la Carrière', journal: 'Le combat tour par tour' },
     // L'Entraînement (Corentin, 19/12/2026, maquette validée : https://claude.ai/artifact/FN8mDYogdkdRYxstfrEz7V) : les styles de
     // combat à gauche, les réglages du style choisi sur son illustration (fond : une des illustrations de public/ui/fonds/), le
