@@ -10,7 +10,10 @@ export const NOUVEAUTES: Nouveautes[] = [
   {
     version: '0.135.11',
     date: '2026-12-19',
-    lignes: ['Tournois : le tournoi individuel et le tournoi par équipe côte à côte, sur un seul écran, sans défiler.'],
+    lignes: [
+      'Tournois : le tournoi individuel et le tournoi par équipe côte à côte, sur un seul écran, sans défiler.',
+      'Chaque tournoi garde ses gains, ses boutons « Contre l’ordinateur » et « En ligne », et son tutoriel en bas de sa carte.',
+    ],
   },
   {
     version: '0.135.10',
