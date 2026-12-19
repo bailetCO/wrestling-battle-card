@@ -18,7 +18,6 @@ import { resumeDefiJour } from './defi-jour';
 import { reprendreAventure } from './monde';
 import { chiffresConnus, chiffresEnLigne } from '../en-ligne-chiffres';
 import { nombreEnLigne, type ChiffresEnLigne } from '../../moteur/menu-principal';
-import { ouvrirReglages } from '../pause';
 import { ouvrirTapisLibre } from './tapis-libre';
 import { fenetreJarvis } from './avis';
 import { visageJarvis } from '../support';
@@ -36,7 +35,6 @@ import { connecter, sessionLigne } from './amis';
 import { bandeauCompte, etatSynchro, fenetreCompte, rechargerProgression } from './compte';
 import { reclamerQuotidien } from './quotidien';
 import { fenetreInstaller, jeuInstalle } from './beta';
-import { allerAuMenuPlus } from './profil';
 
 const P = REGLES.primeTime, T = P.textes;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -240,7 +238,7 @@ function brancher(menu: HTMLElement, lesAlertes: Alerte[]): void {
     fenetreNouveautes(aLire.length ? aLire : NOUVEAUTES.slice(0, 3), 'Les dernières nouveautés');
     menu.querySelector('.pt-liens i')?.remove();
   });
-  sur('reglages', () => ouvrirReglages([{ nom: P.premier.changer, faire: () => { location.hash = P.premier.modifier; } }, { nom: T.coach, faire: () => allerAuMenuPlus() }]));
+  sur('reglages', () => { location.hash = P.reglagesEcran.adresse; }); // l'écran Réglages en onglets (19/12/2026)
   sur('jarvis', () => fenetreJarvis());
   menu.querySelectorAll<HTMLElement>('[data-alerte]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); lesAlertes[Number(b.dataset.alerte)]?.faire(); }));
   menu.querySelectorAll<HTMLElement>('[data-tuile]').forEach((b) => b.addEventListener('click', () => {

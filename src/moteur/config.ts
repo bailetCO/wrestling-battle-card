@@ -5085,6 +5085,42 @@ export const REGLES = {
     // Le mode histoire en chemin (maquette, Corentin, 19/12/2026) : 6 quêtes par page sur deux colonnes, reliées par une
     // flèche de haut en bas ; à droite, la quête choisie (celle en cours au départ) en détail, avec Darius.
     histoire: { parPage: 6, page: 'Quêtes {a} à {b}', enCours: 'En cours', faite: 'Réussie', passee: 'Passée', verrou: 'À venir', principale: '★ Quête principale', secondaire: 'Quête secondaire' },
+    // L'écran Réglages (#reglages, Corentin, 19/12/2026 ; maquette : https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5, section 4) :
+    // couché, les onglets à gauche ; le même écran depuis Mon profil, la Pause (hors combat) et le menu principal. L'onglet
+    // Prises : le glossaire des actions du combat de cartes (src/moteur/glossaire-cartes.ts). `essaiTutos` : les tutoriels
+    // courts que « Essayer » ouvre, dans l'ordre de préférence (le premier ouvert qui fait jouer l'action) ; sans tutoriel,
+    // un combat d'Entraînement au niveau Facile. `fond` : l'illustration derrière la fiche (public/ui/fonds/).
+    reglagesEcran: {
+      adresse: '#reglages',
+      titre: 'Réglages',
+      onglets: [
+        { id: 'son', nom: 'Son' },
+        { id: 'affichage', nom: 'Affichage' },
+        { id: 'jeu', nom: 'Jeu' },
+        { id: 'compte', nom: 'Compte' },
+        { id: 'prises', nom: 'Prises' },
+      ] as readonly { id: 'son' | 'affichage' | 'jeu' | 'compte' | 'prises'; nom: string }[],
+      son: 'Son', vibrations: 'Vibrations', volume: 'Volume et essai du son',
+      bulles: 'Bulles de dialogue en couleurs vives', styleCarte: 'Style de la carte', avatar: 'Mon personnage',
+      avatars: { lutteur: 'Lutteur', lutteuse: 'Lutteuse', aucun: 'À choisir' },
+      conseils: 'Conseils de Darius', invitations: 'Invitations au combat classé',
+      invitationsNote: 'Une petite fenêtre « Combattre » s’affiche quand un joueur cherche un adversaire classé (jamais pendant un combat, un dialogue ou une récompense).',
+      notifications: 'Notifications', langue: 'Langue', francais: 'Français', anglais: 'English · bientôt',
+      experience: 'Mon expérience de la lutte',
+      version: 'Version', versionTexte: 'Bêta {v}', support: 'Aide et support (JARVIS)', avis: 'Contact : donner mon avis',
+      profil: 'Mon profil › Compte', profilNote: 'Connexion, sauvegarde en ligne, pseudo, pays et créateur soutenu.',
+      ouvrir: 'Ouvrir les réglages', resumeProfil: 'Son, affichage, jeu, compte, et le glossaire des prises.',
+      groupes: { attaque: 'Attaques', defense: 'Défenses', contre: 'Contres', feinte: 'Feintes', hors: 'Hors famille' } as Record<'attaque' | 'defense' | 'contre' | 'feinte' | 'hors', string>,
+      familles: { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' } as Record<'attaque' | 'defense' | 'contre' | 'feinte', string>,
+      hors: 'Hors famille',
+      cout: 'Coût en endurance', bat: 'Elle bat', battuePar: 'Battue par', pourTous: 'Pour tous les lutteurs',
+      rien: 'Rien', aucune: 'Aucune', evite: 'Elle évite tout, sans marquer : elle ne bat rien et rien ne la bat.',
+      memeFamille: 'Contre une action de sa famille : elles s’annulent, sauf si l’un est bien plus frais.',
+      essayer: '▶ Essayer', essaiTuto: 'Ouvre le tutoriel « {t} »', essaiCombat: 'Un combat d’Entraînement, niveau Facile',
+      essaiTutos: ['arene', 'combos', 'infini', 'enchainement'] as readonly string[],
+      fond: 'entrainement',
+      tous: 'Tous les réglages',
+    },
     // L'écran Tapis Libre (#tapis, étape D, maquette validée par Corentin le 18/12/2026) : quatre cartes comme l'écran Aventure.
     // « Lutter ▸ » du menu lance le combat tout de suite ; toucher la tuile (ou « Entraînement et défis ▸ ») ouvre cet écran.
     // `bientot` : la carte est montrée, son bouton éteint (le Tapis Libre à deux n'existe pas encore).
