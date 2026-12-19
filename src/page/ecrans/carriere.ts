@@ -63,7 +63,7 @@ export function ecranCombatMenu() {
         <a class="principal lien-bouton" href="#rapide">S'entraîner contre l'ordinateur</a>
       </section>
       ${fonctionVisible(S.collection, 'amis') ? `<section class="bloc tuile-mode" style="--fond-mode:url('${import.meta.env?.BASE_URL ?? './'}ui/fonds/amis.webp')">
-        ${titreBloc('En ligne', boutonAide('en-ligne', 'En ligne', '<p><b>Combat classé</b> : un joueur de ta division, avec vos collections ; les points comptent au classement. <b>Entre amis</b> : une salle avec un code, pour le plaisir et les récompenses.</p>'))}
+        ${titreBloc('En ligne', boutonAide('en-ligne', 'En ligne', '<p><b>Combat classé</b> : un joueur de ta division, sur le tapis avec ton lutteur ou aux cartes avec vos collections ; les points comptent au classement. <b>Entre amis</b> : une salle avec un code, sur le tapis ou aux cartes, pour le plaisir et les récompenses.</p>'))}
         <p>Affronte de vrais joueurs : classé ou entre amis.</p>
         <a class="principal lien-bouton" href="#amis" data-classe-direct>Combat classé</a>
         <a class="secondaire lien-bouton" href="#amis">Combat entre amis</a>

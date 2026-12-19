@@ -2138,3 +2138,12 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Trouvé** : l'app Studio WATW garde les liens publics d'un épisode dans `reseaux` (vide partout aujourd'hui) ; c'est ce que
   compare la tâche planifiée « Épisodes WATW : liens dans le jeu » (tous les soirs 21 h 13, Sonnet, notification seulement
   s'il manque un lien). Marche à suivre pour la discussion WATW : PROMPT-STUDIO-WATW.md, « Après une publication ».
+
+### 19/12/2026 — Contrôle de fin de lot (consigne des grosses mises à jour)
+- **Audit** (agent en lecture seule) : aucune illustration manquante ; quêtes cohérentes ; 4 textes d'aide ignoraient le tapis
+  (carte En ligne, aide du classement, tuto Entre amis, JARVIS « Comment jouer avec mes amis ») : complétés en 0.137.2.
+- **Gardé tel quel (choix de Corentin)** : la quête du jour « contre un ami » (elle compte tout combat en ligne gagné) et le code
+  mort de l'ancienne « salle chrono » (src/page/ecrans/tapis-ligne.ts, injoignable).
+- **Kit communication** : carrousel « La lutte en ligne » (version 0.137, 6 images de vraies photos du jeu, 1080×1350), fait par
+  un petit script Playwright sur le modèle de docs/monde-ouvert/annonce-beta2/slides.cjs. Leçon : une page bâtie en mémoire
+  (setContent) ne charge ni les images ni les polices locales : écrire le fichier puis l'ouvrir en file://.

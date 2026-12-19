@@ -34,7 +34,7 @@ export const FAQ_SUPPORT: QuestionSupport[] = [
   { id: 'noel', mots: ['cartes de noel','carte noel','cartes noel','serie noel'], humeur: 'rire', question: 'Où trouver les cartes de Noël ?',
     reponse: 'Dans le calendrier de l\'Avent (un cadeau par jour) et, jusqu\'au 31 décembre, parfois dans les boosters : plus le booster est rare, plus la chance est grande.' },
   { id: 'en-ligne', mots: ['jouer avec mes amis','jouer avec un ami','ajouter un ami','ajouter des amis','defier'], humeur: 'sourire', question: 'Comment jouer avec mes amis ?',
-    reponse: 'Affronte un ami avec un code de salle (Combat entre amis), puis ajoute-le en ami. Si vous êtes amis tous les deux, combat, échange et message apparaissent à côté de son pseudo. Rejoins aussi un pôle pour son Championnat par équipe.' },
+    reponse: 'Affronte un ami avec un code de salle (Combat entre amis), sur le tapis ou aux cartes, puis ajoute-le en ami. Si vous êtes amis tous les deux, « Défier » (sur le tapis ou aux cartes), échange et message apparaissent à côté de son pseudo. Rejoins aussi un pôle pour son Championnat par équipe.' },
   { id: 'endurance', mots: ['endurance','zone verte','zone rouge','precision','rate mon action','action ratee'], humeur: 'reflechit', question: 'Pourquoi mon action rate-t-elle ?',
     reponse: `Regarde la barre d'endurance : en zone verte, l'action réussit à coup sûr ; en orange, ${Math.round(REGLES.precision.chanceOrange * 100)} % de chances ; en rouge, ${Math.round(REGLES.precision.chanceRouge * 100)} %. Une défense ou une feinte de temps en temps te laisse récupérer.` },
   { id: 'objets', mots: ['objet','objets','maillot','casque','ecouteurs','chaussures','equiper'], humeur: 'malin', question: 'Comment marchent les objets ?',
