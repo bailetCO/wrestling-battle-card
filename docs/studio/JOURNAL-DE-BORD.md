@@ -1178,6 +1178,146 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Leçon (caméra dans une salle)** : une caméra de côté calculée pour la plage passe derrière les murs d'une salle. Angle plus large au
   club, et on a essayé les 4 sens de la salle en photo avant d'en garder un.
 
+### 16/12/2026 — Studio WATW, étape 1 : la malle aux souvenirs (branche claude/awesome-ramanujan-tdz938)
+- Fait : inventaire des sources ; marche à suivre pour l'export Facebook (sans Messenger, au choix de Corentin) et
+  les photos du carnet ; malle choisie : originaux sur le Mac, fiches dans le dépôt privé `studio-watw` (`malle/`).
+- Trouvé en ligne : le texte de Corentin publié par son lycée (16/06/2014, 7 photos), un article de presse du
+  24/04/2014 (il cite des noms de jeunes : jamais recopiés), les deux versions du documentaire sur la chaîne de
+  François Lassuye. Fait confirmé : départ après le 12 mai 2014 pour les France à Nîmes (vice-champion cadets -50 kg),
+  champion de France cadets -50 kg en 2015, au retour des États-Unis.
+- Appris : Facebook ne montre rien sans connexion ; web.archive.org coupe la connexion depuis le cloud même autorisé ;
+  YouTube demande un accord de cookies (passer par l'adresse « oembed », gratuite, pour titre et chaîne). Une autre
+  discussion ne peut pas être relue depuis le cloud (appareil de confiance) : demander à Corentin d'y coller une question.
+- Point fragile : la chronologie de la page Docs « Journal WATW – Transcription » n'a jamais été vérifiée sur
+  Facebook ; les dates 2015-2016 restent à confirmer avec l'export.
+
+### 16/12/2026 (suite) — Studio WATW : 17 anecdotes, plan stratégique, app lot A (branche claude/awesome-ramanujan-tdz938)
+- Fait : 17 anecdotes dictées par Corentin (`studio-watw/malle/anecdotes/ANECDOTES.md`), plan stratégique et maquette
+  (https://claude.ai/artifact/6Cw6NTERVgFVC5yPbYwbP2), données vidIQ (45 crédits), app « Studio WATW » lot A
+  (https://claude.ai/artifact/YansBoprmqxSFMzVUXBVDw, code dans `studio-watw/app/`).
+- Décisions de Corentin : saison 1 de 12 épisodes dans l'ordre du voyage + hors-série « Toutes les luttes du monde
+  expliquées en 15 minutes » ; un épisode long par semaine, jeudi ~20 h 30 ; 10-14 min au début ; app = page claude.ai
+  installée, papier crème, vidéos lourdes sur Firebase Storage, travail « à deux vitesses » ; saison 2 « De Coco à
+  Cocoach » ; seuls les anciens de WATW déposeront des fichiers (page de dépôt à part).
+- Règle des noms changée (Corentin) : coéquipiers, David Muller, la famille de Corentin peuvent être nommés après accord
+  écrit de chacun ; le couple de l'équipe jamais ; le passage du carnet sur la famille d'un coéquipier jamais publié.
+- Appris : une page claude.ai peut appeler les connecteurs (vidIQ, Higgsfield), demander à Claude, garder une base de
+  données et recevoir des fichiers (32 Mo au plus) ; la dictée y marche hors iPhone seulement (sur iPhone : micro du
+  clavier). Les documents trop gros pour un appel se versent avec db_write_files depuis des fichiers locaux.
+- Appris : la recherche web des agents ne lit souvent que des extraits (sites bloqués) ; vidIQ donne des chiffres sûrs
+  pour la chaîne (Shorts = 88 % des vues, pic d'activité le jeudi 21 h-24 h).
+- 16/12/2026, lot B testé (6,5 crédits, accord de Corentin) : vidIQ « 5 titres » a proposé 4 titres faux sur 5 pour
+  l'épisode 1 (« le destin brisé d'un champion », « la blessure qui a mis fin à son rêve »…), notés 82-85/100. Appris :
+  vidIQ optimise le clic, pas la vérité ; la demande précise maintenant « histoire vraie qui finit bien, rien de faux »
+  et l'app barre les titres signalés faux. Higgsfield : `nano_banana_2` + deux tâches de la bande-annonce en références
+  donne bien le style B (~1,5 crédit, rendu en moins de 15 s).
+- 16/12/2026, lot C : tâche « Studio WATW – Usine » (trig_01Dy3CZfYWoRtxuM7UbMvF48) lancée par l'app (fire_trigger).
+  Premier test (« ranger les images ») : la chaîne app → tâche → session → base de l'app marche, mais une tâche créée
+  depuis une session cloud n'emporte ni connecteurs (vidIQ, Higgsfield, pages Claude) ni dépôts : Corentin doit les
+  ajouter à la main sur claude.ai/code/routines. La session s'est arrêtée proprement (statut « erreur », 0 crédit).
+  Découvert aussi : le chef d'orchestre a déjà produit 5 courts « WATW Stories » validés le 13/12 (355 crédits) :
+  rangés dans la médiathèque de l'app ; choix de Corentin : une seule usine WATW, l'app.
+
+### 16/12/2026 (fin de séance) — Studio WATW construit (lots A à D), branche claude/awesome-ramanujan-tdz938
+- Fait : app « Studio WATW » (https://claude.ai/artifact/YansBoprmqxSFMzVUXBVDw : 5 onglets, idées par Claude à cocher,
+  actions payantes avec devis et plafond, contrôle avant « Prêt », accords modifiables, recherche dans la malle) ; page
+  « WATW · Dépôt des anciens » (https://claude.ai/artifact/YAqZRZqNo5BHzGZLfjkxxM) ; usine = tâche « Studio WATW - Usine 2 »
+  créée par Corentin (trig_0187JbTB1L1R7XbHGTKrGv1c), qui passe toutes les heures et lit ses consignes dans la base de
+  l'app (`config/usine`). Code et docs : studio-watw/app/. Les 5 courts « WATW Stories » du chef d'orchestre sont dans la
+  médiathèque.
+- Appris : une tâche créée par Claude ne garde pas de connecteurs et ne s'édite pas à la main ; une tâche créée par
+  Corentin ne peut être lancée ni par Claude ni par une page (« agents can only fire routines they created ») → passage
+  horaire. Le formulaire de tâche refuse « Créer » sans déclencheur (pas de mode manuel). Les heures des tâches sont en
+  UTC : Corentin vit à Saint-Barth (UTC-4) ; toujours donner et régler les heures en heure SBH.
+- Erreur réparée : un rappel « 16 h » programmé en heure de Paris au lieu de Saint-Barth ; reprogrammé à 16 h SBH.
+- Reste : premier passage réel de l'usine à vérifier ; étape 1 (export Facebook, export de la page par François, Mac
+  relié) ; outil Vox à adapter au 16:9 et au long format avant les épisodes longs ; fusion des branches (studio-watw et
+  jeu) par demande de fusion quand Corentin le voudra.
+
+### 16/12/2026 (soir) · Studio WATW : avatar 3D et voix de Coco
+- Avatar 3D de Coco (style film d'animation) : portrait Higgsfield nano_banana_2 avec 4 photos + buste dessiné en
+  références (1,5 crédit), puis vidéo parlante vidIQ minimax-h3 10 s (60 crédits). Validé par Corentin.
+- Voix : pas besoin d'abonnement ElevenLabs, Higgsfield copie une voix (40 crédits la copie) et la fait parler avec le
+  moteur ElevenLabs (text2speech_v2, ≈ 0,75 crédit la phrase) ; `voice_change` double une vidéo (2 crédits / 10 s).
+  Deux copies comparées sur une même phrase ; retenue : « Coco 2 » (2 min 50 tirées des 12 enregistrements du hors-série).
+- Les 12 blocs du hors-série sont enregistrés par Corentin (≈ 11 min 15 de voix), rangés dans studio-watw.
+- Erreurs réparées : prix de la copie de voix annoncé « quelques crédits » au lieu de 40 (à l'avenir : vérifier dans
+  `transactions` après un premier achat d'un type nouveau et le dire) ; compté 13 blocs au lieu de 12 ; la page de
+  dépôt refusait l'audio (accept limité aux images/vidéos), corrigée.
+- Leçon : l'envoi de fichiers dans la discussion peut expirer ; la page de dépôt (32 Mo) est la voie de secours.
+- Réseau : videogen.vidiq.com ajouté aux sites autorisés (vidéos vidIQ).
+
+### 16/12/2026 (nuit) · Studio WATW : montage complet du hors-série
+- Recherche avant illustrations : faits croisés (gouren : serment bras droit plié main levée puis accolade ; schwingen :
+  le vainqueur essuie la sciure du dos ; kourach : veste bleue / verte) et photos libres Wikimedia en références
+  (`studio-watw/.../references/SOURCES.md`). Corrigé : Europe cadets 2014 = **Samokov** (6-11 mai) ; France cadets libre
+  à Nîmes les 23-24 mai 2014.
+- Wikimedia limite fort les requêtes (429) : importer les photos chez Higgsfield par `media_import_url`
+  (Special:FilePath) plutôt que de les télécharger soi-même ; réutiliser les illustrations déjà faites par leur job_id.
+- Filtre de sécurité : un mineur en mawashi seul est refusé (remboursé) ; habiller le personnage.
+- L'IA écrit parfois du texte sur les habits (« FRANCE ») : toujours relire chaque image avant usage.
+- Voix : Corentin préfère la voix Coco 2 générée (ses enregistrements servent de modèle) ; prix réel ≈ 0,15 crédit par
+  tranche d'environ 70 caractères (hors-série complet ≈ 31 crédits). Mots étrangers écrits « à la française » pour la voix.
+- Retours de Corentin (à garder) : voix bien au-dessus de la musique (musique −26 dB, bruitages ≈ −22 dB) ; pas de cercle
+  rouge qui n'entoure rien ; préférer une illustration parlante à un schéma ; chaque image doit montrer ce que dit la voix.
+- Outils : `outils/vox-reel/modele-vox-169.html` (16:9, type `schema`, `data-a`), `caler.py` ; côté studio-watw,
+  `montage/outils/construire.py` + `chapitres.py` fabriquent plan et son d'un chapitre à partir de repères (ligne, pause).
+
+### 17/12/2026 (nuit) · Studio WATW : hors-série v2 en un seul film
+- Fait : voix 100 % Coco 2 (lignes réécrites sans doute exprimé), avatar au début, après l'intro et à la fin (Intone,
+  91 crédits), 49 nouvelles illustrations faites dans des décors cohérents par pays (photos Facebook relevées par la
+  session JARVIS locale = références de dessin seulement), 12 clips animés, vols sur la carte entre les pays.
+- Erreur et réparation : le modèle Vox gardait tous les plans affichés (juste transparents). Au-delà de ~80 plans la
+  mémoire graphique du navigateur sature et l'écran devient vide. Réparé : `display:none` hors du temps du plan, et
+  `rendu.cjs` / `images.cjs` attendent le décodage des images visibles. À savoir pour tout long film Vox.
+- Vigilance mineurs : un extrait animé de la bande-annonce (sd_neige) finit en gros plan sur le postérieur d'une jeune
+  lutteuse ; associé à la phrase « on s'est pelé les miches », c'était inacceptable → remplacé. Regarder les clips
+  animés jusqu'à leur dernière image, pas seulement la première.
+- Rendu long : par morceaux de 60 s (images → segment mp4 → images effacées) pour ménager le disque.
+- Fusion de main : le journal contient lui-même le texte « <<<<<<< » dans une entrée, donc chercher les marques de
+  conflit ligne par ligne (`grep -n '^<<<<<<<'`) et ne jamais enchaîner `git add` après un script de réparation qui a pu
+  échouer (`&&`, pas `;`). Une fusion a été enregistrée avec les marques, réparée avant l'envoi.
+
+### 17/12/2026 (nuit, suite) · Studio WATW : nouvelle voix du narrateur
+- Décision de Corentin : la voix clonée Coco 2 change de timbre d'une ligne à l'autre (« on entend 3 ou 4 personnes »).
+  Le récit est désormais lu par une voix française native stable (**Guillaume**, vidIQ / ElevenLabs) ; la voix de
+  Corentin ne sert plus qu'à son avatar. Une autre voix ne dit pas « je » à sa place : le narrateur raconte (« Coco »,
+  « il », « l'équipe »), seul l'avatar dit « je ».
+- Méthode : faire lire **un même extrait du script** à la voix candidate (14 crédits vidIQ) avant tout, puis toute la
+  narration en `scriptLines` (un fichier par ligne, 50 lignes au plus par appel, 14 crédits par tranche de 1 000 signes).
+- Leçon : mesurer le volume de chaque source de voix (avatar −25 LUFS contre narration −16 : 10 dB d'écart passés
+  inaperçus dans la première v2). Les répliques de l'avatar sont maintenant ramenées à −16 LUFS avant le mixage.
+- Les repères de pause (pN) dépendent de la voix : les recaler sur le texte (mot qui suit la pause) puis sur le silence
+  le plus proche, et contrôler la planche (outil `pauses_narrateur.py` côté studio-watw).
+
+### 17/12/2026 (nuit, fin) · Studio WATW : hors-série prêt sur YouTube, en privé
+- Envoyé en privé sur la chaîne (lien dans l'app Studio, Médias → montage v2) : titre « 9 luttes traditionnelles autour du
+  monde en 10 minutes », 12 chapitres, mention IA dans la description, miniature 1 ; miniatures 2 et 3 à tester
+  (« Tester et comparer », sur ordinateur). Décision de Corentin : rendu public le jour de l'épisode 1, car la fin dit
+  « l'épisode 1 est juste là ».
+- Points fragiles : vidIQ ne coche pas la case YouTube « contenu modifié ou synthétique » (à faire à la main avant de
+  rendre public) ; son adresse d'envoi d'images est bloquée depuis le conteneur (passer par un lien public Higgsfield).
+- Leçon : vérifier qu'une promesse du film (« il est juste là ») est vraie le jour de la sortie, et que le titre dit la
+  vraie durée (« 15 min » prévu, film de 9 min 32).
+
+### 17/12/2026 (matin) · Studio WATW : modèles « court » et « carrousel »
+- Le modèle Vox 16:9 fait aussi le 9:16 (`format: 'vertical'`), sans changer le hors-série (vérifié au pixel près ;
+  seul un décalage de moins d'un pixel sur la carte). Option `glisse` (panoramique dans l'image).
+- Côté studio-watw : `modeles/court/court.py` (recette JSON → court vertical avec sous-titres automatiques calés sur les
+  pauses de la voix) et `modeles/carrousel/` (3 styles : fiche, carnet, planche ; JPEG 1080×1350). Premiers contenus :
+  2 courts (sumos, « tomber ») et 3 carrousels, tirés du hors-série, rien de programmé.
+- Leçons : en 9:16, garder le bas de l'écran libre (interface des réseaux) ; tampon à fond papier sinon illisible sur
+  photo ; titres de 18 signes par ligne au plus ; le script ne donne pas de règle pour la lutte inuite : pas inventée.
+
+### 17/12/2026 (matin, suite) · Studio WATW : corrections de Corentin et présentation de la série
+- Corrections : tombé « maintenu au tapis » (le règlement UWW ne chiffre pas la durée ; « 3 secondes » proposé par
+  Corentin, remplacé avec son accord par « maintenues au sol ») ; « la danse traditionnelle, au Sénégal » sur le lutteur
+  qui danse. Hors-série re-rendu sur ses deux derniers morceaux seulement, renvoyé en privé sur YouTube.
+- Vidéo de présentation de la série (50 s, 16:9 + 9:16) : avatar dans 8 décors, 3 passages face caméra Intone.
+- Leçons : (1) Higgsfield Intone coûte ~7 crédits/s de vidéo (voix + 2,5 s) et allonge les pauses : passages courts,
+  coupes sur les changements de cadrage ; (2) la voix Coco 2 générée d'un bloc a sauté la fin (~400 signes max) :
+  vérifier la durée attendue (≈ 15 signes/s) et compter les syllabes ; (3) deux rendus en parallèle ne doivent jamais
+  partager un dossier d'images (court.py : un dossier par format).
 ### 17/12/2026 — Le Tapis Libre, étape 1 : la maquette (discussion « Nouveau mode : combat libre sur le tapis »)
 
 - Corentin a montré la vidéo d'un jeu mobile de lutte libre : on en reprend la façon de jouer (joystick, gestes en boutons, barre
@@ -1293,6 +1433,30 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   la page de la maquette (`outils/tapis-libre/main.ts`, `style.css`, `index.html`) montre comment les relier à un écran.
   L'écran se joue à l'horizontale ; tenu debout, la page se couche d'un quart de tour (`orienter`).
 
+### 17/12/2026 (midi) · Studio WATW : onglet « Formats » dans l'app
+- Nouvel onglet entre Médiathèque et Malle : les 2 courts, la présentation de la série (9:16 et 16:9) et les 3 carrousels,
+  à regarder, valider (« Je valide », « À refaire » avec note obligatoire, « Marquer publié ») et enregistrer sur
+  l'iPhone (lien qui ouvre le fichier seul, puis Partager → Enregistrer). Légendes à copier, mention IA rappelée.
+  « Aujourd'hui » signale les formats à valider. Données : `formats/<id>` ; mode d'emploi dans `app/LISEZ-MOI.md`
+  (studio-watw).
+- Leçons : (1) dans une fenêtre qui défile en colonne, un bloc qui défile à l'horizontale (carrousel) s'écrase à une
+  hauteur nulle sans `flex:none` : à vérifier en capture, pas seulement au code ; (2) un message affiché derrière une
+  fenêtre ouverte est invisible : l'afficher dans la fenêtre ; (3) 6 onglets tiennent sur un iPhone de 375 px en 10,5 px.
+- Rappel : main fusionné dans la branche (Le Tapis Libre), tests relancés : 2585 réussis, 0 échec.
+
+### 17/12/2026 (après-midi) · Studio WATW : le carnet de bord et les planches retrouvés par le père de Corentin
+- Reçus : le carnet de bord de Corentin tapé jour par jour (Europe 22/04-12/05/2014, Tachkent 09/2014, Tokyo 12/2014,
+  Canada-USA 03/2015, Dakar 10/2015) et 10 planches-photos (une par voyage, de 2014 à Brest 2016). Rangés en référence
+  privée dans studio-watw (`malle/sources-pere/`), jamais publiés tels quels.
+- Faits : `malle/CHRONOLOGIE.md` (dates croisées, qui était là) ; 37 fiches « carnet » dans la Malle de l'app (lues par
+  deux agents Sonnet, relues : aucun prénom, rien d'ajouté) ; la fiche Malle montre une citation exacte du carnet, que
+  Corentin valide une par une (« Je valide » / « Pas celle-là »).
+- Réglé : Bakou = bac de français ; lutte inuite et « Rocky Balboa » écrits sur les planches ; jeunes sumos avec les
+  filles confirmés. Corentin est passé à Lausanne le 24/04/2014 (la règle « jamais en Suisse » vise le Schwingen 2015).
+  À trancher : le coude (cassé en février d'après le carnet), l'argent en Ouzbékistan, le 26e pays (25 trouvés).
+- Leçons : (1) un agent a ajouté « ma ville » (Nice) qui n'est pas dans le carnet : relire chaque fiche contre la source,
+  même avec la consigne « rien d'inventé » ; (2) un nom de fichier peut mentir (« 15 » pour 2014) : se fier au document ;
+  (3) la fiche Malle affichait déjà « À vérifier » : capture d'écran avant d'ajouter un champ.
 
 ### 17/12/2026 — Nexus : les nouveaux modes branchés (discussion « Carte du mode Online »)
 - Stand « Dojo de Malik » (à la place du socle réservé sud-ouest) : le duel éclair contre Malik, mêmes gains (25 pièces, 5 par jour) ;
@@ -1344,6 +1508,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Séance iPhone (5 min) : Forge → filtre Rare, puis Noël, chercher un nom avec accent sans l'accent, effacer (✕), « Tout
   fusionner » avec un filtre ; l'ancienne page Fusion (Quêtes → « Aller à la Fusion ») : les mêmes filtres.
 
+### 17/12/2026 (fin d'après-midi) · Studio WATW : 25 pays, revue de la saison 1, leçons des conteurs YouTube
+- Décision de Corentin : 25 pays (la France comptée une fois) pour tout ce qui vient ; les vidéos déjà faites gardent
+  « 26 ». Consignes de l'usine, plan stratégique et chronologie mis à jour (studio-watw).
+- Revue des 13 épisodes avec le carnet et les planches, et recherche web sur 13 chaînes de conteurs (2 agents Sonnet) :
+  page privée https://claude.ai/artifact/CJcxRixQHRxhj6hVeW6sCu, copie dans `plan/revue-saison1-2026-12-17/`. Rien
+  n'est appliqué aux fiches épisodes avant l'accord de Corentin.
+- Leçons : (1) depuis le conteneur, la recherche web marche mais beaucoup de pages refusent la lecture directe : les
+  agents l'ont dit au lieu d'inventer, garder cette consigne ; (2) aucune chaîne documentaire de lutte olympique
+  trouvée : le créneau est libre.
 ### 17/12/2026 — Tapis Libre : le son, et les dernières décisions
 
 - QCM de Corentin : l'arraché reste à 4 points ; le Folkstyle n'est pas réglé pour l'instant ; les gestes au sol seront filmés (fiche de
@@ -1472,6 +1645,17 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   Plan pour une nouvelle discussion : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md` (ordre : boosters et récompenses, fenêtres
   communes, puis tous les écrans).
 
+### 18/12/2026 · Studio WATW : correction, Corentin était en Suisse et à Brest
+- Erreur du 17/12 : la Suisse (Schwingen, août 2015) et Brest (avril 2016) notés « sans Corentin » dans la chronologie,
+  la revue de la saison 1 et deux idées de courts « pendant ce temps ». Corentin y était. Corrigé partout (chronologie,
+  page de revue, fiches de l'app, plan stratégique, règle du script du hors-série). Les vidéos déjà faites ne disaient
+  rien de faux (elles ne le montraient simplement pas là-bas).
+- Cause : une ancienne consigne « Corentin absent ou à confirmer » et l'absence de pages dans le carnet ont été prises
+  pour une preuve ; la planche Suisse disait pourtant « nous nous essayons à ce style de lutte ».
+- Leçon : un « à confirmer » reste une question pour Corentin (QCM), jamais un fait ; l'absence d'une source ne prouve
+  pas l'absence d'une personne.
+- Aussi : Corentin a changé de téléphone. Sur iPhone, l'app Studio ne s'ouvre pas dans Chrome (« Ce navigateur n'est pas
+  pris en charge ») : passer par l'app Claude ou Safari, avec le compte « Continuer avec Apple » qui possède le Studio.
 ### 18/12/2026 — Prime Time partout, étape C : boosters et récompenses
 - QCM de Corentin : médailles avec les pièces ; styles, cadres, badges, buffs, fragments et pass dans « objets » ; le même
   résumé après toute ouverture (boîte, boutique, fin de combat).
@@ -1569,6 +1753,38 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   disparaît avant que le remplaçant existe ; tout bascule en une fois le jour du Tapis Libre à deux.
 - **Leçon** : avant de retirer une fonction, se demander si elle n'est qu'une porte vers un mode qui change. Une porte se
   rebranche, elle ne se supprime pas. Et montrer la maquette avant / après dès qu'un plan retire quelque chose aux joueurs.
+
+### 18/12/2026 (soir) · Studio WATW : l'épisode 1 « Le petit qui avait peur » est monté (v1, 8 min 07)
+- Chaîne complète en une journée : script (2 versions Sonnet, fusion, faits vérifiés ligne à ligne, validé par Corentin),
+  38 illustrations par ChatGPT via JARVIS (pages « Pièces à joindre », lots 55 et 56, 0 crédit Higgsfield), voix du
+  narrateur Guillaume (112 crédits vidIQ) et 2 phrases de l'avatar en voix Coco 2 (0,6 crédit Higgsfield, portrait
+  fixe au lieu d'Intone), montage Vox 16:9 (70 plans : carte et compteur de pays, escalier des podiums, carnet).
+- Aperçu 720p dans l'app Studio WATW (Médiathèque) ; à valider par Corentin. Lancement de la saison quand 4 épisodes
+  seront prêts.
+- Leçons : (1) rendre le film en 3 tronçons parallèles en envoyant les captures directement à ffmpeg : ~20 min pour
+  8 min de film, sans remplir le disque ; (2) vérifier chaque repère de pause contre les vraies pauses de la voix avant
+  de construire (deux repères visaient une pause inexistante) ; (3) images de référence sans chiffres ni lettres (le
+  podium « 1 2 3 » écarté) ; (4) `tail -1` sur plusieurs fichiers échoue et fait croire à un rendu raté : lire les journaux.
+
+### 18/12/2026 (nuit) · Studio WATW : épisode 1, montage v2 (corrections de Corentin)
+- Escalier des podiums plus vivant : médailles de bronze qui tombent et rebondissent dans les marches, vignettes de
+  Coco à 12, 13 et 14 ans, cartable (« en 5e »), médailles d'argent et d'or grisées avec « ? » sur les marches vides.
+  9 badges ChatGPT via JARVIS (lot 58, 0 crédit). Modèle Vox 16:9 : classes `chute` et `pop` dans les schémas.
+- Carte : minibus pour la boucle d'Europe, ferry (avec le minibus à bord) d'Ancône à la Grèce, par la mer (`arcBas`).
+- L'avatar parle : Higgsfield Intone (84 crédits, accord de Corentin), une seule prise pour les deux phrases,
+  coupée dans le grand silence et jouée en images à 30 i/s (`preparer_avatar.py`).
+- Titres superposés corrigés (plaque du club de Nice, tampon RÉTABLI).
+- Leçons : (1) un commentaire ajouté en fin de ligne JS avait avalé l'instruction suivante (le véhicule ne
+  disparaissait plus) : toujours aller à la ligne après un commentaire `//` ; (2) une animation qui démarre au repère
+  de la dernière phrase d'un plan finit trop tard (le modèle ajoute 0,5 s) : avancer le repère ; (3) rendre en
+  morceaux : ce qui n'attend pas d'images tourne pendant que JARVIS génère, le reste est rendu à l'arrivée.
+
+### 18/12/2026 (nuit) · Erreur : la v2 de l'épisode 1 cachée sous la v1 dans la Médiathèque
+- Corentin a rechargé l'app et voyait encore l'ancienne vidéo : la Médiathèque trie par `ordre` décroissant, et la v2
+  avait reçu un `ordre` plus petit que la v1. Réparé (v2 en tête, v1 renommée « ancienne version, remplacée par la v2 »).
+- Règle (demandée par Corentin) : une nouvelle version prend l'`ordre` le plus grand, l'ancienne est renommée et
+  descend, la fiche de l'épisode pointe sur la nouvelle, et on vérifie l'ordre réel (db_list) avant d'annoncer.
+  Détail dans `studio-watw/app/LISEZ-MOI.md`.
 
 ### 18/12/2026 — Prime Time partout, famille Combat de cartes : le combat se couche
 - Corentin a répondu « ne pas y toucher », puis s'est ravisé : le combat de cartes passe à l'horizontale. Maquette faite **sur

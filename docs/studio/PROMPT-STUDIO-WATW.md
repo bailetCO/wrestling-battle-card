@@ -109,9 +109,13 @@ Questions à me poser en QCM avant de construire, chacune avec ta recommandation
 
 - **Vie privée :** les coéquipiers étaient mineurs.
   - Jamais de prénom ni de nom : le carnet contient des prénoms, ne jamais les publier.
+    Correction de Corentin (16/12/2026) : les coéquipiers, David Muller et la famille de Corentin peuvent être nommés
+    après l'accord écrit de chacun (tableau des accords de l'app Studio WATW) ; le couple de l'équipe jamais ; le passage
+    du carnet sur la famille d'un coéquipier jamais. Sans accord écrit : « un coéquipier ».
   - Visages toujours redessinés.
   - Le passage « famille » du carnet ne se publie jamais.
-  - Demander l'accord des personnes avant de parler d'elles nommément. Seul François Lassuye peut être nommé.
+  - Demander l'accord des personnes avant de parler d'elles nommément. Seul François Lassuye peut être nommé
+    (élargi le 16/12/2026 : voir la correction ci-dessus).
 - **Droits :**
   - les images du documentaire appartiennent à François Lassuye et Titouan Yhuel, et les photos Facebook sont
     parfois prises par d'autres : vérifier avant d'utiliser ;

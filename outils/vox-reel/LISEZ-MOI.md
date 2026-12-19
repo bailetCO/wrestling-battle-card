@@ -100,3 +100,37 @@ pour faire tomber les images et les sous-titres pile sur les mots.
    phrase par le narrateur puis changer le timbre (vidIQ `change_voice`) : l'accent français reste.
 4. Bruitages : bibliothèque Epidemic (recherche par Higgsfield), coupés court avec ffmpeg.
 5. Plan (`plans/xxx.js`), images de contrôle (`images.cjs`), rendu (`rendu.cjs`), mixage (`mixage.py`), assemblage ffmpeg.
+
+## Format horizontal YouTube (16:9) — décembre 2026
+
+- `modele-vox-169.html` : même modèle en 1920×1080 (titres en haut à gauche, photo centrée sous le titre, option `x`
+  pour placer une photo, `tamponX`). Rendu : `VOX_W=1920 VOX_H=1080 node rendu.cjs "<url>" <dossier>` (idem `images.cjs`).
+- Nouveau type de plan `schema` : une fiche blanche avec un dessin SVG (`svg`, repère 1600×760) qui se trace tout seul.
+  Classes : `tr` (trait qui se dessine ; `r`, `v`, `b`, `j` = rouge, vert, bleu, jaune), `plein` (forme pleine),
+  `text` (titre), `text.m` (écriture à la main rouge), `text.mo` (machine). `data-a="2.5"` = instant d'apparition
+  (s après le début du plan) ; `traceD` = durée sur laquelle les traits s'enchaînent ; `entete` = petite ligne en haut.
+- `caler.py voix.m4a <n° de bloc> TEXTE-A-LIRE.txt` : donne l'instant de début de chaque phrase d'un bloc, calé sur les
+  pauses de la voix (sans transcription automatique). À affiner à l'écoute.
+- Exemple : `studio-watw/episodes/hs-luttes-du-monde/montage/ch02-turquie.js` (+ `-sons.json`).
+
+## Format vertical avec le modèle 16:9 (17/12/2026)
+`modele-vox-169.html` sait aussi faire du 9:16 : `format: 'vertical'` dans le plan (1080×1920 ; rendu avec
+`VOX_W=1080 VOX_H=1920`, valeurs par défaut de `rendu.cjs`). Titres, sous-titres, tampons et plaques sont replacés pour
+laisser libres le haut et le bas de l'écran (interface des Shorts / Reels / TikTok). Option `glisse: [x0, x1]` :
+panoramique horizontal dans l'image (utile pour parcourir une illustration 16:9 dans un cadre vertical).
+Sans `format`, rien ne change (hors-série vérifié au pixel près). Les courts du Studio WATW sont fabriqués par
+`studio-watw/modeles/court/court.py`, qui écrit le plan à partir d'une recette.
+
+## Ajouts du 18/12/2026 (épisode 1 du Studio WATW)
+- Dans un `schema`, des images : `<image href="file://…png" x y width height data-a="2.5"/>` (fond transparent) ;
+  classe `pop` = apparaît en gonflant puis se pose ; classe `chute` = tombe d'en haut et rebondit ; classe `gris` =
+  grisée (une médaille pas encore gagnée). Les classes `pop` et `chute` marchent aussi sur `text` et `rect`.
+- Dans un `vol`, `icone: 'chemin/vers/image.png'` (et `iconeL`, largeur en px) remplace l'avion : un minibus, un
+  ferry… L'image ne tourne pas ; elle se retourne quand le trajet va vers la gauche.
+- Dans un `vol` : l'icône s'efface quand l'étiquette d'arrivée apparaît ; `arcBas: true` fait creuser le trajet vers le bas
+  (un bateau qui passe par la mer au lieu de survoler la terre).
+- `perso` (sur n'importe quel plan) : un personnage détouré posé sur le plan, façon PNGtuber. `{poses: [[image, t], …],
+  cote: 'droite'|'gauche', x, bas, h, a, env}` : les poses changent aux temps t (en s depuis le début du plan) avec un
+  petit écrasement-étirement ; contour blanc d'autocollant et ombre ; entrée par le bas qui rebondit ; `env` = volume de
+  la voix à 30 i/s (0 à 1) pour un léger rebond quand il parle ; respiration et balancement. Utilisé pour l'avatar de
+  Coco (Studio WATW), qu'on ne fait plus parler après sa première phrase.
