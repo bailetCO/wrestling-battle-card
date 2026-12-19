@@ -692,8 +692,9 @@ export function ecranSaison() {
         ${!finie ? `<a class="${etatCarriere === 'en-cours' ? 'principal' : 'secondaire'} lien-bouton" href="#arene">Aller à la Carrière</a>` : ''}</div></li>`);
   const lignes = lignesPaliers.join('');
   app.innerHTML = `
-    <main class="sous-menu">
+    <main class="sous-menu saison-ecran">
       ${enTete(`Saison ${num}`, saisonFinie(S.collection) ? 'Saison terminée !' : `Palier ${cours + 1} sur ${nbPaliers(S.collection)} · ${PALIERS[cours].nom}`)}
+      <div class="saison-cote">
       ${lienBoite()}
       ${saisonFinie(S.collection) ? `<section class="bloc saison-ouverte"><h2>Saison ${num} terminée ${icone('tournois')}</h2>
         <p>${S.collection.saison.terminees} saison${S.collection.saison.terminees > 1 ? 's' : ''} terminée${S.collection.saison.terminees > 1 ? 's' : ''} au total. La saison ${num + 1} ${saisonOlympique(num + 1) ? 'se termine aux Jeux' : 'se termine aux championnats du monde (les Jeux reviennent tous les 4 ans)'}.</p>
@@ -701,6 +702,7 @@ export function ecranSaison() {
         <button class="principal" data-nouvelle-saison>Commencer la saison ${num + 1}</button>
         <button class="lien" data-scene="${olympique ? 's6' : 's6b'}">${icone('chat')} Revoir la scène finale</button></section>` : ''}
       <section class="bloc"><p class="note">${olympique ? 'Saison des Jeux : elle se termine aux Jeux' : 'Cette saison se termine aux championnats du monde'}. Fin de saison : ${olympique ? R_.saison.cartesFinSaisonJO : R_.saison.cartesFinSaison} cartes Champion du Monde (au hasard : des exemplaires d'une même carte, ou des cartes différentes).</p></section>
+      </div>
       <ol class="etapes-histoire route-saison">${lignes}</ol>
     </main>`;
   activerReflets(app);
