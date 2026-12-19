@@ -82,3 +82,21 @@ test('famille Compte et aide : statistiques et badges en panneaux, Règles droit
   assert.match(css, /\.pt-ancien \.rp \{ transform: none; border-radius: 4px;/);
   assert.match(css, /\.pt-ancien \.db-texte \{ border-radius: 4px; background: var\(--pt-panneau\);/);
 });
+
+test('retours du 18/12 : Fusion — un filtre cache vraiment les cartes ; Collection — Mon équipe derrière un lien', () => {
+  assert.match(lire('page/prime-time.css'), /\.fusion-ligne\[hidden\] \{ display: none; \}/);
+  const c = lire('page/ecrans/collection.ts');
+  assert.match(c, /data-voir-equipe/);
+  assert.match(c, /!horsMonde\(\) \|\| utilisation \|\| voirEquipe \? blocMonEquipe\(collectionOuverte, utilisation\) : ''/);
+});
+
+test('combat couché sur une page : bouton coupé en deux (base / ★ Spéciale), plus de question cachée derrière le combat', () => {
+  const c = lire('page/ecrans/combat.ts');
+  assert.match(c, /<div class="action-duo fam-\$\{f\}">\$\{base\}/);
+  assert.match(c, /data-direct="1" data-speciale="1"/);
+  assert.match(c, /if \(b\.dataset\.direct === '1' && c\.action !== 'lutte' && c\.action !== 'souffle'\)/);
+  const css = lire('page/prime-time.css');
+  assert.match(css, /body \.combat \.grille > \.action-duo \{ grid-column: 1 \/ -1; \}/);
+  assert.match(css, /\.choix-spe \{ z-index: 60; \}/);
+  assert.match(css, /body \.combat\.pt-combat-couche \.tableau \.centre \{ height: 46px;/);
+});

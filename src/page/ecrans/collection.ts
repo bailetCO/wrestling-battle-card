@@ -527,6 +527,10 @@ window.addEventListener('hashchange', () => { echangeEquipe = null; utilisation 
 // de la collection (hors équipe et coach) ne montre que deux boutons sous elle ; « Utiliser » passe en mode
 // « Sélectionne une carte à remplacer » (l'équipe et le coach bougent, la carte choisie en bas de l'écran).
 let utilisation: string | null = null;
+// Retour de Corentin (18/12/2026) : « Ma collection » n'affiche que la collection ; Mon équipe (coach et 5 places du Tournoi
+// par équipe) passe derrière le lien « Mon équipe ▸ » de l'en-tête. Dans le monde et le Hall, rien ne change.
+let voirEquipe = false;
+const horsMonde = () => typeof document !== 'undefined' && !document.body.classList.contains('dans-monde') && !document.body.classList.contains('dans-hall');
 function fermerChoixCarte() {
   document.querySelectorAll('.choix-carte').forEach((x) => x.remove());
   document.querySelectorAll('.mini-carte.carte-choisie').forEach((x) => x.classList.remove('carte-choisie'));
@@ -643,7 +647,8 @@ export function ecranCollection() {
   app.innerHTML = `
     <main class="galerie">
       ${enTete('Collection', compteur())}
-      ${blocMonEquipe(collectionOuverte, utilisation)}
+      ${horsMonde() && !utilisation ? `<button type="button" class="lien-equipe" data-voir-equipe aria-expanded="${voirEquipe}">${voirEquipe ? 'Masquer mon équipe' : 'Mon équipe ▸'}</button>` : ''}
+      ${!horsMonde() || utilisation || voirEquipe ? blocMonEquipe(collectionOuverte, utilisation) : ''}
       ${collectionOuverte && !utilisation ? `<p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
       ${onglets}
       ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}
@@ -706,6 +711,7 @@ export function ecranCollection() {
     ongletSerie = 'noel';
     ecranCollection();
   });
+  app.querySelector('[data-voir-equipe]')?.addEventListener('click', () => { voirEquipe = !voirEquipe; ecranCollection(); });
   app.querySelectorAll<HTMLButtonElement>('[data-tri]').forEach((b) =>
     b.addEventListener('click', () => {
       S.collection.tri = b.dataset.tri as TriCollection;
