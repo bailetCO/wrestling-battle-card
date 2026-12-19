@@ -330,6 +330,7 @@ function pauseDuMonde() {
   const ici = enCours?.etat().lieu ?? idLieu;
   return {
     mode: lieuDuNexus(ici) ? 'Nexus WBC' : 'Aventure',
+    horsCombat: true, // « Réglages » : « Tous les réglages » (l'écran #reglages), puis ceux du monde (19/12/2026)
     reglages: [
       { nom: 'Caméra', faire: () => agir({ nom: '', action: 'vue', arg: 'camera' }, '') },
       { nom: 'Forme et style du monde', faire: () => agir({ nom: '', action: 'vue', arg: 'monde' }, '') },

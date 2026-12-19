@@ -526,6 +526,22 @@ et du Hall (Or & Émail).
   chaque écran testé sur 932×430, 667×375 et téléphone debout. Les tailles se règlent sur le <main> (container-type : size).
 - Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
 
+### L'écran Réglages (`#reglages`, 19/12/2026, maquette validée par Corentin)
+Maquette : https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5 (section 4). Couché, en-tête « ‹ Retour » et « RÉGLAGES ».
+Le même écran depuis Mon profil (rubrique Réglages : un lien), le lien « Réglages » du menu principal et la Pause hors combat
+(dans le monde, « Tous les réglages » en tête du panneau, puis ceux du monde ; en combat, le panneau du combat ne change pas).
+- **Trois colonnes** (17 % / 30 % / le reste, 8 px d'écart). À gauche, **5 onglets** empilés : Son · Affichage · Jeu ·
+  Compte · Prises (Barlow 17 px ; l'onglet ouvert en blanc, texte encre ; les autres en panneau clair, texte doux).
+- **Son, Affichage, Jeu, Compte** : un panneau sur les deux autres colonnes, les réglages en lignes de 48 px sur deux colonnes
+  (panneau clair, coins 4 px). **Interrupteur** : éteint, piste panneau et rond gris ; allumé, piste blanche et rond encre
+  (pas d'orange : il reste au seul bouton d'action). Une phrase d'aide (11 px, gris) se met à côté de sa ligne.
+- **Prises** (le glossaire du combat de cartes) : au milieu la liste, **seule zone qui défile**, rangée par famille (petite
+  étiquette grise : Attaques, Défenses, Contres, Feintes, Hors famille), chaque prise sur une ligne de 40 px avec son coût
+  (« −4 », gris, chiffres tabulaires) ; la prise choisie porte un trait orange de 3 px à gauche. À droite la **fiche** sur
+  l'illustration de l'entraînement (`ui/fonds/entrainement.webp`) assombrie : nom (Barlow 22-30 px), étiquette orange
+  « Famille · N points », un tableau (coût, elle bat, battue par), son caractère (11-11,5 px, gris doux), puis le bouton
+  orange pleine largeur « ▶ Essayer » et, dessous, ce qu'il ouvre (10,5 px, gris).
+
 ### La gélule « Admin » (18/12/2026, choix de Corentin)
 Pour l'administrateur seul, dans l'en-tête du menu, à gauche de JARVIS : même gélule que JARVIS (panneau, 44 px) avec un
 bord orange de 2 px, « ADMIN » (Barlow) et « Tableau de bord » en petit ; elle devient « N photos à vérifier » avec une

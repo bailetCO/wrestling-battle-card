@@ -27,6 +27,9 @@ export interface OptionsPause {
   sortie?: ChoixPause;
   /** Ce que le mode doit arrêter avant le menu principal (le duel en ligne prévient l'adversaire…). */
   avantMenu?: () => void;
+  /** Hors combat (le monde, le Hall) : « Réglages » mène à l'écran Réglages (#reglages, 19/12/2026) ; un mode qui a ses
+   * propres réglages les garde dans le panneau, sous « Tous les réglages ». Absent (un combat) : le panneau du combat. */
+  horsCombat?: boolean;
 }
 
 let ouverte: { el: HTMLElement; o: OptionsPause } | null = null;
@@ -44,8 +47,8 @@ export function fermerPause(reprendre = false): void {
 }
 const clavier = (e: KeyboardEvent) => { if (e.key === 'Escape') { jouer('clic'); fermerPause(true); } };
 
-/** Les réglages seuls (lien « Réglages » du menu principal) : le même panneau, « ‹ Retour » le referme. */
-export function ouvrirReglages(reglages: ChoixPause[] = []): void { ouvrirPause({ mode: REGLES.primeTime.textes.reglages, reglages }, true); }
+/** L'écran Réglages en onglets (#reglages, Corentin, 19/12/2026) : la Pause se ferme, l'écran s'ouvre. */
+export function ouvrirEcranReglages(): void { fermerPause(false); location.hash = REGLES.primeTime.reglagesEcran.adresse; }
 
 /** Ouvre la Pause du mode. Une Pause déjà ouverte est remplacée (jamais deux à la fois). */
 export function ouvrirPause(o: OptionsPause, reglagesSeuls = false): void {
@@ -78,7 +81,12 @@ function dessinerAccueil(el: HTMLElement, o: OptionsPause): void {
   </div>`;
   const choix = (q: string) => el.querySelector<HTMLElement>(`[data-pause="${q}"]`);
   choix('reprendre')!.addEventListener('click', () => { jouer('clic'); fermerPause(true); });
-  choix('reglages')!.addEventListener('click', () => { jouer('clic'); dessinerReglages(el, o); });
+  choix('reglages')!.addEventListener('click', () => {
+    jouer('clic');
+    // Hors combat : l'écran Réglages (les réglages du mode, s'il en a, restent dans le panneau sous « Tous les réglages »).
+    if (o.horsCombat && !o.reglages?.length) return ouvrirEcranReglages();
+    dessinerReglages(el, o);
+  });
   choix('menu')!.addEventListener('click', () => {
     jouer('clic');
     fermerPause(false);
@@ -97,7 +105,7 @@ function dessinerReglages(el: HTMLElement, o: OptionsPause, seuls = false): void
     { nom: T.notifications, faire: commun(() => fenetreNotifications()) },
     ...(versionApercu ? [] : [{ nom: T.compte, faire: commun(() => fenetreCompte()) }]),
   ];
-  const tous = [...communs, ...(o.reglages ?? [])];
+  const tous = o.horsCombat ? [{ nom: REGLES.primeTime.reglagesEcran.tous, faire: ouvrirEcranReglages }, ...(o.reglages ?? [])] : [...communs, ...(o.reglages ?? [])];
   el.innerHTML = `<div class="pt-pause-panneau">${seuls ? haut({ mode: T.reglages }) : haut(o, T.reglages)}
     <div class="pt-liste">${tous.map((c, i) => `<button type="button" data-reglage="${i}">${echap(c.nom)}</button>`).join('')}</div>
     <button type="button" class="pt-retour" data-pause="retour">${echap(T.retour)}</button>

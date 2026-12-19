@@ -78,7 +78,7 @@ test('écrans : l\'hôte verrouille son invitation avant l\'ordinateur ou la fil
   const fen = readFileSync('src/page/ecrans/invitations-classe.ts', 'utf8');
   assert.match(fen, /Un autre lutteur a été plus rapide/);
   assert.match(fen, /if \(!ok\) return perdue\(\);/);
-  assert.match(readFileSync('src/page/ecrans/profil.ts', 'utf8'), /data-pf-invitations/);
+  assert.match(readFileSync('src/page/ecrans/reglages.ts', 'utf8'), /data-rg-invitations/); // l'écran Réglages (19/12/2026)
 });
 
 test('écran de la recherche : 5 illustrations qui défilent (2 de Quentin, 3 de Corentin avec chaussures Nemea), fichiers présents', async () => {
