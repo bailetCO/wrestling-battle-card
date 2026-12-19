@@ -105,6 +105,19 @@ Questions à me poser en QCM avant de construire, chacune avec ta recommandation
   l'interface dépose une demande, une session l'exécute, puis le résultat revient dans la médiathèque.
 - **Quel style pour l'interface ?** « Or & Émail » du jeu (`docs/studio/GUIDE-DE-STYLE.md`), ou papier crème façon Vox.
 
+## Après une publication : le lien dans le jeu (Corentin, 19/12/2026)
+
+Chaque fiche des **Luttes du monde** du jeu (`#luttes`) montre les épisodes WATW de sa lutte. Quand un épisode (ou un court,
+un carrousel) est publié :
+1. noter ses liens publics dans l'app Studio WATW (champ `reseaux` de l'épisode : YouTube, Instagram, TikTok) ;
+2. dans le dépôt du jeu, `src/moteur/config.ts`, `REGLES.primeTime.luttes.liste` : sur la lutte concernée, remplir
+   `episodes.long` (YouTube), `episodes.court` (Reels, TikTok ou Shorts), `episodes.carrousel` (Instagram), et ajouter
+   l'identifiant de l'épisode de l'app dans `episodes.watw` (ex. `['e06']` pour le sumo). Un épisode sans lutte (e01, le
+   départ) va dans `watwSansLutte`. Seules les adresses https YouTube, Instagram et TikTok passent le test ;
+3. une demande de fusion, comme d'habitude. Les joueurs voient « Nouvel épisode » sur la carte de la lutte.
+Corentin peut aussi le demander dans n'importe quelle discussion (« sumo, épisode long : <lien> »). Filet de sécurité : chaque
+soir, une tâche planifiée compare l'app et le jeu et le prévient d'un épisode publié sans lien ; JARVIS le signale aussi.
+
 ## Règles à respecter
 
 - **Vie privée :** les coéquipiers étaient mineurs.

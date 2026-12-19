@@ -5318,6 +5318,13 @@ export const REGLES = {
       episode: { long: 'L’épisode du pays', court: 'Le format court', carrousel: 'Le carrousel' },
       plateformes: { long: 'YouTube · épisode long', court: 'Reels · TikTok · Shorts', carrousel: 'Instagram' },
       bientotEpisode: 'Bientôt',
+      // Les épisodes WATW (Corentin, QCM du 19/12/2026) : le documentaire du tour du monde sur toutes les fiches en attendant les
+      // épisodes ; chaque lien publié s'ajoute à sa lutte (`episodes`, avec `watw` : les identifiants des épisodes de l'app Studio
+      // WATW, e01…e12, hs). Un épisode publié qui n'est lié à aucune lutte va dans `watwSansLutte`. Seules les adresses YouTube,
+      // Instagram et TikTok sont acceptées (test). Le soir, une vérification prévient Corentin d'un épisode publié sans lien ici.
+      documentaire: { titre: 'Le documentaire du tour du monde', lien: 'https://youtu.be/Ruu88ldgno4', sous: 'YouTube · le film du voyage' },
+      nouvelEpisode: 'Nouvel épisode',
+      watwSansLutte: [] as readonly string[],
       liste: [
         { id: 'olympique', nom: 'Lutte olympique', pays: 'Le monde entier', acces: 'jeu', mode: 'tapis', ou: '', fond: 'prime-time/carte-tapis-libre',
           gagne: 'Le tombé, ou le plus de points à la fin du combat', jeu: 'Le Tapis Libre : debout, transitions, sol' },
@@ -5345,7 +5352,7 @@ export const REGLES = {
           gagne: 'Une projection, au rythme de la musique', jeu: 'Prise à la veste, des musiciens donnent la cadence' },
       ] as readonly { id: string; nom: string; pays: string; acces: 'jeu' | 'depart' | 'aventure'; mode?: 'tapis' | 'plage'; ou: string; fond?: string; gagne: string; jeu: string;
         /** Le déblocage (19/12/2026) : la division atteinte au classé sur le tapis, ou la quête du mode histoire (id et titre). */
-        classe?: string; histoire?: string; quete?: string; episodes?: { long?: string; court?: string; carrousel?: string } }[],
+        classe?: string; histoire?: string; quete?: string; episodes?: { long?: string; court?: string; carrousel?: string; watw?: readonly string[] } }[],
     },
     // La Pause, la même dans tous les modes (guide § 10).
     pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },

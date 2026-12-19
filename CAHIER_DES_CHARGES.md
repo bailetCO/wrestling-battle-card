@@ -3470,6 +3470,12 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   qui mène à sa fiche ; « Nouveau » sur sa carte tant que sa fiche n'a pas été ouverte. Débloquée, une lutte passe « Bientôt
   jouable » jusqu'à ce que son combat existe. Fiche d'une lutte fermée : les deux chemins, et les liens « Classé sur le tapis »
   et « Mode histoire ».
+- **Épisodes WATW sur les fiches (Corentin, QCM du 19/12/2026, 0.137.1).** Chaque fiche de lutte montre d'abord le documentaire du
+  tour du monde (YouTube), puis l'épisode du pays, le format court et le carrousel quand ils sont publiés (`episodes` de la lutte,
+  avec `watw` : les identifiants des épisodes de l'app Studio WATW ; un épisode sans lutte dans `watwSansLutte`). Adresses
+  acceptées : https YouTube, Instagram, TikTok (test). « Nouvel épisode » sur la carte d'une lutte tant que ses liens n'ont pas
+  été vus sur sa fiche (sauvegarde : `episodesVus`). Les liens s'ajoutent par la discussion WATW ou sur demande ; filet de
+  sécurité : une tâche planifiée chaque soir (21 h 13) prévient Corentin d'un épisode publié sans lien, et JARVIS le signale.
   - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
     de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
     fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que
