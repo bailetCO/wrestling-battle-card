@@ -1535,3 +1535,37 @@ main.tl .tl-licence .tag-club { font-size: .7em; margin-right: 4px; }
 .pt-ancien.club-ecran .club-gauche > .bloc:has(.club-niveau) { box-shadow: inset 4px 0 0 var(--club-1), inset 0 -3px 0 var(--club-2); }
 .pt-ancien.club-ecran > .club-lutteurs { box-shadow: inset 0 3px 0 var(--club-1); }
 .pt-ancien.club-ecran .club-niveau .jauge-club i { background: var(--club-1); }
+
+/* La carte de fin de combat sur une page (19/12/2026) : le résultat à gauche, les gains au milieu, les progrès (les prochaines
+   récompenses) à droite, Menu / Continuer / Rejouer en bas ; le combat tour par tour s'ouvre dans une fenêtre. */
+.pt-menu.pt-ancien.fin-une-page { container-type: size; grid-template-columns: minmax(0, 32%) minmax(0, 1fr) minmax(0, 30%); grid-template-rows: minmax(0, 1fr) auto;
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.fin-une-page > * { margin: 0; min-height: 0; }
+.pt-ancien.fin-une-page > .verdict { grid-column: 1; grid-row: 1; overflow-y: auto; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 10px; border-radius: 6px; }
+.pt-ancien.fin-une-page > .verdict .fin-ruban { margin: 0; font-size: clamp(18px, 4.6cqh, 26px); text-align: center; }
+.pt-ancien.fin-une-page > .verdict .verdict-scene { display: flex; align-items: end; justify-content: center; gap: 6px; max-height: 42cqh; }
+.pt-ancien.fin-une-page > .verdict .verdict-carte { width: min(120px, 22cqh); }
+.pt-ancien.fin-une-page > .verdict .verdict-arbitre { height: min(150px, 30cqh); width: auto; }
+.pt-ancien.fin-une-page > .verdict :is(.score-fin) { transform: scale(.82); margin: -4px 0; }
+.pt-ancien.fin-une-page > .verdict :is(.hist, .sf-mention, .rival-fin) { margin: 0; font-size: 11px; text-align: center; }
+.pt-ancien.fin-une-page > .verdict .fin-encouragement { font-size: 11px; }
+.pt-ancien.fin-une-page > .fin-gains { grid-column: 2; grid-row: 1; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.fin-une-page > .fin-gains > * { margin: 0; }
+.pt-ancien.fin-une-page > .progres-fin { grid-column: 3; grid-row: 1; overflow-y: auto; display: grid; align-content: start; gap: 6px; }
+.pt-ancien.fin-une-page > .progres-fin:only-of-type, .pt-ancien.fin-une-page:not(:has(.progres-fin)) > .fin-gains { grid-column: 2 / -1; }
+.pt-ancien.fin-une-page > .fin-boutons { grid-column: 1 / -1; grid-row: 2; position: static; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0; background: none; box-shadow: none; }
+.pt-ancien.fin-une-page > .fin-boutons > * { margin: 0; min-height: 46px; flex: 1 1 0; }
+.pt-ancien.fin-une-page > .fin-boutons > .fin-menu { order: 1; flex: 0 1 18%; }
+.pt-ancien.fin-une-page > .fin-boutons > [data-changer] { order: 2; }
+.pt-ancien.fin-une-page > .fin-boutons > :is(.principal, .partage) { order: 3; }
+.pt-ancien.fin-une-page > .fin-boutons > .principal { flex: 1.4 1 0; }
+.pt-ancien.fin-une-page > .fin-boutons > .fin-journal-bouton { order: 4; flex: 0 0 auto; min-height: 0; font-size: 12px; }
+.pt-ancien.fin-une-page > .journal { display: none; }
+.fin-journal { max-height: 60vh; overflow-y: auto; text-align: left; }
+.pt-ancien.fin-une-page > .verdict { align-content: safe center; }
+@container (max-width: 760px) {
+  .pt-ancien.fin-une-page { grid-template-columns: minmax(0, 34%) minmax(0, 1fr) minmax(0, 30%); column-gap: 8px; }
+  .pt-ancien.fin-une-page > .verdict .fin-encouragement { display: none; }
+  .pt-ancien.fin-une-page > .verdict .verdict-arbitre { display: none; }
+  .pt-ancien.fin-une-page > .fin-boutons > * { min-height: 40px; }
+}

@@ -167,3 +167,13 @@ test('une page, lot 4 : Fusion, Club, Saison, Social, Profil en rubriques, Règl
   assert.match(pf, /data-pf-rub=/);
   assert.match(lire('page/ecrans/tutoriel.ts'), /data-regles-detail/);
 });
+
+test('fin de combat sur une page : résultat, gains, progrès, Menu / Continuer / Rejouer, tour par tour en fenêtre', () => {
+  const css = lire('page/prime-time.css');
+  assert.match(css, /\.pt-menu\.pt-ancien\.fin-une-page \{ container-type: size; grid-template-columns: minmax\(0, 32%\) minmax\(0, 1fr\) minmax\(0, 30%\);/);
+  const f = lire('page/ecrans/fin.ts');
+  assert.match(f, /<main class="fin fin-une-page">/);
+  assert.match(f, /<div class="fin-gains">/);
+  assert.match(f, /data-journal/);
+  assert.match(f, /echap\(FIN\.rejouer\)/);
+});

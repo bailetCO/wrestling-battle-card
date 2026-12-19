@@ -53,6 +53,7 @@ import { combatEnLigneClassement, ecranFin } from './fin';
 import { arreterChrono, chrono } from './chrono';
 import { gagnerTout, outilsTestVisibles } from '../test';
 import { chargementAvantCombat } from '../chargement';
+import { montrerAvantMatch } from './avant-match';
 import { finCombatTournoi } from './tournois';
 import { combatNoelEnCours, etapeCombatNoel } from './tournoi-noel';
 import { combatChampionnatEnCours, etapeCombatChampionnat } from './championnat';
@@ -1842,6 +1843,7 @@ export function lancer(idHumain: string, idOrdi: string, graine: number, rapide 
     S.recompenseDonnee = true; // partie d'essai : ni progression, ni quête ; un booster si elle est gagnée (voir ecranFin)
     S.messageSolo = '';
   }
-  if (!essai) chargementAvantCombat(); // écran de chargement juste avant le combat (29/11/2026)
+  // La fiche de l'adversaire (19/12/2026) à la place de l'écran de chargement, quand le combat en a une.
+  if (!essai && !montrerAvantMatch(auto)) chargementAvantCombat(); // écran de chargement juste avant le combat (29/11/2026)
   demarrer(auto);
 }

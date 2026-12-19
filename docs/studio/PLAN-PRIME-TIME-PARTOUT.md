@@ -224,3 +224,9 @@ gauche aux Jeux), Social (onglets à gauche, blocs en deux colonnes), Challenges
 chiffres, Mes réactions, Compte, Réglages, Plus), Règles (détail dans une fenêtre). **Refonte « une page » terminée le
 19/12/2026.** Mon lutteur : étape 5 (célébrations, #302) et étape 6 (piste, boutique de la semaine, fin du pass) faites le 19/12 ; étape 7 (profil, tag et couleurs de Mon Club ; la carte Personnage dans l'onglet Profil) faite le 19/12. Reste l'étape 4 (teint et couleurs du lutteur 3D), en attente de meilleurs modèles.
 
+
+
+**Tapis Libre à deux (Corentin, 19/12/2026, QCM)** : ouvert à tous dès la fusion, rien de compté pendant l'essai, chacun avec son
+lutteur de Mon lutteur (tenue ou skin, tag de Mon Club, célébration). **Codé par la discussion Tapis Libre** (plan transmis :
+moteur à deux sur le modèle de tapis-ligne.ts et duel-ligne.ts, puis la salle à 5 lettres). Cette discussion fera ensuite le
+branchement des entrées en ligne (plan B) et des quêtes liées.

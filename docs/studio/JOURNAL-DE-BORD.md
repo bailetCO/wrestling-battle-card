@@ -1832,3 +1832,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   publiées (le soir), le classement réessaie sans le tag : rien ne casse, le tag apparaît chez les autres après la publication.
 - **À vérifier sur iPhone** : l'aperçu 3D de Mon lutteur paraît parfois couché ou en plein saut sur les photos du robot
   (rendu logiciel) : à regarder en vrai.
+
+### 19/12/2026 — Ajouts Prime Time, paire 1 : fin de combat et fiche d'avant-match
+- **Organisation** : deux chantiers en parallèle sans conflit. Un sous-agent (copie séparée du dépôt) a fait la fiche
+  d'avant-match dans ses propres fichiers (src/moteur/avant-match.ts, src/page/ecrans/avant-match.ts, src/page/avant-match.css,
+  un bloc `avantMatch` à un endroit précis de config.ts, une ligne dans combat.ts et amis.ts) ; pendant ce temps, la fin de
+  combat ici (fin.ts, prime-time.css). Fusion sans conflit. À refaire : donner à l'agent des emplacements distincts dans config.ts.
+- **Astuce du sous-agent** : la fiche remplace l'écran de chargement des 3 s qui existait déjà ; le combat est prêt dessous.
+- **Pas couvert** : les duels de tournoi (tournois, Championnat, Noël) ne passent pas par `lancer()`.
