@@ -1807,3 +1807,9 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Appris** : un `sed -n` sur une variable vide attend l'entrée standard et bloque la commande : toujours vérifier que le
   fichier trouvé existe avant de le lire. `column-count` dans une zone de hauteur fixe déborde *de côté* : préférer une grille
   avec des cases qui s'étendent sur deux rangées. Le Profil, trop long (3 750 px), a été rangé en rubriques plutôt que serré.
+
+### 19/12/2026 — Mon lutteur, étape 5 : les célébrations
+- **Fait** : choisir sa célébration (ou « à tour de rôle ») et l'essayer en 3D. « Essayer » réutilise le lecteur de prises
+  (`lancerClip`, qui sait montrer un lutteur seul) plutôt que l'aperçu de Mon lutteur : les clips de victoire sont faits
+  pour le squelette des lutteurs 3D. `lancerClip` est désormais exporté par scene.ts (monde.js).
+- **Reste** : le branchement côté Tapis Libre (passer `S.collection.celebration` à `demarrerTapisLibre`), signalé à sa discussion.

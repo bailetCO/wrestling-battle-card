@@ -129,3 +129,18 @@ test('l’aperçu 3D est branché : module publié avec le monde, bascules, arr�
   assert.match(page, /tirerAleatoire\(liste, Math\.random\)/);
   assert.match(page, /if \(location\.hash !== L\.adresse\) arreterApercu\(\)/);
 });
+
+test('Mon lutteur, étape 5 : la célébration choisie est lue de la sauvegarde (sinon « à tour de rôle »)', async () => {
+  const { lireCelebration } = await import('../src/moteur/casier');
+  const { REGLES } = await import('../src/moteur/config');
+  const id = REGLES.primeTime.lutteur.celebrations[1].id;
+  assert.equal(lireCelebration(id), id);
+  assert.equal(lireCelebration('danse-inconnue'), undefined);
+  assert.equal(lireCelebration(42), undefined);
+  // Le Tapis Libre sait jouer chacune (src/monde/scene-tapis-libre.ts, VICTOIRES) et « Essayer » lit le même clip.
+  const scene = (await import('node:fs')).readFileSync('src/monde/scene-tapis-libre.ts', 'utf8');
+  for (const c of REGLES.primeTime.lutteur.celebrations) assert.ok(scene.includes(`'${c.id}'`), c.id);
+  const ecran = (await import('node:fs')).readFileSync('src/page/ecrans/lutteur.ts', 'utf8');
+  assert.match(ecran, /data-celebration="\$\{id\}"/);
+  assert.match(ecran, /m\.lancerClip\(hote, \{ attaquant: nom, calme: true \}\)/);
+});

@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.13';
+export const VERSION = '0.135.14';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.135.14',
+    date: '2026-12-19',
+    lignes: [
+      'Mon lutteur : choisis ta célébration (les poings serrés, le bras levé, l’appel au public, ou à tour de rôle).',
+      '« Essayer » : ton lutteur la joue en 3D, en boucle, avant de la choisir.',
+    ],
+  },
   {
     version: '0.135.13',
     date: '2026-12-19',

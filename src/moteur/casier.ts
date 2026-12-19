@@ -51,6 +51,11 @@ export const compteCasier = (objets: readonly ObjetCasier[]) => ({ gagnes: objet
 export const objetPorte = (objets: readonly ObjetCasier[]): ObjetCasier | undefined => objets.find((o) => o.etat === 'porte');
 
 /** Relecture de la sauvegarde : une liste d'identifiants « tenue-… » ou « skin-… », sans doublon, 60 au plus. */
+/** Étape 5 : la célébration choisie (une de REGLES.primeTime.lutteur.celebrations), sinon rien (« à tour de rôle »). */
+export function lireCelebration(x: unknown): string | undefined {
+  return typeof x === 'string' && REGLES.primeTime.lutteur.celebrations.some((c) => c.id === x) ? x : undefined;
+}
+
 export function lireFavorisCasier(x: unknown): string[] {
   if (!Array.isArray(x)) return [];
   return [...new Set(x.filter((v): v is string => typeof v === 'string' && /^(tenue|skin)-[a-z0-9-]{1,40}$/.test(v)))].slice(0, 60);

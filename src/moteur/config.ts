@@ -5035,6 +5035,10 @@ export const REGLES = {
         { id: 'victoire-appel', nom: 'L’appel au public', texte: 'Bras ouverts, tu fais lever la salle.' },
       ],
       bientotCelebrations: 'Elles jouent à la fin de tes victoires au Tapis Libre. Bientôt, tu choisiras la tienne et tu en gagneras d’autres.',
+      // Étape 5 (Corentin, 19/12/2026) : choisir sa célébration et l'essayer (côté Mon lutteur ; le Tapis Libre la jouera au bouton Provocation).
+      celebrationTour: { nom: 'À tour de rôle', texte: 'Chacune son tour, à chaque provocation.' },
+      essayer: 'Essayer', essaiTitre: 'Ta célébration', fermer: 'Fermer',
+      choixCelebrations: 'Choisis ta célébration et essaie-la : ton lutteur la jouera au Tapis Libre, au bouton Provocation. D’autres se gagneront bientôt.',
       niveau: 'Niveau',
       objets: 'objets',
       carte: 'Ma carte Personnage',
