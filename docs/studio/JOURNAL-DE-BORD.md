@@ -1750,3 +1750,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   mode histoire en chemin sur deux colonnes ; refonte « une page » de chaque écran ; Mon lutteur étape 5 côté Mon lutteur
   seulement (le branchement dans le Tapis Libre est demandé à sa discussion).
 
+### 19/12/2026 — Mode histoire en chemin
+- Maquette faite sur la vraie version de l'écran ; Corentin a corrigé le sens : le chemin part **en haut** à gauche et
+  descend (j'avais lu « de bas en haut »). **Leçon** : quand un sens de lecture est décrit, le dessiner en une ligne dans la
+  question (« 1 en haut à gauche → 2 → ↓ 3… ») avant de coder, plutôt que de choisir.
+

@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.135.5';
+export const VERSION = '0.135.6';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.135.6',
+    date: '2026-12-19',
+    lignes: [
+      'Mode histoire : tes quêtes en chemin, six par page, de la première à la dernière en suivant la flèche.',
+      'Touche une quête du chemin pour la voir en détail à droite, avec Darius.',
+    ],
+  },
   {
     version: '0.135.5',
     date: '2026-12-18',
