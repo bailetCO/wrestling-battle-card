@@ -1325,3 +1325,23 @@ body .combat .grille .action.conseil-coach::after { content: "Conseil"; position
   .pt-ancien.col-une-page .mon-equipe .eq-coach { grid-column: 1 / -1; }
   .pt-ancien.col-une-page .onglets-series button { min-height: 36px; font-size: 13px; }
 }
+
+/* Fusion (une page, 19/12/2026) : à gauche les prix, la recherche, les filtres et les fragments ; à droite la liste des cartes,
+   qui défile seule. */
+.pt-menu.pt-ancien.fusion-ecran { container-type: size; grid-template-columns: min(260px, 30%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.fusion-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.fusion-ecran > :is(.fu-cote, .fu-liste) { grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.fusion-ecran > .fu-cote { grid-column: 1; }
+.pt-ancien.fusion-ecran > .fu-liste { grid-column: 2; }
+.pt-ancien.fusion-ecran :is(.fu-cote, .fu-liste) > * { margin: 0; }
+.pt-ancien.fusion-ecran .fu-cote .pastilles { display: flex; flex-wrap: wrap; gap: 4px; }
+.pt-ancien.fusion-ecran .fu-cote .pastilles > * { font-size: 11px; }
+.pt-ancien.fusion-ecran .fu-cote .barre-filtres { display: grid; gap: 6px; }
+.pt-ancien.fusion-ecran .fu-cote .puces { display: flex; flex-wrap: wrap; gap: 4px; }
+.pt-ancien.fusion-ecran .fu-cote .puce { min-height: 34px; padding: 4px 9px; font-size: 12px; }
+.pt-ancien.fusion-ecran .fu-cote .fusion-recherche { min-height: 38px; }
+.pt-ancien.fusion-ecran .fu-cote .bloc { padding: 10px; }
+.pt-ancien.fusion-ecran .fu-liste .fusion-grille { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+.pt-ancien.fusion-ecran .fu-liste .fusion-ligne .petit-bouton { width: 100%; min-width: 0; white-space: normal; }
+.pt-ancien.fusion-ecran .fu-cote .pastilles > * { padding: 3px 8px; }
