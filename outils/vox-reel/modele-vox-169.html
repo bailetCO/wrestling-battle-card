@@ -42,6 +42,8 @@ html,body{width:var(--W,1920px);height:var(--H,1080px);overflow:hidden;backgroun
 .hl{position:relative;display:inline-block;z-index:0}
 .hl i{position:absolute;left:-10px;right:-10px;top:12%;bottom:4%;background:var(--jaune);z-index:-1;transform-origin:0 50%;mix-blend-mode:multiply;
  clip-path:polygon(0 6%,4% 0,97% 3%,100% 12%,99% 90%,95% 100%,3% 96%,0 88%)}
+.perso{position:absolute;transform-origin:50% 100%}
+.perso img{display:block;height:100%;filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 18px 22px rgba(0,0,0,.35))}
 .plaque{position:absolute;font:600 38px Mono;letter-spacing:2px;color:var(--papier);background:var(--encre);padding:12px 22px 10px;border-radius:4px;white-space:nowrap}
 .tampon{position:absolute;padding:12px 24px;border:7px double var(--rouge);border-radius:14px;color:var(--rouge);font:600 44px Mono;background:rgba(236,227,207,.0);letter-spacing:3px;text-align:center;text-transform:uppercase;line-height:1.05}
 .tampon small{display:block;font-size:24px;letter-spacing:6px;margin-top:6px}
@@ -146,6 +148,9 @@ for(const p of PLAN.plans){
    p.traits=[...p.el.querySelectorAll('.tr')].map(x=>{const L=x.getTotalLength?x.getTotalLength():500;x.style.strokeDasharray=L;x.style.strokeDashoffset=L;return [x,L]});
    p.morceaux=[...p.el.querySelectorAll('text,.plein,image,.pop,.chute')]}
  if(p.titre){p.ti=el(`<div class="titre" style="${p.titreY?`top:${p.titreY}px`:''}">${p.titre.map(l=>`<span class="l">${l.replace(/\[(.+?)\]/g,'<span class="hl"><i></i>$1</span>')}</span>`).join('')}</div>`)}
+ if(p.perso){const q=p.perso;   // avatar détouré posé sur le plan : poses qui changent, rebond à la voix (façon PNGtuber)
+  p.pe=el(`<div class="perso" style="${q.cote==='gauche'?'left':'right'}:${q.x??40}px;bottom:${q.bas??-30}px;height:${q.h||820}px"><img src="${src(q.poses[0][0])}"></div>`);
+  p.peD=p.pe.querySelector('.perso');p.peI=p.pe.querySelector('img');q.poses.forEach(x=>{const im=new Image();im.src=src(x[0])})}
  if(p.plaque){p.pl=el(`<div class="plaque" style="left:70px;top:${p.plaqueY||160}px">${p.plaque}</div>`)}
  if(p.tampon){const [tx,an]=p.tampon;p.ta=el(`<div class="tampon" style="right:${p.tamponX??70}px;top:${p.tamponY??((p.box?p.box.y:300)-50)}px;-webkit-mask-image:url(${encre});mask-image:url(${encre});mask-size:cover">${tx}<small>${an}</small></div>`);p.taEl=p.ta.querySelector('.tampon')}
  if(p.annot){const A=p.annot,cx=p.box.x+A.x*p.box.w,cy=p.box.y+A.y*p.box.h,rx=A.r*p.box.w,ry=A.r*p.box.w*.82;
@@ -234,8 +239,14 @@ window.render=function(t){
   const on=t>=p.a-0.001&&t<p.b, tl=t-p.a;
   const fin=p.reste?0:lin(t,p.b-.35,p.b);             // sortie (reste:true = pas de sortie)
   const vis=k=>{if(p[k]){p[k].style.opacity=on?1:0;p[k].style.display=on?'':'none'}};
-  ['el','ti','pl','ta','an','ci'].forEach(vis);
+  ['el','ti','pl','ta','an','ci','pe'].forEach(vis);
   if(!on)continue;
+  if(p.pe){const q=p.perso,e=lin(t,p.a+(q.a??.3),p.a+(q.a??.3)+.55);let k=0;q.poses.forEach((x,i)=>{if(tl>=x[1])k=i});
+   const u=src(q.poses[k][0]);if(p.peI.getAttribute('src')!==u)p.peI.setAttribute('src',u);
+   const ds=tl-q.poses[k][1],sq=k>0&&ds<.4?Math.sin(ds/.4*Math.PI*2)*(1-ds/.4)*.09:0;      // changement de pose : petit écrasement-étirement
+   const v=q.env?q.env[Math.min(q.env.length-1,Math.max(0,Math.floor(tl*FPS)))]:0;           // rebond à la voix (0 à 1)
+   const br=Math.sin(t*2.2)*.006, sw=Math.sin(t*.9)*.9;                                          // respiration et léger balancement
+   p.peD.style.transform=`translateY(${(1-depasse(e))*900-v*18+fin*900}px) rotate(${sw}deg) scale(${(1-sq*.6)*(1+br)},${(1+sq)*(1+br)+v*.018})`}
   // photo / citation : arrivée en glissant + rotation, léger zoom de l'image
   if(p.ph){const e=p.coupe?1:eo(entree(t,p.a,.45)),E=p.entree||'bas';
    let dx=0,dy=(1-e)*160+fin*-60,r=p.rot+(1-e)*6,sc=.94+.06*e;

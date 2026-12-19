@@ -129,3 +129,8 @@ Sans `format`, rien ne change (hors-série vérifié au pixel près). Les courts
   ferry… L'image ne tourne pas ; elle se retourne quand le trajet va vers la gauche.
 - Dans un `vol` : l'icône s'efface quand l'étiquette d'arrivée apparaît ; `arcBas: true` fait creuser le trajet vers le bas
   (un bateau qui passe par la mer au lieu de survoler la terre).
+- `perso` (sur n'importe quel plan) : un personnage détouré posé sur le plan, façon PNGtuber. `{poses: [[image, t], …],
+  cote: 'droite'|'gauche', x, bas, h, a, env}` : les poses changent aux temps t (en s depuis le début du plan) avec un
+  petit écrasement-étirement ; contour blanc d'autocollant et ombre ; entrée par le bas qui rebondit ; `env` = volume de
+  la voix à 30 i/s (0 à 1) pour un léger rebond quand il parle ; respiration et balancement. Utilisé pour l'avatar de
+  Coco (Studio WATW), qu'on ne fait plus parler après sa première phrase.
