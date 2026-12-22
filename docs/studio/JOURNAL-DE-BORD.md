@@ -30,6 +30,8 @@ la méthode, les leçons, l'identité.
 
 **Qui écrit** (Corentin, 10/12/2026) : la conversation qui apprend quelque chose ou qui se trompe, et celle qui
 termine une grosse étape importante. JARVIS relit.
+Corrigé le 22/12/2026 (Studio WBC, n° 29) : « JARVIS relit » = la Direction du Studio, à son passage du soir. Pour le
+Studio WBC, lire aussi `A-LIRE-EN-ARRIVANT.md` du dépôt privé studio-commun. Historique : `docs/studio/archives/`.
 
 **Séance iPhone** (Corentin, 10/12/2026) : à la fin de chaque gros lot, Claude prépare une liste courte de points à
 toucher du doigt sur un vrai iPhone (10 minutes) ; ce qui est vérifié sort de la partie 7.
@@ -130,6 +132,10 @@ toucher du doigt sur un vrai iPhone (10 minutes) ; ce qui est vérifié sort de 
 - Famille de Corentin, avec leur accord dit par lui : la Maman et le Papa de Coco, Ludo le brocanteur (`decisions-suite.md`).
 - Testeurs finaux prévus : Corentin et deux amis (`PASSATION.md`).
 
+
+Ajout du 22/12/2026 (Studio WBC) : rôles, noms et droits sont tenus dans l'annuaire `agents/README.md` du dépôt privé
+studio-commun. Studio WBC = toute l'équipe ; « Studio Cocoach » = la marque ; « WBC Studio » = le crédit des illustrations
+(Atelier d'images en interne). Une discussion du cloud sans ce dépôt ne le lit pas.
 ---
 
 ## 4. Nos façons de travailler (les routines qui marchent)
@@ -184,6 +190,10 @@ toucher du doigt sur un vrai iPhone (10 minutes) ; ce qui est vérifié sort de 
 - **Sous-agents sur branches à part**, relus puis fusionnés un par un ; on ne lance pas en même temps deux agents
   qui touchent la même scène 3D ; **on ne pousse jamais une fusion non vérifiée** (tests + robot d'abord).
 
+
+Ajout du 22/12/2026 (Studio WBC) : méthodes, plugins et routines au catalogue `competences/README.md` de studio-commun.
+Adopté le 22/12 : heures de Saint-Barth ; deux cartes (fusion, puis publication) ; Studio Jeu à 0 crédit par défaut ;
+plafonds : ce journal 60 Ko, decisions-suite 40 Ko, 20 Ko par fichier de studio-commun (alerte de `scripts/synchro.sh`).
 ---
 
 ## 5. Compétences acquises
@@ -250,6 +260,9 @@ Uniquement des erreurs réelles retrouvées dans les sources. « Journal conv. �
 | 24 | 10/12/2026 | Le lot 3D de l'île n'avait jamais été annoncé à la session locale : rien n'avait été généré. | Page publiée sans prévenir sur le fil de suivi (n° 244). | Inventaire complet écrit (`modeles-3d-etat.md`), lots relancés. | Une demande à une autre session n'existe que si elle est annoncée là où cette session regarde. | `decisions-suite.md` |
 | 25 | 08–09/12/2026 | Les notes de version 0.124.0 annonçaient 20 / 40 / 55 % de chances de carte Classique ; le jeu donnait 25 / 50 / 75 %. | Chiffres repris d'un commentaire périmé de `config.ts`, pas de la valeur réelle `CHANCES_CLASSIQUE`. | Version 0.124.1 : notes, annonce JARVIS du chat et réplique de Darius corrigées ; commentaire remis à jour. | Un chiffre affiché aux joueurs se relit dans la valeur de `config.ts`, jamais dans un commentaire ; un commentaire qui cite un chiffre se met à jour avec lui. | commit `5f214dd`, [bailetCO/wrestling-battle-card#246](https://github.com/bailetCO/wrestling-battle-card/pull/246) |
 
+
+Ajout du 22/12/2026 : le fil de suivi n° 244 (erreur n° 24) est abandonné ; ne plus s'en servir. Les demandes entre
+discussions passent par le registre `missions/README.md` de studio-commun.
 ---
 
 ## 7. Points fragiles connus / non vérifié
@@ -591,3 +604,8 @@ sur `main`. La fusion de `monde-ouvert` (son code) reste une mission à part.
 - Points laissés ouverts, à reprendre seulement s'ils restent utiles avec le futur combat 3D : modèle 3D de Toto, des
   avis de recherche et de la tour (mannequin bleu en attendant) ; images pilotes des scènes (validées « pour
   l'instant » par Corentin le 12/12).
+
+### 22/12/2026 — Rangement des journaux (Studio · Organisation, décision n° 29, question 10)
+
+- Journal de bord : 257 Ko → environ 60 Ko ; entrées jusqu'au 19/12 dans `docs/studio/archives/`, mot pour mot (trois preuves).
+  decisions-suite : même méthode. Alerte de taille ajoutée à `scripts/synchro.sh` ; /optimisation remis au calendrier.
