@@ -54,8 +54,15 @@ describe('Compteur de performances : branché dans le combat du Tapis Libre', ()
   it('l’écart brut est lu AVANT le plafond de 0,1 s', () => {
     assert.match(jeu, /brut = maintenant - dernier, dt = Math\.min\(0\.1, brut \/ 1000\)/);
   });
-  it('seulement le combat qui se joue : ni accueil, ni pause, ni onglet caché', () => {
-    assert.match(jeu, /if \(page\.dataset\.etape === 'combat' && !enPause && !document\.hidden\) noterImage\(perf\.m, maintenant, brut/);
+  it('seulement le combat qui se joue : ni accueil, ni pause, ni onglet caché ; à deux, ni attente ni compte à rebours', () => {
+    assert.match(jeu, /const compter = \(o\.ligne \? phaseLigneVue === 'combat' : page\.dataset\.etape === 'combat' && !enPause\) && !document\.hidden;/);
+    assert.match(jeu, /if \(compter\) noterImage\(perf\.m, maintenant, brut, \{[^}]*\}, !o\.ligne\)/);
     assert.match(jeu, /else oublierProchaine\(perf\.m\)/);
+  });
+  it('la 3D ne compte que pendant les images mesurées, et tout repart de zéro à chaque combat (relecture)', () => {
+    assert.match(jeu, /noter3D\(compter\)/);
+    assert.match(jeu, /d\.attente \+= s\.secours\.attente - p\.secours\.attente/);
+    for (const ou of [/function depart\([^)]*\) \{[\s\S]{0,300}perfRepartir\(\)/, /function essayer\([^)]*\) \{[\s\S]{0,300}perfRepartir\(\)/, /function departLigne\(\) \{\s*partie\+\+; perfRepartir\(\)/]) assert.match(jeu, ou);
+    assert.match(jeu, /visibilitychange', \(\) => \{ dernier = performance\.now\(\); if \(perf\) oublierProchaine\(perf\.m\); \}/);
   });
 });

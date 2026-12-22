@@ -1,4 +1,6 @@
-// Lot F2.1a (22/12/2026) : les statistiques d'images du compteur de l'administrateur, avec une horloge factice.
+// Lot F2.1a (22/12/2026, revu après la relecture du même jour) : les statistiques d'images du compteur de l'administrateur,
+// avec une horloge factice, et les pièges de justesse relevés par la relecture (seuils sur les multiples de la période,
+// fréquence déduite de la médiane, P95 plafonné, horloge arrondie à la milliseconde comme dans Safari).
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
@@ -9,61 +11,96 @@ function jouer(m: MesureImages, t: number, n: number, ecart: number): number {
   for (let k = 0; k < n; k++) { t += ecart; noterImage(m, t, ecart); }
   return t;
 }
+/** Joue des images dont les horodatages sont arrondis à la milliseconde (Safari) ; `retard(k)` : périodes de plus pour l'image k. */
+function jouerArrondi(m: MesureImages, n: number, hz: number, retard: (k: number) => number = () => 0): number {
+  let vrai = 0, avant = 0;
+  for (let k = 0; k < n; k++) { vrai += (1 + retard(k)) * (1000 / hz); const t = Math.floor(vrai); noterImage(m, t, t - avant); avant = t; }
+  return avant;
+}
 
 describe('Compteur d’images : les statistiques', () => {
   it('les réglages sont dans REGLES.combat3d.diagnostic', () => {
     assert.equal(REGLES.combat3d.diagnostic.rafraichissementMs, 500);
-    assert.deepEqual([...REGLES.combat3d.diagnostic.seuilsMs], [33, 50]);
+    assert.deepEqual([...REGLES.combat3d.diagnostic.retards], [1.5, 2.5]);
   });
 
-  it('60 Hz régulier : 60 i/s, médiane et P95 à 17 ms, aucune saccade, écran reconnu à 60 Hz', () => {
+  it('60 Hz régulier : 60 i/s, médiane et P95 au milieu de la case de 16 ms, aucun retard, écran à 60 Hz', () => {
     const m = mesureNeuve();
     const t = jouer(m, 0, 600, 1000 / 60);
     const b = bilanImages(m, t);
     assert.equal(b.images, 600);
     assert.equal(b.ipsMoyen, 60);
     assert.equal(b.ipsInstant, 60);
-    assert.equal(b.medianeMs, 17);
-    assert.equal(b.p95Ms, 17);
-    assert.deepEqual(b.partAuDessus, [0, 0]);
+    assert.equal(b.medianeMs, 16.5);
+    assert.equal(b.p95Ms, 16.5);
+    assert.equal(b.p95Plafond, false);
+    assert.deepEqual(b.partRetard, [0, 0]);
     assert.equal(b.perduMs, 0);
     assert.equal(b.frequenceHz, 60);
   });
 
-  it('ProMotion (120 Hz) et économie d’énergie (30 Hz) sont reconnus', () => {
+  it('horloge arrondie à 1 ms (Safari) : même résultat qu’avec une horloge précise, à la demi-milliseconde près', () => {
+    const m = mesureNeuve();
+    const t = jouerArrondi(m, 600, 60);
+    const b = bilanImages(m, t);
+    assert.equal(b.frequenceHz, 60);
+    assert.deepEqual(b.partRetard, [0, 0]);
+    assert.ok(Math.abs(b.medianeMs - 1000 / 60) <= 1, `médiane ${b.medianeMs}`);
+  });
+
+  it('les retards se comptent en images d’écran manquées, sans dépendre de l’arrondi de l’horloge (relecture)', () => {
+    // 6 000 images à 60 Hz : une sur 20 manque 1 image d'écran (33,3 ms), une sur 50 en manque 2 (50 ms) → 6 % et 2 %.
+    const retard = (k: number) => (k % 50 === 0 ? 2 : k % 20 === 0 ? 1 : 0);
+    const precis = mesureNeuve();
+    let t = 0;
+    for (let k = 0; k < 6000; k++) { const e = (1 + retard(k)) * (1000 / 60); t += e; noterImage(precis, t, e); }
+    const arrondi = mesureNeuve();
+    jouerArrondi(arrondi, 6000, 60, retard);
+    const attendu = (() => { let a = 0, b = 0; for (let k = 0; k < 6000; k++) { if (retard(k) >= 1) a++; if (retard(k) >= 2) b++; } return [100 * a / 6000, 100 * b / 6000].map((x) => Math.round(x * 10) / 10); })();
+    assert.deepEqual(bilanImages(precis, t).partRetard, attendu, 'horloge précise (Chrome)');
+    assert.deepEqual(bilanImages(arrondi, t).partRetard, attendu, 'horloge arrondie (Safari)');
+  });
+
+  it('ProMotion (120 Hz) et économie d’énergie (30 Hz) sont reconnus ; à 30 Hz, des images à l’heure ne sont pas des retards', () => {
     const a = mesureNeuve(); jouer(a, 0, 240, 1000 / 120);
     assert.equal(bilanImages(a, 2000).frequenceHz, 120);
     const b = mesureNeuve(); jouer(b, 0, 60, 1000 / 30);
-    assert.equal(bilanImages(b, 2000).frequenceHz, 30);
+    const bb = bilanImages(b, 2000);
+    assert.equal(bb.frequenceHz, 30);
+    assert.deepEqual(bb.partRetard, [0, 0]);
   });
 
-  it('des saccades : part au-dessus de 33 et 50 ms, pire image, P95', () => {
+  it('le jeu à 30 i/s sur un écran à 120 Hz : l’écran reste reconnu par ses images les plus rapides', () => {
     const m = mesureNeuve();
-    let t = jouer(m, 0, 90, 1000 / 60);
-    t = jouer(m, t, 5, 40); // 5 images à 40 ms (> 33, < 50)
-    t = jouer(m, t, 5, 80); // 5 images à 80 ms (> 50)
-    const b = bilanImages(m, t);
-    assert.equal(b.images, 100);
-    assert.deepEqual(b.partAuDessus, [10, 5]);
-    assert.equal(b.pireMs, 80);
-    assert.equal(b.p95Ms, 41, '95 % des images tiennent en 41 ms (les 5 % restants sont à 80 ms)');
+    let t = jouer(m, 0, 20, 1000 / 120); // quelques images à l'heure de l'écran
+    t = jouer(m, t, 200, 1000 / 30);
+    assert.equal(bilanImages(m, t).frequenceHz, 120);
   });
 
-  it('le calcul de secours (le bug WBC-04) : le combat tourne au ralenti, le temps perdu est compté', () => {
+  it('le calcul de secours (WBC-04) : ~5 i/s, ralenti compté, écran inconnu (et pas « 30 Hz »), tout en retard', () => {
     const m = mesureNeuve();
-    const t = jouer(m, 0, 10, 200); // ~5 i/s, comme le Mac en calcul de secours
+    const t = jouer(m, 0, 10, 200);
     const b = bilanImages(m, t);
     assert.equal(b.ipsMoyen, 5);
     assert.equal(b.perduMs, 1000, 'au-delà du plafond de 100 ms, 100 ms par image ne sont pas jouées');
-    assert.equal(b.p95Ms, 201, 'à 1 ms près (case de 200 à 201 ms)');
+    assert.equal(b.p95Ms, 200.5);
+    assert.equal(b.frequenceHz, null, 'aucune image ne suit l’écran : on ne prétend pas le connaître');
+    assert.deepEqual(b.partRetard, [100, 100]);
   });
 
-  it('une image plus longue que l’histogramme tombe dans la dernière case, sans erreur', () => {
+  it('au-delà de l’histogramme : P95 « au moins » la limite, la pire image garde sa vraie durée', () => {
     const m = mesureNeuve();
-    noterImage(m, 900, 900);
-    const b = bilanImages(m, 900);
+    jouer(m, 0, 20, REGLES.combat3d.diagnostic.histogrammeMs + 500);
+    const b = bilanImages(m, 100_000);
+    assert.equal(b.p95Plafond, true);
     assert.equal(b.p95Ms, REGLES.combat3d.diagnostic.histogrammeMs);
-    assert.equal(b.pireMs, 900, 'la pire image garde sa vraie durée');
+    assert.equal(b.pireMs, REGLES.combat3d.diagnostic.histogrammeMs + 500);
+  });
+
+  it('à deux en ligne, pas de « ralenti » (le jeu ne suit pas le plafond du solo)', () => {
+    const m = mesureNeuve();
+    noterImage(m, 300, 300, undefined, false);
+    assert.equal(bilanImages(m, 300).perduMs, 0);
   });
 
   it('après une pause ou un onglet caché, l’image suivante ne compte pas', () => {
@@ -112,11 +149,23 @@ describe('Compteur d’images : le texte « Copier le diagnostic »', () => {
     }, new Date(2026, 11, 22, 10, 0));
     assert.match(txt, /^Diagnostic WBC — /);
     assert.match(txt, /60 i\/s en moyenne/);
+    assert.match(txt, /écran 60 Hz/);
     assert.match(txt, /garde-base : 404/);
     assert.match(txt, /Animation en cours : double-jambe/);
     const derniere = txt.split('\n').at(-1)!;
     assert.match(derniere, /^version=0\.137\.2 build=abc123 canal=test dpr=3 images=60 ips=60 /);
+    assert.match(derniere, / retard1_pct=0 retard2_pct=0 /);
+    assert.match(derniere, / hz=60 /);
     assert.match(derniere, / prises_ok=3 prises_ko=1 secours=42$/);
+  });
+
+  it('P95 plafonné et écran inconnu sont écrits comme tels', () => {
+    const m = mesureNeuve();
+    jouer(m, 0, 20, REGLES.combat3d.diagnostic.histogrammeMs + 500);
+    const txt = texteDiagnostic(bilanImages(m, 100_000), { version: 'v', build: 'b', canal: 'normal', appareil: 'Mac', dpr: 2 });
+    assert.match(txt, /médian au moins 1000 ms · P95 au moins 1000 ms/);
+    assert.match(txt, /écran inconnu/);
+    assert.match(txt.split('\n').at(-1)!, / med_ms=>=1000 p95_ms=>=1000 .* hz=\?( |$)/);
   });
 
   it('sans informations 3D, le texte le dit au lieu d’inventer des chiffres', () => {

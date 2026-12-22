@@ -20,7 +20,8 @@ export const prechargerPrise = (action: string): Promise<boolean> => prises.obte
 export const dureeDe = (action: string, version: Version): number => { const f = prises.deja(action); return f ? dureeFichier(f, version) : dureeClip(action, version); };
 /** Les calculs de secours (la pose calculée en direct, faute de fichier) : en attendant un téléchargement, après un échec,
  *  et leur temps total en ms (lot F2.1b, diagnostic de l'administrateur). Chronométrés seulement dans cette branche :
- *  aucun coût quand la prise est lue dans son fichier. */
+ *  aucun coût quand la prise est lue dans son fichier. Compteurs CUMULÉS depuis le chargement de la 3D (communs à tous
+ *  ses écrans) : la page n'en garde que la différence pendant les images qu'elle mesure. */
 const secours = { attente: 0, apresEchec: 0, ms: 0 };
 export const imageDe = (action: string, version: Version, t: number): PoseAction | null => {
   const f = prises.deja(action);

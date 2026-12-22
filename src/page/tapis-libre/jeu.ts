@@ -20,7 +20,7 @@ import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
 import { surAppui } from '../appui-fiable';
 import { compteurAllume } from '../perf-admin';
 import { bilanImages, mesureNeuve, noterImage, oublierProchaine } from '../mesure-images';
-import type { TapisLance } from '../../monde/scene-tapis-libre';
+import type { MesuresScene, TapisLance } from '../../monde/scene-tapis-libre';
 import { jouer, sonFin, vibrer } from '../son';
 
 /** Le combat à deux, en ligne (19/12/2026) : l'écran ne fait plus tourner les règles ni l'ordinateur, il suit ce meneur
@@ -391,18 +391,33 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   // ---------- Le compteur de performances (administrateur, lot F2.1c, 22/12/2026 ; src/page/perf-admin.ts) ----------
   // Éteint (null) pour tous les joueurs : alors la boucle ne fait rien de plus qu'avant. Allumé : l'écart BRUT entre deux
   // images (avant le plafond de 0,1 s), le temps de calcul (règles, 3D, écran), et un encart mis à jour 2 fois par seconde.
-  const perf = compteurAllume() ? { m: mesureNeuve(), el: creerEncart(), prochain: 0 } : null;
+  // Les compteurs de la 3D sont cumulés depuis son chargement (et communs au Nexus, au duel…) : on ne garde que ce qu'elle a
+  // fait PENDANT les images mesurées, d'une image mesurée à la suivante (relecture du 22/12/2026).
+  type Ecart3D = { attente: number; apresEchec: number; ms: number; rendusMs: number; rendus: number };
+  const zero3D = (): Ecart3D => ({ attente: 0, apresEchec: 0, ms: 0, rendusMs: 0, rendus: 0 });
+  const perf = compteurAllume() ? { m: mesureNeuve(), el: creerEncart(), prochain: 0, prec: null as MesuresScene | null, d3: zero3D() } : null;
   function creerEncart(): HTMLElement {
     const d = document.createElement('div'); d.className = 'tl-perf'; d.setAttribute('aria-hidden', 'true'); page.append(d); return d;
+  }
+  /** Un nouveau combat (départ, essai d'une prise, nouvelle partie à deux) : la mesure repart de zéro. */
+  function perfRepartir() { if (!perf) return; perf.m = mesureNeuve(); perf.prec = null; perf.d3 = zero3D(); oublierProchaine(perf.m); }
+  /** Après une image : si elle est mesurée, ajoute ce que la 3D a fait depuis l'image mesurée d'avant. */
+  function noter3D(compter: boolean) {
+    if (!perf) return;
+    const s = compter ? scene.mesures?.() ?? null : null, p = perf.prec, d = perf.d3;
+    if (s && p) {
+      d.attente += s.secours.attente - p.secours.attente; d.apresEchec += s.secours.apresEchec - p.secours.apresEchec; d.ms += s.secours.ms - p.secours.ms;
+      d.rendusMs += s.rendu.ms - p.rendu.ms; d.rendus += s.rendu.images - p.rendu.images;
+    }
+    perf.prec = s;
   }
   function majEncart(maintenant: number) {
     if (!perf || maintenant < perf.prochain) return;
     perf.prochain = maintenant + REGLES.combat3d.diagnostic.rafraichissementMs;
-    const b = bilanImages(perf.m, maintenant), s = scene.mesures?.();
-    const ko = s ? s.prises.echecs.length : 0, secours = s ? s.secours.attente + s.secours.apresEchec : 0;
+    const b = bilanImages(perf.m, maintenant), ko = perf.prec ? perf.prec.prises.echecs.length : 0, secours = perf.d3.attente + perf.d3.apresEchec;
     const v = (x: number | string, mauvais: boolean) => `<b${mauvais ? ' class="ko"' : ''}>${String(x).replace('.', ',')}</b>`; // des nombres seulement, virgule française
-    perf.el.innerHTML = `<span>${v(b.ipsInstant, b.ipsInstant < 50)} i/s · moy ${v(b.ipsMoyen, b.ipsMoyen < 50)} · P95 ${v(`${b.p95Ms} ms`, b.p95Ms > 33)}</span>`
-      + `<span>&gt;33 ms ${v(`${b.partAuDessus[0]} %`, b.partAuDessus[0] > 5)} · secours ${v(secours, secours > 0)} · prises KO ${v(ko, ko > 0)}</span>`;
+    perf.el.innerHTML = `<span>${v(b.ipsInstant, b.ipsInstant < 50)} i/s · moy ${v(b.ipsMoyen, b.ipsMoyen < 50)} · P95 ${v(`${b.p95Plafond ? '≥' : ''}${b.p95Ms} ms`, b.p95Ms > 33)}</span>`
+      + `<span>retards ${v(`${b.partRetard[0]} %`, b.partRetard[0] > 5)} · secours ${v(secours, secours > 0)} · prises KO ${v(ko, ko > 0)}</span>`;
   }
   let reste = 0, dernier = performance.now(), dernierRebours = '', placesAvant = [e.l[0].pos, e.l[1].pos];
   function image() {
@@ -435,21 +450,27 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     afficher();
     e.l[0].pos = vraies[0]; e.l[1].pos = vraies[1];
     if (perf) {
-      // On ne mesure que le combat qui se joue : ni l'accueil, ni la pause, ni un onglet caché (l'image d'après ne compte pas).
-      if (page.dataset.etape === 'combat' && !enPause && !document.hidden) noterImage(perf.m, maintenant, brut, { regles: tRegles - maintenant, scene: tScene - tRegles, ecran: performance.now() - tScene });
+      // On ne mesure que le combat qui se joue : ni l'accueil, ni la pause, ni un onglet caché (l'image d'après ne compte pas) ;
+      // à deux, ni l'attente de l'adversaire ni le compte à rebours, et pas de « ralenti » (le jeu ne suit pas le plafond du solo).
+      const compter = (o.ligne ? phaseLigneVue === 'combat' : page.dataset.etape === 'combat' && !enPause) && !document.hidden;
+      if (compter) noterImage(perf.m, maintenant, brut, { regles: tRegles - maintenant, scene: tScene - tRegles, ecran: performance.now() - tScene }, !o.ligne);
       else oublierProchaine(perf.m);
+      noter3D(compter);
       majEncart(maintenant);
     }
   }
   // ---------- À deux, en ligne : l'écran suit le meneur ----------
   let partieLigne = -1, muetVu = false, lisse: [{ x: number; z: number }, { x: number; z: number }] | null = null;
+  /** La phase de la salle à la dernière image (compteur de performances : à deux, seul le combat se mesure). */
+  let phaseLigneVue: PhaseLigne | '' = '';
   /** Un nouveau combat dans la salle (le premier, ou une revanche) : l'écran repart de zéro. */
   function departLigne() {
-    partie++; page.classList.remove('spectacle', 'cinema'); page.classList.add('tl-combat'); demande = null; gel = 0; cinema = 0; lisse = null;
+    partie++; perfRepartir(); page.classList.remove('spectacle', 'cinema'); page.classList.add('tl-combat'); demande = null; gel = 0; cinema = 0; lisse = null;
     compte.replaceChildren(); agir(0, ''); agir(1, ''); dire(''); dernierRebours = ''; bLancer.hidden = false; scene.recommencer(); etape('combat');
   }
   function imageLigne(dt: number) {
     const M = o.ligne!, c = commandeJoueur(), r = M.image(c.x, c.z, touchesLigne.splice(0));
+    phaseLigneVue = page.dataset.etape === 'charge' ? '' : r.phase;
     if (page.dataset.etape === 'charge') return; // la scène charge encore
     if (r.partie !== partieLigne && r.phase !== 'attente') { partieLigne = r.partie; departLigne(); }
     if (r.etat && !M.invite) e = r.etat;
@@ -512,6 +533,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   function depart(entrainement: boolean) {
     ficheEssai = null; page.classList.remove('essai');
     partie++; page.classList.remove('spectacle'); page.classList.add('tl-combat'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
+    perfRepartir();
     e = neuf(entrainement ? 'libre' : mode); memoire = memoireIA(hasard, niv(e.mode), e.mode); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
     if (entrainement) e.manuel = [false, false];
     guide = entrainement ? guideNeuf(e) : null; page.classList.toggle('guide', entrainement); if (entrainement) bulle();
@@ -542,6 +564,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   /** L'essai : la fiche reste affichée ; le partenaire ne défend presque pas ; ni score ni chrono. */
   function essayer(f: Fiche) {
     prises.close(); partie++; page.classList.remove('spectacle', 'guide'); page.classList.add('tl-combat', 'essai');
+    perfRepartir();
     e = essaiNeuf(f, hasard); ficheEssai = f; memoireEssai.dans = 2; guide = null; demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
     page.dataset.style = 'reflexe'; page.dataset.defense = 'auto'; dernierRebours = ''; id('nom-lui').textContent = 'Partenaire'; scene.recommencer();
     id('essai-nom').textContent = f.nom; const ol = id('essai-etapes'); ol.replaceChildren(); for (const t of f.etapes) { const li = document.createElement('li'); li.textContent = t; ol.append(li); }
@@ -605,7 +628,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   menu.addEventListener('close', repartir);
   id('reprendre').addEventListener('click', () => menu.close()); id('regles-pause').addEventListener('click', montrerReglesPause);
   id('abandon').addEventListener('click', () => { menu.close(); partie++; accueil(); });
-  ecouter(document, 'visibilitychange', () => { dernier = performance.now(); });
+  ecouter(document, 'visibilitychange', () => { dernier = performance.now(); if (perf) oublierProchaine(perf.m); });
   ecouter(window, 'contextmenu', (x: Event) => x.preventDefault());
 
   // Dans le jeu : « Retour » sur la carte, « Quitter le tapis » dans la pause.

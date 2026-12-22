@@ -41,12 +41,15 @@ export interface TapisLance {
    *  scène, jamais par un module partagé : en ligne, monde.js a sa propre copie des modules. */
   mesures?: () => MesuresScene;
 }
-/** Ce que la scène 3D sait de ses performances (lot F2.1b). */
+/** Ce que la scène 3D sait de ses performances (lot F2.1b). Les compteurs sont CUMULÉS depuis le chargement de la 3D (et
+ *  communs au Nexus, au duel…) : la page en garde une valeur de départ et ne retient que la différence pendant les images
+ *  qu'elle mesure (relecture du 22/12/2026). */
 export interface MesuresScene {
   prises: BilanPrises;
   secours: { attente: number; apresEchec: number; ms: number };
-  /** Le temps moyen de l'envoi du dessin (r.render, en ms), et le dernier nombre d'appels et de triangles dessinés. */
-  rendu: { msMoyen: number; images: number; appels: number; triangles: number };
+  /** Le temps total passé à envoyer le dessin (r.render, en ms) et le nombre d'images dessinées par cette scène ; le dernier
+   *  nombre d'appels et de triangles dessinés. */
+  rendu: { ms: number; images: number; appels: number; triangles: number };
   toile: { largeur: number; hauteur: number };
   dpr: number;
 }
@@ -395,7 +398,8 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     r.render(scene, camera);
     dessin.ms += performance.now() - t0; dessin.n++;
   };
-  /** Le temps passé à envoyer le dessin (lot F2.1b) : deux lectures d'horloge par image, rien d'autre. */
+  /** Le temps passé à envoyer le dessin (lot F2.1b) : deux lectures d'horloge par image (environ une microseconde, pour
+   *  tous les joueurs ; assumé, relecture du 22/12/2026), rien d'autre. */
   const dessin = { ms: 0, n: 0 };
 
   const charger = [...GARDES, 'garde-tourner', ...Object.keys(C.attaques), 'sprawl', 'poussee-bas', 'poussee-bras', 'poussee-repousser', ...VICTOIRES, ...DEFAITES];
@@ -415,7 +419,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     arreter: () => { fini = true; taille.disconnect(); viderScene(scene); r.domElement.remove(); },
     mesures: () => ({
       ...mesuresPrises(),
-      rendu: { msMoyen: dessin.n ? Math.round((100 * dessin.ms) / dessin.n) / 100 : 0, images: dessin.n, appels: r.info.render.calls, triangles: r.info.render.triangles },
+      rendu: { ms: dessin.ms, images: dessin.n, appels: r.info.render.calls, triangles: r.info.render.triangles },
       toile: { largeur: r.domElement.width, hauteur: r.domElement.height },
       dpr: r.getPixelRatio(),
     }),

@@ -29,8 +29,17 @@ const stockage = (): Stockage | null => { try { return typeof localStorage === '
 /** La porte est-elle ouverte ici (pour montrer l'interrupteur dans la Pause) ? */
 export const diagnosticPermis = (): boolean => typeof location !== 'undefined' && porteOuverte(estAdmin(), location.hostname);
 
+/** ?perf / ?noperf lus UNE fois, au chargement de la page : plusieurs écrans effacent l'adresse avant qu'un combat ne commence
+ *  (relecture du 22/12/2026), et un ?noperf resté dans l'adresse ne doit pas éteindre le compteur rallumé depuis la Pause. */
+let intention: string | null = typeof location === 'undefined' ? null : location.search;
+
 /** Le compteur est-il allumé (porte ouverte ET interrupteur allumé) ? */
-export const compteurAllume = (): boolean => diagnosticPermis() && lireInterrupteur(location.search, stockage());
+export function compteurAllume(): boolean {
+  if (!diagnosticPermis()) return false;
+  const allume = lireInterrupteur(intention ?? '', stockage());
+  intention = null;
+  return allume;
+}
 
 /** Allume ou éteint le compteur sur ce téléphone (sans effet si la porte est fermée). */
 export function reglerCompteur(oui: boolean): void {
