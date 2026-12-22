@@ -1511,8 +1511,8 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   reçu sa réponse. Discussion « Fusion : tri et filtres » terminée et archivée ; rien en attente.
 - **Pour les autres discussions** : les filtres de la Fusion passent par `src/page/fusion-filtres.ts` (ne pas les recopier) ; le
   présentoir du monde accepte `recherche` / `chercher` / `videFiltres` (`src/page/ecrans/monde.ts`) ; l'aperçu offre
-  `window.__presentoir(cle)` pour ouvrir un présentoir dans les essais. Reste possible (non demandé) : l'ancienne page Fusion
-  ignore encore les cartes Marques, Créateurs et Grand Champion.
+  `window.__presentoir(cle)` pour ouvrir un présentoir dans les essais. Reste possible (non demandé) : les deux écrans Fusion
+  ignorent encore les cartes Marques et Grand Champion.
 - Séance iPhone (5 min) : Forge → filtre Rare, puis Noël, chercher un nom avec accent sans l'accent, effacer (✕), « Tout
   fusionner » avec un filtre ; l'ancienne page Fusion (Quêtes → « Aller à la Fusion ») : les mêmes filtres.
 
