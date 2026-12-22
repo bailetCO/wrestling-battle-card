@@ -1786,6 +1786,22 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   descend, la fiche de l'épisode pointe sur la nouvelle, et on vérifie l'ordre réel (db_list) avant d'annoncer.
   Détail dans `studio-watw/app/LISEZ-MOI.md`.
 
+### 19/12/2026 · Studio WATW : l'avatar de Coco ne parle plus qu'une fois par épisode
+- Décision de Corentin : Intone (Higgsfield, ~7 crédits/s) pour la **première phrase parlée** de l'épisode seulement.
+  Ensuite on ne fait plus parler l'avatar : on illustre ses propos avec la banque d'images de l'avatar (scènes avec
+  fond, ou détourés posés sur le plan avec l'option `perso` du modèle Vox 16:9 : poses qui changent, contour
+  d'autocollant, léger rebond à la voix, façon PNGtuber). Banque : 50 images (lots 60 et 61 de JARVIS), objectif une
+  petite centaine. Détail : `studio-watw/avatar/LISEZ-MOI.md`.
+- Essais écartés : bouche dessinée par ChatGPT (nette, mais « pas terrible » pour Corentin) ; outil libre Wav2Lip
+  (bouche floue ou déformée sur un visage 3D barbu).
+- Leçons : (1) Wav2Lip n'autorise que l'usage non commercial : vérifier la licence d'un outil libre avant de l'utiliser
+  dans une vidéo publiée ; (2) un modèle téléchargé au vieux format « pickle » ne s'ouvre jamais en coupant la
+  sécurité (il pourrait exécuter du code) : chercher une copie au format ONNX ou safetensors (que des chiffres) et
+  écrire soi-même le petit programme qui s'en sert ; (3) Hugging Face sert ses fichiers depuis plusieurs adresses
+  (huggingface.co, us.aws.cdn.hf.co, cas-bridge et cas-server.xethub.hf.co), toutes autorisées depuis le 18/12.
+- Suite : l'épisode 2 (Grèce, Olympie) continue dans la discussion « Studio WATW — Épisode 2 (Grèce, Olympie) »,
+  qui pilote désormais le Studio WATW (passation : `studio-watw/plan/PASSATION-EPISODE-2.md`).
+
 ### 18/12/2026 — Prime Time partout, famille Combat de cartes : le combat se couche
 - Corentin a répondu « ne pas y toucher », puis s'est ravisé : le combat de cartes passe à l'horizontale. Maquette faite **sur
   le vrai écran** (une mise en page d'essai posée au robot sur un combat réel), validée telle quelle.
