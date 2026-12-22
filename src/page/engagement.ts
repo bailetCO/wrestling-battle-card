@@ -4,7 +4,7 @@
 //   dans ce mode (ou une au hasard s'il n'en a pas).
 // - Abandonner un combat classé coûte plus cher qu'une défaite.
 
-import { REGLES, type Hasard } from '../moteur';
+import { RAFRAICHIR, REGLES, type Hasard } from '../moteur';
 
 export type ModeCombat = 'classe' | 'amis' | 'carriere' | 'entrainement' | 'defi';
 
@@ -58,6 +58,11 @@ export const victoireParAbandonCompte = (tourGlobal: number): boolean => toursJo
 /** J3 : le délai pendant lequel « Reprendre » reste possible, en millisecondes (REGLES.classement.repriseClasseMin). */
 export const delaiRepriseMs = (): number => REGLES.classement.repriseClasseMin * 60_000;
 /**
+ * J6 (Corentin, 22/12/2026, choix (b)) : contre l'ordinateur, une absence assez longue pour que la fenêtre « Rafraîchir » annule le
+ * combat (RAFRAICHIR.absenceMin, 5 min) compte aussi comme un abandon : le délai est le plus court des deux, en minutes.
+ */
+export const delaiAbsenceOrdiMin = (): number => Math.min(REGLES.classement.repriseClasseMin, RAFRAICHIR.absenceMin);
+/**
  * J3 : un combat classé commencé (session cl + jeu) dont le joueur est parti depuis plus que le délai : l'abandon est compté.
  * `vu` : la dernière fois que le joueur était dans le combat, appli ouverte. Sans `vu` (session d'une version d'avant), jamais
  * expirée : le jeu la date au premier passage (dater dans amis.ts), le délai part de là.
@@ -77,8 +82,8 @@ export function texteReprise(session: { code: string; cl?: boolean; jeu?: boolea
   return min === null ? 'Combat classé en cours' : `Combat classé en cours (encore ${min} min pour le reprendre)`;
 }
 /** J3 et J6 : le message montré quand l'abandon est compté parce que le joueur est parti trop longtemps (ou a fermé l'appli). */
-export function texteAbandonCompte(contreOrdi: boolean, appliFermee: boolean): { titre: string; sousTitre: string } {
+export function texteAbandonCompte(contreOrdi: boolean, appliFermee: boolean, minutes: number = REGLES.classement.repriseClasseMin): { titre: string; sousTitre: string } {
   const pts = pertesClassement(contreOrdi).abandon;
-  const pourquoi = contreOrdi && appliFermee ? 'tu as fermé l\'appli en plein combat' : `tu es parti plus de ${REGLES.classement.repriseClasseMin} minutes`;
+  const pourquoi = contreOrdi && appliFermee ? 'tu as fermé l\'appli en plein combat' : `tu es parti plus de ${minutes} minutes`;
   return { titre: `Combat classé compté comme abandon : −${pts} points`, sousTitre: `Ton combat classé ${contreOrdi ? 'contre l\'ordinateur ' : ''}s'est arrêté : ${pourquoi}.` };
 }

@@ -3706,6 +3706,18 @@ export const REGLES = {
         // ≈ 4 envois : deux messages perdus de suite ne coupent pas une marche voulue ; comparé à l'enquête : 0,15 à 0,5 s.
         commandeMaxS: 0.3,
         absenceS: 10, // … depuis ce temps : il a quitté le combat, l'autre gagne
+        // F3 bis (Corentin, QCM J7 du 22/12/2026) : l'invité quitte l'appli (il l'a dit en partant) ou ne répond plus depuis
+        // `alerteS` : l'ordinateur joue à sa place (sa défense devient automatique), jusqu'à son retour ou jusqu'à `absenceS`.
+        // Son niveau : un des niveaux de l'ordinateur du Tapis (lutte libre et Folkstyle : 0 à 2 ; style Réflexe : 0 à 12).
+        remplacant: { niveau: 1, niveauReflexe: 6 },
+        // F3 bis (J8, J9) : celui qui revient après plus de `absenceS` hors de l'appli. Entre amis, le combat ne compte pas ; en
+        // classé, c'est un abandon (−7) ; celui qui reste gagne par abandon s'il a reçu le signal du départ (une simple coupure de
+        // réseau ne compte pour personne).
+        parti: {
+          titre: 'Combat interrompu', titreClasse: 'Abandon',
+          texte: 'Tu as quitté le jeu trop longtemps : combat interrompu, il ne compte pas.',
+          texteClasse: 'Tu as quitté le jeu trop longtemps : c’est un abandon.',
+        },
         departS: 3, // compte à rebours une fois les deux joueurs là
         actesMax: 8, // boutons en attente dans un message, au plus
         faitsMax: 24, // derniers événements du combat joints à chaque état (annonces, points, sons)

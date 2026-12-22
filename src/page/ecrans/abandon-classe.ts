@@ -4,12 +4,13 @@
 //   suivant, au retour dans l'appli, ou en touchant « Reprendre » trop tard. Lancer un autre combat classé abandonne aussi
 //   l'ancien (amis.ts, connecter).
 // - J6, contre l'ordinateur (personne trouvé) : quitter le combat (bouton Abandonner ou bouton retour) coûte −10 tout de suite ;
-//   appli fermée en plein combat : −10 au lancement suivant ; laissée plus de 10 min en arrière-plan : −10 au retour.
+//   appli fermée en plein combat : −10 au lancement suivant ; laissée plus de 5 min en arrière-plan (assez pour que « Rafraîchir »
+//   l'annule : choix (b) de Corentin) : −10 au retour.
 // Les règles sans affichage sont dans ../engagement.ts ; ce que le téléphone retient, dans ../abandon-memoire.ts.
 
 import { S } from './commun';
 import { abandonSessionClassee, connecter, dateSession, noterVuSession, oublierSession, quitterLigne, sessionLigne } from './amis';
-import { delaiRepriseMs, repriseExpiree, texteAbandonCompte } from '../engagement';
+import { delaiAbsenceOrdiMin, repriseExpiree, texteAbandonCompte } from '../engagement';
 import { effacerClasseOrdi, lireClasseOrdi, prendreAnnoncesAbandon, retenirAnnonceAbandon, type AnnonceAbandon } from '../abandon-memoire';
 import { annoncer } from './progression';
 import { combatEnLigneClassement } from './fin';
@@ -105,14 +106,15 @@ function auRetour(cacheA: number, maintenant: number): void {
     if (enSalle) { arreterChrono(); quitterLigne(); ouvrirMenuPrincipal(); return; }
     // Hors de la salle (le joueur jouait autre chose, par exemple un classé contre l'ordinateur) : on regarde aussi la suite.
   }
-  // J6 : contre l'ordinateur, la partie est encore là (l'appli n'a pas été fermée).
-  if (maintenant - cacheA > delaiRepriseMs() && combatOrdiEnCours()) {
+  // J6 : contre l'ordinateur, la partie est encore là (l'appli n'a pas été fermée). Choix (b) de Corentin : dès que « Rafraîchir »
+  // l'annulerait (5 min d'absence), c'est un abandon ; seule une nouvelle version (ou une coupure de réseau) l'annule sans rien compter.
+  if (maintenant - cacheA > delaiAbsenceOrdiMin() * 60_000 && combatOrdiEnCours()) {
     arreterChrono();
     fermerQuitterCombat(); // « Quitter le combat ? » restée ouverte : fermée, et le bouton retour remarche ensuite
     fermerFenetre();
     abandonClasseOrdi();
     S.partie = null;
-    annoncerAbandonCompte(texteAbandonCompte(true, false));
+    annoncerAbandonCompte(texteAbandonCompte(true, false, delaiAbsenceOrdiMin()));
     ouvrirMenuPrincipal();
   }
 }

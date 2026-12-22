@@ -7,7 +7,7 @@ import { REGLES, modeleApercu, objetPorte, objetsCasier, skinPorte, skinsPropose
 import { creerHasard } from '../../moteur/hasard';
 import { lireAvatar } from '../../moteur/monde';
 import type { Mode } from '../../moteur/tapis-libre';
-import { encoderLigne, HoteLibre, InviteLibre, lireMessageHoteLibre, lireMessageInviteLibre, type Profil, type ReglageLigne } from '../../moteur/tapis-libre-ligne';
+import { encoderLigne, HoteLibre, InviteLibre, lireMessageHoteLibre, lireMessageInviteLibre, type PhaseLigne, type Profil, type ReglageLigne } from '../../moteur/tapis-libre-ligne';
 import { cheminImage } from '../../moteur/menu-principal';
 import type { Role } from '../enligne';
 import { NOMS_MODELES_JEU } from '../noms-modeles';
@@ -25,7 +25,7 @@ import { ouvrirPause } from '../pause';
 import { diagnosticPause } from '../diagnostic-pause';
 import { contexteSkins } from './skins';
 import { badgeTag } from './tag-club';
-import { bilanTapisDeux, cleTapisDeux, type RaisonFinLigne } from '../../moteur/tapis-deux-compte';
+import { bilanTapisDeux, cleTapisDeux, resultatLigne, type RaisonFinLigne } from '../../moteur/tapis-deux-compte';
 import { MAX_RECOMPENSES_EN_LIGNE, consoler, recompenser, sauver } from '../collection';
 import { baremeTapis, issueClasseTapis, texteFinClasse } from '../../moteur/classe-tapis';
 import { noterFin } from '../combats-classes';
@@ -141,9 +141,26 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     if (m) fil.envoyer(encoderLigne(m));
   };
   /** F3 (lot F, 22/12/2026) : l'invité cache son appli (autre appli, écran verrouillé, onglet changé) ; sa boucle d'images s'arrête
-   *  avec la page : il dit tout de suite à l'hôte qu'il lâche son joystick. L'hôte qui revient reprend le combat où il était. */
-  const seCacher = () => { if (invite && !ferme) fil.envoyer(encoderLigne(invite.cacher(maintenant()))); };
-  const surVisibilite = () => { if (document.hidden) seCacher(); else if (hote) hote.reprendre(maintenant()); };
+   *  avec la page : il dit tout de suite à l'hôte qu'il lâche son joystick. L'hôte qui revient reprend le combat où il était.
+   *  F3 bis (Corentin, QCM J7 à J9 du 22/12/2026) : le message dit aussi « je quitte l'appli » (l'hôte fait jouer l'ordinateur à la
+   *  place de l'invité ; chacun sait que le silence de l'autre est un départ, pas une coupure de réseau). Revenu après plus de
+   *  `absenceS` en plein combat : l'hôte arrête le combat (« parti »), l'invité le note (revenuTard) ; COMMENT le combat a fini est
+   *  dit par l'hôte (finPar), et resultatLigne (src/moteur/tapis-deux-compte.ts) en tire ce qui compte, sur les deux téléphones. */
+  let cacheA: number | null = null, revenuTard = -1, phaseVue: PhaseLigne = 'attente';
+  const seCacher = () => {
+    if (ferme) return;
+    const t = maintenant();
+    if (phaseVue === 'depart' || phaseVue === 'combat') cacheA ??= t;
+    if (invite) fil.envoyer(encoderLigne(invite.cacher(t)));
+    else { const m = hote!.cacher(t); if (m) fil.envoyer(encoderLigne(m)); }
+  };
+  const surVisibilite = () => {
+    if (document.hidden) return seCacher();
+    const t = maintenant(), loin = cacheA !== null && t - cacheA > L.absenceS && (phaseVue === 'depart' || phaseVue === 'combat');
+    cacheA = null;
+    if (invite) { invite.revenir(t); if (loin) revenuTard = invite.partie; }
+    else { hote!.reprendre(t); if (loin) hote!.revenuTropTard(); }
+  };
   /** Tout arrêter : le fil se ferme un instant plus tard, le temps que le dernier message parte. */
   const arreter = () => {
     if (ferme) return; ferme = true;
@@ -214,7 +231,8 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
         const r = (() => {
           if (hote) {
             const faits = hote.avancer(t, { x, z, touches }); envoyer(0, 0);
-            return { etat: hote.etat, faits, phase: hote.phase, dans: hote.dans(t), partie: hote.partie, muet: hote.phase === 'combat' && hote.silence(t) > L.alerteS };
+            // F3 bis (J7) : l'ordinateur joue à la place de l'invité parti (ou muet) : l'écran le dit.
+            return { etat: hote.etat, faits, phase: hote.phase, dans: hote.dans(t), partie: hote.partie, muet: hote.phase === 'combat' && hote.remplace };
           }
           const i = invite!;
           for (const cle of touches) i.jouer(cle);
@@ -222,13 +240,17 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
           return { etat: i.etat(t), faits: i.evenements(), phase: i.hotePerdu(t) ? 'fin' : i.phase, dans: Math.max(0, i.dans - i.silence(t)), partie: i.partie, muet: i.phase !== 'fin' && i.silence(t) > L.alerteS };
         })();
         if (r.phase === 'combat' && r.partie !== partieVue) { partieVue = r.partie; debut = t; if (classe) marquerClasseTapis(`${cleTapisDeux(code, partieVue)}-classe`, false); }
+        phaseVue = r.phase;
         return r;
       },
-      resultat: () => {
-        if (hote) return { gagne: hote.vainqueur() === 0, raison: hote.abandon === null ? 'combat' : hote.inviteParti || hote.abandon === 0 ? 'abandon' : 'coupure' };
-        const i = invite!;
-        return i.hotePerdu(maintenant()) && i.phase !== 'fin' ? { gagne: false, raison: 'coupure' } : { gagne: i.vainqueur() === 0, raison: i.abandon === null ? 'combat' : 'abandon' };
-      },
+      // F3 bis (J8, J9 ; relecture du 22/12/2026) : une seule règle, sur les deux téléphones, à partir du motif dit par l'hôte.
+      resultat: () => resultatLigne({
+        hote: !!hote, classe, finPar: hote ? hote.finPar : invite!.finPar,
+        commencee: partieVue >= 0 && partieVue === (hote ? hote.partie : invite!.partie),
+        vainqueurEstMoi: (hote ? hote.vainqueur() : invite!.vainqueur()) === 0,
+        hotePerdu: !!invite && invite.hotePerdu(maintenant()) && invite.phase !== 'fin',
+        hoteCache: !!invite && invite.hoteCache, revenuTard: !!invite && revenuTard === invite.partie,
+      }),
       revanche: () => {
         const t = maintenant();
         if (hote) return { moi: hote.revanche[0], lui: hote.revanche[1], possible: hote.abandon === null && !hote.inviteParti && hote.silence(t) < L.absenceS };

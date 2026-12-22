@@ -4,6 +4,8 @@
 // Maintenant : (1) en se cachant, l'invité envoie tout de suite « joystick lâché » ; (2) sans nouvelles, son dernier joystick ne
 // vaut que `commandeMaxS` (0,3 s), ce qui ne coupe pas une marche voulue quand deux messages se perdent ; (3) l'hôte qui revient
 // reprend le combat où il était, sans rattraper d'un coup 0,5 s (le lutteur de l'ami faisait un bond de près de 1 m).
+// F3 bis (Corentin, QCM J7 du 22/12/2026) : l'invité parti (il l'a dit) ou muet depuis `alerteS` n'est plus arrêté : l'ordinateur
+// joue à sa place. Les garanties restent : il ne sort pas du tapis tout seul, une marche voulue n'est pas coupée.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -47,18 +49,20 @@ describe('F3 : l’invité se tait sans prévenir (réseau coupé, téléphone f
     assert.equal(L.commandeMaxS, 0.3);
     assert.equal(L.silenceS, 3);
   });
-  it('il recule puis se tait : son lutteur s’arrête vite et ne sort pas du tapis (avant : « Sortie du tapis », +1 à l’hôte)', () => {
+  it('il recule puis se tait : son lutteur s’arrête vite, puis l’ordinateur le reprend, et il ne sort pas du tapis', () => {
     const p = salle();
     p.s.joy = { x: -1, z: 0 }; // dans SA vue, il s'éloigne de l'hôte, vers le bord
     p.pendant(0.4);
     p.s.muet = true; // sa page est cachée sans avoir rien dit
     const a = p.posInvite();
-    p.pendant(3);
+    p.pendant(L.alerteS - 0.1); // avant que l'ordinateur prenne la main : arrêté
     const parcouru = p.ecart(a, p.posInvite());
     // Au pire : 1,9 m/s × (0,3 s + le retard du fil + un intervalle d'envoi).
     assert.ok(parcouru < 1.9 * (L.commandeMaxS + 0.08 + 0.1), `parcouru ${parcouru.toFixed(2)} m`);
+    assert.equal(p.hote.remplace, false);
+    p.pendant(3);
+    assert.equal(p.hote.remplace, true); // J7 : muet depuis plus de `alerteS`, l'ordinateur joue à sa place
     assert.equal(sortiesDe(p.vus), 0);
-    assert.deepEqual(p.hote.etat!.score, [0, 0]);
   });
   it('deux messages perdus de suite ne coupent pas une marche voulue', () => {
     const p = salle();
@@ -73,16 +77,17 @@ describe('F3 : l’invité se tait sans prévenir (réseau coupé, téléphone f
 });
 
 describe('F3 : l’invité cache son appli', () => {
-  it('« joystick lâché » part tout de suite : son lutteur s’arrête dès que l’hôte le reçoit', () => {
+  it('« je quitte l’appli » part tout de suite : l’ordinateur prend sa place dès que l’hôte le reçoit, sans sortir du tapis', () => {
     const p = salle();
     p.s.joy = { x: -1, z: 0 };
     p.pendant(0.4);
-    p.envoyer(p.invite.cacher(p.s.t)); // ce que fait la page sur visibilitychange / pagehide
+    const m = p.invite.cacher(p.s.t); // ce que fait la page sur visibilitychange / pagehide
+    assert.equal(m.cache, true);
+    p.envoyer(m);
     p.s.muet = true;
     p.pendant(0.09); // le message traverse le fil (0,08 s)
-    const a = p.posInvite();
-    p.pendant(2);
-    assert.ok(p.ecart(a, p.posInvite()) < 0.05, 'il ne marche plus tout seul');
+    assert.equal(p.hote.remplace, true);
+    p.pendant(4);
     assert.equal(sortiesDe(p.vus), 0);
   });
   it('le message « caché » garde ses boutons en attente (ils seront rejoués) et porte un joystick neutre', () => {
@@ -98,7 +103,8 @@ describe('F3 : l’invité cache son appli', () => {
     assert.match(page, /window\.addEventListener\('pagehide', seCacher\)/);
     assert.match(page, /document\.removeEventListener\('visibilitychange', surVisibilite\)/);
     assert.match(page, /window\.removeEventListener\('pagehide', seCacher\)/);
-    assert.match(page, /invite\.cacher\(maintenant\(\)\)/);
+    assert.match(page, /invite\.cacher\(t\)/);
+    assert.match(page, /hote!\.cacher\(t\)/); // F3 bis (J9) : l'hôte le dit aussi
   });
 });
 
@@ -118,6 +124,6 @@ describe('F3 : l’hôte revient sur l’appli', () => {
     assert.ok(Math.abs(p.hote.etat!.temps - tempsAvant) < 1e-9, 'le chrono n’a rien avalé');
   });
   it('la page appelle reprendre quand l’hôte redevient visible', () => {
-    assert.match(page, /hote\.reprendre\(maintenant\(\)\)/);
+    assert.match(page, /hote!\.reprendre\(t\)/);
   });
 });
