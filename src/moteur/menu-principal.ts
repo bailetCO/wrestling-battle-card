@@ -25,6 +25,16 @@ export function adresseDuRetour(h: string, base: Base, ouverture: boolean): Base
   return ouverture ? P.adresse : base;
 }
 
+/**
+ * WBC-09 (Corentin, 22/12/2026, choix a) : les écrans qui ne sont pas le jeu de cartes s'ouvrent sans la carte Personnage :
+ * Mon lutteur (son onglet Profil propose « Créer ma carte »), le compte, Tapis Libre, Luttes du monde, les mentions légales.
+ * « Combat entre amis » aussi quand on y arrive par l'invitation à une salle du tapis (WBC-08). Les écrans du jeu de cartes la
+ * demandent toujours d'abord (Corentin, 17/12/2026 : elle vient avec le jeu de cartes).
+ */
+export const ECRANS_SANS_CARTE_PERSONNAGE: readonly string[] = ['#legal', '#profil', P.lutteur.adresse, P.tapis.adresse, P.luttes.adresse];
+export const ouvertSansCartePersonnage = (h: string, invitationTapis: boolean): boolean =>
+  ECRANS_SANS_CARTE_PERSONNAGE.includes(h) || (h === '#amis' && invitationTapis);
+
 /** L'aventure telle que la tuile du menu la montre : le chapitre, la mission en cours et l'avancement (0 à 100). */
 export interface VueAventure { chapitre: string; numero: number | null; total: number | null; avancement: number; neuve: boolean }
 

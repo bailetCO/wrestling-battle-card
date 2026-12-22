@@ -41,7 +41,8 @@ import { ecranEnLigne } from './en-ligne';
 import { ecranPremierLancement } from './premier-lancement';
 import { ecranHall, quitterHall } from './hall';
 import { annoncerBeta2 } from './beta2';
-import { REGLES, adresseDuRetour, baseApres, retourAuHall, type Base } from '../../moteur';
+import { REGLES, adresseDuRetour, baseApres, ouvertSansCartePersonnage, retourAuHall, type Base } from '../../moteur';
+import { codeTapisValide } from '../tapis-fil';
 import { depuisHall, oublierDepuisHall } from '../retour-hall';
 import { adresseSansMesure, mesureDemandee } from '../perf-admin';
 import { ouvrirTapisLibre } from './tapis-libre';
@@ -101,8 +102,11 @@ export function route() {
   if (h === REGLES.primeTime.premier.modifier) { sortirDuMonde(); return ecranPremierLancement(true); } // la réponse, changée dans Réglages
   // L'écran Réglages en onglets (19/12/2026) : ouvert à tout moment, même avant la création de la carte Personnage.
   if (h === REGLES.primeTime.reglagesEcran.adresse) { sortirDuMonde(); return ecranReglages(); }
-  // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
-  if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('carriere'); return ecranCreationPersonnage(); }
+  // Carte Personnage : créée avec Darius avant le jeu de cartes (les anciens joueurs peuvent remettre à plus tard). WBC-09 : Mon
+  // lutteur, le compte, Tapis Libre, Luttes du monde et l'invitation à une salle du tapis s'ouvrent sans elle.
+  if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && !ouvertSansCartePersonnage(h, codeTapisValide(lienSalleEnAttente() ?? ''))) {
+    poserFond('carriere'); return ecranCreationPersonnage();
+  }
   if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)
   if (noterVisite(S.collection, h)) sauver(S.collection); // la tuile ne porte plus « Nouveau »
   if (h === '#amis') { S.ordiEnLigne = false; return ecranAmis(); }
