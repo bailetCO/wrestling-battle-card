@@ -664,3 +664,7 @@ sur `main`. La fusion de `monde-ouvert` (son code) reste une mission à part.
   chacun à sa façon, l'un finit par oublier une sorte de fenêtre : une seule liste pour tous.
 - Étape 6 : fiche `missions/WBC-11.md` écrite dans studio-commun (gel de départ : trace Chrome à ajouter à l'outil de mesure,
   repères dans le jeu, critères de ChatGPT) ; rien de corrigé. À mesurer sur la version qui contient J11.
+- Fin de lot : tous les tests (3031/3034 sous un Mac saturé, charge ~300 : le test de vitesse du cerveau passe au calme ; un vrai
+  défaut trouvé et corrigé, une fonction nommée « $ » que le test de la monnaie prenait pour un prix). Version construite, Mac au
+  calme : 60 i/s, 19/19 prises, pire image 28-36 ms hors départ (80-90 ms hier : J11 charge les prises avant), gel de départ
+  645-656 ms (WBC-11). Mesures : docs/studio/mesures/lot-f-regles-2026-12-22/.
