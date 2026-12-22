@@ -133,3 +133,22 @@ describe('F4 : la page utilise ces règles', () => {
     assert.doesNotMatch(amis, /tourGlobal >= 5/);
   });
 });
+
+describe('F4 : un même abandon ne compte jamais deux fois −7 (demande de ChatGPT, 22/12/2026)', () => {
+  it('la fin du combat ne compte la perte qu’une fois par salle et par combat (clé perte-…)', () => {
+    const c = corps('ecranFinLigne');
+    assert.match(c, /const clePerte = `perte-\$\{cle\}`;/);
+    assert.match(c, /!S\.collection\.recompensesEnLigne\.includes\(clePerte\)\) \{\s*S\.collection\.recompensesEnLigne = \[\.\.\.S\.collection\.recompensesEnLigne, clePerte\]/);
+  });
+  it('à la fin du combat, la marque « jeu » tombe : les sorties ne comptent plus rien ensuite (actualisation, reconnexion)', () => {
+    assert.match(corps('rafraichirLigne'), /noterCombatSession\(v\.phase === 'combat'\)/);
+    const finie = { code: 'abcd', role: 'invite', cl: true, jeu: false };
+    assert.equal(abandonEnQuittant(sessionReprise(finie, 'abcd', 'invite', true)), false);
+  });
+  it('chaque sortie qui compte l’abandon oublie aussitôt la session : un second appui ne trouve plus rien à compter', () => {
+    const appels = [...amis.matchAll(/abandonSessionClassee\(\);[^\n]*\n\s*(\S+)/g)].map((m) => m[1]);
+    assert.ok(appels.length >= 3, `${appels.length} sorties`);
+    for (const suite of appels) assert.equal(suite, 'oublierSession();');
+  });
+});
+
