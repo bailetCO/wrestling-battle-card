@@ -1786,6 +1786,22 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   descend, la fiche de l'épisode pointe sur la nouvelle, et on vérifie l'ordre réel (db_list) avant d'annoncer.
   Détail dans `studio-watw/app/LISEZ-MOI.md`.
 
+### 19/12/2026 · Studio WATW : l'avatar de Coco ne parle plus qu'une fois par épisode
+- Décision de Corentin : Intone (Higgsfield, ~7 crédits/s) pour la **première phrase parlée** de l'épisode seulement.
+  Ensuite on ne fait plus parler l'avatar : on illustre ses propos avec la banque d'images de l'avatar (scènes avec
+  fond, ou détourés posés sur le plan avec l'option `perso` du modèle Vox 16:9 : poses qui changent, contour
+  d'autocollant, léger rebond à la voix, façon PNGtuber). Banque : 50 images (lots 60 et 61 de JARVIS), objectif une
+  petite centaine. Détail : `studio-watw/avatar/LISEZ-MOI.md`.
+- Essais écartés : bouche dessinée par ChatGPT (nette, mais « pas terrible » pour Corentin) ; outil libre Wav2Lip
+  (bouche floue ou déformée sur un visage 3D barbu).
+- Leçons : (1) Wav2Lip n'autorise que l'usage non commercial : vérifier la licence d'un outil libre avant de l'utiliser
+  dans une vidéo publiée ; (2) un modèle téléchargé au vieux format « pickle » ne s'ouvre jamais en coupant la
+  sécurité (il pourrait exécuter du code) : chercher une copie au format ONNX ou safetensors (que des chiffres) et
+  écrire soi-même le petit programme qui s'en sert ; (3) Hugging Face sert ses fichiers depuis plusieurs adresses
+  (huggingface.co, us.aws.cdn.hf.co, cas-bridge et cas-server.xethub.hf.co), toutes autorisées depuis le 18/12.
+- Suite : l'épisode 2 (Grèce, Olympie) continue dans la discussion « Studio WATW — Épisode 2 (Grèce, Olympie) »,
+  qui pilote désormais le Studio WATW (passation : `studio-watw/plan/PASSATION-EPISODE-2.md`).
+
 ### 18/12/2026 — Prime Time partout, famille Combat de cartes : le combat se couche
 - Corentin a répondu « ne pas y toucher », puis s'est ravisé : le combat de cartes passe à l'horizontale. Maquette faite **sur
   le vrai écran** (une mise en page d'essai posée au robot sur un combat réel), validée telle quelle.
@@ -2165,3 +2181,20 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Idées laissées pour plus tard** : voir les vrais joueurs connectés dans le Nexus (et interagir : émote, chat, duel, cadeau,
   échange) ; un Classé pour le Cercle de Poussière ; l'illustration du Tapis Libre à refaire si Corentin veut un sprawl complet
   (question posée par JARVIS · Synchronisation) ; le bouton « Retour au club » du duel de Malik s'affiche aussi depuis le Nexus.
+### 18/12/2026 — Reel « Les véhicules arrivent » publié
+- Envoyé à @wrestlingbattlecard le vendredi 18/12 à 7 h (heure de Saint-Barth), avec la description validée le 14/12 et le
+  « oui » de Corentin le jour même (post vidIQ ea8e9115…). En ligne : https://www.instagram.com/reel/DhFn4rHT1Ek/ (Instagram a mis
+  plusieurs minutes à le traiter : vidIQ affiche « submitted » tout ce temps, sans erreur ; ne pas republier).
+- Appris : l'outil vidIQ `vidiq_instagram_publish_reel` a disparu entre la programmation et le jour J ; il est remplacé par
+  `vidiq_video_upload` (la vidéo entre dans la bibliothèque) → `vidiq_social_post_draft_create` → `vidiq_social_post_publish`,
+  qui demande l'accord de Corentin sur le brouillon lui-même. Une publication programmée doit donc prévoir un « oui » le jour J.
+
+### 22/12/2026 — Clôture de la discussion « véhicules » (branche claude/beautiful-cori-vkhp6x)
+- Tout le travail du jeu est sur main depuis la 0.129.1 (15/12) : véhicules reliés à l'histoire (skate, pirogue, 4×4 du
+  rallye), pirogue sur les lacs de Central Park et caméra en mer, boutons Toit / Ascenseur, défi du skateur, JARVIS en
+  hologramme 3D, cartouche prénom + rôle au-dessus des personnages, prénoms des habitants de New York.
+- Reel « Les véhicules arrivent » publié le 18/12 (lien plus haut). Section « Monde ouvert 0.129 » ajoutée en tête du Kit
+  communication WBC.
+- Pour la suite : la clé API Meshy est rangée dans l'environnement (1 100 crédits/mois, `api.meshy.ai`) ; un nouveau
+  personnage 3D se fait par l'API Meshy puis `outils/squelette-meshy/convertir.py` (voir l'entrée du 14/12 soir).
+- Rien en attente de Corentin. Discussion archivée.
