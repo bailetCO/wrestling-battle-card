@@ -1645,15 +1645,6 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   Plan pour une nouvelle discussion : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md` (ordre : boosters et récompenses, fenêtres
   communes, puis tous les écrans).
 
-<<<<<<< HEAD
-### 18/12/2026 — Reel « Les véhicules arrivent » publié
-- Envoyé à @wrestlingbattlecard le vendredi 18/12 à 7 h (heure de Saint-Barth), avec la description validée le 14/12 et le
-  « oui » de Corentin le jour même (post vidIQ ea8e9115…). En ligne : https://www.instagram.com/reel/DhFn4rHT1Ek/ (Instagram a mis
-  plusieurs minutes à le traiter : vidIQ affiche « submitted » tout ce temps, sans erreur ; ne pas republier).
-- Appris : l'outil vidIQ `vidiq_instagram_publish_reel` a disparu entre la programmation et le jour J ; il est remplacé par
-  `vidiq_video_upload` (la vidéo entre dans la bibliothèque) → `vidiq_social_post_draft_create` → `vidiq_social_post_publish`,
-  qui demande l'accord de Corentin sur le brouillon lui-même. Une publication programmée doit donc prévoir un « oui » le jour J.
-=======
 ### 18/12/2026 · Studio WATW : correction, Corentin était en Suisse et à Brest
 - Erreur du 17/12 : la Suisse (Schwingen, août 2015) et Brest (avril 2016) notés « sans Corentin » dans la chronologie,
   la revue de la saison 1 et deux idées de courts « pendant ce temps ». Corentin y était. Corrigé partout (chronologie,
@@ -2156,7 +2147,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Kit communication** : carrousel « La lutte en ligne » (version 0.137, 6 images de vraies photos du jeu, 1080×1350), fait par
   un petit script Playwright sur le modèle de docs/monde-ouvert/annonce-beta2/slides.cjs. Leçon : une page bâtie en mémoire
   (setContent) ne charge ni les images ni les polices locales : écrire le fichier puis l'ouvrir en file://.
->>>>>>> origin/main
+
+### 18/12/2026 — Reel « Les véhicules arrivent » publié
+- Envoyé à @wrestlingbattlecard le vendredi 18/12 à 7 h (heure de Saint-Barth), avec la description validée le 14/12 et le
+  « oui » de Corentin le jour même (post vidIQ ea8e9115…). En ligne : https://www.instagram.com/reel/DhFn4rHT1Ek/ (Instagram a mis
+  plusieurs minutes à le traiter : vidIQ affiche « submitted » tout ce temps, sans erreur ; ne pas republier).
+- Appris : l'outil vidIQ `vidiq_instagram_publish_reel` a disparu entre la programmation et le jour J ; il est remplacé par
+  `vidiq_video_upload` (la vidéo entre dans la bibliothèque) → `vidiq_social_post_draft_create` → `vidiq_social_post_publish`,
+  qui demande l'accord de Corentin sur le brouillon lui-même. Une publication programmée doit donc prévoir un « oui » le jour J.
 
 ### 22/12/2026 — Clôture de la discussion « véhicules » (branche claude/beautiful-cori-vkhp6x)
 - Tout le travail du jeu est sur main depuis la 0.129.1 (15/12) : véhicules reliés à l'histoire (skate, pirogue, 4×4 du
