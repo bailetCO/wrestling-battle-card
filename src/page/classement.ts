@@ -71,10 +71,12 @@ export function progresser(c: Collection, gain: number): { monte: boolean } {
 
 // Combat en ligne terminé : victoire +25, défaite −4 (jamais sous le début de la division).
 // Renvoie le changement de la barre et la nouvelle division si elle monte.
-export function combatEnLigne(c: Collection, gagne: boolean, maintenant = Date.now(), gains: { victoire: number; defaite: number } = { victoire: R.victoireEnLigne, defaite: R.defaiteEnLigne }): { gain: number; monte: string | null } {
+// `abandon` (F4 bis, 22/12/2026) : une perte par abandon compte toujours, même moins de 60 s après un autre combat compté
+// (deux abandons comptés au même lancement : l'anti-triche ignorait le second, alors que le message l'annonçait).
+export function combatEnLigne(c: Collection, gagne: boolean, maintenant = Date.now(), gains: { victoire: number; defaite: number } = { victoire: R.victoireEnLigne, defaite: R.defaiteEnLigne }, abandon = false): { gain: number; monte: string | null } {
   majPeriode(c, maintenant);
   const k = c.classement;
-  if (maintenant - k.derniereEnLigne < R.secondesParCombatEnLigne * 1000) return { gain: 0, monte: null }; // anti-triche
+  if (!(abandon && !gagne) && maintenant - k.derniereEnLigne < R.secondesParCombatEnLigne * 1000) return { gain: 0, monte: null }; // anti-triche (les victoires)
   k.enLigne++;
   k.derniereEnLigne = maintenant;
   if (gagne) k.victoires = (k.victoires ?? 0) + 1; else k.defaites = (k.defaites ?? 0) + 1; // classements enrichis (19/12/2026)

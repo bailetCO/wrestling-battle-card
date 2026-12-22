@@ -6,13 +6,15 @@ import { sauver } from '../collection';
 import { jouer } from '../son';
 import { echap, S } from './commun';
 import { icone } from './icones';
+import { ecranLibre, messageDuJeu } from '../accueil-unique';
 
 // Annonce les déblocages en attente, l'un après l'autre. Rien si un autre écran par-dessus est ouvert
 // (ouverture de booster, dialogue, fenêtre) : ce sera au prochain passage par le menu.
 export function annoncerDeblocages(): boolean {
-  if (document.querySelector('.revelation, .voile, .scene-dialogue, .fenetre')) return false;
+  if (!ecranLibre() || document.querySelector('.fenetre')) return false;
   const liste = nouveauxDeblocages(S.collection);
   if (!liste.length) return false;
+  if (!messageDuJeu('deblocage')) return false; // WBC-10 : pendant l'ouverture, une seule fenêtre ; « Débloqué ! » attend le retour au menu
   montrer(liste, 0);
   return true;
 }

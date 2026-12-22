@@ -6,6 +6,7 @@ import type { Mode } from '../../moteur/tapis-libre';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { GABARIT_TAPIS } from '../tapis-libre/gabarit';
 import { demarrerTapisLibre, type OptionsTapis } from '../tapis-libre/jeu';
+import { garderChargement } from '../tapis-libre/garde-chargement';
 import { niveauTapisLibre } from '../../moteur/premier-lancement';
 import '../tapis-libre/tapis-libre.css';
 import { S, app } from './commun';
@@ -49,7 +50,7 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
   let jeu: { arreter: () => void } | null = null, ferme = false;
   const sortir = () => {
     if (ferme) return; ferme = true;
-    jeu?.arreter(); enCours = null; S.tapisLigne = false; document.documentElement.classList.remove('tl-ouvert'); window.removeEventListener('hashchange', sortir);
+    garde.arreter(); jeu?.arreter(); enCours = null; S.tapisLigne = false; document.documentElement.classList.remove('tl-ouvert'); window.removeEventListener('hashchange', sortir);
     if (app.querySelector('main.tl')) app.innerHTML = '';
     majAffichageMonde();
   };
@@ -57,9 +58,11 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
   const rentrer = () => { sortir(); if (retour) retour(); else if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
   enCours = { arreter: sortir };
   window.addEventListener('hashchange', sortir);
+  // WBC-05 : jamais sans sortie (« Retour » après 10 s de chargement ; si la 3D ne démarre pas, « Réessayer » et « Retour »).
+  const garde = garderChargement(page, { retour: rentrer, reessayer: () => ouvrirTapisLibre(mode, contre, retour, guideDirect, reglages) });
   void charger().then((m) => {
     if (ferme) return;
-    jeu = demarrerTapisLibre(page, { ...tagLicence(), scene: (c) => m.lancerTapisLibre(c, contre ? { adversaire: contre.modele, ...(contre.joueur ? { joueur: contre.joueur } : {}) } : {}), mode, quitter: rentrer,
+    try { jeu = demarrerTapisLibre(page, { ...tagLicence(), scene: (c) => m.lancerTapisLibre(c, contre ? { adversaire: contre.modele, ...(contre.joueur ? { joueur: contre.joueur } : {}) } : {}), mode, quitter: rentrer,
       // La célébration choisie dans Mon lutteur (absente : chacune à son tour) : jouée à la victoire et par le bouton Provocation.
       ...(S.collection.celebration ? { celebration: S.collection.celebration } : {}),
       // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.
@@ -69,5 +72,6 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
       ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: (g: boolean, info?: { raison: string }) => contre.fin(g, info?.raison) } : { niveau: niveauTapisLibre(S.collection.experienceLutte, S.collection.duels3d ?? 0) }),
       ...(reglages ?? {}), // l'Entraînement (19/12/2026) : ses réglages passent avant le niveau proposé
       ...(guideDirect ? { guideDirect: { court: guideDirect.court, fini: () => { sortir(); guideDirect.fini(); } } } : {}) }); // le tapis s'arrête, la page prend la suite
-  }, () => rentrer());
+    } catch (erreur) { garde.echec(erreur); } // la 3D refusée (WebGL) : le message au lieu d'un écran bloqué
+  }, (erreur) => garde.echec(erreur, 'reseau'));
 }

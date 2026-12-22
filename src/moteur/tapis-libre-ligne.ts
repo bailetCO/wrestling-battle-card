@@ -9,6 +9,7 @@
 
 import { REGLES } from './config';
 import type { Hasard } from './hasard';
+import { commandeIA, memoireIA, type MemoireIA } from './tapis-libre-ia';
 import {
   autre, avancer, BOUTONS, BOUTONS_REFLEXE, coupDEnvoi, gesteDuBouton, gesteReflexe, tapisNeuf,
   type Bouton, type BoutonReflexe, type Commande, type EtatTapis, type Evenement, type Mode, type Point, type Qui,
@@ -92,13 +93,24 @@ export const PROFIL_VIDE: Profil = { nom: '', modele: '', tag: '', couleurs: [''
 export interface ActeLibre { id: number; cle: string }
 /** Invité → hôte. `x`, `z` : son joystick, dans SA vue. `vu`, `depuis` : le dernier état reçu et depuis combien de secondes
  *  (l'hôte en déduit le retard du réseau). */
-export interface MessageInviteLibre { t: 'i'; n: number; moi: Profil; x: number; z: number; actes: ActeLibre[]; vu: number; depuis: number; quitte: boolean; /** Son écran est prêt (la scène 3D est chargée). */ pret: boolean }
+export interface MessageInviteLibre {
+  t: 'i'; n: number; moi: Profil; x: number; z: number; actes: ActeLibre[]; vu: number; depuis: number; quitte: boolean; /** Son écran est prêt (la scène 3D est chargée). */ pret: boolean;
+  /** F3 bis (J7, J9) : il vient de quitter l'appli (autre appli, écran verrouillé) ; faux dès son retour. */ cache: boolean;
+}
 export type PhaseLigne = 'attente' | 'depart' | 'combat' | 'fin';
+/** F3 bis (relecture du 22/12/2026) : COMMENT le combat a fini, décidé par l'hôte (il fait tourner les règles) et envoyé à l'invité :
+ *  chacun lit ce motif au lieu de le deviner d'après ses propres absences. `combat` : fin normale ; `quitte` : l'un a quitté (bouton) ;
+ *  `depart` : l'invité absent 10 s APRÈS avoir dit quitter l'appli ; `coupure` : l'invité muet 10 s sans rien dire (réseau) ;
+ *  `parti` : l'hôte est revenu sur l'appli après plus de 10 s. */
+export type FinLigne = 'combat' | 'quitte' | 'depart' | 'coupure' | 'parti';
+const FINS_LIGNE: readonly FinLigne[] = ['combat', 'quitte', 'depart', 'coupure', 'parti'];
 /** Hôte → invité : l'état complet du combat. `partie` : le numéro du combat dans la salle (une revanche en ouvre un nouveau) ;
  *  `fn` : le numéro du dernier événement, `f` : les derniers événements ; `revanche` : qui la demande (hôte, invité). */
 export interface MessageHoteLibre {
   t: 'h'; n: number; ack: number; partie: number; phase: PhaseLigne; dans: number; profils: [Profil, Profil]; reglage: ReglageLigne;
   e: EtatTapis | null; fn: number; f: Evenement[]; abandon: Qui | null; revanche: [boolean, boolean];
+  /** F3 bis (J9) : l'hôte vient de quitter l'appli ; faux dès son retour. */ cache: boolean;
+  /** F3 bis : comment le combat a fini (null : pas fini). */ finPar: FinLigne | null;
 }
 
 // Les nombres sont arrondis au millième ; un nombre sans fin (« jamais ») voyage comme un très grand nombre.
@@ -129,7 +141,7 @@ export function lireMessageInviteLibre(texte: string): MessageInviteLibre | null
   }
   // Le joystick : jamais plus fort que « à fond ».
   const force = Math.hypot(o.x, o.z), k = force > 1 ? 1 / force : 1;
-  return { t: 'i', n: o.n, moi: profilPropre(o.moi), x: o.x * k, z: o.z * k, actes, vu: o.vu, depuis: Math.max(0, o.depuis), quitte: o.quitte === true, pret: o.pret === true };
+  return { t: 'i', n: o.n, moi: profilPropre(o.moi), x: o.x * k, z: o.z * k, actes, vu: o.vu, depuis: Math.max(0, o.depuis), quitte: o.quitte === true, pret: o.pret === true, cache: o.cache === true };
 }
 
 function etatLisible(x: unknown): x is EtatTapis {
@@ -166,7 +178,7 @@ export function lireMessageHoteLibre(texte: string): MessageHoteLibre | null {
   if (o.e !== null && !etatLisible(o.e)) return null;
   const r = o.reglage as Partial<ReglageLigne> | undefined;
   if (!r || !MODES.includes(r.mode as Mode)) return null;
-  return { t: 'h', n: o.n, ack: o.ack, partie: o.partie, phase: o.phase!, dans: o.dans, profils: [profilPropre(o.profils[0]), profilPropre(o.profils[1])], reglage: { mode: r.mode!, sol: r.sol === true }, e: o.e ?? null, fn: o.fn, f, abandon: o.abandon ?? null, revanche: o.revanche as [boolean, boolean] };
+  return { t: 'h', n: o.n, ack: o.ack, partie: o.partie, phase: o.phase!, dans: o.dans, profils: [profilPropre(o.profils[0]), profilPropre(o.profils[1])], reglage: { mode: r.mode!, sol: r.sol === true }, e: o.e ?? null, fn: o.fn, f, abandon: o.abandon ?? null, revanche: o.revanche as [boolean, boolean], cache: o.cache === true, finPar: FINS_LIGNE.includes(o.finPar as FinLigne) ? o.finPar! : null };
 }
 
 // ---------- L'hôte ----------
@@ -186,6 +198,11 @@ export class HoteLibre {
   profilInvite: Profil | null = null;
   revanche: [boolean, boolean] = [false, false];
   /** L'invité a quitté la salle. */ inviteParti = false;
+  /** F3 bis (J7) : l'ordinateur joue à la place de l'invité (il a quitté l'appli, ou ne répond plus). */ remplace = false;
+  /** F3 bis : comment le combat a fini (null : pas fini). */ finPar: FinLigne | null = null;
+  /** F3 bis : l'invité a dit quitter l'appli (son dernier message). */ private inviteCache = false;
+  /** F3 bis (J9) : l'hôte a quitté l'appli (dit à l'invité dans ses messages). */ private cache = false;
+  private memoireRemplacant: MemoireIA | null = null;
   private prets: [boolean, boolean] = [false, false];
   private v: Point = { x: 0, z: 0 };
   private aJouer: ActeLibre[] = [];
@@ -215,18 +232,19 @@ export class HoteLibre {
     // À deux, tout le monde est à égalité : mêmes atouts, même élan. Style Réflexe : chacun défend lui-même au signal.
     this.etat = tapisNeuf({ mode: m, manuel: [rx, rx], ...(rx ? { sol: this.reglage.sol ?? false } : {}) });
     this.partie++; this.phase = 'depart'; this.departA = maintenant + L.departS; this.abandon = null; this.revanche = [false, false];
+    this.remplace = false; this.finPar = null; this.memoireRemplacant = null;
     this.aJouer = []; this.touches = []; this.faits = []; // les événements du combat d'avant ne sont pas rejoués
   }
 
   recevoir(m: MessageInviteLibre, maintenant: number) {
     this.vuInvite = maintenant;
     if (m.n <= this.dernierN) return; // un vieux message arrivé en retard (il dit « je suis là », mais ne relance pas la commande)
-    this.dernierN = m.n; this.commandeA = maintenant;
+    this.dernierN = m.n; this.commandeA = maintenant; this.inviteCache = m.cache;
     this.v = { x: -m.x || 0, z: -m.z || 0 }; // son joystick est dans sa vue en miroir
     const envoye = this.envois.get(m.vu);
     if (envoye !== undefined) { const r = Math.max(0, maintenant - envoye - m.depuis); this.retard = this.retard === null ? r : this.retard * 0.8 + r * 0.2; }
     // Il quitte : pendant le combat, l'hôte gagne ; après la fin, il n'y aura pas de revanche.
-    if (m.quitte) { this.inviteParti = true; this.revanche = [false, false]; if (this.phase === 'depart' || this.phase === 'combat') { this.abandon = 1; this.phase = 'fin'; } return; }
+    if (m.quitte) { this.inviteParti = true; this.revanche = [false, false]; if (this.phase === 'depart' || this.phase === 'combat') this.finir(1, 'quitte'); return; }
     if (this.phase === 'attente') { this.profilInvite = m.moi; this.prets[1] = m.pret; }
     for (const a of m.actes) if (a.id > this.ack && !this.aJouer.some((x) => x.id === a.id)) this.aJouer.push(a);
     this.aJouer.sort((a, b) => a.id - b.id);
@@ -234,7 +252,21 @@ export class HoteLibre {
 
   /** F3 (22/12/2026) : l'hôte revient sur le jeu. Ses règles se sont arrêtées avec sa page cachée : le combat reprend où il
    *  était, sans rattraper d'un coup `retardMax` (le lutteur de l'invité faisait un bond de près de 1 m). */
-  reprendre(maintenant: number) { if (this.horloge >= 0) this.horloge = maintenant; }
+  reprendre(maintenant: number) {
+    if (this.horloge >= 0) this.horloge = maintenant;
+    this.cache = false;
+    // Relecture : ses règles se sont arrêtées aussi pour l'invité ; ses messages ont pu ne pas être lus pendant ce temps. Il n'est pas
+    // compté muet (l'ordinateur ne le reprend pas, le combat ne s'arrête pas pour lui) avant d'avoir eu le temps de se faire entendre.
+    if (this.vuInvite >= 0) this.vuInvite = Math.max(this.vuInvite, maintenant);
+  }
+  /** F3 bis (J8, J9) : l'hôte revient après plus de `absenceS` hors de l'appli, en plein combat : c'est lui qui est parti. */
+  revenuTropTard() { if (this.phase === 'depart' || this.phase === 'combat') this.finir(0, 'parti'); }
+  /** La fin d'un combat qui ne va pas au bout : celui qui part (`abandon`) et comment. */
+  private finir(abandon: Qui, par: FinLigne) { this.abandon = abandon; this.phase = 'fin'; this.finPar = par; this.remplace = false; }
+
+  /** F3 bis (J9) : l'hôte quitte l'appli ; un message part tout de suite pour le dire à l'invité (sa page cachée se tait ensuite :
+   *  sans ce mot, l'invité ne saurait pas que c'est un départ et non une coupure de réseau). null : personne à qui l'envoyer. */
+  cacher(maintenant: number): MessageHoteLibre | null { this.cache = true; return this.message(maintenant, true); }
 
   /** Style Réflexe : les secondes rendues à la fenêtre de défense de l'invité (son écran a du retard sur celui de l'hôte). */
   fenetrePlusInvite(): number { return this.retard === null ? 0 : Math.min(L.fenetrePlusMaxS, this.retard + 1 / L.envoiHoteHz); }
@@ -258,7 +290,7 @@ export class HoteLibre {
     }
     if (this.phase === 'depart') {
       this.touches = []; for (const a of this.aJouer) this.ack = a.id; this.aJouer = []; // rien ne se joue avant le signal
-      if (maintenant - this.vuInvite > L.absenceS) { this.abandon = 1; this.phase = 'fin'; return vus; }
+      if (maintenant - this.vuInvite > L.absenceS) { this.finir(1, this.inviteCache ? 'depart' : 'coupure'); return vus; }
       if (maintenant < this.departA) return vus;
       this.phase = 'combat';
       const ev = coupDEnvoi(this.etat!);
@@ -270,29 +302,42 @@ export class HoteLibre {
     if (this.phase !== 'combat' || !this.etat) return vus;
     const e = this.etat;
     // L'invité se tait : son dernier joystick ne vaut que `commandeMaxS` (F3, 22/12/2026 : avant, 3 s, et son lutteur sortait du
-    // tapis tout seul) ; trop longtemps : il a quitté le combat.
-    if (maintenant - this.vuInvite > L.absenceS) { this.abandon = 1; this.phase = 'fin'; return vus; }
+    // tapis tout seul) ; trop longtemps : il a quitté le combat (J9 : un départ s'il l'avait dit, sinon une coupure).
+    if (maintenant - this.vuInvite > L.absenceS) { this.finir(1, this.inviteCache ? 'depart' : 'coupure'); return vus; }
+    // F3 bis (J7) : il a quitté l'appli (il l'a dit), ou ne répond plus depuis `alerteS` : l'ordinateur joue à sa place, défense
+    // automatique comprise (style Réflexe), jusqu'à son retour. Il reprend la main dès son premier message.
+    const remplace = this.inviteCache || maintenant - this.vuInvite > L.alerteS;
+    if (remplace && !this.memoireRemplacant) this.memoireRemplacant = memoireIA(this.hasard, this.niveauRemplacant(e), e.mode);
+    if (!remplace) this.memoireRemplacant = null;
+    this.remplace = remplace;
+    if (e.mode === 'reflexe') e.manuel = [e.manuel[0], !remplace];
     const vi = maintenant - this.commandeA > L.commandeMaxS ? { x: 0, z: 0 } : this.v;
     if (e.mode === 'reflexe') e.fenetrePlus = [0, this.fenetrePlusInvite()];
     for (let reste = dt; reste > 1e-6 && e.phase !== 'fin';) {
       const pas = Math.min(L.pasS, reste);
-      // Un bouton par pas et par joueur, dans l'ordre où ils ont été touchés.
+      // Un bouton par pas et par joueur, dans l'ordre où ils ont été touchés (ceux de l'invité remplacé, en retard, sont oubliés).
       const mien = this.touches.shift(), sien = this.aJouer.shift();
       if (sien) this.ack = sien.id;
-      const ev = avancer(e, pas, [{ x: entrees.x, z: entrees.z, ...(mien ? commandeDeCle(e, 0, mien) : {}) }, { x: vi.x, z: vi.z, ...(sien ? commandeDeCle(e, 1, sien.cle) : {}) }], this.hasard);
+      const lui: Commande = this.memoireRemplacant
+        ? commandeIA(e, 1, this.niveauRemplacant(e), this.memoireRemplacant, pas, this.hasard)
+        : { x: vi.x, z: vi.z, ...(sien ? commandeDeCle(e, 1, sien.cle) : {}) };
+      const ev = avancer(e, pas, [{ x: entrees.x, z: entrees.z, ...(mien ? commandeDeCle(e, 0, mien) : {}) }, lui], this.hasard);
       this.noter(ev); vus.push(...ev.map(faitHote));
       reste -= pas;
     }
-    if (e.phase === 'fin') this.phase = 'fin';
+    if (e.phase === 'fin') { this.phase = 'fin'; this.finPar = 'combat'; this.remplace = false; }
     return vus;
   }
+
+  /** F3 bis (J7) : le niveau de l'ordinateur qui joue à la place de l'invité (REGLES…ligne.remplacant). */
+  private niveauRemplacant(e: EtatTapis): number { return e.mode === 'reflexe' ? L.remplacant.niveauReflexe : L.remplacant.niveau; }
 
   /** Secondes depuis le dernier message de l'invité (0 tant qu'il n'est pas venu). */
   silence(maintenant: number): number { return this.vuInvite < 0 ? 0 : Math.max(0, maintenant - this.vuInvite); }
   /** Secondes avant le départ (le compte à rebours). */
   dans(maintenant: number): number { return this.phase === 'depart' ? Math.max(0, this.departA - maintenant) : 0; }
   /** L'hôte quitte le combat : l'invité gagne. */
-  quitter() { if (this.phase !== 'fin') { this.abandon = 0; this.phase = 'fin'; } this.revanche = [false, false]; }
+  quitter() { if (this.phase !== 'fin') this.finir(0, 'quitte'); this.revanche = [false, false]; }
 
   /** L'état à envoyer à l'invité, au rythme prévu (`force` : tout de suite). null : pas encore, ou personne à qui l'envoyer. */
   message(maintenant: number, force = false): MessageHoteLibre | null {
@@ -300,7 +345,7 @@ export class HoteLibre {
     if (!force && this.envoiA >= 0 && maintenant - this.envoiA < 1 / L.envoiHoteHz) return null;
     this.envoiA = maintenant; this.n++;
     this.envois.set(this.n, maintenant); if (this.envois.size > 64) this.envois.delete(this.n - 64);
-    return { t: 'h', n: this.n, ack: this.ack, partie: this.partie, phase: this.phase, dans: this.dans(maintenant), profils: [this.moi, this.profilInvite], reglage: { mode: this.reglage.mode, sol: this.reglage.sol === true }, e: this.etat, fn: this.fn, f: [...this.faits], abandon: this.abandon, revanche: [...this.revanche] };
+    return { t: 'h', n: this.n, ack: this.ack, partie: this.partie, phase: this.phase, dans: this.dans(maintenant), profils: [this.moi, this.profilInvite], reglage: { mode: this.reglage.mode, sol: this.reglage.sol === true }, e: this.etat, fn: this.fn, f: [...this.faits], abandon: this.abandon, revanche: [...this.revanche], cache: this.cache, finPar: this.finPar };
   }
 
   /** Le vainqueur (null : pas fini). Un abandon donne la victoire à l'autre. */
@@ -318,6 +363,9 @@ export class InviteLibre {
   abandon: Qui | null = null;
   /** Lui d'abord, l'hôte ensuite. */
   profils: [Profil, Profil];
+  /** F3 bis (J9) : l'hôte a dit quitter l'appli (son dernier message) : son silence est un départ, pas une coupure. */ hoteCache = false;
+  /** F3 bis : comment le combat a fini, dit par l'hôte (null : pas fini, ou pas encore su). */ finPar: FinLigne | null = null;
+  /** F3 bis (J7) : l'invité a quitté l'appli (dit à l'hôte dans ses messages). */ private cache = false;
   /** Qui demande la revanche : lui d'abord, l'hôte ensuite. */
   revanche: [boolean, boolean] = [false, false];
   private quitte = false;
@@ -337,7 +385,7 @@ export class InviteLibre {
 
   recevoir(m: MessageHoteLibre, maintenant: number) {
     if (m.n <= this.dernierN) return;
-    this.dernierN = m.n; this.recuA = maintenant;
+    this.dernierN = m.n; this.recuA = maintenant; this.hoteCache = m.cache; this.finPar = m.finPar;
     if (this.quitte) return;
     // Une revanche : un nouveau combat, on repart de zéro.
     if (m.partie !== this.partie) { this.partie = m.partie; this.fn = m.fn - m.f.length; this.attente = []; }
@@ -355,7 +403,11 @@ export class InviteLibre {
 
   /** F3 (22/12/2026) : l'invité cache son appli ; un message part tout de suite, joystick au neutre (ses boutons en attente y
    *  restent). Sa page cachée n'envoie plus rien : sans ce dernier mot, l'hôte garderait sa direction. */
-  cacher(maintenant: number): MessageInviteLibre { return this.message(maintenant, 0, 0, true)!; }
+  cacher(maintenant: number): MessageInviteLibre { this.cache = true; return this.message(maintenant, 0, 0, true)!; }
+  /** F3 bis (J7) : l'invité revient sur l'appli : ses messages ne disent plus qu'il est parti, il reprend la main sur son lutteur.
+   *  Relecture : sa page n'a rien lu pendant son absence ; il laisse `silenceS` à l'hôte pour se faire entendre avant de le croire
+   *  perdu (sinon il croirait l'hôte parti, alors que le combat l'attend encore ou que l'hôte a dit comment il a fini). */
+  revenir(maintenant: number) { this.cache = false; if (this.recuA >= 0) this.recuA = Math.max(this.recuA, maintenant - L.absenceS + L.silenceS); }
 
   /** L'invité touche un bouton : il part au prochain envoi, et sera répété jusqu'à ce que l'hôte l'ait reçu. */
   jouer(cle: string) { if (cleValide(cle) && this.actes.length < L.actesMax) this.actes.push({ id: this.prochain++, cle }); }
@@ -364,7 +416,7 @@ export class InviteLibre {
   message(maintenant: number, x: number, z: number, force = false): MessageInviteLibre | null {
     if (!force && this.envoiA >= 0 && maintenant - this.envoiA < 1 / L.envoiInviteHz) return null;
     this.envoiA = maintenant;
-    return { t: 'i', n: ++this.n, moi: this.moi, x, z, actes: [...this.actes], vu: Math.max(0, this.dernierN), depuis: this.recuA < 0 ? 0 : Math.max(0, maintenant - this.recuA), quitte: this.quitte, pret: this.pret };
+    return { t: 'i', n: ++this.n, moi: this.moi, x, z, actes: [...this.actes], vu: Math.max(0, this.dernierN), depuis: this.recuA < 0 ? 0 : Math.max(0, maintenant - this.recuA), quitte: this.quitte, pret: this.pret, cache: this.cache };
   }
 
   /** L'invité quitte le combat : ses prochains messages le disent à l'hôte, qui gagne. */

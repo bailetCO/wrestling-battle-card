@@ -609,3 +609,62 @@ sur `main`. La fusion de `monde-ouvert` (son code) reste une mission à part.
 
 - Journal de bord : 257 Ko → environ 60 Ko ; entrées jusqu'au 19/12 dans `docs/studio/archives/`, mot pour mot (trois preuves).
   decisions-suite : même méthode. Alerte de taille ajoutée à `scripts/synchro.sh` ; /optimisation remis au calendrier.
+
+### 22/12/2026 — Règles du lot F : abandon en classé, Tapis à deux, chargement, défauts WBC-05 à 10 (branche claude/lot-f-regles-9146fe)
+- Discussion lancée par la discussion « Récupération » à partir de `claude/lot-f-vers-test` (0.137.5), sans jamais y pousser.
+  Choix de Corentin : studio-commun, `decisions/2026-12-22.md` n° 24 à 27 ; une étape à la fois, avec son accord.
+- Étape 1 (F4 bis, J3 à J6) : « Reprendre » un classé aux cartes pendant 10 min (`REGLES.classement.repriseClasseMin`),
+  puis −7 au lancement suivant, au retour dans l'appli (Corentin a choisi (a) : l'arrière-plan compte comme une appli fermée)
+  ou en touchant « Reprendre » trop tard ; la victoire par abandon après 5 tours VRAIMENT joués (le moteur compte aussi le tour
+  en cours : avant, c'était dès 4) ; classé contre l'ordinateur : −10 au bouton retour (fenêtre annoncée) et au lancement
+  suivant si l'appli a été fermée. Trouvé en vérifiant J4 : l'adversaire parti avant de choisir sa carte laissait celui qui
+  abandonne bloqué sur « Abandon envoyé », sans −7 ; corrigé (40 s, puis abandon compté et menu). Aussi : lancer un autre
+  classé effaçait l'ancien combat jamais repris sans rien compter.
+- Appris : en développement, le jeu met environ 15 s à démarrer dans le navigateur intégré (des centaines de fichiers chargés
+  un par un) : attendre la fin du chargement avant de juger un essai au lancement. L'anti-triche du classement (60 s entre
+  deux combats en ligne comptés) fait ignorer un second abandon compté dans la même minute : à savoir pour les essais.
+- Relecture adverse (un assistant, lecture seule) : 6 défauts réels corrigés avant le commit. Le plus sournois : l'anti-triche
+  de 60 s du classement ignorait un second abandon compté dans la même minute, alors que le message l'annonçait (les pertes
+  par abandon passent désormais toujours). Aussi : le minuteur de J4 n'était pas lié à la manche (une revanche aurait été
+  éjectée), une sortie de la salle avant 40 s oubliait l'abandon, « Quitter le combat ? » pouvait compter −10 après une fin
+  normale, et la fenêtre restée ouverte bloquait ensuite le bouton retour.
+- Point fragile : un classé contre l'ordinateur laissé entre 5 et 10 min en arrière-plan est annulé par « Rafraîchir »
+  (règle de l'étape 7 : ni gagné ni perdu) ; question posée à Corentin.
+- Point fragile : sur Android ou un ordinateur, la page peut continuer de tourner en arrière-plan ; un combat peut alors finir
+  avant le retour du joueur, et c'est son résultat normal qui compte au lieu de l'abandon. Sur iPhone, la page s'arrête.
+- Étape 2 (F3 bis, J7 à J9, et le choix (b) pour le classé contre l'ordinateur) : au Tapis à deux, l'ordinateur joue à la place de
+  l'invité qui quitte l'appli (il le dit en partant) ou ne répond plus depuis 1,5 s, défense automatique en Réflexe, jusqu'à son
+  retour ; celui qui revient après plus de 10 s lit le texte de Corentin (« combat interrompu, il ne compte pas ») ; en classé,
+  c'est un abandon (−7), et l'autre gagne par abandon seulement s'il a reçu le signal du départ. Classé aux cartes contre
+  l'ordinateur : 5 min d'absence (assez pour « Rafraîchir ») = −10. Réponses de Corentin notées dans studio-commun (n° 30).
+- Appris (relecture adverse, 4 défauts réels) : déduire « tu es parti » de sa seule durée d'absence donnait de faux abandons (le
+  combat avait pu finir normalement, ou l'autre abandonner, pendant l'absence) et des résultats différents sur les deux
+  téléphones. Réparation de fond : celui qui fait tourner les règles (l'hôte) décide COMMENT le combat a fini et l'envoie
+  (`finPar`), une seule règle sans affichage en tire le résultat des deux côtés. À retenir pour tout jeu en ligne : un seul
+  arbitre pour le motif de fin, jamais deux devinettes.
+- Étape 3 (J11) : « Le tapis se déroule… » attend aussi les 19 prises, au plus 4 s de plus (`chargement.prisesMaxS`). En
+  développement, les prises viennent des sources : l'attente réelle ne se voit que sur la version construite (passage de fin de lot).
+- Étape 4 (WBC-05) : la 3D refusée (WebGL) laissait « Le tapis se déroule… » sans aucun bouton (erreur rattrapée par personne).
+  Désormais : message « Le tapis ne s'ouvre pas », « Réessayer » et « Retour », et « Retour » après 10 s de chargement, dans tous
+  les modes. Trouvé en chemin : à deux, partir avant le coup d'envoi pouvait donner une victoire par abandon à l'autre ; rien ne
+  compte plus avant le coup d'envoi. Le Tapis Libre garde ses boutons Or & Émail (guide, § 9), pas Prime Time.
+- Étape 5a (WBC-07, choix (a)) : « Combat entre amis » montre d'abord le tapis à deux, « Rejoindre », les cartes, puis le classé
+  en bas (seul accès au classé sur le tapis : rien supprimé). Le formulaire est visé par sa classe, plus par « le premier form ».
+- Étape 5b (WBC-08, choix (a)) : « Inviter ▸ » dans les salles entre amis (tapis et cartes) : menu de partage avec le lien
+  `?salle=CODE`, sinon copié ; l'ami qui le touche entre directement dans la salle (après la création de son compte s'il est
+  nouveau). Pas essayé jusqu'au bout avec un nouveau joueur : ça créait un compte sur le vrai serveur depuis le Mac (séance iPhone).
+- Point fragile : sur iPhone, un lien s'ouvre dans Safari, pas dans le jeu posé sur l'écran d'accueil (rangements séparés) : un
+  ami qui joue par l'icône verra l'accueil d'un nouveau joueur dans Safari. Le code affiché reste l'autre chemin.
+- Étape 5c (WBC-09, choix (a)) : sans carte Personnage, presque tout écran hors menu renvoyait à sa création (les écrans Prime
+  Time ajoutés après le 17/12 étaient rangés après cette porte). Désormais Mon lutteur, le compte, Tapis Libre, Luttes du monde
+  et l'invitation au tapis s'ouvrent sans elle ; le jeu de cartes la demande toujours. Une règle sans affichage, testée.
+- Étape 5d (WBC-10, choix (a)) : la fenêtre « Rafraîchir » (classe blocage-appareil) n'était pas vue comme une fenêtre : l'annonce
+  de la bêta s'ouvrait dessous et comptait comme lue. Une seule règle « écran libre » et une seule fenêtre d'accueil par ouverture
+  (src/page/accueil-unique.ts) ; les bulles de l'ouverture en file. Appris : quand plusieurs messages vérifient « rien à l'écran »
+  chacun à sa façon, l'un finit par oublier une sorte de fenêtre : une seule liste pour tous.
+- Étape 6 : fiche `missions/WBC-11.md` écrite dans studio-commun (gel de départ : trace Chrome à ajouter à l'outil de mesure,
+  repères dans le jeu, critères de ChatGPT) ; rien de corrigé. À mesurer sur la version qui contient J11.
+- Fin de lot : tous les tests (3031/3034 sous un Mac saturé, charge ~300 : le test de vitesse du cerveau passe au calme ; un vrai
+  défaut trouvé et corrigé, une fonction nommée « $ » que le test de la monnaie prenait pour un prix). Version construite, Mac au
+  calme : 60 i/s, 19/19 prises, pire image 28-36 ms hors départ (80-90 ms hier : J11 charge les prises avant), gel de départ
+  645-656 ms (WBC-11). Mesures : docs/studio/mesures/lot-f-regles-2026-12-22/.

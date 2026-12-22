@@ -178,7 +178,7 @@ test('le joystick de l’invité est dans sa vue : « vers l’autre » le rappr
   assert.ok(distance(p.hote.etat!) < d0 - 0.3);
 });
 
-test('coupure : invité muet 3 s, son lutteur ne bouge plus ; 10 s, il a quitté et l’hôte gagne', () => {
+test('coupure : invité muet, l’ordinateur joue à sa place (J7) ; 10 s, il a quitté, sans signal de départ (J9 : une coupure)', () => {
   const p = salle('libre'); p.s.robots = false;
   p.jusqua(() => p.hote.phase === 'combat' && p.hote.etat?.phase === 'debout', 10);
   // Il avançait quand la connexion a coupé.
@@ -186,11 +186,10 @@ test('coupure : invité muet 3 s, son lutteur ne bouge plus ; 10 s, il a quitté
   p.s.inviteMuet = true;
   for (let i = 0; i < 60 * (L.silenceS + 0.2); i++) p.image();
   assert.equal(p.hote.phase, 'combat'); assert.ok(p.hote.silence(p.s.t) > L.alerteS);
-  const x = p.hote.etat!.l[1].pos.x;
-  for (let i = 0; i < 120; i++) p.image();
-  assert.ok(Math.abs(p.hote.etat!.l[1].pos.x - x) < 1e-6);
+  assert.equal(p.hote.remplace, true); // F3 bis (J7, 22/12/2026) : avant, son lutteur s'arrêtait
   for (let i = 0; i < 60 * (L.absenceS - L.silenceS); i++) p.image();
   assert.equal(p.hote.phase, 'fin'); assert.equal(p.hote.abandon, 1); assert.equal(p.hote.vainqueur(), 0);
+  assert.equal(p.hote.finPar, 'coupure'); // il n'a rien dit : une coupure de réseau, pas un départ (J9)
   // L'invité, lui, continue de recevoir l'hôte : il apprend qu'il a été compté absent.
   assert.equal(p.invite.abandon, 0); assert.equal(p.invite.vainqueur(), 1);
 });

@@ -41,10 +41,13 @@ import { ecranEnLigne } from './en-ligne';
 import { ecranPremierLancement } from './premier-lancement';
 import { ecranHall, quitterHall } from './hall';
 import { annoncerBeta2 } from './beta2';
-import { REGLES, adresseDuRetour, baseApres, retourAuHall, type Base } from '../../moteur';
+import { REGLES, adresseDuRetour, baseApres, ouvertSansCartePersonnage, retourAuHall, type Base } from '../../moteur';
+import { codeTapisValide } from '../tapis-fil';
 import { depuisHall, oublierDepuisHall } from '../retour-hall';
 import { adresseSansMesure, mesureDemandee } from '../perf-admin';
 import { ouvrirTapisLibre } from './tapis-libre';
+import { lienSalleEnAttente } from '../lien-salle';
+import { finirOuverture } from '../accueil-unique';
 
 // ---------- Navigation ----------
 
@@ -71,6 +74,7 @@ export function route() {
     return ouvrirTapisLibre('libre', undefined, ouvrirMenuPrincipal, undefined, { mesure: true });
   }
   const h = location.hash;
+  if (!['', '#', '#menu', REGLES.primeTime.adresse].includes(h)) finirOuverture(); // WBC-10 : le joueur a quitté le menu
   quitterMondeSiBesoin(h); // monde ouvert : la 3D ne s'arrête que pour un combat, ou si le joueur n'y est pas entré
   if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant
   if (!invitationOk()) return ecranInvitation(); // bêta fermée
@@ -91,6 +95,8 @@ export function route() {
   // Les écrans Prime Time (menu, Aventure, En ligne, premier lancement) passent avant la création de la carte Personnage :
   // elle vient avec le jeu de cartes, la première fois qu'on en ouvre un écran (Corentin, 17/12/2026, étape 4).
   // Le menu principal « Prime Time » : un seul écran, le monde s'arrête derrière (on retient où était le joueur).
+  // WBC-08 : une invitation reçue par lien attend que le joueur arrive au menu (compte et premier lancement faits).
+  if (h === REGLES.primeTime.adresse && lienSalleEnAttente()) { location.replace('#amis'); return; }
   if (h === REGLES.primeTime.adresse) { sortirDuMonde(); return ecranMenuPrincipal(); }
   if (h === REGLES.primeTime.aventure.adresse) { sortirDuMonde(); return ecranAventure(); } // l'écran Aventure (étape 2)
   if (h === REGLES.primeTime.enLigne.adresse) { sortirDuMonde(); return ecranEnLigne(); } // l'écran En ligne (étape 3)
@@ -98,8 +104,11 @@ export function route() {
   if (h === REGLES.primeTime.premier.modifier) { sortirDuMonde(); return ecranPremierLancement(true); } // la réponse, changée dans Réglages
   // L'écran Réglages en onglets (19/12/2026) : ouvert à tout moment, même avant la création de la carte Personnage.
   if (h === REGLES.primeTime.reglagesEcran.adresse) { sortirDuMonde(); return ecranReglages(); }
-  // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
-  if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('carriere'); return ecranCreationPersonnage(); }
+  // Carte Personnage : créée avec Darius avant le jeu de cartes (les anciens joueurs peuvent remettre à plus tard). WBC-09 : Mon
+  // lutteur, le compte, Tapis Libre, Luttes du monde et l'invitation à une salle du tapis s'ouvrent sans elle.
+  if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && !ouvertSansCartePersonnage(h, codeTapisValide(lienSalleEnAttente() ?? ''))) {
+    poserFond('carriere'); return ecranCreationPersonnage();
+  }
   if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)
   if (noterVisite(S.collection, h)) sauver(S.collection); // la tuile ne porte plus « Nouveau »
   if (h === '#amis') { S.ordiEnLigne = false; return ecranAmis(); }

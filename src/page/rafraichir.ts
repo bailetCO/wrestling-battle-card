@@ -8,6 +8,7 @@
 // elle attend la fin (retour au menu). Un combat contre l'ordinateur en cours est annulé (ni gagné ni perdu).
 
 import { RAFRAICHIR } from '../moteur';
+import { effacerClasseOrdi } from './abandon-memoire';
 
 export type RaisonRafraichir = 'version' | 'absence' | 'connexion' | 'ailleurs';
 export type EtatJeu = 'libre' | 'combat' | 'enLigne';
@@ -55,7 +56,9 @@ function montrer(raison: RaisonRafraichir) {
   enAttente = null;
   const deja = document.querySelector<HTMLElement>('.fenetre-rafraichir');
   if (deja) { if (raisonPrioritaire(deja.dataset.raison as RaisonRafraichir, raison) === deja.dataset.raison) return; deja.parentNode?.removeChild(deja); }
-  if (etatJeu() === 'combat') ecrire(CLE_ANNULEE, '1');
+  // Le combat contre l'ordinateur est annulé (ni gagné ni perdu) ; un classé contre l'ordinateur aussi : sa marque s'efface, le
+  // rechargement ne le compte pas comme un abandon (F4 bis, J6).
+  if (etatJeu() === 'combat') { ecrire(CLE_ANNULEE, '1'); effacerClasseOrdi(); }
   const t = TEXTES[raison];
   const base = import.meta.env?.BASE_URL ?? './';
   const d = document.createElement('div');

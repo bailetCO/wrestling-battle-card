@@ -1,6 +1,7 @@
 // Mode histoire, boîte à récompenses, quêtes du jour, scènes de dialogue et saison sportive.
 
 import { brancherGlissants, glissant } from './glissant';
+import { bulleAccueil } from '../accueil-unique';
 import type { Ligne } from '../annonces';
 import { noterPole } from '../entrainement-pole-en-ligne';
 import { noterMarques } from '../marques';
@@ -186,15 +187,18 @@ export function recompenseClub() {
 
 // Bulle d'annonce ; elle mène à la boîte à récompenses.
 export function annoncer(titre: string, lien = '#recompenses', sousTitre = 'Touche ici pour ta récompense', suite = '') {
-  document.querySelector('.bulle-histoire')?.remove();
-  const b = document.createElement('a');
-  b.className = 'bulle-histoire';
-  b.href = lien;
-  b.setAttribute('role', 'status');
-  b.innerHTML = `<b>${echap(titre)}</b><span>${echap(sousTitre)}</span>${suite ? `<small>${echap(suite)}</small>` : ''}`;
-  document.body.append(b);
-  b.addEventListener('click', () => b.remove());
-  setTimeout(() => b.remove(), 5000);
+  // WBC-10 : pendant l'ouverture du jeu, les bulles passent après les fenêtres, une par une (src/page/accueil-unique.ts).
+  bulleAccueil(() => {
+    document.querySelector('.bulle-histoire')?.remove();
+    const b = document.createElement('a');
+    b.className = 'bulle-histoire';
+    b.href = lien;
+    b.setAttribute('role', 'status');
+    b.innerHTML = `<b>${echap(titre)}</b><span>${echap(sousTitre)}</span>${suite ? `<small>${echap(suite)}</small>` : ''}`;
+    document.body.append(b);
+    b.addEventListener('click', () => b.remove());
+    setTimeout(() => b.remove(), 5000);
+  });
 }
 
 // Point 17 (28/11/2026) : l'objectif en cours, à montrer à tout moment (fin de combat, bulle de quête

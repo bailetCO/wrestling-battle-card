@@ -30,3 +30,43 @@ export function bilanTapisDeux(f: FinTapisDeux): BilanTapisDeux {
 
 /** La clé d'une partie, pour ne la compter qu'une fois (revanches comprises : chaque partie a son numéro). */
 export const cleTapisDeux = (code: string, partie: number) => `tapis2-${code}-${partie}`;
+
+// ---------- F3 bis (Corentin, QCM J7 à J9 du 22/12/2026 ; relecture du 22/12) : qui a fini comment ----------
+
+/** Ce qu'un téléphone sait de la fin d'un combat à deux. `finPar` : le motif dit par l'hôte (src/moteur/tapis-libre-ligne.ts) ;
+ *  `commencee` : la partie avait atteint le combat (pas seulement le compte à rebours) ; `hotePerdu` (invité) : plus aucune
+ *  nouvelle de l'hôte ; `hoteCache` (invité) : l'hôte avait dit quitter l'appli ; `revenuTard` (invité) : ce téléphone est revenu
+ *  sur l'appli après plus de `absenceS` en pleine partie. */
+export interface VueFinLigne {
+  hote: boolean; classe: boolean; commencee: boolean;
+  finPar: 'combat' | 'quitte' | 'depart' | 'coupure' | 'parti' | null;
+  vainqueurEstMoi: boolean; hotePerdu: boolean; hoteCache: boolean; revenuTard: boolean;
+}
+/** `parti` : c'est ce joueur qui a quitté l'appli trop longtemps (J8 : « combat interrompu » ; J9, en classé : abandon). */
+export interface ResultatLigne { gagne: boolean; raison: RaisonFinLigne; parti?: boolean }
+
+/**
+ * Le résultat d'un combat à deux, vu de ce téléphone. Celui qui part plus de 10 s : en classé, un abandon (−7) ; entre amis, rien.
+ * Celui qui reste : en classé, une victoire par abandon s'il sait que l'autre a quitté l'appli (signal, ou l'hôte revenu trop tard) ;
+ * sinon une coupure (rien pour personne). Rien ne coûte de points avant le coup d'envoi (compte à rebours).
+ */
+export function resultatLigne(v: VueFinLigne): ResultatLigne {
+  const interrompu: ResultatLigne = { gagne: false, raison: v.classe ? 'abandon' : 'coupure', parti: true };
+  const departDeLAutre: ResultatLigne = { gagne: true, raison: v.classe ? 'abandon' : 'coupure' };
+  const r: ResultatLigne = (() => {
+    if (v.hote) {
+      if (v.finPar === 'parti') return interrompu;
+      if (v.finPar === 'depart') return departDeLAutre;
+      if (v.finPar === 'coupure') return { gagne: true, raison: 'coupure' };
+      return { gagne: v.vainqueurEstMoi, raison: v.finPar === 'quitte' ? 'abandon' : 'combat' };
+    }
+    if (v.hotePerdu) return v.revenuTard ? interrompu : v.classe && v.hoteCache ? departDeLAutre : { gagne: false, raison: 'coupure' };
+    if (v.finPar === 'depart') return interrompu;
+    if (v.finPar === 'coupure') return v.revenuTard ? interrompu : { gagne: false, raison: 'coupure' };
+    if (v.finPar === 'parti') return departDeLAutre;
+    return { gagne: v.vainqueurEstMoi, raison: v.finPar === 'quitte' ? 'abandon' : 'combat' };
+  })();
+  // Avant le coup d'envoi, partir ne coûte rien (comme quitter pendant le compte à rebours) et ne rapporte rien à l'autre
+  // (WBC-05 : « Retour » pendant le chargement du tapis ; sinon l'un partirait et l'autre gagnerait sans avoir lutté).
+  return !v.commencee && r.raison === 'abandon' ? { ...r, raison: 'coupure' } : r;
+}

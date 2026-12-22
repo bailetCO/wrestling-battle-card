@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.5';
+export const VERSION = '0.137.6';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.6',
+    date: '2026-12-22',
+    lignes: [
+      'Entre amis : le bouton « Inviter » envoie un lien ; ton ami le touche et arrive directement dans ta salle (tapis ou cartes).',
+      'Tapis Libre : plus d\'écran bloqué au chargement. Si la 3D ne démarre pas, « Réessayer » ou « Retour » ; et « Retour » au bout de 10 s.',
+      'Combat classé : quitter le jeu plus de 10 minutes compte comme un abandon (−7) ; contre l\'ordinateur, plus de 5 minutes, −10.',
+      'Tapis à deux : si ton ami quitte le jeu, l\'ordinateur lutte à sa place ; partir avant le coup d\'envoi ne compte pour personne.',
+      'Un seul message à l\'ouverture du jeu ; Mon lutteur et ton compte s\'ouvrent même sans carte Personnage.',
+    ],
+  },
   {
     version: '0.137.5',
     date: '2026-12-22',

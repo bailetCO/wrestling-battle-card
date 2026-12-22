@@ -17,6 +17,7 @@ import { sonsDe } from '../../moteur/tapis-libre-sons';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
 import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
 import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
+import { auPlus } from './attente';
 import { surAppui } from '../appui-fiable';
 import { compteurAllume, diagnosticPermis } from '../perf-admin';
 import type { BaseDiagnostic } from '../diagnostic-pause';
@@ -40,8 +41,9 @@ export interface MeneurLigne {
   pret: () => void;
   /** À chaque image : le joystick (dans la vue du joueur) et les boutons touchés ; rend où en est le combat. `muet` : l'autre ne répond plus. */
   image: (x: number, z: number, touches: string[]) => { etat: EtatTapis | null; faits: Evenement[]; phase: PhaseLigne; dans: number; partie: number; muet: boolean };
-  /** Le combat est fini : qui a gagné, et comment (`abandon` : l'un des deux a quitté ; `coupure` : la connexion est perdue). */
-  resultat: () => { gagne: boolean; raison: 'combat' | 'abandon' | 'coupure' };
+  /** Le combat est fini : qui a gagné, et comment (`abandon` : l'un des deux a quitté ; `coupure` : la connexion est perdue).
+   *  `parti` (F3 bis, J8, J9) : c'est ce joueur qui a quitté l'appli trop longtemps. */
+  resultat: () => { gagne: boolean; raison: 'combat' | 'abandon' | 'coupure'; parti?: boolean };
   /** Qui demande la revanche (moi, lui), et si elle est encore possible. */
   revanche: () => { moi: boolean; lui: boolean; possible: boolean };
 }
@@ -147,7 +149,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     setTimeout(() => { if (n === numeros[qui]) agir(qui, ''); }, duree);
   };
   const FK = C.folk, FINS_FOLK: Record<string, string> = { ecart: '15 points d’écart', criteres: 'À égalité : le temps de contrôle, puis le dernier point', or: 'En mort subite' };
-  const FINS: Record<string, string> = { abandon: 'Sur abandon', coupure: 'Le combat s’arrête là', periodes: 'Deux périodes gagnées', ecart: '10 points d’écart', tombe: 'Par tombé', temps: 'Aux points', criteres: 'À égalité : la plus grosse prise, puis le dernier point', or: 'Au point en or' };
+  const FINS: Record<string, string> = { abandon: 'Sur abandon', coupure: 'Le combat s’arrête là', parti: 'Appli quittée trop longtemps', 'parti-abandon': 'Appli quittée trop longtemps', periodes: 'Deux périodes gagnées', ecart: '10 points d’écart', tombe: 'Par tombé', temps: 'Aux points', criteres: 'À égalité : la plus grosse prise, puis le dernier point', or: 'Au point en or' };
   /** La réponse du défenseur à une prise, selon son issue. */
   const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
   /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
@@ -562,9 +564,10 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // Le compte à rebours de la salle, au centre.
     if (r.phase === 'depart') { const t = String(Math.max(1, Math.ceil(r.dans))); if (t !== dernierRebours) { dernierRebours = t; dire(t, '', 'rebours', 950); } }
     // L'autre ne répond plus : on le dit tant que ça dure (le combat reprend tout seul si le lien revient).
-    if (r.muet !== muetVu && page.dataset.etape === 'combat') { muetVu = r.muet; dire(r.muet ? `${M.nomAdverse} ne répond plus…` : '', r.muet ? 'On attend' : '', '', 0); }
+    // F3 bis (J7) : chez l'hôte, l'ordinateur joue alors à la place de l'invité ; chez l'invité, le combat attend l'hôte.
+    if (r.muet !== muetVu && page.dataset.etape === 'combat') { muetVu = r.muet; dire(r.muet ? `${M.nomAdverse} ne répond plus…` : '', r.muet ? (M.invite ? 'On attend' : 'L’ordinateur joue à sa place') : '', '', 0); }
     // La fin sans dernière prise : un départ, une connexion perdue (ou l'annonce de la fin s'est perdue en route).
-    if (r.phase === 'fin' && page.dataset.etape === 'combat') { const x = M.resultat(); finir(x.gagne ? 0 : 1, x.raison === 'combat' ? e.fin ?? '' : x.raison); }
+    if (r.phase === 'fin' && page.dataset.etape === 'combat') { const x = M.resultat(); finir(x.gagne ? 0 : 1, x.parti ? (x.raison === 'abandon' ? 'parti-abandon' : 'parti') : x.raison === 'combat' ? e.fin ?? '' : x.raison); }
     if (page.dataset.etape === 'fin') {
       const v = M.revanche(); bLancer.hidden = !v.possible;
       ecrire(bLancer, v.moi ? 'Revanche demandée…' : v.lui ? `${M.nomAdverse} veut sa revanche !` : 'Revanche');
@@ -575,13 +578,17 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // La musique du combat se tait (le chef d'orchestre lit `tl-combat`) ; le public puis la fanfare pour une victoire.
     page.classList.remove('tl-combat'); sonFin(`tapis-libre-${Date.now()}`, gagnant === 0, raison === 'tombe');
     const comment = (e.mode === 'folk' ? FINS_FOLK[raison] : undefined) ?? FINS[raison] ?? '';
-    const titre = raison === 'coupure' ? 'Connexion perdue' : gagnant === 0 ? 'Victoire !' : 'Défaite';
+    // F3 bis (J8, J9) : ce joueur a quitté l'appli plus de 10 s en plein combat (en classé, combat commencé : un abandon).
+    const PARTI = REGLES.combat3d.tapisLibre.ligne.parti, abandonParti = !!o.ligne && raison === 'parti-abandon', parti = abandonParti || (!!o.ligne && raison === 'parti');
+    const titre = parti ? (abandonParti ? PARTI.titreClasse : PARTI.titre) : raison === 'coupure' ? 'Connexion perdue' : gagnant === 0 ? 'Victoire !' : 'Défaite';
     dire(titre, comment, gagnant === 0 ? 'or' : 'bleu', 0);
     id('sur').textContent = comment; id('titre').textContent = titre;
     id('texte').textContent = `${e.mode === 'reflexe' ? `${e.manches[0]} période${e.manches[0] > 1 ? 's' : ''} à ${e.manches[1]}` : `${e.score[0]} à ${e.score[1]}`}. ${gagnant === 0 ? 'L’arbitre lève ton bras.' : 'Il lève le bras de ton adversaire. Demande ta revanche.'}`;
     if (o.ligne && raison === 'abandon') id('texte').textContent = gagnant === 0 ? `${o.ligne.nomAdverse} a quitté le combat.` : 'Tu as quitté le combat.';
     if (o.ligne && raison === 'coupure') id('texte').textContent = `${o.ligne.nomAdverse} ne répond plus.`;
-    const plus = o.fin?.(gagnant === 0, { score: [e.score[0], e.score[1]], raison }); if (plus) id('texte').textContent += ` ${plus}`;
+    if (parti) id('texte').textContent = abandonParti ? PARTI.texteClasse : PARTI.texte;
+    // Le décompte (classement, quêtes) ; un combat interrompu le dit déjà (« il ne compte pas ») : rien à ajouter.
+    const plus = o.fin?.(gagnant === 0, { score: [e.score[0], e.score[1]], raison }); if (plus && !(parti && !abandonParti)) id('texte').textContent += ` ${plus}`;
     id('lancer').textContent = 'Revanche';
     page.classList.add('spectacle');
     // La carte de fin arrive après la scène (bras levé, puis les deux danses) ; un toucher l'appelle plus tôt.
@@ -733,7 +740,10 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     surAppui(bEtape, () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
   }
   if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
-  void scene.prets().then(ouvrir, ouvrir);
+  // J11 (Corentin, 22/12/2026) : « Le tapis se déroule… » attend aussi les 19 prises (aucune n'arrive en plein combat), au plus
+  // `prisesMaxS` de plus ; au-delà, le combat s'ouvre et les prises manquantes continuent d'arriver en fond.
+  const prisesMax = REGLES.combat3d.tapisLibre.chargement.prisesMaxS * 1000;
+  void scene.prets().then(() => auPlus(scene.toutCharge?.() ?? Promise.resolve(), prisesMax)).then(ouvrir, ouvrir);
   // Pour les essais (robot, captures) : l'état du combat et la scène.
   Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, ...(diagnosticPermis() ? { mesurer, mesure: () => ({ enCours: !!seqMesure, t: seqMesure?.t ?? null, tranche: seqMesure?.tranche ?? null, texte: suivi ?? suiviFini ? texteTranches(TRANCHES_MESURE, (suivi ?? suiviFini)!, performance.now()) : null }) } : {}), hasard: (h: () => number) => { hasard = h; } } });
   return {

@@ -7,7 +7,7 @@ import { REGLES, modeleApercu, objetPorte, objetsCasier, skinPorte, skinsPropose
 import { creerHasard } from '../../moteur/hasard';
 import { lireAvatar } from '../../moteur/monde';
 import type { Mode } from '../../moteur/tapis-libre';
-import { encoderLigne, HoteLibre, InviteLibre, lireMessageHoteLibre, lireMessageInviteLibre, type Profil, type ReglageLigne } from '../../moteur/tapis-libre-ligne';
+import { encoderLigne, HoteLibre, InviteLibre, lireMessageHoteLibre, lireMessageInviteLibre, type PhaseLigne, type Profil, type ReglageLigne } from '../../moteur/tapis-libre-ligne';
 import { cheminImage } from '../../moteur/menu-principal';
 import type { Role } from '../enligne';
 import { NOMS_MODELES_JEU } from '../noms-modeles';
@@ -25,7 +25,7 @@ import { ouvrirPause } from '../pause';
 import { diagnosticPause } from '../diagnostic-pause';
 import { contexteSkins } from './skins';
 import { badgeTag } from './tag-club';
-import { bilanTapisDeux, cleTapisDeux, type RaisonFinLigne } from '../../moteur/tapis-deux-compte';
+import { bilanTapisDeux, cleTapisDeux, resultatLigne, type RaisonFinLigne } from '../../moteur/tapis-deux-compte';
 import { MAX_RECOMPENSES_EN_LIGNE, consoler, recompenser, sauver } from '../collection';
 import { baremeTapis, issueClasseTapis, texteFinClasse } from '../../moteur/classe-tapis';
 import { noterFin } from '../combats-classes';
@@ -33,6 +33,8 @@ import { combatEnLigneClassement } from './fin';
 import { histoire, mettreEnBoite, quete } from './progression';
 import { verifierLuttes } from '../luttes-deblocage';
 import { charger, tagLicence } from './tapis-libre';
+import { garderChargement, type GardeChargement } from '../tapis-libre/garde-chargement';
+import { inviterSalle, texteApresInvitation } from '../lien-salle';
 import { texteRechercheSalle } from './connexion-salle';
 
 const L = REGLES.combat3d.tapisLibre.ligne, TL = REGLES.primeTime.tapis;
@@ -134,6 +136,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     if (invite) { const m = lireMessageHoteLibre(texte); if (m) invite.recevoir(m, maintenant()); }
   });
   let ferme = false, battement = 0, jeu: { arreter: () => void } | null = null, surTapis = false;
+  let garde: GardeChargement | null = null; // WBC-05 : l'écran de chargement du tapis, jamais sans sortie
   // La partie en cours (revanches comprises) et l'heure de son départ : pour ne compter chaque partie qu'une fois, et la durée.
   let partieVue = -1, partieComptee = -1, debut = maintenant();
   const envoyer = (x: number, z: number, force = false) => {
@@ -141,15 +144,32 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     if (m) fil.envoyer(encoderLigne(m));
   };
   /** F3 (lot F, 22/12/2026) : l'invité cache son appli (autre appli, écran verrouillé, onglet changé) ; sa boucle d'images s'arrête
-   *  avec la page : il dit tout de suite à l'hôte qu'il lâche son joystick. L'hôte qui revient reprend le combat où il était. */
-  const seCacher = () => { if (invite && !ferme) fil.envoyer(encoderLigne(invite.cacher(maintenant()))); };
-  const surVisibilite = () => { if (document.hidden) seCacher(); else if (hote) hote.reprendre(maintenant()); };
+   *  avec la page : il dit tout de suite à l'hôte qu'il lâche son joystick. L'hôte qui revient reprend le combat où il était.
+   *  F3 bis (Corentin, QCM J7 à J9 du 22/12/2026) : le message dit aussi « je quitte l'appli » (l'hôte fait jouer l'ordinateur à la
+   *  place de l'invité ; chacun sait que le silence de l'autre est un départ, pas une coupure de réseau). Revenu après plus de
+   *  `absenceS` en plein combat : l'hôte arrête le combat (« parti »), l'invité le note (revenuTard) ; COMMENT le combat a fini est
+   *  dit par l'hôte (finPar), et resultatLigne (src/moteur/tapis-deux-compte.ts) en tire ce qui compte, sur les deux téléphones. */
+  let cacheA: number | null = null, revenuTard = -1, phaseVue: PhaseLigne = 'attente';
+  const seCacher = () => {
+    if (ferme) return;
+    const t = maintenant();
+    if (phaseVue === 'depart' || phaseVue === 'combat') cacheA ??= t;
+    if (invite) fil.envoyer(encoderLigne(invite.cacher(t)));
+    else { const m = hote!.cacher(t); if (m) fil.envoyer(encoderLigne(m)); }
+  };
+  const surVisibilite = () => {
+    if (document.hidden) return seCacher();
+    const t = maintenant(), loin = cacheA !== null && t - cacheA > L.absenceS && (phaseVue === 'depart' || phaseVue === 'combat');
+    cacheA = null;
+    if (invite) { invite.revenir(t); if (loin) revenuTard = invite.partie; }
+    else { hote!.reprendre(t); if (loin) hote!.revenuTropTard(); }
+  };
   /** Tout arrêter : le fil se ferme un instant plus tard, le temps que le dernier message parte. */
   const arreter = () => {
     if (ferme) return; ferme = true;
     // Classé : quitter un combat commencé et pas encore compté est un abandon (comme aux cartes).
     if (classe && partieVue >= 0 && partieVue !== partieComptee) { partieComptee = partieVue; compterClasse(false, 'abandon', maintenant() - debut, false, `${cleTapisDeux(code, partieVue)}-classe`); }
-    clearInterval(battement); window.removeEventListener('hashchange', partir);
+    clearInterval(battement); garde?.arreter(); window.removeEventListener('hashchange', partir);
     document.removeEventListener('visibilitychange', surVisibilite); window.removeEventListener('pagehide', seCacher); // F3
     if (hote) hote.quitter(); else invite!.quitter();
     for (let i = 0; i < 3; i++) envoyer(0, 0, true);
@@ -166,7 +186,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
   document.addEventListener('visibilitychange', surVisibilite); window.addEventListener('pagehide', seCacher); // F3
 
   // L'attente : le code en grand (hôte), la recherche de la salle (invité).
-  const CODE = code.toUpperCase();
+  const CODE = code.toUpperCase(), INV = REGLES.primeTime.tapis.entreAmis.invitation;
   app.innerHTML = `<main class="pt-menu pt-ecran-aventure pt-ecran-tapis pt-ecran tll" aria-label="Salle ${echap(CODE)}">
     <header class="pt-entete">
       <button type="button" class="pt-retour-haut" data-tll="annuler">‹ Annuler</button>
@@ -176,11 +196,18 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     <div class="tll-attente">
       <p class="tll-sur">${classe ? 'Adversaire trouvé : la salle s’ouvre…' : hote ? `Donne ce code à ton ami · ${echap(NOMS_MODES[reglage.mode])}${reglage.sol ? ' avec le sol' : ''}` : 'Tu rejoins la salle'}</p>
       ${classe ? '' : `<p class="pt-titre tll-grand" aria-label="Code ${echap(CODE.split('').join(' '))}">${echap(CODE)}</p>`}
+      ${hote && !classe ? `<button type="button" class="pt-titre pt-vif-bouton tll-inviter" data-tll="inviter">${echap(INV.bouton)}</button>
+      <p class="tll-note" data-tll="inviter-note" role="status">${echap(INV.note)}</p>` : ''}
       <p class="tll-etat" data-tll="etat" role="status">Connexion…</p>
     </div>
   </main>`;
   const salle = app.querySelector<HTMLElement>('.tll')!, etat = salle.querySelector<HTMLElement>('[data-tll="etat"]')!;
   salle.querySelector('[data-tll="annuler"]')!.addEventListener('click', () => { jouer('clic'); quitter(); });
+  // WBC-08 (Corentin, 22/12/2026, choix a) : « Inviter » envoie le lien de la salle (menu de partage du téléphone, sinon copié).
+  salle.querySelector('[data-tll="inviter"]')?.addEventListener('click', () => {
+    jouer('clic');
+    void inviterSalle(code, 'tapis').then((r) => { const t = texteApresInvitation(r, code), note = salle.querySelector('[data-tll="inviter-note"]'); if (t && note) note.textContent = t; });
+  });
   coucherEcran(salle);
   const depuis = maintenant();
   battement = window.setInterval(() => {
@@ -196,12 +223,15 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
 
   /** Les deux se voient : le tapis s'ouvre ; le compte à rebours part quand les deux écrans sont prêts. */
   function ouvrirTapis() {
+    clearInterval(battement); garde?.arreter(); // « Réessayer » (WBC-05) rouvre le tapis : l'ancien battement et l'ancienne garde s'arrêtent
     const adverse = hote ? hote.profilInvite! : invite!.profils[1], style = hote ? reglage : invite!.reglage!;
     const nomAdverse = adverse.nom && adverse.nom !== 'Toi' ? adverse.nom : classe ? 'Ton adversaire' : 'Ton ami'; // sans nom de coach, le jeu dit « Toi » : ce serait trompeur ici
     surTapis = true; S.tapisLigne = true; majAffichageMonde(); // le monde s'efface, comme pour un combat
     document.documentElement.classList.add('tl-ouvert');
     app.innerHTML = GABARIT_TAPIS.replace('<main class="tl"', '<main class="tl tl-jeu"');
     const page = app.querySelector<HTMLElement>('main.tl')!;
+    // WBC-05 : jamais sans sortie. « Retour » quitte la salle : avant le coup d'envoi, rien ne compte (resultatLigne).
+    garde = garderChargement(page, { retour: () => quitter(), reessayer: ouvrirTapis });
     // Pendant le chargement de la scène, la salle continue de se parler (sinon l'autre nous croirait parti).
     battement = window.setInterval(() => { if (hote) hote.avancer(maintenant(), { x: 0, z: 0, touches: [] }); envoyer(0, 0); }, 60);
     const meneur: MeneurLigne = {
@@ -214,7 +244,8 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
         const r = (() => {
           if (hote) {
             const faits = hote.avancer(t, { x, z, touches }); envoyer(0, 0);
-            return { etat: hote.etat, faits, phase: hote.phase, dans: hote.dans(t), partie: hote.partie, muet: hote.phase === 'combat' && hote.silence(t) > L.alerteS };
+            // F3 bis (J7) : l'ordinateur joue à la place de l'invité parti (ou muet) : l'écran le dit.
+            return { etat: hote.etat, faits, phase: hote.phase, dans: hote.dans(t), partie: hote.partie, muet: hote.phase === 'combat' && hote.remplace };
           }
           const i = invite!;
           for (const cle of touches) i.jouer(cle);
@@ -222,13 +253,17 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
           return { etat: i.etat(t), faits: i.evenements(), phase: i.hotePerdu(t) ? 'fin' : i.phase, dans: Math.max(0, i.dans - i.silence(t)), partie: i.partie, muet: i.phase !== 'fin' && i.silence(t) > L.alerteS };
         })();
         if (r.phase === 'combat' && r.partie !== partieVue) { partieVue = r.partie; debut = t; if (classe) marquerClasseTapis(`${cleTapisDeux(code, partieVue)}-classe`, false); }
+        phaseVue = r.phase;
         return r;
       },
-      resultat: () => {
-        if (hote) return { gagne: hote.vainqueur() === 0, raison: hote.abandon === null ? 'combat' : hote.inviteParti || hote.abandon === 0 ? 'abandon' : 'coupure' };
-        const i = invite!;
-        return i.hotePerdu(maintenant()) && i.phase !== 'fin' ? { gagne: false, raison: 'coupure' } : { gagne: i.vainqueur() === 0, raison: i.abandon === null ? 'combat' : 'abandon' };
-      },
+      // F3 bis (J8, J9 ; relecture du 22/12/2026) : une seule règle, sur les deux téléphones, à partir du motif dit par l'hôte.
+      resultat: () => resultatLigne({
+        hote: !!hote, classe, finPar: hote ? hote.finPar : invite!.finPar,
+        commencee: partieVue >= 0 && partieVue === (hote ? hote.partie : invite!.partie),
+        vainqueurEstMoi: (hote ? hote.vainqueur() : invite!.vainqueur()) === 0,
+        hotePerdu: !!invite && invite.hotePerdu(maintenant()) && invite.phase !== 'fin',
+        hoteCache: !!invite && invite.hoteCache, revenuTard: !!invite && revenuTard === invite.partie,
+      }),
       revanche: () => {
         const t = maintenant();
         if (hote) return { moi: hote.revanche[0], lui: hote.revanche[1], possible: hote.abandon === null && !hote.inviteParti && hote.silence(t) < L.absenceS };
@@ -237,7 +272,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     };
     void charger().then((m) => {
       if (ferme) return;
-      jeu = demarrerTapisLibre(page, {
+      try { jeu = demarrerTapisLibre(page, {
         ...tagLicence(), ligne: meneur, mode: style.mode, nom: nomAdverse, quitter: () => quitter(),
         scene: (c) => m.lancerTapisLibre(c, { joueur: profil.modele, ...(adverse.modele ? { adversaire: adverse.modele } : {}) }),
         ...(profil.celebration ? { celebration: profil.celebration } : {}),
@@ -250,7 +285,8 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
           return compterFin(code, partieVue, x.gagne, x.raison, maintenant() - debut, nomAdverse, info);
         },
       });
-    }, () => quitter('Le tapis n’a pas pu s’ouvrir. Réessaie.'));
+      } catch (erreur) { garde?.echec(erreur); } // la 3D refusée (WebGL) : le message au lieu d'un écran bloqué
+    }, (erreur) => garde?.echec(erreur, 'reseau'));
   }
 }
 

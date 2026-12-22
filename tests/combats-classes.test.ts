@@ -28,6 +28,9 @@ test('combats classés : lancement et fin notés aux bons endroits du jeu', () =
   assert.match(lire('recherche.ts'), /noterLancement\(S\.idClasse, 'joueur'\)/);
   assert.match(lire('amis.ts'), /noterFin\(idCombatJoueur\(S\.codeSalle\), v\.abandon \? 'abandon' : 'fin'\)/);
   assert.match(lire('fin.ts'), /noterFin\(S\.idClasse, 'fin'\)/);
-  assert.match(lire('combat.ts'), /noterFin\(S\.idClasse, 'abandon'\)/);
-  assert.match(lire('carriere.ts'), /noterFin\(S\.idClasse, 'abandon'\)/);
+  // F4 bis (22/12/2026) : l'abandon du classé contre l'ordinateur passe par une seule règle (abandon-classe.ts), qui le note.
+  assert.match(lire('abandon-classe.ts'), /export function abandonClasseOrdi\(\)[\s\S]{0,200}noterFin\(S\.idClasse, 'abandon'\)/);
+  assert.match(lire('combat.ts'), /abandonClasseOrdi\(\)/);
+  assert.match(lire('carriere.ts'), /abandonClasseOrdi\(\)/);
+  assert.match(lire('abandon-classe.ts'), /noterFin\(o\.cle, 'abandon'\)/); // appli fermée en plein combat : noté au lancement suivant
 });

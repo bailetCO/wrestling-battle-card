@@ -733,9 +733,17 @@ export const REGLES = {
     victoireEnLigne: 25,
     defaiteEnLigne: 4, // 01/12/2026 (Corentin) : défaite −4, abandon −7 (3 de plus qu'une défaite)
     abandonEnLigne: 7,
-    // Une victoire par abandon de l'adversaire (cartes, en ligne) ne compte qu'à partir de ce tour (tourGlobal, qui commence à 1).
-    // Avant le 22/12/2026 (F4), 5 était écrit en dur dans amis.ts ; valeur inchangée en attendant la réponse de Corentin.
-    toursVictoireAbandon: 5,
+    // Une victoire par abandon de l'adversaire (cartes, en ligne) ne compte qu'après ce nombre de tours VRAIMENT joués (Corentin,
+    // QCM J5 du 22/12/2026). Le moteur compte aussi le tour en cours (tourGlobal commence à 1) : tours joués = tourGlobal − 1.
+    // Avant le 22/12/2026, « tourGlobal >= 5 » donnait la victoire dès 4 tours joués.
+    toursJouesVictoireAbandon: 5,
+    // Combat classé aux cartes quitté en plein combat (appli fermée ou laissée en arrière-plan) : « Reprendre » reste possible
+    // pendant ce nombre de minutes ; au-delà, l'abandon est compté (−abandonEnLigne, −ordiSiPersonne.abandon contre l'ordinateur)
+    // au lancement suivant ou au retour dans l'appli (Corentin, QCM J3 du 22/12/2026, choix (a) pour l'arrière-plan).
+    repriseClasseMin: 10,
+    // Abandon pendant le choix des cartes (J4) : si le combat n'a toujours pas commencé ce nombre de secondes après le temps du
+    // choix (REGLES.chrono.choixCarte), l'adversaire est parti : l'abandon est compté sur place et le joueur revient au menu.
+    margeAbandonChoixS: 10,
     // Recherche d'adversaire sans personne de disponible : combat contre l'ordinateur, compté à moitié.
     ordiSiPersonne: { victoire: 12, defaite: 7, abandon: 10 },
     // Le classé sur le tapis (Tapis Libre à deux, étape 3b, Corentin, QCM du 19/12/2026) : la lutte olympique avec son lutteur, à côté
@@ -3698,6 +3706,18 @@ export const REGLES = {
         // ≈ 4 envois : deux messages perdus de suite ne coupent pas une marche voulue ; comparé à l'enquête : 0,15 à 0,5 s.
         commandeMaxS: 0.3,
         absenceS: 10, // … depuis ce temps : il a quitté le combat, l'autre gagne
+        // F3 bis (Corentin, QCM J7 du 22/12/2026) : l'invité quitte l'appli (il l'a dit en partant) ou ne répond plus depuis
+        // `alerteS` : l'ordinateur joue à sa place (sa défense devient automatique), jusqu'à son retour ou jusqu'à `absenceS`.
+        // Son niveau : un des niveaux de l'ordinateur du Tapis (lutte libre et Folkstyle : 0 à 2 ; style Réflexe : 0 à 12).
+        remplacant: { niveau: 1, niveauReflexe: 6 },
+        // F3 bis (J8, J9) : celui qui revient après plus de `absenceS` hors de l'appli. Entre amis, le combat ne compte pas ; en
+        // classé, c'est un abandon (−7) ; celui qui reste gagne par abandon s'il a reçu le signal du départ (une simple coupure de
+        // réseau ne compte pour personne).
+        parti: {
+          titre: 'Combat interrompu', titreClasse: 'Abandon',
+          texte: 'Tu as quitté le jeu trop longtemps : combat interrompu, il ne compte pas.',
+          texteClasse: 'Tu as quitté le jeu trop longtemps : c’est un abandon.',
+        },
         departS: 3, // compte à rebours une fois les deux joueurs là
         actesMax: 8, // boutons en attente dans un message, au plus
         faitsMax: 24, // derniers événements du combat joints à chaque état (annonces, points, sons)
@@ -3923,6 +3943,15 @@ export const REGLES = {
         { nom: 'Niveau 2', attaque: 1.1, defense: 1.08, elan: 1.2, attaqueS: [2.8, 4.8], prepare: 0.5, sol: 0.55, distanceM: 1.8 },
         { nom: 'Niveau 3', attaque: 1.35, defense: 1.3, elan: 1.05, attaqueS: [2.2, 4], prepare: 0.7, sol: 0.75, distanceM: 1.7 },
       ],
+      // J11 (Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend aussi les 19 prises (≈ 300 Ko), pour
+      // qu'aucune n'arrive en plein combat ; au plus `prisesMaxS` secondes de plus (un réseau lent n'empêche jamais de jouer : les
+      // prises manquantes continuent d'arriver en fond, comme avant).
+      // WBC-05 (Corentin, 22/12/2026) : l'écran de chargement n'est jamais sans sortie. Après `sortieS` secondes, « Retour » apparaît
+      // sous « Le tapis se déroule… » (le chargement continue) ; si la 3D ne démarre pas, `echec` remplace le texte, avec
+      // « Réessayer » et « Retour ». À deux, partir avant le coup d'envoi ne compte rien, pour personne.
+      chargement: { prisesMaxS: 4, sortieS: 10,
+        echec: { titre: 'Le tapis ne s’ouvre pas', texte: 'Ton téléphone n’arrive pas à afficher la 3D : ferme d’autres applis ou redémarre le navigateur, puis réessaie.',
+          texteReseau: 'Le tapis n’a pas pu se charger : vérifie ta connexion internet, puis réessaie.' } },
       // La séquence officielle de mesure (Corentin, 22/12/2026, lot F2.2 ; src/moteur/tapis-libre-mesure.ts) : `dureeS` secondes de
       // lutte libre par pas de `pasS`, les deux lutteurs pilotés par le script, toujours identiques, pour mesurer la fluidité avant et
       // après une correction (WBC-04). Neuf tranches (`tranches`), notées chacune de 1 à 5 par le directeur créatif. Les instants
@@ -5349,6 +5378,17 @@ export const REGLES = {
         recherche: 'Recherche de la salle…',
         introuvable: 'Salle introuvable pour l’instant. Vérifie le code avec ton ami.',
         adversaireAbsent: 'Ton adversaire n’est pas encore là…',
+        // WBC-08 (Corentin, 22/12/2026, choix a) : « Inviter » dans une salle entre amis (tapis et cartes) envoie un lien
+        // `?salle=CODE` par le menu de partage du téléphone (sinon, le lien est copié). L'ami qui le touche entre directement dans
+        // la salle, après la création de son lutteur s'il n'a jamais joué (src/page/lien-salle.ts). `{code}` : le code de la salle.
+        invitation: {
+          bouton: 'Inviter ▸',
+          note: 'Ton ami touche le lien : il arrive directement dans la salle.',
+          texteTapis: 'Viens lutter contre moi sur le tapis de Wrestling Battle Card ! Touche le lien pour entrer dans ma salle {code}.',
+          texteCartes: 'Viens jouer aux cartes contre moi dans Wrestling Battle Card ! Touche le lien pour entrer dans ma salle {code}.',
+          copie: 'Lien copié : colle-le dans un message à ton ami.',
+          echec: 'Le partage ne marche pas ici : donne-lui le code {code}.',
+        },
       },
       // « Défier » un ami (étape 3 du Tapis Libre à deux, Corentin, 19/12/2026 : tapis et cartes côte à côte).
       defi: {

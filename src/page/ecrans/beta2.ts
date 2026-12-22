@@ -5,6 +5,7 @@ import { ANNONCE_BETA2 } from '../../moteur';
 import { sauver } from '../collection';
 import { ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
+import { ecranLibre, fenetreAccueil } from '../accueil-unique';
 
 const REPERE = 'beta2-annonce';
 
@@ -14,7 +15,9 @@ export const annonceBeta2Attendue = (): boolean => !!S.collection.coach && !S.co
 /** Montre le message s'il attend et que rien d'autre n'est à l'écran (fenêtre, dialogue, combat). Vu = noté. */
 export function annoncerBeta2(): void {
   if (!annonceBeta2Attendue() || typeof document === 'undefined') return;
-  if (document.querySelector('.voile, .hall-voile, .monde-presentoir, .scene-dialogue, .scene-traces, body > .scene-montre, #chargement') || S.partie || S.engage) { setTimeout(annoncerBeta2, 1500); return; }
+  // WBC-10 : un écran vraiment libre (« Rafraîchir » compris), et la seule fenêtre d'accueil de cette ouverture (sinon : la prochaine).
+  if (!ecranLibre() || S.partie || S.engage) { setTimeout(annoncerBeta2, 1500); return; }
+  if (!fenetreAccueil('beta2')) return;
   S.collection.scenesVues.unshift(REPERE); // en tête : la sauvegarde garde les 200 premières scènes
   sauver(S.collection);
   ouvrirFenetre(`
