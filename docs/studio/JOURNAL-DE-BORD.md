@@ -648,3 +648,5 @@ sur `main`. La fusion de `monde-ouvert` (son code) reste une mission à part.
   Désormais : message « Le tapis ne s'ouvre pas », « Réessayer » et « Retour », et « Retour » après 10 s de chargement, dans tous
   les modes. Trouvé en chemin : à deux, partir avant le coup d'envoi pouvait donner une victoire par abandon à l'autre ; rien ne
   compte plus avant le coup d'envoi. Le Tapis Libre garde ses boutons Or & Émail (guide, § 9), pas Prime Time.
+- Étape 5a (WBC-07, choix (a)) : « Combat entre amis » montre d'abord le tapis à deux, « Rejoindre », les cartes, puis le classé
+  en bas (seul accès au classé sur le tapis : rien supprimé). Le formulaire est visé par sa classe, plus par « le premier form ».

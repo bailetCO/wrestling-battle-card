@@ -173,6 +173,8 @@ export function ecranAmis(message = '') {
       </main>`;
     return;
   }
+  // WBC-07 (Corentin, 22/12/2026) : d'abord les salles entre amis (créer sur le tapis, rejoindre avec un code, les cartes),
+  // le classé en bas (il reste le seul accès au classé sur le tapis).
   app.innerHTML = `
     <main class="amis">
       <header class="titre avec-retour-haut">
@@ -181,6 +183,26 @@ export function ecranAmis(message = '') {
         <p>Toi et ton ami ouvrez ce même lien sur vos téléphones. L'un crée une salle, l'autre tape son code. Toutes les cartes sont permises entre amis.</p>
       </header>
       ${message ? `<p class="alerte" role="alert">${message}</p>` : ''}
+      <section class="bloc tapis-deux">
+        <h2>${echap(TD.titre)}</h2>
+        <p>${echap(TD.texte)}</p>
+        <button class="principal" data-tapis-deux>${echap(TD.bouton)}</button>
+      </section>
+      <section class="bloc">
+        <h2>Rejoindre ton ami</h2>
+        <form class="rejoindre">
+          <label for="code">${echap(TD.code)}</label>
+          <input id="code" name="code" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="CODE">
+          <button class="principal" type="submit">Rejoindre</button>
+        </form>
+      </section>
+      <section class="bloc">
+        <h2>${echap(TD.cartes)}</h2>
+        <p>Entre amis : pour le plaisir et les récompenses, sans points de classement. Choisis comment vous jouez :</p>
+        ${reglagesStyle('ligne', 'normal', 'periodes', [['periodes', '3 périodes', 'Le combat complet'], ['rapide', 'Rapide', 'Une période, sans booster'], ['infinie', 'Infinie', 'Jusqu\'au tombé, sans booster']])}
+        <button class="principal" data-creer="collection">Avec nos collections<small>Vos cartes fusionnées · 2 boosters et 2 médailles par victoire</small></button>
+        <button class="secondaire" data-creer="base">Cartes de base<small>Toutes les cartes, sans fusion · 2 médailles par victoire, pas de booster</small></button>
+      </section>
       <section class="bloc trouver">
         <p class="trouver-classe">Combat classé</p>
         ${titreBloc(`${icone('puissance')} Trouver un adversaire`, boutonAide('combat-classe', 'Combat classé', `<p>Le mode qui fait gagner des points au <b>classement</b> : victoire +${R_.classement.victoireEnLigne}, défaite −${R_.classement.defaiteEnLigne}, abandon −${R_.classement.abandonEnLigne}. Un joueur en ligne de ta division, avec vos collections, en 3 périodes. Personne après ${R_.classement.rechercheS} secondes ? Tu affrontes l'ordinateur (points comptés à moitié). Chaque victoire rapporte des boosters, jusqu'à ${R_.collection.boostersParJour.classe} par jour ; toutes les ${R_.collection.defaitesPourConsolation} défaites d'affilée, un booster rare de consolation (${R_.collection.boostersParJour.consolation} par jour au plus).</p>`))}
@@ -194,26 +216,6 @@ export function ecranAmis(message = '') {
         <p class="note">${texteBoostersDuJour(S.collection, { type: 'classe' })}</p>
         <button class="principal" data-chercher-tapis>${echap(R_.classement.tapis.bouton)}<small>${echap(R_.classement.tapis.detail)}</small></button>
         <button class="secondaire" data-chercher>Classé aux cartes<small>Avec ta collection · victoire +${R_.classement.victoireEnLigne}</small></button>
-      </section>
-      <section class="bloc tapis-deux">
-        <h2>${echap(TD.titre)}</h2>
-        <p>${echap(TD.texte)}</p>
-        <button class="principal" data-tapis-deux>${echap(TD.bouton)}</button>
-      </section>
-      <section class="bloc">
-        <h2>${echap(TD.cartes)}</h2>
-        <p>Entre amis : pour le plaisir et les récompenses, sans points de classement. Choisis comment vous jouez :</p>
-        ${reglagesStyle('ligne', 'normal', 'periodes', [['periodes', '3 périodes', 'Le combat complet'], ['rapide', 'Rapide', 'Une période, sans booster'], ['infinie', 'Infinie', 'Jusqu\'au tombé, sans booster']])}
-        <button class="principal" data-creer="collection">Avec nos collections<small>Vos cartes fusionnées · 2 boosters et 2 médailles par victoire</small></button>
-        <button class="secondaire" data-creer="base">Cartes de base<small>Toutes les cartes, sans fusion · 2 médailles par victoire, pas de booster</small></button>
-      </section>
-      <section class="bloc">
-        <h2>Rejoindre ton ami</h2>
-        <form class="rejoindre">
-          <label for="code">${echap(TD.code)}</label>
-          <input id="code" name="code" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="CODE">
-          <button class="principal" type="submit">Rejoindre</button>
-        </form>
       </section>
       ${boutonTuto('amis')}
       <a class="lien" href="#combat">Retour</a>
@@ -234,7 +236,7 @@ export function ecranAmis(message = '') {
     }),
   );
   app.querySelector('[data-tapis-deux]')?.addEventListener('click', () => ecranSalonTapisLibre(() => ecranAmis()));
-  app.querySelector('form')!.addEventListener('submit', (ev) => {
+  app.querySelector('form.rejoindre')!.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const code = (app.querySelector<HTMLInputElement>('#code')!.value || '').trim().toLowerCase();
     if (codeTapisValide(code)) return ouvrirSalleTapisLibre(code, 'invite'); // 5 lettres : le Tapis Libre à deux (étape 3, 19/12/2026)
