@@ -2253,3 +2253,32 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   `rendre.cjs` puis le mixage décrit plus haut. Pas publié sur Instagram : à décider par Corentin.
 - Reste ouvert, pour une autre discussion : publication du Reel de Pedro (heure, description « en collab avec
   @cocoach_wrestling », sous-titres vidIQ si voulus).
+
+### 18/12/2026 — Le robot du monde remis à niveau après trois refontes d'écran (discussion secondaire du monde ouvert)
+
+- **Erreur d'équipe** : l'écran du monde au plan complet (gros bouton orange), puis le menu Prime Time (pause du monde,
+  boutique couchée) ont été fusionnés sans repasser `outils/apercu-jeu/essai.mjs` : il donnait environ 70 faux défauts et
+  s'arrêtait en route. Un robot en retard ne garde plus rien.
+- **Réparé** : le robot appuie sur le gros bouton comme un joueur (`voir()`, appelé par `va()` ; l'aperçu expose
+  `window.__devant`), attend la fête « Mission accomplie », ignore le bouton « Sauter », contrôle la pause du monde et
+  la boutique couchée. Tour complet : 0 défaut sur la 0.134.0.
+- **Vrai défaut trouvé au passage** : le « + » des pièces faisait 26 × 26 au doigt ; zone à toucher portée à 44 × 44.
+- **Règle proposée** : qui change un écran du monde repasse le tour complet du robot avant de fusionner, et l'adapte
+  dans la même demande de fusion.
+
+### 22/12/2026 — Passation : la discussion secondaire du monde ouvert s'arrête (« Monde ouvert – suivi studio »)
+
+- **Dans main avant cette note** : personnages 3D à squelette, Coureur, aventurier et aventurière avec leur tenue selon le
+  monde, marche / course / attente et gestes (saluer, parler, hocher la tête).
+- **Envoyé avec cette note (0.137.3, accord de Corentin)** : le « + » des pièces à 44 × 44 au doigt ; le robot
+  `outils/apercu-jeu/essai.mjs` remis à niveau (gros bouton orange, pause, boutique couchée, appel de Darius après une
+  mission, casier du Vestiaire devenu « Mon lutteur »).
+- **Défaut du jeu trouvé par le robot, pas corrigé** : ouvert depuis le casier du Vestiaire, « Mon lutteur » est recouvert
+  par le bandeau « Menus » du monde (`.monde-entete`, `majEntete` dans `src/page/ecrans/monde.ts`), qui cache son bouton
+  Retour ; la croix du bandeau ramène au monde. Le robot le signale tant qu'il est là.
+- **Pas dans main, seulement dans `monde-ouvert`** : la tenue choisie qui s'impose au personnage 3D du monde (QCM du 17/12,
+  commit `46fcc457`). Garder la règle (`tenueDuCasier`, `modeleAventurier`), la brancher dans `src/page/ecrans/lutteur.ts` :
+  l'ancienne fenêtre du casier n'existe plus. Et, écrits par d'autres discussions : `docs/monde-ouvert/plan-menu-principal.md`,
+  les lots d'images `joueur-noa` et `menu-prime-time`, des notes dans `IDEES.md`. Ne pas supprimer cette branche.
+- **En attente de Corentin** : la tenue ci-dessus ; le dessin de la tenue « générale » (demandée à la discussion locale le
+  17/12, rien de dépensé à cette date) ; un essai du monde sur iPhone (chargement jamais mesuré, pieds qui glissent).

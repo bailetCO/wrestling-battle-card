@@ -2986,6 +2986,8 @@ function assurerMonde() {
       if (versionApercu) (window as unknown as { __missions?: unknown }).__missions = { vue: vueMissionsMonde, rafraichir: rafraichirMonde, etat: () => S.collection.missions };
       // Aperçu seulement : les éléments cachés en ce moment (le robot ne les cherche pas).
       if (versionApercu) (window as unknown as { __caches?: () => string[] }).__caches = aCacher;
+      // Aperçu seulement : l'élément à fenêtre devant le joueur (le robot appuie alors sur le gros bouton, comme un joueur).
+      if (versionApercu) (window as unknown as { __devant?: () => string | null }).__devant = () => devantMoi?.id ?? null;
       // Aperçu seulement : se donner un booster (essais automatiques de la carte gagnée, Corentin, 08/12/2026).
       if (versionApercu) (window as unknown as { __booster?: () => void }).__booster = () => { const b = ouvrirBooster(S.collection, Math.random, 'classique'); sauver(S.collection); void recompenseSurPlace('paquet', { titre: 'Booster d’essai', boosters: [b] }); };
       // Aperçu seulement : ouvrir les fenêtres de la collection du monde (Carnet, fiche, Album, avis), pour les essais.
