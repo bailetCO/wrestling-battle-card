@@ -2360,3 +2360,34 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   ChatGPT avec l'abonnement (1 min 28 s, 0 crédit), dans sa discussion « Audit du jeu ».
 - Points fragiles : 0,3 s pour la commande de l'invité est à mesurer sur un vrai relais (pics de réseau > 0,2 s) ; la règle de
   l'abandon d'un combat classé jamais repris attend Corentin ; le gel d'≈ 0,7 s du départ du combat n'est pas expliqué.
+
+### 22/12/2026 — Trois entrées reprises de la branche monde-ouvert (rangement des journaux)
+
+Copiées mot pour mot depuis `origin/monde-ouvert` par Studio · Organisation (décision n° 29, question 10) : elles n'étaient pas
+sur `main`. La fusion de `monde-ouvert` (son code) reste une mission à part.
+
+### 17/12/2026 — Pilotage du monde ouvert : fin de la discussion « Monde ouvert – principal »
+- Fait : Tapis Libre (lancé d'après une vidéo d'un jeu de lutte), duel éclair en ligne, Nexus, filtres de la Fusion
+  (signalement de Mathis), carte Personnage de Noa, analyse du concurrent SKRAP → plan du menu principal
+  (`docs/monde-ouvert/plan-menu-principal.md`), direction **Prime Time** choisie parmi 3 maquettes, lot de 21 illustrations
+  (`menu-prime-time.json`) confié à JARVIS sur le Mac. Joueurs en 0.133.1.
+- Leçon : une discussion du cloud ne peut pas écrire à une session qui tourne sur le Mac ; donner à Corentin le texte à
+  coller. Une discussion trop longue ne peut même plus faire compter une autorisation : changer de discussion plus tôt
+  (après 2 ou 3 gros chantiers).
+
+### 22/12/2026 — Pilotage du monde ouvert : fin de la discussion (relais pris)
+- Fait le 17/12 au soir : section 6 du plan du menu (`docs/monde-ouvert/plan-menu-principal.md`), « une seule navigation » :
+  « Menu » ouvre partout la même Pause (Reprendre · Réglages · Menu principal), un seul écran à la fois, tableau des 7 modes.
+  Outils 3D (Recast, Effekseer, allègement) reportés **après le menu** (`IDEES.md`). Discussion « WBC – Menu principal Prime
+  Time » créée ; depuis, les branches `claude/menu-prime-time*` et « Prime Time partout » ont pris le relais.
+- Non fait par cette discussion : la fusion de main dans `monde-ouvert` (conflit dans `src/page/ecrans/monde.ts`, du code du jeu :
+  laissé à la discussion qui reprendra la branche ; la branche ne porte que des documents).
+- Leçon : une branche « documents seulement » qui reste ouverte longtemps prend du retard sur main ; la fusionner souvent, ou
+  verser ses documents sur main par une petite demande de fusion.
+
+### 22/12/2026 — Fin de la discussion « combat BD » (branche claude/combat-3d-review-u1noi9)
+- Discussion close, relais pris par les autres discussions. Tout son travail est dans monde-ouvert (dernier apport :
+  46fcade4, combat BD pour tous les adversaires du monde, endurance en pourcentage). Rien en attente sur la branche.
+- Points laissés ouverts, à reprendre seulement s'ils restent utiles avec le futur combat 3D : modèle 3D de Toto, des
+  avis de recherche et de la tour (mannequin bleu en attendant) ; images pilotes des scènes (validées « pour
+  l'instant » par Corentin le 12/12).

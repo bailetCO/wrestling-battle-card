@@ -1302,3 +1302,15 @@ dans l'arène, Légendaire dans la tour.
   version de test d'abord, essai iPhone, puis validation dans le tableau de bord (joueurs à 20 h). État au 13/12 :
   les branches skins, carte USA, combat 3D et histoire guidée sont versées ; 2205 tests réussis, 0 échec ; code,
   cahier et construction OK ; aucun changement serveur nécessaire.
+- Corentin (16/12) : les phrases de Darius pendant la visite guidée de New York lui conviennent (REGLES.mondes.visites.usa).
+  Mise à jour de la discussion « Carte USA du hall » : monde-ouvert puis main (0.129.1) fusionnées dans sa branche, sans
+  conflit, 2 372 tests réussis. À savoir pour elle : le mi-parcours s'ouvre aussi par la mission 9 (appel de Darius), et la
+  fin de Saint-Barth est maintenant la mission du champion (discussion « histoire guidée »), plus l'Île des Lutteurs.
+
+## QCM du 17/12/2026 (discussion secondaire du monde ouvert)
+
+- Gestes : on garde comme ça. Phrases de garde du commentateur et de l'arbitre : validées telles quelles.
+- Casier « Mes tenues » : il reprend la main. Sport et Beach choisis au casier s'imposent partout ; la tenue d'aventure
+  = rien choisi, la tenue suit le monde (interprétation de la discussion : à confirmer par Corentin à l'usage).
+- Tenue « générale » pour les autres mondes : à faire générer (demande envoyée à la discussion du générateur).
+- Branche remise à jour sur main (0.130.0) et monde-ouvert, sans conflit ; 2 514 tests réussis.
