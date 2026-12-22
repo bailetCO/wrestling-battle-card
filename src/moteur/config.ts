@@ -733,6 +733,9 @@ export const REGLES = {
     victoireEnLigne: 25,
     defaiteEnLigne: 4, // 01/12/2026 (Corentin) : défaite −4, abandon −7 (3 de plus qu'une défaite)
     abandonEnLigne: 7,
+    // Une victoire par abandon de l'adversaire (cartes, en ligne) ne compte qu'à partir de ce tour (tourGlobal, qui commence à 1).
+    // Avant le 22/12/2026 (F4), 5 était écrit en dur dans amis.ts ; valeur inchangée en attendant la réponse de Corentin.
+    toursVictoireAbandon: 5,
     // Recherche d'adversaire sans personne de disponible : combat contre l'ordinateur, compté à moitié.
     ordiSiPersonne: { victoire: 12, defaite: 7, abandon: 10 },
     // Le classé sur le tapis (Tapis Libre à deux, étape 3b, Corentin, QCM du 19/12/2026) : la lutte olympique avec son lutteur, à côté

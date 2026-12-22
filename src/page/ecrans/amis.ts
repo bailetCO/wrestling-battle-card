@@ -16,7 +16,7 @@ import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe
 import { ecranRecherche } from './recherche';
 import { chronoChoixCarte, desengager, engager } from './engage';
 import { arreterChrono } from './chrono';
-import { abandonEnQuittant, carteParDefaut, noterDerniereCarte, pertesClassement } from '../engagement';
+import { abandonEnQuittant, carteParDefaut, issueClasseCartes, noterDerniereCarte, pertesClassement, sessionReprise } from '../engagement';
 import { combatEnLigneClassement, lignePointsFin } from './fin';
 import { LUTTEURS, trouverLutteur, TAILLE_SEQUENCE, niveauCarte, codeObjets, REGLES as R_, type Face } from '../../moteur';
 import { salleEnLigne } from '../firebase';
@@ -254,7 +254,7 @@ export async function connecter(code: string, role: Role, modeSalle?: ModeSalle,
   if (avant?.code === code && avant.cl) S.adversaireInconnu = true;
   try {
     depart = JSON.parse(localStorage.getItem(clePresence(code, role)) ?? 'null');
-    localStorage.setItem(CLE_SESSION, JSON.stringify({ code, role, cl: S.adversaireInconnu }));
+    localStorage.setItem(CLE_SESSION, JSON.stringify(sessionReprise(avant, code, role, S.adversaireInconnu))); // F4 : garde « jeu »
   } catch {
     depart = null;
   }
@@ -312,7 +312,7 @@ export function rafraichirLigne(v: Vue) {
     S.ORDI = S.HUMAIN === 0 ? 1 : 0;
     S.toursAffiches = -1;
     try {
-      localStorage.setItem(CLE_SESSION, JSON.stringify({ code: S.codeSalle, role: S.duel.role, cl: S.adversaireInconnu }));
+      localStorage.setItem(CLE_SESSION, JSON.stringify(sessionReprise(sessionLigne(), S.codeSalle, S.duel.role, S.adversaireInconnu))); // F4
     } catch {
       // pas de sauvegarde possible
     }
@@ -445,6 +445,8 @@ export const lancerClasseDirect = () => { classeDirect = true; };
 
 export function ecranSalle(v: Vue) {
   const enCollection = v.modeSalle === 'collection';
+  // F4 (22/12/2026) : combat classé commencé puis repris (adversaire absent) : sortir est un abandon, comme le dit la règle T3.
+  const abandonSortie = abandonEnQuittant(sessionLigne());
   // La carte Personnage se joue aussi en ligne (sa fiche est envoyée à l'autre téléphone), dans les deux modes.
   const perso = possede(S.collection, ID_PERSONNAGE) ? [trouverLutteur(ID_PERSONNAGE)] : [];
   // Coach (étape 3, 04/12/2026) : en mode « vos collections », seul le coach joue.
@@ -491,7 +493,7 @@ export function ecranSalle(v: Vue) {
       <p class="note">${coach ? `Ton coach joue ce combat${monBonusEquipe(S.collection).total ? ` (bonus d'équipe +${monBonusEquipe(S.collection).total} % de force)` : ''} : change-le en haut de la Collection. ` : ''}Ton deck personnalisé est utilisé s'il existe (sinon le deck de départ).</p>
       ${S.engage
         ? `<button class="lien bouton-abandon" data-abandon-salle>Abandonner le combat${S.engage.mode === 'classe' ? ` (−${pertesClassement(false).abandon} points de classement)` : ''}</button>`
-        : '<button class="lien" data-sortir>Quitter la salle</button>'}
+        : `<button class="lien${abandonSortie ? ' bouton-abandon' : ''}" data-sortir>${abandonSortie ? `Abandonner ce combat (−${pertesClassement(false).abandon} points de classement)` : 'Quitter la salle'}</button>`}
     </main>`;
   brancherFiltres(app, app.querySelector<HTMLElement>('.liste-l')!);
   const choisirL = (id: string) => {
@@ -516,7 +518,10 @@ export function ecranSalle(v: Vue) {
   });
   app.querySelector<HTMLInputElement>('[data-auto-ligne]')?.addEventListener('change', (ev) => S.duel?.choisirAuto((ev.target as HTMLInputElement).checked));
   brancherRegles(v);
-  app.querySelector('[data-sortir]')?.addEventListener('click', () => {
+  app.querySelector('[data-sortir]')?.addEventListener('click', (ev) => {
+    const b = ev.currentTarget as HTMLButtonElement;
+    if (abandonSortie && !b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Appuie encore pour abandonner'; return; }
+    abandonSessionClassee(); // F4 : combat classé commencé (session « jeu ») : abandon −7, comme l'écran « Connexion… »
     oublierSession();
     quitterLigne();
     revenir(); // la page d'avant (l'ancien accueil des cartes n'existe plus)
@@ -592,11 +597,13 @@ export function ecranFinLigne() {
   const vainqueur = gagne ? h : o;
   const anciens = S.tours.slice().reverse().map((t) => htmlTourAncien(t, e)).join('');
   // Récompense : +2 médailles (et les pièces des paliers), plus 2 boosters en mode collection ; une seule fois par combat.
-  // Une victoire par abandon ne compte qu'après 5 tours joués.
+  // Une victoire par abandon ne compte qu'à partir du tour REGLES.classement.toursVictoireAbandon (5).
   const cle = `${S.codeSalle}-${v.graine}`;
   if (S.adversaireInconnu && S.codeSalle) noterFin(idCombatJoueur(S.codeSalle), v.abandon ? 'abandon' : 'fin'); // comptage (tableau de bord)
   // Médailles dans les deux modes ; boosters seulement avec nos collections.
-  if (gagne && (!v.abandon || e.tourGlobal >= 5) && S.paquetLigne?.cle !== cle) {
+  // F4 (22/12/2026) : l'issue comptée (victoire, défaite, abandon) vient d'une seule règle (engagement.ts, issueClasseCartes).
+  const issue = issueClasseCartes({ abandon: v.abandon, vainqueurEstMoi: e.vainqueur === null ? null : e.vainqueur === S.HUMAIN, tourGlobal: e.tourGlobal });
+  if (issue === 'victoire' && S.paquetLigne?.cle !== cle) {
     if (!S.collection.recompensesEnLigne.includes(cle)) {
       S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, cle].slice(-MAX_RECOMPENSES_EN_LIGNE);
       histoire({ type: 'victoire', nation: o.def.nation, niveau: null });
@@ -612,9 +619,11 @@ export function ecranFinLigne() {
   }
   // Défaite en ligne (classement, 28/11/2026) : la barre de division baisse, une seule fois par combat.
   const clePerte = `perte-${cle}`;
-  if (S.adversaireInconnu && !gagne && e.vainqueur !== null && !S.collection.recompensesEnLigne.includes(clePerte)) {
+  // F4 (D1) : sur un abandon, le moteur n'a pas de vainqueur ; l'ancienne garde (e.vainqueur !== null) ne comptait donc jamais
+  // l'abandon (−7), alors que le bouton l'annonce.
+  if (S.adversaireInconnu && (issue === 'defaite' || issue === 'abandon') && !S.collection.recompensesEnLigne.includes(clePerte)) {
     S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, clePerte].slice(-MAX_RECOMPENSES_EN_LIGNE);
-    combatEnLigneClassement(false, false, v.abandon === 'moi');
+    combatEnLigneClassement(false, false, issue === 'abandon');
     // Consolation du classé (0.69.8) : un booster rare toutes les 2 défaites d'affilée, 3 par jour ; pas sur un abandon.
     if (v.abandon !== 'moi' && v.modeSalle === 'collection') {
       const conso = consoler(S.collection, Math.random);
@@ -642,7 +651,7 @@ export function ecranFinLigne() {
   }
   // Liste d'amis : le combat compte une fois (victoire ou défaite).
   // Adversaire trouvé par la recherche : il ne devient ami que si le joueur le demande.
-  if (v.amiIdCoach && !S.adversaireInconnu && (!v.abandon || e.tourGlobal >= 5)) {
+  if (v.amiIdCoach && !S.adversaireInconnu && (!v.abandon || e.tourGlobal >= R_.classement.toursVictoireAbandon)) {
     noterAmi(S.collection, v.amiIdCoach, v.amiCoach, { type: gagne ? 'victoire' : 'defaite', cle: `combat-${cle}` });
     sauver(S.collection);
   }
