@@ -1,0 +1,27 @@
+Passage 1 · avant · 22/12/2026 02:31:21
+Adresse : http://localhost:5190/wrestling-battle-card/?mesure
+Navigateur : Chromium sans fenêtre (Playwright), 844×390, ANGLE (Intel, ANGLE Metal Renderer: Intel(R) Iris(TM) Plus Graphics, Unspecified Version)
+Séquence partie à 11.4 s après l'ouverture ; fin à 203.4 s ; score [10,2]
+Réponses en erreur (24) : 404 /v1/projects/wrestling-battle-card/databases/(default)/documents/reglages/evenements · 404 /v1/projects/wrestling-battle-card/databases/(default)/documents/reglages/beach · 404 /clips/garde-base.json · 404 /clips/garde-avancer.json · 400 /.info/serverTimeOffset.json?auth=(jeton retiré) · 404 /clips/garde-tourner.json · 404 /clips/simple-jambe.json · 404 /clips/double-jambe.json · 404 /clips/tour-de-hanche.json · 404 /clips/bras-roule.json · 404 /clips/arrache.json · 404 /clips/ceinture-arriere.json · 404 /clips/souleve.json · 404 /clips/sprawl.json · 404 /clips/poussee-bas.json · 404 /clips/poussee-bras.json · 404 /clips/poussee-repousser.json · 404 /clips/victoire-poings.json · 404 /clips/victoire-bras.json · 404 /clips/victoire-appel.json · 404 /clips/defaite-genoux.json · 404 /clips/defaite-effondre.json
+Erreurs de page : aucune
+
+Diagnostic WBC — 22/12/2026 02:31:20
+Version 0.137.3 (local-1797920815093, normal) · Mac · Chrome · dpr 1 · toile 844×390
+Images : 949 · 5 i/s en moyenne (6 à l'instant) · écran inconnu
+Temps par image : moyen 201.1 ms · médian 189.5 ms · P95 396.5 ms · pire 852.2 ms
+Retards : 100 % des images manquent au moins 1 image d'écran · 99.2 % au moins 2 · ralenti 100661 ms
+Calcul par image : règles 1.83 ms · 3D 192.37 ms · écran 0.95 ms
+Prises : 0 prêtes · 0 en cours · 19 en échec (garde-base : prise garde-base : 404 ; garde-avancer : prise garde-avancer : 404 ; garde-tourner : prise garde-tourner : 404 ; simple-jambe : prise simple-jambe : 404 ; double-jambe : prise double-jambe : 404 ; tour-de-hanche : prise tour-de-hanche : 404 ; bras-roule : prise bras-roule : 404 ; arrache : prise arrache : 404 ; ceinture-arriere : prise ceinture-arriere : 404 ; souleve : prise souleve : 404 ; sprawl : prise sprawl : 404 ; poussee-bas : prise poussee-bas : 404 ; poussee-bras : prise poussee-bras : 404 ; poussee-repousser : prise poussee-repousser : 404 ; victoire-poings : prise victoire-poings : 404 ; victoire-bras : prise victoire-bras : 404 ; victoire-appel : prise victoire-appel : 404 ; defaite-genoux : prise defaite-genoux : 404 ; defaite-effondre : prise defaite-effondre : 404)
+Calculs de secours pendant la mesure : 0 en attente · 2799 après échec · 178697 ms en tout
+version=0.137.3 build=local-1797920815093 canal=normal dpr=1 images=949 ips=5 moy_ms=201.1 med_ms=189.5 p95_ms=396.5 pire_ms=852.2 retard1_pct=100 retard2_pct=99.2 ralenti_ms=100661 hz=? regles_ms=1.83 scene_ms=192.37 ecran_ms=0.95 prises_ok=0 prises_ko=19 secours=2799
+Séquence de mesure : 90 s de jeu en 192 s réelles (×2.13)
+0–10 s · Garde : 23.2 s réelles · 4.6 i/s · médian 184.5 ms · P95 460.5 ms · pire 1483.1 ms · retards 100 %
+10–20 s · Marche et recul : 23.2 s réelles · 4.5 i/s · médian 217.5 ms · P95 409.5 ms · pire 676.8 ms · retards 100 %
+20–30 s · Déplacements circulaires : 25.9 s réelles · 3.9 i/s · médian 250.5 ms · P95 406.5 ms · pire 477.7 ms · retards 100 %
+30–40 s · Réactivité et feintes : 19.5 s réelles · 5.5 i/s · médian 171.5 ms · P95 343.5 ms · pire 490.6 ms · retards 100 %
+40–50 s · Double jambe : 22 s réelles · 4.7 i/s · médian 189.5 ms · P95 446.5 ms · pire 713.9 ms · retards 100 %
+50–60 s · Simple jambe : 20.2 s réelles · 5.2 i/s · médian 189.5 ms · P95 385.5 ms · pire 573.7 ms · retards 100 %
+60–70 s · Tour de hanche : 19.7 s réelles · 5.4 i/s · médian 172.5 ms · P95 339.5 ms · pire 430 ms · retards 100 %
+70–80 s · Sprawl et contre : 21.1 s réelles · 5 i/s · médian 182.5 ms · P95 351.5 ms · pire 852.2 ms · retards 100 %
+80–90 s · Passage au sol : 17.1 s réelles · 6.3 i/s · médian 141.5 ms · P95 309.5 ms · pire 371.4 ms · retards 100 %
+seq_reel_s=192 t1_reel_s=23.2 t1_ips=4.6 t1_med_ms=184.5 t1_pire_ms=1483.1 t2_reel_s=23.2 t2_ips=4.5 t2_med_ms=217.5 t2_pire_ms=676.8 t3_reel_s=25.9 t3_ips=3.9 t3_med_ms=250.5 t3_pire_ms=477.7 t4_reel_s=19.5 t4_ips=5.5 t4_med_ms=171.5 t4_pire_ms=490.6 t5_reel_s=22 t5_ips=4.7 t5_med_ms=189.5 t5_pire_ms=713.9 t6_reel_s=20.2 t6_ips=5.2 t6_med_ms=189.5 t6_pire_ms=573.7 t7_reel_s=19.7 t7_ips=5.4 t7_med_ms=172.5 t7_pire_ms=430 t8_reel_s=21.1 t8_ips=5 t8_med_ms=182.5 t8_pire_ms=852.2 t9_reel_s=17.1 t9_ips=6.3 t9_med_ms=141.5 t9_pire_ms=371.4
