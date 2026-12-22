@@ -15,6 +15,7 @@ import { rappelCompteAuPlusTard } from '../lendemain';
 export { ouvertureParLien } from '../compte';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { S, echap } from './commun';
+import { bulleAccueil, ecranLibre, fenetreAccueil } from '../accueil-unique';
 import { etatSynchro, fenetreCompte, premiereSynchro, rechargerProgression } from './compte';
 
 const DELAI_BULLE_MS = 1800;
@@ -22,21 +23,23 @@ const DELAI_BULLE_MS = 1800;
 // Attend qu'aucune autre fenêtre (Quoi de neuf, choix de sauvegarde…) ne soit ouverte.
 export async function quandLibre(): Promise<boolean> {
   for (let i = 0; i < 240; i++) {
-    if (!document.querySelector('.voile, .scene-dialogue, #chargement')) return true;
+    if (ecranLibre()) return true; // WBC-10 : « Rafraîchir » et les autres blocages comptent aussi
     await new Promise((r) => setTimeout(r, 500));
   }
   return false;
 }
 
 function bulle(titre: string, texte: string) {
-  document.querySelector('.bulle-histoire')?.remove();
-  const b = document.createElement('div');
-  b.className = 'bulle-histoire bulle-retour';
-  b.setAttribute('role', 'status');
-  b.innerHTML = `<b>${echap(titre)}</b><span>${echap(texte)}</span>`;
-  document.body.append(b);
-  b.addEventListener('click', () => b.remove());
-  setTimeout(() => b.remove(), DELAI_BULLE_MS);
+  bulleAccueil(() => { // WBC-10 : après les fenêtres, une bulle à la fois
+    document.querySelector('.bulle-histoire')?.remove();
+    const b = document.createElement('div');
+    b.className = 'bulle-histoire bulle-retour';
+    b.setAttribute('role', 'status');
+    b.innerHTML = `<b>${echap(titre)}</b><span>${echap(texte)}</span>`;
+    document.body.append(b);
+    b.addEventListener('click', () => b.remove());
+    setTimeout(() => b.remove(), DELAI_BULLE_MS);
+  });
 }
 
 // Une fenêtre à la fois (06/12/2026) : note si une autre fenêtre (scène, annonce…) s'ouvre pendant cette ouverture.
@@ -66,6 +69,7 @@ export async function accueillirRetour(parLien: boolean) {
   } else autreFenetre();
   const pseudo = S.collection.coach ?? 'Coach';
   if (compte && etatSynchro !== 'echec') return bulle(`Bon retour, ${pseudo} !`, `☁ Connecté (${compte.email}) · progression sauvegardée en ligne`);
+  if (!fenetreAccueil('retour')) return; // WBC-10 : une autre fenêtre d'accueil est déjà passée : la prochaine ouverture
   const f = compte
     ? ouvrirFenetre(`
       <h2>Bon retour, ${echap(pseudo)} !</h2>

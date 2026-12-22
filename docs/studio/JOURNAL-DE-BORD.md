@@ -658,3 +658,7 @@ sur `main`. La fusion de `monde-ouvert` (son code) reste une mission à part.
 - Étape 5c (WBC-09, choix (a)) : sans carte Personnage, presque tout écran hors menu renvoyait à sa création (les écrans Prime
   Time ajoutés après le 17/12 étaient rangés après cette porte). Désormais Mon lutteur, le compte, Tapis Libre, Luttes du monde
   et l'invitation au tapis s'ouvrent sans elle ; le jeu de cartes la demande toujours. Une règle sans affichage, testée.
+- Étape 5d (WBC-10, choix (a)) : la fenêtre « Rafraîchir » (classe blocage-appareil) n'était pas vue comme une fenêtre : l'annonce
+  de la bêta s'ouvrait dessous et comptait comme lue. Une seule règle « écran libre » et une seule fenêtre d'accueil par ouverture
+  (src/page/accueil-unique.ts) ; les bulles de l'ouverture en file. Appris : quand plusieurs messages vérifient « rien à l'écran »
+  chacun à sa façon, l'un finit par oublier une sorte de fenêtre : une seule liste pour tous.

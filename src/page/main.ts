@@ -38,6 +38,7 @@ import { demarrerCartes } from './carte';
 import { finirChargement } from './chargement';
 import { retourPaiement } from './ecrans/achat';
 import { accueillirRetour, ouvertureParLien, quandLibre } from './ecrans/retour';
+import { fenetreAccueil } from './accueil-unique';
 import { annoncerDecisionPhoto, noterGradePhoto, redessinerSiPossible } from './ecrans/photo';
 import { chargerMaPhoto } from './photos-cartes';
 import { adminConnu, verifierAdmin } from './admin';
@@ -120,7 +121,7 @@ abandonClasseTapisEnSuspens(); // classé sur le tapis quitté en fermant l'appl
 setTimeout(() => montrerAbandonEnAttente(), 2500); // F4 bis : « Combat classé compté comme abandon », après l'écran de chargement
 setTimeout(() => verifierLuttes(), 4000); // Luttes du monde : le mode histoire déjà avancé en débloque peut-être (19/12/2026)
 finirChargement(); // retire l'écran de chargement (au moins 1,5 s après l'ouverture)
-void accueillirRetour(parLien).finally(() => annoncerDecisionPhoto(quandLibre)); // « Bon retour » : état de la connexion et de la sauvegarde (30/11/2026) ; puis décision sur la photo du joueur
+void accueillirRetour(parLien).finally(() => annoncerDecisionPhoto(async () => (await quandLibre()) && fenetreAccueil('photo'))); // WBC-10 : une seule fenêtre d'accueil // « Bon retour » : état de la connexion et de la sauvegarde (30/11/2026) ; puis décision sur la photo du joueur
 retourPaiement(); // retour de la page de paiement Stripe (?paiement=ok) : les achats arrivent
 rafraichirNotifications(); // joueur inscrit aux notifications : inscription tenue à jour
 demarrerOrEmail(); // « Or & Émail » : images du style, texte des bulles qui s'écrit (audit 4A, 13/12/2026)

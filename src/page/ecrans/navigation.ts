@@ -47,6 +47,7 @@ import { depuisHall, oublierDepuisHall } from '../retour-hall';
 import { adresseSansMesure, mesureDemandee } from '../perf-admin';
 import { ouvrirTapisLibre } from './tapis-libre';
 import { lienSalleEnAttente } from '../lien-salle';
+import { finirOuverture } from '../accueil-unique';
 
 // ---------- Navigation ----------
 
@@ -73,6 +74,7 @@ export function route() {
     return ouvrirTapisLibre('libre', undefined, ouvrirMenuPrincipal, undefined, { mesure: true });
   }
   const h = location.hash;
+  if (!['', '#', '#menu', REGLES.primeTime.adresse].includes(h)) finirOuverture(); // WBC-10 : le joueur a quitté le menu
   quitterMondeSiBesoin(h); // monde ouvert : la 3D ne s'arrête que pour un combat, ou si le joueur n'y est pas entré
   if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant
   if (!invitationOk()) return ecranInvitation(); // bêta fermée
