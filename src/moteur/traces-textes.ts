@@ -157,6 +157,10 @@ export const MISSIONS_SBH: readonly MissionSbh[] = [
       { qui: 'bunker-coco', texte: 'Le vrai combat : moi, au niveau Champion du Monde. Celui qui gagne est le champion de Saint-Barth.' },
     ] },
     { type: 'faire', tache: { type: 'cocoach', grade: 4, ancienne: 'rival-champion' }, cible: 'bunker-coco', objectif: 'Le combat de champion : bats Cocoach Champion du Monde, au bunker.' },
+    // La fin de Saint-Barth, c'est le champion ET l'Île des Lutteurs (Corentin, 22/12/2026, D2 « Les deux ») : déjà faite
+    // avant (une semaine complète), cette étape passe toute seule ; sinon, elle attend avant le carnet de Cocoach.
+    // « ileLutteurs » : mot-clé résolu par la page (le premier lutteur de la semaine pas encore battu, comme la quête de l'île).
+    { type: 'faire', tache: { type: 'ile' }, cible: 'ileLutteurs', objectif: 'Dernière épreuve : bats les cinq lutteurs de l’Île des Lutteurs dans la même semaine.' },
     { type: 'parler', perso: 'bunker-coco', rendre: true, image: 'carnet-watw', objectif: 'Va voir Cocoach : il a quelque chose pour toi.', dialogue: [
       { qui: 'bunker-coco', texte: 'Tu m’as battu. Tu es le champion de Saint-Barth, Coach.' },
       { qui: 'bunker-coco', texte: 'Tiens : mon vieux carnet de voyage. Wrestling Around The World, 2014. Toutes les luttes du monde sont dedans.' },

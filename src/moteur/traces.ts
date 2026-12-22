@@ -19,7 +19,8 @@ const R = REGLES.traces;
  * toucher un élément du monde ; `arrivee` : poser le pied sur Saint-Barth ; `pont` : un pont libre ; `victoire` : une première victoire ; `rival` : battre Enzo ;
  * `visite` : la visite guidée d'un monde (New York) ; `cocoach` : battre Cocoach au bunker, au niveau `grade` (3 :
  * Légendaire, 4 : Champion du Monde), en jouant soi-même (l'ancienne quête `ancienne`, déjà réussie, compte aussi) ;
- * `bientot` : la suite arrive (une mission pas encore écrite). */
+ * `bientot` : la suite arrive (une mission pas encore écrite) ; `ile` : les cinq lutteurs de l'Île des Lutteurs battus dans une
+ * même semaine, au moins une fois (la fin de Saint-Barth, Corentin, 22/12/2026 : « Les deux », le champion ET l'île). */
 export type Tache =
   | { type: 'ancienne'; id: string } | { type: 'toucher'; id: string } | { type: 'pont'; id: string }
   | { type: 'arrivee' } | { type: 'victoire' } | { type: 'rival' } | { type: 'visite'; monde: string }
@@ -29,7 +30,7 @@ export type Tache =
   // battre ce personnage (sa carte, son niveau de carte, l'ordinateur), en le touchant (« Combattre »).
   | { type: 'lieu'; lieu: string } | { type: 'arene'; id: string } | { type: 'tour'; etage: number }
   | { type: 'duel'; id: string; carte: string; grade: number; niveau: 'facile' | 'normal' | 'fort' }
-  | { type: 'bientot' };
+  | { type: 'bientot' } | { type: 'ile' };
 /** Une réplique d'un dialogue : qui parle (un élément du monde, ou « darius »), et ce qu'il dit. */
 export interface Replique { qui: string; texte: string }
 /**
@@ -60,6 +61,8 @@ export const faitDuel = (id: string): string => `duel:${id}`;
 export const aLeQuad = (e: EtatTraces | undefined): boolean => (e?.mission ?? 0) > R.missionQuad;
 /** Le bunker est ouvert (mission du cocotier tombé finie) : Cocoach y attend le joueur. */
 export const bunkerOuvertTraces = (e: EtatTraces | undefined): boolean => (e?.mission ?? 0) >= R.missionBunker;
+/** Le fait retenu quand le joueur bat les cinq lutteurs de l'Île des Lutteurs dans une même semaine (une fois suffit). */
+export const FAIT_ILE = 'ile-lutteurs';
 /** Le fait retenu quand le joueur bat Cocoach au bunker à ce niveau. */
 export const faitCocoach = (grade: number): string => `cocoach:${grade}`;
 /** Le duel d'histoire que demande le pas en cours (qui, sa carte, son niveau), sinon null. */
@@ -110,6 +113,8 @@ export interface FaitsTraces {
   victoires: number; anciennes: readonly string[]; pontsLibres: readonly string[]; visites: readonly string[]; rival: number; surIle: boolean;
   /** Les USA : le lieu où est le joueur, les champions de quartier battus, l'étage atteint dans la tour. */
   ici?: string | null; arenes?: readonly string[]; etageTour?: number;
+  /** L'Île des Lutteurs : la sauvegarde de l'île montre une semaine où les cinq ont été battus (src/moteur/ile-lutteurs.ts). */
+  ileLutteurs?: boolean;
 }
 export const faitsTracesVides = (): FaitsTraces => ({ victoires: 0, anciennes: [], pontsLibres: [], visites: [], rival: 0, surIle: false, ici: null, arenes: [], etageTour: 1 });
 
@@ -128,6 +133,7 @@ export function tacheFaite(t: Tache, e: EtatTraces, f: FaitsTraces): boolean {
     case 'tour': return (f.etageTour ?? 1) >= t.etage;
     case 'duel': return e.faits.includes(faitDuel(t.id));
     case 'bientot': return false;
+    case 'ile': return e.faits.includes(FAIT_ILE) || !!f.ileLutteurs;
   }
 }
 
@@ -206,5 +212,6 @@ export function vueTraces(e: EtatTraces | undefined, alias: Record<string, strin
   const res = (x: string | null) => (x === null ? null : x in alias ? alias[x] : x);
   if (p.type === 'parler') { const qui = res(p.perso); return { n: m.n, titre: m.titre, objectif: p.objectif, cible: qui, perso: qui, rendre: !!p.rendre }; }
   const cible = res(p.cible);
-  return { n: m.n, titre: m.titre, objectif: p.objectif, cible, perso: p.tache.type === 'toucher' ? null : cible, rendre: false };
+  // Pas de signe au-dessus d'un fantôme de l'Île des Lutteurs : c'est au joueur de trouver celui du jour.
+  return { n: m.n, titre: m.titre, objectif: p.objectif, cible, perso: p.tache.type === 'toucher' || p.tache.type === 'ile' ? null : cible, rendre: false };
 }

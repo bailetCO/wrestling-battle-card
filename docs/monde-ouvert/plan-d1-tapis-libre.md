@@ -3,6 +3,15 @@
 **État : proposition, en attente des réponses de Corentin.** Rien n'est codé. Ce plan s'écrit une étape à la fois, avec
 son accord à chaque étape (CLAUDE.md).
 
+**Réponses de Corentin (22/12/2026, dans la discussion qui a écrit ce plan)** : « 1. A / 2. A / 3. A et B quand le jeu sera à
+jour, en ajout additionnel de petits défis et quêtes hebdomadaire ou quaotidienne / 4. a ». Donc :
+- 1 (a) : les combats de l'histoire et les grands adversaires passent au Tapis Libre ; le reste devient petits défis (tableau ci-dessous).
+- 2 (a) : le niveau de Mon lutteur donne un petit avantage plafonné sur le tapis ; l'adresse reste la clé.
+- 3 (a) puis (b) : le combat BD reste tel quel pour les petits défis ; le Tapis-Échiquier se fera plus tard, « quand le jeu
+  sera à jour », en plus, pour de nouveaux petits défis et des quêtes de la semaine ou du jour.
+- 4 (a) : après le lot A, en commençant par l'essai sur le seul combat de Cocoach au bunker.
+Plan validé ; le travail commence après le lot A. Rien n'est codé à cette date.
+
 ## La décision
 
 Corentin, 22/12/2026 vers 13 h Saint-Barth (studio-commun, décision n° 43, question D1 `mo-combat-3d`) :

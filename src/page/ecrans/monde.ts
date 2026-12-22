@@ -2144,7 +2144,7 @@ function ileLutteursMission(): FaitsMissions['ileLutteurs'] {
 }
 // ---------- « Sur les traces de Cocoach » : les 20 missions de Saint-Barth (src/moteur/traces.ts) ----------
 /** L'étal de Ludo cette semaine, sur les îles ouvertes ; les gardiens suivants ; Enzo. */
-const aliasTracesMonde = () => aliasTraces(S.collection, idEtal(etalDeLaSemaine(jourDe(), lieuOuvert())));
+const aliasTracesMonde = () => aliasTraces(S.collection, idEtal(etalDeLaSemaine(jourDe(), lieuOuvert())), ileLutteursMission()?.perso ?? null);
 /** Fait passer les tâches déjà réussies ; une mission finie : Darius appelle. */
 function avancerMissionsSbh() {
   const finies = avancerTracesCollection(S.collection, idLieu === 'ile', idLieu);

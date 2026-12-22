@@ -22,7 +22,7 @@ import { combatEnLigne, moisUTC, programmerPublication, programmerPublicationCha
 // Fin du combat et ouverture des boosters.
 
 import { tuileVisible } from '../menu';
-import { ACTIONS, NATIONS, REGLES, ID_RIVAL, COCOACH_RIVAL, trouverLutteur, niveauCarte, faitCocoach, faitDuel, noterFaitTraces, REGLES as R_ } from '../../moteur';
+import { ACTIONS, NATIONS, REGLES, ID_RIVAL, COCOACH_RIVAL, trouverLutteur, niveauCarte, faitCocoach, faitDuel, noterFaitTraces, FAIT_ILE, REGLES as R_ } from '../../moteur';
 import { NOM_RARETE, activerReflets, faceCarte } from '../carte';
 import { imageArbitre } from '../arbitre';
 import { puissanceDe } from './filtres';
@@ -649,6 +649,8 @@ export function ecranFin() {
         S.collection.exemplaires[carte] = nbExemplaires(S.collection, carte) + 1;
         const evenement = boosterNoel(S.collection, Math.random);
         S.collection.aOuvrir.push({ titre: 'Île des Lutteurs : les cinq lutteurs battus', source: 'quetes', boosters: [{ type: 'recompense', cartes: [carte], nouvelles: nouvelle ? [carte] : [] }, ...(evenement ? [evenement] : [])] });
+        // Retenu pour toujours : c'est une des deux conditions de la fin de Saint-Barth (Corentin, 22/12/2026, D2).
+        if (S.collection.traces) S.collection.traces = noterFaitTraces(S.collection.traces, FAIT_ILE);
       }
       const n = r.etat.battus.length, reste = rattrapagesRestants(r.etat, jour);
       const suite = estWeekend(jour) ? (reste ? `Encore ${reste} combat${reste > 1 ? 's' : ''} de rattrapage ce week-end.` : 'C’était ton dernier combat de rattrapage : nouvelle semaine lundi.') : 'Reviens demain : un autre lutteur t’attendra. Le week-end, trois combats de rattrapage.';

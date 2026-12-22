@@ -219,3 +219,13 @@ test('Joueur : la carte d’un lieu est le lieu de plein air où il se trouve ; 
   for (const [carte, aventure] of Object.entries(M.aventureParCarte)) assert.ok(LIEUX[carte] && !LIEUX[carte].dehors && aventures.includes(aventure), `${carte} → ${aventure}`);
   for (const t of Object.values(M.tenues)) for (const f of [t.lutteur, t.lutteuse]) assert.ok(FICHIERS.includes(f) && M.detailles.includes(f), f);
 });
+
+test('tenue du joueur : celle choisie au casier s\'impose partout, la tenue d\'aventure laisse le monde décider (17/12 et 22/12/2026)', () => {
+  assert.equal(modeleAventurier('lutteur', 'ile', 'sport'), 'aventurier-sport');
+  assert.equal(modeleAventurier('lutteuse', 'newyork', 'beach'), 'aventuriere-beach');
+  assert.equal(modeleAventurier('lutteur', 'newyork', 'aventure'), 'aventurier-sport');
+  assert.equal(modeleAventurier('lutteur', 'ile', 'aventure'), 'aventurier-beach');
+  assert.equal(modeleAventurier('lutteur', 'ile', null), 'aventurier-beach');
+  assert.equal(modeleAventurier('lutteuse', 'newyork'), 'aventuriere-sport');
+  for (const [casier, tenue] of Object.entries(M.tenueDuCasier)) assert.ok((REGLES.tenues.liste as readonly string[]).includes(casier) && casier !== REGLES.tenues.defaut && M.tenues[tenue], `${casier} → ${tenue}`);
+});
