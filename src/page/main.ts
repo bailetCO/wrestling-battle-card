@@ -50,6 +50,7 @@ import { surveillerQuestionsJarvis } from './ecrans/questions-jarvis';
 import { surveillerInvitations } from './ecrans/invitations-classe';
 import { surveillerAppelsAmis } from './ecrans/amis-en-ligne';
 import { abandonClasseTapisEnSuspens } from './ecrans/tapis-libre-ligne';
+import { montrerAbandonEnAttente, surveillerAbsenceClasse, verifierAbandonsClasses } from './ecrans/abandon-classe';
 import { verifierLuttes } from './luttes-deblocage';
 import { surveillerOrientation } from './orientation';
 const adminAvant = adminConnu();
@@ -104,6 +105,7 @@ surveillerAutresOnglets(() => {
   voile.querySelector('button')!.addEventListener('click', () => location.reload());
   document.body.append(voile);
 });
+verifierAbandonsClasses(); // F4 bis (J3, J6) : classé aux cartes quitté (appli fermée, ou parti trop longtemps) : abandon, avant le menu
 route();
 void chargerMaPhoto(redessinerSiPossible).then(() => noterGradePhoto(false)); // photo acceptée sur ma carte Personnage (30/11/2026)
 void verifierAdmin().then((oui) => { if (oui !== adminAvant) redessinerSiPossible(); }); // bouton « Tableau de bord » (administrateur)
@@ -111,6 +113,7 @@ surveillerQuestionsJarvis(); // administrateur : questions de JARVIS et modifica
 surveillerInvitations(); // invitations au combat classé des autres joueurs (03/12/2026)
 surveillerAppelsAmis(); // invitations et messages de mes amis mutuels (04/12/2026)
 abandonClasseTapisEnSuspens(); // classé sur le tapis quitté en fermant l'appli : abandon (19/12/2026)
+setTimeout(() => montrerAbandonEnAttente(), 2500); // F4 bis : « Combat classé compté comme abandon », après l'écran de chargement
 setTimeout(() => verifierLuttes(), 4000); // Luttes du monde : le mode histoire déjà avancé en débloque peut-être (19/12/2026)
 finirChargement(); // retire l'écran de chargement (au moins 1,5 s après l'ouverture)
 void accueillirRetour(parLien).finally(() => annoncerDecisionPhoto(quandLibre)); // « Bon retour » : état de la connexion et de la sauvegarde (30/11/2026) ; puis décision sur la photo du joueur
@@ -122,5 +125,6 @@ brancherDeblocage(); // le son s'ouvre au premier toucher (iPhone) et se tait qu
 demarrerOrchestre(() => S.lieuMonde); // bruits du monde selon le lieu (src/page/orchestre.ts)
 // Nouvelle version en ligne : rechargement (un combat contre l'ordinateur est annulé, pas un combat en ligne).
 const etatJeu = () => (S.mode === 'ligne' ? 'enLigne' : (S.partie && !S.partie.etat.termine) || S.tuto ? 'combat' : 'libre') as EtatJeu;
+surveillerAbsenceClasse(); // F4 bis (J3, J6) : AVANT « Rafraîchir », qui annulerait le combat classé sans rien compter
 surveillerRafraichir(etatJeu); // fenêtre « Rafraîchir » après une absence ou une coupure (étape 7)
 demarrerMisesAJour(etatJeu);

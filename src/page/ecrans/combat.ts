@@ -3,7 +3,8 @@ import { defiToto, totoDefie } from '../../moteur/toto';
 import { ficheStyle, styleAdversaireMonde } from '../../moteur/styles';
 import { niveauCerveauMonde } from '../../moteur/cerveau';
 import type { CombatMonde } from '../../moteur/monde';
-import { noterFin } from '../combats-classes';
+import { abandonClasseOrdi } from './abandon-classe';
+import { marquerClasseOrdi } from '../abandon-memoire';
 import { enPriseEnMain } from '../prise-en-main';
 import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
 import { adversaireRejeu } from '../personnage-quetes';
@@ -49,7 +50,7 @@ import { ecranArene } from './carriere';
 import { defiAvis, refusAvisRecherche } from '../../moteur';
 import { commencerTour, defiArene, defiHabitantTour, defiTour, duelTourDisponible, enduranceDepart, tourNeuve, type ModeTour } from '../../moteur';
 import { ActionJouee, S, adv, app, echap, etatEnCours, famille, fmt, legendeFamille, libelleAction, moiNom, niveauOrdi, nouvelleGraine, pastilleNiveau, pct, vignette } from './commun';
-import { combatEnLigneClassement, ecranFin } from './fin';
+import { ecranFin } from './fin';
 import { arreterChrono, chrono } from './chrono';
 import { gagnerTout, outilsTestVisibles } from '../test';
 import { chargementAvantCombat } from '../chargement';
@@ -1201,12 +1202,9 @@ function afficherCombat(e: EtatCombat, animer: boolean, coup: CoupArene | null =
     if (S.mode === 'ligne') S.duel?.abandonner();
     else if (S.enTournoi !== null) finCombatTournoi(true);
     else if (S.ordiEnLigne) {
-      // Combat classé contre l'ordinateur (personne trouvé) : abandonner coûte des points (01/12/2026).
-      combatEnLigneClassement(false, true, true);
-      noterFin(S.idClasse, 'abandon'); S.idClasse = null; // comptage (tableau de bord)
-      sauver(S.collection);
+      // Combat classé contre l'ordinateur (personne trouvé) : abandonner coûte des points (01/12/2026 ; F4 bis : une seule règle).
+      abandonClasseOrdi();
       S.partie = null;
-      S.ordiEnLigne = false;
       location.hash = '#amis';
     } else ecranArene(!!S.partie?.etat.rapide);
   });
@@ -1753,6 +1751,8 @@ export async function lancerOrdiEnLigne(idHumain: string, miennes: string[]) {
   sansBuff = true;
   lancer(idHumain, idOrdi, nouvelleGraine(), false, niveauOrdiRecherche(S.collection.classement.division), false, null);
   S.ordiEnLigne = true;
+  // F4 bis (J6) : le combat classé contre l'ordinateur commence : noté sur le téléphone (appli fermée = −10 au lancement suivant).
+  marquerClasseOrdi(S.idClasse ?? `ordi-${Date.now()}`);
 }
 
 export function lancerArene(idHumain: string, auto = false) {

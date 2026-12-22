@@ -53,8 +53,9 @@ import { nonLusDuHall } from './hall';
 import { bandeauCompte, brancherBandeauCompte, brancherCompteExistant, etatSynchro, fenetreCompte, lienCompteExistant, rechargerProgression } from './compte';
 import { compteActuel } from '../compte';
 import { tuileVisible } from '../menu';
-import { abandonSessionClassee, connecter, oublierSession, sessionLigne } from './amis';
-import { abandonEnQuittant, pertesClassement } from '../engagement';
+import { abandonSessionClassee, oublierSession, sessionLigne } from './amis';
+import { reprendreSession } from './abandon-classe';
+import { abandonEnQuittant, pertesClassement, texteReprise } from '../engagement';
 import { fenetreInstaller, fenetreNouveautes, jeuInstalle, montrerNouveautes } from './beta';
 import { adresseBeta } from '../canal';
 import { compteurBetaHtml } from './beta-testeurs';
@@ -475,7 +476,7 @@ export function heroLobby(): string {
 function bandeauAccueil(session: ReturnType<typeof sessionLigne>): string {
   const n = S.collection.aOuvrir.length;
   const choix = [
-    session ? `<div class="reprise"><p>Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}).</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat${abandonEnQuittant(session) ? ` (abandon : −${pertesClassement(false).abandon} points)` : ''}</button></div>` : '',
+    session ? `<div class="reprise"><p>${echap(texteReprise(session, Date.now()))}.</p><button class="principal" data-reprendre>Reprendre</button><button class="lien" data-oublier>Quitter ce combat${abandonEnQuittant(session) ? ` (abandon : −${pertesClassement(false).abandon} points)` : ''}</button></div>` : '',
     compteActuel() && etatSynchro === 'echec' ? '<div class="bandeau-compte"><p><b>Ta progression n\'a pas pu être chargée.</b> Vérifie ta connexion internet.</p><div class="bc-boutons"><button class="principal" data-recharger-progression>Recharger ma progression</button></div></div>' : '',
     // Beaucoup de récompenses en attente : le bouton brille (06/12/2026).
     n ? `<a class="principal lien-bouton lb-a-ouvrir${recompensesBrillent(n) ? ' brille' : ''}" href="#recompenses">${icone('cadeau')} ${n} récompense${n > 1 ? 's' : ''} à ouvrir</a>` : '',
@@ -512,10 +513,7 @@ export function ecranMenu() {
   setTimeout(() => { if (!enPriseEnMain(S.collection) && (location.hash === '' || location.hash === '#' || location.hash === '#menu')) annoncerDeblocages(); }, 700);
   // Administrateur : photos en attente signalées sur le rond « Modes ».
   if (adminConnu()) void lirePhotosEnAttente().then((l) => { photosEnAttente = l.length; const b = app.querySelector('[data-modes]'); if (l.length && b) b.insertAdjacentHTML('beforeend', `<span class="lb-pastille">${l.length}</span>`); }).catch(() => {});
-  app.querySelector('[data-reprendre]')?.addEventListener('click', () => {
-    const x = sessionLigne();
-    if (x) connecter(x.code, x.role);
-  });
+  app.querySelector('[data-reprendre]')?.addEventListener('click', () => reprendreSession(ecranMenu)); // F4 bis (J3) : trop tard = abandon
   app.querySelector('[data-oublier]')?.addEventListener('click', () => {
     abandonSessionClassee(); // combat classé commencé : compté comme un abandon (faille T3)
     oublierSession();

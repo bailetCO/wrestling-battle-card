@@ -31,7 +31,9 @@ import { recompenseDisponible } from '../quotidien';
 import { jourDe } from '../club';
 import { histoire, quete, recompenseClub } from './progression';
 import { annoncerDeblocages } from './deblocage';
-import { connecter, sessionLigne } from './amis';
+import { sessionLigne } from './amis';
+import { reprendreSession } from './abandon-classe';
+import { texteReprise } from '../engagement';
 import { bandeauCompte, etatSynchro, fenetreCompte, rechargerProgression } from './compte';
 import { reclamerQuotidien } from './quotidien';
 import { fenetreInstaller, jeuInstalle } from './beta';
@@ -86,7 +88,8 @@ interface Alerte { html: string; faire: () => void }
 function alertes(): Alerte[] {
   const c = S.collection, session = sessionLigne(), n = c.aOuvrir.length;
   const liste: (Alerte | null)[] = [
-    session ? { html: `Combat entre amis en cours (salle ${echap(session.code.toUpperCase())}) : <b>Reprendre</b>`, faire: () => connecter(session.code, session.role) } : null,
+    // F4 bis (J3) : un combat classé se reprend pendant REGLES.classement.repriseClasseMin minutes (le temps qui reste est affiché).
+    session ? { html: `${echap(texteReprise(session, Date.now()))} : <b>Reprendre</b>`, faire: () => reprendreSession() } : null,
     compteActuel() && etatSynchro === 'echec' ? { html: 'Ta progression n’a pas pu être chargée : <b>Recharger</b>', faire: () => void rechargerProgression() } : null,
     recompenseDisponible(c, jourDe()) ? { html: 'Cadeau du jour : <b>à prendre</b>', faire: () => reclamerQuotidien() } : null,
     n ? { html: `<b>${n} récompense${n > 1 ? 's' : ''}</b> à ouvrir`, faire: () => { location.hash = '#recompenses'; } } : null,

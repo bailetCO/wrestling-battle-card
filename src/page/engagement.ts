@@ -37,12 +37,48 @@ export const abandonEnQuittant = (session: { cl?: boolean; jeu?: boolean } | nul
 export type IssueClasseCartes = 'victoire' | 'defaite' | 'abandon' | null;
 export function issueClasseCartes(f: { abandon: 'moi' | 'ami' | null; vainqueurEstMoi: boolean | null; tourGlobal: number }): IssueClasseCartes {
   if (f.abandon === 'moi') return 'abandon';
-  if (f.abandon === 'ami') return f.tourGlobal >= REGLES.classement.toursVictoireAbandon ? 'victoire' : null;
+  if (f.abandon === 'ami') return victoireParAbandonCompte(f.tourGlobal) ? 'victoire' : null;
   if (f.vainqueurEstMoi === null) return null;
   return f.vainqueurEstMoi ? 'victoire' : 'defaite';
 }
 
 // F4 : la session réécrite à la (re)connexion garde la marque « combat classé commencé » (jeu) de la même salle ; sans elle,
 // « Abandonner ce combat » (écrans « Connexion… », recherche de la salle, salle) ne comptait rien (faille T3 rouverte).
-export const sessionReprise = <R extends string>(avant: { code: string; jeu?: boolean } | null, code: string, role: R, cl: boolean): { code: string; role: R; cl: boolean; jeu?: true } =>
-  ({ code, role, cl, ...(avant?.code === code && avant.jeu ? { jeu: true as const } : {}) });
+// F4 bis : elle garde aussi l'heure du dernier passage dans le combat (vu), qui décide du délai de reprise (J3).
+export const sessionReprise = <R extends string>(avant: { code: string; jeu?: boolean; vu?: number } | null, code: string, role: R, cl: boolean): { code: string; role: R; cl: boolean; jeu?: true; vu?: number } =>
+  ({ code, role, cl, ...(avant?.code === code && avant.jeu ? { jeu: true as const, ...(typeof avant.vu === 'number' ? { vu: avant.vu } : {}) } : {}) });
+
+// ---------- F4 bis (Corentin, QCM J3 à J6 du 22/12/2026) ----------
+
+/** J5 : le moteur compte aussi le tour en cours (tourGlobal commence à 1) ; les tours vraiment joués sont ceux d'avant. */
+export const toursJoues = (tourGlobal: number): number => Math.max(0, tourGlobal - 1);
+/** J5 : l'adversaire qui reste ne gagne (+25 et boosters) qu'après REGLES.classement.toursJouesVictoireAbandon tours joués (5). */
+export const victoireParAbandonCompte = (tourGlobal: number): boolean => toursJoues(tourGlobal) >= REGLES.classement.toursJouesVictoireAbandon;
+
+/** J3 : le délai pendant lequel « Reprendre » reste possible, en millisecondes (REGLES.classement.repriseClasseMin). */
+export const delaiRepriseMs = (): number => REGLES.classement.repriseClasseMin * 60_000;
+/**
+ * J3 : un combat classé commencé (session cl + jeu) dont le joueur est parti depuis plus que le délai : l'abandon est compté.
+ * `vu` : la dernière fois que le joueur était dans le combat, appli ouverte. Sans `vu` (session d'une version d'avant), jamais
+ * expirée : le jeu la date au premier passage (dater dans amis.ts), le délai part de là.
+ */
+export function repriseExpiree(session: { cl?: boolean; jeu?: boolean; vu?: number } | null, maintenant: number): boolean {
+  return abandonEnQuittant(session) && typeof session!.vu === 'number' && maintenant - session!.vu > delaiRepriseMs();
+}
+/** J3 : les minutes qui restent pour reprendre (arrondi au-dessus, au moins 1) ; null si la session n'a pas de délai. */
+export function minutesPourReprendre(session: { cl?: boolean; jeu?: boolean; vu?: number } | null, maintenant: number): number | null {
+  if (!abandonEnQuittant(session) || typeof session!.vu !== 'number') return null;
+  return Math.max(1, Math.ceil((delaiRepriseMs() - (maintenant - session!.vu)) / 60_000));
+}
+/** J3 : la ligne « Reprendre » du menu : un combat classé (avec le temps qui reste) ou un combat entre amis (avec sa salle). */
+export function texteReprise(session: { code: string; cl?: boolean; jeu?: boolean; vu?: number }, maintenant: number): string {
+  if (!session.cl) return `Combat entre amis en cours (salle ${session.code.toUpperCase()})`;
+  const min = minutesPourReprendre(session, maintenant);
+  return min === null ? 'Combat classé en cours' : `Combat classé en cours (encore ${min} min pour le reprendre)`;
+}
+/** J3 et J6 : le message montré quand l'abandon est compté parce que le joueur est parti trop longtemps (ou a fermé l'appli). */
+export function texteAbandonCompte(contreOrdi: boolean, appliFermee: boolean): { titre: string; sousTitre: string } {
+  const pts = pertesClassement(contreOrdi).abandon;
+  const pourquoi = contreOrdi && appliFermee ? 'tu as fermé l\'appli en plein combat' : `tu es parti plus de ${REGLES.classement.repriseClasseMin} minutes`;
+  return { titre: `Combat classé compté comme abandon : −${pts} points`, sousTitre: `Ton combat classé ${contreOrdi ? 'contre l\'ordinateur ' : ''}s'est arrêté : ${pourquoi}.` };
+}

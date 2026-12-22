@@ -733,9 +733,17 @@ export const REGLES = {
     victoireEnLigne: 25,
     defaiteEnLigne: 4, // 01/12/2026 (Corentin) : défaite −4, abandon −7 (3 de plus qu'une défaite)
     abandonEnLigne: 7,
-    // Une victoire par abandon de l'adversaire (cartes, en ligne) ne compte qu'à partir de ce tour (tourGlobal, qui commence à 1).
-    // Avant le 22/12/2026 (F4), 5 était écrit en dur dans amis.ts ; valeur inchangée en attendant la réponse de Corentin.
-    toursVictoireAbandon: 5,
+    // Une victoire par abandon de l'adversaire (cartes, en ligne) ne compte qu'après ce nombre de tours VRAIMENT joués (Corentin,
+    // QCM J5 du 22/12/2026). Le moteur compte aussi le tour en cours (tourGlobal commence à 1) : tours joués = tourGlobal − 1.
+    // Avant le 22/12/2026, « tourGlobal >= 5 » donnait la victoire dès 4 tours joués.
+    toursJouesVictoireAbandon: 5,
+    // Combat classé aux cartes quitté en plein combat (appli fermée ou laissée en arrière-plan) : « Reprendre » reste possible
+    // pendant ce nombre de minutes ; au-delà, l'abandon est compté (−abandonEnLigne, −ordiSiPersonne.abandon contre l'ordinateur)
+    // au lancement suivant ou au retour dans l'appli (Corentin, QCM J3 du 22/12/2026, choix (a) pour l'arrière-plan).
+    repriseClasseMin: 10,
+    // Abandon pendant le choix des cartes (J4) : si le combat n'a toujours pas commencé ce nombre de secondes après le temps du
+    // choix (REGLES.chrono.choixCarte), l'adversaire est parti : l'abandon est compté sur place et le joueur revient au menu.
+    margeAbandonChoixS: 10,
     // Recherche d'adversaire sans personne de disponible : combat contre l'ordinateur, compté à moitié.
     ordiSiPersonne: { victoire: 12, defaite: 7, abandon: 10 },
     // Le classé sur le tapis (Tapis Libre à deux, étape 3b, Corentin, QCM du 19/12/2026) : la lutte olympique avec son lutteur, à côté

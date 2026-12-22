@@ -2,7 +2,6 @@ import { blocDefiJour, brancherDefiJour } from './defi-jour';
 import { lireCommunaute } from '../communaute';
 import { boutonAide, pastilles, titreBloc } from './aide-ecran';
 import { fenetreJoueursEnLigne } from './communaute';
-import { noterFin } from '../combats-classes';
 import { ID_PERSONNAGE, personnageComplet } from '../personnage';
 import { nationLanceeAvecLui } from '../personnage-quetes';
 // Menu Combat, Carrière et Entraînement (choix du lutteur et de l'adversaire).
@@ -30,7 +29,7 @@ import { chronoChoixCarte, desengager, engager } from './engage';
 import { blocCoach } from './mon-equipe';
 import { coachDe } from '../mon-equipe';
 import { noterDerniereCarte, type ModeCombat } from '../engagement';
-import { combatEnLigneClassement } from './fin';
+import { abandonClasseOrdi } from './abandon-classe';
 import { lancerClasseDirect } from './amis';
 import { adversaireCartesChoisi, blocRegles, brancherEntrainement, droite3D, fondEntrainement, ligneAdversaireCartes, ligneConseils, navStyles, reglages3D, reglagesEnt } from './entrainement';
 
@@ -355,10 +354,7 @@ export function ecranArene(rapide = false) {
     if (!b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Appuie encore pour abandonner'; return; }
     desengager();
     if (ordiLigne) {
-      combatEnLigneClassement(false, true, true);
-      noterFin(S.idClasse, 'abandon'); S.idClasse = null; // comptage (tableau de bord)
-      sauver(S.collection);
-      S.ordiEnLigne = false;
+      abandonClasseOrdi(); // −10 (F4 bis : la même règle que pendant le combat)
       if (location.hash === '#amis') window.dispatchEvent(new HashChangeEvent('hashchange'));
       else location.hash = '#amis';
       return;

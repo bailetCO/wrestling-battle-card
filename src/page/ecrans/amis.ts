@@ -16,7 +16,8 @@ import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe
 import { ecranRecherche } from './recherche';
 import { chronoChoixCarte, desengager, engager } from './engage';
 import { arreterChrono } from './chrono';
-import { abandonEnQuittant, carteParDefaut, issueClasseCartes, noterDerniereCarte, pertesClassement, sessionReprise } from '../engagement';
+import { abandonEnQuittant, carteParDefaut, issueClasseCartes, noterDerniereCarte, pertesClassement, sessionReprise, texteAbandonCompte, victoireParAbandonCompte } from '../engagement';
+import { annoncerAbandonCompte } from './abandon-classe';
 import { combatEnLigneClassement, lignePointsFin } from './fin';
 import { LUTTEURS, trouverLutteur, TAILLE_SEQUENCE, niveauCarte, codeObjets, REGLES as R_, type Face } from '../../moteur';
 import { salleEnLigne } from '../firebase';
@@ -46,7 +47,7 @@ import { icone } from './icones';
 export const CLE_SESSION = 'wbc-ligne-session';
 export const clePresence = (code: string, role: Role) => `wbc-ligne-${code}-${role}`;
 
-export function sessionLigne(): { code: string; role: Role; cl?: boolean; jeu?: boolean } | null {
+export function sessionLigne(): { code: string; role: Role; cl?: boolean; jeu?: boolean; vu?: number } | null {
   try {
     const x = JSON.parse(localStorage.getItem(CLE_SESSION) ?? 'null');
     return x && codeValide(x.code) && (x.role === 'hote' || x.role === 'invite') ? x : null;
@@ -60,9 +61,61 @@ export function sessionLigne(): { code: string; role: Role; cl?: boolean; jeu?: 
 export function noterCombatSession(enJeu: boolean) {
   try {
     const x = sessionLigne();
-    if (x && x.code === S.codeSalle && !!x.jeu !== enJeu) localStorage.setItem(CLE_SESSION, JSON.stringify({ ...x, jeu: enJeu }));
+    // F4 bis (J3) : le combat classé commence : l'heure du dernier passage (vu) part de maintenant.
+    if (x && x.code === S.codeSalle && !!x.jeu !== enJeu) localStorage.setItem(CLE_SESSION, JSON.stringify({ ...x, jeu: enJeu, ...(enJeu ? { vu: Date.now() } : {}) }));
   } catch {
     // pas de sauvegarde possible
+  }
+}
+
+// F4 bis (Corentin, QCM J3 du 22/12/2026) : la dernière fois que le joueur était dans son combat classé commencé, appli ouverte.
+// « Reprendre » reste possible REGLES.classement.repriseClasseMin minutes après ; au-delà, l'abandon est compté (abandon-classe.ts).
+export function noterVuSession(maintenant = Date.now()) {
+  try {
+    const x = sessionLigne();
+    if (x && abandonEnQuittant(x)) localStorage.setItem(CLE_SESSION, JSON.stringify({ ...x, vu: maintenant }));
+  } catch {
+    // pas de sauvegarde possible
+  }
+}
+/** Une session d'une version d'avant (sans heure) : le délai de reprise part de maintenant. */
+export function dateSession(maintenant = Date.now()) {
+  const x = sessionLigne();
+  if (x && abandonEnQuittant(x) && typeof x.vu !== 'number') noterVuSession(maintenant);
+}
+let vuNote = 0;
+
+// F4 bis (J4, vérification du 22/12/2026) : « Abandonner » pendant le choix des cartes d'un combat classé part tout de suite, mais
+// le combat ne s'arrête (et l'abandon ne compte, ecranFinLigne) qu'une fois la carte de l'adversaire choisie. S'il est parti sans
+// choisir, le joueur restait bloqué, sans −7. L'abandon reste donc « en attente », lié à CETTE manche (ce duel) : effacé dès que
+// la manche finit (rafraichirLigne : la fin le compte) ; compté sur place si le joueur sort de la salle avant (quitterLigne), ou
+// après le temps du choix et une marge (abandonChoixSansAdversaire).
+let abandonChoix: { salle: string; duel: Duel } | null = null;
+
+/** −7 une fois (clé « perte-<salle>-choix » : le même abandon ne compte jamais deux fois). */
+function compterAbandonChoix(salle: string) {
+  const cle = `perte-${salle}-choix`;
+  if (S.collection.recompensesEnLigne.includes(cle)) return;
+  S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, cle].slice(-MAX_RECOMPENSES_EN_LIGNE);
+  combatEnLigneClassement(false, false, true);
+  noterFin(S.idClasse, 'abandon');
+  sauver(S.collection);
+  annoncerAbandonCompte({ titre: `Abandon compté : −${pertesClassement(false).abandon} points`, sousTitre: 'Ton adversaire n\'a pas choisi sa carte : le combat ne commencera pas.' });
+}
+
+/** Le temps du choix et la marge sont passés : l'adversaire est parti sans choisir. Abandon compté, puis le menu. */
+export function abandonChoixSansAdversaire(attente: { salle: string; duel: Duel }) {
+  if (abandonChoix !== attente) return; // la manche a fini normalement (comptée par sa fin), ou l'abandon est déjà compté
+  abandonChoix = null;
+  compterAbandonChoix(attente.salle);
+  if (S.duel === attente.duel && S.mode === 'ligne') {
+    desengager();
+    oublierSession();
+    quitterLigne();
+    ouvrirMenuPrincipal();
+  } else {
+    attente.duel.fermer(); // le joueur est ailleurs : la salle restée ouverte en fond s'arrête, sans toucher à son écran
+    if (S.duel === attente.duel) S.duel = null;
   }
 }
 
@@ -250,7 +303,15 @@ export async function connecter(code: string, role: Role, modeSalle?: ModeSalle,
   S.salleActive = salle;
   let depart: Presence | null = null;
   // Reprise d'un combat classé (page rechargée) : il reste classé (01/12/2026).
-  const avant = sessionLigne();
+  let avant = sessionLigne();
+  // F4 bis (J3) : un AUTRE combat classé commencé et jamais repris (session d'une autre salle) : en lancer un nouveau l'abandonne,
+  // compté −7 (sinon, la nouvelle session effaçait l'ancienne et l'abandon ne comptait jamais).
+  if (avant && avant.code !== code && abandonEnQuittant(avant)) {
+    abandonSessionClassee();
+    oublierSession();
+    annoncerAbandonCompte({ ...texteAbandonCompte(false, false), sousTitre: 'Ton combat classé d\'avant n\'a pas été repris : en lancer un autre l\'abandonne.' });
+    avant = null;
+  }
   if (avant?.code === code && avant.cl) S.adversaireInconnu = true;
   try {
     depart = JSON.parse(localStorage.getItem(clePresence(code, role)) ?? 'null');
@@ -283,6 +344,8 @@ export async function connecter(code: string, role: Role, modeSalle?: ModeSalle,
 
 export function quitterLigne() {
   finirRechercheSalle(); // F5
+  // F4 bis (J4) : sortir de la salle avant la fin d'une manche abandonnée pendant le choix des cartes : l'abandon compte.
+  if (abandonChoix && abandonChoix.duel === S.duel) { const a = abandonChoix; abandonChoix = null; compterAbandonChoix(a.salle); }
   if (S.duel) S.duel.fermer();
   S.duel = null;
   S.salleActive = null;
@@ -302,10 +365,15 @@ let enCombatLigne = false;
 
 export function rafraichirLigne(v: Vue) {
   S.vueLigne = v;
+  // F4 bis (J4) : la manche abandonnée pendant le choix est allée au bout : sa fin compte l'abandon (ecranFinLigne), plus d'attente.
+  if (abandonChoix && abandonChoix.duel === S.duel && (v.phase === 'fin' || v.phase === 'combat')) abandonChoix = null;
   if (S.mode !== 'ligne') return;
   if (v.phase === 'combat' && !enCombatLigne && v.tours.length === 0 && !montrerAvantMatch(v.auto)) chargementAvantCombat(); // la fiche de l'adversaire (19/12/2026)
   enCombatLigne = v.phase === 'combat';
   if (S.adversaireInconnu && (v.phase === 'combat' || v.phase === 'fin')) noterCombatSession(v.phase === 'combat');
+  // F4 bis (J3) : appli ouverte en plein combat classé : l'heure du dernier passage, au plus toutes les 5 s (jamais en arrière-plan,
+  // où le téléphone peut encore recevoir des messages : la reprise partirait trop tard).
+  if (S.adversaireInconnu && v.phase === 'combat' && document.visibilityState === 'visible' && Date.now() - vuNote > 5000) { vuNote = Date.now(); noterVuSession(vuNote); }
   // Le rôle peut changer (ami revenu dans la salle avec le code) : on suit le duel.
   if (S.duel && S.HUMAIN !== (S.duel.role === 'hote' ? 0 : 1)) {
     S.HUMAIN = S.duel.role === 'hote' ? 0 : 1;
@@ -515,6 +583,13 @@ export function ecranSalle(v: Vue) {
     arreterChrono();
     b.disabled = true;
     b.textContent = 'Abandon envoyé : le combat s\'arrête dès que ton adversaire a choisi sa carte.';
+    // F4 bis (J4, vérification du 22/12/2026) : si l'adversaire est parti avant de choisir, le combat ne commence jamais et le
+    // joueur restait bloqué ici, sans que son −7 compte. Après le temps du choix et une marge, l'abandon est compté ici.
+    if (S.engage?.mode === 'classe' && S.adversaireInconnu && S.duel) {
+      const attente = { salle: S.codeSalle, duel: S.duel };
+      abandonChoix = attente;
+      setTimeout(() => abandonChoixSansAdversaire(attente), (R_.chrono.choixCarte + R_.classement.margeAbandonChoixS) * 1000);
+    }
   });
   app.querySelector<HTMLInputElement>('[data-auto-ligne]')?.addEventListener('change', (ev) => S.duel?.choisirAuto((ev.target as HTMLInputElement).checked));
   brancherRegles(v);
@@ -597,7 +672,7 @@ export function ecranFinLigne() {
   const vainqueur = gagne ? h : o;
   const anciens = S.tours.slice().reverse().map((t) => htmlTourAncien(t, e)).join('');
   // Récompense : +2 médailles (et les pièces des paliers), plus 2 boosters en mode collection ; une seule fois par combat.
-  // Une victoire par abandon ne compte qu'à partir du tour REGLES.classement.toursVictoireAbandon (5).
+  // Une victoire par abandon ne compte qu'après REGLES.classement.toursJouesVictoireAbandon (5) tours vraiment joués (J5, 22/12/2026).
   const cle = `${S.codeSalle}-${v.graine}`;
   if (S.adversaireInconnu && S.codeSalle) noterFin(idCombatJoueur(S.codeSalle), v.abandon ? 'abandon' : 'fin'); // comptage (tableau de bord)
   // Médailles dans les deux modes ; boosters seulement avec nos collections.
@@ -651,7 +726,7 @@ export function ecranFinLigne() {
   }
   // Liste d'amis : le combat compte une fois (victoire ou défaite).
   // Adversaire trouvé par la recherche : il ne devient ami que si le joueur le demande.
-  if (v.amiIdCoach && !S.adversaireInconnu && (!v.abandon || e.tourGlobal >= R_.classement.toursVictoireAbandon)) {
+  if (v.amiIdCoach && !S.adversaireInconnu && (!v.abandon || victoireParAbandonCompte(e.tourGlobal))) {
     noterAmi(S.collection, v.amiIdCoach, v.amiCoach, { type: gagne ? 'victoire' : 'defaite', cle: `combat-${cle}` });
     sauver(S.collection);
   }

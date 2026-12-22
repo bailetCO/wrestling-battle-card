@@ -1,3 +1,4 @@
+import { effacerClasseOrdi } from '../abandon-memoire';
 import { noterResultat } from '../stats-joueur';
 import { NOM_BOOSTER_BEACH } from '../beach';
 import { SACHETS_BEACH_PEINTS } from '../../moteur';
@@ -458,7 +459,7 @@ export function combatEnLigneClassement(gagne: boolean, demi = false, abandon = 
   const R = REGLES.classement, O = R.ordiSiPersonne;
   const perte = bareme ?? pertesClassement(demi);
   const victoire = bareme ? bareme.victoire : demi ? O.victoire : R.victoireEnLigne;
-  divisionFin = combatEnLigne(S.collection, gagne, Date.now(), { victoire: moitieVictoire ? Math.floor(victoire / 2) : victoire, defaite: abandon ? perte.abandon : perte.defaite });
+  divisionFin = combatEnLigne(S.collection, gagne, Date.now(), { victoire: moitieVictoire ? Math.floor(victoire / 2) : victoire, defaite: abandon ? perte.abandon : perte.defaite }, abandon);
   S.pointsFin = divisionFin.gain;
   // D1 par équipe (04/12/2026) : une victoire contre un joueur compte pour le coach.
   if (gagne && !demi && divisionFin.gain > 0 && S.partie) void noterVictoireClassee(S.partie.etat.joueurs[S.HUMAIN].def.id);
@@ -696,6 +697,7 @@ export function ecranFin() {
       // et la moitié d'un combat en ligne pour la division.
       if (gagne) { const boosters = recompenser(S.collection, 'arene', Math.random, 1, true, { type: 'classe' }); S.paquetSolo = { titre: 'Victoire contre l\'ordinateur', boosters, ouvert: false, note: texteBoostersDuJour(S.collection, { type: 'classe' }) }; }
       else { const conso = consoler(S.collection, Math.random); if (conso) S.paquetSolo = { titre: 'Booster rare de consolation', boosters: [conso], ouvert: false, note: texteBoostersDuJour(S.collection, { type: 'consolation' }) }; }
+      effacerClasseOrdi(); // F4 bis (J6) : le combat est allé au bout, ce n'est pas un abandon
       combatEnLigneClassement(gagne, true);
       noterFin(S.idClasse, 'fin'); S.idClasse = null; // comptage (tableau de bord)
     } else if (S.defiCreateur) {

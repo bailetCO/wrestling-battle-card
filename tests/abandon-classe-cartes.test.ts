@@ -51,10 +51,11 @@ describe('F4 : ce que compte la fin d’un combat classé aux cartes (règle san
   it('D1 : celui qui abandonne, même au premier tour, perd par abandon', () => {
     assert.equal(issueClasseCartes({ abandon: 'moi', vainqueurEstMoi: null, tourGlobal: 1 }), 'abandon');
   });
-  it('l’adversaire de celui qui abandonne ne gagne qu’à partir du tour réglé dans config.ts (5, comme avant)', () => {
-    assert.equal(REGLES.classement.toursVictoireAbandon, 5);
-    assert.equal(issueClasseCartes({ abandon: 'ami', vainqueurEstMoi: null, tourGlobal: 4 }), null);
-    assert.equal(issueClasseCartes({ abandon: 'ami', vainqueurEstMoi: null, tourGlobal: 5 }), 'victoire');
+  it('l’adversaire de celui qui abandonne ne gagne qu’après 5 tours vraiment joués (J5, Corentin, 22/12/2026)', () => {
+    // Le moteur compte aussi le tour en cours : tourGlobal 6 = 5 tours joués (avant le 22/12, la victoire venait dès le tour 5).
+    assert.equal(REGLES.classement.toursJouesVictoireAbandon, 5);
+    assert.equal(issueClasseCartes({ abandon: 'ami', vainqueurEstMoi: null, tourGlobal: 5 }), null);
+    assert.equal(issueClasseCartes({ abandon: 'ami', vainqueurEstMoi: null, tourGlobal: 6 }), 'victoire');
   });
   it('sans abandon : victoire, défaite, ou rien si le combat n’a pas de vainqueur', () => {
     assert.equal(issueClasseCartes({ abandon: null, vainqueurEstMoi: true, tourGlobal: 9 }), 'victoire');
