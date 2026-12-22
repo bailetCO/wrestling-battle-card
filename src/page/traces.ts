@@ -24,12 +24,15 @@ export function faitsTraces(c: Collection, surIle = false, ici: string | null = 
     victoires: c.victoires, anciennes: anciennesReussies(c), pontsLibres: PONTS.filter((p) => pontLibre(c.ponts, p)),
     visites: Object.keys(c.mondes?.visites ?? {}), rival: c.rivalMonde?.victoires ?? 0,
     surIle: surIle || c.victoires > 0 || c.position?.lieu === 'ile',
+    // Une semaine de l'Île des Lutteurs complète (le cadeau reçu), même avant cette règle du 22/12/2026.
+    ileLutteurs: c.ileLutteurs?.recompense === true,
   };
 }
 
-/** Les mots-clés des cibles qui dépendent de la partie : le prochain gardien de chaque pont, Ludo, Enzo. */
-export function aliasTraces(c: Collection, ludo: string | null): Record<string, string | null> {
-  const a: Record<string, string | null> = { ludo, rival: rivalDeMission() };
+/** Les mots-clés des cibles qui dépendent de la partie : le prochain gardien de chaque pont, Ludo, Enzo, et le premier
+ * lutteur de l'Île des Lutteurs pas encore battu cette semaine (`ileLutteurs`, donné par l'écran du monde). */
+export function aliasTraces(c: Collection, ludo: string | null, ileLutteurs: string | null = null): Record<string, string | null> {
+  const a: Record<string, string | null> = { ludo, rival: rivalDeMission(), ileLutteurs };
   for (const p of PONTS) a[`gardien:${p}`] = gardienSuivant(c.ponts, p)?.perso ?? null;
   return a;
 }

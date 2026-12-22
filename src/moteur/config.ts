@@ -2608,6 +2608,10 @@ export const REGLES = {
       } as Record<string, { lutteur: string; lutteuse: string }>,
       tenueDefaut: 'base',
       tenueParAventure: { sbh: 'plage', usa: 'sport', jap: 'base' } as Record<string, string>,
+      // Le casier « Mes tenues » reprend la main (Corentin, QCM du 17/12/2026, confirmé le 22/12 : « Oui, partout ») : une
+      // tenue choisie au casier s'impose partout ; la tenue d'aventure du casier (celle du début, absente d'ici) veut dire
+      // « rien choisi » : la tenue suit le monde. Clé : la tenue du casier (REGLES.tenues.liste) ; valeur : une clé de `tenues`.
+      tenueDuCasier: { sport: 'sport', beach: 'plage' } as Record<string, string>,
       aventureParCarte: { newyork: 'usa' } as Record<string, string>,
       aventureDefaut: 'sbh',
       personnages: {
@@ -4534,7 +4538,9 @@ export const REGLES = {
   // Les mondes qui s'ouvrent l'un après l'autre (Corentin, 12/12/2026 ; règles : src/moteur/mondes.ts). `ordre` : les
   // aventures du Hall, dans l'ordre où elles se débloquent. `pagesMiParcours` : pages de l'album des îles à compléter
   // pour le mi-parcours de Saint-Barth (Darius appelle, le guichet suivant s'ouvre pour une visite guidée). La fin de
-  // Saint-Barth : les cinq lutteurs de l'Île des Lutteurs battus dans la semaine, une première fois.
+  // Saint-Barth : la mission du champion (mission 20, REGLES.traces.finSbh), qui demande aussi les cinq lutteurs de l'Île
+  // des Lutteurs battus dans une même semaine, une première fois (Corentin, 22/12/2026, D2 « Les deux » ; avant : l'une
+  // ou l'autre selon les versions).
   // `visites` : les étapes de la visite guidée (où Darius emmène le joueur, ce qu'il dit ; une bulle = 120 caractères
   // au plus, comme la montre). `textes` : JARVIS devant le guichet ({nom}, {pages}), et l'annonce de la fin.
   mondes: {
@@ -4552,7 +4558,7 @@ export const REGLES = {
     } as Record<string, { etapes: { x: number; z: number; texte: string }[] }>,
     textes: {
       ferme: 'Rideau baissé, Coach. {nom} ouvrira quand tu auras avancé à Saint-Barth : complète {pages} pages de l’album des îles, et Darius t’appellera.',
-      attente: 'Tu as déjà fait le tour avec Darius, Coach. {nom} rouvrira quand tu auras battu les cinq lutteurs de l’Île des Lutteurs, à Saint-Barth.',
+      attente: 'Tu as déjà fait le tour avec Darius, Coach. {nom} rouvrira quand tu auras battu Cocoach champion et les cinq lutteurs de l’Île des Lutteurs.',
       fin: 'Tu as fini l’aventure de Saint-Barth, Coach ! Le guichet {nom} est ouvert pour de bon au Hall : Darius t’y attend.',
       suivant: 'Suivant', retour: 'Retour au Hall', guide: 'Darius',
     },

@@ -47,10 +47,12 @@ export function carteDuLieu(id: string | null | undefined, lieux: Readonly<Recor
 /**
  * Le personnage du joueur sans skin : l'aventurier ou l'aventurière (son choix du début ; pas encore choisi : l'aventurier),
  * dans la tenue de l'aventure où il se trouve (`carte` : voir carteDuLieu ; l'archipel par défaut), sinon la tenue de base.
+ * `casier` : la tenue portée au casier « Mes tenues » (src/moteur/tenues.ts) ; Sport ou Beach s'impose partout, la tenue
+ * d'aventure (ou rien) laisse le monde décider (Corentin, 17/12 et 22/12/2026).
  */
-export function modeleAventurier(avatar: 'lutteur' | 'lutteuse' | undefined, carte?: string | null): string {
+export function modeleAventurier(avatar: 'lutteur' | 'lutteuse' | undefined, carte?: string | null, casier?: string | null): string {
   const aventure = M.aventureParCarte[carte ?? ''] ?? M.aventureDefaut;
-  const tenue = M.tenues[M.tenueParAventure[aventure] ?? M.tenueDefaut] ?? M.tenues[M.tenueDefaut];
+  const tenue = M.tenues[M.tenueDuCasier[casier ?? ''] ?? M.tenueParAventure[aventure] ?? M.tenueDefaut] ?? M.tenues[M.tenueDefaut];
   return tenue[avatar === 'lutteuse' ? 'lutteuse' : 'lutteur'];
 }
 

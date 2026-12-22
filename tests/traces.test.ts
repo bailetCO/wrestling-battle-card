@@ -11,7 +11,7 @@ import { ETAPES } from '../src/page/histoire';
 import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 
 const elements = new Set(Object.values(LIEUX).flatMap((l) => l.objets.map((o) => o.id)));
-const ALIAS = new Set(['ludo', 'rival', 'darius']);
+const ALIAS = new Set(['ludo', 'rival', 'darius', 'ileLutteurs']); // ileLutteurs : l'île se rejoint par la navette
 const f = (x: Partial<FaitsTraces> = {}): FaitsTraces => ({ ...faitsTracesVides(), surIle: true, ...x });
 const a = (n: number, pas = 0, x: Partial<EtatTraces> = {}): EtatTraces => ({ ...tracesVides(), mission: n, pas, ...x });
 
@@ -152,7 +152,7 @@ test('Traces : la mission principale suit Saint-Barth ; l’ancienne histoire de
 });
 
 // ---------- Étape 3 : la fin de Saint-Barth (Corentin, 13/12/2026) ----------
-import { bunkerOuvertTraces, epreuveCocoach, faitCocoach } from '../src/moteur';
+import { bunkerOuvertTraces, epreuveCocoach, faitCocoach, FAIT_ILE } from '../src/moteur';
 import { championsPasseport, pagesCarnetWatw, recompenseChampion, sommetRecu } from '../src/page/traces';
 
 test('Traces : le bunker s’ouvre après le cocotier tombé ; Cocoach teste au niveau Légendaire, puis Champion du Monde', () => {
@@ -175,8 +175,13 @@ test('Traces : le bunker s’ouvre après le cocotier tombé ; Cocoach teste au 
   assert.equal(vueTraces(apres19.etat)!.rendre, true);
   const r20 = parlerTraces(apres19.etat, 'bunker-coco', f())!;
   assert.equal(epreuveCocoach(r20.avancee.etat), 4);
-  // Le combat de champion gagné : le dernier dialogue (le carnet, avec son image), puis Saint-Barth est fini.
-  const champion = avancerTraces(noterFaitTraces(r20.avancee.etat, faitCocoach(4)), f()).etat;
+  // Le combat de champion gagné, l'Île des Lutteurs pas encore faite : l'étape de l'île attend (D2, 22/12/2026).
+  const sansIle = avancerTraces(noterFaitTraces(r20.avancee.etat, faitCocoach(4)), f()).etat;
+  assert.equal(sansIle.mission, 20);
+  assert.equal(pasDeType(sansIle), 'faire');
+  assert.equal(parlerTraces(sansIle, 'bunker-coco', f()), null);
+  // Les cinq lutteurs battus dans une même semaine : le dernier dialogue (le carnet, avec son image), puis Saint-Barth est fini.
+  const champion = avancerTraces(noterFaitTraces(sansIle, FAIT_ILE), f()).etat;
   const fin = parlerTraces(champion, 'bunker-coco', f())!;
   assert.equal(fin.image, 'carnet-watw');
   assert.ok(fin.dialogue.some((x) => /Rio/.test(x.texte)));
@@ -194,6 +199,26 @@ test('Traces : un joueur qui avait déjà battu Cocoach dans l’ancienne histoi
   assert.ok(MISSIONS.every((m) => m.pas.every((p) => p.type !== 'faire' || p.tache.type !== 'bientot')));
 });
 const pasDeType = (e: EtatTraces) => MISSIONS[e.mission].pas[e.pas].type;
+
+test('Traces : la fin de Saint-Barth demande le champion ET les cinq lutteurs de l’Île des Lutteurs, dans n’importe quel ordre (D2, 22/12/2026)', () => {
+  const i = MISSIONS[FIN_SBH].pas.findIndex((p) => p.type === 'faire' && p.tache.type === 'ile');
+  const j = MISSIONS[FIN_SBH].pas.findIndex((p) => p.type === 'faire' && p.tache.type === 'cocoach');
+  assert.ok(j >= 0 && i === j + 1, 'l’étape de l’île suit le combat de champion, avant le carnet');
+  assert.ok(MISSIONS.every((m) => m.n === FIN_SBH || m.pas.every((p) => p.type !== 'faire' || p.tache.type !== 'ile')), 'une seule étape de l’île');
+  const e = a(FIN_SBH, i);
+  // Pas de signe au-dessus d'un fantôme : le joueur cherche celui du jour ; « Y aller » mène à l'île.
+  assert.equal(vueTraces(e)!.perso, null);
+  assert.equal(vueTraces(e, { ileLutteurs: 'lutteurs-fantome-3' })!.cible, 'lutteurs-fantome-3');
+  assert.equal(avancerTraces(e, f()).etat.pas, i);
+  // Île faite avant le champion (fait retenu, ou une semaine complète dans la sauvegarde de l'île) : l'étape passe seule.
+  assert.equal(avancerTraces(noterFaitTraces(e, FAIT_ILE), f()).etat.pas, i + 1);
+  assert.equal(avancerTraces(e, f({ ileLutteurs: true })).etat.pas, i + 1);
+  assert.equal(sbhFini(a(FIN_SBH, i)), false);
+  // Les joueurs déjà au-delà de la mission du champion ne sont pas touchés.
+  assert.equal(avancerTraces(a(FIN_SBH + 1), f()).etat.mission, FIN_SBH + 1);
+  // La sauvegarde garde le fait.
+  assert.ok(lireTraces({ ...a(FIN_SBH, i), faits: [FAIT_ILE] })!.faits.includes(FAIT_ILE));
+});
 
 test('Traces : le champion de Saint-Barth reçoit la récompense de « Le sommet » une seule fois, le tampon et le carnet', () => {
   const c = nouvelleCollection();

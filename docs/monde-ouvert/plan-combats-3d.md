@@ -7,6 +7,10 @@ les attend pour démarrer.
 
 Une « soirée » = une étape de travail avec Claude, terminée par les tests, un commit et une explication.
 
+**Ajout du 22/12/2026 (réponse D1 de Corentin, studio-commun n° 43)** : les combats principaux du monde passent au Tapis Libre,
+les autres modes deviennent des petits défis ou des missions secondaires. Cela change le tableau ci-dessous (le Tapis-Échiquier
+ne devient plus le combat du monde). Plan proposé, en attente de ses réponses : `plan-d1-tapis-libre.md`.
+
 ## Qui remplace quoi
 
 | Aujourd'hui | Demain | Quand |

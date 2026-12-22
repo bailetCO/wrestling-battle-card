@@ -5,8 +5,9 @@
 //   appelle le joueur sur sa montre, lui explique comment le rejoindre, et le guichet du monde suivant s'ouvre.
 // - À l'arrivée, Darius fait une visite rapide, annonce qu'il aura bientôt besoin du joueur ici, puis le ramène au
 //   Hall : le guichet se referme (visite faite), pour que le joueur retourne finir ses missions.
-// - Fin de l'aventure du monde en cours (Saint-Barth : les cinq lutteurs de l'Île des Lutteurs battus dans la semaine,
-//   une première fois) : le guichet du monde suivant rouvre pour de bon, avec ses arènes, sa tour et ses quêtes.
+// - Fin de l'aventure du monde en cours (Saint-Barth : la mission du champion, qui demande aussi les cinq lutteurs de
+//   l'Île des Lutteurs battus dans une même semaine, une première fois ; Corentin, 22/12/2026, « Les deux ») : le
+//   guichet du monde suivant rouvre pour de bon, avec ses arènes, sa tour et ses quêtes.
 // - La même règle s'enchaîne : il faut au moins le mi-parcours d'un monde pour débloquer la carte du suivant.
 import { REGLES } from './config';
 

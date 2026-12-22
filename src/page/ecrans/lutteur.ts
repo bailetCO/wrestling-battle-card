@@ -7,7 +7,7 @@ import { REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, modele
 import { lireAvatar } from '../../moteur/monde';
 import { niveauCompte, sauver } from '../collection';
 import { jouer } from '../son';
-import { contexteSkins } from './skins';
+import { contexteSkins, habillerPourLeLieu } from './skins';
 import { NOMS_MODELES_JEU } from '../noms-modeles';
 import { coucherEcran, revenir } from './menu-principal';
 import { S, app, echap, moiNom } from './commun';
@@ -238,7 +238,11 @@ function mettre(o: ObjetCasier | undefined): void {
     if (!r.mis) return;
     S.collection.skin = r.skin;
   }
-  sauver(S.collection); jouer('pop'); ecranLutteur();
+  sauver(S.collection); jouer('pop');
+  // Le personnage 3D du monde, s'il tourne derrière (casier du Vestiaire), change tout de suite : la tenue choisie
+  // s'impose partout (Corentin, 17/12 et 22/12/2026), et un skin aussi.
+  if (S.lieuMonde) habillerPourLeLieu(S.lieuMonde);
+  ecranLutteur();
 }
 
 export function ecranLutteur(): void {
