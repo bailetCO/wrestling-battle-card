@@ -18,6 +18,8 @@ import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf
 import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
 import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
 import { surAppui } from '../appui-fiable';
+import { compteurAllume } from '../perf-admin';
+import { bilanImages, mesureNeuve, noterImage, oublierProchaine } from '../mesure-images';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { jouer, sonFin, vibrer } from '../son';
 
@@ -386,11 +388,27 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const c: Commande = { x: dr.x * d.x + av.x * d.y, z: dr.z * d.x + av.z * d.y, geste: demande };
     demande = null; return c;
   }
+  // ---------- Le compteur de performances (administrateur, lot F2.1c, 22/12/2026 ; src/page/perf-admin.ts) ----------
+  // Éteint (null) pour tous les joueurs : alors la boucle ne fait rien de plus qu'avant. Allumé : l'écart BRUT entre deux
+  // images (avant le plafond de 0,1 s), le temps de calcul (règles, 3D, écran), et un encart mis à jour 2 fois par seconde.
+  const perf = compteurAllume() ? { m: mesureNeuve(), el: creerEncart(), prochain: 0 } : null;
+  function creerEncart(): HTMLElement {
+    const d = document.createElement('div'); d.className = 'tl-perf'; d.setAttribute('aria-hidden', 'true'); page.append(d); return d;
+  }
+  function majEncart(maintenant: number) {
+    if (!perf || maintenant < perf.prochain) return;
+    perf.prochain = maintenant + REGLES.combat3d.diagnostic.rafraichissementMs;
+    const b = bilanImages(perf.m, maintenant), s = scene.mesures?.();
+    const ko = s ? s.prises.echecs.length : 0, secours = s ? s.secours.attente + s.secours.apresEchec : 0;
+    const v = (x: number | string, mauvais: boolean) => `<b${mauvais ? ' class="ko"' : ''}>${String(x).replace('.', ',')}</b>`; // des nombres seulement, virgule française
+    perf.el.innerHTML = `<span>${v(b.ipsInstant, b.ipsInstant < 50)} i/s · moy ${v(b.ipsMoyen, b.ipsMoyen < 50)} · P95 ${v(`${b.p95Ms} ms`, b.p95Ms > 33)}</span>`
+      + `<span>&gt;33 ms ${v(`${b.partAuDessus[0]} %`, b.partAuDessus[0] > 5)} · secours ${v(secours, secours > 0)} · prises KO ${v(ko, ko > 0)}</span>`;
+  }
   let reste = 0, dernier = performance.now(), dernierRebours = '', placesAvant = [e.l[0].pos, e.l[1].pos];
   function image() {
     if (fini) return;
     boucle = requestAnimationFrame(image);
-    const maintenant = performance.now(), dt = Math.min(0.1, (maintenant - dernier) / 1000); dernier = maintenant;
+    const maintenant = performance.now(), brut = maintenant - dernier, dt = Math.min(0.1, brut / 1000); dernier = maintenant;
     if (cinema > 0 && !enPause) { cinema -= dt; if (cinema <= 0) page.classList.remove('cinema'); }
     // L'arrêt doré : le combat se fige un court instant ; la scène, elle, continue de dessiner ses effets.
     if (o.ligne) { if (gel > 0) gel -= dt; imageLigne(dt); } // à deux : le combat ne s'arrête jamais sur un seul téléphone
@@ -411,9 +429,17 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // auraient à cet instant (entre celle d'avant le dernier pas et la nouvelle), puis on remet la vraie.
     const vraies = [e.l[0].pos, e.l[1].pos], k = Math.min(1, reste / PAS);
     if (!o.ligne && !enPause && gel <= 0 && (e.phase === 'debout' || e.phase === 'replace')) e.l.forEach((l, j) => { const p = placesAvant[j], d = Math.hypot(l.pos.x - p.x, l.pos.z - p.z); if (d > 1e-6 && d < 0.2) l.pos = { x: p.x + (l.pos.x - p.x) * k, z: p.z + (l.pos.z - p.z) * k }; });
+    const tRegles = perf ? performance.now() : 0;
     scene.montrer(e, enPause ? 0 : dt);
+    const tScene = perf ? performance.now() : 0;
     afficher();
     e.l[0].pos = vraies[0]; e.l[1].pos = vraies[1];
+    if (perf) {
+      // On ne mesure que le combat qui se joue : ni l'accueil, ni la pause, ni un onglet caché (l'image d'après ne compte pas).
+      if (page.dataset.etape === 'combat' && !enPause && !document.hidden) noterImage(perf.m, maintenant, brut, { regles: tRegles - maintenant, scene: tScene - tRegles, ecran: performance.now() - tScene });
+      else oublierProchaine(perf.m);
+      majEncart(maintenant);
+    }
   }
   // ---------- À deux, en ligne : l'écran suit le meneur ----------
   let partieLigne = -1, muetVu = false, lisse: [{ x: number; z: number }, { x: number; z: number }] | null = null;

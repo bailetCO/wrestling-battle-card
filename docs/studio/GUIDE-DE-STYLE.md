@@ -547,6 +547,15 @@ Pour l'administrateur seul, dans l'en-tête du menu, à gauche de JARVIS : même
 bord orange de 2 px, « ADMIN » (Barlow) et « Tableau de bord » en petit ; elle devient « N photos à vérifier » avec une
 pastille rouge quand des photos attendent. Elle mène à `#tableau`. Quand elle est là, « WRESTLING BATTLE CARD » se cache.
 
+### Le compteur de performances (administrateur, lot F2, 22/12/2026, choix de Corentin)
+Un outil de mesure, pas un élément du jeu : il doit se faire oublier. Petit encart de **deux lignes** dans le combat du
+Tapis Libre, en haut à gauche sous la licence, posé sur un aplat encre à 70 % (`rgba(10, 14, 23, .7)`), coins de 3 px.
+Texte **Inter 700, 11 px, chiffres tabulaires**, blanc pour les valeurs et `--pt-gris` pour les libellés ; **pas
+d'orange** (réservé à l'action) ; une valeur hors objectif passe en rouge `--pt-direct` (images par seconde sous 50,
+P95 au-dessus de 33 ms, un calcul de secours ou une prise en échec). Mis à jour deux fois par seconde, jamais à chaque
+image ; `pointer-events: none` (il ne prend jamais un appui) ; il tourne avec l'écran du combat. Éteint par défaut,
+visible seulement de l'administrateur (et sur l'adresse locale du Mac pour les mesures de Claude).
+
 ### Les illustrations du menu (lot `menu-prime-time`, 18/12/2026)
 - Rangées dans `public/ui/prime-time/` en .webp (tuiles 1024 × 683, cartes 640 × 960, bandes 1280 × 853, fond 1536 × 1024),
   nommées dans `REGLES.primeTime` (`prime-time/{nom}`). Une image pas encore livrée garde un fond de `public/ui/fonds/` (nom seul).

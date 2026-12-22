@@ -1,0 +1,61 @@
+// Lot F2.1c (22/12/2026) : la porte et l'interrupteur du compteur de performances, et son branchement dans le combat.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { CLE_PERF, lireInterrupteur, porteOuverte } from '../src/page/perf-admin';
+
+/** Un stockage factice (comme localStorage). */
+function stock(init: Record<string, string> = {}) {
+  const m = new Map(Object.entries(init));
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); }, m };
+}
+
+describe('Compteur de performances : qui le voit', () => {
+  it('l’administrateur, partout', () => {
+    assert.equal(porteOuverte(true, 'bailetco.github.io'), true);
+  });
+  it('un joueur, jamais (version des joueurs, version de test, adresse réseau)', () => {
+    assert.equal(porteOuverte(false, 'bailetco.github.io'), false);
+    assert.equal(porteOuverte(false, '172.20.10.2'), false);
+  });
+  it('l’adresse locale du Mac, pour les mesures de Claude (choix de Corentin)', () => {
+    for (const h of ['localhost', '127.0.0.1', '[::1]']) assert.equal(porteOuverte(false, h), true, h);
+  });
+});
+
+describe('Compteur de performances : l’interrupteur', () => {
+  it('éteint par défaut', () => {
+    assert.equal(lireInterrupteur('', stock()), false);
+  });
+  it('?perf l’allume et le garde sur ce téléphone ; ?noperf l’éteint', () => {
+    const s = stock();
+    assert.equal(lireInterrupteur('?perf', s), true);
+    assert.equal(s.m.get(CLE_PERF), '1');
+    assert.equal(lireInterrupteur('', s), true, 'gardé au lancement suivant');
+    assert.equal(lireInterrupteur('?noperf', s), false);
+    assert.equal(s.m.has(CLE_PERF), false);
+  });
+  it('stockage absent ou refusé : éteint, sans erreur', () => {
+    assert.equal(lireInterrupteur('?perf', null), false);
+    const refuse = { getItem: () => { throw new Error('refusé'); }, setItem: () => { throw new Error('refusé'); }, removeItem: () => { throw new Error('refusé'); } };
+    assert.equal(lireInterrupteur('?perf', refuse), false);
+  });
+  it('rien dans la sauvegarde du joueur : une clé à part', () => {
+    assert.equal(CLE_PERF, 'wbc-perf');
+    assert.notEqual(CLE_PERF, 'wbc-collection-v1');
+  });
+});
+
+describe('Compteur de performances : branché dans le combat du Tapis Libre', () => {
+  const jeu = readFileSync(new URL('../src/page/tapis-libre/jeu.ts', import.meta.url), 'utf8');
+  it('éteint pour tous (null) sauf si compteurAllume()', () => {
+    assert.match(jeu, /const perf = compteurAllume\(\) \? \{ m: mesureNeuve\(\)/);
+  });
+  it('l’écart brut est lu AVANT le plafond de 0,1 s', () => {
+    assert.match(jeu, /brut = maintenant - dernier, dt = Math\.min\(0\.1, brut \/ 1000\)/);
+  });
+  it('seulement le combat qui se joue : ni accueil, ni pause, ni onglet caché', () => {
+    assert.match(jeu, /if \(page\.dataset\.etape === 'combat' && !enPause && !document\.hidden\) noterImage\(perf\.m, maintenant, brut/);
+    assert.match(jeu, /else oublierProchaine\(perf\.m\)/);
+  });
+});
