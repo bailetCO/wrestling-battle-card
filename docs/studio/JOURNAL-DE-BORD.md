@@ -1599,3 +1599,10 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   laissé à la discussion qui reprendra la branche ; la branche ne porte que des documents).
 - Leçon : une branche « documents seulement » qui reste ouverte longtemps prend du retard sur main ; la fusionner souvent, ou
   verser ses documents sur main par une petite demande de fusion.
+
+### 22/12/2026 — Fin de la discussion « combat BD » (branche claude/combat-3d-review-u1noi9)
+- Discussion close, relais pris par les autres discussions. Tout son travail est dans monde-ouvert (dernier apport :
+  46fcade4, combat BD pour tous les adversaires du monde, endurance en pourcentage). Rien en attente sur la branche.
+- Points laissés ouverts, à reprendre seulement s'ils restent utiles avec le futur combat 3D : modèle 3D de Toto, des
+  avis de recherche et de la tour (mannequin bleu en attendant) ; images pilotes des scènes (validées « pour
+  l'instant » par Corentin le 12/12).
