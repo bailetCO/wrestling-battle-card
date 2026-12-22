@@ -3427,7 +3427,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     - **Le départ** : compte à rebours de 3 secondes une fois les deux joueurs là ; rien ne se joue avant.
     - **Le retard du réseau.** En Réflexe, le retard mesuré de l'invité est rendu à sa fenêtre de défense (0,45 s au plus) : son signal
       s'allume plus tôt. Au sol (jauge à viser), c'est ce que l'invité a visé sur son écran qui compte.
-    - **Les coupures** : invité muet 1,5 s, l'écran le dit ; 3 s, son lutteur ne bouge plus ; 10 s, il a quitté et l'autre gagne. Si
+    - **Les coupures** : invité muet 1,5 s, l'écran le dit ; son dernier joystick ne vaut que 0,3 s (`commandeMaxS`) : au-delà, son lutteur s'arrête, et s'il cache l'appli son téléphone envoie aussitôt « joystick lâché » (F3, lot F, 22/12/2026 : avant, 3 s, et son lutteur sortait du tapis tout seul, point offert à l'hôte) ; l'hôte qui revient sur l'appli reprend le combat où il était, sans bond ; 10 s, il a quitté et l'autre gagne. Si
       c'est l'hôte qui se tait 10 s, l'invité lit « connexion perdue ». Celui qui quitte pendant le combat perd.
     - **La revanche** part quand les deux la demandent (nouveau compte à rebours) ; jamais après un départ.
     - **Rien n'est cru sur parole** : un message trop long, un bouton inconnu ou un état mal formé est ignoré ; les noms sont coupés.
