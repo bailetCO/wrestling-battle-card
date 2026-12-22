@@ -2352,5 +2352,11 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
     « coller » (paste) sur son éditeur, puis relire le texte avant « Envoyer ». Les fichiers .md se joignent aussi.
   - Une relecture adverse trouve des défauts que les tests ne voient pas (F5 : un code collé coupé à 5 lettres avant le filtre) ;
     et une première correction peut ne pas corriger le cas visé : le test l'a montré tout de suite.
+  - Quand le Mac est chargé (un rendu vidéo de WATW a fait monter la charge de 26 à 113 pendant la mesure finale), une mesure
+    seule ne prouve rien : alterner, dans les mêmes conditions, l'ancienne et la nouvelle version (docs/studio/mesures/
+    F2bis-apres-2026-12-23/comparaison-alternee). Lire l'heure sur le Mac (`date`) avant de l'écrire dans un carnet.
+- Fin de nuit : suite complète 2 932 tests verts (un test attendait la version construite, relancé après). Diaporama du compte
+  rendu (11 diapos, relu par ChatGPT) : https://claude.ai/artifact/KuPMHEB3cqJqzFSjo92QGW ; motion design avec voix fait par
+  ChatGPT avec l'abonnement (1 min 28 s, 0 crédit), dans sa discussion « Audit du jeu ».
 - Points fragiles : 0,3 s pour la commande de l'invité est à mesurer sur un vrai relais (pics de réseau > 0,2 s) ; la règle de
   l'abandon d'un combat classé jamais repris attend Corentin ; le gel d'≈ 0,7 s du départ du combat n'est pas expliqué.
