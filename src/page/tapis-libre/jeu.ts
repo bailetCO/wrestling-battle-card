@@ -218,7 +218,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     try { manche.setPointerCapture(x.pointerId); } catch { /* capture refusée : les écoutes de la fenêtre prennent le relais */ }
   });
   manche.addEventListener('pointermove', (x) => dessiner(deplacer(baton, x.pointerId, lieu(x), RAYON)));
-  const lacherDoigt = (x: PointerEvent) => { if (lacher(baton, x.pointerId)) auNeutre(); };
+  // Un doigt encore posé sur la zone reprend la main au neutre : le joystick reste « tenu », le pouce revient au centre.
+  const lacherDoigt = (x: PointerEvent) => { if (lacher(baton, x.pointerId)) { if (baton.doigt === -1) auNeutre(); else pouce.style.transform = ''; } };
   manche.addEventListener('pointerup', lacherDoigt); manche.addEventListener('pointercancel', lacherDoigt);
   manche.addEventListener('lostpointercapture', lacherDoigt as EventListener);
   // Relâché hors du joystick sans capture : la fenêtre l'entend quand même.

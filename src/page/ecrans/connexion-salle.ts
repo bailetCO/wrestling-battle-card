@@ -26,5 +26,5 @@ export function htmlConnexion(abandon: boolean): string {
     <section class="bloc"><button type="button" class="secondaire" data-quitter-salle>${quitter}</button>${note}</section></main>`;
 }
 
-/** Garde-fou de la page (tests) : une signature d'écran de salle oubliée force le prochain dessin. */
+/** L'écran de salle est-il à redessiner ? (rafraichirLigne, src/page/ecrans/amis.ts) Une signature oubliée force le dessin. */
 export const doitDessinerSalle = (signature: string, s: AffichageSalle): boolean => signature !== s.signatureSalle;

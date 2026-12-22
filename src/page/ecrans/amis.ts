@@ -31,7 +31,7 @@ import { NOM_RARETE, activerReflets } from '../carte';
 import { MAX_RECOMPENSES_EN_LIGNE, consoler, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe, objetsDe } from '../collection';
 import { noterAmi } from '../club';
 import { ouvrirMenuPrincipal, revenir } from './menu-principal';
-import { htmlConnexion, oublierAffichageSalle } from './connexion-salle';
+import { doitDessinerSalle, htmlConnexion, oublierAffichageSalle } from './connexion-salle';
 import { ecouterReactionsAmi } from './reactions-combat';
 import { cartes } from './collection';
 import { autoDispo, boutonsActions, brancherStyle, chronoFenetre, demanderSpeciale, ecranCombat, fenetreDerniereAction, fermerFenetre, htmlTourAncien, ouvrirFenetre, quetesLigneComptees, reglagesStyle } from './combat';
@@ -287,7 +287,7 @@ export function rafraichirLigne(v: Vue) {
   else if (S.engage && (S.engage.mode === 'classe' || S.engage.mode === 'amis')) desengager();
   if (v.phase === 'attente-ami' || v.phase === 'choix-lutteur') {
     const sig = `${!!S.engage}|${v.enchainement}|${v.infini}|${v.rapide}|${S.duel?.role}|${S.duel?.peutChangerRegles()}|${v.phase}|${v.amiPresent}|${v.monLutteur}|${v.amiLutteur}|${v.attente}|${S.salleActive?.connecte()}|${v.modeSalle}|${v.amiCoach}|${v.autoMoi}|${v.autoAmi}`;
-    if (sig !== S.signatureSalle) ecranSalle(v);
+    if (doitDessinerSalle(sig, S)) ecranSalle(v);
     S.signatureSalle = sig;
     return;
   }
