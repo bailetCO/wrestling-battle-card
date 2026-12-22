@@ -18,8 +18,9 @@ import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf
 import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
 import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
 import { surAppui } from '../appui-fiable';
-import { compteurAllume } from '../perf-admin';
-import { bilanImages, mesureNeuve, noterImage, oublierProchaine } from '../mesure-images';
+import { compteurAllume, diagnosticPermis } from '../perf-admin';
+import type { BaseDiagnostic } from '../diagnostic-pause';
+import { bilanImages, mesureNeuve, noterImage, oublierProchaine, texteDiagnostic } from '../mesure-images';
 import type { MesuresScene, TapisLance } from '../../monde/scene-tapis-libre';
 import { jouer, sonFin, vibrer } from '../son';
 
@@ -61,7 +62,8 @@ export interface OptionsTapis {
    * Dans le jeu : la Pause commune (src/page/pause.ts) au lieu de la fenêtre de la maquette. Le combat est déjà figé ; elle
    * reçoit de quoi le reprendre, montrer les règles (le combat reste figé jusqu'à leur fermeture) et recommencer.
    */
-  pause?: (p: { reprendre: () => void; regles: () => void; recommencer: () => void }) => void;
+  /** `diagnostic` : seulement pour l'administrateur (lot F2.1d) ; la page y ajoute la version et l'appareil. */
+  pause?: (p: { reprendre: () => void; regles: () => void; recommencer: () => void; diagnostic?: { texte: (base: BaseDiagnostic) => string } }) => void;
   /**
    * Le premier lancement (17/12/2026) : l'entraînement guidé part tout de suite, sans la carte d'accueil, avec « Passer
    * l'étape » et « Passer le tuto » ; `court` : les phrases courtes de Cocoach ; `fini` : à la fin du guide (fini ou passé).
@@ -419,6 +421,16 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     perf.el.innerHTML = `<span>${v(b.ipsInstant, b.ipsInstant < 50)} i/s · moy ${v(b.ipsMoyen, b.ipsMoyen < 50)} · P95 ${v(`${b.p95Plafond ? '≥' : ''}${b.p95Ms} ms`, b.p95Ms > 33)}</span>`
       + `<span>retards ${v(`${b.partRetard[0]} %`, b.partRetard[0] > 5)} · secours ${v(secours, secours > 0)} · prises KO ${v(ko, ko > 0)}</span>`;
   }
+  /** Le diagnostic de la Pause (lot F2.1d) : seulement si la porte est ouverte ; le texte est calculé quand on ouvre la page. */
+  const diag = diagnosticPermis() ? { texte: (base: BaseDiagnostic) => texteDuCombat(base) } : undefined;
+  function texteDuCombat(base: BaseDiagnostic): string {
+    if (!perf) return `${REGLES.primeTime.pause.diagnostic.eteintTexte}\nVersion ${base.version} (${base.build}, ${base.canal}) · ${base.appareil}`;
+    const s = scene.mesures?.();
+    return texteDiagnostic(bilanImages(perf.m, performance.now()), {
+      ...base, dpr: s?.dpr ?? (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1), ...(s ? { toile: s.toile, prises: s.prises } : {}),
+      secours: { attente: perf.d3.attente, apresEchec: perf.d3.apresEchec, ms: perf.d3.ms },
+    });
+  }
   let reste = 0, dernier = performance.now(), dernierRebours = '', placesAvant = [e.l[0].pos, e.l[1].pos];
   function image() {
     if (fini) return;
@@ -616,13 +628,14 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   surAppui(id('pause'), () => {
     neutraliser(); // une direction tenue avant la pause ne repart pas toute seule à la reprise (WBC-01)
     // À deux, pas de pause : le combat continue ; la fenêtre propose les règles et de quitter.
-    if (o.ligne) { o.pause?.({ reprendre: () => undefined, regles: montrerReglesPause, recommencer: () => undefined }); return; }
+    if (o.ligne) { o.pause?.({ reprendre: () => undefined, regles: montrerReglesPause, recommencer: () => undefined, ...(diag ? { diagnostic: diag } : {}) }); return; }
     enPause = true;
     if (!o.pause) return menu.showModal();
     o.pause({
       reprendre: repartir,
       regles: () => { montrerReglesPause(); regles.addEventListener('close', repartir, { once: true }); },
       recommencer: () => { repartir(); partie++; accueil(); },
+      ...(diag ? { diagnostic: diag } : {}),
     });
   });
   menu.addEventListener('close', repartir);

@@ -22,6 +22,7 @@ import { S, app, echap, moiNom, nouvelleGraine } from './commun';
 import { coucherEcran } from './menu-principal';
 import { majAffichageMonde } from './monde';
 import { ouvrirPause } from '../pause';
+import { diagnosticPause } from '../diagnostic-pause';
 import { contexteSkins } from './skins';
 import { badgeTag } from './tag-club';
 import { bilanTapisDeux, cleTapisDeux, type RaisonFinLigne } from '../../moteur/tapis-deux-compte';
@@ -233,7 +234,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
         scene: (c) => m.lancerTapisLibre(c, { joueur: profil.modele, ...(adverse.modele ? { adversaire: adverse.modele } : {}) }),
         ...(profil.celebration ? { celebration: profil.celebration } : {}),
         // Pas de pause à deux : la fenêtre propose les règles, et de quitter (l'ami gagne).
-        pause: (p) => ouvrirPause({ mode: 'Tapis Libre entre amis', reprendre: p.reprendre, sortie: { nom: classe ? `Abandonner (−${REGLES.classement.abandonEnLigne} au classement)` : 'Quitter le combat (ton ami gagne)', faire: () => quitter() }, reglages: [{ nom: 'Règles du combat', faire: p.regles }] }),
+        pause: (p) => ouvrirPause({ mode: 'Tapis Libre entre amis', reprendre: p.reprendre, sortie: { nom: classe ? `Abandonner (−${REGLES.classement.abandonEnLigne} au classement)` : 'Quitter le combat (ton ami gagne)', faire: () => quitter() }, reglages: [{ nom: 'Règles du combat', faire: p.regles }], diagnostic: diagnosticPause(p.diagnostic) }),
         fin: (_gagne, info) => {
           const x = meneur.resultat();
           partieComptee = partieVue;

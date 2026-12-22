@@ -46,3 +46,14 @@ export function reglerCompteur(oui: boolean): void {
   if (!diagnosticPermis()) return;
   try { if (oui) stockage()?.setItem(CLE_PERF, '1'); else stockage()?.removeItem(CLE_PERF); } catch { /* stockage refusé : reste éteint */ }
 }
+
+/** L'interrupteur tel qu'il est gardé sur ce téléphone (pour la Pause), sans relire l'adresse. */
+export const interrupteurAllume = (): boolean => { try { return stockage()?.getItem(CLE_PERF) === '1'; } catch { return false; } };
+
+/** L'appareil en quelques mots, pour le diagnostic (« iPhone · Safari », « Mac · Chrome »…). Rien d'identifiant. */
+export function appareilCourt(ua: string): string {
+  const quoi = /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Macintosh|Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Autre';
+  const ios = ua.match(/OS (\d+)[_.](\d+)/);
+  const nav = /CriOS|Chrome\//.test(ua) && !/Edg\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Edg\//.test(ua) ? 'Edge' : /Safari\//.test(ua) ? 'Safari' : 'navigateur inconnu';
+  return `${quoi}${ios && (quoi === 'iPhone' || quoi === 'iPad') ? ` iOS ${ios[1]}.${ios[2]}` : ''} · ${nav}`;
+}

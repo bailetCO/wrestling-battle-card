@@ -5365,7 +5365,16 @@ export const REGLES = {
         classe?: string; histoire?: string; quete?: string; episodes?: { long?: string; court?: string; carrousel?: string; watw?: readonly string[] } }[],
     },
     // La Pause, la même dans tous les modes (guide § 10).
-    pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },
+    pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte',
+      // Le diagnostic de l'administrateur (lot F2.1d, 22/12/2026) : une page DANS la Pause (Réglages › Diagnostic), jamais pour
+      // les joueurs. `allume`/`eteint` : l'interrupteur du compteur ; `effet` : il prend effet au prochain combat.
+      diagnostic: {
+        titre: 'Diagnostic', phrase: 'Réservé à l’administrateur : rien n’est envoyé, rien n’est sauvegardé.',
+        allume: 'Compteur : allumé', eteint: 'Compteur : éteint', effet: 'Change au prochain combat.',
+        copier: 'Copier le diagnostic', copie: 'Copié : colle-le dans la discussion.', refuse: 'Copie refusée : touche le texte, sélectionne tout et copie-le.',
+        partager: 'Partager', eteintTexte: 'Compteur éteint : allume-le ci-dessus, puis lance un combat.',
+      },
+    },
   },
 } as const;
 
