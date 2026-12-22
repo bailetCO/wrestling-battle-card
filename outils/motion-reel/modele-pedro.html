@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:RC;src:url(fonts/roboto-condensed-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:RC;src:url(fonts/roboto-condensed-latin-ext-wght-normal.woff2) format('woff2');font-weight:100 900;unicode-range:U+0100-024F}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#08193a;font-family:RC,sans-serif}
+#scene{position:absolute;inset:0;perspective:2600px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1d4f96 0%,#113772 40%,#0a2250 75%,#08193a 100%)}
+#grille{position:absolute;left:50%;top:50%;width:3600px;height:3600px;margin:-1800px;transform-style:preserve-3d;
+ background-image:linear-gradient(rgba(246,210,122,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(246,210,122,.16) 2px,transparent 2px);background-size:120px 120px;
+ -webkit-mask-image:radial-gradient(circle,#000 25%,transparent 62%)}
+.couche{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform,opacity}
+.plaque{border-radius:46px;padding:10px;background:linear-gradient(160deg,#fff3c4,#f6d27a 25%,#c8902e 50%,#f6d27a 75%,#9a6a1f);
+ box-shadow:0 26px 0 #7a5416,0 60px 90px rgba(0,0,0,.55)}
+.plaque img{display:block;border-radius:38px;width:100%;height:100%;object-fit:cover}
+.legende{position:absolute;left:50%;transform:translateX(-50%);top:200px;min-width:760px;text-align:center;padding:26px 46px 30px;border-radius:30px;
+ background:linear-gradient(#1d4f96,#113772 55%,#0a2250);border:5px solid #f6d27a;box-shadow:0 10px 0 #7a5416,inset 0 3px 0 rgba(255,255,255,.22),0 30px 60px rgba(0,0,0,.5)}
+.legende b{display:block;color:#fff;font-weight:800;font-size:76px;line-height:1;letter-spacing:.5px;text-transform:uppercase}
+.legende span{display:block;color:#f6d27a;font-weight:700;font-size:44px;margin-top:12px}
+.or{background:linear-gradient(180deg,#fff3c4,#f6d27a 45%,#c8902e 70%,#9a6a1f);-webkit-background-clip:text;color:transparent;
+ filter:drop-shadow(0 6px 0 #0a2250) drop-shadow(0 0 2px #0a2250)}
+.ruban{position:absolute;left:50%;top:300px;transform:translateX(-50%);width:900px;height:240px;background:url(img/ruban.webp) center/contain no-repeat;
+ display:flex;align-items:center;justify-content:center;padding-bottom:30px}
+.ruban b{font-weight:800;font-size:62px;color:#fff;text-shadow:0 4px 0 #0a2250,0 0 6px #0a2250}
+#pluie span{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(#fff3c4,#f6d27a 50%,transparent 70%)}
+#bandeau{position:absolute;left:50%;top:70px;transform:translateX(-50%);white-space:nowrap;padding:14px 34px;border-radius:999px;background:rgba(8,25,58,.82);border:3px solid #c8902e;color:#fff;font-weight:700;font-size:38px;box-shadow:0 6px 0 #7a5416}
+#bandeau i{font-style:normal;color:#f6d27a;margin:0 8px}
+.carte{position:absolute;border-radius:22px;box-shadow:0 30px 50px rgba(0,0,0,.55)}
+.bulle{position:absolute;left:-440px;width:880px;padding:40px 50px;border-radius:40px;background:#fbf6e8;color:#0a2250;font-weight:800;font-size:72px;line-height:1.05;text-align:center;box-shadow:0 12px 0 #c8902e,0 40px 60px rgba(0,0,0,.5)}
+.pilule{position:absolute;left:-380px;width:760px;padding:22px 30px;border-radius:999px;background:linear-gradient(#1d4f96,#113772 55%,#0a2250);border:5px solid #f6d27a;box-shadow:0 10px 0 #7a5416;text-align:center;color:#fff;font-weight:800;font-size:52px}
+.pilule i{font-style:normal;color:#f6d27a}
+</style></head><body><div id="scene"><div id="grille"></div><div id="pluie"></div><div id="calques"></div><div id="bandeau">@wrestlingbattlecard <i>×</i> @cocoach_wrestling</div></div>
+<script>
+// Reel « Pedro, le gardien » (Corentin, 16/12/2026) : 20 s, sans voix. Images : outils/motion-reel/img/pedro-*.
+const W=1080,H=1920;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lin=(t,a,b)=>cl((t-a)/(b-a));
+const eo=(x)=>1-Math.pow(1-x,3), eio=(x)=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, back=(x)=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const pad=(n)=>String(n).padStart(3,'0');
+const C=document.getElementById('calques');
+function couche(html){const d=document.createElement('div');d.className='couche';d.innerHTML=html;C.append(d);return d}
+function legende(t,u){return `<div class="legende"><b>${t}</b>${u?`<span>${u}</span>`:''}</div>`}
+const D=20;
+const P=[
+ {id:'pont',a:0,b:3.3,l:['L’Île Compétition','Quelqu’un garde son pont…']},
+ {id:'pedro',a:3.1,b:7.3,l:['Pedro, le gardien','Coach de jiu-jitsu brésilien']},
+ {id:'defi',a:7.1,b:12.2,l:['Son défi','Au milieu du pont']},
+ {id:'classique',a:12.0,b:13.9,l:['Ses cartes','Série Classique']},
+ {id:'beach',a:13.7,b:15.6,l:['Ses cartes','Série Beach']},
+ {id:'createur',a:15.4,b:17.2,l:['Ses cartes','Creator Collection']},
+ {id:'fin',a:17.0,b:20},
+];
+const Q=Object.fromEntries(P.map(p=>[p.id,p]));
+for(const p of P) if(p.l){p.lg=couche(legende(...p.l));p.lg.style.cssText+='left:0;top:0;width:1080px;height:1920px'}
+// 1. Le pont : plaque, entrée isométrique, la caméra avance doucement vers Pedro.
+const pont=couche(`<div class="plaque" style="width:720px;height:1280px;margin:-520px 0 0 -360px;overflow:hidden"><img src="img/pedro-pont.jpg" style="transform-origin:50% 62%"></div>`);
+const pontImg=pont.querySelector('img');
+// 2. Pedro qui tourne sur son socle, apparition de fantôme (bleuté puis réel).
+const pedro=couche(`<div style="position:absolute;width:780px;height:1001px;left:-390px;top:-420px"><img class="vrai" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))"><img class="fantome" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:grayscale(1) sepia(1) hue-rotate(180deg) saturate(2.6) brightness(1.35) drop-shadow(0 0 28px rgba(140,210,255,.9))"></div>`);
+const pedroImg=pedro.querySelector('.vrai'),pedroFant=pedro.querySelector('.fantome');
+// 3. Le défi : son visage, sa phrase, son style.
+const defi=couche(`<img src="img/pedro-expr-defi.webp" style="position:absolute;width:560px;height:560px;left:-280px;top:-440px;border-radius:50%;border:12px solid #f6d27a;box-shadow:0 14px 0 #7a5416,0 40px 70px rgba(0,0,0,.55)">
+ <div class="bulle" style="top:180px">« Au sol,<br>tout de suite ! »</div>
+ <div class="pilule" style="top:560px">Style : <i>Rusé</i> · il feinte</div>`);
+// 4. Les cartes, en éventail.
+const carte=(n,w)=>`<img class="carte" src="img/pedro-carte-${n}.webp" style="width:${w}px;height:${Math.round(w*1.4)}px">`;
+const gClassique=couche(['classique-pedro-epique','classique-pedro-legendaire','classique-pedro-champion'].map(n=>carte(n,400)).join(''));
+const gBeach=couche(['beach-pedro-commune','beach-pedro-rare','beach-pedro-epique','beach-pedro-legendaire','beach-pedro-champion'].map(n=>carte(n,330)).join(''));
+const gCreateur=couche(carte('createur-pedro-champion',600));
+// 5. La fin.
+const fin=couche(`<img src="img/logo.webp" style="position:absolute;width:360px;left:-180px;top:-780px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))">
+ <img class="carte" src="img/pedro-carte-classique-pedro-epique.webp" style="left:-230px;top:-400px;width:460px;height:644px">
+ <div style="position:absolute;width:1000px;left:-500px;top:290px;text-align:center">
+ <div class="or" style="font-weight:800;font-size:150px;line-height:.95">BATS-LE</div>
+ <div style="display:inline-block;margin-top:30px;padding:26px 54px;border-radius:999px;background:radial-gradient(circle at 50% 30%,#ffd08a,#f6922a 55%,#d9590f);box-shadow:0 10px 0 #7a5416,inset 0 4px 0 rgba(255,255,255,.4);color:#fff;font-weight:800;font-size:56px;text-shadow:0 4px 0 #9a3a07">SA CARTE ÉPIQUE T’ATTEND</div>
+ <div style="color:#dbe6f7;font-weight:700;font-size:40px;margin-top:30px">Sur le pont de l’Île Compétition</div></div>`);
+// pluie d'or
+const pluie=document.getElementById('pluie');const G=[];for(let i=0;i<70;i++){const s=document.createElement('span');pluie.append(s);G.push({s,x:(i*137.5)%1080,v:60+(i*53)%140,ph:(i*0.37)%1,r:.5+((i*29)%10)/10})}
+const ISO='rotateX(58deg) rotateZ(-45deg)';
+const fenetre=(e,a,b)=>{const on=t0>=a&&t0<=b;e.style.display=on?'':'none';return on};
+let t0=0;
+function entree(e,t,a,b,dy=0){const k=back(lin(t,a,a+.8)),s=eio(lin(t,b-.4,b)),fl=Math.sin((t-a)*1.4)*4;
+ e.style.opacity=Math.min(lin(t,a,a+.35),1-lin(t,b-.3,b));
+ e.style.transform=`translateY(${(1-k)*500-s*200+dy}px) rotateX(${58*(1-k)+30*s+fl*.5}deg) rotateY(${fl}deg) rotateZ(${-45*(1-k)+20*s}deg) scale(${(.55+.45*k)})`}
+function eventail(g,t,a,b,pas,angle,dy){const cs=[...g.children],n=cs.length;fenetre(g,a,b);g.style.opacity=1-lin(t,b-.3,b);
+ cs.forEach((c,i)=>{const m=i-(n-1)/2,k=back(lin(t,a+.12*i,a+.7+.12*i));const w=parseFloat(c.style.width),h=parseFloat(c.style.height);
+  c.style.opacity=lin(t,a+.12*i,a+.4+.12*i);
+  c.style.transform=`translate(${-w/2+m*pas*k}px,${-h/2+dy+Math.abs(m)*18*k+(1-k)*400}px) rotate(${m*angle*k+(1-k)*-30}deg) scale(${.6+.4*k})`;
+  c.style.zIndex=10-Math.abs(Math.round(m))})}
+function render(t){
+ t0=t;
+ document.getElementById('grille').style.transform=`${ISO} translate(${(t*40)%120}px,${(t*40)%120}px)`;
+ for(const g of G){const y=(1-((t*g.v/1920+g.ph)%1))*2000-40;g.s.style.transform=`translate(${g.x+Math.sin(t*1.3+g.ph*6)*30}px,${y}px) scale(${g.r})`;g.s.style.opacity=.25+.5*g.r}
+ for(const p of P){ if(!p.lg) continue; const on=t>=p.a&&t<=p.b; p.lg.style.display=on?'':'none';
+  const kl=eo(lin(t,p.a+.2,p.a+.7)); p.lg.style.opacity=Math.min(kl,1-lin(t,p.b-.3,p.b)); p.lg.style.transform=`translateY(${(1-kl)*120}px)`;
+  // les trois légendes des cartes s'enchaînent sans sauter : seule la ligne dorée change
+  if(['beach','createur'].includes(p.id)){p.lg.style.opacity=Math.min(1,1-lin(t,p.b-.3,p.b))*(p.id==='createur'&&t>16.9?1:1);p.lg.style.transform='none'} }
+ // pont
+ {const p=Q.pont; if(fenetre(pont,p.a,p.b)){entree(pont,t,p.a,p.b,40); pontImg.style.transform=`scale(${1+.35*eio(lin(t,p.a+.5,p.b))})`}}
+ // pedro
+ {const p=Q.pedro; if(fenetre(pedro,p.a,p.b)){const k=back(lin(t,p.a,p.a+.9));
+  const i=Math.round(cl((t-p.a)/(p.b-p.a))*71); const src=`img/pedro-tour-${pad(i)}.webp`; if(pedroImg.getAttribute('src')!==src){pedroImg.src=src;pedroFant.src=src}
+  const fant=1-lin(t,p.a+.4,p.a+1.6);
+  pedroFant.style.opacity=fant*(.75+.15*Math.sin(t*9)); pedroImg.style.opacity=1-fant;
+  pedro.style.opacity=Math.min(lin(t,p.a,p.a+.5),1-lin(t,p.b-.3,p.b));
+  pedro.style.transform=`translateY(${(1-k)*200}px) scale(${.8+.2*k})`}}
+ // défi
+ {const p=Q.defi; if(fenetre(defi,p.a,p.b)){defi.style.opacity=1-lin(t,p.b-.3,p.b);
+  const [vis,bul,pil]=defi.children; const k1=back(lin(t,p.a,p.a+.8)),k2=back(lin(t,p.a+.9,p.a+1.6)),k3=back(lin(t,p.a+2.2,p.a+2.9));
+  vis.style.opacity=lin(t,p.a,p.a+.3); vis.style.transform=`scale(${.4+.6*k1}) rotate(${(1-k1)*-20+Math.sin(t*1.5)*2}deg)`;
+  bul.style.opacity=lin(t,p.a+.9,p.a+1.2); bul.style.transform=`scale(${.5+.5*k2})`;
+  pil.style.opacity=lin(t,p.a+2.2,p.a+2.5); pil.style.transform=`translateY(${(1-k3)*120}px)`}}
+ eventail(gClassique,t,Q.classique.a,Q.classique.b,300,12,-20);
+ eventail(gBeach,t,Q.beach.a,Q.beach.b,170,9,-20);
+ eventail(gCreateur,t,Q.createur.a,Q.createur.b,0,0,-20);
+ // fin
+ {const p=Q.fin; if(fenetre(fin,p.a,p.b)){fin.style.opacity=lin(t,p.a,p.a+.4);
+  [...fin.children].forEach((e,i)=>{const kk=back(lin(t,p.a+.2+.3*i,p.a+.9+.3*i));e.style.opacity=lin(t,p.a+.2+.3*i,p.a+.5+.3*i);
+   e.style.transform=i===1?`rotateY(${Math.sin((t-p.a)*1.6)*14}deg) scale(${.6+.4*kk})`:`scale(${.6+.4*kk})`})}}
+}
+window.render=render;window.DUREE=D;
+</script></body></html>
