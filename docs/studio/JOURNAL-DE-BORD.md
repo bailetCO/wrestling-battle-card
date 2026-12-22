@@ -2147,3 +2147,21 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - **Kit communication** : carrousel « La lutte en ligne » (version 0.137, 6 images de vraies photos du jeu, 1080×1350), fait par
   un petit script Playwright sur le modèle de docs/monde-ouvert/annonce-beta2/slides.cjs. Leçon : une page bâtie en mémoire
   (setContent) ne charge ni les images ni les polices locales : écrire le fichier puis l'ouvrir en file://.
+
+### 22/12/2026 — Clôture de la discussion « Carte du mode Online dans le Hall » (archivée)
+- **Tout est sur main** (versions 0.130.0 à 0.133.0, publiées et validées par Corentin). La branche `claude/carte-online-hall` n'a
+  plus rien d'avance sur main. Aucune action de Corentin n'est en attente de cette discussion.
+- **Ce qu'elle a fait** : le Nexus WBC derrière la porte Online du Hall (billet, tampon « Online », téléportation ; style Minuit
+  Doré, GUIDE-DE-STYLE § 9) ; les Terrasses à trois étages, les lignes de lumière, le sol à grille et reflets, la route de lumière,
+  les lieux secrets ; les intérieurs des bâtiments (« Actions rapides » / « Entrer ») et le club clandestin ; les stands branchés
+  sur le duel éclair en ligne, la lutte de plage, le Dojo de Malik et le Tapis Libre ; Darius qui accueille et fait visiter (bulle
+  sous lui, autres boutons cachés pendant la visite) ; cinq coachs en ligne à défier (prime de 10 pièces par jour chacun) ; les
+  mannequins qui luttent sur les tapis de la place.
+- **Où reprendre** : réglages dans `REGLES.hall.online.nexus` (config.ts) ; règles dans `src/moteur/nexus.ts`,
+  `nexus-interieurs.ts`, `nexus-pnj.ts` ; lieu et salles dans `src/monde/nexus.ts` ; dessin 3D dans `src/monde/nexus3d.ts` ;
+  écrans dans `src/page/ecrans/` (`monde.ts` : fiche des stands, actions rapides, visite de Darius, défis des coachs ;
+  `nexus-fiche.ts`, `nexus-rapide.ts`, `tapis-libre.ts`) ; tests `tests/nexus*.test.ts`. L'écran du Tapis Libre est unique et partagé
+  avec sa maquette : `src/page/tapis-libre/`.
+- **Idées laissées pour plus tard** : voir les vrais joueurs connectés dans le Nexus (et interagir : émote, chat, duel, cadeau,
+  échange) ; un Classé pour le Cercle de Poussière ; l'illustration du Tapis Libre à refaire si Corentin veut un sprawl complet
+  (question posée par JARVIS · Synchronisation) ; le bouton « Retour au club » du duel de Malik s'affiche aussi depuis le Nexus.
