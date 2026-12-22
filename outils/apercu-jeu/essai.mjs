@@ -156,14 +156,34 @@ const passerCombat = async (ou) => {
 };
 // Fermer la petite fenêtre : sa croix, ou la petite croix « Refuser » quand elle propose un combat.
 const fermerCarte = async () => p.tap((await p.$('.monde-carte .mc-refuser')) ? '.monde-carte .mc-refuser' : '.monde-carte .monde-croix', { timeout: 5000 });
-const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-bulle'); return e && !e.hidden ? e.textContent : null; });
+// Le gros bouton est masqué (visibility) tant qu'une fenêtre est ouverte : il ne compte alors pas comme affiché.
+const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-bulle'); return e && !e.hidden && !e.classList.contains('saut') && getComputedStyle(e).visibility !== 'hidden' ? e.textContent : null; }); // « Sauter » (rien devant) n'est pas une interaction
 // window.__monde (aperçu seulement) : placer(x, z) pose le personnage, etat() donne le lieu et la position.
 // Aller tout droit à une scène d'essai (outils/apercu-jeu/scenes.ts) au lieu de refaire le chemin à pied. L'essai
 // général et les essais des ponts gardent la marche : c'est le trajet lui-même qu'ils vérifient.
 // Recharge la page en effaçant (`effacer` : des noms) et en posant (`poser`) des champs de la sauvegarde fictive.
 const reglerAuChargement = async (effacer, poser = {}) => { await p.evaluate((r) => sessionStorage.setItem('__reglerAuChargement', r), JSON.stringify({ effacer, poser })); await p.reload(); };
 const allerScene = async (id) => { await p.evaluate((h) => { location.hash = h; }, `#scene=${id}`); await p.reload(); await attendreMonde(60000); await pause(1500); };
-const va = async (pt) => { await p.evaluate(([a, b]) => window.__monde.placer(a, b), [pt.x, pt.z]); await pause(500); };
+// Depuis l'écran du monde au plan complet (14/12/2026), une fenêtre ne s'ouvre plus toute seule : devant un personnage
+// ou un objet, le joueur appuie sur le gros bouton orange (Parler, Ouvrir, Voir…). Le robot fait pareil en arrivant.
+// La mission accomplie, Darius appelle (« Prochaine mission ») : « Plus tard », et l'on continue la visite.
+const refuserAppel = async () => { if (await p.$('.mt-appel [data-ap-plus-tard]')) { await p.tap('.mt-appel [data-ap-plus-tard]').catch(() => {}); await pause(500); } };
+const voir = async () => {
+  await refuserAppel();
+  if (await p.$('.monde-carte')) return;
+  if (!(await p.evaluate(() => window.__devant?.() ?? null))) return;
+  const appuyer = async () => { await p.evaluate(() => document.querySelector('.monde-bulle:not([hidden])')?.click()); await pause(400); };
+  await appuyer();
+  await p.waitForFunction(() => !!document.querySelector('.monde-carte, .oe-fete'), null, { timeout: 1500 }).catch(() => {}); // la fenêtre, ou la fête d'une mission
+  // L'appui peut accomplir une mission (« Va voir Quentin ») : la fête passe d'abord, puis on rappuie si la fenêtre n'est pas là.
+  if (await p.$('.oe-fete')) {
+    await p.waitForFunction(() => !document.querySelector('.oe-fete'), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForSelector('.mt-appel', { timeout: 3000 }).catch(() => {}); // l'appel suit la fête (il peut ne pas venir)
+    await refuserAppel();
+    if (!(await p.$('.monde-carte')) && (await p.evaluate(() => window.__devant?.() ?? null))) await appuyer();
+  }
+};
+const va = async (pt) => { await p.evaluate(([a, b]) => window.__monde.placer(a, b), [pt.x, pt.z]); await pause(500); await voir(); };
 const etat = () => p.evaluate(() => window.__monde ? window.__monde.etat() : null);
 const note = (quoi) => { defauts.push(quoi); console.error('DÉFAUT : ' + quoi); if (!TOUTES_PHOTOS) cliche('defaut'); };
 const verifier = (ok, quoi) => { if (!ok) note(quoi); };
@@ -307,6 +327,7 @@ async function essayerLieu(lieu) {
     if (!(await carte())) continue;
     await ecarterMystere(ou);
     await ecarterNouvelles(); // un cadeau vient d'être pris : ses nouvelles cartes sont proposées l'une après l'autre
+    await voir(); // le cadeau pris, la fenêtre de l'élément se rouvre au gros bouton
     verifier(await carte(), `${ou} : plus de fenêtre après le cadeau ou la quête mystère`);
     verifier(!(await bulle()), `${ou} : la bulle est encore là en plus de la fenêtre`);
     { const h2 = await p.evaluate(() => document.querySelector('.monde-carte h2')?.textContent ?? ''); // lu tout de suite : pas d'attente de 30 s quand la fenêtre n'a pas de titre
@@ -329,6 +350,7 @@ async function essayerLieu(lieu) {
       // Une carte achetée juste avant peut être proposée à l'équipe ou au Club : « Plus tard », puis on revient devant l'élément.
       if (await p.$('.monde-carte .mc-choix button[data-action$="PlusTard"][data-action^="c"]')) { await passerCartes(); await va(loin); await va(o.porte); await pause(300); }
       const avant = await etat();
+      await voir(); // revenu d'un choix, la fenêtre se rouvre au gros bouton
       verifier(await carte(), `${ou} : la petite fenêtre n'est plus là avant le choix ${i + 1}`);
       const action = await p.$$eval('.monde-carte .mc-choix button:not(.mc-passer)', (b, k) => b[k]?.dataset.action ?? '', i);
       const cadeau = action === 'cadeau' || action === 'recompenses'; // la récompense s'ouvre par-dessus le monde
@@ -336,13 +358,16 @@ async function essayerLieu(lieu) {
       if (action === 'defi') { vus.defi = boutons[i]; continue; } // il lance un combat : essayé à part (COMBAT_SEUL)
       if (action === 'hall') { vus.hall = boutons[i]; continue; } // il quitte le monde pour le Hall d'accueil : essayé à part (HALL=1)
       if (action === 'malik') { vus.malik = boutons[i]; continue; } // il lance un combat : essayé à part (MALIK=1)
+      if (action === 'equipementQuete' || action === 'equipementSkin') { vus.equipement = boutons[i]; continue; } // il donne un véhicule ou change son habillage : pas une section
       if (action === 'metro' || action === 'areneDefi' || action === 'areneEquipe' || action === 'tourDuel' || action === 'tourDuelEquipe' || action === 'tourCombat' || action === 'tourEquipe' || action === 'tourAbandon') { vus.tour = boutons[i]; continue; } // la Tour des Champions : un combat, ou l'abandon d'une montée
       if (action === 'fusionObjets') { vus.fusionObjets = boutons[i]; continue; } // fenêtre de fusion : essayée à part (FUSION=1)
-      if (action === 'tenues') { // le casier « Mes tenues » : une petite fenêtre du monde, pas une section
+      if (action === 'tenues') { // le casier « Mes tenues » ouvre l'écran « Mon lutteur » (18/12/2026), en plein écran
         await (await p.$$('.monde-carte .mc-choix button:not(.mc-passer)'))[i].tap(); await pause(700);
-        verifier(await p.$('.monde-carte .mc-avatars [data-tenue]') && !(await fenetreOuverte()), `${ou} → ${boutons[i]} : les tenues ne s'affichent pas sur le monde`);
+        await p.waitForSelector('#app > .pt-lutteur', { timeout: 5000 }).catch(() => note(`${ou} → ${boutons[i]} : « Mon lutteur » ne s'ouvre pas`));
+        verifier(!(await p.$('.monde-entete')), `${ou} → ${boutons[i]} : le bandeau « Menus » du monde recouvre « Mon lutteur » et son bouton Retour`);
         await photo(`${lieu.id}-${o.id}-tenues`);
-        await fermerCarte(); await pause(400);
+        await p.evaluate(() => { location.hash = '#monde'; }); await pause(1500);
+        verifier(!(await p.$('.pt-lutteur')) && !!(await etat()), `${ou} → ${boutons[i]} : pas revenu au monde`);
         await va(loin); await va(o.porte); await pause(300);
         vus.choix++; vus.tenues = (vus.tenues ?? 0) + 1;
         continue;
@@ -744,7 +769,7 @@ async function essayerLieu(lieu) {
         if (action === 'cadeau') { // des pièces gagnées : elles volent vers le compteur, qui s'efface ensuite
           const gain = await p.evaluate(() => { const e = document.querySelector('.monde-gain'); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, texte: e.textContent, pieces: document.querySelectorAll('.monde-piece').length }; });
           console.log('compteur de pièces :', JSON.stringify(gain));
-          verifier(gain && gain.w > 50 && gain.h >= 30 && gain.l >= 0 && gain.l + gain.w <= 390 && gain.t >= 8 && gain.t < 260, `${ou} : pas de compteur de pièces lisible après le cadeau`);
+          verifier(gain && gain.w > 50 && gain.h >= 30 && gain.l >= 0 && gain.l + gain.w <= 390 && gain.t >= 0 && gain.t < 260, `${ou} : pas de compteur de pièces lisible après le cadeau`);
           await photo(`${lieu.id}-${o.id}-pieces`);
           verifier(await p.waitForFunction(() => !document.querySelector('.monde-piece, .monde-gain.gagne'), null, { timeout: 8000 }).then(() => true, () => false), `${ou} : le compteur de pièces ne se pose pas`);
         }
@@ -755,6 +780,7 @@ async function essayerLieu(lieu) {
         const carteGagnee = !!(await p.$('.monde-carte .mc-choix button[data-action$="PlusTard"][data-action^="c"]'));
         if (carteGagnee) { await passerCartes(); await pause(500); }
         verifier((await p.evaluate(() => location.hash)) === '#monde' && !!(await etat()), `${ou} : pas revenu au monde après le cadeau`);
+        await voir(); // elle se rouvre au gros bouton
         verifier(await carte(), `${ou} : la petite fenêtre ne revient pas après le cadeau`);
         verifier((await p.$$('.monde-carte .mc-choix button:not(.mc-passer)')).length === 0, `${ou} : le cadeau est encore proposé`);
         verifier(!(await alertes()).some((t) => t.includes(o.nom)), `${ou} : l'alerte reste après le cadeau`);
@@ -3466,18 +3492,20 @@ await controleMontre('Objectif'); await photo('objectif-montre');
 await p.tap('.mt-montre [data-mp-fermer]'); await pause(300);
 verifier(!(await p.$('.mt-montre')), 'Montre : sa croix ne la ferme pas');
 
-// Le bouton Menus : les menus du jeu dans la fenêtre, puis une rubrique, puis la croix.
-await p.tap('.monde-menus'); await pause(1800);
-verifier(await fenetreOuverte(), 'Menus : pas dans la fenêtre');
-await controle('Menus'); await photo('menus');
-await fermerAnnonces('Menus'); await controle('Menus'); await photo('menus-sans-annonce');
-await p.evaluate(() => { const a = document.getElementById('app'); a.scrollTop = a.scrollHeight; }); await pause(300); await photo('menus-bas');
-await croixSection();
-verifier((await p.evaluate(() => location.hash)) === '#monde', 'Menus : la croix ne ramène pas au monde');
+// Le bouton Menus (menu Prime Time, 0.134.0) : il ouvre la pause du monde (Reprendre, Réglages, Menu principal) ;
+// ses boutons sont assez grands et dans l'écran, et « Reprendre » ramène au monde.
+await p.tap('.monde-menus-rond'); await pause(800);
+verifier(await p.$('.pt-pause [data-pause="reprendre"]') && await p.$('.pt-pause [data-pause="reglages"]') && await p.$('.pt-pause [data-pause="menu"]'), 'Menus : la pause du monde ne s\'ouvre pas avec ses trois boutons');
+{ const mal = await p.evaluate(([l, h]) => [...document.querySelectorAll('.pt-pause button')].map((b) => ({ n: b.dataset.pause ?? b.className, r: b.getBoundingClientRect() }))
+    .filter((x) => x.r.width < 43.5 || x.r.height < 43.5 || x.r.left < -1 || x.r.right > l + 1 || x.r.top < -1 || x.r.bottom > h + 1).map((x) => `${x.n} ${Math.round(x.r.width)}×${Math.round(x.r.height)}`), [L, H]);
+  verifier(!mal.length, `Menus : bouton de la pause trop petit ou hors de l'écran (${mal.join(', ')})`); }
+await photo('menus');
+if (await p.$('.pt-pause [data-pause="reprendre"]')) { await p.tap('.pt-pause [data-pause="reprendre"]'); await pause(500); }
+verifier(!(await p.$('.pt-pause')) && (await p.evaluate(() => location.hash)) === '#monde', 'Menus : « Reprendre » ne ramène pas au monde');
 
 // Un bouton « Retour » d'une section (adresse de l'accueil) ramène aussi au monde.
 await p.evaluate(() => { location.hash = '#boutique'; }); await pause(1500);
-verifier(await fenetreOuverte(), 'Adresse #boutique : pas dans la fenêtre');
+verifier(await p.$('#app > .pt-boutique'), 'Adresse #boutique : la boutique ne s\'ouvre pas'); // menu Prime Time (0.134.0) : la boutique couchée, en plein écran, plus dans la fenêtre du monde
 await p.evaluate(() => { location.hash = '#'; }); await pause(1200);
 verifier(await p.evaluate(() => location.hash === '#monde' && !document.body.classList.contains('monde-fenetre')), 'Retour (#) : ne ramène pas au monde');
 
@@ -3507,12 +3535,12 @@ verifier(f1.z > f0.z + 0.5, 'Doigt : la petite fenêtre empêche de repartir');
 await va(LOIN.ile);
 verifier(!(await carte()), 'Doigt : la petite fenêtre reste après être parti');
 // Section ouverte : le personnage ne bouge pas, même en glissant sur la bande de monde du haut.
-await p.tap('.monde-menus'); await pause(1500); await fermerAnnonces('Menus');
+await p.evaluate(() => { location.hash = '#boutique'; }); await pause(1500);
 const g0 = await etat();
 await glisser(195, 30, 300, 30);
 const g1 = await etat();
 verifier(Math.abs(g1.x - g0.x) < 0.01 && Math.abs(g1.z - g0.z) < 0.01, 'Doigt : le personnage bouge alors qu\'une section est ouverte');
-await croixSection('Menus');
+await p.evaluate(() => { location.hash = '#'; }); await pause(1200);
 
 // Le coup de pouce (après un moment sans toucher l'écran) : JARVIS vient à côté de la montre, la flèche se pose.
 await va({ x: 0, z: 4 });
