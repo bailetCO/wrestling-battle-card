@@ -171,7 +171,7 @@ export const TUTOS: Record<IdTuto, MiniTuto> = {
   amis: {
     id: 'amis', titre: 'Le combat entre amis',
     ecrans: [
-      { titre: 'Une salle, un code', html: `<p>L'un de vous crée une salle et reçoit un code : 5 lettres sur le tapis (le style se choisit en créant la salle), 4 lettres aux cartes (le format et la durée aussi). L'autre ouvre le même lien, touche « Combat entre amis » et tape le code.</p>` },
+      { titre: 'Une salle, un code', html: `<p>L'un de vous crée une salle et reçoit un code : 5 lettres sur le tapis (le style se choisit en créant la salle), 4 lettres aux cartes (le format et la durée aussi). Le plus simple : touche « Inviter » dans la salle, ton ami reçoit un lien qui l'amène directement dedans. Sinon, il ouvre le même lien, touche « Combat entre amis » et tape le code.</p>` },
       { titre: 'Pas de triche', html: `<p>Aux cartes, chacun choisit en secret : le choix est envoyé caché, puis dévoilé quand les deux ont joué. Une victoire rapporte 2 médailles (et 2 boosters sur le tapis ou en mode « Avec nos collections », jusqu'à ${R.collection.boostersParJour.parAmi} boosters par jour contre un même ami, ${R.collection.boostersParJour.classe} par jour en combat classé).</p>` },
     ],
     essai: null,
