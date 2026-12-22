@@ -34,9 +34,11 @@ que Corentin y a mis.
 ## Brief et récapitulatif
 
 Sur demande (« fais le point », « brief », « récap ») :
-- **Brief** (le matin) : état de la dernière publication du jeu (programmes GitHub « Publier le jeu » et
-  « Mettre en ligne le serveur » sur `main`), nouveaux signalements, actions de la file, rendez-vous du jour
-  (calendrier de l'Avent : publication de 18 h dans le Kit communication).
+- **Brief** (le matin) : état du jeu en deux lignes séparées (22/12/2026) : la **version de test** (dernière fusion sur
+  `main`, programme GitHub « Publier le jeu ») et la **version des joueurs** (dernière publication du soir, 20 h Paris =
+  15 h Saint-Barth en hiver, avec « Mettre en ligne le serveur » ; et la version validée pour ce soir, s'il y en a une),
+  nouveaux signalements, actions de la file, rendez-vous du jour (jusqu'au 24/12/2026 seulement : calendrier de l'Avent,
+  publication de 18 h dans le Kit communication ; l'Avent est fini ensuite).
   **Épisodes WATW sans lien dans le jeu** (Corentin, 19/12/2026) : lire les épisodes de l'app Studio WATW
   (https://claude.ai/artifact/YansBoprmqxSFMzVUXBVDw, collection `episodes`, outil ArtifactData) ; pour chaque épisode dont
   `reseaux` contient un lien, vérifier que son identifiant (e01…e12, hs) est dans `REGLES.primeTime.luttes` (`episodes.watw`
@@ -68,7 +70,8 @@ en-tête `X-Jarvis-Key` = la clé de JARVIS.
 4. Faire une **diapo correctif** dans le diaporama « Correctifs » (le créer au premier signalement, type
    Slides des artefacts) : la capture du joueur, la cause en mots simples, la correction, une image après
    correction, la version qui la contient. Ce diaporama reste privé tant que Corentin ne l'a pas partagé.
-5. Une fois la version en ligne : `POST` statut « traite », note « Corrigé en 0.x.y, merci ! ».
+5. Une fois la version publiée aux joueurs (publication du soir vérifiée, pas seulement la version de test) : `POST`
+   statut « traite », note « Corrigé en 0.x.y, merci ! ».
 6. **Problèmes connus** (page Support du jeu, `src/page/support.ts`, `PROBLEMES_CONNUS`) : si plusieurs joueurs
    peuvent rencontrer le même problème, l'y ajouter (titre, solution en mots simples pour un joueur, mots-clés
    sans accents ni majuscules, visage de JARVIS) avec la correction ; un problème corrigé y reste quelques
