@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.6';
+export const VERSION = '0.137.7';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.7',
+    date: '2026-12-22',
+    lignes: [
+      'Mon lutteur : la tenue que tu choisis (Sport ou Beach) habille ton lutteur partout dans le monde ; la tenue d\'aventure suit le monde où tu es.',
+      'Saint-Barth : pour finir l\'aventure, il faut battre Cocoach champion ET les cinq lutteurs de l\'Île des Lutteurs dans la même semaine.',
+      'Déjà battu les cinq lutteurs de l\'île une semaine ? Cette dernière épreuve est comptée toute seule.',
+    ],
+  },
   {
     version: '0.137.6',
     date: '2026-12-22',

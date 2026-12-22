@@ -4558,7 +4558,7 @@ export const REGLES = {
     } as Record<string, { etapes: { x: number; z: number; texte: string }[] }>,
     textes: {
       ferme: 'Rideau baissé, Coach. {nom} ouvrira quand tu auras avancé à Saint-Barth : complète {pages} pages de l’album des îles, et Darius t’appellera.',
-      attente: 'Tu as déjà fait le tour avec Darius, Coach. {nom} rouvrira quand tu auras battu les cinq lutteurs de l’Île des Lutteurs, à Saint-Barth.',
+      attente: 'Tu as déjà fait le tour avec Darius, Coach. {nom} rouvrira quand tu auras battu Cocoach champion et les cinq lutteurs de l’Île des Lutteurs.',
       fin: 'Tu as fini l’aventure de Saint-Barth, Coach ! Le guichet {nom} est ouvert pour de bon au Hall : Darius t’y attend.',
       suivant: 'Suivant', retour: 'Retour au Hall', guide: 'Darius',
     },
