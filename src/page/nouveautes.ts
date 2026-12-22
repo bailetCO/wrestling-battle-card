@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.3';
+export const VERSION = '0.137.4';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.4',
+    date: '2026-12-22',
+    lignes: [
+      'Tapis Libre : le joystick ne reste plus bloqué dans une direction.',
+      'La pause répond même quand ton pouce est posé sur le joystick.',
+      'Entre amis : reprendre une salle ne reste plus coincé sur « Connexion… ».',
+    ],
+  },
   {
     version: '0.137.3',
     date: '2026-12-22',
