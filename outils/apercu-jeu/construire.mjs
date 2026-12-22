@@ -4,7 +4,7 @@
 import { build } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 await build({
   configFile: false,
   root: 'outils/apercu-jeu',
@@ -20,4 +20,7 @@ await build({
 const page = 'outils/apercu-jeu/dist/index.html';
 writeFileSync(page, readFileSync(page, 'utf8').replaceAll('\uFFFD', '\\ufffd'));
 execFileSync('python3', ['outils/apercu-jeu/images.py'], { stdio: 'inherit' });
+// Les prises du Tapis Libre (WBC-04, lot F2.4, 22/12/2026) : la 3D les cherche dans ./clips/ ; sans elles, chaque pose est
+// recalculée à chaque image. Elles sont publiées telles quelles à côté de index.html (37 fichiers, ≈ 1,5 Mo).
+cpSync('public/clips', 'outils/apercu-jeu/dist/clips', { recursive: true });
 console.log('ok : outils/apercu-jeu/dist/');

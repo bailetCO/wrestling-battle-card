@@ -33,6 +33,7 @@ import { combatEnLigneClassement } from './fin';
 import { histoire, mettreEnBoite, quete } from './progression';
 import { verifierLuttes } from '../luttes-deblocage';
 import { charger, tagLicence } from './tapis-libre';
+import { texteRechercheSalle } from './connexion-salle';
 
 const L = REGLES.combat3d.tapisLibre.ligne, TL = REGLES.primeTime.tapis;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -139,12 +140,17 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     const t = maintenant(), m = hote ? hote.message(t, force) : invite!.message(t, x, z, force);
     if (m) fil.envoyer(encoderLigne(m));
   };
+  /** F3 (lot F, 22/12/2026) : l'invité cache son appli (autre appli, écran verrouillé, onglet changé) ; sa boucle d'images s'arrête
+   *  avec la page : il dit tout de suite à l'hôte qu'il lâche son joystick. L'hôte qui revient reprend le combat où il était. */
+  const seCacher = () => { if (invite && !ferme) fil.envoyer(encoderLigne(invite.cacher(maintenant()))); };
+  const surVisibilite = () => { if (document.hidden) seCacher(); else if (hote) hote.reprendre(maintenant()); };
   /** Tout arrêter : le fil se ferme un instant plus tard, le temps que le dernier message parte. */
   const arreter = () => {
     if (ferme) return; ferme = true;
     // Classé : quitter un combat commencé et pas encore compté est un abandon (comme aux cartes).
     if (classe && partieVue >= 0 && partieVue !== partieComptee) { partieComptee = partieVue; compterClasse(false, 'abandon', maintenant() - debut, false, `${cleTapisDeux(code, partieVue)}-classe`); }
     clearInterval(battement); window.removeEventListener('hashchange', partir);
+    document.removeEventListener('visibilitychange', surVisibilite); window.removeEventListener('pagehide', seCacher); // F3
     if (hote) hote.quitter(); else invite!.quitter();
     for (let i = 0; i < 3; i++) envoyer(0, 0, true);
     setTimeout(() => fil.fermer(), 500);
@@ -157,6 +163,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
   const partir = () => arreter();
   enCours = { arreter };
   window.addEventListener('hashchange', partir);
+  document.addEventListener('visibilitychange', surVisibilite); window.addEventListener('pagehide', seCacher); // F3
 
   // L'attente : le code en grand (hôte), la recherche de la salle (invité).
   const CODE = code.toUpperCase();
@@ -182,7 +189,8 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     envoyer(0, 0);
     const vu = hote ? !!hote.profilInvite : !!invite!.reglage;
     if (vu) { clearInterval(battement); return ouvrirTapis(); }
-    const texte = !fil.connecte() ? 'Connexion…' : hote ? 'En attente de ton ami…' : t - depuis > 12 ? 'Salle introuvable pour l’instant. Vérifie le code avec ton ami.' : 'Recherche de la salle…';
+    // F5 (22/12/2026) : le texte et le délai de l'invité sont ceux des cartes (connexion-salle.ts, config.ts).
+    const texte = hote ? (fil.connecte() ? 'En attente de ton ami…' : 'Connexion…') : texteRechercheSalle(fil.connecte(), t - depuis, classe);
     if (etat.textContent !== texte) etat.textContent = texte;
   }, 60);
 

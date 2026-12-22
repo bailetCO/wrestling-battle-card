@@ -40,3 +40,13 @@ ralentissement vers la 64e seconde. Même ordre de grandeur : le défaut est le 
 - Le Mac sans fenêtre n'est pas un téléphone : la séance iPhone (1 + 1 passages) complète cette mesure.
 - Après la correction (F2.4 : `base: './'` pour `monde.js`, et la copie des prises dans `outils/apercu-jeu`), la même mesure
   (F2.5) avec le même outil : 3 + 3 passages.
+
+## Correction du 22/12 vers 3 h 15 : la charge du Mac compte beaucoup « avant »
+
+Une mesure de contrôle « avant » (même version, même outil, `passage-controle-0314.txt`), faite quand le Mac était moins chargé,
+donne **10,8 images par seconde et 90 s de jeu en 101 s réelles (×1,12)**, avec toujours 19 prises sur 19 en 404 et 3 213
+calculs de secours (≈ 97 s en tout). Les deux premiers passages (4,4 à 5 i/s, ×2,13 et ×2,36) avaient tourné pendant que le Mac
+était très occupé (charge moyenne sur 15 minutes de 31 : rendu vidéo de l'épisode 4 de WATW, construction et tests en même
+temps). Conclusion honnête : avant la correction, la fluidité dépend fortement de la charge de l'appareil (de 4 à 11 images par
+seconde sur ce Mac), parce que la 3D recalcule chaque pose à chaque image (≈ 90 à 200 ms) ; après la correction, elle reste à
+60 images par seconde (1,5 ms de 3D par image), quelle que soit la charge mesurée cette nuit.

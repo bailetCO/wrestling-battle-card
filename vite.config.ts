@@ -52,6 +52,10 @@ function moduleMonde(): Plugin {
       const sortie = await build({
         configFile: false,
         logLevel: 'warn',
+        // WBC-04 (lot F2.4, 22/12/2026) : la même base que le jeu. Sans elle, monde.js cherchait les prises à la racine du site
+        // (/clips/…) au lieu de …/wrestling-battle-card/clips/… : 19 prises sur 19 en 404, les poses recalculées à chaque image
+        // (≈ 200 ms), 4 à 5 images par seconde (mesure « avant » : docs/studio/mesures/F2-avant-2026-12-22/).
+        base: './',
         define: { __BUILD__: JSON.stringify(BUILD), __CANAL__: JSON.stringify(CANAL) },
         assetsInclude: ['**/*.glb'],
         build: {

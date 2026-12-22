@@ -16,7 +16,7 @@ import { attrsFiltre, badgePuissance, barreFiltres, brancherFiltres, puissanceDe
 import { ecranRecherche } from './recherche';
 import { chronoChoixCarte, desengager, engager } from './engage';
 import { arreterChrono } from './chrono';
-import { abandonEnQuittant, carteParDefaut, noterDerniereCarte, pertesClassement } from '../engagement';
+import { abandonEnQuittant, carteParDefaut, issueClasseCartes, noterDerniereCarte, pertesClassement, sessionReprise } from '../engagement';
 import { combatEnLigneClassement, lignePointsFin } from './fin';
 import { LUTTEURS, trouverLutteur, TAILLE_SEQUENCE, niveauCarte, codeObjets, REGLES as R_, type Face } from '../../moteur';
 import { salleEnLigne } from '../firebase';
@@ -31,7 +31,7 @@ import { NOM_RARETE, activerReflets } from '../carte';
 import { MAX_RECOMPENSES_EN_LIGNE, consoler, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe, objetsDe } from '../collection';
 import { noterAmi } from '../club';
 import { ouvrirMenuPrincipal, revenir } from './menu-principal';
-import { doitDessinerSalle, htmlConnexion, oublierAffichageSalle } from './connexion-salle';
+import { doitDessinerSalle, htmlConnexion, htmlRechercheSalle, oublierAffichageSalle, texteRechercheSalle } from './connexion-salle';
 import { ecouterReactionsAmi } from './reactions-combat';
 import { cartes } from './collection';
 import { autoDispo, boutonsActions, brancherStyle, chronoFenetre, demanderSpeciale, ecranCombat, fenetreDerniereAction, fermerFenetre, htmlTourAncien, ouvrirFenetre, quetesLigneComptees, reglagesStyle } from './combat';
@@ -158,7 +158,7 @@ export function ecranAmis(message = '') {
         <h2>Rejoindre ton ami</h2>
         <form class="rejoindre">
           <label for="code">${echap(TD.code)}</label>
-          <input id="code" name="code" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="5" placeholder="ABCD">
+          <input id="code" name="code" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="CODE">
           <button class="principal" type="submit">Rejoindre</button>
         </form>
       </section>
@@ -185,11 +185,48 @@ export function ecranAmis(message = '') {
     ev.preventDefault();
     const code = (app.querySelector<HTMLInputElement>('#code')!.value || '').trim().toLowerCase();
     if (codeTapisValide(code)) return ouvrirSalleTapisLibre(code, 'invite'); // 5 lettres : le Tapis Libre à deux (étape 3, 19/12/2026)
-    if (!codeValide(code)) return ecranAmis('Le code fait 4 lettres, sans chiffres.');
+    if (!codeValide(code)) return ecranAmis(TD.codeFaux); // F5 : le message parle aussi des 5 lettres du tapis
     S.adversaireInconnu = false;
     connecter(code, 'invite');
   });
+  // F5 (22/12/2026) : des lettres seulement, en majuscules, comme le champ du Tapis Libre. Pas de coupe à 5 (relecture adverse :
+  // avec maxlength="5", un collage « salle ZZZZ » devenait « SALLE », un code de tapis valide) : un code trop long reçoit le
+  // message du code faux. La valeur n'est réécrite que si elle change (le curseur ne saute pas pendant une correction).
+  const champCode = app.querySelector<HTMLInputElement>('#code')!;
+  champCode.addEventListener('input', () => {
+    const propre = filtrerCode(champCode.value);
+    if (champCode.value !== propre) champCode.value = propre;
+  });
   window.scrollTo(0, 0);
+}
+
+/** Le champ du code (F5) : des lettres seulement, en majuscules, sans coupe (un code trop long est refusé à l'envoi). */
+export const filtrerCode = (v: string): string => v.replace(/[^a-zA-Z]/g, '').toUpperCase();
+
+// F5 (lot F, 22/12/2026, test joueur) : l'invité qui rejoint avec un code attendait dans une salle vide qu'il croyait avoir
+// créée (« Envoie ce code à ton ami », liste des lutteurs). Comme au Tapis Libre : tant que personne n'est en face, « Recherche
+// de la salle… », puis « Salle introuvable pour l'instant » au bout de REGLES.primeTime.tapis.entreAmis.introuvableS (la
+// recherche continue). Dès que l'ami est vu, c'est une salle normale (s'il repart ensuite, on reste dans la salle).
+const SIG_RECHERCHE = 'recherche';
+let rechercheSalle: { depuis: number; abandon: boolean; minuteur: number } | null = null;
+function finirRechercheSalle() {
+  if (rechercheSalle) clearInterval(rechercheSalle.minuteur);
+  rechercheSalle = null;
+}
+/** Le texte de la recherche, mis à jour sur place : jamais de redessin (le joueur a pu aller ailleurs, la salle tourne en fond). */
+function majRechercheSalle() {
+  const etat = app.querySelector<HTMLElement>('[data-recherche-etat]');
+  if (!etat || !rechercheSalle) return;
+  const texte = texteRechercheSalle(!!S.salleActive?.connecte(), (Date.now() - rechercheSalle.depuis) / 1000, S.adversaireInconnu);
+  if (etat.textContent !== texte) etat.textContent = texte;
+}
+function dessinerRechercheSalle(abandon: boolean) {
+  app.innerHTML = htmlRechercheSalle(S.adversaireInconnu ? '' : echap(S.codeSalle.toUpperCase()), '', abandon);
+  app.querySelector('[data-quitter-salle]')?.addEventListener('click', () => {
+    abandonSessionClassee(); // combat classé commencé : compté comme un abandon (comme l'écran « Connexion… »)
+    oublierSession();
+    ecranAmis(); // le champ du code, comme « Annuler » au Tapis Libre (ecranAmis arrête la salle et la recherche)
+  });
 }
 
 export async function connecter(code: string, role: Role, modeSalle?: ModeSalle, rapide = false, enchainement = false, infini = false, epuisement?: number) {
@@ -203,6 +240,7 @@ export async function connecter(code: string, role: Role, modeSalle?: ModeSalle,
     ouvrirMenuPrincipal();
   });
   S.duel?.fermer(); // une salle restée ouverte en arrière-plan (partie quittée par une adresse) ne tourne plus en double
+  finirRechercheSalle(); // F5 : la recherche d'une connexion précédente s'arrête
   oublierAffichageSalle(S);
   const a = acces();
   if (a === 'ailleurs') return ecranAmis();
@@ -216,7 +254,7 @@ export async function connecter(code: string, role: Role, modeSalle?: ModeSalle,
   if (avant?.code === code && avant.cl) S.adversaireInconnu = true;
   try {
     depart = JSON.parse(localStorage.getItem(clePresence(code, role)) ?? 'null');
-    localStorage.setItem(CLE_SESSION, JSON.stringify({ code, role, cl: S.adversaireInconnu }));
+    localStorage.setItem(CLE_SESSION, JSON.stringify(sessionReprise(avant, code, role, S.adversaireInconnu))); // F4 : garde « jeu »
   } catch {
     depart = null;
   }
@@ -230,6 +268,8 @@ export async function connecter(code: string, role: Role, modeSalle?: ModeSalle,
   S.fenetreLigne = '';
   S.absentDepuis = null;
   if (location.hash) history.replaceState(null, '', location.pathname);
+  // F5 : avant le Duel, car surVue appelle rafraichirLigne tout de suite.
+  if (role === 'invite') rechercheSalle = { depuis: Date.now(), abandon: avecAbandon, minuteur: window.setInterval(majRechercheSalle, 500) };
   S.duel = new Duel(salle, role, depart, (p) => {
     try {
       localStorage.setItem(clePresence(code, p.role), JSON.stringify(p));
@@ -242,6 +282,7 @@ export async function connecter(code: string, role: Role, modeSalle?: ModeSalle,
 }
 
 export function quitterLigne() {
+  finirRechercheSalle(); // F5
   if (S.duel) S.duel.fermer();
   S.duel = null;
   S.salleActive = null;
@@ -271,10 +312,17 @@ export function rafraichirLigne(v: Vue) {
     S.ORDI = S.HUMAIN === 0 ? 1 : 0;
     S.toursAffiches = -1;
     try {
-      localStorage.setItem(CLE_SESSION, JSON.stringify({ code: S.codeSalle, role: S.duel.role, cl: S.adversaireInconnu }));
+      localStorage.setItem(CLE_SESSION, JSON.stringify(sessionReprise(sessionLigne(), S.codeSalle, S.duel.role, S.adversaireInconnu))); // F4
     } catch {
       // pas de sauvegarde possible
     }
+  }
+  // F5 : l'invité cherche d'abord la salle (voir rechercheSalle) ; une fois l'ami vu, on n'y revient plus.
+  if (rechercheSalle && v.amiPresent) finirRechercheSalle();
+  if (rechercheSalle) {
+    if (doitDessinerSalle(SIG_RECHERCHE, S)) dessinerRechercheSalle(rechercheSalle.abandon);
+    S.signatureSalle = SIG_RECHERCHE;
+    return majRechercheSalle();
   }
   // Absence de l'ami pendant le combat
   if (v.phase === 'combat' && !v.amiPresent) S.absentDepuis ??= Date.now();
@@ -397,6 +445,8 @@ export const lancerClasseDirect = () => { classeDirect = true; };
 
 export function ecranSalle(v: Vue) {
   const enCollection = v.modeSalle === 'collection';
+  // F4 (22/12/2026) : combat classé commencé puis repris (adversaire absent) : sortir est un abandon, comme le dit la règle T3.
+  const abandonSortie = abandonEnQuittant(sessionLigne());
   // La carte Personnage se joue aussi en ligne (sa fiche est envoyée à l'autre téléphone), dans les deux modes.
   const perso = possede(S.collection, ID_PERSONNAGE) ? [trouverLutteur(ID_PERSONNAGE)] : [];
   // Coach (étape 3, 04/12/2026) : en mode « vos collections », seul le coach joue.
@@ -443,7 +493,7 @@ export function ecranSalle(v: Vue) {
       <p class="note">${coach ? `Ton coach joue ce combat${monBonusEquipe(S.collection).total ? ` (bonus d'équipe +${monBonusEquipe(S.collection).total} % de force)` : ''} : change-le en haut de la Collection. ` : ''}Ton deck personnalisé est utilisé s'il existe (sinon le deck de départ).</p>
       ${S.engage
         ? `<button class="lien bouton-abandon" data-abandon-salle>Abandonner le combat${S.engage.mode === 'classe' ? ` (−${pertesClassement(false).abandon} points de classement)` : ''}</button>`
-        : '<button class="lien" data-sortir>Quitter la salle</button>'}
+        : `<button class="lien${abandonSortie ? ' bouton-abandon' : ''}" data-sortir>${abandonSortie ? `Abandonner ce combat (−${pertesClassement(false).abandon} points de classement)` : 'Quitter la salle'}</button>`}
     </main>`;
   brancherFiltres(app, app.querySelector<HTMLElement>('.liste-l')!);
   const choisirL = (id: string) => {
@@ -468,7 +518,10 @@ export function ecranSalle(v: Vue) {
   });
   app.querySelector<HTMLInputElement>('[data-auto-ligne]')?.addEventListener('change', (ev) => S.duel?.choisirAuto((ev.target as HTMLInputElement).checked));
   brancherRegles(v);
-  app.querySelector('[data-sortir]')?.addEventListener('click', () => {
+  app.querySelector('[data-sortir]')?.addEventListener('click', (ev) => {
+    const b = ev.currentTarget as HTMLButtonElement;
+    if (abandonSortie && !b.dataset.confirme) { b.dataset.confirme = '1'; b.textContent = 'Appuie encore pour abandonner'; return; }
+    abandonSessionClassee(); // F4 : combat classé commencé (session « jeu ») : abandon −7, comme l'écran « Connexion… »
     oublierSession();
     quitterLigne();
     revenir(); // la page d'avant (l'ancien accueil des cartes n'existe plus)
@@ -544,11 +597,13 @@ export function ecranFinLigne() {
   const vainqueur = gagne ? h : o;
   const anciens = S.tours.slice().reverse().map((t) => htmlTourAncien(t, e)).join('');
   // Récompense : +2 médailles (et les pièces des paliers), plus 2 boosters en mode collection ; une seule fois par combat.
-  // Une victoire par abandon ne compte qu'après 5 tours joués.
+  // Une victoire par abandon ne compte qu'à partir du tour REGLES.classement.toursVictoireAbandon (5).
   const cle = `${S.codeSalle}-${v.graine}`;
   if (S.adversaireInconnu && S.codeSalle) noterFin(idCombatJoueur(S.codeSalle), v.abandon ? 'abandon' : 'fin'); // comptage (tableau de bord)
   // Médailles dans les deux modes ; boosters seulement avec nos collections.
-  if (gagne && (!v.abandon || e.tourGlobal >= 5) && S.paquetLigne?.cle !== cle) {
+  // F4 (22/12/2026) : l'issue comptée (victoire, défaite, abandon) vient d'une seule règle (engagement.ts, issueClasseCartes).
+  const issue = issueClasseCartes({ abandon: v.abandon, vainqueurEstMoi: e.vainqueur === null ? null : e.vainqueur === S.HUMAIN, tourGlobal: e.tourGlobal });
+  if (issue === 'victoire' && S.paquetLigne?.cle !== cle) {
     if (!S.collection.recompensesEnLigne.includes(cle)) {
       S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, cle].slice(-MAX_RECOMPENSES_EN_LIGNE);
       histoire({ type: 'victoire', nation: o.def.nation, niveau: null });
@@ -564,9 +619,11 @@ export function ecranFinLigne() {
   }
   // Défaite en ligne (classement, 28/11/2026) : la barre de division baisse, une seule fois par combat.
   const clePerte = `perte-${cle}`;
-  if (S.adversaireInconnu && !gagne && e.vainqueur !== null && !S.collection.recompensesEnLigne.includes(clePerte)) {
+  // F4 (D1) : sur un abandon, le moteur n'a pas de vainqueur ; l'ancienne garde (e.vainqueur !== null) ne comptait donc jamais
+  // l'abandon (−7), alors que le bouton l'annonce.
+  if (S.adversaireInconnu && (issue === 'defaite' || issue === 'abandon') && !S.collection.recompensesEnLigne.includes(clePerte)) {
     S.collection.recompensesEnLigne = [...S.collection.recompensesEnLigne, clePerte].slice(-MAX_RECOMPENSES_EN_LIGNE);
-    combatEnLigneClassement(false, false, v.abandon === 'moi');
+    combatEnLigneClassement(false, false, issue === 'abandon');
     // Consolation du classé (0.69.8) : un booster rare toutes les 2 défaites d'affilée, 3 par jour ; pas sur un abandon.
     if (v.abandon !== 'moi' && v.modeSalle === 'collection') {
       const conso = consoler(S.collection, Math.random);
@@ -594,7 +651,7 @@ export function ecranFinLigne() {
   }
   // Liste d'amis : le combat compte une fois (victoire ou défaite).
   // Adversaire trouvé par la recherche : il ne devient ami que si le joueur le demande.
-  if (v.amiIdCoach && !S.adversaireInconnu && (!v.abandon || e.tourGlobal >= 5)) {
+  if (v.amiIdCoach && !S.adversaireInconnu && (!v.abandon || e.tourGlobal >= R_.classement.toursVictoireAbandon)) {
     noterAmi(S.collection, v.amiIdCoach, v.amiCoach, { type: gagne ? 'victoire' : 'defaite', cle: `combat-${cle}` });
     sauver(S.collection);
   }

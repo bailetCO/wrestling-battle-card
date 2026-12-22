@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.4';
+export const VERSION = '0.137.5';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.5',
+    date: '2026-12-22',
+    lignes: [
+      'Tapis Libre : le combat est bien plus fluide, les prises se chargent enfin correctement.',
+      'Tapis entre amis : si ton ami cache l\'appli un instant, son lutteur ne part plus tout seul hors du tapis.',
+      'Classé aux cartes : abandonner un combat coûte bien −7, comme annoncé.',
+      'Entre amis : un code de salle faux affiche « Salle introuvable » au lieu d\'une salle vide.',
+    ],
+  },
   {
     version: '0.137.4',
     date: '2026-12-22',

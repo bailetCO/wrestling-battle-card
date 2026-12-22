@@ -733,6 +733,9 @@ export const REGLES = {
     victoireEnLigne: 25,
     defaiteEnLigne: 4, // 01/12/2026 (Corentin) : défaite −4, abandon −7 (3 de plus qu'une défaite)
     abandonEnLigne: 7,
+    // Une victoire par abandon de l'adversaire (cartes, en ligne) ne compte qu'à partir de ce tour (tourGlobal, qui commence à 1).
+    // Avant le 22/12/2026 (F4), 5 était écrit en dur dans amis.ts ; valeur inchangée en attendant la réponse de Corentin.
+    toursVictoireAbandon: 5,
     // Recherche d'adversaire sans personne de disponible : combat contre l'ordinateur, compté à moitié.
     ordiSiPersonne: { victoire: 12, defaite: 7, abandon: 10 },
     // Le classé sur le tapis (Tapis Libre à deux, étape 3b, Corentin, QCM du 19/12/2026) : la lutte olympique avec son lutteur, à côté
@@ -3689,7 +3692,11 @@ export const REGLES = {
         pasS: 1 / 60, // le combat avance par pas de cette durée (comme contre l'ordinateur)
         retardMax: 0.5, // secondes : un téléphone qui a gelé ne rattrape pas plus que ça d'un coup
         alerteS: 1.5, // sans nouvelles de l'autre depuis ce temps : l'écran le dit (« ne répond plus »)
-        silenceS: 3, // sans nouvelles de l'invité depuis ce temps : son lutteur ne bouge plus
+        silenceS: 3, // sans nouvelles de l'invité depuis ce temps : il n'est plus compté là (compte à rebours, revanche)
+        // F3 (lot F, 22/12/2026) : le joystick de l'invité ne vaut que ce temps après son arrivée ; au-delà, son lutteur s'arrête
+        // (appli suspendue sans prévenir, réseau coupé). Avant : 3 s, et son lutteur sortait du tapis tout seul (1,9 m/s).
+        // ≈ 4 envois : deux messages perdus de suite ne coupent pas une marche voulue ; comparé à l'enquête : 0,15 à 0,5 s.
+        commandeMaxS: 0.3,
         absenceS: 10, // … depuis ce temps : il a quitté le combat, l'autre gagne
         departS: 3, // compte à rebours une fois les deux joueurs là
         actesMax: 8, // boutons en attente dans un message, au plus
@@ -3753,10 +3760,12 @@ export const REGLES = {
       // l'arrête qu'une fois sur `postJambes`. Mordre à une feinte (défendre dans `mordS`) coûte plus cher.
       defense: { orPart: 0.35, postJambes: 0.55, sprawlProjection: 0.12, sprawlS: 0.6, postS: 0.45, mordS: 0.55, figeS: 0.55 },
       // Les pré-actions : `chance` de réussir, `ouvertS` : le temps où l'autre reste ouvert, `figeS` : il ne peut rien lancer.
+      // `scene` : le morceau du clip joué quand elle réussit (`action`, de `deS` à `jusquaS` secondes de clip). Changer ces secondes :
+      // relancer `npx tsx outils/clips/cuire.ts --bassins` (la table des bassins, WBC-06 ; un test le rappelle).
       preparer: {
         feinte: { nom: 'Feinte', elanS: 0.3, chance: 0.55, ouvertS: 1.8, figeS: 0.5, cout: 3 },
-        tirade: { nom: 'Tirade de bras', elanS: 0.32, chance: 0.62, ouvertS: 2, figeS: 0.5, cout: 5 },
-        snap: { nom: 'Tête claquée', elanS: 0.32, chance: 0.68, ouvertS: 2, figeS: 0.85, cout: 5 },
+        tirade: { nom: 'Tirade de bras', elanS: 0.32, chance: 0.62, ouvertS: 2, figeS: 0.5, cout: 5, scene: { action: 'poussee-bras', deS: 0.5, jusquaS: 2.3 } },
+        snap: { nom: 'Tête claquée', elanS: 0.32, chance: 0.68, ouvertS: 2, figeS: 0.85, cout: 5, scene: { action: 'poussee-bas', deS: 0.45, jusquaS: 2.1 } },
       },
       post: { portee: 1.4, cout: 4 }, couts: { sprawl: 5, post: 4, sol: 6 },
       recharges: { attaque: 0.6, defense: 0.35, vide: 0.9 },
@@ -5331,6 +5340,15 @@ export const REGLES = {
         bouton: 'Créer ou rejoindre une salle ▸',
         cartes: 'Aux cartes : créer une salle',
         code: 'Code de la salle (4 lettres pour les cartes, 5 pour le tapis)',
+        // Un code mal formé (F5, 22/12/2026 : l'ancien message ne parlait que de 4 lettres, alors que le tapis en a 5).
+        codeFaux: 'Le code fait 4 lettres pour les cartes, 5 pour le tapis (des lettres seulement).',
+        // Rejoindre avec un code (F5, 22/12/2026) : l'invité cherche la salle ; sans personne au bout de `introuvableS` secondes,
+        // l'écran le dit et la recherche continue (l'ami peut encore ouvrir sa salle). Même délai et mêmes textes aux cartes et
+        // sur le tapis (src/page/ecrans/connexion-salle.ts, texteRechercheSalle). `adversaireAbsent` : au classé (pas de code tapé).
+        introuvableS: 12,
+        recherche: 'Recherche de la salle…',
+        introuvable: 'Salle introuvable pour l’instant. Vérifie le code avec ton ami.',
+        adversaireAbsent: 'Ton adversaire n’est pas encore là…',
       },
       // « Défier » un ami (étape 3 du Tapis Libre à deux, Corentin, 19/12/2026 : tapis et cartes côte à côte).
       defi: {
