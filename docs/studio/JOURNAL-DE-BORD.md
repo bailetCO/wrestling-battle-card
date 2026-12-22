@@ -650,3 +650,8 @@ sur `main`. La fusion de `monde-ouvert` (son code) reste une mission à part.
   compte plus avant le coup d'envoi. Le Tapis Libre garde ses boutons Or & Émail (guide, § 9), pas Prime Time.
 - Étape 5a (WBC-07, choix (a)) : « Combat entre amis » montre d'abord le tapis à deux, « Rejoindre », les cartes, puis le classé
   en bas (seul accès au classé sur le tapis : rien supprimé). Le formulaire est visé par sa classe, plus par « le premier form ».
+- Étape 5b (WBC-08, choix (a)) : « Inviter ▸ » dans les salles entre amis (tapis et cartes) : menu de partage avec le lien
+  `?salle=CODE`, sinon copié ; l'ami qui le touche entre directement dans la salle (après la création de son compte s'il est
+  nouveau). Pas essayé jusqu'au bout avec un nouveau joueur : ça créait un compte sur le vrai serveur depuis le Mac (séance iPhone).
+- Point fragile : sur iPhone, un lien s'ouvre dans Safari, pas dans le jeu posé sur l'écran d'accueil (rangements séparés) : un
+  ami qui joue par l'icône verra l'accueil d'un nouveau joueur dans Safari. Le code affiché reste l'autre chemin.

@@ -34,6 +34,7 @@ import { histoire, mettreEnBoite, quete } from './progression';
 import { verifierLuttes } from '../luttes-deblocage';
 import { charger, tagLicence } from './tapis-libre';
 import { garderChargement, type GardeChargement } from '../tapis-libre/garde-chargement';
+import { inviterSalle, texteApresInvitation } from '../lien-salle';
 import { texteRechercheSalle } from './connexion-salle';
 
 const L = REGLES.combat3d.tapisLibre.ligne, TL = REGLES.primeTime.tapis;
@@ -185,7 +186,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
   document.addEventListener('visibilitychange', surVisibilite); window.addEventListener('pagehide', seCacher); // F3
 
   // L'attente : le code en grand (hôte), la recherche de la salle (invité).
-  const CODE = code.toUpperCase();
+  const CODE = code.toUpperCase(), INV = REGLES.primeTime.tapis.entreAmis.invitation;
   app.innerHTML = `<main class="pt-menu pt-ecran-aventure pt-ecran-tapis pt-ecran tll" aria-label="Salle ${echap(CODE)}">
     <header class="pt-entete">
       <button type="button" class="pt-retour-haut" data-tll="annuler">‹ Annuler</button>
@@ -195,11 +196,18 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     <div class="tll-attente">
       <p class="tll-sur">${classe ? 'Adversaire trouvé : la salle s’ouvre…' : hote ? `Donne ce code à ton ami · ${echap(NOMS_MODES[reglage.mode])}${reglage.sol ? ' avec le sol' : ''}` : 'Tu rejoins la salle'}</p>
       ${classe ? '' : `<p class="pt-titre tll-grand" aria-label="Code ${echap(CODE.split('').join(' '))}">${echap(CODE)}</p>`}
+      ${hote && !classe ? `<button type="button" class="pt-titre pt-vif-bouton tll-inviter" data-tll="inviter">${echap(INV.bouton)}</button>
+      <p class="tll-note" data-tll="inviter-note" role="status">${echap(INV.note)}</p>` : ''}
       <p class="tll-etat" data-tll="etat" role="status">Connexion…</p>
     </div>
   </main>`;
   const salle = app.querySelector<HTMLElement>('.tll')!, etat = salle.querySelector<HTMLElement>('[data-tll="etat"]')!;
   salle.querySelector('[data-tll="annuler"]')!.addEventListener('click', () => { jouer('clic'); quitter(); });
+  // WBC-08 (Corentin, 22/12/2026, choix a) : « Inviter » envoie le lien de la salle (menu de partage du téléphone, sinon copié).
+  salle.querySelector('[data-tll="inviter"]')?.addEventListener('click', () => {
+    jouer('clic');
+    void inviterSalle(code, 'tapis').then((r) => { const t = texteApresInvitation(r, code), note = salle.querySelector('[data-tll="inviter-note"]'); if (t && note) note.textContent = t; });
+  });
   coucherEcran(salle);
   const depuis = maintenant();
   battement = window.setInterval(() => {

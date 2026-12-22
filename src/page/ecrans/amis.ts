@@ -41,6 +41,7 @@ import { revelerPaquet, sectionPaquet } from './fin';
 import { histoire, queteCombat } from './progression';
 import { boutonTuto, brancherTutos, tutoAuto } from './tutos-courts';
 import { icone } from './icones';
+import { inviterSalle, prendreLienSalle, texteApresInvitation } from '../lien-salle';
 
 // ---------- Combat entre amis ----------
 
@@ -171,6 +172,7 @@ export function ecranAmis(message = '') {
         </section>
         <a class="lien" href="#combat">Retour</a>
       </main>`;
+    prendreLienSalle(); // WBC-08 : une invitation reçue sur cette version ne peut pas servir ici
     return;
   }
   // WBC-07 (Corentin, 22/12/2026) : d'abord les salles entre amis (créer sur le tapis, rejoindre avec un code, les cartes),
@@ -253,6 +255,11 @@ export function ecranAmis(message = '') {
     if (champCode.value !== propre) champCode.value = propre;
   });
   window.scrollTo(0, 0);
+  // WBC-08 (22/12/2026) : un lien d'invitation reçu (?salle=CODE, src/page/lien-salle.ts) : on entre dans la salle, comme avec
+  // le code tapé (5 lettres : le tapis ; 4 : les cartes). Il ne sert qu'une fois.
+  const lien = prendreLienSalle();
+  if (lien && codeTapisValide(lien)) return ouvrirSalleTapisLibre(lien, 'invite');
+  if (lien && codeValide(lien)) { S.adversaireInconnu = false; connecter(lien, 'invite'); }
 }
 
 /** Le champ du code (F5) : des lettres seulement, en majuscules, sans coupe (un code trop long est refusé à l'envoi). */
@@ -513,6 +520,9 @@ function brancherRegles(v: Vue) {
 let classeDirect = false;
 export const lancerClasseDirect = () => { classeDirect = true; };
 
+/** WBC-08 : ce que la salle dit après « Inviter » (gardé d'un dessin à l'autre de la salle). */
+let apresInvitation: { code: string; texte: string } | null = null;
+
 export function ecranSalle(v: Vue) {
   const enCollection = v.modeSalle === 'collection';
   // F4 (22/12/2026) : combat classé commencé puis repris (adversaire absent) : sortir est un abandon, comme le dit la règle T3.
@@ -538,13 +548,18 @@ export function ecranSalle(v: Vue) {
     : enCollection ? 'Mode : vos collections (fusions comprises) · 2 boosters et 2 médailles par victoire.'
     : 'Mode : cartes de base, toutes permises · 2 médailles par victoire, pas de booster.');
   const ami = v.amiLutteur ? trouverLutteur(v.amiLutteur) : null;
+  // WBC-08 (Corentin, 22/12/2026, choix a) : seul dans une salle entre amis (pas au classé), « Inviter » envoie le lien.
+  const INV = TD.invitation, inviter = !v.amiPresent && !sessionLigne()?.cl && !!S.salleActive?.connecte();
+  const apres = apresInvitation?.code === S.codeSalle ? apresInvitation.texte : '';
   app.innerHTML = `
     <main class="amis">
       <header class="titre">
         <h1>Salle ${echap(S.codeSalle.toUpperCase())}</h1>
         <p class="code-grand" aria-label="Code de la salle">${echap(S.codeSalle.toUpperCase())}</p>
         <p class="note">${modeTexte}</p>
-        <p>${!S.salleActive?.connecte() ? 'Connexion…' : v.amiPresent ? `<b class="ok">${echap(v.amiCoach ? `Coach ${v.amiCoach}` : 'Ton ami')} ${pastilleNiveau(v.amiNiveau)} est dans la salle.</b>` : 'Envoie ce code à ton ami. Il ouvre ce même lien, touche « Combat entre amis » et tape le code.'}</p>
+        <p>${!S.salleActive?.connecte() ? 'Connexion…' : v.amiPresent ? `<b class="ok">${echap(v.amiCoach ? `Coach ${v.amiCoach}` : 'Ton ami')} ${pastilleNiveau(v.amiNiveau)} est dans la salle.</b>` : inviter ? 'Touche « Inviter » pour lui envoyer le lien, ou donne-lui le code.' : 'Envoie ce code à ton ami. Il ouvre ce même lien, touche « Combat entre amis » et tape le code.'}</p>
+        ${inviter ? `<button class="principal" type="button" data-inviter>${echap(INV.bouton)}</button>
+        <p class="note" data-inviter-note role="status">${echap(apres || INV.note)}</p>` : ''}
         <p>${v.monLutteur ? `Tu as choisi <b>${echap(trouverLutteur(v.monLutteur).nom)}</b>.` : 'Choisis ton lutteur ci-dessous.'}
            ${ami ? ` Ton ami a choisi <b>${echap(ami.nom)}</b>.` : v.amiPresent ? ' Ton ami choisit son lutteur…' : ''}
            ${v.attente ? echap(v.attente) : ''}</p>
@@ -571,6 +586,16 @@ export function ecranSalle(v: Vue) {
     S.duel?.choisirLutteur(id, deckDe(S.collection, id), enCollection ? gradeDe(S.collection, id) : 1, enCollection ? etoilesDe(S.collection, id) : {}, enCollection ? styleDe(S.collection, id) : 0, enCollection ? illustrationDe(S.collection, id) : undefined, id === ID_PERSONNAGE ? fichePersonnage(S.collection.personnage, S.collection.coach) : null, enCollection ? monBonusEquipe(S.collection).total : 0, enCollection ? codeObjets(objetsDe(S.collection, id)) : undefined);
   };
   app.querySelectorAll<HTMLButtonElement>('[data-l]').forEach((b) => b.addEventListener('click', () => choisirL(b.dataset.l!)));
+  app.querySelector('[data-inviter]')?.addEventListener('click', () => {
+    const code = S.codeSalle;
+    void inviterSalle(code, 'cartes').then((r) => {
+      const t = texteApresInvitation(r, code);
+      if (!t) return;
+      apresInvitation = { code, texte: t };
+      const note = app.querySelector('[data-inviter-note]');
+      if (note) note.textContent = t;
+    });
+  });
   // Combat engagé (01/12/2026) : 30 s pour choisir, puis la dernière carte jouée dans ce mode.
   // Le coach part tout de suite, sauf si le combat automatique peut encore être coché (avant le choix).
   if (S.engage && !v.monLutteur && coach && !autoDispo() && !v.autoAmi) choisirL(coach);

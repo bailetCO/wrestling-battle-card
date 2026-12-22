@@ -45,6 +45,7 @@ import { REGLES, adresseDuRetour, baseApres, retourAuHall, type Base } from '../
 import { depuisHall, oublierDepuisHall } from '../retour-hall';
 import { adresseSansMesure, mesureDemandee } from '../perf-admin';
 import { ouvrirTapisLibre } from './tapis-libre';
+import { lienSalleEnAttente } from '../lien-salle';
 
 // ---------- Navigation ----------
 
@@ -91,6 +92,8 @@ export function route() {
   // Les écrans Prime Time (menu, Aventure, En ligne, premier lancement) passent avant la création de la carte Personnage :
   // elle vient avec le jeu de cartes, la première fois qu'on en ouvre un écran (Corentin, 17/12/2026, étape 4).
   // Le menu principal « Prime Time » : un seul écran, le monde s'arrête derrière (on retient où était le joueur).
+  // WBC-08 : une invitation reçue par lien attend que le joueur arrive au menu (compte et premier lancement faits).
+  if (h === REGLES.primeTime.adresse && lienSalleEnAttente()) { location.replace('#amis'); return; }
   if (h === REGLES.primeTime.adresse) { sortirDuMonde(); return ecranMenuPrincipal(); }
   if (h === REGLES.primeTime.aventure.adresse) { sortirDuMonde(); return ecranAventure(); } // l'écran Aventure (étape 2)
   if (h === REGLES.primeTime.enLigne.adresse) { sortirDuMonde(); return ecranEnLigne(); } // l'écran En ligne (étape 3)

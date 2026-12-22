@@ -5378,6 +5378,17 @@ export const REGLES = {
         recherche: 'Recherche de la salle…',
         introuvable: 'Salle introuvable pour l’instant. Vérifie le code avec ton ami.',
         adversaireAbsent: 'Ton adversaire n’est pas encore là…',
+        // WBC-08 (Corentin, 22/12/2026, choix a) : « Inviter » dans une salle entre amis (tapis et cartes) envoie un lien
+        // `?salle=CODE` par le menu de partage du téléphone (sinon, le lien est copié). L'ami qui le touche entre directement dans
+        // la salle, après la création de son lutteur s'il n'a jamais joué (src/page/lien-salle.ts). `{code}` : le code de la salle.
+        invitation: {
+          bouton: 'Inviter ▸',
+          note: 'Ton ami touche le lien : il arrive directement dans la salle.',
+          texteTapis: 'Viens lutter contre moi sur le tapis de Wrestling Battle Card ! Touche le lien pour entrer dans ma salle {code}.',
+          texteCartes: 'Viens jouer aux cartes contre moi dans Wrestling Battle Card ! Touche le lien pour entrer dans ma salle {code}.',
+          copie: 'Lien copié : colle-le dans un message à ton ami.',
+          echec: 'Le partage ne marche pas ici : donne-lui le code {code}.',
+        },
       },
       // « Défier » un ami (étape 3 du Tapis Libre à deux, Corentin, 19/12/2026 : tapis et cartes côte à côte).
       defi: {

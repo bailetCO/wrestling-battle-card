@@ -3466,7 +3466,12 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     - **La salle (étape 2, 19/12/2026 ; `src/page/ecrans/tapis-libre-ligne.ts`).** La carte « Entre amis » de l'écran Tapis Libre
       est ouverte à tous : elle mène au **salon**, deux cartes côte à côte. « Créer une salle » : on choisit le style (lutte libre,
       Folkstyle, Réflexe ; en Réflexe, une case « le combat continue au sol »), puis le code de 5 lettres s'affiche en grand, à
-      donner à son ami. « Rejoindre » : on écrit le code. Dès que les deux se voient, le tapis s'ouvre chez chacun, avec **son
+      donner à son ami. **« Inviter ▸ »** (WBC-08, Corentin, 22/12/2026, choix a ; aussi dans une salle de cartes entre amis, tant
+      que l'ami n'est pas là ; jamais au classé) : le menu de partage du téléphone envoie un message et le lien `?salle=CODE`
+      (sans menu de partage, le lien est copié ; sinon, la salle dit de donner le code). L'ami qui touche le lien entre
+      directement dans la salle (5 lettres : le tapis ; 4 : les cartes) ; s'il n'a jamais joué, il crée d'abord son compte, et
+      il est conduit dans la salle en arrivant au menu (le code attend dans la session, une seule fois ; `src/page/lien-salle.ts`).
+      « Rejoindre » : on écrit le code. Dès que les deux se voient, le tapis s'ouvre chez chacun, avec **son
       lutteur de Mon lutteur** (tenue ou skin), le tag de son club sur sa licence et sa célébration ; le compte à rebours (3, 2, 1,
       « Luttez ! ») part quand les deux écrans sont prêts. Pas de pause à deux : le bouton pause propose les règles et « Quitter le
       combat (ton ami gagne) ». **Carte de fin** : Victoire, Défaite ou Connexion perdue, « Sur abandon » si l'un a quitté, et le
