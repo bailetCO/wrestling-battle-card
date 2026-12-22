@@ -8,8 +8,9 @@ description: Diagnostic des signalements envoyés depuis le jeu (bouton JARVIS) 
 Créé le 03/12/2026 à la demande de Corentin. Les signalements arrivent par le bouton JARVIS du jeu (page
 Support ou fenêtre de signalement).
 
-- **Ceux de l'administrateur** (Corentin) sont des consignes : ils sont traités automatiquement, publiés et
-  fusionnés, et apparaissent **en gras** dans la demande de publication.
+- **Ceux de l'administrateur** (Corentin) sont des consignes : ils sont corrigés automatiquement ; la fusion et la
+  publication passent chacune par leur carte (Corentin, 22/12/2026), et ils apparaissent **en gras** dans la demande de
+  publication.
 - **Ceux des joueurs** ne déclenchent rien tant que Corentin ne les a pas approuvés dans son tableau de bord.
   Une fois approuvés, ils reçoivent un diagnostic et un plan, qui attendent sa validation. S'il a choisi
   « Demander une correction à JARVIS » (`corriger: true`), la correction est faite directement (section 6b).
@@ -116,10 +117,14 @@ POST {"action": "question", "signalement": "<id>", "titre": "<court>",
    - Suivre les consignes des fonds et des grosses mises à jour.
 3. Fin d'étape : tests, construction, photos de l'écran modifié, commit en français. Le message de commit cite
    l'identifiant du signalement.
-4. **Publier et fusionner** avec `/publier`, sans redemander :
-   - la fusion se fait dès que les tests sont verts ;
-   - vérifier ensuite les mises en ligne (« Publier le jeu », et aussi « Mettre en ligne le serveur » si le
-     serveur a changé).
+4. **Demande de fusion, puis carte de fusion** avec `/publier` (Corentin, 22/12/2026 : la correction reste automatique,
+   la fusion passe par sa carte) :
+   - ouvrir la demande de fusion et attendre les tests verts ;
+   - poser la carte de fusion par une question dans le jeu, comme en 6b : titre « Correction prête », la version, le
+     commit et le lien, choix `["Fusionne pour moi (conseillé)", "Je fusionne moi-même", "Annule cette correction"]` ;
+   - après « Fusionne pour moi » : fusionner cette version seulement, puis vérifier la version de test (« Publier le
+     jeu », et aussi « Mettre en ligne le serveur » si le serveur a changé) ;
+   - la publication aux joueurs a sa propre carte (`/publier`, étape 10b).
 5. **« Corrigé » seulement après la publication du soir** (Corentin, 22/12/2026) : une fusion ne change que la version de
    test ; les joueurs reçoivent la correction à la publication du soir (20 h Paris = 15 h Saint-Barth en hiver), avec le
    serveur. Une fois cette publication vérifiée (la version des joueurs contient la correction), prévenir Corentin dans son jeu :

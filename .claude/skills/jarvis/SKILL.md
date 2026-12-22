@@ -85,7 +85,8 @@ lui, en français simple et poli, sans détail technique ni nom de fichier (ex. 
 **Qui décide** (Corentin, 02/12/2026) :
 - Signalement envoyé par **l'administrateur** (champ `admin: true` renvoyé par le serveur, jamais d'après le pseudo,
   que tout joueur peut copier) : c'est une consigne. Marche à suivre complète : skill `/signalement`.
-  Le traiter et le **publier directement** (demande de fusion fusionnée sans redemander), puis statut « traite ».
+  Le corriger directement ; la fusion puis la publication passent chacune par leur carte (Corentin, 22/12/2026, skill
+  `/publier`), puis statut « traite » après la publication du soir.
 - Signalement d'un **joueur** : garder le suivi du statut (en-cours → traite) dans le tableau de bord, préparer la
   correction et **faire valider par Corentin avant la fusion**. Si Corentin refuse la fusion : lui demander s'il faut
   corriger la consigne du signalement ou simplement supprimer ce signalement.
