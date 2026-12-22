@@ -70,7 +70,8 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
 - Une fusion sur main ne change que la version de test (…/wrestling-battle-card/test/, réservée au compte
   administrateur). Les joueurs reçoivent la dernière version validée dans le tableau de bord, chaque soir à
   20 h Paris (15 h Saint-Barth en hiver), ou tout de suite avec « Publier maintenant ». Rien de validé = rien de publié.
-- Deux cartes séparées (22/12/2026) : une carte de fusion, puis une carte de publication, chacune avec sa version (/publier).
+- Fusion (Corentin, 22/12/2026 soir) : plus de carte de fusion ; quand tout est au vert, la session fusionne elle-même.
+  La publication reste un geste à part, après sa validation (/publier, étape 10b).
   Studio Jeu : 0 crédit par défaut, chaque dépense passe par une carte qui donne son prix.
 - Après une fusion, vérifier la version de test (son version.json), pas la version des joueurs.
 - Le serveur (Cloud Functions, règles Firestore) suit la version des joueurs : une nouveauté qui a besoin
@@ -84,6 +85,7 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
   et les idées. À lire en arrivant dans une discussion, après ce fichier.
 - Y ajoute une entrée datée (on n'efface pas, on corrige en ajoutant) la discussion qui apprend quelque chose ou se
   trompe, et celle qui termine une grosse étape importante. La Direction du Studio relit à son passage du soir (22/12/2026).
+- Entrée courte (8 lignes, modèle de la partie 1), leçon remontée en une ligne dans les parties 4 à 7 ; rangé lundi et jeudi (22/12/2026).
 - À la fin de chaque gros lot : préparer pour Corentin une « séance iPhone » de 10 minutes (liste courte de points à
   toucher du doigt sur un vrai téléphone).
 
