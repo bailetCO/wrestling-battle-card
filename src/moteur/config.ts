@@ -3946,7 +3946,12 @@ export const REGLES = {
       // J11 (Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend aussi les 19 prises (≈ 300 Ko), pour
       // qu'aucune n'arrive en plein combat ; au plus `prisesMaxS` secondes de plus (un réseau lent n'empêche jamais de jouer : les
       // prises manquantes continuent d'arriver en fond, comme avant).
-      chargement: { prisesMaxS: 4 },
+      // WBC-05 (Corentin, 22/12/2026) : l'écran de chargement n'est jamais sans sortie. Après `sortieS` secondes, « Retour » apparaît
+      // sous « Le tapis se déroule… » (le chargement continue) ; si la 3D ne démarre pas, `echec` remplace le texte, avec
+      // « Réessayer » et « Retour ». À deux, partir avant le coup d'envoi ne compte rien, pour personne.
+      chargement: { prisesMaxS: 4, sortieS: 10,
+        echec: { titre: 'Le tapis ne s’ouvre pas', texte: 'Ton téléphone n’arrive pas à afficher la 3D : ferme d’autres applis ou redémarre le navigateur, puis réessaie.',
+          texteReseau: 'Le tapis n’a pas pu se charger : vérifie ta connexion internet, puis réessaie.' } },
       // La séquence officielle de mesure (Corentin, 22/12/2026, lot F2.2 ; src/moteur/tapis-libre-mesure.ts) : `dureeS` secondes de
       // lutte libre par pas de `pasS`, les deux lutteurs pilotés par le script, toujours identiques, pour mesurer la fluidité avant et
       // après une correction (WBC-04). Neuf tranches (`tranches`), notées chacune de 1 à 5 par le directeur créatif. Les instants

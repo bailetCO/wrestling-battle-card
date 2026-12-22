@@ -149,5 +149,15 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
     </ul>
     <button type="button" class="tl-gemme" id="fermer-regles">Compris</button>
   </dialog>
-  <p class="tl-charge" id="charge"><span>Le tapis se déroule…</span></p>
+  <div class="tl-charge" id="charge" role="status">
+    <div class="tl-charge-corps">
+      <p id="charge-texte"><span>Le tapis se déroule…</span></p>
+      <h2 id="charge-titre" hidden></h2>
+      <p class="tl-texte" id="charge-echec" hidden></p>
+      <div class="tl-charge-boutons" id="charge-boutons" hidden>
+        <button type="button" class="tl-gemme" id="charge-reessayer" hidden>Réessayer</button>
+        <button type="button" class="tl-secondaire" id="charge-retour">Retour</button>
+      </div>
+    </div>
+  </div>
 </main>`;

@@ -644,3 +644,7 @@ sur `main`. La fusion de `monde-ouvert` (son code) reste une mission à part.
   arbitre pour le motif de fin, jamais deux devinettes.
 - Étape 3 (J11) : « Le tapis se déroule… » attend aussi les 19 prises, au plus 4 s de plus (`chargement.prisesMaxS`). En
   développement, les prises viennent des sources : l'attente réelle ne se voit que sur la version construite (passage de fin de lot).
+- Étape 4 (WBC-05) : la 3D refusée (WebGL) laissait « Le tapis se déroule… » sans aucun bouton (erreur rattrapée par personne).
+  Désormais : message « Le tapis ne s'ouvre pas », « Réessayer » et « Retour », et « Retour » après 10 s de chargement, dans tous
+  les modes. Trouvé en chemin : à deux, partir avant le coup d'envoi pouvait donner une victoire par abandon à l'autre ; rien ne
+  compte plus avant le coup d'envoi. Le Tapis Libre garde ses boutons Or & Émail (guide, § 9), pas Prime Time.

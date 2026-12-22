@@ -66,6 +66,7 @@ export function resultatLigne(v: VueFinLigne): ResultatLigne {
     if (v.finPar === 'parti') return departDeLAutre;
     return { gagne: v.vainqueurEstMoi, raison: v.finPar === 'quitte' ? 'abandon' : 'combat' };
   })();
-  // Avant le coup d'envoi, partir ne coûte rien (comme quitter pendant le compte à rebours).
-  return !v.commencee && !r.gagne && r.raison === 'abandon' ? { ...r, raison: 'coupure' } : r;
+  // Avant le coup d'envoi, partir ne coûte rien (comme quitter pendant le compte à rebours) et ne rapporte rien à l'autre
+  // (WBC-05 : « Retour » pendant le chargement du tapis ; sinon l'un partirait et l'autre gagnerait sans avoir lutté).
+  return !v.commencee && r.raison === 'abandon' ? { ...r, raison: 'coupure' } : r;
 }

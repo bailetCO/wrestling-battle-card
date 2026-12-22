@@ -3422,6 +3422,13 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     gardes puis aussi les 19 prises (2 gardes, le pivot, 7 attaques, le sprawl, 3 poussées, 3 victoires, 2 défaites ; ≈ 300 Ko),
     pour qu'aucune n'arrive en plein combat, **au plus 4 s de plus** (`REGLES.combat3d.tapisLibre.chargement.prisesMaxS`) ; au-delà,
     le combat s'ouvre et les prises manquantes continuent d'arriver en fond. Dans tous les modes (seul, à deux, mesure).
+    **Jamais sans sortie** (WBC-05, Corentin, 22/12/2026 ; `REGLES.combat3d.tapisLibre.chargement`, `src/page/tapis-libre/garde-chargement.ts`) :
+    au bout de **10 s** encore en chargement (`sortieS`), un bouton « Retour » apparaît sous « Le tapis se déroule… » (le
+    chargement continue). Si la 3D ne démarre pas (téléphone qui refuse WebGL, scène en erreur), le texte devient « Le tapis ne
+    s'ouvre pas » et « Ton téléphone n'arrive pas à afficher la 3D : ferme d'autres applis ou redémarre le navigateur, puis
+    réessaie. », avec « Réessayer » (gemme) et « Retour » (émail) ; si c'est le fichier du tapis qui n'arrive pas, la phrase
+    parle de la connexion. Dans tous les modes (seul, contre l'ordinateur, entraînement, à deux, mesure). À deux, « Retour »
+    quitte la salle ; avant le coup d'envoi, rien ne compte (voir le Tapis Libre à deux).
   - **Le Tapis Libre à deux, en ligne** (Corentin, QCM du 19/12/2026 ; étape 1 : le moteur, sans écran ; règles :
     `src/moteur/tapis-libre-ligne.ts`, chiffres : `REGLES.combat3d.tapisLibre.ligne`, tests : `tests/tapis-libre-ligne.test.ts`).
     - **Qui fait quoi.** Le téléphone qui crée la salle (l'hôte) fait tourner les règles du Tapis Libre et tire seul le hasard.
@@ -3449,6 +3456,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       quitter, départ, coupure, hôte parti) ; une seule règle en tire le résultat sur les deux téléphones (`resultatLigne`,
       src/moteur/tapis-deux-compte.ts) : un combat qui finit normalement pendant l'absence compte normalement, un bouton
       « Abandonner » touché par l'autre pendant l'absence reste son abandon, et partir pendant le compte à rebours ne coûte rien.
+      **Avant le coup d'envoi** (chargement du tapis, compte à rebours ; WBC-05, 22/12/2026) : partir ne coûte rien et ne
+      rapporte rien à l'autre (ni victoire par abandon, ni récompense), en classé comme entre amis.
       L'hôte qui revient (moins de 10 s) laisse le temps à l'invité de se faire entendre avant de le croire muet ; l'invité qui
       revient laisse 3 s à l'hôte avant de le croire perdu.
     - **La revanche** part quand les deux la demandent (nouveau compte à rebours) ; jamais après un départ.

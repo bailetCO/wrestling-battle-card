@@ -33,6 +33,7 @@ import { combatEnLigneClassement } from './fin';
 import { histoire, mettreEnBoite, quete } from './progression';
 import { verifierLuttes } from '../luttes-deblocage';
 import { charger, tagLicence } from './tapis-libre';
+import { garderChargement, type GardeChargement } from '../tapis-libre/garde-chargement';
 import { texteRechercheSalle } from './connexion-salle';
 
 const L = REGLES.combat3d.tapisLibre.ligne, TL = REGLES.primeTime.tapis;
@@ -134,6 +135,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     if (invite) { const m = lireMessageHoteLibre(texte); if (m) invite.recevoir(m, maintenant()); }
   });
   let ferme = false, battement = 0, jeu: { arreter: () => void } | null = null, surTapis = false;
+  let garde: GardeChargement | null = null; // WBC-05 : l'écran de chargement du tapis, jamais sans sortie
   // La partie en cours (revanches comprises) et l'heure de son départ : pour ne compter chaque partie qu'une fois, et la durée.
   let partieVue = -1, partieComptee = -1, debut = maintenant();
   const envoyer = (x: number, z: number, force = false) => {
@@ -166,7 +168,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     if (ferme) return; ferme = true;
     // Classé : quitter un combat commencé et pas encore compté est un abandon (comme aux cartes).
     if (classe && partieVue >= 0 && partieVue !== partieComptee) { partieComptee = partieVue; compterClasse(false, 'abandon', maintenant() - debut, false, `${cleTapisDeux(code, partieVue)}-classe`); }
-    clearInterval(battement); window.removeEventListener('hashchange', partir);
+    clearInterval(battement); garde?.arreter(); window.removeEventListener('hashchange', partir);
     document.removeEventListener('visibilitychange', surVisibilite); window.removeEventListener('pagehide', seCacher); // F3
     if (hote) hote.quitter(); else invite!.quitter();
     for (let i = 0; i < 3; i++) envoyer(0, 0, true);
@@ -213,12 +215,15 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
 
   /** Les deux se voient : le tapis s'ouvre ; le compte à rebours part quand les deux écrans sont prêts. */
   function ouvrirTapis() {
+    clearInterval(battement); garde?.arreter(); // « Réessayer » (WBC-05) rouvre le tapis : l'ancien battement et l'ancienne garde s'arrêtent
     const adverse = hote ? hote.profilInvite! : invite!.profils[1], style = hote ? reglage : invite!.reglage!;
     const nomAdverse = adverse.nom && adverse.nom !== 'Toi' ? adverse.nom : classe ? 'Ton adversaire' : 'Ton ami'; // sans nom de coach, le jeu dit « Toi » : ce serait trompeur ici
     surTapis = true; S.tapisLigne = true; majAffichageMonde(); // le monde s'efface, comme pour un combat
     document.documentElement.classList.add('tl-ouvert');
     app.innerHTML = GABARIT_TAPIS.replace('<main class="tl"', '<main class="tl tl-jeu"');
     const page = app.querySelector<HTMLElement>('main.tl')!;
+    // WBC-05 : jamais sans sortie. « Retour » quitte la salle : avant le coup d'envoi, rien ne compte (resultatLigne).
+    garde = garderChargement(page, { retour: () => quitter(), reessayer: ouvrirTapis });
     // Pendant le chargement de la scène, la salle continue de se parler (sinon l'autre nous croirait parti).
     battement = window.setInterval(() => { if (hote) hote.avancer(maintenant(), { x: 0, z: 0, touches: [] }); envoyer(0, 0); }, 60);
     const meneur: MeneurLigne = {
@@ -259,7 +264,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     };
     void charger().then((m) => {
       if (ferme) return;
-      jeu = demarrerTapisLibre(page, {
+      try { jeu = demarrerTapisLibre(page, {
         ...tagLicence(), ligne: meneur, mode: style.mode, nom: nomAdverse, quitter: () => quitter(),
         scene: (c) => m.lancerTapisLibre(c, { joueur: profil.modele, ...(adverse.modele ? { adversaire: adverse.modele } : {}) }),
         ...(profil.celebration ? { celebration: profil.celebration } : {}),
@@ -272,7 +277,8 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
           return compterFin(code, partieVue, x.gagne, x.raison, maintenant() - debut, nomAdverse, info);
         },
       });
-    }, () => quitter('Le tapis n’a pas pu s’ouvrir. Réessaie.'));
+      } catch (erreur) { garde?.echec(erreur); } // la 3D refusée (WebGL) : le message au lieu d'un écran bloqué
+    }, (erreur) => garde?.echec(erreur, 'reseau'));
   }
 }
 
