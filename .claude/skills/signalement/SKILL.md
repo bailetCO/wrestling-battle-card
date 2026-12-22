@@ -8,14 +8,15 @@ description: Diagnostic des signalements envoyés depuis le jeu (bouton JARVIS) 
 Créé le 03/12/2026 à la demande de Corentin. Les signalements arrivent par le bouton JARVIS du jeu (page
 Support ou fenêtre de signalement).
 
-- **Ceux de l'administrateur** (Corentin) sont des consignes : ils sont traités automatiquement, publiés et
-  fusionnés, et apparaissent **en gras** dans la demande de publication.
+- **Ceux de l'administrateur** (Corentin) sont des consignes : ils sont corrigés automatiquement ; la fusion et la
+  publication passent chacune par leur carte (Corentin, 22/12/2026), et ils apparaissent **en gras** dans la demande de
+  publication.
 - **Ceux des joueurs** ne déclenchent rien tant que Corentin ne les a pas approuvés dans son tableau de bord.
   Une fois approuvés, ils reçoivent un diagnostic et un plan, qui attendent sa validation. S'il a choisi
   « Demander une correction à JARVIS » (`corriger: true`), la correction est faite directement (section 6b).
 
 **Passage automatique** (vérifié le 22/12/2026) : une routine cloud, « /signalement — relève silencieuse », passe
-4 fois par jour, à 8 h 07, 13 h 07, 18 h 07 et 22 h 07 (heure de Paris). Elle relève seulement les signalements et note
+4 fois par jour, à 8 h 07, 13 h 07, 18 h 07 et 22 h 07 heure de Paris (3 h 07, 8 h 07, 13 h 07 et 17 h 07 à Saint-Barth en hiver). Elle relève seulement les signalements et note
 une ligne dans le « Journal des signalements » : elle ne corrige rien. Le diagnostic complet se fait quand on lance /signalement.
 - Corentin voulait toutes les 30 minutes de 16 h à 4 h, mais le système impose au moins une heure entre deux
   lancements.
@@ -116,17 +117,23 @@ POST {"action": "question", "signalement": "<id>", "titre": "<court>",
    - Suivre les consignes des fonds et des grosses mises à jour.
 3. Fin d'étape : tests, construction, photos de l'écran modifié, commit en français. Le message de commit cite
    l'identifiant du signalement.
-4. **Publier et fusionner** avec `/publier`, sans redemander :
-   - la fusion se fait dès que les tests sont verts ;
-   - vérifier ensuite les mises en ligne (« Publier le jeu », et aussi « Mettre en ligne le serveur » si le
-     serveur a changé).
-5. Une fois la version en ligne, prévenir Corentin dans son jeu :
+4. **Demande de fusion, puis carte de fusion** avec `/publier` (Corentin, 22/12/2026 : la correction reste automatique,
+   la fusion passe par sa carte) :
+   - ouvrir la demande de fusion et attendre les tests verts ;
+   - poser la carte de fusion par une question dans le jeu, comme en 6b : titre « Correction prête », la version, le
+     commit et le lien, choix `["Fusionne pour moi (conseillé)", "Je fusionne moi-même", "Annule cette correction"]` ;
+   - après « Fusionne pour moi » : fusionner cette version seulement, puis vérifier la version de test (« Publier le
+     jeu », et aussi « Mettre en ligne le serveur » si le serveur a changé) ;
+   - la publication aux joueurs a sa propre carte (`/publier`, étape 10b).
+5. **« Corrigé » seulement après la publication du soir** (Corentin, 22/12/2026) : une fusion ne change que la version de
+   test ; les joueurs reçoivent la correction à la publication du soir (20 h Paris = 15 h Saint-Barth en hiver), avec le
+   serveur. Une fois cette publication vérifiée (la version des joueurs contient la correction), prévenir Corentin dans son jeu :
    - point issu d'une question :
      `POST {"action": "resultat", "id", "statut": "fait", "resultat": "<ce qui a changé>", "version": "0.x.y"}`
    - sinon :
      `POST {"action": "annonce", "signalement", "titre", "resultat", "version"}`
    - Son jeu lui affiche « ✅ … version 0.x.y » avec « Recharger le jeu ».
-6. Clore le signalement quand tous ses points sont en ligne :
+6. Clore le signalement quand tous ses points sont publiés aux joueurs (publication du soir vérifiée) :
    `POST {"id", "statut": "traite", "note": "Corrigé en 0.x.y, merci !"}`
 
 ## 6. Signalements des joueurs (seulement ceux approuvés par Corentin)
@@ -134,8 +141,9 @@ POST {"action": "question", "signalement": "<id>", "titre": "<court>",
 1. Passer le signalement « en-cours », avec la note « Merci, je regarde ça. ».
 2. Faire le diagnostic et le plan, puis **demander son accord par une question dans le jeu**. Par exemple :
    « J'applique ce plan ? », avec les choix « Oui, publie », « Oui, mais sans publier », « Non, refuser ».
-3. Avec son accord : corriger et publier (fusion seulement si sa réponse le dit). Puis statut « traite », avec
-   une note pour le joueur en français simple et poli, sans détail technique.
+3. Avec son accord : corriger et publier (fusion seulement si sa réponse le dit). Puis, **après la publication du soir
+   vérifiée** (pas seulement la version de test), statut « traite », avec une note pour le joueur en français simple et
+   poli, sans détail technique.
 4. Refus : statut « traite », note « Merci pour ton message ! Ce n'est pas prévu pour l'instant. ».
 
 ## 6b. Correction demandée par Corentin (champ `corriger: true`, 04/12/2026)
@@ -151,8 +159,8 @@ corriger **sans reposer la question du plan**, mais **pas pour fusionner**.
 4. Prévenir Corentin par une question dans le jeu (il reçoit aussi la notification sur son téléphone) :
    titre « Correction prête », question avec le lien de la demande de fusion et ce qui change, choix
    `["Fusionne pour moi (conseillé)", "Je fusionne moi-même", "Annule cette correction"]`.
-5. Au passage suivant : « Fusionne pour moi » → fusionner (tests verts, sans conflit), vérifier la mise en ligne,
-   puis statut « traite » avec une note polie pour le joueur. « Je fusionne moi-même » → ne rien faire de plus
+5. Au passage suivant : « Fusionne pour moi » → fusionner (tests verts, sans conflit), vérifier la version de test,
+   puis, après la publication du soir vérifiée, statut « traite » avec une note polie pour le joueur. « Je fusionne moi-même » → ne rien faire de plus
    (vérifier plus tard que c'est fusionné, puis « traite »). « Annule » → fermer la demande de fusion, statut
    « traite » avec la note « Merci pour ton message ! Ce n'est pas prévu pour l'instant. ».
 

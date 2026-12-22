@@ -29,6 +29,10 @@ Créée le 02/12/2026 à la demande de Corentin. But : que la session sache ce q
    qui a été demandé et fait. Résumer chacune en une ligne (titre, branche, état, ce qui attend Corentin).
    Limite : une discussion ouverte seulement sur l'ordinateur de Corentin n'est pas lisible d'ici, le dire.
    Ne jamais envoyer de message à une autre session sans l'accord de Corentin.
+3 bis. **Bibliothèque du Studio** (dépôt privé bailetCO/studio-commun ; sur le Mac `/Users/coco/Projects/studio-commun`,
+   `git -C /Users/coco/Projects/studio-commun pull -q`) : lire `decisions/en-attente.md` (ce qui attend Corentin), les
+   nouvelles lignes de `decisions/`, le registre `missions/README.md` et les passations récentes de `passations/`. Plus
+   tard : l'écran « Aujourd'hui » de l'app JARVIS. Une session du cloud sans ce dépôt ne le lit pas : le dire.
 4. **Journal de JARVIS** (https://claude.ai/artifact/CKmiRuzp9CBKuTD4aphnPh, outils Claude Docs) : le relire
    (lecture `sinceRev` si un repère existe), relever ce qui a changé (file de validation, mission, consignes).
    Ajouter une ligne datée au Journal des actions : « /MAJ : … ». Ne jamais réécrire ce que Corentin y a mis.
