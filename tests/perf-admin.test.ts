@@ -48,16 +48,22 @@ describe('Compteur de performances : l’interrupteur', () => {
 
 describe('Compteur de performances : branché dans le combat du Tapis Libre', () => {
   const jeu = readFileSync(new URL('../src/page/tapis-libre/jeu.ts', import.meta.url), 'utf8');
-  it('éteint pour tous (null) sauf si compteurAllume()', () => {
-    assert.match(jeu, /const perf = compteurAllume\(\) \? \{ m: mesureNeuve\(\)/);
+  it('éteint pour tous (null) sauf si compteurAllume(), ou pour la séquence de mesure (lot F2.2b, réservée à la porte ouverte)', () => {
+    assert.match(jeu, /const perfNeuf = \(\) => \(\{ m: mesureNeuve\(\)/);
+    assert.match(jeu, /let perf = compteurAllume\(\) \? perfNeuf\(\) : null;/);
+    // Ailleurs, le compteur ne s'allume que dans la séquence de mesure, et elle ne part que par la porte de l'administrateur.
+    assert.equal((jeu.match(/perf = perfNeuf\(\)/g) ?? []).length, 1);
+    assert.match(jeu, /function mesurer\(\) \{[\s\S]{0,300}if \(!perf\) perf = perfNeuf\(\);/);
+    assert.match(jeu, /const diag = diagnosticPermis\(\) \? \{ texte: \(base: BaseDiagnostic\) => texteDuCombat\(base\), \.\.\.\(o\.ligne \? \{\} : \{ mesurer: \(\) => mesurer\(\) \}\) \} : undefined;/);
   });
   it('l’écart brut est lu AVANT le plafond de 0,1 s', () => {
     assert.match(jeu, /brut = maintenant - dernier, dt = Math\.min\(0\.1, brut \/ 1000\)/);
   });
   it('seulement le combat qui se joue : ni accueil, ni pause, ni onglet caché ; à deux, ni attente ni compte à rebours', () => {
     assert.match(jeu, /const compter = \(o\.ligne \? phaseLigneVue === 'combat' : page\.dataset\.etape === 'combat' && !enPause\) && !document\.hidden;/);
-    assert.match(jeu, /if \(compter\) noterImage\(perf\.m, maintenant, brut, \{[^}]*\}, !o\.ligne\)/);
-    assert.match(jeu, /else oublierProchaine\(perf\.m\)/);
+    assert.match(jeu, /const calcul = \{ regles: tRegles - maintenant, scene: tScene - tRegles, ecran: performance\.now\(\) - tScene \};/);
+    assert.match(jeu, /if \(compter\) \{ noterImage\(perf\.m, maintenant, brut, calcul, !o\.ligne\); if \(suivi\) noterTranche\(suivi, maintenant, brut, calcul\); \}/);
+    assert.match(jeu, /else \{ oublierProchaine\(perf\.m\); if \(suivi && suivi\.courante >= 0\) oublierProchaine\(suivi\.mesures\[suivi\.courante\]\); \}/);
   });
   it('la 3D ne compte que pendant les images mesurées, et tout repart de zéro à chaque combat (relecture)', () => {
     assert.match(jeu, /noter3D\(compter\)/);

@@ -42,6 +42,8 @@ export interface DiagnosticPause {
   /** L'interrupteur du compteur (gardé sur ce téléphone). */
   allume: () => boolean;
   regler: (oui: boolean) => void;
+  /** Lance la séquence de mesure de 90 s (lot F2.2b) : la Pause se ferme, la séquence part. Absent : pas de bouton. */
+  mesurer?: () => void;
 }
 
 let ouverte: { el: HTMLElement; o: OptionsPause } | null = null;
@@ -141,6 +143,7 @@ function dessinerDiagnostic(el: HTMLElement, o: OptionsPause, seuls: boolean): v
   el.innerHTML = `<div class="pt-pause-panneau pt-diagnostic">${haut({ mode: D.titre }, D.phrase)}
     <button type="button" class="pt-gros clair" data-diag="interrupteur" aria-pressed="${d.allume()}">${echap(d.allume() ? D.allume : D.eteint)}</button>
     <p>${echap(D.effet)}</p>
+    ${d.mesurer ? `<button type="button" class="pt-gros contour" data-diag="mesurer">${echap(D.mesurer)}</button><p>${echap(D.mesurerPhrase)}</p>` : ''}
     <textarea class="pt-diag-texte" readonly rows="8" aria-label="${echap(D.titre)}">${echap(texte)}</textarea>
     <button type="button" class="pt-gros vif" data-diag="copier">${echap(D.copier)}</button>
     ${partage ? `<button type="button" class="pt-gros contour" data-diag="partager">${echap(D.partager)}</button>` : ''}
@@ -153,6 +156,8 @@ function dessinerDiagnostic(el: HTMLElement, o: OptionsPause, seuls: boolean): v
     jouer('clic');
     void copierTexte(texte).then((ok) => { etat.textContent = ok ? D.copie : D.refuse; if (!ok) { zone.focus(); zone.select(); } });
   });
+  // La séquence de mesure : la Pause se ferme sans « Reprendre » (la séquence remet elle-même le combat en route).
+  el.querySelector('[data-diag="mesurer"]')?.addEventListener('click', () => { jouer('clic'); const m = d.mesurer!; fermerPause(false); m(); });
   el.querySelector('[data-diag="partager"]')?.addEventListener('click', () => { jouer('clic'); void navigator.share({ text: texte }).catch(() => undefined); });
   // Toucher le texte le sélectionne en entier (le repli quand la copie est refusée).
   zone.addEventListener('focus', () => zone.select());

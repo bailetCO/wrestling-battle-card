@@ -15,7 +15,7 @@ export const baseDiagnostic = (): BaseDiagnostic => ({
 });
 
 /** La page « Diagnostic » de la Pause pour ce combat, ou rien (porte fermée : le combat n'en fournit pas). */
-export function diagnosticPause(d?: { texte: (base: BaseDiagnostic) => string }): DiagnosticPause | undefined {
+export function diagnosticPause(d?: { texte: (base: BaseDiagnostic) => string; mesurer?: () => void }): DiagnosticPause | undefined {
   if (!d) return undefined;
-  return { texte: () => d.texte(baseDiagnostic()), allume: interrupteurAllume, regler: reglerCompteur };
+  return { texte: () => d.texte(baseDiagnostic()), allume: interrupteurAllume, regler: reglerCompteur, ...(d.mesurer ? { mesurer: d.mesurer } : {}) };
 }

@@ -43,6 +43,8 @@ import { ecranHall, quitterHall } from './hall';
 import { annoncerBeta2 } from './beta2';
 import { REGLES, adresseDuRetour, baseApres, retourAuHall, type Base } from '../../moteur';
 import { depuisHall, oublierDepuisHall } from '../retour-hall';
+import { mesureDemandee } from '../perf-admin';
+import { ouvrirTapisLibre } from './tapis-libre';
 
 // ---------- Navigation ----------
 
@@ -60,6 +62,9 @@ export function route() {
   // Combat lancé, carte pas encore choisie (01/12/2026) : on reste sur le choix (seul « Abandonner » fait sortir).
   if (S.engage) return S.engage.rendu();
   arreterChrono();
+  // ?mesure (lot F2.2b, 22/12/2026) : la séquence de mesure de 90 s, tout de suite, sans compte ni menus ; seulement pour
+  // l'administrateur ou sur l'adresse locale du Mac (src/page/perf-admin.ts). « Quitter le tapis » ramène au menu.
+  if (mesureDemandee()) return ouvrirTapisLibre('libre', undefined, () => { location.hash = '#menu'; }, undefined, { mesure: true });
   const h = location.hash;
   quitterMondeSiBesoin(h); // monde ouvert : la 3D ne s'arrête que pour un combat, ou si le joueur n'y est pas entré
   if (doitChoisirDepart()) return ecranBienvenue(); // appareil neuf : nouveau joueur ou compte existant

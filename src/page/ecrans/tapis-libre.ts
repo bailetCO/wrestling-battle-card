@@ -39,7 +39,7 @@ export interface AdversaireTapis { modele: string; nom: string; niveau: number; 
  * `reglages` : ceux de l'écran Entraînement, et le combat part sans la carte d'accueil).
  */
 export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis, retour?: () => void, guideDirect?: OptionsTapis['guideDirect'],
-  reglages?: Pick<OptionsTapis, 'niveau' | 'niveauReflexe' | 'expert' | 'sol' | 'direct' | 'periodesS' | 'aideSignal'>): void {
+  reglages?: Pick<OptionsTapis, 'niveau' | 'niveauReflexe' | 'expert' | 'sol' | 'direct' | 'periodesS' | 'aideSignal' | 'mesure'>): void {
   enCours?.arreter();
   S.tapisLigne = true; // le monde s'efface, comme pour un combat (ecrans/monde.ts)
   majAffichageMonde();

@@ -3914,6 +3914,50 @@ export const REGLES = {
         { nom: 'Niveau 2', attaque: 1.1, defense: 1.08, elan: 1.2, attaqueS: [2.8, 4.8], prepare: 0.5, sol: 0.55, distanceM: 1.8 },
         { nom: 'Niveau 3', attaque: 1.35, defense: 1.3, elan: 1.05, attaqueS: [2.2, 4], prepare: 0.7, sol: 0.75, distanceM: 1.7 },
       ],
+      // La séquence officielle de mesure (Corentin, 22/12/2026, lot F2.2 ; src/moteur/tapis-libre-mesure.ts) : `dureeS` secondes de
+      // lutte libre par pas de `pasS`, les deux lutteurs pilotés par le script, toujours identiques, pour mesurer la fluidité avant et
+      // après une correction (WBC-04). Neuf tranches (`tranches`), notées chacune de 1 à 5 par le directeur créatif. Les instants
+      // ci-dessous sont comptés depuis le début de leur tranche. `hasard` : le tirage rendu à chaque fois (0 : tout ce qui est tenté
+      // réussit, comme dans le premier combat guidé). `gain` : le joystick pousse de `gain` par mètre d'écart avec le point visé.
+      mesure: {
+        dureeS: 90, pasS: 1 / 60, hasard: 0, gain: 3,
+        tranches: [
+          { id: 'garde', nom: 'Garde', debutS: 0, finS: 10 },
+          { id: 'marche', nom: 'Marche et recul', debutS: 10, finS: 20 },
+          { id: 'cercle', nom: 'Déplacements circulaires', debutS: 20, finS: 30 },
+          { id: 'feintes', nom: 'Réactivité et feintes', debutS: 30, finS: 40 },
+          { id: 'double-jambe', nom: 'Double jambe', debutS: 40, finS: 50 },
+          { id: 'simple-jambe', nom: 'Simple jambe', debutS: 50, finS: 60 },
+          { id: 'tour-de-hanche', nom: 'Tour de hanche', debutS: 60, finS: 70 },
+          { id: 'sprawl-contre', nom: 'Sprawl et contre', debutS: 70, finS: 80 },
+          { id: 'sol', nom: 'Passage au sol', debutS: 80, finS: 90 },
+        ],
+        // Marche et recul : à `avanceS`, le lutteur 0 avance de `ecartM` vers l'autre, qui recule d'autant ; à `reculS`, les deux
+        // reviennent à leur place. Joystick au plus `joystick` : une marche, pas une course.
+        marche: { avanceS: 1, reculS: 5, ecartM: 1.5, joystick: 0.35 },
+        // Les déplacements circulaires : de `debutS` à `finS`, `tours` tours autour du centre du tapis, chacun à `rayonM` du centre
+        // (2 m entre eux : la distance de garde). Joystick au plus `joystick`.
+        cercle: { debutS: 0.8, finS: 8.8, tours: 1, rayonM: 1, joystick: 0.6 },
+        // Les feintes (Pré-action de loin) : l'instant de celle du lutteur 0, puis de celle du lutteur 1.
+        feintes: [1.5, 5.5],
+        // Les prises, par tranche : qui attaque, quelle prise, et d'où (la distance entre les bassins où son bouton donne cette prise :
+        // double jambe jusqu'à `boutons.doubleM`, simple jambe au-delà). À `departS`, l'attaquant s'y place (joystick au plus
+        // `joystick`) et lance la prise une fois à `presM` près. La simple jambe est dans `contres` : le sprawl peut la contrer.
+        attaques: {
+          'double-jambe': { qui: 0, prise: 'double-jambe', distanceM: 1.45 },
+          'simple-jambe': { qui: 1, prise: 'simple-jambe', distanceM: 1.9 },
+          'tour-de-hanche': { qui: 0, prise: 'tour-de-hanche', distanceM: 1.4 },
+          'sprawl-contre': { qui: 1, prise: 'simple-jambe', distanceM: 1.9 },
+        } as Record<string, { qui: 0 | 1; prise: string; distanceM: number }>,
+        departS: 0, presM: 0.05, joystick: 1,
+        // Le sol amené par ces prises : l'arbitre relève les lutteurs après `arbitreS` secondes (au lieu de `sol.maxS`), pour que la
+        // prise, le sol et le retour au centre tiennent dans leur tranche de 10 s.
+        arbitre: ['double-jambe', 'simple-jambe', 'tour-de-hanche'] as readonly string[], arbitreS: 1.2,
+        // Le sprawl du défenseur part à cette part de l'élan de la simple jambe (après 1 − `defense.orPart` : c'est un contre).
+        sprawlPart: 0.8,
+        // Passage au sol : à partir de cet instant, le lutteur 0 (dessus) touche dès que le curseur est dans son doré.
+        retournementS: 0.3,
+      },
     },
     // La sensation d'impact (lot 0, étape 3 ; src/moteur/impact.ts ; mêmes repères que le pack d'impact de l'arène,
     // orEmail.impact, et que combatChrono.ecran.impact) : à chaque instant fort d'un clip (`instants`, en secondes de
@@ -5373,6 +5417,11 @@ export const REGLES = {
         allume: 'Compteur : allumé', eteint: 'Compteur : éteint', effet: 'Change au prochain combat.',
         copier: 'Copier le diagnostic', copie: 'Copié : colle-le dans la discussion.', refuse: 'Copie refusée : touche le texte, sélectionne tout et copie-le.',
         partager: 'Partager', eteintTexte: 'Compteur éteint : allume-le ci-dessus, puis lance un combat.',
+        // La séquence de mesure (lot F2.2b, 22/12/2026) : 90 s de jeu identiques à chaque passage (src/moteur/tapis-libre-mesure.ts).
+        // `mesureJeu` : {reel} devient le temps réel en secondes.
+        mesurer: 'Lancer la séquence de mesure (90 s)', mesurerPhrase: 'Les deux lutteurs suivent un script : ne touche à rien pendant 90 s.',
+        mesureFin: 'Mesure terminée', mesureSur: 'Séquence de mesure', mesureJeu: '90 s de jeu en {reel} s réelles.',
+        mesureCopier: 'Pause › Réglages › Diagnostic : « Copier le diagnostic ».',
       },
     },
   },

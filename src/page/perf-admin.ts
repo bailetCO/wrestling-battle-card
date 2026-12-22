@@ -41,6 +41,16 @@ export function compteurAllume(): boolean {
   return allume;
 }
 
+/** ?mesure (lot F2.2b, 22/12/2026) : la séquence de mesure de 90 s s'ouvre tout de suite, sans passer par les menus (pour les
+ *  mesures de Claude sur le Mac). Lu UNE fois, au chargement ; seulement si la porte est ouverte (administrateur, ou adresse
+ *  locale du Mac). Un joueur qui tape ?mesure n'y gagne rien. */
+let mesureVoulue = typeof location !== 'undefined' && new URLSearchParams(location.search).has('mesure');
+export function mesureDemandee(): boolean {
+  const oui = mesureVoulue && diagnosticPermis();
+  mesureVoulue = false;
+  return oui;
+}
+
 /** Allume ou éteint le compteur sur ce téléphone (sans effet si la porte est fermée). */
 export function reglerCompteur(oui: boolean): void {
   if (!diagnosticPermis()) return;

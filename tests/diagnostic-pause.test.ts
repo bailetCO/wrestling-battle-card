@@ -23,10 +23,14 @@ describe('Diagnostic : branché dans la Pause et dans le combat', () => {
   it('la Pause ne montre « Diagnostic » que si le mode en fournit un', () => {
     assert.match(pause, /\$\{o\.diagnostic \? `<button type="button" data-pause="diagnostic">/);
   });
-  it('la page Diagnostic reste DANS la Pause : elle ne la ferme jamais', () => {
+  it('la page Diagnostic reste DANS la Pause : elle ne la ferme jamais (sauf « Lancer la séquence de mesure », qui part)', () => {
     const corps = pause.slice(pause.indexOf('function dessinerDiagnostic'), pause.indexOf('/** Le mode repart quand'));
     assert.ok(corps.length > 100);
-    assert.doesNotMatch(corps, /fermerPause/);
+    // Lot F2.2b : le seul toucher qui ferme la Pause est celui qui lance la séquence (sans « Reprendre » : elle remet le combat en route).
+    const mesurer = corps.match(/^.*data-diag="mesurer"\]'\)\?\.addEventListener.*$/m);
+    assert.ok(mesurer, 'le bouton de la séquence');
+    assert.match(mesurer[0], /fermerPause\(false\); m\(\);/);
+    assert.doesNotMatch(corps.replace(mesurer[0], ''), /fermerPause/);
     assert.match(corps, /const d = o\.diagnostic!, D = T\.diagnostic, texte = d\.texte\(\)/, 'texte préparé avant le toucher (Safari)');
     assert.match(corps, /copierTexte\(texte\)/);
   });
