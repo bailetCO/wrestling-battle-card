@@ -2226,3 +2226,20 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   tant qu'un autre est posé (d'où surAppui) ; des seuils de saccade pile sur 33/50 ms dépendent de l'arrondi de l'horloge.
 - Corentin a validé le pilote du Studio WBC (diaporama https://claude.ai/artifact/3dFAQhP33TpdVAhLCNWEMK, fait avec ChatGPT).
 - Passation complète : `docs/studio/PASSATION-RECUPERATION.md`.
+
+### 22/12/2026 — Studio WBC, phase 1 (fondation) : bibliothèque commune, tri du Mac, rangement (branche claude/dev-local)
+- Dépôt privé **bailetCO/studio-commun** créé avec l'accord de Corentin : annuaire, méthodes, missions, décisions (celles des
+  21-22/12, datées), passations, protocoles (garde-fous, fiche de mission et grille de fluidité de ChatGPT reprises telles
+  quelles), fiche de la mission WBC-F2. Le dépôt « studio » existant est celui des réseaux (chef d'orchestre) : rien à voir.
+- Tri du Mac (disque à 93 %), avec l'accord de Corentin lot par lot : installateurs, Android Studio de 2020 et les jeux à la
+  Corbeille (≈ 21 Go, il la vide lui-même) ; cache npm vidé ; 32 Go de vidéos rangés dans iCloud Drive › « Vidéos du Mac »
+  (anciens emplacements notés dans le dossier). Deezer (11 Go) et iMovie (22 Go) : pas à pas donné à Corentin. Aucune sauvegarde
+  Time Machine : prévue début janvier. Photos : taille inconnue (dossier protégé), sans doute le plus gros.
+- Rangement : /relais avait trois copies (dépôt, compte du Mac, plugin claude.ai), deux chargées ensemble ; un seul texte
+  désormais (dépôt = compte = studio-commun), le plugin en double est à retirer par Corentin. Fréquences vérifiées dans les
+  routines cloud : JARVIS – Relais une fois par jour (≈ 14 h), relève silencieuse des signalements 4 fois par jour ; textes de
+  /relais, /signalement et /promptcheck (17 fonds) corrigés. Archivées (jamais supprimées) : « Cloner le dépôt studio-watw »,
+  « Partenaires · Pack Partenaire ». L'ancien « Openspace · Régisseur » (cloud) est à archiver par Corentin.
+- Appris : la grille de ChatGPT découpe les 90 s en 9 tranches de 10 s (garde, marche, cercles, feintes, double jambe, simple
+  jambe, tour de hanche, sprawl et contre, sol) : la séquence de mesure F2.2 suit exactement ces tranches. Les routines cloud se
+  lisent avec RemoteTrigger (list), pas avec les tâches planifiées locales (aucune sur ce Mac).
