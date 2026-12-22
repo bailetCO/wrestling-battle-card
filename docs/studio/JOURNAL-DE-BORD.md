@@ -2324,3 +2324,33 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   tourne en temps réel ; avec SwiftShader (rendu logiciel), 0,2 image/s, inutilisable. Premier essai complet sur le serveur de
   développement (toutes les prises chargées) : 60 i/s en régime normal, mais une saccade de 1,2 à 2,4 s au premier usage de
   chaque prise (garde, feintes, double et simple jambe), à surveiller dans la mesure « avant » (F2.3).
+
+### 22-23/12/2026 (nuit) — Relais de nuit : lot F (F5, F4, F3, F2 bis), pièces du Studio, réunions ChatGPT (branche claude/lot-f-nuit-d323fc)
+- Contexte : Corentin dort ; il a demandé de finir les corrections du lot F et la conception du Studio pilote avec ChatGPT, puis un
+  compte rendu en diaporama (Claude) et en motion design avec voix (ChatGPT, abonnement). La discussion d'avant avait atteint sa
+  limite de mémoire : relais par une nouvelle discussion, dans son propre worktree, coupé de claude/lot-f-suite (WBC-04 et
+  mesures). Carnet minute par minute : studio-commun, passations/nuit-2026-12-22.md.
+- Fait : F5 (code de salle faux : l'invité cherche la salle, « Salle introuvable » après 12 s, comme au Tapis), F4 (l'abandon en
+  classé aux cartes ne coûtait jamais de points : −7 enfin compté, une seule fois ; marque « combat commencé » gardée à la
+  reconnexion ; sortie d'une salle reprise = abandon annoncé), F3 (Tapis à deux : l'invité qui cache l'appli envoie « joystick
+  lâché », sa commande ne vaut que 0,3 s, l'hôte qui revient reprend sans bond). Chaque fois : test qui échoue d'abord, tests
+  voisins, relecture adverse par un assistant. Les détails de règle sportive restent des QCM (studio-commun,
+  passations/qcm-jeu-matin-2026-12-23.md).
+- F2 bis (WBC-06, commit 605205df) : les à-coups de 40 à 100 ms au premier usage d'une prise venaient des RÈGLES (place des deux
+  lutteurs calculée en direct au début et à la fin de chaque scène), pas de la 3D : 57 instants calculés d'avance dans
+  src/moteur/bassins-cuits.ts (outil : npx tsx outils/clips/cuire.ts --bassins ; un test dit si la table n'est plus à jour).
+  Combat identique au bit près (journal, score 10-2, places) ; hors navigateur, la séquence de 90 s passe de 4,5 s de calcul à
+  52 ms. Le gel d'≈ 0,7 s au départ n'en vient pas : à tracer à part.
+- ChatGPT (réunion F2) : WBC-04 validé techniquement sur Mac, note visuelle 4 → 7,3/10, demande de validation sportive du
+  sprawl (vidéo « après », 01:20), critères pour le gel de départ (acceptable seulement pendant le chargement).
+- Appris :
+  - Une mesure de fluidité « avant correction » dépend énormément de la charge du Mac (4,4 i/s chargé, 10,8 au calme) : noter la
+    charge (`uptime`) avec chaque mesure et refaire un contrôle au calme avant d'annoncer un chiffre. On a dû corriger un
+    chiffre déjà donné à ChatGPT.
+  - Le navigateur intégré n'envoie que des fichiers de 10 Mo au plus : réduire une vidéo avec /Users/coco/Outils/ffmpeg/ffmpeg
+    (h264 à ≈ 560 kb/s : 90 s ≈ 7 Mo). Pour écrire un long message à ChatGPT sans risque d'envoi par Entrée : un événement
+    « coller » (paste) sur son éditeur, puis relire le texte avant « Envoyer ». Les fichiers .md se joignent aussi.
+  - Une relecture adverse trouve des défauts que les tests ne voient pas (F5 : un code collé coupé à 5 lettres avant le filtre) ;
+    et une première correction peut ne pas corriger le cas visé : le test l'a montré tout de suite.
+- Points fragiles : 0,3 s pour la commande de l'invité est à mesurer sur un vrai relais (pics de réseau > 0,2 s) ; la règle de
+  l'abandon d'un combat classé jamais repris attend Corentin ; le gel d'≈ 0,7 s du départ du combat n'est pas expliqué.
