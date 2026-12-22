@@ -50,7 +50,7 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
 ## Grosses mises à jour (Corentin, 02/12/2026)
 - Quand beaucoup d'éléments changent : vérifier la cohérence des dialogues et des quêtes, qu'aucun élément ne manque
   d'illustration (sinon, prompt ChatGPT à demander à Corentin), et surtout mettre à jour les slides du Kit
-  communication WBC et des annonces (skill /publier, étape 4c). Même consigne transmise à JARVIS (son journal).
+  communication WBC et des annonces (skill /publier, étape 4c). Même consigne transmise à la Direction du Studio (studio-commun).
 
 ## Prompts d'images à générer (Corentin, 05/12/2026)
 - Tout prompt ChatGPT que Corentin doit générer (illustrations, cartes, icônes, fonds…) lui est proposé sous forme
@@ -69,7 +69,9 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
 ## Mises à jour (publication du soir)
 - Une fusion sur main ne change que la version de test (…/wrestling-battle-card/test/, réservée au compte
   administrateur). Les joueurs reçoivent la dernière version validée dans le tableau de bord, chaque soir à
-  20 h (heure de Paris), ou tout de suite avec « Publier maintenant ». Rien de validé = rien de publié.
+  20 h Paris (15 h Saint-Barth en hiver), ou tout de suite avec « Publier maintenant ». Rien de validé = rien de publié.
+- Deux cartes séparées (22/12/2026) : une carte de fusion, puis une carte de publication, chacune avec sa version (/publier).
+  Studio Jeu : 0 crédit par défaut, chaque dépense passe par une carte qui donne son prix.
 - Après une fusion, vérifier la version de test (son version.json), pas la version des joueurs.
 - Le serveur (Cloud Functions, règles Firestore) suit la version des joueurs : une nouveauté qui a besoin
   du serveur ne marche dans la version de test qu'après la publication du soir. Le signaler à Corentin.
@@ -77,18 +79,19 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
   récente) : garder ce comportement (collection.ts, garderInconnus, et son test).
 
 ## Journal de bord du studio (Corentin, 10/12/2026)
-- `docs/studio/JOURNAL-DE-BORD.md` : l'identité du studio (Studio Cocoach ; WBC Studio pour les illustrations), nos façons
+- `docs/studio/JOURNAL-DE-BORD.md` : l'identité du studio (Studio Cocoach = marque ; « WBC Studio » = crédit des illustrations), nos façons
   de travailler, les compétences acquises, les erreurs et leurs réparations, les points fragiles, les voies d'amélioration
   et les idées. À lire en arrivant dans une discussion, après ce fichier.
 - Y ajoute une entrée datée (on n'efface pas, on corrige en ajoutant) la discussion qui apprend quelque chose ou se
-  trompe, et celle qui termine une grosse étape importante. JARVIS relit.
+  trompe, et celle qui termine une grosse étape importante. La Direction du Studio relit à son passage du soir (22/12/2026).
 - À la fin de chaque gros lot : préparer pour Corentin une « séance iPhone » de 10 minutes (liste courte de points à
   toucher du doigt sur un vrai téléphone).
 
 ## Économie de jetons (Corentin, 10/12/2026)
-- Une nouvelle discussion par gros lot. En arrivant : ce fichier, puis `docs/studio/JOURNAL-DE-BORD.md`. Les gros
+- Une nouvelle discussion par gros lot. En arrivant : ce fichier, `docs/studio/JOURNAL-DE-BORD.md`, et pour le Studio WBC
+  `A-LIRE-EN-ARRIVANT.md` du dépôt privé studio-commun (noms, règles, décisions, missions). Les gros
   documents (`CAHIER_DES_CHARGES.md`, `docs/monde-ouvert/archives/`) ne s'ouvrent pas en entier : on y cherche un mot.
-- Agents : 2 à la fois au plus, sur Sonnet pour le travail mécanique (documents, textes, tests).
+- Agents : 2 à la fois au plus (+ relecture en lecture seule pour un travail de nuit), sur Sonnet pour le travail mécanique.
 - Vérifications ciblées pendant le travail ; le passage complet (tous les tests, robot, aperçu) une fois, en fin de lot.
 - Réponses courtes ; un bilan détaillé seulement en fin de lot.
 - Contrôle hebdomadaire du compte : skill `/optimisation`.
