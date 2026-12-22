@@ -154,21 +154,8 @@ et on l'ajoute à l'écran d'accueil). Pour l'App Store et Google Play :
   - classement par âge. Attention aux joueurs de moins de 15 ans et aux photos.
 - **Une relecture d'Apple** de quelques jours à chaque nouvelle version. Notre publication du soir resterait possible
   pour le contenu, mais les grosses mises à jour de l'application passeraient par Apple.
-- **Qui vend le jeu ? (Corentin, 18/12/2026)** : choix retenu, une **micro-entreprise** au nom de Corentin (ce n'est pas une
-  société : un entrepreneur individuel, sans capital). Pistes écartées ou de secours : un éditeur extérieur qui publie et
-  reverse une part (contrat de cession de droits à faire relire par un avocat), un compte Apple de particulier (vendre
-  régulièrement reste une activité professionnelle), les coopératives et le portage (aucun trouvé à Saint-Barthélemy).
-  - À Saint-Barthélemy : inscription à la CEM, contribution forfaitaire annuelle des entreprises (environ 300 à 350 €
-    par an, à confirmer, avant le 31 mars), cotisations sociales à la CPS sur le chiffre d'affaires (taux à confirmer),
-    pas de TVA locale.
-  - **Corentin réside à Saint-Barthélemy depuis moins de 5 ans** : il n'y est pas encore domicilié fiscalement, donc
-    l'impôt sur le revenu français s'applique à ses revenus (micro-entreprise : à voir le versement libératoire ou le
-    barème). À vérifier avec la CEM, la CPS et un comptable.
-  - Montage conseillé : la micro-entreprise ; les ventes dans l'application passent par Apple et Google, qui encaissent
-    et gèrent les taxes des acheteurs ; sur le site, une plateforme qui vend à notre place (Paddle, Xsolla…) plutôt
-    que Stripe seul, pour ne pas gérer la TVA des acheteurs européens. Ensuite : SIRET, adresse et mentions dans les
-    mentions légales et les CGV (`A_FAIRE.md`), puis Stripe ou la plateforme en mode réel.
-  - Suivi : discussion « Micro-entreprise WBC » (créée le 18/12/2026).
+- **Qui vend le jeu ?** Décidé par Corentin le 18/12/2026. Les détails (statut, démarches, impôts, montage) sont dans son
+  dépôt privé, pas dans ce dépôt public (retirés le 22/12/2026 à sa demande).
 - Conseil : en faire un lot à part quand la bêta est stable, en commençant par Google Play (plus simple), puis l'App
   Store.
 
