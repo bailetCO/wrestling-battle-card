@@ -3943,6 +3943,10 @@ export const REGLES = {
         { nom: 'Niveau 2', attaque: 1.1, defense: 1.08, elan: 1.2, attaqueS: [2.8, 4.8], prepare: 0.5, sol: 0.55, distanceM: 1.8 },
         { nom: 'Niveau 3', attaque: 1.35, defense: 1.3, elan: 1.05, attaqueS: [2.2, 4], prepare: 0.7, sol: 0.75, distanceM: 1.7 },
       ],
+      // J11 (Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend aussi les 19 prises (≈ 300 Ko), pour
+      // qu'aucune n'arrive en plein combat ; au plus `prisesMaxS` secondes de plus (un réseau lent n'empêche jamais de jouer : les
+      // prises manquantes continuent d'arriver en fond, comme avant).
+      chargement: { prisesMaxS: 4 },
       // La séquence officielle de mesure (Corentin, 22/12/2026, lot F2.2 ; src/moteur/tapis-libre-mesure.ts) : `dureeS` secondes de
       // lutte libre par pas de `pasS`, les deux lutteurs pilotés par le script, toujours identiques, pour mesurer la fluidité avant et
       // après une correction (WBC-04). Neuf tranches (`tranches`), notées chacune de 1 à 5 par le directeur créatif. Les instants

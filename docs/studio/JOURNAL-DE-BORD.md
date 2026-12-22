@@ -642,3 +642,5 @@ sur `main`. La fusion de `monde-ouvert` (son code) reste une mission à part.
   téléphones. Réparation de fond : celui qui fait tourner les règles (l'hôte) décide COMMENT le combat a fini et l'envoie
   (`finPar`), une seule règle sans affichage en tire le résultat des deux côtés. À retenir pour tout jeu en ligne : un seul
   arbitre pour le motif de fin, jamais deux devinettes.
+- Étape 3 (J11) : « Le tapis se déroule… » attend aussi les 19 prises, au plus 4 s de plus (`chargement.prisesMaxS`). En
+  développement, les prises viennent des sources : l'attente réelle ne se voit que sur la version construite (passage de fin de lot).

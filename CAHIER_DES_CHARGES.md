@@ -3418,6 +3418,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     **Sans à-coup au premier usage d'une prise** (WBC-06, 22/12/2026) : les places des deux lutteurs au début et à la fin de chaque
     scène (57 instants) sont calculées à l'avance (`src/moteur/bassins-cuits.ts`, `npx tsx outils/clips/cuire.ts --bassins`) au lieu
     de l'être pendant le combat ; les secondes des scènes des pré-actions sont dans `preparer.<id>.scene`. Le combat ne change pas.
+    **Les 19 prises avant le combat** (J11, Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend les deux
+    gardes puis aussi les 19 prises (2 gardes, le pivot, 7 attaques, le sprawl, 3 poussées, 3 victoires, 2 défaites ; ≈ 300 Ko),
+    pour qu'aucune n'arrive en plein combat, **au plus 4 s de plus** (`REGLES.combat3d.tapisLibre.chargement.prisesMaxS`) ; au-delà,
+    le combat s'ouvre et les prises manquantes continuent d'arriver en fond. Dans tous les modes (seul, à deux, mesure).
   - **Le Tapis Libre à deux, en ligne** (Corentin, QCM du 19/12/2026 ; étape 1 : le moteur, sans écran ; règles :
     `src/moteur/tapis-libre-ligne.ts`, chiffres : `REGLES.combat3d.tapisLibre.ligne`, tests : `tests/tapis-libre-ligne.test.ts`).
     - **Qui fait quoi.** Le téléphone qui crée la salle (l'hôte) fait tourner les règles du Tapis Libre et tire seul le hasard.

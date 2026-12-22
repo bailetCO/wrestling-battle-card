@@ -17,6 +17,7 @@ import { sonsDe } from '../../moteur/tapis-libre-sons';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
 import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
 import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
+import { auPlus } from './attente';
 import { surAppui } from '../appui-fiable';
 import { compteurAllume, diagnosticPermis } from '../perf-admin';
 import type { BaseDiagnostic } from '../diagnostic-pause';
@@ -739,7 +740,10 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     surAppui(bEtape, () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
   }
   if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
-  void scene.prets().then(ouvrir, ouvrir);
+  // J11 (Corentin, 22/12/2026) : « Le tapis se déroule… » attend aussi les 19 prises (aucune n'arrive en plein combat), au plus
+  // `prisesMaxS` de plus ; au-delà, le combat s'ouvre et les prises manquantes continuent d'arriver en fond.
+  const prisesMax = REGLES.combat3d.tapisLibre.chargement.prisesMaxS * 1000;
+  void scene.prets().then(() => auPlus(scene.toutCharge?.() ?? Promise.resolve(), prisesMax)).then(ouvrir, ouvrir);
   // Pour les essais (robot, captures) : l'état du combat et la scène.
   Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, ...(diagnosticPermis() ? { mesurer, mesure: () => ({ enCours: !!seqMesure, t: seqMesure?.t ?? null, tranche: seqMesure?.tranche ?? null, texte: suivi ?? suiviFini ? texteTranches(TRANCHES_MESURE, (suivi ?? suiviFini)!, performance.now()) : null }) } : {}), hasard: (h: () => number) => { hasard = h; } } });
   return {
