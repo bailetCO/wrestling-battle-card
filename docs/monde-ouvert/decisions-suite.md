@@ -137,7 +137,7 @@ Source : `docs/monde-ouvert/archives/decisions-suite-du-2026-12-10-au-2026-12-22
 - Un skin = le personnage entier, tête comprise (11/12 ; l. 766), ce qui remplace « le joueur garde sa tête » (l. 320)
 - Le joueur est l'aventurier ou l'aventurière (« Lutteur / Lutteuse »), plus le corps de Cocoach, qui reste un skin et un personnage du monde ; l'aventurière de plage corrigée est validée (12/12 ; l. 1140-1142)
 - La tenue suit l'aventure du Hall : SBH (tout l'archipel actuel) maillot de bain, USA sport, Japan base ; la carte d'un lieu = son lieu de plein air ; une tenue « générale » reste à générer (12/12 ; l. 1143-1146, 1154-1156, 1197)
-- Casier « Mes tenues » : il reprend la main ; Sport et Beach choisis s'imposent partout, « tenue d'aventure » = la tenue suit le monde (17/12 ; l. 1195-1196) (à vérifier)
+- Casier « Mes tenues » : il reprend la main ; Sport et Beach choisis s'imposent partout, « tenue d'aventure » = la tenue suit le monde (17/12 ; l. 1195-1196) ; confirmé par Corentin le 22/12 : « Oui, partout » (D4, voir en bas)
 - Micka : modèle livré, rangé en réserve pour son skin seulement, pas de personnage du monde (12/12 ; l. 1151)
 
 ### Personnages 3D et animations
@@ -160,7 +160,7 @@ Source : `docs/monde-ouvert/archives/decisions-suite-du-2026-12-10-au-2026-12-22
 - Avis de recherche : niveaux du monde et expérience comme les autres combats du monde ; le tapis « Mon équipe » du monde ouvre l'équipe du monde (10/12 ; l. 33-34)
 
 ### Combat 3D au chrono (mis de côté le 11/12, à garder pour un futur combat 3D)
-- Constat de Corentin : le combat 3D au chrono n'atteindra jamais le niveau visuel voulu avec nos outils ; il reste de côté sur la branche `claude/combat-3d-review-u1noi9` (11/12 ; l. 1002) (à vérifier)
+- Constat de Corentin : le combat 3D au chrono n'atteindra jamais le niveau visuel voulu avec nos outils ; il reste de côté sur la branche `claude/combat-3d-review-u1noi9` (11/12 ; l. 1002) ; confirmé le 22/12 : il reste de côté, les combats principaux du monde se jouent en Tapis Libre (D1, voir en bas)
 - Règles décidées : 3 périodes de 45 s réelles (chrono affiché 3 min en accéléré, il tourne tout le temps) ; recharge par point de coût 0,5 s verte, 0,75 s orange, 1 s rouge ; toutes les actions peuvent être lancées et seule l'action qui réussit se joue ; sortie du cercle = 1 point pour l'autre et retour au centre ; passivité : 15 s sans attaquer ou 3 échanges de suite = 1 point (10-11/12 ; l. 154, 178-191, 222-227) (à vérifier)
 - Réglages décidés : poussé de 0,4 m par point marqué ; déplacement 2 m/s, accélération 3 m/s ; fenêtre de réponse 2,5 s (2 s de très près) ; durée des scènes × 0,72 ; Second souffle et Lutte voulus sur le tapis ; durée d'environ 1 minute gardée ; facile laissé vers 75 %, expert plus dur gardé (11/12 ; l. 220, 257, 287-289, 774-780, 973, 994) (à vérifier)
 - Ordinateur sur le tapis : déplacement selon son style ET son niveau ; il souffle en zone rouge (jamais le facile) ; le facile ne fait pas attention au bord, le fort et l'expert y poussent le joueur (11/12 ; l. 211-217) (à vérifier)
@@ -170,7 +170,7 @@ Source : `docs/monde-ouvert/archives/decisions-suite-du-2026-12-10-au-2026-12-22
 
 ### Carte USA et New York
 - Manhattan entier, stylisé ; « Tour des Champions universitaires » sans nom ni logo de marque, à Midtown, trois modes au choix dans le hall ; tous les bâtiments de l'Île principale, Compétition et Sociale, même sauvegarde, sans ponts à gardiens (10/12 ; l. 117)
-- Taille et arrivée à Battery Park validées ; Broadway tracée ; trottinette électrique (bouton rond en ville, 17 m/s) ; ouverture du guichet USA aux joueurs : décision de Corentin après la séance iPhone (10/12 ; l. 120, 122, 130) (à vérifier)
+- Taille et arrivée à Battery Park validées ; Broadway tracée ; trottinette électrique (bouton rond en ville, 17 m/s) ; ouverture du guichet USA aux joueurs : décision de Corentin après la séance iPhone (10/12 ; l. 120, 122, 130) ; confirmé le 22/12 : après la séance iPhone, avec le Kit communication, à une publication du soir (D3, voir en bas)
 - Tour : 4e épreuve « grande montée » de 250 étages ; les lutteurs des maisons, chacun une fois par semaine ; récompense or et parfois un objet ; chiffres de l'étage 200 (« normal, carte de niveau 3 », environ 29 % pour un expert) à confirmer (10/12 ; l. 138-145) (à vérifier)
 - La chambre de l'étage 100 est une pièce à visiter, pas seulement une prime (contenu choisi par Claude, à confirmer) (10/12 ; l. 331-335) (à vérifier)
 - Plan « B + C » retenu : B = moitié moins d'immeubles (170) ; C = ville des cinq arènes (un quartier, une arène et un champion chacun) ; champions inventés, ordre libre mais la force monte (le 1er battu est facile, le 5e difficile) ; les arènes ouvrent la grande montée ; métro gratuit (10/12 ; l. 424-436)
@@ -183,16 +183,23 @@ Source : `docs/monde-ouvert/archives/decisions-suite-du-2026-12-10-au-2026-12-22
 ### Mondes qui s'ouvrent, grande aventure et histoire guidée
 - Grande aventure validée : passeport et tampons puis Mondial ; mystère Cocoach à SBH ; destinations SBH, USA (lutte au sol), Japon (sumo, lutte féminine), Russie (MMA), Afrique (sable, eau, compagnon animal) ; ordre imposé, visite libre payante (500 pièces l'aller-retour, 300 le trajet simple) ; un véhicule par destination ; chute dans l'eau = un point ; référence `vision-grande-aventure.md` (11/12 ; l. 744)
 - Chaque monde s'ouvre l'un après l'autre à la moitié de l'histoire du précédent (guichet du Hall ET onglet de la Collection) ; Darius explique comment rejoindre, puis ramène au Hall ; avant la fin de SBH, visite seulement et pas de visite libre ; les phrases de Darius de la visite guidée de New York conviennent (12-16/12 ; l. 1123-1132, 1187)
-- Le mi-parcours s'ouvre aussi par la mission 9 (appel de Darius) et la fin de Saint-Barth est la mission du champion, plus l'Île des Lutteurs (16/12 ; l. 1189-1190), ce qui remplace « 5 lutteurs battus » (l. 1130) (à vérifier)
+- Le mi-parcours s'ouvre aussi par la mission 9 (appel de Darius) et la fin de Saint-Barth est la mission du champion, plus l'Île des Lutteurs (16/12 ; l. 1189-1190), ce qui remplace « 5 lutteurs battus » (l. 1130) ; corrigé le 22/12 : « Les deux », la mission du champion ET battre les 5 lutteurs de l'Île des Lutteurs (D2, voir en bas)
 - Histoire guidée et parcours WATW : une mission principale, 3 secondaires au plus, puis le tour du monde de WATW ; champion du Sénégal : Roky ; proposition dans `histoire-guidee.md` (12/12 ; l. 1177) (à vérifier)
 - Lancement de la bêta 2.0 pour les joueurs : le jeu s'ouvre sur le monde ouvert, pour tous ; le joueur existant garde cartes, pièces, objets, club et classement, mais l'histoire et l'avancée du monde repartent du début (l'ancienne avancée est mise de côté, pas effacée) ; nouveau joueur directement dans le monde ; chemin : version de test, essai iPhone, validation dans le tableau de bord (13/12 ; l. 1178-1186)
 
 ### Style visuel du monde, îles et décors
 - Nouveau style (couleurs chaudes, ombres douces, mer vivante, décors peints) validé après essai sur iPhone (59-60 images/s) puis appliqué à tout le monde ouvert (archipel, New York, intérieurs et meubles) : par défaut, avec un réglage pour revenir au style simple (10/12 ; l. 358, 387-388)
-- Essai « Tokyo » (Asakusa) : format paysage validé, bouton VUE (caméra basse ou celle du jeu) ; suite décidée : finir Tokyo d'abord (poser les 18 décors, corriger les défauts, juger avant d'aller plus loin) ; carte USA mise en pause (10/12 ; l. 339, 363-364) (à vérifier)
+- Essai « Tokyo » (Asakusa) : format paysage validé, bouton VUE (caméra basse ou celle du jeu) ; suite décidée : finir Tokyo d'abord (poser les 18 décors, corriger les défauts, juger avant d'aller plus loin) ; carte USA mise en pause (10/12 ; l. 339, 363-364) ; confirmé le 22/12 : « À finir », poser les 18 décors puis Corentin juge (D5, voir en bas)
 - Île principale plus fournie (125 éléments de décor) et bâtiments jamais cachés par un décor (règle « vue dégagée ») ; île non agrandie (11/12 ; l. 565-571)
 - Détails du sol (herbes, fleurs, coquillages, palmes, galets, bois flotté, buissons) : seuls les buissons se contournent, le reste se marche ; « Le sol me plaît, je valide » ; bordures de chemin gardées telles quelles ; décor fourni et sol étendus aux autres îles (Sable : peu d'herbe, pas de fleurs), New York inchangé (11/12 ; l. 578, 599-602)
 - Haut de l'écran : « Laisser comme ça » pour l'aperçu coupé du message de la montre (58 lettres) (10/12 ; l. 326)
 
 ### Méthode de travail
 - Consigne d'autonomie : « commence à mettre en place les choses […] je veux que tu sois autonome et que tu me fasses un bilan une fois que le plus gros a été fait » (10/12 ; l. 10-11)
+
+### Réponses de Corentin du 22/12/2026 (séance 4, vers 13 h heure de Saint-Barth ; studio-commun, décisions n° 43 à 47)
+- D1 · Combat du monde : « j'aimerais que les combat principaux sot en mode tapis libre puis les autres mode sont intégrer par des petits défis ou missions secondaire ». Nouvelle direction : les combats principaux du monde ouvert se jouent en Tapis Libre ; les autres modes deviennent des petits défis ou des missions secondaires. Le combat 3D au chrono reste de côté sur sa branche (22/12 ; n° 43)
+- D2 · Fin de Saint-Barth : « Les deux » : la mission du champion ET battre les 5 lutteurs de l'Île des Lutteurs (22/12 ; n° 44)
+- D3 · Guichet USA : « Après séance iPhone » : il s'ouvre aux joueurs après la séance iPhone de Corentin, avec le Kit communication, à une publication du soir ; il reste fermé d'ici là (22/12 ; n° 45)
+- D4 · Casier des tenues : « Oui, partout » : Sport et Beach choisis s'imposent partout ; « tenue d'aventure » = la tenue suit le monde. Le code existe sur la branche `monde-ouvert` (commit `46fcc457`), pas encore dans main (22/12 ; n° 46)
+- D5 · Essai « Tokyo » : « À finir » : poser les 18 décors, puis Corentin juge (22/12 ; n° 47)
