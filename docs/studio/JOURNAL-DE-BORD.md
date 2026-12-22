@@ -2198,3 +2198,15 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Pour la suite : la clé API Meshy est rangée dans l'environnement (1 100 crédits/mois, `api.meshy.ai`) ; un nouveau
   personnage 3D se fait par l'API Meshy puis `outils/squelette-meshy/convertir.py` (voir l'entrée du 14/12 soir).
 - Rien en attente de Corentin. Discussion archivée.
+
+### 22/12/2026 — Récupération du projet, lot F (fiabilité) et plan du Studio WBC (branche claude/dev-local)
+- Copie de travail propre `/Users/coco/Projects/wbc-dev` (worktree, branche claude/dev-local, partie de main 0.137.2) : le clone
+  d'origine restait sur la branche d'images generations-chrome (0.107 + 573 commits d'images).
+- Fait, non encore fusionné : joystick qui ne reste plus bloqué (WBC-01, reproduit 0-4 puis 8/8 gestes sur iPhone), écran
+  « Connexion… » qui n'est plus une impasse, pause au second doigt (F1), compteur de performances administrateur et diagnostic
+  copiable dans la Pause (F2.1a-d). Chaque lot relu par une équipe d'assistants : de vrais défauts trouvés à chaque fois.
+- Appris : le navigateur intégré de l'app tourne à ~1 image/s quand la discussion n'est pas à l'écran (mesurer avec Playwright) ;
+  le serveur de dev ne montre pas WBC-04 (il charge les sources) ; Safari iPhone n'envoie pas de « click » pour un second doigt
+  tant qu'un autre est posé (d'où surAppui) ; des seuils de saccade pile sur 33/50 ms dépendent de l'arrondi de l'horloge.
+- Corentin a validé le pilote du Studio WBC (diaporama https://claude.ai/artifact/3dFAQhP33TpdVAhLCNWEMK, fait avec ChatGPT).
+- Passation complète : `docs/studio/PASSATION-RECUPERATION.md`.
