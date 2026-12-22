@@ -1,0 +1,8 @@
+body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #1d4f96 0%, #0a2250 55%, #061433 100%); color: #fff; font-family: 'Roboto Condensed', Arial, sans-serif; }
+.fp { display: flex; flex-direction: column; gap: 24px; padding: 16px; }
+.fp-cartes { display: flex; flex-wrap: wrap; gap: 14px; }
+.fp-carte { width: 220px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.fp-carte > :first-child { width: 220px; }
+.fp-carte small { font: 800 13px/1 'Roboto Condensed', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #f6d27a; }
+.fp-modele { position: relative; width: 600px; height: 800px; border-radius: 18px; overflow: hidden; }
+.fp-charge { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; }
