@@ -16,6 +16,7 @@ import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, saute
 import { sonsDe } from '../../moteur/tapis-libre-sons';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
 import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
+import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { jouer, sonFin, vibrer } from '../son';
 
@@ -189,12 +190,14 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   }
 
   // ---------- Le joystick et les boutons ----------
-  const manche = id('manche'), socle = id('socle'), pouce = id('pouce'), baton = { x: 0, y: 0, doigt: -1, ox: 0, oy: 0 }, RAYON = 46;
+  const manche = id('manche'), socle = id('socle'), pouce = id('pouce'), baton = mancheNeuf(), RAYON = 46, touches = new Set<string>();
   // Téléphone debout : la page est couchée d'un quart de tour (on joue toujours à l'horizontale, même si l'application ne tourne pas).
   let couche = false;
   function orienter() {
-    const L = document.body.clientWidth, H = document.body.clientHeight;
+    const L = document.body.clientWidth, H = document.body.clientHeight, avant = couche;
     couche = L < H && L <= 600; document.documentElement.classList.toggle('couche', couche);
+    // Le téléphone a vraiment tourné : l'ancien repère du doigt ne vaut plus (WBC-01). Une simple barre du navigateur qui bouge ne coupe rien.
+    if (couche !== avant) neutraliser();
     page.style.width = couche ? `${H}px` : ''; page.style.height = couche ? `${L}px` : ''; page.style.transform = couche ? `translateX(${L}px) rotate(90deg)` : '';
     // L'arc des huit boutons tient dans la hauteur de l'écran (sous les licences) : il rétrécit sur un écran bas, téléphone couché.
     const haut = couche ? L : H; page.style.setProperty('--echelle', String(Math.max(0.66, Math.min(1, (haut - 146) / 218))));
@@ -204,18 +207,26 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const lieu = (x: PointerEvent) => { const b = document.body.getBoundingClientRect(); return couche ? { x: x.clientY - b.top, y: document.body.clientWidth - (x.clientX - b.left) } : { x: x.clientX - b.left, y: x.clientY - b.top }; };
   /** Le centre du joystick, dans le repère de la page. */
   const centreSocle = () => { let l = socle.offsetWidth / 2, t = socle.offsetHeight / 2; for (let o: HTMLElement | null = socle; o && o !== page; o = o.offsetParent as HTMLElement | null) { l += o.offsetLeft; t += o.offsetTop; } return { x: l, y: t }; };
-  manche.addEventListener('pointerdown', (x) => { if (baton.doigt !== -1) return; x.preventDefault(); const p = lieu(x); baton.doigt = x.pointerId; baton.ox = p.x; baton.oy = p.y; baton.x = baton.y = 0; manche.setPointerCapture(x.pointerId);
+  // Le joystick (règles sans affichage : ./manche.ts, ticket WBC-01 du 21/12/2026). Un doigt qui se pose prend toujours la main,
+  // même si l'ancien n'a jamais été relâché ; tout doigt perdu (capture perdue, relâché ailleurs, appli cachée, pause) remet au neutre.
+  const dessiner = (d: { x: number; y: number } | null) => { if (d) pouce.style.transform = `translate(${d.x}px, ${d.y}px)`; };
+  function auNeutre() { pouce.style.transform = ''; socle.classList.remove('tenu'); }
+  manche.addEventListener('pointerdown', (x) => {
+    x.preventDefault();
     // Le joystick reste à sa place (Corentin, 18/12/2026) : le pouce part de son centre, où qu'il se pose.
-    const c = centreSocle(); baton.ox = c.x; baton.oy = c.y; bouger(p); socle.classList.add('tenu'); });
-  const bouger = (p: { x: number; y: number }) => {
-    let dx = p.x - baton.ox, dy = p.y - baton.oy; const d = Math.hypot(dx, dy);
-    if (d > RAYON) { dx *= RAYON / d; dy *= RAYON / d; }
-    baton.x = dx / RAYON; baton.y = -dy / RAYON; pouce.style.transform = `translate(${dx}px, ${dy}px)`;
-  };
-  manche.addEventListener('pointermove', (x) => { if (x.pointerId === baton.doigt) bouger(lieu(x)); });
-  const lacher = (x: PointerEvent) => { if (x.pointerId !== baton.doigt) return; baton.doigt = -1; baton.x = baton.y = 0; pouce.style.transform = ''; socle.classList.remove('tenu'); };
-  manche.addEventListener('pointerup', lacher); manche.addEventListener('pointercancel', lacher);
-  const touches = new Set<string>();
+    dessiner(poser(baton, x.pointerId, centreSocle(), lieu(x), RAYON)); socle.classList.add('tenu');
+    try { manche.setPointerCapture(x.pointerId); } catch { /* capture refusée : les écoutes de la fenêtre prennent le relais */ }
+  });
+  manche.addEventListener('pointermove', (x) => dessiner(deplacer(baton, x.pointerId, lieu(x), RAYON)));
+  const lacherDoigt = (x: PointerEvent) => { if (lacher(baton, x.pointerId)) auNeutre(); };
+  manche.addEventListener('pointerup', lacherDoigt); manche.addEventListener('pointercancel', lacherDoigt);
+  manche.addEventListener('lostpointercapture', lacherDoigt as EventListener);
+  // Relâché hors du joystick sans capture : la fenêtre l'entend quand même.
+  ecouter(window, 'pointerup', lacherDoigt); ecouter(window, 'pointercancel', lacherDoigt);
+  /** Tout au neutre : joystick et touches du clavier tenues (appli cachée, fenêtre quittée, pause, téléphone tourné). */
+  function neutraliser() { neutre(baton); auNeutre(); touches.clear(); }
+  ecouter(document, 'visibilitychange', () => { if (document.hidden) neutraliser(); });
+  ecouter(window, 'blur', neutraliser); ecouter(window, 'pagehide', neutraliser);
   const CLAVIER: Record<string, Bouton> = { k: 'jambes', l: 'projection', j: 'preparer' }, CLAVIER_EXPERT: Record<string, string> = { u: 'sprawl', i: 'post' };
   // Style Réflexe : K impact 2 jambes, O single leg, P contrôle jambe, L hanché, J matraquage, H feinte, U sprawl, I contrôle nuque.
   const CLAVIER_R: Record<string, BoutonReflexe> = { k: 'impact', o: 'single', p: 'jambe', l: 'hanche', j: 'matraquage', h: 'feinte', u: 'sprawl', i: 'nuque' };
@@ -550,6 +561,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const repartir = () => { enPause = false; dernier = performance.now(); };
   const montrerReglesPause = () => { reglesDe(e.mode); regles.showModal(); };
   id('pause').addEventListener('click', () => {
+    neutraliser(); // une direction tenue avant la pause ne repart pas toute seule à la reprise (WBC-01)
     // À deux, pas de pause : le combat continue ; la fenêtre propose les règles et de quitter.
     if (o.ligne) { o.pause?.({ reprendre: () => undefined, regles: montrerReglesPause, recommencer: () => undefined }); return; }
     enPause = true;
