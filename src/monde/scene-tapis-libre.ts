@@ -17,6 +17,9 @@ const C = REGLES.combat3d.tapisLibre, FIN = REGLES.combatBD.hologramme.fin;
 export interface PointEcran { x: number; y: number }
 export interface TapisLance {
   prets: () => Promise<void>;
+  /** Toutes les prises ont fini de se charger (réussies ou en échec), après `prets` (lot F2.2b : la séquence de mesure lancée
+   *  par ?mesure les attend). Facultatif, comme `mesures`. */
+  toutCharge?: () => Promise<void>;
   /** Montre le combat à cet instant, et dessine. `dt` : les secondes écoulées depuis la dernière image. */
   montrer: (e: EtatTapis, dt: number) => void;
   /** Un éclat sur un lutteur : or (réussi), rouge (raté ou subi), bleu (bloqué). */
@@ -403,8 +406,11 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   const dessin = { ms: 0, n: 0 };
 
   const charger = [...GARDES, 'garde-tourner', ...Object.keys(C.attaques), 'sprawl', 'poussee-bas', 'poussee-bras', 'poussee-repousser', ...VICTOIRES, ...DEFAITES];
+  // Toutes les prises en arrière-plan, après les gardes ; `toutCharge` attend leur fin (réussie ou non : WBC-04).
+  let tout: Promise<unknown> = new Promise(() => undefined);
   return {
-    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...GARDES.map(prechargerPrise)]).then(() => { for (const c of charger) void prechargerPrise(c); }),
+    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...GARDES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled(charger.map(prechargerPrise)); }),
+    toutCharge: () => tout.then(() => undefined),
     montrer: image,
     effet: (qui, ton) => { if (TONS[ton] === undefined) return; const x = eclats[qui]; x.depuis = heure; x.couleur = TONS[ton]; (x.anneau.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); },
     briller: (qui) => { brille = qui; },

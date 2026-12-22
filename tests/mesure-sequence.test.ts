@@ -2,7 +2,7 @@
 // 90 s de JEU ; si l'appareil peine, elle prend plus de 90 s réelles, et le bilan dit dans quelle tranche.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { entrerTranche, finirSuivi, noterTranche, reelTotal, reelTranche, suiviNeuf, texteTranches, type TrancheVue } from '../src/page/mesure-sequence';
+import { entrerTranche, finirSuivi, gelerTranche, noterTranche, oublierTranche, reelTotal, reelTranche, suiviNeuf, texteTranches, type TrancheVue } from '../src/page/mesure-sequence';
 
 const TRANCHES: TrancheVue[] = [{ nom: 'Garde', debutS: 0, finS: 10 }, { nom: 'Double jambe', debutS: 10, finS: 20 }, { nom: 'Passage au sol', debutS: 20, finS: 30 }];
 
@@ -42,7 +42,7 @@ describe('Séquence de mesure : le bilan par tranche', () => {
     noterTranche(s, 220, 20); // après la fin
     assert.equal(s.mesures[0].n, 1);
     assert.equal(s.finMs, 200);
-    assert.equal(reelTranche(s, 0), 0.1);
+    assert.equal(reelTranche(s, 0), 0.02); // l'écart de la seule image comptée
   });
 
   it('pas finie : le bilan le dit, et une tranche sautée ou sans image aussi', () => {
@@ -52,9 +52,23 @@ describe('Séquence de mesure : le bilan par tranche', () => {
     const texte = texteTranches(TRANCHES, s, 1000);
     assert.match(texte, /\(30 s de jeu\) : pas finie/);
     assert.match(texte, /10–20 s · Double jambe : aucune image/);
-    assert.equal(reelTranche(s, 0), 1); // jusqu'au début de la tranche suivante vue
-    assert.equal(reelTranche(s, 2), null);
+    assert.equal(Math.round(reelTranche(s, 0)! * 1000) / 1000, 1);
+    assert.equal(reelTranche(s, 1), null); // jamais atteinte
+    assert.equal(reelTranche(s, 2), 0); // atteinte, mais aucune image encore
     assert.equal(reelTotal(s), null);
+  });
+
+  it('relecture : la Pause, l’onglet caché, l’écran verrouillé ne comptent pas ; l’arrêt doré non plus', () => {
+    const s = suiviNeuf(1);
+    let t = 0;
+    entrerTranche(s, 0, t); t = jouer(s, t, 5, 60);
+    // 30 s d'écran verrouillé : aucune image, puis la première image du retour (son écart contient l'absence) est oubliée.
+    t += 30000; oublierTranche(s); noterTranche(s, t, 30000);
+    t = jouer(s, t, 5, 60);
+    gelerTranche(s, 160); // l'arrêt doré d'une projection : 0,16 s figées exprès
+    finirSuivi(s, t);
+    assert.equal(Math.round(reelTotal(s)! * 100) / 100, 9.84); // 10 s d'images, moins les 0,16 s figées
+    assert.match(texteTranches([{ nom: 'Garde', debutS: 0, finS: 10 }], s, t), /10 s de jeu en 9\.8 s réelles \(×0\.98\)/);
   });
 
   it('une tranche hors de la liste est ignorée', () => {

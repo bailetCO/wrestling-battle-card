@@ -34,6 +34,10 @@ describe('Diagnostic : branché dans la Pause et dans le combat', () => {
     assert.match(corps, /const d = o\.diagnostic!, D = T\.diagnostic, texte = d\.texte\(\)/, 'texte préparé avant le toucher (Safari)');
     assert.match(corps, /copierTexte\(texte\)/);
   });
+  it('la fin de la séquence de mesure ouvre la Pause directement sur le Diagnostic (lot F2.2b)', () => {
+    assert.match(pause, /else if \(o\.surDiagnostic && o\.diagnostic\) dessinerDiagnostic\(el, o, false\); else dessinerAccueil\(el, o\);/);
+    assert.match(lire('ecrans/tapis-libre.ts'), /\.\.\.\(p\.surDiagnostic \? \{ surDiagnostic: true \} : \{\}\)/);
+  });
   it('le combat ne fournit un diagnostic que si la porte est ouverte, en solo comme à deux', () => {
     assert.match(jeu, /const diag = diagnosticPermis\(\) \?/);
     assert.equal((jeu.match(/\.\.\.\(diag \? \{ diagnostic: diag \} : \{\}\)/g) ?? []).length, 2);

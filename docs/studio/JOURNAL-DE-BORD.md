@@ -2311,3 +2311,16 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Appris : la grille de ChatGPT découpe les 90 s en 9 tranches de 10 s (garde, marche, cercles, feintes, double jambe, simple
   jambe, tour de hanche, sprawl et contre, sol) : la séquence de mesure F2.2 suit exactement ces tranches. Les routines cloud se
   lisent avec RemoteTrigger (list), pas avec les tâches planifiées locales (aucune sur ce Mac).
+
+### 22/12/2026 — Lot F2.2 : la séquence de mesure de 90 s (branche claude/dev-local)
+- Fait : 90 s de lutte libre écrites à l'avance (src/moteur/tapis-libre-mesure.ts), les deux lutteurs pilotés par le script,
+  identiques à chaque passage, sur les 9 tranches de 10 s de la grille de ChatGPT ; score final 10-2. Lancement par Pause ›
+  Réglages › Diagnostic ou par ?mesure (administrateur ou Mac) ; à la fin, la Pause s'ouvre seule sur le Diagnostic, avec le
+  bilan tranche par tranche. Corentin a validé l'arbitre qui relève plus tôt, seulement dans la séquence.
+- Relecture adverse : 9 défauts réels corrigés (bilan impossible à copier sur téléphone à la fin, temps réel qui comptait la
+  veille de l'écran et l'arrêt doré, ?mesure qui menait à l'écran Aventure, démarrait pendant le chargement et restait dans
+  l'adresse, compteur resté allumé, lancement par-dessus un classé, porte de ?mesure sans test).
+- Appris : Playwright sans fenêtre, réglages par défaut (`channel: 'chromium'`), passe par la carte graphique du Mac (Metal) et
+  tourne en temps réel ; avec SwiftShader (rendu logiciel), 0,2 image/s, inutilisable. Premier essai complet sur le serveur de
+  développement (toutes les prises chargées) : 60 i/s en régime normal, mais une saccade de 1,2 à 2,4 s au premier usage de
+  chaque prise (garde, feintes, double et simple jambe), à surveiller dans la mesure « avant » (F2.3).

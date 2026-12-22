@@ -35,6 +35,8 @@ export interface OptionsPause {
    *  Une page DANS la Pause (Réglages › Diagnostic), pas une fenêtre : elle tourne avec la Pause quand le téléphone est debout,
    *  et la toucher ne ferme pas la Pause. */
   diagnostic?: DiagnosticPause;
+  /** La Pause s'ouvre directement sur la page Diagnostic (lot F2.2b : la fin de la séquence de mesure, pour copier son bilan). */
+  surDiagnostic?: boolean;
 }
 export interface DiagnosticPause {
   /** Le texte à copier, calculé au moment où on l'affiche. */
@@ -77,7 +79,7 @@ export function ouvrirPause(o: OptionsPause, reglagesSeuls = false): void {
   document.addEventListener('keydown', clavier);
   // Toucher le voile, à côté du panneau : on reprend.
   el.addEventListener('click', (e) => { if (e.target === el) { jouer('clic'); fermerPause(true); } });
-  if (reglagesSeuls) dessinerReglages(el, o, true); else dessinerAccueil(el, o);
+  if (reglagesSeuls) dessinerReglages(el, o, true); else if (o.surDiagnostic && o.diagnostic) dessinerDiagnostic(el, o, false); else dessinerAccueil(el, o);
   jouer('pop');
 }
 

@@ -22,7 +22,7 @@ import { compteurAllume, diagnosticPermis } from '../perf-admin';
 import type { BaseDiagnostic } from '../diagnostic-pause';
 import { bilanImages, mesureNeuve, noterImage, oublierProchaine, texteDiagnostic } from '../mesure-images';
 import { avancerMesure, commandesMesure, etatMesure, hasardMesure, sequenceNeuve, TRANCHES_MESURE, type SequenceMesure } from '../../moteur/tapis-libre-mesure';
-import { entrerTranche, finirSuivi, noterTranche, reelTotal, suiviNeuf, texteTranches, type SuiviTranches } from '../mesure-sequence';
+import { entrerTranche, finirSuivi, gelerTranche, noterTranche, oublierTranche, reelTotal, suiviNeuf, texteTranches, type SuiviTranches } from '../mesure-sequence';
 import type { MesuresScene, TapisLance } from '../../monde/scene-tapis-libre';
 import { jouer, sonFin, vibrer } from '../son';
 
@@ -65,7 +65,7 @@ export interface OptionsTapis {
    * reçoit de quoi le reprendre, montrer les règles (le combat reste figé jusqu'à leur fermeture) et recommencer.
    */
   /** `diagnostic` : seulement pour l'administrateur (lot F2.1d) ; la page y ajoute la version et l'appareil. */
-  pause?: (p: { reprendre: () => void; regles: () => void; recommencer: () => void; diagnostic?: { texte: (base: BaseDiagnostic) => string } }) => void;
+  pause?: (p: { reprendre: () => void; regles: () => void; recommencer: () => void; diagnostic?: { texte: (base: BaseDiagnostic) => string; mesurer?: () => void }; surDiagnostic?: boolean }) => void;
   /**
    * Le premier lancement (17/12/2026) : l'entraînement guidé part tout de suite, sans la carte d'accueil, avec « Passer
    * l'étape » et « Passer le tuto » ; `court` : les phrases courtes de Cocoach ; `fini` : à la fin du guide (fini ou passé).
@@ -404,12 +404,16 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const zero3D = (): Ecart3D => ({ attente: 0, apresEchec: 0, ms: 0, rendusMs: 0, rendus: 0 });
   const perfNeuf = () => ({ m: mesureNeuve(), el: creerEncart(), prochain: 0, prec: null as MesuresScene | null, d3: zero3D() });
   // La séquence de mesure (lot F2.2b) l'allume pour elle-même, même éteint.
-  let perf = compteurAllume() ? perfNeuf() : null;
+  let perf = compteurAllume() ? perfNeuf() : null, perfDeMesure = false;
   function creerEncart(): HTMLElement {
     const d = document.createElement('div'); d.className = 'tl-perf'; d.setAttribute('aria-hidden', 'true'); page.append(d); return d;
   }
   /** Un nouveau combat (départ, essai d'une prise, nouvelle partie à deux) : la mesure repart de zéro. */
-  function perfRepartir() { if (!perf) return; perf.m = mesureNeuve(); perf.prec = null; perf.d3 = zero3D(); oublierProchaine(perf.m); }
+  function perfRepartir(pourMesure = false) {
+    // Le compteur allumé par la séquence de mesure (interrupteur éteint) s'éteint au combat suivant (relecture du 22/12/2026).
+    if (perfDeMesure && !pourMesure) { perf?.el.remove(); perf = null; perfDeMesure = false; }
+    if (!perf) return; perf.m = mesureNeuve(); perf.prec = null; perf.d3 = zero3D(); oublierProchaine(perf.m);
+  }
   /** Après une image : si elle est mesurée, ajoute ce que la 3D a fait depuis l'image mesurée d'avant. */
   function noter3D(compter: boolean) {
     if (!perf) return;
@@ -429,8 +433,10 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       + `<span>retards ${v(`${b.partRetard[0]} %`, b.partRetard[0] > 5)} · secours ${v(secours, secours > 0)} · prises KO ${v(ko, ko > 0)}</span>`;
   }
   /** Le diagnostic de la Pause (lot F2.1d) : seulement si la porte est ouverte ; le texte est calculé quand on ouvre la page. */
-  // La séquence de mesure (lot F2.2b) : seul ce téléphone-ci, en solo, peut la lancer depuis la Pause.
-  const diag = diagnosticPermis() ? { texte: (base: BaseDiagnostic) => texteDuCombat(base), ...(o.ligne ? {} : { mesurer: () => mesurer() }) } : undefined;
+  // La séquence de mesure (lot F2.2b) : seul ce téléphone-ci, en solo, et jamais par-dessus un combat qui compte (o.fin : classé,
+  // défi) ni le tutoriel du premier lancement : il serait abandonné sans le dire (relecture du 22/12/2026).
+  const mesurable = !o.ligne && !o.fin && !o.guideDirect;
+  const diag = diagnosticPermis() ? { texte: (base: BaseDiagnostic) => texteDuCombat(base), ...(mesurable ? { mesurer: () => mesurer() } : {}) } : undefined;
   function texteDuCombat(base: BaseDiagnostic): string {
     if (!perf) return `${REGLES.primeTime.pause.diagnostic.eteintTexte}\nVersion ${base.version} (${base.build}, ${base.canal}) · ${base.appareil}`;
     const s = scene.mesures?.(), maintenant = performance.now();
@@ -448,10 +454,10 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   // s'allume pour elle et note, tranche par tranche, les images et le temps réel (src/page/mesure-sequence.ts).
   let seqMesure: SequenceMesure | null = null, suivi: SuiviTranches | null = null, suiviFini: SuiviTranches | null = null;
   function mesurer() {
-    if (o.ligne) return;
+    if (!mesurable || !diagnosticPermis()) return;
     partie++; guide = null; ficheEssai = null; page.classList.remove('essai', 'guide', 'spectacle', 'cinema'); page.classList.add('tl-combat');
-    if (!perf) perf = perfNeuf();
-    perfRepartir();
+    if (!perf) { perf = perfNeuf(); perfDeMesure = true; }
+    perfRepartir(true); veiller(true);
     e = etatMesure(); seqMesure = sequenceNeuve(e); suivi = suiviNeuf(TRANCHES_MESURE.length); suiviFini = null;
     demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; dernier = performance.now(); compte.replaceChildren(); agir(0, ''); agir(1, ''); dire('');
     page.dataset.style = 'libre'; page.dataset.defense = 'auto'; dernierRebours = ''; id('nom-lui').textContent = 'Mesure'; scene.recommencer();
@@ -463,7 +469,28 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     finirSuivi(suivi, quand); suiviFini = suivi; suivi = null; seqMesure = null;
     const reel = reelTotal(suiviFini), M = REGLES.primeTime.pause.diagnostic;
     partie++; accueil(M.mesureFin, M.mesureSur, `${M.mesureJeu.replace('{reel}', reel === null ? '?' : String(Math.round(reel * 10) / 10).replace('.', ','))} ${M.mesureCopier}`);
+    // Sur la carte de fin, le bouton Pause est caché : la Pause s'ouvre seule, sur le Diagnostic, prête à copier (relecture).
+    if (o.pause && diag) { enPause = true; o.pause({ reprendre: repartir, regles: () => { montrerReglesPause(); regles.addEventListener('close', repartir, { once: true }); }, recommencer: () => { repartir(); partie++; accueil(); }, diagnostic: diag, surDiagnostic: true }); }
   }
+  /** ?mesure : la séquence attend que le jeu ait fini de s'ouvrir (l'écran de chargement, toutes les prises), pour que ses
+   *  premières tranches se comparent à une séquence lancée depuis la Pause (relecture du 22/12/2026). Au plus `attenteMaxS`. */
+  function attendreMesure() {
+    const p = partie, A = REGLES.combat3d.tapisLibre.mesure.ouverture, M = REGLES.primeTime.pause.diagnostic;
+    accueil(M.mesureSur, '', M.mesureAttente);
+    const ecranOuvert = new Promise<void>((ok) => { const voir = () => (document.getElementById('chargement') ? setTimeout(voir, A.pasMs) : ok()); voir(); });
+    const plafond = new Promise<void>((ok) => setTimeout(ok, A.attenteMaxS * 1000));
+    void Promise.race([Promise.all([ecranOuvert, scene.toutCharge?.() ?? Promise.resolve()]), plafond])
+      .then(() => new Promise((ok) => setTimeout(ok, A.calmeMs)))
+      .then(() => { if (p === partie && !fini && page.dataset.etape === 'accueil') mesurer(); });
+  }
+  /** L'écran reste allumé pendant la séquence (sinon le téléphone se verrouille et la fige). Sans l'API : rien, sans erreur. */
+  let veille: { release: () => Promise<void> } | null = null;
+  function veiller(oui: boolean) {
+    if (!oui) { const v = veille; veille = null; void v?.release().catch(() => undefined); return; }
+    const n = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
+    void n.wakeLock?.request('screen').then((v) => { veille = v; }, () => undefined);
+  }
+
   let reste = 0, dernier = performance.now(), dernierRebours = '', placesAvant = [e.l[0].pos, e.l[1].pos];
   function image() {
     if (fini) return;
@@ -472,7 +499,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (cinema > 0 && !enPause) { cinema -= dt; if (cinema <= 0) page.classList.remove('cinema'); }
     // L'arrêt doré : le combat se fige un court instant ; la scène, elle, continue de dessiner ses effets.
     if (o.ligne) { if (gel > 0) gel -= dt; imageLigne(dt); } // à deux : le combat ne s'arrête jamais sur un seul téléphone
-    else if (gel > 0 && !enPause) gel -= dt;
+    else if (gel > 0 && !enPause) { gel -= dt; if (suivi) gelerTranche(suivi, dt * 1000); } // figé exprès : pas du retard
     else if (page.dataset.etape === 'combat' && !enPause) {
       reste += dt;
       while (reste >= PAS && e.phase !== 'fin') {
@@ -505,7 +532,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       const compter = (o.ligne ? phaseLigneVue === 'combat' : page.dataset.etape === 'combat' && !enPause) && !document.hidden;
       const calcul = { regles: tRegles - maintenant, scene: tScene - tRegles, ecran: performance.now() - tScene };
       if (compter) { noterImage(perf.m, maintenant, brut, calcul, !o.ligne); if (suivi) noterTranche(suivi, maintenant, brut, calcul); }
-      else { oublierProchaine(perf.m); if (suivi && suivi.courante >= 0) oublierProchaine(suivi.mesures[suivi.courante]); }
+      else { oublierProchaine(perf.m); if (suivi) oublierTranche(suivi); }
       noter3D(compter);
       majEncart(maintenant);
     }
@@ -579,7 +606,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     bLancer.textContent = 'Lutter';
     // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
     boutonsAccueil();
-    guide = null; ficheEssai = null; seqMesure = null; suivi = null; page.classList.remove('guide', 'essai'); page.dataset.choix = mode; etape('accueil');
+    guide = null; ficheEssai = null; seqMesure = null; suivi = null; veiller(false); page.classList.remove('guide', 'essai'); page.dataset.choix = mode; etape('accueil');
   }
   function depart(entrainement: boolean) {
     ficheEssai = null; seqMesure = null; suivi = null; suiviFini = null; page.classList.remove('essai');
@@ -680,7 +707,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   menu.addEventListener('close', repartir);
   id('reprendre').addEventListener('click', () => menu.close()); id('regles-pause').addEventListener('click', montrerReglesPause);
   id('abandon').addEventListener('click', () => { menu.close(); partie++; accueil(); });
-  ecouter(document, 'visibilitychange', () => { dernier = performance.now(); if (perf) oublierProchaine(perf.m); });
+  ecouter(document, 'visibilitychange', () => { dernier = performance.now(); if (perf) oublierProchaine(perf.m); if (suivi) oublierTranche(suivi); });
   ecouter(window, 'contextmenu', (x: Event) => x.preventDefault());
 
   // Dans le jeu : « Retour » sur la carte, « Quitter le tapis » dans la pause.
@@ -699,7 +726,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (M.celebrationAdverse) scene.celebrer?.(1, M.celebrationAdverse);
     scene.recommencer(); etape('combat'); dire('Prêt ?', `On attend ${M.nomAdverse}`, '', 0); M.pret();
   }
-  const ouvrir = () => (o.ligne ? attendreLigne() : o.mesure ? mesurer() : o.guideDirect ? depart(true) : o.direct ? depart(false) : accueil());
+  const ouvrir = () => (o.ligne ? attendreLigne() : o.mesure ? attendreMesure() : o.guideDirect ? depart(true) : o.direct ? depart(false) : accueil());
   if (o.guideDirect) {
     const bEtape = id<HTMLButtonElement>('guide-etape');
     bEtape.hidden = false; id('guide-passer').textContent = 'Passer le tuto';
@@ -708,14 +735,14 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
   void scene.prets().then(ouvrir, ouvrir);
   // Pour les essais (robot, captures) : l'état du combat et la scène.
-  Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, mesurer, mesure: () => ({ enCours: !!seqMesure, t: seqMesure?.t ?? null, tranche: seqMesure?.tranche ?? null, texte: suivi ?? suiviFini ? texteTranches(TRANCHES_MESURE, (suivi ?? suiviFini)!, performance.now()) : null }), hasard: (h: () => number) => { hasard = h; } } });
+  Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, ...(diagnosticPermis() ? { mesurer, mesure: () => ({ enCours: !!seqMesure, t: seqMesure?.t ?? null, tranche: seqMesure?.tranche ?? null, texte: suivi ?? suiviFini ? texteTranches(TRANCHES_MESURE, (suivi ?? suiviFini)!, performance.now()) : null }) } : {}), hasard: (h: () => number) => { hasard = h; } } });
   return {
     arreter: () => {
       if (fini) return; fini = true; partie++;
       cancelAnimationFrame(boucle);
       for (const [cible, type, f] of ecoutes) cible.removeEventListener(type, f);
       document.documentElement.classList.remove('couche');
-      scene.arreter();
+      scene.arreter(); veiller(false);
     },
   };
 }

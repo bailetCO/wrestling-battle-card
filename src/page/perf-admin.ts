@@ -44,11 +44,21 @@ export function compteurAllume(): boolean {
 /** ?mesure (lot F2.2b, 22/12/2026) : la séquence de mesure de 90 s s'ouvre tout de suite, sans passer par les menus (pour les
  *  mesures de Claude sur le Mac). Lu UNE fois, au chargement ; seulement si la porte est ouverte (administrateur, ou adresse
  *  locale du Mac). Un joueur qui tape ?mesure n'y gagne rien. */
-let mesureVoulue = typeof location !== 'undefined' && new URLSearchParams(location.search).has('mesure');
+export const veutMesure = (recherche: string): boolean => { try { return new URLSearchParams(recherche).has('mesure'); } catch { return false; } };
+/** La porte de ?mesure : demandée ET porte ouverte (sinon rien, et la demande est oubliée). */
+export const mesureOuverte = (demandee: boolean, permis: boolean): boolean => demandee && permis;
+let mesureVoulue = typeof location !== 'undefined' && veutMesure(location.search);
 export function mesureDemandee(): boolean {
-  const oui = mesureVoulue && diagnosticPermis();
+  const oui = mesureOuverte(mesureVoulue, diagnosticPermis());
   mesureVoulue = false;
   return oui;
+}
+/** L'adresse sans ?mesure, avec #mesure (pour ne pas relancer la séquence au rechargement ; les autres paramètres restent). */
+export function adresseSansMesure(href: string): string {
+  const u = new URL(href);
+  u.searchParams.delete('mesure');
+  u.hash = 'mesure';
+  return `${u.pathname}${u.search}${u.hash}`;
 }
 
 /** Allume ou éteint le compteur sur ce téléphone (sans effet si la porte est fermée). */

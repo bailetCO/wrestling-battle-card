@@ -3921,6 +3921,9 @@ export const REGLES = {
       // réussit, comme dans le premier combat guidé). `gain` : le joystick pousse de `gain` par mètre d'écart avec le point visé.
       mesure: {
         dureeS: 90, pasS: 1 / 60, hasard: 0, gain: 3,
+        // Lancée par ?mesure (page, relecture du 22/12/2026) : elle attend la fin de l'écran de chargement et de toutes les prises
+        // (au plus `attenteMaxS`), regardés tous les `pasMs`, puis `calmeMs` de calme avant de partir.
+        ouverture: { attenteMaxS: 30, pasMs: 200, calmeMs: 1000 },
         tranches: [
           { id: 'garde', nom: 'Garde', debutS: 0, finS: 10 },
           { id: 'marche', nom: 'Marche et recul', debutS: 10, finS: 20 },
@@ -5419,9 +5422,10 @@ export const REGLES = {
         partager: 'Partager', eteintTexte: 'Compteur éteint : allume-le ci-dessus, puis lance un combat.',
         // La séquence de mesure (lot F2.2b, 22/12/2026) : 90 s de jeu identiques à chaque passage (src/moteur/tapis-libre-mesure.ts).
         // `mesureJeu` : {reel} devient le temps réel en secondes.
-        mesurer: 'Lancer la séquence de mesure (90 s)', mesurerPhrase: 'Les deux lutteurs suivent un script : ne touche à rien pendant 90 s.',
+        mesurer: 'Lancer la séquence de mesure (90 s)', mesurerPhrase: 'Les deux lutteurs suivent un script : tes doigts ne changent rien. Garde l’écran allumé pendant 90 s.',
         mesureFin: 'Mesure terminée', mesureSur: 'Séquence de mesure', mesureJeu: '90 s de jeu en {reel} s réelles.',
-        mesureCopier: 'Pause › Réglages › Diagnostic : « Copier le diagnostic ».',
+        mesureCopier: 'Le bilan est dans le diagnostic : « Copier le diagnostic ».',
+        mesureAttente: 'Elle part dès que le jeu a fini de se charger.',
       },
     },
   },
