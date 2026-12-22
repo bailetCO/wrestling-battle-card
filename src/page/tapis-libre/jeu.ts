@@ -17,6 +17,7 @@ import { sonsDe } from '../../moteur/tapis-libre-sons';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
 import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
 import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
+import { surAppui } from '../appui-fiable';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { jouer, sonFin, vibrer } from '../son';
 
@@ -265,7 +266,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   for (const b of gros) b.addEventListener('pointerdown', (x) => { x.preventDefault(); toucher(b.dataset.bouton as Bouton); });
   for (const b of defenses) b.addEventListener('pointerdown', (x) => { x.preventDefault(); appuyer(`g:${b.dataset.geste}`); });
   const bSol = id<HTMLButtonElement>('sol-bouton'), jauge = id('jauge'), jaugeZone = id('jauge-zone'), jaugeCurseur = id('jauge-curseur'), jaugeCoeur = id('jauge-coeur'), controle = id('controle'), compte = id('compte');
-  for (const b of page.querySelectorAll<HTMLButtonElement>('#position button')) b.addEventListener('click', () => appuyer(`g:choix-${b.dataset.position}`));
+  // Les choix au sol répondent aussi au second doigt (lot F1).
+  for (const b of page.querySelectorAll<HTMLButtonElement>('#position button')) surAppui(b, () => appuyer(`g:choix-${b.dataset.position}`));
   bSol.addEventListener('pointerdown', (x) => { x.preventDefault(); appuyer('g:sol'); });
 
   // ---------- L'écran ----------
@@ -556,12 +558,13 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   choix(id('defenses'), ['Automatique', 'À la main'], expert ? 1 : 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
   reglerDefense();
   bLancer.addEventListener('click', lancer); bEntrainer.addEventListener('click', () => depart(true));
-  id('guide-passer').addEventListener('click', () => { partie++; finGuide(); });
+  surAppui(id('guide-passer'), () => { partie++; finGuide(); }); // touché pendant le tutoriel, pouce sur le joystick (lot F1)
   const regles = id<HTMLDialogElement>('regles'), menu = id<HTMLDialogElement>('menu');
   id('ouvrir-regles').addEventListener('click', () => { montrerRegles(); regles.showModal(); }); id('fermer-regles').addEventListener('click', () => regles.close());
   const repartir = () => { enPause = false; dernier = performance.now(); };
   const montrerReglesPause = () => { reglesDe(e.mode); regles.showModal(); };
-  id('pause').addEventListener('click', () => {
+  // La pause répond au second doigt, pouce posé sur le joystick (lot F1 : Safari n'envoie pas de clic dans ce cas).
+  surAppui(id('pause'), () => {
     neutraliser(); // une direction tenue avant la pause ne repart pas toute seule à la reprise (WBC-01)
     // À deux, pas de pause : le combat continue ; la fenêtre propose les règles et de quitter.
     if (o.ligne) { o.pause?.({ reprendre: () => undefined, regles: montrerReglesPause, recommencer: () => undefined }); return; }
@@ -599,7 +602,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   if (o.guideDirect) {
     const bEtape = id<HTMLButtonElement>('guide-etape');
     bEtape.hidden = false; id('guide-passer').textContent = 'Passer le tuto';
-    bEtape.addEventListener('click', () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
+    surAppui(bEtape, () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
   }
   if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
   void scene.prets().then(ouvrir, ouvrir);
