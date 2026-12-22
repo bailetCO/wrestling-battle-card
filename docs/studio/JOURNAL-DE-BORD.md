@@ -1505,6 +1505,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   de la carte : rangées en `flex: none`, carte qui rétrécit avec la hauteur de l'écran. Vérifier aussi 664 px de haut, pas
   seulement la largeur.
 - Aperçu à essayer : https://claude.ai/artifact/Lst7vHXjXMSnx4UkFYYdi5 (partie fictive avec des cartes de chaque série).
+- **Clôture (22/12/2026)** : fusionné sur main (demande n° 272, version 0.133.1, après fusion de main : conflit de version avec
+  la 0.133.0 du Nexus, les deux gardées). Validé par Corentin puis publié pour tous le 17/12 (lancement manuel de « Publier le
+  jeu » avec publier=oui, à sa demande, car le bouton de l'application ne marchait pas pour lui) : jeu et serveur OK. Mathis a
+  reçu sa réponse. Discussion « Fusion : tri et filtres » terminée et archivée ; rien en attente.
+- **Pour les autres discussions** : les filtres de la Fusion passent par `src/page/fusion-filtres.ts` (ne pas les recopier) ; le
+  présentoir du monde accepte `recherche` / `chercher` / `videFiltres` (`src/page/ecrans/monde.ts`) ; l'aperçu offre
+  `window.__presentoir(cle)` pour ouvrir un présentoir dans les essais. Reste possible (non demandé) : les deux écrans Fusion
+  ignorent encore les cartes Marques et Grand Champion.
 - Séance iPhone (5 min) : Forge → filtre Rare, puis Noël, chercher un nom avec accent sans l'accent, effacer (✕), « Tout
   fusionner » avec un filtre ; l'ancienne page Fusion (Quêtes → « Aller à la Fusion ») : les mêmes filtres.
 
@@ -2214,6 +2222,37 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Pour la suite : la clé API Meshy est rangée dans l'environnement (1 100 crédits/mois, `api.meshy.ai`) ; un nouveau
   personnage 3D se fait par l'API Meshy puis `outils/squelette-meshy/convertir.py` (voir l'entrée du 14/12 soir).
 - Rien en attente de Corentin. Discussion archivée.
+
+
+### 16/12/2026 — Diaporama « Pedro, le gardien »
+- Diaporama de présentation de Pedro (privé) : https://claude.ai/artifact/7dZUxfEAFZQ5nfwvEGkRJx — qui il est, ses 12
+  expressions, ses illustrations (Créateur, Classique, Beach), ses 9 cartes dessinées par le jeu, sa place dans le monde
+  (fantôme du pont de l'Île Compétition) et son modèle 3D (le pêcheur au chapeau de paille). Dernière diapo : une vidéo
+  motion design de 20 s proposée, à faire si Corentin valide.
+- Nouvel outil réutilisable pour tout personnage : `outils/fiche-perso/` (cartes telles que le jeu les dessine + modèle 3D
+  seul qui tourne ; `construire.mjs`, puis `photos.mjs`). Appris : le modèle 3D de Pedro est volontairement un pêcheur
+  (docs/monde-ouvert/CARTE.md : « il pêche sous les cocotiers »), ce n'est pas une erreur de modèle.
+- Diaporama validé (16/12) → Reel « Pedro, le gardien » : 20 s, vertical, sans voix (aucun crédit), modèle
+  `outils/motion-reel/modele-pedro.html`. Plans : le pont (image du jeu qui avance), Pedro qui tourne sur son socle
+  (fantôme bleuté puis réel, filmé avec `outils/fiche-perso/`), son défi, ses cartes en éventail, « Bats-le ».
+  Appris : sur un pont, la caméra du jeu est fixe vue d'en haut (`tourner` n'y fait rien) ; le tour du modèle seul la
+  remplace bien.
+- Voix et musique (16/12) : voix « Coco 2 » de Higgsfield (text2speech_v2 elevenlabs, voice_id element
+  03af24e7-f804-4e21-acc4-e67826df365a, 0,3 crédit la phrase, 5 phrases = 1,5 crédit) et musique de la bêta 2.0 reprise
+  (vidIQ job_605965bf-9c98-4e91-ae65-d14ffff3a171, lien S3 téléchargeable). Appris : les deux liens se téléchargent
+  depuis le cloud (cloudfront Higgsfield et S3), donc le mixage se fait ici avec ffmpeg (voix calée par plan, musique
+  baissée sous la voix, -14 LUFS) : aucun crédit vidIQ d'assemblage.
+
+### 22/12/2026 — Clôture de la discussion « kind-volta » (combats 3D lot 0, étoile de mission, Pedro)
+- Fait ici et déjà sur main par d'autres demandes : combats 3D lot 0 (lecteur de clips à deux, 4 versions par prise, corps
+  solides), étoile qui range la mission principale (0.128.3), prompt du lot 1 (repris par la discussion « lot1-videos »).
+- Fait ici, en plus, sans rien changer au jeu : l'outil `outils/fiche-perso/` (cartes d'un personnage dessinées par le jeu
+  + son modèle 3D seul qui tourne ; sert à tout diaporama ou Reel de personnage), le diaporama de Pedro
+  (https://claude.ai/artifact/7dZUxfEAFZQ5nfwvEGkRJx) et son Reel de 20 s (voix Coco 2, musique de la bêta 2.0 ;
+  modèle `outils/motion-reel/modele-pedro.html`). Le MP4 n'est pas dans le dépôt (`*.mp4` ignoré) : refaire avec
+  `rendre.cjs` puis le mixage décrit plus haut. Pas publié sur Instagram : à décider par Corentin.
+- Reste ouvert, pour une autre discussion : publication du Reel de Pedro (heure, description « en collab avec
+  @cocoach_wrestling », sous-titres vidIQ si voulus).
 
 ### 18/12/2026 — Le robot du monde remis à niveau après trois refontes d'écran (discussion secondaire du monde ouvert)
 
