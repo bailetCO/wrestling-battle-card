@@ -1589,3 +1589,13 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   disparaît avant que le remplaçant existe ; tout bascule en une fois le jour du Tapis Libre à deux.
 - **Leçon** : avant de retirer une fonction, se demander si elle n'est qu'une porte vers un mode qui change. Une porte se
   rebranche, elle ne se supprime pas. Et montrer la maquette avant / après dès qu'un plan retire quelque chose aux joueurs.
+
+### 22/12/2026 — Pilotage du monde ouvert : fin de la discussion (relais pris)
+- Fait le 17/12 au soir : section 6 du plan du menu (`docs/monde-ouvert/plan-menu-principal.md`), « une seule navigation » :
+  « Menu » ouvre partout la même Pause (Reprendre · Réglages · Menu principal), un seul écran à la fois, tableau des 7 modes.
+  Outils 3D (Recast, Effekseer, allègement) reportés **après le menu** (`IDEES.md`). Discussion « WBC – Menu principal Prime
+  Time » créée ; depuis, les branches `claude/menu-prime-time*` et « Prime Time partout » ont pris le relais.
+- Non fait par cette discussion : la fusion de main dans `monde-ouvert` (conflit dans `src/page/ecrans/monde.ts`, du code du jeu :
+  laissé à la discussion qui reprendra la branche ; la branche ne porte que des documents).
+- Leçon : une branche « documents seulement » qui reste ouverte longtemps prend du retard sur main ; la fusionner souvent, ou
+  verser ses documents sur main par une petite demande de fusion.
