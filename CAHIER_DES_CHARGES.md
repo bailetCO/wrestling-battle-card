@@ -1273,6 +1273,12 @@ avec sa section ; en cas de doute, Claude demande laquelle utiliser.
 
 - Le combat entre amis se joue sur la version ouverte à tous : https://bailetco.github.io/wrestling-battle-card/ (GitHub Pages, publiée automatiquement à chaque modification). Pas besoin de compte : il suffit du lien. La page sur claude.ai renvoie vers cette version.
 - Un joueur crée une salle et reçoit un code de 4 lettres ; son ami ouvre le même lien, touche « Combat entre amis » et tape le code.
+- Code faux (F5, lot F, 22/12/2026) : l'invité qui tape un code voit « Recherche de la salle… », puis « Salle introuvable pour
+  l'instant. Vérifie le code avec ton ami. » au bout de 12 s (comme au Tapis Libre ; la recherche continue, la salle s'ouvre dès
+  que l'ami arrive), avec « Annuler » qui ramène au champ du code. Il ne voit plus l'écran de salle de l'hôte (« Envoie ce code à
+  ton ami ») tant que personne n'est en face. Au classé, après 12 s : « Ton adversaire n'est pas encore là… ». Un code mal formé :
+  « Le code fait 4 lettres pour les cartes, 5 pour le tapis (des lettres seulement) » ; le champ ne garde que des lettres, en
+  majuscules. Délai et textes : `REGLES.primeTime.tapis.entreAmis` (config.ts).
 - Connexion (depuis le 26/11/2026, étape 6) : Firebase (Realtime Database, projet `wrestling-battle-card`, en Europe). Chaque téléphone se connecte de façon anonyme (identifiant tiré au hasard, sans nom ni e-mail) et écrit son état dans `salles/<code>/<identifiant>` ; il reçoit en direct l'état de l'ami. Les règles de sécurité (`firebase/database.rules.json`) : chacun n'écrit que sa place, avec l'heure du serveur, 30 000 caractères au plus ; une salle ne se lit qu'en connaissant son code ; la liste des salles est fermée. En quittant, chacun efface sa place ; un état sans signe de vie depuis 90 secondes est ignoré.
 - Secours : si Firebase ne répond pas en 8 secondes, ou si l'ami n'apparaît pas sur Firebase en 20 secondes, le jeu ouvre aussi les anciens relais publics gratuits (MQTT) et publie des deux côtés. Les relais publics ne sont pas privés : n'importe qui connaissant le code peut lire les échanges d'une salle (pas de donnée personnelle échangée).
 - Les échanges de lutteurs entre amis (Social) passent par les mêmes salles.

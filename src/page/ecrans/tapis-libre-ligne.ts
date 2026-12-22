@@ -33,6 +33,7 @@ import { combatEnLigneClassement } from './fin';
 import { histoire, mettreEnBoite, quete } from './progression';
 import { verifierLuttes } from '../luttes-deblocage';
 import { charger, tagLicence } from './tapis-libre';
+import { texteRechercheSalle } from './connexion-salle';
 
 const L = REGLES.combat3d.tapisLibre.ligne, TL = REGLES.primeTime.tapis;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -182,7 +183,8 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     envoyer(0, 0);
     const vu = hote ? !!hote.profilInvite : !!invite!.reglage;
     if (vu) { clearInterval(battement); return ouvrirTapis(); }
-    const texte = !fil.connecte() ? 'Connexion…' : hote ? 'En attente de ton ami…' : t - depuis > 12 ? 'Salle introuvable pour l’instant. Vérifie le code avec ton ami.' : 'Recherche de la salle…';
+    // F5 (22/12/2026) : le texte et le délai de l'invité sont ceux des cartes (connexion-salle.ts, config.ts).
+    const texte = hote ? (fil.connecte() ? 'En attente de ton ami…' : 'Connexion…') : texteRechercheSalle(fil.connecte(), t - depuis, classe);
     if (etat.textContent !== texte) etat.textContent = texte;
   }, 60);
 

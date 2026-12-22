@@ -5331,6 +5331,15 @@ export const REGLES = {
         bouton: 'Créer ou rejoindre une salle ▸',
         cartes: 'Aux cartes : créer une salle',
         code: 'Code de la salle (4 lettres pour les cartes, 5 pour le tapis)',
+        // Un code mal formé (F5, 22/12/2026 : l'ancien message ne parlait que de 4 lettres, alors que le tapis en a 5).
+        codeFaux: 'Le code fait 4 lettres pour les cartes, 5 pour le tapis (des lettres seulement).',
+        // Rejoindre avec un code (F5, 22/12/2026) : l'invité cherche la salle ; sans personne au bout de `introuvableS` secondes,
+        // l'écran le dit et la recherche continue (l'ami peut encore ouvrir sa salle). Même délai et mêmes textes aux cartes et
+        // sur le tapis (src/page/ecrans/connexion-salle.ts, texteRechercheSalle). `adversaireAbsent` : au classé (pas de code tapé).
+        introuvableS: 12,
+        recherche: 'Recherche de la salle…',
+        introuvable: 'Salle introuvable pour l’instant. Vérifie le code avec ton ami.',
+        adversaireAbsent: 'Ton adversaire n’est pas encore là…',
       },
       // « Défier » un ami (étape 3 du Tapis Libre à deux, Corentin, 19/12/2026 : tapis et cartes côte à côte).
       defi: {
