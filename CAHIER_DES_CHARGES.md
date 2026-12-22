@@ -3415,6 +3415,9 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     l'envers quand le lutteur recule, sa cadence suit sa vitesse. **Après une prise** : le lutteur se relève en passant par sa garde,
     plus par une pose debout raide. **L'affichage** : entre deux pas des règles (1/60 s), les lutteurs sont montrés à leur place du
     moment. Reste à filmer pour aller plus loin : les déplacements en garde, le relevé, les contrôles (fiche de tournage, n° 8 à 15).
+    **Sans à-coup au premier usage d'une prise** (WBC-06, 22/12/2026) : les places des deux lutteurs au début et à la fin de chaque
+    scène (57 instants) sont calculées à l'avance (`src/moteur/bassins-cuits.ts`, `npx tsx outils/clips/cuire.ts --bassins`) au lieu
+    de l'être pendant le combat ; les secondes des scènes des pré-actions sont dans `preparer.<id>.scene`. Le combat ne change pas.
   - **Le Tapis Libre à deux, en ligne** (Corentin, QCM du 19/12/2026 ; étape 1 : le moteur, sans écran ; règles :
     `src/moteur/tapis-libre-ligne.ts`, chiffres : `REGLES.combat3d.tapisLibre.ligne`, tests : `tests/tapis-libre-ligne.test.ts`).
     - **Qui fait quoi.** Le téléphone qui crée la salle (l'hôte) fait tourner les règles du Tapis Libre et tire seul le hasard.

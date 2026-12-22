@@ -9,7 +9,8 @@
 //
 // `avancer` modifie l'état sur place (un combat simulé fait des milliers de pas) : pour garder un instant, le copier avant.
 import { avanceesAction } from './action-monde';
-import { dureeClip, imageClip, versionsDe, type Version } from './clip-a-deux';
+import { BASSINS_CUITS } from './bassins-cuits';
+import { dureeClip, imageClip, versionsDe, VERSIONS, type Version } from './clip-a-deux';
 import { ACTIONS } from './clips-releves';
 import { REGLES } from './config';
 import type { Hasard } from './hasard';
@@ -324,6 +325,9 @@ export function clipPour(id: string, version: Version): string {
 }
 /** Pendant l'élan, on voit le début de la prise, jusqu'à cette seconde du clip ; la scène repart de là (les issues sont les mêmes jusque-là). */
 export const elanClip = (id: string): number => Math.min(C.elan.maxS, (ACTIONS[id]?.branche ?? 0) * C.elan.part);
+/** La seconde du clip où part la scène de l'attaque `id` quand on joue `action` : après l'élan si c'est sa propre prise, sinon au
+ *  début. Un seul endroit, pour que les règles et la table des bassins (bassins-cuits.ts) ne divergent jamais. */
+export const debutScene = (id: string, action: string): number => (action === id ? elanClip(id) : 0);
 /** L'instant du clip où le corps tombe (le dernier choc), pour les issues où quelqu'un va au sol. */
 export const chuteDe = (action: string, version: Version): number | null => (version === 'bloquee' ? null : instantsForts(action, version).at(-1) ?? null);
 /** Les tranches d'une scène : [début, fin, vitesse], en secondes de clip. 20 % plus vite que la vidéo, et un ralenti sur la chute. */
@@ -346,8 +350,23 @@ function tempsReel(action: string, version: Version, but: number, de: number, ju
   for (const [a, b, v] of tranches(action, version, de, jusqua, lent)) { if (but <= b) return r + Math.max(0, but - a) / v; r += (b - a) / v; }
   return r;
 }
-/** Les deux bassins (attaquant, défenseur) à la seconde `t` d'un clip, en mètres, dans le repère du clip (l'attaquant regarde +z). */
+/** La clé d'un instant de clip dans la table cuite des bassins : la seconde (au plus la fin du clip) à 5 décimales. La fin d'une
+ *  scène, qui peut tomber à un cheveu de la dernière seconde, donne ainsi la même clé. */
+export const cleBassins = (action: string, version: Version, t: number): string => `${action}|${version}|${Math.min(t, dureeClip(action, version)).toFixed(5)}`;
+let enDirect = 0;
+/** Combien de fois les règles ont dû calculer des bassins en direct (un instant absent de la table) : 0 pendant un combat (WBC-06). */
+export const bassinsEnDirect = (): number => enDirect;
+/** Les deux bassins (attaquant, défenseur) à la seconde `t` d'un clip, en mètres, dans le repère du clip (l'attaquant regarde +z).
+ *  Lus dans la table cuite (bassins-cuits.ts, WBC-06) ; un instant qu'elle n'a pas est calculé en direct (juste, mais lent, et compté). */
 export function bassinsClip(action: string, version: Version, t: number): [Point, Point] {
+  const c = BASSINS_CUITS[cleBassins(action, version, t)];
+  if (c) return [{ x: c[0], z: c[1] }, { x: c[2], z: c[3] }];
+  enDirect++;
+  return bassinsCalcules(action, version, t);
+}
+/** Le calcul en direct des bassins : la pose entière du clip (30 à 200 ms la première fois pour un instant). Pour fabriquer la
+ *  table (outils/clips/cuire.ts) et pour les instants qu'elle n'a pas. */
+export function bassinsCalcules(action: string, version: Version, t: number): [Point, Point] {
   const p = imageClip(action, version, Math.min(t, dureeClip(action, version)), F.ecartDepart)!, av = avanceesAction(p, F.ecartDepart), B = G.pivots.bassin;
   const un = (q: typeof p.attaquant, z: number, angle: number): Point => { const a = angle + (q.tourne ?? 0), s = B * Math.sin(q.penche); return { x: ((q.cote ?? 0) + s * Math.sin(a)) * TAILLE_M, z: (z + s * Math.cos(a)) * TAILLE_M }; };
   return [un(p.attaquant, av.attaquant, 0), un(p.defenseur, F.ecartDepart - av.defenseur, Math.PI)];
@@ -358,6 +377,19 @@ export function placesScene(s: Scene, age = s.age): [Point, Point] {
   const d = bassinsClip(s.action, s.version, s.de), m0 = { x: (d[0].x + d[1].x) / 2, z: (d[0].z + d[1].z) / 2 };
   const ici = bassinsClip(s.action, s.version, horlogeScene(s.action, s.version, age, s.de, s.jusqua, s.lent !== false).tClip).map((b) => { const r = tourner({ x: b.x - m0.x, z: b.z - m0.z }, s.cap); return { x: s.milieu.x + r.x, z: s.milieu.z + r.z }; }) as [Point, Point];
   return s.meneur === 0 ? ici : [ici[1], ici[0]];
+}
+
+/** Tous les instants (prise jouée, issue, seconde de clip) où les règles lisent des bassins : le début (`debutScene` : l'entrée de
+ *  chaque attaque est le début de sa scène réussie) et la fin de chaque scène possible, pour toutes les attaques et toutes les issues,
+ *  puis le début et la fin des scènes des pré-actions. La table cuite (bassins-cuits.ts) les contient tous ; un test le vérifie. */
+export function instantsDesScenes(): [string, Version, number][] {
+  const out: [string, Version, number][] = [];
+  for (const id of ATTAQUES) for (const v of VERSIONS) {
+    const a = clipPour(id, v);
+    if (versionsDe(a).includes(v)) out.push([a, v, debutScene(id, a)], [a, v, dureeClip(a, v)]);
+  }
+  for (const id of PREPARATIONS) { const P = C.preparer[id]; if ('scene' in P) out.push([P.scene.action, 'reussie', P.scene.deS], [P.scene.action, 'reussie', P.scene.jusquaS]); }
+  return out;
 }
 
 /** La distance entre les deux bassins (m) là où la scène d'une prise commence, à la fin de l'élan. */
@@ -548,7 +580,7 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
     else if (e.manuel[o] && r) dire(ev, 'Défendu', '', tonDe(o, 'or', 'bleu'), o);
   }
   if (!g.grande && A.famille === 'projection') a.rang++;
-  lancerScene(e, ev, { action, version, meneur: j, titre: g.grande ? 'Grande Prise' : (rx ? RX.noms[g.id] : undefined) ?? A.nom, points, suite, de: action === g.id ? elanClip(g.id) : 0 });
+  lancerScene(e, ev, { action, version, meneur: j, titre: g.grande ? 'Grande Prise' : (rx ? RX.noms[g.id] : undefined) ?? A.nom, points, suite, de: debutScene(g.id, action) });
 }
 /** L'autre est « ouvert » : il a mordu à la feinte, son bras a été tiré, ou sa tête claquée. */
 function ouvrir(e: EtatTapis, ev: Evenement[], j: Qui, id: Preparation, equilibre: number, dos = id === 'tirade') {
@@ -570,8 +602,9 @@ function resoudrePreparer(e: EtatTapis, ev: Evenement[], j: Qui, id: Preparation
   }
   ouvrir(e, ev, j, id, C.equilibre[id]);
   if (id === 'feinte') return dire(ev, 'Feinte !', vu(j, 'Il a mordu : attaque !', 'Tu as mordu'), tonDe(j, 'or', 'rouge'), j);
-  lancerScene(e, ev, id === 'snap' ? { action: 'poussee-bas', version: 'reussie', meneur: j, titre: e.mode === 'reflexe' ? RX.noms.snap : C.preparer.snap.nom, points: null, suite: { type: 'debout' }, de: 0.45, jusqua: 2.1 }
-    : { action: 'poussee-bras', version: 'reussie', meneur: j, titre: C.preparer.tirade.nom, points: null, suite: { type: 'debout' }, de: 0.5, jusqua: 2.3 });
+  // La scène jouée : écrite dans la configuration (REGLES.combat3d.tapisLibre.preparer.<id>.scene).
+  const S = C.preparer[id].scene;
+  lancerScene(e, ev, { action: S.action, version: 'reussie', meneur: j, titre: id === 'snap' && e.mode === 'reflexe' ? RX.noms.snap : C.preparer[id].nom, points: null, suite: { type: 'debout' }, de: S.deS, jusqua: S.jusquaS });
 }
 
 /** Style Réflexe : un contrôle (jambe, nuque) arrive au bout de son élan. Réussi : l'autre est tenu, la prise qui suit passe mieux. */

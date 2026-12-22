@@ -3760,10 +3760,12 @@ export const REGLES = {
       // l'arrête qu'une fois sur `postJambes`. Mordre à une feinte (défendre dans `mordS`) coûte plus cher.
       defense: { orPart: 0.35, postJambes: 0.55, sprawlProjection: 0.12, sprawlS: 0.6, postS: 0.45, mordS: 0.55, figeS: 0.55 },
       // Les pré-actions : `chance` de réussir, `ouvertS` : le temps où l'autre reste ouvert, `figeS` : il ne peut rien lancer.
+      // `scene` : le morceau du clip joué quand elle réussit (`action`, de `deS` à `jusquaS` secondes de clip). Changer ces secondes :
+      // relancer `npx tsx outils/clips/cuire.ts --bassins` (la table des bassins, WBC-06 ; un test le rappelle).
       preparer: {
         feinte: { nom: 'Feinte', elanS: 0.3, chance: 0.55, ouvertS: 1.8, figeS: 0.5, cout: 3 },
-        tirade: { nom: 'Tirade de bras', elanS: 0.32, chance: 0.62, ouvertS: 2, figeS: 0.5, cout: 5 },
-        snap: { nom: 'Tête claquée', elanS: 0.32, chance: 0.68, ouvertS: 2, figeS: 0.85, cout: 5 },
+        tirade: { nom: 'Tirade de bras', elanS: 0.32, chance: 0.62, ouvertS: 2, figeS: 0.5, cout: 5, scene: { action: 'poussee-bras', deS: 0.5, jusquaS: 2.3 } },
+        snap: { nom: 'Tête claquée', elanS: 0.32, chance: 0.68, ouvertS: 2, figeS: 0.85, cout: 5, scene: { action: 'poussee-bas', deS: 0.45, jusquaS: 2.1 } },
       },
       post: { portee: 1.4, cout: 4 }, couts: { sprawl: 5, post: 4, sol: 6 },
       recharges: { attaque: 0.6, defense: 0.35, vide: 0.9 },
