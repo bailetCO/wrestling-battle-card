@@ -528,3 +528,4 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   -f publier=oui` ; puis contrôler le `version.json` des joueurs et lui en rendre compte, en français.
 - Première application : la 0.137.6, le 22/12 à 22 h 24 (heure de Paris).
 - À reporter dans la skill /publier (étape 10b) et sa copie de studio-commun (`competences/publier`) : les deux ensemble.
+- Reporté le 22/12/2026 au soir par Studio · Organisation (#332) : /publier étape 10b et sa copie de studio-commun, identiques.

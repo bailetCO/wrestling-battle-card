@@ -118,6 +118,13 @@ lui-même sur « Merge » sur GitHub (étape 9).
    tableau de bord (navigateur intégré, session déjà ouverte de Corentin ; jamais de mot de passe tapé par Claude ; sinon
    Corentin le fait lui-même), puis vérifier le soir que la version des joueurs est bien celle de la carte. Le serveur
    (Cloud Functions, règles Firestore) part avec cette publication : le dire si la version en a besoin.
+   Ajout du 22/12/2026 au soir (règle de Corentin) : « dès que je valide la version test, la conversation qui travaille dessus
+   me propose le lien pour faire fonctionner le workflow ou le fait d'elle-même. Je ne peux pas faire publier directement sur le
+   jeu. » Donc, dès que sa validation se voit (document Firestore `publication/etat`, champ `versionValide` = la version de la
+   carte ; lisible sans compte), la session lui donne le lien https://github.com/bailetCO/wrestling-battle-card/actions/workflows/pages.yml
+   (« Run workflow », publier = oui) ou lance elle-même `gh workflow run pages.yml --repo bailetCO/wrestling-battle-card --ref main
+   -f publier=oui`, sans attendre la publication programmée du soir (elle part avec des heures de retard chez GitHub : vers 1 h et
+   2 h 15 à Paris le 21/12). Puis elle contrôle le `version.json` des joueurs et lui en rend compte, en français.
 
 ## Avant la première ouverture au public
 
