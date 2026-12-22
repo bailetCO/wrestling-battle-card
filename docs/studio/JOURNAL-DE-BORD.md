@@ -1505,6 +1505,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   de la carte : rangées en `flex: none`, carte qui rétrécit avec la hauteur de l'écran. Vérifier aussi 664 px de haut, pas
   seulement la largeur.
 - Aperçu à essayer : https://claude.ai/artifact/Lst7vHXjXMSnx4UkFYYdi5 (partie fictive avec des cartes de chaque série).
+- **Clôture (22/12/2026)** : fusionné sur main (demande n° 272, version 0.133.1, après fusion de main : conflit de version avec
+  la 0.133.0 du Nexus, les deux gardées). Validé par Corentin puis publié pour tous le 17/12 (lancement manuel de « Publier le
+  jeu » avec publier=oui, à sa demande, car le bouton de l'application ne marchait pas pour lui) : jeu et serveur OK. Mathis a
+  reçu sa réponse. Discussion « Fusion : tri et filtres » terminée et archivée ; rien en attente.
+- **Pour les autres discussions** : les filtres de la Fusion passent par `src/page/fusion-filtres.ts` (ne pas les recopier) ; le
+  présentoir du monde accepte `recherche` / `chercher` / `videFiltres` (`src/page/ecrans/monde.ts`) ; l'aperçu offre
+  `window.__presentoir(cle)` pour ouvrir un présentoir dans les essais. Reste possible (non demandé) : les deux écrans Fusion
+  ignorent encore les cartes Marques et Grand Champion.
 - Séance iPhone (5 min) : Forge → filtre Rare, puis Noël, chercher un nom avec accent sans l'accent, effacer (✕), « Tout
   fusionner » avec un filtre ; l'ancienne page Fusion (Quêtes → « Aller à la Fusion ») : les mêmes filtres.
 
