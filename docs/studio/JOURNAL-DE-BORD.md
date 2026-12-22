@@ -512,3 +512,19 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   défaut trouvé et corrigé, une fonction nommée « $ » que le test de la monnaie prenait pour un prix). Version construite, Mac au
   calme : 60 i/s, 19/19 prises, pire image 28-36 ms hors départ (80-90 ms hier : J11 charge les prises avant), gel de départ
   645-656 ms (WBC-11). Mesures : docs/studio/mesures/lot-f-regles-2026-12-22/.
+- Publication : #329 fusionnée sur la carte de Corentin (« Je lance (fusion) »), version de test contrôlée (0.137.6, 8e7c1fcb) ;
+  Corentin a validé la 0.137.6 lui-même (le navigateur intégré n'est pas connecté au compte administrateur : jamais de mot de
+  passe tapé par Claude), puis la session a lancé le workflow de publication (règle ci-dessous). Appris : la publication
+  programmée « de 20 h » part avec des heures de retard chez GitHub (21/12 : vers 1 h et 2 h 15 à Paris) ; ne pas annoncer
+  « demain 20 h » sans regarder si celle du soir est déjà passée.
+
+### 22/12/2026 — Règle de Corentin : après sa validation de la version de test, la session lance la publication
+
+- Corentin, 22/12/2026 au soir : « dès que je valide la version test, la conversation qui travaille dessus me propose le lien
+  pour faire fonctionner le workflow ou le fait d'elle-même. Je ne peux pas faire publier directement sur le jeu. »
+- Concrètement : après sa validation dans le tableau de bord (vérifiable sans compte : document Firestore `publication/etat`,
+  champ `versionValide`), soit lui donner le lien https://github.com/bailetCO/wrestling-battle-card/actions/workflows/pages.yml
+  (« Run workflow », publier = oui), soit lancer `gh workflow run pages.yml --repo bailetCO/wrestling-battle-card --ref main
+  -f publier=oui` ; puis contrôler le `version.json` des joueurs et lui en rendre compte, en français.
+- Première application : la 0.137.6, le 22/12 à 22 h 24 (heure de Paris).
+- À reporter dans la skill /publier (étape 10b) et sa copie de studio-commun (`competences/publier`) : les deux ensemble.
